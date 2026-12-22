@@ -85,7 +85,7 @@ function rim(seed, o = {}) {
     const o0 = [p0[0] + nx * 70, p0[1] + ny * 70], o1 = [p1[0] + nx * 70, p1[1] + ny * 70];
     const d = `M${P2(o0)}L${P2(o1)}L${P2(p1)}` + scal(p1[0], p1[1], p0[0], p0[1], size, dep, sd, out > 0 ? -1 : 1) + "Z";
     const crest = `M${P2(o0)}L${P2(o1)}L${n(o1[0] - nx * 34)},${n(o1[1] - ny * 34)}L${n(o0[0] - nx * 34)},${n(o0[1] - ny * 34)}Z`;
-    s += `<path d="${d}" fill="${M.snow}"/><path d="${crest}" fill="${M.snowL}" opacity=".8"/>`;
+    s += `<path d="${d}" fill="${M.snow}"/><path d="${crest}" fill="${M.snowL}" opacity="0"/>`;
     s += `<path d="M${P2(p1)}${scal(p1[0], p1[1], p0[0], p0[1], size, dep, sd, out > 0 ? -1 : 1)}" fill="none" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round" opacity=".85"/>`;
     // shadow of the overhang on the wall
     s += `<path d="M${P2(p1)}${scal(p1[0], p1[1], p0[0], p0[1], size, dep + 7, sd, out > 0 ? -1 : 1)}L${P2(p0)}Z" fill="${M.snowS}" opacity=".0"/>`;
@@ -117,7 +117,7 @@ function pillow(x, y, w, seed, pressed = 0) {
   if (pressed) {   // head dent over a wider shoulder dent: dark crescent on the upper left inside, lit lip on the lower right
     const dent = (cx, cy, rx, ry, sd) => { const o = blob(cx, cy, rx, ry, sd, 0.07, 14), i2 = blob(cx + rx * 0.14, cy + ry * 0.2, rx * 0.84, ry * 0.8, sd + 1, 0.07, 14);
       return `<path d="${blob(cx + rx * 0.12, cy + ry * 0.2, rx * 1.06, ry * 1.06, sd, 0.07, 14)}" fill="${M.snowL}"/><path d="${o}" fill="${M.snowD}"/><path d="${i2}" fill="${M.snowS}"/><path d="${blob(cx + rx * 0.2, cy + ry * 0.3, rx * 0.55, ry * 0.5, sd + 2, 0.1, 10)}" fill="${M.snow}" opacity=".7"/>` + ink(o, Math.max(3, w * 0.013), sd, 0.3); };
-    s += dent(x - w * 0.16, y + h * 0.2, w * 0.3, h * 0.2, seed + 8) + dent(x + w * 0.1, y - h * 0.18, w * 0.17, h * 0.34, seed + 7);
+    s += dent(x, y + h * 0.2, w * 0.33, h * 0.17, seed + 8) + dent(x, y - h * 0.2, w * 0.15, h * 0.3, seed + 7);
   }
   s += `</g>` + ink(d, 4.2, seed, 0.3);
   return s;

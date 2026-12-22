@@ -15,8 +15,9 @@ import { grave } from "./legend-dr-grave.mjs";
 const { chromium } = createRequire(import.meta.url)(process.env.PW || "/opt/node-tools/node_modules/playwright");
 const ovals = (v) => { const a = DP.VIEWS[v].at; let g = ""; for (const p of ["d", "s", "g"]) { const b = a[p]; if (!b || !b.k) continue; const col = { g: "#c9773a", d: "#a9bdbf", s: "#2e2742" }[p];
   g += `<g opacity=".55"><path d="M${b.x - b.k * 0.75},${b.y + b.k * 1.9} Q${b.x - b.k * 0.7},${b.y + b.k * 0.7} ${b.x},${b.y + b.k * 0.6} Q${b.x + b.k * 0.7},${b.y + b.k * 0.7} ${b.x + b.k * 0.75},${b.y + b.k * 1.9}Z" fill="#888" stroke="#fff" stroke-width="3"/><ellipse cx="${b.x}" cy="${b.y}" rx="${b.k * 0.4}" ry="${b.k * 0.5}" fill="${col}" stroke="#fff" stroke-width="3"/></g>`; } return g; };
+let CELL = 0;
 export function frame(view, t = 0, st = {}, withOvals = true) {
-  DR.resetIds(); const v = DP.VIEWS[view]; DR.mood(v.mood === "lamp" ? "lamp" : v.mood);
+  DR.resetIds(); for (let i = 0, k = CELL++ * 4000; i < k; i++) DR.uid();   // ids unique across the cells of one sheet (a real frame is alone in its svg) const v = DP.VIEWS[view]; DR.mood(v.mood === "lamp" ? "lamp" : v.mood);
   const Y = yard(view, t, { ...(VIEW_ST[view] ?? {}), ...st });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920"><defs></defs>${DR.defs()}<g>${Y.back}${Y.mid ?? ""}${withOvals ? ovals(view) : ""}${Y.front}${Y.over ?? ""}</g>${DR.grade()}${DR.vignette()}${DR.grain(7)}</svg>`;
 }
@@ -27,11 +28,11 @@ async function shot(svgs, cols, cw, ch, out) {
 }
 const [, , mode, out, arg, arg2] = process.argv;
 if (mode === "grave") {
-  const cells = [["open", {}], ["closing", { u: 0.3 }], ["closing", { u: 0.6 }], ["closing", { u: 1 }], ["closed", {}], ["lifting", { u: 0.2 }], ["lifting", { u: 0.7, hand: 0.4 }], ["lifting", { u: 1, hand: 1 }], ["openAgain", {}]].map(([s, st]) => { DR.resetIds(); DR.mood("cold"); const g = grave(s, { ...st, t: 0.4 });
+  const cells = [["open", {}], ["closing", { u: 0.3 }], ["closing", { u: 0.6 }], ["closing", { u: 1 }], ["closed", {}], ["lifting", { u: 0.2 }], ["lifting", { u: 0.7, hand: 0.4 }], ["lifting", { u: 1, hand: 1 }], ["openAgain", {}]].map(([s, st]) => { DR.resetIds(); for (let i = 0, k = CELL++ * 4000; i < k; i++) DR.uid(); DR.mood("cold"); const g = grave(s, { ...st, t: 0.4 });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 1380 1080 640" width="1080" height="1920">${DR.defs()}<rect x="-60" y="1300" width="1200" height="800" fill="${DR.M.snow}"/>${g.back}${g.front}<text x="40" y="1440" font-size="60" fill="#fff">${s} ${JSON.stringify(st)}</text></svg>`; });
   await shot(cells, 3, 396, 235, out);
 } else if (mode === "edge") {
-  const cells = [0, 0.5, 1].map((u) => { DR.resetIds(); DR.mood("cold"); const g = grave("edge", { u, t: 0.5 }); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${DR.defs()}<rect x="-60" y="-60" width="1200" height="2040" fill="${DR.M.snow}"/>${g.back}${g.cloth}${g.front}<text x="40" y="200" font-size="70" fill="#fff">edge u=${u}</text></svg>`; });
+  const cells = [0, 0.5, 1].map((u) => { DR.resetIds(); for (let i = 0, k = CELL++ * 4000; i < k; i++) DR.uid(); DR.mood("cold"); const g = grave("edge", { u, t: 0.5 }); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${DR.defs()}<rect x="-60" y="-60" width="1200" height="2040" fill="${DR.M.snow}"/>${g.back}${g.cloth}${g.front}<text x="40" y="200" font-size="70" fill="#fff">edge u=${u}</text></svg>`; });
   await shot(cells, 3, 396, 704, out);
 } else if (mode === "sheet") {
   await shot(Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard").map((k) => frame(k, 1.3)), 5, 224, 398, out);

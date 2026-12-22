@@ -7,17 +7,18 @@
 //   st (all optional; defaults in VIEW_ST):
 //     every view   swing -1..1 (the church bell + its rope, times 38 deg; default: rings by itself from t where it should: BELL, DRAG, PULL), wind (snow, + = to the right)
 //     PORCH        swing 0 (bell still); the hero church 900 px high, open grave, pillows, 5 leaning crosses. at.bell / at.rope.
-//     PULL         swing, ropeGrab 0..1 (the rope is pulled down + toward the left by her hand: at.ropeAt = the grip point { x, y } of the rope, follow it with her hand)
+//     PULL         swing, ropeGrab 0..1 (the rope is pulled toward the left by her hand), gripY (height of the grip, default 800): at.ropeAt = the grip point { x, y } on the rope, follow it with her hand
 //     BELL         swing (default from t, period st.per 1.25 s, amp st.amp 1), snow shakes from the beam at every stroke. at.clapper = { x, y }, at.rope = the line to the bottom edge
 //     DRAG         swing; the open grave (left) and the church (right) both stay put
 //     FIST         u 0..1 (the grave closes), fist { x, y } (cloth hangs from it): mid = the red cloth (put the white fist ON TOP of it), front = earth + snow over everything
 //     MOUND, TWO   lift 0..1 (grave lifts), hand 0..1 (the gap), lamp { x, y, level 0..1 } (warm pool of the sister's lamp; default off in MOUND, on in TWO)
 //     STAND, MUTE  the same planks (MUTE closer); behind him only sky, snowfall, a church (MUTE: shapes only). front = the planks with a nail; he stands between back and front
-//     STEP         side "in" (21A, default: looks out of the open door: front = jambs + threshold, lamp gold on their inner edge) | "out" (21B: the house, door open, lamp-lit doorway)
+//     STEP         lamp 0..1 (gold on the jambs, default 1); side "in" (21A, default: looks out of the open door: front = jambs + threshold, lamp gold on their inner edge) | "out" (21B: the house, door open, lamp-lit doorway)
 //     WEAR         grave 0 | 1 (24: the open grave at the left, one pillow pressed, one smooth)
-//     PRINTS       prints 0..1 (the footprints appear one after another; at.prints[i] = { x, y, a (deg, toes direction), left }), lamp 0..1
+//     PRINTS       prints 0..1 (the footprints appear one after another; at.prints[i] = { x, y, a (deg, 0 = toes up the picture, clockwise), left, alpha }), lamp 0..1
 //     LAST         pull 0..1 (the snow drives to the left harder, the church rope jerks), t
-//   Exported helpers: snowfall(t, { n, wind, seed, depth }), church(o), bell(o), cross(...), ground(...), sky(...), planks(...), prints(...), swingAt(t, per, amp).
+//   Exported helpers (for other sets / scene writers): snowfall(t, { n, wind, seed, depth -1|0|1|2 }), church(o) / churchBox(box, o), farChurch(box, o), bell(o), rope(...), cross(...), shrub(...), ground(y0, { rows, y1, seed, wide }), sky({ moon, clouds, t }), moon(m),
+//     planks({ sx, sy }), footprint(...), printsPlan(u), swingAt(t, per, amp).  grave(state, st) lives in legend-dr-grave.mjs (its own header).
 // Geography: grave left / low, church right. Layer rule: people between back and front; nothing in `front` covers a face, only the near lip, snow dabs, planks, jambs.
 import * as DR from "./legend-dr-look.mjs";
 import * as DP from "./legend-dr-plan.mjs";
@@ -35,7 +36,7 @@ export const swingAt = (t, per = 1.25, amp = 1) => amp * Math.sin(t / per * Math
 const MOONC = [[-0.36, -0.42, 0.17, 0.12], [0.12, -0.6, 0.12, 0.09], [0.42, -0.3, 0.14, 0.2], [-0.12, -0.1, 0.1, 0.07], [0.18, 0.05, 0.2, 0.14], [-0.44, 0.08, 0.09, 0.12], [0.5, 0.2, 0.07, 0.1], [-0.2, 0.34, 0.18, 0.13], [0.3, 0.52, 0.12, 0.08], [-0.5, 0.42, 0.06, 0.05], [0.0, 0.7, 0.09, 0.05]];
 export function moon(m, seed = 5, rimLit = true) {
   const { x, y, r } = m, id = uid("mn"); let s = `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="${M.moonD}"/><g clip-path="url(#${id})"><circle cx="${n(x - r * 0.05)}" cy="${n(y - r * 0.05)}" r="${n(r * 0.97)}" fill="${M.moon}"/>`;
-  MOONC.forEach(([cx, cy, rx, ry], i) => { const px = x + cx * r, py = y + cy * r; s += `<path d="${blob(px, py, rx * r, ry * r, seed + i * 3, 0.07, 12)}" fill="${mix(M.moonD, M.mtnSnow, 0.12)}" opacity=".7"/><path d="${blob(px - rx * r * 0.18, py - ry * r * 0.2, rx * r * 0.7, ry * r * 0.6, seed + i * 3 + 1, 0.07, 9)}" fill="${M.moon}" opacity=".5"/>`; });
+  MOONC.forEach(([cx, cy, rx, ry], i) => { const px = x + cx * r, py = y + cy * r; s += `<path d="${blob(px, py, rx * r, ry * r, seed + i * 3, 0.07, 12)}" fill="${mix(M.moonD, M.sky2, 0.1)}" opacity=".75"/><path d="${blob(px - rx * r * 0.18, py - ry * r * 0.2, rx * r * 0.7, ry * r * 0.6, seed + i * 3 + 1, 0.07, 9)}" fill="${M.moon}" opacity=".5"/>`; });
   return s + `</g>`;
 }
 export function sky(o = {}) {
@@ -391,7 +392,7 @@ function fist(t, st) {
 }
 // ---------- MOUND / TWO: the lifting grave behind, crosses with snow caps, the sister's lamp as a warm pool on the snow
 function mound(t, st, two) {
-  const a = V[two ? "TWO" : "MOUND"].at, g0 = V.MOUND.at, lift = clamp(st.lift ?? 0), hand = clamp(st.hand ?? 0), lamp = st.lamp ?? { x: a.lamp?.x ?? 880, y: a.lamp?.y ?? 1100, level: 0 };
+  const a = V[two ? "TWO" : "MOUND"].at, g0 = V.MOUND.at, lift = clamp(st.lift ?? 0), hand = clamp(st.hand ?? 0), lamp = { x: a.lamp?.x ?? 880, y: a.lamp?.y ?? 1100, level: 0, ...(st.lamp ?? {}) };
   const moonP = two ? { x: 900, y: 380, r: 90 } : g0.moon;
   let b = sky({ moon: moonP, t, clouds: two ? [[200, 250, 300, 28], [720, 330, 380, 26]] : [[500, 300, 420, 28], [880, 430, 300, 24], [200, 880, 260, 22]], y1: 1000 });
   const hz = two ? 820 : 760; b += ground(hz, { rows: 3, y1: hz + 160, seed: 3 }) + shrub(960, hz + 40, 150, 9, -1);
@@ -408,7 +409,7 @@ function standView(t, st, mute) {
   if (mute) {   // only sky, snowfall, a church by shape alone
     b = sky({ moon: { x: 250, y: 470, r: 110 }, t, clouds: [[300, 330, 380, 30], [760, 560, 360, 26], [170, 760, 300, 22]], y1: 1300 });
     b += ground(1180, { rows: 3, y1: 1500, seed: 9 });
-    const c = church({ x: 790, y: 1160, s: 1.35, detail: 0, flat: 1, noRope: 1, swing: 0, t, seed: 3 }); b += `<g opacity=".82">${c.svg}</g>` + ground(1430, { rows: 3, y1: 1980, seed: 19 });
+    const c = church({ x: 790, y: 1160, s: 1.35, detail: 0, flat: 1, noRope: 1, swing: 0, t, seed: 3 }); b += `<g opacity=".78">${c.svg}</g><path d="${poly([[470, 740], [1160, 740], [1160, 1500], [470, 1500]])}" fill="${M.sky2}" opacity=".42"/>` + ground(1430, { rows: 3, y1: 1980, seed: 19 });
   } else {
     b = sky({ moon: a.moon, t, clouds: [[260, 280, 340, 28], [760, 380, 360, 26], [150, 800, 260, 22]], y1: 1000 });
     b += ground(780, { rows: 3, y1: 960, seed: 5 }) + shrub(90, 870, 150, 3, 1);
