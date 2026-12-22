@@ -136,6 +136,12 @@ one video (other proportions and line). Use them for a warm, childlike family st
 | mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
 | house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
 
+### Dark River soft puppets (22 Dec 2026): close-up people, horse and coat, NOT stock slots
+Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../cast/dr-hands.mjs` (simple one-shape hands: hold, fist, reach, cup, clasp; palms cover the finger ends, so no scalloped outline).
+- People: `dr-heads.mjs` (Gudrun, the sister; every yaw), `dr-gudrun.mjs` (poses, coat on / off, torn sleeve), `dr-sister.mjs`; the hug from behind, both role orders: `dr-hug.mjs`; the red coat with its states: `dr-coat.mjs`.
+- Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
+- Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
+- Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
 ### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
 - people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
