@@ -54,7 +54,7 @@ export function side(st) {   // 1
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 12, dy: -18 }) + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -20, amt: 0.8 }) + (st.over?.(T, R) ?? "") + Y.front + Y.over);
 }
 export function top(st) {   // 2, 3A
-  const t = st.t, Y = yard("TOP", t, { run: st.run ?? 0 }), h = roseHead({ ...V.TOP.at.r, t, stage: 1, hair: { mode: "sun", sway: 0 }, ...st.head });
+  const t = st.t, Y = yard("TOP", t, { run: st.run ?? 0 }), h = roseHead({ ...V.TOP.at.r, t, stage: 1, hair: { mode: "sun", sway: 0, fall: -1 }, ...st.head });   // fall -1: with 1 the far locks lie like a hat brim over her
   return cam(st.cam, Y.back + lit(h.back + h.front, { dx: 10, dy: -16, amt: 0.7, rim: 0.5 }) + (st.over?.(h, Y) ?? "") + Y.front + Y.over);
 }
 export function handin(st) { const Y = yard("HANDIN", st.t, { dress: 0, run: st.run ?? 0 }); return cam(st.cam, Y.back + CU.handIn({ t: st.t, ...st.hand }).svg + Y.front + Y.over); }
@@ -98,7 +98,7 @@ S[1] = (t, x) => {
 };
 S[2] = (t, x) => {
   const s = x.s, land = 0.12, hu = lin(s, land + 2 * F, land + 10 * F), hurt = tk(s, [[land, 0], [land + 0.07, 1], [land + 0.3, 1], [land + 0.62, 0]]);
-  const over = (h) => { const c = h.at.cheekL, k = V.TOP.at.r.k; return s < land ? RC.tear({ from: [c[0] + 6, -420], to: c, u: lerp(0.35, 1, s / land), k, size: 110, t }) : s < land + 0.45 ? RC.tear({ mode: "land", from: c, to: c, u: (s - land) / 0.45, k, size: 110, t, seed: 5 }) : s < land + 1.5 ? RC.steam([c[0], c[1] - 20], { u: (s - land - 0.45) / 1.05, k, seed: 3 }) : ""; };
+  const over = (h) => { const c = h.at.cheekL, k = V.TOP.at.r.k; return s < land ? RC.tear({ from: [c[0] + 6, -420], to: c, u: lerp(0.35, 1, s / land), k, size: 110, t }) : s < land + 0.45 ? RC.tear({ mode: "land", from: c, to: c, u: (s - land) / 0.45, k, size: 110, t, seed: 5 }) : s < land + 1.5 ? RC.steam([c[0], c[1] - 20], { u: (s - land - 0.45) / 1.05, k, seed: 3 }) : s > x.d - 0.75 ? RC.tear({ mode: "hang", from: [c[0] + 4, c[1] + 26], u: ease((s - x.d + 0.75) / 0.75), k, size: 84, t }) : ""; };   // at the end the water wells up in the hole again: 3A lets it run
   return top({ t, over, head: { cheek: hu, wet: seg(s, land, land + 0.3), droll: 0, roll: V.TOP.at.r.roll - 4 * hurt, expr: ex(s, [[0, "calm"], [0.55, "sad", 0.5]]), hurt, shut: tk(s, [[land, 0], [land + 0.06, 1], [land + 0.36, 1], [land + 0.75, 0.12]]), look: tk(s, [[0, [0.25, -0.5]], [0.5, [0, 0.3]], [0.95, [0, 0]]]) }, cam: { z: s < land ? 1.05 : lerp(1.085, 1.05, go(s, land, land + 0.35)) + 0.02 * seg(s, 0.9, x.d), at: [650, 1060] } });
 };
 S[3] = (t, x) => {
