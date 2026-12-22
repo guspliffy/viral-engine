@@ -1,0 +1,4 @@
+# doorway proof board: limb-gate triage (FX4, 22 Dec 2026). Every line was looked at on a frame strip of the move.
+intended * HAND_SIZE * the fine finish's own geometry: its mitten is 0.44 head heights (limit 0.45)
+intended kneel-fall FOOT_UP june.R the kit's tucked-toe kneel: the rear foot stands on its toe cap with the heel up, not folded up the shin; held through the whole kneel (legcheck 27 deg at 0.1 s steps), strip u 4.3-5.5 looked at; the instep-down foot is not a stock foot drawing
+intended kneel-fall FOOT_OFF june the end pose is SEATED on the floor (hands behind her, knees up): the pelvis sits 1.0 head height behind the heels by design; the rear foot now swings in low under the knee (FX4) instead of standing up behind her seat

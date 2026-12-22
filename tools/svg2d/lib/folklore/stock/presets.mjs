@@ -50,6 +50,12 @@
 //   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
 //   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
 //                     indigo dots). Her father.                                                              (Jorogumo, key I6)
+//   girl-june         child round/sideBraid/freckled/zigzagJumper (palette june): June, 11, 5.2 heads (headScale 0.962): auburn hair (#a5502c) with a side parting + swept fringe and ONE
+//                     thick braid (layer braidFront: over the near shoulder in front / 3/4 / profile, down the back from behind), freckles, mustard roll-neck knit jumper (#d9a032) with a
+//                     red-and-cream zigzag band round the chest + upper arms, ribbed cuffs + hem, blue jeans (rolled cuffs), grey knit socks. Faces: calm, talk, fear, scream, tearful, smile, wide,
+//                     shout, tremble, fakeSleep (eyes shut), press (pressed-shut lips), joy ({ state: "joy", tear: s }). preset("girl-june", { owner, fine: true }).   (Black-Eyed, key I1 / I5)
+//   boy-sam           child round/tousled/cheeks/dinoSuit (palette sam): Sam, 6, 4.6 heads (headScale 1.087): short messy auburn hair, round cheeks, green footed one-piece pyjamas (#5f9a5a)
+//                     with 14 orange dinosaurs (#e08a3c), ribbed neck + cuffs, zip; layer dinoTail = his stuffed tail (0.55 hh, 3 orange spikes, sways via pose.lag). Same faces.   (Black-Eyed, key I5 / I4)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock, SLOTS } from "./stock.mjs";
 
@@ -126,6 +132,9 @@ const DEFS = {
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
   "girl-palenight": () => ["child", { head: "round", hair: "bobFull", face: "plain", garment: "nightshirt", palette: "palenight",
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
+  // ---- Black-Eyed Children (K1, 21 Dec 2026): the two siblings; the colours live in the child palettes june / sam (child.mjs)
+  "girl-june": () => ["child", { head: "round", hair: "sideBraid", face: "freckled", garment: "zigzagJumper", palette: "june", colours: {} }, ["braidFront"], { headScale: 0.962 }],
+  "boy-sam": () => ["child", { head: "round", hair: "tousled", face: "cheeks", garment: "dinoSuit", palette: "sam", colours: {} }, ["dinoTail"], { headScale: 1.087 }],
   "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
     colours: {} }, ["tenugui"]],
 };

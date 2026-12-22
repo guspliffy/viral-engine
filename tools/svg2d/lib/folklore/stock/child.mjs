@@ -103,6 +103,8 @@ function strands(F, c) {
   return s;
 }
 function hair(F, c, ctx) {
+  if (ctx.id.hair === "sideBraid") return sideBraidHair(F, c, ctx);   // Black-Eyed K1 (block at the end of the file)
+  if (ctx.id.hair === "tousled") return tousledHair(F, c, ctx);
   const k = F.k, v = ctx.id.hair, out = { fill: "hair", shade: "hairS", back: "", front: "" };
   F.napeShade = 0.15;   // back view: the nape in skin shade, read by earSvg (Fable #7)
   F.up = ctx.e.up ?? 0;   // read by nyOf (the fringe functions get F only)
@@ -147,6 +149,7 @@ function face(F, c, fb, ctx) {
   const k = F.k, v = ctx.id.face, f = F.f, ny = fb.nodY, e = ctx.e;
   let s = "";
   if (c.browC && !F.back) s += girlFace(F, c, fb, ctx);
+  if (v === "freckled" || v === "cheeks") return s + bekFace(F, c, fb, ctx, v);   // Black-Eyed K1
   if (v === "freckles" && k >= 50) {
     for (const side of [-1, 1]) {
       if (side !== f && F.as > 0.6) continue;
@@ -179,6 +182,7 @@ function face(F, c, fb, ctx) {
 const GS = { fakeSleep: { state: "calm", blink: 1 }, slit: { state: "calm", blink: 1 }, tremble: { state: "calm", blink: 1 }, wide: { state: "fear" }, shout: { state: "scream" } };
 function pose(p0) {
   const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, m = GS[st];
+  if (st === "joy" || st === "press") return { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: st === "joy" ? "smile" : "calm", [st]: 1 } };   // Black-Eyed K1: no gs, so the girl's own open eyes are drawn (fine + plain)
   if (!m) return p0;
   const o = typeof ex === "object" ? ex : {}, h = p0.head ?? {};
   const head = st === "fakeSleep" ? { ...h, nod: h.nod ?? 10, tilt: h.tilt ?? 8 * (o.wing ?? 1) } : h;   // fakeSleep: nod +10, tilt 8 to the settle wing
@@ -204,6 +208,8 @@ function girlFace(F, c, fb, ctx) {
     if (gs === "tremble") inD = -0.04;
     if (e.tearful && c.tearBrow) inD = -0.05;   // opt-in colour key tearBrow (Jersey Devil K2): tearful brows, inner end up 0.05
     if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
+    if (ex.press) { by = ey - 0.25; inD = -0.03; }   // lips pressed shut: brows a little up, inner ends worried
+    if (ex.joy) { by = ey - 0.25; inD = -0.02; }
     const x0 = fb.fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), x1 = fb.fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), xm = fb.fx(side * 0.18);
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
     br += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
@@ -262,10 +268,9 @@ function girlFace(F, c, fb, ctx) {
   }
   if (blushAgain && !fine && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(F.fcx + side * 0.25 * F.cf, 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
   // tear (tremble): a drop (pointed top, no ring) at the outer corner of the camera-side eye with a 0.006 wet trail from the lash line; grows, rolls, fades
-  if (gs === "tremble" && ex.tear != null && ex.tear >= 0) {
-    const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
+  if ((gs === "tremble" || ex.joy) && ex.tear != null && ex.tear >= 0) for (const [qi, q] of (ex.joy ? fb.eyes : [fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0]]).entries()) {   // joy (Black-Eyed K1): a tear from each eye, the second 4 f later
     if (q) {
-      const tt = ex.tear * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
+      const tt = (ex.tear - (ex.joy ? 0.12 * qi : 0)) * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
       const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a - 0.012 * k), 0.025 * k + 0.22 * k * ez), [lx, ly] = at(q.c, dir * (a - 0.012 * k), -0.02 * k);
       const drop = `M${n(px)},${n(py - 1.7 * r)} C${n(px + 0.3 * r)},${n(py - 1.0 * r)} ${n(px + r)},${n(py - 0.5 * r)} ${n(px + r)},${n(py + 0.2 * r)} A${n(r)},${n(r)} 0 0 1 ${n(px - r)},${n(py + 0.2 * r)} C${n(px - r)},${n(py - 0.5 * r)} ${n(px - 0.3 * r)},${n(py - 1.0 * r)} ${n(px)},${n(py - 1.7 * r)} Z`;
       if (fade > 0) out += `<g opacity="${n(fade)}"><path d="M${n(lx + (px - lx) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))},${n(ly + (py - ly) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))} L${n(px)},${n(py - 1.7 * r)}" stroke="${c.tear ?? "#dfeaf5"}" stroke-width="${n(Math.max(1, 0.006 * k))}" stroke-linecap="round" opacity="0.55"/><path d="${drop}" fill="${c.tear ?? "#dfeaf5"}"/>` + ellipse([px - r * 0.3, py - r * 0.1], r * 0.26, r * 0.26, "#fff2b0") + "</g>";
@@ -293,6 +298,14 @@ function girlFace(F, c, fb, ctx) {
       else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
     }
   }
+  if (ex.press) {   // pressed-shut lips (Black-Eyed K1; fine + plain): the mouth covered in skin, then a short line 0.06 wide with the corners down 0.008 and a chin tick
+    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03 + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.012, mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
+    out += `<path d="${smoothD([F.p(mx - hw, my - 0.035), F.p(mx, my - 0.05), F.p(mx + hw, my - 0.035), F.p(mx + hw, my + 0.05), F.p(mx, my + 0.065), F.p(mx - hw, my + 0.05)], true, 0.3)}" fill="${c.skin}"/>`;
+    const a = mk(-0.06, 0.008), b = mk(0.06, 0.008), m = mk(0, -0.008), t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
+    out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.mouth ?? "#6a2a38"}" stroke-width="${n(Math.max(1.5, (sp.mouthW ?? 0.022) * k))}" stroke-linecap="round"/>`
+      + `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
+  }
+  if (ex.joy) for (const q of fb.eyes) out += `<path d="M${n(q.c[0] - 0.3 * q.w * k)},${n(q.c[1] + 0.2 * sp.eye[1] * k)} Q${n(q.c[0])},${n(q.c[1] + 0.44 * sp.eye[1] * k)} ${n(q.c[0] + 0.3 * q.w * k)},${n(q.c[1] + 0.2 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // wet lower lids
   out += br;
   return `<clipPath id="${hid}"><path d="${hd}"/></clipPath><g clip-path="url(#${hid})">${out}</g>`;
 }
@@ -392,6 +405,8 @@ function shawlCaps(ctx, g, cY, sY) {
 
 function outfit(ctx) {
   const { R, k, P, B, c, id } = ctx, g = id.garment, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), L = B.L;
+  if (g === "zigzagJumper") return zigzagOutfit(ctx);   // Black-Eyed K1 (block at the end of the file)
+  if (g === "dinoSuit") return dinoOutfit(ctx);
   const joro = id.palette === "redskirt" || id.palette === "palenight", sleeve = { fill: "top", shade: "topS", ...(joro ? { soft: true } : {}) }, iw = lineW(k);   // joro: soft sleeve (the cap follows the shoulder slope, level with it)
   const W = (d, rows) => { for (let i = 1; i < rows.length; i++) if (d <= rows[i][0]) { const u = (d - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]); return B.wid(lerp(rows[i - 1][1], rows[i][1], u), lerp(rows[i - 1][2], rows[i][2], u)); } return B.wid(rows.at(-1)[1], rows.at(-1)[2]); };
   const front = (d, D) => B.at(d, sY * D * 0.95);   // the front-centre line at yaw (screen right = facing side at +yaw)
@@ -463,4 +478,321 @@ function outfit(ctx) {
   return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt, capsFar: "", capsMid: "", over };
 }
 
-export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit, pose };
+
+// ================================================================================================================================
+// Black-Eyed Children (K1, 21 Dec 2026): JUNE (11) and SAM (6). Every value below is appended to a slot list (older children draw as before).
+// Use the presets girl-june / boy-sam (presets.mjs) with drawLayered and `fine: true` (both finishes proven; person.headScale 0.962 / 1.087, stock.mjs).
+//   hair    sideBraid  auburn, side parting, swept fringe, ONE thick braid (5 lobes + tie): over the near shoulder in front / 3/4 / profile (layer braidFront,
+//                      layers.mjs), hanging down the back from the nape in back views (here). pose.plait (deg) swings it, else +-12 from the stride in a run.
+//           tousled    Sam: short, messy, 6 uneven fringe tufts + three curls on the crown.
+//   face    freckled   June: 8 freckles a cheek + 3 on the nose bridge (k >= 50).     cheeks   Sam: round rosy cheeks + 3 freckles.
+//   garment zigzagJumper  mustard roll-neck knit (columns of small chevrons wrapped round the body), a red-and-cream zigzag band round the chest and across both
+//                      upper arms, ribbed hem + cuffs; blue jeans (side seam, faded knee, rolled cuffs), grey knit socks. Keys: top, bot, cuff, zzRed, zzCream, shoe.
+//           dinoSuit   Sam: one-piece green footed pyjamas, 14 small orange dinosaurs on body + limbs (the 6 on the torso are wrapped round it and turn with it),
+//                      ribbed neck, zip + pull, ribbed cuffs and ankles. His stuffed tail = layer dinoTail (layers.mjs). Keys: top, dino, dinoS, shoe, sole.
+//   palette june | sam (colours only).
+//   pose.expr (girl faces = browC): the stock calm / talk / fear / scream / tearful / smile, the girl's wide / shout / tremble / fakeSleep (eyes shut) / slit, and
+//   "press" = lips pressed shut, eyes open, brows worried;  "joy" = smile with the eyes open, { state: "joy", tear: seconds } rolls a tear from each eye (June 25).
+import { tube as bTube, mix } from "./draw.mjs";
+import { form as fineForm } from "./fine.mjs";
+
+slots.hair.push("sideBraid", "tousled"); slots.face.push("freckled", "cheeks"); slots.garment.push("zigzagJumper", "dinoSuit"); slots.palette.push("june", "sam");
+const SIB_SKIN = { skin: "#f0c4a2", skinS: "#d9a584", nose: "#c58466", blush: "#ea8c7a", mouth: "#8a3a3c", hair: "#a5502c", hairS: "#7a3620", sheen: "#cf7a42", brow: "none", browC: "#6e2f1a" };
+Object.assign(palettes, {
+  june: { ...SIB_SKIN, top: "#d9a032", topS: "#a97722", bot: "#34507e", botS: "#26395e", cuff: "#4b6ca0", cuffS: "#33507f", shoe: "#b9b4b0", shoeS: "#948f8c", sole: "#8a8582",
+    zzRed: "#c2392f", zzCream: "#efe2c0", tie: "#c9684a", accent: "#c2392f", tearBrow: "1", tear: "#dfeaf5" },
+  sam: { ...SIB_SKIN, top: "#5f9a5a", topS: "#437341", dino: "#e08a3c", dinoS: "#b8651f", shoe: "#5f9a5a", shoeS: "#437341", sole: "#33603a", tie: "#e08a3c", accent: "#e08a3c", tearBrow: "1", tear: "#dfeaf5" },
+});
+const faceSpec0 = faceSpec;
+const faceSpecBek = (id) => id?.palette === "sam" ? { ...faceSpec0(id), eye: [0.26, 0.22], browW: 0.036 } : id?.palette === "june" ? { ...faceSpec0(id), browW: 0.034 } : faceSpec0(id);
+
+// rows [[d, W, D]] -> W, D at depth d
+const WDof = (rows, d) => { for (let i = 1; i < rows.length; i++) if (d <= rows[i][0]) { const u = clamp((d - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0])); return [lerp(rows[i - 1][1], rows[i][1], u), lerp(rows[i - 1][2], rows[i][2], u)]; } return [rows.at(-1)[1], rows.at(-1)[2]]; };
+// a point ON the torso surface: depth d (hh below the neck), angle phi round the body (0 = front centre): { p screen, z toward the camera, sx horizontal scale }
+function wrapGeom(ctx, rows) {
+  const { B, R } = ctx, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), [W0, D0] = WDof(rows, 0.6), c0 = Math.atan2(-W0 * sY, D0 * cY);
+  const at = (d, phi) => { const [W, D] = WDof(rows, d), sp = Math.sin(phi), cp = Math.cos(phi); return { p: B.at(d, W * sp * cY + D * cp * sY), z: D * cp * cY - W * sp * sY, sx: Math.abs(W * cp * cY - D * sp * sY) / ((W + D) / 2) }; };
+  return { at, c0, vis: (phi, m = 0.12) => Math.cos(phi - c0) > m };
+}
+const ringPts = (g, d, n2 = 14) => Array.from({ length: n2 + 1 }, (_, i) => g.at(d, g.c0 - Math.PI / 2 + (i / n2) * Math.PI).p);
+
+// ---------------------------------------------------------------- the braid (one drawing for the hair slot and for the layer braidFront)
+// ctr = N + 1 centre points (screen), the 5 lobes sit on the odd points; w0 -> w1 = full width in hh; returns { s: svg, end }
+export function braidTube(ctr, c, k, o = {}) {
+  const N = ctr.length - 1, w0 = o.w0 ?? 0.23, w1 = o.w1 ?? 0.15, L = [], Rr = [], ax = [];
+  ctr.forEach((q, i) => {
+    const a = ctr[Math.max(0, i - 1)], b = ctr[Math.min(N, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / m, ty = (b[1] - a[1]) / m, nx = -ty, ny = tx;
+    const w = lerp(w0, w1, i / N) / 2 * k * (i === 0 ? 0.8 : i % 2 ? 1 : 0.7);
+    ax.push({ p: q, nx, ny, w, tx, ty }); L.push([q[0] - nx * w, q[1] - ny * w]); Rr.push([q[0] + nx * w, q[1] + ny * w]);
+  });
+  const e = ax[N], tipP = [e.p[0] + e.tx * 0.1 * k, e.p[1] + e.ty * 0.1 * k], mid = lerp2(e.p, tipP, 0.5);
+  const pts = [...L, [mid[0] - e.nx * e.w * 0.55, mid[1] - e.ny * e.w * 0.55], tipP, [mid[0] + e.nx * e.w * 0.55, mid[1] + e.ny * e.w * 0.55], ...Rr.slice().reverse()];
+  const tuft = [[e.p[0] - e.nx * e.w, e.p[1] - e.ny * e.w], [tipP[0] + e.tx * 0.07 * k, tipP[1] + e.ty * 0.07 * k], [e.p[0] + e.nx * e.w, e.p[1] + e.ny * e.w]];
+  let s = shape(smoothD(tuft, true, 0.3), tuft, c.hair, c.hairS, k, {}) + shape(smoothD(pts, true, 0.32), pts, c.hair, c.hairS, k, { band: 0.38 });
+  if (k >= 30) {
+    for (let i = 1; i < N; i += 2) {   // a V of strands on each lobe, a highlight beside it
+      const b = ax[i], dn = 0.045 * k;
+      s += line([[b.p[0] - b.nx * b.w * 0.85 - b.tx * dn, b.p[1] - b.ny * b.w * 0.85 - b.ty * dn], [b.p[0] + b.tx * dn * 1.0, b.p[1] + b.ty * dn * 1.0], [b.p[0] + b.nx * b.w * 0.85 - b.tx * dn, b.p[1] + b.ny * b.w * 0.85 - b.ty * dn]], c.hairS, lineW(k) * 1.5, { smooth: true });
+      if (k >= 90) s += line([[b.p[0] - b.nx * b.w * 0.45 - b.tx * dn * 1.5, b.p[1] - b.ny * b.w * 0.45 - b.ty * dn * 1.5], [b.p[0] - b.nx * b.w * 0.1 + b.tx * dn * 0.2, b.p[1] - b.ny * b.w * 0.1 + b.ty * dn * 0.2]], c.sheen, lineW(k) * 0.9, { smooth: true });
+    }
+  }
+  const bp = lerp2(e.p, tipP, 0.12), tw = e.w * 1.18, dy = 0.02 * k;   // the tie: a band across the braid, 0.06 hh long
+  const tb = [[bp[0] - e.nx * tw, bp[1] - e.ny * tw - dy], [bp[0] + e.nx * tw, bp[1] + e.ny * tw - dy], [bp[0] + e.nx * tw + e.tx * 0.06 * k, bp[1] + e.ny * tw + e.ty * 0.06 * k - dy], [bp[0] - e.nx * tw + e.tx * 0.06 * k, bp[1] - e.ny * tw + e.ty * 0.06 * k - dy]];
+  s += shape(smoothD(tb, true, 0.15), tb, c.tie ?? c.accent, null, k, { w: Math.max(1, 0.02 * k) });
+  return { s, end: ax[N] };
+}
+// swing of a hanging braid (rad): pose.plait (deg) or +-12 from the stride in a run (stateless, like `plait`)
+export const braidSwing = (ctx, k) => { const Pp = ctx.R?.P ?? {}, run = ctx.pose.cloth?.run ?? 0, stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0; return (ctx.pose.plait ?? 12 * run * stride) * D2R; };
+// from the nape down the back (behind the shoulder from the side): behind the torso, in front of it when the back of her head faces us
+const SB = { X: -0.15, Z: -0.36, y0: 0.1, yBack: 0.36, y1: 1.7 };
+function sideBraidBack(F, c, ctx) {
+  const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), bk = clamp((Math.abs(F.yaw) - 100) / 40), xe = SB.X * clamp((150 - Math.abs(F.yaw)) / 30), y0 = lerp(SB.y0, SB.yBack, bk);
+  const x = xe * cy + SB.Z * sy, sw = braidSwing(ctx, k), N = 10, len = (SB.y1 - y0 - 0.1) * k / N;
+  let pos = F.p(x, y0), ang = 0; const ctr = [pos];
+  for (let i = 1; i <= N; i++) { ang = sw * Math.pow(i / N, 1.3); pos = [pos[0] + Math.sin(ang) * len, pos[1] + Math.cos(ang) * len]; ctr.push(pos); }
+  return { ...braidTube(ctr, c, k), front: cy < -0.3 };
+}
+
+// ---------------------------------------------------------------- hair
+function sideBraidHair(F, c, ctx) {
+  const k = F.k, out = { fill: "hair", shade: "hairS", back: "", front: "" }, ny = nyOf(F), f = F.f, fine = !!ctx.fineKind;
+  F.napeShade = 0.15; F.up = ctx.e.up ?? 0;
+  // swept fringe: low over the away-side temple, rising to the parting (u 0.62), a short drop to the face-side temple; every point stays above the brows (-0.29 + the fear lift)
+  const fringe = (F2, tA, tF) => { const x = (u) => lerp(tA[0], tF[0], u); return [[x(0.05), -0.2 + ny], [x(0.18), -0.31 + ny], [x(0.36), -0.41 + ny], [x(0.54), -0.475 + ny], [x(0.62), -0.49 + ny], [x(0.72), -0.47 + ny], [x(0.84), -0.435 + ny], [x(0.95), -0.37 + ny]]; };
+  // profile (FIX 4): the far curtain of hair must not run over the face: the cap's face side pulls back from 0.06 to -0.34 as the head turns 45 -> 65 deg (pf); from behind the head is its own outline,
+  // the upper half ellipse and then on each side (rx x 1.05, 0.10) (0.88, 0.24) (0.55, 0.36) (0.12, 0.44): it runs to a point where the braid starts
+  const pf = F.back ? 0 : clamp((Math.abs(F.yaw) - 45) / 20);
+  out.cap = F.back
+    ? [...Array.from({ length: 17 }, (_, i) => { const a = Math.PI + i / 16 * Math.PI; return [F.rx * 1.09 * Math.cos(a), 1.05 * F.ry * 1.09 * Math.sin(a)]; }), [F.rx * 1.05, 0.1], [F.rx * 0.88, 0.24], [F.rx * 0.55, 0.36], [0.12, 0.44], [-0.12, 0.44], [-F.rx * 0.55, 0.36], [-F.rx * 0.88, 0.24], [-F.rx * 1.05, 0.1]]
+    : capLocal(F, { vol: 1.09, side: lerp(0.06, -0.34, pf), awaySide: 0.16, nape: 0.3, backY: 0.2, fringe, temple: -0.2 + ny });
+  const xp = lerp(F.fcx - f * 0.33 * F.cf, F.fcx + f * 0.33 * F.cf, 0.62);   // the parting
+  if (F.back) {
+    if (!fine && k >= 40) for (const [x0, y0] of [[-0.34, -0.1], [-0.14, -0.4], [0.14, -0.4], [0.34, -0.1]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.72, y0 + (0.34 - y0) * 0.5], [x0 * 0.3, 0.34]]), c.hairS, lineW(k), { smooth: true });
+  } else if (k >= 40 && Math.abs(F.yaw) < 50) {   // the parting tick only below |yaw| 50 (else it floats off the forehead)
+    out.front += line(toScreen(F, [[xp, -0.488 + ny], [xp - 0.006 * f, -0.5 + ny]]), c.hairS, lineW(k) * 1.2);   // the parting
+    if (!fine) {   // plain finish: 3 locks sweeping from the parting over the crown to the away side (the fine finish draws its own strands)
+      const aw = F.fcx - f * 0.34 * F.cf;
+      out.front += line(toScreen(F, [[xp - f * 0.03, -0.5 + ny], [lerp(xp, aw, 0.5), -0.5 + ny], [aw + f * 0.02, -0.14]]), c.hairS, lineW(k), { smooth: true });
+      out.front += line(toScreen(F, [[lerp(xp, aw, 0.3), -0.495 + ny], [lerp(xp, aw, 0.72), -0.47 + ny], [aw - f * 0.01, 0.05]]), c.sheen, lineW(k) * 1.1, { smooth: true });
+    }
+  }
+  const b = sideBraidBack(F, c, ctx); if (b.front) out.front += b.s; else out.back += b.s;
+  return out;
+}
+function tousledHair(F, c, ctx) {
+  const k = F.k, out = { fill: "hair", shade: "hairS", back: "", front: "" }, ny = nyOf(F), f = F.f, fine = !!ctx.fineKind;
+  F.napeShade = 0.15; F.up = ctx.e.up ?? 0;
+  // 6 uneven fringe tufts (tips 0.03-0.16 above the brow line, leaning one way), valleys in between
+  const tufts = (F2, tA, tF) => {
+    const o2 = [[lerp(tA[0], tF[0], 0.02), -0.24 + ny]], T = [-0.36, -0.42, -0.34, -0.45, -0.38, -0.33], V = [-0.45, -0.5, -0.43, -0.5, -0.44];
+    for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6; o2.push([lerp(tA[0], tF[0], u) + 0.035 * f * F.cf, T[i] + ny]); if (i < 5) o2.push([lerp(tA[0], tF[0], (i + 1) / 6), V[i] + ny]); }
+    o2.push([lerp(tA[0], tF[0], 0.98), -0.26 + ny]);
+    return o2;
+  };
+  out.cap = capLocal(F, { vol: 1.14, side: 0.02, awaySide: 0.08, nape: 0.28, backY: 0.3, fringe: tufts, temple: -0.22 + ny });
+  const sx = -0.08 * F.s;
+  // FIX 6: five locks drawn BEHIND the cap so only their tips show (x, y, dx, dy in head heights, half width 0.11); no curls stuck on the front
+  const LOCKS = [[-0.36, -0.3, -0.12, -0.07], [-0.18, -0.47, -0.12, -0.1], [0.04, -0.5, -0.07, -0.13], [0.2, -0.46, 0.1, -0.09], [0.37, -0.3, 0.12, -0.02]];
+  const curl = (x0, y0, dx, dy, w) => { const q = toScreen(F, [[x0 - w, y0 + 0.06], [x0 - w * 0.9 + dx * 0.45, y0 + dy * 0.5], [x0 + dx, y0 + dy], [x0 + w * 0.7 + dx * 0.4, y0 + dy * 0.45], [x0 + w, y0 + 0.06]]); return shape(smoothD(q, true, 0.3), q, c.hair, c.hairS, k, { band: 0.3 }); };
+  if (!F.back) {
+    out.back += LOCKS.map(([x, y, dx, dy]) => curl(x + sx * 0.5, y, dx, dy, 0.11)).join('');
+    if (k >= 40 && !fine) {
+      out.front += line(toScreen(F, [[-0.3 + sx, -0.33], [-0.2 + sx, -0.45], [-0.04 + sx, -0.5]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
+      out.front += line(toScreen(F, [[0.28 + sx, -0.32], [0.18 + sx, -0.44], [0.06 + sx, -0.5]]), c.hairS, lineW(k), { smooth: true });
+    }
+  } else {
+    out.back += LOCKS.map(([x, y, dx, dy]) => curl(x, y, dx, dy, 0.11)).join('');
+    for (const [x0, w] of [[-0.34, 0.07], [-0.17, 0.06], [0.0, 0.07], [0.17, 0.06], [0.34, 0.07]]) { const q = toScreen(F, [[x0 - w, 0.26], [x0, 0.4 + 0.04 * Math.abs(x0)], [x0 + w, 0.26]]); out.front += shape(smoothD(q, true, 0.2), q, c.hair, c.hairS, k, { band: 0.3, ink: false }); }   // ragged nape
+    if (k >= 40 && !fine) for (const [x0, y0] of [[-0.35, -0.05], [-0.12, -0.4], [0.18, -0.38], [0.36, 0.0]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.6 + 0.04, y0 + (0.2 - y0) * 0.5], [x0 * 0.2, 0.2]]), c.hairS, lineW(k), { smooth: true });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- face slots (drawn after girlFace)
+const FRK = [[0.12, 0.08], [0.18, 0.05], [0.25, 0.07], [0.31, 0.1], [0.21, 0.11], [0.28, 0.14], [0.15, 0.14], [0.34, 0.15]], NOSE_FRK = [[0.045, 0.07], [-0.03, 0.08], [0.0, 0.115]];
+function bekFace(F, c, fb, ctx, v) {
+  const k = F.k, ny = fb.nodY, f = F.f; let s = "";
+  if (k < 50) return s;
+  const dot = (x, y, r) => ellipse(F.p(x, y + ny), r * k, r * 0.88 * k, "#c47a58", { op: 0.8 });
+  if (v === "cheeks") {
+    for (const side of [-1, 1]) {
+      if (side !== f && F.as > 0.6) continue;
+      const w = side === f ? 1 : 1 - 0.5 * F.as;
+      if (k >= 70 && !ctx.fineKind) s += ellipse(F.p(fb.fx(side * 0.27), 0.15 + ny), 0.105 * k * w, 0.072 * k, "#ea8a7c", { op: 0.4 });
+      for (const [dx, dy] of [[0.15, 0.07], [0.21, 0.05], [0.27, 0.075]]) s += dot(fb.fx(side * dx), dy, 0.012);
+    }
+    return s;
+  }
+  for (const side of [-1, 1]) {
+    if (side !== f && F.as > 0.6) continue;
+    for (const [dx, dy] of FRK) s += dot(fb.fx(side * dx), dy, 0.013);
+  }
+  if (F.as < 0.7) for (const [dx, dy] of NOSE_FRK) s += dot(fb.fx(dx) + F.s * 0.03, dy, 0.011);
+  return s;
+}
+
+// ---------------------------------------------------------------- knit pieces
+// vertical columns of small chevrons wrapped round the body between depths d0 and d1
+function knitCols(g, d0, d1, k, col) {
+  const nC = k >= 90 ? 24 : 14, st = k >= 90 ? 0.07 : 0.11; let s = "";
+  for (let j = 0; j < nC; j++) {
+    const phi = (j / nC) * 2 * Math.PI; if (!g.vis(phi, 0.16)) continue;
+    const pts = []; for (let i = 0, d = d0; d <= d1; i++, d += st) pts.push(g.at(d, phi + (i % 2 ? 0.05 : -0.05) * 24 / nC).p);
+    s += line(pts, col, Math.max(0.9, 0.011 * k), { op: 0.85 });
+  }
+  return s;
+}
+// a visible run of phi values -> polyline strings (breaks where the surface turns away)
+function ringRuns(g, vals, dOf) {
+  const runs = []; let cur = [];
+  for (let i = 0; i < vals.length; i++) { const q = g.at(dOf(i), vals[i]); if (q.z > 0.02) cur.push(q.p); else if (cur.length) { runs.push(cur); cur = []; } }
+  if (cur.length) runs.push(cur);
+  return runs;
+}
+// the red zigzag band between depths d0 and d1, round the body (cream ground, two red edge lines, a thick red zigzag)
+function zigzagBand(g, d0, d1, k, c) {
+  let s = `<path d="${pathD([...ringPts(g, d0), ...ringPts(g, d1).reverse()])}" fill="${c.zzCream}"/>`;
+  const T = 14, vals = Array.from({ length: 2 * T + 1 }, (_, i) => (i / (2 * T)) * 2 * Math.PI), lw = Math.max(1, 0.05 * k);
+  for (const r of ringRuns(g, vals, (i) => (i % 2 ? d1 - 0.07 : d0 + 0.07))) if (r.length > 1) s += line(r, c.zzRed, lw);
+  for (const dd of [d0 + 0.025, d1 - 0.025]) s += line(ringPts(g, dd), c.zzRed, Math.max(1, 0.018 * k));
+  return s;
+}
+
+// roll neck: a short cylinder (0.26 hh) from above the shoulders, a folded lip on top, 5 rib lines
+function rollNeck(ctx, c, k) {
+  const { B } = ctx, cw = B.wid(0.2, 0.17), top = [B.at(-0.21, -cw * 0.98), B.at(-0.21, cw * 0.98), B.at(0.05, cw * 1.12), B.at(0.09, 0), B.at(0.05, -cw * 1.12)];
+  let s = poly(top, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
+  if (k >= 40) {
+    s += line([B.at(-0.12, -cw * 1.0), B.at(-0.09, 0), B.at(-0.12, cw * 1.0)], c.topS, lineW(k) * 1.2, { smooth: true });   // the fold of the roll
+    if (k >= 60) for (const u of [-0.6, -0.2, 0.2, 0.6]) s += line([B.at(-0.07, u * cw), B.at(0.05, u * cw * 1.08)], c.topS, lineW(k) * 0.8);
+  }
+  return s;
+}
+
+// ---------------------------------------------------------------- June: zigzagJumper
+const J_ROWS = (L) => [[-0.06, 0.17, 0.15], [0.06, 0.42, 0.27], [0.16, 0.53, 0.31], [0.45, 0.54, 0.32], [1.0, 0.51, 0.31], [L + 0.02, 0.55, 0.33], [L + 0.2, 0.56, 0.33]];
+function jumperTop(ctx) {
+  const { k, B, c } = ctx, L = B.L, rows = J_ROWS(L), body = B.rows(rows, 0.03), dB = smoothD(body, true, 0.22), g = wrapGeom(ctx, rows), id = uid("jt");
+  let top = poly(body, c.top, c.topS, k, { tension: 0.22, band: 0.3 }), inner = "";
+  if (k >= 50) inner += knitCols(g, -0.1, L - 0.04, k, c.topS);
+  inner += zigzagBand(g, 0.34, 0.7, k, c);
+  if (ctx.fineKind && k >= 45) inner += clipG(pathD([...ringPts(g, 0.34), ...ringPts(g, 0.7).reverse()]), fineForm(dB, body, c.zzCream, c.topS, k, { band: 0.32, lit: false }), 0.45);   // the band takes the body's crescent shade too
+  // ribbed hem: darker band from d = L - 0.03, vertical ribs every 6 deg
+  const dh = L - 0.03, hem = [...ringPts(g, dh), ...ringPts(g, L + 0.3).reverse()];
+  inner += `<path d="${pathD(hem)}" fill="${mix(c.top, c.topS, 0.55)}"/>` + line(ringPts(g, dh), c.topS, lineW(k) * 1.2);
+  if (k >= 50) { let rb = ""; for (let a = -90; a <= 90; a += k >= 90 ? 6 : 12) { const p0 = g.at(dh, g.c0 + a * D2R).p, p1 = g.at(L + 0.3, g.c0 + a * D2R).p; rb += `M${n(p0[0])},${n(p0[1])} L${n(p1[0])},${n(p1[1])} `; } inner += `<path d="${rb}" fill="none" stroke="${c.topS}" stroke-width="${n(Math.max(0.9, 0.012 * k))}"/>`; }
+  top += `<clipPath id="${id}"><path d="${dB}"/></clipPath><g clip-path="url(#${id})">${inner}</g>` + rollNeck(ctx, c, k);
+  return top;
+}
+// sleeve pattern: s = distance along the arm axis (sh -> el -> se), v = across
+function armAxis(sh, el, se) {
+  const seg = [[sh, el], [el, se]], len = seg.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+  return { ul: len[0], tot: len[0] + len[1], pos: (s, v) => { const i = s <= len[0] ? 0 : 1, [a, b] = seg[i], t = i ? s - len[0] : s, ux = (b[0] - a[0]) / len[i], uy = (b[1] - a[1]) / len[i]; return [a[0] + ux * t - uy * v, a[1] + uy * t + ux * v]; } };
+}
+// a short limb piece a -> b (full widths wa, wb) as one 4-point shape: cheap (the tube outline is 40 points)
+const limbQuad = (a, b, wa, wb, fill, shade, k) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; return poly([[a[0] - nx * wa / 2, a[1] - ny * wa / 2], [b[0] - nx * wb / 2, b[1] - ny * wb / 2], [b[0] + nx * wb / 2, b[1] + ny * wb / 2], [a[0] + nx * wa / 2, a[1] + ny * wa / 2]], fill, shade, k, { tension: 0.18, band: 0.4 }); };
+const legClip = (ax, W) => smoothD([...ax.map((q, i) => { const j = Math.min(ax.length - 1, i + 1), h = Math.max(0, i - 1), dx = ax[j][0] - ax[h][0], dy = ax[j][1] - ax[h][1], l = Math.hypot(dx, dy) || 1; return [q[0] - dy / l * W[i] / 2, q[1] + dx / l * W[i] / 2]; }), ...ax.map((q, i) => { const j = Math.min(ax.length - 1, i + 1), h = Math.max(0, i - 1), dx = ax[j][0] - ax[h][0], dy = ax[j][1] - ax[h][1], l = Math.hypot(dx, dy) || 1; return [q[0] + dy / l * W[i] / 2, q[1] - dx / l * W[i] / 2]; }).reverse()], true, 0.2);
+const clipG = (d, inner, op) => { if (!inner) return ""; const id = uid("sd"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"${op ? ` opacity="${op}"` : ""}>${inner}</g>`; };
+function jumperSleeve({ sh, el, se, aw, k, c, d, far }) {
+  const A = armAxis(sh, el, se), pos = A.pos, p = (s, v) => pos(s, v * aw); let s = "";
+  const cuffS = A.tot - 0.11 * k;
+  if (k >= 50) for (const v of [-0.34, 0, 0.34]) { const pts = []; for (let i = 0, q = 0.05 * k; q < cuffS - 0.02 * k; i++, q += 0.07 * k) pts.push(p(q, v + (i % 2 ? 0.07 : -0.07))); s += line(pts, c.topS, Math.max(0.9, 0.011 * k), { op: 0.85 }); }
+  const s0 = 0.2 * A.ul, s1 = Math.min(s0 + 0.28 * k, 0.88 * A.ul);   // the zigzag band across the upper arm
+  s += `<path d="${pathD([p(s0, -0.8), p(s0, 0.8), p(s1, 0.8), p(s1, -0.8)])}" fill="${c.zzCream}"/>`;
+  const zz = []; for (let i = 0; i <= 4; i++) zz.push(p(i % 2 ? s1 - 0.07 * k : s0 + 0.07 * k, -0.7 + i * 0.35));
+  s += line(zz, c.zzRed, Math.max(1, 0.045 * k)) + line([p(s0 + 0.025 * k, -0.8), p(s0 + 0.025 * k, 0.8)], c.zzRed, Math.max(1, 0.018 * k)) + line([p(s1 - 0.025 * k, -0.8), p(s1 - 0.025 * k, 0.8)], c.zzRed, Math.max(1, 0.018 * k));
+  s += `<path d="${pathD([p(cuffS, -0.8), p(cuffS, 0.8), p(A.tot + 0.02 * k, 0.8), p(A.tot + 0.02 * k, -0.8)])}" fill="${mix(c.top, c.topS, 0.55)}"/>` + line([p(cuffS, -0.8), p(cuffS, 0.8)], c.topS, lineW(k) * 1.2);   // ribbed cuff
+  if (k >= 50) for (const v of [-0.5, -0.25, 0, 0.25, 0.5]) s += line([p(cuffS, v), p(A.tot, v)], c.topS, Math.max(0.9, 0.012 * k));
+  return clipG(d, s, far ? 0.8 : 0);
+}
+// jeans: faded knee + a side seam in stitches, a sock, a rolled cuff. Drawn after the trouser tube (plain and fine).
+function jeansLegs(S, { hp, kn, an, lw, k, c, ctx }) {
+  const up0 = [kn[0] - an[0], kn[1] - an[1]], ul = Math.hypot(up0[0], up0[1]) || 1, up = [up0[0] / ul, up0[1] / ul], te = [an[0] + up[0] * 0.1 * k, an[1] + up[1] * 0.1 * k], far = ctx.farLeg === S;
+  const cY = Math.cos((ctx.R.Y ?? 0) * D2R), sd = S === "L" ? 1 : -1, W = [lw * 1.32, lw * 0.83, lw * 0.62], ax = [hp, kn, te];
+  const at = (t, v) => { const i = t < 0.5 ? 0 : 1, u = t < 0.5 ? t * 2 : t * 2 - 1, a = ax[i], b = ax[i + 1], w = lerp(W[i], W[i + 1], u) / 2, dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; return [lerp(a[0], b[0], u) - dy / m * w * v, lerp(a[1], b[1], u) + dx / m * w * v]; };
+  let s = "";
+  if (k >= 45) {
+    let g = ""; const seam = []; for (let t = 0.06; t <= 0.9; t += 0.06) seam.push(at(t, sd * 0.5 * cY));
+    g += `<path d="${pathD(seam, false)}" fill="none" stroke="${mix(c.bot, "#e8d9a8", 0.4)}" stroke-width="${n(Math.max(0.9, 0.012 * k))}" stroke-dasharray="${n(0.035 * k)} ${n(0.025 * k)}" stroke-linecap="round" opacity="0.8"/>`;
+    g += ellipse(kn, lw * 0.34, lw * 0.4, mix(c.bot, "#a9c0e0", 0.5), { op: 0.3 });
+    s += clipG(legClip(ax, W.map((w) => w * 0.94)), g, far ? 0.8 : 0);
+  }
+  const up1 = (q, t) => [q[0] + up[0] * t * k, q[1] + up[1] * t * k];
+  s += limbQuad(up1(te, 0.04), an, lw * 0.6, lw * 0.5, c.shoe, c.shoeS, k);                       // the sock
+  if (k >= 60) for (const t of [0.03, 0.06]) { const a = up1(an, t + 0.05); s += line([[a[0] - lw * 0.26, a[1]], [a[0] + lw * 0.26, a[1]]], c.shoeS, lineW(k) * 0.8); }
+  s += limbQuad(up1(te, 0.12), up1(te, -0.005), lw * 0.8, lw * 0.78, c.cuff, c.cuffS, k);        // the rolled cuff
+  if (k >= 60) { const a = up1(te, 0.085); s += line([[a[0] - lw * 0.34, a[1]], [a[0] + lw * 0.34, a[1]]], mix(c.cuff, "#ffffff", 0.3), lineW(k) * 0.9); }
+  return s;
+}
+function zigzagOutfit(ctx) {
+  const { k, c } = ctx, top = jumperTop(ctx);
+  return { legs: "trousers", legFill: "bot", legShade: "botS", boots: 0, ticks: true, sleeve: { fill: "top", shade: "topS", soft: true, deco: jumperSleeve }, top, skirt: "", capsFar: "", capsMid: "", over: "", legDeco: jeansLegs };
+}
+
+// ---------------------------------------------------------------- Sam: dinoSuit
+// shapes in a 1 x 0.8 box (x along, y up), each a list of polygons
+const DINO = {
+  sauro: [[[0, .14], [.14, .22], [.3, .28], [.45, .31], [.56, .3], [.6, .46], [.64, .62], [.68, .74], [.76, .78], [.84, .72], [.76, .66], [.74, .52], [.76, .3], [.76, .0], [.67, .0], [.65, .14], [.58, .14], [.56, 0], [.47, 0], [.45, .14], [.34, .14], [.32, 0], [.24, 0], [.22, .14], [.1, .1]]],
+  stego: [[[0, .1], [.08, .2], [.2, .3], [.36, .36], [.52, .36], [.66, .3], [.78, .26], [.9, .24], [1, .2], [.97, .12], [.88, .12], [.82, 0], [.73, 0], [.7, .1], [.4, .1], [.36, 0], [.27, 0], [.24, .1], [.1, .03]],
+    [[.2, .3], [.26, .5], [.33, .35]], [[.33, .36], [.41, .58], [.49, .37]], [[.49, .37], [.58, .54], [.66, .31]]],
+  trike: [[[.02, .12], [.14, .3], [.34, .38], [.56, .4], [.66, .5], [.7, .58], [.78, .5], [.84, .44], [.95, .36], [1, .3], [.94, .26], [.88, .28], [.82, .1], [.8, 0], [.7, 0], [.68, .12], [.56, .12], [.54, 0], [.44, 0], [.42, .12], [.26, .12], [.24, 0], [.15, 0], [.12, .1]],
+    [[.7, .58], [.74, .76], [.78, .5]]],
+};
+const DKINDS = ["sauro", "stego", "trike"];
+function dinoPath(kind, ctr, ang, len, flip, sx) {
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  return DINO[kind].map((poly2) => "M" + poly2.map(([u, v]) => { const x = (u - 0.5) * len * flip * sx, y = -(v - 0.3) * len; return `${n(ctr[0] + x * ca - y * sa)},${n(ctr[1] + x * sa + y * ca)}`; }).join(" L") + " Z").join(" ");
+}
+const dinoMark = (path, c, k) => `<path d="${path}" fill="${c.dino}" stroke="${c.dinoS}" stroke-width="${n(Math.max(0.6, 0.008 * k))}" stroke-linejoin="round"/>`;
+// the 6 dinosaurs on the torso: [depth, phi deg, kind, flip]
+const D_TORSO = [[0.4, 45, 0, 1], [0.4, 165, 1, -1], [0.4, 285, 2, 1], [0.95, 105, 1, 1], [0.95, 225, 2, -1], [0.95, 345, 0, -1]];
+const S_ROWS = (L) => [[-0.06, 0.17, 0.15], [0.06, 0.42, 0.27], [0.16, 0.53, 0.31], [0.5, 0.53, 0.32], [1.0, 0.52, 0.32], [L + 0.15, 0.52, 0.32], [L + 0.4, 0.5, 0.31]];
+function suitTop(ctx) {
+  const { R, k, B, c } = ctx, L = B.L, rows = S_ROWS(L), body = B.rows(rows, 0.03), dB = smoothD(body, true, 0.22), g = wrapGeom(ctx, rows), id = uid("st");
+  let top = poly(body, c.top, c.topS, k, { tension: 0.22, band: 0.3 });
+  // a one-piece suit: no hem line across the legs (a patch of the suit colour over it)
+  const patch = B.rows([[L + 0.3, 0.49, 0.3], [L + 0.46, 0.49, 0.3]], 0);
+  top += `<path d="${pathD(patch)}" fill="${c.top}"/>`;
+  let inner = "";
+  const ax = B.pv[1] - B.nk[1] ? [(B.pv[0] - B.nk[0]), (B.pv[1] - B.nk[1])] : [0, 1], tilt = Math.atan2(-ax[0], ax[1]);
+  const lenT = 0.34 * k;
+  D_TORSO.forEach(([d, deg, kind, flip]) => {
+    const q = g.at(d, deg * D2R); if (q.z < 0.05 || q.sx < 0.3) return;
+    inner += dinoMark(dinoPath(DKINDS[kind], q.p, tilt, lenT, flip, q.sx), c, k);
+  });
+  if (g.vis(0, 0.15)) {   // zip: front line from the neck to the belly, teeth, a pull
+    const zp = [-0.02, 0.3, 0.62, 0.98].map((d) => g.at(d, 0).p);
+    inner += line(zp, c.topS, lineW(k) * 1.5, { smooth: true });
+    if (k >= 80) for (let d = 0.08; d < 0.95; d += 0.07) { const q = g.at(d, 0).p; inner += line([[q[0] - 0.018 * k, q[1]], [q[0] + 0.018 * k, q[1]]], "#d6c98e", Math.max(0.8, 0.008 * k)); }
+    const pu = g.at(0.1, 0).p; inner += ellipse([pu[0], pu[1] + 0.05 * k], 0.022 * k, 0.045 * k, "#e6d28a", { stroke: INK, sw: Math.max(0.8, 0.01 * k) });
+  }
+  top += `<clipPath id="${id}"><path d="${dB}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+  // ribbed crew neck
+  const cw = B.wid(0.2, 0.17), nk = [B.at(-0.17, -cw), B.at(-0.17, cw), B.at(0.04, cw * 1.1), B.at(0.07, 0), B.at(0.04, -cw * 1.1)];
+  top += poly(nk, mix(c.top, c.topS, 0.5), c.topS, k, { tension: 0.25, band: 0.3 });
+  if (k >= 60) for (const u of [-0.6, -0.3, 0, 0.3, 0.6]) top += line([B.at(-0.12, u * cw), B.at(0.03, u * cw * 1.05)], c.topS, lineW(k) * 0.8);
+  return top;
+}
+function suitSleeve({ sh, el, se, aw, k, c, d, far }) {
+  const A = armAxis(sh, el, se), pos = A.pos, p = (s, v) => pos(s, v * aw); let s = "";
+  const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), cuffS = A.tot - 0.1 * k;
+  [[0.38 * A.ul, 0.0, 1, 0], [A.ul + 0.42 * (A.tot - A.ul - 0.1 * k), 0.05, 2, -1]].forEach(([q, v, kind, flip], i) => {
+    const a = p(q - 0.05 * k, v), b = p(q + 0.05 * k, v), ctr = p(q, v);
+    s += dinoMark(dinoPath(DKINDS[kind], ctr, ang(a, b), 0.29 * k, i ? flip : 1, 1), c, k);
+  });
+  s += `<path d="${pathD([p(cuffS, -0.8), p(cuffS, 0.8), p(A.tot + 0.02 * k, 0.8), p(A.tot + 0.02 * k, -0.8)])}" fill="${mix(c.top, c.topS, 0.55)}"/>` + line([p(cuffS, -0.8), p(cuffS, 0.8)], c.topS, lineW(k) * 1.2);
+  if (k >= 50) for (const v of [-0.5, -0.25, 0, 0.25, 0.5]) s += line([p(cuffS, v), p(A.tot, v)], c.topS, Math.max(0.9, 0.012 * k));
+  return clipG(d, s, far ? 0.8 : 0);
+}
+function suitLegs(S, { hp, kn, an, lw, k, c, ctx }) {
+  const far = ctx.farLeg === S, ax = [hp, kn, an]; let s = "";
+  const A = armAxis(hp, kn, an), p = (q, v) => A.pos(q, v * lw), ang = (q) => { const a = A.pos(q - 0.05 * k, 0), b = A.pos(q + 0.05 * k, 0); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+  [[0.34 * A.ul, 0.04, 1, -1], [A.ul + 0.28 * (A.tot - A.ul), -0.03, 2, 1]].forEach(([q, v, kind, flip]) => { s += dinoMark(dinoPath(DKINDS[kind], p(q, v), ang(q), 0.3 * k, flip, 1), c, k); });
+  return clipG(legClip(ax, [lw * 1.2, lw * 0.76, lw * 0.56]), s, far ? 0.8 : 0);
+}
+function dinoOutfit(ctx) {
+  const top = suitTop(ctx);
+  return { legs: "trousers", legFill: "top", legShade: "topS", boots: 0.24, ticks: true, sleeve: { fill: "top", shade: "topS", soft: true, deco: suitSleeve }, top, skirt: "", capsFar: "", capsMid: "", over: "", legDeco: suitLegs };
+}
+
+export default { prop, heads, slots, colours, palettes, faceSpec: faceSpecBek, hair, face, outfit, pose };

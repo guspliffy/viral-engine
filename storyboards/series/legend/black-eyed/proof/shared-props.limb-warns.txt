@@ -1,0 +1,7 @@
+# decided by P1 (Sonnet builder) 21 Dec 2026: the stock "hold" fist measures 0.44 head heights (limit 0.45); it is the stock grip hand, closed round the cloth on purpose
+intended cape HAND_SIZE sam.L closed fist holding the cape edge shut (stock hold hand 0.44 hh)
+intended bundle HAND_SIZE june.R closed fist round the gathered blanket (stock hold hand 0.44 hh)
+intended fall HAND_SIZE june.R closed fist, the blanket drops from it (stock hold hand 0.44 hh)
+intended wrap HAND_SIZE june.L closed fist on the top corner of the blanket (stock hold hand 0.44 hh)
+intended wrap HAND_SIZE june.R closed fist on the top corner of the blanket (stock hold hand 0.44 hh)
+intended worn HAND_SIZE girl.R closed fist holding the blanket edge shut at the chest (stock hold hand 0.44 hh)
