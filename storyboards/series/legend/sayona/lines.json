@@ -10,16 +10,19 @@
    "style": "a beautiful woman of about 30, low, warm, amused, speaking clearly at normal volume, a light Venezuelan accent"
   },
   "D": {
-   "ref": "engine/voice/targets/dad-ref.wav",
-   "style": "a charming man of about 38, natural speaking voice"
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "a real, charming man of about 38, smooth and warm, normal speaking voice at full volume, no accent",
+   "steps": 30
   },
   "G": {
    "ref": "engine/voice/targets/zoe-girl-C.wav",
-   "style": "a real girl of eight, normal speaking voice at full volume, natural pauses"
+   "style": "a real girl of eight, normal speaking voice at full volume, natural pauses",
+   "steps": 30
   },
   "M": {
-   "ref": "engine/voice/targets/legend-woman-ref.wav",
-   "style": "a mother of about 35, higher and lighter, everyday voice"
+   "ref": "engine/voice/targets/drude-woman-3-clean.wav",
+   "style": "a real mother of about 35, warm everyday voice, normal speaking voice at full volume",
+   "steps": 30
   }
  },
  "lines": [
@@ -134,7 +137,7 @@
   [
    "L19",
    "D",
-   "At work. All night. I swear.",
+   "I was at work. All night. I swear.",
    "nervous, a pause after each sentence"
   ],
   [
@@ -175,6 +178,54 @@
   ],
   [
    "L26",
+   "D",
+   "Nobody.",
+   "after a breath, light, false"
+  ],
+  [
+   "L202",
+   "D",
+   "No.",
+   "light, quick, charming"
+  ],
+  [
+   "L210",
+   "D",
+   "Nobody.",
+   "flat, quick"
+  ],
+  [
+   "L213",
+   "D",
+   "She... she's not mine.",
+   "stammering, ashamed"
+  ],
+  [
+   "L214",
+   "G",
+   "Papá! Say something true!",
+   "shouting, urgent"
+  ],
+  [
+   "L219",
+   "D",
+   "I was at work. All night. I swear.",
+   "nervous, a pause after each sentence"
+  ],
+  [
+   "L221",
+   "D",
+   "Another woman. I was with her. I lied to you both.",
+   "broken, honest, a pause after each sentence"
+  ],
+  [
+   "L225",
+   "M",
+   "So... who were you with?",
+   "friendly, a little too careful"
+  ],
+  [
+   "L226",
    "D",
    "Nobody.",
    "after a breath, light, false"
