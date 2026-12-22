@@ -1,5 +1,5 @@
 {
- "_note": "The Sandman v2 (22 Dec 2026): real effects (sand, clock, beaks, marbles, sack, breath) + the horror cues; the lullaby itself is played from notes: storyboards/series/legend/sandman-v2/sound/lullaby.py. Used by sandman-mix.mjs.",
+ "_note": "The Sandman v2 (22 Dec 2026): real effects (sand, clock, beaks, marbles, sack, breath) + the horror cues; the lullaby itself is played from notes: storyboards/series/legend/sandman-v2/sound/lullaby.py. Used by sandman-mix.mjs. Beds (s2-sand, s2-larks, s2-sleep) are cut by storyboards/series/legend/sandman-v2/sound/cuts.py after pick.py. Tried and dropped: a bright chord (too slow, now played from notes), generated morning birds (the real morning uses the field recording assets/sfx/nature/birds) and a horse cart (sounded like creaking wood).",
  "sfx": [
   {
    "id": "s2-sand",
@@ -452,52 +452,6 @@
    "label": "an old floorboard creaking under a careful step"
   },
   {
-   "id": "s2-birds",
-   "kind": "oneshot",
-   "len": [
-    4,
-    9.5
-   ],
-   "duration": 11,
-   "tags": [
-    "birds",
-    "morning",
-    "bed"
-   ],
-   "prompts": [
-    "blackbird, robin and finches singing in a garden in front of an old farmhouse in the early morning, natural, unhurried, close microphone, quiet room, realistic, no music, no voice",
-    "quiet real dawn chorus heard through an open window, blackbird phrases with pauses, sparrows, close microphone, quiet room, realistic, no music, no voice"
-   ],
-   "seeds": [
-    3301
-   ],
-   "gain": 0.5,
-   "label": "garden birds singing in the early morning"
-  },
-  {
-   "id": "s2-cart",
-   "kind": "oneshot",
-   "len": [
-    3,
-    9.5
-   ],
-   "duration": 11,
-   "tags": [
-    "cart",
-    "horse",
-    "village"
-   ],
-   "prompts": [
-    "a horse drawn wooden cart rolling slowly over cobblestones far away in the village, heard through a window, close microphone, quiet room, realistic, no music, no voice",
-    "distant slow hooves and wooden wheels on a stone lane, early morning, soft, close microphone, quiet room, realistic, no music, no voice"
-   ],
-   "seeds": [
-    3311
-   ],
-   "gain": 0.5,
-   "label": "a horse cart on cobblestones far away"
-  },
-  {
    "id": "s2-skirt",
    "kind": "split",
    "len": [
@@ -697,21 +651,6 @@
    ],
    "gain": 0.5,
    "label": "High violins whisper tremolo close to the bridge"
-  },
-  {
-   "id": "s2-m-chord",
-   "bpm": 60,
-   "bars": 1.5,
-   "free": true,
-   "mood": "warm",
-   "prompts": [
-    "One bright warm major chord of the full orchestra, strings, harp and flute bloom at once in F major, sudden sunlight, joy, then it slowly dies away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
-   ],
-   "seeds": [
-    3551
-   ],
-   "gain": 0.5,
-   "label": "One bright warm major chord of the full orchestra"
   }
  ]
 }

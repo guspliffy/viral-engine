@@ -159,6 +159,13 @@ wrong(9, 2, "f", 112); wrong(11, 2, "c", 112); wrong(13, 2.4, "f", 120, CUT - B(
 for q_ in (vc, vc2, cb): q_.swell(a0 - .04, SEVEN, 84, 110); q_.cc(SEVEN, 11, 122)
 stems["wrong"] = ([vc, vc2, cb], a0 - .05, CUT + .25, .14, "cello and double bass a semitone too high under everything")
 
+# 6b. ONE BRIGHT CHORD when Emil's one brown eye pops open (20): a harp run into F major
+EYE = S(20, .95); e = dict(h=Part(HARP, 116, 91, .004), s1=Part(STR1, 104, 92), s2=Part(STR2, 100, 93), fl=Part(FLUTE, 74, 94), ce=Part(CEL, 78, 95, .004), gl=Part(GLOCK, 48, 96, .004))
+for j, p in enumerate("f3 a3 c4 f4 a4 c5 f5 a5 c6".split()): e["h"].note(EYE - .20 + j * .025, 1.8, p, 74 + j * 4, True)
+for k, p in enumerate("f3 c4 f4 a4 c5 f5".split()): e["s1" if k % 2 else "s2"].note(EYE - .02, 1.9, p, 104)
+e["fl"].note(EYE, 1.7, "a5", 86); e["ce"].note(EYE, 1.6, "f5", 88, True); e["ce"].note(EYE + .02, 1.6, "c6", 80, True); e["gl"].note(EYE, 1.6, "f6", 78, True)
+stems["chord"] = (list(e.values()), EYE - .22, EYE + 2.1, .2, "one bright F major chord with a harp run")
+
 # 7. THE REAL MORNING: the same tune, in tune, light. Last chord = the cut to 29; then one note
 R0, R1 = TJ["lines"]["L25"]["voEnd"] + .1, S(29); r = lambda n: R0 + (R1 - R0) * (n + 1) / 13   # pickup at -1, last chord at 12
 g = dict(h=Part(HARP, 112, 71), fl=Part(FLUTE, 74, 72), s1=Part(STR1, 74, 73), s2=Part(STR2, 74, 74), vc=Part(VC, 70, 75), v=Part(VLN, 66, 76, .004), cl=Part(CLAR, 52, 77))
