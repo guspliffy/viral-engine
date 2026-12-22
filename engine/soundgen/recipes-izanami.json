@@ -32,7 +32,7 @@
     0.8,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "nail",
     "skin",
@@ -56,7 +56,7 @@
     0.6,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "claw",
     "nail",
@@ -81,7 +81,7 @@
     0.8,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "laugh",
     "nose",
@@ -105,7 +105,7 @@
     0.1,
     0.6
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "sniff",
     "nose"
@@ -114,8 +114,7 @@
     "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech"
    ],
    "seeds": [
-    708,
-    709
+    708
    ],
    "gain": 0.8,
    "label": "one short wet sniff"
@@ -151,7 +150,7 @@
     0.5,
     2.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "rub",
     "hands",
@@ -161,8 +160,7 @@
     "two dry hands rubbing together slowly, skin on skin, close, no music, no speech"
    ],
    "seeds": [
-    712,
-    713
+    712
    ],
    "gain": 0.8,
    "label": "two hands rubbing"
@@ -174,7 +172,7 @@
     0.4,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "rice",
     "grain",
@@ -184,8 +182,7 @@
     "a small handful of cooked rice laid into a palm, soft sticky grains settling, close, no music, no speech"
    ],
    "seeds": [
-    714,
-    715
+    714
    ],
    "gain": 0.8,
    "label": "rice laid in a palm"
@@ -197,7 +194,7 @@
     0.5,
     2.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "sticky",
     "rice",
@@ -246,7 +243,7 @@
     0.2,
     1.2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "jaw",
     "click",
@@ -257,8 +254,7 @@
     "a mouth opening slowly with a soft wet click of the jaw, saliva threads, very close, no music, no speech"
    ],
    "seeds": [
-    720,
-    721
+    720
    ],
    "gain": 0.8,
    "label": "a jaw opening, soft wet click"
@@ -270,7 +266,7 @@
     0.5,
     2.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "rice",
     "fall",
@@ -280,8 +276,7 @@
     "rice grains falling and bouncing on a stone floor, scattering, dry, no music, no speech"
    ],
    "seeds": [
-    722,
-    723
+    722
    ],
    "gain": 0.8,
    "label": "rice falling on stone"
@@ -293,7 +288,7 @@
     0.05,
     0.4
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "knuckle",
     "crack",
@@ -303,8 +298,7 @@
     "one dry knuckle crack, single finger joint popping, close, no music, no speech"
    ],
    "seeds": [
-    724,
-    725
+    724
    ],
    "gain": 0.8,
    "label": "one knuckle cracking"
@@ -316,7 +310,7 @@
     0.5,
     2.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "hair",
     "fingers",
@@ -326,8 +320,7 @@
     "fingers moving slowly through long dry hair, soft rustle, close, no music, no speech"
    ],
    "seeds": [
-    726,
-    727
+    726
    ],
    "gain": 0.8,
    "label": "fingers in hair"
@@ -339,7 +332,7 @@
     0.05,
     0.8
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "snap",
     "comb",
@@ -364,7 +357,7 @@
     0.5,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "drool",
     "wet",
@@ -388,7 +381,7 @@
     0.4,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "flame",
     "fire",
@@ -412,7 +405,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "hiss",
     "flame",
@@ -423,8 +416,7 @@
     "a small flame snuffed out between two fingers, short wet hiss, close, no music, no speech"
    ],
    "seeds": [
-    734,
-    735
+    734
    ],
    "gain": 0.8,
    "label": "a flame pinched out, hiss"
@@ -436,7 +428,7 @@
     0.8,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "scream",
     "monster",
@@ -461,7 +453,7 @@
     0.5,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "claws",
     "stone",
@@ -494,8 +486,7 @@
     "a trickle of dust and fine grit falling from a ceiling onto stone, soft pattering, no music, no speech"
    ],
    "seeds": [
-    740,
-    741
+    740
    ],
    "gain": 0.8,
    "label": "dust falling"
@@ -542,8 +533,7 @@
     "distant thunder rolling slowly over mountains, deep long rumble, no music, no speech"
    ],
    "seeds": [
-    744,
-    745
+    744
    ],
    "gain": 0.8,
    "label": "far thunder"
@@ -604,7 +594,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "hair",
     "rip",
@@ -614,8 +604,7 @@
     "a clump of hair being ripped out and a vine torn off, sharp tearing, close, no music, no speech"
    ],
    "seeds": [
-    750,
-    751
+    750
    ],
    "gain": 0.8,
    "label": "hair ripped"
@@ -651,7 +640,7 @@
     0.1,
     0.7
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "grape",
     "burst",
@@ -662,8 +651,7 @@
     "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech"
    ],
    "seeds": [
-    754,
-    755
+    754
    ],
    "gain": 0.8,
    "label": "a grape bursting"
@@ -699,7 +687,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "fall",
     "body",
@@ -710,8 +698,7 @@
     "a man falling heavily onto grass, thump and rustle and a grunt of breath, close, no music, no speech"
    ],
    "seeds": [
-    758,
-    759
+    758
    ],
    "gain": 0.8,
    "label": "a body falling in grass"
@@ -723,7 +710,7 @@
     0.5,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "lightning",
     "strike",
@@ -733,8 +720,7 @@
     "a sharp lightning strike, one brutal electric crack and a short thunder after, no music, no speech"
    ],
    "seeds": [
-    760,
-    761
+    760
    ],
    "gain": 0.8,
    "label": "a lightning strike"
@@ -769,7 +755,7 @@
     0.1,
     0.6
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "step",
     "bare",
@@ -780,8 +766,7 @@
     "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech"
    ],
    "seeds": [
-    764,
-    765
+    764
    ],
    "gain": 0.8,
    "label": "one bare step on stone"
@@ -804,8 +789,7 @@
     "a long silk robe trailing slowly over stone floor, soft whisper of cloth dragging, no music, no speech"
    ],
    "seeds": [
-    766,
-    767
+    766
    ],
    "gain": 0.8,
    "label": "a robe trailing"
@@ -842,7 +826,7 @@
     0.5,
     3
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "stone",
     "thud",
@@ -853,8 +837,7 @@
     "a giant stone slamming shut with one deep heavy thud, short rumble and dust, no music, no speech"
    ],
    "seeds": [
-    770,
-    771
+    770
    ],
    "gain": 0.8,
    "label": "last stone thud"
@@ -924,8 +907,7 @@
     "cold night wind over a valley and house walls, soft gusts through gaps, no hum, no music, no speech"
    ],
    "seeds": [
-    776,
-    777
+    776
    ],
    "gain": 0.8,
    "label": "wind of the dark"
@@ -937,7 +919,7 @@
     0.1,
     0.8
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "wood",
     "tick",
@@ -948,8 +930,7 @@
     "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech"
    ],
    "seeds": [
-    778,
-    779
+    778
    ],
    "gain": 0.8,
    "label": "a wood tick"
@@ -971,8 +952,7 @@
     "a single cricket chirping in a quiet night room, close, dry, no music, no speech"
    ],
    "seeds": [
-    780,
-    781
+    780
    ],
    "gain": 0.8,
    "label": "a single cricket"
@@ -984,7 +964,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "hand",
     "skin",
@@ -995,8 +975,7 @@
     "one hand laid softly into another hand, soft skin contact and a faint slide, close, no music, no speech"
    ],
    "seeds": [
-    782,
-    783
+    782
    ],
    "gain": 0.8,
    "label": "hand laid in hand"
@@ -1008,7 +987,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "cloth",
     "sleeve",
@@ -1018,8 +997,7 @@
     "a linen sleeve rustling as an arm moves, soft cloth, close, no music, no speech"
    ],
    "seeds": [
-    784,
-    785
+    784
    ],
    "gain": 0.8,
    "label": "a sleeve moving"
@@ -1031,7 +1009,7 @@
     0.2,
     1.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "kiss",
     "lips",
@@ -1042,8 +1020,7 @@
     "a soft wet kiss pressed to the back of a hand, lips parting, very close, no music, no speech"
    ],
    "seeds": [
-    786,
-    787
+    786
    ],
    "gain": 0.8,
    "label": "a kiss on a hand"
@@ -1055,7 +1032,7 @@
     0.05,
     0.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "nail",
     "tap",
@@ -1066,8 +1043,7 @@
     "one hard fingernail tick on a bone, dry click, close, no music, no speech"
    ],
    "seeds": [
-    788,
-    789
+    788
    ],
    "gain": 0.8,
    "label": "a nail tick"
@@ -1079,7 +1055,7 @@
     0.3,
     2
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "gasp",
     "breath",
@@ -1089,8 +1065,7 @@
     "a sharp frightened gasp in, then breath held, close, no music, no speech"
    ],
    "seeds": [
-    790,
-    791
+    790
    ],
    "gain": 0.8,
    "label": "a gasp then held breath"
@@ -1102,7 +1077,7 @@
     0.5,
     2.5
    ],
-   "duration": 8,
+   "duration": 6,
    "tags": [
     "breath",
     "exhale",
@@ -1112,8 +1087,7 @@
     "a soft long breath blown out gently, close, no music, no speech"
    ],
    "seeds": [
-    792,
-    793
+    792
    ],
    "gain": 0.8,
    "label": "a breath blown out softly"
