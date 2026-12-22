@@ -58,7 +58,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = 1e9;
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = {};   // { shot: y } where a face sits in the default band
+const CAPY = { 2: 1180, 3: 225, 5: 380, 8: 1180, 14: 330, 15: 230, 16: 380, 17: 300, 18: 330, 19: 330, 20: 520, 21: 215, 22: 330, 23: 950, 25: 215, 26: 480, 10: 210, 11: 360, 31: 300, 33: 215, 36: 1130 };   // { shot: y } where a face sits in the default band
 const KEY = /mom|voice|leg|tunda|three|hands|many|almost|love|run|whisk|angry|shrimp|home|nobody|uno|dos|tres|cuatro|mama|luz|nilo|who|count|know|here/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
