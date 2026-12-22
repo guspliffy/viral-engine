@@ -89,6 +89,9 @@ function foldArm(ctx, S, spec) {
 
 // one arm: sleeve (cloth, constant width x1.12, to 85 % of the forearm, cuff 0.07 in shade), skin forearm end, mitten; ink first
 function armSvg(ctx, S, fit) {
+  // opt-in: person.id.handSkin or pose.handSkin = { L | R: "#hex" } = another skin colour for that hand and forearm only (Black-Eyed: June's frozen left hand)
+  const hsk = ctx.pose.handSkin?.[S] ?? ctx.id?.handSkin?.[S];
+  if (hsk) ctx = { ...ctx, c: { ...ctx.c, skin: hsk, skinS: shadeOf(hsk) } };
   const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);

@@ -49,6 +49,8 @@ SHOT 5A ONLY: the camera stands outside the door plane, so the two outside child
 dark `{ from: [0.8, -0.4], col: LB.E.snowGlow, a: 0.3 }`. June wears jumper, jeans, socks from 1 to 36, never a blanket. Sam: cape ON in 5, 7-14, off from 15 on. dw / sib already hold `live()`: never wrap twice; anybody posed by actions.mjs gets live().
 **June and Sam are drawn ONLY with `drawLayered`** (`folklore/stock/layers.mjs`: the braid lies in front on her shoulder, Sam's dino tail shows); never `drawStock` (proof/staging.mjs draws them that way). June's and Sam's clothes and hair never change; Sam's tail shows whenever his back or side does. No A.run from the front or back.
 
+**Presets and the white hand come from the kit:** `K.june(mood)`, `K.sam(mood)`; from 47.15 to the end June is `K.june(mood, { white: 1 })` (her LEFT hand frozen white; 47.20-48.60: white 0 -> 1 in steps of .25), frost ferns on top with BE.frostWay.
+**Heads of June and Sam:** hold them at a screen yaw of 0-50 or 80-95 deg (either sign); 50-80 only in passing during a turn (the near eye slides to the ear there).
 **The two children.** Dead still, then ONE move, both on the same frame, then dead still. No live(), no breath, no blink before 36, no added easing. Body yaw near a profile gets `headYaw` so both black eyes read. Snow 1, frost .8 everywhere except the closet 28-35 (snow 0, frost 0).
 Their hands join (pairGrip) only where a shot says "hand in hand".
 
@@ -66,7 +68,7 @@ except where a shot opens it.
 
 **Weight.** Frame under 700 KB: `BH.hall({ max: .5 })` when two people have k > 300, `max: .3` with a blanket in the frame; dressSet on the door only for `door` and `doorPanel`; girl or boy cut at the chest = `only: "bust"`.
 
-**The held hand** is the hand the move holds (kneelWrap: June's NEAR hand). It is white with frost from 47.15 on: skin mixed 60 % to `#d3dbe6`, `BE.frostWay(fingers -> wrist)`; grow 1 in 19-21, .5 in 22-27, 0 but still white in 28-36. It is her LEFT hand everywhere; her right hand never whitens.
+**The held hand** is the hand the move holds (kneelWrap: June's NEAR hand). It is white with frost from 47.15 on: `K.june(mood, { white: 1 })`, `BE.frostWay(fingers -> wrist)`; grow 1 in 19-21, .5 in 22-27, 0 but still white in 28-36. It is her LEFT hand everywhere; her right hand never whitens.
 
 ## Board core (B0: `C/board.mjs` + `C/kit.mjs`; start from storyboards/series/legend/jorogumo/board.mjs)
 - DIR `storyboards/series/legend/black-eyed`; VO `out/legend-black-eyed/vo`; farm name `legend-black-eyed`; ONE look (LB); env `BEK_PART=1|2|3`; a missing slice renders black with its shot number. `resetIds()` (stock) + `LB.resetIds()` + `BP.breathReset()` once per svg, then `LB.mood`.

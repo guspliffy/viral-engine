@@ -80,7 +80,7 @@ PEOPLE: june (31, 126) yaw 70   head 462, 904 / 259: dw("kickSnow", ..., { kicks
 SOUND: slam 14.75, bolt 15.05.
 CHECK: palms stay on the moving leaf, no gap over 6 px; the leaf never passes through the boy or the girl; bolt tip inside the staple.
 
-SHOT 7  15.60-19.10  [p1c]   L06 at 15.70 (Sam: "They look so cold. Can they come...")   CAP y 420
+SHOT 7  15.60-19.10  [p1c]   L06 at 16.20 (Sam: "They look so cold. Can they come...")   CAP y 420
 STORY: Sam at the side window, nose to the glass, sorry for them. June's hand claps over his mouth.
 CAMERA: { C: [72, 164, 110], yaw: 240, pitch: 0, F: 1550, cx: 540, cy: 1080, cut: [] }, F 1550 -> 1700 to 18.3, then hold.
 SET: door shut, bolt 1, chain on; window: BD.win fog = { x: 55, h: 100, r: 5 -> 9, a: .7 } breath patch in front of Sam's nose, grows on every word.

@@ -5,7 +5,7 @@ Moods: lamp (13-17, 22-26); 18 = `LB.mood(["lamp", "snow", u])`, u 0 -> 1 with t
 The girl's place in the snow, 14 / 15 / 18: (-122, 150), `BE.curled(t, { dir: -1 })`, yaw 48: her head away from the door, her blue feet toward it. The blanket lands at (-46, 122), a metre short of her.
 
 ```
-SHOT 13  29.70-31.65  [p2a]   L10 at 29.75, runs into 14 (girl, outside: "He left me here. I can't feel my feet.")   CAP y 420
+SHOT 13  29.70-31.65  [p2a]   L10 at 30.20, runs into 14 (girl, outside: "He left me here. I can't feel my feet.")   CAP y 420
 STORY: low outside, somebody cries.
 CAMERA: { C: [34, -60, 120], yaw: 92, pitch: 0, F: 2500, cx: 480, cy: 950, cut: ["north"] }, F 2500 -> 2640.   SET: SHUT; light a .5.
 PEOPLE: june (24, 128) yaw 62   head 608, 886 / 372 / 29 %.   sam (50, 118) yaw 62, cape   head 235, 1291 / 303 / 27 %. Both face the shut door, close, listening.
@@ -14,7 +14,7 @@ PEOPLE: june (24, 128) yaw 62   head 608, 886 / 372 / 29 %.   sam (50, 118) yaw 
 NO MOUTH MOVES (the voice is outside).   BREATH: June 29.9, Sam 30.7, small (strength .6).   SOUND: crying, solo cello starts.
 CHECK [14]: the cello enters here.   CHECK: Sam's hand holds the sleeve, never through the cape.
 
-SHOT 14  31.65-35.10, cut 33.10  [p2a]   L10 to 33.04, L11 at 33.20 (N: "Then she stopped crying. She stopped moving, too.")   CAP A y 420, B y 420
+SHOT 14  31.65-35.10, cut 33.10  [p2a]   L10 to 32.16, L11 at 33.20 (N: "Then she stopped crying. She stopped moving, too.")   CAP A y 420, B y 420
 STORY: ONE line of footprints leads away. The small one lies curled in the snow in front of the step, blue feet.
 14A 31.65-33.10  CAMERA: { C: [36, 44, 150], yaw: 146, pitch: 22, F: 1300, cx: 540, cy: 960, cut: [] }, F 1300 -> 1450 toward the girl (cx 540 -> 420).
   SET: SHUT; BD.outside prints "one", printN 99; window frost .6 (the lower right panes stay clear).

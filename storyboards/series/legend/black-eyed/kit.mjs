@@ -30,6 +30,9 @@
 //   afterHall (after the hall's D.front, before the light), afterBack (after C.back), afterSlats (after F.front, before C.coats), inside [{ svg, stripes?: { at, a, faces } , shadow }] far to near (stripes via BC.stripes of the same svg;
 //   stripes: false = none; default a .5 at `at` if the entry gives `at`), shape (the dim girl / shape, drawn after inside: give it as { svg, stripes? }), coatsFront is drawn after the people,
 //   breath, front, plain. Order: hall slots 1-3, C.back, F.behind, C.slats, F.front, C.coats, BC.dark(), inside (+stripes), shape, C.coatsFront, breath, front, grade, vignette, grain.
+// K.june(mood = "lamp", { white = 0, side = 1 }) / K.sam(mood, { side })  -> the preset with this mood's fine light, ONE object per setting (keep it: actor(K.june("dark"), { dir: 1 })). white 0..1 = her LEFT hand frozen white
+//   (1 from 47.15 on in every shot to the end; the frost ferns on it are BE.frostWay on top). side -1 | 1 = which side the open door / window is on (snow mood only: the light comes from there).
+//   Draw them ONLY with drawLayered (or drawSib): K.drawLayered is re-exported.
 // K.breathCheck() -> throws unless BP.breathLog() holds only "june" and "sam" (call it at the end of a slice's draw or in your check).
 // Everything is deterministic: ids are reset by the board once per svg (resetIds, LB.resetIds, BP.breathReset).
 import * as BW from "../../../../tools/svg2d/lib/legend-bek-world.mjs";
@@ -40,6 +43,8 @@ import * as BC from "../../../../tools/svg2d/lib/legend-bek-closet.mjs";
 import * as BP from "../../../../tools/svg2d/lib/legend-bek-props.mjs";
 import * as BE from "../../../../tools/svg2d/lib/folklore/cast/black-eyed.mjs";
 import { castShadow, dressSet } from "../../../../tools/svg2d/lib/folklore/finish.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+export { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 export { BW, LB, BH, BD, BC, BP, BE };
 
 // the hall light: under every person and only on the inside of the house
@@ -54,6 +59,16 @@ export function light(v, svg, a = 1) {
 export const bekBody = (D, at, sit = false) => { const p = D.pts; return { k: at.k, hh: 23.5, yaw: at.yaw, sL: p.shoulder.L, sR: p.shoulder.R, neck: p.neck, head: p.head, pelvis: p.pelvis, floor: at.y, handL: p.hand.L, handR: p.hand.R,
   wrL: p.wrist.L, wrR: p.wrist.R, elbL: p.elbow.L, elbR: p.elbow.R, kneeL: p.knee.L, kneeR: p.knee.R, sit }; };   // draw: B.back, D.back, D.body, B.front, D.front
 export const put = (v, who, at, heading, h = at[0] < 0 ? -8 : 0, yaw = null) => { const q = BW.place(v, { who, at, h, yaw: heading }); if (yaw != null) q.yaw = yaw; return q; };
+
+const WHO = new Map(), mixHex = (a, b, u) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - u) + parseInt(b.slice(i, i + 2), 16) * u).toString(16).padStart(2, "0")).join("");
+function who(name, owner, mood, o = {}) {
+  const key = [name, mood, o.white ?? 0, o.side ?? 1].join(); if (WHO.has(key)) return WHO.get(key);
+  const light = mood === "dark" ? { from: [0.8, -0.4], col: LB.E.snowGlow, a: 0.3 } : mood === "snow" ? { from: [0.8 * (o.side ?? 1), -0.4], col: LB.E.snowGlow, a: 0.45 } : { from: [-0.6, -0.7], col: LB.E.lamp, a: 0.4 };
+  const p = preset(name, { owner, fine: { light } });
+  if (o.white) p.id = { ...p.id, handSkin: { L: mixHex(p.colours.skin, "#d3dbe6", 0.6 * o.white + 0.25 * o.white) } };
+  WHO.set(key, p); return p;
+}
+export const june = (mood = "lamp", o) => who("girl-june", "june", mood, o), sam = (mood = "lamp", o) => who("boy-sam", "sam", mood, o);
 
 const J = (a) => (a == null ? "" : Array.isArray(a) ? a.join("") : a);
 export let last = null;

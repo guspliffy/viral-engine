@@ -2,7 +2,7 @@
 # in: project files vo/ ; out: project files vo-cut/ + out/legend-black-eyed/vo (what board and mix read)
 import wave,array,json,glob,math,os
 P='/mnt/project-files/videos/folklore-legend/black-eyed/'; OUT=[P+'vo-cut/', os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../out/legend-black-eyed/vo/')]
-KEEP={'L03':[.45],'L06':[.42],'L18':[None,.45,.5],'L22':[.5],'L23':[.5,None]}   # new length of each silence > .18 s (None = as is)
+KEEP={'L03':[.45],'L06':[.42],'L12':[.2],'L19':[.45,.35],'L18':[None,.45,.5],'L22':[.5],'L23':[.5,None]}   # new length of each silence > .18 s (None = as is)
 END={}
 for d in OUT: os.makedirs(d,exist_ok=True)
 for f in sorted(glob.glob(P+'vo/L*.wav')):
