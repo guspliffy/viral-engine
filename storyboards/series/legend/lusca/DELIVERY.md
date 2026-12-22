@@ -8,7 +8,8 @@
 | check + Codex frame round (gates, item lists, the voices recast, PC work) | $8 | 0 | ~$9 | the voices of father and son were recorded again on Jonny's word |
 | fix pass (3 shared + monster + 10 slice fixers) | $15 | $21.58 | ~$25 | Codex list of 41 points, 7 blocking: 8 of 14 fixers ran on Opus |
 | render + delivery | $5 | 0 | ~$4 | |
-| **build total** | $88 | $96.50 | **see ledger** (get_session) | |
+| **build total** | $88 | $96.50 | **~$128** (get_session) | design +$37, fix pass +$10 |
+| **video total** | | | **~$133** (story ~$5) = ~9.5 % of the week | |
 
 The monster itself (Opus codes it): $5.28 build + $2.46 design fix + $2.69 shot fixes = $10.43.
 Design against the review's numbers: ~$62 here, $63 Jersey Devil, $91 Jorogumo, target $25.
@@ -33,5 +34,4 @@ in the first frames after any cut · mix -14.8 LUFS, true peak -1.6 dB.
 
 ## Left over (named, not hidden)
 - 7.7 s: the boy's elbows flip as his arms start up, mostly behind the boat's side.
-- 32 (76 s at 1x): the loose rope reads almost upright beside the boy.
 - Sound: Jonny judges voices, the gulp and the mix.
