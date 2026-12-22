@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -16456,6 +16456,1119 @@
      "beatSpread": null,
      "steadyBeat": false,
      "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-open",
+   "kind": "music",
+   "files": [
+    "re-open/re-open-01.ogg",
+    "re-open/re-open-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "One deep temple drum hit, then a close solo erhu in the low register, slow sliding uneasy notes over quiet low bowed strings, a lantern street at night, ghost story, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Solo erhu, low, wavering slowly between two notes, a single soft deep barrel drum, low cello long bows, someone is standing behind you, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1001,
+    1002
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-open/re-open-01.ogg",
+     "seed": 1001,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.032,
+     "loudnessLUFS": -18.7
+    },
+    {
+     "file": "re-open/re-open-02.ogg",
+     "seed": 1002,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.126,
+     "loudnessLUFS": -16.8
+    }
+   ]
+  },
+  {
+   "id": "re-joy",
+   "kind": "music",
+   "files": [
+    "re-joy/re-joy-01.ogg",
+    "re-joy/re-joy-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "A bamboo dizi flute plays a tender hopeful folk melody a little too sweet, sparse guzheng plucks, a low string underneath that does not fit, a joyful family with a sad secret. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Gentle bamboo flute and guzheng, festive but slow, slightly wrong, one low cello note held under it, uneasy celebration. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1004,
+    1003
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-joy/re-joy-01.ogg",
+     "seed": 1004,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.182,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-joy/re-joy-02.ogg",
+     "seed": 1003,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.198,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-warn",
+   "kind": "music",
+   "files": [
+    "re-warn/re-warn-01.ogg",
+    "re-warn/re-warn-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Sparse low bowed cello, single guzheng plucks with silence between, a serious warning told quietly, slow erhu slide at the end, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Very sparse, low strings and a wooden block, a slow warning, tension held back, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1006,
+    1005
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-warn/re-warn-01.ogg",
+     "seed": 1006,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.033,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-warn/re-warn-02.ogg",
+     "seed": 1005,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.149,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-warm",
+   "kind": "music",
+   "files": [
+    "re-warm/re-warm-01.ogg",
+    "re-warm/re-warm-02.ogg"
+   ],
+   "tags": [
+    "calm"
+   ],
+   "mood": "calm",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Warm tender solo erhu love melody in D major with soft bamboo flute and gentle guzheng, two young lovers in a small lamplit room, intimate, sincere. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "A warm close erhu plays a simple loving melody in D major over soft plucked guzheng, a marriage proposal, tender, happy. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1008,
+    1007
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-warm/re-warm-01.ogg",
+     "seed": 1008,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.08,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-warm/re-warm-02.ogg",
+     "seed": 1007,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.045,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-unfold",
+   "kind": "music",
+   "files": [
+    "re-unfold/re-unfold-01.ogg",
+    "re-unfold/re-unfold-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Low strings rise step by step, each step answered by one deep temple drum hit, erhu tremolo climbing higher, something huge unfolds behind you, dread, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Slow stepwise rising tremolo strings with four single deep drum hits, erhu glissando upwards, growing horror, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1010,
+    1010
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-unfold/re-unfold-01.ogg",
+     "seed": 1010,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.124,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-unfold/re-unfold-02.ogg",
+     "seed": 1010,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.128,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-dread",
+   "kind": "music",
+   "files": [
+    "re-dread/re-dread-01.ogg",
+    "re-dread/re-dread-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 22.0,
+   "prompt": [
+    "A slow deep drum like a heartbeat under dark low cello and bass tremolo, erhu scraping softly, cold fear in a small room, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Dark low bowed strings, slow barrel drum pulse, tense pipa tremolo far away, dread, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1011,
+    1012
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-dread/re-dread-01.ogg",
+     "seed": 1011,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.112,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "re-dread/re-dread-02.ogg",
+     "seed": 1012,
+     "durationSec": 22.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.051,
+     "loudnessLUFS": -19.1
+    }
+   ]
+  },
+  {
+   "id": "re-offer",
+   "kind": "music",
+   "files": [
+    "re-offer/re-offer-01.ogg",
+    "re-offer/re-offer-02.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "One lonely solo erhu, long crying notes with silence between them, a sad surrender, a proposal without love, bare, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Bare sorrowful solo erhu, very slow, single notes, grief and pity, almost no accompaniment, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1013,
+    1014
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-offer/re-offer-01.ogg",
+     "seed": 1013,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.011,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-offer/re-offer-02.ogg",
+     "seed": 1014,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.028,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-lead",
+   "kind": "music",
+   "files": [
+    "re-lead/re-lead-01.ogg",
+    "re-lead/re-lead-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Low strings walk slowly downwards, a soft temple drum on every step, an erhu calls after someone who is being led away, tension rising, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Slow procession drum, low cello, erhu line rising in alarm, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1015,
+    1016
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-lead/re-lead-01.ogg",
+     "seed": 1015,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.053,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "re-lead/re-lead-02.ogg",
+     "seed": 1016,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.131,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-fire",
+   "kind": "music",
+   "files": [
+    "re-fire/re-fire-01.ogg",
+    "re-fire/re-fire-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Full force: fast bowed strings, pipa tremolo, fast temple drums, erhu crying high, a fire, a rescue, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Urgent swirling strings, rolling barrel drums, shrieking erhu, everything burns, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1017,
+    1018
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-fire/re-fire-01.ogg",
+     "seed": 1017,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.069,
+     "loudnessLUFS": -16.6
+    },
+    {
+     "file": "re-fire/re-fire-02.ogg",
+     "seed": 1018,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.148,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-end",
+   "kind": "music",
+   "files": [
+    "re-end/re-end-01.ogg",
+    "re-end/re-end-02.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 20.0,
+   "prompt": [
+    "Very quiet: one warm long erhu note of relief, a soft low string, then the harmony slowly turns cold and uneasy and stays open, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "After a fire: a single tender erhu line, very bare, then one low wrong note underneath that grows, unresolved. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seed": [
+    1019,
+    1019
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-end/re-end-01.ogg",
+     "seed": 1019,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.116,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-end/re-end-02.ogg",
+     "seed": 1019,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.174,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-open",
+   "kind": "music",
+   "files": [
+    "re-h-open/re-h-open-01.ogg",
+    "re-h-open/re-h-open-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Horror opening, one huge deep drum hit, then a waterphone wail and scraped high erhu harmonics over a dark low cello cluster, terrifying, a ghost right behind you Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Bowed metal screech, one deep drum boom, low trembling double basses, an erhu sliding sickly downwards, pure dread, ghost story Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2001,
+    2001
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-open/re-h-open-01.ogg",
+     "seed": 2001,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.018,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-open/re-h-open-02.ogg",
+     "seed": 2001,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.116,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-wedding",
+   "kind": "music",
+   "files": [
+    "re-h-wedding/re-h-wedding-01.ogg",
+    "re-h-wedding/re-h-wedding-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 20.0,
+   "prompt": [
+    "A Chinese suona and small hand drum play a festive wedding tune out of tune and too slow, eerie ghost wedding, minor key, low dissonant strings underneath Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Creepy ghost bride wedding procession, a lone nasal suona melody bending off pitch, slow drum, small cymbals, cold low cello drone in dissonance Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2003,
+    2003
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-wedding/re-h-wedding-01.ogg",
+     "seed": 2003,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-wedding/re-h-wedding-02.ogg",
+     "seed": 2003,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.226,
+     "loudnessLUFS": -18.1
+    }
+   ]
+  },
+  {
+   "id": "re-h-warn",
+   "kind": "music",
+   "files": [
+    "re-h-warn/re-h-warn-01.ogg",
+    "re-h-warn/re-h-warn-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Very low trembling double basses, a quiet scraped erhu, single dry wooden clicks, a terrible warning, growing threat, horror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Whispering tremolo strings close to the bridge, one low piano-like string thud now and then, horror suspense, somebody will come for you Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2005,
+    2005
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-warn/re-h-warn-01.ogg",
+     "seed": 2005,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.089,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-warn/re-h-warn-02.ogg",
+     "seed": 2005,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.196,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "re-h-floor",
+   "kind": "music",
+   "files": [
+    "re-h-floor/re-h-floor-01.ogg",
+    "re-h-floor/re-h-floor-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Quiet horror suspense, high violins hold a thin icy cluster while a low cello crawls slowly upwards in half steps, something slides across the floor Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Creeping pizzicato and icy violin harmonics, a low cello crawling, horror suspense, something is in the room Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2007,
+    2007
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-floor/re-h-floor-01.ogg",
+     "seed": 2007,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.168,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-floor/re-h-floor-02.ogg",
+     "seed": 2007,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.337,
+     "loudnessLUFS": -18.3
+    }
+   ]
+  },
+  {
+   "id": "re-h-unfold",
+   "kind": "music",
+   "files": [
+    "re-h-unfold/re-h-unfold-01.ogg",
+    "re-h-unfold/re-h-unfold-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Terrifying orchestral horror rise, string section glissando clusters climbing louder and louder, pounding deep drums, scraping erhu shriek, a monster stands up Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Horror crescendo, screaming violin glissandos upward, low brass growl, heavy barrel drum hits getting faster, ends at full volume Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2009,
+    2009
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-unfold/re-h-unfold-01.ogg",
+     "seed": 2009,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.114,
+     "loudnessLUFS": -17.7
+    },
+    {
+     "file": "re-h-unfold/re-h-unfold-02.ogg",
+     "seed": 2009,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.181,
+     "loudnessLUFS": -18.3
+    }
+   ]
+  },
+  {
+   "id": "re-h-panic",
+   "kind": "music",
+   "files": [
+    "re-h-panic/re-h-panic-01.ogg",
+    "re-h-panic/re-h-panic-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Horror panic, stabbing dissonant strings, fast deep drums, erhu scraping in terror, a body is changing, relentless Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Violent string stabs and pounding barrel drums, dissonant tremolo, fast horror chase energy, terror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2011,
+    2011
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-panic/re-h-panic-01.ogg",
+     "seed": 2011,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.068,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-panic/re-h-panic-02.ogg",
+     "seed": 2011,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.104,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-plead",
+   "kind": "music",
+   "files": [
+    "re-h-plead/re-h-plead-01.ogg",
+    "re-h-plead/re-h-plead-02.ogg"
+   ],
+   "tags": [
+    "sad"
+   ],
+   "mood": "sad",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "A lonely erhu weeps very slowly over icy glass-like bowed harmonics and a deep dark cello, a marriage vow to a ghost, tragic horror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Sorrowful solo erhu with a sick dissonant string cluster breathing underneath, tragic ghost romance, slow, dark Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2013,
+    2013
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-plead/re-h-plead-01.ogg",
+     "seed": 2013,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.123,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-plead/re-h-plead-02.ogg",
+     "seed": 2013,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.091,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-procession",
+   "kind": "music",
+   "files": [
+    "re-h-procession/re-h-procession-01.ogg",
+    "re-h-procession/re-h-procession-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 20.0,
+   "prompt": [
+    "A slow heavy funeral wedding march, deep drum on every step, warped suona wailing, low strings walking down, a ghost bride leads her groom away, terrifying Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Horror procession, big slow drum, dissonant low brass and strings, a shrill suona melody bending off pitch, louder and louder Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2015,
+    2015
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-procession/re-h-procession-01.ogg",
+     "seed": 2015,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.031,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-procession/re-h-procession-02.ogg",
+     "seed": 2015,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-fire",
+   "kind": "music",
+   "files": [
+    "re-h-fire/re-h-fire-01.ogg",
+    "re-h-fire/re-h-fire-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Full orchestral horror climax, shrieking strings, thundering drums, wild erhu screaming, everything burns, maximum intensity Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Chaotic horror climax, rolling thunder drums, dissonant brass, violins screaming upwards, fire and terror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2017,
+    2017
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-fire/re-h-fire-01.ogg",
+     "seed": 2017,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.111,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-fire/re-h-fire-02.ogg",
+     "seed": 2017,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.021,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-end",
+   "kind": "music",
+   "files": [
+    "re-h-end/re-h-end-01.ogg",
+    "re-h-end/re-h-end-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 20.0,
+   "prompt": [
+    "A tender fragile erhu note goes sour, icy violins creep in, a low dark cluster swells slowly into terror, horror ending Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Very quiet cold violin harmonics, then a low cello cluster grows and grows into a horrifying dissonant swell, final horror reveal Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2019,
+    2019
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-end/re-h-end-01.ogg",
+     "seed": 2019,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.128,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-end/re-h-end-02.ogg",
+     "seed": 2019,
+     "durationSec": 20.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.213,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "re-h-stab",
+   "kind": "music",
+   "files": [
+    "re-h-stab/re-h-stab-01.ogg",
+    "re-h-stab/re-h-stab-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "One single sudden loud horror stab, full string orchestra dissonant shriek with a deep drum hit, long decay into silence Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "A single jump scare hit, violins shriek and a huge low drum, then silence Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seed": [
+    2021,
+    2021
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "re-h-stab/re-h-stab-01.ogg",
+     "seed": 2021,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.041,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "re-h-stab/re-h-stab-02.ogg",
+     "seed": 2021,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.012,
      "loudnessLUFS": -16.0
     }
    ]
