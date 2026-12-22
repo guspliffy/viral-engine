@@ -183,7 +183,7 @@ const SHOT = {}, at = (x, L, w) => (w === undefined ? x.LINE[L].at : x.word(L, w
 const run = (t0, t1, dt) => Array.from({ length: Math.round((t1 - t0) / dt) + 1 }, (_, i) => Math.round((t0 + i * dt) * 1000) / 1000);
 SHOT[16] = (q, x, t) => {
   const up = at(x, "L14", "give"), e = end(x, "L14"), pl = e + .2, n = ss(pl - .06, pl, q), bulb = ss(1.5, 1.55, q) - ss(1.62, 1.72, q);
-  return HALL({ t, cam: [1 + .04 * x.u, [560, 1000]], near: n, lamp: .8 - .35 * bulb, rub: ss(.5, 1.5, q), flinch: ss(.3, .45, q) - ss(.6, 1.0, q),
+  return HALL({ t, cam: [1.18 + .04 * x.u, [560, 700]], near: n, lamp: .8 - .35 * bulb, rub: ss(.5, 1.5, q), flinch: ss(.3, .45, q) - ss(.6, 1.0, q),
     gran: { pitch: ky(q, [[up - .1, 13], [up + .2, -2]]), look: [ky(q, [[0, .5], [up - .16, .5], [up, .9]]), ky(q, [[0, .8], [up - .16, .8], [up, -.1]])], expr: ex("grave", "heavy", (q - up) / .3), talk: x.talk("L14", t) },
     mika: { pitch: ky(q, [[e, 11], [e + .25, 6]]), look: [ky(q, [[0, -.5], [up + .25, -.5], [up + .4, -.8]]), ky(q, [[0, .8], [up + .25, .8], [up + .4, .1]])], expr: ex("uneasy", "stare", (q - up - .3) / .3) } });
 };
@@ -200,7 +200,7 @@ SHOT[18] = (q, x, t) => {
 SHOT[19] = (q, x, t) => {
   const c = 1.5; if (q < c) {
     const tn = ss(.66, .92, q), sink = 1 - ss(.5, .8, q), B = TH.boltAt(q, .3);
-    return BOLTA({ t, cam: [1 + .03 * q / c, [540, 960]], ...B, pull: B.bolt, turn: tn, slide: .42 * ss(.92, 1.4, q), u1: sink, u2: 1 - ss(.58, .86, q), sh: .7 * (1 - ss(.9, 1.3, q)), breath: q < .9 ? .3 : 1.6, mika: { pitch: ky(q, [[.6, 0], [1.0, -7], [1.45, -3]]), look: [0, ky(q, [[0, 0], [1, -.4], [1.4, 0]])], expr: ex("stare", q < 1.15 ? "relief" : "relief", (q - .95) / .25) } });
+    return BOLTA({ t, cam: tn < .5 ? [1 + .03 * q / c, [540, 960]] : [1.42 + .06 * q / c, [560, 640]], ...B, pull: B.bolt, turn: tn, slide: .42 * ss(.92, 1.4, q), u1: sink, u2: 1 - ss(.58, .86, q), sh: .7 * (1 - ss(.9, 1.3, q)), breath: q < .9 ? .3 : 1.6, mika: { pitch: ky(q, [[.6, 0], [1.0, -7], [1.45, -3]]), look: [0, ky(q, [[0, 0], [1, -.4], [1.4, 0]])], expr: ex("stare", q < 1.15 ? "relief" : "relief", (q - .95) / .25) } });
   }
   const p = q - c, u = ky(p, [[.05, 0], [.5, .4], [.7, .4], [1.22, .86]]);
   return BOLTB({ t, cam: [1 + .03 * p, [520, 1100]], u, tw: .14 * Math.sin(p * 5) });
