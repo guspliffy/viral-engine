@@ -61,17 +61,16 @@ function gripFist(L, sk, { arm = [], sh } = {}) {
   const body = L.P([[0.2, -0.47], [0.5, -0.5], [0.71, -0.36], [0.76, -0.05], [0.68, 0.3], [0.45, 0.47], [0.2, 0.4], [0.12, 0]]);
   return hand({ L, body: [body, ...arm], sk, sh, digits: [digit(L, [[0.5, -0.3], [0.3, -0.33], [0.13, -0.31]], [0.17, 0.165, 0.15]), digit(L, [[0.5, 0.0], [0.27, -0.01], [0.07, 0.01]], [0.17, 0.165, 0.15]), digit(L, [[0.48, 0.27], [0.3, 0.29], [0.15, 0.31]], [0.15, 0.145, 0.13])].map((d) => ({ ...d, n0: 0.35 })) });
 }
-// Lin's hand, back to us, works toward +x: the ring finger out straight, the little one behind it, two fingers and the thumb hang. 1 = wrist to tip
-const RF = [[0.42, -0.12], [0.62, -0.165], [0.84, -0.165], [1.06, -0.125]], RFW = [0.095, 0.085, 0.08, 0.064];
+// Lin's hand, back to us, works toward +x: ONLY the ring finger is a finger of its own; the others are one soft shape with two short lobes, and a thumb (Jonny: simple hands). LH = the one silhouette, living and paper
+const RF = [[0.42, -0.12], [0.58, -0.16], [0.75, -0.165], [0.91, -0.13]], RFW = [0.105, 0.098, 0.092, 0.078];
+const LH = (L, rel = 0) => ({ m1: digit(L, [[0.4, 0.03], [0.58, 0.05], [0.7, 0.115 + 0.015 * rel], [0.74, 0.215 + 0.02 * rel]], [0.13, 0.122, 0.112, 0.096]), m2: digit(L, [[0.34, 0.11], [0.48, 0.165], [0.57, 0.24 + 0.015 * rel], [0.585, 0.335 + 0.02 * rel]], [0.13, 0.12, 0.11, 0.094]),
+  thumb: digit(L, [[0.12, 0.07], [0.17, 0.2], [0.23, 0.31], [0.31, 0.395 + 0.02 * rel]], [0.11, 0.1, 0.082]), palm: L.P([[-0.05, -0.135], [0.13, -0.175], [0.31, -0.235], [0.46, -0.225], [0.53, -0.08], [0.5, 0.12], [0.36, 0.21], [0.16, 0.19], [-0.05, 0.135]]) });
 function linHand(L, { arm = [], p = 0, bend = 0, t = 0, onFinger = "", under = "", skin = SK.lin(), tear = 0, tu = 0.46, sh, crease = 0, rel = 0 } = {}) {
-  const b = (C, a) => C.map(([x, y], i) => [x, y + a * i * i * 0.012]);
-  const fC = b(RF, bend), little = digit(L, b([[0.36, -0.18], [0.51, -0.285], [0.66, -0.33], [0.79, -0.32]], bend * 0.8), [0.08, 0.066, 0.05]), ringF = digit(L, fC, RFW);
-  const middle = digit(L, [[0.45, 0.0], [0.67, 0.025 + 0.01 * rel], [0.81, 0.11 + 0.02 * rel], [0.855, 0.235 + 0.02 * rel]], [0.105, 0.09, 0.08, 0.066]), index = digit(L, [[0.4, 0.09], [0.59, 0.155], [0.69, 0.255 + 0.02 * rel], [0.7, 0.375 + 0.02 * rel]], [0.105, 0.09, 0.08, 0.066]), thumb = digit(L, [[0.12, 0.08], [0.24, 0.235], [0.36, 0.335], [0.475, 0.415 + 0.02 * rel]], [0.105, 0.088, 0.062]);
-  const palm = L.P([[-0.05, -0.135], [0.13, -0.175], [0.32, -0.25], [0.47, -0.235], [0.55, -0.08], [0.52, 0.12], [0.37, 0.22], [0.16, 0.19], [-0.05, 0.135]]);
+  const ringF = digit(L, RF.map(([x, y], i) => [x, y + bend * i * i * 0.012]), RFW), { m1, m2, thumb, palm } = LH(L, rel);
   let ov = "", hang = null; const at = (u) => { const i = u * (ringF.n - 1), j = Math.min(ringF.n - 2, Math.floor(i)), a = ringF.C[j], c = ringF.C[j + 1]; return { c: mid(a, c, i - j), a: Math.atan2(c[1] - a[1], c[0] - a[0]) / D }; };
   if (p > 0 || tear > 0) { const q = paperFinger(L, ringF, p, t, tear, tu); ov = q.s; hang = q.hang; }
-  if (crease > 0) { const C = [...ringF.C.slice(2, 9).reverse(), L.p([0.4, -0.1]), L.p([0.26, -0.02]), L.p([0.12, 0.03])], n = Math.max(2, Math.ceil(clamp(crease) * C.length)), Q = C.slice(0, n); ov += line("M" + Q.map((z, i) => `${r1(z[0] + jit(i * 3 + 1, 5))} ${r1(z[1] + jit(i * 5 + 2, 7))}`).join("L"), M.paperL, 9) + line("M" + Q.map((z, i) => `${r1(z[0] + jit(i * 3 + 1, 5))} ${r1(z[1] + jit(i * 5 + 2, 7))}`).join("L"), mix(M.crease, E.ink, 0.45), 4); }
-  return { svg: hand({ L, body: [palm, ...arm], sk: skin, sh, digits: [{ ...little, n0: 0.42 }, tear > 0 ? { ...digit(L, [RF[0], [0.49, -0.135], [0.54, -0.145]], [0.095, 0.088, 0.08]), n0: 0.9 } : { ...ringF, n0: 0.34 }, { ...middle, n0: 0.36 }, { ...index, n0: 0.4 }, { ...thumb, n0: 0.5 }], between: { 1: under, 2: ov + onFinger } }), at, ringF, hang, wrist: L.p([0, 0]) };
+  if (crease > 0) { const C = [...ringF.C.slice(2, 9).reverse(), L.p([0.4, -0.1]), L.p([0.27, -0.03])], n = Math.max(2, Math.ceil(clamp(crease) * C.length)), Q = C.slice(0, n); ov += line("M" + Q.map((z, i) => `${r1(z[0] + jit(i * 3 + 1, 5))} ${r1(z[1] + jit(i * 5 + 2, 7))}`).join("L"), M.paperL, 9) + line("M" + Q.map((z, i) => `${r1(z[0] + jit(i * 3 + 1, 5))} ${r1(z[1] + jit(i * 5 + 2, 7))}`).join("L"), mix(M.crease, E.ink, 0.45), 4); }
+  return { svg: hand({ L, body: [palm, ...arm], sk: skin, sh, digits: [{ ...(tear > 0 ? digit(L, [RF[0], [0.47, -0.135], [0.51, -0.145]], [0.1, 0.095, 0.085]) : ringF), flat: true }, { ...m1, n0: 0.5 }, { ...m2, n0: 0.66 }, { ...thumb, flat: true }], between: { 0: under, 1: ov + onFinger } }), at, ringF, hang, wrist: L.p([0, 0]) };
 }
 const facet = (d, u, side) => { const i = Math.round(u * (d.n - 1)), a = d.C[Math.max(0, i - 1)], b = d.C[Math.min(d.n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = u * (d.w.length - 1), j = Math.min(d.w.length - 2, Math.floor(q)), h = lerp(d.w[j], d.w[j + 1], q - j) * 1.06; return [d.C[i][0] - (b[1] - a[1]) / l * h * side, d.C[i][1] + (b[0] - a[0]) / l * h * side]; };
 // the ring finger as a folded paper tube; p = how much of it, from the tip; tear = ripped across beside the ring (u .47)
@@ -126,14 +125,12 @@ function redSleeve(A, B, wa, wb, { flower = true, seed = 5, pats = true } = {}) 
   if (flower) { const z = L.p([Math.min(e * 0.62, 2.2 + u * 0.4), 0]); g += peony(z[0], z[1], 100 * Math.min(u, v) * 0.6, M.gold, M.redD, { rot: a * D }); }
   return { back: hole, front: form(P([[0, -u, 1], [e, -v, 1], [e, v, 1], [0, u, 1], [0.27, u * 0.4], [0.27, -u * 0.4]]), M.red, { w: W, inside: g + hem(0.1, 30) + hem(0.4, 8) }) };
 }
-// the white glove, works toward +x. 1 = wrist to tip. ringLobe: the lobe that takes the ring lies a little apart. Bangle at the wrist
-function glove(L, { palmUp = 0, spread = 0, between = {}, arm = true, sh } = {}) {
+// the white glove of key-I1b / I6, works toward +x: a plain mitten, thumb + one soft shape. raise: one small finger stands up from it, for the ring (at(u) runs along it). 1 = wrist to tip. Bangle at the wrist
+function glove(L, { raise = false, front = "", arm = true, sh } = {}) {
   const sk = SK.glove(), k = L.k, bam = arm ? form(L.P([[-0.75, -0.105, 1], [0, -0.115, 1], [0, 0.115, 1], [-0.75, 0.105, 1]]), M.glove, { w: W, shade: M.gloveS, sh: [0, -20] }) : "";
-  const body = L.P([[0.0, -0.15], [0.16, -0.235], [0.4, -0.29], [0.58, -0.25], [0.62, 0], [0.55, 0.22], [0.34, 0.28], [0.14, 0.22], [0, 0.15]]);
-  const F = digit(L, [[0.5, -0.17], [0.72, -0.2 - 0.06 * spread], [0.98, -0.19 - 0.08 * spread]], [0.12, 0.115, 0.095]), G = digit(L, [[0.5, 0.0], [0.74, 0.02 + 0.02 * spread], [0.95, 0.05 + 0.04 * spread]], [0.13, 0.125, 0.105]), H = digit(L, [[0.45, 0.13], [0.64, 0.19 + 0.03 * spread], [0.8, 0.24 + 0.05 * spread]], [0.12, 0.112, 0.095]), T = digit(L, palmUp ? [[0.2, -0.14], [0.33, -0.33], [0.5, -0.45]] : [[0.16, 0.1], [0.34, 0.31], [0.55, 0.37]], [0.13, 0.115, 0.09]);
-  const D4 = palmUp ? [{ ...T, n0: 0.55 }, { ...F, n0: 0.5 }, { ...G, n0: 0.5 }, { ...H, n0: 0.5 }] : [{ ...F, n0: 0.5 }, { ...G, n0: 0.5 }, { ...H, n0: 0.5 }, { ...T, n0: 0.5 }];
+  const body = L.P([[0.0, -0.15], [0.15, -0.225], [0.38, -0.265], [0.62, -0.235], [0.82, -0.125], [0.9, 0.03], [0.84, 0.17], [0.66, 0.24], [0.42, 0.24], [0.2, 0.22], [0, 0.15]]), T = digit(L, [[0.15, 0.08], [0.24, 0.29], [0.38, 0.42]], [0.13, 0.12, 0.095]), F = digit(L, [[0.42, -0.12], [0.6, -0.27], [0.77, -0.38]], [0.11, 0.105, 0.09]);
   const bg = (S) => line(path(L.P(S), false), E.ink, 0.085 * k + W * 1.9) + line(path(L.P(S), false), M.gold, 0.085 * k) + line(path(L.P(S.map(([x, y]) => [x - 0.018, y * 0.8])), false), M.goldL, 0.02 * k);
-  return { svg: bg([[-0.03, 0.15], [-0.1, 0.08], [-0.1, -0.08], [-0.03, -0.15]]) + bam + hand({ L, body: [body], digits: D4, sk, sh, between }) + bg([[-0.03, -0.165], [0.045, -0.09], [0.045, 0.09], [-0.03, 0.165]]), F, at: (u) => { const i = u * (F.n - 1), j = Math.min(F.n - 2, Math.floor(i)), a = F.C[j], c = F.C[j + 1]; return { c: mid(a, c, i - j), a: Math.atan2(c[1] - a[1], c[0] - a[0]) / D }; } };
+  return { svg: bg([[-0.03, 0.15], [-0.1, 0.08], [-0.1, -0.08], [-0.03, -0.15]]) + bam + form([body, ...[T, ...(raise ? [F] : [])].map((d) => tubePts(d.C, d.w, { root: true }))], sk.f, { w: W, shade: sk.s, sh: sh ?? [-10, -14] }) + front + bg([[-0.03, -0.165], [0.045, -0.09], [0.045, 0.09], [-0.03, 0.165]]), F, at: (u) => { const i = u * (F.n - 1), j = Math.min(F.n - 2, Math.floor(i)), a = F.C[j], c = F.C[j + 1]; return { c: mid(a, c, i - j), a: Math.atan2(c[1] - a[1], c[0] - a[0]) / D }; } };
 }
 // a ring round a finger: axis along the finger
 const worn = (c, a, r, o = {}) => RX.ring({ x: c[0], y: c[1], r, dir: a, yaw: o.yaw ?? 68, roll: a - 90 + (o.roll ?? 28), glint: o.glint, band: 0.42, w: W * 0.8 });
@@ -263,14 +260,10 @@ function redArm(A, B, C) {
   const lo = form([off(A, n1, -158), off(B, n2, -178), off(B, n2, 184), off(A, n1, 158)].map((z) => [...z, 1]), M.red, { w: W, inside: seg(A, B, 158, 180, n1, n2, 2) + sc + line(path(L.P([[0.14, -1.7, 1], [0.14, 1.7, 1]]), false), M.gold, 30) + line(path(L.P([[0.4, -1.7, 1], [0.4, 1.7, 1]]), false), M.gold, 8) });
   return { back: form(L.P([[0, -1.58, 1], [-0.2, -0.7, 1], [-0.2, 0.7, 1], [0, 1.58, 1], [0.3, 0, 1]]), M.redDD, { w: W }), front: up + lo };
 }
-// her whole hand as folded paper (same outlines, straight cuts, creases). arm = extra point lists that belong to it
-function paperHand(L, arm, { tear = 0 } = {}) {
-  const b = (C) => C, S = (c) => c.filter((_, i) => i % 2 === 0), sq = (d, seed) => { const U = [0, 0.4, 0.72, 0.97], n = d.n - 1, tip = d.C[n], e = d.C[n - 1], l = Math.hypot(tip[0] - e[0], tip[1] - e[1]), dir = [(tip[0] - e[0]) / l, (tip[1] - e[1]) / l], h = d.w[d.w.length - 1], cap = (q, s) => [tip[0] + dir[0] * h * q - dir[1] * h * s, tip[1] + dir[1] * h * q + dir[0] * h * s], cr = [0.45, 0.75].map((u) => { const a = facet(d, u, -2), c = facet(d, u - 0.05, 2); return [...a, ...c]; }); return PA.sheet([...U.map((u) => facet(d, u, -1)), cap(0.8, -0.55), cap(1, 0.1), cap(0.7, 0.65), ...U.map((u) => facet(d, u, 1)).reverse()], { tone: "paper", creases: cr, k: 330, seed, light: -1 }); };
-  const D5 = [digit(L, [[0.36, -0.18], [0.51, -0.285], [0.66, -0.33], [0.79, -0.32]], [0.08, 0.066, 0.05]), digit(L, RF, RFW), digit(L, [[0.45, 0.0], [0.67, 0.025], [0.81, 0.11], [0.855, 0.235]], [0.105, 0.09, 0.08, 0.066]), digit(L, [[0.4, 0.09], [0.59, 0.155], [0.69, 0.255], [0.7, 0.375]], [0.105, 0.09, 0.08, 0.066]), digit(L, [[0.12, 0.08], [0.24, 0.235], [0.36, 0.335], [0.475, 0.415]], [0.105, 0.088, 0.062])];
-  const palm = L.P([[-0.05, -0.135], [0.13, -0.175], [0.32, -0.25], [0.47, -0.235], [0.55, -0.08], [0.52, 0.12], [0.37, 0.22], [0.16, 0.19], [-0.05, 0.135]]), pc = [[...L.p([0.05, -0.6]), ...L.p([0.3, 0.6])], [...L.p([0.5, -0.5]), ...L.p([0.1, 0.45])], [...L.p([-0.6, 0.02]), ...L.p([1.2, 0.02])]];
-  void S; void b; void tear;
-  let s = ""; for (const a of arm) { const m = a.length; s += PA.sheet([a[0], a[Math.floor(m / 4)], a[Math.floor(m / 2) - 1], a[Math.floor(m / 2)], a[Math.floor(m * 3 / 4)], a[m - 1]].map((z) => [z[0], z[1]]), { tone: "paper", creases: 3, k: 330, seed: 8, light: -1 }); }
-  return s + sq(D5[0], 2) + sq(D5[1], 4) + sq(D5[4], 9) + sq(D5[3], 7) + sq(D5[2], 5) + PA.sheet(palm, { tone: "paper", creases: pc, k: 330, seed: 3, light: -1 });
+// her whole hand as paper: the SAME silhouette as the living one (with the arm lists, if any), one thin line outside, one soft shadow facet, four faint folds; no lines inside
+function paperHand(L, arm) {
+  const { m1, m2, thumb, palm } = LH(L), ringF = digit(L, RF, RFW), T = [ringF, m1, m2, thumb].map((d) => tubePts(d.C, d.w, { root: true })), f = mix(M.paperS, M.crease, 0.4), fold = (A) => line("M" + A.map((q) => L.p(q).map(r1).join(" ")).join("L"), f, 3.2), facet1 = fill("M" + [[-1.6, 0.05], [0.2, 0.02], [0.42, 0.02], [0.62, 0.2], [0.7, 0.6], [-1.6, 0.8]].map((q) => L.p(q).map(r1).join(" ")).join("L") + "Z", mix(M.paper, M.paperS, 0.45));
+  return form([palm, ...arm, ...T], M.paper, { w: W * 0.6, swell: 0, inside: facet1 + fold([[-1.6, 0.05], [0.2, 0.02], [0.42, 0.02], [0.62, 0.2]]) + fold([[0.2, 0.02], [0.1, 0.5]]) + fold([[0.42, 0.02], [0.4, -0.3]]) + fold([[0.5, -0.02], [0.6, -0.07], [0.69, -0.062]]) });
 }
 
 // ================================================================ 21: the finger tears
@@ -307,7 +300,7 @@ export function burnBoth(o = {}) {
 // ================================================================ 28: the ring goes to Mei by itself
 export function ringSlides(o = {}) {
   const u = clamp(o.u ?? 0), t = o.t ?? 0, L = loc({ x: 905, y: 880 + Math.sin(t * 1.7) * 5, k: 520, ang: -14, flip: true }), el = [1330, 760], wr = L.p([0, 0]), G = loc({ x: 170, y: 1440 + Math.sin(Math.floor(t * 2) * 1.3) * 1.5, k: 450, ang: -10 });
-  const h = linHand(L), gA = glove(G, { spread: 1 }), s1 = ease(u / 0.42), s2 = clamp((u - 0.42) / 0.36), s3 = ease((u - 0.76) / 0.24), tipH = h.at(1), tipG = gA.at(1), ext = (q, d) => [q.c[0] + Math.cos(q.a * D) * d, q.c[1] + Math.sin(q.a * D) * d];
+  const h = linHand(L), gA = glove(G, { raise: true }), s1 = ease(u / 0.42), s2 = clamp((u - 0.42) / 0.36), s3 = ease((u - 0.76) / 0.24), tipH = h.at(1), tipG = gA.at(1), ext = (q, d) => [q.c[0] + Math.cos(q.a * D) * d, q.c[1] + Math.sin(q.a * D) * d];
   const P0 = ext(tipH, 60), P3 = ext(tipG, 60); let c, a;
   if (u < 0.42) { const v = lerp(0.42, 1.18, s1), q = h.at(Math.min(1, v)); c = v > 1 ? ext(q, (v - 1) / 0.18 * 60) : q.c; a = q.a; }
   else if (u < 0.78) { const v = s2 * s2 * (3 - 2 * s2), P1 = ext(tipH, 210), P2 = ext(tipG, 230), B = (i) => (1 - v) ** 3 * P0[i] + 3 * (1 - v) ** 2 * v * P1[i] + 3 * (1 - v) * v * v * P2[i] + v ** 3 * P3[i]; c = [B(0), B(1)]; a = lerp(tipH.a < 0 ? tipH.a + 360 : tipH.a, 180 + tipG.a + 360 - 360, v); }
@@ -316,7 +309,7 @@ export function ringSlides(o = {}) {
   // the living colour comes back from the arm and follows the ring to the tip
   const fr = u < 0.12 ? null : lerp(-0.75, 1.3, clamp((u - 0.12) / 0.32)), live = () => { const s = blueSleeve([lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], [1560, 680], 142, 190); return s.back + linHand(L, { arm: [linArm(L, el)], sh: [10, -16] }).svg + s.front; }, pap = () => { const s = redSleeve([lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], [1560, 680], 150, 190, { flower: false }); return s.back + paperHand(L, [linArm(L, el)]) + s.front; };
   const hnd = u >= 0.46 ? live() : fr === null ? pap() : PA.turn({ living: live(), paper: pap(), line: [[fr + 0.05, -0.75], [fr - 0.03, -0.3], [fr + 0.04, 0], [fr - 0.02, 0.35], [fr + 0.05, 0.75]].map(L.p), side: L.p([3, 0]), k: 420, t, seed: 6, jump: 0.5 });
-  const gl = glove(G, { spread: 1, between: onG ? { 1: R.front } : {} }), rs = redSleeve(G.p([-0.27, 0.01]), G.p([-1.5, 0.12]), 178, 150, { flower: false });
+  const gl = glove(G, { raise: true, front: onG ? R.front : "" }), rs = redSleeve(G.p([-0.27, 0.01]), G.p([-1.5, 0.12]), 178, 150, { flower: false });
   log("lin", wr, L.p([1, 0])); log("mei", G.p([0, 0]), G.p([1, 0]));
   return pic((onG ? R.back : "") + (onH ? R.back : "") + rs.back, hnd + (onH ? R.front : "") + gl.svg + rs.front + (!onH && !onG ? R.svg : ""), { ring: c, glove: gA.at(0.5).c }, o);
 }
