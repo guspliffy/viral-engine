@@ -73,16 +73,17 @@ export const FR = {
     const R = rose("backBust", { ...a.r, yaw: a.r.yaw + (s.turn ?? 0) }, { t, stage: 2, coat: 1, rim: mix(M.coat, E.rim, clamp((s.level - 0.35) / 0.65)) }, { hair: { len: 1.5, over: "R", overU: 0.75 }, rim: 0.7 });
     return cam(s.cam, Y.back + L.glow + lit(N.under, { dir: -1, moon: false, sh: 22 }) + breath(N.head.mouth, s.breath, -1, a.n.k) + N.handsUnder + L.svg + N.hands + all(R) + Y.front + Y.over);
   },
-  // 12A: s.beam 0..1 per beam
+  // 12A: s.beam 0..1 per beam (6)
   beams(s, t) {
     const a = V.BEAMS.at, N = nell("lanternSide", a.n, { t, u: s.u }, { expr: "brave", look: [-0.5, -0.6] }), ring = N.body.lantern, L = lampOn(ring, a.lantern.w, t, { swing: s.swing }), lx = ring.x ?? ring[0], ly = (ring.y ?? ring[1]) + 138;
     const Y = yard("BEAMS", t, { lantern: { x: lx, y: ly, level: 0.4 + 0.6 * s.u } });
-    const R = rose("beamStand", a.r, { t, stage: 2, coat: 1, lit: s.lit, rim: E.rim }, { expr: "hungry", look: [-1, 0.5], cheek: 1, holeLit: s.lit, hair: { len: 1.5 } });
+    const on = s.beam, HI = [null, 0, 1, 3, 5, 8], lh = Array(11).fill(0); HI.forEach((h, i) => { if (h !== null) lh[h] = s.lit * (0.25 + 0.75 * on[i]); });   // only the holes that carry a beam glow
+    const R = rose("beamStand", a.r, { t, stage: 2, coat: 1, lit: lh, rim: E.rim }, { expr: "hungry", look: [-1, 0.5], cheek: 1, holeLit: s.lit, hair: { len: 1.5 } });
     const T = tom("stand", a.t, { t, step: 0 }, { expr: s.exT, look: s.lookT });
-    // 10 beams: the lit hole in her cheek and the free holes of her dress -> his face, shirt, trousers (upper holes to upper places, uneven)
-    const ho = [...R.holes].sort((p, q) => p[1] - q[1]).filter((q, i) => i !== 9), ck = R.head.cheekL, F = [[ck[0] - 6, ck[1], 6], ...ho.slice(0, 9)], Q = [[268, 628, 13], [252, 752, 17], [238, 858, 15], [262, 930, 19], [222, 1035, 14], [264, 1120, 18], [226, 1232, 15], [250, 1330, 18], [222, 1440, 14], [246, 1560, 17]];
-    const on = s.beam, free = F, J = Q.map(([x, y, r], i) => [x + 4 * slow(t, 0.7, i) + (s.swing ?? 0) * 0.8, y + 5 * slow(t, 0.55, i * 2), r]);
-    const B = RC.beams({ from: free, to: J, a: on.map((v) => v * 0.85), t, kind: "warm" }), SP = J.map((p, i) => (on[i] > 0.02 ? RC.spots([p], { warm: 1, a: on[i], t }) : "")).join("");
+    // 6 beams, uneven: [end x, y, r at the hole, r at the end]: his cheek, his sleeve (thick), his waistcoat, his hip (thick), his leg, and one that dies in the grass
+    const ck = R.head.cheekL, Q = [[264, 640, 5, 12], [178, 836, 11, 27], [291, 938, 4, 9], [226, 1122, 12, 31], [283, 1338, 5, 13], [404, 1672, 5, 14]], F = HI.map((h) => (h === null ? [ck[0] - 6, ck[1]] : R.holes[h]));
+    const J = Q.map(([x, y, , r], i) => [x + 4 * slow(t, 0.7, i) + (s.swing ?? 0) * 0.8, y + 5 * slow(t, 0.55, i * 2), r]);
+    const B = Q.map((q, i) => ray([lx, ly], F[i], J[i], q[2], q[3], on[i], t, i, i === 5 ? 0 : 0.4)).join(""), SP = J.map((p, i) => (on[i] > 0.02 && i < 5 ? RC.spots([p], { warm: 1, a: on[i], t }) : "")).join("");
     return cam(s.cam, Y.back + shade(255, 1640, 120) + shade(560, 1640, 170) + lit(T.under + T.handsUnder + T.hands, { col: E.rim, sh: 20 }) + SP + all(R) + L.glow + lit(N.under, { dir: -1, moon: false, sh: 18 }) + N.handsUnder + L.svg + N.hands + B + Y.front + Y.over);
   },
   // 12B: his face, spots on it
@@ -162,6 +163,12 @@ export const FR = {
     return cam(s.cam, H.back + H.mid + H.front + T + H.over);
   },
 };
+// one beam of lantern light (12A): strong and gold where it leaves her, thinner in light toward its end; a faint piece from the lantern to the hole
+function ray(o, f, g, ra, rb, a, t, i, end = 0.4) {
+  if (a <= 0.01) return ""; const k = a * (0.93 + 0.07 * Math.sin(t * 2.1 + i * 1.9)), quad = (p, q, u, v) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l, y = (q[0] - p[0]) / l; return `M${r1(p[0] + x * u)} ${r1(p[1] + y * u)}L${r1(q[0] + x * v)} ${r1(q[1] + y * v)}L${r1(q[0] - x * v)} ${r1(q[1] - y * v)}L${r1(p[0] - x * u)} ${r1(p[1] - y * u)}Z`; };
+  const e = [lerp(f[0], g[0], a), lerp(f[1], g[1], a)], re = lerp(ra, rb, a), id = UG.uid("ry"), stop = (z, c, v) => `<stop offset="${z}" stop-color="${c}" stop-opacity="${(v * k).toFixed(2)}"/>`;
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(f[0])}" y1="${r1(f[1])}" x2="${r1(g[0])}" y2="${r1(g[1])}">${stop(0, E.glowSpot, 0.95)}${stop(0.35, E.halo, 0.72)}${stop(1, E.halo, end)}</linearGradient><g style="mix-blend-mode:screen"><path d="${quad(o, f, ra * 0.5, ra * 0.8)}" fill="${E.halo}" opacity="${(0.22 * k).toFixed(2)}"/><path d="${quad(f, e, ra, re)}" fill="url(#${id})"/><path d="${quad(f, e, ra * 0.45, re * 0.4)}" fill="${E.glowSpot}" opacity="${((end ? 0.42 : 0.12) * k).toFixed(2)}"/></g>`;
+}
 // one half of the cut onion, its wet rings toward us
 function half(x, y, w) { const o = PR.onion({ x: x + w * 0.42, y, w, cut: 1, wet: 1 }), id = UG.uid("h"); return `<clipPath id="${id}"><rect x="${r1(x - w * 1.2)}" y="${r1(y - w * 1.6)}" width="${r1(w * 1.62)}" height="${r1(w * 3)}"/></clipPath><g clip-path="url(#${id})">${o.svg}</g>`; }
 
@@ -174,7 +181,7 @@ const ST = {
     return { fr: "nell", u: go(s, 0.12, 0.72), level: 0.35 + 0.65 * seg(s, 0.15, 0.7), swing: 9 * Math.sin((s - 0.2) * 7) * Math.exp(-1.6 * Math.max(0, s - 0.3)), turn: tk(s, [[b - 0.1, 0], [x.d + 0.1, 26]]), exN: ex(s, [[0, "dread"], [0.75, "urgent", 0.2]]), lookN: tk(s, [[0, [-0.8, -0.7]], [0.55, [-0.8, -0.2]], [0.72, [-0.35, -0.5]], [1.25, [-0.35, -0.5]], [1.4, [-1, -0.1]]]), yawN: tk(s, [[0, -62], [0.6, -58], [0.85, -40], [1.3, -40], [1.55, -54]]), talk: x.talk("L13", t), breath: t * 0.62 + 0.1, cam: [lerp(1, 1.05, seg(s, 0, x.d)), [560, 950], lerp(0, -14, seg(s, 0, x.d))] }; },
   12(t, x) { const s = x.s;
     if (x.framing === "B") { const q = t - x.f0, d = x.f1 - x.f0; return { fr: "spotFace", fade: seg(q, 0.2, 1.0), lookT: tk(q, [[0, [0, 0.75]], [0.3, [-0.1, 0.6]], [0.5, [0.9, 0]], [d, [0.95, -0.1]]]), yaw: tk(q, [[0.38, -14], [0.75, 14]]), blink: q > 0.3 && q < 0.42 ? 0.9 : 0, spots: 0.95, spotX: 16 * Math.sin(q * 3), cam: [lerp(1.0, 1.07, seg(q, 0, d)), [540, 980]] }; }
-    const at = [0.3, 0.38, 0.5, 0.56, 0.64, 0.74, 0.79, 0.88, 0.96, 0.7]; return { fr: "beams", u: go(s, 0.02, 0.36), lit: seg(s, 0.18, 0.42), beam: at.map((a) => clamp((s - a) / 0.1)), swing: 7 * Math.sin(s * 6) * Math.exp(-1.3 * s), exT: "inLove", lookT: tk(s, [[0, [0.9, -0.2]], [0.7, [0.9, -0.2]], [0.95, [0.2, 0.9]]]), cam: [lerp(1.0, 1.07, seg(s, 0, 1.5)), [420, 880]] }; },
+    const at = [0.66, 0.3, 0.52, 0.4, 0.9, 0.76]; return { fr: "beams", u: go(s, 0.02, 0.36), lit: seg(s, 0.18, 0.42), beam: at.map((a) => clamp((s - a) / 0.1)), swing: 7 * Math.sin(s * 6) * Math.exp(-1.3 * s), exT: "inLove", lookT: tk(s, [[0, [0.9, -0.2]], [0.7, [0.9, -0.2]], [0.95, [0.2, 0.9]]]), cam: [lerp(1.0, 1.07, seg(s, 0, 1.5)), [420, 880]] }; },
   13(t, x) { const s = x.s, w = REL(x), cr = w("L14", 7), wk = w("L14", 12), nv = w("L14", 6);
     const H = (q) => tk(q, [[cr, [-112, -4]], [cr + 0.1, [-20, 24]], [cr + 0.2, [-24, 20]], [wk - 0.05, [-24, 20]], [x.d + 0.15, [-104, 0]]]);
     return { fr: "sleeve", head: H(s), past: lagOf((q) => { const h = H(q); return { yaw: h[0], roll: h[1] }; }, x.t0), lookR: [-0.9, 0.5], pull: tk(s, [[0, 0.15], [0.3, 0.8], [0.7, 0.4], [1.5, 0.7], [2.2, 0.35], [3.2, 0.85], [3.6, 0.5]]), exN: ex(s, [[0, "urgent"], [nv - 0.15, "tearHeld", 0.35], [wk - 0.4, "brave", 0.4]]), lookN: tk(s, [[0, [-0.9, -0.8]], [nv - 0.1, [-0.9, -0.8]], [nv + 0.1, [-0.2, 0.6]], [cr + 0.95, [-0.2, 0.5]], [cr + 1.15, [-0.9, -0.8]]]), rollN: tk(s, [[0, -5], [1.2, 0], [cr, 4], [cr + 0.9, -4], [x.d, -2]]), yawN: tk(s, [[nv - 0.1, 0], [nv + 0.25, 12], [cr + 0.9, 12], [cr + 1.25, -4]]), talk: x.talk("L14", t), tear: tk(s, [[nv, 0], [cr, 0.17], [cr + 0.5, 0.2], [cr + 0.7, 0]]), wipe: tk(s, [[cr + 0.2, 0], [cr + 0.6, 1], [cr + 0.88, 0.9], [cr + 1.15, 0]]), breath: t * 0.5, cam: [tk(s, [[0, 1], [cr, 1.03], [cr + 0.6, 1.08], [x.d, 1.1]]), [640, 900]] }; },
