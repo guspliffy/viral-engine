@@ -14,7 +14,8 @@ brief gives you ONE of these jobs:
 - **Design and build** (the monster, a new body, another detailed part): work from the reference sheet Jonny OKed.
   Write the short design (shapes, proportions, palette, layer order, what moves), then code it yourself, once and
   properly, in the file the brief names. Lay your frame beside the reference sheet and fix what is below it before you
-  return. Prove it over its whole range (every move start to end and into the next) with the gates the brief names.
+  return. Hands are the exception: always simple (one shape + a clear thumb, no separate fingers, joints or nails;
+  `docs/rules/design-brief.md`, "Simple hands"), whatever the sheet shows. Prove it over its whole range (every move start to end and into the next) with the gates the brief names.
 - **Check** (a fresh agent that designed nothing in this video): the prompt in `docs/rules/design-brief.md`; write the
   list to `DESIGN-CHECK.md`. No code.
 - **Reviews and BOARD.md** (3D potato clips): below. No code.
