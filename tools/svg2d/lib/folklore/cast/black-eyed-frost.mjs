@@ -15,8 +15,8 @@
 // frostWay(path, grow, o) -> svg          frost running ALONG a way (June's fingers -> hand -> sleeve): a stem on `path` with side ferns, growing from path[0] onward.  o: h 40 (side fern length) + every frost option.
 // handprint(x, y, k, grow, seed, side, o) -> svg      a small hand printed in frost on glass (10) or on the empty air (4).
 //   x, y = the middle of the PALM; k = px from the heel of the hand to the tip of the middle finger; side "L" | "R" (which hand; seen from the side of the glass we stand on, thumb right for "L");
-//   o { ang 0 (deg, + = clockwise), halo 1 (0..1: ferns that shoot out round the print; the last 40 % of grow) , op 1 }.  Grow: 0..0.35 the palm, 0.2..0.65 the fingers, 0.6..1 the halo.
-// Weight: a hem fern of 60 px is about 1.2 KB, a whole hem 5 to 9 KB, a print of k 150 about 12 KB.
+//   o { ang 0 (deg, + = clockwise), halo 0 (0..1: ferns that shoot out round the print, the last 40 % of grow; it then reads as a leaf, keep 0 on a window), op 1 }.  Grow: 0..0.35 the palm, 0.2..0.65 the fingers.
+// Weight: a hem fern of 60 px is about 1.2 KB, a whole hem 5 to 9 KB, a print of k 150 about 4 KB.
 import * as LB from "../../legend-bek-look.mjs";
 
 const { hash, clamp, lerp } = LB, D2R = Math.PI / 180, r1 = (v) => (Math.round(v * 10) / 10).toString().replace(/^(-?)0\./, "$1.");
@@ -87,19 +87,18 @@ export function frostHem(line, grow = 1, o = {}) {
 export const frostWay = (path, grow = 1, o = {}) => frost([{ path }], grow, o);
 
 // local hand (k = 1): origin = the palm's middle, y up negative; heel at y +0.3, middle fingertip at -0.7. Four finger lobes + a thumb, thumb on +x for side "L".
-const FING = [[-0.165, -0.13, -101, 0.4], [-0.055, -0.19, -93, 0.51], [0.062, -0.185, -85, 0.47], [0.165, -0.12, -76, 0.38], [0.19, 0.1, -33, 0.36]].map(([x, y, a, l]) => ({ x, y, a, l }));
+const FING = [[-0.16, -0.1, -112, 0.4], [-0.06, -0.17, -97, 0.5], [0.05, -0.17, -83, 0.47], [0.15, -0.1, -67, 0.38], [0.16, 0.1, -22, 0.34]].map(([x, y, a, l]) => ({ x, y, a, l }));
 export function handprint(x, y, k, grow = 1, seed = 1, side = "L", o = {}) {
   const sx = side === "R" ? -1 : 1, an = (o.ang ?? 0) * D2R, c = Math.cos(an), s = Math.sin(an), P = (u, v) => [x + (u * sx * c - v * s) * k, y + (u * sx * s + v * c) * k], A = (a) => (sx > 0 ? a : 180 - a) + (o.ang ?? 0);
   if (grow <= 0.01) return "";
-  const gP = clamp(grow / 0.35), gF = clamp((grow - 0.2) / 0.45), gH = clamp((grow - 0.6) / 0.4) * (o.halo ?? 1), col = o.col ?? LB.E.frost, colS = o.colS ?? LB.E.frostS; let out = "";
+  const gP = clamp(grow / 0.35), gF = clamp((grow - 0.2) / 0.45), gH = clamp((grow - 0.6) / 0.4) * (o.halo ?? 0), col = o.col ?? LB.E.frost, colS = o.colS ?? LB.E.frostS; let out = "";
   // the pressed skin: a milky film, palm and fingers as one silhouette
   const N = 16, palm = Array.from({ length: N }, (_, i) => { const a = i / N * 2 * Math.PI, w = 1 + (hash(seed * 5 + i) - 0.5) * 0.12, q = P(0.215 * Math.cos(a) * w * gP, 0.06 + 0.25 * Math.sin(a) * w * gP); return q; });
   const fd = FING.map((f, i) => { const g = clamp(gF * 1.3 - i * 0.07), a = f.a * D2R, b = P(f.x + Math.cos(a) * (f.l - 0.055) * g, f.y + Math.sin(a) * (f.l - 0.055) * g), e = P(f.x - Math.cos(a) * 0.06, f.y - Math.sin(a) * 0.06); return g > 0.05 ? `M${r1(e[0])},${r1(e[1])}L${r1(b[0])},${r1(b[1])}` : ""; }).join("");
-  out += `<g opacity="${r1((o.op ?? 1) * 0.42)}"><path d="${LB.smoothPath(palm)}" fill="${colS}"/><path d="${fd}" stroke="${colS}" stroke-width="${r1(0.115 * k)}" stroke-linecap="round" fill="none"/></g>`;
-  // palm ferns fan out from the heel; each finger is one fern, its root on the knuckle
+  out += `<g opacity="${r1((o.op ?? 1) * 0.85)}"><path d="${LB.smoothPath(palm)}" fill="${colS}"/><path d="${fd}" stroke="${colS}" stroke-width="${r1(0.108 * k)}" stroke-linecap="round" fill="none"/></g>`;
+  // ferns only in the palm, fanning out from the heel: the five fingers stay plain bars, so it counts as a hand at 200 px
   const root = P(0, 0.31), pf = [[-128, 0.27], [-110, 0.37], [-90, 0.42], [-70, 0.37], [-50, 0.29]].map(([a, h], i) => ({ x: root[0], y: root[1], ang: A(a), h: h * k, delay: 0.06 * i }));
   out += frost(pf, gP, { seed: seed + 1, spread: 40, full: 0.3, w: 1.15, lod: k > 260 ? 1 : 0, dense: true, op: o.op, col, colS });
-  out += frost(FING.map((f, i) => { const q = P(f.x, f.y); return { x: q[0], y: q[1], ang: A(f.a), h: f.l * k, delay: 0.07 * i }; }), gF, { seed: seed + 2, spread: 40, full: 0.19, w: 1.35, lod: k > 340 ? 1 : 0, dense: true, op: o.op, col, colS });
   if (gH > 0) { const hp = Array.from({ length: 11 }, (_, i) => { const a = -218 + i * 25.6 + (hash(seed + i * 3) - 0.5) * 18, q = P(0.21 * Math.cos(a * D2R), 0.08 + 0.23 * Math.sin(a * D2R)); return i > 1 && i < 8 ? null : { x: q[0], y: q[1], ang: A(a), h: k * (0.17 + 0.13 * hash(seed + i * 7)), delay: 0.3 * hash(seed + i) }; }).filter(Boolean);
     out += frost(hp, gH, { seed: seed + 3, full: 0.4, lod: 1, op: o.op, col, colS }); }
   return out;
