@@ -28,7 +28,7 @@ export function s13(t, x) {
   const u = t - x.t0, v = { ...V13a, F: 2500 + 140 * sm(u / x.TIM.shots.find((s) => s.shot === 13).dur) };
   LB.mood("lamp");
   const qJ = K.put(v, "june", [24, 128], 180, 0, 62), qS = K.put(v, "sam", [50, 118], 180, 0, 62);
-  const set = K.set(v, t, { hall: { max: 0.3 }, out: { printN: 99 }, door: { open: 0, bolt: 1, chain: "on" } });
+  const set = K.set(v, t, { hall: { max: 0.3, dress: false }, out: { printN: 0 }, door: { open: 0, bolt: 1, chain: "on" } });
   const lf = set.D.at.leafHands[1], leaf = [lf.x, lf.y];
   const wL = x.word("L10", 1), swallow = 31.2;
   // June: hand flat on the leaf, head low toward the sound; at "left" the eyes go to the floor by the door
@@ -56,8 +56,8 @@ export function s13(t, x) {
   const mJ = [bJ.head[0] + 0.3 * qJ.k, bJ.head[1] + 0.3 * qJ.k], mS = [bS.head[0] + 0.3 * qS.k, bS.head[1] + 0.3 * qS.k];
   return K.frame(v, t, { set, la: 0.5,
     inside: [
-      { svg: cp.back + draw(SAM, ss, qS) + cp.front, foot: [qS.x, qS.y] },
-      { svg: draw(JUNE, js, qJ), foot: [qJ.x, qJ.y] }],
+      { svg: cp.back + draw(SAM, ss, qS) + cp.front, foot: [qS.x, qS.y], nocast: true },
+      { svg: draw(JUNE, js, qJ), foot: [qJ.x, qJ.y], nocast: true }],
     breath: BP.breath(mJ, -10, qJ.k, t, { start: Math.round((29.9 - x.t0) * 30), owner: "june", strength: 0.6 }) + BP.breath(mS, 15, qS.k, t, { start: Math.round((30.7 - x.t0) * 30), owner: "sam", strength: 0.6 }) });
 }
 
@@ -70,7 +70,7 @@ function girl(v, jit = 0, only) {
 const dur = (x, n) => x.TIM.shots.find((s) => s.shot === n).dur;
 
 // ================================================================ SHOT 14
-const V14A = { C: [36, 44, 150], yaw: 146, pitch: 22, F: 1300, cx: 540, cy: 960, cut: [] };
+const V14A = { C: [36, 44, 126], yaw: 146, pitch: 26, F: 1300, cx: 540, cy: 1060, cut: [] };
 const V14B = { C: [-20, 70, 120], yaw: 141, pitch: 38, F: 1500, cx: 540, cy: 960, cut: ["front"] };
 export function s14(t, x) {
   const cut = x.cut[0], B = t >= cut;
