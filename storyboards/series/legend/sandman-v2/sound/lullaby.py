@@ -151,12 +151,12 @@ stems["tutti"] = (list(q.values()), SEVEN - .26, CUT + .25, .2, "the whole orche
 vc, cb, vc2 = Part(VC, 112, 61, .016), Part(CB, 100, 62, .016), Part(VC, 84, 63, .016)
 WR = dict(f=("ges2", "ges1"), c=("des3", "des2"), d=("es2", "es1"), g=("as2", "as1"), b=("h2", "h1")); vc2.bend(0, 14)
 def wrong(b, n, r, v, d=None):
-    a = B(b) - .05; d = d or span(b, n) + .08; hi, lo = WR[r]; vc.note(a, d, hi, v); vc2.note(a + .02, d, P(hi) + 12 if v > 70 else hi, v - 12); cb.note(a, d, P(lo) + (12 if P(lo) < 28 else 0), v)
+    a = B(b) - .05; d = d or span(b, n) + .08; hi, lo = WR[r]; vc.note(a, d, hi, v); vc2.note(a + .02, d, P(hi) + 12, v - 10); cb.note(a, d, P(lo) + (12 if P(lo) < 28 else 0), v)
     for q in (vc, vc2): q.bend(a, -38); [q.bend(a + .03 + k * .03, -38 + 38 * k / 8) for k in range(1, 9)]   # the finger slides up into the wrong place
-for b, n, r, v in [(-15, 3, "f", 52), (-12, 1, "c", 48), (-11, 2, "d", 56), (-9, 2, "c", 58), (-7, 2, "g", 62), (-5, 2, "f", 64), (-3, 3, "f", 68), (0, 1, "f", 70), (1, 2, "f", 74), (3, 2, "g", 76), (7, 2, "c", 88)]: wrong(b, n, r, v)
-wrong(5, 2, "b", 92, THUMB - B(5) + .05)
+for b, n, r, v in [(-15, 3, "f", 62), (-12, 1, "c", 60), (-11, 2, "d", 66), (-9, 2, "c", 68), (-7, 2, "g", 72), (-5, 2, "f", 74), (-3, 3, "f", 78), (0, 1, "f", 80), (1, 2, "f", 83), (3, 2, "g", 86), (7, 2, "c", 96)]: wrong(b, n, r, v)
+wrong(5, 2, "b", 102, THUMB - B(5) + .05)
 wrong(9, 2, "f", 112); wrong(11, 2, "c", 112); wrong(13, 2.4, "f", 120, CUT - B(13) + .3)
-for q_ in (vc, vc2, cb): q_.swell(a0 - .04, SEVEN, 62, 104); q_.cc(SEVEN, 11, 122)
+for q_ in (vc, vc2, cb): q_.swell(a0 - .04, SEVEN, 84, 110); q_.cc(SEVEN, 11, 122)
 stems["wrong"] = ([vc, vc2, cb], a0 - .05, CUT + .25, .14, "cello and double bass a semitone too high under everything")
 
 # 7. THE REAL MORNING: the same tune, in tune, light. Last chord = the cut to 29; then one note

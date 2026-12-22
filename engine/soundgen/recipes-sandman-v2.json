@@ -555,27 +555,26 @@
     "Terrifying low strings with a scraped violin cluster, immediate sforzando orchestra hit, then grinding low cellos and a shivering dissonant violin cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
-    3501,
-    3502
+    3501
    ],
    "gain": 0.5,
    "label": "Terrifying low strings with a scraped violin cluster"
   },
   {
-   "id": "s2-m-creep",
+   "id": "s2-m-tug",
    "bpm": 60,
-   "bars": 2.5,
+   "bars": 2,
    "free": true,
-   "mood": "dread",
+   "mood": "horror",
    "prompts": [
-    "Slow low cellos sliding between notes, pianissimo double basses under it, long uneasy glissandi, a spider like creature bends over sleeping children, F minor Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "Slow low cellos sliding between notes, one solo cello slides down slowly by a half step, again and again, over quiet bowed double basses, dread, very sparse Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "Violent orchestral horror attack, pounding timpani and bass drum, snarling low trombones, col legno strings struck hard, fast, brutal, a fight Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Violent orchestral horror attack, furious low brass stabs, hammering drums, strings struck with the wood of the bow, chaos, 150 BPM Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
-    3511
+    3561
    ],
    "gain": 0.5,
-   "label": "Slow low cellos sliding between notes"
+   "label": "Violent orchestral horror attack"
   },
   {
    "id": "s2-m-rise",
@@ -588,11 +587,26 @@
     "Orchestral horror crescendo, string cluster rising, tremolo strings sul ponticello climb and climb in half steps, louder and louder, low brass swells in at the end Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
-    3521,
-    3522
+    3521
    ],
    "gain": 0.5,
    "label": "Orchestral horror crescendo, string cluster rising"
+  },
+  {
+   "id": "s2-m-beak",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Dissonant string cluster swelling with low growling double basses, starts with one wrong low cello note, cluster grows and grows, horrible, until it is cut off Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Dissonant string cluster swelling with low growling double basses, a sick low cello semitone, then violins, violas and brass pile up into a huge screaming cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3591
+   ],
+   "gain": 0.5,
+   "label": "Dissonant string cluster swelling with low growling double basses"
   },
   {
    "id": "s2-m-scrape",
@@ -601,8 +615,7 @@
    "free": true,
    "mood": "horror",
    "prompts": [
-    "Low scraped double bass strings, single slow grinding bow strokes with overpressure, dark wooden creaking tone, long gaps of silence between the strokes Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "Low scraped double bass strings, a double bass bowed very slowly with heavy pressure, rattling dark groans, sparse, someone is searching in the dark Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "Low scraped double bass strings, single slow grinding bow strokes with overpressure, dark wooden creaking tone, long gaps of silence between the strokes Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
     3531
@@ -617,8 +630,7 @@
    "free": true,
    "mood": "dread",
    "prompts": [
-    "Bowed crotales and glass harmonica, a high shimmering glassy chord, cold and beautiful, a single scraped low cello string far underneath, wonder and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "Bowed crotales and glass harmonica, glass harmonica plays slow high fragile tones, bowed vibraphone, one dark cello note below, magical and frightening Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "Bowed crotales and glass harmonica, a high shimmering glassy chord, cold and beautiful, a single scraped low cello string far underneath, wonder and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
     3541
@@ -627,47 +639,13 @@
    "label": "Bowed crotales and glass harmonica"
   },
   {
-   "id": "s2-m-chord",
-   "bpm": 60,
-   "bars": 1.5,
-   "free": true,
-   "mood": "warm",
-   "prompts": [
-    "One bright warm major chord of the full orchestra, strings, harp and flute bloom at once in F major, sudden sunlight, joy, then it slowly dies away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "One bright warm major chord of the full orchestra, a sudden radiant F major chord on strings and celesta with a harp glissando, relief, rings out Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
-   ],
-   "seeds": [
-    3551
-   ],
-   "gain": 0.5,
-   "label": "One bright warm major chord of the full orchestra"
-  },
-  {
-   "id": "s2-m-tug",
-   "bpm": 60,
-   "bars": 2,
-   "free": true,
-   "mood": "horror",
-   "prompts": [
-    "Violent orchestral horror attack, pounding timpani and bass drum, snarling low trombones, col legno strings struck hard, fast, brutal, a fight Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "Violent orchestral horror attack, furious low brass stabs, hammering drums, strings struck with the wood of the bow, chaos, 150 BPM Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
-   ],
-   "seeds": [
-    3561,
-    3562
-   ],
-   "gain": 0.5,
-   "label": "Violent orchestral horror attack"
-  },
-  {
    "id": "s2-m-held",
    "bpm": 60,
    "bars": 2,
    "free": true,
    "mood": "tension",
    "prompts": [
-    "One single high violin note held very softly, a trembling thin violin harmonic, exposed, almost unbearable, nothing else, silence around it Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "One single high violin note held very softly, solo violin holds one very high quiet note without vibrato, icy, fragile, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "One single high violin note held very softly, a trembling thin violin harmonic, exposed, almost unbearable, nothing else, silence around it Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
     3571
@@ -682,8 +660,7 @@
    "free": true,
    "mood": "dread",
    "prompts": [
-    "A solo cello sinks slowly down to its lowest string, one long descending glissando with double bass, sad and dark, something is carried away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "A solo cello sinks slowly down to its lowest string, low cello and double bass slide down slowly together and stop on the deepest note, grief and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "A solo cello sinks slowly down to its lowest string, one long descending glissando with double bass, sad and dark, something is carried away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
     3581
@@ -692,21 +669,19 @@
    "label": "A solo cello sinks slowly down to its lowest string"
   },
   {
-   "id": "s2-m-beak",
+   "id": "s2-m-creep",
    "bpm": 60,
-   "bars": 2,
+   "bars": 2.5,
    "free": true,
-   "mood": "horror",
+   "mood": "dread",
    "prompts": [
-    "Dissonant string cluster swelling with low growling double basses, starts with one wrong low cello note, cluster grows and grows, horrible, until it is cut off Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "Dissonant string cluster swelling with low growling double basses, a sick low cello semitone, then violins, violas and brass pile up into a huge screaming cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "Slow low cellos sliding between notes, pianissimo double basses under it, long uneasy glissandi, a spider like creature bends over sleeping children, F minor Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
-    3591,
-    3592
+    3511
    ],
    "gain": 0.5,
-   "label": "Dissonant string cluster swelling with low growling double basses"
+   "label": "Slow low cellos sliding between notes"
   },
   {
    "id": "s2-m-lash",
@@ -715,14 +690,28 @@
    "free": true,
    "mood": "tension",
    "prompts": [
-    "High violins whisper tremolo close to the bridge, icy and very quiet, insects like flutter, a cello slides underneath, fingertips on closed eyelids, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
-    "High violins whisper tremolo close to the bridge, nervous pianissimo sul ponticello tremolo of violas and violins, thin cold dissonance, a low bass string plucked once Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+    "High violins whisper tremolo close to the bridge, icy and very quiet, insects like flutter, a cello slides underneath, fingertips on closed eyelids, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
    ],
    "seeds": [
     3601
    ],
    "gain": 0.5,
    "label": "High violins whisper tremolo close to the bridge"
+  },
+  {
+   "id": "s2-m-chord",
+   "bpm": 60,
+   "bars": 1.5,
+   "free": true,
+   "mood": "warm",
+   "prompts": [
+    "One bright warm major chord of the full orchestra, strings, harp and flute bloom at once in F major, sudden sunlight, joy, then it slowly dies away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3551
+   ],
+   "gain": 0.5,
+   "label": "One bright warm major chord of the full orchestra"
   }
  ]
 }
