@@ -25,3 +25,7 @@
 - 26 BLOCKING: the cord hangs out of the bottom in a bunched stick and a second one runs behind: ONE cord, from the mouthpiece end in a loose curve up out of the frame. The shadows on the door are gravestones: use K.sil of the real June and Sam.
 - 30: same: K.sil of a real child drawing.
 - 26 cord: the cord leaves the handset at its mouthpiece end; hanging free that end points UP: rot + 180 (BP.handset port), cordTo [300, -60], cordLen = distance in cm x 1.04, so one nearly straight cord with a small swing, nothing below the receiver.
+- 20A/20B: the girl's sleeve in June's hand looks like a purple sock on June's hip: the girl's shoulder and arm must be seen coming from the right, or the camera goes 60 px right. June's elbow sticks out like a handle: lower it.
+- 20 (51.7-52.7) BLOCKING: June floats lying in the air: she falls onto her seat (low, knees up, hands behind), slides back on the floor, one foot kicks the door shut; Sam pulls at her shoulders, on his own feet.
+- 21 BLOCKING: from 52.7 to 54.3 her white hand floats on her chest with no arm: she holds the white hand up in front of her with the other hand round its wrist, both forearms seen; camera so that her whole head is in frame from the start (she is cut by the right edge).
+- 22-24: fine. 24: June's face half out at the left: keep her profile + receiver in frame until Sam turns.
