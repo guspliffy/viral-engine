@@ -13,7 +13,7 @@
 //   thin 0..1: shadows under the eyes and in the cheeks of a hungry child; default from the mood (1 at night, 0 in the morning)
 //   light 1 | -1 lamp side, rim: true (M.rim) | colour | null (default null: the keys have none);  past: (t) => ({ x, y, roll }) = the head earlier: plaits then lag behind it
 //   hang: deg, where the plaits hang to (90 = down, the default; blanket poses pass their own).   Josie: plaits: false leaves them out.
-//   at = { crown, chin, mouth, eyeL, eyeR (screen left / right), neckTop, throat, ear } screen px [x, y].   Cost: Josie about 17 KB, brother 14 KB.
+//   at = { crown, chin, mouth, eyeL, eyeR (screen left / right), neckTop, throat, ear } screen px [x, y].   Cost: Josie about 23 KB, brother 16 KB.
 // ===================================================================
 import * as WL from "../../legend-wen-look.mjs";
 import { logHead } from "../../limbs.mjs";
@@ -93,16 +93,16 @@ const BRO = {
 };
 // the brother's hair, tied to his skull so nothing jumps when he turns: [root lon, root lat, tip lon, tip lat, tip radius, half width]; lon 0 = over the nose, + = his left (screen right from the front), lat 90 = crown
 const FRINGE = [[-62, 38, -58, 6, .5, .085], [-40, 44, -33, 15, .5, .1], [-16, 46, -13, 20, .5, .1], [6, 46, 14, 12, .505, .105], [30, 44, 36, 20, .505, .09], [54, 38, 60, 8, .5, .085]];
-const TUFTS = [[10, 62, -22, 78, .6, .13], [48, 54, 40, 66, .575, .12], [-45, 58, -74, 66, .63, .14], [-88, 50, -106, 48, .64, .14], [88, 46, 104, 46, .57, .12], [-130, 62, -146, 60, .65, .14], [150, 58, 156, 58, .6, .14], [-120, 22, -128, 10, .61, .13], [128, 20, 136, 8, .59, .12], [-165, 26, -170, 16, .61, .14], [168, 4, 172, -14, .55, .11], [-150, 0, -152, -20, .56, .12], [140, -2, 142, -20, .54, .11], [-118, -2, -114, -16, .52, .09], [116, -2, 112, -16, .51, .08], [180, -8, 190, -28, .53, .1]];
+const TUFTS = [[10, 66, -30, 80, .55, .14], [48, 54, 36, 68, .535, .12], [-45, 60, -80, 66, .6, .15], [-88, 50, -106, 48, .64, .14], [88, 46, 104, 42, .545, .12], [-130, 62, -146, 60, .65, .14], [150, 58, 156, 58, .6, .14], [-120, 22, -128, 10, .61, .13], [128, 20, 136, 8, .59, .12], [-165, 26, -170, 16, .61, .14], [168, 4, 172, -14, .55, .11], [-150, 0, -152, -20, .56, .12], [140, -2, 142, -20, .54, .11], [-118, -2, -114, -16, .52, .09], [116, -2, 112, -16, .51, .08], [180, -8, 190, -28, .53, .1]];
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, bi / bo / ba = brow inner / outer / arch lift (+ up), mo = mouth open, ms = smile, mw = width, mr = round, my = down, hap = lids meet in an upward bow, lau = the open mouth hangs from its upper line, gap = teethless gap ----------
-const B0 = { open: .9, low: 0, bi: 0, bo: 0, ba: 0, mo: 0, ms: 0.12, mw: .82, mr: 0, my: 0, press: 0, tear: 0, iris: 1, lx: 0, ly: 0, hap: 0, lau: 0, chew: 0, skew: 0, shut: 0, kn: 0 };
+const B0 = { open: .84, low: 0, bi: 0, bo: 0, ba: 0, mo: 0, ms: 0.12, mw: .82, mr: 0, my: 0, press: 0, tear: 0, iris: 1, lx: 0, ly: 0, hap: 0, lau: 0, chew: 0, skew: 0, shut: 0, kn: 0 };
 export const KID_EXPR = {
-  calm: {}, uneasy: { open: 1.1, bi: .034, bo: -.014, ba: .004, mo: .038, mw: .5, mr: .35, ms: -.22, iris: .97 }, smallSmile: { open: .98, low: .1, bi: .034, bo: -.012, ms: .62, mw: .95, iris: .96 }, puzzled: { open: 1.04, bi: .022, bo: -.012, ms: -.1, mw: .55, skew: .7 },
+  calm: {}, uneasy: { open: 1.0, bi: .034, bo: -.014, ba: .004, mo: .038, mw: .5, mr: .35, ms: -.22, iris: .97 }, smallSmile: { open: .98, low: .1, bi: .034, bo: -.012, ms: .62, mw: .95, iris: .96 }, puzzled: { open: 1.04, bi: .022, bo: -.012, ms: -.1, mw: .55, skew: .7 },
   afraid: { open: 1.24, low: -.12, bi: .058, bo: -.018, mo: .036, mw: .62, mr: .5, ms: -.35, iris: .8 }, listening: { open: 1.16, low: -.05, bi: .03, bo: .004, ms: -.06, mw: .5, press: 1, iris: .88 }, hungry: { open: .42, low: .12, bi: .03, bo: -.01, ms: .1, mw: .6, mo: .03, mr: .6, shut: 0 },
   chew: { open: .72, low: .12, bi: .024, bo: -.01, ms: -.02, mw: .6, chew: 1 }, tearful: { open: .98, low: .12, bi: .058, bo: -.028, ms: -.3, mw: .6, tear: .28 }, stubborn: { open: .84, low: .14, bi: -.022, bo: .006, ba: -.004, ms: -.3, mw: .62, press: .8, kn: .012 },
   idea: { open: 1.18, bi: .042, bo: .034, ba: .02, mo: .03, mw: .52, mr: .8, ms: .05, iris: .96 }, serious: { open: .92, low: .06, bi: -.004, bo: -.006, ms: -.06, mw: .7, press: .5 }, brave: { open: .94, low: .22, bi: .03, bo: -.022, ba: -.004, ms: -.42, mw: .9, mo: .055, tear: .28, kn: .012 },
-  tender: { open: .78, low: .16, bi: .026, bo: -.004, ms: .5, mw: .85 }, laughing: { open: .9, low: .2, bi: .02, bo: .012, ba: .022, mo: .15, mw: 1.32, ms: .9, hap: 1, shut: 1, lau: 1 }, proud: { open: .86, low: .16, bi: .012, bo: .014, ms: .95, mw: 1.12 },
+  tender: { open: .78, low: .16, bi: .026, bo: -.004, ms: .5, mw: .85 }, laughing: { open: .9, low: .2, bi: .02, bo: .012, ba: .022, mo: .15, mw: 1.2, ms: .3, hap: 1, shut: 1, lau: 1 }, proud: { open: .86, low: .16, bi: .012, bo: .014, ms: .95, mw: 1.12 },
   relieved: { open: .74, low: .16, bi: .046, bo: -.014, ms: .42, mw: .85, mo: .022, mr: .2 }, shock: { open: 1.34, low: -.16, bi: .046, bo: .026, ba: .014, mo: .085, mw: .58, mr: 1, ms: 0, iris: .76 }, asleep: { shut: 1, bi: .008, bo: -.004, ms: .06, mw: .6 },
 };
 function expression(e) {
@@ -141,7 +141,7 @@ function head(o, C, girl) {
       [[[-.02, -.4], [-.12, -.34], [-.25, -.215], [-.34, -.06], [-.37, .12]], [[.05, -.4], [-.08, -.33], [-.24, -.19], [-.345, .0], [-.3, .28]], [[.18, -.39], [.04, -.33], [-.12, -.2], [-.27, .0], [-.24, .29]], [[.12, -.42], [-.02, -.34], [-.15, -.16], [-.22, .04], [-.24, .27]], [[-.02, -.4], [-.09, -.3], [-.18, -.12], [-.22, .06], [-.21, .3]]],
       [[[.03, -.46], [.2, -.4], [.335, -.23], [.4, .0], [.39, .25]], [[.1, -.45], [.22, -.385], [.31, -.27], [.365, -.13], [.38, .02]], [[.12, -.46], [.22, -.41], [.3, -.34], [.34, -.26], [.36, -.2]], [[.08, -.46], [.22, -.39], [.33, -.25], [.38, -.08], [.36, .1]], [[.04, -.45], [.2, -.38], [.34, -.2], [.4, .03], [.36, .27]]]];
     const G = RB.map((r) => keyed(r, a)), S1 = (c, ws, op) => brush(c.map((p) => P(p, .1)), ws.map((v) => v * k), M.sheen, op), mid = (u) => G[0].map((p, i) => [lerp(p[0], G[1][i][0], u), lerp(p[1], G[1][i][1], u)]);
-    hairCap += S1(mid(.3), [.004, .036, .05, .034, .004], .8) + S1(G[2], [.004, .024, lerp(.05, .03, side0), .022, .003], .8) + S1(mid(.85), [.002, .009, .012, .008, .001], .75) + S1(mid(-.3), [.001, .007, .009, .006, .001], .75);
+    hairCap += S1(mid(.3), [.004, .026, .038, .026, .004], .7) + S1(G[2], [.004, .018, lerp(.038, .024, side0), .018, .003], .7) + S1(mid(.85), [.002, .009, .012, .008, .001], .75) + S1(mid(-.3), [.001, .007, .009, .006, .001], .75);
     hairCap += line(curve([P(crown, .02), P([lerp(crown[0], peak[0], .55) + .012, lerp(crown[1], peak[1], .5)], .2), P(peak, .34)], [], false), li * 1.1, a > 95 ? M.sheen : mix(M.skinS, M.hairS, .35)) + rimOn(capD) + `</g>` + line(capD, lw);
   } else {
     hairCap += rimOn(capD) + `</g>`;
@@ -171,7 +171,7 @@ function head(o, C, girl) {
   if (showSkin) {
     f += `<clipPath id="${id}"><path d="${skD}"/></clipPath>` + fillP(skD, M.skin) + `<g clip-path="url(#${id})">` + tone(sk, skz, P, M.skinS, seed, side0, s * lt);
     if (thin > .02 && a < 118) {   // a hungry child: a soft hollow under each eye, a flat cut in the cheek
-      for (const [key, sd] of eyes) if (key === "eyeN" || a < 50) { const [ex, ey, w, h] = K(key); f += fillP(curve([[-.46, .34], [-.2, .72], [.12, .78], [.44, .4], [.3, .98], [.02, 1.22], [-.3, .98]].map(([u, v]) => Pf([ex + sd * u * w, ey + v * h])), [0, 3]), M.skinS, .3 * thin); }
+      for (const [key, sd] of eyes) if (key === "eyeN" || a < 50) { const [ex, ey, w, h] = K(key); f += fillP(curve([[-.46, .34], [-.2, .72], [.12, .78], [.44, .4], [.3, .98], [.02, 1.22], [-.3, .98]].map(([u, v]) => Pf([ex + sd * u * w, ey + v * h])), [0, 3]), M.skinS, .2 * thin); }
     }
     f += rimOn(skD) + `</g>`;
     for (const [key, side] of eyes) {
@@ -206,7 +206,7 @@ function eye(e, side, C, X, q) {
     const D = curve(Up.concat(Lo.slice(1, -1)).map(Pf), [0, 5]), id = uid("e");
     s += `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, mix(E.eyeW, M.skinL, .1)) + `<g clip-path="url(#${id})">`;
     s += fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => c(u, base(u) + v * up * .66))).map(Pf), [0, 5, 6, 11]), mix(M.skinS, E.eyeW, .45), .6);
-    const ir = C.irisR * X.iris, ix = cx + q.look[0] * (w * .5 - ir * .55) * .9 - side * .004, iy = cy - h * .06 + q.look[1] * h * .27, sq = lerp(1, .55, pr);
+    const ir = C.irisR * X.iris, ix = cx + q.look[0] * (w * .5 - ir * .55) * .9 - side * .004, iy = cy - h * .11 + q.look[1] * h * .27, sq = lerp(1, .55, pr);
     s += fillP(curve(blob(...Pf([ix, iy]), ir * k * sq, ir * k * 1.04, 3, .02, 12)), E.ink) + fillP(curve(blob(...Pf([ix, iy + ir * .06]), ir * .8 * k * sq, ir * .8 * k, 5, .03, 10)), E.iris) + fillP(curve(blob(...Pf([ix, iy - ir * .02]), ir * .5 * k * sq, ir * .52 * k, 7, .03, 10)), E.pupil);
     s += fillP(curve(blob(...Pf([ix - ir * .34 * q.s, iy - ir * .36]), .0125 * k, .0135 * k, 2, .08, 8)), E.glint) + `</g>`;
   }
@@ -222,7 +222,7 @@ function tearOf([cx, cy, w, h], side, v, Pf, k) {
 }
 function brows([cx, cy, w], side, C, X, Pf, k, B) {
   const f = w / .215, b = C.brow, up = X.open > 1 ? (X.open - 1) * .05 : 0, sk2 = X.skew * (side < 0 ? .024 : -.012), p = ([x, y], l) => Pf([cx - side * x * f, cy + y - l - sk2 - up + B * .008]);
-  const o = p(b.o, X.bo), m = p(b.m, (X.bi + X.bo) / 2 + X.ba), i = p([b.i[0] + X.kn, b.i[1]], X.bi), om = p([(b.o[0] + b.m[0]) / 2 - .004, (b.o[1] + b.m[1]) / 2 - .016], X.bo * .8 + X.ba * .6), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .006], X.bi * .7 + X.bo * .1 + X.ba * .6);
+  X = { ...X, bi: X.bi * 1.35, bo: X.bo * 1.5, ba: X.ba * 1.3 }; const o = p(b.o, X.bo), m = p(b.m, (X.bi + X.bo) / 2 + X.ba), i = p([b.i[0] + X.kn, b.i[1]], X.bi), om = p([(b.o[0] + b.m[0]) / 2 - .004, (b.o[1] + b.m[1]) / 2 - .016], X.bo * .8 + X.ba * .6), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .006], X.bi * .7 + X.bo * .1 + X.ba * .6);
   return brush([o, om, m, mi, i], [.12, .7, 1, .95, .45].map((v) => v * b.w * k), E.ink);
 }
 function nose(p0, Pf, k, a, yaw, C) {
@@ -232,8 +232,8 @@ function nose(p0, Pf, k, a, yaw, C) {
   return brush(p.map(Pf), [.004, .012, .017, .006].map((v) => v * k), col, op);
 }
 function mouth(m, X, talk, Pf, k, lw, girl) {
-  const [cx, cy, wn, wf] = m, wide = X.mw * (1 - talk * .14 * (1 - X.mr)), mo = X.mo + talk * .052 * (1 - X.lau * .5), bow = X.ms * .036, N = 9, up = [], lo = [], ty = X.lau * -.045;
-  for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, arc = 1 - u * u, y = cy + X.my + ty + bow * (arc * 2 - 1) * (bow > 0 ? 1 : .8), o = Math.sqrt(Math.max(0, arc)) * mo; up.push([x, y - o * (.42 + .2 * X.mr) * (1 - X.lau)]); lo.push([x, y + o * lerp(.75 - .1 * X.mr, 1.15, X.lau)]); }
+  const [cx, cy, wn, wf] = m, wide = X.mw * 1.14 * (1 - talk * .14 * (1 - X.mr)), mo = X.mo + talk * .052 * (1 - X.lau * .5), bow = X.ms * .042, N = 9, up = [], lo = [], ty = X.lau * -.045;
+  for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, arc = 1 - u * u, y = cy + X.my + ty + bow * (arc * 2 - 1) * (bow > 0 ? 1 : .8), o = Math.max(0, arc) ** lerp(.5, .36, X.lau) * mo; up.push([x, y - o * (.42 + .2 * X.mr) * (1 - X.lau)]); lo.push([x, y + o * lerp(.75 - .1 * X.mr, 1.15, X.lau)]); }
   let s = "", th = .0175 * k;
   if (mo > .02 && !X.lau) s += fillP(curve([...lo.slice(1, -1), ...lo.slice(1, -1).reverse().map(([x, y], i) => [x, y + .024 * (1 - ((i - 3) / 4) ** 2)])].map(Pf), [0, 6, 7, 13]), M.lip, .4);
   if (mo > .004) { const D = curve([...up, ...lo.slice(1, -1).reverse()].map(Pf), X.mr > .5 ? [] : [0, N - 1]), id = uid("m"); s += `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, E.mouthIn) + (mo > .02 ? `<g clip-path="url(#${id})">${fillP(curve(blob(...Pf([cx, cy + ty + mo * lerp(.8, 1.05, X.lau)]), Math.max(wn, .04) * wide * .72 * k, mo * lerp(.5, .42, X.lau) * k, 4, .06)), E.tongue)}</g>` : "") + line(D, lw * .66, E.ink); }
@@ -250,7 +250,7 @@ function plaits(c, o) {
   const { P, k, t, a, s } = c, by = Math.abs(o.bodyYaw ?? c.yaw), mv = motion(c), out = { back: "", front: "" }, hang = o.hang ?? 90;
   const N = keyed([[-.335, .32], [-.27, .4], [-.24, .36], [-.24, .36], [-.3, .33]], a), F = keyed([[.335, .32], [.27, .36], [.06, .36], [.18, .34], [.3, .33]], a), poly = (d) => fillP(d, M.hair) + line(d, c.lw * .75);
   for (const [r, i] of [[F, 1], [N, 0]]) {
-    const n = 6, L = (o.plaitLen ?? .78) * k / n, ph = ((i === 1) === (s > 0) ? 1.3 : 0), dir = hang + (i ? -4 : 3) * s;
+    const n = 6, L = (o.plaitLen ?? .74) * k / n, ph = ((i === 1) === (s > 0) ? 1.3 : 0), dir = hang + (i ? -4 : 3) * s;
     const ch = chain(t, { root: () => P(r, -.02), aim: () => dir, bend: (q) => mv(q), len: Array(n).fill(L), wave: { amp: 2.4, hz: .333, phase: ph + (c.seed % 5) }, late: .035, damp: .42 });
     const sp = [[...P(r, -.02)]]; let [x, y] = sp[0]; for (let j = 0; j < n; j++) { const q = (ch[j].ang + 5 * Math.sin(j * 1.3 + ph)) * D2R; x += Math.cos(q) * L; y += Math.sin(q) * L; sp.push([x, y]); }
     let g = "";
@@ -258,7 +258,7 @@ function plaits(c, o) {
     const [ax, ay, aa] = T0(4.75), T = (m, v) => [ax + Math.cos(aa) * v * k - Math.sin(aa) * m * k, ay + Math.sin(aa) * v * k + Math.cos(aa) * m * k], w2 = Math.sin(t * 2.1 + i * 2) * .012;
     g += poly(curve([T(-.05, -.02), T(-.075, .06), T(-.04 + w2, .16), T(.005 + w2, .235), T(.05 + w2, .15), T(.072, .06), T(.05, -.02)], [0, 3, 6])) + brush([T(-.02, .02), T(-.025 + w2, .1), T(-.004 + w2, .17)], [0, .018 * k, 0], M.sheen);
     for (let j = 3; j >= 0; j--) {
-      const [x1, y1, an] = T0(.35 + j * 1.18), W = [.092, .1, .094, .08][j] * k, H = .118 * k, z = j % 2 ? 1 : -1, Q = (m, v) => [x1 + Math.cos(an) * v * H - Math.sin(an) * m * W, y1 + Math.sin(an) * v * H + Math.cos(an) * m * W];
+      const [x1, y1, an] = T0(.35 + j * 1.18), W = [.083, .09, .085, .072][j] * k, H = .118 * k, z = j % 2 ? 1 : -1, Q = (m, v) => [x1 + Math.cos(an) * v * H - Math.sin(an) * m * W, y1 + Math.sin(an) * v * H + Math.cos(an) * m * W];
       g += poly(curve([Q(-z * .3, -.95), Q(-z * .95, -.45), Q(-z * 1.02, .25), Q(-z * .35, .95), Q(z * .55, .8), Q(z * 1.05, .1), Q(z * .8, -.65), Q(z * .2, -1)])) + brush([Q(z * .55, -.6), Q(z * .55, -.05), Q(-z * .05, .6)], [.003 * k, .024 * k, .003 * k], M.sheen);
     }
     g += poly(curve([T(-.055, -.045), T(.055, -.045), T(.058, .02), T(-.058, .02)], [0, 1, 2, 3])) + line(curve([T(-.045, -.012), T(.045, -.012)], [], false), .018 * k, M.sweD);
