@@ -20,7 +20,7 @@ import { path, sample, tube, tubePts, taperLine, form, ink, rotP, mid, ease, ss,
 const { clamp, lerp, hash, C, E, M } = TL, C0 = C, INK = E.ink, pr = (p) => f1(p[0]) + " " + f1(p[1]);
 // THE LOOK OF THE WOOD (Jonny, 22 Dec 2026: "i would like to make it more scary"): dread = the same whisk, but as something that grew: black wet mangrove wood, crooked, cracked, star points = hooked claws, live roots that climb it. false = the turned kitchen whisk.
 export const LEG = { dread: true };
-const DW = { f: "#74402c", s: "#482626", d: "#26141a", h: "#a8643c" }, DS = { f: "#8a4a2c", s: "#582c26", d: "#2c161a", h: "#c47a44" }, DR0 = { f: "#8c5444", s: "#5c3234", d: "#361e26", h: "#b87c5e" }, CLAW = "#e8cfa4", WET = "#b8d4cc", wood = () => LEG.dread ? DW : C.whisk, starT = () => LEG.dread ? DS : C.star;
+export const DW = { f: "#74402c", s: "#482626", d: "#26141a", h: "#a8643c" }, DS = { f: "#8a4a2c", s: "#582c26", d: "#2c161a", h: "#c47a44" }, DR0 = { f: "#8c5444", s: "#5c3234", d: "#361e26", h: "#b87c5e" }, CLAW = "#e8cfa4", WET = "#b8d4cc", wood = () => LEG.dread ? DW : C.whisk, starT = () => LEG.dread ? DS : C.star;
 const poly = (P) => "M" + P.map(pr).join("L") + "Z";
 export const turnAt = (f, f0 = 0) => { const u = f - f0; return { turn: u <= 0 ? 0 : u < 10 ? ease(u / 10) : 1 - ease((u - 10) / 14), stir: u <= 0 ? 0 : Math.min(ss(0, 5, u), 1 - ss(18, 44, u)) }; };
 

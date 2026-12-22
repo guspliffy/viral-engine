@@ -1,6 +1,6 @@
 **STATUS 22 Dec 2026: delivered** (DELIVERY.md, cover included).
 
-# HANDOFF: legend-la-tunda (La Tunda, "that's not Mom's leg"; Colombia and Ecuador, Pacific coast; recipe A, all code)
+# HANDOFF: legend-la-tunda (La Tunda, "not Mom's leg"; Colombia and Ecuador, Pacific coast; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
 **STATUS: LOCKED 22 Dec 2026 11:41 Berlin. Story v3.** Story thread cost about $12.20 (measured 11:43). Running from T1: only the two new voice lines (below).
@@ -12,6 +12,7 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 - Models: Opus 5.6 designs, codes the creature and checks the sheets; Sonnet builders only build.
 
 ## Decisions
+- **VERSION 2, Jonny 22 Dec 22:58 Berlin** (after watching the film): line one becomes "That's Mom's voice, but not Mom's leg." (two "That's" in a row sounded poorly made); "the rest is good". On the card 23:04 he took "Yes, the scarier leg": the same whisk leg, black, cracked, crooked, claws and live roots (`tunda-leg.mjs` `LEG.dread = true`; false = the first look).
 - **LOCK, Jonny 22 Dec 11:41 Berlin**, card cmsg_01YCKTvBCTSRKePBnonvhTQZ8mzZV4TxEEkjdNzQ2i3Lb2: "Lock, but with hook 2" (he took it over the recommended hook 1). The card said: "That's Mom's voice. That's not Mom's leg." opens it, with the wooden leg first and the hands second. The look on the same card = OK. Ending E1 stays.
 - **What hook 2 changed:** only shots 1, 2, 3 (start 4.6 instead of 4.2) and 36. Shot 1 = frame 0 = the leg, camera on the ground. Shot 2 = up the skirt to the three hands (`key-I1.png`). Shot 36 = the three hands at the table, then down the skirt; the LAST FRAME = FRAME 0 (leg, foot, his sandals; kitchen floor instead of mud). So the three-hands picture is mirrored by shot 2, the last frame by shot 1.
 - **Voices for it:** L01 (storyteller) and L02 (La Tunda, "Open wide, my love.") are new, three takes each, coming into `vo/`; all other 29 lines are final.
