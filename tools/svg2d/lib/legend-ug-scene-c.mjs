@@ -88,7 +88,8 @@ export function bedtop(st) {
   const H = UH.home("BEDTOP", t, two ? { people: "two", lantern: lan } : { people: "tom", sinkR: st.sinkR, earth: st.earth, strand: st.strand, candle: st.candle ?? 1 });
   const T = tom("bedTop", BT.t, { t, clay: st.clay ?? 0, breath: st.clay ? 0 : 1.2, u: st.slide ?? 0, ...st.tb }, { clay: st.clay ?? 0, ...st.th });
   if (!two) return shell(st, H.back + T.under + H.mid + T.handsUnder + T.hands + H.over);
-  const R = rose("bedTop", BT.r, { t, ...st.rb }, { hair: { mode: "pillow", sway: 0 }, ...st.rh }), N = nell("kneelTop", BT.n, { t, near: { target: st.nh ?? NH }, ...st.nb }, st.nhd);
+  const R = rose("bedTop", BT.r, { t, handHole: 1, ...st.rb }, { hair: { mode: "pillow", sway: 0 }, ...st.rh }), N = nell("kneelTop", BT.n, { t, near: { target: st.nh ?? NH }, ...st.nb }, st.nhd);
+  if (st.holeT) { const p = T.body.near.palm, w = T.body.near.wrist; T.hands += RC.hole(lerp(w[0], p[0], 0.75), lerp(w[1], p[1], 0.75), 8.5, { k: BT.t.k, u: 1, squash: 0.85, seed: 4 }); }   // what 27 did to him
   const L = PR.lantern({ x: BT.lantern.x, y: BT.lantern.y, w: BT.lantern.w, t, lit: lan, smoke: st.smoke });
   return shell(st, H.back + T.under + R.under + H.mid + R.handsUnder + R.hands + (st.over ? "" : T.handsUnder + T.hands) + L.glow + lit(all(N), { dir: 1, sh: 10, rim: 0.75 * lan, amt: 0.3, box: [380, 640, 800, 900] }) + (st.over ? T.handsUnder + T.hands : "") + L.svg + H.over + (st.dark ? night3(T.head, R.head, st.dark) : ""));
 }
@@ -113,7 +114,7 @@ function s28(t, x) {
   const s = x.s, W = (id, n) => x.word(id, n) - x.t0, nl = W("L28", "Nell."), we = W("L29", "We"), out = x.voEnd("L29") - x.t0 + 0.25;
   const open = lin(s, 0.15, 0.22), turn = go(s, nl - 0.04, nl + 0.5, 0.03), slide = lin(s, we - 0.05, we + 0.72), lan = s < out ? 1 : Math.max(0, 1 - lin(s, out, out + 0.1)), us = lin(s, x.d - 0.56, x.d - 0.43);   // the last half second, in the dark: both heads snap round and all three eyes are on us
   const lk = (a, b) => [lerp(lerp(a, 1, seg(s, nl - 0.12, nl)), 0, us), lerp(lerp(b, 0.35, seg(s, nl - 0.12, nl)), 0.05, us)];
-  return bedtop({ t, clay: 1, lantern: lan, dark: 1 - lan, smoke: s >= out ? 1 : 0, over: true, z: 1.07 + 0.1 * seg(s, 0.3, out), at: [470, 820], slide,
+  return bedtop({ t, clay: 1, lantern: lan, dark: 1 - lan, smoke: s >= out ? 1 : 0, over: true, holeT: true, z: 1.07 + 0.1 * seg(s, 0.3, out), at: [470, 820], slide,
     th: { expr: open <= 0 ? "sleep" : open >= 1 ? { name: "clayLook", iris: lerp(0.96, 0.62, 1 - lan), open: lerp(0.94, 1.12, 1 - lan) } : { from: "sleep", to: "clayLook", u: open }, look: lk(-0.05, 0), dy: lerp(32 * turn, -14, us), dr: lerp(5 * turn, 0, us), talk: x.talk("L29", t), blink: 0 },
     rh: { expr: "calm", shut: 1 - open, look: lk(-0.05, 0), dy: lerp(30 * turn, -16, us), dr: lerp(5 * turn, 0, us), talk: x.talk("L28", t) }, nh: NH, nb: { breath: 0 }, nhd: { expr: "frozen", look: [-0.95, lerp(0, 0.7, seg(s, we + 0.3, we + 0.6)) * (1 - lin(s, out - 0.1, out))], dr: -3 * go(s, 0.18, 0.4), blink: 0 } });
 }
@@ -125,8 +126,9 @@ const BS = V.BEDSIDE.at;
 export function bedside(st) {
   const { t } = st, H = UH.home("BEDSIDE", t, { candle: st.candle ?? 1, wind: 1 });
   const T = tom("bedSit", { ...BS.t, y: BS.t.y + (st.rise ?? 0) }, { t, clap: 1, onMouth: st.own ?? 1, ...st.tb }, { expr: "hush", ...st.th });
-  const R = rose(st.pose ?? "bedTurn", {}, { t, rim: null, ...st.rb, ...(st.pose === "bedReach" && !st.rb?.far ? { far: { mouth: T.head.mouth } } : {}) }, st.rh);
+  const R = rose(st.pose ?? "bedTurn", {}, { t, rim: null, handHole: 1, ...st.rb, ...(st.pose === "bedReach" && !st.rb?.far ? { far: { mouth: T.head.mouth } } : {}) }, st.rh);
   if (st.pose === "bedBack") R.under += RC.hole(800, 1212, 30, { k: 360, u: 1, lit: 1, seed: 6, squash: 0.86, t, cloth: 1 });   // the hole that glows: the moon comes through her
+  if (st.own === 0 && R.body.handR?.hole) R.hands += RC.hole(R.body.handR.hole[0], R.body.handR.hole[1], 14, { k: 365, u: 1, squash: 0.85, seed: 4 });   // the hole of shot 3, as in 24B
   const C = PR.candle({ x: BS.candle.x, y: BS.candle.y, h: H.at.candleFoot.y - BS.candle.y, t, lit: st.candle ?? 1, lean: st.lean ?? 0 });
   const box = [-100, 420, 1280, 1160], rs = lit(R.under, { dir: 1, sh: 16, col: E.moonRim, rim: 0.7, amt: 0.3, box });
   return shell(st, H.back + earthOn() + rs + lit(T.under, { dir: 1, sh: 18, col: E.moonRim, rim: 0.75, amt: 0.3, box }) + (st.spots ? st.spots(T, R) : "") + (st.armUp > 0.5 ? `<g transform="translate(0 ${r1(st.armUp)})">` : "<g>") + lit(R.handsUnder + R.hands, { dir: 1, sh: 10, col: E.moonRim, rim: 0.5, amt: 0.3, box }) + "</g>" + H.mid + T.handsUnder + T.hands + H.front + prop(C) + H.over);
