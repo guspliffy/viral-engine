@@ -50,4 +50,4 @@ whole frame, `export const HEAD` in the board. 17. Not posted near Dark River (a
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #dullahan, ledger row, improvement loop, clip PR waits "merge it").
 
 ## DELIVERED 22 Dec 2026, 12:30 Berlin
-final/dullahan-1.08x.mp4 (82.7 s). Everything else: DELIVERY.md. Open: the Codex cover (cover/run-cover.ps1 + cover-prompt.md, files already on the PC under D:\viral engine\dullahan\cover), needs the PC on.
+final/dullahan-1.08x.mp4 (82.7 s). Everything else: DELIVERY.md. Cover: cover/dullahan-cover-9x16.jpg. Nothing open.

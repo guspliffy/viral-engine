@@ -1,7 +1,7 @@
 # The Dullahan (Ireland): delivery, 22 Dec 2026
 
 WATCH: `final/dullahan-1.08x.mp4` (1080x1920, 30 fps, subtitled, posted speed 1.08x). All files in
-/mnt/project-files/videos/folklore-legend/dullahan/. Cover: OPEN, waits for the PC (prompt and script ready in `cover/`).
+/mnt/project-files/videos/folklore-legend/dullahan/. Cover: `cover/dullahan-cover-9x16.jpg` (1080x1920, Codex painted all of it incl. the title, one try, 134 s, about 1 % of the 5-hour limit).
 
 ## Post pack (TikTok)
 - Title: Never answer the headless rider (alternates: He knows your name / Would you answer him?)
