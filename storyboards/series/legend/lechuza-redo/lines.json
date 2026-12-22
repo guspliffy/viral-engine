@@ -38,190 +38,64 @@
  },
  "lines": [
   [
-   "L01",
-   "G",
-   "Don't open it. That's not your brother.",
-   "stern, urgent"
-  ],
-  [
-   "L02",
+   "L19",
    "L",
-   "Then where is he?",
-   "frightened"
+   "Grandma, why is the owl smiling?",
+   "curious, a little uneasy, clear"
   ],
   [
-   "L03",
+   "L20",
+   "G",
+   "That's not an owl.",
+   "stern, sure, clear"
+  ],
+  [
+   "L21",
    "N",
-   "La Lechuza cries until somebody opens. Then she takes the baby.",
+   "La Lechuza. She has a woman's face, and she comes for babies.",
    ""
   ],
   [
-   "L04",
+   "L22",
    "L",
-   "Nico?",
-   "calling, worried"
+   "She has him!",
+   "shouting, terrified"
   ],
   [
-   "L05",
-   "G",
-   "Real babies stop to breathe. She doesn't. Every mother here knows. Nobody tells her.",
-   "low, urgent, clear"
-  ],
-  [
-   "L06",
+   "L119",
    "L",
-   "Nico!",
-   "screaming"
+   "Grandma, why is the owl smiling?",
+   "curious, a little uneasy, clear"
   ],
   [
-   "L07",
-   "L",
-   "She's crying like him!",
-   "shouting, desperate"
-  ],
-  [
-   "L08",
+   "L120",
    "G",
-   "Twelve knots, and she has to come down.",
-   "grim, determined"
+   "That's not an owl.",
+   "stern, sure, clear"
   ],
   [
-   "L09",
-   "G",
-   "Four... seven... eleven...",
-   "counting, straining"
-  ],
-  [
-   "L10",
-   "G",
-   "Twelve. Give him back!",
-   "furious"
-  ],
-  [
-   "L11",
-   "O",
-   "One wing is his. The other is yours.",
-   "polite, amused"
-  ],
-  [
-   "L12",
-   "G",
-   "Take the wrong one, and she keeps you both.",
-   "afraid"
-  ],
-  [
-   "L13",
-   "OG",
-   "How did you know, sweetheart?",
-   "warm, loving"
-  ],
-  [
-   "L14",
-   "L",
-   "Real babies breathe.",
-   "smiling through tears, relieved"
-  ],
-  [
-   "L15",
-   "G",
-   "Luz... that wasn't me.",
-   "horrified"
-  ],
-  [
-   "L16",
-   "L",
-   "She's gone!",
-   "laughing, relieved"
-  ],
-  [
-   "L17",
-   "L",
-   "Don't open it! That's not a baby!",
-   "screaming across a street"
-  ],
-  [
-   "L18",
-   "W",
-   "It has to be. It's breathing.",
-   "relieved, sure"
-  ],
-  [
-   "L101",
-   "G",
-   "Don't open it. That's not your brother.",
-   "stern, urgent"
-  ],
-  [
-   "L103",
+   "L121",
    "N",
-   "La Lechuza cries until somebody opens. Then she takes the baby.",
+   "La Lechuza. She has a woman's face, and she comes for babies.",
    ""
   ],
   [
-   "L105",
-   "G",
-   "Real babies stop to breathe. She doesn't. Every mother here knows. Nobody tells her.",
-   "low, urgent, clear"
-  ],
-  [
-   "L109",
-   "G",
-   "Four... seven... eleven...",
-   "counting, straining"
-  ],
-  [
-   "L110",
-   "G",
-   "Twelve. Give him back!",
-   "furious"
-  ],
-  [
-   "L111",
-   "O",
-   "One wing is his. The other is yours.",
-   "polite, amused"
-  ],
-  [
-   "L112",
-   "G",
-   "Take the wrong one, and she keeps you both.",
-   "afraid"
-  ],
-  [
-   "L113",
-   "OG",
-   "How did you know, sweetheart?",
-   "warm, loving"
-  ],
-  [
-   "L114",
+   "L122",
    "L",
-   "Real babies breathe.",
-   "smiling through tears, relieved"
+   "She has him!",
+   "shouting, terrified"
   ],
   [
-   "L115",
+   "L219",
+   "L",
+   "Grandma, why is the owl smiling?",
+   "curious, a little uneasy, clear"
+  ],
+  [
+   "L220",
    "G",
-   "Luz... that wasn't me.",
-   "horrified"
-  ],
-  [
-   "L116",
-   "L",
-   "She's gone!",
-   "laughing, relieved"
-  ],
-  [
-   "L117",
-   "L",
-   "Don't open it! That's not a baby!",
-   "screaming across a street"
-  ],
-  [
-   "L118",
-   "W",
-   "It has to be. It's breathing.",
-   "relieved, sure"
+   "That's not an owl.",
+   "stern, sure, clear"
   ]
  ]
 }
