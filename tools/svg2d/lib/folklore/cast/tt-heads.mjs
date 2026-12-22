@@ -144,7 +144,7 @@ const lerpP = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
 
 function head(o, C) {
   const G = geo(o), { k, a, s, P, Q, Z, F, lw } = G, st = C.who === "hana" ? o.stage ?? 1 : 1, s2 = sm(1.5, 2, st), s3 = sm(2, 3, st), X = { ...expression(C.who, o.expr) }, seed = o.seed ?? 1, t = o.t ?? 0, at = {}, gran = C.who === "gran";
-  if (st > 1) { X.bl *= 1 - sm(1, 1.8, st); X.open = X.open * (1 + .06 * s2 + .1 * s3) + (X.open > .3 ? .02 * s2 + .06 * s3 : 0); X.low *= 1 - .6 * s3; X.iris *= 1 - .05 * s2 - .2 * s3; if (X.ms > .4) { X.mw *= 1 + .04 * s2 + .34 * s3; X.ms *= 1 + .2 * s3; } }
+  if (st > 1) { X.bl *= 1 - sm(1, 1.8, st); X.open = X.open * (1 + .06 * s2 + .1 * s3) + (X.open > .3 ? .02 * s2 + .06 * s3 : 0); X.low *= 1 - .6 * s3; X.iris *= 1 - .05 * s2 - .2 * s3; if (X.ms > .4) { X.mw *= 1 + .05 * s2 + .75 * s3; X.ms *= 1 + .25 * s3; } }
   const sk0 = skinOf(C.who, st), skin = sk0.f, skinS = sk0.s, skinL = sk0.l, hair = gran ? M.ghair : mix(M.hair, M.thair, s3 * .6), hairS = gran ? M.ghairS : M.hairS, sheen = gran ? mix(M.ghair, E.white, .45) : mix(M.sheen, M.tsheen, .8 * s3), CC = { ...C, skinS, skin, lipC: mix(M.lip, "#5a6a94", .9 * sm(1.4, 2, st)), st, s2, s3 };
   const talk = clamp(o.talk ?? 0), blink = st >= 1.45 ? 0 : clamp(o.blink ?? 0), mo = X.mo + talk * .056 * X.tk;
   // ---- outer hair
@@ -170,6 +170,7 @@ function head(o, C) {
     if (C.who === "hana" && a < 80) { const L = [[0, -.345, .335], [0, -.43, .24], [0, -.49, .1]].map((p) => Q(p)); fr += brush(L, [.01, .008, .002].map((v) => v * k), mix(skin, skinS, .4), 1 - sm(55, 80, a)); }
     if (C.who === "hana") for (const [d, w] of [[.02, .012], [.045, .008]]) for (const sd of [-1, 1]) { const L = [[sd * (.03 + d), -.36 - d * .2, .33], [sd * (.13 + d), -.24 - d, .3], [sd * (.225 + d * .8), -.12 - d, .22], [sd * (.29 + d * .4), .0 - d, .1]]; if (Z(L[2]) > .05) fr += brush(L.map(onHead), [.1, 1, .9, .1].map((v) => v * w * k), sheen, .75); }
   }
+  if (C.who === "hana" && s2 > .05 && a < 110) for (const [w, ...L] of [[.02, [.02, -.36, .33], [-.07, -.2, .34], [-.085, .0, .345], [-.06, .09, .35]], [.016, [.05, -.35, .33], [.12, -.21, .32], [.165, -.06, .29], [.16, .04, .3]], [.022, [.2, -.16, .24], [.275, 0, .15], [.262, .2, .15], [.225, .33, .16]]]) { if (Z(L[1]) < .06) continue; const u = L === 0 ? 0 : s2 * .35 + s3 * .65, q = L.map((p) => Q(p)); const e = lerpP(q[2], q[3], u); q[3] = [e[0] + lag * 1.4, e[1]]; fr += brush(q, [.6, 1, .8, .06].map((v) => v * w * k * u), hair); }
   // ---- the face
   const jd = mo * .32; [[8, .3], [9, .8], [10, 1], [11, .9], [12, .5], [13, .2]].forEach(([i, w]) => { sk[i][1] += jd * w; });
   const skP = sk.map((p, i) => P(p, SKZ[i])); let f = "";
@@ -182,7 +183,7 @@ function head(o, C) {
     const e = [18, 17, 16, 15, 14, 13, 12, 11], out = e.map((i) => skP[i]), into = e.slice().reverse().map((i, j) => P([sk[i][0] + [.02, .028, .038, .044, .044, .038, .03, .015][j] * n0, sk[i][1] - [0, .02, .02, .015, .01, 0, 0, 0][j]], SKZ[i])); if (n0 > .05) inn += fillP(curve(out.concat(into), [0, 7, 8, 15]), skinS, .5);
     for (const sd of [-1, 1]) { const b = F([sd * .215, .225]), vis = sm(-.02, .12, Z([sd * .2, .22, .25])); inn += fillP(curve(blob(...b, .078 * k * (.4 + .6 * vis), .048 * k, seed + sd, .08)), M.blush, X.bl * .24 * vis); at[sd < 0 ? "cheekL" : "cheekR"] = b; }
     if (gran) for (const sd of [-1, 1]) { const v = sm(0, .12, Z([sd * .2, .25, .29])); if (v > .1) inn += fillP(curve([[.2, .2], [.255, .22], [.25, .32], [.2, .38], [.185, .3]].map(([x, y]) => F([sd * x, y]))), skinS, .1 * v); }
-    if (s2 > .02) inn += fillP(curve(blob(...F([0, .13]), .3 * k, .07 * k, seed, .12)), skinS, .26 * s2);   // cold sits round the eyes
+    if (s2 > .02) for (const sd of [-1, 1]) if (Z([sd * .15, .1, .28]) > .02) inn += fillP(curve(oval(...F([sd * .15, C.eye[1] + .022]), .135 * k * (.45 + .55 * sm(0, .25, Z([sd * .15, .1, .28]))), .108 * k)), skinS, .3 * s2);   // the cold sits round the eyes
     let feat = ""; if (s3 > .02) feat += cracks(G, seed, s3, skinL);
     for (const sd of [-1, 1]) if (sm(-.03, .06, Z([sd * C.eye[0], C.eye[1], .28])) > .1) feat += eye(CC, G, X, sd, blink, o);
     feat += nose(CC, G) + ages(CC, G, X) + mouth(CC, G, X, mo, talk);
@@ -280,11 +281,12 @@ function tear(C, G, sd, u) {
 // ---------- frost, snow
 const twig = (F, x, y, ang, len, w, k, col, sd = 1) => { const p = (u, v) => { const a = ang * D2R; return F([x + (Math.cos(a) * u - Math.sin(a) * v) * len, y + (Math.sin(a) * u + Math.cos(a) * v) * len]); }; let d = `M${p(0, 0).map(R1).join(" ")}L${p(.55, .06 * sd).map(R1).join(" ")}L${p(1, -.02).map(R1).join(" ")}`; for (const [u, l, q] of [[.28, .3, 1], [.5, .34, -1], [.72, .22, 1]]) d += `M${p(u, .03).map(R1).join(" ")}L${p(u + l * .6, .03 + q * l * .8).map(R1).join(" ")}`; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${R1(w * k)}" stroke-linejoin="round" stroke-linecap="round"/>`; };
 function cracks(G, seed, u, col) {
-  const { k, F, Z } = G; let s = ""; for (const [x, y, a, l, q] of [[-.3, .3, -58, .19, 1], [-.29, .2, -24, .13, -1], [.31, .33, -130, .2, -1], [.3, .19, -165, .13, 1], [.08, -.33, 72, .17, 1], [-.07, -.29, 108, .12, -1], [.1, .47, -62, .1, 1]]) if (Z([x, y, .2]) > -.02) s += twig(F, x, y, a, l * u, .0065, k, M.frost, q); return `<g opacity="${R2(.75 * u)}">${s}</g>`;
+  const { k, F, Z } = G; let s = ""; for (const [x, y, a, l, q] of [[-.3, .3, -58, .19, 1], [-.29, .2, -24, .13, -1], [.31, .33, -130, .2, -1], [.3, .19, -165, .13, 1], [.08, -.33, 72, .17, 1], [-.07, -.29, 108, .12, -1], [.1, .47, -62, .1, 1]]) if (Z([x, y, .2]) > -.02) s += twig(F, x, y, a, l * u * .8, .0045, k, M.frost, q); return `<g opacity="${R2(.75 * u)}">${s}</g>`;
 }
-function frostHair(G, cap, u, seed) {
-  const { P, k, s } = G; let d = ""; for (let i = 0; i < 13; i++) { const q = i / 12 * 7 - 3.5, j = ((Math.floor(q) % 14) + 14) % 14, v = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], x = lerp(a[0], b[0], v), y = lerp(a[1], b[1], v), l = (.03 + .05 * hash(seed + i * 5.1)) * u, z = Math.atan2(y, x) + (hash(i * 3.3) - .5) * 1.4, p = P([x * .985, y * .985], -.05), e = P([x + Math.cos(z) * l, y + Math.sin(z) * l], -.05); d += `M${R1(p[0])} ${R1(p[1])}L${R1(e[0])} ${R1(e[1])}`; }
-  return `<path d="${d}" fill="none" stroke="${M.frost}" stroke-width="${R1(Math.max(2, .011 * k))}" stroke-linecap="round" opacity="${R2(.9 * u)}"/>` + brush([12, 13, 0, 1, 2].map((i) => P([cap[i][0] * .985, cap[i][1] * .985], -.05)), [.001, .012, .018, .012, .001].map((v) => v * k * u), M.frost, .85);
+function frostHair(G, cap, u, seed) {   // rime along the edge of the hair: short uneven needles on one thin crust
+  const { P, k } = G, N = 46, at = (q, off) => { const j = ((Math.floor(q) % 14) + 14) % 14, v = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], x = lerp(a[0], b[0], v), y = lerp(a[1], b[1], v), l = Math.hypot(x, y) || 1; return P([x * (1 + off / l), y * (1 + off / l)], -.05); }, inn = [], out = [];
+  for (let i = 0; i <= N; i++) { const v = i / N, q = v * 8.2 - 4.1, m = Math.sin(Math.PI * v) ** .4, h = hash(seed + i * 5.1); out.push(at(q + (i % 2 ? (h - .5) * .16 : 0), (i % 2 ? .008 + .055 * h * h * (hash(i * 1.7 + seed) > .35 ? 1 : .3) : .004) * m * u)); if (i % 3 === 0) inn.push(at(q, -(.006 + .02 * hash(i * 2.9)) * m * u)); }
+  return fillP(poly([...out, ...inn.reverse()]), M.frost, .92);
 }
 function snowOn(G, cap, u, seed) {   // little caps of snow on the crown + loose flakes, as in I1
   const { P, k } = G, N = 9, top = [], bot = []; for (let i = 0; i < N; i++) { const v = i / (N - 1), q = lerp(-1.9, 1.55, v), j = ((Math.floor(q) % 14) + 14) % 14, w = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w), h = Math.sin(Math.PI * v) ** .6 * (.05 + .03 * hash(seed + i * 2.7)) * u; top.push(P([x * 1.0, y - h], -.05)); bot.push(P([x * .97, y + .018 + .022 * hash(seed + i * 4.1) * u], -.05)); }

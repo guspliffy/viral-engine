@@ -2,6 +2,7 @@
 import fs from "node:fs"; import { createRequire } from "node:module";
 import * as TT from "../../legend-tt-look.mjs";
 import * as HN from "./tt-hands.mjs";
+import * as SC from "./tt-scarf.mjs";
 import * as HD from "./tt-heads.mjs";
 const require = createRequire(import.meta.url), OUT = "/home/user/viral-engine/out/tt-A2/"; fs.mkdirSync(OUT, { recursive: true });
 const pw = () => { for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) try { return require(p); } catch {} throw new Error("no playwright"); };
@@ -15,7 +16,15 @@ const one = (who, o) => { const h = FN[who](o); return h.back + nk(h, o.k, HN.sk
 const grid = (name, who, L, W, cols, k, dx, dy, o = {}) => { let b = ""; L.forEach(([q, lab], i) => { const x = dx / 2 + (i % cols) * dx, y = dy * .42 + Math.floor(i / cols) * dy; b += one(who, { x, y, k, yaw: 16, ...o, ...q }) + txt(x - dx / 2 + 8, y - dy * .42 + 18, lab); }); save(name, W, Math.ceil(L.length / cols) * dy, b); };
 const LOOK = { idea: [1, .1], watch: [-.7, 0], listen: [.4, .6] };
 const IMG = (f, x, y, w, h) => { const p = "/home/user/viral-engine/storyboards/series/legend/teke-teke/design/ref/" + f; return `<image href="data:image/jpeg;base64,${fs.readFileSync(p).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`; };
+const bod = (N) => `<path d="M${N.x - .16 * N.k},${N.y - .3 * N.k}L${N.x - .17 * N.k},${N.y}Q${N.x - .55 * N.k},${N.y + .1 * N.k} ${N.x - .6 * N.k},${N.y + 1.3 * N.k}H${N.x + .6 * N.k}Q${N.x + .55 * N.k},${N.y + .1 * N.k} ${N.x + .17 * N.k},${N.y}L${N.x + .16 * N.k},${N.y - .3 * N.k}Z" fill="${TT.M.coat}" stroke="${TT.E.ink}" stroke-width="5"/>`;
+const duo = (sc, L) => { const H = L.map(([w, N, o]) => FN[w]({ x: N.x, y: N.y - .62 * N.k, k: N.k, ...o })); return sc.back + H.map((h) => h.back).join("") + L.map(([, N]) => bod(N)).join("") + sc.front + H.map((h) => h.front).join(""); };
 const S = {
+  scarf: () => { let b = ""; const k = 170, a = { x: 190, y: 200, k }, c = { x: 360, y: 194, k }; b += duo(SC.scarf("two", { a, b: c }), [["mika", a, { yaw: 14 }], ["hana", c, { yaw: -16 }]]);
+    const n1 = { x: 650, y: 200, k, yaw: -20 }; b += duo(SC.scarf("one", { neck: n1 }), [["hana", n1, { yaw: -20 }]]);
+    const n2 = { x: 960, y: 200, k }; b += duo(SC.scarf("loop", { neck: n2, l: [800, 330], r: [1130, 330] }), [["hana", n2, { yaw: -10 }]]);
+    [0, .15, .35, .55, .75, 1].forEach((u, i) => { const kk = 110, m = { x: 80 + (i % 3) * 400, y: 690 + Math.floor(i / 3) * 300, k: kk }, h = { x: m.x + 240, y: m.y, k: kk }; const q = SC.scarf("across", { a: h, b: m, u, hand: [m.x + 60, m.y + 80] }); b += duo(q, [["mika", m, { yaw: 35 }], ["hana", h, { yaw: -35, stage: 2 }]]) + `<circle cx="${q.at.hand[0]}" cy="${q.at.hand[1]}" r="6" fill="#fff"/>` + txt(m.x - 60, m.y - 130, "across " + u); });
+    [0, .3, .6, .9, 1].forEach((u, i) => { const kk = 110, m = { x: 70 + i * 240, y: 1270, k: kk }, h = { x: m.x + 105, y: m.y - 5, k: kk }; const q = SC.scarf("through", { a: h, b: m, u }); b += duo(q, [["mika", m, { yaw: 22 }], ["hana", h, { yaw: -30, stage: 3 }]]) + txt(m.x - 50, m.y - 135, "through " + u); });
+    save("scarf", 1200, 1480, b); },
   stages: () => { let b = ""; [[1, "smile"], [1.5, "kindSmile"], [2, "kindSmile"], [3, "kindSmile"]].forEach(([st, e], i) => { b += one("hana", { x: 150 + i * 300, y: 180, k: 280, yaw: -14, expr: e, stage: st, roll: i === 3 ? -14 : 0 }) + txt(20 + i * 300, 20, "stage " + st); });
     b += IMG("crop-hana3.jpg", 0, 480, 640, 282); [["sad", 3], ["wait", 2.5]].forEach(([e, st], i) => { b += one("hana", { x: 780 + i * 280, y: 640, k: 240, yaw: 20 - i * 40, expr: e, stage: st }); }); save("stages", 1200, 860, b, "#2a2c60"); },
   mika: () => grid("x-mika", "mika", Object.keys(HD.MIKA_EXPR).map((e) => [{ expr: e, look: LOOK[e], tear: ["joycry", "broken", "cry"].includes(e) ? .8 : 0 }, e]), 1200, 5, 210, 240, 290),
