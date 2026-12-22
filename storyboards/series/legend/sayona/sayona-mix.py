@@ -84,9 +84,9 @@ m("wl-note",C["teeth"][2][0],.65,dur=2.4,o=1.2); m("cl-high",C["fog"]-.3,.36,dur
 fx("dr-cloth-rasp",C["fog"]+.95,.8,p=-.2); fx("dr-cloth-rasp",C["fog"]+1.35,.7,p=.25)
 # 14-17 found out; after "not mine" only tyres
 m("cl-hard" if "cl-hard" in MAN["music"] else "wl-hit",S["14"]+.02,.6,dur=1.4,o=.9); fx("vl-cloth-throw",S["14"]+.02,.6); m("hk-climb",S["15"]-.1,.5,skip=8,dur=e("L13")-S["15"],o=.12,i_=.5)
-squeak(C["tear"]+1.4,.5); m("cl-swell",C["sees"]-.7,.7,skip=6,dur=C["hit"]-C["sees"]+.7,o=.04,i_=.9)
+squeak(C["tear"]+1.4,.5); m("cl-swell",C["sees"]-.7,.5,skip=6,dur=C["hit"]-C["sees"]+.7,o=.04,i_=.9)
 # 18-20 for real, the brake, off the road
-m("wl-hit",C["hit"],1.7,dur=3.6,o=.8); m("wl-sting",C["hit"],.8,dur=2.2,o=1.0); fx("car-waves",C["brake"]+.12,.3,dur=.9,o=.4); m("wl-chase",C["brake"]+.1,.4,dur=2.6,o=.06,i_=.3)
+m("wl-hit",C["hit"],1.0,dur=3.6,o=.8); m("wl-sting",C["hit"],.5,dur=2.2,o=1.0); fx("car-waves",C["brake"]+.12,.3,dur=.9,o=.4); m("wl-chase",C["brake"]+.1,.2,dur=2.6,o=.06,i_=.3)
 fx("golem-attic-thud",C["brake"]+.05,.45); fx("bus-dig",C["brake"]+.85,.18,dur=1.6,o=.3); fx("dry-rustle",C["brake"]+.9,.35,dur=1.7,o=.2,i_=.1); fx("cage-rattle",C["brake"]+1.0,.15,dur=1.3,o=.4)
 m("cl-high",S["20"],.4,dur=L["L15"]["at"]-S["20"],o=.1,i_=.2); fx("bus-heart",S["20"]+.1,.7,dur=2.2,o=.2)
 # 21-24 truth, the car stands
