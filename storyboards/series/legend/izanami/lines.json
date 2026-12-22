@@ -13,7 +13,7 @@
   },
   "H": {
    "ref": "engine/voice/targets/re-jun.wav",
-   "style": "a real man of about 32, warm full voice at normal volume, in love",
+   "style": "a real man of about 32, clear bright full voice at normal volume, natural pauses, in love",
    "steps": 30,
    "cfg": 2.0
   }
@@ -270,12 +270,172 @@
    "H",
    "I'd know your hand anywhere.",
    "in love, exactly as the first time"
+  ],
+  [
+   "L301",
+   "N",
+   "That's not his wife's hand.",
+   "clear, dark, unhurried, weight on 'not'"
+  ],
+  [
+   "L401",
+   "N",
+   "That's not his wife's hand.",
+   "clear, dark, unhurried, weight on 'not'"
+  ],
+  [
+   "L303",
+   "N",
+   "The goddess Izanami was dead. Her husband came down to bring her home.",
+   "clear storyteller, sad, unhurried"
+  ],
+  [
+   "L403",
+   "N",
+   "The goddess Izanami was dead. Her husband came down to bring her home.",
+   "clear storyteller, sad, unhurried"
+  ],
+  [
+   "L304",
+   "H",
+   "You're so cold.",
+   "tender, worried, slow"
+  ],
+  [
+   "L404",
+   "H",
+   "You're so cold.",
+   "tender, worried, slow"
+  ],
+  [
+   "L305",
+   "H",
+   "Rice? For me?",
+   "touched and surprised, a real pause between the two questions"
+  ],
+  [
+   "L405",
+   "H",
+   "Rice? For me?",
+   "touched and surprised, a real pause between the two questions"
+  ],
+  [
+   "L308",
+   "I",
+   "Is that my comb? No light! If you see me, I can't come home!",
+   "calling out, frightened, every word clear, stops after the question"
+  ],
+  [
+   "L408",
+   "I",
+   "Is that my comb? No light! If you see me, I can't come home!",
+   "calling out, frightened, every word clear, stops after the question"
+  ],
+  [
+   "L310",
+   "I",
+   "They said yes!",
+   "laughing and crying with joy"
+  ],
+  [
+   "L410",
+   "I",
+   "They said yes!",
+   "laughing and crying with joy"
+  ],
+  [
+   "L312",
+   "H",
+   "Let me see you first.",
+   "longing, slow, every word clear"
+  ],
+  [
+   "L412",
+   "H",
+   "Let me see you first.",
+   "longing, slow, every word clear"
+  ],
+  [
+   "L314",
+   "N",
+   "She could have forgiven the light. Not that one step.",
+   "sad, slow"
+  ],
+  [
+   "L414",
+   "N",
+   "She could have forgiven the light. Not that one step.",
+   "sad, slow"
+  ],
+  [
+   "L316",
+   "N",
+   "The dead are always hungry.",
+   "dry"
+  ],
+  [
+   "L416",
+   "N",
+   "The dead are always hungry.",
+   "dry"
+  ],
+  [
+   "L317",
+   "N",
+   "Then she came herself.",
+   "low"
+  ],
+  [
+   "L417",
+   "N",
+   "Then she came herself.",
+   "low"
+  ],
+  [
+   "L322",
+   "H",
+   "Then fifteen hundred will be born. Every day.",
+   "shouting back, crying"
+  ],
+  [
+   "L422",
+   "H",
+   "Then fifteen hundred will be born. Every day.",
+   "shouting back, crying"
+  ],
+  [
+   "L325",
+   "N",
+   "And he never looked.",
+   "slow, dark"
+  ],
+  [
+   "L425",
+   "N",
+   "And he never looked.",
+   "slow, dark"
+  ],
+  [
+   "L326",
+   "H",
+   "I'd know your hand anywhere.",
+   "in love, slow, every word clear"
+  ],
+  [
+   "L426",
+   "H",
+   "I'd know your hand anywhere.",
+   "in love, slow, every word clear"
   ]
  ],
  "say": {
   "L02": "Eezah-nah-mee. I'd know your hand anywhere.",
   "L03": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
   "L102": "Eezah-nah-mee. I'd know your hand anywhere.",
-  "L202": "Eezah-nah-mee. I'd know your hand anywhere."
+  "L202": "Eezah-nah-mee. I'd know your hand anywhere.",
+  "L303": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
+  "L403": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
+  "L308": "Was that my comb? No light! If you see me, I can't come home!",
+  "L408": "Is that my comb? No light! If you see me, I can't come home!"
  }
 }
