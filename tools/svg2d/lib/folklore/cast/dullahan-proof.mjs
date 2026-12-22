@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import * as DU from "../../legend-dul-look.mjs";
 import * as R from "./dullahan.mjs";
+import * as HO from "./dullahan-horse.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), { chromium } = require("playwright");
 const REF = "/home/user/viral-engine/storyboards/series/legend/dullahan/design/ref/", which = process.argv[2] ?? "heads", OUT = process.argv[3] ?? "/mnt/project-files/videos/folklore-legend/dullahan/sheets";
 const lab = (s, x, y, z = 20) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
@@ -48,6 +49,13 @@ SHEETS.arm = async () => {
   one([420, 180], [180, 110]); one([1400, 170], [880, 130], { sag: 0.14 }); one([1460, 560], [330, 500], { sag: 0.16 }); one([1400, 800], [1010, 980], { sag: 0.3 }, { yaw: -30 }); one([640, 760], [620, 1130], { sag: 0.12 }, { yaw: 20, pitch: 10 });
   for (const [i, p] of ["grip", "feel", "flat"].entries()) { const a = R.dulArm({ from: [480, 880 + i * 210], to: [170, 900 + i * 200], k: 150, sag: 0.1, hand: p, press: [i % 2, 0.5], owner: "rider.L" }); s += a.under + a.over; }
   await sheet("arm", 1500, 1500, s, 1300);
+};
+// a grey stand-in for Grandma (K2 draws her)
+const dummy = (q) => `<g transform="translate(${q.x} ${q.y}) scale(${q.k})"><path d="M-.42 .1C-.5 -.9 -.36 -1.7 0 -1.75C.4 -1.7 .5 -.8 .62 0L.86 1.3L-.3 1.35Z" fill="${DU.M.coat}" stroke="${DU.E.ink}" stroke-width=".03"/><circle cx=".03" cy="-2.15" r=".46" fill="${DU.M.skin}" stroke="${DU.E.ink}" stroke-width=".03"/></g>`;
+SHEETS.horse = async () => {
+  DU.resetIds(); DU.mood("yard"); const c = (x, y, w, h, vb, inner) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`; let s = c(0, 0, 700, 860, "50 270 610 750", img("key-I8.jpg", 0, 0, 674));
+  s += c(700, 0, 700, 860, "0 0 1000 1229", HO.rideOff({ x: 420, y: 520, k: 125, t: 1.13, go: 3, gran: dummy }).svg) + c(0, 860, 700, 860, "0 0 1000 1229", HO.rideOff({ view: "stand", x: 420, y: 520, k: 125, t: 1.13 }).svg) + c(700, 860, 700, 860, "0 0 1000 1229", HO.dulHorse("whole", { x: 420, y: 520, k: 125, t: 1.3, go: 3.2 }).svg);
+  await sheet("horse", 1400, 1720, s, 1400);
 };
 const headFist = (o) => { const h = R.dulHead(o); return h.back + h.front + (R.dulFist ? R.dulFist({ x: h.at.fist[0], y: h.at.fist[1], k: o.k, ang: (o.roll ?? 0) * 0.4 }).over : ""); };
 if (process.argv[1]?.endsWith("dullahan-proof.mjs")) await SHEETS[which]();
