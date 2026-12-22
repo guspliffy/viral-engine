@@ -53,7 +53,7 @@ for a,b,g in [(0,T[5],.10),(T[6],T[10],.09),(T[12],T[22],.10),(T[23],L['L25'][1]
     while t<b: fx('lt-mangrove-day',t,g,dur=min(7,b-t+.02),fade=.5 if b-t>7 else .03,bus=A); t+=6.6
 # 1-4 the hook: the real song, somebody plays along too late, a third hand
 q=S['L01']; h=K['hand_on_hair']-.05; leg=K['leg_turn']
-[note(a,n,g) for a,n,g in [(.05,'E4',.34),(.62,'G4',.34),(1.19,'D4',.34),(1.76,'C4',.34)]]; note(1.36,'D4',.28,True); note(2.0,'C4',.24,True); fx('lt-whisk-mud',.1,.7,dur=leg+.2); tk(leg,.6); note(leg,'C2',.4); fx('lt-whisk-mud',leg+.25,.45,dur=.7,skip=.6)
+[note(a,n,g) for a,n,g in [(.05,'E4',.34),(.62,'G4',.34),(1.19,'D4',.34),(1.76,'C4',.34)]]; note(1.36,'D4',.28,True); note(2.0,'C4',.24,True); fx('lt-whisk-mud',.1,.7,dur=leg+.2); tk(leg,.6); note(leg,'C2',.4); fx('lt-whisk-mud',leg+.25,.45,dur=.7,skip=.6); fx('lt-root-creak',leg-.04,.55,.1,dur=1.0)  # version 2: the scarier leg creaks as it turns
 [note(T[2]+.05+i*.4,n,.28) for i,n in enumerate(['E4','G4','D4'])]; note(h+.05,'Db4',.34,True); fx('lt-hair',h,.6,.3,dur=1.6); bed('ltm-dread',h-.3,T[5],[(h-.3,.2),(h+.3,.7),(T[3],.6),(T[4],.85),(T[5],1.3)],fout=0,skip=7.5)
 tk(T[3]+.55,.35); tk(T[3]+1.45,.45); fx('lt-seeds',T[3]+.2,.22,-.4); fx('lt-mud-fill',T[3]+.8,.3,.3,dur=1.4)
 # 5 SILENCE 1. 6-9 her body, his choice, the way home drowns

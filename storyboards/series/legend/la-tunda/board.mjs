@@ -36,7 +36,7 @@ function capText(text, max = 40, ideal = 24) {
 const SYL = (w) => Math.max(1, (w.toLowerCase().replace(/e\b(?!')/, '').match(/[aeiouy]+/g) || []).length);   // one mouth opening per syllable
 const WAT = { L02: [3.4, 3.64, 4.2, 4.36], L05: [10.42, 10.6, 10.88, 11.06, 11.13], L17: [49.68, 50.66, 51.05], L22: [61.53, 62.59, 62.72, 63.0, 63.48], L30: [107.2, 107.88, 108.26, 108.5], L31: [110.24, 110.42, 110.7, 110.88, 110.95] };
 const heard = (id, text, tl) => { const ws = text.split(/\s+/), P = tl.pieces, W = WAT[id] ?? (["L11", "L18", "L24", "L25", "L28", "L29"].includes(id) && P.length === ws.length ? P.map((p) => p[0]) : null); if (!W) return tl.words; const pe = (t) => (P.find((p) => t < p[1]) ?? P[P.length - 1])[1]; return ws.map((w, i) => [w, W[i], Math.min(pe(W[i]), W[i + 1] ?? 1e9)]); };
-const CAPS = { L07: "He should run.|But he broke Mama's whisk today,|and she shouted.", L24: "Uno... tres... no.|Uno..." };   // split by hand
+const CAPS = { L01: "That's Mom's voice,|but not Mom's leg.", L07: "He should run.|But he broke Mama's whisk today,|and she shouted.", L24: "Uno... tres... no.|Uno..." };   // split by hand
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
