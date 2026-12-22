@@ -100,7 +100,8 @@ const boy15 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: fr === "A" ? "
   head(st, { nod: 1, ...(fr === "B" ? { yaw: -27 + no15(u), tilt: 2 } : {}) }); expr(st, { talk: 0, ...(fr === "B" ? { look: clamp(-0.5 - 0.5 * no15(u) / NO, -1, 0) } : {}) });   // B: no listen (it would hold the head still): the head is his own no, the eyes stay on Papa
   return st;
 } }), { seed: 7, amount: 0.5, idle: 1, listen: fr === "A" ? [{ at: 0.1, to: 1.6, toward: -75, tilt: 3, beats: [0.8, 1.72] }] : undefined });
-const L15 = { A: { papa: papa15("A"), boy: boy15("A") }, B: { papa: papa15("B"), boy: boy15("B") } };
+const awake = (f) => (u) => { const st = f(u); if (u < 2.3) return st; return { ...st, pose: { ...st.pose, blink: 0, expr: { ...st.pose.expr, blink: 0 } } }; };   // no blink on the turns of his no: the eyes stay on Papa
+const L15 = { A: { papa: papa15("A"), boy: boy15("A") }, B: { papa: papa15("B"), boy: awake(boy15("B")) } };
 function shot15(t, x) {
   const u = t - x.t0, fr = x.fr || "A", Ls = L15[fr];
   return scene(x, t, { rope: { mode: "between", sag: fr === "A" ? 150 : 90 },
