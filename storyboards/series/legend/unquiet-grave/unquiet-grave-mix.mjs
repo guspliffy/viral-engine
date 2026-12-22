@@ -155,7 +155,7 @@ const gF = -19 - gapsOnly(fid, -52);                                            
 const gS = -20 - pw(str, S(17), E(18), -60);                                                      // strings: full in the holes (17, 18 = -20 dB mean)
 let pk = 0; for (const v of drm) pk = Math.max(pk, Math.abs(v)); const gD = -8 - dBv(pk);          // drums: peak -8 dBFS on the big hits
 const lineMean = (a, g, l) => pw(a, l.at, l.end, -90) + g;
-const redF = duck(fid, (l) => Math.max(l.spk === "R" ? 13 : 10, lineMean(fid, gF, l) + 25.5)), redS = duck(str, (l) => Math.max(9, lineMean(str, gS, l) + 30)), redD = duck(drm, () => 24);
+const redF = duck(fid, (l) => Math.max(l.spk === "R" ? 13 : 10, lineMean(fid, gF, l) + 25.5)), redS = duck(str, (l) => Math.max(7, lineMean(str, gS, l) + 27.5)), redD = duck(drm, () => 24);
 const music = new Float32Array(N); let dOver = [];
 for (let i = 0; i < N; i++) { const e = env[i]; music[i] = (fid[i] * (1 - e) + fidN[i] * e) * lin(gF - redF[i]) + (str[i] * (1 - e) + strN[i] * e) * lin(gS - redS[i]) + drm[i] * lin(gD - redD[i]); }
 for (const id of ORDER) { const l = LINE[id]; let o = 0; for (let i = idx(l.at); i < idx(l.end); i++) if (Math.abs(drm[i]) * lin(gD) > 0.1) o++; if (o) dOver.push(`${id}:${(o / SRM * 1000).toFixed(0)}ms`); }

@@ -16,6 +16,7 @@ def FR(n, k, s=0.0): return next(f[1] for f in SH[n]["framings"] if f[0] == k) +
 def W(i, k, s=0.0): return TJ["lines"][i]["words"][k][1] + s
 VE = lambda i, s=0.0: TJ["lines"][i]["voEnd"] + s
 PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+TURN, SNAP = .78, 3.75      # read off the finished picture: her face comes round (23), both heads snap to us (28)
 def midi(n): m = re.match(r"([A-G])([#b]?)(\d)$", n); return PC[m[1]] + {"#": 1, "b": -1, "": 0}[m[2]] + 12 * (int(m[3]) + 1)
 INST = {  # folder, name pattern -> note, quiet / loud tags, octave the file names are off
   "fid": ("Strings/Solo Violin/Arco Vib", r"_([A-G]#?\d)_(p|f)\.", "p", "f", 0), "fidt": ("Strings/Solo Violin/Trem", r"_([A-G]#?\d)_(\w+?)[_.]", None, None, 0),
@@ -113,6 +114,11 @@ chord("vc", ["G2", "D3", "Bb3"], S(19, .1), FR(19, "B"), .35, sw=(.8, .3), att=.
 chord("vc", ["Eb3", "Bb3"], S(20, .1), W("L20", 4), .34, att=.3); chord("vc", ["G2", "D3", "B3"], W("L20", 4), E(20, -.1), .4, att=.3)                                  # G major on the third night: hope
 held("cb", "F#1", S(21, .1), E(21), .65, sw=(.1, 1)); chord("vct", ["F#2", "G2"], W("L21", 6), E(21, .1), .6, sw=(.1, 1), rel=.1)
 chord("vlt", ["C#5", "D5"], S(22, .05), S(22, 1.0), .5, sw=(1, .1), att=.01); chord("vc", ["G2", "Bb2"], S(23), E(23), .36, sw=(.6, .9)); held("vc", "Eb3", W("L23", 5), E(23), .34)
+# 22-23 she is in his bed (the scariest stretch): a cluster creeps up behind him, breaks on her face, and lies under her calm voice
+chord("vct", ["F#2", "G2", "C#3"], S(22, .5), S(23, TURN), .62, sw=(.12, 1.25), att=.5, rel=.03); chord("vlt", ["C#5", "D5", "Ab4"], S(22, 1.7), S(23, TURN), .46, sw=(.03, 1.1), att=.6, rel=.03, gl=([0, S(23, TURN) - S(22, 1.7)], [-3, 0]))
+chord("vct", ["G2", "Ab2", "D3", "G#3"], S(23, TURN), S(23, TURN + 1.3), .95, sw=(1.4, .25), att=.01, rel=.3, loud=True); chord("vlt", ["G5", "Ab5"], S(23, TURN), S(23, TURN + .9), .6, sw=(1.2, .1), att=.01, rel=.3, loud=True)
+chord("cbt", ["F#1", "G1"], S(23, TURN + .2), E(23), .7, sw=(.5, 1.1), att=.3, rel=.3)
+chord("vct", ["C2", "Db2", "G2"], S(28, SNAP), END, 1.1, sw=(1.4, 1.1), att=.008, rel=.004, loud=True); chord("vlt", ["Ab5", "A5"], S(28, SNAP), END, .5, sw=(1.2, .9), att=.008, rel=.004, loud=True)   # both heads snap to us
 c24 = FR(24, "C"); held("cb", "D2", S(24), c24 + .75, .85, sw=(.4, 1.5), att=.3, rel=.02, gl=([0, c24 + .75 - S(24)], [0, -2])); chord("vct", ["D3", "Eb3"], FR(24, "B"), c24 + .75, .6, sw=(.1, 1.5), rel=.02)      # one low string, cut with the candle
 chord("vlt", ["Eb5", "E5"], S(26, 1.4), E(26), .42, sw=(.05, 1.1), rel=.02)
 chord("vc", ["G2", "D3"], S(28, .12), END, .4, sw=(.7, .9), att=.08, rel=.004)
@@ -128,7 +134,7 @@ for i in range(7):                                                              
 drum(BD % "ff_1", W("L14", 7, .12), .7); drum(BD % "fff_1", S(17, .13), 1.0); drum("varMetal/Gong/gong_hit_f.wav", S(17, .13), .4, 3.5, .8)
 drum(BD % "fff_2", S(18), 1.15); drum(BD % "fff_1", W("L18", 4, 0), .9)
 for i in range(int((E(18) - b18) / .38)): drum(BD % ("fff_1" if i % 2 == 0 else "ff_1"), b18 + i * .38, 1.0 if i % 2 == 0 else .65, 1.2)
-drum(BD % "f_1", W("L21", 6), .7); drum(BD % "ff_1", FR(24, "C", .74), 1.0); drum(BD % "mp_1", S(27, .16), .6); drum(BD % "ff_1", S(28, .14), .8)
+drum(BD % "fff_1", S(23, TURN), .95); drum("varMetal/Gong/gong_hit_f.wav", S(23, TURN), .22, 2.5, .7); drum(BD % "fff_2", S(28, SNAP), 1.1); drum(BD % "f_1", W("L21", 6), .7); drum(BD % "ff_1", FR(24, "C", .74), 1.0); drum(BD % "mp_1", S(27, .16), .6); drum(BD % "ff_1", S(28, .14), .8)
 # ---- a room round it, soft low cut, and out
 ir_n = int(1.5 * SR); rng = np.random.RandomState(5); ir = rng.randn(ir_n, 2) * np.exp(-np.arange(ir_n) / SR * 4.2)[:, None]; ir = sosfilt(butter(2, [250, 5200], "band", fs=SR, output="sos"), ir, axis=0); ir /= np.sqrt((ir ** 2).sum(0))
 for b, wet, hp in (("fiddle", .16, 170), ("strings", .2, 42), ("drums", .1, 32)):
