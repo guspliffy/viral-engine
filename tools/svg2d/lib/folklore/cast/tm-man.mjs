@@ -30,7 +30,7 @@
 //   at: neck, head { x, y, k }, crown, nose, mouth, brow (wipe him here), eyeL, eyeR, handL, handR, near, far, wrist, dir (deg), fore.near(u) / far(u) (points on the forearm), waist, pouch, shoulder, back, lap, foot, root (px moved), miss
 //   manHead({ x, y (centre), k, yaw, pitch, roll, expr, ... }) -> { back, front, at } = the head alone (NOSE, k 560: yaw 0, pitch 25).
 //   EXPR: neutral held dread crossEyed relief crampSmile wantCry shock greedy torn panic eyesShut proud; or your own { bi, lid, mo ... } (MAN_EXPR shows the keys).
-//   About 45-110 KB a figure. Gates: owner "man". Proof: node tm-people-proof.mjs faces | poses | granny | key | motion [outdir]
+//   About 100-170 KB a figure, 55 KB the head alone (a frame stays under 700 KB: at most three of him). Gates: owner "man". Proof: node tm-people-proof.mjs faces | poses | granny | key | motion [outdir]
 // ===================================================================
 import * as TM from "../../legend-tm-look.mjs";
 import { logArm, logHand, logLeg, logHead } from "../../limbs.mjs";

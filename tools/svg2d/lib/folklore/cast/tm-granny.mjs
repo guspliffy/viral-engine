@@ -10,7 +10,7 @@
 //   expr    alarm warm angry doubt neutral       talk 0..1, blink (else by itself), look [-1..1, -1..1]
 //   at      neck, head { x, y, k }, crown, nose, mouth, handL, handR, near, far, waist, foot
 //   grannyHead(o) = the head alone: { x, y (centre), k, yaw (-50..50 is what she is drawn for), roll, expr ... } -> { back, front, at }
-//   About 90 KB a figure. Standing height 5.6 hh (bent). Gates: owner "granny".
+//   About 78 KB a figure. Standing height 5.6 hh (bent). Gates: owner "granny".
 // ===================================================================
 import * as TM from "../../legend-tm-look.mjs";
 import { kit, expression, blinkAt, ease } from "./tm-man.mjs";
