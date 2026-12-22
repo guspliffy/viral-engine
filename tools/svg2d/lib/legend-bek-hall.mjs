@@ -483,7 +483,6 @@ function lightLayer(t) {
     if (i === 0 ? CC[1] < Y1 : CC[1] > 0) {
       // a soft golden glow ON THE WALL round the lit lamp (radial, cream, max .35, radius 90 cm of wall); calm + lamp moods only, under the door, window and people
       const gw = (WT[0] + WT[1]) * 0.35 * k, gq = gw > 0.01 ? planeBlob(wl, Lp[0], Lp[2], 90, 90, i * 17 + 5) : null;
-      if (process.env.GDBG) console.error("glow", i, gw, JSON.stringify(gq && gq.slice(0, 4)));
       if (gq && seen(gq)) { const gid = LB.uid("wg"); s += `<radialGradient id="${gid}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${GLOW}" stop-opacity="${n(gw * 100) / 100}"/><stop offset=".3" stop-color="${GLOW}" stop-opacity="${n(gw * 0.4 * 100) / 100}"/><stop offset=".65" stop-color="${GLOW}" stop-opacity="${n(gw * 0.1 * 100) / 100}"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient><path d="${smoothD(gq)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`; }
       for (const [ru, rh, a, dh] of [[66, 82, 0.05, -8], [46, 58, 0.07, -8], [30, 40, 0.09, -8], [30, 11, 0.08, 14]]) { const q = planeBlob(wl, Lp[0], Lp[2] + dh, ru, rh, i * 41 + Math.round(ru)); if (seen(q)) s += `<path d="${smoothD(q)}" fill="${E.lamp}" opacity="${n(a * k * 100) / 100}" style="mix-blend-mode:screen"/>`; }
     }
