@@ -85,3 +85,4 @@ intended S24 ELBOW_UP man.L he lies turned in the tub, arms round the box
 intended S36 ARM_RATIO man.R coin hand held up toward us, foreshortened upper arm, typed off key-I6
 intended S37 ARM_RATIO man.R coin hand held up toward us, foreshortened upper arm, typed off key-I6
 intended S38 ARM_RATIO man.R coin hand held up toward us, foreshortened upper arm, typed off key-I6
+intended S11 HAND_EDGE wife.* 11B shows only her lap and sleeve at the right edge (director's staging), the far arm runs out of frame

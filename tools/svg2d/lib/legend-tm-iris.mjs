@@ -35,7 +35,7 @@ const night = (c, f) => f > 0 ? mix(c, M.night2, f) : c;
 
 // ---------------------------------------------------------------- the sword leaf
 const prof = (s) => s < 0.4 ? 0.52 + 0.48 * Math.sin(s / 0.4 * Math.PI / 2) : Math.pow(Math.max(0, Math.cos((s - 0.4) / 0.6 * Math.PI / 2)), 0.85);
-function spine(o) { const N = o.N ?? ((o.lod ?? 2) === 2 ? 6 : 5), q = []; let x = o.x, y = o.y; const st = o.k / N; q.push([x, y, o.a]); for (let i = 1; i <= N; i++) { const s = i / N, a = o.a + (o.bend ?? 0) * Math.pow(s, 1.7) + (o.curl ?? 0) * 330 * Math.pow(s, 2.6); x += Math.sin(a * R) * st; y -= Math.cos(a * R) * st; q.push([x, y, a]); } return q; }
+function spine(o) { const N = o.N ?? ((o.lod ?? 2) === 2 ? 6 : 5), q = []; let x = o.x, y = o.y; const st = o.k / N; q.push([x, y, o.a]); for (let i = 1; i <= N; i++) { const s = i / N, a = o.a + (o.bend ?? 0) * Math.pow(s, 1.7) + (o.curl ?? 0) * 330 * Math.pow(s, o.cp ?? 2.6); x += Math.sin(a * R) * st; y -= Math.cos(a * R) * st; q.push([x, y, a]); } return q; }
 export function BLADE(o) {
   const q = spine(o), w = (o.w ?? o.k * 0.085) / 2, [c, cd, cl] = o.cols ?? [M.blade, M.bladeD, M.bladeLit], lod = o.lod ?? 2, N = q.length - 1, A = [], B = [], mid = q.map((p) => [p[0], p[1]]);
   q.forEach(([x, y, a], i) => { const ww = w * prof(i / N), cx = Math.cos(a * R) * ww, cy = Math.sin(a * R) * ww; A.push([x - cx, y - cy]); if (i < N) B.push([x + cx, y + cy]); });
@@ -130,13 +130,14 @@ function sprig0(o) {
   return { svg: s, at: { grip: [x, y], flower: f.at.centre, tip: f.at.top, base: T([0, 0.2]) } };
 }
 // ---------------------------------------------------------------- the one leaf over his door
+const TAU2 = Math.PI * 2;
 function single0(o) {
   const { x, y, k } = o, age = clamp(o.age ?? 0), curl = clamp(o.curl ?? 0), u = clamp(o.fall ?? 0), drop = o.drop ?? 900, held = o.held; let s = "";
-  const cols = ageCols(age), fl = u > 0 ? ez(Math.min(1, u * 1.02)) * 0.35 + u * 0.65 : 0, sw = u > 0 ? Math.sin(u * 9.4) * (1 - u) : 0;
+  const c0 = ageCols(age), dry = clamp(age * 2 - 1), cols = [mix(c0[0], M.rope, 0.5 * dry), mix(c0[1], M.rope, 0.18 * dry), mix(c0[2], M.irisY, 0.5 * dry)], fl = u > 0 ? ez(Math.min(1, u * 1.02)) * 0.35 + u * 0.65 : 0, sw = u > 0 ? Math.sin(u * 9.4) * (1 - u) : 0;
   const lx = x + (held ? 0 : j(1, 2)) + sw * k * 0.55 + u * k * 0.12, ly = y + (held ? 0 : k * 0.09) + fl * drop, land = ez((u - 0.86) / 0.14), a = held ? (o.ang ?? 0) : 180 + (o.ang ?? 0) + sway(o, 5, 3) * (1 - u) + sw * 52 + land * 82 - 0;
   if (!held) { const lp = `M${r1(x)},${r1(y)}Q${r1(x - k * 0.05)},${r1(y + k * 0.07)} ${r1(x)},${r1(y + k * 0.13)}Q${r1(x + k * 0.055)},${r1(y + k * 0.07)} ${r1(x)},${r1(y)}`; s += L(lp, TM.INK, k * 0.035) + L(lp, M.rope, k * 0.018) + FI(sp([[-1, -1], [1, -1.1], [1.1, 1], [-1, 1.1]].map(([a, b]) => [x + a * k * 0.02, y + b * k * 0.02])), M.iron, TM.INK, 2); }
-  const f = leaf0({ x: lx, y: ly, k, w: k * (0.135 - 0.045 * curl), ang: a, bend: (held ? 16 : -12) + 20 * age, curl: curl * (0.9 - 0.45 * land), cols, age, still: o.still, t: o.t, tipY: age < 0.45, seed: 5, inkW: Math.max(2.6, k * 0.014) }); s += f.svg;
-  if (age > 0.4) f.q.slice(2, -2).forEach((p, i) => { s += F(sp([[-1, -0.5], [0.3, -0.9], [1, 0.4], [-0.3, 0.8]].map(([a, b]) => [p[0] + (a + j(i, 2)) * k * 0.012, p[1] + b * k * 0.02])), M.dryleafD, 0.8 * (age - 0.4)); });
+  const f = leaf0({ x: lx, y: ly, k, w: k * (0.135 + 0.03 * age) * (u > 0 && u < 1 ? 0.45 + 0.55 * Math.abs(Math.cos(u * TAU2)) : 1), ang: a, bend: (held ? 16 : -12) + 15 * age, cp: 2.6 + 1.6 * age, curl: curl * (0.9 - 0.45 * land), cols, age, still: o.still, t: o.t, tipY: age < 0.45, seed: 5, inkW: Math.max(2.6, k * 0.014) }); s += f.svg;
+  if (age > 0.4) for (const [v, i0, i1] of [[-0.55, 1, 8], [0.5, 1, 7], [0.24, 2, 9]]) { const wd = k * 0.075, q = f.q.slice(i0, i1).map(([px, py, pa], i) => { const m = v * wd * prof((i + i0) / 11); return [px + Math.cos(pa * R) * m, py + Math.sin(pa * R) * m]; }); s += L(sp(q, false), v > 0.4 ? cols[1] : cols[2], k * 0.008, 0.8 * age); }
   return { svg: s, at: { nail: [x, y], ...f.at, grip: [lx, ly] } };
 }
 // ---------------------------------------------------------------- the load on his back
