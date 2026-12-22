@@ -52,23 +52,23 @@ function handsB(t, x) {
   const near = K(t, [[39.05, 0], [39.3, .45], [39.55, .45], [39.85, 1]]), fk = pulse(t, 39.1, .1, .06, .3) + .6 * pulse(t, 39.62, .08, .04, .25), P = { x: 530, y: 1160, r: 520, dying: clamp(dying(t) * .6 + .5 * fk + .15 * near) }, U = IU.under("HANDS.B", t, { light: { x: 530, y: 1160, r: 420 } });
   const T = torch(492, 1085, 34, t, { len: .8, dying: .35 * fk }), L = fl(T.light), c = crowd("rim", { t, x: 530, y: 1130, r: 395, near, count: 9, scale: 1.12, light: L });
   const z = izanami("turnedAway", { whole: true, x: 650, y: 1440, k: 98, t, light: L, armR: { to: [570, 960], hand: "relax" }, head: { yaw: 140 } }), h = him("take", { x: 430, y: 915, k: 114, t, light: L, eyes: "see", head: { yaw: 50, expr: ex(t, [[0, "touched"], [39.2, "longing", .3]]), look: [.8, 0] }, armR: { to: [506, 985], hand: "open", ang: -12, z: "split" }, armL: { grip: [492, 1085], hand: "pinch" } });
-  return g(IP.cam({ z: K(t, [[38.5, 1.1], [40.4, 1.03]]), at: [540, 1130] }), place(U, P, t, c.back + z.back + z.front + h.back + T.svg + h.front + z.hands + h.hands + c.front));
+  return g(IP.cam({ z: K(t, [[38.5, 1.24], [40.4, 1.17]]), at: [540, 1130], d: [0, 40] }), place(U, P, t, c.back + z.back + z.front + h.back + T.svg + h.front + z.hands + h.hands + c.front));
 }
 
 // ---------------------------------------------------------------- 15 LIPS
 function lips(t, x) {
-  const [a, b] = x.cues.flameUp, say = x.LINE.L12.at, u = K(t, [[a - .1, 0], [b - .08, 1]]), U = IU.under("LIPS", t, {}), gr = [lerp(655, 640, u), lerp(1500, 1275, u) + settle(t, b - .08, 8) + K(t, [[say + .1, 0], [say + .6, 34]])], br = K(t, [[b - .02, 0], [b + .12, .34], [b + .45, 0]]);
+  const [a, b] = x.cues.flameUp, say = x.LINE.L12.at, u = K(t, [[a - .1, 0], [b - .08, 1]]), U = IU.under("LIPS", t, {}), gr = [lerp(690, 668, u), lerp(1480, 1178, u) + settle(t, b - .08, 8) + K(t, [[say + .1, 0], [say + .6, 34]])], br = K(t, [[b - .02, 0], [b + .12, .34], [b + .45, 0]]);
   const T = torch(gr[0], gr[1], 118, t, { len: .74, breath: br }), L = fl(T.light);
   const h = him("blow", { x: 415, y: 900, k: 600, t, light: L, eyes: "see", lean: K(t, [[a, 0], [b, 1.5], [say + .2, 0]]), head: { yaw: K(t, [[a, 32], [b, 38], [b + .1, 38], [b + .4, 43]]), pitch: K(t, [[a, 6], [b, 5], [b + .1, 5], [b + .45, -3]]), roll: K(t, [[b, 0], [say + .5, 4]]), expr: ex(t, [[0, "longing"], [a + .12, "blow", .36], [b - .06, "longing", .3]]), look: K(t, [[a - .05, [.35, .8]], [a + .2, [.55, .9]], [b - .16, [.55, .9]], [b - .04, [1, .05]], [42.0, [1, -.1]]]), talk: x.talk("L12", t), blink: wink(t, a + .02, .26) }, armR: { grip: gr, hand: "pinch" }, armL: null });
-  const z = izanami("turnedAway", { x: 1215, y: 640, k: 520, t, light: L, veil: 1, armR: null, lean: .02 * Math.sin(t * .9), head: { yaw: 150 } });
+  const z = izanami("turnedAway", { x: 1120, y: 620, k: 480, t, light: L, veil: 1, armR: { to: [960, 1560], hand: "relax" }, lean: .02 * Math.sin(t * .9), head: { yaw: 150 } });
   return g(IP.cam({ z: K(t, [[40.2, 1.0], [42.5, 1.07]]), at: [500, 980] }), place(U, { x: T.light[0], y: T.light[1], r: 760, dying: dying(t) }, t, z.back + z.front + h.back + h.front + T.svg + h.hands));
 }
 
 // ---------------------------------------------------------------- 16 TURN
 const turnHead = (t, x) => { const [a, b] = x.cues.shake, sh = t < a ? 0 : Math.sin((t - a) * Math.PI * 2 / .62) * Math.exp(-Math.max(0, t - a - .35) * 1.9) * over(t, a, .14); return { yaw: K(t, [[42.33, 40], [43.0, 24], [44.3, 20]]) - 8 * sh, roll: 1.6 * sh + K(t, [[42.4, 5], [43.1, 0], [44.2, 0], [44.7, -4]]), dx: -13 * sh, pitch: K(t, [[42.4, 9], [42.9, 1], [44.15, 1], [44.55, 9]]) }; };
 function turn(t, x) {
-  const [r0, r1] = x.cues.roundHer, U = IU.under("TURN", t, {}), q = K(t, [[r0 - .3, 0], [r1 - .35, 1]]), gr = [lerp(1230, 880, q), lerp(1500, 1400, q) + 5 * Math.sin(t * 2.1)];
-  const T = hisHand([1330, 1900], gr, 470, t, 112, { len: .66, bend: -1, side: -1 }), H = turnHead(t, x), px = (s) => { const h = turnHead(s, x); return { x: 560 + h.dx, y: 860, roll: h.roll }; };
+  const [r0, r1] = x.cues.roundHer, U = IU.under("TURN", t, {}), q = K(t, [[r0 - .3, 0], [r1 - .35, 1]]), gr = [lerp(1260, 965, q), lerp(1640, 1570, q) + 5 * Math.sin(t * 2.1)];
+  const T = hisHand([1360, 2120], gr, 500, t, 120, { len: .66, bend: -1, side: -1 }), H = turnHead(t, x), px = (s) => { const h = turnHead(s, x); return { x: 560 + h.dx, y: 860, roll: h.roll }; };
   const z = izanami("sleeve", { x: 560 + H.dx, y: 860, k: 620, t, sink: K(t, [[42.7, .2], [43.5, .3], [44.1, .32], [44.95, .74]]), light: fl(T.light), head: { yaw: H.yaw, roll: H.roll, pitch: H.pitch, expr: "plead", look: K(t, [[42.5, [-.3, .8]], [42.72, [-.2, .7]], [42.86, [.85, .1]], [44.05, [.85, .1]], [44.25, [.4, .9]], [44.75, [.4, .9]], [44.9, [.7, .2]]]), talk: x.talk("L13", t), blink: wink(t, 43.72, .3) + wink(t, 44.78, .26), tear: K(t, [[43.1, .06], [44.7, .86]]), past: px } });
   return g(IP.cam({ z: K(t, [[42.2, 1.0], [45.1, 1.075]]), at: [640, 900] }), place(U, { x: T.light[0], y: T.light[1], r: lerp(640, 820, q), dying: dying(t) * .8 }, t, all(z) + T.svg));
 }
@@ -76,32 +76,32 @@ function turn(t, x) {
 // ---------------------------------------------------------------- 17 SHELL
 function shell(t, x) {
   const [a, b] = x.cues.shellIn, eye = x.cues.snakeEye, U = IU.under("SHELL", t, {}), q = K(t, [[a - .15, 0], [b, 1]]), gr = [lerp(520, 235, q), lerp(1840, 1640, q) + 5 * Math.sin(t * 2.3)];
-  const T = hisHand([-160, 2080], gr, 520, t, 120, { len: .56 }), wake = over(t, eye, .34), out = K(t, [[46.68, 0], [47.32, 1]]), rev = clamp((t - a + .02) / .95);
+  const T = hisHand([-160, 2080], gr, 520, t, 120, { len: .56 }), wake = over(t, eye, .34), out = K(t, [[46.68, 0], [47.32, 1]]), rev = ss((t - a - .04) / 1.1);
   const st = { x: 560, y: 880, k: 780, t, light: fl([lerp(760, 300, q), 1480]), head: { yaw: K(t, [[44.9, 13], [45.9, -3]]), pitch: K(t, [[45.0, 6], [45.6, 0]]), roll: K(t, [[45, 0], [47.3, -2.5]]), expr: ex(t, [[0, "plead"], [45.25, "smile", .85]]), look: K(t, [[45.0, [.3, .5]], [45.35, [.3, .5]], [45.75, [-.5, .3]], [46.85, [-.5, .3]]]), blink: wink(t, 45.32, .3) } };
   const z = izanami("bust", { ...st, head: { ...st.head, snake: { wake, out } } });
   let dk = "";
-  if (rev < 1) { const d = izanami("bust", { ...st, head: { ...st.head, dark: "half" } }), id = uid("rv"), m = uid("rm"), R = lerp(260, 2100, rev), s0 = .72; dk = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="40" cy="1560" r="${Math.round(R)}"><stop offset="0" stop-color="#000"/><stop offset="${s0}" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-80" y="-80" width="1240" height="2080"><rect x="-80" y="-80" width="1240" height="2080" fill="url(#${id})"/></mask><g mask="url(#${m})">${all(d)}</g>`; }
+  if (rev < 1) { const d = izanami("bust", { ...st, head: { ...st.head, dark: "half" } }), id = uid("rv"), m = uid("rm"), R = lerp(260, 2100, rev), s0 = .72; dk = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="40" cy="1560" r="${Math.round(R)}"><stop offset="0" stop-color="#000"/><stop offset="${s0}" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-80" y="-80" width="1240" height="2080"><rect x="-80" y="-80" width="1240" height="2080" fill="url(#${id})"/></mask><linearGradient id="${id}s"><stop offset="0" stop-color="${M.gapDark}"/><stop offset=".62" stop-color="${M.gapDark}" stop-opacity=".94"/><stop offset="1" stop-color="${M.gapDark}" stop-opacity="0"/></linearGradient><g mask="url(#${m})"><rect x="-80" y="-80" width="600" height="2080" fill="url(#${id}s)"/>${all(d)}</g>`; }
   return g(IP.cam({ z: K(t, [[44.9, 1.0], [47.5, 1.08]]), at: [470, 900] }), place(U, { x: T.light[0], y: T.light[1] - 60, r: 900, dying: dying(t) * .7 }, t, all(z) + dk + T.svg));
 }
 
 // ---------------------------------------------------------------- 18 STEP
 function stepA(t, x) {
-  const s = x.cues.step, U0 = K(t, [[s - .12, .0], [s + .42, 1]]), lg = K(t, [[s - .02, 0], [s + .62, 1]]), P = { x: lerp(640, 250, lg), y: lerp(1080, 1130, lg), r: lerp(820, 760, lg), dying: clamp(dying(t) * .8 + .1 * lg) }, U = IU.under("STEP.A", t, { light: { x: P.x, y: P.y, r: 520 } });
-  const L = fl([P.x + 40, 700]), hem = izanami("tall", { x: 1290, y: 1120, k: 380, t, stand: 1, open: 0, snakes: 0, lift: 0, light: L, head: { blink: 0 } });
+  const s = x.cues.step, U0 = K(t, [[s - .12, .0], [s + .42, 1]]), lg = K(t, [[s - .02, 0], [s + .62, 1]]), P = { x: lerp(640, 250, lg), y: lerp(1080, 1130, lg), r: lerp(820, 640, lg), dying: clamp(dying(t) * .8 + .1 * lg) }, U = IU.under("STEP.A", t, { light: { x: P.x, y: P.y, r: 520 } });
+  const gid = uid("sd"), L = fl([P.x + 40, 700]), hem = izanami("tall", { x: 1375, y: 1115, k: 380, t, stand: 1, open: 0, snakes: 0, lift: 0, light: L, head: { blink: 0 } });
   const h = him("stepBack", { x: 470, y: 1330, k: 560, u: U0, t, light: L });
-  return g(IP.cam({ z: K(t, [[47.2, 1.0], [48.7, 1.05]]), at: [420, 1200], d: [K(t, [[s, 0], [s + .7, 22]]), 0] }), place(U, P, t, hem.back + hem.front + all(h)));
+  return g(IP.cam({ z: K(t, [[47.2, 1.0], [48.7, 1.05]]), at: [420, 1200], d: [K(t, [[s, 0], [s + .7, 22]]), 0] }), place(U, P, t, hem.back + hem.front + all(h)) + `<linearGradient id="${gid}"><stop offset="0" stop-color="${M.rockDD}" stop-opacity="0"/><stop offset=".45" stop-color="${M.rockDD}" stop-opacity=".5"/><stop offset="1" stop-color="${M.rockDD}" stop-opacity=".85"/></linearGradient><rect x="560" y="-80" width="640" height="2080" fill="url(#${gid})" opacity="${lg.toFixed(3)}"/>`);
 }
 function stepB(t, x) {
   const C = x.cues, [u0, u1] = C.eyesUp, U = IU.under("STEP.B", t, {}), back = K(t, [[48.6, 0], [51.3, 1]]), L = fl([330, 1560]);
   const e = clamp((t - (C.smileOut - .12)) / .74), look = K(t, [[C.eyesDown - .02, [-.1, .05]], [C.eyesDown + .24, [-.3, 1]], [u0, [-.3, 1]], [u1 - .1, [-.04, -.04]]]);
-  const z = izanami("bust", { x: 560, y: 880, k: 660, t, light: L, head: { yaw: K(t, [[48.6, -3], [49.0, -7], [u0 + .1, -7], [u1 + .1, 2]]), pitch: K(t, [[C.eyesDown + .1, 0], [C.eyesDown + .55, 10], [u0 + .12, 10], [u1 + .12, -1]]), roll: K(t, [[48.6, -2], [49.2, -4], [u1, -1], [51.3, 0]]), expr: e <= 0 ? "smile" : { from: "smile", to: "fallen", u: e }, look, blink: wink(t, u0 - .16, .42), snake: { wake: K(t, [[49.0, 1], [50.4, 0]]), out: K(t, [[48.6, .55], [49.7, 0]]) } } });
-  return g(IP.cam({ z: K(t, [[48.4, 1.0], [51.5, 1.1]]), at: [600, 900] }), place(U, { x: lerp(330, 230, back), y: lerp(1540, 1660, back), r: 980, dying: lerp(.5, .78, back) }, t, all(z)));
+  const z = izanami("bust", { x: 520, y: 900, k: 800, t, light: L, head: { yaw: K(t, [[48.6, -3], [49.0, -7], [u0 + .1, -7], [u1 + .1, 2]]), pitch: K(t, [[C.eyesDown + .1, 0], [C.eyesDown + .55, 10], [u0 + .12, 10], [u1 + .12, -1]]), roll: K(t, [[48.6, -2], [49.2, -4], [u1, -1], [51.3, 0]]), expr: e <= 0 ? "smile" : { from: "smile", to: "fallen", u: e }, look, blink: wink(t, 49.3, .32), snake: { wake: K(t, [[49.0, 1], [50.4, 0]]), out: K(t, [[48.6, .55], [49.7, 0]]) } } });
+  return g(IP.cam({ z: K(t, [[48.4, 1.0], [51.5, 1.1]]), at: [600, 900] }), place(U, { x: lerp(330, 230, back), y: lerp(1540, 1660, back), r: 980, dying: lerp(.5, .78, back) }, t, all(z) + (z.hole ? `<path d="${z.hole}" fill="${M.void ?? M.gapDark}" opacity="${(.62 * K(t, [[49.0, 0], [50.9, 1]])).toFixed(3)}"/>` : "")));
 }
 
 // ---------------------------------------------------------------- 19 TALL
 function tall(t, x) {
   const [a, b] = x.cues.stand, [s0, s1] = x.cues.snakesRise, st = K(t, [[a - .25, .0], [b, 1]]), k = K(t, [[a, 178], [b, 188], [53.8, 197]]), sn = clamp((t - s0) / (s1 - s0 + .1)), U = IU.under("TALL", t, {});
-  const cr = K(t, [[a + .3, 0], [b + .3, 1]]), hx = 225 - 10 * cr, T = torch(350 - 8 * cr, 1600 + 8 * cr, 74, t, { len: .5, dying: .15 + .1 * Math.sin(t * 9) }), L = fl([330, 1500]), look = K(t, [[52.35, [600, 120]], [53.1, [230, 1500]]]);
+  const cr = K(t, [[a + .3, 0], [b + .3, 1]]), hx = 225 - 10 * cr, T = torch(350 - 8 * cr, 1600 + 8 * cr, 74, t, { len: .5, dying: .15 + .1 * Math.sin(t * 9) }), L = fl([330, 1500]), look = (i) => { const d = [.0, .22, .1, .4, .3, .06, .5, .18][i]; return K(t, [[52.45 + d, [570 + (i < 4 ? -500 : 500), 300]], [52.75 + d, [230, 1500]]]); };
   const z = izanami("tall", { x: 570, y: 1800, k, t, stand: st, snakes: sn, lift: K(t, [[51.8, 0], [53.5, 1]]) * .8, look, light: L, head: { blink: 0, look: [-.4, .75], pitch: K(t, [[a, 10], [b, 3]]), expr: ex(t, [[0, "fallen"], [51.75, "cold", .7]]), talk: x.talk("L15", t) } });
   const h = him("stand", { headAt: [hx, 1610 + 10 * cr], k: 170, t, light: L, eyes: "see", lean: -3 * cr, head: { yaw: 160, pitch: K(t, [[a, -4], [b, -16]]), roll: -3 * cr }, armR: { grip: [350 - 8 * cr, 1600 + 8 * cr], hand: "pinch" } }), q = IL.pool({ x: 350, y: 1500, r: 700, t, dying: .1 });
   return g(IP.cam({ z: K(t, [[51.2, 1.05], [53.7, 1.0]]), at: [480, 1500] }), U.back + q.floor + U.mid + q.dark + all(z) + h.back + h.front + T.svg + h.hands + U.front + q.screen);
@@ -109,7 +109,7 @@ function tall(t, x) {
 
 // ---------------------------------------------------------------- 24 DOWN
 function down(t, x) {
-  const st = x.cues.stepsHer, U = IU.under("DOWN", t, {}), ph = st.reduce((s, c) => s + over(t, c - .46, .5), 0), i = 2.75 - .42 * ph, DY = (n) => 600 + 1400 * .74 ** (n - .35), y = DY(i) - 14, k = 150 * (y - 380) / 1100;
+  const st = x.cues.stepsHer, U = IU.under("DOWN", t, {}), ph = st.reduce((s, c) => s + over(t, c - .46, .5), 0), i = 2.5 - .42 * ph, DY = (n) => 600 + 1400 * .74 ** (n - .35), y = DY(i) - 14, k = 172 * (y - 380) / 1100;
   const B = IL.blue({ faces: [[540, y - 5 * k, k * 1.5]], t }), dn = [.02, .16, 1.0, 1.25].map((d) => over(t, 63.3 + d, .34) - .06 * settle(t, 63.64 + d, 1, 2.4, 5));
   const c = crowd("bow", { t, down: dn, light: BLUE }), z = izanami("walk", { x: 540, y, k, t, phase: ph, snakes: 1 - clamp((t - 63.5) / 1.85), light: BLUE, head: { expr: "cold", blink: 0, look: [0, .15], pitch: 3 } });
   return g(IP.cam({ z: K(t, [[63.0, 1.0], [65.8, 1.07]]), at: [540, 1080] }), U.back + B.back + U.mid + c.back + all(z) + c.front + U.front + B.screen);

@@ -10,7 +10,7 @@
 //   turnedAway   veil (1 = sleeve before her face); armR.to = where her right WRIST is (behind her)     14A     x 800, y 640, k 330, armR: { to: [585, 1150], hand: "clasp" };   14B whole: true, x 620, y 1500, k 130
 //   sleeve       sink (0 the sleeve covers nose and mouth, 1 it has sunk out of the picture)            16      x 560, y 860, k 620, head yaw 22 (the broken half is dark by itself)
 //   bust         armR optional (key-I4: her hand comes up to the broken side: to [x - .40 k, y + 1.12 k], hand "cover", ang -75)   17, 18B   x 560, y 880, k 780 / 640
-//   tall         stand (0 half height, 1 = 7.6 hh), open (arms, default stand), snakes 0..1, look: [x, y] (the eight turn to it), lift (hair under water, default stand)   19   x 560, y 1690, k 172
+//   tall         stand (0 half height, 1 = 7.6 hh), open (arms, default stand), snakes 0..1, look: [x, y] or (i) => [x, y] (the eight turn to it, one by one), lift (hair under water, default stand)   19   x 560, y 1690, k 172
 //   walk         phase (1 = one step; cues.stepsHer), snakes: 0..1 (1 = all lie round her, 0 = all have gone home, head first, into her sleeves)     24   x 540, y 1500, k 130..200 (seen from above, 5.2 hh tall on screen)
 //   inGap        half a figure, only the lit half can be seen; clip it to the gap yourself              26      x 350, y 830, k 440, head yaw 20
 //   reachOut     out (0 the hand is still in the black, 1 = at armR.to; also fine backwards), armR: { to, hand: "offer" }   27, 28B   x 215, y 700, k 380, armR.to [470, 1150]
@@ -409,7 +409,7 @@ export function izanami(pose, st) {
       const E8 = eight({ paths, w: .12 * k, amp: .42, t, seed, wake: 1, out: (i) => { const u = clamp((1 - sn) * 1.55 - .55 * hash(i, 9)); return lerp(.30 + .14 * hash(i, 21), 1, ss(0, 1, u)); } }); sf = E8.back + E8.front; at.heads = E8.at.heads;
     } else if (!walk && sn > 0) {
       const p8 = [[-1, "h", -1.02, -.62, .8], [-1, "c", -1.95, .10, 1.05], [-1, "c", -2.55, 1.15, 1.2], [-1, "l", -2.45, 2.75, 1], [1, "h", 1.10, -.50, .85], [1, "c", 1.90, .28, 1.15], [1, "c", 2.60, 1.35, 1], [1, "l", 2.35, 3.0, 1.1]];
-      const E8 = p8.map(([q, src, a, b, size], i) => { const s2 = arms[q < 0 ? "R" : "L"].s, from = src === "h" ? B([[q * .62, 1.5]])[0] : src === "c" ? [s2.cuff[0] - q * (.05 + .2 * (i % 2)) * k, s2.cuff[1] + (i % 2) * .5 * k] : s2.cuffLow, to = B([[a * lerp(.8, 1, e), b]])[0], u = clamp(sn * 1.5 - .5 * hash(i, 13)); return { h: src === "h", s: snake({ path: snakePath.rise(from.slice(0, 2), to.slice(0, 2), { bow: .26 + .12 * hash(i, 2), seed: i * 3 + 1 }), out: ss(0, 1, u), w: .25 * k * size, wake: 1, look: st.look, t: t + i, seed: seed + i * 1.7 }) }; });
+      const E8 = p8.map(([q, src, a, b, size], i) => { const s2 = arms[q < 0 ? "R" : "L"].s, from = src === "h" ? B([[q * .62, 1.5]])[0] : src === "c" ? [s2.cuff[0] - q * (.05 + .2 * (i % 2)) * k, s2.cuff[1] + (i % 2) * .5 * k] : s2.cuffLow, to = B([[a * lerp(.8, 1, e), b]])[0], u = clamp(sn * 1.5 - .5 * hash(i, 13)); return { h: src === "h", s: snake({ path: snakePath.rise(from.slice(0, 2), to.slice(0, 2), { bow: .26 + .12 * hash(i, 2), seed: i * 3 + 1 }), out: ss(0, 1, u), w: .25 * k * size, wake: 1, look: typeof st.look === "function" ? st.look(i) : st.look, t: t + i, seed: seed + i * 1.7 }) }; });
       for (const q of E8) { if (q.h) sh8 += q.s.back + q.s.front; else sf += q.s.back + q.s.front; } at.heads = E8.map((q) => q.s.at.head);
     }
     if (!walk) {   // the long hair streams out behind the sleeves and lifts as if under water
