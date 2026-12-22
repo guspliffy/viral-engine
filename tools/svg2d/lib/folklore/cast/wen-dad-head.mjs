@@ -5,7 +5,7 @@
 //   -> { back, front, at }   draw: h.back, body.back, body.front, h.front, body.hands      at = { crown, chin, mouth, eyeL, eyeR (screen left / right), neckTop, throat, ear } screen px [x, y]
 //   x, y = head centre; k = px per hh (crown to chin at g 0; the starved face is longer: chin +6 % at g 2, +10 % at g 3). yaw + = faces screen right, minus = mirrored; every angle is drawn (0 front, 35, 85 profile, 180 back)
 //   pitch + = looks down (-20 = the giant from below .. 30); roll + = tips clockwise, any angle (70 = his cheek on the floor). look = SCREEN directions -1..1 also when he is rolled.
-//   g      0 warm brown, healthy | 1 ash, hollow cheeks, a little frost | 2 longer, ice ring in the brown iris, frost clumps | 3 ice iris with one brown dot, snow in the hair. Every value between is drawn.
+//   g      0 warm brown, healthy | 1 ash, hollow cheeks, a little frost | 2 longer, ice ring in the brown iris, frost clumps | 3 a wide ring of ice round a warm brown iris (bigger, touches both lids), lids a third down: kind, never staring; snow in the hair. Every value between is drawn.
 //   expr   a name | { from, to, u } | { name, ...overrides } (fields: B0 below)
 //          smile (his resting face) humming waiting pleased tooThin mouthOpen turnAway human childOpen dazed loving understands forcedSmile smileDies grief controlledFear blank
 //          smileDies: { name: "smileDies", u: 0..1 } brows 0-.4, eyes down .3-.7, mouth .6-1; u 1 = "grief". Eyes go to `look` first, then down; give mark: [lx, ly] for where they end (default [0, .8])
@@ -13,7 +13,7 @@
 //   warm   0..1 the ice ring melts back to brown (26A at 83.8). glow 0..1 = golden steam light on the lower face (25, 26); glowDir [x, y] = where the pot is (default [far side, 1])
 //   detail 0..1 (default: 0 under k 380, 1 over k 620) lid folds, stubble, grain, frost on the lashes, moustache strands
 //   past   (t) => ({ x, y, roll }): the same head earlier; the loose locks then lag behind (leave out = a slow sway)
-//   windowEye({ x, y (window CENTRE), w, h, lid: 0..1, look, smile: 0..1, t, dark })   shot 21, clipped to w x h: draw it instead of the view, then the window's bars. lid 0 = shut; dark 1 = pure black window
+//   windowEye({ x, y (window CENTRE), w, h, lid: 0..1, look, smile: 0..1, t, dark })   shot 21, clipped to w x h: draw it instead of the view, then the window's bars. lid 0 = shut, 1 = relaxed open; dark 1 = pure black window
 //          (default: dark follows the lid: 1 shut .. .1 open). Shot: lid 0 -> 1 over 10 f, blink = lid 1 -> 0 -> 1 in 9 f; on L22 smile 0 -> 1
 //   eyesInDark({ x, y (between the eyes), w (outer corner to outer corner), look, blink, t })   shot 15B
 //   blinkAt(t, seed) -> 0..1 uneven seeded blinks (his are slow: 10 f)

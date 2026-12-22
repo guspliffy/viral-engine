@@ -1,6 +1,6 @@
-// The Wendigo: DAD'S BODIES, arms, simple hands, the ring of fingers (B, 22 Dec 2026). Truth: key-I1 / I3 / I6 / I7, dad-sheet.
+// The Wendigo: DAD'S BODIES, arms, simple hands, the ring of fingers (B, 22 Dec 2026; bent body, cup hand, ice crack redrawn by F1). WORKING CALLS for every contact: storyboards/series/legend/wendigo/proof/combine.mjs. Truth: key-I1 / I3 / I6 / I7, dad-sheet.
 // ============================== USAGE ==============================
-//   import { dadBody, fingerRing, dadHand, doorHand, ease } from "./folklore/cast/wendigo.mjs";   WL.resetIds(); WL.mood(..) first
+//   import { dadBody, fingerRing, cupHold, dadHand, doorHand, ease } from "./folklore/cast/wendigo.mjs";   WL.resetIds(); WL.mood(..) first
 //   const b = dadBody(pose, st)  -> { back, front, under, hands, at }      const h = dadHead({ ...b.at.headAt, g, expr, ... })   (k, yaw, roll, pitch are already his in that pose; override after the spread)
 //   DRAW ORDER  h.back, b.back, b.front, h.front, b.under, <the person he holds>, b.hands.   under = the long finger behind what he holds ("" when nothing is held).
 //   at = { headAt, neck, chest, lap, floor, near, far (each { wrist, elbow, grip, tip, thumb }), handL, handR (grip points, screen left / right) , backTop, ring, heart, mouth where the pose has them }
@@ -8,11 +8,12 @@
 //   st.near / st.far (arm nearer to / farther from the camera; left out = the pose's own arm):
 //      { pose: flat open rest hold pinchPot pat doorEdge (+ to, u = on the way to another one), grip: [x, y] screen px (the hand's grip point lands there), ang (screen deg the fingers point; left out = follows the forearm), side 1 | -1 (thumb side), top: true (whole arm over the head), hide: true, bend, l: [upper, fore] hh }
 //      { ring: true, grip: [x, y] centre of what he holds, r (px, free radius), u 0 open .. 1 closed, ang (deg from palm to centre), wristAng (deg from palm to wrist), flat (.4 = how far we look onto the ring) } = the arm ends in the ring
+//      ring + cup: true (+ tilt deg, r = half HER waist in px) = the upright hand of key-I6 instead of the flat ring: forearm from below, long finger behind her, thumb in front. giant uses it by itself; give it to giantBust.far in 25.
 //   POSES         faces   x, y = ...                 g   notes
-//   kneelTable    left    base of the neck           1   key-I1: TABLE { x: 742, y: 688, k: 400, beamY: 140 } puts the face at (560, 868). beamY = beam underside: the back lies on it. sink 0..1. near = hand on the table (rest: beside the bowl).
+//   kneelTable    left    base of the neck           1   key-I1: TABLE { x: 742, y: 688, k: 400, beamY: 140 } puts the face at (560, 868). beamY = beam underside: the back lies on it (keep it near y - 1.3 k .. 1.45 k, it stretches the chest). sink 0..1. near = hand on the table (rest: beside the bowl). far = the other sleeve, behind his head.
 //                                                        The hand lies ON the table, the body stands behind it: draw the body before the table, then b.overTable (the same bare forearm + hand, cut below the cuff) after it.
-//   measure       left    base of the neck           1   4A: near = the knife hand: grip = on her crown (the arm goes up over his own head and down). beamY. Whole figure down to the floor at y + 3.55 k
-//   lean          left    base of the neck           1   5, 14: his head low beside hers; near = { ring: true, grip, r, ang, wristAng }
+//   measure       left    base of the neck           1   4A: FAR = the knife hand (as in kneelMeasure): grip = on her crown; its elbow shows the blue patch when flipped. near hangs (hide it when it is cut by the frame). beamY. Whole figure down to the floor at y + 3.55 k
+//   lean          left    base of the neck           1   5, 14: his head low beside hers; near = { ring: true, grip: her at.arm, r: at.arm.r + 24 (14B: + 38), ang: 35, wristAng: 215 } (flipped) = the hand goes on straight from the forearm
 //   lookBack      left    base of the neck           1   6B: same body, the head has turned to us
 //   doorOut       -       rect: [x0, y0, x1, y1] opening; k; u 0..1    1   7A: rear out first, then the head under the lintel, last the arm. Put h.back and h.front through b.headWrap(svg) (the opening cuts them)
 //   doorHand({ edge: [x, y] the leaf's free edge, k, u 0..1 the hand arrives, side 1 | -1, from }) -> { under, over }   7B: under, the door leaf, over
@@ -20,11 +21,11 @@
 //   crawl, lie    left    HEAD CENTRE at the end     2   key-I3: TABLE2 { x: 562, y: 720, k: 480 }. crawl u 0..1 LINEAR (three elbow steps from the right / back); lie = crawl at u 1. beamY optional (lifts the back)
 //   armPot        -       grip: [x, y] pot knob, k (520), u 0 open .. 1 the two tips hold, from          2
 //   longArm       -       from: [x, y] in the door, to: [x, y] his palm, reach 0..1 LINEAR, rect (opening, hides the root), k (420-560), hand: { pose } or { ring: true, r, u }, bend 1 | -1   3   elbow with the patch comes last
-//   giant         left    where he kneels            3   key-I6: { x: 640, y: 1590, k: 434 }. lift 0 beside the roof .. 1 before his face (LINEAR), ring 0..1, r, snow 1..0; b.at.ring = where Josie's waist is. near = hand on the roof (grip it to at.roof)
-//   giantBust     left    base of the neck           3   25, 26, 27A close: neck, collar, ribs; crack 0..1 = light under the ribs; far: { ring: true, grip, r } brings the arm in
+//   giant         left    where he kneels            3   key-I6: { x: 700, y: 1590, k: 434 }. lift 0 beside the roof .. 1 before his face (LINEAR), ring 0..1, r, snow 1..0; b.at.ring = where Josie's waist is. st.x 700 puts his face (k .83 of the body) at (633, 380) and the hand at x 150-370; b.at.ring = her waist (300, 655), Josie k 60. near = hand on the roof ({ top: true, pose: "rest", grip: at.roof, ang: 166 }: then it is in b.hands, over the roof)
+//   giantBust     left    base of the neck           3   25, 26, 27A close: neck, collar, ribs; crack 0..1 = how far the pale fractures in the ice have run over the ribs; far: { ring: true, grip, r } brings the arm in
 //   giantSink     left    where he kneels            3   27A: u 0..1 the hand sinks into the snow, he bows; crack, snow; b.at.ring
 //   kneelMeasure  RIGHT   floor under him            0   key-I7: far = the knife hand (grip on her crown), near on his knee
-//   hug           RIGHT   floor under him            0   u 0..1 arms close; b.under (far arm), Josie, b.hands (near arm). 28B: near: { pose: "hold", grip: b.at.mouth, ang: -70 }
+//   hug           RIGHT   floor under him            0   u 0..1 arms close; b.under (far arm), Josie, HIS head (h.front after her, or her head hides his face), b.hands (near arm). 28B: near: { pose: "hold", grip: b.at.mouth, ang: -70 }
 //   doorLook      away    floor between his feet     0   sink 0..1 the shoulders fall (29A)
 //   bust0         right   base of the neck           0   30B, 31A (k 560-620); bustBack = over his shoulder (31B)
 //   fingerRing({ x, y, r, k, g, u, ang, wristAng, side, flat, scale, forearm: [x, y] }) -> { under, over, at }      dadHand(pose, { x, y wrist | grip, k, g, ang, side, forearm }) -> { svg, at }
@@ -115,8 +116,8 @@ function rip(R, a, b, wd, seed, col) {
   const Q = [...A, ...B.reverse()], sk = M.dskin(R.g);
   return `<path d="${poly(Q)}" fill="${col ?? sk[0]}" stroke="${E.ink}" stroke-width="${f1(R.w * 0.8)}" stroke-linejoin="round"/>` + (col ? "" : `<path d="${poly([A[1], A[2], A[3], L2(A[3], B[1], 0.45), L2(A[2], B[2], 0.45), L2(A[1], B[3], 0.45)])}" fill="${sk[1]}"/>`);
 }
-function patchOn(R, G, v, dv, seed = 5) {   // the blue patch with dark stitches: it lives on the mesh, so it bends with the elbow
-  const q = (u, w) => G(u, v + w * dv), P = [q(0.27, -1), q(0.8, -0.92), q(0.86, 0.94), q(0.3, 1)].map((p) => [...p, 1]), c = [0, 1].map((i) => P.reduce((a, p) => a + p[i] / 4, 0)); let st = "";
+function patchOn(R, G0, v, dv, seed = 5, us = 0) {   // the blue patch with dark stitches: it lives on the mesh, so it bends with the elbow
+  const G = (u, w) => G0(clamp(u + us, 0.06, 0.94), w), q = (u, w) => G(u, v + w * dv), P = [q(0.27, -1), q(0.8, -0.92), q(0.86, 0.94), q(0.3, 1)].map((p) => [...p, 1]), c = [0, 1].map((i) => P.reduce((a, p) => a + p[i] / 4, 0)); let st = "";
   P.forEach((p, i) => { const b = P[(i + 1) % 4]; for (const u of [0.2, 0.5, 0.8]) { const m = L2(p, b, u + 0.06 * (hash(seed + i * 7 + u * 9) - 0.5)), a = ang(c, L2(p, b, 0.5)) + 0.35 * (hash(seed + i + u * 5) - 0.5), l = 0.045 * R.k; st += `M${f1(m[0] - Math.cos(a) * l)} ${f1(m[1] - Math.sin(a) * l)}L${f1(m[0] + Math.cos(a) * l)} ${f1(m[1] + Math.sin(a) * l)}`; } });
   const e = [q(0.27, -1), q(0.42, -1), q(0.46, 0.55), q(0.86, 0.6), q(0.86, 0.94), q(0.3, 1)];
   return `<path d="${path(P)}" fill="${M.patch}"/><path d="${poly(e)}" fill="${M.patchD}" opacity=".8"/><path d="${path(P)}" fill="none" stroke="${E.ink}" stroke-width="${f1(R.w * 0.75)}" stroke-linejoin="round"/><path d="${st}" stroke="${E.ink}" stroke-width="${f1(R.w * 0.62)}" stroke-linecap="round"/>`;
@@ -246,7 +247,7 @@ function arm(R, o) {
   const shU = (Lr[10][0] - Rr[10][0]) * R.lt > 0 ? 1 : 0, su = (v) => shU ? 1 - v : v;
   ins += `<path d="${path([[...G(su(0), 0), 1], G(su(0.16), 0.1), G(su(0.3), 0.32), G(su(0.17), 0.5), G(su(0.33), 0.7), G(su(0.2), 0.88), [...G(su(0.26), 1.0), 1], [...G(su(-0.05), 1), 1], G(su(-0.05), 0.5)])}" fill="${M.plBar}" opacity=".42"/>`;
   if (Math.abs(turn) > 0.25 && ve < 0.97) for (const [a, b, c] of [[-0.03, -0.1, 0.55], [0.03, 0.05, 0.46], [0.09, 0.19, 0.36]]) ins += tline([G(uu(0.0), ve + a), G(uu(c * 0.5), ve + (a + b) / 2 + 0.01), G(uu(c), ve + b)], R.w * 0.85, { a: 0.02, b: 0.8 });
-  if (o.patch) ins += patchOn(R, G, clamp(ve + (o.patchV ?? 0), 0.1, 0.85), 0.155 * k / (len * end), 5);
+  if (o.patch) ins += patchOn(R, G, clamp(ve + (o.patchV ?? 0), 0.1, 0.85), 0.155 * k / (len * end), 5, clamp(turn * 0.22, -0.2, 0.2));
   for (const [u0, v0, u1, v1, wd] of o.rips ?? []) ins += rip(R, G(u0, v0), G(u1, v1), wd, v0 * 90 + 3);
   let sl = form(R, pts, M.pl, mix(M.pl, M.plD, 0.75), ins, { sh: 0.035, open: o.root === "closed" ? null : [1, pts.length - 4] });
   if (!torn && o.cuff !== 0) { const cw = 0.15 * k / (len * end), P1 = [[...G(-0.05, 1 - cw), 1], G(0.5, 1 - cw), [...G(1.05, 1 - cw), 1], [...G(1.05, 1.0), 1], G(0.5, 1.0), [...G(-0.05, 1.0), 1]]; sl += form(R, P1, M.pl, M.plD, plaid(R, [G(-0.05, 1 - cw), G(-0.05, 1 - cw / 2), G(-0.05, 1)], [G(1.05, 1 - cw), G(1.05, 1 - cw / 2), G(1.05, 1)], { nu: 3, from: 0.4 }), { sh: 0.03, rim: 0 }); }
@@ -255,7 +256,7 @@ function arm(R, o) {
     logHand({ owner: o.owner, wrist: W, tip: H.at.tip, grip: H.at.grip, pose: h.ring ? "hold" : h.pose, headH: k, big: true, holds: h.holds, touch: h.touch });
   }
   // split: the sleeve stays behind the body, only its last bit is drawn again over the forearm (a hand that reaches in front of everything)
-  let split = ""; if (o.split) { const c = WL.uid("k"), p = [eEx[0] - dir[0] * o.split * k, eEx[1] - dir[1] * o.split * k], q = 0.42 * k; split = `<clipPath id="${c}"><path d="${poly([[p[0] - dir[1] * q, p[1] + dir[0] * q], [p[0] - dir[1] * q + dir[0] * 2 * q, p[1] + dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q + dir[0] * 2 * q, p[1] - dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q, p[1] - dir[0] * q]])}"/></clipPath><g clip-path="url(#${c})">${sl.replace(/(id="|href="#|url\(#)(we[a-z]?\d+)/g, "$1$2v")}</g>`; }
+  let split = ""; if (o.split) { const c = WL.uid("k"), p = [eEx[0] - dir[0] * o.split * k, eEx[1] - dir[1] * o.split * k], q = (h.cup ? 0.29 : 0.42) * k; split = `<clipPath id="${c}"><path d="${poly([[p[0] - dir[1] * q, p[1] + dir[0] * q], [p[0] - dir[1] * q + dir[0] * 2 * q, p[1] + dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q + dir[0] * 2 * q, p[1] - dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q, p[1] - dir[0] * q]])}"/></clipPath><g clip-path="url(#${c})">${sl.replace(/(id="|href="#|url\(#)(we[a-z]?\d+)/g, "$1$2v")}</g>`; }
   return { split, sleeve: sl, hand, under, svg: hand + sl, at: { ...H.at, elbow: El, shoulder: S, wrist: W, cuff: eEx } };
 }
 // ================= THE BODIES =================
@@ -271,7 +272,7 @@ function limb(R, st, d, L) {
   const o = { ...rest, S: a.from ?? R.T(S), W: a.wrist ?? (W ? R.T(W) : null), hand: h, patch: isLeft(R, L), owner: own(R, L), rips };
   if (El && !a.grip && !a.wrist && !a.ring) o.E = R.T(El);
   for (const q of ["bend", "l", "bare", "torn", "sw"]) if (a[q] !== undefined) o[q] = a[q];
-  if (h.ring && !o.split) o.split = 0.3; const A = arm(R, o); A.top = a.top ?? !!h.ring; return A;   // a ring always closes over what it holds
+  if (h.ring && !o.split) o.split = 0.3; if (h.cup) o.split = 0.24; const A = arm(R, o); A.top = a.top ?? !!h.ring; return A;   // a ring always closes over what it holds
 }
 const headAt = (R, p, yaw, roll, pitch) => { const [x, y] = R.T(p); return { x, y, k: R.k, yaw: R.f * yaw, roll: R.f * (roll + R.f * 0) + (R.rot(p) || 0), pitch }; };
 const hands = (o) => ({ handL: null, handR: null, ...o });
@@ -301,7 +302,7 @@ function bent(pose, st) {
   const T = R.T, meas = pose === "measure", table = pose === "kneelTable", low = table, hp = table ? [560, 868] : meas ? [548, 716] : pose === "lean" ? [560, 800] : [592, 716], hr = pose === "lookBack" ? [-6, -10, 6] : meas ? [-38, -22, 6] : pose === "lean" ? [-40, -24, 8] : [-32, -30, 10];
   const rest = { S: [1000, 356], l: [1.32, 1.36], bend: -1, bare: 0.92, torn: 0, sw: [0.265, 0.25, 0.235, 0.215], rips: [[0.86, 0.16, 0.8, 0.36, 0.035]], nu: 3, seed: 4, root: "closed" };
   const near = limb(R, st.near, { ...rest, hand: table ? { pose: "flat", at: [545, 1452], ang: 163, side: -1 } : { pose: "rest", at: [812, 1420], ang: 118, side: 1 } }, true);
-  const far = limb(R, st.far, { S: [552, 396], l: meas ? [1.0, 1.12] : [1.1, 1.1], bend: meas ? 1 : -1, bare: meas ? 0.8 : 0.5, hand: meas ? { pose: "hold", at: [262, 800], ang: 150, side: -1 } : { pose: "rest", ang: 40, side: 1 }, ...(meas ? {} : { E: [500, 790], W: [600, 890] }), sw: [0.235, 0.225, 0.21, 0.185], seed: 9, root: "closed" }, false);
+  const far = limb(R, st.far, { S: [552, 396], l: meas ? [1.0, 1.12] : [1.1, 1.1], bend: meas ? 1 : -1, bare: meas ? 0.62 : 0, hand: meas ? { pose: "hold", at: [262, 800], ang: 150, side: -1 } : { pose: "rest", ang: 40, side: 1 }, ...(meas ? {} : { E: [520, 770], W: [800, 900] }), sw: [0.235, 0.225, 0.21, 0.185], seed: 9, root: "closed" }, false);
   // torso: shoulders on the beam, the far one left, the bow of the back right, narrow waist
   const L0 = [[664, 176], [580, 214], [524, 280], [500, 366], [512, 462], [552, 570], [604, 690], [654, 810], [700, 930], [740, 1060], [770, 1160], [782, 1236]], R0 = [[1010, 150], [1150, 176], [1270, 244], [1360, 360], [1412, 520], [1430, 700], [1424, 880], [1404, 1040], [1386, 1150], [1380, 1236]];
   const Lm = even(sample(R.P([[640, 90], [540, 180], ...L0.slice(3), [790, 1290]]), 4), 19), Rm = even(sample(R.P([[1010, 80], [1180, 140], ...R0.slice(2), [1380, 1290]]), 4), 19);
@@ -322,7 +323,7 @@ function bent(pose, st) {
   const belt = pants(R, [[764, 1196], [900, 1222], [1100, 1226], [1390, 1196], [1398, 1262], [1110, 1290], [900, 1284], [768, 1256]], "", { sh: 0.02 });
   logLeg({ owner: "dad.near", fig: "dad", hip: T([1250, 1200]), knee: T([880, 2030]), ankle: T([1560, 2060]), heel: T([1700, 1970]), toe: T([1790, 2110]), toeFwd: [R.f, 0], k: 1, headH: R.k, fwd: [-R.f, 0], planted: true, creature: true });
   // the open collar with the long neck that comes down out of it to the back of his jaw
-  const nb = [hp[0] + (table ? 150 : 92), hp[1] + (table ? -96 : 6)], inner = `<path d="${path(R.P([[620, 540], [706, 500], [806, 530], [836, 610], [764, 716], [650, 650]]))}" fill="${mix(M.plD, E.ink, 0.45)}"/>`, nk = neck(R, nb, [726, 560], 0.165, 0.2);
+  const nb = [hp[0] + (table ? 84 : 60), hp[1] + (table ? -30 : 40)], inner = `<path d="${path(R.P([[620, 540], [706, 500], [806, 530], [836, 610], [764, 716], [650, 650]]))}" fill="${mix(M.plD, E.ink, 0.45)}"/>`, nk = neck(R, nb, [726, 560], 0.165, 0.2);
   const band = form(R, R.P([[604, 530], [640, 486], [712, 462], [790, 474], [846, 520], [834, 566], [776, 532], [708, 522], [650, 544], [622, 580]]), M.pl, M.plD, plaid(R, R.P([[600, 460], [600, 520], [600, 600]]), R.P([[850, 460], [850, 520], [850, 600]]), { nu: 4, per: 0.15, bulge: 0 }), { sh: 0.02 });   // the back of the collar lies over the root of the neck: he is bent forward
   const cF = flap(R, [[616, 500, 1], [584, 540], [596, 640], [640, 744, 1], [690, 700], [752, 692, 1], [690, 636], [650, 566]]), cN = flap(R, [[800, 490, 1], [850, 540], [872, 640], [858, 742, 1], [806, 712], [752, 740, 1], [752, 690, 1], [800, 610]]);
   const but = button(R, [782, 830]) + button(R, [810, 974]) + button(R, [832, 1112]);
@@ -371,7 +372,7 @@ function giant(pose, st) {
   // the hand with Josie: a ring; lift 0 = beside the cabin roof, 1 = before his face; sink = down into the snow
   const own27 = pose === "giantSink", cup = pose === "giant", p0 = [150, 610], p1 = own27 ? [138, 560] : [145, 372], pS = [138, 900], q0 = L2(p0, p1, lift), arcX = -26 * Math.sin(Math.PI * clamp(st.lift ?? 1)), gp = L2([q0[0] + arcX, q0[1]], pS, sinkU);
   const grip = st.far?.grip ?? T(gp), rr = st.r ?? (cup ? 0.06 : 0.17) * R.k;
-  const far = bust && !st.far ? null : limb(R, { ring: true, cup, tilt: cup ? lerp(-6, 4, lift) : 0, grip, r: rr, u: st.ring ?? 1, ang: own27 ? (R.f > 0 ? 172 : 8) : R.f > 0 ? -14 : 194, side: own27 ? -1 : 1, wristAng: ((w) => R.f > 0 ? w : 180 - w)(own27 ? lerp(20, -42, sinkU) : lerp(84, 108, lift)), top: true, scale: cup ? 1.0 : 1.4, ...st.far }, { S: [362, 330], l: cup ? [1.95, 0.95] : [1.62, 1.12], bend: -1, bare: 0.62, torn: 0.24, hand: {}, split: 0.36, sw: [0.25, 0.235, 0.21, 0.2], seed: 21, teeth: 4, fw: [0.13, 0.12, 0.1, 0.09], rips: [[0.3, 0.2, 0.5, 0.36, 0.05]] }, false);
+  const far = bust && !st.far ? null : limb(R, { ring: true, cup, tilt: cup ? lerp(-6, 4, lift) : 0, grip, r: rr, u: st.ring ?? 1, ang: own27 ? (R.f > 0 ? 172 : 8) : R.f > 0 ? -14 : 194, side: own27 ? -1 : 1, wristAng: ((w) => R.f > 0 ? w : 180 - w)(own27 ? lerp(20, -42, sinkU) : lerp(84, 108, lift)), top: true, scale: cup ? 1.0 : 1.4, ...st.far }, { S: [362, 330], l: cup ? [2.25, 1.35] : [1.62, 1.12], bend: -1, bare: cup ? 0.36 : 0.62, torn: 0.24, hand: {}, split: 0.36, sw: [0.25, 0.235, 0.21, 0.2], seed: 21, teeth: 4, fw: [0.13, 0.12, 0.1, 0.09], rips: [[0.3, 0.2, 0.5, 0.36, 0.05]] }, false);
   const near = bust && !st.near ? null : limb(R, st.near, { S: [592, 300], l: [0.86, 0.88], bend: -1, bare: 0.52, torn: 0.24, hand: { pose: "rest", at: [345, 846], ang: 166, side: -1, scale: 1.2 }, sw: [0.26, 0.24, 0.225, 0.24], seed: 14, teeth: 4, fw: [0.13, 0.12, 0.11, 0.1], rips: [[0.2, 0.1, 0.34, 0.24, 0.04], [0.8, 0.3, 0.66, 0.42, 0.035]] }, true);
   let legs = "";
   if (!bust) {
@@ -388,13 +389,13 @@ function giant(pose, st) {
   rib += tline(R.P([[404, 214], [440, 232], [470, 226], [512, 214]]), R.w, { a: 0.4, b: 0.5 }) + tline(R.P([[398, 228], [414, 260], [440, 280]]), 0.04 * R.k, { col: sk[1] });
   if (st.crack) {   // the ice in him breaks: fine pale fractures run out from under the ribs, branch by branch; crack = how far they have run
     const c = clamp(st.crack), o0 = [468, 392], len = 150, gl = 0.75 + 0.25 * Math.sin((st.t ?? 0) * 5.3); let wide = "", fine = "";
-    const run = (p, a, L, w, sd, d0, dep) => { const n = Math.max(3, Math.round(L / 17)), Pt = [p]; let q = p, b = a; for (let i = 1; i <= n; i++) { b = a + (hash(sd + i * 3.3) - 0.5) * 1.15; q = [q[0] + Math.cos(b) * L / n, q[1] + Math.sin(b) * L / n * 1.15]; Pt.push(q); }
+    const run = (p, a, L, w, sd, d0, dep) => { const n = Math.max(3, Math.round(L / 22)), Pt = [p]; let q = p, b = a; for (let i = 1; i <= n; i++) { b = a + (hash(sd + i * 3.3) - 0.5) * 0.95; q = [q[0] + Math.cos(b) * L / n, q[1] + Math.sin(b) * L / n * 1.15]; Pt.push(q); }
       const got = clamp((c * len * 1.25 - d0) / L); if (got <= 0.02) return; const m = got * n, k0 = Math.floor(m), V = Pt.slice(0, k0 + 1); if (k0 < n) V.push(L2(Pt[k0], Pt[k0 + 1], m - k0)); if (V.length < 2) return;
       const X = R.P(V), dd = (wd) => { const A = [], B = []; X.forEach((z, i) => { const an = ang(X[Math.max(0, i - 1)], X[Math.min(X.length - 1, i + 1)]), h = wd * R.k * (1 - 0.88 * i / (X.length - 1)); A.push([z[0] + Math.sin(an) * h, z[1] - Math.cos(an) * h]); B.push([z[0] - Math.sin(an) * h, z[1] + Math.cos(an) * h]); }); return poly([...A, ...B.reverse()]); };
-      wide += dd(w * 3.4); fine += dd(w);
-      if (dep < 2) for (let i = 1; i < n; i++) if (hash(sd * 1.7 + i * 5.9) > 0.3) run(Pt[i], a + (hash(sd + i) > 0.5 ? 1 : -1) * (0.55 + 0.5 * hash(sd + i * 2.2)), L * (0.6 - 0.25 * i / n), w * 0.62, sd + i * 13.1, d0 + L * i / n, dep + 1); };
-    [-2.5, -1.75, -1.0, -0.2, 0.65, 1.45, 2.2, 3.05].forEach((a, i) => run(o0, a, len * (0.7 + 0.3 * hash(i * 4.4)), 0.0105, 3 + i * 17, 0, 0));
-    rib += `<ellipse cx="${f1(T(o0)[0])}" cy="${f1(T(o0)[1])}" rx="${f1(0.34 * c * R.k)}" ry="${f1(0.46 * c * R.k)}" fill="${E.iceHeartL}" opacity="${f1(0.1 * gl * 10) / 10}"/><path d="${wide}" fill="${E.iceHeartL}" opacity="${(0.34 * gl).toFixed(2)}"/><path d="${fine}" fill="${mix(E.glint, E.iceHeartL, 0.25)}"/>`;
+      wide += dd(w * 4.2); fine += dd(w);
+      if (dep < 2) for (let i = 1; i < n; i++) if (hash(sd * 1.7 + i * 5.9) > 0.52) run(Pt[i], a + (hash(sd + i) > 0.5 ? 1 : -1) * (0.55 + 0.5 * hash(sd + i * 2.2)), L * (0.6 - 0.25 * i / n), w * 0.62, sd + i * 13.1, d0 + L * i / n, dep + 1); };
+    [-2.5, -1.75, -1.0, -0.2, 0.65, 1.45, 2.2, 3.05].forEach((a, i) => run(o0, a, len * (0.7 + 0.3 * hash(i * 4.4)), 0.0068, 3 + i * 17, 0, 0));
+    rib += `<ellipse cx="${f1(T(o0)[0])}" cy="${f1(T(o0)[1])}" rx="${f1(0.34 * c * R.k)}" ry="${f1(0.46 * c * R.k)}" fill="${E.iceHeartL}" opacity="${f1(0.1 * gl * 10) / 10}"/><path d="${wide}" fill="${E.iceHeartL}" opacity="${(0.26 * gl).toFixed(2)}"/><path d="${fine}" fill="${mix(E.glint, E.iceHeartL, 0.25)}"/>`;
   }
   const chestS = skin(R, [R.P(chest)], rib), nk = neck(R, [356, 236], [440, 230], 0.2, 0.25);
   const belly = bust ? "" : pants(R, [[438, 520], [480, 512], [560, 486], [612, 520], [610, 660], [450, 700], [440, 610]], fold(R, [[520, 520], [512, 590], [480, 660]], 1));
@@ -408,7 +409,7 @@ function giant(pose, st) {
   const y = layers(R, near, far, { back: nk, front: "" });
   const nearS = near && !near.top ? near.svg : "";
   y.back = legs && !bust ? belly + legs.slice(0, 0) + nk : nk;
-  y.front = (bust ? "" : belly) + chestS + rH + cR + lH + sR + sL + legs + nearS + cap; if (!bust) y.back = nk;
+  y.front = (bust ? "" : belly) + chestS + rH + cR + lH + sR + sL + legs + nearS + cap; if (!bust) y.back = (far && cup ? far.sleeve : "") + nk;
   if (near && snow > 0 && !st.near) y.front += snowCap(R, [L2(near.at.wrist, near.at.elbow, 0.12), near.at.wrist, L2(near.at.wrist, near.at.grip, 0.65)].map((p) => [p[0], p[1] - 0.1 * R.k]), 0.08, 47, snow);
   const H = headAt(R, bust ? [322, 172] : [364, 190], -34, -18, 8); if (!bust) H.k *= 0.83;
   return { ...y, ringR: rr, at: outAt(R, H, near, far, { neck: T([420, 225]), chest: T([470, 400]), lap: T([420, 640]), ring: grip, heart: T([468, 400]), floor: T([370, 985]) }) };
@@ -466,7 +467,8 @@ function bust(pose, st) {
   const near = st.near ? limb(R, st.near, { S: [-104, 86], l: [1.2, 1.1], bend: 1, bare: 0, hand: { pose: "hold", at: [30, 200] }, sw: [0.25, 0.23, 0.21, 0.16], seed: 5 }, false) : null, far = st.far ? limb(R, st.far, { S: [104, 80], l: [1.15, 1.05], bend: -1, bare: 0, hand: { pose: "hold", at: [40, 200] }, sw: [0.23, 0.22, 0.2, 0.16], seed: 8 }, true) : null;
   const Lp = [[-34, -14], [-74, 18], [-126, 62], [-148, 150], [-156, 420]], Rp = [[40, -14], [76, 16], [118, 56], [138, 140], [146, 420]];
   const ins = plaid(R, even(sample(R.P([[-50, -30], ...Lp.slice(2)]), 4), 13), even(sample(R.P([[50, -30], ...Rp.slice(2)]), 4), 13), { nu: 8, per: 0.185, bulge: 0.1 }) + dark(R, [[-160, 90], [-104, 130], [-90, 240], [-104, 420], [-170, 420]].map(([x, y]) => [R.lt * R.f > 0 ? x : -x, y]), 0.42) + dark(R, [[-20, 40], [0, 120], [10, 260], [-20, 420], [14, 420], [30, 240], [24, 100]], 0.2) + fold(R, [[-106, 120], [-92, 210], [-98, 320]], 1.1) + fold(R, [[104, 110], [92, 210], [100, 320]], 1.1) + fold(R, [[16, 60], [22, 200], [18, 420]], 0.8, { a: 0.02, b: 0.02 }) + button(R, [6, 110]) + button(R, [8, 196]) + button(R, [6, 284]) + (g > 0.5 ? rip(R, T([-118, 90]), T([-84, 130]), 0.05, 6) : "");
-  const front = form(R, R.P([...Lp, ...Rp.slice().reverse()]), M.pl, mix(M.pl, M.plD, 0.75), ins) + skin(R, [R.P([[-28, -34], [34, -34], [30, 0], [15, 48, 1], [-14, 8]])], `<path d="${path(R.P([[-40, -40], [40, -40], [34, -6], [6, 6], [-24, -8]]))}" fill="${M.dskin(g)[1]}"/>`) + strap(R, R.P([[-78, 14], [-72, 90], [-66, 220], [-60, 420]]), 0.066, false) + strap(R, R.P([[80, 12], [82, 90], [78, 220], [70, 420]]), 0.06, false) + flap(R, [[-34, -30, 1], [-54, -6], [-34, 40], [-4, 84, 1], [16, 46, 1], [-12, 14]]) + flap(R, [[38, -30, 1], [54, -8], [48, 36], [32, 78, 1], [16, 46, 1], [32, 10]]);
+  const braces = strap(R, R.P([[-92, -30], [-80, 20], [-72, 90], [-66, 220], [-60, 440]]), 0.066, false) + strap(R, R.P([[84, -34], [82, 20], [82, 90], [78, 220], [70, 440]]), 0.06, false);
+  const front = form(R, R.P([...Lp, ...Rp.slice().reverse()]), M.pl, mix(M.pl, M.plD, 0.75), ins + braces) + skin(R, [R.P([[-28, -34], [34, -34], [30, 0], [15, 48, 1], [-14, 8]])], `<path d="${path(R.P([[-40, -40], [40, -40], [34, -6], [6, 6], [-24, -8]]))}" fill="${M.dskin(g)[1]}"/>`) + flap(R, [[-34, -30, 1], [-54, -6], [-34, 40], [-4, 84, 1], [16, 46, 1], [-12, 14]]) + flap(R, [[38, -30, 1], [54, -8], [48, 36], [32, 78, 1], [16, 46, 1], [32, 10]]);
   const y = layers(R, near, far, { back: neck(R, [2, -40], [2, 6], 0.23, 0.25), front });
   return { ...y, at: outAt(R, headAt(R, [3, -62], 25, 2, 4), near, far, { neck: T([0, 0]), chest: T([0, 110]), lap: T([0, 400]) }) };
 }
@@ -476,7 +478,7 @@ function doorOut(st) {
   const [x0, y0, x1, y1] = st.rect, u = clamp(st.u ?? 0), k = st.k, w = x1 - x0, e1 = ease(u / 0.62), hx = ease(rng(0.34, 0.98, u)), dip = Math.sin(Math.PI * rng(0.2, 0.95, u));
   // he goes sideways, back first, to the screen left; the head comes last under the lintel
   const kk = k * lerp(1, 0.86, e1), X = lerp(x0 + w * 1.02, x0 - 0.75 * k, lerp(e1 * 0.42, 1, hx)), Y = lerp(y0 + 0.62 * k, y0 + 1.25 * k, ease(rng(0, 0.5, u))) + 0.12 * k * dip;
-  const b = bent("lookBack", { ...st, x: X, y: Y, k: kk, flip: !(st.flip ?? false), beamY: lerp(Math.min(y0 - 0.3 * k, Y - 1.35 * kk), y0 + 0.16 * k, ease(rng(0.02, 0.36, u))), near: { hide: true }, far: { hide: true } });
+  const b = bent("lookBack", { ...st, x: X, y: Y, k: kk, flip: !(st.flip ?? false), beamY: lerp(Math.min(y0 - 0.3 * k, Y - 1.35 * kk), y0 + 0.16 * k, ease(rng(0.02, 0.36, u))), near: {}, far: { hide: true } });
   const c = WL.uid("o"), cut = ease(rng(0, 0.3, u)), rx = [lerp(-600, x0, cut), lerp(-600, y0, cut), lerp(1700, x1, cut), lerp(2500, y1, cut)], clip = `<clipPath id="${c}"><rect x="${f1(rx[0])}" y="${f1(rx[1])}" width="${f1(rx[2] - rx[0])}" height="${f1(rx[3] - rx[1])}"/></clipPath>`, wrap = (s) => `<g clip-path="url(#${c})">${s}</g>`;
   // the last arm stays behind on the right door post, then slides out after him
   const R = rig(1, [0, 0], { g: 1, ...st, x: 0, y: 0, k: kk, flip: false }), aO = ease(rng(0.68, 1, u)), S = [X + 0.5 * kk * 1, Y + 0.35 * kk], gp = [lerp(x1 + 0.06 * k, x0 - 0.1 * k, aO), lerp(y0 + 2.0 * k, y0 + 2.3 * k, aO)];

@@ -19,10 +19,10 @@ const held = (x, y, k) => girl(x, y - k * 1.6, k) + `<rect x="${x - k * .5}" y="
 export const CELLS = {
   I1: ["candle", () => dad("kneelTable", { x: 742, y: 688, k: 400, beamY: 140, light: -1, t: 0 }) .replace(/^/, beam(140)) + `<g>${table(1480)}</g>` + dadNearOnly()],
   I3: ["candle", () => dad("lie", { x: 562, y: 555, k: 480, light: -1, t: 0 })],
-  I6: ["moon", () => { const b = B.dadBody("giant", { x: 640, y: 1590, k: 434, light: -1, t: 0 }); return dad("giant", { x: 640, y: 1590, k: 434, light: -1, t: 0 }, { expr: "mouthOpen", open: .9 }, held(b.at.ring[0], b.at.ring[1], 58)) + `<rect x="560" y="1500" width="600" height="420" fill="${M.log}" stroke="${E.ink}" stroke-width="8"/>`; }],
+  I6: ["moon", () => { const b = B.dadBody("giant", { x: 700, y: 1590, k: 434, light: -1, t: 0 }); return dad("giant", { x: 700, y: 1590, k: 434, light: -1, t: 0 }, { expr: "mouthOpen", open: .9 }, held(b.at.ring[0], b.at.ring[1], 58)) + `<rect x="560" y="1500" width="600" height="420" fill="${M.log}" stroke="${E.ink}" stroke-width="8"/>`; }],
   I7: ["morning", () => girl(820, 480, 240) + dad("kneelMeasure", { x: 375, y: 1556, k: 279, light: 1, t: 0 }, { expr: "loving", look: [.7, -.2] })],
-  measure: ["candle", () => beam(250) + girl(665, 1015, 230) + dad("measure", { x: 300, y: 760, k: 330, beamY: 250, flip: true, light: 1, t: 0, near: { grip: [650, 896] } })],
-  lean: ["candle", () => { const g = [742, 1290], st = { x: 215, y: 690, k: 420, beamY: 60, flip: true, light: 1, near: { ring: true, grip: g, r: 62, ang: -8, wristAng: 160 } }; return dad("lean", st, { expr: "humming" }, girl(850, 980, 300) + `<path d="M742 1150L735 1480" stroke="${E.ink}" stroke-width="112" stroke-linecap="round"/><path d="M742 1150L735 1480" stroke="${M.swe}" stroke-width="98" stroke-linecap="round"/>`); }],
+  measure: ["candle", () => beam(250) + girl(665, 1015, 230) + dad("measure", { x: 300, y: 760, k: 330, beamY: 250, flip: true, light: 1, t: 0, near: { hide: true }, far: { grip: [650, 896] } })],
+  lean: ["candle", () => { const g = [742, 1290], st = { x: 215, y: 690, k: 420, beamY: 60, flip: true, light: 1, near: { ring: true, grip: g, r: 62, ang: 35, wristAng: 215 } }; return dad("lean", st, { expr: "humming" }, girl(850, 980, 300) + `<path d="M742 1150L735 1480" stroke="${E.ink}" stroke-width="112" stroke-linecap="round"/><path d="M742 1150L735 1480" stroke="${M.swe}" stroke-width="98" stroke-linecap="round"/>`); }],
   lookBack: ["candle", () => table(1500) + dad("lookBack", { x: 818, y: 680, k: 260, light: 1 })],
   doorOut0: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .12 })], doorOut1: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .5 })], doorOut2: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .74 })],
   doorHand: ["candle", () => { const q = B.doorHand({ edge: [520, 1000], k: 286, g: 1 }); return doorBox() + q.under + `<path d="M230 400L520 300V1760L230 1650Z" fill="${M.door}" stroke="${E.ink}" stroke-width="10"/>` + q.over; }],
@@ -48,7 +48,7 @@ const STRIPS = {
   doorOut: ["candle", 8, (u) => doorBox() + dad("doorOut", { rect: door, k: 286, u })],
   crawl: ["candle", 8, (u) => dad("crawl", { x: 562, y: 700, k: 480, u, light: -1 })],
   longArm: ["stove", 8, (u) => doorBox() + B.longArm({ from: [500, 900], to: [820, 1500], reach: u, k: 420, rect: door }).front],
-  lift: ["moon", 8, (u) => { const st = { x: 640, y: 1590, k: 434, light: -1, lift: u, t: u * 2 }, b = B.dadBody("giant", st); return dad("giant", st, {}, held(b.at.ring[0], b.at.ring[1], 58)); }],
+  lift: ["moon", 8, (u) => { const st = { x: 700, y: 1590, k: 434, light: -1, lift: u, t: u * 2 }, b = B.dadBody("giant", st); return dad("giant", st, {}, held(b.at.ring[0], b.at.ring[1], 58)); }],
   hug: ["morning", 8, (u) => dad("hug", { x: 380, y: 1500, k: 300, u }, { expr: "loving" }, girl(690, 900, 266))],
 };
 export function frame(name, u) { WL.resetIds(); const [m, , f] = STRIPS[name]; WL.mood(m); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${WL.defs()}<rect width="1080" height="1920" fill="${{ candle: M.logD, moon: M.sky, morning: M.plank, stove: M.logD }[m]}"/>${f(u)}</svg>`; }
