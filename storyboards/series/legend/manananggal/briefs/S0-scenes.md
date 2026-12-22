@@ -10,3 +10,10 @@ A lib that fails or looks wrong: a small fault in a file whose owner has finishe
 DONE WHEN: `node tools/svg2d/film.mjs CLIP/board.mjs <out prefix> --from <a> --to <b>` over your whole part at 3 fps and the two hardest moves at 12 fps are looked at against SHOT-SPEC and what fails is fixed (one pass); every arm looked at LARGE once (no arm crossing by mirroring, never two arms out of one shoulder, no hand off its thing); sheets scene-<a|b>-1.jpg.. and hero frames beside their keys (scene-key-<I1|I7|I8|throat>.jpg) in the sheets folder; `node tools/svg2d/limbgate.mjs` + headcheck on your proof board: 0 or "intended: <why>".
 Commit and push after every finished group of shots (a usage limit can stop you at any time: what is not pushed is lost).
 REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the key.
+
+## Notes from the part builders (22 Dec, true for both composers)
+- FEET (D2): foot move: the still foot points RIGHT (as key-I8), the mover slides in x 1300 -> 962, then lands. Shot 1: foot [800, 1700], near { x: 690, y: 1735 }. Shot 4: hand first, his finger across at.grip along at.gripAng, then the foot with `free: true` over it. The walk was never seen as a strip: look at it.
+- YARD (D4): a hand in the salt sack: `sack: false`, then draw the sack yourself at `at.sack` with the hand between its back and front. `wallShadow` was only tested with a plain path. People get no sunrise edge from the yard: use `rim`.
+- PEOPLE (D3): move arms with `mix` (it swings round the shoulder); a straight wrist path folds the elbow. `allFours`: the ground is 2.4 hh under the head; place 33/34 by the ground, not by the plan's head numbers.
+- TALA (D1): `tala({ pose, x, y, k, head, arms, wings })`, x, y = head centre; hands go to things with `arms.to`. `side`, `hug`, `held`, `fingertip` meet Mateo for the first time in the design check: see CLIP/proof/pairs.mjs for the calls that work.
+- SMOKE was redrawn as rolling billows (same call).

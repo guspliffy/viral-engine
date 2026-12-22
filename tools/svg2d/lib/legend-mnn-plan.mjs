@@ -9,7 +9,7 @@
 // CAPTIONS stand at capY of the shot (a band about 200 px high): no face, no teeth, no hand that matters there while a line runs.
 import { clamp } from "./folklore/look.mjs";
 export const HHCM = 23;
-export const FOOTMOVE = { ground: 1330, still: { x: 520, y: 1330, len: 520 }, mover: { x: 760, y: 1250, len: 560 }, landed: { x: 640, y: 1205 } };   // still = the warm lower foot (toes left), mover = the cold foot that slides in from the right and climbs on it
+export const FOOTMOVE = { ground: 1330, still: { x: 520, y: 1330, len: 520 }, mover: { x: 760, y: 1250, len: 560 }, landed: { x: 640, y: 1205 } };   // still = the warm lower foot (toes RIGHT, as key-I8), mover = the cold foot that slides in from the right and climbs on it
 export const VIEWS = {
   LEGS: { key: "I1", shots: "1, 4a, 12-ish", what: "the key: he kneels lower left, bent low, both hands round her foot; the legs stand right; Tala hangs huge over his back, wings to both edges, her claws open on both sides of his throat; lamp low left on a stump, jar behind, ladder + sack right, moon top left",
     capY: 215, moon: { x: 343, y: 95, r: 48 }, ground: 1560, lamp: { x: 113, y: 1150 }, ladder: { x: 960, y0: 930, y1: 1660 }, jar: { x: 580, y: 1390, w: 230 }, legs: { ring: [878, 905], hem: 1430, foot: [640, 1735], k: 300 },
