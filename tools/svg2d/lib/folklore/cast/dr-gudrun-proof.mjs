@@ -7,6 +7,8 @@ import * as DP from "../../legend-dr-plan.mjs";
 import * as DH from "./dr-hands.mjs";
 import { redCoat } from "./dr-coat.mjs";
 import * as G from "./dr-gudrun.mjs";
+import { hug, stack, standIn, STANDINS, oval, CLOCK } from "./dr-hug.mjs";
+import { gudrunHead } from "./dr-heads.mjs";
 const { M } = DR;
 const REF = new URL("../../../../../storyboards/series/legend/dark-river/design/ref/", import.meta.url).pathname;
 export const key = (n) => "data:image/jpeg;base64," + readFileSync(`${REF}key-${n}.jpg`).toString("base64");
@@ -43,6 +45,15 @@ SHEETS["gudrun-poses"] = () => {
   return grid(L, 4, w, h);
 };
 SHEETS.big = () => { DR.mood("tender"); const n = process.env.POSE ?? "rideBack", d = PO.filter((q) => q[0] === n), k = +(process.env.K ?? 230), L = d.map(([p, , hd, st = {}]) => [p, G.person(p, { x: 430, y: 210, k, t: 0.4, ...st }, hd).svg]); return grid(L, 1, 900, 1150); };
+export const hugShot = (mode, st = {}) => { const H = hug(mode, st), t = st.t ?? 0; return { H, svg: stack(H, { g: gudrunHead({ ...H.headG, t, seed: 1, expr: mode === "ride" ? "blissful" : "cry", wind: mode === "ride" ? 1 : -1 }), d: oval(H.headD) }) }; };
+const moonBg = (c) => `<rect width="1080" height="1920" fill="${c}"/><circle cx="575" cy="585" r="400" fill="${M.moon}"/>`;
+SHEETS.hug = () => {
+  let s = ""; const W = 1080, H = 1600, z = 0.55; [["ride", "tender", "I1", 1.22, 64, -135], ["coat", "cold", "I8", 1.026, 590 - 688 / 1.026, 437 - 705 / 1.026]].forEach(([m, mood, kn, sc, ox, oy], i) => {
+    DR.mood(mood); const q = hugShot(m, { t: 0.05 }); console.log(m, Math.round(q.svg.length / 1024) + " KB, miss", (q.H.at.miss ?? 0).toFixed(1));
+    s += `<svg x="${i * 2 * W * z}" width="${W * z - 4}" height="${H * z}" viewBox="0 250 ${W} ${H}">${moonBg(M.sky2)}${q.svg}</svg><svg x="${(i * 2 + 1) * W * z}" width="${W * z - 4}" height="${H * z}" viewBox="0 250 ${W} ${H}"><image href="${key(kn)}" x="${-ox * sc}" y="${-oy * sc}" width="${1080 * sc}" height="${1920 * sc}"/></svg>`; });
+  return [4 * W * z, H * z, s];
+};
+SHEETS.standins = () => { DR.mood("cold"); const V = DP.VIEWS; return grid(STANDINS.map((p) => { const k = { lift: 42, door: 48, dragged: 46, ride: 60, heldBehind: 70 }[p] ?? 70, b = standIn(p, { x: p === "dragged" ? 200 : 150, y: 60, k }), o = oval(b.at.headAt), a = b.at, c = p === "door" ? redCoat("overArm", { a: a.coatA, b: a.coatB, k: k * 0.95 }) : null; return [p, o.back + b.back + b.front + (c ? c.back + c.front : "") + (b.farHand ?? "") + (b.arm ?? "") + (b.hand ?? "") + o.front + b.hands]; }), 4, 300, 330); };
 export const page = ([w, h, body], bg = "#20285f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
 if (process.argv[1]?.endsWith("dr-gudrun-proof.mjs")) {
   const { chromium } = createRequire("/opt/node-tools/node_modules/playwright/")("/opt/node-tools/node_modules/playwright"), av = process.argv.slice(2), oi = av.indexOf("--out"), out = oi >= 0 ? av.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/dark-river/sheets"; mkdirSync(out, { recursive: true });
