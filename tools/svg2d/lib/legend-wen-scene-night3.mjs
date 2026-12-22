@@ -234,7 +234,7 @@ export function shot(n, t, x) {
     case 22: return A ? f22A(s) : f22B(s);
     case 23: return f23(s);
     case 29: return A ? f29A(s) : cam(morningFrame(s), s.u, 1.34, 1.4, [560, 1010], [0, 0]);
-    case 30: return A ? cam(morningFrame(s), s.u, 1, 1.04, [640, 860]) : cam(morningFrame(s), s.u, 1.38, 1.44, [742, 655], [0, 0]);
+    case 30: return A ? cam(morningFrame(s), s.u, 1, 1.04, [640, 860]) : cam(morningFrame(s), s.u, 1.615, 1.68, [704, 655], [0, 0]);
     case 31: return A ? f31A(s) : f31B(s);
   }
 }
