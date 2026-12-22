@@ -24,7 +24,7 @@ const wide={open:100,chain:"off",mood:"snow",heap:.3,la:.5}, dk={mood:"dark",lam
 const gp=[722,72,56];
 const jc={who:"june",at:[734,84],hd:320,expr:{state:"fakeSleep"}}, jo={...jc,expr:{state:"calm"}};
 const gc={who:"girl",at:[728,56],hd:335,yaw:165,sa:0,st:(A,BE,P)=>{const s=BE.closetStand(9,{yaw:165,dim:1,hand:"L",grip:P(gp)}); s.st.snow=0;s.st.frost=0;return s}};
-const gl={who:"girl",at:[728,56],hd:335,sa:.25,bl:"worn",st:(A,BE,P)=>BE.lookUp36(9,{yaw:A.yaw,dimTo:0,hand:"R",grip:P(gp)})};
+const gl={who:"girl",at:[728,56],hd:335,yaw:-38,sa:.5,bl:"worn",st:(A,BE,P)=>BE.lookUp36(9,{yaw:A.yaw,dimTo:0,hand:"R",grip:P(gp)})};
 const slit=(F,p)=>({C:[717,84,109.4],yaw:174.8,pitch:p,F,cut:["closetSlit"]});
 const chn={open:8.8,jam:1,la:.5};
 const F=[
@@ -69,7 +69,7 @@ const F=[
 {id:"26",v:{C:[190,150,132],yaw:180,F:1500},bolt:1,p:[],post:(c,BP,t)=>BP.handset(420,1240,30,-20,{cordTo:[300,-60],inner:true})},
 {id:"27",v:{C:[640,84,128],yaw:175,F:2000},...dk,mood:["lamp","dark",.33],lamps:[0,1,1],moon:.3,p:[J({at:[330,104],hd:180,yaw:null}),S0([350,74],180)]},
 {id:"28A",v:{C:[640,92,124],yaw:180,F:1600,cx:620},...dk,mood:["lamp","dark",.66],lamps:[0,0,1],moon:.6,p:[J({at:[500,112],hd:0,yaw:null}),S0([430,70],0)]},
-{id:"28B",v:{C:[640,92,78],yaw:180,F:2300,cx:800,cy:560},...dk,p:[J({at:[500,116],hd:0,yaw:null}),{who:"girl",at:[505,88],h:58,hd:180,st:{only:"hand",dim:1,dimHand:.3,snow:0,frost:0,hand:{ang:190,curl:.8,arm:2,side:1}}}]},
+{id:"28B",v:{C:[640,92,78],yaw:180,F:2300,cx:800,cy:560},...dk,p:[J({at:[500,116],hd:0,yaw:null}),{who:"girl",at:[505,88],h:58,hd:180,st:{only:"hand",dim:1,dimHand:.1,snow:0,frost:0,hand:{ang:190,curl:.25,arm:2,side:1}}}]},
 {id:"28C",v:{C:[470,96,118],yaw:0,F:1100},...dk,closet:.5,p:[]},
 {id:"29",v:{C:[782,34,120],yaw:143,pitch:1,F:1000,cut:ci},...dk,press:1,p:[jc,gc]},
 {id:"29e",v:{C:[778,40,100],yaw:144,pitch:20,F:1700,cut:ci},...dk,press:1,p:[jc,gc]},

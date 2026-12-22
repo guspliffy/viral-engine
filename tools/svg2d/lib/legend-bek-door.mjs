@@ -367,7 +367,7 @@ export function win(view, t = 0, o = {}) {
     for (let i = 0; i < N; i++) {
       const [c, r, dy, dh, side, ang, kk] = SPOT[i], [a, b, h0, h1] = pane(c, r), cy = (a + b) / 2 + dy, ch = (h0 + h1) / 2 + dh, p = P(W3(cy, ch)), px = P(W3(cy + 1, ch)), py = P(W3(cy, ch - 1)); if (p.z < 20) continue;
       const sgn = px.x >= p.x ? 1 : -1, pxs = sgn > 0 ? px : P(W3(cy - 1, ch)), g = clamp(pr.grow * 1.5 - i * 0.09), k = 0.88 * rh * kk * S0, m = [(pxs.x - p.x) / S0, (pxs.y - p.y) / S0, (py.x - p.x) / S0, (py.y - p.y) / S0, p.x, p.y];
-      glass += `<g transform="matrix(${m.map((v) => +v.toFixed(4)).join(" ")})">${handprint(0, 0, k, g, 31 + i * 7, side, { ang, halo: 1 })}</g>`;
+      glass += `<g transform="matrix(${m.map((v) => +v.toFixed(4)).join(" ")})">${handprint(0, 0, k, g, 31 + i * 7, side, { ang, halo: 0 })}</g>`;
     }
   }
   if (o.fog && (o.fog.a ?? 0) > 0.01) { const fg = o.fog, p = P([X + 0.3, fg.x, fg.h]); if (p.z > 20) glass += lightBlobs(p.x, p.y, [fg.r * p.s, fg.r * p.s * 0.72, fg.r * p.s * 0.45], E.breath, [0.34 * fg.a, 0.3 * fg.a, 0.3 * fg.a], 13); }
