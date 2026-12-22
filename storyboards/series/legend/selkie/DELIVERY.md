@@ -23,7 +23,7 @@ the empty skin on the washing line between a nightgown and two socks, the title 
   eyes in it, Mom under water, the hide pouring out of the roof, two short moves, the hammer, the first drop.
 - Night colours: hair, gown, skin and hide had turned the same lavender; they keep their own colours now.
 - A second look at every arm, leg and hand the check had waved through as "meant" (after Jonny's note on Teke Teke): 18 shots repaired, among them
-  Dad falling through the bed (now flat on the floor beside it), a second arm at the tub, the hammer cut by the edge, closed fists on cheeks.
+  Dad falling through the bed (now flat on the floor beside it), her far arm at the tub, the hammer cut by the edge, closed fists on cheeks.
 - Captions break where a thought ends. Shot 4 got an inner cut (it stood 3.6 s in the first 10 s).
 
 ## Left over (named, not hidden)
