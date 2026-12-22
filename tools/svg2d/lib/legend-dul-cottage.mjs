@@ -12,6 +12,7 @@
 //      candleGlow 0..1 (default 0) + candleAt { x, y } px (default the DOOR spot of key-I1)      fire 0..1 strength (default 1)      embers 0..1 (1 = the fire has burnt low)
 //      headLight [{ x, y, r, a = 1 }]  his cold light in px: soft pool on walls and floor, a cold catch light on every plate, cup, brass and pane near it (also greens the beads)
 //      passing { u 0..1, a }  CLOCKW: his light slides past outside from right (0) to left (1): glows behind the panes, lights one bead after the other, the bars' light wanders over wall and clock
+//      floor true (DOOR only): draws the flagstones under the north wall, for a camera wider than the solved one (shot 12)
 //      lone true  the one bead that still hangs in the window      fog { x, y, r, a } px  breath on the pane
 //      coatOnPeg (default true)  the Sunday coat on the south wall (OVER, KWALL)      plateRock -1..1 (HEARTH plate tips, deg x 9)      clothU 0..1 (the hem lifts and blows) + clothPull 0..1 (UNDER: 0 = the hem still up, 1 = pulled down)
 //      chairRock deg (back = minus)      cup true  Grandma's K cup stands on the hearth stone      quiltU 0..1 (pulled up)      skip ["table", "chair", "bowl", "rack", "shelf", "coat", "cross"]
@@ -97,7 +98,7 @@ function windowIn(X, o) {
   const p = X.pr(N0(mx - 5, W.h0 + 5)); X.shiny.push({ x: p[0], y: p[1], r: 5 * X.sAt(N0(mx, mh)), w: 4, pane: true }); return s;
 }
 function passLight(X, o) {      // the panes' light wanders over the wall and over the clock, the bars stay dark
-  const p = o.passing; if (!p || p.a < 0.01) return ""; const W = DP.WINDOW, sh = lerp(-34, 46, p.u), sk = lerp(-10, 12, p.u); let d = ""; for (const [a, b] of [[0, 0.46], [0.54, 1]]) for (const [c, e] of [[0, 0.46], [0.54, 1]]) { const q = (u, v) => N0(lerp(W.x0, W.x1, u) + 8 + sh + sk * v, lerp(W.h0 - 26, W.h1 - 16, v)); d += X.pd([q(a, c), q(b, c), q(b, e), q(a, e)]); } return `<g style="mix-blend-mode:screen">${fill(d, E.glow, 0.2 * p.a)}</g>`;
+  const p = o.passing; if (!p || p.a < 0.01) return ""; const W = DP.WINDOW, sh = lerp(-34, 46, p.u), sk = lerp(-10, 12, p.u); let d = ""; for (const [a, b] of [[0, 0.46], [0.54, 1]]) for (const [c, e] of [[0, 0.46], [0.54, 1]]) { const q = (u, v) => N0(lerp(W.x0, W.x1, u) + 8 + sh + sk * v, lerp(W.h0 - 26, W.h1 - 16, v)); d += X.pd([q(a, c), q(b, c), q(b, e), q(a, e)]); } const f = DU.uid("pf"), sd = 0.9 * X.sAt(N0(170, 176)); return `<filter id="${f}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${r1(sd)}"/></filter><g style="mix-blend-mode:screen" filter="url(#${f})">${fill(d, E.glow, 0.26 * p.a)}</g>`;   // soft edges (SA)
 }
 // ---------------------------------------------------------------- shelves
 function longShelf(X, o) {
@@ -291,7 +292,7 @@ export function cottage(view, t = 0, o = {}) {
     if (dH && up > 0.01) { const q = { ...rn, box, near: rn.near ?? (view === "DOOR" ? 21 : 13), n: o.rain?.n ?? (view === "DOOR" ? 72 : 34) }; out += DY.nightBox(X, dH, { hz: lerp(box[1], box[3], 0.84), box, seed: 3 }) + clip(dH, rain({ ...q, layer: "far" })); outFront += clip(dH, rain({ ...q, layer: "mid" }) + rain({ ...q, layer: "near" })); }
     const [w0, w1] = windowOut(X, o, rn); out += w0; outFront += w1;
     const lights = view === "DOOR" ? [{ u: cU, v: cV, r: 40, a: cg }, { u: 150, v: 96, r: 54, a: 0.75 * warm }] : view === "ROOM" ? [{ u: 128, v: 118, r: 62, a: 0.95 * warm }] : [{ u: 146, v: 118, r: 46, a: 0.95 * warm }];
-    back = (view === "ROOM" ? roof(X) : "") + northWall(X, o, lights); if (view === "DOOR") { const k = X.shiny.length; front = table(X, o); front += catchLights(X, o, k); X.shiny.length = k; }
+    back = (view === "ROOM" ? roof(X) : "") + northWall(X, o, lights); if (view === "DOOR" && o.floor) back += floor(X, o, []); if (view === "DOOR") { const k = X.shiny.length; front = table(X, o); front += catchLights(X, o, k); X.shiny.length = k; }
   } else if (view === "OVER") {
     back = floor(X, o, [{ u: 150, v: 170, r: 70, a: warm }]) + southWall(X, o, [{ u: 150, v: 98, r: 52, a: warm }]) + rug(X); mid = bedMid(X, o) + chair(X, o) + table(X, o);
   } else if (view === "KWALL") { back = southWall(X, o, [{ u: 178, v: 104, r: 34, a: 0.9 * warm }]) + bedMid(X, o); }
