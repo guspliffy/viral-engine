@@ -28,7 +28,7 @@ export function ingaCol(wet = 0) {
 // ---------- curves: Catmull-Rom with real corners ----------
 export function curve(pts, corners = [], closed = true, ten = 1) {
   const N = pts.length, C = new Set(corners), at = (i) => pts[(i + N) % N];
-  let d = `M${R1(pts[0][0])},${R1(pts[0][1])}`;
+  let X = R1(pts[0][0]), Y = R1(pts[0][1]), d = `M${X},${Y}`; const g = (v) => { const q = String(R1(v)).replace(/^(-?)0\./, "$1."); return q === "-0" ? " 0" : q[0] === "-" ? q : " " + q; };   // relative numbers: a quarter lighter
   const tan = (i, side) => {
     const open = !closed && (i === 0 || i === N - 1);
     if (C.has(i) || open) { const j = i + side, q = at(j), z = at(i), n2 = at(j + side), c = [(q[0] - z[0]) * side, (q[1] - z[1]) * side]; if (C.has((j + N) % N) || (!closed && (j <= 0 || j >= N - 1))) return c; const m = [(n2[0] - z[0]) / 2 * side, (n2[1] - z[1]) / 2 * side]; return [c[0] * 1.5 - m[0] * .5, c[1] * 1.5 - m[1] * .5]; }
@@ -37,7 +37,7 @@ export function curve(pts, corners = [], closed = true, ten = 1) {
   for (let i = 0; i < (closed ? N : N - 1); i++) {
     const p = at(i), q = at(i + 1), j = (i + 1) % N, a = tan(i, 1), b = tan(j, -1), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const cap = (v) => { const l = Math.hypot(v[0], v[1]) || 1, s = Math.min(1, L * 1.25 / l) * ten / 3; return [v[0] * s, v[1] * s]; }, A = cap(a), B = cap(b);
-    d += `C${R1(p[0] + A[0])},${R1(p[1] + A[1])} ${R1(q[0] - B[0])},${R1(q[1] - B[1])} ${R1(q[0])},${R1(q[1])}`;
+const ex = R1(q[0]), ey = R1(q[1]); d += "c" + (g(p[0] + A[0] - X) + g(p[1] + A[1] - Y) + g(q[0] - B[0] - X) + g(q[1] - B[1] - Y) + g(ex - X) + g(ey - Y)).trimStart(); X = ex; Y = ey;
   }
   return d + (closed ? "Z" : "");
 }
@@ -124,7 +124,7 @@ export const INGA_EXPR = {
   kissed: { open: 0, low: .3, bi: .01, bo: -.01, ms: .75, mw: .74, bl: .9 }, watch: { open: 1.12, low: -.02, bi: .012, bo: -.008, ba: .004, ms: -.12, mw: .6, iris: .97 },
   uneasy: { open: 1.05, bi: .022, bo: -.022, ba: .0, bk: .6, ms: -.45, mw: .66, press: .4, bl: .4 }, sad: { open: .8, low: .12, bi: .026, bo: -.032, ba: -.004, bk: .4, ms: -.75, mw: .7, ly: .15 },
   brave: { open: 1, low: .04, bi: -.024, bo: -.004, ba: -.012, bk: .6, ms: .15, mw: .7, press: .9 }, guilty: { open: .66, low: .05, ly: .6, lx: -.2, bi: .024, bo: -.028, bk: .4, ms: -.55, mw: .62, press: .6, bl: .8 },
-  count: { open: .84, ly: .3, bi: .006, bo: 0, ms: .2, mw: .58 }, amazed: { open: 1.26, low: -.06, bi: .034, bo: .026, ba: .04, mo: .066, mr: .9, mw: .56, ms: 0 },
+  count: { open: .6, ly: .55, bi: .006, bo: 0, ms: .2, mw: .58 }, amazed: { open: 1.26, low: -.06, bi: .034, bo: .026, ba: .04, mo: .066, mr: .9, mw: .56, ms: 0 },
   gasp: { open: .74, low: .3, bi: .024, bo: .01, ba: .024, mo: .13, sq: .15, mw: 1.12, ms: 1, bl: 1 }, scared: { open: 1.27, low: -.1, bi: .042, bo: -.012, ba: .02, bk: .7, mo: .036, mw: .7, ms: -.75, iris: .85, bl: .2 },
   stare: { open: 1.36, low: -.13, bi: .036, bo: .016, ba: .034, bk: .3, mo: .052, mr: .85, mw: .46, ms: -.1, iris: .8, bl: .1 }, tearful: { open: .92, low: .14, bi: .036, bo: -.03, ba: .004, bk: .6, ms: -.75, mw: .68, press: .3, tear: .75, bl: .8 },
   decide: { open: .94, low: .08, bi: -.036, bo: .004, ba: -.016, bk: 1, ms: -.15, mw: .7, press: 1, tear: .22, bl: .65 }, hope: { open: 1.13, bi: .034, bo: -.004, ba: .02, bk: .2, mo: .02, mw: .72, ms: .55, bl: .75 },
@@ -183,7 +183,7 @@ function head(o, G) {
     let f = fillP(curve(K("shade").map((p) => P(p, .08))), C.skinS, (o.shade ?? .5) * (1 - .55 * (1 - side0)));
     f += `<g transform="translate(0,${R1(.024 * k)})">${fillP(hD, C.skinS, .6)}</g>`;                       // the hair's shadow on the forehead and cheek
     if (!small) f += brush([2, 3, 4, 5].map((i) => P([sk[i][0] - .018, sk[i][1]], skz[i])), [.1, .8, 1, .1].map((v) => v * .014 * k * side0), C.skinL, .85);
-    for (const [b, w] of [["blush", 1], ["blushF", 1 - sm(20, 60, a) * .6]]) if (a < 115 && !(b === "blushF" && a > 62)) { const p = Pf(K(b)), rx = G.blushR * k * (b === "blushF" ? w * Math.max(.5, front) : lerp(1, .95, sm(60, 90, a))), ry = G.blushR * k; f += (small ? [[1, .36]] : [[1.3, .17], [.94, .2], [.6, .14]]).map(([z, op]) => fillP(curve(blob(p[0] + (1 - z) * .02 * k, p[1] + (z - 1) * .02 * k, rx * z * 1.06, ry * z * .86, seed + z * 3, .1, 8)), C.blush, Math.min(1, X.bl * op * 1.35))).join(""); }
+    for (const [b, w] of [["blush", 1], ["blushF", 1 - sm(20, 60, a) * .6]]) if (a < 115 && !(b === "blushF" && a > 62)) { const p = Pf(K(b)), rx = G.blushR * k * (b === "blushF" ? w * Math.max(.5, front) : lerp(1, .95, sm(60, 90, a))), ry = G.blushR * k; f += (small ? [[1, .36]] : [[1.36, .1], [1.12, .11], [.86, .12], [.56, .1]]).map(([z, op]) => fillP(curve(blob(p[0] + (1 - z) * .02 * k, p[1] + (z - 1) * .02 * k, rx * z * 1.06, ry * z * .86, seed + z * 3, .045, 12)), C.blush, Math.min(1, X.bl * op * 1.35))).join(""); }
     for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) {
       const e = K(key), vis = key === "eyeN" ? a < 112 : a < 58; eyeAt[key] = Pf(e); if (!vis) continue;
       const q = { Pf, k, blink, look: [clamp((o.look?.[0] ?? 0) * s * cr + (o.look?.[1] ?? 0) * sr * s + X.lx * sm(0, 14, a), -1.2, 1.2), clamp((o.look?.[1] ?? 0) * cr - (o.look?.[0] ?? 0) * sr + X.ly, -1.2, 1.2)], s, C, ink, li, small, glint: !o.double, close, a, t, seed, wet };
@@ -308,16 +308,13 @@ function along(pts, n) {   // n + 1 points evenly along a smooth line, with tang
   S.push(pts[m - 1]); const L = [0]; for (let i = 1; i < S.length; i++) L.push(L[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]));
   return (u) => { const q = u * L[L.length - 1]; let i = 1; while (i < S.length - 1 && L[i] < q) i++; const f = (q - L[i - 1]) / ((L[i] - L[i - 1]) || 1), a = S[i - 1], b = S[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: lerp(a[0], b[0], f), y: lerp(a[1], b[1], f), dx: (b[0] - a[0]) / l, dy: (b[1] - a[1]) / l }; };
 }
-export function braid(pts, n, w, k, C, o = {}) {
-  const f = along(pts, n), ink = C.ink ?? INK, lw = Math.max(2.6, .0165 * k), li = Math.max(1.2, .0115 * k), small = k < 190, side = o.side ?? 1; let s = "";
+export function braid(pts, n, w, k, C, o = {}) {   // each strand: one hand-cut lobe (fill + line in one path), a shade on its far side, a light on the near one, the cut where the next strand comes over
+  const f = along(pts, n), ink = C.ink ?? INK, lw = Math.max(2.6, .0165 * k), small = k < 190, side = o.side ?? 1; let s = "", A2 = "", B2 = "";
   for (let i = n - 1; i >= 0; i--) {
     const A = f(i / n), Z = f(Math.min(1, (i + 1.4) / n)), L = Math.hypot(Z.x - A.x, Z.y - A.y) || 1, dx = (Z.x - A.x) / L, dy = (Z.y - A.y) / L, ww = w * (i === 0 ? .94 : lerp(1, .84, i / n)), off = (i % 2 ? 1 : -1) * .1 * side;
-    const T = ([u, v]) => [A.x + dx * u * L - dy * v * ww, A.y + dy * u * L + dx * v * ww], tipP = [1, off];
-    const D = curve([[-.04, 0], [.02, -.3], [.22, -.47], [.5, -.52], [.79, -.35 + off * .5], tipP, [.79, .35 + off * .5], [.5, .52], [.22, .47], [.02, .3]].map(T), [5]);
-    if (small) { s += both(D, C.hair, lw, ink); continue; }
-    s += fillP(D, C.hair) + fillP(curve([[.2, -.46], [.5, -.47], [.78, -.31 + off * .5], [.96, off], [.7, off * .7 - .06], [.4, -.2]].map(T), [3]), C.hairS, .5);                        // T: v < 0 lies on the line's right hand (screen right when it hangs)
-    if (!small) s += brush([[.08, .28], [.24, .395], [.5, .425], [.74, .3]].map(T), [.1, 1, .9, .1].map((v) => v * .016 * k), C.hairL, .95) + brush([[1, off], [.8, off * .7], [.58, off * .3 - .02]].map(T), [1, .8, .1].map((v) => v * li), ink);
-    s += line(D, lw, ink);
+    const T = ([u, v]) => [A.x + dx * u * L - dy * v * ww, A.y + dy * u * L + dx * v * ww];
+    s += both(curve([[-.02, -.1], [.2, -.46], [.5, -.52], [.8, -.34 + off * .5], [1, off], [.8, .34 + off * .5], [.5, .52], [.2, .46], [-.02, .1]].map(T), [4]), C.hair, lw, ink); if (small) continue;
+    s += fillP(curve([[.2, -.4], [.5, -.43], [.8, -.24 + off * .5], [.9, off], [.55, -.14]].map(T), [3]), C.hairS, .55) + line(curve([[.24, .37], [.48, .395], [.7, .31]].map(T), [], false), .012 * k, C.hairL) + line(`M${T([.98, off]).map(R1)}L${T([.62, off * .4]).map(R1)}`, .009 * k, ink);
   }
   return s;
 }
@@ -368,7 +365,7 @@ export function ingaHead(o) {
     const lk = (A, B, op) => fillP(curve(A.concat(B.slice().reverse()).map((p) => P(p, hz0(h, p) * .6)), [0, A.length - 1, A.length, A.length + B.length - 1]), C.hairL, op), st = keyed(INGA.strands[1].k, a), s2 = keyed(INGA.strands[3].k, a);
     if (a < 100 && !small) z += lk([1, 2, 3].map((i) => mid2(st[i], s2[i], .28)), [1, 2, 3].map((i) => mid2(st[i], s2[i], i === 2 ? .62 : .4)), wet > .4 ? .35 : .7);
     return z + h.rim([[hf[21], .02], [hf[22], .02], [hf[23], .02], [hf[0], .02], [hf[1], .02], [hf[2], .02]], C.hairL, .015, .021) + h.rim([[hf[0], .02], [hf[1], .02], [hf[2], .02], [hf[3], .02], [hf[3], .02], [hf[4], .02]], C.hairL, .013, .02);
-  })()) + (a > 100 ? clip(h.hD, h.fine(INGA.strands) + h.strand(INGA.strands)) : h.fine(INGA.strands) + h.strand(INGA.strands)) + hemLine(h, 5, 19, [8, 9, 10, 11, 13, 14, 15, 16]) + wisps((j) => j < 4);
+  })()) + (a > 100 ? clip(h.hD, h.fine(INGA.strands) + h.strand(INGA.strands)) : h.fine(INGA.strands) + h.strand(INGA.strands)) + hemLine(h, 5, 19, [8, 9, 10, 11, 13, 14, 15, 16]) + ((o.pitch ?? 0) > 5 && a < 60 ? line(curve([8, 9, 10, 11, 0, 1, 2, 3, 4].map((i) => h.cap[i]), [], false), lw, ink) : "") + wisps((j) => j < 4);
   let light = ""; if (o.rim && o.rim.a > 0) { const d = o.rim.side ?? 1, w = Math.max(3.5, .011 * k), run = (Q, inn) => { const G2 = []; let g = []; for (const q of Q) { if ((q[0] - o.x) * d > .2 * k) g.push(q); else if (g.length) { G2.push(g); g = []; } } if (g.length) G2.push(g); return G2.filter((g) => g.length > 1).map((g) => brush(g.map((q) => [q[0] - d * inn, q[1] + inn * .25]), g.map((_, i) => (i === 0 || i === g.length - 1 ? .2 : 1 - .25 * (i % 2)) * w), o.rim.col ?? LD.E.rim, o.rim.a)).join(""); }; light = run([5, 4, 3, 2, 1].map((i) => h.cap[i]), lw * .75 + w * .5) + run([11, 10, 9, 8, 7].map((i) => h.cap[i]), lw * .75 + w * .5) + (h.showSkin && d * s > 0 ? run([2, 3, 4, 5, 6, 7, 8, 9].map((i) => h.skP[i]), lw * .75 + w * .5) : ""); }
   const front = fillP(h.capD, mix(mix(C.hairS, INK, .12), C.hair, Math.max(sm(126, 134, a), sm(3, 12, o.pitch ?? 0)))) + line(h.capD, lw, ink) + ((o.pitch ?? 0) > 5 && a < 60 ? crownTop(h, s > 0 ? 14 : 10) : "") + wisps((j) => j > 3) + (over ? "" : far + near) + h.ear("earF", true) + h.ear("ear", false) + h.face + hair + (over ? far + near : "") + light;
   return { back, front, at: h.at };
