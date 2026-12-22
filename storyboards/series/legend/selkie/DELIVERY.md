@@ -44,11 +44,11 @@ the empty skin on the washing line between a nightgown and two socks, the title 
 | Shots, coded by two designers | $35 | ~$13.5 |
 | Film check + the one fix pass + the limb repairs | $23 | ~$9 |
 | Render, delivery | $5 | ~$4 |
-| **Build thread** | $88 | **about $64** |
-| **Total** | | **about $69** |
+| **Build thread** | $88 | **about $65** |
+| **Total** | | **about $70** |
 
 Design over target: everything in the film is new (three people, one creature in five states, two sets).
-Time: build order 20:16 -> delivery ~22:55 Berlin, with 28 minutes of usage limit in between.
+Time: build order 20:16 -> delivery ~23:05 Berlin, with 28 minutes of usage limit in between.
 
 ## Gates
 - limbgate PASS (96 findings, each looked at again in the picture after the repairs), framecheck PASS (984 samples), opening check PASS, length ok. -14.3 LUFS, true peak -1.7 dB.
