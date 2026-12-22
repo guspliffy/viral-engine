@@ -1,0 +1,104 @@
+{
+ "_about": "voice design round for The Red Envelope",
+ "tempo": 1.0,
+ "voices": {
+  "J": {
+   "ref": null,
+   "style": "A real young man of twenty-four, warm natural medium-low voice, sincere and a little nervous, close clean studio recording, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "L": {
+   "ref": null,
+   "style": "A real young woman of twenty-three, warm bright natural voice, friendly and lively, close clean studio recording, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": null,
+   "style": "A real mother of fifty, warm mature voice, slightly low and tender, full of feeling, close clean studio recording, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": null,
+   "style": "A real young woman of twenty, very sweet, calm, high clear voice, slow and polite, strangely even, close clean studio recording, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "J",
+   "I walked home by the old lane tonight. I only wanted to see you, and to ask you something.",
+   ""
+  ],
+  [
+   "L102",
+   "J",
+   "I walked home by the old lane tonight. I only wanted to see you, and to ask you something.",
+   ""
+  ],
+  [
+   "L103",
+   "J",
+   "I walked home by the old lane tonight. I only wanted to see you, and to ask you something.",
+   ""
+  ],
+  [
+   "L201",
+   "L",
+   "You are late again, but the soup is still warm. Sit down and tell me where you have been.",
+   ""
+  ],
+  [
+   "L202",
+   "L",
+   "You are late again, but the soup is still warm. Sit down and tell me where you have been.",
+   ""
+  ],
+  [
+   "L203",
+   "L",
+   "You are late again, but the soup is still warm. Sit down and tell me where you have been.",
+   ""
+  ],
+  [
+   "L301",
+   "M",
+   "Our daughter was a good girl. Every evening she sat by this door and waited, and we waited with her.",
+   ""
+  ],
+  [
+   "L302",
+   "M",
+   "Our daughter was a good girl. Every evening she sat by this door and waited, and we waited with her.",
+   ""
+  ],
+  [
+   "L303",
+   "M",
+   "Our daughter was a good girl. Every evening she sat by this door and waited, and we waited with her.",
+   ""
+  ],
+  [
+   "L401",
+   "E",
+   "I have waited such a long time for you. Give me your hand, and come home with me tonight.",
+   ""
+  ],
+  [
+   "L402",
+   "E",
+   "I have waited such a long time for you. Give me your hand, and come home with me tonight.",
+   ""
+  ],
+  [
+   "L403",
+   "E",
+   "I have waited such a long time for you. Give me your hand, and come home with me tonight.",
+   ""
+  ]
+ ]
+}
