@@ -1,7 +1,7 @@
-// Computed check of the stock animals' legs, wings and feet: node tools/svg2d/lib/folklore/stock/proof/animals-check.mjs [kind]      (no browser; under a minute a kind: run the kinds side by side)
+// Computed check of the stock animals' legs and feet (wings and heads are not measured: look at strips for those): node tools/svg2d/lib/folklore/stock/proof/animals-check.mjs [kind]      (no browser; under a minute a kind: run the kinds side by side)
 //   SLIDE    a foot on the ground moves over it (cm per frame)          REACH  a leg is stretched past its bones            SINK  a foot goes under the ground
 //   (the limit for POP grows with the speed of the body: a running animal needs fast feet)
-//   POP      a joint or the head jumps in one frame (against the frame before and after)                                    NAN   a broken number in the drawing
+//   POP      a leg joint jumps in one frame (against the frame before and after)                                    NAN   a broken number in the drawing
 import { animal, LOOKS, MOVES } from "../animals/index.mjs";
 import { LIMBS } from "../animals/log.mjs";
 const only = process.argv[2], F = 60; let bad = 0, runs = 0, frames = 0;
