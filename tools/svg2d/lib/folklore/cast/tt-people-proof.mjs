@@ -2,13 +2,27 @@
 import fs from "node:fs"; import { createRequire } from "node:module";
 import * as TT from "../../legend-tt-look.mjs";
 import * as HN from "./tt-hands.mjs";
+import * as HD from "./tt-heads.mjs";
 const require = createRequire(import.meta.url), OUT = "/home/user/viral-engine/out/tt-A2/"; fs.mkdirSync(OUT, { recursive: true });
 const pw = () => { for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) try { return require(p); } catch {} throw new Error("no playwright"); };
 let BR = null; const jobs = [];
 export async function shoot(svg, file, W, H, s = 1) { BR ??= await pw().chromium.launch(); const pg = await BR.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: s }); await pg.setContent(`<body style="margin:0;background:#000">${svg}</body>`); await pg.screenshot({ path: file, type: "jpeg", quality: 88 }); await pg.close(); }
 export const txt = (x, y, s, c = "#fff") => `<text x="${x}" y="${y}" font-size="17" fill="${c}" font-family="sans-serif">${s}</text>`;
 export function save(name, W, H, body, bg) { const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${bg ?? "#5a5f9c"}"/>${TT.defs()}${body}</svg>`; fs.writeFileSync(OUT + name + ".svg", svg); jobs.push([svg, OUT + name + ".jpg", W, H]); console.log(name, W, H, (body.length / 1024).toFixed(0) + " KB"); }
+const FN = { mika: HD.mikaHead, hana: HD.hanaHead, gran: HD.granHead }, TB = { mika: HD.MIKA_EXPR, hana: HD.HANA_EXPR, gran: HD.GRAN_EXPR };
+const nk = (h, k, c) => { const [x, y] = h.at.neckTop; return `<path d="M${x - .13 * k},${y - .1 * k}L${x - .14 * k},${y + .3 * k}L${x + .14 * k},${y + .3 * k}L${x + .13 * k},${y - .1 * k}Z" fill="${c}" stroke="${TT.E.ink}" stroke-width="${.02 * k}"/>`; };
+const one = (who, o) => { const h = FN[who](o); return h.back + nk(h, o.k, HN.skin(who, o.stage).s) + h.front; };
+const grid = (name, who, L, W, cols, k, dx, dy, o = {}) => { let b = ""; L.forEach(([q, lab], i) => { const x = dx / 2 + (i % cols) * dx, y = dy * .42 + Math.floor(i / cols) * dy; b += one(who, { x, y, k, yaw: 16, ...o, ...q }) + txt(x - dx / 2 + 8, y - dy * .42 + 18, lab); }); save(name, W, Math.ceil(L.length / cols) * dy, b); };
+const LOOK = { idea: [1, .1], watch: [-.7, 0], listen: [.4, .6] };
+const IMG = (f, x, y, w, h) => { const p = "/home/user/viral-engine/storyboards/series/legend/teke-teke/design/ref/" + f; return `<image href="data:image/jpeg;base64,${fs.readFileSync(p).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`; };
 const S = {
+  stages: () => { let b = ""; [[1, "smile"], [1.5, "kindSmile"], [2, "kindSmile"], [3, "kindSmile"]].forEach(([st, e], i) => { b += one("hana", { x: 150 + i * 300, y: 180, k: 280, yaw: -14, expr: e, stage: st, roll: i === 3 ? -14 : 0 }) + txt(20 + i * 300, 20, "stage " + st); });
+    b += IMG("crop-hana3.jpg", 0, 480, 640, 282); [["sad", 3], ["wait", 2.5]].forEach(([e, st], i) => { b += one("hana", { x: 780 + i * 280, y: 640, k: 240, yaw: 20 - i * 40, expr: e, stage: st }); }); save("stages", 1200, 860, b, "#2a2c60"); },
+  mika: () => grid("x-mika", "mika", Object.keys(HD.MIKA_EXPR).map((e) => [{ expr: e, look: LOOK[e], tear: ["joycry", "broken", "cry"].includes(e) ? .8 : 0 }, e]), 1200, 5, 210, 240, 290),
+  hana: () => grid("x-hana", "hana", Object.keys(HD.HANA_EXPR).map((e) => [{ expr: e, look: LOOK[e], yaw: -20 }, e]), 1200, 5, 200, 240, 320),
+  gran: () => grid("x-gran", "gran", Object.keys(HD.GRAN_EXPR).map((e) => [{ expr: e, yaw: 28 }, e]), 1200, 3, 300, 400, 400),
+  yaws: () => { const Y = [-90, -55, -35, -15, 0, 15, 35, 55, 90, 135, 180]; let b = ""; ["mika", "hana", "gran"].forEach((w, j) => Y.forEach((y, i) => { b += one(w, { x: 58 + i * 108, y: 80 + j * 165, k: 94, yaw: y }) + txt(20 + i * 108, 18 + j * 165, y); })); save("yaws", 1200, 500, b); },
+  big: () => { let b = one("mika", { x: 300, y: 320, k: 480, yaw: 14, expr: "idea", look: [1, .1] }) + one("hana", { x: 890, y: 320, k: 480, yaw: -18, expr: "smile" }); save("big", 1200, 720, b); },
   hands: () => { let b = ""; const N = Object.keys(HN.HANDS); N.forEach((p, i) => { const x = 40 + (i % 7) * 165, y = 80 + Math.floor(i / 7) * 150; b += HN.hand(p, { x, y, k: 200, who: "mika", ang: 0 }).svg + HN.hand(p, { x, y: y + 330, k: 200, who: "mika", glove: true }).svg + txt(x - 20, y - 60, p); });
     [1, 1.5, 2, 3].forEach((st, i) => { b += HN.hand("open", { x: 50 + i * 150, y: 770, k: 200, who: "hana", stage: st }).svg; }); b += HN.hand("palmUp", { x: 660, y: 770, k: 200, who: "gran" }).svg;
     const A = [["coat", "mika", [120, 900], [140, 1200], "rest"], ["coat", "mika", [330, 920], [470, 1010], "point"], ["knit", "mika", [560, 900], [700, 1080], "holdEdge"], ["jacket", "gran", [820, 900], [900, 1120], "palmUp"], ["coat", "hana", [1010, 900], [1080, 1040], "flat"]];
