@@ -88,7 +88,7 @@ export function hall(view, X, t, o) {
   const w = scene(XW, o, key), [gx0, gy0] = sc(w.gl[0], w.gl[1]), [gx1, gy1] = sc(w.gl[2], w.gl[3]), g = R(gx0, gy0, gx1, gy1); let ed = "";
   if (o.glass) ed = clip(g, `<g transform="translate(${r1(qx)} 0)">${o.glass}</g>`, ` opacity="${r2(o.glassA ?? 0.86)}"`);
   Object.assign(X.at, { glass: { x0: gx0, y0: gy0, x1: gx1, y1: gy1, tint: K.glassD, leaves: leaves.map(([a, b]) => ({ x0: sc(a + ST, 0)[0], x1: sc(b - ST, 0)[0] })) }, bolt: sc(MID + 6, 700), gap: { x0: sc(D.x0, 0)[0], x1: sc(D.x1, 0)[0], y: sc(0, D.y1)[1] }, floor: sc(540, FL + 48), door: { x0: sc(D.x0, 0)[0], x1: sc(D.x1, 0)[0], y0: sc(0, D.y0)[1], y1: sc(0, D.y1)[1] }, shoes: sc(552, 1312), bag: sc(150, 1560), bulb: sc(300, 150), phone: sc(1052, 612) });
-  const c = [(gx0 + gx1) / 2, 900], light = fill(R(-120, -120, 1200, 2040), radial(X, clamp(c[0], 250, 830), c[1], 800, 1240, [[0, "#0c0a26", 0], [0.46, "#0c0a26", 0], [1, "#0c0a26", 0.6]]));
+  const c = [(gx0 + gx1) / 2, 900], light = fill(R(-120, -120, 1200, 2040), radial(X, clamp(c[0], 250, 830), c[1], 800, 1240, [[0, "#0c0a26", 0], [0.4, "#0c0a26", 0], [1, "#0c0a26", key === "BOLT_a" ? 0.78 : 0.62]]));
   return { back: G(w.a) + ed + G(w.b), mid: "", front: "", light, rim: { x: clamp(c[0], 0, 1080), y: 800, col: E.rimSnow, a: 0.8 } };
 }
 // BOLT b: close on the floor: the door's foot, the dark gap under it, stone. The sheet and the socks go between back and front
@@ -107,5 +107,5 @@ function floorGap(X, t, o) {
   // one small wooden clog of a pair, tipped over, at the right
   const V2 = (u, v) => [905 + u * 120, 1690 + v * 120], sh = S([V2(-0.9, 0.04), V2(-0.5, -0.36), V2(0.5, -0.5), V2(1, -0.16), V2(0.62, 0.2), V2(-0.4, 0.36)], true, 0.5), th = S([V2(-0.9, 0.04), V2(-0.4, 0.36), V2(0.62, 0.2), V2(1, -0.16), V2(1, 0.06), V2(0.62, 0.44), V2(-0.4, 0.6), V2(-0.88, 0.26)], true, 0.35), sp = `M${V2(-0.44, 0.24).map(r1)}Q${V2(-0.3, -0.36).map(r1)} ${V2(0.5, -0.16).map(r1)}M${V2(-0.1, -0.4).map(r1)}Q${V2(-0.2, -0.5).map(r1)} ${V2(0.5, -0.16).map(r1)}`; s += fill(blob(920, 1762, 150, 30, 4), INK, 0.4) + fill(th, K.woodD) + ink(X, th, 7) + fill(sh, K.woodL) + ink(X, sh, 7, 3) + line(X, sp, INK, 26) + line(X, sp, K.wool, 17);
   Object.assign(X.at, { gap: { x0: -20, x1: 1100, y }, glass: { x0: -20, y0: -20, x1: 1100, y1: 660, tint: K.glassD }, floor: [540, 1300], sheetEnd: [430, 1330] });
-  return { back: s, mid: "", front: "", light: fill(R(-120, -120, 1200, 2040), radial(X, 540, 900, 820, 1200, [[0, "#0c0a26", 0], [0.5, "#0c0a26", 0], [1, "#0c0a26", 0.6]])), rim: { x: 540, y: 300, col: E.rimSnow, a: 0.8 } };
+  return { back: s, mid: "", front: "", light: fill(R(-120, -120, 1200, 2040), radial(X, 540, 900, 820, 1200, [[0, "#0c0a26", 0], [0.34, "#0c0a26", 0], [1, "#0c0a26", 0.74]])), rim: { x: 540, y: 300, col: E.rimSnow, a: 0.8 } };
 }

@@ -3,7 +3,7 @@
 //   import * as TH from "./legend-tt-home.mjs";
 //   per frame: TT.resetIds(); TT.mood("hall" | "room" | "under") FIRST; const S = TH.home("ROOM", t, { frame: "a" });
 //   draw order:  S.back -> people -> S.mid -> hands, scarf, props ON the table -> S.front -> S.light -> TT.grade() TT.vignette() TT.grain(). A camera move = ONE <g transform="${TP.cam(...)}"> round all of it (everything is drawn 100 px past the frame; zoom >= 1, drift <= 60 px).
-//   returns { back, mid, front, light, at, rim }     at.<name> = screen anchors (table below), also at(name) as S.pt(name)     rim = { x, y, col, a }: where the main light stands; TH.rimFrom(view, x, o) -> { side: -1 | 1, col, a } ready for a head at screen x
+//   returns { back, mid, front, light, at, rim }     at.<name> = screen anchors (table below), S.pt(name) = the same or null     rim = { x, y, col, a }: where the main light stands; TH.rimFrom(view, x, o) -> { side: -1 | 1, col, a } ready for a head at screen x
 //   VIEWS (o.frame picks the framing)          who goes where
 //     HALL | HALL2 "a" (Grandma) "b" (Mika) | DOOR | BOLT "a" (at the door) "b" (floor)    everything is in back; people after it. HALL mood
 //     ROOM | TWO | SHADOW | ALONE "mika" "hana" | CLIMB "a" (over the table)               people sit BEHIND the table: after back, before mid. Somebody ON the table (31) after mid. ROOM mood
@@ -26,11 +26,12 @@ import { under } from "./legend-tt-home-under.mjs";
 import { room, tableLayers, onTable, knitting, TABLES, THINGS, BULGE, keyOf } from "./legend-tt-home-room.mjs";
 import { hall } from "./legend-tt-home-hall.mjs";
 export const VIEW_NAMES = ["HALL", "HALL2", "DOOR", "BOLT", "ROOM", "TWO", "ALONE", "SHADOW", "CLIMB", "WALL", "UNDER"];
+const rd = (v) => (typeof v === "number" ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.map(rd) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, rd(q)])) : v), tidy = (at) => Object.assign(at, rd(at));
 const px = (t = 0) => ({ s: 1, t, at: {}, defs: { s: "" } });
 export function home(view, t = 0, o = {}) {
   if (!VIEW_NAMES.includes(view)) throw new Error(`tt home: no view "${view}" (have ${VIEW_NAMES.join(", ")})`);
   const X = px(t), r = view === "UNDER" ? under(X, t, o) : /HALL|DOOR|BOLT/.test(view) ? hall(view, X, t, o) : room(view, X, t, o);
-  return { ...r, back: `<defs>${X.defs.s}</defs>` + r.back, at: X.at, pt: (name) => X.at[name] ?? null };
+  return { ...r, back: `<defs>${X.defs.s}</defs>` + r.back, at: tidy(X.at), pt: (name) => X.at[name] ?? null };
 }
 export function table(view, t = 0, o = {}) { const X = px(t), k = keyOf(view, o), T = TABLES[k]; if (!T) throw new Error(`tt home: no table in ${view}`); const L = tableLayers(X, T, { bulgeX: BULGE[k], ...o }), things = onTable(X, T, { ...THINGS[k], ...o }, L.f); return { quiltBack: L.quiltBack, top: L.top, quiltFront: L.quiltFront, things, defs: `<defs>${X.defs.s}</defs>`, at: X.at }; }
 export const tangerine = (o) => tangerine_({ s: 1, t: 0 }, o);
