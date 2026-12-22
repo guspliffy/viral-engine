@@ -14,7 +14,7 @@
 export const W = 1080, H = 1920;
 export const STONE = { x: 914, y: 690, w: 215, h: 240 };
 export const VIEWS = {
-  SIDE: { set: "yard", shots: "1", mood: "tender", what: "key-I1 = frame 0", at: { t: { x: 417, y: 784, k: 545, yaw: 90, roll: 37 }, r: { x: 711, y: 1110, k: 440, yaw: -90, roll: 39 }, palm: { x: 395, y: 1010 }, mouth: { x: 440, y: 1006 }, tear: { x: 543, y: 1038 }, moon: { x: 842, y: 214, r: 171 }, stone: STONE, church: { x: 799, y: 400 }, mound: 1406 } },
+  SIDE: { set: "yard", shots: "1", mood: "tender", what: "key-I1 = frame 0", at: { t: { x: 417, y: 784, k: 545, yaw: 90, roll: 37 }, r: { x: 761, y: 1150, k: 440, yaw: -90, roll: 39 }, palm: { x: 395, y: 1010 }, mouth: { x: 440, y: 1006 }, tear: { x: 543, y: 1038 }, moon: { x: 842, y: 214, r: 171 }, stone: STONE, church: { x: 799, y: 400 }, mound: 1406 } },
   TOP: { set: "yard", shots: "2, 3A, 17", mood: "tender (17: cold)", what: "straight down on her face in the split turf: grass blades and crumbs of earth in a ring round it, hair spread; her face fills the frame", at: { r: { x: 540, y: 1010, k: 760, yaw: 0, roll: -5 }, cheek: { x: 705, y: 1110 }, crack: { x: 860, y: 1330 } } },
   HANDIN: { set: "yard", shots: "3B", mood: "tender", what: "down in the dark earth: her other hand lies folded on the white dress, big; a drop falls on it and through it; roots, a pebble, wet earth round her", at: { hand: { x: 540, y: 1060, w: 470 } } },
   TWO: { set: "yard", shots: "4", mood: "tender", what: "SIDE, closer: both faces and eyes", at: { t: { x: 320, y: 800, k: 560, yaw: 82, roll: 18 }, r: { x: 790, y: 1160, k: 530, yaw: -58, roll: 30 }, moon: { x: 900, y: 170, r: 190 }, stone: { x: 1000, y: 700, w: 270, h: 300 } } },
