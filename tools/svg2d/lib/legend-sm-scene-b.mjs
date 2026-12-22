@@ -10,7 +10,8 @@ import * as SP from "./legend-sm-plan.mjs";
 import * as SR from "./legend-sm-room.mjs";
 import * as SK from "./legend-sm-sack.mjs";
 import * as NS from "./legend-sm-nest.mjs";
-import { sandHead, sandBody, sandHand, sandStream } from "./folklore/cast/sandman.mjs";
+import { himFrame, emilFrame, edgeFrame } from "./legend-sm-scene-a.mjs";
+import { sandBody, POSES } from "./folklore/cast/sandman.mjs";
 import { minaHead, emilHead, motherHead, blinkAt } from "./folklore/cast/sm-heads.mjs";
 import { kidHand, kidArm, kidBody, duoForeheads, motherBody, motherHand, motherShadow } from "./folklore/cast/sm-bodies.mjs";
 const { M, E, clamp, lerp, hash, mix } = SM;
@@ -27,7 +28,7 @@ const shell = (z, at, dx, dy, body) => (z === 1 && !dx && !dy ? body : `<g trans
 const V = (v, w) => { const [x, y, k] = SP.VIEWS[v].people[w]; return { x, y, k }; };
 // ---------- one child: body + head in the right order
 const HEAD = { mina: minaHead, emil: emilHead };
-function kid(who, pose, st, h = {}) { const b = kidBody(who, pose, st), q = HEAD[who]({ ...b.at.headAt, seed: who === "mina" ? 2 : 3, t: st.t, ...h }); return { svg: q.back + b.back + b.front + q.front, hands: b.handsUnder + b.hands, under: b.handsUnder, over: b.hands, at: q.at, b }; }
+function kid(who, pose, st, h = {}) { const b = kidBody(who, pose, st), q = HEAD[who]({ ...b.at.headAt, seed: who === "mina" ? 2 : 5, t: st.t, ...h }); return { svg: q.back + b.back + b.front + q.front, hands: b.handsUnder + b.hands, under: b.handsUnder, over: b.hands, at: q.at, b }; }
 
 // ============================== inside the sack (17A, 21A) ==============================
 const SACK = (st) => SK.sackInside(st).svg + (st.black > 0 ? `<rect x="-130" y="-130" width="1340" height="2180" fill="${E.pupil}" opacity="${st.black.toFixed(2)}"/>` : "");
@@ -54,11 +55,32 @@ function S31(t, x) { const s = x.s;
   const b = t - x.f0;
   return NS.nestView({ t, turn: [(b - 1.25) / 0.45, (b - 0.7) / 0.45, (b - 1.0) / 0.45].map((v) => clamp(v)), song: 1 - seg(b, 0.45, 0.52), others: 0.5 * seg(b, 2.3, 2.5), lean: clamp((b - 1.75) / 0.6), beak: ease((b - 2.35) / 0.55), into: clamp((b - 3.1) / 0.42) }).svg; }
 
+// ============================== the bed's edge: her arm and his sack (16, 22) ==============================
+// Mina lies on the pillow upper left; the arm comes up out of the quilt (drawn under it, and once more over it right of the elbow), over the edge and down to the sack's neck.
+const EQ = (t) => ({ breath: 0.5 + 0.5 * wave(t, 0.29), pulled: 0.45 });
+function BEDARM(st) { const t = st.t, R = SR.room("EDGE", { t, quilt: EQ(t) }), m = kid("mina", "tucked", { x: 200, y: 500, k: 330, t }, { rim: "right", lids: 1, ...st.mina });
+  const a = st.arm, A = kidArm({ who: "mina", k: 370, from: a.from ?? [250, 830], elbow: a.elbow, to: a.to, pose: a.pose, blend: a.blend, ang: a.ang, side: a.side ?? 1, size: 1.12, wiggle: a.wiggle, t, owner: "mina.R" }), id = SM.uid("c"), arm = A.under + (a.held ? a.held(A.at) : "") + A.over;
+  // where the sleeve comes out: a cut square to the arm, inked, as the quilt's edge lying on it
+  const P = [a.from ?? [250, 830], a.elbow, a.to], cx = a.cut ?? 440, i = cx < a.elbow[0] ? 0 : 1, dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], l = Math.hypot(dx, dy) || 1, v = dx > 20 ? clamp((cx - P[i][0]) / dx) : 1, c = [P[i][0] + dx * v, P[i][1] + dy * v], q = (u, w) => { const e = [dx / l * u - dy / l * w, dy / l * u + dx / l * w]; return `${SM.n(c[0] + e[0])} ${SM.n(c[1] + e[1])}`; };
+  const cl = `<clipPath id="${id}"><path d="M${q(-12, -78)}Q${q(16, 0)} ${q(-6, 78)}L${q(-6, 1400)}L${q(1400, 1400)}L${q(1400, -1400)}L${q(-12, -1400)}Z"/><rect x="${SM.n(cx + 40)}" y="-200" width="1400" height="2300"/></clipPath>`, hem = c[0] > cx - 60 && dx > 20 ? `<path d="M${q(-9, -67)}Q${q(15, 0)} ${q(-4, 67)}" fill="none" stroke="${E.ink}" stroke-width="7" stroke-linecap="round"/>` : "", top = cl + `<g clip-path="url(#${id})">${arm}</g>` + hem;
+  const mc = SM.uid("c");
+  return { bed: `<clipPath id="${mc}"><rect x="-140" y="-140" width="1360" height="960"/></clipPath><g clip-path="url(#${mc})">${m.svg}</g>` + arm + R.front, arm: top, at: A.at }; }
+function S16(t, x) { const s = x.s, so = x.word("L15", "So") - x.t0, q = x.ring, pull = seg(s, so, so + 0.26), op = seg(s, so + 0.2, so + 0.55), dive = seg(s, so + 0.75, so + 1.2);
+  const sk = { x: 640, y: 1190, k: 560, look: [540, 700], glows: 4, swing: 1.6 * q * wave(t, 6) + 3 * Math.sin((s - so) * 9) * Math.exp(-(s - so) * 3) * (s > so ? 1 : 0), open: op, string: pull }, NK = [640, 1190 - 0.52 * 560];
+  // wrist: under the quilt -> up over its edge -> feels down the cloth -> the string -> over the mouth -> in
+  const w = tk(s, [[0.4, [360, 800]], [0.8, [500, 640]], [1.15, [640, 730]], [1.4, [560, 800]], [1.62, [580, 850]], [so, [575, 850]], [so + 0.26, [500, 905]], [so + 0.42, [505, 880]], [so + 0.72, [610, 700]], [so + 1.2, [640, 800]]]), el = tk(s, [[0.4, [300, 850]], [0.8, [400, 690]], [1.15, [455, 650]], [so, [440, 655]], [so + 0.26, [415, 665]], [so + 0.72, [470, 620]], [so + 1.2, [480, 640]]]);
+  const on = s > 1.58 && s < so + 0.34, B = BEDARM({ t, mina: { yaw: 26, roll: tk(s, [[0, 6], [so + 0.7, 6], [so + 1.1, 12]]), pitch: 6, expr: ex(s, [[0, "afraid"], [0.5, "strain", 0.3]]), look: tk(s, [[0, [0.2, 0]], [0.4, [0.9, 0.6]]]), tremble: 0.3 + 0.4 * q }, arm: { to: w, elbow: el, pose: s < so + 0.3 ? "feel" : "reach", blend: s < so + 0.3 ? ["tug", seg(s, 1.45, 1.6)] : undefined, ang: tk(s, [[0.4, -40], [0.8, 10], [1.15, 70], [1.4, 100], [1.62, 60], [so, 60], [so + 0.26, 100], [so + 0.42, 100], [so + 0.7, 78], [so + 1.2, 86]]), wiggle: 0.7 * seg(s, 0.95, 1.1) * (1 - seg(s, 1.4, 1.5)) } });
+  return edgeFrame({ t, z: 1.07 + 0.05 * ease(s / x.d), pz: [420, 760], dx: 20, him: { yaw: 172 + 6 * q * wave(t, 7), x: 7 * q * wave(t, 9), roll: 5 + 4 * q }, sack: { ...sk, stringTo: on ? B.at.grip : undefined }, quilt: EQ(t), under: B.bed, inSack: s > so + 0.72 ? B.arm : "", over: s > so + 0.72 ? "" : B.arm }); }
+const L2 = (a, b) => [(a - 900) / 330, (b - 330) / 330], TUGPOSE = { ...POSES.smEdgeArm, arms: { L: { J: [L2(900, 545), L2(590, 455), L2(610, 700)], hand: ["fist", L2(640, 800), 20], front: 0.8, far: true } } };   // his arm comes from behind the hump, no shoulder in sight
+function S22(t, x) { const s = x.s, p1 = Math.max(Math.sin(clamp((s - 0.12) / 0.34) * Math.PI), 0), p2 = Math.max(Math.sin(clamp((s - 0.6) / 0.42) * Math.PI), 0), p = Math.max(p1, 1.15 * p2), out = seg(s, 1.02, 1.16), fall = seg(s, 1.08, 1.36);
+  const px = 0.2 * p + 0.05, py = -0.2 * p, sx = 640 + 230 * fall + 26 * p, sy = 1190 - 20 * p + 40 * fall, NK = [sx + (px * (1 - out)) * 560, sy - 0.52 * 560 + py * (1 - out) * 560];
+  const w = out > 0 ? mixV([NK[0] - 10, NK[1] - 60], [535, 545], go(s, 1.02, 1.2, 0.1)) : [NK[0] - 18, NK[1] - 66], el = mixV([470 + 40 * p, 640 - 10 * p], [438, 640], out);
+  const B = BEDARM({ t, mina: { yaw: 26, roll: 12 + 7 * p - 14 * out, pitch: 4, expr: ex(s, [[0, "strain"], [1.1, "desperate", 0.15]]), tremble: 0.6 }, arm: { from: [250 + 30 * p, 830 - 10 * p], to: w, elbow: el, pose: out > 0 ? "fist" : "reach", ang: out > 0 ? lerp(80, -52, out) : 84, held: out > 0 ? (h) => SK.marble({ x: h.grip[0] + 20, y: h.grip[1] - 26, r: 44, col: "blue", glow: 1, look: [0.3, -0.4], t, seed: 9 }) : null, cut: 450 } });
+  const keep = POSES.smEdgeArm; POSES.smEdgeArm = TUGPOSE; const pic = edgeFrame({ t, z: 1.12 + 0.03 * p, pz: [420, 760], dx: 20 + (4 * p + 6 * out * (1 - fall)) * wave(s, 13), dy: 5 * p * wave(s, 11), back: 0.45 * fall, him: { yaw: tk(s, [[0, 14], [0.6, -8], [1.1, 10], [1.3, 30]]), roll: 14 - 26 * p + 20 * fall, pitch: 16, y: 60 - 50 * p, jaw: 0.25 + 0.5 * p + 0.3 * out }, fist: { at: [NK[0] + 26, NK[1] + 14], pose: "fist", ang: 30 },
+    sack: { x: sx, y: sy, k: 560, open: lerp(0.75, 0.25, out), string: 1, glows: 4, look: [540, 700], pull: [px * (1 - out), py * (1 - out)], swing: -9 * p + 14 * Math.sin((s - 1.1) * 8) * Math.exp(-(s - 1.1) * 2.5) * (s > 1.1 ? 1 : 0), hole: s > 0.95 ? { u: 0, at: [-0.06, 0.08], r: 0.16 * seg(s, 0.95, 1.08) } : null }, quilt: EQ(t), under: B.bed, inSack: out < 0.3 ? B.arm : "", over: out < 0.3 ? "" : B.arm }); POSES.smEdgeArm = keep; return pic; }
+
 // ============================== Emil alone (20, 21B, 28, 30) ==============================
-function EMIL(st) {
-  const R = SR.room("EMIL", { t: st.t, sun: st.sun ?? 0, quilt: { breath: 0.5 + 0.5 * wave(st.t, 0.27) } }), p = V("EMIL", "emil"), e = kid("emil", "tucked", { ...p, k: st.k ?? p.k, y: st.y ?? p.y, t: st.t, breath: st.breath }, { rim: "right", ...st.head });
-  return shell(st.z ?? 1, st.at ?? [540, 1020], st.dx ?? 0, st.dy ?? 0, R.back + R.mid + e.svg + R.front + (st.over ? st.over(e.at) : "") + R.light);
-}
+const EMIL = (st) => emilFrame({ t: st.t, k: st.k, y: st.y, z: st.z, pz: st.at ?? [540, 1020], dx: st.dx, dy: st.dy, sun: st.sun, moon: st.sun ? 0 : 1, breath: st.breath, over: st.over, ...st.head });
 // her hand out of the right edge: pose, contact point (= the hand's grip), what it holds
 function herHand({ pose, blend, at, ang, k, elbow, from = [1330, 1620], held, size = 1, t, wiggle }) {
   const probe = kidHand(pose, { x: 0, y: 0, ang, k, side: -1, size, to: blend?.[0], u: blend?.[1], owner: "probe" }), g = probe.at.grip, w = [at[0] - g[0], at[1] - g[1]], h = kidArm({ who: "mina", k, from, to: w, elbow, pose, blend, ang, side: -1, size, t, wiggle, owner: "mina.L", edge: true });
@@ -70,11 +92,10 @@ function S20(t, x) { const s = x.s, sh = x.word("L21", "Shut") - x.t0 + 0.08, z 
       look: tk(s, [[1.05, [0.1, -0.9]], [1.25, [0.1, -0.9]], [1.33, [-0.2, 1]], [1.46, [-0.2, 1]], [1.55, [0.75, -0.15]]]), talk: x.talk("L20", t) + (s > sh + 0.05 ? 0.3 : 0) },
     over: (at) => (s > 1.02 ? "" : herHand({ pose: "press", ang: 199, k: 560, t, at: [at.lashL[0] + 6 + hand[0], at.lashL[1] - 14 + hand[1]], elbow: [1090 + hand[0], 1440 + hand[1]], from: [1500, 1700], held: (h) => (inU < 1 ? SK.marble({ x: h.grip[0] - 4, y: h.grip[1], r: 66 * (1 - 0.75 * inU), col: "brown", fleck: true, glow: 1, look: [0.2 * wave(t, 1), 0.2], t, seed: 3 }) : "") })) }); }
 
-const HIMF = (st) => { const R = SR.room("HIM", { t: st.t }), p = V("HIM", "him"), h = sandHead({ ...p, t: st.t, seed: 1, rim: "right", ...st.head }); return shell(st.z ?? 1, [540, 960], 0, 0, R.back + h.back + h.front + R.light); };
 function S21(t, x) { const s = x.s;
   if (x.framing === "A") { const c = clamp((s - 0.42) / 0.16), up = seg(s, 0.72, 1.12); return SACK({ t, light: 0.8, look: [380, 800], hero: { gone: { L: 1, R: 0.95 * seg(s, 0.3, 0.95) }, blue: c > 0.05 ? undefined : "L" }, hand: { on: "L", u: 0.35 + 0.65 * go(s, 0.0, 0.36, 0.04), grab: c, ...(up > 0 ? { y: 1080 - 620 * up } : {}) } }); }
   if (x.framing === "B") { const b = t - x.f0, st = 68.887 - 68.887 + (x.strokes.at(-1) - x.f0), sil = x.voEnd("L22") - x.f0; return EMIL({ t, z: 1.1 + 0.06 * ease(b / 1.3), at: [540, 1100], dy: b > st && b < st + 0.2 ? 5 * wave(b, 9) : 0, head: { yaw: tk(b, [[0, -10], [0.25, 12], [0.7, 12], [0.9, 4]]), roll: tk(b, [[0, -5], [0.3, 4], [0.9, 1]]), pitch: -5, expr: { name: "alarmed", open: 0 }, lids: 1, flat: { L: 0, R: 1 }, look: tk(b, [[0, [-0.5, 0.3]], [0.2, [0.8, 0]], [0.5, [0.8, 0]], [0.62, [-0.6, -0.4]]]), tremble: 0.5, talk: b < sil ? Math.max(0.2, 1.1 * x.talk("L22", t)) : 0.5 } }); }
-  const c = t - x.f0; return HIMF({ t, z: 1 + 0.05 * ease(c / 1.5), head: { yaw: lerp(-168, 0, seg(c, 0.18, 0.44)), roll: tk(c, [[0, 0], [0.78, 0], [0.98, 24]]), sand: 0, jaw: 0.34 * seg(c, 1.05, 1.4) } }); }
+  const c = t - x.f0; return himFrame({ t, z: 1 + 0.05 * ease(c / 1.5), yaw: lerp(-168, 0, seg(c, 0.18, 0.44)), roll: tk(c, [[0, 0], [0.78, 0], [0.98, 24]]), sand: 0, jaw: 0.02 + 0.3 * seg(c, 1.05, 1.4) }); }
 
 // ============================== blue and brown (23) ==============================
 function S23(t, x) { const s = x.s, R = SR.room("PALM", { t, quilt: { breath: 0.5 + 0.5 * wave(t, 0.27) } }), p = V("PALM", "emil"), go2 = seg(s, 0.92, 1.22), inn = seg(s, 1.26, 1.44), away = seg(s, 1.62, 1.95);
@@ -91,15 +112,17 @@ function S24(t, x) { const s = x.s, R = SR.room("AWAY", { t }), st = seg(s, 1.12
   return shell(1 + 0.05 * ease(s / x.d), [600, 1000], 0, 0, R.back + R.mid + b.back + b.mid + b.front + R.front + R.light); }
 
 // ============================== one tall picture (25) ==============================
-function S25(t, x) { const s = x.s, he = x.word("L24", "He's") - x.t0, R = SR.room("RISE", { t, quilt: { breath: 0.5 + 0.5 * wave(t, 0.27) } }), cam = tk(s, [[0, 0], [he - 0.16, 14], [he + 0.24, -730], [he + 0.74, -738], [he + 1.32, 905], [x.d, 925]]), up = seg(s, he + 0.8, he + 1.2);
-  const m = kid("mina", "tucked", { ...V("RISE", "mina"), t }, { rim: "right", yaw: tk(s, [[0, -20], [0.5, -20], [0.75, -28], [he + 0.8, -26], [he + 1.0, -4]]), pitch: tk(s, [[0.5, 0], [0.8, 8], [he + 0.8, 8], [he + 1.05, -14]]), expr: ex(s, [[0, "blank"], [0.45, "hope", 0.25], [he + 0.9, "afraid", 0.2]]), lids: tk(s, [[0, 1], [0.95, 1], [1.15, 0.84], [he + 0.7, 0.86], [he + 0.95, 1]]), look: [-0.6, 0.5], tremble: 0.6 });
-  const e = kid("emil", "tucked", { ...V("RISE", "emil"), t }, { rim: "right", yaw: 10 + 17 * Math.sin((s - he - 0.12) * Math.PI * 4.4) * seg(s, he + 0.1, he + 0.2) * (1 - seg(s, he + 0.62, he + 0.75)), roll: -3, expr: "pressed", lids: 1 });
-  const p = V("RISE", "him"), jaw = tk(s, [[he, 0.7], [he + 0.9, 0.7], [he + 1.3, 1], [he + 1.6, 0.93]]), b = up > 0 || cam > 100 ? sandBody("above", { x: 540, y: p.y, k: 640, t, rim: "right", sack: false, head: { jaw, sand: 1, sandTo: 700 } }) : null;
-  return `<g transform="translate(0 ${cam.toFixed(1)})">` + R.back + (b ? b.back : "") + R.mid + m.svg + R.between + e.svg + R.front + (b ? b.mid + b.front : "") + R.light + "</g>"; }
+function S25(t, x) { const s = x.s, he = x.word("L24", "He's") - x.t0, R = SR.room("RISE", { t, quilt: { breath: 0.5 + 0.5 * wave(t, 0.27) } }), foc = (z, [a, b], [c, d]) => [z, c - a * z, d - b * z];
+  // the camera: Mina big (Emil under the lower edge) -> down to Emil's mouth -> up past her face to the mouth over them
+  const cam = tk(s, [[0, foc(1.2, [600, 1000], [570, 980])], [he - 0.18, foc(1.25, [600, 1000], [570, 985])], [he + 0.22, foc(1.5, [430, 1750], [540, 960])], [he + 0.78, foc(1.54, [430, 1750], [540, 965])], [he + 1.38, [0.88, 65, 792]], [x.d, [0.9, 54, 812]]]), up = s > he + 0.72;
+  const m = kid("mina", "tucked", { ...V("RISE", "mina"), t }, { rim: "right", yaw: tk(s, [[0, -20], [0.5, -20], [0.75, -28], [he + 0.8, -26], [he + 1.0, -4]]), pitch: tk(s, [[0.5, 0], [0.8, 8], [he + 0.8, 8], [he + 1.05, -14]]), expr: ex(s, [[0, "blank"], [0.45, "hope", 0.25], [he + 0.9, "afraid", 0.2]]), lids: tk(s, [[0, 1], [0.95, 1], [1.15, 0.8], [he + 0.7, 0.86], [he + 0.95, 1]]), look: [-0.6, 0.5], tremble: 0.6 });
+  const e = kid("emil", "tucked", { ...V("RISE", "emil"), t }, { rim: "right", yaw: 10 + 19 * Math.sin((s - he - 0.12) * Math.PI * 4.4) * seg(s, he + 0.1, he + 0.2) * (1 - seg(s, he + 0.62, he + 0.75)), roll: -3, expr: "pressed", lids: 1 });
+  const p = V("RISE", "him"), jaw = tk(s, [[he, 0.7], [he + 0.9, 0.7], [he + 1.3, 1], [he + 1.6, 0.93]]), b = up ? sandBody("above", { x: 540, y: p.y, k: 660, t, rim: "right", sack: false, head: { jaw, sand: 1, sandTo: 705 } }) : null;
+  return `<g transform="translate(${cam[1].toFixed(1)} ${cam[2].toFixed(1)}) scale(${cam[0].toFixed(4)})">` + R.back + (b ? b.back : "") + R.mid + m.svg + R.between + e.svg + R.front + (b ? b.mid + b.front : "") + R.light + "</g>"; }
 
 // ============================== forehead to forehead (26, 27) ==============================
 function FORE(st) { const R = SR.room("FORE", { t: st.t, sun: st.sun, moon: 1 - st.sun, clockTime: 7.17, quilt: { breath: 0.5 + 0.5 * wave(st.t, 0.27) } }), lt = { from: [1150, 300], a: 0.75 * st.sun }, d = duoForeheads({ t: st.t, sq: st.sq, emil: { expr: "quiet", lids: 1, look: st.look, tremble: st.tr, light: lt, rim: "right", ...st.emil }, mina: { expr: "blank", lids: 1, look: st.look, tremble: st.tr, light: lt, rim: "right", ...st.mina } });
-  return shell(st.z ?? 1, [540, 1000], 0, 0, R.back + R.mid + d.faces + `<g transform="translate(0 260)">${R.front}</g>` + d.hands + R.light + SR.sunCreep({ u: st.creep, t: st.t, dark: st.dark ?? 1 }) + (st.over ? st.over(d.at) : "")); }
+  return shell(st.z ?? 1, [540, 1000], 0, 0, R.back + R.mid + d.svg + `<g transform="translate(0 335)">${R.front}</g>` + R.light + SR.sunCreep({ u: st.creep, t: st.t, dark: st.dark ?? 1 }) + (st.over ? st.over(d.at) : "")); }
 function S26(t, x) { const s = x.s, u = clamp((s - 0.45) / 2.2); return FORE({ t, z: 1 + 0.05 * ease(s / x.d), creep: u, sun: ease((s - 0.5) / 2), look: tk(s, [[0, [-0.2, 0.3]], [1.5, [-0.2, 0.3]], [1.65, [0.7, -0.2]]]), tr: 0.35 * seg(s, 1.5, 1.8) }); }
 function S27(t, x) { const s = x.s, w = x.word("L26", "You") - x.t0, h = clamp((s - w) / 1.25), fl = seg(s, w + 0.1, w + 0.2) * (1 - 0.4 * seg(s, w + 0.9, w + 1.2));
   return FORE({ t, z: 1.05 + 0.03 * ease(s / x.d), creep: 1, sun: 1, look: tk(s, [[0, [0.7, -0.2]], [0.5, [0.7, -0.2]], [0.62, [-0.3, -0.9]], [w, [-0.3, -0.9]], [w + 0.15, [0.4, -0.8]]]), tr: 0.4 + 0.5 * fl, sq: fl, emil: { y: 1010 + 10 * fl }, mina: { y: 960 + 12 * fl, expr: ex(s, [[0, "blank"], [w + 0.08, "strain", 0.15]]) },
@@ -115,6 +138,6 @@ function S29(t, x) { const s = x.s, R = SR.room("MORNING", { t, sun: 1, moon: 0,
   const e = kid("emil", "tucked", { ...V("MORNING", "emil"), t }, { yaw: 24, pitch: -6, roll: -4, light: lt, expr: "peace", lids: 1, look: [0.6, -0.4] });
   return shell(1 + 0.05 * ease(s / x.d), [560, 1100], 0, 0, R.back + mb.back + mh.back + mb.front + mh.front + mb.hands + R.mid + m.svg + m.hands + e.svg + R.front + R.light); }
 
-const SHOTS = { 17: S17, 18: S18, 19: S19, 20: S20, 21: S21, 23: S23, 24: S24, 25: S25, 26: S26, 27: S27, 28: S28, 29: S29, 30: S30, 31: S31 };
+const SHOTS = { 16: S16, 17: S17, 18: S18, 19: S19, 20: S20, 21: S21, 22: S22, 23: S23, 24: S24, 25: S25, 26: S26, 27: S27, 28: S28, 29: S29, 30: S30, 31: S31 };
 export const HAS = Object.keys(SHOTS).map(Number);
 export function draw(shot, t, x) { return SHOTS[shot](t, x); }
