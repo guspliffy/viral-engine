@@ -5,7 +5,7 @@
 //   ORDER: back, mid, [people go HERE], front, over (screen light), then DR.grade / vignette / grain. at = DP.VIEWS[view].at (the anchors = the layout).
 //   VIEWS (DP.VIEWS): SIDE FRONT SADDLE PAIR UNDER HERFACE NECK SMILE FAR LEAP GRIP WINDOW. Every view is complete; nothing in it stands still.
 //   st (all optional; t = seconds in the shot):  speed 1 (world speed factor)  seed 1
-//     SIDE      back = bank + ice + moon glints; mid = snow; front = the broken front edge with big plates from y 1780 (700 px/s) + near snow, over the hooves; over = "" (L1).
+//     SIDE      back = bank + ice + moon glints; mid = snow; front = the broken front edge with big plates from y 1850 (700 px/s) + near snow, over the hooves; over = "" (L1).
 //     FRONT PAIR HERFACE   we look BACK: river runs to a vanishing point behind the heads, things come from the edges toward the middle.
 //                HERFACE st.white 0..1 = cold white light from the lower right (in `over`, and the sky cools).
 //     SADDLE    st.crack 0..1 = branching crack from the right hoof strike points (6 f), st.drift px (how far the cracks have since slid LEFT, default 0),
@@ -221,6 +221,8 @@ const SEEDS = (st) => (st.seed ?? 1) * 7;
 const NEAR = (shift, seed) => {   // thin snow driven over the near ice (700 px/s and faster), for the views without the broken edge
   let s = ""; for (let i = 0; i < 7; i++) { const w = 260 + 420 * hash(seed + i), PX = 1300 + w * 2, x = wrap(hash(seed + i * 3) * PX - shift * (1.1 + 0.4 * hash(seed + i * 5)), PX) - w - 80, y = lerp(1700, 1930, hash(seed + i * 7)), h = 5 + 9 * hash(seed + i * 9); s += fill(P([[x - w / 2, y], [x - w * 0.1, y - h], [x + w * 0.3, y - h * 0.8], [x + w / 2, y + 3]], false) + P([[x + w * 0.1, y + h * 0.4], [x - w * 0.2, y + h * 0.3], [x - w / 2, y]], false).replace(/^M/, "L") + "Z", M.snow, 0.6); } return s; };
 const frame = (a) => ({ back: "", mid: "", front: "", over: "", ...a });
+// key-I2-v2: the same warm disc as in the hero shot, also under the cold mood
+const warmMoon = (m, st) => { const q = [M.moon, M.moonD]; M.moon = mix(M.moon, E.flameCore, 0.45); M.moon = mix(M.moon, E.flame, 0.13); M.moonD = mix(M.moonD, E.flame, 0.24); try { return moon(m, st); } finally { [M.moon, M.moonD] = q; } };
 // ---- SIDE: the hero. Profile gallop to the right in front of the huge moon.
 function SIDE(t, st) {
   const V = DP.VIEWS.SIDE.at, sp = st.speed ?? 1, hz = V.horizon, sd = SEEDS(st), T = t * sp;
@@ -228,7 +230,7 @@ function SIDE(t, st) {
   back += mountains(12 * T, hz + 8, 54, 3 + sd);   // low: the moon (bottom y 985) is only touched under y 960
   back += G.iceSheet({ y0: hz + 26, y1: 1980, cam: 700 * T, seed: 2 + sd, t, glintX: DP.MOON.x });
   back += bank(120 * T, hz + 12, { seed: 3 + sd, sc: 1.1, tree: 0, props: 0 });
-  return frame({ back, mid: snowfall(t, { n: 120, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 120, wind: 1, depth: 1, seed: 2 + sd }), front: G.nearPlates(700 * T, V.iceNear + 40, 4 + sd) + snowfall(t, { n: 100, wind: 1, depth: 2, seed: 3 + sd }) });
+  return frame({ back, mid: snowfall(t, { n: 120, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 120, wind: 1, depth: 1, seed: 2 + sd }), front: G.nearPlates(700 * T, V.iceNear + 110, 4 + sd) + snowfall(t, { n: 100, wind: 1, depth: 2, seed: 3 + sd }) });
 }
 // ---- the rear / front perspective world: river runs to a vanishing point, banks left + right. dir -1: we look BACK (things come from the edges toward the middle),
 // dir +1: we look FORWARD (things come from the middle toward the edges). z = depth (0.7 near .. 13.7 far); ground point (X, z) -> (vp.x + X F / z, vp.y + F / z).
@@ -238,7 +240,8 @@ function persp(t, st, o) {
   // dir -1 (back): z grows with time; dir +1 (forward): z shrinks
   const Z = (z0) => 0.7 + wrap(z0 - dir * vz * T, zr);
   let b = sky(vp[1], { low: mix(M.skyLow, M.snowS, 0.12) }) + clouds(t, { count: 8, y0: 60, y1: vp[1] - 120, seed: 8 + sd, speed: 9 * sp });
-  if (mo) b += moon(mo, { t, speed: sp });
+  if (dark) b += `<rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${vp[1] - Y0}" fill="${M.sky}" opacity="${dark}"/>`;   // the sky and the land go dark, the moon never does
+  if (mo) b += o.warm ? warmMoon(mo, { t, speed: sp }) : moon(mo, { t, speed: sp });
   b += mountains(12 * T, vp[1] + 6, mtnH * 0.5, 5 + sd, { step: 130 });
   const gid = DR.uid("pg"), hz = vp[1];
   b += drift(X0, X1, hz - 16, hz + 30, 90 + sd, { amp: 9, per: 110, cols: [mix(M.mtnD, M.skyLow, 0.3), M.mtnD, M.mtn] });
@@ -264,7 +267,7 @@ function persp(t, st, o) {
     else if (q.k === "cairn") b += cairn(sx, sy, sc * 1.3, sd + 2);
     else b += post(sx, sy, sc * 1.6, sd + Math.round(q.z * 7));
   }
-  if (dark) b += `<rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="${M.sky}" opacity="${dark}"/>`;
+  if (dark) b += `<rect x="${X0}" y="${vp[1]}" width="${X1 - X0}" height="${Y1 - vp[1]}" fill="${M.sky}" opacity="${dark}"/>`;
   return b;
 }
 const snow3 = (t, st, sd = 0, nn = 120) => ({ mid: snowfall(t, { n: nn, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: nn, wind: 1, depth: 1, seed: 2 + sd }), front: snowfall(t, { n: nn, wind: 1, depth: 2, seed: 3 + sd }) });
@@ -275,7 +278,7 @@ function HERFACE(t, st) {
   let over = ""; if (w > 0.01) { const cx = 1180, cy = 1980, id = DR.uid("hw"); [[1500, 0.14], [1150, 0.2], [820, 0.26], [520, 0.34]].forEach(([r, a], j) => { over += fill(P(blobPts(cx, cy, r * (0.4 + 0.6 * w), r * (0.4 + 0.6 * w) * 0.9, 61 + j, 0.07, 14), true, 0.5), M.runL, a * w, ' style="mix-blend-mode:screen"'); }); over += `<rect x="${X0}" y="${Y0}" width="1200" height="2040" fill="${M.runL}" opacity="${n(0.1 * w)}" style="mix-blend-mode:screen"/>`; }
   return frame({ back: persp(t, st, { vp: [540, V.horizon], moon: V.moon, seed: 6 }), ...snow3(t, st, 3), over });
 }
-function NECK(t, st) { const V = DP.VIEWS.NECK.at; return frame({ back: persp(t, st, { vp: [540, V.horizon], moon: V.moon, dir: 1, seed: 8, dark: 0.22, mtnH: 150 }), ...snow3(t, st, 4, 70) }); }
+function NECK(t, st) { const V = DP.VIEWS.NECK.at; return frame({ back: persp(t, st, { vp: [540, V.horizon], moon: V.moon, dir: 1, seed: 8, dark: 0.22, warm: 1, mtnH: 150 }), ...snow3(t, st, 4, 70) }); }
 // ---- SADDLE: low beside the horse; ice big in the lower half; cracks shoot from the hoof strike points (st.crack), water wells up
 function crackTree(ox, oy, u, seed, drift = 0) {
   let dark = "", lite = "", wells = ""; const sq = 0.42;

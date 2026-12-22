@@ -19,7 +19,7 @@ import { sisterBody } from "./folklore/cast/dr-sister.mjs";
 import { redCoat } from "./folklore/cast/dr-coat.mjs";
 import * as FX from "./folklore/cast/faxi.mjs";
 import { deaconHead, deaconBody, gripHands } from "./folklore/cast/deacon.mjs";
-const { M, E, clamp, lerp, hash } = DR, K = DP.key, V = DP.VIEWS, TAU = Math.PI * 2, f1 = DH.f1;
+const { M, E, clamp, lerp, hash, mix } = DR, K = DP.key, V = DP.VIEWS, TAU = Math.PI * 2, f1 = DH.f1;
 const cam = (z, p, svg, dx = 0, dy = 0) => `<g transform="${DP.push(z, p, dx, dy)}">${svg}</g>`;
 const slow = (t, a, b, z0, z1) => lerp(z0, z1, DP.ease(clamp((t - a) / (b - a))));
 // a move that arrives, goes a little too far and settles: 0 -> 1
@@ -35,6 +35,26 @@ const her = (b, o) => gudrunHead({ ...b.at.headAt, seed: 3, wind: 1, ...o });
 
 // ---------------------------------------------------------------- 1, 9B: SIDE   (CAM1 is also the camera of 25)
 export const CAM1 = (u) => [slow(u, 0, 1, 1, 1.05), [540, 760]];
+// the river jumps up in front of the horse on every stride (key-I1-v2, bottom left): tongues of water on real throwing arcs, each with a heavy head and drops that run ahead of it, over a boiling foot below the frame edge
+function splash(t) {
+  const life = 0.62; let s = "";
+  for (let i = Math.floor((t - life) / FX.STRIDE) - 1; i <= t / FX.STRIDE + 1; i++) for (const [ph, x0, z] of [[-0.5, 300, 1], [0.1, 830, 0.6]]) {
+    const age = t - (i + ph) * FX.STRIDE; if (age <= 0 || age >= life) continue;
+    const q = age / life, sd = i * 7 + x0, B = [], D_ = [], hi = [], g = 3300 * z;
+    for (let j = 0; j < 7; j++) {
+      const h1 = hash(sd + j * 3.1), h2 = hash(sd + j * 5.7), vx = z * (lerp(-880, 330, j / 6) + 160 * (h1 - 0.5)), vy = -z * (860 + 420 * h2 + 220 * (j % 2) - 0.3 * Math.abs(vx + 250)), bx = x0 + (30 * (j - 3) + 44 * (h2 - 0.5)) * z - 90 * age, y0 = 1950;
+      const at = (a) => [bx + vx * a, y0 + vy * a + g * a * a / 2], len = 0.15 + 0.1 * h1, tail = Math.max(0, age - len * (1 + 0.3 * q)), C = [0, 0.25, 0.5, 0.75, 1].map((u) => at(lerp(tail, age, u))), w = z * (13 + 11 * h1) * (1 - 0.55 * q);
+      if (C.every((p) => p[1] > 1960)) continue;
+      B.push(DH.tubePts(DH.sample(C, 3), (u) => w * lerp(0.12 + 1.9 * (1 - u) ** 1.25, 0.1 + 0.95 * Math.sin(Math.PI * u) ** 0.8, clamp((age - len) / 0.09 + 0.25)))); hi.push(DH.line(C.slice(1).map((p) => [p[0] - w * 0.25, p[1] - w * 0.2]), w * 0.5, { col: M.runL, a: 0.6, b: 0.2 }));
+      for (let d = 1; d <= 2; d++) { const p = at(age + 0.05 * d + 0.03 * h1); D_.push([p[0] + 14 * z * (hash(sd + j + d) - 0.5), p[1], z * (10 - 3 * d + 4 * h2) * (1 - 0.4 * q), Math.atan2(vy + g * age, vx) * 180 / Math.PI]); }
+    }
+    const lift = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 74 * z, bx = x0 - 90 * age; if (lift > 1) B.push([[bx - 210 * z, 1990], [bx - 170 * z, 1935 - lift * 0.4], [bx - 100 * z, 1950 - lift], [bx - 40 * z, 1935 - lift * 0.8], [bx + 30 * z, 1950 - lift * 1.15], [bx + 90 * z, 1938 - lift * 0.6], [bx + 160 * z, 1945 - lift * 0.5], [bx + 200 * z, 1990]]);
+    if (!B.length) continue;
+    s += DH.uni(B, M.run, { k: 236, w: 4.4, shade: mix(M.run, M.deep, 0.35), sh: [-0.02, -0.02], inside: hi.join("") })
+      + D_.map(([a, b, r, w]) => `<path d="M${f1(-r * 1.9)} 0Q0 ${f1(-r * 1.15)} ${f1(r)} 0Q0 ${f1(r * 1.15)} ${f1(-r * 1.9)} 0Z" transform="translate(${f1(a)},${f1(b)}) rotate(${f1(w)})" fill="${M.runL}" stroke="${E.ink}" stroke-width="3.2"/>`).join("");
+  }
+  return s;
+}
 const HAT1 = { w: 430, over: [352, 486], home: [664, 596] };   // where the hat hangs in the wind, where it sits on his head
 const BLISS = { name: "blissful", open: 0.3, low: 0.42 };   // eyes almost shut: happy at 180 px
 function side(t, x) {
@@ -63,7 +83,7 @@ function side(t, x) {
   }
   const m = g.at.mouth; p += PR.breath(m[0] + 34, m[1] + 14, 66, t + (B ? 1.0 : 0.4), 1);
   if (B) { const z = slow(t, x.f0, x.f1, 1.25, 1.3); return cam(z, [560, 950], layers(S, p), -16 * jerk, 4 * jerk); }
-  const [z, o] = CAM1(q / (x.t1 - x.t0)); return cam(z, o, layers(S, p));
+  const [z, o] = CAM1(q / (x.t1 - x.t0)); return cam(z, o, layers(S, p) + splash(t));
 }
 
 // ---------------------------------------------------------------- 25: LAST   the same picture, the roles swapped
@@ -124,8 +144,8 @@ function saddle(t, x) {
     + DH.form(black, M.black, { k, w, shade: M.blackD, inside: DH.zig([[600, 236 + dy], [700, 300 + dy], [820, 300 + dy], [930, 190 + dy]], 9, 15, 9, M.knit) + line([[760, -60], [750, 160], [716, 330]]) })
     + DH.form(skirt, M.dress, { k, w, shade: M.dressD, so: 0.9, inside: line([[400, -60], [420, 300], [388, 820]]) + line([[520, -60], [530, 320], [492, 850]]) + line([[300, 60], [340, 420], [330, 800]]) + DH.stroke([[292, 772 + dy + sw], [400, 800 + dy + sw * 0.5], [500, 808 + dy], [580, 786 + dy]], 34, M.dressD) + DH.zig([[292, 772 + dy + sw], [400, 800 + dy + sw * 0.5], [500, 808 + dy], [580, 786 + dy]], 7, 11, 7, M.dressPat) })
     + DH.form(red, M.coat, { k, w, shade: M.coatD, inside: line([[210, -60], [180, 140], [60, 420]]) + line([[90, -60], [60, 200], [-50, 420]]) + DH.zig([[296, 60], [236, 216 + dy], [140, 330 + sw], [20, 420 + fl], [-80, 462 + fl]], 9, 15, 9, M.coatPat) }) + DH.fur(hem, 74, { k, seed: 71, n: 15, flecks: 14, w, round: 0.5 });
-  const spd = { ...a.spade, x: a.spade.x + 34, y: a.spade.y + dy, len: 1050, t: t - (KNOCK % FX.STRIDE) + 0.1 * FX.STRIDE };
-  let bits = ""; const tip = [spd.x - 70, a.spade.y + 520 + dy];
+  const spd = { ...a.spade, x: a.spade.x + 112, y: a.spade.y + dy, len: 1050, ang: 5, t: t - (KNOCK % FX.STRIDE) + 0.1 * FX.STRIDE };
+  let bits = ""; const tip = [spd.x - 40, a.spade.y + 470 + dy];
   clodsAt.forEach((t0, j) => { for (let i = 0; i < 7; i++) { const s = t - t0 - 0.035 * i; if (s < 0 || s > 0.75) continue; const sd = j * 31 + i * 7, g = 1650, X = tip[0] + 130 * hash(sd) - (120 + 260 * hash(sd + 1)) * s - 420 * s * s, Y = Math.min(tip[1] - 30 + 60 * s + g * s * s, 1840); bits += clod(X, Y, 13 + 25 * hash(sd + 2), sd, s * (3 + 5 * hash(sd + 3))); } });
   // water wells up at each strike: two low blades of spray
   let spl = ""; for (const h of st) { const s = t - h.t; if (s > 0.34) continue; const cx = ({ hf: 560, hn: 700, fn: 960 }[h.leg] ?? 800) - v * s, cy = { hf: 1610, hn: 1730, fn: 1660 }[h.leg] ?? 1680, up = Math.sin(Math.PI * clamp(s / 0.34)); for (let i = 0; i < 5; i++) { const e = (i - 2) * 52, h2 = (70 + 80 * hash(i + h.t)) * up; spl += `<path d="${DH.path([[cx + e * 0.6 - 9, cy, 1], [cx + e * 1.2, cy - h2 * 0.6], [cx + e * 1.7 - 20, cy - h2, 1], [cx + e * 1.1 + 12, cy - h2 * 0.4], [cx + e * 0.6 + 10, cy, 1]])}" fill="${i % 2 ? M.runL : M.run}" stroke="${E.ink}" stroke-width="3"/>`; } }

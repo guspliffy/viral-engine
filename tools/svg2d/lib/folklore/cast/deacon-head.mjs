@@ -157,7 +157,9 @@ export function deaconHead(o) {
   const lag = pst ? pst.map((q) => ({ dx: clamp(sg * (q.x - x) / k, -.3, .3), dy: clamp((q.y - y) / k, -.25, .25), f: clamp(sg * ((q.yaw ?? yaw) - (o.yaw ?? 0)), -30, 30), r: clamp((q.roll ?? roll) - roll, -25, 25) })) : null;
   const strand = (h, T_ = t) => {
     const rot = lag ? lag[0].f * .5 : 0, m = radius(h.a, f), xr = m.x / R, edge = Math.abs(xr), lee = clamp((xr * ws + .3) / 1.2), front_ = m.z >= 0;
-    const flex = aw * (h.rev ? clamp(1.1 - 1.3 * lee) * sm(100, 118, f) : h.fly ? .75 + .25 * lee : clamp(.06 + (edge > .55 || lee > .5 ? 1.05 : .5) * lee ** 1.7 * (.75 + h.g) + .05 * h.g)), L = h.y + (buried ? .02 : 0) - (h.fly || hash(h.sd * 8.3) > .8 ? 0 : .13 * sm(100, 120, f) * sm(1, .6, edge)) + (.12 + .22 * hash(h.sd * 5.9)) * edge ** 4 * (front_ || f > 60 ? 1 : .75) * (h.fly ? .3 : 1) * (1 - .85 * aw * sm(.4, .1, lee)) + (front_ ? 0 : .1), N = k < 330 ? 5 : 7, y1 = L; let s1 = 0; for (let i = 1; i < SHELL.length; i++) if (SHELL[i][1] <= y1 || i === 1) s1 = LEN_[i]; else { s1 = LEN_[i - 1] + (LEN_[i] - LEN_[i - 1]) * clamp((y1 - SHELL[i - 1][1]) / (SHELL[i][1] - SHELL[i - 1][1])); break; }
+    // seen from the side the bone is the picture (key-I1-v2): the near hair stays on the crown and at the brow, only three thin strands cross the skull
+    const bare = front_ && !h.fly ? sm(48, 74, f) * (1 - sm(104, 118, f)) * sm(.62, .42, xr) : 0, thin = bare * ([3, 6, 8].includes(h.sd) ? 1 : 0);
+    const flex = aw * (h.rev ? clamp(1.1 - 1.3 * lee) * sm(100, 118, f) : h.fly ? .75 + .25 * lee : clamp(.06 + (edge > .55 || lee > .5 ? 1.05 : .5) * lee ** 1.7 * (.75 + h.g) + .05 * h.g)), L = lerp(1, 0, bare) * (h.y + (buried ? .02 : 0) - (h.fly || hash(h.sd * 8.3) > .8 ? 0 : .13 * sm(100, 120, f) * sm(1, .6, edge)) + (.12 + .22 * hash(h.sd * 5.9)) * edge ** 4 * (front_ || f > 60 ? 1 : .75) * (h.fly ? .3 : 1) * (1 - .85 * aw * sm(.4, .1, lee)) + (front_ ? 0 : .1)) + bare * (thin ? [-.12, .02, -.2][h.sd % 3] : -.33 + .05 * hash(h.sd * 3.7)), N = k < 330 ? 5 : 7, y1 = L; let s1 = 0; for (let i = 1; i < SHELL.length; i++) if (SHELL[i][1] <= y1 || i === 1) s1 = LEN_[i]; else { s1 = LEN_[i - 1] + (LEN_[i] - LEN_[i - 1]) * clamp((y1 - SHELL[i - 1][1]) / (SHELL[i][1] - SHELL[i - 1][1])); break; }
     const tot = s1, out = [], sway = (.012 + .03 * aw) * Math.sin(T_ * (2.1 + 5 * aw) + h.sd * 1.7), fan = hash(h.sd * 4.1 + 2), W1 = tot * (.72 + .5 * fan + .25 * h.g) * (.8 + .25 * aw) * lerp(.72, 1, sm(35, 70, f));
     let p0 = null;
     for (let i = 0; i <= N; i++) {
@@ -172,7 +174,7 @@ export function deaconHead(o) {
       if (edge > .6 && !h.fly) px += Math.sign(xr) * (1 - aw) * (.1 * hash(h.sd * 7.7) - .015) * s ** 2.2;
       out.push([px, py]);
     }
-    return { P: out, z: m.z, edge, flex, h, w: h.w * (1 + .12 * hash(h.sd * 9)) };
+    return { P: out, z: m.z, edge, flex, h, w: h.w * (1 + .12 * hash(h.sd * 9)) * (1 - .62 * thin) };
   };
   const strands = HAIR.filter((h, i) => !small || i % 2 === 0 || h.fly).map((h) => strand(h)), shape = (s) => DH.path(TT([...DH.tubePts(s.P, (u) => s.w * (1.06 - .4 * s.flex) * (u < .5 ? .85 + .5 * u : 1.1 * (1 - ((u - .5) / .5) ** 1.25) + .02), undefined, { tip: false, root: false })].map((p, i, A) => (i === s.P.length - 1 || i === s.P.length ? [...s.P[s.P.length - 1], 1] : p))));
   const wetL = mix(Q.wet, Q.wetL, .95), hi = (s) => { const n = s.P.length, g = (q) => { const i = Math.min(n - 2, Math.floor(q)), u = q - i, a = s.P[i], b = s.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], sd = m[1] < 0 ? 1 : -1, v = s.w * .42 * sd * (1 - q / n); return [lerp(a[0], b[0], u) + m[0] * v, lerp(a[1], b[1], u) + m[1] * v]; }; return DH.path(DH.tubePts(TT((k < 330 ? [.12, .35, .6] : [.11, .24, .36, .49, .62]).map((q) => g(q * (n - 1)))), (u) => k * .0075 * Math.sin(Math.PI * clamp(.08 + u * .9)), undefined, { tip: false, root: false })); };
