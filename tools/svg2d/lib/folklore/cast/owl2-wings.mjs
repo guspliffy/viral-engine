@@ -1,5 +1,23 @@
 // La Lechuza (new version): HER WINGS: the shut coat with its two bumps, the wrapped coat, the gate, the walls of feathers (A2, 22 Dec 2026). Truth: key-I4, lechuza-sheet, crop-front.
-//USAGE//
+// ============================== USAGE ==============================
+//   import { coat, wrapped, land, gate, featherWall, babyBreath } from "./folklore/cast/owl2-wings.mjs";     every frame: LZ.resetIds(); LZ.mood(...) FIRST. x, y = her HEAD CENTRE, k = px per hh: spread LP.VIEWS[...].heads.owl
+//   HER LEFT / RIGHT: everything here is SCREEN side. bumpL = screen left = NICO (breathes). bumpR = screen right = the lie (never breathes).
+//
+//   coat({ x, y, k, t, bumpL, bumpR, openL, openR, wind .3 }) -> { back "", front, at }      11, 12a, 12c, 15c (FRONT)
+//     ORDER  o = owl("front", { ...v, t, wings: "none" }, head): her body, then coat.front, then her head and neck over it. 90 .. 170 KB
+//     bump = { size 0..1 (1), breath 0..1 (0; Nico: babyBreath(t), held breath: 0), stir 0..1 (a knee pushes from inside and wanders: ramp 0 -> 1 once over 0.6 .. 1 s) }. At rest both are the same drawing, mirrored
+//     openR 0..1   15c: the wing falls open (ramp 0 -> 1 in 6 .. 8 f, ease in): nothing inside but dark and her own foot, shut round nothing. The bump goes by itself
+//     openL 0..1   the wing parts, a torn hole where the bump was; give bumpL: { size: 0 } once he is out (cut or behind Luz)
+//     at = { bumpL, bumpR, jointL, jointR, edgeL [4 points down the front edge], edgeR, slitL, slitR (Luz's hands in the hole) }
+//   wrapped({ x, y, k, t, edgeY 1180, bumpL, bumpR }) -> { back (the feet on the edge), front, at }     8 (ROOF): back, front, then owlHead over it (cry). She sits, wings round herself, darker, joints over the head
+//   land(u, { x, y, k, t, settle, from 1750, bumpL, ... }) -> { front, at, dy }     11: u 0..1 = the fall, LINEAR over 7 f (it speeds up by itself); then settle 0..1 over 10 f: the hem sinks last. Body and head: draw them at y + dy
+//   gate(u, { up, t }) -> svg     7a: u 0..1 LINEAR over 10 f: two wings shut in front of the camera (1 = whole frame covered); up 0..1 over 6 f: torn upward, gone at 1. Draw over everything, then strayFeathers
+//   featherWall(view, st) -> { back, front, at }     draw back, then Luz (arms), then front
+//     "LEFTW"   13: { t, tips 0..1 (six long tips come round from the left edge one after the other: ramp it slowly over 2 s; four in back, two in front of her), bump }      her head: owlHead at LP over back. at.bump, at.edge (points down the wing's edge = where the ear lies)
+//     "RIGHTW"  14a, 15a: { t, arms 0..1 (a hole tears open for both arms, 5 f), bump: { breath } }      hands at at.slitL / at.slitR, drawn between back and front
+//     "FEATH"   14b, 15b: { t, rise 0..1 (the breath: 26 .. 40 px, row after row; the gasp: 0 -> 1 in 5 f, back in 8, up again), part 0..1 (they open, 6 f) }      the foot comes out at at.hole, drawn between back and front; no wind here: nothing moves
+//   babyBreath(t) -> 0..1, one breath in 1.1 s
+//   For painters: brush(k, t, { barb, wind }) + surf(grid) + rowsOn(brush, surface, rows) = rows of A1's feathers on any bent surface; bent() one long bending feather; slit() a torn hole; shut any brush with brush.defs() once.
 import * as LZ from "../../legend-lz-look.mjs";
 import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
 import { kit } from "./owl2-feathers.mjs";
@@ -87,19 +105,19 @@ export function slit(br, [cx, cy], rx, ry, ang, u, o = {}) {
 }
 
 // ---------- the hump of a curled baby: feathers run over it like meridians from its top, round the sides, tips under it
-// (columns across, rows down: crown, head, nape, back, seat; it lies a little aslant, the head to the outside)
-const HUMP = [[[-.25, -.37], [-.18, -.42], [-.09, -.42], [-.02, -.38]], [[-.36, -.24], [-.21, -.28], [-.06, -.28], [.09, -.23]], [[-.35, -.05], [-.17, -.07], [.04, -.08], [.24, -.08]], [[-.38, .17], [-.13, .17], [.13, .15], [.37, .12]], [[-.24, .37], [-.08, .44], [.12, .43], [.28, .32]]];
+// two forms: the round back, and the small head resting on it, to the outside
+const BACK = [[[-.2, -.2], [-.03, -.3], [.12, -.3], [.24, -.2]], [[-.35, -.04], [-.1, -.1], [.16, -.1], [.37, -.04]], [[-.39, .15], [-.13, .17], [.14, .16], [.39, .13]], [[-.26, .35], [-.09, .44], [.12, .43], [.28, .32]]];
+const HEAD = [[[-.24, -.43], [-.2, -.46], [-.14, -.46], [-.1, -.43]], [[-.36, -.31], [-.25, -.33], [-.1, -.33], [.01, -.31]], [[-.37, -.15], [-.25, -.13], [-.1, -.13], [.02, -.17]], [[-.29, -.05], [-.22, -.01], [-.12, -.01], [-.05, -.06]]];
 export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
   const s = b.size ?? 1, d0 = o.night ? .5 : 0, lw = br.F.LW; if (s < .04) return "";
   // breath: the back lifts toward us and up, the head rides on it; stir 0..1: a knee pushes against the feathers from inside and wanders
-  const q = b.breath ?? 0, st = b.stir ?? 0, kx = .3 - .16 * st, ky = .26 - .2 * st, W = (p) => { const bk = sm(-.3, .1, p[1]); let X = p[0] * (1 + .075 * q * bk), Y = p[1] * (1 + .05 * q * bk) - .042 * q; if (st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .022) * Math.sin(Math.PI * st); X += g * .085; Y += g * .03; } return [X * s, Y * s]; };
-  const S = surf(placeG(HUMP.map((r) => r.map(W)), bx, by, k, sx)), sh = outline(S, 0, 1).map((p) => [bx + (p[0] - bx) * 1.13, by + (p[1] - by) * 1.05 + k * .06]), body = outline(S, .3, .93);
-  const row = (R, seed, u) => rowsOn(br, S, R.map((r) => ({ wide: 1.45, jit: .06, ...r })), { seed, t, wind: 0, k });
-  // nape: a hand-cut shadow under the head
-  const nape = path([S(-.02, .5), S(.3, .46), S(.66, .42), S(.98, .4), S(.8, .56), S(.4, .6), S(.08, .62)]);
-  return fill(path(sh), mix(M.featD, E.ink, .6), .8) + stroke(path(body), lw * 1.6, E.ink, mix(M.feat, M.featD, .6))
-    + row([{ v: .36, len: .52, n: 6, tone: (u) => (u > .8 ? .1 : .8) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .52, len: .46, n: 7, tone: (u) => (u > .8 ? -.3 : .2) - d0 }], 7) + fill(nape, mix(M.featD, E.ink, .5), .55)
-    + stroke(path(outline(S, -.01, .4)), lw * 1.6, E.ink, mix(M.feat, M.featD, .5)) + row([{ v: -.04, len: .46, n: 4, tone: (u) => (u > .75 ? .2 : 1) - d0, kind: "plain", wide: 1.5 }, { v: .1, len: .42, n: 5, tone: (u) => (u > .75 ? -.1 : .5) - d0 }], 9);
+  const q = b.breath ?? 0, st = b.stir ?? 0, kx = .3 - .16 * st, ky = .26 - .2 * st, W = (hd) => (p) => { let X = p[0] * (1 + (hd ? .02 : .08) * q), Y = p[1] * (1 + (hd ? 0 : .055) * q) - (hd ? .05 : .04) * q; if (!hd && st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .022) * Math.sin(Math.PI * st); X += g * .085; Y += g * .03; } return [X * s, Y * s]; };
+  const G = (H, hd) => surf(placeG(H.map((r) => r.map(W(hd))), bx, by, k, sx)), S = G(BACK, false), H = G(HEAD, true), P = (x, y) => { const p = W(true)([x, y]); return [bx + p[0] * k * sx, by + p[1] * k]; };
+  const under = [...outline(S, 0, 1)].map((p) => [bx + (p[0] - bx) * 1.13, by + (p[1] - by) * 1.05 + k * .06]), row = (F, R, seed) => rowsOn(br, F, R.map((r) => ({ wide: 1.45, jit: .06, ...r })), { seed, t, wind: 0, k });
+  return fill(path(under), mix(M.featD, E.ink, .6), .8) + fill(path(outline(H, 0, 1).map((p) => [p[0] - sx * k * .03, p[1] + k * .02])), mix(M.featD, E.ink, .6), .8)
+    + stroke(path(outline(S, 0, .9)), lw * 1.6, E.ink, mix(M.feat, M.featD, .6)) + row(S, [{ v: -.03, len: .72, n: 5, tone: (u) => (u > .8 ? .1 : .85) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .3, len: .66, n: 7, tone: (u) => (u > .8 ? -.3 : .2) - d0 }], 7)
+    + fill(path([P(-.4, -.16), P(-.2, -.0), P(-.02, -.06), P(.05, -.22), P(.1, -.12), P(.0, .05), P(-.2, .1), P(-.39, .0)]), mix(M.featD, E.ink, .5), .6)   // the shadow the head throws on the back
+    + stroke(path(outline(H, 0, .92)), lw * 1.5, E.ink, mix(M.feat, M.featD, .5)) + row(H, [{ v: -.05, len: .74, n: 4, tone: (u) => (u > .75 ? .3 : 1) - d0, kind: "plain", wide: 1.5 }, { v: .3, len: .68, n: 5, tone: (u) => (u > .75 ? -.1 : .5) - d0 }], 9);
 }
 
 // ---------- 1. the coat. One shut wing (screen left; the right one is its mirror), hh from the head centre. Columns: outer edge .. front edge. Rows: joint .. tips
@@ -135,7 +153,11 @@ function shutWings(st, o) {
 }
 const COAT = { A: WING, B: OPEN, hump: [.6, .66], at: [.473, 1.216], hs: 1.14 };
 export const coat = (st = {}) => shutWings({ x: 570, y: 560, k: 370, ...st }, COAT);
-export const wrapped = (st = {}) => shutWings({ x: 590, y: 560, k: 330, ...st }, { A: WRAP, B: WRAP, hump: [.5, .62], at: [.42, 1.02], hs: .84, night: 1 });
+export function wrapped(st = {}) {
+  const s = { x: 590, y: 560, k: 330, edgeY: 1180, ...st }, W = shutWings(s, { A: WRAP, B: WRAP, hump: [.5, .62], at: [.42, 1.02], hs: .84, night: 1 }), F = kit({ k: s.k, t: s.t ?? 0, rim: { side: -1, col: E.moonRim, a: 1 } });
+  // the feet that hold the edge
+  const c = [-1, 1].map((d) => F.claw({ x: s.x + d * .36 * s.k, y: s.edgeY - .06 * s.k, side: -d, grip: 1, spread: .95, rim: d < 0 ? 1 : 0 })); return { back: c.map((q) => q.svg).join("") + F.defs(), front: W.front, at: { ...W.at, tips: c.flatMap((q) => q.at.tips) } };
+}
 // 11: she comes down like a coat that falls. u 0..1 the fall (7 f, linear in time), settle 0..1 after it (10 f): the hem sinks last. dy = where head and body are now
 export function land(u = 1, st = {}) {
   const s = { x: 570, y: 560, k: 370, settle: u >= 1 ? 1 : 0, ...st }, dy = -(s.from ?? 1750) * (1 - Math.min(1, u) ** 1.6), q = sm(0, 1, s.settle), sq = Math.sin(Math.PI * clamp(s.settle * 1.6)) * .05;

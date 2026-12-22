@@ -1,5 +1,18 @@
 // La Lechuza (new version): IN THE AIR, her claw on the roof edge, loose feathers (A2, 22 Dec 2026). Truth: crop-fly, lechuza-sheet.
-//USAGE//
+// ============================== USAGE ==============================
+//   import { flight, flap, land, clawEdge, strayFeathers } from "./folklore/cast/owl2-flight.mjs";     every frame: LZ.resetIds(); LZ.mood(...) FIRST
+//   flight(pose, st, head) -> { back, front, at }     the WHOLE creature, her head and neck in it. Draw back, [Luz, the bundle], front. ~340 KB
+//     st = { x, y, k (default = LP.VIEWS[pose].heads.owl), t, lean -1..1, wind .8,
+//            beat -1..1, flex: spread flap(t, hz) into st: a real beat, tips late (FLY1 hz .45 = one heavy beat; FLY3 hz 2.2 = she fights)
+//            jerk 0..1    LINEAR over 12 f from the knot + 0.12 s, then keep it at 1: the rope at her breast. Chest first, wings fold up, head last; ends `drop` px lower (90). Feathers burst off by themselves
+//            sheet 0..1   FLY2: the wet sheet slaps round the wing at screen right (5 f), in front
+//            spill 0..1   FLY3: the wings tear up and apart, the breast feathers open (LINEAR over 8 f, stays 1) }
+//     head = any field of owlHead (default FLY1 smile .8, FLY2 smile 1, FLY3 cry .55); null = no head
+//     FLY1  across the moon, wide, legs trailing      FLY2  low, straight at us, both feet open      FLY3  from below
+//     at = { head (owlHead's points), headAt, neck, breast (the rope pulls here), spill (the bundle starts here: draw it between back and front), clawL, clawR, wingL, wingR, dy }
+//   land: see owl2-wings.mjs (the coat that falls, 11)
+//   clawEdge({ x 560, y 1080 (the edge), k 880, grip 1, pull 0..1, t, dir 1 }) -> { back (three grooves in the plaster), front (leg, claw, crumbs), at: { claw, tips, gone } }     9b: the set, back, front.  pull LINEAR over 9 f from 0.15 s: grips, slips, is torn down and out; the grooves stay
+//   strayFeathers(t, { at (start, s), n 7, box [x0, y0, x1, y1] where they are at the start, from: [x, y] + power 900 (torn off one point), size 110, fall 95 px/s, wind -1..1, seed, life }) -> svg      "" before `at`. Keep one seed per event
 import * as LZ from "../../legend-lz-look.mjs";
 import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
 import { owlHead, neck } from "./owl2.mjs";
@@ -91,12 +104,12 @@ function burst(br, [x, y], s, n, k, seed) {
 
 // ---------- 5. the claw on the roof edge
 export function clawEdge({ x = 560, y = 1080, k = 880, grip = 1, pull = 0, t = 0, dir = 1 } = {}) {
-  const br = brush(k * .62, t), F = br.F, u = clamp(pull), hold = Math.sin(Math.PI * clamp(u / .22)) * (u < .22 ? 1 : 0), go = u < .16 ? 0 : ((u - .16) / .84) ** 1.7, dx = go * 420 * dir, dy = go * 1250 + hold * 14, rot = dir * (go * 34 + hold * 3), g = grip * (1 - .75 * sm(.3, .8, u));
+  const br = brush(k * .62, t), F = br.F, u = clamp(pull), hold = Math.sin(Math.PI * clamp(u / .22)) * (u < .22 ? 1 : 0), go = u < .16 ? 0 : ((u - .16) / .84) ** 1.7, dx = go * 1150 * dir, dy = go * 1450 + hold * 14, rot = dir * (go * 34 + hold * 3), g = grip * (1 - .75 * sm(.3, .8, u));
   const f = [x + dx, y - .12 * k + dy], top = [x - 150 * dir + dx * 1.15, -120 + dy * .9], jt = [x - 210 * dir + dx * 1.05, y - .62 * k + dy * .95];
   const L = F.leg({ hip: top, joint: jt, foot: f, w: 1.75, owner: "owl.L", rim: 1 }), c = F.claw({ x: f[0], y: f[1] + .03 * k, k, side: -dir, grip: g, rot, spread: 1, rim: 1 });
   // three grooves: from where the front talons sat, straight after them, as far as they reached
   const c0 = clawTips(F, x, y - .09 * k, k, -dir), reach = clamp(go * 3.4); let back = "", front = "";
-  if (reach > 0) c0.forEach((p, i) => { const l = Math.min(400 + 70 * hash(i + 4), dy * .96) , e = [p[0] + dir * l * .3, p[1] + l], m = [p[0] + dir * l * .1, p[1] + l * .5], w = 25 + 7 * hash(i); back += fill(path(tubePts(sample([p, m, e], 7), (s) => w * (.75 + .3 * Math.sin(s * 9 + i)) * (1 - s ** 3 * .9), { tip: false })), E.ink) + fill(path(tubePts(sample([[p[0] + 5, p[1]], [m[0] + 6, m[1]], e], 7), (s) => w * .62 * (1 - s ** 2 * .95), { tip: false })), mix(M.owallD, E.ink, .35)) + taperLine([[p[0] - w * dir, p[1] + 8], [m[0] - w * dir, m[1]], [e[0] - 6 * dir, e[1] - 12]], 6, { col: M.owallL }); });
+  if (reach > 0) c0.forEach((p, i) => { const l = Math.min(400 + 90 * hash(i + 4), dy * .96), e = [p[0] + dir * l * .66, p[1] + l], m = [p[0] + dir * l * .25, p[1] + l * .52], w = 25 + 7 * hash(i); back += fill(path(tubePts(sample([p, m, e], 7), (s) => w * (.75 + .3 * Math.sin(s * 9 + i)) * (1 - s ** 3 * .9), { tip: false })), E.ink) + fill(path(tubePts(sample([[p[0] + 5, p[1]], [m[0] + 6, m[1]], e], 7), (s) => w * .62 * (1 - s ** 2 * .95), { tip: false })), mix(M.owallD, E.ink, .35)) + taperLine([[p[0] - w * dir, p[1] + 8], [m[0] - w * dir, m[1]], [e[0] - 6 * dir, e[1] - 12]], 6, { col: M.owallL }); });
   // crumbs and one broken tile
   const s = Math.max(0, u - .16) * .9; if (s > 0) for (let i = 0; i < 26; i++) { const h = (m) => hash(i * 7.1 + m), p = c0[i % 3], vx = (h(1) - .35) * 760 * dir, vy = -260 * h(2), X = p[0] + vx * s + (h(8) - .5) * 60, Y = p[1] - 20 + vy * s + 2100 * s * s * (.7 + .5 * h(3)), r = 7 + 25 * h(4) ** 2, a = h(5) * 6 + s * 9 * (h(6) - .5); front += stroke(path([0, 1, 2, 3, 4].map((q) => [X + Math.cos(a + q * 1.256) * r * (.7 + .5 * hash(i + q)), Y + Math.sin(a + q * 1.256) * r * (.6 + .5 * hash(i * 3 + q)), 1])), 4, E.ink, [M.owall, M.owallL, M.pot, M.owallD][i % 4]); }
   // ragged feathers high on the leg
