@@ -7,7 +7,7 @@
 //   F.person(b, h, held) -> [h.back, b.back, b.front, h.front, b.handsUnder, held, b.hands]   the draw order of Mateo / Nanay.   F.her(T) -> T.back + T.front (her hands later: T.hands)
 //   F.footmove(st) -> svg   13 and 34, the SAME group for the feet: { u 0..1 (climb), t, still "mateo" | "nanay", mover "tala" | "yellow", climb: { ...more climb() options }, back: [layers behind the still foot], mid: [between the still foot and the mover], over2: [on top],
 //                              view "FOOTMOVE", cam, yard, shadows, light, F: { z, d } }         landed at u .72 (F.climbU(t, t0, tLand, tEnd) gives the u for a wanted landing time)
-//   F.FEET / F.feetIn([x, y])   the group and a screen point in its numbers (stillShin etc.)
+//   F.CLOSE13 = the close camera of 13 ([z, point, move] for cam).   F.FEET / F.feetIn([x, y])   the group and a screen point in its numbers (stillShin etc.)
 //   F.kf(t, [[time, value, ease?], ..])   keyed numbers or arrays: eases "io" (default) "o" "i" "l" "back" (one small overshoot) "hold"; the ease belongs to the way INTO that key
 //   F.seg(t, a, b, ease) 0..1     F.pulse(t, a, up, down) 0..1..0     F.jump(t, a, f = 6) a fast settle with overshoot     F.wave(t, period, phase) -1..1     F.push(u, amount) camera zoom, eased at both ends
 //   F.blend(from, to, u) = an expr blend for the heads      F.near(a, b, u) lerp for numbers and points
@@ -40,6 +40,8 @@ export const her = (T) => T.back + T.front;
 
 export const FEET = { z: .67, d: [357, 731] };
 export const feetIn = ([x, y], f = FEET) => [(x - f.d[0]) / f.z, (y - f.d[1]) / f.z];
+// the close camera of 13 on the two feet (they fill the picture); 34 may push into it for the landing: MP.cam(...near(open, CLOSE13, u))
+export const CLOSE13 = [1.66, [790, 1580], [-190, -230]];
 export const LAND = .72;
 // u for climb(): starts at t0, the foot lies on the other one at tLand, the rest (shiver, one rub) runs to tEnd
 export const climbU = (t, t0, tLand, tEnd) => (t < tLand ? LAND * cl((t - t0) / (tLand - t0)) : LAND + (1 - LAND) * cl((t - tLand) / Math.max(.3, tEnd - tLand)));
