@@ -1,0 +1,28 @@
+# SA proof board of the mat shots: decisions after looking at the frames (21 Dec 2026)
+# SB scene-room board: decisions after looking at the strips (21 Dec 2026)
+intended * ARM_RATIO girl.near the comb forearm points at the camera, typed off key-I1
+intended * NO_LEGS * everybody sits or kneels under a sarong, or is cut at the waist
+intended S02 HAND_EDGE neck.hand close-up: the forearm enters from the left edge
+intended S08 ARM_POP girl.* she stumbles back 300 px in half a second
+intended S08 HAND_EDGE girl.far she stumbles in from the edge, two frames
+intended S08 HAND_POP girl.* the same stumble
+intended S08 LEG_POP girl.* the same stumble; her feet are below the frame
+intended S11 ARM_RATIO girl.near three frames while the elbow swings under the arm as she reaches for the door
+intended S12 ARM_POP girl.near two quick comb strokes
+intended S13 ARM_RATIO mama.near her upper arm comes toward us while the hand goes to the child's cheek
+intended S15A ARM_RATIO mama.* both hands rise toward the camera before her face, upper arms foreshortened
+intended S15B ARM_RATIO mama.* the same raised hands, one turns to point
+intended S16 LEG_RATIO mama.R 0.01 over, under the skirt
+intended S17 ARM_LONG girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S17 ARM_POP girl.near a quick hand: lid, cloth, finger
+intended S19 ARM_LONG girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S19 ARM_POP girl.near the hand shoots to the last nail in 10 frames
+intended S19 ARM_SHORT girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S22 ARM_POP kun.* the whole ghost flies up to the beams
+intended S27 HAND_POP kun.* the whole ghost slides down into the picture in 6 frames
+intended S28 HAND_IN_FACE girl.far the hand holds the back of her mother's head, on the nail spot
+intended S28 HAND_IN_FACE kun.far her far hand comes from behind the girl's head, drawn under it
+intended S29 ARM_POP neck.hand fingers feel for the place, then set the nail, in 0.8 s, at 4x size
+intended S29 HAND_EDGE neck.hand close-up: the forearm enters from the left edge
+intended S29 HAND_POP neck.hand fingers feel for the place, then set the nail, in 0.8 s, at 4x size
+intended S31 HAND_ALONE neck.hand Mama's arm is outside the left edge

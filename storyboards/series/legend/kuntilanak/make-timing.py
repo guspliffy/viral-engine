@@ -47,7 +47,7 @@ for q, s in enumerate(SHOTS):
     d = dict(shot=s[0], t0=F(s[1]), t1=F(t1), mood=s[2], view=s[3])
     if len(s) > 4: d["framings"] = [[n, F(a), F(s[4][k+1][1] if k+1 < len(s[4]) else t1)] for k, (n, a) in enumerate(s[4])]
     sh.append(d)
-cues = dict(lampOut=59.4, black=88.8, tik=[3.3, 18.3, 21.4, 35.9, 39.9, 40.7, 55.4, 55.87, 78.1, 82.3, 88.8], doorShut=30.2, burn=10.55, headTurn=[19.3, 20.7], nailOut=[21.0, 22.3], push=35.9, wristSnatch=11.3, tinOpen=49.2, slip=53.9, grabNew=54.4, fall=[54.9, 55.4, 55.87, 56.2], rise=[60.5, 62.2], flower=68.7, faceDown=72.3, drop=74.5, hug=75.4, pushNew=78.1, combCatch=82.3, run=[83.5, 86.2])
+cues = dict(lampOut=59.4, black=88.8, tik=[3.3, 18.3, 21.4, 35.9, 39.9, 40.7, 55.4, 55.87, 78.1, 82.3, 88.8], doorShut=30.5, burn=10.55, headTurn=[19.3, 20.7], nailOut=[21.0, 22.3], push=35.9, wristSnatch=11.3, tinOpen=49.2, slip=53.9, grabNew=54.4, fall=[54.9, 55.4, 55.87, 56.2], rise=[60.5, 62.2], flower=68.7, faceDown=72.3, drop=74.5, hug=75.4, pushNew=78.1, combCatch=82.3, run=[83.5, 86.2])
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Tightened takes in out/legend-kuntilanak/vo (make-timing.py). Mouth closes at voEnd. A black frame from cues.black.", end=END, shots=sh, cues=cues, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 prev = 0
 for i, l in sorted(L.items(), key=lambda z: z[1]["at"]): print(i, l["at"], "->", l["voEnd"], "gap", round(l["at"] - prev, 2), l["who"], l["text"][:30]); prev = l["voEnd"]
