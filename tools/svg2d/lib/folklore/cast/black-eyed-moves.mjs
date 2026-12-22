@@ -6,7 +6,7 @@ const go = (t, t0, f) => soft((t - t0) / (f * F));
 const PW = (o, d) => whoOf(o.who ?? d), idle = { curl: 0.24 };
 const sideOf = (yaw, partner) => ((Math.cos((yaw ?? 0) * D2R) >= 0 ? partner : -partner) > 0 ? "L" : "R");   // the hand on the partner's side of the picture (partner +1 = at screen right)
 const other = (S) => (S === "L" ? "R" : "L"), sd = (S) => (S === "L" ? 1 : -1);
-const out = (o, st, dur, x = {}) => ({ st: { frost: o.frost, snow: o.snow ?? 1, rim: o.rim, dim: o.dim ?? 0, dimHand: o.dimHand, only: o.only, ...st }, yaw: o.yaw ?? 0, x: 0, dur: o.dur ?? dur, ...x });
+const out = (o, st, dur, x = {}) => ({ st: { frost: o.frost, snow: o.snow ?? 1, rim: o.rim, dim: o.dim ?? 0, dimHand: o.dimHand, flat: o.flat, only: o.only, ...st }, yaw: o.yaw ?? 0, x: 0, dur: o.dur ?? dur, ...x });
 const mixPt = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 // where two standing children's joined hands hang, from their two `at`s (screen px): halfway, at her wrist height
 export function pairGrip(atB, atG) { const [L, R] = atB.x <= atG.x ? [atB, atG] : [atG, atB], x = lerp(L.x + 0.62 * L.k, R.x - 0.62 * R.k, 0.5), y = Math.min(atB.y - 1.6 * atB.k, atG.y - 1.62 * atG.k); return [x, y]; }
@@ -78,12 +78,12 @@ export function blackHand(t, o = {}) {   // 33: only a hand: it comes from o.fro
 }
 export function takeHand(t, o = {}) {   // 28: out of the black a small hand slips into the waiting hand at o.grip: 12 f there, 6 f closing. (o.only "arm" idea: pass dim 1, only her pale hand reads)
   const t0 = o.t0 ?? 0, u = go(t, t0, 12), v = go(t, t0 + 12 * F, 6), S = o.hand ?? sideOf(o.yaw, o.partner ?? 1), g = o.grip ?? [540, 1000], P = GIRL.fig.P;
-  return out(o, { face: "still", nod: o.nod ?? 0, headYaw: o.headYaw ?? 0, tilt: o.tilt ?? 0, pose: { hands: { [S]: { reachTo: g, reachU: u, at: [sd(S) * (P.sw + 0.2), P.shoulder - 1.78, 0.2], curl: lerp(0.2, 0.92, v), front: true, wrap: o.wrap, toward: true } } } }, t0 + 18 * F, { hand: S, closed: v });
+  return out(o, { face: "still", nod: o.nod ?? 0, headYaw: o.headYaw ?? 0, tilt: o.tilt ?? 0, pose: { hands: { [S]: { reachTo: g, reachU: u, at: [sd(S) * (P.sw + 0.2), P.shoulder - 1.78, 0.2], curl: lerp(0.2, 0.92, v), front: true, wrap: o.wrap, cuff: o.cuff, toward: true, bow: o.bow ?? "away" } } } }, t0 + 18 * F, { hand: S, closed: v });
 }
 export function holdHand(t, o = {}) {   // 29-36: it holds; o.squeeze = [s, ...] times at which it squeezes back (5 f in, 7 f out)
   const s = takeHand(99, o); let q = 0; for (const a of [].concat(o.squeeze ?? [])) q = Math.max(q, Math.min(go(t, a, 5), 1 - go(t, a + 8 * F, 7))); const h = s.st.pose.hands[s.hand]; h.curl = 0.9 + 0.1 * q; h.size = 1 - 0.045 * q; s.squeezed = q; s.dur = o.dur ?? 1; return s;
 }
 export function closetStand(t, o = {}) { const s = holdHand(t, { yaw: 18, ...o }); s.st.nod = o.nod ?? 30; s.st.dim = o.dim ?? lerp(o.dimFrom ?? 1, o.dimTo ?? 1, go(t, o.t0 ?? 0, o.f ?? 30)); return s; }   // beside June in the dark, face down
 export function lookUp36(t, o = {}) {   // 36: the face comes up (24 f, one speed), the black eyes meet June's; one slow blink, the first and only one
-  const t0 = o.t0 ?? 0, f = o.f ?? 24, u = go(t, t0, f), b = t0 + (f + (o.blinkAt ?? 20)) * F, s = closetStand(t, { ...o, t0: null, dim: lerp(o.dimFrom ?? 0.75, o.dimTo ?? 0, u) }); s.st.nod = lerp(30, o.up ?? -16, u); s.st.headYaw = lerp(0, o.headYaw ?? 0, u); s.st.lids = Math.min(go(t, b, 5), 1 - go(t, b + 8 * F, 6)); s.dur = o.dur ?? b + 14 * F + 0.4; return s;
+  const t0 = o.t0 ?? 0, f = o.f ?? 24, u = go(t, t0, f), b = t0 + (f + (o.blinkAt ?? 20)) * F, s = closetStand(t, { yaw: -38, ...o, t0: null, dim: lerp(o.dimFrom ?? 0.75, o.dimTo ?? 0, u) }); s.st.nod = lerp(30, o.up ?? -16, u); s.st.headYaw = lerp(0, o.headYaw ?? 0, u); s.st.lids = Math.min(go(t, b, 5), 1 - go(t, b + 8 * F, 6)); s.dur = o.dur ?? b + 14 * F + 0.4; return s;
 }

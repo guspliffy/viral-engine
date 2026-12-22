@@ -24,11 +24,13 @@
 //   tilt 0 (deg, + = the head leans to screen right)          nod 0 (+ = face down, - = up; use -20..46)                               headYaw 0 (head against body, + = to screen right; max +-48)
 //   frost 0.8 (0..1: ferns on every hem, sleeve, boot, foot)  snow 1 (0 | 1: snow on hair, shoulders, flakes)                         rim { col, side -1 | 1, w } (thin lit edge, screen left | right; w 0.028 k)
 //   dim 0 (0..1: 1 = a flat dark shape, the glint goes out at 0.67; closet)   dimHand (its own dim for both hands: pale hand out of the dark)
+//   flat (default: on by itself from dim 0.9 up)   true | 1 = THE SECRET (29-34): ONE plain dark shape #232350, no hair, cloth or snow, a thin edge light at screen right (-1 = left); false = never.
+//        Her long hair is left out, so it is "somebody small". With dimHand the joined hand is still a hand (drawn plain, no frost). Leave it on for a whole shot: it never fades into the real girl, cut to her.
 //   only "head" (head + scarf / collar) | "bust" (+ coat, arms; no legs) | "hand" (blackHand): lighter files for close-ups
 //   pose { root, bend, feet, legs, hands { L, R } }: leave it to the moves. To pose a hand yourself: pose.hands[S] = {
 //     grip [px, px] (the hand's hollow lands on this screen point; must lie within 2.1 k of the shoulder) | at [x, y, z] (wrist, hh, figure frame: + x = their left, y up, z forward) ;
-//     curl 0 flat .. 1 fist | spread 0..1 | fingers [4 curls] | turn deg | edge 0..1 (hand seen from its edge) | toward true (a short reach points at the lens: keeps the arm straight) | bow "in" | "out" (elbow side)
-//     over true (drawn over the head / hair) | front true (whole arm in D.front) | wrap true (only the fingers in D.front) | near true (never hidden behind the body) | size 1 }
+//     curl 0 flat .. 1 fist | spread 0..1 | fingers [4 curls] | turn deg | edge 0..1 (hand seen from its edge) | toward true (a short reach points at the lens: keeps the arm straight) | bow "in" | "out" | "away" (elbow side; "away" = her own side of the picture, at least 20 px from the hand: the default of takeHand .. lookUp36)
+//     over true (drawn over the head / hair) | front true (whole arm in D.front) | wrap true (only the fingers in D.front) | near true (never hidden behind the body) | cuff 0..1 (with front: only the sleeve from there on, 0 elbow .. 1 wrist, is in D.front, the rest in D.body: a blanket hides the upper arm) | size 1 }
 // LAYERS  back = far hair, far arm; body = everything else; front = hands marked `front` / `wrap`. In between goes what they hold: June's or Sam's hand. D.svg = the three in order.
 // pts (screen px; { L, R } where two)  hand (grip point: where another hand meets theirs) · palm (middle of the palm: palmAir) · tip · wrist · elbow · shoulder · neck · mouth · eyes (null when turned away) · chin ·
 //   head · crown · lap · pelvis · knee · feet · toes · hem, hemL, hemR (coat hem middle and sides) · k · surface(ph, s, grow 0.04) -> [x, y] on the coat (ph deg round the body, 0 = front, + = their left; s = hh below
@@ -54,7 +56,7 @@
 //   takeHand    who girl; grip [540, 1000], hand, nod, wrap        12 f there, 6 f closing. Draw D.back + D.body + June's hand + D.front. extras: hand, closed
 //   holdHand    same + squeeze [s, ...]                            it holds; squeezes back at those times
 //   closetStand holdHand + yaw 18, nod 30, dim | dimFrom 1, dimTo 1, f 30     beside June in the dark, face down
-//   lookUp36    closetStand + f 24, up -16, headYaw 0, dimFrom 0.75, dimTo 0, blinkAt 20 (f after the look)     her face comes up; the one slow blink of the film
+//   lookUp36    closetStand + yaw -38 (she looks at June at screen left), cuff 0.42, f 24, up -16, headYaw 0, dimFrom 0.75, dimTo 0, blinkAt 20 (f after the look)     her face comes up; the one slow blink of the film
 //   leadAway    who boy; yaw 172, from at, to at, steps 8, stepF 15, partner 1, grip ([px, px] or (at) => [px, px])     back view, walks away. extras: at, hand; Sam's hand goes to D.pts.hand[s.hand], between body and front
 //   Feet stay planted while they walk (from / to: two results of BW.place). Give 0.5 s a step; faster looks like a run.
 //
