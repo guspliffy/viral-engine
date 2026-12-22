@@ -4,3 +4,4 @@ export const LAY = {
   "SHOUT.B": { hz: 700, near: 1800, hill: [[-80, 1850], [300, 1800], [700, 1830], [1160, 1780]], rock: null },
   HILL: { hz: 470, near: 1220, hill: [[-80, 1330], [180, 1190], [400, 1050], [560, 985], [800, 975], [960, 1040], [1160, 1150]], house: [650, 830] },
 };
+export function valley(){return {back:"",front:""}}

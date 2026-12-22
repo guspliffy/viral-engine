@@ -7,3 +7,4 @@ export const LAY = {
   OFFER: { wall: 1180, vp: [640, 700], door: [660, 960, 420, 1180], beam: 320, post: [70, 66] },
   COMES: { wall: 1000, vp: [560, 500], door: [560, 1000, 120, 1000], beam: 60, post: [120, 80] },
 };
+export function home(){return {back:"",front:"",light:""}}
