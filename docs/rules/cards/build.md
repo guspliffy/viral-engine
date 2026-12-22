@@ -25,16 +25,15 @@ the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the boar
 wave. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths: `lib/mouthtime.mjs`.
 `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
-**3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
-writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes one
-items file per slice; a strip of `farm.mjs --preview` for stiff motion; ONE Sol batch for the film on the PC; the
-director's one 1200 px sheet per part. **Same turn:** the cover Codex job (prompt + 2-3 clean frames).
-
-**4. ONE fix pass:** the director decides every item's how and groups them by slice file; one fresh builder per file,
-one wave, each READs only its items file; the monster's: a fresh `creative-director` (`stage: fix`, medium). A fault
-in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board; slices get no fixer
-for it. No second check: what is still open is hidden by staging or cut, or named on the draft card. Paste the
-builders' LEARNED bullets into the findings file.
+**3 + 4. ONE check pass and ONE fix pass, in one run.** The gates (`limbgate`, `headcheck`, `framecheck`, `armcheck`)
+run over the whole board. The director looks at the film at 4 fps (`film.mjs`), and ENLARGED (`--w 290`) at every shot
+with a limb finding or two people close together: trace each arm shoulder to fingertip, each foot to the ground.
+Only the director writes an `intended` line in `.limb-warns.txt`, after that look (Teke Teke: coders signed off
+floating boots and loose arms, Jonny saw them). Items with their how go into `fix/FRAME-CHECK.md`; one fresh
+`creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. One look at
+the changed parts; a left-over is hidden or named on the draft card. **Same turn:** the cover Codex job.
+Slice builders only: `triage.mjs` writes one items file per slice, one fresh builder per file; a fault in 2+
+slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
 
 **5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck clean; `node
 tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the named departures, the taste items.
