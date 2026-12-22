@@ -10,14 +10,15 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 ## Shared libs (full index)
 
-### lib/captions.mjs (6 KB)
+### lib/captions.mjs (7 KB)
 ```
-13 fn align(sub, heard)
-35 fn phrases(words, text, cap)
-42 const HOUSE_FS = 74; // HOUSE SIZE (Jonny 28 Nov, Pandora draft 1: "the subtitles are too big"): subtitles are at most 74 px. The Boy Who Cried
-44 fn captionSvg(phr, u, { key = null, y = 560, x = 540, maxFs = HOUSE_FS, width = 940, wrapAt = 19, keyCo…)
-67 fn captionTop({ captionY = 560, maxFs = 74, rows = 2 } = {}) // ---------------------------------------------------------------- opening titles (Jonny 27 Nov 2026, Golem title trial)
-70 fn titleSlot(box, { captionY = 560, maxFs = 74, rows = 2, top = 190, gap = 20, x = 540, maxW = 960 } =…)
+14 fn align(sub, heard)
+36 fn phrases(words, text, cap)
+43 fn capGroups(text, { max = 40, ideal = 24 } = {}) // capGroups(text): the "a|b|c" split for phrases(), chosen over the whole line at once (Dark River, 22 Dec 2026: the copied
+62 const HOUSE_FS = 74; // HOUSE SIZE (Jonny 28 Nov, Pandora draft 1: "the subtitles are too big"): subtitles are at most 74 px. The Boy Who Cried
+64 fn captionSvg(phr, u, { key = null, y = 560, x = 540, maxFs = HOUSE_FS, width = 940, wrapAt = 19, keyCo…)
+87 fn captionTop({ captionY = 560, maxFs = 74, rows = 2 } = {}) // ---------------------------------------------------------------- opening titles (Jonny 27 Nov 2026, Golem title trial)
+90 fn titleSlot(box, { captionY = 560, maxFs = 74, rows = 2, top = 190, gap = 20, x = 540, maxW = 960 } =…)
 ```
 
 ### lib/contacts.mjs (9 KB)
@@ -422,3 +423,4 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-yule-sets-proof.mjs: 5 KB, 1 exports. The Yule Cat (Jólakötturinn): BAÐSTOFA SET PROOF SHEET (<= 1600 px).
 - lib/legend-yule-sets.mjs: 116 KB, 6 exports. The Yule Cat (Jólakötturinn, Icelandic folklore): SHARED BAÐSTOFA KITCHEN SET MODULE (1080x1920, Lechuza painterly stan…
 - lib/lighttime.mjs: 3 KB, 1 exports. Light timeline (4 Dec 2026, base step 2a, shared by folklore + crime; no look in here). Every light source in a video i…
+- lib/mouthtime.mjs: 2 KB, 5 exports. When a mouth is open, from the word times of a voice line (22 Dec 2026, The wife who never eats).
