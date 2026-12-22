@@ -1,7 +1,7 @@
 // Jiangshi: THE HUNGER, shots 23-37, and the shared camera MOUTH (14, 36, 37). SC (Opus 5.6), 22 Dec 2026.
 // ============================== USAGE ==============================
 //   import * as SC from "./legend-js-scene-hunger.mjs";      the board does JS.resetIds() + JS.mood() first
-//   SC.draw(shot, t, x) -> svg body (set, people, breath, light).   HAS = the shots that stand.   x = the board's kit (kitAt).   SC.GAP = px of clear air her crown / his lowest point after a draw of 31.   SC.cloudsOf(shot, t, x) -> owners with a visible cloud ("girl" | "mom" | "dad").
+//   SC.draw(shot, t, x) -> svg body (set, people, breath, light).   HAS = the shots that stand.   x = the board's kit (kitAt).   SC.GAP = px of clear air her crown / his lowest point after a draw of 23, 24, 31.   SC.cloudsOf(shot, t, x) -> owners with a visible cloud ("girl" | "mom" | "dad").
 //   SC.mouth(st)        THE CAMERA MOUTH: she kneels left, the adult right, her hand over the adult's mouth. st = {
 //       t, adult: "mom" | "dad" (14), u 0..1 (her hand on the way to that mouth, 1 = on it), z (push, default 1; for 14: 1.25), at ([540, 1120], the push's middle), dx, dy,
 //       girlHead: { expr, talk, look, blink, tears, shake, yaw, pitch, roll ... }, girlSt (js-bodies st: sh, breath, twist ...), rim (on the hair)
@@ -54,10 +54,10 @@ export function mouth(st) {
   if (isDad) {
     const a = V("MOUTH", "adult"), D = dad("awakeBust", { ...a, state: "awake", t, expr: "sad", look: [-0.7, 0.4], blink: blinkAt(t, 5), near: { grip: [330, 1560], pose: "flat" }, far: { hide: true }, ...st.dad });
     const p = BD.pairMouth({ ...com, adultMouth: D.at.mouth }), g = p.parts.girl, h = p.parts.girlHand;
-    ppl = lit(D.back + D.front, { dir: -1 }) + lit(g + h, { dir: -1 }) + D.handsUnder + D.hands; at = { girlMouth: p.at.girl.head.mouth, adultMouth: D.at.mouth, hand: p.at.hand, girl: p.at.girl };
+    ppl = lit(D.back + D.front, { dir: -1 }) + lit(g + h, { dir: -1 }) + D.handsUnder + D.hands; at = { girlMouth: p.at.girl.head.mouth, adultMouth: D.at.mouth, adult: D.at, hand: p.at.hand, girl: p.at.girl };
   } else {
     const p = BD.pairMouth({ ...com, momHead: { wax: 1, blink: blinkAt(t, 5), ...st.momHead }, momSt: st.momSt, arm: st.arm, stroke: st.stroke });
-    ppl = lit(p.svg, { dir: -1 }); at = { girlMouth: p.at.girl.head.mouth, adultMouth: p.at.mom.head.mouth, hand: p.at.hand, girl: p.at.girl };
+    ppl = lit(p.svg, { dir: -1 }); at = { girlMouth: p.at.girl.head.mouth, adultMouth: p.at.mom.head.mouth, adult: p.at.mom.head, hand: p.at.hand, girl: p.at.girl };
   }
   return shell({ at: [540, 1120], ...st }, R.back + (B ? B.back : "") + R.mid + (B ? B.front + B.handsUnder + B.hands : "") + R.shadowUnder(330, 1890, 420) + R.shadowUnder(700, 1890, 520) + ppl + R.front + (st.air?.(at) ?? "") + (st.over ?? "") + R.light);
 }
@@ -68,7 +68,7 @@ export function mouth(st) {
 let LOG = [];   // who has a visible cloud in this frame (cloudsOf)
 const breath = (who, o) => { if (BR.puffs(o).length) LOG.push(who); return BR.breathing(o); };   // the rhythm
 const one1 = (who, o) => { if (o.u > 0 && o.u < 1) LOG.push(who); return BR.cloud(o); };             // a single cloud
-const flow = (who, o, round) => { const L = BR.puffs(o); if (L.length) LOG.push(who); return L.map((q) => BR.parts({ x: o.x, y: o.y, dir: (o.dir ?? -15) + (q.dir ?? 0), u: q.u, size: q.size, seed: q.seed, round })).join(""); };   // the rhythm, but the clouds part on a face
+const flow = (who, o, c) => { const L = BR.puffs(o); if (!L.length) return ""; LOG.push(who); const q = L.map((p) => BR.cloud({ x: o.x + 26 * Math.min(1, p.u * 3), y: o.y - 175 * Math.sin(Math.PI / 2 * Math.min(1, p.u * 1.6)), dir: o.dir + (p.dir ?? 0), u: p.u, size: p.size, seed: p.seed })).join(""); const id = JS.uid("w"); return `<clipPath id="${id}"><path d="M-300,-300H${r1(c.x)}V${r1(c.y - c.ry)}A${r1(c.rx)},${r1(c.ry)} 0 0 0 ${r1(c.x)},${r1(c.y + c.ry)}V2300H-300Z"/></clipPath><g clip-path="url(#${id})">${q}</g>`; };   // the rhythm, but the cloud climbs fast out of the gap between two near faces and passes BEHIND a face on its right (ellipse c): Mom's mouth must be seen to make none
 const HEAD = { girl: HD.girlHead, mom: HD.momHead }, BODY = { girl: BD.girlBody, mom: BD.momBody };
 // one whole person -> { svg, under, hands, at, h }
 function who(name, pose, st, ho = {}) {
@@ -85,7 +85,7 @@ const land = (s, T) => { let i = 0; while (i < T.length - 1 && s >= T[i + 1]) i+
 function over(st) {
   const { t } = st, R = JH.hall("OVER", t, { door: 0, candle: 0.12 }), v = V("OVER"), g = V("OVER", "girl");
   const d = dad("over", { ...v, t, ...st.dad }), G = who("girl", "hold", { head: g.head, k: g.k, t, sh: 1, light: -1, ...st.girlSt }, st.girlHead), dy = st.dy ?? 0;
-  const gs = lit(G.svg, { dir: -1 }), hs = G.h;
+  const gs = lit(G.svg, { dir: -1 }), hs = G.h; GAP = hs.crown[1] + dy - d.at.chin[1];
   return shell({ at: [540, 1000], z: st.z }, R.back + d.back + (dy ? `<g transform="translate(0 ${r1(dy)})">${gs}</g>` : gs) + d.front + d.handsUnder + d.hands + (st.air?.({ mouth: [hs.mouth[0], hs.mouth[1] + dy], corner: hs.corner, d: d.at }) ?? "") + R.front + R.light);
 }
 // her last cloud, one and the same through 23 and 24: out of her mouth, through the gap between them, up past his face
@@ -100,7 +100,7 @@ S[23] = (t, x) => {
 };
 S[24] = (t, x) => {
   const s = x.s, sl = clamp((s - 1.1) / 1.05), up = jerk(s, [[0, 0], [0.62, 0.5], [1.12, 1]], 4), sn = sniff(s, [[0.3], [0.8], [1.35], [1.9]]), [tx, ty] = tremble(s, 2);
-  return over({ t, z: 1.03 + 0.03 * x.u, dy: ease(sl) * sl * 420,
+  return over({ t, z: 1.03 + 0.03 * x.u, dy: ease(sl) * sl * 250,
     dad: { neckTo: [lerp(600, 640, up), lerp(612, 535, up)], yaw: lerp(-20, -34, up), pitch: lerp(14, -25, up), roll: -12, open: 1, look: [-0.6, lerp(0.8, -1, up)], cross: 0, nostril: sn, breath: sn, ribs: 0.4 + 0.6 * sn, jaw: 1.1 },
     girlSt: { head: [430 + tx, 1240 + ty], slide: sl }, girlHead: { expr: s > 1 ? { from: "terror", to: "brave", u: seg(s, 1, 1.3) } : "terror", hold: 1, strain: 0.3 + 0.4 * x.u, blink: 0, look: [lerp(0.3, -0.2, sl), lerp(-1, 0.4, sl)], tears: 0.35 },
     air: (a) => lastCloud(s + 1.5) });
@@ -239,21 +239,21 @@ S[35] = (t, x) => {
 // =====================================================================================================================================
 // 36, 37: MOUTH = key-I7
 // =====================================================================================================================================
-const roundOf = (a) => [a.adultMouth[0] + 48, a.adultMouth[1] - 62, 118, 150];   // Mom's face stays free: her mouth makes no cloud, and one must see it
+const roundOf = (a) => ({ x: a.adult.crown[0] + 6, y: (a.adult.crown[1] + a.adult.chin[1]) / 2, rx: 128, ry: 150 });   // Mom's face
 const BEHIND = { head: [800, 585], k: 250, hang: { W: [-1.68, 1.12], EL: [-1.28, 0.98] } };
 S[36] = (t, x) => {
   const s = x.s, st = 1 - seg(s, 2.25, 2.6);
   return mouth({ t, adult: "mom", u: 0, z: 1.1 + 0.05 * ease(x.u), at: [470, 1180], stroke: st,
     momHead: { expr: ex(s, [[0, "soft"], [0.25, "tender", 0.3]]), talk: x.talk("L25", t), look: [-0.7, 0.4], nod: 0 }, girlHead: { expr: ex(s, [[0, "worry"], [1.25, "love", 0.3], [2.1, "begging", 0.3]]), look: [0.7, -0.6], tears: 0.55 + 0.3 * x.u },
     behind: { ...BEHIND, free: 2, yaw: -22, look: [-0.6, 0.8] },
-    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 190, period: 1.35, phase: -0.2, seed: 3 }, roundOf(a)) });
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 14, y: a.girlMouth[1], dir: -84, size: 190, period: 1.35, phase: -0.2, seed: 3 }, roundOf(a)) });
 };
 S[37] = (t, x) => {
   const s = x.s, w = (n) => x.word("L26", n) - x.t0, dn = w(1), u = tk(s, [[dn - 0.28, 0], [dn + 0.02, 1]]), sk = clamp((s - dn - 0.1) / 0.95), lo = jerk(s, [[0, 0.82], [2.6, 1]], 3);
   return mouth({ t, adult: "mom", u, z: 1 + 0.07 * (1 - ease(x.u)), at: [500, 1140],
     momHead: { expr: "soft", look: [-0.7, 0.4] }, girlHead: { expr: "begging", talk: x.talk("L26", t), shake: sk, look: [0.7, -0.6], tears: 0.7 + 0.3 * x.u },
     behind: { ...BEHIND, free: 2, loose: lo, yaw: jerk(s, [[0, -22], [2.55, -34]], 3), look: [-0.6, 0.8] },
-    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 210, period: 1.5, phase: 1.08, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 14, y: a.girlMouth[1], dir: -84, size: 200, period: 1.5, phase: 1.08, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
 };
 
 export const HAS = Object.keys(S).map(Number);
