@@ -108,7 +108,8 @@ export function scene(x, t, o = {}) {
     const rim = (svg) => cam.depth && cam.depth([0, 0, -20]) < 0 ? svg : `<clipPath id="${hd}"><path clip-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z${disc}"/></clipPath><g clip-path="url(#${hd})">${svg}</g>`;
     return { mid: rim(ctx.under(g.back + g.front, uo)), over: `<clipPath id="${cl}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(r)}"/></clipPath><g clip-path="url(#${cl})">${ctx.under(g.front, uo)}</g>` }; };
   // the held shin of a person drawn in this call, the one whose ankle is nearest px `near` ({ a (ankle), b (up the shin), r }, for K.ankleGrip({ seg }))
-  ctx.ankle = (who, near, oo = {}) => { const fr = oo.frac ?? [1, 0.25], A = ctx.seg(who, "shinL", { frac: fr }), B = ctx.seg(who, "shinR", { frac: fr }), d = (g) => Math.hypot(g.a[0] - near[0], g.a[1] - near[1]); return d(A) <= d(B) ? A : B; };
+  ctx.ankle = (who, near, oo = {}) => { const fr = oo.frac ?? [1, 0.25], kn = pic[who].st; if (kn.kneel != null && kn.near) return ctx.seg(who, kn.near === "L" ? "shinR" : "shinL", { frac: fr });   // kneelTo: always the FRONT leg, the one that stays planted (never the one that steps back)
+    const A = ctx.seg(who, "shinL", { frac: fr }), B = ctx.seg(who, "shinR", { frac: fr }), d = (g) => Math.hypot(g.a[0] - near[0], g.a[1] - near[1]); return d(A) <= d(B) ? A : B; };
   ctx.seg = (w, name, oo) => segmentOf(limbsOf(pic[w].person, pic[w].pose, pic[w].at), name, oo);   // a shin / forearm segment { a, b, r } in px: ctx.seg("papa", "shinL", { frac: [1, 0.4] })
   const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
   const ppl = [], heads = []; let belowSvg = "";

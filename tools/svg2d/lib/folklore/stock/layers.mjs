@@ -1224,6 +1224,12 @@ function fisherFoot(ctx, S) {
 // a SEATED fisher from behind (|yaw| > 120): is the wrist of S in front of his chest (toward the lap)? Then that forearm + hand lie BEHIND trunk and shorts; only upper arm + elbow show beside the body.
 const lapArm = (R, P, S) => { const J = R.J; return Math.cos((R.Y ?? 0) * D2R) < -0.5 && ["L", "R"].some((Q) => J["hip" + Q][1] - J["knee" + Q][1] < 0.6 * (P.thigh ?? P.hip - P.knee)) && J["wrist" + S][2] > J.chest[2] + 0.15; };
 export function lapBehind(person, pose = {}, at = {}) { const { R } = geometry(person, pose, at); return { L: lapArm(R, person.fig.P, "L"), R: lapArm(R, person.fig.P, "R") }; }   // for whoever draws a rope on that wrist: it goes under the figure too
+// Papa's trouser leg in a kneel (pose.cloth.kneel 0..1, set by kneelTo): a full thigh that tapers to a ROUND kneecap instead of a box corner; null = not kneeling or the knee is not bent: the plain tube
+function kneelLeg(g, c0, w, lw, k) {
+  const a = [g.kn[0] - g.h[0], g.kn[1] - g.h[1]], b = [g.an[0] - g.kn[0], g.an[1] - g.kn[1]], la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, q = clamp(w) * smooth01((0.8 - (a[0] * b[0] + a[1] * b[1]) / (la * lb)) / 0.6); if (q <= 0) return null;
+  const v = [b[0] / lb - a[0] / la, b[1] / lb - a[1] / la], m = Math.hypot(...v) || 1, kn = [g.kn[0] + v[0] / m * 0.05 * k * q, g.kn[1] + v[1] / m * 0.05 * k * q], W = (x, y) => lerp(x, y, q) * lw;   // the axis cuts the corner a little
+  return lightTube([g.h, lerp2(g.h, g.kn, 0.35), lerp2(g.h, g.kn, 0.72), lerp2(g.h, g.kn, lerp(0.86, 0.9, q)), kn, lerp2(g.kn, g.an, 0.16), c0], [W(1.24, 1.5), W(1.3, 1.56), W(1.16, 1.4), W(1.12, 1.3), W(1.08, 1.2), W(1.04, 1.14), 1.0 * lw], { flatEnd: true });
+}
 export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
   const papa = person.kind === "man", D = papa ? FISH.papa : FISH.boy, def = person.def, k = at0.k ?? 100, at = { ...at0, k }, pose = def.pose ? def.pose(pose0, at) : pose0, R = person.fig.solve(pose, at), P = person.fig.P, c = colours(person, o.map), wet = clamp(Number(c.wet ?? 0));
   const e = exprOf(pose), gs = typeof pose.expr === "object" && pose.expr ? pose.expr.gs ?? null : null, F0 = headFrame(R, k, def.heads[person.id.head]), B = bodyFrame(R, k, P), fold = pose.fold ?? {}, ctx = { R, k, P, F: F0, B, c, id: person.id, pose, e, fold, owner: person.owner, at };
@@ -1254,7 +1260,7 @@ export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
       const c0 = lerp2(g.kn, g.an, 0.34), c1 = lerp2(g.kn, g.an, 0.5), shT = lightTube([g.kn, lerp2(g.kn, g.an, 0.18), c0], [1.08, 1.04, 1.0].map((v) => v * lw * cl), { flatEnd: true }), cu = lightTube([c0, lerp2(c0, c1, 0.5), c1], [1.14, 1.17, 1.13].map((v) => v * lw * cl), { flatEnd: true, flatStart: true });
       const cuD = smoothD(cu.pts, true, 0.16), cuff = inkOf(cuD, k, 0.9) + fillOf(cuD, c.cuffT) + tubeStrip(cu, c.botS, 0.24);
       if (st) { const t = lightTube([g.h, lerp2(g.h, g.kn, 0.5), g.kn], [1.4, 1.36, 1.24].map((v) => v * lw)), td = tubeD(t), sd = tubeD(shT); lap += shin + inkOf(td, k) + fillOf(td, c.bot) + tubeStrip(t, c.botS, 0.28) + inkOf(sd, k) + fillOf(sd, c.bot) + tubeStrip(shT, c.botS, 0.28) + line([[g.kn[0] - 0.12 * k, g.kn[1] + 0.12 * k], [g.kn[0], g.kn[1] + 0.17 * k]], c.botS, lineW(k) * 1.2) + cuff; }
-      else { const t = lightTube([g.h, lerp2(g.h, g.kn, 0.35), lerp2(g.h, g.kn, 0.72), g.kn, lerp2(g.kn, g.an, 0.16), c0], [1.24, 1.3, 1.16, 1.08, 1.04, 1.0].map((v) => v * lw), { flatEnd: true }); bot.push({ g, pre: shin, t, post: cuff }); }
+      else { const t = kneelLeg(g, c0, pose.cloth?.kneel ?? 0, lw, k) ?? lightTube([g.h, lerp2(g.h, g.kn, 0.35), lerp2(g.h, g.kn, 0.72), g.kn, lerp2(g.kn, g.an, 0.16), c0], [1.24, 1.3, 1.16, 1.08, 1.04, 1.0].map((v) => v * lw), { flatEnd: true }); bot.push({ g, pre: shin, t, post: cuff }); }
     } else if (st) {
       const hm = lerp2(g.h, g.kn, 0.8), t = lightTube([g.h, lerp2(g.h, hm, 0.5), hm], [1.36, 1.42, 1.44].map((v) => v * lw * cl), { flatEnd: true }), d = tubeD(t), band = lightTube([lerp2(g.h, g.kn, 0.7), hm], [1.43, 1.44].map((v) => v * lw * cl), { flatEnd: true, flatStart: true });
       const kneeD = tubeD(calf(g.kn, g.an, 0.94));
