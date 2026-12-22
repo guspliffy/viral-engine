@@ -10,7 +10,6 @@ intended S21 HAND_EDGE rider.L* the long hand feels its way in from the picture'
 intended S25 ARM_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
 intended S25 HAND_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
 intended S29 ARM_POP * the cut from 29A to 29B at 71.0 (another camera), no move
-intended S29 HAND_POP * the cut from 29A to 29B at 71.0 (another camera), no move
 intended S29 LEG_POP * the cut from 29A to 29B at 71.0 (another camera), her legs are below the frame
 intended S30 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
 intended S31 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
