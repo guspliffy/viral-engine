@@ -46,6 +46,18 @@
    "style": "a real grown man, very deep low voice, slow, polite, normal speaking voice at full volume",
    "steps": 30,
    "cfg": 2.0
+  },
+  "D5": {
+   "ref": null,
+   "style": "a real old Irish gentleman of sixty, very deep strong resonant voice, calm, slow, every word fully voiced and loud",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "D6": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a real grown man with a very deep, strong, resonant chest voice, calm and slow, every word fully voiced and loud",
+   "steps": 30,
+   "cfg": 2.0
   }
  },
  "lines": [
@@ -312,6 +324,42 @@
    "G",
    "Here I am. Kate.",
    "proud, clear, unafraid"
+  ],
+  [
+   "L701",
+   "D5",
+   "Kate, open the door. Kate, I know you are here. Kate, come with me.",
+   "calm and certain, calling the name out loud and long"
+  ],
+  [
+   "L710",
+   "D5",
+   "Are you Kate, my dear? And you? Are you Kate, my dear?",
+   "friendly, slow, loud"
+  ],
+  [
+   "L711",
+   "D5",
+   "Are you Kate? And you? Are you Kate?",
+   "friendly, slow, loud"
+  ],
+  [
+   "L801",
+   "D6",
+   "Kate, open the door. Kate, I know you are here. Kate, come with me.",
+   "calm and certain, calling the name out loud and long"
+  ],
+  [
+   "L810",
+   "D6",
+   "Are you Kate, my dear? And you? Are you Kate, my dear?",
+   "friendly, slow, loud"
+  ],
+  [
+   "L811",
+   "D6",
+   "Are you Kate? And you? Are you Kate?",
+   "friendly, slow, loud"
   ]
  ]
 }
