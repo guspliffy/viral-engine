@@ -18,7 +18,7 @@ const box = (x, y, r) => [x - r, y - r, x + r, y + r];
 // June at the door: pushDoor (or kickSnow); `hands` = the leaf points; X reference from the door at 8.8
 function june(v, t, tm, A, o, name = "pushDoor", H88, Hnow) {
   const J = JA[A.yaw >= 0 ? 1 : -1];
-  const oo = { at: A, yaw: A.yaw, hands: (tl) => (tl === 0 ? H88 : Hnow), pulse: { period: PER, t0: 0 }, ...o };
+  const oo = { at: A, yaw: A.yaw, hands: (tl) => (tl === 0 ? H88 : Hnow).map((q) => [q.x, q.y]), pulse: { period: PER, t0: 0 }, reach: 0.5, ...o };
   const s = dw(name, J, tm, oo);
   if (o.mod) o.mod(s.pose, A);
   return { s, svg: K.drawLayered(J_, s.pose, { x: A.x + s.x * A.k, y: A.y, k: A.k, yaw: s.yaw, on: "floor" }) };
@@ -27,8 +27,11 @@ function kids(v, bAt, gAt, t, bo = {}, go = {}, extra) {
   const grip = BE.pairGrip(bAt, gAt);
   const b = BE.stillPair(t, { who: "boy", grip, ...bo.o }), g = go.fn ? go.fn(grip) : BE.stillPair(t, { who: "girl", grip });
   Object.assign(b.st, bo.st ?? {}); Object.assign(g.st, go.st ?? {});
-  return BE.drawPair(b.st, { ...bAt, yaw: b.yaw }, g.st, { ...gAt, yaw: g.yaw });
+  return pairZ(b.st, { ...bAt, yaw: b.yaw }, g.st, { ...gAt, yaw: g.yaw });
 }
+// like BE.drawPair but the nearer one (smaller camera z) is drawn last, not the bigger one
+const pairZ = (b, bAt, g, gAt) => { const B = BE.drawBek("boy", b, bAt), G = BE.drawBek("girl", g, gAt), f = bAt.z >= gAt.z ? [B, G] : [G, B];
+  return { svg: f[0].back + f[0].body + f[1].back + f[1].body + f[0].front + f[1].front, boy: B, girl: G }; };
 const leaves = (v, t, open, door) => {
   const o = { hall: {}, out: { wind: -0.3 }, door: { open, chain: "on", bolt: 0, jam: 1, ...(door ?? {}) } };
   return o;
@@ -59,13 +62,13 @@ export const shots = [
       const S = K.set(v, t, { out: { wind: -0.3, faces: hb }, door: { open, chain: "on", bolt: 0, jam: 1 }, heads: hb }), H88 = BD.door(v, t, { open: 8.8, chain: "on", jam: 1 }).at.leafHands;
       const A = K.put(v, "june", [31, 126], 180, 0), bAt = K.put(v, "boy", [-44, 132], 0, -8, -10), gAt = K.put(v, "girl", [-24, 88], 0, -8, -14);
       const back = smooth((t - 3.05) / 0.25), sg = A.yaw >= 0 ? 1 : -1;
-      const jn = june(v, t, tm, A, { pant: 0.4, expr: { state: "fear", look: 0.3 }, mod: (p) => { p.head = { ...(p.head ?? {}), yaw: (p.head?.yaw ?? 0) + 4 * back * sg }; } }, "pushDoor", H88, S.D.at.leafHands);
+      const jn = june(v, t, tm, A, { pant: 0.4, reach: 0.2, expr: { state: "fear", look: 0.3 }, mod: (p) => { p.head = { ...(p.head ?? {}), yaw: (p.head?.yaw ?? 0) + 4 * back * sg }; } }, "pushDoor", H88, S.D.at.leafHands);
       const t0 = x.word("L02", 5), tk = (who) => (grip) => BE.tiltPair(t, { who, grip, t0, deg: 14, dir: -1 });
       const grip = BE.pairGrip(bAt, gAt), b = BE.tiltPair(t, { who: "boy", grip, t0, deg: 14, dir: -1 }), g = BE.tiltPair(t, { who: "girl", grip, t0, deg: 14, dir: -1 });
-      const pair = BE.drawPair(b.st, { ...bAt, yaw: b.yaw }, g.st, { ...gAt, yaw: g.yaw });
+      const pair = pairZ(b.st, { ...bAt, yaw: b.yaw }, g.st, { ...gAt, yaw: g.yaw });
       const br = BP.breath(jn.s.pts.mouth, 180, 398, t, { start: 78, count: 1, owner: "june" });
       K.breathCheck();
-      return K.frame(v, t, { set: S, porch: pair.svg, inside: [{ svg: jn.svg ?? "", foot: [A.x, A.y] }], breath: br });
+      return K.frame(v, t, { set: S, porch: pair.svg, inside: [{ svg: jn.svg ?? "", foot: [A.x, A.y] }], breath: br, la: 0.5 });
   } },
   { shot: 3, draw: (t, x) => {
       const cuts = x.cut, part = t < cuts[0] ? "A" : t < cuts[1] ? "B" : "C", u = t - x.t0, tm = TM(t);
@@ -83,7 +86,7 @@ export const shots = [
       const A = K.put(v, "june", C ? [40, 126] : [31, 126], C ? 200 : 180, 0, C ? null : 70);
       const bAt = K.put(v, "boy", C ? [-26, 140] : [-31, 146], 0, -8, C ? -36 : -36), gAt = K.put(v, "girl", C ? [-24, 106] : [-17, 112], 0, -8, C ? -34 : -34);
       let jn, br = "";
-      if (C) { const t0 = k1 - 11 / 30 - 0.5; jn = june(v, t, t - t0, A, { kicks: [0.5, k2 - 11 / 30 - t0], pant: 0.6, expr: { state: "fear" }, hands: undefined }, "kickSnow", H88, S.D.at.leafHands); }
+      if (C) { const t0 = k1 - 11 / 30 - 0.5; jn = june(v, t, t - t0, A, { kicks: [0.5, k2 - 11 / 30 - t0], pant: 0.6, expr: { state: "fear" } }, "kickSnow", H88, S.D.at.leafHands); }
       else {
         const wd = x.word("L03", 5), look = part === "A" ? { look: 0.7, lookY: 0.2 } : { look: 0.7 };
         jn = june(v, t, tm, A, { pant: 1, expr: { state: "fear", ...look } }, "pushDoor", H88, S.D.at.leafHands);
