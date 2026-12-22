@@ -207,6 +207,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.08] -> <final-1x>-1.08x.mp4 next to it (pitch kept)
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
 - triage.mjs: node tools/svg2d/triage.mjs <board.mjs> --precheck <PRECHECK.md> [--sol <sol answer.md>] [--warns <file>] [--out <dir>]
+- wordcheck.mjs: node tools/svg2d/wordcheck.mjs <folder with L01.wav + L01.words.json ...> [--fix]
 
 ## Clip libs (one line each; index one with the command above before reading it)
 
@@ -400,6 +401,16 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-taiwan.mjs: 117 KB, 27 exports. Legend (Ghost Month night, Taiwan): the old lane in the seventh month (qilou arcades, tangled wires, red lanterns,
 - lib/legend-tiktik-people.mjs: 153 KB, 50 exports. Tiktik folklore video: PEOPLE drawing lib (Lia, Ben, Lola, Sela day form, the newborn, Sela's eye close-up).
 - lib/legend-tiktik-sets.mjs: 129 KB, 44 exports. Legend channel, Tiktik (Philippine folklore): the SETS, PROPS and LIGHT (prefix TS). Typed from
+- lib/legend-ug-home-proof.mjs: 8 KB, 1 exports. Proof sheets for the cottage (legend-ug-home.mjs). USAGE: node tools/svg2d/lib/legend-ug-home-proof.mjs <outdir> [views…
+- lib/legend-ug-home.mjs: 120 KB, 5 exports. The Unquiet Grave: THE COTTAGE (shots 19-28), England about 1830, poor but loved. S2 (Opus 5.6), 22 Dec 2026. Geometry …
+- lib/legend-ug-look.mjs: 10 KB, 23 exports. The Unquiet Grave (England, Rose of wet clay): THE LOOK. Director, 22 Dec 2026. Keys I1 / I2 / I3 / I6 / I7 + rose-shee…
+- lib/legend-ug-plan.mjs: 13 KB, 6 exports. The Unquiet Grave: THE PLAN every part shares: the views as pictures in numbers, who is where. Director, 22 Dec 2026. N…
+- lib/legend-ug-props.mjs: 25 KB, 10 exports. The Unquiet Grave: THE PROPS: lantern, onion, knife, candle, supper things, bolt (H1, 22 Dec 2026). Truth: key-I7, I3 (…
+- lib/legend-ug-scene-a.mjs: 20 KB, 20 exports. The Unquiet Grave: THE GRAVE, shots 1-9. SA (Opus 5.6), 22 Dec 2026.
+- lib/legend-ug-scene-b.mjs: 38 KB, 5 exports. The Unquiet Grave: THE PICTURES, shots 10-19: Nell, the onion, the crack, home (composer SB, 22 Dec 2026).
+- lib/legend-ug-scene-c.mjs: 25 KB, 9 exports. The Unquiet Grave: THE COTTAGE, THE BED AND THE LAST NIGHT, shots 20-28. SC (Opus 5.6), 22 Dec 2026.
+- lib/legend-ug-yard-proof.mjs: 5 KB, 1 exports. Proof of set A (legend-ug-yard.mjs), brief S1. USAGE (from the repo root):
+- lib/legend-ug-yard.mjs: 84 KB, 27 exports. The Unquiet Grave: SET A, the churchyard (every view with set "yard" in legend-ug-plan.mjs). Brief S1, 22 Dec 2026. Typ…
 - lib/legend-yuki.mjs: 173 KB, 42 exports. Legend channel, "Yuki-onna" (Japan; Lafcadio Hearn, Kwaidan 1904): the designs, code-drawn, prefix YO.
 - lib/legend-yule-cast-proof.mjs: 9 KB, 0 exports. The Yule Cat (Jólakötturinn) — Cast & Hero Props Code Proof Sheet (1200x1560 PNG)
 - lib/legend-yule-cast.mjs: 107 KB, 30 exports. The Yule Cat (Jólakötturinn, Icelandic folklore) — Shared Cast & Hero Props Module (svg2d)

@@ -9,4 +9,4 @@
 - Playlist: Folklore. Slot: 11:00-15:00 Berlin.
 - TikTok's "AI-generated" switch: on (the voices are synthetic).
 - Do not post back to back with The Deacon of Dark River (grave, dead lover): at least two other videos between them.
-- YouTube Shorts and Instagram Reels: the same subtitled final file. Cover: covers/legend/unquiet-grave/unquiet-grave-cover-9x16.png (Codex painted the title in).
+- YouTube Shorts and Instagram Reels: the same subtitled final file. Cover: cover/unquiet-grave-cover-9x16.png in the project files (Codex painted the title in).
