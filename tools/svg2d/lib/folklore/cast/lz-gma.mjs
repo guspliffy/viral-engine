@@ -212,7 +212,9 @@ function front(c, L, R, o = {}) {
   const { F, k, st } = c, B = TR.front, body = frontBody(c, o) + shawlFront(F, k, st);
   const A = c.limb("armL", F(B.sh[0]), { side: 1, bend: 1, ...L }), Z = c.limb("armR", F(B.sh[1]), { side: -1, bend: -1, ...R });
   const fl = (a, q, i) => a ? flap(F(q), F(B.sh[i]), a.a.elbow, k, { t: st.t + i, len: a.flap }) : "";
-  return { back: o.under ?? "", front: body + (A?.arm ?? "") + fl(A, B.q[0], 0) + (Z?.arm ?? "") + fl(Z, B.q[1], 1), hands: (o.between ?? "") + (A?.hand.svg ?? "") + (Z?.hand.svg ?? "") + (o.over ?? ""), A, Z };
+  // hands before the chest: the forearm lies OVER the shawl from the elbow to the fist (22 Dec: without it the fists float on the shawl)
+  const over = (a) => { if (!a || !o.fore) return ""; const L = a.a.elbow, W = a.a.wrist, w = lwG(k), dx = W[0] - L[0], dy = W[1] - L[1], C = [0, .25, .5, .75, 1].map((u) => { const b = Math.sin(Math.PI * u) * .03 * k; return [L[0] + dx * u, L[1] + dy * u + b]; }), S = sample(C, 4), T = (sc, oy = 0) => path(tubePts(S.map((p) => [p[0], p[1] + oy]), (v) => k * sc * lerp(.185, .125, sm(.05, 1, v)), { tip: false, root: true })); return `<path d="${T(1)}" fill="${M.gdress}" stroke="${E.ink}" stroke-width="${f1(w * 1.1)}" stroke-linejoin="round"/>` + `<path d="${T(.5, .06 * k)}" fill="${M.gdressD}" opacity=".6"/>`; };
+  return { back: o.under ?? "", front: body + (A?.arm ?? "") + fl(A, B.q[0], 0) + (Z?.arm ?? "") + fl(Z, B.q[1], 1) + over(A) + over(Z), hands: (o.between ?? "") + (A?.hand.svg ?? "") + (Z?.hand.svg ?? "") + (o.over ?? ""), A, Z };
 }
 const REST = { L: { hh: [-.62, 2.42], pose: "relax" }, R: { hh: [.62, 2.42], pose: "relax" } };
 POSES.door = (c) => front(c, { hh: [-.5, 2.35], pose: "relax" }, { hh: [.36, 1.32], pose: "cup", aim: 200 });   // the candle's dish stands on at.handR
@@ -220,7 +222,7 @@ POSES.clamp = (c) => { const r = front(c, { hh: [-1.2, 1.2], el: [-.74, 1.74], p
 POSES.ear = (c) => front(c, { hh: [-.74, .3], el: [-.88, 1.3], pose: "open", aim: -92, side: -1 }, { hh: [-.4, 1.62], el: [.5, 1.86], pose: "spreadBack" });
 POSES.pull = (c) => {   // u 0..1: the cord comes off the waist in one long pull
   const { F, k, st } = c, u = clamp(st.u ?? 0), v = ease(u), hR = L2([.1, 2.12], [.92, 1.18], v), hL = L2([-.42, 2.05], [-.4, 1.62], v), P = [[-.2, 2.9 - v * .5], [-.34, 2.3 - .1 * v], hL, [lerp(hL[0], hR[0], .5), Math.max(hL[1], hR[1]) + .34 * (1 - v * .75)], hR, [hR[0] + .06, hR[1] + .3], [hR[0] + .02, hR[1] + .3 + .5 * v]].map(F);
-  return front(c, { hh: hL, el: [-.82, 1.72], pose: "fist", aim: 10, side: -1, holds: "cord" }, { hh: hR, el: L2([.78, 1.7], [1.04, 1.86], v), pose: "fist", aim: 180 + 30 * v, side: 1, holds: "cord" }, { beltOff: v > .5 ? 1 : 0, between: st.drawCord === false ? "" : cord({ path: P, k, t: st.t, knots: 0 }).svg });
+  return front(c, { hh: hL, el: [-.82, 1.72], pose: "fist", aim: 10, side: -1, holds: "cord" }, { hh: hR, el: L2([.78, 1.7], [1.04, 1.86], v), pose: "fist", aim: 180 + 30 * v, side: 1, holds: "cord" }, { fore: true, beltOff: v > .5 ? 1 : 0, between: st.drawCord === false ? "" : cord({ path: P, k, t: st.t, knots: 0 }).svg });
 };
 export function tiePath(u) {   // the loop that becomes the knot (hh, middle at 0, 1.36)
   const s = 1 - ease((u - .4) / .5), a = ease(u / .42), h = lerp(.42, .72, ease((u - .45) / .5)), z = .1 + .3 * s * a, y = 1.36, L = [[-h, y - .04], [-h * .5, y + .02]]; for (let i = 0; i <= 7; i++) { const an = (110 + 50 * i * a) * D; L.push([z * Math.cos(an) * -1 * (.4 + .6 * a), y - z * .9 * a + z * .95 * a * Math.sin(an) + .02]); } L.push([h * .5, y + .02], [h, y - .04]); return { L, h, s, tight: clamp((u - .62) / .3) };
@@ -228,16 +230,16 @@ export function tiePath(u) {   // the loop that becomes the knot (hh, middle at 
 POSES.tie = (c) => {
   const { F, k, st } = c, u = clamp(st.u ?? 0), Q = tiePath(u), hit = Math.exp(-(((u - .97) / .05) ** 2)), sh = st.shake ?? hit, j = sh * .012 * Math.sin((st.t ?? 0) * 80), round = Math.sin(Math.PI * clamp(u / .45)), en = ease(st.enter ?? 1), hL = L2([-.4, 1.62], [-Q.h + j, 1.32], en), hR = L2([.92, 1.18], [Q.h - .34 * round + j, 1.32 - .3 * round], en), n0 = st.knots ?? 0;
   const L = Q.L.slice(1, -1), end = [[...hR], [hR[0] + .16, hR[1] + .18], [hR[0] + .2, hR[1] + .7], [hR[0] + .12, hR[1] + 1.3]], lead = [[hL[0] - .1, 3.1], [hL[0] - .2, 2.3], [hL[0] - .14, 1.6], hL], P0 = [...lead, ...L, ...end], re = (Q2, m) => Array.from({ length: m }, (_, i) => { const f = i / (m - 1) * (Q2.length - 1), q = Math.min(Q2.length - 2, Math.floor(f)); return L2(Q2[q], Q2[q + 1], f - q); }), P = (en < 1 ? re([[-.2, 2.4], [-.34, 2.2], [-.4, 1.62], [.26, 1.7], [.92, 1.18], [.98, 1.48], [.94, 1.98]], P0.length).map((q, i) => L2(q, P0[i], en)) : P0).map(F), cr = st.drawCord === false ? { svg: "", at: {} } : cord({ path: P, k, t: st.t, knots: n0, pos: Array.from({ length: n0 }, (_, i) => .03 + i * .045) }), kn = F([j, 1.37]), kr = .16 * k * ease(Q.tight);
-  const r = front(c, { hh: hL, el: [-.86 - .1 * (Q.h - .42), 1.86], pose: "fist", aim: -22, side: -1, holds: "cord" }, { hh: hR, el: [.86 + .1 * (Q.h - .42), 1.86 - .1 * round], pose: "fist", aim: 202, side: 1, holds: "cord" }, { beltOff: 1, between: cr.svg + (kr > 2 && st.drawCord !== false ? knotAt(kn[0], kn[1], 0, kr, 4) : "") }); r.more = { knot: kn.slice(0, 2), knotR: kr }; return r;
+  const r = front(c, { hh: hL, el: [-.86 - .1 * (Q.h - .42), 1.86], pose: "fist", aim: -22, side: -1, holds: "cord" }, { hh: hR, el: [.86 + .1 * (Q.h - .42), 1.86 - .1 * round], pose: "fist", aim: 202, side: 1, holds: "cord" }, { fore: true, beltOff: 1, between: cr.svg + (kr > 2 && st.drawCord !== false ? knotAt(kn[0], kn[1], 0, kr, 4) : "") }); r.more = { knot: kn.slice(0, 2), knotR: kr }; return r;
 };
 POSES.unravel = (c) => {   // u 0..1: twelve knots run open, the cord falls to threads between her fists (arms as in `tie`: sleeves seen, elbows out)
   const { F, k, st } = c, u = clamp(st.u ?? 0), hL = [-.5, 1.34 + .08 * u], hR = [.5, 1.34 + .08 * u], P = [[-.66, 3.1], [-.74, 2.3], [-.66, 1.6], hL, [-.24, 1.46], [0, 1.52], [.24, 1.46], hR, [.66, 1.6], [.74, 2.3], [.66, 3.1]].map(F), cr = cord({ path: P, k, t: st.t, knots: st.knots ?? 12, loose: u, fall: st.fall ?? .6, pad: .02 });
-  return front(c, { hh: hL, el: [-.88, 1.9], pose: "fist", aim: -22, side: -1, holds: "cord" }, { hh: hR, el: [.88, 1.9], pose: "fist", aim: 202, side: 1, holds: "cord" }, { beltOff: 1, between: cr.svg });
+  return front(c, { hh: hL, el: [-.88, 1.9], pose: "fist", aim: -22, side: -1, holds: "cord" }, { hh: hR, el: [.88, 1.9], pose: "fist", aim: 202, side: 1, holds: "cord" }, { fore: true, beltOff: 1, between: cr.svg });
 };
 POSES.ropeFront = (c) => {   // 12b: big, the cord pulled tight to the right edge of the frame
   const { F, k, st } = c, t = st.t ?? 0, sh = (st.shake ?? .6) * .012, j = sh * Math.sin(t * 70), j2 = sh * Math.sin(t * 83 + 1), hL = [-.36 + j, 1.5 + j2], hR = [.24 + j2, 1.3 + j], far = st.to ? c.inv(st.to) : [1.5, .8], P = [[-.3, 3.6], [-.62, 2.9], [-.7, 2.1], hL, [-.06 + j, 1.4], hR, [lerp(hR[0], far[0], .5), lerp(hR[1], far[1], .5) + .03], far].map(F), n = st.knots ?? 12;
   const cr = st.drawCord === false ? { svg: "", at: {} } : cord({ path: P, k, t, knots: n, shake: (st.shake ?? .6) * .014 * k, slip: st.slip, slipKnot: n - 3, loose: st.loose, pad: .03 });
-  return front(c, { hh: hL, el: [-.86, 1.98], pose: "fist", aim: -28, side: -1, holds: "cord" }, { hh: hR, el: [.84, 1.9], pose: "fist", aim: 208, side: 1, holds: "cord" }, { beltOff: 1, between: cr.svg });
+  return front(c, { hh: hL, el: [-.86, 1.98], pose: "fist", aim: -28, side: -1, holds: "cord" }, { hh: hR, el: [.84, 1.9], pose: "fist", aim: 208, side: 1, holds: "cord" }, { fore: true, beltOff: 1, between: cr.svg });
 };
 // profile, leaning back against the pull (I4). Faces screen right
 POSES.ropeSide = (c) => {
