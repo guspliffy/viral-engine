@@ -89,7 +89,7 @@ S[13] = (t, x) => {
     expr: ex(s, [[0, { name: "love", ms: 0.35, bi: 0.06, open: 1.08, bl: 0.5 }], [0.3, "bliss", 0.25], [0.95, "love", 0.3], [1.35, "worry", 0.4], [tell, "wide", 0.22]]), look: tk(s, [[0, [0.7, 0]], [1, [0.65, -0.35]]]), tears: lerp(0.68, 0.55, wipe) * (1 - wipe), blink: s > 1 && s < tell ? blinkAt(t, 1) : 0 });
   const eye = g.h.at.eyeR, a = [G.head[0] + 0.12 * G.k, G.head[1] + 1.1 * G.k], c = [eye[0] - 8 - 34 * wipe, eye[1] + 40 - 6 * wipe], c2 = [c[0] - 4, c[1] + 22];
   const d = dad("awakeBust", { ...D, t, seed: 5, light: -1, head: [D.head[0] - 26 * seg(s, tell - 0.35, tell + 0.25), D.head[1] + 8 * seg(s, tell - 0.35, tell + 0.25)], lean: -2 * seg(s, tell - 0.35, tell + 0.25), yaw: -60, pitch: tk(s, [[0, 7], [0.5, 10], [1.0, 5], [tell, 9]]), roll: tk(s, [[0, -4], [0.6, -7], [1.2, -1], [tell, -4]]),
-    expr: ex(s, [[0, "love"], [0.55, "soft", 0.3], [1.0, "serious", 0.45], [1.7, "pleading", 0.35]]), look: tk(s, [[0, [-0.6, 0.4]], [0.95, [-0.6, 0.4]], [1.1, [-0.2, 0.75]], [1.45, [-0.2, 0.75]], [1.6, [-0.6, 0.35]]]), talk: x.talk("L12", t), blink: Math.max(bump(s, 1.02, 0.2), blinkAt(t, 5)), near: { grip: mixV(a, mixV(c, c2, low), up), pose: up < 0.5 ? "flat" : "thumb", side: up < 0.5 ? undefined : -1, size: 0.86, ang: lerp(178, 262, up) } });
+    expr: ex(s, [[0, "love"], [0.55, "soft", 0.3], [1.0, "serious", 0.45], [1.7, "pleading", 0.35]]), look: tk(s, [[0, [-0.6, 0.4]], [0.95, [-0.6, 0.4]], [1.1, [-0.2, 0.75]], [1.45, [-0.2, 0.75]], [1.6, [-0.6, 0.35]]]), talk: x.talk("L12", t), blink: Math.max(bump(s, 1.02, 0.2), blinkAt(t, 5)), near: { grip: mixV(a, mixV(c, c2, low), up), pose: up < 0.5 ? "flat" : "thumb", side: up < 0.5 ? undefined : -1, size: 0.86, ang: lerp(178, 262, up), touch: { id: "girl", at: c } } });
   const m = g.h.at.mouth, air = breath("girl", { t, x: m[0], y: m[1], dir: -28, size: 200, period: 1.9, phase: x.t0 + 0.1, to: x.t0 + 1.2, seed: 12 });
   return near({ t, z: lerp(1.2, 1.3, ease(x.u)), at: [500, 1080], mom: { phase: x.t0 - 1.1 }, dad: d.back + d.front, girl: g.svg, hands: d.handsUnder + d.hands, over: air });
 };
@@ -155,7 +155,7 @@ S[16] = (t, x) => {
   const fire = b > 0 && b < 1 ? Math.sin(Math.PI * Math.pow(b, 0.6)) : 0;
   return candle({ t, z: lerp(1.14, 1.2, ease(x.u)), at: [360, 1090], mom: { phase: x.t0 - 0.8 }, room: { candle: 1, paperFire: fire, fireAt: PP.at.fire }, lit: { rim: 0.9, w: 4 + 3 * fire },
     dad: { yaw: tk(s, [[0, -38], [home, -40], [x.d, -44]]), pitch: tk(s, [[0, 8], [0.5, 3], [home, 9]]), roll: tk(s, [[0, -3], [0.5, 2], [home, 0], [x.d, -4]]), expr: ex(s, [[0, "afraid"], [0.4, "pleading", 0.3], [home - 0.1, "sad", 0.5]]), look: tk(s, [[0, [-0.6, 0.5]], [0.7, [-0.6, 0.5]], [0.9, [-0.85, 0.75]]]), blink: blinkAt(t, 5),
-      far: { grip: mixV(P0, [612, 1262], seg(s, 0.4, 0.8)), pose: "pinch", to2: "palmUp", u: seg(s, 0.3, 0.55), ang: 186 } },
+      far: { grip: mixV(P0, [500, 1360], seg(s, 0.3, 0.52)), pose: s < 0.34 ? "pinch" : "palmUp", ang: 186 } },
     girl: { st: { lean: 0, near: { grip: s < 0.24 ? mixV([470, 1390], P0, grab) : pin, pose: "pinch", ang: tk(s, [[0, -20], [0.24, -8], [0.55, 40], [0.95, 190], [lit0, 215]]), bend: 1, top: true, holds: "paper" }, far: { wrist: [600, 1330], pose: "flat", ang: 10 } },
       head: { hist, yaw: 38, pitch: tk(s, [[0, 0], [0.8, 0], [1.1, 10], [2.5, 8], [2.7, 0]]), expr: ex(s, [[0, "no"], [0.35, "stubborn", 0.3], [home + 0.2, "happy", 0.45]]), look: tk(s, [[0, [0.4, 0.4]], [0.35, [0.5, -0.5]], [0.75, [0.5, -0.5]], [0.9, [-0.7, 0.6]], [2.4, [-0.6, 0.5]], [2.55, [0.6, -0.4]]]), talk: x.talk("L15", t), tears: 0.4, blink: blinkAt(t, 1) } },
     held: () => PP.svg,
@@ -174,7 +174,7 @@ S[17] = (t, x) => {
   return candle({ t, mom: { phase: x.t0 - 0.2, turn: seg(s, 2.55, 3.0) }, room: { candle: P([[0, 1], [T5[1], 0.85], [T5[2], 0.7], [T5[3], 0.56], [T5[4], 0.46], [T5[5], 0.34]]), night: P([[0, 0], [T5[1], 0.25], [T5[2], 0.5], [T5[3], 0.75], [T5[4], 0.9], [T5[5], 1]]) },
     dad: { yaw: tk(s, [[0, -36], [0.75, -40], [1.4, -30], [2.0, -38], [2.6, -36], [2.72, -12], [3.2, -12], [3.4, -36]]), pitch: tk(s, [[0, 8], [0.72, 6], [0.9, 12], [1.36, 10], [1.5, 3], [1.98, 3], [2.15, 10], [2.6, 10], [2.72, 4], [3.3, 4], [3.5, 11]]) + (q > 0.9 && q < 1.3 ? 0 : 3 * bump(s, 2.2, 0.3)), roll: P([[0, -5], [T5[1], -9], [T5[2], 3], [T5[3], -7], [T5[4], 0], [T5[5], -5]]),
       expr: ex(s, [[0, "listen"], [T5[1], "laugh", 0.18], [T5[2], "love", 0.18], [T5[3], "laugh", 0.18], [T5[4], "hush", 0.12], [T5[5], "love", 0.3]]), look: tk(s, [[0, [-0.6, 0.3]], [2.55, [-0.6, 0.35]], [2.64, [0.95, 0.35]], [3.2, [0.95, 0.35]], [3.32, [-0.55, 0.5]]]), blink: fr > 0.5 ? 0 : blinkAt(t, 5),
-      near: { grey }, far: fr > 0.02 ? { grip: mixV([600, 1300], [628, 893], fr), pose: "point", ang: lerp(-40, -78, fr), side: 1, over: true, size: 0.85, touch: { id: "dad", at: [628, 893] } } : {} },
+      near: { grey }, far: { grip: mixV([500, 1360], [628, 893], fr), pose: fr > 0.3 ? "point" : "palmUp", ang: lerp(186, 282, fr), side: 1, over: fr > 0.55, size: lerp(1, 0.85, fr), ...(fr > 0.9 ? { touch: { id: "dad", at: [628, 893] } } : {}) } },
     girl: { st: { lean: P([[0, 0], [T5[1], -4], [T5[2], 3], [T5[3], 0], [T5[4], 0]]), near: { wrist: [nw[0], nw[1] + wob * slow(s, 2.2) - 26 * fly], pose: "palmUp", to2: "flat", u: P([[0, 1], [T5[1], 1], [T5[2], 0], [T5[3], 0], [T5[4], 1]]), ang: na + 14 * fly }, far: { wrist: [fw[0], fw[1] + wob * slow(s, 2.2, 0.9) - 26 * fly], pose: "flat", ang: fa - 14 * fly } },
       head: { hist, yaw: 28, pitch: tk(s, [[0, -4], [1.36, 0], [1.55, -14], [1.98, -12], [2.15, 0], [3.4, 0], [3.6, 16], [3.98, 16], [4.1, -2]]), expr: ex(s, [[0, "happy"], [T5[4], "wide", 0.12], [T5[5], "relief", 0.15], [3.62, "worry", 0.14], [4.0, "happy", 0.16]]), talk: (1 - fr) * (1 - rest) * chat(s), hold: 0.4 * fr,
         look: tk(s, [[0, [0.2, -0.5]], [0.75, [-0.5, 0.2]], [1.4, [0.3, -0.7]], [2.0, [0.5, -0.4]], [2.6, [0.5, -0.4]], [2.68, [0.95, 0.2]], [3.2, [0.95, 0.2]], [3.5, [0.4, 0.2]], [3.62, [0.35, 0.95]], [3.95, [0.35, 0.95]], [4.08, [0.6, -0.5]]]), blink: fr > 0.5 || (s > 3.5 && s < 4.1) ? 0 : blinkAt(t, 1) } },
@@ -205,16 +205,18 @@ S[21] = (t, x) => {
   const s = x.s, R = JH.hall("HAND", t, { candle: 0.22, night: 1 }), G = V("HAND", "girl"), gr = lerp(0.34, 1, clamp((s - 0.25) / 0.75)), st = clamp((s - 0.8) / 0.5), dig = clamp((s - 1.3) / 0.16), dg = 1 - (1 - dig) ** 2;
   const g = sparrow("backView", { ...G, view: "back", t, breath: 1 - B.exhale(t, { period: 2.6, phase: x.t0 + 0.2 }), lean: 0.6 * slow(s, 0.3) }, { braid: { side: "back" }, roll: 5 });
   const h = dad("handOnBack", { head: [520 - 6 * dg, 1230 + 4 * dg], k: 560, grey: gr, points: st, stiff: st, t, seed: 5, light: -1 });
+  // the points dig in: the jacket is drawn together toward them
+  const fold = dg <= 0 ? "" : [[[318, 1112], [262, 1086], [196, 1092]], [[312, 1168], [250, 1186], [178, 1240]], [[330, 1070], [300, 1010], [262, 968]], [[424, 1392], [392, 1452], [338, 1500]], [[446, 1398], [452, 1470], [430, 1540]]].map((P, i) => { const Q = P.map((p, j) => mixV(P[0], p, j ? dg : 0)), d = `M${Q[0].map(r1).join(" ")}Q${Q[1].map(r1).join(" ")} ${Q[2].map(r1).join(" ")}`; return `<path d="${d}" fill="none" stroke="${M.jacD}" stroke-width="${17 - 2 * (i % 2)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${E.ink}" stroke-width="5.5" stroke-linecap="round"/>`; }).join("");
   const D = dad("shoulder", { head: [760, -190], k: 630, t, seed: 5, light: -1, expr: "love", blink: 1, near: { hide: true }, far: { hide: true } });
-  return shell({ z: lerp(1.0, 1.08, ease(x.u)), at: [500, 1200] }, R.back + R.mid + lit(D.back + D.front, { dir: -1, sh: 40 }) + lit(g.svg, { dir: -1, sh: 34 }) + lit(h.hands, { dir: -1, sh: 16, amt: 0.7 }) + R.front + R.light);
+  return shell({ z: lerp(1.0, 1.08, ease(x.u)), at: [500, 1200] }, R.back + R.mid + lit(D.back + D.front, { dir: -1, sh: 40 }) + lit(g.svg + fold, { dir: -1, sh: 34 }) + lit(h.hands, { dir: -1, sh: 16, amt: 0.7 }) + R.front + R.light);
 };
 S[22] = (t, x) => {
   const s = x.s, R = JH.hall("SHOULDER", t, { candle: 0.2, night: 1, blue: seg(s, 0.4, 0.9) }), D = V("SHOULDER"), G = V("SHOULDER", "girl"), c = change(clamp(s / 2.0));
   const d = dad("shoulder", { ...D, t, seed: 5, light: 1, ...c });
-  const g = sparrow("backView", { ...G, head: [G.head[0] - 40, G.head[1] + 30], view: "shoulder", light: 1, t, breath: 1 - B.exhale(t, { period: 2.4, phase: x.t0 + 0.1 }) }, { light: 1, roll: 4, braid: { side: "back" } });
+  const g = sparrow("backView", { ...G, head: [G.head[0] - 85, G.head[1] + 85], view: "shoulder", light: 1, t, breath: 1 - B.exhale(t, { period: 2.4, phase: x.t0 + 0.1 }) }, { light: 1, roll: 4, braid: { side: "back" } });
   GAP = g.h.at.crown[1] - d.at.chin[1];
   const air = breath("girl", { t, x: g.h.at.crown[0] + 40, y: g.h.at.crown[1] + 190, dir: -100, size: 180, period: 2.4, phase: x.t0 + 0.1, seed: 71 });
-  return shell({ z: lerp(1.0, 1.05, ease(s / 1.6)) + 0.07 * jerk(s, [[0, 0], [1.7, 1]]), at: [590, 930] }, R.back + R.mid + lit(d.back + d.front + d.handsUnder + d.hands, { dir: 1, sh: 30, amt: 0.7, rim: 0.5 }) + air + lit(g.svg, { dir: 1, sh: 24, rim: 0.7 }) + R.front + R.light);
+  return shell({ z: lerp(1.2, 1.25, ease(s / 1.6)) + 0.09 * jerk(s, [[0, 0], [1.7, 1]]), at: [585, 1010], dx: -20 }, R.back + R.mid + lit(d.back + d.front + d.handsUnder + d.hands, { dir: 1, sh: 30, amt: 0.7, rim: 0.5 }) + air + lit(g.svg, { dir: 1, sh: 24, rim: 0.7 }) + R.front + R.light);
 };
 
 export const HAS = Object.keys(S).map(Number);
