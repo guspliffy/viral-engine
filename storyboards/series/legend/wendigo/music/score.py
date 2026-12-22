@@ -22,6 +22,13 @@ def smp(n):
         b = subprocess.run(["ffmpeg", "-v", "error", "-i", LIB + n + ".flac", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
         _c[n] = np.frombuffer(b, np.float32).astype(float)
     return _c[n], IDX[n]
+_e = {}
+def ear(n):
+    """solo cello: some notes carry most of their energy where the ear (and a phone) hears little; lift those, hold back the bright ones (A-weighting, 70 %)"""
+    if n not in _e:
+        x, q = smp(n); y = x[int(.2 * SR):int(min(1.6, q["body"]) * SR)]; P = abs(np.fft.rfft(y)) ** 2; f2 = np.fft.rfftfreq(len(y), 1 / SR) ** 2 + 1e-9
+        A = (12194 ** 2 * f2 * f2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2)) * 1.26) ** 2; _e[n] = float(np.clip(.7 * (-9.5 - 10 * np.log10((P * A).sum() / P.sum())), -4, 5))
+    return _e[n]
 def join(a, b, n, period):
     """a then b with an n-sample crossfade; b is moved by up to a period so that the waves meet in phase (no dip, no click)"""
     ta = a[-n:]; best = 0
@@ -46,7 +53,7 @@ def note(name, m, dur, lev, start=0., fin=.004, rel="ring", slide=None, curve=No
         if rel == "ring": s = join(s[:need], x[B:], int(.045 * SR), per)
         s = np.r_[s, np.zeros(SR * 2)]
     pos = np.clip(pos, 1, len(s) - 3); i = pos.astype(int); u = pos - i; a, b, c, d = s[i-1], s[i], s[i+1], s[i+2]
-    y = b + .5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); y *= db(lev - q["lvl"])
+    y = b + .5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); y *= db(lev - q["lvl"] + (ear(name) if name.startswith(("vc-mf", "vc-pp")) else 0))
     k = max(8, int(fin * SR)); y[:k] *= .5 - .5 * np.cos(np.pi * np.arange(k) / k)
     if env: y *= db(np.interp(t, [p for p, _ in env], [v for _, v in env]))
     if rel != "ring" and not q["struck"]: e = int(dur * SR); k = max(8, int(ex * SR)); y[e:e+k] *= .5 + .5 * np.cos(np.pi * np.arange(k) / k); y = y[:e+k]
@@ -215,12 +222,12 @@ line(p, [(w[0][1] + .1, 38, .55)], -23.5, vib=None, seed="1"); line(p, [(w[1][1]
 line(p, [(y0 - .98, 38, .47), (y0 - .51, 45, .47), (y0 - .04, 48, .5), (y0 + .46, 47, .72), (y0 + 1.18, 45, .62)], -22, vib=(13, 5, .25), seed="3", port=.35, accents=[0, 0, .5, 1.5, 1])
 # he is Dad again: all of it. One bar flows by; the violins leave when he looks over the lake; at the end the last note does not come.
 def whole(p1, p2, t0, beat, vio=99, lev=-20, last=True, thin=0., harmony=99):
-    ns = beats(TUNE, t0, beat); phr = [0, .5, 1.2, 1.4, .3, -.3, .4, .2, -1.2, 0, .8, 1.8, 1.4, .4, .1, -.3, -.8, -.5]; body = ns if last else ns[:-1]; k0 = next((k for k, n in enumerate(ns) if n[0] >= vio), 99)
-    line(p1, [n for n in body if n[0] < vio], lev, vib=(13, 5.1, .22), port=.35, accents=phr, last="ring" if k0 == 99 and last else "slur")
-    if k0 < 99: line(p2, [n for n in body if n[0] >= vio], lev + thin, vib=(10, 4.9, .3), port=.3, accents=phr[k0:], last="slur", seed="thin")
+    ns = beats(TUNE, t0, beat); phr = [0, .5, 1.2, 1.4, .3, -.3, .4, .2, -1.2, 0, .8, 1.8, 1.4, .4, .1, -.3, -.8, -.5]; body = ns if last else ns[:-1]; k0 = next((k for k, n in enumerate(ns) if n[0] >= vio - .01), 99)
+    line(p1, [n for n in body if n[0] < vio - .01], lev, vib=(13, 5.1, .22), port=.35, accents=phr, last="ring" if k0 == 99 and last else "slur")
+    if k0 < 99: line(p2, [n for n in body if n[0] >= vio - .01], lev + thin, vib=(10, 4.9, .3), port=.3, accents=phr[k0:], last="slur", seed="thin", dark=[(60, 0), (180, 0), (400, 2.5), (1500, 3), (4000, 1), (9000, -4)])
     for k, (t, m, d) in enumerate(body):
         if t >= vio - .01: break
-        lastv = k + 1 == len(body) or ns[k+1][0] >= vio
+        lastv = k + 1 == len(body) or ns[k+1][0] >= vio - .01
         for v, (o, dt, pn, lv) in enumerate(((24, .0, -.35, -5.5), (24, .021, .35, -7.5))): p1.add(eq(note(near(m + o, "vns-sus-"), m + o + (.03 if v else -.02), d, lev + lv + phr[k], start=0 if k == 0 else .07, fin=.09, rel="ring" if lastv else "slur", seed=f"v{v}{k}", tail=.35), [(150, -4), (600, 0), (2000, -2), (5000, -8), (10000, -16)]), t + dt, pn)
     for b, ch in enumerate(CHORD):
         t = t0 + 3 * b * beat
@@ -228,7 +235,7 @@ def whole(p1, p2, t0, beat, vio=99, lev=-20, last=True, thin=0., harmony=99):
         for v, m in enumerate(ch): p1.add(eq(note(near(m, "vas-sus-"), m, 3 * beat, lev - 9.5, fin=.22, rel=.2, seed=f"h{b}{v}"), [(100, 0), (900, 0), (2500, -7), (6000, -16)]), t, .5 * (v * 2 - 1))
     return ns
 W0 = C["hug"] - .2; SD = C["smileDies"][0]; beat = (SD - W0) / 21; bar4 = W0 + 9 * beat
-a = Piece("tune-whole", wet=.28); b = Piece("tune-thin", wet=.22, stop=SD + .06, fade=.08); whole(a, b, W0, beat, vio=bar4, thin=-1.5, last=False)
+a = Piece("tune-whole", wet=.28); b = Piece("tune-thin", wet=.22, stop=SD + .06, fade=.08); whole(a, b, W0, beat, vio=bar4, thin=1.5, last=False)
 # her bowl: THE NOTE, small. It is the note the tune left out
 note1("note-1c", C["growlJosie"], -23, d=1.05, scratch=.3)
 

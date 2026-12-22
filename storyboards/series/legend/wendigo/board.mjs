@@ -51,9 +51,9 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- slices
-// the two composers' scene files each export SHOTS (ids) and shot(n, t, x) -> svg
+// the three composers' scene files each export SHOTS (ids) and shot(n, t, x) -> svg
 const DRAW = {};
-for (const f of ["scene-cabin", "scene-giant"]) { const p = `tools/svg2d/lib/legend-wen-${f}.mjs`; if (!existsSync(p)) continue; const m = await import(`../../../../${p}`); for (const n of m.SHOTS) DRAW[n] = (t, x) => m.shot(n, t, x); }
+for (const f of ["scene-night1", "scene-night3", "scene-giant"]) { const p = `tools/svg2d/lib/legend-wen-${f}.mjs`; if (!existsSync(p)) continue; const m = await import(`../../../../${p}`); for (const n of m.SHOTS) DRAW[n] = (t, x) => m.shot(n, t, x); }
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -61,7 +61,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = {};   // { shot: y } where a face sits in the default band
+const CAPY = { 1: 330 };   // { shot: y } where a face sits in the default band
 const KEY = /dad|taller|windigo|hungry|thin|lights|snow|nobody|meat|bean|feeding|fattening|full|ice|melted|fat|candles|enough|home|everything|fist|freezing|straight|none/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);

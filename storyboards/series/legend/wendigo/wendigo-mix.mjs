@@ -114,6 +114,7 @@ for (const id of ORDER) {
 // ================= SCORE
 const SC = JSON.parse(readFileSync(OUT + "score/score.json", "utf8"));
 for (const p of SC) { const x = pcm(OUT + `score/${p.id}.wav`), i0 = Math.round(p.t0 * SR); for (let i = 0; i < x.length / 2 && i0 + i < N; i++) { MUS[0][i0 + i] += x[2 * i]; MUS[1][i0 + i] += x[2 * i + 1]; } }
+{ const m = lin(1.5), e = lin(2); for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { MUS[c][i] *= m; const t = i / SR; if (!SIL.some(([a, b]) => t >= a && t < b)) FX[c][i] *= e; } }      // the balance: score +1.5 dB, effects +2 dB (not the room tone)
 // ================= DUCKING, two bands: under a word the highs of score and effects step back, the low cello may stay
 const lp1k = (x) => { const y = new Float32Array(x.length), w = 2 * Math.PI * 850 / SR, a = Math.sin(w) / Math.SQRT2, b0 = (1 - Math.cos(w)) / 2, a0 = 1 + a, a1 = -2 * Math.cos(w), a2 = 1 - a; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = (b0 * (x[i] + 2 * x1 + x2) - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; } return y; };
 const band14 = (file) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-af", "highpass=f=1000,highpass=f=1000,lowpass=f=4000,lowpass=f=4000", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
@@ -123,7 +124,7 @@ const LOWS = [lp1k(MUS[0]), lp1k(MUS[1])], LOWF = [lp1k(FX[0]), lp1k(FX[1])], EX
 const seg = (x, id) => { let s = 0, m = 0; for (const [a, b] of TJ.lines[id].voiced) for (let i = Math.floor(a * 16000); i < b * 16000 && i < x.length; i++) { s += x[i] * x[i]; m++; } return dB(Math.sqrt(s / m)); };
 let MB, FB, margin = {};
 for (let pass = 0; pass < 4; pass++) {
-  const ml = curve((id) => -3.5 - EX[id] * 0.25), mh = curve((id) => -7 - EX[id]), fl = curve((id) => -2.5 - EX[id] * 0.25), fh = curve((id) => -5 - EX[id]); MB = stereo(); FB = stereo();
+  const ml = curve((id) => -2.5 - EX[id] * 0.25), mh = curve((id) => -5 - EX[id]), fl = curve((id) => -1.5 - EX[id] * 0.25), fh = curve((id) => -3.5 - EX[id]); MB = stereo(); FB = stereo();
   for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) { MB[c][i] = LOWS[c][i] * lin(ml[i]) + (MUS[c][i] - LOWS[c][i]) * lin(mh[i]); FB[c][i] = LOWF[c][i] * lin(fl[i]) + (FX[c][i] - LOWF[c][i]) * lin(fh[i]); }
   save(RSf, [0, 1].map((c) => MB[c].map((v, i) => v + FB[c][i]))); const rb = band14(RSf); let ok = true;
   for (const id of ORDER) { margin[id] = seg(vb, id) - seg(rb, id); if (margin[id] < 7.5) { EX[id] += 8 - margin[id]; ok = false; } }
@@ -146,6 +147,7 @@ console.log("\nLINES: margin over everything else at 1-4 kHz (want 6+): " + ORDE
 console.log("\nRMS per 0.5 s (mix):"); for (let t = 0; t < CUT; t += 5) console.log(`  ${t.toFixed(0).padStart(4)}  ` + Array.from({ length: 10 }, (_, i) => t + i * 0.5 < CUT ? rms(t + i * 0.5, Math.min(CUT, t + i * 0.5 + 0.5)).toFixed(0).padStart(4) : "").join(""));
 const quiet = (a, b) => { const o = []; let t = a; for (const id of ORDER) { const l = TJ.lines[id]; for (const [p, q] of l.voiced) if (q > a && p < b) { if (p - 0.05 > t + 0.1) o.push([t, p - 0.05]); t = Math.max(t, l.voiced.at(-1)[1] === q ? l.at + l.dur : q + 0.12); } } if (b > t + 0.1) o.push([t, b]); return o; };
 console.log("\nSILENCES (gaps between the words, dBFS): " + SIL.map(([a, b]) => `${a}-${b}: ` + quiet(a + 0.02, b - 0.02).map(([p, q]) => `${p.toFixed(2)}-${q.toFixed(2)} ${rms(p, q).toFixed(0)}`).join(", ")).join(" | "));
-const pk = (t, d) => Math.max(...Array.from({ length: Math.ceil((d - 0.4) / 0.05) }, (_, i) => rms(t + i * 0.05, t + i * 0.05 + 0.4))); console.log(`GROWTH in the mix, loudest 0.4 s: note-1 ${pk(g1, 1.4).toFixed(1)} < note-2 ${pk(shot(10), 0.95).toFixed(1)} < note-3 ${pk(C.mouthOpen, 1.2).toFixed(1)}`);
+const pk = (t, d) => Math.max(...Array.from({ length: Math.ceil((d - 0.4) / 0.05) }, (_, i) => rms(t + i * 0.05, t + i * 0.05 + 0.4))); const mono = (t, d, x) => { let best = -99; for (let u = 0; u < d - 0.4; u += 0.05) { let q = 0; for (let i = Math.round((t + u) * SR), e = i + Math.round(0.4 * SR); i < e; i++) q += ((x[0][i] + x[1][i]) / 2) ** 2; best = Math.max(best, dB(Math.sqrt(q / (0.4 * SR)))); } return best.toFixed(1); }; console.log(`GROWTH, the score alone as mixed (ducked): note-1 ${mono(g1, 1.4, MB)} < note-2 ${mono(shot(10), 2, MB)} < note-3 ${mono(C.mouthOpen, 2, MB)}`);
+console.log(`GROWTH in the mix, loudest 0.4 s: note-1 ${pk(g1, 1.4).toFixed(1)} < note-2 ${pk(shot(10), 0.95).toFixed(1)} < note-3 ${pk(C.mouthOpen, 1.2).toFixed(1)}`);
 console.log(`MASTER ${MIX}: ${I} LUFS, true peak ${TP} dBTP, gain ${G.toFixed(1)} dB, limiter at ${LI.toFixed(1)}, ${(mb.length / 16000).toFixed(2)} s`);
 if (flag("--copy")) { mkdirSync(FILES, { recursive: true }); for (const f of ["mix.wav", "score-only.mp3", "lullaby.mp3"]) copyFileSync(OUT + f, FILES + f); console.log("copied to " + FILES); }
