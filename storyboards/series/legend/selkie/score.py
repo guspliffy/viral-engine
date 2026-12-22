@@ -336,6 +336,7 @@ def sounds():
     fx("the face sways: leather", "leather-2", S(2) + .12, -27, sp=.7); fx("a wet slide behind the hole", "hide-peel-3", S(2) + .5, -29, len_=.7, sp=.85, lp=4000)
     fx("the latch", "latch", S(3) + .9, -20, hit=True, lp=6000, pan=.55); fx("the door", "ax-bolt", S(3) + 1.0, -30, k=0, skip=.5, len_=.6, pan=.55, lp=3500); fx("the hide goes back up", "tk-wet-slide", S(3) + 1.5, -22, k=2, skip=.7, len_=.8, sp=.8, lp=5000); fx("straw", "straw-1", S(3) + 1.55, -31, len_=.75)
     # ---- 4-8
+    bed("hearth, embers", "bs-fire", S(4), S("9a"), -49, k=0, skip=1, fo=.1)
     fx("she kneels: the bed", "bed-creak", S(4) + .02, -27, len_=.9); fx("her hand in the hair", "hide-peel-1", S(4) + 1.55, -38, skip=.4, len_=.9, hp=1500, fi=.2, fo=.3); f = LN["L04"]["words"][2][2] + .1; fx("the face slips out again", "hide-peel-3", f, -20, len_=.95, sp=.72, skip=.02); fx("it stops with a swing", "hide-slap-2", f + .9, -23, hit=True, sp=.65); fx("wet leather", "leather-3", f + 1.0, -29, len_=.7, sp=.8)
     fx("she tastes it", "drop-e", S(7) + .55, -31, sp=1.5); fx("the quilt as she bends", "straw-1", S(7) + 2.0, -37, skip=.8, len_=.9, lp=2500, fi=.2, fo=.3); fx("the face sinks behind her hair", "tk-wet-slide", S(7) + 2.2, -23, k=2, skip=1.0, len_=1.05, sp=.62, lp=3500, fi=.15, fo=.06); fx("it hangs: one creak", "leather-2", S(7) + 3.36, -25, sp=.62, len_=.36, fo=.12)
     fx("the bed takes her", "bed-creak-2", S(8) + .1, -31); [fx("the hide turns on its fold", "leather-3", S(8) + d, -31, skip=.2 * i, len_=.8, sp=.7, fi=.1, fo=.2, pan=-.3 + .3 * i) for i, d in enumerate((.9, 2.2, 3.4))]
@@ -375,7 +376,7 @@ def sounds():
 # ================= write
 LOUD = {"skin-a": -15.5, "skin-eye": -13.5, "skin-b": -23, "home": -17.5, "home-wrong": -20, "climb7": -15.5, "lull": -17.5, "lull-turn": -23, "cello-a": -19.5, "cello-b": -19.5, "pieces": -20, "under-a": -21, "answer13": -20, "glass": -17.5, "last15": -18, "pull": -12, "eyes19": -29, "break21": -10.5,
         "nail": -18.5, "hit24": -8.5, "whole": -13.5, "ring": -21, "deep": -20, "deep-fiddle": -19, "answer29": -22, "pulse": -20}
-LCALL = {"call9": -17, "call12": -23, "call14": -23, "cry14": -13, "mouth14": -8.5, "call25": -26, "call27": -16.5, "call28": -25, "call30": -16}
+LCALL = {"call9": -17, "call12": -23, "call14": -23, "cry14": -13, "mouth14": -9.5, "call25": -26, "call27": -16.5, "call28": -25, "call30": -16}
 def loud(y): k = int(.4 * SR); z = (y ** 2).mean(0); return 10 * np.log10((np.convolve(z, np.ones(k) / k, "valid").max() if len(z) > k else z.mean()) + 1e-12)
 def wav(path, y): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", path], input=y.T.astype(np.float32).tobytes(), check=True)
 if __name__ == "__main__":
@@ -393,5 +394,7 @@ if __name__ == "__main__":
     for a, b in ((C["drips"][-1] - .5, C["drips"][-1] - .02),): pass
     q = 1 - np.clip((np.arange(n) / SR - (t0("21b") + .86)) / .01, 0, 1) * (np.arange(n) / SR < t0(22) + .15); X *= q                                        # after the foam: nothing
     e = max(d for d in C["drips"] if d < C["stand"]) + .4; t = np.arange(n) / SR; z = 1 - np.clip((t - e) / .15, 0, 1) * (t < C["stand"] + .05); X *= z; K *= z            # after the last drip: nothing
-    wav(OUT + "music.wav", M); wav(OUT + "calls.wav", K); wav(OUT + "sfx.wav", X); wav(OUT + "tracks/drip.wav", FXB["drip"][:, :n]); wav(OUT + "tracks/hammer.wav", FXB["hammer"][:, :n]); wav(OUT + "tracks/hit.wav", H)
+    
+    for nm, z in (("music", M), ("sfx", X)): mid = np.array([eq(c, [(20, -70), (150, -40), (260, -3), (330, 0), (4000, 0), (5200, -4), (8000, -40), (20000, -70)]) for c in z]); wav(OUT + nm + "-mid.wav", mid); wav(OUT + nm + "-rest.wav", z - mid); wav(OUT + nm + ".wav", z)      # mid = where the words are: the mix lowers it under a line, and the rest much less
+    wav(OUT + "calls.wav", K); wav(OUT + "tracks/drip.wav", FXB["drip"][:, :n]); wav(OUT + "tracks/hammer.wav", FXB["hammer"][:, :n]); wav(OUT + "tracks/hit.wav", H)
     json.dump(dict(hammer=C["_hammer"], hit=[C["wake"] + .15], whole=WB, sounds=sorted(ROWS)), open(OUT + "cues.json", "w"), indent=0); print(len(ROWS), "sounds")
