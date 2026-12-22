@@ -43,7 +43,7 @@ function hand({ L, body, digits, sk, sh = [-10, -14], between = {}, w = W, insid
     if (between[i]) s += between[i];
     if (d.flat) return;
     const N = d.n, i0 = Math.round((d.n0 ?? 0.45) * (N - 1)), sub = d.C.slice(i0), sp = tubePts(sub, (v) => { const q = (i0 + v * (N - 1 - i0)) / (N - 1) * (d.w.length - 1), j = Math.min(d.w.length - 2, Math.floor(q)); return lerp(d.w[j], d.w[j + 1], ease(q - j)); });
-    s += line(path(sp, false), E.ink, w * 1.7) + form(T[i], sk.f, { w: 0, shade: sk.s, sh: [sh[0] * 0.55, sh[1] * 0.55] });
+    s += line(path(sp, false), E.ink, w * 1.7) + form(T[i], sk.f, { w: 0, shade: sk.s, sh: [sh[0] * 0.55, sh[1] * 0.55] }) + line(path([...T[i].slice(-4 - Math.max(1, Math.floor(i0 * 0.7))), ...T[i].slice(0, 1 + Math.max(1, Math.floor(i0 * 0.7)))], false), sk.f, 4);   // the root melts into the palm: no hairline
   });
   return s + (between.end ?? "");
 }
