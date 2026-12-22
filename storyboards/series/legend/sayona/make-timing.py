@@ -38,7 +38,7 @@ S=[(1,0,"amber","BACK",1440),("1b",M["ask"],"amber","FRONT",330),(2,M["ring"]-.0
  (26,M["jaw"],"black","JAW",1440),(27,a("L21")-.2,"relief","FRONT",330),(28,M["gone"]-.1,"dawn","FRONT",330),(29,M["lid"],"dawn","ASH",340),(30,M["door"],"dawn","DOOR",330),(31,M["kitchen"],"kitchen","KITCHEN",1440),(32,M["pot"],"kitchen","POT",1440),(33,a("L25")-.05,"kitchen","WIFE",330),(34,M["no"]+.1,"kitchen","WIFE",330)]
 shots=[dict(shot=s[0],t0=F(s[1]),t1=F(S[i+1][1] if i+1<len(S) else END+1.0),mood=s[2],view=s[3],capY=s[4]) for i,s in enumerate(S)]
 # every lie / truth: when its tooth starts to move (down 9 f, up 14 f); the shots read ONE counter from here (sayona.mjs teethAt)
-teeth=[[M["lie1"]+.45,1],[z("L06")+.25,1],[z("L10")+.12,1],[z("L13")+.12,1],[z("L15")+.1,-1],[z("L16")+.05,-1]]+[[c+.05,1] for c in SENT["L19"]]+[[c+.08,-1] for c in SENT["L21"]]
+teeth=[[M["lie1"]+.45,1],[z("L06")+.25,1],[z("L10")+.12,1],[z("L13")+.12,1],[z("L15")+.1,-1],[z("L16")+.05,-1]]+[[c+(.05 if i<2 else -.32),1] for i,c in enumerate(SENT["L19"])]+[[c+.08,-1] for c in SENT["L21"]]
 bars=[[z("L02")-.02,-1],[z("L06"),-1],[z("L10"),-1],[z("L13"),-1],[z("L15"),1],[z("L16"),1]]+[[SENT["L19"][0],-1],[SENT["L19"][1],-1],[SENT["L19"][2]+.16,-1]]+[[SENT["L21"][0]+.1,1],[SENT["L21"][1]+.1,1],[SENT["L21"][2]+.25,1],[M["harp"]+.2,2]]
 R=lambda v:[[round(p,3),q] for p,q in v]
 cues={k:round(v,3) for k,v in M.items()}; cues.update(black=round(END,3),L19=SENT["L19"],L21=SENT["L21"],L16=SENT["L16"],teeth=R(teeth),bars=R(bars),lastTooth=round(END+.38,3))

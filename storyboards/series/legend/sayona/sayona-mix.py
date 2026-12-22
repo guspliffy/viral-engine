@@ -92,14 +92,22 @@ m("cl-high",S["20"],.4,dur=L["L15"]["at"]-S["20"],o=.1,i_=.2); fx("bus-heart",S[
 # 21-24 truth, the car stands
 fx("dry-rustle",S["23"]-.55,.5,dur=.5,o=.2); fx("car-door-shove",S["23"]-.3,.45); fx("seatbelt-click",S["23"]-.05,.18)
 fx("night-insects",C["calm"],.07,dur=6.5,o=1,i_=.5); fx("storm-wind",C["calm"],.12,dur=6,o=1,i_=.6)
-for d in (.4,.8): fx("tk-tik",S["23"]+d,.6,p=-.45)
+for d in (.28,.68): fx("tk-tik",S["23"]+d,.6,p=-.45)
+fx("bb-cloth",S["22"]+.7,.3,dur=.5); fx("bb-cloth",S["24"]+.6,.35,dur=.6,p=-.3)
 m("sd-violin",S["23"]+.3,.25,dur=3.2,o=.8,i_=1.0); m("wl-pulse",S["24"]+.1,.55,dur=C["jaw"]-S["24"]-.1,o=.1,i_=.8)
 # 25-27 three lies, the jaw
 for n,c in enumerate(L19): m("wl-stabs",c+.05,.7+.25*n,dur=.55,o=.25)
 fx("bb-torch",L19[2]+.16,.7,dur=.25); fx("wood-door-creak",C["jaw"]-.1,.85,dur=1.2,o=.3,af="asetrate=48000*0.62,aresample=48000"); fx("hr-cupboard-creak",C["jaw"]+.1,.5,dur=1.0,o=.3,af="asetrate=48000*0.7,aresample=48000")
 m("sd-fire",C["jaw"],1.2,skip=1.0,dur=L21[0]-C["jaw"]+.2,o=.5,i_=.15); m("wl-sting",C["jaw"]+.02,1.0,dur=1.8,o=.8)
 fx("vl-cloth-throw",C["jaw"]+.55,.7); fx("teeth-snap",C["jaw"]+.62,.8); fx("ks-cloth-rip",C["jaw"]+1.0,.6); fx("cage-rattle",C["jaw"]+1.1,.35,dur=1.4,o=.3); fx("ks-cloth-rip",C["saw"]-.3,.6); fx("tk-tik",C["saw"]+.1,.4); fx("ks-cloth-rip",L21[0]+.1,.35)
+for n in range(7): fx("gh-tape",C["jaw"]+.8+.385*n,.20,dur=.2,o=.08,af=DOWN if n%2 else "areverse,"+DOWN,p=.3)      # the teeth saw at the doll
+fx("tk-wings",C["jaw"]+.1,.45,dur=2.4,o=.8,p=.3)
+for d in (.9,2.66,4.63): fx("ax-creak",S["27"]+d,.45,dur=.4,o=.15,af="asetrate=48000*0.7,aresample=48000",p=-.4)
+fx("bb-cloth",S["27"]+4.68,.4,dur=.6); fx("tk-wings",S["28"]+.05,.4,dur=2.6,o=1.2,p=-.3); fx("bb-cloth",S["28"]+.5,.3,dur=.8)
 # 28-34 dawn, the kitchen
+for d in (.1,.35,.55): fx("wl-steps",S["30"]+d,.28,dur=.16,o=.06,p=-.2)
+for d in (.1,.3): fx("wl-steps",S["31"]+d,.3,dur=.18,o=.06,p=-.4)
+fx("sd-ring",S["33"]+.65,.12,dur=.5,o=.3); fx("bs-chair",S["34"]+1.0,.32,dur=.9,o=.3,p=.5); fx("cl-breath",S["34"]+1.35,.3,dur=.35,o=.1)
 fx("storm-wind",C["gone"]-.5,.14,dur=6,o=1,i_=.8); fx("vl-m-morning",C["gone"]+.3,.10,dur=9.0,o=.6,i_=1.2)
 for d in (.2,.5,.95): fx("birds-peck",C["gone"]+d,.10,dur=.4,p=-.4)
 fx("wa-mailbox",C["lid"]+.5,.45,dur=.5); m("cl-high",C["lid"]+1.2,.28,dur=C["door"]-C["lid"]-1.1,o=.15,i_=.6)
