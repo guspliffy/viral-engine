@@ -5,7 +5,7 @@
 //     DRAW: head.back, b.back, b.front, head.front, b.hands.   Head: gudrunHead({ ...b.at.headAt, expr, ... }) (x, y, k, yaw, roll, bodyYaw are in headAt; the head rides on the body, never on the plan's number).
 //     person(pose, st, headOptions) -> { svg, b, h } does exactly that.
 //   st for every pose: lean deg (+ = clockwise on screen), twist -1..1, sh 0..1 (shoulders up), breath (1; 0 = off), sway (cloth hems, from your own lag), wind / gust 0..1, headYaw (default = the plan's)
-//     armR, armL (HER own right / left): { wrist | grip | tip: [x, y] screen px, pose, to, u, ang (deg on screen), turn, bend, sleeve, hide: true }. Left out = the pose's own rest place. The wrist is clamped softly to her reach (b.at.missR / missL px).
+//     armR, armL (HER own right / left): { wrist | grip | tip: [x, y] screen px, pose, to, u, ang (deg on screen), turn, bend, elbow: [x, y] (screen px: lets the elbow travel through a straight arm instead of flipping), sleeve, hide: true }. Left out = the pose's own rest place. The wrist is clamped softly to her reach (b.at.missR / missL px).
 //     hem = y of the skirt's hem in hh below the head centre (standing poses; plan feet = (feet - y) / k)
 //   HER RIGHT ARM: "coat" sleeve in the ride (1-11), TORN from pull on. HER LEFT: blue wool; the good red sleeve in slipOn / tug / front / held.
 //   POSES
@@ -41,7 +41,7 @@ const mixL = (A, B, u) => A.map((p, i) => [lerp(p[0], B[i][0], u), lerp(p[1], B[
 function A(R, S, d, o = {}, who = "R") {
   if (o.hide || d.hide) return { arm: "", hand: "", svg: "", at: { wrist: R.T(d.to), tip: R.T(d.to), thumb: R.T(d.to), grip: R.T(d.to), elbow: R.T(S), shoulder: R.T(S) }, miss: 0 };
   const by = o.grip ? "grip" : o.tip ? "tip" : o.wrist ? "wrist" : d.by ?? "wrist", to = o.grip ?? o.tip ?? o.wrist ?? R.T(d.to), ang = o.ang ?? (d.ang === undefined ? undefined : R.f > 0 ? d.ang + R.st.lean0 : 180 - d.ang - R.st.lean0);
-  return DH.limb(R.T(S), to, { k: R.k, lw: R.w, sleeve: o.sleeve ?? d.sleeve ?? "wool", pose: o.pose ?? d.pose ?? "rest", to: o.to, u: o.u, bend: (o.bend ?? d.bend ?? 1) * (o.bend !== undefined ? 1 : R.f), side: (o.side ?? d.side ?? 1) * (o.side !== undefined ? 1 : R.f), ang, turn: o.turn ?? d.turn, by, l: o.l ?? d.l, open: d.open, size: d.size, sag: d.sag, owner: "gudrun." + who, edge: d.edge, fore: o.fore ?? d.fore, bendMax: o.bendMax ?? d.bendMax, holding: o.holding, cover: d.cover, holds: o.holds, touch: o.touch });
+  return DH.limb(R.T(S), to, { k: R.k, lw: R.w, sleeve: o.sleeve ?? d.sleeve ?? "wool", pose: o.pose ?? d.pose ?? "rest", to: o.to, u: o.u, bend: (o.bend ?? d.bend ?? 1) * (o.bend !== undefined ? 1 : R.f), side: (o.side ?? d.side ?? 1) * (o.side !== undefined ? 1 : R.f), ang, turn: o.turn ?? d.turn, by, l: o.l ?? d.l, open: d.open, size: d.size, sag: d.sag, owner: "gudrun." + who, edge: d.edge, fore: o.fore ?? d.fore, bendMax: o.bendMax ?? d.bendMax, elbow: o.elbow, holding: o.holding, cover: d.cover, holds: o.holds, touch: o.touch });
 }
 const neck = (R, P, sh) => form(R.P(P), M.skin, { k: R.k, w: R.w, shade: M.skinS, sh: [0, 0], inside: `<path d="${path(R.P(sh))}" fill="${M.skinS}" opacity="0.75"/>` });
 // blue wool torso with the cream knitted neck. c = [top edge, bottom edge] of the collar band; rows = lines of the zigzag yoke
