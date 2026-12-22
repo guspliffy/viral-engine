@@ -1,5 +1,5 @@
 # HANDOFF: legend-selkie (The Selkie's skin), BUILD thread, 22 Dec 2026
-**STATUS: DELIVERED 22 Dec 2026 ~23:05 Berlin** (DELIVERY.md; final + cover in the project files). Branch `selkie-video` = the clip PR, waits for Jonny's "merge it".
+**STATUS: VERSION 2 (usual narrator) DELIVERED 23 Dec 2026 ~00:05 Berlin; version 1 was 22 Dec ~23:05** (DELIVERY.md; final + cover in the project files). Branch `selkie-video` = the clip PR, waits for Jonny's "merge it".
 Story + look LOCKED by Jonny (see /mnt/project-files/videos/folklore-legend/selkie/HANDOFF.md). Build order: card cmsg_01YCKTvBCTSRKePBnonvhTQZ8GAEJAJxMry2piqVP6uAPE ("Both now").
 1. DONE look `legend-sk-look.mjs`, plan `legend-sk-plan.mjs`, clock `make-timing.py` -> timing.json (98.37 s 1x, 91 s posted), board.mjs, SHOT-SPEC.md, briefs.
 2. Design wave: W1 skin, P1 Inga, P2 Mom + Dad, R1 cottage + tub, W2 sea + seals, M1 music (parallel).

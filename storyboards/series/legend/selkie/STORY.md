@@ -1,6 +1,7 @@
 # The Selkie's skin (Orkney, Scotland; folklore, recipe A, all code): the story shot by shot (v2, 22 Dec 2026)
 
 **Status: LOCKED by Jonny 22 Dec 2026 15:01 Berlin** (card cmsg_01YCKTvBCTSRKePBnonvhTQZDUhP22VHiLf32YLR6QZsi9: "Lock: hook 1, sea ending"). The LOOK is OK, 22 Dec 2026 20:15 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZMDLfKwQBRdxbLSp379o4gq: "Look OK"). v2 = v1 + swipe review 1 (SWIPE-REVIEW-1.md) + the five starred ideas he wants tried in the stories being written now (22 Dec 14:55 Berlin, cmsg_01YCKTvBCTSRKePBnonvhTQZ8dBqY5D1YrN4cEiMy4qFYw: "Sounds Good lets try IT for the stories we are building rn").
+**VERSION 2 (22 Dec 2026): every "INGA tells" line below is read by the usual narrator now, wording in lines.json; Inga keeps what she says out loud.**
 **Feeling sentence:** "Mom came back for me, and she doesn't understand that I need air."
 **Title line a stranger can picture:** a girl lies in bed under her mother's empty skin, and its face hangs nose to nose with hers.
 **Who is the danger?** Mom, out of love. Not Dad, not the seals. Nobody in the film says so.
