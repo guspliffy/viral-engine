@@ -16,7 +16,7 @@ mkdirSync(dirname(mixPath), { recursive: true }); mkdirSync(TMP, { recursive: tr
 const SR = 44100, END = TJ.end, C = TJ.cues, NS = Math.round(END * SR), db = (v) => 20 * Math.log10(Math.max(v, 1e-9)), lin = (d) => 10 ** (d / 20);
 // ---- levels (dB)
 const MUSIC_RMS = -22;   // music stem, RMS over the love tune 0-6.7 s (before ducking); the horror then sits about 8-10 dB over it
-const SFX_GAIN = 3;      // sounds stem (each sound is normalised to -26 dB active RMS in score.py), dB
+const SFX_GAIN = 8;      // sounds stem (each sound is normalised to -26 dB active RMS in score.py), dB
 const VOICE_BAND = -21;  // each line, 300-4000 Hz RMS over the line, before loudnorm
 const MARGIN = 6.8;      // dB aimed over everything else, 300-4000 Hz (the rule is 6)
 const LUFS = -14.5, TPMAX = -1.2;

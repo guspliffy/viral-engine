@@ -32826,6 +32826,212 @@
      "loudnessLUFS": -12.1
     }
    ]
+  },
+  {
+   "id": "iz-knuckle",
+   "kind": "sfx",
+   "files": [
+    "iz-knuckle/iz-knuckle-01.wav",
+    "iz-knuckle/iz-knuckle-02.wav",
+    "iz-knuckle/iz-knuckle-03.wav",
+    "iz-knuckle/iz-knuckle-04.wav",
+    "iz-knuckle/iz-knuckle-05.wav",
+    "iz-knuckle/iz-knuckle-06.wav",
+    "iz-knuckle/iz-knuckle-07.wav",
+    "iz-knuckle/iz-knuckle-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "knuckle",
+    "crack",
+    "finger"
+   ],
+   "durationSec": 0.083,
+   "prompt": [
+    "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+    "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech"
+   ],
+   "seed": [
+    1302,
+    1301,
+    1301,
+    1302,
+    1302,
+    1302,
+    1301,
+    1301
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-knuckle/iz-knuckle-01.wav",
+     "take": "p0-s1302",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1302,
+     "startSec": 4.202,
+     "durationSec": 0.044,
+     "clap": 0.047,
+     "snrDb": 69.4,
+     "loudnessLUFS": -27.1
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-02.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 2.892,
+     "durationSec": 0.111,
+     "clap": 0.046,
+     "snrDb": 72.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-03.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 0.94,
+     "durationSec": 0.114,
+     "clap": 0.005,
+     "snrDb": 69.2,
+     "loudnessLUFS": -28.6
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-04.wav",
+     "take": "p0-s1302",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1302,
+     "startSec": 1.223,
+     "durationSec": 0.095,
+     "clap": -0.011,
+     "snrDb": 78.9,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-05.wav",
+     "take": "p1-s1302",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1302,
+     "startSec": 2.329,
+     "durationSec": 0.109,
+     "clap": -0.016,
+     "snrDb": 73.9,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-06.wav",
+     "take": "p1-s1302",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1302,
+     "startSec": 3.45,
+     "durationSec": 0.062,
+     "clap": -0.023,
+     "snrDb": 66.8,
+     "loudnessLUFS": -28.6
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-07.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 1.787,
+     "durationSec": 0.07,
+     "clap": -0.026,
+     "snrDb": 74.1,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-08.wav",
+     "take": "p0-s1301",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1301,
+     "startSec": 4.201,
+     "durationSec": 0.031,
+     "clap": -0.089,
+     "snrDb": 64.6,
+     "loudnessLUFS": -26.5
+    }
+   ]
+  },
+  {
+   "id": "iz-cloth",
+   "kind": "sfx",
+   "files": [
+    "iz-cloth/iz-cloth-01.wav",
+    "iz-cloth/iz-cloth-02.wav",
+    "iz-cloth/iz-cloth-03.wav",
+    "iz-cloth/iz-cloth-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cloth",
+    "sleeve",
+    "rustle"
+   ],
+   "durationSec": 1.419,
+   "prompt": [
+    "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+    "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech"
+   ],
+   "seed": [
+    1303,
+    1304,
+    1303,
+    1303
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-cloth/iz-cloth-01.wav",
+     "take": "p0-s1303",
+     "prompt": "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+     "seed": 1303,
+     "startSec": 0.0,
+     "durationSec": 2.5,
+     "clap": 0.055,
+     "snrDb": 48.9,
+     "loudnessLUFS": -14.8
+    },
+    {
+     "file": "iz-cloth/iz-cloth-02.wav",
+     "take": "p0-s1304",
+     "prompt": "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+     "seed": 1304,
+     "startSec": 0.0,
+     "durationSec": 2.5,
+     "clap": 0.01,
+     "snrDb": 48.2,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "iz-cloth/iz-cloth-03.wav",
+     "take": "p1-s1303",
+     "prompt": "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech",
+     "seed": 1303,
+     "startSec": 0.459,
+     "durationSec": 0.337,
+     "clap": -0.018,
+     "snrDb": 23.7,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "iz-cloth/iz-cloth-04.wav",
+     "take": "p1-s1303",
+     "prompt": "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech",
+     "seed": 1303,
+     "startSec": 4.493,
+     "durationSec": 0.319,
+     "clap": -0.024,
+     "snrDb": 15.4,
+     "loudnessLUFS": -14.7
+    }
+   ]
   }
  ]
 }

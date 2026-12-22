@@ -285,8 +285,8 @@
    "id": "iz-knuckle",
    "kind": "split",
    "len": [
-    0.05,
-    0.4
+    0.03,
+    0.5
    ],
    "duration": 6,
    "tags": [
@@ -295,10 +295,12 @@
     "finger"
    ],
    "prompts": [
-    "one dry knuckle crack, single finger joint popping, close, no music, no speech"
+    "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+    "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech"
    ],
    "seeds": [
-    724
+    1301,
+    1302
    ],
    "gain": 0.8,
    "label": "one knuckle cracking"
@@ -984,8 +986,8 @@
    "id": "iz-cloth",
    "kind": "oneshot",
    "len": [
-    0.3,
-    2
+    0.2,
+    2.5
    ],
    "duration": 6,
    "tags": [
@@ -994,10 +996,12 @@
     "rustle"
    ],
    "prompts": [
-    "a linen sleeve rustling as an arm moves, soft cloth, close, no music, no speech"
+    "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+    "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech"
    ],
    "seeds": [
-    784
+    1303,
+    1304
    ],
    "gain": 0.8,
    "label": "a sleeve moving"
