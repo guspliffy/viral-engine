@@ -1,8 +1,8 @@
 param([string]$Job, [string]$Suffix = "")
-# $Job = sandman-sheet | key-I1 | key-I2 | key-I5 | key-I7 ; $Suffix = "" (first try) or ".try2" (second try)
+# $Job = sandman-sheet-v2 | key-I1 | key-I2 | key-I5 | key-I7 ; $Suffix = "" (first try) or ".try2" (second try)
 $d = "D:\viral engine\sandman-v2\codex"
 $refs = @("D:\viral engine\kishi\codex\style-ref-lechuza-nm.png")
-if ($Job -eq "sandman-sheet") { $refs += "D:\viral engine\teke-teke-friends\codex\danger-ref-tiktik.png" } else { $refs += "D:\viral engine\kishi\codex\lineup-v1.png"; $refs += "$d\sandman-sheet.png" }
+if ($Job -eq "sandman-sheet-v2") { $refs += "$d\sandman-sheet.png" } else { $refs += "D:\viral engine\kishi\codex\lineup-v1.png"; $refs += "$d\sandman-sheet-v2.png" }
 $out = "$d\$Job$Suffix.png"
 $refList = $refs -join " ; "
 $msg = "Use your built-in image tool; call it as it is, it has no model field. Make ONE image, one call. Set referenced_image_paths to these full paths, in this order: $refList. Pass everything below the line 'PROMPT START' of $d\$Job-prompt.md to the image tool character for character (never rewrite, shorten or improve the prompt), as a tall portrait 9:16 image (1080x1920 or the nearest tall size). Read the file as UTF-8. Do not edit the prompt file or any other existing file, and do not add text to the prompt. Save the result as $out (this path replaces the save path in the file). Paint it once only. When the image is saved, tell me in your chat reply (never inside the image, no caption strip) in one line what differs from the prompt, and the image size in px."

@@ -3,7 +3,7 @@
 Paint ONE image with the built-in image tool. referenced_image_paths:
 1. D:\viral engine\kishi\codex\style-ref-lechuza-nm.png
 2. D:\viral engine\kishi\codex\lineup-v1.png
-3. D:\viral engine\sandman-v2\codex\sandman-sheet.png
+3. D:\viral engine\sandman-v2\codex\sandman-sheet-v2.png
 Save as D:\viral engine\sandman-v2\codex\key-I5.png. Run again if: painting / photo / 3D / anime instead of image 1 · lettering or numbers · blood or a wound · detailed fingers or nails · near black · landscape format.
 
 PROMPT START
