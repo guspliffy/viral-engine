@@ -60,14 +60,14 @@ function clouds(t, o = {}) {
   return s;
 }
 // ============ THE MOON: halo, disc, shade, hand-cut craters, 3-4 thin cloud bars crossing it ============
-const CRATERS = (() => { const L = []; for (let i = 0; i < 40 && L.length < 17; i++) { const ux = hash(500 + i * 3) * 2 - 1, uy = hash(501 + i * 3) * 2 - 1; if (Math.hypot(ux, uy) > 0.82) continue; const big = (ux > 0.05 && uy < 0.1 ? 1 : 0.45) * (0.05 + 0.1 * hash(502 + i * 3)); if (L.some((c) => Math.hypot(c[0] - ux, c[1] - uy) < c[2] + big + 0.03)) continue; L.push([ux, uy, big, i]); } return L; })();
+const CRATERS = (() => { const L = []; for (let i = 0; i < 90 && L.length < 26; i++) { const ux = hash(500 + i * 3) * 2 - 1, uy = hash(501 + i * 3) * 2 - 1; if (Math.hypot(ux, uy) > 0.82) continue; const big = (ux > 0.05 && uy < 0.1 ? 1 : 0.45) * (0.05 + 0.1 * hash(502 + i * 3)); if (L.some((c) => Math.hypot(c[0] - ux, c[1] - uy) < c[2] + big + 0.03)) continue; L.push([ux, uy, big, i]); } return L; })();
 export function moon(m, st = {}) {
   const { x, y, r } = m, t = st.t ?? 0, id = DR.uid("mn"), seed = 31;
   let s = "";
   [[1.62, 0.13], [1.36, 0.2], [1.14, 0.32]].forEach(([k, a], j) => { s += fill(P(blobPts(x, y, r * k, r * k, seed + j, 0.012, 36), true, 0.5), M.halo, a); });
   s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${M.moonD}"/>` + clipR(id, `M${n(x - r)},${n(y)}a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0Z`) + `<g clip-path="url(#${id})">`;
   s += `<circle cx="${n(x - r * 0.075)}" cy="${n(y - r * 0.065)}" r="${n(r * 1.0)}" fill="${M.moon}"/>`;
-  s += DR.patches([x - r, y - r, x + r, y + r], [M.moonD, M.snowL, M.moonD], 77, 5, 0.12);
+  s += DR.patches([x - r, y - r, x + r, y + r], [M.moonD, M.snowL, M.moonD], 77, 6, 0.2);
   s += `<path d="M${n(x - r * 0.6)},${n(y - r * 0.92)}Q${n(x)},${n(y - r * 1.12)} ${n(x + r * 0.6)},${n(y - r * 0.92)}Q${n(x)},${n(y - r * 0.8)} ${n(x - r * 0.6)},${n(y - r * 0.92)}Z" fill="${M.snowL}" opacity="0.3"/>`;
   for (const [ux, uy, rr, i] of CRATERS) {
     const cx = x + ux * r, cy = y + uy * r, R = rr * r;
@@ -105,13 +105,13 @@ export function snowfall(t, o = {}) {
 export function drift(x0, x1, yTop, yBot, seed, o = {}) {
   const { amp = 14, per = 70, cols = [M.snowS, M.snow, M.snowL], ink = 0, rimA = 0.8 } = o;
   const top = []; for (let x = x0, i = 0; x < x1 + per; x += per * (0.7 + 0.6 * hash(seed + i)), i++) top.push([x, yTop + jit(seed * 3 + i, amp)]);
-  const edge = (dy) => P(top.map((p) => [p[0], p[1] + dy]), false, 0.55);
-  const close = (dy) => edge(dy) + `L${n(top[top.length - 1][0])},${n(yBot)}L${n(top[0][0])},${n(yBot)}Z`;
-  let s = fill(close(0), cols[0]) + fill(close(amp * 0.7 + 8), cols[1]);
-  const mid = top.map((p, i) => [p[0], p[1] + amp * 0.7 + 8]); let hi = "";
-  for (let i = 0; i + 2 < mid.length; i += 2) hi += line(P([[mid[i][0], mid[i][1] + 2], [mid[i + 1][0], mid[i + 1][1] + 3], [mid[i + 2][0], mid[i + 2][1] + 2]], false, 0.6), 5 + 4 * hash(seed + i), cols[2], rimA * (0.5 + 0.5 * hash(seed + i + 4)));
-  s += hi;
-  for (let i = 0; i < 6; i++) { const q = seed * 5 + i * 3; s += fill(blob(lerp(x0, x1, hash(q)), lerp(yTop + amp * 2, yBot, 0.2 + 0.7 * hash(q + 1)), 30 + 40 * hash(q + 2), 5 + 5 * hash(q + 2), q, 0.2, 7), cols[0], 0.5); }
+  // scalloped edge: one quadratic bump per span (soft scallops, cheap)
+  const edge = (dy, up = 1) => `M${n(top[0][0])},${n(top[0][1] + dy)}` + top.slice(1).map((p, i) => { const q = top[i], bump = (p[0] - q[0]) * 0.2 * up * (0.7 + 0.6 * hash(seed + i + 50)); return `Q${n((p[0] + q[0]) / 2)},${n(Math.min(p[1], q[1]) + dy - bump)} ${n(p[0])},${n(p[1] + dy)}`; }).join("");
+  const close = (dy) => edge(dy) + `V${n(yBot)}H${n(top[0][0])}Z`, dd = amp * 0.7 + 8;
+  let s = fill(close(0), cols[0]) + fill(close(dd), cols[1]), hi = "";
+  for (let i = 1; i + 1 < top.length; i += 2) hi += `M${n(top[i - 1][0] + 6)},${n(top[i - 1][1] + dd + 3)}Q${n(top[i][0])},${n(top[i][1] + dd - 4)} ${n(top[i + 1][0] - 6)},${n(top[i + 1][1] + dd + 3)}`;
+  s += line(hi, 6, cols[2], rimA);
+  for (let i = 0; i < 3; i++) { const q = seed * 5 + i * 3; s += `<ellipse cx="${n(lerp(x0, x1, hash(q)))}" cy="${n(lerp(yTop + amp * 2, yBot, 0.3 + 0.6 * hash(q + 1)))}" rx="${n(30 + 40 * hash(q + 2))}" ry="${n(4 + 4 * hash(q + 2))}" fill="${cols[0]}" opacity=".5"/>`; }
   if (ink) s += line(edge(0), ink, E.ink, 0.9);
   return s;
 }
@@ -137,21 +137,21 @@ function mountains(shift, horizon, hgt, seed, o = {}) {
 }
 // ============ trees, cairn, posts (the mid bank) ============
 export function birch(x, y, s = 1, seed = 1) {
-  let tr = "", sn = "", bk = ""; const H0 = 230 * s, lean = jit(seed, 0.1), dmax = s < 0.45 ? 2 : 3;
+  let tr = "", tw = "", sn = "", bk = ""; const H0 = 230 * s, lean = jit(seed, 0.1), dmax = 3;
   const br = (px, py, ang, len, w, dep, q) => {
-    const cx = px + Math.sin(ang) * len, cy = py - Math.cos(ang) * len, bend = jit(q + 1, len * 0.14);
-    const pts = [[px, py], [(px + cx) / 2 + bend, (py + cy) / 2], [cx, cy]];
-    tr += fill(taper(pts, w, Math.max(1.1 * s, w * 0.42), 0, q), M.birch);
-    if (dep >= 1 && Math.abs(Math.sin(ang)) > 0.2) sn += line(P([[px + (cx - px) * 0.12, py + (cy - py) * 0.12 - w * 0.55], [(px + cx) / 2 + bend, (py + cy) / 2 - w * 0.6], [px + (cx - px) * 0.85, py + (cy - py) * 0.85 - w * 0.5]], false, 0.6), Math.max(2.2, w * 0.8), M.snowL, 0.92);
+    const cx = px + Math.sin(ang) * len, cy = py - Math.cos(ang) * len, bend = jit(q + 1, len * 0.14), mx = (px + cx) / 2 + bend, my = (py + cy) / 2;
+    if (dep <= 1) tr += fill(taper([[px, py], [mx, my], [cx, cy]], w, Math.max(1.1 * s, w * 0.42), 0, q), M.birch);
+    else tw += `M${n(px)},${n(py)}Q${n(mx)},${n(my)} ${n(cx)},${n(cy)}`;
+    if (dep >= 1 && dep <= 2 && Math.abs(Math.sin(ang)) > 0.25) sn += `M${n(px + (cx - px) * 0.15)},${n(py + (cy - py) * 0.15 - w * 0.5)}Q${n(mx)},${n(my - w * 0.6)} ${n(px + (cx - px) * 0.85)},${n(py + (cy - py) * 0.85 - w * 0.5)}`;
     if (dep >= dmax) return;
     const kids = dep === 0 ? 3 : 2;
     for (let k = 0; k < kids; k++) { const u = 0.45 + 0.5 * (k + hash(q + k)) / kids, sd = (k % 2 ? 1 : -1) * (0.45 + 0.5 * hash(q + 5 + k)); br(lerp(px, cx, u) + bend * u * 0.6, lerp(py, cy, u), ang * 0.45 + sd, len * (0.58 - dep * 0.06) * (0.85 + 0.3 * hash(q + 9 + k)), w * 0.55, dep + 1, q * 3 + k * 7 + 1); }
     br(cx, cy, ang * 0.7 + jit(q + 3, 0.3), len * 0.5, w * 0.5, dep + 1, q * 5 + 2);
   };
   br(x, y, lean, H0 * 0.55, 15 * s, 0, seed * 11 + 1);
-  for (let i = 0; i < 7; i++) { const u = 0.08 + i * 0.12; bk += line(`M${n(x + lean * H0 * u * 0.55 - 5 * s)},${n(y - H0 * 0.52 * u)}l${n((4 + 5 * hash(seed + i)) * s)},${n(jit(seed + i + 3, 1.4 * s))}`, 1.8 * s + 0.6, M.birchL, 0.85); }
-  const root = fill(P([[x - 22 * s, y + 3 * s], [x - 8 * s, y - 14 * s], [x + 9 * s, y - 14 * s], [x + 26 * s, y + 3 * s], [x, y + 8 * s]]), M.snowS, 0.9);
-  return `<g>${root}${tr}${bk}${sn}</g>`;
+  for (let i = 0; i < 6; i++) { const u = 0.08 + i * 0.13; bk += `M${n(x + lean * H0 * u * 0.55 - 5 * s)},${n(y - H0 * 0.52 * u)}l${n((4 + 5 * hash(seed + i)) * s)},${n(jit(seed + i + 3, 1.4 * s))}`; }
+  const root = fill(pc([[x - 22 * s, y + 3 * s], [x - 8 * s, y - 14 * s], [x + 9 * s, y - 14 * s], [x + 26 * s, y + 3 * s], [x, y + 8 * s]]), M.snowS, 0.9);
+  return `<g>${root}${tr}${line(tw, Math.max(1.3, 2.2 * s), M.birch)}${line(bk, 1.8 * s + 0.6, M.birchL, 0.85)}${line(sn, Math.max(2.2, 3.6 * s), M.snowL, 0.92)}</g>`;
 }
 export function cairn(x, y, s = 1, seed = 1) {
   const L = [[70, 34], [56, 30], [44, 26], [32, 24], [20, 20]]; let g = "", yy = y;
@@ -223,13 +223,13 @@ export function church(x, y, s = 1, st = {}) {
 function bank(shift, yH, o = {}) {
   const { seed = 3, sc = 1, tile = 2400, hide = 0 } = o, off = wrap(shift, tile);
   let back = "", items = "";
-  back += drift(X0 - 100, X1 + 300, yH - 14 * sc, yH + 160, seed, { amp: 12 * sc, per: 90, cols: [M.snowS, M.snow, M.snowL] }); // bank body (static: it is a long band; its scallops scroll below)
+  back += drift(X0 - 100, X1 + 300, yH - 14 * sc, yH + 36 * sc, seed, { amp: 12 * sc, per: 90, cols: [M.snowS, M.snow, M.snowL] }); // bank body (static: it is a long band; its scallops scroll below)
   const F = [];
   for (let i = 0; i < 9; i++) F.push({ k: "b", x: (i + hash(seed + i)) * tile / 9, s: 0.55 + 0.5 * hash(seed + i + 2), q: i });
   F.push({ k: "c", x: tile * 0.37, s: 0.8 }, { k: "c", x: tile * 0.86, s: 0.6 }); for (const px of [0.18, 0.2, 0.22, 0.61, 0.63]) F.push({ k: "p", x: tile * px, s: 0.9 });
   const sd = []; for (let i = 0; i < 6; i++) sd.push({ x: (i + 0.5) * tile / 6, w: 280 + 200 * hash(seed + 40 + i) });
   for (let c = -1; c <= 1; c++) {
-    for (const d of sd) { const x = d.x + c * tile - off; if (x > X0 - 300 && x < X1 + 300) items += drift(x - d.w / 2, x + d.w / 2, yH - 22 * sc + jit(x, 4), yH + 60, seed + 11 + Math.round(d.x), { amp: 9 * sc, per: 70, cols: [M.snowS, M.snow, M.snowL] }); }
+    for (const d of sd) { const x = d.x + c * tile - off; if (x > X0 - 300 && x < X1 + 300) items += drift(x - d.w / 2, x + d.w / 2, yH - 22 * sc + jit(x, 4), yH + 36 * sc, seed + 11 + Math.round(d.x), { amp: 9 * sc, per: 70, cols: [M.snowS, M.snow, M.snowL] }); }
     for (const f of F) { const x = f.x + c * tile - off; if (x < X0 - 120 || x > X1 + 120) continue; const by = yH + 6 * sc + jit(f.x, 8) * sc;
       items += f.k === "b" ? birch(x, by + 14, f.s * sc, seed * 17 + f.q) : f.k === "c" ? cairn(x, by + 10, f.s * sc, seed + 5) : post(x, by + 8, f.s * sc, seed + Math.round(f.x));
     }
@@ -238,27 +238,30 @@ function bank(shift, yH, o = {}) {
   return back + items;
 }
 // ============ ICE: rows of floes in perspective; near rows run 700 px/s, far rows slower; cracks, snow streaks, glints that stretch ============
+// one floe: angular top face, thickness, lit patch, ink, a crack, glints that stretch with speed, snow dabs
+function slab(cx, yc, w, sc, spd, sdn, near = 1, hyK = 0.085) {
+  const hy = Math.max(7, w * hyK * (0.7 + 0.6 * hash(sdn + 30))), th = 5 + 16 * sc, j = (i, a) => jit(sdn + i, a);
+  const T = [[cx - w / 2, yc + j(0, hy * 0.3)], [cx - w * 0.36 + j(1, w * 0.03), yc - hy], [cx + w * 0.1, yc - hy * (0.9 + 0.2 * hash(sdn + 2))], [cx + w * 0.42, yc - hy * 0.85], [cx + w / 2, yc + j(4, hy * 0.3)], [cx + w * 0.34, yc + hy], [cx - w * 0.02, yc + hy * (0.95 + 0.2 * hash(sdn + 5))], [cx - w * 0.4, yc + hy * 0.95]];
+  const lw = Math.max(1.6, 4 * sc), dn = (k) => T.slice(4, 8).concat(T[0]).map(([a, b]) => [a, b + th * k]);
+  let s = fill(pc([T[0], T[7], T[6], T[5], T[4], ...[T[4], T[5], T[6], T[7], T[0]].map(([a, b]) => [a, b + th])]), M.iceD) + fill(pc(T), M.ice);
+  s += fill(pc(T.map(([a, b], i) => [cx + (a - cx) * 0.8, yc - hy * 0.1 + (b - yc) * 0.6 + (i === 5 || i === 6 ? 0 : 0)])), mix(M.ice, M.iceL, 0.36), 0.85) + fill(pc([T[1], T[2], T[3], [cx + w * 0.3, yc - hy * 0.3], [cx - w * 0.2, yc - hy * 0.3]]), M.iceL, 0.3);
+  s += line(pc(T), lw, E.ink, 0.85) + line(`M${n(T[0][0])},${n(T[0][1] + th * 0.5)}L${n(T[7][0])},${n(T[7][1] + th * 0.9)}H${n(T[5][0])}L${n(T[4][0])},${n(T[4][1] + th * 0.5)}`, lw * 0.6, E.ink, 0.6);
+  if (w > 120 * sc) { const a = cx - w * 0.3 + w * 0.5 * hash(sdn + 8), len = w * (0.14 + 0.18 * hash(sdn + 10)); s += line(`M${n(a)},${n(yc - hy * 0.4)}l${n(len * 0.4)},${n(hy * 0.3)}l${n(len * 0.3)},${n(-hy * 0.2)}l${n(len * 0.3)},${n(hy * 0.4)}`, Math.max(1, 2.2 * sc), M.iceD, 0.8); }
+  const gl = (18 + spd * 0.2) * sc * near;
+  return s + line(`M${n(cx - w * 0.12)},${n(yc - hy * 0.55)}h${n(gl)}`, Math.max(1.4, 3.2 * sc), M.iceL, 0.8) + line(`M${n(cx + w * 0.2)},${n(yc + hy * 0.3)}h${n(gl * 0.7)}M${n(cx - w * 0.38)},${n(yc - hy * 0.75)}h${n(w * 0.14 + spd * 0.08 * sc)}`, Math.max(1.2, 2.4 * sc), M.snowL, 0.65);
+}
 function iceField(o) {
-  const { y0, y1 = Y1, shift = 0, rows = 9, gain = 1, seed = 1, sx = 700, xc = 540, near = 1 } = o;
+  const { y0, y1 = Y1, shift = 0, rows = 11, gain = 1, seed = 1, sx = 700, xc = 540, near = 1 } = o;
   const gid = DR.uid("ig");
   let s = `<defs>${grad(gid, y0, y1, [[0, mix(M.skyLow, M.water, 0.35)], [0.12, mix(M.waterL, M.water, 0.4)], [0.45, M.water], [1, M.deepD]])}</defs>` + `<rect x="${X0}" y="${y0 - 2}" width="${X1 - X0}" height="${y1 - y0 + 64}" fill="url(#${gid})"/>`;
   for (let r = 0; r < rows; r++) {
     const u = (r + 0.5) / rows, yc = y0 + (y1 - y0) * Math.pow(u, 1.55) + 10, sc = (0.16 + 1.3 * Math.pow(u, 1.25)) * gain, spd = lerp(0.16, 1, Math.pow(u, 1.15)) * sx, off0 = shift * (spd / sx);
-    const sl = []; let acc = 0; for (let i = 0; i < 4; i++) { const w = sc * (260 + 260 * hash(seed + r * 9 + i)), gap = sc * (50 + 130 * hash(seed + r * 9 + i + 4)); sl.push({ x: acc + w / 2, w, i }); acc += w + gap; }
+    const sl = []; let acc = 0; for (let i = 0; i < 5; i++) { const w = sc * (200 + 360 * hash(seed + r * 9 + i)), gap = sc * (10 + (20 + 170 * u * u) * hash(seed + r * 9 + i + 4)); sl.push({ x: acc + w / 2, w, i }); acc += w + gap; }
     const PR = acc, off = wrap(off0, PR);
     // faint water ripples + glints between slabs
     for (let k = -1; k <= Math.ceil(1200 / PR) + 1; k++) for (const q of sl) {
       const cx = q.x + k * PR - off - 60 + 0; if (cx + q.w / 2 < X0 - 20 || cx - q.w / 2 > X1 + 20) continue;
-      const w = q.w, hy = Math.max(7, w * 0.085), th = 5 + 16 * sc, sdn = seed * 31 + r * 17 + q.i * 3 + (k + 7);
-      const ptsT = [[cx - w / 2, yc + jit(sdn, hy * 0.3)], [cx - w * 0.3, yc - hy * (0.8 + 0.2 * hash(sdn + 1))], [cx + w * 0.05, yc - hy * (0.9 + 0.1 * hash(sdn + 2))], [cx + w * 0.38, yc - hy * (0.7 + 0.3 * hash(sdn + 3))], [cx + w / 2, yc + jit(sdn + 4, hy * 0.3)], [cx + w * 0.32, yc + hy * 0.95], [cx - w * 0.05, yc + hy * (0.85 + 0.2 * hash(sdn + 5))], [cx - w * 0.36, yc + hy * 0.9]];
-      const top = P(ptsT, true, 0.35);
-      s += fill(P(ptsT.map(([a, b]) => [a, b + th]), true, 0.35), M.iceD) + fill(P([ptsT[0], ptsT[7], ptsT[6], ptsT[5], ptsT[4]].map(([a, b]) => [a, b + th * 0.4]), false, 0.35) + `L${n(ptsT[4][0])},${n(ptsT[4][1] + th)}L${n(ptsT[0][0])},${n(ptsT[0][1] + th)}Z`, M.deep, 0.75);
-      s += fill(top, M.ice) + fill(P(ptsT.map(([a, b]) => [cx + (a - cx) * 0.8, yc - hy * 0.12 + (b - yc) * 0.62]), true, 0.4), mix(M.ice, M.iceL, 0.38), 0.9) + fill(P(ptsT.slice(1, 5).map(([a, b]) => [cx + (a - cx) * 0.92, yc + (b - yc) * 0.95 - 1]), false, 0.4) + `L${n(cx + w * 0.3)},${n(yc - hy * 0.2)}L${n(cx - w * 0.2)},${n(yc - hy * 0.25)}Z`, M.iceL, 0.28);
-      s += line(top, Math.max(1.6, 4 * sc), E.ink, 0.85);
-      for (let c = 0; c < 2; c++) { const a = cx - w * 0.3 + w * 0.5 * hash(sdn + 8 + c), len = w * (0.12 + 0.18 * hash(sdn + 10 + c)); s += line(`M${n(a)},${n(yc - hy * 0.4 + 6 * c)}l${n(len * 0.4)},${n(hy * 0.3)}l${n(len * 0.3)},${n(-hy * 0.2)}l${n(len * 0.3)},${n(hy * 0.4)}`, Math.max(1, 2.2 * sc), M.iceD, 0.8); }
-      const gl = (18 + spd * 0.2) * sc * near; s += line(`M${n(cx - w * 0.12)},${n(yc - hy * 0.55)}h${n(gl)}`, Math.max(1.4, 3.2 * sc), M.iceL, 0.8) + line(`M${n(cx + w * 0.2)},${n(yc + hy * 0.3)}h${n(gl * 0.7)}`, Math.max(1.2, 2.4 * sc), E.glint, 0.5);
-      for (let d = 0; d < 3; d++) s += fill(blob(cx - w * 0.4 + w * 0.8 * hash(sdn + 20 + d), yc - hy * 0.45, w * 0.05, hy * 0.2, sdn + d, 0.2, 6), M.snowS, 0.8);
-      s += line(`M${n(cx - w * 0.38)},${n(yc - hy * 0.7)}h${n(w * 0.18 + spd * 0.08 * sc)}`, Math.max(1, 2 * sc), M.snowL, 0.7);
+      s += slab(cx, yc + jit(seed + r * 5 + q.i * 3, 14 * sc * (0.4 + u)), q.w, sc, spd, seed * 31 + r * 17 + q.i * 3 + (k + 7), near);
     }
   }
   return s;
@@ -270,4 +273,30 @@ function glints(t, shift, y0, y1, seed = 2, N = 6, a = 0.85) {
     const zz = `M${n(x)},${n(y)}l${n(len * 0.25)},${n(-5)}l${n(len * 0.2)},${n(7)}l${n(len * 0.25)},${n(-6)}l${n(len * 0.3)},${n(4)}`;
     s += line(zz, 5 + 4 * u, mix(M.moon, E.flame, 0.35), a * (0.6 + 0.4 * Math.sin(t * 2 + i * 2) ** 2)); }
   return s;
+}
+// ============ shared bits of every view ============
+const sky = (yH, a = {}) => { const id = DR.uid("sk"); return `<defs>${grad(id, Y0, yH, [[0, a.top ?? M.sky], [0.55, a.mid ?? M.sky2], [1, a.low ?? M.skyLow]])}</defs><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${yH - Y0 + 6}" fill="url(#${id})"/>`; };
+const SEEDS = (st) => (st.seed ?? 1) * 7;
+const nearSlabs = (shift, y, seed = 4, hs = 1) => { // big slabs of the nearest ice at the bottom edge, 700 px/s
+  const PX = 2500, off = wrap(shift, PX), D = [[260, 800, 1], [1190, 900, 1.1], [2040, 640, 0.9]]; let s = "";
+  for (let c = -1; c <= 1; c++) for (const [cx, w, k] of D) { const x = cx + c * PX - off; if (x + w / 2 < X0 - 20 || x - w / 2 > X1 + 20) continue; s += slab(x, y + (k - 1) * 40, w, 2.6 * hs, 700, seed * 7 + Math.round(cx), 1, 0.07 * hs); }
+  return s;
+};
+const frame = (a) => ({ back: "", mid: "", front: "", over: "", ...a });
+// ---- SIDE: the hero. Profile gallop to the right in front of the huge moon.
+function SIDE(t, st) {
+  const V = DP.VIEWS.SIDE.at, sp = st.speed ?? 1, hz = V.horizon, sd = SEEDS(st), T = t * sp;
+  let back = sky(hz) + clouds(t, { count: 9, y0: 60, y1: 880, seed: 5 + sd, speed: 11 * sp }) + moon(DP.MOON, { t, speed: sp });
+  back += mountains(12 * T, hz + 8, 260, 3 + sd) + `<rect x="${X0}" y="${hz + 4}" width="${X1 - X0}" height="30" fill="${M.snowS}"/>`;
+  back += iceField({ y0: hz + 22, shift: 700 * T, rows: 10, gain: 1, seed: 2 + sd, near: 1 });
+  back += bank(120 * T, hz + 14, { seed: 3 + sd, sc: 1.5 });
+  const over = glints(t, 700 * T, hz + 220, 1500, 6 + sd, 7);
+  return frame({ back, mid: snowfall(t, { n: 120, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 120, wind: 1, depth: 1, seed: 2 + sd }), front: nearSlabs(700 * T, 1905, 4 + sd) + snowfall(t, { n: 100, wind: 1, depth: 2, seed: 3 + sd }), over });
+}
+const VIEWFN = { SIDE };
+export function ride(view, t = 0, st = {}) {
+  const f = VIEWFN[view]; if (!f) throw new Error(`ride: no view "${view}" (have ${Object.keys(VIEWFN).join(", ")})`);
+  const r = f(t, st), at = DP.VIEWS[view].at;
+  const cp = (s, id) => s ? DR.compact(s, { dec: 1, id: DR.uid("k" + id) }) : "";
+  return { back: cp(r.back, "b"), mid: cp(r.mid, "m"), front: cp(r.front, "f"), over: cp(r.over, "o"), at };
 }
