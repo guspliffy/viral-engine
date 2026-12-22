@@ -12,6 +12,9 @@ const TM = (t) => t + 0.6;                       // June's push clock: shoves at
 const PER = 0.65;
 // the leaf springs back .4 deg at every shove (4 f in, 9 f out), same curve as the stock pulse
 const pulse = (tm) => { const u = (tm % PER) / PER, up = 4 / 30 / PER, dn = 9 / 30 / PER, e = (z) => z * z * (3 - 2 * z); return u < up ? e(u / up) : u < up + dn ? 1 - e((u - up) / dn) : 0; };
+// FIX X-1: the lib's kick chunks are round dots; redraw them half size as small irregular flakes (local, the lib stays as it is)
+const flake = (cx, cy, r, i, fill, stroke) => { const n = 6 + (i % 3), pts = []; for (let j = 0; j < n; j++) { const a = (j / n) * 6.2832 + i * 1.7, q = r * (0.55 + 0.75 * (((Math.sin((i * 7 + j) * 12.9898) * 43758.5453) % 1 + 1) % 1)); pts.push((cx + q * Math.cos(a)).toFixed(1) + " " + (cy + q * 0.8 * Math.sin(a)).toFixed(1)); } return `<path d="M${pts.join("L")}Z" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`; };
+const rough = (S) => { let i = 0; S.D.front = S.D.front.replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)" fill="([^"]*)" stroke="([^"]*)" stroke-width="1"\/>/g, (m, cx, cy, r, fl, st) => flake(+cx, +cy, 0.5 * +r, i++, fl, st)); return S; };
 const openAt = (t) => 8.8 - 0.4 * pulse(TM(t));
 const box = (x, y, r) => [x - r, y - r, x + r, y + r];
 
@@ -76,17 +79,18 @@ export const shots = [
       if (part === "A") { const p = smooth((t - x.t0) / (cuts[0] - x.t0)); v = { ...DS, C: [40, -36, 122], F: lerp(1900, 2040, p), cx: 235, cy: 880 }; hb = [box(402, 847, 170), box(976, 855, 170), box(967, 1183, 170)]; x.cap(420); }
       else if (part === "B") { const p = smooth((t - cuts[0]) / (cuts[1] - cuts[0])); v = { ...DS, C: [40, -36, 122], F: lerp(2600, 2680, p), cx: -180, cy: 880 }; hb = [box(48, 835, 220), box(834, 846, 230), box(821, 1294, 230)]; x.cap(300); }
       else { v = { C: [50, 8, 74], yaw: 118, pitch: 33, F: 1350, cx: 540, cy: 960, cut: ["north", "front"] }; hb = []; x.cap("none"); }
-      const C = part === "C";
+      const C = part === "C", KX = 40, KY = 126;
       // 3C: the kick contacts 7.68 / 8.02 (marks.kick = kicks + 11 f); door kick 0 -> 1 over 8 f from each contact
       const k1 = 7.68, k2 = 8.02, kr = (c) => smooth((t - c) / (8 / 30));
       let door = { open: 8.8, chain: "on", bolt: 0, jam: 1 };
       if (C) door = { ...door, jam: t >= k2 ? 0.35 : 1, kick: t >= k2 ? kr(k2) : kr(k1) };
       else door.open = openAt(t);
       const S = K.set(v, t, { out: { wind: -0.3, faces: hb }, door, heads: hb }), H88 = BD.door(v, t, { open: 8.8, chain: "on", jam: 1 }).at.leafHands;
-      const A = K.put(v, "june", C ? [40, 126] : [31, 126], C ? 200 : 180, 0, C ? null : 70);
+      if (C) rough(S);
+      const A = K.put(v, "june", C ? [KX, KY] : [31, 126], C ? 200 : 180, 0, C ? null : 70);
       const bAt = K.put(v, "boy", C ? [-26, 140] : [-31, 146], 0, -8, C ? -36 : -36), gAt = K.put(v, "girl", C ? [-24, 106] : [-17, 112], 0, -8, C ? -34 : -34);
       let jn, br = "";
-      if (C) { const t0 = k1 - 11 / 30 - 0.5; jn = june(v, t, t - t0, A, { kicks: [0.5, k2 - 11 / 30 - t0], pant: 0.6, expr: { state: "fear" } }, "kickSnow", H88, S.D.at.leafHands); }
+      if (C) { const t0 = k1 - 11 / 30 - 0.5; jn = june(v, t, t - t0, A, { kicks: [0.5, k2 - 11 / 30 - t0], kickAt: [BW.camera(v).project([3, 110, 0]).x, 0], pant: 0.6, expr: { state: "fear" } }, "kickSnow", H88, S.D.at.leafHands); }
       else {
         const wd = x.word("L03", 5), look = part === "A" ? { look: 0.7, lookY: 0.2 } : { look: 0.7 };
         jn = june(v, t, tm, A, { pant: 1, expr: { state: "fear", ...look } }, "pushDoor", H88, S.D.at.leafHands);
