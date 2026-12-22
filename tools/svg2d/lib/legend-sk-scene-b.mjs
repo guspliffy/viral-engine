@@ -168,15 +168,15 @@ const SHOTS = {
     const a = x.t0, u = x.drip ?? 9, sl = clamp((t - a - .4) / 1.9);
     // the long back goes over the hole: the same body, only night on it
     let back = ""; if (sl > 0 && sl < 1) { Object.assign(M, { hide: "#12153a", hideD: "#0a0b24", hideL: "#1e2456", blotch: "#0b0d2a", blotchD: "#080920", wet: "#6f82d0", throat: "#1e2456" }); back = selkieBody("dart", { t, u: sl, k: 235, w: .8, len: 4.6, spine: -.92, path: [[330, 330], [560, 235], [800, 200], [1180, 260]] }).front; SK.mood("blue"); }
-    return bedShot({ t, torn: 1, cam: [lerp(1.045, 1, s(a, x.t1, t)), [400, 1120]], inga: { expr: "asleep", blink: 0, arms: "onQuilt", nw: 0, wet: 0 }, over: (back ? clipped(sm([[478, 205], [520, 130], [600, 86], [720, 60], [900, 62], [1040, 90], [1100, 150], [1100, 260], [1040, 306], [960, 300], [880, 326], [780, 300], [700, 316], [560, 290]]), back) : "") + (t > x.t0 + 1 ? drop(352, 300, 1160, u, 1.5) + (u > FALL && u < 3 ? tearRun(348, 1164, s(FALL, FALL + .6, u)) : "") : "") });
+    return bedShot({ t, torn: 1, cam: [lerp(1.045, 1, s(a, x.t1, t)), [400, 1120]], inga: { expr: "asleep", blink: 0, arms: "hidden", nw: 0, wet: 0 }, over: (back ? clipped(sm([[478, 205], [520, 130], [600, 86], [720, 60], [900, 62], [1040, 90], [1100, 150], [1100, 260], [1040, 306], [960, 300], [880, 326], [780, 300], [700, 316], [560, 290]]), back) : "") + (t > x.t0 + 1 ? drop(366, 300, 1206, u, 1.5) + (u > FALL && u < 3 ? tearRun(364, 1210, s(FALL, FALL + .6, u)) : "") : "") });
   },
   24(t, x) {
     const a = x.t0, w = x.cues.wake, op = s(w + .02, w + .2, t), low = (q) => { const u = clamp((q - w - .02) / .17); return 1 - (1 - u) ** 3; };
-    return bedShot({ t, torn: 1, cam: [lerp(1, 1.018, s(a + .3, x.t1, t)), [500, 1100]], inga: { expr: { from: "asleep", to: "stare", u: op }, look: [lerp(0, .5, op), lerp(0, -.8, op)], blink: 0, arms: "onQuilt" }, worn: { jaw: 0, lower: low, breath: .5 + .5 * Math.sin((t - w) * 1.9), face: { eyes: 1, blink: wink(w + 1.0, t, 9), look: [-.62, .62], drop: .4 } }, over: tearRun(348, 1164, 1) + (t > w + .3 ? drop(560, 1215, 1392, x.drip, 1.1) : "") });
+    return bedShot({ t, torn: 1, cam: [lerp(1, 1.018, s(a + .3, x.t1, t)), [500, 1100]], inga: { expr: { from: "asleep", to: "stare", u: op }, look: [lerp(0, .5, op), lerp(0, -.8, op)], blink: 0, arms: "hidden" }, worn: { jaw: 0, lower: low, breath: .5 + .5 * Math.sin((t - w) * 1.9), face: { eyes: 1, blink: wink(w + 1.0, t, 9), look: [-.62, .62], drop: .4 } }, over: tearRun(364, 1210, 1) + (t > w + .3 ? drop(560, 1215, 1392, x.drip, 1.1) : "") });
   },
   25(t, x) {
     const a = x.t0, j0 = x.cues.jawOpen, L = x.LINE.L23, bk = x.word("L23", 2), my = x.word("L23", 5), jw = s(j0 - .04, j0 + .7, t) * .97 + .03 * s(j0 + .5, j0 + .8, t), w1 = s(j0 + .35, j0 + .75, t), jy = s(bk + .05, bk + .5, t), up = over(L.words && x.word("L23", 4) + .16, my + .1, t, .06), lift = s(j0 + .5, bk + .6, t);
-    return bedShot({ t, torn: 1, lift, cam: [lerp(1.018, 1.09, s(a, x.t1, t)), [500, 1090]], inga: { expr: { from: { from: "scared", to: "wonder", u: w1 }, to: "joy", u: jy }, look: [lerp(.5, .75, w1), lerp(-.8, -.55, w1)], arms: "up", up, blink: Math.max(wink(j0 + .62, t), wink(my + .4, t)), tear: .5 * jy, head: { dx: .05 * up, dy: -.05 * up, roll: 0 } }, worn: { jaw: jw, lower: 1, breath: .5 + .5 * Math.sin((t - a) * 2.1), face: { eyes: 1, look: [-.62, .62], drop: .3 }, headAt: undefined }, mom: { talk: x.talk("L23", t), blink: wink(x.word("L23", 4) + .25, t, 11), dy: .012 * Math.sin(t * 2.1), droll: 3 * s(bk, bk + .5, t) - 2 * up } });
+    return bedShot({ t, torn: 1, lift, cam: [lerp(1.018, 1.09, s(a, x.t1, t)), [500, 1090]], inga: { expr: { from: { from: "scared", to: "wonder", u: w1 }, to: "joy", u: jy }, look: [lerp(.5, .75, w1), lerp(-.8, -.55, w1)], arms: "reach", up, blink: Math.max(wink(j0 + .62, t), wink(my + .4, t)), tear: .5 * jy, head: { dx: .05 * up, dy: -.05 * up, roll: 0 } }, worn: { jaw: jw, lower: 1, breath: .5 + .5 * Math.sin((t - a) * 2.1), face: { eyes: 1, look: [-.62, .62], drop: .3 }, headAt: undefined }, mom: { talk: x.talk("L23", t), blink: wink(x.word("L23", 4) + .25, t, 11), dy: .012 * Math.sin(t * 2.1), droll: 3 * s(bk, bk + .5, t) - 2 * up } });
   },
   "25b"(t, x) { const a = x.t0, w = x.cues.wrist; return wristShot({ t, cam: [lerp(1.0, 1.06, x.u), [560, 940]], u: s(w - .3, w + .28, t), come: o(a - .1, w - .02, t), hold: .2 + .5 * s(w + .2, w + .5, t), turn: 2 * Math.sin(t * 1.6), drip: x.drip }); },
   "26a"(t, x) {
@@ -198,6 +198,6 @@ const SHOTS = {
   },
 };
 // a run of water on her cheek
-function tearRun(x, y, u) { const l = 74 * u; return P(sm([[x - 7, y], [x + 7, y - 2], [x + 8, y + l * .6], [x + 10, y + l], [x + 3, y + l + 8], [x - 4, y + l], [x - 5, y + l * .5]]), E.drop, .8) + P(ell(x + 3, y + l - 4, 3, 5, 3), "#ffffff"); }
+function tearRun(x, y, u) { const l = 58 * u; return P(sm([[x - 7, y], [x + 7, y - 2], [x + 8, y + l * .6], [x + 10, y + l], [x + 3, y + l + 8], [x - 4, y + l], [x - 5, y + l * .5]]), E.drop, .8) + P(ell(x + 3, y + l - 4, 3, 5, 3), "#ffffff"); }
 export const draw = (shot, t, x) => { const f = SHOTS[shot]; if (!f) throw new Error(`sk scene b: no shot ${shot}`); return f(t, x); };
 void headOn;

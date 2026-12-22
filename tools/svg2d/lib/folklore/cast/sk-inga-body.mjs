@@ -9,7 +9,7 @@
 //   -> { back, front, hands, handsBack (an arm that goes BEHIND the other person: "bed" up, "sea"; else ""), at: { neck, headAt { x, y, k, yaw, roll, pitch, bodyYaw, wet, lie, float }, shoulderL, shoulderR, handL, handR, miss } }
 // POSES (x, y = VIEWS head point; extra numbers in st)
 //   bed       BED: lies, seen from the side. front = shoulder, collar, chest (the quilt goes over it), hands = over the quilt. arms: "hidden" | "hem" (both mittens hold the quilt's edge: hem = its y in px, 1400) | "onQuilt" (key-I1) | "up" (round a neck:
-//             handL = far hand, handR = near hand; up 0..1 from onQuilt)
+//             handL = far hand, handR = near hand; up 0..1 from onQuilt) | "reach" (the same from UNDER the quilt: the near arm lies in front, the quilt covers it; up 0 looks like "hidden")
 //   pillow    PILLOWFACE, EYES, LULL, DADBED, CHEEK: 3/4 bust lying; arms: "hidden" | "hem" | "onQuilt"
 //   rimTop    TUB: from above, kneels at the rim: handL lies on it, handR = the counting finger (finger tip on the target); tap 0..1 (lifts and lands), lay 0..1 (her head goes down on her arm)
 //   under     UNDER, HEAD: bust under water, gown and sleeves float, the near arm hangs free          rim   RIM 13b: bust behind the rim, both hands on it: rimY px (1450), rise 0..1 (0 = under water, 1 = up)
@@ -99,7 +99,7 @@ const N34 = { S: [-.44, .89], j: [[-.24, .785], .095, .137] }, F34 = { S: [.385,
 const P = {
   // ---------- BED: from the side, on her back, chest line to screen right (key-I7)
   bed(st) {
-    const R = rig({ ...st, lean: 0 }, { yaw: 85, roll: -38, lie: true, bodyYaw: 85 }), a = st.arms ?? "hidden", B = R.br * .02;
+    const R = rig({ ...st, lean: 0 }, { yaw: 85, roll: -38, lie: true, bodyYaw: 85 }), under = st.arms === "reach", a = under ? "up" : st.arms ?? "hidden", B = R.br * .02;
     const pts = [[.1, .47], [.14, .6], [.2, .76], [.36, .9], [.7, 1.1], [1.3, 1.25], [2.1, 1.3], [2.1, .52], [1.5, .34 - B], [1.05, .235 - B], [.8, .2 - B * .7], [.6, .2], [.475, .2], [.36, .35]];
     const inside = soft(R, [[.2, .62], [.38, .72], [.62, .84], [1.1, .95], [2.1, 1.0], [2.1, 1.3], [.7, 1.1], [.2, .8]], .85) + wool(R, .3, .4, 1.3, .8, 12, 5) + fold(R, [[.42, .43], [.55, .5], [.6, .62]], .5) + fold(R, [[.95, .32], [.98, .5], [.92, .7]]) + fold(R, [[.3, .5], [.36, .62], [.47, .74]], .6);
     const body = nape(R, [[.1, .5], [.09, .4], [.2, .22], [.36, .1], [.5, .2], [.38, .4], [.24, .48]]) + neck(R, [.31, .34], .175, .13) + F(R, R.Q(pts), R.c.gown, inside, { open: [0, 13] }) + collar(R, [[.115, .475], [.23, .45], [.36, .36], [.44, .28], [.49, .2]]) + lacing(R, [.5, .285], [.68, .31]) + rimOf(R, [[[.6, .225], [.8, .225], [1.05, .255]]]);
@@ -110,10 +110,10 @@ const P = {
       front += stump();
       if (a === "hem") { const y = st.hem ?? 1400, w = Math.sin(R.t * .9) * .006 * R.k; for (const [i, x] of [[0, .98], [1, .66]]) { const p = [R.q([x, 0])[0], y + (i ? 0 : -.02 * R.k)], Ar = arm({ from: [p[0] - .05 * R.k, p[1] + .95 * R.k], to: [p[0], p[1] - .05 * R.k], elbow: [p[0] - .04 * R.k, p[1] + .5 * R.k], k: R.k, w: R.w, lt: R.lt, skin: R.c.skin, l: [.5, .55], sleeve: { ...R.c.gown, up: [.14, .15, .15], fore: [.15, .145, .14, .135], bulge: .02 } }); front += Ar.svg; hands += hand("closeOn", { x: p[0], y: p[1] - .055 * R.k + w * (i ? 1 : -1), ang: 84, k: R.k, size: "child", skin: R.c.skin, w: R.w, lt: R.lt, stub: 0, side: 1, owner: `inga.${i ? "R" : "L"}`, holds: "quilt", cover: "the quilt's hem lies over the wrist" }).svg; } }
     } else {
-      const tN = [1.32, .86], tF = [1.3, .5], nT = st.handR && a === "up" ? st.handR : R.q([1.75, -.35]), fT = st.handL && a === "up" ? st.handL : R.q([1.8, -.6]), go = (p, q) => { const b = R.q(p), e = ease(u); return [lerp(b[0], q[0], e), lerp(b[1], q[1], e) - Math.sin(e * Math.PI) * .12 * R.k]; }, own = (s, p) => st[`hand${s}`] ?? R.q(p);
+      const tN = under ? [1.25, 1.02] : [1.32, .86], tF = under ? [1.3, .8] : [1.3, .5], nT = st.handR && a === "up" ? st.handR : R.q([1.75, -.35]), fT = st.handL && a === "up" ? st.handL : R.q([1.8, -.6]), go = (p, q) => { const b = R.q(p), e = ease(u); return [lerp(b[0], q[0], e), lerp(b[1], q[1], e) - Math.sin(e * Math.PI) * .12 * R.k]; }, own = (s, p) => st[`hand${s}`] ?? R.q(p);
       far = sleeveArm(R, "L", [.68, .4], { to: a === "up" ? go(tF, fT) : own("L", tF), pose: a === "up" ? "rest" : st.poseL ?? "rest", mix: a === "up" ? "closeOn" : undefined, u, bend: 1, side: 1, ang: st.angL, l: [.72, .72] });
       near = sleeveArm(R, "R", Sh, { to: a === "up" ? go(tN, nT) : own("R", tN), pose: a === "up" ? "rest" : st.poseR ?? "rest", mix: a === "up" ? "closeOn" : undefined, u, bend: 1, side: 1, ang: st.angR, l: [.74, .74], patch: true, joint: [[.3, .5], .06, .125] });
-      if (a === "up") { handsBack = far.all; hands = near.all; } else hands = far.all + near.all;
+      if (a === "up") { handsBack = far.all; if (under) front += near.all; else hands = near.all; } else hands = far.all + near.all;
     }
     return pack(R, { front, hands, handsBack, sN: Sh, sF: [.68, .4], at: { shoulderL: R.q([.68, .4]), shoulderR: R.q(Sh), handL: far?.at.grip, handR: near?.at.grip } }, near, far, [.31, .34]);
   },
