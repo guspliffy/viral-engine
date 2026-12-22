@@ -14,10 +14,12 @@
    "style": "a real girl of eleven talking to her father, normal speaking voice at full volume, full of feeling"
   },
   "W": {
-   "ref": null,
-   "style": "a real old man of sixty-five, deep, rough, calm voice, normal speaking volume, kind and serious",
+   "ref": "engine/voice/targets/js-walker.wav",
+   "style": "a real old man of sixty-five, deep, rough voice, normal speaking volume, kind and serious, unhurried",
    "steps": 30,
-   "cfg": 2.0
+   "cfg": 2.0,
+   "pitch": -1.5,
+   "af": "highpass=f=80,treble=g=4:f=2600"
   },
   "D": {
    "ref": "engine/voice/targets/dad-ref.wav",
@@ -345,6 +347,54 @@
    "X2",
    "Never lift the paper. It keeps his soul asleep. I have walked the dead home for forty years, and I have never lost one.",
    "serious, a rule he has said many times"
+  ],
+  [
+   "L101",
+   "W",
+   "Don't breathe. He can't see you.",
+   "a firm, close command, full voice"
+  ],
+  [
+   "L105",
+   "W",
+   "Never lift the paper. It keeps his soul asleep.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L106",
+   "W",
+   "Awake, he has one last thing to say. After that, only the hunger's left.",
+   "slow, plain, no drama"
+  ],
+  [
+   "L107",
+   "W",
+   "Bury him at dawn. I'll be back.",
+   "short, walking away, still clear"
+  ],
+  [
+   "L111",
+   "G",
+   "Only Dad calls me that. But his words made no cloud.",
+   "joy breaking through, then a small doubt"
+  ],
+  [
+   "L323",
+   "S",
+   "Hug me.",
+   "slow and gentle, steady, with a loving warmth, taking her time"
+  ],
+  [
+   "L423",
+   "S",
+   "Hug me.",
+   "slow and gentle, steady, with a loving warmth, taking her time"
+  ],
+  [
+   "L523",
+   "S",
+   "Hug me.",
+   "slow and gentle, steady, with a loving warmth, taking her time"
   ]
  ],
  "say": {
