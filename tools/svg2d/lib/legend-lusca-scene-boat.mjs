@@ -243,8 +243,11 @@ export function scene(x, t, o = {}) {
   // ---- stack
   const skin = b.back + b.inside + netSvg + (oar?.back ?? "") + (shipped ? oar?.front ?? "" : "") + (X.mid ?? "") + (L.mid ?? "");
   const side = flat || base === "BOAT-S" || base === "LINE", ropeOver = o.rope?.over ?? side;   // in a side view the line lies on / over the gunwale: it is drawn after the hull front
-  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + (shipped ? "" : oar?.front ?? "") + (ropeOver ? "" : afters) + b.front + netOver + outsideSvg + (ropeOver ? ropeBack + ropeFront + afters : "") + (L.front ?? "") + (X.front ?? "");
-  const lightL = `<g style="mix-blend-mode:screen">${S.light}${X.light ?? ""}${b.glow}</g>`;
+  // the lantern hangs at the bow, BEHIND the people: where a head comes before it, its glow goes behind them too (over the hair it washed the black curls brown)
+  const heads = Object.values(info).filter((q) => q?.person && q.pose).map((q) => { const l = limbsOf(q.person, q.pose, q.at), a = l.armL.shoulder, c = l.armR.shoulder; return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - 0.85 * q.at.k, 0.6 * q.at.k]; });
+  const nearHead = Math.min(9, ...heads.map((h) => Math.hypot(lamp.x - h[0], lamp.y - h[1]) / h[2])), glowF = clamp((nearHead - 1.6) / 1), glowIn = glowF < 1 ? `<g style="mix-blend-mode:screen" opacity="${(1 - glowF).toFixed(2)}">${b.glow}</g>` : "";
+  const above = skin + glowIn + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + (shipped ? "" : oar?.front ?? "") + (ropeOver ? "" : afters) + b.front + netOver + outsideSvg + (ropeOver ? ropeBack + ropeFront + afters : "") + (L.front ?? "") + (X.front ?? "");
+  const lightL = `<g style="mix-blend-mode:screen">${S.light}${X.light ?? ""}${glowF < 1 ? `<g opacity="${glowF.toFixed(2)}">${b.glow}</g>` : b.glow}</g>`;
   let mid;
   if (flat) {
     let below = L.below ?? ""; const boy = info.boy; if (boy?.arm) below += SEA.under(boy.arm, S, t, { y0: 940, y1: 1300, x0: 0, x1: 1080 });   // under the line only his hanging arm
