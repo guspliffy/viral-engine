@@ -22,8 +22,24 @@ Feet never slide: every stance change is a step (bridge), the body turns with it
 | A.idle(dur 3, blinks) | | all | upright 3/4 stand with blinks (identity swap, line-up) |
 | A.strike({ seated, up (standing 8 f, seated 1.2 s), wait 0.2, back 0.6, seat }) | seated: false; X2: standing raise 8 f with the trunk 8 deg back + free hand 0.4 out, blow 6 f with the trunk 18 deg forward + front foot steps 0.4 + head +5, pose.lag beard / sleeve trail; seat = seat height hh (madman's basket 1.8) | man, elder | screen-side hand raised overhead (arm 0.85, up 1.2 s, swinging back and up), waits 0.2 s, DOWN to forward in 6 f on an arc round the shoulder (arm 0.97, a little below horizontal), holds 2 f, back to rest in 0.6 s; hand pose "hold", expr stern, nod +6; the stick or sword is drawn by `hold.mjs holdProp` (turn: true). `{ seated: true }` = sit down, strike, stand up (hold 0.4 s before + 0.5 s after). Painted Skin K2 |
 
-Not approved (DESIGN 4): elder run or jump, crossed arms, hand on hip, hands behind back, hugging, carrying, floor sit, lying,
-front-on sit / kneel. A new action is added here only after it passes limbgate + armcheck/legcheck --every 0.1 on a proof board.
+Not approved: lying (use lie.mjs), an elder's sprint or jump. A new action is added here only after it passes limbgate +
+armcheck/legcheck --every 0.1 on a proof board.
+
+## Pose library (21 Dec 2026; people with `fine: true`, any yaw; proof/pose-board.mjs + `node tools/svg2d/poses-selftest.mjs`)
+
+Look at the pictures first: `node tools/svg2d/lib/folklore/proof/poses-sheet.mjs <out dir>`; the header of each file has the usage.
+
+| call | file | what for |
+|---|---|---|
+| `toPose(A, state, name, { yaw, side, hold, expr })`, `pose(A, name)`, `held(A, name)(t)` | poses.mjs | 47 poses. Chain: the next toPose starts at `c.at(c.dur)`; `"rest"` gets up again. Speed is limited to what people do, so give `dur` only for a reason |
+| standing | | handsOnHips handOnHip crossedArms handsBehind wave beckon shrug think hush coverMouth handOverMouth handsOnCheeks coverEars pray bow clutchChest hugSelf shield armsOut protect holdUp handsHeld lookBack tired handsOnKnees |
+| wall, door | | leanWall pressWall listenDoor pushDoor knock peek (`wall` = hh from the pelvis) |
+| low | | crouch hide (closet, under a table) hugKnees cower crossLegged sitFloor kneel kneelUp beg kneelOne pickUp allFours |
+| seat | | sit sitForward sitDespair sitTable (`seat` = hh) |
+| `jump(A, state, dx)` | poses.mjs | crouch, leap, land |
+| `runTo`, `runPast`, `runDeep` + `road` | run.mjs | running from the side, the front, behind, into the depth; jog, run, sprint; look back, skirt held, arms out. Use these, not A.run (kept only for old boards: its arms cross the chest from the front and behind) |
+| `pair(A, B, name)`, `heldPair`, `drawPair` | pairs.mjs | holdHands hug hugChild hugWaist hideBehind comfort carry; pick the yaw so that the face that matters is free |
+| `together(A, B, { gait: "walk" or "run" })`, `joinHands` | pairs.mjs | hand in hand on the move |
 
 ## Base v2 moves (11 Dec 2026; each passed limbgate + armcheck/legcheck --every 0.1 + contactcheck + facecheck at 0 on its proof board)
 
