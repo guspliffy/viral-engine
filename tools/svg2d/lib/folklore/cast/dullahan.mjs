@@ -65,15 +65,15 @@ const CUP = [[-13.6, 42], [-15.6, 32], [-14.6, 22], [-8.6, 13.5], [0, 10.5], [8.
 const SUP = [[-13, 43.6], [-10, 42], [-7, 41.2], [-3.4, 41], [0, 41.6], [3.4, 41], [7, 41.2], [10, 42], [13, 43.6]];
 const SPOTS = [[-35, -47, 5.4, 3.8, -30], [-28.5, -52, 3.4, 2.4, -30], [-22, -54.5, 2.6, 1.7, -20], [-42, -33, 3, 4.4, 10], [-43, -24, 3, 3.6, 0], [13, -59, 3, 4.2, -25], [23, -51, 4.4, 4.6, -20], [16.5, -48, 2, 2.4, 0], [33, -45, 4.6, 3.6, 40], [26.5, -43, 1.9, 1.5, 20], [40, -34, 2.4, 4, -10], [41.5, -25, 2, 3, 0]];
 // hair: [half width, where it leaves the skull (0..1), root .. tip]
-const FRONTHAIR = [[7.4, 0.5, [15, -96], [3, -82], [-20, -75], [-41, -64], [-56, -46], [-61, -24]], [7.4, 0.54, [17, -88], [6, -72], [-22, -64], [-43, -48], [-54, -24], [-61, 0], [-54, 20]], [6.4, 0.56, [14, -100], [18, -80], [30, -62], [44, -47], [51, -28], [57, -5], [50, 15], [45, 36]], [5.4, 0.5, [17, -94], [27, -80], [39, -68], [50, -53], [56, -30]]];
+const FRONTHAIR = [[7.6, 0.5, [20, -112], [11, -96], [-8, -81], [-34, -69], [-54, -48], [-61, -24]], [7.8, 0.54, [22, -102], [14, -85], [-6, -70], [-32, -60], [-50, -36], [-61, -6], [-55, 20]], [6.8, 0.56, [16, -104], [20, -83], [31, -63], [44, -47], [51, -28], [57, -5], [50, 15], [46, 40]], [5.8, 0.5, [19, -98], [28, -81], [39, -68], [50, -53], [57, -28]]];
+const NAPE = [[9, 0.5, [18, -104], [32, -74], [50, -46], [57, -16], [58, 12]], [9, 0.5, [-6, -98], [-28, -74], [-48, -48], [-57, -16], [-60, 16]], [9.6, 0.56, [14, -104], [22, -72], [37, -40], [44, -4], [42, 38]], [9.6, 0.56, [-2, -100], [-16, -72], [-36, -42], [-45, -4], [-46, 40]], [10, 0.6, [12, -102], [12, -70], [21, -34], [26, 6], [21, 56]], [10, 0.6, [2, -100], [-6, -70], [-20, -34], [-27, 6], [-30, 54]], [10.4, 0.62, [8, -102], [4, -70], [0, -32], [-2, 10], [-6, 64]]];
 const BACKHAIR = [[3.8, 0.12, [-38, -16], [-46, 6], [-44, 24], [-49, 38], [-47, 52]], [3.6, 0.1, [36, -10], [38, 10], [33, 26], [33, 44]], [3.2, 0.12, [-42, -34], [-62, -10], [-64, 8], [-58, 26]]];
 
 const rowAt = (R, y) => { let i = 0; while (i < ROWY.length - 2 && ROWY[i + 1] < y) i++; return lerp(R[i], R[i + 1], clamp((y - ROWY[i]) / (ROWY[i + 1] - ROWY[i]))); };
 
 export function dulHead(o) {
   const k = o.k, s = k / HU, t = o.t ?? 0, seed = o.seed ?? 1, yaw0 = ((((o.yaw ?? 0) + 180) % 360) + 360) % 360 - 180, back = Math.abs(yaw0) > 90, roll = o.roll ?? 0, pitch = clamp(o.pitch ?? 0, -30, 30), grin = clamp(o.grin ?? 1), open = clamp(o.open ?? 0), rest = !!o.rest, glow = o.glow ?? 1, throb = o.throb ?? 0;
-  if (back) return backHead({ ...o, yaw: yaw0 });
-  const yaw = clamp(yaw0, -62, 62), sg = yaw < 0 ? -1 : 1, ya = Math.abs(yaw), ov = sm(0.55, 1, open), sh = sm(0.35, 1, 1 - grin), w = Math.max(3.2, 0.0225 * k), cr = Math.cos(roll * D), sr = Math.sin(roll * D);
+  const yaw = back ? clamp(Math.sign(yaw0) * (180 - Math.abs(yaw0)), -62, 62) : clamp(yaw0, -62, 62), sg = yaw < 0 ? -1 : 1, ya = Math.abs(yaw), ov = sm(0.55, 1, open), sh = sm(0.35, 1, 1 - grin), w = Math.max(3.2, 0.0212 * k), cr = Math.cos(roll * D), sr = Math.sin(roll * D);
   const still = o.eyes === "still", wide = clamp(o.wide ?? (still ? 1 : 0)), brow = clamp(o.brow ?? 0), E0 = typeof o.eyes === "object" ? o.eyes : still ? { L: [0, 0], R: [0, 0] } : dartEyes(t, seed, o.dartGain ?? 1);
   // ---- the skull: half widths per row for this yaw, then everything on the face is wound round it
   const wf = ROWY.map((_, i) => lerp(FRONT[i], SHUT[i], sh) - (i > 6 && i < 11 ? 2.2 * ov : 0) - 1.6 * ov * (i === 6 ? 1 : 0));
@@ -89,6 +89,11 @@ export function dulHead(o) {
   // ---- contour
   const corner = grin > 0.5 ? 1 : 0, CL = ROWY.map((y, i) => [xl[i], py(y, 0.4) + jaw(y)]), CR = ROWY.map((y, i) => [xr[i], py(y, 0.4) + jaw(y)]);
   const cont = [...CR.map((p, i) => T(p).concat(i === 6 && corner ? [1] : [])), T([(xl[12] + xr[12]) / 2, 70 + drop]), ...CL.slice().reverse().map((p, i) => T(p).concat(12 - i === 6 && corner ? [1] : []))];
+  if (back) {
+    const H = hairOf(o, { T, hx, py, s, k, t, seed, w, roll, rest, nape: true }), sd = rest ? restShadow(o, cont, s) : "", bk = glowOf(o, s, glow, throb) + sd, ch = T([(xl[12] + xr[12]) / 2, 69 + drop]), fc = T([(sg > 0 ? xr : xl)[5] * 0.9, 0]);
+    logHead({ owner: o.owner ?? "rider", head: [o.x, o.y], rot: roll, headH: 1.35 * k, headW: k, jaw: T([2, -72]), neckTop: T([2, -72]), neckBase: H.fist, k: 1, view: "back", hidden: true });
+    const fr = backSkin({ xl, xr, py, T, cont, sg, r: ya, w, s, jaw, grin }) + H.front; return { svg: bk + fr, back: bk, front: fr, at: { fist: H.fist, chin: ch, mouth: fc, eyeL: fc, eyeR: fc, ear: T([0, -13]), crown: T([2, -72]) } };
+  }
   // ---- the mouth
   const m = sm(0.25, 1, 1 - grin), shutAt = (u) => 1 - sm(0, 1, clamp((1 - grin) * 1.9 - (1 - Math.abs(u)) * 0.9)), N = 8, us = Array.from({ length: 2 * N + 1 }, (_, i) => i / N - 1);
   const cur = (A, u) => { const q = (u + 1) / 2 * 8, i = Math.min(7, Math.floor(q)), z = q - i, a = A[Math.max(0, i - 1)], b = A[i], c = A[i + 1], d = A[Math.min(8, i + 2)]; return [0, 1].map((x) => 0.5 * (2 * b[x] + (c[x] - a[x]) * z + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * z * z + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * z * z * z)); };
@@ -101,10 +106,10 @@ export function dulHead(o) {
     const nU = 13, nL = 11, len = (u) => { const a = up(u), b = mid(cur(LO, u), cur(CLO, u), ov * 0.35); return mid([0, Math.max(3, b[1] - cur(UP, u)[1])], [0, 23], ov)[1]; };
     const tooth = (u, hw, tipY, root, sd, lower) => { const a = root(u - hw), b = root(u + hw), c = root(u), dy = lower ? -1 : 1, L = tipY, jx = (hash(sd) - 0.5) * 1.1, q = 0.58 + 0.2 * hash(sd + 2), P = (x, y) => Mx([x, y]); return poly([P(a[0], a[1] - dy * 2), P(lerp(a[0], c[0], (1 - q) * 0.45), a[1] + dy * L * 0.6), P(lerp(c[0], a[0], q * 0.72) + jx, c[1] + dy * L * 0.94), P(lerp(c[0], a[0], q * 0.2) + jx, c[1] + dy * L * 1.02), P(lerp(c[0], b[0], q * 0.6) + jx, c[1] + dy * L * 0.95), P(lerp(b[0], c[0], (1 - q) * 0.45), b[1] + dy * L * 0.6), P(b[0], b[1] - dy * 2)]); };
     let d = "", dl = "", dk = "";
-    for (let i = 0; i < nU; i++) { const e = (i + 0.5) / nU * 2 - 1, u = Math.sign(e) * Math.abs(e) ** 1.06 * 0.95, hw = 0.05 * (1 - 0.2 * Math.abs(e)) * (0.88 + 0.24 * hash(i * 3 + 5)), v = (0.75 + 0.1 * hash(i * 7 + 1)) * (1 - 0.1 * Math.abs(e)); d += tooth(u, hw, len(u) * v, up, i * 3 + 9, false); const a = up(u + hw * 0.25), b = up(u + hw); dk += poly([Mx([a[0], a[1] - 1]), Mx([lerp(a[0], b[0], 0.2), a[1] + len(u) * v * 0.7]), Mx([lerp(a[0], b[0], 0.55), a[1] + len(u) * v * 0.88]), Mx([b[0], b[1] - 1])]); }
-    for (let i = 0; i < nL; i++) { const e = (i + 0.5) / nL * 2 - 1, u = e * 0.8, hw = 0.052 * (0.86 + 0.2 * hash(i * 5 + 2)), v = 0.19 + 0.07 * hash(i * 9 + 4) + 0.34 * ov; dl += tooth(u, hw, len(u) * v, lo, i * 3 + 70, true); }
+    for (let i = 0; i < nU; i++) { const e = (i + 0.5) / nU * 2 - 1, u = Math.sign(e) * Math.abs(e) ** 1.06 * 0.95, hw = 0.056 * (1 - 0.2 * Math.abs(e)) * (0.88 + 0.24 * hash(i * 3 + 5)), v = (0.68 + 0.08 * hash(i * 7 + 1)) * (1 - 0.1 * Math.abs(e)); d += tooth(u, hw, len(u) * v, up, i * 3 + 9, false); const a = up(u + hw * 0.25), b = up(u + hw); dk += poly([Mx([a[0], a[1] - 1]), Mx([lerp(a[0], b[0], 0.2), a[1] + len(u) * v * 0.7]), Mx([lerp(a[0], b[0], 0.55), a[1] + len(u) * v * 0.88]), Mx([b[0], b[1] - 1])]); }
+    for (let i = 0; i < nL; i++) { const e = (i + 0.5) / nL * 2 - 1, u = e * 0.8, hw = 0.052 * (0.86 + 0.2 * hash(i * 5 + 2)), v = 0.18 + 0.06 * hash(i * 9 + 4) + 0.34 * ov; dl += tooth(u, hw, len(u) * v, lo, i * 3 + 70, true); }
     const lipSh = path([...UPp.map((p) => [p[0], p[1]]), ...us.map((u) => { const a = up(u); return Mx([a[0], a[1] + 4 * (1 - 0.6 * Math.abs(u)) * Math.min(1, gap / (10 * s))]); }).reverse()]);
-    teeth = fill(d + dl, M.tooth) + fill(dk, mix(M.tooth, M.ropeD, 0.62), 0.75) + fill(lipSh, M.hollow, 0.5);
+    teeth = fill(d + dl, mix(M.tooth, M.rope, 0.5)) + fill(dk, M.ropeD, 0.6) + fill(lipSh, M.hollow, 0.5);
   }
   const mouth = gap > 1.2 ? shape(mouthP, M.gum, teeth, 0) : "", lip = ink(path([...UPp, ...LOp.slice(0, -1).reverse()], true), w * (0.72 + 0.12 * grin));
   // ---- eyes
@@ -158,14 +163,14 @@ function lagOf(o, k) {
   return (t) => { const q = Math.round(t * 1e4); if (!memo.has(q)) { const a = o.past(t - 0.05), b = o.past(t); memo.set(q, clamp((b.x - a.x) / 0.05 / k * 15 + ((b.roll ?? 0) - (a.roll ?? 0)) / 0.05 * 0.14, -70, 70)); } return memo.get(q); };
 }
 function hairOf(o, c) {
-  const { T, hx, py, s, k, t, seed, w, roll, rest } = c, lag = lagOf(o, k), W = clamp(o.wind ?? 0, -1, 1) * 78, big = k > 150;
+  const { T, hx, py, s, k, t, seed, w, roll, rest, nape } = c, lag = lagOf(o, k), W = clamp(o.wind ?? 0, -1, 1) * 78, big = k > 150;
   const strand = ([hw, v0, ...P], i, bk) => {
     const C = sample(P, big ? 4 : 3).map(([x, y]) => T([hx(x, y), py(y, 0.4)])), n = C.length - 1, i0 = Math.round(n * v0), Q = C.slice(0, i0 + 1); let ang0 = 0, sd = i * 2.3 + seed;
     const free = clamp(rest ? -roll * 0.72 : -roll, -150, 150);
     for (let j = i0; j < n; j++) { const v = (j + 1 - i0) / (n - i0), dx = C[j + 1][0] - C[j][0], dy = C[j + 1][1] - C[j][1], a = (free * Math.min(1, v * 1.7) + (lag(t - 0.05 - 0.2 * v) + W * (0.8 + 0.2 * Math.sin(t * 19 - v * 5 + sd))) * Math.min(1, v * 1.5) + (3.5 + 3 * hash(sd)) * Math.sin(TAU * (0.31 + 0.09 * hash(sd + 1)) * t - v * 2.1 + sd) * v) * D, q = Q[Q.length - 1], cc = Math.cos(a), ss = Math.sin(a); Q.push([q[0] + dx * cc - dy * ss, q[1] + dx * ss + dy * cc]); ang0 = a; }
-    const wd = (u) => hw * s * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, u * 1.5 + 0.12))) * (1 - sm(0.45, 1.04, u) * 0.86), at = rail(Q);
+    const wd = (u) => hw * s * (hw > 5 ? 0.16 + 0.84 * sm(-0.04, 0.24, u) : 1) * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.12))) * (1 - sm(0.42, 1.03, u) * 0.93), at = rail(Q);
     const lineAt = (v, a, b, wl, col, op) => taper(Array.from({ length: 6 }, (_, j) => { const u = lerp(a, b, j / 5); return at(u, v * wd(u)); }), wl, { col, op, a: 0.35, b: 0.6, st: 2 });
-    return shape(tubeP(Q, wd), bk ? mix(M.rope, M.ropeD, 0.45) : M.rope, (hw > 4 ? fill(path(tubeP(Array.from({ length: 9 }, (_, j) => at(j / 8, (i < 2 ? -0.62 : 0.62) * wd(j / 8))), (u) => wd(u) * 0.34)), mix(M.rope, M.ropeD, 0.5), 0.8) : ""), w * (hw > 4 ? 0.72 : 0.55), 0.1) + (hw > 4 ? lineAt(i < 2 ? 0.2 : -0.1, 0.08, 0.86, w * 0.42, E.ink, 1) + lineAt(i < 2 ? 0.62 : -0.6, 0.25, 0.8, w * 0.5, M.ropeL, 0.8) + (hw > 8 && big ? lineAt(-0.38, 0.3, 0.7, w * 0.3, mix(M.ropeD, E.ink, 0.35), 0.9) : "") : lineAt(0, 0.1, 0.7, w * 0.3, M.ropeL, 0.5));
+    const iw = w * (hw > 4 ? 0.5 : 0.42); return fill(path(tubeP(Q, (u) => wd(u) + iw * (1 - 0.5 * u), false)), E.ink) + fill(path(tubeP(Q, wd, false)), bk ? mix(M.rope, M.ropeD, bk === 2 ? 0.25 + 0.12 * (i % 3) : 0.3) : M.rope) + (hw > 4 ? fill(path(tubeP(Array.from({ length: 9 }, (_, j) => at(j / 8, (i < 2 ? -0.62 : 0.62) * wd(j / 8))), (u) => wd(u) * 0.34)), mix(M.rope, M.ropeD, 0.5), 0.8) : "") + (hw > 4 ? lineAt(i < 2 ? 0.2 : -0.1, 0.08, 0.86, w * 0.42, E.ink, 1) + lineAt(i < 2 ? 0.62 : -0.6, 0.25, 0.8, w * 0.5, M.ropeL, 0.8) + (hw > 8 && big ? lineAt(-0.38, 0.3, 0.7, w * 0.3, mix(M.ropeD, E.ink, 0.35), 0.9) : "") : lineAt(0, 0.1, 0.7, w * 0.3, M.ropeL, 0.5));
   };
   // the rope: from the fist down to the crown, lobes that wind round it
   const Cr = T([3, -76]), upv = [Math.sin(roll * D), -Math.cos(roll * D)], Fi = o.fist ?? T([6, -146]), L = Math.hypot(Fi[0] - Cr[0], Fi[1] - Cr[1]) || 1, a = [Cr[0] + upv[0] * L * 0.38, Cr[1] + upv[1] * L * 0.38], b = [Fi[0] + (Cr[0] - Fi[0]) * 0.3, Fi[1] + (Cr[1] - Fi[1]) * 0.3 + L * (rest ? 0.1 : 0.03)];
@@ -180,11 +185,16 @@ function hairOf(o, c) {
   const B = ([x, y]) => [Fi[0] + x * s, Fi[1] + y * s], bun = [[-20, -4], [-24, -15], [-20, -28], [-9, -37], [4, -38], [16, -31], [21, -19], [18, -4]];
   const kn = (P, wd = 0.42, col = E.ink, op = 1) => taper(P.map(B), w * wd, { col, op, a: 0.12, b: 0.3 });
   const knot = o.knot === false ? "" : shape(bun.map(B), M.rope, fill(path([[-26, -8], [-22, -18], [-14, -26], [-16, -14], [-12, 0], [-24, 2]].map(B)), mix(M.rope, M.ropeD, 0.6), 0.8), w * 0.8, 0.15) + kn([[-22, -20], [-12, -28], [2, -31], [14, -29]]) + kn([[-20, -9], [-10, -20], [6, -24], [20, -17]]) + kn([[-14, -2], [-4, -14], [10, -16], [19, -9]]) + kn([[-15, -32], [-4, -34.5], [6, -35]], 0.5, M.ropeL, 0.9) + kn([[-15, -14.5], [-5, -22.5], [6, -27.5]], 0.45, M.ropeL, 0.8);
-  // the web between rope and skull, then the sweeps
-  const web = fill(path([R(0.72, rw(0.72)), R(0.72, -rw(0.72)), T([hx(24, -62), py(-62, 0.4)]), T([hx(15, -74), -74]), T([hx(6, -62), py(-62, 0.4)]), T([hx(-20, -56), py(-56, 0.4)])]), M.rope);
-  return { back: BACKHAIR.map((q, i) => strand(q, i + 5, true)).join(""), front: strand(FRONTHAIR[3], 3) + rope + strand(FRONTHAIR[2], 2) + strand(FRONTHAIR[0], 0) + strand(FRONTHAIR[1], 1) + knot, fist: Fi, web };
+  const F4 = FRONTHAIR.map((q, i) => (z = i) => strand(q, z, false)), parts = nape ? rope + shape([...[[22, -84], [36, -64], [50, -40], [55, -14], [50, 14], [40, 2], [30, 22], [16, 10], [2, 26], [-14, 10], [-30, 24], [-40, 4], [-51, 14], [-56, -14], [-50, -40], [-34, -66], [-12, -84]].map(([x, y]) => T([hx(x, y), py(y, 0.4)]))], mix(M.rope, M.ropeD, 0.8), "", w * 0.7, 0) + NAPE.map((q, i) => strand(q, i, 2)).join("") + knot : F4[3]() + rope + F4[2]() + F4[0]() + F4[1]() + knot;
+  return { back: nape ? "" : BACKHAIR.map((q, i) => strand(q, i + 5, 1)).join(""), front: parts, fist: Fi };
 }
-function backHead(o) { return dulHead({ ...o, yaw: 0 }); }
+// from behind (yaw 105..180): the same silhouette, hair over the skull; turned, the cheekbone, the jaw and the end of the grin show on the side he looks to
+function backSkin(c) {
+  const { xl, xr, py, T, cont, sg, r, w, s, jaw, grin } = c, X = sg > 0 ? xr : xl, inn = -sg, e = sm(6, 34, r), edge = (y, d) => T([rowAt(X, y) + inn * d, py(y, 0.4) + jaw(y)]);
+  const rimL = path([...[-31, -20, -13, 2, 20, 40, 54, 64].map((y) => edge(y, -2)), ...[64, 54, 40, 20, 2, -13, -20, -31].map((y, i) => edge(y, 3 + 4 * Math.sin(i / 7 * Math.PI)))]);
+  const mo = [edge(-4, -2), edge(6, 7 * e), edge(16, 13 * e), edge(28, 12 * e), edge(40, 5 * e), edge(48, -2)], z = (a, b) => poly([edge(a, -1), edge(a + 1, 9 * e * Math.sin((a + 4) / 52 * Math.PI)), edge(b - 1, 9 * e * Math.sin((b + 4) / 52 * Math.PI)), edge(b, -1)]);
+  return shape(path(cont), mix(M.rskinS, M.hollow, 0.22), fill(path([[-60, -80], [60, -80], [52, -10], [20, 20], [-20, 24], [-52, -8]].map(T)), mix(M.rskinS, M.hollow, 0.6)) + fill(rimL, M.rskinL, 0.75 * e + 0.15) + (e > 0.05 && grin > 0.2 ? shape(path(mo), M.gum, fill(z(5, 11) + z(13, 20) + z(22, 29) + z(31, 38), mix(M.tooth, M.rope, 0.5)), w * 0.6) + taper([edge(-16, -1), edge(-8, 10 * e), edge(2, 17 * e)], w * 0.7, { a: 0.02, b: 0.7 }) : ""), w);
+}
 
 // ==================== THE PENDULUM ====================
 export const HANG = 1.44;   // hh from the fist down to the middle of the face
@@ -205,4 +215,151 @@ export function dulFist(o) {
   const P = FIST.map(X), over = shape(P, M.rglove, skinPaint(P, w), w) + taper([[4.4, -3], [8.6, 2], [8.8, 9], [5.4, 15.4]].map(X), w * 0.95, { a: 0.35, b: 0.02 }) + taper([[-14, -10], [-8, -13], [1, -13.6]].map(X), w * 0.7, { col: mix(M.rglove, E.glint, 0.5), op: 0.8 });
   if (o.owner !== null) logHand({ owner: o.owner ?? "rider.R", wrist: X([20, 2]), tip: X([-20, 0]), grip: [o.x, o.y], pose: "fist", headH: 1.35 * o.k, holds: true, big: true });
   return { under: "", over, svg: over, at: { grip: [o.x, o.y], wrist: X([19, 2]) } };
+}
+// the free hand. Typed with the forearm coming from screen right; side -1 mirrors, ang turns it. press [a, b] 0..1 = how hard finger tips and palm lie on the wall
+const HANDS = {
+  grip: [[-1, -5], [-14, -12.5], [-29, -13.5], [-44, -8.5], [-55, 2], [-58.5, 16], [-56, 28], [-47, 35.5], [-33, 37], [-20.5, 33], [-14.5, 24], [-12, 14.5, 1], [-3, 14], [4, 7]],
+  feel: [[0, -9], [-14, -13.5], [-32, -16.5], [-52, -17], [-69, -13], [-77.5, -5], [-73, 3], [-58, 5.5], [-41, 6.5], [-29, 11, 1], [-37, 21], [-43, 30], [-40, 36], [-32, 34.5], [-20, 24], [-8, 13.5], [0, 9.5]],
+  flat: [[0, -10], [-12, -17], [-28, -21], [-46, -21.5], [-60, -16], [-66, -5], [-63, 6], [-50, 12], [-36, 13.5], [-26, 15, 1], [-31, 25], [-34, 34], [-29, 39], [-21, 36], [-12, 24], [-3, 14], [1, 8]],
+};
+export function dulHand(pose, o) {
+  const s = o.k / HU * 0.86 * (o.scale ?? 1), sd = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), z = Math.sin(a), w = Math.max(3.2, 0.0212 * o.k), [p0, p1] = o.press ?? [0, 0], X = ([x, y, q]) => { const f = sm(-34, -76, x) * (y < 9 ? 1 : 0), th = y > 12 && x < -18 && pose !== "grip" ? 1 : 0, vx = x + 7 * f * p0 + 3 * th * p1, vy = y + (pose === "grip" ? 0 : -6 * f * (1 - p0) + 5 * f * p0 - 4 * th * (1 - p1)), u = vx * sd; return [o.x + (u * c - vy * z) * s, o.y + (u * z + vy * c) * s, ...(q ? [1] : [])]; };
+  const H = HANDS[pose]; if (!H) throw new Error(`dulHand: no pose "${pose}" (have ${Object.keys(HANDS).join(", ")})`);
+  const P = H.map(X), tip = X(pose === "grip" ? [-58, 16] : [-77, -5]), notch = pose === "grip" ? [] : pose === "feel" ? [[[-76, -9], [-66, -8.6]], [[-75.4, -2], [-65, -2.4]]] : [[[-64, -10], [-54, -9.6]], [[-65, 0], [-55, 0]]];
+  const svg = shape(P, M.rglove, skinPaint(P, w) + taper([[-6, -8], [-26, -11.5], [-50, -11]].map(X), w * 0.8, { col: mix(M.rglove, E.glint, 0.45), op: 0.8 }), w) + notch.map(([q, r]) => taper([q, mid(q, r), r].map(X), w * 0.8, { a: 0.02, b: 0.6 })).join("") + (pose === "grip" ? taper([[-12, 14.5], [-15, 10], [-20, 8.6]].map(X), w * 0.9, { a: 0.02, b: 0.7 }) : taper([H[9], [H[9][0] + 6, H[9][1] - 3], [H[9][0] + 13, H[9][1] - 3]].map(X), w * 0.8, { a: 0.02, b: 0.7 }));
+  if (o.owner !== null) logHand({ owner: o.owner ?? "rider.L", wrist: [o.x, o.y], tip, pose, headH: 1.35 * o.k, big: true, touch: true });
+  return { under: "", over: svg, svg, at: { wrist: [o.x, o.y], tip } };
+}
+
+// ==================== THE LONG ARM: one soft bend, however long ====================
+export function dulArm(o) {
+  const k = o.k, [ax, ay] = o.from, [bx, by] = o.to, L = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / L, dy = (by - ay) / L, sg = o.bend ?? (dx >= 0 ? 1 : -1), nx = dy * sg, ny = -dx * sg, sag = (o.sag ?? 0.16) * L, w = Math.max(3.2, 0.0212 * k), [w0, w1] = Array.isArray(o.width) ? o.width : [0.27 * (o.width ?? 1), 0.165 * (o.width ?? 1)], hnd = o.hand ?? "fist", back = hnd === "fist" ? 0.13 * k : 0;
+  const c1 = o.via ? null : [ax + dx * L * 0.3 + nx * sag * 1.35, ay + dy * L * 0.3 + ny * sag * 1.35], c2 = o.via ? null : [bx - dx * L * 0.32 + nx * sag * 1.1, by - dy * L * 0.32 + ny * sag * 1.1];
+  let C = o.via ? sample([[ax, ay], mid([ax, ay], o.via, 0.55), mid(mid([ax, ay], o.via, 0.92), mid(o.via, [bx, by], 0.08)), mid(o.via, [bx, by], 0.45), [bx, by]], 5) : Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = 1 - u; return [0, 1].map((q) => v ** 3 * o.from[q] + 3 * v * v * u * c1[q] + 3 * v * u * u * c2[q] + u ** 3 * o.to[q]); });
+  // stop at the wrist, the fist sits on it
+  const cum = [0]; C.forEach((p, i) => { if (i) cum.push(cum[i - 1] + Math.hypot(p[0] - C[i - 1][0], p[1] - C[i - 1][1])); }); let len = cum[cum.length - 1]; if (back && len > back * 1.5) { while (C.length > 4 && cum[C.length - 1] > len - back) C.pop(); len = cum[C.length - 1]; }
+  const at = rail(C), hw = (u) => k * (lerp(w0, w1, 1 - (1 - u) ** 1.35) * (1 + 0.025 * Math.sin(u * len / k * 5.1)) + 0.018 * sm(1 - 0.16 * k / len, 1, u)), up = -clamp(dx * 4, -1, 1), Q = (u, v) => at(u, v * hw(u)), S = tubeP(C, hw, false);
+  const strip = (a, b, v0, v1, n = 10) => path([...Array.from({ length: n }, (_, i) => Q(lerp(a, b, i / (n - 1)), v0)), ...Array.from({ length: n }, (_, i) => Q(lerp(b, a, i / (n - 1)), v1))]);
+  let inn = fill(strip(-0.02, 1.02, -up * 1.2, -up * 0.42), M.rcoatD, 0.9) + fill(strip(0, 1.02, up * 0.98, up * 0.72), M.rcoatL, 0.8), folds = "", wet = "";
+  const nW = Math.min(16, Math.ceil(len / (0.47 * k))), sW = o.wrinkles ?? 1;
+  for (let i = 0; i < nW; i++) { const d = (0.3 + i * 0.47 + 0.14 * (hash(i * 3.7) - 0.5)) * k, u = 1 - d / len; if (u < 0.03) break; const op = sm(0.03, 0.14, u) * clamp(sW), g = 0.13 * k / len, lo = i % 2 ? 1 : -1, e = 0.35 + 0.4 * hash(i * 5.1); if (op < 0.03) continue;
+    folds += taper([Q(u + g, -up * 0.98 * lo), Q(u + g * 0.15, -up * 0.45 * lo), Q(u - g * 0.25, up * e * lo * 0.4)], w * 0.95, { a: 0.02, b: 0.7, op }) + taper([Q(u + g * 1.5, -up * 0.8 * lo), Q(u + g * 0.7, -up * 0.36 * lo), Q(u + g * 0.3, up * e * 0.2 * lo)], w * 0.8, { col: M.rcoatL, op: 0.65 * op, a: 0.4, b: 0.6 }); }
+  const nD = Math.min(14, Math.ceil(len / (0.4 * k)));
+  for (let i = 0; i < nD; i++) { const d = (0.14 + i * 0.4 + 0.2 * (hash(i * 9.1) - 0.5)) * k, u = 1 - d / len; if (u < 0.04) break; const p = Q(u, up * (0.86 - 0.7 * hash(i * 2.3) * (i % 2))), l = hw(u) * (0.7 + 0.55 * hash(i * 4.7)); wet += drip(p[0], p[1], l, hw(u) * 0.3); }
+  inn += fill(wet, M.rcoatL, 0.62) + folds + taper([Q(1 - 0.13 * k / len, -1), Q(1 - 0.1 * k / len, 0), Q(1 - 0.13 * k / len, 1)], w * 0.7, { a: 0, b: 0 });
+  const svg = shape(S, M.rcoat, inn, w), e1 = at(1), e0 = at(0.96), dir = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) / D;
+  if (o.owner !== null) logArm({ owner: o.owner ?? "rider.R", shoulder: o.from, elbow: o.via ?? at(0.5), wrist: e1, k: 1, headH: 1.35 * k, headW: k, handLen: 0.45 * k, sleeveW: 2 * hw(0), cuff: e1, glove: e1, side: true, creature: true, holding: hnd === "fist", edge: !!o.edge, fore: o.fore ?? 1 });
+  // the hand grows out of the sleeve in the arm's own direction
+  const sd = Math.cos(dir * D) <= 0 ? 1 : -1, an = ((sd > 0 ? dir - 180 : dir) + 540) % 360 - 180, H = hnd === "fist" ? dulFist({ x: bx, y: by, k, side: sd, ang: clamp(an, -70, 70) * 0.55 + (o.fistRoll ?? 0), owner: o.owner }) : hnd ? dulHand(hnd, { x: e1[0], y: e1[1], k, side: sd, ang: an + (o.handAng ?? 0), press: o.press, owner: o.owner }) : { under: "", over: "", at: {} };
+  return { svg, under: svg + H.under, over: H.over, at: { shoulder: o.from, wrist: e1, dir, ...H.at } };
+}
+
+// ==================== THE BODY ====================
+// collar: a lace ring round NOTHING. c [x, y], rx, ry, tilt, h (band), open = angle of the front gap (90 = straight at us) or null (from behind)
+function collar(X, u, w, o) {
+  const { c, rx, ry, tilt = 0, h, lob = 1.05 * h, open = 90, n = 8, lift = 0 } = o, ct = Math.cos(tilt * D), st = Math.sin(tilt * D), dn = [-st * 0.55, 0.55 * ct + 0.45], out = [];
+  const E2 = (a, q = 1) => { const x = Math.cos(a * D) * rx * q, y = Math.sin(a * D) * ry * q, dip = open === null ? 0 : 0.5 * h * Math.exp(-(((a - open) / 17) ** 2)); return [c[0] + x * ct - y * st + dn[0] * (dip - lift), c[1] + x * st + y * ct + dn[1] * (dip - lift)]; };
+  const base = (a, q = 1) => { const p = E2(a, 1.06), f = Math.max(0.3, Math.sin(clamp(a, 0, 180) * D) ** 0.6); return [p[0] + dn[0] * h * f * q, p[1] + dn[1] * h * f * q + lift * 0.4 * q]; };
+  const gap = open === null ? [] : [open], A0 = -14, A1 = 194, lobes = []; let s = "", holes = "", ovals = "";
+  // petals: outer ones first, so the front lies on top
+  for (let i = 0; i < n; i++) { const a = lerp(A0 + 6, A1 - 6, (i + 0.5) / n); lobes.push(a); } lobes.sort((a, b) => Math.abs(b - 90) - Math.abs(a - 90));
+  const step = (A1 - A0) / n, col = mix(M.lace, M.laceD, 0.12);
+  for (const a of lobes) { if (gap.length && Math.abs(a - open) < 3) continue; const b = base(a), l = base(a - step * 0.46), r = base(a + step * 0.46), f = Math.sin(clamp(a, 0, 180) * D), sx = Math.cos(a * D), d0 = [sx * ct * 0.95 + dn[0] * (0.35 + 0.65 * f), sx * st * 0.95 + dn[1] * (0.35 + 0.65 * f)], dl = Math.hypot(...d0), d = [d0[0] / dl, d0[1] / dl], wd = Math.max(h * 0.36, Math.hypot(r[0] - l[0], r[1] - l[1]) * 0.54), nx = -d[1], ny = d[0], Pt = (q, v) => X([b[0] + d[0] * lob * q + nx * wd * v, b[1] + d[1] * lob * q + ny * wd * v]);
+    s += shape([Pt(-0.2, -0.75), Pt(0.3, -1), Pt(0.78, -0.92), Pt(1.02, -0.36), Pt(1.03, 0.36), Pt(0.78, 0.92), Pt(0.3, 1), Pt(-0.2, 0.75)], col, fill(path([Pt(-0.3, -1.2), Pt(0.12, -1.1), Pt(0.2, 0), Pt(0.12, 1.1), Pt(-0.3, 1.2)]), M.laceD, 0.75) + [[0.42, -0.42, 0.13], [0.42, 0.42, 0.13], [0.72, 0, 0.17]].map(([q, v, z]) => fill(path(Array.from({ length: 6 }, (_, j) => { const g = j / 6 * TAU; return Pt(q + Math.sin(g) * z * 1.1, v + Math.cos(g) * z * 1.5); })), mix(M.laceD, M.ink, 0.6))).join(""), w * 0.72, 0); }
+  // the standing band, with a row of eyelets, open in front
+  const bandOf = (a, b) => { const N = 9, T2 = Array.from({ length: N }, (_, i) => E2(lerp(a, b, i / (N - 1)))), B = Array.from({ length: N }, (_, i) => base(lerp(b, a, i / (N - 1)))); let q = ""; const m = Math.max(2, Math.round((b - a) / 24)); for (let i = 0; i < m; i++) { const g = lerp(a, b, (i + 0.5) / m), p = mid(E2(g), base(g), 0.52), r = [Math.hypot(E2(g + 8)[0] - E2(g - 8)[0], E2(g + 8)[1] - E2(g - 8)[1]) * 0.36, h * 0.24]; q += shape(Array.from({ length: 7 }, (_, j) => { const e = j / 7 * TAU; return X([p[0] + Math.cos(e) * r[0], p[1] + Math.sin(e) * r[1]]); }), mix(M.lace, M.laceD, 0.35), "", w * 0.42, 0) + fill(path(Array.from({ length: 5 }, (_, j) => { const e = j / 5 * TAU; return X([p[0] + Math.cos(e) * r[0] * 0.4, p[1] + Math.sin(e) * r[1] * 0.42]); })), mix(M.laceD, M.ink, 0.6)); }
+    return shape([...T2, ...B].map(X), mix(M.lace, M.laceD, 0.3), fill(path([...B, ...B.map((p, i) => mid(p, T2[N - 1 - i], 0.3)).reverse()].map(X)), M.laceD, 0.6), w * 0.72, 0) + q; };
+  s += open === null ? bandOf(-4, 184) : bandOf(open + 5, 184) + bandOf(-4, open - 5);
+  // the ring and the hole
+  const O = Array.from({ length: 28 }, (_, i) => E2(i / 28 * 360, 1.04)), I = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * 360, p = E2(a, 0.93); return [p[0], p[1] - (Math.sin(a * D) > 0 ? h * 0.1 : -h * 0.04)]; });
+  return s + shape(O.map(X), M.lace, fill(path([...Array.from({ length: 12 }, (_, i) => E2(lerp(8, 172, i / 11), 1.05)), ...Array.from({ length: 12 }, (_, i) => E2(lerp(172, 8, i / 11), 0.985))].map(X)), M.laceD, 0.8), w * 0.85, 0.1) + shape(I.map(X), M.void, "", w * 0.6, 0);
+}
+const btn = (X, u, w, p, r) => { const P = (q, ox = 0, oy = 0) => path(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU; return X([p[0] + ox + Math.cos(a) * q * (1 + 0.04 * Math.sin(i * 3)), p[1] + oy + Math.sin(a) * q]); })); return shape(P(r), M.rbtn, fill(P(r * 0.9, r * 0.35, r * 0.4), mix(M.rbtn, M.goldD, 0.6), 0.8) + fill(P(r * 0.26, -r * 0.35, -r * 0.35), mix(M.rbtn, E.flameCore, 0.6)), w * 0.7, 0.2); };
+const wetOn = (X, L, u, op = 0.55) => fill(L.map(([x, y, l, wd]) => { const p = X([x, y]); return drip(p[0], p[1], l * u, wd * u); }).join(""), M.rcoatL, op);
+
+export function dulBody(view, st) {
+  const V = { door: DOORB, overCollar: OVERB, stand: STANDB, ride: RIDEB }[view]; if (!V) throw new Error(`dulBody: no view "${view}" (have door, overCollar, stand, ride)`);
+  return V({ t: 0, seed: 1, ...st });
+}
+// a body frame: key px (ox, oy) at `U` px per hh -> screen; lean turns it about the pivot, breath lifts the upper part
+function frameOf(st, U, O, piv, topY) {
+  const u = st.k / U, fl = st.flip ? -1 : 1, a = (st.lean ?? 0) * D, c = Math.cos(a), z = Math.sin(a), br = (st.breath ?? 0.5 + 0.5 * Math.sin(TAU * (st.t ?? 0) / 4.2)) * 0.022 * U;
+  const X = ([x, y, q]) => { const f = clamp((piv[1] - y) / (piv[1] - topY)), dx = x - piv[0], dy = y - br * f - piv[1], m = clamp(f * 1.6), ca = lerp(1, c, m), za = z * m; return [st.x + (piv[0] - O[0] + dx * ca - dy * za) * u * fl, st.y + (piv[1] - O[1] + dx * za + dy * ca) * u, ...(q ? [1] : [])]; };
+  return { X, u, w: Math.max(3.2, 0.0235 * st.k) };
+}
+const box4 = (P) => { const x = P.map((p) => p[0]), y = P.map((p) => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+const cloth = (P, extra, w, col = M.rcoat) => shape(P, col, extra + grain(box4(P), 26, 5, M.rcoatL, w * 0.8, 0.22), w);
+// folds of a hanging skirt or cape: [top, mid, bottom] dark wedge + a light edge
+const wedge = (X, P, op = 0.95) => fill(path(P.map(X)), M.rcoatD, op);
+
+// 1. bent in over the half-door, typed off key-I1 (key px, 88 px = 1 hh). x, y = the middle of the door's top edge under his hand line: key (590, 678)
+function DOORB(st) {
+  const { X, u, w } = frameOf(st, 88, [590, 678], [600, 700], 300), sw = 3 * Math.sin(TAU * 0.27 * st.t + 1), ch = clamp(st.chest ?? 0);
+  const S = (P) => P.map(([x, y, c]) => X([x + (y > 600 ? sw * (y - 600) / 200 : 0), y, c]));
+  const torso = S([[470, 436], [505, 408], [560, 388], [630, 384], [676, 440], [690, 560], [702, 700], [716, 960], [440, 960], [462, 780], [482, 676], [494, 600], [499, 540], [498, 486]]);
+  const back = cloth(torso, wedge((p) => S([p])[0], [[528, 470], [546, 492], [557, 580], [563, 680], [572, 960], [530, 960], [540, 760], [536, 640], [534, 560]]) + wedge((p) => S([p])[0], [[604, 470], [650, 470], [640, 560], [634, 640], [652, 760], [670, 960], [640, 960], [622, 760], [614, 620], [608, 540]])
+    + fill(path(S([[503, 494], [512, 500], [510, 600], [500, 720], [484, 860], [470, 860], [484, 720], [495, 600]])), M.rcoatL, 0.4) + fill(path(S([[536, 500], [544, 560], [548, 680], [546, 800], [540, 800], [541, 660], [538, 560]])), M.rcoatL, 0.5) + wetOn((p) => S([p])[0], [[522, 512, 58, 8], [517, 590, 44, 9], [506, 600, 66, 8], [533, 600, 66, 13], [648, 498, 48, 9], [498, 690, 60, 9]], u), w);
+  const panel = S([[500, 404, 1], [566, 386, 1], [594, 470], [612, 545], [624, 640], [634, 760], [646, 960], [590, 960], [586, 760], [574, 650], [556, 560], [530, 476]]);
+  const front0 = cloth(panel, fill(path(S([[500, 404], [512, 410], [540, 476], [566, 560], [584, 650], [596, 760], [600, 960], [588, 960], [582, 760], [570, 650], [552, 560], [526, 476]])), M.rcoatL, 0.32) + wedge((p) => S([p])[0], [[566, 386], [596, 470], [614, 545], [628, 640], [640, 780], [622, 780], [612, 640], [598, 545], [580, 470], [556, 396]], 0.8), w)
+    + [[527, 436], [558, 426], [546, 482], [576.5, 472], [564, 531], [595, 520], [580, 579.5], [612, 567], [592, 630], [622, 618]].map((p, i) => btn((q) => S([q])[0], u, w, [p[0] + (i % 2 ? 2 : -2) * ch, p[1]], 6.9)).join("");
+  const arm = S([[612, 468], [652, 462], [682, 500], [697, 560], [692, 608], [662, 646], [616, 684], [583, 647], [632, 590], [643, 556], [624, 520]]), sleeve = cloth(arm, wedge((p) => S([p])[0], [[697, 540], [694, 612], [662, 650], [616, 688], [606, 672], [650, 636], [676, 600], [682, 560]]) + fill(path(S([[640, 560], [652, 550], [640, 596], [600, 652], [590, 656], [586, 648], [628, 596]])), M.rcoatL, 0.75) + fill(path(S([[600, 652], [612, 640], [618, 660], [640, 648], [616, 684]])), M.rcoatL, 0.35) + wetOn((p) => S([p])[0], [[641, 500, 46, 9], [664, 522, 40, 8], [642, 596, 28, 6]], u) + taper(S([[648, 562], [668, 572], [690, 570]]), w * 0.8, { a: 0.1, b: 0.6 }) + taper(S([[646, 574], [662, 590], [680, 594]]), w * 0.7, { a: 0.1, b: 0.6 }), w);
+  const capeR = S([[556, 374], [596, 346], [636, 350], [668, 372], [688, 412], [696, 462], [670, 470], [636, 462], [594, 468], [582, 430], [568, 398]]), cr = cloth(capeR, fill(path(S([[600, 352], [640, 358], [668, 382], [684, 420], [676, 420], [660, 392], [636, 370], [604, 360]])), M.rcoatL, 0.85) + fill(path(S([[566, 396], [578, 398], [588, 436], [606, 456], [640, 456], [690, 460], [696, 474], [594, 474], [580, 440]])), M.rcoatL, 0.55) + wetOn((p) => S([p])[0], [[604, 388, 46, 10], [632, 376, 34, 9], [634, 408, 48, 12], [612, 364, 18, 6]], u), w);
+  const capeL = S([[502, 384], [470, 384], [440, 388], [448, 416], [454, 446], [474, 476], [502, 492], [526, 490], [518, 444], [510, 404]]), cl = cloth(capeL, fill(path(S([[442, 390], [452, 392], [464, 440], [486, 472], [524, 482], [526, 492], [500, 494], [470, 478], [452, 446]])), M.rcoatL, 0.6) + wetOn((p) => S([p])[0], [[481, 424, 46, 10], [505, 454, 32, 9], [462, 400, 30, 8]], u), w);
+  const col = collar((p) => S([p])[0], u, w, { c: [519, 327], rx: 63, ry: 31, tilt: -25, h: 24, lob: 27, open: 78, n: 8, lift: 12 * ch }), hd = dulHand("grip", { x: X([602, 662])[0], y: X([602, 662])[1], k: st.k * 1.28, side: st.flip ? -1 : 1, owner: "rider.L" });
+  logArm({ owner: "rider.L", shoulder: X([648, 420]), elbow: X([676, 578]), wrist: X([604, 664]), k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.5 * st.k, sleeveW: 0.5 * st.k, cuff: X([604, 664]), glove: X([604, 664]), side: true, creature: true });
+  return { back, front: front0 + sleeve + cr + cl + col, hands: hd.svg, svg: back + front0 + sleeve + cr + cl + col + hd.svg, at: { shoulderR: X([486, 432]), shoulderL: X([648, 420]), collar: X([519, 327]), handFree: hd.at.wrist, seat: X([600, 700]) } };
+}
+
+// 2. from behind and above: big wet shoulders, the lace ring and the black hole. x, y = the middle of the ring. Units: 100 = 1 hh
+function OVERB(st) {
+  const { X, u, w } = frameOf(st, 100, [0, 0], [0, 520], -30), sh = (st.shrug ?? 0) * 8, Y = ([x, y, c]) => X([x, y - sh * sm(60, 200, Math.abs(x)), c]);
+  const cape = [[-60, -8], [-96, 14], [-142, 34], [-186, 66], [-216, 118], [-234, 196], [-246, 300], [-262, 560], [262, 560], [246, 300], [234, 196], [216, 118], [186, 66], [142, 34], [96, 14], [60, -8]].map(Y);
+  const fold = (x0, x1, y0) => wedge(Y, [[x0, y0], [x0 + 3, y0 + 2], [x1 + 12, 330], [x1 + 24, 560], [x1 - 26, 560], [x1 - 8, 320]], 0.9), lit = (x0, x1, y0, op = 0.4) => fill(path([[x0, y0], [x0 + 5, y0 + 6], [x1 + 8, 320], [x1 + 10, 560], [x1 - 4, 560], [x1 - 4, 310]].map(Y)), M.rcoatL, op);
+  const back = cloth(cape, fold(-92, -128, 70) + fold(94, 134, 70) + fold(-150, -196, 96) + fold(152, 200, 96) + fold(-34, -48, 96) + fold(36, 52, 96) + lit(-80, -100, 74) + lit(108, 158, 76) + lit(-164, -214, 110) + lit(52, 76, 98, 0.32) + lit(-22, -28, 104, 0.28)
+    + fill(path([[-96, 12], [-142, 32], [-186, 64], [-216, 116], [-232, 190], [-222, 190], [-206, 124], [-178, 78], [-138, 46], [-96, 26]].map(Y)), M.rcoatL, 0.8) + fill(path([[96, 12], [142, 32], [186, 64], [216, 116], [232, 190], [222, 190], [206, 124], [178, 78], [138, 46], [96, 26]].map(Y)), M.rcoatL, 0.8)
+    + taper([[0, 60], [2, 160], [-1, 300], [0, 560]].map(Y), w * 0.9, { a: 0, b: 0 }) + taper([[6, 64], [8, 160], [5, 300], [7, 560]].map(Y), w * 0.6, { a: 0, b: 0, col: M.rcoatL, op: 0.6 }) + wetOn(Y, [[-128, 62, 66, 13], [-178, 96, 74, 14], [128, 58, 60, 12], [176, 92, 84, 15], [-66, 130, 70, 13], [66, 140, 80, 14], [-206, 180, 90, 14], [208, 190, 84, 13], [-24, 190, 76, 12], [26, 250, 80, 12], [-110, 210, 84, 13], [112, 220, 92, 14], [-160, 280, 90, 14], [162, 300, 80, 13]], u, 0.5), w);
+  // the light of the room lies on his shoulders from the front
+  const rim = (st.rim ?? 1) > 0 ? taper([[-98, 11], [-142, 31], [-186, 63], [-217, 116], [-235, 194]].map(Y), w * 0.9, { col: mix(E.rim, M.rcoatL, 0.25), op: 0.75 * (st.rim ?? 1), a: 0.3, b: 0.4 }) + taper([[98, 11], [142, 31], [186, 63], [217, 116], [235, 194]].map(Y), w * 0.9, { col: mix(E.rim, M.rcoatL, 0.25), op: 0.75 * (st.rim ?? 1), a: 0.3, b: 0.4 }) : "";
+  const col = collar(X, u, w, { c: [0, 0], rx: 72, ry: 33, tilt: 0, h: 34, lob: 36, open: null, n: 10 });
+  return { back: "", front: back + rim + col, hands: "", svg: back + rim + col, at: { shoulderR: Y([168, 78]), shoulderL: Y([-168, 78]), collar: X([0, 0]), handFree: null, seat: X([0, 520]) } };
+}
+
+// 3. from the front, hips up. x, y = the middle of the coat at the hips (key 128, 262); 72.6 px = 1 hh. The holding arm is on screen right (flip = left)
+function STANDB(st) {
+  const { X, u, w } = frameOf(st, 72.6, [128, 262], [128, 270], 45), ch = clamp(st.chest ?? 0), fly = 2.4 * Math.sin(TAU * 0.3 * st.t);
+  const Y = ([x, y, c]) => { const b = Math.exp(-(((y - 122) / 46) ** 2)) * ch, up = sm(210, 80, y) * ch; return X([x + (x - 128) * 0.2 * b + (y > 262 ? fly * (y - 262) / 80 : 0), y - 7.5 * up, c]); };
+  const torso = [[84, 90], [100, 70], [128, 64], [156, 70], [168, 88], [160, 120], [155, 160], [158, 200], [168, 252], [184, 330], [196, 400], [60, 400], [72, 330], [82, 250], [86, 200], [86, 150]].map(Y), W = (P, op) => wedge(Y, P, op);
+  const back = cloth(torso, W([[84, 128], [100, 122], [98, 200], [90, 270], [78, 400], [60, 400], [78, 300], [84, 220]]) + W([[150, 106], [172, 100], [164, 128], [156, 170], [162, 230], [178, 330], [188, 400], [170, 400], [156, 300], [150, 220]]) + fill(path([[100, 150], [106, 190], [102, 270], [94, 400], [84, 400], [96, 270], [98, 200]].map(Y)), M.rcoatL, 0.35) + fill(path([[152, 160], [158, 210], [168, 270], [180, 400], [174, 400], [160, 290], [152, 220]].map(Y)), M.rcoatL, 0.5) + wetOn(Y, [[94, 214, 38, 6], [156, 196, 60, 7], [92, 290, 40, 6], [166, 280, 50, 7]], u), w);
+  // the breast panel: when the chest fills, the two edges part and the lining gapes black between the button rows
+  const pn = [[109, 89, 1], [128, 80], [146, 86, 1], [148, 140], [148, 200], [152, 280], [158, 400], [98, 400], [102, 300], [107, 200], [108, 140]].map(Y), gape = ch * 5.2, G = (y) => gape * Math.sin(Math.PI * clamp((y - 92) / 130)) * (0.72 + 0.28 * Math.cos((y - 96) / 30.5 * TAU));
+  const slit = ch > 0.03 ? shape([...[92, 104, 111, 118, 127, 135, 142, 150, 157, 165, 172, 180, 188, 200, 222].map((y) => Y([127.5 - G(y), y])), ...[200, 188, 180, 172, 165, 157, 150, 142, 135, 127, 118, 111, 104].map((y) => Y([127.5 + G(y), y]))], M.void, "", w * 0.6, 0) : "";
+  const strain = ch > 0.05 ? [96, 126, 156, 186.5].map((y, i) => taper([Y([118.5 - gape * 0.5, y]), Y([124, y + 3]), Y([137 + gape * 0.5, y])], w * 0.8, { op: ch }) + taper([Y([110, y - 9]), Y([115, y - 3]), Y([122, y - 1])], w * 0.7, { op: ch * 0.9 }) + taper([Y([146, y - 9]), Y([141, y - 3]), Y([134, y - 1])], w * 0.7, { op: ch * 0.9 })).join("") : "";
+  const panel = cloth(pn, W([[140, 84], [148, 84], [150, 200], [160, 400], [146, 400], [142, 280], [140, 190]], 0.75) + fill(path([[109, 88], [114, 88], [112, 200], [108, 300], [104, 400], [98, 400], [103, 300], [107, 200]].map(Y)), M.rcoatL, 0.42) + W([[118, 252], [123, 240], [126, 300], [128, 400], [114, 400], [117, 320]], 0.7) + wetOn(Y, [[121, 254, 60, 7], [138, 246, 44, 6]], u, 0.4) + slit + strain, w)
+    + [96, 126, 156, 186.5, 219.5].map((y, i) => btn(Y, u, w, [116.5 - gape * (0.9 - i * 0.14), y], 3.9) + btn(Y, u, w, [138.5 + gape * (0.9 - i * 0.14), y], 3.9)).join("");
+  // the hanging arm
+  const sw = 1.6 * Math.sin(TAU * 0.24 * st.t + 2), A = (P) => P.map(([x, y, c]) => Y([x + sw * clamp((y - 130) / 120), y, c])), arm = cloth(A([[72, 122], [92, 118], [90, 150], [87, 200], [84, 251], [60, 249], [64, 196], [69, 150]]), wedge((p) => A([p])[0], [[92, 118], [90, 150], [87, 200], [84, 252], [76, 252], [80, 200], [83, 150], [84, 122]]) + fill(path(A([[70, 130], [76, 134], [71, 190], [66, 248], [61, 248], [65, 190]])), M.rcoatL, 0.5) + taper(A([[88, 178], [80, 182], [72, 180]]), w * 0.8, { a: 0.02, b: 0.7 }) + taper(A([[87, 188], [79, 194], [74, 194]]), w * 0.7, { a: 0.02, b: 0.7 }) + wetOn((p) => A([p])[0], [[74, 152, 22, 4], [70, 208, 30, 5]], u) + taper(A([[61, 243], [72, 246], [84, 245]]), w * 0.7, { a: 0, b: 0 }), w);
+  const HD = A([[62.5, 249], [60, 262], [60.5, 278], [65, 289], [72, 291], [77, 284], [76.5, 273, 1], [81, 275], [82.5, 266], [80, 251]]), hand = shape(HD, M.rglove, skinPaint(HD, w), w) + taper(A([[76.5, 273], [75, 267], [75.5, 261]]), w * 0.8, { a: 0.02, b: 0.7 });
+  const capeL = [[106, 72], [90, 74], [78, 90], [70, 114], [62, 142], [82, 136], [98, 126], [108, 110], [110, 90]].map(Y), cl = cloth(capeL, fill(path([[66, 134], [84, 128], [100, 114], [108, 100], [108, 112], [98, 128], [62, 144]].map(Y)), M.rcoatL, 0.6) + fill(path([[92, 76], [82, 90], [74, 114], [82, 100], [90, 84], [100, 76]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[85, 90, 18, 5], [96, 88, 26, 6], [80, 108, 20, 5]], u), w);
+  const cr = cloth([[146, 72], [166, 68], [186, 70], [205, 72, 1], [196, 90], [180, 104], [162, 110], [150, 106], [146, 90]].map(Y), fill(path([[205, 72], [196, 90], [180, 104], [162, 110], [150, 106], [152, 100], [164, 102], [178, 96], [190, 84], [196, 74]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[162, 76, 20, 6], [174, 74, 16, 5], [156, 86, 16, 5]], u), w);
+  const col = collar(Y, u, w, { c: [122.5, 45], rx: 29.5, ry: 9.4, tilt: 0, h: 13, lob: 14.5, open: 86, n: 8, lift: 4 * ch });
+  logArm({ owner: "rider.L", shoulder: Y([88, 90]), elbow: Y([78, 180]), wrist: A([[72, 250]])[0], k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.45 * st.k, sleeveW: 0.3 * st.k, cuff: A([[72, 250]])[0], glove: A([[72, 250]])[0], creature: true, side: true });
+  logHand({ owner: "rider.L", wrist: A([[72, 250]])[0], tip: A([[70, 291]])[0], pose: "rest", headH: 1.35 * st.k, big: true });
+  return { back: back + arm + hand, front: panel + cl + cr + col, hands: "", svg: back + arm + hand + panel + cl + cr + col, at: { shoulderR: Y([172, 88]), shoulderL: Y([88, 90]), collar: Y([122.5, 45]), handFree: A([[72, 250]])[0], seat: X([128, 270]) } };
+}
+
+// 4. side view, seated; typed off key-I8 (77 px = 1 hh). x, y = where he sits on the saddle (key 268, 492). tail 0..1 = the coat tails fly back. at.head = his head on his knee, at.fist = the hand that holds it
+function RIDEB(st) {
+  const { X, u, w } = frameOf(st, 77, [268, 492], [275, 500], 298), tl = clamp(st.tail ?? 0), t = st.t, sway = Math.sin(TAU * 1.07 * 2 * t);
+  const Y = ([x, y, c]) => { const v = clamp((y - 520) / 170); return X([x - v ** 1.2 * (tl * (58 + 8 * sway) + 2 * Math.sin(TAU * 0.3 * t)) * sm(352, 300, x), y - v * v * tl * (42 + 7 * Math.sin(TAU * 2.14 * t - 1)) * sm(352, 300, x), c]); };
+  const boot = mix(M.rcoatD, M.bridle, 0.42), bootL = mix(boot, M.rcoatL, 0.4);
+  const bt = shape([[350, 522], [386, 522], [381, 560], [374, 600], [369, 622], [380, 632], [394, 642], [392, 652], [366, 655], [336, 652], [337, 630], [343, 590]].map(X), boot, fill(path([[350, 522], [360, 522], [354, 590], [348, 640], [336, 654], [336, 630], [342, 590]].map(X)), M.rcoatD, 0.6) + fill(path([[374, 530], [380, 530], [374, 580], [366, 610], [366, 580]].map(X)), bootL, 0.8) + taper([[338, 632], [352, 634], [368, 623]].map(X), w * 0.7), w) + fill(path([[336, 650], [394, 650], [393, 656], [336, 657]].map(X)), E.ink);
+  const skirt = [[250, 440], [240, 470], [231, 494], [230, 540], [238, 590], [250, 640], [262, 690], [284, 676], [308, 650], [332, 610], [347, 566], [352, 534, 1], [388, 536, 1], [390, 510], [382, 492], [362, 478], [340, 458], [322, 430]].map(Y);
+  const sk = cloth(skirt, wedge(Y, [[262, 480], [300, 500], [330, 530], [342, 580], [320, 630], [300, 640], [310, 580], [290, 530], [264, 510]], 0.75) + wedge(Y, [[240, 520], [256, 560], [268, 640], [266, 690], [248, 640], [236, 580]], 0.85) + fill(path([[322, 456], [346, 472], [372, 488], [386, 506], [384, 516], [366, 500], [342, 484], [318, 470]].map(Y)), M.rcoatL, 0.75) + fill(path([[358, 498], [374, 494], [386, 512], [386, 534], [376, 534], [374, 512]].map(Y)), M.rcoatL, 0.5) + taper([[352, 536], [352, 514], [360, 498], [372, 492]].map(Y), w * 0.9, { a: 0.02, b: 0.6 }) + taper([[250, 480], [272, 496], [300, 500], [322, 494]].map(Y), w * 0.7) + wetOn(Y, [[334, 494, 32, 8], [280, 540, 44, 8], [256, 520, 40, 7], [300, 580, 44, 8], [270, 600, 44, 8]], u), w);
+  const torso = [[254, 322], [276, 314], [300, 318], [313, 332], [318, 370], [324, 412], [336, 446], [330, 470], [300, 486], [262, 490], [240, 478], [246, 440], [244, 400], [240, 360]].map(Y);
+  const to = cloth(torso, wedge(Y, [[262, 372], [284, 340], [288, 420], [296, 488], [256, 492], [262, 440]], 0.9) + fill(path([[302, 320], [313, 334], [319, 372], [325, 412], [338, 448], [328, 446], [316, 414], [310, 372], [306, 336]].map(Y)), M.rcoatL, 0.7) + fill(path([[246, 440], [254, 446], [252, 484], [240, 480]].map(Y)), M.rcoatL, 0.4) + taper([[284, 326], [292, 370], [298, 420], [304, 480]].map(Y), w * 0.7, { a: 0, b: 0.4 }) + wetOn(Y, [[256, 430, 30, 6], [312, 440, 22, 5]], u), w) + [[295.5, 341.5], [309, 340], [300, 368], [313.5, 367], [304, 394], [317.5, 393], [307.5, 420], [321, 419]].map((p) => btn(Y, u, w, p, 3.5)).join("");
+  const cape = cloth([[256, 322], [248, 336], [242, 360], [234, 386], [252, 380], [270, 366], [282, 346], [286, 324]].map(Y), fill(path([[238, 378], [254, 372], [270, 356], [282, 334], [284, 346], [270, 368], [250, 382], [232, 388]].map(Y)), M.rcoatL, 0.6) + fill(path([[258, 324], [250, 338], [245, 358], [254, 344], [264, 326]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[262, 338, 18, 5], [254, 352, 18, 5]], u), w);
+  const col = collar(Y, u, w, { c: [277, 298], rx: 27.5, ry: 8.6, tilt: 3, h: 12, lob: 13.5, open: 62, n: 8 });
+  const jog = 2.4 * tl * Math.sin(TAU * 2.14 * t - 0.8), H = Y([334, 437 + jog]), Fi = Y([325, 366 + jog * 0.7]), arm = dulArm({ from: Y([252, 346]), via: Y([240, 428]), to: Fi, k: st.k * 0.98, width: [0.185, 0.145], owner: "rider.R", fistRoll: 0 });
+  logLeg({ owner: "rider.L", fig: "rider", creature: true, hip: Y([286, 486]), knee: Y([380, 500]), ankle: X([354, 632]), heel: X([338, 650]), toe: X([394, 648]), k: 1, headH: 1.35 * st.k, fwd: [st.flip ? -1 : 1, 0], planted: false, pelvis: Y([275, 490]) });
+  return { back: bt, front: sk + to, over: cape + col, arm, hands: arm.over, svg: bt + sk + to + arm.under + cape + col, at: { shoulderR: Y([252, 346]), shoulderL: Y([310, 340]), collar: Y([277, 298]), handFree: null, knee: Y([376, 496]), seat: X([268, 492]), fist: Fi, head: { x: H[0], y: H[1], k: st.k, roll: (st.flip ? -1 : 1) * (4 + 2.5 * tl * Math.sin(TAU * 2.14 * t - 1.4)), yaw: (st.flip ? -1 : 1) * 14, fist: Fi } } };
 }
