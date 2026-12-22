@@ -47,7 +47,7 @@ function draw16(t, x) {
   const D = set.D, Aj = K.put(v, "june", [26, 130], 180, 0, 74), J = actorOf("june", "lamp", 1);
   const lh = D.at.leafHands, chain = px(D.at.chainEnd), mv = t - 37.6;            // move clock: the forehead goes down at 38.10 (+.5 in), the fingers arrive on the chain at 40.6
   const e = x.word("L12", 4), eyes = 1 - sm((t - (e - 0.05)) / 0.18), talk = x.talk("L12", t);
-  const o = { at: Aj, yaw: 74, forehead: [lh[1].x - 0.45 * Aj.k, Aj.y - 4.4 * Aj.k], palm: px(lh[0]), chain, palm2: [chain[0], chain[1] + 0.55 * Aj.k], c0: 1.5, in: 0.8, lift: [0, 0],
+  const o = { at: Aj, yaw: 74, forehead: [lh[1].x - 0.45 * Aj.k, Aj.y - 4.4 * Aj.k - 92], palm: px(lh[0]), chain, palm2: [chain[0], chain[1] + 0.55 * Aj.k], c0: 1.5, in: 0.8, lift: [0, 0],
     expr: { state: "talk", talk, tearful: 1, blink: clamp(eyes) } };
   const s = dw("reachChain", J, mv, o);
   const at = { x: Aj.x + s.x * Aj.k, y: Aj.y, k: Aj.k, yaw: s.yaw, on: "floor" };
@@ -110,11 +110,11 @@ function draw18(t, x) {
   if (doorU > 0) { const g = girlSvg(v, t); por.push(g.svg, heapSvg(v, t, 20)); x.face(g.head[0], g.head[1], 50); }
   if (wideU <= 0) {
     // a: only June's hand from the left, the chain end out of the keeper
-    const Aj = { x: 0, y: 0, k: 420, yaw: 90 }, J = actorOf("june", "lamp", 1), chain = px(D.at.chainEnd), kk = 420;
-    const at = { x: chain[0] - 1.45 * kk, y: chain[1] + 3.3 * kk, k: kk, yaw: 90 };
+    const J = actorOf("june", "lamp", 1), chain = px(D.at.chainEnd), kk = 520;
+    const at = { x: chain[0] - 2.2 * kk, y: chain[1] + 3.3 * kk, k: kk, yaw: 90 };
     const o = { at, yaw: 90, chain, palm2: [chain[0], chain[1] + 0.55 * kk], c0: 0, in: 0, lift: [0, -0.2 * kk], expr: "fear" };
     const s = dw("reachChain", J, t - chainT + 1.9, o);
-    const A2 = { x: at.x + s.x * kk, y: at.y, k: kk, yaw: s.yaw, on: "floor" };
+      const A2 = { x: at.x + s.x * kk, y: at.y, k: kk, yaw: s.yaw, on: "floor" };
     ins.push({ svg: drawLayered(K.june("lamp"), s.pose, A2), foot: [A2.x, A2.y], nocast: true });
     return K.frame(v, t, { set, inside: ins, porch: por, la: 0.5 });
   }
@@ -128,7 +128,7 @@ function june18b(v, t, x, D) {
   let st = J.rest(t);
   st = reachTo(J, st, "R", () => pxHH(kn, Aj), { t: t - (doorT - 0.3), t0: 0, t1: 1.0, ramp: 0.3, step: false, lean: 6 });
   const pose = st.pose ?? J.rest(t).pose;
-  const svg = drawLayered(K.june("snow", { side: 1 }), pose, { x: Aj.x + (st.x ?? 0) * Aj.k, y: Aj.y, k: Aj.k, yaw: st.Y ?? Aj.yaw, on: "floor" });
+  const svg = drawLayered(K.june("snow", { side: 1 }), pose, { x: Aj.x + (st.x ?? 0) * Aj.k, y: Aj.y, k: Aj.k, yaw: Aj.yaw, on: "floor" });
   return { svg, foot: [Aj.x, Aj.y] };
 }
 
