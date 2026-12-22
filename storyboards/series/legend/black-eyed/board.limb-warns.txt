@@ -7,9 +7,9 @@ intended * ARM_SHORT june*  fine finish shortens the sleeve line by one percent,
 intended * ARM_SHORT sam*  fine finish shortens the sleeve line by one percent, 1.87-1.9 against 1.9
 intended S15 *_POP girl*  the camera pans down to her in 36.1-36.95, she lies still
 intended S15 *_POP june*  the dolly at 35.1 and her arm drawn back through the gap at 37.97, fast by the spec
-intended S16 *_POP june.L#0  first frame after the cut at 38.10, the picture before it is the porch
-intended S16 LEG_POP june.R#0  first frame after the cut at 38.10, the picture before it is the porch
-intended S17 *_POP *  first frame after the cut at 40.90
+intended S16 *_POP june.L#0  a quick move that starts right at the cut at 38.10, smooth on a 30 fps strip of the final
+intended S16 LEG_POP june.R#0  a quick move that starts right at the cut at 38.10, smooth on a 30 fps strip of the final
+intended S17 *_POP *  a quick move that starts right at the cut at 40.90, smooth on a 30 fps strip of the final
 intended S18 *_POP *  camera swing from the chain to the open doorway at 44.34-44.75, spec 18b
 intended S18 HAND_EDGE june.R#0  her hand leaves the frame during the camera swing
 intended S19 FOOT_OFF girl  she sits on the porch floor, sitStep
@@ -29,7 +29,7 @@ intended S13 ARM_POP sam.L#0  his hand moves inside the blanket, the wrist is hi
 intended S16 *_POP june.R#0  she draws the hand back from the knob in one quick move, smooth on the strip
 intended S24 ARM_POP sam.R#0  the arm is below the frame edge the whole time, only his head and collar show
 intended S25 HAND_EDGE june.R#0  the push to the window leaves her behind, last frames before the cut
-intended S31 HAND_POP june.R#0  first frame after the cut at 81.05, the picture before it is Sam's silhouette
+intended S31 HAND_POP june.R#0  a quick move that starts right at the cut at 81.05, smooth on a 30 fps strip of the final
 intended S33 HAND_EDGE june.R#0  close on her face, the hand is under the frame edge and never seen
 intended S03 LEG_POP june.R#0  the kick against the snow at the door, fast by the spec, smooth on the strip
-intended S06 LEG_POP june.R#0  first frame after the cut at 14.50, the picture before it is Sam
+intended S06 LEG_POP june.R#0  a quick move that starts right at the cut at 14.50, smooth on a 30 fps strip of the final

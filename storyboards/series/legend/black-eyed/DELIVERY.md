@@ -48,3 +48,10 @@ Time: lock 22:27 -> delivery ~04:30 Berlin (~6 h), over the 3-4 h target; usage 
   overlap the hair's box but not the face.
 - The ten biggest jumps were looked at as strips: planned cuts and whip pans.
 - Render: farm run 50957916900, 14 min. Inter captions, no black line on top (HEAD in board.mjs). Mix -15.2 LUFS, -1.6 dBTP at 1x.
+
+## Improvement loop
+- On test, design steps (#521): did not hold here, design ~$60 against $25 (Kuntilanak $26, Jersey Devil $63). On test, livelier movement (#522): holds,
+  every one of the 135 limb findings could be explained, no person stands frozen.
+- Next fix: PR #526 (designers code the shots' movement themselves + one whole-film strip before the render). This film is the comparison: design +
+  slices + check + fix cost ~$103 with separate slice builders, Kuntilanak ~$66 with the method of #526.
+- Tried and dropped: teaching the pop checks about cuts inside a shot. Measured on this board it removes 6 of 22 neck lines and 0 of 135 limb lines.
