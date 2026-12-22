@@ -3,7 +3,7 @@
 //   node combine.mjs <cell,cell,key-I1 ...> [--cols n] [--w px per frame] [--name x] [--out dir] [--q 84]      cells: 1 4A 5B 6B 7A 10A 11 14B 15B 21 22A 22B 23 24 25B 26B 27A crack 28A 28B 30A 31A
 //   dad(pose, st, headOpts) -> { b, h, body, head, main (body + head), under, over, overTable }.   face(pose, st, [x, y]) = st with his face landing on that point.   headTo(who, pose, st, [x, y]) = the same for a child.
 // THE CONTACTS (one call each; j = kid("josie", ...), q = kid("brother", ...), A = j.b.at.arm)
-//   1    hand by the bowl   dad("kneelTable", { x: 742, y: 688, k: 400, beamY: 140, light: -1 }): R.back, d.main, R.mid, j.b.parts.under, j.svg, R.front, bowl at R.at("bowl"), spoon, j.b.hands, d.overTable.   Josie sitTable { x: 238, y: 1235, k: 250, near: { pose: "holdSpoon", grip: [318, 1330] }, far: { hide: true } }
+//   1    hand by the bowl   dad("kneelTable", { x: 650, y: 520, k: 380, beamY: 140, light: -1 }): R.back, d.main, R.mid, j.b.parts.under, j.svg, R.front, bowl at R.at("bowl"), spoon, j.b.hands, d.overTable.   Josie sitTable { x: 238, y: 1235, k: 250, near: { pose: "holdSpoon", grip: [318, 1330] }, far: { hide: true } }
 //   4A   knife on her head  c = j.b.at.crown; kn = [c - 14, c - 6]; dad("measure", face("measure", { k: 330, flip: true, beamY: 330, near: { hide: true }, far: { pose: "hold", grip: kn, ang: 14 } }, [235, 900])); knife { x, y: kn, k: 9 } after him. Today's mark sits at the tip.
 //   5    ring, her arm      dad("lean", face("lean", { k: 420, flip: true, near: { ring: true, grip: [A.x, A.y], r: A.r + 24, ang: 35, wristAng: 215 } }, [372, 800])): d.main, d.under, j.svg, d.over.   Josie armOut flip k 300
 //   14B  ring, his arm      the same with k: 480, g: 2, r: A.r + 38 (too much room)
@@ -46,7 +46,7 @@ const NIGHT1 = {}, NIGHT2 = { candles: { n: 5, len: "short" }, farLights: 1 }, D
 const potIn = (o) => (b) => WX.pot({ ...b.at.pot, blanket: true, ...o }).svg + (b.at.lid ? WX.potLid({ ...b.at.lid }).svg : "");
 export const CELLS = {
   1: ["candle", () => {
-    const R = WR.room("TABLE", t, NIGHT1), d = dad("kneelTable", { x: 742, y: 688, k: 400, beamY: 140, light: -1, t }), b = R.at("bowl");
+    const R = WR.room("TABLE", t, NIGHT1), d = dad("kneelTable", { x: 650, y: 520, k: 380, beamY: 140, light: -1, t }), b = R.at("bowl");
     const j = kid("josie", "sitTable", { x: 238, y: 1235, k: 250, t, near: { pose: "holdSpoon", grip: [318, 1330] }, far: { hide: true } }, { expr: "uneasy", look: [.7, -.6], pitch: -12 });
     return R.back + d.main + R.mid + j.b.parts.under + j.svg + R.front + WX.bowl({ x: b.x, y: b.y, k: b.s, t, light: -1, shadow: true }).svg + spoon(j.b) + j.b.hands + d.overTable + R.light;
   }],
