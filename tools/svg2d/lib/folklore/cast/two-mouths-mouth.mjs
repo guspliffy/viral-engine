@@ -6,7 +6,7 @@
 //         "back"      from behind (sheet row 2)       "top"  from above, lips all round, both rows of teeth, throat (shots 2B, 3; clearing 29, rim 26)
 //         "front"     over her forehead from the front (key-I6, shot 16): draw it BEFORE her hair, only upper lip and teeth look out
 //   w     px, the full width (default by view: side 1.05 hh, back .55 -> .82, top 1.94, front .74)
-//   state open 0..1 · chew 0..1 = one beat (closed, grinds sideways, a flash of teeth; put beat phase here) · lick 0..1 = THE lick, once round the lips (12 f; give u = frames / 12) · talk 0..1 · puff 0..1 (burp) · smile -1..1 (corners up / down)
+//   state open 0..1 · chew 0..1 = one beat (closed, grinds sideways, a flash of teeth; put beat phase here; chewAmp .3 = how far it opens in between) · lick 0..1 = THE lick, once round the lips (12 f; give u = frames / 12) · talk 0..1 · puff 0..1 (burp) · smile -1..1 (corners up / down)
 //         tilt deg (max 12, toward a sound) · bite 0..1 (teeth close on something at `at.bite`) · wet 0..1 (more shine)
 // ===================================================================
 import * as TM from "../../legend-tm-look.mjs";
@@ -18,7 +18,7 @@ const LS = (a, b, u) => a.map((p, i) => [lerp(p[0], b[i][0], u), lerp(p[1], b[i]
 // what the state numbers do to the jaw: { o (open), jx (sideways), jy, bulge }
 function jaw(st) {
   const c = st.chew, p = st.puff ?? 0; let o = clamp(st.open ?? 0) + .42 * (st.talk ?? 0) * (1 - .5 * clamp(st.open ?? 0)), jx = 0, jy = 0, bulge = 0;
-  if (c != null && c >= 0) { const q = c % 1; o = Math.max(o * .0, .3 * Math.pow(Math.sin(Math.PI * clamp((q - .3) / .7)), 2) + .03); jx = .09 * Math.sin(TAU * q); jy = .06 * Math.sin(TAU * q + 1.2); bulge = .5 * Math.sin(Math.PI * clamp(q / .4)); }
+  if (c != null && c >= 0) { const q = c % 1; o = Math.max(o * .0, (st.chewAmp ?? .3) * Math.pow(Math.sin(Math.PI * clamp((q - .3) / .7)), 2) + .03); jx = .09 * Math.sin(TAU * q); jy = .06 * Math.sin(TAU * q + 1.2); bulge = .5 * Math.sin(Math.PI * clamp(q / .4)); }
   if (st.bite) o = lerp(o, .38, ease(st.bite));
   if (p) { o = Math.max(o, .16 * p); bulge += .9 * p; }
   if (st.lick != null && st.lick > 0 && st.lick < 1) o = Math.max(o, .42 * Math.pow(Math.sin(Math.PI * clamp(st.lick)), .6) + .05);
