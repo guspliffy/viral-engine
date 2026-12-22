@@ -75,7 +75,7 @@ for n in range(8): fx("wl-steps",S["7"]+.42+.19*n,.62-.03*n,dur=.15,o=.06,p=-.1-
 fx("cl-breath",S["7"]+.6,.35,dur=.5,o=.2,p=-.3)
 # 8 the train, 9 nothing
 fx("vl-train-night",S["8"]-.35,1.0,take=1,skip=3,dur=3.7,o=.10,i_=.35,af="asetrate=48000*1.25,aresample=48000"); fx("cage-rattle",S["8"]+.1,.35,dur=2.9,o=.2,i_=.1,af=DEEP); m("vl-m-train",S["8"]+.02,.75,dur=E1["8"]-S["8"]-.05,o=.06,i_=.05); fx("storm-wind",S["8"],.4,dur=3.3,o=.15,i_=.1)
-for d in (.92,1.72,2.52): fx("re-temple-drum",S["8"]+d,.9,dur=1.1,o=.5)
+for d in (.50,1.40,2.45): fx("re-temple-drum",S["8"]+d,.9,dur=1.1,o=.5)
 fx("winter-wind",S["9"]+.25,.10,dur=1.4,o=.2,i_=.4); fx("sack-thump",S["9"]+.18,.32,dur=.3,o=.1,p=-.1)
 # 10-14 the morning
 fx("sd-wind",S["10"],.10,dur=S["15"]-S["10"],o=.4,i_=.2); fx("birds-peck",S["10"]+.5,.10,dur=.5,p=.5); fx("wl-snowrun",S["10"]+.02,.4,dur=.55,o=.2,p=-.4); fx("bb-cloth",S["10"]+1.95,.4,dur=.8); fx("bb-cloth",S["11"]+.9,.25,dur=.6)
