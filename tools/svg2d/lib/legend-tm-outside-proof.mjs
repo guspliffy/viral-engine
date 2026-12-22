@@ -44,6 +44,7 @@ const GREY = {
   EDGE: () => B(0, 0, 1080, 1920, "#4a5088") + C(860, 360, 130, 130, "#f4ecc8", "moon") + B(0, 1180, 1080, 1920, "#7078a0", "open moonlit shore") + G([[-10, 500], [160, 900], [120, 1920], [-10, 1920]], "#4c8a64", "leaves", 70, 1300) + G([[1090, 640], [930, 1000], [980, 1920], [1090, 1920]], "#4c8a64") + G([[-10, 1600], [1090, 1650], [1090, 1930], [-10, 1930]], "#4c8a64", "leaves in front", 700, 1800),
 };
 export const svgOf = (body, w = 1080, h = 1920, vb = "0 0 1080 1920") => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">${body}</svg>`;
+const im = (body, w, h) => `<img width="${w}" height="${h}" src="data:image/svg+xml;base64,${Buffer.from(svgOf(body, 1080, 1920)).toString("base64")}">`;
 export async function shot(html, w, h, path) {
   const req = createRequire("/home/user/viral-engine/x.js"); const { chromium } = req("playwright-core");
   const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell" }), p = await b.newPage({ viewport: { width: w, height: h } });
@@ -55,10 +56,10 @@ export function picture(v, m, t, o, people) { TM.resetIds(); TM.mood(m); const S
 const main = async () => {
   const [cmd = "grey", ...a] = process.argv.slice(2);
   if (cmd === "grey") { const w = 192, h = 341; await shot(Object.keys(GREY).map((v) => svgOf(GREY[v]() + ovals(v, 0.85) + `<path d="M0 200H1080M0 560H1080" stroke="#e02020" stroke-width="4" stroke-dasharray="20 20"/>` + T(540, 90, v, 80), w, h)).join(""), 6 * w + 30, 2 * h + 6, `${SHEETS}/o1-grey.jpg`); }
-  if (cmd === "views") { const w = 292, h = 519; await shot(VIEWS.map(([v, m, o, t]) => svgOf(picture(v, m, t ?? 1.2, o ?? {}, true), w, h)).join(""), 4 * w + 18, Math.ceil(VIEWS.length / 4) * (h + 6) - 6, `${SHEETS}/o1-views${a[0] ?? ""}.jpg`); }
+  if (cmd === "views") { const w = a[0] ? 292 : 194, h = a[0] ? 519 : 345, nx = a[0] ? 4 : 6, VS = a[0] ? VIEWS.slice(a[0] * 8 - 8, a[0] * 8) : VIEWS; await shot(VS.map(([v, m, o, t]) => im(picture(v, m, t ?? 1.2, o ?? {}, true), w, h)).join(""), nx * w + (nx - 1) * 6, Math.ceil(VS.length / nx) * (h + 6) - 6, a[1] ?? `${SHEETS}/o1-views.jpg`); }
   if (cmd === "one") { const [v, m, js, out, clean] = a; await shot(svgOf(picture(v, m, 1.2, JSON.parse(js ?? "{}"), !clean), 720, 1280), 720, 1280, out); }
   if (cmd === "size") for (const [v, m, o] of VIEWS) { TM.resetIds(); TM.mood(m); const S = OUT.outside(v, 1.2, o ?? {}); console.log(v, m, Math.round((S.back + S.mid + S.front + S.light).length / 1024), "KB", ["back", "mid", "front", "light"].map((k) => Math.round(S[k].length / 1024)).join("/"), /NaN|undefined/.test(S.back + S.mid + S.front + S.light) ? "NaN!" : ""); }
-  if (cmd === "key") { const k = readFileSync(`${CLIP}/design/ref/key-I4.jpg`).toString("base64"); await shot(svgOf(picture("ROAD", "moon", 1.2, {}, true), 594, 1056) + `<img src="data:image/jpeg;base64,${k}" width="594" height="1056" style="object-fit:cover">`, 1194, 1056, `${SHEETS}/o1-key.jpg`); }
+  if (cmd === "key") { const k = readFileSync(`${CLIP}/design/ref/key-I4.jpg`).toString("base64"); await shot(im(picture("ROAD", "moon", 1.2, {}, false), 594, 1056) + `<img src="data:image/jpeg;base64,${k}" width="594" height="1056" style="object-fit:cover">`, 1194, 1056, `${SHEETS}/o1-key.jpg`); }
   if (cmd === "iris") await irisSheet();
 };
 async function irisSheet() {

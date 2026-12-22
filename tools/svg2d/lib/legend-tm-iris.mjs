@@ -11,19 +11,22 @@
 //   single({ x, y, k, age 0 green with a yellow tip .. 0.5 yellow .. 1 brown, curl 0..1, fall 0..1, drop px, held })   THE LAST LEAF: anchor = the nail (it hangs from a straw loop, tip down); held: true = anchor is the hand, no loop, ang free. fall: lets go, rocks down `drop` px, lies flat at 1. at: nail, mid, tip, grip
 //   armful({ x, y, k, ang, hair 0..1, front })         THE LOAD ON HIS BACK (33): anchor = middle of the straw mat that wraps it; k = whole length (0.55 k wide at the flowers). hair: one long black hair grows out between the flowers and hangs. at: grip, top, bottom, hairRoot, hairTip, rope (over his shoulder)
 //   tear({ x, y, k, u, hand: [x, y], handAng })        21B: the bunch at its tie and the sprig that is torn out. u 0 whole, .35 pulled taut, .4 snaps (two leaf bits fly), then the sprig is in the hand. -> { svg (bunch + bits), sprig (svg, draw it before the fingers), at: { grip: where the hand must be, ... } }
-//   draw({ kind: "flower" | "leaf" | ... , ...same keys })   by name.      BLADE(o) = the raw leaf (string) for sets: { x, y, k, w, a, bend, cols: [body, dark, lit], lod, inkW }
+//   draw({ kind: "flower" | "leaf" | ... , ...same keys })   by name.      BLADE(o) = the raw leaf (string; put it in a <g stroke-linecap="round" stroke-linejoin="round">) for sets: { x, y, k, w, a, bend, cols: [body, dark, lit], lod, inkW }
 // Pure functions of their arguments; hash seeds only.
 import * as TM from "./legend-tm-look.mjs";
 const { M, E, hash, mix, clamp, lerp } = TM;
 const R = Math.PI / 180, r1 = (v) => Math.round(v * 10) / 10, j = (s, a = 1) => (hash(s) * 2 - 1) * a, ez = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const F = (d, f, a) => `<path d="${d}" fill="${f}"${a != null && a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}/>`;
-const FI = (d, f, c, w) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${r1(w)}" stroke-linejoin="round"/>`;
-const L = (d, c, w, a) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${a != null && a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}/>`;
+const FI = (d, f, c, w) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${r1(w)}"/>`;
+const L = (d, c, w, a) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}"${a != null && a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}/>`;
 const frame = (x, y, ang, k) => { const c = Math.cos(ang * R) * k, s = Math.sin(ang * R) * k; return (p) => [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]; };
 // Catmull-Rom through points, 1 decimal
+const nm = (v) => (v < 0 ? "-" : "") + (Math.abs(v) % 10 ? (Math.floor(Math.abs(v) / 10) || "") + "." + (Math.abs(v) % 10) : Math.abs(v) / 10);   // v in tenths of a px
+const pr = (x, y, first) => { const a = nm(x), b = nm(y); return (first || a[0] === "-" ? "" : " ") + a + (b[0] === "-" ? "" : " ") + b; };
 export function sp(p, closed = true, ten = 0.5) {
-  const N = p.length, P = (i) => closed ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))]; let d = `M${r1(p[0][0])},${r1(p[0][1])}`;
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = P(i - 1), b = P(i), c = P(i + 1), e = P(i + 2), q = ten / 3; d += `C${r1(b[0] + (c[0] - a[0]) * q)},${r1(b[1] + (c[1] - a[1]) * q)} ${r1(c[0] - (e[0] - b[0]) * q)},${r1(c[1] - (e[1] - b[1]) * q)} ${r1(c[0])},${r1(c[1])}`; }
+  const N = p.length, P = (i) => closed ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))], I = (v) => Math.round(v * 10); let cx = I(p[0][0]), cy = I(p[0][1]), d = `M${cx / 10},${cy / 10}c`;
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = P(i - 1), b = P(i), c = P(i + 1), e = P(i + 2), q = ten / 3, nx = I(c[0]), ny = I(c[1]);
+    d += pr(I(b[0] + (c[0] - a[0]) * q) - cx, I(b[1] + (c[1] - a[1]) * q) - cy, i === 0) + pr(I(c[0] - (e[0] - b[0]) * q) - cx, I(c[1] - (e[1] - b[1]) * q) - cy) + pr(nx - cx, ny - cy); cx = nx; cy = ny; }
   return d + (closed ? "Z" : "");
 }
 // a petal: smooth sides that meet in ONE pointed tip (index ti stays a corner)
@@ -46,7 +49,7 @@ export function BLADE(o) {
 }
 const ageCols = (age, fog = 0) => { const s = [[M.blade, M.bladeD, M.bladeLit], [mix(M.blade, M.irisY, 0.72), mix(M.bladeD, M.dryleaf, 0.6), mix(M.bladeLit, M.irisY, 0.7)], [M.dryleaf, M.dryleafD, mix(M.dryleaf, M.irisY, 0.35)]], u = clamp(age) * 2, i = Math.min(1, Math.floor(u)); return s[i].map((c, q) => night(mix(c, s[i + 1][q], u - i), fog)); };
 const sway = (o, s = 0, amp = 2.2) => o.still || o.t == null ? 0 : amp * (Math.sin(o.t * 1.9 + s * 1.3) * 0.7 + Math.sin(o.t * 0.83 + s * 2.1) * 0.5);
-export function leaf(o) {
+function leaf0(o) {
   const cols = o.cols ?? ageCols(o.age ?? 0, o.fog), out = {}, k = o.k, a = o.ang ?? 0;
   let svg = BLADE({ ...o, a, bend: (o.bend ?? 14) + sway(o, o.seed ?? 1, 3), cols, out, N: o.curl ? 11 : 7 });
   if ((o.age ?? 0) < 0.45 && o.tipY) { const q = out.q.slice(-3), w = (o.w ?? k * 0.085) * 0.3; svg += F(sp([[q[0][0] - w * 0.4, q[0][1]], [q[2][0], q[2][1]], [q[0][0] + w * 0.5, q[0][1]]], false, 0.8) + "Z", M.irisY, 0.9); }
@@ -60,7 +63,7 @@ const MIDP = [[-0.05, 0.01], [-0.125, 0.1], [-0.15, 0.23], [-0.095, 0.36], [0, 0
 const STD = [[-0.025, 0.01], [-0.085, -0.13], [-0.075, -0.25], [0, -0.375], [0.07, -0.25], [0.08, -0.13], [0.025, 0.01]];
 const STS = [[-0.01, 0.0], [-0.1, -0.06], [-0.165, -0.15], [-0.165, -0.265], [-0.085, -0.215], [-0.035, -0.12], [0.01, -0.03]];
 const mir = (p) => p.map(([x, y]) => [-x, y]);
-export function flower(o) {
+function flower0(o) {
   const { x, y, k } = o, a = (o.ang ?? 0) + sway(o, o.seed ?? 1, 2.4), T = frame(x, y, a, k), lod = o.lod ?? 2, w = clamp(o.wilt ?? 0), tu = o.turn ?? 0, fg = o.fog ?? 0, sd = o.seed ?? 1;
   const b = (c) => night(w ? mix(c, M.dryleaf, w * 0.86) : c, fg), c0 = b(M.iris), cd = b(w ? mix(M.irisD, M.dryleafD, w) : M.irisD), cl = b(M.irisLit), yy = night(mix(M.irisY, M.dryleafD, w), fg), ik = lod >= 2 ? (o.ink ?? TM.INK) : mix(cd, TM.INK, 0.45), iw = Math.max(lod >= 2 ? 2.2 : 1.1, k * (lod >= 2 ? 0.02 : 0.014));
   // wilt: the falls hang and narrow; turn: the near side widens, the far side folds
@@ -87,11 +90,11 @@ export function flower(o) {
 }
 const stem = (a, b, w, lod, fog, age = 0, bow = 0) => { const c = ageCols(age, fog), mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * bow, my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * bow, d = `M${r1(a[0])},${r1(a[1])}Q${r1(mx)},${r1(my)} ${r1(b[0])},${r1(b[1])}`; return (lod >= 1 ? L(d, lod >= 2 ? TM.INK : mix(c[1], TM.INK, 0.4), w + Math.max(2, w * 0.55)) : "") + L(d, mix(c[0], c[2], 0.2), w) + (lod >= 2 ? L(d, c[2], w * 0.3, 0.7) : ""); };
 const sheath = (T, w, lod, fog, age = 0) => { const c = ageCols(age, fog); return FI(petal([[-0.5, 1.5], [-0.75, 0.6], [-0.35, -0.5], [0.15, 0.4], [0.6, -0.2], [0.75, 0.7], [0.45, 1.5]].map(([u, v]) => T([u * w, v * w]))), c[0], lod >= 2 ? TM.INK : mix(c[1], TM.INK, 0.4), Math.max(1.4, w * 0.13)); };
-export function plant(o) {
+function plant0(o) {
   const { x, y, k } = o, n = o.n ?? 5, lod = o.lod ?? 2, sd = o.seed ?? 1, at = { base: [x, y] }, a0 = o.ang ?? 0, fw = o.fw ?? k * 0.3, cols = ageCols(o.age ?? 0, o.fog); let bk = "", fr = "", fl = "";
   for (let i = 0; i < n; i++) { const s = (i + 0.5) / n * 2 - 1, out = {}, b = BLADE({ x: x + s * k * 0.09, y, k: k * (0.62 + 0.3 * hash(sd + i * 3)) * (Math.abs(s) < 0.35 ? 0.62 : 1), w: k * (0.05 + 0.022 * hash(sd + i)), a: a0 + s * 17, bend: s * 26 + j(sd + i * 7, 12) + sway(o, sd + i, 2.6), lod, cols, out, inkW: o.inkW }); if (i % 2) bk += b; else fr += b; at["tip" + i] = out.q[7].slice(0, 2); }
   const nf = o.flowers ?? 1;
-  for (let i = 0; i < nf; i++) { const lean = a0 + (nf > 1 ? (i / (nf - 1) * 2 - 1) * 13 : j(sd, 4)) + sway(o, sd + i, 1.4), h = k * (0.78 - 0.17 * (i % 2)), T0 = frame(x, y, lean, 1), top = T0([0, -h]), f = flower({ x: top[0], y: top[1], k: fw, ang: lean, turn: o.turn ?? j(sd + i * 5, 0.7), lod, fog: o.fog, t: o.t, still: o.still, seed: sd + i, wilt: o.age });
+  for (let i = 0; i < nf; i++) { const lean = a0 + (nf > 1 ? (i / (nf - 1) * 2 - 1) * 13 : j(sd, 4)) + sway(o, sd + i, 1.4), h = k * (0.78 - 0.17 * (i % 2)), T0 = frame(x, y, lean, 1), top = T0([0, -h]), f = flower0({ x: top[0], y: top[1], k: fw, ang: lean, turn: o.turn ?? j(sd + i * 5, 0.7), lod, fog: o.fog, t: o.t, still: o.still, seed: sd + i, wilt: o.age });
     fl += stem([x + j(sd + i, k * 0.03), y], top, Math.max(2, k * 0.022), lod, o.fog, o.age, 0.02) + (lod >= 1 ? sheath(frame(...T0([0, -h + fw * 0.12]), lean, 1), fw * 0.13, lod, o.fog, o.age) : "") + f.svg; at[i ? "flower" + i : "flower"] = f.at.centre; }
   return { svg: bk + fl + fr, at };
 }
@@ -103,12 +106,12 @@ function tie(T, w, h, seed = 1, n = 4) {
 }
 // ---------------------------------------------------------------- the bunch over a door
 const FAN = [[-52, 0.5, 0.21, 0.5], [50, 0.5, 0.21, -0.5], [-27, 0.6, 0.24, 0.35], [25, 0.62, 0.24, -0.3], [0, 0.66, 0.24, 0.1], [-39, 0.36, 0.22, 0.3], [37, 0.37, 0.22, -0.35], [-13, 0.42, 0.25, 0.15], [14, 0.4, 0.25, -0.2]];
-export function bunch(o) {
+function bunch0(o) {
   const { x, y, k } = o, age = clamp(o.age ?? 0), a0 = (o.ang ?? 0) + sway(o, 3, 1.1), T = frame(x, y, a0, k), sd = o.seed ?? 1, lod = o.lod ?? 2, dr = age * 0.62, cols = ageCols(age), gone = clamp(o.gone ?? 0), at = { tie: [x, y], top: T([0, -0.68]), l: T([-0.48, -0.3]), r: T([0.48, -0.3]) }; let s = "";
   const nl = 15, bl = (i, a, len, w, lo = lod) => { const s0 = T([a / 400, -0.02]); return BLADE({ x: s0[0], y: s0[1], k: k * len * (1 - 0.12 * age), w: k * w * (1 - 0.35 * age), a: a0 + a * (1 - 0.1 * age), bend: a * (0.42 + dr * 1.9) + j(sd + i * 3, 10 + 26 * age) + sway(o, sd + i, 2), lod: lo, cols: i % 3 === 1 ? [mix(cols[0], cols[1], 0.4), cols[1], cols[0]] : cols, inkW: Math.max(2, k * 0.0085) }); };
   if (gone < 1) {
     for (let i = 0; i < nl; i++) if (hash(i * 7 + 2) >= gone * 0.9) { const q = (i * 7) % nl, a = (q / (nl - 1) * 2 - 1) * 68; s += bl(i, a + j(sd + i, 5), 0.5 + 0.18 * hash(sd + i * 5) - Math.abs(a) * 0.0012, 0.05); }
-    FAN.forEach(([a, h, w, tu], i) => { if (o.skip === i || hash(i * 5 + 1) < gone * 0.9) return; const aa = a * (1 + 0.12 * age), p = T([Math.sin(aa * R) * h * (1 - 0.1 * age), -Math.cos(aa * R) * h * (1 - 0.18 * age)]), f = flower({ x: p[0], y: p[1], k: k * w * (1.13 - 0.38 * age), ang: a0 + aa * (0.62 + age), turn: tu, lod, wilt: age, seed: sd + i, t: o.t, still: o.still }); s += stem(T([a / 700, 0]), p, k * 0.013, lod, 0, age, a / 900) + f.svg; if (i === 7) at.flower = f.at.centre; });
+    FAN.forEach(([a, h, w, tu], i) => { if (o.skip === i || hash(i * 5 + 1) < gone * 0.9) return; const aa = a * (1 + 0.12 * age), p = T([Math.sin(aa * R) * h * (1 - 0.1 * age), -Math.cos(aa * R) * h * (1 - 0.18 * age)]), f = flower0({ x: p[0], y: p[1], k: k * w * (1.13 - 0.38 * age), ang: a0 + aa * (0.62 + age), turn: tu, lod, wilt: age, seed: sd + i, t: o.t, still: o.still }); s += stem(T([a / 700, 0]), p, k * 0.013, lod, 0, age, a / 900) + f.svg; if (i === 7) at.flower = f.at.centre; });
     [[-61, 0.44], [59, 0.46], [-20, 0.3], [21, 0.32], [2, 0.27]].forEach(([a, l], i) => { if (hash(i * 9 + 4) >= gone * 0.9) s += bl(i + 40, a, l, 0.052); });
     for (let i = 0; i < 9; i++) { const a = (i / 8 * 2 - 1) * 27, q = T([a / 330, 0.02]); s += BLADE({ x: q[0], y: q[1], k: k * (0.2 + 0.1 * hash(sd + i * 9)), w: k * 0.04, a: a0 + 180 - a, bend: -a * 0.3, lod: Math.min(lod, 1), cols: i % 2 ? cols : [cols[1], mix(cols[1], TM.INK, 0.4), cols[0]], ink: TM.INK, inkW: Math.max(2, k * 0.008) }); }
   }
@@ -116,34 +119,34 @@ export function bunch(o) {
   return { svg: s + tie(T0(x, y, a0), k * 0.088, k * 0.05, sd), at };
 }
 const T0 = (x, y, a) => frame(x, y, a, 1);
-export function sprig(o) {
+function sprig0(o) {
   const { x, y, k } = o, a0 = (o.ang ?? 0) + sway(o, 2, 1.6), T = frame(x, y, a0, k), lod = o.lod ?? 2, cols = ageCols(o.age ?? 0); let s = "";
   const B2 = (dx, dy, l, a, b, i) => { const p = T([dx, dy]); s += BLADE({ x: p[0], y: p[1], k: k * l, w: k * 0.062, a: a0 + a, bend: b + sway(o, i, 3), lod, cols, inkW: Math.max(2.4, k * 0.0095) }); };
   B2(-0.02, 0.19, 0.78, -9, -26, 1); B2(0.02, 0.19, 0.68, 11, 34, 2);
-  const f = flower({ x: T([0, -0.55])[0], y: T([0, -0.55])[1], k: k * 0.44, ang: a0, turn: o.turn ?? 0.2, lod, t: o.t, still: o.still, wilt: o.age, seed: 4 }), bud = T([0.125, -0.38]);
+  const f = flower0({ x: T([0, -0.55])[0], y: T([0, -0.55])[1], k: k * 0.44, ang: a0, turn: o.turn ?? 0.2, lod, t: o.t, still: o.still, wilt: o.age, seed: 4 }), bud = T([0.125, -0.38]);
   s += stem(T([0.005, 0.0]), bud, k * 0.017, lod, 0, o.age, -0.12) + FI(petal([[-0.02, 0.05], [-0.035, -0.02], [0.0, -0.13], [0.035, -0.02], [0.02, 0.05]].map(([u, v]) => T([0.125 + u + v * -0.25, -0.38 + v]))), M.iris, TM.INK, Math.max(2, k * 0.009));
   s += stem(T([0, 0.2]), T([0, -0.54]), k * 0.024, lod, 0, o.age, 0.015) + sheath(frame(...T([0, -0.48]), a0, 1), k * 0.052, lod, 0, o.age) + f.svg;
   B2(0, 0.2, 0.42, 3, 15, 3);
   return { svg: s, at: { grip: [x, y], flower: f.at.centre, tip: f.at.top, base: T([0, 0.2]) } };
 }
 // ---------------------------------------------------------------- the one leaf over his door
-export function single(o) {
+function single0(o) {
   const { x, y, k } = o, age = clamp(o.age ?? 0), curl = clamp(o.curl ?? 0), u = clamp(o.fall ?? 0), drop = o.drop ?? 900, held = o.held; let s = "";
   const cols = ageCols(age), fl = u > 0 ? ez(Math.min(1, u * 1.02)) * 0.35 + u * 0.65 : 0, sw = u > 0 ? Math.sin(u * 9.4) * (1 - u) : 0;
   const lx = x + (held ? 0 : j(1, 2)) + sw * k * 0.55 + u * k * 0.12, ly = y + (held ? 0 : k * 0.09) + fl * drop, land = ez((u - 0.86) / 0.14), a = held ? (o.ang ?? 0) : 180 + (o.ang ?? 0) + sway(o, 5, 3) * (1 - u) + sw * 52 + land * 82 - 0;
   if (!held) { const lp = `M${r1(x)},${r1(y)}Q${r1(x - k * 0.05)},${r1(y + k * 0.07)} ${r1(x)},${r1(y + k * 0.13)}Q${r1(x + k * 0.055)},${r1(y + k * 0.07)} ${r1(x)},${r1(y)}`; s += L(lp, TM.INK, k * 0.035) + L(lp, M.rope, k * 0.018) + FI(sp([[-1, -1], [1, -1.1], [1.1, 1], [-1, 1.1]].map(([a, b]) => [x + a * k * 0.02, y + b * k * 0.02])), M.iron, TM.INK, 2); }
-  const f = leaf({ x: lx, y: ly, k, w: k * (0.135 - 0.045 * curl), ang: a, bend: (held ? 16 : -12) + 20 * age, curl: curl * (0.9 - 0.45 * land), cols, age, still: o.still, t: o.t, tipY: age < 0.45, seed: 5, inkW: Math.max(2.6, k * 0.014) }); s += f.svg;
+  const f = leaf0({ x: lx, y: ly, k, w: k * (0.135 - 0.045 * curl), ang: a, bend: (held ? 16 : -12) + 20 * age, curl: curl * (0.9 - 0.45 * land), cols, age, still: o.still, t: o.t, tipY: age < 0.45, seed: 5, inkW: Math.max(2.6, k * 0.014) }); s += f.svg;
   if (age > 0.4) f.q.slice(2, -2).forEach((p, i) => { s += F(sp([[-1, -0.5], [0.3, -0.9], [1, 0.4], [-0.3, 0.8]].map(([a, b]) => [p[0] + (a + j(i, 2)) * k * 0.012, p[1] + b * k * 0.02])), M.dryleafD, 0.8 * (age - 0.4)); });
   return { svg: s, at: { nail: [x, y], ...f.at, grip: [lx, ly] } };
 }
 // ---------------------------------------------------------------- the load on his back
 const LOAD = [[-0.2, 0.33], [0.2, 0.34], [0, 0.45], [-0.1, 0.39], [0.11, 0.4], [-0.25, 0.23], [0.25, 0.235], [-0.05, 0.3], [0.15, 0.28], [-0.15, 0.245], [0.045, 0.2]];
-export function armful(o) {
+function armful0(o) {
   const { x, y, k } = o, a0 = (o.ang ?? 0) + sway(o, 6, 1), T = frame(x, y, a0, k), lod = o.lod ?? 2, cols = ageCols(0); let s = "";
   const B3 = (i, dx, dy, l, a, b, w = 0.034) => { const p = T([dx, dy]); s += BLADE({ x: p[0], y: p[1], k: k * l, w: k * w, a: a0 + a, bend: b + sway(o, i, 2), lod: i % 2 ? 1 : lod, cols: i % 3 ? cols : [mix(cols[0], cols[1], 0.45), cols[1], cols[0]], ink: TM.INK, inkW: Math.max(2, k * 0.0055) }); };
   for (let i = 0; i < 17; i++) { const v = ((i * 5) % 17) / 16 * 2 - 1; B3(i, v * 0.07, 0.02, 0.46 + 0.1 * hash(i * 3), v * 30, v * 26 + j(i, 9)); }
   for (let i = 0; i < 13; i++) { const v = ((i * 5) % 13) / 12 * 2 - 1; B3(i + 20, v * 0.08, 0.02, 0.34 + 0.13 * hash(i * 7), 180 - v * 17, -v * 12, 0.03); }
-  LOAD.forEach(([dx, h], i) => { const p = T([dx, -h]); s += flower({ x: p[0], y: p[1], k: k * (0.135 + 0.02 * hash(i)), ang: a0 + dx * 120, turn: clamp(dx * -3 + j(i, 0.3), -0.8, 0.8), lod, t: o.t, still: o.still, seed: i + 3 }).svg; if (i % 4 === 1) B3(i + 50, dx * 0.4, -0.06, 0.3, dx * 110, dx * 60, 0.03); });
+  LOAD.forEach(([dx, h], i) => { const p = T([dx, -h]); s += flower0({ x: p[0], y: p[1], k: k * (0.135 + 0.02 * hash(i)), ang: a0 + dx * 120, turn: clamp(dx * -3 + j(i, 0.3), -0.8, 0.8), lod, t: o.t, still: o.still, seed: i + 3 }).svg; if (i % 4 === 1) B3(i + 50, dx * 0.4, -0.06, 0.3, dx * 110, dx * 60, 0.03); });
   // the straw mat round the middle, two ropes
   const mat = [[-0.095, -0.13], [0, -0.145], [0.095, -0.13], [0.108, 0], [0.098, 0.13], [0, 0.145], [-0.098, 0.13], [-0.108, 0]].map(T), id = TM.uid("af"), d = sp(mat, true, 0.8); let ln = "", ln2 = "";
   for (let i = 0; i < 13; i++) { const u = -0.1 + i * 0.0167; ln += `M${T([u, -0.15]).map(r1).join(",")}L${T([u + j(i, 0.004), 0.15]).map(r1).join(",")}`; }
@@ -158,11 +161,13 @@ export function armful(o) {
   }
   return { svg: s, at };
 }
-export function tear(o) {
-  const { x, y, k } = o, u = clamp(o.u ?? 0), b = bunch({ ...o, skip: 3, gone: 0 }), rest = b.at.sprig, sk = k * 0.86, home = [x + (rest[0] - x) * 0.32, y + (rest[1] - y) * 0.32], ha = Math.atan2(rest[0] - x, y - rest[1]) / R, hand = o.hand ?? [x + k * 0.5, y + k * 0.7], hA = o.handAng ?? 24;
-  const pull = ez(u / 0.35), free = ez((u - 0.38) / 0.4), dx = hand[0] - home[0], dy = hand[1] - home[1], d = Math.hypot(dx, dy) || 1, pre = [home[0] + dx / d * k * 0.07 * pull, home[1] + dy / d * k * 0.07 * pull], g = [lerp(pre[0], hand[0], free), lerp(pre[1], hand[1], free)], sp1 = sprig({ x: g[0], y: g[1], k: sk, ang: lerp(ha + pull * 7, hA, free) + Math.sin(clamp((u - 0.38) / 0.5) * 12) * 7 * (1 - free), t: o.t, still: o.still });
+function tear0(o) {
+  const { x, y, k } = o, u = clamp(o.u ?? 0), b = bunch0({ ...o, skip: 3, gone: 0 }), rest = b.at.sprig, sk = k * 0.86, home = [x + (rest[0] - x) * 0.32, y + (rest[1] - y) * 0.32], ha = Math.atan2(rest[0] - x, y - rest[1]) / R, hand = o.hand ?? [x + k * 0.5, y + k * 0.7], hA = o.handAng ?? 24;
+  const pull = ez(u / 0.35), free = ez((u - 0.38) / 0.4), dx = hand[0] - home[0], dy = hand[1] - home[1], d = Math.hypot(dx, dy) || 1, pre = [home[0] + dx / d * k * 0.07 * pull, home[1] + dy / d * k * 0.07 * pull], g = [lerp(pre[0], hand[0], free), lerp(pre[1], hand[1], free)], sp1 = sprig0({ x: g[0], y: g[1], k: sk, ang: lerp(ha + pull * 7, hA, free) + Math.sin(clamp((u - 0.38) / 0.5) * 12) * 7 * (1 - free), t: o.t, still: o.still });
   let bits = ""; if (u > 0.36 && u < 1) for (let i = 0; i < 4; i++) { const v = (u - 0.36) / 0.64, bx = home[0] + j(i + 3, 0.5) * k * v, by = home[1] + k * (-0.25 * v + 1.3 * v * v) * (0.7 + 0.5 * hash(i)); bits += BLADE({ x: bx, y: by, k: k * 0.11, w: k * 0.032, a: i * 80 + v * 500, bend: 40, lod: 1, inkW: 2.5, ink: TM.INK }); }
   return { svg: b.svg + bits, sprig: sp1.svg, at: { ...b.at, grip: g, flower: sp1.at.flower } };
 }
+const RJ = 'stroke-linecap="round" stroke-linejoin="round"', wrap = (f) => (o) => { const q = f(o), g = (z) => `<g ${RJ}>${z}</g>`; return { ...q, svg: g(q.svg), ...(q.sprig ? { sprig: g(q.sprig) } : {}) }; };
+export const flower = wrap(flower0), leaf = wrap(leaf0), plant = wrap(plant0), bunch = wrap(bunch0), sprig = wrap(sprig0), single = wrap(single0), armful = wrap(armful0), tear = wrap(tear0);
 const KINDS = { flower, leaf, plant, bunch, sprig, single, armful, tear };
 export const draw = (o) => { if (!KINDS[o.kind]) throw new Error(`tm iris: no kind "${o.kind}" (have ${Object.keys(KINDS).join(", ")})`); return KINDS[o.kind](o); };
