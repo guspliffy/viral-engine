@@ -151,7 +151,7 @@ const FR = {
   rim: { L: { fs: .82, s: [-.35, .95], el: [-.56, 1.68], to: [-.42, 2.4], pose: "grip", aim: 78, side: -1 }, R: { fs: .82, s: [.35, .95], el: [.57, 1.68], to: [.45, 2.4], pose: "grip", aim: 102, side: 1 } },
   out: { L: { s: [-.36, .95], el: [-1.02, 1.32], to: [-1.74, .92], pose: "open", aim: 200, side: -1 }, R: { s: [.36, .95], el: [1.03, 1.3], to: [1.74, .84], pose: "open", aim: -20, side: 1 } },
   door: { L: { s: [-.36, .95], el: [-.78, 1.5], to: [-1.08, 2.3], pose: "push", aim: 112, side: -1 }, R: { s: [.36, .95], el: [.78, 1.48], to: [1.08, 2.26], pose: "push", aim: 68, side: 1 } },
-  shoutOut: { L: { s: [-.35, .95], el: [-.7, 1.55], to: [-.6, .86], pose: "grip", aim: -98, side: 1, over: 1 }, R: { s: [.35, .95], el: [.8, 1.56], to: [.84, .8], pose: "open", aim: -68, side: 1, over: 1 } },
+  shoutOut: { L: { s: [-.35, .95], el: [-.74, 1.36], to: [-.68, .62], pose: "grip", aim: -92, side: 1, over: 1 }, R: { s: [.35, .95], el: [.76, 1.34], to: [.9, .6], pose: "open", aim: -72, side: 1, over: 1 } },
   blanket: { L: { fs: .78, s: [-.35, .95], el: [-.62, 1.66], to: [-.2, 2.16], pose: "pinch", aim: 44, side: 1, over: 1 }, R: { fs: .78, s: [.35, .95], el: [.63, 1.66], to: [.22, 2.14], pose: "pinch", aim: 136, side: -1, over: 1 } },
   bundle: { L: { s: [-.35, .95], el: [-.62, 1.62], to: [.18, 1.62], pose: "rest", aim: 4, side: 1, over: 1 }, R: { s: [.35, .95], el: [.63, 1.58], to: [-.16, 1.36], pose: "rest", aim: 184, side: -1, over: 1 } },
   cheek: { L: { s: [-.35, .95], el: [-.9, 1.5], to: [-.3, 2.05], pose: "spreadBack", aim: 30, side: 1 }, R: { s: [.36, .97], el: [.48, 1.74], to: [-.4, 1.46], pose: "spreadBack", aim: 196, side: -1, over: 1 } },

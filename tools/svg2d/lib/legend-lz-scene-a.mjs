@@ -266,7 +266,7 @@ const SHOTS = {
   "22a"(t, x) {
     const a = x.t0, by = x.word("L17", 6) ?? 95.7, F = (q) => { const s = q - a, u = back(s, 0, 0.24, 0.1), p = mv(q, by + 0.25, 0.35); return {
       cam: { z: 1 + 0.04 * eio(s / 2.7), at: [560, 900], d: [kick(q, a + 0.2, 7), 0] }, set: { leaf: u, wind: 0.5 },
-      luz: { pose: "shoutOut", dy: 6 - 26 * u + 10 * p, dx: -30 * (1 - u) + 26 * p, st: { breath: 1.6, leanAdd: -5 * u + 9 * p }, head: { yaw: 15 - 8 * u, pitch: -3 + 5 * p, roll: 2 * Math.sin(q * 5) * x.talk("L17", q) + 3 * p, look: [-0.25, -0.05], expr: { from: "scream", to: "panic", u: 0.6 * p }, talk: x.talk("L17", q), tear: p * 0.6, blink: 0 } }, hand: mv(q, by - 0.05, 0.25) }; };
+      luz: { pose: "shoutOut", dy: -84 - 26 * u + 10 * p, dx: -30 * (1 - u) + 26 * p, st: { breath: 1.6, leanAdd: -5 * u + 9 * p }, head: { yaw: 15 - 8 * u, pitch: -3 + 5 * p, roll: 2 * Math.sin(q * 5) * x.talk("L17", q) + 3 * p, look: [-0.25, -0.05], expr: { from: "scream", to: "panic", u: 0.6 * p }, talk: x.talk("L17", q), tear: p * 0.6, blink: 0 } }, hand: mv(q, by - 0.05, 0.25) }; };
     return ours(F, t);
   },
 };

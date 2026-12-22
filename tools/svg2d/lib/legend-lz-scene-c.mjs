@@ -147,7 +147,7 @@ S["19a"] = (s, x) => {
   const B = x.cues.breathIn - x.t0;
   return breath({ t: s, chest: x.chest, z: lerp(1, 1.06, ease(x.u)), st: { lift: 0.95 * ease((s - B - 0.12) / 0.75) }, face: { talk: 0.5 * (1 - ease(s / 0.14)), smile: 0, breath: ease((s - B - 0.3) / 0.8), bristle: ease((s - B - 0.42) / 0.8) } });
 };
-S["19b"] = (s, x) => knot({ t: s, cam: { z: lerp(1.66, 1.74, x.u), at: [540, 1330], d: [0, -170] }, gma: { pose: "unravel", st: () => ({ u: K(s, [[0.06, 0], [0.56, 0.45], [1.3, 1]], (v) => v) }), head: () => ({ expr: "empty", pitch: 14, look: [0, 1] }) } });
+S["19b"] = (s, x) => knot({ t: s, cam: { z: lerp(1.36, 1.44, x.u), at: [540, 1330], d: [0, -170] }, gma: { pose: "unravel", st: () => ({ u: K(s, [[0.06, 0], [0.56, 0.45], [1.3, 1]], (v) => v) }), head: () => ({ expr: "empty", pitch: 14, look: [0, 1] }) } });
 S["19c"] = (s, x) => {
   const G = 1.2, f = (s - G) * 30, y0 = 905, up = clamp((f - 2) / 5);
   return wallTop({ t: s, z: lerp(1.0, 1.05, x.u), window: ease((s - 0.55) / 0.15), gust: f < 2 ? 0 : Math.exp(-(f - 2) / 12), gone: f >= 7,
