@@ -110,10 +110,14 @@ const onset = (x, t) => {  // first 4 ms RMS step up (x1.6 over the frame before
   for (let i = a - w; i < b; i += w) { let s = 0; for (let k = 0; k < w; k++) s += x[i + k] ** 2; e.push(Math.sqrt(s / w)); is.push(i); }
   const pk = Math.max(...e); for (let j = 1; j < e.length; j++) if (e[j] > 1.6 * e[j - 1] && e[j] > .15 * pk && e[j] > 1e-4) return is[j] / SR; return NaN; };
 const rows = [];
-const chk = (name, file, times) => { const x = pcm(`${ST}/tracks/${file}.wav`); const dts = times.map((t) => (onset(x, t) - t) * 30); const bad = dts.filter((d) => !(Math.abs(d) <= 2)); rows.push(`  ${name.padEnd(10)} n=${String(times.length).padStart(2)} worst ${Math.max(...dts.map(Math.abs)).toFixed(2)} f, mean ${(dts.reduce((s, v) => s + v, 0) / dts.length).toFixed(2)} f ${bad.length ? "FAIL at " + bad.length : "ok"}`); };
+const onsetPk = (x, t) => {  // heavy drums with a booming tail: the steepest rise of the 10 ms RMS envelope within +-0.12 s
+  const w = Math.round(.01 * SR), a = Math.round((t - .12) * SR), n = Math.floor(.24 * SR / w); let prev = 0, best = -1, bj = 0;
+  for (let j = 0; j < n; j++) { let s = 0; for (let k = 0; k < w; k++) s += x[a + j * w + k] ** 2; const e = Math.sqrt(s / w); if (j && e - prev > best) { best = e - prev; bj = j; } prev = e; }
+  return (a + bj * w) / SR; };
+const chk = (name, file, times, f = onset) => { const x = pcm(`${ST}/tracks/${file}.wav`); const dts = times.map((t) => (f(x, t) - t) * 30); const bad = dts.filter((d) => !(Math.abs(d) <= 2)); rows.push(`  ${name.padEnd(10)} n=${String(times.length).padStart(2)} worst ${Math.max(...dts.map(Math.abs)).toFixed(2)} f, mean ${(dts.reduce((s, v) => s + v, 0) / dts.length).toFixed(2)} f ${bad.length ? "FAIL at " + bad.length : "ok"}`); };
 const kn = []; for (let t = C.knife[0]; t <= C.knife[1] + 1e-6; t += .5) kn.push(+t.toFixed(2));
 chk("knife", "knife", kn.concat(C.ton)); chk("chew", "chew", C.chew.concat([95.3, 95.8]));
-chk("march", "taiko", Array.from({ length: 20 }, (_, k) => 59.5 + k * .6)); chk("sell", "sell", C.sell);
+chk("march", "taiko", Array.from({ length: 20 }, (_, k) => 59.5 + k * .6), onsetPk); chk("sell", "sell", C.sell);
 console.log("\nONSETS vs cues (+-2 f):"); rows.forEach((r) => console.log(r));
 console.log("\nVOICE margin over everything else, 300-4000 Hz (rule: >= 6 dB):");
 let worst = 99; for (const id of ORDER) { worst = Math.min(worst, M[id]); console.log(`  ${id} ${TJ.lines[id].who} ${V[id].at.toFixed(2)}-${V[id].end.toFixed(2)}  margin ${M[id].toFixed(1)} dB  duck ${depth[id].toFixed(1)} dB ${M[id] < 6 ? "FAIL" : ""}`); }
