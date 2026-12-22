@@ -22,8 +22,8 @@ whole range through `limbgate` + `headcheck`; faults go in the fix batch above.
 
 **2. Board = the designers' own code.** Two Opus composers split the film by place: each codes its full pictures AND
 the shots' movement (`stateOf(shot, t)`) from the director's shot spec, so the board only wires them in; no slice
-builder wave (Kuntilanak, 21 Dec 2026: design + board ~$50, target $60). Run `node tools/svg2d/film.mjs` over the whole
-film at once: the one design check judges it in motion. Only a film with a stock cast gets slice builders (`BRIEF.md`).
+wave (Kuntilanak: design + board ~$50, target $60). Run `node tools/svg2d/film.mjs` over the whole
+film: the one design check judges it in motion. Only a film with a stock cast gets slice builders (`BRIEF.md`).
 
 **3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
 writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes one
