@@ -1,0 +1,7 @@
+# the sister = a child of 5 of her own heads; the gate's limits are those of a 7-head adult
+intended * ARM_SHORT * a nine year old, five heads tall: her arms reach the hip as on key I6
+intended * HAND_SIZE * simple mittens in the size of key I6 (fist a third of her head)
+intended runLamp LEG_POP * running at 2.6 steps a second, the path was checked frame by frame at 30 fps, no knee flip
+intended runAway LEG_POP * running at 2.6 steps a second, the path was checked frame by frame at 30 fps, no knee flip
+intended hangArm FOOT_OFF * her weight hangs back from the arm she holds, that is the action
+intended pullCoat FOOT_OFF * her weight hangs back from the cloth she pulls, that is the action
