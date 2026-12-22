@@ -150,3 +150,10 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/ug-closeups.mjs`: hand with a hole, stone top with onion and knife, fingers lifting off a mouth one by one, hands on a quilt.
 - props `../../legend-ug-props.mjs`: iron lantern with separate glow, candle, onion, knife, bread, bowls.
 - score `storyboards/series/legend/unquiet-grave/unquiet-grave-score.py`: plays any typed tune with recorded orchestra notes (VSCO 2 CE, CC0): fiddle, celli, tremolo strings, bass drum, gong; notes can be taken out of the tune.
+
+### Izanami soft puppets (22 Dec 2026): a hag, her crowd, a goddess and a husband, NOT stock slots
+Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three long lobes with claws). Every file has a USAGE header; working calls with everyone in one picture: `storyboards/series/legend/izanami/proof/check-states.mjs`.
+- hag `../cast/iz-hag.mjs`: `hag(pose, st)` (KISS, LOOM, SNIFF, GIVE, GAPE, GRAB, EAT, REACH, CROUCH, CRAWL, BOW, STAND), `hagHead` (jaw 0..1, white wet hair), `hagHand` (15 poses). Crowds (sleepers, eyes that open, a ring, a pour through a tunnel, a pile) `../cast/iz-hag-crowd.mjs`.
+- goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
+- husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
+- a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
