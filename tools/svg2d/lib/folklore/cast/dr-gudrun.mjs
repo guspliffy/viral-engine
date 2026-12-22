@@ -18,7 +18,7 @@
 //     ground    14           sits, front, both hands behind her in the snow; breathing hard: at.mouthBreath
 //     kneelSide 15           kneels, front 3/4, hands in her lap
 //     bolt      16A          from 3/4 behind, both hands push the bolt: armR / armL { grip }
-//     doorLean  17           key-I6, profile right, forehead and right hand on the wood; wall = x px of the wood
+//     doorLean  17           key-I6, profile right, forehead and right hand on the wood; wall = x px of the wood; tug: [x, y] = where the sister's fist pulls the skirt (folds run from it)
 //     listen    19           bust, faces screen left, right hand flat on the planks; wall = x px
 //     hold      18C, 20      front 3/4 right, right hand on the bolt: armR { grip }; lift 0..1 = the bolt goes up
 //     crouchLift 21B         crouched, both arms down to the coat: armR / armL { grip }
@@ -50,7 +50,7 @@ function torso(R, P, c, rows, o = {}) {
   const band = [...c[0], ...c[1].slice().reverse()].map((p, i, a) => (i === 0 || i === c[0].length - 1 || i === c[0].length || i === a.length - 1 ? [...p, 1] : p)), m = c[0].map((p, i) => [(p[0] + c[1][i][0]) / 2, (p[1] + c[1][i][1]) / 2]);
   return form(R.P(P), M.dress, { k: R.k, w: R.w, shade: M.dressD, sh: o.sh ?? [-0.07, -0.03], so: 0.9, inside: ins, ink: o.ink }) + form(R.P(band), M.dressPat, { k: R.k, w: R.w * 0.85, shade: M.linenD, so: 0.6, sh: [-0.02, -0.02], inside: zig(R.P(m), o.nc ?? 6, 0.03 * R.k, 0.03 * R.k, M.dress) });
 }
-const boots = (R, L, o = {}) => L.map(([x, y, dir = 1, a = 0], i) => { const f = ([p, q]) => { const c = Math.cos(a * D), s = Math.sin(a * D); return [x + (p * c - q * s) * dir, y + p * s + q * c]; }, P = [[-13, -34], [13, -34], [13, -4], [30, 8], [35, 20], [30, 26], [-14, 26], [-17, 10]].map(f); logLeg({ owner: "gudrun." + (i ? "L" : "R"), fig: "gudrun", hip: R.T([x, y - 200]), knee: R.T([x + 4 * dir, y - 100]), ankle: R.T([x, y]), heel: R.T(f([-14, 22])), toe: R.T(f([33, 22])), k: 1, headH: R.k * 0.8, fwd: [dir * R.f * (o.fwd ?? 0.6), 0], planted: o.planted ?? true, pelvis: R.T([o.px ?? x, y - 220]) }); return form(R.P(P), M.wood, { k: R.k, w: R.w, shade: M.woodD, so: 0.9 }); }).join("");
+const boots = (R, L, o = {}) => L.map(([x, y, dir = 1, a = 0], i) => { const f = ([p, q]) => { const c = Math.cos(a * D), s = Math.sin(a * D); return [x + (p * c - q * s) * dir, y + p * s + q * c]; }, P = [[-13, -34], [13, -34], [13, -4], [30, 8], [35, 20], [30, 26], [-14, 26], [-17, 10]].map(f); logLeg({ owner: "gudrun." + (i ? "L" : "R"), fig: "gudrun", hip: R.T([x, y - 2.6 * R.U]), knee: R.T([x + 0.06 * R.U * dir, y - 1.25 * R.U]), ankle: R.T([x, y]), heel: R.T(f([-14, 22])), toe: R.T(f([33, 22])), k: 1, headH: R.k * 0.8, fwd: [dir * R.f * (o.fwd ?? 0.6), 0], planted: o.planted ?? true, pelvis: R.T([o.px ?? x, y - 2.7 * R.U]) }); return form(R.P(P), M.wood, { k: R.k, w: R.w, shade: M.woodD, so: 0.9 }); }).join("");
 
 // ---------- the front 3/4 figure (hh x 100, head centre at 0,0)
 const FT = [[-20, 66], [-40, 75], [-58, 90], [-62, 114], [-52, 148], [-38, 178], [38, 178], [52, 148], [62, 114], [58, 90], [40, 75], [20, 66]], FC = [[[-17, 57], [0, 65], [17, 57]], [[-22, 72], [0, 82], [22, 72]]], FR = [[[-46, 84], [-20, 96], [20, 96], [46, 84]], [[-58, 100], [-22, 114], [22, 114], [58, 100]]];
@@ -75,7 +75,7 @@ const B = {
   },
   rideBust(st, face) {
     const w = FW(st), [R, h] = setup(st, [0, 0], 100, w, face ? 26 : 20), f = front(R, { hem: 330, border: false }), c = redCoat("flying", { ...st, x: st.x - 0.18 * st.k, y: st.y + 0.12 * st.k }), k = R.k;
-    const L = A(R, SL, face ? { to: [104, 186], pose: "rest", bend: 1, sleeve: "wool", cover: "off the frame round his chest" } : { to: [84, -30], by: "grip", pose: "press", bend: 1, side: -1, sleeve: "wool", ang: 200, bendMax: 100 }, st.armL, "L"), Ra = A(R, SR, { to: [34, 206], pose: "flat", bend: 1, side: -1, sleeve: "coat", l: [0.78, 0.8], cover: "round his chest" }, st.armR, "R");
+    const L = A(R, SL, face ? { to: [104, 186], pose: "rest", bend: 1, sleeve: "wool", cover: "off the frame round his chest" } : { to: [84, -30], by: "grip", pose: "press", bend: 1, side: -1, sleeve: "wool", ang: 200, bendMax: 52 }, st.armL, "L"), Ra = A(R, SR, { to: [34, 206], pose: "flat", bend: 1, side: -1, sleeve: "coat", l: [0.78, 0.8], cover: "round his chest" }, st.armR, "R");
     const cap = form(R.P([[-26, 68], [-54, 78], [-72, 98], [-74, 140], [-64, 200], [-70, 300], [-40, 320], [-34, 220], [-26, 150], [-20, 100]]), M.coat, { k, w: R.w, shade: M.coatD, so: 0.85, inside: line(R.P([[-50, 130], [-46, 200], [-56, 300]]), R.w * 0.9, { col: mixc(M.coatD, E.ink, 0.55) }) }), edge = fur(R.P([[-24, 118], [-30, 170], [-38, 230], [-42, 322]]), 0.12 * k, { k, seed: 121, n: 12, flecks: 11, w: R.w * 0.85 });
     const col = fur(R.P([[-30, 134], [-52, 116], [-60, 88], [-44, 60]]), 0.155 * k, { k, seed: 123, n: 8, flecks: 7, w: R.w * 0.9, round: 0.5 }), colB = fur(R.P([[-46, 66], [-22, 54], [18, 54], [44, 66], [60, 88]]), 0.13 * k, { k, seed: 125, n: 10, flecks: 9, w: R.w * 0.9, round: 0.6 });
     const armIn = L.arm; return done(R, h, c.back + colB + (face ? "" : armIn), f.skirt + f.torso + f.belt + cap + edge + (face ? L.hand + L.arm : "") + Ra.hand + Ra.arm + col, face ? "" : L.hand, { R: Ra, L }, {}, { coatBack: c.back });
@@ -86,7 +86,7 @@ const B = {
     const F = mesh(R, [[786, 748], [742, 830], [682, 960], [630, 1090], [598, hem - 8]], [[886, 762], [928, 860], [944, 1010], [940, hem + 14]], { bow: 0.14, wave: (s) => [sw * s * s, 0] }), sk = panel(R, F, { cloth: "dress", n: 11, folds: [[0.2, 0.16, 0.1, 0.02], [0.45, 0.4, 0.08, 0.05], [0.68, 0.68, 0.32, 0.04]] });
     const CF = mesh(R, [[800, 640], [742, 720], [668, 850], [610, 990], [590, 1120]], [[850, 640], [840, 760], [800, 900], [770, 1040], [764, 1168]], { bow: 0.1, wave: (s, v) => [sw * 1.6 * s * s + 0.02 * s * s * Math.sin(TAU * (st.t ?? 0) / 2.7), 0.03 * s ** 3 * Math.sin(v * 12)] });
     const T = neck(R, [[874, 560], [872, 612], [864, 632], [920, 640], [916, 610], [920, 570]], [[868, 580], [926, 580], [914, 622], [884, 616]]) + torso(R, [[872, 624], [832, 632], [806, 652], [792, 700], [786, 752], [888, 766], [908, 728], [930, 690], [940, 662], [922, 638]], [[[870, 610], [893, 620], [920, 616]], [[862, 632], [890, 644], [922, 638]]], [[[826, 654], [880, 668], [930, 660]], [[806, 676], [870, 692], [930, 684]]], { n: [7, 8] }) + belt(R, [[785, 744], [834, 758], [889, 760]], 0.085, 0.4);
-    const Ra = A(R, [818, 664], { to: [640, 742], sleeve: "coat", pose: "fist", bend: -1, side: 1, by: "grip", l: [0.74, 0.7] }, st.armR, "R"), L = A(R, [922, 672], { to: [944, 812], sleeve: "wool", pose: "rest", bend: -1, side: 1, l: [0.6, 0.54], turn: 6 }, st.armL, "L");
+    const Ra = A(R, [818, 664], { to: [640, 742], sleeve: "coat", pose: "fist", bend: -1, side: 1, by: "grip", l: [0.74, 0.7] }, st.armR, "R"), L = A(R, [922, 672], { to: [962, 886], sleeve: "wool", pose: "rest", bend: -1, side: 1, turn: 6 }, st.armL, "L");
     const col = fur(R.P([[858, 706], [826, 678], [822, 640], [852, 612]]), 0.15 * k, { k, seed: 131, n: 7, flecks: 6, w: R.w * 0.9 });
     const empty = [[782, 700], [716, 860], [700, 980]], sl = uni([tubePts(sample(R.P(empty), 5), (s) => lerp(0.18, 0.2, s) * k, undefined, { tip: false })], M.coat, { k, w: R.w, shade: M.coatD, sh: [-0.05, -0.02], so: 0.9 }) + fur(R.P([[672, 976], [700, 984], [728, 978]]), 0.09 * k, { k, seed: 133, n: 4, flecks: 3, w: R.w * 0.85 });
     const y0 = hem + 34, coat = panel(R, CF, { n: 6, furHem: 0.15, furR: 0.12, nE: 20, seed: 135, folds: [[0.3, 0.24, 0.16, 0.08], [0.66, 0.6, 0.1, 0.15]] }) + sl;
@@ -107,7 +107,7 @@ const B = {
     const ft = boots(Rs, [[lerp(-4, 128, v), lerp(478, 470, v), 1, -48 * v], [lerp(36, 156, v), lerp(484, 484, v), 1, -40 * v]], { px: -20, planted: u < 0.05 }), sk = panel(Rs, F, { cloth: "dress", n: 10, folds: [[0.3, 0.2, 0.12, 0.05], [0.62, 0.55, 0.1, 0.08]] });
     const T = neck(R, [[-26, 20], [-26, 56], [-36, 76], [6, 78], [2, 56], [6, 30]], [[-30, 30], [10, 30], [0, 62], [-20, 60]]) + torso(R, [[-34, 68], [-56, 78], [-70, 98], [-70, 126], [-58, 154], [-54, 188], [28, 192], [36, 152], [42, 122], [38, 94], [22, 78], [6, 70]], [[[-31, 58], [-14, 66], [5, 60]], [[-37, 74], [-14, 84], [9, 76]]], [[[-60, 88], [-24, 100], [30, 92]], [[-70, 106], [-26, 118], [38, 110]]], { n: [8, 9] }) + belt(R, [[-55, 178], [-12, 186], [28, 182]], 0.075, 0.62);
     // she faces screen left: her LEFT arm is the near one; the right (red, torn) reaches after the coat, then both go back to catch her
-    const c1 = ss(0.45, 0.95, u), near = A(R, [-46, 108], { to: [lerp(-74, -98, c1), lerp(210, 168 + 40, c1)], sleeve: "wool", pose: u > 0.5 ? "flat" : "open", bend: 1, side: -1 }, st.armL, "L"), far = A(R, [22, 100], { to: [lerp(104, 92, u), lerp(82, 60, u)], sleeve: "torn", pose: "open", bend: 1, side: 1 }, st.armR, "R");
+    const c1 = ss(0.45, 0.95, u), near = A(R, [-46, 108], { to: [lerp(-74, -98, c1), lerp(210, 168 + 40, c1)], sleeve: "wool", pose: "open", bend: 1, side: -1 }, { to: "flat", u: ss(0.4, 0.8, u), ...(st.armL ?? {}) }, "L"), far = A(R, [22, 100], { to: [lerp(104, 92, u), lerp(82, 60, u)], sleeve: "torn", pose: "open", bend: 1, side: 1 }, st.armR, "R");
     return done(R, h, far.hand + far.arm, ft + sk + T + near.hand + near.arm, "", { R: far, L: near }, { neck: [-14, 72], waist: [-12, 184], hem: [0, 470] });
   },
   ground(st) {
@@ -131,19 +131,19 @@ const B = {
   },
   doorLean(st) {   // key-I6 px
     const w = [chestW(340, 760, 140, 255, st), leanW(340, 955, 260, st.lean ?? 0)], [R, h] = setup(st, [425, 493], 255, w, 88), R0 = rig({ ...st, lean0: 0 }, [425, 493], 255), hem = 493 + (st.hem ?? 4.85) * 255, wall = st.wall === undefined ? 502 : R.inv([st.wall, 0])[0];
-    const F = mesh(R0, [[278, 952], [228, 1110], [176, 1360], [128, hem]], [[404, 958], [444, 1130], [470, 1400], [486, hem]], { bow: 0.05, wave: (s) => [(st.sway ?? 0) * 0.03 * s * s, 0] }), tugAt = st.tug ? R0.inv(st.tug) : null, sk = panel(R0, F, { cloth: "dress", n: 10, folds: [[0.3, 0.14, 0.08, 0.02], [0.46, 0.36, 0.08, 0.03], [0.62, 0.58, 0.07, 0.03], [0.8, 0.78, 0.26, 0.05]], inside: tugAt ? [0, 1, 2].map((i) => line([R0.T(tugAt), R0.T([tugAt[0] + 70 + 20 * i, tugAt[1] + 60 + 90 * i])], R.w, { a: 0, b: 0.7 })).join("") : "" });
+    const F = mesh(R0, [[278, 952], [228, 1110], [176, 1360], [128, hem]], [[404, 958], [444, 1130], [470, 1400], [486, hem]], { bow: 0.05, wave: (s) => [(st.sway ?? 0) * 0.03 * s * s, 0] }), tugAt = Array.isArray(st.tug) ? R0.inv(st.tug) : null, sk = panel(R0, F, { cloth: "dress", n: 10, folds: [[0.3, 0.14, 0.08, 0.02], [0.46, 0.36, 0.08, 0.03], [0.62, 0.58, 0.07, 0.03], [0.8, 0.78, 0.26, 0.05]], inside: tugAt ? [0, 1, 2].map((i) => line([R0.T(tugAt), R0.T([tugAt[0] + 70 + 20 * i, tugAt[1] + 60 + 90 * i])], R.w, { a: 0, b: 0.7 })).join("") : "" });
     const T = neck(R, [[348, 470], [340, 560], [318, 626], [400, 646], [398, 580], [424, 540]], [[346, 500], [430, 520], [402, 600], [366, 590]]) + torso(R, [[330, 602], [284, 622], [250, 668], [238, 750], [244, 850], [276, 954], [404, 958], [418, 880], [430, 780], [424, 690], [398, 632]], [[[326, 590], [362, 606], [402, 606]], [[314, 620], [360, 640], [406, 638]]], [[[262, 664], [340, 684], [418, 674]], [[246, 700], [340, 722], [426, 706]]], { n: [8, 9], sh: [-0.05, -0.04] }) + belt(R, [[275, 944], [340, 956], [406, 950]], 0.08, 0.42);
     const yk = [0, 1].map((i) => { const q = 0.14 + 0.13 * i; return q; }), a = A(R, [304, 694], { to: [wall - 21, 762], sleeve: "torn", pose: "flat", bend: 1, side: 1, ang: -84, l: [1.02, 0.86], open: [0.3, 0.06] }, { ...(st.armR ?? {}), bendMax: 80 }, "R");
     return done(R, h, "", sk + T + a.arm + a.hand, "", { R: a }, { neck: [360, 620], waist: [340, 952], chest: [360, 780], hem: [310, hem], px: { skirtBack: R0.T([222, 1130]) } }, { yk });
   },
   listen(st) {
     const w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -40), f = front(R, { hem: 440 }), wall = st.wall === undefined ? -94 : R.inv([st.wall, 0])[0];
-    const a = A(R, SR, { to: [wall + 14, 96], sleeve: "torn", pose: "flat", bend: -1, side: 1, ang: -97, l: [0.6, 0.6] }, st.armR, "R"), l = A(R, SL, { to: [66, 216], sleeve: "wool", pose: "rest", bend: -1, side: 1, l: [0.62, 0.58] }, st.armL, "L");
+    const a = A(R, SR, { to: [wall + 14, 96], sleeve: "torn", pose: "flat", bend: -1, side: 1, ang: -97, l: [0.6, 0.6] }, st.armR, "R"), l = A(R, SL, { to: [64, 270], sleeve: "wool", pose: "rest", bend: -1, side: 1 }, st.armL, "L");
     return done(R, h, "", f.skirt + f.torso + f.belt + l.hand + l.arm + a.arm + a.hand, "", { R: a, L: l });
   },
   hold(st) {
     const w = FW(st), [R, h] = setup(st, [0, 0], 100, w, 34), f = front(R, { hem: (st.hem ?? 4.6) * 100 }), up = -16 * ease(st.lift ?? 0);
-    const l = A(R, SL, { to: [72, 214], sleeve: "wool", pose: "rest", bend: -1, side: 1, l: [0.62, 0.58] }, st.armL, "L"), a = A(R, SR, { to: [54, 158 + up], by: "grip", sleeve: "torn", pose: "hold", bend: 1, side: 1, ang: -6, l: [0.86, 0.82] }, st.armR && st.armR.grip ? { ...st.armR, grip: [st.armR.grip[0], st.armR.grip[1] + up * R.s] } : st.armR, "R");
+    const l = A(R, SL, { to: [72, 268], sleeve: "wool", pose: "rest", bend: -1, side: 1 }, st.armL, "L"), a = A(R, SR, { to: [54, 158 + up], by: "grip", sleeve: "torn", pose: "hold", bend: 1, side: 1, ang: -6, l: [0.86, 0.82] }, st.armR && st.armR.grip ? { ...st.armR, grip: [st.armR.grip[0], st.armR.grip[1] + up * R.s] } : st.armR, "R");
     return done(R, h, "", f.skirt + f.torso + f.belt + l.hand + l.arm + a.hand + a.arm, "", { R: a, L: l });
   },
   crouchLift(st) {
@@ -155,7 +155,7 @@ const B = {
   slipOn(st) {
     const u = clamp(st.u ?? 0), op = 1 - ss(0.5, 0.95, u), w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), f = front(R, { hem: 470 }), c = redCoat("worn", { ...st, open: op, warps: w, tight: 0 }), o1 = ss(0.02, 0.32, u), o2 = ss(0.42, 0.92, u);
     // her left hand dives into the sleeve, comes out at the far end, then brings the front shut; the right one vanishes under the cloth and shows at the collar
-    const p = o2 > 0 ? [lerp(118, 20, o2), lerp(128, 172, o2) - 14 * Math.sin(Math.PI * o2)] : [lerp(44, 118, o1), lerp(196, 128, o1) + 22 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: o2 > 0.5 ? "hold" : "rest", bend: 1, side: o2 > 0 ? 1 : -1 }, { ...(u < 0.3 ? { size: 1 } : {}), ...(st.armL ?? {}) }, "L"), hid = u < 0.24;
+    const p = o2 > 0 ? [lerp(118, 20, o2), lerp(128, 172, o2) - 14 * Math.sin(Math.PI * o2)] : [lerp(44, 118, o1), lerp(196, 128, o1) + 22 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: "rest", bend: 1, side: 1, size: Math.max(0.3, ss(0.12, 0.3, u)) }, { to: "hold", u: o2, ...(st.armL ?? {}) }, "L"), hid = u < 0.14;
     const Rr = A(R, SR, { to: [lerp(-40, -24, o2), lerp(204, 128, o2)], sleeve: "torn", pose: "rest", bend: 1, side: 1, l: [0.62, 0.56] }, st.armR, "R"), hr = collarHand(R, c, ss(0.78, 1, u));
     return done(R, h, "", f.skirt + f.torso + f.belt + (op > 0.02 ? Rr.hand + Rr.arm : "") + c.front + (hid ? "" : L.hand) + L.arm + hr.svg + c.collar, "", { R: { ...Rr, arm: Rr.arm }, L }, { hem: [0, 420], px: { ...c.at, shR: Rr.at.shoulder, shL: L.at.shoulder } });
   },
@@ -165,7 +165,7 @@ const B = {
     return done(R, h, "", front(R).torso + c.front + hr.svg + c.collar + hr.over + L.arm + L.hand, "", { L, R: { arm: "", hand: hr.svg, at: hr.at, miss: 0 } }, { hem: [0, 420], px: { ...c.at, shL: L.at.shoulder } });
   },
   front(st) {
-    const w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), c = redCoat("worn", { ...st, tight: st.tight ?? 0.5, warps: w }), hr = collarHand(R, c, 1, 0), L = A(R, SL, { to: [76, 232], sleeve: "coat", pose: "rest", bend: -1, side: 1, l: [0.74, 0.68] }, st.armL, "L");
+    const w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), c = redCoat("worn", { ...st, tight: st.tight ?? 0.5, warps: w }), hr = collarHand(R, c, 1, 0), L = A(R, SL, { to: [78, 268], sleeve: "coat", pose: "rest", bend: -1, side: 1 }, st.armL, "L");
     return done(R, h, "", front(R).torso + c.front + hr.svg + c.collar + hr.over + L.hand + L.arm, "", { L, R: { arm: "", hand: hr.svg, at: hr.at, miss: 0 } }, { hem: [0, 420], px: { ...c.at, shL: L.at.shoulder } });
   },
   held(st) {   // key-I8 px; only her: dress, neck, the stretched arm. The coat comes from redCoat("shared")

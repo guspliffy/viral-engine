@@ -1,4 +1,4 @@
-// D2 proof sheets: node dr-gudrun-proof.mjs <sheet ...> [--out dir]   sheets: hands
+// D2 proof sheets: node dr-gudrun-proof.mjs <sheet ...> [--out dir]   sheets: hands coat gudrun-poses hug coat-motion standins viewsA viewsB (every pose in its plan view); V=PULL:0.5 ... one = one view big (tear 0.5)
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -48,10 +48,10 @@ SHEETS.big = () => { DR.mood("tender"); const n = process.env.POSE ?? "rideBack"
 export const hugShot = (mode, st = {}) => { const H = hug(mode, st), t = st.t ?? 0; return { H, svg: stack(H, { g: gudrunHead({ ...H.headG, t, seed: 1, expr: mode === "ride" ? "blissful" : "cry", wind: mode === "ride" ? 1 : -1 }), d: oval(H.headD) }) }; };
 const moonBg = (c) => `<rect width="1080" height="1920" fill="${c}"/><circle cx="575" cy="585" r="400" fill="${M.moon}"/>`;
 SHEETS.hug = () => {
-  let s = ""; const W = 1080, H = 1600, z = 0.55; [["ride", "tender", "I1", 1.22, 64, -135], ["coat", "cold", "I8", 1.026, 590 - 688 / 1.026, 437 - 705 / 1.026]].forEach(([m, mood, kn, sc, ox, oy], i) => {
+  let s = ""; const W = 1080, H = 1500, z = 0.4; [["ride", "tender", "I1", 1.22, 64, -135], ["coat", "cold", "I8", 1.026, 590 - 688 / 1.026, 437 - 705 / 1.026]].forEach(([m, mood, kn, sc, ox, oy], i) => {
     DR.mood(mood); const q = hugShot(m, { t: 0.05 }); console.log(m, Math.round(q.svg.length / 1024) + " KB, miss", (q.H.at.miss ?? 0).toFixed(1));
-    s += `<svg x="${i * 2 * W * z}" width="${W * z - 4}" height="${H * z}" viewBox="0 250 ${W} ${H}">${moonBg(M.sky2)}${q.svg}</svg><svg x="${(i * 2 + 1) * W * z}" width="${W * z - 4}" height="${H * z}" viewBox="0 250 ${W} ${H}"><image href="${key(kn)}" x="${-ox * sc}" y="${-oy * sc}" width="${1080 * sc}" height="${1920 * sc}"/></svg>`; });
-  return [4 * W * z, H * z, s];
+    s += `<svg y="${i * H * z}" width="${W * z - 4}" height="${H * z - 4}" viewBox="0 250 ${W} ${H}">${moonBg(M.sky2)}${q.svg}</svg><svg x="${W * z}" y="${i * H * z}" width="${W * z - 4}" height="${H * z - 4}" viewBox="0 250 ${W} ${H}"><image href="${key(kn)}" x="${-ox * sc}" y="${-oy * sc}" width="${1080 * sc}" height="${1920 * sc}"/></svg>`; });
+  return [2 * W * z, 2 * H * z, s];
 };
 SHEETS.standins = () => { DR.mood("cold"); const V = DP.VIEWS; return grid(STANDINS.map((p) => { const k = { lift: 42, door: 48, dragged: 46, ride: 60, heldBehind: 70 }[p] ?? 70, b = standIn(p, { x: p === "dragged" ? 200 : 150, y: 60, k }), o = oval(b.at.headAt), a = b.at, c = p === "door" ? redCoat("overArm", { a: a.coatA, b: a.coatB, k: k * 0.95 }) : null; return [p, o.back + b.back + b.front + (c ? c.back + c.front : "") + (b.farHand ?? "") + (b.arm ?? "") + (b.hand ?? "") + o.front + b.hands]; }), 4, 300, 330); };
 // every pose standing in its own view of the plan, with the stand-in: what the scenes get
@@ -92,9 +92,16 @@ SHEETS["coat-motion"] = () => {   // 12 fps, 10 cells: every move in its own sca
   return [10 * w, rows.length * h, rows.map(([lab, f], r) => Array.from({ length: 10 }, (_, i) => cell(i * w, r * h, w, h, f(0.3 + i / 12, i), i ? "" : lab)).join("")).join("")];
 };
 export const page = ([w, h, body], bg = "#20285f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
+// the same moves as a small board, for limbgate and headcheck: node tools/svg2d/limbgate.mjs <this file>
+const e01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const MV = [["hugRide", 1.5, (t) => hugShot("ride", { t }).svg], ["hugCoat", 2, (t) => hugShot("coat", { t, drag: e01(t, 0.8, 2) }).svg], ["pair", 1.2, () => VIEWSHOTS.PAIR()], ["porch", 1.2, () => VIEWSHOTS.PORCH()], ["pull", 2, (t) => VIEWSHOTS.PULL(e01(t, 0.8, 1.7), t)],
+  ["fall", 1.2, (t) => gp("fallBack", "DRAG", { x: 560, t, u: e01(t, 0.1, 1.0) }, { expr: "fear" }).svg], ["mound", 1.5, (t) => gp("ground", "MOUND", { t }, { expr: "breathless" }).svg], ["two", 1.2, (t) => gp("kneelSide", "TWO", { t }, { expr: "broken" }).svg], ["bolt", 1.2, () => VIEWSHOTS.ROOMbolt()], ["split", 1.2, () => VIEWSHOTS.SPLIT()], ["ears", 1.2, () => VIEWSHOTS.EARS()],
+  ["hold", 1.2, (t) => gp("hold", "BOLT", { t, lift: e01(t, 0.4, 0.8) }, { expr: "torn" }).svg], ["lift", 1.2, () => VIEWSHOTS.STEPlift()], ["slip", 2, (t) => gp("slipOn", "WEAR", { t, u: e01(t, 0.1, 1.8) }, { expr: "closedSad" }).svg], ["tug", 1.6, (t) => gp("tug", "WEAR", { t, tight: t / 1.6, tug: 0.5 - 0.5 * Math.cos(t * 7) }, { expr: "strain" }).svg], ["wear", 1.2, () => VIEWSHOTS.WEAR()]];
+export const TIMELINE = []; { let a = 0; for (const [id, dur] of MV) { TIMELINE.push({ id, at: a, end: a + dur }); a += dur; } }
+export const draw = (T) => { const i = Math.max(0, TIMELINE.findLastIndex((s) => T >= s.at - 1e-9)); DR.resetIds(); DR.mood("cold"); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920"><rect width="1080" height="1920" fill="${M.sky2}"/>${MV[i][2](T - TIMELINE[i].at)}</svg>`; };
 if (process.argv[1]?.endsWith("dr-gudrun-proof.mjs")) {
   const { chromium } = createRequire("/opt/node-tools/node_modules/playwright/")("/opt/node-tools/node_modules/playwright"), av = process.argv.slice(2), oi = av.indexOf("--out"), out = oi >= 0 ? av.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/dark-river/sheets"; mkdirSync(out, { recursive: true });
   const b = await chromium.launch();
-  for (const n of av) { DR.resetIds(); const S = SHEETS[n](), p = await b.newPage({ viewport: { width: Math.ceil(S[0]), height: Math.ceil(S[1]) } }), svg = page(S); await p.setContent(`<body style="margin:0">${svg}`); await p.screenshot({ path: `${out}/${n}.jpg`, type: "jpeg", quality: 86 }); await p.close(); console.log(n, S[0], S[1], Math.round(svg.length / 1024) + " KB"); }
+  for (const n of av) { DR.resetIds(); const S = SHEETS[n](), p = await b.newPage({ viewport: { width: Math.ceil(S[0]), height: Math.ceil(S[1]) }, deviceScaleFactor: Math.min(1, 1200 / Math.max(S[0], S[1])) }), svg = page(S); await p.setContent(`<body style="margin:0">${svg}`); await p.screenshot({ path: `${out}/${n}.jpg`, type: "jpeg", quality: 86 }); await p.close(); console.log(n, S[0], S[1], Math.round(svg.length / 1024) + " KB"); }
   await b.close();
 }

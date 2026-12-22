@@ -76,7 +76,7 @@ const SI = {
   },
   heldBehind(st) {   // key-I8 px, moved to the plan's head place
     const W = st.warps ?? [], R = rig(st, [290, 520], 243.7, [chestW(270, 760, 120, 243, st), ...W]), R0 = rig(st, [290, 520], 243.7, W), sq = st.squeeze ?? 0, T = [[236, 610], [184, 660], [150, 740], [150, 830], [190, 900], [300, 940], [400, 900], [430, 800], [440, 700], [420, 650], [370, 626]];
-    const wr = R0.T([436 + 8 * sq, 962 - 6 * sq]), near = DH.limb(R0.T([306, 892]), wr, { k: R.k, lw: R.w, sleeve: "black", skin: "d", pose: "grip", bend: 1, side: 1, ang: 14 + (st.rollDeg ?? 0), l: [0.34, 0.34], owner: "deacon.R", edge: true }), wf = R0.T([580 - 6 * sq, 1006]), far = DH.hand("flat", { x: wf[0], y: wf[1], ang: -88 + (st.rollDeg ?? 0), k: R.k, side: 1, skin: "d", owner: "deacon.L", cover: "his far arm comes round behind her" });
+    const wr = R0.T([436 + 3 * sq, 962 - 2 * sq]), near = DH.limb(R0.T([306, 892]), wr, { k: R.k, lw: R.w, sleeve: "black", skin: "d", pose: "grip", bend: 1, side: 1, ang: 14 + (st.rollDeg ?? 0), l: [0.34, 0.34], owner: "deacon.R", edge: true }), wf = R0.T([580 - 3 * sq, 1006]), far = DH.hand("flat", { x: wf[0], y: wf[1], ang: -88 + (st.rollDeg ?? 0), k: R.k, side: 1, skin: "d", owner: "deacon.L", cover: "his far arm comes round behind her" });
     return { back: "", front: dark(R, T) + dark(R, [[250, 580], [236, 640], [290, 672], [372, 660], [372, 600], [320, 620]]), arm: near.arm, hand: near.hand, farHand: far.svg, hands: "", at: { dNeck: R.T([310, 622]), dShN: R.T([190, 700]), dShF: R.T([420, 700]), dWaist: R.T([300, 900]), dBack: R.T([160, 800]), dWrist: near.at.wrist, dWristF: wf, handN: near.at, handF: far.at, headAt: head(R, [290, 520], 82), miss: near.miss } };
   },
 };
