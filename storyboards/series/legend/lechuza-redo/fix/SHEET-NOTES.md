@@ -1,2 +1,4 @@
 # The director's notes on the design sheets (scene writers read this; small ones are fixed where the shot needs them)
 - **House inside:** good, take as it is. LP numbers of the inside views MOVED (WIN moon + leaves, TILES, BOLT, DEEP, HOME bar y 520, SLIT): read LP again, never an old number. In DEEP and TILES scale Nico with `H.k(y)`. SLIT: pass `eye` = Luz's real eye. HOME is bright: people need a rim or a darker wall pool behind the heads.
+- **Yard and lane:** good, take as it is. LP rows of WALL, FRONT (Luz, Grandma k 128, whole figures), SHEETS (Nico k 232), FAR (Grandma k 88), ACROSS moved: read LP. WALL: shot 16 `sheetEdge: 340`, 18b default. Animate `gust`, never `wind`. Dark ones (FLY3, WALLTOP, ACROSS unlit): give HER a moon rim there, no lighter sky. LCLOSE is bright: Luz's face needs its shadow side and ink. FEATH's feathers come from owl2 (coat), the set is only the ground tone.
+- `LZ.grain` alone is 69 KB per frame: count it.
