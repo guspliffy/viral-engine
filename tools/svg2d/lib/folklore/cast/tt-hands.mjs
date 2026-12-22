@@ -165,7 +165,7 @@ export function arm(o) {
     const id = TT.uid("a"), ds = list.map((L) => path(turnOf(L))).join(""), sh = 0.034 * k * q, g = `<use href="#${id}s"/>`;
     return `<defs><path id="${id}s" d="${ds}"/></defs><use href="#${id}s" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/><clipPath id="${id}">${g}</clipPath><g clip-path="url(#${id})">${g.replace("/>", ` fill="${shade}"/>`)}<g fill="${fill}" stroke="${fill}" stroke-width="${f1(w * 0.9)}" transform="translate(${f1(sh * lt * 1.1)} ${f1(-sh * 1.1)})">${g}</g>${inside}</g>`;
   };
-  const turn = Math.abs(((fdir - udir) / D + 540) % 360 - 180), crease = (r) => { if (turn < 25) return ""; const m = [Math.cos(fdir) - Math.cos(udir), Math.sin(fdir) - Math.sin(udir)], l = Math.hypot(m[0], m[1]) || 1, z = clamp((turn - 25) / 30), p = [El[0] + m[0] / l * r * k, El[1] + m[1] / l * r * k]; return taperLine([p, l2(p, El, 0.5), [El[0] - f[0] * 0.05 * k, El[1] - f[1] * 0.05 * k]], w * 0.8 * z, { a: 0, b: 0.7 }); };
+  const turn = Math.abs(((fdir - udir) / D + 540) % 360 - 180), crease = (r) => { if (turn < 25) return ""; const m = [Math.cos(fdir) - Math.cos(udir), Math.sin(fdir) - Math.sin(udir)], l = Math.hypot(m[0], m[1]) || 1, z = clamp((turn - 25) / 30) * (1 - 0.85 * cl), p = [El[0] + m[0] / l * r * k, El[1] + m[1] / l * r * k]; return taperLine([p, l2(p, El, 0.5), [El[0] - f[0] * 0.05 * k, El[1] - f[1] * 0.05 * k]], w * 0.8 * z, { a: 0, b: 0.7 }); };
   let s = "";
   if (bareArm) s = join([...(o.part === "fore" ? [] : [seg(S, El, [0.13, 0.13, 0.12], { root: true })]), seg(El, W, WID.F, { root: true })], skn.f, skn.s) + crease(0.12);
   else {
