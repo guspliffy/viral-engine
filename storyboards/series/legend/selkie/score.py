@@ -270,10 +270,11 @@ def sing(src, notes, own=.3, scoop=-1.6, glide=.13, shift=0.):
         return m + (scoop * np.exp(-t / .07) if k == 0 else 0)
     o = np.zeros(int((D + .1) * SR)); wn = np.zeros(len(o)); t = 0.
     while t < D:
-        st = a + (b - a) * t / D; i = int(np.argmin(abs(ep - st * SR))); fs = float(f(ep[i] / SR)); m = tgt(t) + own * 12 * np.log2(fs / med) * (1 if len(ms) == 1 else .6) + shift; ft = 440 * 2 ** ((m - 69) / 12); h = int(min(SR / fs, SR / ft * 1.25) * 1.); lo = ep[i] - h; hi = ep[i] + h; c = int(t * SR)
+        st = a + (b - a) * t / D; i = int(np.argmin(abs(ep - st * SR))); fs = float(f(ep[i] / SR)); m = tgt(t) + own * 12 * np.log2(fs / med) * (.4 if len(ms) == 1 else .6) + shift; ft = 440 * 2 ** ((m - 69) / 12); h = int(min(SR / fs, SR / ft * 1.25) * 1.); lo = ep[i] - h; hi = ep[i] + h; c = int(t * SR)
         if lo >= 0 and hi < len(x) and c - h >= 0 and c + h < len(o): w = .5 + .5 * np.cos(np.pi * np.arange(-h, h) / h); o[c-h:c+h] += x[lo:hi] * w; wn[c-h:c+h] += w
         t += 1 / ft
-    o /= np.maximum(wn, .35); g = np.interp(np.arange(len(o)) / SR, [0, .05, D - .12, D], [0, 1, 1, 0]); return o * g
+    o /= np.maximum(wn, .35); w = int(.09 * SR); v = np.sqrt(np.convolve(o ** 2, np.hanning(w) / np.hanning(w).sum(), "same")); o *= (np.maximum(v, .12 * v.max()) / v.max()) ** -.6      # the gusts of the open beach in it are evened out by 60 %
+    g = np.interp(np.arange(len(o)) / SR, [0, .05, D - .12, D], [0, 1, 1, 0]); return o * g
 CALL = lambda b: [(B4, 2 * b), (A4, b), (FS, 2 * b), (D4, 1.6 * b)]
 OUTSIDE = [(80, -20), (250, 0), (900, 0), (1800, -5), (4000, -16), (9000, -30)]      # over the water, through a stone wall and one pane
 def norm(y): k = int(.06 * SR); return y / np.sqrt(np.convolve(y ** 2, np.ones(k) / k, "same").max())
