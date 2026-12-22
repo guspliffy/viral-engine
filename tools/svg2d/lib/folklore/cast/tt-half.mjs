@@ -24,7 +24,7 @@
 //     side    far arm round Mika lies in b.back (Mika after it). Ankle: near: { hand: false, wr } + grip({ ...ankle }, { who: "hana", stage: 3, wrist: b.at.wristL }); order in tt-half-proof.mjs VIEW.wall
 // --- THE SHEET. Never a skirt, never a leg: straight edges, eyelets, squares, bare floor
 //   sheet(state, st) -> { svg, at: { end, corner, eyelets } }      st.from = the belt's middle [x, y], k, w (half width hh), t
-//     "hang"   floor (y), sway deg or (t) => deg, corner -1 | 1 (which side is on the floor and trails, trail .95 hh), edge 0..1 (seen from its thin side), behind: "<svg>" (what shows through, screen px). CUT: from: [belt.x + 22, belt.y - 6], w: .27, corner: 1
+//     "hang"   floor (y), sway deg or (t) => deg, free .4 (hh between its torn end and the floor: nothing under her), corner -1 | 1 (which side hangs lower), edge 0..1 (seen from its thin side), behind: "<svg>" (what shows through, screen px). CUT: from: [belt.x + 22, belt.y - 6], w: .27, corner: 1
 //     "flat"   to: [x, y] far end, floor (y where it reaches the ground), fold (x), wide / wide2 (half depth px), snow 0..1
 //     "slide"  from = the slit, gap (half width px), u 0..1, len hh, side -1 | 1 (12, 19, 28: 6 px a frame at most; run u backwards for 28)
 //     "drag"   over: [x, y] on the edge (one hard fold), to: the end
