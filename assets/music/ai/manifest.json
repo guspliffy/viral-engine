@@ -17572,6 +17572,182 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "s2-l-pluck",
+   "kind": "music",
+   "files": [
+    "s2-l-pluck/s2-l-pluck-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 16.4,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", harp and dulcimer, the tune alone, one string slipping flat"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-strings",
+   "kind": "music",
+   "files": [
+    "s2-l-strings/s2-l-strings-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 14.08,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", warm strings under and with the tune"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-flute",
+   "kind": "music",
+   "files": [
+    "s2-l-flute/s2-l-flute-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 12.613,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", flute with the tune, clarinet and horn below"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-bells",
+   "kind": "music",
+   "files": [
+    "s2-l-bells/s2-l-bells-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 7.53,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", celesta and glockenspiel like a little clockwork"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-tutti",
+   "kind": "music",
+   "files": [
+    "s2-l-tutti/s2-l-tutti-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 3.81,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the whole orchestra: strings, winds, horn, harp, bells, timpani"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-wrong",
+   "kind": "music",
+   "files": [
+    "s2-l-wrong/s2-l-wrong-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "dread",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 19.55,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", cello and double bass a semitone too high under everything"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-real",
+   "kind": "music",
+   "files": [
+    "s2-l-real/s2-l-real-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 12.136,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the same tune in tune: harp, then flute and strings, thinning to one violin note"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-coda",
+   "kind": "music",
+   "files": [
+    "s2-l-coda/s2-l-coda-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "dread",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 3.68,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the wrong low string again, three plucked notes of the tune, the last one wrong"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
   }
  ]
 }
