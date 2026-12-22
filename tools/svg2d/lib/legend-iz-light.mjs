@@ -43,11 +43,11 @@ export function blue({ faces = [], a = 1, t = 0, dust = 1 } = {}) {
   const id = uid("b"), pale = mix(M.rockLit, M.slabLit, 0.6);
   let back = `<radialGradient id="${id}">${stops(pale, (u) => (1 - sm(u)) ** 1.15)}</radialGradient>`;
   faces.forEach(([x, y, r], i) => {
-    back += `<g opacity="${O(0.72 * a)}"><path d="${blob(x, y, r * 2.05, r * 2.15, 5 + i * 9, t, 13, 0.05)}" fill="url(#${id})"/></g>`;
+    back += `<g opacity="${O(0.7 * a)}"><path d="${blob(x, y, r * 1.7, r * 1.8, 5 + i * 9, t, 13, 0.05)}" fill="url(#${id})"/></g>`;
     let d = ""; for (let q = 0; q < 5; q++) { const an = -2.7 + 0.62 * q + 0.25 * hash(q + i * 7), rr = r * (1.28 + 0.2 * hash(q * 3 + i)), w = 0.13 + 0.16 * hash(q * 5 + i); d += `M${R(x + Math.cos(an - w) * rr)},${R(y + Math.sin(an - w) * rr)}Q${R(x + Math.cos(an) * rr * 1.03)},${R(y + Math.sin(an) * rr * 1.03)} ${R(x + Math.cos(an + w) * rr)},${R(y + Math.sin(an + w) * rr)}`; }
     back += `<path d="${d}" fill="none" stroke="${E.rimBlue}" stroke-width="3.2" stroke-linecap="round" opacity="${O(0.34 * a)}"/>`;
   });
-  const g = uid("b"), screen = `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${stops(M.rockLit, (u) => 0.1 * a * (0.55 + 0.45 * u), 4)}</linearGradient><rect ${FULL} fill="url(#${g})" style="mix-blend-mode:screen"/>` + (dust ? motes(t, { n: 14, col: "#c4d0ff", a: 0.4 * a * dust, seed: 4 }) : "");
+  const g = uid("b"), screen = `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${stops(M.rockLit, (u) => 0.05 * a * (0.55 + 0.45 * u), 4)}</linearGradient><rect ${FULL} fill="url(#${g})" style="mix-blend-mode:screen"/>` + (dust ? motes(t, { n: 14, col: "#c4d0ff", a: 0.4 * a * dust, seed: 4 }) : "");
   return { back, screen };
 }
 export function dayFan({ from = [760, 420], to = [[60, 1700], [820, 1700]], a = 1, t = 0, w = 30 } = {}) {
