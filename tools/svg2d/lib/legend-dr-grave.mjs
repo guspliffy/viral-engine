@@ -33,14 +33,12 @@ export function scal(x0, y0, x1, y1, size, depth, seed, sign = 1) {
 }
 // one snow lump sitting on y = by: shade, body, light crest, swelling ink
 export function lump(cx, by, w, h, seed, o = {}) {
-  const N = 9, top = Array.from({ length: N }, (_, i) => { const a = Math.PI - i / (N - 1) * Math.PI, s = Math.sin(a) ** 0.75; return [cx + Math.cos(a) * w / 2 * (1 + J(seed + i * 7.3, 0.05)), by - s * h * (1 + (i && i < N - 1 ? J(seed + i * 5.9, 0.14) : 0))]; });
-  const pts = top.concat([[cx + w * 0.32, by + h * 0.1], [cx, by + h * 0.14], [cx - w * 0.32, by + h * 0.1]]), d = smoothPath(pts, true, 0.5);
-  const id = uid("lp"), sh = (dx, dy, sx = 1, sy = 1) => smoothPath(pts.map((p) => [cx + (p[0] - cx) * sx + dx, by + (p[1] - by) * sy + dy]), true, 0.5);
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.shade ?? M.snowS}"/><g clip-path="url(#${id})"><path d="${sh(-w * 0.03, -h * 0.1, 1, 0.9)}" fill="${o.fill ?? M.snow}"/>`;
-  s += `<path d="${sh(-w * 0.1, -h * 0.17, 0.62, 0.62)}" fill="${o.light ?? M.snowL}"/>`;
-  if (o.dark) s += `<path d="${blob(cx + w * 0.3, by - h * 0.12, w * 0.2, h * 0.2, seed + 3, 0.2, 9)}" fill="${o.dark}" opacity=".35"/>`;
-  s += `</g>`;
-  if (o.ink !== 0) s += o.inkA ? `<g opacity="${o.inkA}">${ink(d, o.ink ?? 4, seed, 0.3)}</g>` : ink(d, o.ink ?? 4, seed, 0.3);
+  const N = 7, top = Array.from({ length: N }, (_, i) => { const a = Math.PI - i / (N - 1) * Math.PI, s = Math.sin(a) ** 0.75; return [cx + Math.cos(a) * w / 2 * (1 + J(seed + i * 7.3, 0.05)), by - s * h * (1 + (i && i < N - 1 ? J(seed + i * 5.9, 0.14) : 0))]; });
+  const pts = top.concat([[cx + w * 0.3, by + h * 0.12], [cx - w * 0.3, by + h * 0.12]]), d = smoothPath(pts, true, 0.5);
+  const sh = (dx, dy, sx = 1, sy = 1) => smoothPath(pts.map((p) => [cx + (p[0] - cx) * sx + dx, by + (p[1] - by) * sy + dy]), true, 0.5);
+  let s = `<path d="${d}" fill="${o.shade ?? M.snowS}"/><path d="${sh(0, -h * 0.1, 0.97, 0.88)}" fill="${o.fill ?? M.snow}"/><path d="${sh(-w * 0.1, -h * 0.17, 0.6, 0.6)}" fill="${o.light ?? M.snowL}"/>`;
+  if (o.dark) s += `<path d="${blob(cx + w * 0.3, by - h * 0.12, w * 0.2, h * 0.2, seed + 3, 0.2, 7)}" fill="${o.dark}" opacity=".35"/>`;
+  if (o.ink !== 0) s += `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${n(o.ink ?? 4)}" stroke-linejoin="round" opacity="${o.inkA ?? 0.9}"/>`;
   return s;
 }
 // a hanging-earth / wall tone: fill + vertical streaks of the plank-dark earth (clip to a polygon first)
@@ -63,12 +61,12 @@ function pit(seed) {
   const id = uid("pw"); let s = "";
   const back = [A, B, FR, FL], left = [A, FL, CL, LF], right = [B, RF, CR, FR], floor = [FL, FR, CR, CL];
   // floor: nearly black violet, a faint lighter patch where the moon reaches
-  s += `<path d="${poly(floor)}" fill="${mix(M.earthD, M.earth, 0.5)}"/><clipPath id="${id}f"><path d="${poly(floor)}"/></clipPath><g clip-path="url(#${id}f)">${patches([141, 1632, 942, 1992], [M.earth, M.earthD, M.earthL], seed + 1, 5, 0.22)}${dabs([141, 1650, 942, 1980], 34, seed + 2, [M.earthL, M.earthD], 46, 7, 0.3)}</g>`;
+  s += `<path d="${poly(floor)}" fill="${mix(M.earthD, M.earth, 0.5)}"/><clipPath id="${id}f"><path d="${poly(floor)}"/></clipPath><g clip-path="url(#${id}f)">${patches([141, 1632, 942, 1992], [M.earth, M.earthD, M.earthL], seed + 1, 5, 0.22)}${dabs([141, 1650, 942, 1980], 14, seed + 2, [M.earthL, M.earthD], 46, 7, 0.3)}</g>`;
   // back wall
-  s += `<path d="${poly(back)}" fill="${M.earth}"/><clipPath id="${id}b"><path d="${poly(back)}"/></clipPath><g clip-path="url(#${id}b)">${streaks([237, 1486, 842, 1640], 26, seed + 3, M.earthD, 0.55, 20)}${streaks([237, 1486, 842, 1640], 12, seed + 4, M.earthL, 0.3, 14)}<rect x="230" y="1590" width="620" height="60" fill="${M.earthD}" opacity=".45"/></g>`;
+  s += `<path d="${poly(back)}" fill="${M.earth}"/><clipPath id="${id}b"><path d="${poly(back)}"/></clipPath><g clip-path="url(#${id}b)">${streaks([237, 1486, 842, 1640], 14, seed + 3, M.earthD, 0.55, 20)}${streaks([237, 1486, 842, 1640], 6, seed + 4, M.earthL, 0.3, 14)}<rect x="230" y="1590" width="620" height="60" fill="${M.earthD}" opacity=".45"/></g>`;
   // left wall (moon side, lighter) and right wall (darker)
-  s += `<path d="${poly(left)}" fill="${mix(M.earthL, M.earth, 0.3)}"/><clipPath id="${id}l"><path d="${poly(left)}"/></clipPath><g clip-path="url(#${id}l)">${streaks([20, 1486, 270, 1992], 22, seed + 5, M.earth, 0.5, 24)}${streaks([20, 1486, 270, 1992], 10, seed + 6, M.earthD, 0.4, 14)}${dabs([20, 1500, 270, 1990], 14, seed + 7, [M.earthD], 70, 5, 0.3)}</g>`;
-  s += `<path d="${poly(right)}" fill="${M.earth}"/><clipPath id="${id}r"><path d="${poly(right)}"/></clipPath><g clip-path="url(#${id}r)">${streaks([830, 1486, 1030, 1992], 22, seed + 8, M.earthD, 0.65, 24)}${streaks([830, 1486, 1030, 1992], 9, seed + 9, M.earthL, 0.22, 14)}</g>`;
+  s += `<path d="${poly(left)}" fill="${mix(M.earthL, M.earth, 0.3)}"/><clipPath id="${id}l"><path d="${poly(left)}"/></clipPath><g clip-path="url(#${id}l)">${streaks([20, 1486, 270, 1992], 10, seed + 5, M.earth, 0.5, 24)}${streaks([20, 1486, 270, 1992], 5, seed + 6, M.earthD, 0.4, 14)}</g>`;
+  s += `<path d="${poly(right)}" fill="${M.earth}"/><clipPath id="${id}r"><path d="${poly(right)}"/></clipPath><g clip-path="url(#${id}r)">${streaks([830, 1486, 1030, 1992], 10, seed + 8, M.earthD, 0.65, 24)}${streaks([830, 1486, 1030, 1992], 4, seed + 9, M.earthL, 0.22, 14)}</g>`;
   s += `<path d="${poly(back)} ${poly(left)} ${poly(right)}" fill="none" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round" opacity=".7"/>` + ink(`M${P2(A)}L${P2(FL)}L${P2(CL)}M${P2(B)}L${P2(FR)}L${P2(CR)}M${P2(FL)}L${P2(FR)}`, 5, seed, 0.3);
   // two stones in the walls, roots from the rim
   const stone = (cx, cy, rx, ry, sd) => `<path d="${blob(cx, cy, rx, ry, sd, 0.14, 10)}" fill="${M.tarL}"/><path d="${blob(cx - rx * 0.2, cy - ry * 0.25, rx * 0.6, ry * 0.5, sd + 2, 0.15, 9)}" fill="${M.birchL}" opacity=".55"/>` + ink(blob(cx, cy, rx, ry, sd, 0.14, 10), 3.4, sd, 0.3);
@@ -97,7 +95,7 @@ function rim(seed, o = {}) {
   band(B, RF, 1, seed + 3, 40, 14);
   // heaps along the three lips: chains of overlapping drifts so the rim is lumpy, not a ruler
   const chain = (p0, p1, k, sd, w, h, off) => { for (let i = 0; i <= k; i++) { const q = i / k, x = lerp(p0[0], p1[0], q) + off[0] + J(sd + i, 10), y = lerp(p0[1], p1[1], q) + off[1] + J(sd + i * 3, 6); s += lump(x, y, w * (0.7 + 0.6 * hash(sd + i * 5)), h * (0.7 + 0.7 * hash(sd + i * 7)), sd + i * 11, { inkA: 0.85 }); } };
-  chain([150, 1470], [930, 1470], 9, seed + 20, 150, 36, [0, 0]);
+  chain([150, 1470], [930, 1470], 6, seed + 20, 150, 36, [0, 0]);
   chain(A, LF, 3, seed + 30, 110, 40, [-46, 4]); chain(B, RF, 3, seed + 40, 120, 42, [48, 4]);
   s += lump(78, 1800, 170, 70, seed + 4) + lump(992, 1790, 190, 80, seed + 5) + lump(1040, 1630, 140, 60, seed + 7);
   return s;

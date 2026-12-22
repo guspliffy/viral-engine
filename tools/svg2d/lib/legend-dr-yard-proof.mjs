@@ -4,6 +4,7 @@
 //   node tools/svg2d/lib/legend-dr-yard-proof.mjs key     out.jpg            PORCH beside key-I4 (moved 140 px down) and LAST beside key-I8, same size
 //   node tools/svg2d/lib/legend-dr-yard-proof.mjs strip   out.jpg [view]     6 cells at 6 fps of the view that moves most (default BELL)
 //   node tools/svg2d/lib/legend-dr-yard-proof.mjs view    out.jpg VIEW [t]   one view, full size (scaled to 1/2)
+//   node tools/svg2d/lib/legend-dr-yard-proof.mjs multi   out.jpg V1 V2 [V3 V4]   up to 4 views at 296 px (a view may be NAME:{json st})
 //   node tools/svg2d/lib/legend-dr-yard-proof.mjs size                       svg bytes per view
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
@@ -34,6 +35,8 @@ if (mode === "grave") {
   await shot(cells, 3, 396, 704, out);
 } else if (mode === "sheet") {
   await shot(Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard").map((k) => frame(k, 1.3)), 5, 224, 398, out);
+} else if (mode === "multi") {
+  await shot([arg, arg2, ...process.argv.slice(6)].filter(Boolean).slice(0, 4).map((k) => frame(k.split(":")[0], 1.3, JSON.parse(k.includes(":") ? k.slice(k.indexOf(":") + 1) : "{}"), true)), 4, 296, 527, out);
 } else if (mode === "view") {
   await shot([frame(arg, Number(arg2 ?? 1.3))], 1, 810, 1440, out);
 } else if (mode === "key") {
@@ -43,5 +46,5 @@ if (mode === "grave") {
 } else if (mode === "strip") {
   const v = arg ?? "BELL"; await shot(Array.from({ length: 6 }, (_, i) => frame(v, 0.2 + i / 6, {}, false)), 6, 196, 348, out);
 } else if (mode === "size") {
-  for (const k of Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard").concat("MUTE")) { const s = frame(k, 1.3, {}, false); console.log(k.padEnd(7), Math.round(s.length / 1024), "KB"); }
+  for (const k of Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard")) { DR.resetIds(); DR.mood("cold"); const Y = yard(k, 1.3, VIEW_ST[k] ?? {}), raw = (Y.back + (Y.mid ?? "") + Y.front + (Y.over ?? "")), cp = DR.compact(raw); console.log(k.padEnd(7), Math.round(raw.length / 1024), "KB raw", Math.round(cp.length / 1024), "KB compact"); }
 }
