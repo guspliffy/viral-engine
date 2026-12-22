@@ -71,12 +71,12 @@ const V36b = { C: [782, 34, 120], yaw: 145, pitch: 8, F: 1000, cx: 540, cy: 1000
 const V36c = { C: [782, 34, 116], yaw: 149, pitch: 8, F: 1420, cx: 540, cy: 960, cut: ["closet"] };
 const JD = K.june("dark", { white: 1 }), AJ = actor(JD, { dir: -1 });
 // June: relief until 96.0, then her eyes stop on the blanket (96.6), the hand (97.1), the face (97.8): [time it lands, nod, head yaw, look]
-const STOPS = [[95.8, 5, 4, 0], [96.5, 16, 8, 0.8], [97.1, 28, 14, 0.55], [97.8, 9, 24, 0.95]];
+const STOPS = [[95.8, 5, 4, 0], [96.5, 16, 8, 0.8], [97.1, 22, 14, 0.55], [97.8, 9, 24, 0.95]];
 const gaze = (t) => { let q = STOPS[0].slice(1); for (let i = 1; i < STOPS.length; i++) { const [tl, ...b] = STOPS[i], u = sm((t - (tl - 0.3)) / 0.3); q = q.map((v, n) => lerp(v, b[n], u)); } return q; };
 const pill = (a, b, r) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, f = (q) => q.map((e) => e.toFixed(1)).join(","); return `M${f([a[0] - uy * r, a[1] + ux * r])}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${f([a[0] + uy * r, a[1] - ux * r])}L${f([b[0] + uy * r, b[1] - ux * r])}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${f([b[0] - uy * r, b[1] + ux * r])}Z`; };
 function draw36(t, x) {
   const cue = x.TIM.cues;
-  const v = t < 96 ? V36a : t < 97.1 ? BW.lerpView(V36a, V36b, sm((t - 96) / 1.1)) : t < 97.8 ? V36b : BW.lerpView(V36b, V36c, sm((t - 97.8) / (cue.black[0] - 97.8)));
+  const v = t < 96 ? V36a : t < 97.2 ? BW.lerpView(V36a, V36b, sm((t - 96) / 1.2)) : t < 97.8 ? V36b : BW.lerpView(V36b, V36c, sm((t - 97.8) / (cue.black[0] - 97.8)));
   LB.mood("dark");
   const cam = BW.camera(v), P = (p) => { const z = cam.project(p); return [z.x, z.y]; }, grip = P(GP);
   const Aj = K.put(v, "june", [734, 84], 320), Ag = K.put(v, "girl", GIRL36, 335, 0, -38);
@@ -90,7 +90,7 @@ function draw36(t, x) {
   const jSvg = K.drawLayered(JD, pose, jAt), pj = BP.ptsOf(JD, pose, jAt);
   const tUp = cue.girl_eyes_up[0], light = sm((t - 96) / 0.6);
   const gs = BE.lookUp36(t, { t0: tUp, f: 24, dimFrom: 0.75, dimTo: 0, dimHand: 0, blinkAt: 6, hand: "R", grip, yaw: Ag.yaw, up: -18 });
-  gs.st.nod = lerp(46, -18, sm((t - tUp) / 0.8)); gs.st.snow = 1;   // face down (hair over the eyes) until 97.8
+  gs.st.nod = lerp(42, -18, sm((t - tUp) / 0.95)); gs.st.snow = 1;   // face down (hair over the eyes) until 97.8
   gs.st.frost = 0.8 * light; const tk = x.talk("L28", t); if (tk > 0.02) { gs.st.face = "talk"; gs.st.talk = tk; }
   LB.mood(["lamp", "dark", lerp(1, 0.12, sm((t - 96) / 1.1))]);        // the moon finds her: the red blanket gets its colour, her face goes pale
   const gD = BE.drawBek("girl", gs.st, { ...Ag, yaw: gs.yaw, ...(t >= 97.8 ? { only: "bust" } : {}) });
