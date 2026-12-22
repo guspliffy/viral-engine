@@ -19,8 +19,9 @@
 // Rock moves only by wet shine, roots, drops, mist. Pure functions of (t, numbers). 40-190 KB per view.
 import * as IZ from "./legend-iz-look.mjs";
 import * as IP from "./legend-iz-plan.mjs";
-import { mist } from "./folklore/finish.mjs";
+import { mist as mist0 } from "./folklore/finish.mjs";
 const { M, E, hash, mix, clamp, lerp, uid } = IZ;
+const mist = (t, o) => { const g = mist0(t, o), old = g.match(/id="([^"]+)"/)[1], id = uid("m"); return g.replaceAll(`"${old}"`, `"${id}"`).replaceAll(`#${old})`, `#${id})`); };      // finish.mjs counts its ids over the whole run; here they start again every frame
 const R = (v) => Math.round(v), R1 = (v) => Math.round(v * 10) / 10, O = (v) => Math.round(v * 100) / 100, j = (s, a = 1) => (hash(s) * 2 - 1) * a, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const FRAME = "M-80,-80H1160V2000H-80Z";
 const fill = (d, f, a = 1, x = "") => (d ? `<path d="${d}" fill="${f}"${a < 1 ? ` opacity="${O(a)}"` : ""}${x}/>` : "");
@@ -54,7 +55,7 @@ function ridge(pts, close, o = {}) {
   if (marks) for (let i = 0; i < N - 1; i++) if (hash(seed + i * 13) < 0.62 * marks) { const m = norm(i), u = 0.25 + 0.5 * hash(seed + i * 17), x = lerp(pts[i][0], pts[i + 1][0], u), y = lerp(pts[i][1], pts[i + 1][1], u), q = lip * (1.7 + 1.6 * hash(seed + i * 19)); s += hatch(x + m[0] * q, y + m[1] * q, Math.atan2(m[1], m[0]), lip * 1.15, seed + i * 23, M.rockDD, 0.55); }
   s += line(e, INK(), ink) + line(e, INK(), ink * 1.75, 0.6, ` stroke-dasharray="${[0, 1, 2, 3].map((q) => R(16 + 70 * hash(seed * 7 + q))).join(" ")}"`);
   if (rim) s += line(e, E.rimBlue, 3, rim, ` transform="translate(${R1(-norm(md)[0] * 5)} ${R1(-norm(md)[1] * 5)})" stroke-dasharray="${R(90 + 120 * hash(seed + 8))} ${R(40 + 60 * hash(seed + 9))}"`);
-  if (wet) { const w = off(lip * 0.45, 60); s += line(cut(w, seed, belly, false), mix(lit, "#ffffff", 0.5), 3.4, 0.55 * wet, ` stroke-dasharray="46 118 14 260" stroke-dashoffset="${R1(-t * 7 - seed * 31)}"`); }
+  if (wet) { const w = off(lip * 0.45, 60); s += line(cut(w, seed, belly, false), mix(lit, E.white, 0.5), 3.4, 0.55 * wet, ` stroke-dasharray="46 118 14 260" stroke-dashoffset="${R1(-t * 7 - seed * 31)}"`); }
   return s;
 }
 function hatch(x, y, a, L, seed, col, al = 0.6) {
@@ -85,7 +86,7 @@ function ring(o) {
   if (o.ribs) { let q = ""; o.ribs.forEach(([y, sl, th], i) => { q += ribbon(540, y, sl, th, seed + 77 + i * 7, o.rc ? [...o.rc, tone] : [w(mix(tone, lit, 0.42), 0.35), w(mix(tone, lit, 0.8), 0.5), tone]); }); s += clipTo(FRAME + e, q, ' clip-rule="evenodd"'); }
   if (marks) p.forEach(([x, y, a], i) => { if (hash(seed + i * 13) < 0.5 * marks) { const q = lip * (1.6 + 2 * hash(seed + i * 19)); const X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q; if (X > -60 && X < 1140 && Y > -60 && Y < 1980) s += hash(seed + i * 29) < 0.72 ? hatch(X, Y, a, lip * 1.25, seed + i * 23, M.rockDD, 0.55) : crack(X, Y, a, lip * 4.2, seed + i, 3, M.rockDD); } });
   s += line(e, INK(), ink) + line(e, INK(), ink * 1.75, 0.6, ` stroke-dasharray="${[0, 1, 2, 3].map((q) => R(16 + 70 * hash(seed * 7 + q))).join(" ")}"`);
-  if (wet) s += line(cut(off(lip * 0.5, 60), seed, belly), mix(lit, "#ffffff", 0.5), 3.4, 0.5 * wet, ` stroke-dasharray="52 170 16 330" stroke-dashoffset="${R1(-t * 7 - seed * 31)}"`);
+  if (wet) s += line(cut(off(lip * 0.5, 60), seed, belly), mix(lit, E.white, 0.5), 3.4, 0.5 * wet, ` stroke-dasharray="52 170 16 330" stroke-dashoffset="${R1(-t * 7 - seed * 31)}"`);
   return s;
 }
 

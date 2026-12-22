@@ -14,8 +14,9 @@
 //   air(t, { y = 1560, a = 1, warm = 0 }) -> svg   mist lying low on the floor + dust; before or after the people.
 // Gradients are light only. Pure functions of (t, numbers). Under 12 KB per frame.
 import * as IZ from "./legend-iz-look.mjs";
-import { motes, mist } from "./folklore/finish.mjs";
+import { motes, mist as mist0 } from "./folklore/finish.mjs";
 const { M, E, hash, mix, clamp, lerp, uid } = IZ;
+const mist = (t, o) => { const g = mist0(t, o), old = g.match(/id="([^"]+)"/)[1], id = uid("m"); return g.replaceAll(`"${old}"`, `"${id}"`).replaceAll(`#${old})`, `#${id})`); };      // finish.mjs counts its ids over the whole run; here they start again every frame
 const R = (v) => Math.round(v * 10) / 10, O = (v) => Math.round(v * 1000) / 1000, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const FULL = `x="-80" y="-80" width="1240" height="2080"`;
 const stops = (col, f, N = 9) => Array.from({ length: N }, (_, i) => { const u = i / (N - 1); return `<stop offset="${O(u)}" stop-color="${typeof col === "function" ? col(u) : col}" stop-opacity="${O(f(u))}"/>`; }).join("");
@@ -47,7 +48,7 @@ export function blue({ faces = [], a = 1, t = 0, dust = 1 } = {}) {
     let d = ""; for (let q = 0; q < 5; q++) { const an = -2.7 + 0.62 * q + 0.25 * hash(q + i * 7), rr = r * (1.28 + 0.2 * hash(q * 3 + i)), w = 0.13 + 0.16 * hash(q * 5 + i); d += `M${R(x + Math.cos(an - w) * rr)},${R(y + Math.sin(an - w) * rr)}Q${R(x + Math.cos(an) * rr * 1.03)},${R(y + Math.sin(an) * rr * 1.03)} ${R(x + Math.cos(an + w) * rr)},${R(y + Math.sin(an + w) * rr)}`; }
     back += `<path d="${d}" fill="none" stroke="${E.rimBlue}" stroke-width="3.2" stroke-linecap="round" opacity="${O(0.34 * a)}"/>`;
   });
-  const g = uid("b"), screen = `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${stops(M.rockLit, (u) => 0.05 * a * (0.55 + 0.45 * u), 4)}</linearGradient><rect ${FULL} fill="url(#${g})" style="mix-blend-mode:screen"/>` + (dust ? motes(t, { n: 14, col: "#c4d0ff", a: 0.4 * a * dust, seed: 4 }) : "");
+  const g = uid("b"), screen = `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${stops(M.rockLit, (u) => 0.05 * a * (0.55 + 0.45 * u), 4)}</linearGradient><rect ${FULL} fill="url(#${g})" style="mix-blend-mode:screen"/>` + (dust ? motes(t, { n: 14, col: M.star, a: 0.4 * a * dust, seed: 4 }) : "");
   return { back, screen };
 }
 export function dayFan({ from = [760, 420], to = [[60, 1700], [820, 1700]], a = 1, t = 0, w = 30 } = {}) {
@@ -58,6 +59,6 @@ export function dayFan({ from = [760, 420], to = [[60, 1700], [820, 1700]], a = 
     const br = 1 + 0.02 * Math.sin(t * 0.7 + i * 2), p = (e, u) => [lerp(x + (e ? w : -w) * q, lerp(mid[0], to[e][0], q * br), u), lerp(y, lerp(mid[1], to[e][1], q), u)], j = (n) => (hash(n + i * 9) - 0.5) * 26, L = [0, 0.34, 0.67, 1].map((u, m) => { const c = p(0, u); return [c[0] + j(m) * u, c[1]]; }), Q = [1, 0.7, 0.36, 0].map((u, m) => { const c = p(1, u); return [c[0] + j(m + 5) * u, c[1]]; });
     s += `<path d="M${[...L, ...Q].map((c) => `${R(c[0])},${R(c[1])}`).join("L")}Z" fill="url(#${g})" opacity="${O(al * a)}"/>`;
   });
-  return `<g style="mix-blend-mode:screen">${s}</g>` + motes(t, { box: [Math.min(to[0][0], x - 100), y, Math.max(to[1][0], x + 60), mid[1]], n: 18, col: "#fff2d0", a: 0.6 * a, seed: 11 });
+  return `<g style="mix-blend-mode:screen">${s}</g>` + motes(t, { box: [Math.min(to[0][0], x - 100), y, Math.max(to[1][0], x + 60), mid[1]], n: 18, col: E.rimDay, a: 0.6 * a, seed: 11 });
 }
 export const air = (t, { y = 1560, a = 1, warm = 0, seed = 2 } = {}) => (a <= 0 ? "" : mist(t, { y, h: 230, n: 5, a: 0.2 * a, seed, wind: 20, col: mix(M.rockLit, E.halo, 0.55 * warm) }));
