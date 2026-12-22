@@ -123,8 +123,9 @@ export function moths({ x = 540, y = 1500, w = 500, h = 1100, u = 0.5, t = 0, n:
 export function steam({ x = 540, y = 1600, w = 500, h = 700, t = 0, a = 1, n: N = 8, seed = 5 } = {}) {
   let s = "";
   for (let i = 0; i < N; i++) { const T = 3.4 + 1.6 * hash(seed + i), v = (t / T + hash(seed + i * 3)) % 1, turn = Math.floor(t / T + hash(seed + i * 3)), sd = seed + i * 13 + turn * 7, x0 = x + jj(sd, w / 2), top = y - h * v, ln = h * (0.16 + 0.3 * v), fade = Math.min(1, v * 5) * (1 - v) ** 1.1; let d = "", e = "";
-    for (let q = 0; q <= 6; q++) { const g = q / 6, yy = top + ln * g, R = (1 - 0.78 * g) * (20 + 74 * v) * (0.8 + 0.4 * hash(sd + q)); const cx = x0 + Math.sin(g * 2.7 + v * 4 + i) * (22 + 60 * v) * (1 - g * 0.6) + jj(sd + 2, 70) * v; d += oval(cx, yy, R, R * 0.86, sd + q, 8); if (q < 5) e += oval(cx, yy, R * 0.62, R * 0.52, sd + q + 9, 7); }
-    s += F(d, mix(M.chromeL, M.night2, 0.2), 0.34 * fade * a) + G(`translate(${r1(-6 - 12 * v)} ${r1(-4 - 8 * v)})`, F(e, M.chromeL, 0.32 * fade * a)); }
+    const RR = (22 + 40 * v) * (0.75 + 0.5 * hash(sd + 1)), ln2 = ln * 1.7, X = (g) => x0 + Math.sin(g * 6.4 + v * 3 + i) * (14 + 40 * v) * (0.35 + 0.65 * (1 - g)) + jj(sd + 2, 90) * v * (1 - g), rd = (str) => str.replace(/\d+\.\d+/g, (m) => r1(+m)), rib = (k, dx, a, b) => rd(SY.taper(Array.from({ length: 9 }, (_, q) => { const g = lerp(a, b, q / 8); return [X(g) + dx, top + ln2 * g]; }), 3, 2, RR * 2.1 * k, sd));
+    d = rib(1, 0, 0, 1); e = rib(0.4, -RR * 0.3, 0.12, 0.62);
+    s += F(d, mix(M.chromeL, M.night2, 0.2), 0.34 * fade * a) + F(e, M.chromeL, 0.26 * fade * a); }
   return { svg: s, at: {} };
 }
 export function mothSpots(t = 0, { a = 0.5, n: N = 9, seed = 4, col } = {}) {

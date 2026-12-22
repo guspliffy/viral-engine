@@ -19,7 +19,7 @@
 //        ASH: ash ringDrop (let it go here) ringRest lid (its lip, for a finger)     SIDE: sill     FRONT: seatHer doorEdge     an unknown name throws with the list.
 //   SC.rimFrom(view, who, o) -> { side, col, a }: the ONE rim for a person's head / body (amber from the dial while it lives, else the moon).     SC.LOVED = what lies where.
 //   Light for the whole frame: SX.mothSpots(t) (25, 26) SX.dawnWash(u) (28) sit after R.light.
-// Deterministic: seeds and t only. 90-190 KB per view.
+// Deterministic: seeds and t only. 20-185 KB per view (BACK the heaviest).
 import * as SY from "./legend-say-look.mjs";
 import * as SP from "./legend-say-plan.mjs";
 import * as SX from "./legend-say-props.mjs";
@@ -134,10 +134,10 @@ const VIEWS = {
   BACK(X) {
     const { V, o } = X; X.out = SR.outside(outV(X), X.t, outO(X, [-40, 1120, 1130])) + mist(o.fog * 0.7);
     X.glassPts.windscreen = [[-60, 214], [250, 180], [540, 168], [830, 180], [1140, 214], [1140, 1100], [540, 1092], [-60, 1100]]; X.pts.moon = { ...V.moon, still: true };
-    X.back += roof(X, 160, 206, { header: 62 }) + visor(X, 170, 96, 420, 88, -5, { x: 178, y: 118, w: 128, ang: -9 }) + visor(X, 916, 96, 420, 88, 5) + dash(X, { ...V.dash, dial: V.dial, glove: { x: 925, y: 1215, w: 300, h: 128 } }) + under(X, V.dash.y1, { gear: [512, 1452, 0.92] });
+    X.back += roof(X, 160, 206, { header: 62 }) + visor(X, 170, 96, 420, 88, -5, { x: 178, y: 118, w: 128, ang: -9 }) + visor(X, 916, 96, 420, 88, 5) + dash(X, { ...V.dash, dial: V.dial, glove: { x: 925, y: 1215, w: 300, h: 128 } }) + under(X, V.dash.y1, { gear: [468, 1412, 0.98] });
     if (X.toy) X.back += L("M690,1094q-8,-22 4,-38", M.leafD, 6) + SX.flower({ x: 694, y: 1052, w: 60, ang: 14 }).svg;
     X.back += wheel(X, V.wheel, { spokes: [20, 160, 270], lit: 20 }); mirror(X, V.mirror, { stemTop: V.stemTop, charm: { len: 74, s: 1.02 } });
-    const top = [[270, 1660], [340, 1630], [440, 1614], [540, V.seats.mid], [640, 1614], [740, 1630], [800, 1660]]; X.front += (X.toy ? SX.cushion({ x: 566, y: 1590, w: 196, ang: 5 }).svg : "") + bench(X, top, [], { step: 78, roll: 54, pipe: 9 }) + seatBack(X, 1) + seatBack(X, -1, 1);
+    const top = [[270, 1660], [340, 1630], [440, 1614], [540, V.seats.mid], [640, 1614], [740, 1630], [800, 1660]]; X.front += (X.toy ? SX.cushion({ x: 612, y: 1590, w: 190, ang: 5 }).svg : "") + bench(X, top, [], { step: 78, roll: 54, pipe: 9 }) + seatBack(X, 1) + seatBack(X, -1, 1);
   },
   FRONT(X) {
     const { V, o } = X, q = V.rear, open = clamp(o.doorOpen ?? 0), rx0 = 292, rx1 = 1052; X.out = SR.outside(outV(X, { vx: 640, E: 760, half: 1.6 }), X.t, outO(X, [-40, 1120, 1120], { dir: -1 })) + (open > 0.02 ? doorField(X) : "");
@@ -240,7 +240,7 @@ const VIEWS = {
   },
 };
 // FRONT 28: the pale field right outside her open door
-function doorField(X) { let s = F(sp([[-90, 604], [120, 596], [340, 602], [340, 1760], [-90, 1760]], true, 0.4), M.grassD); for (let i = 0; i < 8; i++) { const yb = 640 + 22 * i + 17 * i * i, H = 64 + 40 * i, w = 4 + 1.7 * i, st = 15 + 4.5 * i; let a = "", c = ""; for (let q = 0; q * st < 460; q++) { const sd = i * 41 + q * 3.3, x = -100 + q * st + st * 0.7 * hash(sd), h = H * (0.6 + 0.55 * hash(sd + 1)), l = (0.1 + jj(sd + 2, 0.2) + 0.07 * Math.sin(X.t * 1.5 + x * 0.012 + i * 0.6)) * h, d = `M${r1(x - w)},${yb + 60}q${r1(l * 0.2)},${r1(-h * 0.6)} ${r1(w + l)},${r1(-h - 60)}q${r1(-l * 0.5 + w * 0.5)},${r1(h * 0.45)} ${r1(w - l)},${r1(h + 60)}Z`; if (hash(sd + 3) < 0.6) a += d; else c += d; } s += F(a, mix(M.grassD, M.grass, 0.25 + 0.09 * i)) + F(c, mix(M.grass, M.grassL, 0.3 + 0.08 * i)); } return C("M-100,100H336V1770H-100Z", s); }
+function doorField(X) { let s = F(sp([[-90, 604], [120, 596], [340, 602], [340, 1760], [-90, 1760]], true, 0.4), M.grassD); for (let i = 0; i < 8; i++) { const yb = 640 + 22 * i + 17 * i * i, H = 64 + 40 * i, w = 6 + 2.6 * i, st = 15 + 4.5 * i, dn = 60 + 36 * i; let a = "", c = ""; for (let q = 0; q * st < 460; q++) { const sd = i * 41 + q * 3.3, x = -100 + q * st + st * 0.7 * hash(sd), h = H * (0.6 + 0.55 * hash(sd + 1)), l = (0.1 + jj(sd + 2, 0.2) + 0.07 * Math.sin(X.t * 1.5 + x * 0.012 + i * 0.6)) * h, d = `M${r1(x - w)},${yb + dn}q${r1(l * 0.2)},${r1(-h * 0.6)} ${r1(w + l)},${r1(-h - dn)}q${r1(-l * 0.5 + w * 0.5)},${r1(h * 0.45)} ${r1(w - l)},${r1(h + dn)}Z`; if (hash(sd + 3) < 0.6) a += d; else c += d; } s += F(`M-100,${yb + 16}H340V1770H-100Z`, mix(M.grassD, M.grass, 0.12 + 0.09 * i)) + F(a, mix(M.grassD, M.grass, 0.25 + 0.09 * i)) + F(c, mix(M.grass, M.grassL, 0.3 + 0.08 * i)); } return C("M-100,100H336V1770H-100Z", s); }
 // FRONT: the dash faces the bonnet: two padded panels left and right of the radio, piped (I4)
 function frontPanels(X) { const p = (pts, sd) => { const d = sp(pts, true, 0.7); return X.vinyl(d, { base: M.vinylD, seed: sd, ink: 7, inside: F(sp(pts.map(([x, y]) => [x - 8, y - 46]), true, 0.7), M.vinyl) }) + pipe(sp(pts.map(([x, y]) => [lerp(x, pts.reduce((a, q) => a + q[0], 0) / pts.length, 0.05), lerp(y, 1780, 0.07)]), true, 0.7), 8, sd, { ink: 7 }); }; return p([[-110, 1670], [80, 1652], [120, 1700], [150, 1830], [160, 1990], [-110, 1990]], 4) + p([[1190, 1670], [1000, 1652], [958, 1700], [930, 1830], [920, 1990], [1190, 1990]], 6); }
 // black window glass: grass tips and a dim moon run past sideways

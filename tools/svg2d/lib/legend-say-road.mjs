@@ -8,8 +8,8 @@
 // ABOVE (19)   from above. u 0..1 = the car leaves the road and cuts its track; headlights 0..1; wind. The car stays near the middle, the field slides under it. at: "car" (+ ang), "track" (its start), "hood".
 // PEDAL (19)   u 0..1 = the pedal sinks under his shoe like into water; ripples run in t. at: "pedal", "shoe".
 //   SR.outside(V, t, o) = sky, moon, hills, road, grass alone (what the car's windows show): V = { horizon, moon, vx 540, E 1000 (px from horizon to the ground one unit away), half 1.85 (road half width, units), rise .3 }, o = { drive, dir 1 (looking ahead) | -1 (looking back), headlights, wind, box [x0, x1, y1] }.
-//   SR.travel(t, drive) -> units travelled.   SR.moriche(x, y, h, seed, t) -> one palm.   SR.field(...) see code.
-// Deterministic: seeds and t only. ROAD ~95 KB, ABOVE ~90 KB, PEDAL ~25 KB.
+//   SR.travel(t, drive) -> units travelled.   SR.moriche(x, y, h, seed, t) -> one palm.
+// Deterministic: seeds and t only. ROAD ~90 KB, ABOVE ~80 KB, PEDAL ~15 KB.
 import * as SY from "./legend-say-look.mjs";
 import * as SP from "./legend-say-plan.mjs";
 import * as SX from "./legend-say-props.mjs";
@@ -24,8 +24,8 @@ export function travel(t, drive = 1) {
 }
 // ================================================================= sky
 export function sky(V, t, o = {}) {
-  const hz = V.horizon, id = SY.uid("s"), m = V.moon, y1 = o.box?.[2] ?? 1920; let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.night}"/><stop offset=".55" stop-color="${mix(M.night, M.night2, 0.3)}"/><stop offset="1" stop-color="${M.night2}"/></linearGradient><rect x="-120" y="-120" width="1320" height="${r1(hz + 160)}" fill="url(#${id})"/>`;
-  s += F(sp([[-120, hz * 0.45], [180, hz * 0.4], [430, hz * 0.52], [760, hz * 0.47], [1200, hz * 0.58], [1200, hz + 20], [-120, hz + 20]], true), M.night2, 0.2);
+  const hz = V.horizon, id = SY.uid("s"), m = V.moon, y1 = o.box?.[2] ?? 1920; let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.night}"/><stop offset=".5" stop-color="${mix(M.night, M.night2, 0.14)}"/><stop offset=".82" stop-color="${mix(mix(M.night, M.night2, 0.5), M.cloud, 0.35)}"/><stop offset="1" stop-color="${mix(M.night2, mix(M.cloud, M.moth, 0.35), 0.5)}"/></linearGradient><rect x="-120" y="-120" width="1320" height="${r1(hz + 160)}" fill="url(#${id})"/>`;
+  s += F(sp([[-120, hz * 0.45], [180, hz * 0.4], [430, hz * 0.52], [760, hz * 0.47], [1200, hz * 0.58], [1200, hz + 20], [-120, hz + 20]], true), M.night2, 0.12);
   let st = ""; for (let i = 0; i < 26; i++) { const x = 1080 * hash(i * 3.3 + 1), y = hz * 0.8 * hash(i * 5.7 + 2); if (Math.hypot(x - m.x, y - m.y) > m.r * 2.6) st += `M${r1(x)},${r1(y)}l1,.5`; }
   s += L(st, M.moonDisc, 3.4, 0.5);
   if (o.moon !== false) {
@@ -35,10 +35,10 @@ export function sky(V, t, o = {}) {
   }
   // thin clouds: long tapered slivers, slowly drifting
   let c1 = "", c2 = "";
-  for (let i = 0; i < 11; i++) { const y = hz * (0.12 + 0.8 * ((i * 0.618 + 0.1) % 1)), len = 120 + 260 * hash(i * 7 + 3), x = ((1080 + 700) * hash(i * 3 + 8) + (o.dir ?? 1) * t * (5 + 5 * hash(i))) % 1780 - 350, h = 8 + 10 * hash(i * 9); const d = `M${r1(x)},${r1(y)}q${r1(len * 0.3)},${r1(-h)} ${r1(len * 0.55)},${r1(-h * 0.5)}t${r1(len * 0.45)},${r1(-h * 0.1)}q${r1(-len * 0.2)},${r1(h * 0.9)} ${r1(-len * 0.45)},${r1(h * 0.7)}t${r1(-len * 0.55)},${r1(-h * 0.1)}Z`; if (i % 3) c1 += d; else c2 += d; }
-  s += F(c1, mix(M.cloud, M.moth, 0.2), 0.9) + F(c2, mix(M.cloud, M.moth, 0.38), 0.85);
+  for (let i = 0; i < 16; i++) { const y = hz * (0.12 + 0.8 * ((i * 0.618 + 0.1) % 1)), len = 120 + 260 * hash(i * 7 + 3), x = ((1080 + 700) * hash(i * 3 + 8) + (o.dir ?? 1) * t * (5 + 5 * hash(i))) % 1780 - 350, h = 8 + 10 * hash(i * 9); const d = `M${r1(x)},${r1(y)}q${r1(len * 0.3)},${r1(-h)} ${r1(len * 0.55)},${r1(-h * 0.5)}t${r1(len * 0.45)},${r1(-h * 0.1)}q${r1(-len * 0.2)},${r1(h * 0.9)} ${r1(-len * 0.45)},${r1(h * 0.7)}t${r1(-len * 0.55)},${r1(-h * 0.1)}Z`; if (i % 3) c1 += d; else c2 += d; }
+  s += F(c1, mix(M.cloud, M.moth, 0.26), 0.95) + F(c2, mix(M.cloud, M.moth, 0.44), 0.9);
   const hill = (amp, off, sd) => { const p = []; for (let i = 0; i <= 12; i++) p.push([-90 + i * 105, hz - off - amp * (0.25 + 0.75 * hash(sd + i * 1.9)) * (1 - 0.55 * Math.exp(-(((i - 6) / 2) ** 2)))]); return sp([...p, [1200, hz + 30], [-120, hz + 30]], true, 0.8); };
-  return s + F(hill(46, 14, 5), mix(M.hill, M.night2, 0.45)) + F(hill(26, 6, 11), M.hill);
+  return s + F(hill(74, 20, 5), mix(M.hill, M.night2, 0.25)) + F(hill(44, 8, 11), mix(M.hill, M.night, 0.55));
 }
 // ================================================================= road + grass in perspective
 export function outside(V, t, o = {}) {
@@ -60,14 +60,15 @@ export function outside(V, t, o = {}) {
   for (let i = N; i >= 1; i--) {
     const id = k0 + i, z = id * DZ - base, e = En / z; if (z < 1.2 || z > FAR) continue;
     const near = 1 - z / FAR, grow = clamp((FAR - z) / 2.5), yb = hz + e, H = e * (1 + rise) * grow; if (yb - H > y1 + 10) continue;
-    const step = Math.max(0.19, z * 0.021), w = Math.max(3, e * 0.034); let a = "", b = "", g = "";
+    const step = Math.max(0.19, z * 0.021), w = Math.max(3.4, e * 0.044); let a = "", b = "", g = "";
     for (const m of [-1, 1]) for (let q = 0; q < 60; q++) {
       const sd = id * 31.7 + q * 2.3 + m * 7.7, X = m * (half + 0.12 + (q + 0.7 * hash(sd)) * step), x = vx + X * e; if (x < x0 - e * 0.35 || x > x1 + e * 0.35) { if ((x - vx) * m > 0 && Math.abs(x - vx) > 700) break; continue; }
       const hh = H * (q === 0 ? 0.55 : 0.68 + 0.42 * hash(sd + 1)), sway = wind * Math.sin(t * 1.7 + X * 0.9 + id * 0.55) * 0.13 + jj(sd + 2, 0.2) - m * 0.03, l = sway * hh;
-      const d = `M${r1(x - w)},${r1(yb)}q${r1(l * 0.2)},${r1(-hh * 0.6)} ${r1(w + l)},${r1(-hh)}q${r1(-l * 0.55 + w * 0.5)},${r1(hh * 0.45)} ${r1(w - l)},${r1(hh)}Z`; const c = hash(sd + 3); if (c < 0.52) a += d; else if (c < 0.84) b += d; else g += d;
+      const d = `M${r1(x - w)},${r1(yb)}q${r1(l * 0.2)},${r1(-hh * 0.6)} ${r1(w + l)},${r1(-hh)}q${r1(-l * 0.55 + w * 0.5)},${r1(hh * 0.45)} ${r1(w - l)},${r1(hh)}Z`; const c = hash(sd + 3); if (c < 0.42) a += d; else if (c < 0.76) b += d; else g += d;
     }
-    const lit = hl * Math.exp(-(((z - 6) / 4) ** 2)) * 0.3, T = (c) => mix(mix(c, M.hill, 0.42 * (1 - near)), E.amberL, lit * 0.5);
-    s += F(a, T(mix(M.grassD, M.grass, 0.15 + 0.2 * near))) + F(b, T(mix(M.grass, M.grassL, 0.15))) + F(g, T(mix(M.grass, M.grassL, 0.6 + 0.4 * near)));
+    const lit = hl * Math.exp(-(((z - 6) / 4) ** 2)) * 0.3, T = (c) => mix(mix(c, M.hill, 0.3 * (1 - near)), E.amberL, lit * 0.5);
+    if (z > zN && z < 16) { const q0 = half + 0.3, y2 = r1(Math.min(y1 + 40, hz + En / zN + 40)), e2 = y2 - hz; s += F([-1, 1].map((m) => `M${r1(vx + m * q0 * e)},${r1(yb - e * 0.03)}L${r1(vx + m * q0 * e2)},${y2}L${m < 0 ? -140 : 1220},${y2}V${r1(yb - e * 0.06)}Z`).join(""), T(mix(M.grassD, M.grass, 0.02 + 0.1 * near))); }
+    s += F(a, T(mix(M.grassD, M.grass, 0.05 + 0.15 * near))) + F(b, T(mix(M.grass, M.grassL, 0.25))) + F(g, T(mix(M.grass, M.grassL, 0.6 + 0.4 * near)));
   }
   return s;
 }
