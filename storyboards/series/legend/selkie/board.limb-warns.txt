@@ -2,19 +2,20 @@
 intended * ARM_SHORT * soft puppets with big heads (the keys' proportions): arms are 1.0-1.9 of these heads long on purpose, or cut by quilt, water, rim
 intended * LEG_SHORT inga* she kneels at the tub, seen from above: the legs fold under her gown
 intended S01 ARM_RATIO dad* the far arm goes up behind the hide, foreshortened, only the hand shows
-intended S04 ARM_RATIO mom* her forearm comes straight at us over the bed edge to the child's hair
-intended S06 ARM_RATIO mom* the hand lies on the quilt, the forearm points at us
+intended S04i ARM_RATIO mom* her arm hangs over the bed edge in its linen sleeve down to the child's hair, straight at us; only the hand shows under the sleeve
+intended S06 ARM_RATIO mom* both forearms lie on the quilt and run back to her at an angle
 intended S07 ARM_RATIO mom* the same arm; it bends to her mouth and back
-intended S10 ARM_RATIO dad* the first frame of the hand coming to the cheek
+intended S10 ARM_RATIO dad* the forearm comes up from behind the quilt, foreshortened, the open hand lies on the cheek
 intended S12a ARM_RATIO mom* floating arm seen from above, the elbow of the bow drifts a little
 intended S12b ARM_RATIO mom* the same move as the line above
 intended S13a ARM_RATIO mom* the forearm lies over the child's head toward us (key pose of the film, again in 29)
-intended S13b ARM_RATIO * forearms on the rim / over the head, the upper arms are under water
+intended S13b ARM_RATIO * the forearms come up out of the water to the rim / over the head, the upper arms are under water
 intended S15 ARM_RATIO mom* floating arm from above
 intended S04 HAND_IN_FACE mom* her hand strokes the hair of the head that lies at the lower edge
-intended S11 HAND_IN_FACE mom* her hand strokes the cheek
-intended S13b ARM_POP inga* she bursts out of the water in 0.3 s, the hands are still behind the rim
+intended S13b ARM_POP inga* she bursts out of the water in 0.3 s, the hands are still under water
 intended S13b HAND_POP inga* the same move as the line above
+intended S04* WRIST_BEND mom.L the elbow and the wrist are inside the sleeve, only the resting hand shows
+intended S04i HAND_IN_FACE mom.L the same hand on the hair, under the frame edge after the inner cut
 # Part B (shots 17-30), looked at in scene-b-1..3.jpg and 12 fps frames of 19, 24, 25, 29, 22 Dec 2026
 intended * ARM_SHORT * figures 3.9 heads tall, bent arms point at the camera (as on the P1 / P2 proof boards)
 intended * LEG_SHORT * figures 3.9 heads tall; Dad falls towards us
@@ -24,7 +25,7 @@ intended S17a HAND_POP dad.* run, trip and fall in 1.6 s: fast by design
 intended S17a WRIST_BEND dad.R first frame of the run, one frame, the hand swings behind him
 intended S17a LEG_POP dad.* he runs in with two strides, the legs swing fast by design
 intended S17a LEG_RATIO * nightgown covers her knees; Dad's shin hits the bench
-intended S21a ARM_RATIO dad.R he lies where he fell, arm towards us
+intended S21a ARM_RATIO dad.* he lies where he fell, chin up, both forearms on the flags towards us
 intended S21a LEG_RATIO inga.* nightgown covers her knees
 intended S21a ARM_POP selkie.near the long body shoots through the room in 0.6 s
 intended S21a HAND_POP selkie.near the long body shoots through the room in 0.6 s
@@ -35,8 +36,9 @@ intended S26a ARM_RATIO inga.L she lies in the arm, the elbow points at us
 intended S26a HAND_IN_FACE selkie.near the hand is far behind Dad's head, he is in front
 intended S28 ARM_RATIO inga.L her arm goes under water
 intended S28 HAND_EDGE selkie.near the arm comes up out of the water round her
-intended S29 WRIST_BEND selkie.near the hand lies over the crown, the arm comes up from the water
+intended S29 WRIST_BEND selkie.near the hand lies over the crown, the arm comes up out of the water
 intended S20 HAND_IN_FACE inga.R the head comes up behind her two open hands, they are in front of it, nothing touches
+intended S18b ARM_RATIO inga.* both elbows hang under the pulling fists and point a little towards us, the forearms are foreshortened
 # headcheck, contactcheck, cutcheck: read by nobody's gate, decided here (F1, 22 Dec 2026)
 # HEAD_TILT / NECK_POP selkie: the hide hangs or comes head first, its neck goes UP; the moves are the slip, the pour, the return, the nose
 # NECK_GAP seal*: heads in the water, no neck is drawn; NECK_POP dad 3, 17a, inga 13b, 18b: hands pull away, run and fall, the burst out of the water, the three pulls

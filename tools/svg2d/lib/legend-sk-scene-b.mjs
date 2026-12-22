@@ -48,7 +48,10 @@ export function roomShot(st = {}) {
 }
 // ================================================================ PULL (17b, 18a)
 export function pullShot(st = {}) {
-  const t = st.t ?? 0, H = V.PULL.heads.inga, R = RM.room("PULL", t, { torn: st.torn ?? 0 }), { head, yaw = 34, pull = 0, ...h } = st.inga ?? {}, q = inga("pull", { ...H, y: H.y - 95, yaw, pull, head, t, handL: st.handL, handR: st.handR, sh: st.sh }, { expr: "tearful", rim: { side: 1, ...MOON }, ...h });
+  const t = st.t ?? 0, H = V.PULL.heads.inga, R = RM.room("PULL", t, { torn: st.torn ?? 0 }), { head, yaw = 34, pull = 0, ...h } = st.inga ?? {};
+  // 18a: her right fist closes on the near edge of the falling hide and comes down with it, in front of it
+  if (st.pour !== undefined) { const p = s(0, 1, pull), a = -5 * p * Math.PI / 180, y0 = -1.32 + .34 * p - 2.4; st = { ...st, fistOnlyR: st.pour > .3, handR: [H.x + (.2 * Math.cos(a) - y0 * Math.sin(a)) * H.k + 92 * s(.12, .5, st.pour), H.y - 95 + (.2 * Math.sin(a) + y0 * Math.cos(a) + 2.4 + .62 * p) * H.k] }; }
+  const q = inga("pull", { ...H, y: H.y - 95, yaw, pull, head, t, handL: st.handL, handR: st.handR, fistOnlyR: st.fistOnlyR, sh: st.sh }, { expr: "tearful", rim: { side: 1, ...MOON }, ...h });
   const clip = R.at.gapClip ?? "M0,250H1080V1920H0Z"; let hb = "", hf = "";
   if (st.pour !== undefined) { const G = V.PULL.gap, dy = q.at.headAt.y - H.y, dx = q.at.headAt.x - H.x, b = [[360, 600], [640, 600], [760, 700], [800, 860], [790, 1010], [790, 1200], [840, 1500], [900, 1960], [90, 1960], [150, 1500], [205, 1200], [205, 1010], [180, 860], [230, 700]].map(([a, c]) => [a + dx, c + dy]), p = skinHide("pour", { u: st.pour, body: b, gap: [G.x - 40, G.y - 60, G.w * 1.5], breath: 2.4 * (st.breath ?? 0), k: 355, t, face: null, arms: false }), hx = st.hang ?? 0;
     // the hide falls behind her and round her; its head comes down beside her face and stays hanging there, upside down
@@ -59,7 +62,7 @@ export function pullShot(st = {}) {
 // ================================================================ RIM (18b)
 export function rimShot(st = {}) {
   const t = st.t ?? 0, R = RM.room("RIM", t, {}), T = TB.tub("RIM", t, { hit: st.hit, spill: st.spill ?? 0, rings: [300] }), W0 = V.RIM.waterY, p = st.pull ?? 0, slide = st.slide ?? 0;
-  const q = inga("drag", { x: 395 + (st.dx ?? 0), y: 720, k: 340, yaw: 34, pull: p, t, handL: st.hands?.[0], handR: st.hands?.[1], lean: st.lean }, { expr: "decide", rim: { side: 1, ...MOON }, ...st.inga });
+  const q = inga("drag", { x: 395 + (st.dx ?? 0), y: 720, k: 340, yaw: 34, pull: p, t, handL: st.hands?.[0], handR: st.hands?.[1], open: st.open, lean: st.lean }, { expr: "decide", rim: { side: 1, ...MOON }, ...st.inga });
   const m = momHead({ x: 285, y: W0 + 96, k: 300, yaw: 14, roll: -78, expr: st.momExpr ?? "under", dry: 1, hair: "float", hairR: .85, t, blink: 0 });
   const momS = g(`translate(0 ${R1((W0 + 96) * .42)}) scale(1 .58)`, m.back + m.front), hold = st.hold ?? [690, 1010];
   const to = [lerp(1020, 800, slide), lerp(1900, W0 + 60, slide)], ov = [lerp(720, 740, slide), lerp(1405, W0 + 20, slide)], h = skinHide("drag", { from: [lerp(hold[0], 640, slide), lerp(hold[1], W0 + 20, slide)], over: ov, to, u: st.u ?? 0, k: lerp(400, 330, slide), t }), inside = slide > .55;
@@ -74,7 +77,7 @@ export function faceShot(st = {}) {
 // ================================================================ NOSE (20)
 export function noseShot(st = {}) {
   const t = st.t ?? 0, N = V.NOSE, R = RM.room("NOSE", t, {}), T = TB.tub("NOSE", t, { hit: st.hit, spill: st.spill ?? 0, rings: [930] }), { head, sh, lean, ...h } = st.inga ?? {}, S = N.heads.skin;
-  const q = inga("nose", { ...N.heads.inga, rimY: N.rimY, handL: [410, T.at.rim(410) + 14], handR: [560, T.at.rim(560) + 6], poseL: "closeOn", poseR: "closeOn", head, sh, lean, t }, { expr: "hope", rim: { side: 1, ...MOON }, ...h }), up = st.up ?? 1, b = selkieBody("nose", { t, face: { eyes: 1, look: st.look, blink: st.blink ?? 0, sniff: st.sniff ?? 0, drop: .5 }, headAt: { x: S.x + (st.dx ?? 0), y: S.y + (st.dy ?? 0) + lerp(640, 0, up), yaw: st.yaw ?? -80, roll: (st.roll ?? S.roll) }, base: [930 + (st.dx ?? 0) * .25, N.rimY + 190 + lerp(420, 0, up)], hand: st.hand === false || up < .96 ? null : undefined });
+  const q = inga("nose", { ...N.heads.inga, rimY: N.rimY, handL: [486, T.at.rim(486) + 16], handR: [622, T.at.rim(622) + 4], poseL: "rest", poseR: "rest", angL: 4, angR: 2, armL: { bendMax: 80 }, armR: { bendMax: 80 }, head, sh, lean, t }, { expr: "hope", rim: { side: 1, ...MOON }, ...h }), up = st.up ?? 1, b = selkieBody("nose", { t, face: { eyes: 1, look: st.look, blink: st.blink ?? 0, sniff: st.sniff ?? 0, drop: .5 }, headAt: { x: S.x + (st.dx ?? 0), y: S.y + (st.dy ?? 0) + lerp(640, 0, up), yaw: st.yaw ?? -80, roll: (st.roll ?? S.roll) }, base: [930 + (st.dx ?? 0) * .25, N.rimY + 190 + lerp(420, 0, up)], hand: st.hand === false || up < .96 ? null : undefined });
   const wl = T.at?.wl ? T.at.wl(900) : N.rimY - 130;
   return wrap(st.cam, R.back + R.mid + T.back + clipped(`M-20,-20H1100V${R1(wl + 60)}H-20Z`, b.front) + T.over + T.rim + b.hands + q.all + R.front + R.light + (T.light ?? ""));
 }
@@ -95,7 +98,7 @@ function nightBack(t, u) {
 export function surfShot(st = {}) { const t = st.t ?? 0, u = st.u ?? 0; return wrap(st.cam, SEA.draw("SURF", t, { u, body: nightBack(t, st.dart ?? u) })); }
 // ================================================================ NAIL (22)
 export function nailShot(st = {}) {
-  const t = st.t ?? 0, bd = st.boards ?? [1, 1, 0, 0], R = RM.room("NAIL", t, { boards: bd, shake: [.35 * (st.jolt ?? 0), st.jolt ?? 0, 0, .5 * (st.jolt ?? 0)] }), H = { inga: V.NAIL.heads.inga, dad: { ...V.NAIL.heads.dad, x: 640 } }, j = st.jolt ?? 0, N0 = st.nail ?? [852, 726];
+  const t = st.t ?? 0, bd = st.boards ?? [1, 1, 0, 0], R = RM.room("NAIL", t, { boards: bd, shake: [.35 * (st.jolt ?? 0), st.jolt ?? 0, 0, .5 * (st.jolt ?? 0)] }), H = { inga: V.NAIL.heads.inga, dad: { ...V.NAIL.heads.dad, x: 575 } }, j = st.jolt ?? 0, N0 = st.nail ?? [786, 726];      // so far left that the whole hammer, his fist and his elbow stay in the picture
   // the nail goes in with every blow; each blow shakes a little dust out of the wood and the thatch over it
   const hs = (st.hits ?? []).filter((h) => t >= h), inn = Math.max(5, 40 - 8 * hs.length); let dust = P(`M${N0[0] - 4},${N0[1] + 3}l${R1(inn)},${R1(inn * .55)}l5,-9l${R1(-inn)},${R1(-inn * .55)}z`, M.stoneL, 1, ` stroke="${M.ink}" stroke-width="3"`);
   for (const [n, h] of hs.entries()) { const u = (t - h) / .85; if (u > 1) continue; for (let q = 0; q < 13; q++) { const a = hash(q * 3.7 + n * 11), b = hash(q * 7.3 + n * 5), v = Math.min(1, u * (1.05 + .5 * b)), hi = q % 3 === 0, x = hi ? 520 + 440 * a : N0[0] + (a - .5) * 260, y = (hi ? 560 : N0[1] + 44) + (40 + 230 * b) * v * v + 18 * v; dust += P(ell(x + 14 * (a - .5) * v, y, 3.5 + 5 * b, 3 + 4 * a, q, .2, 6), q % 2 ? M.stoneL : M.woodL, .9 * (1 - v)); }
@@ -161,7 +164,7 @@ const SHOTS = {
   },
   "18b"(t, x) {
     const a = x.t0, pl = [a + .08, a + .5, a + .92], q = pl.map((k) => over(k, k + .26, t, .14)), n = q.reduce((c, d) => c + d, 0), last = i(a + 1.2, a + 1.52, t), lean = pl.reduce((c, k) => c + bump(k, k + .16, k + .4, t), 0), hold = [690 - 38 * n - 40 * lean, 985 - 14 * lean];
-    return rimShot({ t, cam: [lerp(1, 1.05, x.u), [470, 1200]], pull: .25 + .75 * lean * (1 - last), u: n, slide: last, hold, dx: -10 * lean, hands: last < .05 ? [[hold[0] - 60, hold[1] + 18], [hold[0] + 34, hold[1] - 6]] : [[lerp(520, 470, last), lerp(1000, 1140, last)], [lerp(610, 590, last), lerp(985, 1130, last)]], hit: hitAt(t, [[a + .3, 640, .5], [a + .72, 660, .7], [a + 1.4, 720, 1.5]]), spill: .55 * s(a + 1.42, a + 1.62, t), inga: { look: [.55, .8], expr: { from: "decide", to: "watch", u: s(a + 1.35, a + 1.6, t) }, head: undefined } });
+    return rimShot({ t, cam: [lerp(1, 1.05, x.u), [470, 1200]], pull: .25 + .75 * lean * (1 - last), u: n, slide: last, hold, dx: -10 * lean, open: s(a + 1.24, a + 1.4, t), hands: ((g) => [[lerp(hold[0] - 60, 560, g), lerp(hold[1] + 18, 1120, g)], [lerp(hold[0] + 34, 720, g), lerp(hold[1] - 6, 1075, g)]])(s(a + 1.2, a + 1.44, t)), hit: hitAt(t, [[a + .3, 640, .5], [a + .72, 660, .7], [a + 1.4, 720, 1.5]]), spill: .55 * s(a + 1.42, a + 1.62, t), inga: { look: [.55, .8], expr: { from: "decide", to: "watch", u: s(a + 1.35, a + 1.6, t) }, head: undefined } });
   },
   19(t, x) {
     const a = x.t0, e = x.cues.eyesOpen, d = s(a + .02, a + .84, t), op = s(e, e + .3, t), w = e + .42;
@@ -207,7 +210,7 @@ const SHOTS = {
   },
   29(t, x) {
     const a = x.t0, h = x.cues.handOnHead2, b = x.cues.breath, on = s(h - .62, h, t), sh = s(b + .04, b + .46, t), ck = s(b + .1, b + .4, t), [hx, hy] = V.HEAD.hand, press = s(h, h + .5, t), wv = clamp((t - x.cues.waterOver) / .35);
-    return headPose({ t, cam: [lerp(1.05, 1.0, s(a, h, t)), [560, 980]], waterY: V.HEAD.waterY + 6 * Math.sin(t * 1.9) * (1 - s(h - .2, h + .2, t)), handL: [(1 - on) ** 2 * 610 + 2 * on * (1 - on) * 640 + on * on * hx, (1 - on) ** 2 * 1240 + 2 * on * (1 - on) * 560 + on * on * hy], jaw: 1 - sh, wave: wv, inga: { cheeks: ck, expr: { from: "small", to: "trust", u: s(h - .1, h + .5, t) }, look: [lerp(.75, .85, on), lerp(-.35, -.55, on)], blink: Math.max(wink(h + .08, t, 9), 0), head: { dy: .02 * press, pitch: 2 * press } }, mom: { talk: x.talk("L27", t), blink: wink(b - .5, t, 12), droll: -3 * s(a + .6, a + 1.2, t) }, face: { eyes: 1, look: [-.7, .5], blink: Math.max(0, .9 * (1 - s(b + .36, b + .6, t)) * sh) } });
+    return headPose({ t, cam: [lerp(1.05, 1.0, s(a, h, t)), [560, 980]], waterY: V.HEAD.waterY + 6 * Math.sin(t * 1.9) * (1 - s(h - .2, h + .2, t)), handL: [(1 - on) ** 2 * 610 + 2 * on * (1 - on) * 640 + on * on * hx, (1 - on) ** 2 * 1560 + 2 * on * (1 - on) * 560 + on * on * hy], elbow: [lerp(670, 575, on), lerp(1500, 1085, on)], jaw: 1 - sh, wave: wv, inga: { cheeks: ck, expr: { from: "small", to: "trust", u: s(h - .1, h + .5, t) }, look: [lerp(.75, .85, on), lerp(-.35, -.55, on)], blink: Math.max(wink(h + .08, t, 9), 0), head: { dy: .02 * press, pitch: 2 * press } }, mom: { talk: x.talk("L27", t), blink: wink(b - .5, t, 12), droll: -3 * s(a + .6, a + 1.2, t) }, face: { eyes: 1, look: [-.7, .5], blink: Math.max(0, .9 * (1 - s(b + .36, b + .6, t)) * sh) } });
   },
   30(t, x) {
     const w = [0, 1, 2].map((n) => x.word("L28", n)), a = x.t0, li = 1 - .17 * s(w[0] + .2, w[0] + .6, t) - .2 * s(w[1] + .2, w[1] + .6, t) - .22 * s(w[2] + .15, w[2] + .5, t);

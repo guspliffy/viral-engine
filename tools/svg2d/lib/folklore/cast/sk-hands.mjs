@@ -85,6 +85,8 @@ const add = (name, o) => { const B = o.B, hid = B.map((p) => [p[0] - 0.03, p[1] 
 add("open", { grip: [0.46, 0], B: [[0.32, 0], [0.54, -0.01], [0.72, -0.015], [0.88, -0.015]], T: [[0.12, -0.07], [0.27, -0.2], [0.37, -0.3], [0.45, -0.38]], nd: 0.075 });
 add("relax", { grip: [0.62, 0], B: [[0.32, 0], [0.53, 0.005], [0.69, 0.04], [0.82, 0.11]], T: [[0.12, -0.07], [0.28, -0.16], [0.41, -0.19], [0.54, -0.16]], bw: [0.19, 0.19, 0.155] });
 add("rest", { arm: 14, grip: [0.62, 0.22], B: [[0.32, 0.02], [0.53, 0.045], [0.69, 0.1], [0.81, 0.18]], T: [[0.16, -0.04], [0.33, -0.13], [0.48, -0.14], [0.6, -0.08]], bw: [0.18, 0.18, 0.145] });
+add("cheek", { grip: [0.42, -0.02], B: [[0.32, 0], [0.54, 0.0], [0.72, 0.02], [0.86, 0.06]], T: [[0.12, -0.07], [0.25, -0.24], [0.33, -0.38], [0.38, -0.52]], bw: [0.19, 0.195, 0.165], tw: [0.1, 0.078], nd: 0.06 });   // open, soft, laid along a cheek: the fingers lie by the ear, the thumb on the cheek; "cheekW" = the thumb at the end of its stroke
+add("cheekW", { grip: [0.42, -0.02], B: [[0.32, 0], [0.54, 0.0], [0.72, 0.02], [0.86, 0.06]], T: [[0.12, -0.07], [0.22, -0.25], [0.26, -0.4], [0.25, -0.54]], bw: [0.19, 0.195, 0.165], tw: [0.1, 0.078], nd: 0.06 });
 add("inHand", { grip: [0.42, 0.02], B: [[0.32, 0], [0.54, 0.0], [0.71, 0.02], [0.86, 0.05]], T: [[0.12, -0.08], [0.28, -0.19], [0.41, -0.23], [0.53, -0.21]], bw: [0.19, 0.19, 0.16] });
 add("palmSide", { grip: [0.5, 0.18], palm: [[0, -0.11], [0.2, -0.1], [0.36, -0.07], [0.5, -0.02], [0.58, 0.08], [0.52, 0.18, 1], [0.3, 0.18], [0.14, 0.17], [0, 0.12]], B: [[0.36, 0.05], [0.55, 0.095], [0.75, 0.12], [0.92, 0.13]], bw: [0.12, 0.085, 0.05], nd: 0, T: [[0.14, 0.02], [0.27, 0.0], [0.38, -0.02], [0.5, -0.04]], tw: [0.08, 0.058] });
 add("palmGlass", { grip: [0.36, 0], B: [[0.32, -0.02], [0.54, -0.03], [0.73, -0.035], [0.9, -0.035]], bw: [0.19, 0.22, 0.205], nd: 0.1, T: [[0.1, 0.09], [0.27, 0.23], [0.37, 0.34], [0.45, 0.43]] });
@@ -182,6 +184,7 @@ export function limb(o) {
     want = h.grip ? wristFor(h.pose ?? "relax", { ...base, ang }) : o.to; Ar = arm({ ...o, to: want, size, owner: i === 4 ? o.owner : null, holding: !!h.holds }); if (i === 4 || fix) { if (fix && i < 4) { continue; } break; }
     let e = Ar.dir - natural(h.pose ?? "relax", { ...base }) - ang; e = ((e + 540) % 360 + 360) % 360 - 180; ang += h.ang === undefined ? (h.grip ? (Math.abs(e) > 8 ? e - Math.sign(e) * 8 : 0) : e) : Math.abs(e) > bm ? e - Math.sign(e) * bm : 0;
   }
-  const H = hand(h.pose ?? "relax", { ...base, x: Ar.wrist[0], y: Ar.wrist[1], ang, fdir: Ar.dir, stubHw: Ar.stubHw, owner: o.owner });
-  return { arm: Ar.svg, hand: H.under + H.over + Ar.patch, under: H.under, over: H.over + Ar.patch, at: H.at, elbow: Ar.elbow, dir: Ar.dir, miss: Math.hypot(Ar.wrist[0] - want[0], Ar.wrist[1] - want[1]) };
+  const fl = Math.hypot(Ar.wrist[0] - Ar.elbow[0], Ar.wrist[1] - Ar.elbow[1]) / o.k;      // a forearm that points at us is short: the wrist inside the sleeve must not reach past the cuff patch
+  const H = hand(h.pose ?? "relax", { ...base, ...(h.stub === undefined && fl < 0.3 ? { stub: Math.max(0.03, fl * 0.5) } : {}), x: Ar.wrist[0], y: Ar.wrist[1], ang, fdir: Ar.dir, stubHw: Ar.stubHw, owner: o.owner });
+  return { arm: Ar.svg, hand: H.under + H.over + Ar.patch, bare: H.under + H.over, under: H.under, over: H.over + Ar.patch, at: H.at, elbow: Ar.elbow, dir: Ar.dir, miss: Math.hypot(Ar.wrist[0] - want[0], Ar.wrist[1] - want[1]) };
 }
