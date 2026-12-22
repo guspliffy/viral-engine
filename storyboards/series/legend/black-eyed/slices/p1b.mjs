@@ -142,13 +142,20 @@ function draw6(t, x) {
   const dopen = (tt) => ({ open: openAt(tt), chain: "on", bolt: 0, jam: 1, kick: go(tt, 14.6, 0.25) });
   const bolt = go(t, 15.05 - 7 / 30, 7 / 30), kick = go(t, 14.6, 0.25);
   const set = K.set(v, t, { door: { open: openAt(t), chain: "on", bolt, jam: 1, kick, ...(t >= 14.75 ? { slam: t - 14.75 } : {}) }, heads: [hb(dB.pts.head, aB.k), hb(dG.pts.head, aG.k)] });
-  const memo = new Map(), leafHands = (tl) => { const tt = tl + 13.7333, w = Math.round(openAt(tt) * 1e3); if (!memo.has(w)) memo.set(w, BD.door(v, tt, { open: openAt(tt), chain: "on", bolt: 0 }).at.leafHands); return memo.get(w); };
-  const knob = BD.door(v, 15.2, { open: 0, chain: "on", bolt: 0.5 }).at.boltKnob;
+  rough(set);
+  const memo = new Map(), leafHands = (tl) => { const tt = tl + 13.7333, w = Math.round(openAt(tt) * 1e3); if (!memo.has(w)) memo.set(w, LH(BD.door(v, tt, { open: openAt(tt), chain: "on", bolt: 0 }).at.leafHands)); return memo.get(w); };
+  const knob = LH([BD.door(v, 15.2, { open: 0, chain: "on", bolt: 1 }).at.boltKnob])[0];
   // her clock: the kick lands 14.60, slam 14.75, bolt hand home at 15.05 (the lib needs 24 f after the slam start, so the clock runs 2.1x between 14.75 and 15.05)
   const T0 = 14.6 - 11 / 30 - 0.5, tm = t <= 14.75 ? t - T0 : t < 15.05 ? 14.75 - T0 + (t - 14.75) * 2.11 : 1.65 + (t - 15.05);
   const o = { at: { x: aJ.x, y: aJ.y, k: aJ.k }, yaw: aJ.yaw, hands: (tl) => leafHands(tl), pant: 0.6, expr: "fear", kicks: [0.5, 99], slam: 14.75 - 5 / 30 - T0, bolt: knob, kickAt: [D0(v)[0], D0(v)[1]] };
   const J = jAct(), s = dw("kickSnow", J, tm, o);
   const sink = go(t, 15.05, 0.25);
+  // FIX X-1: once the bolt is home the bolt hand comes down off the wood and the shoulders drop (hand to her hip over 9 f from 15.17)
+  const relW = go(t, 15.17, 0.3);
+  if (relW > 0) {
+    const farS = "L", st1 = { pose: s.pose, Y: s.yaw, x: s.x }, pel = s.pts.pelvis, dn = hand(J, st1, farS, [knob[0] - 0.05 * aJ.k, pel[1] + 0.1 * aJ.k], aJ, "open"), hp = dn.pose.hands[farS], h0 = s.pose.hands[farS], mx = (a, b) => (a && b ? a.map((q, i) => lerp(q, b[i], relW)) : b);
+    s.pose = { ...s.pose, hands: { ...s.pose.hands, [farS]: { ...h0, ...hp, at: mx(h0.at, hp.at), elbow: mx(h0.elbow, hp.elbow), pose: relW > 0.5 ? "open" : h0.pose } } };
+  }
   const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 3 * sink } };
   const jsvg = K.drawLayered(june(), pose, { x: aJ.x + s.x * aJ.k, y: aJ.y, k: aJ.k, yaw: s.yaw, on: "floor" });
   x.face(...dB.pts.head, 90); x.face(...dG.pts.head, 90); x.face(...s.pts.head, 90);
