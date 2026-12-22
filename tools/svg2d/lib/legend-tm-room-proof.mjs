@@ -56,8 +56,8 @@ export function grey(view) {
 }
 export function frame(view, mood = "cosy", t = 0.4, o = {}) {
   TM.resetIds(); TM.mood(...(Array.isArray(mood) ? mood : [mood]));
-  const R = TR.room(view, t, o), T = o.table ?? "people", pp = o.ovals === false ? [] : both(view, T, o.a ?? 0.95), lie = pp.filter((p) => p.lie), sit = pp.filter((p) => !p.lie);
-  const s = TM.defs() + R.back + R.mid + sit.map((p) => p.body + p.head).join("") + (view === "NOSE" ? lie.map((p) => p.head) : lie.map((p) => p.body)).join("") + R.beam + R.box + (view === "NOSE" ? "" : lie.map((p) => p.head).join("")) + R.fish + R.front + R.light + TM.grade() + TM.vignette() + TM.grain(7);
+  const R = TR.room(view, t, o), T = o.last ? "last" : "people", pp = o.ovals === false ? [] : both(view, T, o.a ?? 0.95), lie = pp.filter((p) => p.lie), sit = pp.filter((p) => !p.lie);
+  const s = TM.defs() + R.back + R.mid + sit.map((p) => p.body + p.head).join("") + R.post + (view === "NOSE" ? lie.map((p) => p.head) : lie.map((p) => p.body)).join("") + R.beam + R.box + (view === "NOSE" ? "" : lie.map((p) => p.head).join("")) + R.fish + R.front + R.light + TM.grade() + TM.vignette() + TM.grain(7);
   return { R, svg: svgRoot(s) };
 }
 const tile = (view, mood, label, o = {}, t = 0.4) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, t, o).svg });
@@ -85,9 +85,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const v of Object.keys(TP.VIEWS)) console.log(v.padEnd(7), Object.keys(TP.VIEWS[v].people).map((w) => { const q = TP.headAt(v, w); return `${w} (${f(q.x)}, ${f(q.y)}) k ${f(q.k)} plan ${q.P.map((z) => z.toFixed(0))} floor y ${f(q.floor.y)}`; }).join("  "));
     await sheet([...Object.keys(TP.VIEWS).map((v) => ({ svg: grey(v), label: v })), key("I1"), key("I2"), key("I6")], OUT + "/r1-grey.jpg", { cols: 7, tw: 164 });
   }
-  const V = [["BEAM", "cosy"], ["NOSE", "cold"], ["TOP", "cosy"], ["POST", "cold"], ["HATCH", "cold"], ["HEARTH", "cosy"], ["NECK", "cosy"], ["FACE", "cold"], ["EMPTY", "embers", { tub: false }], ["COIN", "embers"], ["DOWN", "embers", { tub: "under" }], ["BEAM", "embers", { table: "last", box: false, tub: false }]];
+  const V = [["BEAM", "cosy"], ["NOSE", "cold"], ["TOP", "cosy"], ["POST", "cold"], ["HATCH", "cold"], ["HEARTH", "cosy"], ["NECK", "cosy"], ["FACE", "cold"], ["EMPTY", "embers", { tub: false }], ["COIN", "embers"], ["DOWN", "embers", { tub: "under" }], ["BEAM", "cosy", { last: true, leafOnFloor: true, tub: false }]];
   if (cmd === "views") await sheet(V.map(([v, m, o]) => tile(v, m, null, o)), OUT + "/r1-views.jpg", { cols: 6, tw: 192 });
-  if (cmd === "key") await sheet([tile("BEAM", "cosy"), key("I1"), key("I6"), tile("HEARTH", "cosy"), key("I2")], OUT + "/r1-key.jpg", { cols: 5, tw: 232 });
+  if (cmd === "key") await sheet([tile("BEAM", "cosy"), key("I1"), tile("BEAM", "cosy", "BEAM last frame", { last: true, leafOnFloor: true }), key("I6"), tile("HEARTH", "cosy"), key("I2")], OUT + "/r1-key.jpg", { cols: 6, tw: 193 });
   if (cmd === "one") await sheet([tile(a[1], a[2] ?? "cosy", null, a[3]?.[0] === "{" ? JSON.parse(a[3]) : {})], `${OUT}/one.jpg`, { cols: 1, tw: 760 });
   if (cmd === "some") await sheet(a.slice(1, oi > 0 ? oi : 99).map((q) => { const m = q.match(/^(\w+):?(\w*):?(.*)$/); return tile(m[1], m[2] || "cosy", q, m[3] ? JSON.parse(m[3]) : {}); }), OUT + "/some.jpg", { cols: Math.min(4, a.length - 1), tw: 390 });
   if (cmd === "props") await sheet(TX.proofTiles(), OUT + "/r1-props.jpg", { cols: 5, tw: 234, th: 234 });
