@@ -1,77 +1,39 @@
-"""Read an episode's lines with VoxCPM2 (legend channel, 26 Nov 2026), checked by Whisper, then tempo x1.15.
-  engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py <lines.json> <out_dir> [ids...]
--> <out_dir>/<id>.wav (44.1 kHz mono, -16 LUFS, plus the voice's "gain_db": the legend kid takes +3.5, Jonny 26 Nov "the kids voice could be louder" in 3 videos; a line whose style or tone says "whisper" gets +8 dB unless its voice sets gain_db, Jonny 29 Nov "the whisper needs to be 150% louder") + <id>.words.json [[word, start, end], ...] (after the tempo change)
-A line may have a spoken spelling in the spec's "say" map (the subtitle keeps the written words).
-A voice may set "pitch" (semitones, rubberband) for a younger read of the same voice, and "af" (an ffmpeg filter
-chain run before the tempo, e.g. a brightening EQ). Every take is measured by qa/voicebright.py: MUFFLED = fix first.
-Deterministic: each line's seed is fixed; a take Whisper hears wrong is retried with the next seed (up to 4).
-LENGTH GUARD (4 Dec 2026, from the Adze: L29's first take ran 24 s of noise after 7 words and Whisper still passed it):
-a take whose sound runs on more than JUNK_S past its last heard word, and more than as long again as the words, is
-retried with the next seed; if every seed runs on, the best one is cut at the first quiet point after its last word."""
-import json, os, re, subprocess, sys
-import numpy as np, soundfile as sf, torch
+# throwaway branch only: Lusca voices, casting + takes. Refs are designed from a text description (no recording), the best by measurement is kept, then every line is read 5x at 25 steps, no tempo change.
+import json, os, re, sys, numpy as np, soundfile as sf, torch
 from voxcpm import VoxCPM
 from faster_whisper import WhisperModel
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "qa"))
-import voicebright, voicecut
-spec = json.load(open(sys.argv[1])); out = sys.argv[2]; only = set(sys.argv[3:])
-TEMPO = spec.get("tempo", 1.15)
-os.makedirs(out, exist_ok=True)
+spec = json.load(open(sys.argv[1])); out = sys.argv[2]; only = sys.argv[3:]; os.makedirs(out, exist_ok=True)
 m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False, device="cpu"); sr = m.tts_model.sample_rate
 asr = WhisperModel("small", device="cpu", compute_type="int8")
-JUNK_S = 1.5   # seconds of sound after the last heard word that count as a run-on take
-def sound_end(w, sr, floor_db=-50.0):
-    """seconds: the end of the last 20 ms block louder than floor_db (trailing silence is not a run-on)"""
-    h = max(1, sr // 50); n = len(w) // h
-    if not n: return 0.0
-    rms = np.sqrt((np.asarray(w[: n * h], np.float64).reshape(n, h) ** 2).mean(1)) + 1e-9
-    loud = np.nonzero(20 * np.log10(rms) > floor_db)[0]
-    return float((loud[-1] + 1) * h / sr) if len(loud) else 0.0
-def run_on(words, dur):
-    """seconds of sound after the last heard word when the take runs on (more than JUNK_S and more than the words' own length), else 0"""
-    end = words[-1][2] if words else 0.0
-    tail = dur - end
-    return tail if tail > JUNK_S and tail > end else 0.0
-norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("1979", "nineteen seventy nine").replace("—", " ").replace("–", " ").replace("-", " ")).split()
 def hear(w):
     a = np.interp(np.arange(0, len(w) * 16000 // sr) * sr / 16000, np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(a, word_timestamps=True, beam_size=5, condition_on_previous_text=False)
-    return [[x.word.strip(), x.start, x.end] for s in segs for x in s.words]
-for lid, who, text, tone in spec["lines"]:
-    if only and lid not in only: continue
-    said = spec.get("say", {}).get(lid, text)   # spoken spelling (e.g. Hawaiian words) when it differs from the subtitle
-    v = spec["voices"][who]; style = ", ".join(s for s in [v.get("style", ""), tone] if s)
-    if "gain_db" not in v and "whisper" in style.lower():   # a whisper at the narrator's -16 LUFS still sounds too quiet over music (Jonny 29 Nov, The Watcher: "the whisper needs to be 150% louder")
-        v = {**v, "gain_db": 8}; print(f"  {lid}: whispered line, +8 dB over the narrator (set the voice's gain_db to change it)", flush=True)
-    best = None
-    for k in range(4):
-        seed = 1000 + int(re.sub(r"\D", "", lid)) * 7 + (50 if re.search(r"[a-z]$", lid) else 0) + k * 101   # ids like L03b (Hand of Glory, 10 Dec)
-        torch.manual_seed(seed); np.random.seed(seed)
-        w = np.asarray(m.generate(text=f"({style}){said}", reference_wav_path=v["ref"], inference_timesteps=v.get("steps", 10), cfg_value=v.get("cfg", 2.0)), np.float32)
-        words = hear(w)
-        want, got = norm(said), norm(" ".join(x[0] for x in words))
-        miss = len(set(want) ^ set(got))
-        junk = run_on(words, sound_end(w, sr))
-        if junk: print(f"  LONG: {lid} seed {seed} runs {junk:.1f} s past its last word; next seed", flush=True)
-        score = miss + (100 if junk else 0)   # a run-on take is picked only when every seed runs on
-        if best is None or score < best[0]: best = (score, w, words, seed)
-        if not junk and miss <= 1 and abs(len(want) - len(got)) <= 1: break
-    score, w, words, seed = best; miss = score % 100
-    raw = f"{out}/{lid}.raw.wav"; sf.write(raw, w, sr)
-    if score >= 100 and words:   # every seed ran on: keep the words, cut at the first quiet point after the last one
-        cut = voicecut.quiet_after(raw, words[-1][2]) or words[-1][2] + 0.4
-        w = w[: int(cut * sr)]; sf.write(raw, w, sr)
-        print(f"  LONG: {lid} every seed ran on; cut at {cut:.2f} s (after the last word); listen to its tail", flush=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", (v["af"] + "," if v.get("af") else "") + (f"rubberband=pitch={2 ** (v['pitch'] / 12):.5f}," if v.get("pitch") else "") + f"atempo={TEMPO},loudnorm=I=-16:TP=-2," + (f"volume={v['gain_db']}dB,alimiter=limit=0.95," if v.get("gain_db") else "") + "silenceremove=start_periods=1:start_threshold=-50dB",
-                    "-ar", "44100", "-ac", "1", f"{out}/{lid}.wav"], check=True)
-    os.remove(raw)
-    # word times after the tempo change and the trimmed lead-in
-    lead = words[0][1] if words else 0
-    json.dump([[x[0], round(max(0, (x[1] - lead)) / TEMPO, 3), round(max(0, (x[2] - lead)) / TEMPO, 3)] for x in words], open(f"{out}/{lid}.words.json", "w"))
-    dur = sf.info(f"{out}/{lid}.wav").duration
-    hi = voicebright.share(f"{out}/{lid}.wav")
-    print(lid, who, f"{dur:.2f}s", "seed", seed, "miss", miss, f"hi {hi:.2f}%" if hi is not None else "", "|", " ".join(x[0] for x in words), flush=True)
-    if hi is not None and hi < voicebright.LIMIT:
-        print(f"  MUFFLED: {lid} ({who}) has {hi:.2f} % above 3 kHz (limit {voicebright.LIMIT}); give the voice an \"af\" EQ (see qa/voicebright.py) or a new read before anyone listens", flush=True)
-    if voicecut.tail_db(f"{out}/{lid}.wav") > voicecut.LIMIT:
-        print(f"  CUT: {lid} ({who}) ends while the voice still sounds; re-read it (qa/voicecut.py), and end any later trim at voicecut.quiet_after()", flush=True)
+    return [[x.word.strip(), round(x.start, 3), round(x.end, 3)] for s in segs for x in s.words]
+def meas(x):
+    n = int(sr * .04); V = []; P = []; F = []; e = [np.sqrt((x[i:i+n]**2).mean()) for i in range(0, len(x)-n, n//2)]; th = max(e) * .08
+    for i in range(0, len(x)-n, n//2):
+        f = x[i:i+n]
+        if np.sqrt((f**2).mean()) < th: continue
+        F.append(np.abs(np.fft.rfft(f * np.hanning(n)))**2); f = f - f.mean(); a = np.correlate(f, f, "full")[n-1:]; a = a / (a[0] + 1e-9); lo, hi = sr // 450, sr // 80; k = lo + int(np.argmax(a[lo:hi])); V.append(a[k]); P.append(sr / k)
+    V = np.array(V); P = np.array(P); v = V > .5; S = np.mean(F, 0); fr = np.fft.rfftfreq(n, 1 / sr); b = lambda a, c: float(round(10 * np.log10(S[(fr >= a) & (fr < c)].sum() / S.sum() + 1e-12), 1))
+    return dict(dur=round(len(x) / sr, 2), voiced=round(float(v.mean()), 2), peri=round(float(np.median(V)), 2), f0=int(np.median(P[v])) if v.any() else 0, f0sd=int(P[v].std()) if v.any() else 0, low=b(80, 300), lowmid=b(300, 1000), mid=b(1000, 3000), pres=b(3000, 6000), air=b(6000, 14000))
+norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("—", " ").replace("-", " ")).split()
+def gen(text, style, ref, seed, steps=25, cfg=2.0):
+    torch.manual_seed(seed); np.random.seed(seed)
+    return np.asarray(m.generate(text=f"({style}){text}" if style else text, reference_wav_path=ref, inference_timesteps=steps, cfg_value=cfg), np.float32)
+
+# throwaway: Papa's two dramatic lines. Shard = (line, style set)
+REF = "engine/voice/targets/fisher-papa-ref.wav"
+JOB = {"L14": ("L14", 0), "L16": ("L16", 0), "L06": ("L14", 1), "L10": ("L16", 1)}
+TXT = {"L14": ["It's got my foot!", "Ah! It's got my foot!"], "L16": ["Then it's holding you, too!", "Then it's holding you too!"]}
+STY = {"L14": [["a fisherman, terrified, crying out in pain, loud strained voice", "a father in panic, shouting, gasping for air", "horrified, sudden shock, full loud voice"],
+               ["a man in terror, voice breaking, desperate", "screaming in fear, straining against something that pulls him", "a fisherman, frightened and breathless, strong emotional voice"]],
+       "L16": [["a father, desperate and crying, voice breaking, loud and pleading", "sobbing, begging his son, full emotional voice", "a fisherman, terrified for his son, shouting through tears"],
+               ["heartbroken father, strained, crying out, intense", "desperate, urgent, pleading loudly, voice cracking", "a fisherman, anguished, strong dramatic voice, near tears"]]}
+lid, vs = JOB[only[0]]; rep = []; k = 0
+for st in STY[lid][vs]:
+    for cfg in (2.0, 2.8):
+        for t in range(2):
+            said = TXT[lid][t]; w = gen(said, st, REF, 5000 + 131 * k + vs * 17, 25, cfg); words = hear(w); miss = len(set(norm(TXT[lid][0])) ^ set(norm(" ".join(x[0] for x in words))) - {"ah"}); q = meas(w); n = f"{lid}-p{vs}{k:02d}"; k += 1
+            sf.write(f"{out}/{n}.wav", w, sr, subtype="PCM_16"); json.dump(words, open(f"{out}/{n}.words.json", "w")); print(n, miss, cfg, st, json.dumps(q), "|", " ".join(x[0] for x in words), flush=True); rep.append([n, miss, cfg, st, q])
+json.dump(rep, open(f"{out}/report-{lid}-{vs}.words.json", "w"))
