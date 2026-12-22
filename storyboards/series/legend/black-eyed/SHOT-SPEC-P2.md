@@ -8,7 +8,7 @@ The girl's place in the snow, 14 / 15 / 18: (-122, 150), `BE.curled(t, { dir: -1
 SHOT 13  29.70-31.65  [p2a]   L10 at 29.75, runs into 14 (girl, outside: "He left me here. I can't feel my feet.")   CAP y 420
 STORY: low outside, somebody cries.
 CAMERA: { C: [34, -60, 120], yaw: 92, pitch: 0, F: 2500, cx: 480, cy: 950, cut: ["north"] }, F 2500 -> 2640.   SET: SHUT; light a .5.
-PEOPLE: june (24, 128) yaw 62   head 608, 886 / 372 / 29 %.   sam (50, 118) yaw 62, cape   head 239, 1196 / 324 / 29 %. Both face the shut door, close, listening.
+PEOPLE: june (24, 128) yaw 62   head 608, 886 / 372 / 29 %.   sam (50, 118) yaw 62, cape   head 235, 1291 / 303 / 27 %. Both face the shut door, close, listening.
   JUNE wants it not to be true: hand flat on the leaf (reachTo leafHands[1]), head low toward the sound; at "left" (x.word("L10", 1)) her eyes go to the floor by the door, brows up in the middle. SAM: at "me here" he takes her sleeve with his free hand and looks up at her: mouth
   tearful, shut. She doesn't look at him; swallows at 31.2.
 NO MOUTH MOVES (the voice is outside).   BREATH: June 29.9, Sam 30.7, small (strength .6).   SOUND: crying, solo cello starts.
@@ -49,7 +49,7 @@ CHECK: forehead touches the leaf (gap 0-4 px), nose not inside it; the chain han
 SHOT 17  40.90-43.90  [p2b]   L13 at 41.00 (Sam: "June, don't! You saw her eyes!")   CAP y 420
 STORY: Sam hangs on her arm with his whole weight.
 CAMERA: { C: [56, -60, 108], yaw: 92, pitch: 0, F: 2050, cx: 540, cy: 1020, cut: ["north"] }, F 2050 -> 2200, cx 540 -> 600 with his pull; 3 px handheld.   SET as 16; light a .5.
-PEOPLE: june (34, 130) yaw 60   head 775, 839 / 301 / 24 %.   sam (72, 124) yaw 62, pyjamas only, tail out behind   head 347, 1081 / 257 / 23 %.
+PEOPLE: june (34, 130) yaw 60   head 775, 839 / 301 / 24 %.   sam (72, 124) yaw 62, pyjamas only, tail out behind   head 343, 1156 / 240 / 21 %.
   sib("hangOnArm", J, S, t - 40.90 + .55, { at: .8, hold: 2.4, hand: D.at.chainEnd, cam }): her far hand stays on the chain, he has her other forearm in both hands and leans back, heels sliding.
   SAM: mouth x.talk("L13"), tearful; pulls hard on "don't!" (x.word("L13", 1)) and on "eyes!" (5). JUNE: tugged 4 deg each time; at "You saw" she looks at him, brow breaks, one beat of doubt (42.7-43.3), then her face goes back to the chain. That look is the comment moment: give it
   the full 0.6 s, both faces free.
@@ -80,10 +80,10 @@ CHECK [3]: the girl's feet, knees and hand stay outside the line, June's hands g
 
 SHOT 20  49.00-52.70, cut 51.10  [p2c]   L15 at 49.95 (boy: "So, June. Can we come in now?")   CAP A y 300, B none
 STORY: over the girl's head the boy's boots step out of the dark and stop with their tips on the doorstep. The girl opens her hand, by herself, and smiles. June falls back inside and kicks the door shut.
-20A 49.00-51.10  CAMERA: a = { C: [150, 188, 30], yaw: 186, pitch: 0, F: 1700, cx: 440, cy: 760, cut: [] } until 49.80 (boots, from the floor), then tilt up in 16 f to b = { same C, yaw 186, pitch: -22, F: 1700, cx: 440, cy: 1150 }, hold with push F 1700 -> 1780.   SET: WIDE.
+20A 49.00-51.10  CAMERA: a = { C: [150, 188, 30], yaw: 186, pitch: -6, F: 1700, cx: 440, cy: 760, cut: [] } until 49.80 (boots, from the floor), then tilt up in 16 f to b = { same C, yaw 186, pitch: -22, F: 1700, cx: 440, cy: 1150 }, hold with push F 1700 -> 1780.   SET: WIDE.
   boy: BE.bootsStep(t - 48.65, { from: place(-112, 168), to: place(-31, 168), steps: 3, stepF: 11 }): the last boot is down at cue.boots_stop (49.75), tips on the outer edge (x -14). Then dead still; in b   head 482, 834 / 324 / 24 %, tilt 10 (fixed), looks down at June,
   face "talk" x.talk("L15"), smile .4 after "now?".
-  june (36, 142) from behind   head 977 -> 1085, 794: kneeling, held; her head goes up along him with the camera, 6 f late. girl (-44, 118): blanket and white hair between them.
+  june (36, 142) from behind   head 995, 9 -> 1085, 794: kneeling, held; her head goes up along him with the camera, 6 f late. girl (-44, 118): blanket and white hair between them.
 20B 51.10-52.70  CAMERA: a = { C: [-4, -34, 78], yaw: 91, pitch: 0, F: 1900, cx: 330, cy: 820, cut: ["north", "front"] } until 51.62: the two hands and the girl's face   girl head 822, 901 / 292 / 24 %, boy behind her 550, 385; then in 8 f with June's fall to
   b = { C: [22, -70, 78], yaw: 91, pitch: 0, F: 1050, cx: 640, cy: 960, cut: ["north", "front"] }; shake 12 px, 6 f, at the slam.   light a .5.
   GIRL: BE.letGo(t, { t0: cue.hand_opens[0], smileAt: 4, ... same grip as 19B }): fingers open one by one from 51.42, the smile comes at once. Nobody forces her: June's pull has stopped before.
@@ -96,7 +96,7 @@ CHECK [3]: boot tips at the line and not over it; nothing of the girl inside whe
 SHOT 21  52.70-56.10  [p2c]   L16 at 53.20 (June: "I can't feel my hand.")   CAP y 420   (calm beat, the warmest frame)
 STORY: bolt, chain. June's hand is white. Sam takes it in both of his and breathes on it, a little warm cloud.
 CAMERA: { C: [150, 60, 112], yaw: 134, pitch: 0, F: 1750, cx: 590, cy: 1060, cut: [] }, F 1750 -> 1900, very slow.   SET: open 0; bolt 0 -> 1 home at 53.00, chain "on" (her hand hooks it) at 53.35; mood calm.
-PEOPLE: june (40, 135) heading 30   head 877, 887 / 376 / 29 %.   sam (82, 160) heading 210   head 307, 1199 / 338 / 30 %.
+PEOPLE: june (40, 135) heading 30   head 877, 887 / 376 / 29 %.   sam (82, 160) heading 210   head 306, 1297 / 316 / 28 %.
   JUNE: at the cut her good hand is on the bolt behind her, then on the chain (reachTo, 53.35), eyes on Sam the whole time; the white hand held against her chest. Talks x.talk("L16"), looks at the hand as if it were somebody else's.
   sib("warmHand", J, S, t - 53.75, { at: .8, breath: 1.2 }): he takes the hand at 54.55, breathes at 54.8 and 55.9. SAM says nothing, very busy; one look up at her at 55.4. She almost smiles.
 PROPS: BP.breath from Sam's mouth onto the hand (strength .8); frostWay grow 1 -> .75 where his breath lands, the fingertips stay white.
@@ -107,7 +107,7 @@ SHOT 22  56.10-58.70  [p2d]   L17 at 56.90 (Sam: "I thought the phone was broken
 STORY: the telephone rings. The receiver shakes on its hook.
 CAMERA: { C: [232, 160, 122], yaw: 154, pitch: 0, F: 1450, cx: 540, cy: 960, cut: [] }, starts on the phone (F 2000, cx 1000 -> 540 in the first 14 f: a quick pan from the ringing phone to the two), then push F 1450 -> 1600.
 SET: SHUT; phone ring 1 in 56.15-56.95 and 57.40-58.20 (cue.ring), "hung".
-PEOPLE: june (70, 205) heading 20   head 737, 935 / 246.   sam (98, 184) heading 30, in front of her   head 880, 1175 / 255 / 23 % (30 % at the end).
+PEOPLE: june (70, 205) heading 20   head 737, 935 / 246.   sam (98, 184) heading 30, in front of her   head 885, 1249 / 238 / 21 % (28 % at the end).
   Both jump at 56.15 (shoulders up 4 f), stare at the phone. SAM talks without taking his eyes off it: x.talk("L17"), fear. JUNE: disbelief, then hope (brows up) at the second ring; steps toward it (walkTo, 2 steps, 57.7-58.5), her good hand going out.
 CHECK [12]: phone big and shaking with arcs at 56.2, readable with the sound off.   CHECK: no window in this frame (we don't warn).
 
@@ -124,7 +124,7 @@ STORY: ...and in the window behind her the boy stands with a hand at his ear lik
 CAMERA: { C: [230, 128, 128], yaw: 190, pitch: 0, F: 1900, cx: 540, cy: 900, cut: [] } -> F 2350, cx 400, cy 940 (a steady push past June to the window).
 SET: SHUT; window prints 0, frost .5, his pane row clean.
 PEOPLE: boy (-16, 43, h 8) heading 0   head 856, 809 / 218 / 16 % -> 270 / 20 % at the end (it reads by black eyes and the hand; the push does the rest).   june (85, 122) heading 50   head 189, 941 / 370: her BACK is to him, ear on the receiver, blissful, listening.
-  sam (118, 92) heading 190, back to us   head 908, 1315 / 375.
+  sam (118, 92) heading 190, back to us   head 901, 1424 / 350.
   BOY: BE.phoneMime(t, { talk: x.talk("L18") }) already up at the cut; only the lips move, exactly on Mom's words; still in the gaps.
   SAM: at 61.30 his head snaps from June to the window (6 f), his shoulders lock; at 62.0 he tugs June's jumper without looking away. JUNE: feels nothing, nods.
 CHECK [6]: strip on "Should", "come", "home" (x.word("L18", 5 / 7 / 8)): mouth open on each, shut between; June never faces him.   CHECK [5].   CHECK: Sam's head covers no part of the boy's face or hand; his mouth lies above the snow on the bar.
@@ -134,7 +134,7 @@ STORY: June, crying with relief: "Yes!" Sam's hand reaches up for the receiver, 
 25A 62.45-64.20  CAMERA: { C: [215, 100, 126], yaw: 180, pitch: 0, F: 2100, cx: 760, cy: 960, cut: [] }, F 2100 -> 2260.   SET: SHUT.
   june (85, 118) heading 10   head 329, 978 / 452 / 35 %: x.talk("L19"), joy { tear }, first tear at 62.9; "Yes!" bursts out (whole head up 5 deg, 4 f). The window is off frame: only the frame's edge at the right.
 25B 64.20-66.05  CAMERA: { C: [190, 100, 112], yaw: 182, pitch: 0, F: 1500, cx: 540, cy: 1080, cut: [] }, F 1500 -> 1620.
-  june as A   head 104, 895 / 403.   sam (94, 90) heading 60   head 554, 1215 / 358 / 32 %: phoneCall reach: his arm goes up for the receiver from cue.sam_reaches[0] (64.30), fingers 0.4 hh short, up on his toes at 65.2; his mouth makes "June!" without a sound; at the last "yes!"
+  june as A   head 104, 895 / 403.   sam (94, 90) heading 60   head 560, 1320 / 335 / 30 %: phoneCall reach: his arm goes up for the receiver from cue.sam_reaches[0] (64.30), fingers 0.4 hh short, up on his toes at 65.2; his mouth makes "June!" without a sound; at the last "yes!"
   (x.word("L19", 3), 65.53) his hand stops in the air and his face falls.
   boy in the window (-16, 43, h 8)   head 899, 875 / 213: hand still at his ear, dead still, lips shut (it is June who talks); at 65.85 BE.lateSmile (f 6).
 SOUND: music stops at 65.90, on the word.

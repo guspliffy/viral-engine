@@ -47,7 +47,7 @@ SHOT 5A ONLY: the camera stands outside the door plane, so the two outside child
 
 **People.** `june = preset("girl-june", { owner: "june", fine: { light } })`, `sam = preset("boy-sam", { owner: "sam", fine: { light } })`. Light per mood: lamp `{ from: [-0.6, -0.7], col: LB.E.lamp, a: 0.4 }`; snow `{ from: [the door's side], col: LB.E.snowGlow, a: 0.45 }`;
 dark `{ from: [0.8, -0.4], col: LB.E.snowGlow, a: 0.3 }`. June wears jumper, jeans, socks from 1 to 36, never a blanket. Sam: cape ON in 5, 7-14, off from 15 on. dw / sib already hold `live()`: never wrap twice; anybody posed by actions.mjs gets live().
-June's and Sam's clothes and hair never change; Sam's tail shows whenever his back or side does. No A.run from the front or back.
+**June and Sam are drawn ONLY with `drawLayered`** (`folklore/stock/layers.mjs`: the braid lies in front on her shoulder, Sam's dino tail shows); never `drawStock` (proof/staging.mjs draws them that way). June's and Sam's clothes and hair never change; Sam's tail shows whenever his back or side does. No A.run from the front or back.
 
 **The two children.** Dead still, then ONE move, both on the same frame, then dead still. No live(), no breath, no blink before 36, no added easing. Body yaw near a profile gets `headYaw` so both black eyes read. Snow 1, frost .8 everywhere except the closet 28-35 (snow 0, frost 0).
 Their hands join (pairGrip) only where a shot says "hand in hand".

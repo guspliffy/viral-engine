@@ -12,7 +12,7 @@ STORY: the door swings wide. Nobody there. Snow blows in, and the lamps go out o
 CAMERA: { C: [640, 84, 128], yaw: 175, pitch: 0, F: 2000, cx: 540, cy: 960, cut: [] }, F 2000 -> 1840 (we back away with them).
 SET: door 0 -> 100 over 18 f from cue.door_wide (69.20), one small bounce (96 -> 100); outside: empty porch, empty snow, no prints. heap and snowIn 0 -> .8 over 1.2 s, wind 1, near flakes blowing in.
   lamps: L1 out at cue.lamps_out[0] (69.90), L2 at [1] (70.45), L3 stays: each off in 2 f after one flicker; mood ["lamp", "dark", u], u 0 -> .33 -> .66 in 6 f steps on the same frames; moon 0 -> .6.
-PEOPLE: june (330, 104), sam (350, 74), heading 180, backs to us   heads 529, 981 / 180 and 832, 1137 / 160. Both flinch as the door hits, each lamp makes them shrink (shoulders up 3 f). June's arm goes out in front of Sam. At 71.10 June turns to us by the front (turnTo, head first): the
+PEOPLE: june (330, 104), sam (350, 74), heading 180, backs to us   heads 529, 981 / 180 and 829, 1183 / 149. Both flinch as the door hits, each lamp makes them shrink (shoulders up 3 f). June's arm goes out in front of Sam. At 71.10 June turns to us by the front (turnTo, head first): the
   hall's end is the only way. Sam keeps looking at the door.
 BREATH: both, streaming toward us.   SOUND: wind, a click per lamp.
 CHECK: nobody of the two anywhere in the frame, no shadow of them.   CHECK: each dark step runs from the door toward us; June and Sam stay readable (rim from the door).
@@ -20,7 +20,7 @@ CHECK: nobody of the two anywhere in the frame, no shadow of them.   CHECK: each
 SHOT 28  71.50-74.70  [p3a]   L21 at 71.60 (June: "Sam! Take my hand!")   CAP y 420, gone at 72.85
 STORY: the last lamp: June stretches out her white hand, Sam reaches for it. Black. In the moonlight a small hand slips into hers, and she runs. The closet door closes.
 28A 71.50-72.85  CAMERA: { C: [640, 92, 124], yaw: 180, pitch: 0, F: 1600, cx: 620, cy: 960, cut: [] }, F 1600 -> 1760.   SET: lamps [0, 0, 1], mood u .66, moon .6.
-  june (500, 112) heading 0   head 293, 950 / 320 / 25 %.   sam (430, 70) heading 0   head 845, 1124 / 175.
+  june (500, 112) heading 0   head 293, 950 / 320 / 25 %.   sam (430, 70) heading 0   head 842, 1175 / 164.
   sib("takeRun", J, S, t - 72.85 + 2.0, { dark: 2.0 }): she comes toward us and stretches the WHITE hand back to him, looking over her shoulder; mouth x.talk("L21"). SAM runs two steps (walkTo, fast) and reaches with his whole arm: at 72.85 the gap between the fingers is 0.3 hh,
   60 px+, in the middle of the frame, both hands pale and clear.
 BLACK 72.85-73.20 (cue.lamps_out[2]): the frame goes to #05071a in 2 f; only the open door far away stays as a dim blue rectangle (hall at .12 opacity). Nothing else visible: no silhouettes, no movement.
@@ -43,7 +43,7 @@ CHECK [8]: June's eyes shut, all of it.   CHECK [7]: the shape shows no eyes, no
 
 SHOT 30  78.10-81.10  [p3b]   L23 at 78.20 (Sam's voice, outside: "June? Where are you? It's me!")   CAP y 420
 STORY: outside the slats a small shadow stops. Sam's voice.
-CAMERA: { C: [722, 84, 109.8], yaw: 174.8, pitch: 2, F: 2700, cx: 540, cy: 960, cut: ["closetSlit"] }, F 2700 -> 2900: June's look-out, but her eyes are shut: only WE see. The gap y ~870-1590, the lit door far behind.
+CAMERA: { C: [717, 84, 109.4], yaw: 174.8, pitch: 2, F: 2700, cx: 540, cy: 960, cut: ["closetSlit"] }, F 2700 -> 2900: June's look-out, but her eyes are shut: only WE see. The gap y ~820-1530, the lit door far behind.
 SET: BC.closet shadow { x, w: 330, top }: comes in from the left (x -200 -> 560) over 78.10-78.50, two small steps (6 px bob), stops at cue.shadow_stops (78.50). "Where are you?" (x.word("L23", 1)): it turns away and back (x 560 -> 620 -> 540, 10 f each).
   "It's me!" (4): it comes right up to the slats (w 330 -> 470, 10 f) and stays.
 PEOPLE: only the shadow: flat dark, no green, no face, no features. Behind it the open door and falling snow stay bright, so its edge is clear.
@@ -86,9 +86,9 @@ CHECK [4]: phone size: one cloud, white, 200 px+ at 1080, clearly from June's mo
 
 SHOT 35  92.10-95.50  [p3d]   L27 at 92.40 (N: "Two came. And two left.")   CAP y 420
 STORY: past the slat edge, the front door still open: two children walk away through the snow, hand in hand. The small one wears dinosaur pyjamas. He looks back.
-CAMERA: { C: [722, 84, 109.8], yaw: 174.8, pitch: 5.5, F: 3300, cx: 540, cy: 960, cut: ["closetSlit"] } -> pitch 4.9, F 3700 (we lean after them). The gap y 642-1524.
+CAMERA: { C: [717, 84, 109.4], yaw: 174.8, pitch: 5.5, F: 3300, cx: 540, cy: 960, cut: ["closetSlit"] } -> pitch 4.9, F 3700 (we lean after them). The gap y 560-1370 (both walkers whole).
 SET: outside prints "two", printEnd = their x now + 25; moon, snow falling between them and us; hall dark, the door leaf at the left.
-PEOPLE: boy from (-160, 158) to (-400, 162), sam from (-150, 122) to (-392, 134), h -34, heading 180   heads 563, 687 / 109 and 667, 795 / 86 at the start, 618, 682 / 96 and 698, 777 / 76 at the end: Sam 430 -> 380 px tall.
+PEOPLE: boy from (-160, 158) to (-400, 162), sam from (-150, 122) to (-392, 134), h -34, heading 180   heads 561, 686 / 109 and 668, 824 / 81 at the start, 617, 681 / 97 and 699, 802 / 71 at the end: Sam 400 -> 355 px tall.
   boy: BE.leadAway(t, { from, to, steps: 7, stepF: 14, partner: 1 }), slow, even, never turns round.   sam: walkTo along the same path, his own shorter steps (10), his hand in the boy's (D.pts.hand[s.hand]), pyjamas, bare green feet, TAIL out and swaying, no blanket.
   At cue.look_back (94.50) his head turns back over the shoulder on the boy's far side (turn 8 f, body goes on walking): a tiny pale face, eyes to us, holds to the cut.
 SOUND: music box phrase; snow steps, soft.

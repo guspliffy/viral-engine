@@ -42,7 +42,7 @@ const F=[
 {id:"9A",v:{C:[330,104,128],yaw:180,F:1600},bolt:1,p:[J({at:[205,118],yaw:null}),S([222,92],180)]},
 {id:"9B",v:{C:[430,120,120],yaw:328,F:2600,cy:860},p:[]},
 {id:"10",v:{C:[208,60,132],yaw:182,F:2700,cx:600,cy:960},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
-{id:"10e",v:{C:[208,60,132],yaw:182,F:2700,cx:680,cy:960},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
+{id:"10e",v:{C:[208,60,132],yaw:182,F:2900,cx:600,cy:960},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
 {id:"11",v:{C:[2,48,112],yaw:39,F:1350},bolt:1,p:[J({at:[82,124],yaw:null,hd:215}),S([66,86],205)]},
 {id:"12",v:{C:[400,96,128],yaw:178,F:1500},bolt:1,p:[J({at:[90,112],hd:195,yaw:null}),S([102,82],180)]},
 {id:"13",v:{C:[34,-60,120],yaw:92,F:2500,cy:950,cx:480,cut:["north"]},la:.5,bolt:1,p:[J({at:[24,128],yaw:62}),S([50,118],180,{yaw:62})]},
@@ -115,12 +115,14 @@ function person(q, v, t) {
   if (q.who === "boy" || q.who === "girl") {
     const st = typeof q.st === "function" ? q.st(q.A, BE, (p) => { const z = cam(v).project(p); return [z.x, z.y]; }) : { st: q.st ?? {}, yaw: q.A.yaw };
     const D = BE.drawBek(q.who, st.st, { ...q.A }); r = D.svg;
+    if (globalThis.__heads) globalThis.__heads.push([q.who, D.pts.head, q.A.k]);   // head measuring (scratch scripts set globalThis.__heads = [])
     if (q.bl) { const B = BP.blanket(q.bl, K.bekBody(D, q.A, q.bl === "wrap"), t, { u: q.bu ?? 1, free: q.free ?? "R", fine: false }); r = B.back + D.back + D.body + B.front + D.front; }
   } else {
     const A = actor(P[q.who], { dir: q.dir ?? (q.A.yaw >= 0 ? 1 : -1) }), c = q.clip ? q.clip(A) : A.idle(3, [9]); let pose = c.at(q.ct ?? 0.5).pose;
     if (q.expr) pose = { ...pose, expr: q.expr };
     if (q.head) pose = { ...pose, head: { ...(pose.head || {}), ...q.head } };
     r = drawStock(P[q.who], pose, { ...q.A, on: "floor" });
+    if (globalThis.__heads) globalThis.__heads.push([q.who, BP.ptsOf(P[q.who], pose, q.A).head, q.A.k]);
     if (q.cape) { const a = BP.ptsOf(P[q.who], pose, q.A), B = BP.blanket("cape", a, t, { fine: false }); r = B.back + r + B.front; }
   }
   return r;
