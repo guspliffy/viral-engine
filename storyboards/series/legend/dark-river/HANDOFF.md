@@ -43,7 +43,9 @@ Creature `folklore/cast/deacon.mjs`; horse `folklore/cast/faxi.mjs`; the red coa
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #iceland or the legend tag, ledger row, improvement loop, clip PR waits "merge it"). Not back to back with Black-Eyed Children (both have a door at night).
 
 ## Voices
-(open: see STORY thread)
+All 27 lines are in `vo/` (78.7 s of speech at 1.0x), measured (speech score, pitch, words read back), **not heard by anyone yet**: Jonny judges by ear in the finished video.
+- D = ryn-ref (pitch 105-128 Hz), soft: L16 and L27 are dull (0.2 % of the sound above 3 kHz): lift the treble 4-6 dB in the mix. S = zoe-girl-C. L17 is a shout with some hiss: a gentle de-esser.
+- Weakest reads by the score: L22, L26, L08. If one must be re-read: branch `voices/dark-river`, `voice-job.json` with at most 8 ids (11 lines on one runner ran into the 45 min limit).
 
 ## Running
-- the last voice lines.
+- Only the drowned man's version 2 (this thread). Everything else is final.
