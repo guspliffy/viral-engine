@@ -43,7 +43,7 @@ const at1 = (tab, v) => { if (v <= tab[0][0]) return tab[0].slice(1); for (let i
 export function curve(pts, N = 14) { const o = [], m = pts.length - 1, q = (i) => i < 0 ? add(pts[0], add(pts[0], pts[1], -1)) : i > m ? add(pts[m], add(pts[m], pts[m - 1], -1)) : pts[i];
   for (let i = 0; i <= N; i++) { const s = Math.min(m - 1e-6, i / N * m), j = Math.floor(s), u = s - j, [a, b, c, d] = [q(j - 1), q(j), q(j + 1), q(j + 2)]; o.push([0, 1].map((x) => .5 * (2 * b[x] + (c[x] - a[x]) * u + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * u * u + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * u * u * u))); } return o; }
 export function corner(pts, r, per = 5) { const o = []; pts.forEach((p, i) => { if (!i || i === pts.length - 1) return o.push(p); const a = pts[i - 1], b = pts[i + 1], ra = Math.min(r, dist(a, p) * .45), rb = Math.min(r, dist(b, p) * .45), A = mid(p, a, ra / dist(a, p)), B = mid(p, b, rb / dist(b, p));
-  o.push(mid(pts[i - 1], A, .55)); for (let j = 0; j <= per; j++) { const u = j / per; o.push(mid(mid(A, p, u), mid(p, B, u), u)); } o.push(mid(B, pts[i + 1], .4)); }); return o; }
+  o.push(mid(o[o.length - 1], A, .5)); for (let j = 0; j <= per; j++) { const u = j / per; o.push(mid(mid(A, p, u), mid(p, B, u), u)); } }); return o; }
 // tube: centre line + width(s) -> { L, R (sides), N, d(s0, s1, cap0, cap1) } ; s = 0..1 along the length
 export function tube(c, w) {
   const len = [0]; for (let i = 1; i < c.length; i++) len.push(len[i - 1] + dist(c[i], c[i - 1])); const T = len[len.length - 1] || 1;
