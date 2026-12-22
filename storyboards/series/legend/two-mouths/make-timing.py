@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # Two mouths timing (1x board clock; posted = 1x / 1.08). Reads the takes in VO (HANDOFF vo/), shortens the pauses INSIDE a take to the gaps below,
 # writes tightened wavs + words to out/legend-two-mouths/vo and timing.json. Re-run after a new take: python3 make-timing.py
-import json, os, wave, sys
+import json, os, re, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/two-mouths/vo"; OUT = ROOT + "/out/legend-two-mouths/vo"; os.makedirs(OUT, exist_ok=True)
 GAP = {"L01": [0.2], "L03": [0.3], "L04": [0.32], "L05": [0.42], "L06": [0.35], "L08": [0.32], "L09": [0.38], "L10": [0.2, 0.42, 0.18], "L14": [0.42], "L16": [0.22], "L17": [0.42], "L20": [0.35], "L21": [0.77, 0.75], "L22": [0.35], "L23": [0.4], "L25": [0.35]}
+CHUNK = {"L10": ["Eat,", "dear.", "You're so", "thin."], "L22": ["The mouth couldn't see him.", "But it could hear the money."]}
 AT = {"L01": 0.12, "L02": 4.5, "L03": 5.65, "L04": 10.9, "L05": 13.2, "L06": 19.7, "L07": 21.5, "L08": 23.0, "L09": 25.2, "L10": 28.5, "L11": 31.6, "L12": 35.9, "L13": 37.2, "L14": 39.4, "L15": 41.5, "L16": 43.9, "L17": 46.1, "L18": 49.3, "L19": 50.3, "L20": 54.9,
       "L21": 60.1, "L22": 63.3, "L23": 72.7, "L24": 79.6, "L25": 81.4, "L26": 86.2, "L27": 87.4, "L28": 94.4}
 # BEATS (whole frames at 30 fps): dinner tune 0.5 s a beat (15 f), grid from 0.0, holds for shots 1-18 and 33-38; march 0.6 s a step (18 f), grid from 59.5, shots 25-29. beat(t) lives in board.mjs.
@@ -36,11 +37,13 @@ for i, who, text, tone in lines:
             g = max(0.0, (GAP.get(i, [0.35]*9) + [0.35]*9)[q] - 0.13); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
     y = np.concatenate(parts).astype(np.int16); o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(ch); o.setsampwidth(2); o.setframerate(r); o.writeframes(y.tobytes()); o.close()
     ws = json.load(open(f"{SRC}/{i}.words.json")); voiced = [[round(n, 3), round(n + p1 - p0, 3)] for p0, p1, n in mp]
-    # words: spread the take's words over the runs by the nearest run, then clamp into it
+    # words: one chunk of text per voiced run (sentence ends, L22 at its comma, L10 by hand), spread over the run by word length: Whisper's own times were up to 0.7 s late on short lines
+    ch_ = CHUNK.get(i) or [c.strip() for c in re.findall(r"[^.?!]+[.?!]+", text)]
+    if len(ch_) != len(mp): ch_ = [text] if len(mp) == 1 else sys.exit(f"{i}: {len(ch_)} chunks, {len(mp)} runs")
     W = []
-    for word, w0, w1 in ws:
-        q = min(range(len(mp)), key=lambda z: 0 if mp[z][0] - .12 <= (w0+w1)/2 <= mp[z][1] + .1 else min(abs((w0+w1)/2 - mp[z][0]), abs((w0+w1)/2 - mp[z][1])))
-        p0, p1, n = mp[q]; W.append([word, round(n + min(max(w0, p0), p1 - .1) - p0, 3), round(n + min(max(w1, p0 + .1), p1) - p0, 3)])
+    for c, (p0, p1, n) in zip(ch_, mp):
+        ws = c.split(); wt = [len(re.sub(r"[^A-Za-z]", "", w)) + 1.5 for w in ws]; q = n
+        for w, k in zip(ws, wt): e = q + (p1 - p0) * k / sum(wt); W.append([w, round(q, 3), round(e, 3)]); q = e
     json.dump(W, open(f"{OUT}/{i}.words.json", "w")); L[i] = dict(who=who, text=text, at=AT[i], dur=round(len(y)/r, 3), voEnd=round(AT[i] + voiced[-1][1], 3), voiced=[[round(AT[i]+p, 3), round(AT[i]+q, 3)] for p, q in voiced], words=[[w, round(AT[i]+p, 3), round(AT[i]+q, 3)] for w, p, q in W])
 sh = []
 for q, s in enumerate(SHOTS):

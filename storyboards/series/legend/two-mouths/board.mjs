@@ -16,7 +16,8 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const halves = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const capText = (text) => (text.length <= 36 ? text : (text.match(/[^.?!]+[.?!]+/g) ?? [text]).map((s) => halves(s.trim())).join("|"));   // a phrase never crosses a sentence end
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -63,7 +64,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 235, 7: 235, 23: 235, 38: 235 };   // { shot: y }: the BEAM view has a face right under the default band
+const CAPY = { 1: 235, 7: 235, 23: 235, 38: 175 };   // { shot: y }: the BEAM view has a face right under the default band
 const KEY = /never|hair|salty|futakuchi|onna|mouths?|fish|rice|next|dinner|ready|eating|eat|thin|sweating|money|iris|safe|inside|leave|chase|knew|hear|fresh|japan|sell|enough|yours/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 400 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
