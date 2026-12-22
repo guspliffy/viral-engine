@@ -29,7 +29,7 @@
 //   NELL (looks screen left)
 //     lantern    11       u 0..1 lifts it. at.lantern = { x, y } the RING point: hang the lantern there, between handsUnder and hands
 //     lanternSide 12A     same, whole figure        holdSleeve 13   wipe 0..1; near / far .target = the sleeve
-//     atGate     14       u 0..1 lets go of the bar; at.lantern (other hand)      walkOff 14   phase (steps), from behind; at.lantern
+//     atGate     14       u 0..1 lets go of the bar; cross 0..1 the lantern arm comes across her front (its elbow free); at.lantern (other hand)      walkOff 14   phase (steps), from behind; at.lantern
 //     dryEyes    19A      rub (any running number, 1 = one rub to and fro); near.target = Tom's eyes. The lifted hem is in hands
 //     supper     20       spoon, bread (takes it), laugh        kneelTop 25 28   near.target = their hands (she bends toward a far one by herself); far hand by her mouth (far: { hide: true } drops it)
 //     faceHand   26       u 0..1 the hand comes up on her own mouth (pass near.target = head.at.mouth)
@@ -286,7 +286,7 @@ T_("bedTop", (st) => {
   const body = shirt(R, [[-36, 54], [-62, 68], [-88, 84], [-100, 116], [-102, 170], [-100, 230], [66, 230], [62, 170], [60, 120], [48, 88], [24, 62], [10, 100], [2, 112], [-12, 96]], shirtFolds(R, [[[[-60, 110], [-54, 150], [-62, 200]], 0.05], [[[36, 100], [30, 150], [38, 210]], 0.05], [[[-20, 130], [-26, 180], [-20, 220]], 0.035]]) + R.line([[1, 112], [4, 160], [2, 220]], 0.6) + R.line([[10, 128], [12, 170], [11, 220]], 0.35, M.shirtS), { out: o });
   const col = collar(R, P([[142, 690], [160, 700], [182, 740], [216, 790, 1], [176, 796, 1], [150, 752], [136, 716]]), P([[156, 716], [172, 748], [190, 778]])) + collar(R, P([[246, 700], [262, 708], [262, 748], [240, 800, 1], [218, 790, 1], [236, 748]]));
   const farA = shirt(R, [[-74, 82], [-98, 86], [-114, 112], [-120, 160], [-118, 240], [-72, 240], [-70, 180], [-72, 130]], shirtFolds(R, [[[[-104, 110], [-106, 150], [-100, 200]], 0.05]]));
-  const e = ease(u), arc = Math.sin(Math.PI * e), near = armOf(R, "near", { S: [50, 110], to: [lerp(75, 206, e), lerp(243, 204, e) - 20 * arc], pose: "hold", by: "grip", ang: lerp(70, 8, ss(0, 0.8, u)), side: -1, bend: -1, taut: 1.05, top: true, holds: "hand", touch: { id: "rose", at: [0, 0] } }, st.near);
+  const e = ease(u), arc = Math.sin(Math.PI * e), near = armOf(R, "near", { S: [50, 110], to: [lerp(75, 206, e), lerp(243, 204, e) - 20 * arc], pose: "hold", by: "grip", ang: lerp(70, 8, ss(0, 0.8, u)), side: -1, bend: -1, taut: lerp(1.05, 1.3, e), top: true, holds: "hand", touch: { id: "rose", at: [0, 0] } }, st.near);
   return pack(R, { nearIs: "L", body: neck + body + farA + col, near, at: { headAt: headAt(R, st, { yaw: 14 }), neck: R.T([0, 70]), chest: R.T([0, 140]) } });
 });
 T_("bedSit", (st) => {
@@ -344,7 +344,7 @@ N_("holdSleeve", (st) => {
 });
 N_("atGate", (st) => {
   const u = ease(st.u ?? 0), R = rig(st, [chestW(0, 120, 70, st), swayH(st), rotW(0, 330, 270, (st.lean ?? 0) - 3 * (1 - u))], "nell"), o = {}, g = gownOf(R, o);
-  const far = armOf(R, "far", { S: [-44, 106], to: keys(u, [[0, [-66, 62]], [0.3, [-62, 66]], [1, [-44, 236]]]), pose: "bar", to2: "rest", u: ss(0.05, 0.35, u), by: "palm", ang: lerp(-96, -262, ss(0.2, 1, u)), side: 1, bend: -1, holds: "bar" }, st.far), near = armOf(R, "near", { S: [44, 108], to: [48, 72], pose: "ring", by: "grip", ang: -98, side: 1, bend: -1, elbow: [76, 182], holds: "lantern" }, st.near), rg = near.at.grip;
+  const far = armOf(R, "far", { S: [-44, 106], to: keys(u, [[0, [-66, 62]], [0.3, [-62, 66]], [1, [-44, 236]]]), pose: "bar", to2: "rest", u: ss(0.05, 0.35, u), by: "palm", ang: lerp(-96, -262, ss(0.2, 1, u)), side: 1, bend: -1, holds: "bar" }, st.far), near = armOf(R, "near", { S: [44, 108], to: [48, 72], pose: "ring", by: "grip", ang: -98, side: 1, bend: -1, elbow: [76, 182], elMix: 1 - ease(st.cross ?? 0), holds: "lantern" }, st.near), rg = near.at.grip;
   return nPack(R, { back: nBoots(R, st), body: nNeck(R) + g, after: st.shawl === false ? "" : shawl34(R), near, far, at: { ...nAt(R, st, { yaw: -30 }), lantern: { x: rg[0], y: rg[1] } } });
 });
 N_("walkOff", (st) => {

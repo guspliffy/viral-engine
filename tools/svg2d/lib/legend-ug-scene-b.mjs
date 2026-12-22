@@ -101,10 +101,10 @@ export const FR = {
   },
   // 14: s.u gate, s.down, s.let Nell lets go, s.go 0..1 down the lane
   gate(s, t) {
-    const a = V.GATE.at, lane = s.lane, away = s.go > 0;
-    let NL = "", bar = "", lx = a.lantern.x, ly = a.lantern.y, lv = 1;
-    if (!away) { const N = nell("atGate", { ...a.n }, { t, u: s.let, ...(s.low > 0 ? { near: { target: [lerp(865, 906, s.low) + 40 * Math.sin(Math.PI * s.low), lerp(1198, 1690, s.low)], by: "grip", ang: lerp(-98, 86, s.low) }, far: { target: [634, 1690], by: "tip", mix: s.low } } : {}) }, { expr: s.exN, look: s.lookN, yaw: a.n.yaw + (s.yawN ?? 0) }), L = lampOn(N.body.lantern, a.lantern.w, t, { swing: s.swing }); lx = N.body.lantern.x ?? N.body.lantern[0]; ly = (N.body.lantern.y ?? N.body.lantern[1]) + 138; NL = L.glow + N.under + N.handsUnder + L.svg; bar = N.hands; }
-    else { const k = 252 / (1 + 2.9 * s.go), x = 740 + 23 * (260 - k) / 192, y = 1010 - 83 * (260 - k) / 192, N = nell("walkOff", { x, y, k }, { t, phase: s.phase }, {}), q = N.body.lantern, w = k * 0.58, L = lampOn(q, w, t, { swing: 6 * slow(t, 1.1) }); lx = q.x ?? q[0]; ly = (q.y ?? q[1]) + 0.92 * w; lv = 1 - 0.55 * s.go; NL = L.glow + all(N) + L.svg; }
+    const a = V.GATE.at, lane = s.lane, away = s.tt >= 0;
+    let NL = "", bar = "", lx = a.lantern.x, ly = a.lantern.y, lv = 1; const q = s.tt, fl = ease(Math.min((q + 0.1) / 0.09, (0.14 - q) / 0.12)), disc = (X, Y0) => (fl <= 0 ? "" : [[300, 0.26], [236, 0.5], [172, 0.62]].map(([r, o], i) => `<circle cx="${r1(lerp(X, 735, 0.6))}" cy="${r1(Y0 - 120)}" r="${r1(r * (0.6 + 0.4 * fl))}" fill="${[E.halo, E.rim, E.glowSpot][i]}" opacity="${(o * fl).toFixed(2)}"/>`).join(""));   // q = seconds from the swap front -> back. She turns to her right, past him: the lantern in her left hand comes across her front and its light covers her middle
+    if (!away) { const c = seg(q, -0.45, 0), N = nell("atGate", { ...a.n }, { t, u: s.let, cross: c, twist: -0.8 * c, near: { target: [lerp(865, 650, c), lerp(1198, 1360, c) + 34 * Math.sin(Math.PI * c)], by: "grip", ang: lerp(-98, 78, c) }, far: { target: [742, 1600], by: "tip", mix: seg(q, -0.26, 0) } }, { expr: s.exN, look: s.lookN, yaw: s.yawN }), L = lampOn(N.body.lantern, a.lantern.w, t, { swing: s.swing }); lx = N.body.lantern.x ?? N.body.lantern[0]; ly = (N.body.lantern.y ?? N.body.lantern[1]) + 138; NL = L.glow + N.under + N.handsUnder + disc(lx, ly) + L.svg; if (q > -0.45) NL += N.hands; else bar = N.hands; }
+    else { const k = 260 / (1 + 2.9 * s.go), x = 740 + 23 * (260 - k) / 192, y = 1010 - 83 * (260 - k) / 192, d = 1 - seg(q, 0, 0.45), N = nell("walkOff", { x, y, k }, { t, phase: s.phase, flip: true, near: { target: [650, 1360], by: "grip", mix: d }, far: { target: [742, 1600], by: "tip", mix: 1 - seg(q, 0, 0.26) } }, { yaw: s.yawN }), e = N.body.lantern, w = k * 0.58, L = lampOn(e, w, t, { swing: s.swing }); lx = e.x ?? e[0]; ly = (e.y ?? e[1]) + 0.92 * w; lv = 1 - 0.55 * s.go; NL = L.glow + all(N) + disc(lx, ly) + L.svg; }
     const Y = yard("GATE", t, { gate: s.u, lantern: { x: lx, y: ly, level: lv } });
     const T = tom("gate", a.t, { t, u: s.u, down: s.down, far: { target: s.farT, by: "palm" } }, { expr: s.exT, look: s.lookT, talk: s.talk, rim: "lantern" });
     return cam(s.cam, Y.back + NL + Y.mid + bar + lit(all(T), { col: E.rim, rim: 0.6 * lv }) + Y.front + Y.over);
@@ -125,8 +125,8 @@ export const FR = {
     const path = [e, [lerp(e[0], nt[0], 0.35), lerp(e[1], nt[1], 0.45)], [lerp(e[0], nt[0], 0.8), lerp(e[1], nt[1], 0.85)], [nt[0], nt[1] + 0.03 * k]];   // the inner corner of his left eye, down his nose, off its tip
     let tear = ""; if (s.run > 0 && s.fall <= 0) tear = RC.tear({ mode: "run", path, u: s.run, k, size: s.size, milk: 1, t }); if (s.fall > 0) tear = RC.tear({ mode: "fall", from: path[3], to: [nt[0] + 4, 2060], u: s.fall, k, size: s.size * 1.5, milk: 1, t });
     // the half onion: the prop cut open, its left half taken away
-    const ox = lerp(1040, 912, s.up) + s.jx, oy = lerp(2150, 1372, s.up) + s.jy, w = 300, H = handAt("tom", "hold", { grip: [ox + 6, oy + 92], ang: -108, side: -1, k: 640, fdir: -112, owner: "tom.L", holds: "onion", cover: "sleeve" });
-    const sl = CU.sleeve({ from: [H.at.wrist[0] + 250, 2250], via: [H.at.wrist[0] + 90, H.at.wrist[1] + 260], to: H.at.wrist, k: 640, who: "tom", owner: "tom.L" }).svg;
+    const ox = lerp(1040, 912, s.up) + s.jx, oy = lerp(2150, 1372, s.up) + s.jy, w = 300, H = handAt("tom", "hold", { grip: [ox + 6, oy + 92], ang: -108, side: -1, k: 704, fdir: -112, owner: "tom.L", holds: "onion", cover: "sleeve" });
+    const sl = CU.sleeve({ from: [H.at.wrist[0] + 250, 2250], via: [H.at.wrist[0] + 90, H.at.wrist[1] + 260], to: H.at.wrist, k: 704, who: "tom", owner: "tom.L" }).svg;
     return cam(s.cam, Y.back + lit(all(T)) + tear + H.under + half(ox, oy, w) + H.over + sl + Y.front + Y.over);
   },
   // 17: s.half, s.shut { L, R }, s.land
@@ -148,7 +148,7 @@ export const FR = {
     const a = V.CRAWL.at, Y = yard("CRAWL", t, { foot: s.foot, push: s.phase / 2 }), hd = s.head;
     const R = rose("hook", { ...a.r, roll: a.r.roll + hd[1] }, { t, stage: 3, pull: s.pull, rim: E.moonRim }, { expr: s.exR, look: s.lookR, rim: 1, yaw: hd[0], past: s.past });
     const T = tom("crawl", { ...a.t, x: a.t.x + 25 }, { t, phase: s.phase, lift: s.lift, breath: 2.2 }, { expr: "fright", look: [0.9, -0.7], blink: 0 });
-    return cam(s.cam, Y.back + lit(all(T), { sh: 18 }) + lit(all(R), { amt: 0.8, sh: 24, rim: 0 }) + Y.front + Y.over);
+    return cam(s.cam, Y.back + lit(all(T), { sh: 18 }) + lit(all(R), { amt: 0.8, sh: 24, rim: 0 }) + Y.front + Y.over + eyeLight(R.head.eyeR, a.r.k, s.near ?? 0));
   },
   // 19A
   door(s, t) {
@@ -163,6 +163,8 @@ export const FR = {
     return cam(s.cam, H.back + H.mid + H.front + T + H.over);
   },
 };
+// 18B: the night closes in and her one eye is the brightest point: u 0..1
+function eyeLight(e, k, u) { return !e || u <= 0.02 ? "" : `<rect x="-90" y="-90" width="1260" height="2100" fill="${M.night}" opacity="${(0.3 * u).toFixed(2)}" style="mix-blend-mode:multiply"/><g opacity="${u.toFixed(2)}"><circle cx="${r1(e[0])}" cy="${r1(e[1])}" r="${r1(0.052 * k)}" fill="${E.glint}"/><circle cx="${r1(e[0])}" cy="${r1(e[1])}" r="${r1(0.013 * k)}" fill="${E.pupil}"/></g>`; }
 // one beam of lantern light (12A): strong and gold where it leaves her, thinner in light toward its end; a faint piece from the lantern to the hole
 function ray(o, f, g, ra, rb, a, t, i, end = 0.4) {
   if (a <= 0.01) return ""; const k = a * (0.93 + 0.07 * Math.sin(t * 2.1 + i * 1.9)), quad = (p, q, u, v) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l, y = (q[0] - p[0]) / l; return `M${r1(p[0] + x * u)} ${r1(p[1] + y * u)}L${r1(q[0] + x * v)} ${r1(q[1] + y * v)}L${r1(q[0] - x * v)} ${r1(q[1] - y * v)}L${r1(p[0] - x * u)} ${r1(p[1] - y * u)}Z`; };
@@ -186,8 +188,9 @@ const ST = {
     const H = (q) => tk(q, [[cr, [-112, -4]], [cr + 0.1, [-20, 24]], [cr + 0.2, [-24, 20]], [wk - 0.05, [-24, 20]], [x.d + 0.15, [-104, 0]]]);
     return { fr: "sleeve", head: H(s), past: lagOf((q) => { const h = H(q); return { yaw: h[0], roll: h[1] }; }, x.t0), lookR: [-0.9, 0.5], pull: tk(s, [[0, 0.15], [0.3, 0.8], [0.7, 0.4], [1.5, 0.7], [2.2, 0.35], [3.2, 0.85], [3.6, 0.5]]), exN: ex(s, [[0, "urgent"], [nv - 0.15, "tearHeld", 0.35], [wk - 0.4, "brave", 0.4]]), lookN: tk(s, [[0, [-0.9, -0.8]], [nv - 0.1, [-0.9, -0.8]], [nv + 0.1, [-0.2, 0.6]], [cr + 0.95, [-0.2, 0.5]], [cr + 1.15, [-0.9, -0.8]]]), rollN: tk(s, [[0, -5], [1.2, 0], [cr, 4], [cr + 0.9, -4], [x.d, -2]]), yawN: tk(s, [[nv - 0.1, 0], [nv + 0.25, 12], [cr + 0.9, 12], [cr + 1.25, -4]]), talk: x.talk("L14", t), tear: tk(s, [[nv, 0], [cr, 0.17], [cr + 0.5, 0.2], [cr + 0.7, 0]]), wipe: tk(s, [[cr + 0.2, 0], [cr + 0.6, 1], [cr + 0.88, 0.9], [cr + 1.15, 0]]), breath: t * 0.5, cam: [tk(s, [[0, 1], [cr, 1.03], [cr + 0.6, 1.08], [x.d, 1.1]]), [640, 900]] }; },
   14(t, x) { const s = x.s, j = REL(x)("L15", 3), g = Math.pow(lin(s, j + 0.14, x.d + 0.1), 1.25), u = go(s, -0.12, 0.45, 0.02);
-    return { fr: "gate", u: clamp(u), down: seg(s, 0.4, 1.3), let: seg(s, 0.55, j - 0.1), low: seg(s, j - 0.42, j + 0.13),   // the lantern sinks to where walkOff carries it
-      farT: tk(s, [[0, [500, 1235]], [0.45, [590, 1330]]]), exT: ex(s, [[0, "blank"], [0.4, "ashamed", 0.3]]), lookT: tk(s, [[0, [0.6, 0.2]], [0.4, [-0.1, 0.9]], [j + 0.35, [-0.1, 0.9]], [j + 0.6, [0.9, 0.2]]]), exN: ex(s, [[0, "urgent"], [0.7, "dread", 0.4]]), lookN: tk(s, [[0, [-0.8, -0.5]], [j - 0.25, [-0.8, -0.4]], [j, [0.3, 0.9]]]), yawN: tk(s, [[j - 0.3, 0], [j + 0.14, 170]], (v) => v * v * (2 - v)), swing: 6 * slow(t, 0.9), go: g > 0 ? Math.max(0.001, g) : 0, phase: s * 1.9, talk: x.talk("L15", t), cam: [lerp(1.0, 1.05, seg(s, 0, x.d)), [420, 1000]] }; },
+    const q = s - (j + 0.14);
+    return { fr: "gate", tt: q, u: clamp(u), down: seg(s, 0.4, 1.3), let: seg(s, 0.45, j - 0.14),
+      farT: tk(s, [[0, [500, 1235]], [0.45, [590, 1330]]]), exT: ex(s, [[0, "blank"], [0.4, "ashamed", 0.3]]), lookT: tk(s, [[0, [0.6, 0.2]], [0.4, [-0.1, 0.9]], [j + 0.35, [-0.1, 0.9]], [j + 0.6, [0.9, 0.2]]]), exN: ex(s, [[0, "urgent"], [0.7, "dread", 0.4]]), lookN: tk(q, [[-0.55, [-0.8, -0.45]], [-0.4, [-1, 0.25]]]), yawN: q < 0 ? tk(q, [[-0.22, -30], [0, -92]], (v) => v * v * (1.6 - 0.6 * v)) : tk(q, [[0, -92], [0.2, -172]], (v) => v * (2 - v)), swing: 6 * slow(t, 0.9) + 13 * Math.sin((q + 0.2) * 7) * (q > -0.2 ? Math.exp(-2.4 * (q + 0.2)) : 0), go: g > 0 ? Math.max(0.001, g) : 0, phase: Math.max(0, q) * 1.9, talk: x.talk("L15", t), cam: [lerp(1.0, 1.05, seg(s, 0, x.d)), [420, 1000]] }; },
   15(t, x) { const s = x.s;
     if (x.framing === "B") { const q = t - x.f0, on = (x.word("L16", 9) ?? x.f0 + 0.75) - x.f0;   // "an": the knife lands on "onion"
       return { fr: "stoneTop", put: lin(q, -0.05, 0.95), knife: lin(q, on - 0.3, on + 0.62), chop: 0, spray: 0, left: go(q, x.f1 - x.f0 - 0.75, x.f1 - x.f0 - 0.2, 0.02), cam: [lerp(1.0, 1.1, seg(q, 0, x.f1 - x.f0)), [500, 1090]] }; }
@@ -199,8 +202,9 @@ const ST = {
   17(t, x) { const s = x.s, H = (q) => tk(q, [[0.12, [-5, 0]], [0.2, [-1, 0]], [0.6, [-4, 0]], [1.0, [-4, 0]], [3.0, [9, -4]]]), h = H(s), c = s < 0.15 ? 0 : s < 0.25 ? 0.12 * lin(s, 0.15, 0.19) : s < 0.38 ? 0.12 + 0.11 * lin(s, 0.25, 0.29) : 0.23 + 0.12 * lin(s, 0.38, 0.5), kick = s > 0.15 && s < 0.6 ? 8 * Math.sin((s - 0.15) * 60) * Math.exp(-9 * (s - 0.15)) : 0;
     return { fr: "top", fall: s < 0.12 ? 0.35 + 0.65 * (s / 0.12) : 1, land: lin(s, 0.12, 0.55), wet: seg(s, 0.12, 0.3), half: c, shut: { L: 1 - lin(s, 0.2, 0.27), R: 1 - lin(s, 0.24, 0.31) }, roll: h[0], yaw: h[1], past: lagOf((q) => ({ roll: H(q)[0] }), x.t0), exR: ex(s, [[0, "asleepSmile"], [0.15, "betrayed", 0.12], [1.5, { name: "betrayed", bi: -0.034, pup: 0.6 }, 0.8]]), lookR: [0, 0], talk: x.talk("L17", t), cam: [tk(s, [[0, 1], [0.14, 1], [0.24, 1.035], [0.7, 1.03], [3.0, 1.15]]), [500, 1000], kick, kick * 0.5] }; },
   18(t, x) { const s = x.s;
-    if (x.framing === "B") { const q = t - x.f0, sn = 0.92, H = (v) => tk(v, [[0, [-60, 8]], [sn, [-57, 5]], [sn + 0.1, [-2, -30]], [sn + 0.2, [-7, -24]], [1.8, [-6, -27]]]), pull = tk(q, [[0, 0], [0.62, 0.36], [0.76, 0.46], [1.25, 0.84], [1.5, 1]], (v) => v);
-      return { fr: "crawl", pull, foot: tk(q, [[0, 0], [0.62, 0.3], [0.78, 0.6], [1.2, 1]]), phase: tk(q, [[0, 0.05], [0.5, 0.95], [0.72, 1.02], [1.25, 1.95], [1.7, 2]]), lift: tk(q, [[0, 0.3], [0.6, 0.35], [0.95, 1], [1.7, 0.9]]), head: H(q), past: lagOf((v) => ({ yaw: H(v)[0], roll: H(v)[1] }), x.f0), exR: "monster", lookR: [-0.5, 0.2], cam: [tk(q, [[0, 1.1], [0.62, 1.14], [0.92, 1.16], [1.73, 1.32]]), [215, 960], q > 0.66 ? 8 * Math.sin((q - 0.66) * 55) * Math.exp(-8 * (q - 0.66)) : 0] }; }
+    if (x.framing === "B") { const q = t - x.f0, sn = 0.92, s2 = x.f1 - x.f0 - 0.3, H = (v) => tk(v, [[0, [-60, 8]], [sn, [-57, 5]], [sn + 0.1, [-36, -14]], [sn + 0.2, [-40, -10]], [s2, [-41, -11]], [s2 + 0.1, [-3, -29]], [1.8, [-3, -29]]]), pull = tk(q, [[0, 0], [0.62, 0.36], [0.76, 0.46], [1.25, 0.84], [1.5, 1]], (v) => v);   // two snaps: toward the noise, then onto him, 6 f before the cut
+      const w = seg(q, 0.9, s2 + 0.03), z = lerp(1.06, 1.56, w), jt = q > 0.66 ? 8 * Math.sin((q - 0.66) * 55) * Math.exp(-8 * (q - 0.66)) : 0;   // wide until the foot is out, then in on the two faces
+      return { fr: "crawl", pull, foot: tk(q, [[0, 0], [0.62, 0.3], [0.78, 0.6], [1.2, 1]]), phase: tk(q, [[0, 0.05], [0.5, 0.95], [0.72, 1.02], [1.25, 1.95], [1.7, 2]]), lift: tk(q, [[0, 0.3], [0.6, 0.35], [0.95, 1], [1.7, 0.9]]), head: H(q), past: lagOf((v) => ({ yaw: H(v)[0], roll: H(v)[1] }), x.f0), exR: "monster", lookR: [-0.5, 0.2], near: w, cam: [z, [0, 0], lerp(-20, 57, w) + jt, lerp(-58, -615, w)] }; }
     const d = x.f1 - x.f0, VV = (q) => { const u = clamp((q - 0.1) / (d - 0.12)); return 0.05 + 0.95 * Math.pow(u, 1.7); };
     return { fr: "low", v: VV(s), dark: 1 - seg(s, 0.35, 1.3), exR: "monster", lookR: [0, 0.35], hand: [6 * slow(t, 7.3) + tk(s, [[1.2, 0], [1.9, -70]]), 4 * slow(t, 9.1) + tk(s, [[0, 60], [0.3, 0], [1.25, 0], [1.95, 420]]), -80 + 3 * slow(t, 6.1) + tk(s, [[1.2, 0], [1.9, -20]])], past: lagOf((q) => ({ y: 280 * Math.pow(VV(q), 1.2) }), x.t0), cam: [lerp(1.0, 1.04, seg(s, 0, 1.4)) + 0.3 * Math.pow(lin(s, 1.35, d + 0.05), 2), [500, 1130]] }; },
   19(t, x) { const s = x.s, w = REL(x), c1 = w("L19", 1), c2 = w("L19", 6);
