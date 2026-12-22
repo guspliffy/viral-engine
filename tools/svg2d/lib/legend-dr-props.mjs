@@ -44,7 +44,7 @@ function drop(cx, ty, len, w, sd, a = 1) {
 // ---------------------------------------------------------------- HAT
 function hatGeom(x, y, s, o = {}) {
   const front = !!o.front, e = ((front ? 6 : o.tilt ?? 12) + (o.spin ?? 0)) * rad, rot = (o.rot ?? 0) * rad;
-  const sn = Math.sin(e), cs = Math.cos(e), asn = Math.max(Math.abs(sn), 0.045), rx = s / 2, ry = rx * asn, th = 0.045 * s * Math.max(0.35, Math.abs(cs)), hc = 0.3 * s * (front ? 1.12 : 1), rc = 0.27 * s, rt = rc * 0.88;
+  const sn = Math.sin(e), cs = Math.cos(e), asn = Math.max(Math.abs(sn), 0.045), rx = s / 2, ry = rx * asn, th = 0.045 * s * Math.max(0.35, Math.abs(cs)), hc = 0.2 * s * (front ? 1.15 : 1), rc = 0.255 * s, rt = rc * 0.72;
   return { e, sn, cs, asn, rx, ry, th, hc, rc, rt, rot, front, x, y, s, up: sn >= 0 };
 }
 export function hatAt(x, y, s, o = {}) {
@@ -67,7 +67,7 @@ export function hat(x, y, s, o = {}) {
     + (g.up ? `<path d="${smoothPath(ell(0, 0, rx * 0.93, ry * 0.9, 24, seed + 5, 0.02), true, 0.5)}" fill="none" stroke="${lt}" stroke-width="${f(s * 0.032)}" opacity="0.85"/>` : `<path d="${smoothPath(ell(0, 0, rx * 0.5, ry * 0.46, 20, seed + 4, 0.02), true, 0.5)}" fill="none" stroke="${lt}" stroke-width="${f(s * 0.02)}" opacity="0.7"/>`), w, seed + 1);
   // crown = hull of the base and the top ellipse
   const topY = -cs * hc, cb = ell(0, 0, rc, rc * asn, 22, seed + 2, 0.02), ct = ell(0, topY, rt, rt * asn, 22, seed + 6, 0.03);
-  const crD = smoothPath(hull([...cb, ...ct]), true, 0.45);
+  const cm = ell(0, topY * 0.55, rc * 0.97, rc * 0.97 * asn, 22, seed + 8, 0.02), cs2 = ell(0, topY * 0.9, rt * 1.12, rt * 1.12 * asn, 22, seed + 9, 0.02), crD = smoothPath(hull([...cb, ...cm, ...cs2, ...ct]), true, 0.45);
   const bandD = smoothPath(hull([...ell(0, topY * 0.1, rc * 1.01, rc * asn * 1.01, 18), ...ell(0, topY * 0.34, rc * 0.99, rc * asn * 0.99, 18)]), true, 0.4);
   let crown = clipped(pid + "c", crD, base, patches([-rc, topY - rt * asn, rc, rc * asn], [lt, dk], seed + 12, 3, 0.3)
     + `<path d="M${f(rc * 0.25)},${f(Math.min(0, topY) - rc * asn)} L${f(rc)},${f(Math.max(0, topY) + rc * asn)} L${f(rc)},${f(Math.min(0, topY) - 9 * asn)} Z" fill="${dk}" opacity="0.55"/>` + `<path d="${bandD}" fill="${lt}" opacity="0.8"/>`, w, seed + 2);
@@ -154,8 +154,8 @@ export function breath(x, y, s, t, dir = 1) {
     if (u < 0 || u > 1) continue;
     const sd = 91 + i * 5 + ci * 17, grow = 1 - (1 - Math.min(1, u * 1.6)) ** 2, r = s * (0.22 + 0.42 * grow) * (0.85 + 0.3 * hash(sd)), a = 0.62 * Math.sin(Math.PI * Math.min(1, u * 0.5 + 0.18 + u * 0.3)) * (1 - u * u * 0.6) ;
     const px = x + dir * (s * 0.2 + s * 1.5 * u * (0.8 + 0.4 * hash(sd + 1))), py = y - s * 0.15 * u * 2 + Math.sin(u * 3 + i) * s * 0.05 + (hash(sd + 2) - 0.5) * s * 0.18;
-    const pts = Array.from({ length: 11 }, (_, j) => { const an = j / 11 * Math.PI * 2, rr = r * (0.75 + 0.45 * hash(sd + j * 3 + 5)); return [px + Math.cos(an) * rr * 1.15, py + Math.sin(an) * rr * 0.9]; });
-    const d = smoothPath(pts, true, 0.7), edge = mix(E.breath, M.skyLow, 0.45);
+    const pts = Array.from({ length: 9 }, (_, j) => { const an = j / 9 * Math.PI * 2, rr = r * (0.82 + 0.3 * hash(sd + j * 3 + 5)); return [px + Math.cos(an) * rr * 1.15, py + Math.sin(an) * rr * 0.9]; });
+    const d = smoothPath(pts, true, 0.5), edge = mix(E.breath, M.skyLow, 0.45);
     g += `<path d="${d}" fill="${E.breath}" opacity="${f(Math.max(0, a) * 0.8)}"/><path d="${d}" fill="none" stroke="${edge}" stroke-width="${f(Math.max(1.4, s * 0.03))}" opacity="${f(Math.max(0, a) * 0.5)}"/>`;
   }
   return g;
@@ -165,15 +165,16 @@ export function breath(x, y, s, t, dir = 1) {
 export function horseToy(x, y, s, o = {}) {
   const sd = o.seed ?? 3, w = lw(s * 1.7, 0.02), id = DR.uid("hz"), u = s / 100, W_ = M.woodL, Wm = M.clay, Wd = M.clayD;
   const P = (a) => a.map(([px, py]) => [x + px * u, y + py * u]);
-  const body = P([[-38, -44], [-24, -52], [0, -50], [22, -52], [34, -62], [46, -86], [52, -92], [64, -90], [72, -80], [66, -68], [56, -60], [52, -44], [38, -36], [28, -30], [30, -2], [20, 0], [18, -26], [0, -26], [-8, -26], [-10, 0], [-22, 0], [-26, -26], [-34, -30], [-44, -22]]);
-  let g = "";
+  const body = P([[-44, -50], [-22, -54], [8, -53], [26, -58], [36, -78], [43, -97], [50, -106], [55, -98], [64, -99], [79, -84], [86, -73], [80, -65], [68, -69], [58, -62], [52, -50], [46, -38], [42, -26], [43, -6], [44, 0], [29, 0], [29, -22], [18, -25], [-2, -24], [-14, -24], [-26, -22], [-27, -4], [-26, 0], [-42, 0], [-42, -22], [-49, -34]]);
+  const far = [[[17, -30], [27, -30], [26, -2], [27, 0], [14, 0], [16, -4]], [[-25, -30], [-14, -30], [-15, -2], [-14, 0], [-28, 0], [-26, -4]]].map((q) => smoothPath(P(q), true, 0.25));
+  let g = far.map((d) => `<path d="${d}" fill="${Wd}"/>${DR.ink(d, w, sd + 4, 0.25)}`).join("");
   g += clipped(id, smoothPath(body, true, 0.35), Wm, patches([x - 45 * u, y - 95 * u, x + 75 * u, y], [W_, Wd], sd, 4, 0.4)
     + `<path d="M${f(x - 30 * u)},${f(y - 38 * u)} Q${f(x)},${f(y - 30 * u)} ${f(x + 30 * u)},${f(y - 40 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(1.6 * u)}" opacity="0.8"/>`
     + Array.from({ length: 5 }, (_, i) => `<path d="M${f(x + (-26 + i * 11) * u)},${f(y - 46 * u)} l${f(4 * u)},${f(-5 * u)} l${f(4 * u)},${f(5 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(1.5 * u)}" stroke-linecap="round" opacity="0.85"/>`).join("")
-    + `<path d="M${f(x + 50 * u)},${f(y - 88 * u)} Q${f(x + 36 * u)},${f(y - 74 * u)} ${f(x + 30 * u)},${f(y - 56 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(3.2 * u)}" stroke-linecap="round"/>` + dabs([x - 40 * u, y - 90 * u, x + 70 * u, y - 4 * u], 8, sd + 5, [Wd], 10 * u, 1.6 * u, 0.4), w, sd);
-  g += `<circle cx="${f(x + 62 * u)}" cy="${f(y - 82 * u)}" r="${f(2.6 * u)}" fill="${E.ink}"/>`;
+    + `<path d="M${f(x + 48 * u)},${f(y - 100 * u)} Q${f(x + 34 * u)},${f(y - 84 * u)} ${f(x + 24 * u)},${f(y - 58 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(3.2 * u)}" stroke-linecap="round"/>` + dabs([x - 40 * u, y - 90 * u, x + 70 * u, y - 4 * u], 8, sd + 5, [Wd], 10 * u, 1.6 * u, 0.4), w, sd);
+  g += `<circle cx="${f(x + 66 * u)}" cy="${f(y - 88 * u)}" r="${f(2.8 * u)}" fill="${E.ink}"/>`;
   // tail: a carved fan of three cuts
-  g += `<path d="M${f(x - 38 * u)},${f(y - 44 * u)} Q${f(x - 54 * u)},${f(y - 40 * u)} ${f(x - 56 * u)},${f(y - 20 * u)}" fill="none" stroke="${E.ink}" stroke-width="${f(w * 1.7)}" stroke-linecap="round"/><path d="M${f(x - 38 * u)},${f(y - 44 * u)} Q${f(x - 54 * u)},${f(y - 40 * u)} ${f(x - 56 * u)},${f(y - 20 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(w * 0.9)}" stroke-linecap="round"/>`;
+  g += `<path d="M${f(x - 44 * u)},${f(y - 48 * u)} Q${f(x - 62 * u)},${f(y - 44 * u)} ${f(x - 62 * u)},${f(y - 18 * u)}" fill="none" stroke="${E.ink}" stroke-width="${f(w * 1.7)}" stroke-linecap="round"/><path d="M${f(x - 44 * u)},${f(y - 48 * u)} Q${f(x - 62 * u)},${f(y - 44 * u)} ${f(x - 62 * u)},${f(y - 18 * u)}" fill="none" stroke="${Wd}" stroke-width="${f(w * 0.9)}" stroke-linecap="round"/>`;
   return g;
 }
 export function pegHat(x, y, s) {
