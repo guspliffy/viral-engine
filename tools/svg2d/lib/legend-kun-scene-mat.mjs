@@ -193,7 +193,7 @@ const S = {
       shadow: { ...WALLSH, t: Math.min(t, 35.92), pose: "fingers", u: 0.75 + 0.25 * seg(Math.min(t, 35.92), 34.6, 36.4), reach: [318, 636] } };
   },
   13(t, x) {
-    const turn = go(t, 36.7, 37.22, 0.05), hd = seg(t, 37.3, 38.5), lean = seg(t, 38.35, 39.0), jump = seg(t, 39.24, 39.36), m = (tt) => ({ roll: tk(tt, [[36.7, -8], [37.25, 3], [38.5, 5]]) });
+    const turn = go(t, 36.7, 37.22, 0.05), hd = seg(t, 37.14, 38.66), lean = seg(t, 38.35, 39.0), jump = seg(t, 39.24, 39.36), m = (tt) => ({ roll: tk(tt, [[36.7, -8], [37.25, 3], [38.5, 5]]) });
     // the forearm swings round a quiet elbow: up before her chest, then over to the child; the hand cups the jaw from below, nose and mouth free
     const off = seg(t, 37.3, 38.15), EL = [lerp(540, 532, hd), lerp(1445, 1348, hd)], th = lerp(37.2, -116.5, hd), rr = lerp(272, 286, hd) * (1 - 0.2 * Math.sin(Math.PI * hd)), W = [EL[0] + Math.cos(th * D) * rr, EL[1] + Math.sin(th * D) * rr], flip = hd > 0.5, ha = lerp(0, -145, hd);
     return { fr: "lampTwo", push: 1.03 + 0.02 * seg(t, 36.6, 39.8), at: [560, 980], mode: "press", hold: { out: tk(t, [[39.2, 0.1], [39.8, 0.3]]), bent: 1, tremble: 0.5 * jump }, room: { dip: 0 },
