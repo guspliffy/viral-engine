@@ -1,0 +1,262 @@
+{
+ "_about": "The Selkie's skin (Orkney), folklore recipe A, v2 22 Dec 2026. I = Inga (8): she tells the story and speaks in it. Voice refs are a first pick, run only after Jonny's lock (hook first). Never write the word 'whisper' in a tone.",
+ "voices": {
+  "I": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of eight or nine, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a loving mother of about 32, warm, calm, full voice",
+   "steps": 30
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a father of about 38, warm, low, worried",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "I",
+   "Dad hid Mom's skin.",
+   "plain, a secret she has kept too long"
+  ],
+  [
+   "L02",
+   "I",
+   "He thought I was asleep.",
+   "dry, a little proud"
+  ],
+  [
+   "L03",
+   "I",
+   "Then Mom came in.",
+   "tense, matter of fact"
+  ],
+  [
+   "L04",
+   "M",
+   "Inga, my love. Have you seen my skin?",
+   "loving, soft, truly asking"
+  ],
+  [
+   "L05",
+   "I",
+   "No, Mom.",
+   "too fast, a lie"
+  ],
+  [
+   "L06",
+   "I",
+   "Mom was a selkie. Without that skin, she could never go home.",
+   "sad, simple"
+  ],
+  [
+   "L07",
+   "I",
+   "Every night, the seals came to get her. But they were looking at me.",
+   "wondering, then uneasy"
+  ],
+  [
+   "L08",
+   "D",
+   "You were awake.",
+   "kind, caught out"
+  ],
+  [
+   "L09",
+   "D",
+   "If she puts it on, she forgets you.",
+   "gentle, afraid"
+  ],
+  [
+   "L10",
+   "I",
+   "So I kept quiet. And without the sea, Mom began to crack.",
+   "sad, guilty"
+  ],
+  [
+   "L11",
+   "I",
+   "Three... four...",
+   "counting on her fingers, fascinated"
+  ],
+  [
+   "L12",
+   "I",
+   "Three hundred.",
+   "amazed"
+  ],
+  [
+   "L13",
+   "I",
+   "I need air, Mom!",
+   "out of breath, laughing a little"
+  ],
+  [
+   "L14",
+   "M",
+   "You'll learn, my love.",
+   "tender, puzzled"
+  ],
+  [
+   "L15",
+   "I",
+   "Then the seals were at the window.",
+   "uneasy"
+  ],
+  [
+   "L16",
+   "I",
+   "And Mom stopped asking.",
+   "very sad, simple"
+  ],
+  [
+   "L17",
+   "D",
+   "She'll forget you!",
+   "shouting, desperate"
+  ],
+  [
+   "L18",
+   "I",
+   "I pulled.",
+   "firm, two words"
+  ],
+  [
+   "L19",
+   "I",
+   "And then the holes had eyes.",
+   "awe, afraid"
+  ],
+  [
+   "L20",
+   "I",
+   "Mom?",
+   "hopeful, asking"
+  ],
+  [
+   "L21",
+   "I",
+   "But if she forgot me, why did Dad nail the window shut?",
+   "suspicious, thinking"
+  ],
+  [
+   "L22",
+   "I",
+   "Nine nights later, something dripped on me.",
+   "tense, slow"
+  ],
+  [
+   "L23",
+   "M",
+   "I came back for you, my love.",
+   "overjoyed, loving"
+  ],
+  [
+   "L24",
+   "I",
+   "I could have woken Dad.",
+   "smiling, a secret"
+  ],
+  [
+   "L25",
+   "I",
+   "They had kept a place for me.",
+   "happy, moved"
+  ],
+  [
+   "L26",
+   "I",
+   "Mom... it's deep.",
+   "unsure, still polite"
+  ],
+  [
+   "L27",
+   "M",
+   "You'll learn, my love.",
+   "the same tenderness as L14, unhurried"
+  ],
+  [
+   "L28",
+   "I",
+   "One... two... three...",
+   "counting carefully, brave"
+  ],
+  [
+   "L101",
+   "I",
+   "Dad hid Mom's skin.",
+   "plain, a secret she has kept too long"
+  ],
+  [
+   "L201",
+   "I",
+   "Dad hid Mom's skin.",
+   "plain, a secret she has kept too long"
+  ],
+  [
+   "L105",
+   "I",
+   "No, Mom.",
+   "too fast, a lie"
+  ],
+  [
+   "L205",
+   "I",
+   "No, Mom.",
+   "too fast, a lie"
+  ],
+  [
+   "L112",
+   "I",
+   "Three hundred.",
+   "amazed"
+  ],
+  [
+   "L212",
+   "I",
+   "Three hundred.",
+   "amazed"
+  ],
+  [
+   "L118",
+   "I",
+   "I pulled.",
+   "firm, two words"
+  ],
+  [
+   "L218",
+   "I",
+   "I pulled.",
+   "firm, two words"
+  ],
+  [
+   "L120",
+   "I",
+   "Mom?",
+   "hopeful, asking"
+  ],
+  [
+   "L220",
+   "I",
+   "Mom?",
+   "hopeful, asking"
+  ],
+  [
+   "L127",
+   "M",
+   "You'll learn, my love.",
+   "the same tenderness as L14, unhurried"
+  ],
+  [
+   "L227",
+   "M",
+   "You'll learn, my love.",
+   "the same tenderness as L14, unhurried"
+  ]
+ ]
+}
