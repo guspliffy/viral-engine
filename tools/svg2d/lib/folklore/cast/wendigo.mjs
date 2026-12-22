@@ -302,7 +302,7 @@ function bent(pose, st) {
   const y = layers(R, near, far, { back: nk, front: body });
   const H = headAt(R, [560, 868], ...hr);
   
-  let overTable = ""; if (near && near.at.wrist[1] > near.at.cuff[1] + 0.4 * R.k) { const c = WL.uid("t"); overTable = `<clipPath id="${c}"><rect x="-900" y="${f1(near.at.cuff[1] + 0.3 * R.k)}" width="2900" height="3000"/></clipPath><g clip-path="url(#${c})">${near.hand}</g>`; }
+  let overTable = ""; if (near && near.at.wrist[1] > near.at.cuff[1] + 0.4 * R.k) { const c = WL.uid("t"); overTable = `<clipPath id="${c}"><rect x="-900" y="${Math.round(near.at.cuff[1] + 0.3 * R.k)}" shape-rendering="crispEdges" width="2900" height="3000"/></clipPath><g clip-path="url(#${c})">${near.hand}</g>`; }
   return { ...y, overTable, at: outAt(R, H, near, far, { neck: T(N), chest: T([800, 820]), lap: T([950, 1500]), backTop: T([1140, 152]), floor: T([1000, F]) }) };
 }
 
