@@ -1,7 +1,7 @@
 # HANDOFF: legend-unquiet-grave (The Unquiet Grave; England; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: story LOCKED, voices FINAL, look OK (22 Dec 19:28 Berlin): FINAL, ready for T2. No build before Jonny has picked it in the build order.**
+**STATUS: DELIVERED 22 Dec 2026, ~21:50 Berlin (89.6 s at 1.08x): final/unquiet-grave-1.08x.mp4, DELIVERY.md, POST-PACK.md; clip PR #549 waits for "merge it".**
 
 ## Where
 - Thread: T1 "Write the Unquiet Grave story", 22 Dec 2026. Build branch: none yet; start `unquiet-grave-video` from the latest `origin/main`. `voices/unquiet-grave-a` and `-b` are throwaway branches, never merge them.
