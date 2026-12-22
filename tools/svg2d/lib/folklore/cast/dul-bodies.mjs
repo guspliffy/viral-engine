@@ -46,10 +46,10 @@ function limb(R, who, size, kind, d, o = {}) {
   const ho = { ...base, x: W[0], y: W[1], ang, fdir: dir, owner: who, holds: c.hold, touch: c.touch, cover: c.cover, w: R.w, lt: R.lt };
   let h = hand(pose, { ...ho, owner: null }), held = "";
   if (c.hold === "candle") held = candle(h.at.grip[0] - 0.04 * k * R.f, h.at.grip[1], k, { side: R.f, ...c.candle, t: R.st.t }); else if (c.hold === "cup") held = cup(h.at.grip[0] + 0.14 * k * side, h.at.grip[1] + 0.13 * k, k, { side: R.f, t: R.st.t, ...c.cup });
-  h = hand(pose, { ...ho, held });
+  h = hand(pose, { ...ho, held, noStub: c.layer === "fist" });
   const id = DU.uid("s"), sl = `<g id="${id}">${A.svg}</g>`, cr = `<clipPath id="${id}c"><circle cx="${f1(W[0])}" cy="${f1(W[1])}" r="${f1(0.2 * k)}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}"/></g>`;
   const layer = c.layer ?? "front";
-  return { svg: h.svg + sl, sleeve: sl, handOnly: h.svg + cr, low: layer === "top" ? "" : layer === "split" ? sl : h.svg + sl, top: layer === "top" ? h.svg + sl : layer === "split" ? h.svg + cr : "", at: h.at, elbow: A.elbow, dir, miss: Math.hypot(W[0] - want[0], W[1] - want[1]) };
+  return { svg: h.svg + sl, sleeve: sl, handOnly: h.svg + cr, low: layer === "top" ? "" : layer === "split" || layer === "fist" ? sl : h.svg + sl, top: layer === "top" ? h.svg + sl : layer === "split" ? h.svg + cr : layer === "fist" ? h.svg : "", at: h.at, elbow: A.elbow, dir, miss: Math.hypot(W[0] - want[0], W[1] - want[1]) };
 }
 // near = the arm closer to the camera (front and back views: the one on screen left), far = the other
 function out(R, { back = "", mid: m = "", front = "", near, far, farIn = "back", tail = "", at }) {
@@ -139,7 +139,7 @@ export function kateBody(pose, st) {
     const up = ([x, y]) => [x, y - bob * ss(0, 1, (-60 - y) / 150) - drop * clamp((-140 - y) / 126)], W = [wideW(1.12), chestW(0, -330, 64, st), leanW(0, -248, 100, lean + base), up], R = rig(100, org, s2, W), R0 = rig(100, org, s2, [wideW(1.14), swayW(-262, 200, st), up]);
     const D0 = { near: { ...K34.near }, far: { ...K34.far } };
     if (pose === "door") { D0.near = { ...K34.near, G: [44, -312], l: [70, 62], bend: 1, pose: "hold", ang: 4, hold: "candle", candle: st.candle }; if (st.candle === null) delete D0.near.hold; D0.far = { ...D0.far, W: [34, -246] }; }
-    if (run) { const c = Math.cos(Math.PI * ph), a = { near: [lerp(-8 - 42 * c, 60, 0), -288 - 8 * Math.abs(c)], far: [lerp(34 + 42 * c, 90, 0), -290 - 8 * Math.abs(c)] }; D0.near = { ...D0.near, W: a.near, pose: "relax", to: "fist", u: 0.7, ang: 20, follow: true }; D0.far = { ...D0.far, W: a.far, pose: "relax", to: "fist", u: 0.7, ang: 0, follow: true }; }
+    if (run) { const c = Math.cos(Math.PI * ph), a = { near: [lerp(-8 - 42 * c, 60, 0), -264 - 8 * Math.abs(c)], far: [lerp(34 + 42 * c, 90, 0), -266 - 8 * Math.abs(c)] }; D0.near = { ...D0.near, W: a.near, pose: "relax", to: "fist", u: 0.7, ang: 20, follow: true }; D0.far = { ...D0.far, W: a.far, pose: "relax", to: "fist", u: 0.7, ang: 0, follow: true }; }
     if (pose === "push") { const q = (a, b) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; D0.near = { ...D0.near, W: q(D0.near.W, [74, -346]), pose: "relax", to: "palm", u, ang: lerp(10, -48, u), follow: false }; D0.far = { ...D0.far, W: q(D0.far.W, [104, -350]), pose: "relax", to: "palm", u, ang: lerp(10, -48, u), follow: false }; }
     if (pose === "cling") { D0.near = { ...D0.near, G: [92, -316], pose: "fist", ang: -14 }; D0.far = { ...D0.far, G: [98, -346], pose: "fist", ang: -14 }; }
     if (kneel) { D0.near = { ...D0.near, G: [78, -290], pose: "chest", ang: -6 }; D0.far = { ...D0.far, G: [86, -318], pose: "chest", ang: -6 }; }
@@ -208,7 +208,7 @@ const standHem = (hb = -48, hf = 45, hy = -44, l = 0) => [[-41, -150], [lerp(-41
 function quilt(R, q, st) {   // the patchwork over his knees, its edge in both fists; q 0 lap .. 1 chin
   const y = lerp(-232, -344, q), c = { f: M.quilt, d: mixc(M.quilt, E.ink, 0.45) }, yl = lerp(-206, -236, q), L = [[-50, y + 12], [-30, y], [0, y + 7], [30, y], [48, y + 10], [62, lerp(y + 24, y + 56, q)], [84, yl + 8], [116, yl + 2], [138, -194], [144, -160, 1], [40, -152], [-78, -156, 1], [-84, -186], [-70, lerp(y + 26, y + 80, q)]], cols = [M.quiltA, M.clothL, M.patch, M.cloth]; let s = "";
   for (let r = 0; r < 7; r++) for (let i = 0; i < 9; i++) { if ((r + i) % 2) continue; const X = -84 + i * 26 + (r % 2) * 2, Y = y + r * 26, bulge = (x) => [x * (1 + 0.1 * r * 0.4), 0][0]; s += `<path d="${path(R.P([[bulge(X), Y, 1], [bulge(X + 26), Y + 1, 1], [bulge(X + 26), Y + 27, 1], [bulge(X), Y + 26, 1]]))}" fill="${cols[(r * 3 + i) % 4]}" stroke="${mixc(M.quilt, E.ink, 0.45)}" stroke-width="${f1(R.w * 0.35)}" stroke-dasharray="${f1(R.w * 1.1)} ${f1(R.w * 0.9)}"/>`; }
-  return form(R, L, c, s + R.fold([[0, y + 6], [-10, y + 60], [-24, -160], [4, -160], [10, y + 60]], c.d, 0.4) + R.fold([[70, -210], [40, y + 90], [34, -160], [60, -160]], c.d, 0.4));
+  return form(R, L, c, s + R.fold([[0, y + 6], [-8, y + 60], [-30, -170], [-40, -120], [6, -120], [4, -170], [10, y + 60]], c.d, 0.4) + R.fold([[62, yl + 14], [46, y + 70], [44, -170], [40, -120], [84, -120], [76, -170]], c.d, 0.4));
 }
 export function tomBody(pose, st) {
   const lean = st.lean ?? 0, LB = (R, D0) => ({ near: limb(R, "tom.near", "small", "shirt", D0.near, st.near), far: limb(R, "tom.far", "small", "shirt", D0.far, st.far) });
@@ -220,7 +220,7 @@ export function tomBody(pose, st) {
     if (run) { const c = Math.cos(Math.PI * ph); D0.near = { ...D0.near, W: [-6 - 34 * c, -244 - 6 * Math.abs(c)], to: "fist", u: 0.6, ang: 10, follow: true }; D0.far = { ...D0.far, W: [30 + 34 * c, -246 - 6 * Math.abs(c)], to: "fist", u: 0.6, ang: 0, follow: true }; if (st.reach) { const v = ease(st.reach); D0.near = { ...D0.near, W: mid(D0.near.W, [66, -290], v), to: "palm", ang: -20 * v }; D0.far = { ...D0.far, W: mid(D0.far.W, [84, -300], v), to: "palm", ang: -20 * v }; } }
     if (hug) { D0.near = { ...D0.near, G: [66, -268], pose: "chest", ang: -10 }; D0.far = { ...D0.far, G: [74, -290], pose: "chest", ang: -10 }; }
     if (pose === "ear") { D0.near = { ...D0.near, G: [46, -372], pose: "cover", ang: -62, layer: "top", bendMax: 40 }; D0.far = { ...D0.far, G: [66, -286], pose: "fist", ang: 0 }; }
-    if (bed) { const y = lerp(-232, -344, ease(st.quilt ?? 0.6)); D0.near = { ...D0.near, G: [-27, y + 7], S: [-20, -300], bend: 1, l: [56, 50], E: [-56, -258], pose: "fist", ang: -52, bendMax: 70, layer: "split" }; D0.far = { ...D0.far, G: [28, y + 7], S: [24, -298], l: [56, 50], E: [58, -256], bend: -1, side: -1, pose: "fist", ang: 52, bendMax: 70, layer: "split" }; }
+    if (bed) { const y = lerp(-232, -344, ease(st.quilt ?? 0.6)); D0.near = { ...D0.near, G: [-27, y + 7], S: [-20, -300], bend: 1, l: [56, 50], E: [-56, -258], pose: "fist", ang: lerp(44, -58, ease(st.quilt ?? 0.6)), bendMax: 70, layer: "fist" }; D0.far = { ...D0.far, G: [28, y + 7], S: [24, -298], l: [56, 50], E: [58, -256], bend: -1, side: -1, pose: "fist", ang: lerp(-44, 58, ease(st.quilt ?? 0.6)), bendMax: 70, layer: "fist" }; }
     const A = LB(R, D0), xs = g?.map((f) => f.x * 100), l = g ? Math.max(...g.map((f) => f.lift)) : 0;
     let low = hug || bed ? "" : legs34(R0, "tom", g, { z: 0.88, hipY: -170, headH: 0.56 }), hem = bed ? [[-40, -200], [-46, -186], [-50, -172, 1], [-20, -168], [20, -168], [46, -172, 1], [42, -186], [37, -200]] : run ? standHem(Math.min(-46, Math.min(...xs) * 0.8 - 26), Math.max(40, Math.max(...xs) * 0.55 + 30), -44 - 16 * l, l * 1.4) : standHem();
     const RT = rig(100, org, s2, [wideW(1.07), chestW(0, -285, 56, st), leanW(0, -200, 100, lean + base), swayW(-200, 160, st), up]);
@@ -359,7 +359,7 @@ const base = (o, more = {}) => ({ x: o.x ?? 540, y: o.y ?? 1500, k: o.k ?? 330, 
 // 7: Tom at her ear behind his hand, his other fist in her sleeve; hush 0..1 = her own hand flies over her mouth. x, y = the base of Kate's neck
 export function earPair(o = {}) {
   const k = o.k ?? 330, hu = clamp(o.hush ?? 0), tug = (o.tug ?? 0) * 0.05 * k, s0 = base(o, { seed: 1, chest: o.chest, ...o.kate }), K0 = quiet(() => person("kate", "bust", { ...s0, far: { hide: true } }, { bodyYaw: 38, turn: 0, ...o.kh })), m = K0.h.at.mouth ?? [K0.at.headAt.x + 0.14 * k, K0.at.headAt.y + 0.26 * k], rest = [s0.x + 0.4 * k, s0.y + 1.86 * k], u = ease(hu);
-  const K = person("kate", "bust", { ...s0, far: { grip: mid(rest, [m[0], m[1] + 0.02 * k], over(hu, 0.03)), pose: "relax", to: "cover", u, side: -1, ang: lerp(-70, 40, u), bend: 1, layer: hu > 0.2 ? "top" : "back", bendMax: 60, cover: "her hand on her own mouth" } }, { bodyYaw: 38, ...(hu > 0.5 ? { expr: "hush" } : {}), ...o.kh });
+  const K = person("kate", "bust", { ...s0, far: { grip: mid(rest, [m[0], m[1] + 0.02 * k], over(hu, 0.03)), pose: "relax", to: "cover", u, side: -1, ang: lerp(-70, 40, u), bend: 1, layer: hu > 0.2 ? "split" : "back", bendMax: 60, touch: { id: "kate" }, cover: "her hand on her own mouth" } }, { bodyYaw: 38, ...(hu > 0.5 ? { expr: "hush" } : {}), ...o.kh });
   const tx = s0.x - 0.97 * k, ty = s0.y + 3.86 * k + 0.02 * k, st = base(o, { x: tx, y: ty, seed: 3, lean: 4, ...o.tom }), T0 = quiet(() => person("tom", "ear", { ...st, near: { hide: true }, far: { hide: true } }, { turn: 0, ...o.th })), tm = T0.h.at.mouth ?? [T0.at.headAt.x + 0.3 * k, T0.at.headAt.y + 0.25 * k];
   const T = person("tom", "ear", { ...st, near: { grip: [tm[0] + 0.13 * k, tm[1] - 0.04 * k], cover: "his hand hides his mouth" }, far: { grip: [K.at.sleeve[0] + 0.02 * k - tug, K.at.sleeve[1] + 0.62 * k] } }, { ...o.th });
   const a = spl(K), b = spl(T); return { svg: a.hb + a.b0 + a.b1 + a.hf + a.top + b.hb + b.b0 + b.b1 + b.hf + b.top, kate: K, tom: T, miss: missOf(K, T) };

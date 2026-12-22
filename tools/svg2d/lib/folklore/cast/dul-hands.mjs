@@ -96,10 +96,10 @@ export function hand(name, o = {}) {
   // a bit of forearm under the cuff: wrist and hand are ONE silhouette (both inked first, both filled after)
   const fd = (o.fdir ?? (side > 0 ? P.arm : 180 - P.arm) + (o.ang ?? 0)) * D, q = (v) => [X + Math.cos(fd) * v, Y + Math.sin(fd) * v], stub = path(tubePts([q(-0.3 * S), q(-0.15 * S), q(0), q(0.1 * S)], (s) => S * lerp(0.17, 0.16, s)));
   const lt = o.lt ?? 1, tone = mixc(sk.f, sk.s, 0.5);
-  let under = `<path d="${stub}" ${line}/><path d="${md}" ${line}/>`;
+  let under = (o.noStub ? "" : `<path d="${stub}" ${line}/>`) + `<path d="${md}" ${line}/>`;
   const fTip = Math.hypot(P.f[3][0] - P.m[6][0], P.f[3][1] - P.m[6][1]), finger = P.f[3][0] > 0.6, fC = sample(P.f.map(T), 4), fd1 = finger ? path(tubePts(fC, () => P.fw * S)) : "";
   if (finger) under += `<path d="${fd1}" ${line}/>`;
-  under += `<path d="${stub}" fill="${sk.f}"/><defs><path id="${id}" d="${md}"/></defs><use href="#${id}" fill="${tone}"/>` + (finger ? `<path d="${fd1}" fill="${sk.f}"/>` : "") + `<clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(0.05 * S * lt)}" y="${f1(-0.09 * S)}" fill="${sk.f}"/></g>`;
+  under += (o.noStub ? "" : `<path d="${stub}" fill="${sk.f}"/>`) + `<defs><path id="${id}" d="${md}"/></defs><use href="#${id}" fill="${tone}"/>` + (finger ? `<path d="${fd1}" fill="${sk.f}"/>` : "") + `<clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(0.05 * S * lt)}" y="${f1(-0.09 * S)}" fill="${sk.f}"/></g>`;
   if (S > 34) for (const l of P.n) under += taperLine(l.map(T), w * 0.62, { a: 0, b: 0.6 });
   // the thumb: ink that thins toward the root, so it grows out of the hand
   const tC = sample(P.t.map(T), 4), tw = (s) => lerp(P.tw[0], P.tw[1], s) * S, over = `<path d="${path(tubePts(tC.slice(2), (v) => { const u = lerp(2 / 12, 1, v); return tw(u) + w * clamp((u - 0.2) * 3.2) - (u < 0.2 ? 1 : 0); }))}" fill="${E.ink}"/><path d="${path(tubePts(tC, (s) => tw(s) * (s < 0.1 ? 0.7 : 1), { root: true }))}" fill="${sk.f}"/>` +
