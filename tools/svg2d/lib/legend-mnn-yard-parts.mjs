@@ -42,8 +42,8 @@ export function leaf(o, t = 0, wind = 0.3, shake = 0) {
 function lobe(at, edge, a, b, g) { const P = [at(a + 0.01).slice(0, 2)]; for (let i = 0; i <= 3; i++) P.push(edge(lerp(a, b, i / 3), g, 0.93)); P.push(at(b - 0.01).slice(0, 2)); return poly(P); }
 // a stem of a banana tree
 export function trunk(x, y0, y1, w, u = 1) {
-  const L = [[x - w * 0.4, y0], [x - w * 0.46, lerp(y0, y1, 0.5)], [x - w * 0.62, y1, 1]], R = [[x + w * 0.62, y1, 1], [x + w * 0.44, lerp(y0, y1, 0.5)], [x + w * 0.36, y0]], d = path([...L, ...R]);
-  return FI(d, M.leafD, iw(u)) + F(path([[x - w * 0.38, y0], [x - w * 0.42, lerp(y0, y1, 0.5)], [x - w * 0.55, y1, 1], [x - w * 0.12, y1, 1], [x - w * 0.02, y0]]), M.leaf) + tl([[x + w * 0.1, y0], [x + w * 0.16, y1 - w * 0.2]], 5 * u, M.leafRib) + tl([[x - w * 0.25, lerp(y0, y1, 0.2)], [x - w * 0.3, y1]], 4 * u, M.leafD);
+  const L = [[x - w * 0.1, y0, 1], [x - w * 0.34, y0 + w * 0.8], [x - w * 0.46, lerp(y0, y1, 0.5)], [x - w * 0.62, y1, 1]], R = [[x + w * 0.62, y1, 1], [x + w * 0.44, lerp(y0, y1, 0.5)], [x + w * 0.32, y0 + w * 0.8], [x + w * 0.1, y0, 1]], d = path([...L, ...R]);
+  return FI(d, M.leafD, iw(u)) + F(path([[x - w * 0.06, y0 + w * 0.2, 1], [x - w * 0.32, y0 + w], [x - w * 0.42, lerp(y0, y1, 0.5)], [x - w * 0.55, y1, 1], [x - w * 0.12, y1, 1], [x - w * 0.02, y0 + w]]), M.leaf) + tl([[x + w * 0.1, y0 + w * 0.7], [x + w * 0.16, y1 - w * 0.2]], 5 * u, M.leafRib) + tl([[x - w * 0.25, lerp(y0, y1, 0.2)], [x - w * 0.3, y1]], 4 * u, M.leafD);
 }
 // palms: one crown per frame as a symbol, trunks by hand
 export function palmCrown(seed) {
@@ -76,16 +76,16 @@ export function shrub(o, t = 0, wind = 0.3) {
     const q = n > 1 ? i / (n - 1) : 0.5, sw = sway(t, seed + i * 0.6) * (0.02 + 0.09 * wind), a = kind === "blade" ? (-168 + 156 * q + J(seed + i, 9)) * D : (-165 + 150 * ((i * 0.618) % 1) + J(seed + i, 14)) * D, L = s * (0.7 + 0.45 * hash(seed + i * 3)) * (kind === "blade" ? 1 : 0.35 + 0.75 * hash(seed + i * 9));
     const dir = Math.cos(a) >= 0 ? 1 : -1, z = Math.abs(q - 0.5);
     if (kind === "blade") {
-      const C = sample([[x + (q - 0.5) * s * 0.3, y], [x + (q - 0.5) * s * 0.3 + Math.cos(a) * L * 0.55, y + Math.sin(a) * L * 0.75 - s * 0.05], [x + (q - 0.5) * s * 0.3 + Math.cos(a) * L + sw * L * 2, y + Math.sin(a) * L * 0.72 + dir * Math.cos(a) * L * 0.22]], 4), w = s * 0.075;
+      const C = sample([[x + (q - 0.5) * s * 0.3, y], [x + (q - 0.5) * s * 0.3 + Math.cos(a) * L * 0.55, y + Math.sin(a) * L * 0.66 - s * 0.03], [x + (q - 0.5) * s * 0.3 + Math.cos(a) * L * 1.1 + dir * L * 0.07 + sw * L * 2, y + Math.sin(a) * L * (1 - 0.35 * Math.abs(Math.cos(a))) + Math.cos(a) ** 2 * L * 0.12]], 4), w = s * 0.075;
       const T = tubePts(C, (v) => w * Math.sin(Math.PI * clamp(v * 0.86 + 0.12)) ** 0.8 + 0.6, { tip: false }), H = C.length;
       it.push([-z, FI(path(T), i % 3 ? M.grass : M.grassD, iw(u) * 0.75) + F(path([...T.slice(0, H), ...C.slice().reverse()]), i % 3 ? mix(M.grass, M.leafL, 0.55) : M.grass, 0.9)]);
     } else {
-      const px = x + Math.cos(a) * L + sw * L, py = y + Math.sin(a) * L, b = a + J(seed + i * 5, 0.8), l = s * (0.3 + 0.1 * hash(seed + i)), c = Math.cos(b), n2 = Math.sin(b), P = (f, g) => [px + c * l * f - n2 * l * g, py + n2 * l * f + c * l * g];
+      const px = x + Math.cos(a) * L + sw * L, py = y + Math.sin(a) * L, b = a + J(seed + i * 5, 0.8), l = s * (0.36 + 0.12 * hash(seed + i)), c = Math.cos(b), n2 = Math.sin(b), P = (f, g) => [px + c * l * f - n2 * l * g, py + n2 * l * f + c * l * g];
       const d = path([[...P(-0.5, 0), 1], P(-0.2, -0.3), P(0.22, -0.26), [...P(0.62, 0), 1], P(0.22, 0.28), P(-0.2, 0.3)]);
       it.push([Math.sin(a) * L, FI(d, i % 2 ? M.leaf : M.grass, iw(u) * 0.75) + F(path([[...P(-0.5, 0), 1], P(-0.2, -0.27), P(0.22, -0.24), [...P(0.6, 0), 1]]), i % 2 ? M.leafL : mix(M.grass, M.leafL, 0.5), 0.85)]);
     }
   }
-  it.sort((a, b) => a[0] - b[0]); let r = kind === "broad" ? treeline(x - s * 0.8, x + s * 0.8, y - s * 0.75, y, seed, M.leafD, s * 0.2) : ""; r += it.map((q) => q[1]).join("");
+  it.sort((a, b) => a[0] - b[0]); let r = kind === "broad" ? FI(path([[x - s * 0.8, y, 1], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const a = (-176 + i * 21.5) * D, k = s * (0.82 + J(seed + i * 3, 0.1)) * (i % 2 ? 1.06 : 0.9); return [x + Math.cos(a) * k, y + Math.sin(a) * k * 0.95]; }), [x + s * 0.8, y, 1]]), M.leafD, iw(u) * 0.75) : ""; r += it.map((q) => q[1]).join("");
   for (let i = 0; i < fl; i++) { const a = (-150 + 120 * (i + 0.5) / fl) * D; r += flower(x + Math.cos(a) * s * 0.62 + sway(t, seed + i) * 3 * wind, y + Math.sin(a) * s * (0.55 + 0.25 * hash(seed + i)), s * 0.17, seed + i); }
   return r;
 }
@@ -136,7 +136,7 @@ export function weave(w, pale = 0) {
     const k = ((j % 4) + 4) % 4, R = (x, y, dx, dy) => poly([rot(x, y), rot(x + dx, y), rot(x + dx, y + dy), rot(x, y + dy)]), h = R(j + 2 * L * n - n * L, j - n * L, L, 1), v = R(j - 1 + 2 * L * n - n * L, j - n * L, 1, L);
     ln += h + v; if (k === 1) c += h; else a += h; if (k === 2) c += v; else b += v;
   }
-  const s = `<pattern id="${id}" width="${f1(tw)}" height="${f1(th)}" patternUnits="userSpaceOnUse"><rect width="${f1(tw)}" height="${f1(th)}" fill="${base}"/>${F(a, base)}${F(b, hi)}${F(c, lo)}${S(ln, Math.max(1.3, w * 0.11), M.wallD, 0.85)}</pattern>`;
+  const s = `<pattern id="${id}" width="${f1(tw)}" height="${f1(th)}" patternUnits="userSpaceOnUse"><rect width="${f1(tw)}" height="${f1(th)}" fill="${base}"/>${F(a, base)}${F(b, hi)}${F(c, lo)}${S(ln, Math.max(1.6, w * 0.13), M.wallD)}</pattern>`;
   return { id, def: s };
 }
 export function wall(o, wv) {
@@ -217,4 +217,4 @@ export function earth(y, s, seed, o = {}) {
 }
 export function pebble(x, y, w, seed) { const h = w * (0.42 + 0.2 * hash(seed)), P = [[-1, 0.1], [-0.6, -0.7], [0.1, -1], [0.75, -0.6], [1, 0.15], [0.5, 0.55], [-0.6, 0.55]].map((p, i) => [x + p[0] * w * (1 + J(seed + i, 0.1)), y + p[1] * h]); return F(path(P.map((p) => [p[0] + w * 0.3, p[1] * 0.4 + (y + h * 0.5) * 0.6])), M.groundDD, 0.6) + FI(path(P), M.pebble, Math.max(2.6, w * 0.07)) + F(path([[x - w * 0.8, y - h * 0.1], [x - w * 0.5, y - h * 0.6], [x + w * 0.1, y - h * 0.85], [x + w * 0.3, y - h * 0.5], [x - w * 0.3, y - h * 0.2]]), M.groundL, 0.75); }
 // bare footprints in the dust, walking from a to b
-export function prints(a, b, n, s) { let d = ""; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < n; i++) { const v = (i + 0.5) / n, g = i % 2 ? 1 : -1, cx = lerp(a[0], b[0], v) - Math.sin(an) * g * s * 0.34, cy = lerp(a[1], b[1], v) + Math.cos(an) * g * s * 0.2, c = Math.cos(an), q = Math.sin(an), P = (f, h) => [cx + (c * f - q * h * g) * s, cy + (q * f + c * h * g) * s * 0.55]; d += path([P(-0.5, 0), P(-0.38, -0.16), P(0, -0.1), P(0.28, -0.22), P(0.42, -0.02), P(0.28, 0.2), P(0, 0.12), P(-0.38, 0.15)]); for (let j = 0; j < 5; j++) { const e = P(0.56 - j * 0.035, -0.18 + j * 0.095); d += `M${f1(e[0])} ${f1(e[1])}m${f1(-s * 0.05)} 0q${f1(s * 0.05)} ${f1(-s * 0.05)} ${f1(s * 0.1)} 0q${f1(-s * 0.05)} ${f1(s * 0.05)} ${f1(-s * 0.1)} 0Z`; } } return F(d, M.groundD, 0.75); }
+export function prints(a, b, n, s) { let d = ""; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < n; i++) { const v = (i + 0.5) / n, g = i % 2 ? 1 : -1, cx = lerp(a[0], b[0], v) - Math.sin(an) * g * s * 0.34, cy = lerp(a[1], b[1], v) + Math.cos(an) * g * s * 0.2, c = Math.cos(an), q = Math.sin(an), P = (f, h) => [cx + (c * f - q * h * g) * s, cy + (q * f + c * h * g) * s * 0.55]; d += path([P(-0.5, 0), P(-0.38, -0.16), P(0, -0.1), P(0.28, -0.22), P(0.42, -0.02), P(0.28, 0.2), P(0, 0.12), P(-0.38, 0.15)]); for (let j = 0; j < 5; j++) { const e = P(0.52 - j * 0.045, -0.17 + j * 0.095); d += `M${f1(e[0])} ${f1(e[1])}m${f1(-s * 0.05)} 0q${f1(s * 0.05)} ${f1(-s * 0.09)} ${f1(s * 0.1)} 0q${f1(-s * 0.05)} ${f1(s * 0.09)} ${f1(-s * 0.1)} 0Z`; } } return F(d, M.groundD, 0.75); }

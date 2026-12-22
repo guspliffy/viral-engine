@@ -33,11 +33,11 @@ const FAN = {
 const mixFan = (a, b, u) => a.map((r, i) => r.map((v, j) => lerp(v, b[i][j], u)));
 // torn edges, [u across the panel, v along the bones, 1 = a cut point]
 const TEAR = [
-  [[.07, .9], [.17, .79], [.25, .77], [.3, .93, 1], [.36, .75], [.5, .7], [.62, .73], [.67, .87, 1], [.73, .76], [.86, .83], [.95, .93]],
-  [[.07, .88], [.18, .74], [.33, .69], [.39, .85, 1], [.44, .68], [.6, .69], [.7, .76], [.76, .97, 1], [.81, .8], [.94, .92]],
-  [[.08, .91], [.15, .82], [.21, .97, 1], [.28, .75], [.42, .68], [.55, .71], [.6, .84, 1], [.66, .72], [.82, .79], [.94, .91]],
-  [[.1, .87], [.26, .74], [.45, .72], [.52, .91, 1], [.59, .73], [.78, .78], [.93, .9]],
-  [[.1, .9], [.24, .8], [.32, .96, 1], [.41, .78], [.56, .77], [.64, .9, 1], [.72, .77], [.88, .82]],
+  [[.08, .9], [.17, .77], [.24, .77], [.33, .95, 1], [.4, .74], [.52, .69], [.6, .74], [.7, .88, 1], [.76, .75], [.87, .82], [.95, .93]],
+  [[.07, .87], [.17, .73], [.28, .7], [.38, .87, 1], [.46, .67], [.57, .67], [.66, .77], [.77, .98, 1], [.83, .8], [.94, .92]],
+  [[.07, .9], [.13, .82], [.23, .98, 1], [.32, .74], [.43, .68], [.52, .72], [.61, .86, 1], [.69, .71], [.82, .79], [.94, .91]],
+  [[.1, .86], [.25, .73], [.4, .73], [.53, .93, 1], [.63, .73], [.78, .78], [.93, .9]],
+  [[.1, .9], [.22, .8], [.33, .97, 1], [.44, .77], [.54, .78], [.65, .92, 1], [.75, .77], [.88, .82]],
 ];
 // where the dark upper skin ends (same coordinates)
 const DARK = [[[0, .6], [.12, .5], [.2, .58, 1], [.32, .47], [.44, .52], [.5, .62, 1], [.6, .49], [.74, .45], [.82, .56, 1], [.9, .52], [1, .58]], [[0, .52], [.1, .55, 1], [.24, .44], [.38, .47], [.45, .57, 1], [.56, .45], [.72, .5], [.79, .6, 1], [.88, .49], [1, .55]]];
@@ -64,10 +64,10 @@ function sheet(B, trail, o) {
   const rim = [...cut(B[0]).slice(0, -1).filter((_, i) => i % 2 === 0), ...edge, ...cut(trail).reverse().slice(1, -1).filter((_, i) => i % 2 === 0)];
   rim[0] = [...rim[0].slice(0, 2), 1];
   const hs = [];
-  if (holes) for (let i = 0; i < N; i++) for (const [q, [u, v, a, b, r]] of (HOLES[(i + seed + 4) % 5] ?? []).entries()) if (v * 1.12 < rem) { const g = 1 + burn * 1.6, n = 7; hs.push(path(Array.from({ length: n }, (_, j) => { const an = j / n * TAU, rr = .82 + .36 * hash(j + q * 7, i + seed), x = Math.cos(an) * a * rr * g, y = Math.sin(an) * b * rr * g; return [...P(i, u + x + r * y, v + y - r * x * .5), j === 0 || j === 4 ? 1 : 0]; }))); }
-  const d = path(rim), dAll = d + hs.join(""), id = uid("w"); let s = "";
+  if (holes) for (let i = 0; i < N; i++) for (const [q, [u, v, a, b, r]] of (HOLES[(i + seed + 4) % 5] ?? []).entries()) if (v * 1.12 < rem) { const g = 1 + burn * 1.6, n = 7; hs.push(Array.from({ length: n }, (_, j) => { const an = j / n * TAU, rr = .82 + .36 * hash(j + q * 7, i + seed), x = Math.cos(an) * a * rr * g, y = Math.sin(an) * b * rr * g; return [...P(i, u + x + r * y, v + y - r * x * .5), j === 0 || j === 4 ? 1 : 0]; })); }
+  const area = (L) => L.reduce((v, p, i) => { const q = L[(i + 1) % L.length]; return v + p[0] * q[1] - q[0] * p[1]; }, 0), sg = area(rim) > 0, d = path(rim), dAll = d + hs.map((h) => path(area(h) > 0 === sg ? h.slice().reverse() : h)).join(""), id = uid("w"); let s = "";
   if (rem > .03) {
-    s += `<clipPath id="${id}"><path d="${dAll}" clip-rule="evenodd"/></clipPath><path id="${id}p" d="${dAll}" fill="${c.skin}" fill-rule="evenodd" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/><g clip-path="url(#${id})">`;
+    s += `<clipPath id="${id}"><path d="${dAll}"/></clipPath><path id="${id}p" d="${dAll}" fill="${c.skin}" stroke="${E.ink}" stroke-width="${f1(w * 1.5)}" stroke-linejoin="round"/><g clip-path="url(#${id})">`;
     // bright skin hanging low where light passes, one ragged piece per panel
     let lt = "", dk = "", ve = "", vt = "", fold = "";
     for (let i = 0; i < N; i++) {
@@ -95,7 +95,7 @@ function sheet(B, trail, o) {
   if (burn > .001 && rem > .03 && glow > .02) {
     const step = Math.floor(t * 12), E2 = path(edge, false); let fl = "", co = "";
     s += S(E2, .042 * k, E.ember, ` opacity="${f1(glow)}"`) + S(E2, .016 * k, E.flameCore, ` opacity="${f1(glow)}"`);
-    edge.forEach((p, i) => { if (i % 2 || hash(i, seed + 3) < .25) return; const h = (.16 + .3 * hash(i, step)) * k * glow * Math.min(1, burn * 6), x = p[0], y = p[1], b = h * .3, sw = (hash(i + 5, step) - .5) * h * .5; fl += path([[x - b, y + b * .3], [x - b * .9, y - h * .35], [x + sw, y - h, 1], [x + b * .6, y - h * .4], [x + b, y + b * .3]]); co += path([[x - b * .5, y], [x - b * .3, y - h * .2], [x + sw * .4, y - h * .5, 1], [x + b * .4, y - h * .2], [x + b * .5, y]]); });
+    edge.forEach((p, i) => { if (i % 2 || hash(i, seed + 3) < .25) return; const h = (.07 + .2 * hash(i, step) ** 2) * k * glow * Math.min(1, burn * 6), x = p[0], y = p[1] + .012 * k, b = h * .16 + .022 * k, sw = (hash(i + 5, step) - .5) * h * .9; fl += path([[x - b, y, 1], [x - b * .55 - sw * .3, y - h * .4], [x + sw, y - h, 1], [x + b * .3 - sw * .2, y - h * .45], [x + b, y, 1]]); co += path([[x - b * .5, y], [x - b * .3, y - h * .2], [x + sw * .4, y - h * .5, 1], [x + b * .4, y - h * .2], [x + b * .5, y]]); });
     s += F(fl, E.ember) + F(co, E.flameCore);
   }
   return { svg: s, tips: B.map((b) => b[b.length - 1]), edge };
@@ -104,10 +104,10 @@ const cols = (o) => { const c = { skin: M.wing, dark: M.wingD, light: M.wingL, v
 const lineW = (k) => Math.max(3.2, .017 * k);
 function hook(x, y, k, side, rot, c, w, o = {}) {
   const r = rot * D, T = ([a, b, q]) => { const X = a * side * k, Y = b * k, p = [x + X * Math.cos(r) - Y * Math.sin(r), y + X * Math.sin(r) + Y * Math.cos(r)]; return q ? [...p, 1] : p; }, P = (L, cl = true) => path(L.map(T), cl);
-  const claw = P([[-.1, -.12], [-.22, -.11], [-.33, -.01], [-.365, .13], [-.33, .27, 1], [-.29, .13], [-.225, .045], [-.12, .03]]), cap = P([[-.15, -.115], [-.04, -.17], [.08, -.155], [.2, -.1], [.32, -.09], [.43, .02, 1], [.3, .0], [.17, .015], [.1, .075], [.075, .17], [0, .2], [-.055, .13], [-.08, .05], [-.145, .025], [-.17, -.05]]);
+  const claw = P([[-.1, -.12], [-.22, -.11], [-.33, -.01], [-.365, .13], [-.33, .27, 1], [-.29, .13], [-.225, .045], [-.12, .03]]), cap = P([[-.15, -.115], [-.04, -.17], [.08, -.155], [.19, -.1], [.27, -.03], [.31, .1, 1], [.22, .05], [.16, .04], [.1, .075], [.075, .17], [0, .2], [-.055, .13], [-.08, .05], [-.145, .025], [-.17, -.05]]);
   const pale = mix(c.bone, M.tskinL, .55);
   return { svg: `<path d="${claw}" fill="${E.claw}" stroke="${E.ink}" stroke-width="${f1(w)}" stroke-linejoin="round"/>` + S(P([[-.17, -.075], [-.265, -.03], [-.315, .07]], false), .016 * k, E.clawL) + `<path d="${cap}" fill="${pale}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" paint-order="stroke"/>` +
-    F(P([[.43, .02, 1], [.3, .0], [.17, .015], [.1, .075], [.075, .17], [0, .2], [-.05, .13], [.02, .06], [.1, -.03], [.24, -.045]]), mix(pale, c.boneS, .62)) + S(P([[-.085, -.13], [-.055, -.07], [-.07, -.01]], false) + P([[.03, -.14], [.05, -.085], [.03, -.03]], false), w * .55), tip: T([-.33, .27]) };
+    F(P([[.31, .1, 1], [.22, .05], [.16, .04], [.1, .075], [.075, .17], [0, .2], [-.05, .13], [.02, .06], [.1, -.03], [.2, -.02]]), mix(pale, c.boneS, .62)) + S(P([[-.085, -.13], [-.055, -.07], [-.07, -.01]], false) + P([[.03, -.14], [.05, -.085], [.03, -.03]], false), w * .55), tip: T([-.33, .27]) };
 }
 // one beat: 23 frames, up 14 (eased), down 9 (hard)
 export function beatAt(t) { const q = (((t * 30) % 23) + 23) % 23; return q < 14 ? -Math.cos(q / 14 * Math.PI) : Math.cos((q - 14) / 9 * Math.PI); }
@@ -125,27 +125,27 @@ export function wing(o) {
   // the arm: skin above the elbow, then the two bones
   const armSkin = path([[...wr, 1], l2(wr, root, .5), [...root, 1], [...el, 0]]), up = sample([wr, el, root], 6), aw = (v) => .062 * k * (1 + .5 * Math.exp(-(((v - .5) / .07) ** 2))), tube = tubePts(up, aw), m = up.length, burn = p.burn ?? 0;
   const arm = `<path d="${armSkin}" fill="${c.skin}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/>` + `<path d="${path(tube)}" fill="${burn ? mix(c.bone, "#2a1822", sm(.2, .7, burn)) : c.bone}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" paint-order="stroke"/>` + F(path([...tube.slice(side > 0 ? 0 : m, side > 0 ? m : tube.length), ...(side > 0 ? up.slice().reverse() : up)]), burn ? mix(c.boneS, "#140a12", sm(.2, .7, burn)) : c.boneS);
-  const h = hook(wr[0], wr[1], k * (p.bw ?? 1), side, rot + (p.hang ? 0 : 0), c, w);
+  const h = hook(wr[0], wr[1], k * .78 * (p.bw ?? 1), side, rot + (p.hang ? 0 : 0), c, w);
   const back = arm + sh.svg;
   return { back, front: h.svg, svg: back + h.svg, at: { wrist: wr, tips: sh.tips, elbow: el, claw: h.tip }, lift: -b1 * .11 * k * -1 };
 }
 
 // ---------- shot 17: the blanket. Typed for 1080 x 1920, both wings from outside; bones = [wrist, joint, joint, tip] open -> shut (side 1 = the RIGHT wing, x measured from the frame's middle)
 const BL = {
-  back: { wr: [[600, 120], [430, 150]], trail: [[760, 700], [760, 2100]], bones: [[[760, 420], [840, 1000], [800, 1700], [60, 330], [-60, 900], [30, 1500]], [[800, 520], [880, 1100], [900, 1900], [200, 560], [120, 1130], [190, 1800]], [[830, 520], [920, 1200], [980, 2000], [330, 640], [310, 1300], [380, 2080]], [[850, 520], [960, 1200], [1050, 2000], [470, 680], [520, 1400], [600, 2150]]] },
-  front: { wr: [[860, 900], [610, 1010]], trail: [[1000, 1600], [760, 2300]], bones: [[[900, 1300], [980, 1700], [900, 2100], [330, 1180], [60, 1390], [-130, 1700]], [[930, 1400], [1000, 1800], [980, 2200], [400, 1330], [180, 1620], [20, 1990]], [[960, 1500], [1020, 1900], [1050, 2300], [480, 1440], [330, 1790], [240, 2190]]] },
+  back: { wr: [[580, 60], [330, 120]], trail: [[760, 700], [760, 2100]], bones: [[[760, 420], [840, 1000], [800, 1700], [-10, 300], [-120, 900], [-40, 1550]], [[800, 520], [880, 1100], [900, 1900], [150, 520], [70, 1130], [140, 1850]], [[830, 520], [920, 1200], [980, 2000], [290, 600], [270, 1300], [340, 2080]], [[850, 520], [960, 1200], [1050, 2000], [420, 640], [490, 1400], [580, 2150]]] },
+  front: { wr: [[860, 900], [610, 1010]], trail: [[1000, 1600], [760, 2300]], bones: [[[900, 1300], [980, 1700], [900, 2100], [310, 1180], [20, 1400], [-240, 1800]], [[930, 1400], [1000, 1800], [980, 2200], [390, 1330], [140, 1640], [-60, 2090]], [[960, 1500], [1020, 1900], [1050, 2300], [470, 1440], [300, 1790], [180, 2230]]] },
 };
 export function blanket(u, { t = 0, W = 1080, H = 1920, cx = W / 2, light = .55, k = 400 } = {}) {
   const c = cols({}), fx = W / 1080, fy = H / 1920, w = lineW(k);
   const make = (Q, side, lag, seed) => {
-    const e = sm(0, 1, clamp(u * (1 + lag) - lag)), pt = (a, b, i, v = e) => [cx + side * (lerp(a[0], b[0], v) + 5 * Math.sin(t * 1.1 + i)) * fx, (lerp(a[1], b[1], v) + 4 * Math.sin(t * .9 + i * 2)) * fy], wr = pt(...Q.wr, 0);
-    const B = Q.bones.map((b, i) => sample([wr, ...[0, 1, 2].map((j) => { const v = sm(0, 1, clamp(e * (1.1 + j * .12) - j * .12 - i * .02)); return pt(b[j], b[j + 3], i + j, v); })], 4));
-    const tr = sample([wr, pt([Q.trail[0][0], (Q.wr[0][1] + Q.trail[0][1]) / 2], [Q.trail[0][0], (Q.wr[1][1] + Q.trail[0][1]) / 2], 7), pt(Q.trail[0], Q.trail[0], 8), pt(Q.trail[1], Q.trail[1], 9)], 4), s = sheet(B, tr, { k, t, seed, light, c, w, holes: false, bw: 1.15 }), h = hook(wr[0], wr[1], k * 1.1, side, 0, c, w);
+    const e = clamp(u * (1 + lag) - lag), pt = (a, b, i, v = e) => [cx + side * (lerp(a[0], b[0], v) + 5 * Math.sin(t * 1.1 + i)) * fx, (lerp(a[1], b[1], v) + 4 * Math.sin(t * .9 + i * 2)) * fy], wr = pt(...Q.wr, 0);
+    const B = Q.bones.map((b, i) => sample([wr, ...[0, 1, 2].map((j) => { const v = clamp(e * (1.02 + j * .14) - j * .12 - i * .02); return pt(b[j], b[j + 3], i + j, v); })], 4));
+    const tr = sample([wr, pt([Q.trail[0][0], (Q.wr[0][1] + Q.trail[0][1]) / 2], [Q.trail[0][0], (Q.wr[1][1] + Q.trail[0][1]) / 2], 7), pt(Q.trail[0], Q.trail[0], 8), pt(Q.trail[1], Q.trail[1], 9)], 4), s = sheet(B, tr, { k, t, seed, light, c, w, holes: false, bw: 1.15 }), h = hook(wr[0], wr[1], k * .9, side, 0, c, w);
     // skin from the wrist up and out of the picture
     const cap = `<path d="${path([[...wr, 1], [wr[0] + side * 40, wr[1] - 330], [cx + side * 900, wr[1] - 420], [cx + side * 900, wr[1] + 700], [...tr[4], 0]])}" fill="${c.dark}" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}"/>`;
     return cap + s.svg + h.svg;
   };
-  const e = sm(.55, .95, u), shut = e > 0 ? `<path d="${path([[cx - 330 * e * fx, -30, 1], [cx + 330 * e * fx, -30, 1], [cx + 300 * e * fx, 500 * fy], [cx + 180 * e * fx, 1900 * fy], [cx - 180 * e * fx, 1900 * fy], [cx - 300 * e * fx, 500 * fy]])}" fill="${c.dark}"/>` : "";
+  const e = sm(.84, 1, u), shut = e > 0 ? `<path d="${path([[cx - 330 * e * fx, -30, 1], [cx + 330 * e * fx, -30, 1], [cx + 300 * e * fx, 500 * fy], [cx + 180 * e * fx, 1900 * fy], [cx - 180 * e * fx, 1900 * fy], [cx - 300 * e * fx, 500 * fy]])}" fill="${c.dark}"/>` : "";
   return { back: shut + make(BL.back, -1, 0, 1) + make(BL.back, 1, .08, 2), front: u > .02 ? make(BL.front, 1, .28, 3) + make(BL.front, -1, .2, 4) : "" };
 }
 

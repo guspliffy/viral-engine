@@ -2,6 +2,7 @@
 import * as MN from "./legend-mnn-look.mjs";
 import * as MP from "./legend-mnn-plan.mjs";
 import * as P from "./legend-mnn-yard-parts.mjs";
+import * as PR from "./legend-mnn-props.mjs";
 const { M, E, hash, lerp, clamp, mix, uid } = MN, { F, FI, S, tl, path, poly, f1, iw, J } = P;
 
 // ================================================================= THE VIEWS AS DATA (screen px)
@@ -13,7 +14,7 @@ export const SET = {
   LEGS: { hor: 1500, s: 1, moon: [343, 95, 48], trees: [860, 1520], clouds: 1, palms: [[130, 1300, 620, 40, 1], [470, 1500, 760, -30, 2]],
     house: { u: 0.8, post: [683, 52, -20, 1570, [150, 400, 1010], 330], deck: [610, 945, 46], wall: { box: [912, 80, 1120, 930], ups: [1040] }, under: [700, 985, 1520], piles: [[815, 46, 985, 1540]], eave: { a: [425, 170], b: [770, -20], c: [560, -160] }, beam: [560, 1120, 38, 34] },
     ladder: { tl: [1040, 925], bl: [872, 1662], tr: [1215, 925], br: [1052, 1662], w: 34, n: 5 }, sack: [2, 0.5], jar: [580, 1552, 215], lamp: [113, 1262, 130], stump: [70, 1262, 1580, 270],
-    far: [L(440, 470, 330, -150, 58, 62, 3), L(410, 430, 300, -78, 60, 60, 5), L(-30, 960, 210, -72, 84, 46, 9), B(330, 1520, 170, 4), B(740, 1540, 140, 8)], near: [B(20, 1905, 130, 12, { n: 7 }), B(1050, 1900, 150, 15, { n: 7 })], slippers: [905, 1772, 78], broom: [770, 1545, 330, -82] },
+    tree: [430, 420, 1530, 62], far: [L(440, 470, 330, -150, 58, 62, 3), L(425, 440, 300, -78, 60, 60, 5), L(420, 500, 280, -128, -70, 54, 7), L(440, 520, 290, -44, 74, 54, 10), L(-30, 960, 210, -72, 84, 46, 9), B(330, 1520, 170, 4), B(740, 1540, 140, 8)], near: [B(20, 1905, 130, 12, { n: 7 }), B(1050, 1900, 150, 15, { n: 7 })], slippers: [905, 1772, 78], broom: [770, 1545, 330, -82] },
   // key-I7
   WIDE: { hor: 1345, s: 0.75, moon: [160, 130, 36], clouds: 2, trees: [1150, 1370], palms: [[325, 1370, 330, 10, 1], [440, 1360, 210, -10, 2], [575, 1360, 270, 14, 3], [100, 1370, 420, -20, 4]],
     house: { u: 0.62, post: [768, 46, 890, 1640, [1045, 1420], 985], post2: [672, 32, 930, 1640], deck: [628, 1258, 38], wall: { box: [832, 905, 1120, 1238], ups: [955], win: [975, 925, 1085, 1085], mid: 1105 }, under: [668, 1296, 1420], piles: [[1010, 34, 1296, 1600]], eave: { a: [528, 992], b: [1120, 760], c: [1120, 560] }, beam: [650, 1120, 905, 26] },
@@ -28,7 +29,7 @@ export const SET = {
   // the yard wide: ladder and house right, washing and rooster left
   LADDER: { hor: 1330, s: 0.95, moon: [215, 330, 44], clouds: 1, trees: [900, 1350], palms: [[70, 1350, 720, 20, 1], [420, 1350, 560, -20, 2], [545, 1350, 380, 14, 3]],
     house: { u: 0.85, post: [622, 60, -20, 1480, [250, 640], 190], deck: [540, 418, 46], wall: { box: [668, 60, 1120, 392], ups: [900] }, under: [640, 464, 1400], piles: [[1030, 52, 464, 1440], [760, 36, 464, 1380]], eave: { a: [410, 150], b: [900, -60], c: [640, -190] }, brace: 1, beam: [600, 1120, 14, 30] },
-    ladder: { tl: [800, 400], bl: [700, 1512], tr: [1000, 400], br: [908, 1520], w: 40, n: 7 }, sack: [4, 0.5], jar: [1010, 1590, 200], lamp: [975, 418, 92],
+    ladder: { tl: [800, 400], bl: [700, 1512], tr: [1000, 400], br: [908, 1520], w: 40, n: 7 }, sack: [4, 0.5], jar: [1010, 1590, 200], lamp: [1050, 418, 86],
     wash: { a: [-30, 590], b: [596, 560], u: 0.85, items: [[0.24, 150, 250, "S"], [0.5, 130, 190, "A"], [0.76, 120, 170, "B"]] }, fence: [-20, 270, 1400, 150], rooster: [185, 1296, 150],
     far: [L(-20, 1160, 420, -78, 78, 78, 2), L(30, 1230, 380, -40, 62, 66, 5), L(330, 1370, 300, -112, -52, 56, 7), L(345, 1370, 320, -66, 66, 58, 8), B(470, 1390, 150, 3)], near: [B(20, 1560, 160, 6, { n: 8 })], front: [H(20, 1950, 170, 5, 2)], slippers: [728, 1626, 92], broom: [610, 1490, 360, -84] },
   // ---------------- faces: big simple backgrounds of the same parts
@@ -86,4 +87,126 @@ export function grey(view) {
   if (V.ladder) { const l = V.ladder; s += ln(l.tl, l.bl, l.w, "#e0c070") + ln(l.tr, l.br, l.w, "#e0c070"); for (const q of P.steps(l)) s += ln([q[0], q[2]], [q[1], q[3]], l.w * 0.8, "#e0c070"); }
   if (V.jar) s += r(V.jar[0] - V.jar[2] / 2, V.jar[1] - V.jar[2] * 1.1, V.jar[0] + V.jar[2] / 2, V.jar[1], "#a8685a"); if (V.stump) s += r(V.stump[0] - V.stump[3] / 2, V.stump[1], V.stump[0] + V.stump[3] / 2, V.stump[2], "#86705f"); if (V.lamp) s += r(V.lamp[0] - V.lamp[2] / 2, V.lamp[1] - V.lamp[2] * 1.7, V.lamp[0] + V.lamp[2] / 2, V.lamp[1], "#ffd070"); if (V.rooster) s += r(V.rooster[0] - 40, V.rooster[1] - V.rooster[2], V.rooster[0] + 40, V.rooster[1], "#c04040");
   return s;
+}
+
+// ================================================================= THE LIGHT CLOCK, read off M (the board has set the mood)
+const lumOf = (c) => { const v = parseInt(c.slice(1), 16); return (0.3 * (v >> 16) + 0.59 * ((v >> 8) & 255) + 0.11 * (v & 255)) / 255; };
+const sunny = () => { const v = parseInt(M.skyC.slice(1), 16); return clamp(((v >> 16) - (v & 255) - 10) / 50); };
+const night = () => clamp((0.68 - lumOf(M.skyC)) / 0.4);                    // 1 lamp, .7 deep, 0 grey on
+const blob = (x, y, rx, ry, sd, n = 15, r = 0.09) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, k = 1 + J(sd + i * 3.7, r); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
+const FRAME = "M-60 -60H1140V1980H-60Z";
+const lampPos = (V) => V.lamp ?? (V.house ? [1120, V.house.deck[1], 110] : [V.glow ?? 1000, 1400, 120]);
+// warm pool: three hand-cut steps round the lamp, the rest of the yard a step darker
+export function lampLight(view, { flicker = 0.5, on = 1, part = "all" } = {}) {
+  const V = SET[view], [x, y0, w] = lampPos(V), y = y0 - w * 0.9, k = (1 + (flicker - 0.5) * 0.05) * (0.8 + w / 420), R = 470 * k, gy = Math.max(V.hor + 60, y0 + 150), c = E.rim; if (on <= 0.01) return "";
+  let s = part !== "air" && V.hor < 1850 ? clipBelow(V.hor + 8, `<path fill-rule="evenodd" d="${FRAME}${path(blob(x, gy + 110, R * 1.9, R * 0.62, 3, 17, 0.12))}" fill="${M.skyA}" opacity="${f1(3 * on) / 10}"/>`) : "";
+  if (part !== "ground") s += F(path(blob(x, y, R * 0.62, R * 0.56, 5)), c, 0.09 * on) + F(path(blob(x, y - 10, R * 0.34, R * 0.32, 7)), c, 0.2 * on);
+  if (part !== "air" && gy < 1900) s += clipBelow(V.hor + 8, F(path(blob(x, gy + 90, R * 1.5, Math.min(190, R * 0.4), 9, 17, 0.14)), M.groundL, 0.34 * on) + F(path(blob(x, gy + 70, R * 0.9, Math.min(110, R * 0.24), 12, 17, 0.14)), c, 0.26 * on));
+  return s;
+}
+// thin cold light on the left edges that look at the moon
+export function moonEdge(view, a = 1) {
+  const V = SET[view], h = V.house, q = []; if (a <= 0.02) return "";
+  if (h?.post) { const [x, w, y0, y1] = h.post; const a = Math.max(0, y0), z = (y1 - a) / 7; for (const i of [0.6, 2.4, 4.7]) q.push([[x - w * 0.4, a + z * i], [x - w * 0.42, a + z * (i + 0.6)], [x - w * 0.4, a + z * (i + 1.3)]]); }
+  if (V.ladder) { const l = V.ladder, o = l.w * 0.4; for (const v of [0.1, 0.42, 0.72]) q.push([0, 0.07, 0.15].map((d) => [lerp(l.tl[0], l.bl[0], v + d) - o, lerp(l.tl[1], l.bl[1], v + d)])); }
+  if (V.jar) { const [x, y, w] = V.jar; q.push([[x - w * 0.34, y - w * 0.92], [x - w * 0.47, y - w * 0.62], [x - w * 0.42, y - w * 0.28]]); }
+  return `<g opacity="${f1(a * 6) / 10}">${q.map((p) => tl(p, 6, E.moonRim)).join("")}</g>`;
+}
+// a palm frond's shadow on the earth
+const frond = (x, y, l, ang, sd) => {   // a banana leaf's shadow: broad, torn, laid flat
+  const a = ang * Math.PI / 180, K = 0.5, pt = (v, g) => { const r = l * 0.2 * Math.sin(Math.PI * clamp(v) ** 0.75) ** 0.6 * g, f = l * v + Math.abs(r) * 0.5; return [x + Math.cos(a) * f - Math.sin(a) * r, y + (Math.sin(a) * f + Math.cos(a) * r) * K + Math.sin(v * 2.6) * l * 0.05]; }; let d = "";
+  for (const g of [-1, 1]) { const q = [[...pt(0, 0), 1]]; let v0 = 0.06; for (let i = 0; i < 5; i++) { const v1 = 0.2 + i * 0.16 + J(sd + i * 5 + g, 0.04); q.push([...pt(v0, g), 1], pt((v0 + v1) / 2, g * 1.02), [...pt(v1, g), 1], [...pt(v1 - 0.03, g * (0.3 + 0.35 * hash(sd + i * 3 + g))), 1]); v0 = v1 + 0.035; } q.push([...pt(1, 0), 1], pt(0.5, g * 0.03)); d += path(q); }
+  return d;
+};
+// the sun over the roof behind us: hard light on wall and earth, long shadows falling away behind; u 0..1 = its edge comes down over the yard
+export function sunLight(view, u = 1, part = "all") {
+  const V = SET[view], h = V.house, H = V.hor, e = u * u * (3 - 2 * u); let s = "", d = ""; const w = V.big?.box ?? h?.wall?.box;
+  if (w && part !== "ground") { const [a, b, c, z] = w, k = c - a, q = z - b; s += F(poly([[a + k * 0.16, b], [a + k * 0.5, b], [a + k * 0.84, z], [a + k * 0.36, z]]), E.sunRim, 0.42) + F(poly([[a + k * 0.6, b], [c, b], [c, b + q * 0.55]]), E.sunRim, 0.42); }
+  if (h?.post && part !== "ground") { const [x, pw, y0, y1] = h.post; s += F(poly([[x - pw * 0.46, y0], [x - pw * 0.08, y0], [x - pw * 0.14, y1], [x - pw * 0.46, y1]]), E.sunRim, 0.3); }
+  if (H < 1800 && part !== "air") {
+    const G = 1920 - H, near = (v) => H + G * v, sc = Math.sqrt(V.s); d += frond(1160, near(0.5), 560 * sc, -164, 3) + frond(1190, near(0.72), 640 * sc, -142, 5) + frond(-90, near(0.36), 480 * sc, -22, 7) + frond(-110, near(0.62), 560 * sc, -38, 9) + frond(1140, near(0.2), 380 * sc, -172, 11);
+    if (V.ladder) { const l = V.ladder, f = Math.max(l.bl[1], l.br[1]), r = Math.max(60, (f - H) * 0.98), up = (x, v) => [x - v * r * 0.7, f - v * r]; for (const [x, y] of [l.bl, l.br]) d += poly([[x - l.w * 0.5, y], up(x - l.w * 0.4, 1), up(x + l.w * 0.4, 1), [x + l.w * 0.5, y]]); for (const v of [0.25, 0.55, 0.85]) d += poly([up(l.bl[0], v), up(l.br[0], v), up(l.br[0], v + 0.09), up(l.bl[0], v + 0.09)]); }
+    if (V.jar) { const [x, y, jw] = V.jar, r = Math.max(50, (y - H) * 0.95); d += path([[x - jw * 0.4, y, 1], [x - jw * 0.6 - r * 0.3, y - r * 0.55], [x - jw * 0.3 - r * 0.6, y - r], [x + jw * 0.1 - r * 0.6, y - r], [x + jw * 0.4 - r * 0.3, y - r * 0.5], [x + jw * 0.35, y, 1]]); }
+    s = clipBelow(H + 4, F(d, M.groundDD, 0.58)) + s;
+  }
+  if (e < 0.995 && part !== "ground") { const y = lerp(-160, 2080, e), Q = [[-60, 1990], [-60, y + 120]]; for (let i = 0; i <= 26; i++) { const x = -40 + i * 45; Q.push([x, y + 120 - x * 0.16 - 12 - 26 * hash(i)], [x + 18, y + 120 - x * 0.16 + 14 * hash(i + 40)]); } Q.push([1140, 1990]); s += F(poly(Q), mix(M.groundDD, "#3a4a8c", 0.45), 0.46); }
+  return s;
+}
+const clipBelow = (y, inner) => { const id = uid("y"); return `<clipPath id="${id}"><rect x="-60" y="${f1(y)}" width="1200" height="2000"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+// a shadow on the earth for somebody who stands at (x, y), w px wide; len px long on the screen; kind "person" | "legs" | "wings" | "kneel"
+const SHAPE = { person: [[0, 0.36], [0.2, 0.4], [0.42, 0.46], [0.66, 0.52], [0.74, 0.3], [0.78, 0.17], [0.84, 0.25], [0.93, 0.24], [1, 0.08]], kneel: [[0, 0.62], [0.3, 0.66], [0.55, 0.5], [0.7, 0.42], [0.76, 0.2], [0.84, 0.28], [0.95, 0.24], [1, 0.06]], wings: [[0, 0.1], [0.3, 0.24], [0.42, 0.4], [0.3, 1.1], [0.44, 1.5], [0.36, 2.3], [0.6, 2.05], [0.86, 1.5], [0.95, 0.9], [0.8, 0.5], [0.82, 0.24], [0.94, 0.22], [1, 0.05]] };
+export function castShadow(view, { x, y, w = 200, len = 500, kind = "person", a = 1 } = {}) {
+  const V = SET[view], su = sunny(), n = night(), lp = lampPos(V), g = su > 0.4 ? [-0.32, -1] : n > 0.35 ? [x < lp[0] ? -1 : 1, 0.28] : [0.45, 0.6], q = Math.hypot(g[0], g[1] * 0.42), dx = g[0] / q, dy = g[1] * 0.42 / q, gl = Math.hypot(...g), px = -g[1] / gl, py = g[0] / gl * 0.42, l = su > 0.4 ? len : n > 0.35 ? len : len * 0.6;
+  const P = (v, c) => [x + dx * l * v + px * w * c, y + dy * l * v + py * w * c]; let d;
+  if (kind === "legs") d = [-1, 1].map((k) => path([[...P(-0.03, k * 0.42), 1], P(0.2, k * 0.34), P(0.5, k * 0.4), [...P(0.62, k * 0.42), 1], [...P(0.62, -k * 0.02), 1], P(0.3, k * 0.1), [...P(-0.03, k * 0.12), 1]])).join("") + path([P(0.56, -0.44), P(0.8, -0.36), [...P(0.96, -0.46), 1], P(0.9, -0.22), [...P(1.02, -0.12), 1], P(0.92, 0), [...P(1.02, 0.14), 1], P(0.9, 0.22), [...P(0.96, 0.46), 1], P(0.8, 0.36), P(0.56, 0.44)]);
+  else { const H = SHAPE[kind] ?? SHAPE.person; d = path([...H.map(([v, c]) => P(v, c)), ...H.slice().reverse().map(([v, c]) => P(v, -c))]); }
+  return F(d, M.groundDD, a * (su > 0.4 ? 0.62 : n > 0.35 ? 0.6 : 0.34));
+}
+// ================================================================= THE WALL'S SHADOW PLAY (28)
+// fig = a path ("M ...") or any svg markup, drawn where it shall stand: painted flat in the wall's shadow colour, the weave shows through
+export function wallShadow(fig, { a = 0.84 } = {}) {
+  const c = mix(M.wallD, M.ink, 0.66); if (/^\s*M/.test(fig)) return F(fig, c, a);
+  const id = uid("f"), v = parseInt(c.slice(1), 16), r = (q) => Math.round(q / 255 * 1000) / 1000;
+  return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 ${r(v >> 16)} 0 0 0 0 ${r((v >> 8) & 255)} 0 0 0 0 ${r(v & 255)} 0 0 0 1 0"/></filter><g opacity="${a}"><g filter="url(#${id})">${fig}</g></g>`;
+}
+// ================================================================= AIR
+export function air(view, t = 0, { flies = night(), dust = sunny(), avoid = true } = {}) {
+  const hs = avoid ? Object.values(MP.VIEWS[view].heads ?? {}) : [], ok = (x, y) => !hs.some((h) => Math.hypot((x - h.x) / 0.62, (y - h.y) / 0.72) < h.k); let s = "";
+  if (flies > 0.05) for (let i = 0; i < 9; i++) { const x = 60 + hash(i * 7 + 1) * 960 + Math.sin(t * 0.5 + i * 2) * 46 + Math.sin(t * 1.3 + i) * 12, y = 700 + hash(i * 5 + 3) * 900 + Math.cos(t * 0.6 + i * 1.7) * 38, on = clamp(Math.sin(t * 1.4 + i * 2.1) * 1.4 + 0.3) * flies; if (on < 0.05 || !ok(x, y)) continue; s += F(path(blob(x, y, 15, 13, i, 8, 0.2)), "#cfe86a", 0.22 * on) + F(path(blob(x, y, 5, 4.4, i, 6, 0.2)), "#f3ffae", on); }
+  if (dust > 0.05) for (let i = 0; i < 30; i++) { const x = (hash(i * 3 + 5) * 1200 + t * (9 + 12 * hash(i))) % 1180 - 50, y = 260 + ((hash(i * 9 + 2) * 1500 - t * (5 + 7 * hash(i + 8)) + 3000) % 1500) + Math.sin(t * 0.9 + i) * 12, r = 2 + 3.4 * hash(i * 4); if (!ok(x, y)) continue; s += F(poly([[x - r, y], [x, y - r * 0.7], [x + r, y + r * 0.2], [x, y + r * 0.7]]), "#fff6d4", (0.35 + 0.4 * hash(i)) * dust); }
+  return s;
+}
+// ================================================================= WHERE THINGS ARE
+export function at(view) {
+  const V = SET[view], st = V.ladder && P.steps(V.ladder), o = { ground: MP.VIEWS[view].ground ?? V.hor, hor: V.hor, steps: st };
+  if (st && V.sack) { const [i, k] = V.sack, q = st[Math.min(st.length - 1, i)], w = (q[1] - q[0]) * 0.86, pl = MP.VIEWS[view].sack; o.sack = { x: (q[0] + q[1]) / 2 + V.ladder.w * 0.1, y: (q[2] + q[3]) / 2 - V.ladder.w * 0.3, w: pl?.w ?? w }; }
+  if (V.lamp) o.lamp = { x: V.lamp[0], y: V.lamp[1], h: V.lamp[2] * 1.75 };
+  if (V.jar) o.jar = { x: V.jar[0], y: V.jar[1], w: V.jar[2] }; return o;
+}
+// ================================================================= THE YARD
+export function yard(view, st = {}) {
+  const V = SET[view]; if (!V) throw new Error(`mnn yard: no view "${view}" (have ${Object.keys(SET).join(", ")})`);
+  const { t = 0, wind = 0.35, crow = "sleep" } = st, n = night(), su = st.sun ?? sunny(), on = st.lamp ?? (V.lamp || V.house ? n : n * 0.6), h = V.house, u = h?.u ?? 1, sh = [].concat(st.shake ?? []), nz = 1 - sunny();
+  const shk = (x, y, r = 520) => sh.reduce((m, q) => Math.max(m, q.a * clamp(1.15 - Math.hypot(x - q.x, y - q.y) / (q.r ?? r))), 0);
+  const plant = (o) => { if (!o.leaf) return P.shrub(o, t, wind + 5 * shk(o.x, o.y - o.s * 0.5)); const a = (o.ang + o.bend * 0.3) * Math.PI / 180; return P.leaf(o, t, wind, shk(o.x + Math.cos(a) * o.len * 0.5, o.y + Math.sin(a) * o.len * 0.5)); };
+  const A = at(view), fk = 0.5 + 0.3 * Math.sin(t * 7.3) + 0.2 * Math.sin(t * 12.1); let s = "";
+  // sky
+  const g = uid("s"), yb = V.trees ? Math.min(V.hor, V.trees[1]) : V.hor; s += `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.skyA}"/><stop offset="0.45" stop-color="${M.skyB}"/><stop offset="0.86" stop-color="${M.skyC}"/></linearGradient><rect x="-60" y="-60" width="1200" height="${f1(Math.max(200, yb + 80))}" fill="url(#${g})"/>`;
+  if (V.hor > 700) {
+    const a = clamp(n * 1.3); if (a > 0.05) { let d = "", d2 = ""; for (let i = 0; i < 46; i++) { const x = hash(i * 3 + 1) * 1080, y = hash(i * 7 + 2) * Math.min(1000, yb * 0.7), r = 1.6 + 2.6 * hash(i * 5); const q = `M${f1(x - r)} ${f1(y)}L${f1(x)} ${f1(y - r)}L${f1(x + r)} ${f1(y)}L${f1(x)} ${f1(y + r)}Z`; if (Math.sin(t * 1.6 + i * 2.2) > -0.3) d += q; else d2 += q; } s += F(d, M.star, 0.85 * a) + F(d2, M.star, 0.45 * a); }
+    if (V.moon && nz > 0.05) { const [x, y, r] = V.moon; s += F(path(blob(x, y, r * 1.55, r * 1.5, 4, 14, 0.04)), M.moonDisc, 0.14 * nz) + F(path(blob(x, y, r, r, 2, 14, 0.02)), M.moonDisc, nz) + F(path(blob(x - r * 0.25, y - r * 0.2, r * 0.24, r * 0.17, 6, 8, 0.15)) + path(blob(x + r * 0.3, y + r * 0.28, r * 0.3, r * 0.2, 8, 8, 0.15)) + path(blob(x + r * 0.2, y - r * 0.45, r * 0.14, r * 0.1, 9, 7, 0.15)), M.star, 0.55 * nz); }
+    for (let i = 0; i < (V.clouds ?? 0) * 3; i++) { const x = (hash(i * 11 + V.hor) * 1300 + t * 4) % 1400 - 160, y = 60 + hash(i * 5 + 7) * Math.min(780, yb * 0.55), w = 150 + 230 * hash(i * 3), q = 9 + 15 * hash(i * 2); s += F(path([[x - w, y, 1], [x - w * 0.4, y - q], [x + w * 0.1, y - q * 0.5], [x + w * 0.5, y - q * 1.2], [x + w, y + q * 0.2, 1], [x + w * 0.35, y + q * 0.6], [x - w * 0.2, y + q * 0.35]]), M.cloud, 0.8); }
+  }
+  if (V.palms?.length) { const a = uid("p"), b = uid("p"); s += `<defs><g id="${a}">${P.palmCrown(3)}</g><g id="${b}">${P.palmCrown(8)}</g></defs>`; const pl = V.palms.map((q) => P.palm(q[4] % 2 ? a : b, q[0], q[1], q[2], q[3], t, wind, q[4])).join(""); s += V.trees ? P.treeline(-40, 1120, V.trees[0], V.trees[1], 3, M.palmL, 34) + pl : pl; }
+  if (V.trees) s += P.treeline(-40, 1120, lerp(V.trees[0], V.trees[1], 0.32), V.trees[1] + 20, 8, M.palm, 28);
+  // earth
+  if (V.hor < 1900) { s += P.earth(V.hor, V.s, V.hor | 0, { pebbles: V.s > 1.6 ? 13 : 9 }); if (V.prints) s += P.prints(...V.prints); else if (V.ladder && MP.VIEWS[view].legs?.foot) s += P.prints([V.ladder.bl[0] - 20, V.ladder.bl[1] + 60], [MP.VIEWS[view].legs.foot[0] + 40, MP.VIEWS[view].legs.foot[1] - 10], 5, 56 * V.s); for (let i = 0; i < 6; i++) s += P.tuft(hash(V.hor + i * 3) * 1080, V.hor + (24 + 60 * hash(i)) * V.s, 46 * V.s, i + 3, t, wind); }
+  if (on > 0.02) s += lampLight(view, { flicker: fk, on: on * nz, part: "ground" }); if (sunny() > 0.02) s += `<g opacity="${f1(sunny() * 10) / 10}">${sunLight(view, su, "ground")}</g>`;
+  // below the house
+  if (h?.under) { const [x, y0, y1] = h.under; s += F(poly([[x, y0], [1140, y0], [1140, y1 + 14 * u], [lerp(x, 1140, 0.5), y1 + 26 * u], [x + 12 * u, y1 + 6 * u]]), M.under, 0.72) + F(P.treeline(x, 1140, y1 - 150 * u, y1 + 8, 5, "#", 22 * u).match(/d="([^"]*)"/)[1], M.leafD, 0.8); }
+  if (h?.brace && h.piles?.length) { const q = h.piles[0], y = h.deck[1] + h.deck[2]; s += P.pole([q[0], y + 190 * u], [q[0] + 190 * u, y - 10 * u], 26 * u, { u, dark: 1 }); }
+  for (const q of h?.piles ?? []) s += P.post(q[0], q[2], q[3], q[1], { dark: 1, u, seed: q[0] });
+  if (h?.brace && h.piles?.length) { const q = h.piles[0], y = h.deck[1] + h.deck[2]; s += P.beam(h.under[0], 1140, y + 330 * u, 26 * u, { dark: 1, u }); }
+  for (const q of V.pile ?? []) s += P.post(q[0], q[2], q[3], q[1], { seed: 4, u: 1 });
+  // washing, fence, rooster
+  if (V.pole) s += P.pole([V.pole[0], V.pole[1] - 30], [V.pole[0], V.pole[2]], 15, { u: 0.55, step: 90 }); if (V.wash && !V.wash.skip) s += P.washing(V.wash, t, wind, st.sway ?? 0.5);
+  if (V.tree) s += P.trunk(V.tree[0], V.tree[1], V.tree[2], V.tree[3], 0.8);
+  if (V.far?.length) { for (const o of V.far.filter((q) => q.leaf && q.y > V.hor - 330 * V.s && !(V.tree && q.y < V.tree[2] - 600) && q.y < 1880 && q.x > -10 && q.x < 1090)) if (!o.dark) s += P.trunk(o.x, o.y - 6, Math.max(V.hor + 30, o.y + 90), o.w * 0.62, clamp(o.len / 420, 0.5, 1.4)); s += V.far.map(plant).join(""); }
+  if (V.fence) s += P.fence(V.fence[0], V.fence[1], V.fence[2], V.fence[3], V.fence[3] / 190); if (V.rooster) s += P.rooster(...V.rooster, typeof crow === "number" ? crow : crow === "call" ? 1 : 0, t);
+  // the house
+  if (h?.wall || V.big) { const wv = P.weave(V.big ? 30 : 23 * u ** 0.8, V.big ? 0.8 : 0); s += `<defs>${wv.def}</defs>`; if (h?.beam) s += F(poly([[h.beam[0], h.beam[2]], [1140, h.beam[2] - 60 * u], [1140, (h.wall ?? V.big).box[1] + 8], [h.beam[0], (h.wall ?? V.big).box[1] + 8]]), M.under); if (h?.wall) { const [a, , , z] = h.wall.box, y = h.deck[1] + 6; if (y > z) { let g = ""; for (let i = 0; i < 12; i++) g += `M${f1(a + (i + 0.4) * 52 * u)} ${f1(z - 50 * u)}V${f1(y)}`; s += F(poly([[a, z - 50 * u], [1140, z - 50 * u], [1140, y], [a, y]]), M.under) + S(g, 17 * u, M.postD); } } s += P.wall(V.big ? { ...V.big, u: 1.25, shade: 0 } : { ...h.wall, u }, wv); if (h?.wall?.mid) s += P.pole([h.wall.box[0], h.wall.mid], [1120, h.wall.mid], 22 * u, { u }); }
+  if (h?.beam) s += P.beam(h.beam[0], h.beam[1], h.beam[2], h.beam[3], { u, dark: 1, dy: h.wall?.dy ?? 0 });
+  if (h?.post2) s += P.post(h.post2[0], h.post2[2], h.post2[3], h.post2[1], { u, seed: 6, dark: 1 });
+  if (h?.deck) s += F(poly([[h.deck[0] + 20, h.deck[1] + h.deck[2]], [1140, h.deck[1] + h.deck[2]], [1140, h.deck[1] + h.deck[2] * 2], [h.deck[0] + 60, h.deck[1] + h.deck[2] * 1.7]]), M.under, 0.55) + P.beam(h.deck[0], 1140, h.deck[1], h.deck[2], { u, seed: 9 });
+  if (h?.post) { const q = h.post; s += P.post(q[0], q[2], q[3], q[1], { u, bands: q[4], orn: q[5] }); }
+  if (h?.eave) { const e = h.eave, k = [[e.a[0] + 40 * u, e.a[1] + 6], [e.b[0], e.b[1] + 6], [e.b[0], e.b[1] + 74 * u], [e.a[0] + 190 * u, e.a[1] + 10 * u]]; s += (e.b[1] > 0 ? F(poly(k), M.under, 0.5) : "") + P.pole([e.a[0] + 34 * u, e.a[1] + 6 * u], [e.b[0], e.b[1] + 20 * u], 20 * u, { u, dark: 1 }) + P.thatch({ ...e, u, rows: e.b[1] > 0 ? 6 : 4 }); }
+  // things
+  const lampSvg = V.lamp && st.lampProp !== false && nz > 0.05 ? PR.oilLamp({ x: V.lamp[0], y: V.lamp[1], h: V.lamp[2] * 1.75, t, on: clamp(on * 1.4), halo: false }).svg : "";
+  if (V.stump) s += P.stump(...V.stump); if (V.broom) s += P.broom(...V.broom); if (V.jar) s += P.jar(...V.jar);
+  if (V.ladder) { s += P.ladder(V.ladder); if (A.sack && st.sack !== false) s += PR.saltSack({ ...A.sack, level: 0.9, ...(st.sack ?? {}) }).svg; const l = V.ladder; if (V.wreath !== null && view !== "SHADOW") { const v = 0.14; s += P.wreath(lerp(l.tr[0], l.br[0], v), lerp(l.tr[1], l.br[1], v) + l.w * 0.9, l.w * 1.05); } }
+  if (Array.isArray(V.wreath)) s += P.wreath(...V.wreath); if (V.slippers) s += P.slippers(...V.slippers); s += (V.near ?? []).map(plant).join("");
+  // light, then the lamp itself
+  if (on > 0.02) s += lampLight(view, { flicker: fk, on: on * nz, part: "air" }); if (n > 0.05) s += moonEdge(view, n); if (sunny() > 0.02) s += `<g opacity="${f1(sunny() * 10) / 10}">${sunLight(view, su, "air")}</g>`;
+  s += lampSvg; if (st.air !== false) s += air(view, t);
+  return { back: `<g>${s}</g>`, front: `<g>${(V.front ?? []).map(plant).join("")}</g>`, at: A };
 }
