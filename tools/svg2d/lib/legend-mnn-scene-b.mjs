@@ -9,7 +9,7 @@ import * as YD from "./legend-mnn-yard.mjs";
 import * as PR from "./legend-mnn-props.mjs";
 import * as F from "./legend-mnn-frame.mjs";
 import { tala, talaHead, wing, fallingWing, blinkAt } from "./folklore/cast/mnn-tala.mjs";
-import { beatAt } from "./folklore/cast/mnn-wings.mjs";
+import { beatAt, blanket } from "./folklore/cast/mnn-wings.mjs";
 import { mateoHead, nanayHead } from "./folklore/cast/mnn-heads.mjs";
 import { mateoBody, nanayBody, mateoHalf } from "./folklore/cast/mnn-bodies.mjs";
 import { hand, limb } from "./folklore/cast/mnn-hands.mjs";
@@ -28,6 +28,21 @@ export function dark(fn, col, a = 1) {
 const blob = (x, y, w, h, col, a) => { const P = Array.from({ length: 14 }, (_, i) => { const q = i / 14 * 6.2832, r = 1 + .07 * Math.sin(i * 2.7 + x); return [x + Math.cos(q) * w * r, y + Math.sin(q) * h * r]; }); return `<path d="${MN.smoothPath(P, true)}" fill="${col}" opacity="${a}"/>`; };
 const grip = (n, g, o) => { const a = hand(n, { ...o, x: 0, y: 0 }), p = a.at.grip ?? a.at.palm; return hand(n, { ...o, x: g[0] - p[0], y: g[1] - p[1] }); };   // a hand alone, its grip on g
 
+// the same drawing as one flat colour (inner marks thrown away): the thin light edge behind a dark figure
+function flat(svg, col) {
+  const rx = /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g; let out = "", m, skip = 0, clip = 0;   // skip = depth inside something thrown away; a clip outline becomes a filled shape
+  while ((m = rx.exec(svg))) {
+    const [all, end, tag, at, self] = m;
+    if (skip) { if (!self) skip += end ? -1 : 1; continue; }
+    if (tag === "clipPath") { clip += end ? -1 : 1; continue; }
+    if (!end && (/clip-path=/.test(at) || /^(pattern|defs|linearGradient|radialGradient|mask)$/.test(tag))) { if (!self) skip = 1; continue; }
+    if (clip) { out += `<path${at.replace(/ (fill|stroke)="[^"]*"/g, "")} fill="${col}"/>`; continue; }
+    out += all.replace(/url\(#[^)]*\)/g, col).replace(/ opacity="[^"]*"/g, "").replace(/ id="[^"]*"/g, "").replace(/#[0-9a-fA-F]{6}(?![0-9a-zA-Z])/g, col);
+  }
+  return out;
+}
+const rimmed = (svg, d, ink, pale, w = 5) => `<g transform="translate(${d * w * .8} -1)">${flat(svg, ink)}</g>` + flat(svg, pale) + `<g transform="translate(${-d * w} ${w * .5})">${svg}</g>`;   // d = the side the light edge is on
+
 // one stage for the few pictures whose yard stands nearer or farther than its view: set = [z, dx, dy] on the yard alone, cam on all
 const stage = (view, { t, set = [1, 0, 0], cam, shadows = [], yard = {} }, layers) => { const y = YD.yard(view, { t, sack: false, ...yard }), tr = `translate(${set[1]} ${set[2]}) scale(${set[0]})`; return G(cam ? MP.cam(...cam) : "", G(tr, y.back), shadows.map((q) => YD.castShadow(view, q)), layers, G(tr, y.front)); };
 
@@ -39,28 +54,35 @@ function spill(x, y0, y1, u, w, t, seed) {
   return `<path d="${p}" fill="${M.salt}" stroke="${M.saltS}" stroke-width="2.5" stroke-linejoin="round"/><path d="${g}" fill="${M.salt}"/>` + (hp > 0 ? blob(x - 14, y1 + 6, w * 2.4 * hp, 9 * hp, M.salt, 1) : "");
 }
 
-// ---------------------------------------------------------------- 18: the hug big, the mother small
+// ---------------------------------------------------------------- 18: the hug, close (a); then over her back to the mother in the lamplight (b)
+// the pair: he from behind, both arms round her, her face in his neck. tr = where it stands
+function pair18(t, s, tr, a = .1) {
+  const sw = wave(s, 4, -.1);
+  return dark(() => {
+    const b = mateoBody("standBack", { head: [190, 740], k: 306, t, lean: .8 * sw, near: { pose: "flat", grip: [548, 1172], top: true }, far: { hide: true } });
+    const mh = mateoHead({ ...b.at.headAt, yaw: 80, pitch: 9, roll: 7 + sw, expr: "shut", wet: true, t, light: 1, rim: { side: 1, col: E.rim, a: .8 } });
+    const TT = tala({ pose: "hug", x: 404, y: 900, k: 298, t, head: { yaw: -58, roll: -20 + 1.2 * sw, pitch: 8, expr: "closed", hair: { front: 0 } }, arms: { near: { to: [150, 1000], pose: "flat" }, far: { to: [140, 1170], pose: "flat" } }, wings: false });
+    const other = grip("flat", [640, 1010], { k: 306, ang: 200, side: -1, who: "mateo", fdir: 200 });
+    return G(`${tr} ${rotAbout(.7 * sw, 250, 2000)}`, b.back, b.front, mh.back, mh.front, TT.back, TT.front, other.svg, TT.hands, b.hands);
+  }, M.skyA, a);
+}
 function S18(t, x) {
-  const s = t - x.t0, c = x.cues, sw = wave(s, 4, -.1), t1 = c.saltrun, u = x.u, k = 142;
-  const ring = [792, 1084], ft = [792, 1396], lift = seg(s, 1.35, 2.35), tip = seg(t, t1 - .25, t1 + .15), str = kf(s, [[0, 0], [.2, 0], [.55, 1], [.8, .15], [1.15, 1], [1.5, .3]]);
+  const s = t - x.t0, c = x.cues, cut = x.LINE.L16.at - .06 - x.t0;
+  if (s < cut) {   // (a) her wings come round from behind on both sides, half open, and close a little more
+    const bl = blanket(.5 + .08 * seg(s, 0, cut), { t, cx: 560, light: .3 });
+    return stage("HUG", { t, set: [1.32, -6, -462], cam: [1.02 + .04 * s / cut, [540, 1000]] }, [dark(() => bl.back, M.skyA, .15), pair18(t, s, "translate(18 -470) scale(1.62)", .06)]);
+  }
+  const q = s - cut, t1 = c.saltrun, k = 142, ring = [792, 1084], ft = [792, 1396], lift = seg(q, .42, 1.25), tip = seg(t, t1 - .25, t1 + .15), str = kf(q, [[0, .55], [.3, 1], [.6, .2]]);
   const L = legs({ kind: "tala", ring, foot: ft, k: 128, t, light: 1, petals: { salt: seg(t, t1, t1 + .9), open: .25 * seg(t, t1 - .1, t1 + .2), clench: .7 * seg(t, t1 + .25, t1 + .6) } });
-  const sk0 = F.near([1010, 1452], [888, 1046], lift), sk1 = [sk0[0] - 22 * tip, sk0[1] - 14 * tip], T = [ring[0] + 22, ring[1] - 84];
+  const sk0 = F.near([1004, 1450], [888, 1046], lift), sk1 = [sk0[0] - 22 * tip, sk0[1] - 14 * tip], T = [ring[0] + 22, ring[1] - 84];
   const n = nanayBody("kneelSmall", { head: [1004, 950], k, flip: true, t, lean: -2 * lift, split: true, light: 1, near: { pose: "stroke", grip: [822 - 12 * str, 1300 + 62 * str] }, far: { pose: "pour", grip: [sk1[0] + 30, sk1[1] + 26], bend: -1 } });
   const h = nanayHead({ ...n.at.headAt, expr: "tenderCry", wet: true, tears: .5 + .5 * seg(s, 1, 3), talk: x.talk("L16", t), look: [-.6, 1 - 1.1 * lift], pitch: 14 - 6 * lift, t, light: -1, blink: blinkAt(t, 6), rim: { side: 1, col: E.rim, a: .9 } });
   const sack = G(`translate(${sk1[0]} ${sk1[1]}) rotate(${-10 * lift - 88 * tip}) translate(0 46)`, PR.saltSack({ x: 0, y: 0, w: 104, level: 1 - .6 * seg(t, t1, t1 + 1.1) }).svg);
-  const pr = tip > .55 ? PR.pour({ from: [T[0] + 6, T[1] + 30], ground: ring[1] - 50, u: seg(t, t1 - .05, t1 + 1.6, "l") * .8, t, w: 40, vx: -20 }) : "", over = [[-62, 0, 1], [-16, .16, .8], [30, .3, .62]].map(([d, w, q]) => spill(ring[0] + d, ring[1] - 26 + 12 * q, ft[1] + 6, clamp((t - t1 - .1 - w) / .42), 12 * q + 3, t, d)).join("");
+  const pr = tip > .55 ? PR.pour({ from: [T[0] + 6, T[1] + 30], ground: ring[1] - 50, u: seg(t, t1 - .05, t1 + 1.6, "l") * .8, t, w: 40, vx: -20 }) : "", over = [[-62, 0, 1], [-16, .16, .8], [30, .3, .62]].map(([d, w, v]) => spill(ring[0] + d, ring[1] - 26 + 12 * v, ft[1] + 6, clamp((t - t1 - .1 - w) / .42), 12 * v + 3, t, d)).join("");
   const pool = blob(840, 1440, 300, 84, M.groundL, .85) + blob(850, 1434, 210, 52, mix(M.groundL, "#fff0c0", .5), .8), lamp = PR.oilLamp({ x: 690, y: 1424, h: 150, t });
-  // the pair: he from behind, both arms round her; her wings stand up behind the two and come round at both sides
-  const pair = dark(() => {   // the two stand out of the lamp: the mother is the brightest thing
-  const b = mateoBody("standBack", { head: [190, 740], k: 306, t, lean: .8 * sw, near: { pose: "flat", grip: [548, 1172], top: true }, far: { hide: true } });
-  const mh = mateoHead({ ...b.at.headAt, yaw: 80, pitch: 9, roll: 7 + sw, expr: "shut", wet: true, t, light: 1 });
-  const TT = tala({ pose: "hug", x: 404, y: 900, k: 298, t, head: { yaw: -58, roll: -20 + 1.2 * sw, pitch: 8, expr: "closed", hair: { front: 0 } }, arms: { near: { to: [150, 1000], pose: "flat" }, far: { to: [140, 1170], pose: "flat" } }, wings: false });
-  const w = (o) => wing({ k: 298, t, state: "spread", ...o }), wL = w({ root: [430, 960], wrist: [64 - 4 * sw, 480], side: -1, far: true, len: .95, attach: [420, 1300] }), wR = w({ root: [530, 960], wrist: [560 + 4 * sw, 570], side: 1, len: .72, attach: [560, 1260], spread: .1, hang: .3, fold: .6 });
-  const other = grip("flat", [640, 1010], { k: 306, ang: 200, side: -1, who: "mateo", fdir: 200 });
-  return G(`translate(6 160) scale(.87) ${rotAbout(.7 * sw, 250, 2000)}`, wL.svg, wR.svg, b.back, b.front, mh.back, mh.front, TT.back, TT.front, other.svg, TT.hands, b.hands);
-  }, M.skyA, .24);
-  return stage("HUG", { t, set: [1.32, -6, -462], cam: [1.02 + .08 * seg(u, 0, 1), [860, 1240], [0, 70]], shadows: [{ x: 900, y: 1450, w: 260, len: 160, kind: "kneel" }] },
-    [pool, lamp.svg, L.svg, h.back, n.back, n.front, h.front, pr, over, sack, n.handsUnder, n.hands, pair]);
+  const Z = 1.64 + .06 * seg(q, 0, 2.6), cam = [Z, [1120, 1440], [-78, 180]], z0 = 1.7;
+  return stage("HUG", { t, set: [1.32, -6, -462], cam, shadows: [{ x: 900, y: 1450, w: 260, len: 160, kind: "kneel" }] }, [pool, lamp.svg, L.svg, h.back, n.back, n.front, h.front, pr, over, sack, n.handsUnder, n.hands])
+    + G(`translate(${-14 * seg(q, 0, 2.6)} 0)`, pair18(t, s, `translate(-960 -420) scale(${z0})`, .34));
 }
 
 // ---------------------------------------------------------------- 19: she wipes his tears and floats backwards to her legs
@@ -73,6 +95,17 @@ function S19(t, x) {
   return frame("FLOAT", { t, cam: [1 + .04 * x.u, [600, 1000]], shadows: [{ x: 690, y: 1815, w: 200, len: 200, kind: "legs" }] }, [L, her(T), h.back, b.back, b.front, h.front, T.hands]);
 }
 
+// white smoke that is pressed out of the ring: thin streamers, narrow at the ring, long, thrown outwards and up, fraying at the end. st = [[x offset, reach out px, rise px, width], ..]; a 0..1 how far they are out
+function streams(X, Y, st, a, t, seed = 1) {
+  if (a <= .01) return ""; const dk = mix(M.smoke, M.ashD, .38), hi = mix(M.smoke, "#ffffff", .55); let A = "", B = "", C = "";
+  st.forEach(([d, out, rise, w], i) => {
+    const N = 16, ph = i * 1.9 + seed, len = a * (.86 + .14 * Math.sin(t * 5 + ph)), up = [], dn = [], hu = [], hd = [];
+    for (let j = 0; j <= N; j++) { const v = j / N, q = v * len, wv = Math.sin(q * 7 - t * 11 + ph) * (4 + 30 * q * q), px = X + d + out * (1 - (1 - q) ** 1.7), py = Y - rise * q ** 1.6 + wv, ww = w * (.22 + 1.1 * Math.sin(Math.PI * Math.min(1, v * .62 + .06)) ** 1.3) * (1 - v ** 3) * (1 + .2 * Math.sin(v * 15 - t * 13 + ph)); up.push([px, py - ww]); dn.push([px, py + ww]); hu.push([px, py - ww * .72]); hd.push([px, py + ww * .1]); }
+    A += MN.smoothPath([...up, ...dn.reverse()], true); B += MN.smoothPath([...hu, ...hd.reverse()], true);
+    for (let j = 0; j < 7; j++) { const q = (MN.hash(j * 3.3 + ph) + t * 1.5) % 1, v = len * (.55 + .62 * q), px = X + d + out * (1 - (1 - Math.min(1.1, v)) * Math.abs(1 - Math.min(1.1, v)) ** .7), py = Y - rise * v ** 1.6 + (MN.hash(j * 7.1 + ph) - .5) * 70 * v - 16, r = w * .36 * Math.sin(Math.PI * q) * (.5 + MN.hash(j + ph)); if (r > 1.5) C += MN.smoothPath([[px - r * 2, py + r * .5], [px - r * .3, py - r * .7], [px + r * 2, py - r * .4], [px + r * .4, py + r * .7]], true); }
+  });
+  return `<g opacity=".95"><path d="${A}" fill="${M.smoke}" stroke="${dk}" stroke-width="5" stroke-linejoin="round"/><path d="${B}" fill="${hi}"/><path d="${C}" fill="${M.smoke}"/></g>`;
+}
 // ---------------------------------------------------------------- 20: the ring, his face, and the one second she stands whole
 const CUT20 = (x) => [x.word("L18", 0) - .1, x.cues.smoke - .13];
 function S20(t, x) {
@@ -92,7 +125,10 @@ function S20(t, x) {
   const up = -46 * (1 - dn) - 26 * pull - 900 * lo, hx = 540 + jx, hy = L0[1] - 1.78 * k + up + jy, arm = (d) => [540 + d * (330 + 60 * pull) + jx, hy + F.near(330, -60, pain) - 60 * pull + 260 * lo];
   const L = legs({ kind: "tala", ring: L0, foot: [540, 1745], k, t, state: "stand", smokeRim: 0, sway: .4 * Math.sin(t * 40) * on * (1 - lo), petals: { salt: 1, clench: pain, shrivel: .6 * pain, open: .3 * (1 - dn) } });
   const T = tala({ pose: "stand", x: hx, y: hy, k, t, loose: 0, petalsTorn: on, head: { yaw: 6 * Math.sin(t * 9) * on, pitch: -4 - 14 * pain, roll: 5 * Math.sin(t * 7) * pain, expr: blend("happy", "scream", pain), hunger: pain * (.86 + .1 * Math.sin(t * 23)), look: [0, -.6 * pain], tears: .7 }, arms: { L: { to: arm(-1), pose: "open" }, R: { to: arm(1), pose: "open" } }, wings: { state: "spread", flap: .3 + .7 * Math.max(pull, lo > 0 ? 1 : 0), len: .9, L: { wrist: [540 - F.near(250, 470, pain), hy - F.near(100, 90, pain) - 60 * lo + 120 * pull * (1 - lo)] }, R: { wrist: [540 + F.near(250, 470, pain), hy - F.near(100, 90, pain) - 60 * lo + 120 * pull * (1 - lo)] } } });
-  const ha = seg(t, hit - .02, hit + .22, "o"), jet = (d, h, sd) => PR.smoke({ x: 540 + d, y: L0[1] + 14, w: 190, h, a: ha * (1 - .3 * lo), t: t + sd, seed: 2 + sd, wind: d * .35 }), smB = on ? PR.smoke({ x: 540, y: L0[1] - 10, w: 480, h: 620, a: ha, t: t + 1, seed: 8, wind: 40 }) : "", sm = on ? jet(-170, 300, 0) + jet(170, 330, 4) : "", sm2 = lo > 0 ? PR.smoke({ x: hx, y: L0[1] + .5 * up + 40, w: 300, h: 200 + 400 * lo, a: seg(lo, 0, .1), t: t + 3, seed: 5, wind: -26 }) : "";
+  const ha = seg(t, hit - .02, hit + .3, "o"), RY = L0[1] - 8, smB = on ? PR.smoke({ x: 540, y: L0[1] - 10, w: 480, h: 620, a: ha, t: t + 1, seed: 8, wind: 40 }) : "";
+  const thr = (d) => [[d * 120, d * 420, 150, 17], [d * 96, d * 330, 330, 15], [d * 60, d * 210, 470, 13], [d * 128, d * 330, 30, 12]], sm = on ? streams(540, RY, [...thr(-1), ...thr(1)], ha, t, 2) + streams(540, RY + 34, [[-70, -120, 26, 10], [-10, -90, 34, 9], [40, 130, 30, 10]], ha, t + 2, 5) : "";
+  // torn off, it goes after her in strands
+  const sm2 = lo > 0 ? streams(hx, L0[1] + 10, [[-90, -40, 620, 16], [-30, 26, 760, 18], [40, -30, 700, 17], [95, 50, 580, 14]], Math.min(1, .2 + 1.1 * lo), t + 3, 5) : "";
   return frame("FLOAT", { t, cam: [1 + .05 * seg(t, hit, c.loose), [540, 900], [jx * 1.2, jy * 1.2]], shadows: [{ x: 540, y: 1750, w: 250, len: 260, kind: "person" }] }, [L.back, smB, sm2, her(T), L.front, sm, T.hands]);
 }
 
@@ -135,9 +171,11 @@ function S24(t, x) {
     const dust = PR.ashFall({ x: g[0], y0: g[1] + 80, y1: 1800, w: 150, a: 1 - seg(s, .5, 1.1), t, seed: 4 });
     return frame("MATEO", { t, cam: [1 + .05 * seg(s, 0, 1.5), [540, 860]] }, [h.back, b.back, b.front, h.front, b.handsUnder, a.back, dust, b.hands, a.front]);
   }
-  const q = t - cut, u = kf(q, [[0, .3], [.2, .8, "io"], [.55, 1, "l"]]), ft = foot({ who: "mateo", x: 640, y: 1400, len: 620, face: 1, wear: false, hem: 3, t, light: 1, toes: { name: "wiggle", t: t * .6 } }), an = [ft.at.ankle[0], ft.at.ankle[1] - 74], a = PR.ankletClose({ ankle: an, w: 196, u, t }), of = 1 - seg(q, 0, .2);
-  const H = grip("pinch", [an[0] - 118 - 170 * of - 60 * seg(q, .34, .7), an[1] + 20 + 60 * of], { k: 480, ang: 4, side: 1, who: "mateo", fdir: -8, stub: { len: 620, hw: (d) => 46 + d * .03 } });
-  return frame("FOOTMOVE", { t, yard: { lamp: 0 }, cam: [1.04 + .05 * q, [600, 1300]] }, [PR.ashHeap({ x: 1040, y: 1450, w: 380, h: .8, t }).svg, a.back, ft.svg, a.front, H.svg]);
+  // the ring lies round the ankle, open towards us and his hand; thumb and finger hold its two ends and press them together, wait for the click, open, leave
+  const q = t - cut, sh = seg(q, .06, .4, "io"), clk = clamp((q - .4) / .4), op = seg(q, .6, .74), go = seg(q, .7, 1.1, "i"), ft = foot({ who: "mateo", x: 640, y: 1400, len: 620, face: 1, wear: false, hem: 3, t, light: 1, toes: { name: "wiggle", t: t * .6 } }), an = [ft.at.ankle[0], ft.at.ankle[1] - 74], w = 196;
+  const a = PR.anklet({ x: 0, y: 0, w: w + 26 * (1 - sh), t, gap: .95 * (1 - sh), flat: F.near(.4, .27, sh), swing: 5 * (1 - sh) + (q > .4 ? 20 * Math.sin(clk * 13) * (1 - clk) ** 2 : 0) }), M1 = (v) => G(`translate(${an[0] - 8 * (1 - sh)} ${an[1]}) scale(-1 1)`, v);
+  const H = hand("pinch", { who: "mateo", k: 480, side: 1, light: 1, to: "open", u: .7 * op, ang: -6 - 8 * op, fdir: -14 - 8 * op, x: an[0] - w * .5 - 158 - 16 * (1 - sh) - 40 * op - 520 * go, y: an[1] + 26 + 50 * go, stub: { len: 900, hw: (d) => 46 + d * .03 } });
+  return frame("FOOTMOVE", { t, yard: { lamp: 0 }, cam: [1.04 + .05 * q, [600, 1300]] }, [PR.ashHeap({ x: 1040, y: 1450, w: 380, h: .8, t }).svg, M1(a.back), ft.svg, M1(a.front), H.svg]);
 }
 
 // ---------------------------------------------------------------- 25: she begs, reaching past us
@@ -155,25 +193,36 @@ function S26(t, x) {
   return frame("THROAT", { t, cam: [1 + .03 * seg(s, 0, 3) + .25 * gl, [540, 1040]] }, [her(T), T.hands]);
 }
 
-// ---------------------------------------------------------------- 27: the kiss, black before the grey sky
-YD.SET.KISS = { ...YD.SET.KISS, moon: [545, 800, 500], clouds: 0 };   // for this one picture the moon goes down right behind the two
+// ---------------------------------------------------------------- 27: the kiss, black before the moon; the wings open round the two like a heart
+YD.SET.KISS = { ...YD.SET.KISS, moon: [545, 800, 500], clouds: 0, palms: [], far: [], trees: [1330, 1820] };   // for this one picture the moon goes down right behind the two, nothing stands before it
+// one arm of the wings from behind: inner edge = shoulder, elbow, wrist (half a heart), the skin goes out of the picture; op 0..1 = open
+function heartWing(d, op, t, C) {
+  const X = (v) => 545 + d * v, cr = 5 * Math.sin(t * 1.3 + d), P = (a, b) => F.near(a, b, op).map((v, i) => (i ? v + cr : v)), I = [[0, 1590], P([150, 1400], [240, 1392]), P([286, 1180], [420, 1150]), P([340, 930], [505, 880]), P([336, 690], [500, 600]), P([286, 520], [420, 400])].map(([a, b]) => [X(a), b]);
+  const w = I[5], hook = [[w[0], w[1]], [w[0] - d * 34, w[1] - 62], [w[0] - d * 104, w[1] - 52], [w[0] - d * 128, w[1] + 34], [w[0] - d * 92, w[1] - 6], [w[0] - d * 40, w[1] + 8]], tips = [P([420, 250], [560, 130]), P([520, 330], [700, 250])].map(([a, b]) => [X(a), b]);
+  const out = MN.smoothPath([...I, [w[0] + d * 10, w[1] - 46], [tips[0][0] - d * 40, tips[0][1] + 90], tips[0], [tips[0][0] + d * 60, tips[0][1] + 110], [X(760), tips[1][1]], [X(900), 700], [X(900), 1980], [X(0), 1980]], true), bone = MN.smoothPath(I, false);
+  const fan = [[610, 560], [640, 900], [600, 1230], [430, 1560]].map(([a, b], i) => { const p = I[4 - Math.min(i, 3)]; return `M${p[0]} ${p[1]}Q${(p[0] + X(a)) / 2} ${(p[1] + b) / 2 - 40} ${X(a)} ${b}`; }).join("");
+  return `<path d="${out}" fill="${mix(M.wingD, C, .62)}" stroke="${mix(E.ink, C, .5)}" stroke-width="8" stroke-linejoin="round"/><path d="${fan}" fill="none" stroke="${mix(M.wing, C, .35)}" stroke-width="13" stroke-linecap="round"/><path d="${bone}" fill="none" stroke="${mix(M.wingD, C, .82)}" stroke-width="30" stroke-linecap="round"/><path d="${bone}" fill="none" stroke="${mix(M.moonDisc, C, .42)}" stroke-width="4" transform="translate(${-d * 15} -3)"/><path d="${MN.smoothPath(hook, true)}" fill="${mix(E.claw, C, .5)}"/>`;
+}
 function S27(t, x) {
-  const s = t - x.t0, u = seg(s, .4, .95), br = wave(s, 3.2), C = mix("#1b1238", M.skyA, .12), gap = 1 - u, op = seg(s, .1, 2.4);
-  const hm = [330 - 44 * gap, 900 + 6 * br], ht = [752 + 44 * gap, 870 + 6 * br], egg = seg(s, 1.35, 2.1, "l");
-  const fig = dark(() => {
-    const b = mateoBody("side", { head: hm, k: 480, t, lean: 3 * u, near: { pose: "flat", grip: [800, 1500], mix: .6 + .4 * u }, far: { hide: true } }), h = mateoHead({ ...b.at.headAt, yaw: 88, pitch: -5 * u, roll: 5 * u, expr: "kiss", t });
-    const T = tala({ pose: "side", x: ht[0], y: ht[1], k: 480, t, lean: -3 * u, head: { yaw: -88, pitch: 4 * u, roll: -6 * u, expr: "closed", hair: { wind: -.5 - .3 * Math.sin(s * 2), len: 1, front: 0 } }, arms: { near: { to: [250, 1420], pose: "flat" }, far: { none: true } }, wings: false });
-    const w = (o) => wing({ root: [540, 1380], k: 480, t, state: "spread", ...o }), a = w({ wrist: [120 - 100 * op, 470 - 130 * op], side: -1, len: 1.05, attach: [520, 1800] }), c = w({ wrist: [960 + 100 * op, 470 - 130 * op], side: 1, len: 1.05, attach: [560, 1800] });
-    // the lump: down her throat, over, under his jaw, down his: on the edge of the neck, where the moon shows it
-    const jw = h.at.chin, nk = b.at.neck, e = kf(egg, [[0, [ht[0] - 118, ht[1] + 330]], [.3, [ht[0] - 150, ht[1] + 235], "l"], [.5, [jw[0] - 6, jw[1] + 40], "l"], [1, [nk[0] + 84, nk[1] + 60], "i"]]), z = Math.sin(Math.PI * clamp(egg)) ** .5, bump = egg > 0 && egg < 1 ? blob(e[0], e[1], 50 * z, 44 * z, mix(M.skin, "#ffffff", .05), 1) : "";
-    return { w: a.svg + c.svg, p: her(T) + h.back + b.back + b.front + bump + h.front + T.hands + b.hands };
-  }, C, .93);
-  return frame("KISS", { t, cam: [1 + .06 * x.u, [540, 900]] }, [fig.w, fig.p]);
+  const s = t - x.t0, u = seg(s, .4, .95), br = wave(s, 3.2), C = mix("#1b1238", M.skyA, .12), gap = 1 - u, op = seg(s, -.5, 2.1), K = 410, pale = mix(M.moonDisc, "#ffffff", .55);
+  const hm = [362 - 40 * gap, 850 + 5 * br], ht = [722 + 40 * gap, 826 + 5 * br], egg = seg(s, 1.05, 2.15, "l");
+  const [her1, him1, hh] = dark(() => {
+    const b = mateoBody("side", { head: hm, k: K, t, lean: 3 * u, near: { pose: "flat", grip: [790, 1420], mix: .6 + .4 * u }, far: { hide: true } }), h = mateoHead({ ...b.at.headAt, yaw: 88, pitch: -5 * u, roll: 5 * u, expr: "kiss", t });
+    const T = tala({ pose: "side", x: ht[0], y: ht[1], k: K, t, lean: -3 * u, head: { yaw: -88, pitch: 4 * u, roll: -6 * u, expr: "closed", hair: { wind: .8 + .2 * Math.sin(s * 2), len: .8, front: 0, mass: .5 } }, arms: { near: { to: [300, 1300], pose: "flat" }, far: { none: true } }, wings: false });
+    // the lump: up her throat, over, down his: a swelling of the neck's own edge
+    const nk = b.at.neck, jw = h.at.chin, e = kf(egg, [[0, [ht[0] - 96, ht[1] + 330]], [.42, [ht[0] - 112, ht[1] + 215], "l"], [.58, [jw[0] - 40, jw[1] + 40], "l"], [1, [nk[0] + 60, nk[1] + 30], "l"]]), z = egg > 0 && egg < 1 ? Math.min(1, Math.sin(Math.PI * egg) * 2.2) : 0, side = egg < .5 ? -1 : 1, bump = z > 0 ? blob(e[0], e[1], 40 * z, 54 * z, M.skin, 1) : "";
+    return [her(T) + (side < 0 ? bump : ""), h.back + b.back + b.front + (side > 0 ? bump : "") + h.front, T.hands + b.hands];
+  }, C, .9);
+  return frame("KISS", { t, cam: [1 + .07 * x.u, [540, 900]] }, [heartWing(-1, op, t, C), heartWing(1, op, t, C), rimmed(her1, -1, C, pale), rimmed(him1, 1, C, pale), hh]);
 }
 
+// his two trouser legs as a shadow: soft cloth, rolled cuffs, bare shins, feet turned out on the wall's lowest bamboo. X, Y = the waist, k px per hh
+const legs28 = (X, Y, k) => [-1, 1].map((d) => `<path d="${MN.smoothPath([[0, -.06], [.47, -.06], [.5, .4], [.47, 1.0], [.45, 1.38], [.5, 1.42], [.49, 1.58], [.38, 1.62], [.36, 1.86], [.45, 1.96], [.66, 2.05], [.68, 2.13], [.4, 2.15], [.14, 2.13], [.14, 1.96], [.18, 1.8], [.18, 1.62], [.08, 1.58], [.07, 1.42], [.11, 1.36], [.09, .9], [.04, .36], [0, .3]].map(([a, b]) => [X + d * a * k, Y + b * k]), true)}" fill="#201030"/>`).join("");
+// the same shadow on the ground: from his heels back under the house, to the foot of the wall
+const fallen28 = ([x, y]) => `<path d="M${x - 92} ${y + 2}C${x - 20} ${y - 60} ${x + 80} ${y - 150} ${x + 182} ${y - 208}L${x + 262} ${y - 208}C${x + 170} ${y - 130} ${x + 60} ${y - 40} ${x - 8} ${y + 10}ZM${x + 22} ${y + 8}C${x + 110} ${y - 50} ${x + 210} ${y - 140} ${x + 300} ${y - 208}L${x + 384} ${y - 208}C${x + 300} ${y - 126} ${x + 190} ${y - 40} ${x + 112} ${y + 10}Z" fill="${M.groundDD}" opacity=".8"/>`;
 // ---------------------------------------------------------------- 28: the split, told by the shadow
 function S28(t, x) {
-  const s = t - x.t0, go = seg(s, .4, .8, "io"), op = seg(s, 1.0, 1.9), tr = s > .4 && s < 1.2 ? 3 * Math.sin(t * 60) : 0, X = 690, Y = 1050, k = 235, R = MP.VIEWS.WALL.legs.ring, kr = 262;
+  const s = t - x.t0, go = seg(s, .4, .8, "io"), op = seg(s, 1.0, 1.9), tr = s > .4 && s < 1.2 ? 3 * Math.sin(t * 60) : 0, X = 690, Y = 905, k = 203, R = MP.VIEWS.WALL.legs.ring, kr = 262;
   const man = (hx, wy, kk, yaw) => { const b = mateoBody("standBack", { head: [hx, wy - 2.98 * kk], k: kk, t, near: { pose: "rest", wrist: [hx - .62 * kk, wy - .1 * kk] }, far: { pose: "rest", wrist: [hx + .5 * kk, wy - .16 * kk] } }), h = mateoHead({ ...b.at.headAt, yaw, t }); return h.back + b.back + b.front + h.front + b.hands; };
   const cut = (y, svg) => { const id = MN.uid("c"); return `<clipPath id="${id}"><rect x="-900" y="-1900" width="3000" height="${(1900 + y).toFixed(1)}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
   const Ys = Y - 120 * go - 50 * op + tr, w = (sd) => wing({ root: [X + sd * 20, Ys - 1.75 * k], wrist: [X + sd * F.near(50, 400, op), Ys - F.near(1.2, 3.1, op) * k], side: sd, k, t, spread: op, fold: 1 - op, len: F.near(.36, 1, op), light: 0, attach: [X + sd * 20, Ys - .6 * k] }).svg;
@@ -181,7 +230,7 @@ function S28(t, x) {
   // in front: trousers and shirt back; his real half goes up and out of the picture
   const y1 = -120 * go - 1700 * seg(s, .75, 1.55, "i") + tr, bd = petals({ x: R[0], y: R[1] - 12, w: kr * .92, edge: "bud", t, grow: go }), half = G(`translate(0 ${y1.toFixed(1)})`, cut(R[1] + F.near(.3 * kr, -2, go), man(R[0], R[1], kr, 150)), go > 0 ? bd.back + bd.front : "");
   const L = legs({ kind: "mateo", ring: R, foot: MP.VIEWS.WALL.legs.foot, k: 262, wear: true, t, petals: go > 0 ? { grow: go, open: .35 * F.pulse(s, .4, .3, .8) } : false }), y = YD.yard("WALL", { t, sack: false });
-  return G(MP.cam(1 + .035 * x.u, [600, 1000]), y.back, YD.wallShadow(cut(1330, legShadowWall({ x: X, y: Y, k, t }) + shade)), YD.castShadow("WALL", { x: R[0], y: 1785, w: 230, len: 160, kind: "legs" }), L.svg, s < 1.6 ? half : "", y.front);
+  return G(MP.cam(1 + .035 * x.u, [600, 1000]), y.back, fallen28(MP.VIEWS.WALL.legs.foot), YD.wallShadow(cut(1345, legs28(X, Y, k) + shade)), L.svg, s < 1.6 ? half : "", y.front);
 }
 
 // ---------------------------------------------------------------- 29, 30: two of them, one pair of legs (key-I7)
@@ -189,7 +238,7 @@ function S28(t, x) {
 function pairW(t, st) {
   const v = MP.VIEWS.WIDE, { tala: A, mateo: B } = v.heads, ba = beatAt(t), bb = beatAt(t + .37), ay = A.y + 26 + (st.a ?? 0) - 9 * ba, by = B.y + 26 + (st.b ?? 0) - 9 * bb, J = [v.hands[0], v.hands[1] + 26 + ((st.a ?? 0) + (st.b ?? 0)) / 2 - 4.5 * (ba + bb)], pa = st.pa ?? 0, pb = st.pb ?? 0, ru = st.foot ?? 0;
   const L = legs({ kind: "mateo", ring: v.legs.ring, foot: v.legs.foot, k: v.legs.k, wear: true, t, petals: { open: .12 + .1 * wave(t, 2.3), search: .5 }, ...(ru ? { near: { x: 470 + 38 * Math.sin(ru * Math.PI) + 14 * Math.sin(ru * 9.4) * Math.sin(ru * Math.PI), y: 1735, lift: 40 * Math.sin(ru * Math.PI), heel: 10 * Math.sin(ru * Math.PI) } } : {}) });
-  const shB = [B.x - 26, by + .8 * B.k], shA = [A.x - 104, ay + .74 * A.k];
+  const shB = [B.x + 62, by + 1.02 * B.k], shA = [A.x - 104, ay + .74 * A.k];
   const T = tala({ pose: "pair", x: A.x, y: ay, k: A.k, t, lean: 5 * pa, head: { yaw: 52, roll: 8, pitch: 6, expr: "love", look: [.8, .1], blink: blinkAt(t, 3), ...(st.ha ?? {}) }, arms: { near: { to: F.near(J, shB, pa), pose: "held", toPose: "flat", u: pa }, far: { to: [J[0] + 8, J[1] - 26], pose: "held" } }, wings: { state: "spread", flap: .55, near: { wrist: [250, 116] }, far: { wrist: [345, 96] } } });
   const m = mateoHalf({ x: B.x, y: by, k: B.k, flip: true, t, lean: 5 * pb, head: { expr: "love", look: [-.8, -.1], blink: blinkAt(t, 7), ...(st.hb ?? {}) }, near: { pose: "clasp", to2: "push", u: pb, grip: F.near([J[0] + 6, J[1] + 6], shA, pb) }, far: { pose: "clasp", grip: [J[0] + 10, J[1] - 20] }, wings: { flap: .55, t: t + .37 }, wingNear: { wrist: [880, 121] }, wingFar: { wrist: [790, 101], rot: 0 } });
   return { L, layers: [L.svg, m.back, her(T), m.front, T.hands, m.hands] };
@@ -205,7 +254,7 @@ function S30(t, x) {
   const shk = (p, w) => Math.sin((s - p) * 21) * F.pulse(s, p, .1, w), hear = seg(s, 1.98, 2.06), trn = seg(s, 2.08, 2.38), trn2 = seg(s, 2.14, 2.44);
   const P = pairW(t, { a, b, pa: PA, pb: PB,
     ha: { yaw: F.near(52 + 11 * shk(1.02, .4), 24, trn), pitch: F.near(8 + 5 * PA, -2, trn), roll: 8 - 8 * trn, expr: blend("love", "hurt", hear), look: [F.near(.8, 1, hear), F.near(.1 + .4 * PA, -.2, hear)] },
-    hb: { yaw: F.near(-60 + 12 * shk(.5, .42), 30, trn2), expr: blend(blend("love", "shakeNo", F.pulse(s, .48, .1, .5)), "afraid", hear), look: [F.near(-.8, 1, hear), F.near(-.1 + .4 * PB, -.2, hear)] } });
+    hb: { yaw: F.near(-60 + 12 * shk(.5, .42), 30, trn2), expr: blend({ name: "love", bi: .034, bo: -.012, open: .8 }, "afraid", hear), look: [F.near(-.8, 1, hear), F.near(-.1 + .4 * PB, -.2, hear)] } });
   return frame("WIDE", { t, cam: [1.19 + .02 * x.u, [530, 1060], [0, 18]], shadows: WSH, yard: { crow: seg(s, 2.2, 2.6) } }, P.layers);
 }
 
@@ -236,8 +285,8 @@ function S33(t, x) {
 
 // ---------------------------------------------------------------- 34: the foot on her foot (key-I8), her eyes go up
 function S34(t, x) {
-  const c = x.cues, ld = c.landed34, s = t - x.t0, sm = seg(t, x.t0 + .3, ld + .25), up = seg(t, ld + .5, c.black - .06, "io"), still = seg(t, ld, ld + .5), lg = Math.abs(Math.sin(s * 11)) * (1 - sm), u = F.climbU(t, x.t0 - .56, ld, ld + 1.1);
-  const b = nanayBody("allFours", { head: [350, 650 - 6 * lg], k: 410, light: 1, t, foot: false, breath: 1 - still }), h = nanayHead({ ...b.at.headAt, pitch: F.near(4, -14, seg(up, .25, 1)), yaw: 34, roll: 8, expr: blend("joy", "smileStays", sm), up, look: [.5 * (1 - up), .8 * (1 - seg(up, 0, .35))], talk: .35 * lg, wet: true, tears: .85, light: 1, t, blink: F.pulse(t, ld + .16, .06, .16) });
+  const c = x.cues, ld = c.landed34, s = t - x.t0, sm = seg(t, x.t0 + .3, ld + .25), up = seg(t, ld + .5, c.black - .06, "io"), gone = .7 * seg(t, ld + .5, ld + 1.3) + .3 * seg(t, c.black - .42, c.black - .15), still = seg(t, ld, ld + .5), lg = Math.abs(Math.sin(s * 11)) * (1 - sm), u = F.climbU(t, x.t0 - .56, ld, ld + 1.1);
+  const b = nanayBody("allFours", { head: [350, 650 - 6 * lg], k: 410, light: 1, t, foot: false, breath: 1 - still }), h = nanayHead({ ...b.at.headAt, pitch: F.near(4, -14, seg(up, .25, 1)), yaw: 34, roll: 8, expr: blend(blend("joy", "smileStays", sm), { name: "smileStays", ms: -.85, mo: .034, mw: .84, bi: .088, bo: -.036, open: 1.16, low: .06, iris: .84, bl: .25, wr: .9, wet: 1 }, gone), up, look: [.5 * (1 - up), .8 * (1 - seg(up, 0, .35))], talk: .35 * lg, wet: true, tears: .85, light: 1, t, blink: F.pulse(t, ld + .16, .06, .16) });
   const f2 = foot({ who: "yellow", x: 1120, y: 1590, len: 360, face: -1, foot: "R", wear: false, hem: 3.6, t, light: 1 });
   return F.footmove({ t, u, still: "nanay", mover: "yellow", light: 1, view: "FOOTMOVE", yard: { sack: false }, climb: { stillShin: F.feetIn([620, 1330]), stillHem: false, moverHem: 5 }, cam: [1 + .03 * seg(t, x.t0, ld + .4), [560, 1250]], shadows: [{ x: 330, y: 1660, w: 700, len: 420, kind: "kneel" }],
     back: [h.back, b.back, f2.svg], mid: [b.front, h.front, b.hands] });
