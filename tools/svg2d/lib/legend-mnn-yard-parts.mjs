@@ -18,12 +18,12 @@ export const clip = (d, inner) => { const id = uid("c"); return `<clipPath id="$
 // one banana leaf: { x, y (stem end), len, ang (deg, 0 right, -90 up), bend (deg over its length, + = clockwise), w (half width), seed, cuts, stem, dark 0..1 (turned from the light), black: true (a silhouette) }
 export function leaf(o, t = 0, wind = 0.3, shake = 0) {
   const { x, y, len, seed = 1, stem = 0.1, dark = 0 } = o, W = o.w ?? len * 0.17, u = o.u ?? clamp(len / 420, 0.55, 1.5);
-  const sw = sway(t, seed) * (1.2 + 5 * wind) + shake * 11 * Math.sin(t * 21 + seed), a0 = o.ang + sw * 0.6, bend = o.bend + sw * 1.6, N = 16, C = [[x, y]], A = [a0 * D];
+  const sw = sway(t, seed) * (1.2 + 5 * wind) + shake * 4.5 * Math.sin(t * 15 + seed), a0 = o.ang + sw * 0.6, bend = o.bend + sw * 1.6, N = 16, C = [[x, y]], A = [a0 * D];
   for (let i = 1; i <= N; i++) { const s = i / N, a = (a0 + bend * s ** 1.35) * D; A.push(a); C.push([C[i - 1][0] + Math.cos(a) * len / N, C[i - 1][1] + Math.sin(a) * len / N]); }
   const at = (s) => { const v = clamp(s) * N, i = Math.min(N - 1, Math.floor(v)), r = v - i; return [lerp(C[i][0], C[i + 1][0], r), lerp(C[i][1], C[i + 1][1], r), lerp(A[i], A[i + 1], r)]; };
   const pw = (s) => { const q = clamp((s - stem) / (1 - stem)); return W * Math.sin(Math.PI * q ** 0.72) ** 0.62; };
   const edge = (s, g, k = 1) => { const [px, py, a] = at(s), w = pw(s) * k, fw = w * 0.42; return [px - Math.sin(a) * g * w + Math.cos(a) * fw, py + Math.cos(a) * g * w + Math.sin(a) * fw]; };
-  const top = Math.cos(A[8]) >= 0 ? -1 : 1, nc = o.cuts ?? 4, cols = o.black ? [M.leafD, mix(M.leafD, M.ink, 0.45), M.leaf] : [mix(M.leaf, M.leafD, dark), mix(M.leafD, M.palm, dark * 0.5), mix(M.leafL, M.leaf, dark)];
+  const top = Math.cos(A[8]) >= 0 ? -1 : 1, nc = o.cuts ?? 4, cols = o.black ? [mix(M.leafD, M.ink, 0.62), mix(M.leafD, M.ink, 0.8), mix(M.leafD, M.ink, 0.35)] : [mix(M.leaf, M.leafD, dark), mix(M.leafD, M.palm, dark * 0.5), mix(M.leafL, M.leaf, dark)];
   let s = "", inkD = "", veins = "", lit = "";
   for (const g of [-top, top]) {
     const cs = []; for (let i = 0; i < nc; i++) cs.push(stem + (1 - stem) * clamp(0.16 + (i + 0.5 + J(seed * 3 + i * 7 + g, 0.36)) / nc * 0.8, 0.12, 0.93));
@@ -37,7 +37,7 @@ export function leaf(o, t = 0, wind = 0.3, shake = 0) {
     for (let i = 1; i < 13; i++) { const v = stem + (1 - stem) * i / 13.5, p = at(v), q = edge(v, g, 0.84 - 0.2 * hash(i + seed)); veins += `M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}`; }
   }
   const rib = path(tubePts(C, (q) => lerp(0.024, 0.004, q) * len ** 0.86 * 2.1, { tip: false }));
-  return S(inkD, iw(u)) + s + F(lit, cols[2], 0.75) + S(veins, 1.8 * u, o.black ? cols[2] : M.leafD, o.black ? 0.5 : 0.55) + (o.black ? F(rib, M.leaf) : FI(rib, mix(M.leafRib, M.leaf, dark * 0.6), 1.6 * u, M.leafD));
+  return S(inkD, iw(u)) + s + F(lit, cols[2], 0.75) + S(veins, 1.8 * u, o.black ? cols[2] : M.leafD, o.black ? 0.7 : 0.55) + (o.black ? F(rib, mix(M.leaf, M.ink, 0.35)) : FI(rib, mix(M.leafRib, M.leaf, dark * 0.6), 1.6 * u, M.leafD));
 }
 function lobe(at, edge, a, b, g) { const P = [at(a + 0.01).slice(0, 2)]; for (let i = 0; i <= 3; i++) P.push(edge(lerp(a, b, i / 3), g, 0.93)); P.push(at(b - 0.01).slice(0, 2)); return poly(P); }
 // a stem of a banana tree
@@ -147,16 +147,17 @@ export function wall(o, wv) {
   s += pole([x0 - w * 0.3, y0], [x1, y0 + (o.dy ?? 0)], w, { u, seed: 4 }) + pole([x0 - w * 0.3, y1], [x1, y1 + (o.dy ?? 0)], w, { u, seed: 7 }) + (o.left === 0 ? "" : pole([x0 + w * 0.3, y0], [x0 + w * 0.3, y1], w, { u, seed: 2 }));
   return s;
 }
+const sliver = ([a, b, c], w) => { const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, x = -(c[1] - a[1]) / l * w * 0.5, y = (c[0] - a[0]) / l * w * 0.5; return poly([a, [b[0] + x, b[1] + y], c, [b[0] - x, b[1] - y]]); };
 // thatch: a = the low corner of the eave, a -> b = the hanging edge, a -> c = the upper edge of what we see
 export function thatch(o) {
   const { a, b, c, u = 1, fall = 118, seed = 2, rows = 4 } = o, fx = Math.cos(fall * D), fy = Math.sin(fall * D); let s = FI(poly([a, b, c]), M.thatchD, iw(u));
   for (let r = 0; r < rows; r++) {
-    const e = [lerp(b[0], c[0], r / rows), lerp(b[1], c[1], r / rows)], e2 = [lerp(b[0], c[0], (r + 1.1) / rows), lerp(b[1], c[1], (r + 1.1) / rows)], l = Math.hypot(e[0] - a[0], e[1] - a[1]), N = Math.max(5, Math.round(l / (21 * u))), P = [], hi = [], lo = [];
+    const e = [lerp(b[0], c[0], r / rows), lerp(b[1], c[1], r / rows)], e2 = [lerp(b[0], c[0], (r + 1.1) / rows), lerp(b[1], c[1], (r + 1.1) / rows)], l = Math.hypot(e[0] - a[0], e[1] - a[1]), N = Math.max(5, Math.round(l / (25 * u))), P = [], hi = [], lo = [];
     for (let i = 0; i <= N; i++) {
       const v = i / N, x = lerp(a[0], e[0], v), y = lerp(a[1], e[1], v), h = u * (r ? 30 : 48) * (0.6 + 0.8 * hash(seed + r * 31 + i)), xx = x + fx * h, yy = y + fy * h; P.push([x + (r ? 0 : 0), y + u * 4], [xx, yy]);
       if (i % 2) { const k = Math.min(0.9, v), tx = lerp(a[0], e2[0], k), ty = lerp(a[1], e2[1], k), q = [[lerp(xx, tx, 0.9), lerp(yy, ty, 0.9)], [lerp(xx, tx, 0.45) + J(i, 3 * u), lerp(yy, ty, 0.45)], [xx, yy]]; (hash(seed + i * 3 + r) > 0.45 ? hi : lo).push(q); }
     }
-    s += FI(poly([...P, e, e2, a]), r % 2 ? M.thatch : mix(M.thatch, M.thatchD, 0.3), r ? 2.6 * u : iw(u)) + lo.map((q) => tl(q, 5 * u, M.thatchD, 0.4, 0.2)).join("") + hi.map((q) => tl(q, 6 * u, M.thatchL, 0.4, 0.2)).join("");
+    s += FI(poly([...P, e, e2, a]), r % 2 ? M.thatch : mix(M.thatch, M.thatchD, 0.3), r ? 2.6 * u : iw(u)) + F(lo.map((q) => sliver(q, 5 * u)).join(""), M.thatchD) + F(hi.map((q) => sliver(q, 6 * u)).join(""), M.thatchL);
   }
   return s;
 }
@@ -186,7 +187,7 @@ export function washing(o, t, wind, sw = 0.5) {
   });
   return s;
 }
-export function fence(x0, x1, y, h, u = 0.5) { let s = ""; const n = Math.max(2, Math.round((x1 - x0) / (h * 0.42))); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); s += pole([x + J(i, 5 * u), y - h * (0.86 + 0.16 * hash(i))], [x, y], h * 0.13, { u, seed: i, dark: i % 2 }); } for (const v of [0.68, 0.3]) s += pole([x0 - h * 0.2, y - h * v], [x1 + h * 0.2, y - h * (v + 0.03)], h * 0.11, { u, seed: v * 10 }); return s; }
+export function fence(x0, x1, y, h, u = 0.5) { let s = ""; const n = Math.max(2, Math.round((x1 - x0) / (h * 0.5))); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); s += pole([x + J(i, 5 * u), y - h * (0.86 + 0.16 * hash(i))], [x, y], h * 0.13, { u, seed: i, dark: i % 2, step: h * 0.6 }); } for (const v of [0.68, 0.3]) s += pole([x0 - h * 0.2, y - h * v], [x1 + h * 0.2, y - h * (v + 0.03)], h * 0.11, { u, seed: v * 10, step: h * 0.8 }); return s; }
 // the rooster, feet at (x, y), h px tall, faces right (dir 1). call 0..1: asleep with his head drawn in -> stretched up, crowing
 export function rooster(x, y, h, call = 0, t = 0, dir = 1) {
   const sl = [[0.02, -0.2], [0.24, -0.27], [0.36, -0.45], [0.36, -0.6], [0.35, -0.68], [0.33, -0.76], [0.25, -0.83], [0.14, -0.81], [0.06, -0.72], [0, -0.63], [-0.12, -0.55], [-0.24, -0.5], [-0.3, -0.36], [-0.16, -0.23]], ca = [[0.02, -0.2], [0.24, -0.29], [0.35, -0.48], [0.31, -0.68], [0.34, -0.86], [0.41, -0.98], [0.33, -1.08], [0.22, -1.05], [0.15, -0.9], [0.08, -0.7], [-0.1, -0.56], [-0.24, -0.52], [-0.3, -0.36], [-0.16, -0.23]];
@@ -218,3 +219,5 @@ export function earth(y, s, seed, o = {}) {
 export function pebble(x, y, w, seed) { const h = w * (0.42 + 0.2 * hash(seed)), P = [[-1, 0.1], [-0.6, -0.7], [0.1, -1], [0.75, -0.6], [1, 0.15], [0.5, 0.55], [-0.6, 0.55]].map((p, i) => [x + p[0] * w * (1 + J(seed + i, 0.1)), y + p[1] * h]); return F(path(P.map((p) => [p[0] + w * 0.3, p[1] * 0.4 + (y + h * 0.5) * 0.6])), M.groundDD, 0.6) + FI(path(P), M.pebble, Math.max(2.6, w * 0.07)) + F(path([[x - w * 0.8, y - h * 0.1], [x - w * 0.5, y - h * 0.6], [x + w * 0.1, y - h * 0.85], [x + w * 0.3, y - h * 0.5], [x - w * 0.3, y - h * 0.2]]), M.groundL, 0.75); }
 // bare footprints in the dust, walking from a to b
 export function prints(a, b, n, s) { let d = ""; const an = Math.atan2(b[1] - a[1], b[0] - a[0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < n; i++) { const v = (i + 0.5) / n, g = i % 2 ? 1 : -1, cx = lerp(a[0], b[0], v) - Math.sin(an) * g * s * 0.34, cy = lerp(a[1], b[1], v) + Math.cos(an) * g * s * 0.2, c = Math.cos(an), q = Math.sin(an), P = (f, h) => [cx + (c * f - q * h * g) * s, cy + (q * f + c * h * g) * s * 0.55]; d += path([P(-0.5, 0), P(-0.38, -0.16), P(0, -0.1), P(0.28, -0.22), P(0.42, -0.02), P(0.28, 0.2), P(0, 0.12), P(-0.38, 0.15)]); for (let j = 0; j < 5; j++) { const e = P(0.52 - j * 0.045, -0.17 + j * 0.095); d += `M${f1(e[0])} ${f1(e[1])}m${f1(-s * 0.05)} 0q${f1(s * 0.05)} ${f1(-s * 0.09)} ${f1(s * 0.1)} 0q${f1(-s * 0.05)} ${f1(s * 0.09)} ${f1(-s * 0.1)} 0Z`; } } return F(d, M.groundD, 0.75); }
+// what lies on the earth: a dry fallen banana-leaf strip or a fallen hibiscus
+export function fallen(x, y, s, kind, seed = 1) { if (kind === "flower") return F(path([[x - s * 0.5, y + s * 0.2], [x, y + s * 0.05], [x + s * 0.7, y + s * 0.24], [x, y + s * 0.42]]), M.groundDD, 0.6) + `<g transform="translate(${f1(x)} ${f1(y)}) scale(1 0.62)">${flower(0, 0, s * 0.5, seed)}</g>`; const P = [[x - s, y + s * 0.1, 1], [x - s * 0.55, y - s * 0.2], [x + s * 0.1, y - s * 0.24], [x + s * 0.25, y - s * 0.08, 1], [x + s * 0.36, y - s * 0.2, 1], [x + s, y - s * 0.06, 1], [x + s * 0.5, y + s * 0.13], [x + s * 0.1, y + s * 0.1, 1], [x - s * 0.02, y + s * 0.2, 1], [x - s * 0.5, y + s * 0.2]], u = s / 130; return F(path(P.map((p) => [p[0] + s * 0.05, p[1] + s * 0.1, p[2]])), M.groundDD, 0.6) + FI(path(P), M.wleaf, iw(u) * 0.75) + F(path([[x - s, y + s * 0.1, 1], [x - s * 0.5, y + s * 0.2], [x - s * 0.02, y + s * 0.18], [x + s * 0.5, y + s * 0.12], [x + s, y - s * 0.06, 1], [x, y]]), M.wleafD, 0.8) + tl([[x - s * 1.12, y + s * 0.13], [x, y], [x + s * 0.96, y - s * 0.06]], 6 * u, M.leafRib); }
