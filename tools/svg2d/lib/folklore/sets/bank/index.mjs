@@ -19,8 +19,10 @@ import { SETS as DOPPEL } from "./doppelganger.mjs";
 import { SETS as KUNTILANAK } from "./kuntilanak.mjs";
 import { SETS as WENDIGO } from "./wendigo.mjs";
 import { SETS as REDENVELOPE } from "./red-envelope.mjs";
+import { SETS as DULLAHAN } from "./dullahan.mjs";
 
-export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON, ...JOROGUMO, ...LUSCA, ...DOPPEL, ...KUNTILANAK, ...REDENVELOPE, ...WENDIGO];
+export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON, ...JOROGUMO, ...LUSCA, ...DOPPEL, ...KUNTILANAK, ...REDENVELOPE, ...DULLAHAN, ...WENDIGO];
+
 export function byId(id) {
   const e = BANK.find((s) => s.id === id);
   if (!e) throw new Error(`set bank: no entry "${id}" (have: ${BANK.map((s) => s.id).join(", ")})`);

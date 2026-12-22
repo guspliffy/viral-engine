@@ -1,0 +1,1 @@
+- mnn-feet.mjs climb(): from u 0 to about .2 the mover's shin leans up and LEFT (legX = x * .55 + 503), as if her body stood over the still foot. In 34 the long trousers showed it, so 34 starts at u .28 of the slide. Look at the first 0.4 s of 13; if it shows there, legX = max(legX, x + 170) for u < .2.
