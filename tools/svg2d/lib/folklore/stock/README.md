@@ -133,3 +133,10 @@ one video (other proportions and line). Use them for a warm, childlike family st
 | whole scene | `legend-dg-scene.mjs` `SC.scene(view, t, { cast, door, wreath, mirror ... })` | every layer in order, the mirror shows the SAME scene (no second drawing) |
 | mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
 | house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
+
+### Dark River soft puppets (22 Dec 2026): close-up people, horse and coat, NOT stock slots
+Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../cast/dr-hands.mjs` (simple one-shape hands: hold, fist, reach, cup, clasp; palms cover the finger ends, so no scalloped outline).
+- People: `dr-heads.mjs` (Gudrun, the sister; every yaw), `dr-gudrun.mjs` (poses, coat on / off, torn sleeve), `dr-sister.mjs`; the hug from behind, both role orders: `dr-hug.mjs`; the red coat with its states: `dr-coat.mjs`.
+- Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
+- Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
+- Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
