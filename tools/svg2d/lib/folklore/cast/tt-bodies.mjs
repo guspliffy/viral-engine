@@ -4,7 +4,7 @@
 //   const b = girlBody("mika" | "hana", pose, st)   -> { back, front, hands, at: { headAt: { x, y, k, roll, ang }, neck (give it to scarf()), shoulderL, shoulderR, handL, handR (SCREEN sides), near, far (hand points), hip, ankleL, ankleR, soles, miss } }
 //   DRAW one person: head.back, b.back, b.front, scarf.front, head.front, b.hands.      head = mikaHead({ ...b.at.headAt, yaw, pitch, expr, ... }) (headAt.roll = the body's lean, add your own)
 //   st: x, y = the HEAD CENTRE at rest (take it from TP.VIEWS), k; everything else hangs from there (standing: soles at y + 4.32 k). flip: true = mirrored. t, seed, breath 0..1 (0 = holds her breath), lean deg (+ = the way she faces), sh 0..1 shoulders up, sway -1..1 cloth lag, light 1 | -1, rim { side, col, a },
-//       stage (Hana's hands), wear "coat" | "knit" (default by pose), near / far = what an arm does: { pose, wrist: [x, y] | grip: [x, y] (SCREEN px), ang, side, bend, mix 0..1 (way from the pose's own arm to that point), to2 + u (hand pose blend), top: true (whole arm over scarf and head), hide }
+//       stage (Hana's hands), wear "coat" | "knit" (default by pose), near / far = what an arm does: { pose, wrist: [x, y] | grip: [x, y] (SCREEN px), ang, side, bend, mix 0..1 (way from the pose's own arm to that point), to2 + u (hand pose blend), top: true (whole arm over scarf and head) | "fore" (forearm + hand over them, the sleeve under), hide }
 //       near = the arm nearer to us (front views: the one on the LEFT of the picture; flip changes it).
 //   POSES (faces right, or front; flip for the other side)
 //     pair     front, whole figure, knees a little bent, stand 0..1 (1 = straight). The two together: girlsPair() below. ankle: [x, y] puts the LEFT leg's ankle (above the boot) there.
@@ -26,7 +26,7 @@
 // Pure functions of (t, numbers).
 import * as TT from "../../legend-tt-look.mjs";
 import { logLeg } from "../../limbs.mjs";
-import { limb, hand, path, poly, sample, tubePts, ink, taperLine, f1, l2, lineW, skin } from "./tt-hands.mjs";
+import { limb, arm as armPart, hand, path, poly, sample, tubePts, ink, taperLine, f1, l2, lineW, skin } from "./tt-hands.mjs";
 const { M, E, clamp, lerp, hash, mix } = TT, D = Math.PI / 180, TAU = Math.PI * 2;
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const ss = (a, b, v) => ease((v - a) / (b - a));
@@ -60,7 +60,9 @@ export function armOf(R, who, name, d, o = {}, st = {}) {
   if (o.mix !== undefined && free) { const rest = R.T(d.W), m = clamp(o.mix); if (g) { if (m < 1) { wr = l2(rest, g, m); g = undefined; } } else wr = l2(rest, wr, m); }
   const kind = c.sleeve ?? (st.wear === "knit" ? "knit" : who === "gran" ? "jacket" : "coat");
   const r = limb({ from: S, pose: c.pose ?? "rest", ...(g ? { grip: g } : { wrist: wr }), ang, to2: c.to2, u: c.u, bend, side, k: R.k, who, l: c.l, light: R.lt, size: c.size, sleeve: kind, glove: c.glove ?? (kind === "coat" && who === "mika" ? true : kind === "coat" && who === "hana" && (st.stage ?? 1) <= 1 && !st.bare), stage: st.stage, holds: c.holds, touch: c.touch, cover: c.cover, flexMax: c.flexMax, elbow: o.elbow ?? (d.El && !free ? R.T(d.El) : undefined), fore: c.fore ?? 1, owner: `${who}.${name}`, edge: c.edge });
-  return { ...r, top: c.top };
+  // top "fore": the whole arm lies under scarf and head, only forearm and hand come over them
+  const over = c.top === "fore" ? armPart({ from: S, to: r.at.wrist, elbow: r.elbow, k: R.k, who, l: c.l, light: R.lt, size: c.size, sleeve: kind, stage: st.stage, part: "fore", bend }).svg : "";
+  return { ...r, over: over + r.over, top: c.top === "fore" ? false : c.top };
 }
 // the shoulder: cloth of the trunk runs over the top of the sleeve, so no ball joint shows; a thin seam stays
 export const seam = (R, sd, o) => { const c = o.cloth ?? { f: M.coat, s: M.coatD }; return R.flat([[0.24, 0.8], [0.335, 0.755], [0.45, 0.845], [0.49, 0.95], [0.43, 1.04], [0.365, 1.17], [0.27, 1.1], [0.23, 0.95]].map(([x, y]) => [x * sd, y]), c.f) + R.line([[0.475, 0.87], [0.41, 1.0], [0.375, 1.16]].map(([x, y]) => [x * sd, y]), 0.5, { a: 0.5, b: 0.3, col: mix(c.s, E.ink, 0.5) }); };
@@ -149,7 +151,7 @@ const P = {
   },
   bust(who, st) {
     const R = rig(st, [breathW(st), leanW(2.6, 2.0, st.lean ?? 0)]), knit = st.wear === "knit", pt = ease(st.point ?? 0), torso = (knit ? knitTop(R, { bot: 2.6 }) : coatFront(R, st, { cut: 2.6 })) + neck(R, who, st); let nr = st.near;
-    if (pt > 0 && !nr) nr = { wrist: l2(R.T([-0.12, 1.5]), R.T([0.2, 0.86]), pt).map((v, i) => v + (i ? Math.sin(Math.PI * pt) * 0.06 * st.k : 0)), pose: "fist", to2: "point", u: ss(0.45, 0.9, pt), ang: lerp(-62, -38, pt) * 1 + (R.f < 0 ? 180 - 2 * lerp(-62, -38, pt) : 0), side: 1, bend: -1, top: true, elbow: l2(R.T([-0.5, 1.75]), R.T([-0.36, 1.52]), pt), flexMax: 70 };
+    if (pt > 0 && !nr) { const q = (a, b, c) => l2(l2(R.T(a), R.T(b), pt), l2(R.T(b), R.T(c), pt), pt), an = lerp(72, -38, ss(0, 0.8, pt)); nr = { wrist: q([-0.52, 2.42], [-0.3, 1.5], [0.2, 0.86]), pose: "rest", to2: "point", u: ss(0.45, 0.9, pt), ang: R.f > 0 ? an : 180 - an, side: 1, bend: -1, top: "fore", elbow: l2(R.T([-0.56, 1.7]), R.T([-0.36, 1.52]), pt), flexMax: 70 }; }
     const near = armOf(R, who, "near", { S: [-0.44, 0.97], W: [-0.52, 2.45], bend: 1, side: -1, pose: "rest", edge: true }, nr, st), far = armOf(R, who, "far", { S: [0.44, 0.97], W: [0.52, 2.45], bend: -1, side: 1, pose: "rest", edge: true }, st.far, st);
     return pack(R, "", torso, far, near, baseAt(R, st), { seam: knit ? "knit" : true, collar: knit ? whiteCollar(R) : coatCollar(R) });
   },
@@ -169,7 +171,7 @@ const P = {
   },
   hugSide(who, st, rear = 0) {
     const toe = clamp(st.toes ?? 1), lift = 0.13 * toe, lean = (st.lean ?? 0) + 6, R = rig(st, [breathW(st), leanW(2.5, 2.0, lean), swayW(2.0, 1.2, st)]), R0 = rig(st), hx = -0.18, wob = Math.sin((st.t ?? 0) * 2.3) * 0.012, near = legSide(R0, who, "near", [hx, 2.08], [-0.36, 4.16 - lift + wob * 0.3], 32 * toe, { planted: true, l: [0.99, 0.95] }), far = legSide(R0, who, "far", [hx + 0.04, 2.08], [-0.1, 4.16 - lift], 32 * toe, { planted: true, l: [0.99, 0.95] });
-    const sh = rig(st, [([x, y]) => [x - 0.18 * ss(0.6, 2.2, y), y], ...[breathW(st), leanW(2.5, 2.0, lean), swayW(2.0, 1.2, st)]]), ar = st.around ?? sh.T([1.05, 0.95]), kn = clamp(st.knock ?? 0); let nw = st.near ?? { grip: [ar[0], ar[1] + 0.06 * st.k], pose: "flat", side: 1, ang: R.f > 0 ? 24 : 156 }; if (kn > 0 && st.knockAt) nw = { grip: l2(ar, st.knockAt, ease(kn)), pose: "flat", to2: "knock", u: ease(kn), side: 1, ang: lerp(R.f > 0 ? 24 : 156, 90 - 40 * R.f, ease(kn)) };
+    const sh = rig(st, [([x, y]) => [x - 0.18 * ss(0.6, 2.2, y), y], ...[breathW(st), leanW(2.5, 2.0, lean), swayW(2.0, 1.2, st)]]), ar = st.around ?? sh.T([1.05, 0.95]), kn = clamp(st.knock ?? 0); let nw = st.near ?? { grip: [ar[0], ar[1] + 0.06 * st.k], pose: "flat", side: 1, ang: R.f > 0 ? 24 : 156 }; if (kn > 0 && st.knockAt) nw = { grip: l2(ar, st.knockAt, ease(kn)), pose: "flat", to2: "knock", u: ease(kn), side: 1, bend: 1, ang: lerp(R.f > 0 ? 24 : 156, 90 - 80 * R.f, ease(kn)) };
     const S = [0.0 + rear * 0.02, 0.98], na = armOf(sh, who, "near", { S, W: [0.95, 0.9], bend: 1, side: 1, pose: "flat" }, { bend: 1, top: true, ...nw }, st), fa = armOf(sh, who, "far", { S: [0.14, 0.95], W: [0.95, 0.8], bend: -1, side: 1, pose: "flat" }, st.far ?? { grip: [ar[0] - 0.04 * st.k * R.f, ar[1] - 0.24 * st.k], ang: R.f > 0 ? 10 : 170, pose: "flat" }, st);
     return pack(sh, "", far.svg + near.svg + coatSide(sh, st, { rear, hem: HEM - 0.08, hf: 0.42 }) + neck(sh, who, st, rear ? -0.02 : 0.02) + collarSide(sh), fa, na, { ...baseAt(sh, st, { yaw: 80 }), hip: R0.T([hx, 2.16]), soles: st.y + FLOOR * st.k }, { farBack: true, S: [S, [0.14, 0.95]] });
   },
@@ -177,8 +179,8 @@ const P = {
   hugClose(who, st) {
     const R = rig(st, [breathW(st), leanW(2.8, 2.2, (st.lean ?? 0) + 5)]), ar = st.around ?? R.T([1.15, 1.35]), L = [[-0.15, 0.56], [-0.33, 0.68], [-0.5, 0.82], [-0.56, 1.05], [-0.52, 1.5], [-0.54, 2.8, 1], [0.62, 2.8, 1], [0.6, 1.5], [0.56, 1.05], [0.42, 0.8], [0.15, 0.58]];
     const torso = form(R, L, M.coat, M.coatD, R.flat([[-0.9, 0.7], [-0.36, 0.85], [-0.34, 1.6], [-0.36, 2.9], [-0.9, 2.9]], M.coatD, 0.7) + R.line([[-0.28, 1.3], [-0.3, 1.8], [-0.28, 2.3]], 0.5, { col: foldC() }) + R.line([[-0.44, 0.95], [-0.42, 1.3]], 0.8, { col: M.coatL, op: 0.7 })) + neck(R, who, st, 0.03) + coatCollar(R);
-    const near = armOf(R, who, "near", { S: [-0.2, 1.06], W: [1.0, 1.4], bend: 1, side: 1, pose: "flat" }, { bend: 1, top: true, ang: R.f > 0 ? -8 : 188, pose: "flat", ...(st.near ?? { grip: ar }) }, st), far = armOf(R, who, "far", { S: [0.3, 1.0], W: [1, 1.1] }, { hide: true, ...(st.far ?? {}) }, st);
-    return pack(R, "", torso, far, near, baseAt(R, st, { yaw: 30 }));
+    const near = armOf(R, who, "near", { S: [-0.4, 1.0], W: [0.9, 1.4], bend: 1, side: 1, pose: "flat" }, { bend: 1, top: true, ang: R.f > 0 ? -8 : 188, pose: "flat", ...(st.near ?? { grip: ar }) }, st), far = armOf(R, who, "far", { S: [0.3, 1.0], W: [1, 1.1] }, { hide: true, ...(st.far ?? {}) }, st);
+    return pack(R, "", torso, far, near, baseAt(R, st, { yaw: 30 }), { seam: true });
   },
   sitStep(who, st) {
     st = { wear: "knit", ...st }; const R = rig(st, [breathW(st), leanW(2.2, 1.6, (st.lean ?? 0) - 3)]), R0 = rig(st), inv = (p) => [(p[0] - st.x) / st.k * R0.f, (p[1] - st.y) / st.k], tr = (st.flinch ?? 0) * 0.03, ft = st.foot ? inv(st.foot) : [1.22, 2.3], An = [ft[0] - 0.1, ft[1] - 0.14 - tr], K = [clamp(An[0] - 0.8, 0.32, 0.7), Math.min(1.98, An[1] - 0.24)], F0 = [0.42, 3.3];
@@ -207,8 +209,8 @@ const P = {
   },
   table(who, st) {
     st = { wear: "knit", ...st }; const act = st.act ?? "rest", u = ease(st.actU ?? (act === "rest" ? 0 : 1)), push = act === "push" ? u : 0, R = rig(st, [breathW(st), ([x, y]) => [x + 0.06 * ss(0.7, 1.4, y) * (1 - push), y], leanW(2.3, 1.7, (st.lean ?? 3) - push * 16)]);
-    const nd = { S: [-0.4, 0.96], W: [0.02, 1.36], bend: -1, side: 1, pose: "lay", ang: -4 }, fd = { S: [0.42, 0.95], W: [0.62, 1.32], bend: -1, side: -1, pose: "lay", ang: 176 }; let nr = st.near, fr = st.far;
-    if (!nr && u > 0) { if (act === "quilt") nr = { wrist: l2(R.T(nd.W), R.T([-0.12, 1.1]), u), pose: "lay", to2: "fist", u, ang: undefined, bend: -1 }; if (act === "wipe") nr = { grip: l2(R.T([0.1, 1.3]), R.T([-0.12, 0.2]), u), pose: "rest", to2: "fist", u, bend: -1, top: true, ang: R.f > 0 ? lerp(-4, -66, u) : 180 - lerp(-4, -66, u) }; if (act === "push") nr = { wrist: l2(R.T(nd.W), R.T([-0.85, 2.0]), u), pose: "lay", to2: "flat", u, bend: 1 }; }
+    const nd = { S: [-0.4, 0.96], W: [-0.06, 1.38], bend: -1, side: 1, pose: "lay", ang: -4 }, fd = { S: [0.42, 0.95], W: [0.5, 1.34], bend: -1, side: -1, pose: "lay", ang: 176 }; let nr = st.near, fr = st.far;
+    if (!nr && u > 0) { if (act === "quilt") nr = { wrist: l2(R.T(nd.W), R.T([-0.12, 1.1]), u), pose: "lay", to2: "fist", u, ang: undefined, bend: -1 }; if (act === "wipe") nr = { touch: { id: who }, grip: l2(R.T([0.1, 1.3]), R.T([-0.12, 0.2]), u), pose: "rest", to2: "fist", u, bend: -1, top: true, ang: R.f > 0 ? lerp(-4, -66, u) : 180 - lerp(-4, -66, u) }; if (act === "push") nr = { wrist: l2(R.T(nd.W), R.T([-0.85, 2.0]), u), pose: "lay", to2: "flat", u, bend: 1 }; }
     if (!fr && u > 0) { if (act === "quilt") fr = { wrist: l2(R.T(fd.W), R.T([0.3, 1.12]), u), pose: "lay", to2: "fist", u, bend: -1, side: -1 }; if (act === "push") fr = { wrist: l2(R.T(fd.W), R.T([0.86, 1.3]), u), pose: "lay", to2: "stop", u, bend: -1, side: -1 }; }
     const near = armOf(R, who, "near", nd, nr, st), far = armOf(R, who, "far", fd, fr, st);
     return pack(R, "", knitTop(R, { bot: 2.5 }) + neck(R, who, st), far, near, baseAt(R, st, { yaw: 35 }), { seam: "knit", collar: whiteCollar(R, 0.06) });
@@ -225,13 +227,16 @@ const P = {
     return pk;
   },
 };
-export function girlBody(who, pose, st) { if (!P[pose]) throw new Error(`tt-girls: no pose "${pose}" (have ${Object.keys(P).join(", ")})`); return P[pose](who, { t: 0, seed: who === "hana" ? 2 : 1, ...st }); }
+// a pose's own lean moves the head: shifted back, so x, y stays the head centre at rest (dx, dy in hh, measured)
+const REST = { hugSide: [0.261, 0.014], hugOut: [0.261, 0.014], hugClose: [0.244, 0.011], sitStep: [-0.115, 0.003], table: [0.12, 0.003], wall: [-0.087, 0.002], run: [-0.341, 0.039], runSide: [0.429, -0.004] };
+export const homed = (d, st) => d ? { ...st, x: st.x - d[0] * st.k * (st.flip ? -1 : 1), y: st.y - d[1] * st.k } : st;
+export function girlBody(who, pose, st) { if (!P[pose]) throw new Error(`tt-girls: no pose "${pose}" (have ${Object.keys(P).join(", ")})`); return P[pose](who, homed(REST[pose], { t: 0, seed: who === "hana" ? 2 : 1, ...st })); }
 // where the neck is, without drawing (the scarf wants it before the hands can follow the scarf): const nk = neckAt("mika", "table", st), sc = scarf("across", { b: nk, ... }), b = girlBody("mika", "table", { ...st, near: { grip: sc.at.hand } })
 export function neckAt(who, pose, st) { const g = globalThis, keep = [g.__ARMLOG, g.__HANDLOG, g.__LEGLOG]; g.__ARMLOG = g.__HANDLOG = g.__LEGLOG = undefined; try { return girlBody(who, pose, st).at.neck; } finally { [g.__ARMLOG, g.__HANDLOG, g.__LEGLOG] = keep; } }
 // both standing, arms round each other: the mitten comes round the friend's far sleeve
 export function girlsPair(o) {
   const m = { t: 0, ...o.mika }, h = { t: 0, ...o.hana }, left = m.x <= h.x, L = left ? ["mika", m] : ["hana", h], Rr = left ? ["hana", h] : ["mika", m];
-  const A = girlBody(L[0], "pair", { lean: 2, ...L[1], far: { hide: true, ...L[1].far } }), B = girlBody(Rr[0], "pair", { lean: -2, ...Rr[1], near: { hide: true, ...Rr[1].near } });
+  const A = girlBody(L[0], "pair", { lean: 2, ...L[1], x: L[1].x - Math.sin((L[1].lean ?? 2) * D) * 3 * L[1].k, far: { hide: true, ...L[1].far } }), B = girlBody(Rr[0], "pair", { lean: -2, ...Rr[1], x: Rr[1].x - Math.sin((Rr[1].lean ?? -2) * D) * 3 * Rr[1].k, near: { hide: true, ...Rr[1].near } });
   // inner arms go behind the friend's back, the mitten lies on her outer upper arm
   const reach = (who, st, T, sd) => { const k = st.k, x = T.x + sd * 0.7 * T.k, y = T.y + 1.42 * T.k, col = who === "mika" || (st.stage ?? 1) <= 1, id = TT.uid("p"), H = hand("holdFront", { x: x + sd * 0.02 * k, y, k, who, ang: sd > 0 ? 180 - 8 : 8, side: sd > 0 ? -1 : 1, glove: col, stage: st.stage, stub: { len: 0.02 * k, hw: () => 0.09 * k }, owner: `${who}.${sd > 0 ? "far" : "near"}`, cover: "behind the friend's back", arm: true }); return { at: H.at, svg: `<clipPath id="${id}"><path d="M${f1(x)} ${f1(y - k)}V${f1(y + k)}H${f1(x - sd * k)}V${f1(y - k)}Z"/></clipPath><g clip-path="url(#${id})">${H.over}</g>` + taperLine([[x, y - 0.19 * k], [x + sd * 0.012 * k, y], [x, y + 0.17 * k]], lineW(k) * 1.1, { a: 0.1, b: 0.1 }) }; };
   const a = reach(L[0], L[1], Rr[1], 1), b = reach(Rr[0], Rr[1], L[1], -1); A.at.handR = a.at.palm; B.at.handL = b.at.palm;

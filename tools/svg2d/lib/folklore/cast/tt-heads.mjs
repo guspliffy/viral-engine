@@ -205,7 +205,7 @@ function head(o, C) {
   Object.assign(at, { crown: P([cap[0][0], -.5], -.05), chin: skP[10], mouth: F([0, C.mouth]), neckTop: P([lerp(-.02, -.1, sm(0, 60, a)) * (1 - sm(100, 180, a)), .4], -.02) });
   // ---- plaits
   let pB = "", pF = "", pO = "";
-  if (C.who === "hana") for (const sd of [-1, 1]) { const q = plait(o, G, sd, { hair, sheen, s2, s3, lw }); at[sd * (G.cy >= 0 ? 1 : -1) < 0 ? "tieL" : "tieR"] = q.tie; if (q.layer === "back") pB += q.svg; else if (q.layer === "over") pO += q.svg; else pF += q.svg; }
+  if (C.who === "hana") for (const sd of [-1, 1]) { const q = plait(o, G, sd, { hair, sheen, s2, s3, lw }); if (sd < 0 || q.tie[0] >= at.tieL[0]) at[sd < 0 ? "tieL" : "tieR"] = q.tie; else { at.tieR = at.tieL; at.tieL = q.tie; } if (q.layer === "back") pB += q.svg; else if (q.layer === "over") pO += q.svg; else pF += q.svg; }
   logHead({ owner: o.owner ?? C.who, head: [o.x, o.y], rot: G.roll, headH: G.k, headW: .95 * G.k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: [at.neckTop[0], at.neckTop[1] + .4 * G.k], k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
   return { back: bunB + pB, front: earsB + pF + (faceUnder ? f + cp + ears : cp + ears + f + fr) + sh + bunF + pO, at };
 }
@@ -288,9 +288,10 @@ function frostHair(G, cap, u, seed) {   // rime along the edge of the hair: shor
   for (let i = 0; i <= N; i++) { const v = i / N, q = v * 8.2 - 4.1, m = Math.sin(Math.PI * v) ** .4, h = hash(seed + i * 5.1); out.push(at(q + (i % 2 ? (h - .5) * .16 : 0), (i % 2 ? .008 + .055 * h * h * (hash(i * 1.7 + seed) > .35 ? 1 : .3) : .004) * m * u)); if (i % 3 === 0) inn.push(at(q, -(.006 + .02 * hash(i * 2.9)) * m * u)); }
   return fillP(poly([...out, ...inn.reverse()]), M.frost, .92);
 }
-function snowOn(G, cap, u, seed) {   // little caps of snow on the crown + loose flakes, as in I1
-  const { P, k } = G, N = 9, top = [], bot = []; for (let i = 0; i < N; i++) { const v = i / (N - 1), q = lerp(-1.9, 1.55, v), j = ((Math.floor(q) % 14) + 14) % 14, w = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w), h = Math.sin(Math.PI * v) ** .6 * (.045 + .055 * hash(seed + i * 2.7)) * u; top.push(P([x * 1.0, y - h], -.05)); bot.push(P([x * .97, y + .018 + .022 * hash(seed + i * 4.1) * u], -.05)); }
-  const d = curve([...top, ...bot.reverse()], [0, N - 1]); let s = both(d, M.snow, .012 * k, mix(M.snowS, E.ink, .5)) + brush(top.slice(1, 7).map(([x, y]) => [x, y + .016 * k]), [.001, .016, .02, .02, .014, .001].map((v) => v * k * u), M.snowL);
+function snowOn(G, cap, u, seed) {   // soft lumps of snow on the crown + loose flakes, as in I1
+  const { P, k } = G, N = 7, L = []; for (let i = 0; i < N; i++) { const v = i / (N - 1), q = lerp(-1.75, 1.35, v), j = ((Math.floor(q) % 14) + 14) % 14, w = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], m = Math.sin(Math.PI * lerp(.14, .86, v)), r = (.04 + .035 * m + .018 * hash(seed + i * 2.7)) * (.35 + .65 * u); L.push([...P([lerp(a[0], b[0], w), lerp(a[1], b[1], w) - r * .12], -.05), r * k]); }
+  const lump = (g, dx, dy) => L.map(([x, y, r], i) => curve(blob(x + dx * r, y + dy * r, r * 1.3 * g, r * .82 * g, seed + i, .06, 8))).join(""), d = lump(1, 0, 0);
+  let s = `<path d="${d}" fill="${mix(M.snowS, E.ink, .55)}" stroke="${mix(M.snowS, E.ink, .55)}" stroke-width="${R1(.018 * k)}"/>` + fillP(d, M.snow) + fillP(lump(.68, -.06, -.16), M.snowL, .85);
   for (let i = 0; i < 11; i++) { if (hash(seed * 3 + i) > .3 + u) continue; const a = -Math.PI / 2 + (hash(seed + i * 7.1) - .5) * 2.7, r = .22 + .2 * hash(seed + i * 3.3), p = P([Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05], .1), q = (.011 + .012 * hash(i * 9.1)) * k * u; if (p[1] < G.F([0, -.1])[1] - .05 * k) s += fillP(curve(blob(...p, q, q, i, .15, 6)), M.snowL); }
   return s;
 }
@@ -299,7 +300,7 @@ function plait(o, G, sd, c) {
   const B = o.plait ?? {}, { k, a, s, lw } = G, t = o.t ?? 0, seed = (o.seed ?? 1) + sd, len = B.len ?? 1, near = sd === -s, behind = a > 100;
   // where it starts: near side under the ear; far side at the edge of the cheek; from behind both hang down the back
   const rootAt = (g) => { const nr = sd === -g.s; if (g.a > 90) { const u = sm(90, 140, g.a), A = g.P([nr ? -.28 : .08, .3], -.1), Bb = g.P([nr ? lerp(-.24, -.2, sm(140, 180, g.a)) : lerp(.12, .2, sm(140, 180, g.a)), .3], -.12); return lerpP(A, Bb, u); } return g.P([nr ? lerp(-.36, -.28, sm(20, 90, g.a)) : lerp(.36, .08, sm(0, 90, g.a)), nr ? .27 : .29], -.06); };
-  const now = rootAt(G), J = 12, off = (tt) => !o.past || tt >= t ? now : rootAt(geo({ ...o, shake: 0, ...o.past(tt) })), out = sd * (G.cy >= 0 ? 1 : -1), P = [];
+  const now = rootAt(G), J = 12, off = (tt) => !o.past || tt >= t ? now : rootAt(geo({ ...o, shake: 0, ...o.past(tt) })), out = sd * clamp(G.cy * 4, -1, 1), P = [];
   for (let i = 0; i < J; i++) { const u = i / (J - 1), lg = u * .2, A = off(t - lg), A2 = off(t - lg - .17), ov = .32 * u; P.push([A[0] + (A[0] - A2[0]) * ov + (out * (.05 * Math.sin(u * 2.6) + .02 * u) + (B.lean ?? 0) * u * u + Math.sin(t * 1.55 - u * 1.5 + seed) * .012 * u) * k, lerp(now[1], A[1] + (A[1] - A2[1]) * ov, u) + u * .84 * len * k]); }
   const at = (u) => { const q = clamp(u) * (J - 1), i = Math.min(J - 2, Math.floor(q)), v = q - i, p = P[i], n = P[i + 1], l = Math.hypot(n[0] - p[0], n[1] - p[1]) || 1; return { p: lerpP(p, n, v), d: [(n[0] - p[0]) / l, (n[1] - p[1]) / l] }; }, W = (u) => (.106 - .03 * u) * k, N = 5, tie = .66, H = .84 * len * k;
   const loc = (u, x, y) => { const q = at(u); return [q.p[0] - q.d[1] * x + q.d[0] * y, q.p[1] + q.d[0] * x + q.d[1] * y]; }, w0 = W(tie); let r = "";

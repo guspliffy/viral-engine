@@ -177,7 +177,7 @@ export function arm(o) {
     if (kind === "jacket") for (const [A0, B0, N] of [[S, El, 3], [El, Cw, 3]]) if (!(o.part === "fore" && A0 === S)) for (let i = 1; i < N; i++) { const p = l2(A0, B0, i / N + 0.04), a = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]), h = 0.24 * k, g = [Math.cos(a), Math.sin(a)]; ins += `<path d="${path([[p[0] + g[1] * h, p[1] - g[0] * h], [p[0] + g[0] * 0.05 * k, p[1] + g[1] * 0.05 * k], [p[0] - g[1] * h, p[1] + g[0] * h]], false)}" fill="none" stroke="${ln}" stroke-width="${f1(w * 0.5)}"/>`; }
     s = join([seg(El, W, WID.F, { tip: true, root: true })], skn.f, skn.s) + join(L, c.f, c.s, ins) + (o.part === "fore" ? "" : crease(0.15));
   }
-  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: (SIZE[who] ?? 0.5) * k, sleeveW: V.U[0] * 2 * k, cuff: Cw, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * (1 - 0.4 * cl), deep: !!o.elbow || cl > 0.02 || (o.fore ?? 1) < 0.97 });
+  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: (SIZE[who] ?? 0.5) * k, sleeveW: V.U[0] * 2 * k, cuff: Cw, glove: Cw, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * (1 - 0.4 * cl) * (o.elbow ? Math.min(1, (Math.hypot(El[0] - S[0], El[1] - S[1]) + fl) / (a1 + a2)) : 1), deep: !!o.elbow || cl > 0.02 || (o.fore ?? 1) < 0.97 });
   return { svg: s, wrist: W, elbow: El, dir: fdir / D, stub, miss: Math.hypot(W[0] - o.to[0], W[1] - o.to[1]) };
 }
 const lerpA = (a, b, u) => a + (((b - a + 540) % 360 + 360) % 360 - 180) * u;

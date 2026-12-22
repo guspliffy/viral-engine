@@ -9,7 +9,7 @@
 //     go      from behind, gets up and walks out to the right (18): up 0..1 = from the knees to standing, phase = steps. floor = y0 + 4.5 k when she stands (y = the head centre STANDING). head: granHead yaw 150
 //     shadow  { x, y (floor under her), k, raise 0..1 (one hand goes up to the frame), near 0..1 (she comes closer: bigger, darker), a = opacity, t } -> svg string in .front: one soft flat shape for the lit paper door; clip it with the paper
 import * as TT from "../../legend-tt-look.mjs";
-import { rig, form, armOf, pack, baseAt, breathW, leanW, swayW, neck, ease, ss } from "./tt-bodies.mjs";
+import { rig, form, armOf, pack, baseAt, breathW, leanW, swayW, neck, ease, homed } from "./tt-bodies.mjs";
 import { path, taperLine, tubePts, sample, f1, l2 } from "./tt-hands.mjs";
 import { logLeg } from "../../limbs.mjs";
 export { granHead, GRAN_EXPR } from "./tt-heads.mjs";
@@ -29,13 +29,13 @@ const tie = (R, y, w) => form(R, [[-w, y - 0.055, 1], [0, y - 0.02], [w, y - 0.0
 const wore = { sleeve: "jacket", glove: false };
 const P = {
   kneel(st) {
-    const R = rig(st, [breathW(st), leanW(2.3, 1.7, (st.lean ?? 0) + 7)]), R0 = rig(st), lap = R0.T([0.72, 2.0]), ft = st.foot ?? lap, fr = st.frost ? [st.frost[0] - 0.17 * st.k * R0.f, st.frost[1] - 0.03 * st.k] : [ft[0] + 0.14 * st.k * R0.f, ft[1] - 0.16 * st.k], rb = Math.sin(ease(st.rub ?? 0) * Math.PI) * 0.09 * st.k;
+    const R = rig(st, [breathW(st), leanW(2.3, 1.7, (st.lean ?? 0) + 7)]), R0 = rig(st), lap = R0.T([0.72, 2.0]), ft = st.foot ?? lap, fr = st.frost ? [st.frost[0] - 0.13 * st.k * R0.f, st.frost[1] - 0.05 * st.k] : [ft[0] + 0.14 * st.k * R0.f, ft[1] - 0.16 * st.k], rb = Math.sin(ease(st.rub ?? 0) * Math.PI) * 0.09 * st.k;
     // seat on the heels: thighs forward, one soft mass, the soles behind
     const sole = form(R0, [[-0.86, 2.5], [-0.72, 2.4], [-0.5, 2.44], [-0.4, 2.62], [-0.44, 2.76], [-0.74, 2.76], [-0.88, 2.66]], M.sock, M.sockD, "", { sh: 0.03 });
     const legs = form(R0, [[-0.5, 1.95], [-0.66, 2.25], [-0.68, 2.55], [-0.56, 2.72], [0.1, 2.77], [0.9, 2.76], [1.14, 2.66], [1.2, 2.42], [1.08, 2.18], [0.76, 2.04], [0.4, 1.96]], PT.f, PT.s, R0.line([[-0.5, 2.5], [0.1, 2.44], [0.7, 2.5]], 0.6, { col: mix(PT.s, E.ink, 0.4) }) + R0.line([[1.0, 2.24], [1.1, 2.4], [1.06, 2.6]], 1, { col: PT.l, op: 0.8 }) + [[-0.4, 2.3], [-0.2, 2.6], [0.95, 2.62], [-0.52, 2.62]].map(([x, y]) => { const p = R0.T([x, y]); return `<path d="M${f1(p[0] - 0.02 * st.k)} ${f1(p[1])}h${f1(0.04 * st.k)}M${f1(p[0])} ${f1(p[1] - 0.02 * st.k)}v${f1(0.04 * st.k)}" stroke="${PT.dot}" stroke-width="${f1(R0.w * 0.45)}"/>`; }).join(""));
     const apron = form(R0, [[-0.36, 1.86, 1], [0.44, 1.86], [0.74, 1.99], [1.02, 2.14], [1.12, 2.34], [1.0, 2.6, 1], [0.6, 2.66], [0.2, 2.7], [-0.16, 2.72, 1], [-0.32, 2.3]], M.apron, M.apronD, R0.line([[0.1, 1.95], [0.16, 2.3], [0.14, 2.68]], 0.6, { col: mix(M.apronD, E.ink, 0.3), a: 0.4 }) + R0.line([[0.4, 1.95], [0.66, 2.24], [0.66, 2.62]], 0.6, { col: mix(M.apronD, E.ink, 0.3), a: 0.4 }) + R0.line([[-0.13, 2.66], [0.3, 2.64], [0.98, 2.54]], 0.4, { col: mix(M.apronD, E.ink, 0.2), a: 0, b: 0 }));
     logLeg({ owner: "gran.L", fig: "gran", hip: R0.T([-0.2, 2.2]).slice(0, 2), knee: R0.T([1.0, 2.5]).slice(0, 2), ankle: R0.T([-0.4, 2.62]).slice(0, 2), heel: R0.T([-0.6, 2.5]).slice(0, 2), toe: R0.T([-0.8, 2.72]).slice(0, 2), k: 1, headH: st.k, fwd: [R0.f, 0], fore: 0.6, planted: false, pelvis: R0.T([-0.2, 2.2]).slice(0, 2), creature: true });
-    const near = armOf(R, "gran", "near", { S: [-0.42, 0.955], W: [0.4, 2.0], bend: 1, side: 1, pose: "palmUp", ...wore }, st.near ?? { grip: [ft[0], ft[1] + 0.03 * st.k], pose: "palmUp", side: 1, bend: 1, ang: R.f > 0 ? 6 : 174 }, st), far = armOf(R, "gran", "far", { S: [0.45, 0.95], W: [0.7, 1.75], bend: -1, side: 1, pose: "holdEdge", ...wore }, st.far ?? { grip: [fr[0] + rb * R.f, fr[1] + rb * 0.25], by: "thumb", pose: "holdEdge", side: 1, bend: -1, ang: R.f > 0 ? 28 : 152 }, st);
+    const near = armOf(R, "gran", "near", { S: [-0.42, 0.955], W: [0.4, 2.0], bend: 1, side: 1, pose: "palmUp", ...wore }, st.near ?? { grip: [ft[0], ft[1] + 0.03 * st.k], pose: "palmUp", side: 1, bend: 1, ang: R.f > 0 ? 6 : 174 }, st), far = armOf(R, "gran", "far", { S: [0.45, 0.95], W: [0.7, 1.75], bend: -1, side: 1, pose: "holdEdge", ...wore }, st.far ?? { grip: [fr[0] + rb * R.f, fr[1] + rb * 0.25], by: "tip", pose: "lay", side: 1, bend: 1, ang: R.f > 0 ? 12 : 168, elbow: R.T([0.34, 1.5]) }, st);
     const q = pack(R, "", sole + legs + jacket(R, st, { bot: 2.0 }) + apron + neck(R, "gran", st), far, near, { ...baseAt(R, st, { yaw: 30 }), lap: lap.slice(0, 2), soles: st.y + 2.77 * st.k }, { seam: cl(), collar: bands(R) + tie(R, 1.9, 0.5) });
     return q;
   },
@@ -62,4 +62,4 @@ const P = {
     return { back: "", hands: "", front: `<defs><g id="${id}"><path d="${path(body)}"/><path d="${path(arm)}"/><path d="${path(hd)}"/></g></defs><g opacity="${f1(a * 10) / 10}"><use href="#${id}" fill="${col}" stroke="${col}" stroke-width="${f1(k * lerp(0.1, 0.045, nr))}" stroke-linejoin="round" opacity=".45"/><use href="#${id}" fill="${col}"/></g>`, at: { hand: T(H(0.25, 0)), crown: T([0, -4.7]), headAt: { x: T([0, -4.14])[0], y: T([0, -4.14])[1], k } } };
   },
 };
-export function granBody(pose, st) { if (!P[pose]) throw new Error(`tt-gran: no pose "${pose}" (have ${Object.keys(P).join(", ")})`); return P[pose]({ t: 0, seed: 5, ...st }); }
+export function granBody(pose, st) { if (!P[pose]) throw new Error(`tt-gran: no pose "${pose}" (have ${Object.keys(P).join(", ")})`); return P[pose](homed({ kneel: [0.28, 0.017], go: [0.317, -0.011] }[pose], { t: 0, seed: 5, ...st })); }
