@@ -12,7 +12,7 @@ const heaps = (list, C, a = 1) => { let s = "", b = "", h = ""; for (const [x, y
 //   wind > 0 pushes the marks to the right; flow = a river's current in the same unit (use it with power 0.15 .. 0.3).
 export function sea(t, o = {}) {
   const s = state(t, o, 0.35), C = coloursOf(o), hy = o.horizon ?? 760, yb = o.bottom ?? 1960, hh = yb - hy, p = s.p, push = s.wx * 60 + s.t * (o.flow ?? 0) * 260, yOf = (g) => hy + hh * Math.pow(g, 1.75);
-  const amp = (g) => lerp(0.8, 104, Math.pow(g, 0.95)) * (0.04 + 0.96 * Math.pow(p, 1.7)) * (hh / 1200);
+  const amp = (g) => lerp(0.8, 128, Math.pow(g, 0.95)) * (0.04 + 0.96 * Math.pow(p, 1.7)) * (hh / 1200);
   const rowY = (g, sd) => { const lam = lerp(150, 1080, g), A = amp(g), w1 = lerp(2.1, 1.05, g); return (x) => { const a0 = ((x - push * g) / lam) * TAU + sd * 1.7 - s.t * w1, a = a0 + 0.55 * p * Math.cos(a0) + 0.5 * Math.sin(((x - push * g) / lam) * 1.9 + sd), b = ((x - push * g) / (lam * 0.41)) * TAU + sd * 2.9 + s.t * w1 * 1.3; return yOf(g) - A * (1.8 * Math.pow(0.5 + 0.5 * Math.sin(a), 1.8 + 0.9 * p) - 0.6 + 0.24 * Math.sin(b)); }; };
   const roll = s.t * 0.11, base = Math.floor(roll), list = []; for (let i = 0; i < ROWS; i++) { const g = (i + roll - base) / ROWS; list.push({ g, sd: (i - base) * 3.17 + s.seed * 19 }); }
   let out = `<rect x="-40" y="${r1(hy)}" width="1160" height="${r1(hh)}" fill="${mix(C.body, C.lit, 0.3)}"/>`;
@@ -33,13 +33,14 @@ export function sea(t, o = {}) {
     const T = {}; marksOf(r, y, near, (k, d) => { T[k] = (T[k] ?? "") + d; });
     g += fill(T.dark, mix(col, C.deep, 0.6), 0.85) + fill(T.lit, mix(col, C.lit, 0.75), 0.8) + fill(T.pale, C.pale, 0.75) + fill(T.glint, C.glint, 0.95);
     // white caps sit on the top of a crest, swell and fall apart
-    if (p > 0.5 && r.g > 0.08) { const F = []; let lace = "";
+    if (p > 0.5 && r.g > 0.08) { const F = []; let lace = "", torn = "";
       for (let xi = -120; xi < 1220; xi += 14) { const vl = y(xi - 14), v = y(xi), vr = y(xi + 14); if (!(v < vl && v <= vr)) continue; const x = xi + (7 * (vl - vr)) / (vl - 2 * v + vr);            // a crest: the highest point between its neighbours, to a part of a px (else the foam would jump)
         const top = yOf(r.g) - v, k = there(0.4 + 0.55 * noise(x / 210 + s.t * 0.35, r.sd + 12), p) * smooth(top / (A * 0.9)); if (k < 0.08) continue;
-        const R = clamp(A * 0.2, 2, 21) * (0.7 + 0.6 * noise(x / 90, r.sd)), wd = R * (4.6 + 3 * noise(x / 300, r.sd));
-        for (let q = 0; q < 26; q++) { const u = q / 25, c = (u - 0.42) * 2, xx = x + c * wd * (0.6 + 0.4 * k), rr = R * k * Math.pow(Math.max(0, 1 - Math.abs(c) ** 1.6), 0.8) * (0.62 + 0.6 * hash(q, r.sd + 3)); if (rr < 0.4 * R * k) continue; F.push([xx, y(xx) + rr * 0.3, rr]); if (c > -0.35 && c < 0.45 && q % 2) F.push([xx + 1.1 * R, y(xx + R) + R * (0.5 + 0.5 * hash(q, r.sd + 8)), rr * 0.7]); }
-        for (let q = 0; q < 6; q++) { const L = wd * (0.5 + 0.7 * hash(q, r.sd + 20)), xx = x + wd * (0.35 + 0.85 * jit(q, r.sd + 21)); lace += sliver(xx, y(xx) + A * (0.3 + 0.2 * q), L, 0.28 * R * k * (1.2 - 0.12 * q), 4 * jit(q, 2)); } }
-      g += fill(lace, C.pale, 0.75) + heaps(F, C); }
+        const R = clamp(A * 0.115, 1.6, 15) * (0.7 + 0.6 * noise(x / 90, r.sd)), wd = R * (8 + 5 * noise(x / 300, r.sd));
+        for (let q = 0; q < 34; q++) { const u = q / 33, c = (u - 0.42) * 2, xx = x + c * wd * (0.6 + 0.4 * k), rr = R * k * Math.pow(Math.max(0, 1 - Math.abs(c) ** 1.6), 0.8) * (0.5 + 0.85 * hash(q, r.sd + 3)); if (rr < 0.46 * R * k) continue; F.push([xx, y(xx) + rr * 0.3, rr]); if (c > -0.35 && c < 0.45 && q % 2) F.push([xx + 1.1 * R, y(xx + R) + R * (0.5 + 0.5 * hash(q, r.sd + 8)), rr * 0.7]); }
+        // what the crest loses: torn streaks that slide down its face, long ones near the top, short ones below
+        for (let q = 0; q < 13; q++) { const v = (hash(q, r.sd + 22) + s.t * 0.22) % 1, L = wd * (0.75 - 0.5 * v) * (0.5 + 0.8 * hash(q, r.sd + 20)), xx = x + wd * (0.15 + (0.75 + 0.5 * v) * jit(q, r.sd + 21)), d = sliver(xx, y(xx) + A * (0.14 + 1.15 * v), L, 0.75 * R * k * (1.1 - v) * smooth(v / 0.12) + 0.5, L * 0.05 * jit(q, 2)); if (v < 0.5) torn += d; else lace += d; } }
+      g += fill(lace, C.pale, 0.7) + fill(torn, C.foam, 0.85) + heaps(F, C); }
     out += show < 0.99 ? `<g opacity="${r2(show)}">${g}</g>` : g;
   }
   return { svg: `<g>${out}</g>`, wl: (x) => rowY(0.62, s.seed * 19)(x), at: { horizon: hy } };

@@ -81,9 +81,9 @@ export function rainGlass(t, o = {}) {
 
 // ================================================================ snow
 const SNOW = [
-  { id: "far", n: 300, v: 46, r: [1.7, 3], wx: 210, sway: 7, a: 0.62 },
-  { id: "mid", n: 150, v: 92, r: [3, 5.4], wx: 380, sway: 15, a: 0.88 },
-  { id: "near", n: 34, v: 178, r: [6, 12], wx: 640, sway: 26, a: 0.95 },
+  { id: "far", n: 400, v: 46, r: [1.7, 3], wx: 210, sway: 7, a: 0.62 },
+  { id: "mid", n: 200, v: 92, r: [3, 5.4], wx: 380, sway: 15, a: 0.88 },
+  { id: "near", n: 42, v: 178, r: [6, 12], wx: 640, sway: 26, a: 0.95 },
 ];
 // snow(t, { layer: "back" | "front", ground: [y0, y1] = snow that blows along the ground once the wind is up, box })     power 0.2 a few flakes, 0.6 it snows, 1 + wind 0.8 a blizzard
 export function snow(t, o = {}) {
@@ -95,7 +95,7 @@ export function snow(t, o = {}) {
       const id = s.seed * 41.3 + li * 1007 + i * 5.93, fall = L.v * (0.72 + 0.56 * hash(id, 1)) * (1 + 0.5 * Math.min(1, aw)), yy = hash(id, 2) * span + L.v * (0.72 + 0.56 * hash(id, 1)) * s.t, n = Math.floor(yy / span), y = y0 - pad + yy - n * span, ph = hash(id, 4) * TAU, f1 = 0.7 + 0.8 * hash(id, 5);
       const x = x0 - pad + wrap(hash(id + n * 3.3, 3) * wide + s.wx * L.wx * (0.75 + 0.5 * hash(id, 6)) + L.sway * (Math.sin(s.t * f1 + ph) + 0.4 * Math.sin(s.t * f1 * 2.3 + ph * 2)), wide), yq = y + 7 * li * Math.sin(s.t * f1 * 1.7 + ph);
       const k = there(hash(id, 7) * 0.5 + (0.5 * (i + 0.5)) / N, s.p) * (li ? free(o.skip, x, yq) : 1) * smooth(Math.min(x - x0 + pad, x1 + pad - x) / 30); if (k < 0.05) continue;
-      const r = lerp(L.r[0], L.r[1], hash(id, 8) ** 1.4) * k, vx = s.w * L.wx * (1 - s.frozen), st = clamp((Math.hypot(vx, fall) - 190) / 520) * r * 5, a = Math.atan2(fall, vx), ex = Math.cos(a) * st, ey = Math.sin(a) * st, lamp = lampAt(S, x, yq);
+      const r = lerp(L.r[0], L.r[1], hash(id, 8) ** 1.4) * k, vx = s.w * L.wx * (1 - s.frozen), st = clamp((Math.hypot(vx, fall) - 190) / 520) * r * 5, a = Math.atan2(fall, vx), ex = Math.cos(a) * st, ey = Math.sin(a) * st, lamp = L.id === "near" ? null : lampAt(S, x, yq);          // the near flakes are close to us, no lamp of the scene reaches them
       const dab = `M${r1(x - ex)},${r1(yq - ey)}L${r1(x + 0.1)},${r1(yq)}`;
       if (lamp) { const q = `${lamp.col}|${Math.round(r * 2)}`; lit.set(q, (lit.get(q) ?? "") + dab); }
       else if (L.id !== "near") small[Math.min(2, Math.floor((3 * (r - 0.5)) / L.r[1]))] += dab;
@@ -122,7 +122,7 @@ export function fog(t, o = {}) {
   if (s.p <= 0.01) return ""; const N = 6;
   for (let i = 0; i < N; i++) {
     const q = i / (N - 1), front = i >= 4; if ((o.layer === "back" && front) || (o.layer === "front" && !front)) continue;
-    const rise = smooth((s.p - 0.1 * (1 - q)) / 0.7), yb = y + lerp(-0.4, 0.55, q) * h, hh = h * lerp(0.2, 0.36, q) * (0.4 + 0.75 * rise), sd = s.seed * 7.7 + i * 13.1, go = s.wx * lerp(36, 130, q) + s.t * lerp(3, 9, q) * (i % 2 ? 1 : -1), a = lerp(0.42, 0.6, q) * smooth(s.p / 0.45);
+    const rise = smooth((s.p - 0.1 * (1 - q)) / 0.7), yb = y + lerp(-0.4, 0.55, q) * h, hh = h * lerp(0.2, 0.36, q) * (0.4 + 0.75 * rise), sd = s.seed * 7.7 + i * 13.1, go = s.wx * lerp(36, 130, q) + s.t * lerp(3, 9, q) * (i % 2 ? 1 : -1), a = lerp(0.42, 0.6, q) * smooth(s.p / 0.45) * (1 + 0.45 * smooth((s.p - 0.55) / 0.45));
     // the body of the bank: long soft puffs, big ones and small ones, each at its own pace, thicker where they meet
     const g = puffFill(col, a); out += g.def; for (let j = 0; j < 8; j++) { const big = hash(sd, j) ** 1.5, rx = lerp(320, 640, big), wide = W + 2 * rx, x = -rx + wrap(hash(sd, j + 9) * wide + go * (0.8 + 0.6 * hash(sd, j + 18)), wide), ry = hh * lerp(0.4, 0.95, hash(sd, j + 27)) * (1 + 0.1 * Math.sin(s.t * 0.55 + j * 2 + i)); out += `<ellipse cx="${r1(x)}" cy="${r1(yb + hh * 0.75 * jit(sd, j + 36) + 9 * Math.sin(s.t * 0.42 + j * 1.7))}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${g.url}"/>`; }
     // one hand-cut veil in it, so it belongs to the drawn world: a long torn band that comes and goes
