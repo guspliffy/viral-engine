@@ -84,7 +84,7 @@ export const onWheel = (deg, V = SP.VIEWS.FRONT, fx = 0.98, fy = 0.9) => [V.whee
 export function front(st = {}) {
   const X = setup("FRONT", { ...st, car: { ...(st.doorOpen !== undefined ? { doorOpen: st.doorOpen } : {}), ...(st.herSeat !== undefined ? { herSeat: st.herSeat } : {}), ...(st.steam ? { steam: st.steam } : {}), ...(st.fog ? { fog: st.fog } : {}), ...(st.car ?? {}) } }), { R, V } = X;
   const her = st.her === null ? null : herAt(X, "front", { expr: "calm", look: [0.6, 0], ...(st.her ?? {}) });
-  const him = st.him === null ? null : (() => { const o = st.him ?? {}, pose = o.pose ?? "front"; return himAt(X, pose, { ...(pose === "front" ? { armL: { to: onWheel(-62), swing: 0.4, min: 0.4, split: 0.6 }, armR: { to: onWheel(40) } } : {}), ...o, pose: undefined }); })();
+  const him = st.him === null ? null : (() => { const o = st.him ?? {}, pose = o.pose ?? "front"; return himAt(X, pose, { ...(pose === "front" ? { armL: { to: onWheel(-62), aim: 60, swing: 0.4, min: 0.4, split: 0.6 }, armR: { to: onWheel(40) } } : {}), ...o, pose: undefined }); })();
   const g = st.girl ? girlAt(X, st.girl) : null;
   const glass = st.glass && R.glass.side ? reflect(X, "sideWindow", R.glass.side, V.heads.skull, { clear: true, tint: 0, sheen: 0, ...st.glass }) : "";
   let s = R.out + R.back + glass + R.glassTop;
@@ -96,17 +96,17 @@ export function front(st = {}) {
   return camera(st, s);
 }
 // her arm over the grown-ups' shoulders, one finger at the woman: point: { to: the fingertip, u 0..1 }
-function pointer(X, g, o) { const p = o.point, f = g.at.shoulderL, L = limb({ from: [f[0] + 14, f[1] + 6], to: p.to, pose: "fist", poseTo: "point", u: p.u, aim: lerp(230, 204, p.u), side: -1, bend: 1, k: o.k ?? 262, sleeve: "pyjama", size: "child", owner: "girl.L", min: 0.5 }); return L.arm + L.hand.svg; }
+function pointer(X, g, o) { const p = o.point, f = g.at.shoulderL, L = limb({ from: [f[0] + 14, f[1] + 6], to: p.to, pose: "fist", poseTo: "point", u: p.u, aim: lerp(236, 214, p.u), elbow: [f[0] + 62, f[1] + 172], side: -1, k: o.k ?? 262, sleeve: "pyjama", size: "child", owner: "girl.L", min: 0.5 }); return L.arm + L.hand.svg; }
 // the blanket hump behind them; bunch 0..1 = one bunch of dark curls with its yellow tie comes out over its edge (her head lies under the wool, tipped over)
 function heap(X, o) {
   const h = X.V.heads.girl, x = h.x + (o.dx ?? 0), y = h.y + 170 + (o.dy ?? 0), b = blanket({ mode: "heap", x, y, k: h.k, t: X.t, u: o.u ?? 0 }), v = o.bunch ?? 0;
-  const hd = v > 0 ? girlHead({ x: x + 84, y: y + lerp(170, 8, v), k: h.k, yaw: 12, roll: -84, t: X.t, blink: 1, expr: "hush", rim: null, past: (q) => ({ x: 0, y: X.prev?.(q)?.heap ? lerp(150, 34, X.prev(q).heap.bunch ?? 0) : 0, roll: 0 }) }) : null;
+  const hd = v > 0 ? girlHead({ x: x + 84, y: y + lerp(150, -26, v), k: h.k, yaw: 12, roll: -84, t: X.t, blink: 1, expr: "hush", rim: null, past: (q) => ({ x: 0, y: X.prev?.(q)?.heap ? lerp(150, 34, X.prev(q).heap.bunch ?? 0) : 0, roll: 0 }) }) : null;
   return (hd ? hd.back + hd.front : "") + b.svg;
 }
 
 // ================================================================= BACK: from the back seat between the two heads
 // him, her as in front(); mirror: { yaw, roll, look, talk, jaw, expr, k, dx, dy, teeth } | null = empty; mirrorTilt 0..1; climb: { u, dx, dy, k, st, head } = the girl comes up between the seats
-export const BACKRIM = [382, 1126];   // his near hand on the wheel in BACK
+export const BACKRIM = [408, 1146];   // his near hand on the wheel in BACK
 export function backSeat(st = {}) {
   const X = setup("BACK", { ...st, car: { mirrorTilt: st.mirrorTilt ?? 0, ...(st.car ?? {}) } }), { R, V } = X;
   const sl = R.at("mirror").slide, m = st.mirror, refl = m && (st.mirrorTilt ?? 0) < 0.97 ? reflect(X, "mirror", R.glass.mirror, V.skull, { expr: "charmed", ...m, dy: (m.dy ?? 0) + sl, head: { veil: { spread: 1.1, wings: 0.5 }, ...(m.head ?? {}) } }) : "";
@@ -133,7 +133,7 @@ export function side(st = {}) {
 }
 // ================================================================= FOG: the windscreen mists over, she is in it, his sleeve wipes her away
 // fog 0..1, show 0..1 (how clearly she is drawn), jaw, wipes: [{ path, w, u }], after 0..1, him: { ..., armR }
-export const FOGWIPE = [{ path: [[530, 1190], [590, 880], [790, 740], [990, 720], [1200, 760]], w: 480 }, { path: [[1200, 1080], [960, 1090], [760, 1110], [620, 1160], [520, 1270]], w: 470 }];
+export const FOGWIPE = [{ path: [[660, 1230], [650, 900], [800, 740], [990, 720], [1200, 760]], w: 480 }, { path: [[1200, 1080], [960, 1090], [790, 1110], [680, 1160], [640, 1290]], w: 470 }];
 export function fogView(st = {}) {
   const X = setup("FOG", { ...st, car: { fog: 0, ...(st.car ?? {}) } }), { R, V } = X;
   const gl = [[-80, 176], [90, 150], [300, 118], [540, 106], [780, 118], [990, 150], [1160, 176], [1160, 1488], [540, 1494], [-80, 1488]].map(X.P);
@@ -145,7 +145,7 @@ export function fogView(st = {}) {
 export function over(st = {}) {
   const X = setup("OVER", { ...st, car: { mirrorTilt: st.mirrorTilt ?? 1, ...(st.car ?? {}) } }), { R, V } = X, bench = V.bench.y;
   const her = st.her === null ? null : herAt(X, "over", { expr: "hungry", look: [-0.5, 0.5], hair: { side: -1 }, ...(st.her ?? {}), body: { benchY: bench, ...(st.her?.body ?? {}) } });
-  const him = st.him === null ? null : himAt(X, "cower", { yaw: 72, pitch: -14, expr: "fear", look: [0.6, -0.8], armR: { to: [352, 1352], pose: "wheel", aim: -60 }, ...(st.him ?? {}) });
+  const him = st.him === null ? null : himAt(X, "cower", { yaw: 72, pitch: -14, expr: "fear", look: [0.6, -0.8], armR: { to: [352, 1352], pose: "wheel", aim: -66 }, ...(st.him ?? {}) });
   const g = st.girl ? girlAt(X, { pose: "count", ...st.girl }) : null;
   let s = R.out + R.back + (st.mirror ? reflect(X, "mirror", R.glass.mirror, { x: V.mirror.x, y: V.mirror.y, k: V.mirror.h * 0.9 }, st.mirror) : "") + R.glassTop + R.mid;
   s += R.wrap((her ? her.h.back + her.b.back + her.b.front + her.b.hands + her.h.front : "") + (him ? him.back + him.front : "") + (g ? g.back + g.front : "")) + R.front + R.wrap((him ? him.hands : "") + (g ? g.hands : "")) + (st.extra ? st.extra(R, { her, him, g, X }) : "") + R.light + (st.over ? st.over(R, X) : "");
@@ -218,7 +218,7 @@ export const SHOTS = {
   13: (t, x) => { const a = x.t0, s1 = a + 1.0, s2 = a + 1.38; return run(fogView, (q) => { const f = mv(q, a - 0.05, 0.5), u1 = mv(q, s1, 0.34), u2 = mv(q, s2, 0.36), rs = mv(q, a + 0.72, 0.28), dn = mv(q, s2 + 0.38, 0.3), P1 = FOGWIPE[0].path, P2 = FOGWIPE[1].path, on = (P, u) => { const v = clamp(u) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(v)); return [lerp(P[i][0], P[i + 1][0], v - i), lerp(P[i][1], P[i + 1][1], v - i)]; }, rest = [700, 1470], pw = q < s2 ? on(P1, u1) : on(P2, u2), reach = ([X, Y]) => [Math.min(X, 1010), Math.max(Y, 800)], w = reach(pw), h = q < s1 ? [lerp(rest[0], w[0], rs), lerp(rest[1], w[1], rs)] : [lerp(w[0], rest[0], dn), lerp(w[1], rest[1], dn)]; return {
     cam: { z: 1 + 0.04 * mv(q, a, 2), at: [600, 900] }, fog: f, show: 0.92 * mv(q, a + 0.18, 0.5) * (1 - mv(q, s2 + 0.16, 0.22)), wipes: q > s1 ? [{ ...FOGWIPE[0], u: u1 }, ...(q > s2 ? [{ ...FOGWIPE[1], u: u2 }] : [])] : [], after: mv(q, s2 + 0.3, 0.6),
     glass: { jaw: 0.35 * mv(q, a + 0.42, 0.55), yaw: lerp(-10, -22, mv(q, a + 0.5, 0.4)), look: [-0.7, 0.35], k: 470, dx: 30, dy: -10 },
-    him: { dx: 30 * mv(q, s1 - 0.3, 0.3), yaw: 138 + drift(q, 1.5, 1), roll: 2 * rs, lean: 0.55 * rs * (1 - 0.6 * dn), armR: { to: h, pose: "fist", aim: lerp(-78, -50, rs) } } }; }, t, x); },
+    him: { dx: 30 * mv(q, s1 - 0.3, 0.3), yaw: 138 + drift(q, 1.5, 1), roll: 2 * rs, lean: 0.55 * rs * (1 - 0.6 * dn), armR: { to: h, pose: "fist", elbow: [lerp(520, h[0], 0.5) + 160, lerp(1500, h[1], 0.4) + 130], min: 0.4 } } }; }, t, x); },
   14: (t, x) => { const a = x.t0, sm = x.cues.smile, w = wd(x, "L11", "teeth", a + 1.2); return run(front, (q) => { const up = back(q, a + 0.02, 0.35, 0.08), pt = mv(q, a + 0.42, 0.24); return { cam: { z: 1 + 0.12 * mv(q, a + 0.2, 2.4), at: [560, 900], d: [0, 20 * mv(q, a, 1)] },
     girl: { pose: "sit", dy: 150 - 235 * up, dx: -4, k: 262 + 26 * up, top: true, st: { off: clamp((q - a - 0.02) / 0.42), arms: { from: "free", to: "shout", u: mv(q, a + 0.2, 0.25) }, lean: 5 * up, ...(pt > 0 ? { armL: null } : {}) }, point: pt > 0 ? { to: [lerp(590, 460, pt), lerp(1190, 1040, pt)], u: pt } : null, head: { expr: { from: "wide", to: "shout", u: mv(q, a, 0.16) }, yaw: keys(q, [[a, 0], [a + 0.3, 30], [w - 0.12, 30], [w + 0.06, 6], [w + 0.7, 6], [w + 0.95, 34]]), look: keys(q, [[a, [0.6, 0]], [w - 0.2, [0.9, -0.1]], [w - 0.1, [-0.8, -0.1]], [w + 0.6, [-0.8, -0.1]], [w + 0.7, [0.9, -0.1]]]), talk: x.talk("L11", q), roll: -3 + 4 * Math.sin((q - a) * 6) * (1 - mv(q, a + 1.6, 0.5)) } },
     him: { yaw: keys(q, [[a + 0.06, 4], [a + 0.3, -8], [a + 0.9, -8], [a + 1.22, -40]]), look: keys(q, [[a, [0, 0.1]], [a + 0.06, [-0.8, 0.2]], [a + 0.8, [-0.6, 0.3]], [a + 0.92, [-1, 0]]]), expr: keys(q, [[a + 1.5, 0], [a + 2.1, 1]]) > 0 ? { from: "startled", to: "charm", u: mv(q, sm - 0.1, 0.6) * 0.75 } : { from: "calm", to: "startled", u: mv(q, a, 0.12) }, shrug: 0.7 * mv(q, a, 0.14) * (1 - mv(q, sm, 0.5)), roll: 2 * mv(q, a + 0.95, 0.4) + drift(q, 0.7, 2) },
@@ -232,14 +232,14 @@ export const SHOTS = {
     glass: { yaw: 8 + drift(q, 1, 4), look: [lerp(0.9, 0.2, mv(q, m, 0.3)), 0.25], expr: { from: "calm", to: "charmed", u: mv(q, m, 0.3) } } }), t, x); },
   17: (t, x) => { const a = x.t0, c = a + 1.0, hit = x.cues.tear + 1.4; if (t < c) return run(front, (q) => ({ cam: { z: 2.3 + 0.06 * mv(q, a, 1), at: [594, 930], d: [-50, 70] }, her: { yaw: 36, look: [0.95, 0], expr: "charmed", lean: 0.18 }, him: { yaw: 12, roll: -5, expr: "sweat", look: [-0.6, 0.5] },
       girl: { head: { yaw: 15, roll: 2 - 5 * mv(q, a + 0.62, 0.3), pitch: 7 - 7 * mv(q, a + 0.62, 0.3), expr: { from: "tearful", to: "brave", u: 0.8 * mv(q, a + 0.66, 0.24) }, tear: clamp(0.15 + (q - a) * 0.95), look: keys(q, [[a, [0.2, 0.6]], [a + 0.5, [0.2, 0.6]], [a + 0.6, [-0.1, -0.85]]]), blink: 0 } } }), t, x);
-    return run(backSeat, (q) => { const u = back(q, c - 0.04, hit - c + 0.04, 0.05), pull = mv(q, hit + 0.06, 0.4), e = eio(1 - pull), gy = 560 - 58 * e; return { cam: { z: 1.02 + 0.05 * mv(q, c, 1.4), at: [540, 470] }, mirrorTilt: 1 - pull,
+    return run(backSeat, (q) => { const u = mv(q, c - 0.06, hit - c + 0.06), pull = mv(q, hit + 0.06, 0.4), e = eio(1 - pull), gy = 560 - 58 * e; return { cam: { z: 1.02 + 0.05 * mv(q, c, 1.4), at: [540, 470] }, mirrorTilt: 1 - pull,
       mirror: { k: 268, dy: -36, look: [lerp(0.2, -0.5, mv(q, hit + 0.5, 0.2)), 0.25], yaw: lerp(14, -8, mv(q, hit + 0.3, 0.4)), expr: "charmed", roll: 3 },
       climb: { dy: 14 * pull, st: { u: Math.min(1, u), armR: [650, gy], lean: 3 * u, seatY: 1400 } },
       him: { yaw: keys(q, [[c, 74], [hit - 0.1, 74], [hit + 0.12, 58]]), look: keys(q, [[c, [0.8, 0.2]], [hit - 0.12, [0.8, 0.2]], [hit, [0.6, -0.9]]]), blink: 0, expr: { from: "lie", to: "startled", u: mv(q, hit - 0.05, 0.2) }, shrug: 0.4 * mv(q, hit, 0.2), pitch: -5 * mv(q, hit, 0.25) },
       her: { yaw: -78, expr: { from: "amused", to: "cold", u: mv(q, hit + 0.1, 0.3) }, look: [-0.7, lerp(0.1, -0.7, mv(q, hit + 0.05, 0.12))], roll: 3 * mv(q, hit, 0.4) } }; }, t, x); },
   18: (t, x) => { const a = x.t0, c = x.cues.sees + 0.75, hit = x.cues.hit; if (t < c) return run(backSeat, (q) => ({ cam: { z: 1.5 + 0.06 * mv(q, a, 0.7), at: [430, 420], d: [60, 200] },
       mirror: { k: 268, dy: -36, look: [lerp(-0.4, -0.9, mv(q, a, 0.2)), 0.3], yaw: -8 - 6 * mv(q, a + 0.2, 0.4), roll: 3, expr: "charmed" }, climb: { dy: 14, st: { u: 1 - 0.3 * mv(q, a + 0.3, 0.45), armR: [650, 560 + 70 * mv(q, a + 0.25, 0.4)], lean: 3, seatY: 1400 } },
-      him: { yaw: keys(q, [[a, 58], [a + 0.52, 58], [c, 80]]), pitch: -6 + 4 * mv(q, a + 0.5, 0.25), look: keys(q, [[a, [0.6, -0.9]], [a + 0.42, [0.6, -0.9]], [a + 0.52, [1, 0]]]), blink: 0, expr: { from: "startled", to: "fear", u: mv(q, a + 0.1, 0.4) }, shrug: 0.5 }, her: { yaw: -82, expr: { from: "cold", to: "hungry", u: mv(q, a + 0.3, 0.3) }, look: [-1, 0], real: true } }), t, x);
+      him: { yaw: keys(q, [[a, 58], [a + 0.52, 58], [c, 80]]), pitch: -6 + 4 * mv(q, a + 0.5, 0.25), look: keys(q, [[a, [0.6, -0.9]], [a + 0.42, [0.6, -0.9]], [a + 0.52, [1, 0]]]), blink: 0, expr: { from: "startled", to: "fear", u: mv(q, a + 0.1, 0.4) }, shrug: 0.5 }, her: { yaw: -82, expr: { from: "cold", to: "hungry", u: mv(q, a + 0.3, 0.3) }, look: [-1, 0], teeth: 0, tremble: 0, amber: 0 } }), t, x);
     return run(over, (q) => { const p = eo((q - hit) / (4 * F)), le = back(q, hit - 0.04, 0.36, 0.07); return { cam: { z: 1 + 0.05 * p + 0.035 * mv(q, hit + 0.13, 1.2), at: [600, 900], rot: -0.6 * p },
       her: { dx: 26 * (1 - le), dy: -14 * (1 - le), lean: 0.1 * le, yaw: lerp(-16, -20, le) + drift(q, 0.8, 1), roll: lerp(-1, -8, le) + drift(q, 0.6, 3), pitch: 4 * le, expr: "hungry", look: [-0.55, 0.45], amber: 1, blink: 0, veil: { wings: 0.25 + 0.2 * le } },
       him: { yaw: 72 - 3 * p, pitch: -10 - 6 * p, dx: -14 * back(q, hit - 0.02, 0.24, 0.12), dy: 10 * p, expr: "fear", look: [0.7, -0.75], talk: 0.55 * mv(q, hit - 0.1, 0.15), shrug: 0.4 * p + 0.06 * Math.sin(q * 34) * p, blink: 0 } }; }, t, x); },
@@ -257,6 +257,6 @@ function roadShot(t, x) {
   const a = x.t0, S = SP.shake(t), push = 0.4 * mv(t, a, x.t1 - a), R = SR.road("ROAD", t, { drive: 1, wind: 0.8, push, shake: S, lights: 1 }), r = R.at("rear"), f = R.at("dressFrom"), k = r.k * 1.0;
   const g = sayGlass("rearWindow", { outline: R.glass.rear, t, teeth: x.teeth, look: [0, 0.1], tint: 0.03, sheen: 0.12, expr: "charmed", head: { x: r.x, y: r.y, k, yaw: lerp(26, 0, back(t, a + 0.5, 0.6)), roll: 3 * mv(t, a + 1.6, 0.6) } });
   const tr = sayBody("train", { x: f.x, y: f.y, k: 112 * (1 + 0.3 * push), t, dir: f.dir ?? 1, len: 5.2, T: 0.7, amp: 1 });
-  return `<g transform="${SP.cam(1.3, [470, 1200], [-185, 150])}">${R.back + g.svg + R.glassTop + R.front}<g transform="rotate(4 ${f.x} ${f.y})">${tr.front}</g>${R.light}</g>`;
+  return `<g transform="${SP.cam(1.3, [470, 1200], [-185, 196])}">${R.back + g.svg + R.glassTop + R.front}<g transform="rotate(4 ${f.x} ${f.y})">${tr.front}</g>${R.light}</g>`;
 }
 export function draw(shot, t, x) { const f = SHOTS[shot]; if (!f) throw new Error(`scene a: no shot ${shot} (have ${Object.keys(SHOTS).join(", ")})`); return f(t, x); }
