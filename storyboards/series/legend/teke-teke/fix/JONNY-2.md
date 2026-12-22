@@ -8,6 +8,18 @@ The gates passed because these limb findings were signed off as "intended". They
 - A3 the joy kick: from the knee, one leg back and up (thigh stays, shin swings), shaft in line with the shin all the way, ease in and out, and it comes down on the snow again.
 - A4 shot 12 (closer): both boots stand on the snow inside the frame, or the frame ends above the ankles.
 
+### Part A result (22 Dec 2026; sheets/jonny-2/after-boots-00..04.jpg, 10 fps)
+A1-A4 done: she stands on the balls of both feet on a trodden heap (HEAP in legend-tt-scene-a.mjs), shaft and fur follow the shin (bootSide / legKA in tt-bodies.mjs, so 15 has it too), the kick swings from the knee. 12: zoom 1.25 instead of 1.35, both boots in the frame.
+
+## Part A audit (shots 1-19, looked at as strips, 2-24 fps)
+- 7 (B 12.5-12.8) FIXED: Hana's mitten lay over Mika's mouth without an arm. Her hands now stay behind Mika.
+- 10 (B 21.5-21.9) FIXED: Mika's far mitten jumped about 60 px, Hana's hand hung out under Mika's armpit. Both now move through.
+- 14 (B 30.1-34.0) FIXED: Mika's bent arm held a mitten in the air before the wall (hangs down now); Hana's hand grew straight out of her elbow (elbow on the sill, whole forearm).
+- 16 (B 36.2-39.2) FIXED: Mika's bare calf came out of the side of her hip. The skirt now covers a knee and the calf starts there.
+- 17 (B 41.1-41.7) FIXED: Grandma's elbow flipped across her chest and back when her hand went up.
+- 19 (B 47.5) LEFT: the turn from the bolt to us is one drawn swap (back, then front) under a fast head turn.
+- 1-6, 8, 9, 11, 12, 13, 15, 18: nothing left that a viewer would notice.
+
 ## Part B: the table scene (shots 22, 23, 24; B 54.6-65.7)
 - B1 Mika's right forearm in 23 / 24 comes in from the RIGHT, from a blue stump beside Hana's elbow: no way to her shoulder. Shoulder, elbow, wrist must be one arm on her own side.
 - B2 Hana's arm: upper arm, torn cuff in the middle, then an elbow that hangs down in front of the table edge over the quilt. Elbows lie ON the tabletop, never in front of its edge; the cuff sits at the wrist end of the sleeve.

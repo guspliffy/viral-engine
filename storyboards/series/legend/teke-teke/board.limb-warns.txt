@@ -1,20 +1,23 @@
-# Teke Teke, shots 1-15 (SA, 22 Dec 2026). Looked at as 12 fps strips (3, 6, 7, 10, 12, 15), 1 around the grab, 4 frame by frame.
+# Teke Teke, shots 1-19. Earned again after Jonny's notes (22 Dec 2026): 4, 5, 7, 10, 11, 12, 15, 17 looked at as 7-15 fps strips after the fix; 1, 3, 6, 8, 13, 14, 16, 18 as 1-9 fps sheets.
 intended * ARM_RATIO teke.*  the monster's design: upper arms far too long, elbows are her feet, forearm toward the camera
-intended * ARM_RATIO hana.*  the half body leans on her elbows, forearm foreshortened or lying round Mika
+intended S1* ARM_RATIO hana.*  the half body leans on her elbows, forearm lies round Mika or up to her collar; shoulder, elbow, wrist are one arm in the strip
 intended * ARM_SHORT *  the puppet proportions of the key crop-girls, the same arm on everybody
 intended S04 ARM_POP mika.near  the mitten comes up fast on purpose ("Take"), 0.5 s, eased, k 680
 intended S04 HAND_POP mika.near  the pointing mitten, eased up and down in 0.5 s, most of the way below the picture
 intended S05 ARM_POP mika.near  the pointing hand sinks out of the close-up, eased
 intended S06 HAND_EDGE teke.near  her forearm comes in from the right edge, thick and in full view until she holds Hana's boot
-intended S07 * mika.*  a sprint toward us that fills the frame in 1.3 s; smooth curve, checked in the strip
+intended S07 ARM_POP mika.*  a sprint toward us that fills the frame in 1.3 s; smooth curve in the strip
+intended S07 HAND_POP mika.*  the same sprint, the fists swing
+intended S07 LEG_POP mika.*  the same sprint, at the moment it is flagged the legs are below the picture
 intended S08 WRIST_BEND hana.far  4 frames in a gap of the train, arm flung out over the snow (81 deg, limit 80)
 intended S10 ARM_POP mika.*  she runs in from outside the picture, first 0.4 s
-intended S10 HAND_POP mika.*  the same, and the fling of the hug
+intended S10 HAND_POP mika.*  the same run in from outside
 intended S10 HAND_EDGE mika.*  the same: hands first
 intended S10 LEG_POP mika.*  the same; her legs are below the picture
-intended * LEG_SHORT mika.*  legs of the key's length (1.94 against 2.0); in 10 and 14 below the picture
 intended S12 HAND_SIZE hana.near  a loose fist
-intended S15 * mika.*  a real sprint, 4.6 steps a second at k 235; the planted foot moves with the wall (runAt)
+intended S15 *_POP mika.*  a real sprint, 4.6 steps a second at k 235; the planted foot moves with the wall (runAt)
+intended S15 HAND_IN_FACE mika.near  Hana's head is behind the window pane, Mika's fist passes in front of the wall
+intended S17 ARM_POP gran.near  63 px at k 560 (limit 60): the elbow goes out while the hand comes up to her chest, eased
 # headcheck (7 WARN, 0 FAIL, all meant):
 # HEAD_TILT teke in 1, 3, 7, 8: her neck hangs down from between the shoulders, that is the monster's design (the gate measures it from below)
 # NECK_POP mika in 7, 10: she sprints toward us / runs in from outside; smooth curve in the 12 fps strips

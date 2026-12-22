@@ -40,7 +40,7 @@ const P = {
     return q;
   },
   bust(st) {
-    const R = rig(st, [breathW(st), leanW(2.6, 2.0, st.lean ?? 0)]), c = ease(st.clasp ?? 0), near = armOf(R, "gran", "near", { S: [-0.43, 0.955], W: [-0.56, 2.45], bend: 1, side: -1, pose: "rest", edge: true, ...wore }, st.near ?? (c > 0 ? { wrist: l2(R.T([-0.5, 2.3]), R.T([-0.2, 1.46]), c), pose: "rest", to2: "flat", u: c, side: 1, bend: -1, ang: R.f > 0 ? lerp(60, -32, c) : 180 - lerp(60, -32, c), top: true } : undefined), st), far = armOf(R, "gran", "far", { S: [0.45, 0.95], W: [0.56, 2.45], bend: -1, side: 1, pose: "rest", edge: true, ...wore }, st.far, st);
+    const R = rig(st, [breathW(st), leanW(2.6, 2.0, st.lean ?? 0)]), c = ease(st.clasp ?? 0), near = armOf(R, "gran", "near", { S: [-0.43, 0.955], W: [-0.56, 2.45], bend: 1, side: -1, pose: "rest", edge: true, ...wore }, st.near ?? (c > 0 ? { wrist: l2(R.T([-0.56, 2.45]), R.T([-0.2, 1.46]), c), pose: "rest", to2: "flat", u: c, side: 1, bend: 1, ang: R.f > 0 ? lerp(80, -32, c) : 180 - lerp(80, -32, c), top: true } : undefined), st), far = armOf(R, "gran", "far", { S: [0.45, 0.95], W: [0.56, 2.45], bend: -1, side: 1, pose: "rest", edge: true, ...wore }, st.far, st);
     return pack(R, "", jacket(R, st, { bot: 2.7 }) + neck(R, "gran", st), far, near, baseAt(R, st, { yaw: 26 }), { seam: cl(), collar: bands(R) + tie(R, 1.96, 0.6) });
   },
   go(st) {   // from behind, three-quarter to the right
