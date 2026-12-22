@@ -9892,6 +9892,134 @@
     "rustle"
    ]
   },
+  "ai/tm-chew": {
+   "family": "unsorted",
+   "says": "one wet close-up chew of sticky rice with the mouth open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-chew/tm-chew-01.wav",
+    "ai/tm-chew/tm-chew-02.wav",
+    "ai/tm-chew/tm-chew-03.wav",
+    "ai/tm-chew/tm-chew-04.wav",
+    "ai/tm-chew/tm-chew-05.wav",
+    "ai/tm-chew/tm-chew-06.wav",
+    "ai/tm-chew/tm-chew-07.wav",
+    "ai/tm-chew/tm-chew-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "chew",
+    "wet",
+    "mouth",
+    "eat"
+   ]
+  },
+  "ai/tm-lick": {
+   "family": "unsorted",
+   "says": "a big wet tongue licking lips once, slow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-lick/tm-lick-01.wav",
+    "ai/tm-lick/tm-lick-02.wav",
+    "ai/tm-lick/tm-lick-03.wav",
+    "ai/tm-lick/tm-lick-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lick",
+    "tongue",
+    "wet",
+    "mouth"
+   ]
+  },
+  "ai/tm-smack": {
+   "family": "unsorted",
+   "says": "one wet smack of the lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-smack/tm-smack-01.wav",
+    "ai/tm-smack/tm-smack-02.wav",
+    "ai/tm-smack/tm-smack-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "lips",
+    "wet",
+    "mouth"
+   ]
+  },
+  "ai/tm-burp": {
+   "family": "unsorted",
+   "says": "one short deep human burp (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-burp/tm-burp-01.wav",
+    "ai/tm-burp/tm-burp-02.wav",
+    "ai/tm-burp/tm-burp-03.wav",
+    "ai/tm-burp/tm-burp-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "burp",
+    "belch",
+    "body",
+    "funny"
+   ]
+  },
+  "ai/tm-hairwood": {
+   "family": "unsorted",
+   "says": "long dry hair or rope dragged slowly over a wooden post (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-hairwood/tm-hairwood-01.wav",
+    "ai/tm-hairwood/tm-hairwood-02.wav",
+    "ai/tm-hairwood/tm-hairwood-03.wav",
+    "ai/tm-hairwood/tm-hairwood-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "wood",
+    "drag",
+    "rope"
+   ]
+  },
+  "ai/tm-shamisen": {
+   "family": "unsorted",
+   "says": "one single dry plucked shamisen note (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-shamisen/tm-shamisen-01.wav",
+    "ai/tm-shamisen/tm-shamisen-02.wav",
+    "ai/tm-shamisen/tm-shamisen-03.wav",
+    "ai/tm-shamisen/tm-shamisen-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shamisen",
+    "pluck",
+    "string"
+   ]
+  },
+  "ai/tm-crunch": {
+   "family": "unsorted",
+   "says": "big teeth cracking a thin wooden box (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-crunch/tm-crunch-01.wav",
+    "ai/tm-crunch/tm-crunch-02.wav",
+    "ai/tm-crunch/tm-crunch-03.wav",
+    "ai/tm-crunch/tm-crunch-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crunch",
+    "wood",
+    "bite",
+    "crack"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
