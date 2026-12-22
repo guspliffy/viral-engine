@@ -136,6 +136,12 @@ one video (other proportions and line). Use them for a warm, childlike family st
 | mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
 | house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
 
+### Dark River soft puppets (22 Dec 2026): close-up people, horse and coat, NOT stock slots
+Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../cast/dr-hands.mjs` (simple one-shape hands: hold, fist, reach, cup, clasp; palms cover the finger ends, so no scalloped outline).
+- People: `dr-heads.mjs` (Gudrun, the sister; every yaw), `dr-gudrun.mjs` (poses, coat on / off, torn sleeve), `dr-sister.mjs`; the hug from behind, both role orders: `dr-hug.mjs`; the red coat with its states: `dr-coat.mjs`.
+- Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
+- Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
+- Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
 ### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
 - people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
@@ -147,6 +153,28 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 ## The Selkie's skin soft puppets (22 Dec 2026, `cast/`, usage in each header)
 - `sk-inga*.mjs` girl about 8, long gown, plaits (27 faces, 14 poses: in bed, pull, rim, under water, carried, from behind); `sk-mom.mjs` pale mother, long black hair wet / dry / floating, `dry` 0..1 cracks her skin; `sk-dad.mjs` red-bearded fisherman (reach, hammer, trip, asleep); `sk-hands.mjs` the shared simple mittens.
 - `selkie-*.mjs` the skin: empty hanging face, pouring hide, the worn body, the jaw that opens on Mom's face; `sk-seals.mjs` human-looking seal heads (turn, open mouth).
+## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
+
+- Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).
+- Grandma `tt-gran.mjs`: kneel, rise, walk off, stand; six faces; a shadow on a paper door.
+- Scarf `tt-scarf.mjs`: a knitted scarf round one neck, round two, or handed across (`across`, u 0..1), swinging ends.
+- Half a body on its elbows `tt-half.mjs` (Teke Teke + ghost Hana): prop, crawl, front, sill, table, climb; `plant` times for the sound; claws that open one after the other (`grip`), a white hand of frost (`frostHand`), a plastic sheet (`sheet`: hang, flat, slide, drag), a rope of shoes (`shoes`).
+- Creature head `tt-teke.mjs`: any yaw, roll to 120, jaw to the collar bone, frozen grin.
+
+## The Unquiet Grave's puppets and tools (22 Dec 2026), reusable with their own colours
+- people `../cast/ug-heads.mjs`, `ug-bodies.mjs`, `ug-hands.mjs`: Tom (about 24, blond, waistcoat) and Nell (9, plait, shawl). `tomHead / nellHead` turn over every yaw, named expressions, tears; 16 Tom poses and 9 Nell poses (lie on a grave, kiss, give a coat, gate, crawl back, supper, bed from above and from the side, lantern, kneel ...); simple hands, `cover()` lays any hand on any mouth.
+- the clay woman `../cast/rose-head.mjs`, `rose-body.mjs`, `rose-hair.mjs`, `rose-clay.mjs`: three stages from beautiful to hollow, the arched `hook`, the rising `low`; clay holes, cracks, flakes, roots, tears for anything made of clay; long hair modes hang / curtains / lie / sun / pillow / over on a real skull.
+- close-ups `../cast/ug-closeups.mjs`: hand with a hole, stone top with onion and knife, fingers lifting off a mouth one by one, hands on a quilt.
+- props `../../legend-ug-props.mjs`: iron lantern with separate glow, candle, onion, knife, bread, bowls.
+- score `storyboards/series/legend/unquiet-grave/unquiet-grave-score.py`: plays any typed tune with recorded orchestra notes (VSCO 2 CE, CC0): fiddle, celli, tremolo strings, bass drum, gong; notes can be taken out of the tune.
+
+### Dullahan soft puppets (22 Dec 2026): close-up people with SIMPLE hands
+Drawn new the same way, hands as Jonny wants them (one shape, thumb, short round fingers). Every file has a USAGE header. Colours come from `legend-dul-look.mjs`.
+- heads `../cast/dul-heads.mjs`: girl 10-12 (red braid), boy 6, grandmother (white braid); hands + arms `../cast/dul-hands.mjs` (`hand`, `handAt` lands the grip on a point, `arm`, `candle`, `cup`): start new films from these hands.
+- bodies `../cast/dul-bodies.mjs`: `person(who, pose, st, head)` at fixed angles, pairs with contact solved: `earPair` (whisper), `pushPair` (into a chair), `underPair` (crouched), `clingPair`, `hugPair`.
+- creature `../cast/dullahan.mjs`: rider without a head, his head on its hair rope (swings, looks, talks, laid on a chest), very long arm; black horse `../cast/dullahan-horse.mjs` (stand, gather, gallop).
+- `../stillness.mjs`: rain, fire and a pendulum that stop dead in the air and start again. Proofs: cast/dullahan-proof.mjs, dul-heads-proof.mjs, dul-bodies-proof.mjs.
+
 ### Izanami soft puppets (22 Dec 2026): a hag, her crowd, a goddess and a husband, NOT stock slots
 Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three long lobes with claws). Every file has a USAGE header; working calls with everyone in one picture: `storyboards/series/legend/izanami/proof/check-states.mjs`.
 - hag `../cast/iz-hag.mjs`: `hag(pose, st)` (KISS, LOOM, SNIFF, GIVE, GAPE, GRAB, EAT, REACH, CROUCH, CRAWL, BOW, STAND), `hagHead` (jaw 0..1, white wet hair), `hagHand` (15 poses). Crowds (sleepers, eyes that open, a ring, a pour through a tunnel, a pile) `../cast/iz-hag-crowd.mjs`.

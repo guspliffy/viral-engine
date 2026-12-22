@@ -1,0 +1,8 @@
+# shots 1-10, 25 (SA, 22 Dec 2026); strips looked at: 9B, 25, 4, 10A
+intended * KNEE_BACK faxi.* a horse: the hock bends backwards
+intended * LEG_POP faxi.* a gallop, 14 f a stride on the plan's clock (faxi.mjs STRIDE)
+intended * FOOT_BACK faxi.* a hoof folds back under the leg in the swing phase
+intended * FOOT_UP faxi.* a hoof, not a foot
+intended * ARM_SHORT sister.* a child of five heads: DESIGN, arms 1.34 of her own big head
+intended * HAND_SIZE sister.* child mitten hands, simple by rule
+intended S04 HAND_IN_FACE gudrun.L her open hand passes in front of his cheek on its way up to the hat, looked at 8.92 and 9.05
