@@ -44,8 +44,9 @@ import { drawLayered } from "./folklore/stock/layers.mjs";
 import { lightPeople } from "./legend-lusca-scene-boat.mjs";   // F2a: the ONE light pass for a person (full colours, one shadow side, one 4 px rim on the lamp / moon side)
 
 const { M, E } = LU, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n = (v) => +v.toFixed(2);
-// the plan route (cm) of the arm that holds Papa's ankle (27-30): lip of the hole, S-bend over the sand, [X, Y, width cm] (DC 2: 70 px / 120 / 150 at 28's camera)
-const ARM_ROUTE = [[470, -12, 60, -20], [640, 22, 52, -20], [722, 50, 45], [870, 77, 34], [882, -2, 38]];   // the first point lies inside the hole (the black hides the root's fade)
+// the plan route (cm) of the arm that holds Papa's ankle (27-30): it comes from the hole at the frame's right, LOW along the sand, behind Papa, to the wrist right of the ankle: never above his knee, never at the boy (he stands left). [X, Y, width cm]
+// ARM_ROUTE_NEAR: CLEAR (27B, no boy in it) while the ankle stands right of x 650: no room for the arm at its right there, so the hand comes from the left and the arm runs out of the frame low on that side. An ankle at x < 650 takes the common route by itself.
+const ARM_ROUTE = [[985, -330, 46], [1018, -215, 42], [1066, -152, 33], [1086, -112, 21]], ARM_ROUTE_NEAR = [[1000, 190, 38], [1022, 100, 33], [1056, 48, 25], [1076, 8, 16]];
 const FLATS = new Set(["FLAT", "FLAT-E", "CLEAR"]);
 const keyed = (ks, t) => { for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return ks[i - 1][1] + (ks[i][1] - ks[i - 1][1]) * clamp((t - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0])); return ks[ks.length - 1][1]; };
 
@@ -100,13 +101,13 @@ export function scene(x, t, o = {}) {
   }
   ctx.pic = pic;
   // the arm of 27-30 (DC 2): out of the hole along the SAND to the held ankle, the same plan route in every framing; armPath(end) -> [[x, y, w px], ...] for K.ankleGrip({ path }) (end = the ankle point, px)
-  ctx.armPath = (end, oo = {}) => [...ARM_ROUTE.map(([X, Y, W, Z]) => { const q = cam.project([X, Y, Z ?? LP.sandH(X, Y)]); return [q.x, q.y, W * q.s]; }), [end[0], end[1], oo.wrist ?? Math.max(24, 0.3 * (oo.k ?? 168))]];
+  ctx.armPath = (end, oo = {}) => [...(base === "CLEAR" && end[0] > 650 ? ARM_ROUTE_NEAR : ARM_ROUTE).map(([X, Y, W, Z]) => { const q = cam.project([X, Y, Z ?? LP.sandH(X, Y)]); return [q.x, q.y, W * q.s]; }), [end[0], end[1], oo.wrist ?? Math.max(24, 0.3 * (oo.k ?? 168))]];
   // K.ankleGrip's two layers for a figure that stands between the arm's root and the ankle: { mid (arm + back fingers: BEFORE the people, behind the boy), over (the front fingers again, clipped to a circle r px round `at`, AFTER them: over the leg) }, both seen through the water (under)
   ctx.ankleLayers = (g, at, r, oo = {}) => {
     const cl = LU.uid("ak"), uo = { still: true, tint: 0.25, ...oo }, hd = LU.uid("hc"), disc = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * Math.PI * 2, q = cam.project([(LP.HOLE.r + 4) * Math.cos(a), (LP.HOLE.r + 4) * Math.sin(a), -20]); return `${i ? "L" : "M"}${n(q.x)},${n(q.y)}`; }).join("") + "Z";
     // the arm is cut by the hole's front edge: its root is lost in the black, it climbs out over the lip (DC 11)
     const rim = (svg) => cam.depth && cam.depth([0, 0, -20]) < 0 ? svg : `<clipPath id="${hd}"><path clip-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z${disc}"/></clipPath><g clip-path="url(#${hd})">${svg}</g>`;
-    return { mid: rim(ctx.under(g.back + g.front, uo)), over: `<clipPath id="${cl}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(r)}"/></clipPath><g clip-path="url(#${cl})">${ctx.under(g.front, uo)}</g>` }; };
+    return { mid: rim(ctx.under(g.back + g.front, uo)), over: `<clipPath id="${cl}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(r)}"/></clipPath><g clip-path="url(#${cl})">${ctx.under(g.hand ?? g.front, uo)}</g>` }; };   // over = the hand only: the arm itself stays behind the leg
   // the held shin of a person drawn in this call, the one whose ankle is nearest px `near` ({ a (ankle), b (up the shin), r }, for K.ankleGrip({ seg }))
   ctx.ankle = (who, near, oo = {}) => { const fr = oo.frac ?? [1, 0.25], kn = pic[who].st; if (kn.kneel != null && kn.near) return ctx.seg(who, kn.near === "L" ? "shinR" : "shinL", { frac: fr });   // kneelTo: always the FRONT leg, the one that stays planted (never the one that steps back)
     const A = ctx.seg(who, "shinL", { frac: fr }), B = ctx.seg(who, "shinR", { frac: fr }), d = (g) => Math.hypot(g.a[0] - near[0], g.a[1] - near[1]); return d(A) <= d(B) ? A : B; };
