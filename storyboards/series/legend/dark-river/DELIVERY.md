@@ -25,7 +25,7 @@ open door, new simple fists, the closing snow, captions that end with the senten
 ## Stock
 - Into the library: `cast/deacon.mjs` (creature), `cast/faxi.mjs` (Icelandic horse), `dr-hands` (simple hands), `dr-hug`, `dr-coat`, `dr-water`,
   Gudrun and the little sister; places ride, churchyard, farmhouse door (`legend-dr-*`); props lamp, bell rope, spade.
-- Used from stock: life, talk, light, finish; walls of the Yule set.
+- Used from stock: `limbs.mjs` (joints) and the house caption and light helpers; no stock bodies (his approved picture has its own style).
 
 ## Cost (get_session, both threads)
 | Phase | Actual | Target | Why if over |
@@ -33,18 +33,19 @@ open door, new simple fists, the closing snow, captions that end with the senten
 | Story thread (with the drowned man, version 2) | $10.59 | - | |
 | Design and shots in one (people, horse, creature, 3 places, all shots) + sound | $57.9 | $60 (25 + 35) | |
 | Check + Codex round | $4.5 | $8 | |
-| Fix pass, second render, delivery | @FIX@ | $20 (15 + 5) | |
-| **Total** | **@TOTAL@** | $100-130 told | |
+| Fix pass, second render, delivery | ~$15 | $20 (15 + 5) | |
+| **Total** | **~$88** | $100-130 told | |
 
-Kuntilanak ~$76, Doppelganger ~$69, Black-Eyed ~$119, Lusca ~$133. About @PCT@ % of the week ($14 per 1 %), over the 4 % cap.
-Time: lock 09:20 -> delivery @TIME@ Berlin, with a ~20 min usage-limit pause; target 3-4 h.
+Kuntilanak ~$76, Doppelganger ~$69, Black-Eyed ~$119, Lusca ~$133. About 6 % of the week ($14 per 1 %), over the 4 % cap.
+Time: lock 09:20 -> delivery 13:25 Berlin, with a ~20 min usage-limit pause; target 3-4 h.
 
 ## Gates
 - limbgate PASS (all findings meant, each with a reason). framecheck 904 samples, 0 FAIL, 0 WARN.
-- motioncheck: @MOTION@
-- Render: farm run 51038677024 (second one, for the spray). Inter captions, no black line on top. Mix -14.8 LUFS, -1.6 dBTP at 1x.
+- motioncheck: 5 one-frame pop warnings (33.0, 45.7-45.8, 57.5 s at 1x), all looked at: the tug, camera cuts, a caption change.
+- Render: farm run 51038677024 (second one, for the spray); then shot 1 alone was drawn again here (78 frames, foam without a straight
+  edge) and joined at its cut. Inter captions, no black line on top. Mix -14.8 LUFS, -1.6 dBTP at 1x.
 
 ## Improvement loop
-- On test, designers code the shots' movement themselves (#526): holds. Design, shots, check and fixes in the build cost about @BUILD@ with three new
+- On test, designers code the shots' movement themselves (#526): holds. Design, shots, check and fixes in the build cost about $70 with three new
   places, a horse and a creature (Kuntilanak ~$66 with one place, Black-Eyed ~$103 with separate slice builders).
 - Next fix: PR #534, one shared caption splitter that ends groups at sentence ends (one-word breaks 21 -> 2 on the lines of six videos). Waits for "add them".

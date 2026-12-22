@@ -43,8 +43,9 @@ function splash(t) {
     const q = age / life, sd = i * 7 + x0, up = Math.sin(Math.PI * Math.min(1, q * 1.08)) ** 0.8, bx = x0 - 260 * age, W = z * lerp(250, 330, q), lean = -80 * z * q, P = [];
     if (up < 0.04) continue;
     for (let k = 0; k < 11; k++) { const h = hash(sd + k * 3.3), c = k / 10 * 2 - 1, H = z * up * (70 + 120 * h) * (1 - 0.7 * c * c); P.push([bx + c * W * 0.9 + lean * H / 150, 1962 - H * 0.8, z * (34 + 30 * hash(sd + k * 6.7)) * (0.55 + 0.45 * up) * (1 - 0.35 * Math.abs(c))]); }
-    const ring = (g, dx, dy, m) => P.map(([x, y, r]) => `<circle cx="${f1(x + dx * r)}" cy="${f1(y + dy * r)}" r="${f1(r * m + g)}"/>`).join(""), low = P.map(([x, y, r]) => `<rect x="${f1(x - r)}" y="${f1(y)}" width="${f1(2 * r)}" height="${f1(1995 - y)}"/>`).join("");
-    s += `<g fill="${E.ink}">${ring(4.6, 0, 0, 1)}</g><g fill="${mix(M.run, M.deep, 0.3)}">${ring(0, 0, 0, 1)}${low}</g><g fill="${mix(M.run, M.runL, 0.45)}">${ring(0, -0.12, -0.14, 0.72)}</g><g fill="${M.snowL}" opacity="0.8">${ring(0, -0.3, -0.38, 0.24)}</g>`;
+    const heap = P.flatMap(([x, y, r], n) => Array.from({ length: Math.max(0, Math.ceil((1980 - y) / (r * 0.9))) }, (_, j) => [x + r * 0.35 * (hash(sd + j * 2.7 + n * 1.9) - 0.5), y + (j + 1) * r * 0.9, r * (1 + 0.12 * (j + 1))]));   // the heap under each ball is balls too: a straight box edge showed
+    const ring = (g, dx, dy, m, Q = P) => Q.map(([x, y, r]) => `<circle cx="${f1(x + dx * r)}" cy="${f1(y + dy * r)}" r="${f1(r * m + g)}"/>`).join("");
+    s += `<g fill="${E.ink}">${ring(4.6, 0, 0, 1, [...heap, ...P])}</g><g fill="${mix(M.run, M.deep, 0.3)}">${ring(0, 0, 0, 1, [...heap, ...P])}</g><g fill="${mix(M.run, M.runL, 0.45)}">${ring(0, -0.12, -0.14, 0.72)}</g><g fill="${M.snowL}" opacity="0.8">${ring(0, -0.3, -0.38, 0.24)}</g>`;
     for (let k = 0; k < 9; k++) { const h = hash(sd + k * 5.1), h2 = hash(sd + k * 8.3), vx = z * lerp(-520, 260, k / 8), vy = -z * (700 + 420 * h), a = age, x = bx + (k - 4) * 34 * z + vx * a, y = 1930 + vy * a + 1700 * z * a * a, r = z * (8 + 9 * h2) * (1 - 0.35 * q); if (y < 1960 && a > 0.05) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${k % 3 ? M.runL : M.snowL}" stroke="${E.ink}" stroke-width="3"/>`; }
   }
   return s;
