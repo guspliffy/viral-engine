@@ -1,5 +1,27 @@
 // La Tunda: NILO (6) and LUZ (10), their bodies, and how they hold each other (K3, 22 Dec 2026). Truth: key-I1 (Nilo), I4 (both), I5 (from behind), I7 (running), I8 (table).
-//HEADER
+// ============================== USAGE ==============================
+//   import { niloBody, luzBody, holdHands, holdFace, pullArm, runPair, hugIn, backPair, whiskPiece } from "./folklore/cast/tunda-kids.mjs";      pure functions; per frame TL.resetIds(); TL.mood(..) first
+//   const b = niloBody("stand", { x, y, k, t, seed }), h = niloHead({ ...b.at.headAt, expr, look, talk, blink, t, seed });      ORDER: h.back  b.back  b.front (own neck)  h.front  b.hands
+//   b = { back, front, hands, handsUnder "", at }     at = { headAt: { x, y, k, yaw, roll } (the pose's default yaw: override after the spread), neck, shoulderL/R, handL/R (grip points, screen left / right), wristL/R, hands: { near, far }
+//        (all points of tunda-hands: wrist tip index thumb grip palm), miss: { near, far } px (wished against reached: keep 0), parts: { near, far } svg of one whole arm, T([x, y]) design units (100 = 1 hh, up minus) -> px }
+// st (all poses)   x, y (floor point between the feet; BUST poses: base of the neck, 0.58 hh under the head centre) · k px per hh · t s · seed · flip (true = mirrored; the darned patch stays on his right) · lean deg (0; + = clockwise) · breath 0..1 (1) · sh 0..1 shoulders up
+//        sway (hh/33: hem and shirt lag, -6 .. 6, your own clock) · headYaw · tall hh (nilo 4.4, luz 4.9; view CLOSE / HANDS needs tall: 4.0 so that feet AND head sit where VIEWS puts them; constant per shot) · colours { nilo | luz (skin), shirt, patch, shorts, dress, dressDot }
+//        near / far: arm overrides (near = screen-LEFT arm as drawn, before flip; from behind and in profile: the one nearer to us)
+//        { grip: [x, y] px (the hand's grip point lands there) | at: [x, y] px (wrist), pose (tunda-hands), to + u (blend), ang, side 1 | -1, bend 1 | -1 (elbow side), fit 1.0 .. 1.25 (arm length = distance x fit: 1.03 nearly straight), elbow: [x, y] px, layer, hide, touch }
+//        layer: "front" arm in front, hand over the head | "under" arm behind the sleeve, hand in `hands` | "back" all behind the body | "over" all in `hands`
+// niloBody(pose)   stand (I1; 3/4 to the right) · standSide (I4; front, looks left; near hand out) · bust (4, 7, 19; fist: true = the two whisk pieces, fistAt: [x, y] DU) · lean (24; pull 0..1, near = the arm she pulls) · back (I5, 25; phase in steps, walk 0..1) ·
+//        run (I7; phase 0..1 = a cycle of two steps, ~0.5 s; move him yourself) · table (I8; bust; up 0..1 = both fists up) · sitBetween (14-17; y = soles, at.seat = where he sits, 1.1 hh up; swing 0..1 his feet dangle)
+// luzBody(pose)    stand (I4; 3/4 right; recoil 0..1 = draws back, skirt sweeps; default .3) · bust (16, 18, 22) · whirl (18; bust; u 0..1 linear, ~24 f: right -> left, head first, shoulders 4 f later, cloth last) · pull (24; pull 0..1) · walkBack (25; phase in steps) ·
+//        run (I7; phase = a cycle, ~0.62 s; wind -1..1 = the skirt flies left / right) · runIn (view: "back" 12 | "left" 14; phase = a cycle, ~0.64 s, "left" moves 1.8 hh per 0.32 s) · table (I8; bust; lookUp 0..1, board = y of the table under her neck, DU, -218) ·
+//        overShoulder (35; bust from behind, yaw 120) · back (23; from behind, near = the hand that reaches right)
+// CONTACTS   luz / nilo = st objects. All return { luz, nilo (bodies), at, svg(headL, headN) }:  const r = holdHands({..}); r.svg(luzHead({ ...r.luz.at.headAt, .. }), niloHead({ ...r.nilo.at.headAt, .. }))
+//   holdHands({ luz, nilo, open 0..1 linear ~40 f, away 150 px, at: [x, y], luzPose, niloPose })   15, 20: hand in hand; his mitten opens, sinks; the fingertips end `away` px apart (at.gap)
+//   holdFace({ luz, nilo, close 0..1 })   25, 26: her hands under his jaw and on his cheek, they follow HIS head.     pullArm({ luz, nilo, pull 0..1, at })   24
+//   runPair({ phase (her cycles), x, y, k (hers), t, gap 2.45 hh, luz: {..}, nilo: {..} })   I7, 28-30: he makes four steps to her three.      backPair({ luz, nilo, pull 0..1 })   I5, 23: from behind, her hand on his shoulder
+//   hugIn({ luz, nilo, around: { left, right } px (the grown-up's waist), u 0..1 })   31: draw the grown-up, then svg(..), then the grown-up's arms (tunda.mjs)
+// whiskPiece("star" | "shaft", { x, y (where the fist holds it), ang (0 upright), k }) -> svg: the two halves of the broken kitchen whisk
+// Weight 15-30 KB a child.   Logs: owner "nilo.L" / "nilo.R" / "nilo.leg0" ..., "luz.*".
+// ===================================================================
 import * as TL from "../../legend-tunda-look.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";
 import { hand, wristFor, natural } from "./tunda-hands.mjs";
@@ -71,7 +93,7 @@ export const cyc = (K, p) => { p = ((p % 1) + 1) % 1; const N = K.length; let i 
 // ARMS: a bare arm in one ink outline, the mitten of tunda-hands on it, a sleeve that hangs from it
 // =====================================================================================================================================
 // d (the pose's own, DU) = { S shoulder, W wrist | G grip, pose, ang, bend 1 | -1, side, l: [upper, fore] hh, elbow, ww: arm widths }; o = the scene's overrides (px)
-export const ARMW = { nilo: { l: [0.62, 0.58], up: [0.135, 0.138, 0.125], fo: [0.125, 0.132, 0.092], headH: 0.6, size: "child" }, luz: { l: [0.78, 0.7], up: [0.11, 0.115, 0.105], fo: [0.108, 0.112, 0.082], headH: 0.74, size: "child" } };
+export const ARMW = { nilo: { l: [0.62, 0.58], up: [0.135, 0.138, 0.125], fo: [0.125, 0.132, 0.092], headH: 0.56, size: "child" }, luz: { l: [0.78, 0.7], up: [0.11, 0.115, 0.105], fo: [0.108, 0.112, 0.082], headH: 0.66, size: "child" } };
 export function armOf(R, sk, who, tag, d, o = {}, AW = ARMW[who]) {
   if (!d || d.hide || o.hide) return null;
   const k = R.k, f = R.f, m = { ...d, ...o }, S = o.S ?? R.T(d.S), own = o.at || o.grip, size = m.size ?? AW.size, side = (m.side ?? 1) * (o.sideAbs ? 1 : f), pose = m.pose ?? "relax", grip = o.grip ?? (o.at ? null : d.G ? R.T(d.G) : null);
@@ -92,7 +114,8 @@ export function armOf(R, sk, who, tag, d, o = {}, AW = ARMW[who]) {
   if (bend2 > 35) { const n = [-Math.sin(fd), Math.cos(fd)], F = [Math.cos(fd), Math.sin(fd)], sg = Math.sign(Math.sin(fd - ud)) || 1, rr = AW.up[2] * k, t0 = Math.min(l2 * 0.8, rr / Math.tan(Math.max(0.15, (180 - bend2) / 2 * D))), e = (t, v) => [El[0] + F[0] * t + n[0] * sg * rr * v, El[1] + F[1] * t + n[1] * sg * rr * v]; svg += taperLine([e(t0, 0.98), e(t0 - 0.09 * k, 0.9), e(t0 - 0.17 * k, 0.62)], R.w * 0.9, { a: 0, b: 0.7 }); }
   return finish(svg);
   function finish(svg, stub) {
-  if (R.k > 120) logArm({ owner: `${who}.${tag}`, shoulder: S, elbow: El, wrist: W, k: 1, headH: AW.headH * k * fz, headW: 0.85 * k, handLen: 0.5 * k, sleeveW: 0.36 * k, cuff: W, glove: W, side: m.logSide ?? true, holding: !!m.holds, fore: m.fore ?? 1 });
+  const typed = !!(o.elbow || (m.elbow && d.elbow && !own));
+  logArm({ owner: `${who}.${tag}`, shoulder: S, elbow: El, wrist: W, k: 1, headH: AW.headH * k, deep: typed, headW: 0.85 * k, handLen: 0.5 * k, sleeveW: 0.36 * k, cuff: W, glove: W, side: m.logSide ?? true, holding: !!m.holds, fore: m.fore ?? (typed || fz < 0.995 || m.l ? 0.95 : 1) });
   const fl = Math.hypot(W[0] - El[0], W[1] - El[1]) || 1, Hn = hand(pose, { ...H0, x: W[0], y: W[1], ang, fdir: fd / D, stubHw: (z) => { const d = Math.max(0, (z - 0.17 * k) / 1.4); return (stub ? stub(d) : prof(AW.fo, clamp(1 - d / fl))) - R.w * 0.5; }, owner: `${who}.${tag}`, holds: m.holds, touch: m.touch, cover: m.cover });
   return { arm: svg, hand: Hn.under + (m.held ? m.held(Hn.at) : "") + Hn.over, S, elbow: El, wrist: W, ud, fd, at: Hn.at, layer: m.layer ?? d.layer ?? "front", miss: Math.hypot(W[0] - want[0], W[1] - want[1]) };
   }
@@ -129,7 +152,7 @@ const FOOT = {
 const mixP = (a, b, u) => a.map((p, i) => mid(p, b[i], u));
 // o = { v view, to, u, rot deg, sx 1 | -1 (mirror), w: [hip, knee, calf, ankle] half widths, hem: how far down the cloth's shadow falls (0..1 of the leg), far, id, planted, size }
 export function leg(R, sk, who, hip, knee, ankle, o = {}) {
-  const [wh, wk, wc, wa] = o.w ?? (who === "nilo" ? [17, 14.5, 14, 11] : [15, 12, 12.2, 9]), c = o.far ? { f: mix(sk.f, sk.s, 0.55), s: mix(sk.s, sk.d, 0.5), h: sk.f } : sk, a = (o.rot ?? 0) * D, sx = o.sx ?? 1, z = o.size ?? 1;
+  const fr = clamp(+(o.far ?? 0)), [wh, wk, wc, wa] = o.w ?? (who === "nilo" ? [17, 14.5, 14, 11] : [15, 12, 12.2, 9]), c = fr ? { f: mix(sk.f, sk.s, 0.55 * fr), s: mix(sk.s, sk.d, 0.5 * fr), d: sk.d, h: mix(sk.h, sk.f, fr) } : sk, a = (o.rot ?? 0) * D, sx = o.sx ?? 1, z = o.size ?? 1;
   const A = FOOT[o.v ?? "front"], B = o.to && o.u ? FOOT[o.to] : null, uu = clamp(o.u ?? 0), G = (g) => B ? mixP(A[g], B[g], uu) : A[g], ro = ([x, y]) => { x *= sx * z; y *= z; return R.T([ankle[0] + x * Math.cos(a) - y * Math.sin(a), ankle[1] + x * Math.sin(a) + y * Math.cos(a)]); }, ST = B ? A.st.map((s, i) => mixP(s, B.st[i], uu)) : A.st;
   const Cn = sample([hip, mid(hip, knee, 0.55), knee, mid(knee, ankle, 0.5), ankle].map(R.T), 3), w = (s) => (s < 0.5 ? lerp(wh, wk, ease(s * 2)) : s < 0.72 ? lerp(wk, wc, ease((s - 0.5) / 0.22)) : lerp(wc, wa, ease((s - 0.72) / 0.28))) * R.s;
   const pts = tubePts(Cn, w, { tip: false }), h = o.hem ?? 0, n = Cn.length;
@@ -140,7 +163,9 @@ export function leg(R, sk, who, hip, knee, ankle, o = {}) {
   s += form(skin, { f: c.f, s: c.s }, ST.map(strap).join("") + (R.w > 3.4 ? taperLine(G("toe").map(ro), R.w * 0.6, { col: c.d }) : ""), { k: R.k, w: R.w, q: 0.04, ink: false }) + ink(path([mid(skin[0], skin[1], 0.12), ...skin.slice(1, -1), mid(skin[9], skin[8], 0.12)], false), R.w);
   s += form(sole, ld ? { f: sd.s, s: sd.d, h: sd.f } : { f: sd.f, s: sd.s, h: sd.h }, "", { k: R.k, w: R.w * 0.95, q: 0.03 });
   const side = o.v === "side", q2 = (p) => p.slice(0, 2);
-  if (R.k > 120) logLeg({ owner: `${who}.leg${o.id ?? 0}`, fig: who, hip: q2(R.T(hip)), knee: q2(R.T(knee)), ankle: q2(R.T(ankle)), heel: q2(side ? ro([-19, 32]) : ro([0, 34])), toe: q2(side ? ro([44, 30]) : ro([4, 36])), k: 1, headH: R.k * (who === "nilo" ? 0.6 : 0.75), fwd: side ? [R.f * sx, 0] : [0, 0], fore: o.fore ?? 1, planted: o.planted ?? false, pelvis: q2(R.T(o.pelvis ?? [0, hip[1]])) });
+  // the log gets the anatomy: a standing leg's hip sits inside the cloth and its knee half way down (as dg-girl.mjs does)
+  const hipY = !o.fore && o.planted ? { nilo: -190, luz: -236, abuela: -300 }[who] : null, hp = hipY ? [hip[0] * 0.8, hipY] : hip, kn = hipY ? mid(hp, ankle) : knee;
+  logLeg({ owner: `${who}.leg${o.id ?? 0}`, fig: who, hip: q2(R.T(hp)), knee: q2(R.T(kn)), ankle: q2(R.T(ankle)), heel: q2(side ? ro([-19, 32]) : ro([0, 34])), toe: q2(side ? ro([44, 30]) : ro([4, 36])), k: 1, headH: R.k * (who === "nilo" ? 0.6 : 0.75), fwd: side ? [R.f * sx, 0] : [0, 0], fore: o.fore ?? 1, planted: o.planted ?? false, pelvis: q2(R.T(o.pelvis ?? [0, hip[1]])) });
   return s;
 }
 
@@ -211,7 +236,7 @@ function shirtBack(R) {
 function trouser(R, hip, knee, o = {}) {
   const c = R.c.shorts, L = o.len ?? 0.72, e = mid(hip, knee, L), dx = knee[0] - hip[0], dy = knee[1] - hip[1], l = Math.hypot(dx, dy) || 1, X = [dx / l, dy / l], Y = [-X[1], X[0]], w0 = o.w0 ?? 25, w1 = o.w1 ?? 28, q = (b, a, v, z) => [b[0] + X[0] * a + Y[0] * v, b[1] + X[1] * a + Y[1] * v, z];
   const pts = [q(hip, -14, w0 * 0.7), q(hip, 0, w0), q(e, -12, w1 * 0.98), q(e, 0, w1, 1), q(e, 5, w1 * 0.4), q(e, 5, -w1 * 0.4), q(e, 0, -w1, 1), q(e, -12, -w1 * 0.98), q(hip, 0, -w0), q(hip, -14, -w0 * 0.7)];
-  const cc = o.far ? { f: mix(c.f, c.s, 0.6), s: mix(c.s, c.d, 0.5), h: c.f } : c; let s = R.F(pts, cc, R.shade([q(hip, -10, -w0 * 0.1), q(e, 0, -w1 * 0.35), q(e, 10, -w1 * 0.2), q(e, 10, -w1 * 1.2), q(hip, -10, -w0 * 1.2)], c.s, 0.55) + R.line([q(hip, 6, w0 * 0.2), q(hip, l * L * 0.4, w1 * 0.05), q(e, -10, -w1 * 0.1)], 0.55, { col: c.d, a: 0.4, b: 0.7 }), { q: 0.05, open: [[1, 8]] });
+  const fr = clamp(+(o.far ?? 0)), cc = fr ? { f: mix(c.f, c.s, 0.6 * fr), s: mix(c.s, c.d, 0.5 * fr), d: c.d, h: mix(c.h, c.f, fr) } : c; let s = R.F(pts, cc, R.shade([q(hip, -10, -w0 * 0.1), q(e, 0, -w1 * 0.35), q(e, 10, -w1 * 0.2), q(e, 10, -w1 * 1.2), q(hip, -10, -w0 * 1.2)], c.s, 0.55) + R.line([q(hip, 6, w0 * 0.2), q(hip, l * L * 0.4, w1 * 0.05), q(e, -10, -w1 * 0.1)], 0.55, { col: c.d, a: 0.4, b: 0.7 }), { q: 0.05, open: [[1, 8]] });
   if (o.mouth) s += R.F([q(e, -1, w1 * 0.95), q(e, -8 * o.mouth - 3, w1 * 0.55), q(e, -12 * o.mouth - 3, 0), q(e, -8 * o.mouth - 3, -w1 * 0.55), q(e, -1, -w1 * 0.95), q(e, 5, -w1 * 0.4), q(e, 5, w1 * 0.4)], { f: c.d, s: c.d }, "", { w: R.w * 0.9 });
   return s;
 }
@@ -259,8 +284,8 @@ const NILO = {
   // key-I7: running at us. phase 0..1 = one whole cycle (two steps); small quick steps, arms rowing
   run(st, c) {
     const p = st.phase ?? 0, b = Math.cos(TAU * 2 * (p - 0.12)), bob = 7 * b, R = rig(st, [0, 0], [leanW(0, -150, 150, (st.lean ?? 0) + 3 * Math.sin(TAU * p)), ([x, y]) => [x + 3 * Math.sin(TAU * p) * ss(-60, -180, y), y + bob * ss(-60, -170, y)], chestW(0, -300, 60, st)], [4.4, (st.tall ?? 4.4) - 0.12]); R.c = c; const sk = c.skin;
-    const LG = runFront(p, "nilo"), RG = runFront(p + 0.5, "nilo"), one = (g, m, id) => ({ z: g.z, s: leg(R, sk, "nilo", [m * 20, -168], [m * g.k[0], g.k[1]], [m * g.a[0], g.a[1]], { v: g.v, to: g.to, u: g.u, sx: m, size: 1 + 0.16 * Math.max(-0.5, g.z), hem: 0.45, id, far: g.z < -0.2, fore: 0.7 }) + trouser(R, [m * 21, -172], [m * g.k[0], g.k[1]], { len: 0.8, w0: 25, w1: 29, mouth: clamp(g.z) * 0.9, far: g.z < -0.2 }) });
-    const L = [one(LG, -1, 0), one(RG, 1, 1)].sort((x, y) => x.z - y.z), sL = Math.sin(TAU * p + 0.5), A = (m, s, tag) => armOf(R, sk, "nilo", tag, { S: [m * 39, -320], ...rowArm(m, s, [[84, -272], [112, -226]], [[70, -272], [48, -312]]), side: m, pose: "fist", layer: "under", l: [0.6, 0.56] }, m < 0 ? st.near : st.far);
+    const LG = runFront(p, "nilo"), RG = runFront(p + 0.5, "nilo"), one = (g, m, id) => ({ z: g.z, s: leg(R, sk, "nilo", [m * 20, -168], [m * g.k[0], g.k[1]], [m * g.a[0], g.a[1]], { v: g.v, to: g.to, u: g.u, sx: m, size: 1 + 0.16 * Math.max(-0.5, g.z), hem: 0.45, id, far: clamp(-g.z * 1.2), fore: 0.7 }) + trouser(R, [m * 21, -172], [m * g.k[0], g.k[1]], { len: 0.8, w0: 25, w1: 29, mouth: clamp(g.z) * 0.9, far: clamp(-g.z * 1.2) }) });
+    const L = [one(LG, -1, 0), one(RG, 1, 1)].sort((x, y) => x.z - y.z), sL = Math.sin(TAU * p + 0.5), A = (m, s, tag) => armOf(R, sk, "nilo", tag, { S: [m * 39, -320], ...rowArm(m, s, [[80, -274], [106, -232]], [[74, -274], [58, -300]]), side: m, pose: "fist", layer: "under", l: [0.6, 0.56] }, m < 0 ? st.near : st.far);
     const near = A(-1, sL, "L"), far = A(1, -sL, "R"), fl = 5 * Math.sin(TAU * 2 * (p - 0.22)), W = R;
     R.nk = [[-20, -342], [20, -342]];
     const shirt = (() => { const cc = c.shirt, h = [[-52, -196, 1], [-34, -184 + fl * 0.6], [-10, -180 + fl], [16, -190 + fl], [38, -200 + fl * 0.8], [56, -204, 1]]; return neckForm(W, sk, 0, -340, 15) + W.F([[-20, -342], [-38, -336], [-46, -318], [-41, -290], [-40, -250], [-46, -222], ...h, [50, -230], [42, -258], [42, -290], [46, -318], [38, -336], [20, -342]], cc, W.shade([[54, -310], [30, -280], [32, -240], [38, -186], [66, -186]], cc.s, 0.6) + W.line([[-34, -320], [-26, -300], [-6, -288]], 0.7, { col: cc.d, a: 0.05, b: 0.6 }) + W.line([[34, -320], [30, -302], [18, -290]], 0.7, { col: cc.d, a: 0.05, b: 0.6 }) + W.line([[2, -308], [6, -290], [2, -266]], 0.6, { col: cc.d, a: 0.05, b: 0.7 }) + W.line([[-8, -200], [10, -214], [36, -226]], 0.8, { col: cc.d, a: 0.2, b: 0.5 }), { open: [[1, 16]] }) + W.F([[-20, -344], [-12, -326], [2, -311], [13, -326], [20, -344], [0, -352]], sk, W.shade([[-24, -356], [24, -356], [20, -334], [2, -324], [-18, -334]], sk.s, 0.85), { q: 0.02, open: [[0, 4]] }) + darn(W, -24 * W.f, -222 + fl * 0.4, 12); })();
@@ -357,10 +382,10 @@ const LUZ = {
   // key-I7: long strides at us, the skirt flies. phase 0..1 = a whole cycle (two strides)
   run(st, c) {
     const p = st.phase ?? 0, a = TAU * p, bob = 9 * Math.cos(2 * (a - 0.9)), S1 = Math.cos(a), R = rig(st, [0, 0], [leanW(0, -150, 200, (st.lean ?? 0) + 3.5 * Math.sin(a)), ([x, y]) => [x + 4 * Math.sin(a) * ss(-60, -200, y), y + bob * ss(-60, -170, y)], chestW(0, -340, 62, st)], [4.9, (st.tall ?? 4.9) - 0.1]); R.c = c; const sk = c.skin;
-    const one = (g, m, id) => ({ z: g.z, s: leg(R, sk, "luz", [m * 15, -190], [m * g.k[0], g.k[1]], [m * g.a[0], g.a[1]], { v: g.v, to: g.to, u: g.u, sx: m, size: 1 + 0.16 * Math.max(-0.5, g.z), hem: 0.52, id, far: g.z < -0.2, fore: 0.7, w: [16, 13.5, 13.5, 10] }) }), L = [one(runFront(p, "luz"), -1, 0), one(runFront(p + 0.5, "luz"), 1, 1)].sort((x, y) => x.z - y.z);
+    const one = (g, m, id) => ({ z: g.z, s: leg(R, sk, "luz", [m * 15, -190], [m * g.k[0], g.k[1]], [m * g.a[0], g.a[1]], { v: g.v, to: g.to, u: g.u, sx: m, size: 1 + 0.16 * Math.max(-0.5, g.z), hem: 0.52, id, far: clamp(-g.z * 1.2), fore: 0.7, w: [16, 13.5, 13.5, 10] }) }), L = [one(runFront(p, "luz"), -1, 0), one(runFront(p + 0.5, "luz"), 1, 1)].sort((x, y) => x.z - y.z);
     // two drawings of the flying skirt (thigh forward on screen left / right) that turn into each other, a wave runs along the hem 4 f late
     const HA = [[-104, -232], [-106, -196], [-84, -168], [-62, -150], [-38, -172], [-6, -192], [22, -186], [38, -160], [60, -146], [84, -164], [96, -200]], HB = HA.map(([x, y]) => [-x, y]).reverse(), u = 0.5 - 0.5 * Math.cos(a - 0.45), H = HA.map((q, i) => { const z = mid(q, HB[i], u), v = 7 * Math.sin(2 * a - i * 0.75); const wd = st.wind ?? 0, e = Math.max(0, -z[0] * Math.sign(wd || 1) / 104); return [z[0] + v * 0.5 + wd * 9 + wd * 16 * e, z[1] + v - 26 * Math.abs(wd) * e * e]; }), K = skirt(R, c.dress, c.dot, { waist: WAIST, left: [[-58, -285], [-84, -262]], right: [[58, -285], [84, -262]], hem: H, inside: [[-50, -150], [0, -146], [50, -150]].map(([x, y]) => [x, y + 3 * Math.sin(2 * a)]), round: true, n1: 10, band: 0.84, folds: [[0.13, 0.01, 1, -0.02], [0.3, 0.01, 0.95, -0.03], [0.62, 0.01, 1, 0.03], [0.82, 0.01, 0.8, 0.03]] });
-    const s = Math.sin(a + 0.5), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[92, -308], [134, -262]], [[88, -300], [58, -346]]), side: m, pose: "fist", layer: "under" }, o), near = A(-1, s, "L", st.near), far = A(1, -s, "R", st.far);
+    const s = Math.sin(a + 0.5), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[90, -306], [126, -262]], [[88, -302], [64, -338]]), side: m, pose: "fist", layer: "under" }, o), near = A(-1, s, "L", st.near), far = A(1, -s, "R", st.far);
     return pack(R, "luz", st, { back: "", legs: K.back + L.map((x) => x.s).join(""), body: K.front + bodiceFront(R, { turn: 0.3 * S1 }) + belt(R), arms: [lay("far", far, puff(R, far, c, 1, { size: 1.06 })), lay("near", near, puff(R, near, c, -1, { size: 1.06 }))], head: [2, -440], extra: { yaw: 12 } });
   },
   // 12 (view "back": away from us), 14 (view "left": profile 3/4, to screen right). phase 0..1 = a whole cycle
@@ -370,7 +395,7 @@ const LUZ = {
       const R = rig(st, [0, 0], [leanW(0, -150, 200, (st.lean ?? 0) + 3 * Math.sin(a)), ([x, y]) => [x, y + 6 * Math.cos(2 * (a - 0.9)) * ss(-60, -170, y)], chestW(0, -340, 62, st)], [4.9, (st.tall ?? 4.9) - 0.1]); R.c = c;
       const K0 = [[0, 14, -112, 14, -58, 0], [0.16, 15, -106, 15, -40, 0], [0.34, 15, -100, 13, -32, 0.1], [0.5, 15, -92, 14, -84, 1], [0.64, 17, -96, 18, -104, 1], [0.8, 19, -112, 18, -84, 0.6], [0.92, 17, -116, 15, -66, 0.1]], one = (q, m, id) => { const [kx, ky, ax, ay, h] = cyc(K0, q); return { z: h, s: leg(R, sk, "luz", [m * 15, -180], [m * kx, ky], [m * ax, ay], { v: "heel", to: "kick", u: clamp(h), sx: m, hem: 0.5, id, fore: 0.7 }) }; }, L = [one(p, -1, 0), one(p + 0.5, 1, 1)].sort((x, y) => x.z - y.z);
       const H = [[-82, -138], [-56, -126], [-28, -120], [0, -120], [28, -120], [56, -126], [82, -138]].map(([x, y], i) => [x + 9 * Math.sin(a - 0.5), y + 7 * Math.sin(2 * a - i * 0.8) + 6 * Math.sin(a) * (x / 80)]), K = skirt(R, c.dress, c.dot, { waist: WAIST, left: [[-52, -268], [-68, -210]], right: [[52, -268], [68, -210]], hem: H, inside: [[-40, -122], [0, -116], [40, -122]], band: 0.86, folds: [[0.17], [0.36, 0.01, 0.8], [0.5], [0.66, 0.01, 0.75], [0.84]] });
-      const s = Math.sin(a), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[90, -306], [128, -262]], [[82, -300], [50, -334]]), side: m, pose: "fist", layer: z > -0.2 ? "back" : "back" }, o), near = A(1, s, "R", st.near), far = A(-1, -s, "L", st.far);
+      const s = Math.sin(a), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[90, -306], [124, -264]], [[84, -300], [58, -328]]), side: m, pose: "fist", layer: "back" }, o), near = A(1, s, "R", st.near), far = A(-1, -s, "L", st.far);
       return pack(R, "luz", st, { legs: K.back + L.map((x) => x.s).join(""), body: K.front + bodiceBack(R) + belt(R), arms: [lay("far", far, puff(R, far, c, -1)), lay("near", near, puff(R, near, c, 1))], head: [2, -440], extra: { yaw: 180 } });
     }
     const R = rig(st, [0, 0], [leanW(0, -170, 200, (st.lean ?? 0) + 9), ([x, y]) => [x, y + 6 * Math.cos(2 * (a - 0.7)) * ss(-60, -170, y)], chestW(0, -340, 62, st)], [4.9, (st.tall ?? 4.9) - 0.12]); R.c = c;
@@ -401,30 +426,34 @@ export function luzBody(pose, st) { const P = LUZ[pose]; if (!P) throw new Error
 // =====================================================================================================================================
 const HV = { back: "", front: "" }, plain = (b, h) => h.back + b.back + b.front + h.front + b.hands;
 const armPx = (b, n) => b.at.hands[n];
+// a trial body: drawn only to read its points, so the limb gates must not see it
+const quiet = (fn) => { const g = globalThis, a = [g.__ARMLOG, g.__HANDLOG, g.__LEGLOG]; g.__ARMLOG = g.__HANDLOG = g.__LEGLOG = null; const v = fn(); [g.__ARMLOG, g.__HANDLOG, g.__LEGLOG] = a; return v; };
 // 15, 20 (key-I4): Luz (left) holds his hand; open 0..1 linear, ~40 f: his mitten opens (0-.4), stays a moment in hers, sinks to his side; hers stays out, empty
 export function holdHands({ luz, nilo, open = 0, away = 150, at, luzPose = "stand", niloPose = "standSide" }) {
-  const k = (luz.k + nilo.k) / 2, a0 = luzBody(luzPose, luz), b0 = niloBody(niloPose, nilo), SL = a0.at.T([40, -362]), SN = b0.at.T([-35, -330]), P = at ?? [lerp(SL[0], SN[0], 0.5), Math.max(SL[1], SN[1]) + 0.72 * k], o1 = ss(0.05, 0.42, open), o2 = ss(0.36, 1, open), rest = b0.at.T([-60, -208]);
-  const N = niloBody(niloPose, { ...nilo, near: { pose: "held", to: "open", u: o1 * 0.999, grip: [lerp(P[0], rest[0], o2) - 0.1 * k * Math.sin(Math.PI * o2), lerp(P[1], rest[1], o2)], bend: -1, side: -1, fit: lerp(1.12, 1.02, o2), l: [0.6, 0.56], ...nilo.near } });
+  const k = (luz.k + nilo.k) / 2, a0 = quiet(() => luzBody(luzPose, luz)), b0 = quiet(() => niloBody(niloPose, nilo)), SL = a0.at.T([40, -362]), SN = b0.at.T([-35, -330]), P = at ?? [lerp(SL[0], SN[0], 0.5), Math.max(SL[1], SN[1]) + 0.72 * k], o1 = ss(0.05, 0.42, open), o2 = ss(0.36, 1, open), rest = b0.at.T([-78, -214]);
+  const N = niloBody(niloPose, { ...nilo, near: { pose: "held", to: "open", u: o1 * 0.999, grip: [lerp(P[0], rest[0], o2) - 0.1 * k * Math.sin(Math.PI * o2), lerp(P[1], rest[1], o2)], bend: 1, side: -1, fit: 1.03, l: [0.6, 0.56], ...nilo.near } });
   // hers stays where it was, empty, and drifts back and up until the two are `away` px apart
-  const hN = armPx(N, "near"); let L, hL, g = 0, q = 0; for (let i = 0; i < 14; i++) { L = luzBody(luzPose, { ...luz, far: { pose: "holdHand", to: "offer", u: ss(0.3, 0.75, open) * 0.999, grip: [P[0] - 0.5 * q, P[1] - 0.85 * q], bend: 1, side: 1, fit: 1.12, ...luz.far } }); hL = armPx(L, "far"); g = Math.hypot(hL.tip[0] - hN.tip[0], hL.tip[1] - hN.tip[1]); if (g >= away * 1.04 * o2 || o2 === 0) break; q += Math.max(4, away * 1.05 * o2 - g) * 0.6; }
+  const hN = armPx(N, "near"); const mk = (q) => luzBody(luzPose, { ...luz, far: { pose: "holdHand", to: "offer", u: ss(0.3, 0.75, open) * 0.999, grip: [P[0] - 0.55 * q, P[1] - 0.8 * q], bend: 1, side: 1, fit: 1.12, ...luz.far } }); let q = 0, g = 0; const gp = (b) => { const h = armPx(b, "far"); return Math.hypot(h.tip[0] - hN.tip[0], h.tip[1] - hN.tip[1]); };
+  if (o2 > 0) { let lo = 0, hi = 2 * away; for (let i = 0; i < 9; i++) { q = (lo + hi) / 2; if (quiet(() => gp(mk(q))) < away * 1.05 * o2) lo = q; else hi = q; } q = hi; }
+  const L = mk(q), hL = armPx(L, "far"); g = gp(L);
   return { luz: L, nilo: N, at: { meet: P, luzHand: hL.grip, niloHand: hN.grip, gap: g }, svg: (h1 = HV, h2 = HV) => plain(N, h2) + plain(L, h1) };
 }
 // 25, 26: her hands on his cheeks. luz faces right (pose walkBack), nilo faces left; the hands sit on HIS head, wherever he moves it. close 0..1 = they come up
 export function holdFace({ luz, nilo, close = 1, luzPose = "walkBack", niloPose = "standSide" }) {
   const N = niloBody(niloPose, { ...nilo, near: { W: [-56, -222], l: [0.57, 0.53], ...nilo.near } }), H = N.at.headAt, k = H.k, u = ease(close), roll = (H.roll ?? 0) * D, q = ([x, y]) => [H.x + (x * Math.cos(roll) - y * Math.sin(roll)) * k, H.y + (x * Math.sin(roll) + y * Math.cos(roll)) * k], gN = q([-0.1, 0.47]), gF = q([-0.42, 0.24]), down = 0.7 * k * (1 - u);
-  const L = luzBody(luzPose, { ...luz, near: { grip: [gN[0] - down * 0.3, gN[1] + down], pose: "cupChin", ang: -22, bend: 1, bendMax: 80, fit: 1.25, touch: { id: "nilo", at: gN }, ...luz.near }, far: { grip: [gF[0] - down * 0.3, gF[1] + down], pose: "cupChin", ang: -62, bend: 1, bendMax: 90, fit: 1.2, touch: { id: "nilo", at: gF }, ...luz.far } });
+  const L = luzBody(luzPose, { ...luz, near: { grip: [gN[0] - down * 0.3, gN[1] + down], pose: "cupChin", ang: lerp(18, -22, u), bend: 1, bendMax: 80, fit: 1.25, touch: { id: "nilo", at: gN }, ...luz.near }, far: { grip: [gF[0] - down * 0.3, gF[1] + down], pose: "cupChin", ang: lerp(4, -62, u), bend: 1, bendMax: 90, fit: 1.2, touch: { id: "nilo", at: gF }, ...luz.far } });
   const p = L.at.parts; return { luz: L, nilo: N, at: { cheekNear: gN, cheekFar: gF }, svg: (h1 = HV, h2 = HV) => h1.back + L.back + L.front + h1.front + p.far + plain(N, h2) + p.near };
 }
 // 24: she drags him by one arm with both hands, her whole weight; he leans the other way. pull 0..1; t gives the small jerks. at = where the hands meet
 export function pullArm({ luz, nilo, pull = 1, at }) {
-  const l0 = luzBody("pull", { ...luz, pull }), n0 = niloBody("lean", { ...nilo, pull }), a = l0.at.T([20, -340]), b = n0.at.T([-37, -328]), P = at ?? [lerp(a[0], b[0], 0.56), lerp(a[1], b[1], 0.6) + 0.06 * luz.k], q = [P[0] + 0.24 * luz.k, P[1] + 0.03 * luz.k];
-  const N = niloBody("lean", { ...nilo, pull, near: { pose: "held", grip: P, bend: -1, side: -1, holds: undefined, ...nilo.near } }), L = luzBody("pull", { ...luz, pull, near: { pose: "holdHand", grip: P, bend: -1, side: 1, ...luz.near }, far: { pose: "wristGrip", grip: q, bend: -1, side: 1, ...luz.far } }), p = L.at.parts;
+  const l0 = quiet(() => luzBody("pull", { ...luz, pull })), n0 = quiet(() => niloBody("lean", { ...nilo, pull })), a = l0.at.T([20, -340]), b = n0.at.T([-37, -328]), P = at ?? [lerp(a[0], b[0], 0.56), lerp(a[1], b[1], 0.6) + 0.06 * luz.k], q = [P[0] + 0.24 * luz.k, P[1] + 0.03 * luz.k];
+  const N = niloBody("lean", { ...nilo, pull, near: { pose: "held", grip: P, bend: 1, side: -1, fit: 1.03, ...nilo.near } }), L = luzBody("pull", { ...luz, pull, near: { pose: "holdHand", grip: P, bend: 1, side: 1, fit: 1.05, ...luz.near }, far: { pose: "wristGrip", grip: q, bend: 1, side: 1, fit: 1.05, ...luz.far } }), p = L.at.parts;
   return { luz: L, nilo: N, at: { meet: P }, svg: (h1 = HV, h2 = HV) => h1.back + L.back + L.front + h1.front + plain(N, h2) + p.far + p.near };
 }
-// key-I7, 28-30: hand in hand at us. (x, y) = the ground between them, k = Luz's; phase = her cycles (0.62 s each); he makes three steps to her two
+// key-I7, 28-30: hand in hand at us. (x, y) = the ground between them, k = Luz's; phase = her cycles (0.62 s each); he makes four steps to her three
 export function runPair({ phase = 0, x, y, k, gap = 2.45, t = 0, luz = {}, nilo = {}, kN = k * REL_N }) {
-  const pN = phase * 1.5 + 0.18, sN = { x: x - gap * 0.52 * k, y: y - 0.12 * k + 0, k: kN, t, seed: 3, lean: 7, phase: pN, ...nilo }, sL = { x: x + gap * 0.48 * k, y, k, t, seed: 5, lean: 9, wind: -1, phase, ...luz };
-  const n0 = niloBody("run", sN), l0 = luzBody("run", sL), a = n0.at.T([39, -320]), b = l0.at.T([-40, -360]), P = [lerp(a[0], b[0], 0.44) + 0.03 * k * Math.sin(TAU * phase), lerp(a[1], b[1], 0.35) + 0.36 * k + 0.05 * k * Math.sin(TAU * 2 * phase)];
+  const pN = phase * 4 / 3 + 0.18, sN = { x: x - gap * 0.52 * k, y: y - 0.12 * k + 0, k: kN, t, seed: 3, lean: 9, phase: pN, ...nilo }, sL = { x: x + gap * 0.48 * k, y, k, t, seed: 5, lean: 12, wind: -1, phase, ...luz };
+  const n0 = quiet(() => niloBody("run", sN)), l0 = quiet(() => luzBody("run", sL)), a = n0.at.T([39, -320]), b = l0.at.T([-40, -360]), P = [lerp(a[0], b[0], 0.44) + 0.03 * k * Math.sin(TAU * phase), lerp(a[1], b[1], 0.35) + 0.36 * k + 0.05 * k * Math.sin(TAU * 2 * phase)];
   const N = niloBody("run", { ...sN, far: { pose: "held", grip: P, bend: 1, side: 1, fit: 1.04, elbow: undefined, l: [0.6, 0.56], ...nilo.far } }), L = luzBody("run", { ...sL, near: { pose: "holdHand", grip: P, bend: -1, side: -1, fit: 1.03, elbow: undefined, ...luz.near } });
   return { luz: L, nilo: N, at: { meet: P }, svg: (h1 = HV, h2 = HV) => plain(N, h2) + plain(L, h1) };
 }
@@ -433,7 +462,7 @@ const REL_N = 0.94;
 // draw: under (children's bodies + heads, over HER skirt), then the grown-up's arms, i.e. svg(..) before K2's hands
 export function hugIn({ luz, nilo, around, u = 1, t = 0 }) {
   const e = ease(u), sq = 0.6 * Math.sin(TAU * t / 2.6) * e, sL = { ...luz, x: luz.x - (1 - e) * 0.8 * luz.k, lean: (luz.lean ?? 0) + lerp(2, 9, e) + sq, sh: 0.5 * e, t }, sN = { ...nilo, x: nilo.x + (1 - e) * 0.8 * nilo.k, lean: (nilo.lean ?? 0) - lerp(2, 9, e) - sq, sh: 0.5 * e, t }, R = around?.right ?? [luz.x + 0.9 * luz.k, luz.y - 2.7 * luz.k], Lf = around?.left ?? [nilo.x - 0.9 * nilo.k, nilo.y - 2.4 * nilo.k], z = (g, b) => [lerp(b[0], g[0], e), lerp(b[1], g[1], e)];
-  const l0 = luzBody("stand", sL), n0 = niloBody("standSide", sN), a = l0.at.T([110, -330]), b = n0.at.T([-112, -300]);
+  const l0 = quiet(() => luzBody("stand", sL)), n0 = quiet(() => niloBody("standSide", sN)), a = l0.at.T([110, -330]), b = n0.at.T([-112, -300]);
   const L = luzBody("stand", { ...sL, near: { pose: "onShoulder", grip: z(R, a), bend: 1, side: 1, l: [0.78, 0.7], ...luz.near }, far: { pose: "onShoulder", grip: z([R[0] + 0.12 * luz.k, R[1] - 0.45 * luz.k], [a[0], a[1] - 0.3 * luz.k]), bend: 1, side: 1, layer: "back", ...luz.far } });
   const N = niloBody("standSide", { ...sN, near: { pose: "onShoulder", grip: z([Lf[0] - 0.1 * nilo.k, Lf[1] - 0.35 * nilo.k], [b[0], b[1] - 0.3 * nilo.k]), bend: -1, side: -1, layer: "back", ...nilo.near }, far: { pose: "onShoulder", grip: z(Lf, b), bend: -1, side: -1, layer: "front", ...nilo.far } });
   return { luz: L, nilo: N, at: { left: Lf, right: R }, svg: (h1 = HV, h2 = HV) => plain(L, h1) + plain(N, h2) };
