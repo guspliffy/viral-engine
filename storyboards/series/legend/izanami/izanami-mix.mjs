@@ -109,8 +109,10 @@ const byId = {}; for (const c of SFXC) (byId[c.id] ??= []).push(c.t.toFixed(2));
 console.log(`\nMUSIC CUES: ${MUSC.length}`); for (const m of MUSC) console.log("  " + m.join(" | "));
 // onsets of the sharp sounds: first 4 ms RMS step in +-0.1 s of the cue vs the cue (frames at 30 fps)
 const onset = (x, t) => { const w = Math.round(.004 * SR), a = Math.max(w, Math.round((t - .1) * SR)), b = Math.round((t + .1) * SR), e = [], is = []; for (let i = a - w; i < b; i += w) { let s = 0; for (let k = 0; k < w; k++) s += x[i + k] ** 2; e.push(Math.sqrt(s / w)); is.push(i); } const pk = Math.max(...e); for (let j = 1; j < e.length; j++) if (e[j] > 1.6 * e[j - 1] && e[j] > .15 * pk && e[j] > 1e-5) return is[j] / SR; return NaN; };
+const onsetPk = (x, t) => { const w = Math.round(.004 * SR), a = Math.max(0, Math.round((t - .1) * SR)), n = Math.floor(.2 * SR / w); let prev = 0, best = -1, bj = 0; for (let j = 0; j < n; j++) { let s = 0; for (let k = 0; k < w; k++) s += x[a + j * w + k] ** 2; const e = Math.sqrt(s / w); if (j && e - prev > best) { best = e - prev; bj = j; } prev = e; } return (a + bj * w) / SR; };   // the steepest rise of the 4 ms envelope
 const sharp = SFXC.filter((c) => ["iz-combsnap", "iz-knuckle", "iz-barestep", "iz-stonethud", "iz-strike", "iz-grapeburst", "iz-hairrip"].includes(c.id) && !SFXC.some((o) => o !== c && Math.abs(o.t - c.t) < .15 && o.id !== c.id));
-const dts = sharp.map((c) => (onset(ds, c.t) - c.t) * 30).filter((v) => !isNaN(v));
+const dts = sharp.map((c) => (onsetPk(ds, c.t) - c.t) * 30).filter((v) => !isNaN(v));
+sharp.forEach((c, i) => { const d = (onsetPk(ds, c.t) - c.t) * 30; if (Math.abs(d) > 2) console.log("  onset off:", c.id, c.t, d.toFixed(1), "f"); });
 console.log(`\nONSETS vs cues (sharp sounds, +-2 f): n=${dts.length} worst ${Math.max(0, ...dts.map(Math.abs)).toFixed(2)} f ${dts.filter((d) => Math.abs(d) > 2).length ? "FAIL at " + dts.filter((d) => Math.abs(d) > 2).length : "ok"}`);
 console.log("\nVOICE margin over everything else, 300-4000 Hz (rule: >= 6 dB):");
 let worst = 99; for (const id of ORDER) { worst = Math.min(worst, M[id]); console.log(`  ${id} ${TJ.lines[id].who} ${V[id].at.toFixed(2)}-${V[id].end.toFixed(2)}  margin ${M[id].toFixed(1)} dB  duck ${depth[id].toFixed(1)} dB ${M[id] < 6 ? "FAIL" : ""}`); }

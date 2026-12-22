@@ -212,6 +212,7 @@ def lib(i):
         _cache[i] = out
     return _cache[i]
 MISSING = set()
+HITS = {"iz-combsnap", "iz-knuckle", "iz-barestep", "iz-stonethud", "iz-strike", "iz-grapeburst", "iz-hairrip", "iz-claw-tap", "iz-woodtick"}
 def pick(i, k=None):
     L = lib(i)
     if not L: MISSING.add(i); return None
@@ -225,6 +226,8 @@ def sfx(i, t, g=1.0, k=None, pan=0.0, rate=1.0, dur=None, lp=None, hp=None, fin=
     if rate != 1.0: x = res(x, rate)
     if dur is not None: x = x[:int(dur * SR)]
     if lp or hp: x = fft_filter(x, hp, lp)
+    if i in HITS:   # a sharp sound lands its first hit (25 % of the peak) on the cue, not its lead-in
+        h = int(np.argmax(np.abs(x) > .25 * np.abs(x).max())); h = max(0, h - int(.002 * SR)); x = x[h:]; ln = h / SR
     x = x.copy(); n = len(x); fi = min(int(fin * SR), n); fo = min(int(fout * SR), n)
     x[:fi] *= np.linspace(0, 1, fi); x[n - fo:] *= np.linspace(1, 0, fo)
     th = (pan + 1) * np.pi / 4; add(SL, x, t, g * np.cos(th)); add(SRr, x, t, g * np.sin(th))
