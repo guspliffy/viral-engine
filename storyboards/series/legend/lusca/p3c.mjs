@@ -135,11 +135,11 @@ function rope30(c, t, A, P) {
     front += ropeSvg([a.start, [a.start[0] + Math.sin(sw) * len, a.start[1] + Math.cos(sw) * len]], "cutEnd", t, { k, w, seed: 5 });
     const jump = 1 - (1 - clamp(d / 0.15)) ** 2, B = b.start;
     if (d < 0.17) { const e = [lerp(q[0], B[0] - 50, jump), lerp(q[1], B[1] + 92, jump) - 40 * Math.sin(Math.PI * jump)], m = [lerp(e[0], B[0], 0.5) - 10 * jump, lerp(e[1], B[1], 0.5) + 60 * Math.sin(Math.PI * jump)]; front += ropeSvg([B, m, e], "slack", t, { k, w, sway: 0 }); }
-    else {   // the end drops on the water beside his knee (a ring) and the current draws it away over the surface, thinner and thinner, into the black
+    else {   // the end drops on the water beside his knee (a ring) and the current draws it away over the surface, thinner and thinner, toward the hole: the last bit passes behind his sleeve, so no end stands in the open
       const ey = c.pt([LP.HOLE.r + 20, 0, 0])[1] + 45, dn = sm((d - 0.17) / 0.13), W = [528, c.S.wl(528) - 22], e = [lerp(B[0] - 50, W[0], dn), lerp(B[1] + 92, W[1], dn)], run = sm((d - 0.28) / 0.45), F = LU.M.foam;
       front += ropeSvg([B, [lerp(B[0], e[0], 0.42) - 4, lerp(B[1], e[1], 0.62)], e], "slack", t, { k, w, sway: 0 });
       if (dn > 0.95) front += [1, 1.7].map((r, i) => `<ellipse cx="${W[0]}" cy="${(W[1] + 3).toFixed(1)}" rx="${(26 * r * (1 + 0.06 * Math.sin(5 * t + i))).toFixed(1)}" ry="${(7 * r).toFixed(1)}" fill="none" stroke="${F}" stroke-width="${3 - i}" opacity="${0.9 - 0.35 * i}"/>`).join("");
-      if (run > 0) back += farRope([W, [468, W[1] - 48], [408, W[1] - 142], [362, 1160], [328, 1045], [306, 965], [292, 915], [282, ey - 55]], run, w, 0.022 * k, t, ey);
+      if (run > 0) back += farRope([W, [456, W[1] - 44], [430, W[1] - 128], [452, 1205], [515, 1118], [595, 1040], [690, 985]], run, w, 0.022 * k, t, ey);
     }
   }
   return { back, line: front, loops: a.front + b.front };
