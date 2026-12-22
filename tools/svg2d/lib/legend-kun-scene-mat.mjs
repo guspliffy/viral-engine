@@ -94,6 +94,18 @@ export function overShoulder(s, t) {
   const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + lit(H2.back + b2.back + b2.front + H2.front, { dir: 1, sh: 40, ink: 9 }) + b2.handsUnder + lit(H1.back + b1.back + b1.front + H1.front, { dir: 1, sh: 60, amt: 1.5, ink: 10, rim: 0 }) + N.svg + b2.hands + R.front + R.light;
   return { svg: shell(s, body), q, R };
 }
+// shot 18: at the shelf, right after the walk: Mama bent forward under it, her face to us, the girl on tiptoe close behind her; the open tin and the cloth with its three loops beside them
+const CAMSH = { C: [350, 90, 166], yaw: -90, pitch: 0, F: 840, cx: 690, cy: 395 };
+export function faceShelf(s, t) {
+  const R = KR.room("LAMP", t, { over: { ...CAMSH, ...s.cam }, tin: "hand", ...s.room }), k = s.k ?? 430, x = s.x ?? 350, y = s.y ?? 2730, L = { dir: 1, ...s.lit };
+  const b1 = mamaBody("bent", { x, y, k, t, seed: 2, phase: 0, skinGrey: 0.8, nails: 0.7, ...s.mama }), H1 = kunHead({ ...b1.at.headAt, bodyYaw: 40, expr: "frightened", t, seed: 2, hair: { mode: "side", len: 2.4 }, ...s.mh });
+  const N = neckHold(s.mode ?? "press", { nape: H1.at.nape, k: k * 0.8, t, bent: 1, dy: 0.02, ...s.hold }), g = { x: x - 0.86 * k, y: y - 0.2 * k, k, ...s.girl };
+  const b2 = girlBody("tiptoe", { t, seed: 1, phase: 0, far: { ...N.arm, l: [0.85, 0.78] }, ...g }), H2 = girlHead({ ...b2.at.headAt, expr: "uneasy", t, seed: 1, ...s.gh });
+  const T = R.at("tin"), tk = T.s, tin = KX.tin({ x: T.x, y: T.y + 5 * tk, k: tk * 1.1, tilt: 0.2, open: 1 }), e = R.at([KP.TIN[0] + 6, KP.SHELF.d, KP.SHELF.h]), cl = KX.cloth({ x: e.x, y: e.y + 6 * e.s, k: e.s, unfold: 1, ang: 0 });
+  const girl = lit(H2.back + b2.back + b2.front + H2.front, { ...L, sh: 26 }), hold = lit(H1.back, { ...L, sh: 40, ink: 8 }) + lit(b2.handsUnder + b2.hands, { ...L, sh: 14 }), mama = lit(b1.back + b1.front + H1.front, { ...L, sh: 40, ink: 8 });
+  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + tin.svg + cl.svg + girl + hold + mama + N.svg + b1.hands + R.front + R.light;
+  return { svg: shell(s, body), q: { b1, H1, b2, H2, N }, R };
+}
 // shot 32: Mama over the child's crown; Papa's light runs through the cane and over her
 export function faceLast(s, t) {
   const R = KR.room("FACE", t, { bare: true, over: s.cam ?? {}, lamp: 0.85, lantern: s.lantern ?? 0, lanternSwing: s.swing, ...s.room }), m = { x: 520, y: 1120, k: 540, t, seed: 2, ...s.mama };
@@ -113,7 +125,7 @@ export function neck(s, t) {
   if (s.warm > 0) { const id = KU.uid("g"); body += `<linearGradient id="${id}" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${E.flame}" stop-opacity="${r1(0.55 * s.warm * 100) / 100}"/><stop offset=".55" stop-color="${E.halo}" stop-opacity="${r1(0.2 * s.warm * 100) / 100}"/><stop offset="1" stop-color="${E.halo}" stop-opacity="0"/></linearGradient><rect width="1080" height="1920" fill="url(#${id})" style="mix-blend-mode:screen"/>`; }
   return { svg: shell(s, body), q: N };
 }
-const FR = { lampTwo, faceMama, overShoulder, faceLast, neck };
+const FR = { lampTwo, faceMama, overShoulder, faceShelf, faceLast, neck };
 export const frame = (s, t) => { const f = FR[s.fr]; if (!f) throw new Error(`kun scene-mat: no framing "${s.fr}" (have ${Object.keys(FR).join(", ")})`); return f(s, t).svg; };
 export const full = (s, t) => FR[s.fr](s, t);
 
@@ -220,10 +232,12 @@ const S = {
       girl: { x: B ? 92 : 200, y: 940, k: B ? 316 : 340, lean: 3 + 0.5 * Math.sin(t * 9) * 0.3 }, gh: { yaw: 38, roll: -6, expr: B ? ex(t, [[43.9, "strain"], [44.9, "tearful", 0.3]]) : "strain", look: [0.8, 0.3], blink: blinks(t, 5) } };
   },
   18(t) {
-    const op = seg(t, 52.26, 52.4), cry = seg(t, 52.43, 52.6), fl = go(t, 52.5, 52.68, 0.1), m = (tt) => ({ roll: tk(tt, [[52.1, -4], [52.4, -4], [52.75, 6], [53.7, 3]]) });
-    return { fr: "faceMama", push: 1 + 0.04 * seg(t, 52.1, 53.7), at: [600, 900], mode: "press", hold: { out: 0.34, bent: 1, tremble: 1.2 },
-      shadow: FSH, mama: { x: 640, y: 1140, k: 540, skinGrey: 0.7, sh: 0.5 * cry, lean: -2 * cry }, mh: { yaw: tk(t, [[52.1, 4], [52.6, 16]]), ...rl(m, t), pitch: -5 * cry, expr: { name: "frightened", open: lerp(1.0, 1.36, cry), mo: 0.02 + 0.055 * op + 0.05 * cry * (0.75 + 0.25 * Math.sin(t * 21)), mr: 0.75, mw: 0.6, ms: -0.2, my: 0.012 * cry }, turn: 0.6, grey: lerp(0.75, 0.95, seg(t, 52.3, 53.6)), look: [tk(t, [[52.1, -0.7], [52.5, -0.3], [52.62, 0.1]]), 0.1 + 0.3 * cry], tremble: cry, blink: 0, past: pastOf(m, 540), hair: { mode: "side", len: 2.6 } }, throat: cry,
-      girl: { x: 196 - 26 * fl, y: 970, k: 360, lean: 2 - 7 * fl, sh: 0.7 * fl }, gh: { yaw: 36, roll: -6 - 7 * fl, expr: ex(t, [[52.1, "uneasy"], [52.48, "fear", 0.13]]), look: [0.9, 0.1], blink: Math.sin(Math.PI * clamp((t - 52.48) / 0.2)) } };
+    // she wants to answer: one short breath in, and it is the baby that cries; she bites it back, the jaw locks. The girl has asked: lips shut, eyes on her mother
+    const inn = seg(t, 52.2, 52.38) * (1 - seg(t, 52.5, 52.66)), jaw = seg(t, 52.5, 52.72), fl = go(t, 52.5, 52.68, 0.1), m = (tt) => ({ roll: tk(tt, [[52.1, -4], [52.4, -6], [52.75, 5], [53.7, 2]]) });
+    return { fr: "faceShelf", push: 1 + 0.04 * seg(t, 52.1, 53.7), at: [680, 940], mode: "press", hold: { out: 0.34, tremble: 0.6 + 0.8 * jaw },
+      mama: { sh: 0.55 * inn + 0.35 * jaw, lean: -9 - 1.5 * inn, far: { wrist: [985, 660], pose: "close", ang: -80, l: [0.85, 0.8] } },
+      mh: { yaw: tk(t, [[52.1, 2], [52.7, 14]]), ...rl(m, t), pitch: -4 * inn + 3 * jaw, expr: { name: "frightened", open: 1.0 + 0.16 * inn + 0.3 * jaw, mo: 0.012 + 0.05 * inn - 0.012 * jaw, mr: 0.3 * (1 - jaw), mw: 0.62 + 0.2 * jaw, ms: -0.2 - 0.1 * jaw, press: jaw, my: 0.004 * jaw * Math.sin(t * 9 * 6.283) }, turn: 0.6, grey: lerp(0.75, 0.95, seg(t, 52.3, 53.6)), look: [tk(t, [[52.1, -0.8], [52.46, -0.8], [52.62, 0.05], [53.15, 0.05], [53.3, -0.75]]), 0.1 + 0.25 * jaw * (1 - seg(t, 53.15, 53.3))], tremble: jaw, blink: 0, past: pastOf(m, 430) },
+      girl: { lean: -13 - 3 * fl, sh: 0.7 * fl }, gh: { yaw: 40, roll: -7 - 5 * fl, expr: ex(t, [[52.1, "uneasy"], [52.48, "held", 0.13]]), look: [0.9, -0.3], blink: Math.sin(Math.PI * clamp((t - 52.48) / 0.2)) } };
   },
   29(t) {
     const u = t < 77.72 ? lerp(0, 0.45, clamp((t - 77.3) / 0.42)) : t < 78.08 ? lerp(0.45, 0.72, clamp((t - 77.72) / 0.36)) : lerp(0.72, 1, clamp((t - 78.08) / 0.16)), heal = seg(t, 78.12, 78.55);
