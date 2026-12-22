@@ -57,7 +57,7 @@ const puff = (who, o) => { if (o.u > 0 && o.u < 1) AIR.add(who); return B.cloud(
 function momBed([x, y, k], t, o = {}) {
   const per = 3.2, phase = o.phase ?? 0, e = B.exhale(t, { period: per, phase }), b = BD.momBody(o.turn !== undefined ? "turnOver" : "lie", { head: [x, y], k, flip: true, t, seed: 3, light: -1, breath: 1 - e, ...(o.turn !== undefined ? { u: o.turn } : {}) });
   const h = momHead({ ...b.at.headAt, expr: "asleep", t, seed: 3, light: -1 }), m = h.at.mouth;
-  return { back: h.back + b.back + b.front + h.front + b.handsUnder + b.hands, air: breath("mom", { t, x: m[0], y: m[1], dir: -70, size: k * 1.75, period: per, phase, seed: 7 }), lung: 1 - e };
+  return { back: h.back + b.back + b.front + h.front + b.handsUnder + b.hands, air: o.air === false ? "" : breath("mom", { t, x: m[0], y: m[1], dir: -70, size: k * 1.75, period: per, phase, seed: 7 }), lung: 1 - e };
 }
 
 // =====================================================================================================================================
@@ -78,7 +78,7 @@ S[12] = (t, x) => {
   const sh = [G.head[0] + 0.12 * G.k, G.head[1] + 1.1 * G.k], n0 = [660, 1700];
   const d = dad("awakeBust", { ...D, t, seed: 5, light: -1, yaw: tk(s, [[0, -58], [0.5, -54], [2.4, -60]]), pitch: tk(s, [[0, 6], [0.4, 1], [0.95, 9], [1.9, 7], [2.5, 5], [x.d, 7]]) + 2.2 * lau * slow(s, 2.6), roll: tk(s, [[0, 0], [0.4, 3], [1.0, -5], [2.2, -2], [x.d, -4]]),
     expr: ex(s, [[0, "know"], [0.36, { name: "soft", open: 0.35, low: 0.4 }, 0.12], [0.66, "laugh", 0.25], [2.1, "love", 0.4]]), look: tk(s, [[0, [-0.6, 0.35]], [x.d, [-0.55, 0.45]]]), blink: Math.max(bump(s, 0.34, 0.36), s > 1 ? blinkAt(t, 5) : 0), talk: say + 0.12 * lau * clamp(slow(s, 2.6)), near: { grip: mixV(n0, sh, up), pose: "flat", ang: lerp(120, 178, up) } });
-  const m = (q) => g.h.at.mouth[q], burst = puff("girl", { x: 392, y: 1062, dir: -12, u: (s - 0.14) / 1.5, size: 640, seed: 4 });   // between the two: it breaks on his face and goes on behind his head
+  const m = (q) => g.h.at.mouth[q], burst = puff("girl", { x: 372, y: 1062, dir: -48, u: (s - 0.14) / 1.5, size: 400, seed: 4 });   // it stays between the two and thins out: never round his head, or it reads as his
   const air = breath("girl", { t, x: m(0), y: m(1), dir: -20, size: 235, period: 1.7, phase: x.t0 + 1.55, from: x.t0 + 1.5, to: x.t1 - 0.2, seed: 9 });
   return near({ t, z: lerp(1.03, 1.1, ease(x.u)), at: [520, 1000], mom: { phase: x.t0 + 0.5 }, dad: d.back + d.front, girl: g.svg, under: burst, hands: d.handsUnder + d.hands, over: air });
 };
@@ -184,7 +184,7 @@ S[18] = (t, x) => {
   const s = x.s, me = W(x, "L17", 5), go_ = W(x, "L17", 7), G = V("CANDLE", "girl"), [gx, gy] = G.head;
   const hist = (q) => { const v = q - x.t0; return { droll: tk(v, [[0, 3], [me - 0.2, 4], [me + 0.2, -3], [go_, -4], [go_ + 0.5, 5], [x.d, 7]]), dyaw: tk(v, [[0, -18], [me - 0.25, -18], [me + 0.05, 6]]), lean: tk(v, [[0, -2], [me, 0], [x.d, 2]]) }; };
   const h1 = [gx - 34, gy + 330], h2 = [gx + 74, gy + 336], sob = seg(s, go_ + 0.35, go_ + 0.6);
-  return candle({ t, z: lerp(1.35, 1.44, ease(x.u)), at: [430, 985], dx: -62, mom: { phase: x.t0 + 0.9, turn: 1 }, room: { candle: 0.26, night: 1 },
+  return candle({ t, z: lerp(1.35, 1.44, ease(x.u)), at: [430, 985], dx: -62, mom: { phase: x.t0 + 0.9, turn: 1, air: false }, room: { candle: 0.26, night: 1 },
     dad: { yaw: -40, pitch: tk(s, [[0, 11], [me, 9], [go_ + 0.5, 13]]), roll: tk(s, [[0, -5], [me, -7], [x.d, -10]]), expr: ex(s, [[0, "soft"], [me, "listen", 0.4], [go_ + 0.2, { name: "sad", curve: 0.25 }, 0.5]]), look: [-0.55, 0.55], blink: blinkAt(t, 5), near: { grey: 0.34 }, far: { hide: true } },
     girl: { st: { lean: hist(t).lean, sh: 0.25 + 0.35 * sob, breath: 1 + 0.6 * sob * slow(s, 2.4), near: { wrist: h1, pose: "rest", ang: 38, touch: { id: "girl" } }, far: { wrist: h2, pose: "rest", ang: 142, touch: { id: "girl" } } },
       head: { hist, yaw: 32, pitch: tk(s, [[0, 20], [me - 0.2, 18], [me + 0.1, -4], [x.d, -8]]) - 2 * sob * slow(s, 2.4), expr: ex(s, [[0, "ashamed"], [me - 0.1, "begging", 0.3], [go_ - 0.05, "breaks", 0.35]]), look: tk(s, [[0, [-0.1, 0.9]], [me - 0.25, [-0.1, 0.9]], [me - 0.1, [0.6, -0.6]], [x.d, [0.6, -0.65]]]), tears: tk(s, [[0.3, 0.1], [me, 0.3], [go_ + 0.1, 0.4], [x.d, 1]]), talk: x.talk("L17", t), blink: s < me ? blinkAt(t, 1) : bump(s, go_ + 0.5, 0.25) } },

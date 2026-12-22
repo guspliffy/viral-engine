@@ -59,13 +59,13 @@ function walkerFar(s, R, o) {   // he kneels in the snow light and gropes for th
   const w = person("walker", "kneelReach", { ...K, head: [K.head[0] + (o.dx ?? 0), K.head[1] + (o.dy ?? 0)], flip: true, t: s, seed: 5, u: 1, light: -1, near: { grip: l2([bx + 70, by - 62], g, o.u), pose: "flat" } }, { expr: "urgent", talk: o.talk ?? 0, look: [-.4, .5] });
   return R.shadowUnder(K.head[0] + 40 + (o.dx ?? 0), by + 6, 190, {}) + (o.bell === false ? "" : JX.bell({ x: bx, y: by, k: 92, stand: !(o.ring > 0), ...(o.ring > 0 ? { x: g[0], y: g[1] - 26, ring: o.ring < 1 ? o.ring : null } : {}) }).svg) + w.svg;
 }
-const SCARED = { name: "terror", open: 1.56, bi: .105, bo: -.012, kn: .03, iris: .74 };
+const SCARED = { name: "terror", open: 1.74, bi: .15, bo: -.02, kn: .05, iris: .6, bl: .22 };
 function shot1(t, x) {
   const s = x.s, nos = clamp(.55 + .45 * sm(0, .12, s) - .5 * sm(.95, 1.25, s) + .5 * sm(1.4, 1.6, s));
-  const suck = jerk(s, [[0, .12], [.35, 1], [.9, .15], [1.6, 1]], 4), [tx, ty] = shake(s, 2.4), tk = x.talk("L01", t);
+  const suck = jerk(s, [[0, 1], [.9, .15], [1.6, 1]], 4), [tx, ty] = shake(s, 2.4), tk = x.talk("L01", t);
   const r = POST({ t: s, z: lerp(1, 1.055, sm(0, x.d, s)), c: [420, 900], hall: { door: 1 },
     dad: { state: "asleep", nostril: nos, sniff: suck, slit: lerp(-.6, .5, sm(.2, 2.4, s)), paper: { state: "sucked", u: suck }, pitch: 12, neckTo: [470, 612 + 5 * suck] },
-    girl: { sh: 1, breath: 0, seed: 2 }, girlHead: { dx: tx, dy: ty, expr: SCARED, hold: 1, strain: .4 + .5 * s / x.d, look: [lerp(.1, .35, sm(0, .3, s)), lerp(-.55, -1, sm(0, .25, s))], tears: .12 + .8 * sm(.5, 2.6, s), blink: 0 },
+    girl: { sh: 1, breath: 0, seed: 2 }, girlHead: { dx: tx, dy: ty, expr: SCARED, hold: 1, strain: .4 + .5 * s / x.d, look: [lerp(.1, .35, sm(0, .3, s)), lerp(-.55, -1, sm(0, .25, s))], pale: .35, tears: .4 + .55 * sm(.5, 2.6, s), blink: 0 },
     behind: (R) => walkerFar(s, R, { u: sm(.1, .9, s) * .72 - .3 * sm(1.0, 1.25, s) + .5 * sm(1.7, 2.6, s), talk: tk }),
     air: () => air("walker", { t: s, x: 762, y: 1324, dir: 190, size: 58, period: 2.2, phase: -.35, seed: 4, words: x.LINE.L01.abs.map((w) => [w[1] - x.t0, w[2] - x.t0]) }) });
   return r.svg;

@@ -120,7 +120,7 @@ S[25] = (t, x) => {
 // =====================================================================================================================================
 // 26, 29: JUMP. We only ever see him landed
 // =====================================================================================================================================
-const PLACE = [{ head: [212, 1062], k: 150, floor: 1246 }, { head: [292, 1120], k: 240, floor: 1420 }, { head: [650, 850], k: 325, floor: 1300 }];
+const PLACE = [{ head: [212, 1062], k: 150, floor: 1246 }, { head: [292, 1120], k: 240, floor: 1420 }, { head: [650, 850], k: 325, floor: 1410 }];
 function jump(st) {
   const { t } = st, R = JH.hall("JUMP", t, { door: 0, candle: 0.12, jump: st.dark ?? 0, breath: st.mb ?? 0 }), m = V("JUMP", "mom"), d = dad("land", { t, ...st.dad });
   const Mo = who("mom", "lie", { ...m, t, breath: st.mb ?? 0 }, { expr: "asleep", blink: 1, pale: st.pale ?? 0 }), dh = st.dad;
@@ -199,7 +199,7 @@ S[32] = (t, x) => {
   const d = dad("post", { ...v, view: "side", t, u: sh, jaw: 1.1, look: [-0.8, 0.6], yaw: -50, breath: sn, nostril: sn, neckTo: [v.head[0] - 60 * jerk(s, [[0, 0], [0.32, 1]], 3), v.head[1] + 14 * sh] });
   const G = who("girl", "drop", { ...g, t, u, light: 1 }, { expr: ex(s, [[0, "calm"], [0.4, "brave", 0.1]]), hold: s > 0.3 ? 1 : 0, blink: s > 0.42 && s < 0.7 ? 1 : 0, look: s < 0.4 ? [0.4, -1] : [0.6, -0.6] }), gs = lit(G.svg, { dir: 1 });
   const at = [R.at("grip1") ?? [380, 1040]][0];
-  return shell({ z: 1 + 0.03 * ease(x.u), at: [470, 1050], dx: k[0], dy: k[1] }, R.back + R.shadowUnder(720, 1700, 420) + d.back + R.mid + (s < 0.5 ? gs : "") + d.front + d.handsUnder + d.hands + (s < 0.5 ? "" : gs) + JX.splinters({ x: at[0], y: at[1], k: 260, u: (s - 0.4) / 0.45, dir: 190, n: 9, seed: 5 }) + JX.splinters({ x: 470, y: 1090, k: 240, u: (s - 0.42) / 0.45, dir: -40, n: 6, seed: 8 }) + R.front + R.light);
+  return shell({ z: 1 + 0.03 * ease(x.u), at: [470, 1050], dx: k[0], dy: k[1] }, R.back + R.shadowUnder(720, 1700, 420) + d.back + R.mid + (s < 0.5 ? gs : "") + d.front + d.handsUnder + d.hands + (s < 0.5 ? "" : `<g transform="translate(0 ${r1(420 * seg(u, 0.27, 0.42) * (1 - seg(u, 0.8, 0.9)))})">${gs}</g>`) + JX.splinters({ x: at[0], y: at[1], k: 260, u: (s - 0.4) / 0.45, dir: 190, n: 9, seed: 5 }) + JX.splinters({ x: 470, y: 1090, k: 240, u: (s - 0.42) / 0.45, dir: -40, n: 6, seed: 8 }) + R.front + R.light);
 };
 
 // =====================================================================================================================================
@@ -242,18 +242,18 @@ S[35] = (t, x) => {
 const roundOf = (a) => ({ x: a.adult.crown[0] + 6, y: (a.adult.crown[1] + a.adult.chin[1]) / 2, rx: 128, ry: 150 });   // Mom's face
 const BEHIND = { head: [800, 585], k: 250, hang: { W: [-1.68, 1.12], EL: [-1.28, 0.98] } };
 S[36] = (t, x) => {
-  const s = x.s, st = 1 - seg(s, 2.25, 2.6);
+  const s = x.s, st = 1 - seg(s, 2.25, 2.6), v0 = x.word("L25", 0) - x.t0, v1 = x.voEnd("L25") - x.t0;   // while Mom speaks the girl holds her breath: the only words in the cold without a cloud
   return mouth({ t, adult: "mom", u: 0, z: 1.1 + 0.05 * ease(x.u), at: [470, 1180], stroke: st,
-    momHead: { expr: ex(s, [[0, "soft"], [0.25, "tender", 0.3]]), talk: x.talk("L25", t), look: [-0.7, 0.4], nod: 0 }, girlHead: { expr: ex(s, [[0, "worry"], [1.25, "love", 0.3], [2.1, "begging", 0.3]]), look: [0.7, -0.6], tears: 0.55 + 0.3 * x.u },
+    momHead: { expr: ex(s, [[0, "soft"], [0.25, "tender", 0.3]]), talk: x.talk("L25", t), look: [-0.7, 0.4], nod: 0 }, girlHead: { expr: ex(s, [[0, "worry"], [1.25, "love", 0.3], [2.1, "begging", 0.3]]), look: [0.7, -0.6], tears: 0.55 + 0.3 * x.u, hold: 0.55 * seg(s, v0 - 0.05, v0 + 0.2) * (1 - seg(s, v1, v1 + 0.08)) },
     behind: { ...BEHIND, free: 2, yaw: -22, look: [-0.6, 0.8] },
-    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 14, y: a.girlMouth[1], dir: -84, size: 190, period: 1.35, phase: -0.2, seed: 3 }, roundOf(a)) });
+    air: (a) => [[-0.75, 3], [v1 + 0.02, 6]].map(([b, seed]) => one1("girl", { x: a.girlMouth[0], y: a.girlMouth[1], dir: b < 0 ? -128 : -98, u: (s - b) / 1.2, size: b < 0 ? 190 : 165, seed })).join("") });
 };
 S[37] = (t, x) => {
   const s = x.s, w = (n) => x.word("L26", n) - x.t0, dn = w(1), u = tk(s, [[dn - 0.28, 0], [dn + 0.02, 1]]), sk = clamp((s - dn - 0.1) / 0.95), lo = jerk(s, [[0, 0.82], [2.6, 1]], 3);
   return mouth({ t, adult: "mom", u, z: 1 + 0.07 * (1 - ease(x.u)), at: [500, 1140],
     momHead: { expr: "soft", look: [-0.7, 0.4] }, girlHead: { expr: "begging", talk: x.talk("L26", t), shake: sk, look: [0.7, -0.6], tears: 0.7 + 0.3 * x.u },
     behind: { ...BEHIND, free: 2, loose: lo, yaw: jerk(s, [[0, -22], [2.55, -34]], 3), look: [-0.6, 0.8] },
-    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 14, y: a.girlMouth[1], dir: -84, size: 200, period: 1.5, phase: 1.08, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 14, y: a.girlMouth[1], dir: -128, size: 200, period: 1.5, phase: 1.08, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
 };
 
 export const HAS = Object.keys(S).map(Number);
