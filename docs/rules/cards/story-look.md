@@ -9,7 +9,7 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 **Steps**
 1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks, and with his pick gives the Sol go.
 2. **Same turn: Codex job 1, the monster** (crime: the criminal or central threat): one sheet (full figure, face
-   states, hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
+   states, simple mitten hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
    moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
 3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
