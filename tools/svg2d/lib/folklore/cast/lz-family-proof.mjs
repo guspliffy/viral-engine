@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import * as LZ from "../../legend-lz-look.mjs";
 import * as N from "./lz-nico.mjs";
+import * as GM from "./lz-gma.mjs";
 const REF = "/home/user/viral-engine/storyboards/series/legend/lechuza-redo/design/ref/";
 const lab = (s, x, y, z = 20) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
 export async function sheet(name, W, Hh, body, o = {}) {
@@ -28,6 +29,17 @@ const SH = {
     C.forEach(([p, st, h], i) => { const x = 160 + (i % 5) * 310, y = 540 + Math.floor(i / 5) * 420, k = p === "hairBig" ? 220 : p === "pullUp" ? 95 : p === "crawlSide" ? 105 : 130, r = N.nico(p, { x: x + (p === "crawlSide" ? 100 : 0), y: y + (p === "pullUp" ? 110 : 0), k, t: .4, ...st }, h); s += r.svg + lab(`${p} ${kb(r.svg)}`, x - 130, y + 310); });
     s += N.foot({ x: 160 + 2 * 310, y: 540 + 2 * 420 + 60, h: 280, toes: 1 }).svg + N.foot({ x: 160 + 3 * 310, y: 540 + 2 * 420 + 60, h: 280, toes: 0 }).svg;
     await sheet("nico", 1560, 1700, s);
+  },
+  async gmaheads() {
+    LZ.resetIds(); LZ.mood("candle"); let s = ""; [0, 15, 30, 45, 62, 80, 110, 135, 160, 180].forEach((yaw, i) => { const h = GM.gmaHead({ x: 170 + (i % 6) * 235, y: 170 + Math.floor(i / 6) * 300, k: 240, yaw }); s += h.back + h.front + lab("yaw " + yaw, 60 + (i % 6) * 235, 315 + Math.floor(i / 6) * 300); });
+    Object.keys(GM.GMA_EXPR).forEach((e, i) => { const j = i + 10, h = GM.gmaHead({ x: 170 + (j % 6) * 235, y: 170 + Math.floor(j / 6) * 300, k: 240, yaw: i % 2 ? 28 : -10, expr: e, talk: e === "command" ? .9 : 0, t: .3 }); s += h.back + h.front + lab(e, 60 + (j % 6) * 235, 315 + Math.floor(j / 6) * 300); });
+    await sheet("gmaheads", 1420, 1210, s);
+  },
+  async gma() {
+    LZ.resetIds(); LZ.mood("threat"); const C = [["door", {}, { under: 1 }], ["throw", {}, {}], ["clamp", {}, { talk: .8 }], ["ear", {}, {}], ["backPair", {}, {}], ["pull", { u: .05 }, {}], ["pull", { u: 1 }, {}], ["tie", { u: .4 }, {}], ["tie", { u: 1 }, {}], ["rope", { view: "front" }, {}], ["unravel", { u: 0 }, {}], ["carry", {}, {}]];
+    let s = img("crop-I4-people.jpg", 0, 0, 420, 560) + GM.gma("rope", { x: 640, y: 130, k: 76, t: .3 }).svg + GM.gma("tiny", { x: 930, y: 130, k: 76, view: "front" }).svg + GM.gma("tiny", { x: 1130, y: 130, k: 76, view: "away" }).svg + GM.gma("tiny", { x: 1330, y: 130, k: 76, view: "back" }).svg;
+    C.forEach(([p, st, h], i) => { const x = 190 + (i % 4) * 380, y = 720 + Math.floor(i / 4) * 440, k = 130, r = GM.gma(p, { x, y, k, t: .4, legs: false, ...st }, h); s += r.svg + lab(`${p} ${kb(r.svg)}`, x - 170, y + 330); });
+    await sheet("gma", 1520, 2000, s, { bg: "#4a3c80" });
   },
 };
 export { SH, lab, img, kb };
