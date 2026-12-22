@@ -1,6 +1,7 @@
 // Sound mix for Black-Eyed Children: voices + score + sfx -> out/legend-black-eyed/mix.wav (1x, END 100.05 s). Pattern = jd-mix.mjs.
 //   node storyboards/series/legend/black-eyed/bek-mix.mjs [out/legend-black-eyed/mix.wav]      (run from the repo root)
 // Library sounds only, ffmpeg only. Voices levelled to the narrator's loudness (measured per line), then gain 1.0 + light per-line filters;
+// 22 Dec 2026 (Jonny on the Doppelganger: no old PotatoBrawl sounds): no thud, cushion-poof, put-down-glass, kenney latch or hero-hit; every sound starts at its attack (skip).
 // score 0.45 under speech (ducks to 0.64 x gap), ~0.7 in gaps; loudnorm I=-14 TP=-1.5; hard silence from cues.black (99.48).
 // Only ONE brass hit: hero-hit at 69.2. Other hits are low strings + timpani (wl-hit). From 74.7 only ONE breath (breath_one 88.75).
 import { readFileSync, mkdirSync } from "node:fs";
@@ -53,35 +54,35 @@ const build = (withVoice) => {
   const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5, skip = 0) => add(find(id, k), a, g, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${(b - a - fo).toFixed(2)}:d=${fo},${extra}`);
   // ---- sfx cues (timing.json cues: id -> [times])
   const R = {
-    palm_lands: (t) => one("thud", t, 0.35, 0.3, 0, "lowpass=f=900,", 0.1),
+    palm_lands: (t) => one("bus-wood", t, 0.52, 0.3, 0, "lowpass=f=1200,", 0.1),
     slam: (t) => one("door-slam", t, 0.9, 0.9, 0, "", 0.2),
-    bolt: (t, i) => one(i === 1 ? "vl-key-lock" : "ax-bolt", t, 0.7, 0.7, 0, "", 0.15),
+    bolt: (t, i) => one(i === 1 ? "vl-key-lock" : "ax-bolt", t, 0.8, 0.7, 0, "", 0.15, i === 1 ? 0 : 2.0),
     chain: (t, i) => one(i === 0 ? "wa-chain" : "kr-chain-wood", t, i === 0 ? 0.5 : 0.35, 1.0, 0, i === 0 ? "" : "asetrate=44100*1.15,aresample=44100,", 0.3),
-    clap_mouth: (t) => one("cushion-poof", t, 0.3, 0.12, 0, "highpass=f=400,", 0.04),
-    self_clap: (t) => one("cushion-poof", t, 0.3, 0.12, 0, "highpass=f=400,", 0.04),
-    knock_door: (t) => one("knock", t, 0.8, 0.35, 0, "", 0.1),
-    knock_window: (t) => one("put-down-glass", t, 0.6, 0.25, 0, "", 0.08),
-    back_handle: (t) => { for (let i = 0; i < 3; i++) one("latch-click", t + i * 0.13, 0.55, 0.15, i, "", 0.04); },
-    scream: (t, i) => { one("bs-shriek", t, i === 0 ? 0.2 : 0.2, i === 0 ? 1.8 : 1.2, 0, "", 0.3); one("yo-ice-creak", t, 0.15, 1.5, 0, "", 0.4); one("wl-hit", t, 0.3, 1.6, 0, "lowpass=f=900,", 0.7); },
+    clap_mouth: (t) => one("vl-cloth-throw", t, 0.25, 0.2, 2, "", 0.06, 0.03),
+    self_clap: (t) => one("vl-cloth-throw", t, 0.25, 0.2, 2, "", 0.06, 0.03),
+    knock_door: (t) => one("bs-knock", t, 0.75, 0.34, 1, "", 0.1),
+    knock_window: (t) => one("dr-knock", t, 1.4, 0.3, 0, "asetrate=44100*1.6,aresample=44100,highpass=f=700,", 0.05),
+    back_handle: (t) => { for (let i = 0; i < 3; i++) one("bs-latch", t + i * 0.13, 0.8, 0.12, 3, "", 0.04, 0.23); },
+    scream: (t, i) => { one("bs-shriek", t, i === 0 ? 0.2 : 0.2, i === 0 ? 1.8 : 1.2, 0, "", 0.3); one("yo-ice-creak", t, 0.15, 1.5, 0, "", 0.4); },
     handprints: (t) => one("yo-frost", t, 0.35, 0.35, 0, "", 0.1),
     footsteps_away: (t) => one("step-snow", t, 0.5, 0.5, 0, "", 0.15),
-    blanket_drops: (t) => one("cushion-poof", t, 0.5, 0.6, 0, "", 0.2),
-    chain_off: (t) => { one("kr-chain-wood", t, 0.6, 0.9, 0, "", 0.3); one("kenney/metal-latch", t + 0.1, 0.5, 0.3, 0, "", 0.1); },
-    door_opens: (t) => one("wood-door-creak", t, 0.25, 2.2, 0, "", 0.6),
+    blanket_drops: (t) => one("vl-cloth-throw", t, 0.6, 0.38, 3, "", 0.1),
+    chain_off: (t) => { one("kr-chain-wood", t, 0.6, 0.9, 0, "", 0.3); one("bs-latch", t + 0.1, 0.8, 0.13, 3, "", 0.04, 0.23); },
+    door_opens: (t) => one("wood-door-creak", t, 0.3, 1.4, 0, "", 0.4, 2.6),
     hand_closes: (t) => { one("yo-frost", t, 0.25, 1.0, 0, "", 0.3); one("yo-ice-creak", t, 0.2, 1.2, 0, "", 0.3); },
     boots_stop: (t) => { one("heavy-stair", t - 0.5, 0.7, 0.4, 0, "", 0.1); one("heavy-stair", t, 0.8, 0.4, 1, "", 0.1); },
-    hand_opens: (t) => one("thud", t, 0.3, 0.25, 0, "lowpass=f=700,", 0.1),
-    fall_back: (t) => one("thud", t, 0.65, 0.35, 0, "lowpass=f=900,", 0.12),
+    hand_opens: (t) => one("vl-cloth-throw", t, 0.4, 0.3, 2, "", 0.1),
+    fall_back: (t) => one("golem-attic-thud", t, 1.1, 0.45, 0, "lowpass=f=1200,", 0.12),
     ring: (t, i) => one("sd-ring", t, 0.7, i === 0 ? 1.25 : 1.35, 0, "", 0.04),   // an old bell phone; cut dead at pick_up (58.75)
-    pick_up: (t) => one("bs-latch", t, 0.5, 0.15, 0, "", 0.04),
+    pick_up: (t) => one("bs-latch", t, 0.8, 0.13, 3, "", 0.04, 0.23),
     sam_reaches: () => {},
-    door_wide: (t) => one("wood-door-creak", t, 0.3, 2.0, 0, "", 0.5),
-    lamps_out: (t) => { one("latch-click", t, 0.4, 0.15, 0, "", 0.04); one("thud", t + 0.04, 0.3, 0.25, 0, "lowpass=f=500,", 0.1); },
-    hand_in_hand: (t) => one("cushion-poof", t, 0.2, 0.12, 0, "highpass=f=400,", 0.04),
-    closet_shut: (t) => { one("wl-closet", t - 0.7, 0.45, 0.7, 0, "", 0.05, 3.1); one("latch-click", t, 0.6, 0.15, 0, "", 0.04); },
+    door_wide: (t) => one("wood-door-creak", t, 0.35, 1.4, 0, "", 0.4, 2.6),
+    lamps_out: (t) => { one("bb-torch", t, 0.9, 0.2, 0, "", 0.05); one("bus-thud", t + 0.04, 0.45, 0.4, 0, "lowpass=f=500,", 0.15); },
+    hand_in_hand: (t) => one("vl-cloth-throw", t, 0.2, 0.2, 2, "", 0.06, 0.03),
+    closet_shut: (t) => { one("wl-closet", t - 0.7, 0.45, 0.7, 0, "", 0.05, 3.1); one("bs-latch", t, 0.85, 0.13, 3, "", 0.04, 0.23); },
     squeeze: (t) => one("yo-frost", t, 0.2, 0.5, 0, "", 0.2),
     shadow_stops: (t) => one("ax-creak", t, 0.45, 0.6, 0, "lowpass=f=1800,", 0.15),
-    slats_shake: (t) => one("shutters", t, 0.25, 0.4, 0, "lowpass=f=2000,", 0.15),
+    slats_shake: (t) => one("shutters", t, 0.25, 0.45, 0, "lowpass=f=2000,", 0.1, 0.6),
     fingers_in: (t) => { for (let i = 0; i < 4; i++) one("tk-tik", t + i * 0.12, 0.3, 0.06, 0, "lowpass=f=3000,", 0.02); },
     white_hand: (t) => one("yo-frost", t, 0.4, 0.6, 0, "", 0.2),
     steps_away: (t) => { for (let i = 0; i < 6; i++) one("step-snow", t + i * 0.5, 0.4 * Math.pow(0.65, i), 0.5, i, "", 0.15); },
@@ -114,9 +115,9 @@ const build = (withVoice) => {
   M("cl-cello", 13.0, 21.8, 0.55, 0.4, 0.4, 0);                           // solo cello enters
   M(L, 13.0, 21.8, 0.3, 0.4, 0.4, 1, "", 8);
   M("cl-strings", 21.8, 24.7, 0.45, 0.4, 0.05, 0); M("st-build-pulse", 21.8, 24.7, 0.4, 0.6, 0.05, 0);   // build under the knocks
-  one("wl-hit", 24.78, 0.45, 2.0, 0, "lowpass=f=1200,", 0.8);              // hit on the scream
+  one("cl-hard", 24.78, 0.38, 2.0, 0, "lowpass=f=1200,", 0.8);              // hit on the scream
   M(L, 24.78, 26.8, 0.5, 0.1, 0.05, 0, "", 4);
-  one("wl-hit", 26.8, 0.4, 1.8, 0, "lowpass=f=1200,", 0.8);
+  one("cl-hard", 26.8, 0.32, 1.8, 1, "lowpass=f=1200,", 0.8);
   M(L, 26.8, 29.7, 0.4, 0.1, 0.5, 1, "", 10);
   M("dr-strings", 29.7, 35.1, 0.32, 0.8, 0.3, 0, "", 6);                  // quiet and warmer
   M("sm-open", 35.1, 44.0, 0.5, 0.2, 0.6, 0, "", 0); M(L, 35.1, 44.0, 0.3, 0.3, 0.6, 0, "", 12);   // music box over low strings
@@ -126,12 +127,12 @@ const build = (withVoice) => {
   M(L, 52.3, 52.7, HELD, 0.05, 0.05, 0, "", 14);
   M("st-build-pulse", 52.7, 65.9, 0.2, 0.5, 0.4, 1); M(L, 52.7, 65.9, 0.22, 0.5, 0.4, 0, "", 5);
   M(L, 65.9, 69.1, HELD, 0.4, 0.05, 0, "", 14);
-  one("hero-hit", 69.2, 0.8, 1.6, 0, "", 0.6);                             // THE brass hit: the door stands wide open
+  one("cl-turn", 69.2, 0.75, 1.8, 1, "", 0.7);                             // THE brass hit: the door stands wide open
   M("wl-chase", 69.9, 74.4, 0.1, 0.1, 0.1, 0);                           // driving string pulse for the run
   M(L, 74.7, 86.5, 0.15, 0.6, 0.6, 0, "", 7); M("st-build-pulse", 74.7, 86.5, 0.1, 1.0, 0.8, 0, "lowpass=f=900,", 2);   // closet: barely there, slow pulse
   M(L, 86.5, 92.1, HELD, 0.4, 0.4, 0, "", 14);                            // music out: held string only
   M("sm-open", 92.1, BLACK, 0.55, 0.3, 0.01, 0, "", 0);                    // the music box phrase again, slow, alone; stops dead
-  cueRows.push(["score", "see script", "hs-low-strings dr-strings cl-cello cl-strings st-build-pulse wl-note wl-hit hero-hit wl-chase sm-open", "0.1-0.7"]);
+  cueRows.push(["score", "see script", "hs-low-strings dr-strings cl-cello cl-strings st-build-pulse wl-note cl-hard cl-turn wl-chase sm-open", "0.1-0.7"]);
   return { ins, f, cueRows, voRows };
 };
 const render = (b, out) => {

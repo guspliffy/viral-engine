@@ -55,3 +55,9 @@ Time: lock 22:27 -> delivery ~04:30 Berlin (~6 h), over the 3-4 h target; usage 
 - Next fix: PR #526 (designers code the shots' movement themselves + one whole-film strip before the render). This film is the comparison: design +
   slices + check + fix cost ~$103 with separate slice builders, Kuntilanak ~$66 with the method of #526.
 - Tried and dropped: teaching the pop checks about cuts inside a shot. Measured on this board it removes 6 of 22 neck lines and 0 of 135 limb lines.
+
+## Sound swap, 22 Dec 2026 ~08:35 Berlin (picture unchanged)
+After Jonny's note on the Doppelganger ("old potatobrawl sounds"): six old game or cartoon sounds were in this mix too (thud, cushion-poof,
+put-down-glass, latch-click, kenney/metal-latch, hero-hit) plus the shared door knock. All are replaced with folklore recordings. Five sounds
+played only their quiet lead-in and were hardly heard (scream hit, first bolt, receiver, door creak, slats): they now start at their attack.
+Mix -15.0 LUFS, -1.6 dBTP, weakest voice L26 6.2 dB over the rest.
