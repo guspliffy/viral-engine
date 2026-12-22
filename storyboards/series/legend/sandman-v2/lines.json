@@ -1,0 +1,209 @@
+{
+ "_about": "The Sandman, new version (Germany; Hoffmann 1816), recipe A, 22 Dec 2026. N narrator, V the mother's voice (the Sandman borrows it; L26 = the same recording as L02), M Mina 9, E Emil 5. VoxCPM2, read only after Jonny's lock. Never write quiet, close, small or whisper in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "V": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young mother, normal speaking voice at full volume, warm, loving, a sunny morning",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, brave, protective",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of about five or six, normal speaking voice at full volume, trusting, clear",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Don't open your eyes. He takes them.",
+   "a warning, dark, steady, clear on the last three words"
+  ],
+  [
+   "L02",
+   "V",
+   "Good morning. You can open your eyes now.",
+   "warm, loving, a little sing-song"
+  ],
+  [
+   "L03",
+   "N",
+   "That isn't their mother. And the girl knows it.",
+   "dry, dark, short pause between"
+  ],
+  [
+   "L04",
+   "N",
+   "The German Sandman feeds eyes to his children. He gave them his own first.",
+   "slow turn on the second sentence"
+  ],
+  [
+   "L05",
+   "E",
+   "When is it morning?",
+   "sleepy, too loud"
+  ],
+  [
+   "L06",
+   "M",
+   "When the clock strikes seven. Eyes shut!",
+   "firm, afraid for him"
+  ],
+  [
+   "L07",
+   "N",
+   "He can only take them open.",
+   "steady warning"
+  ],
+  [
+   "L08",
+   "N",
+   "So he made it morning.",
+   "dark, almost amused"
+  ],
+  [
+   "L09",
+   "N",
+   "He even wiped the sand away.",
+   "tender, wrong"
+  ],
+  [
+   "L10",
+   "M",
+   "Five. Six.",
+   "counting happily, then a stop"
+  ],
+  [
+   "L11",
+   "M",
+   "Seven!",
+   "relieved, glad"
+  ],
+  [
+   "L12",
+   "E",
+   "Mama?",
+   "happy"
+  ],
+  [
+   "L13",
+   "E",
+   "Mina? Why is it still dark?",
+   "puzzled, trusting, not in pain"
+  ],
+  [
+   "L14",
+   "V",
+   "Now you, my darling.",
+   "just as warm as before"
+  ],
+  [
+   "L15",
+   "N",
+   "He only heard the clock he had broken. So she reached in.",
+   "tense"
+  ],
+  [
+   "L16",
+   "E",
+   "Mina? I can see a hand.",
+   "astonished"
+  ],
+  [
+   "L17",
+   "M",
+   "That's mine!",
+   "urgent, a first hope"
+  ],
+  [
+   "L18",
+   "E",
+   "It waved!",
+   "delighted"
+  ],
+  [
+   "L19",
+   "E",
+   "One side's dark!",
+   "excited"
+  ],
+  [
+   "L20",
+   "E",
+   "I can see you!",
+   "joy"
+  ],
+  [
+   "L21",
+   "M",
+   "Shut it!",
+   "sharp"
+  ],
+  [
+   "L22",
+   "E",
+   "That's not mine! Mine's still in there!",
+   "alarmed, loud"
+  ],
+  [
+   "L23",
+   "M",
+   "It has to be.",
+   "desperate"
+  ],
+  [
+   "L24",
+   "E",
+   "Mina, look! He's gone.",
+   "too cheerful"
+  ],
+  [
+   "L25",
+   "N",
+   "Then it got quiet.",
+   "calm"
+  ],
+  [
+   "L27",
+   "M",
+   "Don't, Emil.",
+   "low, tense"
+  ],
+  [
+   "L28",
+   "E",
+   "It's real. I can see the sun.",
+   "happy, sure"
+  ],
+  [
+   "L29",
+   "M",
+   "Emil. Your eyes are shut.",
+   "slowly frightened"
+  ],
+  [
+   "L30",
+   "E",
+   "I know.",
+   "calm"
+  ],
+  [
+   "L31",
+   "E",
+   "The birds are waking up.",
+   "curious, innocent"
+  ]
+ ]
+}
