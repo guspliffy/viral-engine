@@ -15,7 +15,7 @@
 //          the ONE foot move of shots 13 and 34 in MP.FOOTMOVE's framing (ground 1330): u 0..1 over about 2.0-2.6 s; stays alive (breath, toes) with t after u = 1. Order: set ground, climb().svg, grass in front.
 //          The still foot points RIGHT (its person is on the left, as in key-I8), the mover comes from the right with its toes to the left.
 //   shinHem(kind "tala" | "yellow" | "mateo" | "nanay", { at: [x, y], ang, half px, len px, ... }) -> { back, front } the cloth end alone.   skinOf(who) -> { f, s, l }
-//   Weight: a foot with shin + hem + anklet 20-26 KB, climb 45-50 KB. Pure functions of (t, numbers).
+//   Weight: a foot with shin + hem + anklet 20 KB (9 without anklet), climb 33-36 KB. Pure functions of (t, numbers).
 import * as MN from "../../legend-mnn-look.mjs";
 import * as MP from "../../legend-mnn-plan.mjs";
 import { logLeg } from "../../limbs.mjs";

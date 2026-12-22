@@ -85,7 +85,7 @@ function sheet(B, trail, o) {
   // bones, tips first gone
   const be = 1 - sm(.62, 1, burn);
   if (be > .03) for (let i = N - 1; i >= 0; i--) {
-    const n = Math.max(2, Math.round(12 * be)), C = B[i].slice(0, n + 1), f = 12 / n, w0 = [.05, .052, .046, .04, .036][i] * k * bw;
+    const n = Math.max(2, Math.round(12 * be)), C = B[i].slice(0, n + 1), f = 12 / n, w0 = [.046, .046, .04, .034, .03][i] * k * bw;
     const bw2 = (u) => { const v = u / f, j = Math.exp(-(((v - .335) / .035) ** 2)) * .42 + Math.exp(-(((v - .665) / .03) ** 2)) * .34; return w0 * (lerp(.92, .2, v) * (1 + j)); };
     const q = tubePts(C, bw2), hi = tubePts(C, (u) => bw2(u) * .42).map((p, j) => p), ch = burn > .001 ? mix(c.bone, "#2a1822", sm(.1, .5, burn)) : c.bone, m = C.length;
     s += `<path d="${path(q)}" fill="${ch}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" paint-order="stroke"/>` + F(path([...q.slice(0, m), ...C.slice().reverse().filter((_, j) => j % 2 === 0)]), burn > .001 ? mix(c.boneS, "#140a12", sm(.1, .5, burn)) : c.boneS);
@@ -125,15 +125,15 @@ export function wing(o) {
   // the arm: skin above the elbow, then the two bones
   const armSkin = path([[...wr, 1], l2(wr, root, .5), [...root, 1], [...el, 0]]), up = sample([wr, el, root], 6), aw = (v) => .062 * k * (1 + .5 * Math.exp(-(((v - .5) / .07) ** 2))), tube = tubePts(up, aw), m = up.length, burn = p.burn ?? 0;
   const arm = `<path d="${armSkin}" fill="${c.skin}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/>` + `<path d="${path(tube)}" fill="${burn ? mix(c.bone, "#2a1822", sm(.2, .7, burn)) : c.bone}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" paint-order="stroke"/>` + F(path([...tube.slice(side > 0 ? 0 : m, side > 0 ? m : tube.length), ...(side > 0 ? up.slice().reverse() : up)]), burn ? mix(c.boneS, "#140a12", sm(.2, .7, burn)) : c.boneS);
-  const h = hook(wr[0], wr[1], k * .78 * (p.bw ?? 1), side, rot + (p.hang ? 0 : 0), c, w);
+  const h = hook(wr[0], wr[1], k * .68 * (p.bw ?? 1), side, rot + (p.hang ? 0 : 0), c, w);
   const back = arm + sh.svg;
   return { back, front: h.svg, svg: back + h.svg, at: { wrist: wr, tips: sh.tips, elbow: el, claw: h.tip }, lift: -b1 * .11 * k * -1 };
 }
 
 // ---------- shot 17: the blanket. Typed for 1080 x 1920, both wings from outside; bones = [wrist, joint, joint, tip] open -> shut (side 1 = the RIGHT wing, x measured from the frame's middle)
 const BL = {
-  back: { wr: [[580, 60], [330, 120]], trail: [[760, 700], [760, 2100]], bones: [[[760, 420], [840, 1000], [800, 1700], [-10, 300], [-120, 900], [-40, 1550]], [[800, 520], [880, 1100], [900, 1900], [150, 520], [70, 1130], [140, 1850]], [[830, 520], [920, 1200], [980, 2000], [290, 600], [270, 1300], [340, 2080]], [[850, 520], [960, 1200], [1050, 2000], [420, 640], [490, 1400], [580, 2150]]] },
-  front: { wr: [[860, 900], [610, 1010]], trail: [[1000, 1600], [760, 2300]], bones: [[[900, 1300], [980, 1700], [900, 2100], [310, 1180], [20, 1400], [-240, 1800]], [[930, 1400], [1000, 1800], [980, 2200], [390, 1330], [140, 1640], [-60, 2090]], [[960, 1500], [1020, 1900], [1050, 2300], [470, 1440], [300, 1790], [180, 2230]]] },
+  back: { wr: [[500, 40], [330, 120]], trail: [[760, 700], [760, 2100]], bones: [[[560, 420], [600, 1000], [560, 1700], [-10, 300], [-120, 900], [-40, 1550]], [[590, 520], [640, 1100], [640, 1900], [150, 520], [70, 1130], [140, 1850]], [[620, 520], [690, 1200], [710, 2000], [290, 600], [270, 1300], [340, 2080]], [[660, 520], [740, 1200], [780, 2000], [420, 640], [490, 1400], [580, 2150]]] },
+  front: { wr: [[760, 960], [610, 1010]], trail: [[1000, 1600], [760, 2300]], bones: [[[660, 1400], [640, 1750], [560, 2100], [310, 1180], [20, 1400], [-240, 1800]], [[700, 1450], [690, 1800], [640, 2200], [390, 1330], [140, 1640], [-60, 2090]], [[740, 1520], [740, 1900], [730, 2300], [470, 1440], [300, 1790], [180, 2230]]] },
 };
 export function blanket(u, { t = 0, W = 1080, H = 1920, cx = W / 2, light = .55, k = 400 } = {}) {
   const c = cols({}), fx = W / 1080, fy = H / 1920, w = lineW(k);

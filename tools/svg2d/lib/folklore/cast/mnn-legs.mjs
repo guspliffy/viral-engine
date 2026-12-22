@@ -13,7 +13,7 @@
 //        back = ground shadow + the petals behind + dark inside, front = the rest: something that sinks onto the ring goes BETWEEN back and front.
 //   legsShadow({ x, y (between the feet), k, t, wiggle 0..1 (the toes), lean (+ = falls to the right, default -.3), long 1, col, a }) -> svg: 16, their long shadow on the ground, big; the toes move
 //   legShadowWall({ x, y (waist), k, t, h hh (waist to ground, default 2.1), col, a }) -> svg flat shadow of Mateo's legs on the woven wall (28); the upper half's shadow stands on [x, y]
-//   ankletBeats: ash: anklet leaves the foot at ash .52, tings at .64, .73, .78.   Weight: tala about 55 KB, mateo 45 KB; twice that only while grey / ash creeps.
+//   ankletBeats: ash: anklet leaves the foot at ash .52, tings at .64, .73, .78.   Weight: tala 50 KB, mateo 41-48 KB; about 100 KB only while grey / ash creeps.
 // Pure functions of (t, numbers).
 import * as MN from "../../legend-mnn-look.mjs";
 import { logLeg } from "../../limbs.mjs";
@@ -112,7 +112,7 @@ export function legs(o = {}) {
 // ---------- shadows: the same drawing as one flat shape
 const flat = (svg, col) => svg.replace(/<clipPath[^>]*><path (id="[^"]*") (d="[^"]*")\/><\/clipPath>/g, (m, id, d) => `<path ${id} ${d} fill="${col}"/>`).replace(/<pattern[\s\S]*?<\/pattern>/g, "").replace(/ stroke="#[0-9a-fA-F]{6}"/g, "").replace(/<g clip-path="[^"]*">[\s\S]*?<\/g>/g, "").replace(/#[0-9a-fA-F]{6}(?![0-9a-zA-Z])/g, col);
 export function legsShadow({ x = 540, y = 1500, k = 420, t = 0, wiggle = 1, lean = -0.3, long = 1, col = M.groundDD, a = 0.9, kind = "tala", toeLen = 1.4 } = {}) {
-  const w = toeAct("wiggle", 0, t).map((c, i) => c * wiggle * 1.5 + (1 - wiggle) * 0.05), l = legs({ kind, ring: [0, -2.1 * k], foot: [0, 0], k, t, shadow: false, wear: false, near: { toes: w, spread: 1.5, view: "top34", scar: false, toeLen, free: true, x: -0.26 * k }, far: { toes: w.slice().reverse(), spread: 1.5, view: "top34", face: 1, scar: false, toeLen, free: true, x: 0.12 * k }, petals: { search: 1 } });
+  const w = toeAct("wiggle", 0, t).map((c, i) => (c - 0.12) * wiggle * 0.9), l = legs({ kind, ring: [0, -2.1 * k], foot: [0, 0], k, t, shadow: false, wear: false, near: { toes: w, spread: 1.5, view: "top34", scar: false, toeLen, free: true, x: -0.36 * k }, far: { toes: w.slice().reverse(), spread: 1.5, view: "top34", face: 1, scar: false, toeLen, free: true, x: 0.36 * k }, petals: { search: 1 } });
   return `<g opacity="${a}" transform="matrix(1.12 0 ${f1(-lean * 100) / 100} ${f1(72 * long) / 100} ${f1(x)} ${f1(y)})">${flat(l.svg, col)}</g>`;
 }
 export function legShadowWall({ x = 640, y = 1330, k = 300, t = 0, h = 2.1, col = mix(M.wallD, M.under, 0.55), a = 0.85, kind = "mateo", ring = false } = {}) {

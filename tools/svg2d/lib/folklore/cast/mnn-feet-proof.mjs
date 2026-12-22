@@ -35,6 +35,7 @@ const SHEETS = {
     MN.mood("deep"); const s = fps(30, 10, 200, 300, "370 690 640 960", (i) => { MN.resetIds(); const a = i / 29; return (rect(0, 0, 1080, 1920, M.skyA) + rect(0, 1430, 1080, 490, M.ground) + legs({ ring: [690, 930], foot: [690, 1560], k: 270, t: i / 12, grey: Math.min(1, a / .25), ash: Math.max(0, (a - .22) / .78), petals: { salt: 1 } }).svg).replaceAll("mn", `c${i}_`); });
     await sheet("feet-ash", 2054, 912, s, 1200);
   },
+  async ashbig() { MN.mood("deep"); await sheet("ashbig", 1500, 760, [.42, .62, 1].map((a, i) => { MN.resetIds(); return win((rect(0, 0, 1080, 1920, M.skyA) + rect(0, 1430, 1080, 490, M.ground) + legs({ ring: [690, 930], foot: [690, 1560], k: 270, t: a * 2, grey: 1, ash: a, petals: { salt: 1 } }).svg).replaceAll("mn", `c${i}_`), i * 500, 0, 494, 760, "390 880 620 954"); }).join(""), 1100); },
   async shadow() { MN.resetIds(); MN.mood("lamp"); let s = rect(0, 0, 1500, 800, M.ground) + legsShadow({ x: 520, y: 700, k: 330, t: .3 }) + rect(780, 0, 720, 800, M.wall) + legShadowWall({ x: 1150, y: 130, k: 280 }); await sheet("feet-shadow", 1500, 800, s, 900); },
   async legs() {
     MN.resetIds(); MN.mood("lamp"); let s = rect(0, 640, 2100, 230, M.groundD) + rect(0, 1390, 2100, 260, M.groundD) + crop("manananggal-sheet", [420, 460, 175, 425], 10, 20, 300) + crop("key-I7", [220, 725, 215, 395], 10, 880, 330); const A = (o, x, y, n, h = 520) => { const l = legs({ k: 215, ring: [x, y - h], foot: [x, y], t: 1, ...o }); s += l.svg + lab(n + " " + kb(l.svg), x - 130, y + 85); };

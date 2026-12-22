@@ -23,6 +23,8 @@ import * as MN from "../../legend-mnn-look.mjs";
 import { logLeg } from "../../limbs.mjs";
 import { limb, path, poly, sample, tubePts, ink, taperLine, f1, l2, lineW, skinOf, sprig } from "./mnn-hands.mjs";
 import { mateoHead } from "./mnn-heads.mjs";
+import { petals } from "./mnn-petals.mjs";
+import { wing } from "./mnn-wings.mjs";
 const { M, E, mix, lerp, clamp, uid } = MN, D = Math.PI / 180, TAU = Math.PI * 2, ss = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 
 // ---------- the rig: typed points (U units = one hh) -> warps -> screen
@@ -141,7 +143,7 @@ const MATEO = {
     const nk = neckOf(T, [[-16, -52], [-20, -26], [-20, -8], [-4, 18], [18, 40, 1], [22, 14], [24, -6], [18, -24], [20, -52]], [[-16, -54], [-16, -26], [4, -6], [20, -18], [24, -54]]), col = shirt(T, [[-20, -22, 1], [-28, -8], [-14, 18], [12, 40, 1], [19, 44, 1], [10, 22], [-4, 6], [-15, -6]], "", { w: R.w * 0.85, sh: 0.03 }) + shirt(T, [[21, -20, 1], [28, -4], [28, 18], [19, 44, 1], [19, 20], [21, 2]], "", { w: R.w * 0.85, sh: 0.03 });
     // the pulled cloth at the nape
     const g = shirt(R, [[-84, -262, 1], [-104, -270], [-128, -262 - 8 * u, 1], [-132, -246 - 8 * u, 1], [-112, -236], [-96, -212], [-76, -226]], fold(R, [[-126, -252], [-104, -252], [-86, -240]], 0.6) + fold(R, [[-124, -248], [-106, -240], [-92, -222]], 0.5), { w: R.w * 0.9 });
-    const far = armOf(R, "mateo", "far", { S: [-28, -200], W: [92, -236], auto: true, bend: 1, pose: "open", side: 1 }, st.far), nr = armOf(R, "mateo", "near", { S: [-78, -202], W: [-104, -34], auto: true, bend: -1, pose: "ground", side: 1, ang: 172, flexMax: 130, l: [1.0, 0.86] }, st.near);
+    const far = armOf(R, "mateo", "far", { S: [-28, -200], W: [92, -236], auto: true, bend: 1, pose: "open", side: 1 }, st.far), nr = armOf(R, "mateo", "near", { S: [-78, -202], W: [-104, -34], auto: true, bend: -1, pose: "ground", side: -1, ang: 178, flexMax: 130, l: [1.0, 0.86] }, st.near);
     return pack(R, "", legF + legN + g + torso + nk + col, far, nr, { headAt: headAt(R, hp, { yaw: 20, pitch: 6 }), neck: T.T([0, 0]), chest: R.T([-40, -170]), waist: R.T([-10, -40]), grab: R.T([-130, -254 - 8 * u]) }, { S: [[-84, -220], [-26, -214]] });
   },
   // from behind, three quarters, facing right and away; both forearms are in front of him
@@ -196,3 +198,102 @@ const MATEO = {
     return pack(R, "", s, far, nr, { headAt: headAt(R, hp, { yaw: 74, pitch: -8, roll: -4 }), neck: R.T(X([[612, 380]])[0]), chest: R.T(X([[630, 480]])[0]), waist: R.T(X([[678, 590]])[0]), waistW: Math.abs(L[0] - Q[0]), wingRootL: R.T(X([[700, 420]])[0]).slice(0, 2), wingRootR: R.T(X([[668, 404]])[0]).slice(0, 2) }, { farBack: true, S: [X([[600, 400]])[0], X([[690, 400]])[0]] });
   },
 };
+export const MATEO_POSES = Object.keys(MATEO);
+export function mateoBody(pose, st = {}) { const f = MATEO[pose]; if (!f) throw new Error(`mateoBody: no pose "${pose}" (have ${MATEO_POSES.join(", ")})`); return f(st); }
+
+// =====================================================================================================================================
+// NANAY
+// =====================================================================================================================================
+// blouse, square neckline with cream dots, one sprig; 0,0 = base of the neck, hem at 162
+function nTorso(R, view, o = {}) {
+  const F = view === "front", c = F ? 0 : 4, B = F ? [[-52, 12], [-38, -3], [-21, -13], [0, -7], [21, -13], [38, -3], [52, 12], [50, 50], [48, 92], [52, 130], [57, 160, 1], [0, 168], [-57, 160, 1], [-52, 130], [-48, 92], [-50, 50]] : [[-52, 12], [-38, -3], [-22, -13], [0, -7], [22, -11], [36, -2], [47, 12], [48, 50], [47, 92], [51, 130], [55, 158, 1], [0, 168], [-60, 160, 1], [-55, 130], [-51, 92], [-52, 50]];
+  const N = [[c - 15, -52], [c - 17, -24], [c - 25, -9], [c - 24, 34, 1], [c, 39], [c + 24, 34, 1], [c + 24, -9], [c + 16, -24], [c + 15, -52]];
+  const s = blouse(R, B, R.flat([[-64, 20], [-36, 60], [-32, 120], [-40, 170], [-70, 170]], M.blouseS, 0.9) + R.flat([[30, 50], [42, 60], [40, 110], [46, 150], [34, 150], [30, 100]], M.blouseL, 0.7) + dots(R, [[c - 31, -6], [c - 30, 38], [c - 29, 41], [c + 29, 41], [c + 30, 38], [c + 30, -6]], 0.021, 17) + spr(R, c, 82, 1.35) + R.line([[-58, 151], [0, 159], [54, 149]], 0.55, { col: M.emb, a: 0, b: 0 }) + fold(R, [[-36, 66], [-24, 96], [-20, 134]], 0.55, M.blouseS) + fold(R, [[36, 70], [28, 100], [28, 136]], 0.5, M.blouseS));
+  return s + neckOf(R, N, [[c - 18, -54], [c - 15, -28], [c + 2, -6], [c + 18, -20], [c + 20, -54]]) + R.line([[c - 15, 2], [c - 6, 9], [c + 1, 8]], 0.5, { col: M.skinS }) + R.line([[c + 15, 2], [c + 8, 8], [c + 4, 8]], 0.45, { col: M.skinS }) + (o.extra ?? "");
+}
+const nArms = { far: { S: [41, 32], W: [54, 214], auto: true, bend: -1, pose: "rest", side: 1 }, near: { S: [-43, 32], W: [-62, 214], auto: true, bend: 1, pose: "rest", side: -1 } };
+const dark = (R, L, op = 0.6) => R.flat(L, M.skirtS, op);
+// the run and the fall, from the front. y = neck base over the floor, r = roll, w = waist under the neck, L / R = her feet as we see them [x, ankle y, size] (null = under the skirt), h = hem [left x, y, right x, y], b = where a knee pushes the cloth, l / q = wrists
+const RUN = [
+  { y: -512, r: -4, L: [-22, -30, 1.12], R: [22, -78, 0.8], h: [-60, -62, 52, -92], b: [-20, -210], l: [-152, -470], q: [150, -520] },
+  { y: -526, r: -1, L: [-18, -34, 1.02], R: [20, -44, 0.95], h: [-56, -72, 56, -78], b: [4, -224], l: [-158, -500], q: [156, -505] },
+  { y: -512, r: 4, L: [-22, -78, 0.8], R: [22, -30, 1.12], h: [-52, -92, 60, -62], b: [22, -210], l: [-150, -520], q: [152, -470] },
+  { y: -526, r: 1, L: [-20, -44, 0.95], R: [18, -34, 1.02], h: [-56, -78, 56, -72], b: [-4, -224], l: [-156, -505], q: [158, -500] },
+  { y: -494, r: 5, L: [-26, -30, 1.1], R: [26, -46, 0.95], h: [-62, -62, 60, -74], b: [16, -206], l: [-88, -560], q: [92, -590], a: "stop" },
+  { y: -424, r: 7, L: [-34, -30, 1.02], R: null, h: [-78, -40, 72, -26], b: [26, -150], l: [-128, -440], q: [140, -430], a: "stop" },
+  { y: -342, r: 3, L: null, R: null, h: [-92, 0, 90, 2], b: [18, -96], l: [-140, -250], q: [136, -240], a: "open" },
+  { y: -326, r: -3, L: null, R: null, h: [-98, 2, 94, 4], b: [14, -88], l: [-92, -146], q: [84, -140], a: "palmUp" },
+];
+const NANAY = {
+  ladder(st) {
+    const u = clamp(st.u ?? 0), hp = [10, -516]; st = placed(100, [0, 0], hp, st); const R = rig(100, [0, 0], st, [chestW(4, -390, 75, st), rotW(-4, -300, 120, 8 + 22 * u + (st.lean ?? 0))]), R0 = rig(100, [0, 0], st, [swayW(-280, 260, st)]), Rf = rig(100, [0, 0], st), C = checks(R0, 4), T = R.sub(0, -450);
+    logLeg({ owner: "nanay.R", fig: "nanay", hip: R0.T([14, -270]).slice(0, 2), knee: R0.T([52, -170]).slice(0, 2), ankle: Rf.T([34, -26]).slice(0, 2), heel: Rf.T([24, -2]).slice(0, 2), toe: Rf.T([50, 0]).slice(0, 2), k: 1, headH: R.k, fwd: [0, 0], fore: 0.7, planted: true });
+    const feet = footFront(Rf, [-24, -94], 0.95, 0.4) + footFront(Rf, [34, -28], 1.06, 0.7);
+    const sk = [[-50, -304], [-62, -250], [-66, -180], [-60, -110], [-54, -100, 1], [-6, -84], [14, -46, 1], [56, -48, 1], [70, -96], [78, -160], [70, -218], [54, -262], [46, -304]];
+    const s = skirt(R0, C, sk, dark(R0, [[-70, -300], [-34, -260], [-26, -160], [-30, -90], [-80, -80]]) + dark(R0, [[8, -190], [34, -150], [30, -90], [20, -40], [6, -60], [2, -120]]) + fold(R0, [[34, -290], [26, -230], [6, -170], [4, -100]], 0.8, M.skirtS) + fold(R0, [[60, -226], [40, -200], [22, -190]], 0.6, M.skirtS)) + R0.line([[-54, -106], [-8, -92], [16, -56], [56, -58]], 0.6, { col: M.check, a: 0, b: 0 });
+    const far = armOf(R, "nanay", "far", { S: [42, -418], W: [112, -452], auto: true, bend: 1, pose: "grip", side: 1, ang: -60 }, st.far), nr = armOf(R, "nanay", "near", { S: [-42, -418], W: [-20, -250], auto: true, bend: 1, pose: "open", side: 1 }, st.near);
+    return pack(R, "", feet + s + nTorso(T, "34"), far, nr, { headAt: headAt(R, hp, { yaw: 30, pitch: 10 }), neck: T.T([0, 0]), chest: T.T([0, 80]), waist: R0.T([0, -300]), rung: Rf.T([34, 0]), rung2: Rf.T([-24, -66]) }, { S: [[-45, -438], [45, -438]] });
+  },
+  bust(st) {
+    const F = st.view === "front", hp = F ? [0, -65] : [6, -66]; st = placed(100, [0, 0], hp, st); const R = rig(100, [0, 0], st, [chestW(0, 60, 75, st), rotW(0, 170, 190, st.lean ?? 0)]), C = checks(R, 2);
+    const s = skirt(R, C, [[-52, 144], [-62, 200], [-68, 280], [-70, 380, 1], [68, 380, 1], [66, 280], [60, 200], [50, 144]], dark(R, [[-74, 150], [-36, 180], [-32, 390], [-80, 390]]) + fold(R, [[30, 160], [14, 240], [-14, 380]], 0.8, M.skirtS)) + nTorso(R, st.view);
+    return pack(R, "", s, armOf(R, "nanay", "far", nArms.far, st.far), armOf(R, "nanay", "near", nArms.near, st.near), { headAt: headAt(R, hp, { yaw: F ? 0 : 28 }), neck: R.T([0, 0]), chest: R.T([0, 80]), waist: R.T([0, 150]) });
+  },
+  // side-on: her back to the legs; the near arm goes back (to the left) to his sleeve
+  turned(st) {
+    const hp = [18, -64]; st = placed(100, [0, 0], hp, st); const R = rig(100, [0, 0], st, [chestW(6, 60, 70, st), rotW(0, 170, 190, 5 + (st.lean ?? 0))]), C = checks(R, 0);
+    let s = skirt(R, C, [[-42, 140], [-56, 196], [-60, 280], [-58, 380, 1], [54, 380, 1], [56, 280], [54, 200], [44, 140]], dark(R, [[-66, 150], [-30, 180], [-24, 390], [-70, 390]]) + fold(R, [[24, 160], [30, 250], [28, 380]], 0.7, M.skirtS));
+    s += blouse(R, [[-24, -18], [-38, -4], [-50, 26], [-54, 66], [-49, 110], [-47, 140], [-50, 158, 1], [0, 168], [52, 158, 1], [48, 126], [52, 92], [52, 56], [42, 22], [28, 0], [14, -12]], R.flat([[-62, 0], [-34, 40], [-30, 110], [-34, 170], [-66, 170]], M.blouseS, 0.9) + R.flat([[38, 26], [48, 60], [46, 110], [38, 110], [40, 70]], M.blouseL, 0.8) + dots(R, [[-26, -8], [4, 14], [22, 34], [40, 36]], 0.021, 8) + R.line([[-52, 149], [0, 159], [52, 149]], 0.55, { col: M.emb, a: 0, b: 0 }) + fold(R, [[44, 120], [26, 132], [8, 130]], 0.5, M.blouseS));
+    s += neckOf(R, [[-18, -52], [-20, -30], [-24, -16], [0, 6], [20, 27], [37, 27, 1], [27, 4], [19, -10], [20, -26], [26, -52]], [[-4, -54], [2, -30], [20, -10], [30, -54]]);
+    const far = armOf(R, "nanay", "far", { S: [20, 40], W: [40, 214], auto: true, bend: 1, pose: "rest", side: 1 }, st.far), nr = armOf(R, "nanay", "near", { S: [-4, 40], W: [-92, 172], bend: -1, pose: "grip", side: -1 }, st.near);
+    return pack(R, "", s, far, nr, { headAt: headAt(R, hp, { yaw: 60, pitch: 8 }), neck: R.T([0, -4]), chest: R.T([10, 80]), waist: R.T([0, 150]) }, { farBack: true, S: [[-6, 14], [16, 16]] });
+  },
+  kneelSmall(st) {
+    const hp = [30, -302]; st = placed(100, [0, 0], hp, st); const R = rig(100, [0, 0], st, [chestW(0, -180, 75, st), rotW(-10, -94, 150, 8 + (st.lean ?? 0))]), R0 = rig(100, [0, 0], st), C = checks(R0, -4), T = R.sub(6, -238);
+    const sole = form(R0, [[-70, -30], [-92, -28], [-106, -16], [-104, -2], [-84, 0], [-56, -2], [-50, -18]], M.skin, M.skinS, "", { sh: 0.03 });
+    const s = sole + skirt(R0, C, [[-52, -98], [-74, -70], [-80, -34], [-70, -4], [-30, 0], [50, 0], [88, -6], [96, -34], [84, -64], [56, -92], [40, -104], [0, -110]], dark(R0, [[-90, -60], [-40, -40], [20, -26], [100, -16], [100, 10], [-90, 10]]) + fold(R0, [[48, -84], [20, -62], [-30, -46]], 0.8, M.skirtS)) + nTorso(T, "34");
+    const far = armOf(R, "nanay", "far", { S: [48, -204], W: [128, -150], auto: true, bend: 1, pose: "pour", side: 1 }, st.far), nr = armOf(R, "nanay", "near", { S: [-36, -204], G: [118, -34], auto: true, bend: 1, pose: "stroke", side: 1 }, st.near);
+    return pack(R, "", s, far, nr, { headAt: headAt(R, hp, { yaw: 40, pitch: 14, roll: 4 }), neck: T.T([0, 0]), chest: T.T([0, 80]), waist: R.T([0, -90]), ground: R0.T([0, 0])[1] }, { S: [[-38, -226], [52, -226]] });
+  },
+  standSack(st) {
+    const hp = [6, -591]; st = placed(100, [0, 0], hp, st); const R = rig(100, [0, 0], st, [chestW(0, -465, 75, st), rotW(0, -370, 170, 3 + (st.lean ?? 0)), swayW(-360, 330, st)]), R0 = rig(100, [0, 0], st), C = checks(R, 3), T = R.sub(0, -525);
+    const s = footFront(R0, [-22, -28], 1, 0.4) + footFront(R0, [24, -26], 1.04, 0.5) + skirt(R, C, [[-52, -380], [-64, -320], [-68, -230], [-64, -130], [-58, -56, 1], [0, -44], [60, -58, 1], [66, -130], [68, -230], [62, -320], [50, -380]], dark(R, [[-74, -370], [-36, -330], [-28, -200], [-30, -40], [-80, -40]]) + dark(R, [[24, -330], [16, -220], [2, -120], [-6, -46], [16, -46], [24, -140], [34, -240]], 0.55) + fold(R, [[34, -366], [26, -260], [4, -140], [-4, -52]], 0.8, M.skirtS)) + R.line([[-60, -68], [0, -56], [61, -70]], 0.6, { col: M.check, a: 0, b: 0 }) + nTorso(T, "34");
+    const far = armOf(R, "nanay", "far", { S: [41, -493], G: [2, -420], auto: true, bend: -1, pose: "cradle", side: -1, ang: 188, top: true }, st.far), nr = armOf(R, "nanay", "near", { S: [-43, -493], G: [28, -396], auto: true, bend: 1, pose: "cradle", side: 1, ang: -4, top: true }, st.near);
+    return pack(R, "", s, far, nr, { headAt: headAt(R, hp, { yaw: 34, pitch: 10 }), neck: T.T([0, 0]), chest: T.T([0, 80]), waist: R.T([0, -375]), sack: R.T([12, -420]) }, { S: [[-45, -513], [45, -513]] });
+  },
+  run(st) {
+    const falling = st.fall !== undefined && st.fall >= 0, fi = falling ? Math.min(3, Math.floor(st.fall * 5.8)) : 0, i = falling ? 4 + fi : ((Math.floor((st.run ?? 0) * 8) % 4) + 4) % 4, K = RUN[i], hp = [0, K.y - 66];
+    st = { ...st, breath: 0 }; st = placed(100, [0, 0], [0, -592], st); if (falling) st.k *= 1 + 0.05 * fi; const R = rig(100, [0, 0], st, [rotW(0, K.y + 150, 160, K.r)]), R0 = rig(100, [0, 0], st), C = checks(R0, K.r), T = R.sub(0, K.y), y = K.y + 150, [hx, hy, gx, gy] = K.h, [bx, by] = K.b;
+    const foot = (n, F2) => { if (!F2) return ""; logLeg({ owner: `nanay.${n}`, fig: "nanay", hip: R0.T([F2[0] * 0.8, y + 30]).slice(0, 2), knee: R0.T([F2[0], (y + F2[1]) / 2 + 10]).slice(0, 2), ankle: R0.T(F2).slice(0, 2), heel: R0.T([F2[0], F2[1] + 20]).slice(0, 2), toe: R0.T([F2[0], F2[1] + 28]).slice(0, 2), k: 1, headH: R.k, fwd: [0, 0], fore: 0.6, planted: F2[2] > 1 }); return form(R0, [[F2[0] - 14 * F2[2], F2[1] - 60], [F2[0] - 12 * F2[2], F2[1] - 10], [F2[0] + 12 * F2[2], F2[1] - 10], [F2[0] + 14 * F2[2], F2[1] - 60]], M.skin, M.skinS, "", { sh: 0.03 }) + footFront(R0, F2, F2[2]); }, feet = [["R", K.R], ["L", K.L]].sort((a, b) => (a[1]?.[1] ?? 0) - (b[1]?.[1] ?? 0)).map(([n, q]) => foot(n, q)).join("");
+    const kneel = i >= 6, mid = (a, b, u) => lerp(a, b, u), L = kneel ? [[-54, y - 6], [-74, y + 40], [hx, hy - 50], [hx - 4, hy - 14], [hx + 16, hy], [0, 4], [gx - 16, gy], [gx + 4, gy - 14], [gx, gy - 50], [74, y + 40], [54, y - 6]] : [[-52, y - 6], [-64, y + 56], [mid(-64, hx, 0.6), mid(y + 56, hy, 0.55)], [hx, hy, 1], [mid(hx, gx, 0.3), mid(hy, gy, 0.3) + 9], [mid(hx, gx, 0.7), mid(hy, gy, 0.7) + 9], [gx, gy, 1], [mid(64, gx, 0.6), mid(y + 56, gy, 0.55)], [64, y + 56], [52, y - 6]];
+    const inn = dark(R0, [[bx + 14, by - 50], [bx + 34, by], [bx + 26, by + 60], [bx + 10, (hy + gy) / 2 + 20], [bx - 8, (hy + gy) / 2 + 20], [bx + 4, by + 60], [bx + 14, by]], 0.75) + dark(R0, [[-90, y], [-50, y + 40], [-46, by + 40], [hx + 14, hy + 10], [hx - 30, hy + 10]], 0.6) + fold(R0, [[bx - 34, by + 6], [bx - 10, by - 14], [bx + 20, by - 4]], 0.7, M.skirtS) + fold(R0, [[30, y + 10], [18, y + 60], [bx + 14, by + 10]], 0.7, M.skirtS);
+    const A = (n, S, w, o) => armOf(R, "nanay", n, { S, W: w, auto: true, bend: n === "near" ? 1 : -1, pose: K.a ?? "open", side: n === "near" ? -1 : 1, fore: 0.85 }, o), far = A("far", [44, K.y + 32], K.q, st.far), nr = A("near", [-44, K.y + 32], K.l, st.near);
+    return pack(R, "", feet + skirt(R0, C, L, inn) + nTorso(T, "front"), far, nr, { headAt: headAt(R, hp, { yaw: [4, 0, -4, 0, -10, -8, 0, 6][i], pitch: [4, 0, 4, 0, -14, 6, 10, 16][i], roll: K.r * 0.6 }), neck: T.T([0, 0]), chest: T.T([0, 80]), waist: R0.T([0, y]), drawing: i, ground: R0.T([0, 0])[1] }, { S: [[-46, K.y + 12], [46, K.y + 12]] });
+  },
+  // key-I8, typed in key px
+  allFours(st) {
+    const U = 348, org = [290, 1500], hp = [355, 684]; st = placed(U, org, hp, st); const R = rig(U, org, st, [chestW(300, 960, 260, st), rotW(290, 1150, 380, st.lean ?? 0)]), R0 = rig(U, org, st), C = checks(R0, -8);
+    // her front foot: the shin comes out of the hem, the foot lies flat, toes to the right
+    let ft = ""; const an = [584, 1400]; const calf = form(R0, [[470, 1300], [520, 1290], [580, 1330], [622, 1392], [618, 1440], [560, 1450], [500, 1420]], M.skin, M.skinS, "", { sh: 0.03 });
+    if (st.foot !== false) {
+      const T = (p) => p; ft = calf + form(R0, [[500, 1400], [494, 1440], [498, 1476], [520, 1496], [580, 1504], [660, 1512], [740, 1520], [796, 1512], [806, 1492], [796, 1468], [762, 1446], [706, 1424], [650, 1394], [618, 1362], [570, 1350]], M.skin, M.skinS, R0.flat([[500, 1470], [600, 1488], [720, 1504], [800, 1506], [800, 1530], [500, 1530]], M.skinS, 0.9)) + R0.flat([[522, 1346], [560, 1336], [606, 1366], [612, 1392], [560, 1400], [520, 1380]], M.skin) + toes(R0, T, [[[800, 1500], [776, 1478], [752, 1470]], [[776, 1514], [752, 1488], [728, 1480]], [[742, 1518], [722, 1494], [700, 1486]], [[706, 1516], [690, 1496], [670, 1489]]], 0.55);
+    } else ft = calf;
+    logLeg({ owner: "nanay.L", fig: "nanay", hip: R0.T([260, 1250]).slice(0, 2), knee: R0.T([486, 1250]).slice(0, 2), ankle: R0.T(an).slice(0, 2), heel: R0.T([500, 1480]).slice(0, 2), toe: R0.T([800, 1505]).slice(0, 2), k: 1, headH: R.k, fwd: [R.f, 0], fore: 0.6, planted: true });
+    const back = blouse(R, [[-150, 860], [-90, 810], [0, 792], [90, 770], [170, 742], [230, 800], [230, 1100], [100, 1180], [-60, 1190], [-170, 1100]], R.flat([[-160, 960], [0, 940], [160, 960], [160, 1200], [-160, 1200]], M.blouseS, 0.85) + R.flat([[-90, 832], [0, 812], [90, 792], [60, 820], [-30, 846]], M.blouseL, 0.8));
+    const sk = skirt(R0, C, [[-190, 1080], [-250, 1200], [-262, 1340], [-230, 1450], [-150, 1492], [60, 1498], [260, 1494], [400, 1470], [500, 1440], [552, 1402], [560, 1340], [540, 1280], [500, 1226], [430, 1170], [330, 1110], [100, 1090]], dark(R0, [[-270, 1200], [-120, 1260], [60, 1420], [300, 1440], [520, 1400], [560, 1500], [-270, 1500]], 0.55) + dark(R0, [[120, 1130], [360, 1100], [440, 1180], [330, 1196], [180, 1190]], 0.75) + fold(R0, [[470, 1212], [420, 1290], [330, 1370], [210, 1430]], 0.9, M.skirtS) + fold(R0, [[508, 1250], [506, 1330], [470, 1420]], 0.6, M.skirtS)) + R0.line([[270, 1486], [400, 1462], [496, 1430], [546, 1392]], 0.55, { col: M.check, a: 0, b: 0 });
+    const torso = blouse(R, [[180, 760], [150, 830], [146, 1000], [150, 1168], [240, 1158], [330, 1130], [400, 1104], [470, 1080], [520, 980], [560, 860], [530, 790], [450, 770]], R.flat([[150, 900], [210, 940], [230, 1060], [220, 1170], [140, 1180]], M.blouseS, 0.95) + R.flat([[460, 860], [430, 980], [390, 1100], [480, 1100], [540, 940]], M.blouseS, 0.75) + dots(R, [[240, 800], [254, 880], [262, 960], [270, 992], [340, 994], [426, 978], [434, 940], [446, 870], [452, 830]], 0.028, 19) + spr(R, 344, 1052, 1.5) + fold(R, [[196, 900], [208, 980], [198, 1080]], 0.6, M.blouseS) + fold(R, [[240, 1152], [280, 1138], [320, 1110]], 0.6, M.blouseS));
+    const nk = neckOf(R, [[262, 760], [272, 850], [282, 975, 1], [345, 976], [410, 966, 1], [424, 900], [434, 840], [440, 760]], [[262, 760], [276, 830], [320, 868], [400, 876], [450, 840], [450, 740]]) + R.line([[430, 858], [392, 890], [350, 932]], 0.8);
+    const far = armOf(R, "nanay", "far", { S: [496, 882], G: [430, 1498], bend: 1, pose: "ground", side: 1, ang: 2, flexMax: 130, l: [0.98, 0.72], size: 1.08 }, st.far), nr = armOf(R, "nanay", "near", { S: [104, 880], G: [140, 1530], bend: -1, pose: "ground", side: 1, ang: 4, flexMax: 130, l: [1.0, 0.8], size: 1.14 }, st.near);
+    return pack(R, "", back + ft + sk, { ...far, arm: "" }, { ...nr, arm: "" }, { headAt: headAt(R, hp, { yaw: 34, pitch: -14, roll: 8 }), neck: R.T([345, 860]), chest: R.T([340, 980]), waist: R.T([240, 1150]), ground: R0.T([0, 1520])[1], foot: { ankle: R0.T([584, 1390]), heel: R0.T([498, 1476]), toe: R0.T([802, 1500]) } }, { S: [[100, 850], [500, 860]], post: far.arm + torso + nk + nr.arm });
+  },
+};
+export const NANAY_POSES = Object.keys(NANAY);
+export function nanayBody(pose, st = {}) { const f = NANAY[pose]; if (!f) throw new Error(`nanayBody: no pose "${pose}" (have ${NANAY_POSES.join(", ")})`); return f(st); }
+
+// ---------- key-I7: his half with D1's wings and D2's petals. x, y = head centre
+export function mateoHalf(o) {
+  const t = o.t ?? 0, b = mateoBody("half", { ...o, head: [o.x, o.y], light: o.light }), f = o.flip ? -1 : 1, w = o.wings === false ? null : { state: "spread", view: "side", k: o.k, t, ...(o.wings ?? {}) }, A = b.at;
+  const W = w ? [wing({ ...w, root: A.wingRootR, side: f, seed: 3, far: true, ...(o.wingFar ?? {}) }), wing({ ...w, root: A.wingRootL, side: -f, seed: 2, ...(o.wingNear ?? {}) })] : [];
+  const p = petals({ x: A.waist[0], y: A.waist[1] - 0.2 * o.k, w: A.waistW * 0.98, edge: "bud", t, light: o.light ?? -1, seed: 5, tilt: (o.lean ?? 0) * 0.3, ...(o.petals ?? {}) }), h = mateoHead({ ...A.headAt, t, expr: "love", greySkin: o.creep ?? 0.5, rim: o.rim, ...(o.head ?? {}) });
+  return { back: W.map((q) => q.back + (q.front ?? "")).join("") + p.back + p.front + h.back + b.back, front: b.front + h.front, hands: b.hands, at: { ...A, head: h.at, petals: p.at, lift: W[1]?.lift ?? 0 } };
+}
