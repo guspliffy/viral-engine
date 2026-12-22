@@ -3,7 +3,7 @@
 //   import * as OUT from "./legend-tt-out.mjs";      per frame: TT.resetIds(); TT.mood("night") FIRST; const S = OUT.train(t, { behind: (slot) => svg });      t = seconds since the shot began
 //   draw order:  TT.defs() -> S.back -> S.front -> S.light -> TT.grade() TT.vignette() TT.grain()      (S.mid is empty; nothing else has to be drawn, Hana comes in through o.behind)
 //   behind(slot, { x0, x1, y0, y1 }) => svg in plain screen px, for a person who STANDS STILL on the platform behind: it is drawn once per open slot and clipped to it, the train wipes over it. Stand her at S.at("hana") = { x, y (soles), k }.
-//      slot 0 = through the glass of the first car's door (over x 560 at about 0.5 s)      1 = the gap between the two cars (1.4 s)      2 = after the last car (from 2.3 s to the end)      so: the red scarf lower in each slot
+//      slot -1 = the open platform left of the nose, until it has passed (0 .. 0.45 s)      slot 0 = through the glass of the first car's door (over x 560 at about 0.5 s)      1 = the gap between the two cars (1.4 s)      2 = after the last car (from 2.3 s to the end)      so: the red scarf lower in each slot
 //   gaps(t) -> [{ slot, x0, x1, y0, y1 }]: what is open now (also OUT.trainGaps(t) without drawing).      S.at(name): hana, lamp
 //   front(t) = OUT.trainFront(t): x of the train's nose, px (sound and camera shake). It is in the picture from 0.1 s, the last car is gone at about 2.75 s.
 //   o: t0 (default 0.1, when the nose comes in)     speed px/s (default 2200 = 73 px a frame, right to left)     snow 0..1.5
@@ -88,7 +88,8 @@ function platform(t, X) {
 export function train(t = 0, o = {}) {
   const D = dist(t, o), f = trainFront(t, o), gaps = trainGaps(t, o), X = { near: D > 0 && f + CL * 2 + GAP > -400 }, w = (q) => { const v = q - (o.t0 ?? 0.1); return v < 0 ? 0 : v < 0.25 ? v * 3.6 : v < 2.5 ? 0.9 : Math.max(0.05, 0.9 - (v - 2.5) * 1.6); };
   const F = fall(t, { wind: w, dir: -1, amt: o.snow ?? 1, seed: 61, lanes: [[-60, 1140]] }), ctx = { hole: null, streak: "" }, sl = (s) => { const q = gaps.find((k) => k.slot === s); return q && o.behind ? clip(P(box(q.x0, q.y0, q.x1, q.y1)), o.behind(s, q) ?? "") : ""; };
-  const wx = (n) => f + CARS[n]; let b = platform(t, X) + sl(1) + sl(2) + F.far;
+  const wx = (n) => f + CARS[n]; const pre = o.behind && f > -40 ? clip(P(box(-90, -80, Math.min(1170, f + 40), 1204)), o.behind(-1, { slot: -1, x0: -90, x1: f + 40, y0: -80, y1: 1204 }) ?? "") : "";      // before the nose has passed her she still stands there (SA)
+  let b = platform(t, X) + pre + sl(1) + sl(2) + F.far;
   // coupling in the gap
   if (wx(1) > -200 && wx(0) + CL < 1200) { const a = wx(0) + CL, c = wx(1); b += shape([[a - 6, 1140], [c + 6, 1140], [c + 6, 1176], [a - 6, 1176]], K.under2, { w: 5, wob: 0 }) + shape(box((a + c) / 2 - 40, 1124, (a + c) / 2 + 40, 1192), K.steel, { w: 5, wob: 0 }) + line(pathS([[a, 1090], [(a + c) / 2, 1236 + 8 * Math.sin(t * 40)], [c, 1090]]), E.ink, 15) + line(pathS([[a, 1090], [(a + c) / 2, 1236 + 8 * Math.sin(t * 40)], [c, 1090]]), K.under2, 8); }
   // rails
