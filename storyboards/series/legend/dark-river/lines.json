@@ -1,5 +1,5 @@
 {
- "_about": "The Deacon of Dark River (Iceland, Djakninn a Myrka), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, D the dead deacon, G Gudrun (about 20), S his little sister (9). VoxCPM2. 'say' = what the voice reads (Gud = 'Guth', the Icelandic soft d). Never write quiet, close, small or the word 'whisper' in a tone.",
+ "_about": "The Deacon of Dark River (Iceland, Djakninn a Myrka), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, D the dead deacon, G Gudrun (about 20), S his little sister (9). VoxCPM2. 'say' = what the voice reads. Never write quiet, close, small or the word 'whisper' in a tone.",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -124,13 +124,13 @@
   [
    "L17",
    "S",
-   "Say her name right!",
+   "Say her name! Say it right!",
    "loud, brave"
   ],
   [
    "L18",
    "S",
-   "He can't! Gud means God. The dead can't say it.",
+   "He can't! God is in her name. The dead can't say it.",
    "fast, scared"
   ],
   [
@@ -172,7 +172,7 @@
   [
    "L25",
    "S",
-   "The bell! It pulls him back!",
+   "The bell! I'll ring it! It pulls him back!",
    "shouted, hopeful, running"
   ],
   [
@@ -188,106 +188,58 @@
    "tender, happy, like the first line"
   ],
   [
-   "L102",
-   "D",
-   "I promised I'd come, Garun. Hold on to me.",
-   "tender, happy"
-  ],
-  [
-   "L104",
-   "G",
-   "You said my name wrong. It's Gudrun!",
-   "laughing, in love"
-  ],
-  [
-   "L106",
-   "D",
-   "The moon shines. The dead man rides.",
-   "like an old rhyme"
-  ],
-  [
-   "L107",
-   "D",
-   "Do you see something white... on the back of my head?",
-   "curious, gentle"
-  ],
-  [
-   "L108",
-   "G",
-   "No. I only see you.",
-   "brave, frightened under a smile"
-  ],
-  [
-   "L111",
-   "D",
-   "We're home, Garun.",
-   "happy, tender"
-  ],
-  [
-   "L114",
+   "L217",
    "S",
-   "That's my brother's grave. He drowned on his way home from you.",
-   "plain, sad"
-  ],
-  [
-   "L116",
-   "D",
-   "You forgot your coat, Garun.",
-   "friendly, loving"
-  ],
-  [
-   "L117",
-   "S",
-   "Say her name right!",
+   "Say her name! Say it right!",
    "loud, brave"
   ],
   [
-   "L118",
+   "L317",
    "S",
-   "He can't! Gud means God. The dead can't say it.",
+   "Say her name! Say it right!",
+   "loud, brave"
+  ],
+  [
+   "L417",
+   "S",
+   "Say her name! Say it right!",
+   "loud, brave"
+  ],
+  [
+   "L218",
+   "S",
+   "He can't! God is in her name. The dead can't say it.",
    "fast, scared"
   ],
   [
-   "L120",
+   "L318",
    "S",
-   "Leave it out there! He's dead!",
-   "crying out"
+   "He can't! God is in her name. The dead can't say it.",
+   "fast, scared"
   ],
   [
-   "L121",
-   "G",
-   "He died because of me. I can't leave it in the snow.",
-   "in tears, firm"
-  ],
-  [
-   "L123",
+   "L418",
    "S",
-   "Gudrun... his footprints. They stop at the coat.",
-   "horrified"
+   "He can't! God is in her name. The dead can't say it.",
+   "fast, scared"
   ],
   [
-   "L124",
-   "G",
-   "It won't come off!",
-   "panic"
-  ],
-  [
-   "L125",
+   "L225",
    "S",
-   "The bell! It pulls him back!",
+   "The bell! I'll ring it! It pulls him back!",
    "shouted, hopeful, running"
   ],
   [
-   "L126",
-   "G",
-   "No... don't ring it!",
-   "shouted, terrified"
+   "L325",
+   "S",
+   "The bell! I'll ring it! It pulls him back!",
+   "shouted, hopeful, running"
   ],
   [
-   "L127",
-   "D",
-   "Now I'm holding you, Garun.",
-   "tender, happy, like the first line"
+   "L425",
+   "S",
+   "The bell! I'll ring it! It pulls him back!",
+   "shouted, hopeful, running"
   ]
  ],
  "say": {
@@ -295,15 +247,7 @@
   "L04": "You said my name wrong. It's Guth-roon!",
   "L11": "We're home, Gah-roon.",
   "L16": "You forgot your coat, Gah-roon.",
-  "L18": "He can't! Guth means God. The dead can't say it.",
   "L23": "Guth-roon... his footprints. They stop at the coat.",
-  "L27": "Now I'm holding you, Gah-roon.",
-  "L102": "I promised I'd come, Gah-roon. Hold on to me.",
-  "L104": "You said my name wrong. It's Guth-roon!",
-  "L111": "We're home, Gah-roon.",
-  "L116": "You forgot your coat, Gah-roon.",
-  "L118": "He can't! Guth means God. The dead can't say it.",
-  "L123": "Guth-roon... his footprints. They stop at the coat.",
-  "L127": "Now I'm holding you, Gah-roon."
+  "L27": "Now I'm holding you, Gah-roon."
  }
 }
