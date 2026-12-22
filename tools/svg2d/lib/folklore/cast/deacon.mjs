@@ -11,12 +11,7 @@ import * as DR from "../../legend-dr-look.mjs";
 import * as DH from "./dr-hands.mjs";
 import { standIn } from "./dr-hug.mjs";
 const { M } = DR;
-export function deaconHead(o) {
-  const { x, y, k, yaw = 0, roll = 0, talk = 0, hat = 0 } = o, side = yaw >= 0 ? 1 : -1, a = Math.min(180, Math.abs(yaw)) * Math.PI / 180, fx = side * Math.sin(a) * k * .2, f = Math.max(0, Math.cos(a) * .5 + .5), sw = k * .026;
-  const s = `<g transform="rotate(${roll} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${k * .38}" ry="${k * .5}" fill="${M.bone}" stroke="${DR.INK}" stroke-width="${sw}"/>` + (f > .05 ? `<ellipse cx="${x + fx}" cy="${y + k * .04}" rx="${k * .3 * f}" ry="${k * .44}" fill="${M.dead}"/><circle cx="${x + fx * 1.6}" cy="${y}" r="${k * .05}" fill="#fff"/><ellipse cx="${x + fx * 1.7}" cy="${y + k * .27}" rx="${k * .08}" ry="${k * (.015 + talk * .05)}" fill="${M.dlip}"/>` : `<ellipse cx="${x}" cy="${y}" rx="${k * .1}" ry="${k * .12}" fill="${DR.INK}"/>`)
-    + `<path d="M${x - k * .4},${y - k * .1} Q${x - k * .3},${y - k * .62} ${x},${y - k * .56} Q${x + k * .3},${y - k * .62} ${x + k * .4},${y - k * .1} Q${x},${y - k * .5} ${x - k * .4},${y - k * .1}Z" fill="${M.wet}"/>` + (hat ? `<ellipse cx="${x}" cy="${y - k * .36}" rx="${k * .85}" ry="${k * .13}" fill="${M.blackD}"/><rect x="${x - k * .36}" y="${y - k * .72}" width="${k * .72}" height="${k * .36}" fill="${M.blackD}"/>` : "") + `</g>`;
-  return { back: "", front: s, at: { crown: [x, y - k * .5], chin: [x + fx, y + k * .5], mouth: [x + fx * 1.7, y + k * .27], eyeL: [x + fx - k * .12, y], eyeR: [x + fx + k * .12, y], nape: [x - fx, y + k * .3], neckTop: [x, y + k * .4], hole: [x - fx, y] } };
-}
+export { deaconHead, DEACON_EXPR, snail } from "./deacon-head.mjs";
 const coat = (x, y, k, h, w = 1) => `<path d="M${x - k * .16},${y + k * .4} L${x + k * .16},${y + k * .4} Q${x + k * .75 * w},${y + k * .7} ${x + k * .85 * w},${y + k * h} L${x - k * .85 * w},${y + k * h} Q${x - k * .75 * w},${y + k * .7} ${x - k * .16},${y + k * .4}Z" fill="${M.black}" stroke="${DR.INK}" stroke-width="${k * .026}"/>`;
 export function deaconBody(pose, st) {
   if (["back", "stand", "mute"].includes(pose)) { const { x, y, k } = st, h = pose === "stand" ? 6 : 2.6; return { back: "", front: coat(x, y, k, h, pose === "stand" ? .8 : 1), hands: "", at: { neck: [x, y + k * .5], headAt: { x, y, k }, coatL: [x - k * .5, y + k * 1.35], coatR: [x + k * .5, y + k * 1.35], feet: [x, y + k * 6.4] } }; }
