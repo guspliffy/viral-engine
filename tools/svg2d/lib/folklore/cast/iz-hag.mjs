@@ -241,7 +241,9 @@ export function hagHead(o = {}) {
     const hang = [.12, .4, .72, 1].map((u) => { const lg = lag(u), sw = Math.sin(t * 1.3 + i * .8 + u * 2.2) * .012 * u * k; return [e[0] + out * (stray ? .05 : .1) * k * (1 - Math.exp(-u * 9)) + sw + (h(6) - .5) * .13 * k * u + lg[0] * .8, e[1] + Ln * u + lg[1] * .4]; });
     const w = (stray ? .03 : lerp(.085, .15, h(7)) * (lod ? 1.35 : 1)) * k, all = over.concat(hang), z = zs[4], ws = stray ? [[0, w * .08], [.16, w * .9], [.3, w], [.55, w * .7], [.8, w * .4], [1, w * .14]] : [[0, w * .1], [.14, w * .9], [.3, w], [.55, w * .86], [.8, w * .5], [1, w * .1]];
     const item = { stray, d: tube(all, ws, lod ? 5 : 9), z, col: h(8) < .16 ? M.hhair : M.hhairL, hi: null };
-    if (z < -.02) { back.push(item); const nf = zs.filter((q2) => q2 > .02).length; if (nf > 2) front.push({ d: tube(over.slice(0, nf + 1 > 5 ? 5 : nf + 1), [[0, w * .08], [.6, w], [1, w * .9]], lod ? 3 : 5), z: -1, col: item.col }); } else front.push({ ...item, line: !lod && h(10) > .35 ? tube(all, [[0, 0], [.3, w * .16], [.8, w * .05], [1, 0]], 7) : null });
+    if (z < -.02) { back.push(item);      // it goes over the edge of the head: the part we see runs on down its own strand and ends in a point, never in a cut
+      let cr = -1; for (let j = 0; j < 4; j++) if (zs[j] > .02 && zs[j + 1] <= .02) cr = j + (zs[j] - .02) / (zs[j] - zs[j + 1]); const grow = sm(1, 2.2, cr), uE = (cr + .5 + 2.1 * sm(-.34, -.03, z)) / 8;
+      if (grow > .02) front.push({ d: tube(all, [[0, w * .08], [uE * .34, w * .9 * grow], [uE * .6, w * grow], [uE * .82, w * .62 * grow], [uE, 0]], lod ? 5 : 9, [-1, 1], [0, uE]), z: -1, col: item.col }); } else front.push({ ...item, line: !lod && h(10) > .35 ? tube(all, [[0, 0], [.3, w * .16], [.8, w * .05], [1, 0]], 7) : null });
     if (h(11) < .5 + wet * .3) { const per = 2.2 + 2.4 * h(12), ph = (t / per + h(13)) % 1, end = hang[3], r = .0135 * k * Math.min(1, .35 + ph * 1.1), y = ph < .78 ? 0 : Math.pow((ph - .78) * per, 2) * 1.6 * k; if (y < 3 * k) (z < -.02 ? back : drops).push({ drop: 1, z, d: `M${R1(end[0])},${R1(end[1] - r * 2.2 + y)}q${R1(r * 1.1)},${R1(r * 2)} ${R1(r)},${R1(r * 2.9)}a${R1(r)},${R1(r)} 0 1 1 ${R1(-2 * r)},0q0,${R1(-r)} ${R1(r)},${R1(-r * 2.9)}Z` }); }
   };
   for (let i = N - 1; i >= 0; i--) for (const sd of [1, -1]) strand(sd, i, false);
@@ -274,10 +276,11 @@ export const HAG_HANDS = {
   given: { f: [[.33, -.07, 6, 26, 24, .4], [.35, 0, 16, 26, 24, .43], [.33, .06, 30, 24, 22, .36]], th: [.13, .08, 52, -8, 14, .26], grip: [.3, .02] },
   stroke: { f: [[.33, -.08, -20, 10, 14, .46], [.34, 0, 32, 48, 40, .36], [.31, .06, 46, 48, 40, .32]], th: [.13, .08, 58, 12, 20, .25], grip: [.86, -.12], tip: 0 },
   palm: { f: [[.33, -.085, -24, 10, 10, .44], [.36, 0, -4, 10, 10, .47], [.33, .08, 18, 10, 10, .42]], th: [.12, .1, 78, -24, -14, .3], shut: { f: [[.33, -.085, -14, 52, 44, .44], [.36, 0, 4, 48, 44, .47], [.33, .08, 24, 44, 40, .42]], th: [.12, .1, 70, -34, -20, .3] }, grip: [.36, .1] },
+  cup: { f: [[.31, -.12, -14, 4, 4, .36], [.34, -.01, 0, 6, 6, .36], [.31, .1, 4, 5, 5, .25]], th: [.12, .1, 62, -14, -10, .28], shut: { f: [[.31, -.12, -10, 22, 22, .37], [.34, -.01, 3, 22, 20, .35], [.31, .1, 5, 14, 12, .25]], th: [.12, .1, 54, -14, -10, .28] }, grip: [.36, .1] },
   wave: { f: [[.33, -.09, -30, 14, 18, .45], [.36, 0, -3, 16, 20, .48], [.32, .085, 24, 18, 20, .42]], th: [.1, .09, 72, -18, 10, .28], grip: [.7, 0] },
   lay: { f: [[.33, -.07, 10, -16, -20, .4], [.35, -.01, 20, -18, -22, .42], [.32, .05, 32, -20, -22, .36]], th: [.12, -.08, -52, 24, 22, .25], grip: [.42, -.12], palmUp: 1 },
   foldOver: { f: [[.33, -.07, 8, 40, 34, .42], [.35, 0, 22, 40, 34, .44], [.32, .06, 38, 38, 32, .38]], th: [.12, .09, 70, -10, 18, .26], grip: [.58, .3], lift: [-26, -16, -8] },
-  grip: { f: [[.32, -.1, -34, 12, 14, .46], [.35, 0, -10, 12, 14, .48], [.32, .095, 12, 12, 14, .44]], th: [.12, .1, 92, -10, -10, .3], shut: { f: [[.31, -.115, -6, 12, 34, .35], [.34, -.005, 0, 12, 36, .37], [.31, .1, 7, 12, 36, .34]], th: [.12, .11, 58, -26, -26, .32] }, grip: [.46, 0], over: 1 },
+  grip: { f: [[.32, -.1, -36, 10, 12, .4], [.35, 0, -10, 10, 12, .42], [.32, .095, 14, 10, 12, .39]], th: [.12, .1, 92, -10, -10, .3], shut: { f: [[.31, -.125, -14, 12, 12, .27], [.34, -.005, -3, 12, 12, .27], [.31, .115, 8, 12, 12, .27]], th: [.12, .11, 62, -22, -22, .32] }, grip: [.46, 0], over: 1 },
   edge: { f: [[.3, -.13, -6, 22, 46, .42], [.33, 0, 2, 22, 48, .46], [.3, .13, 10, 22, 46, .4]], th: [.1, .1, 60, 10, 20, .2], grip: [.34, 0], over: 1 },
   grab: { f: [[.33, -.09, -38, 28, 34, .47], [.36, 0, -14, 28, 36, .5], [.33, .085, 10, 28, 34, .44]], th: [.11, .1, 88, -34, -34, .32], shut: { f: [[.33, -.1, -12, 26, 54, .4], [.35, 0, -2, 26, 56, .42], [.32, .09, 8, 26, 56, .38]], th: [.11, .1, 64, -34, -36, .32] }, grip: [.55, .22], over: 1 },
   pinch: { f: [[.33, -.075, -36, 34, 36, .44], [.35, 0, -20, 22, 20, .44], [.32, .03, 6, 24, 26, .4]], th: [.13, .09, 52, -16, -14, .36], shut: { f: [[.33, -.075, -25.4, 47.7, 47.8, .44], [.35, 0, -14, 24, 22, .46], [.32, .03, 10, 26, 28, .42]], th: [.13, .09, 36.2, -23.2, -20.5, .36] }, grip: [.615, .255] },
@@ -294,7 +297,8 @@ export function hagHand(pose, o = {}) {
   if (o.stroke) { const l = A.f[0], q = sm(0, 1, o.stroke), dn = o.down ?? 0; A.f[0] = [l[0], l[1], lerp(l[2], lerp(-24, 8, dn), q), lerp(l[3], 8, q), lerp(l[4], 14, q), lerp(l[5], .47, q)]; }   // one claw lifts off and draws a line down his cheek
   let x = o.x ?? 0, y = o.y ?? 0; if (o.gripAt) { const g = rot([A.grip[0] * k, A.grip[1] * sd * k], ang); x = o.gripAt[0] - g[0]; y = o.gripAt[1] - g[1]; }
   const T = (p) => { const q = rot([p[0] * k, p[1] * sd * k], ang); return [x + q[0], y + q[1]]; };
-  const lobe = (l, thumb) => { let [bx, by, a, b1, b2, L] = l; const pts = [[bx - Math.cos(a * D2R) * .1, by - Math.sin(a * D2R) * .1], [bx, by]]; let p = [bx, by], an = a; [.38, .34, .28].forEach((r, i) => { an += [0, b1, b2][i]; p = [p[0] + Math.cos(an * D2R) * L * r, p[1] + Math.sin(an * D2R) * L * r]; pts.push(p); }); const s2 = pts.map(T), w0 = (thumb ? .112 : .108) * k, st = [[0, w0 * 1.05], [.3, w0], [.7, w0 * .72], [1, w0 * .56]];
+  const root = pose === "grip" || pose === "fist";      // the lobes grow out of the middle of the palm: no square step where they meet it
+  const lobe = (l, thumb) => { let [bx, by, a, b1, b2, L] = l; const pts = [root && !thumb ? [bx - .19, by * .3] : [bx - Math.cos(a * D2R) * .1, by - Math.sin(a * D2R) * .1], [bx, by]]; let p = [bx, by], an = a; [.38, .34, .28].forEach((r, i) => { an += [0, b1, b2][i]; p = [p[0] + Math.cos(an * D2R) * L * r, p[1] + Math.sin(an * D2R) * L * r]; pts.push(p); }); const s2 = pts.map(T), w0 = (thumb ? .112 : .108) * k, st = [[0, w0 * 1.05], [.3, w0], [.7, w0 * .72], [1, w0 * .56]];
     const cl = thumb ? .17 : .235, c1 = [p[0] + Math.cos((an + 10) * D2R) * cl * .5, p[1] + Math.sin((an + 10) * D2R) * cl * .5], c2 = [c1[0] + Math.cos((an + 50) * D2R) * cl * .55, c1[1] + Math.sin((an + 50) * D2R) * cl * .55], c0 = [p[0] - Math.cos(an * D2R) * .05, p[1] - Math.sin(an * D2R) * .05], cp3 = [c0, p, c1, c2].map(T), cs = [[0, w0 * .12], [.2, w0 * .44], [.42, w0 * .46], [.7, w0 * .3], [1, w0 * .03]];
     return { d: tube(s2, st, lod ? 4 : 7, [-1, 1], [.1, 1], 1), cap: tube(cp3, cs, lod ? 4 : 6), hi: tube(cp3, cs, 5, [-.55 * sd, -.1 * sd], [.18, .8]), tip: tube(s2, st, 6, [-.99, .99], [.42, 1], 0, [.7, 0]), shade: tube(s2, st, 7, sd > 0 ? [.2, 1] : [-1, -.2], [.1, 1], 0, [.5, .25]), joint: tube(s2, st, 5, [-.9, .9], [0, .46], 0, [0, .5]), end: cp3[3], pt: s2[4] }; };
   const palmD = curve([[-.09, -.04], [.06, -.058], [.2, -.115], [.33, -.13], [.405, -.06], [.41, .03], [.36, .115], [.2, .118], [.06, .062], [-.09, .042]].map(T), [], false), F = A.f.map((l) => lobe(l)), th = lobe(A.th, true);
@@ -305,7 +309,7 @@ export function hagHand(pose, o = {}) {
   }
   const dl = (l) => form(l.d, M.hskin, k, W, light, [x, y]) + fill(l.tip, M.hskinS, .55) + fill(l.shade, M.hskinS, .75) + both(l.cap, W * .7, M.claw) + (lod ? "" : fill(l.hi, M.clawL));
   const jn = (l) => fill(l.joint, M.hskin);
-  const palmS = form(palmD, M.hskin, k, W, light, [x, y]) + fill(curve([[-.09, .0], [.1, .01], [.24, .05], [.36, .07], [.34, .11], [.2, .112], [.06, .058], [-.09, .038]].map(T)), M.hskinS, .75) + (lod ? "" : fill(curve([[.02, -.045], [.16, -.088], [.3, -.108], [.2, -.06], [.08, -.03]].map(T)), M.hskinL, .6));
+  const palmS = form(palmD, M.hskin, k, W, light, [x, y]) + fill(curve([[-.09, .0], [.1, .01], [.24, .05], [.36, .07], [.34, .11], [.2, .112], [.06, .058], [-.09, .038]].map(T)), M.hskinS, .75) + (lod || root ? "" : fill(curve([[.02, -.045], [.16, -.088], [.3, -.108], [.2, -.06], [.08, -.03]].map(T)), M.hskinL, .6));
   const wf = lod ? "" : line(open([[-.02, -.02], [.1, -.03], [.2, -.05], [.27, -.04]].map(T)), W * .5, mix(M.hskinS, M.hskinD, .4), .7);
   const ov = (H1 && u > .5 ? H1 : H0).over; let back = "", front = "";
   if (ov) { back = palmS + wf; front = F.map((l) => dl(l)).reverse().join("") + F.map(jn).join("") + dl(th) + jn(th); if (pose === "edge") back = palmS; }
@@ -368,6 +372,26 @@ function leg(hip, knee, ankle, toeDir, k, o = {}) {
   return both(claws, W, M.claw) + form(d, M.hskin, k, W, o.light, hip) + (o.lod ? "" : fill(tube(l, s2, 5, [-1, -.15], [.05, 1], 0, [.4, 0]), M.hskinS, .7)) + (ff || o.lod ? "" : fill(curve([F(-.1, .118), F(.2, .118), F(.5, .1), F(.2, .07), F(-.1, .08)]), M.hskinS, .7)) + (o.lod ? "" : fill(blob(knee, .045 * k, .035 * k, 0, 4, 6), M.hskinL, .7));
 }
 
+// a foot of hers: long, narrow, three claws, heel lifted; a = ankle, dir = 1 | -1 (toes right | left), fl = floor y (px)
+function longFoot(a, dir, fl, k, light) {
+  const W = inkW(k), F = (x, y) => [a[0] + dir * x * k, fl - y * k], h = (fl - a[1]) / k;
+  const toes = [[.76, .13, .2], [.88, .035, .21], [.8, -.075, .2]].map(([x, y, l], i) => ({ p: [F(.26, .09 - .03 * i), F(.5, y + .05), F(x, y)], c: [F(x - .05, y + .005), F(x + l * .45, y + .035), F(x + l, y - .05)] }));
+  const cd = toes.map((q) => tube(q.c, [[0, .05 * k], [.4, .055 * k], [1, .004 * k]], 5)).join(""), td = toes.map((q) => tube(q.p, [[0, .1 * k], [.5, .085 * k], [1, .065 * k]], 5, [-1, 1], [0, 1], 2)).join("");
+  const d = curve([F(-.06, h + .03), F(.06, h + .02), F(.19, h * .6), F(.36, .16), F(.4, .05), F(.34, -.02), F(.22, .02), F(.04, h * .3), F(-.1, h * .55)], []);
+  return both(cd, W * 1.1, M.claw) + form(td + d, M.hskin, k, W, light, a) + fill(curve([F(-.05, h * .6), F(.08, h * .42), F(.3, .06), F(.34, -.01), F(.22, .03), F(.04, h * .32)], []), M.hskinS, .8) + fill(toes.map((q) => tube(q.p, [[0, .1 * k], [.5, .085 * k], [1, .065 * k]], 5, dir > 0 ? [.15, 1] : [-1, -.15], [.3, 1], 0, [.4, 0])).join(""), M.hskinS, .8);
+}
+// KISS seen whole (4B): she squats, one knee up through the torn strips, the other out to the side. o.floor = floor in hh under her head centre
+function squat(T, k, o, { light, lod, t, seed, own, pat }) {
+  const fl = T([0, o.floor])[1], W = inkW(k), old = {}, dim = (q, f) => { for (const c of ["hskin", "hskinS", "hskinD", "hskinL", "rag", "ragD", "claw"]) { old[c] = M[c]; M[c] = mix(M[c], M.rockDD, q); } try { return f(); } finally { Object.assign(M, old); } };
+  const lg = (hip, kn, an, dir) => { const H = T(hip), K = T(kn), A = T(an), u = [H, mid(H, K), K], l = [K, [mid(K, A)[0] - dir * .03 * k, mid(K, A)[1]], A], s1 = [[0, .26 * k], [.4, .19 * k], [.8, .13 * k], [1, .17 * k]], s2 = [[0, .17 * k], [.22, .16 * k], [.65, .1 * k], [1, .09 * k]];
+    logLeg({ owner: own + (dir < 0 ? ".R" : ".L"), fig: own, hip: H, knee: K, ankle: A, heel: [A[0], fl], toe: [A[0] + dir * .7 * k, fl], k: 1, headH: k, fwd: [dir, 0], planted: true, pelvis: H, creature: true });
+    return longFoot(A, dir, fl, k, light) + form(tube(l, s2, 6, [-1, 1], [0, 1], 2), M.hskin, k, W, light, K) + form(tube(u, s1, 6, [-1, 1], [0, 1], 2) + blob(K, .1 * k, .09 * k, 0, 3, 7), M.hskin, k, W, light, K) + fill(tube(l, s2, 5, dir < 0 ? [-1, -.1] : [.1, 1], [.05, .98], 0, [.4, .2]), M.hskinS, .8) + fill(blob([K[0], K[1] - .02 * k], .045 * k, .035 * k, 0, 4, 6), M.hskinL, .7); };
+  const strip = (x, y, len, w, sd) => { const sw = Math.sin(t * 1.1 + sd) * .02, a = T([x - w / 2, y]), b = T([x + w / 2, y + .02]), q = (dx, u) => T([x + dx + sw * u + .03 * Math.sin(sd * 3 + u * 4), y + len * u]); const d = curve([a, b, q(w * .55, .5), q(w * .42, .84), q(w * .12, .9), q(-w * .1, 1), q(-w * .3, .8), q(-w * .5, .45)], [0, 1, 4, 5, 6]); return form(d, M.rag, k, W, light, a) + fill(tube([T([x + w * .15, y]), q(w * .2, .45), q(0, .85)], [[0, .01 * k], [.5, .05 * k], [1, .02 * k]], 4), M.ragD, .85); };
+  let s = dim(.5, () => lg([1.0, 1.42], [1.42, 1.1], [1.12, o.floor - .4], 1) + [[.55, 1.2, .8, .26, 1], [.84, 1.2, 1.02, .24, 2], [1.12, 1.2, .72, .24, 3]].map((q) => strip(...q)).join(""));
+  s += dim(.12, () => [[1.3, .98, .74, .2, 4], [1.12, 1.0, .98, .22, 5]].map((q) => strip(...q)).join("") + lg([.86, 1.5], [.22, 1.3], [.66, o.floor - .34], -1));
+  return s + dim(.06, () => [[.98, .92, .72, .24, 6], [.36, 1.1, .74, .17, 7], [.8, .92, .92, .24, 8], [.56, .96, .52, .26, 9]].map((q) => strip(...q)).join(""));
+}
+
 // ---------- whole figures ----------
 // skeletons in hh, she faces LEFT; bust poses: 0,0 = head centre at rest; floor poses: 0,0 = the floor under her
 const BUST = { nb: [.74, -.62], n1: [.42, -.98], sp: [[.5, -.72], [.76, -.5], [.76, .12], [.64, .8], [.72, 1.7]], sN: [.56, -.34], sF: [.16, -.3], cape: [[.44, -.72], [.58, -.96], [.9, -1.02], [1.25, -.7]] };
@@ -406,7 +430,8 @@ function hagAt(pose, st) {
     back += tr.s;
     const mant = curve([[.46, -.5], [.44, -.78], [.56, -1.0], [.82, -1.13], [1.1, -1.05], [1.4, -.8], [1.5, .3], [1.25, .05], [1.16, .3], [1.04, -.1], [.95, .12], [.86, -.26], [.76, -.1], [.68, -.4], [.58, -.24]].map(Tb), [0, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     back += rag([[.38, .98], [.62, .86], [.95, .82], [1.3, .9]].map(Tb), .95, k, { pat, light, t, seed: seed + 5 }) ;
-    if (st.knee !== false && pose !== "GAPE") { const kn = curve([[.42, 3.2], [.34, 2.5], [.25, 2.62], [.22, 2.1], [.12, 2.2], [.17, 1.7], [.24, 1.32], [.4, 1.14], [.64, 1.16], [.9, 1.4], [1.3, 1.5], [1.3, 3.2]].map(Tb)); back += form(kn, M.rag, k, W, light, Tb([.4, 1.2])) + (pat ? `<path d="${kn}" fill="url(#${pat.id})" opacity=".85"/>` : "") + fill([[.36, 1.24, .3, 1.8, .38, 2.7], [.6, 1.24, .62, 1.9, .56, 2.8], [.82, 1.4, .9, 1.9, .86, 2.8]].map((q) => tube([Tb([q[0], q[1]]), Tb([q[2], q[3]]), Tb([q[4], q[5]])], [[0, .01 * k], [.6, .07 * k], [1, .13 * k]], 5)).join(""), M.ragD, .85); }
+    if (st.squat) back += squat(Tb, k, st.squat, { light, lod, t, seed, own, pat });
+    else if (st.knee !== false && pose !== "GAPE") { const kn = curve([[.42, 3.2], [.34, 2.5], [.25, 2.62], [.22, 2.1], [.12, 2.2], [.17, 1.7], [.24, 1.32], [.4, 1.14], [.64, 1.16], [.9, 1.4], [1.3, 1.5], [1.3, 3.2]].map(Tb)); back += form(kn, M.rag, k, W, light, Tb([.4, 1.2])) + (pat ? `<path d="${kn}" fill="url(#${pat.id})" opacity=".85"/>` : "") + fill([[.36, 1.24, .3, 1.8, .38, 2.7], [.6, 1.24, .62, 1.9, .56, 2.8], [.82, 1.4, .9, 1.9, .86, 2.8]].map((q) => tube([Tb([q[0], q[1]]), Tb([q[2], q[3]]), Tb([q[4], q[5]])], [[0, .01 * k], [.6, .07 * k], [1, .13 * k]], 5)).join(""), M.ragD, .85); }
     back += hagNeck(np, k, { light, lod, side: fl });
     back += form(mant, M.rag, k, W, light, Tb([.8, -1])) + (pat ? `<path d="${mant}" fill="url(#${pat.id})" opacity=".7"/>` : "") + straw([[.62, -.8], [.86, -.92], [1.2, -.7]].map(Tb), lod ? 6 : 13, .85, k, { t, seed: seed + 9, fan: 14 }) + straw(B.cape.map(Tb), lod ? 7 : 15, .5, k, { t, seed: seed + 1, fan: 40 });
     if (armF && st.armL.under) back += armF.all; else if (armF && armF.split) { back += armF.upper; hands += armF.lower; } else if (armF) hands += armF.all;

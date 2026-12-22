@@ -243,7 +243,7 @@ const CAVE = {
   GLOW: { c: [360, 820], r: [[520, 620], [760, 900]], tn: [2.6, 1], hole: 2.1, lip: 38, seed: 143, roots: [[900, 330, 40, 0], [1020, 480, 46, 0]], shelf: [[1640, 1, 53]] },
   SCREAM: { c: [560, 860], r: [[430, 560], [660, 860]], tn: [0.8, 0.7], hole: 0.2, lip: 34, seed: 157, roots: [[110, 420, 44, 0], [280, 230, 30, 0], [940, 380, 44, 0]], shelf: [[1650, 1, 54]] },
   "SCREAM.wall": { c: [540, 700], r: [[430, 300], [640, 560], [760, 860]], tn: [0.7, 0.8], hole: 0.3, seed: 163, ledges: 1, roots: [[90, 360, 40, 0], [420, 260, 34, 0], [700, 220, 28, 0], [980, 400, 44, 0]], finds: [["pot", 880, 1720, 120], ["birdbone", 240, 1740, 70, 10], ["bowl", 420, 1770, 80]] },
-  GAP: { c: [560, 960], r: [[640, 860], [800, 1010]], tn: [0.9, 0.8], hole: 1, lip: 30, seed: 171, slab: { x: 628, w: 480, y0: 170, y1: 1650 }, door: 0.36, roots: [[760, 330, 40, 0], [980, 470, 48, 0], [330, 160, 26, 0]], floor: { y0: 1650, vy: 1300, g: 0.5, wd: 0.3 }, fan: 1, finds: [["pot", 880, 1740, 130], ["birdbone", 180, 1800, 70, 10]] },
+  GAP: { c: [560, 960], r: [[640, 860], [800, 1010]], tn: [0.9, 0.8], hole: 1, lip: 30, seed: 171, slab: { x: 628, w: 480, y0: 170, y1: 1650 }, door: 0.36, rockWall: 1, roots: [[760, 330, 40, 0], [980, 470, 48, 0], [330, 160, 26, 0]], floor: { y0: 1650, vy: 1300, g: 0.5, wd: 0.3 }, fan: 1, finds: [["pot", 880, 1740, 130], ["birdbone", 180, 1800, 70, 10]] },
 };
 const HALLV = {
   "HANDS.A": { c: [520, 900], r: [[360, 480], [560, 740], [760, 980]], roots: [[90, 330, 42, 0], [560, 240, 34, 0], [960, 420, 46, 0]], shelf: [[1500, 1, 71]], seed: 207 },
@@ -275,9 +275,17 @@ function niche(x, y, k, seed) {      // a hollow a sleeper stands in
 }
 const LEDGE = [[130, 900, 150], [330, 850, 165], [545, 870, 175], [760, 845, 160], [955, 905, 155], [215, 1310, 240], [470, 1350, 260], [740, 1340, 250], [965, 1290, 235]];
 
+function rockWall(V, t) {      // GAP: the living rock right of the door: folds, cracks, a low roof, in the flame's light
+  const T = (u) => mix(tone(u), M.warmRock, 0.12), y1 = V.floor.y0 + 30, C = [[1190, y1], [1190, -90]], v = (xs, sd, a, lip) => ridge(xs.map((x, i) => [x + j(sd + i, 10), -90 + (y1 + 90) * i / (xs.length - 1)]), C, { seed: sd, belly: 0.1, out: -1, tone: T(a), lit: T(a + 0.95), deep: T(a - 0.75), lip, wet: 1, t });
+  let s = fill(`M-90,-90H1170V${y1}H-90Z`, T(0.9)) + v([612, 634, 606, 640, 616, 646, 630], 611, 1.35, 20) + v([748, 700, 772, 736, 806, 752, 720], 623, 1.65, 26) + v([905, 872, 842, 928, 890, 948, 884], 637, 1.3, 26) + v([1010, 1044, 996, 1020, 1062, 1008, 1046], 641, 1.0, 22);
+  [[700, 520, 1.9, 250], [816, 1010, 1.2, 300], [960, 640, 2.1, 260], [690, 1330, 0.9, 200], [930, 1330, 1.8, 210]].forEach(([x, y, a, L], i) => { s += crack(x, y, a, L, 650 + i * 3, 4); });
+  s += ridge([[1190, 1430], [1060, 1395], [960, 1462], [850, 1440], [760, 1540], [690, 1575], [610, 1640]].reverse(), [[1190, y1], [560, y1]], { seed: 663, belly: 0.13, tone: T(1.1), lit: T(2.2), deep: T(0.4), lip: 22, wet: 1, t });
+  return s + ridge([[-110, 150], [180, 118], [420, 170], [610, 128], [742, 236], [880, 182], [1010, 300], [1190, 372]], [[1190, -90], [-110, -90]], { seed: 671, belly: 0.13, out: -1, tone: T(0.7), lit: T(1.8), deep: T(0.1), lip: 24, wet: 1, t });
+}
 function cave(view, t, o, V) {
   const S = V.slab ? { ...V.slab, door: o.door ?? V.door ?? 0.12, glow: o.glow ?? 1, t } : null; let back = ringsOf(V, t, o.near ?? 0), mid = "", front = "";
   if (V.niches) IP.VIEWS.SNIFF.wide.sleepers.forEach(([x, y, k], i) => { back += niche(x, y, k, 7 + i * 5); });
+  if (V.rockWall) back += rockWall(V, t);
   if (V.floor) back += flags({ ...V.floor, seed: V.seed, tone: LT ? M.floor : mix(M.floor, M.rock, 0.4), far: tone(LT ? 0.8 : 2.1) });
   if (S) back += slab(S);
   if (V.ledges) [[880, 0.8, 301], [1330, 1.1, 302], [1690, 0.7, 303]].forEach(([y, a, sd], i) => { back += ridge(wave(y, 0.4, sd, 8, 26), BOT, { seed: sd, tone: tone(0.7 + 0.12 * i), lit: tone(1.9), deep: tone(0.1), lip: 26, wet: 1, t }); });
