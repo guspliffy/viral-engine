@@ -87,12 +87,6 @@ Options in bank/red-envelope.mjs and the two lib headers.
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
 - Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
-<<<<<<< HEAD
-
-## jiangshi (give-back 22 Dec 2026)
-
-- **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
-=======
 - **izanami-under** | the Japanese land of the dead: a low cave with hanging roots and a stone slab door ajar, a hall with three towering veiled gods, a flagstone floor from above, an endless tunnel, a long stair up to a crack of daylight. Moods blue (= pitch dark: we see, they can't) / flame. Views KISS, PALM, SNIFF.wide, GAP, HALL, HANDS.B, TURN, TALL, HUNT, SLOPE, DOWN ..., lib `legend-iz-under.mjs`; the flame's pool of light with `dying` in `legend-iz-light.mjs`
 - **izanami-mouth** / **izanami-valley** / **izanami-home** | a cave mouth under a blossoming peach tree with a rock that grinds shut (`closed(t)`), a valley at night whose 1000+ lights go out or come on in a wave, an old plank house with a row of burnt comb teeth. Views OUT, ROCK, FACEGAP, OPENHAND, SHUT.A ...; VALLEY, SHOUT.B, HILL; TEETH.A, OFFER, COMES, KISS. Libs `legend-iz-mouth.mjs`, `legend-iz-valley.mjs`, `legend-iz-home.mjs`
 
@@ -100,4 +94,7 @@ Options in bank/red-envelope.mjs and the two lib headers.
 
 - `../../legend-tt-out.mjs`: small snowy station at night (platform, iron steps, empty rails), a passing train with passengers who turn away, wooden school in snow (outside, the wall cut open, run along the windows).
 - `../../legend-tt-home.mjs`: Japanese hall with a milky glass door (shapes behind it, bolt, gap under the door), warm room with a heated table (quilt that lifts and bulges, shadow on the paper door, bare wall for two), the space under the table with the heater.
->>>>>>> origin/main
+
+## jiangshi (give-back 22 Dec 2026)
+
+- **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
