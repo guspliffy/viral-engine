@@ -1,6 +1,6 @@
 # HANDOFF: legend-sandman-v2 (The Sandman, "the fake morning"; Germany; recipe A, all code)
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: FINAL. Story LOCKED 22 Dec 2026 16:00 Berlin, look OK + "build it next" 22 Dec 20:25 Berlin (Jonny's tap on card cmsg_01YCKTvBCTSRKePBnonvhTQZRNAtL9UnrH18LnZxf9KRZ2). Ready to build.**
+**STATUS: BUILD RUNNING since 22 Dec 20:30 Berlin. State: `STATE.md` on the mount + git log of branch `sandman-v2-video`.** Story LOCKED 16:00, look OK 20:25 Berlin (tap on card cmsg_01YCKTvBCTSRKePBnonvhTQZRNAtL9UnrH18LnZxf9KRZ2).
 
 ## Where
 - Thread: T1 story + look ("Redo the Sandman story"), 22 Dec 2026. Start `sandman-v2-video` from the latest `origin/main`. `voices/sandman-v2-a` to `-d` are throwaway voice branches, never merge them.

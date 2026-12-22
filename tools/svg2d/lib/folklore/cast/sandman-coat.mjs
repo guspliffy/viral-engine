@@ -22,7 +22,7 @@ export function coatCloth(k) {
 }
 const KINDS = ["chk", "flo", "str", "pla", "dot", "chk", "leaf", "flo", "str"];
 export function strip(C, { a, ang = 0, L, w, bend = 0, cloth, tone, seed = 1, k, warm = 0, rim = 0, kind, deep = 0, plain, torn = 1 }) {
-  const c = cloth ?? KINDS[Math.floor(hash(seed * 3.7) * KINDS.length)], base = mix(mix(tone ?? [M.coat1, M.coat2, M.coat3, M.coat4][Math.floor(hash(seed * 1.9 + 4) * 4)], M.coatD, .45 + .42 * deep), E.lampRim, warm * .55), lw = Math.max(2.6, .0145 * k);
+  const c = cloth ?? KINDS[Math.floor(hash(seed * 3.7) * KINDS.length)], base = mix(mix(tone ?? [M.coat1, M.coat2, M.coat3, M.coat4][Math.floor(hash(seed * 1.9 + 4) * 4)], M.coatD, .6 + .32 * deep), E.lampRim, warm * .55), lw = Math.max(2.6, .0145 * k);
   const X = (x, y) => [x + bend * (clamp(y / L)) ** 2, y], hw = (y) => w / 2 * (1 + .2 * (y / L)) * (1 + .05 * Math.sin(y / L * 5 + seed)), nT = 2 + Math.floor(hash(seed * 2.3) * 2.4), hem = [];
   for (let i = 0; i < nT; i++) { const u0 = i / nT, u1 = (i + 1) / nT, xm = lerp(-1, 1, lerp(u0, u1, .5 + jit(seed + i * 4, .22))), y1 = L * (1 - .3 * torn * hash(seed + i * 9.1) * (i === Math.floor(nT / 2) ? .3 : 1)); hem.push([xm, y1], ...(i < nT - 1 ? [[lerp(-1, 1, u1), y1 * (1 - (.32 - .12 * hash(seed + i * 5)) * torn)]] : [])); }
   const body = [X(-hw(0), 0), X(-hw(L * .35), L * .35), X(-hw(L * .72), L * .74), ...hem.map(([x, y]) => X(x * hw(y) * .96, y)), X(hw(L * .72), L * .76), X(hw(L * .35), L * .36), X(hw(0), 0)], d = poly(body), dk = mix(M.coatD, base, .22), hs = hw(L * .5);

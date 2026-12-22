@@ -9,7 +9,7 @@
 //   at: [x, y] INSTEAD of x, y: the CONTACT POINT lands there (tip, finger, push: finger tip; spread: middle of the tips; all others: at.grip).
 //   spread: tipsAt: [[x, y] x 4] (index .. little finger) puts every tip exactly there (his fingers wait on four lids).   Held thing: under, thing, over.
 // sandStream({ from: [x, y], to: y, t, amt 0..1, grow 0..1 (1), seed, spread, w }) -> svg.  amt 1 -> 0 = breaks off at the top, last grains fall; grow 0 -> 1 = starts, runs down.
-// sandHead({ x, y (middle of the head), k, yaw, pitch, roll, jaw 0..1, smile 0..1 (1), sand 0..1 (1), sandTo (y where the streams land), light, rim, t, seed, detail 0..2, neck })
+// sandHead({ x, y (middle of the head), k, yaw, pitch, roll, jaw 0..1, smile 0..1 (0: flat; a smile makes him friendly, never use it), sand 0..1 (1), sandTo (y where the streams land), light, rim, t, seed, detail 0..2, neck })
 //   -> { back (neck, far ear), front (head + streams), at: { crown, chin, mouth, holeL, holeR, neckTop } }.  jaw 1 = the borrowed voice: talk = jaw .55 .. 1, never below .4 inside a word.
 //   neck: "up" (default: hangs from above) | "down" | false | [[x, y] ..] from the head outwards. detail default by k (0 < 250, 1 < 500, 2 above). Any yaw -180 .. 180, any roll.
 // sandBody(pose, { x, y (HEAD centre), k, head: {...sandHead}, t, seed, hands: { L: { pose, at, ang }, R: {...} } (screen side; at = contact point), sack, lantern, light, rim, sway,
@@ -105,10 +105,10 @@ export function sandStream({ from, to, t = 0, amt = 1, grow = 1, seed = 1, sprea
   if (w > 15) { const n = Math.round(w / 9), g = w / n * 1.12, m = (n - 1) / 2; return Array.from({ length: n }, (_, i) => sandStream({ from: [from[0] + (i - m) * w / n, from[1] + Math.abs(i - m) * w * .16], to, t: t + i * .137, amt, grow, seed: seed + i * 17, spread, w: g, land: land && i % 2 === 0 })).join(""); }
   const [x, y] = from, H = to - y; if (H <= 4 || amt <= .01 || grow <= .01) return "";
   const y0 = 1 - amt, y1 = grow, pick = ["", "", ""]; const wob = (u) => Math.sin(u * 7 + seed) * w * .16 + Math.sin(u * 17 - t * 5 + seed) * w * .1;
-  const N = Math.min(90, H / (w * 1.5)), off = t * 40 + hash(seed) * 9, fr = off % 1, id0 = Math.floor(off);                                            // the core: short thick grains, close at the top, torn apart further down
+  const N = Math.min(170, H / (w * .62)), off = t * 70 + hash(seed) * 9, fr = off % 1, id0 = Math.floor(off);                                            // the core: short thick grains, close at the top, torn apart further down
   for (let i = 0; i < N; i++) { const p = (i + fr) / N, u = p ** 1.12, gi = (((i - id0) % 997) + 997) % 997; if (p > 1 || u < y0 || u > y1 || hash(seed + gi * 3.1) < u * .3) continue;
-    const L = w * lerp(1.3, .75, u), c = gi % 5 === 0 ? 1 : gi % 7 === 0 ? 2 : 0; pick[c] += `M${f(x + wob(u) + jit(seed + gi * 2.3, w * .25 * u))},${f(y + u * H)}v${f(L)}`; }
-  let s = `<g fill="none" stroke-linecap="round" stroke-width="${f(w)}">` + [E.sand, E.sandL, E.sandD].map((c, i) => pick[i] ? `<path d="${pick[i]}" stroke="${c}"/>` : "").join("") + "</g>";
+    const L = w * lerp(.5, .1, u), c = gi % 5 === 0 ? 1 : gi % 7 === 0 ? 2 : 0; pick[c] += `M${f(x + wob(u) + jit(seed + gi * 2.3, w * lerp(.22, .5, u)))},${f(y + u * H)}v${f(L)}`; }
+  let s = `<g fill="none" stroke-linecap="round" stroke-width="${f(w * .62)}">` + [E.sand, E.sandL, E.sandD].map((c, i) => pick[i] ? `<path d="${pick[i]}" stroke="${c}"/>` : "").join("") + "</g>";
   let g = ""; for (let i = 0; i < 16; i++) { const u = ((t * (.8 + .3 * hash(seed + i)) + hash(seed + i * 5)) % 1) ** 1.4; if (u < y0 || u > y1) continue; g += `M${f(x + jit(seed + i * 7, w * 1.5) * (.35 + u))},${f(y + u * H)}h.1`; }
   s += g ? `<path d="${g}" stroke="${E.sand}" stroke-width="${f(w * .45)}" stroke-linecap="round" fill="none"/>` : "";
   if (land && y1 > .97 && spread > 0) { let b = "", q = ""; for (let i = 0; i < 9; i++) { const u = (t * 2.1 + hash(seed + i * 9)) % 1, d = jit(seed + i * 4 + Math.floor(t * 2.1 + hash(seed + i * 9)), 1) * spread; if (amt < .06) continue; b += `M${f(x + d * u)},${f(to - Math.sin(u * PI) * spread * .5 * hash(seed + i) - 1)}h.1`; }
@@ -142,7 +142,7 @@ const BCRK = [[-100, .06, 14, 1], [-150, .3, 13, 1], [170, .16, 15, 1], [130, .4
 const HOLE = [[-1, .0], [-.94, -.4], [-.66, -.78], [-.24, -1], [.22, -.98], [.62, -.72], [.88, -.32], [.96, .14], [.8, .58], [.46, .92], [.02, 1.07], [-.42, 1.0], [-.8, .68], [-.98, .3]];
 export function sandHead(o) {
   const k = o.k, yaw = (((o.yaw ?? 0) + 180) % 360 + 360) % 360 - 180, psi = yaw * D2R, cp = Math.cos(psi), sp = Math.sin(psi), pit = clamp(o.pitch ?? 0, -40, 40) * D2R, cq = Math.cos(pit), sq = Math.sin(pit), rl = (o.roll ?? 0) * D2R;
-  const J = clamp(o.jaw ?? 0), Jo = ss(0, .22, J), SMI = clamp(o.smile ?? 1), det = o.detail ?? (k < 250 ? 0 : k < 500 ? 1 : 2), t = o.t ?? 0, seed = o.seed ?? 1, light = o.light, la = light?.a ?? 0, lw = lwOf(k), DROP = .62;
+  const J = clamp(o.jaw ?? 0), Jo = ss(0, .22, J), SMI = clamp(o.smile ?? 0), det = o.detail ?? (k < 250 ? 0 : k < 500 ? 1 : 2), t = o.t ?? 0, seed = o.seed ?? 1, light = o.light, la = light?.a ?? 0, lw = lwOf(k), DROP = .62;
   const T = (p) => { const q = rot([p[0] * k, p[1] * k], rl); return [o.x + q[0], o.y + q[1]]; };
   const prof = (v) => { const [R, F, B] = at1(SURF, clamp(v)); return [Math.max(0, R) * (1 - .1 * J * ss(.55, .75, v)), (F - B) / 2, (F + B) / 2]; };
   const yv = (v) => v + J * DROP * ss(.6, 1, v) * (1 - .0 * v) - .012 * J * ss(.7, .5, v), vOf = (y) => { let a = 0, b = 1; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (yv(m) < y) a = m; else b = m; } return (a + b) / 2; };
