@@ -6,8 +6,9 @@
 //     order: back, body, neck, cap (the dark hair of the skull), face, front, strand, rim (roseHead does this). back = behind the head, neck and body; front = over the face edge, shoulders and chest. at.locks = [{ q, tip: [x, y], mid: [x, y] }] , at.over = the point where the strand lies on the cheek
 //   mode  "hang"      falls by gravity on screen from the skull at any roll (stage 2, 3 standing, sitting in bed, bent, 24C: with a big roll it falls over the face by itself). len = hh below the ears (default 1.1 / 3.6 / 3.6)
 //         "curtains"  LOW (18A): two heavy curtains left and right of the face, open in the middle. open 0..1.4 = how far apart (1)
-//         "lie"       on the grass, seen from the side (SIDE, TWO, SINK, CUT 5): streams back along the ground. fan = [a, b, c] screen angles in deg (0 right, 90 down, 270 up) for the far curtain, the back of the head, the near curtain
-//         "sun"       TOP, UNDER, CUT 15: spread all round the head. "pillow" the same, shorter and softer, for BEDTOP
+//         "lie"       on the grass, seen from the side (SIDE, TWO, CUT 5): yaw 45..120 either way = the hair of key-I1, traced, spread over the ground; a lock loops over the jaw (it goes when strand > 0). ground = the screen y it lies on (default y + .6 k)
+//                     nearer the front (SINK) it is built from fan = [a, b, c] screen angles in deg (0 right, 90 down, 270 up) for the far curtain, the back of the head, the near curtain. Do not turn her across 45 deg inside one "lie" shot
+//         "sun"       TOP, UNDER, CUT 15: long soft locks lying spread, bent over to one side (fall 1 = screen right, -1 left, 0 both), the front ones over her shoulders. "pillow" the same, shorter, for BEDTOP
 //         "none"      only the hair on the skull
 //   options  len, wind (hh, + right), sway (1), strand 0..1 (a lock slides over the cheek hole), deco 0 | 1 (roots, clods, leaves), rim 1 | { a, side: -1 | 1, col } (cold light edge), simple 1 (small k: fewer strokes; automatic under k 230)
 //            a lock lies in front or behind by its place on the skull: from behind (|yaw| > 100) the back of the hair is in `front`
@@ -67,13 +68,53 @@ export function leaf([x, y], len, ang, k = 300, dark = 0) {
   return `<path d="${d}" fill="${dark ? E.leafD : E.leaf}" stroke="${E.ink}" stroke-width="${R1(Math.max(1.6, k * .012))}" stroke-linejoin="round"/>` + `<path d="${smooth([[.1, .04], [.35, .1], [.65, .11], [.92, .03], [.5, .01]].map((p) => T(...p)), true, .8)}" fill="${E.leafD}"/>` + brush([T(-.12, .02), T(.4, -.01), T(.85, .01)], [.03, .025, .01].map((v) => v * len), E.ink);
 }
 
+// ---------- frame 0: her hair on the turf, seen from the side, traced lock by lock off key-I1. [x, y, width] in half key pixels (the crop 540,860 x 2: 880 = 1 hh); hung on the skull in space, so it turns with her from 45 to 120 deg
+const G0 = [442, 580], CG = Math.cos(39 * D2R), SG = Math.sin(39 * D2R);
+const TURF = {
+  far: [[540, 220], [400, 262], [300, 350], [238, 428], [214, 408], [228, 320], [290, 262], [400, 212], [480, 145], [550, 116], [612, 132], [645, 165], [610, 212]],
+  farL: [[632, 172, 10], [562, 140, 44], [482, 172, 52], [400, 232, 44], [312, 280, 46], [247, 350, 42], [226, 420, 10]],
+  under: [[420, 820], [250, 860], [90, 850], [-40, 830], [-170, 900], [-250, 1040], [-120, 1090], [40, 1060], [200, 1040], [420, 1000]],
+  mass: [[545, 212], [640, 156], [700, 150], [790, 184], [868, 222], [945, 246], [1000, 312], [1090, 345], [1210, 400], [1320, 500], [1440, 640], [1530, 800], [1500, 930], [1330, 1010], [1040, 1050], [760, 1110], [520, 1130], [300, 1120], [120, 1130], [-60, 1150], [-150, 1110], [-60, 1030], [60, 1000], [190, 975], [300, 900], [400, 862], [470, 806], [520, 726], [540, 640], [532, 560], [545, 430], [556, 320]],
+  back: [[[250, 890, 10], [140, 906, 50], [30, 936, 62], [-80, 1000, 56], [-190, 1050, 40], [-290, 1080, 5]], [[200, 860, 10], [80, 868, 34], [-40, 890, 40], [-150, 950, 34], [-260, 975, 4]]],
+  front: [   // under -> over
+    [[850, 470, 12], [960, 560, 62], [1050, 670, 92], [1100, 800, 92], [1170, 910, 74], [1290, 960, 50], [1420, 975, 5]],
+    [[640, 222, 14], [740, 262, 52], [840, 338, 62], [930, 420, 72], [1030, 490, 82], [1150, 590, 92], [1250, 720, 84], [1350, 850, 60], [1480, 910, 5]],
+    [[585, 690, 10], [628, 790, 46], [612, 900, 56], [524, 1000, 60], [420, 1062, 56], [300, 1100, 40], [190, 1106, 5]],
+    [[612, 205, 18], [690, 184, 58], [780, 212, 68], [880, 268, 62], [972, 334, 62], [1085, 384, 80], [1210, 462, 92], [1330, 600, 76], [1430, 760, 48], [1560, 860, 5]],
+    [[566, 222, 16], [640, 268, 70], [702, 356, 92], [764, 460, 88], [830, 560, 72], [930, 640, 56], [1040, 780, 40], [1100, 900, 5]],
+    [[532, 430, 10], [542, 560, 48], [590, 672, 72], [672, 764, 84], [738, 870, 104], [770, 980, 92], [860, 1050, 60], [980, 1075, 5]],
+    [[550, 222, 22], [578, 330, 84], [604, 430, 112], [690, 540, 112], [800, 640, 128], [890, 744, 140], [940, 860, 128], [1010, 970, 84], [1130, 1030, 50], [1260, 1040, 5]],
+    [[420, 842, 10], [318, 886, 50], [238, 938, 40], [150, 985, 34], [60, 1000, 5]],
+    [[400, 972, 12], [270, 990, 42], [140, 1002, 54], [20, 1042, 62], [-100, 1090, 48], [-230, 1106, 5]],
+    "loop",
+    [[541, 612, 18], [562, 700, 62], [532, 800, 88], [456, 892, 94], [368, 966, 86], [268, 1040, 74], [150, 1096, 52], [20, 1116, 5]]],
+  loop: [[530, 580, 16], [474, 642, 38], [408, 722, 42], [385, 815, 42], [392, 895, 40], [430, 950, 20]],
+  thin: [[[660, 160, 8], [760, 146, 14], [860, 176, 15], [950, 208, 13], [1040, 290, 12], [1130, 300, 3]], [[330, 1010, 6], [210, 1004, 13], [90, 1060, 14], [-30, 1050, 12], [-130, 1070, 3]], [[600, 560, 6], [720, 650, 14], [770, 760, 15], [850, 860, 13], [860, 960, 12], [920, 1020, 3]]],
+  roots: [[[690, 740], [684, 800], [640, 862], [566, 906], [520, 975], [462, 1036]], [[852, 352], [880, 440], [955, 500], [1000, 560], [1050, 655]]], clods: [[722, 688, .046], [1180, 700, .04], [300, 1010, .036]], leaves: [[686, 392, .235, -14, 0], [824, 220, .2, 246, 0], [1220, 470, .17, 20, 1]],
+};
+function turfHair(o, c) {
+  const { k, t, yaw, roll, P, sway, pastAt, lwv, simple } = c, g = yaw < 0 ? 1 : -1, P0 = projector({ ...o, k, yaw, roll: 39 * g, pitch: 0 }), base = { base: M.rhair, dark: M.rhairD, light: M.rhairL }, locks = [], drop = ((o.ground ?? 0) ? (o.ground - o.y) / k - .6 : 0);
+  // key pixel -> the skull in space (profile: Z = in front, X = towards us) -> screen; far from the head it lies on the ground and does not turn with the roll
+  const pt = (x, y, ph, dep) => { const dx = (x - G0[0]) / 880, dy = (y - G0[1]) / 880, hx = -(dx * CG + dy * SG), hy = -dx * SG + dy * CG, r = Math.hypot(hx - SKULL.z0, hy * .94), X = dep ?? SKULL.ax * Math.sqrt(Math.max(0, 1 - (r / .5) ** 2)) + .02, q3 = [X * g, hy, hx], a = P(q3), b = P0(q3), w = ss(.42, .95, r), z = [lerp(a[0], b[0], w), lerp(a[1], b[1], w) + drop * k * w];
+    if (w > 0) { z[0] += sway * k * .012 * w * Math.sin(t * .9 + ph); z[1] += sway * k * .006 * w * Math.sin(t * .7 + ph * 1.7); const pa = pastAt(.06 + .2 * w + .05 * hash(ph)); if (pa) { z[0] += pa.x * w; z[1] += pa.y * w; } } return z; };
+  const one = (L, i, col = base, dep, lw1 = 1) => { const ph = i * 1.31 + 2, p = L.map(([x, y], j) => pt(x, y, ph + j * .5, dep)), ws = L.map((q) => q[2] / 880 * k); locks.push({ i, sd: g, q: 0, p, z: 1, front: dep === undefined, mid: p[3], tip: p[p.length - 1], w: Math.max(...ws), ws, big: true }); return lockSvg(p, ws, col, k, lwv * lw1, i * 7 + 3, simple); };
+  const shape = (L, col, dep) => `<path d="${smooth(L.map(([x, y], j) => pt(x, y, j * .4, dep)))}" fill="${col}" stroke="${E.ink}" stroke-width="${R1(lwv)}" stroke-linejoin="round"/>`, dk = { base: mix(M.rhair, M.rhairD, .35), dark: mix(M.rhairD, E.ink, .3), light: M.rhair };
+  let back = shape(TURF.under, M.rhairD, -.1) + TURF.back.map((L, i) => one(L, 20 + i, i ? dk : base, -.1)).join("") + shape(TURF.far, M.rhairD, -.16) + one(TURF.farL, 24, base, -.16, .7);
+  let front = shape(TURF.mass, M.rhairD); const TH = TURF.thin.map((L, i) => thinSvg(L.map(([x, y], j) => pt(x, y, i * 2 + j * .6)), L.map((q) => q[2] / 880 * k * 1.1), base, lwv * .7, i * 5 + 1));
+  TURF.front.forEach((L, i) => { if (L === "loop") { const v = 1 - ss(0, .5, o.strand ?? 0); if (v > .02) front += one(TURF.loop.map(([x, y, w]) => [lerp(545, x, v), y, w * v]), 30, base, undefined, .9); } else front += one(L, i); if (i === 3 && k >= 130) front += TH[0]; });
+  if (k >= 130) front += TH[1] + TH[2];
+  if ((o.deco ?? 1) > 0) { const n = k < 130 ? 1 : 9; TURF.clods.slice(0, n).forEach(([x, y, r], i) => { front += clod(pt(x, y, i), r * k, i * 7 + 2, k); }); TURF.roots.slice(0, n).forEach((L, i) => { front += rootPath(L.map(([x, y], j) => pt(x, y, 3 + j * .3)), { k, w: .017, seed: i * 5 + 1, branch: 2 }); }); TURF.leaves.slice(0, n).forEach(([x, y, l, a, d], i) => { const q = pt(x, y, i); front += g > 0 ? leaf(q, l * k, a + (roll - 39) * .6, k, d) : leaf(q, l * k, 180 - a + (roll + 39) * .6, k, d); }); }
+  return { back, front, locks };
+}
+
 export function hair(mode = "hang", o = {}) {
   const k = o.k ?? 300, t = o.t ?? 0, seed = o.seed ?? 1, stage = o.stage ?? 2, yaw = ((((o.yaw ?? 0) + 540) % 360) + 360) % 360 - 180, simple = o.simple ?? (k < 230 ? 1 : 0), roll = o.roll ?? 0;
   const len = o.len ?? (mode === "hang" || mode === "curtains" ? [1.1, 1.1, 3.6, 3.6][stage] : mode === "pillow" ? 1.15 : mode === "sun" ? 1.6 : mode === "lie" ? 1.35 : 1.1), P = projector({ ...o, k, yaw }), sway = o.sway ?? 1, lwv = clamp(k * .018, 2, 8), lie = mode === "lie" || mode === "sun" || mode === "pillow";
   const ground = o.ground ?? o.y + .66 * k, fan = o.fan ?? (mode === "lie" && yaw > 0 ? [56, 160, 50] : FAN[mode]), sideS = Math.sin(yaw * D2R), out = [], locks = [];
   const pastAt = (lag) => { if (!o.past) return null; const h = o.past(t - lag); return h ? { x: (h.x ?? o.x) - o.x, y: (h.y ?? o.y) - o.y, yaw: h.yaw ?? yaw, roll: h.roll ?? roll } : null; };
   const down = [-Math.sin(roll * D2R), Math.cos(roll * D2R)];   // the head's own "down" on screen
-  for (const sd of [1, -1]) LOCKS.forEach((L, i) => {
+  const turf = mode === "lie" && Math.abs(yaw) > 45 && Math.abs(yaw) < 120 ? turfHair(o, { k, t, yaw, roll, P, sway, pastAt, lwv, simple }) : null; if (turf) locks.push(...turf.locks);
+  if (!turf) for (const sd of [1, -1]) LOCKS.forEach((L, i) => {
     const thin = L.over === 2; if (thin && (k < 130 || mode === "none" || simple && i % 2)) return;
     const id = i * 2 + (sd > 0 ? 0 : 1), sN = seed * 13 + id * 7.3, far = clamp(sideS * sd, 0, 1), near = clamp(-sideS * sd, 0, 1) ** 1.6, fwd = L.q > .6 ? 34 * far * ((L.q - .6) / .4) : 0, g0 = sd > 0 ? (o.gapL ?? 0) * clamp((L.q - .5) * 3) : 0, gone = g0 * (8 + 26 * near), push = g0 * (1 - near) * .15, lay = lie ? near * (mode !== "lie" ? 9 : L.q > .95 ? 4 : 7 + 12 * L.q) : 0;   // the far curtain shows in front of the far cheek
     const ths = L.th.map((v, j) => sd * (lerp(v, L.tn[j], near) + J(sN + j) * 5 - fwd * [.55, .8, .2][j] + gone * [.35, .8, 1][j] + lay * j)), Zr = L.z + .02 * J(sN + 4), U = L.up.map((v, j) => v * (1 + .35 * J(sN + 20 + j)));
@@ -107,12 +148,12 @@ export function hair(mode = "hang", o = {}) {
     locks.push({ i, sd, q: L.q * sd, p, z: zM, front: inFront, mid: p[5] ?? p[4], tip: p[p.length - 1], w, big: L.over === 1, ws: W.map((v) => v * w) });
   });
   // the lock that loops over the edge of her jaw (key-I1), on the side that is turned to us
-  if (mode !== "none" && k >= 130) for (const sd of [1, -1]) { const near = clamp(-sideS * sd, 0, 1), v = ss(.3, .75, near) * (1 - clamp((o.gapL ?? 0) * (sd > 0 ? 1 : 0))) * (sd > 0 ? 1 - (o.strand ?? 0) : 1); if (v < .03 || Math.abs(yaw) > 128) continue;
+  if (!turf && mode !== "none" && k >= 130) for (const sd of [1, -1]) { const near = clamp(-sideS * sd, 0, 1), v = ss(.3, .75, near) * (1 - clamp((o.gapL ?? 0) * (sd > 0 ? 1 : 0))) * (sd > 0 ? 1 - (o.strand ?? 0) : 1); if (v < .03 || Math.abs(yaw) > 128) continue;
     const Z = (th, y, u) => P(surf(sd * th, y, u)), th = [112, 105, 99, 100, 111, 122], ys = [-.2, -.06, .08, .2, .31, .39], q = ys.map((y, i) => { const a = Z(lerp(114, th[i], v), y, i < 1 ? .0 : .035); return [a[0], a[1]]; }), L = locks.find((z) => z.i === 1 && z.sd === sd), g = q[5], G = L.p.slice(-4), ex = lie ? [lerp(g[0], G[1][0], .45), lerp(g[1], G[1][1], .45)] : [g[0] + (yaw < 0 ? 1 : -1) * .05 * k, g[1] + .22 * k], tp = lie ? [lerp(g[0], G[2][0], .9), lerp(g[1], G[2][1], .9)] : [g[0] + (yaw < 0 ? -1 : 1) * .03 * k + sway * .02 * k * Math.sin(t * 1.05), g[1] + .5 * k];
     const pp = [...q, ex, tp], ws = [.1, .5, .85, 1, 1, .95, .8, .05].map((z) => z * .085 * k * lerp(.4, 1, v)); const L0 = locks.find((z) => z.i === 0 && z.sd === sd); out.push({ z: L0.z + .1, front: true, svg: lockSvg(pp, ws, { base: M.rhair, dark: M.rhairD, light: M.rhairL }, k, lwv * .9, 7, 1) }); }
   out.sort((a, b) => a.z - b.z);
   // ---- woven in: roots, clods, leaves: they belong to a lock and turn with it
-  const deco = o.deco ?? 1, DE = deco <= 0 ? [] : [[0, 1, .52, "root", .34], [1, -1, .36, "root", .42], [2, 1, .4, "clod", .05], [1, -1, .56, "clod", .042], [2, -1, .16, "leaf", 205], [4, 1, .44, "clod", .046], [3, 1, .22, "leaf", -28], [4, -1, .3, "root", .4], [3, 1, .5, "root", .36], [1, 1, .62, "root", .3], [3, -1, .6, "clod", .05], [0, -1, .74, "leaf", 118], [4, 1, .7, "root", .44], [3, -1, .8, "root", .34], [2, 1, .78, "clod", .04]].slice(0, k < 130 ? 4 : simple ? 9 : 15);   // lock, side, place along it
+  const deco = turf ? 0 : o.deco ?? 1, DE = deco <= 0 ? [] : [[0, 1, .52, "root", .34], [1, -1, .36, "root", .42], [2, 1, .4, "clod", .05], [1, -1, .56, "clod", .042], [2, -1, .16, "leaf", 205], [4, 1, .44, "clod", .046], [3, 1, .22, "leaf", -28], [4, -1, .3, "root", .4], [3, 1, .5, "root", .36], [1, 1, .62, "root", .3], [3, -1, .6, "clod", .05], [0, -1, .74, "leaf", 118], [4, 1, .7, "root", .44], [3, -1, .8, "root", .34], [2, 1, .78, "clod", .04]].slice(0, k < 130 ? 4 : simple ? 9 : 15);   // lock, side, place along it
   let dF = "", dB = "";
   DE.forEach(([i, sd, j, what, v], n) => {
     const L = locks.find((q) => q.i === i && q.sd === sd); if (!L) return; const jj = Math.min(L.p.length - 2, 1 + Math.round(j * (L.p.length - 2))), a = L.p[jj], b = L.p[jj + 1], ang = Math.atan2(b[1] - a[1], b[0] - a[0]); let s = "";
@@ -122,8 +163,9 @@ export function hair(mode = "hang", o = {}) {
     if (L.front) dF += s; else if (L.z > -.25 || lie) dB += s;
   });
   let back = out.filter((q) => !q.front).map((q) => q.svg).join("") + dB, front = out.filter((q) => q.front).map((q) => q.svg).join("");
+  if (turf) { back = turf.back; front = turf.front; }
   // ---- the parting's dark line, new hair at the root
-  const pl = [.13, .06, -.03, -.15, -.27].map((Z) => P([0, partY(Z) - .012, Z])); const vis = pl.filter((q) => q[2] > -.2); if (vis.length > 2) front += brush(vis, vis.map((_, i) => k * (i === 0 || i === vis.length - 1 ? .004 : .014)), E.ink);
+  const pl = [.13, .06, -.03, -.15, -.27].map((Z) => P([0, partY(Z) - .012, Z])); const vis = pl.filter((q) => q[2] > -.2); if (vis.length > 2 && !turf) front += brush(vis, vis.map((_, i) => k * (i === 0 || i === vis.length - 1 ? .004 : .014)), E.ink);
   front += dF;
   let over = null, strandSvg = "";
   if ((o.strand ?? 0) > 0 && o.strandPts) { const S = o.strandPts, g = S[S.length - 1], T = (lie ? angOf(fan, .95) : 90) * D2R, tl = Math.min(len, .8) * k, w2 = .115 * k, p = S.concat([[g[0] + Math.cos(T) * tl * .3 + .02 * k * Math.sin(t) * sway, g[1] + Math.sin(T) * tl * .3], [g[0] + Math.cos(T) * tl * .7, g[1] + Math.sin(T) * tl * .7]]); strandSvg = lockSvg(p, [.2, .75, 1, .92, 1.1, .85, 1, .04].map((v) => v * w2), { base: M.rhair, dark: M.rhairD, light: M.rhairL }, k, lwv, 5, simple); over = S[3]; }   // the head gives the points: they ride on her cheek
