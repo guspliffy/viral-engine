@@ -10,8 +10,8 @@ const lwN = (k) => Math.max(3.4, 0.023 * k);
 const YAWS = [0, 40, 85, 135, 180];
 const H = {
   skin: [
-    [[0, -.36], [.17, -.35], [.33, -.27], [.44, -.14], [.505, .02], [.53, .17], [.49, .32], [.37, .43], [.2, .49], [0, .5], [-.2, .49], [-.37, .43], [-.49, .32], [-.53, .17], [-.505, .02], [-.44, -.14], [-.33, -.27], [-.17, -.35]],
-    [[.12, -.36], [.27, -.34], [.385, -.25], [.45, -.12], [.462, .02], [.505, .16], [.49, .3], [.405, .415], [.26, .485], [.08, .5], [-.1, .48], [-.24, .42], [-.34, .33], [-.36, .2], [-.3, .08], [-.25, -.06], [-.17, -.2], [-.03, -.32]],
+    [[0, -.35], [.17, -.345], [.33, -.27], [.44, -.14], [.5, .01], [.515, .14], [.465, .29], [.35, .41], [.185, .482], [0, .5], [-.185, .482], [-.35, .41], [-.465, .29], [-.515, .14], [-.5, .01], [-.44, -.14], [-.33, -.27], [-.17, -.345]],
+    [[.12, -.36], [.27, -.34], [.385, -.25], [.45, -.12], [.462, .02], [.5, .15], [.475, .28], [.385, .4], [.245, .475], [.08, .5], [-.09, .478], [-.225, .415], [-.325, .32], [-.36, .2], [-.3, .08], [-.25, -.06], [-.17, -.2], [-.03, -.32]],
     [[.2, -.4], [.33, -.34], [.425, -.23], [.455, -.09], [.435, .03], [.5, .105], [.455, .175], [.465, .235], [.425, .33], [.36, .44], [.22, .485], [.05, .45], [-.06, .35], [-.1, .22], [-.02, .1], [.02, -.06], [.06, -.2], [.12, -.32]],
     [[.36, -.22], [.4, -.17], [.43, -.1], [.455, -.02], [.47, .06], [.485, .16], [.47, .26], [.43, .34], [.36, .4], [.29, .43], [.22, .43], [.15, .4], [.1, .33], [.1, .25], [.16, .16], [.22, .06], [.27, -.06], [.32, -.16]],
     [[.46, -.08], [.47, -.06], [.48, -.03], [.49, 0], [.5, .06], [.5, .14], [.49, .2], [.47, .26], [.45, .3], [.43, .32], [.41, .32], [.4, .3], [.4, .26], [.41, .2], [.42, .12], [.43, .04], [.44, -.02], [.45, -.06]]],
@@ -43,9 +43,9 @@ export const NICO_EXPR = {
 const EARP = [[-.1, -1], [.55, -.9], [.98, -.35], [.86, .3], [.42, .78], [-.04, 1], [-.55, .72], [-.94, .06], [-.8, -.65]];
 export function nicoHead(o) {
   const k = o.k, w = lwN(k), t = o.t ?? 0, sg = (o.yaw ?? 0) < 0 ? -1 : 1, yaw = Math.min(180, Math.abs(((o.yaw ?? 0) + 540) % 360 - 180)), G = keyAt(YAWS, yaw), e = exprOf(NICO_EXPR, B0, o.expr ?? "happy", "nico");
-  const pf = sm(45, 82, yaw), bk = sm(95, 170, yaw), vis = yaw < 112, roll = (o.roll ?? 0) + sg * (o.pitch ?? 0) * pf * (1 - bk) * .9, pp = (o.pitch ?? 0) * (1 - pf * .85) / 90, T = headT(o, sg, roll), P = (L, c) => path(L.map(T), c), lg = lag(o);
+  const pf = sm(45, 82, yaw), bk = sm(95, 170, yaw), vis = yaw < 97, roll = (o.roll ?? 0) + sg * (o.pitch ?? 0) * pf * (1 - bk) * .9, pp = (o.pitch ?? 0) * (1 - pf * .85) / 90, T = headT(o, sg, roll), P = (L, c) => path(L.map(T), c), lg = lag(o);
   const dy = pp * .52, up = clamp(-pp * 3), sk = { f: M.skin, s: M.skinS, l: M.skinL };
-  const S0 = G(H.skin), SK = S0.map((p, i) => { const hl = i <= 2 || i >= 16; return [p[0] * (hl ? 1 + up * .1 : 1), hl ? Math.max(-.485, p[1] + dy * 1.05) : p[1] + (i <= 4 || i >= 14 ? dy * .5 : 0) + (i > 6 && i < 12 ? Math.max(0, e.mo - .08) * .12 : 0)]; });
+  const S0 = G(H.skin), SK = S0.map((p, i) => { const hl = i <= 2 || i >= 16; if (i === 3 || i === 15) return [p[0], p[1] + dy * .8]; if (hl) { const y = p[1] + dy * 1.05, r = Math.hypot(p[0], y) / .485; return r > 1 && dy < 0 ? [p[0] / r, y / r] : [p[0], y]; } return [p[0],  p[1] + (i <= 4 || i >= 14 ? dy * .5 : 0) + (i > 6 && i < 12 ? Math.max(0, e.mo - .08) * .12 : 0)]; });
   const capP = G(H.cap).map((p) => [p[0], p[1]]), capD = P(capP), skD = P(SK);
   // the skull from behind
   const [ux, uy, ur] = G(H.under), under = bk > .02 ? shape([[-1, -.2], [-.96, .3], [-.62, .72], [0, .84], [.62, .72], [.96, .3], [1, -.2], [0, -.6]].map(([a, b]) => T([ux + a * ur, uy + b * ur * .92])), sk.f, fillP(P([[ux - ur, .32], [ux, .36], [ux + ur, .28], [ux + ur, .6], [ux - ur, .6]]), sk.s, .55), w) : "";
@@ -66,8 +66,8 @@ export function nicoHead(o) {
   if (yaw < 168) front += shape(SK.map(T), sk.s, inFace + blush + rimOf(skD, o.rim, w), 0) + ink(P([...SK.slice(2, 15)], false), w, { swell: .16 }) + ink(P([...SK.slice(14), ...SK.slice(0, 3)], false), w * .7, { swell: 0 });
   // the hairline: soft points combed to one side
   if (yaw < 120) {
-    const hl = sample([SK[15], SK[16], SK[17], SK[0], SK[1], SK[2], SK[3]].map((p) => p.slice(0, 2)), 6), N = 6, low = [], a = 1 - up * .55 - pf * .3; low.push([...hl[1], 1]);
-    for (let i = 0; i < N; i++) { const q0 = hl[2 + i * 5] ?? hl[hl.length - 1], q1 = hl[Math.min(hl.length - 1, 5 + i * 5)], d = [.035, .06, .095, .07, .05, .03][i] * a; low.push([q0[0] + .01, q0[1] + d * .35], [q1[0] + .05 * (1 - pf * .6), q1[1] + d, 1]); }
+    const hl = sample([SK[15], SK[16], SK[17], SK[0], SK[1], SK[2], SK[3]].map((p) => p.slice(0, 2)), 6), N = 4, low = [], a = 1 - up * .55 - pf * .3; low.push([...hl[1], 1]);
+    for (let i = 0; i < N; i++) { const q0 = hl[[2, 11, 19, 26][i]], q1 = hl[[13, 21, 27, 33][i]], d = [.035, .1, .06, .035][i] * a; low.push([q0[0] + .015, q0[1] + d * .1], [lerp(q0[0], q1[0], .6), lerp(q0[1], q1[1], .6) + d * .45], [q1[0] + .02, q1[1] + d, 1]); }
     const upE = hl.slice().reverse().filter((_, i) => i % 3 === 0).map((p) => [p[0] * 1.04, Math.max(p[1] - .06, -.49)]);
     front += clipTo(P([...capP.slice(0, 6).map((p) => [p[0] * 1.02, p[1] * 1.02]), [.55, .5], [-.55, .5], ...capP.slice(10).map((p) => [p[0] * 1.02, p[1] * 1.02])]), fillP(P([...low, ...upE]), M.hair));
   }
@@ -75,7 +75,7 @@ export function nicoHead(o) {
   // tuft: soft blades, they trail the head
   const [tx, ty] = G(H.tuft), sw = clamp(lg.roll * .9 + lg.x * 120, -38, 38) * sg + (o.wind ?? 0) * 14 * Math.sin(t * 7 + 1) , tb = (b, a, c) => rot([tx + a, ty + dy * .3 + c, ...b], [tx, ty], 0);
   const bl = (x0, ang, len, wd) => { const a0 = (ang + sw * .35) * D, a1 = (ang + 26 + sw) * D, r = [tx + x0, Math.max(ty + dy * .35, -.46)], m = [r[0] + Math.sin(a0) * len * .55, r[1] - Math.cos(a0) * len * .55], e2 = [m[0] + Math.sin(a1) * len * .5, m[1] - Math.cos(a1) * len * .5]; return path(tubePts(sample([r, m, e2].map(T), 4), (s) => k * wd * (1 - s * .93), { tip: false })); };
-  const tufts = [[-.05, -34, .17, .03], [.0, -8, .25, .036], [.05, 16, .2, .034], [.1, 40, .14, .028]].map((b) => fillP(bl(...b), M.hair)).join("");
+  const tufts = [[-.05, -30, .13, .036], [.0, -10, .21, .046], [.06, 22, .15, .04]].map((b) => fillP(bl(...b), M.hair)).join("");
   front += tufts;
   // eyes, brows, nose, mouth
   const at = { eyeL: null, eyeR: null }, bkk = clamp(o.blink ?? 0), lk = [clamp(o.look?.[0] ?? 0, -1, 1) * sg, clamp(o.look?.[1] ?? 0, -1, 1)];
@@ -116,7 +116,7 @@ const MITT = [[0, -.29], [.2, -.4], [.5, -.46], [.82, -.45], [.98, -.31], [.93, 
 const FIST = [[0, -.29], [.2, -.42], [.48, -.48], [.7, -.42], [.8, -.28], [.79, -.17], [.74, -.13, 1], [.82, -.1], [.86, .02], [.8, .14], [.74, .15, 1], [.8, .18], [.78, .32], [.66, .44], [.44, .46], [.2, .38], [0, .29]];
 const HL = .36;
 function mitt(X, Y, deg, k, side, o = {}) {   // wrist, direction (deg, screen), thumb on the side: -1 = left of the way it points
-  const u = clamp(o.fist ?? 0), S = HL * k * (o.s ?? 1), a = deg * D, c = Math.cos(a), s = Math.sin(a), sx = o.sx ?? 1, q = (p) => { const x = p[0] * S * sx, y = p[1] * S * side * -1 * .92; return [X + x * c - y * s, Y + x * s + y * c, ...p.slice(2)]; }, w = lwN(k);
+  const u = clamp(o.fist ?? 0), S = HL * k * (o.hs ?? 1), a = deg * D, c = Math.cos(a), s = Math.sin(a), sx = o.sx ?? 1, q = (p) => { const x = p[0] * S * sx, y = p[1] * S * side * -1 * .92; return [X + x * c - y * s, Y + x * s + y * c, ...p.slice(2)]; }, w = lwN(k);
   const L = L2(MITT, FIST, u).map(q), d = path(L), th = L2([[.2, -.26], [.38, -.55], [.56, -.76]], [[.3, -.3], [.56, -.38], [.74, -.2]], u).map(q), hw = (v) => S * lerp(.175, .15, v), id = LZ.uid("h"), TC = sample(th, 4);
   const thumb = `<path d="${tube(TC.slice(1), (v) => hw(v) + w * .85 * clamp(v * 3 + .1))}" fill="${E.ink}"/><path d="${tube(TC, hw, { root: true })}" fill="${M.skin}"/>`;
   const palm = `<path d="${d}" fill="${M.skin}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round"/><path d="${d}" fill="${M.skinS}"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.skin}" clip-path="url(#${id})" transform="translate(${f1(-.05 * S)} ${f1(-.06 * S)})"/>`;
@@ -178,7 +178,7 @@ const neckline = (F, k, P) => ink(path(P.map(F), false), lwN(k) * .7, { swell: 0
 // one arm's target: the caller's [x, y] px beats the pose's own hh point
 POSE.reach = (c) => {   // I1: in the cradle, arms up
   const { F, k, st, t, look } = c, j = .05 * wob(t, 0, 1.6), j2 = .05 * wob(t, 1.4, 1.6), u = c.down;
-  const L = c.arm("armL", { s: [-.36, .66], h: L2([-.8 + j * .4, -.18 + j], [-.86, 1.18], u), bend: L2(-1, -1, u), side: 1, ang: L2(4 + j * 120, 40, u), name: "L", lit: 1 }), R = c.arm("armR", { s: [.36, .66], h: L2([.76 + j2 * .3, -.02 + j2], [.7, 1.2], u), bend: 1, side: -1, ang: L2(-2 + j2 * 120, -20, u), name: "R" });
+  const L = c.arm("armL", { s: [-.36, .66], h: L2([-.8 + j * .4, -.18 + j], [-.74, 1.36], u), e: u ? [-.72, .98] : undefined, bend: -1, side: 1, ang: L2(4 + j * 120, -10, u), name: "L", lit: 1 }), R = c.arm("armR", { s: [.36, .66], h: L2([.76 + j2 * .3, -.02 + j2], [.74, 1.34], u), e: u ? [.7, .96] : undefined, bend: 1, side: -1, ang: L2(-2 + j2 * 120, -20, u), name: "R" });
   const kick = .035 * wob(t, .6, 1.3) * (1 - u), body = shirt(F, k, [[-.28, .4], [-.46, .62], [-.55, .9], [-.68, 1.14], [-.95, 1.3], [-1.06, 1.5], [-.98, 1.68], [-.7, 1.78], [-.3, 1.84], [.15, 1.82], [.5, 1.7], [.6, 1.46], [.53, 1.14], [.5, .9], [.44, .62], [.27, .4]], { folds: [[[-.28, 1.24], [-.12, 1.36], [.12, 1.34], .035], [[.2, .82], [.18, 1.0], [.1, 1.12], .03], [[-.4, .84], [-.42, 1.0], [-.5, 1.12], .03]], rim: st.rim });
   return { back: "", front: body + neckline(F, k, [[-.2, .5], [0, .575], [.2, .5]]) + legN(F, k, { a: [-.7, 1.5], b: [-.78, 1.46], c: [-.76, 1.74 + kick], t: [-1.02, 1.82 + kick * 2], w: .92, sock: st.sockL, name: "legL", side: -1 }) + legN(F, k, { a: [.24, 1.52], b: [.16, 1.5], c: [.04, 1.76 - kick], t: [-.12, 1.98 - kick * 2], w: .92, sock: st.sockR, name: "legR" }) + L.arm + R.arm, hands: L.hand + R.hand, L, R };
 };
@@ -207,7 +207,7 @@ POSE.crawlSide = (c) => {   // profile, faces screen right
   const leg = (a, far, nm) => { const [s, l] = cyc(a), kx = -1.42 + .26 * s, ky = 1.5 - .08 * l; return legN(F, k, { a: [-1.62, .98], b: [kx, ky], c: [kx - .58, 1.56 - .1 * l], t: [kx - .86, 1.6 - .16 * l], w: far ? .9 : .98, sock: far ? st.sockL : st.sockR, name: nm }); };
   const fa = arm(ph + Math.PI, true, "L"), na = arm(ph, false, "R");
   const body = shirt(F, k, [[-.12, .3], [-.42, .24], [-.8, .22 + bob], [-1.25, .22 + bob], [-1.65, .34], [-1.95, .62], [-2.0, .95], [-1.82, 1.22], [-1.5, 1.28], [-1.1, 1.18], [-.72, 1.14], [-.38, 1.0], [-.16, .74], [-.04, .5]], { shade: [[-2.1, 1.0], [-1.7, 1.0], [-1.2, .92], [-.7, .88], [-.3, .7], [0, .5], [.1, 1.4], [-2.1, 1.4]], folds: [[[-.62, .5], [-.72, .7], [-.68, .9], .035], [[-1.5, .5], [-1.36, .72], [-1.4, .96], .04], [[-1.78, .66], [-1.7, .84], [-1.76, 1.02], .03]], rim: st.rim });
-  return { back: fa.hand + fa.arm + leg(ph, true, "legL"), front: leg(ph + Math.PI, false, "legR") + body + na.arm, hands: na.hand, L: fa, R: na, head: { y: .03 * Math.cos(ph * 2 + .6), roll: 2.5 * Math.sin(ph) } };
+  return { back: fa.hand + fa.arm + leg(ph, true, "legL"), front: leg(ph + Math.PI, false, "legR") + body + na.arm, hands: na.hand, L: fa, R: na, head: { x: -.1, y: .05 + .03 * Math.cos(ph * 2 + .6), roll: 2.5 * Math.sin(ph) } };
 };
 // from behind three-quarter. joints: h head, S shirt half (mirrored by side values), hips, feet, hands. A crawl, B reach, C stand, D on the hands over the basket
 const PB = {
@@ -241,7 +241,7 @@ POSE.arm = (c) => {   // upright on Grandma's forearm; armR [x, y] = her hair
   return { back: "", front: legN(F, k, { a: [-.32, 1.64], b: [-.36, 1.82], c: [-.38 + sw, 2.12], t: [-.48 + sw, 2.38], w: .88, sock: st.sockL, name: "legL" }) + legN(F, k, { a: [.24, 1.64], b: [.24, 1.84], c: [.2 - sw, 2.14], t: [.1 - sw, 2.42], w: .88, sock: st.sockR, name: "legR" }) + body + neckline(F, k, [[-.24, .5], [0, .6], [.24, .5]]) + L.arm + R.arm, hands: L.hand + R.hand, L, R, more: { seat: F([0, 1.8]) } };
 };
 POSE.hairBig = (c) => {   // 17: the back of his head, the top of the shirt
-  const { F, k, st } = c; return { back: shirt(F, k, [[-.3, .36], [-.62, .6], [-.86, .95], [-.95, 1.5], [-.95, 2.2], [.8, 2.2], [.76, 1.4], [.64, .8], [.44, .52], [.24, .38]], { folds: [[[-.4, .8], [-.5, 1.0], [-.46, 1.3], .035], [[.2, .76], [.3, 1.0], [.2, 1.24], .035]], rim: st.rim }), front: "", hands: "" };
+  const { F, k, st } = c; return { back: shirt(F, k, [[-.3, .36], [-.52, .54], [-.68, .84], [-.74, 1.3], [-.8, 2.0], [.62, 2.0], [.6, 1.3], [.54, .8], [.4, .52], [.24, .38]], { folds: [[[-.4, .8], [-.5, 1.0], [-.46, 1.3], .035], [[.2, .76], [.3, 1.0], [.2, 1.24], .035]], rim: st.rim }), front: "", hands: "" };
 };
 const YAW0 = { reach: -15, lookDown: 40, crawlFront: 0, crawlSide: 82, pullUp: -160, sitLaugh: -18, held: 38, hairBig: 142, arm: 14 }, PIT0 = { reach: -16, lookDown: 24, crawlFront: -4, crawlSide: -12, sitLaugh: -26, held: -6, pullUp: 0 }, ROLL0 = { reach: -8, sitLaugh: 10, held: 8, lookDown: 8, arm: 4 }, EX0 = { reach: "happy", lookDown: "curious", crawlFront: "happy", crawlSide: "happy", sitLaugh: "laugh", held: "happy", arm: "happy" }, HIP = { reach: [-.1, 1.6], sitLaugh: [0, 1.7], lookDown: [-.1, 1.6], held: [0, 1.7], arm: [0, 1.7], crawlSide: [-1.6, 1.0] };
 export function nicoBody(pose, st = {}) {
@@ -264,12 +264,13 @@ export function nico(pose, st = {}, head = {}) {
 // 15b: one small bare foot + ankle, big. x, y = its centre, h = height in px
 export function foot(o = {}) {
   const h = o.h ?? 380, u = h, X = o.x ?? 540, Y = o.y ?? 1000, an = o.rot ?? 0, T = (p) => { const q = rot(p, [0, 0], an); return [X + q[0] * u * (o.flip ? -1 : 1), Y + q[1] * u, ...p.slice(2)]; }, w = o.lw ?? Math.max(6, h * .024), sp = clamp(o.toes ?? 0), wg = .02 * Math.sin((o.t ?? 0) * 9) * sp;
-  // seen from in front and a little below: ankle above, heel left, the ball and five toes at the right
-  const body = [[-.2, -.62, 1], [-.215, -.4], [-.25, -.2], [-.31, -.02], [-.335, .14], [-.27, .27], [-.12, .31], [.04, .29], [.17, .33], [.29, .3], [.35, .17], [.33, .02], [.22, -.08], [.1, -.17], [.07, -.32], [.09, -.48], [.1, -.62, 1]];
-  const toes = [[.335, .02, -.62, .098, .125], [.375, .125, -.2, .073, .105], [.37, .2, .08, .067, .095], [.335, .268, .36, .061, .085], [.27, .318, .7, .054, .07]].map(([x, y, a, r, l], i) => { const a2 = a * (.55 + .75 * sp) + .1 + wg * (i - 2) * 3, L = l * (.8 + .4 * sp); return tube([[x, y], [x + Math.cos(a2) * L * .5, y + Math.sin(a2) * L * .5], [x + Math.cos(a2) * L, y + Math.sin(a2) * L]].map(T), (v) => r * u * (.86 + .2 * Math.sin(v * 2.6)), { root: true }); });
+  // seen from the front: the ankle comes down out of the feathers, the short fat instep, five toes in a fan; big toe at screen left
+  const body = [[-.13, -.62, 1], [-.135, -.42], [-.155, -.3], [-.19, -.2], [-.205, -.08], [-.225, .05], [-.255, .16], [-.23, .27], [-.1, .31], [.05, .3], [.18, .25], [.25, .16], [.245, .04], [.215, -.08], [.2, -.2], [.165, -.3], [.145, -.42], [.14, -.62, 1]];
+  const toes = [[-.17, .24, 104, .088, .16], [-.055, .28, 94, .063, .135], [.05, .275, 85, .06, .125], [.145, .245, 74, .056, .11], [.22, .185, 60, .052, .095]].map(([x, y, a, r, l], i) => { const a2 = (a + [15, 7, -4, -16, -30][i] * sp) * D + wg * (i - 2) * 2, L = l * (.85 + .3 * sp), c = Math.cos(a2), s2 = Math.sin(a2), q = (d, h) => T([x + c * d - s2 * h, y + s2 * d + c * h]); return path([q(-.05, -r * .8), q(L * .4, -r * .92), q(L * .85, -r * .98), q(L * 1.12, -r * .55), q(L * 1.16, r * .1), q(L * 1.05, r * .7), q(L * .7, r * .98), q(L * .3, r * .86), q(-.05, r * .8)]); });
   const d = path(body.map(T)), all = toes.map((q) => `<path d="${q}"/>`).join("");
-  let s = `<g fill="${M.skin}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${all}<path d="${d}"/></g><g fill="${M.skin}">${all}<path d="${d}"/></g>`;
-  s += toes.map((q, i) => clipTo(q, `<path d="${q}" fill="${M.skinS}"/><path d="${q}" fill="${M.skin}" transform="translate(${f1(-.022 * u)} ${f1(-.026 * u)})"/>`) + "").join("") + clipTo(d, `<path d="${path([[-.34, .1], [-.2, .2], [0, .19], [.2, .24], [.36, .18], [.4, .45], [-.4, .45]].map(T))}" fill="${M.skinS}"/><path d="${path([[.0, -.7], [.02, -.4], [.04, -.2], [.2, -.03], [.3, .05], [.4, -.1], [.3, -.7]].map(T))}" fill="${M.skinS}" opacity=".6"/>` + fold([[-.27, -.05], [-.28, .06], [-.25, .16]].map(T), w * .9, M.skinL, .8) + rimOf(d, o.rim, w));
-  s += taperLine([[.27, .06], [.31, .13], [.3, .22], [.24, .28]].map(T), w * .5, { col: mix(M.skinS, E.ink, .25) }) + taperLine([[-.2, -.2], [-.08, -.17], [.06, -.2]].map(T), w * .7, { col: mix(M.skinS, E.ink, .3), a: .25, b: .3 }) + taperLine([[-.19, -.26], [-.09, -.235], [.03, -.25]].map(T), w * .5, { col: mix(M.skinS, E.ink, .3), a: .25, b: .3 });
-  return { back: "", front: s, hands: "", svg: s, at: { ankle: T([-.06, -.36]).slice(0, 2), heel: T([-.3, .15]).slice(0, 2), toes: T([.42, .18]).slice(0, 2) } };
+  let s = `<g fill="${M.skin}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${all}<path d="${d}"/></g>`;
+  s += toes.map((q) => clipTo(q, `<path d="${q}" fill="${M.skinS}"/><path d="${q}" fill="${M.skin}" transform="translate(${f1(-.024 * u)} ${f1(-.02 * u)})"/>`)).join("") + `<path d="${d}" fill="${M.skin}"/>` + clipTo(d, `<path d="${path([[.02, -.7], [.05, -.4], [.09, -.22], [.12, -.06], [.13, .1], [.1, .24], [.4, .3], [.4, -.7]].map(T))}" fill="${M.skinS}" opacity=".75"/>` + rimOf(d, o.rim, w));
+  s += [[[-.11, .2], [-.112, .25], [-.108, .3]], [[-.002, .22], [-.002, .27], [0, .31]], [[.1, .2], [.103, .245], [.108, .28]], [[.18, .16], [.188, .2], [.2, .23]]].map((l) => taperLine(l.map(T), w * .75, { a: .5, b: .05 })).join("");
+  s += taperLine([[-.15, -.285], [-.03, -.25], [.13, -.29]].map(T), w * .75, { col: mix(M.skinS, E.ink, .35), a: .1, b: .3 }) + taperLine([[-.11, -.335], [-.02, -.31], [.08, -.335]].map(T), w * .5, { col: mix(M.skinS, E.ink, .3), a: .25, b: .3 }) + fold([[-.15, -.1], [-.175, .04], [-.16, .14]].map(T), w * .9, M.skinL, .8);
+  return { back: "", front: s, hands: "", svg: s, at: { ankle: T([0, -.38]).slice(0, 2), toes: T([0, .38]).slice(0, 2) } };
 }
