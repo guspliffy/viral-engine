@@ -11,7 +11,7 @@
 //    wl        screen y of the water at its neck (default y + 0.92 k). Swell: move y and wl by different amounts, e.g. y + 7 sin, wl + 3 sin.     water false = no rings, no cut: the neck runs down to wl and is covered by you.
 //    dark 0..1 toward a silhouette (doorway, far away).      rim { side: -1 | 1, col, a } one hand-cut light edge.      light -1 | 0 | 1 = side the moon stands (0 = behind it: both edges).       weed false = no weed.
 //    ls        line scale (1): inside a scaled-down group pass 1 / scale so the ink stays readable.      owner: name in the head log (default "seal<seed>").
-// Weight: KBKB. Pure function of its numbers.
+// Weight: k 330 ~31 KB, k 200 ~27 KB, k under 150 ~20 KB. Pure function of its numbers.
 import * as SK from "../../legend-sk-look.mjs";
 import { logHead } from "../../limbs.mjs";
 const { M, E, lerp, hash, mix } = SK;

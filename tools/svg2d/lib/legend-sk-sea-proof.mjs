@@ -11,13 +11,14 @@ const save = (name, b) => { mkdirSync(OUT, { recursive: true }); writeFileSync(`
 async function sheet(name, cells, cols, w, h) { const rows = Math.ceil(cells.length / cols), im = []; for (const c of cells) im.push(c.src ?? (await still(c.body, w, h, c.vb))); save(name, await page(`<body style="margin:0;background:#111;font:12px sans-serif;color:#eee">${cells.map((c, i) => `<div style="position:absolute;left:${(i % cols) * w}px;top:${Math.floor(i / cols) * (h + 16)}px"><img src="${im[i]}" style="display:block;width:${w}px;height:${h}px;object-fit:cover;object-position:${c.pos ?? "center"}">${c.label}</div>`).join("")}</body>`, cols * w, rows * (h + 16))); }
 const finish = (s, seed = 1) => SK.defs() + s + SK.grade() + SK.vignette() + SK.grain(seed);
 if (cmd === "seals") {
-  SK.resetIds(); SK.mood("bay"); const W = 1200, H = 1180; let s = `<rect width="${W}" height="${H}" fill="${M.water}"/>`, kb = [];
+  SK.resetIds(); SK.mood("bay"); const W = 1200, H = 1530; let s = `<rect width="${W}" height="${H}" fill="${M.water}"/>`, kb = [];
   const put = (x, y, k, o = {}) => { const h = sealHead({ x, y, k, t: 1.3, blink: 0, ...o }); kb.push(Math.round((h.back.length + h.front.length) / 1024)); s += h.back + h.front; };
   [-90, -60, -35, 0, 35, 60, 90].forEach((yaw, i) => put(95 + i * 168, 110, 150, { yaw, seed: 5 }));
   SEALS.forEach((_, i) => put(105 + (i % 6) * 198, 380 + Math.floor(i / 6) * 235, 165, { seed: i, yaw: [0, 12, -14, 0, 20, -8, 0, -25, 10, 0, -10, 25][i] }));
   put(165, 890, 300, { seed: 9, press: 1 }); put(480, 890, 300, { seed: 1, press: 1, yaw: 6 }); put(800, 870, 300, { seed: 7, press: 0.6, gape: 1, yaw: -8 }); put(1060, 890, 230, { seed: 8, gape: 1, yaw: -70 });
+  put(790, 1330, 135, { seed: 7, yaw: -12 }); put(1110, 1330, 135, { seed: 3, yaw: 12 }); put(950, 1345, 185, { seed: 10 });
   console.log("KB per head", kb.join(" "));
-  const a = await still(SK.defs() + s, W, H, `0 0 ${W} ${H}`); save("seals.jpg", await page(`<body style="margin:0;background:#101426"><img src="${a}" style="display:block"><div style="position:absolute;left:0;top:${H}px;width:400px;height:0"></div></body>`, W, H));
+  const a = await still(SK.defs() + s, W, H, `0 0 ${W} ${H}`); save("seals.jpg", await page(`<body style="margin:0;background:#101426;zoom:.78"><img src="${a}" style="display:block"><div style="position:absolute;left:30px;top:1190px;width:600px;height:330px;overflow:hidden"><img src="${ref("selkie-sheet.jpg")}" style="position:absolute;width:1124px;left:-524px;top:-1625px"></div></body>`, 936, 1193));
 }
 const frame = (mood, view, t, o = {}, seed = 1) => { SK.resetIds(); SK.mood(...[mood].flat()); const b = SEA.draw(view, t, o); return { body: finish(o.wrap ? o.wrap(b) : b, seed), kb: Math.round(b.length / 1024) }; };
 const wall = (r, s) => `<rect width="1080" height="1920" fill="${M.stoneD}"/>` + s + `<path d="M${r.x0} ${r.y0}H${r.x1}V${r.y1}H${r.x0}ZM${(r.x0 + r.x1) / 2} ${r.y0}V${r.y1}M${r.x0} ${(r.y0 + r.y1) / 2}H${r.x1}" fill="none" stroke="${M.woodD}" stroke-width="${(r.x1 - r.x0) * 0.035}"/>`;
