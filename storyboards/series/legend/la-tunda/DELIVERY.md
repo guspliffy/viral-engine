@@ -1,12 +1,19 @@
 # La Tunda (Colombia / Ecuador): delivery, 22 Dec 2026
 
-WATCH: final/la-tunda-1.08x.mp4 (105.3 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x), sheet sheets/final-sheet.jpg, in
+WATCH: final/la-tunda-1.08x.mp4 (105.2 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x), sheet sheets/final-sheet.jpg, in
 /mnt/project-files/videos/folklore-legend/la-tunda/. Post pack: POST-PACK.md there. Cover:
 cover/la-tunda-cover-9x16.jpg (Codex painted it whole in one run, gpt-6-luna on low: a cup of hot chocolate from above, the title in the foam, three
 hands). It shares the round bowl from above with the Futakuchi-onna cover: don't post the two back to back.
 
+## Version 2 (22 Dec, late evening, Jonny's notes after watching: "the rest is good")
+- Line one is now "That's Mom's voice, but not Mom's leg." (take 2 of 4, its pause shortened by 0.3 s, so every later second stays where it was).
+- The whisk leg is the scary one he picked on the card: black, cracked, crooked, claws, live roots that grip the ground; her root legs in shots
+  28-30 have the same dark wood. The leg creaks when it turns. The whisk leg itself is in the legend: https://en.wikipedia.org/wiki/Tunda and
+  https://godsandmonsters.info/la-tunda/.
+- Lesson: never open two short sentences in a row with the same word. The frame-0 creature part gets the danger recipe too, not only the creature.
+
 ## Yours to judge by ear
-- L01 / L02 (new hook takes), L21, L24, L27; Nilo's and Luz's voices.
+- L01 (new line) / L02, L21, L24, L27; Nilo's and Luz's voices.
 - The counting song: four marimba notes, only the fourth sounds like home; her wooden foot (TOCK) stands on every number she misses.
 - Closest lines over the sound: L13 and L24 (6.9 dB above music and effects), all others 7 dB or more.
 
