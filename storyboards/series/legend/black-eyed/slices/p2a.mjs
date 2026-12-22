@@ -36,7 +36,7 @@ export function s13(t, x) {
   const jState = (tt) => {
     const dwn = sm((tt - wL) / 0.3), sw = sm((tt - swallow) / 0.12) * (1 - sm((tt - swallow - 0.12) / 0.2));
     let s = AJ.rest(tt);
-    s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: 10 + 10 * dwn + 6 * sw }, expr: { state: "tearful", look: 0.5 - 0.5 * dwn } } };
+    s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: 4 + 6 * dwn + 4 * sw }, expr: { state: "tearful", look: 0.5 - 0.5 * dwn } } };
     return reachTo(AJ, s, "R", () => hhJ(leaf), { t: tt, t0: 0, ramp: 0.4, pose: "open", step: false });
   };
   const jL = stock(JUNE, AJ, qJ, jState, 3), js = jL(t);
@@ -47,7 +47,7 @@ export function s13(t, x) {
     const jp = ptsOf(JUNE, jL(tt), qJ), sleeve = [(jp.elbR?.[0] ?? jp.elbL[0]), (jp.elbR?.[1] ?? jp.elbL[1])];
     const hhS = (p) => hhOf({ x: qS.x, y: qS.y, k: qS.k }, p);
     s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: -12 * sm((tt - wM) / 0.4) }, expr: { state: "tearful" } } };
-    return reachTo(AS, s, "L", () => hhS(sleeve), { t: tt, t0: wM, ramp: 0.3, pose: "hold", step: false });
+    return reachTo(AS, s, "L", () => hhS(sleeve), { t: tt, t0: wM, ramp: 0.6, pose: "hold", step: false });
   };
   const sL = stock(SAM, AS, qS, sState, 5), ss = sL(t);
   const cp = cape(SAM, ss, qS, t);
