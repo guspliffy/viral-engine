@@ -132,7 +132,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 
 - Music from 0.0, one score per film levelled once: a recorded-sounding orchestra that fits the legend's country and the mood; never synth
   or hum; a cue per shot (build, hold, silence, sting, release), under the voice (~0.45), turning at the turn, first
-  warm chord on the payoff. Library first (`tools/sound/find.mjs`).
+  warm chord on the payoff. Library first: `node tools/sound/shelf.mjs <mood> <event>` (sorted, real recordings, measured; never
+  the sounds it refuses), then `tools/sound/find.mjs`; generate only what neither has, and sort it into `assets/sfx/horror-moods.txt`.
 - Realistic sounds only; ambience ~0.06 under a voice; -14 LUFS, peak at or below -1 dBTP, lines 6 dB+ over the rest
   in the phone band.
 - Voices: narrator on nearly every scene, read 15 % faster, clean (denoised), one tone per character; never two at

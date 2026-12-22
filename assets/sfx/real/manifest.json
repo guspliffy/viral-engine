@@ -1,0 +1,4090 @@
+{
+ "source": {
+  "name": "FSD50K (Freesound clips checked by listeners), only its CC0 clips",
+  "url": "https://zenodo.org/records/4060432",
+  "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+  "downloaded": "2026-12-22",
+  "generated": "tools/sound/real-sounds.py from picks.txt"
+ },
+ "sounds": [
+  {
+   "id": "door-creak-real",
+   "event": "door",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "old wooden door creaking open slowly, real hinge",
+   "files": [
+    "door-creak-real/door-creak-real-01.ogg",
+    "door-creak-real/door-creak-real-02.ogg",
+    "door-creak-real/door-creak-real-03.ogg",
+    "door-creak-real/door-creak-real-04.ogg",
+    "door-creak-real/door-creak-real-05.ogg"
+   ],
+   "takes": [
+    {
+     "file": "door-creak-real/door-creak-real-01.ogg",
+     "sec": 3.35,
+     "noise": 43.7,
+     "source": "https://freesound.org/s/367052/",
+     "by": "TheBuilder15",
+     "title": "Wooden door creaking"
+    },
+    {
+     "file": "door-creak-real/door-creak-real-02.ogg",
+     "sec": 7.0,
+     "noise": 32.3,
+     "source": "https://freesound.org/s/398746/",
+     "by": "Anthousai",
+     "title": "creak - front door 03.wav"
+    },
+    {
+     "file": "door-creak-real/door-creak-real-03.ogg",
+     "sec": 5.85,
+     "noise": 44.2,
+     "source": "https://freesound.org/s/273466/",
+     "by": "jemburyturner",
+     "title": "Big door creak.wav"
+    },
+    {
+     "file": "door-creak-real/door-creak-real-04.ogg",
+     "sec": 2.64,
+     "noise": 37.4,
+     "source": "https://freesound.org/s/216881/",
+     "by": "CastIronCarousel",
+     "title": "opening squeaky wooden door.wav"
+    },
+    {
+     "file": "door-creak-real/door-creak-real-05.ogg",
+     "sec": 6.93,
+     "noise": 37.9,
+     "source": "https://freesound.org/s/125956/",
+     "by": "Ryding",
+     "title": "Door creak 2.wav"
+    }
+   ]
+  },
+  {
+   "id": "hinge-squeal",
+   "event": "door",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "rusty gate or hinge squealing",
+   "files": [
+    "hinge-squeal/hinge-squeal-01.ogg",
+    "hinge-squeal/hinge-squeal-02.ogg",
+    "hinge-squeal/hinge-squeal-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "hinge-squeal/hinge-squeal-01.ogg",
+     "sec": 5.73,
+     "noise": 38.9,
+     "source": "https://freesound.org/s/394673/",
+     "by": "ihitokage",
+     "title": "Scary old rusty gate squeaking"
+    },
+    {
+     "file": "hinge-squeal/hinge-squeal-02.ogg",
+     "sec": 6.0,
+     "noise": 24.4,
+     "source": "https://freesound.org/s/323564/",
+     "by": "jameswrowles",
+     "title": "Creak 9.wav"
+    },
+    {
+     "file": "hinge-squeal/hinge-squeal-03.ogg",
+     "sec": 5.53,
+     "noise": 35.9,
+     "source": "https://freesound.org/s/323553/",
+     "by": "jameswrowles",
+     "title": "Creak 12.wav"
+    }
+   ]
+  },
+  {
+   "id": "door-slam-real",
+   "event": "door",
+   "moods": [
+    "shock"
+   ],
+   "says": "a door slammed shut in a house",
+   "files": [
+    "door-slam-real/door-slam-real-01.ogg",
+    "door-slam-real/door-slam-real-02.ogg",
+    "door-slam-real/door-slam-real-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "door-slam-real/door-slam-real-01.ogg",
+     "sec": 1.1,
+     "noise": 54.9,
+     "source": "https://freesound.org/s/413274/",
+     "by": "Timmeh515",
+     "title": "Door Slam"
+    },
+    {
+     "file": "door-slam-real/door-slam-real-02.ogg",
+     "sec": 0.61,
+     "noise": 69.7,
+     "source": "https://freesound.org/s/421478/",
+     "by": "vacuumfan7072",
+     "title": "Back door slam.flac"
+    },
+    {
+     "file": "door-slam-real/door-slam-real-03.ogg",
+     "sec": 0.71,
+     "noise": 59.4,
+     "source": "https://freesound.org/s/421487/",
+     "by": "vacuumfan7072",
+     "title": "Front door slam.flac"
+    }
+   ]
+  },
+  {
+   "id": "door-slam-metal",
+   "event": "door",
+   "moods": [
+    "shock"
+   ],
+   "says": "a heavy metal door slammed shut, long ring",
+   "files": [
+    "door-slam-metal/door-slam-metal-01.ogg",
+    "door-slam-metal/door-slam-metal-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "door-slam-metal/door-slam-metal-01.ogg",
+     "sec": 1.16,
+     "noise": 41.7,
+     "source": "https://freesound.org/s/48980/",
+     "by": "Lunardrive",
+     "title": "Metal Door Slam_SoundSmith.wav"
+    },
+    {
+     "file": "door-slam-metal/door-slam-metal-02.ogg",
+     "sec": 2.05,
+     "noise": 38.7,
+     "source": "https://freesound.org/s/406197/",
+     "by": "kyles",
+     "title": "door metal big heavy close kinda slam thud echo offmic.wav"
+    }
+   ]
+  },
+  {
+   "id": "knock-inside",
+   "event": "door",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "knocks on a wooden door, heard from inside the room",
+   "files": [
+    "knock-inside/knock-inside-01.ogg",
+    "knock-inside/knock-inside-02.ogg",
+    "knock-inside/knock-inside-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "knock-inside/knock-inside-01.ogg",
+     "sec": 1.41,
+     "noise": 63.6,
+     "source": "https://freesound.org/s/347609/",
+     "by": "dnlburnett",
+     "title": "Knocking on wooden door interior perspective.wav"
+    },
+    {
+     "file": "knock-inside/knock-inside-02.ogg",
+     "sec": 2.79,
+     "noise": 26.0,
+     "source": "https://freesound.org/s/133889/",
+     "by": "aroth4",
+     "title": "Large wood door Knocking"
+    },
+    {
+     "file": "knock-inside/knock-inside-03.ogg",
+     "sec": 1.76,
+     "noise": 46.0,
+     "source": "https://freesound.org/s/420735/",
+     "by": "Ph4n10m",
+     "title": "Knocking on a wooden door"
+    }
+   ]
+  },
+  {
+   "id": "door-knob",
+   "event": "door",
+   "moods": [
+    "closer"
+   ],
+   "says": "a door knob turned",
+   "files": [
+    "door-knob/door-knob-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "door-knob/door-knob-01.ogg",
+     "sec": 0.48,
+     "noise": 43.7,
+     "source": "https://freesound.org/s/232763/",
+     "by": "beetleyourstrulynever",
+     "title": "knob_1.wav"
+    }
+   ]
+  },
+  {
+   "id": "door-chain",
+   "event": "door",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a wooden door opened and closed on its safety chain",
+   "files": [
+    "door-chain/door-chain-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "door-chain/door-chain-01.ogg",
+     "sec": 7.0,
+     "noise": 42.0,
+     "source": "https://freesound.org/s/178885/",
+     "by": "martian",
+     "title": "open wooden doorlocked by safty chain_room reverb.wav"
+    }
+   ]
+  },
+  {
+   "id": "drawer-old",
+   "event": "house",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "an old wooden drawer pulled open",
+   "files": [
+    "drawer-old/drawer-old-01.ogg",
+    "drawer-old/drawer-old-02.ogg",
+    "drawer-old/drawer-old-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "drawer-old/drawer-old-01.ogg",
+     "sec": 1.52,
+     "noise": 40.7,
+     "source": "https://freesound.org/s/412549/",
+     "by": "hmilleo",
+     "title": "old drawer.wav"
+    },
+    {
+     "file": "drawer-old/drawer-old-02.ogg",
+     "sec": 4.68,
+     "noise": 50.3,
+     "source": "https://freesound.org/s/383157/",
+     "by": "Davor",
+     "title": "Wooden drawer in old kitchen cabinet opening and closing"
+    },
+    {
+     "file": "drawer-old/drawer-old-03.ogg",
+     "sec": 6.0,
+     "noise": 42.1,
+     "source": "https://freesound.org/s/119141/",
+     "by": "esperri",
+     "title": "Old Drawer Open.Close.aif"
+    }
+   ]
+  },
+  {
+   "id": "chest-lid",
+   "event": "house",
+   "moods": [
+    "shock"
+   ],
+   "says": "the lid of a wooden chest shut hard",
+   "files": [
+    "chest-lid/chest-lid-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "chest-lid/chest-lid-01.ogg",
+     "sec": 3.0,
+     "noise": 69.7,
+     "source": "https://freesound.org/s/369988/",
+     "by": "northern87",
+     "title": "Lid of chest hitting_northern87"
+    }
+   ]
+  },
+  {
+   "id": "floorboards",
+   "event": "house",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "floorboards creaking under a step",
+   "files": [
+    "floorboards/floorboards-01.ogg",
+    "floorboards/floorboards-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "floorboards/floorboards-01.ogg",
+     "sec": 2.61,
+     "noise": 41.7,
+     "source": "https://freesound.org/s/248258/",
+     "by": "stondi",
+     "title": "floorboards creaking"
+    },
+    {
+     "file": "floorboards/floorboards-02.ogg",
+     "sec": 1.79,
+     "noise": 51.4,
+     "source": "https://freesound.org/s/164494/",
+     "by": "Adam_N",
+     "title": "Creak_floorboard 01.wav"
+    }
+   ]
+  },
+  {
+   "id": "house-creak",
+   "event": "house",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "an old wooden chair creaking, for a house or ship that moves",
+   "files": [
+    "house-creak/house-creak-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "house-creak/house-creak-01.ogg",
+     "sec": 6.87,
+     "noise": 52.9,
+     "source": "https://freesound.org/s/159645/",
+     "by": "rightpurdy",
+     "title": "CHAIR,_WOODEN_SQUEAKS2.wav"
+    }
+   ]
+  },
+  {
+   "id": "ship-groan",
+   "event": "house",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "a ship groaning in the harbour, wood and steel",
+   "files": [
+    "ship-groan/ship-groan-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "ship-groan/ship-groan-01.ogg",
+     "sec": 20.0,
+     "noise": 22.7,
+     "source": "https://freesound.org/s/73257/",
+     "by": "jakobhandersen",
+     "title": "Ship groans in harbour.wav"
+    }
+   ]
+  },
+  {
+   "id": "wood-clatter",
+   "event": "fall",
+   "moods": [
+    "shock"
+   ],
+   "says": "wood dropped indoors, clattering",
+   "files": [
+    "wood-clatter/wood-clatter-01.ogg",
+    "wood-clatter/wood-clatter-02.ogg",
+    "wood-clatter/wood-clatter-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wood-clatter/wood-clatter-01.ogg",
+     "sec": 0.79,
+     "noise": 75.9,
+     "source": "https://freesound.org/s/349268/",
+     "by": "Adam_N",
+     "title": "Clatter wood_07.wav"
+    },
+    {
+     "file": "wood-clatter/wood-clatter-02.ogg",
+     "sec": 0.94,
+     "noise": 81.6,
+     "source": "https://freesound.org/s/349267/",
+     "by": "Adam_N",
+     "title": "Clatter wood_08.wav"
+    },
+    {
+     "file": "wood-clatter/wood-clatter-03.ogg",
+     "sec": 1.19,
+     "noise": 92.6,
+     "source": "https://freesound.org/s/349271/",
+     "by": "Adam_N",
+     "title": "Clatter wood_10.wav"
+    }
+   ]
+  },
+  {
+   "id": "plank-fall-hall",
+   "event": "fall",
+   "moods": [
+    "shock"
+   ],
+   "says": "a plank with a chain falls in a big empty cellar",
+   "files": [
+    "plank-fall-hall/plank-fall-hall-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "plank-fall-hall/plank-fall-hall-01.ogg",
+     "sec": 1.01,
+     "noise": 98.4,
+     "source": "https://freesound.org/s/104003/",
+     "by": "RutgerMuller",
+     "title": "Wood_Metal_Chain_Smash_Hall.aif"
+    }
+   ]
+  },
+  {
+   "id": "body-fall",
+   "event": "fall",
+   "moods": [
+    "shock",
+    "body"
+   ],
+   "says": "a body falling down",
+   "files": [
+    "body-fall/body-fall-01.ogg",
+    "body-fall/body-fall-02.ogg",
+    "body-fall/body-fall-03.ogg",
+    "body-fall/body-fall-04.ogg"
+   ],
+   "takes": [
+    {
+     "file": "body-fall/body-fall-01.ogg",
+     "sec": 0.57,
+     "noise": 72.8,
+     "source": "https://freesound.org/s/346692/",
+     "by": "Adam_N",
+     "title": "Body fall_04.wav"
+    },
+    {
+     "file": "body-fall/body-fall-02.ogg",
+     "sec": 0.45,
+     "noise": 78.2,
+     "source": "https://freesound.org/s/346695/",
+     "by": "Adam_N",
+     "title": "Body fall_01.wav"
+    },
+    {
+     "file": "body-fall/body-fall-03.ogg",
+     "sec": 0.6,
+     "noise": 74.8,
+     "source": "https://freesound.org/s/346693/",
+     "by": "Adam_N",
+     "title": "Body fall_03.wav"
+    },
+    {
+     "file": "body-fall/body-fall-04.ogg",
+     "sec": 0.62,
+     "noise": 86.2,
+     "source": "https://freesound.org/s/187136/",
+     "by": "000600",
+     "title": "BodyFall.wav"
+    }
+   ]
+  },
+  {
+   "id": "barefoot-run",
+   "event": "steps",
+   "moods": [
+    "chase",
+    "closer"
+   ],
+   "says": "bare feet running on a wooden floor or down a hall",
+   "files": [
+    "barefoot-run/barefoot-run-01.ogg",
+    "barefoot-run/barefoot-run-02.ogg",
+    "barefoot-run/barefoot-run-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "barefoot-run/barefoot-run-01.ogg",
+     "sec": 6.0,
+     "noise": 39.3,
+     "source": "https://freesound.org/s/369639/",
+     "by": "SpliceSound",
+     "title": "01-29 Footsteps, Wood, Barefoot, Running 1.wav"
+    },
+    {
+     "file": "barefoot-run/barefoot-run-02.ogg",
+     "sec": 3.53,
+     "noise": 25.7,
+     "source": "https://freesound.org/s/397333/",
+     "by": "Splushionsindasky",
+     "title": "barefoot hall running"
+    },
+    {
+     "file": "barefoot-run/barefoot-run-03.ogg",
+     "sec": 6.0,
+     "noise": 59.4,
+     "source": "https://freesound.org/s/369638/",
+     "by": "SpliceSound",
+     "title": "01-30 Footsteps, Wood, Barefoot, Running 2.wav"
+    }
+   ]
+  },
+  {
+   "id": "barefoot-tile",
+   "event": "steps",
+   "moods": [
+    "chase"
+   ],
+   "says": "bare feet running on tiles",
+   "files": [
+    "barefoot-tile/barefoot-tile-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "barefoot-tile/barefoot-tile-01.ogg",
+     "sec": 5.0,
+     "noise": 35.0,
+     "source": "https://freesound.org/s/197401/",
+     "by": "SpliceSound",
+     "title": "01-12 Footsteps, Tile, Male Barefoot, Fast Pace.wav"
+    }
+   ]
+  },
+  {
+   "id": "steps-leaves",
+   "event": "steps",
+   "moods": [
+    "closer"
+   ],
+   "says": "steps over dry leaves and twigs",
+   "files": [
+    "steps-leaves/steps-leaves-01.ogg",
+    "steps-leaves/steps-leaves-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-leaves/steps-leaves-01.ogg",
+     "sec": 4.6,
+     "noise": 31.8,
+     "source": "https://freesound.org/s/320512/",
+     "by": "PapercutterJohn",
+     "title": "Footsteps in Forest.wav"
+    },
+    {
+     "file": "steps-leaves/steps-leaves-02.ogg",
+     "sec": 2.53,
+     "noise": 29.8,
+     "source": "https://freesound.org/s/106115/",
+     "by": "j1987",
+     "title": "forestwalk.wav"
+    }
+   ]
+  },
+  {
+   "id": "steps-gravel",
+   "event": "steps",
+   "moods": [
+    "closer"
+   ],
+   "says": "steps on gravel",
+   "files": [
+    "steps-gravel/steps-gravel-01.ogg",
+    "steps-gravel/steps-gravel-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-gravel/steps-gravel-01.ogg",
+     "sec": 7.82,
+     "noise": 30.8,
+     "source": "https://freesound.org/s/398778/",
+     "by": "Anthousai",
+     "title": "footsteps - gravel 01.wav"
+    },
+    {
+     "file": "steps-gravel/steps-gravel-02.ogg",
+     "sec": 8.91,
+     "noise": 26.0,
+     "source": "https://freesound.org/s/267499/",
+     "by": "purplewalrus23",
+     "title": "Footsteps_On_Rough_Gravel.wav"
+    }
+   ]
+  },
+  {
+   "id": "steps-mud",
+   "event": "steps",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "steps in mud or squishy wet grass",
+   "files": [
+    "steps-mud/steps-mud-01.ogg",
+    "steps-mud/steps-mud-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-mud/steps-mud-01.ogg",
+     "sec": 5.8,
+     "noise": 166.9,
+     "source": "https://freesound.org/s/30934/",
+     "by": "aust_paul",
+     "title": "mud of jungle footsteps by paul.wav"
+    },
+    {
+     "file": "steps-mud/steps-mud-02.ogg",
+     "sec": 5.54,
+     "noise": 33.9,
+     "source": "https://freesound.org/s/48248/",
+     "by": "stomachache",
+     "title": "footstepswetgrass.WAV"
+    }
+   ]
+  },
+  {
+   "id": "steps-cave",
+   "event": "steps",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "steps in a stone hall with echo",
+   "files": [
+    "steps-cave/steps-cave-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-cave/steps-cave-01.ogg",
+     "sec": 1.34,
+     "noise": 48.2,
+     "source": "https://freesound.org/s/422856/",
+     "by": "IPaddeh",
+     "title": "Footsteps_Cave_01.wav"
+    }
+   ]
+  },
+  {
+   "id": "steps-dock",
+   "event": "steps",
+   "moods": [
+    "closer"
+   ],
+   "says": "boomy steps on a wooden jetty",
+   "files": [
+    "steps-dock/steps-dock-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-dock/steps-dock-01.ogg",
+     "sec": 8.17,
+     "noise": 42.3,
+     "source": "https://freesound.org/s/275252/",
+     "by": "lwdickens",
+     "title": "footsteps wooden dock low boomy.wav"
+    }
+   ]
+  },
+  {
+   "id": "steps-stairs",
+   "event": "steps",
+   "moods": [
+    "closer"
+   ],
+   "says": "shoes on wooden stairs",
+   "files": [
+    "steps-stairs/steps-stairs-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "steps-stairs/steps-stairs-01.ogg",
+     "sec": 9.0,
+     "noise": 44.1,
+     "source": "https://freesound.org/s/266528/",
+     "by": "PhilllChabbb",
+     "title": "Footsteps On Wood Stairs"
+    }
+   ]
+  },
+  {
+   "id": "foot-drag",
+   "event": "steps",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "one foot dragged over the floor",
+   "files": [
+    "foot-drag/foot-drag-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "foot-drag/foot-drag-01.ogg",
+     "sec": 8.0,
+     "noise": 51.8,
+     "source": "https://freesound.org/s/221650/",
+     "by": "abbahoot",
+     "title": "Footstep Drag Indoors .wav"
+    }
+   ]
+  },
+  {
+   "id": "run-wet-grass",
+   "event": "steps",
+   "moods": [
+    "chase"
+   ],
+   "says": "running over wet grass",
+   "files": [
+    "run-wet-grass/run-wet-grass-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "run-wet-grass/run-wet-grass-01.ogg",
+     "sec": 2.16,
+     "noise": 28.6,
+     "source": "https://freesound.org/s/127955/",
+     "by": "nathanaelsams",
+     "title": "Running on grass with wet feet.aif"
+    }
+   ]
+  },
+  {
+   "id": "bone-crack",
+   "event": "body",
+   "moods": [
+    "body",
+    "shock"
+   ],
+   "says": "joints and knuckles cracking, close",
+   "files": [
+    "bone-crack/bone-crack-01.ogg",
+    "bone-crack/bone-crack-02.ogg",
+    "bone-crack/bone-crack-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bone-crack/bone-crack-01.ogg",
+     "sec": 0.68,
+     "noise": 48.2,
+     "source": "https://freesound.org/s/257926/",
+     "by": "Kane53126",
+     "title": "Bones Crack.wav"
+    },
+    {
+     "file": "bone-crack/bone-crack-02.ogg",
+     "sec": 0.47,
+     "noise": 39.7,
+     "source": "https://freesound.org/s/389178/",
+     "by": "akennedybrewer",
+     "title": "Knuckle Pop.wav"
+    },
+    {
+     "file": "bone-crack/bone-crack-03.ogg",
+     "sec": 2.49,
+     "noise": 61.0,
+     "source": "https://freesound.org/s/387897/",
+     "by": "bajko",
+     "title": "sfx_pukajuci klb_cracking joints-02.wav"
+    }
+   ]
+  },
+  {
+   "id": "bone-break",
+   "event": "body",
+   "moods": [
+    "body",
+    "shock"
+   ],
+   "says": "a carcass torn apart, small bones breaking",
+   "files": [
+    "bone-break/bone-break-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bone-break/bone-break-01.ogg",
+     "sec": 3.94,
+     "noise": 56.5,
+     "source": "https://freesound.org/s/234235/",
+     "by": "ProductionNow",
+     "title": "Small Bones Breaking.wav"
+    }
+   ]
+  },
+  {
+   "id": "celery-snap",
+   "event": "body",
+   "moods": [
+    "body",
+    "shock"
+   ],
+   "says": "celery snapped by hand, the film trick for a breaking bone",
+   "files": [
+    "celery-snap/celery-snap-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "celery-snap/celery-snap-01.ogg",
+     "sec": 4.0,
+     "noise": 67.4,
+     "source": "https://freesound.org/s/264480/",
+     "by": "aglinder",
+     "title": "Cracking Celery 01"
+    }
+   ]
+  },
+  {
+   "id": "bones-rattle",
+   "event": "body",
+   "moods": [
+    "body",
+    "uneasy"
+   ],
+   "says": "bones rattling",
+   "files": [
+    "bones-rattle/bones-rattle-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bones-rattle/bones-rattle-01.ogg",
+     "sec": 5.22,
+     "noise": 28.7,
+     "source": "https://freesound.org/s/202102/",
+     "by": "spookymodem",
+     "title": "Rattling Bones.wav"
+    }
+   ]
+  },
+  {
+   "id": "flesh-squelch",
+   "event": "body",
+   "moods": [
+    "body"
+   ],
+   "says": "soft fruit squashed and torn, wet",
+   "files": [
+    "flesh-squelch/flesh-squelch-01.ogg",
+    "flesh-squelch/flesh-squelch-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "flesh-squelch/flesh-squelch-01.ogg",
+     "sec": 0.56,
+     "noise": 53.8,
+     "source": "https://freesound.org/s/148972/",
+     "by": "Adam_N",
+     "title": "Squelch_4.wav"
+    },
+    {
+     "file": "flesh-squelch/flesh-squelch-02.ogg",
+     "sec": 0.42,
+     "noise": 40.0,
+     "source": "https://freesound.org/s/159663/",
+     "by": "lolamadeus",
+     "title": "Watermelon_Splat3.wav"
+    }
+   ]
+  },
+  {
+   "id": "flesh-cut",
+   "event": "body",
+   "moods": [
+    "body",
+    "shock"
+   ],
+   "says": "knife and wet flesh",
+   "files": [
+    "flesh-cut/flesh-cut-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "flesh-cut/flesh-cut-01.ogg",
+     "sec": 3.0,
+     "noise": 42.5,
+     "source": "https://freesound.org/s/35214/",
+     "by": "Abyssmal",
+     "title": "throatslashadd.wav"
+    }
+   ]
+  },
+  {
+   "id": "eat-wet",
+   "event": "body",
+   "moods": [
+    "body"
+   ],
+   "says": "messy eating of meat, tearing and smacking",
+   "files": [
+    "eat-wet/eat-wet-01.ogg",
+    "eat-wet/eat-wet-02.ogg",
+    "eat-wet/eat-wet-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "eat-wet/eat-wet-01.ogg",
+     "sec": 10.0,
+     "noise": 40.1,
+     "source": "https://freesound.org/s/234237/",
+     "by": "ProductionNow",
+     "title": "Eating Juicy Meat.wav"
+    },
+    {
+     "file": "eat-wet/eat-wet-02.ogg",
+     "sec": 10.0,
+     "noise": 49.7,
+     "source": "https://freesound.org/s/365844/",
+     "by": "niittymaa",
+     "title": "Eat_Slime_01.wav"
+    },
+    {
+     "file": "eat-wet/eat-wet-03.ogg",
+     "sec": 4.59,
+     "noise": 36.4,
+     "source": "https://freesound.org/s/337731/",
+     "by": "mrmunk",
+     "title": "Eating, crunching"
+    }
+   ]
+  },
+  {
+   "id": "eat-crunch",
+   "event": "body",
+   "moods": [
+    "body"
+   ],
+   "says": "hard things chewed, close",
+   "files": [
+    "eat-crunch/eat-crunch-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "eat-crunch/eat-crunch-01.ogg",
+     "sec": 8.0,
+     "noise": 51.6,
+     "source": "https://freesound.org/s/187331/",
+     "by": "baidonovan",
+     "title": "Crunching and Chewing Ice Cubes.wav"
+    }
+   ]
+  },
+  {
+   "id": "gnaw",
+   "event": "body",
+   "moods": [
+    "body",
+    "uneasy"
+   ],
+   "says": "a small animal gnawing close to the microphone",
+   "files": [
+    "gnaw/gnaw-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "gnaw/gnaw-01.ogg",
+     "sec": 5.79,
+     "noise": 32.8,
+     "source": "https://freesound.org/s/154477/",
+     "by": "lucaslara",
+     "title": "Rat Nibbling_1-2.aif"
+    }
+   ]
+  },
+  {
+   "id": "choke-gag",
+   "event": "body",
+   "moods": [
+    "body",
+    "chase"
+   ],
+   "says": "someone coughs and gags",
+   "files": [
+    "choke-gag/choke-gag-01.ogg",
+    "choke-gag/choke-gag-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "choke-gag/choke-gag-01.ogg",
+     "sec": 0.55,
+     "noise": 41.3,
+     "source": "https://freesound.org/s/383335/",
+     "by": "DeezSoundzTho",
+     "title": "cough gag.wav"
+    },
+    {
+     "file": "choke-gag/choke-gag-02.ogg",
+     "sec": 1.49,
+     "noise": 33.6,
+     "source": "https://freesound.org/s/252242/",
+     "by": "Reitanna",
+     "title": "real choking cough.wav"
+    }
+   ]
+  },
+  {
+   "id": "wheeze",
+   "event": "body",
+   "moods": [
+    "body",
+    "uneasy"
+   ],
+   "says": "sick wheezing breath",
+   "files": [
+    "wheeze/wheeze-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wheeze/wheeze-01.ogg",
+     "sec": 9.0,
+     "noise": 54.9,
+     "source": "https://freesound.org/s/205012/",
+     "by": "thedapperdan",
+     "title": "Wheezing"
+    }
+   ]
+  },
+  {
+   "id": "swallow",
+   "event": "body",
+   "moods": [
+    "body"
+   ],
+   "says": "someone swallowing water",
+   "files": [
+    "swallow/swallow-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "swallow/swallow-01.ogg",
+     "sec": 6.0,
+     "noise": 29.0,
+     "source": "https://freesound.org/s/383742/",
+     "by": "deleted_user_7146007",
+     "title": "Human Drinking Swallowing Liquid Water"
+    }
+   ]
+  },
+  {
+   "id": "gurgle-throat",
+   "event": "body",
+   "moods": [
+    "body"
+   ],
+   "says": "gargling water in the throat",
+   "files": [
+    "gurgle-throat/gurgle-throat-01.ogg",
+    "gurgle-throat/gurgle-throat-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "gurgle-throat/gurgle-throat-01.ogg",
+     "sec": 6.0,
+     "noise": 26.5,
+     "source": "https://freesound.org/s/218195/",
+     "by": "edhutschek",
+     "title": "Gargling some water"
+    },
+    {
+     "file": "gurgle-throat/gurgle-throat-02.ogg",
+     "sec": 6.0,
+     "noise": 38.1,
+     "source": "https://freesound.org/s/167454/",
+     "by": "Kneedless",
+     "title": "gurgle then slurp.wav"
+    }
+   ]
+  },
+  {
+   "id": "lick",
+   "event": "body",
+   "moods": [
+    "body",
+    "closer"
+   ],
+   "says": "an animal licking, wet and close",
+   "files": [
+    "lick/lick-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "lick/lick-01.ogg",
+     "sec": 6.32,
+     "noise": 58.9,
+     "source": "https://freesound.org/s/393569/",
+     "by": "kijjaz",
+     "title": "20170520 Chihuahua Dog Breathing and Licking 1"
+    }
+   ]
+  },
+  {
+   "id": "breath-scared",
+   "event": "breath",
+   "moods": [
+    "closer",
+    "chase"
+   ],
+   "says": "frightened breathing of someone in danger",
+   "files": [
+    "breath-scared/breath-scared-01.ogg",
+    "breath-scared/breath-scared-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "breath-scared/breath-scared-01.ogg",
+     "sec": 1.65,
+     "noise": 14.6,
+     "source": "https://freesound.org/s/233259/",
+     "by": "xavimuse",
+     "title": "Sudden breathing"
+    },
+    {
+     "file": "breath-scared/breath-scared-02.ogg",
+     "sec": 8.0,
+     "noise": 28.6,
+     "source": "https://freesound.org/s/202271/",
+     "by": "dragdark",
+     "title": "breathing"
+    }
+   ]
+  },
+  {
+   "id": "breath-dark",
+   "event": "breath",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a rough breath out, sounds evil",
+   "files": [
+    "breath-dark/breath-dark-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "breath-dark/breath-dark-01.ogg",
+     "sec": 1.32,
+     "noise": 40.5,
+     "source": "https://freesound.org/s/414693/",
+     "by": "Mafon2",
+     "title": "Evil Exhale"
+    }
+   ]
+  },
+  {
+   "id": "breath-slow",
+   "event": "breath",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "slow steady breathing",
+   "files": [
+    "breath-slow/breath-slow-01.ogg",
+    "breath-slow/breath-slow-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "breath-slow/breath-slow-01.ogg",
+     "sec": 9.96,
+     "noise": 32.5,
+     "source": "https://freesound.org/s/361869/",
+     "by": "Unstoppable0",
+     "title": "breathing.wav"
+    },
+    {
+     "file": "breath-slow/breath-slow-02.ogg",
+     "sec": 7.36,
+     "noise": 57.3,
+     "source": "https://freesound.org/s/427365/",
+     "by": "balloonhead",
+     "title": "Man Breathing"
+    }
+   ]
+  },
+  {
+   "id": "gasp",
+   "event": "breath",
+   "moods": [
+    "shock"
+   ],
+   "says": "a frightened gasp",
+   "files": [
+    "gasp/gasp-01.ogg",
+    "gasp/gasp-02.ogg",
+    "gasp/gasp-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "gasp/gasp-01.ogg",
+     "sec": 2.85,
+     "noise": 33.1,
+     "source": "https://freesound.org/s/425782/",
+     "by": "thatkellytrna",
+     "title": "Scared Gasp.wav"
+    },
+    {
+     "file": "gasp/gasp-02.ogg",
+     "sec": 0.8,
+     "noise": 62.4,
+     "source": "https://freesound.org/s/401333/",
+     "by": "ckvoiceover",
+     "title": "Man gasp of breath"
+    },
+    {
+     "file": "gasp/gasp-03.ogg",
+     "sec": 0.57,
+     "noise": 71.5,
+     "source": "https://freesound.org/s/338197/",
+     "by": "ceoux",
+     "title": "Inhale / Gasp"
+    }
+   ]
+  },
+  {
+   "id": "sniff-real",
+   "event": "breath",
+   "moods": [
+    "closer"
+   ],
+   "says": "sniffing through the nose",
+   "files": [
+    "sniff-real/sniff-real-01.ogg",
+    "sniff-real/sniff-real-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "sniff-real/sniff-real-01.ogg",
+     "sec": 3.98,
+     "noise": 48.9,
+     "source": "https://freesound.org/s/383740/",
+     "by": "deleted_user_7146007",
+     "title": "Human Sounds Sniff Sniffing"
+    },
+    {
+     "file": "sniff-real/sniff-real-02.ogg",
+     "sec": 2.66,
+     "noise": 52.3,
+     "source": "https://freesound.org/s/218307/",
+     "by": "SpliceSound",
+     "title": "Girl, female, sniffing.wav"
+    }
+   ]
+  },
+  {
+   "id": "sigh-ghost",
+   "event": "breath",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "a long tired sigh",
+   "files": [
+    "sigh-ghost/sigh-ghost-01.ogg",
+    "sigh-ghost/sigh-ghost-02.ogg",
+    "sigh-ghost/sigh-ghost-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "sigh-ghost/sigh-ghost-01.ogg",
+     "sec": 2.61,
+     "noise": 54.1,
+     "source": "https://freesound.org/s/431980/",
+     "by": "DissingCreeps",
+     "title": "Ghost sigh2.wav"
+    },
+    {
+     "file": "sigh-ghost/sigh-ghost-02.ogg",
+     "sec": 1.76,
+     "noise": 44.1,
+     "source": "https://freesound.org/s/351160/",
+     "by": "Reitanna",
+     "title": "deep sigh and exhale.wav"
+    },
+    {
+     "file": "sigh-ghost/sigh-ghost-03.ogg",
+     "sec": 4.05,
+     "noise": 32.6,
+     "source": "https://freesound.org/s/318084/",
+     "by": "Drkvixn91",
+     "title": "Sigh_1_Female"
+    }
+   ]
+  },
+  {
+   "id": "blow-out",
+   "event": "breath",
+   "moods": [
+    "uneasy",
+    "shock"
+   ],
+   "says": "a candle blown out",
+   "files": [
+    "blow-out/blow-out-01.ogg",
+    "blow-out/blow-out-02.ogg",
+    "blow-out/blow-out-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "blow-out/blow-out-01.ogg",
+     "sec": 0.54,
+     "noise": 134.8,
+     "source": "https://freesound.org/s/406648/",
+     "by": "tlcolbe",
+     "title": "Blowing Out Candle_more airy.wav"
+    },
+    {
+     "file": "blow-out/blow-out-02.ogg",
+     "sec": 1.47,
+     "noise": 123.7,
+     "source": "https://freesound.org/s/406643/",
+     "by": "tlcolbe",
+     "title": "Blowing Out Candle_harsh.wav"
+    },
+    {
+     "file": "blow-out/blow-out-03.ogg",
+     "sec": 0.63,
+     "noise": 68.1,
+     "source": "https://freesound.org/s/406642/",
+     "by": "tlcolbe",
+     "title": "Blowing Out Candle_medium.wav"
+    }
+   ]
+  },
+  {
+   "id": "scream-woman",
+   "event": "voice",
+   "moods": [
+    "shock",
+    "chase"
+   ],
+   "says": "a woman screaming in terror",
+   "files": [
+    "scream-woman/scream-woman-01.ogg",
+    "scream-woman/scream-woman-02.ogg",
+    "scream-woman/scream-woman-03.ogg",
+    "scream-woman/scream-woman-04.ogg",
+    "scream-woman/scream-woman-05.ogg"
+   ],
+   "takes": [
+    {
+     "file": "scream-woman/scream-woman-01.ogg",
+     "sec": 5.0,
+     "noise": 64.7,
+     "source": "https://freesound.org/s/384213/",
+     "by": "Vidrik",
+     "title": "Woman scream.wav"
+    },
+    {
+     "file": "scream-woman/scream-woman-02.ogg",
+     "sec": 1.28,
+     "noise": 174.5,
+     "source": "https://freesound.org/s/406088/",
+     "by": "Yin_Yang_Jake007",
+     "title": "Loud Female Scream.wav"
+    },
+    {
+     "file": "scream-woman/scream-woman-03.ogg",
+     "sec": 1.51,
+     "noise": 21.1,
+     "source": "https://freesound.org/s/400183/",
+     "by": "tomattka",
+     "title": "Girl Screaming_01.wav"
+    },
+    {
+     "file": "scream-woman/scream-woman-04.ogg",
+     "sec": 1.59,
+     "noise": 62.9,
+     "source": "https://freesound.org/s/169811/",
+     "by": "missozzy",
+     "title": "Female scream 02"
+    },
+    {
+     "file": "scream-woman/scream-woman-05.ogg",
+     "sec": 4.97,
+     "noise": 171.4,
+     "source": "https://freesound.org/s/208893/",
+     "by": "peridactyloptrix",
+     "title": "Scream, female x2"
+    }
+   ]
+  },
+  {
+   "id": "scream-man",
+   "event": "voice",
+   "moods": [
+    "shock",
+    "chase"
+   ],
+   "says": "a man screaming",
+   "files": [
+    "scream-man/scream-man-01.ogg",
+    "scream-man/scream-man-02.ogg",
+    "scream-man/scream-man-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "scream-man/scream-man-01.ogg",
+     "sec": 2.4,
+     "noise": 49.2,
+     "source": "https://freesound.org/s/178313/",
+     "by": "EagleClaw",
+     "title": "Male Death Scream"
+    },
+    {
+     "file": "scream-man/scream-man-02.ogg",
+     "sec": 5.0,
+     "noise": 8.1,
+     "source": "https://freesound.org/s/169628/",
+     "by": "Dinsfire",
+     "title": "Male voice screaming loudly"
+    },
+    {
+     "file": "scream-man/scream-man-03.ogg",
+     "sec": 1.19,
+     "noise": 58.3,
+     "source": "https://freesound.org/s/220311/",
+     "by": "Ellenskellington",
+     "title": "manshout.wav"
+    }
+   ]
+  },
+  {
+   "id": "scream-far",
+   "event": "voice",
+   "moods": [
+    "shock",
+    "uneasy"
+   ],
+   "says": "a scream with room echo, for far away",
+   "files": [
+    "scream-far/scream-far-01.ogg",
+    "scream-far/scream-far-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "scream-far/scream-far-01.ogg",
+     "sec": 1.65,
+     "noise": 74.2,
+     "source": "https://freesound.org/s/82418/",
+     "by": "Vampirella17",
+     "title": "Jeanette - Scream 2.wav"
+    },
+    {
+     "file": "scream-far/scream-far-02.ogg",
+     "sec": 1.43,
+     "noise": 57.6,
+     "source": "https://freesound.org/s/381951/",
+     "by": "ngrib",
+     "title": "Scream"
+    }
+   ]
+  },
+  {
+   "id": "giggle-child",
+   "event": "voice",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "a small child giggling",
+   "files": [
+    "giggle-child/giggle-child-01.ogg",
+    "giggle-child/giggle-child-02.ogg",
+    "giggle-child/giggle-child-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "giggle-child/giggle-child-01.ogg",
+     "sec": 1.38,
+     "noise": 49.9,
+     "source": "https://freesound.org/s/367493/",
+     "by": "FunWithSound",
+     "title": "Child Giggle.MP3"
+    },
+    {
+     "file": "giggle-child/giggle-child-02.ogg",
+     "sec": 5.0,
+     "noise": 47.3,
+     "source": "https://freesound.org/s/179671/",
+     "by": "AlucardsBride",
+     "title": "girly giggle.mp3"
+    },
+    {
+     "file": "giggle-child/giggle-child-03.ogg",
+     "sec": 4.98,
+     "noise": 41.1,
+     "source": "https://freesound.org/s/203528/",
+     "by": "darlingfordays",
+     "title": "child's laugh"
+    }
+   ]
+  },
+  {
+   "id": "laugh-mad",
+   "event": "voice",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a woman's shrieking, hysterical laugh",
+   "files": [
+    "laugh-mad/laugh-mad-01.ogg",
+    "laugh-mad/laugh-mad-02.ogg",
+    "laugh-mad/laugh-mad-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "laugh-mad/laugh-mad-01.ogg",
+     "sec": 4.9,
+     "noise": 62.7,
+     "source": "https://freesound.org/s/336402/",
+     "by": "mitsumangas",
+     "title": "Girl insane laugh (Yandere).mp3"
+    },
+    {
+     "file": "laugh-mad/laugh-mad-02.ogg",
+     "sec": 1.15,
+     "noise": 49.0,
+     "source": "https://freesound.org/s/243022/",
+     "by": "plasterbrain",
+     "title": "Shrieking Laughter"
+    },
+    {
+     "file": "laugh-mad/laugh-mad-03.ogg",
+     "sec": 2.55,
+     "noise": 48.7,
+     "source": "https://freesound.org/s/347912/",
+     "by": "reasanka",
+     "title": "scary laughing sound effect 2 Rea.wav"
+    }
+   ]
+  },
+  {
+   "id": "cackle-witch",
+   "event": "voice",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "an old witch's laugh",
+   "files": [
+    "cackle-witch/cackle-witch-01.ogg",
+    "cackle-witch/cackle-witch-02.ogg",
+    "cackle-witch/cackle-witch-03.ogg",
+    "cackle-witch/cackle-witch-04.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cackle-witch/cackle-witch-01.ogg",
+     "sec": 3.04,
+     "noise": 55.5,
+     "source": "https://freesound.org/s/348142/",
+     "by": "NikoMyth",
+     "title": "Witch's Laugh.wav"
+    },
+    {
+     "file": "cackle-witch/cackle-witch-02.ogg",
+     "sec": 2.12,
+     "noise": 45.7,
+     "source": "https://freesound.org/s/266359/",
+     "by": "ddarkerthanblackk",
+     "title": "witch_laugh.flac"
+    },
+    {
+     "file": "cackle-witch/cackle-witch-03.ogg",
+     "sec": 6.39,
+     "noise": 27.1,
+     "source": "https://freesound.org/s/179924/",
+     "by": "craiggroshek",
+     "title": "Laughing Witch (or Old Woman) in a Rocking Chair"
+    },
+    {
+     "file": "cackle-witch/cackle-witch-04.ogg",
+     "sec": 2.6,
+     "noise": 72.1,
+     "source": "https://freesound.org/s/385854/",
+     "by": "RavenBlueFeather",
+     "title": "Cackle"
+    }
+   ]
+  },
+  {
+   "id": "laugh-deep",
+   "event": "voice",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a slowed-down croaky laugh",
+   "files": [
+    "laugh-deep/laugh-deep-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "laugh-deep/laugh-deep-01.ogg",
+     "sec": 6.48,
+     "noise": 74.4,
+     "source": "https://freesound.org/s/337164/",
+     "by": "newagesoup",
+     "title": "monster-laugh"
+    }
+   ]
+  },
+  {
+   "id": "sob-woman",
+   "event": "voice",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "a woman crying softly with trembling breath",
+   "files": [
+    "sob-woman/sob-woman-01.ogg",
+    "sob-woman/sob-woman-02.ogg",
+    "sob-woman/sob-woman-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "sob-woman/sob-woman-01.ogg",
+     "sec": 10.0,
+     "noise": 60.5,
+     "source": "https://freesound.org/s/172738/",
+     "by": "AlucardsBride",
+     "title": "crying woman.wav"
+    },
+    {
+     "file": "sob-woman/sob-woman-02.ogg",
+     "sec": 10.0,
+     "noise": 22.9,
+     "source": "https://freesound.org/s/425776/",
+     "by": "thatkellytrna",
+     "title": "Girl Crying.wav"
+    },
+    {
+     "file": "sob-woman/sob-woman-03.ogg",
+     "sec": 10.0,
+     "noise": 63.0,
+     "source": "https://freesound.org/s/359154/",
+     "by": "DissingCreeps",
+     "title": "Muffled Female Cry.wav"
+    }
+   ]
+  },
+  {
+   "id": "hum-woman",
+   "event": "voice",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "a woman humming a slow folk tune",
+   "files": [
+    "hum-woman/hum-woman-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "hum-woman/hum-woman-01.ogg",
+     "sec": 18.0,
+     "noise": 36.4,
+     "source": "https://freesound.org/s/183565/",
+     "by": "PSsoundproject",
+     "title": "woman humming "
+    }
+   ]
+  },
+  {
+   "id": "baby-cry",
+   "event": "voice",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "a baby crying",
+   "files": [
+    "baby-cry/baby-cry-01.ogg",
+    "baby-cry/baby-cry-02.ogg",
+    "baby-cry/baby-cry-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "baby-cry/baby-cry-01.ogg",
+     "sec": 6.64,
+     "noise": 170.5,
+     "source": "https://freesound.org/s/393769/",
+     "by": "nektaria909",
+     "title": "baby cry.wav"
+    },
+    {
+     "file": "baby-cry/baby-cry-02.ogg",
+     "sec": 8.66,
+     "noise": 68.9,
+     "source": "https://freesound.org/s/346663/",
+     "by": "Adam_N",
+     "title": "Baby Cry.wav"
+    },
+    {
+     "file": "baby-cry/baby-cry-03.ogg",
+     "sec": 9.0,
+     "noise": 42.1,
+     "source": "https://freesound.org/s/151085/",
+     "by": "PickleJones",
+     "title": "01 baby crying hard.wav"
+    }
+   ]
+  },
+  {
+   "id": "groan-man",
+   "event": "voice",
+   "moods": [
+    "body",
+    "grief"
+   ],
+   "says": "a man groaning",
+   "files": [
+    "groan-man/groan-man-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "groan-man/groan-man-01.ogg",
+     "sec": 3.66,
+     "noise": 41.2,
+     "source": "https://freesound.org/s/166124/",
+     "by": "Adam_N",
+     "title": "Groan_male.wav"
+    }
+   ]
+  },
+  {
+   "id": "whisper-many",
+   "event": "voice",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "people whispering over each other (Spanish, keep it far under)",
+   "files": [
+    "whisper-many/whisper-many-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "whisper-many/whisper-many-01.ogg",
+     "sec": 12.0,
+     "noise": 24.5,
+     "source": "https://freesound.org/s/392852/",
+     "by": "sebbas414",
+     "title": "Murmullos.mp3"
+    }
+   ]
+  },
+  {
+   "id": "chant-church",
+   "event": "voice",
+   "moods": [
+    "uneasy",
+    "grief",
+    "place"
+   ],
+   "says": "a low chant in a church",
+   "files": [
+    "chant-church/chant-church-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "chant-church/chant-church-01.ogg",
+     "sec": 7.96,
+     "noise": 144.1,
+     "source": "https://freesound.org/s/151923/",
+     "by": "carroll27",
+     "title": "Chanting_02.aif"
+    }
+   ]
+  },
+  {
+   "id": "growl-dog",
+   "event": "creature",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "a dog growling, close",
+   "files": [
+    "growl-dog/growl-dog-01.ogg",
+    "growl-dog/growl-dog-02.ogg",
+    "growl-dog/growl-dog-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "growl-dog/growl-dog-01.ogg",
+     "sec": 7.0,
+     "noise": 45.4,
+     "source": "https://freesound.org/s/337167/",
+     "by": "akiuee",
+     "title": "my dog growling.wav"
+    },
+    {
+     "file": "growl-dog/growl-dog-02.ogg",
+     "sec": 7.0,
+     "noise": 33.0,
+     "source": "https://freesound.org/s/341178/",
+     "by": "pnthr",
+     "title": "Growling Beast"
+    },
+    {
+     "file": "growl-dog/growl-dog-03.ogg",
+     "sec": 4.83,
+     "noise": 37.3,
+     "source": "https://freesound.org/s/372533/",
+     "by": "Glitchedtones",
+     "title": "Dog Shih Tzu Growling 06.wav"
+    }
+   ]
+  },
+  {
+   "id": "growl-throat",
+   "event": "creature",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "a raw throaty growl",
+   "files": [
+    "growl-throat/growl-throat-01.ogg",
+    "growl-throat/growl-throat-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "growl-throat/growl-throat-01.ogg",
+     "sec": 0.49,
+     "noise": 150.3,
+     "source": "https://freesound.org/s/389638/",
+     "by": "_stubb",
+     "title": "Growl 7"
+    },
+    {
+     "file": "growl-throat/growl-throat-02.ogg",
+     "sec": 5.0,
+     "noise": 82.5,
+     "source": "https://freesound.org/s/253945/",
+     "by": "SARGENT_SOUND",
+     "title": "Foulreptiliangirth.aif"
+    }
+   ]
+  },
+  {
+   "id": "hiss-cat",
+   "event": "creature",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a cat hissing",
+   "files": [
+    "hiss-cat/hiss-cat-01.ogg",
+    "hiss-cat/hiss-cat-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "hiss-cat/hiss-cat-01.ogg",
+     "sec": 1.8,
+     "noise": 33.4,
+     "source": "https://freesound.org/s/146960/",
+     "by": "Zabuhailo",
+     "title": "catHisses.wav"
+    },
+    {
+     "file": "hiss-cat/hiss-cat-02.ogg",
+     "sec": 1.36,
+     "noise": 37.2,
+     "source": "https://freesound.org/s/146963/",
+     "by": "Zabuhailo",
+     "title": "catHisses1.wav"
+    }
+   ]
+  },
+  {
+   "id": "cat-fight",
+   "event": "creature",
+   "moods": [
+    "shock",
+    "chase"
+   ],
+   "says": "angry cats, growling and yowling",
+   "files": [
+    "cat-fight/cat-fight-01.ogg",
+    "cat-fight/cat-fight-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cat-fight/cat-fight-01.ogg",
+     "sec": 3.8,
+     "noise": 56.0,
+     "source": "https://freesound.org/s/395917/",
+     "by": "locontrario23",
+     "title": "Very angry cat"
+    },
+    {
+     "file": "cat-fight/cat-fight-02.ogg",
+     "sec": 2.01,
+     "noise": 169.7,
+     "source": "https://freesound.org/s/191938/",
+     "by": "StormMiguel",
+     "title": "Cat Screams"
+    }
+   ]
+  },
+  {
+   "id": "pig-squeal",
+   "event": "creature",
+   "moods": [
+    "shock",
+    "body"
+   ],
+   "says": "a pig squealing and grunting",
+   "files": [
+    "pig-squeal/pig-squeal-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "pig-squeal/pig-squeal-01.ogg",
+     "sec": 8.03,
+     "noise": 49.2,
+     "source": "https://freesound.org/s/352698/",
+     "by": "josepharaoh99",
+     "title": "Angry Pig Oinking"
+    }
+   ]
+  },
+  {
+   "id": "pig-snort",
+   "event": "creature",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "a pig snorting, breathing",
+   "files": [
+    "pig-snort/pig-snort-01.ogg",
+    "pig-snort/pig-snort-02.ogg",
+    "pig-snort/pig-snort-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "pig-snort/pig-snort-01.ogg",
+     "sec": 1.52,
+     "noise": 35.6,
+     "source": "https://freesound.org/s/233183/",
+     "by": "JarredGibb",
+     "title": "Pig - Multiple Snorts 2 (2 pigs) - 96kHz.wav"
+    },
+    {
+     "file": "pig-snort/pig-snort-02.ogg",
+     "sec": 0.32,
+     "noise": 34.8,
+     "source": "https://freesound.org/s/233147/",
+     "by": "JarredGibb",
+     "title": "Pig - Snort 1 - 96kHz.wav"
+    },
+    {
+     "file": "pig-snort/pig-snort-03.ogg",
+     "sec": 4.39,
+     "noise": 22.0,
+     "source": "https://freesound.org/s/233186/",
+     "by": "JarredGibb",
+     "title": "Pig - Multiple Breaths 1 - 96kHz.wav"
+    }
+   ]
+  },
+  {
+   "id": "horse-snort",
+   "event": "creature",
+   "moods": [
+    "closer"
+   ],
+   "says": "a horse blowing through its nose",
+   "files": [
+    "horse-snort/horse-snort-01.ogg",
+    "horse-snort/horse-snort-02.ogg",
+    "horse-snort/horse-snort-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "horse-snort/horse-snort-01.ogg",
+     "sec": 2.2,
+     "noise": 139.9,
+     "source": "https://freesound.org/s/397236/",
+     "by": "black_trillium",
+     "title": "Horse Snort.wav"
+    },
+    {
+     "file": "horse-snort/horse-snort-02.ogg",
+     "sec": 5.0,
+     "noise": 29.9,
+     "source": "https://freesound.org/s/400702/",
+     "by": "ohmypro",
+     "title": "HORSE BLOWS FARM AMBIANCE.wav"
+    },
+    {
+     "file": "horse-snort/horse-snort-03.ogg",
+     "sec": 4.08,
+     "noise": 47.8,
+     "source": "https://freesound.org/s/275388/",
+     "by": "metaepitome",
+     "title": "Horse Breathing.wav"
+    }
+   ]
+  },
+  {
+   "id": "horse-whinny",
+   "event": "creature",
+   "moods": [
+    "shock"
+   ],
+   "says": "a horse whinnying",
+   "files": [
+    "horse-whinny/horse-whinny-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "horse-whinny/horse-whinny-01.ogg",
+     "sec": 4.0,
+     "noise": 87.4,
+     "source": "https://freesound.org/s/149024/",
+     "by": "foxen10",
+     "title": "Horse_Whinny.wav"
+    }
+   ]
+  },
+  {
+   "id": "cow-moan",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "a cow moaning, for something big in the dark",
+   "files": [
+    "cow-moan/cow-moan-01.ogg",
+    "cow-moan/cow-moan-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cow-moan/cow-moan-01.ogg",
+     "sec": 1.53,
+     "noise": 37.7,
+     "source": "https://freesound.org/s/233146/",
+     "by": "JarredGibb",
+     "title": "Cow - Moan 2 - 96kHz.wav"
+    },
+    {
+     "file": "cow-moan/cow-moan-02.ogg",
+     "sec": 1.06,
+     "noise": 38.8,
+     "source": "https://freesound.org/s/233141/",
+     "by": "JarredGibb",
+     "title": "Cow - Moan 1 - 96kHz.wav"
+    }
+   ]
+  },
+  {
+   "id": "howl",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "wolves or a hound howling",
+   "files": [
+    "howl/howl-01.ogg",
+    "howl/howl-02.ogg",
+    "howl/howl-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "howl/howl-01.ogg",
+     "sec": 6.31,
+     "noise": 56.2,
+     "source": "https://freesound.org/s/378334/",
+     "by": "Kingcornz",
+     "title": "Howling wolves"
+    },
+    {
+     "file": "howl/howl-02.ogg",
+     "sec": 10.0,
+     "noise": 59.9,
+     "source": "https://freesound.org/s/380156/",
+     "by": "taure",
+     "title": "Howl_Echo.wav"
+    },
+    {
+     "file": "howl/howl-03.ogg",
+     "sec": 10.0,
+     "noise": 47.5,
+     "source": "https://freesound.org/s/115423/",
+     "by": "mpfeiffer",
+     "title": "basset_hound-howl.mp3"
+    }
+   ]
+  },
+  {
+   "id": "raven",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "a raven calling",
+   "files": [
+    "raven/raven-01.ogg",
+    "raven/raven-02.ogg",
+    "raven/raven-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "raven/raven-01.ogg",
+     "sec": 6.87,
+     "noise": 20.3,
+     "source": "https://freesound.org/s/67356/",
+     "by": "Bidone",
+     "title": "Raven 2.mp3"
+    },
+    {
+     "file": "raven/raven-02.ogg",
+     "sec": 2.09,
+     "noise": 17.1,
+     "source": "https://freesound.org/s/66763/",
+     "by": "Bidone",
+     "title": "Raven.mp3"
+    },
+    {
+     "file": "raven/raven-03.ogg",
+     "sec": 3.24,
+     "noise": 170.2,
+     "source": "https://freesound.org/s/348192/",
+     "by": "konstantinusz",
+     "title": "000_crow.wav"
+    }
+   ]
+  },
+  {
+   "id": "crows",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "crows cawing",
+   "files": [
+    "crows/crows-01.ogg",
+    "crows/crows-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "crows/crows-01.ogg",
+     "sec": 5.57,
+     "noise": 48.9,
+     "source": "https://freesound.org/s/389609/",
+     "by": "16coreyn",
+     "title": "Crows-Clean_mixdown.wav"
+    },
+    {
+     "file": "crows/crows-02.ogg",
+     "sec": 4.71,
+     "noise": 24.2,
+     "source": "https://freesound.org/s/56234/",
+     "by": "Q.K.",
+     "title": "Crows_02.wav"
+    }
+   ]
+  },
+  {
+   "id": "owl",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "an owl hooting",
+   "files": [
+    "owl/owl-01.ogg",
+    "owl/owl-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "owl/owl-01.ogg",
+     "sec": 4.0,
+     "noise": 36.8,
+     "source": "https://freesound.org/s/398734/",
+     "by": "Anthousai",
+     "title": "owl.wav"
+    },
+    {
+     "file": "owl/owl-02.ogg",
+     "sec": 10.0,
+     "noise": 88.9,
+     "source": "https://freesound.org/s/72718/",
+     "by": "nigelcoop",
+     "title": "Tawny Owl (echoed).wav"
+    }
+   ]
+  },
+  {
+   "id": "flies",
+   "event": "creature",
+   "moods": [
+    "body",
+    "uneasy",
+    "place"
+   ],
+   "says": "flies buzzing, one trapped",
+   "files": [
+    "flies/flies-01.ogg",
+    "flies/flies-02.ogg",
+    "flies/flies-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "flies/flies-01.ogg",
+     "sec": 12.0,
+     "noise": 29.9,
+     "source": "https://freesound.org/s/395593/",
+     "by": "BeeProductive",
+     "title": "Fly.wav"
+    },
+    {
+     "file": "flies/flies-02.ogg",
+     "sec": 12.0,
+     "noise": 19.0,
+     "source": "https://freesound.org/s/278985/",
+     "by": "cognito perceptu",
+     "title": "trapped fly.wav"
+    },
+    {
+     "file": "flies/flies-03.ogg",
+     "sec": 10.72,
+     "noise": 54.2,
+     "source": "https://freesound.org/s/321868/",
+     "by": "reg7783",
+     "title": "fly.wav"
+    }
+   ]
+  },
+  {
+   "id": "bees-swarm",
+   "event": "creature",
+   "moods": [
+    "closer",
+    "chase",
+    "place"
+   ],
+   "says": "a swarm of bees",
+   "files": [
+    "bees-swarm/bees-swarm-01.ogg",
+    "bees-swarm/bees-swarm-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bees-swarm/bees-swarm-01.ogg",
+     "sec": 6.25,
+     "noise": 11.2,
+     "source": "https://freesound.org/s/421726/",
+     "by": "FedeFrede",
+     "title": "Bees swarming"
+    },
+    {
+     "file": "bees-swarm/bees-swarm-02.ogg",
+     "sec": 8.0,
+     "noise": 7.8,
+     "source": "https://freesound.org/s/345793/",
+     "by": "Christinesguitar",
+     "title": "bees.aif"
+    }
+   ]
+  },
+  {
+   "id": "insect-weird",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "a strange buzzing summer insect",
+   "files": [
+    "insect-weird/insect-weird-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "insect-weird/insect-weird-01.ogg",
+     "sec": 10.03,
+     "noise": 19.0,
+     "source": "https://freesound.org/s/352613/",
+     "by": "macdaddyno1",
+     "title": "summer insect weird buzzing bug.MP3"
+    }
+   ]
+  },
+  {
+   "id": "wings",
+   "event": "creature",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a bird's wings flapping",
+   "files": [
+    "wings/wings-01.ogg",
+    "wings/wings-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wings/wings-01.ogg",
+     "sec": 1.16,
+     "noise": 31.1,
+     "source": "https://freesound.org/s/153277/",
+     "by": "gerardcatala",
+     "title": "Beating wings of a pigeon"
+    },
+    {
+     "file": "wings/wings-02.ogg",
+     "sec": 1.89,
+     "noise": 156.8,
+     "source": "https://freesound.org/s/330963/",
+     "by": "Adam_N",
+     "title": "Bird Flap B 04.wav"
+    }
+   ]
+  },
+  {
+   "id": "nightjar",
+   "event": "creature",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "a night bird calling over and over",
+   "files": [
+    "nightjar/nightjar-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "nightjar/nightjar-01.ogg",
+     "sec": 14.0,
+     "noise": 81.4,
+     "source": "https://freesound.org/s/240131/",
+     "by": "48deakins",
+     "title": "Chuck-will's-widow"
+    }
+   ]
+  },
+  {
+   "id": "frogs",
+   "event": "place",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "a chorus of frogs at night",
+   "files": [
+    "frogs/frogs-01.ogg",
+    "frogs/frogs-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "frogs/frogs-01.ogg",
+     "sec": 19.28,
+     "noise": 14.5,
+     "source": "https://freesound.org/s/414659/",
+     "by": "johnb820",
+     "title": "frogs_chirping.wav"
+    },
+    {
+     "file": "frogs/frogs-02.ogg",
+     "sec": 20.0,
+     "noise": 22.5,
+     "source": "https://freesound.org/s/274216/",
+     "by": "vasili081123",
+     "title": "Frogs Choir.mp3"
+    }
+   ]
+  },
+  {
+   "id": "crickets-one",
+   "event": "place",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "one lone cricket",
+   "files": [
+    "crickets-one/crickets-one-01.ogg",
+    "crickets-one/crickets-one-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "crickets-one/crickets-one-01.ogg",
+     "sec": 15.0,
+     "noise": 39.0,
+     "source": "https://freesound.org/s/134772/",
+     "by": "kvgarlic",
+     "title": "CricketFallEveningNov2011.wav"
+    },
+    {
+     "file": "crickets-one/crickets-one-02.ogg",
+     "sec": 1.0,
+     "noise": 19.7,
+     "source": "https://freesound.org/s/337435/",
+     "by": "Ev-Dawg",
+     "title": "Cricket"
+    }
+   ]
+  },
+  {
+   "id": "crickets",
+   "event": "place",
+   "moods": [
+    "place"
+   ],
+   "says": "many crickets at night",
+   "files": [
+    "crickets/crickets-01.ogg",
+    "crickets/crickets-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "crickets/crickets-01.ogg",
+     "sec": 12.5,
+     "noise": 10.6,
+     "source": "https://freesound.org/s/146033/",
+     "by": "thedogryan420",
+     "title": "Crickets"
+    },
+    {
+     "file": "crickets/crickets-02.ogg",
+     "sec": 9.95,
+     "noise": 6.1,
+     "source": "https://freesound.org/s/320061/",
+     "by": "macdaddyno1",
+     "title": "Crickets on a hot summer night."
+    }
+   ]
+  },
+  {
+   "id": "cicada",
+   "event": "place",
+   "moods": [
+    "place"
+   ],
+   "says": "cicadas in the heat",
+   "files": [
+    "cicada/cicada-01.ogg",
+    "cicada/cicada-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cicada/cicada-01.ogg",
+     "sec": 20.0,
+     "noise": 28.7,
+     "source": "https://freesound.org/s/20062/",
+     "by": "euroblues",
+     "title": "Cicada 1 euroblues.wav"
+    },
+    {
+     "file": "cicada/cicada-02.ogg",
+     "sec": 9.67,
+     "noise": 3.1,
+     "source": "https://freesound.org/s/321590/",
+     "by": "macdaddyno1",
+     "title": "Japanese Cicada"
+    }
+   ]
+  },
+  {
+   "id": "metal-screech",
+   "event": "scrape",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "metal scraped until it screeches",
+   "files": [
+    "metal-screech/metal-screech-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "metal-screech/metal-screech-01.ogg",
+     "sec": 8.0,
+     "noise": 61.2,
+     "source": "https://freesound.org/s/392055/",
+     "by": "Alexbuk",
+     "title": "METAL SFX & FOLEY, Long light Screeching metal scrapes on stone.wav"
+    }
+   ]
+  },
+  {
+   "id": "metal-scrape",
+   "event": "scrape",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a knife or fork scraped slowly over metal",
+   "files": [
+    "metal-scrape/metal-scrape-01.ogg",
+    "metal-scrape/metal-scrape-02.ogg",
+    "metal-scrape/metal-scrape-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "metal-scrape/metal-scrape-01.ogg",
+     "sec": 0.88,
+     "noise": 69.3,
+     "source": "https://freesound.org/s/319532/",
+     "by": "Vehicle",
+     "title": "metal-knife-scrape-02.wav"
+    },
+    {
+     "file": "metal-scrape/metal-scrape-02.ogg",
+     "sec": 0.78,
+     "noise": 47.5,
+     "source": "https://freesound.org/s/319527/",
+     "by": "Vehicle",
+     "title": "metal-fork-scrape-02.wav"
+    },
+    {
+     "file": "metal-scrape/metal-scrape-03.ogg",
+     "sec": 0.83,
+     "noise": 41.1,
+     "source": "https://freesound.org/s/398396/",
+     "by": "Caitlin_100",
+     "title": "Knife scrape"
+    }
+   ]
+  },
+  {
+   "id": "rock-scrape",
+   "event": "scrape",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a rock scraped over stone",
+   "files": [
+    "rock-scrape/rock-scrape-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "rock-scrape/rock-scrape-01.ogg",
+     "sec": 1.35,
+     "noise": 21.2,
+     "source": "https://freesound.org/s/390858/",
+     "by": "nickyg11p",
+     "title": "RockScrape03.wav"
+    }
+   ]
+  },
+  {
+   "id": "knife-draw",
+   "event": "blade",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "a knife or sword drawn",
+   "files": [
+    "knife-draw/knife-draw-01.ogg",
+    "knife-draw/knife-draw-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "knife-draw/knife-draw-01.ogg",
+     "sec": 1.76,
+     "noise": 51.8,
+     "source": "https://freesound.org/s/387957/",
+     "by": "giddster",
+     "title": "Metal sound 9 (knife unsheathed)"
+    },
+    {
+     "file": "knife-draw/knife-draw-02.ogg",
+     "sec": 1.11,
+     "noise": 79.6,
+     "source": "https://freesound.org/s/394338/",
+     "by": "Denys",
+     "title": "Drawing a sword"
+    }
+   ]
+  },
+  {
+   "id": "knife-sharpen",
+   "event": "blade",
+   "moods": [
+    "closer"
+   ],
+   "says": "a knife sharpened slowly",
+   "files": [
+    "knife-sharpen/knife-sharpen-01.ogg",
+    "knife-sharpen/knife-sharpen-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "knife-sharpen/knife-sharpen-01.ogg",
+     "sec": 0.82,
+     "noise": 72.9,
+     "source": "https://freesound.org/s/175520/",
+     "by": "mywhats",
+     "title": "knife sharpening.wav"
+    },
+    {
+     "file": "knife-sharpen/knife-sharpen-02.ogg",
+     "sec": 5.73,
+     "noise": 59.7,
+     "source": "https://freesound.org/s/382973/",
+     "by": "idabrandao",
+     "title": "knife sharpening"
+    }
+   ]
+  },
+  {
+   "id": "scissors",
+   "event": "blade",
+   "moods": [
+    "closer"
+   ],
+   "says": "scissors snipping",
+   "files": [
+    "scissors/scissors-01.ogg",
+    "scissors/scissors-02.ogg",
+    "scissors/scissors-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "scissors/scissors-01.ogg",
+     "sec": 5.77,
+     "noise": 33.8,
+     "source": "https://freesound.org/s/353057/",
+     "by": "Nephthys0911",
+     "title": "Scissors.wav"
+    },
+    {
+     "file": "scissors/scissors-02.ogg",
+     "sec": 0.62,
+     "noise": 55.0,
+     "source": "https://freesound.org/s/127153/",
+     "by": "Daphne_in_Wonderland",
+     "title": "scissors.wav"
+    },
+    {
+     "file": "scissors/scissors-03.ogg",
+     "sec": 4.44,
+     "noise": 33.7,
+     "source": "https://freesound.org/s/390325/",
+     "by": "Lightnessko",
+     "title": "Scissors cutting"
+    }
+   ]
+  },
+  {
+   "id": "saw-wood",
+   "event": "blade",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "a hand saw through wood",
+   "files": [
+    "saw-wood/saw-wood-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "saw-wood/saw-wood-01.ogg",
+     "sec": 6.2,
+     "noise": 29.8,
+     "source": "https://freesound.org/s/319640/",
+     "by": "Vehicle",
+     "title": "handsaw-sawing-wood-01.wav"
+    }
+   ]
+  },
+  {
+   "id": "axe-chop",
+   "event": "blade",
+   "moods": [
+    "shock"
+   ],
+   "says": "an axe splitting wood",
+   "files": [
+    "axe-chop/axe-chop-01.ogg",
+    "axe-chop/axe-chop-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "axe-chop/axe-chop-01.ogg",
+     "sec": 7.28,
+     "noise": 89.1,
+     "source": "https://freesound.org/s/386222/",
+     "by": "ldezem",
+     "title": "Wood - Chopping 4"
+    },
+    {
+     "file": "axe-chop/axe-chop-02.ogg",
+     "sec": 1.07,
+     "noise": 49.1,
+     "source": "https://freesound.org/s/177045/",
+     "by": "Veridiansunrise",
+     "title": "Log Split"
+    }
+   ]
+  },
+  {
+   "id": "cloth-tear",
+   "event": "cloth",
+   "moods": [
+    "shock",
+    "body"
+   ],
+   "says": "cloth torn apart",
+   "files": [
+    "cloth-tear/cloth-tear-01.ogg",
+    "cloth-tear/cloth-tear-02.ogg",
+    "cloth-tear/cloth-tear-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cloth-tear/cloth-tear-01.ogg",
+     "sec": 4.0,
+     "noise": 56.1,
+     "source": "https://freesound.org/s/221678/",
+     "by": "CraigSnedeker",
+     "title": "Ripping Clothing"
+    },
+    {
+     "file": "cloth-tear/cloth-tear-02.ogg",
+     "sec": 3.56,
+     "noise": 56.8,
+     "source": "https://freesound.org/s/93346/",
+     "by": "fotoshop",
+     "title": "Fabric Rip.wav"
+    },
+    {
+     "file": "cloth-tear/cloth-tear-03.ogg",
+     "sec": 2.08,
+     "noise": 59.3,
+     "source": "https://freesound.org/s/389805/",
+     "by": "krnash",
+     "title": "Tearing Cotton Cloth.wav"
+    }
+   ]
+  },
+  {
+   "id": "cloth-flap",
+   "event": "cloth",
+   "moods": [
+    "closer"
+   ],
+   "says": "a heavy cloth flapping",
+   "files": [
+    "cloth-flap/cloth-flap-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cloth-flap/cloth-flap-01.ogg",
+     "sec": 5.0,
+     "noise": 29.2,
+     "source": "https://freesound.org/s/280205/",
+     "by": "memuse",
+     "title": "flapping cloth.wav"
+    }
+   ]
+  },
+  {
+   "id": "leather-rub",
+   "event": "cloth",
+   "moods": [
+    "closer"
+   ],
+   "says": "leather rubbed and creaking",
+   "files": [
+    "leather-rub/leather-rub-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "leather-rub/leather-rub-01.ogg",
+     "sec": 5.0,
+     "noise": 41.5,
+     "source": "https://freesound.org/s/127555/",
+     "by": "romulofs",
+     "title": "Leather.wav"
+    }
+   ]
+  },
+  {
+   "id": "glass-break",
+   "event": "glass",
+   "moods": [
+    "shock"
+   ],
+   "says": "a window or glass breaking",
+   "files": [
+    "glass-break/glass-break-01.ogg",
+    "glass-break/glass-break-02.ogg",
+    "glass-break/glass-break-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "glass-break/glass-break-01.ogg",
+     "sec": 3.2,
+     "noise": 57.7,
+     "source": "https://freesound.org/s/341070/",
+     "by": "hifijohn",
+     "title": "breaking glass"
+    },
+    {
+     "file": "glass-break/glass-break-02.ogg",
+     "sec": 2.12,
+     "noise": 54.6,
+     "source": "https://freesound.org/s/389793/",
+     "by": "krnash",
+     "title": "Breaking Glass Window.wav"
+    },
+    {
+     "file": "glass-break/glass-break-03.ogg",
+     "sec": 1.34,
+     "noise": 97.5,
+     "source": "https://freesound.org/s/378568/",
+     "by": "ToxicFilmzSRsounds",
+     "title": "Glass Breaking"
+    }
+   ]
+  },
+  {
+   "id": "mirror-break",
+   "event": "glass",
+   "moods": [
+    "shock"
+   ],
+   "says": "a mirror breaking",
+   "files": [
+    "mirror-break/mirror-break-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "mirror-break/mirror-break-01.ogg",
+     "sec": 1.6,
+     "noise": 62.1,
+     "source": "https://freesound.org/s/369070/",
+     "by": "LazyLids",
+     "title": "Breaking_Mirror.wav"
+    }
+   ]
+  },
+  {
+   "id": "glass-sing",
+   "event": "glass",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "a wet finger on glass, singing tone",
+   "files": [
+    "glass-sing/glass-sing-01.ogg",
+    "glass-sing/glass-sing-02.ogg",
+    "glass-sing/glass-sing-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "glass-sing/glass-sing-01.ogg",
+     "sec": 3.05,
+     "noise": 20.3,
+     "source": "https://freesound.org/s/198403/",
+     "by": "ani_music",
+     "title": "ANI - Wine glass - Rubbing 1a"
+    },
+    {
+     "file": "glass-sing/glass-sing-02.ogg",
+     "sec": 2.09,
+     "noise": 59.6,
+     "source": "https://freesound.org/s/396536/",
+     "by": "SinewaveLab",
+     "title": "Glass Bowed 04.wav"
+    },
+    {
+     "file": "glass-sing/glass-sing-03.ogg",
+     "sec": 5.04,
+     "noise": 20.3,
+     "source": "https://freesound.org/s/259949/",
+     "by": "arseniiv",
+     "title": "glass before 2.flac"
+    }
+   ]
+  },
+  {
+   "id": "glass-tap-nail",
+   "event": "glass",
+   "moods": [
+    "closer"
+   ],
+   "says": "a fingernail tapping a glass",
+   "files": [
+    "glass-tap-nail/glass-tap-nail-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "glass-tap-nail/glass-tap-nail-01.ogg",
+     "sec": 4.87,
+     "noise": 48.0,
+     "source": "https://freesound.org/s/51038/",
+     "by": "RutgerMuller",
+     "title": "Glass Tapped By Fingernail.wav"
+    }
+   ]
+  },
+  {
+   "id": "cave-drip",
+   "event": "water",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "water dripping in a cave",
+   "files": [
+    "cave-drip/cave-drip-01.ogg",
+    "cave-drip/cave-drip-02.ogg",
+    "cave-drip/cave-drip-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cave-drip/cave-drip-01.ogg",
+     "sec": 3.68,
+     "noise": 53.2,
+     "source": "https://freesound.org/s/249806/",
+     "by": "spookymodem",
+     "title": "Dripping Water.wav"
+    },
+    {
+     "file": "cave-drip/cave-drip-02.ogg",
+     "sec": 20.0,
+     "noise": 23.0,
+     "source": "https://freesound.org/s/419741/",
+     "by": "eeriedescence",
+     "title": "Water Echo.wav"
+    },
+    {
+     "file": "cave-drip/cave-drip-03.ogg",
+     "sec": 13.5,
+     "noise": 39.1,
+     "source": "https://freesound.org/s/369989/",
+     "by": "northern87",
+     "title": "Water drops_northern87"
+    }
+   ]
+  },
+  {
+   "id": "splash-big",
+   "event": "water",
+   "moods": [
+    "shock"
+   ],
+   "says": "something big falls into water",
+   "files": [
+    "splash-big/splash-big-01.ogg",
+    "splash-big/splash-big-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "splash-big/splash-big-01.ogg",
+     "sec": 1.71,
+     "noise": 39.5,
+     "source": "https://freesound.org/s/316744/",
+     "by": "Bird_man",
+     "title": "Big Splash.wav"
+    },
+    {
+     "file": "splash-big/splash-big-02.ogg",
+     "sec": 2.96,
+     "noise": 33.9,
+     "source": "https://freesound.org/s/378262/",
+     "by": "13GPanska_Kubinova_Karolina",
+     "title": "rock splash.wav"
+    }
+   ]
+  },
+  {
+   "id": "splash-small",
+   "event": "water",
+   "moods": [
+    "closer"
+   ],
+   "says": "a small splash",
+   "files": [
+    "splash-small/splash-small-01.ogg",
+    "splash-small/splash-small-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "splash-small/splash-small-01.ogg",
+     "sec": 1.58,
+     "noise": 164.7,
+     "source": "https://freesound.org/s/390005/",
+     "by": "morganveilleux",
+     "title": "water splash- small"
+    },
+    {
+     "file": "splash-small/splash-small-02.ogg",
+     "sec": 0.8,
+     "noise": 44.6,
+     "source": "https://freesound.org/s/364700/",
+     "by": "alegemaate",
+     "title": "Water Splash"
+    }
+   ]
+  },
+  {
+   "id": "bubbles",
+   "event": "water",
+   "moods": [
+    "body",
+    "closer"
+   ],
+   "says": "bubbles and gurgles",
+   "files": [
+    "bubbles/bubbles-01.ogg",
+    "bubbles/bubbles-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bubbles/bubbles-01.ogg",
+     "sec": 8.0,
+     "noise": 56.2,
+     "source": "https://freesound.org/s/411761/",
+     "by": "Jamsponge",
+     "title": "Water Bubbles and Gurgles"
+    },
+    {
+     "file": "bubbles/bubbles-02.ogg",
+     "sec": 8.0,
+     "noise": 43.6,
+     "source": "https://freesound.org/s/139769/",
+     "by": "cognito perceptu",
+     "title": "bubbles 1.wav"
+    }
+   ]
+  },
+  {
+   "id": "drain-gurgle",
+   "event": "water",
+   "moods": [
+    "body",
+    "uneasy"
+   ],
+   "says": "water gurgling down a drain",
+   "files": [
+    "drain-gurgle/drain-gurgle-01.ogg",
+    "drain-gurgle/drain-gurgle-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "drain-gurgle/drain-gurgle-01.ogg",
+     "sec": 8.0,
+     "noise": 42.1,
+     "source": "https://freesound.org/s/222879/",
+     "by": "Kneedless",
+     "title": "drain gurgle 02.aiff"
+    },
+    {
+     "file": "drain-gurgle/drain-gurgle-02.ogg",
+     "sec": 8.0,
+     "noise": 50.8,
+     "source": "https://freesound.org/s/184304/",
+     "by": "swiftoid",
+     "title": "Emptying the Bath Gurgle"
+    }
+   ]
+  },
+  {
+   "id": "waves-storm",
+   "event": "water",
+   "moods": [
+    "place",
+    "chase"
+   ],
+   "says": "furious waves hitting rocks",
+   "files": [
+    "waves-storm/waves-storm-01.ogg",
+    "waves-storm/waves-storm-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "waves-storm/waves-storm-01.ogg",
+     "sec": 15.15,
+     "noise": 8.1,
+     "source": "https://freesound.org/s/222468/",
+     "by": "theodoros_mix",
+     "title": "Furious sea-waves hit coast's rocks"
+    },
+    {
+     "file": "waves-storm/waves-storm-02.ogg",
+     "sec": 23.59,
+     "noise": 25.4,
+     "source": "https://freesound.org/s/376799/",
+     "by": "amholma",
+     "title": "Crashing Waves into Rocks 1"
+    }
+   ]
+  },
+  {
+   "id": "waves-stones",
+   "event": "water",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "waves pulling stones back over a beach",
+   "files": [
+    "waves-stones/waves-stones-01.ogg",
+    "waves-stones/waves-stones-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "waves-stones/waves-stones-01.ogg",
+     "sec": 23.73,
+     "noise": 18.5,
+     "source": "https://freesound.org/s/391974/",
+     "by": "brentsimpson",
+     "title": "Waves and Rocks"
+    },
+    {
+     "file": "waves-stones/waves-stones-02.ogg",
+     "sec": 18.57,
+     "noise": 25.5,
+     "source": "https://freesound.org/s/164764/",
+     "by": "rucisko",
+     "title": "rolling stones"
+    }
+   ]
+  },
+  {
+   "id": "mud-boil",
+   "event": "water",
+   "moods": [
+    "body",
+    "place"
+   ],
+   "says": "hot mud bubbling",
+   "files": [
+    "mud-boil/mud-boil-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "mud-boil/mud-boil-01.ogg",
+     "sec": 14.93,
+     "noise": 21.3,
+     "source": "https://freesound.org/s/352904/",
+     "by": "ProductionNow",
+     "title": "Bubbling Mud with Steam"
+    }
+   ]
+  },
+  {
+   "id": "match",
+   "event": "fire",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a match struck, flares up",
+   "files": [
+    "match/match-01.ogg",
+    "match/match-02.ogg",
+    "match/match-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "match/match-01.ogg",
+     "sec": 1.29,
+     "noise": 40.0,
+     "source": "https://freesound.org/s/423811/",
+     "by": "scalywhale",
+     "title": "Match strike 03"
+    },
+    {
+     "file": "match/match-02.ogg",
+     "sec": 1.72,
+     "noise": 47.0,
+     "source": "https://freesound.org/s/423810/",
+     "by": "scalywhale",
+     "title": "Match strike 02"
+    },
+    {
+     "file": "match/match-03.ogg",
+     "sec": 5.0,
+     "noise": 86.3,
+     "source": "https://freesound.org/s/415155/",
+     "by": "Kinoton",
+     "title": "Match Strike, 4x"
+    }
+   ]
+  },
+  {
+   "id": "fire-whoosh",
+   "event": "fire",
+   "moods": [
+    "shock"
+   ],
+   "says": "a fire flaring up fast",
+   "files": [
+    "fire-whoosh/fire-whoosh-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "fire-whoosh/fire-whoosh-01.ogg",
+     "sec": 3.65,
+     "noise": 30.6,
+     "source": "https://freesound.org/s/244926/",
+     "by": "hnhnh",
+     "title": "fire-whoosh.wav"
+    }
+   ]
+  },
+  {
+   "id": "fire-crackle",
+   "event": "fire",
+   "moods": [
+    "place",
+    "warm"
+   ],
+   "says": "a wood fire crackling",
+   "files": [
+    "fire-crackle/fire-crackle-01.ogg",
+    "fire-crackle/fire-crackle-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "fire-crackle/fire-crackle-01.ogg",
+     "sec": 24.5,
+     "noise": 26.4,
+     "source": "https://freesound.org/s/370938/",
+     "by": "jmehlferber",
+     "title": "fire-crackling.wav"
+    },
+    {
+     "file": "fire-crackle/fire-crackle-02.ogg",
+     "sec": 18.02,
+     "noise": 16.6,
+     "source": "https://freesound.org/s/191579/",
+     "by": "TimBahrij",
+     "title": "wood fire 1"
+    }
+   ]
+  },
+  {
+   "id": "rain-window",
+   "event": "weather",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "rain hitting a window",
+   "files": [
+    "rain-window/rain-window-01.ogg",
+    "rain-window/rain-window-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "rain-window/rain-window-01.ogg",
+     "sec": 20.04,
+     "noise": 15.1,
+     "source": "https://freesound.org/s/243774/",
+     "by": "bastipictures",
+     "title": "rain against window"
+    },
+    {
+     "file": "rain-window/rain-window-02.ogg",
+     "sec": 16.94,
+     "noise": 9.5,
+     "source": "https://freesound.org/s/236292/",
+     "by": "mffm",
+     "title": "Rain on window.wav"
+    }
+   ]
+  },
+  {
+   "id": "thunder-close",
+   "event": "weather",
+   "moods": [
+    "shock"
+   ],
+   "says": "a thunder crack very close",
+   "files": [
+    "thunder-close/thunder-close-01.ogg",
+    "thunder-close/thunder-close-02.ogg",
+    "thunder-close/thunder-close-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "thunder-close/thunder-close-01.ogg",
+     "sec": 12.0,
+     "noise": 45.5,
+     "source": "https://freesound.org/s/243778/",
+     "by": "bastipictures",
+     "title": "peal of thunder close"
+    },
+    {
+     "file": "thunder-close/thunder-close-02.ogg",
+     "sec": 12.0,
+     "noise": 41.6,
+     "source": "https://freesound.org/s/347853/",
+     "by": "cognito perceptu",
+     "title": "thunder crack.wav"
+    },
+    {
+     "file": "thunder-close/thunder-close-03.ogg",
+     "sec": 12.0,
+     "noise": 59.0,
+     "source": "https://freesound.org/s/397952/",
+     "by": "Kinoton",
+     "title": "Thunder Clap And Rumble"
+    }
+   ]
+  },
+  {
+   "id": "thunder-far",
+   "event": "weather",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "thunder rolling far away",
+   "files": [
+    "thunder-far/thunder-far-01.ogg",
+    "thunder-far/thunder-far-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "thunder-far/thunder-far-01.ogg",
+     "sec": 15.0,
+     "noise": 45.9,
+     "source": "https://freesound.org/s/187772/",
+     "by": "csengeri",
+     "title": "6th May 2013 distant thunder"
+    },
+    {
+     "file": "thunder-far/thunder-far-02.ogg",
+     "sec": 15.0,
+     "noise": 55.6,
+     "source": "https://freesound.org/s/414064/",
+     "by": "dr19",
+     "title": "Distant Thunder isolated.wav"
+    }
+   ]
+  },
+  {
+   "id": "wind-howl",
+   "event": "weather",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "wind howling through an empty building",
+   "files": [
+    "wind-howl/wind-howl-01.ogg",
+    "wind-howl/wind-howl-02.ogg",
+    "wind-howl/wind-howl-03.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wind-howl/wind-howl-01.ogg",
+     "sec": 11.22,
+     "noise": 8.6,
+     "source": "https://freesound.org/s/113173/",
+     "by": "Fasolt",
+     "title": "wind_howling_01.wav"
+    },
+    {
+     "file": "wind-howl/wind-howl-02.ogg",
+     "sec": 7.63,
+     "noise": 9.4,
+     "source": "https://freesound.org/s/113176/",
+     "by": "Fasolt",
+     "title": "wind_howling_04.wav"
+    },
+    {
+     "file": "wind-howl/wind-howl-03.ogg",
+     "sec": 7.88,
+     "noise": 9.1,
+     "source": "https://freesound.org/s/113175/",
+     "by": "Fasolt",
+     "title": "wind_howling_03.wav"
+    }
+   ]
+  },
+  {
+   "id": "wind-chimney",
+   "event": "weather",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "wind down a chimney at night",
+   "files": [
+    "wind-chimney/wind-chimney-01.ogg",
+    "wind-chimney/wind-chimney-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wind-chimney/wind-chimney-01.ogg",
+     "sec": 9.5,
+     "noise": 22.9,
+     "source": "https://freesound.org/s/26189/",
+     "by": "Walter_Odington",
+     "title": "chimney wind 1.wav"
+    },
+    {
+     "file": "wind-chimney/wind-chimney-02.ogg",
+     "sec": 13.23,
+     "noise": 25.2,
+     "source": "https://freesound.org/s/29530/",
+     "by": "eliasheuninck",
+     "title": "wind1.wav"
+    }
+   ]
+  },
+  {
+   "id": "wind-window",
+   "event": "weather",
+   "moods": [
+    "place",
+    "uneasy"
+   ],
+   "says": "gusts pushing at a window",
+   "files": [
+    "wind-window/wind-window-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wind-window/wind-window-01.ogg",
+     "sec": 4.36,
+     "noise": 19.8,
+     "source": "https://freesound.org/s/182923/",
+     "by": "toiletrolltube",
+     "title": "living room window 11 - 3.2.11.wav"
+    }
+   ]
+  },
+  {
+   "id": "wind-leaves",
+   "event": "weather",
+   "moods": [
+    "place"
+   ],
+   "says": "wind through dry leaves",
+   "files": [
+    "wind-leaves/wind-leaves-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wind-leaves/wind-leaves-01.ogg",
+     "sec": 10.22,
+     "noise": 25.6,
+     "source": "https://freesound.org/s/336652/",
+     "by": "chrillz3r",
+     "title": "Wind blowing through leaves"
+    }
+   ]
+  },
+  {
+   "id": "church-toll",
+   "event": "bell",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "a church bell tolling",
+   "files": [
+    "church-toll/church-toll-01.ogg",
+    "church-toll/church-toll-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "church-toll/church-toll-01.ogg",
+     "sec": 6.97,
+     "noise": 24.9,
+     "source": "https://freesound.org/s/219050/",
+     "by": "JarredGibb",
+     "title": "Church Clock Strikes 3.wav"
+    },
+    {
+     "file": "church-toll/church-toll-02.ogg",
+     "sec": 4.17,
+     "noise": 40.3,
+     "source": "https://freesound.org/s/76405/",
+     "by": "dsp9000",
+     "title": "Old Church Bell.wav"
+    }
+   ]
+  },
+  {
+   "id": "cowbell",
+   "event": "bell",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "one iron cowbell",
+   "files": [
+    "cowbell/cowbell-01.ogg",
+    "cowbell/cowbell-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "cowbell/cowbell-01.ogg",
+     "sec": 1.52,
+     "noise": 65.7,
+     "source": "https://freesound.org/s/350710/",
+     "by": "RP1312",
+     "title": "Cowbell - Single 02.wav"
+    },
+    {
+     "file": "cowbell/cowbell-02.ogg",
+     "sec": 5.0,
+     "noise": 49.2,
+     "source": "https://freesound.org/s/32324/",
+     "by": "UncleSigmund",
+     "title": "cowbell.wav"
+    }
+   ]
+  },
+  {
+   "id": "clock-tick-real",
+   "event": "bell",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "an old wall clock ticking",
+   "files": [
+    "clock-tick-real/clock-tick-real-01.ogg",
+    "clock-tick-real/clock-tick-real-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "clock-tick-real/clock-tick-real-01.ogg",
+     "sec": 12.14,
+     "noise": 20.1,
+     "source": "https://freesound.org/s/414469/",
+     "by": "giddster",
+     "title": "Old clock ticking"
+    },
+    {
+     "file": "clock-tick-real/clock-tick-real-02.ogg",
+     "sec": 13.96,
+     "noise": 43.1,
+     "source": "https://freesound.org/s/323626/",
+     "by": "Duasun",
+     "title": "Old clock tick-tock"
+    }
+   ]
+  },
+  {
+   "id": "clock-strike-real",
+   "event": "bell",
+   "moods": [
+    "shock",
+    "uneasy"
+   ],
+   "says": "an antique clock strikes once, long ring",
+   "files": [
+    "clock-strike-real/clock-strike-real-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "clock-strike-real/clock-strike-real-01.ogg",
+     "sec": 8.0,
+     "noise": 77.0,
+     "source": "https://freesound.org/s/347139/",
+     "by": "Kinoton",
+     "title": "Antique fireplace clock bell one strike"
+    }
+   ]
+  },
+  {
+   "id": "music-box-wind",
+   "event": "bell",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "a music box being wound up",
+   "files": [
+    "music-box-wind/music-box-wind-01.ogg",
+    "music-box-wind/music-box-wind-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "music-box-wind/music-box-wind-01.ogg",
+     "sec": 4.62,
+     "noise": 56.7,
+     "source": "https://freesound.org/s/336608/",
+     "by": "Anthousai",
+     "title": "music box - wind up 01.wav"
+    },
+    {
+     "file": "music-box-wind/music-box-wind-02.ogg",
+     "sec": 2.4,
+     "noise": 59.5,
+     "source": "https://freesound.org/s/336607/",
+     "by": "Anthousai",
+     "title": "music box - wind up 02.wav"
+    }
+   ]
+  },
+  {
+   "id": "bowl-strike",
+   "event": "bell",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "a singing bowl struck",
+   "files": [
+    "bowl-strike/bowl-strike-01.ogg",
+    "bowl-strike/bowl-strike-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bowl-strike/bowl-strike-01.ogg",
+     "sec": 10.0,
+     "noise": 61.2,
+     "source": "https://freesound.org/s/389523/",
+     "by": "cabled_mess",
+     "title": "Singing Bowl_23042017 02 [RAW]"
+    },
+    {
+     "file": "bowl-strike/bowl-strike-02.ogg",
+     "sec": 10.0,
+     "noise": 65.2,
+     "source": "https://freesound.org/s/389524/",
+     "by": "cabled_mess",
+     "title": "Singing Bowl_23042017 01 [RAW]"
+    }
+   ]
+  },
+  {
+   "id": "stick-snap",
+   "event": "wood",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a stick snapping",
+   "files": [
+    "stick-snap/stick-snap-01.ogg",
+    "stick-snap/stick-snap-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "stick-snap/stick-snap-01.ogg",
+     "sec": 1.17,
+     "noise": 32.8,
+     "source": "https://freesound.org/s/82802/",
+     "by": "payattention",
+     "title": "stick snap.wav"
+    },
+    {
+     "file": "stick-snap/stick-snap-02.ogg",
+     "sec": 0.85,
+     "noise": 48.6,
+     "source": "https://freesound.org/s/319230/",
+     "by": "worthahep88",
+     "title": "Stick Snap 2.wav"
+    }
+   ]
+  },
+  {
+   "id": "branch-crack",
+   "event": "wood",
+   "moods": [
+    "shock"
+   ],
+   "says": "a big branch cracking",
+   "files": [
+    "branch-crack/branch-crack-01.ogg",
+    "branch-crack/branch-crack-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "branch-crack/branch-crack-01.ogg",
+     "sec": 0.56,
+     "noise": 48.7,
+     "source": "https://freesound.org/s/164472/",
+     "by": "Adam_N",
+     "title": "Crack of branch 3.wav"
+    },
+    {
+     "file": "branch-crack/branch-crack-02.ogg",
+     "sec": 1.39,
+     "noise": 49.4,
+     "source": "https://freesound.org/s/183451/",
+     "by": "corkscr3w",
+     "title": "Wood Crack 4"
+    }
+   ]
+  },
+  {
+   "id": "chain-drop",
+   "event": "metal",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a chain dropped, links ringing",
+   "files": [
+    "chain-drop/chain-drop-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "chain-drop/chain-drop-01.ogg",
+     "sec": 5.78,
+     "noise": 72.3,
+     "source": "https://freesound.org/s/147589/",
+     "by": "satanicupsman",
+     "title": "chain drop"
+    }
+   ]
+  },
+  {
+   "id": "chain-mechanism",
+   "event": "metal",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "heavy chains and an old mechanism",
+   "files": [
+    "chain-mechanism/chain-mechanism-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "chain-mechanism/chain-mechanism-01.ogg",
+     "sec": 8.0,
+     "noise": 25.6,
+     "source": "https://freesound.org/s/245462/",
+     "by": "Rhulk",
+     "title": "mechanism.mp3"
+    }
+   ]
+  },
+  {
+   "id": "phone-ring",
+   "event": "machine",
+   "moods": [
+    "shock"
+   ],
+   "says": "an old telephone ringing",
+   "files": [
+    "phone-ring/phone-ring-01.ogg",
+    "phone-ring/phone-ring-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "phone-ring/phone-ring-01.ogg",
+     "sec": 8.0,
+     "noise": 48.8,
+     "source": "https://freesound.org/s/269380/",
+     "by": "lwdickens",
+     "title": "rotary phone ring.wav"
+    },
+    {
+     "file": "phone-ring/phone-ring-02.ogg",
+     "sec": 3.16,
+     "noise": 54.9,
+     "source": "https://freesound.org/s/332073/",
+     "by": "meisterleise",
+     "title": "Telephone Ring (old German W48)"
+    }
+   ]
+  },
+  {
+   "id": "record-crackle",
+   "event": "machine",
+   "moods": [
+    "uneasy",
+    "place"
+   ],
+   "says": "the end groove of an old record",
+   "files": [
+    "record-crackle/record-crackle-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "record-crackle/record-crackle-01.ogg",
+     "sec": 9.86,
+     "noise": 42.0,
+     "source": "https://freesound.org/s/102696/",
+     "by": "Cambra",
+     "title": "record end 2 (static).wav"
+    }
+   ]
+  },
+  {
+   "id": "train-whistle",
+   "event": "machine",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "a steam train whistling far away",
+   "files": [
+    "train-whistle/train-whistle-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "train-whistle/train-whistle-01.ogg",
+     "sec": 10.0,
+     "noise": 29.8,
+     "source": "https://freesound.org/s/188240/",
+     "by": "gadzooks",
+     "title": "steam-train-whistle.wav"
+    }
+   ]
+  },
+  {
+   "id": "piano-ice",
+   "event": "odd",
+   "moods": [
+    "closer",
+    "uneasy",
+    "body"
+   ],
+   "says": "a grand piano's strings screaming under dry ice",
+   "files": [
+    "piano-ice/piano-ice-01.ogg",
+    "piano-ice/piano-ice-02.ogg",
+    "piano-ice/piano-ice-03.ogg",
+    "piano-ice/piano-ice-04.ogg",
+    "piano-ice/piano-ice-05.ogg",
+    "piano-ice/piano-ice-06.ogg",
+    "piano-ice/piano-ice-07.ogg",
+    "piano-ice/piano-ice-08.ogg"
+   ],
+   "takes": [
+    {
+     "file": "piano-ice/piano-ice-01.ogg",
+     "sec": 4.33,
+     "noise": 40.6,
+     "source": "https://freesound.org/s/10360/",
+     "by": "batchku",
+     "title": "fingernails won't save you 2.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-02.ogg",
+     "sec": 5.31,
+     "noise": 57.0,
+     "source": "https://freesound.org/s/10362/",
+     "by": "batchku",
+     "title": "fingernails won't save you.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-03.ogg",
+     "sec": 2.63,
+     "noise": 58.7,
+     "source": "https://freesound.org/s/10347/",
+     "by": "batchku",
+     "title": "4th dimension banshee death.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-04.ogg",
+     "sec": 11.75,
+     "noise": 48.3,
+     "source": "https://freesound.org/s/10358/",
+     "by": "batchku",
+     "title": "dissapearing rusted terradactyl.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-05.ogg",
+     "sec": 10.48,
+     "noise": 48.2,
+     "source": "https://freesound.org/s/10336/",
+     "by": "batchku",
+     "title": "leaving bird rust island.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-06.ogg",
+     "sec": 4.72,
+     "noise": 49.5,
+     "source": "https://freesound.org/s/10345/",
+     "by": "batchku",
+     "title": "ice door_.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-07.ogg",
+     "sec": 4.61,
+     "noise": 49.4,
+     "source": "https://freesound.org/s/10344/",
+     "by": "batchku",
+     "title": "ice door 2.aif"
+    },
+    {
+     "file": "piano-ice/piano-ice-08.ogg",
+     "sec": 2.0,
+     "noise": 73.7,
+     "source": "https://freesound.org/s/10340/",
+     "by": "batchku",
+     "title": "ripping air racing team.aif"
+    }
+   ]
+  },
+  {
+   "id": "piano-string-hit",
+   "event": "odd",
+   "moods": [
+    "shock"
+   ],
+   "says": "a bass string inside a grand piano hit by hand",
+   "files": [
+    "piano-string-hit/piano-string-hit-01.ogg",
+    "piano-string-hit/piano-string-hit-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "piano-string-hit/piano-string-hit-01.ogg",
+     "sec": 3.6,
+     "noise": 45.9,
+     "source": "https://freesound.org/s/148748/",
+     "by": "Daphne_in_Wonderland",
+     "title": "piano_string_hit_medium_1"
+    },
+    {
+     "file": "piano-string-hit/piano-string-hit-02.ogg",
+     "sec": 1.01,
+     "noise": 64.3,
+     "source": "https://freesound.org/s/148756/",
+     "by": "Daphne_in_Wonderland",
+     "title": "piano_string_hit_short 9"
+    }
+   ]
+  },
+  {
+   "id": "wood-voice",
+   "event": "odd",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "a daxophone, a bowed wooden tongue that growls and moans like a creature",
+   "files": [
+    "wood-voice/wood-voice-01.ogg",
+    "wood-voice/wood-voice-02.ogg",
+    "wood-voice/wood-voice-03.ogg",
+    "wood-voice/wood-voice-04.ogg",
+    "wood-voice/wood-voice-05.ogg",
+    "wood-voice/wood-voice-06.ogg"
+   ],
+   "takes": [
+    {
+     "file": "wood-voice/wood-voice-01.ogg",
+     "sec": 0.99,
+     "noise": 22.9,
+     "source": "https://freesound.org/s/133123/",
+     "by": "samuelburt",
+     "title": "growl.swoop.11.aif"
+    },
+    {
+     "file": "wood-voice/wood-voice-02.ogg",
+     "sec": 1.53,
+     "noise": 33.5,
+     "source": "https://freesound.org/s/132751/",
+     "by": "samuelburt",
+     "title": "moo.08.aif"
+    },
+    {
+     "file": "wood-voice/wood-voice-03.ogg",
+     "sec": 0.38,
+     "noise": 47.6,
+     "source": "https://freesound.org/s/132794/",
+     "by": "samuelburt",
+     "title": "hoarse.high.03.aif"
+    },
+    {
+     "file": "wood-voice/wood-voice-04.ogg",
+     "sec": 1.03,
+     "noise": 38.9,
+     "source": "https://freesound.org/s/133285/",
+     "by": "samuelburt",
+     "title": "skitter.thrum.02.aif"
+    },
+    {
+     "file": "wood-voice/wood-voice-05.ogg",
+     "sec": 0.57,
+     "noise": 32.4,
+     "source": "https://freesound.org/s/133541/",
+     "by": "samuelburt",
+     "title": "in.out.06.aif"
+    },
+    {
+     "file": "wood-voice/wood-voice-06.ogg",
+     "sec": 0.51,
+     "noise": 41.9,
+     "source": "https://freesound.org/s/133198/",
+     "by": "samuelburt",
+     "title": "squeek.squick.15.aif"
+    }
+   ]
+  },
+  {
+   "id": "bass-ghost",
+   "event": "odd",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "glassy harmonics on a double bass",
+   "files": [
+    "bass-ghost/bass-ghost-01.ogg"
+   ],
+   "takes": [
+    {
+     "file": "bass-ghost/bass-ghost-01.ogg",
+     "sec": 10.0,
+     "noise": 21.4,
+     "source": "https://freesound.org/s/47429/",
+     "by": "stomachache",
+     "title": "stringharmonics.wav"
+    }
+   ]
+  },
+  {
+   "id": "gong-low",
+   "event": "odd",
+   "moods": [
+    "shock",
+    "uneasy"
+   ],
+   "says": "a big low gong",
+   "files": [
+    "gong-low/gong-low-01.ogg",
+    "gong-low/gong-low-02.ogg"
+   ],
+   "takes": [
+    {
+     "file": "gong-low/gong-low-01.ogg",
+     "sec": 14.0,
+     "noise": 46.5,
+     "source": "https://freesound.org/s/155460/",
+     "by": "hiddenpersuader",
+     "title": "low gong bash"
+    },
+    {
+     "file": "gong-low/gong-low-02.ogg",
+     "sec": 8.61,
+     "noise": 39.2,
+     "source": "https://freesound.org/s/112507/",
+     "by": "cdiupe",
+     "title": "Gong.wav"
+    }
+   ]
+  }
+ ]
+}
