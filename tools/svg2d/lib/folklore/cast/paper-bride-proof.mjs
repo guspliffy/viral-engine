@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as RE from "../../legend-re-look.mjs";
 import * as P from "./re-paper.mjs";
+import * as B from "./paper-bride.mjs";
 const M = RE.M, E = RE.E, dir = new URL("../../../../../out/p1/", import.meta.url).pathname; mkdirSync(dir, { recursive: true });
 export const save = (name, w, h, body, vb) => { const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb ?? `0 0 ${w} ${h}`}">${body}</svg>`; writeFileSync(dir + name + ".svg", s); console.log(name, (s.length / 1024).toFixed(0) + " KB"); };
 const T = {};
@@ -17,4 +18,9 @@ T.paper = () => {
   s += P.scraps(1.1, { from: [800, 480, 1160, 640], n: 14, seed: 3, k, glow: 1 }) + P.scraps(5, { from: [40, 900, 1100, 1000], n: 16, seed: 9, k, mode: "fall", floor: 1165 });
   save("paper", 1200, 1200, s + RE.defs());
 };
+const bg = (w, h, c = M.wallD) => `<rect width="${w}" height="${h}" fill="${c}"/>`, KB = (s) => (s.length / 1024).toFixed(0);
+T.lean = () => { RE.resetIds(); RE.mood("lane"); const b = B.bride("lean", { x: 549.6, y: 701.6, k: 412.2, t: 1 }); console.log("lean KB", KB(b.svg)); save("lean", 1080, 1920, bg(1080, 1920, M.night) + b.svg + RE.defs()); };
+T.stand = () => { RE.resetIds(); RE.mood("threat"); const b = B.bride("stand", { x: 330, y: 330, k: 215, t: 1, right: { pose: "offer" } }); console.log("stand KB", KB(b.svg)); save("stand", 1250, 1500, bg(1250, 1500) + b.svg + B.bride("side", { x: 1010, y: 330, k: 215, t: 1 }).svg + RE.defs()); };
+T.heads = () => { RE.resetIds(); RE.mood("threat"); let s = bg(1200, 1500); const L = [[0, {}], [1, { yaw: 25, look: [1, 0.5] }], [2, { yaw: -25, look: [-1, 0] }], [3, { yaw: 90 }], [4, { crumple: 0.3 }], [5, { crumple: 0.6 }], [6, { crumple: 1 }], [7, { tear: 0.1 }], [8, { tear: 0.6 }], [9, { tear: 1, gapLit: 1 }], [10, { burn: 0.25 }], [11, { burn: 0.6 }]];
+  for (const [i, o] of L) { const h = B.brideHead({ x: 150 + (i % 4) * 300, y: 260 + Math.floor(i / 4) * 490, k: 280, t: 1 + i * 0.3, ...o }); if (!i) console.log("head KB", KB(h.back + h.front)); s += h.back + h.front; } save("heads", 1200, 1500, s + RE.defs()); };
 for (const a of process.argv.slice(2)) T[a]();
