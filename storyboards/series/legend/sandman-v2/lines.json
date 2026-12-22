@@ -1,0 +1,137 @@
+{
+ "_about": "The Sandman, new version (Germany; Hoffmann 1816), recipe A, 22 Dec 2026. N narrator, V the mother's voice (the Sandman borrows it; L26 = the same recording as L02), M Mina 9, E Emil 5. VoxCPM2, read only after Jonny's lock. Never write quiet, close, small or whisper in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "V": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young mother, normal speaking voice at full volume, warm, loving, a sunny morning",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, brave, protective",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of about five or six, normal speaking voice at full volume, trusting, clear",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L204",
+   "N",
+   "The German Sandman feeds eyes to his children. He gave them his own first.",
+   "telling a story aloud, full deep chest voice, firm"
+  ],
+  [
+   "L211",
+   "M",
+   "Seven!",
+   "relieved and glad, calling out"
+  ],
+  [
+   "L212",
+   "E",
+   "Mama?",
+   "glad surprise, clear, he hears her"
+  ],
+  [
+   "L215",
+   "N",
+   "He only heard the clock he had broken. So she reached in.",
+   "telling a story aloud, full deep chest voice, tense"
+  ],
+  [
+   "L221",
+   "M",
+   "Shut it!",
+   "a firm order from a big sister, clear"
+  ],
+  [
+   "L225",
+   "N",
+   "Then it got quiet.",
+   "telling a story aloud, full deep chest voice, firm"
+  ],
+  [
+   "L404",
+   "N",
+   "The German Sandman feeds eyes to his children. He gave them his own first.",
+   "a storyteller at a fire, full voice, slow turn on the second sentence"
+  ],
+  [
+   "L411",
+   "M",
+   "Seven!",
+   "a glad shout, clear"
+  ],
+  [
+   "L412",
+   "E",
+   "Mama?",
+   "calling to her, happy"
+  ],
+  [
+   "L415",
+   "N",
+   "He only heard the clock he had broken. So she reached in.",
+   "full voice, firm, faster on the second sentence"
+  ],
+  [
+   "L421",
+   "M",
+   "Shut it!",
+   "shouting an order, strong voice"
+  ],
+  [
+   "L425",
+   "N",
+   "Then it got quiet.",
+   "full voice, steady, matter of fact"
+  ],
+  [
+   "L504",
+   "N",
+   "The German Sandman feeds eyes to his children. He gave them his own first.",
+   "steady, loud and clear, dark"
+  ],
+  [
+   "L511",
+   "M",
+   "Seven!",
+   "happy, she has been counting for this"
+  ],
+  [
+   "L512",
+   "E",
+   "Mama?",
+   "a clear glad question"
+  ],
+  [
+   "L515",
+   "N",
+   "He only heard the clock he had broken. So she reached in.",
+   "steady, loud and clear, dark"
+  ],
+  [
+   "L521",
+   "M",
+   "Shut it!",
+   "sharp, urgent, full voice"
+  ],
+  [
+   "L525",
+   "N",
+   "Then it got quiet.",
+   "strong and clear, dark, slow"
+  ]
+ ]
+}
