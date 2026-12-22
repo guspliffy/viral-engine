@@ -1,0 +1,355 @@
+{
+ "_about": "Jiangshi (China), folklore recipe A, v2 22 Dec 2026. Speakers: G Sparrow (11, tells it and speaks), W the Walker (60), D Dad (38), M Mom (35). VoxCPM2. Jiangshi is said jyahng-shr: try 3 spellings. L12 and L25 are the same sentence and must sound related. Voice refs are picked at the voice step (matched to age, no legend-kid-ref). Never write the word whisper in a tone.",
+ "voices": {
+  "G": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "steps": 30,
+   "cfg": 2.0,
+   "style": "a real girl of eleven telling a friend what happened to her, normal speaking voice at full volume, natural pauses"
+  },
+  "S": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "steps": 30,
+   "cfg": 2.0,
+   "style": "a real girl of eleven talking to her father, normal speaking voice at full volume, full of feeling"
+  },
+  "W": {
+   "ref": null,
+   "style": "a real old man of sixty-five, deep, rough, calm voice, normal speaking volume, kind and serious",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a real father of about 38, normal speaking voice at full volume, warm and gentle",
+   "steps": 30,
+   "cfg": 2.0,
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real mother of 35, warm, close, normal speaking voice at full volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "X0": {
+   "ref": null,
+   "style": "a real old man of sixty-five, deep, rough, calm voice, normal speaking volume, kind and serious",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "X1": {
+   "ref": null,
+   "style": "an old Chinese villager of seventy, dry, weathered, strong clear voice, plain and honest",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "X2": {
+   "ref": null,
+   "style": "a real man of sixty, low gravelly voice, tired from walking, firm, full volume",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Don't breathe. He can't see you.",
+   "a firm, close command, full voice"
+  ],
+  [
+   "L02",
+   "G",
+   "If he smells one breath, he drinks them all.",
+   "quick, scared, clear"
+  ],
+  [
+   "L03",
+   "G",
+   "They call them jiangshi. I call this one Dad.",
+   "first half cool, then soft"
+  ],
+  [
+   "L04",
+   "G",
+   "The last thing I ever told him was: don't come back.",
+   "ashamed, honest"
+  ],
+  [
+   "L05",
+   "W",
+   "Never lift the paper. It keeps his soul asleep.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L06",
+   "W",
+   "Awake, he has one last thing to say. After that, only the hunger's left.",
+   "slow, plain, no drama"
+  ],
+  [
+   "L07",
+   "W",
+   "Bury him at dawn. I'll be back.",
+   "short, walking away, still clear"
+  ],
+  [
+   "L08",
+   "G",
+   "Mom hadn't slept in nine nights.",
+   "tender"
+  ],
+  [
+   "L09",
+   "G",
+   "I only wanted to say sorry.",
+   "small, honest"
+  ],
+  [
+   "L10",
+   "D",
+   "Sparrow?",
+   "waking up, surprised, warm"
+  ],
+  [
+   "L11",
+   "G",
+   "Only Dad calls me that. But his words made no cloud.",
+   "joy breaking through, then a small doubt"
+  ],
+  [
+   "L12",
+   "D",
+   "There's something I have to tell you.",
+   "loving, serious"
+  ],
+  [
+   "L13",
+   "S",
+   "Don't say it.",
+   "fast, frightened"
+  ],
+  [
+   "L14",
+   "D",
+   "Then put the paper back. Or I'll hurt you both.",
+   "gentle and urgent, afraid of himself, never a threat"
+  ],
+  [
+   "L15",
+   "S",
+   "No. You only just got home.",
+   "stubborn, happy, eleven"
+  ],
+  [
+   "L16",
+   "G",
+   "So I talked all night. So he couldn't.",
+   "proud, a little breathless"
+  ],
+  [
+   "L17",
+   "S",
+   "I said don't come back. I meant: don't go.",
+   "crying, clear"
+  ],
+  [
+   "L18",
+   "D",
+   "I know. I was never angry, Sparrow.",
+   "full of love"
+  ],
+  [
+   "L19",
+   "G",
+   "Don't breathe.",
+   "a command to herself"
+  ],
+  [
+   "L20",
+   "G",
+   "But Mom was asleep. And Mom was breathing.",
+   "horror rising"
+  ],
+  [
+   "L21",
+   "S",
+   "Dad! Over here!",
+   "a full shout"
+  ],
+  [
+   "L22",
+   "G",
+   "It wasn't Dad. It only had his arms.",
+   "calm, brave"
+  ],
+  [
+   "L23",
+   "S",
+   "Hug me.",
+   "soft, steady"
+  ],
+  [
+   "L24",
+   "M",
+   "Breathe, my love.",
+   "warm, close"
+  ],
+  [
+   "L25",
+   "M",
+   "There's something I have to tell you.",
+   "the same tenderness as Dad"
+  ],
+  [
+   "L26",
+   "S",
+   "Mom... don't say it.",
+   "begging, small but full and clear"
+  ],
+  [
+   "L110",
+   "D",
+   "Sparrow?",
+   "waking up, surprised, warm"
+  ],
+  [
+   "L210",
+   "D",
+   "Sparrow?",
+   "waking up, surprised, warm"
+  ],
+  [
+   "L113",
+   "S",
+   "Don't say it.",
+   "fast, frightened"
+  ],
+  [
+   "L213",
+   "S",
+   "Don't say it.",
+   "fast, frightened"
+  ],
+  [
+   "L119",
+   "G",
+   "Don't breathe.",
+   "a command to herself"
+  ],
+  [
+   "L219",
+   "G",
+   "Don't breathe.",
+   "a command to herself"
+  ],
+  [
+   "L121",
+   "S",
+   "Dad! Over here!",
+   "a full shout"
+  ],
+  [
+   "L221",
+   "S",
+   "Dad! Over here!",
+   "a full shout"
+  ],
+  [
+   "L123",
+   "S",
+   "Hug me.",
+   "soft, steady"
+  ],
+  [
+   "L223",
+   "S",
+   "Hug me.",
+   "soft, steady"
+  ],
+  [
+   "L124",
+   "M",
+   "Breathe, my love.",
+   "warm, close"
+  ],
+  [
+   "L224",
+   "M",
+   "Breathe, my love.",
+   "warm, close"
+  ],
+  [
+   "L126",
+   "S",
+   "Mom... don't say it.",
+   "begging, small but full and clear"
+  ],
+  [
+   "L226",
+   "S",
+   "Mom... don't say it.",
+   "begging, small but full and clear"
+  ],
+  [
+   "L125",
+   "M",
+   "There's something I have to tell you.",
+   "the same tenderness as Dad"
+  ],
+  [
+   "L225",
+   "M",
+   "There's something I have to tell you.",
+   "the same tenderness as Dad"
+  ],
+  [
+   "L112",
+   "D",
+   "There's something I have to tell you.",
+   "loving, serious"
+  ],
+  [
+   "L212",
+   "D",
+   "There's something I have to tell you.",
+   "loving, serious"
+  ],
+  [
+   "L103",
+   "G",
+   "They call them jiangshi. I call this one Dad.",
+   "first half cool, then soft"
+  ],
+  [
+   "L203",
+   "G",
+   "They call them jiangshi. I call this one Dad.",
+   "first half cool, then soft"
+  ],
+  [
+   "L900",
+   "X0",
+   "Never lift the paper. It keeps his soul asleep. I have walked the dead home for forty years, and I have never lost one.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L901",
+   "X1",
+   "Never lift the paper. It keeps his soul asleep. I have walked the dead home for forty years, and I have never lost one.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L902",
+   "X2",
+   "Never lift the paper. It keeps his soul asleep. I have walked the dead home for forty years, and I have never lost one.",
+   "serious, a rule he has said many times"
+  ]
+ ],
+ "say": {
+  "L03": "They call them jyang-shuh. I call this one Dad.",
+  "L103": "They call them jee-ahng-shir. I call this one Dad.",
+  "L203": "They call them jiangshi. I call this one Dad."
+ }
+}
