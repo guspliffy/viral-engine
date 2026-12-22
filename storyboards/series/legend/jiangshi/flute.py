@@ -278,11 +278,10 @@ def build(only=None):
     if want("tune-11"):
         t0 = S(11, 0.7); tl = TL(stop14 - t0 + 0.1); end = phrase(tl, 0, TUNE[0] + TUNE[1], dyn="mf", tn=0.5, hold_last=3.7, vol=lambda t0_: (lambda tt: 1 - 0.05 * tt)); tl.cut(stop14 - t0, 0.03); write("tune-11", tl, t0, "bars 1-2, warm; cut before the last D at 14 +0.1")
     if want("warm-12-13"):
-        a0 = S(12); L = stop14 - a0; tl = TL(L); ch = [(0, [50, 57, 66]), (BEAT * (S(11, 0.7) + 6 * BEAT - a0) / BEAT / 1.0 if False else (S(11, 0.7) + 6 * BEAT - a0), [43, 50, 59])]
-        for tt0, ms_ in ch:
+        a0 = S(12); L = stop14 - a0; tl = TL(L); sw = S(11, 0.7) + 6 * BEAT - a0     # bar 2 starts here
+        for tt0, tt1, ms_ in [(0.0, sw + 0.3, [50, 57, 66]), (sw, L, [43, 50, 59])]:
             for j, m in enumerate(ms_):
-                bow(tl, max(0, tt0) , CEa("mf") if m < 60 else VNa("mf"), m, L - max(0, tt0), amp=[1.0, 0.8, 0.45][j], a=0.9, tn=1.0 + 0.3 * j, k=j) if tt0 <= 0 else bow(tl, tt0, CEa("mf") if m < 60 else VNa("mf"), m, L - tt0, amp=[1.0, 0.8, 0.45][j], a=0.9, tn=1.0 + 0.3 * j, k=j)
-        # first chord must end where the second begins
+                bow(tl, tt0, CEa("mf") if m < 60 else VNa("mf"), m, tt1 - tt0, amp=[1.0, 0.8, 0.45][j], a=0.9, rel=0.5, tn=1.0 + 0.3 * j, k=j)
         tl.cut(L, 0.03); write("warm-12-13", tl, a0, "warm strings under the tune (D, then G), cut with the flute")
     # ---- 15-16: one low string line that turns up as the paper burns
     if want("line-15-16"):
