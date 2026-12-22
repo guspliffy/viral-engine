@@ -140,7 +140,7 @@ const boy37 = live(BOY, (u) => {
 function shot37(t, x) {
   const u = t - x.t0; KIT = x;
   const trem = t > 88.6 ? 3 * Math.sin(2 * Math.PI * 7 * t) * sm((t - 88.6) / 0.3) : 0;
-  const fist = [590 - 4 * sm((t - 89.4) / 0.15), 881 + 14 * tugs(t, TUG37).d], ln = () => lineToHole(fist, [545 + trem, 980], [505, 1660], { k: 143, w: 18, t, fade: 250 });
+  const fist = [590 - 4 * sm((t - 89.4) / 0.15), 881 + 14 * tugs(t, TUG37).d], ln = () => lineToHole(fist, [545 - 9 * sm((t - 89.1) / 0.33) + trem, 984 + 134 * sm((t - 89.1) / 0.33)], [505, 1660], { k: 143, w: 18, t, fade: 250 });
   return scene(x, t, {
     boy: { ...who(BOY, () => withFists(boy37(u))), mode: "split" },
     rope: false,
