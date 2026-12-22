@@ -24,12 +24,14 @@ const papaRope = (k, drop) => (c, B, P) => {
   const line = ropeSvg([a, [a[0] - 0.5 * k, a[1] + drop * k], [a[0] - 1.6 * k, a[1] + (drop + 0.15) * k], [-80, a[1] + (drop + 0.1) * k]], "slack", KIT.t0 + KIT.u, { k, sag: 0.25 * k, sway: 1 });
   return { back: lp.back + line, front: lp.front };
 };
-// 27A: Papa close at k 228, calm, very quiet; eyes go down at 62.85, the head follows at 63.0
+// 27A: Papa close at k 228: the hand jerks his leg at 62.0 (hips drop, trunk thrown to the boy's side, a second pull at 62.55), he cries out in fear; eyes go down at 62.85, the head follows at 63.0 (Jonny, 22 Dec: more drama)
+const tug = (v) => (v <= 0 ? 0 : v < 0.1 ? sm(v / 0.1) : 1 - 0.65 * sm((v - 0.1) / 0.35));   // a pull from below: fast in, comes back by two thirds
 const K27A = { k: 228, x: 485, y: 735 + 6.2 * 228 };
 const papa27A = live(PAPA, (u) => {
-  const t = 61.9 + u, s = put(aP(-1).stand(), 1.3, K27A.x, K27A.y, K27A.k, { yaw: -35, expr: "calm" });
+  const t = 61.9 + u, s = put(aP(-1).stand(), 1.3, K27A.x, K27A.y, K27A.k, { yaw: -35, expr: "fear" });
+  const jerk = 0.8 * tug(t - 62.0) + 0.6 * tug(t - 62.55); s.at.y += 0.16 * K27A.k * jerk; s.at.x += 0.05 * K27A.k * jerk; s.pose.lean = (s.pose.lean ?? 0) + 7 * jerk;
   const eyes = sm((t - 62.85) / 0.15), head = sm((t - 63.0) / 0.3);
-  s.pose.expr = { state: "calm", talk: KIT.talk("L14", t), look: -0.6 * (1 - eyes) * 0 + 0.9 * eyes };   // look moves before the head
+  s.pose.expr = { state: "fear", cry: true, talk: Math.min(1, 1.9 * KIT.talk("L14", t)), look: -0.6 * (1 - eyes) * 0 + 0.9 * eyes };   // look moves before the head
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 6 + 12 * head, yaw: (s.pose.head?.yaw ?? 0) - 4 * (1 - head) };
   return s;
 }, { seed: 3, amount: 0.7, pin: ["L", "R"] });
@@ -72,7 +74,7 @@ const papa28 = (c, u) => {
   const H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]);
   const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 2 + 4 * heave28(u - 0.03), hand: () => { const h = heave28(u - 0.03); return [px - (1.21 + 0.15 * h) * k, py - (2.86 - 0.03 * h) * k]; } });
   const back = sm((u - 1.55) / 0.25);
-  s.pose = { ...s.pose, expr: u < 1.0 ? "calm" : "fear" };
+  s.pose = { ...s.pose, expr: "fear" };
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 40 * back };
   PA28 = s; return s;
 };

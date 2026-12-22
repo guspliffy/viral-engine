@@ -1,6 +1,7 @@
 // Sound mix for The Lusca: voices + score + sfx -> out/legend-lusca/mix.wav (1x, END 90.60 s). Pattern = jd-mix.mjs.
 //   node storyboards/series/legend/lusca/lusca-mix.mjs [out/legend-lusca/mix.wav]
-// Library sounds only (no synth). Voices 1.0 (the wavs are final, Papa's EQ already in them; shouts L03 L12 L17 x1.25),
+// Library sounds only (no synth). NO sound of the PotatoBrawl set (Jonny, 22 Dec): no Kenney one-shots (assets/sfx/catalog.json: grab, sit, thud,
+// chop, put-down, blade-draw), no cushion-poof, drip, slowmo-air, surface-gasp, wet-cough: only folklore / crime takes and plain water recordings. Voices 1.0 (the wavs are final, Papa's EQ already in them; shouts L03 L12 L17 x1.25, Papa's L14 x1.2, L16 x1.15),
 // score 0.45 under speech (M() ducks to 0.64 x gap), 0.7 in gaps; holes in the music as cues.music says; a faint
 // room floor (car-waves) keeps the lulls from digital silence; master loudnorm I=-14 TP=-1.5; HARD CUT at cues.black (90.20).
 // DESIGNED SOUNDS, built once with ffmpeg from library takes into out/legend-lusca/ (reused; delete to rebuild):
@@ -70,7 +71,7 @@ for (const [id, spk, text] of LJ.lines) { const at = LT[id], d = dur(`${OUT}/vo/
 const ins = [], f = [], tags = []; let TAG = "s";
 let DUCK = 0;   // sfx under speech: x0.6 (set per cue below; the breath at 0, the gulp at 7.7 and the tugs stay full)
 const add = (file, t0, gain, extra = "") => { if (!file) return; if (DUCK && TAG === "s") { const sp = speech(t0, t0 + 40).filter((x) => true); if (sp.length) extra += `volume='if(gt(${sp.join("+")},0),${DUCK},1)':eval=frame,`; } ins.push("-i", file); tags.push(TAG); const k = ins.length / 2 - 1; f.push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
-const LOUDER = { L03: 1.25, L12: 1.25, L17: 1.25 };
+const LOUDER = { L03: 1.25, L12: 1.25, L14: 1.2, L16: 1.15, L17: 1.25 };
 TAG = "v";
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
 for (const id of ORDER) add(`${OUT}/vo/${id}.wav`, LINE[id].at, LOUDER[id] ?? 1.0, TR[id] ? `atrim=start=${TR[id]},asetpts=PTS-STARTPTS,` : "");
@@ -104,32 +105,32 @@ const R = {
   bubbles: (t, i, c) => one("bubbles-burst", t, [0.4, 0.5, 0.4, 0.6][i], c[1], i, "", 0.3),
   fish_jump: (t, i, c) => one("swim-splash", t, i ? 0.3 : 0.5, c[1], i, "", 0.08),
   hand_snap: (t) => one("teeth-snap", t, 0.25, 0.25, 0, "asetrate=44100*0.7,aresample=44100,lowpass=f=2000,aecho=0.7:0.5:60:0.3,", 0.05),
-  rope_taut: (t, i, c) => { one("sit", t, 0.5, 0.5, i, "", 0.1); one("hut-groan", t, 0.35, 0.3, 0, "", 0.1); },
-  tumble: (t, i, c) => [() => one("bus-wood", t, 0.7, 0.3, 0, "", 0.1), () => one("bus-wood", t, 0.6, 0.6, 1, "", 0.2), () => one("thud", t, 0.8, 0.3, 0, "", 0.1), () => one("cushion-poof", t, 0.5, 0.4, 0, "", 0.15)][i](),
-  chop: (t, i) => { one("chop", t, 0.8, 0.15, 0, "", 0.04); if (i === 2) one("tk-bolo-swing", t, 0.5, 0.5, 0, "", 0.2); },
+  rope_taut: (t, i, c) => { one("hs-knee-creak", t, 0.3, 0.5, [1, 3, 1][i], "highpass=f=120,", 0.15, [0.0, 0.04, 0.0][i]); one("hut-groan", t, 0.35, 0.3, 0, "", 0.1); },
+  tumble: (t, i, c) => [() => one("bus-wood", t, 0.7, 0.3, 0, "", 0.1), () => one("bus-wood", t, 0.6, 0.6, 1, "", 0.2), () => one("sack-thump", t, 0.95, 0.35, 3, "", 0.1, 0.21), () => one("sack-thump", t, 0.5, 0.4, 0, "lowpass=f=1200,", 0.15, 0.11)][i](),
+  chop: (t, i) => { one("ks-bar", t, 0.75, 0.2, 0, "highpass=f=150,", 0.08, 0.18); one("gh-knife", t, 0.35, 0.12, 0, "", 0.05); if (i === 2) one("tk-bolo-swing", t, 0.5, 0.5, 0, "", 0.2); },
   under_bed: (t, i, c) => bed("underwater-amb", t, t + c[1], 0.3, "", i, 0.2, 0.3),
-  rope_rush: (t, i, c) => { one("sand-hiss", t, 0.5, c[1], 0, "lowpass=f=1500,", 0.5); one("slowmo-air", t, 0.4, c[1], 0, "", 0.5); },
+  rope_rush: (t, i, c) => { one("sand-hiss", t, 0.5, c[1], 0, "lowpass=f=1500,", 0.5); },
   oars: (t, i, c) => { const g = { 14.4: 0.35, 26.35: 1.0, 28.9: 0.5, 29.9: 0.45 }[t] ?? 0.7; one(OA, t, g, c[1], 0, t === 28.9 ? "lowpass=f=600," : "", 0.1); },
-  fish_slide: (t, i, c) => { one("drip", t, 0.3, c[1], i, "", 0.15); one("gh-wetstep", t, 0.25, c[1], i, "", 0.1); },
-  oars_down: (t) => one("put-down", t, 0.7, 0.3, 0, "", 0.1),
+  fish_slide: (t, i, c) => { one("vl-drip", t, 0.25, c[1], [6, 7, 1][i], "lowpass=f=4000,", 0.15); one("gh-wetstep", t, 0.25, c[1], i, "", 0.1); },
+  oars_down: (t) => one("bus-wood", t, 0.4, 0.3, 1, "", 0.1),
   TUG_TAPS: (t) => one(TP, t, t > 80 ? 0.22 : 0.9, 0.3, 0, "", 0.05),
-  tug_back: (t) => one("drip", t, 0.16, 0.2, 1, "", 0.08),
+  tug_back: (t) => one("vl-drip", t, 0.12, 0.16, 6, "lowpass=f=4000,", 0.08),
   hands_on_wood: (t, i) => one("wl-knock", t, i < 3 ? 0.7 : 0.25, 0.2, i, "", 0.05),
   creak_hull: (t, i, c) => one("hut-groan", t, 0.5, c[1], i, "", 0.4),
   drops: (t, i, c) => { const n = Math.max(1, Math.round(c[1] / 0.9)); for (let j = 0; j < n; j++) one("hr-drip-drain", t + j * 0.9, c[1] < 1.5 ? 0.3 : t > 70 ? 0.18 : 0.5, 0.7, (j + i) % 8, "", 0.2); },
-  fingers_on_rope: (t, i, c) => one("grab", t, i === 6 ? 0.3 : 0.2, c[1], i, "", 0.03),
+  fingers_on_rope: (t, i, c) => one("bb-cloth", t, i === 6 ? 0.1 : 0.05, c[1], i % 2 ? 1 : 2, "lowpass=f=3000,", 0.04, i % 2 ? 0.1 : 0.02 + 0.05 * i),
   rip: (t) => { one("ks-cloth-rip", t, 0.8, 0.25, 0, "", 0.05); },
   splash_big: (t, i, c) => { for (let j = 0; j < 3; j++) one("swim-splash", t + j * 0.07, 0.7, 0.5, j + 2 * i, "", 0.15); one("car-lake-impact", t, 0.45, c[1], i, "lowpass=f=900,", 0.3); },
   wood_crack: (t, i, c) => i === 0 ? one("golem-door-split", t, 0.8, c[1], 0, "", 0.3) : one("hut-groan", t, 0.7, c[1], 1, "", 0.4),
   roar: (t, i, c) => bed("water-gush", t, t + c[1], i === 1 ? 0.35 : 0.55, "lowpass=f=2500,", i, i === 0 ? 0.4 : 0.3, i === 1 ? 1.2 : i === 2 ? 0.03 : 0.5),
   shaft_bed: (t, i, c) => one("underwater-amb", t, 0.25, c[1], 2, "asetrate=44100*0.7,aresample=44100,", 1.0),
   eye_open: (t) => one("golem-clay-squelch", t, 0.25, 0.5, 0, "lowpass=f=1200,", 0.15),
-  gasp: (t, i, c) => i === 0 ? one("surface-gasp", t, 0.8, 1.0, 0, "", 0.2) : one("wet-cough", t, 0.5, 0.4, 0, "", 0.1),
+  gasp: (t, i, c) => i === 0 ? (one("swim-splash", t, 0.7, 0.5, 3, "", 0.15), one("bs-breath", t + 0.12, 0.5, 0.8, 2, "", 0.3)) : null,
   wade: (t, i, c) => i < 5 ? one("swim-splash", t, 0.3, 0.3, i, "", 0.1) : i === 5 ? one("gh-wetstep", t, 0.5, 0.3, 3, "", 0.1) : one("swim-splash", t, 0.35, 0.6, 6, "lowpass=f=2500,", 0.2),
   one_drum: (t) => { one("jg-taiko", t, 0.55, 1.5, 0, "asetrate=44100*0.6,aresample=44100,lowpass=f=300,", 0.6); one("cg-m06-bodhran", t, 0.5, 1.2, 0, "lowpass=f=250,", 0.5, 2.0); },
-  knife: (t) => one("blade-draw", t, 0.5, 0.3, 0, "", 0.1),
+  knife: (t) => one("gh-knife", t, 0.2, 0.3, 3, "", 0.12, 0.08),
   cut_rope: (t) => one("gh-knife", t, 0.6, 0.2, 0, "", 0.05),
-  fingers_open: (t, i) => one("grab", t, 0.12, 0.15, i, "", 0.05),
+  fingers_open: (t, i) => one("bb-cloth", t, 0.03, 0.15, 1, "lowpass=f=3000,", 0.05, 0.1 + 0.05 * i),
   rope_run: (t, i, c) => i === 0 ? one("sand-hiss", t, 0.2, c[1], 0, "lowpass=f=3000,", 0.6) : one("sand-hiss", t, 0.45, c[1], 1, "", 0.03),
   black: () => {},
 };

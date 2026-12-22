@@ -1,13 +1,13 @@
 {
- "_about": "The Lusca (Andros, Bahamas), 'the breathing sea', folklore recipe A, all code, v2 21 Dec 2026 (v1 + swipe review 1). Hook H1 starred (HOOKS.md). Speakers: N narrator, K the boy (8), F his Papa (~35). VoxCPM2; narrator read 15 % faster. Say LUSS-ka. Never write the word 'whisper' in a tone (read-lines adds gain).",
+ "_about": "The Lusca (Andros, Bahamas), 'the breathing sea', folklore recipe A, all code, v2 21 Dec 2026 (v1 + swipe review 1). Hook H1 starred (HOOKS.md). Speakers: N narrator, K the boy (drawn 8, voice of a teenager ~14: Jonny, 22 Dec), F his Papa (~35). VoxCPM2; narrator read 15 % faster. Say LUSS-ka. Never write the word 'whisper' in a tone (read-lines adds gain).",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
    "style": "intrigued, mysterious storyteller, close, read 15 % faster"
   },
   "K": {
-   "ref": "engine/voice/targets/zoe-girl-C.wav",
-   "style": "a boy of eight, natural clear voice"
+   "ref": "engine/voice/targets/fisher-son-ref.wav",
+   "style": "a fourteen year old boy, natural clear voice"
   },
   "F": {
    "ref": "engine/voice/targets/fisher-papa-ref.wav",
@@ -25,7 +25,7 @@
    "L02",
    "K",
    "Papa... the sea is breathing.",
-   "small, amazed"
+   "amazed, clear voice"
   ],
   [
    "L03",
@@ -55,7 +55,7 @@
    "L07",
    "K",
    "And the third?",
-   "small"
+   "asking, a little afraid, clear voice"
   ],
   [
    "L08",
@@ -96,8 +96,8 @@
   [
    "L14",
    "F",
-   "It's got my foot.",
-   "very quiet and calm"
+   "It's got my foot!",
+   "a father in panic, shouting, gasping for air"
   ],
   [
    "L15",
@@ -108,8 +108,8 @@
   [
    "L16",
    "F",
-   "Then it's holding you, too.",
-   "tender, slow, broken"
+   "Then it's holding you, too!",
+   "desperate, urgent, pleading loudly, voice cracking"
   ],
   [
    "L17",
@@ -121,7 +121,7 @@
    "L18",
    "K",
    "Papa? Is that you?",
-   "small, clearly spoken, hopeful, crying a little"
+   "hopeful, asking, clear voice"
   ]
  ],
  "say": {

@@ -1051,7 +1051,7 @@ const FACES2 = {   // open = lids, iris = iris scale, idy = iris offset, lift / 
 };
 function fisherFace(D, H, F, c, e, gs, nod, papa) {
   const k = F.k, X = FACES2[gs] ?? FACES2[e.state] ?? (e.scream ? FACES2.scream : e.fear ? FACES2.fear : FACES2.calm), P = (x, y) => F.p(x, y + nod), pr = (q) => `${n(q[0])},${n(q[1])}`, lineC = c.nose ?? c.skinS; let s = "";
-  const rad = (D3) => D3 * D2R, up = e.up * 0.02, talk = e.talk > 0.05 && !e.fear ? clamp(e.talk) : 0;
+  const rad = (D3) => D3 * D2R, up = e.up * 0.02, talk = e.talk > 0.05 && (!e.fear || e.cry) ? clamp(e.talk) : 0;
   for (const side of [-1, 1]) {
     const lon = Math.asin(D.eyeX / D.eyeR) / D2R * side, t = rad(H.yf + lon), cs = Math.cos(t); if (cs < 0.16) continue;
     const x = D.eyeR * Math.sin(t), w = D.ew * (0.22 + 0.78 * Math.min(1, cs / Math.cos(rad(lon)))) * (H.w > 0.5 ? 0.92 : 1), y0 = D.eyeY, I = [x - side * w / 2, y0 + 0.012], O = [x + side * w / 2, y0 - 0.004];
@@ -1084,7 +1084,9 @@ function fisherFace(D, H, F, c, e, gs, nod, papa) {
   const q2 = (u, ya, ym, yb = ya) => `<path d="M${pr(M(-u, ya))} Q${pr(M(0, ym))} ${pr(M(u, yb))}" fill="none" stroke="${c.mouth}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
   const hole = (u, t, b) => { const p = [M(-u, b * 0.22), M(-u * 0.62, -t), M(0, -t * 1.15), M(u * 0.62, -t), M(u, b * 0.22), M(u * 0.72, b * 0.76), M(0, b), M(-u * 0.72, b * 0.76)], d = smoothD(p, true, 0.55); return `<path d="${d}" fill="#3f1c24" stroke="${c.mouth}" stroke-width="${n(lw * 0.8)}" stroke-linejoin="round"/>` + (b > 0.05 && k >= 60 ? ellipse(M(0, b * 0.72), mw * u * 0.45 * k, b * 0.2 * k, "#8e4a4c") : ""); };
   const lip = (y, u = 0.45) => (k >= 60 ? line([M(-u, y), M(0, y + 0.012), M(u, y)], lineC, Math.max(0.9, 0.013 * k), { smooth: true, op: 0.8 }) : "");
-  if (kind === "talk") s += hole(0.95 - 0.15 * talk, 0.008 + 0.012 * talk, 0.03 + 0.075 * talk);
+  if (talk && e.cry) {   // cry: a shouting mouth that follows the words, wide open on the loud ones
+    const u = 1.12 - 0.12 * talk, t = 0.014 + 0.03 * talk, b = 0.045 + 0.1 * talk; s += hole(u, t, b);
+  } else if (kind === "talk") s += hole(0.95 - 0.15 * talk, 0.008 + 0.012 * talk, 0.03 + 0.075 * talk);
   else if (kind === "shout") s += hole(0.92, 0.04, 0.125);
   else if (kind === "fear") s += hole(0.62, 0.016, 0.046);
   else if (kind === "part") s += hole(0.62, 0.01, 0.034);

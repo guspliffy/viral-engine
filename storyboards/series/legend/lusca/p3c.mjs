@@ -72,8 +72,8 @@ const papa29raw = (c, u, key) => {
   const t = T29 + u, s = rawKnee(c, u, key);
   const g = geo(c, key), at = s.at, grab = t > 69.6;
   const look = sm((t - 68.5) / 0.15) * (1 - sm((t - 69.5) / 0.2)) * 0.6 + sm((t - 70.1) / 0.1) * 0.6;
-  const talk = KIT.talk("L16", t), sad = sm((t - 69.55) / 0.12) * (1 - sm((t - 69.95) / 0.15));
-  s.pose = { ...s.pose, expr: { state: t < 68.5 ? "calm" : sad > 0.5 ? "smile" : "tender", talk, look: -look }, knife: 1 - outU(t), ...(t > 69.86 ? { farArm: "front" } : {}) };
+  const talk = Math.min(1, 1.6 * KIT.talk("L16", t)), grief = t < 68.5 ? "fear" : "tearful";   // Jonny, 22 Dec: the line is desperate, so is the face
+  s.pose = { ...s.pose, expr: { state: grief, cry: true, talk, look: -look }, knife: 1 - outU(t), ...(t > 69.86 ? { farArm: "front" } : {}) };
   const nod = -3 * sm((t - 69.5) / 0.25);   // (the kneel's own tilt is already at the head/neck limit: only eyes go down, the head lifts a little to his eyes at 'you')
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + nod };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 2.1));
