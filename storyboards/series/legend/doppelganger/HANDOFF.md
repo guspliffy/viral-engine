@@ -1,7 +1,7 @@
 # HANDOFF: legend-doppelganger (The Doppelgänger, "not home yet"; Germany; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` (v6) by section when a step needs it.
-**STATUS: LOCKED by Jonny 21 Dec 2026 22:53 Berlin. Ready to build. ONE OPEN ITEM: the girl's voice (see OPEN).**
+**STATUS: LOCKED by Jonny 21 Dec 2026 22:53 Berlin. Ready to build. The girl's voice is final since 22 Dec 01:35 Berlin; nothing open.**
 
 ## Where
 - Thread: T1 story + look ("Write the Doppelgänger story"), 21 Dec 2026.
@@ -22,9 +22,11 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 - `design/DESIGN.md`: the two girls, people, mirror, pane, house + views, candle clock, shared pieces (section 7), corrections to the art (section 8).
 - `design/codex/`: `dg-sheet.png` = people + double; `key-I1.png` (frame 0), `key-I4.png` (mirror test), `key-I6b.png` (the swap), `key-I7b.png` (last shot). Not for the build: HOOKS.md, SWIPE-REVIEW-1.md, *-v1.*.
 
-## OPEN
-- **The girl's voice (V C K B: 16 lines)**: owner T1 thread "Write the Doppelgänger story", which puts the voice Jonny picks into `vo/` and tells T2. Until then `vo/` holds the first reads: good for TIMING only, never in a mix.
-  M and F lines are final. The design wave doesn't need the voice; the slices take their times from `vo/*.words.json`, so re-read them once the final voice is in.
+## Voice (final)
+- All 26 lines in `vo/` are final. The girl (V C K B, 16 lines) was read again on 22 Dec with ref `engine/voice/targets/zoe-girl-C.wav`, steps 30, no EQ: the old ref (drude-kid-2-clean) was itself a recorded whisper. Jonny left the choice to us
+  (cmsg_01YCKTvBCTSRKePBnonvhTQZ4x9Do4NrEXNukfYYKLoGvU) and judges the sound in the draft. No denoise, no EQ, no pitch shift on her; keep her clearly above wind and music.
+- STORY.md keeps the locked shot lengths; every final line fits inside its shot (the girl speaks a little faster now, the spare time is acting and silence). Re-read `vo/*.words.json` if you copied them before 22 Dec 01:35. The old girl reads are in `vo-old-girl/`: never use them.
+- L01 ends on a soft "d" (last 20 ms at -50 dB, faded, 0.12 s of silence added): don't trim its tail.
 
 ## Reuse
 Stock child, woman, man; hold.mjs, embrace.mjs, life.mjs `live()`, talk.mjs, light.mjs; sets/parts door, hearth, storm. No bank set fits: ONE new set `schwarzwald-stube`.
@@ -46,4 +48,4 @@ holdHands / lettingGo, mirrorSwing, shawlSpread / shawlWrap (each with a proof b
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #doppelganger, ledger row, improvement loop, clip PR waits "merge it").
 
 ## Running
-- T1: the voice test for the girl (see OPEN). Nothing else.
+- T1: done.

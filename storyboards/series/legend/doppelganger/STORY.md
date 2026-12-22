@@ -37,16 +37,16 @@ last mirror Mama holds an empty shawl and Klara is alone at the glass · a baske
 | 5 | 14.3 | L04 I knock. They can't hear me. | She hammers on the glass with her fist. A shutter bangs in the wind. Papa cuts bread, Mama pours milk. | shutter, wind; no sound from the fist | 4 | why not? |
 | 6 | 18.3 | L05 Mama... my reflection isn't doing what I do. | The girl inside pulls Mama's sleeve and points straight at us. | string climbs | 5 | what?! |
 | 7 | 22.2 | - | Mama's face comes to the glass, big, her hand over her eyes: she looks right at us. Her smile dies. Her hand goes to the latch. |  | 5 |  |
-| 8 | 24.0 | L06 Mama! It's me! | The door swings open, a warm carpet of light on the snow. The girl runs into it, arms out. | door, wind | 5 |  |
-| 9 | 27.0 | - | **[I3]** Mama steps back. From behind her skirt looks the same face. Between them the second flame dies. | sting; bell | 5 |  |
+| 8 | 24 | L06 Mama! It's me! | The door swings open, a warm carpet of light on the snow. The girl runs into it, arms out. | door, wind | 5 |  |
+| 9 | 27 | - | **[I3]** Mama steps back. From behind her skirt looks the same face. Between them the second flame dies. | sting; bell | 5 |  |
 | 10 | 28.6 | L07 My Klara has been here all evening. / L08 I only went out for wood! | **[TALK 1]** Mama's arm goes across the girl beside her. Outside, in tears, the other one points at the basket under the window. |  | 5 | she's got the wrong one! |
 | 11 | 33.4 | L09 And what if she's telling the truth? | Papa, looking from one to the other. | one string | 4 |  |
 | 12 | 35.6 | L10 What did you break, and never tell me? / L11 Your blue cup. | Mama leans into the camera. Then both girls in one picture, both mouths moving at once, both looking down at the same moment. | one voice, doubled; music stops | 5 | how will they tell? |
 | 13 | 40.3 | L12 The mirror! Doppelgängers have no reflection. | Papa tears the mirror off the wall and swings it round. Klara hides her face in Mama's skirt: she won't look. | nail, wood | 5 | is it HER? |
 | 14 | 43.5 | L13 Good. Now they'll see. | The girl on the doorstep wipes her tears and lifts her chin. | hope, warm strings | 4 | finally |
-| 15 | 46.0 | L14 Only one of us is in it. | **[I4]** The mirror comes to a stop. In it Mama, her hand on Klara's shoulder. In the room Mama, her hand on Klara's shoulder. And in the glass, where the doorstep girl must be: an open door and falling snow. | everything out | 5 | wait... |
+| 15 | 46 | L14 Only one of us is in it. | **[I4]** The mirror comes to a stop. In it Mama, her hand on Klara's shoulder. In the room Mama, her hand on Klara's shoulder. And in the glass, where the doorstep girl must be: an open door and falling snow. | everything out | 5 | wait... |
 | 16 | 49.2 | L15 It isn't me. | Her face, big. A flake drifts through the light and settles on Mama's sleeve; the next one falls straight past her. Behind her head the third flame dies. | silence; bell | 5 | WHAT |
-| 17 | 52.0 | L16 There are no footprints behind me. | **[I5]** She turns round. Wide smooth snow all the way to the black firs. Not one print. Her boots hang a finger above it. | low wind | 5 | she never knew |
+| 17 | 52 | L16 There are no footprints behind me. | **[I5]** She turns round. Wide smooth snow all the way to the black firs. Not one print. Her boots hang a finger above it. | low wind | 5 | she never knew |
 | 18 | 55.8 | L17 If it touches her, it takes her place. Hold her hand! | Papa steps in front with the mirror like a shield. Mama's hand closes round Klara's, big. | drum | 5 |  |
 | 19 | 59.8 | L18 One candle left. And I'm the one who'll be gone. | The last flame, tiny in her flat eyes. She looks at her own palm. Then at Klara's free hand. | one held string | 5 | oh no |
 | 20 | 63.4 | L19 But I remember you, Mama. And I'm so cold. | On the doorstep, small, arms round herself. Every word true. | solo violin | 5 | poor thing... or not? |
@@ -59,7 +59,7 @@ last mirror Mama holds an empty shawl and Klara is alone at the glass · a baske
 | 27 | 83.3 | L25 You're home. You're home. | **calm beat:** Papa leans the mirror on the bench and lights a candle. Mama on her knees folds the shawl and her arms round the girl. | warm strings | 3 |  |
 | 28 | 86.3 | L26 Now I have a reflection, too. | **[I7 last shot]** Slow push past Mama's shoulder into the mirror: Mama kneels there with an EMPTY shawl in her arms. In front of her, right behind the glass, Klara, alone, beats on it with both palms, mouth wide open. No sound. In front of the mirror the other one looks straight at us and smiles. Mama begins to turn her head. Cut to black. | everything out; three blows we see and don't hear | 5 | will she look? |
 
-Ends ~91 s posted (times from the first voice reads at 1.08x; the reads already hold the 15 % tempo, never speed them up again).
+Ends ~91 s posted (locked shot lengths, checked against the FINAL voice reads of 22 Dec at 1.08x: every line fits. The girl now speaks a little faster than in the first reads; the rest of each shot is acting and silence, don't cut it out; the reads already hold the 15 % tempo, never speed them up again).
 **Hope ladder:** Mama looks -> the door opens -> Papa doubts -> the blue cup -> the mirror -> (flip) hold her hand -> which one? -> she's in it -> no.
 **Question to the end:** which one is the real Klara? After 52 s: will Mama hold on? In the last frame: will she look?
 **Not like our others:** Changeling (a mother sees a wrong baby; here the wrong child tells the story) · Kuntilanak (its last picture is its first with the roles swapped; ours is a new picture) ·
