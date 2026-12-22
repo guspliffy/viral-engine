@@ -55,9 +55,9 @@ export function TWO(s) {
 
 // ---------------------------------------------------------------- 1, 4A: over her
 function walkerFar(s, R, o) {   // he kneels in the snow light and gropes for the bell
-  const K0 = V("POST", "walker"), K = { ...K0, head: [K0.head[0], K0.head[1] + 62] }, [bx, by] = R.at("bell"), g = [bx + 14, by - 38];
+  const K0 = V("POST", "walker"), K = { ...K0, head: [K0.head[0], K0.head[1] + 62] }, [bx, by] = R.at("bell"), DX = o.dx ?? 0, DY = o.dy ?? 0, g = [bx + 14 + DX, by - 38 + DY];
   const w = person("walker", "kneelReach", { ...K, head: [K.head[0] + (o.dx ?? 0), K.head[1] + (o.dy ?? 0)], flip: true, t: s, seed: 5, u: 1, light: -1, near: { grip: l2([bx + 70, by - 62], g, o.u), pose: "flat" } }, { expr: "urgent", talk: o.talk ?? 0, look: [-.4, .5] });
-  return R.shadowUnder(K.head[0] + 40 + (o.dx ?? 0), by + 6, 190, {}) + (o.bell === false ? "" : JX.bell({ x: bx, y: by, k: 92, stand: !o.ring, ...(o.ring ? { x: g[0], y: g[1] - 26, ring: o.ring } : {}) }).svg) + w.svg;
+  return R.shadowUnder(K.head[0] + 40 + (o.dx ?? 0), by + 6, 190, {}) + (o.bell === false ? "" : JX.bell({ x: bx, y: by, k: 92, stand: !(o.ring > 0), ...(o.ring > 0 ? { x: g[0], y: g[1] - 26, ring: o.ring < 1 ? o.ring : null } : {}) }).svg) + w.svg;
 }
 const SCARED = { name: "terror", open: 1.56, bi: .105, bo: -.012, kn: .03, iris: .74 };
 function shot1(t, x) {
@@ -121,11 +121,11 @@ function shot5(t, x) {
 // ---------------------------------------------------------------- 6: behind their backs
 function shot6(t, x) {
   const s = x.s, R = JH.hall("TALK", s, {}), nv = x.word("L05", 0) - x.t0, pp = x.word("L05", 3) - x.t0, slp = x.word("L05", 8) - x.t0, tk = x.talk("L05", t);
-  const up = over(nv - .22, nv + .12, s), dn = sm(pp + .5, pp + 1, s), beat = .05 * Math.sin(s * 7) * (1 - dn);
+  const up = over(nv - .2, nv + .2, s), dn = sm(pp + .5, pp + 1, s), beat = .05 * Math.sin(s * 7) * (1 - dn);
   const D = { head: [612, 800], k: 150 }, G = { head: [478, 972], k: 126 }, curl = clamp(over(pp + .1, pp + .4, s, 1.5));
   const d = dad("plank", { ...D, t: s, state: "asleep", yaw: -12, nostril: jerk(s, [[0, .2], [pp + .7, 1], [pp + 1.2, .3]]), paper: { state: ["loose1", "loose2", curl] } });
   const look = sm(.3, .6, s), g = person("girl", "standUp", { ...G, t: s, seed: 2, light: 1 }, { expr: "worry", yaw: 40, look: [.8 * look, -.1] });
-  const w = person("walker", "bust", { head: [188, 800], k: 300, t: s, seed: 5, light: 1, lean: 2 * up, near: { pose: "point", wrist: l2([330, 1290], [352, 1090 + 400 * beat], clamp(up) * (1 - .4 * dn)), ang: -84 }, far: { pose: "grip", wrist: [338, 1500], ang: 90 } }, { yaw: 42, expr: { from: "rule", to: "grave", u: dn }, talk: tk, look: [.5, 0], pitch: 2 + 5 * Math.max(0, Math.sin(s * 5)) * tk });
+  const w = person("walker", "bust", { head: [188, 800], k: 300, t: s, seed: 5, light: 1, lean: 2 * up, near: { pose: "point", wrist: l2([338, 1185], [352, 1090 + 400 * beat], clamp(up) * (1 - .4 * dn)), ang: -84 }, far: { pose: "grip", wrist: [338, 1500], ang: 90 } }, { yaw: 42, expr: { from: "rule", to: "grave", u: dn }, talk: tk, look: [.5, 0], pitch: 2 + 5 * Math.max(0, Math.sin(s * 5)) * tk });
   const nod = clamp((s - slp + .25) / .9), m = person("mom", "bust", { head: [905, 830], k: 285, flip: true, t: s, seed: 7, light: -1, near: { pose: "flat", grip: [862, 1070], ang: 200 } }, { yaw: -40, expr: "listen", look: [-.6, .05], nod: nod > 0 && nod < 1 ? nod : 0 });
   const L = w.b.far?.grip ?? [338, 1540], lamp = JX.lantern({ x: L[0], y: L[1], k: 300, t: s, swing: 2 * Math.sin(s * 2.1), on: 1 });
   const words = x.LINE.L05.abs.map((q) => [q[1] - x.t0, q[2] - x.t0]);
@@ -169,15 +169,15 @@ function shot9(t, x) {
 function shot10A(t, x) {
   const s = x.s, D = V("STOOL", "dad"), G = V("STOOL", "girl"), step = sm(-.1, .5, s), fl = G.head[1] + G.k * 4.75, R = JH.hall("STOOL", s, { stool: false });
   const d = dad("plank", { ...D, t: s, state: "asleep", yaw: -36, nostril: .2, paper: { state: "last", draught: .12 * (1 - sm(.7, 1.1, s)) } }), f = d.at.paper.finger;
-  const reach = sm(.5, 1.15, s), g = person("girl", "stool", { ...G, t: s, seed: 2, light: 1, step, sh: .7, breath: 0, near: { pose: "press", grip: f, mix: reach } }, { expr: "curious", hold: sm(.1, .5, s), look: [.8, .1], blink: 0, yaw: 62 });
+  const reach = sm(.5, 1.15, s), g = person("girl", "stool", { ...G, t: s, seed: 2, light: 1, step, sh: .7, breath: 0, near: { pose: "press", grip: f, mix: reach, touch: { id: "dad" } } }, { expr: "curious", hold: sm(.1, .5, s), look: [.8, .1], blink: 0, yaw: 62 });
   const st = JX.stool({ x: G.head[0], y: g.b.feet?.[1]?.[1] ?? fl, k: G.k, t: 0 });
   return wrap(lerp(1, 1.06, sm(0, 1.6, s)), [640, 780], R.back + R.mid + R.light + d.front + st.svg + g.svg + R.front);
 }
 function shot10B(t, x) {
   const s = t - x.f0, sorry = x.voEnd("L09") - x.f0, u = s < sorry + .1 ? .3 * out(0, .2, s) : .3 + .2 * sm(sorry + .1, sorry + .45, s) + .5 * sm(sorry + .55, 1.12, s), off = clamp((s - 1.12) / .75), R = JH.hall("PAPER", s, {});
   const d = dad("plank", { ...V("PAPER", "dad"), t: s, state: "asleep", yaw: -12, pitch: 2, nostril: .2, slit: 0, blink: 1, paper: off > 0 ? { state: "off", u: off } : { state: "finger", u } }), f = d.at.paper.finger ?? d.at.forehead;
-  const tip = off > 0 ? [f0(d)[0] - 160 * sm(0, .5, off), f0(d)[1] + 60 * sm(0, .5, off)] : f;
-  const h = limb({ who: "girl", from: [-420, 1750], grip: tip, pose: "press", k: 560, bend: -1, side: 1, light: 1, owner: "girl.near", t: s });
+  const let0 = off > 0 ? f0(dad("plank", { ...V("PAPER", "dad"), t: s, state: "asleep", yaw: -12, pitch: 2, paper: { state: "finger", u: 1 } })) : f, tip = [let0[0] - 185 * sm(1.14, 1.76, s), let0[1] + 170 * sm(1.14, 1.76, s)];   // she lets go; the hand stays in the air beside his face
+  const h = limb({ who: "girl", from: [-420, 1750], grip: tip, pose: "press", k: 560, bend: -1, side: 1, light: 1, owner: "girl.near", touch: { id: "dad" }, t: s });
   return wrap(lerp(1, 1.06, sm(0, 1.8, s)), [560, 960], R.back + d.front + h.arm + h.under + h.over + R.front + R.light);
 }
 const f0 = (d) => d.at.paper?.finger ?? d.at.forehead;
