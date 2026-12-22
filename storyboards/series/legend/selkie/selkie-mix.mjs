@@ -13,7 +13,7 @@ const OUT = "out/legend-selkie", args = process.argv.slice(2), mixPath = args.fi
 mkdirSync(dirname(mixPath), { recursive: true }); mkdirSync(TMP, { recursive: true });
 const SR = 44100, NS = Math.round(END * SR), db = (v) => 20 * Math.log10(Math.max(v, 1e-9)), lin = (d) => 10 ** (d / 20);
 const VOICE_BAND = -20.5, VOICE_K = -17.5, MARGIN = 7.2, RULE = 6.5, SFX_DUCK = 0.6, REST = 0.3;      // REST: the lows and highs around the words go down only 30 % as far. Sounds go down 60 % as far as the music, so drips and hammer stay in the picture
-const LINE_DB = { L17: 2, L18: 1, L28: 0.5 };                            // he shouts; "I pulled." and the last count stand alone
+const LINE_DB = { L17: 2, L18: 1, L28: 0.5 };                            // he shouts; "Inga pulled." and the last count stand alone
 const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBuffer: 1 << 29 });
 const pcm = (p, af = null, ch = 1) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, ...(af ? ["-af", af] : []), "-ac", String(ch), "-ar", String(SR), "-f", "f32le", "-"], { maxBuffer: 1 << 29 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const wavF32 = (p, x, y = null) => { let d = x; const ch = y ? 2 : 1; if (y) { d = new Float32Array(x.length * 2); for (let i = 0; i < x.length; i++) { d[2 * i] = x[i]; d[2 * i + 1] = y[i]; } }
@@ -26,10 +26,10 @@ const MU = stem("music"), CA = stem("calls"), FX = stem("sfx"), MM = stem("music
 // ---- 2. voices
 const ORDER = Object.keys(TJ.lines).sort((a, b) => TJ.lines[a].at - TJ.lines[b].at), BAND = "highpass=f=300,lowpass=f=4000";
 const DRY = "highpass=f=85,equalizer=f=180:t=q:w=1:g=1.5", ROOM = "highpass=f=90,aecho=0.92:0.7:9|17|29|41:0.20|0.14|0.10|0.06", TUB = "highpass=f=100,aecho=0.92:0.7:5|12|19:0.24|0.16|0.10", SEA = "highpass=f=80,equalizer=f=220:t=q:w=1:g=2,lowpass=f=5200,aecho=0.92:0.7:23|47|90:0.16|0.12|0.08";
-const VFX = { L05: ROOM, L13: TUB, L20: ROOM, L11: TUB, L12: TUB, L26: SEA.replace("lowpass=f=5200,", ""), L27: SEA, L25: `${DRY},deesser=i=0.35:m=0.5:f=0.5,highshelf=f=6500:g=-2.5` };
+const VFX = { L05: ROOM, L13: TUB, L20: ROOM, L11: TUB, L12: TUB, L26: SEA.replace("lowpass=f=5200,", ""), L27: SEA };
 const V = {}, voice = new Float32Array(NS), voiceBand = new Float32Array(NS), put = (arr, a, t) => { const i = Math.round(t * SR); for (let k = 0; k < a.length && i + k < NS; k++) arr[i + k] += a[k]; };
 for (const id of ORDER) {
-  const L = TJ.lines[id], f = VFX[id] ?? (L.who === "I" ? DRY : ROOM), o = pcm(`${OUT}/vo/${id}.wav`, `${f},apad=pad_dur=0.2`), b = pcm(`${OUT}/vo/${id}.wav`, `${f},${BAND},apad=pad_dur=0.2`), kw = pcm(`${OUT}/vo/${id}.wav`, `${f},highpass=f=60,highshelf=f=1500:g=4,apad=pad_dur=0.2`), n = Math.round((L.voEnd - L.at) * SR);
+  const L = TJ.lines[id], f = VFX[id] ?? (L.who === "N" || L.who === "I" ? DRY : ROOM), o = pcm(`${OUT}/vo/${id}.wav`, `${f},apad=pad_dur=0.2`), b = pcm(`${OUT}/vo/${id}.wav`, `${f},${BAND},apad=pad_dur=0.2`), kw = pcm(`${OUT}/vo/${id}.wav`, `${f},highpass=f=60,highshelf=f=1500:g=4,apad=pad_dur=0.2`), n = Math.round((L.voEnd - L.at) * SR);
   const lev = (y) => { let mx = 0; const fr = []; for (let i = 0; i + 882 < n; i += 882) { let s = 0; for (let k = 0; k < 882; k++) s += y[i + k] ** 2; fr.push(s / 882); mx = Math.max(mx, s / 882); } const act = fr.filter((v) => v > mx * 0.003); return 10 * Math.log10(act.reduce((s, v) => s + v, 0) / act.length); };     // the spoken parts, pauses left out
   const g = lin((LINE_DB[id] ?? 0) + 0.35 * (VOICE_BAND - lev(b)) + 0.65 * (VOICE_K - lev(kw)));     // as loud as its neighbours to the ear (K-weighted), with a share for the word band
   V[id] = { at: L.at, end: L.voEnd, g, o: o.map((v) => v * g), b: b.map((v) => v * g) }; put(voice, V[id].o, L.at); put(voiceBand, V[id].b, L.at);

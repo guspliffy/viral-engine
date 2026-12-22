@@ -18,7 +18,7 @@ export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 // captions break where a sentence or a thought ends, never inside one (typed by hand)
-const BREAK = { L04: "Inga, my love.|Have you seen my skin?", L06: "Mom was a selkie.|Without that skin,|she could never go home.", L07: "Every night, the seals|came to get her.|But they were looking at me.", L10: "So I kept quiet.|And without the sea,|Mom began to crack.", L21: "But if she forgot me,|why did Dad nail the window shut?" };
+const BREAK = { L04: "Inga, my love.|Have you seen my skin?", L06: "Mom was a selkie.|Without that skin,|she could never go home.", L07: "Every night, the seals|came to get her.|But they were looking at Inga.", L10: "So Inga kept quiet.|And without the sea,|Mom began to crack.", L21: "But if Mom forgot her,|why did Dad nail the window shut?" };
 const capText = (text) => { const hand = Object.values(BREAK).find((b) => b.replaceAll("|", " ") === text); if (hand) return hand; const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
@@ -64,7 +64,7 @@ const BLACK_AT = 1e9;
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
 const CAPY = Object.fromEntries(TIM.shots.map((s) => [s.shot, s.capY]));   // the caption centre per shot, from make-timing.py
-const KEY = /skin|mom|selkie|seals|me\.|forgets|forget|crack|three|hundred|air|learn|window|pulled|eyes|nail|dripped|came|back|dad|place|deep|one|two/i;
+const KEY = /skin|mom|selkie|seals|inga\.|forgets|forget|crack|three|hundred|air|learn|window|pulled|eyes|nail|dripped|came|back|dad|place|deep|one|two/i;
 const OPT = { key: KEY, keyColor: "#8fe0ff", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 330 };
 const optAt = (n, t = 0) => (n === 4 && t >= INNER[4] - 1e-6 ? { ...OPT, y: 1680 } : CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
