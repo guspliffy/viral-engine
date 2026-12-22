@@ -20,7 +20,7 @@
 //     DRAW Hana: b.back, head.back, b.front, neckOf(b.at.neckRoot, head.at.neckTop, k, { who: "hana", stage }), scarf (neck: b.at.neck), head.front, b.hands      head = hanaHead({ ...b.at.headAt, stage, expr, look, t })
 //     at = { headAt: { x, y, k, yaw, pitch, roll }, neck (for scarf()), neckRoot, shoulderL/R, elbowL/R, wristL/R, handL/R (L = near), belt, beltAng, beltW, sheet, x (crawl: where she is now), clipY }
 //     crawl   plants: [t, ...] rel. to your t (even = near elbow, odd = far; every plant = one "teke"), step hh per plant (1.15 / .8). x = where the first near elbow lands; she moves by herself: at.x. Heavy: 0.4-0.6 s apart; hunting: 7 a second, silhouettes only. crawlAt(t, plants) = the numbers
-//     climb   u 0..1 (elbow, elbow, chest .45, belt .7, sheet), edge = y of the FAR table edge, forward hh she comes nearer. While she is behind the table: above(svg, b.at.clipY) round head, neck and scarf
+//     climb   u 0..1 (elbow, elbow, chest .45, belt .7, sheet), edge = y of the FAR table edge, forward hh she comes nearer, rise 1..0 how deep head + shoulders start behind the edge (1 = hidden). While she is behind the table: above(svg, b.at.clipY) round head, neck and scarf
 //     side    far arm round Mika lies in b.back (Mika after it). Ankle: near: { hand: false, wr } + grip({ ...ankle }, { who: "hana", stage: 3, wrist: b.at.wristL }); order in tt-half-proof.mjs VIEW.wall
 // --- THE SHEET. Never a skirt, never a leg: straight edges, eyelets, squares, bare floor
 //   sheet(state, st) -> { svg, at: { end, corner, eyelets } }      st.from = the belt's middle [x, y], k, w (half width hh), t
@@ -158,7 +158,7 @@ export function halfBody(who, pose, st) {
   if (st.spine) P.spine = st.spine.map((p) => [...p]); if (st.w) P.w = st.w;
   P.spine = P.spine.map((p, i) => { const q = rot(p, ch[i].ang * [1, .8, .5, .2, 0][i]); return [q[0], q[1] - br * (3 - i) * .4]; }); for (const a of [P.n, P.f]) { const q = rot(a[0], ch[0].ang); a[0] = [q[0], q[1] - br]; } P.head = rot(P.head, ch[0].ang * 1.15);
   // climb: she comes up over the edge: elbow, chest, belt, sheet
-  let cu = null, clipY = null; if (pose === "climb") { cu = clamp(st.u ?? 1); const rise = 1 - sm(cu / .45), fwd = sm((cu - .4) / .6); for (const p of [...P.spine, P.head, P.n[0], P.f[0]]) p[1] += rise * 1.25; P.n[1][1] += (1 - sm(cu / .24)) * 1.1; P.n[2][1] += (1 - sm(cu / .22)) * .8; P.f[1][1] += (1 - sm((cu - .14) / .24)) * 1.1; P.f[2][1] += (1 - sm((cu - .1) / .22)) * .8; ox = 0; }
+  let cu = null, clipY = null; if (pose === "climb") { cu = clamp(st.u ?? 1); const rise = (1 - sm(cu / .45)) * (st.rise ?? 1), fwd = sm((cu - .4) / .6); for (const p of [...P.spine, P.head, P.n[0], P.f[0]]) p[1] += rise * 1.25; P.n[1][1] += (1 - sm(cu / .24)) * 1.1; P.n[2][1] += (1 - sm(cu / .22)) * .8; P.f[1][1] += (1 - sm((cu - .14) / .24)) * 1.1; P.f[2][1] += (1 - sm((cu - .1) / .22)) * .8; ox = 0; }
   const X = st.x + ox * k * sg, Y = st.y + (cu !== null ? sm((cu - .4) / .6) * (st.forward ?? .5) * k : 0), S = (p) => [X + p[0] * k * sg, Y + p[1] * k], A3 = (a) => a.slice(0, 3).map(S);
   const at0 = trunkMap(P, k, S, sg), B = [], F = [], HN = [];
   const armN = A3(P.n), armF = A3(P.f), own = st.owner ?? who, ang = (h) => (sg > 0 ? h[1] : 180 - h[1]), hs = (h) => h[2] * sg;
