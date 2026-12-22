@@ -27,52 +27,76 @@
  },
  "lines": [
   [
-   "L101",
-   "K",
-   "Dad gets taller every night.",
-   "uneasy, matter of fact"
+   "L107",
+   "B",
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L201",
-   "K",
-   "Dad gets taller every night.",
-   "uneasy, matter of fact"
+   "L207",
+   "B",
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L301",
-   "K",
-   "Dad gets taller every night.",
-   "uneasy, matter of fact"
+   "L307",
+   "B",
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L401",
-   "K",
-   "Dad gets taller every night.",
-   "uneasy, matter of fact"
+   "L407",
+   "B",
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L111",
-   "K",
-   "Dad? Where did you get it?",
-   "careful, hungry, afraid of the answer"
+   "L131",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
   ],
   [
-   "L211",
-   "K",
-   "Dad? Where did you get it?",
-   "careful, hungry, afraid of the answer"
+   "L231",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
   ],
   [
-   "L127",
-   "K",
-   "Yes, you are.",
-   "loving, firm, crying"
+   "L331",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
   ],
   [
-   "L227",
-   "K",
-   "Yes, you are.",
-   "loving, firm, crying"
+   "L431",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
+  ],
+  [
+   "L133",
+   "B",
+   "None. We used them all.",
+   "innocent, plain"
+  ],
+  [
+   "L233",
+   "B",
+   "None. We used them all.",
+   "innocent, plain"
+  ],
+  [
+   "L333",
+   "B",
+   "None. We used them all.",
+   "innocent, plain"
+  ],
+  [
+   "L433",
+   "B",
+   "None. We used them all.",
+   "innocent, plain"
   ]
  ]
 }
