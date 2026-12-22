@@ -23,7 +23,7 @@ export function leaf(o, t = 0, wind = 0.3, shake = 0) {
   const at = (s) => { const v = clamp(s) * N, i = Math.min(N - 1, Math.floor(v)), r = v - i; return [lerp(C[i][0], C[i + 1][0], r), lerp(C[i][1], C[i + 1][1], r), lerp(A[i], A[i + 1], r)]; };
   const pw = (s) => { const q = clamp((s - stem) / (1 - stem)); return W * Math.sin(Math.PI * q ** 0.72) ** 0.62; };
   const edge = (s, g, k = 1) => { const [px, py, a] = at(s), w = pw(s) * k, fw = w * 0.42; return [px - Math.sin(a) * g * w + Math.cos(a) * fw, py + Math.cos(a) * g * w + Math.sin(a) * fw]; };
-  const top = Math.cos(A[8]) >= 0 ? -1 : 1, nc = o.cuts ?? 4, cols = o.black ? [mix(M.leafD, M.ink, 0.62), mix(M.leafD, M.ink, 0.8), mix(M.leafD, M.ink, 0.35)] : [mix(M.leaf, M.leafD, dark), mix(M.leafD, M.palm, dark * 0.5), mix(M.leafL, M.leaf, dark)];
+  const top = Math.cos(A[8]) >= 0 ? -1 : 1, nc = o.cuts ?? 4, cols = o.black ? [mix(M.leafD, M.ink, 0.48), mix(M.leafD, M.ink, 0.72), mix(M.leafD, M.ink, 0.2)] : [mix(M.leaf, M.leafD, dark), mix(M.leafD, M.palm, dark * 0.5), mix(M.leafL, M.leaf, dark)];
   let s = "", inkD = "", veins = "", lit = "";
   for (const g of [-top, top]) {
     const cs = []; for (let i = 0; i < nc; i++) cs.push(stem + (1 - stem) * clamp(0.16 + (i + 0.5 + J(seed * 3 + i * 7 + g, 0.36)) / nc * 0.8, 0.12, 0.93));
