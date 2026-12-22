@@ -10,7 +10,7 @@
 //      { ring: true, grip: [x, y] centre of what he holds, r (px, free radius), u 0 open .. 1 closed, ang (deg from palm to centre), wristAng (deg from palm to wrist), flat (.4 = how far we look onto the ring) } = the arm ends in the ring
 //   POSES         faces   x, y = ...                 g   notes
 //   kneelTable    left    base of the neck           1   key-I1: TABLE { x: 742, y: 688, k: 400, beamY: 140 } puts the face at (560, 868). beamY = beam underside: the back lies on it. sink 0..1. near = hand on the table (rest: beside the bowl).
-//                                                        The hand lies ON the table, the body stands behind it: draw the body before the table, then b2 = dadBody(same st, near: { ...near, top: true }).hands after it.
+//                                                        The hand lies ON the table, the body stands behind it: draw the body before the table, then b.overTable (the same bare forearm + hand, cut below the cuff) after it.
 //   measure       left    base of the neck           1   4A: near = the knife hand: grip = on her crown (the arm goes up over his own head and down). beamY. Whole figure down to the floor at y + 3.55 k
 //   lean          left    base of the neck           1   5, 14: his head low beside hers; near = { ring: true, grip, r, ang, wristAng }
 //   lookBack      left    base of the neck           1   6B: same body, the head has turned to us
@@ -239,7 +239,7 @@ function arm(R, o) {
   }
   // split: the sleeve stays behind the body, only its last bit is drawn again over the forearm (a hand that reaches in front of everything)
   let split = ""; if (o.split) { const c = WL.uid("k"), p = [eEx[0] - dir[0] * o.split * k, eEx[1] - dir[1] * o.split * k], q = 0.42 * k; split = `<clipPath id="${c}"><path d="${poly([[p[0] - dir[1] * q, p[1] + dir[0] * q], [p[0] - dir[1] * q + dir[0] * 2 * q, p[1] + dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q + dir[0] * 2 * q, p[1] - dir[0] * q + dir[1] * 2 * q], [p[0] + dir[1] * q, p[1] - dir[0] * q]])}"/></clipPath><g clip-path="url(#${c})">${sl.replace(/(id="|href="#|url\(#)(we[a-z]?\d+)/g, "$1$2v")}</g>`; }
-  return { split, sleeve: sl, hand, under, svg: hand + sl, at: { ...H.at, elbow: El, shoulder: S, wrist: W } };
+  return { split, sleeve: sl, hand, under, svg: hand + sl, at: { ...H.at, elbow: El, shoulder: S, wrist: W, cuff: eEx } };
 }
 // ================= THE BODIES =================
 // anatomical left carries the patch; a mirrored drawing swaps the sides
@@ -303,7 +303,8 @@ function bent(pose, st) {
   const y = layers(R, near, far, { back: nk, front: body });
   const H = headAt(R, [560, 868], ...hr);
   if (near && !near.top) y.front += sN; else y.front = y.front + sN;
-  return { ...y, at: outAt(R, H, near, far, { neck: T(N), chest: T([800, 820]), lap: T([950, 1500]), backTop: T([1140, 152]), floor: T([1000, F]) }) };
+  let overTable = ""; if (near && near.at.wrist[1] > near.at.cuff[1] + 0.4 * R.k) { const c = WL.uid("t"); overTable = `<clipPath id="${c}"><rect x="-900" y="${f1(near.at.cuff[1] + 0.3 * R.k)}" width="2900" height="3000"/></clipPath><g clip-path="url(#${c})">${near.hand}</g>`; }
+  return { ...y, overTable, at: outAt(R, H, near, far, { neck: T(N), chest: T([800, 820]), lap: T([950, 1500]), backTop: T([1140, 152]), floor: T([1000, F]) }) };
 }
 
 // ---------- 2. on his elbows (key-I3, U 280). org = the head centre where his cheek comes to rest; key pose = u 1
