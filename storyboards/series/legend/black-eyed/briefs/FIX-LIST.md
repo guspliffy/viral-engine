@@ -1,0 +1,31 @@
+# Fix list for the ONE fix pass (from the strips; director)
+- 4: girl's palm + frost lies on the boy's coat, must be on the door leaf; June's arms hang behind her: palms on the leaf in 4 and 6.
+- 5A: both outside children slide off the right edge from ~12.1: camera must keep all four. 5B: Sam's arm across the chest / wave odd; breath over his mouth.
+- 6: "shoulders down" skipped; snow dust circles too large (also 3C).
+- 7: the girl outside must be seen through the panes. 8: Sam turns to June; expressions beyond fear.
+- 9: June's arm round Sam: elbow at head height; heads clamped; NECK_POP sam 18.62-18.70.
+- 10: June bottom left reads as a yellow lump (arm over her own head): one clear readable head + shoulder; no breath over the back of her hair.
+- 11: breath sits at June's collar, must start at the mouth. 12: Sam's arm up behind June's head; breath on the back of June's hair: remove.
+- 13 is ~1000 KB a frame (rule 700). 14A: the lying girl is cut by the window bars and cropped: she must read as a girl in the pane. 15: at the end the girl is half out of frame at the right: camera must keep her whole (cut 60-80 px less pan).
+- 35: the big yellow chain hangs in the air at the left: chain not drawn here. Sam's arm lies like a strap over his back: his arm goes DOWN AND OUT to the boy's hand; the tail (three spikes) must show, clear of the boy's coat.
+- 36 BLOCKING (the payoff): the two joined hands are never seen: June's arm on the girl's side ends behind the girl, her other hand hangs empty. The girl's small white hand IN June's must be visible, in front of the blanket, between the two, from ~96.6 on (key I9). June's eyes stop three times (blanket 96.6, hand 97.1, face 97.8); no smile after 96.1; at the end the girl's face clear and pale (dim 0), not blue; frost climbs June's fingers from 98.6; June's held hand is the WHITE one.
+- 32/33 BLOCKING: Sam's fingers and the white hand read as loose hands floating in FRONT of the slats out of the green coat. They are OUTSIDE: only four small finger tips curl over the edge of one slat (rest hidden behind the slats); then a big pale hand comes behind the same gap, seen in stripes between the slats, closes over them and draws them away. Free of the coat, in the lit part.
+- 32: June's own hand must lie OVER her mouth, not beside her cheek.
+- 34: the one cloud covers half her face for a second: it leaves the mouth to the right under the nose, never over an eye, softer (opacity ~.75), and then hangs alone where a second one should be.
+- 30 BLOCKING: the shadow outside is a box with a ball on it. It must be a believable small child in silhouette: messy hair outline, thin neck, narrow shoulders, two arms, one hand feeling along the slats, head turning as he calls; it steps, not slides. Chain hanging in the air: not drawn (also 35).
+- 31 BLOCKING: June slides out of the left edge: she stays large and whole-faced (head centre x 400-520) to the cut; eyes OPEN from "It even sounds", doubt: brows up in the middle, eyes to the slats, then to the shape; her hand really over the mouth, sinks to the chin to speak (29, 31).
+- 29: the small hand in hers is a grey mitten: four fingers and a thumb must read, pale-dim, still no clue.
+- 28A BLOCKING: June's arm lies across Sam's face and the two hands are not reaching for each other. It must read in one second: June at the left, already leaning away toward the camera, her WHITE hand stretched back to the right; Sam at the right, a step behind, whole face free, reaching with a straight arm; the two open hands nearly touch in the middle (gap 60 px+), then black. Sam really steps (2 steps).
+- 27, 28, 30, 35: the loose door chain hangs huge in the air at the left: shared helper (BD.door chain "off" with the leaf wide open).
+- chain length: FIXED in the lib (legend-bek-door.mjs, loose chain keeps its length).
+- 27 BLOCKING: June's shielding arm runs across her own BACK: from behind, the arm she holds in front of Sam is on the far side: drawn BEFORE her body and before Sam (only the hand shows past Sam). Breath lies on the backs of their heads: beside the head, behind it.
+- 35 BLOCKING: Sam's arm runs across his back: it is the wrong shoulder: the arm on the boy's side hangs from the near shoulder straight to the boy's hand.
+- 16: head bowed 67 deg on the door is too much (bring to ~40, forehead still on the wood); june.R elbow pops 181 px at 39.48; Sam at the lower left is a sliver: show him whole-faced (cx) or not at all. 18b fine.
+- 25 BLOCKING: nobody holds the receiver and it covers June's cheek; her face is cut by the left edge in 25B. Her fist holds it at the handle, behind the profile line (eye, cheek, tear, mouth free); 25B: camera so that June's face, Sam's arm and the boy's smile are all three in frame. Do the "Yes!" burst (head up 5 deg) and Sam's face falling at 65.53.
+- 26 BLOCKING: the cord hangs out of the bottom in a bunched stick and a second one runs behind: ONE cord, from the mouthpiece end in a loose curve up out of the frame. The shadows on the door are gravestones: use K.sil of the real June and Sam.
+- 30: same: K.sil of a real child drawing.
+- 26 cord: the cord leaves the handset at its mouthpiece end; hanging free that end points UP: rot + 180 (BP.handset port), cordTo [300, -60], cordLen = distance in cm x 1.04, so one nearly straight cord with a small swing, nothing below the receiver.
+- 20A/20B: the girl's sleeve in June's hand looks like a purple sock on June's hip: the girl's shoulder and arm must be seen coming from the right, or the camera goes 60 px right. June's elbow sticks out like a handle: lower it.
+- 20 (51.7-52.7) BLOCKING: June floats lying in the air: she falls onto her seat (low, knees up, hands behind), slides back on the floor, one foot kicks the door shut; Sam pulls at her shoulders, on his own feet.
+- 21 BLOCKING: from 52.7 to 54.3 her white hand floats on her chest with no arm: she holds the white hand up in front of her with the other hand round its wrist, both forearms seen; camera so that her whole head is in frame from the start (she is cut by the right edge).
+- 22-24: fine. 24: June's face half out at the left: keep her profile + receiver in frame until Sam turns.

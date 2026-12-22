@@ -33,12 +33,13 @@
 //     (neck axis toward the feet: computed, `dir` is not used); wide = [ridge, mattress side] half-width factors (default [1, 0.5]); quilt.a alone derives the shade.
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
-import { drawStock } from "./stock.mjs";
+import { drawStock, headScaled } from "./stock.mjs";
 import { FINE, seatOf } from "./draw.mjs";
 import { fineOf } from "./fine.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
   faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
 import { logHead, logArm, logHand } from "../../limbs.mjs";
+import { braidTube, braidSwing } from "./child.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -50,6 +51,56 @@ const inPoly = (p, q) => { let c = false; for (let i = 0, j = q.length - 1; i < 
 const lowEdge = (q, x) => { let y = null; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const yy = a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); if (y == null || yy > y) y = yy; } } return y; };
 
 // run the figure's solve again for geometry only; its log entries are cut off
+
+// ------------------------------------------------------------------------------------------------ Black-Eyed children (K1, 21 Dec 2026): June's braid, Sam's tail
+// braidFront: child hair "sideBraid" (preset girl-june). In front / 3/4 / profile views (head |yaw| <= 100, not the back) ONE thick braid (5 lobes, V strands, a coral tie, key tie) hangs
+// over the NEAR shoulder onto the chest, to 1.0 hh below the neck, 0.21 -> 0.13 wide; the hair slot's behind-the-torso braid is dropped in those views (drawLayered hands the figure a
+// person whose def.hair drops hair.back); from behind it hangs down the back from the nape (hair slot). Near shoulder = screen LEFT in front and for yaw > 0, screen right for yaw < -4.
+// pose.plait (deg) swings it. Arms and head mask it. Draws from k 25.
+const braidShown = (F) => !F.back && Math.abs(F.yaw) <= 100;
+const BRAID_ROWS = [[-0.12, 0.2, 0.05], [0.05, 0.28, 0.1], [0.3, 0.32, 0.14], [0.6, 0.33, 0.17], [0.82, 0.32, 0.17], [1.0, 0.3, 0.15]];   // [depth below the neck, lateral hh, forward hh]
+function braidFront(person, G, c) {
+  const { R, k, pose } = G; if (k < 25) return "";
+  const F = headOf(person, G); if (!braidShown(F)) return "";
+  const P = person.fig.P, B = bodyFrame(R, k, P), sd = F.yaw < -4 ? 1 : -1, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), sw = braidSwing({ R, pose }, k), N = 10, ctr = [];
+  let along = 0, prev = null;
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * (BRAID_ROWS.length - 1), j = Math.min(BRAID_ROWS.length - 2, Math.floor(t)), u = t - j, a = BRAID_ROWS[j], b = BRAID_ROWS[j + 1];
+    const q = B.at(lerp(a[0], b[0], u), sd * lerp(a[1], b[1], u) * cY + lerp(a[2], b[2], u) * sY);
+    if (prev) along += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q;
+    ctr.push([q[0] + Math.sin(sw * Math.pow(i / N, 1.3)) * along, q[1]]);
+  }
+  const g = braidTube(ctr, c, k).s, [mk, mid] = maskOf(armHoles(R, k, P, Math.abs(sY) < 0.3, 0.12) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${g}</g>`;
+}
+const withoutBackBraid = (person) => ({ ...person, def: { ...person.def, hair: (F, c, ctx) => { const h = person.def.hair(F, c, ctx); return braidShown(F) ? { ...h, back: "" } : h; } } });
+// dinoTail: Sam's stuffed tail (person boy-sam): 0.55 hh long, green (key top) with a shade side, 3 orange spikes (key dino) on the top edge, 2 seams, a curl up at the tip. It is sewn to the
+// suit's lower back (torso frame: moves with trunk, kneel, sit), points back, sags a little and curls up; from behind it is end-on (a green blob over the seat with 3 orange spikes above it
+// and the tip curling to one side). It sways: pose.lag (hh, sideways at the tip), else 0.16 x run x stride. BEHIND the body in front / 3/4 / profile views (BACK_LAYERS), over it from behind.
+// Draws from k 25 (shapes only below k 60).
+const TAIL = { d: 1.45, z: -0.3, off: [[0, 0], [0.15, 0.06], [0.3, 0.12], [0.42, 0.14], [0.47, 0.1]], w: [0.27, 0.25, 0.21, 0.17, 0.12], curl: 0.26 };   // [back hh, down hh]
+function tailGeo(person, G) {
+  const b = bodyBits(person, G), { B, cY, sY, R, k } = b, pose = G.pose, Pp = R.P ?? {}, run = pose.cloth?.run ?? 0, stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0;
+  const lag = pose.lag ?? 0.16 * run * stride, pts = TAIL.off.map(([bk, dn], i) => { const t = i / 4, X = TAIL.curl * Math.pow(t, 1.5) + lag * Math.pow(t, 1.5), Z = TAIL.z - bk, d = TAIL.d + dn - (run > 0 ? 0.05 * run * t : 0); return { d, X, Z, p: B.at(d, X * cY + Z * sY) }; });
+  return { b, pts, at3: (d, X, Z) => B.at(d, X * cY + Z * sY) };
+}
+function tailSvg(person, G, c) {
+  const { b, pts, at3 } = tailGeo(person, G), k = b.k; if (k < 25) return "";
+  const ctr = pts.map((q) => q.p), W = TAIL.w.map((w) => w * k);
+  let s = tube(ctr, W, c.top, c.topS, k);
+  if (k >= 60) for (const i of [1.5, 2.5]) {   // seams across the tail
+    const t = Math.floor(i), u = i - t, a = pts[t].p, e = pts[t + 1].p, m = [lerp(a[0], e[0], u), lerp(a[1], e[1], u)], dx = e[0] - a[0], dy = e[1] - a[1], l = Math.hypot(dx, dy) || 1, w = lerp(W[t], W[t + 1], u) * 0.42;
+    s += line([[m[0] - dy / l * w, m[1] + dx / l * w], [m[0] + dy / l * w, m[1] - dx / l * w]], c.topS, lineW(k) * 1.1);
+  }
+  for (const i of [1, 2, 3]) {   // three orange spikes on the top edge (toward the head along the torso axis), points in 3D so they turn with the tail
+    const q = pts[i], top = at3(q.d - TAIL.w[i] * 0.42, q.X, q.Z), tip = at3(q.d - TAIL.w[i] * 0.42 - 0.18, q.X, q.Z), dx = tip[0] - top[0], dy = tip[1] - top[1], l = Math.hypot(dx, dy) || 1, bw = 0.06 * k;
+    const sp = [[top[0] - dy / l * bw, top[1] + dx / l * bw], tip, [top[0] + dy / l * bw, top[1] - dx / l * bw]];
+    s += `<path d="M${n(sp[0][0])},${n(sp[0][1])} L${n(sp[1][0])},${n(sp[1][1])} L${n(sp[2][0])},${n(sp[2][1])} Z" fill="${c.dino}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.022 * k))}" stroke-linejoin="round"/>`;
+  }
+  return s;
+}
+function dinoTailOver(person, G, c) { const { R } = G; return Math.cos((R.Y ?? 0) * D2R) < -0.1 ? tailSvg(person, G, c) : ""; }
+function dinoTailUnder(person, G, c) { const { R } = G; return Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : tailSvg(person, G, c); }
 function geometry(person, pose0, at) {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
   const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined, ...(FINE.on ? { soft: true } : {}) }, pose = def.pose ? def.pose(pose0, at2) : pose0;
@@ -157,7 +208,7 @@ function spikes(F, c, k) {
   }
   return s;
 }
-const headOf = (person, G) => headFrame(G.R, G.k, person.def.heads[person.id.head]);
+const headOf = (person, G) => headFrame(...headScaled(person, G.R, G.k), person.def.heads[person.id.head]);   // headScale: Black-Eyed K1, opt-in (stock.mjs)
 function frecklesLayer(person, G) {
   const { k, pose } = G; if (k < 100) return "";
   const F = headOf(person, G), ex = exprOf(pose);
@@ -793,11 +844,11 @@ function colours(person, map = {}) {
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
 const under = (p) => { const a = Math.atan2(p[1], p[0]); return a < -Math.PI / 2 ? a + 2 * Math.PI : a; };   // angle round the head from the right ear under the chin to the left ear, no jump at the left ear
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui, braidFront, dinoTail: dinoTailOver };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui", "braidFront", "dinoTail"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui"];   // Painted Skin layers have their own k gates
-export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui", "braidFront", "dinoTail"];   // Painted Skin layers have their own k gates
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder, dinoTail: dinoTailUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   if (person.fine == null) return drawLayered0(person, pose, at, o);
@@ -809,7 +860,7 @@ function drawLayered0(person, pose, at, o) {
   if (!want.length) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
   const layer = want.map((name) => LAYERS[name](person, G, c)).join(""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
-  const who = want.includes("plaitFront") ? withoutBackPlait(person) : person;
+  const who = want.includes("plaitFront") ? withoutBackPlait(person) : want.includes("braidFront") ? withoutBackBraid(person) : person;
   return drawStock(who, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });
 }
 

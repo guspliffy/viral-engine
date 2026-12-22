@@ -43,7 +43,7 @@ export function makeStock(kind, identity = {}) {
   }
   const owner = identity.owner ?? kind;
   return { kind, owner, def, id, colours: { ...def.colours, ...def.palettes[id.palette], ...(def.faceCol?.[id.face] ?? {}), ...(identity.colours ?? {}) },
-    fig: folkFigure({ owner, prop: { ...def.prop } }) };
+    fig: folkFigure({ owner, prop: { ...def.prop } }), ...(identity.headScale ? { headScale: identity.headScale } : {}) };   // headScale (Black-Eyed K1, opt-in): the head drawn at that x of the stock head (June 0.96 = 5.2 heads, Sam 1.087 = 4.6 heads); absent = 1, every older person unchanged
 }
 
 const lastOf = (L, owner) => { if (!Array.isArray(L)) return null; for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === owner) return L[i]; return null; };
@@ -89,6 +89,9 @@ function foldArm(ctx, S, spec) {
 
 // one arm: sleeve (cloth, constant width x1.12, to 85 % of the forearm, cuff 0.07 in shade), skin forearm end, mitten; ink first
 function armSvg(ctx, S, fit) {
+  // opt-in: person.id.handSkin or pose.handSkin = { L | R: "#hex" } = another skin colour for that hand and forearm only (Black-Eyed: June's frozen left hand)
+  const hsk = ctx.pose.handSkin?.[S] ?? ctx.id?.handSkin?.[S];
+  if (hsk) ctx = { ...ctx, c: { ...ctx.c, skin: hsk, skinS: shadeOf(hsk) } };
   const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
@@ -96,8 +99,15 @@ function armSvg(ctx, S, fit) {
   let aim = null, hs = P.hand * k;
   if (!folded && pose.hands?.[S]?.aim) { const v = pose.hands[S].aim, Y = R.Y * D2R, q = [v[0] * Math.cos(Y) + v[2] * Math.sin(Y), -v[1]], l = Math.hypot(...v) || 1, m2 = Math.hypot(q[0], q[1]) / l; aim = Math.atan2(q[1], q[0]); hs *= 0.62 + 0.38 * Math.min(1, m2 * 1.15); if (m2 < 0.12) aim = null; }
   const m = mitten(el, wr, hs, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : aim);
-  if (FINE.on) return armFine(ctx, S, fit, ctx.farArm === S, { m, pose: hp, thumb: folded ? sgn(wr[0] - R.torso.neck[0]) || 1 : ts, dir: folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : aim, size: hs, none: ctx.noHand === S, cap: ctx.capArm === S, deep: pose.hands?.[S]?.deep === true,
+  if (FINE.on) {
+    const arm = armFine(ctx, S, fit, ctx.farArm === S, { m, pose: hp, thumb: folded ? sgn(wr[0] - R.torso.neck[0]) || 1 : ts, dir: folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : aim, size: hs, none: ctx.noHand === S, cap: ctx.capArm === S, deep: pose.hands?.[S]?.deep === true,
     near: !folded && pose.hands?.[S]?.deep === true && R.P["wrist" + S][2] > R.P["elbow" + S][2] && Math.hypot(wr[0] - el[0], wr[1] - el[1]) < 0.62 * P.fa * k }) + (ctx.noHand === S ? "" : ctx.cuffs?.[S] ?? "");
+    const dz = fit.sleeve?.deco; if (!dz) return arm;
+    // Black-Eyed K1 (opt-in sleeve.deco): the sleeve's pattern drawn over the fine arm, clipped to the sleeve axis (the shoulder moved like armFine moves it), a little inside its outline
+    const nk = P2(R.torso.neck), pv = P2(R.torso.pelvis), as0 = Math.abs(Math.sin((R.Y ?? 0) * D2R)), av = [pv[0] - nk[0], pv[1] - nk[1]], al = Math.hypot(av[0], av[1]) || 1;
+    const shF = [sh[0] + (nk[0] - sh[0]) * 0.13 * (1 - as0) + av[0] / al * 0.09 * k, sh[1] + av[1] / al * 0.09 * k], seF = lerp2(el, wr, fit.sleeve.to ?? 0.85);
+    return arm + dz({ S, sh: shF, el, se: seF, wr, aw, k, c, d: smoothD(tubeOutline([shF, el, seF], [aw * 1.3, aw * 1.3, aw * 1.1]), true, 0.2), ctx, far: ctx.farArm === S });
+  }
   const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
   const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
   // soft sleeve (Hand of Glory Fable check 8; ONLY the light nightshirt palettes linen (man) and cream (child), or fit.sleeve.soft): the top is capped
@@ -142,7 +152,7 @@ function armSvg(ctx, S, fit) {
   if (idxD) s += `<path d="${idxD}" fill="${c.skin}"/>`;
   s += shape(handD, m.pts, c.skin, c.skinS, k, { ink: false, band: 0.35 }) + line(m.crease, c.skinS, lineW(k));
   s += cg;
-  for (const t of [fore, sleeve]) if (t) s += (t === sleeve ? eg : "") + `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade) + (t === sleeve ? band + ee : "");
+  for (const t of [fore, sleeve]) if (t) s += (t === sleeve ? eg : "") + `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade) + (t === sleeve ? (sl.deco ? sl.deco({ S, sh, el, se, wr, aw, k, c, d: od(sleeve), ctx }) : "") + band + ee : "");   // sl.deco (Black-Eyed K1, opt-in): pattern drawn in the sleeve, clipped by the caller to d
   if (sleeve) {
     const cu = lerp2(el, wr, to - 0.07 / P.fa);
     if (!soft) s += `<path d="${smoothD(tubeOutline([cu, se], [aw * 1.1, aw * 1.1]), true, 0.2)}" fill="${c[sl.shade]}"/>`;
@@ -174,6 +184,7 @@ function legSvg(ctx, S, fit, foot) {
     if (fit.boots) { const bt = lerp2(kn, an, 1 - fit.boots), d = [an[0] - kn[0], an[1] - kn[1]], m = Math.hypot(d[0], d[1]) || 1; s += line([[bt[0] - d[1] / m * lw * 0.34, bt[1] + d[0] / m * lw * 0.34], [bt[0] + d[1] / m * lw * 0.34, bt[1] - d[0] / m * lw * 0.34]], c.shoeS, lineW(k) * 1.4); }
     if (fit.ticks && tr && k >= 70) s += tick(hp, kn, an, lw * 0.83, c[fit.legShade ?? "botS"], k);
   }
+  if (fit.legDeco) s += fit.legDeco(S, { hp, kn, an, lw, k, c, ctx });   // Black-Eyed K1 (opt-in): the outfit's own leg detail (jeans seam + cuff + socks, pyjama legs); absent = nothing
   if (foot) {
     s += shape(smoothD(foot.outline, true, 0.3), foot.outline, c.shoe, c.shoeS, k, { band: 0.35 });
     const he = R.P["heel" + S], to = R.P["toe" + S], ba = R.P["ball" + S];
@@ -185,6 +196,13 @@ function legSvg(ctx, S, fit, foot) {
 
 // Several people on one svg: call resetIds() ONCE per sheet / frame before the first drawStock (clip ids are counted per sheet; a reset
 // between figures makes ids collide and irises / hair crescents vanish). drawStock itself never resets.
+// person.headScale (Black-Eyed K1, opt-in; absent = 1): the head drawn at that x of the stock head, the CHIN staying where it was (the head grows upward, the neck keeps its length).
+// Returns [R, k] for headFrame: R with the head centre moved along its own axis, k the head's own px per head height.
+export function headScaled(person, R, k) {
+  const hs = person.headScale ?? 1; if (hs === 1) return [R, k];
+  const sh = person.def.heads[person.id.head], c = sh.chin / (1.05 + sh.chin), tl = (R.head.tilt ?? 0) * D2R, d = (hs - 1) * c * k;
+  return [{ ...R, head: { ...R.head, x: R.head.x + d * Math.sin(tl), y: R.head.y - d * Math.cos(tl) } }, k * hs];
+}
 export function drawStock(person, pose0 = {}, at = {}, o = {}) {
   const keep = FINE.on;
   if (person.fine != null) FINE.on = fineOf(person.fine);   // the fine finish (fine.mjs) for this figure; false switches it off inside fineArt
@@ -195,7 +213,7 @@ function drawStock0(person, pose0, at, o) {
   const def = person.def, k = at.k ?? 100, at2 = FINE.on ? { ...at, k, soft: true } : { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
   const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
-  const sp = def.faceSpec(id), F = headFrame(R, k, def.heads[id.head]), B = bodyFrame(seatOf(R, pose, at), k, P), e = exprOf(pose), fold = pose.fold ?? {};
+  const sp = def.faceSpec(id), F = headFrame(...headScaled(person, R, k), def.heads[id.head]), B = bodyFrame(seatOf(R, pose, at), k, P), e = exprOf(pose), fold = pose.fold ?? {};
   const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp, fineKind: FINE.on ? person.kind : null };
   for (const S of ["L", "R"]) if (fold[S]) foldArm(ctx, S, fold[S]);
   // cuffs of a deep arm travel with that arm (an outfit puts them in ctx.cuffs), so a sleeve end never lies on the back of a runner seen from behind
@@ -247,7 +265,7 @@ function drawStock0(person, pose0, at, o) {
   if (bare) for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S)); else if (lap) svg += lapSvg(R, k, B, P);
   // head
   const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
-  logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
+  logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: F.k, headW: def.heads[id.head].w * F.k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
   svg += shape(hd, hs, c.skin, null, k) + (FINE.on ? headFine(F, hd, hs, c) : "") + earSvg(F, c, sp.earFrom ?? 0.3);
   if (hair.cap && !F.back) { const cid = uid("h"); svg += `<clipPath id="${cid}"><path d="${hd}"/></clipPath><path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" transform="translate(0,${n(0.06 * k)})" fill="${c.skinS}" clip-path="url(#${cid})"/>`; }
   if (!F.back) { const fb = (FINE.on ? faceFine : faceSvg)(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth, nose: c.nose, blush: c.blush }, e, ctx); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
