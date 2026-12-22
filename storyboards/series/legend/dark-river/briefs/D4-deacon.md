@@ -10,3 +10,11 @@ Jonny: "the drowned man could look a bit more detailed and scary". The horror = 
 3. Pieces: `gripHands` (2, 10B: his two hands over hers: hers DH skin g between), `fist` (13C: k 700 fist locked in cloth; the cloth is dr-coat's), `handSnow` (15: hand and cuff out of the snow, u 0 fingertips .. .6 whole hand up .. 1 lies down flat on the snow, clods fall), `holeHand` (24, on dr-coat's at.hole / rim: DH.hand("curl") first, then the hand and a wet cuff come out and reach for her waist).
 4. Water everywhere through dr-water (hole, mouth, chin, cuffs, hem), at most 15 KB.
 DONE WHEN: sheets deacon-heads.jpg (yaw row 0/45/88/120/150/180 for both states, exprs), deacon-poses.jpg, deacon-turn.jpg (shot 7 as 12 cells), pair-I1.jpg (hug "ride" with gudrunHead BESIDE key-I1-v2 at the same crop), pair-I8.jpg, all <= 1200 px in the sheets folder. limbgate + headcheck 0 or "intended: <why>". Weight: head at k 250 <= 50 KB, at k 680 <= 110 KB; body <= 60 KB. Order: head 88 + 180 + turn, body ride, buried, then the rest. One pass, then report.
+
+## Added after the scenes were built (they run against your placeholder; test in them, don't rewrite them)
+- `hug({ body: deaconBody })` also needs `arm` (ride) and `arm`, `hand`, `farHand` (heldBehind). "ride" must obey the `near` / `far` hand targets or shot 9B fails (see the dr-hug header).
+- Shot 7 turns yaw -180 to -118 (face at screen left). Shots 7, 8, 10B stand or fall with his real head and hands: check them in motion.
+- 13C: the fist in the red cloth must be WHITE (`deadL`), dark only at the tips. 15B: the hand out of the snow reads as a dark glove now: pale hand, simple shape. 24: the hand out of the arm hole curls to HER WAIST, not away.
+- 16B / 18B: the hole view; river water runs from the mouth in 18B.
+- Budget per frame: the ride scene is 471 KB without you. Keep head + body + hands under 110 KB.
+- Proofs to run at the end: `proof/scene-ride.mjs`, `proof/scene-yard.mjs`, `proof/scene-room.mjs`; put shots 1, 2, 7, 9B, 11, 15B, 16B, 18B, 24, 25 on one sheet beside the v2 keys.
