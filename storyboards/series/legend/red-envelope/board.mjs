@@ -50,8 +50,11 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- scenes
-const LIBD = "tools/svg2d/lib", SCENES = [["legend-re-scene-lane.mjs", 1, 10], ["legend-re-scene-hug.mjs", 11, 24], ["legend-re-scene-fire.mjs", 25, 35]], DRAW = {};
-for (const [f, a, b] of SCENES) { if (!existsSync(`${LIBD}/${f}`)) continue; const m = await import(`../../../../${LIBD}/${f}`); for (let n = a; n <= b; n++) if (!m.HAS || m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x); }
+import * as SA from "../../../../tools/svg2d/lib/legend-re-scene-lane.mjs";   // literal imports: the render snapshot follows only these
+import * as SB from "../../../../tools/svg2d/lib/legend-re-scene-hug.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-re-scene-fire.mjs";
+const DRAW = {};
+for (const [m, a, b] of [[SA, 1, 10], [SB, 11, 24], [SC, 25, 35]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
