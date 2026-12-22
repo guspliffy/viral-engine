@@ -76,6 +76,8 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 
 Options in bank/red-envelope.mjs and the two lib headers.
 
+- **manananggal-yard** | a Filipino stilt house and its yard: woven walls, thatch, bamboo ladder with a salt sack, water jar, banana trees, palms, washing line, a rooster on a fence, moon and sun. One light clock from night to hard morning sun (lamp / deep / grey / pale / sun), 27 views, lib `legend-mnn-yard.mjs`, views in `legend-mnn-plan.mjs`
+
 ## unquiet-grave (give-back 22 Dec 2026)
 
 - **unquiet-grave-yard** | an English churchyard on a moonlit night: yew with berries, drystone wall, small church, iron gate, one leaning stone, long grass with daisies and an earth that opens, cut through below the turf, closes again. Moods tender / cold. 18 views (SIDE TOP HANDIN TWO CUT KISS SINK TOMFACE UNDER COAT NELL BEAMS SLEEVE GATE STONETOP ONIONEYES LOW CRAWL), lib `legend-ug-yard.mjs`, up to 252 KB

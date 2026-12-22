@@ -1,0 +1,3 @@
+intended S16 WRIST_BEND nanay.near  key-I8: the hand lies flat on the ground under a straight arm
+intended S3 FOOT_OFF mateo  he sits on the ground, the legs stretched forward, the heels dig in
+# headcheck S14 NECK_POP: intended, the fall is 4 key drawings held at 6 a second

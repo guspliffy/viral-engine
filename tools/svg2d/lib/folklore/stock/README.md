@@ -184,3 +184,10 @@ Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three l
 - goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
 - husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
 - a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
+
+### The Manananggal soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()` + `MN.mood()` first (look `../../legend-mnn-look.mjs`, five light moods lamp / deep / grey / pale / sun). Working calls of whole pictures: `storyboards/series/legend/manananggal/proof/pairs.mjs`.
+- people `../cast/mnn-heads.mjs`, `mnn-hands.mjs`, `mnn-bodies.mjs`: Mateo (about 25) and his mother (about 60, embroidered blouse, checked skirt); poses kneel, drag, side, hug, ladder, all fours ...; `mix` moves arms round the shoulder.
+- monster `../cast/mnn-tala.mjs` + `mnn-tala-head.mjs` (hunger 0..1 = lovely face, grin from ear to ear, jaw down, a thing in the throat) + `mnn-wings.mjs` (tattered wings: spread, fold, beat, `blanket()`, burn).
+- feet `../cast/mnn-feet.mjs` (big readable feet in 3 views, `climb()` = one foot climbs onto another), `mnn-legs.mjs` (legs without a body, turn to ash), `mnn-petals.mjs`.
+- props `../../legend-mnn-props.mjs`: anklet, salt bowl / sack / grains, ash heap, rolling smoke, oil lamp.

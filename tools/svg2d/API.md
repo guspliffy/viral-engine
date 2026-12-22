@@ -186,7 +186,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
 - cutcheck.mjs: node tools/svg2d/cutcheck.mjs <board.mjs> (run from the repo root, like the board)
 - farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--force "<why>"]
-- film.mjs: node tools/svg2d/film.mjs <board.mjs> <out prefix> [--fps 3] [--from 0] [--to DUR] [--w 147] [--cols 8] [--rows 4] [--part 0/1]
+- film.mjs: node tools/svg2d/film.mjs <board.mjs> <out prefix> [--fps 3] [--from 0] [--to DUR] [--w 147] [--cols 8] [--rows 4] [--part 0/1] [--at 0.02,36.6] [--c…
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
@@ -194,6 +194,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - legcheck.mjs: node tools/svg2d/legcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
 - limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]
+- moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
@@ -373,6 +374,15 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-mano.mjs: 198 KB, 54 exports. Legend (La Mano Peluda, Mexico: the hairy hand under the bed): a tiled bedroom in Puebla at night (two beds, a window
 - lib/legend-mary.mjs: 199 KB, 76 exports. Legend channel, "Bloody Mary" (US/UK sleepover mirror dare; a modern family house, winter night): the designs,
 - lib/legend-mexico.mjs: 93 KB, 26 exports. Legend channel, episode 2 set + creature (La Lechuza, northern Mexico / South Texas), code-drawn in the ep 1 projection.
+- lib/legend-mnn-frame.mjs: 5 KB, 17 exports. Manananggal: THE FRAME both composers use (SA, 22 Dec 2026): yard + shadows + layers + camera, the timing tools, and th…
+- lib/legend-mnn-look.mjs: 12 KB, 22 exports. Manananggal (Philippines): THE LOOK. Director, 22 Dec 2026. Key-I1 / I7 / I8 + the Tala sheet are the truth; on folklor…
+- lib/legend-mnn-plan.mjs: 11 KB, 5 exports. Manananggal: THE PLAN every part shares: the views as SCREEN numbers (1080x1920), who is where in each, the light clock…
+- lib/legend-mnn-props.mjs: 25 KB, 13 exports. Manananggal: THE PROPS that act: silver anklet, salt bowl, salt grains, salt sack, ash heap, white smoke, oil lamp (D2,…
+- lib/legend-mnn-scene-a.mjs: 48 KB, 12 exports. Manananggal: SHOTS 1-17 (composer SA, 22 Dec 2026). One function per framing, a plain STATE in, the whole frame body ou…
+- lib/legend-mnn-scene-b.mjs: 41 KB, 2 exports. Manananggal: THE FILM, second half, shots 18-34 (SB, 22 Dec 2026). SHOT-SPEC typed into keyed states; every shot is a p…
+- lib/legend-mnn-yard-parts.mjs: 37 KB, 40 exports. Manananggal: THE PARTS of the yard (plants, house, ladder, jar, washing, rooster, earth). Scenes never call this file: …
+- lib/legend-mnn-yard-proof.mjs: 7 KB, 3 exports. Manananggal: D4's PROOF of the yard. No people: grey head circles on the plan's numbers.
+- lib/legend-mnn-yard.mjs: 40 KB, 10 exports. Manananggal: THE YARD, one place, 27 framings, one morning. D4, 22 Dec 2026, typed off key-I1 / I7 / I8 on the numbers …
 - lib/legend-pandora-title.mjs: 29 KB, 4 exports. Legend channel, "Pandora's jar": the opening story banner, three styles for Jonny to pick from.
 - lib/legend-pandora.mjs: 154 KB, 36 exports. Legend channel, "Pandora's jar" (Hesiod, Works and Days 42-105): sets, cast, the pithos, the evils, Hope.
 - lib/legend-paw.mjs: 152 KB, 29 exports. Legend channel, "The Monkey's Paw" (W. W. Jacobs, 1902): the sets, the paw and the told-story cast, drawn in code on
