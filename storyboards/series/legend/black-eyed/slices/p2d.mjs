@@ -44,14 +44,14 @@ function draw22(t, x) {
   const v = { ...V22, F: a < 1 ? lerp(2000, 1450, a) : lerp(1450, 1600, push), cx: lerp(1000, 540, a) };
   const cam = BW.camera(v), ring = x.TIM.cues.ring, on = ring.some((r) => t >= r && t < r + 0.8) ? 1 : 0;
   const view = BP.phoneView(cam), ph = BP.phone(view, t, { receiver: "hung", ring: on }), grip = [...BP.phone.LAST.grip];
-  const qJ = K.put(v, "june", [70, 205], 20, 0), qS = K.put(v, "sam", [98, 184], 30, 0);
+  const qJ = K.put(v, "june", [70, 222], 20, 0), qS = K.put(v, "sam", [98, 184], 30, 0);
   const dJ = qJ.yaw >= 0 ? 1 : -1, dS = qS.yaw >= 0 ? 1 : -1, AJ = actorOf("june", dJ), AS = actorOf("sam", dS);
   const hh = (p) => hhOf(qJ, p);
-  const tw0 = 57.7, tw1 = 58.5;                           // June steps toward the phone, 2 steps
+  const tw0 = 57.7, tw1 = 58.5, rate = 1;                           // June steps toward the phone, 2 steps
   const stepX = 1.8 * (Math.sign(grip[0] - qJ.x) || -1);
   const walk = walkTo(AJ, AJ.rest(0), stepX, { dur: tw1 - tw0 });
   const jf = (tt) => {
-    const w = tt < tw0 ? AJ.rest(tt) : walk.at(Math.min(tt - tw0, walk.dur));
+    const w = tt < tw0 ? AJ.rest(tt) : walk.at(Math.min((tt - tw0) * rate, walk.dur));
     const e = tt < ring[1] ? { state: "fear" } : { state: "tearful", tearful: 1 };
     let s = exprOf(w, e);
     const hand = sm((tt - 58.0) / 0.5);
@@ -98,15 +98,12 @@ function draw23(t, x) {
   const svg = drawSib(june(), sam(), { ...s, S: null, order: ["J"] }, { ...at0 });
   const hs = holdProp(june(), s.J.pose, atJ, good, { ...BP.holdSpec(Math.hypot(...view.ex), { cordTo: socket }), turn: false, rot0: 12 * fx }).svg;
   const pJ = ptsOf(june(), s.J, { ...at0, yaw: s.J.yaw, x: at0.x });
-  // Sam: the spec has only his hair and eyes at the lower right edge, watching her, not smiling: his own spot nearer the lens (searched with K.put so the head centre lands at 893, 1875)
-  const qS = K.put(v, "sam", [152, 176], 20, 0), AS = actorOf("sam", qS.yaw >= 0 ? 1 : -1);
-  const ss = live(sam(), (tt) => exprOf(AS.rest(tt), { state: "calm" }), { seed: 11, amount: 0.7 })(t), pS = ptsOf(sam(), ss, qS);
-  const qS2 = { ...qS, x: qS.x + 80 }, sSvg = drawAt(sam(), ss, qS2, 150);
-  x.face(pJ.head[0], pJ.head[1], at0.k * 0.5); x.face(pS.head[0], pS.head[1], qS.k * 0.5);
+  // fix pass: Sam is left out of shot 23 (his forehead stuck up from the bottom edge): a clean close-up of June
+  x.face(pJ.head[0], pJ.head[1], at0.k * 0.5);
   // "Mom" once in the gap 59.95-60.35 (talk .5, one flap): June's lips only
   void 0;
-  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, bolt: 1, chain: "on" }, heads: [box(pJ.head, qJ.k * 0.8), box(pS.head, qS.k * 0.7)],
-    inside: [{ svg: svg + hs, foot: [at0.x, at0.y], z: qJ.z }, { svg: sSvg, foot: [qS.x, qS.y], z: qS.z }].sort((a, b) => b.z - a.z), });
+  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, bolt: 1, chain: "on" }, heads: [box(pJ.head, qJ.k * 0.8)],
+    inside: [{ svg: svg + hs, foot: [at0.x, at0.y], z: qJ.z }], });
 }
 
 // ================================================================ SHOT 24
@@ -114,7 +111,7 @@ const V24a = { C: [230, 128, 128], yaw: 190, pitch: 0, F: 1900, cx: 540, cy: 900
 function draw24(t, x) {
   LB.mood("lamp"); x.cap(420);
   const u = t - x.t0, v = BW.lerpView(V24a, V24b, sm(u / (x.t1 - x.t0)));
-  const qJ = K.put(v, "june", [85, 122], 50, 0), qS = K.put(v, "sam", [118, 92], 190, 0), qB = K.put(v, "boy", [-16, 43], 0, 8);
+  const qJ = K.put(v, "june", [85, 98], 50, 0), qS = K.put(v, "sam", [118, 92], 190, 0), qB = K.put(v, "boy", [-16, 43], 0, 8);
   const dJ = qJ.yaw >= 0 ? 1 : -1, dS = qS.yaw >= 0 ? 1 : -1, AJ = actorOf("june", dJ), AS = actorOf("sam", dS);
   const w5 = x.word("L18", 5), w7 = x.word("L18", 7), w8 = x.word("L18", 8);
   void w5; void w7; void w8;
