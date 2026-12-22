@@ -11,6 +11,7 @@
 import * as RH from "../../../legend-re-home.mjs";
 import * as RP from "../../../legend-re-plan.mjs";
 import * as RE from "../../../legend-re-look.mjs";
+import { LANE_SET } from "../../../legend-re-lane.mjs";
 
 const OWN = { MEICLOSE: "threat", LAMPSIDE: "threat", EXIT: "threat", FLOOR: "after", BACK: "after", LAST: "after" }, SIDES = { "FACE-window": "window", "FACE-door": "door" }, NAMES = [...RH.VIEW_NAMES.flatMap((v) => (v === "FACE" ? ["FACE", ...Object.keys(SIDES)] : [v]))];
 const moodOf = (v, o) => o.mood ?? (o.threat != null ? (o.threat < 0.35 ? "calm" : o.threat < 0.8 ? "threat" : "fire") : OWN[v] ?? "calm");
@@ -29,5 +30,5 @@ export const SETS = [{
   draw(view, t = 0, o = {}) { RE.resetIds(); const R = pool(view, t, o ?? {}); return RE.defs() + R.back + R.mid + R.front + R.light + RE.grade() + RE.vignette() + RE.grain(o?.seed ?? 7); },
   pool,
 },
-// ---- R2: the lane (STREET CRACK DOORS SHRINE BOWL LANETWO WALKOFF) goes here as its own entry "red-envelope-lane"
+LANE_SET,
 ];

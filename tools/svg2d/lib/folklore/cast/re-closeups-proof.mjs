@@ -37,15 +37,12 @@ if (what === "motion") {
   row(6, "after", "floor", "ringFloor", (t) => t); row(7, "after", "floor", "ringFloor", (t) => t + 1); row(8, "threat", "wallD", "creep", (t, i) => ({ t, p: i / 11 }));
 }
 const only = process.argv[4];
-const SHEETS = {
-  c1: [["lane", "houseD", "palmRing", { fall: 0.05 }], ["lane", "houseD", "palmRing", { fall: 0.4 }], ["lane", "houseD", "palmRing", { fall: 0.92 }], ["lane", "houseD", "palmRing", { fall: 1, close: 0.5 }], ["lane", "houseD", "palmRing", { fall: 1, close: 1 }],
-    ["lane", "houseD", "hairLift", { lift: 0.1 }], ["lane", "houseD", "hairLift", { lift: 0.5, swing: -14 }], ["lane", "houseD", "hairLift", { lift: 1, swing: 10 }], ["door", "house", "drop", { u: 0 }], ["door", "house", "drop", { u: 0.3 }], ["door", "house", "drop", { u: 0.62 }], ["door", "house", "drop", { u: 0.95 }],
-    ["lane", "house", "fistRing", { gap: 0 }], ["lane", "house", "fistRing", { gap: 0.5, phase: 0.2 }], ["lane", "house", "fistRing", { gap: 1, phase: 0.1, t: 0.5 }]],
-  m: [],
-  c2: [["calm", "wall", "ringOn", { u: 0 }], ["calm", "wall", "ringOn", { u: 0.45 }], ["calm", "wall", "ringOn", { u: 0.85 }], ["calm", "wall", "ringOn", { u: 1, crease: 1 }], ["threat", "wallD", "finger", { p: 0 }], ["threat", "wallD", "finger", { p: 0.5 }], ["threat", "wallD", "finger", { p: 1, turn: 1 }], ["threat", "wallD", "creep", { p: 0 }], ["threat", "wallD", "creep", { p: 0.25 }], ["threat", "wallD", "creep", { p: 0.6 }], ["threat", "wallD", "creep", { p: 1 }], ["threat", "wallD", "pull", { u: 0 }], ["threat", "wallD", "pull", { u: 1 }], ["threat", "wallD", "pull", { u: 1, tear: 1 }]],
-  c3: [["threat", "wallD", "burnBoth", { b: 0 }], ["threat", "wallD", "burnBoth", { b: 0.35, t: 1 }], ["threat", "wallD", "burnBoth", { b: 1, t: 2 }], ["threat", "wallD", "burnBoth", { b: 1, away: 0.8, t: 2.3 }],
-    ["threat", "wall", "ringSlides", { u: 0 }], ["threat", "wall", "ringSlides", { u: 0.3 }], ["threat", "wall", "ringSlides", { u: 0.6 }], ["threat", "wall", "ringSlides", { u: 1 }],
-    ["fire", "wallD", "cuffSpark", { t: 1 }], ["after", "floor", "ringFloor", 0.2], ["after", "floor", "ringFloor", 1.1], ["after", "floor", "ringFloor", 2.1]],
+const F = (m, bg, fn, L) => L.map((o) => [m, bg, fn, o]);
+const SHEETS = {   // close-1, close-2, close-3
+  c1: [6, ...F("lane", "houseD", "palmRing", [{ fall: 0.05 }, { fall: 0.38 }, { fall: 0.92 }, { fall: 1, close: 0.5 }, { fall: 1, close: 1 }]), ...F("lane", "houseD", "hairLift", [{ lift: 0.1 }, { lift: 0.5, swing: -14 }, { lift: 1, swing: 8 }]), ...F("door", "house", "drop", [{ u: 0 }, { u: 0.3 }, { u: 0.62 }, { u: 0.95 }]), ...F("lane", "house", "fistRing", [{ gap: 0 }, { gap: 1, phase: 0.1, t: 0.5 }]), ...F("calm", "wall", "ringOn", [{ u: 0 }, { u: 0.45 }, { u: 0.8 }, { u: 1, crease: 1 }])],
+  c2: [5, ...F("threat", "wallD", "finger", [{ p: 0 }, { p: 0.5 }, { p: 1, turn: 1 }]), ...F("threat", "wallD", "creep", [{ p: 0 }, { p: 0.25 }, { p: 0.6 }, { p: 1 }]), ...F("threat", "wallD", "pull", [{ u: 0 }, { u: 1 }, { u: 1, tear: 1 }]), ...F("threat", "wallD", "burnBoth", [{ b: 0 }, { b: 0.35, t: 1 }, { b: 1, t: 2 }, { b: 1, away: 0.8, t: 2.3 }])],
+  c3: [4, ...F("threat", "wall", "ringSlides", [{ u: 0 }, { u: 0.28 }, { u: 0.6 }, { u: 1 }]), ...F("fire", "wallD", "cuffSpark", [{ t: 1.3 }]), ...F("after", "floor", "ringFloor", [0.2, 1.1, 2.1])],
+  phone: [3, ...F("threat", "wallD", "pull", [{ u: 1, tear: 1 }]), ...F("threat", "wallD", "burnBoth", [{ b: 0.6, t: 1 }]), ...F("threat", "wall", "ringSlides", [{ u: 1 }]), ...F("lane", "house", "fistRing", [{ gap: 1, t: 0.6 }]), ...F("fire", "wallD", "cuffSpark", [{ t: 1.3 }]), ...F("calm", "wall", "ringOn", [{ u: 1, crease: 1 }])],
 };
-if (SHEETS[what]) board(SHEETS[what].filter((g) => !only || only.split(",").includes(g[2])), 4);
+if (SHEETS[what]) { const [cols, ...L] = SHEETS[what]; board(L.filter((g) => !only || only.split(",").includes(g[2])), cols, 1 / 3); }
 writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`); console.log(W, H);

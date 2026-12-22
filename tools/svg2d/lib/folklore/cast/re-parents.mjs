@@ -111,7 +111,7 @@ const MOTHER = {
   stand(st) { return MOTHER.whole(st, { pitch: 5, arms: () => ({ near: { W: [-4, -334], bend: 1, pose: "clasp", side: 1, ang: -2, l: [0.88, 0.68] }, far: { W: [34, -340], bend: -1, l: [0.88, 0.66], pose: "flat", side: -1, ang: 196 } }) }); },
   run(st) { const w = Math.sin(Math.PI * (st.phase ?? 0)) * 6; return MOTHER.whole({ ...st, sway: (st.sway ?? 0) - 0.5 }, { stride: 84, lean: 14, yaw: 32, pitch: -4, arms: () => ({ near: { W: [68, -430 + w], bend: 1, pose: "palmUp", side: 1, l: [1.05, 0.82] }, far: { W: [122, -492 - w], bend: 1, pose: "palmUp", side: 1, l: [1.05, 0.82] } }) }); },
   burst(st) {
-    const u = ease(st.u ?? 1), k = st.k; void k; return MOTHER.whole({ fast: true, ...st, phase: (st.phase ?? 0) + lerp(0, 0.45, u), sh: (st.sh ?? 0) + 0.35 }, { stride: 62, lean: lerp(2, 8, u), yaw: 24, arms: (R) => { const w = [lerp(-62, -112, u), lerp(-400, -500, u)], { e, p } = envAt(R, [w[0] + 3, w[1] - 46], lerp(4, -12, u), { size: 0.86, notes: 0.3, ...st.env });
+    const u = ease(st.u ?? 1), k = st.k; void k; return MOTHER.whole({ fast: true, ...st, phase: (st.phase ?? 0) + lerp(0, 0.45, u), sh: (st.sh ?? 0) + 0.35 }, { stride: 62, lean: lerp(2, 8, u), yaw: 24, arms: (R) => { const w = [lerp(-96, -112, u), lerp(-446, -500, u)], { e, p } = envAt(R, [w[0] + 3, w[1] - 46], lerp(4, -12, u), { size: 0.86, notes: 0.3, ...st.env });
       return { env: { ...e, at: p.at }, prop: p.svg, near: { W: w, bend: -1, pose: "holdFront", side: 1, l: [0.9, 0.72] }, nearO: { pose: "holdEdge", grip: [p.at.bottom[0], p.at.bottom[1] - 0.06 * R.k], ang: R.f > 0 ? -80 : -100 }, far: { W: [lerp(50, 116, u), lerp(-350, -505, u)], bend: 1, pose: "stop", side: 1 } }; } });
   },
 };

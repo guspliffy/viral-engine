@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as RC from "./folklore/cast/re-closeups.mjs";    RE.resetIds(); RE.mood(...) first in every frame.
 //   const c = RC.palmRing({ t, fall, close, ... })  -> { back, front, at }   already in screen px: set behind (simple, dark, no detail where the hands are), then c.back, then c.front. Every u is LINEAR time 0..1, the drawing eases itself.
-//   All take: t (s), and dx, dy, z (scale about 540, 1000), rot to place or push the picture as a whole. at = named screen points (before dx..rot).
+//   All take: t (s), and dx, dy, z (scale about 540, 1000), rot to place or push the picture as a whole (pull is laid out with z 1.3, dx 20, dy 40: push from there). at = named screen points (before dx..rot).
 //   shot  call                                   what it shows, how long each number wants
 //    2    palmRing({ fall 0..1, close 0..1 })    lane. The ring tips out of the envelope's mouth (upper right), falls into his open palm, one bounce, lies there and gleams (fall: 0.8 s, ring lies at .8); his hand closes on it (close: 0.6 s). Keep y 440-760 left free for the door with the eyes.
 //    3    hairLift({ lift 0..1, swing })         lane. His fingers draw the lock out of the envelope (lift: 0.9 s), it swings and settles.   lockHand({ x, y, k, lift, swing, ang, flip }) = only hand + lock for the chest-up shot (x, y = pinch point, k = his px per hh; forearm runs to the lower right).
@@ -280,7 +280,7 @@ export function pull(o = {}) {
   const H = linHand(L, { arm: [linArm(L, el)], p: 1, tear, tu: 0.42, t: 0, bend: -0.5 * u, onFinger: rf, sh: [10, -18] }), bs = blueSleeve(mid(L.p([0, 0]), el, 0.42), [1500, 1640], 146, 196);
   const c = mv([a.c[0] - 4, a.c[1] - 66]), k = 430, an = 58, J = loc({ x: c[0] - k * Math.cos(an * D), y: c[1] - k * Math.sin(an * D), k, ang: an }), P = pinchHand(J, SK.jun(), { arm: [limb(J.p([0.05, 0]), [J.p([0, 0])[0] - 330, J.p([0, 0])[1] - 300], 60, 84, 100)], sh: [-10, -16] });
   log("lin", L.p([0, 0]), L.p([1, 0])); log("jun", J.p([0, 0]), J.p([1, 0]));
-  return pic(P.far + bs.back, H.svg + bs.front + P.near, { ring: mv(a.c), tear: h.at(0.42).c }, o);
+  return pic(P.far + bs.back, H.svg + bs.front + P.near, { ring: mv(a.c), tear: h.at(0.42).c }, { z: 1.3, dx: 20, dy: 40, ...o });
 }
 
 // ================================================================ 22: what burns her burns Lin
