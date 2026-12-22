@@ -4,7 +4,8 @@
 // The board does TT.resetIds(), TT.mood(...), slice draw, TT.grade / vignette / grain, captions. From cues.black a full black frame.
 import { readFileSync, existsSync } from "node:fs";
 import * as TT from "../../../../tools/svg2d/lib/legend-tt-look.mjs";
-import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
+import { mouthAt } from "../../../../tools/svg2d/lib/mouthtime.mjs";
+import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
 // The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
@@ -16,14 +17,13 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, capGroups(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
@@ -31,22 +31,8 @@ for (const [id, who, text] of rows) {
 export const ORDER = Object.keys(LINE).sort((a, b) => LINE[a].at - LINE[b].at);
 export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end }));
 
-// mouth driver: word runs (gap >= 0.12 s closes), cosine flutter 0.55..1.0, 0.06 s ramp, 0 after voEnd (word times from timing.json win)
-const RAMP = 0.06;
-function talkAt(id, t) {
-  const ln = LINE[id]; if (!ln || t > ln.voEnd) return 0;
-  const w = ln.abs, runs = [];
-  for (const q of w) { const r = runs[runs.length - 1]; if (r && q[1] - r.e < 0.12) { r.e = q[2]; r.w.push(q); } else runs.push({ s: q[1], e: q[2], w: [q] }); }
-  for (const r of runs) {
-    if (t < r.s - RAMP / 2 || t > r.e + RAMP / 2) continue;
-    const ramp = clamp((t - (r.s - RAMP / 2)) / RAMP) * clamp((r.e + RAMP / 2 - t) / RAMP);
-    let q = r.w[0]; for (const x of r.w) if (t >= x[1]) q = x;
-    const len = Math.max(0.05, q[2] - q[1]), flaps = Math.max(1, Math.round(len / 0.25 * 3)), p = clamp((t - q[1]) / len);
-    return ramp * (0.55 + 0.45 * (0.5 + 0.5 * Math.cos(p * flaps * 2 * Math.PI)));
-  }
-  return 0;
-}
-const talk = (id, t) => talkAt(id, t);
+// mouth: the shared driver (lib/mouthtime.mjs), 0 after voEnd
+const talk = (id, t) => { const ln = LINE[id]; return ln ? mouthAt(ln.abs, t, ln.voEnd) : 0; };
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- slices
