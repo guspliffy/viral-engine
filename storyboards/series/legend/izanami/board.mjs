@@ -71,7 +71,7 @@ const moodFor = (s, t) => {
   const m = SH[s.n].mood, q = (at, f) => clamp((t - at) * FPS / f);
   if (s.n === 10) return ["blue", "flame", q(C.flameOn, 4)];
   if (s.n === 20) return ["flame", "blue", q(C.flameDies, 6)];
-  if (s.n === 23) return ["blue", "day", q(s.at, 8)];
+  if (s.n === 23) return ["day", "day", 0];
   if (s.n === 33) return ["home", "hflame", q(C.flame2, 4)];
   if (s.n === 36) return ["home", "home", 0];
   if (s.n === 35) return ["hflame", "home", q(C.pinch + 0.07, 3)];

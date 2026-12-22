@@ -107,7 +107,7 @@ function dayView(view, t, o, L, cam) {
 // 23 OUT: he falls into the light; the lightnings stop at its edge
 function OUT(t, x) {
   const c = x.cues, u = kf(t, [[x.t0, 0.04], [x.t0 + 0.52, 0.62, lin], [c.strike + 0.12, 0.62], [c.strike + 0.55, 1]]), q = lin(x.t0, x.t0 + 0.42, t), sl = out(x.t0 + 0.38, x.t0 + 0.85, t);
-  const px = lerp(380, 520, q) + 34 * sl, py = lerp(1250, 1500, q ** 1.4) - 70 * Math.sin(Math.PI * q) * (1 - q), k = lerp(150, 196, q), br = Math.sin((t - 61.5) * 7.4) * ss(61.7, 61.9, t);
+  const px = lerp(372, 520, q) + 34 * sl, py = lerp(1212, 1500, q ** 1.4) - 70 * Math.sin(Math.PI * q) * (1 - q), k = lerp(112, 196, q ** 1.15), white = 0.92 * (1 - lin(x.t0 + 0.02, x.t0 + 0.12, t)), br = Math.sin((t - 61.5) * 7.4) * ss(61.7, 61.9, t);
   return dayView("OUT", t, { birds: 0, closed: 0, avoid: [[800, 1300, 140]] }, (P) => {
     const h = him("fall", { x: px, y: py + 2.2 * br, k, u, t, flip: false, light: DAY, eyes: "see", vine: false, comb: { teeth: 8 }, lean: 1.2 * br, head: { yaw: 78, expr: u < 0.5 ? "scared" : { from: "run", to: "down", u: ss(61.9, 61.98, t) * (1 - ss(62.05, 62.2, t)) }, blink: kf(t, [[61.5, 0], [61.6, 1], [61.95, 1], [62.08, 0]]), sway: 16 * (1 - sl) } });
     // five of them shoot along the ground out of the black and rear up at the line where the day begins, heads apart like a drawn bow
@@ -117,8 +117,8 @@ function OUT(t, x) {
     let bird = ""; for (let i = 0; i < 4; i++) { const b = t - x.cues.birds - i * 0.06; if (b < 0) continue; const X = 560 + i * 46 + b * (330 + 40 * i), Y = 210 + 30 * hash(i) - b * 150 + 60 * b * b, f = Math.sin(t * 24 + i * 2) * 17, s = 1.15; bird += `<path d="M${r1(X - 28 * s)},${r1(Y - f)}Q${r1(X - 12)},${r1(Y - 11 - f * 0.3)} ${r1(X)},${r1(Y)}Q${r1(X + 12)},${r1(Y - 11 - f * 0.3)} ${r1(X + 28 * s)},${r1(Y - f)}" fill="none" stroke="${E.ink}" stroke-width="8" stroke-linecap="round"/>`; }
     // grass and petals he throws up when he lands
     let puff = ""; for (let i = 0; i < 9; i++) { const v = lin(x.t0 + 0.36, x.t0 + 0.95 + 0.05 * i, t); if (v <= 0 || v >= 1) continue; const a = -Math.PI * (0.15 + 0.7 * hash(i * 3)), d = 150 + 190 * hash(i * 7); puff += petal(800 + Math.cos(a) * d * v, 1480 + Math.sin(a) * d * 1.3 * v + 260 * v * v, 1.5, 300 * v + i * 40); }
-    return { under: soft(380, 1200, 420, 260, E.snake, 0.4 * ss(c.strike, c.strike + 0.2, t) * (1 - 0.4 * sink)) + S.back + S.front, him: h.back + h.front + h.hands, over: puff + bird };
-  }, { z: kf(t, [[x.t0, 1.14], [61.75, 1.05, out], [x.t1, 1.12]]), at: [520, 1330], d: [0, kf(t, [[x.t0, 0], [61.5, 14, out], [61.75, 0]])] });
+    return { under: soft(380, 1200, 420, 260, E.snake, 0.4 * ss(c.strike, c.strike + 0.2, t) * (1 - 0.4 * sink)) + S.back + S.front, him: t < x.t0 + 0.4 ? clipTo(P.gap.clip, h.back + h.front + h.hands, `<rect x="-80" y="${r1(lerp(1196, 1080, ss(0.6, 1, q)))}" width="1240" height="900"/><rect x="${r1(P.at("gapR")[0] - 30)}" y="${r1(lerp(1196, 900, ss(0.3, 0.9, q)))}" width="700" height="1100"/>`) : h.back + h.front + h.hands, over: puff + bird };
+  }, { z: kf(t, [[x.t0, 1.14], [61.75, 1.05, out], [x.t1, 1.12]]), at: [520, 1330], d: [0, kf(t, [[x.t0, 0], [61.5, 14, out], [61.75, 0]])] }) + (white > 0.01 ? `<rect x="-20" y="-20" width="1120" height="1960" fill="${M.dayWhite}" opacity="${white.toFixed(2)}"/>` : "");
 }
 // 25 ROCK: he throws himself at it and kicks the wedge out
 function ROCK(t, x) {
