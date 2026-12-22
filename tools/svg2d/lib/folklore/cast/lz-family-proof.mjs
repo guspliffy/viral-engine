@@ -68,6 +68,13 @@ const SH = {
     for (const [n, cnt, k, dy, st] of R) for (let r = 0; r < cnt / 10; r++) { s += lab(n + (n === "pullUp" ? " (every 0.12 s)" : ""), 8, y + 16, 14); for (let i = 0; i < 10; i++) s += `<g transform="translate(${70 + i * 140 + (n === "pullUp" ? 24 : 0)} ${y + dy + 14 + (n === "pullUp" ? 14 : 0)}) scale(.25)">${SCENES[n]((r * 10 + i) * (st || (n === "pull" ? .6 / 9 : n === "tie" ? 1.2 / 19 : 1 / 12)), k * 4, 0, 0)}</g>`; y += n === "crawlSide" || n === "crawlFront" ? 110 : n === "clap" ? 140 : 165; }
     await sheet("family-motion", 1400, y + 10, s, { max: +(process.argv[4] ?? 1200) });
   },
+  async combo() {
+    LZ.resetIds(); LZ.mood("home"); const at = (x, y, z, g) => `<g transform="translate(${x} ${y}) scale(${z})">${g}</g>`; let s = "";
+    const g = GM.gma("carry", { x: 760, y: 780, k: 370, t: .4 }), n = N.nico("arm", { x: 610, y: 1090, k: 250, t: .4, armR: [735, 1010] }); s += at(-130, -230, .6, g.back + g.front + n.svg + g.hands) + lab("20 HOME", 20, 30);
+    LZ.mood("threat"); s += at(560, 60, 1, GM.gma("rope", { x: 210, y: 130, k: 150, t: .3 }).svg) + img("crop-I4-people.jpg", 1100, 0, 480, 660); LZ.mood("home");
+    s += at(-20, 520, .5, N.nico("hairBig", { x: 330, y: 1000, k: 480 }).svg) + at(300, 690, .75, (() => { const c = PR.cradle({ x: 765, y: 620, w: 560, edge: true }); return c.back + N.nico("reach", { x: 800, y: 270, k: 185, t: .3 }).svg + c.front; })()) + at(950, 700, .5, PR.cradle({ x: 640, y: 420, w: 980, rock: 7, blanket: "back" }).svg);
+    await sheet("combo", 1600, 1300, s, { bg: "#6a4460" });
+  },
   async props() {
     LZ.resetIds(); LZ.mood("candle"); let s = img("crop-I1-people.jpg", 0, 0, 560, 480);
     const c = PR.cradle({ x: 860, y: 270, w: 480, edge: true }), n = N.nico("reach", { x: 890, y: -30 + 0, k: 159 }); s += c.back + N.nico("reach", { x: 890, y: 270 - 300, k: 159 }).svg.replace(/^/, "") ; s = img("crop-I1-people.jpg", 0, 0, 560, 480);

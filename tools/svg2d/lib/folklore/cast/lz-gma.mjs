@@ -1,4 +1,28 @@
 // La Lechuza (new version): GRANDMA, about 70 (task C, 22 Dec 2026). Soft puppet, typed off crop-I4-people (profile, shawl, cord) and key-I6.
+// ============================== USAGE ==============================
+//   import { gma, gmaHead, gmaBody, handIn, blinkAt, ease, GMA_EXPR, GMA_POSES } from "./folklore/cast/lz-gma.mjs";      per frame: LZ.resetIds(); LZ.mood(...) first.
+//   THE SHORT WAY: gma(pose, st, head) -> { back, front, hands, svg (all in order), at }     what she holds or carries goes between front and hands (the cord of her own poses is in `hands` already).
+//     st.x, st.y = the REST CENTRE OF HER HEAD (LP.VIEWS[...].heads.gma), st.k = px per hh. She leans from the hips, the head stays there (st.pin: "hips" = the hips stay, the head moves).
+//   st for every pose: t, seed, flip (mirrors her), lean (deg, added), twist -1..1 (chest to screen left / right), breath (1; 0 = held), swing -1..1 (fringe and cord ends, give it 6 f late), hx (head shifted, hh), legs: false (no skirt: when it is out of frame),
+//        cord: true | false (round her waist), rim { side, col, a }, armL / armR (SCREEN left / right arm before flip): [x, y] px = the hand's grip lands there | { to, u 0..1 (from the pose's place to it), pose, aim, elbow [x, y], bend } | null = no arm
+//   head: yaw (+ = screen right, every angle: 0 front, 15-60 three quarter, 85 profile, 130-180 from behind), pitch (+ down), roll, expr: name | { from, to, u } | { name, ...fields }, look [x, y], talk 0..1, blink: blinkAt(t, seed), under 0..1 (lit from below by a candle: 2),
+//        lit -1 | 1 (the light side), past: (t) => ({ x, y, roll, yaw }) (the earring and the bun trail)      expr: calm knowing narrowed (2, on "not") command (5a) whisper (5b, 5c) grim (9a) strain (10-12) afraid (12b) away (15a) horror (18a) empty (19b) thankful (20) alarm (20 end)
+//   poses and their own numbers:
+//      door     (2) bust; the candle stands on her palm: PR.candle({ x: at.handR[0], y: at.handR[1], h: .5 k }) between front and hands; head { under: 1 }
+//      throw    (3a) from behind; u 0..1 the arms fling out; armL / armR = the leaves
+//      clamp    (5a) her hand comes down on Luz's: armL [x, y] = Luz's hands (default 1.2 k left, 1.2 k down)
+//      ear      (5b) armL [x, y] = the cupped hand beside Luz's ear; armR = Luz's shoulder
+//      backPair (5c) from behind, armL on Luz's back
+//      pull     (9a) u 0..1: the cord comes off her waist in one pull. tie: u 0..1: the loop goes round (0-.45), is drawn small, the knot closes at .92 and hits (at.knot, at.knotR); knots = how many hang below already; shake 0..1. pull ends where tie begins within 0.2 k: let armL / armR run over 4 f, or cut
+//      rope     (10-12) view "side" (default: whole body, leans back; pull 0..1 = how hard, to [x, y] = where the cord goes) | "front" (12b: big; to = the right edge; slip 0..1 = a knot slides). both: knots 12, loose, shake 0..1, drawCord: false = you draw it with PR.cord to at.handL / R
+//      tiny     (3c "back", 15a "away", 18a / 18b "front") view: ...; knots
+//      unravel  (19b) u 0..1: the twelve knots run open one by one (to .45), then the strands part and fall through her fingers
+//      carry    (20) Nico on her arm: order g.back, g.front, nico.svg, g.hands (her forearm over his bottom: at.seat, the other hand on his side); Nico at LP.VIEWS.HOME, his armR = her hair (at.crown .. at.ear)
+//      handIn   (22a) handIn({ to [x, y] = Luz's shoulder, from [x, y] = off screen, k, u 0..1 }): one arm and hand, nothing else
+//   at: headAt, neck, shoulderL / R, handL, handR (grips), waist, + crown chin mouth ear cheek eyeL eyeR bun neckTop
+//   gmaHead(o) -> { back, front, at }, gmaBody(pose, st) -> { back, front, hands, at }: the halves. Weight 55-105 KB, 125 KB with twelve knots at k 440.
+// Pure functions, no state, no random. Files: lz-family-kit.mjs (internal), proof + gate board: lz-family-proof.mjs
+// ===================================================================
 import * as LZ from "../../legend-lz-look.mjs";
 import { logHead, logLeg } from "../../limbs.mjs";
 import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, path, sample, tubePts, tube, ink, shape, taperLine, lw, f1, rope, cord, knotAt, lean } from "./lz-family-kit.mjs";
@@ -217,16 +241,16 @@ POSES.ropeFront = (c) => {   // 12b: big, the cord pulled tight to the right edg
 };
 // profile, leaning back against the pull (I4). Faces screen right
 POSES.ropeSide = (c) => {
-  const { F, k, st } = c, w = lwG(k), t = st.t ?? 0, pl = st.pull ?? .5, hU = [1.12 + .05 * pl, .74], hD = [.9 + .05 * pl, 1.5], sh = (st.shake ?? .2) * .012, j = sh * Math.sin(t * 74), a1 = [hU[0] + j, hU[1]], a2 = [hD[0] + j, hD[1]], far = st.to ? c.inv(st.to) : [1.62, -.7], gy = st.ground ?? 5.6;
-  const P = [far, mid(far, a1, .5), a1, mid(a1, a2), a2, [.98, 2.2], [1.14, 3.2], [1.32, 4.3], [1.52, gy - .12], [1.9, gy]].map(F), cr = st.drawCord === false ? { svg: "", at: {} } : cord({ path: P, k, t, knots: st.knots ?? 12, shake: (st.shake ?? .2) * .01 * k, loose: st.loose, slip: st.slip, pad: .035, r: .14 * k });
-  const skirt = [[-.44, 2.14], [-.62, 2.7], [-.86, 3.6], [-1.12, 4.7], [-1.22, 5.3], [-.7, 5.46], [0, 5.44], [.7, 5.48], [1.26, 5.36], [1.12, 4.6], [.86, 3.6], [.56, 2.7], [.36, 2.14]], bod = [[-.22, .66], [-.46, .9], [-.56, 1.3], [-.52, 1.8], [-.44, 2.2], [-.05, 2.26], [.36, 2.2], [.4, 1.7], [.38, 1.2], [.28, .86], [.12, .68]];
+  const { F, k, st } = c, w = lwG(k), t = st.t ?? 0, pl = st.pull ?? .5, hU = [1.24 + .05 * pl, .98], hD = [.98 + .05 * pl, 1.62], sh = (st.shake ?? .2) * .012, j = sh * Math.sin(t * 74), a1 = [hU[0] + j, hU[1]], a2 = [hD[0] + j, hD[1]], far = st.to ? c.inv(st.to) : [2.3, -.5], gy = st.ground ?? 5.6;
+  const P = [far, mid(far, a1, .5), a1, mid(a1, a2), a2, [1.0, 2.3], [1.22, 3.2], [1.6, 4.3], [1.95, gy - .12], [2.35, gy]].map(F), cr = st.drawCord === false ? { svg: "", at: {} } : cord({ path: P, k, t, knots: st.knots ?? 12, shake: (st.shake ?? .2) * .01 * k, loose: st.loose, slip: st.slip, pad: .035, r: .14 * k });
+  const skirt = [[-.46, 2.0], [-.68, 2.6], [-.8, 3.5], [-.86, 4.6], [-.88, 5.3], [-.3, 5.46], [.4, 5.44], [1.1, 5.48], [1.78, 5.34], [1.5, 4.5], [1.08, 3.5], [.66, 2.6], [.38, 2.0], [0, 2.08]], bod = [[-.22, .66], [-.46, .9], [-.56, 1.3], [-.54, 1.8], [-.47, 2.16], [-.05, 2.24], [.4, 2.16], [.46, 1.7], [.42, 1.2], [.3, .86], [.12, .68]];
   const A = c.limb("armR", F([.12, 1.08]), { hh: a1, pose: "fist", aim: 0, bent: undefined, side: 1, bend: 1, holds: "cord", far: true }), Z = c.limb("armL", F([-.02, 1.14]), { hh: a2, pose: "fist", aim: -4, side: 1, bend: 1, holds: "cord" });
-  let s = shoes(F, k, [[-1.02, 5.5, .85, 12], [.86, 5.52, 1.05]]) + shape(skirt.map(F), M.gdress, fillP(path([[-.5, 2.1], [-.3, 3.2], [-.5, 4.4], [-.46, 5.7], [-1.5, 5.7], [-1.3, 3]].map(F)), M.gdressD, .8) + [[[-.1, 2.4], [-.16, 3.4], [-.28, 4.6], [-.3, 5.4]], [[.12, 2.4], [.2, 3.4], [.24, 4.6], [.2, 5.4]], [[.26, 2.36], [.5, 3.3], [.72, 4.4], [.78, 5.4]]].map((L) => dressFold(F, k, L, .15, .85)).join("") + rimOf(path(skirt.map(F)), st.rim, w), w);
+  let s = shoes(F, k, [[-.62, 5.52, .85, 10], [1.36, 5.52, 1.05]]) + shape(skirt.map(F), M.gdress, fillP(path([[-.5, 2.0], [-.34, 3.2], [-.4, 4.4], [-.3, 5.7], [-1.5, 5.7], [-1.3, 3]].map(F)), M.gdressD, .8) + [[[-.1, 2.3], [-.06, 3.4], [.02, 4.6], [.06, 5.4]], [[.12, 2.3], [.32, 3.4], [.52, 4.6], [.58, 5.4]], [[.28, 2.3], [.66, 3.3], [1.04, 4.4], [1.2, 5.4]]].map((L) => dressFold(F, k, L, .15, .85)).join("") + rimOf(path(skirt.map(F)), st.rim, w), w);
   s += shape(bod.map(F), M.gdress, fillP(path([[-.6, .7], [-.2, 1.2], [-.16, 2.3], [-.8, 2.3]].map(F)), M.gdressD, .7), w);
   if (st.cord === true) s += belt(F, k, 2.12, .42, { x: .16, swing: st.swing });
   s += neck(F, k, [[-.02, .82], [-.04 + (st.hx ?? 0) * .5, .36]]);
   const back = shawl([[.24, .7], [.3, 1.0], [.24, 1.36], [.12, 1.7]].map(F), [[.02, .66], [-.36, 1.3], [-.42, 1.9], [-.3, 2.4]].map(F), k, { t, fringe: false, rim: null, bow: 0 });
-  const over = shawl([[.22, .72], [-.02, .6], [-.3, .66], [-.56, .92], [-.8, 1.34]].map(F), [[.46, 1.2], [.2, 1.54], [-.18, 1.9], [-.6, 2.24], [-1.04, 2.46]].map(F), k, { t, swing: (st.swing ?? 0) - .4, hem: [.1, 1], out: 1, bow: .06, folds: [[.12, .3, .9, .36, .05], [.35, .5, .95, .55, .04]], rim: st.rim });
+  const over = shawl([[.22, .72], [-.02, .6], [-.3, .66], [-.6, .94], [-.92, 1.44]].map(F), [[.5, 1.2], [.22, 1.6], [-.2, 2.0], [-.68, 2.34], [-1.16, 2.5]].map(F), k, { t, swing: (st.swing ?? 0) - .4, hem: [.1, 1], out: 1, bow: .06, folds: [[.12, .3, .9, .36, .05], [.35, .5, .95, .55, .04]], rim: st.rim });
   return { back: "", front: s + (A?.arm ?? "") + (Z?.arm ?? "") + over.svg, hands: cr.svg + (A?.hand.svg ?? "") + (Z?.hand.svg ?? ""), A: Z, Z: A, more: { knots: cr.at.knots } };
 };
 POSES.rope = (c) => (c.st.view ?? "side") === "front" ? POSES.ropeFront(c) : POSES.ropeSide(c);
@@ -249,11 +273,13 @@ POSES.tiny = (c) => {   // small figures: view "back" (3c leaning on the shutter
   return front(c, { hh: [-.36, 1.5], el: [-.84, 1.88], pose: "fist", aim: 20, side: -1 }, { hh: [.36, 1.5], el: [.84, 1.88], pose: "fist", aim: 160, side: 1 }, { beltOff: 1, between: st.drawCord === false ? "" : cord({ path: [[-.74, 4.4], [-.66, 3], [-.36, 1.5], [0, 1.72], [.36, 1.5], [.68, 3], [.8, 4.5]].map(F), k, knots: st.knots ?? 12, pad: .02 }).svg });
 };
 POSES.carry = (c) => {   // 20: Nico sits on her arm at the screen left of her: seat = her forearm, the other hand on his back. Draw his front between her front and her hands
-  const { F, k, st } = c, { A, Z, ...r } = front(c, { hh: [-.06, 1.74], el: [-.8, 1.84], pose: "spreadBack", aim: 4 }, { hh: [-.3, 1.2], el: [.56, 1.72], pose: "spreadBack", aim: 196 });
-  return { ...r, A, Z, more: { seat: F([-.42, 1.62]) } };
+  const { F, k, st } = c, { A, Z, ...r } = front(c, { hh: [-.14, 2.0], el: [-.92, 1.86], pose: "spreadBack", aim: 4 }, { hh: [-.2, 1.56], el: [.62, 1.86], pose: "spreadBack", aim: 188 });
+  // the forearm under him goes over his shirt, the upper arm stays behind him
+  const low = A ? clipTo(path([[-1.6, 1.66, 1], [-.5, 1.8, 1], [.6, 1.7, 1], [.6, 2.7, 1], [-1.6, 2.7, 1]].map(F)), A.arm) + A.hand.svg : "";
+  return { ...r, hands: low + (Z?.hand.svg ?? ""), A, Z, more: { seat: F([-.405, 2.02]) } };
 };
 POSES.handIn = () => ({ front: "" });
-const YAW0 = { door: 12, throw: 178, clamp: -40, ear: -62, backPair: -150, pull: 14, tie: 8, unravel: 4, carry: -20 }, EX0 = { door: "knowing", throw: "grim", clamp: "command", ear: "whisper", backPair: "whisper", pull: "grim", tie: "grim", rope: "strain", unravel: "empty", carry: "thankful" }, TW0 = { door: .2, clamp: -.55, ear: -.85, carry: -.3, pull: .15, backPair: -.3 }, LN0 = { ropeSide: -13, ear: -6, clamp: -4 }, PIT0 = { door: -2, tie: 6, unravel: 14, ear: 6 };
+const YAW0 = { door: 12, throw: 178, clamp: -40, ear: -62, backPair: -150, pull: 14, tie: 8, unravel: 4, carry: -20 }, EX0 = { door: "knowing", throw: "grim", clamp: "command", ear: "whisper", backPair: "whisper", pull: "grim", tie: "grim", rope: "strain", unravel: "empty", carry: "thankful" }, TW0 = { door: .2, clamp: -.55, ear: -.85, carry: -.3, pull: .15, backPair: -.3 }, LN0 = { ropeSide: -17, ear: -6, clamp: -4 }, PIT0 = { door: -2, tie: 6, unravel: 14, ear: 6 };
 export function gmaBody(pose, st0 = {}) {
   const st = { t: 0, ...st0 }; if (!POSES[pose]) throw new Error(`lz-gma: no pose "${pose}" (have ${GMA_POSES.join(", ")})`);
   const k = st.k ?? 300, side = pose === "rope" && (st.view ?? "side") === "side", key = side ? "ropeSide" : pose, fl = st.flip ? -1 : 1, hip = [0, 2.2], ln = (LN0[key] ?? 0) * (st.pull !== undefined && side ? .6 + .8 * st.pull : 1) + (st.lean ?? 0), tw = st.twist ?? TW0[pose] ?? 0, br = (st.breath ?? 1) * Math.sin(st.t / 3.6 * TAU + (st.seed ?? 2)) * .011;

@@ -1,4 +1,26 @@
 // La Lechuza (new version): NICO, 10 months (task C, 22 Dec 2026). Soft puppet, typed off crop-I1-people, crop-I3-nico, crop-I6-people.
+// ============================== USAGE ==============================
+//   import { nico, nicoHead, nicoBody, foot, blinkAt, ease, NICO_EXPR, NICO_POSES } from "./folklore/cast/lz-nico.mjs";      per frame: LZ.resetIds(); LZ.mood(...) first.
+//   THE SHORT WAY: nico(pose, st, head) -> { back, front, hands, svg (all in order), at }
+//     st.x, st.y = the REST CENTRE OF HIS HEAD (LP.VIEWS[...].heads.nico), st.k = px per hh (his head is 1/4 of him). `head` only says what the face does; yaw, pitch and roll have a default per pose (head.yaw / pitch replace it, head.roll is added).
+//   st for every pose: t, seed, flip (mirrors him), lean (deg), breath (1; 0 = held), cry 0..1 (the chest heaves), sockL / sockR: false = bare foot (HIS two feet: sockR = his right one = screen left when he faces us; in `held` the nearer foot at screen left),
+//        armL / armR (SCREEN left / right arm before flip): [x, y] px = the wrist goes there | { to, u 0..1, fist 0..1, ang } | null, rim { side, col, a }
+//   head: yaw (+ = screen right; every angle: 0 front, 40 three quarter, 85 profile, 135-180 from behind), pitch (+ down; -26 = laughs up), roll, expr: name | { from, to, u } | { name, ...fields }, look [x, y], blink: blinkAt(t, seed), talk 0..1 (opens the mouth: a laugh or a cry that pulses),
+//        past: (t) => ({ x, y, roll, yaw }) (the tuft trails), wind 0..1      expr: laugh (eyes shut, I3) happy (I1) smile curious quiet (18b) cry (15c) sleepy
+//   poses and their own numbers:
+//      reach      (1) in the cradle, both arms up. PR.cradle: back, nico, front. The arms wave and the feet kick by themselves.
+//      lookDown   (3a) the same seat, turned to the floor (armL on the rim if you like). reach -> lookDown: cut or turn the head first (head.yaw), then swap
+//      crawlFront (3c) toward us: phase (1 = both hands once; 1.5 a second)          crawlSide (5a) profile to screen right, flip: true = left: phase; x, y is the head, he is 2.4 k long behind it, floor = y + 1.72 k. YOU move x with the phase (0.6 k per 1)
+//      pullUp     (5c) from behind: u 0 crawls, .22 hands on the rim, .5 stands, .62-.78 falls forward with it, 1 crawls on (then hold u 1 and move x, y with phase). Basket: PR.basket({ x: st.x - .95 k, y: st.y + 1.05 k, w: 1.35 k, tip: at.tip }) drawn BEFORE him
+//      sitLaugh   (6: I3) sits, arms up; up 0..1 (0 = hands on his knees), clap 0..1 (1 = hands together: go up and back in 0.6-0.8 s)
+//      under      (the bump) draws nothing
+//      foot       (15b) = foot({ x, y (centre), h 380, toes 0..1 (spread), rot, flip, t }): one bare foot, its ankle at the top runs into the feathers (at.ankle = Luz's hand)
+//      held       (15c, 16-18b: I6) in arms or on a lap, three quarter: sockOn 0..1 = the sock goes on the near foot (0 bare, 1 on; at.footR = her hand), toes 0..1. Her forearm goes over at.waist, at.seat; his cheek at.cheek
+//      hairBig    (17) the back of his head and shoulders, huge: at.crown, at.ear          arm (20) sits on Grandma's arm: armR [x, y] = her hair, grab 0..1; at.seat
+//   at: headAt, neck, shoulderL / R, handL, handR, seat, + crown chin mouth ear cheek (far side) cheekN eyeL eyeR neckTop
+//   nicoHead(o) -> { back, front, at }, nicoBody(pose, st) -> { back, front, hands, at }: the halves. Weight 10-45 KB. sockOn(C, k, u), bareFoot(C, k) = one sock / foot along shin, ankle, toe.
+// Pure functions, no state, no random. Files: lz-family-kit.mjs (internal), proof + gate board: lz-family-proof.mjs
+// ===================================================================
 import * as LZ from "../../legend-lz-look.mjs";
 import { logArm, logHand, logLeg, logHead } from "../../limbs.mjs";
 import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, lean, path, sample, tubePts, tube, ink, shape, taperLine, f1 } from "./lz-family-kit.mjs";
@@ -52,15 +74,16 @@ export function nicoHead(o) {
   // hair: one dark form, a few combed strands, a cut light
   const sheen = yaw < 25 ? "" : fold([[-.2, -.4], [-.36, -.26], [-.44, -.06], [-.42, .1]].map(([x, y]) => T([x + pf * .02 + bk * .06, y])), k * .035, mix(M.sheen, M.hair, .15));
   let str = ""; if (k > 150 && yaw > 25) for (const L of [[[-.05, -.34], [-.2, -.24], [-.28, -.06], [-.28, .12]], [[.02, -.24], [-.1, -.12], [-.16, .04], [-.17, .18]], [[-.3, .14], [-.32, .24], [-.3, .32], [-.26, .37]]]) str += fold(L.map(([x, y]) => T([x + bk * .14, y])), k * .013, M.sheen, .7);
-  const cap = shape(capP.map(T), M.hair, sheen + str + rimOf(capD, o.rim, w), w);
+  const cap = () => shape(capP.map(T), M.hair, sheen + str + rimOf(capD, o.rim, w), w);
+  if (k > 330 && yaw > 100) for (let i = 0; i < 11; i++) { const a = -.4 + i * .075, z = hash(i * 3.1); str += fold([[a * .5 + .06, -.42 + .02 * i % .05], [a * .95 + .02, -.2 - z * .06], [a * 1.1, .06 + z * .05], [a * .95 + .03, .28 + z * .06]].map(T), k * (.006 + .006 * z), i % 3 ? M.hairS : M.sheen, .75); }
   // nape: a few soft points of hair over the neck
   const nape = yaw > 30 ? [[-.3, .36, 0], [-.18, .39, 1], [-.05, .38, 2]].map(([x, y, j]) => { const q = x + bk * [.08, .2, .34][j]; return `<path d="${P([[q - .07, y - .08, 1], [q - .05, y + .02], [q - .005 + bk * .01, y + .065, 1], [q + .035, y + .01], [q + .06, y - .08, 1]])}" fill="${M.hair}"/>`; }).join("") : "";
-  const ear = (A) => { const [ex, ey, s] = A; if (s < .12) return ""; const f = (q) => q.map(([a, b]) => T([ex + a * .105 * s, ey + dy * -.35 + b * .125 * (.6 + .4 * s)])); return shape(f(EARP), sk.f, fillP(path(f(EARP.map(([a, b]) => [a + .3, b + .4]))), sk.s, .4) + (s > .6 ? taperLine(f([[-.3, -.45], [.25, -.55], [.45, 0], [.1, .45]]), w * .7, { col: mix(sk.s, E.ink, .5), a: .3, b: .3 }) : ""), w * .95); };
+  const ear = (A) => { const [ex, ey, s] = A; if (s < .12) return ""; const f = (q) => q.map(([a, b]) => T([ex + a * .105 * s, ey + dy * -.35 + b * .125 * (.6 + .4 * s)])); return shape(f(EARP), sk.f, fillP(path(f(EARP.map(([a, b]) => [a + .3, b + .4]))), sk.s, .4) + (s > .6 ? taperLine(f([[-.3, -.45], [.25, -.55], [.45, 0], [.1, .45]]), w * .7, { col: mix(sk.s, E.ink, .5), a: .3, b: .3 }) : ""), w * lerp(.95, .7, sm(90, 120, yaw))); };
   let front = "";
   // face: shadow tone below, light tone pushed to the light, blush, features
   const inFace = fillP(P(SK.map((p) => [p[0] + (o.rim?.side ?? -1) * sg * .035 * (1 - .4 * pf), p[1] - .035])), sk.f);
   let blush = ""; if (vis) for (const A of [G(H.chN), G(H.chF)]) if (A[2] > .15) blush += `<path d="${P([[-1, .05], [-.7, -.68], [.05, -.98], [.75, -.66], [1, .08], [.66, .72], [-.04, .97], [-.72, .7]].map(([a, b]) => [A[0] + a * .1 * A[2], A[1] + dy + b * .096 - e.low * .012]))}" fill="${M.blush}" opacity=".42"/>`;
-  front += under + cap + nape;
+  front += under + cap() + nape;
   const farEar = ear(G(H.earF)), nearEar = ear(G(H.ear));
   if (yaw < 30) front = farEar + nearEar + front;
   if (yaw < 168) front += shape(SK.map(T), sk.s, inFace + blush + rimOf(skD, o.rim, w), 0) + ink(P([...SK.slice(2, 15)], false), w, { swell: .16 }) + ink(P([...SK.slice(14), ...SK.slice(0, 3)], false), w * .7, { swell: 0 });
@@ -180,7 +203,7 @@ POSE.reach = (c) => {   // I1: in the cradle, arms up
   const { F, k, st, t, look } = c, j = .05 * wob(t, 0, 1.6), j2 = .05 * wob(t, 1.4, 1.6), u = c.down;
   const L = c.arm("armL", { s: [-.36, .66], h: L2([-.8 + j * .4, -.18 + j], [-.74, 1.36], u), e: u ? [-.72, .98] : undefined, bend: -1, side: 1, ang: L2(4 + j * 120, -10, u), name: "L", lit: 1 }), R = c.arm("armR", { s: [.36, .66], h: L2([.76 + j2 * .3, -.02 + j2], [.74, 1.34], u), e: u ? [.7, .96] : undefined, bend: 1, side: -1, ang: L2(-2 + j2 * 120, -20, u), name: "R" });
   const kick = .035 * wob(t, .6, 1.3) * (1 - u), body = shirt(F, k, [[-.28, .4], [-.46, .62], [-.55, .9], [-.68, 1.14], [-.95, 1.3], [-1.06, 1.5], [-.98, 1.68], [-.7, 1.78], [-.3, 1.84], [.15, 1.82], [.5, 1.7], [.6, 1.46], [.53, 1.14], [.5, .9], [.44, .62], [.27, .4]], { folds: [[[-.28, 1.24], [-.12, 1.36], [.12, 1.34], .035], [[.2, .82], [.18, 1.0], [.1, 1.12], .03], [[-.4, .84], [-.42, 1.0], [-.5, 1.12], .03]], rim: st.rim });
-  return { back: "", front: body + neckline(F, k, [[-.2, .5], [0, .575], [.2, .5]]) + legN(F, k, { a: [-.7, 1.5], b: [-.78, 1.46], c: [-.76, 1.74 + kick], t: [-1.02, 1.82 + kick * 2], w: .92, sock: st.sockL, name: "legL", side: -1 }) + legN(F, k, { a: [.24, 1.52], b: [.16, 1.5], c: [.04, 1.76 - kick], t: [-.12, 1.98 - kick * 2], w: .92, sock: st.sockR, name: "legR" }) + L.arm + R.arm, hands: L.hand + R.hand, L, R };
+  return { back: "", front: body + neckline(F, k, [[-.2, .5], [0, .575], [.2, .5]]) + legN(F, k, { a: [-.7, 1.5], b: [-.78, 1.46], c: [-.76, 1.74 + kick], t: [-1.02, 1.82 + kick * 2], w: .92, sock: st.sockR, name: "legL", side: -1 }) + legN(F, k, { a: [.24, 1.52], b: [.16, 1.5], c: [.04, 1.76 - kick], t: [-.12, 1.98 - kick * 2], w: .92, sock: st.sockL, name: "legR" }) + L.arm + R.arm, hands: L.hand + R.hand, L, R };
 };
 POSE.lookDown = (c) => POSE.reach({ ...c, down: 1 });
 POSE.sitLaugh = (c) => {   // I3: on the ground, arms up, looks up; clap 0..1 = hands together before the chest
@@ -189,7 +212,7 @@ POSE.sitLaugh = (c) => {   // I3: on the ground, arms up, looks up; clap 0..1 = 
   const L = c.arm("armL", { s: [-.4, .7], h: hl, bend: -1 + 0 * cl, side: 1, ang: lerp(6 + j * 130, -52, cl), name: "L", e: L2(L2([-.72, 1.0], [-.76, .34], up), [-.7, 1.14], cl) }), R = c.arm("armR", { s: [.4, .7], h: hr, bend: 1, side: -1, ang: lerp(-4 + j2 * 130, 52, cl), name: "R", e: L2(L2([.72, 1.0], [.8, .42], up), [.7, 1.14], cl) });
   const body = shirt(F, k, [[-.28, .4], [-.46, .6], [-.58, .86], [-.7, 1.14], [-.92, 1.3], [-1.04, 1.54], [-.96, 1.78], [-.72, 1.84], [-.4, 1.78], [0, 1.82], [.4, 1.78], [.72, 1.84], [.96, 1.78], [1.04, 1.54], [.92, 1.3], [.7, 1.14], [.58, .86], [.46, .6], [.28, .4]], { folds: [[[-.34, .84], [-.38, 1.04], [-.5, 1.2], .04], [[.16, .66], [.1, .9], [-.14, 1.18], .045], [[.2, 1.24], [.06, 1.42], [-.2, 1.52], .035], [[-.62, 1.22], [-.4, 1.26], [-.2, 1.36], .03]], rim: st.rim });
   const ki = .03 * wob(t, .3, 1.4);
-  return { back: "", front: body + neckline(F, k, [[-.26, .5], [-.1, .6], [.1, .6], [.26, .48]]) + legN(F, k, { a: [-.74, 1.58], b: [-.68, 1.55], c: [-.53, 1.76], t: [-.41 - ki, 1.9 + ki], sock: st.sockL, name: "legL", side: -1 }) + legN(F, k, { a: [.74, 1.58], b: [.68, 1.55], c: [.53, 1.76], t: [.41 + ki, 1.9 - ki], sock: st.sockR, name: "legR" }) + L.arm + R.arm, hands: L.hand + R.hand, L, R };
+  return { back: "", front: body + neckline(F, k, [[-.26, .5], [-.1, .6], [.1, .6], [.26, .48]]) + legN(F, k, { a: [-.74, 1.58], b: [-.68, 1.55], c: [-.53, 1.76], t: [-.41 - ki, 1.9 + ki], sock: st.sockR, name: "legL", side: -1 }) + legN(F, k, { a: [.74, 1.58], b: [.68, 1.55], c: [.53, 1.76], t: [.41 + ki, 1.9 - ki], sock: st.sockL, name: "legR" }) + L.arm + R.arm, hands: L.hand + R.hand, L, R };
 };
 POSE.crawlFront = (c) => {   // toward us, low camera; phase: 1 = both hands once
   const { F, k, st } = c, ph = (st.phase ?? 0) * TAU, wag = .1 * Math.sin(ph), g = (a) => { const s = Math.sin(a), lift = Math.max(0, Math.cos(a)); return { x: 0, y: .085 * s - .16 * lift, lift, s }; }, a = g(ph), b = g(ph + Math.PI), r = c.reachU;
@@ -239,7 +262,7 @@ POSE.held = (c) => {   // I6: in arms or on a lap, three-quarter to screen right
 POSE.arm = (c) => {   // upright on Grandma's forearm; armR [x, y] = her hair
   const { F, k, st, t } = c, j = .04 * wob(t, 0, 1.2), L = c.arm("armL", { s: [-.36, .7], h: [-.66, 1.24 + j], bend: 1, side: 1, name: "L", ang: -10 }), R = c.arm("armR", { s: [.36, .68], h: [.82, -.06 + j], bend: 1, side: -1, name: "R", fist: st.grab ?? .6 });
   const body = shirt(F, k, [[-.28, .4], [-.46, .6], [-.56, .9], [-.62, 1.25], [-.68, 1.56], [-.52, 1.78], [-.2, 1.86], [.2, 1.86], [.52, 1.76], [.64, 1.5], [.56, 1.2], [.52, .9], [.45, .6], [.28, .4]], { folds: [[[-.3, .9], [-.36, 1.1], [-.46, 1.26], .035], [[.2, .78], [.14, 1.0], [-.04, 1.18], .035], [[.3, 1.4], [.1, 1.52], [-.16, 1.54], .03]], rim: st.rim }), sw = .04 * wob(t, .5, .8);
-  return { back: "", front: legN(F, k, { a: [-.32, 1.64], b: [-.36, 1.82], c: [-.38 + sw, 2.12], t: [-.48 + sw, 2.38], w: .88, sock: st.sockL, name: "legL" }) + legN(F, k, { a: [.24, 1.64], b: [.24, 1.84], c: [.2 - sw, 2.14], t: [.1 - sw, 2.42], w: .88, sock: st.sockR, name: "legR" }) + body + neckline(F, k, [[-.24, .5], [0, .6], [.24, .5]]) + L.arm + R.arm, hands: L.hand + R.hand, L, R, more: { seat: F([0, 1.8]) } };
+  return { back: "", front: legN(F, k, { a: [-.32, 1.64], b: [-.36, 1.82], c: [-.38 + sw, 2.12], t: [-.48 + sw, 2.38], w: .88, sock: st.sockR, name: "legL" }) + legN(F, k, { a: [.24, 1.64], b: [.24, 1.84], c: [.2 - sw, 2.14], t: [.1 - sw, 2.42], w: .88, sock: st.sockL, name: "legR" }) + body + neckline(F, k, [[-.24, .5], [0, .6], [.24, .5]]) + L.arm + R.arm, hands: L.hand + R.hand, L, R, more: { seat: F([0, 1.8]) } };
 };
 POSE.hairBig = (c) => {   // 17: the back of his head, the top of the shirt
   const { F, k, st } = c; return { back: shirt(F, k, [[-.3, .36], [-.52, .54], [-.68, .84], [-.74, 1.3], [-.8, 2.0], [.62, 2.0], [.6, 1.3], [.54, .8], [.4, .52], [.24, .38]], { folds: [[[-.4, .8], [-.5, 1.0], [-.46, 1.3], .035], [[.2, .76], [.3, 1.0], [.2, 1.24], .035]], rim: st.rim }), front: "", hands: "" };
