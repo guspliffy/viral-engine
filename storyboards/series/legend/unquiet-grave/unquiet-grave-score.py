@@ -16,7 +16,7 @@ def FR(n, k, s=0.0): return next(f[1] for f in SH[n]["framings"] if f[0] == k) +
 def W(i, k, s=0.0): return TJ["lines"][i]["words"][k][1] + s
 VE = lambda i, s=0.0: TJ["lines"][i]["voEnd"] + s
 PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-TURN, SNAP = .78, 3.75      # read off the finished picture: her face comes round (23), both heads snap to us (28)
+TURN, SNAP = .6, 3.64      # read off the finished picture: her face comes round (23), both heads snap to us (28)
 def midi(n): m = re.match(r"([A-G])([#b]?)(\d)$", n); return PC[m[1]] + {"#": 1, "b": -1, "": 0}[m[2]] + 12 * (int(m[3]) + 1)
 INST = {  # folder, name pattern -> note, quiet / loud tags, octave the file names are off
   "fid": ("Strings/Solo Violin/Arco Vib", r"_([A-G]#?\d)_(p|f)\.", "p", "f", 0), "fidt": ("Strings/Solo Violin/Trem", r"_([A-G]#?\d)_(\w+?)[_.]", None, None, 0),

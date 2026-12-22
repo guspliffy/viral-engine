@@ -119,15 +119,16 @@ one("ax-bolt", S(19, 0.02), -16, 0.45, { take: 0, fo: 0.2 }); one("vl-key-lock",
 breath(S(19, 0.3), -33, 1.8, 0, "dr-breath"); breath(S(19, 0.5), -37, 1.6, 1, "bus-breath");     // two people out of breath
 cloth(W("L19", "cry", 0.0, 0), -26, 0.4, 0); cloth(W("L19", "cry", 0.0, 1), -26, 0.4, 1);       // cloth rub twice (the hem on his eyes)
 tick(F(19, "B", 0.12), -26, 6); one("bus-wood", F(19, "B", 0.12), -34, 0.12, { pre: "lowpass=f=2000," }); hiss(F(19, "B", 0.17), -36, 0.3, 2);   // 19B: the drop on wood (soft)
-{ const t = F(19, "B", 0.12 + 0.05 + 0.35);                                                      // 0.35 s nothing, then ONE deep hard knock from under the wood
-  one("golem-attic-thud", t, -8.5, 0.45, { fo: 0.2 }); one("bus-wood", t, -10, 0.4, { take: 1, pre: "lowpass=f=700,", fo: 0.2 }); one("bus-thud", t, -14, 0.5, { take: 2, pre: "lowpass=f=180,", fo: 0.25 });
-  one("cage-rattle", t + 0.1, -27, 0.6, { take: 1, pre: "lowpass=f=3000,", fo: 0.3 }); one("bus-dust", t + 0.08, -27, 0.9, { take: 1, fo: 0.5 }); }
+[[0.52, 0], [0.7, -1.5], [0.88, 1]].forEach(([u, g], i) => { const t = F(19, "B", u);           // three knocks from outside, the last one hardest
+  one("golem-attic-thud", t, -9 + g, i === 2 ? 0.45 : 0.17, { fo: i === 2 ? 0.2 : 0.06 }); one("bus-wood", t, -11 + g, i === 2 ? 0.4 : 0.16, { take: 1, pre: "lowpass=f=700,", fo: 0.06 }); one("bus-thud", t, -14 + g, i === 2 ? 0.5 : 0.17, { take: 2, pre: "lowpass=f=180,", fo: 0.06 });
+  one("cage-rattle", t + 0.04, -29 + g, 0.3, { take: 1, pre: "lowpass=f=3000,", fo: 0.2 }); one("bus-dust", t + 0.05, -30 + g, 0.4, { take: i, fo: 0.25 }); });
 // ==== PART C: the cottage
 one("plates-clink", S(20, 0.15), -27, 0.3, { take: 0, pre: "lowpass=f=6000,", fo: 0.12 }); one("bowl-scrape", S(20, 0.4), -30, 0.55, { take: 0, fo: 0.3 }); one("re-paper-rustle", S(20, 0.7), -38, 0.3, { take: 0, pre: "lowpass=f=4000," });   // 20: spoons on bowls (night 1)
 one("re-paper-rustle", F(20, "B", 0.12), -34, 0.4, { take: 1, pre: "lowpass=f=3500,", fo: 0.2 }); one("dr-gate-creak", F(20, "B", 0.05), -40, 0.8, { take: 2, pre: "highpass=f=300,lowpass=f=2200,", fo: 0.4 });   // bread; far gate creak on night 2
 one("plates-clink", F(20, "C", 0.25), -27, 0.3, { take: 1, pre: "lowpass=f=6000," }); one("bowl-scrape", F(20, "C", 0.9), -31, 0.5, { take: 2, fo: 0.3 }); one("plates-clink", F(20, "C", 1.7), -30, 0.3, { take: 2, pre: "lowpass=f=5500," });   // night 3: warm and safe
-one("dr-mattress-creak", S(21, 0.45), -27, 2.2, { take: 0, pre: "lowpass=f=3500,", fo: 1.0, fi: 0.15 }); earth(S(21, 1.0), -34, 1.8, 0); stone(S(21, 1.6), -33, 0.4, 0); stone(S(21, 2.2), -34, 0.35, 1);   // 21: slow bed creak, earth between boards, small stones on wood
-one("dr-hair-hiss", E(21, -0.4), -37, 0.4, { take: 2, pre: "highpass=f=1000,", fo: 0.2 });
+[0.1, 0.44, 0.78, 1.12, 1.46].forEach((u, i) => { one("gh-wetstep", S(21, u), -22 + i, 0.3, { take: i, pre: "lowpass=f=3500,", fo: 0.12 }); one("bus-creak", S(21, u + 0.05), -36 + i, 0.25, { take: i % 3, pre: "lowpass=f=2200,", fo: 0.12 }); });   // 21: five wet bare steps to the bed
+one("dr-mattress-creak", S(21, 1.56), -20, 1.1, { take: 0, pre: "lowpass=f=3500,", fo: 0.5, fi: 0.05 }); earth(S(21, 1.0), -34, 1.8, 0); stone(S(21, 1.6), -33, 0.4, 0); stone(S(21, 2.2), -34, 0.35, 1);   // 21: slow bed creak, earth between boards, small stones on wood
+one("dr-hair-hiss", S(21, 2.58), -28, 0.6, { take: 2, pre: "highpass=f=1000,", fo: 0.2 });
 skin(S(22, 0.35), -17, 1); one("dr-mattress-creak", S(22, 0.05), -31, 0.6, { take: 1, pre: "lowpass=f=3000,", fo: 0.3 });   // 22: his hand on his mouth, the bed
 rustle(S(23, 0.1), -29, 1.2, 2); earth(S(23, 0.3), -34, 1.6, 2); stone(W("L23", "alone", 0.0), -36, 0.4, 2);   // 23: cloth as she turns, earth trickle
 [0, 1, 2, 3].forEach((i) => { const t = F(24, "B", 0.1 + i * 0.28); one("golem-clay-squelch", t, -26 + i * 0.5, 0.14, { take: 0, skip: 0.03 * i, pre: `lowpass=f=${2200 + i * 500},`, fo: 0.08 }); one("tk-tik", t + 0.03, -33, 0.06, { take: i, pre: "highpass=f=1500,", fo: 0.04 }); });   // 24B: skin off clay, one per finger
@@ -137,7 +138,8 @@ breath(S(26, 0.1), -38, 1.2, 0, "wl-breath"); skin(S(26, 0.2), -30, 2);         
 tear(S(27, 0.15), -20, { hs: 0.5, ht: 3 });                                                      // 27: the rule again, hiss longest, then silence
 [0.12, 0.2, 0.3].forEach((u, i) => one("vl-drip", S(28, u), -27 + i, 0.14, { take: 6 + i, pre: "lowpass=f=3500,", fo: 0.08 }));   // 28: three wet ticks, the eyes
 cloth(W("L28", "Nell", -0.1), -29, 0.9, 1); skin(W("L29", "We", 0.05), -24, 2); cloth(W("L29", "We", 0.1), -34, 0.6, 0);   // heads turn, his hand closes
-one("bs-snuff", W("L29", "sleep", 0.25), -15, 0.74, { take: 1, fo: 0.3 });                       // lantern out
+one("bone-clack-earth", S(28, 3.64), -14, 0.12, { take: 0, fo: 0.05 }); one("bus-creak", S(28, 3.63), -13, 0.25, { take: 1, pre: "highpass=f=200,lowpass=f=3500,", fo: 0.12 });   // both heads snap to us
+one("bs-snuff", S(28, 3.32), -15, 0.74, { take: 1, fo: 0.3 });                       // lantern out
 
 // ==== SCORE: three stems, ducked under speech in JS (60 ms down, 250 ms up), levels per the brief
 const SRM = 44100, N = Math.round(DUR * SRM), idx = (t) => Math.min(N, Math.max(0, Math.round(t * SRM)));
