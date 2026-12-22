@@ -4,7 +4,7 @@
 //   Every prop: WX.<name>({ x, y, k, ang = 0, flip, light = 1, ...own keys }) -> { svg, under, over, at }.   x, y = screen px of its ORIGIN, k = px per CM (a hand at px-per-hh K holds things at k = K / 24 for Josie, K / 23 brother, K / 27 Dad), ang = degrees clockwise.
 //     svg = whole prop. under + over = the same in two layers for a hand (or a spoon) in between: draw under, hand, over. at = named screen points { x, y } that follow x, y, k, ang.   light 1 = lit from screen right, -1 = from the left.
 //     shadow: true = also a flat contact shadow (standing things only; leave it off in a hand).   tilt = how far we look down on it: 0 = straight from the side, .25 = across a table, .45 = the close-ups, 1 = from above.
-//   bowl({ tilt = .28, fill = 1, bean = true, growl u, rings: [u, u, u], t, light, shadow })   plain turned wood, 16 cm wide, 5.6 high. ORIGIN = centre of its base. BOWL close-up: k 47.5, tilt .4 -> 760 px wide.
+//   bowl({ tilt = .28, fill = 1, bean = true, growl u, rings: [u, u, u], t, light, shadow })   plain turned wood, 16 cm wide, 5.6 high. ORIGIN = centre of its base. BOWL close-up: k 47.5, tilt .3 -> 760 px wide.
 //        growl 0..1 = one whole growl (about 1.2 s): three rings run out one after the other, the bean bobs, all still at 0 and 1. rings overrides: u of each ring by hand (0 = none yet, 1 = gone at the wall). fill 0 = empty, bean false = none. in: "stew" = golden broth.
 //        at: rim (middle of the opening), water, bean, rimL, rimR, front (near lip), base.   under = inside + water, over = the front wall (a spoon dips in between).
 //   pot({ tilt = .22, lid = 0, in: "broth" | "fat" | null, full = .7, steam 0..1, t, dir, clean, blanket, ears, shadow })   black iron, 26 cm wide, 17 high, two ears. ORIGIN = base centre.
@@ -103,11 +103,11 @@ export function bowl(o = {}) {
   }
   const under = contact(L, o, 7.2, Math.max(0.7, 6.4 * s)) + fill(rim, M.bowlL) + ins + inkL(mouth, W * 0.5, 2) + line(S(q.arc(8, 5.6, -Math.PI, 0), false), WL.INK, W);
   // the front: outside wall below the near lip
-  const wall = S(q.lo.concat(q.arc(8, 5.6, 0, Math.PI).slice(1, -1)), true, 0.5), lipD = S(q.arc(8, 5.6, 0, Math.PI).concat(q.arc(RI, 5.6, Math.PI, 0)), true, 0.5), bot = q.y(0) + 4.3 * s;
-  const gr = grainLines(L, (i, X) => { const h = 5 - i * 0.72, r = 7.9 - 0.55 * i; return q.y(h) + s * Math.sqrt(Math.max(0, 64 - X * X)) * lerp(1, 0.75, i / 7) + 0.12 * Math.sin(X * 0.9 + i) + (Math.abs(X) > r ? -(Math.abs(X) - r) * 0.8 : 0); }, 8, -7.9, 7.9, [[-1.9 * li, lerp(yT + 8 * s, bot, 0.6), 2.3, 0.8 * Math.max(0.15, q.C)], [4.6 * li, lerp(yT + 7 * s, bot, 0.42), 1.5, 0.5 * Math.max(0.15, q.C)]]);
+  const wall = S(q.lo.concat(q.arc(8, 5.6, 0, Math.PI).slice(1, -1)), true, 0.5), lipD = S(q.arc(8, 5.6, -0.12, Math.PI + 0.12).concat(q.arc(RI, 5.6, Math.PI + 0.12, -0.12)), true, 0.5), bot = q.y(0) + 4.3 * s;
+  const gr = grainLines(L, (i, X) => { const h = 5 - i * 0.72, r = 7.9 - 0.55 * i; return q.y(h) + s * Math.sqrt(Math.max(0, 64 - X * X)) * lerp(1, 0.75, i / 7) + 0.12 * Math.sin(X * 0.9 + i) + (Math.abs(X) > r ? -(Math.abs(X) - r) * 0.8 : 0); }, 8, -7.9, 7.9, [[-1.7 * li, lerp(yT + 8 * s, bot, 0.52), 2.7, 1.05 * Math.max(0.15, q.C)], [4.7 * li, lerp(yT + 7 * s, bot, 0.4), 1.7, 0.7 * Math.max(0.15, q.C)]]);
   const over = q.C > 0.06 ? fill(wall, M.bowl) + clip(wall, fill(S([[-li * 9, yT - 1], [-li * 5.9, yT + 5 * s], [-li * 5.2, yT + 3.6], [-li * 2.6, bot - 1.1], [li * 2.4, bot - 0.75], [li * 5.4, bot - 1.1], [li * 6, bot + 1.5], [-li * 9, bot + 1.5]], true, 0.35), M.bowlD, 0.8)
-      + fill(S([[li * 3.4, yT + 7.2 * s + 0.35], [li * 6.9, yT + 4.2 * s + 0.3], [li * 7.1, yT + 3 * s + 1.3], [li * 5.6, yT + 5 * s + 2.5], [li * 4.4, yT + 6 * s + 2.4]], true, 0.4), M.bowlL, 0.8) + line(gr, mix(M.bowlD, WL.INK, 0.35), W * 0.4, 0.9)) + inkL(S(q.lo, false), W, 5) : "";
-  const lip = fill(lipD, M.bowlL) + line(S(q.arc(RI, 5.6, 0, Math.PI), false), WL.INK, W * 0.5) + inkL(S(q.arc(8, 5.6, 0, Math.PI), false), W * (q.C > 0.06 ? 0.55 : 1), 6);
+      + fill(S([[li * 3.4, yT + 7.2 * s + 0.35], [li * 6.9, yT + 4.2 * s + 0.3], [li * 7.1, yT + 3 * s + 1.3], [li * 5.6, yT + 5 * s + 2.5], [li * 4.4, yT + 6 * s + 2.4]], true, 0.4), M.bowlL, 0.8) + line(gr, mix(M.bowlD, WL.INK, 0.45), W * 0.5, 0.95)) + inkL(S(q.lo, false), W, 5) : "";
+  const lip = fill(lipD, M.bowlL) + line(S(q.arc(RI, 5.6, 0, Math.PI), false), WL.INK, W * 0.5) + line(S(q.arc(8, 5.6, -0.2, 0.25, 4), false) + S(q.arc(8, 5.6, Math.PI - 0.25, Math.PI + 0.2, 4), false), WL.INK, W) + inkL(S(q.arc(8, 5.6, 0, Math.PI), false), W * (q.C > 0.06 ? 0.55 : 1), 6);
  
   return out(under, over + lip, { rim: L.at(0, yT), water: L.at(0, yw), bean: L.at(...bn), rimL: L.at(-7.8, yT), rimR: L.at(7.8, yT), front: L.at(0, yT + 8 * s), base: L.at(0, 0) });
 }
@@ -141,8 +141,8 @@ export function pot(o = {}) {
   over += fill(S(q.arc(12.4, 17, 0, Math.PI).concat(q.arc(RI, 17, Math.PI, 0)), true, 0.5), M.potL) + line(S(q.arc(RI, 17, 0, Math.PI), false), WL.INK, W * 0.5) + inkL(S(front, false), W * 0.6, 7);
   if (o.blanket) over += wrap();
   function wrap() {   // plain grey wool, pulled up round the belly, gathered in front, one corner hangs
-    const top = [], N = 12; for (let i = 0; i <= N; i++) { const a = Math.PI * i / N; top.push([Math.cos(a) * (14.2 + 0.35 * Math.sin(i * 2.4)), q.y(13.6) + Math.sin(a) * 12.4 * s + 0.55 * Math.sin(i * 1.9) + 0.7 * Math.sin(a)]); }
-    const b = [[-14.6, q.y(9)], [-15, q.y(4.5)], [-13, q.y(0.4) + 3 * s], [-10, bot + 0.9], [-7.6, bot + 3.8], [-4.6, bot + 6.6], [-3.4, bot + 3.4], [-0.5, bot + 1.5], [5, bot + 1.3], [10.4, bot + 0.2], [14, q.y(1.6) + 3 * s], [15.2, q.y(5)], [14.9, q.y(9.6)]], d = S(top.concat(b), true, 0.45);
+    const top = [], N = 12, hg = 1 - run; for (let i = 0; i <= N; i++) { const a = Math.PI * i / N; top.push([Math.cos(a) * (14.2 + 0.35 * Math.sin(i * 2.4)), q.y(13.6) + Math.sin(a) * 12.4 * s + 0.55 * Math.sin(i * 1.9) + 0.7 * Math.sin(a)]); }
+    const b = [[-14.6, q.y(9)], [-15, q.y(4.5)], [-13, q.y(0.4) + 3 * s], [-10, bot + 0.9], [-7.6, bot + 1.2 + 2.6 * hg], [-4.6, bot + 1.4 + 5.2 * hg], [-3.4, bot + 1.4 + 2 * hg], [-0.5, bot + 1.5], [5, bot + 1.3], [10.4, bot + 0.2], [14, q.y(1.6) + 3 * s], [15.2, q.y(5)], [14.9, q.y(9.6)]], d = S(top.concat(b), true, 0.45);
     const roll = S(top.concat(top.slice().reverse().map(([X, Y], i) => [X * 0.985, Y + 1.7 + 0.35 * Math.sin(i * 1.7)])), true, 0.45), y9 = q.y(9), fold = (a) => S(a, false);
     return fill(d, M.blanket) + clip(d, fill(S([[-li * 17, y9 - 6], [-li * 11, y9], [-li * 9.6, bot - 4], [-li * 3, bot - 1.6], [li * 4, bot - 2.4], [li * 9, bot - 2.6], [li * 16, bot - 5], [li * 16, bot + 8], [-li * 17, bot + 8]], true, 0.4), M.blanketD) + fill(S([[li * 6.6, y9 - 2], [li * 8.4, y9 - 2.4], [li * 6.8, y9 + 3.4], [li * 3.4, bot - 3.4], [li * 3, bot - 4]], true, 0.4), M.blanketD, 0.85)
       + line(fold([[-9, y9 - 1], [-7.6, y9 + 3], [-7.4, bot + 1]]) + fold([[-3.2, y9 + 0.4], [-4.6, y9 + 4], [-6, bot + 2.8]]) + fold([[2, y9 + 0.5], [0.4, y9 + 4.4], [-3.4, bot + 1.4]]) + fold([[8, y9 - 1.6], [7.2, y9 + 2.4], [3.4, bot - 1]]) + fold([[12.2, y9 - 1.8], [12.2, y9 + 3], [10, bot - 2.4]]), WL.INK, W * 0.5, 0.9))
@@ -276,20 +276,19 @@ export function steam(o = {}) {
     s += ribbonSvg(ribbon(pts, ws), (o.a ?? 1) * (1 - 0.16 * i) * Math.min(1, am * 2.5), Math.max(1.6, L.W * 0.34)); }
   return { svg: s, under: s, over: "", at: { top: L.at(dir * H * 0.55, -H) } };
 }
-// one rolling lump: lobes round a circle, a lit side, a curled line inside
-function billow(x, y, r, seed, a, turn, W) {
-  const N = 7, p = []; for (let i = 0; i < N * 2; i++) { const an = i / (N * 2) * TAU + turn, q = i % 2 ? 1.06 + 0.12 * hash(seed + i) : 0.83 + 0.08 * hash(seed + i * 3); p.push([x + Math.cos(an) * r * q, y + Math.sin(an) * r * q]); }
-  const d = trim(smoothPath(p, true, 0.55)), lit = trim(smoothPath(Array.from({ length: 9 }, (_, i) => { const an = i / 9 * TAU; return [x + r * 0.16 + Math.cos(an) * r * (0.62 + 0.07 * hash(seed + i * 5)), y + r * 0.2 + Math.sin(an) * r * (0.6 + 0.08 * hash(seed + i * 7))]; }), true, 0.5));
-  const sp = trim(smoothPath(Array.from({ length: 9 }, (_, i) => { const v = i / 8, an = turn * 1.4 + seed + v * 5.2, q = r * lerp(0.66, 0.12, v); return [x + Math.cos(an) * q, y + Math.sin(an) * q]; }), false, 0.5));
-  return `<g opacity="${Math.round(a * 100) / 100}">${line(d, mix(M.steam, WL.INK, 0.55), W * 2)}${fill(d, M.steam)}${fill(lit, M.steamL, 0.85)}${line(sp, mix(M.steam, WL.INK, 0.38), W * 1.1, 0.8)}</g>`;
-}
+// 25B: broad golden ribbons fan out from the pot, roll up over the face and end in slow curls; a wide pale sheet of the same shape lies under them
 export function steamBurst(o = {}) {
-  const u = clamp(o.u ?? 0), t = o.t ?? u * 1.2, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 420, N = 17, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len; let s = ""; if (u <= 0.005 || u >= 0.995) return { svg: "" };
-  const L = [];
-  for (let i = 0; i < N; i++) { const b = i / N * 0.34, v = (u - b) / (1 - b); if (v <= 0.02) continue; const go = 1 - (1 - v) ** 2.4, far = 0.72 + 0.42 * hash(i * 3.7), side = j(i * 5.9 + 2) * w * 0.5 * go ** 1.2, x = x0 + dx * go * far + nx * side + 14 * Math.sin(t * 3 + i), y = y0 + dy * go * far + ny * side - 60 * v * v, r = w * (0.05 + 0.2 * go * (0.7 + 0.6 * hash(i * 2.3))) * (1 - 0.55 * clamp((u - 0.6) / 0.4) ** 1.3), a = Math.min(1, v * 6) * (1 - ease((u - 0.52 - 0.1 * hash(i)) / 0.4)); if (a > 0.02) L.push([go * far, billow(x, y, r, i + 3, a * 0.88, (i % 2 ? 1 : -1) * v * 2.4, 2.6)]); }
-  // the ribbons that feed it from the pot
-  for (let i = 0; i < 3; i++) { const g = clamp(u * 3.2), m = 12, pts = [], ws = []; for (let q = 0; q <= m; q++) { const v = q / m * g, sw = Math.sin(v * 6.5 - t * 4.5 + i * 2.1) * w * 0.16 * v; pts.push([x0 + dx * v + nx * (sw + (i - 1) * w * 0.13 * v), y0 + dy * v + ny * (sw + (i - 1) * w * 0.13 * v)]); ws.push(w * (0.022 + 0.05 * v) * (0.7 + 0.3 * Math.sin(v * 5 + i - t * 2)) * Math.min(1, (1 - q / m) * 4 + 0.05)); } s += ribbonSvg(ribbon(pts, ws), 0.95 * (1 - ease((u - 0.62) / 0.36)), 2.4); }
-  return { svg: s + L.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("") };
+  const u = clamp(o.u ?? 0), t = o.t ?? u * 1.2, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 420, N = 8, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len; if (u <= 0.005 || u >= 0.995) return { svg: "" };
+  const fade = 1 - ease((u - 0.62) / 0.36), all = [];
+  for (let i = 0; i < N; i++) {
+    const late = 0.1 * hash(i * 2.9), g = 1 - (1 - clamp((u - late) / (0.62 - late))) ** 1.9, tail = 0.72 * ease((u - 0.5) / 0.5); if (g - tail < 0.04) continue;
+    const f = (i + 0.5) / N * 2 - 1, side = f * w * 0.62, far = len * (1.12 - 0.42 * Math.abs(f) + 0.24 * j(i * 3.3)), turn = f >= 0 ? 1 : -1, R = w * (0.13 + 0.09 * hash(i * 4.7)), pts = [], ws = [], m = 26;
+    const at = (v) => { const q = Math.min(1, v / 0.62), sw = Math.sin(q * 5.4 - t * 3.2 + i * 1.9) * w * 0.07 * q, a = side * q ** 1.7 + sw * (1 - 0.4 * q), b = far * (1 - (1 - q) ** 1.35); let px = a, py = b;
+      if (v > 0.62) { const z = (v - 0.62) / 0.38, an = z * 5.6, r = R * (1 - 0.66 * z); px += turn * (R - Math.cos(an) * r); py += Math.sin(an) * r; } return [x0 + nx * px + dx / len * py, y0 + ny * px + dy / len * py - 50 * u * v]; };
+    for (let q = 0; q <= m; q++) { const v = lerp(tail, g, q / m); pts.push(at(v)); ws.push(w * (0.016 + 0.075 * Math.min(1, v / 0.55) * (1 - 0.62 * clamp((v - 0.62) / 0.38))) * (0.82 + 0.3 * Math.sin(v * 6 + i * 1.3 - t * 2)) * Math.min(1, (m - q) / 3.5 + 0.04) * (tail > 0 ? Math.min(1, q / 4 + 0.05) : 1) * (0.55 + 0.45 * fade)); }
+    all.push([Math.abs(f), ribbon(pts, ws), ribbon(pts, ws.map((q, n0) => q * 2.5 + Math.min(1, n0 / 8) * w * 0.02))]); }
+  all.sort((a, b) => b[0] - a[0]);
+  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + fill(all.map((q) => q[2].d).join(""), M.steam, 0.42) + all.map((q) => fill(q[1].d, M.steam, 0.85) + fill(q[1].inner, M.steamL, 0.8) + line(q[1].d, mix(M.steam, WL.INK, 0.5), 4, 0.9)).join("") + "</g>" };
 }
 export function pourStream(o = {}) {
   const u = clamp(o.u ?? 0.5), t = o.t ?? u * 1.4, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 26, a = Math.max(0, (u - 0.82) / 0.18) ** 1.5, b = Math.min(1, u / 0.18) ** 1.5, m = 12, pts = [], ws = []; if (b - a < 0.02) return { svg: "" };
@@ -303,13 +302,13 @@ export function pourStream(o = {}) {
 
 // ---------------------------------------------------------------- the lump of lake ice
 export function iceHeart(o = {}) {
-  const rk = (o.rock ?? 0) * 13, L = loc({ ...o, ang: (o.ang ?? 0) + rk }), { W, S } = L, t = o.t ?? 0, li = o.light ?? 1, dull = mix(E.iceHeart, M.snowD, 0.45), deep = mix(E.iceHeart, M.printD, 0.58), pale = mix(E.iceHeartL, dull, 0.18);
-  const O = [[-4.9, -2.1], [-4.4, -5], [-2.7, -7.1], [-0.4, -7.5], [2, -8], [4.3, -6.2], [5.2, -3.6], [4.5, -1], [2.4, 0.3], [-1.2, 0.5], [-3.9, -0.2]], d = L.T("M" + O.map((p) => p.join(",")).join("L") + "Z"), pg = (p, c, a) => fill(L.T("M" + p.map((q) => q.join(",")).join("L") + "Z"), c, a);
+  const rk = (o.rock ?? 0) * 13, L = loc({ ...o, ang: (o.ang ?? 0) + rk }), { W, S } = L, t = o.t ?? 0, li = o.light ?? 1, dull = mix(mix(E.iceHeart, M.snowD, 0.5), M.tin, 0.35), deep = mix(E.iceHeart, M.printD, 0.58), pale = mix(E.iceHeartL, dull, 0.38);
+  const O = [[-4.9, -2.1], [-4.4, -5], [-2.7, -7.1], [-0.4, -7.5], [2, -8], [4.3, -6.2], [5.2, -3.6], [4.5, -1], [2.4, 0.3], [-1.2, 0.5], [-3.9, -0.2]], d = S(O, true, 0.62), pg = (p, c, a) => fill(L.T("M" + p.map((q) => q.join(",")).join("L") + "Z"), c, a);
   let s = fill(d, dull) + clip(d, pg([[-5.5, -8], [-2.7, -7.1], [-2, -4.6], [-3.4, -1.6], [-2.6, 1], [-6, 1]], li > 0 ? deep : pale, 0.7) + pg([[2, -8.4], [4.6, -6.6], [5.6, -3.4], [3.2, -4], [1.4, -6]], li > 0 ? pale : deep, 0.85) + pg([[-2.4, 1], [-1.4, -1], [2.2, -1.2], [5.4, -2.6], [5, 1]], deep, 0.65) + pg([[-2.7, -7.2], [-0.4, -7.7], [1.2, -6.2], [-1.4, -5.7]], pale, 0.7)
     // something round, deep inside: only a paler and a darker curve
     + fill(L.el(0.4, -3.5, 2.15, 2, 11, 0.03), mix(deep, WL.INK, 0.25), 0.55) + line(S([[-1.2, -4.7], [-0.2, -5.4], [1.2, -5.3]], false), pale, W * 0.5, 0.6)
     + line(L.T("M-2.7,-7.1 L-2,-4.6 L-3.4,-1.6 L-3.9,-0.2M-2,-4.6 L-0.2,-3.9 L0.5,-2.1 L2.4,-1.2 L2.6,0.3M2,-8 L1.4,-6 L3.2,-4 L5.2,-3.6M3.2,-4 L2.4,-1.2"), pale, W * 0.42, 0.9) + line(L.T("M-0.2,-3.9 L1,-4.5 L1.4,-6"), WL.INK, W * 0.34, 0.6)
-    + [[-3.2, -4, 0.34], [-2.5, -2.9, 0.22], [-3.5, -2.8, 0.18], [3.6, -2.4, 0.3], [2.9, -3, 0.18], [0.2, -6.5, 0.26], [3.4, -5.6, 0.2], [-0.8, -0.8, 0.24]].map(([a, b, r]) => line(L.el(a, b, r, r * 1.15, 7), pale, W * 0.34, 0.95)).join("")) + inkL(d, W, 6);
+    + [[-3.2, -4, 0.34], [-2.5, -2.9, 0.22], [-3.5, -2.8, 0.18], [3.6, -2.4, 0.3], [2.9, -3, 0.18], [0.2, -6.5, 0.26], [3.4, -5.6, 0.2], [-0.8, -0.8, 0.24]].map(([a, b, r]) => line(L.el(a, b, r, r * 1.15, 7), pale, W * 0.34, 0.95)).join("") + fill(S([[-3.6, -7.6], [0, -8.6], [3.4, -8.2], [4.4, -6.3], [3.3, -6.5], [2.4, -7], [1.2, -6.5], [-0.2, -6.9], [-1.6, -6.3], [-2.8, -6.6]], true, 0.5), M.snowL)) + inkL(d, W, 6);
   if ((o.steam ?? 0) > 0.01) { const p = L.at(0.4, -7.2), g = [M.steam, M.steamL]; M.steam = mix(M.snowL, M.snowD, 0.3); M.steamL = M.snowL; s = steam({ x: p.x, y: p.y, k: L.k, t, amount: o.steam, n: 2, h: 17, dir: 0.15, w: 0.75, seed: 6, a: 0.85 }).svg + s; [M.steam, M.steamL] = g; }
   return out(s, "", { top: L.at(0.4, -7.6), rest: L.at(0, 0) });
 }
