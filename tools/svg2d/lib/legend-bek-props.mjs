@@ -301,15 +301,15 @@ function hangSurface(g, o) {
 // the patches are bent with them, and the lower right corner hangs down 0.35 k. u across, v down; `spread` (0..1, the fall) opens it out a little.
 function parcelSurface(g, o) {
   const k = o.k, Wd = 1.5 * k * (1 + 0.25 * (o.spread ?? 0)), Hd = 0.85 * k, ang = (o.ang ?? 0) * D2R, c = Math.cos(ang), s = Math.sin(ang), ph = (o.seed ?? 1) * 1.7, cy = 0.46 * Hd;
-  const F = [[0.34, 0.1, 0.1], [0.68, -0.08, 0.12]];   // fold ridges: v at the middle, slope across u, height (k)
+  const F = [[0.34, 0.1, 0.2], [0.68, -0.08, 0.24]];   // fold ridges: v at the middle, slope across u, height (k)
   return (u, v) => {
     const a = 2 * u - 1, b = 2 * v - 1, rx = lerp(a, a * Math.sqrt(1 - b * b / 2), 0.55), ry = lerp(b, b * Math.sqrt(1 - a * a / 2), 0.55);
     const cw = sm(clamp((a - 0.3) / 0.7)) * sm(clamp((b - 0.25) / 0.75));            // the hanging corner (lower right)
     let x = rx * Wd / 2 - cw * 0.12 * k * a, y = cy + ry * Hd / 2 + cw * 0.35 * k;
     let z = (0.2 * Math.max(0, 1 - (a * a + b * b) * 0.62) + 0.03 * Math.sin(u * 7 + ph)) * k;
     for (const [fv, sl, h] of F) {
-      const d = v - (fv + sl * (u - 0.5)), w = Math.max(0, 1 - Math.abs(d) / 0.1);
-      z += h * k * w * w * (3 - 2 * w) * (1 - Math.abs(a) * 0.35); y += d > 0 ? 0.035 * k * w : -0.035 * k * w; x += 0.02 * k * d * 8 * w;
+      const d = v - (fv + sl * (u - 0.5)), w = Math.max(0, 1 - Math.abs(d) / 0.13);
+      z += h * k * w * w * (3 - 2 * w) * (1 - Math.abs(a) * 0.35); y += d > 0 ? 0.07 * k * w : -0.07 * k * w; x += 0.02 * k * d * 8 * w;
     }
     const sx = (o.sx ?? 0) * v * v;
     return [g[0] + (x + sx) * c - y * s, g[1] + (x + sx) * s + y * c, z];
@@ -350,8 +350,8 @@ export function blanket(state, a, t, o = {}) {
   } else if (state === "bundle" || state === "fall") {
     const hand = o.hand ?? "R", g = o.grip ?? (a["hand" + hand] ?? a.handR), sw = (o.swing ?? 0) * Math.sin(t * 4.2 + seed);
     if (state === "bundle") {
-      cfg.creases = [{ pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.34 - 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 0.8, w1: 2.8, op: 0.6 }, { pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.68 + 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 0.8, w1: 2.8, op: 0.6 }];
-      cfg.pitch = o.pitch ?? 6; S = parcelSurface(g, { k, ang: sw, seed, sx: -sw * 0.004 * k }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
+      cfg.creases = [{ pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.34 - 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 1, w1: 4.2, op: 0.85 }, { pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.68 + 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 1, w1: 4.2, op: 0.85 }];
+      cfg.pitch = o.pitch ?? 16; S = parcelSurface(g, { k, ang: sw, seed, sx: -sw * 0.004 * k }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
       const bt = S(0.95, 1); at.bottom = [bt[0], bt[1]];
     } else {
       const u = clamp(o.u ?? ((t - (o.t0 ?? 0)) * 3)), p0 = o.p0 ?? g, p1 = o.p1 ?? [p0[0], a.floor ?? p0[1] + 4 * k], w = u * u, gg = [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w)];
