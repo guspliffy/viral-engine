@@ -122,7 +122,7 @@ const exprOf = (e) => { if (!e) return X0; if (typeof e === "string") { const q 
 // ---------- hair ----------
 // azimuth (0 = over the nose, + = the near side, 180 = nape), tip height y, half width, own bend, how much the wind takes it (0..1), root
 const HAIR = [];
-{ const near = [[6, -.26, .034, .5], [24, -.27, .035, -.4], [42, -.3, .032, .3], [58, -.02, .036, .2], [73, .13, .034, -.2], [88, .03, .042, .25], [103, -.1, .038, .2], [119, -.03, .038, -.3], [136, -.2, .036, .3], [152, -.27, .036, -.2], [168, -.24, .038, .4]], far = [[-13, -.21, .034, -.5], [-31, -.24, .035, .4], [-49, -.27, .032, -.3], [-65, .07, .037, -.2], [-80, .12, .036, .3], [-95, .0, .04, -.25], [-110, .05, .038, -.2], [-126, -.04, .04, .3], [-143, .04, .038, -.3], [-160, -.14, .036, .3], [-176, -.22, .036, -.4]];
+{ const near = [[6, -.26, .034, .5], [24, -.27, .035, -.4], [42, -.3, .032, .3], [58, -.02, .036, .2], [73, .13, .034, -.2], [88, .0, .038, .25], [103, -.2, .035, .2], [119, -.14, .036, -.3], [136, -.2, .036, .3], [152, -.27, .036, -.2], [168, -.24, .038, .4]], far = [[-13, -.21, .034, -.5], [-31, -.24, .035, .4], [-49, -.27, .032, -.3], [-65, .07, .037, -.2], [-80, .12, .036, .3], [-95, .0, .04, -.25], [-110, .05, .038, -.2], [-126, -.04, .04, .3], [-143, .04, .038, -.3], [-160, -.14, .036, .3], [-176, -.22, .036, -.4]];
   near.forEach(([a, y, w, b], i) => { HAIR.push({ a, y, w, b, g: .25 + .3 * hash(i * 3 + 1), sd: i }); }); far.forEach(([a, y, w, b], i) => { HAIR.push({ a, y, w, b, g: .25 + .3 * hash(i * 5 + 2), sd: 20 + i }); });
   [20, -35, 75, -95, 140, -150, 178, 55, -65, 110, -120, 160, 0].forEach((a, i) => HAIR.push({ a, y: -.36, w: .019 + .009 * hash(i * 3 + 1), b: i % 2 ? .4 : -.4, g: 1, sd: 40 + i, fly: 1 })); [95, -80, 130, -125, 170, 70, -20].forEach((a, i) => HAIR.push({ a, y: -.02 - .2 * hash(i + 3), w: .021, b: .3, g: .6, sd: 60 + i, fly: 1, rev: 1 })); }
 const SHELL = [[.1, -.555], [.36, -.545], [.62, -.485], [.83, -.385], [.96, -.255], [1.03, -.11], [1.05, .05], [1.05, .2], [1.04, .35], [1.02, .5], [1, .65], [1, .8]];   // share of the head's radius at a height: the line a wet strand takes
@@ -158,12 +158,12 @@ export function deaconHead(o) {
   const strand = (h, T_ = t) => {
     const rot = lag ? lag[0].f * .5 : 0, m = radius(h.a, f), xr = m.x / R, edge = Math.abs(xr), lee = clamp((xr * ws + .3) / 1.2), front_ = m.z >= 0;
     const flex = aw * (h.rev ? clamp(1.1 - 1.3 * lee) * sm(100, 118, f) : h.fly ? .75 + .25 * lee : clamp(.06 + (edge > .55 || lee > .5 ? 1.05 : .5) * lee ** 1.7 * (.75 + h.g) + .05 * h.g)), L = h.y + (buried ? .02 : 0) - (h.fly || hash(h.sd * 8.3) > .8 ? 0 : .13 * sm(100, 120, f) * sm(1, .6, edge)) + (.12 + .22 * hash(h.sd * 5.9)) * edge ** 4 * (front_ || f > 60 ? 1 : .75) * (h.fly ? .3 : 1) * (1 - .85 * aw * sm(.4, .1, lee)) + (front_ ? 0 : .1), N = k < 330 ? 5 : 7, y1 = L; let s1 = 0; for (let i = 1; i < SHELL.length; i++) if (SHELL[i][1] <= y1 || i === 1) s1 = LEN_[i]; else { s1 = LEN_[i - 1] + (LEN_[i] - LEN_[i - 1]) * clamp((y1 - SHELL[i - 1][1]) / (SHELL[i][1] - SHELL[i - 1][1])); break; }
-    const tot = s1, out = [], sway = (.012 + .03 * aw) * Math.sin(T_ * (2.1 + 5 * aw) + h.sd * 1.7), fan = hash(h.sd * 4.1 + 2), W1 = tot * (.72 + .5 * fan + .25 * h.g) * (.8 + .25 * aw);
+    const tot = s1, out = [], sway = (.012 + .03 * aw) * Math.sin(T_ * (2.1 + 5 * aw) + h.sd * 1.7), fan = hash(h.sd * 4.1 + 2), W1 = tot * (.72 + .5 * fan + .25 * h.g) * (.8 + .25 * aw) * lerp(.72, 1, sm(35, 70, f));
     let p0 = null;
     for (let i = 0; i <= N; i++) {
       const s = i / N, [r, yy] = shell(s * tot); let px = cx + xr * R * r + h.b * .03 * Math.sin(Math.PI * s), py = yy; if (i === 0) { p0 = [px, py]; }
       // blown: leaves the head along the wind, rises a little, the tip hangs
-      const slope = h.rev ? -.12 + .35 * fan : h.fly ? lerp(-.42, .3, hash(h.sd * 2.7 + 5)) : lerp(-.15, lerp(.95, .3, sm(100, 118, f) * sm(.3, .6, lee)), hash(h.sd * 2.7 + 5)), dir = h.rev ? -1.3 : 1, bend = (h.rev ? 1.5 : (.55 + .6 * hash(h.sd * 6.3)) * lerp(1, .6, sm(100, 118, f))) * (1 - .2 * aw), W2 = W1 * (h.rev ? .75 : h.fly ? 1.25 : 1);
+      const slope = h.rev ? -.12 + .35 * fan : h.fly ? lerp(-.42, .3, hash(h.sd * 2.7 + 5)) : lerp(-.15, lerp(lerp(.95, .5, sm(60, 85, f)), .3, sm(100, 118, f) * sm(.3, .6, lee)), hash(h.sd * 2.7 + 5)), dir = h.rev ? -1.3 : 1, bend = (h.rev ? 1.5 : (.55 + .6 * hash(h.sd * 6.3)) * lerp(1, .6, sm(100, 118, f))) * (1 - .2 * aw), W2 = W1 * (h.rev ? .75 : h.fly ? 1.25 : 1);
       const free = sm(.12, .75, s), bx = p0[0] + ws * dir * W2 * (s - .16 * s ** 3) + (h.rev ? 0 : xr * R * .5 * s), by = p0[1] + W2 * slope * s + W2 * bend * .62 * s ** 2.7 - (.05 + .07 * fan) * Math.sin(Math.PI * s ** .8) * aw, q = flex * (h.fly ? sm(0, .5, s) : free);
       px = lerp(px, bx, q); py = lerp(py, by, q);
       const z = s ** 1.6; px += sway * z * (front_ && edge < .6 && !h.fly ? .35 : 1) + ws * .02 * flex * z * Math.sin(T_ * 11 + h.sd * 2 - s * 3); py += .5 * sway * z * flex;
@@ -187,7 +187,7 @@ export function deaconHead(o) {
   let back = HB ? HB.def : ""; if (napeOn > .02) back += `<path d="${P(nape.map(([a, b, c]) => { const q = [lerp(cx, a, napeOn), lerp(.1, b, napeOn)]; if (c) q.push(1); return q; }))}" fill="${mix(Q.wet, E.ink, .5)}"/>`; if (HB) back += HB.svg;
 
   // ---------- skull
-  let s = ""; const cS = uid("cs"), cF = uid("cf"), dS = P(Sk), dF = P(F), dJ = P(J), boneM = mix(Q.bone, Q.boneD, .55), boneS = mix(Q.boneD, Q.boneX, .28), skullOn = f > 14 || buried;
+  let s = "", snails = ""; const cS = uid("cs"), cF = uid("cf"), dS = P(Sk), dF = P(F), dJ = P(J), boneM = mix(Q.bone, Q.boneD, .55), boneS = mix(Q.boneD, Q.boneX, .28), skullOn = f > 14 || buried;
   s += `<defs><clipPath id="${cS}"><path d="${dS}"/></clipPath><path id="${cF}p" d="${dF}"/><clipPath id="${cF}"><use href="#${cF}p"/></clipPath></defs>`;
   const bone = (d, sh, inside = "", q = 1) => { const id = uid("b"); return `<defs><path id="${id}" d="${d}"/><clipPath id="${id}c"><use href="#${id}"/></clipPath></defs><use href="#${id}" fill="${boneM}"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(sh[0] * k * sg)}" y="${f1(sh[1] * k)}" fill="${Q.bone}"/>${inside}</g><use href="#${id}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * q)}" stroke-linejoin="round"/>`; };
   const teeth = (row, n, h, c, up = 1) => { const C = DH.even(row, n * 2, 6); let d = "", g = ""; for (let i = 0; i < n; i++) { const a = C[i * 2], m = C[i * 2 + 1], b = C[i * 2 + 2], z = h * (1 - .12 * Math.abs(i - n / 2) / n) * up, tx = (b[0] - a[0]) * .06; d += DH.path(TT([[a[0] + tx, a[1]], [m[0], m[1] - .16 * z], [b[0] - tx, b[1]], [b[0] - tx, b[1] + z * .8], [m[0], m[1] + z], [a[0] + tx, a[1] + z * .8]])); } return `<path d="${d}" fill="${c}" stroke="${E.ink}" stroke-width="${f1(w * .5)}" stroke-linejoin="round"/>`; };
@@ -202,7 +202,7 @@ export function deaconHead(o) {
     s += bone(dS, [-.012, -.02], ins);
     // cracks: ink with a pale lip below
     const cr = CRACK.slice(0, small ? 6 : 99).map(([q, ...L]) => [q, (k < 330 ? L.map(onSkull) : DH.sample(L.map(onSkull), 2)).map((p, i) => (i % 2 ? [p[0] + .006 * (hash(i * 3 + q * 7) - .5), p[1] + .012 * (hash(i * 5 + q * 11) - .5)] : p))]), wide = clamp((hf.x + .35 + (ragX(0) - hf.x)) * 1.2, 0, 1);
-    s += `<g clip-path="url(#${cS})">` + (fine ? cr.map(([q, L]) => tap(TT(L.map(([a, b]) => [a - .004, b + .009])), w * .5 * q, { col: Q.boneD, a: .1, b: .5, hard: 1 })).join("") : "") + cr.map(([q, L]) => tap(TT(L), w * .85 * q, { a: .02, b: .75, hard: 1 })).join("") + (small ? "" : DOTS.map(onSkull).map((p, i) => { const c = T(p); return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(w * .5)}" ry="${f1(w * .28)}" fill="${Q.boneX}" opacity=".8"/>`; }).join("")) + "</g>";
+    s += `<g clip-path="url(#${cS})">` + (fine ? cr.map(([q, L]) => tap(TT(L.map(([a, b]) => [a - .004, b + .009])), w * .5 * q, { col: Q.boneD, a: .1, b: .5, hard: 1 })).join("") : "") + cr.map(([q, L]) => tap(TT(L), w * (k < 330 ? 1.15 : .95) * q, { a: .02, b: .75, hard: 1 })).join("") + (small ? "" : DOTS.map(onSkull).map((p, i) => { const c = T(p); return `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(w * .5)}" ry="${f1(w * .28)}" fill="${Q.boneX}" opacity=".8"/>`; }).join("")) + "</g>";
     // jaw gap, back teeth, cheek arch
     if (!buried || f > 100) s += poly(GAP(f), mix(Q.boneX, E.ink, .75)) + `<path d="${P(GAP(f))}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * .7)}"/>` + (f < 172 ? teeth(ROWU(f), 3, .062, Q.bone) + teeth(drop(ROWU(f).map((p) => [p[0] + .004, p[1] + .068]), .3), 3, .05, mix(Q.bone, Q.boneD, .45)) : "");
     if (buried && f < 118) { const g = GRIN(f), od = .03 + .05 * open; s += bone(P(CHEEK(f)), [-.01, -.02], "", .6);
@@ -213,7 +213,7 @@ export function deaconHead(o) {
       s += `<clipPath id="${id}"><path d="${P(h)}"/></clipPath><path d="${P(h)}" fill="${mix(Q.boneX, Q.boneD, .6)}" stroke="${E.ink}" stroke-width="${f1(w * .8)}" stroke-linejoin="round"/><g clip-path="url(#${id})"><path d="${P(inn)}" fill="${mix(E.ink, "#05060c", .7)}"/>`
         + poly([[hf.x - hf.rx * 1.1, hf.y + hf.ry * .62], [hf.x - hf.rx * .3, hf.y + hf.ry * .56], [hf.x + hf.rx * .8, hf.y + hf.ry * .66], [hf.x + hf.rx, hf.y + hf.ry * 1.2], [hf.x - hf.rx, hf.y + hf.ry * 1.2]], M.deepD, .95) + ln([[hf.x - hf.rx * .8, hf.y + hf.ry * .64], [hf.x - hf.rx * .1, hf.y + hf.ry * .59], [hf.x + hf.rx * .6, hf.y + hf.ry * .67]], .6, { col: M.run, op: .8 }) + "</g>";
       const wv = (q) => .02 * Math.sin(t * 1.9 + q); if (!small) s += [[-.7, .5, -.5, 1.3, -.72, 2], [.35, .7, .5, 1.35, .3, 1.8]].map(([a, b, c, d, e, g], i) => DH.uni([DH.tubePts(DH.sample(TT([[hf.x + a * hf.rx, hf.y + b * hf.ry], [hf.x + c * hf.rx, hf.y + d * hf.ry], [hf.x + e * hf.rx + wv(i * 2) - .1 * aw * (ws < 0 ? 1 : -.5), hf.y + g * hf.ry]]), 4), (u) => k * .013 * (1 - .85 * u))], mix(M.weed, M.gold, .4), { k, w: w * .5, shade: M.weedD })).join("");
-      const flat = clamp(hf.rx / .14, .25, 1); SNAIL.forEach(([a, b, r], i) => { const p = [hf.x + a * hf.rx, hf.y + b * hf.ry], ex = clamp((p[0] - backX(p[1])) / .1, .55, 1); s += snail(T(p), r * k * S * (small ? 1.1 : 1), i, w, flat * ex, roll + 12 * i); }); }
+      const flat = clamp(hf.rx / .14, .25, 1); snails = SNAIL.map(([a, b, r], i) => { const p = [hf.x + a * hf.rx, hf.y + b * hf.ry], ex = clamp((p[0] - backX(p[1])) / .1, .55, 1); return snail(T(p), r * k * S * lerp(1.32, 1.08, sm(100, 122, f)), i, w, flat * ex, roll + 12 * i); }).join(""); }
     // the mask's shadow on the bone
     s += `<g clip-path="url(#${cS})">` + poly([...RA, ...RA.slice().reverse().map((p) => [p[0] - .03 * sm(180, 145, f), p[1] + .008])], Q.boneX, .45) + "</g>";
   }
@@ -253,6 +253,7 @@ export function deaconHead(o) {
   // ---------- hair over it, its shadow first
   if (HFr) { s += HFr.def + `<g clip-path="url(#${cS})" opacity=".34"><use href="#${HFr.id}" x="${f1(k * .012)}" y="${f1(k * .026)}" fill="${mix(Q.boneX, Q.hollow, .4)}"/></g>` + (f < 178 ? `<g clip-path="url(#${cF})" opacity=".42"><use href="#${HFr.id}" x="${f1(k * .012)}" y="${f1(k * .024)}" fill="${Q.hollow}"/></g>` : ""); }
   s += `<path d="${P(CAP)}" fill="${Q.wet}" stroke="${E.ink}" stroke-width="${f1(w * .8)}"/>` + (HFr ? HFr.svg : "");
+  s += snails;
   if (buried) s += frozen(f, cx, R, T, k, w, small);
 
   // ---------- hat
