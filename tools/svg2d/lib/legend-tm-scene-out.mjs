@@ -59,7 +59,7 @@ FR.lane = (s) => {
 FR.run = (s) => {
   const S = TO.outside("DOORS", s.t, { door: { his: 1, hers: s.hers }, lit: { his: 0.2, hers: 1 } }), k = s.k;
   const m = man("run", { x: s.manX, y: s.manY, k, t: s.t, phase: s.phase, view: "q", ...MOON(1), head: { yaw: s.yaw, expr: "panic", look: [s.look, 0.1] } });
-  const X = s.manX, flood = s.hair > 0.02 ? clipR(64, 300, 1200, 2000, W.pour({ path: [[70, 1130], [190, 1090 + 20 * Math.sin(s.t * 5)], [lerp(190, X, 0.45), 1300 + 40 * Math.sin(s.t * 6)], [X - 0.75 * k, 1370], [X - 0.45 * k, 1280 + 24 * Math.sin(s.t * 9)]], k: 170, t: s.t, u: s.hair, n: 8, thick: 4, spread: 0.95 })) : "";
+  const X = s.manX, flood = s.hair > 0.02 ? clipR(64, 300, 1200, 2000, W.pour({ path: [[-90, 1190], [150, 1090 + 20 * Math.sin(s.t * 5)], [lerp(190, X, 0.45), 1300 + 40 * Math.sin(s.t * 6)], [X - 0.75 * k, 1370], [X - 0.45 * k, 1280 + 24 * Math.sin(s.t * 9)]], k: 170, t: s.t, u: s.hair, n: 8, thick: 4, spread: 0.95 })) : "";
   return push(S.back + S.mid + contact(X, 1884, 120, 16, 0.4) + flood + (s.inDoor ? clipR(62, 700, 1200, 2000, all(m)) : all(m)) + S.front + S.light, s.z, [s.fx, 1100]);
 };
 // ================================================================ 19B: "Inside! Quick!"
@@ -68,7 +68,7 @@ FR.step = (s) => {
   const m = man("rescue", { x: mx, y: my, k, t: s.t, lean: s.lean, ...MOON(1), near: { to: [mx + 1.5 * k, my - 4.15 * k], hand: "relax", ang: -14 }, head: { yaw: s.yaw, roll: s.roll, ...mixE("panic", "shock", s.shock), look: s.look } });
   const wr = [m.at.fore.near(0.2), m.at.fore.near(0.72)], g = granny("pull", { x: s.gx, y: 2235, k: 236, t: s.t, flip: true, tug: s.tug, ...WARM(1), handL: wr[0], handR: wr[1], head: { yaw: -34, expr: "alarm", talk: s.talk, look: [-0.7, s.gLook] } });
   let hair = "", ashes = ""; [[-90, 420, 0, 0, 5], [-90, 640, 0.1, 46, 8], [-90, 250, 0.18, -30, 2]].forEach(([x0, y0, d, dy, sd], i) => { const a = lin(44.35 + d, 45 + d, s.t), b = clamp((s.t - 45 - d) / 1.15); if (a > 0.03) hair += W.strand([[x0, y0], [90, y0 + 30 + 40 * Math.sin(s.t * 3 + i)], [260, lerp(y0, f[1], 0.7) - 40], [390 - 30 * i, f[1] + dy - 30], [f[0] - 60 + 20 * i, f[1] + dy]], s.t, { k: 230, w: 0.4, seed: sd, amp: 0.6 * (1 - b), hold: true, len: ease(a), burn: b }); for (let q = 0; q < 4; q++) ashes += ash(f[0] - 90 - q * 60, f[1] + dy, s.t, 45.12 + d + q * 0.13, sd * 4 + q, 62, 260); });
-  return push(S.back + S.mid + clipR(-200, 0, 872, 2000, g.back) + hair + m.back + m.front + m.hands + clipR(-200, 0, 872, 2000, g.front) + g.hands + ashes + S.front + S.light + glowAt(f[0] - 60, f[1], 420, 0.6 * s.flare), s.z, [560, 900]);
+  return push(S.back + S.mid + clipR(-200, 0, 872, 2000, g.back) + hair + m.back + m.front + m.hands + clipR(-200, 0, 872, 2000, g.front) + g.hands + ashes + S.front + S.light + glowAt(f[0] - 60, f[1], 420, 0.6 * s.flare), s.z, [600, 900]);
 };
 // ================================================================ 20, 21A: her small warm room
 FR.inside = (s) => {
@@ -81,13 +81,13 @@ FR.inside = (s) => {
 // ================================================================ 21B: he tears a sprig from the bunch and goes
 FR.tear = (s) => {
   const S = TO.outside("HERSIN", s.t, { bunch: false }), b = S.at("bunch"), k = s.k, my = 247 + 9.15 * k;
-  const base = { x: s.manX, y: my + s.bob, k, t: s.t, sprig: true, lean: s.lean, ...MOON(1), far: { hand: "relax" }, head: { yaw: 34, roll: s.roll, ...mixE("torn", "greedy", s.brave), look: s.look } };
+  const base = { x: s.manX, y: my + s.bob, k, t: s.t, sprig: true, lean: s.lean, ...MOON(1), far: { hand: "relax" }, head: { yaw: 34, roll: s.roll, ...mixE("torn", "held", s.brave), look: s.look } };
   const T0 = TI.tear({ x: b.x, y: b.y, k: b.k, u: s.u, hand: [b.x, b.y], handAng: 0, t: s.t }), grip = xy(T0.at.grip);
   const m = reach(man, "rescue", base, { near: { to: s.u < 0.4 ? grip : [b.x - 30, b.y + 60], u: s.up, hand: "fist" } }), h = xy(m.at.near);
   const q = TI.tear({ x: b.x, y: b.y, k: b.k, u: s.u, hand: h, handAng: s.sprigAng, t: s.t });
   const g = granny("beside", { x: 130 + s.gx, y: 2560, k: 285, t: s.t, ...WARM(-1), handR: s.gHand, head: { yaw: 38, expr: "alarm", look: [0.7, -0.1], talk: s.talk } });
   const him = m.back + m.front + q.sprig + m.hands;
-  return push(S.back + S.mid + (s.out ? clipR(-100, 0, 826, 1990, him) : him) + q.svg + all(g) + S.front + S.light, s.z, [540, 900]);
+  return push(S.back + S.mid + S.light + (s.out ? clipR(-100, 0, 826, 1990, him) : him) + q.svg + all(g) + S.front, s.z, [540, 900]);
 };
 // ================================================================ 25A: the road, key-I4. carrier() = she, the tub, he in it (also small in 28)
 function carrier({ x, y, k, t, phase, slope = 5, mouth, head, him, boxShake = 0, load = true }) {
@@ -95,38 +95,37 @@ function carrier({ x, y, k, t, phase, slope = 5, mouth, head, him, boxShake = 0,
   const c = W.wife("carry", { x, y, k, t, phase, slope, mouth, head, light: -1, tub: { x: x + 1.5 * k, y: y - 3.53 * k + lagB, w: 2.68 * k, h: 2.75 * k } });
   let inTub = ""; const rf = tub.at.rimF, rl = tub.at.rimL;
   if (load) {
-    const mk = 0.93 * k, bx = (px, py) => TX.box({ x: px + boxShake * 3, y: py + Math.abs(boxShake) * -3, k: mk / 24.2 * 1.15, ang: -5 + boxShake * 2, turn: -24, tilt: 0.3, lit: -1 });
-    if (him) { const m = man("tub", { x: rf.x + 0.42 * k, y: rf.y - 0.12 * k, k: mk, flip: true, t, ...MOON(-1), ...him(tub) }), n = xy(m.at.near); inTub = m.back + m.front + bx(n[0] - 0.24 * mk, n[1] + 0.34 * mk).svg + m.hands; }
+    const mk = 1.0 * k, bx = (px, py) => TX.box({ x: px + boxShake * 3, y: py + Math.abs(boxShake) * -3, k: mk / 24.2 * 1.15, ang: -5 + boxShake * 2, turn: -24, tilt: 0.3, lit: -1 });
+    if (him) { const m = man("tub", { x: rf.x + 0.5 * k, y: rf.y - 0.42 * k, k: mk, flip: true, t, ...MOON(-1), ...him(tub) }), n = xy(m.at.near); inTub = m.back + m.front + bx(n[0] - 0.2 * mk, n[1] + 0.36 * mk).svg + m.hands; }
     else inTub = bx(rf.x - 0.1 * k, rf.y - 0.05 * k).svg;
   }
   return { svg: contact(x + 0.1 * k, y + 6, 1.1 * k, 0.1 * k, 0.4) + c.back + tub.back + inTub + tub.front + c.mid + c.front + c.hands, c, tub, rl };
 }
 FR.road = (s) => {
   const S = TO.outside("ROAD", s.t, { x: s.X }), f = S.at("feet");
-  const C = carrier({ x: f.x, y: f.y - 6, k: 225, t: s.t, phase: s.phase, slope: 5, mouth: s.mouth, head: { expr: "sweet" }, him: (tub) => ({ shake: s.shake, far: { to: [tub.at.rimF.x - 0.5 * 225, tub.at.rimF.y - 0.12 * 225 + 8], hand: "relax", ang: 40 }, head: { yaw: s.yaw, roll: s.roll, expr: "dread", look: s.look } }) });
+  const C = carrier({ x: f.x, y: f.y - 6, k: 225, t: s.t, phase: s.phase, slope: 5, mouth: s.mouth, head: { expr: "sweet" }, him: (tub) => ({ shake: s.shake, far: { to: [lerp(tub.at.rimL.x, tub.at.rimF.x, 0.42), lerp(tub.at.rimL.y, tub.at.rimF.y, 0.42) + 6], hand: "relax", ang: 40 }, head: { yaw: s.yaw, roll: s.roll, expr: "dread", look: s.look } }) });
   return push(S.back + S.mid + C.svg + S.front + S.light, s.z, [560, 900]);
 };
 // ================================================================ 25B, 26A, 26B: over the rim of the tub
 FR.rim = (s) => {
   const S = TO.outside("RIM", s.t, { x: s.X, branch: s.branch ?? null }), k = s.k, tub = tubAt(s.tubX, s.rimY + s.bob, { k: 10.4 * k / 330, tilt: 0.24, ang: -3 + s.sway, H: 92 });
-  const m = reach(man, "tub", { x: s.manX, y: s.rimY - 30 + s.bob * 0.8, k, flip: true, t: s.t, shake: s.shake, sweat: 2, ...MOON(1), far: { to: s.hand, hand: "relax", ang: 30 }, head: { yaw: s.yaw, roll: s.roll, pitch: s.pitch, ...s.expr, look: s.look } }, { far: { to: s.up ?? s.hand, u: s.lift ?? 0, hand: "open" } });
+  const m = reach(man, "tub", { x: s.manX, y: s.rimY - 30 + s.bob * 0.8, k, flip: true, t: s.t, shake: s.shake, sweat: 2, ...MOON(1), far: { to: s.hand, hand: "relax", ang: 30 }, ...(s.near ? { near: { to: s.near, hand: "relax", ang: 10 } } : {}), head: { yaw: s.yaw, roll: s.roll, pitch: s.pitch, ...s.expr, look: s.look } }, { far: { to: s.up ?? s.hand, u: s.lift ?? 0, hand: "open" } });
   const n = xy(m.at.near), r = s.rattle, bx = TX.box({ x: n[0] - 0.14 * k + r * 5, y: n[1] + 0.42 * k - Math.abs(r) * 6, k: k / 24.2 * 1.22, ang: -4 + r * 2.4, turn: -24, tilt: 0.32, lit: 1 });
   const hop = (i) => { const q = Math.abs(Math.sin(s.t * 23 + i * 1.7)) * Math.abs(r); return TX.coin({ x: bx.at.slot.x + (i - 1) * 0.09 * k, y: bx.at.slot.y - q * 0.13 * k - 4, k: k / 24.2 * 1.25, tilt: 0.42, ang: 12 * Math.sin(s.t * 19 + i) * r }).svg; };
   const coins = Math.abs(r) > 0.03 ? [0, 1, 2].map(hop).join("") : "";
-  let her = ""; if (s.her) {
-    const H = W.wifeHead({ view: "side", center: [s.her[0], s.her[1] + s.bob * 0.9], k: s.herK, t: s.t, pitch: -41, expr: "sweet", hair: "open", mouth: { view: "sideBack", ...s.mouth } });
-    const hy = s.her[1] + s.bob * 0.9, hk = s.herK, L = (p, sd, w = 0.44) => W.strand(p.map(([a, b]) => [s.her[0] + a * hk, hy + b * hk]), s.t, { k: hk, w, seed: sd, amp: 0.3, hold: true });
-    her = L([[0.15, 0.3], [0.5, 0.95], [1.1, 1.5], [1.9, 1.62], [2.9, 1.4]], 5) + L([[0.0, 0.35], [0.2, 1.1], [0.55, 1.9], [1.3, 2.4], [2.6, 2.5]], 9) + H.back + H.front;
+  let her = "", herBack = ""; if (s.her) {
+    const o = { k: s.herK, t: s.t, phase: s.phase, slope: 0, head: { expr: "sweet" }, mouth: s.mouth, light: -1 }, c0 = W.wife("carry", { ...o, x: 0, y: 0, mouth: { open: 0.4 } }).at.crownMouth.centre, wx = s.her[0] - xy(c0)[0], wy = s.her[1] - xy(c0)[1];
+    const c = W.wife("carry", { ...o, x: wx, y: wy, tub: { x: s.tubX + 20, y: s.rimY + 330 + s.bob, w: 1270, h: 1150 } }); her = c.mid + c.front + c.hands; herBack = c.back;
   }
-  return push(S.back + S.mid + tub.back + m.back + m.front + bx.svg + coins + m.hands + tub.front + her + S.front + S.light, s.z, s.at);
+  return push(S.back + S.mid + herBack + tub.back + m.back + m.front + bx.svg + coins + m.hands + tub.front + her + S.front + S.light, s.z, s.at);
 };
 // ================================================================ 27: one hand on the branch, the other on the box
 FR.torn = (s) => {
   const S = TO.outside("RIM", s.t, { x: s.X }), k = 290, tub = tubAt(s.tubX, 1470 + s.bob, { k: 9.6, tilt: 0.24, ang: -2 + s.sway, H: 92 });
   const B = TO.branch({ x: s.br[0], y: s.br[1], s: 1.6, t: s.t, flip: true }), g = xy(B.at.grab), dx = s.br[0] - g[0], dy = s.br[1] - g[1], br = move(B.svg, dx, dy), r = s.rattle;
   const bx = TX.box({ x: s.box[0] + r * 6, y: s.box[1] - Math.abs(r) * 7 + s.bob, k: 14.6, ang: -4 + r * 2.6, turn: -24, tilt: 0.32, lit: 1 }), c = [bx.at.slot.x, bx.at.slot.y];
-  const top = [bx.at.handR?.x ?? c[0] + 60, (bx.at.lid?.y ?? c[1]) - 4], hold = [lerp(top[0], top[0] + 46, s.slip), top[1] - 8 * s.slip];
-  const m = man("stretch", { x: s.neck[0], y: s.neck[1], k, flip: true, t: s.t, sweat: 2, ...MOON(1), near: { to: s.br, hand: "fist", straight: 0.45, max: 1.9, bend: 1, droop: 0.1, holds: "branch" }, far: { to: l2(hold, s.free, s.let), hand: s.let > 0.02 ? "open" : "flat", straight: 0.45, max: 1.9, bend: -1, side: -1 }, head: { yaw: s.yaw, roll: s.roll, ...s.expr, look: s.look } });
+  const lid = xy(bx.at.lid), hold = [lid[0] + lerp(26, 150, s.slip), lid[1] + lerp(2, -6, s.slip)];
+  const m = man("stretch", { x: s.neck[0], y: s.neck[1], k, flip: true, t: s.t, sweat: 2, ...MOON(1), handR: s.br, handL: s.up > 0 ? l2(l2(hold, s.free, s.let), [s.br[0] - 560, s.br[1] + 50], s.up) : l2(hold, s.free, s.let), head: { yaw: s.yaw, roll: s.roll, ...s.expr, look: s.look } });
   const coins = Math.abs(r) > 0.05 ? [0, 1].map((i) => TX.coin({ x: c[0] + (i - 0.5) * 40, y: c[1] - 40 * Math.abs(Math.sin(s.t * 21 + i * 2)) * Math.abs(r) - 4, k: 14.6, tilt: 0.42 }).svg).join("") : "";
   return push(S.back + S.mid + br + tub.back + m.back + m.front + bx.svg + coins + m.hands + tub.front + S.front + S.light, s.z, [560, 960]);
 };
@@ -139,10 +138,10 @@ FR.hang = (s) => {
 };
 // ================================================================ 29: the mouth eats the money
 FR.mouth = (s) => {
-  const S = TO.outside("CLEARING", s.t, { close: 1 }), k = 590, w = W.wife("behind", { x: 540, y: 1560 + s.breath, k, t: s.t, hair: "open", light: 1, mouth: s.mouth }), c = xy(w.at.crownMouth?.centre ?? w.at.crown);
-  const tub = tubAt(540, 1640, { k: 9.6, tilt: 0.2, H: 92 }), bk = 22, tx = 540 + s.boxX, ty = lerp(1720, c[1] + 0.36 * k, s.lift) + s.chewY, bx = TX.box({ x: tx, y: ty, k: bk, ang: s.boxAng, turn: 28, tilt: 0.24, bitten: s.bitten, coins: s.bitten > 0, lit: 1 });
+  const S = TO.outside("CLEARING", s.t, { close: 1 }), k = 720, w = W.wife("behind", { x: 540, y: 1500 + s.breath, k, t: s.t, hair: "open", light: 1, mouth: s.mouth }), c = xy(w.at.crownMouth?.centre ?? w.at.crown);
+  const tub = tubAt(540, 1640, { k: 9.6, tilt: 0.2, H: 92 }), bk = 24, tx = 540 + s.boxX, ty = lerp(1720, c[1] + 0.36 * k, s.lift) + s.chewY, bx = TX.box({ x: tx, y: ty, k: bk, ang: s.boxAng, turn: 28, tilt: 0.24, bitten: s.bitten, coins: s.bitten > 0, lit: 1 });
   const hl = xy(bx.at.handL), hr = xy(bx.at.handR), sk = 300, st = (root, to, via, sd) => W.strand(W.hold({ root, at: to, k: sk, via }), s.t, { k: sk, w: 0.42, seed: sd, amp: 0.5 });
-  const arms = st([150, 1330], [hl[0] + 6, hl[1]], [lerp(60, 120, s.lift), lerp(1640, hl[1] + 160, s.lift)], 3) + st([930, 1330], [hr[0] - 6, hr[1]], [lerp(1030, 960, s.lift), lerp(1640, hr[1] + 160, s.lift)], 7);
+  const arms = st([-90, 1480], [hl[0] + 6, hl[1]], [lerp(90, 110, s.lift), lerp(1560, hl[1] + 190, s.lift)], 3) + st([1170, 1480], [hr[0] - 6, hr[1]], [lerp(990, 970, s.lift), lerp(1560, hr[1] + 190, s.lift)], 7);
   let coins = ""; for (let i = 0; i < 18; i++) { const t0 = 71.54 + i * 0.045 + 0.06 * hash(i), q = s.t - t0; if (q < 0) continue; const h = hash(i + 4), x0 = c[0] + (h - 0.5) * 0.62 * k, vx = (h - 0.5) * 260 + (hash(i + 7) - 0.5) * 120, y = c[1] + 0.1 * k + 60 * q - 120 * q * (1 - q) + 1150 * q * q; if (y > 1760) continue; coins += TX.coin({ x: x0 + vx * q, y, k: 21, ang: q * 420 * (h - 0.5), tilt: 0.45 + 0.5 * Math.abs(Math.sin(q * 11 + i)) }).svg; }
   let bits = ""; for (let i = 0; i < 9; i++) { const q = s.t - 71.5 - 0.02 * i, h = hash(i + 21); if (q < 0 || q > 0.9) continue; const x = c[0] + (h - 0.5) * 0.7 * k + (h - 0.5) * 900 * q, y = c[1] + 40 - 520 * q * hash(i + 2) + 1500 * q * q, a = q * 500 * (h - 0.4) * Math.PI / 180, z = 14 + 16 * hash(i + 31); bits += `<path d="M${r1(x + z * Math.cos(a))},${r1(y + z * Math.sin(a))}L${r1(x - z * 0.3 * Math.sin(a))},${r1(y + z * 0.3 * Math.cos(a))}L${r1(x - z * Math.cos(a))},${r1(y - z * Math.sin(a))}L${r1(x + z * 0.35 * Math.sin(a))},${r1(y - z * 0.35 * Math.cos(a))}Z" fill="${M.box}" stroke="${E.ink}" stroke-width="4"/>`; }
   return push(S.back + S.mid + tub.back + all(w) + bx.svg + arms + bits + coins + tub.front + S.front + S.light, s.z, [c[0], c[1]], s.shakeX, 0);
@@ -156,22 +155,23 @@ FR.turn = (s) => {
 // ================================================================ 30B: down the slope, the hair at his heels, the dive
 FR.slope = (s) => {
   const S = TO.outside("SLOPE", s.t, { x: s.X }), w0 = S.at("wife"), k = s.k, w = W.wife("stand", { x: w0.x, y: w0.y + 5.6 * 60, k: 62, t: s.t, hair: "tied", light: -1, head: { smile: 2, expr: "gone" } });
-  const m = man("run", { x: s.manX, y: s.manY, k, t: s.t, phase: s.phase, view: "q", rot: s.rot, ...MOON(-1), head: { yaw: 26, roll: s.roll, expr: "panic", look: [-0.2, 0.2] } });
+  const a = s.rot * Math.PI / 180, hip = 3.3 * k, hy = s.manY - hip - 300 * s.dv * (1 - s.dv) + 900 * s.dv * s.dv, fx = s.manX - 330 * ease(s.dv) - Math.sin(a) * hip, fy = s.dv > 0 ? hy + Math.cos(a) * hip : s.manY;
+  const m = man("run", { x: fx, y: fy, k, t: s.t, phase: s.phase, view: "q", rot: s.rot, ...MOON(-1), head: { yaw: 26, roll: s.roll, expr: "panic", look: [-0.2, 0.2] } });
   const h = xy(m.at.back ?? m.at.waist), wx = w0.x + 14, wy = w0.y + 20;
   const flood = W.pour({ path: [[wx, wy], [wx + 60 + 30 * Math.sin(s.t * 4), wy + 90], [lerp(wx, h[0], 0.55) - 50 * Math.sin(s.t * 5), lerp(wy, s.manY - 1.4 * k, 0.6)], [h[0] - 0.35 * k, s.manY - 1.9 * k], [h[0] - 0.3 * k * s.gap, s.manY - 0.9 * k + 14 * Math.sin(s.t * 9)]], k: lerp(110, 200, s.grow), t: s.t, u: 1, n: 8, thick: 4, spread: 0.8 });
-  return push(S.back + S.mid + all(w) + flood + (s.shadow > 0.02 ? contact(s.manX, s.manY + 4, 0.8 * k, 0.1 * k, 0.4 * s.shadow) : "") + all(m) + S.front + S.light, s.z, [540, 1200]);
+  return push(S.back + S.mid + flood + all(w) + (s.shadow > 0.02 ? contact(s.manX, s.manY + 4, 0.8 * k, 0.1 * k, 0.4 * s.shadow) : "") + all(m) + S.front + S.light, s.z, [540, 1200]);
 };
 // ================================================================ 31: in the leaves, every leaf burns what it touches
-const WAVE = [[0, 77.28, 250, 6, 0.44], [5, 77.42, 760, 3, 0.46], [2, 77.6, 470, 9, 0.36], [7, 77.78, 900, 4, 0.42], [3, 77.98, 60, 7, 0.4], [4, 78.16, 1060, 2, 0.44], [0, 78.4, 180, 11, 0.36], [5, 78.52, 640, 12, 0.38]];
+const WAVE = [[0, 77.28, 250, 6, 0.44], [5, 77.42, 760, 3, 0.46], [2, 77.6, 470, 9, 0.36], [7, 77.78, 900, 4, 0.42], [3, 77.98, 60, 7, 0.4], [[575, 735], 78.02, 610, 2, 0.42], [[318, 1085], 78.3, 250, 11, 0.4], [4, 78.42, 1060, 12, 0.4]];
 FR.leaves = (s) => {
-  const glow = Array(8).fill(0); for (const [i, t0] of WAVE) { const q = s.t - t0; if (q > 0) glow[i] = Math.max(glow[i], clamp(q * 9) * clamp(1.25 - q * 1.35)); }
+  const glow = Array(8).fill(0); for (const [i, t0] of WAVE) { const q = s.t - t0; if (q > 0 && !Array.isArray(i)) glow[i] = Math.max(glow[i], clamp(q * 9) * clamp(1.25 - q * 1.35)); }
   const S = TO.outside("IN", s.t, { glow, part: 1 }), f = S.at("face"); let hair = "", ashes = "", gl = "";
   WAVE.forEach(([i, t0, x0, sd, w], n) => {
-    const p = xy(S.at("tip" + i)), a = lin(t0 - 0.36, t0, s.t), q = s.t - t0, b = clamp(q / 1.05); if (a < 0.03 || b >= 1) return;
+    const p = Array.isArray(i) ? i : xy(S.at("tip" + i)), gw = Array.isArray(i) ? clamp((s.t - t0) * 9) * clamp(1.25 - (s.t - t0) * 1.35) : glow[i], a = lin(t0 - 0.36, t0, s.t), q = s.t - t0, b = clamp(q / 1.05); if (a < 0.03 || b >= 1) return;
     const go = (u) => [lerp(x0, p[0], u) + 46 * Math.sin(u * 5 + sd), lerp(-120, p[1], u)];
     hair += W.strand([[x0, -120], go(0.35), go(0.7), [lerp(x0, p[0], 0.9) - 30, p[1] - 70], [p[0], p[1] + 6]], s.t, { k: 250, w, tip: 0.12, seed: sd, amp: 0.7 * (1 - b), hold: true, len: ease(a), burn: b });
     for (let j = 0; j < 4; j++) ashes += ash(p[0] + (j - 1.5) * 30, lerp(p[1], -40, 0.18 * j), s.t, t0 + 0.16 + j * 0.15, n * 5 + j, 58 + 20 * hash(n + j), 330);
-    gl += glowAt(p[0], p[1] - 40 * b, 210, 0.5 * glow[i]);
+    gl += glowAt(p[0], p[1] - 40 * b, 210, 0.5 * gw);
   });
   const m = man("lieFlat", { x: f.x - 40, y: f.y + 0.52 * f.k, k: f.k, t: s.t, shake: s.shake, ...MOON(1), sweat: 2, head: { yaw: s.yaw, roll: s.roll, ...s.expr, look: s.look } });
   return push(S.back + S.mid + hair + gl + ashes + contact(f.x + 260, f.y + 0.56 * f.k, 640, 36, 0.42) + all(m) + S.front + S.light + glowAt(f.x, f.y - 330, 520, 0.16 * Math.max(...glow)), s.z, [520, 1100]);
@@ -180,7 +180,7 @@ FR.leaves = (s) => {
 FR.edge = (s) => {
   const S = TO.outside("EDGE", s.t, {}), f = S.at("feet"), h = S.at("head"), tub = TX.tub({ x: 890, y: 1690, k: 4.6, tilt: 0.24, H: 88 });
   const w = W.wife("stand", { x: f.x, y: f.y - 20, k: 190, t: s.t, burnt: 1, bow: s.bow, light: 1, head: { expr: "sweet", smile: 0, talk: s.talk, look: s.look } });
-  const m = man("overShoulder", { x: h.x - 60, y: h.y + 210 + s.duck, k: 320, t: s.t, dark: 0.45, ...MOON(1), head: { roll: s.roll } });
+  const m = man("overShoulder", { x: h.x - 20, y: h.y + 110 + s.duck, k: 320, t: s.t, dark: 0.45, ...MOON(1), head: { roll: s.roll } });
   return push(S.back + S.mid + contact(890, 1688, 300, 28, 0.4) + tub.svg + all(w) + S.front + all(m) + S.light, s.z, [560, 860]);
 };
 // ================================================================ 33: five doors
@@ -189,21 +189,23 @@ FR.row = (s) => {
   const S = TO.outside("ROW", s.t, { x: s.X, fresh: s.fresh }), k = 160, i = clamp(Math.round(s.phase), 0, 4), d = S.at("door" + (i + 1)), wx = 600 * sellWalk(s.phase) - s.X + 540 - 1.12 * k, y = 1880;
   const st = { x: wx, y, k, t: s.t, phase: s.phase, steps: 1.5, stride: 1.25, light: -1, head: { yaw: s.yaw, roll: s.roll, ...s.expr, look: s.look } };
   const m = reach(man, "sell", st, { far: { to: [d.x, d.y + 26], u: s.hook, hand: "pinch" } }), h = xy(m.at.far), bk = xy(m.at.back);
-  const load = TI.armful({ x: bk[0] - 0.42 * k, y: bk[1] + 0.05 * k, k: 520, ang: -20 + s.sway, hair: s.hair, hairDir: -1, t: s.t });
+  const load = TI.armful({ x: bk[0] - 0.42 * k, y: bk[1] + 0.05 * k, k: 520, ang: -20 + s.sway, hair: 0, t: s.t }), hr = xy(load.at.hairRoot ?? load.at.top), sw = 0.16 * k * Math.sin(s.t * 2.4 - 0.6);
   const nb = s.carry > 0.02 ? TI.bunch({ x: lerp(h[0], d.x, s.hook), y: lerp(h[1] - 14, d.y, s.hook), k: d.k * lerp(0.55, 1, s.carry), t: s.t }).svg : "";
+  // ONE long black hair out of the flowers: it hangs on its own time and curls at its end
+  const one = s.hair > 0.02 ? W.strand([hr, [hr[0] - 0.34 * k, hr[1] - 0.3 * k], [hr[0] - 0.62 * k + sw * 0.4, hr[1] + 0.5 * k], [hr[0] - 0.46 * k + sw, hr[1] + 1.5 * k], [hr[0] - 0.7 * k + sw * 1.4, hr[1] + 2.4 * k], [hr[0] - 0.42 * k + sw * 1.6, hr[1] + 2.75 * k]], s.t, { k, w: 0.075, tip: 0.02, seed: 6, amp: 0.5, len: s.hair }) : "";
   let coin = ""; if (s.coin > 0 && s.coin < 1) { const u = s.coin; coin = TX.coin({ x: lerp(d.x + 120, h[0] + 12, u), y: lerp(1180, h[1] - 14, u) - 150 * u * (1 - u) * 4, k: 13, ang: u * 300, tilt: 0.5 + 0.5 * Math.abs(Math.cos(u * 9)) }).svg; } else if (s.inHand) coin = TX.coin({ x: h[0] + 10, y: h[1] - 12, k: 13, tilt: 0.5 }).svg;
-  return push(S.back + S.mid + contact(wx, y + 4, 130, 16, 0.32) + load.svg + m.back + m.front + nb + m.hands + coin + S.front + S.light, s.z, [500, 1000]);
+  return push(S.back + S.mid + contact(wx, y + 4, 130, 16, 0.32) + load.svg + one + m.back + m.front + nb + m.hands + coin + S.front + S.light, s.z, [500, 1000]);
 };
 // ================================================================ 34: "And yours?" "One is enough."
 FR.one = (s) => {
   const S = TO.outside("DOORS", s.t, { door: { his: 0, hers: 1 }, lit: { his: 0, hers: 0.3 }, hisLeaf: s.hung ? { age: 0, curl: 0, fall: 0 } : null }), n = S.at("hisNail"), k = 166, mx = 432, my = 1822;
-  const m = reach(man, "leaf", { x: mx, y: my, k, t: s.t, flip: true, light: 1, pat: s.pat, head: { yaw: s.yaw, roll: s.roll, talk: s.mTalk, ...s.expr, look: s.look } }, { far: { to: l2(s.show, [n.x + 6, n.y + 8], s.up), u: s.arm, hand: "pinch" } }), h = xy(m.at.far);
+  const m = reach(man, "leaf", { x: mx, y: my, k, t: s.t, flip: true, light: 1, pat: s.pat, head: { yaw: s.yaw, roll: s.roll, talk: s.mTalk, ...s.expr, look: s.look } }, { far: { to: l2(l2(s.show, [n.x + 6, n.y + 8], s.up), [mx - 0.95 * k, my - 3.75 * k], s.down), u: 1, hand: s.down > 0.3 ? "relax" : "pinch" } }), h = xy(m.at.far);
   const leaf = s.hung ? "" : TI.single({ x: h[0], y: h[1] - 4, k: n.k, age: 0, curl: 0, held: true, ang: lerp(s.leafAng, 180, s.up), t: s.t }).svg;
   const g = granny("folded", { x: 846, y: 1800, k: 152, t: s.t, flip: true, light: -1, head: { yaw: -36, roll: s.gRoll, ...s.gExpr, look: s.gLook, talk: s.gTalk } });
   return push(S.back + S.mid + contact(846, 1804, 130, 16, 0.32) + all(g) + contact(mx, my + 4, 130, 16, 0.32) + m.back + m.front + leaf + m.hands + S.front + S.light, s.z, s.at);
 };
 // ================================================================ 35: the leaf lets go
-FR.leaf = (s) => { const S = TO.outside("DOORS", s.t, { door: { his: 0, hers: 0 }, lit: { his: 0.5, hers: 0.3 }, hisLeaf: { age: s.age, curl: s.curl, fall: s.fall }, over: { s: s.z, x: 105, y: s.y } }); return S.back + S.mid + S.front + S.light; };
+FR.leaf = (s) => { const S = TO.outside("DOORS", s.t, { door: { his: 0, hers: 0 }, lit: { his: 0.85, hers: 0.3 }, hisLeaf: { age: s.age, curl: s.curl, fall: s.fall }, over: { s: s.z, x: 49, y: s.y } }); return S.back + S.mid + S.front + S.light; };
 
 // ---------------------------------------------------------------- time -> state
 const march = (t) => (t - 59.5) / 0.6;
@@ -219,7 +221,7 @@ export function stateOf(shot, t, x) {
   }
   if (shot === 19) {
     const p = 0.45 * settle(t, 43.86, 44.25, 0.12) + 0.55 * settle(t, 44.66, 45.15, 0.08), tug = 0.35 + 0.65 * Math.max(ss(43.82, 43.98, t) * (1 - ss(44.15, 44.5, t)), ss(44.6, 44.78, t) * (1 - ss(45.1, 45.5, t)));
-    return { fn: "step", st: { t, z: 1 + 0.05 * ease((t - 43.8) / 2.1), manX: lerp(40, 330, p), gx: lerp(790, 905, p), bob: -16 * Math.abs(Math.sin(p * 9.4)), lean: 4 + 6 * tug, tug, roll: 3 - 5 * tug, yaw: keys(t, [[43.9, 30], [44.3, 38], [45.02, 38], [45.2, 16]]), look: [keys(t, [[44.3, 0.7], [44.95, 0.7], [45.08, -0.3]]), keys(t, [[44.95, 0], [45.08, -0.9]])], shock: ss(45.02, 45.2, t), talk: talk("L16"), gLook: keys(t, [[44.95, 0], [45.12, -0.8]]), flare: ss(44.96, 45.08, t) * (1 - ss(45.4, 45.95, t)) } };
+    return { fn: "step", st: { t, z: 1.03 + 0.04 * ease((t - 43.8) / 2.1), manX: lerp(-10, 200, p), gx: lerp(690, 768, p), bob: -16 * Math.abs(Math.sin(p * 9.4)), lean: 4 + 6 * tug, tug, roll: 3 - 5 * tug, yaw: keys(t, [[43.9, 30], [44.3, 38], [45.02, 38], [45.2, 16]]), look: [keys(t, [[44.3, 0.7], [44.95, 0.7], [45.08, -0.3]]), keys(t, [[44.95, 0], [45.08, -0.9]])], shock: ss(45.02, 45.2, t), talk: talk("L16"), gLook: keys(t, [[44.95, 0], [45.12, -0.8]]), flare: ss(44.96, 45.08, t) * (1 - ss(45.4, 45.95, t)) } };
   }
   if (shot === 20 || (shot === 21 && A !== "B")) {
     const L = shot === 20, iris = ss(47.3, 47.5, t) * (1 - ss(47.95, 48.15, t)), fall = ss(48.42, 48.75, t), cry = ss(49.2, 49.36, t), hers = ss(50.2, 50.34, t);
@@ -230,27 +232,27 @@ export function stateOf(shot, t, x) {
       gYaw: keys(t, [[45.9, 10], [46.3, 38], [47.3, 38], [47.55, 12], [47.95, 38]]), gRoll: keys(t, [[47.35, 0], [47.6, -9], [47.95, 0], [50.2, 0], [50.4, 6]]), gLook: [keys(t, [[45.9, -0.5], [46.2, 0.5]]), keys(t, [[47.25, -0.1], [47.45, -0.9], [47.85, -0.2], [48.5, -0.2], [48.65, 0.6]])], gTalk: Math.max(talk("L17"), talk("L19")), gExpr: t < 49 ? mixE("alarm", "warm", ss(46.2, 46.6, t)) : mixE("warm", "angry", ss(50.0, 50.25, t)), pat: 9 * Math.max(0, Math.sin((t - 48.15) * 9)) * ss(48.15, 48.25, t) * (1 - ss(48.7, 48.85, t)), sleeve: ss(49.75, 50.2, t) } };
   }
   if (shot === 21) {
-    const go = ss(51.55, 52.5, t), u = keys(t, [[51.0, 0.1], [51.17, 0.35], [51.24, 0.42], [51.5, 1]]);
-    return { fn: "tear", st: { t, z: 1 + 0.04 * ease((t - 51) / 1.4), u, up: 1 - ss(51.26, 51.62, t), k: lerp(232, 178, go), manX: lerp(372, 700, go), out: t > 51.75, bob: -12 * Math.abs(Math.sin(go * 7.5)), lean: 3 + 5 * go, roll: keys(t, [[51.2, -8], [51.45, 3]]), brave: ss(51.35, 51.6, t), look: [0.6, keys(t, [[51.2, -0.9], [51.4, -0.1]])], sprigAng: keys(t, [[51.2, 0], [51.6, 24]]), gx: 26 * ss(51.6, 51.95, t), gHand: l2([420, 1560], [560, 1270], settle(t, 51.55, 51.9, 0.08)), talk: 0 } };
+    const go = ss(51.55, 52.55, t), far = ss(51.5, 52.15, t), u = keys(t, [[51.0, 0.1], [51.17, 0.35], [51.24, 0.42], [51.5, 1]]);
+    return { fn: "tear", st: { t, z: 1 + 0.04 * ease((t - 51) / 1.4), u, up: 1 - ss(51.26, 51.62, t), k: lerp(232, 158, far), manX: lerp(372, 780, go), out: t > 51.75, bob: -12 * Math.abs(Math.sin(go * 7.5)), lean: 3 + 5 * go, roll: keys(t, [[51.2, -8], [51.45, 3]]), brave: ss(51.35, 51.6, t), look: [0.6, keys(t, [[51.2, -0.9], [51.4, -0.1]])], sprigAng: keys(t, [[51.2, 0], [51.6, 24]]), gx: 26 * ss(51.6, 51.95, t), gHand: l2([420, 1560], [560, 1270], settle(t, 51.55, 51.9, 0.08)), talk: 0 } };
   }
   if (shot === 25 && A !== "B") {
     const ph = march(t), sg = talk("L21"); return { fn: "road", st: { t, z, X: ph * 2 * W.STRIDE * 225, phase: ph, mouth: { open: 0.34 + 0.5 * sg, talk: sg }, shake: 0.4, yaw: keys(t, [[60.1, -44], [60.5, -58], [61.2, -56], [61.5, -34]]), roll: keys(t, [[60.1, -4], [60.5, -14], [61.2, -13], [61.5, -3]]), look: [-0.7, keys(t, [[60.0, 0.1], [60.3, 0.8], [61.1, 0.8], [61.3, 0.2]])] } };
   }
   if (shot === 25 || shot === 26) {
     const ph = march(t), sg = talk("L21"), B = shot === 26 && A === "B", bob = -15 * Math.sin(Math.PI * ph) ** 2, sway = 1.1 * Math.sin(Math.PI * ph);
-    if (B) { const v = lin(65.2, 66.7, t); return { fn: "rim", st: { t, X: ph * 400, branch: ease(0.12 + 0.88 * v), z: 1 + 0.05 * v, at: [600, 900], k: 370, tubX: 560, rimY: 1560, bob, sway, manX: 610, shake: 0.5 * (1 - v), hand: [330, 1530], yaw: keys(t, [[65.25, -34], [65.5, -40], [66.2, -20], [66.6, 0]]), roll: keys(t, [[65.25, 0], [65.55, 13], [66.2, 6], [66.6, -4]]), pitch: keys(t, [[65.2, 0], [65.5, -20]]), look: [keys(t, [[65.2, -0.2], [65.36, -0.8], [66.0, -0.5], [66.6, 0.1]]), keys(t, [[65.2, 0.4], [65.36, -0.95]])], expr: mixE("dread", "shock", ss(65.7, 66.0, t)), rattle: 0.35 * jolt(t, 65.2, 0.6), up: [560, 700], lift: 0.75 * ss(66.25, 66.75, t) } }; }
+    if (B) { const v = lin(65.2, 66.7, t); return { fn: "rim", st: { t, X: ph * 400, branch: ease(0.12 + 0.88 * v), z: 1 + 0.05 * v, at: [600, 900], k: 370, tubX: 560, rimY: 1560, bob, sway, manX: 610, shake: 0.5 * (1 - v), hand: [330, 1530], yaw: keys(t, [[65.25, -34], [65.5, -40], [66.2, -20], [66.6, 0]]), roll: keys(t, [[65.25, 0], [65.55, 13], [66.2, 6], [66.6, -4]]), pitch: keys(t, [[65.2, 0], [65.5, -20]]), look: [keys(t, [[65.2, -0.2], [65.36, -0.8], [66.0, -0.5], [66.6, 0.1]]), keys(t, [[65.2, 0.4], [65.36, -0.95]])], expr: mixE("dread", "shock", ss(65.7, 66.0, t)), rattle: 0.35 * jolt(t, 65.2, 0.6), up: [330, 780], lift: 0.8 * ss(66.25, 66.75, t) } }; }
     const s26 = shot === 26, rt = s26 ? Math.sin(t * 41) * (0.55 + 0.45 * Math.sin(t * 5.3)) * ss(63.1, 63.3, t) : 0, turn = s26 ? settle(t, 64.55, 64.95, 0.08) : 0;
-    return { fn: "rim", st: { t, X: ph * 400, z: s26 ? 1.03 + 0.05 * ease((t - 63.1) / 2.1) : 1 + 0.03 * ease((t - 61.9) / 1.2), at: [500, 1050], k: 330, tubX: 770, rimY: 1470, bob, sway, manX: 700, shake: s26 ? 1 : 0.5, hand: [930, 1440], yaw: -38, roll: s26 ? keys(t, [[63.4, 4], [63.7, -8], [64.5, -8], [64.75, 7]]) : 6 + 2 * sway, pitch: 0,
-      look: s26 ? [keys(t, [[63.2, -0.9], [63.4, -0.6], [64.5, -0.6], [64.62, -1]]), keys(t, [[63.2, -0.1], [63.4, 0.95], [64.5, 0.95], [64.62, -0.1]])] : [-1, -0.1], expr: s26 ? mixE("dread", "held", ss(64.6, 64.8, t)) : { expr: "held" }, rattle: rt, her: [96, 1010], herK: 352, mouth: s26 ? { open: 0.16 + 0.12 * turn, smile: turn, tilt: 12 * turn } : { open: 0.32 + 0.55 * sg, talk: sg } } };
+    return { fn: "rim", st: { t, X: ph * 400, z: s26 ? 1.03 + 0.05 * ease((t - 63.1) / 2.1) : 1 + 0.03 * ease((t - 61.9) / 1.2), at: [500, 1050], k: 330, tubX: 770, rimY: 1470, bob, sway, manX: 740, shake: s26 ? 1 : 0.5, hand: [960, 1440], yaw: -38, roll: s26 ? keys(t, [[63.4, 4], [63.7, -8], [64.5, -8], [64.75, 7]]) : 6 + 2 * sway, pitch: 0,
+      look: s26 ? [keys(t, [[63.2, -0.9], [63.4, -0.6], [64.5, -0.6], [64.62, -1]]), keys(t, [[63.2, -0.1], [63.4, 0.95], [64.5, 0.95], [64.62, -0.1]])] : [-1, -0.1], expr: s26 ? mixE("dread", "held", ss(64.6, 64.8, t)) : { expr: "held" }, rattle: rt, her: [292, 900], herK: 380, phase: ph, near: [628, 1352 + bob], mouth: s26 ? { open: 0.16 + 0.12 * turn, smile: turn, tilt: 12 * turn } : { open: 0.32 + 0.55 * sg, talk: sg } } };
   }
   if (shot === 27) {
-    const ph = march(t), p = ss(66.75, 68.5, t), let1 = ss(68.5, 69.2, t), away = Math.max(0, t - 68.5), slip = keys(t, [[67.6, 0], [67.72, 0.25], [67.95, 0.25], [68.05, 0.55], [68.3, 0.6], [68.46, 1]]), bob = -13 * Math.sin(Math.PI * ph) ** 2, tl = -230 * p - 330 * ss(0, 0.9, away) , neck = [lerp(590, 575, p) + 40 * let1, lerp(985, 965, p) - 40 * let1];
-    const br = [lerp(700, 850, p) - 60 * let1, 520 - 10 * p], box = [470 + tl * 0.9, 1452];
-    return { fn: "torn", st: { t, z: 1 + 0.04 * ease(x.u), X: ph * 400, tubX: 620 + tl * 0.55, bob, sway: Math.sin(Math.PI * ph), br, box, neck, rattle: (0.35 + 0.65 * let1) * Math.sin(t * 41) * (0.5 + 0.5 * Math.sin(t * 6.1)), slip, let: 0.62 * settle(t, 68.5, 68.95, 0.1), free: [330, 930], yaw: keys(t, [[66.8, 20], [67.1, 24], [67.5, -26], [67.95, -26], [68.15, 18], [68.4, 10], [68.6, -28]]), roll: keys(t, [[66.8, -5], [67.5, 7], [67.95, 7], [68.15, -5], [68.6, 8]]), look: [keys(t, [[67.0, 0.8], [67.3, -0.8], [67.85, -0.8], [68.0, 0.8], [68.35, 0.8], [68.5, -0.9]]), keys(t, [[67.0, -0.9], [67.3, 0.9], [67.85, 0.9], [68.0, -0.8], [68.35, -0.8], [68.5, 0.9]])], expr: mixE("torn", "wantCry", ss(68.52, 68.75, t)) } };
+    const ph = march(t), p = ss(66.75, 68.5, t), let1 = ss(68.5, 69.2, t), away = Math.max(0, t - 68.5), slip = keys(t, [[67.6, 0], [67.72, 0.25], [67.95, 0.25], [68.05, 0.55], [68.3, 0.6], [68.46, 1]]), bob = -13 * Math.sin(Math.PI * ph) ** 2, tl = -230 * p - 330 * ss(0, 0.9, away) , neck = [lerp(560, 590, p) + 50 * let1, lerp(985, 965, p) - 40 * let1];
+    const br = [lerp(850, 945, p) - 70 * let1, 520 - 10 * p], box = [500 + tl * 0.8, 1440];
+    return { fn: "torn", st: { t, z: 1 + 0.04 * ease(x.u), X: ph * 400, tubX: 620 + tl * 0.55, bob, sway: Math.sin(Math.PI * ph), br, box, neck, rattle: (0.35 + 0.65 * let1) * Math.sin(t * 41) * (0.5 + 0.5 * Math.sin(t * 6.1)), slip, let: settle(t, 68.5, 68.82, 0.06), up: 0.94 * ss(68.84, 69.3, t), free: [290, 1010], yaw: keys(t, [[66.8, 20], [67.1, 24], [67.5, -26], [67.95, -26], [68.15, 18], [68.4, 10], [68.6, -28]]), roll: keys(t, [[66.8, -5], [67.5, 7], [67.95, 7], [68.15, -5], [68.6, 8]]), look: [keys(t, [[67.0, 0.8], [67.3, -0.8], [67.85, -0.8], [68.0, 0.8], [68.35, 0.8], [68.5, -0.9]]), keys(t, [[67.0, -0.9], [67.3, 0.9], [67.85, 0.9], [68.0, -0.8], [68.35, -0.8], [68.5, 0.9]])], expr: mixE("torn", "wantCry", ss(68.52, 68.75, t)) } };
   }
   if (shot === 28) {
     const ph = march(t), sg = x.talk("L21", t) || (t > 69.7 && t < 70.2 ? 0.55 + 0.35 * Math.cos((t - 69.7) * 25) : 0), d = (t - 69.3) / 0.6 * 2 * W.STRIDE * 150;
-    return { fn: "hang", st: { t, z, X: 1180, herX: 560 - d, herY: 1716 - d * 0.085, phase: ph, mouth: { open: 0.3 + 0.5 * sg, talk: sg }, rattle: 0.5 * Math.sin(t * 41), hx: 130, hy: 6, pull: 0.55 + 0.45 * settle(t, 69.35, 69.7, 0.12), swing: 7 * Math.exp(-(t - 69.3) * 0.9) * Math.cos((t - 69.3) * 5.2), yaw: keys(t, [[69.4, -20], [69.75, -46]]), roll: keys(t, [[69.4, 0], [69.8, -9]]), look: [keys(t, [[69.35, -0.2], [69.5, -0.8]]), keys(t, [[69.35, -0.4], [69.5, 0.8]])], expr: mixE("shock", "wantCry", ss(69.9, 70.3, t)) } };
+    return { fn: "hang", st: { t, z, X: 1180, herX: 480 - d, herY: 1716 - d * 0.085, phase: ph, mouth: { open: 0.3 + 0.5 * sg, talk: sg }, rattle: 0.5 * Math.sin(t * 41), hx: 215, hy: 6, pull: 0.55 + 0.45 * settle(t, 69.35, 69.7, 0.12), swing: 7 * Math.exp(-(t - 69.3) * 0.9) * Math.cos((t - 69.3) * 5.2), yaw: keys(t, [[69.4, -20], [69.75, -46]]), roll: keys(t, [[69.4, 0], [69.8, -9]]), look: [keys(t, [[69.35, -0.2], [69.5, -0.8]]), keys(t, [[69.35, -0.4], [69.5, 0.8]])], expr: mixE("shock", "wantCry", ss(69.9, 70.3, t)) } };
   }
   if (shot === 29) {
     const ch = t > 71.62 && t < 72.1 ? ((t - 71.62) / 0.16) % 1 : 0, lk = t > c.lick[2][0] && t < c.lick[2][1] ? (t - 72.1) / 0.4 : 0, sg = talk("L23"), dn = ss(73.0, 73.6, t);
@@ -260,7 +262,7 @@ export function stateOf(shot, t, x) {
   if (shot === 30 && A !== "B") return { fn: "turn", st: { t, z: 1 + 0.05 * ease((t - 74.4) / 1.1), turn: ease(lin(74.5, 75.2, t)), look: [keys(t, [[74.9, -0.6], [75.25, 0]]), 0], mouth: { open: 0.04, smile: -0.8 } } };
   if (shot === 30) {
     const v = lin(75.5, 76.7, t), dv = lin(76.62, 77.0, t), k = lerp(140, 236, Math.pow(v, 1.25)) + 14 * dv, y0 = lerp(1270, 1790, Math.pow(v, 1.25));
-    return { fn: "slope", st: { t, z: 1 + 0.04 * v, X: (t - 75.5) * 520, manX: lerp(610, 540, v) + 26 * Math.sin(v * 5) * (1 - v), manY: y0 - 150 * Math.sin(Math.PI * Math.min(1, dv * 1.1)) * (1 - 0.3 * dv) + 420 * dv * dv, k, phase: (t - 75.5) / 0.58 * (1 - 0.1 * dv), rot: 46 * ease(dv), roll: 4, grow: v, gap: 1, shadow: 1 - dv } };
+    return { fn: "slope", st: { t, z: 1 + 0.04 * v, X: (t - 75.5) * 520, manX: lerp(610, 540, v) + 26 * Math.sin(v * 5) * (1 - v), manY: y0, dv, k, phase: (t - 75.5) / 0.58 * (1 - 0.1 * dv), rot: 78 * ease(dv), roll: 4, grow: v, gap: 1, shadow: 1 - dv } };
   }
   if (shot === 31) return { fn: "leaves", st: { t, z: 1 + 0.05 * ease(x.u), shake: 1 - 0.8 * ss(78.2, 78.7, t), yaw: keys(t, [[77.2, -20], [77.4, -8], [77.7, 16], [78.1, 16], [78.35, -14]]), roll: keys(t, [[77.2, 0], [77.5, -6], [78.0, 5], [78.4, -3]]), look: [keys(t, [[77.1, -0.4], [77.25, -0.6], [77.42, 0.6], [77.95, 0.7], [78.1, -0.7], [78.5, -0.2]]), -0.95], expr: mixE("dread", "relief", ss(78.35, 78.7, t) * 0.8) } };
   if (shot === 32) return { fn: "edge", st: { t, z: 1 + 0.035 * ease((t - 79) / 1.6), bow: 0.8 * settle(t, 79.62, 80.05, 0.04) * (1 - ss(80.3, 80.75, t)), talk: talk("L24"), look: [-0.55, 0.5], duck: 26 * ss(79.55, 79.8, t) + 2.5 * Math.sin(t * 7), roll: keys(t, [[79.5, 0], [79.8, -4]]) } };
@@ -271,9 +273,9 @@ export function stateOf(shot, t, x) {
   }
   if (shot === 34) {
     const to = ss(86.72, 87.0, t), hung = t >= 87.06, down = ss(87.1, 87.42, t);
-    return { fn: "one", st: { t, z: 1.05 + 0.06 * ease(x.u), at: [480, 860], hung, show: [300, 1010], up: to, arm: 1 - down, leafAng: 172 + 6 * Math.sin(t * 5), pat: ss(87.6, 87.75, t) * (1 - ss(88.45, 88.6, t)), yaw: keys(t, [[86.05, 6], [86.3, 26], [86.62, 26], [86.88, -36], [87.1, -36], [87.36, 28]]), roll: keys(t, [[86.62, 3], [86.9, 9], [87.1, 9], [87.4, 2]]), look: [keys(t, [[86.55, 0.8], [86.72, -0.7], [87.08, -0.7], [87.22, 0.8]]), keys(t, [[86.55, 0], [86.72, -0.9], [87.08, -0.9], [87.22, 0]])], mTalk: talk("L27"), expr: { expr: "proud" }, gTalk: talk("L26"), gRoll: keys(t, [[86.15, 0], [86.45, -6], [87.1, -4], [87.5, 0], [88.1, 0], [88.4, 7]]), gLook: [-0.7, keys(t, [[86.9, 0], [87.05, -0.7], [87.4, -0.1]])], gExpr: mixE("doubt", "angry", ss(88.0, 88.3, t) * 0.6) } };
+    return { fn: "one", st: { t, z: 1.05 + 0.06 * ease(x.u), at: [480, 860], hung, show: [300, 1010], up: to, down, leafAng: 172 + 6 * Math.sin(t * 5), pat: ss(87.6, 87.75, t) * (1 - ss(88.45, 88.6, t)), yaw: keys(t, [[86.05, 6], [86.3, 26], [86.62, 26], [86.88, -36], [87.1, -36], [87.36, 28]]), roll: keys(t, [[86.62, 3], [86.9, 9], [87.1, 9], [87.4, 2]]), look: [keys(t, [[86.55, 0.8], [86.72, -0.7], [87.08, -0.7], [87.22, 0.8]]), keys(t, [[86.55, 0], [86.72, -0.9], [87.08, -0.9], [87.22, 0]])], mTalk: talk("L27"), expr: { expr: "proud" }, gTalk: talk("L26"), gRoll: keys(t, [[86.15, 0], [86.45, -6], [87.1, -4], [87.5, 0], [88.1, 0], [88.4, 7]]), gLook: [-0.7, keys(t, [[86.9, 0], [87.05, -0.7], [87.4, -0.1]])], gExpr: mixE("doubt", "angry", ss(88.0, 88.3, t) * 0.6) } };
   }
-  if (shot === 35) return { fn: "leaf", st: { t, z: 1.7 + 0.03 * ease(x.u), y: keys(t, [[89.3, 500], [90.08, 1900]]), age: 1, curl: 0.35 + 0.5 * settle(t, 88.9, 89.15, 0.1), fall: lin(c.leafFall[0], c.leafFall[1], t) } };
+  if (shot === 35) return { fn: "leaf", st: { t, z: 2.2, y: keys(t, [[89.28, 558], [90.05, 1890]]), age: 1, curl: 0.35 + 0.5 * settle(t, 88.9, 89.15, 0.1), fall: lin(c.leafFall[0], c.leafFall[1], t) } };
   return null;
 }
 export const SHOTS = [9, 19, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35];

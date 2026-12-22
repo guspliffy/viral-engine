@@ -105,7 +105,7 @@ function ribbon(c, width, len, W, k, o, blunt = false) {
   return `<path d="${d}" fill="${M.hair}"/>` + facets(G, len, W, { from: o.closed ? 0 : .06, ...o }) + `<path d="${e}" fill="none" stroke="${E.ink}" stroke-width="${r1(lw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 function burning(c, t, o, k, W, width, b, len) {
-  const cut = 1 - .5 * ease(b), N = Math.max(8, Math.round(c.length * cut)), kept = cutPoly(c, cut, N), G = geom(kept, (u) => width(u * cut)), e = kept[N - 1], p = kept[N - 2], dx = e[0] - p[0], dy = e[1] - p[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, wE = Math.max(.1 * k, width(cut)), sd = o.seed ?? 1;
+  const cut = 1 - .5 * ease(b), N = Math.max(8, Math.round(c.length * cut)), kept = cutPoly(c, cut, N), nar = (u) => width(u * cut) * (1 - .5 * ss(.72, 1, u) * clamp(b * 8)), e = kept[N - 1], p = kept[N - 2], dx = e[0] - p[0], dy = e[1] - p[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, wE = Math.max(.1 * k, nar(1)), sd = o.seed ?? 1;
   let s = "";
   // the ash: what the hair was, now a thin grey thread that curls, sinks and lets go
   const drop = Math.pow(clamp((b - .45) / .55), 2) * 2.6 * k, LA = clamp(b * 1.5) * Math.min(1.7 * k, .5 * len), th = [];
@@ -113,12 +113,12 @@ function burning(c, t, o, k, W, width, b, len) {
   const fade = 1 - .55 * clamp((b - .7) / .3);
   s += brush(th, [.1 * k, .13 * k, .07 * k, .11 * k, .05 * k, .02 * k], E.ink, fade) + brush(th, [.055 * k, .085 * k, .035 * k, .07 * k, .025 * k, .01 * k], E.ash, fade);
   for (let i = 0; i < 4; i++) { const u = clamp(b * 1.3 - .2 - i * .12); if (u <= 0) continue; const x = e[0] + (hash(sd, i) - .5) * 1.1 * k + Math.sin(t * 4 + i) * .06 * k, y = e[1] + (.1 + u * u * 2.6) * k, a = t * 2 + i * 2; s += brush([[x - .1 * k * Math.cos(a), y - .05 * k], [x + .03 * k, y + .05 * k], [x + .1 * k * Math.cos(a), y - .03 * k]], [.01 * k, .035 * k, .01 * k], i % 2 ? E.ash : E.ashD, .9 * (1 - u * .7)); }
-  s += ribbon(kept, (u) => width(u * cut), len * cut, W, k, o, true);
+  s += ribbon(kept, nar, len * cut, W, k, o, true);
   // the burning rim: ragged, orange with a pale core, eats inward
-  const heat = b < .92 ? 1 : 1 - (b - .92) / .08, rag = (q, d, z) => [e[0] - uy * q * wE * .56 + ux * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k + .025 * k * Math.sin(t * 17 + q * 5 + z)), e[1] + ux * q * wE * .56 + uy * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k)];
+  const heat = b < .92 ? 1 : 1 - (b - .92) / .08, rag = (q, d0, z, d = d0 + .13 * k * (d0 > 0 ? 1 - q * q : .5 * (1 - q * q))) => [e[0] - uy * q * wE * .56 + ux * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k + .025 * k * Math.sin(t * 17 + q * 5 + z)), e[1] + ux * q * wE * .56 + uy * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k)];
   const Q = [-1.08, -.6, -.2, .25, .62, 1.08], band = (d0, d1, z) => [...Q.map((q) => rag(q, d1, z)), ...Q.slice().reverse().map((q) => rag(q * .96, d0, z + 4))];
   s += TM.lightBlobs ? `<circle cx="${r1(e[0])}" cy="${r1(e[1])}" r="${r1(.42 * k)}" fill="${E.halo}" opacity="${r1(.18 * heat * 10) / 10}"/>` : "";
-  s += fill(band(-.17 * k, .03 * k, 1), E.ink) + (heat > 0 ? fill(band(-.1 * k, .06 * k, 2), E.halo, heat) + fill(band(-.045 * k, .055 * k, 3), E.burn, heat) + fill(band(-.005 * k, .035 * k, 5), E.flameCore, .9 * heat) : "");
+  s += fill(band(-.12 * k, .03 * k, 1), E.ink) + (heat > 0 ? fill(band(-.1 * k, .06 * k, 2), E.halo, heat) + fill(band(-.045 * k, .055 * k, 3), E.burn, heat) + fill(band(-.005 * k, .035 * k, 5), E.flameCore, .9 * heat) : "");
   // smoke
   for (let i = 0; i < 2; i++) { const q = (t * .55 + i * .5) % 1, x = e[0] + (i - .5) * .12 * k, y = e[1] - .1 * k - q * .9 * k; s += brush([[x, y + .4 * k], [x + .09 * k * Math.sin(t * 2 + i), y + .2 * k], [x - .08 * k * Math.sin(t * 2 + i + 1), y], [x + .06 * k, y - .22 * k]], [.02 * k, .1 * k, .08 * k, .01 * k], M.smoke, r1(.45 * Math.sin(Math.PI * q) * Math.min(1, b * 5) * 100) / 100); }
   return s;
