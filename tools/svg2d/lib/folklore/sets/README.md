@@ -28,6 +28,8 @@ Format: id | what | views (people spots per view) | spots total
 
 - **rawhead-stairs** | Rawhead's cottage at night: the cupboard under the open-tread stairs, the cupboard door with its crack (leaf swings), stone wall, nine treads and the landing; dark, candle spill on the jamb, hearth glow; morning light for the last shots | frame0 (2), crackClose (0), floorHeel (0), slitPeek (0), slitOut (2), ankle (0), clingDown (0), landingUp (2), granClose (0), crackUp (2), earDoor (0), shawlStairs (1) | 9
 - **kuntilanak-room** | one-room stilt house at night (Indonesia): woven bamboo walls that take a big wall shadow, slatted floor with gaps, red mat, carved post, window with banana leaves and moon, plank door over a river, shelf with tin, oil lamp. Moods lamp / calm / moon / lantern. 8 views (LAMP, FACE, BACK, WALL, LONG, SHELF, GAP, DARK), lib `legend-kun-room.mjs`, up to 217 KB
+- **dullahan-cottage** | Irish cottage room at night: teal half-door (both leaves swing, bolt slides), tall clock, stone hearth, dresser with plates, box bed, table with a checked cloth you can hide under, purple lime-washed walls. Moods room / cold / glass / midnight. 8 views (DOOR, OVER, CLOCKW, HEARTH, UNDER, ROOM, KWALL, SILL), lib `legend-dul-cottage.mjs`
+- **dullahan-yard** | the lane outside: moon, stone wall, cottage gable, wet ground with a mirror picture, hanging or falling rain. View YARD, lib `legend-dul-yard.mjs`
 - **rawhead-room** | the cottage's one room at night (La Lechuza look): stone hearth with fire and pot, welsh dresser with plates, beam herbs, rag rug, three-legged stool, rocking chair with shawl, box bed with patchwork quilt, the cupboard door in the wall; evening window or grey morning | eveJug (0), eveKneel (0), catLie (2), granLook (3), bedSide (1), bedToDoor (2), bedClose (0), stoolInsert (0), roomNW (4), bedSit (0), chairMorn (1), floorTom (1) | 14
 
 ## hand-of-glory
@@ -73,6 +75,11 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 Options in bank/red-envelope.mjs and the two lib headers.
 
 - **manananggal-yard** | a Filipino stilt house and its yard: woven walls, thatch, bamboo ladder with a salt sack, water jar, banana trees, palms, washing line, a rooster on a fence, moon and sun. One light clock from night to hard morning sun (lamp / deep / grey / pale / sun), 27 views, lib `legend-mnn-yard.mjs`, views in `legend-mnn-plan.mjs`
+
+## unquiet-grave (give-back 22 Dec 2026)
+
+- **unquiet-grave-yard** | an English churchyard on a moonlit night: yew with berries, drystone wall, small church, iron gate, one leaning stone, long grass with daisies and an earth that opens, cut through below the turf, closes again. Moods tender / cold. 18 views (SIDE TOP HANDIN TWO CUT KISS SINK TOMFACE UNDER COAT NELL BEAMS SLEEVE GATE STONETOP ONIONEYES LOW CRAWL), lib `legend-ug-yard.mjs`, up to 252 KB
+- **unquiet-grave-home** | a warm English cottage: plank door with bolts, supper table under an oil lamp with a night window, carved teal bed with a patchwork quilt (side, from above, low), wet footprints, dented pillow. Moods lamp / bed / lantern, lights out with `dimPeople`. 9 views (DOOR FLOOR SUPPER BEDTOP BEDSIDE BEND HANDS LIPS NELLFACE), lib `legend-ug-home.mjs`
 
 ## Props and sounds
 
