@@ -24,7 +24,7 @@ export const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const SIZE = { rose: 0.74, tom: 0.56, nell: 0.52 };       // hh, wrist to the longest tip
 export const WRIST = { rose: 0.086, tom: 0.092, nell: 0.08 };    // hh, half width
-export const lineW = (k) => clamp(k < 400 ? 0.024 * k : 9.6 + (k - 400) * 0.006, 3.5, 14);
+export const lineW = (k) => clamp(k < 400 ? 0.0215 * k : 8.6 + (k - 400) * 0.006, 3.2, 13);
 
 // ---------- drawing tools (screen px)
 export function path(P, closed = true) {      // a soft curve through typed points; [x, y, 1] = a cut corner
@@ -53,7 +53,7 @@ export function tube(C, w, { tip = true, root = false } = {}) {      // the outl
 }
 export function stroke(P, w, { col = E.ink, a = 0.3, b = 0.7, op = 1 } = {}) {      // a hand-made line that swells and thins (a, b = share that thins at each end)
   const C = sample(P, 3), W = (s) => w / 2 * Math.max(0.1, Math.min(1, a > 0 ? 0.1 + s / a : 1, b > 0 ? 0.1 + (1 - s) / b : 1));
-  return `<path d="${path(tube(C, W, { tip: false }))}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
+  return `<path d="${rel(tube(C, W, { tip: false }))}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
 }
 
 // ---------- the poses. Hand units: 1 = wrist to the longest tip, wrist at 0,0, working toward the right, thumb up. T thumb, A B C the lobes: [root, joint, tip]. w = half widths [root, tip].
