@@ -7,6 +7,7 @@
 //   bowl({ tilt = .28, fill = 1, bean = true, growl u, rings: [u, u, u], t, light, shadow })   plain turned wood, 16 cm wide, 5.6 high. ORIGIN = centre of its base. BOWL close-up: k 47.5, tilt .3 -> 760 px wide.
 //        growl 0..1 = one whole growl (about 1.2 s): three rings run out one after the other, the bean bobs, all still at 0 and 1. rings overrides: u of each ring by hand (0 = none yet, 1 = gone at the wall). fill 0 = empty, bean false = none. in: "stew" = golden broth.
 //        at: rim (middle of the opening), water, bean, rimL, rimR, front (near lip), base.   under = inside + water, over = the front wall (a spoon dips in between).
+//   bowlShot({ t, u 0..1 through the shot, growl, bean, bowl: {...more bowl keys} }) -> the WHOLE frame of shots 3 and 32 (SB for SA too: one camera to the pixel): wall, table, checked cloth, bowl k 47.5 tilt .3 at (540, 1190), 4 % push. Colours by mood.
 //   pot({ tilt = .22, lid = 0, in: "broth" | "fat" | null, full = .7, steam 0..1, t, dir, clean, blanket, ears, shadow })   black iron, 26 cm wide, 17 high, two ears. ORIGIN = base centre.
 //        lid 1 = closed, 1 -> .02 = lifted up and tipped (toward dir), 0 = no lid (then draw potLid in her hand). clean = licked clean (empty, shining). blanket = wrapped in the plain grey wool blanket. ang turns the whole pot: pour at ang 75..100 (flip sign for the other side), the fat runs to the low lip.
 //        at: mouth (for steam / burst), lip (the lowest rim point, for pourStream), rimL, rimR, earL, earR, knob, base, front.   under = back ear, inside, lid; over = front wall, blanket.
@@ -311,4 +312,23 @@ export function iceHeart(o = {}) {
     + [[-3.2, -4, 0.34], [-2.5, -2.9, 0.22], [-3.5, -2.8, 0.18], [3.6, -2.4, 0.3], [2.9, -3, 0.18], [0.2, -6.5, 0.26], [3.4, -5.6, 0.2], [-0.8, -0.8, 0.24]].map(([a, b, r]) => line(L.el(a, b, r, r * 1.15, 7), pale, W * 0.34, 0.95)).join("") + fill(S([[-3.6, -7.6], [0, -8.6], [3.4, -8.2], [4.4, -6.3], [3.3, -6.5], [2.4, -7], [1.2, -6.5], [-0.2, -6.9], [-1.6, -6.3], [-2.8, -6.6]], true, 0.5), M.snowL)) + inkL(d, W, 6);
   if ((o.steam ?? 0) > 0.01) { const p = L.at(0.4, -7.2), g = [M.steam, M.steamL]; M.steam = mix(M.snowL, M.snowD, 0.3); M.steamL = M.snowL; s = steam({ x: p.x, y: p.y, k: L.k, t, amount: o.steam, n: 2, h: 17, dir: 0.15, w: 0.75, seed: 6, a: 0.85 }).svg + s; [M.steam, M.steamL] = g; }
   return out(s, "", { top: L.at(0.4, -7.6), rest: L.at(0, 0) });
+}
+// ---------------------------------------------------------------- shots 3 and 32: one camera
+export function bowlShot(o = {}) {
+  const t = o.t ?? 0, u = clamp(o.u ?? 0), z = 1 + 0.04 * u * u * (3 - 2 * u), am = WL.threat() < 0.4, YB = 640, V = -1500, X = (x, y) => 540 + (x - 540) * (y - V) / (1190 - V), q = (pts) => "M" + pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + "Z";
+  // depth rows of the table: rows get closer toward the far edge
+  const row = (v) => lerp(YB, 1960, v ** 1.25), wv = (y, sd) => { let d = `M-20,${r1(y)}`; for (let i = 1; i <= 9; i++) d += `L${i * 124 - 20},${r1(y + 5 * Math.sin(i * 1.3 + sd) + 4 * Math.sin(i * 0.57 + sd * 2))}`; return d; };
+  let s = `<rect x="-20" y="-20" width="1120" height="1960" fill="${mix(M.log, M.logD, 0.45)}"/>`;
+  for (let i = 0; i < 4; i++) { const y = -60 + i * 178; s += fill(q([[-20, y + 118], [360, y + 126], [760, y + 116], [1100, y + 124], [1100, y + 172], [-20, y + 172]]), M.logD, 0.8) + fill(q([[-20, y + 22], [500, y + 30], [1100, y + 20], [1100, y + 40], [480, y + 48], [-20, y + 38]]), M.logL, 0.35) + line(wv(y + 174, i), WL.INK, 8, 0.85) + line(wv(y + 66, i + 4) + wv(y + 98, i + 7), WL.INK, 3, 0.4); }
+  s += `<rect x="-20" y="${YB}" width="1120" height="1300" fill="${M.table}"/>`;
+  for (let i = 0; i < 6; i++) { const a = row(i / 6), b = row((i + 1) / 6), h = b - a; s += fill(q([[-20, a], [1100, a], [1100, a + h * 0.2], [500, a + h * 0.28], [-20, a + h * 0.16]]), M.tableL, 0.55) + line(wv(a + h * 0.42, i) + wv(a + h * 0.62, i + 3) + wv(a + h * 0.8, i + 8), M.tableD, 3.4, 0.7) + line(wv(b, i + 1), WL.INK, 6); }
+  s += line(`M-20,${YB}H1100`, WL.INK, 9);
+  const C0 = -330, C1 = 1410, n = 8, w = (C1 - C0) / n, e = (y) => [X(C0, y), X(C1, y)], cd = q([[X(C0 + 130, YB), YB], [X(C1 - 130, YB), YB], [X(C1 - 130, 1960), 1960], [X(C0 + 130, 1960), 1960]]); let ch = "";
+  for (let i = 0; i < n; i += 2) ch += fill(q([[X(C0 + i * w, YB), YB], [X(C0 + (i + 1) * w, YB), YB], [X(C0 + (i + 1) * w, 1960), 1960], [X(C0 + i * w, 1960), 1960]]), M.check, 0.55);
+  for (let i = 0; i < 10; i += 2) ch += fill(q([[-20, row(i / 10)], [1100, row(i / 10)], [1100, row((i + 1) / 10)], [-20, row((i + 1) / 10)]]), M.check, 0.55);
+  s += fill(cd, M.check2) + clip(cd, ch + fill(q([[-20, YB], [1100, YB], [1100, YB + 90], [620, YB + 120], [-20, YB + 70]]), M.checkD, 0.45) + fill(q([[-20, 1560], [300, 1640], [620, 1800], [760, 1960], [-20, 1960]]), M.checkD, 0.5) + line("M120,1420C240,1500 260,1640 220,1800M900,1300C960,1420 930,1560 980,1700M700,1700C760,1760 770,1840 750,1930", WL.INK, 4, 0.5)) + inkL(cd, 8, 4);
+  // the light lies from the right; the room behind stays quiet
+  s += fill(q([[430, 980], [760, 900], [1100, 930], [1100, 1490], [820, 1520], [520, 1440]]), am ? M.checkD : M.steamL, am ? 0 : 0.16);
+  s += bowl({ x: 540, y: 1250, k: 47.5, tilt: 0.3, t, light: 1, shadow: true, growl: o.growl ?? 0, bean: o.bean ?? true, ...(o.bowl ?? {}) }).svg;
+  return `<g transform="translate(${r1(540 - 540 * z)} ${r1(1190 - 1190 * z)}) scale(${Math.round(z * 1e5) / 1e5})">${s}</g>`;
 }
