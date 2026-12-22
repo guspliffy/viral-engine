@@ -1,10 +1,32 @@
 // La Lechuza, new version: THE YARD at night, between hanging sheets (shots 6-19c). E (Opus 5.6), 22 Dec 2026. Numbers = legend-lz-plan.mjs, colours = legend-lz-look.mjs, targets = key-I3, I4, I6.
-// (usage header: see below, written with the final options)
+// ============================== USAGE ==============================
+//   import * as YD from "./legend-lz-yard.mjs";   per frame: LZ.resetIds(); LZ.mood(...) FIRST; const Y = YD.yard("SHEETS", t, { gust: .4 });
+//   draw order:  Y.back -> who stands far away -> Y.mid -> everybody else -> Y.front -> Y.light -> LZ.grade() LZ.vignette() LZ.grain(seed). Camera: ONE <g transform="${LP.cam(...)}"> round all of it. Painted 40 px past the frame at every edge (ROOF: 160, for the tilt).
+//   VIEWS (numbers = LP.VIEWS)   SHEETS 6 | JUMP 7a | SOCK 7b | ROOF 8 | KNOT 9a 12b 19b | CLAW 9b | FLY1 FLY2 FLY3 10a-c | CATCH 10d | FRONT 11 12 15c | LEFTW 13 | RIGHTW 14a 15a | FEATH 14b 15b (a dark ground, the feathers are A2's) | WALL 16 18b | LCLOSE 17 | FAR 18a | BREATH 19a | WALLTOP 19c
+//   mid = a sheet that hangs between figures: JUMP (right sheet), WALL (THE LAST SHEET). "" elsewhere.   front = agaves, FAR: the dark edge of the last sheet, FLY2: rope + sheets (she comes THROUGH the line).
+//   OPTIONS (all smooth, all may run 0..1; pass seconds as t, never scale t)
+//     door 0..1 (default 1 = wide open)      wind 0..1 (.45: a level per shot)      gust 0..1 (0: ANIMATE THIS, not wind: sheets swing out, leaves and dust fly)      dust 0..1      moonR (px)
+//     doorLight 0..1   16-18: the lamp. WALL: a long warm carpet over the stones and through the last sheet; LCLOSE default .62; let it fall to 0 while the mood goes warm -> cold
+//     sheetTear 0..1   FLY2: the rope snaps, its halves whip, the right sheet flies up over the wing at screen right (about 0.5 s); at("flying") = its middle now. From x = 1 on A2's sheet round the wing may take over
+//     sheetEdge px     WALL: where the last sheet ends (default LP: 810 = 18b, key-I6). Shot 16: 340 = wide and long, room for the whole shadow. In between it slides cleanly.
+//     shadow: svg      WALL, LCLOSE: screen px, drawn ON the sheet (multiply), broken by its folds. One dark flat colour, no strokes.
+//     claw 0..1        CLAW: three grooves run down the plaster, a slab of the coping breaks off, crumbs fall (~0.5 s). at("grip") = where the claw holds the edge
+//     window 0..1      WALLTOP: one window more lights up in the lane
+//   WALL, shot 18b: Y.back -> Grandma -> HER BODY -> Y.mid (= Y.sheetFront, hangs in front of the body) -> HER HEAD + neck (comes round at("sheetEdge")) -> Luz + Nico -> Y.front. Shot 16: Y.back -> Y.mid with shadow -> Luz + Nico.
+//   Y.sheetP(u, v) (WALL, LCLOSE) -> the screen point of the cloth: something pinned to it.
+//   Y.at(name) -> { x, y, ... } (Y.points = all of the view; an unknown name throws):  door { x, y = middle of the sill, x0 x1 y0 y1 }: SHEETS JUMP KNOT FRONT RIGHTW WALL FAR | moon: SHEETS ROOF FLY1 FRONT WALLTOP | ground
+//     SHEETS rope | ROOF edge edgeL edgeR | CLAW grip groove | FLY2 tear flying line | WALL sheetEdge wall | WALLTOP wall window | + the plan's own: bump bumpL bumpR basket hands foot lights
+//   castShadow({ x, y (feet), rx, ry?, len? } | [[x, y]...] silhouette, view, { a, dir, y }) -> svg of the moon's shadow on the ground: draw it right after Y.back, before the figure.
+//   RIM LIGHT for people and her: { side, col: E.moonRim }: SHEETS KNOT LEFTW WALL WALLTOP SOCK side -1 (moon left), the others +1. The door is the second, warm light (E.rim) from the other side.
+//   Pieces: sheet(o) (one hanging cloth: x0 x1, y0 y1 or rope(x), len [left, right], pegs [u...], folds, flare, hem "red" | "blue" | null, lit, shade, gust, dir, tear + fly) -> { svg, P, d }, rope, peg, fallen (a sheet on the ground), sky, adobe, coping, viga, tiles, planks, doorway, ristra, pot, nopal, agave, boug, mesquite, ground, carpet, laneHouse, moths, dust.
+// Deterministic (seeds + t). Set only, svg: FEATH 4 KB, LCLOSE 21, CLAW 53, FLY3 84, SOCK LEFTW BREATH CATCH ~90, JUMP FLY1 RIGHTW ~110, WALLTOP FLY2 FAR ROOF SHEETS 125-146, KNOT 163, FRONT 173, WALL ~185.
 import * as LZ from "./legend-lz-look.mjs";
 import * as LP from "./legend-lz-plan.mjs";
 import { path, sample, tubePts } from "./folklore/cast/kun-hands.mjs";      // pure curve tools only
 const { M, E, hash, mix, clamp, lerp } = LZ;
 const PI = Math.PI;
+// the keys' own violets, mixed from the look's rows (follow every mood): ground #67447d, wall #60439f, low sky #543996
+export const T = { ground: () => mix(M.ground, M.wallD, 0.3), groundL: () => mix(M.groundL, M.wallL, 0.22), groundD: () => mix(M.groundD, M.wallD, 0.2), wall: () => mix(M.owall, M.wallD, 0.13), low: () => mix(M.cloud, M.bougD, 0.22), moon: () => mix(mix(E.glint, E.flameL, 0.4), M.moonDisc, 0.4), beam: () => mix(M.lit, M.wallL, 0.3) };
 // ================================================================= small tools (the lane uses them too)
 export const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, jj = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const op = (a) => (a != null && a < 0.995 ? ` opacity="${r2(a)}"` : "");
@@ -26,15 +48,16 @@ export const use = (id, x, y, s = 1, rot = 0, flip = 1) => `<use href="#${id}" t
 export const quad = (q) => (u, v) => { const a = lerp(q[0][0], q[1][0], u), b = lerp(q[0][1], q[1][1], u), c = lerp(q[3][0], q[2][0], u), d = lerp(q[3][1], q[2][1], u); return [lerp(a, c, v), lerp(b, d, v)]; };      // corners TL TR BR BL
 // ================================================================= sky
 export function sky(t, o = {}) {      // { moon {x, y, r}, y1 (how far down), n (clouds), cover 0..1 (a thin cloud before the moon) }
-  const id = LZ.uid("s"), y1 = o.y1 ?? 1300, m = o.moon; let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(M.night, E.ink, 0.12)}"/><stop offset=".45" stop-color="${M.night}"/><stop offset="1" stop-color="${mix(M.night2, M.cloud, 0.25)}"/></linearGradient><path d="M-160-160H1240V${r1(y1 + 40)}H-160Z" fill="url(#${id})"/>`;
+  const id = LZ.uid("s"), y1 = o.y1 ?? 1300, m = o.moon; let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(M.night, E.ink, 0.12)}"/><stop offset=".45" stop-color="${M.night}"/><stop offset="1" stop-color="${mix(M.night2, T.low(), 0.7)}"/></linearGradient><path d="M-160-160H1240V${r1(y1 + 40)}H-160Z" fill="url(#${id})"/>`;
   let st = ""; for (let i = 0; i < 30; i++) { const x = 1200 * hash(i * 3.3 + 1) - 60, y = y1 * 0.8 * hash(i * 5.7 + 2) - 40; if (!m || Math.hypot(x - m.x, y - m.y) > m.r * 1.5) st += `M${r1(x)} ${r1(y)}l1 .5`; }
   s += L(st, M.moonDisc, 3.6, 0.55);
   const sliver = (y, i, k = 1) => { const len = (110 + 330 * hash(i * 7 + 3)) * k, x = ((1700 * hash(i * 3 + 8) + t * (4 + 6 * hash(i))) % 1700) - 420, h = (5 + 8 * hash(i * 9)) * k; return `M${r1(x)} ${r1(y)}q${r1(len * 0.3)} ${r1(-h)} ${r1(len * 0.55)} ${r1(-h * 0.5)}t${r1(len * 0.45)} ${r1(-h * 0.1)}q${r1(-len * 0.2)} ${r1(h * 0.9)} ${r1(-len * 0.45)} ${r1(h * 0.7)}t${r1(-len * 0.55)} ${r1(-h * 0.1)}Z`; };
+  s += F(path([[-160, y1 * 0.72], [160, y1 * 0.66], [520, y1 * 0.74], [860, y1 * 0.68], [1240, y1 * 0.75], [1240, y1 + 40, 1], [-160, y1 + 40, 1]]), T.low(), 0.4) + F(path([[-160, y1 * 0.88], [240, y1 * 0.83], [700, y1 * 0.9], [1240, y1 * 0.84], [1240, y1 + 40, 1], [-160, y1 + 40, 1]]), mix(M.cloud, M.owallL, 0.25), 0.3);
   let a = "", b = ""; const N = o.n ?? 15; for (let i = 0; i < N; i++) { const y = -20 + (y1 * 0.92) * ((i * 0.618 + 0.13) % 1), d = sliver(y, i + (o.seed ?? 0)); if (i % 3) a += d; else b += d; }
   s += F(a, M.cloud, 0.8) + F(b, mix(M.cloud, M.owallL, 0.4), 0.75);
   if (m) {
     const { x, y, r } = m, d = path(oval(x, y, r, r * 0.995, 2, 14, 0.006)), cr = (u, v, q, k) => F(path(oval(x + u * r, y + v * r, q * r, q * r * 0.88, k, 7, 0.09)), M.moonD, 0.6);
-    s += F(path(oval(x, y, r * 1.1, r * 1.09, 6, 16, 0.012)), mix(M.night2, M.moonDisc, 0.35), 0.3) + F(d, M.moonDisc) + C(d, F(path([[x + r * 0.45, y - r * 1.2], [x + r * 0.82, y - r * 0.1], [x + r * 0.4, y + r * 0.75], [x - r * 0.4, y + r * 1.02], [x + r * 1.3, y + r * 1.4], [x + r * 1.5, y - r]]), M.moonD, 0.3) + cr(-0.4, -0.34, 0.17, 1) + cr(0.34, -0.42, 0.1, 2) + cr(0.1, 0.16, 0.2, 3) + cr(-0.42, 0.4, 0.12, 4) + cr(0.55, 0.12, 0.13, 5) + cr(-0.1, -0.62, 0.07, 8) + cr(-0.68, 0.02, 0.06, 6) + cr(0.24, 0.62, 0.09, 7));
+    s += F(path(oval(x, y, r * 1.1, r * 1.09, 6, 16, 0.012)), mix(M.night2, M.moonDisc, 0.3), 0.2) + F(d, T.moon()) + C(d, F(path([[x + r * 0.45, y - r * 1.2], [x + r * 0.82, y - r * 0.1], [x + r * 0.4, y + r * 0.75], [x - r * 0.4, y + r * 1.02], [x + r * 1.3, y + r * 1.4], [x + r * 1.5, y - r]]), M.moonD, 0.3) + cr(-0.4, -0.34, 0.17, 1) + cr(0.34, -0.42, 0.1, 2) + cr(0.1, 0.16, 0.2, 3) + cr(-0.42, 0.4, 0.12, 4) + cr(0.55, 0.12, 0.13, 5) + cr(-0.1, -0.62, 0.07, 8) + cr(-0.68, 0.02, 0.06, 6) + cr(0.24, 0.62, 0.09, 7));
     const cl = (dy, w, h, q) => { const X = x + r * (q + 0.03 * Math.sin(t * 0.2 + q)), Y = y + dy * r; return `M${r1(X - w * r)} ${r1(Y)}q${r1(w * r * 0.6)} ${r1(-h * r)} ${r1(w * r)} ${r1(-h * r * 0.4)}t${r1(w * r)} ${r1(-h * r * 0.2)}q${r1(-w * r * 0.7)} ${r1(h * r * 1.3)} ${r1(-w * r)} ${r1(h * r * 0.8)}t${r1(-w * r)} ${r1(-h * r * 0.2)}Z`; };
     s += F(cl(0.52, 1.1, 0.075, 0.35), M.cloud, 0.85) + F(cl(-0.28, 0.75, 0.05, -0.6), mix(M.cloud, M.owallL, 0.35), 0.8);
   }
@@ -42,7 +65,7 @@ export function sky(t, o = {}) {      // { moon {x, y, r}, y1 (how far down), n 
 }
 // ================================================================= adobe, beams, tiles
 export function adobe(P, o = {}) {      // P = closed points; top = the points of the upper edge (rounded parapet, moonlit); w = ink; k = size of the marks; base y of the shade at the foot
-  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = x1 - x0, H = y1 - y0, k = o.k ?? 1, sd = o.seed ?? 1, d = o.d ?? path(P), n0 = o.n ?? 22, col = o.col ?? M.owall, li = o.colL ?? M.owallL, da = o.colD ?? M.owallD;
+  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = x1 - x0, H = y1 - y0, k = o.k ?? 1, sd = o.seed ?? 1, d = o.d ?? path(P), n0 = o.n ?? 22, col = o.col ?? T.wall(), li = o.colL ?? M.owallL, da = o.colD ?? M.owallD;
   let a = "", b = "", c = ""; for (let i = 0; i < n0; i++) { const x = x0 + W * hash(sd + i * 3), y = y0 + H * hash(sd + i * 3 + 1), l = (14 + 36 * hash(sd + i * 5)) * k, q = `M${r1(x)} ${r1(y)}q${r1(l / 2)} ${r1(jj(sd + i, 6) * k)} ${r1(l)} ${r1(jj(sd + i + 9, 7) * k)}`; if (i % 3 === 0) a += q; else if (i % 3 === 1) b += q; else c += `M${r1(x)} ${r1(y)}l${r1(3 * k)} ${r1(2 * k)}`; }
   const blob = (u, v, ru, rv, q) => path(oval(x0 + u * W, y0 + v * H, ru * W, rv * H, sd + q, 9, 0.16));
   let s = F(d, col) + C(d, F(blob(0.24, 0.3, 0.34, 0.3, 1), li, 0.2) + F(blob(0.7, 0.62, 0.3, 0.26, 2), li, 0.12) + F(path([[x0 - 20, y1 - H * 0.1], [x0 + W * 0.3, y1 - H * 0.16], [x0 + W * 0.62, y1 - H * 0.08], [x1 + 20, y1 - H * 0.15], [x1 + 20, y1 + 20, 1], [x0 - 20, y1 + 20, 1]]), da, 0.42)
@@ -74,7 +97,7 @@ export function planks(q, o = {}) {      // { n, w, bars [v...], lit 0..1 (amber
   let bd = "", gr = "", hi = "", gap = "", lg = ""; for (let i = 0; i < k; i++) { const u0 = i / k, u1 = (i + 1) / k; if (hash(sd + i * 3.1) > 0.5) bd += poly([P(u0, 0), P(u1, 0), P(u1, 1), P(u0, 1)]); hi += poly([P(u0 + 0.13 / k, 0.01), P(u0 + 0.15 / k, 0.99)], false);
     if (pw > 14) for (let j = 0; j < 4; j++) { const v = 0.05 + 0.85 * hash(sd + i * 7 + j * 3), l = 0.04 + 0.1 * hash(sd + i + j * 5), u = u0 + (0.3 + 0.55 * hash(sd + i * 9 + j)) / k; gr += poly([P(u, v), P(u, Math.min(0.99, v + l))], false); }
     if (i) { const g0 = P(u0 + jj(sd + i, 0.004), 0), g1 = P(u0 + jj(sd + i + 4, 0.004), 1); gap += poly([g0, g1], false); lg += poly([P(u0 - 0.03 / k, 0.02), P(u0 + 0.05 / k, 0.01), P(u0 + 0.04 / k, 0.98), P(u0 - 0.04 / k, 0.985)]); } }
-  let s = F(d, col) + C(d, F(bd, da, 0.24) + L(hi, li, Math.max(1.4, pw * 0.08), 0.55) + L(gr, da, Math.max(1.2, pw * 0.05), 0.7) + (o.inside ?? "") + L(gap, E.ink, Math.max(1.8, w * 0.8)) + (o.lit ? L(lg, M.litL, Math.max(2, pw * 0.07), o.lit) + L(gap, M.lit, Math.max(1.6, pw * 0.05), o.lit * 0.9) : ""));
+  let s = F(d, col) + C(d, F(bd, da, 0.24) + L(hi, li, Math.max(1.4, pw * 0.08), 0.55) + L(gr, da, Math.max(1.2, pw * 0.05), 0.7) + (o.inside ?? "") + L(gap, E.ink, Math.max(1.8, w * 0.8)) + (o.lit ? L(lg, mix(M.litL, M.lit, 0.4), Math.max(2, pw * 0.06), o.lit) + L(gap, M.lit, Math.max(1.6, pw * 0.05), o.lit * 0.9) : ""));
   for (const v of o.bars ?? []) { const h = (o.barH ?? 0.055) / 2, b = [P(0, v - h), P(1, v - h), P(1, v + h), P(0, v + h)], bdq = poly(b); s += F(poly(b.map((p, i) => [p[0] + (i > 1 ? 3 : 0), p[1] + ht * 0.014])), da, 0.7) + F(bdq, mix(col, li, 0.18)) + L(poly([P(0.01, v - h * 0.55), P(0.99, v - h * 0.55)], false), li, Math.max(1.4, ht * h * 0.22), 0.7) + ink(bdq, w * 0.8) + F(Array.from({ length: k }, (_, i) => path(oval(...P((i + 0.5) / k, v), Math.max(1.6, ht * h * 0.2), Math.max(1.6, ht * h * 0.22), i, 6))).join(""), mix(da, E.ink, 0.6)); }
   return s + ink(d, w);
 }
@@ -86,7 +109,7 @@ export function doorway(o) {
   let in0 = F(d, mix(M.lit, M.wallL, 0.35)) + F(path([[X(-0.1), Y(-0.1)], [X(0.9), Y(-0.05)], [X(0.72), Y(0.3)], [X(0.8), Y(0.62)], [X(0.3), Y(0.72)], [X(-0.1), Y(0.7)]]), M.lit, 0.8);
   if (dt >= 1) {
     const aw = path([[X(0.26), Y(0.75), 1], [X(0.26), Y(0.3), 1], [X(0.38), Y(0.14)], [X(0.62), Y(0.09)], [X(0.86), Y(0.16)], [X(0.98), Y(0.32), 1], [X(0.98), Y(0.75), 1]]);
-    in0 += F(aw, M.litD, 0.55) + F(path([[X(0.33), Y(0.75), 1], [X(0.33), Y(0.32), 1], [X(0.44), Y(0.19)], [X(0.63), Y(0.14)], [X(0.84), Y(0.2)], [X(0.93), Y(0.34), 1], [X(0.93), Y(0.75), 1]]), mix(M.lit, M.wallL, 0.55)) + L(aw, mix(M.litD, M.woodD, 0.5), w * 0.55, 0.7);
+    in0 += F(aw, M.litD, 0.55) + F(path([[X(0.33), Y(0.75), 1], [X(0.33), Y(0.32), 1], [X(0.44), Y(0.19)], [X(0.63), Y(0.14)], [X(0.84), Y(0.2)], [X(0.93), Y(0.34), 1], [X(0.93), Y(0.75), 1]]), mix(M.lit, M.wallL, 0.8)) + L(aw, mix(M.litD, M.woodD, 0.5), w * 0.55, 0.7);
     in0 += F(bx(0.5, 0.2, 0.76, 0.33), M.woodL) + F(bx(0.54, 0.22, 0.72, 0.31), M.litL) + F(path(oval(X(0.63), Y(0.275), W * 0.045, H * 0.026, 1, 7)), M.wallD, 0.7);      // a small picture of a saint
     in0 += C(d, tiles(x0 - 6, x1 + 6, Y(0.655), Y(0.735), { k: W * 0.2, w: w * 0.5 }));
     let fl = ""; for (let i = -3; i < 9; i++) fl += `M${r1(X(0.5 + (i / 5 - 0.5) * 0.7))} ${r1(Y(0.77))}L${r1(X(0.5 + (i / 5 - 0.5) * 1.7))} ${r1(Y(1.01))}`; for (const v of [0.8, 0.85, 0.915]) fl += `M${r1(X(0))} ${r1(Y(v))}H${r1(X(1))}`;
@@ -159,7 +182,7 @@ export function mesquite(x, y, s, o = {}) {
 }
 // ================================================================= the ground: big old flagstones. P = its upper edge, left to right; hz = the horizon they run to
 export function ground(P, o = {}) {
-  const y0 = Math.min(...P.map((p) => p[1])), y1 = o.y1 ?? 1990, hz = o.hz ?? y0 - 260, sd = o.seed ?? 1, vx = o.vx ?? 540, R = o.rows ?? 8, d = path([...crn(P), [1240, y1, 1], [-160, y1, 1]]);
+  const GL = T.groundL(), GD = T.groundD(), y0 = Math.min(...P.map((p) => p[1])), y1 = o.y1 ?? 1990, hz = o.hz ?? y0 - 260, sd = o.seed ?? 1, vx = o.vx ?? 540, R = o.rows ?? 8, d = path([...crn(P), [1240, y1, 1], [-160, y1, 1]]);
   const E0 = (y1 - hz), zf = E0 / Math.max(20, y0 - 30 - hz), ys = Array.from({ length: R + 1 }, (_, i) => hz + E0 / lerp(zf, 1, (i / R) ** 0.62)), cw = o.cell ?? 330;
   const px = (r, c) => { const y = ys[clamp(r, 0, R)], k = (y - hz) / E0; return [vx + ((c + (r % 2 ? 0.5 : 0)) + jj(sd + r * 17 + c * 3.1, 0.34)) * cw * k, y + jj(sd + r * 13 + c * 7.7, 0.3) * cw * k * 0.5]; };
   let li = "", da = "", jt = ["", "", ""], hi = "";
@@ -167,27 +190,27 @@ export function ground(P, o = {}) {
     for (let c = -n1; c <= n1; c++) { const a = px(r, c), b = px(r, c + 1), off = r % 2 ? 1 : 0, e = px(r + 1, c + off), g = px(r + 1, c + 1 + off), h = hash(sd + r * 5.1 + c * 9.3); if (b[0] < -80 && g[0] < -80 || a[0] > 1160 && e[0] > 1160) continue;
       const mid = [(a[0] + e[0]) / 2 + jj(r * 3 + c, 16) * k, (a[1] + e[1]) / 2]; const gi = r < R * 0.4 ? 0 : r < R * 0.72 ? 1 : 2;
       jt[gi] += (hash(sd + r * 3.3 + c * 5.9) < 0.12 ? "" : `M${r1(a[0])} ${r1(a[1])}Q${r1((a[0] + b[0]) / 2)} ${r1((a[1] + b[1]) / 2 + jj(r + c * 5, 12) * k)} ${r1(b[0])} ${r1(b[1])}`) + (hash(sd + r * 7.3 + c * 2.9) < 0.24 ? "" : `M${r1(a[0])} ${r1(a[1])}Q${r1(mid[0])} ${r1(mid[1])} ${r1(e[0])} ${r1(e[1])}`);
-      const cell = `M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}L${r1(g[0])} ${r1(g[1])}L${r1(e[0])} ${r1(e[1])}Z`; if (h > 0.72) li += cell; else if (h < 0.3) da += cell; if (h > 0.4) hi += `M${r1(lerp(a[0], b[0], 0.1))} ${r1(a[1] + 9 * k + 2)}L${r1(lerp(a[0], b[0], 0.1 + 0.6 * h))} ${r1(lerp(a[1], b[1], 0.6) + 9 * k + 2)}`; } }
+      const cell = `M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}L${r1(g[0])} ${r1(g[1])}L${r1(e[0])} ${r1(e[1])}Z`; if (gi) { if (h > 0.74) li += cell; else if (h < 0.26) da += cell; } if (h > 0.4) hi += `M${r1(lerp(a[0], b[0], 0.1))} ${r1(a[1] + 9 * k + 2)}L${r1(lerp(a[0], b[0], 0.1 + 0.6 * h))} ${r1(lerp(a[1], b[1], 0.6) + 9 * k + 2)}`; } }
   let sp = "", pt = ""; for (let i = 0; i < 40; i++) { const u = hash(sd + i * 3.7) ** 0.7, y = lerp(y0 + 20, 1930, u), k = (y - hz) / E0, x = 1120 * hash(sd + i * 5.3) - 20; if (i % 3) sp += `M${r1(x)} ${r1(y)}q${r1(9 * k)} ${r1(-3 * k)} ${r1((18 + 26 * hash(i)) * k)} 0`; else pt += path(oval(x, y, (20 + 34 * hash(i * 7)) * k, (6 + 8 * hash(i * 9)) * k, i, 7, 0.12)); }
-  const jc = mix(M.groundD, E.ink, 0.22), jw = o.jw ?? 1;
-  return F(d, M.ground) + C(d, F(li, M.groundL, 0.2) + F(da, M.groundD, 0.3) + F(pt, M.groundD, 0.5) + L(jt[0], jc, 2.2 * jw, 0.55) + L(jt[1], jc, 3.6 * jw, 0.7) + L(jt[2], jc, 5 * jw, 0.75) + L(hi, M.groundL, 3.2, 0.42) + L(sp, M.groundL, 3.4, 0.45) + F(path([...crn(P), ...P.slice().reverse().map((p) => [p[0], p[1] + (o.foot ?? 40)])]), M.groundD, 0.6) + (o.inside ?? "")) + (o.w ? ink(cur(P), o.w) : "");
+  const jc = mix(GD, E.ink, 0.22), jw = o.jw ?? 1;
+  return F(d, o.col ?? T.ground()) + C(d, F(li, GL, 0.2) + F(da, GD, 0.3) + F(pt, GD, 0.5) + L(jt[0], jc, 2.2 * jw, 0.55) + L(jt[1], jc, 3.6 * jw, 0.7) + L(jt[2], jc, 5 * jw, 0.75) + L(hi, GL, 3.2, 0.42) + L(sp, GL, 3.4, 0.45) + F(path([...crn(P), ...P.slice().reverse().map((p) => [p[0], p[1] + (o.foot ?? 40)])]), GD, 0.6) + (o.inside ?? "")) + (o.w ? ink(cur(P), o.w) : "");
 }
 export const tuft = (x, y, s, seed = 1) => { let d = ""; for (let i = 0; i < 6; i++) { const u = i / 5 - 0.5, h = s * (0.6 + 0.5 * hash(seed + i)), e = x + u * s * 1.7; d += `M${r1(x + u * s * 0.6 - s * 0.06)} ${r1(y)}Q${r1(x + u * s * 0.8)} ${r1(y - h * 0.6)} ${r1(e)} ${r1(y - h)}Q${r1(x + u * s * 1.1 + s * 0.08)} ${r1(y - h * 0.5)} ${r1(x + u * s * 0.6 + s * 0.08)} ${r1(y)}Z`; } return F(d, M.agave) + L(d, E.ink, 2, 0.7); };
 export const stone = (x, y, s, seed = 1) => form([[x - s, y + s * 0.1], [x - s * 0.7, y - s * 0.42], [x, y - s * 0.6], [x + s * 0.75, y - s * 0.34], [x + s, y + s * 0.12], [x, y + s * 0.26]], mix(M.ground, M.owallL, 0.25), F(path([[x + s * 0.1, y - s * 0.7], [x + s * 0.3, y - s * 0.1], [x - s * 0.3, y + s * 0.4], [x + s * 1.2, y + s * 0.4], [x + s * 1.2, y - s * 0.6]]), M.groundD, 0.8), 4);
 // the long warm light that falls out of a door over the ground: from the sill (x0, x1, y) to (tx0, tx1, ty)
-export const carpet = (x0, x1, y, tx0, tx1, ty, a = 1) => (a > 0.01 ? F(path(crn([[x0, y], [x1, y], [tx1, ty], [lerp(tx0, tx1, 0.55), ty + 12], [tx0, ty - 6]])), mix(M.lit, M.ground, 0.3), 0.55 * a) + F(path(crn([[lerp(x0, x1, 0.08), y], [lerp(x0, x1, 0.9), y], [lerp(lerp(x0, tx0, 0.62), lerp(x1, tx1, 0.62), 0.86), lerp(y, ty, 0.62)], [lerp(lerp(x0, tx0, 0.62), lerp(x1, tx1, 0.62), 0.1), lerp(y, ty, 0.6)]])), M.lit, 0.5 * a) : "");
+export const carpet = (x0, x1, y, tx0, tx1, ty, a = 1) => (a > 0.01 ? F(path(crn([[x0, y], [x1, y], [tx1, ty], [lerp(tx0, tx1, 0.55), ty + 12], [tx0, ty - 6]])), mix(T.beam(), M.ground, 0.12), 0.72 * a) + F(path(crn([[lerp(x0, x1, 0.08), y], [lerp(x0, x1, 0.9), y], [lerp(lerp(x0, tx0, 0.62), lerp(x1, tx1, 0.62), 0.86), lerp(y, ty, 0.62)], [lerp(lerp(x0, tx0, 0.62), lerp(x1, tx1, 0.62), 0.1), lerp(y, ty, 0.6)]])), M.lit, 0.6 * a) : "");
 // ================================================================= THE SHEET
 export function rope(P, w = 6) { const d = cur(P), q = sample(P, 8); let tk = ""; for (let i = 0; i < q.length - 1; i++) { const l = Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]), m = Math.max(1, Math.round(l / (w * 2.2))); for (let j = 0; j < m; j++) { const x = lerp(q[i][0], q[i + 1][0], j / m), y = lerp(q[i][1], q[i + 1][1], j / m); tk += `M${r1(x - w * 0.25)} ${r1(y + w * 0.35)}l${r1(w * 0.5)} ${r1(-w * 0.7)}`; } } return L(d, E.ink, w * 1.9) + L(d, M.cord, w) + L(tk, M.cordD, w * 0.3); }
 export const peg = (x, y, s, a = 0) => { const T = on(x, y, s, a); return form(T([[-0.16, -0.55, 1], [0.16, -0.55, 1], [0.2, 0.1], [0.14, 0.62, 1], [0.02, 0.62, 1], [0, 0.2, 1], [-0.03, 0.62, 1], [-0.15, 0.62, 1], [-0.2, 0.1]]), M.basket, F(path(T([[0.03, -0.6], [0.3, -0.6], [0.3, 0.7], [0.03, 0.7]])), M.basketD, 0.8), Math.max(3, s * 0.09)); };
 export function sheet(o = {}) {
   const { x0 = 0, x1 = 300, t = 0, wind = 0.5, gust = 0, seed = 1 } = o, W = x1 - x0, ln = Array.isArray(o.len) ? o.len : [o.len ?? 600, o.len ?? 600], dir = o.dir ?? 1, fl = o.flare ?? 0.12, nf = o.folds ?? 5, w = o.w ?? 6, tear = clamp(o.tear ?? 0), NU = o.nu ?? Math.max(10, nf * 4), NV = 8, sc = Math.min(1.6, ln[0] / 700);
   const pegs = o.pegs ?? [0.04, 0.5, 0.96], top = o.rope ?? ((x) => (o.y0 ?? 100) + (x - x0) / W * ((o.y1 ?? o.y0 ?? 100) - (o.y0 ?? 100)));
-  const ph = t * (0.32 + 0.5 * wind) + seed * 1.3, gs = gust * (1 + 0.16 * Math.sin(t * 8.3 + seed));
+  const ph = t * 0.55 + seed * 1.3, gs = gust * (1 + 0.16 * Math.sin(t * 8.3 + seed));
   const te = ease(tear), gone = o.fly ?? { x: 0, y: 0, rot: 0, lift: 0 };
   // P(u, v): the cloth. Every thread keeps its length: it only turns, more and more toward the hem.
   const A = (u, v) => (u - 0.5) * fl * 2 * (1 - te) + dir * gs * (0.22 + 0.62 * v) * (1 + 0.2 * Math.sin(t * 10.5 - v * 5.2 + u * 5 + seed)) + (0.02 + 0.07 * wind) * v * Math.sin(2 * PI * t / 3.8 - v * 2.4 + u * 2.6 + seed) + te * ((gone.lift ?? 1.5) + 0.5 * Math.sin(v * 5 - t * 13 + u * 2.4) * (0.4 + v));
   const cache = new Map();
-  const base = (u) => { let l = 0; for (let i = 0; i < pegs.length - 1; i++) if (u >= pegs[i] && u <= pegs[i + 1]) l = Math.sin(PI * (u - pegs[i]) / (pegs[i + 1] - pegs[i])) ** 1.2 * (pegs[i + 1] - pegs[i]); if (u < pegs[0]) l = (pegs[0] - u) * 1.2; if (u > pegs[pegs.length - 1]) l = (u - pegs[pegs.length - 1]) * 1.2; const x = x0 + u * W, h = [x, top(x) + l * (o.sag ?? 34)]; if (!te) return h;
+  const base = (u) => { let l = 0; for (let i = 0; i < pegs.length - 1; i++) if (u >= pegs[i] && u <= pegs[i + 1]) l = Math.max(0, Math.sin(PI * (u - pegs[i]) / (pegs[i + 1] - pegs[i]))) ** 1.2 * (pegs[i + 1] - pegs[i]); if (u < pegs[0]) l = (pegs[0] - u) * 1.2; if (u > pegs[pegs.length - 1]) l = (u - pegs[pegs.length - 1]) * 1.2; const x = x0 + u * W, h = [x, top(x) + l * (o.sag ?? 34)]; if (!te) return h;
     const b = te * ((gone.rot ?? -0.9) + 0.55 * Math.sin(u * 4.6 - t * 9)), cx = x0 + W * 0.5, cy = top(cx), q = (u - 0.5) * W * lerp(1, 0.86, te); return [cx + q * Math.cos(b) + te * gone.x, cy + (h[1] - cy) * (1 - te) + q * Math.sin(b) + te * gone.y - Math.sin(PI * te) * 40]; };
   const col = (u) => { const k = Math.round(u * 1e4); let c = cache.get(k); if (c) return c; let [x, y] = base(u); c = [[x, y]]; const ds = lerp(ln[0], ln[1], u) / NV; for (let i = 0; i < NV; i++) { const a = A(u, (i + 0.5) / NV); x += Math.sin(a) * ds; y += Math.cos(a) * ds; const v = (i + 1) / NV, f = Math.sin(2 * PI * nf * u * 0.82 - ph) * v * v * (9 + 12 * wind) * sc; c.push([x + f * 0.7, y + f * 0.9]); } cache.set(k, c); return c; };
   const P = (u, v) => { const c = col(u), q = clamp(v) * NV, i = Math.min(NV - 1, Math.floor(q)); return [lerp(c[i][0], c[i + 1][0], q - i), lerp(c[i][1], c[i + 1][1], q - i)]; };
@@ -196,9 +219,9 @@ export function sheet(o = {}) {
   const d = path([...cn(row(0)), ...side(1), ...cn(row(1).reverse()), ...side(0).reverse()]);
   // folds: each starts at its peg, opens downward and wanders slowly across the cloth
   let wide = "", deep = "", lite = "", lines = "", tens = "";
-  const nr = (u) => pegs.reduce((a, b) => (Math.abs(b - u) < Math.abs(a - u) ? b : a)), wedge = (uc, hw, v0, v1, k = 5) => { const pg = nr(clamp(uc)), at = (v) => { const e = Math.min(1, v * 1.5) ** 0.7, c = lerp(pg, uc, e); return [c, hw * (0.12 + 0.88 * Math.sin(PI * Math.min(0.62, v * 0.66) / 1.24 * 1.1))]; }; const Lp = [], Rp = []; for (let i = 0; i <= k; i++) { const v = lerp(v0, v1, i / k), [c, h] = at(v); Lp.push(P(clamp(c - h), v)); Rp.push(P(clamp(c + h), v)); } return path([[...Lp[0], 1], ...Lp.slice(1, -1), [...Lp[k], 1], [...Rp[k], 1], ...Rp.slice(1, -1).reverse(), [...Rp[0], 1]]); };
+  const nr = (u) => { for (let i = 0; i < pegs.length - 1; i++) if (u >= pegs[i] && u <= pegs[i + 1]) return lerp(pegs[i], pegs[i + 1], ease(((u - pegs[i]) / (pegs[i + 1] - pegs[i]) - 0.5) / 0.4 + 0.5)); return u < pegs[0] ? pegs[0] : pegs[pegs.length - 1]; }, wedge = (uc, hw, v0, v1, k = 5) => { const pg = nr(clamp(uc)), at = (v) => { const e = Math.min(1, v * 1.5) ** 0.7, c = lerp(pg, uc, e); return [c, hw * (0.12 + 0.88 * Math.sin(PI * Math.min(0.62, v * 0.66) / 1.24 * 1.1))]; }; const Lp = [], Rp = []; for (let i = 0; i <= k; i++) { const v = lerp(v0, v1, i / k), [c, h] = at(v); Lp.push(P(clamp(c - h), v)); Rp.push(P(clamp(c + h), v)); } return path([[...Lp[0], 1], ...Lp.slice(1, -1), [...Lp[k], 1], [...Rp[k], 1], ...Rp.slice(1, -1).reverse(), [...Rp[0], 1]]); };
   for (let i = 0; i < nf; i++) { const uc = (((i + 0.5 + jj(seed + i, 0.16)) / nf + ph / (2 * PI * nf * 0.82)) % 1 + 1) % 1, ed = Math.min(1, Math.min(uc, 1 - uc) * nf * 1.1) ** 0.8, h = hash(seed * 3 + i * 7), hw = (0.2 + 0.16 * h) / nf * ed; if (ed < 0.03) continue;
-    wide += wedge(uc, hw, 0.02, 1.0); deep += wedge(uc + hw * 0.35, hw * 0.42, 0.16 + 0.1 * h, 1); lite += wedge(uc - hw * 1.7, hw * 0.5, 0.06, 0.96); if (ed > 0.5) { const c = uc + hw * 0.82, pg = nr(uc); lines += cur([0.05, 0.22, 0.45, 0.68, 0.72 + 0.26 * h].map((v) => P(clamp(lerp(pg, c, Math.min(1, v * 1.5) ** 0.7)), v))); } }
+    wide += wedge(uc, hw, 0.02, 1.0); deep += wedge(uc + hw * 0.35, hw * 0.42, 0.16 + 0.1 * h, 1); lite += wedge(uc - hw * 1.7, hw * 0.5, 0.06, 0.96); if (ed > 0.5) { const c = uc + hw * 0.82, pg = nr(uc), gl = clamp((ed - 0.5) / 0.25); lines += cur([0.05, 0.22, 0.45, 0.68, 0.72 + 0.26 * h].map((v) => 0.05 + (v - 0.05) * gl).map((v) => P(clamp(lerp(pg, c, Math.min(1, v * 1.5) ** 0.7)), v))); } }
   for (const g of pegs) for (const [a, b] of [[-0.07, 0.17], [0.06, 0.14], [0.015, 0.24]]) if (g + a > 0 && g + a < 1) tens += cur([P(g, 0.012), P(g + a * 0.6, b * 0.55), P(g + a, b)]);
   const lit = clamp(o.lit ?? 0), base0 = lit ? mix(M.sheet, M.lit, 0.42 * lit) : M.sheet, dk = lit ? mix(M.sheetD, M.litD, 0.5 * lit) : M.sheetD, hl = lit ? mix(M.sheetL, M.litL, 0.62 * lit) : M.sheetL, sh = o.shade ?? 0;
   let s = F(wide, dk, 0.5) + F(deep, dk, 0.62) + F(lite, hl, 0.85);
@@ -206,7 +229,7 @@ export function sheet(o = {}) {
   s += L(tens, dk, 3.4 * Math.min(1.4, sc + 0.3), 0.9) + L(lines, mix(dk, M.night2, 0.45), Math.max(2, w * 0.42), 0.75);
   if (o.hem !== null) {      // embroidery near the hem: it rides on the cloth
     const hb = o.hem ?? "red", c = hb === "red" ? E.stitch : E.stitchB, v0 = o.hemV ?? 0.84, hs = (o.hemS ?? 1) * sc, id = LZ.uid("e"), nfw = Math.max(3, Math.round(W / (74 * hs)));
-    const f1 = [0, 72, 144, 216, 288].map((a) => path(on(0, 0, 1, a * PI / 180)([[0, 0, 1], [-6, -9], [0, -19, 1], [6, -9]]))).join("");
+    const f1 = [0, 72, 144, 216, 288].map((a) => path(on(0, 0, 1, a * PI / 180)([[0, 0, 1], [-6.5, -11], [0, -20], [6.5, -11]]))).join("");
     s += def(id, F(f1, c) + F(path(oval(0, 0, 4, 4, 2, 6)), hb === "red" ? M.sheetL : M.marig)) + [v0 - 0.045, v0 + 0.075].map((v) => L(cur(row(v, 0.012, 0.988)), c, 6.4 * hs, 0.95, ` stroke-dasharray=".1 ${r1(16 * hs)}"`)).join("") + (hb === "red" ? "" : [v0 - 0.075, v0 + 0.105].map((v) => L(cur(row(v, 0, 1)), c, 4.5 * hs, 0.85)).join(""));
     let dt = ""; for (let i = 0; i < nfw; i++) { const u = (i + 0.5) / nfw, [x, y] = P(u, v0 + (i % 2 ? 0.03 : 0.004)), g = A(u, v0) * -57; s += use(id, x, y, hs * (i % 2 ? 0.8 : 1.05), g + i * 23); const [a, b] = P(u + 0.5 / nfw, v0 + 0.018); if (u + 0.5 / nfw < 0.98) dt += `M${r1(a)} ${r1(b)}l.1 0M${r1(a + 9 * hs)} ${r1(b - 9 * hs)}l.1 0M${r1(a - 9 * hs)} ${r1(b + 8 * hs)}l.1 0`; }
     s += L(dt, c, 6 * hs, 0.9);
@@ -264,7 +287,7 @@ const VIEW = {
     let back = sky(t, { moon: V.moon, y1: 800 }) + mesquite(980, 700, 420, { t, wind: o.w, dark: 0.55, seed: 4, lean: -0.1 }) + nopal(62, 770, 92, { dark: true, n: 8, w: 4 });
     back += house(wallTop(top, 1540), top, { seed: 3, n: 40, cracks: [[[420, 1010], [452, 1046], [446, 1090], [470, 1120]]] }) + [[118, 782, 27], [668, 722, 28], [996, 652, 30]].map(([x, y, r], i) => viga(x, y, r, 46, 14, 5.5, i)).join("");
     back += tiles(-60, D.x0 - 14, 1262, 1332, { skew: -1.4, k: 82, w: 5 }) + tiles(dx1 + 10, 1160, 1226, 1294, { skew: -1.4, k: 78, w: 5 }) + dr.svg + ristra(976, 742, 360, 76, t, { wind: o.w });
-    back += ground([[-80, 1512], [380, 1492], [700, 1456], [1160, 1420]], { hz: 1010, w: 6, seed: 2, inside: carpet(D.x0, dx1, D.y1 - 8, 470, 800, 1700, 0.9 * o.door + 0.4 * o.dl) + F(path([[-60, 1560], [150, 1548], [330, 1600], [240, 1690], [-60, 1700]]), M.groundD, 0.6) });
+    back += ground([[-80, 1512], [380, 1492], [700, 1456], [1160, 1420]], { hz: 1010, w: 6, seed: 2, col: mix(T.ground(), mix(T.groundL(), M.wallD, 0.14), 0.62), inside: carpet(D.x0, dx1, D.y1 - 8, 470, 800, 1700, 0.9 * o.door + 0.4 * o.dl) + F(path([[-60, 1560], [150, 1548], [330, 1600], [240, 1690], [-60, 1700]]), M.groundD, 0.6) });
     back += stone(170, 1590, 34) + stone(118, 1604, 22) + tuft(420, 1540, 24, 3) + pot(935, 1490, 104, 128, { w: 6 }) + agave(935, 1372, 118, { n: 7, t, wind: o.w, w: 4, spread: 110, seed: 5 });
     back += rope(Array.from({ length: 9 }, (_, i) => { const x = -60 + i * 152.5; return [x, rp(x)]; }), 6);
     const a = sheet({ x0: -70, x1: 246, rope: rp, len: [720, 566], t, wind: o.w, gust: o.gust, seed: 2, flare: 0.09, folds: 5, pegs: [0.18, 0.52, 0.93], w: 7 }), b = sheet({ x0: 1056, x1: 1330, rope: rp, len: [880, 930], t, wind: o.w, gust: o.gust, seed: 5, flare: 0.21, folds: 5, pegs: [0.03, 0.55, 0.96], w: 7 });
@@ -272,13 +295,13 @@ const VIEW = {
     return { back: back + a.svg + b.svg, mid: "", front, light: moths(t, [[700, 700, 20], [880, 1120, 15]]), at: { door: { x: (D.x0 + dx1) / 2, y: D.y1 - 8, x0: D.x0, x1: dx1, y0: D.y0 + 30, y1: D.y1 - 8 }, rope: { x: 505, y: rp(505) } } };
   },
   FRONT(V, t, o) {
-    const topR = [[905, 706], [985, 660], [1170, 596]], topL = [[-90, 590], [60, 640], [214, 716], [300, 742]], D = V.door ?? { x0: 1000, x1: 1190, y0: 838, y1: 1440 };
+    const topR = [[905, 706], [985, 660], [1170, 596]], topL = [[-90, 590], [60, 640], [214, 716], [300, 742]], D = V.door ?? { x0: 976, x1: 1170, y0: 838, y1: 1440 };
     let back = sky(t, { moon: V.moon, y1: 1200, seed: 3 }) + mesquite(300, 1010, 520, { t, wind: o.w, dark: 0.62, seed: 9 }) + mesquite(860, 1000, 380, { t, wind: o.w, dark: 0.7, seed: 3, lean: -0.2 });
     const wl = [[180, 900], [560, 884], [960, 900]]; back += house(wallTop(wl, 1480), wl, { seed: 8, w: 6, k: 0.8 });
     back += house([[-90, 590, 1], [60, 640], [214, 716], [262, 760, 1], [262, 1500, 1], [-90, 1500, 1]], topL.slice(0, 3), { seed: 5 }) + L("M264 762V1480", E.ink, 6) + viga(26, 706, 26, 48, 12, 5.5, 1) + viga(128, 752, 24, 44, 14, 5.5, 2);
     back += planks([[-40, 816], [148, 852], [148, 1096], [-40, 1092]], { n: 7, w: 5, bars: [0.16, 0.84], seed: 2 }) + form(crn([[-40, 790], [166, 832], [166, 858], [-40, 818]]), M.viga, "", 5.5) + form(crn([[-40, 1092], [168, 1096], [168, 1120], [-40, 1118]]), M.owallL, "", 5.5) + tiles(-60, 262, 1236, 1306, { k: 80, skew: 0.6 });
-    back += house([[905, 706, 1], [985, 660], [1170, 596], [1170, 1500, 1], [905, 1500, 1]], topR, { seed: 6, inside: F(path([[930, 760], [1010, 716], [1180, 660], [1180, 1500], [940, 1500], [960, 1100]]), M.lit, 0.5 + 0.1 * o.dl) }) + L("M905 708V1470", E.ink, 6) + viga(970, 712, 26, 52, 10, 5.5, 4) + viga(1050, 660, 28, 56, 10, 5.5, 5) + tiles(908, 1160, 1212, 1280, { k: 76, skew: -0.8 });
-    const dr = doorway({ x0: D.x0 + 8, x1: D.x1, y0: D.y0, y1: D.y1, open: o.door, leafW: 90, detail: 1, w: 6 }); back += dr.svg + ristra(952, 912, 226, 54, t, { wind: o.w, ph: 2 }) + pot(948, 1462, 96, 128);
+    back += house([[905, 706, 1], [985, 660], [1170, 596], [1170, 1500, 1], [905, 1500, 1]], topR, { seed: 6, inside: F(path([[926, 770], [990, 716], [1180, 640], [1180, 1500], [922, 1500], [936, 1100]]), mix(M.lit, M.wallL, 0.3), 0.78 + 0.1 * o.dl) }) + L("M905 708V1470", E.ink, 6) + viga(970, 712, 26, 52, 10, 5.5, 4) + viga(1050, 660, 28, 56, 10, 5.5, 5) + tiles(908, 1160, 1212, 1280, { k: 76, skew: -0.8 });
+    const dr = doorway({ x0: D.x0 + 8, x1: D.x1, y0: D.y0, y1: D.y1, open: o.door, leafW: 90, detail: 1, w: 6 }); back += dr.svg + ristra(940, 912, 226, 46, t, { wind: o.w, ph: 2 }) + pot(930, 1464, 88, 120);
     back += ground([[-90, 1478], [540, 1462], [1170, 1456]], { hz: 1080, w: 6, seed: 7, inside: carpet(D.x0, D.x1, 1450, 760, 1200, 1700, 0.7 + 0.5 * o.dl) });
     back += tuft(330, 1650, 24, 2) + tuft(790, 1730, 26, 4) + tuft(880, 1600, 20, 6) + stone(850, 1610, 22);
     const bg = boug([[[-60, -60], [30, 90], [90, 180], [60, 330], [110, 440], [70, 560]], [[-40, 40], [140, 60], [250, 130], [330, 110]], [[-60, 260], [40, 380], [30, 520], [70, 640]], [[60, -60], [210, 0], [330, 30], [410, 10]]], { t, wind: o.w + o.gust, sc: 0.92, w: 4.5 });
@@ -288,14 +311,14 @@ const VIEW = {
   WALL(V, t, o) {
     const S = V.sheet, ed = o.sheetEdge ?? S.edge, topL = [[-80, 330], [220, 306], [560, 286]], topR = [[486, 172], [700, 138], [1160, 84]], gy = 716;
     let back = sky(t, { moon: V.moon, y1: 420, n: 10 }) + mesquite(60, 380, 260, { t, wind: o.w, dark: 0.75, seed: 2 }) + mesquite(400, 360, 330, { t, wind: o.w, dark: 0.7, seed: 7 }) + house(wallTop(topL, gy + 20), topL, { seed: 4, w: 6, k: 0.75 }) + [40, 130, 224, 318, 410].map((x, i) => viga(x, 356 - i * 6, 13, 18, 8, 4, i)).join("");
-    back += nopal(24, 640, 62, { n: 8, w: 4 }) + pot(26, 716, 92, 116, { w: 5 }) + mesquite(300, 700, 210, { dark: 0.3, seed: 12, t, wind: o.w }) + pot(312, 700, 84, 96, { w: 4.5 }) + agave(410, 706, 190, { n: 9, t, wind: o.w, seed: 3, w: 4 });
+    back += nopal(24, 640, 62, { n: 8, w: 4 }) + pot(26, 716, 92, 116, { w: 5 }) + pot(312, 706, 84, 96, { w: 4.5 }) + agave(312, 622, 120, { n: 7, t, wind: o.w, seed: 6, w: 4, spread: 120 }) + agave(410, 706, 190, { n: 9, t, wind: o.w, seed: 3, w: 4 });
     const D = V.door ?? { x0: 566, x1: 762, y0: 300, y1: 748 }, dr = doorway({ x0: D.x0, x1: D.x1, y0: D.y0, y1: D.y1, open: o.door, leafW: 96, detail: 1, w: 5 });
     back += house([[486, 172, 1], [700, 138], [1160, 84], [1160, 780, 1], [486, 780, 1]], topR, { seed: 9 }) + L("M486 176V740", E.ink, 6) + [[520, 206], [622, 190], [736, 172], [842, 154]].map(([x, y], i) => viga(x, y, 19, 24, 12, 4.5, i)).join("") + tiles(488, 1160, 540, 598, { k: 66, skew: -0.6, w: 4 }) + dr.svg + ristra(855, 236, 236, 58, t, { wind: o.w });
     back += ground([[-80, 716], [486, 716], [780, 748], [1160, 770]], { hz: 560, w: 5, seed: 5, rows: 9, inside: carpet(D.x0, D.x1, D.y1, 180, 900, 1960, 0.45 * o.door + 1.0 * o.dl) });
     const rp = (x) => 6 + (x - 330) * 0.16 + 34 * Math.sin(clamp((x - 300) / 900) * PI);
     back += tuft(420, 830, 20, 3) + stone(330, 800, 20) + rope([[280, -30], [560, rp(560) - 6], [ed + 14, rp(ed + 14)], [1160, rp(1160)]], 7);
     const wide = clamp((640 - ed) / 200), hemY = lerp(1236, 1560, wide), W0 = Math.max(430, 1230 - ed), wx = 940;
-    back += adobe([[wx, 1060, 1], [1180, 1040, 1], [1180, 2000, 1], [wx + 4, 2000, 1], [wx - 6, 1500]], { w: 8, seed: 12, n: 16 }) + F(path([[wx - 260, 1900], [wx, 1800], [wx + 2, 2000], [wx - 300, 2000]]), M.groundD, 0.6);
+    back += adobe([[wx, 1060, 1], [1180, 1040, 1], [1180, 2000, 1], [wx + 4, 2000, 1], [wx - 6, 1500]], { w: 8, seed: 12, n: 16 });
     const sh = sheet({ x0: ed, x1: ed + W0, rope: rp, len: [hemY - rp(ed), hemY + 10 - rp(ed)], t, wind: o.w * 0.9, gust: o.gust, seed: 3, dir: -1, flare: lerp(0.06, 0.03, wide), folds: Math.round(lerp(5, 8, wide)), pegs: wide > 0.5 ? [0.03, 0.34, 0.68, 0.98] : [0.07, 0.52, 0.98], hem: "blue", hemV: (890 - rp(ed)) / (hemY - rp(ed)), hemS: lerp(0.95, 0.72, wide), w: 8, lit: o.dl, shadow: o.shadow, rim: -1, pegS: 84 });
     return { back, mid: sh.svg, front: "", light: "", at: { sheetEdge: { x: sh.P(0, 0.4)[0], y: V.heads.owl.y }, door: { x: (D.x0 + D.x1) / 2, y: D.y1, ...D }, wall: { x: wx, y: 1240 } }, extra: { sheetFront: sh.svg, sheetP: sh.P } };
   },
@@ -343,7 +366,7 @@ const VIEW = {
   },
   FLY1(V, t, o) {
     const y = V.roofline; let back = sky(t, { moon: V.moon, y1: 1500, n: 18, seed: 1 });
-    back += F(path([[-120, y - 40, 1], [160, y - 130], [420, y - 70], [760, y - 160], [1200, y - 60, 1], [1200, 2060, 1], [-120, 2060, 1]]), mix(M.night2, M.owallD, 0.35)) + laneHouse(700, y - 66, 330, 520, t, { win: [[0.3, 0.2]], seed: 3, dark: 0.35 }) + laneHouse(-80, y - 30, 330, 520, t, { win: [[0.62, 0.22]], seed: 7, dark: 0.35 }) + mesquite(500, y + 130, 430, { t, wind: o.w + o.gust, dark: 0.75, seed: 9 }) + mesquite(1010, y + 60, 380, { t, wind: o.w + o.gust, dark: 0.75, seed: 2 });
+    back += F(path([[-120, y - 40, 1], [160, y - 130], [420, y - 70], [760, y - 160], [1200, y - 60, 1], [1200, 2060, 1], [-120, 2060, 1]]), mix(M.night2, M.owallD, 0.35)) + laneHouse(690, y - 150, 330, 520, t, { win: [[0.28, 0.2], [0.68, 0.2]], ww: 40, seed: 3, dark: 0.3 }) + laneHouse(-80, y - 110, 330, 520, t, { win: [[0.62, 0.22]], ww: 44, seed: 7, dark: 0.3 }) + mesquite(470, y + 90, 430, { t, wind: o.w + o.gust, dark: 0.75, seed: 9 }) + mesquite(1010, y + 60, 380, { t, wind: o.w + o.gust, dark: 0.75, seed: 2 });
     const top = [[-120, y + 60], [380, y + 30], [820, y + 44], [1200, y + 20]]; back += house(wallTop(top, 2060), top, { seed: 16, n: 30, k: 1.1 }) + coping(top, 14, 6) + [120, 400, 680, 960].map((x, i) => viga(x, y + 150, 30, 26, 22, 6, i)).join("");
     return { back, front: "", light: "", at: {} };
   },
@@ -358,7 +381,7 @@ const VIEW = {
   },
   FLY3(V, t, o) {      // from below: the sky, the roof edge leaning in, branches
     const top = [[690, 1500], [900, 1310], [1200, 1080]], id = 1;
-    let back = sky(t, { moon: { x: 190, y: 300, r: 120 }, y1: 1700, n: 22, seed: 11 }) + mesquite(-20, 1700, 900, { t, wind: o.w + o.gust, dark: 0.72, seed: 17, lean: 0.28 });
+    let back = sky(t, { moon: { x: 190, y: 300, r: 120 }, y1: 1720, n: 26, seed: 11 }) + [[60, 520, 700, 60], [420, 940, 760, 80], [-160, 1230, 820, 92], [560, 240, 620, 46]].map(([x, y, w, h], i) => { const X = x + t * 26 * (1 + 0.3 * i) - 20; return F(path([[X, y, 1], [X + w * 0.22, y - h * 0.9], [X + w * 0.5, y - h * 0.7], [X + w * 0.74, y - h * 1.1], [X + w, y - h * 0.8, 1], [X + w * 0.7, y - h * 0.1], [X + w * 0.34, y + h * 0.14]]), mix(M.cloud, M.owallL, 0.22), 0.6) + L(cur([[X + w * 0.04, y - h * 0.2], [X + w * 0.24, y - h * 0.84], [X + w * 0.5, y - h * 0.64], [X + w * 0.74, y - h * 1.02], [X + w * 0.96, y - h * 0.8]]), M.owallL, 5, 0.55); }).join("") + mesquite(-20, 1700, 900, { t, wind: o.w + o.gust, dark: 0.72, seed: 17, lean: 0.28 });
     const wl = [[-120, 1660], [340, 1640], [700, 1650]]; back += house(wallTop(wl, 2060), wl, { seed: 2, n: 14, w: 7 }) + coping(wl, 8, 7) + house([[690, 1500, 1], [900, 1310], [1200, 1080], [1200, 2060, 1], [690, 2060, 1]], top, { seed: 6, n: 30, k: 1.3, w: 8, inside: F(path([[820, 1700], [960, 1560], [1200, 1500], [1200, 2060], [790, 2060]]), M.lit, 0.26) }) + coping(top, 8, 8) + [[752, 1590], [894, 1470], [1036, 1352]].map(([x, y], i) => viga(x, y, 34, -26, 26, 7, i)).join("") + doorway({ x0: 900, x1: 1060, y0: 1730, y1: 2160, open: 1, leafW: 80, detail: 1, w: 6 }).svg;
     return { back, front: "", light: "", at: {} };
   },
@@ -378,15 +401,15 @@ const VIEW = {
   },
   RIGHTW(V, t, o) {
     const g = 1130, top = [[330, 560], [700, 520], [1200, 452]], D = { x0: 760, x1: 896, y0: 740, y1: 1112 };
-    let back = sky(t, { moon: { x: 560, y: 250, r: 100 }, y1: 700, n: 11, seed: 12 }) + mesquite(700, 560, 420, { t, wind: o.w, dark: 0.7, seed: 6 }) + house([[-120, 640, 1], [360, 620], [360, 1160, 1], [-120, 1160, 1]], [[-120, 640], [360, 620]], { seed: 4 }) + house(wallTop(top, g + 30), top, { seed: 33, k: 0.95 }) + [[470, 616], [640, 598], [810, 578], [980, 556]].map(([x, y], i) => viga(x, y, 23, 28, 12, 5, i)).join("") + tiles(332, 1160, 978, 1036, { k: 66, skew: -0.5, w: 4.5 }) + doorway({ ...D, open: o.door, leafW: 74, detail: 1, w: 5 }).svg + ristra(700, 700, 200, 50, t, { wind: o.w });
+    let back = sky(t, { moon: { x: 560, y: 250, r: 100 }, y1: 700, n: 11, seed: 12 }) + mesquite(880, 520, 420, { t, wind: o.w, dark: 0.7, seed: 6 }) + house([[-120, 640, 1], [360, 620], [360, 1160, 1], [-120, 1160, 1]], [[-120, 640], [360, 620]], { seed: 4 }) + house(wallTop(top, g + 30), top, { seed: 33, k: 0.95 }) + [[470, 616], [640, 598], [810, 578], [980, 556]].map(([x, y], i) => viga(x, y, 23, 28, 12, 5, i)).join("") + tiles(332, 1160, 978, 1036, { k: 66, skew: -0.5, w: 4.5 }) + doorway({ ...D, open: o.door, leafW: 74, detail: 1, w: 5 }).svg + ristra(700, 700, 200, 50, t, { wind: o.w });
     back += ground([[-120, g + 14], [540, g], [1200, g - 6]], { hz: 830, w: 6, seed: 11, rows: 9, inside: carpet(D.x0, D.x1, D.y1, 560, 980, 1900, 0.7 * o.door + 0.4 * o.dl) }) + tuft(1010, 1480, 30, 4) + stone(1030, 1590, 40);
     const rp = (x) => 420 + x * 0.04, b = sheet({ x0: 1034, x1: 1300, rope: rp, len: [900, 940], t, wind: o.w, gust: o.gust, seed: 7, flare: 0.1, pegs: [0.05, 0.6, 0.96], w: 7 });
     return { back: back + rope([[-60, rp(-60)], [540, rp(540) + 40], [1160, rp(1160)]], 6.5) + b.svg, front: agave(1050, 1990, 260, { n: 8, t, wind: o.w, seed: 8, w: 7 }), light: moths(t, [[900, 700, 12]]), at: { door: { ...D, x: 828, y: D.y1 } } };
   },
   FEATH(V, t, o) { const c = mix(M.featD, M.night, 0.35); let d = ""; for (let i = 0; i < 16; i++) { const x = 1160 * hash(i * 3) - 40, y = 2000 * hash(i * 5) - 40; d += path([[x, y - 90, 1], [x - 40, y], [x - 8, y + 130, 1], [x + 36, y + 10]]); } return { back: F("M-160-160H1240V2080H-160Z", c) + F(d, M.featD, 0.7) + F(path([[-160, -160, 1], [500, -160, 1], [300, 500], [-20, 1100], [-160, 1300, 1]]), M.night2, 0.16), front: "", light: "", at: {}, noDust: true }; },
   LCLOSE(V, t, o) {      // nothing but the sheet, warm from behind
-    const sh = sheet({ x0: -190, x1: 1290, y0: -230, len: [2500, 2500], t, wind: o.w * 0.8, gust: o.gust * 0.5, seed: 4, folds: 8, flare: 0.02, pegs: [0.06, 0.34, 0.63, 0.92], sag: 90, hem: null, w: 0.01, lit: o.dl, nu: 34, shadow: o.shadow, inside: o.dl > 0 ? F(path([[540, 180], [980, 120], [1290, 500], [1290, 1500], [900, 1560], [560, 1200], [470, 640]]), M.litL, 0.26 * o.dl) + F(path([[760, 420], [1080, 380], [1290, 700], [1290, 1250], [960, 1260], [740, 960]]), E.flameL, 0.24 * o.dl) : "" });
-    return { back: F("M-160-160H1240V2080H-160Z", M.sheetD) + sh.svg, front: "", light: "", at: {}, extra: { sheetP: sh.P } };
+    const sh = sheet({ x0: -190, x1: 1290, y0: -230, len: [2500, 2500], t, wind: o.w * 0.8, gust: o.gust * 0.5, seed: 4, folds: 8, flare: 0.02, pegs: [0.06, 0.34, 0.63, 0.92], sag: 90, hem: null, w: 0.01, lit: o.dl, nu: 34, shadow: o.shadow, inside: o.dl > 0 ? F(path([[540, 180], [980, 120], [1290, 500], [1290, 1500], [900, 1560], [560, 1200], [470, 640]]), M.litL, 0.22 * o.dl) + F(path([[760, 420], [1080, 380], [1290, 700], [1290, 1250], [960, 1260], [740, 960]]), E.flameL, 0.2 * o.dl) : "" });
+    return { back: F("M-160-160H1240V2080H-160Z", M.sheetD) + sh.svg + F(path([[-160, -160, 1], [620, -160, 1], [400, 420], [330, 1100], [420, 2080, 1], [-160, 2080, 1]]), mix(M.sheetD, M.owall, 0.45), 0.4) + F(path([[-160, -160, 1], [330, -160, 1], [150, 500], [90, 1200], [160, 2080, 1], [-160, 2080, 1]]), mix(M.sheetD, M.owall, 0.6), 0.4), front: "", light: "", at: {}, extra: { sheetP: sh.P } };
   },
   FAR(V, t, o) {
     const g = V.ground, D = { x0: V.door.x - 100, x1: V.door.x + 100, y0: g - V.door.h + 6, y1: g + 4 }, top = [[120, 452], [540, 430], [960, 446]];
@@ -416,8 +439,8 @@ const VIEW = {
 
 export function yard(view, t = 0, o0 = {}) {
   const V = LP.VIEWS[view]; if (!V || V.set !== "yard") throw new Error(`lz yard: no view "${view}"`);
-  const o = { door: 1, doorLight: view === "LCLOSE" ? 0.85 : 0, wind: 0.45, gust: 0, sheetTear: 0, dust: 0.5, ...o0 }; o.dl = clamp(o.doorLight); o.w = clamp(o.wind); o.gust = clamp(o.gust, 0, 1.2);
+  const o = { door: 1, doorLight: view === "LCLOSE" ? 0.62 : 0, wind: 0.45, gust: 0, sheetTear: 0, dust: 0.5, ...o0 }; o.dl = clamp(o.doorLight); o.w = clamp(o.wind); o.gust = clamp(o.gust, 0, 1.2);
   const R = VIEW[view]({ ...V, moon: V.moon && o.moonR ? { ...V.moon, r: o.moonR } : V.moon }, t, o);
   const pts = { ...R.at }; for (const k of ["moon", "door", "sheet", "bump", "bumpL", "bumpR", "edge", "line", "basket", "hands", "foot", "lights"]) if (V[k] && !pts[k]) pts[k] = V[k]; if (V.ground && !pts.ground) pts.ground = { x: 540, y: V.ground };
-  return { back: R.back, mid: R.mid ?? "", front: (R.front ?? "") + flyLeaves(t, o.gust), light: (R.light ?? "") + (R.noDust ? "" : dust(t, Math.round(34 * o.dust), [-20, 200, 1100, 1900], 0.4, M.sheetL, { vx: 8 + 300 * o.gust })), points: pts, at: (n) => { const p = pts[n]; if (!p) throw new Error(`lz yard ${view}: no point "${n}" (have ${Object.keys(pts).join(", ")})`); return p; }, ...(R.extra ?? {}) };
+  return { back: R.back, mid: R.mid ?? "", front: (R.front ?? "") + flyLeaves(t, o.gust), light: (R.light ?? "") + (R.noDust ? "" : dust(t, Math.round(34 * o.dust), [-20, 200, 1100, 1900], 0.4 * (1 - 0.8 * Math.min(1, o.gust)), M.sheetL) + (o.gust > 0.04 ? dust(t, Math.round(70 * o.dust), [-60, 500, 1140, 1900], 0.5 * Math.min(1, o.gust), M.sheetL, { vx: 620, vy: 60 }) : "")), points: pts, at: (n) => { const p = pts[n]; if (!p) throw new Error(`lz yard ${view}: no point "${n}" (have ${Object.keys(pts).join(", ")})`); return p; }, ...(R.extra ?? {}) };
 }
