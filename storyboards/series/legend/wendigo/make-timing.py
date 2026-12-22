@@ -13,7 +13,7 @@ SHOTS = [(1, 0, "candle", "TABLE"), (2, 2.3, "candle", "FACE"), (3, 4.95, "candl
   (6, 13.85, "candle", "WINDOW", [["A", 13.85], ["B", 16.3]]), (7, 17.7, "candle", "DOOR", [["A", 17.7], ["B", 19.7]]), (8, 21.4, "moon", "LAKE"), (9, 23.6, "moon", "WINDOW", [["A", 23.6], ["B", 25.8]]),
   (10, 27.9, "candle", "TABLE2", [["A", 27.9], ["B", 29.9]]), (11, 31.7, "candle", "TABLE2"), (12, 33.8, "candle", "FACE"), (13, 36.5, "candle", "TABLE2", [["A", 36.5], ["B", 38.6]]), (14, 40.45, "candle", "RING", [["A", 40.45], ["B", 42.2]]),
   (15, 43.75, "candle", "BED", [["A", 43.75], ["B", 46.35]]), (16, 49.0, "dying", "DOOR", [["A", 49.0], ["B", 51.1]]), (17, 52.8, "dying", "STOVE", [["A", 52.8], ["B", 54.6]]), (18, 57.9, "dying", "STOVE"), (19, 60.1, "dying", "STOVE", [["A", 60.1], ["B", 61.6], ["C", 63.4]]),
-  (20, 64.5, "stove", "STOVE"), (21, 66.7, "stove", "WINDOW"), (22, 70.2, "stove", "DOOR", [["A", 70.2], ["B", 71.4]]), (23, 73.3, "stove", "RING"), (24, 75.5, "moon", "GIANT"), (25, 78.5, "moon", "HAND", [["A", 78.5], ["B", 81.0]]),
+  (20, 64.5, "stove", "STOVE"), (21, 66.7, "stove", "WINDOW"), (22, 70.2, "stove", "DOOR", [["A", 70.2], ["B", 71.4]]), (23, 73.3, "stove", "RING"), (24, 75.7333, "moon", "GIANT"), (25, 78.5, "moon", "HAND", [["A", 78.5], ["B", 81.0]]),
   (26, 82.3, "moon", "HAND", [["A", 82.3], ["B", 84.85], ["C", 86.5]]), (27, 87.9, "moon", "SNOW", [["A", 87.9], ["B", 89.3]]), (28, 91.9, "morning", "SNOW", [["A", 91.9], ["B", 94.6]]),
   (29, 96.6, "morning", "FRAME", [["A", 96.6], ["B", 98.4]]), (30, 100.95, "morning", "FRAME", [["A", 100.95], ["B", 102.7]]), (31, 104.3, "morning", "FACE", [["A", 104.3], ["B", 106.3]]), (32, 108.1, "morning", "BOWL")]
 END = 110.4
@@ -50,7 +50,7 @@ for q, s in enumerate(SHOTS):
     if len(s) > 4: d["framings"] = [[n, F(a), F(s[4][k+1][1] if k+1 < len(s[4]) else t1)] for k, (n, a) in enumerate(s[4])]
     sh.append(d)
 cues = dict(black=110.2, growl=[0.05, 5.3], growlJosie=108.5, creak=[0.0, 1.2], cut1=7.6, hum=[12.3, 13.7], humStop=16.35, doorOut=18.2, steps=[21.5, 22.1, 22.7, 23.2], lightOut1=25.5, potDown=28.7, crawl=[29.9, 31.6], eat=39.0, breathStop=47.9, candles=[60.3, 61.25, 62.2, 63.05, 63.8], lightOut2=61.25,
-  lid=65.0, blink=67.2, doorBreak=70.35, armIn=[70.5, 71.6], boyLetGo=73.0, grab=[73.4, 73.9], lift=[75.5, 77.6], mouthOpen=77.6, lidOff=81.15, mouthSelf=86.0, pour=[86.55, 87.7], crack=87.95, iceFall=89.0, avalanche=[88.3, 89.6], hug=92.3, wick=94.9, lookLake=96.7, turnFrame=97.9, knife=101.4, smileDies=[102.75, 104.2])
+  lid=65.0, blink=67.2, doorBreak=70.35, armIn=[70.5, 71.6], boyLetGo=73.0, grab=[73.4, 73.9], lift=[75.7333, 77.6], mouthOpen=77.6, lidOff=81.15, mouthSelf=86.0, pour=[86.55, 87.7], crack=87.95, iceFall=89.0, avalanche=[88.3, 89.6], hug=92.3, wick=94.9, lookLake=96.7, turnFrame=97.9, knife=101.4, smileDies=[102.75, 104.2])
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Tightened takes in out/legend-kuntilanak/vo (make-timing.py). Mouth closes at voEnd. A black frame from cues.black.", end=END, shots=sh, cues=cues, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 prev = 0
 for i, l in sorted(L.items(), key=lambda z: z[1]["at"]): print(i, l["at"], "->", l["voEnd"], "gap", round(l["at"] - prev, 2), l["who"], l["text"][:30]); prev = l["voEnd"]
