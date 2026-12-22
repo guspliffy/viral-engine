@@ -1,0 +1,4 @@
+# Fix list, one pass (the director's own frame round; Claude does it instead of Sol, Jonny's trial). Times = 1x board seconds.
+## A (shots 1-9)
+A1 (2, 2.5-5.2 and 3A) A lock band lies horizontally across the grave above her crown: reads as a hat brim with pins. Above the crown the locks must fan UP and outward in long separate curves (or leave the space over the parting free: earth), nothing horizontal behind the head.
+A2 (5, 11.0-15.4) 4.4 s of one small wide picture. Camera: start close (scale about 2.1) on Tom and Rose's faces at the grass line, both happy, his hand in her hair, up to "she was back" (13.4); then on "That was all he saw" glide straight down through the grass edge into the earth and end on the dress with the holes and falling tears (scale about 1.6, ease in-out 1.2 s), last 0.4 s still falling tears. Faces under the caption band while close.
