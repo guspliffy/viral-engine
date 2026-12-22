@@ -35,23 +35,17 @@ const her = (b, o) => gudrunHead({ ...b.at.headAt, seed: 3, wind: 1, ...o });
 
 // ---------------------------------------------------------------- 1, 9B: SIDE   (CAM1 is also the camera of 25)
 export const CAM1 = (u) => [slow(u, 0, 1, 1, 1.05), [540, 760]];
-// the river jumps up in front of the horse on every stride (key-I1-v2, bottom left): tongues of water on real throwing arcs, each with a heavy head and drops that run ahead of it, over a boiling foot below the frame edge
+// the river jumps up in front of the horse on every stride (key-I1-v2, bottom left): ONE broad crest of round foam that leans back with the wind, round drops thrown ahead of it. No thin blades: they read as grass.
 function splash(t) {
-  const life = 0.62; let s = "";
-  for (let i = Math.floor((t - life) / FX.STRIDE) - 1; i <= t / FX.STRIDE + 1; i++) for (const [ph, x0, z] of [[-0.5, 300, 1], [0.1, 830, 0.6]]) {
+  const life = 0.56; let s = "";
+  for (let i = Math.floor((t - life) / FX.STRIDE) - 1; i <= t / FX.STRIDE + 1; i++) for (const [ph, x0, z] of [[-0.5, 250, 1], [0.1, 860, 0.62]]) {
     const age = t - (i + ph) * FX.STRIDE; if (age <= 0 || age >= life) continue;
-    const q = age / life, sd = i * 7 + x0, B = [], D_ = [], hi = [], g = 3300 * z;
-    for (let j = 0; j < 7; j++) {
-      const h1 = hash(sd + j * 3.1), h2 = hash(sd + j * 5.7), vx = z * (lerp(-1000, 150, j / 6) + 200 * (h1 - 0.5)), vy = -z * (860 + 420 * h2 + 220 * (j % 2) - 0.3 * Math.abs(vx + 250)), bx = x0 + (62 * (j - 3) + 60 * (h2 - 0.5)) * z - 90 * age, y0 = 1950;
-      const at = (a) => [bx + vx * a, y0 + vy * a + g * a * a / 2], len = 0.15 + 0.1 * h1, tail = Math.max(0, age - len * (1 + 0.3 * q)), C = [0, 0.25, 0.5, 0.75, 1].map((u) => at(lerp(tail, age, u))), w = z * (13 + 11 * h1) * (1 - 0.55 * q);
-      if (C.every((p) => p[1] > 1960)) continue;
-      B.push(DH.tubePts(DH.sample(C, 3), (u) => w * lerp(0.12 + 1.35 * (1 - u) ** 1.1, 0.1 + 0.95 * Math.sin(Math.PI * u) ** 0.8, clamp((age - len) / 0.09 + 0.25)))); hi.push(DH.line(C.slice(1).map((p) => [p[0] - w * 0.25, p[1] - w * 0.2]), w * 0.5, { col: M.runL, a: 0.6, b: 0.2 }));
-      for (let d = 1; d <= 2; d++) { const p = at(age + 0.05 * d + 0.03 * h1); D_.push([p[0] + 14 * z * (hash(sd + j + d) - 0.5), p[1], z * (15 - 4 * d + 5 * h2) * (1 - 0.4 * q), Math.atan2(vy + g * age, vx) * 180 / Math.PI]); }
-    }
-    const lift = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 46 * z, bx = x0 - 90 * age; if (lift > 1) B.push([[bx - 210 * z, 1990], [bx - 170 * z, 1935 - lift * 0.4], [bx - 100 * z, 1950 - lift], [bx - 40 * z, 1935 - lift * 0.8], [bx + 30 * z, 1950 - lift * 1.15], [bx + 90 * z, 1938 - lift * 0.6], [bx + 160 * z, 1945 - lift * 0.5], [bx + 200 * z, 1990]]);
-    if (!B.length) continue;
-    s += DH.uni(B, M.run, { k: 236, w: 4.4, shade: mix(M.run, M.deep, 0.35), sh: [-0.02, -0.02], inside: hi.join("") })
-      + D_.map(([a, b, r, w]) => `<path d="M${f1(-r * 1.9)} 0Q0 ${f1(-r * 1.15)} ${f1(r)} 0Q0 ${f1(r * 1.15)} ${f1(-r * 1.9)} 0Z" transform="translate(${f1(a)},${f1(b)}) rotate(${f1(w)})" fill="${M.runL}" stroke="${E.ink}" stroke-width="3.2"/>`).join("");
+    const q = age / life, sd = i * 7 + x0, up = Math.sin(Math.PI * Math.min(1, q * 1.08)) ** 0.8, bx = x0 - 260 * age, W = z * lerp(250, 330, q), lean = -80 * z * q, P = [];
+    if (up < 0.04) continue;
+    for (let k = 0; k < 11; k++) { const h = hash(sd + k * 3.3), c = k / 10 * 2 - 1, H = z * up * (70 + 120 * h) * (1 - 0.7 * c * c); P.push([bx + c * W * 0.9 + lean * H / 150, 1962 - H * 0.8, z * (34 + 30 * hash(sd + k * 6.7)) * (0.55 + 0.45 * up) * (1 - 0.35 * Math.abs(c))]); }
+    const ring = (g, dx, dy, m) => P.map(([x, y, r]) => `<circle cx="${f1(x + dx * r)}" cy="${f1(y + dy * r)}" r="${f1(r * m + g)}"/>`).join(""), low = P.map(([x, y, r]) => `<rect x="${f1(x - r)}" y="${f1(y)}" width="${f1(2 * r)}" height="${f1(1995 - y)}"/>`).join("");
+    s += `<g fill="${E.ink}">${ring(4.6, 0, 0, 1)}</g><g fill="${mix(M.run, M.deep, 0.3)}">${ring(0, 0, 0, 1)}${low}</g><g fill="${mix(M.run, M.runL, 0.45)}">${ring(0, -0.12, -0.14, 0.72)}</g><g fill="${M.snowL}" opacity="0.8">${ring(0, -0.3, -0.38, 0.24)}</g>`;
+    for (let k = 0; k < 9; k++) { const h = hash(sd + k * 5.1), h2 = hash(sd + k * 8.3), vx = z * lerp(-520, 260, k / 8), vy = -z * (700 + 420 * h), a = age, x = bx + (k - 4) * 34 * z + vx * a, y = 1930 + vy * a + 1700 * z * a * a, r = z * (8 + 9 * h2) * (1 - 0.35 * q); if (y < 1960 && a > 0.05) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${k % 3 ? M.runL : M.snowL}" stroke="${E.ink}" stroke-width="3"/>`; }
   }
   return s;
 }
@@ -155,8 +149,8 @@ function saddle(t, x) {
   const spd = { ...a.spade, x: a.spade.x + 112, y: a.spade.y + dy, len: 1050, ang: 5, t: t - (KNOCK % FX.STRIDE) + 0.1 * FX.STRIDE };
   let bits = ""; const tip = [spd.x - 40, a.spade.y + 470 + dy];
   clodsAt.forEach((t0, j) => { for (let i = 0; i < 7; i++) { const s = t - t0 - 0.035 * i; if (s < 0 || s > 0.75) continue; const sd = j * 31 + i * 7, g = 1650, X = tip[0] + 130 * hash(sd) - (120 + 260 * hash(sd + 1)) * s - 420 * s * s, Y = Math.min(tip[1] - 30 + 60 * s + g * s * s, 1840); bits += clod(X, Y, 13 + 25 * hash(sd + 2), sd, s * (3 + 5 * hash(sd + 3))); } });
-  // water wells up at each strike: two low blades of spray
-  let spl = ""; for (const h of st) { const s = t - h.t; if (s > 0.34) continue; const cx = ({ hf: 560, hn: 700, fn: 960 }[h.leg] ?? 800) - v * s, cy = { hf: 1610, hn: 1730, fn: 1660 }[h.leg] ?? 1680, up = Math.sin(Math.PI * clamp(s / 0.34)); for (let i = 0; i < 5; i++) { const e = (i - 2) * 52, h2 = (70 + 80 * hash(i + h.t)) * up; spl += `<path d="${DH.path([[cx + e * 0.6 - 9, cy, 1], [cx + e * 1.2, cy - h2 * 0.6], [cx + e * 1.7 - 20, cy - h2, 1], [cx + e * 1.1 + 12, cy - h2 * 0.4], [cx + e * 0.6 + 10, cy, 1]])}" fill="${i % 2 ? M.runL : M.run}" stroke="${E.ink}" stroke-width="3"/>`; } }
+  // water wells up at each strike: round drops thrown both ways
+  let spl = ""; for (const h of st) { const s = t - h.t; if (s > 0.34) continue; const cx = ({ hf: 560, hn: 700, fn: 960 }[h.leg] ?? 800) - v * s, cy = { hf: 1610, hn: 1730, fn: 1660 }[h.leg] ?? 1680; for (let i = 0; i < 9; i++) { const e = (i - 4) / 4, h1 = hash(i * 3.7 + h.t), u = s / 0.34, x = cx + e * 40 + e * 190 * u - 40 * u, y = cy - (90 + 130 * h1) * 4 * u * (1 - u) * (1 - 0.4 * e * e) + 10, r = (9 + 9 * hash(i + h.t)) * (1 - 0.45 * u); spl += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${i % 3 ? M.runL : M.snowL}" stroke="${E.ink}" stroke-width="3"/>`; } }
   const sink = K(t, [[7.0, 0], [8.5, 1]]), z = lerp(slow(t, x.t0, 7.0, 1, 1.03), 1.19, sink), jolt = 5 * Math.exp(-Math.max(0, t - KNOCK) * 9) * (t >= KNOCK ? 1 : 0);
   return cam(z, [lerp(600, 560, sink), lerp(960, 1880, sink)], layers(S, hx.back + legs + FX.spade(spd) + hx.front + spl + bits), 0, jolt);
 }
