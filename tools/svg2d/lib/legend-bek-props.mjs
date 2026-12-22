@@ -78,10 +78,13 @@ function lobePos(mouth, dir, k, a, j, seed, strength) {
   }
   return [x, y];
 }
-// the lobes drawn as: ONE outline round the union (a wide line under every lobe), then per lobe its shade crescent and its white
+const BREATH_LINE = "#9fb4d8";
+// the lobes drawn as ONE airy puff: ONE union outline (3 px, every lobe stroked and filled in the line colour, then every lobe filled white on top, no shade crescents),
+// and only two soft inner lobe lines (.35) so the overlaps do not turn into scallops
 function cloudSvg(lobes, lw, fillC, shC, lnC) {
-  const ds = lobes.map((L) => ({ d: smooth(lobeShape(L.p[0], L.p[1], L.r, L.s), true, 0.55), sh: smooth(lobeShape(L.p[0] + L.r * 0.07, L.p[1] + L.r * 0.1, L.r, L.s), true, 0.55) }));
-  return ds.map((q) => `<path d="${q.d}" fill="${lnC}" stroke="${lnC}" stroke-width="${n(2 * lw)}" stroke-linejoin="round"/>`).join("") + ds.map((q) => `<path d="${q.sh}" fill="${shC}"/><path d="${q.d}" fill="${fillC}"/>`).join("");
+  const ds = lobes.map((L) => smooth(lobeShape(L.p[0], L.p[1], L.r, L.s), true, 0.55));
+  const inner = ds.slice(1, 3).map((d) => `<path d="${d}" fill="none" stroke="${lnC}" stroke-width="${n(Math.max(1, lw * 0.8))}" stroke-opacity=".35" stroke-linejoin="round"/>`).join("");
+  return ds.map((d) => `<path d="${d}" fill="${lnC}" stroke="${lnC}" stroke-width="6" stroke-linejoin="round"/>`).join("") + ds.map((d) => `<path d="${d}" fill="${fillC}"/>`).join("") + inner;
 }
 function puffSvg(mouth, dir, k, age, st, seed) {
   const strength = st.strength, life = 50, alpha = age < 22 ? 1 : clamp(1 - (age - 22) / (life - 22)), lobes = [], pts = [];
@@ -95,7 +98,7 @@ function puffSvg(mouth, dir, k, age, st, seed) {
   }
   if (!lobes.length) return null;
   const lw = Math.max(1.3, 0.011 * k);
-  return { svg: `<g opacity="${n(alpha * 100) / 100}">${cloudSvg(lobes, lw, E.breath, E.breathS, lineCol(E.breathS, 0.42))}</g>`, bbox: bboxOf(pts), alpha };
+  return { svg: `<g opacity="${n(alpha * 100) / 100}">${cloudSvg(lobes, lw, E.breath, E.breathS, BREATH_LINE)}</g>`, bbox: bboxOf(pts), alpha };
 }
 export function breath(mouth, dir, k, t, o = {}) {
   const st = { strength: o.strength ?? 1, hold: o.hold ?? 0 }, period = o.period ?? 80, start = o.start ?? 0, seed = o.seed ?? 1, count = o.count ?? Infinity;
@@ -130,8 +133,8 @@ export function breathBig(mouth, k, t, o = {}) {
   let svg;
   if (o.stripes?.length) {
     const id = LB.uid("bb");
-    svg = cloudSvg(lobes, lw, dim, dimS, lineCol(dimS, 0.3)) + `<clipPath id="${id}">${o.stripes.map((p) => `<path d="${poly(p)}"/>`).join("")}</clipPath><g clip-path="url(#${id})">${cloudSvg(lobes, lw, E.breath, E.breathS, ln)}</g>`;
-  } else svg = cloudSvg(lobes, lw, E.breath, E.breathS, ln);
+    svg = cloudSvg(lobes, lw, dim, dimS, lineCol(dimS, 0.3)) + `<clipPath id="${id}">${o.stripes.map((p) => `<path d="${poly(p)}"/>`).join("")}</clipPath><g clip-path="url(#${id})">${cloudSvg(lobes, lw, E.breath, E.breathS, BREATH_LINE)}</g>`;
+  } else svg = cloudSvg(lobes, lw, E.breath, E.breathS, BREATH_LINE);
   breathBig.LAST = { bbox: bboxOf(lobes.flatMap((L) => [[L.p[0] - L.r, L.p[1] - L.r], [L.p[0] + L.r, L.p[1] + L.r]])), alpha };
   if (o.owner) BLOG.push(o.owner);
   return `<g opacity="${n(alpha * 100) / 100}">${svg}</g>`;
@@ -294,6 +297,24 @@ function hangSurface(g, o) {
     return [g[0] + bx * c - y * s, g[1] + bx * s + y * c, z];
   };
 }
+// the folded armful (June's bundle): a rounded, squashed parcel 1.5 k wide and 0.85 k high, hung from the grip g (top middle); two ridges (fold edges) run across its front,
+// the patches are bent with them, and the lower right corner hangs down 0.35 k. u across, v down; `spread` (0..1, the fall) opens it out a little.
+function parcelSurface(g, o) {
+  const k = o.k, Wd = 1.5 * k * (1 + 0.25 * (o.spread ?? 0)), Hd = 0.85 * k, ang = (o.ang ?? 0) * D2R, c = Math.cos(ang), s = Math.sin(ang), ph = (o.seed ?? 1) * 1.7, cy = 0.46 * Hd;
+  const F = [[0.34, 0.1, 0.1], [0.68, -0.08, 0.12]];   // fold ridges: v at the middle, slope across u, height (k)
+  return (u, v) => {
+    const a = 2 * u - 1, b = 2 * v - 1, rx = lerp(a, a * Math.sqrt(1 - b * b / 2), 0.55), ry = lerp(b, b * Math.sqrt(1 - a * a / 2), 0.55);
+    const cw = sm(clamp((a - 0.3) / 0.7)) * sm(clamp((b - 0.25) / 0.75));            // the hanging corner (lower right)
+    let x = rx * Wd / 2 - cw * 0.12 * k * a, y = cy + ry * Hd / 2 + cw * 0.35 * k;
+    let z = (0.2 * Math.max(0, 1 - (a * a + b * b) * 0.62) + 0.03 * Math.sin(u * 7 + ph)) * k;
+    for (const [fv, sl, h] of F) {
+      const d = v - (fv + sl * (u - 0.5)), w = Math.max(0, 1 - Math.abs(d) / 0.1);
+      z += h * k * w * w * (3 - 2 * w) * (1 - Math.abs(a) * 0.35); y += d > 0 ? 0.035 * k * w : -0.035 * k * w; x += 0.02 * k * d * 8 * w;
+    }
+    const sx = (o.sx ?? 0) * v * v;
+    return [g[0] + (x + sx) * c - y * s, g[1] + (x + sx) * s + y * c, z];
+  };
+}
 function heapSurface(cn, o) {
   const pp = o.pp, W = NU * pp * 0.62 * (o.size ?? 1), L = NV * pp * 0.5 * (o.size ?? 1), H = W * 0.2, ph = (o.seed ?? 1) * 2.3;
   return (u, v) => {
@@ -311,7 +332,7 @@ export function blanket(state, a, t, o = {}) {
   let S, back = "";
   const v = o.v ?? [0, 0], lagX = clamp(-v[0] * 0.11, -0.7 * k, 0.7 * k), lagY = 0, swayAmp = clamp(Math.hypot(v[0], v[1]) / (2.2 * k), 0, 1), sway = Math.sin(t * 5.2 + seed) * 0.5 * swayAmp + t * 0;
   if (state === "cape" || state === "worn") {
-    const worn = state === "worn", free = o.free ?? "L", cov = o.cover ?? (worn ? [1.0, 0.92, 0.9] : [1.14, 1.04, 0.78]);
+    const worn = state === "worn", free = o.free ?? "L", cov = o.cover ?? (worn ? [1.0, 0.92, 0.9] : [0.86, 0.8, 0.74]);
     const phiC = worn ? (free === "L" ? 95 : -95) * D2R + Math.PI : Math.PI;
     const ringO = { lag: [lagX, lagY], phiC, sway, seed };
     if (worn) { const gapT = 0.85; ringO.phiC = phiC; }
@@ -329,12 +350,13 @@ export function blanket(state, a, t, o = {}) {
   } else if (state === "bundle" || state === "fall") {
     const hand = o.hand ?? "R", g = o.grip ?? (a["hand" + hand] ?? a.handR), sw = (o.swing ?? 0) * Math.sin(t * 4.2 + seed);
     if (state === "bundle") {
-      cfg.pitch = o.pitch ?? 6; S = hangSurface(g, { pp, sw: 0.58, sl: 0.62, gather: o.gather ?? 0.38, ang: sw, seed, sx: -sw * 0.8 }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
-      const bt = S(0.5, 1); at.bottom = [bt[0], bt[1]];
+      cfg.creases = [{ pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.34 - 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 0.8, w1: 2.8, op: 0.6 }, { pts: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 0.68 + 0.08 * (0.06 + i * 0.11 - 0.5)]), w0: 0.8, w1: 2.8, op: 0.6 }];
+      cfg.pitch = o.pitch ?? 6; S = parcelSurface(g, { k, ang: sw, seed, sx: -sw * 0.004 * k }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
+      const bt = S(0.95, 1); at.bottom = [bt[0], bt[1]];
     } else {
       const u = clamp(o.u ?? ((t - (o.t0 ?? 0)) * 3)), p0 = o.p0 ?? g, p1 = o.p1 ?? [p0[0], a.floor ?? p0[1] + 4 * k], w = u * u, gg = [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w)];
       const e = sm(clamp((u - 0.3) / 0.7)), tumble = 28 * Math.sin(Math.PI * u) * (hash(seed) > 0.5 ? 1 : -1), pitch = lerp(6, o.pitch ?? 28, e);
-      const A = hangSurface(gg, { pp, sw: lerp(0.58, 0.8, u), sl: lerp(0.62, 0.7, u), gather: lerp(0.38, 0.6, u), ang: tumble, seed, sx: 0 }), B = heapSurface(p1, { pp, seed, size: o.size ?? 1 });
+      const A = parcelSurface(gg, { k, spread: u, ang: tumble, seed }), B = heapSurface(p1, { pp, seed, size: o.size ?? 1 });
       cfg.pitch = pitch; S = (uu, vv) => lerp3(A(uu, vv), B(uu, vv), e); at.centre = [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w) + 20];
       if (u > 0.6) back += `<ellipse cx="${n(p1[0])}" cy="${n(p1[1])}" rx="${n(NU * pp * 0.34 * e)}" ry="${n(NU * pp * 0.12 * e)}" fill="${M.snowS}" opacity="0.4"/>`;
     }

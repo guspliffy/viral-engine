@@ -385,9 +385,10 @@ function lampItem(i) {
   const arm = [[0, 182], [3, 187.4], [7, 189], [10, 187.2], [10, 184]].map(([off, h]) => { const q = pr([Lp[0], wy + od * off, h]); return [q.x, q.y]; }), d = "M" + arm.map((p) => `${n(p[0])},${n(p[1])}`).join("L"), br = sh(M.brass, Lp, null);
   const plate = pr([Lp[0], wy + od * 0.6, 182]);
   s += `<circle cx="${n(plate.x)}" cy="${n(plate.y)}" r="${n(Math.max(2, 3 * s0))}" fill="${br}" stroke="${INK}" stroke-width="${n(w)}" stroke-opacity=".85"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(tubeW + 1.4)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="${d}" fill="none" stroke="${br}" stroke-width="${n(tubeW)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const shade = mix(mix(M.shade, M.tree, 0.55), M.shade, Math.round(l * 12) / 12), rim = mix(mix(M.bOchre, M.tree, 0.5), M.bOchre, l);
+  const wk = LB.weights().slice(0, 2).reduce((a, b) => a + b, 0), shadeLit = mix(M.shade, SHADE_LIT, wk), shade = mix(mix(M.shade, M.tree, 0.55), shadeLit, Math.round(l * 12) / 12), rim = mix(mix(M.bOchre, M.tree, 0.5), M.bOchre, l);
   const dome = [[-10, 0], [-10.6, 4], [-8, 9], [-4, 11.6], [0, 12], [4, 11.6], [8, 9], [10.6, 4], [10, 0]], sc = [];
   for (let k = 0; k < 7; k++) { const a = 10 - k * 20 / 7, b = 10 - (k + 1) * 20 / 7; sc.push([(a + b) / 2, -2.8], [b, 0]); }
+  if (l > 0.05) { const bid = LB.uid("lb"), bc = f(0, 5.5); s += `<radialGradient id="${bid}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${SHADE_LIT}" stop-opacity="${n(0.7 * l * 100) / 100}"/><stop offset=".55" stop-color="${SHADE_LIT}" stop-opacity="${n(0.28 * l * 100) / 100}"/><stop offset="1" stop-color="${SHADE_LIT}" stop-opacity="0"/></radialGradient><circle cx="${n(bc[0])}" cy="${n(bc[1])}" r="${n(21 * s0)}" fill="url(#${bid})" style="mix-blend-mode:screen"/>`; }
   s += `<path d="${smoothD(Array.from({ length: 12 }, (_, j) => { const a = j / 12 * Math.PI * 2, q = f(Math.cos(a) * 2.5, -3.4 + Math.sin(a) * 2.5); return q; }))}" fill="${l > 0.05 ? E.bulb : mix(M.shade, M.tree, 0.6)}" stroke="${INK}" stroke-width="${n(w * 0.7)}" stroke-opacity=".8"/>`;
   const q = dome.map(([a, b]) => f(a, b)).concat(sc.map(([a, b]) => f(a, b)));
   s += `<path d="${smoothD(dome.map(([a, b]) => f(a, b)))}" fill="${shade}" stroke="${INK}" stroke-width="${n(w * 1.3)}" stroke-opacity=".9"/>`;
@@ -473,11 +474,17 @@ const floorEllipse = (cx, cy, R) => {
   if (dp([cx, cy, 0]) < 40) return null; const pts = [[R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, -R * 0.7]].map(([a, b]) => pr([cx + a, cy + b, 0])), c = pr([cx, cy, 0]);
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); return { x: c.x, y: c.y, rx: (Math.max(...xs) - Math.min(...xs)) / 2, ry: (Math.max(...ys) - Math.min(...ys)) / 2 };
 };
+const GLOW = "#ffd27a", ROOMWARM = "#4a2412", SHADE_LIT = "#fdb753";
 function lightLayer(t) {
+  const WT = LB.weights();
   let s = ""; const bulbs = [], pool = mix(E.snowGlow, M.snow, 0.35);
   for (let i = 0; i < 3; i++) {
     const l = LAMP[i]; if (l < 0.02) continue; const Lp = LAMPS3[i], wl = i === 0 ? WL.south : WL.north, fl = 1 - 0.03 * (0.5 + 0.5 * Math.sin(t * (11 + i * 3.1) + i * 1.7) * Math.sin(t * (4.3 + i) + i)), k = l * fl;
     if (i === 0 ? CC[1] < Y1 : CC[1] > 0) {
+      // a soft golden glow ON THE WALL round the lit lamp (radial, cream, max .35, radius 90 cm of wall); calm + lamp moods only, under the door, window and people
+      const gw = (WT[0] + WT[1]) * 0.35 * k, gq = gw > 0.01 ? planeBlob(wl, Lp[0], Lp[2], 90, 90, i * 17 + 5) : null;
+      if (process.env.GDBG) console.error("glow", i, gw, JSON.stringify(gq && gq.slice(0, 4)));
+      if (gq && seen(gq)) { const gid = LB.uid("wg"); s += `<radialGradient id="${gid}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${GLOW}" stop-opacity="${n(gw * 100) / 100}"/><stop offset=".3" stop-color="${GLOW}" stop-opacity="${n(gw * 0.4 * 100) / 100}"/><stop offset=".65" stop-color="${GLOW}" stop-opacity="${n(gw * 0.1 * 100) / 100}"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient><path d="${smoothD(gq)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`; }
       for (const [ru, rh, a, dh] of [[66, 82, 0.05, -8], [46, 58, 0.07, -8], [30, 40, 0.09, -8], [30, 11, 0.08, 14]]) { const q = planeBlob(wl, Lp[0], Lp[2] + dh, ru, rh, i * 41 + Math.round(ru)); if (seen(q)) s += `<path d="${smoothD(q)}" fill="${E.lamp}" opacity="${n(a * k * 100) / 100}" style="mix-blend-mode:screen"/>`; }
     }
     const od = i === 0 ? -1 : 1, fe = floorEllipse(Lp[0], (i === 0 ? Y1 : 0) + od * 58, 135); if (fe && fe.rx < 900) s += floorPool({ x: fe.x, y: fe.y, rx: fe.rx, ry: fe.ry, col: E.lampPool, a: 0.34, k });
@@ -539,8 +546,8 @@ export function hall(view, t = 0, o = {}) {
     cl([[0, 0, 0], [X1, 0, 0], [X1, Y1, 0], [0, Y1, 0]]); cl([[0, 0, CEIL], [X1, 0, CEIL], [X1, Y1, CEIL], [0, Y1, CEIL]]);
     if (!cut("north")) cl([[0, 0, 0], [X1, 0, 0], [X1, 0, CEIL], [0, 0, CEIL]]); cl([[0, Y1, 0], [X1, Y1, 0], [X1, Y1, CEIL], [0, Y1, CEIL]]); cl([[X1, 0, 0], [X1, Y1, 0], [X1, Y1, CEIL], [X1, 0, CEIL]]);
     if (wallSeen(WL.front)) { const fp = frontPieces(); for (const [u0, u1, h0, h1] of [...(cut("front") ? [] : fp.north), ...fp.south]) cl([WL.front.P(u0, h0), WL.front.P(u1, h0), WL.front.P(u1, h1), WL.front.P(u0, h1)]); }
-    const mean = LAMP.reduce((a, b) => a + b, 0) / 3;
-    room = `<clipPath id="${cid}"><path d="${regs.join("")}"/></clipPath><g clip-path="url(#${cid})">${lightRoom({ x: best.p.x, y: best.p.y + 200, r: 1000, col: E.lamp, a: 0.16 * mean, dark: 0.36 * (1 - 0.4 * MOON), cool: E.vig, squash: 1.35 })}</g>`;
+    const mean = LAMP.reduce((a, b) => a + b, 0) / 3, wk = LB.weights().slice(0, 2).reduce((a, b) => a + b, 0);   // wk: calm + lamp share: the room's shade turns brown, not blue-mauve
+    room = `<clipPath id="${cid}"><path d="${regs.join("")}"/></clipPath><g clip-path="url(#${cid})">${lightRoom({ x: best.p.x, y: best.p.y + 200, r: 1000, col: E.lamp, a: 0.07 * mean, dark: 0.36 * (1 - 0.4 * MOON) * (1 - 0.35 * wk), cool: mix(E.vig, ROOMWARM, wk), squash: 1.35 })}</g>`;
   }
   back = SPR + back + room; const floorS = dr(floor, 200);
   const at = {
