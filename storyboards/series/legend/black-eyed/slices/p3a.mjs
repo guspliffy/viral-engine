@@ -1,10 +1,12 @@
 // Black-Eyed Children, slice p3a: shots 27-28 (69.10-74.70). The door swings wide, the lamps go out one by one, June takes a small hand in the dark and runs for the closet.
 // Spec: SHOT-SPEC-P3.md shots 27, 28. Nothing here is chosen by the builder: poses, cameras and times are the spec's, the staging's or timing.json's.
 import * as K from "../kit.mjs";
-import { sib, drawSib, KS } from "../../../../../tools/svg2d/lib/folklore/stock/siblings.mjs";
+import { sib } from "../../../../../tools/svg2d/lib/folklore/stock/siblings.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo } from "../../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { turnTo } from "../../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
+import { torso } from "../../../../../tools/svg2d/lib/kit/skeleton.mjs";
+import { walk } from "../../../../../tools/svg2d/lib/kit/moves.mjs";
 import { live } from "../../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { drawLayered } from "../../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 const { BW, LB, BP, BE } = K;
@@ -36,70 +38,81 @@ const lamp = (t, tc) => { const d = t - tc; return d < -0.26 ? 1 : d < -0.2 ? 0.
 const step6 = (t, tc, a, b) => lerp(a, b, sm((t - tc) / (6 * F30)));
 
 const LIVE27 = new Map();
-const ptsAt = (who, A, pose) => BP.ptsOf(who === "june" ? jun("dark") : sam("dark"), pose, A);
+
+// THE POOLS: every lamp lights only its own piece of the hall. A dusk falls over the hall (floor, walls, ceiling in 20 cm slices, doors and windows left out) wherever no lit lamp is near:
+// the pools are apart from the start and die one by one, from the front door toward us. lv = the three lamp levels.
+const LX = [78, 310, 560], WX = [105, 95, 270], SLC = 20;
+function dusk(v, lv) {
+  const c = BW.camera(v), { Y1, CEIL } = BW.PLAN, xm = v.C[0] - 24; let s = "";
+  const q = (pts, a) => { const z = c.poly(pts, 10); return z.length > 2 ? `<path d="M${z.map((e) => e.map((n) => n.toFixed(1)).join(",")).join("L")}Z" fill-opacity="${a.toFixed(3)}"/>` : ""; };
+  const dark = (x) => 0.8 * (1 - clamp(lv.reduce((m, l, i) => m + l * Math.exp(-(((x - LX[i]) / WX[i]) ** 2)), 0)));
+  s += q([[0, 0, 0], [0, Y1, 0], [0, Y1, CEIL], [0, 0, CEIL]], dark(20));
+  for (let x = 0; x < xm; x += SLC) {
+    const e = Math.min(x + SLC, xm), a = dark((x + e) / 2); if (a < 0.01) continue;
+    s += q([[x, 0, 0], [e, 0, 0], [e, Y1, 0], [x, Y1, 0]], a) + q([[x, 0, CEIL], [e, 0, CEIL], [e, Y1, CEIL], [x, Y1, CEIL]], a) + q([[x, 0, 0], [e, 0, 0], [e, 0, CEIL], [x, 0, CEIL]], a) + q([[x, Y1, 0], [e, Y1, 0], [e, Y1, CEIL], [x, Y1, CEIL]], a);
+  }
+  return K.light(v, `<g fill="#1b2160" shape-rendering="crispEdges" style="mix-blend-mode:multiply">${s}</g><g fill="#141a52" shape-rendering="crispEdges" opacity=".34">${s}</g>`);
+}
+const HMOOD = ["lamp", "dark", 0.12];                          // the hall keeps its warm colours as long as a lamp is lit; the dusk makes the dark
 
 function draw27(t, x) {
   x.cap("none");
   const u = t - x.t0, doorT = T(x, "door_wide"), l1 = T(x, "lamps_out", 0), l2 = T(x, "lamps_out", 1);
   const v = { ...V27, F: lerp(2000, 1840, sm(u / (x.t1 - x.t0))) };
-  const mu = step6(t, l1, 0, 0.33) + step6(t, l2, 0, 0.33);
-  LB.mood(["lamp", "dark", mu]);
+  LB.mood(HMOOD);
   const p = (t - doorT) / F30, bounce = p < 14 ? 96 * eo(p / 14) : 96 + 4 * sm((p - 14) / 4), open = p <= 0 ? 0 : bounce;
-  const su = clamp((t - doorT) / 1.2) * 0.8, moon = 0.6 * sm((t - doorT) / (x.t1 - doorT));
-  const Aj = K.put(v, "june", [330, 104], 180, 0), As = K.put(v, "sam", [350, 74], 180, 0);
+  const su = clamp((t - doorT) / 1.2) * 0.8, moon = 0.6 * sm((t - l1) / 0.8), lv = [lamp(t, l1), lamp(t, l2), 1];
+  const Aj = K.put(v, "june", PJ27, 180, 0), As = K.put(v, "sam", PS27, 180, 0);
   const heads = [[Aj.x - 1.2 * Aj.k, Aj.y - 7.2 * Aj.k, Aj.x + 1.2 * Aj.k, Aj.y - 5 * Aj.k], [As.x - 1.2 * As.k, As.y - 7.2 * As.k, As.x + 1.2 * As.k, As.y - 5 * As.k]];
-  const set = K.set(v, t, { hall: HALL({ lamps: [lamp(t, l1), lamp(t, l2), 1], moon, snowIn: su, wind: 1, max: 0.3 }), out: { heap: su }, door: { open, chain: "off" }, heads });
-  const J = actorOf("june", "dark", 1, 1), S = actorOf("sam", "dark", 1);
+  const set = K.set(v, t, { hall: HALL({ lamps: lv, moon, snowIn: su, wind: 1, max: 0.3 }), out: { heap: su }, door: { open, chain: "off" }, heads });
+  const J = actorOf("june", "lamp", 1, 1), S = actorOf("sam", "lamp", 1);
   // flinch: the door hits (doorT + 5 f); each lamp makes them shrink (3 f up, then settle)
   const bump = (tc, w = 3) => { const d = (t - tc) / F30; return d < 0 ? 0 : d < w ? sm(d / w) : 1 - sm((d - w) / 8); };
   const fl = bump(doorT + 5 * F30, 3) + 0.6 * bump(l1, 3) + 0.6 * bump(l2, 3);
-  // June: arm out in front of Sam (left arm, the screen-right one from behind), turns to us by the front at 71.10
-  const tTurn = 71.1, tArm = doorT + 0.35;
+  // June: her RIGHT arm (Sam's side) goes out in front of him, on the door side of both of them: only the hand shows past his far side; she takes it back as she turns to us at 71.10
+  const tTurn = 71.1, tArm = doorT + 0.3;
   const jState = (tt) => {
-    const f = (b) => ({ ...A_rest(J, tt) });
     let st = A_rest(J, tt);
     st = { ...st, pose: { ...st.pose, pitch: (st.pose.pitch ?? 0) + 5 * fl, head: { ...st.pose.head, nod: (st.pose.head?.nod ?? 0) + 4 * fl }, expr: "fear" } };
-    st = reachTo(J, st, "L", () => TG_ARM, { t: tt - tArm, t0: 0, ramp: 0.5, step: false, lean: 4, pose: "open" });
-    return st;
+    return reachTo(J, st, "R", () => TG_ARM, { t: tt, t0: tArm, t1: tTurn + 0.05, ramp: 0.32, step: false, lean: 4, pose: "open", comfort: 1.2 });
   };
   const turn = turnTo(J, A_rest(J, 0), 0, { via: "front", dur: 0.7 });
   const jFn = (tt) => {
-    const base = jState(tt), w = tt - tTurn;
-    if (w <= 0) return base;
-    const r = play(w, turn), arm = base.pose.hands;
-    return { pose: { ...r.pose, hands: arm, expr: "fear" }, Y: r.yaw, x: 0 };
+    const w = tt - tTurn; if (w <= 0) return jState(tt);
+    const r = play(w, turn);
+    return { pose: { ...r.pose, expr: "fear" }, Y: r.yaw, x: 0 };
   };
   const sFn = (tt) => { const st = A_rest(S, tt); return { ...st, pose: { ...st.pose, pitch: (st.pose.pitch ?? 0) + 6 * fl, expr: "fear" } }; };
-  if (!LIVE27.has("j")) LIVE27.set("j", live(jun("dark"), (q) => jFn(q), { seed: 3 }));
-  if (!LIVE27.has("s")) LIVE27.set("s", live(sam("dark"), (q) => sFn(q), { seed: 11 }));
+  if (!LIVE27.has("j")) LIVE27.set("j", live(jun("lamp"), (q) => jFn(q), { seed: 3 }));
+  if (!LIVE27.has("s")) LIVE27.set("s", live(sam("lamp"), (q) => sFn(q), { seed: 11 }));
   const sj = LIVE27.get("j")(t), ss = LIVE27.get("s")(t);
   const atJ = { x: Aj.x + (sj.x ?? 0) * Aj.k, y: Aj.y, k: Aj.k, yaw: sj.yaw ?? sj.Y, on: "floor" }, atS = { x: As.x + (ss.x ?? 0) * As.k, y: As.y, k: As.k, yaw: ss.yaw ?? ss.Y, on: "floor" };
-  const jSvg = drawLayered(jun("dark"), sj.pose, atJ), sSvg = drawLayered(sam("dark"), ss.pose, atS);
-  const pj = ptsAt("june", atJ, sj.pose), ps = ptsAt("sam", atS, ss.pose);
+  const jSvg = drawLayered(jun("lamp"), sj.pose, atJ), sSvg = drawLayered(sam("lamp"), ss.pose, atS);
+  const pj = BP.ptsOf(jun("lamp"), sj.pose, atJ), ps = BP.ptsOf(sam("lamp"), ss.pose, atS);
   x.face(pj.head[0], pj.head[1], Aj.k * 0.5); x.face(ps.head[0], ps.head[1], As.k * 0.5);
-  // breath: both, streaming toward us (beside the head on the side the face points to; June after her turn from the mouth)
-  const mouth = (q, k, side) => [q.head[0] + side * 0.45 * k, q.head[1] + 0.3 * k];
-  const front = (sj.yaw ?? sj.Y) > -60 && (sj.yaw ?? sj.Y) < 60;
-  const bj = front ? BP.breath([pj.head[0], pj.head[1] + 0.35 * Aj.k], 75, Aj.k, t, { start: 69.3, owner: "june" }) : BP.breath(mouth(pj, Aj.k, 1), 60, Aj.k, t, { start: 69.3, owner: "june" });
-  const bs = BP.breath(mouth(ps, As.k, -1), 120, As.k, t, { start: 69.3 + 23 / 30, owner: "sam" });
-  const ins = [{ svg: sSvg, foot: [As.x, As.y], z: As.z }, { svg: jSvg, foot: [Aj.x, Aj.y], z: Aj.z }].sort((a, b) => b.z - a.z);
-  return K.frame(v, t, { set, inside: ins, la: 0.5, breath: bj + bs });
+  if (process.env.P3A_DBG) console.error("27", t.toFixed(2), "J", atJ.x | 0, Aj.k | 0, "S", atS.x | 0, As.k | 0, "tg", TG_ARM, "hR", pj.handR, "sR", pj.sR);
+  // breath: they look at the door, so each puff comes out on the far side of the head: drawn behind them, showing beside the hair (June left, Sam right)
+  const puff = (q, k, sd, start, owner) => BP.breath([q.head[0] + sd * 0.36 * k, q.head[1] + 0.2 * k], sd > 0 ? -8 : 188, k, t, { start: start * 30, owner });
+  const br = puff(pj, Aj.k, -1, 69.35, "june") + puff(ps, As.k, 1, 69.95, "sam");
+  const ins = [{ svg: jSvg, foot: [Aj.x, Aj.y] }, { svg: sSvg, foot: [As.x, As.y] }];
+  return K.frame(v, t, { set, inside: ins, la: 0.8, afterDoor: dusk(v, lv) + br });
 }
-const YB = { june: K.put(V27, "june", [330, 104], 180, 0).yaw, sam: K.put(V27, "sam", [350, 74], 180, 0).yaw };
-const A_rest = (A, t) => ({ ...A.rest(t), Y: A === actorOf("june", "dark", 1, 1) ? YB.june : YB.sam });
-// June's arm target in hh from her own frame (fixed from the opening camera): in front of Sam's chest
+const PJ27 = [330, 106], PS27 = [352, 80];
+const YB = { june: K.put(V27, "june", PJ27, 180, 0).yaw, sam: K.put(V27, "sam", PS27, 180, 0).yaw };
+const A_rest = (A, t) => ({ ...A.rest(t), Y: A === actorOf("june", "lamp", 1, 1) ? YB.june : YB.sam });
+// June's hand past Sam's far side, chest high, on the door side (fixed from the opening camera), in hh from her own frame
 const TG_ARM = (() => {
-  const v = V27, Aj = K.put(v, "june", [330, 104], 180, 0), As = K.put(v, "sam", [350, 74], 180, 0);
-  return pxHH([As.x + (Aj.x - As.x) * 0.1, As.y - 3.6 * As.k], Aj);
+  const v = V27, Aj = K.put(v, "june", PJ27, 180, 0), As = K.put(v, "sam", PS27, 180, 0);
+  return [...pxHH([As.x + 0.95 * As.k, As.y - 3.05 * As.k], Aj), -0.55];
 })();
 
 // ================================================================ SHOT 28
 const GREY = "#05071a";
 function draw28(t, x) {
-  const cut = x.cut?.[0] ?? 74.15, black0 = T(x, "lamps_out", 2), blackEnd = 73.2;
+  const cut = x.cut?.[0] ?? 74.15, blackEnd = 73.2;
   if (t >= cut) return draw28C(t, x);
+  x.cap(420);                                                  // L21 runs until 73.76: her words go on through the black and over the hands
   if (t >= blackEnd) return draw28B(t, x);
-  x.cap(t < black0 ? 420 : "none");
   return draw28A(t, x);
 }
 
@@ -109,44 +122,40 @@ function emptyDark(v, t, x, extra = {}) {
   return K.frame(v, t, { hall: HALL({ lamps: [0, 0, 0], moon: 1, snowIn: 0.8, wind: 1, ...(extra.hall ?? {}) }), out: { heap: 1 }, door: { open: 100, chain: "off" }, la: 0.5, ...(extra.slots ?? {}) });
 }
 
+// 28A: June at the left, already leaning away toward us, her WHITE hand stretched back to him; Sam a step behind at the right, two real steps, his arm straight out: the open hands nearly meet
+const SW = { steps: 4, T: 0.62 }, STUNE = { T: SW.T, step: 0.34, bob: 0.02, lean: 5 }, SWALK = (u, A) => walk(Math.max(0, u) + 0.12, { gait: "quiet", steps: SW.steps, tune: STUNE, view: 0 }, A.P);
+const noZ = (pose) => { const dz = pose.root[2]; pose.root = [pose.root[0], pose.root[1], 0]; for (const S of ["L", "R"]) { const f = pose.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] - dz]; const h = pose.hands?.[S]; if (h?.at) { h.at = [h.at[0], h.at[1], h.at[2] - dz]; if (h.elbow) h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] - dz]; } } return dz; };
+// the elbow hangs under the shoulder on the arm's own side, never across the chest: d = [out, down, forward] hh from the shoulder
+const elbow = (p, A, S, d) => { const h = p.hands[S], sh = torso(p, A.P)["s" + S], q = S === "L" ? 1 : -1; p.hands = { ...p.hands, [S]: { ...h, elbow: [sh[0] + q * d[0], sh[1] - d[1], sh[2] + d[2]] } }; };
 function draw28A(t, x) {
-  const u = t - x.t0, v = { ...V28A, F: lerp(1600, 1760, sm(u / (T(x, "lamps_out", 2) - x.t0))) };
-  const black0 = T(x, "lamps_out", 2), mix = sm((t - black0) / (2 * F30));
-  LB.mood(["lamp", "dark", 0.66]);
-  const Aj = K.put(v, "june", [500, 112], 0, 0), As = K.put(v, "sam", [430, 70], 0, 0);
-  const J = actorOf("june", "dark", 1, 1), S = actorOf("sam", "dark", 1);
-  const YW = -22, s = sib("takeRun", J, S, t - black0 + 2.0, { dark: 2.0, yaw: YW });
-  const mouth = x.talk("L21", t);
-  const sj = { ...s.J, pose: { ...s.J.pose, expr: { state: "talk", talk: mouth, fear: 1 } } }, s2 = { ...s, J: sj };
-  const at = { x: Aj.x - s2.J.x * Aj.k + SHIFT28A(v, x), y: Aj.y, k: Aj.k };
-  const svg = drawSib(jun("dark"), sam("dark"), s2, at);
-  const pJ = BP.ptsOf(jun("dark"), sj.pose, { x: at.x + sj.x * at.k, y: at.y, k: at.k, yaw: sj.yaw });
-  const pS = BP.ptsOf(sam("dark"), s.S.pose, { x: at.x + s.S.x * at.k * KS, y: at.y, k: at.k * KS, yaw: s.S.yaw });
-  x.face(pJ.head[0], pJ.head[1], Aj.k * 0.5); x.face(pS.head[0], pS.head[1], Aj.k * KS * 0.5);
-  if (process.env.P3A_DBG) console.error("28A", t.toFixed(2), "Jhead", pJ.head.map(Math.round), "Shead", pS.head.map(Math.round), "k", Math.round(Aj.k), "Jx", s.J.x, "Sx", s.S.x, "Y", s.J.yaw, s.S.yaw, "hand", s.pts.hand, s.pts.reach);
-  const dir = (Math.cos((sj.yaw ?? 0) * Math.PI / 180) > 0 ? 70 : 110);
-  const breath = BP.breath(pJ.mouth ?? [pJ.head[0], pJ.head[1] + 0.3 * Aj.k], dir, Aj.k, t, { start: 71.55, owner: "june" }) + BP.breath(pS.mouth ?? [pS.head[0], pS.head[1] + 0.3 * Aj.k * KS], dir, Aj.k * KS, t, { start: 71.55 + 23 / 30, owner: "sam" });
-  const set = K.set(v, t, { hall: HALL({ lamps: [0, 0, 1 - mix], moon: 0.6 + 0.4 * mix, snowIn: 0.8, wind: 1 }), out: { heap: 1 }, door: { open: 100, chain: "off" } });
-  const ins = [{ svg, foot: [Aj.x, Aj.y], z: Aj.z }];
-  const live28 = K.frame(v, t, { set, inside: ins, la: 0.5, breath: x.talk("L21", t) > 0.05 ? "" : breath });
+  const black0 = T(x, "lamps_out", 2), u = t - x.t0, D = black0 - x.t0, v = { ...V28A, F: lerp(1400, 1470, sm(u / D)) }, mix = sm((t - black0) / (2 * F30));
+  LB.mood(HMOOD);
+  const J = actorOf("june", "lamp", 1, 1), S = actorOf("sam", "lamp", 1), go = sm(u / 1.0), e = sm(u / D);
+  // Sam: his real way in the hall comes from the walk itself (feet stay planted)
+  const pose = SWALK(u, S), dz = noZ(pose), zEnd = SWALK(D, S).root[2];
+  const Aj = K.put(v, "june", [500 + 6 * e, 120], 0, 0), As = K.put(v, "sam", [430 - (zEnd - dz) * 21.5, 47], 0, 0);
+  const YJ = -24, YS = -14, jr = J.rest(t), talk = x.talk("L21", t);
+  const HJ = [lerp(655, 588, go), lerp(1310, 1290, go)], HS = [lerp(770, 742, go), lerp(1480, 1306, go)];      // px: the two open hands
+  const jAt = { x: Aj.x - 40 - 30 * e, y: Aj.y, k: Aj.k, yaw: YJ, on: "floor" }, sAt = { x: As.x, y: As.y, k: As.k, yaw: YS, on: "floor" };
+  let jp = { ...jr.pose, pitch: 5 + 7 * e, side: -(3 + 5 * e), head: { ...(jr.pose.head ?? {}), yaw: 46, nod: 3, tilt: 3 }, expr: { state: "fear", talk, look: 0.7 } };
+  jp = reachTo(J, { pose: jp, Y: YJ, x: 0 }, "L", () => [...pxHH(HJ, jAt), -0.3], { t: 9, t0: 0, step: false, lean: 0, pose: "open", comfort: 1.2, reach: 0.985 }).pose; elbow(jp, J, "L", [0.3, 0.9, -0.2]);
+  let sp = { ...pose, cloth: { run: 0, kneel: 0, sit: 0 }, head: { ...(pose.head ?? {}), yaw: -6, nod: -4 }, expr: { state: "fear", look: -0.6 } };
+  sp = reachTo(S, { pose: sp, Y: YS, x: 0 }, "R", () => [...pxHH(HS, sAt), 1.6], { t: 9, t0: 0, step: false, lean: 0, pose: "open", comfort: 1.2, reach: 0.985 }).pose; elbow(sp, S, "R", [0.12, 0.7, 0.6]);
+  const jSvg = drawLayered(jun("lamp"), jp, jAt), sSvg = drawLayered(sam("lamp"), sp, sAt), pJ = BP.ptsOf(jun("lamp"), jp, jAt), pS = BP.ptsOf(sam("lamp"), sp, sAt);
+  x.face(pJ.head[0], pJ.head[1], Aj.k * 0.5); x.face(pS.head[0], pS.head[1], As.k * 0.5);
+  if (process.env.P3A_DBG) console.error("28A", t.toFixed(2), "Jh", pJ.head.map(Math.round), Aj.k | 0, "Sh", pS.head.map(Math.round), As.k | 0, "hJ", pJ.handL.map(Math.round), "hS", pS.handR.map(Math.round), "sJ", pJ.sL.map(Math.round), "sS", pS.sR.map(Math.round), "foot", As.y | 0);
+  // breath at lip height, sideways, each from its own mouth into the dark between them
+  const br = BP.breath([pJ.head[0] + 0.5 * Aj.k, pJ.head[1] + 0.32 * Aj.k], 0, Aj.k * 0.45, t, { start: 71.55 * 30, count: 1, owner: "june" }) + BP.breath([pS.head[0] - 0.42 * As.k, pS.head[1] + 0.32 * As.k], 180, As.k * 0.8, t, { start: 71.9 * 30, count: 1, owner: "sam" });
+  const lv = [0, 0, 1 - mix], set = K.set(v, t, { hall: HALL({ lamps: lv, moon: 0.6 + 0.4 * mix, snowIn: 0.8, wind: 1 }), out: { heap: 1 }, door: { open: 100, chain: "off" } });
+  const live28 = K.frame(v, t, { set, inside: [{ svg: sSvg, foot: [As.x, As.y] }, { svg: jSvg, foot: [Aj.x, Aj.y] }], la: 0.8, afterDoor: dusk(v, lv), breath: br });
   if (mix <= 0) return live28;
   // BLACK: the frame goes to #05071a in 2 f; only the open door far away stays, a dim rectangle (the empty hall at .12)
   const bg = `<rect width="1080" height="1920" fill="${GREY}"/><g opacity="${(0.12 * mix).toFixed(3)}">${emptyDark(v, t, x)}</g>`;
-  return bg + `<g opacity="${(1 - mix).toFixed(3)}">${live28}</g>`;
-}
-
-// shift so June's head lands at x 293 at the cut (constant: nothing slides)
-const SH = new Map();
-function SHIFT28A(v, x) {
-  if (SH.has('a')) return SH.get('a');
-  const v0 = { ...V28A }, Aj = K.put(v0, 'june', [500, 112], 0, 0), s = sib('takeRun', actorOf('june', 'dark', 1, 1), actorOf('sam', 'dark', 1), x.t0 - T(x, 'lamps_out', 2) + 2.0, { dark: 2.0, yaw: -22 });
-  const p = BP.ptsOf(jun('dark'), s.J.pose, { x: Aj.x - s.J.x * Aj.k + s.J.x * Aj.k, y: Aj.y, k: Aj.k, yaw: s.J.yaw });
-  SH.set('a', 150 - p.head[0]); return SH.get('a');
+  return mix >= 1 ? bg : bg + `<g opacity="${(1 - mix).toFixed(3)}">${live28}</g>`;
 }
 
 // 28B: June's hand from the elbow down, open, white; a small dim hand comes in from the right edge, takes two fingers; she runs
 function draw28B(t, x) {
-  x.cap("none");
   const hIn = T(x, "hand_in_hand"), run = 73.55, tj = 74.15;
   const run0 = clamp((t - run) / 0.3), runU = sm(run0);
   const cm = clamp((t - run) / (tj - run));
