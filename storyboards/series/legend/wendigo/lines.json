@@ -27,202 +27,166 @@
  },
  "lines": [
   [
-   "L01",
-   "K",
-   "Dad gets taller every night.",
-   "uneasy, matter of fact"
-  ],
-  [
-   "L02",
-   "D",
-   "Eat, little one. I'm not hungry.",
-   "loving, smiling, tired"
-  ],
-  [
-   "L03",
-   "N",
-   "The Ojibwe have a word for that. Windigo.",
-   "dark, steady, clear on the last word"
-  ],
-  [
-   "L04",
-   "D",
-   "You're still so thin.",
-   "tender, a little sad"
-  ],
-  [
-   "L05",
-   "B",
-   "There were three lights across the lake. Now there are two.",
-   "puzzled, thinking"
-  ],
-  [
-   "L06",
-   "N",
-   "Snow up to the windows. Nobody could leave. Nobody but him.",
-   "steady, dark, building"
-  ],
-  [
-   "L07",
+   "L107",
    "B",
    "And when they're all gone?",
-   "worried"
+   "worried, clear"
   ],
   [
-   "L08",
-   "K",
-   "Then there's only us.",
-   "flat, afraid"
-  ],
-  [
-   "L09",
-   "N",
-   "The next night, he brought meat.",
-   "dark, intrigued"
-  ],
-  [
-   "L10",
+   "L207",
    "B",
-   "Don't. That's how Dad started.",
-   "urgent, a clear warning"
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L11",
-   "K",
-   "Dad? Where did you get it?",
-   "careful, hungry, afraid of the answer"
+   "L307",
+   "B",
+   "And when they're all gone?",
+   "worried, clear"
   ],
   [
-   "L12",
-   "N",
-   "One bean in four days.",
-   "grim, with pity"
-  ],
-  [
-   "L13",
+   "L113",
    "D",
-   "That's better, little one.",
-   "pleased, loving"
+   "That's better, my little one.",
+   "pleased, loving, unhurried"
   ],
   [
-   "L14",
+   "L213",
    "D",
-   "And you're still so thin.",
-   "tender, a little sad"
+   "That's better, my little one.",
+   "pleased, loving, unhurried"
   ],
   [
-   "L15",
-   "K",
-   "He's feeding us.",
-   "trying to believe it"
+   "L313",
+   "D",
+   "That's better, my little one.",
+   "pleased, loving, unhurried"
   ],
   [
-   "L16",
+   "L116",
    "B",
    "He's fattening us.",
    "certain, scared"
   ],
   [
-   "L17",
+   "L216",
+   "B",
+   "He's fattening us.",
+   "certain, scared"
+  ],
+  [
+   "L316",
+   "B",
+   "He's fattening us.",
+   "certain, scared"
+  ],
+  [
+   "L117",
    "K",
-   "He's still Dad.",
+   "But he's still our Dad.",
    "stubborn, close to tears"
   ],
   [
-   "L18",
-   "N",
-   "A Windigo grows with every meal. So it's never full.",
-   "dark, steady"
+   "L217",
+   "K",
+   "But he's still our Dad.",
+   "stubborn, close to tears"
   ],
   [
-   "L19",
+   "L317",
+   "K",
+   "But he's still our Dad.",
+   "stubborn, close to tears"
+  ],
+  [
+   "L119",
    "B",
-   "Its heart is ice. Mama melted one once. With hot fat.",
+   "Its heart is made of ice. Mama melted one once. With hot fat.",
    "very serious, remembering"
   ],
   [
-   "L20",
-   "K",
-   "Candles are fat.",
-   "sudden idea, clear"
+   "L219",
+   "B",
+   "Its heart is made of ice. Mama melted one once. With hot fat.",
+   "very serious, remembering"
   ],
   [
-   "L21",
+   "L319",
    "B",
-   "Is five enough?",
+   "Its heart is made of ice. Mama melted one once. With hot fat.",
+   "very serious, remembering"
+  ],
+  [
+   "L121",
+   "B",
+   "Do you think five is enough?",
    "anxious"
   ],
   [
-   "L22",
+   "L221",
+   "B",
+   "Do you think five is enough?",
+   "anxious"
+  ],
+  [
+   "L321",
+   "B",
+   "Do you think five is enough?",
+   "anxious"
+  ],
+  [
+   "L126",
    "D",
-   "Little ones? I'm home.",
-   "warm, loving, slow, happy to be home"
+   "No. I'm not hungry.",
+   "breaking, fighting himself, sad, slow"
   ],
   [
-   "L23",
+   "L226",
    "D",
-   "No. Too thin.",
-   "gentle, disappointed"
+   "No. I'm not hungry.",
+   "breaking, fighting himself, sad, slow"
   ],
   [
-   "L24",
+   "L326",
    "D",
-   "There. You're not thin anymore.",
-   "loving, pleased, slow"
+   "No. I'm not hungry.",
+   "breaking, fighting himself, sad, slow"
   ],
   [
-   "L25",
-   "K",
-   "You gave us everything, Dad. Now you eat.",
-   "brave, crying, loud"
-  ],
-  [
-   "L26",
+   "L130",
    "D",
-   "I'm not hungry.",
-   "breaking, fighting himself, sad"
+   "Now stand up straight, Josie.",
+   "warm, forcing a smile, unhurried"
   ],
   [
-   "L27",
-   "K",
-   "Yes, you are.",
-   "loving, firm, crying"
-  ],
-  [
-   "L28",
-   "N",
-   "What fell into the snow was no bigger than a fist.",
-   "calm, amazed"
-  ],
-  [
-   "L29",
+   "L230",
    "D",
-   "Josie? You're freezing.",
-   "weak, confused, loving"
+   "Now stand up straight, Josie.",
+   "warm, forcing a smile, unhurried"
   ],
   [
-   "L30",
+   "L330",
    "D",
-   "Stand up straight.",
-   "warm, forcing a smile"
+   "Now stand up straight, Josie.",
+   "warm, forcing a smile, unhurried"
   ],
   [
-   "L31",
+   "L131",
    "B",
    "Josie got taller last night!",
    "laughing, proud of her"
   ],
   [
-   "L32",
-   "D",
-   "How many candles are left?",
-   "very controlled, frightened, slow"
+   "L231",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
   ],
   [
-   "L33",
+   "L331",
    "B",
-   "None. We used them all.",
-   "innocent, plain"
+   "Josie got taller last night!",
+   "laughing, proud of her"
   ]
  ]
 }
