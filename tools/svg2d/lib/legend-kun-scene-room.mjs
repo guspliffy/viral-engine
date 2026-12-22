@@ -108,7 +108,7 @@ FR.shelf = (st = {}) => {
   const { t = 0, z = 1, cx = 0, cy = 0, tinOpen = 1, unfold = 1, hand: hd = {}, nail = true, nailU = 0, dip = 0, side = true, clothU = 1 } = st;
   const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, dip, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, lerp(T.y - 1.5 * T.k, T.y + 14.4 * T.k, ease(clothU))], ck = T.k * lerp(0.55, 1.06, ease(clothU));
   const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: tinOpen }), cl = clothU > 0.02 ? KX.cloth({ x: c[0], y: c[1], k: ck, unfold, ang: -2, nailU, ...(nail ? {} : { nail: null }) }) : null;
-  const kH = 385 * z, L = cl?.at.loops, g = typeof hd.at === "function" ? hd.at({ T, c, ck, tin, cl, L }) : [hd.x ?? 700, hd.y ?? 1200], from = hd.from ?? [830, 1900];
+  const kH = 385 * z, L = cl?.at.loops, g = typeof hd.at === "function" ? hd.at({ T, c, ck, tin, cl, L }) : [hd.x ?? 700, hd.y ?? 1200], from = hd.from ?? [g[0] * 0.45 + 460, clamp(g[1] + 690, 1900, 2060)];
   const h = hd.hide ? { svg: "" } : childArm(from, g, hd.pose ?? "point", hd.ang ?? -70, kH, { by: hd.by ?? "tip", to: hd.to, u: hd.u, bend: 1, side: hd.side ?? 1 });
   return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35) , people: tin.svg + (cl ? `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg : "") + h.svg + (side ? holdCorner({ t, k: 430, x: -330, y: 1790, clip: false, out: st.out ?? 0.2, slip: 0 }).svg : "") });
 };
@@ -125,7 +125,7 @@ export function holdCorner({ t = 0, k = 330, x = 60, y = 520, out = 0.2, slip = 
 FR.slip = (st = {}) => {
   const { t = 0, slip = 0, reach = 0, take = 0, z = 1.3, cx = -110, cy = -190 } = st;
   const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, T.y + 14.4 * T.k], ck = T.k * 1.06, kH = 450;
-  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: 1 }), cl = KX.cloth({ x: c[0], y: c[1], k: ck, unfold: 1, ang: -2, ...(take > 0.35 ? { nail: null } : {}) }), n = cl.at.nail, g0 = [900, 2240], g = [lerp(g0[0], n.x ?? n[0], ease(reach)), lerp(g0[1], (n.y ?? n[1]), ease(reach)) - 0.12 * kH * ease(take)];
+  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: 1 }), cl = KX.cloth({ x: c[0], y: c[1], k: ck, unfold: 1, ang: -2, ...(take > 0.35 ? { nail: null } : {}) }), n = cl.at.nail, g0 = [930, 2080], g = [lerp(g0[0], n.x ?? n[0], ease(reach)), lerp(g0[1], (n.y ?? n[1]), ease(reach)) - 0.12 * kH * ease(take)];
   const held = take > 0.35 ? ironNail({ x: g[0], y: g[1], ang: -84, k: 13 * ck / 0.5, loose: true, bent: 0 }).svg : "";
   const h = childArm([985, lerp(2360, 1930, ease(reach * 1.4))], g, "spread", -70, kH, { by: "grip", to: "fist", u: ease(take), held, holds: "nail" });
   return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35), people: tin.svg + `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg + h.svg + holdCorner({ t, k: 520, x: -40, y: 1400, clip: false, out: 0.3 + 0.5 * slip, slip, tremble: 1, drop: st.nailDrop ?? 0 }).svg });
@@ -196,7 +196,7 @@ export function hangHair({ x, y, k, t = 0, bottom = 1850, seed = 1, flowers = tr
   return s + fl;
 }
 FR.hang = (st = {}) => {
-  const { t = 0, z = 1, u = 1, lag = 0, gx = 540, gy = 306, gk = 392, girl = {}, gh = {}, kh = {} } = st, R = KR.room("DARK", t, { lamp: 0, over: zoomOver("DARK", z * 1.0, 250, 0, [540, 900]) }), y = lerp(-1.35 * gk, gy, u);
+  const { t = 0, z = 1, u = 1, lag = 0, gx = 540, gy = 306, gk = 392, girl = {}, gh = {}, kh = {} } = st, R = KR.room("DARK", t, { lamp: 0, over: zoomOver("DARK", z * 1.0, 640, 0, [540, 900]) }), y = lerp(-1.35 * gk, gy, u);
   const b = ghostBody("hang", { x: gx, y, k: gk, t, ...COLD(1) }), H = kunHead({ ...b.at.headAt, turn: 1, expr: "pity", smile: 0.8, look: [0, 0], t, seed: 3, rim: null, ...kh, hair: { mode: "back", len: 0.62, flowers: 0, ...(kh.hair ?? {}) } }), fc = b.at.headAt;
   const k = 345, g = girlBody("stand", { x: gx, y: 2398, k, t, seed: 1, ...COLD(1), near: { moon: true }, ...girl }), gH = girlHead({ ...g.at.headAt, expr: "fear", look: [0, -0.75], t, seed: 1, rim: E.moonRim, ...gh });
   return push(compose(R, { people: H.back + hangHair({ x: fc.x, y: fc.y, k: gk, t, lag }) + b.back + b.front + H.front + barsOn(who(gH, g), [bar(gx, 1500, 62, -560)], 0.34) }), 1);
@@ -213,7 +213,7 @@ FR.hug = (st = {}) => {
 // ================================================================ every shot as a function of board time
 const WRONG = { name: "warm", ms: 1, mw: 1.42, low: 0.35, open: 0.92, bl: 0 };   // the wide shut smile that never reaches the eyes
 // her fist round the door's edge: four fingers on our side of the plank
-const reach = (h) => ({ pose: "fist", to: "gripWrist", u: h, ang: lerp(128, 0, h), side: -1, bend: -0.45, l: [0.78, 0.74], bendMax: 60 });
+const reach = (h) => ({ pose: "fist", to: "gripWrist", u: h, ang: lerp(128, 0, h), side: -1, bend: -1, l: [lerp(0.65, 0.69, h), lerp(0.54, 0.66, h)], bendMax: 60 });
 const FEAR = (to, u) => ({ from: "fear", to, u: clamp(u) });
 const CREEP = (t) => {
   const p = lin(64.6, 69.9, t), z = lerp(0.88, 1.3, p * p * (3 - 2 * p) * 0.6 + p * 0.4), s1 = lin(66.85, 67.5, t), s2 = lin(67.95, 68.6, t), ph = s1 + s2, st = Math.sin(Math.PI * (ph % 1));
@@ -222,7 +222,7 @@ const CREEP = (t) => {
     girl: { lean: -5 + 3 * st, sway: 5 * st }, gh: { expr: t < 68 ? { from: "fear", to: "tearful", u: ss(64.8, 65.8, t) } : { from: "tearful", to: "wonder", u: fo }, yaw: 38 + 8 * fo, roll: lerp(-4, 5, dh), look: [lerp(lerp(0.6, 0.35, dn), 0.95, fo), lerp(lerp(lerp(-0.6, 0.95, dn), -0.9, fo), 0.95, d2)], pitch: lerp(lerp(lerp(-6, 13, dh), -10, fo), 13, dh2) } }];
 };
 const S = {
-  8: (t, x) => { const u = lin(18.0, 18.5, t), hit = x.cues.tik ? 18.5 : 18.5, j = jolt(t, hit); return ["wall", { t, z: 1.2, door: 0.34, gx: keys(t, [[17.98, 300], [18.2, 150], [18.28, 130], [18.5, 0]]), gy: -16 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u * 0.4), shake: 4 * j, flowerU: lin(18.56, 19.7, t),
+  8: (t, x) => { const u = lin(18.0, 18.5, t), hit = x.cues.tik ? 18.5 : 18.5, j = jolt(t, hit); return ["wall", { t, z: 1.2, door: 0.34, gx: keys(t, [[17.9, 200], [18.2, 105], [18.28, 90], [18.5, 0]]), gy: -16 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u * 0.4), shake: 4 * j, flowerU: lin(18.56, 19.7, t),
     girl: { lean: keys(t, [[18, 9], [18.3, 7], [18.5, -4], [18.75, 0.6], [19, 0]]), sh: 0.3 + 0.5 * ss(18.42, 18.52, t) - 0.4 * ss(18.7, 19.1, t), sway: 14 * (1 - u) + 6 * j },
     gh: { expr: "fear", yaw: keys(t, [[18, 30], [18.45, 24], [18.6, 12]]), look: [0.75, 0.1], pitch: 5 * j, blink: 0 } }]; },
   9: (t, x) => { const A = t < 21.0, yaw = keys(t, [[19.55, 180], [19.88, 93], [19.95, 95], [20.12, 95], [20.5, 7], [20.66, 11]]), no = keys(t, [[21.0, 0.3], [21.36, 0.36], [21.44, 0.6], [21.75, 0.64], [22.3, 1]]);
@@ -238,7 +238,7 @@ const S = {
     const D = x.cues.doorShut ?? 30.2, C = t >= 30.0, back = settle(t, 28.06, 28.42, 0.05), dec = ss(28.95, 29.4, t), press = ss(29.35, 29.8, t), shut = lin(29.72, D, t), d = 0.34 * (1 - Math.pow(shut, 2.2)), j = jolt(t, D), let0 = ss(D + 0.03, D + 0.16, t), drop = lin(D + 0.16, D + 0.27, t), after = ss(D + 0.3, D + 0.62, t);
     return ["wallClose", { t, z: C ? 1.2 : 1.5, cx: C ? 0 : 5, cy: C ? 60 : 100, door: d, night: d / 0.34, gx: lerp(-60, -20, back) - 24 * press + 34 * Math.pow(shut, 2.2), gy: 6 * press, latch: C ? drop : null, shake: 5 * j,
       girl: ({ R, x: gx, y, k }) => { const q = R.at("leaf"), bo = R.cam.project([3, 145, 112]), hd = R.at("handle"), hh = ss(0.55, 0.95, shut), ty = y - 3.78 * k, a = lerp(-82, 0, drop * drop) * Math.PI / 180, e = [bo.x - 12 * Math.cos(a) * bo.s, bo.y + 12 * Math.sin(a) * bo.s], g = [lerp(lerp(q.x - 0.17 * k, hd.x + 0.02 * k, hh), e[0], let0), lerp(lerp(ty, hd.y, hh), e[1], let0)];
-        return { lean: lerp(-5, 0, back) - 5 * press - 7 * Math.pow(shut, 2) + 9 * ss(D, D + 0.4, t), sh: 0.25 + 0.4 * press - 0.55 * after, sway: 3 * j, near: { ...reach(1), grip: g } }; },
+        return { lean: lerp(-5, 0, back) - 5 * press - 7 * Math.pow(shut, 2) + 9 * ss(D, D + 0.4, t), sh: 0.25 + 0.4 * press - 0.55 * after, sway: 3 * j, near: { ...reach(1), ang: 26 * let0, grip: g } }; },
       gh: { expr: { from: "tearful", to: "determined", u: 0.9 * dec - 0.35 * after }, yaw: lerp(-46, 20, back) - 46 * ss(29.62, 29.86, t) * (1 - 0.8 * ss(D + 0.28, D + 0.6, t)), roll: lerp(-3, 2, back) - 2 * dec, pitch: 5 * Math.sin(Math.PI * lin(28.95, 29.35, t)) + 2 * press, look: [lerp(-0.9, 0.75, ss(27.98, 28.12, t)) - 1.5 * ss(29.56, 29.68, t) * (1 - 0.95 * ss(D + 0.2, D + 0.32, t)), 0.05], blink: Math.max(Math.sin(Math.PI * lin(28.98, 29.2, t))), talk } }]; },
   "11b": (t, x) => { if (t < 32.2667) return ["back", { t, z: 1.5, cy: 110, cx: 10, yaw: 10, nail: 0.62, turn: 0.4, smile: 1, look: [0.05, 0], mama: { breath: 0 }, mh: { roll: keys(t, [[30.9, 4], [31.4, 10], [31.7, 9]]), expr: WRONG, talk: 0.4 * x.talk("L10", t) } }];
     const up = settle(t, 32.95, 33.3, 0.08), br = ss(32.75, 33.15, t), sw = Math.sin(Math.PI * lin(32.3, 32.42, t)); return ["wallClose", { t, z: 1.66, cx: -255, cy: 115, door: 0, latch: 1, gy: 5 * sw,
@@ -246,9 +246,9 @@ const S = {
       gh: { expr: FEAR("swallowSmile", 0.15 + 0.85 * br), yaw: 18, pitch: 4 * sw, roll: 5 * br, look: [0.75, 0], talk: x.talk("L11", t), blink: blinkAt(t, 21) } }]; },
   16: (t, x) => { const st = [45.7, 46.6, 47.5], ph = stepPhase(t, st), sp = stepPhase(t + 0.22, st) + 0.12; return ["walk", { t, phase: ph, shadowPhase: sp, pan: lerp(-290, 440, ease(lin(45.5, 48.7, t))), grow: 0.12 + 0.3 * ph, reach: Math.sin(Math.PI * (ph % 1)),
       w: { hold: { tremble: 0.8 }, girl: { sway: 5 * Math.sin(Math.PI * (ph % 1)) }, mama: { sway: 5 * Math.sin(Math.PI * ((ph + 0.92) % 1)), far: { wrist: undefined } }, gh: { look: [0.9, lerp(-0.3, -0.5, Math.sin(t * 2.1))] }, mh: { look: [0.9, 0.05] } } }]; },
-  17: (t, x) => { const open = settle(t, 49.0, 49.28, 0.06), out = lin(49.36, 49.62, t), unf = lin(49.5, 49.95, t), a = ss(48.72, 49.0, t), b = ss(49.26, 49.42, t), c = ss(49.95, 50.25, t), d = ss(50.42, 50.7, t), tap = Math.sin(Math.PI * lin(51.25, 51.45, t));
+  17: (t, x) => { const open = settle(t, 49.0, 49.28, 0.06), out = lin(49.36, 49.62, t), unf = lin(49.5, 49.95, t), a = ss(48.6, 49.08, t), b = ss(49.26, 49.42, t), c = ss(49.95, 50.25, t), d = ss(50.42, 50.7, t), tap = Math.sin(Math.PI * lin(51.25, 51.45, t));
     return ["shelf", { t, tinOpen: open, clothU: out, unfold: unf, out: 0.2 + 0.05 * Math.sin(t * 7), hand: { pose: "relax", to: t < 49.3 ? "relax" : t < 49.95 ? "pinch" : "point", u: t < 49.95 ? b : c, ang: -72,
-      at: ({ T, c: cc, ck, L }) => { const k = T.k, P = [[900, 1330], [T.x + 7.5 * k, T.y - 2 * k], [T.x + 10 * k, T.y - 12 * k], [T.x + 9 * k, T.y + 3 * k], [cc[0] + 15 * ck, cc[1] - 5 * ck]], q = (p) => (Array.isArray(p) ? p : [p.x, p.y]); let g = lerpP(P[0], P[1], a); g = lerpP(g, P[2], clamp(open)); g = lerpP(g, P[3], b); g = lerpP(g, P[4], ease(out)); if (L) { const big = q(L[0]), sm = q(L[1]); g = lerpP(g, [big[0] + 1.5 * ck, big[1] + 1.2 * ck], c); g = lerpP(g, [sm[0] + 0.5 * ck, sm[1] + 6.0 * ck - 1.4 * ck * tap], d); } return g; } } }]; },
+      at: ({ T, c: cc, ck, L }) => { const k = T.k, P = [[850, 1090], [T.x + 7.5 * k, T.y - 2 * k], [T.x + 10 * k, T.y - 12 * k], [T.x + 9 * k, T.y + 3 * k], [cc[0] + 15 * ck, cc[1] - 5 * ck]], q = (p) => (Array.isArray(p) ? p : [p.x, p.y]); let g = lerpP(P[0], P[1], a); g = lerpP(g, P[2], clamp(open)); g = lerpP(g, P[3], b); g = lerpP(g, P[4], ease(out)); if (L) { const big = q(L[0]), sm = q(L[1]); g = lerpP(g, [big[0] + 1.5 * ck, big[1] + 1.2 * ck], c); g = lerpP(g, [sm[0] + 0.5 * ck, sm[1] + 6.0 * ck - 1.4 * ck * tap], d); } return g; } } }]; },
   19: (t, x) => ["slip", { t, slip: lin(53.88, 54.12, t), reach: lin(54.0, 54.36, t), take: lin(54.32, 54.5, t), nailDrop: lin(54.4, 54.85, t) }],
   20: (t, x) => ["gap", { t, s: t - 54.9, beat: [0.5, 0.97, 1.3], hairU: lin(56.15, 57.05, t) }],
   21: (t, x) => { const sw = t < 59.4 ? 0.5 * lin(59.1, 59.4, t) : 0.5 + 0.5 * lin(59.4, 59.85, t), off = lin(59.38, 59.44, t), flinch = settle(t, 59.35, 59.6, 0.1); return ["standDark", { t, forward: lin(57.6, 59.0, t), sweep: sw, lamp: 1 - off, dip: 0.5 * ss(59.25, 59.38, t), smoke: lin(59.45, 61.4, t), girl: { lean: 2 - 7 * flinch, sh: 0.5 * flinch }, gh: { expr: { from: "tearful", to: "fear", u: ss(59.2, 59.45, t) }, look: [lerp(0.55, 0.9, ss(59.1, 59.25, t)), lerp(-0.85, -0.1, ss(59.1, 59.25, t))], pitch: lerp(-10, -2, ss(59.2, 59.5, t)), talk: x.talk("L17", t) } }]; },
