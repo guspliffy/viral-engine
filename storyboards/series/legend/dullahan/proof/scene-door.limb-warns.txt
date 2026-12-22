@@ -1,0 +1,22 @@
+# SA: decided after the 12-15 fps strips scene-move-door-shot*.jpg and the 3 fps film sheets (22 Dec 2026)
+intended S03A ARM_RATIO tom.* he sits facing us in bed, forearms point at us behind the quilt
+intended S03B ARM_RATIO tom.* he sits facing us in bed, forearms point at us behind the quilt
+intended S03B ARM_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03B HAND_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03B LEG_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03B HAND_EDGE * people at the frame edge while the camera pans past them
+intended S04 HAND_EDGE tom.* Tom sits at the left frame edge, his face is the point
+intended S05A ARM_POP * the arm is snatched back out in 0.45 s and she throws herself at the door
+intended S05A HAND_POP * the arm is snatched back out in 0.45 s and she throws herself at the door
+intended S05A HAND_EDGE rider.L his free hand lies on the leaf, its arm is painted in the body
+intended S05B ARM_POP * Tom runs in, her hand shoots to the bolt and back in 0.2 s
+intended S05B HAND_POP * her hand shoots to the bolt and back in 0.2 s
+intended S05B HAND_SNAP kate.* the hand lets go of the bolt and lies flat on the wood again
+intended S05B ARM_RATIO tom.* running child from behind, the forearm points away from us
+intended S05B LEG_POP tom.* running child from behind, legs are below the frame
+intended S09 ARM_POP gran.* she leans forward to get up in 0.25 s
+intended S10 ARM_POP kate.* she runs in from off frame, two steps in 0.42 s
+intended S10 LEG_POP kate.* she runs in from off frame, two steps in 0.42 s
+intended S12 HAND_EDGE rider.L his other arm hangs outside, only the coat shoulder shows
+intended S04 HAND_IN_FACE tom.* the head hangs in front of Tom's bed, 3 m nearer to us, they never touch
+intended S12 HAND_POP rider.R the arm enters the frame at a run, first two frames

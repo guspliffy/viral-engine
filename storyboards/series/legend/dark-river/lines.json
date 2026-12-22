@@ -1,0 +1,199 @@
+{
+ "_about": "The Deacon of Dark River (Iceland, Djakninn a Myrka), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, D the dead deacon, G Gudrun (about 20), S his little sister (9). VoxCPM2. 'say' = what the voice reads. Never write quiet, close, small or the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "D": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "style": "a real young man of about 25 in love, normal speaking voice at full volume, gentle and calm",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman of about 20, normal speaking voice at full volume, warm",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "S": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of ten, normal speaking voice at full volume, natural pauses, brave",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He came to pick her up. He drowned last week.",
+   "low, dark on the second sentence"
+  ],
+  [
+   "L02",
+   "D",
+   "I promised I'd come, Garun. Hold on to me.",
+   "tender, happy"
+  ],
+  [
+   "L03",
+   "N",
+   "In Iceland, they call him the Deacon of Dark River.",
+   "dark, steady, clear on the name"
+  ],
+  [
+   "L04",
+   "G",
+   "You said my name wrong. It's Gudrun!",
+   "laughing, in love"
+  ],
+  [
+   "L05",
+   "N",
+   "The flood had cut her off. No one had told her.",
+   "urgent"
+  ],
+  [
+   "L06",
+   "D",
+   "The moon shines. The dead man rides.",
+   "like an old rhyme"
+  ],
+  [
+   "L07",
+   "D",
+   "Do you see something white... on the back of my head?",
+   "curious, gentle"
+  ],
+  [
+   "L08",
+   "G",
+   "No. I only see you.",
+   "brave, frightened under a smile"
+  ],
+  [
+   "L09",
+   "N",
+   "Then a church bell rang. And for a second, his hands let go.",
+   "tense, hopeful"
+  ],
+  [
+   "L10",
+   "N",
+   "She couldn't jump. And the grave he was taking her to was dug for two.",
+   "grim, very dark on the end"
+  ],
+  [
+   "L11",
+   "D",
+   "We're home, Garun.",
+   "happy, tender"
+  ],
+  [
+   "L12",
+   "N",
+   "He had her coat. She had the bell rope.",
+   "fast, tense"
+  ],
+  [
+   "L13",
+   "N",
+   "The bell pulled him back into his grave. And everything he was holding.",
+   "heavy, clear on the last sentence"
+  ],
+  [
+   "L14",
+   "S",
+   "That's my brother's grave. He drowned on his way home from you.",
+   "plain, sad"
+  ],
+  [
+   "L15",
+   "N",
+   "They bolted the door. But he already stood between them and the bell.",
+   "tense"
+  ],
+  [
+   "L16",
+   "D",
+   "You forgot your coat, Garun.",
+   "friendly, loving"
+  ],
+  [
+   "L17",
+   "S",
+   "Say her name! Say it right!",
+   "loud, brave"
+  ],
+  [
+   "L18",
+   "S",
+   "He can't! God is in her name. The dead can't say it.",
+   "fast, scared"
+  ],
+  [
+   "L19",
+   "N",
+   "Wet footsteps walked away. Three steps. Then nothing.",
+   "slow, listening"
+  ],
+  [
+   "L20",
+   "S",
+   "Leave it out there! He's dead!",
+   "crying out"
+  ],
+  [
+   "L21",
+   "G",
+   "He died because of me. I can't leave it in the snow.",
+   "in tears, firm"
+  ],
+  [
+   "L22",
+   "N",
+   "No one was there. Only her coat.",
+   "slow, dark"
+  ],
+  [
+   "L23",
+   "S",
+   "Gudrun... his footprints. They stop at the coat.",
+   "horrified"
+  ],
+  [
+   "L24",
+   "G",
+   "It won't come off!",
+   "panic"
+  ],
+  [
+   "L25",
+   "S",
+   "The bell! I'll ring it! It pulls him back!",
+   "shouted, hopeful, running"
+  ],
+  [
+   "L26",
+   "G",
+   "No... don't ring it!",
+   "shouted, terrified"
+  ],
+  [
+   "L27",
+   "D",
+   "Now I'm holding you, Garun.",
+   "tender, happy, like the first line"
+  ]
+ ],
+ "say": {
+  "L02": "I promised I'd come, Gah-roon. Hold on to me.",
+  "L04": "You said my name wrong. It's Guth-roon!",
+  "L11": "We're home, Gah-roon.",
+  "L16": "You forgot your coat, Gah-roon.",
+  "L23": "Guth-roon... his footprints. They stop at the coat.",
+  "L27": "Now I'm holding you, Gah-roon."
+ }
+}

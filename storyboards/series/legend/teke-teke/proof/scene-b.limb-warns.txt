@@ -1,0 +1,11 @@
+# Teke Teke, shots 16-32 (SB, 22 Dec 2026)
+intended * ARM_RATIO teke.near  the monster's design: upper arms far too long, the forearm points at the camera (front view)
+intended * ARM_RATIO teke.far  the monster's design: upper arms far too long, the forearm points at the camera (front view)
+intended * ARM_RATIO hana.near  stage 3: she walks on her elbows, forearms foreshortened toward us
+intended * ARM_RATIO hana.far  stage 3: she walks on her elbows, forearms foreshortened toward us
+intended S31 ARM_POP hana.*  the heavy lunges of the climb: an elbow comes over the table edge and is planted
+intended * HAND_SIZE hana.*  loose fists under the chin (A1's table pose)
+intended S26 HAND_EDGE hana.far  half of her stands outside the picture on purpose
+intended S27 HAND_EDGE hana.far  half of her stands outside the picture on purpose
+intended * ARM_SHORT *  the puppet proportions of the key crop-girls, the same arm on everybody
+intended S16 FOOT_BACK gran.*  she sits on her heels, the soles lie behind her
