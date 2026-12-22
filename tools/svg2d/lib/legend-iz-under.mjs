@@ -16,7 +16,7 @@
 //       "floorY" -> y of the floor's far edge | "ledge", i 0..8 -> [x, y, k] (SCREAM.wall: feet point + size) | "step", i (0 = nearest), v 0..1 -> [x, y] on the step (SLOPE, DOWN) | "crack" -> [x, y] (SLOPE)
 //       tunnel: at("floor" | "wallL" | "wallR" | "ceil", u 0 far .. 1 near, v = 0.5 across) -> { x, y, s, ang }   s = scale (1 = him at the front), ang = deg that puts feet on that surface
 //   Alone: veiled({ x, y, k, floor, nod, t, seed }) -> svg   one god (head centre, k = px per hh, floor = y of the hem).   slab(...), roots(...), finds: pot bowl haniwa beads fishbone birdbone (x, y, s, seed).
-// Rock moves only by wet shine, roots, drops, mist. Pure functions of (t, numbers). 40-150 KB per view.
+// Rock moves only by wet shine, roots, drops, mist. Pure functions of (t, numbers). 40-190 KB per view.
 import * as IZ from "./legend-iz-look.mjs";
 import * as IP from "./legend-iz-plan.mjs";
 import { mist } from "./folklore/finish.mjs";
@@ -27,7 +27,7 @@ const fill = (d, f, a = 1, x = "") => (d ? `<path d="${d}" fill="${f}"${a < 1 ? 
 const line = (d, c, w, a = 1, x = "") => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 1 ? ` opacity="${O(a)}"` : ""}${x}/>` : "");
 const EO = ' fill-rule="evenodd"', INK = () => M.ink;
 const clipTo = (d, inner, x = "") => { const id = uid("c"); return `<clipPath id="${id}"><path d="${d}"${x}/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
-let G = false, LT = null;      // grey boxes; the light pool of this call
+let PR = R, G = false, LT = null;      // grey boxes; the light pool of this call
 const near = (x, y) => (LT ? Math.exp(-(((x - LT.x) / LT.r) ** 2 + ((y - LT.y) / (LT.r * 1.05)) ** 2) * 1.25) * (LT.a ?? 1) : 0);
 
 // ---------------------------------------------------------------- the one cut: a knife line through stone: corners joined by curves that belly out
@@ -35,11 +35,11 @@ function cutSegs(pts, seed, belly, closed) {
   let d = ""; const N = pts.length, L = closed ? N : N - 1;
   for (let i = 0; i < L; i++) {
     const p = pts[i], q = pts[(i + 1) % N], dx = q[0] - p[0], dy = q[1] - p[1], b = belly * (0.35 + 0.9 * hash(seed + i * 3)) * (hash(seed + i * 7 + 1) < 0.62 ? 1 : -0.9), b2 = b * (0.55 + 0.8 * hash(seed + i * 5 + 2)) * (hash(seed + i * 9 + 4) < 0.52 ? -1 : 1);      // about half of them S-curves: waves, no bat wings
-    d += `C${R1(p[0] + dx * 0.3 - dy * b)},${R1(p[1] + dy * 0.3 + dx * b)} ${R1(p[0] + dx * 0.74 - dy * b2)},${R1(p[1] + dy * 0.74 + dx * b2)} ${R1(q[0])},${R1(q[1])}`;
+    d += `C${PR(p[0] + dx * 0.3 - dy * b)},${PR(p[1] + dy * 0.3 + dx * b)} ${PR(p[0] + dx * 0.74 - dy * b2)},${PR(p[1] + dy * 0.74 + dx * b2)} ${PR(q[0])},${PR(q[1])}`;
   }
   return d;
 }
-const cut = (pts, seed, belly = 0.16, closed = true) => `M${R1(pts[0][0])},${R1(pts[0][1])}` + cutSegs(pts, seed, belly, closed) + (closed ? "Z" : "");
+const cut = (pts, seed, belly = 0.16, closed = true) => `M${PR(pts[0][0])},${PR(pts[0][1])}` + cutSegs(pts, seed, belly, closed) + (closed ? "Z" : "");
 // a stone face seen as a wave: pts = its free edge from left to right (stone hangs on the side `out`), close = the corner points that close it off screen
 function ridge(pts, close, o = {}) {
   const { seed = 1, belly = -0.13, tone = M.rock, lit = M.rockLit, deep = M.rockD, lip = 26, out = 1, ink = 5, wet = 0, t = 0, marks = 1, rim = 0, layers = 2 } = o, N = pts.length;
@@ -74,7 +74,7 @@ function ribbon(x, y, sl, th, seed, c) {
   return band(3.1, seed + 9, mix(c[0], c[2], 0.55), 0.4) + band(1.75, seed + 5, c[0], 0.3) + band(0.75, seed + 2, c[1], 0.12) + line(cut(up, seed, -0.1, false), INK(), 5);
 }
 // one rock ring round a hole
-function ringPts(cx, cy, rx, ry, N, seed, rough) { return Array.from({ length: N }, (_, i) => { const an = (i + j(seed + i, 0.34)) / N * Math.PI * 2 - Math.PI / 2, q = 1 + j(seed + 50 + i, rough), r = typeof ry === "function" ? ry(an) : ry; return [cx + Math.cos(an) * rx * q, cy + Math.sin(an) * r * q, an]; }); }
+function ringPts(cx, cy, rx0, ry, N, seed, rough) { return Array.from({ length: N }, (_, i) => { const an = (i + j(seed + i, 0.34)) / N * Math.PI * 2 - Math.PI / 2, q = 1 + j(seed + 50 + i, rough), r = typeof ry === "function" ? ry(an) : ry, rx = typeof rx0 === "function" ? rx0(an) : rx0; return [cx + Math.cos(an) * rx * q, cy + Math.sin(an) * r * q, an]; }); }
 function ring(o) {
   const { cx, cy, rx, ry, N = 13, seed = 1, rough = 0.09, lip = 24, tone = M.rock, lit = M.rockLit, deep = M.rockD, ink = 5, belly = 0.13, wet = 0, t = 0, marks = 1, layers = 2 } = o, p = ringPts(cx, cy, rx, ry, N, seed, rough);
   const off = (w, s) => p.map(([x, y, a], i) => { const q = w * (0.22 + 1.15 * hash(seed + s + i * 2)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), e = cut(p, seed, belly), hit = (LT ? Math.max(...p.filter((q) => q[0] > -80 && q[0] < 1160 && q[1] > -80 && q[1] < 2000).map((q) => near(q[0], q[1])), 0) : 0), w = (c, a) => (LT ? mix(c, M.warmRock, a * hit) : c);
@@ -188,7 +188,7 @@ export function veiled({ x = 540, y = 520, k = 500, floor = 1240, nod = 0, t = 0
   v += fill(curve([[0.03, -0.24], [0.06, -0.1], [0.045, 0.02], [0.02, 0.13], [0.07, 0.3], [0.09, 0.5], [0.06, 0.7], [0.09, 0.95]]) + `L${s2(P(0.4, 0.95))}L${s2(P(0.4, -0.24))}Z`, mix(c, cd, 0.22));
   v += fill(curve([[-0.16, 0.13], [-0.09, 0.19 + 0.02 * q], [0, 0.215 + 0.03 * q], [0.09, 0.19 + 0.02 * q], [0.16, 0.13], [0.15, 0.26], [0.05, 0.33 + 0.05 * q], [-0.06, 0.31 + 0.05 * q], [-0.15, 0.25], [-0.16, 0.13]]) + "Z", cd, 0.9);      // the dark under the bowed head; deeper with the nod
   [[-0.05, 0.3, -0.12, 0.8, 0.03], [0.012, 0.34, 0.0, 0.84, 0.026], [0.07, 0.3, 0.13, 0.8, 0.034], [-0.1, 0.26, -0.19, 0.7, 0.022]].forEach(([a, b, x1, y1, w]) => { v += pleat(cd, a, b, x1, y1, w); }); v += pleat(cl, -0.075, 0.28, -0.155, 0.78, 0.03 * lit) + pleat(cl, -0.02, 0.33, -0.055, 0.8, 0.022 * lit) + fill(curve([[-0.06, -0.19], [-0.1, -0.08], [-0.095, 0.06], [-0.055, 0.14], [-0.068, 0.0], [-0.06, -0.19]]) + "Z", cl, 0.9);
-  v += line(curve([[-0.012, -0.21], [0.006, -0.08], [0.0, 0.04], [0.012, 0.15]]) + curve([[0.06, -0.17], [0.078, -0.04], [0.07, 0.1]]), dd, k * 0.006, 0.7);
+  v += line(curve([[0.0, 0.0], [0.004, 0.06], [0.0, 0.1], [0.012, 0.15]]) + curve([[0.07, -0.02], [0.078, 0.04], [0.07, 0.12]]), dd, k * 0.006, 0.7);
   m += line(curve(inner.slice(0, 9)), cl, k * 0.03, 0.55) + clipTo(id, v) + line(id, INK(), Math.max(3.4, k * 0.009));
   // the lap: the cloth breaks over two knees and falls to the floor
   const lapE = curve([[-0.44, 0.98], [-0.32, 0.9], [-0.17, 0.885], [-0.02, 0.94], [0.13, 0.885], [0.3, 0.9], [0.44, 0.98]]); m += fill(lapE + ed, c) + clipTo(lapE + ed, fill(curve([[0.1, 0.86], [0.2, 1.05], [0.17, 1.25], [0.22, f + 0.03]]) + `L${s2(P(0.7, f))}L${s2(P(0.7, 0.86))}Z`, mix(c, cd, 0.65)) + fill(curve([[-0.36, 0.95], [-0.25, 0.905], [-0.13, 0.93], [-0.1, 1.02], [-0.2, 1.0], [-0.3, 1.01], [-0.36, 0.95]]) + "Z", cl, 0.9 * lit) + fill(curve([[0.13, 0.93], [0.22, 0.91], [0.31, 0.94], [0.26, 0.99], [0.17, 0.99], [0.13, 0.93]]) + "Z", pale)
@@ -205,7 +205,7 @@ export function veiled({ x = 540, y = 520, k = 500, floor = 1240, nod = 0, t = 0
 }
 function dustFall(t, list, a, seed = 1) {      // grains that come loose from cloth and roof
   if (a <= 0.01) return ""; let s = ""; const c = mix(M.veilL, E.flameCore, LT ? 0.35 : 0.1);
-  list.forEach(([x, y, w, h], g) => { for (let i = 0; i < 22; i++) { const T = 1.3 + 1.1 * hash(seed + i * 3 + g), u = (((t / T + hash(seed + i * 5 + g * 7)) % 1) + 1) % 1, X = x + j(seed + i * 7 + g, w) * (0.7 + 0.5 * u) + 9 * Math.sin(t * 2 + i), Y = y + h * u ** 1.5; s += `<circle cx="${R1(X)}" cy="${R1(Y)}" r="${R1(1.6 + 3.4 * hash(seed + i * 11) ** 2)}" fill="${c}" opacity="${O(a * sm(u / 0.1) * (1 - u) * 0.8)}"/>`; } });
+  list.forEach(([x, y, w, h], g) => { for (let i = 0; i < 15; i++) { const T = 1.3 + 1.1 * hash(seed + i * 3 + g), u = (((t / T + hash(seed + i * 5 + g * 7)) % 1) + 1) % 1, X = x + j(seed + i * 7 + g, w) * (0.7 + 0.5 * u) + 9 * Math.sin(t * 2 + i), Y = y + h * u ** 1.5; s += `<circle cx="${R1(X)}" cy="${R1(Y)}" r="${R1(1.6 + 3.4 * hash(seed + i * 11) ** 2)}" fill="${c}" opacity="${O(a * sm(u / 0.1) * (1 - u) * 0.8)}"/>`; } });
   return s;
 }
 
@@ -269,8 +269,8 @@ function frontRock(kind, seed, t) {
   return s;
 }
 function niche(x, y, k, seed) {      // a hollow a sleeper stands in
-  const p = [[-0.95, 4.3], [-1.05, 2.4], [-0.98, 0.7], [-0.7, -0.45], [0, -1.05], [0.72, -0.5], [1.0, 0.6], [1.08, 2.3], [0.95, 4.3]].map(([a, b], i) => [x + (a + j(seed + i, 0.09)) * k, y + (b + j(seed + 9 + i, 0.09)) * k]), e = cut(p, seed, 0.12, false) + "Z", o = p.map(([a, b]) => [x + (a - x) * 1.16, y + (b - y) * 1.05 - 5]);
-  return fill(cut(o, seed, 0.12, false) + "Z", tone(LT ? 1.9 : 2.75)) + fill(e, LT ? M.gapDark : tone(0.9)) + (G ? "" : clipTo(e, fill(cut(p.map(([a, b]) => [a + k * 0.34, b + k * 0.22]), seed + 2, 0.12, false) + "Z", LT ? tone(0.2) : tone(1.5)) + hatch(x - k * 0.7, y + k * 0.6, 0.3, k * 0.4, seed, M.rockDD) + hatch(x - k * 0.75, y + k * 1.9, 0.2, k * 0.42, seed + 4, M.rockDD))) + line(e, INK(), 4.4);
+  const p = [[-0.55, 4.42], [-0.98, 3.9], [-1.05, 2.4], [-0.98, 0.7], [-0.7, -0.45], [0, -1.05], [0.72, -0.5], [1.0, 0.6], [1.08, 2.3], [0.96, 3.95], [0.5, 4.45]].map(([a, b], i) => [x + (a + j(seed + i, 0.09)) * k, y + (b + j(seed + 9 + i, 0.09)) * k]), e = cut(p, seed, 0.12, false) + "Z", o = p.map(([a, b]) => [x + (a - x) * 1.16, y + (b - y) * 1.05 - 5]);
+  return fill(cut(o, seed, 0.12, false) + "Z", tone(LT ? 1.9 : 2.75)) + fill(e, LT ? M.gapDark : tone(0.35)) + (G ? "" : clipTo(e, fill(cut(p.map(([a, b]) => [a + k * 0.34, b + k * 0.22]), seed + 2, 0.12, false) + "Z", LT ? tone(0.2) : tone(0.95)) + hatch(x - k * 0.7, y + k * 0.6, 0.3, k * 0.4, seed, M.rockDD) + hatch(x - k * 0.75, y + k * 1.9, 0.2, k * 0.42, seed + 4, M.rockDD))) + line(e, INK(), 4.4);
 }
 const LEDGE = [[130, 900, 150], [330, 850, 165], [545, 870, 175], [760, 845, 160], [955, 905, 155], [215, 1310, 240], [470, 1350, 260], [740, 1340, 250], [965, 1290, 235]];
 
@@ -330,8 +330,12 @@ const TV = [540, 760], TW = 610, TF = 1010, TC = 830, tS = (u) => 1 / lerp(5.6, 
 function tunnel(view, t, o) {
   const run = o.run ?? t * 2.2, K = 10, m0 = Math.floor(run) + 1, [cx, cy] = TV; let back = `<rect x="-90" y="-90" width="1260" height="2100" fill="${tone(2)}"/>`, mid = "";
   for (let i = K; i >= 0; i--) { const m = m0 - i, z = 0.42 + (run - m + 1) * 0.6, s = 1 / z, q = (run - m + 1) / (K + 1), sd = 600 + ((m % 97) + 97) % 97 * 13, a = lerp(0.45, 1.95, sm(q * 1.05)), al = clamp((1 - q) * (K + 1) * 0.9); if (al <= 0) continue;
-    const c = [cx + j(sd, 26) * s * 0.7, cy], ry = (an) => (Math.sin(an) > 0 ? TF : TC) * s; let g = ring({ cx: c[0], cy: c[1], rx: TW * s * 1.12, ry, N: 13, seed: sd, rough: 0.085, lip: 34 * Math.min(1.6, s) + 3, tone: tone(a), lit: tone(Math.min(3, a + 0.95)), deep: tone(a - 0.65), ink: Math.min(7, 2 + 3.6 * s), belly: 0.15, wet: s > 0.4 ? 0.8 : 0, t, marks: s > 0.45 ? 1 : 0, layers: s > 0.8 ? 2 : s > 0.3 ? 1 : 0 });
-    const fy = cy + TF * s * 1.0; if (!G && s > 0.24 && s < 1.5) { const kd = ["pot", "birdbone", "bowl", "fishbone", "haniwa"][((m % 5) + 5) % 5], side = m % 2 ? 1 : -1; g += FIND[kd](c[0] + side * TW * s * (0.5 + 0.25 * hash(sd + 3)), fy - 24 * s, (kd === "haniwa" ? 200 : 96) * s, sd, side * 8); if (hash(sd + 5) < 0.75) g += roots([[c[0] + j(sd + 7, TW * 0.5) * s, 250 * s, 26 * s, j(sd + 9, 0.3), cy - TC * s * 0.98]], t, { seed: sd, drops: false, ink: Math.max(2, 4.4 * s) }); }
+    const c = [cx + j(sd, 26) * s * 0.7, cy], sq = (v) => Math.min(1.42, Math.max(1e-3, Math.abs(v)) ** -0.55), ry = (an) => (Math.sin(an) > 0 ? TF * Math.min(1.5, 1 / Math.max(0.05, Math.sin(an))) : TC) * s, rx = (an) => TW * s * (Math.sin(an) > 0 ? 1.04 * sq(Math.cos(an)) : 1.12); let g = "";
+    { const s2 = 1 / (z + 0.6), yA = cy + TF * s * 1.04, yB = cy + TF * s2 * 0.98, xa = TW * s * 1.02, xb = TW * s2 * 1.02, c2 = cx + j(600 + (((m - 1) % 97) + 97) % 97 * 13, 26) * s2 * 0.7, X = (u, n) => (n ? c[0] + u * xa : c2 + u * xb); let ln = "", ty = 0.3 + 0.4 * hash(sd + 21);      // the floor between two rings: flat stones that run away with them
+      if (yB < 2000) { g += fill(`M${R1(X(-1, 0))},${R1(yB)}L${R1(X(1, 0))},${R1(yB)}L${R1(X(1, 1))},${R1(yA)}L${R1(X(-1, 1))},${R1(yA)}Z`, tone(a + 0.62));
+        const us = [-0.62, -0.2, 0.24, 0.66].map((u, n) => u + j(sd + 31 + n, 0.13)), md = (u) => [lerp(X(u, 0), X(u, 1), ty), lerp(yB, yA, ty)], pp = (p) => `${R1(p[0])},${R1(p[1])}`; us.forEach((u) => { ln += `M${pp([X(u, 0), yB])}L${pp(md(u))}M${pp(md(u + 0.16))}L${pp([X(u + 0.16, 1), yA])}`; }); ln += `M${pp(md(-1))}L${pp(md(1))}M${pp([X(-1, 0), yB])}L${pp([X(1, 0), yB])}`; g += line(ln, M.rockDD, Math.max(1.2, 5 * s2)); } }
+    g += ring({ cx: c[0], cy: c[1], rx, ry, N: 13, seed: sd, rough: 0.085, lip: 34 * Math.min(1.6, s) + 3, tone: tone(a), lit: tone(Math.min(3, a + 1.35)), deep: tone(a - 0.65), ink: Math.min(7, 2 + 3.6 * s), belly: 0.15, wet: s > 0.4 ? 0.8 : 0, t, marks: s > 0.45 ? 1 : 0, layers: s > 0.8 ? 2 : s > 0.3 ? 1 : 0 });
+    const fy = cy + TF * s * 0.99; if (!G && s > 0.24 && s < 1.5) { const kd = ["pot", "birdbone", "bowl", "fishbone", "haniwa"][((m % 5) + 5) % 5], side = m % 2 ? 1 : -1; g += FIND[kd](c[0] + side * TW * s * (0.42 + 0.25 * hash(sd + 3)), fy, (kd === "haniwa" ? 200 : 96) * s, sd, side * 8); if (hash(sd + 5) < 0.75) g += roots([[c[0] + j(sd + 7, TW * 0.5) * s, 250 * s, 26 * s, j(sd + 9, 0.3), cy - TC * s * 0.98]], t, { seed: sd, drops: false, ink: Math.max(2, 4.4 * s) }); }
     back += al < 1 ? `<g opacity="${O(al)}">${g}</g>` : g; }
   if (!G) mid += mist(t, { y: 1560, h: 220, n: 4, a: 0.16, seed: 9, wind: 60, col: M.slabLit });
   const at = {}; for (const [k, ang] of [["floor", 0], ["ceil", 180], ["wallL", 90], ["wallR", -90]]) at[k] = (u = 0.5, v = 0.5) => { const s = tS(u), w = (v - 0.5) * 2, bow = 0.13 * w * w, X = k === "wallL" ? -TW * (1 - bow) : k === "wallR" ? TW * (1 - bow) : w * TW * 0.72, Y = k === "floor" ? TF * 0.94 * (1 - bow) : k === "ceil" ? -TC * 0.92 * (1 - bow) : lerp(-TC * 0.62, TF * 0.62, v); return { x: cx + X * s, y: cy + Y * s, s, ang: ang + (k === "floor" ? -w * 16 : k === "ceil" ? w * 16 : 0) }; };
@@ -364,10 +368,10 @@ function slope(view, t, o, light) {
     at.step = (i, v = 0.5) => { const [x, w] = SX(i + 0.8), y = SY(i + 0.8); return [x - w + 2 * w * v, y]; }; at.crack = () => [cx, cy]; at.floorY = () => SY(5);
   } else if (view === "DOWN") {
     const dk = (u) => mix(M.gapDark, M.rockDD, clamp(u)); back = `<rect x="-90" y="-90" width="1260" height="2100" fill="${M.gapDark}"/>`; [[250, 330, 0.55], [430, 560, 0.95], [640, 840, 1.3]].forEach(([rx, ry, a], i) => { back += ring({ cx: 540, cy: 690 + i * 40, rx, ry, N: 11 + i * 2, seed: 901 + i * 9, tone: i ? tone(a - 0.55) : dk(0.7), lit: tone(a), deep: i ? tone(a - 0.9) : dk(0.35), lip: 22, wet: 0.6, t }); });
-    for (let i = 11; i >= 0; i--) { const y1 = DY(i), y0 = DY(i + 1), h = y1 - y0, [x1, w1] = DX(i), [x0, w0] = DX(i + 1), L = clamp(1 - i / 4.6) ** 1.3, n = 8, J = (a) => j(950 + i * 19 + a, h * 0.055), A = Array.from({ length: n }, (_, q) => [lerp(x0 - w0, x0 + w0, q / (n - 1)), y0 + J(q)]), B = Array.from({ length: n }, (_, q) => [lerp(x1 - w1, x1 + w1, q / (n - 1)), y1 + j(950 + (i - 1) * 19 + q, h * 0.055)]), pl = (a) => a.map((p) => `${R1(p[0])},${R1(p[1])}`).join("L"), c = mix(mix(M.gapDark, M.rockD, clamp(1.15 - i / 9)), M.floorLit, 0.8 * L);
-      back += fill(`M${pl(A)}L${pl([...B].reverse())}Z`, c) + fill(`M${pl(A)}L${pl(A.map((p, q) => [p[0], p[1] + h * (0.14 + 0.06 * hash(q + i))]).reverse())}Z`, mix(c, M.gapDark, 0.6)) + line("M" + pl(A.map((p) => [p[0], p[1] - h * 0.03])), mix(c, M.dayWhite, 0.2 + 0.4 * L), Math.max(1.6, h * 0.03), 0.9) + line("M" + pl(A), INK(), Math.max(2, Math.min(6, h * 0.04)));
+    for (let i = 11; i >= 0; i--) { const y1 = DY(i), y0 = DY(i + 1), h = y1 - y0, [x1, w1] = DX(i), [x0, w0] = DX(i + 1), L = clamp(1 - i / 3.4) ** 1.3, n = 8, J = (a) => j(950 + i * 19 + a, h * 0.055), A = Array.from({ length: n }, (_, q) => [lerp(x0 - w0, x0 + w0, q / (n - 1)), y0 + J(q)]), B = Array.from({ length: n }, (_, q) => [lerp(x1 - w1, x1 + w1, q / (n - 1)), y1 + j(950 + (i - 1) * 19 + q, h * 0.055)]), pl = (a) => a.map((p) => `${R1(p[0])},${R1(p[1])}`).join("L"), c = mix(mix(M.gapDark, M.rockD, clamp(0.95 - i / 8)), M.floorLit, 0.78 * L);
+      back += fill(`M${pl(A)}L${pl([...B].reverse())}Z`, c) + fill(`M${pl(B)}L${pl(B.map((p, q) => [p[0], p[1] - h * (0.2 + 0.09 * hash(q + i))]).reverse())}Z`, mix(c, M.gapDark, 0.6)) + line("M" + pl(A.map((p) => [p[0], p[1] + h * 0.035])), mix(c, M.dayWhite, 0.2 + 0.4 * L), Math.max(1.6, h * 0.03), 0.9) + line("M" + pl(A), INK(), Math.max(2, Math.min(6, h * 0.04)));
       if (!G && h > 24) for (let q = 0; q < 7; q++) { const x = lerp(x1 - w1 * 0.9, x1 + w1 * 0.9, hash(960 + i * 7 + q)); if (x < -60 || x > 1140) continue; back += q % 3 ? hatch(x, lerp(y0, y1, 0.35 + 0.4 * hash(q + i)), 0.2, h * 0.24, i * 7 + q, mix(c, M.gapDark, 0.5), 0.8) : crack(x, y0 + 4, 1.4, h * 0.8, i * 5 + q, Math.max(1.6, h * 0.014)); } }
-    const s = { belly: 0.12, tone: tone(0.75), lit: tone(1.9), deep: tone(0.15), lip: 24, wet: 0.7, t, out: -1 }; back += ridge([[-110, 1800], [10, 1560], [40, 1330], [150, 1120], [210, 930], [330, 760], [390, 600], [330, 400], [240, 240], [60, 120], [-110, 40]], [], { ...s, seed: 981, ribs: [[100, 420, 0.45, 60], [80, 800, 0.35, 66], [40, 1240, 0.3, 60]] }) + ridge([[1190, 40], [1030, 120], [860, 230], [760, 400], [700, 600], [762, 770], [880, 930], [930, 1130], [1050, 1330], [1080, 1560], [1190, 1800]], [], { ...s, seed: 987, ribs: [[960, 420, -0.45, 60], [1000, 800, -0.35, 66], [1040, 1240, -0.3, 60]] });
+    const s = { belly: 0.12, tone: tone(0.4), lit: tone(1.5), deep: tone(0), lip: 24, wet: 0.7, t, out: -1 }; back += ridge([[-110, 1800], [10, 1560], [40, 1330], [150, 1120], [210, 930], [330, 760], [390, 600], [330, 400], [240, 240], [60, 120], [-110, 40]], [], { ...s, seed: 981, ribs: [[100, 420, 0.45, 60], [80, 800, 0.35, 66], [40, 1240, 0.3, 60]] }) + ridge([[1190, 40], [1030, 120], [860, 230], [760, 400], [700, 600], [762, 770], [880, 930], [930, 1130], [1050, 1330], [1080, 1560], [1190, 1800]], [], { ...s, seed: 987, ribs: [[960, 420, -0.45, 60], [1000, 800, -0.35, 66], [1040, 1240, -0.3, 60]] });
     const g = uid("w"); back += `<linearGradient id="${g}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${E.rimDay}" stop-opacity=".34"/><stop offset=".3" stop-color="${E.rimDay}" stop-opacity=".14"/><stop offset=".55" stop-color="${E.rimDay}" stop-opacity="0"/></linearGradient><rect x="-80" y="-80" width="1240" height="2080" fill="url(#${g})" style="mix-blend-mode:screen"/>` + roots([[120, 260, 38, 0], [330, 160, 24, 0], [800, 200, 30, 0], [980, 300, 40, 0]], t, { seed: 990, drops: false });
     at.step = (i, v = 0.5) => { const [x, w] = DX(i + 0.5), y = DY(i + 0.5); return [x - w + 2 * w * v, y]; }; at.floorY = () => 900;
   } else {
@@ -382,7 +386,7 @@ import * as IL from "./legend-iz-light.mjs";
 export const VIEWS = [...Object.keys(CAVE), "HALL", "HANDS.A", "HANDS.B", "LIPS", "TURN", "SHELL", "STEP.A", "STEP.B", "TALL", "HUNT", "SLOPE", "GRAPES", "DOWN"];
 export function under(view, t = 0, o = {}) {
   if (!VIEWS.includes(view)) throw new Error(`iz under: no view "${view}" (have ${VIEWS.join(" ")})`);
-  G = !!o.grey; LT = o.light === undefined ? (FLAME.has(view) ? { ...IP.poolAt(view.split(".")[0]), ...(view === "HANDS.B" ? { x: 530, y: 1130, r: IP.VIEWS.HANDS.B.poolR } : {}) } : null) : o.light;
+  G = !!o.grey; PR = view === "HUNT" ? R1 : R; LT = o.light === undefined ? (FLAME.has(view) ? { ...IP.poolAt(view.split(".")[0]), ...(view === "HANDS.B" ? { x: 530, y: 1130, r: IP.VIEWS.HANDS.B.poolR } : {}) } : null) : o.light;
   const U = CAVE[view] ? cave(view, t, o, CAVE[view]) : view === "HUNT" ? tunnel(view, t, o) : ["SLOPE", "GRAPES", "DOWN"].includes(view) ? slope(view, t, o, IL) : hall(view, t, o);
   const st = stipple(), nr = o.near ?? 0, [b, s] = view.split("."), P = IP.VIEWS[b], p = s && P[s] ? { ...P, ...P[s] } : P, grey = (x) => (G ? x.replace(/#[0-9a-f]{6}/gi, (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), l = R(0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]).toString(16).padStart(2, "0"); return "#" + l + l + l; }) : x);
   const lights = U.at, front = nr && U.front ? `<g transform="translate(540 960) scale(${O(1 + 0.06 * nr)}) translate(-540 -960)">${U.front}</g>` : U.front; const back = grey(U.back + st), mid = grey(U.mid), fr = grey(front); LT = null; G = false;

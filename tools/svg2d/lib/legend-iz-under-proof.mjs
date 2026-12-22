@@ -1,5 +1,5 @@
 // Proof sheets of legend-iz-under + legend-iz-light with stand-in people. A4, 22 Dec 2026.
-//   node tools/svg2d/lib/legend-iz-under-proof.mjs grey|views|light|kiss|one [VIEW,VIEW ...] [t]   -> PNGs + index.json in /tmp/iz-a4/<job>/ (sheet.py glues them)
+//   node tools/svg2d/lib/legend-iz-under-proof.mjs grey|views|light|kiss|one|bare|bareall|steps [VIEW,VIEW ...] [t]   -> PNGs + index.json in /tmp/iz-a4/<job>/ (sheet.py glues them)
 import { createRequire } from "node:module"; import fs from "node:fs";
 import * as IZ from "./legend-iz-look.mjs"; import * as IP from "./legend-iz-plan.mjs"; import * as IU from "./legend-iz-under.mjs"; import * as IL from "./legend-iz-light.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright"), { M, E } = IZ;
@@ -30,7 +30,7 @@ function people(view, U) {
 const mood = (v) => (["SCREAM", "SCREAM.wall", "GAP", "HALL", "HANDS.A", "HANDS.B", "LIPS", "TURN", "SHELL", "STEP.A", "STEP.B", "TALL"].includes(v) ? "flame" : v === "DOWN" ? "day" : "blue");
 export function frame(view, t, o = {}) {
   IZ.resetIds(); const md = o.mood ?? mood(view); IZ.mood(md); const pl = view === "HANDS.B" ? { x: 530, y: 1130, r: 330 } : { ...IP.poolAt(view.split(".")[0]) }, a = o.a ?? 1, q = o.dying ?? 0, k0 = 1 - 0.45 * q;
-  const U = IU.under(view, t, { ...o, ...(md === "flame" ? { light: { ...pl, r: pl.r * k0, a } } : { light: null }) }), H = people(view, U); let s;
+  const U = IU.under(view, t, { ...o, ...(md === "flame" ? { light: { ...pl, r: pl.r * k0, a } } : { light: null }) }), H = o.bare ? { o: "", faces: [] } : people(view, U); let s;
   if (o.grey) s = U.back + U.mid + H.o + U.front;
   else if (md === "flame") { const L = IL.pool({ ...pl, t, dying: q, a }); s = U.back + L.floor + U.mid + H.o + U.front + L.dark + L.screen; }
   else { const B = md === "blue" ? IL.blue({ faces: H.faces, t }) : { back: "", screen: "" }; s = U.back + B.back + U.mid + H.o + U.front + B.screen; }
@@ -38,8 +38,8 @@ export function frame(view, t, o = {}) {
 }
 const [job = "views", list, tt] = process.argv.slice(2);
 if (process.argv[1].endsWith("under-proof.mjs")) {
-  const t = +(tt ?? 1.3), J = job === "grey" ? ["KISS", "SNIFF.wide", "HALL", "TURN"].map((v) => [v, { grey: true }]) : job === "kiss" ? [["KISS", {}]] : job === "light" ? [["TURN", {}], ["TURN", { dying: 0.5 }], ["TURN", { dying: 1 }], ["HALL", { dying: 1, nod: 1 }], ["HANDS.B", { dying: 1 }], ["KISS", {}]] : (list && list !== "all" ? list.split(",") : IU.VIEWS).map((v) => [v, {}]);
-  const dir = `/tmp/iz-a4/${job}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const br = await chromium.launch(), sc = job === "kiss" || job === "one" ? 1 : 1 / 3, pg = await br.newPage({ viewport: { width: 1080 * sc, height: 1920 * sc } }), idx = [];
+  const t = +(tt ?? 1.3), J = job === "grey" ? ["KISS", "SNIFF.wide", "HALL", "TURN"].map((v) => [v, { grey: true }]) : job === "bare" ? [["HUNT", { bare: 1 }], ["SNIFF.wide", { bare: 1 }], ["HALL", { bare: 1, nod: 1 }], ["DOWN", { bare: 1 }]] : job === "bareall" ? IU.VIEWS.map((v) => [v, { bare: 1 }]) : job === "steps" ? Array.from({ length: +list }, (_, i) => ["HUNT", { bare: 1, run: 2 + i / 14 }]) : job === "kiss" ? [["KISS", {}]] : job === "light" ? [["TURN", {}], ["TURN", { dying: 0.5 }], ["TURN", { dying: 1 }], ["HALL", { dying: 1, nod: 1 }], ["HANDS.B", { dying: 1 }], ["KISS", {}]] : (list && list !== "all" ? list.split(",") : IU.VIEWS).map((v) => [v, {}]);
+  const dir = `/tmp/iz-a4/${job}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const br = await chromium.launch(), sc = job === "kiss" || job === "one" || job === "bare" ? 1 : 1 / 3, pg = await br.newPage({ viewport: { width: 1080 * sc, height: 1920 * sc } }), idx = [];
   for (let i = 0; i < J.length; i++) { const [v, o] = J[i], f = frame(v, t, o), p = `${dir}/${i}.png`; await pg.setContent(`<body style="margin:0;background:#000">${f.svg.replace("<svg ", `<svg width="${1080 * sc}" height="${1920 * sc}" `)}`); await pg.screenshot({ path: p }); idx.push({ v: v + (o.dying ? ` dying ${o.dying}` : ""), kb: f.kb, p, mood: o.mood ?? mood(v) }); }
   await br.close(); fs.writeFileSync(`${dir}/index.json`, JSON.stringify(idx));
 }
