@@ -282,13 +282,13 @@ export function steamBurst(o = {}) {
   const fade = 1 - ease((u - 0.62) / 0.36), all = [];
   for (let i = 0; i < N; i++) {
     const late = 0.1 * hash(i * 2.9), g = 1 - (1 - clamp((u - late) / (0.62 - late))) ** 1.9, tail = 0.72 * ease((u - 0.5) / 0.5); if (g - tail < 0.04) continue;
-    const f = (i + 0.5) / N * 2 - 1, side = f * w * 0.62, far = len * (1.12 - 0.42 * Math.abs(f) + 0.24 * j(i * 3.3)), turn = f >= 0 ? 1 : -1, R = w * (0.13 + 0.09 * hash(i * 4.7)), pts = [], ws = [], m = 26;
-    const at = (v) => { const q = Math.min(1, v / 0.62), sw = Math.sin(q * 5.4 - t * 3.2 + i * 1.9) * w * 0.07 * q, a = side * q ** 1.7 + sw * (1 - 0.4 * q), b = far * (1 - (1 - q) ** 1.35); let px = a, py = b;
-      if (v > 0.62) { const z = (v - 0.62) / 0.38, an = z * 5.6, r = R * (1 - 0.66 * z); px += turn * (R - Math.cos(an) * r); py += Math.sin(an) * r; } return [x0 + nx * px + dx / len * py, y0 + ny * px + dy / len * py - 50 * u * v]; };
+    const f = (i + 0.5) / N * 2 - 1, side = f * w * (0.5 + 0.12 * hash(i * 6.1)), far = len * (1.12 - 0.42 * Math.abs(f) + 0.24 * j(i * 3.3)), turn = f >= 0 ? 1 : -1, R = w * (0.1 + 0.17 * hash(i * 4.7)), pts = [], ws = [], m = 26;
+    const at = (v) => { const q = Math.min(1, v / 0.62), sw = (Math.sin(q * 5.4 - t * 3.2 + i * 1.9) - 0.5 * Math.sin(q * 9 - t * 4 + i)) * w * 0.12 * q, a = side * q ** 1.7 + sw * (1 - 0.4 * q), b = far * (1 - (1 - q) ** 1.35); let px = a, py = b;
+      if (v > 0.62) { const z = (v - 0.62) / 0.38, an = z * (2.6 + 3.2 * hash(i * 3.9)), r = R * (1 - 0.6 * z); px += turn * (R - Math.cos(an) * r); py += Math.sin(an) * r; } return [x0 + nx * px + dx / len * py, y0 + ny * px + dy / len * py - 50 * u * v]; };
     for (let q = 0; q <= m; q++) { const v = lerp(tail, g, q / m); pts.push(at(v)); ws.push(w * (0.016 + 0.075 * Math.min(1, v / 0.55) * (1 - 0.62 * clamp((v - 0.62) / 0.38))) * (0.82 + 0.3 * Math.sin(v * 6 + i * 1.3 - t * 2)) * Math.min(1, (m - q) / 3.5 + 0.04) * (tail > 0 ? Math.min(1, q / 4 + 0.05) : 1) * (0.55 + 0.45 * fade)); }
-    all.push([Math.abs(f), ribbon(pts, ws), ribbon(pts, ws.map((q, n0) => q * 2.5 + Math.min(1, n0 / 8) * w * 0.02))]); }
+    all.push([Math.abs(f), ribbon(pts, ws), ribbon(pts, ws.map((q, n0) => q * (1.7 + 0.8 * hash(i * 2.2)) + Math.min(1, n0 / 8) * w * 0.012))]); }
   all.sort((a, b) => b[0] - a[0]);
-  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + fill(all.map((q) => q[2].d).join(""), M.steam, 0.42) + all.map((q) => fill(q[1].d, M.steam, 0.85) + fill(q[1].inner, M.steamL, 0.8) + line(q[1].d, mix(M.steam, WL.INK, 0.5), 4, 0.9)).join("") + "</g>" };
+  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + fill(all.map((q) => q[2].d).join(""), M.steam, 0.24) + all.map((q) => fill(q[1].d, M.steam, 0.72) + fill(q[1].inner, M.steamL, 0.72) + line(q[1].d, mix(M.steam, WL.INK, 0.42), 3.2, 0.8)).join("") + "</g>" };
 }
 export function pourStream(o = {}) {
   const u = clamp(o.u ?? 0.5), t = o.t ?? u * 1.4, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 26, a = Math.max(0, (u - 0.82) / 0.18) ** 1.5, b = Math.min(1, u / 0.18) ** 1.5, m = 12, pts = [], ws = []; if (b - a < 0.02) return { svg: "" };
