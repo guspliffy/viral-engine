@@ -23,7 +23,7 @@ the far edge looked cut off, so he holds the girl's shoulder only) and his torso
   engine fix = PR 525 (the same gap set their captions in a serif font on the farm).
 
 ## Checks on the finished board
-final farm run 50945294152; limb gate PASS (97 intended, 0 open), scale 0, frame 0, contact 0, sound 0, opening PASS. Warnings left: cut reach at 4 cuts (the
+version 2: farm run 51002906642, limb gate PASS (98 intended), motion check 2 caption-only notes, sound -14.2 LUFS / peak -1.4 dB. Version 1: farm run 50945294152; limb gate PASS (97 intended, 0 open), scale 0, frame 0, contact 0, sound 0, opening PASS. Warnings left: cut reach at 4 cuts (the
 people are staged anew on the other side of the cut).
 
 ## Version 2 (22 Dec, after Jonny's notes)
