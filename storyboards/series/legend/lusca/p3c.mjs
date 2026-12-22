@@ -4,13 +4,14 @@
 import * as LU from "../../../../tools/svg2d/lib/legend-lusca-look.mjs";
 import * as LP from "../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as K from "../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
-import { scene, peel } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
+import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { knife } from "../../../../tools/svg2d/lib/legend-lusca-boat.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import * as BM from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
+import { rope as ropeSvg, wristLoop } from "../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 const { clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, TAU = 2 * Math.PI;
 const BOY = preset("boy-fisher", { owner: "boy" }), PAPA = preset("papa-fisher", { owner: "papa" });
 const aB = (d) => actor(BOY, { dir: d }), aP = (d) => actor(PAPA, { dir: d });
@@ -19,7 +20,7 @@ const H = LP.PLACES.HOLD;
 const toHH = (at, p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
 let CUR = null, KIT = null;   // ctx + kit of the frame being drawn (the live() wrappers are built once outside draw)
 const T29 = 67.1, T30 = 70.8, T31 = 73.1;
-const KNIFE_OUT = 70.2, KNIFE_DROP = 72.2;
+const KNIFE_OUT = 70.15, KNIFE_FREE = 70.4, KNIFE_DROP = 72.2, CUT = 71.45;   // fingers on the handle at the belt | the blade clears the sheath | it falls | the line parts
 
 // ---- the pieces both shots share
 // geometry of the frame: feet, k, and where Papa and the boy stand (x offsets in k, from the HOLD point); the boy stands braced, Papa kneels on the near knee
@@ -35,31 +36,35 @@ function ankleArm(c, t, pull) {
   const g = K.ankleGrip(t - 62.1, { seg, path: c.armPath(seg.a, { k: 1.12 * k }), k: 1.12 * k, shadow: true, seed: 5, t0: -2, pull, owner: "lusca.ankle", trace: "none" });
   const L = c.ankleLayers(g, seg.a, 1.3 * k); return { mid: L.mid, over: L.over };
 }
-// the knife drawn from Papa's right hand's own grip (pose.knife 0 = the sheath is empty); after the drop it falls straight down, turning
+// THE KNIFE, one clock over 29 + 30. 70.15-70.40 it slides out of the sheath (the figure's own beltKnife layer, pose.knife 1 -> 0, the fist rides on the handle); from 70.40 it is drawn from the right hand's own grip
+// and the closed fist is drawn over the handle, in front of everything. World angle (0 = blade up, clockwise): 180 blade down out of the sheath, 220 held up by the rope, 262 -> 333 laid on the line from below, 190 hanging.
+const outU = (t) => sm((t - KNIFE_OUT) / (KNIFE_FREE - KNIFE_OUT));
+const hilt = (at, pl) => [at.x + 0.487 * at.k, at.y - (1.991 + pl) * at.k];   // px: the middle of the handle, pl hh out of the sheath (beltKnife's own numbers, kneeling)
+const knifeRot = (t) => (t < T30 ? 180 + 40 * sm((t - KNIFE_FREE) / 0.25) : 262 + 71 * sm((t - 71.07) / 0.17) - 143 * sm((t - 71.5) / 0.4));
 function knifeSvg(c, t, pa) {
-  if (t < KNIFE_OUT || !pa) return "";
-  const k = pa.at.k, hp = holdProp(PAPA, { ...pa.pose, wet: 0 }, pa.at, "R", { ...knife(k / 25.5), rot0: KROT }), g = (x, y, r) => knife(k / 25.5).draw(x, y, r);
-  const rot = 155 + 14 * sm((t - 71.30) / 0.12) * (t < 71.6 ? 1 : 0.5);   // world angle: the blade points down and away to the right, never toward the boy
-  if (t < KNIFE_DROP) return g(hp.x, hp.y, rot);
+  if (t < KNIFE_FREE || !pa) return "";
+  const k = pa.at.k, hp = holdProp(PAPA, { ...pa.pose, wet: 0 }, pa.at, "R", { ...knife(k / 25.5), rot0: KROT }), g = (x, y, r) => knife(k / 25.5).draw(x, y, r), rot = knifeRot(t);
+  if (t < KNIFE_DROP) return g(hp.x, hp.y, rot) + BM.fists(PAPA, pa, ["R"]);
   const d = t - KNIFE_DROP, fall = 2400 * d * d, spin = 70 * d;
   return d > 0.9 ? "" : g(hp.x + 30 * d, hp.y + fall, rot + spin);
 }
-const KROT = 240;   // blade down and away to the right (knife(k) has the blade up at rot 0; turn: true, the grip turns with the hand)
+const KROT = 240;   // (the log's angle: turn: true, the grip turns with the hand)
 
 // ================================================================================================ shot 29 (67.10-70.80)
 // kneel 67.10-68.50 (arm held all the way); 68.50 eyes on the small hands; 68.70 "Then it's holding you, too." ("you" 69.6 to his eyes); 69.75 the boy shakes his head once; 70.15 eyes to the rope;
 // 70.20-70.60 the right hand comes up with the knife; 70.60 the boy sees it
 const papa29raw = (c, u, key) => {
   const t = T29 + u, s = rawKnee(c, u, key);
-  const g = geo(c, key), at = s.at, kn = sm((t - KNIFE_OUT) / 0.4);
+  const g = geo(c, key), at = s.at, grab = t > 69.85;
   const look = sm((t - 68.5) / 0.15) * (1 - sm((t - 69.5) / 0.2)) * 0.6 + sm((t - 70.1) / 0.1) * 0.6;
   const talk = KIT.talk("L16", t), sad = sm((t - 69.55) / 0.12) * (1 - sm((t - 69.95) / 0.15));
-  s.pose = { ...s.pose, expr: { state: t < 68.5 ? "calm" : sad > 0.5 ? "smile" : "tender", talk, look: -look }, knife: t >= KNIFE_OUT ? 0 : 1 };
+  s.pose = { ...s.pose, expr: { state: t < 68.5 ? "calm" : sad > 0.5 ? "smile" : "tender", talk, look: -look }, knife: 1 - outU(t) };
   const nod = -3 * sm((t - 69.5) / 0.25);   // (the kneel's own tilt is already at the head/neck limit: only eyes go down, the head lifts a little to his eyes at 'you')
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + nod };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 2.1));
-  const tgt = (tt) => toHH(at, [lerp(1010, 690, sm((T29 + tt - 70.2) / 0.4)), lerp(1500, 1330, sm((T29 + tt - 70.2) / 0.4))]);
-  return kn > 0 ? { ...s, ...reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: KNIFE_OUT - T29 - 0.05, ramp: 0.4, step: false, lean: 0, pose: "hold", reach: 0.97 }) } : s;
+  // the right hand: from the thigh to the handle at the belt (69.85-70.15), straight up with the knife until the blade is out and over the water (70.40), then to the rope (70.65)
+  const tgt = (tt) => { const T = T29 + tt, h = hilt(at, outU(T)), m = sm((T - KNIFE_FREE) / 0.25); return toHH(at, [lerp(h[0], 850, m), lerp(h[1], 1265, m)]); };
+  return grab ? { ...s, ...reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: 69.85 - T29, ramp: 0.3, step: false, lean: 0, pose: "hold", reach: 0.97 }) } : s;
 };
 let KEY29 = "A";
 const papa29 = live(PAPA, (u) => papa29raw(CUR, u, KEY29), { seed: 3, amount: 0.5, pin: ["L", "R"] });
@@ -76,7 +81,7 @@ function shot29(t, x) {
   const u = t - x.t0; KIT = x; KEY29 = x.fr === "B" ? "B" : "A";
   return scene(x, t, {
     boy: who(BOY, (c) => { CUR = c; return boy29(u); }),
-    papa: who(PAPA, (c) => { CUR = c; return papa29(u); }),
+    papa: { ...who(PAPA, (c) => { CUR = c; return papa29(u); }), draw: t > 69.85 ? { farArm: "front" } : {} },
     lusca: (c) => ankleArm(c, t, 0.3),
     extra: (c) => ({ front: knifeSvg(c, t, c.pic.papa) }),
   });
@@ -85,6 +90,39 @@ function shot29(t, x) {
 // ================================================================================================ shot 30 (70.80-73.10)
 // 70.90 breath in (the kit's water sinks and runs); 71.10 Papa pulled back 6 deg; 71.30-71.42 one pull of the knife, the rope parts at 71.40 (the board's rope: the stub on his loop, the long end on Papa's wrist);
 // 71.60 "No!"; 71.75-72.10 both hands round Papa's left hand; 72.20 the knife is dropped; 72.33 "Don't let go!"
+const BLADE = [0.454, 0.891], NICK = [432, 1160], HELD = [690, 1320], FIST = [NICK[0] + 145 * BLADE[0], NICK[1] + 145 * BLADE[1]];   // px: the blade's direction (toward the fist), the spot on the line, the fist before / at the line
+const stroke = (t) => { const K = [[71.30, 0], [71.367, 40], [71.40, 6], [CUT, 46]]; if (t <= K[0][0]) return 0; for (let i = 1; i < 4; i++) if (t < K[i][0]) return lerp(K[i - 1][1], K[i][1], (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return 46; };
+// a rope that lies on the water and runs away from us: tapered from w0 to w1, broken by foam, the last part fades into the black of the hole. pts = screen px, f = how much of it is out already
+function farRope(pts, f, w0, w1, t, fadeY) {
+  const P = [], g = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))], n = (v) => v.toFixed(1);
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 14; j++) { const u = j / 14, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); P.push([0, 1].map((m) => b[m] + 0.5 * u * (c[m] - a[m] + u * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m] + u * (3 * (b[m] - c[m]) + d[m] - a[m]))))); }
+  const N = Math.max(3, Math.round((P.length - 1) * f)), Q = P.slice(0, N + 1).map((q, i) => { const e = i / P.length; return [q[0] + 5 * (1 - e) * Math.min(1, i / 14) * Math.sin(3.1 * t + i * 0.35), q[1] + 2.5 * (1 - e) * Math.min(1, i / 14) * Math.sin(4.3 * t + i * 0.5)]; });
+  const wid = (i) => lerp(w0, w1, i / P.length), nor = Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; });
+  const strip = (x, dy, fill, op = 1) => `<path d="M${[...Q.map((q, i) => [q[0] + nor[i][0] * (wid(i) / 2 + x), q[1] + nor[i][1] * (wid(i) / 2 + x) + dy * wid(i)]), ...Q.map((q, i) => [q[0] - nor[i][0] * (wid(i) / 2 + x), q[1] - nor[i][1] * (wid(i) / 2 + x) + dy * wid(i)]).reverse()].map((q) => n(q[0]) + "," + n(q[1])).join("L")}Z" fill="${fill}" opacity="${op}"/>`;
+  let s = strip(1, 0.7, "#0c1440", 0.45) + strip(1.4, 0, LU.mix(LU.E.ropeD, LU.INK, 0.45)) + strip(0, 0, LU.E.rope);
+  for (let i = 1; i < Q.length; i++) { const h = wid(i) * 0.45, v = nor[i]; s += `<path d="M${n(Q[i][0] + v[0] * h - v[1] * h * 0.5)},${n(Q[i][1] + v[1] * h + v[0] * h * 0.5)}L${n(Q[i][0] - v[0] * h + v[1] * h * 0.5)},${n(Q[i][1] - v[1] * h - v[0] * h * 0.5)}" stroke="${LU.E.ropeD}" stroke-width="${n(Math.max(0.8, wid(i) * 0.17))}"/>`; }
+  for (let i = 18; i < Q.length - 4; i += 9) { const w = wid(i) * 2.6, y = Q[i][1] + wid(i) * 0.55, x = Q[i][0] + 4 * Math.sin(2 * t + i); s += `<path d="M${n(x - w)},${n(y)}q${n(w)},${n(-wid(i) * 0.5)} ${n(2 * w)},0" stroke="${LU.M.foam}" stroke-width="${n(Math.max(1.4, wid(i) * 0.28))}" fill="none" stroke-linecap="round" opacity=".85"/>`; }   // the water washes over it
+  const id = LU.uid("fr");
+  return `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${n(fadeY + 10)}" x2="0" y2="${n(fadeY - 75)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1500" height="2400"><rect x="-200" y="-200" width="1500" height="2400" fill="url(#${id}g)"/></mask></defs><g mask="url(#${id})">${s}</g>`;
+}
+// the rope of shot 30: slack, stretched over the blade by 71.30, parted AT the blade (CUT): the short end stays on the boy's wrist, the long end jumps back to Papa's wrist, falls on the water and is drawn away into the hole
+// -> { back (the end on the water), loops (on both wrists), line (over the hands: it goes to extra.front, under the knife) }
+function rope30(c, t, A, P) {
+  const a = wristLoop(BOY, A.pose, A.at, "R"), b = wristLoop(PAPA, P.pose, P.at, "L"), k = P.at.k, w = 0.075 * k, st = stroke(t), q = [NICK[0] + 0.25 * st * BLADE[0], NICK[1] + 0.25 * st * BLADE[1]];
+  let back = a.back + b.back, front = "";
+  if (t < CUT) {
+    const tight = sm((t - 71.1) / 0.16), L1 = Math.hypot(q[0] - a.start[0], q[1] - a.start[1]), L2 = Math.hypot(b.start[0] - q[0], b.start[1] - q[1]), sag = 0.22 * Math.hypot(b.start[0] - a.start[0], b.start[1] - a.start[1]);
+    const pts = Array.from({ length: 25 }, (_, i) => { const u = i / 24, d = u * (L1 + L2), v = d < L1 ? [lerp(a.start[0], q[0], d / L1), lerp(a.start[1], q[1], d / L1)] : [lerp(q[0], b.start[0], (d - L1) / L2), lerp(q[1], b.start[1], (d - L1) / L2)]; return [lerp(lerp(a.start[0], b.start[0], u), v[0], tight), lerp(lerp(a.start[1], b.start[1], u) + sag * 4 * u * (1 - u), v[1], tight)]; });
+    front += ropeSvg(pts, "slack", t, { k, w, sway: 0 });
+  } else {
+    const d = t - CUT, sw = 0.32 - 0.9 * Math.exp(-5 * d) * Math.sin(16 * d), len = 0.33 * k;
+    front += ropeSvg([a.start, [a.start[0] + Math.sin(sw) * len, a.start[1] + Math.cos(sw) * len]], "cutEnd", t, { k, w, seed: 5 });
+    const jump = 1 - (1 - clamp(d / 0.15)) ** 2, B = b.start;
+    if (d < 0.17) { const e = [lerp(q[0], B[0] - 50, jump), lerp(q[1], B[1] + 92, jump) - 40 * Math.sin(Math.PI * jump)], m = [lerp(e[0], B[0], 0.5) - 10 * jump, lerp(e[1], B[1], 0.5) + 60 * Math.sin(Math.PI * jump)]; front += ropeSvg([B, m, e], "slack", t, { k, w, sway: 0 }); }
+    else { const ey = c.pt([LP.HOLE.r + 20, 0, 0])[1] + 45; back += farRope([B, [B[0] - 45, B[1] + 72], [B[0] - 105, B[1] - 30], [500, 1062], [415, 995], [335, 938], [275, 895], [250, ey - 60]], lerp(0.2, 1, sm((d - 0.17) / 0.35)), w, 0.02 * k, t, ey); }
+  }
+  return { back, line: front, loops: a.front + b.front };
+}
 const papa30raw = (c, u) => {
   const t = T30 + u, s = rawKnee(c, 9, "C"), g = geo(c, "C"), at = s.at;
   s.pose = { ...s.pose, knife: 0 };
@@ -94,9 +132,9 @@ const papa30raw = (c, u) => {
   s.pose.expr = { state: "tender", look: -0.6 * toBoy };
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 1.4));
-  // the right hand: the blade is held up at (690, 1330), laid on the rope at (500, 1190) by 71.25, one pull to the right 71.30-71.42, then it hangs at the rope and opens at 72.2
-  const lay = sm((t - 70.95) / 0.3), pull = sm((t - 71.30) / 0.12), away = sm((t - 71.5) / 0.4);
-  const px = lerp(lerp(690, 500, lay), 560, pull), py = lerp(lerp(1330, 1190, lay), 1200, pull);
+  // the right fist: held up at HELD; 71.07-71.24 (5 f) in an arc under the wrists to the line; two short strokes along the blade 71.30 / 71.40; the line parts at 71.45; then it hangs at his knee and opens at 72.2
+  const lay = sm((t - 71.07) / 0.17), away = sm((t - 71.5) / 0.4), st = stroke(t), arc = (a, m, b) => lerp(lerp(a, m, lay), lerp(m, b, lay), lay);
+  const px = arc(HELD[0], 590, FIST[0]) + BLADE[0] * st, py = arc(HELD[1], 1375, FIST[1]) + BLADE[1] * st;
   const tgt = () => toHH(at, [lerp(px, 760, away), lerp(py, 1300, away)]);
   return { ...s, ...reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: -5, t1: 1e9, ramp: 0.05, step: false, lean: 0, pose: t < KNIFE_DROP ? "hold" : "open", reach: 0.97 }) };
 };
@@ -115,29 +153,63 @@ function shot30(t, x) {
   return scene(x, t, {
     shake: 3 + 4 * sm(u / 2.3),
     boy: who(BOY, (c) => { CUR = c; return boy30(u); }),
-    papa: who(PAPA, (c) => { CUR = c; return papa30(u); }),
+    papa: { ...who(PAPA, (c) => { CUR = c; return papa30(u); }), draw: { farArm: "front" } },
+    rope: (c, A, P) => { const r = rope30(c, t, A, P); return { back: r.back, front: r.loops }; },
     lusca: (c) => ankleArm(c, t, 0.3),
-    extra: (c) => ({ front: knifeSvg(c, t, c.pic.papa) }),
+    extra: (c) => ({ front: rope30(c, t, c.pic.boy, c.pic.papa).line + knifeSvg(c, t, c.pic.papa) }),
   });
 }
 
 // ================================================================================================ shot 31 (73.10-75.70)
-// the boy's fist round Papa's fingers; 73.70 / 74.15 / 74.60 lobes 1, 2, 3 are lifted (6 f each); 75.00 Papa's hands slide out to the right in 5 f, the wrist loop and the long rope end after them (75.05-75.25);
-// the boy's small hand stays, grabs the empty water twice (75.2, 75.45), then hangs open. Peel moves both hands by `slide`: the boy's pieces are counter-translated so only Papa's go.
-const SLIDE = 780;
+// ONE hand drawing for all three hands (hand31): the back of a hand, four fingers + thumb; Papa's = the boy's x 1.33. The boy's fist (LEFT) holds Papa's left fingers; Papa's right hand pinches his fingertips and lifts
+// 73.70 the first, 74.15 the second, 74.60 the third with the little one (6 f each, half curled still). 75.00 Papa's hands slide out to the right in 5 f, loop and rope after them (75.05-75.25). The boy's hand keeps its place and
+// its palm angle: the freed fingers uncurl in one slow move (75.05-75.45), then the empty hand trembles.
+const SLIDE = 780, S31 = 1.08, P31 = S31 * 1.33;
+const FG = [{ x: 222, y: -88, w: 60, L: 172 }, { x: 234, y: -29, w: 62, L: 190 }, { x: 230, y: 30, w: 59, L: 176 }, { x: 214, y: 85, w: 51, L: 138 }], TH = { x: 74, y: -66, w: 62, L: 176 };
+const n1 = (v) => v.toFixed(1), fLen = (g, c) => g.L * (1 - 0.56 * c);   // a curled finger is seen shortened: only its first bone
+const tipOf = (h, i, f = 1) => { const g = FG[i], a = h.fan[i] * Math.PI / 180, l = fLen(g, h.curl[i]) * f, x = (g.x + Math.cos(a) * l) * h.S, y = (g.y + Math.sin(a) * l) * h.S * h.m, r = h.ang * Math.PI / 180; return [h.at[0] + x * Math.cos(r) - y * Math.sin(r), h.at[1] + x * Math.sin(r) + y * Math.cos(r)]; };
+// h = { at (the wrist px), ang (deg, 0 = the fingers point right), m +1 | -1 (thumb on the upper side before turning | mirrored), S, skin, shade, curl [4] 0..1, fan [4] deg, thumb { a deg, l 0..1 } }
+function hand31(h) {
+  const { S, m, skin, shade } = h, ink = LU.INK, p = (x, y) => `${n1(x * S)},${n1(y * S * m)}`;
+  const digit = (g, a, len, crease, nail) => {
+    const w = g.w, r = w / 2, e = len - r * 0.92, rt = `rotate(${n1(a * m)} ${p(g.x, g.y)})`, q = (x, y) => p(g.x + x, g.y + y);
+    let s = `<g transform="${rt}"><path d="M${q(-26, -r)}L${q(e * 0.5, -r * 0.98)}L${q(e, -r * 0.88)}C${q(e + r * 1.12, -r * 0.84)} ${q(e + r * 1.12, r * 0.84)} ${q(e, r * 0.88)}L${q(e * 0.5, r * 0.98)}L${q(-26, r)}Z" fill="${skin}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>`;
+    s += `<path d="M${q(4, r * 0.62)}L${q(e, r * 0.5)}" stroke="${shade}" stroke-width="${n1(w * 0.24 * S)}" stroke-linecap="round" opacity=".55"/>`;
+    for (const u of crease) s += `<path d="M${q(len * u, -r * 0.55)}q${p(6, r * 0.5)} ${p(0, r)}M${q(len * u + 9, -r * 0.4)}q${p(5, r * 0.36)} ${p(0, r * 0.72)}" stroke="${shade}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/>`;
+    if (nail > 0.02) s += `<path d="M${q(len - 34, -r * 0.42)}L${q(len - 15, -r * 0.4)}Q${q(len - 6, 0)} ${q(len - 15, r * 0.4)}L${q(len - 34, r * 0.42)}Q${q(len - 40, 0)} ${q(len - 34, -r * 0.42)}Z" fill="${LU.mix(skin, "#ffe6d8", 0.4)}" stroke="${shade}" stroke-width="2.5" opacity="${n1(nail)}"/>`;
+    return s + "</g>";
+  };
+  const root = (g, a) => `<g transform="rotate(${n1(a * m)} ${p(g.x, g.y)})"><path d="M${p(g.x - 30, g.y)}L${p(g.x + 2, g.y)}" stroke="${skin}" stroke-width="${n1((g.w - 9) * S)}" stroke-linecap="butt"/></g>`;
+  let s = `<g transform="translate(${n1(h.at[0])} ${n1(h.at[1])}) rotate(${n1(h.ang)})">`;
+  for (const i of [3, 2, 1, 0]) s += digit(FG[i], h.fan[i], fLen(FG[i], h.curl[i]), h.curl[i] < 0.6 ? [0.42, 0.72] : [0.62], clamp(1.6 - 3 * h.curl[i]));
+  s += `<path d="M${p(-70, -62)}L${p(0, -64)}C${p(70, -72)} ${p(110, -112)} ${p(170, -119)}C${p(215, -124)} ${p(238, -104)} ${p(242, -62)}C${p(254, -30)} ${p(254, 20)} ${p(246, 54)}C${p(242, 92)} ${p(226, 116)} ${p(188, 114)}C${p(120, 112)} ${p(70, 78)} ${p(0, 66)}L${p(-70, 62)}Z" fill="${skin}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M${p(-60, 48)}L${p(4, 51)}C${p(70, 62)} ${p(120, 95)} ${p(186, 98)}" stroke="${shade}" stroke-width="${n1(17 * S)}" fill="none" stroke-linecap="round" opacity=".5"/>`;
+  for (let i = 0; i < 4; i++) s += root(FG[i], h.fan[i]);
+  for (let i = 0; i < 4; i++) s += `<path d="M${p(FG[i].x - 26, FG[i].y - 15)}q${p(17, 15)} ${p(0, 30)}" stroke="${shade}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/>` + (i < 3 ? `<path d="M${p(FG[i].x + 4, (FG[i].y + FG[i + 1].y) / 2)}l${p(16, 0)}" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>` : "");
+  s += digit(TH, h.thumb.a, TH.L * h.thumb.l, [0.62], 1) + `<g transform="rotate(${n1(h.thumb.a * m)} ${p(TH.x, TH.y)})"><path d="M${p(TH.x - 34, TH.y + 3)}L${p(TH.x + 12, TH.y + 3)}" stroke="${skin}" stroke-width="${n1((TH.w - 6) * S)}" stroke-linecap="round"/></g>`;
+  return s + "</g>";
+}
+const cord31 = (d, w) => `<path d="${d}" stroke="${LU.INK}" stroke-width="${w + 7}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${LU.E.rope}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
 function shot31(t, x) {
-  const u = t - x.t0, st = (a, b) => clamp((t - a) / (b - a));
-  const open = [sm(st(73.70, 73.90)), sm(st(74.15, 74.35)), sm(st(74.60, 74.80))];
-  const grab = (c0) => Math.exp(-(((t - c0) / 0.07) ** 2));   // a dip of the lobes: the hand closes on the water, opens again
-  const dip = clamp(grab(75.2) + grab(75.45));
-  const U = open.map((v, j) => (t > 75.1 ? 1 - 0.9 * dip * (j === 2 ? 1 : 1) : v));
-  const sl = SLIDE * sm(st(75.0, 75.17)), slLoop = SLIDE * sm(st(75.05, 75.25)) * 1.25;
-  const trem = t < 73.55 ? 4 : t < 75.0 ? 1.6 : 0;
-  const svg = peel(t, { boy: BOY, papa: PAPA, u: U, slide: sl, tremble: trem });
-  // top-level pieces: P, loopP, B, loopB, R (each starts with `<g transform="translate(`)
-  const parts = svg.split(/(?=<g transform="translate\()/), tag = (a, dx) => (dx ? `<g transform="translate(${dx.toFixed(1)} 0)">${a}</g>` : a);
-  let out = "";
-  parts.forEach((p, i) => { out += i === 1 ? tag(p, slLoop * 1.0 - sl) : i === 2 || i === 3 ? tag(p, -0.85 * sl) : p; });
+  const st = (a, b) => clamp((t - a) / (b - a)), M = LU.M, ink = LU.INK;
+  const lift = [sm(st(73.70, 73.90)), sm(st(74.15, 74.35)), sm(st(74.60, 74.80)), sm(st(74.66, 74.86))], free = sm(st(75.05, 75.45)), shiver = sm(st(75.42, 75.5));
+  const slide = SLIDE * sm(st(75.0, 75.17)), slLoop = SLIDE * 1.25 * sm(st(75.05, 75.25)), tr = (t < 73.55 ? 4 : t < 75.0 ? 1.6 : 0) * Math.sin(41 * t), shk = 5 * shiver * Math.sin(41 * t), sag = 6 * Math.sin(9 * t);
+  const cB = BOY.colours, cP = PAPA.colours, skB = LU.mix(cB.skin, "#f0b890", 0.3), shB = LU.mix(cB.skinS, "#c98a60", 0.3), skP = LU.mix(cP.skin, "#241410", 0.2), shP = LU.mix(cP.skinS, "#241410", 0.2);
+  const UP = [-40, -23, -7, 9], OPEN = [-25, -9, 5, 19];
+  const boy = { at: [318 - tr + shk, 934], ang: -10, m: 1, S: S31, skin: skB, shade: shB, curl: lift.map((v) => lerp(1, 0.42, v) * (1 - free)), fan: lift.map((v, i) => lerp([-3, 0, 2, 4][i], lerp(UP[i], OPEN[i], free), v) + 2.2 * shiver * Math.sin(47 * t + i * 1.7)), thumb: { a: lerp(lerp(4, -30, lift[0]), -44, free) + 2 * shiver * Math.sin(43 * t), l: 1 } };
+  const left = { at: [1004 + tr + slide, 892], ang: 180, m: -1, S: P31, skin: skP, shade: shP, curl: [0, 0, 0, 0], fan: [-2, 0, 1, 4], thumb: { a: -14, l: 0.95 } };
+  // the right hand: its pinch (thumb + first finger) sits on the fingertip it lifts and travels to the next one in between
+  const hop = [sm(st(73.92, 74.12)), sm(st(74.37, 74.57))], tp = [0, 1, 2].map((i) => tipOf(boy, i, 0.86)), pinch = [0, 1].map((a) => lerp(lerp(tp[0][a], tp[1][a], hop[0]), tp[2][a], hop[1]));
+  const come = 1 - sm(st(73.57, 73.72)), off = 26 * (1 - sm(st(73.60, 73.73))) + 34 * (Math.sin(Math.PI * hop[0]) + Math.sin(Math.PI * hop[1])), ra = 170, rr = ra * Math.PI / 180, PN = [350 * P31, -108 * P31];
+  const wr = [pinch[0] + off - (PN[0] * Math.cos(rr) - PN[1] * Math.sin(rr)) + slide + 320 * come, pinch[1] - off * 0.8 - (PN[0] * Math.sin(rr) + PN[1] * Math.cos(rr)) + 60 * come];
+  const grip = clamp(1 - off / 26), right = { at: wr, ang: ra, m: 1, S: P31, skin: skP, shade: shP, curl: [0.18, 0.8, 0.95, 1], fan: [-3 + 6 * (1 - grip), 2, 4, 6], thumb: { a: -10 - 9 * (1 - grip), l: 1.5 } };
+  const sleeve = (at, ang, S, col, colD) => `<g transform="translate(${n1(at[0])} ${n1(at[1])}) rotate(${n1(ang)})"><path d="M${n1(-60 * S)},${n1(-88 * S)}L${n1(-520 * S)},${n1(-120 * S)}L${n1(-520 * S)},${n1(120 * S)}L${n1(-60 * S)},${n1(88 * S)}Z" fill="${col}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${n1(-62 * S)},${n1(-90 * S)}h${n1(20 * S)}v${n1(180 * S)}h${n1(-20 * S)}Z" fill="${colD}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/></g>`;
+  const lx = 1004 + tr + slLoop, bx = 318 - tr + shk;
+  let out = hand31(left) + sleeve(left.at, 180, P31, M.papaShirt, M.papaShirtD);
+  out += [0, 1].map((i) => cord31(`M${n1(lx - 4 + i * 26)},${n1(794 + sag * 0.2)}q-28,98 0,196`, 15)).join("") + cord31(`M${n1(lx + 14)},986q30,110 50,${n1(220 + sag)}q14,120 70,260`, 16);
+  out += hand31(boy) + sleeve(boy.at, -10, S31, M.boyShirt, M.boyShirtD);
+  out += `<g transform="translate(${n1(bx)} 934) rotate(-10)">${[0, 1].map((i) => cord31(`M${-34 + i * 24},-70q24,70 0,142`, 15)).join("")}</g>` + cord31(`M${n1(bx - 10)},1010q-14,50 -22,${n1(96 + sag)}`, 15) + [0, 1, 2, 3].map((i) => `<path d="M${n1(bx - 37 + i * 4)},${n1(1108 + sag)}l${-12 + i * 8},28" stroke="${i % 2 ? LU.E.rope : LU.E.ropeD}" stroke-width="4" stroke-linecap="round"/>`).join("");
+  out += sleeve(right.at, ra, P31, M.papaShirt, M.papaShirtD) + hand31(right);
   return scene(x, t, { rope: false, shake: t < 73.55 ? 4 : t < 75.0 ? 2 : 0, boy: null, papa: null, extra: { front: out } });
 }
 
