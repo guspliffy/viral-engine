@@ -11,14 +11,14 @@
 //   nightshirtClosed), tearBrow (any value: expr tearful draws the inner brow end up 0.05 on a girlFace brow); pose.expr "smile" (draw.mjs) works on every child.
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
-import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2, headLocal } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, quad, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2, headLocal, tubeShade } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
-const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait", "bobFull"], face: ["freckles", "toothgap", "plaster", "plain"],
-  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl", "blusa"], palette: ["red", "mustard", "teal", "cream", "llano", "redskirt", "palenight"] };
+const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait", "bobFull", "curls"], face: ["freckles", "toothgap", "plaster", "plain"],
+  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl", "blusa", "fisherboy"], palette: ["red", "mustard", "teal", "cream", "llano", "redskirt", "palenight", "fisherboy"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
 // cream = the girl of Hand of Glory (DESIGN 3.1): cream nightshirt + knitted shawl, bare feet in skin, plait hair, hazel iris. The stock brow
@@ -30,7 +30,10 @@ const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d
   llano: { top: "#f1ebdc", topS: "#cfc6b0", skirt: "#6fa39b", skirtS: "#4f807a", dots: "#c98a2b", shoe: "#c98f62", shoeS: "#a9734c", sole: "#a9734c" },
   // Jorogumo girl (11 Dec 2026, K1, DESIGN 3): redskirt = blusa in white (top) + red skirt (hem band = skirtS), neck dots grey-white; palenight = the nightshirt in pale lilac (accent = the neck trim). Both barefoot: shoe = skin (#f2d6bf / #dcb49c). face value `plain` = no freckles, no teeth, no plaster.
   redskirt: { brow: "#3a2f33", top: "#f4efe6", topS: "#d9d2c8", skirt: "#d23a34", skirtS: "#a3262a", dots: "#d9d2c8", skin: "#f2d6bf", skinS: "#dcb49c", shoe: "#f2d6bf", shoeS: "#dcb49c", sole: "#dcb49c" },
-  palenight: { brow: "#3a2f33", top: "#e6e2ee", topS: "#c4c0d6", accent: "#c4c0d6", skin: "#f2d6bf", skinS: "#dcb49c", shoe: "#f2d6bf", shoeS: "#dcb49c", sole: "#dcb49c" } };
+  palenight: { brow: "#3a2f33", top: "#e6e2ee", topS: "#c4c0d6", accent: "#c4c0d6", skin: "#f2d6bf", skinS: "#dcb49c", shoe: "#f2d6bf", shoeS: "#dcb49c", sole: "#dcb49c" },
+  // fisherboy = the boy of The Lusca (21 Dec 2026): loose cream shirt, rust shorts, own deep warm skin + black curls, bare feet (shoe = skin)
+  fisherboy: { top: "#efe6cf", topS: "#cdbf9f", bot: "#b5432e", botS: "#8a3220", skin: "#9a6844", skinS: "#7c5134", nose: "#6e4630", shoe: "#9a6844", shoeS: "#7c5134", sole: "#7c5134",
+    hair: "#1a1420", hairS: "#100c16", sheen: "#3d3350", mouth: "#5a2030", blush: "#c2553f", ankle: "#7c5134", toeLine: "#6e4630" } };
 
 const faceSpec = (id) => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW: id?.palette === "redskirt" || id?.palette === "palenight" ? 0.02 : 0.04, mouthW: 0.022, earFrom: Math.sin(20 * D2R), ...(id?.palette === "cream" ? { iris: "#6a4a2a" } : {}) });
 
@@ -136,6 +139,10 @@ function hair(F, c, ctx) {
     const p = plaitShape(F, c, ctx); if (p.front) out.front += p.s; else out.back += p.s;
     if (!F.back) out.front += strands(F, c);
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
+  } else if (v === "curls") {   // The Lusca boy (21 Dec 2026): one scalloped cap (11 lobes), 6 inner curl arcs, both ears partly free, every yaw incl. back
+    const wob = (F2, tA, tF) => { const ny = nyOf(F2), a = lerp(tA[0], tF[0], 0.5); return [[lerp(tA[0], tF[0], 0.08), -0.4 + ny], [lerp(tA[0], tF[0], 0.27), -0.45 + ny], [a, -0.41 + ny], [lerp(tA[0], tF[0], 0.73), -0.45 + ny], [lerp(tA[0], tF[0], 0.92), -0.4 + ny]]; };
+    out.cap = scallopCap(F, capLocal(F, { vol: 1.08, side: -0.14, nape: 0.12, backY: 0.0, fringe: wob, temple: -0.3 + nyOf(F) }), { lobes: 11, amp: 0.07, seed: 3 });
+    if (k >= 40) out.front += curlArcs(F, c, 1.08);
   } else {
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
     for (const X of [-0.47, 0.47]) { const b = braid(F, c, X, -0.2); if (b.depth > 0.05) out.front += b.s; else out.back += b.s; }
@@ -179,11 +186,15 @@ function face(F, c, fb, ctx) {
 // flame dots on the iris, default 1), tear (seconds since the tear began: bead grows 10 f, rolls 0.22 hh in 18 f, fades 6 f), t (seconds: the lid
 // jitter and the shawl fringe jitter of `tremble`), wing +-1 (the settle side of the fakeSleep tilt). pose() below maps each to a stock state
 // (fakeSleep / slit / tremble = closed eyes, wide = fear, shout = scream) and keeps the name in expr.gs; girlFace() draws the rest.
+const NEW_GS = { held: { state: "fear" }, wonder: { state: "lookUp", talk: 0.16, up: 0.7 }, look: { state: "calm" } };
 const GS = { fakeSleep: { state: "calm", blink: 1 }, slit: { state: "calm", blink: 1 }, tremble: { state: "calm", blink: 1 }, wide: { state: "fear" }, shout: { state: "scream" } };
 function pose(p0) {
   const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, m = GS[st];
   if (st === "joy" || st === "press") return { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: st === "joy" ? "smile" : "calm", [st]: 1 } };   // Black-Eyed K1: no gs, so the girl's own open eyes are drawn (fine + plain)
-  if (!m) return p0;
+  if (!m) {   // The Lusca (21 Dec 2026): held (wide eyes, closed small mouth), wonder (looks up, mouth a little open), look (calm eyes, e.look / e.up free)
+    const nm = NEW_GS[st]; if (!nm) return p0;
+    return { ...p0, expr: { ...nm, ...(typeof ex === "object" ? ex : {}), state: nm.state, gs: st } };
+  }
   const o = typeof ex === "object" ? ex : {}, h = p0.head ?? {};
   const head = st === "fakeSleep" ? { ...h, nod: h.nod ?? 10, tilt: h.tilt ?? 8 * (o.wing ?? 1) } : h;   // fakeSleep: nod +10, tilt 8 to the settle wing
   return { ...p0, head, expr: { ...o, ...m, gs: st } };
@@ -321,7 +332,7 @@ function feet(ctx, cY, sY) {
   if (P.foot * k < 120 || cY < -0.3) return s;
   const parts = ["L", "R"].map((S) => R.parts.find((p) => p.name === "foot" + S));
   const box = (p) => { const xs = p.outline.map((q) => q[0]), ys = p.outline.map((q) => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
-  const cx = (Pp.ankleL[0] + Pp.ankleR[0]) / 2, col = "#c28a70", w = Math.max(1.5, 0.014 * k), ln = (pts, o = {}) => line(pts, col, w, o), iw = Math.max(1.5, 0.02 * k);
+  const cx = (Pp.ankleL[0] + Pp.ankleR[0]) / 2, col = c.toeLine ?? "#c28a70", w = Math.max(1.5, 0.014 * k), ln = (pts, o = {}) => line(pts, col, w, o), iw = Math.max(1.5, 0.02 * k);
   const arcPath = (pts) => `<path d="${smoothD(pts, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${n(iw)}" stroke-linecap="round"/>`;
   ["L", "R"].forEach((S, i) => {
     const part = parts[i], other = parts[1 - i]; if (!part) return;
@@ -351,7 +362,7 @@ function feet(ctx, cY, sY) {
       s += `<path d="M${n(at(0.065, -0.05)[0])},${n(at(0.065, -0.05)[1])} L${n(at(0.058, -0.025)[0])},${n(at(0.058, -0.025)[1])}" stroke="${c.skinS}" stroke-width="${n(Math.max(1.2, 0.012 * k))}" stroke-linecap="round"/>`;
       for (const a2 of [0.045, 0.075, 0.105]) s += ln([at(a2, 0.0), at(a2 - 0.006, 0.022)]);   // 3 toe splits: short ticks across the toe end, below the big-toe lobe
     }
-    const ab = [an[0] + (front ? -(sgn(cx - an[0]) || 1) * 0.06 * k : -0.02 * k), an[1] - 0.025 * k]; s += `<ellipse cx="${n(ab[0])}" cy="${n(ab[1])}" rx="${n(0.026 * k)}" ry="${n(0.02 * k)}" fill="#e2b89c"/>`;
+    const ab = [an[0] + (front ? -(sgn(cx - an[0]) || 1) * 0.06 * k : -0.02 * k), an[1] - 0.025 * k]; s += `<ellipse cx="${n(ab[0])}" cy="${n(ab[1])}" rx="${n(0.026 * k)}" ry="${n(0.02 * k)}" fill="${c.ankle ?? "#e2b89c"}"/>`;
   });
   return s;
 }
@@ -403,7 +414,41 @@ function shawlCaps(ctx, g, cY, sY) {
   return s;
 }
 
+// ---- fisherboy (The Lusca boy, 21 Dec 2026): loose cream shirt open at the neck (skin V, two collar flaps, no buttons), elbow sleeves (soft, ending at the elbow),
+// hem 0.25 below the hip joints; rust shorts to the knee (pelvis block + two tubes, hem band 0.07 in botS); bare shins + bare feet (feet(): toes from k 176).
+// Colour key wet (string 0..1, set by drawLayered when pose.wet > 0): the shorts hem and the shirt hem cling (narrower 8 %, a darker band 0.10), 2 cling folds.
+function fisherboy(ctx) {
+  const { R, k, P, B, c } = ctx, L = B.L, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), iw = lineW(k), wet = clamp(Number(c.wet ?? 0)), lw = P.legW * k;
+  const W = (d, rows) => { for (let i = 1; i < rows.length; i++) if (d <= rows[i][0]) { const u = (d - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]); return B.wid(lerp(rows[i - 1][1], rows[i][1], u), lerp(rows[i - 1][2], rows[i][2], u)); } return B.wid(rows.at(-1)[1], rows.at(-1)[2]); };
+  let skirt = feet(ctx, cY, sY), top = "";
+  // shorts: pelvis block under the shirt, then one tube per leg from the hip to 0.10 of the shin past the knee
+  const hpL = P2(R.P.hipL), hpR = P2(R.P.hipR), x0 = Math.min(hpL[0], hpR[0]) - 0.66 * lw, x1 = Math.max(hpL[0], hpR[0]) + 0.66 * lw, y0 = Math.min(hpL[1], hpR[1]) - 0.12 * k, y1 = Math.max(hpL[1], hpR[1]) + 0.22 * k;
+  const list = [{ axis: [[(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]], widths: [x1 - x0, (x1 - x0) * 0.98], fill: c.bot, shade: c.botS }];
+  const legsOrder = R.parts.filter((q) => q.name.startsWith("leg")).map((q) => q.side);
+  const hem = [];
+  for (const S of legsOrder) {
+    const hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), e = lerp2(kn, an, 0.1), m = lerp2(hp, kn, 0.55), cl = 1 - 0.08 * wet;
+    list.push({ axis: [hp, m, e], widths: [lw * 1.5, lw * 1.36, lw * 1.28 * cl], fill: c.bot, shade: c.botS, to: e });
+    const u = [e[0] - m[0], e[1] - m[1]], ul = Math.hypot(u[0], u[1]) || 1, bs = [e[0] - u[0] / ul * (0.07 + 0.03 * wet) * k, e[1] - u[1] / ul * (0.07 + 0.03 * wet) * k];
+    hem.push({ axis: [bs, e], widths: [lw * 1.29 * cl, lw * 1.28 * cl], fill: c.botS, shade: null, from: bs, to: e });
+  }
+  skirt += clothTubes(list, k) + clothTubes(hem, k);
+  // the shirt: loose, hem 0.25 below the hip joints, a little wider than the blusa
+  const f0 = 1 - 0.04 * wet, rows = [[-0.06, 0.16, 0.14], [0.06, 0.42, 0.27], [0.16, 0.53, 0.31], [0.5, 0.54 * f0, 0.31], [1.0, 0.54 * f0, 0.32], [L + 0.25, 0.6 * (1 - 0.1 * wet), 0.35]];
+  top += poly(B.rows(rows, 0.045), c.top, c.topS, k, { tension: 0.22, band: 0.3 });
+  if (wet > 0.05) top += `<path d="${smoothD([B.at(L + 0.14, -W(L + 0.14, rows)), B.at(L + 0.14, W(L + 0.14, rows)), B.at(L + 0.25, W(L + 0.25, rows)), B.at(L + 0.25, -W(L + 0.25, rows))], true, 0.1)}" fill="${c.topS}" opacity="${n(0.7 * wet)}"/>`;
+  const nw = B.wid(0.19, 0.16);
+  if (cY > 0.2) {   // open neck: a skin V (0.34 deep), the shirt edges as lines, two collar flaps
+    const a = B.at(-0.03, sY * 0.12 - nw * cY), b = B.at(-0.03, sY * 0.12 + nw * cY), m = B.at(0.38, sY * 0.28);
+    top += `<path d="${smoothD([a, b, m], true, 0.12)}" fill="${c.skin}"/>` + line([a, m, b], INK, Math.max(1.5, 0.026 * k), { smooth: false }) + line([lerp2(a, m, 0.1), lerp2(a, m, 0.9)], c.topS, iw);
+    if (k >= 50) for (const sd of [-1, 1]) { const q0 = sd < 0 ? a : b, q1 = B.at(0.06, sY * 0.2 + sd * nw * 1.2 * cY), q2 = lerp2(m, q0, 0.32); top += poly([q0, q1, q2], c.top, c.topS, k, { tension: 0.1, w: Math.max(1.2, 0.02 * k) }); }
+    if (k >= 70) top += line([lerp2(m, B.at(L * 0.6, sY * 0.3), 0.15), B.at(L * 0.6, sY * 0.3)], c.topS, iw);
+  } else top += line([B.at(-0.02, -nw), B.at(0.05, 0), B.at(-0.02, nw)], c.topS, iw * 1.3, { smooth: true });
+  if (k >= 70) top += line([B.at(0.8, -W(0.8, rows) * 0.6), B.at(1.0, -W(0.8, rows) * 0.2), B.at(L + 0.05, -W(0.8, rows) * 0.3)], c.topS, iw, { smooth: true });
+  return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt, capsFar: "", capsMid: "", over: "" };
+}
 function outfit(ctx) {
+  if (ctx.id.garment === "fisherboy") return fisherboy(ctx);
   const { R, k, P, B, c, id } = ctx, g = id.garment, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), L = B.L;
   if (g === "zigzagJumper") return zigzagOutfit(ctx);   // Black-Eyed K1 (block at the end of the file)
   if (g === "dinoSuit") return dinoOutfit(ctx);
@@ -478,6 +523,92 @@ function outfit(ctx) {
   return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt, capsFar: "", capsMid: "", over };
 }
 
+
+// ================================================================ The Lusca people (21 Dec 2026, B4): helpers shared with man.mjs
+// scallopCap(F, cap, { lobes, amp, seed }): a capLocal() cap whose OUTER arc (front / 3/4 / profile: its first 15 points) or whole outline (back view)
+// is rebuilt as `lobes` rounded scallops with cusps between, each lobe amp x (0.8..1.2 seeded) hh out along the radius from the head centre. The
+// hairline (the rest of the points) is untouched. Deterministic (hash).
+export function scallopCap(F, cap, o) {
+  const lob = o.lobes, amp = o.amp, seed = o.seed ?? 0, per = o.per ?? 8, back = F.back, arcN = back ? cap.length : 15;
+  const src = back ? [...cap, cap[0]] : cap.slice(0, arcN), tail = back ? [] : cap.slice(arcN), cum = [0];
+  for (let i = 1; i < src.length; i++) cum.push(cum[i - 1] + Math.hypot(src[i][0] - src[i - 1][0], src[i][1] - src[i - 1][1]));
+  const total = cum.at(-1) || 1, S = lob * per, out = [];
+  for (let i = 0; i < (back ? S : S + 1); i++) {
+    const u = i / S, d = u * total; let j = 1; while (j < src.length - 1 && cum[j] < d) j++;
+    const t = (d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), p = [lerp(src[j - 1][0], src[j][0], t), lerp(src[j - 1][1], src[j][1], t)];
+    const li = Math.min(lob - 1, Math.floor(u * lob)), ph = u * lob - li, off = amp * (0.8 + 0.4 * hash(li + seed)) * Math.pow(Math.max(0, Math.sin(Math.PI * ph)), 0.55), r = Math.hypot(p[0], p[1]) || 1;
+    out.push([p[0] + (p[0] / r) * off, p[1] + (p[1] / r) * off]);
+  }
+  return back ? out : out.concat(tail);
+}
+// curlArcs(F, c, vol): 6 open C-shaped curl strokes on the hair dome, placed by (longitude, latitude) so they turn with the head; a stroke shows while
+// its longitude faces the camera (cos > 0.2) and is foreshortened by that cos. Colour c.sheen.
+const CURLS = [[-45, 64, 40], [20, 72, 200], [75, 56, 310], [135, 46, 120], [200, 58, 20], [-105, 44, 260]];
+export function curlArcs(F, c, vol = 1.08) {
+  let s = "";
+  for (const [lon, lat, a0] of CURLS) {
+    const L = (lon + F.yaw) * D2R, cz = Math.cos(L); if (cz < 0.2) continue;
+    const la = lat * D2R, X = F.rx * vol * Math.cos(la) * Math.sin(L), Y = -1.05 * F.ry * vol * Math.sin(la) + 0.05, r = 0.062, pts = [];
+    for (let i = 0; i <= 6; i++) { const a = (a0 + i * 42) * D2R; pts.push(F.p(X + r * Math.cos(a) * (0.35 + 0.65 * cz), Y + r * Math.sin(a))); }
+    s += line(pts, c.sheen, Math.max(1.5, 0.026 * F.k), { smooth: true });
+  }
+  return s;
+}
+// brow fix for the stock face (a face slot draws it after faceSvg): the stock brows are painted out in skin (+2 px) and redrawn raised by `lift` hh, the
+// inner end `inUp` more, the outer end `out` lower, same x span and x clamp as faceSvg. o = { lift, inUp, out }.
+export function browFix(F, c, fb, ctx, o) {
+  const k = F.k, sp = ctx.sp, e = ctx.e, f = F.f, as = F.as, fx = fb.fx, ey = fb.ey, w0 = sp.eye[0], bw = Math.max(1.5, (sp.browW ?? 0.04) * k);
+  let s = "";
+  for (const side of [-1, 1]) {
+    const Bq = clamp((0.90 - as) / 0.30), w = w0 * (1 - 0.15 * as - 0.45 * as * (side === f ? Bq : 1 - Bq));
+    if (side !== f && Math.abs(F.yaw) > 65) continue;
+    const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), in0 = e.fear ? 0.05 : e.tearful ? 0.05 : (sp.browIn ?? 0);
+    const bx0 = fx(side * 0.18) - side * 0.1 * (w / w0); let bx1 = fx(side * 0.18) + side * 0.1 * (w / w0);
+    if (side === f && as >= 0.02) { const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02; bx1 = f * Math.min(f * bx1, xLim); if (Math.abs(bx1 - bx0) < 0.04) continue; }
+    const d = (lift, inUp, out) => { const b0 = F.p(bx0, by - inUp - lift), b1 = F.p(bx1, by - lift + out), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2 - lift + out / 2); return `M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}`; };
+    s += `<path d="${d(0, in0, 0)}" fill="none" stroke="${c.skin}" stroke-width="${n(bw + 2.5)}" stroke-linecap="round"/><path d="${d(o.lift ?? 0, o.inUp ?? 0, o.out ?? 0)}" fill="none" stroke="${c.brow ?? c.hair}" stroke-width="${n(bw)}" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+// mouth fix: the stock mouth is painted out in skin, then `kind` is drawn: "held" = a short flat closed line (breath held), "tender" = a small closed smile
+// with the corners up a little (Papa's tender look, a small sad smile). Skin cover = an ellipse 0.1 x 0.08 hh round the mouth centre.
+export function mouthFix(F, c, fb, kind) {
+  const k = F.k, as = F.as, mc = fb.mouth, w = (kind === "held" ? 0.05 : 0.058) * (1 - 0.35 * as) * k, lw = Math.max(1.5, 0.022 * k);
+  let s = ellipse([mc[0], mc[1] + 0.005 * k], 0.1 * k * (1 - 0.3 * as), 0.085 * k, c.skin);
+  s += kind === "held" ? quad([mc[0] - w, mc[1]], [mc[0], mc[1] + 0.006 * k], [mc[0] + w, mc[1]], c.mouth, lw)
+    : quad([mc[0] - w, mc[1] - 0.014 * k], [mc[0], mc[1] + 0.036 * k], [mc[0] + w, mc[1] - 0.014 * k], c.mouth, lw);
+  return s;
+}
+// the face slot of the Lusca people: the gs states held / wonder / tender (pose hook above and in man.mjs) add brows and mouth to the stock face
+export function exprFix(F, c, fb, ctx) {
+  const ex = ctx.pose.expr, gs = typeof ex === "object" && ex ? ex.gs : null;
+  if (!gs || F.back) return "";
+  if (gs === "held") return browFix(F, c, fb, ctx, { lift: 0.03, inUp: 0.02 }) + (ctx.id.face === "beard" ? "" : mouthFix(F, c, fb, "held"));   // a beard draws its own mouth (man.mjs mouthSvg)
+  if (gs === "wonder") return browFix(F, c, fb, ctx, { lift: 0.05, inUp: 0.015 });
+  if (gs === "tender") return browFix(F, c, fb, ctx, { lift: -0.005, inUp: 0.06, out: 0.02 });
+  return "";
+}
+// shorts / trousers worn over bare legs (The Lusca): ink first, then fills with the stock tube shade. list = [{ axis, widths, fill, shade, from, to }] (screen px).
+// from / to (points on the axis, optional): the tube is cut flat across its axis there (a hem, a cuff edge) instead of the round tube end; the cut gets an ink line.
+export function clothTubes(list, k) {
+  let s = "", ink = "", fill = "";
+  const cut = (t) => {
+    if (!t.from && !t.to) return [(x) => x, (x) => x, ""];
+    const a = t.axis, u0 = a.at(-1)[0] - a[0][0], u1 = a.at(-1)[1] - a[0][1], ul = Math.hypot(u0, u1) || 1, u = [u0 / ul, u1 / ul], v = [-u[1], u[0]], B = 4 * Math.max(...t.widths) + 4 * k, id = uid("ct");
+    const p0 = t.from ?? [a[0][0] - u[0] * 20 * k, a[0][1] - u[1] * 20 * k], p1 = t.to ?? [a.at(-1)[0] + u[0] * 20 * k, a.at(-1)[1] + u[1] * 20 * k];
+    const q = [[p0[0] + v[0] * B, p0[1] + v[1] * B], [p1[0] + v[0] * B, p1[1] + v[1] * B], [p1[0] - v[0] * B, p1[1] - v[1] * B], [p0[0] - v[0] * B, p0[1] - v[1] * B]];
+    const wE = t.widths.at(-1), edge = (p) => `<path d="M${n(p[0] + v[0] * wE * 0.5)},${n(p[1] + v[1] * wE * 0.5)} L${n(p[0] - v[0] * wE * 0.5)},${n(p[1] - v[1] * wE * 0.5)}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linecap="butt"/>`;
+    return [(x) => `<g clip-path="url(#${id})">${x}</g>`, (x) => x, `<clipPath id="${id}"><path d="${pathD(q)}"/></clipPath>`, (t.to ? edge(t.to) : "") + (t.from ? edge(t.from) : "")];
+  };
+  for (const t of list) {
+    const [wrap, , defs, edges] = cut(t), od = smoothD(tubeOutline(t.axis, t.widths), true, 0.2);
+    ink += defs + wrap(`<path d="${od}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`) + (edges ?? "");
+    fill += wrap(`<path d="${od}" fill="${t.fill}"/>` + (t.shade ? tubeShade(t.axis, t.widths, t.shade) : ""));
+  }
+  return ink + fill;
+}
+
+const face2 = (F, c, fb, ctx) => face(F, c, fb, ctx) + exprFix(F, c, fb, ctx);
 
 // ================================================================================================================================
 // Black-Eyed Children (K1, 21 Dec 2026): JUNE (11) and SAM (6). Every value below is appended to a slot list (older children draw as before).
@@ -795,4 +926,4 @@ function dinoOutfit(ctx) {
   return { legs: "trousers", legFill: "top", legShade: "topS", boots: 0.24, ticks: true, sleeve: { fill: "top", shade: "topS", soft: true, deco: suitSleeve }, top, skirt: "", capsFar: "", capsMid: "", over: "", legDeco: suitLegs };
 }
 
-export default { prop, heads, slots, colours, palettes, faceSpec: faceSpecBek, hair, face, outfit, pose };
+export default { prop, heads, slots, colours, palettes, faceSpec: faceSpecBek, hair, face: face2, outfit, pose };
