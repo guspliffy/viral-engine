@@ -16,3 +16,5 @@ intended S10d HAND_EDGE luz.R first frame of the slide, she comes from the right
 intended S09b LEG_POP owl.L the claw is torn off the roof
 intended S11 LEG_POP owl.L she falls into the yard in 7 frames
 intended S11 LEG_POP owl.R she falls into the yard in 7 frames
+intended S10d WRIST_BEND luz.L last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes
+intended S10d WRIST_BEND luz.R last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes

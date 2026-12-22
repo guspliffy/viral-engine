@@ -6,6 +6,7 @@
 //   PEOPLE     { pose, dx, dy (px off the place in LP), k, st: {...}, head: {...} }: st / head = objects, or FUNCTIONS of the board time q (Luz: hair, plait and hem then trail her by themselves; ALWAYS use functions when she moves)
 //   front(st)  FRONT, key-I4:  11, 12a, 12c, 15c
 //      owl     { any field of owlCoat's st: fall settle bumpL bumpR openL openR k ..., dx, dy, head: { any field of owlHead } } | null          default bumps: LEFT breathes babyBreath(t), RIGHT never
+//      STAND   { owl, luz, gma } = the places of 11, 12a, 12c (key-I4: she narrow and high, hem y 1220, long legs; people small and low): spread them into owl / luz / gma. Without them: the old places of LP (15c)
 //      gma     { pose "rope", st, head } | null      her cord with twelve knots is in her fists (st: pull 0..1, shake 0..1)
 //      luz     { pose "backSmall", st, head, hold: (L) => svg between her front and her hands (15c: Nico, L = her at-points) , blanket: { ... PR.blanket trail } | false } | null      default: from behind, the empty blanket trails from her hand at screen left. 15c: blanket: false (it lies on the ground: ground: [x, y])
 //      ground  [x, y] | null      the blanket lies there          mid(Y) svg after her, before the people          over(Y) svg after the people
@@ -58,17 +59,19 @@ export function dustRing(x, y, u, w = 420, a = 0.7) {
 }
 
 // ---------------------------------------------------------------- FRONT (key-I4)
+// 11, 12a, 12c: as the key: she is tall and narrow (hem about y 1200, legs free below it), the people small and low, nothing before either lump. 15c brings its own places.
+export const STAND = { owl: { k: 312, dy: -88, legs: 1.45 }, luz: { k: 86, dy: 94 }, gma: { k: 84, dx: -88, dy: 104 } };
 export function front(st = {}) {
   const t = st.t ?? 0, Y = YD.yard("FRONT", t, { gust: 0, ...st.yard }), O = st.owl === null ? null : { ...st.owl }, h = V.FRONT.heads;
   let s = Y.back;
   if (O) {
     const { head, dx = 0, dy = 0, ...r } = O, f = r.fall ?? 1;
     const o = owlCoat({ ...h.owl, t, rim: { side: 1, col: E.moonRim, a: 0.9 }, ...r, x: h.owl.x + dx, y: h.owl.y + dy, bumpL: { breath: babyBreath(t), ...r.bumpL }, bumpR: { breath: 0, ...r.bumpR } }, { smile: 0, ...head });
-    s += YD.castShadow({ x: 570, y: V.FRONT.owlFeet + 6, rx: lerp(150, 330, f), ry: 46, len: 260 }, "FRONT", { a: 0.6 * f }) + o.back + o.front;
+    s += YD.castShadow({ x: 570, y: r.legs ? h.owl.y + dy + (1.08 + 1.525 * r.legs) * (r.k ?? h.owl.k) + 34 : V.FRONT.owlFeet + 6, rx: lerp(150, 330, f), ry: 46, len: 260 }, "FRONT", { a: 0.6 * f }) + o.back + o.front;
   }
   if (st.mid) s += st.mid(Y);
   if (st.ground) s += PR.blanket({ mode: "ground", x: st.ground[0], y: st.ground[1], w: st.groundW ?? 230, t }).svg;
-  if (st.gma !== null) { const G = { pose: "rope", ...st.gma }, x = h.gma.x + (G.dx ?? 0); const g = gmaIn("FRONT", G, t); s += YD.castShadow({ x: x + 20, y: h.gma.y + (G.dy ?? 0) + 5.5 * h.gma.k, rx: 120, len: 150 }, "FRONT") + g.svg; }
+  if (st.gma !== null) { const G = { pose: "rope", ...st.gma }, x = h.gma.x + (G.dx ?? 0); const g = gmaIn("FRONT", G, t); s += YD.castShadow({ x: x + 20, y: h.gma.y + (G.dy ?? 0) + 5.5 * (G.k ?? h.gma.k), rx: 0.94 * (G.k ?? h.gma.k), len: 1.17 * (G.k ?? h.gma.k) }, "FRONT") + g.svg; }
   if (st.luz !== null) {
     const L0 = { pose: "backSmall", ...st.luz }, L = luzIn("FRONT", L0, t), k = L0.k ?? h.luz.k, bl = L0.blanket === false ? "" : PR.blanket({ mode: "trail", x: L.at.handL[0], y: L.at.handL[1], w: 0.95 * k, h: 2.75 * k, dir: 0.25, t, ...L0.blanket }).svg;
     s += YD.castShadow({ x: h.luz.x + (L0.dx ?? 0), y: h.luz.y + (L0.dy ?? 0) + 5.0 * k, rx: 0.75 * k, len: 1.2 * k }, "FRONT") + L.back + L.front + (L0.hold ? L0.hold(L) : "") + bl + L.hands;
@@ -79,7 +82,7 @@ export function front(st = {}) {
 // ---------------------------------------------------------------- KNOT (Grandma waist up)
 export function knot(st = {}) {
   const t = st.t ?? 0, Y = YD.yard("KNOT", t, { gust: 0, ...st.yard }), g0 = { pose: "rope", ...st.gma }, base = fn(g0.st), g = gmaIn("KNOT", { ...g0, st: (q) => ({ ...(g0.pose === "rope" ? { view: "front" } : {}), ...base(q) }) }, t);
-  const wg = st.wing ? coat({ x: 1080 - st.wing + 660, y: 900, k: 640, t, bumpL: { breath: babyBreath(t) } }).front : "";
+  const wg = st.wing ? coat({ x: 1080 - st.wing + 552, y: 900, k: 640, t, bumpL: { breath: babyBreath(t) } }).front : "";
   return cam(st, Y.back + Y.mid + wg + g.back + g.front + (st.between ? st.between(g) : "") + g.hands + (st.extra ? st.extra(Y, g) : "") + Y.front + Y.light);
 }
 
@@ -148,9 +151,9 @@ const SHOT = {
     return fly("FLY1", { t, shake: knock(t, j, 7, 0.3), cam: { z: 1.02 + 0.09 * eio(q / D), at: [540, 800] }, yard: { gust: 0.2 + 0.4 * hit },
       owl: { drop: 170, ...flap(q + 0.25, 0.55), dx: lerp(46, -34, q / D), dy: lerp(-26, 10, eio(q / D)), jerk: h, lean: lerp(0.25, -0.2, q / D), wind: 0.9, head: { smile: 0.8 * (1 - mv(t, j, 0.1)), cry: 0.85 * mv(t, j, 0.09) * (1 - 0.75 * mv(t, j + 0.42, 0.3)), look: [0, 0.9 * mv(t, j + 0.05, 0.1)], pitch: 14 * mv(t, j + 0.3, 0.14) } } }); },
   // "seven": low, straight at us, through the line
-  "10b": (t, x) => { const j = x.cues.knots[1][0] + 0.12, D = x.t1 - x.t0, q = t - x.t0, tr = j + 0.06, hit = t >= j ? Math.exp(-(t - j) * 3) : 0, g = (q / D) ** 1.5;
+  "10b": (t, x) => { const j = x.cues.knots[1][0] + 0.12, D = x.t1 - x.t0, q = t - x.t0, tr = j + 0.06, hit = t >= j ? Math.exp(-(t - j) * 3) : 0, g = (q / D) ** 1.5, throwH = keys(t, [[j + 0.04, -4], [j + 0.17, 34], [j + 0.36, 24], [x.t1, 27]]);   // furious, the tall black mouth from the first frame; the rope throws her head aside
     return fly("FLY2", { t, shake: add2(knock(t, j, 8, 0.3), knock(t, tr + 0.12, 10, 0.35)), cam: { z: 1.02 + 0.05 * g, at: [560, 900] }, yard: { gust: 0.3 + 0.7 * mv(t, j, 0.2), sheetTear: lin(t, tr, 0.5) },
-      owl: { ...flap(q + 0.1, 1.05), k: V.FLY2.heads.owl.k * lerp(0.74, 1.16, g), dy: lerp(-120, 20, g), jerk: lin(t, j, 0.4), sheet: lin(t, tr + 0.14, 0.17), wind: 1, head: { smile: 1 - 0.6 * mv(t, j, 0.1) * (1 - mv(t, j + 0.5, 0.25)), cry: 0.6 * mv(t, j, 0.08) * (1 - mv(t, j + 0.35, 0.25)), pitch: 8 * mv(t, j + 0.25, 0.15) } } }); },
+      owl: { ...flap(q + 0.1, 1.05), k: V.FLY2.heads.owl.k * lerp(0.74, 1.16, g), dy: lerp(-120, 20, g), jerk: lin(t, j, 0.4), sheet: lin(t, tr + 0.14, 0.17), wind: 1, head: { smile: 0, bristle: 0.35 + 0.65 * mv(t, j, 0.08), cry: lerp(0.62, 1, mv(t, j, 0.09)) - 0.12 * mv(t, j + 0.5, 0.3), roll: throwH, yaw: -throwH * 0.75, pitch: lerp(6, -10, mv(t, j + 0.04, 0.1)), look: [0.5 * mv(t, j + 0.05, 0.08), 0.5] } } }); },
   // "eleven": the wings tear open, a white bundle falls to us, Luz throws herself under it
   "10c": (t, x) => { const j = x.cues.knots[2][0] + 0.12, b0 = x.cues.bundle - 0.1, q = t - x.t0, hit = t >= j ? Math.exp(-(t - j) * 2.6) : 0, u = clamp((t - b0) / (x.t1 - b0)), f = u ** 1.7, run0 = b0 - 0.1, k0 = V.FLY3.heads.luz.k;
     const bun = (o) => { if (t < b0) return ""; const p = o.at.spill, X = lerp(p[0] + 40, 640, u), Yy = lerp(p[1], 1235, f); return bundle(X, Yy, lerp(66, 168, f), -64 + 96 * eio(u) + 12 * Math.sin(u * 11), t); }, LX = (p) => keys(p, [[run0, 420], [x.t1 - 0.4, 240], [x.t1, 210]]), LY = (p) => keys(p, [[run0, 560], [run0 + 0.35, 200], [x.t1 - 0.4, 60], [x.t1, -10]]);
@@ -169,24 +172,24 @@ const SHOT = {
   // twelve: she comes down like a coat that falls. Nobody breathes
   "11": (t, x) => { const a = x.t0, land = a + 7 * fr, C = x.cues, F0 = x.LINE.L10.voEnd, turn = back(t, F0 - 0.06, 0.16, 0.06);
     return front({ t, cam: { z: lerp(1.0, 1.035, eio((t - a) / (x.t1 - a))), at: [570, 1250] }, yard: { gust: 0.9 * mv(t, a, 0.15) * (1 - mv(t, land + 0.15, 0.9)) + 0.05 },
-      owl: { fall: lin(t, a, 7 * fr), settle: lin(t, land, 10 * fr), bumpL: { stir: lin(t, C.stare + 0.05, 0.95) }, bumpR: { stir: lin(t, C.stare + 0.4, 0.85) }, head: headF11(t, x, turn) },
-      mid: () => dustRing(570, 1580, lin(t, land - 0.02, 0.9), 560, 0.85),
-      gma: { st: () => ({ pull: keys(t, [[a, 0.5], [land, 1], [land + 0.5, 0.75], [C.stare, 0.6]]), shake: 0.5 * Math.exp(-Math.max(0, t - land) * 1.6) + 0.12, swing: -0.8 * Math.exp(-Math.max(0, t - land) * 2) * Math.cos((t - land) * 9) }), head: (p) => ({ expr: "strain", talk: x.talk("L10", p), pitch: -12 - 3 * x.talk("L10", p) }) },
-      luz: { st: (p) => ({ leanAdd: 6 * back(p, land + 0.02, 0.35, 0.1) * (1 - mv(p, land + 0.6, 0.8)), sway: 1.2 * Math.exp(-Math.max(0, p - land) * 1.5) }), head: (p) => ({ yaw: 180 - 14 * mv(p, F0 - 1.0, 0.2) * (1 - mv(p, F0 + 0.02, 0.2)) + drift(p, 2), pitch: -9 }), blanket: { dir: 0.25 + 0.9 * Math.exp(-Math.max(0, t - land) * 2.2) } },
-      over: () => strayFeathers(t, { at: land - 0.05, n: 5, box: [850, 40, 1040, 560], size: 120, fall: 190, seed: 31, wind: -0.1 }) }); },
+      owl: { ...STAND.owl, fall: lin(t, a, 7 * fr), settle: lin(t, land, 10 * fr), bumpL: { stir: lin(t, C.stare + 0.05, 0.95) }, bumpR: { stir: lin(t, C.stare + 0.4, 0.85) }, head: headF11(t, x, turn) },
+      mid: () => dustRing(570, 1540, lin(t, land - 0.02, 0.9), 560, 0.85),
+      gma: { ...STAND.gma, st: () => ({ pull: keys(t, [[a, 0.5], [land, 1], [land + 0.5, 0.75], [C.stare, 0.6]]), shake: 0.5 * Math.exp(-Math.max(0, t - land) * 1.6) + 0.12, swing: -0.8 * Math.exp(-Math.max(0, t - land) * 2) * Math.cos((t - land) * 9) }), head: (p) => ({ expr: "strain", talk: x.talk("L10", p), pitch: -12 - 3 * x.talk("L10", p) }) },
+      luz: { ...STAND.luz, st: (p) => ({ leanAdd: 6 * back(p, land + 0.02, 0.35, 0.1) * (1 - mv(p, land + 0.6, 0.8)), sway: 1.2 * Math.exp(-Math.max(0, p - land) * 1.5) }), head: (p) => ({ yaw: 180 - 14 * mv(p, F0 - 1.0, 0.2) * (1 - mv(p, F0 + 0.02, 0.2)) + drift(p, 2), pitch: -9 }), blanket: { dir: 0.25 + 0.9 * Math.exp(-Math.max(0, t - land) * 2.2) } },
+      over: () => strayFeathers(t, { at: land - 0.05, n: 5, box: [1000, -120, 1070, 420], size: 110, fall: 190, seed: 31, wind: 0.04 }) }); },
   // the choice: his (screen left), yours (screen right)
-  "12a": (t, x) => { const C = x.cues, sn = back(t, x.word("L11", 4) - 0.14, 0.15, 0.06), swell = (at) => 0.3 * back(t, at - 0.02, 0.3, 0.25) * (1 - 0.55 * mv(t, at + 0.45, 0.5)), sm = mv(t, C.yours - 0.06, 0.22), step = mv(t, C.his + 0.35, 0.55), talk = x.talk("L11", t);
+  "12a": (t, x) => { const C = x.cues, sn = back(t, x.word("L11", 4) - 0.14, 0.15, 0.06), swell = (at) => 0.2 * back(t, at - 0.02, 0.3, 0.25) * (1 - 0.55 * mv(t, at + 0.45, 0.5)), sm = mv(t, C.yours - 0.06, 0.22), step = mv(t, C.his + 0.35, 0.55), talk = x.talk("L11", t);
     return front({ t, cam: { z: lerp(1.035, 1.075, eio((t - x.t0) / (x.t1 - x.t0))), at: [570, 1250] }, yard: { gust: 0.05 },
-      owl: { bumpL: { size: 1 + swell(C.his), stir: lin(t, C.his - 0.05, 0.9) }, bumpR: { size: 1 + swell(C.yours), stir: lin(t, C.yours - 0.05, 0.9) }, head: { ...HEAD_AT.gma, smile: lerp(0.12, 1, sm), talk: 0.7 * talk, yaw: lerp(HEAD_AT.gma.yaw, 0, sn), pitch: lerp(HEAD_AT.gma.pitch, 15, sn), look: [lerp(HEAD_AT.gma.look[0], 0, sn), 0.9], tip: lerp(HEAD_AT.gma.tip, 0, sn) + 10 * back(t, C.yours - 0.02, 0.15, 0.1) } },
-      gma: { st: () => ({ pull: 0.6 + 0.2 * mv(t, C.yours, 0.2), shake: 0.12 + 0.2 * mv(t, C.yours, 0.2) }), head: (p) => ({ expr: { from: "strain", to: "afraid", u: mv(p, C.yours, 0.3) }, pitch: -12, yaw: 78 }) },
-      luz: { st: (p) => ({ step: mv(p, C.his + 0.35, 0.55) }), head: (p) => ({ yaw: keys(p, [[x.t0, 180], [C.his - 0.05, 180], [C.his + 0.22, 205], [C.yours - 0.03, 200], [C.yours + 0.2, 153]]) + drift(p, 1.5), pitch: -7 }), blanket: { dir: 0.25 + 0.5 * step * (1 - step) * 4 } } }); },
+      owl: { ...STAND.owl, bumpL: { size: 1 + swell(C.his), stir: lin(t, C.his - 0.05, 0.9) }, bumpR: { size: 1 + swell(C.yours), stir: lin(t, C.yours - 0.05, 0.9) }, head: { ...HEAD_AT.gma, smile: lerp(0.12, 1, sm), talk: 0.7 * talk, yaw: lerp(HEAD_AT.gma.yaw, 0, sn), pitch: lerp(HEAD_AT.gma.pitch, 15, sn), look: [lerp(HEAD_AT.gma.look[0], 0, sn), 0.9], tip: lerp(HEAD_AT.gma.tip, 0, sn) + 10 * back(t, C.yours - 0.02, 0.15, 0.1) } },
+      gma: { ...STAND.gma, st: () => ({ pull: 0.6 + 0.2 * mv(t, C.yours, 0.2), shake: 0.12 + 0.2 * mv(t, C.yours, 0.2) }), head: (p) => ({ expr: { from: "strain", to: "afraid", u: mv(p, C.yours, 0.3) }, pitch: -12, yaw: 78 }) },
+      luz: { ...STAND.luz, st: (p) => ({ step: mv(p, C.his + 0.35, 0.55) }), head: (p) => ({ yaw: keys(p, [[x.t0, 180], [C.his - 0.05, 180], [C.his + 0.22, 205], [C.yours - 0.03, 200], [C.yours + 0.2, 153]]) + drift(p, 1.5), pitch: -7 }), blanket: { dir: 0.25 + 0.5 * step * (1 - step) * 4 } } }); },
   // the cord hums toward her; Grandma is afraid for the first time
   "12b": (t, x) => { const both = x.word("L12", 8), tug = back(t, both - 1.05, 0.22, 0.2), slip = mv(t, both, 0.13), hum = 0.55 + 0.35 * mv(t, both - 1.05, 0.1), q = t - x.t0;
     return knot({ t, shake: knock(t, both, 5, 0.25), cam: { z: 1.02 + 0.06 * eio(q / (x.t1 - x.t0)), at: [600, 1000] }, yard: { gust: 0.25 + 0.2 * tug }, wing: 250,
       gma: { st: () => ({ x: V.KNOT.heads.gma.x - 90 + 74 * tug + 26 * slip, to: [1240, 1130 + 5 * Math.sin(t * 60)], shake: hum + 0.35 * Math.exp(-Math.max(0, t - both) * 6) * (t > both ? 1 : 0), slip, lean: -5 + 4.5 * tug + 4 * slip + drift(t, 0.6, 1, 0.5), twist: 0.3 + 0.3 * tug, swing: -0.8 * Math.exp(-Math.max(0, t - both + 1.05) * 3) * tug }),
         head: (p) => ({ expr: "afraid", talk: x.talk("L12", p), yaw: keys(p, [[x.t0, 40], [x.t0 + 1.0, 36], [x.t0 + 1.25, 8], [both - 0.9, 6], [both - 0.7, 34], [both, 30], [both + 0.16, 14]]) + drift(p, 1.5), pitch: keys(p, [[x.t0, -5], [both, -3], [both + 0.16, 13]]), roll: drift(p, 1.5, 3), look: keys(p, [[x.t0, [0.9, -0.3]], [x.t0 + 0.95, [0.9, -0.3]], [x.t0 + 1.07, [0, 0.1]], [both - 1.05, [0, 0.1]], [both - 0.95, [0.9, -0.2]], [both, [0.9, -0.2]], [both + 0.08, [0.1, 1]]]), blink: p > both - 1.1 ? 0 : blinkAt(p, 8) }) } }); },
   // which wing? Both alike. One of them breathes
-  "12c": (t, x) => front({ t, cam: { z: 1.3 + 0.03 * (t - x.t0) / 1.3, at: [568, 1230] }, yard: { gust: 0 }, owl: { bumpL: { size: 1.12 }, bumpR: { size: 1.12 }, head: { yaw: 0, pitch: 15, look: [0, 0.9], smile: 1, tip: 10 } }, gma: null, luz: { st: () => ({ step: 1 }), head: (p) => ({ pitch: -4, yaw: 180 + keys(p, [[x.t0 + 0.2, -16], [x.t0 + 0.55, 16], [x.t0 + 0.95, 16], [x.t0 + 1.2, -10]]) }) } }),
+  "12c": (t, x) => front({ t, cam: { z: 1.45 + 0.03 * (t - x.t0) / 1.3, at: [637, 870] }, yard: { gust: 0 }, owl: { ...STAND.owl, bumpL: { size: 1.06 }, bumpR: { size: 1.06 }, head: { yaw: 0, pitch: 15, look: [0, 0.9], smile: 1, tip: 10 } }, gma: null, luz: { ...STAND.luz, st: () => ({ step: 1 }), head: (p) => ({ pitch: -4, yaw: 180 + keys(p, [[x.t0 + 0.2, -16], [x.t0 + 0.55, 16], [x.t0 + 0.95, 16], [x.t0 + 1.2, -10]]) }) } }),
 };
 // 11's last head = 12a's first
 const HEAD_AT = { gma: { yaw: -30, pitch: 13, look: [-0.75, 0.75], tip: 0, smile: 0.12 } };
