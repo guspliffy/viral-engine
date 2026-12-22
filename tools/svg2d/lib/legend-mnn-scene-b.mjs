@@ -51,12 +51,14 @@ function S18(t, x) {
   const pr = tip > .55 ? PR.pour({ from: [T[0] + 6, T[1] + 30], ground: ring[1] - 50, u: seg(t, t1 - .05, t1 + 1.6, "l") * .8, t, w: 40, vx: -20 }) : "", over = [[-62, 0, 1], [-16, .16, .8], [30, .3, .62]].map(([d, w, q]) => spill(ring[0] + d, ring[1] - 26 + 12 * q, ft[1] + 6, clamp((t - t1 - .1 - w) / .42), 12 * q + 3, t, d)).join("");
   const pool = blob(840, 1440, 300, 84, M.groundL, .85) + blob(850, 1434, 210, 52, mix(M.groundL, "#fff0c0", .5), .8), lamp = PR.oilLamp({ x: 690, y: 1424, h: 150, t });
   // the pair: he from behind, both arms round her; her wings stand up behind the two and come round at both sides
-  const v = 1.5 * sw, b = mateoBody("standBack", { head: [190, 740], k: 306, t, lean: .8 * sw, near: { pose: "flat", grip: [548, 1172], top: true }, far: { hide: true } });
+  const pair = dark(() => {   // the two stand out of the lamp: the mother is the brightest thing
+  const b = mateoBody("standBack", { head: [190, 740], k: 306, t, lean: .8 * sw, near: { pose: "flat", grip: [548, 1172], top: true }, far: { hide: true } });
   const mh = mateoHead({ ...b.at.headAt, yaw: 80, pitch: 9, roll: 7 + sw, expr: "shut", wet: true, t, light: 1 });
   const TT = tala({ pose: "hug", x: 404, y: 900, k: 298, t, head: { yaw: -58, roll: -20 + 1.2 * sw, pitch: 8, expr: "closed", hair: { front: 0 } }, arms: { near: { to: [150, 1000], pose: "flat" }, far: { to: [140, 1170], pose: "flat" } }, wings: false });
   const w = (o) => wing({ k: 298, t, state: "spread", ...o }), wL = w({ root: [430, 960], wrist: [64 - 4 * sw, 480], side: -1, far: true, len: .95, attach: [420, 1300] }), wR = w({ root: [530, 960], wrist: [560 + 4 * sw, 570], side: 1, len: .72, attach: [560, 1260], spread: .1, hang: .3, fold: .6 });
   const other = grip("flat", [640, 1010], { k: 306, ang: 200, side: -1, who: "mateo", fdir: 200 });
-  const pair = G(`translate(6 160) scale(.87) ${rotAbout(.7 * sw, 250, 2000)}`, wL.svg, wR.svg, b.back, b.front, mh.back, mh.front, TT.back, TT.front, other.svg, TT.hands, b.hands);
+  return G(`translate(6 160) scale(.87) ${rotAbout(.7 * sw, 250, 2000)}`, wL.svg, wR.svg, b.back, b.front, mh.back, mh.front, TT.back, TT.front, other.svg, TT.hands, b.hands);
+  }, M.skyA, .24);
   return stage("HUG", { t, set: [1.32, -6, -462], cam: [1.02 + .08 * seg(u, 0, 1), [860, 1240], [0, 70]], shadows: [{ x: 900, y: 1450, w: 260, len: 160, kind: "kneel" }] },
     [pool, lamp.svg, L.svg, h.back, n.back, n.front, h.front, pr, over, sack, n.handsUnder, n.hands, pair]);
 }
