@@ -13,5 +13,15 @@ const S = {
     for (const p of Object.keys(POSES.tom)) cell("t " + p, (x, y) => tomHand(p, { x: x + 40, y: y + 120, k: 210, ang: -8, clay: p === "rest" ? 1 : 0 }));
     page(1200, Math.ceil(i / 6) * 200, s);
   },
+  // coverMouth beside the sheet panel (3/4) and the key-I1 crop (side), on a plain stand-in face
+  mouth() {
+    const img = (f, x, y, w, h) => `<image href="data:image/jpeg;base64,${fs.readFileSync(f).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}"/>`, sk = `fill="${M.skin}" stroke="${E.ink}" stroke-width="8" stroke-linejoin="round"`;
+    // side: key-I1 crop 180,760 720x540, shown at 0.8
+    const side = (lift, id) => { const h = cover("rose", { mouth: [250, 262], ear: [150, 95], k: 455, fdir: -82, lift, slide: 0 });
+      return `<svg x="${id * 590}" y="450" width="580" height="435" viewBox="0 0 720 540"><rect width="720" height="540" fill="${M.grassD}"/><path d="M100-20L420-20Q400 60 372 140L352 250Q300 254 286 262Q296 300 262 330Q190 330 150 270Q110 220 108 120Z" ${sk}/><path d="M112 118Q96 30 150 5Q190 10 190 50Q186 100 160 120" ${sk}/><path d="M290 80Q340 110 400 98M290 110Q320 160 345 150" fill="none" stroke="${E.ink}" stroke-width="9"/>${h.shadow}${h.svg}</svg>`; };
+    const tq = (() => { const h = cover("rose", { mouth: [430, 285], ear: [705, 330], k: 600, fdir: 42, rim: E.moonRim });
+      return `<svg x="590" y="0" width="580" height="440" viewBox="0 0 800 510"><rect width="800" height="510" fill="${M.grassD}"/><path d="M330-10Q300 180 350 300Q400 470 520 470Q640 440 660 300L670-10Z" ${sk}/><path d="M650 290Q720 200 740 290Q730 380 660 390" ${sk}/><circle cx="405" cy="140" r="38" fill="#fff" stroke="${E.ink}" stroke-width="7"/><circle cx="560" cy="170" r="45" fill="#fff" stroke="${E.ink}" stroke-width="7"/>${h.shadow}${h.svg}</svg>`; })();
+    page(1180, 1340, img("out/ug/h1/r-mouth.jpg", 0, 0, 580, 440) + tq + img("out/ug/h1/r-i1.jpg", 0, 450, 580, 435) + side([0, 0, 0, 0], 1) + [[0, 0, 0.6, 0], [0.4, 1, 1, 0.3]].map((l, i) => side(l, i).replace('y="450"', 'y="895"')).join(""));
+  },
 };
 S[what]();
