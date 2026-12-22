@@ -1,4 +1,3 @@
-intended S16 ARM_RATIO mina.R only the forearm is out of the quilt, the rest lies under it
 intended S16 ARM_SHORT mina.R only the forearm is out of the quilt, the rest lies under it
 intended S16 ELBOW_UP mina.R she lies down, the arm goes up over the bed's edge and falls to the sack
 intended S16 HAND_SIZE mina.R tug pose: curled fingers round the string
