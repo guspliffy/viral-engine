@@ -10,7 +10,7 @@
 //   drool    0..1 (only with hunger > .3).  tears 0..1 = the way down the cheek.  veins 0..1 (default .6 + hunger)
 //   lump     is drawn by the body (st.lump), it lies under the skin of the neck
 //   light    1 | -1 = the side the light comes from (default 1 = screen right), the other half of the face lies in shadow.  under: 0..1 lamp from below (default .6)
-//   hair     { len 1 (strings about 2.2 hh), mass 1 (0 = no hair behind the neck), front 1 (0 = no strings in front of the shoulders), wind: -1..1 }     past: (t) => ({ x, y }) = the head's own path; the hair trails it 5-8 f
+//   hair     { strings: 0 = no single strings behind (27, a clean profile), len 1 (strings about 2.2 hh), mass 1 (0 = no hair behind the neck), front 1 (0 = no strings in front of the shoulders), wind: -1..1 }     past: (t) => ({ x, y }) = the head's own path; the hair trails it 5-8 f
 //   wreath   true (false = none).   rim { side: -1 | 1, col, a }.   at = { crown, chin (moves with the jaw), mouth, eyeL, eyeR (screen left / right), ear, neckTop, nape, throat }
 // Cost at k 440: 40-55 KB. Pure function of its numbers.
 import * as MN from "../../legend-mnn-look.mjs";
@@ -88,7 +88,7 @@ function string(r, len, k, seed, w, L, col = M.thair, lean = 0) {
 function backHair(G, o, L, cap) {
   const { k, s, P } = G, h = o.hair ?? {}, mass = h.mass ?? 1, len = h.len ?? 1; let b = ""; if (mass <= 0) return b;
   const l = P(cap[9], -.1), r = P(cap[5], -.1), lo = Math.min(l[0], r[0]), hi = Math.max(l[0], r[0]), ty = (l[1] + r[1]) / 2, w = hi - lo, D1 = 1.02 * mass * Math.min(1, len * 1.2), N = 9, B = [];
-  const strN = 11; for (let i = 0; i < strN; i++) { const u = (i + .5 * hash(i, 3)) / (strN - .5); b += string([lerp(lo + .04 * k, hi - .04 * k, u), ty + .35 * k], (1.15 + .95 * hash(i, 8)) * len, k, i + 2, .034 + .022 * hash(i, 5), L, i % 3 ? M.thairS : M.thair); }
+  const strN = h.strings === 0 ? 0 : 11; for (let i = 0; i < strN; i++) { const u = (i + .5 * hash(i, 3)) / (strN - .5); b += string([lerp(lo + .04 * k, hi - .04 * k, u), ty + .35 * k], (1.15 + .95 * hash(i, 8)) * len, k, i + 2, .034 + .022 * hash(i, 5), L, i % 3 ? M.thairS : M.thair); }
   for (let i = 0; i <= N; i++) { const u = i / N, c = i % 2, y = (c ? .8 + .5 * hash(i, 21) : .5 + .34 * hash(i, 22)) * D1, m = L[c ? 2 : 1], q = .7; B.push([lerp(hi - .02 * k, lo + .02 * k, u) + m[0] * (c ? .7 : .6) + (u - .5) * -.06 * k, ty + (y + .1) * k + m[1] * q]); }
   const top = P(cap[0], -.1), pts = [[lo, ty], [lerp(lo, top[0], .5), lerp(ty, top[1], .7)], [lerp(hi, top[0], .5), lerp(ty, top[1], .7)], [hi, ty], [hi + .015 * k + L[1][0] * .3, ty + .42 * D1 * k], ...B, [lo - .015 * k + L[1][0] * .3, ty + .42 * D1 * k]];
   const d = curve(pts, B.map((_, i) => i + 5)), id = uid("b"); let sh = "";

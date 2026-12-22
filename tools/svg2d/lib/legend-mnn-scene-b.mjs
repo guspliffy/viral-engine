@@ -95,16 +95,18 @@ function S19(t, x) {
   return frame("FLOAT", { t, cam: [1 + .04 * x.u, [600, 1000]], shadows: [{ x: 690, y: 1815, w: 200, len: 200, kind: "legs" }] }, [L, her(T), h.back, b.back, b.front, h.front, T.hands]);
 }
 
-// white smoke that is pressed out of the ring: thin streamers, narrow at the ring, long, thrown outwards and up, fraying at the end. st = [[x offset, reach out px, rise px, width], ..]; a 0..1 how far they are out
+// white smoke that is pressed out of the ring: thin streamers, a jet at the ring that widens and frays as the wind throws it outwards and up. st = [[x offset, reach out px, rise px, width], ..]; a 0..1 how far they are out
 function streams(X, Y, st, a, t, seed = 1) {
-  if (a <= .01) return ""; const dk = mix(M.smoke, M.ashD, .38), hi = mix(M.smoke, "#ffffff", .55); let A = "", B = "", C = "";
+  if (a <= .01) return ""; const dk = mix(M.smoke, M.ashD, .3), hi = mix(M.smoke, "#ffffff", .6); let A = "", B = "", C = "";
   st.forEach(([d, out, rise, w], i) => {
-    const N = 16, ph = i * 1.9 + seed, len = a * (.86 + .14 * Math.sin(t * 5 + ph)), up = [], dn = [], hu = [], hd = [];
-    for (let j = 0; j <= N; j++) { const v = j / N, q = v * len, wv = Math.sin(q * 7 - t * 11 + ph) * (4 + 30 * q * q), px = X + d + out * (1 - (1 - q) ** 1.7), py = Y - rise * q ** 1.6 + wv, ww = w * (.22 + 1.1 * Math.sin(Math.PI * Math.min(1, v * .62 + .06)) ** 1.3) * (1 - v ** 3) * (1 + .2 * Math.sin(v * 15 - t * 13 + ph)); up.push([px, py - ww]); dn.push([px, py + ww]); hu.push([px, py - ww * .72]); hd.push([px, py + ww * .1]); }
-    A += MN.smoothPath([...up, ...dn.reverse()], true); B += MN.smoothPath([...hu, ...hd.reverse()], true);
-    for (let j = 0; j < 7; j++) { const q = (MN.hash(j * 3.3 + ph) + t * 1.5) % 1, v = len * (.55 + .62 * q), px = X + d + out * (1 - (1 - Math.min(1.1, v)) * Math.abs(1 - Math.min(1.1, v)) ** .7), py = Y - rise * v ** 1.6 + (MN.hash(j * 7.1 + ph) - .5) * 70 * v - 16, r = w * .36 * Math.sin(Math.PI * q) * (.5 + MN.hash(j + ph)); if (r > 1.5) C += MN.smoothPath([[px - r * 2, py + r * .5], [px - r * .3, py - r * .7], [px + r * 2, py - r * .4], [px + r * .4, py + r * .7]], true); }
+    const ph = i * 1.9 + seed, len = a * (.92 + .08 * Math.sin(t * 5 + ph)), N = 13;
+    const at = (q) => [X + d + out * (.75 * q + .25 * Math.sin(q * 1.57)), Y - rise * q ** 1.7 + Math.sin(q * 6 - t * 9 + ph) * 22 * q * q], W = (q) => w * (.2 + 2.5 * q ** 1.4) * (1 - clamp((q / len - .66) / .34) ** 1.5);
+    // the core: a tapered jet; on it little billows that run outwards, bigger and looser at the end
+    const up = [], dn = []; for (let j = 0; j <= N; j++) { const q = j / N * len, p = at(q), h = W(q); up.push([p[0], p[1] - h * .72]); dn.push([p[0], p[1] + h * .72]); } A += MN.smoothPath([...up, ...dn.reverse()], true);
+    const nb = Math.round(clamp(Math.hypot(out, rise) / w / .95, 12, 30)); for (let j = 0; j < nb; j++) { const q = (((j + .7 * MN.hash(j * 2.3 + ph)) / nb + t * 1.15 + ph * .13) % 1) * len, p = at(q), r = W(q) * (.72 + .5 * MN.hash(j * 5.7 + ph)), oy = (MN.hash(j * 9.1 + ph) - .5) * W(q) * 1.3; if (r < 2) continue; const vy = rise * 1.7 * q ** .7, hz = Math.abs(out) / (Math.abs(out) + vy + 1), fx = .62 + .68 * hz, fy = 2.1 - 1.3 * hz, b = (cx, cy, rx, ry) => MN.smoothPath(Array.from({ length: 8 }, (_, z) => { const g = -z / 8 * 6.2832, m = 1 + .1 * Math.sin(z * 2.6 + j + t * 2); return [cx + Math.cos(g) * rx * m, cy + Math.sin(g) * ry * m]; }), true); A += b(p[0], p[1] + oy, r * fx, r * fy); B += b(p[0] - Math.sign(out || 1) * r * .2, p[1] + oy - r * .2, r * fx * .62, r * fy * .56); }
+    for (let j = 0; j < 5; j++) { const q = (MN.hash(j * 3.3 + ph) + t * 1.3) % 1, p = at(len * (.85 + .4 * q)), r = w * .5 * Math.sin(Math.PI * q) * (.5 + MN.hash(j + ph)); if (r > 1.5) C += MN.smoothPath([[p[0] - r * 2, p[1] + r * .5], [p[0] - r * .3, p[1] - r * .7], [p[0] + r * 2, p[1] - r * .4], [p[0] + r * .4, p[1] + r * .7]], true); }
   });
-  return `<g opacity=".95"><path d="${A}" fill="${M.smoke}" stroke="${dk}" stroke-width="5" stroke-linejoin="round"/><path d="${B}" fill="${hi}"/><path d="${C}" fill="${M.smoke}"/></g>`;
+  return `<g opacity=".93"><path d="${A}" fill="${M.smoke}" stroke="${dk}" stroke-width="7" stroke-linejoin="round"/><path d="${A}" fill="${M.smoke}"/><path d="${B}" fill="${hi}"/><path d="${C}" fill="${M.smoke}"/></g>`;
 }
 // ---------------------------------------------------------------- 20: the ring, his face, and the one second she stands whole
 const CUT20 = (x) => [x.word("L18", 0) - .1, x.cues.smoke - .13];
@@ -126,10 +128,10 @@ function S20(t, x) {
   const L = legs({ kind: "tala", ring: L0, foot: [540, 1745], k, t, state: "stand", smokeRim: 0, sway: .4 * Math.sin(t * 40) * on * (1 - lo), petals: { salt: 1, clench: pain, shrivel: .6 * pain, open: .3 * (1 - dn) } });
   const T = tala({ pose: "stand", x: hx, y: hy, k, t, loose: 0, petalsTorn: on, head: { yaw: 6 * Math.sin(t * 9) * on, pitch: -4 - 14 * pain, roll: 5 * Math.sin(t * 7) * pain, expr: blend("happy", "scream", pain), hunger: pain * (.86 + .1 * Math.sin(t * 23)), look: [0, -.6 * pain], tears: .7 }, arms: { L: { to: arm(-1), pose: "open" }, R: { to: arm(1), pose: "open" } }, wings: { state: "spread", flap: .3 + .7 * Math.max(pull, lo > 0 ? 1 : 0), len: .9, L: { wrist: [540 - F.near(250, 470, pain), hy - F.near(100, 90, pain) - 60 * lo + 120 * pull * (1 - lo)] }, R: { wrist: [540 + F.near(250, 470, pain), hy - F.near(100, 90, pain) - 60 * lo + 120 * pull * (1 - lo)] } } });
   const ha = seg(t, hit - .02, hit + .3, "o"), RY = L0[1] - 8, smB = on ? PR.smoke({ x: 540, y: L0[1] - 10, w: 480, h: 620, a: ha, t: t + 1, seed: 8, wind: 40 }) : "";
-  const thr = (d) => [[d * 120, d * 420, 150, 17], [d * 96, d * 330, 330, 15], [d * 60, d * 210, 470, 13], [d * 128, d * 330, 30, 12]], sm = on ? streams(540, RY, [...thr(-1), ...thr(1)], ha, t, 2) + streams(540, RY + 34, [[-70, -120, 26, 10], [-10, -90, 34, 9], [40, 130, 30, 10]], ha, t + 2, 5) : "";
+  const thr = (d) => [[d * 126, d * 440, 210, 24], [d * 84, d * 340, 430, 20], [d * 132, d * 300, 40, 17]], sm = on ? streams(540, RY, [...thr(-1), ...thr(1)], ha, t, 2) + streams(540, RY + 36, [[-70, -130, 20, 11], [-10, 90, 24, 10], [40, 140, 22, 11]], ha, t + 2, 5) : "";
   // torn off, it goes after her in strands
-  const sm2 = lo > 0 ? streams(hx, L0[1] + 10, [[-90, -40, 620, 16], [-30, 26, 760, 18], [40, -30, 700, 17], [95, 50, 580, 14]], Math.min(1, .2 + 1.1 * lo), t + 3, 5) : "";
-  return frame("FLOAT", { t, cam: [1 + .05 * seg(t, hit, c.loose), [540, 900], [jx * 1.2, jy * 1.2]], shadows: [{ x: 540, y: 1750, w: 250, len: 260, kind: "person" }] }, [L.back, smB, sm2, her(T), L.front, sm, T.hands]);
+  const gapY = -up, sm2 = lo > 0 ? streams(hx, L0[1] + 10, [[-120, -70, gapY + 420, 15], [130, 60, gapY + 360, 14]], Math.min(1, .3 + 1.4 * lo), t + 3, 5) : "", sm3 = lo > .02 ? streams(hx, L0[1] + 6, [[-64, 14, gapY + 40, 13], [6, -12, gapY + 70, 15], [70, -10, gapY + 30, 12]], 1, t + 4, 9) : "";
+  return frame("FLOAT", { t, cam: [1 + .05 * seg(t, hit, c.loose), [540, 900], [jx * 1.2, jy * 1.2]], shadows: [{ x: 540, y: 1750, w: 250, len: 260, kind: "person" }] }, [L.back, smB, sm2, her(T), L.front, sm3, sm, T.hands]);
 }
 
 YD.SET.ASH = { ...YD.SET.ASH, broom: null };   // it stood exactly behind the ash
@@ -205,12 +207,12 @@ function heartWing(d, op, t, C) {
 }
 function S27(t, x) {
   const s = t - x.t0, u = seg(s, .4, .95), br = wave(s, 3.2), C = mix("#1b1238", M.skyA, .12), gap = 1 - u, op = seg(s, -.5, 2.1), K = 410, pale = mix(M.moonDisc, "#ffffff", .55);
-  const hm = [362 - 40 * gap, 850 + 5 * br], ht = [722 + 40 * gap, 826 + 5 * br], egg = seg(s, 1.05, 2.15, "l");
+  const hm = [377 - 55 * gap, 850 + 5 * br], ht = [707 + 55 * gap, 826 + 5 * br], egg = seg(s, 1.05, 2.15, "l");
   const [her1, him1, hh] = dark(() => {
     const b = mateoBody("side", { head: hm, k: K, t, lean: 3 * u, near: { pose: "flat", grip: [790, 1420], mix: .6 + .4 * u }, far: { hide: true } }), h = mateoHead({ ...b.at.headAt, yaw: 88, pitch: -5 * u, roll: 5 * u, expr: "kiss", t });
-    const T = tala({ pose: "side", x: ht[0], y: ht[1], k: K, t, lean: -3 * u, head: { yaw: -88, pitch: 4 * u, roll: -6 * u, expr: "closed", hair: { wind: .8 + .2 * Math.sin(s * 2), len: .8, front: 0, mass: .5 } }, arms: { near: { to: [300, 1300], pose: "flat" }, far: { none: true } }, wings: false });
+    const T = tala({ pose: "side", x: ht[0], y: ht[1], k: K, t, lean: -3 * u, head: { yaw: -88, pitch: 4 * u, roll: -6 * u, expr: "closed", hair: { wind: .8 + .2 * Math.sin(s * 2), len: .8, front: 0, mass: .42, strings: 0 } }, arms: { near: { to: [300, 1300], pose: "flat" }, far: { none: true } }, wings: false });
     // the lump: up her throat, over, down his: a swelling of the neck's own edge
-    const nk = b.at.neck, jw = h.at.chin, e = kf(egg, [[0, [ht[0] - 96, ht[1] + 330]], [.42, [ht[0] - 112, ht[1] + 215], "l"], [.58, [jw[0] - 40, jw[1] + 40], "l"], [1, [nk[0] + 60, nk[1] + 30], "l"]]), z = egg > 0 && egg < 1 ? Math.min(1, Math.sin(Math.PI * egg) * 2.2) : 0, side = egg < .5 ? -1 : 1, bump = z > 0 ? blob(e[0], e[1], 40 * z, 54 * z, M.skin, 1) : "";
+    const e = egg < .5 ? kf(egg, [[0, [822, 1108]], [.36, [706, 1082], "l"], [.5, [640, 1048], "l"]]) : kf(egg, [[.5, [462, 1040]], [.58, [464, 1068], "l"], [.8, [496, 1160], "l"], [1, [530, 1290], "l"]]), z = egg > 0 && egg < 1 ? Math.min(1, egg * 7, (1 - egg) * 6, Math.abs(egg - .5) * 11) : 0, side = egg < .5 ? -1 : 1, bump = z > 0 ? G(`translate(${e[0]} ${e[1]}) rotate(${side < 0 ? 82 : -20})`, blob(0, 0, 40 * z, 60 * z, M.skin, 1)) : "";
     return [her(T) + (side < 0 ? bump : ""), h.back + b.back + b.front + (side > 0 ? bump : "") + h.front, T.hands + b.hands];
   }, C, .9);
   return frame("KISS", { t, cam: [1 + .07 * x.u, [540, 900]] }, [heartWing(-1, op, t, C), heartWing(1, op, t, C), rimmed(her1, -1, C, pale), rimmed(him1, 1, C, pale), hh]);
@@ -235,11 +237,12 @@ function S28(t, x) {
 
 // ---------------------------------------------------------------- 29, 30: two of them, one pair of legs (key-I7)
 // st: a, b = how far she / he is pushed down (px), pa, pb = her / his near hand presses on the other's shoulder (0..1), hd = { a, b } head overrides, foot = the rub 0..1
+const LOVE30 = { name: "love", open: .62, low: .16, ms: 1.7, bi: .078, bo: -.034, arc: .8 };
 function pairW(t, st) {
   const v = MP.VIEWS.WIDE, { tala: A, mateo: B } = v.heads, ba = beatAt(t), bb = beatAt(t + .37), ay = A.y + 26 + (st.a ?? 0) - 9 * ba, by = B.y + 26 + (st.b ?? 0) - 9 * bb, J = [v.hands[0], v.hands[1] + 26 + ((st.a ?? 0) + (st.b ?? 0)) / 2 - 4.5 * (ba + bb)], pa = st.pa ?? 0, pb = st.pb ?? 0, ru = st.foot ?? 0;
   const L = legs({ kind: "mateo", ring: v.legs.ring, foot: v.legs.foot, k: v.legs.k, wear: true, t, petals: { open: .12 + .1 * wave(t, 2.3), search: .5 }, ...(ru ? { near: { x: 470 + 38 * Math.sin(ru * Math.PI) + 14 * Math.sin(ru * 9.4) * Math.sin(ru * Math.PI), y: 1735, lift: 40 * Math.sin(ru * Math.PI), heel: 10 * Math.sin(ru * Math.PI) } } : {}) });
   const shB = [B.x + 62, by + 1.02 * B.k], shA = [A.x - 104, ay + .74 * A.k];
-  const T = tala({ pose: "pair", x: A.x, y: ay, k: A.k, t, lean: 5 * pa, head: { yaw: 52, roll: 8, pitch: 6, expr: "love", look: [.8, .1], blink: blinkAt(t, 3), ...(st.ha ?? {}) }, arms: { near: { to: F.near(J, shB, pa), pose: "held", toPose: "flat", u: pa }, far: { to: [J[0] + 8, J[1] - 26], pose: "held" } }, wings: { state: "spread", flap: .55, near: { wrist: [250, 116] }, far: { wrist: [345, 96] } } });
+  const T = tala({ pose: "pair", x: A.x, y: ay, k: A.k, t, lean: 5 * pa, head: { yaw: 52, roll: 8, pitch: 6, expr: LOVE30, look: [.8, .1], blink: blinkAt(t, 3), ...(st.ha ?? {}) }, arms: { near: { to: F.near(J, shB, pa), pose: "held", toPose: "flat", u: pa }, far: { to: [J[0] + 8, J[1] - 26], pose: "held" } }, wings: { state: "spread", flap: .55, near: { wrist: [250, 116] }, far: { wrist: [345, 96] } } });
   const m = mateoHalf({ x: B.x, y: by, k: B.k, flip: true, t, lean: 5 * pb, head: { expr: "love", look: [-.8, -.1], blink: blinkAt(t, 7), ...(st.hb ?? {}) }, near: { pose: "clasp", to2: "push", u: pb, grip: F.near([J[0] + 6, J[1] + 6], shA, pb) }, far: { pose: "clasp", grip: [J[0] + 10, J[1] - 20] }, wings: { flap: .55, t: t + .37 }, wingNear: { wrist: [880, 121] }, wingFar: { wrist: [790, 101], rot: 0 } });
   return { L, layers: [L.svg, m.back, her(T), m.front, T.hands, m.hands] };
 }
@@ -253,7 +256,7 @@ function S30(t, x) {
   const pa = Math.max(F.pulse(s, 0, .3, .3) * 1, 0) + 0, on = (p, q, e) => seg(s, p, p + .18) * (1 - seg(s, q, q + e)), PA = Math.max((s < .6 ? seg(s, .06, .34) : on(0, .6, .18)), on(1.08, 1.45, .14)), PB = Math.max(on(.55, 1.04, .16), on(1.42, 1.78, .2));
   const shk = (p, w) => Math.sin((s - p) * 21) * F.pulse(s, p, .1, w), hear = seg(s, 1.98, 2.06), trn = seg(s, 2.08, 2.38), trn2 = seg(s, 2.14, 2.44);
   const P = pairW(t, { a, b, pa: PA, pb: PB,
-    ha: { yaw: F.near(52 + 11 * shk(1.02, .4), 24, trn), pitch: F.near(8 + 5 * PA, -2, trn), roll: 8 - 8 * trn, expr: blend("love", "hurt", hear), look: [F.near(.8, 1, hear), F.near(.1 + .4 * PA, -.2, hear)] },
+    ha: { yaw: F.near(44 + 11 * shk(1.02, .4), 24, trn), pitch: F.near(8 + 5 * PA, -2, trn), roll: 8 - 8 * trn, expr: blend(LOVE30, "hurt", hear), look: [F.near(.8, 1, hear), F.near(.1 + .4 * PA, -.2, hear)] },
     hb: { yaw: F.near(-60 + 12 * shk(.5, .42), 30, trn2), expr: blend({ name: "love", bi: .034, bo: -.012, open: .8 }, "afraid", hear), look: [F.near(-.8, 1, hear), F.near(-.1 + .4 * PB, -.2, hear)] } });
   return frame("WIDE", { t, cam: [1.19 + .02 * x.u, [530, 1060], [0, 18]], shadows: WSH, yard: { crow: seg(s, 2.2, 2.6) } }, P.layers);
 }

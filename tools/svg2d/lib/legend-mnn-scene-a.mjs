@@ -197,7 +197,7 @@ const bowlIn = (x, y, w, tilt, fill, t) => PR.saltBowl({ x, y, w, tilt, fill, t 
 export function salt(st = {}) {
   const { t = 0, bowl = [480, 1150], fill = .1, tilt = 0, inSack = false, cam, m = {}, n = {} } = st, Y = YD.yard("SALT", { t, sack: false }), Q = `<g transform="scale(1.15) translate(0 -160)">`, bw = bowlIn(bowl[0], bowl[1], 240, tilt, fill, t);
   const sack = PR.saltSack({ x: 880, y: 1240, w: 420, level: .95, dent: .5 });
-  const mb = mateoBody("bust", { head: [225, 770], k: 350, t, light: 1, ...(m.b ?? {}), split: true, near: { pose: "cup", grip: [bowl[0] - 112, bowl[1] + 30], mix: st.mTake ?? 0, holds: "bowl" }, far: { pose: "cup", grip: [bowl[0] - 26, bowl[1] + 80], mix: st.mTake ?? 0, holds: "bowl" } }), mh = mateoHead({ ...mb.at.headAt, yaw: 40, expr: "torn", wet: true, t, light: 1, rim: RIM(1), blink: blinkAt(t, 21), ...(m.h ?? {}) });
+  const mb = mateoBody("bust", { head: [225, 770], k: 350, t, light: 1, ...(m.b ?? {}), split: true, near: { pose: "palmUp", to2: "cup", u: st.mTake ?? 0, grip: near([318, 1300], [bowl[0] - 112, bowl[1] + 30], st.mTake ?? 0), holds: "bowl" }, far: { pose: "palmUp", to2: "cup", u: st.mTake ?? 0, grip: near([452, 1268], [bowl[0] - 26, bowl[1] + 80], st.mTake ?? 0), holds: "bowl" } }), mh = mateoHead({ ...mb.at.headAt, yaw: 40, expr: "torn", wet: true, t, light: 1, rim: RIM(1), blink: blinkAt(t, 21), ...(m.h ?? {}) });
   const C = { head: [640, 600], k: 350, flip: true, t, light: 1, ...(n.b ?? {}) }, nb = nanayBody("bust", { ...C, near: { hide: true }, far: { pose: "cup", grip: st.nFar, top: true, holds: "bowl" } }), na = nanayBody("bust", { ...C, far: { hide: true }, near: { pose: st.nPose ?? "scoop", grip: st.nGrip, top: true, bend: st.nBend ?? -1 } }), nh = nanayHead({ ...nb.at.headAt, yaw: -40, expr: "stern", t, light: 1, rim: RIM(1), blink: blinkAt(t, 16), ...(n.h ?? {}) });
   const s = [Q, Y.back, "</g>", sack.back, inSack ? na.hands : "", sack.front, nh.back, nb.back, nb.front, nh.front, mh.back, mb.back, mb.front, mh.front, mb.handsUnder, bw.svg, nb.hands, mb.hands, inSack ? "" : na.hands, st.top ?? "", Q, Y.front, "</g>"].join("");
   return `<g transform="${MP.cam(...cam)}">${s}</g>`;
@@ -212,7 +212,7 @@ S[11] = (t, x) => {
   if (t >= cut) { const v = t - cut, k = kf(v, [[.35, 0], [1.05, 1]]); return tleaf({ t, cam: [1.03 * push(v / 1.8, .06), [540, 820]], expr: blend("happy", "listening", k), look: [kf(v, [[.2, 0], [.75, -.75]]), kf(v, [[0, .3], [.75, .95]])], yaw: -6 - 6 * k, roll: 3 - 4 * k, shake: [{ x: 200, y: 700, a: pulse(v, 0, .1, .9), r: 500 }], blink: pulse(v, .22, .07, .09) }); }
   const g = kf(u, [[.42, 0], [1.02, 1]]), cl = kf(u, [[1.05, 0], [1.35, 1]]), B = near([520, 1120], [455, 1175], g), inS = u < .27, out = kf(u, [[.08, 0], [.27, .45], [.46, 1]]);
   const gr = u < .52 ? (out < .45 ? near([868, 1000], [880, 850], out / .45) : near([880, 850], [B[0] + 40, B[1] - 60], (out - .45) / .55)) : near([B[0] + 40, B[1] - 60], [B[0] + 116, B[1] + 34], kf(u, [[.58, 0], [.85, 1]]));
-  return salt({ t, cam: [push(u / 3.2, .05), [500, 900]], bowl: B, fill: kf(u, [[.42, .12], [.56, .95]]), inSack: inS, nPose: u < .66 ? "scoop" : "cup", nGrip: gr, nBend: 1, nFar: near([B[0] + 6, B[1] + 92], [B[0] - 14, B[1] + 124], cl), mTake: kf(u, [[.35, .15], [1.0, 1]]), top: u > .4 && u < .85 ? PR.grains({ from: [B[0] + 50, B[1] - 30], ground: 1560, u: (u - .4) / .45, n: 5, spread: 120, r: 8, seed: 4 }).svg : "",
+  return salt({ t, cam: [push(u / 3.2, .05), [500, 900]], bowl: B, fill: kf(u, [[.42, .12], [.56, .95]]), inSack: inS, nPose: u < .66 ? "scoop" : "cup", nGrip: gr, nBend: 1, nFar: near([B[0] + 6, B[1] + 92], [B[0] - 14, B[1] + 124], cl), mTake: kf(u, [[.42, 0], [1.02, 1]]), top: u > .4 && u < .85 ? PR.grains({ from: [B[0] + 50, B[1] - 30], ground: 1560, u: (u - .4) / .45, n: 5, spread: 120, r: 8, seed: 4 }).svg : "",
     m: { h: { look: [kf(u, [[0, .9], [.5, .6], [1.5, .3], [1.7, .8], [2.3, .8], [2.55, .5]]), kf(u, [[0, .6], [1.5, .9], [1.7, -.2], [2.3, -.2], [2.55, 1]])], pitch: kf(u, [[0, 8], [1.5, 12], [1.75, 2], [2.3, 2], [2.6, 15]]), expr: "torn" } }, n: { b: { lean: 3 * g }, h: { talk: x.talk("L11", t), yaw: kf(u, [[.05, 12], [.4, -40]]), look: [kf(u, [[0, .7], [.3, -.8]]), kf(u, [[0, 1], [.5, .9], [.85, .15]])], pitch: kf(u, [[0, 16], [.5, 10], [.9, 2]]) } } });
 };
 
@@ -223,12 +223,14 @@ S[12] = (t, x) => {
   const B0 = [945, 1345 + 3 * wave(t, 2.2) + tr], bw = bowlIn(B0[0], B0[1], 220, 0, .95, t);
   const m = mateoBody("standBack", { head: [730, 770], k: 350, t, light: 1, breath: 1 - fz, sh: .2 + .8 * fz, rim: RIM(1), split: true, far: { pose: "cup", grip: [B0[0] + 30, B0[1] + 68], holds: "bowl" }, near: {} }), mh = mateoHead({ ...m.at.headAt, yaw: 92 - 8 * fz, pitch: 12 - 6 * fz, expr: blend("torn", "afraid", fz), look: [near(.6, -.9, fz), near(1, -.2, fz)], wet: true, t, light: 1, rim: RIM(1), talk: 0, blink: u < 1 ? blinkAt(t, 22) : 0 });
   const sl = m.at.sleeve, pull = 5 * wave(t, 1.3), GP = [612 + pull, 1395], n = nanayBody("turned", { head: [262, 910], k: 420, flip: true, t, light: 1, rim: RIM(1), near: { pose: "grip", grip: GP, bend: -1 } }), nh = nanayHead({ ...n.at.headAt, yaw: -52, pitch: 10, roll: -6 + 2 * wave(t, 2.8), expr: "shut", tears: seg(u, .9, 2.3) * .7, wet: true, talk: x.talk("L12", t), t, light: 1, rim: RIM(1) });
-  const np = m.at.nape ?? [600, 900], tip = [np[0] + near(-330, -6, fp), near(-160, np[1] + 10, fp)], H = nailHand(tip, 60, 540, t, 1 - fp);
+  const np = m.at.nape ?? [600, 900], cb = kf(u, [[1.22, 0], [2.6, 1]]), H = combHand([near(near(380, 566, fp), 548, cb), near(near(-120, 468, fp), 596, cb)], near(near(58, 74, fp), 88, cb), 440, t, near(.55, 0, fp) + .22 * Math.sin(cb * Math.PI));
   const hairUp = fz > 0 ? napeHair(np, fz, t) : "";
   return frame("SLEEVE", { t, cam: near([1.03, [640, 860], [26, 0]], [1.13, [640, 940], [34, 0]], kf(u, [[.3, 0], [2.4, 1]])), shadows: [{ x: 965, y: 1850, w: 230, len: 260, kind: "legs" }] }, [L.svg, mh.back, m.back, m.handsUnder, bw.svg, m.front, mh.front, m.hands, hairUp, tug(GP, 1 + .3 * wave(t, 1.3)), nh.back, n.back, n.front, nh.front, n.hands, H]);
 };
 // the cloth she holds him by: folds that run to her fist
 function tug([x, y], a) { let s = ""; for (const [d, l, b] of [[-62, 150, 12], [-34, 210, 16], [-6, 190, 14], [24, 140, 12]]) { const c = Math.cos(d * D), q = Math.sin(d * D), n = [-q, c]; s += `M${f1(x + c * 24)} ${f1(y + q * 24)}Q${f1(x + c * l * .5 + n[0] * b * a)} ${f1(y + q * l * .5 + n[1] * b * a)} ${f1(x + c * l)} ${f1(y + q * l)}Q${f1(x + c * l * .5 - n[0] * 4)} ${f1(y + q * l * .5 - n[1] * 4)} ${f1(x + c * 24)} ${f1(y + q * 24)}Z`; } return `<path d="${s}" fill="${MN.mix(MN.M.shirtS, E.ink, .35)}"/>`; }
+// her open hand from above on the back of his head: four long fingers and the thumb spread, the claws stand clear of his hair against the night. p = the wrist, cu 0..1 = the fingers draw together a little
+function combHand(p, ang, k, t, cu) { return talaHand("flat", { x: p[0], y: p[1], k, ang, side: 1, t, to: "open", u: cu, stub: foreStub(p, ang - 12, k, 900) }).svg; }
 // one long finger from above: the fingertip pose with a bare forearm; its first claw lands on p
 function nailHand(p, ang, k, t, u) { const q = talaHand("fingertip", { x: 0, y: 0, k, ang, side: -1, t }), i = q.at.tips[1], w = [p[0] - i[0], p[1] - i[1]]; return talaHand("fingertip", { x: w[0], y: w[1], k, ang, side: -1, t, stub: foreStub(w, ang + 6, k, 900) }).svg; }
 function napeHair([x, y], u, t) { let s = ""; for (let i = 0; i < 9; i++) { const X = x - 62 + i * 15, L = (22 + 12 * MN.hash(i)) * u; s += `M${f1(X)} ${f1(y - 34 + 3 * (i % 3))}l${f1(-L * .75)} ${f1(-L * .3 - 2 * Math.sin(t * 30 + i))}`; } return `<path d="${s}" fill="none" stroke="${MN.M.hair}" stroke-width="6" stroke-linecap="round"/>`; }
@@ -241,14 +243,15 @@ S[13] = (t, x) => {
   return F.footmove({ t, u: c, still: "mateo", mover: "tala", light: -1, cam: [F.CLOSE13[0] * push(u / 2.67, .03), ...F.CLOSE13.slice(1)], climb: { stillHem: 3, moverHem: 3 }, back: warmPool(700, 1650, 560, .55) });
 };
 
+YD.SET.RIMCLEAR = { ...YD.SET.RIM, jar: null, pile: [] }; MP.VIEWS.RIMCLEAR = MP.VIEWS.RIM;   // 14: nothing stands behind the salt
 // RIM (14a, 14c): the ring from slightly above, his hands with the bowl over it
 export function rimShot(st = {}) {
-  const { t = 0, bowl = [430, 660], tilt = 0, fill = .95, open = 0, clench = 0, shake = 0, cam } = st, R0 = [545, 1190], j = shake * Math.sin(t * 41) * 3;
+  const { t = 0, bowl = [430, 660], tilt = 0, fill = .95, open = 0, clench = 0, shake = 0, cam, w = 380 } = st, z = w / 380, R0 = [545, 1190], j = shake * Math.sin(t * 41) * 3;
   const pt = petals({ x: R0[0], y: R0[1], w: 640, view: "above", open, clench, t, search: .35 * (1 - clench) }), sk = skirtBig(R0, 640, t);
-  const B0 = [bowl[0] + j, bowl[1] + shake * 2 * Math.sin(t * 33)], w = 380, bw = bowlIn(B0[0], B0[1], w, tilt, fill, t), a = tilt * D, on = (dx, dy) => [B0[0] + dx * Math.cos(a) - dy * Math.sin(a), B0[1] + dx * Math.sin(a) + dy * Math.cos(a)], k = 560;
+  const B0 = [bowl[0] + j, bowl[1] + shake * 2 * Math.sin(t * 33)], bw = bowlIn(B0[0], B0[1], w, tilt, fill, t), a = tilt * D, on = (x, y) => { const dx = x * z, dy = y * z; return [B0[0] + dx * Math.cos(a) - dy * Math.sin(a), B0[1] + dx * Math.sin(a) + dy * Math.cos(a)]; }, k = 560 * z;
   const hh = (p, ang, side, len) => hand("cup", { who: "mateo", ...wristOf("cup", p, ang, k, side), k, ang, side, light: -1, stub: { len, hw: (d) => (.083 + Math.min(.075, d / k * .07)) * k - 6 } });
   const hl = hh(on(-150, 62), (28 + tilt * .22), 1, 900), hr = hh(on(-20, 150), (12 + tilt * .22), 1, 1000);
-  return frame("RIM", { t, cam }, [sk, pt.back, st.into, pt.front, st.behind, hl.under, hr.under, bw.svg, hl.over, hr.over, st.top]);
+  return frame("RIMCLEAR", { t, cam }, [sk, pt.back, st.into, pt.front, st.behind, hl.under, hr.under, bw.svg, hl.over, hr.over, st.top]);
 }
 // the wrap skirt under the ring, seen big from a little above
 function skirtBig([x, y], w, t) {
@@ -263,10 +266,10 @@ S[14] = (t, x) => {
   const u = t - x.t0, a = 1.12, b = a + .42, pr = x.cues.pour - x.t0, P0 = Math.min(Math.max(b + .55, 2.05), 2.3);
   if (u >= a && u < b) { const v = u - a; return footBig({ t, x: 560, cam: [1.12, [560, 1300], [0, 60]], toes: { name: "flinch", u: .08 + .5 * seg(v, .02, .42, "l") }, heel: 0, swing: 12 * pulse(v, .03, .05, .4) * Math.sin(v * 45), top: PR.grains({ from: [700, 900], ground: 1395, u: .45 + v, n: 3, spread: 230, r: 11, seed: 3 }).svg }); }
   const tip = kf(u, [[0, 6], [.6, 27], [a, 29], [b, 27], [b + .35, 27], [P0, 4]]), sw = kf(u, [[P0 - .12, 0], [P0, -.12], [P0 + .3, 1, "o"], [P0 + .62, .9]]), press = kf(u, [[P0 + .62, 0], [P0 + .95, 1]]), fl = seg(u, P0 + .1, P0 + .95, "l"), tl = tip + 72 * seg(u, P0 + .02, P0 + .24) * (1 - seg(u, P0 + .5, P0 + .85));
-  const bx = near(near([395, 640], [610, 600], sw), [255, 720], press), gr = seg(u, .42, 1.02, "l");
-  const g3 = gr > 0 && u < a ? threeGrains(u - .42, [590, 730], 1130) : "", inR = g3 && u > .8 ? "" : "";
-  return rimShot({ t, cam: u < b ? [1.0 * push(u / 1.1, .04), [540, 1000]] : [1.03 + .02 * seg(u, b, 3.3), [540, 1000]], bowl: bx, tilt: tl, fill: u < P0 + .05 ? .95 : Math.max(0, .95 * (1 - seg(u, P0 + .05, P0 + .3))), open: kf(u, [[.55, 0], [.84, .85], [.98, .7], [1.1, .1], [b, .12], [b + .5, 0]]), clench: pulse(u, 1.0, .1, .5) * .8, shake: u > b && u < P0 ? 1.5 : u < a ? .5 * seg(u, .3, .9) : .2,
-    into: "", behind: tuft(1010, 1075, 1, pulse(u, P0 + .5, .1, .5), t), top: [g3, fl > 0 && fl < 1 ? saltArc([700, 720], fl) : ""] });
+  const wide = u >= b, bx = wide ? near(near([505, 655], [575, 590], sw), [400, 730], press) : [395, 640], gr = seg(u, .42, 1.02, "l");   // from b on nearer, the bowl big at the left, the ring low, dark ground free at the right
+  const g3 = gr > 0 && u < a ? threeGrains(u - .42, [590, 730], 1130) : "", th = u - P0 - .1;
+  return rimShot({ t, cam: !wide ? [1.0 * push(u / 1.1, .04), [540, 1000]] : [1.3 + .03 * seg(u, b, 3.3), [545, 1190], [-176, 370]], w: wide ? 500 : 380, bowl: bx, tilt: tl, fill: u < P0 + .05 ? .95 : Math.max(0, .95 * (1 - seg(u, P0 + .05, P0 + .3))), open: wide ? 0 : kf(u, [[.55, 0], [.84, .85], [.98, .7], [1.1, .1]]), clench: wide ? .5 * (1 - seg(u, b, b + .8)) : pulse(u, 1.0, .1, .5) * .8, shake: u > b && u < P0 ? 1.5 : u < a ? .5 * seg(u, .3, .9) : .2,
+    into: "", behind: wide ? hops(th - .5, t) : "", top: [g3, fl > 0 && fl < 1 ? saltArc([662, 560], fl) : ""] });
 };
 // three big grains, one after the other, from the lip into the ring
 function threeGrains(v, [x, y], y1) { let s = ""; for (let i = 0; i < 3; i++) { const q = (v - i * .13) / .3; if (q <= 0 || q >= 1) continue; const X = x + 12 * i - 8 + 20 * q, Y = y + (y1 - y) * q * q, r = 17, a = 200 * q + 40 * i; s += `<path transform="translate(${f1(X)} ${f1(Y)}) rotate(${f1(a)})" d="M${-r} ${-r * .8}L${r * .8} ${-r}L${r} ${r * .8}L${-r * .7} ${r}Z" fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="4" stroke-linejoin="round"/>`; } return s; }
@@ -274,10 +277,20 @@ function threeGrains(v, [x, y], y1) { let s = ""; for (let i = 0; i < 3; i++) { 
 function tuft(x, y, k, hit, t) { let s = ""; for (let i = 0; i < 11; i++) { const q = (i - 5) / 5, L = (150 + 90 * MN.hash(i * 2.7)) * k, b = q * 130 * k + 16 * Math.sin(t * 1.4 + i) + 44 * hit * Math.sin(t * 34 + i), X = x + q * 105 * k, w = 13 * k; s += `<path d="M${f1(X - w)} ${y}Q${f1(X + b * .3 - w)} ${f1(y - L * .6)} ${f1(X + b)} ${f1(y - L)}Q${f1(X + b * .5 + w)} ${f1(y - L * .5)} ${f1(X + w)} ${y}Z" fill="${i % 3 ? MN.M.grass : MN.M.grassD}"/>`; } return `<g stroke="${E.ink}" stroke-width="6" stroke-linejoin="round">${s}</g>`; }
 // all of the salt in one white arc out to the right, down into the grass
 function saltArc([x, y], u) {
-  const at = (q) => [x + 330 * q, y - 760 * q + 1000 * q * q], hd = Math.min(1.15, u * 1.7), tl = Math.max(0, u * 1.75 - .95), N = 12, up = [], dn = []; if (tl >= hd) return "";
-  for (let i = 0; i <= N; i++) { const q = near(tl, hd, i / N), [X, Y] = at(q), w = (30 + 58 * q) * Math.sin(Math.PI * (.04 + .92 * i / N)) ** .7 * (1 + .1 * Math.sin(i * 2.1)); up.push([X, Y - w]); dn.push([X, Y + w * .8]); }
-  let g = ""; for (let i = 0; i < 80; i++) { const q = near(tl, hd * 1.06, MN.hash(i * 1.9)), [X, Y] = at(q), r = 6 + 9 * MN.hash(i * 4.4), o = (MN.hash(i * 7.7) - .5) * (150 + 300 * q); g += `M${f1(X)} ${f1(Y + o - r)}l${f1(r)} ${f1(r)}l${f1(-r)} ${f1(r)}l${f1(-r)} ${f1(-r)}Z`; }
+  const at = (q) => [x + 340 * q, y - 1330 * q + 1840 * q * q], hd = Math.min(1, u * 1.7), tl = Math.max(0, u * 1.75 - .95), N = 12, up = [], dn = []; if (tl >= hd) return "";
+  for (let i = 0; i <= N; i++) { const q = near(tl, hd, i / N), [X, Y] = at(q), w = (54 + 66 * q) * Math.sin(Math.PI * (.04 + .92 * i / N)) ** .7 * (1 + .1 * Math.sin(i * 2.1)); up.push([X, Y - w]); dn.push([X, Y + w * .8]); }
+  let g = ""; for (let i = 0; i < 110; i++) { const q = near(tl, Math.min(1.02, hd * 1.06), MN.hash(i * 1.9)), [X, Y] = at(q), r = 7 + 11 * MN.hash(i * 4.4), o = (MN.hash(i * 7.7) - .5) * (150 + 330 * q) * (1 - q ** 5); g += `M${f1(X)} ${f1(Y + o - r)}l${f1(r)} ${f1(r)}l${f1(-r)} ${f1(r)}l${f1(-r)} ${f1(-r)}Z`; }
   const d = path([...up, ...dn.reverse()]); return `<path d="${d}" fill="${MN.M.salt}" stroke="${MN.M.saltS}" stroke-width="7" stroke-linejoin="round"/><path d="${g}" fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+// the salt on the ground right of the ring: a heap that spreads, single grains that hop twice and lie. v = seconds since the first grain lands
+function hops(v, t) {
+  if (v <= 0) return ""; const sp = seg(v, 0, .45, "o"), P = Array.from({ length: 16 }, (_, i) => { const q = i / 16 * 2 * Math.PI, r = 1 + .16 * Math.sin(i * 2.7); return [1003 + Math.cos(q) * 92 * sp * r, 1082 + Math.sin(q) * 21 * sp * r]; }); let g = "";
+  for (let i = 0; i < 22; i++) {
+    const a = v - .4 * MN.hash(i * 2.9); if (a <= 0) continue; const d = (MN.hash(i * 6.1) - .45) * 2, h1 = 70 + 70 * MN.hash(i * 3.7), T1 = .24, T2 = .15, up = a < T1 ? 4 * h1 * (a / T1) * (1 - a / T1) : a < T1 + T2 ? h1 * 1.2 * ((a - T1) / T2) * (1 - (a - T1) / T2) : 0, go = Math.min(1, a / (T1 + T2)), X = 1000 + d * 34 + d * 96 * go, Y = 1080 + 46 * (MN.hash(i * 8.3) - .4) * go - up, r = 8 + 7 * MN.hash(i * 4.4);
+    g += `<path transform="translate(${f1(X)} ${f1(Y)}) rotate(${f1(400 * go * d + i * 30)})" d="M${f1(-r)} ${f1(-r * .7)}L${f1(r * .7)} ${f1(-r)}L${f1(r)} ${f1(r * .7)}L${f1(-r * .7)} ${f1(r)}Z"/>`;
+  }
+  return `<path d="${path(P)}" fill="${MN.M.salt}" stroke="${MN.M.saltS}" stroke-width="6"/><g fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="3" stroke-linejoin="round">${g}</g>`;
 }
 
 // TURNED (15)
