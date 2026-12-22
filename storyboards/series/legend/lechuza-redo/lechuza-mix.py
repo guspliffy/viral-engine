@@ -75,6 +75,7 @@ fx("dr-breath",NOT+.55,.28,dur=.6,o=.2); m("st-dread-low",NOT+.45,.55,dur=S["3b"
 # 3a-c slam, the eye, the bolt, the palms
 for n,(d,g) in enumerate(((.42,.55),(.6,1.0))): fx("iron-slam",S["3a"]+d,g*.5,dur=.7,o=.4,take=n); fx("wl-slam",S["3a"]+d,g*.8,dur=.8,o=.4,take=n)
 fx("vl-cloth-throw",S["3a"]+.05,.45); m("wl-hit",S["3a"]+.6,.55,dur=1.6,o=1.0); claw(S["3a"]+.8,.55,.45,.1,1); claw(S["3b"]+.15,.6,.7,.2,2); fx("wood-door-creak",S["3b"]+.1,.3,dur=.9,o=.2,af=pit(.8)); m("st-night-tremolo",S["3b"]-.1,.42,dur=S["3c"]-S["3b"]+.2,o=.15,i_=.3)
+fx("iron-slam",S["3a"]+.74,.45,dur=.5,o=.3,take=2); fx("wood-door-creak",S["3a"]+.76,.6,dur=.5,o=.12,af=pit(.62)); m("wl-stabs",S["3a"]+.76,.5,dur=.55,o=.35); feath(S["3a"]+.74,.4,.5)      # she pushes back: the eye in the gap
 BOLT=S["3b"]+1.3; LATCH=dict(skip=.23,take=3); fx("bs-latch",BOLT,.85,**LATCH); fx("ax-bolt",BOLT-.04,.55,dur=.5,o=.2)
 for n,d in enumerate((.2,.62,1.02,1.4,1.78)): fx("wl-panel",S["3c"]+d,.26,dur=.12,o=.05,af=pit(1.5),take=n,p=-.2+.1*n)
 put(cry,fade(laugh[:int(1.0*SR)],.02,.3),S["3c"]+.75,.42,.1)
@@ -127,6 +128,7 @@ put(cry,fade(inn[:int(.75*SR)],.02,.2),C["lastBreath"],1.1,0); fx("dr-breath",C[
 sp=np.zeros(N)
 for k,q in L.items(): x=load(f"{VO}/{k}.wav",af="highpass=70"); put(vox,x*(.172/rms(x)),q["at"]); sp+=seg(q["at"]-.1,q["voEnd"]+.12,.07)
 sp=np.clip(sp,0,1); orch*=(.95-.72*sp); sfx*=(1-.6*sp); cryV=np.stack([c-.75*bp(c,900,3800) for c in cry])*.30; cry=cry*(1-sp)+cryV*sp
+for k in ("L01","L05","L08","L09","L11","L12","L18"): q=1-.38*seg(L[k]["at"]-.1,e(k)+.1,.08); orch*=q; sfx*=q; cry*=q
 still=np.ones(N)                                                     # the real silences: score out
 for p,q in ((S["6"],S["6"]+1.5),(S["10d"]+1.95,S["11"]),(S["14b"]-.55,C["gasp"]),(C["lastBreath"]-.32,END)): still*=1-seg(p,q,.03)
 orch*=still

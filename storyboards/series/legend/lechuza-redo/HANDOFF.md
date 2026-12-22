@@ -33,3 +33,9 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 
 ## Running
 - nothing. All 21 voices are in `vo/`; their lengths move shots 2-5 a little (times in `vo/VOICES.md`).
+
+## Build state (thread "Build the new La Lechuza video", branch lechuza-redo-video)
+- 22 Dec 22:20 Berlin: clock (make-timing.py -> timing.json), board.mjs, all 43 shots coded (s1-s3, legend-lz-scene-a/b/c), one check done (fix/DESIGN-CHECK.md, 14 items applied), two fixers on the rest (fix/DIRECTOR-NOTES.md: F1 = B1 B2, F2 = A1 A2 A4 C1-C3).
+- Sound: lechuza-mix.py (needs the voices in out/lz/vo-raw = project files vo/, then make-timing.py out/lz/vo-raw out/lz/vo) -> out/lz/mix.wav.
+- Next: gates on the board, my frame round (4 fps), farm render (`node tools/svg2d/farm.mjs CLIP/board.mjs --name lechuza-redo`), mix under it, speed.mjs 1.08x, delivery (cover: design/cover-prompt.md, painted with Google's tool on his PC, D:\viral engine\lechuza-cover).
+- Spend meter: start 4.72 (story ~?), board spawn 36.85, check spawn 50.25, fix spawn 53.93.
