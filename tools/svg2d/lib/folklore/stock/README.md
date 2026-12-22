@@ -121,3 +121,15 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - hands `../cast/kun-hands.mjs`: thumb + four fingers, named poses, `handAt` lands the fingertip on a point. Too detailed for Jonny (22 Dec 2026): NOT for new films. Keep the poses and contact points, draw the hand simple (one silhouette, clear thumb, 3-4 short rounded fingers, no nails, no knuckle lines).
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
+
+## Doppelgänger family (22 Dec 2026): soft puppets, pick by name
+Four people typed off one key image (rounder heads, big plain eyes, plaits). They do NOT mix with the stock bodies in
+one video (other proportions and line). Use them for a warm, childlike family story; everything else = the stock cast.
+| part | file | pick |
+|---|---|---|
+| girl, about 10 | `cast/dg-girl.mjs` `girlBody(pose, st)` + `dg-heads.mjs` `girlHead` | poses: `POSES` (stand, paneSit, run, tug, plead, handUp, cold, peek, back, hideIn, knockBack, palmProfile ...); other child: `colours: { ...girlCol(0), dress, dressS, hair, hairS, bow }`; `double: 1` = the pale twin without a light in the eyes |
+| Mama, Papa | `cast/dg-parents.mjs` `mamaBody` / `papaBody` | poses in its USAGE header; `colours` as above; contact: `holdHands({ open, squeeze, away })`, `handOnShoulder`, `hug28` |
+| shawl, hands | `cast/dg-shawl.mjs`, `cast/dg-hands.mjs` | `limb({ from, to, bend, hand: { pose } })` = one arm with sleeve and hand for any soft puppet |
+| whole scene | `legend-dg-scene.mjs` `SC.scene(view, t, { cast, door, wreath, mirror ... })` | every layer in order, the mirror shows the SAME scene (no second drawing) |
+| mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
+| house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
