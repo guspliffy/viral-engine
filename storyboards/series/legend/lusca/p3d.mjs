@@ -26,6 +26,18 @@ function fistState(u, o) {
   return { pose, yaw: s.Y ?? -35, x: 0, at: { x: o.x, y: o.y, k: o.k, yaw: o.yaw ?? s.Y ?? -35 } };
 }
 const withFists = (s, sides = ["L", "R"]) => ({ ...s, after: BM.fists(BOY, s, sides) });
+// knuckles that go pale while the rope pulls (a 0..1): four light spots on the row where the fingers bend, in BM.fists' own hand frame
+function tight(s, a) {
+  if (a < 0.05) return s;
+  const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((l) => globalThis[l]); names.forEach((l) => { globalThis[l] = []; });
+  let P; try { P = BOY.fig.solve(BOY.def.pose ? BOY.def.pose(s.pose, s.at) : s.pose, s.at).P; } finally { names.forEach((l, i) => { globalThis[l] = keep[i]; }); }
+  const H = BOY.fig.P.hand * s.at.k; let svg = "";
+  for (const S of ["L", "R"]) {
+    const e = P["elbow" + S], w = P["wrist" + S], g = Math.atan2(w[1] - e[1], w[0] - e[0]), ca = Math.cos(g), sa = Math.sin(g), v = -sa * (-(S === "L" ? 1 : -1) * 0.6 * Math.cos(s.at.yaw * Math.PI / 180)) + ca * 0.8 >= 0 ? 1 : -1;
+    for (const y of [-0.24, -0.1, 0.03, 0.16]) svg += `<ellipse transform="translate(${(w[0] + (ca * 0.37 - sa * y * v) * H).toFixed(1)} ${(w[1] + (sa * 0.37 + ca * y * v) * H).toFixed(1)}) rotate(${(g * 180 / Math.PI).toFixed(1)})" rx="${(0.055 * H).toFixed(1)}" ry="${(0.042 * H).toFixed(1)}" fill="#d9a27c" opacity="${(0.75 * a).toFixed(2)}"/>`;
+  }
+  return { ...s, after: s.after + svg };
+}
 // the tug (34 -> 37, one shape): pulled in 3 f, held 3 f, let go in 8 f -> { d 0..1 the pull, r 0..1 the way through the release }
 const F3 = 3 / 30, F4 = 4 / 30, F8 = 8 / 30;
 const tug = (t, T) => { const a = clamp((t - T) / F3), r = clamp((t - T - 2 * F3) / F8); return { d: r > 0 ? 1 - sm(r) : 1 - (1 - a) ** 2, r }; };
@@ -42,7 +54,7 @@ const boy34 = live(BOY, (u) => {
   const t = 80.2 + u, pull = bump(t, 80.38, 0.14), q = shiver(t), dx = 14 * pull + 0.5 * q, dy = -8 * pull + 0.86 * q;
   const H = { L: [F34[0] + dx, F34[1] + dy], R: [B34[0] + dx, B34[1] + dy] };
   const listen = sm((t - 81.5) / 0.25);
-  const s = fistState(u, { x: 590, y: 1814, k: 222, H, trunk: -14 - 4 * pull, back: 0.22, yaw: -58 });
+  const s = fistState(u, { x: 590, y: 1814, k: 222, H, trunk: -18 - 4 * pull, back: 0.3, yaw: -65 });
   // panting: chest rises with each breath, the breaths get slower (period 0.35 -> 0.7 s) and are nearly still from 81.5
   const ph = 0.5 * (t - 80.6) * (1 + 0.5 * (t - 80.6) / 0.9), br = t < 80.6 ? 0.7 * pull : (1 - 0.75 * listen) * (0.5 + 0.5 * Math.sin(2 * Math.PI * ph / 0.35 - 1.6)) ** 2;
   s.pose.breath = clamp(br);
@@ -67,11 +79,11 @@ function shot34(t, x) {
 // F-TUGS: both fists round the rope, no face; the second shuts behind the first in 4 f (82.20); three tugs on the drum taps (timing.json cues TUG_TAPS): rope and fists 60 px toward the hole in 3 f, held 3 f
 // (rope dead straight, knuckles pale), let go in 8 f with the rope sagging; stillness between them. After the third the fingers shut tighter (84.78).
 const TUGS = TIM.cues.sfx.TUG_TAPS.at.map((q) => q[0]).filter((q) => q > 82);
-const WATER = [170, 1330], DIR = [0.815, -0.579], along = (d) => [WATER[0] + DIR[0] * d, WATER[1] + DIR[1] * d], FRONT = 400, BACK = 610;   // px along the rope from where it enters the water
+const WATER = [170, 1330], DIR = [0.815, -0.579], along = (d) => [WATER[0] + DIR[0] * d, WATER[1] + DIR[1] * d], FRONT = 430, BACK = 640;   // px along the rope from where it enters the water
 const closing = (t) => sm((t - 82.2) / F4);
 const boy35 = live(BOY, (u) => {
   const t = 82.1 + u, d = 60 * tugs(t, TUGS).d + 4 * sm((t - 84.78) / 0.1), a = closing(t), f = along(FRONT - d), b = along(BACK - d);
-  return fistState(u, { x: 1330, y: 2640, k: 430, H: { L: f, R: [b[0] + 120 * (1 - a), b[1] + 90 * (1 - a)] }, expr: "fear" });
+  return fistState(u, { x: 1316, y: 2995, k: 430, yaw: -75, trunk: 0, H: { L: f, R: [b[0] + 120 * (1 - a), b[1] + 90 * (1 - a)] }, expr: "fear" });
 }, { seed: 7, amount: 0.5, pin: ["L", "R"] });
 function shot35(t, x) {
   const u = t - x.t0; KIT = x;
@@ -79,14 +91,14 @@ function shot35(t, x) {
   const sag = 16 * (1 - q.d) + 46 * Math.sin(Math.PI * q.r) * (q.d > 0 ? 1 : 0);
   const ring = (T) => { const r = clamp((t - T - 0.05) / 0.6); return r > 0 && r < 1 ? `<ellipse cx="${WATER[0]}" cy="${WATER[1]}" rx="${22 + 90 * r}" ry="${7 + 25 * r}" fill="none" stroke="${E.glint}" stroke-width="${4 * (1 - r)}" opacity="${0.8 * (1 - r)}"/>` : ""; };
   return scene(x, t, {
-    boy: who(BOY, () => withFists(boy35(u), closing(t) > 0.7 ? ["L", "R"] : ["L"])),
+    boy: who(BOY, () => tight(withFists(boy35(u), closing(t) > 0.7 ? ["L", "R"] : ["L"]), tugs(t, TUGS).d)),
     rope: (c, A) => {
       const lp = wristLoop(A.person, A.pose, A.at, "R");
       const main = ropeSvg([front, WATER], "slack", t, { k: 430, w: 34, sag, sway: 0 }), stub = ropeSvg([front, end], "cutEnd", t, { k: 430, w: 34, seed: 7 });
       const r = clamp((t - 82.1) / 0.55), drip = t < 82.65 ? `<ellipse cx="${(front[0] - 30 - 280 * r).toFixed(1)}" cy="${(front[1] + 40 + 200 * r).toFixed(1)}" rx="5" ry="8" fill="${E.glint}" opacity=".7"/>` : "";
       const sub = c.under(ropeSvg([WATER, [-60, 1493]], "taut", t, { k: 430, w: 30 }), { still: true });
       const m = along(130), n = along(FRONT - 150 - d), glint = q.d > 0.02 && q.r === 0 ? `<path d="M${m[0]},${m[1] - 9}L${n[0]},${n[1] - 9}" stroke="${E.glint}" stroke-width="5" opacity="${(0.7 * q.d).toFixed(2)}" fill="none" stroke-linecap="round"/>` : "";   // the light runs along the tight rope
-      return { back: lp.back + main + sub + stub, front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) + drip + TUGS.map(ring).join("") + glint };
+      return { back: lp.back + main + sub + stub, front: lp.front + drip + TUGS.map(ring).join("") + glint };
     },
   });
 }
@@ -97,10 +109,10 @@ function shot35(t, x) {
 const Z36 = 1.35, X36 = 589, C36 = 1.35 * 264;
 const boy36 = live(BOY, (u) => {
   const t = 84.9 + u, is = KIT.word("L18", 1), lean = sm((t - is) / 0.3), flick = bump(t, 87.67, 0.05), up = sm((t - 85.6) / 0.35);
-  const H = { L: [X36 - 30, 1375], R: [X36 - 26, 1470] };
-  const s = fistState(u, { x: X36, y: 2504, k: C36, H, pitch: 6 * lean });
+  const H = { L: [450, 1375], R: [452, 1465] };
+  const s = fistState(u, { x: X36, y: 2504, k: C36, H, trunk: 6 * lean });
   const state = t < 85.6 ? "wonder" : t < is ? "tearful" : "tender";
-  s.pose.expr = { state, talk: KIT.talk("L18", t), look: -0.5 * (1 - sm((t - 85.3) / 0.3)) - 0.5 * flick, up: 0.35 * up, blink: Math.max(bump(t, 85.6, 0.045), bump(t, is - 0.02, 0.045)) };
+  s.pose.expr = { state, talk: KIT.talk("L18", t) * (1 - sm((t - KIT.word("L18", 3) - 0.24) / 0.12)), look: -0.5 * (1 - sm((t - 85.3) / 0.3)) - 0.5 * flick, up: 0.35 * up, blink: Math.max(bump(t, 85.6, 0.045), bump(t, is - 0.02, 0.045)) };
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 3 * (1 - up) + 3 * lean };
   return s;
 }, { seed: 7, amount: 0.6, pin: ["L", "R"] });
@@ -109,7 +121,7 @@ function shot36(t, x) {
   const over = x.view.o.over, sea = { over: { ...over, F: over.F * Z36, cx: over.cx - 56 } };
   return scene(x, t, {
     sea, boy: who(BOY, () => withFists(boy36(u))),
-    rope: () => ({ back: "", front: lineToHole([X36 - 28, 1375], [X36 - 20, 1812], [X36 - 40, 2580], { k: 200, w: 32, t, fade: 1 }) }),
+    rope: () => ({ back: "", front: lineToHole([450, 1375], [444, 1790], [420, 2580], { k: 200, w: 32, t, fade: 1 }) }),
   });
 }
 
@@ -119,8 +131,8 @@ function shot36(t, x) {
 const TUG37 = [88.6, 89.6];
 const boy37 = live(BOY, (u) => {
   const t = 87.8 + u, drop = sm((t - 89.1) / 0.33), shut = sm((t - 89.4) / 0.15), w = 14 * tugs(t, TUG37).d, brace = 5 * tugs(t - 2 / 30, TUG37).d;
-  const H = { L: [584 - 4 * shut, 884 + w], R: [596 - 4 * shut, 878 + w] };
-  const s = fistState(u, { x: 735, y: 1290, k: 143, H, pitch: -8 - 2 * shut - brace, yaw: -50, expr: "tender" });
+  const H = { L: [592 - 4 * shut, 874 + w], R: [589 - 4 * shut, 900 + w] };
+  const s = fistState(u, { x: 735, y: 1290, k: 143, H, trunk: -8 - 2 * shut - brace, yaw: -50, expr: "tender" });
   s.pose.expr = { state: t < 89.1 ? "smile" : "held", look: -0.6 };
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 5 - 4 * drop + brace };
   return s;
