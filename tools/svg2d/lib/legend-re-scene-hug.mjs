@@ -63,7 +63,7 @@ export function two(st) {
 const S = {};
 S[12] = (t, x) => {
   const s = x.s, [jx, jy, jk] = VT.jun, [wx, wy, wk] = VT.woman, w1 = x.word("L13", 1) - x.t0;
-  const J = jun("kneel", { head: [jx, jy], k: jk, t, u: lerp(0.86, 1, go(s, 0, 0.34)), lean: tk(s, [[0, 0], [0.4, 2], [x.d, 4]]) }, { expr: ex(s, [[0, "honest"], [0.2, "love"]]), look: [0.5, -0.6], talk: x.talk("L13", t), blink: blinkAt(t, 1) });
+  const J = jun("kneel", { head: [jx, jy], k: jk, t, u: 1, lean: tk(s, [[0, 0], [0.4, 2], [x.d, 4]]), near: { pose: "offerRing", grip: mixV([jx + 262, jy + 10], [jx + 285, jy - 100 + 4 * slow(s, 0.4)], go(s, 0, 0.34)), ring: true, glint: clamp((s - 0.55) / 0.5) || clamp((s - 1.25) / 0.4) } }, { expr: ex(s, [[0, "honest"], [0.2, "love"]]), look: [0.5, -0.6], talk: x.talk("L13", t), blink: blinkAt(t, 1) });
   const g = go(s, 0.06, 0.5, 0.05), m = [wx - 0.14 * wk, wy + 0.36 * wk], W0 = [wx - 0.5 * wk, wy + 1.55 * wk], W1 = [m[0] + 0.24 * wk, m[1] + 0.36 * wk];
   const L = lin("stand", { flip: true, head: [wx, wy], k: wk, t, lean: tk(s, [[0, 5], [0.45, -2], [x.d, 3]]), sh: 0.5 * g, near: { pose: "rest", to2: "flat", u: g, wrist: mixV(W0, W1, g), ang: lerp(-190, -112, g), side: -1, bend: 1, top: true, l: [lerp(0.8, 0.44, g), lerp(0.75, 0.64, g)], fore: lerp(0.9, 0.55, g) } },
     { pitch: 15, droll: tk(s, [[0, 0], [0.5, -5], [x.d, -3]]), expr: "joy", look: s < 0.55 ? [-0.7, 0.6] : [-0.4, 0.8], tears: seg(s, w1, x.d + 0.6) * 0.5, blink: blinkAt(t, 2.3) });
@@ -96,7 +96,7 @@ S[11] = (t, x) => {
   const s = x.s, R = RH.home("GAP", t, { two: "rice" }), [lx, ly, lk] = RP.VIEWS.GAP.people.lin, [jx, jy, jk] = RP.VIEWS.GAP.people.jun;
   const w = clamp(s / 1.05), step = 3 * (1 - ease(w)), walk = RB.walkRoot(step) * jk, up = go(s, 0.75, 1.25, 0.05), nod = bump(s, 1.7, 0.5);
   const J = jun("standSide", { flip: true, head: [jx + walk, jy], k: jk, t, step, bow: 0.12 * seg(s, 1, 1.5), lean: 4 * (1 - ease(w)) }, { expr: ex(s, [[0, "bliss"], [1, "love"]]), pitch: 14, look: [-0.7, 0.6], blink: blinkAt(t, 1) });
-  const L = lin("sitTable", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [1.2, -3], [x.d, 0]]), near: { pose: "rest", to2: "open", u: up, wrist: mixV([lx + 0.62 * lk, ly + 1.95 * lk], [lx + 1.12 * lk, ly + 0.92 * lk], up), top: true, ang: lerp(20, -52, up) } }, { expr: "laugh", look: [0.7, -0.6], droll: tk(s, [[0, 0], [0.9, 6], [x.d, 3]]) + 3 * nod, talk: 0.25 + 0.25 * slow(s, 2.1), blink: 0 });
+  const L = lin("sitTable", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [1.2, -3], [x.d, 0]]), near: { pose: "rest", to2: "open", u: up, grip: mixV([lx + 0.66 * lk, ly + 2.1 * lk], [lx + 1.12 * lk, ly + 0.42 * lk], up), top: true, ang: lerp(10, -58, up) } }, { expr: "laugh", look: [0.7, -0.6], droll: tk(s, [[0, 0], [0.9, 6], [x.d, 3]]) + 3 * nod, talk: 0.25 + 0.25 * slow(s, 2.1), blink: 0 });
   const p = tk(s, [[0.85, 0], [1.15, 0.3], [1.9, 0.3], [2.2, 0.55]]);
   return shell({ z: lerp(1.03, 1.1, ease(x.u)), at: [760, 1500] }, R.back + lit(J.svg, { dir: -1 }) + lit(skirtDown(262, 420, 1170, 236, 436, 1500) + L.svg, { dir: 1 }) + R.mid + sheetAt(R, p, 330, t, [x.t0 + 1.15, x.t0 + 2.2]) + R.front + R.light);
 };
@@ -109,7 +109,7 @@ export function face(st) {
 S[13] = (t, x) => {
   const s = x.s;
   if (x.framing === "B") {
-    const q = t - x.f0, R = RH.home("GAP", t, {}), p = tk(q, [[0, 0.42], [0.1, 0.42], [0.34, 0.72], [0.52, 0.72], [0.68, 0.88]]), J = jun("kneel", { flip: true, head: [215, 245], k: 380, t, u: 1 }, { expr: "love" });
+    const q = t - x.f0, R = RH.home("GAP", t, {}), p = tk(q, [[0, 0.42], [0.1, 0.42], [0.34, 0.72], [0.52, 0.72], [0.68, 0.88]]), J = jun("kneel", { flip: true, head: [180, 245], k: 380, t, u: 1, near: { hide: true } }, { expr: "love" });
     return shell({ z: lerp(1.36, 1.42, ease(q / 0.8)), at: [820, 1660] }, R.back + R.mid + sheetAt(R, p, 360, t, [x.f0 + 0.34, x.f0 + 0.68]) + R.shadowUnder(330, 1668, 420) + lit(J.svg, { dir: -1 }) + R.front + R.light);
   }
   const wh = x.word("L14", 1) - x.t0, th = x.word("L14", 5) - x.t0, k = 470, H = [650, 890], look = tk(s, [[0, [-0.6, 0.75]], [wh - 0.2, [-0.6, 0.75]], [wh + 0.02, [-0.8, -0.1]], [th - 0.1, [-0.8, -0.1]], [th + 0.1, [-0.6, 0.8]]]);
@@ -126,7 +126,7 @@ export function lampside(st) {
   return shell({ at: [540, 1000], ...st }, R.back + (st.behind ?? "") + R.mid + (st.under ?? "") + lit(st.mirror ? flipX(b) : b, { dir: 1, sh: 22, amt: 0.8, ...st.lit }) + (st.over ?? "") + R.front + R.light);
 }
 // 14B: a fold in skin, sharp like a crease in paper: a dark valley and a white ridge beside it, u 0..1 = how far it has run from the ring over the hand
-const crease = (u) => { if (u <= 0) return ""; const P = [[452, 1078], [520, 1108], [574, 1106], [640, 1158], [702, 1168], [756, 1222]], d = (o) => "M" + P.map(([a, b]) => `${a + o} ${b - o * 1.6}`).join("L"); return [[M.skinS, 13, 0], [E.ink, 4.5, 0], [M.paperL, 6, 4]].map(([c, w, o]) => `<path d="${d(o)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="bevel" pathLength="1" stroke-dasharray="${r1(u * 100) / 100} 2"/>`).join(""); };
+const crease = (u) => { if (u <= 0) return ""; const P = [[606, 1086], [628, 1132], [676, 1146], [706, 1192], [768, 1206]], d = (o) => "M" + P.map(([a, b]) => `${a + o} ${b - o * 1.6}`).join("L"); return [[M.skinS, 13, 0], [E.ink, 4.5, 0], [M.paperL, 6, 4]].map(([c, w, o]) => `<path d="${d(o)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="bevel" pathLength="1" stroke-dasharray="${r1(u * 100) / 100} 2"/>`).join(""); };
 S[14] = (t, x) => {
   if (x.framing === "B") { const q = t - x.f0; return lampside({ t, z: lerp(1.14, 1.26, ease(q / 1.2)), at: [560, 1180], pic: RC.ringOn({ t, u: clamp(q / 0.62), crease: 0, dy: 200 }), under: "", over: crease(clamp((q - 0.6) / 0.3)) }); }
   const s = x.s, v = x.word("L15", 0) - x.t0, J = jun("bust", { head: [500, 900], k: 460, t, sh: tk(s, [[0, 0.1], [v, 0.6], [v + 0.5, 0.3]]), lean: tk(s, [[0, 0], [v, -2], [v + 0.4, 2]]) },
