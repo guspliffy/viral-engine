@@ -114,15 +114,17 @@ function draw5B(t, x) {
   const L = live(sam(), () => ({ pose: { ...rest.pose, expr: t < w9 ? "smile" : "calm" }, yaw: rest.Y, x: 0 }), { seed: 5, amount: 0.6 });
   let st0 = L(u); st0 = { pose: st0.pose, Y: st0.yaw ?? st0.Y, x: 0 };
   const { a: a0, B: B0 } = cape(st0, aS, t);
-  let st = hand(SA, st0, "L", B0.at.hold, aS, "hold");
+  let st = hand(SA, st0, "L", [a0.head[0] + 0.2 * aS.k, a0.head[1] + 1.05 * aS.k], aS, "hold");   // FIX X-1: the cloth is held shut at the collar, not strapped across the chest
   // the shy wave: free hand 6 f up on "smallest one", then three small swings
   const up = go(t, w6, 6 / 30), sw = Math.sin(Math.max(0, t - w6 - 0.2) * 2 * Math.PI / 0.32) * (t > w6 + 0.2 && t < w6 + 1.16 ? 1 : 0);
-  const r0 = a0.handR, tgtR = [r0[0] + (0.12 * sw) * aS.k, r0[1] - up * 0.45 * aS.k];
+  // FIX X-1: the free hand hangs at his side, then lifts to beside his cheek (no strap across the chest) and waves small
+  const hd = a0.head, kk = aS.k, hang = [hd[0] - 0.95 * kk, hd[1] + 2.0 * kk], wv = [hd[0] - 0.8 * kk, hd[1] + 0.45 * kk];
+  const tgtR = [lerp(hang[0], wv[0], up) - 0.1 * sw * kk, lerp(hang[1], wv[1], up)];
   st = hand(SA, st, "R", tgtR, aS, "open");
   const { a, B } = cape(st, aS, t);
   const ssvg = B.back + K.drawLayered(sam(), st.pose, { x: aS.x, y: aS.y, k: aS.k, yaw: aS.yaw }) + B.front;
   x.face(...a.head, 130);
-  const br = samBreath(a, aS.k, t, { start: Math.round(13.2 * 30), count: 1, period: 9999, strength: 0.6 });
+  const br = samBreath({ ...a, head: [a.head[0] - 0.14 * aS.k, a.head[1]] }, aS.k, t, { start: Math.round(13.2 * 30), count: 1, period: 9999, strength: 0.4 });
   return K.frame(v, t, { la: 1, inside: [{ svg: ssvg, foot: [aS.x, aS.y] }], breath: br });
 }
 
