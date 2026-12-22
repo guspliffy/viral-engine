@@ -43,7 +43,7 @@ const SI = {
   ride(st) {   // key-I1 px
     const R = rig(st, [625, 405], 210, [chestW(580, 700, 130, 210, st), leanW(560, 960, 380, st.lean ?? 0), ...(st.warps ?? [])]), f = st.flap ?? 0;
     const tail = [[446, 880], [380, 930], [232, 1036 - 14 * f], [112, 1118 - 30 * f], [54, 1176 - 44 * f, 1], [146, 1216 - 34 * f], [246, 1276 - 20 * f], [328, 1326 - 8 * f, 1], [392, 1230], [440, 1120], [560, 1040], [706, 1000], [710, 900]], body = [[590, 552], [540, 566], [492, 596], [460, 648], [446, 722], [444, 806], [456, 900], [448, 960], [560, 1010], [706, 990], [712, 890], [716, 806], [706, 736], [694, 656], [672, 560]];
-    const col = [[582, 492], [572, 548], [580, 580], [630, 592], [680, 574], [674, 506], [628, 520]], near = limbD(R, [506, 652], [716, 862], { pose: "hold", bend: 1, side: 1, ang: -24, open: [0.2, 0.05], who: "R", holding: true }), far = limbD(R, [672, 640], [772, 846], { pose: "hold", bend: 1, side: 1, ang: -20, who: "L", l: [0.6, 0.62], holding: true });
+    const col = [[582, 492], [572, 548], [580, 580], [630, 592], [680, 574], [674, 506], [628, 520]], near = limbD(R, [506, 652], [716, 862], { pose: "hold", bend: 1, side: 1, ang: -24, open: [0.2, 0.05], who: "R", holding: true }), far = limbD(R, [640, 700], [772, 846], { pose: "hold", bend: 1, side: 1, ang: -20, who: "L", l: [0.6, 0.62], holding: true });
     return { back: far.svg, front: dark(R, tail, { inside: line(R.P([[640, 900], [480, 1040], [330, 1180]]), R.w * 0.8) }) + dark(R, body) + dark(R, col), arm: near.svg, hands: "", at: { dNeck: R.T([628, 545]), dShN: R.T([506, 640]), dShF: R.T([672, 640]), dWaist: R.T([580, 880]), dBack: R.T([448, 740]), chest: R.T([592, 752]), chestF: R.T([708, 742]), rein: near.at.grip, dElbow: near.at.elbow, seat: R.T([560, 1000]), tail: [R.T(tail[4]), R.T(tail[7])], headAt: head(R, [625, 405], 88), miss: near.miss } };
   },
   frontRide(st) {
@@ -53,7 +53,7 @@ const SI = {
   },
   lift(st) {   // key-I4 px, bowed to her
     const R = rig(st, [475, 455], 165, [chestW(420, 660, 100, 165, st), leanW(330, 900, 300, st.lean ?? 0)]), T = [[446, 536], [392, 540], [326, 578], [280, 640], [246, 760], [206, 920], [160, 1070], [134, 1170, 1], [300, 1192], [482, 1172, 1], [476, 1000], [468, 850], [486, 740], [508, 650], [506, 590], [494, 540]], y = 1232;
-    const L = limbD(R, [486, 628], st.take ?? [606, 756], { px: !!st.take, by: st.take ? "grip" : "wrist", pose: "cup", bend: 1, side: 1, who: "L" }), Rr = limbD(R, [326, 628], st.show ?? [214, 768], { px: !!st.show, pose: "reach", bend: 1, side: 1, ang: 112, who: "R" });
+    const L = limbD(R, [486, 628], st.take ?? [606, 756], { px: !!st.take, by: st.take ? "grip" : "wrist", pose: "cup", bend: 1, side: 1, who: "L" }), Rr = limbD(R, [326, 628], st.show ?? [214, 768], { px: !!st.show, pose: "reach", bend: 1, side: 1, ang: 122, who: "R", l: [0.6, 0.52] });
     const boot = (x) => form(R.P([[x - 24, y - 70], [x + 22, y - 70], [x + 24, y - 8], [x + 60, y + 14], [x + 66, y + 34], [x - 26, y + 34], [x - 30, y]]), M.blackL, { k: R.k, w: R.w, shade: M.blackD });
     return { back: "", front: boot(240) + boot(352) + neckD(R, [[448, 500], [440, 560], [496, 560], [496, 500]]) + dark(R, T, { inside: line(R.P([[432, 600], [420, 860], [418, 1180]]), R.w * 0.9) }) + L.svg + Rr.svg, hands: "", at: { dNeck: R.T([470, 545]), handL: L.at, handR: Rr.at, feet: R.T([300, 1266]), headAt: head(R, [475, 455], 34), miss: Math.max(L.miss, Rr.miss) } };
   },
@@ -76,7 +76,7 @@ const SI = {
   },
   heldBehind(st) {   // key-I8 px, moved to the plan's head place
     const W = st.warps ?? [], R = rig(st, [290, 520], 243.7, [chestW(270, 760, 120, 243, st), ...W]), R0 = rig(st, [290, 520], 243.7, W), sq = st.squeeze ?? 0, T = [[236, 610], [184, 660], [150, 740], [150, 830], [190, 900], [300, 940], [400, 900], [430, 800], [440, 700], [420, 650], [370, 626]];
-    const wr = R0.T([436 + 8 * sq, 962 - 6 * sq]), near = DH.limb(R0.T([306, 892]), wr, { k: R.k, lw: R.w, sleeve: "black", skin: "d", pose: "grip", bend: 1, side: 1, ang: 14 + (st.rollDeg ?? 0), l: [0.34, 0.34], owner: "deacon.R", edge: true }), wf = R0.T([618 - 8 * sq, 992]), far = DH.hand("flat", { x: wf[0], y: wf[1], ang: -122 + (st.rollDeg ?? 0), k: R.k, side: 1, skin: "d", owner: "deacon.L", cover: "his far arm comes round behind her" });
+    const wr = R0.T([436 + 8 * sq, 962 - 6 * sq]), near = DH.limb(R0.T([306, 892]), wr, { k: R.k, lw: R.w, sleeve: "black", skin: "d", pose: "grip", bend: 1, side: 1, ang: 14 + (st.rollDeg ?? 0), l: [0.34, 0.34], owner: "deacon.R", edge: true }), wf = R0.T([580 - 6 * sq, 1006]), far = DH.hand("flat", { x: wf[0], y: wf[1], ang: -88 + (st.rollDeg ?? 0), k: R.k, side: 1, skin: "d", owner: "deacon.L", cover: "his far arm comes round behind her" });
     return { back: "", front: dark(R, T) + dark(R, [[250, 580], [236, 640], [290, 672], [372, 660], [372, 600], [320, 620]]), arm: near.arm, hand: near.hand, farHand: far.svg, hands: "", at: { dNeck: R.T([310, 622]), dShN: R.T([190, 700]), dShF: R.T([420, 700]), dWaist: R.T([300, 900]), dBack: R.T([160, 800]), dWrist: near.at.wrist, dWristF: wf, handN: near.at, handF: far.at, headAt: head(R, [290, 520], 82), miss: near.miss } };
   },
 };

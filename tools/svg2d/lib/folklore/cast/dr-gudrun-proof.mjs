@@ -54,6 +54,43 @@ SHEETS.hug = () => {
   return [4 * W * z, H * z, s];
 };
 SHEETS.standins = () => { DR.mood("cold"); const V = DP.VIEWS; return grid(STANDINS.map((p) => { const k = { lift: 42, door: 48, dragged: 46, ride: 60, heldBehind: 70 }[p] ?? 70, b = standIn(p, { x: p === "dragged" ? 200 : 150, y: 60, k }), o = oval(b.at.headAt), a = b.at, c = p === "door" ? redCoat("overArm", { a: a.coatA, b: a.coatB, k: k * 0.95 }) : null; return [p, o.back + b.back + b.front + (c ? c.back + c.front : "") + (b.farHand ?? "") + (b.arm ?? "") + (b.hand ?? "") + o.front + b.hands]; }), 4, 300, 330); };
+// every pose standing in its own view of the plan, with the stand-in: what the scenes get
+const V = DP.VIEWS, bar = (x, y, w, h, c = M.wood) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#141228" stroke-width="7"/>`;
+const gp = (p, v, st = {}, hd = {}) => G.person(p, { ...V[v].at.g, t: 0.4, ...st }, { yaw: V[v].at.g.yaw, ...hd }), dv = (p, v, st = {}) => { const b = standIn(p, { ...V[v].at.d, ...st }), o = oval({ ...b.at.headAt, yaw: V[v].at.d.yaw }); return { b, o }; };
+export const VIEWSHOTS = {
+  PAIR() { const a = V.PAIR.at, g = gp("rideBust", "PAIR", { gust: 0.6, armL: { grip: [a.hatHand.x, a.hatHand.y], pose: "press" } }, { expr: "laugh", wind: 1 }), d = dv("frontRide", "PAIR"); return g.h.back + g.b.back + g.b.front + g.h.front + d.b.front + d.o.front + g.b.hands; },
+  HERFACE: () => gp("faceBust", "HERFACE", {}, { expr: "freeze", wind: 1 }).svg,
+  PORCH() { const d = dv("lift", "PORCH", { take: [660, 860] }), g = gp("lifted", "PORCH", { armR: { grip: [672, 858] }, hem: 4.55 }, { expr: "startle" }); return d.b.back + d.b.front + d.o.front + g.svg; },
+  PULL(tear = 0, t = 0.4) { const a = V.PULL.at, d = dv("pull", "PULL", { fists: [a.fists.x, a.fists.y] }), g = gp("pull", "PULL", { t, tear, fists: [a.fists.x, a.fists.y], armL: { tip: [a.rope.x, a.rope.y1 - 10] } }, { expr: "strain" }), b = redCoat("band", { a: [a.fists.x, a.fists.y], b: g.b.at.coatB, k: a.g.k, tear, t }); return bar(a.rope.x - 8, 0, 16, a.rope.y1, M.gold) + d.b.back + b.back + g.h.back + g.b.back + g.b.front + g.h.front + b.front + g.b.hands + d.b.front + d.o.front; },
+  DRAG() { const a = V.DRAG.at, f = [600, 1010], d = dv("dragged", "DRAG", { fists: f, u: 0.7 }), c = redCoat("drag", { x: f[0], y: f[1], k: 150, ang: -12, t: 0.3 }), g = gp("fallBack", "DRAG", { u: 0.5 }, { expr: "fear" }); return c.back + c.front + d.b.back + d.b.front + d.o.front + g.svg; },
+  MOUND: () => gp("ground", "MOUND", {}, { expr: "breathless" }).svg, TWO: () => gp("kneelSide", "TWO", {}, { expr: "broken" }).svg,
+  ROOMbolt() { const a = V.ROOM.at; return bar(550, 1060, 380, 40, M.iron) + gp("bolt", "ROOM", { armR: { grip: [690, 1082] }, armL: { grip: [770, 1080] }, hem: 4.1 }, { expr: "strain", yaw: 118 }).svg; },
+  SPLIT() { const a = V.SPLIT.at, d = dv("door", "SPLIT"), c = redCoat("overArm", { a: d.b.at.coatA, b: d.b.at.coatB, k: a.g.k, t: 0.2 }), g = gp("doorLean", "SPLIT", { wall: 512 }, { expr: "tearProfile", yaw: 88 }); return `<rect x="608" width="480" height="1920" fill="${M.sky2}"/>` + bar(512, -20, 96, 1960) + g.svg + d.b.front + c.back + c.front + d.o.front + d.b.hands; },
+  EARS: () => bar(-20, -20, 280, 1960) + gp("listen", "EARS", { wall: 260 }, { expr: "listen" }).svg,
+  BOLT: () => { const a = V.BOLT.at; return bar(600, 1305, 460, 50, M.iron) + gp("hold", "BOLT", { armR: { grip: [a.bolt.x - 40, a.bolt.y] } }, { expr: "torn" }).svg; },
+  STEPlift() { const a = V.STEP.at, l = [430, 1290], r = [660, 1285], c = redCoat("lift", { a: l, b: r, k: a.g.k, u: 0.25, t: 0.4 }), g = gp("crouchLift", "STEP", { armR: { grip: l }, armL: { grip: r } }, { expr: "softLit" }); return bar(110, 1520, 860, 130, M.snowS) + g.h.back + g.b.back + g.b.front + g.h.front + c.back + c.front + g.b.hands; },
+  STEPlying: () => { const a = V.STEP.at; return bar(110, 1520, 860, 130, M.snowS) + coatOne("lying", { x: a.coat.x, y: a.coat.y + 20, w: 640, t: 0 }); },
+  WEAR() { const g = gp("front", "WEAR", { tight: 0.6 }, { expr: "understand" }), h = DH.hand("curl", { x: g.b.at.rim[0], y: g.b.at.rim[1], ang: g.b.at.rimAng, side: -1, k: 300, skin: "d", u: 0.8 }); return g.svg + h.svg; },
+  WEARtug: () => gp("tug", "WEAR", { tight: 1, tug: 1 }, { expr: "strain" }).svg,
+  PRINTS: () => { const a = V.PRINTS.at.hem; return coatOne("hem", { ...a, t: 0 }); },
+};
+const viewSheet = (names, cols) => { const w = 360, h = 640, L = names.map((n) => { DR.mood(/ROOM|SPLIT|EARS|BOLT|tug/.test(n) ? "lamp" : /PAIR|HERF/.test(n) ? "tender" : "cold"); return [n, VIEWSHOTS[n](), /ROOM|SPLIT|EARS|BOLT/.test(n) ? M.wall : M.sky2, "0 0 1080 1920"]; }); return grid(L, cols, w, h); };
+SHEETS.viewsA = () => viewSheet(["PAIR", "HERFACE", "PORCH", "PULL", "DRAG", "MOUND", "TWO", "ROOMbolt"], 4);
+SHEETS.viewsB = () => viewSheet(["SPLIT", "EARS", "BOLT", "STEPlying", "STEPlift", "WEAR", "WEARtug", "PRINTS"], 4);
+SHEETS.one = () => { const [n, a] = process.env.V.split(":"); if (a) { const f = VIEWSHOTS[n]; VIEWSHOTS[n] = () => f(+a); } return viewSheet([n], 1).map((q, i) => (i < 2 ? q * 2 : `<g transform="scale(2)">${q}</g>`)); };
+SHEETS["coat-motion"] = () => {   // 12 fps, 10 cells: every move in its own scale
+  DR.mood("tender"); const w = 118, h = 170, rows = [
+    ["flying", (t) => G.person("rideBack", { x: 88, y: 40, k: 27, t, gust: 0.7 }, { expr: "blissful", wind: 1 }).svg],
+    ["lying > sink", (t, i) => coatOne("lying", { x: 57, y: 110, w: 96, t, sink: Math.max(0, (i - 2) / 7) })],
+    ["tight", (t, i) => G.person("tug", { x: 57, y: 34, k: 30, t, tight: i / 9, tug: 0.5 - 0.5 * Math.cos(t * 7) }, { expr: "strain" }).svg],
+    ["gallop hug", (t) => `<g transform="translate(-14 -30) scale(0.115)">${hugShot("ride", { t }).svg}</g>`],
+    ["hand curls out", (t, i) => { const b = G.person("front", { x: 118, y: -28, k: 78, t, tight: 0.6 }, { expr: "understand" }); return b.svg + DH.hand("curl", { x: b.b.at.rim[0], y: b.b.at.rim[1], ang: b.b.at.rimAng, side: -1, k: 78, skin: "d", u: i / 9 }).svg; }],
+    ["slip on", (t, i) => G.person("slipOn", { x: 57, y: 34, k: 30, t, u: i / 9 }, { expr: "closedSad" }).svg],
+    ["fall back", (t, i) => G.person("fallBack", { x: 50, y: 34, k: 22, t, u: i / 9 }, { expr: "fear" }).svg],
+    ["torn back", (t, i) => { DR.mood("cold"); const q = `<g transform="translate(6 -22) scale(0.09)">${hugShot("coat", { t, drag: i / 9 }).svg}</g>`; DR.mood("tender"); return q; }],
+  ];
+  return [10 * w, rows.length * h, rows.map(([lab, f], r) => Array.from({ length: 10 }, (_, i) => cell(i * w, r * h, w, h, f(0.3 + i / 12, i), i ? "" : lab)).join("")).join("")];
+};
 export const page = ([w, h, body], bg = "#20285f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
 if (process.argv[1]?.endsWith("dr-gudrun-proof.mjs")) {
   const { chromium } = createRequire("/opt/node-tools/node_modules/playwright/")("/opt/node-tools/node_modules/playwright"), av = process.argv.slice(2), oi = av.indexOf("--out"), out = oi >= 0 ? av.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/dark-river/sheets"; mkdirSync(out, { recursive: true });

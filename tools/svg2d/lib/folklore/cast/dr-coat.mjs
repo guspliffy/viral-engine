@@ -19,7 +19,7 @@ import * as DH from "./dr-hands.mjs";
 const { M, E, hash, clamp, lerp } = DR, { path, even, sample, ink, line, form, uni, fur, zig, dots, stroke, mixc, f1, ease, inkW, tubePts, offset } = DH;
 const D = Math.PI / 180, TAU = Math.PI * 2;
 export const ss = (a, b, v) => ease((v - a) / (b - a));
-const mid = (a, b, u = 0.5) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+export const mid = (a, b, u = 0.5) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 
 // ---------- the rig: typed points (key px or hh x 100) -> warps -> screen. org = where the head centre is in the typed picture, U = one hh there
 export function rig(st, org = [0, 0], U = 100, warps = []) {
@@ -96,8 +96,8 @@ const S = {
     const mh = R.T([-59 * pin, 137]), hole = { x: mh[0], y: mh[1], rx: 0.17 * k, ry: 0.25 * k, ang: 14 * R.f }, rim = R.T([-72 * pin, 146]);
     const cr = lerp(1, 0.84, tg), up = -9 * tg, col = [[-40, 58], [-55, 78], [-46, 104], [lerp(-22, -42, op), 121 + 12 * op], ...(op > 0.35 ? [] : [[cx, 126 + 6 * op]]), [lerp(24, 42, op), 121 + 12 * op], [48, 103], [56, 78], [40, 58]].map(([x, y]) => [x * cr + tr * 0.4, y + up]), but = [148, 186, 226, 268, 312, 356].filter((y) => y < hem - 60).map((y) => { const p = R.T([cx + 21, y]); return form(Array.from({ length: 7 }, (_, i) => [p[0] + Math.cos(i / 7 * TAU) * 0.052 * k, p[1] + Math.sin(i / 7 * TAU) * 0.05 * k]), M.silver, { k, w: R.w * 0.65, shade: M.silverD, sh: [-0.015, -0.015] }); }).join("");
     const n = Math.round((hem - 112) / 15);
-    const capL = [[-30, 66], [-56, 78], [-74, 98], [-82, 128], [-60, 150], [lerp(-2, -40, op), 150], [lerp(-6, -36, op), 90]], capR = [[lerp(-6, 32, op), 90], [lerp(-2, 38, op), 150], [58, 146], [64, 128], [66, 98], [50, 78], [30, 66]];
-    return { back: "", front: body + [capL, capR].map((c) => `<path d="${path(R.P(c))}" fill="${M.coat}"/>`).join("") + ink(path(R.P(capL.slice(0, 4)), false), R.w) + ink(path(R.P(capR.slice(3)), false), R.w) + holeAt(R, mh, hole.rx, hole.ry, hole.ang, 3) + (op > 0.01 ? "" : fur(R.P(strip), 0.105 * k, { k, seed: 31, n, flecks: n, w: R.w * 0.85 }) + but), collar: op > 0.35 ? fur(R.P(col.slice(0, 4)), 0.165 * k, { k, seed: 33, n: 9, flecks: 8, w: R.w * 0.9, round: 0.4 }) + fur(R.P(col.slice(4)), 0.165 * k, { k, seed: 34, n: 9, flecks: 8, w: R.w * 0.9, round: 0.4 }) : fur(R.P(col), 0.165 * k * lerp(1, 1.06, tg), { k, seed: 33, n: 19, flecks: 17, w: R.w * 0.9, round: 0.3 }), at: { hole, rim, rimAng: st.flip ? -10 : 190, shL: R.T([48, 100]), shR: R.T([-52, 104]), collarL: R.T([-24 * cr, 118 + up]), collarR: R.T([26 * cr, 118 + up]), button: R.T([cx, 180]) } };
+    const capL = [[-42, 72], [-56, 78], [-74, 98], [-82, 128], [-60, 150], [lerp(-2, -40, op), 150], [lerp(-8, -38, op), 118], [-42, 98]], capR = [[lerp(-8, 36, op), 118], [lerp(-2, 38, op), 150], [58, 146], [64, 128], [66, 98], [50, 78], [40, 72], [40, 98]];
+    return { back: "", front: body + [capL, capR].map((c) => `<path d="${path(R.P(c))}" fill="${M.coat}"/>`).join("") + ink(path(R.P(capL.slice(0, 4)), false), R.w) + ink(path(R.P(capR.slice(3, 7)), false), R.w) + holeAt(R, mh, hole.rx, hole.ry, hole.ang, 3) + (op > 0.01 ? "" : fur(R.P(strip), 0.105 * k, { k, seed: 31, n, flecks: n, w: R.w * 0.85 }) + but), collar: op > 0.35 ? fur(R.P(col.slice(0, 4)), 0.165 * k, { k, seed: 33, n: 9, flecks: 8, w: R.w * 0.9, round: 0.4 }) + fur(R.P(col.slice(4)), 0.165 * k, { k, seed: 34, n: 9, flecks: 8, w: R.w * 0.9, round: 0.4 }) : fur(R.P(col), 0.165 * k * lerp(1, 1.06, tg), { k, seed: 33, n: 19, flecks: 17, w: R.w * 0.9, round: 0.3 }), at: { hole, rim, rimAng: st.flip ? -10 : 190, shL: R.T([48, 100]), shR: R.T([-52, 104]), collarL: R.T([-24 * cr, 118 + up]), collarR: R.T([26 * cr, 118 + up]), button: R.T([cx, 180]) } };
   },
   // key-I8 px, both of them inside it. Slots: back | panels (over both bodies) | lapel | front (hole + rim, his arm goes over it)
   shared(st) {
@@ -109,8 +109,8 @@ const S = {
     const hb = [[212, 600], [150, 640], [112, 720], [116, 800], [170, 872], [260, 930], [330, 900], [300, 840], [250, 780], [214, 700]].map((p) => shy(p)), hisIn = form(R.P(hb), M.coat, { k, w: R.w, shade: M.coatD, sh: [0.07, -0.04], so: 0.95 });
     const panels = panel(R, his, { n: 8, furHem: 0.16, seed: 45, folds: [[0.1, 0.12, 0.12, 0.08], [0.45, 0.42, 0.12, 0.15], [0.72, 0.7, 0.05, 0.1, "l"]] }) + panel(R, left, { n: 6, furHem: 0.16, seed: 47, folds: [[0.24, 0.3, 0.16, 0.12], [0.6, 0.62, 0.07, 0.3, "l"], [0.86, 0.8, 0.1, 0.35]] }) + `<path d="${path(R.P([[238, 860], [330, 850], [410, 1010], [300, 1080], [236, 980]]))}" fill="${M.coat}"/>`;
     const nearFur = fur(R.P(L0), 0.155 * k, { k, seed: 51, n: 29, flecks: 28, w: R.w * 0.9 });
-    const lp = [[496, 612], [446, 636], [392, 706], [358, 800], [300, 862], [286, 930], [400, 940], [470, 880], [520, 800], [556, 700], [548, 630]], lapel = form(R.P(lp), M.coat, { k, w: R.w, shade: M.coatD, sh: [-0.05, -0.05], so: 0.85, inside: line(R.P([[470, 650], [430, 740], [392, 820], [376, 880]]), R.w * 0.8, { col: mixc(M.coatD, E.ink, 0.5) }) }) + fur(R.P([[482, 606], [532, 622], [552, 672], [530, 738], [470, 802], [412, 872]]), 0.13 * k, { k, seed: 53, n: 13, flecks: 12, w: R.w * 0.9 });
-    const hp = R.T([322, 905]), hole = { x: hp[0], y: hp[1], rx: 0.17 * k, ry: 0.28 * k, ang: 14 };
+    const lp = [[496, 606], [436, 622], [378, 684], [344, 782], [300, 862], [286, 930], [400, 940], [470, 880], [520, 800], [556, 700], [548, 630]], lapel = form(R.P(lp), M.coat, { k, w: R.w, shade: M.coatD, sh: [-0.05, -0.05], so: 0.85, inside: line(R.P([[470, 650], [430, 740], [392, 820], [376, 880]]), R.w * 0.8, { col: mixc(M.coatD, E.ink, 0.5) }) }) + fur(R.P([[482, 606], [532, 622], [552, 672], [530, 738], [470, 802], [412, 872]]), 0.13 * k, { k, seed: 53, n: 13, flecks: 12, w: R.w * 0.9 });
+    const hp = R.T([322, 905]), hole = { x: hp[0], y: hp[1], rx: 0.2 * k, ry: 0.33 * k, ang: 14 };
     return { back, panels: hisIn + panels, nearFur, lapel, front: holeAt(R, hp, hole.rx, hole.ry, 14, 7), at: { hole, rim: R.T([356, 912]), rimAng: 12, shL: R.T([604, 640]), belt: R.T([520, 880]) } };
   },
   band(st) {
@@ -147,7 +147,7 @@ const S = {
     const hp = R.T([-62, 42]), hole = { x: hp[0], y: hp[1], rx: 0.2 * k, ry: lerp(0.24, 0.1, sk) * k, ang: -14 }, neck = R.P([[-134, 34], [-140, -2], [-122, -32], [-100, -26], [-94, 6], [-108, 36]]), col = R.P([[-104, 52], [-88, 14], [-100, -30], [-128, -40], [-146, -6], [-140, 36], [-112, 54]]);
     const sl = R.P([[20, -58], [52, -30], [66, 14], [44, 52]]), cuff = R.P([[14, 46], [42, 56], [70, 50]]);
     const sleeve = uni([tubePts(sample(sl, 5), (s) => lerp(0.2, 0.21, s) * k * lerp(1, 0.86, sk), undefined, { tip: false })], M.coat, { k, w: R.w, shade: M.coatD, sh: [-0.05, -0.04], so: 0.9, inside: line([sl[0], sl[1], sl[2]].map(([x, y]) => [x + 0.06 * k, y]), R.w * 0.7, { col: deep }) }) + fur(cuff, 0.1 * k, { k, seed: 97, n: 5, flecks: 4, w: R.w * 0.85 });
-    return { back: "", front: form(neck, M.blackD, { k, w: R.w }) + form(O, M.coat, { k, w: R.w, shade: M.coatD, so: 0.85, sh: [-0.02, -0.12 * h], inside }) + fur(R.P(hemR), 0.135 * k, { k, seed: 91, n: 9, flecks: 8, w: R.w * 0.9 }) + fur(mid2, 0.105 * k, { k, seed: 93, n: 15, flecks: 14, w: R.w * 0.85 }) + Bt + holeAt(R, hp, hole.rx, hole.ry, hole.ang, 9) + sleeve + fur(col, 0.15 * k, { k, seed: 95, n: 17, flecks: 14, w: R.w * 0.9 }), at: { hole, rim: R.T([-74, 58]), rimAng: 110, collar: R.T([-120, 0]), k } };
+    return { back: "", front: form(O, M.coat, { k, w: R.w, shade: M.coatD, so: 0.85, sh: [-0.02, -0.12 * h], inside }) + form(neck, M.blackD, { k, w: R.w }) + fur(R.P(hemR), 0.135 * k, { k, seed: 91, n: 9, flecks: 8, w: R.w * 0.9 }) + fur(mid2, 0.105 * k, { k, seed: 93, n: 15, flecks: 14, w: R.w * 0.85 }) + Bt + holeAt(R, hp, hole.rx, hole.ry, hole.ang, 9) + sleeve + fur(col, 0.15 * k, { k, seed: 95, n: 17, flecks: 14, w: R.w * 0.9 }), at: { hole, rim: R.T([-74, 58]), rimAng: 110, collar: R.T([-120, 0]), k } };
   },
   lift(st) {
     const { a, b } = st, k = st.k, t = st.t ?? 0, u = ease(st.u ?? 1), sw = 0.05 * Math.sin(TAU * t / 2.4) + (st.sway ?? 0) * 0.05, R = rig({ x: 0, y: 0, k }, [0, 0], k), g = Math.max(0.3 * k, Math.hypot(b[0] - a[0], b[1] - a[1])), H = lerp(0.9, 3.05, u) * k, c = mid(a, b), pt = (p, x, y) => [p[0] + x * k, p[1] + y * k];
@@ -161,7 +161,7 @@ const S = {
   hem(st) {
     const k = st.w / 2.6, t = st.t ?? 0, R = rig({ x: st.x, y: st.y, k }, [0, 0], 100), sw = 0.02 * Math.sin(TAU * t / 2.7), F = mesh(R, [[-60, 330], [-104, 210], [-130, 100], [-138, 22]], [[250, 330], [226, 210], [190, 90], [142, -30]], { bow: 0, wave: (s, v) => [sw * s, -0.42 * s * s * Math.sin(Math.PI * v) ** 0.8 + 0.03 * s ** 3 * Math.sin(v * 13)] });
     const boot = (x, y, a) => { const c = Math.cos(a * D), s = Math.sin(a * D), P = [[-17, 26], [-19, -6], [-15, -32], [0, -42], [15, -32], [19, -6], [17, 26]].map(([p, q]) => R.T([x + p * c - q * s, y + p * s + q * c])); return form(P, M.earthL, { k, w: R.w, shade: M.earthD, so: 0.8, inside: line([[-13, -14], [0, -19], [13, -14]].map(([p, q]) => R.T([x + p * c - q * s, y + p * s + q * c])), R.w * 0.6) }); };
-    return { back: boot(-42, -34, -14) + boot(20, -46, 6), front: panel(R, F, { n: 9, furHem: 0.17, nH: 17, seed: 111, folds: [[0.25, 0.18, 0.12, 0.2], [0.5, 0.48, 0.1, 0.15], [0.78, 0.8, 0.1, 0.2]] }), at: { toes: [R.T([-52, -74]), R.T([24, -88])], hem: F(1, 0.4) } };
+    return { back: boot(-46, -50, -14) + boot(14, -64, 6), front: panel(R, F, { n: 9, furHem: 0.17, nH: 17, seed: 111, folds: [[0.25, 0.18, 0.12, 0.2], [0.5, 0.48, 0.1, 0.15], [0.78, 0.8, 0.1, 0.2]] }), at: { toes: [R.T([-56, -90]), R.T([18, -106])], hem: F(1, 0.4) } };
   },
 };
 export const STATES = Object.keys(S);
