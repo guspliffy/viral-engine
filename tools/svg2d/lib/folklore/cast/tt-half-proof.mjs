@@ -1,0 +1,19 @@
+// Proof sheets of tt-half.mjs.   node tt-half-proof.mjs <sheet,...> [version]   -> out/tt-a1/<sheet>-<version>.svg + .png (sheets: heads black poses frame0 motion size)
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+import * as TT from "../../legend-tt-look.mjs"; import * as TP from "../../legend-tt-plan.mjs"; import * as H from "./tt-half.mjs";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.."), OUT = ROOT + "/out/tt-a1/", REF = ROOT + "/storyboards/series/legend/teke-teke/design/ref/", require = createRequire(import.meta.url);
+const [, , which = "heads", ver = "a"] = process.argv; const { M, E } = TT, S = {}, txt = (x, y, s, c = "#fff") => `<text x="${x}" y="${y}" font-size="18" fill="${c}" font-family="sans-serif">${s}</text>`;
+const img = (f, x, y, w, h) => `<image href="data:image/jpeg;base64,${fs.readFileSync(REF + f).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+async function save(name, W, H2, body, { bg = M.sky, scale = 1, vw = W, vh = H2 } = {}) {
+  const f = `${OUT}${name}-${ver}`, svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H2}" viewBox="0 0 ${vw} ${vh}"><rect width="${vw}" height="${vh}" fill="${bg}"/>${TT.defs()}${body}</svg>`; fs.writeFileSync(f + ".svg", svg);
+  const { chromium } = require("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H2 }, deviceScaleFactor: scale }); await p.setContent(`<body style="margin:0">${svg}</body>`); await p.screenshot({ path: f + ".png" }); await b.close(); console.log(f + ".png", W, H2, Math.round(body.length / 1024) + " KB");
+}
+const hd = (o) => { const h = H.tekeHead(o); return h.back + h.front; };
+S.heads = async () => { let b = img("crop-heads.jpg", 0, 0, 1100, 626); const L = [{ yaw: 4, roll: -86, x: 290, y: 860, k: 300 }, { yaw: 10, roll: -8, x: 810, y: 830, k: 300, jaw: 1 }]; for (const o of L) b += hd({ t: 0, ...o }); await save("heads", 1100, 1300, b); };
+S.yaw = async () => { let b = ""; [-88, -45, -20, 0, 20, 45, 65, 88].forEach((y, i) => { b += hd({ x: 150 + (i % 4) * 290, y: 170 + (i >> 2) * 420, k: 220, yaw: y }) + txt(20 + (i % 4) * 290, 24 + (i >> 2) * 420, y); }); [30, 60, 90, 120].forEach((r, i) => { b += hd({ x: 150 + i * 290, y: 1030, k: 220, yaw: -15, roll: r }) + txt(20 + i * 290, 860, "roll " + r); }); await save("yaw", 1180, 1380, b); };
+S.face = async () => { await save("face", 1000, 1000, hd({ x: 500, y: 420, k: 620, yaw: 0, look: [0, 0] })); };
+export const STATES = (k) => [["hang", { from: [300, 250], k, floor: 250 + 2.6 * k }], ["hang", { from: [860, 250], k, floor: 250 + 2.6 * k, sway: 6, corner: 1 }], ["flat", { from: [260, 980], k, to: [1000, 1090], floor: 1090, wide: .26 * k, dir: 1, ang: 0 }], ["slide", { from: [320, 1290], k, u: .8, ang: 90, len: 1.2 }], ["drag", { from: [720, 1290], k, over: [900, 1330], to: [960, 1560], ang: 20 }]];
+S.black = async () => { let b = ""; for (const [n, o] of STATES(210)) b += H.sheet(n, { ...o }).svg; const g = `<rect x="600" width="600" height="0"/>`; const body = `<g transform="scale(.5)"><g style="filter:brightness(0)">${b}</g></g><g transform="translate(600) scale(.5)"><rect y="796" width="1200" height="8" fill="#5a4a6a"/>${b}</g>`; await save("black", 1200, 830, body, { bg: "#8d86a8" }); };
+S.shoes = async () => { const b = H.shoes({ from: [150, 330], to: [1120, 180], k: 230, k2: 80, hana: true }) + H.dots({ path: [[100, 440], [260, 430], [400, 445], [560, 430]], k: 300 }) + H.dots({ path: [[700, 440], [860, 430], [1000, 445]], k: 300, kind: "wet" }); await save("shoes", 1200, 500, b); };
+export { S, save, hd, txt, img, TT, TP, H, M, E, REF, OUT };
+if (process.argv[1] === fileURLToPath(import.meta.url)) { TT.resetIds(); TT.mood("night"); for (const n of which.split(",")) await S[n](); }
