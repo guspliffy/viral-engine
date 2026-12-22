@@ -23,6 +23,8 @@ async function sheet(name, w, h, body, max = 1200) {
 const kb = (n, s) => (console.log(n, Math.round((typeof s === "string" ? s : s.back + s.front).length / 1024) + " KB"), typeof s === "string" ? s : s.back + s.front);
 LZ.mood("threat");
 const SHEETS = {
+  async try3() { const c = "80 100 960 1640", o = { w: 500 }; await sheet("wings-try", 1500, 1710, cell(0, 3, "I4", img("key-I4.jpg"), "120 100 960 1640", o) + cell(1, 3, "coat", kb("coat", W.coat({ t: 0 })), c, o) + cell(2, 3, "openR", kb("open", W.coat({ openR: 1 })), c, o) + cell(3, 3, "openL + stir", kb("coat", W.coat({ openL: 1, bumpL: { size: 0 }, bumpR: { stir: .5 } })), c, o) + cell(4, 3, "wrapped", `<circle cx="600" cy="640" r="430" fill="${M.moonDisc}"/>` + kb("wr", W.wrapped({ t: 0 })), c, o) + cell(5, 3, "breath + openR .5", kb("coat", W.coat({ openR: .5, bumpL: { breath: 1 } })), c, o)); },
+  async try2() { await sheet("wings-try", 1400, 1200, cell(0, 2, "I4", img("key-I4.jpg"), "120 100 960 1640", { w: 700 }) + cell(1, 2, "coat", kb("coat", W.coat({ t: 0 })), "80 100 960 1640", { w: 700 })); },
   async try1() {
     let s = "", i = 0; const add = (n, x) => { s += cell(i++, 5, n, kb(n, x), undefined, { w: 300 }); };
     s += cell(i++, 5, "I4", img("key-I4.jpg"), undefined, { w: 300 }); add("coat", W.coat({ t: 0 })); add("openR", W.coat({ openR: 1 })); add("gate .5", W.gate(.5)); add("gate 1", W.gate(1));
