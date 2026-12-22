@@ -11,6 +11,7 @@
 //               glass: { yaw, look, talk, jaw, teeth, dx, dy, k, bright } | null = the side window is empty      steam fog doorOpen herSeat = car options
 //               mid(R) -> svg between the girl and the two adults      teethOver = true: the caller draws things in her mouth: mouth(h) -> svg after her head
 //               order: outside, car, glass, girl, bench top, her, him, (her hands), dash + wheel, his hands, light
+//   HER REAL MOUTH: before shot 18 the woman never shows a long tooth (only the glass does); from 18 on she shows the counter. st.real overrides.   HOME = where everybody sits (dx, dy count from there)
 //   Everything is a pure function of the numbers: no state, no random, no clock.
 // ===================================================================
 import * as SY from "./legend-say-look.mjs";
@@ -35,20 +36,26 @@ export const back = (t, at, dur, over = 0.06) => { const u = clamp((t - at) / du
 export const keys = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const [a, va] = K[i - 1], [b, vb, e] = K[i], u = (e === "lin" ? (q) => q : eio)((t - a) / (b - a)); return Array.isArray(va) ? va.map((v, j) => lerp(v, vb[j], u)) : lerp(va, vb, u); } return K.at(-1)[1]; };   // [[t, v | [..]], ...] eased between
 export const drift = (t, a, sd = 0, hz = 0.23) => a * (0.65 * Math.sin(6.283 * hz * t + sd) + 0.35 * Math.sin(6.283 * hz * 2.3 * t + sd * 2.1));   // idle life of a head: a slow uneven wander
 // ---------------------------------------------------------------- shared by all framings
+// where the people sit, measured against the keys with the finished drawings (over SP.VIEWS where it differs)
+export const HOME = {
+  FRONT: { her: { x: 322, y: 885, k: 362, yaw: 30 }, him: { x: 896, y: 852, k: 350, yaw: -25 }, girl: { x: 598, y: 925, k: 262, yaw: 10 }, skull: { x: 106, y: 572, k: 282 } },
+  BACK: { him: { x: 86, y: 832, k: 476, yaw: 82 } },
+};
 const memo = (f) => { if (!f) return null; const m = new Map(); return (q) => { const k = Math.round(q * 1e4); if (!m.has(k)) m.set(k, f(q)); return m.get(k); }; };
 export const setup = (view, st) => {
   const t = st.t ?? 0, bars = st.bars ?? st.x?.bars ?? 5, teeth = st.teeth ?? st.x?.teeth ?? 0, S = SP.shake(t, st.amp ?? 1);
   const tremble = st.tremble ?? (st.x?.cues?.teeth ? toothTremble(st.x.cues.teeth.map(([at, dir]) => ({ at, dir })), t) : 0);
   const R = SC.car(view, t, { shake: S, bars, drive: st.drive ?? 1, ...(st.headlights !== undefined ? { headlights: st.headlights } : {}), ...(st.charm !== undefined ? { charm: st.charm } : {}), ...(st.car ?? {}) });
   const c = Math.cos(S.r * D), n = Math.sin(S.r * D), P = ([x, y]) => [540 + S.x + (x - 540) * c - (y - 960) * n, 960 + S.y + (x - 540) * n + (y - 960) * c];
-  return { view, V: SP.VIEWS[view], t, bars, teeth, tremble, S, P, R, prev: memo(st.prev) };
+  const real = st.real ?? (st.x ? parseInt(st.x.shot, 10) >= 18 : true);
+  return { view, V: { ...SP.VIEWS[view], heads: { ...SP.VIEWS[view].heads, ...(HOME[view] ?? {}) } }, real, t, bars, teeth, tremble, S, P, R, prev: memo(st.prev) };
 };
 export const camera = (st, svg) => { const q = st.cam; return q ? `<g transform="${SP.cam(q.z ?? 1, q.at ?? [540, 960], q.d ?? [0, 0], q.rot ?? 0)}">${svg}</g>` : svg; };
 const rimOf = (X, who) => { const r = SC.rimFrom(X.view, who, { bars: X.bars }); return { side: r.side, col: r.col, a: r.a }; };
 // the head's way for whatever hangs on it
 const pastOf = (X, who, o, home, leanK) => (X.prev ? (q) => { const p = X.prev(q)?.[who] ?? o; return { x: home.x + (p.dx ?? 0) + (p.lean ?? 0) * leanK, y: home.y + (p.dy ?? 0), roll: (p.roll ?? 0) + (p.lean ?? 0) * 7, yaw: p.yaw ?? home.yaw }; } : undefined);
 export function herAt(X, pose, o, home = X.V.heads.her) {
-  const k = o.k ?? home.k, t = X.t, { yaw = home.yaw, dx = 0, dy = 0, armL, armR, lean = 0, flip, twist, body = {}, hair, veil, teeth = X.teeth, tremble = X.tremble, ...hd } = o;
+  const k = o.k ?? home.k, t = X.t, { yaw = home.yaw, dx = 0, dy = 0, armL, armR, lean = 0, flip, twist, body = {}, hair, veil, teeth = X.real ? X.teeth : 0, tremble = X.real ? X.tremble : 0, ...hd } = o;
   const b = sayBody(pose, { x: home.x + dx, y: home.y + dy, k, t, lean, flip, twist, armL, armR, ...body }), ha = b.at.headAt;
   const h = sayHead({ t, blink: blinkAt(t, 5), expr: "calm", ...hd, x: ha.x, y: ha.y, k, yaw, roll: (hd.roll ?? 0) + ha.roll, teeth, tremble, hair: { ...ha.hair, ...hair }, veil: { ...ha.veil, ...veil }, past: pastOf(X, "her", o, home, 0.6 * k), rim: hd.rim === undefined ? rimOf(X, "her") : hd.rim });
   return { b, h, back: h.back + b.back, front: b.front + h.front, hands: b.hands };
@@ -77,9 +84,9 @@ export const onWheel = (deg, V = SP.VIEWS.FRONT, fx = 0.98, fy = 0.9) => [V.whee
 export function front(st = {}) {
   const X = setup("FRONT", { ...st, car: { ...(st.doorOpen !== undefined ? { doorOpen: st.doorOpen } : {}), ...(st.herSeat !== undefined ? { herSeat: st.herSeat } : {}), ...(st.steam ? { steam: st.steam } : {}), ...(st.fog ? { fog: st.fog } : {}), ...(st.car ?? {}) } }), { R, V } = X;
   const her = st.her === null ? null : herAt(X, "front", { expr: "calm", look: [0.6, 0], ...(st.her ?? {}) });
-  const him = st.him === null ? null : (() => { const o = st.him ?? {}, pose = o.pose ?? "front"; return himAt(X, pose, { ...(pose === "front" ? { armL: { to: onWheel(-46) }, armR: { to: onWheel(40) } } : {}), ...o, pose: undefined }); })();
+  const him = st.him === null ? null : (() => { const o = st.him ?? {}, pose = o.pose ?? "front"; return himAt(X, pose, { ...(pose === "front" ? { armL: { to: onWheel(-62), swing: 0.4, min: 0.4, split: 0.6 }, armR: { to: onWheel(40) } } : {}), ...o, pose: undefined }); })();
   const g = st.girl ? girlAt(X, st.girl) : null;
-  const glass = st.glass && R.glass.side ? reflect(X, "sideWindow", R.glass.side, V.side.skull, { clear: true, tint: 0, sheen: 0, ...st.glass }) : "";
+  const glass = st.glass && R.glass.side ? reflect(X, "sideWindow", R.glass.side, V.heads.skull, { clear: true, tint: 0, sheen: 0, ...st.glass }) : "";
   let s = R.out + R.back + glass + R.glassTop;
   if (st.heap) s += R.wrap(heap(X, st.heap));
   if (g) s += R.wrap(g.back + g.front) + (st.girl.under ? R.wrap(g.hands) : "");
