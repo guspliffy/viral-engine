@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import * as MN from "../../legend-mnn-look.mjs";
 import { petals } from "./mnn-petals.mjs";
+import * as MP from "../../legend-mnn-plan.mjs";
+import { foot, climb } from "./mnn-feet.mjs";
 import * as PR from "../../legend-mnn-props.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), { chromium } = require("playwright");
 const REF = "/home/user/viral-engine/storyboards/series/legend/manananggal/design/ref/", { M, E } = MN;
@@ -20,7 +22,18 @@ async function sheet(name, W, H, body, max = 1200) {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file://" + html); await p.screenshot({ path: dir + "/p.png" }); await b.close();
   execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "88", `${OUT}/${name}.jpg`]); console.log(`${OUT}/${name}.jpg`, kb(svg));
 }
+const yard = (w = 1080, h = 1920, y = 1130) => rect(0, 0, w, h, M.under) + rect(0, y, w, h - y, M.ground) + `<path d="M0 ${y}H${w}V${y + 46}Q${w / 2} ${y + 90} 0 ${y + 30}Z" fill="${M.groundD}"/>`;
+const win = (body, X, Y, W, H, vb) => `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
 const SHEETS = {
+  async close() {
+    MN.resetIds(); MN.mood("lamp"); let s = rect(0, 0, 2000, 1900, M.ground); const F = (o, n) => { const f = foot({ t: 1, hem: .35, ...o }); s += f.svg + lab(n + " " + kb(f.svg), o.x - 200, o.y + 70, 24); return f; };
+    s += crop("key-I1", [330, 850, 160, 280], 10, 10, 330);
+    F({ x: 620, y: 540, len: 400, view: "top34", shin: [760, 140], dirt: .4 }, "tala top34"); F({ x: 1130, y: 540, len: 400, view: "side", shin: [1270, 150] }, "tala side"); F({ x: 1700, y: 540, len: 400, view: "front", shin: [1700, 150] }, "tala front");
+    F({ x: 330, y: 1130, len: 380, who: "nanay", view: "top34", shin: [440, 770] }, "nanay top34"); F({ x: 850, y: 1130, len: 380, who: "nanay", view: "side", face: 1, foot: "R", shin: [720, 780] }, "nanay side R"); F({ x: 1320, y: 1130, len: 380, who: "mateo", view: "side", foot: "R", shin: [1430, 780] }, "mateo side R"); F({ x: 1770, y: 1130, len: 380, who: "yellow", view: "top34", shin: [1850, 760] }, "yellow top34");
+    const T = [["curlRound", 1, 1], ["flinch", .1, 0], ["flinch", .3, 0], ["feel", 1, .5], ["spread", 1, 0], ["curl", 1, 0]]; T.forEach(([n, u, t], i) => F({ x: 190 + i * 325, y: 1720, len: 290, view: i % 2 ? "side" : "top34", toes: { name: n, u, t }, free: n === "curlRound", spread: n === "spread" ? 1 : 0, shin: [270 + i * 325, 1440], hem: .25, heel: n === "feel" ? 18 : 0 }, n + " " + u));
+    await sheet("feet-close", 2000, 1900, s);
+  },
+  async climb1() { MN.resetIds(); MN.mood("lamp"); let s = ""; [.3, .5, .64, .8].forEach((u, i) => { const c = climb(u); s += win(yard() + c.svg, (i % 2) * 560, (i >> 1) * 520, 550, 510, "100 560 980 900") + lab("u " + u + " " + kb(c.svg), (i % 2) * 560 + 10, (i >> 1) * 520 + 30); }); await sheet("climb1", 1120, 1040, s); },
   async petals() {
     MN.resetIds(); MN.mood("lamp"); let s = crop("manananggal-sheet", [430, 465, 160, 80], 20, 20, 480) + crop("manananggal-sheet", [245, 270, 160, 120], 520, 20, 400);
     const show = (o, x, y, n) => { const p = petals({ x, y, w: 330, t: 1, ...o }); s += p.back + p.front + lab(n + " " + kb(p.back + p.front), x - 160, y + (o.edge === "bud" ? -30 : 70)); };
