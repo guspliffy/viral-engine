@@ -1,7 +1,7 @@
 # HANDOFF: legend-doppelganger (The Doppelgänger, "not home yet"; Germany; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` (v6) by section when a step needs it.
-**STATUS: LOCKED by Jonny 21 Dec 2026 22:53 Berlin. Ready to build. The girl's voice is final since 22 Dec 01:35 Berlin; nothing open.**
+**STATUS: DELIVERED 22 Dec 2026 03:00 Berlin (final/doppelganger-1.08x.mp4, notes in DELIVERY.md). Before that: LOCKED by Jonny 21 Dec 2026 22:53 Berlin. Ready to build. The girl's voice is final since 22 Dec 01:35 Berlin; nothing open.**
 
 ## Where
 - Thread: T1 story + look ("Write the Doppelgänger story"), 21 Dec 2026.

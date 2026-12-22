@@ -3,10 +3,10 @@
 |---|---|---|---|---|
 | start + layout (director) | - | 0.00 | 3.87 | |
 | design wave | 25 | 3.87 | 37.44 | four new people drawn fresh as soft puppets, a true mirror, a new house |
-| shot spec, design check, fixes, 28 shots | 35 | 41.31 | ~10 | the board was assembled from the shot spec, no builder wave |
-| frame check, one fix pass, render, delivery | 15 | ~51 | see the ledger row | |
+| shot spec, design check, fixes, 28 shots | 35 | 41.31 | 10 | the board was assembled from the shot spec, no builder wave |
+| frame check, one fix pass, render, delivery | 15 | ~51 | ~11 | second farm run, because the first had the wrong caption font |
 
-Whole build at the start of the render: $55.02 (session meter, subagents included), story thread about $7. Estimate was $70-95.
+Whole build: $61.94 (session meter just before delivery, subagents included) + story about $7 = about $69. Estimate was $70-95. The design wave with the four fresh people cost $37.44 (target 25; Jersey Devil 63, Jorogumo 91).
 
 ## The check round (Codex, once): 27 points
 All 27 answered in one fix pass. Fixed in the picture: 25. Left as they were: Papa's second hand on the mirror frame (26; a hand on
@@ -20,11 +20,21 @@ the far edge looked cut off, so he holds the girl's shoulder only) and his torso
 - In shots 9, 16 and 19 the double stands about 4 cm inside the threshold, or the door frame would cut her face.
 - Two short close-ups were added: the first and the last candle dying.
 - One line of picture on top: boards without a page head got a black 18 px line (Jorōgumo and Jersey Devil have it). Fixed here,
-  engine fix = PR 525.
+  engine fix = PR 525 (the same gap set their captions in a serif font on the farm).
 
 ## Checks on the finished board
-limb gate PASS (97 intended, 0 open), scale 0, frame 0, contact 0, sound 0, opening PASS. Warnings left: cut reach at 4 cuts (the
+final farm run 50945294152; limb gate PASS (97 intended, 0 open), scale 0, frame 0, contact 0, sound 0, opening PASS. Warnings left: cut reach at 4 cuts (the
 people are staged anew on the other side of the cut).
 
 ## What Claude can't judge
 The sound, above all the new girl's voice.
+
+## Post pack
+TITLE (TikTok text tool): Your double is already home
+CAPTION:
+Your double is already home 🕯️
+Which one are you: the one who never lets go of her hand, or the one who opens the door?
+#folklore #animation #doppelganger
+POLL: Which one are you? / I never let go 🤝 / I open the door 🚪
+PLAYLIST: Folklore · SLOT: 07-09 or 22-24 Berlin
+Other titles: "She has my face" · "Don't let go of her hand"
