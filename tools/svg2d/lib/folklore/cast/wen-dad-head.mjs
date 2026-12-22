@@ -270,7 +270,7 @@ function eye(e, sd, X, q) {
   s += brush(Lo.map(Pf), [.005, .008, .0085, .007, .004].map((v) => v * kl), E.ink) + brush([...Up, c(.56, Up[5][1] - cy - .003)].map(Pf), [.006, .015, .019, .021, .019, .012, .002].map((v) => v * kl), E.ink);
   if (X.low > .25 && B < .5) s += brush([c(.5, .034), c(.2, .05), c(-.2, .046)].map(Pf), [.002, .007, .002].map((v) => v * kl), mix(q.hol, E.ink, .35), (X.low - .25) * 3);
   if (dt > .3) { const cf = [[.6, -.01, .68, -.024], [.61, .01, .7, .012], [.59, .03, .67, .046]].map(([u, v, u2, v2]) => [Pf(c(u, v + X.tilt * .5)), Pf(c((u + u2) / 2, (v + v2) / 2 + .004 + X.tilt * .5)), Pf(c(u2, v2 + X.tilt * .5))]); if (pr < .5 && w > .16) for (const z of cf) s += brush(z, [.002, .0055, .001].map((v) => v * kl), mix(q.skinS, E.ink, .12), dt * (.3 + .6 * clamp(X.ms))); }
-  if (g > 1.2 && dt > .55 && B < .6) { const v = sm(1.2, 2.2, g) * sm(.55, .9, dt); for (let i = 0; i < 6; i++) { const u = lerp(.16, .5, i / 5), p = along(Up, (u + .5) * .98), l = (.016 + .008 * hash(i * 3.3)) * v, dx = sd * lerp(.35, .9, i / 5); s += brush([[p[0], p[1] - .004], [p[0] + dx * l * .6, p[1] - .004 - l * .55], [p[0] + dx * l * 1.3, p[1] - .004 - l * .8]].map(Pf), [.0085, .007, .002].map((z) => z * kl), M.frost); } }   // frost on the lashes
+  if (g > 1.2 && dt > .55 && B < .6) { const v = sm(1.2, 2.2, g) * sm(.55, .9, dt); for (let i = 0; i < 6; i++) { const u = lerp(.16, .5, i / 5), p = along(Up, (u + .5) * .98), l = (.008 + .006 * hash(i * 3.3)) * v, dx = sd * lerp(.35, .9, i / 5); s += brush([[p[0], p[1] - .004], [p[0] + dx * l * .6, p[1] - .004 - l * .55], [p[0] + dx * l * 1.3, p[1] - .004 - l * .8]].map(Pf), [.0085, .007, .002].map((z) => z * kl), M.frost); } }   // frost on the lashes
   return s;
 }
 function brow(e, sd, X, q) {
