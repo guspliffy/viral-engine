@@ -10,3 +10,24 @@ intended S19 ARM_RATIO him.R  forearm raised with the flame, seen from behind
 intended S15 HAND_EDGE izanami.R  only her sleeve hangs at the picture's edge
 intended S24 HAND_IN_FACE hag.*  they fall on their faces between their hands
 intended S17 HAND_EDGE him.R  his hand carries the flame in from below, the cord is in the picture
+# SA, the cave (1-12, 35, 36), looked at in strips at 8-12 fps
+intended S02 HAND_EDGE hag.far.*  the grey hand comes out of the lower right corner, his cheek lies in it
+intended S02 HAND_IN_FACE hag.far.*  her claws close round his ear and cheek, that is the shot
+intended S02 HAND_POP hag.far.*  one claw after another closes in 0.42 s, smooth
+intended S03 HAND_POP hag.R  she waves fast before his blind eyes, smooth, the wrist stays
+intended S03 HAND_EDGE hag.R  the forearm leaves the picture right behind the wrist, her body is in the picture
+intended S04 WRIST_BEND hag.*  the sleepers' hands hang limp, k 80-140, far away
+intended S05 HAND_EDGE hag.*  the forearm runs out at the right edge, her body is in the picture
+intended S08 ARM_RATIO him.L  only hand and forearm in the picture, the elbow is under the lower edge
+intended S08 ARM_SHORT him.L  only hand and forearm in the picture, the elbow is under the lower edge
+intended S08 HAND_EDGE hag.R  close-up of the two hands
+intended S09 ARM_RATIO him.R  the arm goes up to the comb, foreshortened, from behind
+intended S11 ARM_POP him.R  the cut 11A -> 11B at 31.4
+intended S11 HAND_POP him.R  the cut 11A -> 11B at 31.4
+intended S11 HAND_EDGE him.R  the hand with the flame, his body is in the picture
+intended S12 WRIST_BEND hag.edge*  her hands hook round the slab's edge
+intended S35 ARM_POP hag.R  her hand comes down out of the dark, smooth ease
+intended S35 HAND_POP hag.R  her hand comes down out of the dark, smooth ease
+intended S35 HAND_EDGE hag.R  it comes from beyond the edge
+intended S35 WRIST_BEND hag.R  at 94.42 the elbow is still outside the picture
+intended S36 ARM_RATIO him.*  at 96.12 the hands are still under the lower edge
