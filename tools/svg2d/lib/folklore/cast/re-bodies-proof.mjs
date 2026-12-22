@@ -13,7 +13,7 @@ const one = (who, pose, st, ho = {}) => { const b = who === "jun" ? B.junBody(po
 const env = (b) => { const s = b.at.sheet, p = [[s.tl[0], s.tl[1]], s.l, s.r, s.t]; return `<path d="${H.poly(p)}" fill="${RE.M.redD}" stroke="${RE.E.ink}" stroke-width="10" stroke-linejoin="round"/><path d="${H.poly([p[0], p[1], [(p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2], p[3]])}" fill="${RE.M.red}"/>`; };
 RE.resetIds(); RE.mood("calm");
 if (sheet === "I1") {
-  RE.mood("lane"); const st = { head: [480, 590].map((v, i) => v), k: 380, rim: RE.E.laneRim }, a = one("jun", "crouch", st, { expr: "lucky", look: [0.2, 1], prop: env });
+  RE.mood("lane"); const st = { head: [480, 590].map((v, i) => v), k: 380, rim: RE.E.laneRim }, a = one("jun", "crouch", st, { expr: "lucky", look: [0.2, 1], prop: env, rim: RE.E.laneRim });
   save(1352, 1200, cell(0, 0, 676, 1200, a.svg, a.kb, RE.M.house) + `<image x="676" width="676" height="1200" href="${key("I1b")}"/>`);
 } else if (sheet === "jun" || sheet === "lin") {
   const J = [["crouch", { head: [230, 215], k: 200 }, { expr: "lucky", look: [0.2, 1], prop: env }], ["bust", { head: [200, 150], k: 190 }, { expr: "honest" }], ["bust", { head: [200, 150], k: 190, near: { pose: "flat", grip: [225, 330], ang: -30 }, far: { pose: "fistGap", grip: [330, 380], ang: -70, ring: true } }, { expr: "ashamed" }], ["bust", { head: [200, 150], k: 190, flip: true, near: { pose: "palmUp", wrist: [110, 370] } }, { expr: "afraid" }],

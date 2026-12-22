@@ -191,19 +191,22 @@ export function blossom(x, y, r, ang = 0) {
   return `<path d="${d}" fill="${M.bloPat}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 0.24)}" fill="${M.bloC}"/>`;
 }
 // ---------- the arm
-export const REACH = { jun: [1.2, 0.86], lin: [1.08, 0.8] };
+export const REACH = { jun: [1.14, 0.88], lin: [1.04, 0.8] };
 const WID = { jun: { U: [0.225, 0.215, 0.232, 0.225], S: [0.225, 0.225], F: [0.15, 0.142, 0.085] }, lin: { U: [0.195, 0.18, 0.172], S: [0.172, 0.168, 0.15], F: [0.12, 0.115, 0.076] } };
+const FRONT = [0.158, 0.148, 0.088];
 export function arm(o) {
   let [a1, a2] = (o.l ?? REACH[o.who ?? "jun"]).map((v) => v * o.k); const who = o.who ?? "jun", k = o.k, w = o.lw ?? lineW(k), slim = w * 0.45, q = o.size ?? 1, S = o.from, lt = o.light ?? 1, p = clamp(o.paper ?? 0), bend = o.bend ?? 1; let W = o.to.slice(0, 2);
-  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const near1 = o.l ? 1 : lerp(0.4, 1, clamp((d / k - 0.25) / 1.05)); a1 *= near1; if (!o.l) a2 *= lerp(0.78, 1, clamp((d / k - 0.25) / 0.6));   // a hand close to its own shoulder: the upper arm points at us
+  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; 
   const max = (a1 + a2) * 0.997, soft = max * 0.95;
   if (d > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(d - soft) / (max - soft))); W = [S[0] + dx / d * e, S[1] + dy / d * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; d = e; }
   const nr = Math.max(d, Math.abs(a1 - a2) + 0.1 * k), an = Math.atan2(dy, dx) + bend * Math.acos(clamp((a1 * a1 + nr * nr - a2 * a2) / (2 * a1 * nr), -1, 1));
-  const El = o.elbow ?? [S[0] + Math.cos(an) * a1, S[1] + Math.sin(an) * a1], fdir = Math.atan2(W[1] - El[1], W[0] - El[0]), udir = Math.atan2(El[1] - S[1], El[0] - S[0]), fl = Math.hypot(W[0] - El[0], W[1] - El[1]) || 1, V = WID[who];
+  // a hand close to its own body: the elbow drops under the shoulder and points a little at us (both bones look shorter), blended so nothing pops
+  const cz = o.l || o.elbow ? 0 : 1 - clamp((d / k - 0.5) / 0.75), cl = cz * cz * (3 - 2 * cz), rise = Math.max(0, S[1] - W[1]) / k, drop = [S[0] - bend * 0.1 * k, S[1] + clamp((o.l ?? REACH[who])[1] * 0.98 - rise, 0.36, 0.74) * k];
+  const El = o.elbow ?? l2([S[0] + Math.cos(an) * a1, S[1] + Math.sin(an) * a1], drop, cl), fdir = Math.atan2(W[1] - El[1], W[0] - El[0]), udir = Math.atan2(El[1] - S[1], El[0] - S[0]), fl = Math.hypot(W[0] - El[0], W[1] - El[1]) || 1, V = WID[who];
   const wid = (L) => (s) => { const n = L.length - 1, i = clamp(Math.floor(s * n), 0, n - 1), v = clamp(s * n - i); return Math.max(1, lerp(L[i], L[i + 1], v * v * (3 - 2 * v)) * k * q - slim); };
   const seg = (A0, B0, ws, op, bow = 0) => { const x = -(B0[1] - A0[1]) * bow, y = (B0[0] - A0[0]) * bow; return tubePts([0, 1, 2, 3, 4, 5, 6].map((i) => { const c = l2(A0, B0, i / 6), b = Math.sin(Math.PI * i / 6); return [c[0] + x * b, c[1] + y * b]; }), wid(ws), op); };
   const bs0 = Math.sign(Math.sin(fdir - udir)) || 1;
-  const stub = { len: (who === "lin" && o.sleeve !== false ? 0.09 : clamp(fl / k - (o.roll ?? 0.2) - 0.16, 0.015, 0.16)) * k, hw: (d2) => wid(V.F)(clamp(1 - d2 / fl)) }, f = [Math.cos(fdir), Math.sin(fdir)], n = [-f[1], f[0]], sk = skin(), LW = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`;
+  const stub = { len: (who === "lin" && o.sleeve !== false ? 0.09 : clamp(fl / k - (o.roll ?? 0.2) - 0.16, 0.015, 0.16)) * k, hw: (d2) => wid(o.front ? FRONT : V.F)(clamp(1 - d2 / fl)) }, f = [Math.cos(fdir), Math.sin(fdir)], n = [-f[1], f[0]], sk = skin(), LW = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`;
   // two tubes that share a joint: one ink outline, one hard shadow on the lower side
   const join = (list, fill, shade, inside = "") => {
     const id = RE.uid("a"), ds = list.map((L) => `<path d="${typeof L === "string" ? L : path(L)}"/>`).join(""), sh = 0.022 * k * q;
@@ -211,16 +214,16 @@ export function arm(o) {
   };
   const turn = Math.abs(((fdir - udir) / D + 540) % 360 - 180), crease = (r, col = E.ink) => { if (turn < 25) return ""; const m = [Math.cos(fdir) - Math.cos(udir), Math.sin(fdir) - Math.sin(udir)], l = Math.hypot(m[0], m[1]) || 1, z = clamp((turn - 25) / 30), c = [El[0] + m[0] / l * r * k, El[1] + m[1] / l * r * k]; return taperLine([c, l2(c, El, 0.5), [El[0] - f[0] * 0.05 * k, El[1] - f[1] * 0.05 * k]], w * 0.8 * z, { a: 0, b: 0.7, col }); };
   const bare = () => join([seg(l2(El, W, 0.0), W, V.F, { tip: true, root: true })], sk.f, sk.s);
-  let s = "";
+  let s = "", fore = "";
   const living = () => {
     if (o.sleeve === false) return join([seg(S, El, [0.15, 0.15, 0.14], { root: true }), seg(El, W, V.F, { root: true })], sk.f, sk.s) + crease(0.14);
     if (who === "jun") {   // key-I6: a soft cream sleeve over the elbow, a thick roll, the bare forearm comes out of it
       const r = o.roll ?? 0.2, Cw = [El[0] + f[0] * r * k, El[1] + f[1] * r * k], hb = 0.235 * k * q - slim, at = (a, b) => [Cw[0] + f[0] * a * k + n[0] * b * hb, Cw[1] + f[1] * a * k + n[1] * b * hb], bs = Math.sign(Math.sin(fdir - udir)) || 1, sl = [seg(S, El, V.U, { root: true }, -0.045 * bs0), seg(El, Cw, V.S, { root: true, tip: false })]; sl.big = true;
       const un = [Math.cos(udir), Math.sin(udir)], pn = [-un[1] * bs, un[0] * bs], U = (a, b) => [S[0] + un[0] * a * a1 + pn[0] * b * k, S[1] + un[1] * a * a1 + pn[1] * b * k];
-      const folds = `<path d="${path([U(0.98, 0.24), U(0.78, 0.1), U(0.5, 0.02), U(0.72, 0.15), U(0.86, 0.26)])}" fill="${M.shirtD}"/>` + taperLine([U(0.96, 0.16), U(0.8, 0.02), U(0.62, -0.05)], w * 0.5, { a: 0, b: 0.7 }) + taperLine([U(0.88, -0.2), U(0.74, -0.1), U(0.62, -0.08)], w * 0.42, { a: 0, b: 0.7, col: M.shirtD });
+      const folds = `<path d="${path([U(0.98, 0.24), U(0.78, 0.1), U(0.5, 0.02), U(0.72, 0.15), U(0.86, 0.26)])}" fill="${M.shirtD}" opacity="${f1(1 - cl)}"/>` + taperLine([U(0.96, 0.16), U(0.8, 0.02), U(0.62, -0.05)], w * 0.5 * (1 - cl), { a: 0, b: 0.7 }) + taperLine([U(0.88, -0.2), U(0.74, -0.1), U(0.62, -0.08)], w * 0.42 * (1 - cl), { a: 0, b: 0.7, col: M.shirtD });
       if (o.front) {   // the forearm points at us: it lies over the sleeve, the roll sits behind the elbow
         const c0 = [El[0] - un[0] * 0.1 * k, El[1] - un[1] * 0.1 * k], n2 = [-un[1], un[0]], b2 = (a, b) => [c0[0] + un[0] * a * k + n2[0] * b * hb * 1.06, c0[1] + un[1] * a * k + n2[1] * b * hb * 1.06];
-        return join([seg(S, El, V.U, { root: true }, -0.045 * bs0)], M.shirt, M.shirtD, folds) + join([[b2(-0.13, -0.92), b2(-0.17, -0.4), b2(-0.18, 0.1), b2(-0.16, 0.6), b2(-0.11, 0.98), b2(0.02, 1.08), b2(0.15, 1.0), b2(0.22, 0.5), b2(0.24, 0), b2(0.22, -0.5), b2(0.15, -1.0), b2(0.01, -1.06)]], M.shirt, M.shirtD, taperLine([b2(-0.04, 0.5), b2(-0.07, 0), b2(-0.04, -0.45)], w * 0.5, { col: M.shirtD })) + join([seg(l2(El, W, -0.02), W, [0.158, 0.148, 0.088], { root: true })], sk.f, sk.s);
+        return join([seg(S, El, V.U, { root: true }, -0.045 * bs0)], M.shirt, M.shirtD, folds) + join([[b2(-0.13, -0.92), b2(-0.17, -0.4), b2(-0.18, 0.1), b2(-0.16, 0.6), b2(-0.11, 0.98), b2(0.02, 1.08), b2(0.15, 1.0), b2(0.22, 0.5), b2(0.24, 0), b2(0.22, -0.5), b2(0.15, -1.0), b2(0.01, -1.06)]], M.shirt, M.shirtD, taperLine([b2(-0.04, 0.5), b2(-0.07, 0), b2(-0.04, -0.45)], w * 0.5, { col: M.shirtD })) + (fore = join([seg(El, W, FRONT, { root: true })], sk.f, sk.s));
       }
       let z = bare() + join(sl, M.shirt, M.shirtD, folds) + (r > 0.1 ? crease(0.2) : "");
       const roll = [at(-0.09, -0.94), at(0.0, -1.06), at(0.085, -0.98), at(0.125, -0.5), at(0.13, 0.1), at(0.115, 0.7), at(0.075, 1.0), at(-0.02, 1.06), at(-0.1, 0.92), at(-0.07, 0.45), at(-0.055, 0), at(-0.07, -0.5)];
@@ -260,8 +263,8 @@ export function arm(o) {
     const hz = (who === "lin" ? 0.19 : 0.23) * k, Z2 = Z.filter((_, i) => Math.abs(-0.55 + i * 0.11) * k <= hz + 0.03 * k), zig = `<path d="${poly(Z2, false)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}" stroke-linejoin="round"/><path d="${poly(Z2, false)}" fill="none" stroke="${M.paperL}" stroke-width="${f1(w * 0.6)}" stroke-linejoin="round"/>`;
     s = living() + mid() + (who === "lin" ? paper(zig) : `<clipPath id="${id}"><path d="${poly([...Z, ...side(1).reverse(), ...side(-1)])}"/></clipPath><g clip-path="url(#${id})">${paper()}</g>` + zig);
   }
-  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: V.U[0] * 2 * k, cuff: W, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * near1 });
-  return { svg: s, wrist: W, elbow: El, dir: fdir / D, stub, miss: Math.hypot(W[0] - o.to[0], W[1] - o.to[1]) };
+  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: V.U[0] * 2 * k, cuff: W, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * (1 - 0.4 * cl), deep: !!o.elbow || cl > 0.02 || (o.fore ?? 1) < 0.97 });
+  return { svg: s, fore, wrist: W, elbow: El, dir: fdir / D, stub, miss: Math.hypot(W[0] - o.to[0], W[1] - o.to[1]) };
 }
 // arm + hand solved together: the grip (or the wrist) lands where it is asked for
 export function limb(o) {
@@ -273,6 +276,6 @@ export function limb(o) {
   }
   if (o.ang !== undefined) { const lim = o.flexMax ?? 60; let e = ((A0.dir - nat - ang + 540) % 360 + 360) % 360 - 180; if (Math.abs(e) > lim && !o.grip) ang += e - Math.sign(e) * lim; }
   const H = hand(pose, { ...h, x: A0.wrist[0], y: A0.wrist[1], ang, fdir: A0.dir, stub: A0.stub, paper: o.handPaper ?? o.paper ?? 0, owner: o.owner });
-  return { arm: A0.svg, under: H.under, over: H.over, at: H.at, dir: A0.dir, elbow: A0.elbow, miss: A0.miss };
+  return { arm: A0.svg, fore: A0.fore, under: H.under, over: H.over, at: H.at, dir: A0.dir, elbow: A0.elbow, miss: A0.miss };
 }
 const lerpA = (a, b, u) => a + (((b - a + 540) % 360 + 360) % 360 - 180) * u;
