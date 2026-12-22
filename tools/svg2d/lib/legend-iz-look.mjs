@@ -131,6 +131,14 @@ const TABLE = [
   ["grapeD", "#241448", "#2c1030", "#2a1644", "#180e3a", "#241448", "#2c1030"],
   ["grapeL", "#9c88e0", "#cc7ca4", "#a88cd8", "#6c5cb0", "#9c88e0", "#cc7ca4"],
   ["bone", "#c8c8d8", "#e8d0ac", "#e0d8c8", "#9090b0", "#c8c8d8", "#e8d0ac"],
+  ["rootLit", "#c08058", "#e8944c", "#b8845c", "#86604c", "#a8705c", "#dc8c4c"],
+  ["veil", "#6a689c", "#7c6690", "#8c84a0", "#50507c", "#64629a", "#7a6488"],
+  ["veilD", "#3c3a70", "#42305e", "#544c68", "#2e2e58", "#3a386c", "#40305a"],
+  ["veilL", "#9c9acc", "#c8987c", "#bcb4c4", "#74749c", "#9492c4", "#c09478"],
+  ["dayWhite", "#fff8ec", "#fff8ec", "#fff8ec", "#fff8ec", "#fff8ec", "#fff8ec"],
+  ["dayPink", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4"],
+  ["dayPinkL", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4"],
+  ["dayPinkD", "#d9668c", "#d9668c", "#d9668c", "#d9668c", "#d9668c", "#d9668c"],
 ];
 export const E = { ink: INK, flame: "#ffb040", flameCore: "#fff4c8", flameEdge: "#ff7a28", halo: "#ff9a3c", hagEye: "#ffe25c", hagGlow: "#c8a030", snake: "#5fa4ff", snakeCore: "#e8f6ff", snakeDeep: "#2c50d8", snakeInk: "#16246c", tear: "#dff2ff", white: "#f8f4ec", iris: "#4a2c28", pupil: "#140c18", glint: "#fffdf6", rimBlue: "#a9a4f4", rimWarm: "#ffc074", rimDay: "#fff6d8", vig: "#0a0820" };
 const src = { ...BASE_SRC };
