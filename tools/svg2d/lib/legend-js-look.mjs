@@ -37,17 +37,21 @@ const PEOPLE = { skin: "#f0bd90", skinS: "#cd8d6c", skinL: "#fcd3a8", blush: "#e
   blo: "#62779c", bloD: "#435478", bloPat: "#b4c4dc", skirt: "#33334f", skirtD: "#222138", band: "#f0e8e2", bandS: "#bcb2c0", wax: "#d6b560", och: "#b8803e", ochD: "#7c5232", ochPat: "#8f6a4c", hatS: "#d2a85c", hatSD: "#96703c", whair: "#cfc8d2", whairS: "#948ca4", wskin: "#d39a70", wskinS: "#a26a52", paleF: "#d8c6bc", paleS: "#a08d9c", lipP: "#8d7488" };
 const SKINK = new Set("skin skinS skinL blush lip white band thread wax whair wskin wskinS paleF paleS lipP".split(" ")), PSKIN = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => SKINK.has(k)));   // faces and hands stay warmer than the cloth (sampled off the keys)
 const DAD = { robe: "#2f3f74", robeD: "#1d2750", robeL: "#46589a", cloud: "#8c8cc0", cloudD: "#5f62a0", trim: "#e0a03c", trimD: "#a06a2c", scale: "#5a62a4", scaleL: "#e0a03c", patch: "#8a8494", patchT: "#d8b070", lining: "#141a38", waxF: "#dcc084", waxS: "#a5844c", waxL: "#f2dea8", warmF: "#e8b482", warmS: "#c08258", warmL: "#f8d2a2",
-  deadF: "#b2b592", deadS: "#6f7760", deadL: "#d2d6b2", gum: "#3a2c36", tooth: "#ead9a8", toothS: "#b8985e", maw: "#120c16", frostF: "#e4f0ff", drip: "#bcd8f8", vein: "#5c6a88", pap: "#f2bb38", papS: "#c8862a", papL: "#ffdc78", red: "#c63a2a", redD: "#8e2424" };
+  deadF: "#b2b592", deadS: "#6f7760", deadL: "#d2d6b2", gum: "#3a2c36", tooth: "#ead9a8", toothS: "#b8985e", maw: "#120c16", frostF: "#e4f0ff", drip: "#bcd8f8", vein: "#5c6a88" };
+const PAP = { pap: "#fac43a", papS: "#cc8a2a", papL: "#ffe388", red: "#d23a28", redD: "#942422" };   // C1: the only strong yellow, the only red
 const AIR = { air: "#f2f7ff", airS: "#b6cdf0", airL: "#ffffff" };   // C1: the breath keeps its white in every mood
 //             night                       hush                        awake                       dead                        last
-const T_SET = [["#c4b8ea", "#1e1a58", .12], ["#dcc8e4", "#2a1c50", .08], ["#ffe6c4", "#ffb060", .05], ["#8f9ade", "#141a54", .2], ["#a8b4ee", "#1c2c74", .14]];
+const T_SET = [["#d6caf6", "#1e1a58", .06], ["#e4d2ec", "#2a1c50", .05], ["#ffead0", "#ffb060", .07], ["#b4bef8", "#1c2a7c", .1], ["#b8c4f8", "#20348a", .1]];
+const SET_FIX = { door: { 2: "#2f8f94" }, doorD: { 2: "#1f6474" }, doorL: { 2: "#5ab4ae" }, dado: { 2: "#348a90" } };   // teal stays teal in the honey light (mood index -> colour)
 const T_SKY = [["#ffffff", "#ffffff", 0], ["#f0f0ff", "#ffffff", 0], ["#d8dcff", "#1c2050", .1], ["#e8f0ff", "#ffffff", 0], ["#f4f8ff", "#ffffff", 0]];
 const T_PEO = [["#f0e2f2", "#241c58", .05], ["#f8ecec", "#2a1c50", .03], ["#fff8ec", "#ffb868", .04], ["#d6daf6", "#1c2466", .09], ["#e4e8fa", "#24307c", .06]];
 const T_SKN = [["#f8ecf0", "#241c58", .03], ["#fbf0ec", "#2a1c50", .02], ["#fff8ec", "#ffb868", .04], ["#e2deee", "#1c2466", .06], ["#f0ebf0", "#24307c", .035]];
 const T_DAD = [["#f4eaf2", "#241c58", .04], ["#f8f0ec", "#2a1c50", .02], ["#fff8ec", "#ffb868", .03], ["#dce2f6", "#1c2466", .05], ["#dee6fa", "#24307c", .06]];
+const T_PAP = [["#fdf2ee", "#241c58", .02], ["#fdf4ec", "#2a1c50", .01], ["#fffaf0", "#ffb868", .02], ["#eef0f8", "#1c2466", .04], ["#eef2fa", "#24307c", .04]];
 const T_AIR = [["#fbf9ff", "#1e1a58", .02], ["#fffaff", "#2a1c50", .01], ["#fffdf6", "#ffb868", .02], ["#f0f4ff", "#1c2466", .02], ["#f6f9ff", "#24307c", .01]];
 const TABLE = [];
-for (const [G, T] of [[SET, T_SET], [SKY, T_SKY], [PEOPLE, T_PEO], [PSKIN, T_SKN], [DAD, T_DAD], [AIR, T_AIR]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+for (const [G, T] of [[SET, T_SET], [SKY, T_SKY], [PEOPLE, T_PEO], [PSKIN, T_SKN], [DAD, T_DAD], [AIR, T_AIR], [PAP, T_PAP]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+for (const r of TABLE) if (SET_FIX[r[0]]) for (const [i, c] of Object.entries(SET_FIX[r[0]])) r[+i + 1] = c;
 export const E = { ink: INK, flame: "#ffc14e", flameCore: "#fff6cc", halo: "#ff9f3a", ember: "#ffb347", emberCore: "#fff1b0", char: "#1a0f16", brass: "#c98d35", brassD: "#7c4c25", brassL: "#f6cf78", iris: "#1b1020", irisWarm: "#5a3018", deadEye: "#eef6f2", pin: "#0c0810", glint: "#fffdf4", tear: "#e8f4ff", smoke: "#c0bcd4", rim: "#ffbe66", snowRim: "#9dbcff", throat: "#dff4ff", vig: "#0e0a24" };
 const src = { ...BASE_SRC };
 for (const [k, ...v] of TABLE) src[k] = [v[2], v[2], v[3]];
