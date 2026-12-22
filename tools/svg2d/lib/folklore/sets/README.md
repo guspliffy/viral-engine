@@ -72,6 +72,8 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 
 Options in bank/red-envelope.mjs and the two lib headers.
 
+- **manananggal-yard** | a Filipino stilt house and its yard: woven walls, thatch, bamboo ladder with a salt sack, water jar, banana trees, palms, washing line, a rooster on a fence, moon and sun. One light clock from night to hard morning sun (lamp / deep / grey / pale / sun), 27 views, lib `legend-mnn-yard.mjs`, views in `legend-mnn-plan.mjs`
+
 ## Props and sounds
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.

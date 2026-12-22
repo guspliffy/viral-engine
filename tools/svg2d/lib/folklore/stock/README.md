@@ -143,3 +143,10 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
+
+### The Manananggal soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()` + `MN.mood()` first (look `../../legend-mnn-look.mjs`, five light moods lamp / deep / grey / pale / sun). Working calls of whole pictures: `storyboards/series/legend/manananggal/proof/pairs.mjs`.
+- people `../cast/mnn-heads.mjs`, `mnn-hands.mjs`, `mnn-bodies.mjs`: Mateo (about 25) and his mother (about 60, embroidered blouse, checked skirt); poses kneel, drag, side, hug, ladder, all fours ...; `mix` moves arms round the shoulder.
+- monster `../cast/mnn-tala.mjs` + `mnn-tala-head.mjs` (hunger 0..1 = lovely face, grin from ear to ear, jaw down, a thing in the throat) + `mnn-wings.mjs` (tattered wings: spread, fold, beat, `blanket()`, burn).
+- feet `../cast/mnn-feet.mjs` (big readable feet in 3 views, `climb()` = one foot climbs onto another), `mnn-legs.mjs` (legs without a body, turn to ash), `mnn-petals.mjs`.
+- props `../../legend-mnn-props.mjs`: anklet, salt bowl / sack / grains, ash heap, rolling smoke, oil lamp.
