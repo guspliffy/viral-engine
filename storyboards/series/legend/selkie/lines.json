@@ -1,6 +1,11 @@
 {
- "_about": "The Selkie's skin (Orkney), folklore recipe A, v2 22 Dec 2026. I = Inga (8): she tells the story and speaks in it. Voice refs are a first pick, run only after Jonny's lock (hook first). Never write the word 'whisper' in a tone.",
+ "_about": "The Selkie's skin (Orkney), folklore recipe A, version 2 (22 Dec 2026, Jonny: a folklore film always has the usual narrator). N = the usual storyteller, he tells it; I = Inga (8), only what she says out loud. Version 1 = tag selkie-v1. Never write the word 'whisper' in a tone.",
  "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious",
+   "steps": 30
+  },
   "I": {
    "ref": "engine/voice/targets/zoe-girl-C.wav",
    "style": "a real girl of eight or nine, normal speaking voice at full volume, natural pauses",
@@ -20,19 +25,19 @@
  "lines": [
   [
    "L01",
-   "I",
+   "N",
    "Dad hid Mom's skin.",
-   "plain, a secret she has kept too long"
+   "low, close, a secret told plainly, clear"
   ],
   [
    "L02",
-   "I",
-   "He thought I was asleep.",
-   "dry, a little proud"
+   "N",
+   "He thought Inga was asleep.",
+   "low, dry, knowing"
   ],
   [
    "L03",
-   "I",
+   "N",
    "Then Mom came in.",
    "tense, matter of fact"
   ],
@@ -50,15 +55,15 @@
   ],
   [
    "L06",
-   "I",
+   "N",
    "Mom was a selkie. Without that skin, she could never go home.",
-   "sad, simple"
+   "slow, dark, a stop between the sentences"
   ],
   [
    "L07",
-   "I",
-   "Every night, the seals came to get her. But they were looking at me.",
-   "wondering, then uneasy"
+   "N",
+   "Every night, the seals came to get her. But they were looking at Inga.",
+   "steady, then uneasy and lower on the second sentence"
   ],
   [
    "L08",
@@ -74,9 +79,9 @@
   ],
   [
    "L10",
-   "I",
-   "So I kept quiet. And without the sea, Mom began to crack.",
-   "sad, guilty"
+   "N",
+   "So Inga kept quiet. And without the sea, Mom began to crack.",
+   "sad, plain, darker at the end"
   ],
   [
    "L11",
@@ -104,15 +109,15 @@
   ],
   [
    "L15",
-   "I",
+   "N",
    "Then the seals were at the window.",
-   "uneasy"
+   "low, uneasy"
   ],
   [
    "L16",
-   "I",
+   "N",
    "And Mom stopped asking.",
-   "very sad, simple"
+   "very quiet pity, clearly voiced"
   ],
   [
    "L17",
@@ -122,15 +127,15 @@
   ],
   [
    "L18",
-   "I",
-   "I pulled.",
+   "N",
+   "Inga pulled.",
    "firm, two words"
   ],
   [
    "L19",
-   "I",
+   "N",
    "And then the holes had eyes.",
-   "awe, afraid"
+   "slow, awed, afraid"
   ],
   [
    "L20",
@@ -140,15 +145,15 @@
   ],
   [
    "L21",
-   "I",
-   "But if she forgot me, why did Dad nail the window shut?",
-   "suspicious, thinking"
+   "N",
+   "But if Mom forgot her, why did Dad nail the window shut?",
+   "suspicious, thinking it through"
   ],
   [
    "L22",
-   "I",
-   "Nine nights later, something dripped on me.",
-   "tense, slow"
+   "N",
+   "Nine nights later, something dripped on her.",
+   "slow, tense"
   ],
   [
    "L23",
@@ -158,15 +163,15 @@
   ],
   [
    "L24",
-   "I",
-   "I could have woken Dad.",
-   "smiling, a secret"
+   "N",
+   "Inga could have woken Dad.",
+   "low, a warning that comes too late"
   ],
   [
    "L25",
-   "I",
-   "They had kept a place for me.",
-   "happy, moved"
+   "N",
+   "They had kept a place for her.",
+   "slow, calm, dark, certain"
   ],
   [
    "L26",
