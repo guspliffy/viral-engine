@@ -141,13 +141,12 @@ export function blinkAt(t, seed = 1) {
 }
 // the iris, in px: brown -> a ring of ice -> ice with one brown dot
 function iris(c, r, g, warm, o = {}) {
-  const sq = o.sq ?? 1, rot = o.rot ?? 0, rw = (g < 2 ? lerp(0, .17, sm(.3, 2, g)) : lerp(.17, 1, sm(2, 2.85, g))) * (1 - warm), full = sm(.7, 1, rw), sd = o.sd ?? 1, brown = mix(E.iris, M.d0, .2);
+  const sq = o.sq ?? 1, rot = o.rot ?? 0, rw = (g < 2 ? lerp(0, .17, sm(.3, 2, g)) : lerp(.17, .36, sm(2, 2.85, g))) * (1 - warm), brown = mix(E.iris, M.d0, .2);
   let s = fillP(disc(c, r, sq, rot), E.ink);
   if (rw > .01) s += fillP(disc(c, r * .87, sq, rot), mix(E.iceRing, E.iceHeart, .3));
   if (rw < .99) s += fillP(disc(c, r * .87 * (1 - rw), sq, rot), brown) + fillP(disc([c[0], c[1] + r * .26 * (1 - rw)], r * .5 * (1 - rw), sq, rot), mix(brown, M.d0L, .22));
-  if (o.detail > .3 && r > 14) { let d = ""; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + hash(i) * .3, p = r * (.5 + .1 * hash(i + 3)), q = r * (.72 + .1 * hash(i + 7)); d += `M${R1(c[0] + Math.cos(a) * p * sq)},${R1(c[1] + Math.sin(a) * p)}L${R1(c[0] + Math.cos(a) * q * sq)},${R1(c[1] + Math.sin(a) * q)}`; } s += line(d, r * .045, full > .5 ? E.iceHeart : mix(brown, E.ink, .45), .8); }
-  s += fillP(disc(c, r * lerp(.44, .36, full), sq, rot), E.pupil);
-  if (full > .02) s += fillP(disc([c[0] + r * .43 * sd * sq, c[1] + r * .4], r * .23 * full, sq, rot), mix(E.iris, M.d0, .55));
+  if (o.detail > .3 && r > 14) { let d = ""; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + hash(i) * .3, p = r * (.5 + .1 * hash(i + 3)) * (1 - rw * .7), q = r * (.72 + .1 * hash(i + 7)) * (1 - rw * .75); d += `M${R1(c[0] + Math.cos(a) * p * sq)},${R1(c[1] + Math.sin(a) * p)}L${R1(c[0] + Math.cos(a) * q * sq)},${R1(c[1] + Math.sin(a) * q)}`; } s += line(d, r * .045, mix(brown, E.ink, .45), .8); }
+  s += fillP(disc(c, r * lerp(.44, .27, sm(2, 2.85, g)), sq, rot), E.pupil);
   return s + fillP(disc([c[0] - r * .3 * sq, c[1] - r * .36], r * .2 * (o.glint ?? 1), sq, rot), E.glint);
 }
 
@@ -253,7 +252,7 @@ export function dadHead(o) {
 }
 
 function eye(e, sd, X, q) {
-  const [cx, cy, w, h, tl, pr] = e, { Pf, k, kl, g, dt } = q, B = Math.max(q.blink, 1 - sm(0, .2, X.open)), lid = clamp(X.open - Math.max(-.6, q.look[1]) * .24 * Math.min(1, X.open), .05, 1.3), up = h * .6 * lid, lo = h * .42 * (1 - X.low);
+  const [cx, cy, w, h, tl, pr] = e, { Pf, k, kl, g, dt } = q, B = Math.max(q.blink, 1 - sm(0, .2, X.open)), G3 = sm(2, 2.9, g), lid = clamp(X.open * (1 - .24 * G3) - Math.max(-.6, q.look[1]) * .24 * Math.min(1, X.open), .05, 1.3), up = h * .6 * lid, lo = h * .42 * (1 - X.low);
   const c = (u, v) => [cx + sd * u * w, cy + v], base = (u) => (X.tilt - tl) * u * 1.4 + .004 * (.5 - u), close = (u) => base(u) + lo * .7 * (1 - 4 * u * u) + .004;
   const U = [[-.5, .06], [-.34, -.62], [-.08, -.98], [.18, -.9], [.36, -.5], [.5, 0]], Lw = [[.5, 0], [.3, .58], [.02, .96], [-.28, .8], [-.5, .06]];
   const Up = U.map(([u, v]) => c(u, lerp(base(u) + v * up, close(u), B))), Lo = Lw.map(([u, v]) => c(u, lerp(base(u) + v * lo, close(u), B * .85))), pts = Up.concat(Lo.slice(1, -1)).map(Pf), d = curve(pts, [0, 5]); let s = "";
@@ -262,7 +261,7 @@ function eye(e, sd, X, q) {
   s += fillP(curve([...fold, ...Up.slice().reverse()].map(Pf), [0, 5, 6, 11]), mix(q.skin, q.skinS, .5), .35 + .4 * clamp(g)) + brush(fold.slice(1).map(Pf), [.002, .007, .008, .007, .002].map((v) => v * kl), mix(q.hol, E.ink, .55), .5 + .5 * dt);
   if (B < .97) {
     const id = uid("e"); s += `<clipPath id="${id}"><path d="${d}"/></clipPath>` + fillP(d, g > .5 ? mix(E.eyeW, M.frost, .25 * clamp(g / 3)) : E.eyeW) + `<g clip-path="url(#${id})">` + fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => c(u, base(u) + v * up * .55))).map(Pf), [0, 5, 6, 11]), q.hol, .42);
-    const ir = D.irisR * X.iris, sq = lerp(1, .56, pr) * (w < .17 && !pr ? .9 : 1), ix = cx + q.look[0] * (w * .5 - ir * .62) * .78 + (X.skew ? sd * .006 * X.skew : 0), iy = cy + base(0) - h * .06 + clamp(q.look[1], -1, 1) * h * .26 + (1 - Math.min(1, lid)) * h * .16;
+    const ir = D.irisR * X.iris * (1 + .42 * G3), sq = lerp(1, .56, pr) * (w < .17 && !pr ? .9 : 1), ix = cx + q.look[0] * (w * .5 - ir * .62) * .78 + (X.skew ? sd * .006 * X.skew : 0), iy = cy + base(0) - h * .06 + clamp(q.look[1], -1, 1) * h * .26 + (1 - Math.min(1, lid)) * h * .16;
     s += iris(Pf([ix, iy]), ir * k, g, q.warm, { sq, rot: q.roll * D2R, detail: dt, sd: q.s });
     if (X.wet > 0) s += brush(Lo.slice(0).map(([x, y]) => Pf([x, y - .006])), [.001, .009, .012, .01, .001].map((v) => v * k * X.wet), E.glint, .8);
     s += `</g>`;
@@ -321,7 +320,7 @@ export function windowEye(o) {
   const { x, y, w, h } = o, lid = clamp(o.lid ?? 1), smile = clamp(o.smile ?? 0), look = o.look ?? [0, 0], dk = clamp(o.dark ?? lerp(1, .1, sm(0, .7, lid))), id = uid("w"), id2 = uid("w"), u0 = w / 560, br = Math.sin((o.t ?? 0) * 1.7) * 2 * u0;
   const night = mix(E.ink, "#000000", .45), [b, sh, li] = M.dskin(3), tone = (c, m = 1) => mix(c, night, clamp(dk * .95 * m + (1 - m) * dk * .8)), ik = mix(E.ink, night, dk), S = (px, py) => [x + px * w, y + br + py * w];
   let s = `<clipPath id="${id}"><rect x="${R1(x - w / 2)}" y="${R1(y - h / 2)}" width="${R1(w)}" height="${R1(h)}"/></clipPath><g clip-path="url(#${id})"><rect x="${R1(x - w / 2)}" y="${R1(y - h / 2)}" width="${R1(w)}" height="${R1(h)}" fill="${tone(b)}"/>`;
-  const lift = smile * .075, U = [[-.46, .035], [-.3, -.125], [-.08, -.205], [.14, -.19], [.32, -.1], [.47, .03]], L = [[.47, .03], [.28, .125 - lift], [.03, .165 - lift * 1.5], [-.24, .13 - lift], [-.46, .035]];
+  const lift = smile * .075, U = [[-.46, .035], [-.3, -.1], [-.08, -.165], [.14, -.155], [.32, -.085], [.47, .03]], L = [[.47, .03], [.28, .125 - lift], [.03, .165 - lift * 1.5], [-.24, .13 - lift], [-.46, .035]];
   const meet = (px) => .035 + .1 * (1 - (px / .47) ** 2), Up = U.map(([a, c]) => [a, lerp(meet(a), c, lid)]), Lo = L.map(([a, c]) => [a, lerp(meet(a), c, .3 + .7 * lid)]), P2 = (A) => A.map(([a, c]) => S(a, c));
   const sh2 = (pts, col, op, cor) => fillP(curve(P2(pts), cor), col, op);
   // big hand-cut planes: brow ridge, socket, cheek; then the folds
@@ -331,8 +330,8 @@ export function windowEye(o) {
   // lid
   const lidD = [[-.48, .035], ...Up.slice(1, 5), [.49, .03], [.34, lerp(-.03, -.14, lid)], [.15, lerp(-.11, -.24, lid)], [-.08, lerp(-.12, -.255, lid)], [-.32, lerp(-.05, -.17, lid)]]; s += sh2(lidD, tone(mix(b, sh, .35)), 1, [0, 5]);
   if (lid > .03) {
-    const d = curve(P2(Up.concat(Lo.slice(1, -1))), [0, 5]), ew = mix(E.eyeW, M.frost, .5), c = S(look[0] * .15, -.02 + look[1] * .05), r = .152 * w; s += `<clipPath id="${id2}"><path d="${d}"/></clipPath>` + fillP(d, mix(ew, night, dk * .5)) + `<g clip-path="url(#${id2})">` + iris(c, r, 3, clamp(o.warm ?? 0), { detail: 1, glint: .8, sd: 1 });
-    let st = ""; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + hash(i * 2.1) * .16, p = r * .44, q2 = r * (.62 + .2 * hash(i * 3.3)); st += `M${R1(c[0] + Math.cos(a) * p)},${R1(c[1] + Math.sin(a) * p)}L${R1(c[0] + Math.cos(a) * q2)},${R1(c[1] + Math.sin(a) * q2)}`; } s += line(st, 3 * u0, E.iceHeartL, .8);
+    const d = curve(P2(Up.concat(Lo.slice(1, -1))), [0, 5]), ew = mix(E.eyeW, M.frost, .5), c = S(look[0] * .1, .0 + look[1] * .035), r = .205 * w; s += `<clipPath id="${id2}"><path d="${d}"/></clipPath>` + fillP(d, mix(ew, night, dk * .5)) + `<g clip-path="url(#${id2})">` + iris(c, r, 3, clamp(o.warm ?? 0), { detail: 1, glint: .8, sd: 1 });
+    let st = ""; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + hash(i * 2.1) * .16, p = r * .62, q2 = r * (.72 + .1 * hash(i * 3.3)); st += `M${R1(c[0] + Math.cos(a) * p)},${R1(c[1] + Math.sin(a) * p)}L${R1(c[0] + Math.cos(a) * q2)},${R1(c[1] + Math.sin(a) * q2)}`; } s += line(st, 3 * u0, E.iceHeartL, .8);
     // the red gap of the stove, small, in the pupil
     s += `<path d="M${R1(c[0] + r * .02)},${R1(c[1] - r * .16)}l${R1(r * .2)},${R1(-r * .02)}l${R1(-r * .01)},${R1(r * .3)}l${R1(-r * .19)},${R1(r * .01)}Z" fill="${E.ember}"/><path d="M${R1(c[0] + r * .07)},${R1(c[1] - r * .11)}h${R1(r * .07)}v${R1(r * .18)}h${R1(-r * .07)}Z" fill="${E.emberL}"/>`;
     s += fillP(curve(P2(Up.concat(Up.slice().reverse().map(([a, c2]) => [a, c2 + .07 * (1 - (a / .48) ** 2)]))), [0, 5, 6, 11]), M.hollow, .55) + `</g>`;
@@ -347,10 +346,10 @@ export function windowEye(o) {
 export function eyesInDark(o) {
   const { x, y, w } = o, look = o.look ?? [0, 0], B = clamp(o.blink ?? 0), ew = w * .3, id0 = E.ink; let s = "";
   for (const d of [-1, 1]) {
-    const c = (u, v) => [x + d * (w * .5 - ew * .5 + u * ew), y + v * ew], U = [[-.5, .05], [-.32, -.16], [-.06, -.255], [.18, -.235], [.36, -.13], [.5, .02]], L = [[.5, .02], [.28, .13], [.02, .185], [-.28, .15], [-.5, .05]], m = (u) => .04 + .1 * (1 - 4 * u * u), Up = U.map(([u, v]) => c(u, lerp(v, m(u), B))), Lo = L.map(([u, v]) => c(u, lerp(v, m(u), B * .85))), dd = curve(Up.concat(Lo.slice(1, -1)), [0, 5]), id = uid("k");
+    const c = (u, v) => [x + d * (w * .5 - ew * .5 + u * ew), y + v * ew], U = [[-.5, .05], [-.32, -.115], [-.06, -.19], [.18, -.175], [.36, -.095], [.5, .02]], L = [[.5, .02], [.28, .13], [.02, .185], [-.28, .15], [-.5, .05]], m = (u) => .04 + .1 * (1 - 4 * u * u), Up = U.map(([u, v]) => c(u, lerp(v, m(u), B))), Lo = L.map(([u, v]) => c(u, lerp(v, m(u), B * .85))), dd = curve(Up.concat(Lo.slice(1, -1)), [0, 5]), id = uid("k");
     const [sb] = M.dskin(2), dim = (z) => mix(z, id0, .8);
     s += fillP(curve([c(-.6, .08), c(-.36, -.28), c(-.02, -.4), c(.3, -.33), c(.62, .02), c(.3, .27), c(0, .33), c(-.36, .26)], [0, 4]), dim(sb), .75) + brush([c(-.5, -.12), c(-.24, -.315), c(.06, -.355), c(.36, -.24), c(.55, -.04)], [1, 4, 5, 4, 1].map((v) => v * ew / 170), id0);
-    if (B < .97) { const p = [x + d * (w * .5 - ew * .5) + look[0] * ew * .2, y - ew * .03 + look[1] * ew * .07], r = ew * .19; s += `<clipPath id="${id}"><path d="${dd}"/></clipPath>` + fillP(dd, mix(E.eyeW, id0, .5)) + `<g clip-path="url(#${id})">` + fillP(disc(p, r * 1.12), id0) + fillP(disc(p, r), E.iceRing) + fillP(disc(p, r * .8), mix(E.iceHeart, id0, .25)) + fillP(disc(p, r * .66), mix(E.iris, M.d0, .16)) + fillP(disc(p, r * .4), E.pupil) + fillP(disc([p[0] - r * .3, p[1] - r * .35], r * .15), E.glint) + fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => c(u, lerp(v * .45, m(u), B)))), [0, 5, 6, 11]), id0, .55) + `</g>`; }
+    if (B < .97) { const p = [x + d * (w * .5 - ew * .5) + look[0] * ew * .2, y - ew * .03 + look[1] * ew * .07], r = ew * .235; s += `<clipPath id="${id}"><path d="${dd}"/></clipPath>` + fillP(dd, mix(E.eyeW, id0, .5)) + `<g clip-path="url(#${id})">` + fillP(disc(p, r * 1.12), id0) + fillP(disc(p, r), E.iceRing) + fillP(disc(p, r * .8), mix(E.iceHeart, id0, .25)) + fillP(disc(p, r * .66), mix(E.iris, M.d0, .16)) + fillP(disc(p, r * .4), E.pupil) + fillP(disc([p[0] - r * .3, p[1] - r * .35], r * .15), E.glint) + fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => c(u, lerp(v * .45, m(u), B)))), [0, 5, 6, 11]), id0, .55) + `</g>`; }
     s += brush(Up, [2, 7, 9, 9, 8, 3].map((v) => v * ew / 170), id0) + (B > .5 ? brush(Lo, [1, 4, 4, 4, 1].map((v) => v * ew / 170), mix(sb, id0, .5)) : "");
   }
   return s;
