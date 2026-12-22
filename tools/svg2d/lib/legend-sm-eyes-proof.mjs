@@ -1,0 +1,24 @@
+// Proof sheets of the glass eyes, the sack, the owl children and the nest (O1). USAGE: node tools/svg2d/lib/legend-sm-eyes-proof.mjs <marble | sack | inside | up | owl | nest | eyes-sack | owls | motion | sizes> [--out dir] [--w tile width]
+import { createRequire } from "node:module"; import { mkdirSync, readFileSync, writeFileSync } from "node:fs"; import { execFileSync } from "node:child_process";
+import * as SM from "./legend-sm-look.mjs"; import * as SK from "./legend-sm-sack.mjs";
+const ROOT = new URL("../../../", import.meta.url).pathname, REF = ROOT + "storyboards/series/legend/sandman-v2/design/ref/", argv = process.argv.slice(2), oi = argv.indexOf("--out"), wi = argv.indexOf("--w"), OUT = oi >= 0 ? argv[oi + 1] : ROOT + "out/O1/";
+mkdirSync(OUT, { recursive: true }); const { chromium } = createRequire(ROOT + "x.js")("playwright");
+export const frame = (mood, f, bare) => { SM.resetIds(); SM.mood(...[].concat(mood)); const b = f(); return { kb: Math.round(b.length / 1024), svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${SM.defs()}${b}${bare ? "" : SM.grade() + SM.vignette() + SM.grain(3)}</svg>` }; };
+export async function sheet(name, tiles, cols, tw) {
+  tw = wi >= 0 ? +argv[wi + 1] : tw; const th = Math.round(tw * 16 / 9), L = 18, b = await chromium.launch(), cells = [];
+  tiles.forEach((T, i) => { const x = (i % cols) * (tw + 4), y = Math.floor(i / cols) * (th + L + 4); let h, lab = T.label;
+    if (T.key) h = `<img src="data:image/jpeg;base64,${readFileSync(REF + T.key + ".jpg").toString("base64")}" style="width:${tw}px;height:${th}px">`; else { const f = frame(T.mood, T.f, T.bare); lab += ` ${f.kb} KB`; h = f.svg.replaceAll(/(id="|url\(#|href="#)([^"')]+)/g, `$1t${i}_$2`).replace("<svg ", `<svg style="width:${tw}px;height:${th}px;display:block" `); }
+    cells.push(`<div style="position:absolute;left:${x}px;top:${y}px;width:${tw}px;color:#fff;font:12px sans-serif">${lab}${h}</div>`); });
+  const w = cols * (tw + 4), h = Math.ceil(tiles.length / cols) * (th + L + 4), p = await b.newPage({ viewport: { width: w, height: h } });
+  await p.setContent(`<body style="margin:0;background:#111">${cells.join("")}</body>`); await p.screenshot({ path: OUT + name + ".jpg", type: "jpeg", quality: 86 }); await b.close(); console.log(OUT + name + ".jpg", w, h, tiles.map((T, i) => cells[i].match(/>([^<]*)</)[1]).join(" | "));
+}
+const bg = () => `<rect width="1080" height="1920" fill="${SM.M.quRD}"/>`;
+const T = {};
+T.marble = () => bg() + [["brown", 1], ["blue"], ["green"], ["grey"]].map(([c, f], i) => SK.marble({ x: 100 + i * 60, y: 90, r: 12, col: c, fleck: f, glow: 0.6 }) + SK.marble({ x: 420 + i * 170, y: 100, r: 40, col: c, fleck: f, look: [i * 0.5 - 0.7, -0.3], seed: i })).join("")
+  + SK.marble({ x: 210, y: 390, r: 170, col: "brown", fleck: true, look: [0, 0] }) + SK.marble({ x: 700, y: 480, r: 300, col: "brown", fleck: true, look: [0.35, -0.5], glow: 0.7 }) + SK.marble({ x: 210, y: 850, r: 170, col: "blue", look: [0.6, -0.7] })
+  + [0, 0.8, 1.5, 2.2, 2.9].map((q, i) => SK.marble({ x: 120 + i * 210, y: 1180, r: 90, col: "green", look: [q, 0.2] })).join("") + [0, 0.5, 1].map((q, i) => SK.marble({ x: 190 + i * 340, y: 1480, r: 140, col: ["grey", "blue", "brown"][i], wide: q, roll: -20 + i * 20 })).join("") + SK.flyLight({ from: [100, 1850], to: [1000, 1800], u: 0.7 }).svg;
+const what = argv[0] ?? "marble", JOBS = {
+  marble: () => sheet("marble", [{ mood: "cold", label: "cold", f: T.marble }, { mood: "sack", label: "sack", f: T.marble }], 2, 540),
+};
+export { T, JOBS };
+if (import.meta.url === `file://${process.argv[1]}`) await JOBS[what]();
