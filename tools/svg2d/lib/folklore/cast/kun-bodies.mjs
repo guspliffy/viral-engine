@@ -11,6 +11,7 @@
 //     flip       true = mirrored (faces screen left)
 //     lean deg (+ = forward), twist -1..1 (shoulders turn), sh 0..1 (shoulders up), breath (0 = off, default 1), t, seed (breath + cloth), sway deg (cloth hems, from your own lag)
 //     light 1 | -1 (lamp on screen right / left), rim colour | null (4 px lamp edge), skinGrey 0..1 (hands and neck, Mama)
+//     knees      girl bust: true | { at: [x, y] floor point the knees keep, split: true (only in parts.low, not in front) } = her kneeling skirt.   lap: true (Mama bust) = her sarong and lap under the blouse
 //     near, far  what each arm does ("near" = the arm closer to the camera): { pose, grip: [x, y] | wrist: [x, y], ang, follow 0..1 (hand turns with the forearm), u, to, bend 1 | -1, l: [upper, fore], nails 0..1, hold: "comb" | "nail", hide: true, top: true (this near hand goes over the head: it is in b.hands; else the near hand of kneel / bust / walk / kneelBehind is already in b.front) }
 //                left out = the pose's own rest position from the key; `grip` puts the pinch point / thumb pad exactly there.
 //   GIRL poses   kneel (key-I1) | bust | wall { rub 0..1 } | stand (fist + nail) | step { phase } | tiptoe { phase } | corner { turn -1..1 } | hug { u } | hugBehind { u } | sitFront (last frame)
@@ -102,7 +103,7 @@ function girlTorso34(R, sk) {
     R.line([[312, 972], [312, 1012], [303, 1080], [286, 1140], [283, 1188]], R.w * 0.55, { col: mixc(M.bloD, E.ink, 0.45) }) + R.line([[190, 1156], [230, 1150], [286, 1140], [306, 1152]], R.w * 0.5, { col: mixc(M.bloD, E.ink, 0.35) }) + R.line([[346, 978], [340, 1008], [334, 1036]], R.w * 0.6);
   return { neck, blouse: form(R, blouse, M.blo, M.bloD, inside, { so: 0.42 }) };
 }
-const GS34 = { near: { S: [238, 992], W: [262, 1206], l: [190, 122], bend: 1, pose: "holdComb", ang: 8, hold: "comb" }, far: { S: [338, 990], W: [409, 981], l: [150, 140], bend: 1, pose: "pinch", ang: 0 } };
+const GS34 = { near: { S: [238, 992], W: [262, 1206], l: [180, 138], bend: 1, pose: "holdComb", ang: 8, hold: "comb" }, far: { S: [338, 990], W: [409, 981], l: [150, 140], bend: 1, pose: "pinch", ang: 0 } };
 function kneelSkirt(R) {
   const up = [[132, 1184], [115, 1225], [106, 1275], [112, 1322], [130, 1352], [158, 1385], [205, 1414], [240, 1432], [300, 1444], [352, 1440], [372, 1400], [368, 1340], [348, 1285], [322, 1235], [298, 1184]];
   const low = [[130, 1358], [112, 1392], [101, 1436], [102, 1474], [116, 1486], [180, 1491], [260, 1494], [330, 1492], [364, 1480], [378, 1446], [372, 1400], [300, 1380], [200, 1370]];
@@ -149,24 +150,28 @@ export function girlBody(pose, st) {
   const sk = skinOf(0), C = { who: "girl", size: "child", sleeve: "blo", full: 1.36 };
   const K = 0.88 * st.k, LH = 0.75 * K;   // LH: a life-size head for the leg log (this look's heads are a third larger)
   if (pose === "kneel" || pose === "bust" || pose === "step" || pose === "tiptoe" || pose === "hug") {
-    const U = 262, walk = pose === "step" || pose === "tiptoe" || pose === "hug", tip = pose !== "step", phase = st.phase ?? 0, g = walk ? gait(phase, st.stride ?? STRIDE) : null, bob = walk ? 0.03 * U * Math.sin(Math.PI * (phase % 1)) + (tip ? 0.1 * U : 0) : 0;
+    const U = 262, walk = pose === "step" || pose === "tiptoe" || pose === "hug", tip = pose !== "step", phase = st.phase ?? 0, g = walk ? gait(phase, st.stride ?? STRIDE) : null, bob = walk ? 0.03 * U * Math.sin(Math.PI * (phase % 1)) + (tip ? 0.1 * U : 0) - (st.sink ?? 0) * U : 0;   // sink (hh): the knees give, hips and all above go down over the standing feet
     const wy = 1192, floor = walk ? wy + 2.12 * U : 1492, lean = (st.lean ?? 0) + (pose === "tiptoe" ? 27 : pose === "step" ? 3 : pose === "hug" ? 8 : 0) + (st.breath ?? 1) * 0.5 * Math.sin(TAU * (st.t ?? 0) / 3.4 + (st.seed ?? 1));
     const warps = [chestW(270, 985, 95, st), leanW(215, wy + 10, 170, lean), ([x, y]) => [x, y - bob * ss(floor, wy, y) * 0 - (walk ? bob : 0) * (y < wy + 60 ? 1 : 0)]];
     const org = pose === "bust" ? [292, 950] : [walk ? 228 : 222, floor], s2 = walk ? { ...st, x: st.x + walkRoot(phase, st.stride ?? STRIDE) * st.k * (st.flip ? -1 : 1) } : st, R = rig(U, org, s2, warps), R0 = rig(U, org, s2, [swayW(wy, 2 * U, st, 1.2)]);
     const cfg = { ...C, near: { ...GS34.near }, far: { ...GS34.far } };
-    if (walk) { cfg.near = { ...cfg.near, S: [238, 992], W: [186, 1290], l: [186, 162], bend: -1 * -1, pose: "relax", ang: 80, hold: undefined }; cfg.far = { ...cfg.far, W: [372, 1286], l: [186, 162], bend: 1, pose: "relax", ang: 70 }; }
+    if (walk) { cfg.near = { ...cfg.near, S: [238, 992], W: [186, 1290], l: [186, 162], bend: -1 * -1, pose: "relax", ang: 80, hold: undefined }; cfg.far = { ...cfg.far, W: [400, 1312 + (st.sink ?? 0) * U * 0.8], l: [186, 162], bend: 1, pose: "relax", ang: 76 }; }
     if (pose === "hug") { const u = ease(st.u ?? 1); cfg.near = { ...cfg.near, W: [lerp(300, 470, u), lerp(1180, 850, u)], pose: "close", bend: 1, ang: -30 }; cfg.far = { ...cfg.far, W: [lerp(380, 500, u), lerp(1150, 820, u)], pose: "close", bend: 1, ang: -30 }; }
-    const L = fig(R, U, cfg, st, sk), B = girlTorso34(R, sk); let low = "";
+    const L = fig(R, U, cfg, st, sk), B = girlTorso34(R, sk); let low = "", kn = "";
     if (pose === "kneel") low = kneelSkirt(R0);
+    if (pose === "bust" && st.knees) {   // the kneeling half of key-I1 under the bust: the waist moves with her, the knees stay at knees.at (screen px on the floor; left out = straight under her)
+      const s1 = st.k / U, f1x = st.flip ? -1 : 1, q = st.knees.at, ax = q ? ((q[0] - st.x) / s1) * f1x + org[0] - 222 : 0, ay = q ? (q[1] - st.y) / s1 + org[1] - floor : 0;
+      kn = kneelSkirt(rig(U, org, st, [([x, y]) => { const v = clamp((y - wy) / (floor - wy)); return [x + ax * ease(v), y + ay * v]; }])); if (!st.knees.split) low = kn;
+    }
     if (walk) {
-      const Sk = walkSkirt(R0, [138, 1186 - bob], [306, 1180 - bob], [-16, 0], 338, g, floor - 0.42 * U, floor, null, { U, cx: 228, ...(pose === "tiptoe" ? { mL: 1.35, mR: 0.05, trail: 0.3 } : {}) });
+      const Sk = walkSkirt(R0, [138, 1186 - bob], [306, 1180 - bob], [-16 - 50 * (st.sink ?? 0), 0], 338 + 90 * (st.sink ?? 0), g, floor - 0.42 * U, floor, null, { U, cx: 228, ...(pose === "tiptoe" ? { mL: 1.35, mR: 0.05, trail: 0.3 } : {}) });
       const ft = g.map((f, i) => { const p = R0.T([228 + f.x * U - 0.12 * U, floor - 0.145 * U - f.lift * U]), pitch = tip ? 32 : f.swing ? 26 * Math.sin(Math.PI * Math.min(1, f.u * 1.2)) : f.back && phase > 0 ? 10 : 0; const a = [p[0], p[1]]; logLeg({ owner: `girl.${i ? "R" : "L"}`, fig: "girl", hip: R0.T([222, 1250]), knee: R0.T([222 + f.x * U * 0.5 + 30, 1470]), ankle: a, heel: [a[0] - 0.1 * st.k * R.f, a[1] + 0.1 * st.k], toe: [a[0] + 0.36 * st.k * R.f, R0.T([0, floor - f.lift * U])[1]], k: 1, headH: LH, fwd: [R.f, 0], planted: !f.swing, pelvis: R0.T([222, 1250]) }); return { i, s: footSide(R0, a, R.f, pitch, sk, 0.78 * st.k) }; });
       const Fl = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) { const v = (r + 0.6) / 6, a = lerp(lerp(138, Sk[3][0], v), lerp(306, Sk[6][0], v), (c + (r % 2 ? 0.2 : 0.7)) / 4.7); Fl.push([a, lerp(1215, floor - 0.42 * U, v), lerp(6, -8, c / 4), 34]); }
       low = ft[0].s + ft[1].s + form(R0, Sk, M.gsar, M.gsarD, diamonds(R0, Fl) + R0.line([[258, 1200], [mid(Sk[3], Sk[6], 0.62)[0], 1420], [mid(Sk[3], Sk[6], 0.6)[0], floor - 0.34 * U]], R.w * 0.7) + R0.line([[285, 1200], [mid(Sk[3], Sk[6], 0.8)[0], 1400], [mid(Sk[3], Sk[6], 0.74)[0], floor - 0.5 * U]], R.w * 0.45) + `<path d="${path(R0.P([[130, 1180], [310, 1176], [316, 1212], [262, 1236], [190, 1238], [130, 1216]]))}" fill="${M.gsarD}" opacity="0.5"/>`);
     }
     const hd = R.T(pose === "tiptoe" ? [288, 798] : [316, 800]), nk = R.T([300, 935]), at = { neck: nk, headAt: { x: hd[0], y: hd[1], k: K, yaw: 35 * R.f, roll: R.rot([316, 800]) * R.f * 0.55, pitch: 0 }, nape: R.T([272, 905]), chest: R.T([300, 1050]), lap: R.T([330, 1230]), back: R.T([190, 1060]) };
     if (L.far) L.far.inHands = true;
-    return both((L.far?.arm ?? ""), low + B.neck + B.blouse + (L.near?.arm ?? ""), L.near, L.far, at, { low: !st.near?.top && pose !== "hug" });
+    const Z = both((L.far?.arm ?? ""), low + B.neck + B.blouse + (L.near?.arm ?? ""), L.near, L.far, at, { low: !st.near?.top && pose !== "hug" }); Z.parts.low = kn; Z.at.nearElbow = L.near?.elbow; return Z;
   }
   if (pose === "stand" || pose === "wall" || pose === "hugBehind" || pose === "front") {
     const U = 298, back = pose === "hugBehind", floor = 2072, u = ease(st.u ?? 1), rub = st.rub ?? 0, rs = Math.sin(TAU * (st.t ?? 0) * 1.3);
@@ -306,7 +311,7 @@ export function mamaBody(pose, st) {
     }
     const L = fig(R, U, cfg, { ...st, near, far }, sk);
     const hd = R.T([354, 622]), at = { neck: R.T([318, 735]), headAt: { x: hd[0], y: hd[1], k: K, yaw: 30 * R.f, roll: R.rot([354, 622]) * R.f * 0.55, pitch: bust ? 0 : 8 }, nape: R.T([276, 705]), chest: R.T([310, 880]), lap: R0.T([330, 1230]), back: R.T([150, 950]), shoulder: R.T([200, 790]), shoulderFar: R.T([376, 790]) };
-    const farFront = bust && (st.far || true), body = (bust ? "" : kneelSarong(R0)) + B.neck + B.right + (farFront ? "" : "") + B.left;
+    const farFront = bust && (st.far || true), body = (bust && !st.lap ? "" : kneelSarong(R0)) + B.neck + B.right + (farFront ? "" : "") + B.left;
     return both((farFront ? "" : L.far?.arm ?? "") + (behind ? "" : ""), body + (farFront ? L.far?.arm ?? "" : "") + (L.near?.arm ?? ""), L.near, L.far && { ...L.far, inHands: true }, at, { low: !st.near?.top && (pose === "kneelBehind" || pose === "bust") });
   }
   if (pose === "bent") {   // key-I5: she walks bent forward, one long hand ahead
@@ -400,22 +405,22 @@ function ghostHang(st, sk) {
 //   3. the holder: b2 = girlBody(pose, { ..., far: N.arm })  (N.arm goes to the arm on the neck: girl kneel / tiptoe / bust = far, Mama kneelBehind = far)
 //   4. draw: holder (head.back, back, front, head.front), N.under? = b2.handsUnder, held one (all of it), N.svg (the nail, over the hair), b2.hands
 //   mode  pinch (index on the head, thumb under it: 1, 12) | pull (u 0..1 draws it out by one finger) | land (12: u: the fingers let go, the thumb comes over, lands and pushes it in) | press (thumb pad flat on it: 13-16) | slip (u: the thumb slides off, 19) | set (the new nail goes in, u) ; swapped = small: true
-//   o = { nape: [x, y], k, flip (the holder comes from screen right), out 0..1, bent 0..1, small, u, t, tremble 0..1 (effort), roll (the held head's roll), glint, moon, dx, dy: hh offsets of the nail from the nape, rimV: where the fingers hold the plate (-1.75; -1 = right on it, for a small far hand) }
+//   o = { nape: [x, y], k, flip (the holder comes from screen right), out 0..1, bent 0..1, small, u, t, tremble 0..1 (effort), roll (the held head's roll), glint, moon, dx, dy: hh offsets of the nail from the nape, press: "thumbSide" = the pushing thumb with curled fingers in view, rimV: where the fingers hold the plate (-1.75; -1 = right on it, for a small far hand) }
 //   -> { svg, arm (hand it on), nail (kun-nail's result), at: { entry, head } }      check: b2.at.miss.far must stay under 3 px (else bring the holder closer)
 export function neckHold(mode, o) {
-  const f = o.flip ? -1 : 1, k = o.k, u = clamp(o.u ?? 0), t = o.t ?? 0, tr = (o.tremble ?? 0) * 0.006 * k, jit = [tr * Math.sin(t * 57), tr * Math.sin(t * 43 + 1)], jerk = mode === "pull" ? 0.45 * ease(u / 0.42) + 0.55 * ease((u - 0.55) / 0.45) : u;
+  const TP = o.press ?? "thumbPress", f = o.flip ? -1 : 1, k = o.k, u = clamp(o.u ?? 0), t = o.t ?? 0, tr = (o.tremble ?? 0) * 0.006 * k, jit = [tr * Math.sin(t * 57), tr * Math.sin(t * 43 + 1)], jerk = mode === "pull" ? 0.45 * ease(u / 0.42) + 0.55 * ease((u - 0.55) / 0.45) : u;
   const out = o.out ?? { pinch: 0.3, pull: lerp(0.3, 0.95, jerk), press: 0.12 + 0.02 * Math.sin(t * 9), slip: 0.3 + 0.4 * u, land: lerp(0.3, 0.1, ease((u - 0.6) / 0.4)), set: lerp(0.9, 0.08, ease(u)) }[mode] ?? 0.4, bent = o.bent ?? (mode === "pull" ? jerk : 0), roll = (o.roll ?? 0);
   const entry = [o.nape[0] + (o.dx ?? 0) * k * f, o.nape[1] + (o.dy ?? 0.05) * k], ang0 = -124 + roll * f, N = nail({ x: entry[0], y: entry[1], ang: f > 0 ? ang0 : -180 - ang0, bend: -f, k, out, bent, small: o.small, s: o.s ?? (o.small ? 1.35 : 1), glint: o.glint, moon: o.moon });
   const press = mode === "press" || mode === "slip" || (mode === "set" && u > 0.6), off = mode === "slip" ? ease(u) : 0, gp = press ? N.top : N.rim(o.rimV ?? -1.75);
-  const arm = { grip: [gp[0] + jit[0] + off * 0.2 * k * f * -0.4, gp[1] + jit[1] + off * 0.3 * k], pose: mode === "pull" || mode === "set" ? "pull" : press ? "thumbPress" : "pinch", ang: (press ? 2 : 6) * f + (mode === "pull" ? -8 * jerk * f : 0), side: 1 };
-  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = "thumbPress"; arm.u = ease((u - 0.45) / 0.25); arm.grip = mid(N.rim(o.rimV ?? -1.75), N.top, ease((u - 0.45) / 0.25)); }
-  if (mode === "land") { const v = ease(u / 0.6), g = mid(N.rim(o.rimV ?? -1.75), N.top, v); arm.pose = "pinch"; arm.to = "thumbPress"; arm.u = v; arm.grip = [g[0] - 0.05 * k * f * Math.sin(Math.PI * v), g[1] - 0.07 * k * Math.sin(Math.PI * v)]; arm.ang = lerp(6, 2, v) * f; }
+  const arm = { grip: [gp[0] + jit[0] + off * 0.2 * k * f * -0.4, gp[1] + jit[1] + off * 0.3 * k], pose: mode === "pull" || mode === "set" ? "pull" : press ? TP : "pinch", ang: (press ? 2 : 6) * f + (mode === "pull" ? -8 * jerk * f : 0), side: 1 };
+  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = TP; arm.u = ease((u - 0.45) / 0.25); arm.grip = mid(N.rim(o.rimV ?? -1.75), N.top, ease((u - 0.45) / 0.25)); }
+  if (mode === "land") { const v = ease(u / 0.6), g = mid(N.rim(o.rimV ?? -1.75), N.top, v); arm.pose = "pinch"; arm.to = TP; arm.u = v; arm.grip = [g[0] - 0.05 * k * f * Math.sin(Math.PI * v), g[1] - 0.07 * k * Math.sin(Math.PI * v)]; arm.ang = lerp(6, 2, v) * f; }
   const nk = (o.small ? 0.8 : 1) * k, fs = skinOf(o.grey ?? 0), lp = (u1, v1) => [entry[0] + (u1 * f) * nk, entry[1] + v1 * nk], lip = o.lip === false ? "" : `<path d="${path([[...lp(-0.036, -0.012), 1], lp(-0.012, 0.004), lp(0.014, 0.012), [...lp(0.04, 0.012), 1], lp(0.034, 0.05), lp(0.006, 0.052), lp(-0.02, 0.03)])}" fill="${fs.f}"/>` + taperLine([lp(-0.034, -0.008), lp(-0.008, 0.008), lp(0.036, 0.014)], 0.016 * nk, { a: 0.4, b: 0.5 });
   return { svg: N.svg + lip, arm: { ...arm, ...(o.arm ?? {}) }, nail: N, at: { entry, head: N.head } };
 }
 
 // neckClose(o) = the full-frame close-up (shots 2, 14, 29, 31): the nape, the hairline, the nail, the fingers. Put a room (or nothing) behind it; it fills 1080 x 1920 by itself.
-//   o = { mode, u 0..1, who: "mama" | "girl" | "kun", t, out, bent, grey 0..1 (frost round the nail), tremble 0..1, lift 0..1 (small hairs stand up), hairOver 0..1 (black hair lies over the nape), moon, heal 0..1 (kun: the living colour runs back), bg: false (no wall), x, y (where the nail enters, default 640, 1010), glint, push 0..1 (skin gives) }
+//   o = { mode, u 0..1, who: "mama" | "girl" | "kun", t, out, bent, grey 0..1 (frost round the nail), tremble 0..1, lift 0..1 (small hairs stand up), hairOver 0..1 (black hair lies over the nape), moon, heal 0..1 (kun: the living colour runs back), bg: false (no wall), x, y (where the nail enters, default 640, 1010), glint, push 0..1 (skin gives), tip 0..1 (the bent nail's head tips further over) }
 //   modes  pinch (2: fingers close, u 0 = just open .. 1 = tight) | pull (2: u draws it out in two jerks and bends it) | press (14: the thumb pad on it; out moves it) | slip (14: u slides the thumb off) |
 //          set (29: feel for the place u 0 .. .45, set it, the thumb pushes it home u .8 .. 1) | comb (31: the comb comes down, catches at u .6, tugs) | none
 //   -> { svg, at: { nail: [x, y] (its head), entry, tip } }
@@ -478,7 +483,7 @@ export function neckClose(o) {
   // the nail and its shadow on the skin
   const nk = kid ? 860 : 760, pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, ang = kid ? -100 : -111;
   const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 13) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 10) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
-  const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1, small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
+  const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1 + 0.6 * (o.tip ?? 0), small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
   let shd = ""; if (!moving) shd = F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 6, Y + 12], [X + 60, Y + 38], [X + 120, Y + 58]], 30, { col: sk.s, op: 0.38, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
   // the skin closes over the foot of the shaft like cloth round a pin: a soft lip, no wound
   const fs = o.heal > 0.1 ? skinOf(0) : grey > 0.25 ? gk : sk, lip = moving ? "" : F(path([[X - 34, Y - 2], [X - 14, Y + 3], [X + 14, Y + 4], [X + 38, Y - 4], [X + 34, Y + 26], [X, Y + 34], [X - 32, Y + 24]]), fs.f) + taperLine([[X - 30, Y - 3], [X - 4, Y + 7], [X + 34, Y - 4]], 8, { a: 0.4, b: 0.4 });

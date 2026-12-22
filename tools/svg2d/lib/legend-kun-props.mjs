@@ -86,7 +86,10 @@ export function tin(o = {}) {
   if (u > 0.01) s += fill(rim, mix(M.tin, "#ffd08a", 0.3)) + fill(rin, E.nailD) + clip(rin, fill(el(0, -H + e * 0.42, R * 0.86, e * 0.86), M.clothD) + (o.empty ? fill(el(0, -H + e * 0.5, R * 0.86, e * 0.8), M.tinD) : fill(T(`M${-R * 0.7},${-H + e * 0.1}C${-R * 0.3},${-H - e * 0.35} ${R * 0.35},${-H - e * 0.3} ${R * 0.72},${-H + e * 0.12}C${R * 0.5},${-H + e * 0.7} ${R * 0.1},${-H + e * 0.85} ${-R * 0.1},${-H + e * 0.86}C${-R * 0.4},${-H + e * 0.8} ${-R * 0.65},${-H + e * 0.5} ${-R * 0.7},${-H + e * 0.1}Z`), M.cloth) + line(T(`M${-R * 0.55},${-H + e * 0.15}C${-R * 0.2},${-H + e * 0.3} ${R * 0.2},${-H + e * 0.25} ${R * 0.6},${-H + e * 0.12}`), M.stitch, 0.16 * k, 0.7))) + ink(rim, W * 0.8, 12);
   // the lid: lifts, tips back round its far edge, ends standing behind the tin
   const LH = lh; let lid = "", la;
-  if (u < 0.5) { const q = u / 0.5, up = -H - 5 * q, r = R * 1.05, dx = -3 * q, d = T(`M${-r + dx},${up - LH}L${r + dx},${up - LH - 2 * q}L${r + dx},${up - 2 * q}C${r * 0.98 + dx},${up + r * tl * 0.62} ${r * 0.55 + dx},${up + r * tl} ${dx},${up + r * tl}C${-r * 0.55 + dx},${up + r * tl} ${-r + dx},${up + r * tl * 0.6} ${-r + dx},${up}Z`);
+  if (o.lidTo) {   // she sets the lid down: up off the tin, over and flat on the board at lidTo (cm from the tin's base)
+    const v = ease((u - 0.15) / 0.85), r = R * 1.05, dx = o.lidTo[0] * v, up = lerp(-H, o.lidTo[1], v) - 6.5 * Math.sin(Math.PI * clamp(u)), d = T(`M${-r + dx},${up - LH}L${r + dx},${up - LH}L${r + dx},${up}C${r * 0.98 + dx},${up + r * tl * 0.62} ${r * 0.55 + dx},${up + r * tl} ${dx},${up + r * tl}C${-r * 0.55 + dx},${up + r * tl} ${-r + dx},${up + r * tl * 0.6} ${-r + dx},${up}Z`), top = el(dx, up - LH, r, r * tl);
+    s = (u > 0.05 ? fill(el(o.lidTo[0] * v + 0.7, lerp(0, o.lidTo[1], v) + 1, r * 1.05, r * tl * 1.06), KU.INK, 0.42 * clamp(u * 1.5 - 0.5)) : "") + s + fill(d, M.tin) + clip(d, fill(T(`M${dx - r - 1},${up - 20}L${dx - r * 0.62},${up - 20}L${dx - r * 0.5},${up + 12}L${dx - r - 1},${up + 12}Z`), M.tinD, 0.8)) + fill(top, mix(M.tin, "#ffd08a", 0.18)) + lidArt(L, dx, up - LH, r, r * tl) + ink(d.replace(/^M([^L]*)L([^L]*)L([^Z]*)Z$/, "M$2L$3L$1") + top, W, 13) + knob(L, dx, up - LH, tl, W); la = L.at(dx, up - LH - 1.6); }
+  else if (u < 0.5) { const q = u / 0.5, up = -H - 5 * q, r = R * 1.05, dx = -3 * q, d = T(`M${-r + dx},${up - LH}L${r + dx},${up - LH - 2 * q}L${r + dx},${up - 2 * q}C${r * 0.98 + dx},${up + r * tl * 0.62} ${r * 0.55 + dx},${up + r * tl} ${dx},${up + r * tl}C${-r * 0.55 + dx},${up + r * tl} ${-r + dx},${up + r * tl * 0.6} ${-r + dx},${up}Z`);
     const top = el(dx, up - LH - q, r, r * tl * (1 - 0.15 * q), -0.08 * q); lid = fill(d, M.tin) + tone(d) + clip(d, line(body(up - 0.4, up - 0.4, r).replace(/^/, ""), M.tinD, 0.2 * k, 0)) + fill(top, mix(M.tin, "#ffd08a", 0.18)) + lidArt(L, dx, up - LH - q, r, r * tl * (1 - 0.15 * q)) + ink(d.replace(/^M([^L]*)L([^L]*)L([^Z]*)Z$/, "M$2L$3L$1") + top, W, 13) + knob(L, dx, up - LH - q, tl, W); la = L.at(dx, up - LH);
     s += lid; } else { const q = (u - 0.5) / 0.5, r = R * 1.05, cy = -H - e * 0.9 - lerp(6, r * 0.8, q), ry = lerp(r * tl * 0.5, r * Math.max(0.55, 1 - tl * 0.55), q), dx = lerp(-3, 3.2, q), d = el(dx, cy, r, ry, 0.08), inn = el(dx + 0.25, cy + 0.3, r * 0.9, ry * 0.88, 0.08);
     s = fill(d, M.tinD) + fill(inn, mix(M.tin, M.tinPat, 0.45)) + clip(inn, fill(el(dx + 3, cy + ry * 0.4, r * 0.9, ry * 0.9), mix(M.tin, M.tinPat, 0.65)) + line(el(dx, cy, r * 0.62, ry * 0.6), M.tinD, 0.16 * k, 0.5)) + ink(d, W, 14) + ink(inn, W * 0.45, 15) + s; la = L.at(dx, cy); }
@@ -117,13 +120,15 @@ export function cloth(o = {}) {
     const inn = f.back ? fill(T(`M-20,3C-4,5 4,4.4 20,2.6L20,9L-20,9Z`), M.clothD, 0.5) : fill(T(`M-20,2C-14,4 -8,3.6 -6,2.4L6,1.6C9,3 14,3.4 20,1.8L20,9L-20,9Z`), M.clothD, 0.5) + (open > 0.96 ? pat(a, b, i + 2) : "") + crease(sg * x1);
     return drawPanel(f.d, a, b, 22 + i, f.back, inn + (open > 0.9 && !f.back ? stitchLine(sg < 0 ? `M${-x1},${-h + 0.9}L${-X + 0.9},${-h + 0.9}L${-X + 0.9},${h - 0.9}L${-x1},${h - 0.9}` : `M${x1},${-h + 0.9}L${X - 0.9},${-h + 0.9}L${X - 0.9},${h - 0.9}L${x1},${h - 0.9}`) : "")); };
   const nx = loops[2][0], np = { ...L.at(nx, -0.6 - nu * 9), ang: (o.ang ?? 0) + 7, len: 13 * k };
-  const nailIn = () => (nail ? nail(np) : "") + (nail && nu < 0.6 ? loop(nx, loops[2][1], loops[2][2] * 0.62, 33) : "");
+  const nailIn = () => (nail ? nail(np) : "") + "";
+  const edge = o.edgeY === undefined ? "" : (() => { const all = T(panel(-x1, x1, h, 1)) + T(fl[0].d) + T(fl[1].d), y = o.edgeY; return clip(all, `<rect x="-200" y="${r1(y)}" width="1480" height="900" fill="${M.clothD}" opacity=".34"/><rect x="-200" y="${r1(y - 0.5 * k)}" width="1480" height="${r1(0.55 * k)}" fill="${M.stitch}" opacity=".16"/>`); })();   // where it hangs over the edge of the board
   let s = ext + mid, midLoop = loop(...loops[1], 32);
   if (uL >= 0.5) midLoop && (s += side(0)); if (uR >= 0.5) s += side(1);
   if (uL > 0.55) s += midLoop;
   if (uL < 0.5) s += side(0); if (uR < 0.5) s += side(1);
-  if (uL > 0.93) s += loop(...loops[0], 31); if (uR > 0.93) s += nail ? nailIn() : loop(...loops[2], 33);
-  return { svg: s, at: { loops: loops.map((l) => L.at(l[0], -1.6)), nail: { x: np.x, y: np.y }, handL: L.at(-X, h * 0.7), handR: L.at(X, h * 0.7), c: L.at(0, 0) } };
+  if (uL > 0.93) s += loop(...loops[0], 31); s += edge; if (uR > 0.93) { const lp = nail ? loop(nx, loops[2][1], loops[2][2] * 0.62, 33) : loop(...loops[2], 33); s += nu > 0.6 ? lp + nailIn() : nailIn() + lp; }
+  const tipOf = (f, side) => L.at(side * (x1 + f.w) - side * 0.6 * Math.sign(f.w || 1), (side < 0 ? 0.35 * h : h - 1.2) - f.up);   // the free corner of a flap: her fingers hold it there
+  return { svg: s, at: { flapL: tipOf(fl[0], -1), flapR: tipOf(fl[1], 1),  loops: loops.map((l) => L.at(l[0], -1.6)), nail: { x: np.x, y: np.y }, handL: L.at(-X, h * 0.7), handR: L.at(X, h * 0.7), c: L.at(0, 0) } };
 }
 
 // ---------------------------------------------------------------- flame, lamp, smoke

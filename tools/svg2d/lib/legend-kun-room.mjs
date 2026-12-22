@@ -241,7 +241,7 @@ function floor(X) {
   return s + (X.view === "GAP" ? "" : fill(gaps, M.gap)) + fill(edge, mix(M.floorD, M.gap, 0.35)) + line(X.view === "GAP" ? all : "", KU.INK, 6);
 }
 function mat(X) {
-  const { x0, x1, y0, y1 } = KP.MAT, d = X.pd(rect(FP, x0, y0, x1, y1), true); if (!d || X.view === "GAP") return ""; const S = X.sAt([240, 200, 0]), B = 15;
+  const { x0, x1, y0, y1 } = X.o.mat ?? KP.MAT, d = X.pd(rect(FP, x0, y0, x1, y1), true); if (!d || X.view === "GAP") return ""; const S = X.sAt([240, 200, 0]), B = 15;
   let a = "", b = "", tn = "", c1 = 6.4; for (let i = 0; x0 + B + i * c1 < x1 - B; i++) for (let q = 0; y0 + B + q * c1 < y1 - B; q++) { const x = x0 + B + i * c1, y = y0 + B + q * c1, h = (i + q) % 2, e = c1; if (hash(i * 17 + q * 3) > 0.72) tn += X.pd(rect(FP, x, y, Math.min(x + e, x1 - B), Math.min(y + e, y1 - B))); for (const f of S < 7.5 ? [0] : [0, 0.5]) a += h ? X.ld(FP(x, y + f * e), FP(x + e, y + f * e)) : X.ld(FP(x + f * e, y), FP(x + f * e, y + e)); }
   const inn = X.pd(rect(FP, x0 + B, y0 + B, x1 - B, y1 - B), true), ring = (m) => X.pd(rect(FP, x0 + m, y0 + m, x1 - m, y1 - m), true); let dia = "", core = "", dots = "";
   const run = (pl, len) => { const n = Math.round(len / 17); for (let i = 0; i < n; i++) { const u = (i + 0.5) * len / n; dia += X.pd([pl(u - 6, 7.6), pl(u, 4.4), pl(u + 6, 7.6), pl(u, 10.8)], true); core += X.pd([pl(u - 2.4, 7.6), pl(u, 6.3), pl(u + 2.4, 7.6), pl(u, 8.9)], true); for (const o of [-6.4, -2.1, 2.1, 6.4]) for (const v of [2.2, 13]) dots += X.pd([pl(u + o - 1, v), pl(u + o, v - 0.7), pl(u + o + 1, v), pl(u + o, v + 0.7)]); } };
