@@ -12,7 +12,7 @@
 //           "FACE"  (19) water filling the picture seen from above, for the face over the face.   o.hit rings run from the middle.
 //           "ROOM"  the small tub of the wide room (room("ROOM") already draws it; call it yourself only with room o.tub false).   o.tip 0..1 = falls over to the left, o.fill 0..1 water in it.   at: mouth [x, y] of the opening
 //   Water MOVES in every frame: a pure function of t (board seconds). No random, no clock.
-// MARKS for the room file (K.*): r rel blob fill line ink clip glow quad lit setLights stones beam flame. K.setLights([{ x, y, r, a, warm }], ambient) once per frame, then K.lit(dark, mid, light, x, y) = the cel tone at that place.
+// MARKS for the room file (K.*): r rel blob cut fill line ink clip glow quad lit setLights stones flags beam flame. K.setLights([{ x, y, r, a, warm }], ambient) once per frame, then K.lit(dark, mid, light, x, y) = the cel tone at that place.
 import * as SK from "./legend-sk-look.mjs";
 import * as SP from "./legend-sk-plan.mjs";
 const { M, E, hash, mix, clamp, lerp } = SK;
@@ -24,6 +24,8 @@ function rel(p, close = true) { let x = r(p[0][0]), y = r(p[0][1]), d = `M${x},$
 function blob(a, close = true) { const n = a.length, q = (p) => `${r(p[0])},${r(p[1])}`, m = (i) => [(a[i][0] + a[(i + 1) % n][0]) / 2, (a[i][1] + a[(i + 1) % n][1]) / 2];
   if (close) { let d = `M${q(m(n - 1))}`; for (let i = 0; i < n; i++) d += `Q${q(a[i])} ${q(m(i))}`; return d + "Z"; }
   let d = `M${q(a[0])}`; for (let i = 1; i < n - 1; i++) d += `Q${q(a[i])} ${i === n - 2 ? q(a[n - 1]) : q(m(i))}`; return n === 2 ? d + `L${q(a[1])}` : d; }
+// hand-cut block: straight sides, only the corners broken (q = how much of a side a corner takes)
+function cut(a, q = 0.3) { const n = a.length, L = (A, B, k) => `${r(A[0] + (B[0] - A[0]) * k)},${r(A[1] + (B[1] - A[1]) * k)}`; let d = ""; for (let i = 0; i < n; i++) { const P = a[(i + n - 1) % n], V = a[i], N = a[(i + 1) % n]; d += `${i ? "L" : "M"}${L(V, P, q)}Q${r(V[0])},${r(V[1])} ${L(V, N, q)}`; } return d + "Z"; }
 const op = (a) => (a != null && a < 1 ? ` opacity="${r2(a)}"` : "");
 const fill = (d, f, a) => (d ? `<path d="${d}" fill="${f}"${op(a)}/>` : "");
 const line = (d, c, w, a, x = "") => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}" stroke-linecap="round" stroke-linejoin="round"${op(a)}${x}/>` : "");
@@ -43,17 +45,17 @@ function lit(d, m, l, x, y, g = 0) { let e = AMB + g, w = 0, c = 0; for (const s
   e = clamp(e); const b = e < 0.5 ? mix(d, m, e * 2) : mix(m, l, e * 2 - 1); return w > 0.03 ? mix(b, WARM(), clamp(w * 0.4, 0, 0.46)) : c > 0.03 ? mix(b, E.moonRim, clamp(c * 0.22, 0, 0.25)) : b; }
 // ---------------------------------------------------------------- hand-cut stones on any surface F(u, v); U, V = its size in px; cw, ch = a stone
 function stones(F, U, V, o = {}) {
-  const cw = o.cw ?? 165, ch = o.ch ?? 115, seed = o.seed ?? 3, rows = Math.max(1, r(V / ch)), C = o.cols ?? [M.stoneD, M.stone, M.stoneL], rd = o.round ?? 0.2, gap = o.gap ?? 5, W = o.ink ?? 5; let s = "", hi = "", dk = "", sh = "";
+  const cw = o.cw ?? 165, ch = o.ch ?? 115, seed = o.seed ?? 3, rows = Math.max(1, r(V / ch)), C = o.cols ?? [M.stoneD, M.stone, M.stoneL], rd = o.round ?? 0.2, gap = o.gap ?? 2.5, W = o.ink ?? 5; let s = "", hi = "", dk = "", sh = "";
   for (let i = 0; i < rows; i++) {
     const v0 = i / rows, v1 = (i + 1) / rows; let u = -hash(seed + i * 31) * cw / U;
     for (let k = 0; u < 1 && k < 40; k++) {
       const sd = seed + i * 57 + k * 13, w = cw * (0.62 + 0.8 * hash(sd)) / U, u0 = u, u1 = Math.min(u + w, 1.02); u = u1; const [cx, cy] = F((u0 + u1) / 2, (v0 + v1) / 2);
       if (!on(cx, cy, o.m ?? 90) || (o.skip && o.skip(cx, cy))) continue;
-      const gu = gap / U, gv = gap / V, a0 = u0 + gu, a1 = u1 - gu, b0 = v0 + gv + j(sd + 1, 0.05) / rows, b1 = v1 - gv + j(sd + 2, 0.05) / rows, ku = (a1 - a0) * rd, kv = (b1 - b0) * (rd + 0.06), q = (n, a) => j(sd + n, a);
+      const gu = gap / U, gv = gap / V, a0 = u0 + gu, a1 = u1 - gu, b0 = v0 + gv + j(sd + 1, 0.05) / rows, b1 = v1 - gv + j(sd + 2, 0.05) / rows, ku = (a1 - a0) * rd * 0.5, kv = (b1 - b0) * rd * 0.75, q = (n, a) => j(sd + n, a);
       const P = [[a0 + ku, b0 + q(3, 0.07) / rows], [(a0 + a1) / 2, b0 - (0.01 + q(4, 0.05)) / rows], [a1 - ku, b0 + q(5, 0.07) / rows], [a1, b0 + kv], [a1 + q(6, 5) / U, (b0 + b1) / 2], [a1 - 0.2 * ku, b1 - kv], [a1 - ku, b1 + q(7, 0.05) / rows], [(a0 + a1) / 2, b1 + q(8, 0.05) / rows], [a0 + ku, b1], [a0, b1 - kv], [a0 + q(9, 5) / U, (b0 + b1) / 2], [a0 + 0.2 * ku, b0 + kv]].map(([x, y]) => F(x, y));
-      const g = q(10, 0.1), top = lit(...C, cx, cy, g), low = lit(...C, cx, cy, g - 0.26), d = blob(P); s += `<path d="${d}" fill="${low}" stroke="${SK.INK}" stroke-width="${W}"/>`;
+      const g = q(10, 0.1), top = lit(...C, cx, cy, g), low = lit(...C, cx, cy, g - 0.2), d = cut(P); s += `<path d="${d}" fill="${low}" stroke="${SK.INK}" stroke-width="${W}"/>`;
       const c = [cx, cy], sx = o.shx ?? -0.05, sy = o.shy ?? -0.1, bh = Math.hypot(P[7][0] - P[1][0], P[7][1] - P[1][1]), P2 = P.map((p, n) => [c[0] + (p[0] - c[0]) * (0.9 + j(sd + n * 3, 0.05)) + sx * bh, c[1] + (p[1] - c[1]) * (0.82 + j(sd + n * 5, 0.07)) + sy * bh]);
-      s += fill(blob(P2), top);
+      s += fill(cut(P2), top);
       hi += blob([P2[10], P2[11], P2[0], P2[1], P2[2]], false);
       if (hash(sd + 21) > 0.35) { const x = cx + q(22, 0.25) * bh, y = cy + q(23, 0.2) * bh, z = bh * 0.2; dk += `M${r(x)},${r(y)}l${r(z * j(sd + 24))},${r(z * 0.8)}l${r(z * 0.5)},${r(z * hash(sd + 25))}`; }
       for (let n = 0; n < 3; n++) { const x = cx + j(sd + 30 + n, 0.42) * bh, y = cy + j(sd + 40 + n, 0.3) * bh; sh += `M${r(x)},${r(y)}h${r(4 + 9 * hash(sd + n))}`; }
@@ -62,6 +64,15 @@ function stones(F, U, V, o = {}) {
   }
   return s + line(hi, mix(C[2], E.lamp, LS.some((q) => q.warm) ? 0.3 : 0), W * 0.55, o.hi ?? 0.4) + line(dk, SK.INK, W * 0.5, 0.6) + line(sh, C[0], W * 0.8, 0.55);
 }
+// ---------------------------------------------------------------- big worn flagstones, no courses (cells of a jittered grid), on F(u, v) of U x V px; c = a stone
+function flags(F, U, V, o = {}) {
+  const c = o.c ?? 270, sq = o.sq ?? 0.9, nx = Math.ceil(U / c) + 1, ny = Math.ceil(V / c / sq) + 1, seed = o.seed ?? 3, C = o.cols ?? [M.floorD, M.floor, M.floorL], W = o.ink ?? 6, p = (i, k) => { const s = seed + i * 23 + k * 41; return [(i + 0.5 * (((k % 2) + 2) % 2) + j(s, 0.3)) * c, (k + j(s + 5, 0.28)) * c * sq]; }; let s = "", hi = "", dk = "";
+  for (let k = -1; k <= ny; k++) for (let i = -1; i <= nx; i++) { const A = p(i, k), [cx, cy] = F(A[0] / U, A[1] / V); if (!on(cx, cy, o.m ?? 190) || (o.skip && o.skip(cx, cy))) continue; let P = [[A[0] - c * 2, A[1] - c * 2], [A[0] + c * 2, A[1] - c * 2], [A[0] + c * 2, A[1] + c * 2], [A[0] - c * 2, A[1] + c * 2]];
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { if (!a && !b) continue; const B = p(i + a, k + b), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), lim = L / 2 - (o.gap ?? 6), f = (q) => ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / L - lim, Q = []; for (let n = 0; n < P.length; n++) { const X = P[n], Y = P[(n + 1) % P.length], fx = f(X), fy = f(Y); if (fx <= 0) Q.push(X); if ((fx < 0) !== (fy < 0)) { const z = fx / (fx - fy); Q.push([X[0] + (Y[0] - X[0]) * z, X[1] + (Y[1] - X[1]) * z]); } } P = Q; }
+    P = P.filter((q, n) => { const z = P[(n + 1) % P.length]; return Math.hypot(q[0] - z[0], q[1] - z[1]) > c * 0.08; }); if (P.length < 3) continue; const sd = seed + i * 31 + k * 17, g = j(sd, 0.1), pt = (z, dy = 0) => P.map((q, n) => F((A[0] + (q[0] - A[0]) * z + j(sd + n * 3, 3)) / U, (A[1] + (q[1] - A[1]) * z + dy + j(sd + n * 5, 3)) / V)), O = pt(1), I = pt(0.88, -c * 0.02);
+    s += `<path d="${cut(O, 0.22)}" fill="${lit(...C, cx, cy, g - 0.17)}" stroke="${SK.INK}" stroke-width="${W}"/>` + fill(cut(I, 0.25), lit(...C, cx, cy, g)); hi += rel([I[P.length - 1], I[0], I[1]], false); const z = c * 0.16, q = (n, a) => { const e = F((A[0] + j(sd + n, 0.3) * c + a[0]) / U, (A[1] + j(sd + n + 4, 0.26) * c + a[1]) / V); return e.map(r); };
+    dk += `M${q(1, [0, 0])}L${q(1, [z, z * 0.5])}L${q(1, [z * 1.3, z * 1.3])}M${q(2, [0, 0])}l9,4M${q(3, [0, 0])}l7,-3M${q(4, [0, 0])}l10,2`; if (hash(sd + 9) > 0.45) { const a = O[1], b = [cx, cy]; dk += `M${r(a[0])},${r(a[1])}L${r(lerp(a[0], b[0], 0.3) + 8)},${r(lerp(a[1], b[1], 0.3))}L${r(lerp(a[0], b[0], 0.52))},${r(lerp(a[1], b[1], 0.5) + 6)}`; } }
+  return s + line(hi, C[2], W * 0.5, 0.32) + line(dk, SK.INK, W * 0.45, 0.55); }
 // ---------------------------------------------------------------- a squared timber / board from A to B, w px thick (w2 at B): lit upper face, dark under face, grain, knot. o.a / o.b = "broken" end
 function beam(A, B, w, o = {}) {
   const w2 = o.w2 ?? w, L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, dx = (B[0] - A[0]) / L, dy = (B[1] - A[1]) / L; let nx = -dy, ny = dx; if (ny < 0 || (Math.abs(ny) < 0.05 && nx > 0)) { nx = -nx; ny = -ny; }
@@ -70,7 +81,7 @@ function beam(A, B, w, o = {}) {
   const up = [], dn = []; for (let i = 0; i <= N; i++) { const v = i / N; up.push(P(v, -1 + j(seed + i, 0.07))); dn.push(P(v, 1 + j(seed + i * 3, 0.07))); }
   const all = [...up, ...(o.b === "broken" ? end(1, 1) : []), ...dn.slice().reverse(), ...(o.a === "broken" ? end(0, -1) : [])], d = rel(all); let s = "", g1 = "", g2 = "";
   const m = (u) => P(u, 0), tn = (u, g) => lit(...C, ...m(u), g + (o.g ?? 0)); s += fill(d, tn(0.5, 0));
-  if (o.face !== 0) { const f = o.face ?? 0.42, q = 1 - 2 * f; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N; if (!on(...m((a + b) / 2), 200)) continue; s += fill(rel([P(a, -1), P(b, -1), P(b, 1), P(a, 1)]), tn((a + b) / 2, 0.04)) + fill(rel([P(a, q + 0.02), P(b, q), P(b, 0.98), P(a, 0.98)]), tn((a + b) / 2, -0.26)); } }
+  if (o.face !== 0) { const f = o.face ?? 0.42, q = 1 - 2 * f, G = (g) => { const id = SK.uid("b"); let st = ""; for (let i = 0; i <= 5; i++) st += `<stop offset="${i / 5}" stop-color="${tn(i / 5, g)}"/>`; return [`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r(A[0])}" y1="${r(A[1])}" x2="${r(B[0])}" y2="${r(B[1])}">${st}</linearGradient>`, `url(#${id})`]; }, [g0, G0] = G(0.04), [g3, G3] = G(-0.24), lo = [], hi0 = []; for (let i = 0; i <= N * 2; i++) { lo.push(P(i / N / 2, q + j(seed + i * 5, 0.05))); hi0.push(P(i / N / 2, 1.02)); } s += g0 + fill(rel([P(-0.01, -1.05), P(1.01, -1.05), P(1.01, 1.05), P(-0.01, 1.05)]), G0) + g3 + fill(rel([...lo, ...hi0.reverse()]), G3); }
   const lines = o.grain ?? Math.max(2, r(w / 15)); for (let i = 0; i < lines; i++) { let u = 0.03 * hash(seed + i); const q = -0.82 + 1.64 * (i + 0.5) / lines; for (let k = 0; u < 0.97 && k < 14; k++) { const l = (40 + 130 * hash(seed + i * 9 + k)) / L, a = P(u, q + j(seed + k, 0.04)), b = P(Math.min(0.99, u + l), q + j(seed + k + 5, 0.07)); if (on(...a) || on(...b)) { const t = `M${r(a[0])},${r(a[1])}L${r(b[0])},${r(b[1])}`; if (hash(seed + i * 5 + k * 3) > 0.4) g1 += t; else g2 += t; } u += l + (14 + 40 * hash(seed + k * 7 + i)) / L; } }
   if (w > 40 && o.knot !== 0) for (let i = 0; i < Math.max(1, L / 520); i++) { const c = P(0.12 + 0.76 * hash(seed + 71 + i * 9), j(seed + 72 + i, 0.4)), k = w * 0.13, a = (q) => { const e = []; for (let n = 0; n < 6; n++) { const v = n / 6 * TAU, X = Math.cos(v) * k * q * 2, Y = Math.sin(v) * k * q * 0.8; e.push([c[0] + dx * X + nx * Y, c[1] + dy * X + ny * Y]); } return blob(e); }; g1 += a(1) + a(0.45); }
   const hi = blob([P(0.01, -0.82), P(0.35, -0.86), P(0.7, -0.8), P(0.99, -0.84)], false);
@@ -80,7 +91,7 @@ function beam(A, B, w, o = {}) {
 const flick = (t, s = 0) => 0.6 * Math.sin(t * 9.1 + s) + 0.3 * Math.sin(t * 15.7 + s * 2) + 0.25 * Math.sin(t * 4.3 + s * 3);
 function flame(x, y, k, t, o = {}) { const f = flick(t, o.seed ?? 0), lean = (o.lean ?? 0) * k + f * k * 0.05, h = k * (1 + 0.07 * flick(t + 3, 1)), sh = (q, up) => blob([[x - 0.16 * k * q, y - 0.02 * k], [x - 0.25 * k * q, y - 0.22 * h * q], [x - 0.12 * k * q + lean * 0.4, y - 0.58 * h * q], [x + lean, y - h * q * up], [x + lean + 1, y - h * q * up], [x + 0.13 * k * q + lean * 0.5, y - 0.5 * h * q], [x + 0.24 * k * q, y - 0.2 * h * q], [x + 0.14 * k * q, y]]);
   return fill(sh(1, 1.12), mix(E.flame, E.ember, 0.45)) + fill(sh(0.8, 1.08), E.flame) + fill(sh(0.5, 1), E.flameC); }
-export const K = { r, r2, j, rel, blob, fill, line, ink, shape, clip, glow, vgrad, quad, on, setLights, lit, stones, beam, flame, flick, WARM, TAU };
+export const K = { r, r2, j, rel, blob, cut, fill, line, ink, shape, clip, glow, vgrad, quad, on, setLights, lit, stones, flags, beam, flame, flick, WARM, TAU };
 
 // ================================================================ water marks
 const ell = (cx, cy, rx, ry, n = 28, f = () => 1, a0 = 0, a1 = TAU) => { const p = []; for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (a1 - a0 >= TAU - 1e-6 ? n : n - 1), q = f(a, i); p.push([cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]); } return p; };
@@ -106,16 +117,16 @@ export function candle(x, y, u, t, o = {}) {
 // ================================================================ views
 function fromAbove(t, o) {
   const V = SP.VIEWS.TUB, { x: cx, y: cy, rx, ry } = V.tub, u = clamp(o.candle ?? 1), sp = 1 - 0.65 * clamp(o.still ?? 0), cd = V.candle, fk = 1 + 0.03 * flick(t);
-  setLights([{ x: cd.x + 40, y: cd.y + 10, r: 520 * fk, a: 0.95, warm: 1 }, { x: 900, y: 1700, r: 620, a: 0.1 }], 0.24);
+  setLights([{ x: cd.x + 40, y: cd.y + 10, r: 380 * fk, a: 0.72, warm: 1 }, { x: 900, y: 1700, r: 620, a: 0.1 }], 0.17);
   const wood = [M.tubD, M.tub, M.tubL], F = (a, b) => [a * 1200 - 60, b * 2040 - 60];
   // floor: big worn flags as in the key (one course is cut wide, corners round, joints broad and dark)
-  let back = fill("M0,0H1080V1920H0Z", mix(M.floorD, SK.INK, 0.5)) + stones((a, b) => { const p = F(a, b); return [p[0] + 34 * Math.sin(p[1] / 130) + 20 * Math.sin(p[0] / 90), p[1] + 34 * Math.sin(p[0] / 170 + 1) + 16 * Math.sin(p[1] / 70)]; }, 1200, 2040, { cw: 300, ch: 225, seed: 11, gap: 9, ink: 7, round: 0.17, cols: [M.floorD, M.floor, M.floorL], skip: (x, y) => ((x - cx) / (rx - 120)) ** 2 + ((y - cy) / (ry - 120)) ** 2 < 1, shy: -0.03, shx: -0.02 });
+  let back = fill("M0,0H1080V1920H0Z", mix(M.floorD, SK.INK, 0.5)) + flags(F, 1200, 2040, { c: 330, seed: 12, gap: 7, ink: 7, skip: (x, y) => ((x - cx) / (rx - 150)) ** 2 + ((y - cy) / (ry - 150)) ** 2 < 1 });
   let grit = ""; for (let i = 0; i < 46; i++) { const x = 1080 * hash(i * 3 + 5), y = 1920 * hash(i * 5 + 2); grit += `M${r(x)},${r(y)}l${r(j(i, 14))},${r(5 + 7 * hash(i))}`; } back += line(grit, SK.INK, 3, 0.4);
   back += fill(blob(ell(cx + 34, cy + 52, rx + 24, ry + 26, 24)), SK.INK, 0.5);                                                         // its shadow, away from the candle
   // outside wall, seen under the rim at the bottom: staves + two hoops
   const out = blob(ell(cx + 4, cy + 34, rx - 6, ry - 2, 26)); let wall = fill(out, lit(...wood, cx, cy + ry, -0.1)), sv = ""; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; if (Math.sin(a) > -0.3) sv += `M${r(cx + Math.cos(a) * (rx - 30))},${r(cy + Math.sin(a) * (ry - 30))}L${r(cx + 4 + Math.cos(a) * rx)},${r(cy + 40 + Math.sin(a) * ry)}`; }
   wall += line(sv, SK.INK, 4) + line(blob(ell(cx + 3, cy + 13, rx - 2, ry - 1, 26)), M.hoop, 9) + line(blob(ell(cx + 4, cy + 27, rx - 5, ry - 2, 26)), M.hoop, 7); back += clip(out, wall) + ink(out, 8, 5);
-  const c = candle(cd.x, cd.y, u, t, { k: 1.12 }); back += c.svg;
+  const c = candle(cd.x, cd.y, u, t, { k: 1.12 }); back += `<g style="mix-blend-mode:screen">${glow(c.flame[0], c.flame[1], 480, E.lamp, 0.36 * fk)}</g>` + c.svg;
   // inside: the wet wall under the rim, then the water over the bottom boards
   const ix = rx - 62, iy = ry - 66, icy = cy + 2, inner = blob(ell(cx, icy, ix, iy, 32, (a, i) => 1 + j(i, 0.004))), wx = ix - 24, wy = iy - 30, wcy = icy + 8, wl = blob(ell(cx, wcy, wx, wy, 32, (a) => 1 + 0.006 * Math.sin(a * 5 + t * 1.5 * sp)));
   let ins = fill(inner, mix(M.tubD, SK.INK, 0.35)), st = ""; for (let i = 0; i < 44; i++) { const a = (i + 0.4) / 44 * TAU, q = [cx + Math.cos(a) * ix, icy + Math.sin(a) * iy], w = [cx + Math.cos(a) * (wx - 12), wcy + Math.sin(a) * (wy - 12)]; st += `M${r(q[0])},${r(q[1])}L${r(w[0])},${r(w[1])}`; }
@@ -130,11 +141,11 @@ function fromAbove(t, o) {
   // the rim: one ring of stave heads, each its own cut and tone
   let ring = "", seam = "", hi = "", gr = ""; const N = 32, pt = (a, f) => [lerp(cx + Math.cos(a) * ix, cx + Math.cos(a) * rx, f), lerp(icy + Math.sin(a) * iy, cy + Math.sin(a) * ry, f)];
   const outer = blob(ell(cx, cy, rx, ry, 32, (a, i) => 1 + j(i + 50, 0.005)));
-  for (let i = 0; i < N; i++) { const a = (i + j(i, 0.18)) / N * TAU, b = (i + 1 + j((i + 1) % N, 0.18)) / N * TAU, m = (a + b) / 2, C = pt(m, 0.5); ring += fill(rel([pt(a - 0.01, -0.12), pt(m, -0.12), pt(b, -0.12), pt(b, 1.12), pt(m, 1.14), pt(a - 0.01, 1.12)]), lit(...wood, C[0], C[1], 0.12 + j(i + 3, 0.09))); const p = pt(a, -0.05), q = pt(a, 1.05); seam += `M${r(p[0])},${r(p[1])}L${r(q[0])},${r(q[1])}`; for (let k = 0; k < 3; k++) { const f = 0.24 + 0.24 * k, e = pt(a + 0.025 + 0.03 * hash(i + k), f), g = pt(b - 0.03 - 0.05 * hash(i * 3 + k), f + 0.02); gr += `M${r(e[0])},${r(e[1])}L${r(g[0])},${r(g[1])}`; } }
+  for (let i = 0; i < N; i++) { const a = (i + j(i, 0.18)) / N * TAU, b = (i + 1 + j((i + 1) % N, 0.18)) / N * TAU, m = (a + b) / 2, C = pt(m, 0.5); ring += fill(rel([pt(a - 0.01, -0.12), pt(m, -0.12), pt(b, -0.12), pt(b, 1.12), pt(m, 1.14), pt(a - 0.01, 1.12)]), lit(...wood, C[0], C[1], 0.2 + j(i + 3, 0.09))); const p = pt(a, -0.05), q = pt(a, 1.05); seam += `M${r(p[0])},${r(p[1])}L${r(q[0])},${r(q[1])}`; for (let k = 0; k < 3; k++) { const f = 0.24 + 0.24 * k, e = pt(a + 0.025 + 0.03 * hash(i + k), f), g = pt(b - 0.03 - 0.05 * hash(i * 3 + k), f + 0.02); gr += `M${r(e[0])},${r(e[1])}L${r(g[0])},${r(g[1])}`; } }
   hi = blob(ell(cx, cy + 1, lerp(ix, rx, 0.86), lerp(iy, ry, 0.86), 32)); const band = outer + inner;
   const rim = clip(band, ring + line(gr, M.tubD, 3, 0.7) + line(blob(ell(cx, icy, ix + 9, iy + 9, 32)), M.tubD, 15, 0.6) + line(seam, SK.INK, 5) + line(hi, mix(M.tubL, E.lamp, 0.4), 5, 0.6, ` stroke-dasharray="120 30 60 44"`)) + ink(outer, 8, 6) + ink(inner, 6, 7);
   const f = c.flame, lamp = 0.42 * fk; let dust = ""; for (let i = 0; i < 7; i++) dust += glint(f[0] + j(i, 200) + 12 * Math.sin(t * 0.5 + i), f[1] + j(i + 9, 150) - 8 * Math.sin(t * 0.4 + i * 2), 4, t * 0.4, i);
-  return { back, over, rim, light: `<g style="mix-blend-mode:screen">${glow(f[0], f[1], 520, E.lamp, lamp)}${glow(f[0], f[1], 110, E.flameC, 0.5)}${fill(dust, E.flameC, 0.7)}</g>`, at: { flame: f, candle: [cd.x, cd.y], finger: V.finger, rimTop: pt(-Math.PI * 0.32, 0.5), rim: (a) => pt(a, 0.5), water: wl, inner, tub: V.tub } };
+  return { back, over, rim, light: `<g style="mix-blend-mode:screen">${glow(f[0], f[1], 300, E.lamp, lamp * 0.4)}${glow(f[0], f[1], 110, E.flameC, 0.5)}${fill(dust, E.flameC, 0.7)}</g>`, at: { flame: f, candle: [cd.x, cd.y], finger: V.finger, rimTop: pt(-Math.PI * 0.32, 0.5), rim: (a) => pt(a, 0.5), water: wl, inner, tub: V.tub } };
 }
 function under(t, o) {
   const sy = SP.VIEWS.UNDER.surface, sea = !!o.sea, lv = o.light ?? 1, surf = (x) => sy + 12 * Math.sin(x / 120 + t * 1.6) + 8 * Math.sin(x / 57 - t * 2.1), line0 = []; for (let x = -40; x <= 1120; x += 58) line0.push([x, surf(x)]);
@@ -142,7 +153,9 @@ function under(t, o) {
   setLights([{ x: 540, y: sy, r: 1000, ry: 900, a: 0.5 }], 0.2);
   let back = g + fill("M0,0H1080V1920H0Z", M.waterD);
   // above the surface: the room / the night seen through moving water, broken into bands
-  let ab = fill("M0,0H1080V460H0Z", sea ? mix(M.sky1, M.water, 0.4) : mix(M.water, K.WARM(), 0.34)); for (let i = 0; i < 9; i++) { const y = 20 + i * 38, x = 540 + j(i * 5, 330) + 26 * Math.sin(t * 1.4 + i), w = 130 + 210 * hash(i * 3); ab += fill(blob([[x - w, y], [x - w * 0.3, y - 15], [x + w * 0.5, y - 11], [x + w, y + 2], [x + w * 0.4, y + 15], [x - w * 0.4, y + 12]]), i % 3 ? M.waterL : sea ? M.moonDisc : E.lamp, i % 3 ? 0.3 : 0.5); }
+  const [ga, GA] = vgrad([[0, sea ? mix(M.sky1, M.water, 0.5) : mix(M.waterD, M.water, 0.5)], [0.6, sea ? M.water : mix(M.water, WARM(), 0.26)], [1, mix(M.water, M.waterL, 0.45)]], 0, sy); let ab = ga + fill("M0,0H1080V460H0Z", GA), a1 = "", a2 = "", a3 = "";
+  for (let i = 0; i < 26; i++) { const q = hash(i * 7 + 1), y = sy * (0.02 + 0.93 * q), k = 0.35 + 1.1 * (1 - q), x = -60 + 1200 * hash(i * 5 + 3) + 30 * Math.sin(t * 1.2 + i), w = (90 + 150 * hash(i * 3)) * k, h = (9 + 13 * hash(i * 11)) * k * (0.7 + 0.3 * Math.sin(t * 1.9 + i * 2)), e = 10 * k * Math.sin(t * 1.5 + i), d = blob([[x - w, y + e], [x - w * 0.5, y - h + e * 0.5], [x - w * 0.05, y - h * 0.2], [x + w * 0.45, y - h * 1.1], [x + w, y - e], [x + w * 0.5, y + h * 0.5], [x, y + h * 0.9], [x - w * 0.5, y + h * 0.4]]); if (i % 4 === 0) a2 += d; else if (i % 4 === 1) a3 += d; else a1 += d; }
+  ab += fill(a3, M.waterD, 0.5) + fill(a1, M.waterL, 0.4) + fill(a2, sea ? M.moonDisc : E.lamp, 0.6) + fill("M0,0", M.foam);
   back += ab + fill(below, G);
   if (!sea) { // the staves behind them, bent like the tub, two hoops of iron as dark bands
     let s = "", d1 = "", gr = ""; const N = 8; for (let i = 0; i <= N; i++) { const q = i / N * 2 - 1, X = (v) => 540 + 640 * Math.sin(q * 1.25) * (1 - 0.1 * v * v), p = (v) => [X(v), sy - 60 + v * 1650], q2 = (i + 1) / N * 2 - 1, X2 = (v) => 540 + 640 * Math.sin(q2 * 1.25) * (1 - 0.1 * v * v);
