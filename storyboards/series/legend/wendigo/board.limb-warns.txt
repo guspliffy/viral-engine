@@ -1,0 +1,29 @@
+# The Wendigo: decisions after looking at the film sheets and move strips (22 Dec 2026). Two old shapes: 'dad' is a giant bent double.
+intended * ARM_RATIO * soft puppets: arms that come toward the camera, fold on a table or hold a pot are foreshortened
+intended S01 LEG_RATIO josie.* seated, only her feet and skirt show under the table
+intended S04 ELBOW_UP dad.L he marks her height from above, his shoulder is lower than his elbow under the beam
+intended S04 WRIST_BEND dad.L knife grip on her crown from above
+intended S06 HAND_EDGE brother.near cropped by the lower frame edge
+intended S07 ARM_POP dad.L the elbow slides behind the door jamb as he steps out
+intended S07 WRIST_BEND dad.L the hand pushes off the jamb
+intended S07 HAND_EDGE dad.R his arm passes behind the jamb
+intended S09 HAND_EDGE * their hands lie on the sill, arms below it
+intended S12 HAND_EDGE dad.L his folded arm leaves the frame
+intended S13 HAND_IN_FACE dad.R his hand lies on the table behind her head
+intended S14 HAND_EDGE dad.R the arm leaves the frame during the last frames
+intended S17 WRIST_BEND brother.near fist against his chest
+intended S19 ARM_POP josie.near quick reach for the next candle
+intended S19 WRIST_BEND brother.far holds out a candle
+intended S20 WRIST_BEND josie.far grips the pot
+intended S22 WRIST_BEND dad.L the hand closes round the boy
+intended S23 WRIST_BEND dad.L the hand closes round the girl
+intended S25 HAND_EDGE dad.R the cupped hand carries her, the forearm is below the frame
+intended S26 HAND_EDGE dad.R the cupped hand carries her, the forearm is below the frame
+intended S26 WRIST_BEND dad.R the cupped hand bends up to carry her
+intended S26 HAND_IN_FACE * she pours into his mouth in front of his face
+intended S28 ARM_SHORT dad.R folded, his hand at the wick on his lip
+intended S29 ARM_SHORT dad.L folded arm, knife at rest
+intended S29 WRIST_BEND dad.L knife grip at rest
+intended S30 WRIST_BEND dad.L knife grip on her crown
+intended S30 HAND_IN_FACE dad.L the hand lies on her crown
+intended S30 HAND_EDGE brother.near cut by the picture edge
