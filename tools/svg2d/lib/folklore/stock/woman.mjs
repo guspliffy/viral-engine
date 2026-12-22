@@ -22,7 +22,7 @@
 //   no lip colour (mouth #b5806a), 2 fine lines nostril to mouth corner; not old; colour key noTear stops the tears of expr shut) | palette madder (shift #efe6d0 = blouse, shawl #7a4a3a / #5a3428,
 //   skirt = main #3d3760 / #2b2647, sash in the skirt shade, no tails, hair #2a2230). The shawl is the layer shawlCross (layers.mjs). Any woman can wear any of them.
 // Hands: stock.mjs mittens (no prop held by default); a held prop hangs from the hand's grip (heldProp), never from its own origin.
-import { INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, lineW, capLocal, toScreen, skirtPts, D2R, P2, pathD } from "./draw.mjs";
+import { FINE, INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, lineW, capLocal, toScreen, skirtPts, D2R, P2, pathD } from "./draw.mjs";
 
 const prop = { H: 6.4, head: 5.9, neck: 5.3, shoulder: 5.14, hip: 3.2, knee: 1.75, ankle: 0.26, sw: 0.56, hw: 0.36, ua: 1.2, fa: 1.08, hand: 0.62,
   foot: 0.85, armW: 0.24, legW: 0.34, neckW: 0.22, hunch: 0 };
@@ -218,7 +218,7 @@ function hipTail(ctx) {
   const Y = (R.Y ?? 0) * D2R, side = sgn(Math.cos(Y) || 1), run = clamp(pose.cloth?.run ?? 0);
   const K = B.at(1.42, side * B.wid(0.36, 0.12)), a = ((st === "lifted" ? 20 : 0) + run * 25) * D2R;
   const u = [side * Math.sin(a), Math.cos(a)], w = [Math.cos(a), -side * Math.sin(a)], o = side;
-  const len = (st === "torn" ? 0.2 : TAIL_LEN) * k, half = (t) => lerp(0.14, 0.17, t) * k * (st === "torn" ? 1.1 : 1);
+  const len = Math.min((st === "torn" ? 0.2 : TAIL_LEN) * k, FINE.on && R.floorY != null ? Math.max(0.3 * k, R.floorY - K[1] - 0.12 * k) : Infinity), half = (t) => lerp(0.14, 0.17, t) * k * (st === "torn" ? 1.1 : 1);
   const at = (t, off) => [K[0] + u[0] * len * t + w[0] * off, K[1] + u[1] * len * t + w[1] * off];
   const edge = (e, from, to, m = 4) => Array.from({ length: m + 1 }, (_, i) => { const t = from + (to - from) * i / m; return at(t, e * half(t)); });
   const sway = (t) => 0.025 * k * Math.sin(t * 5);
@@ -284,7 +284,7 @@ function outfit(ctx) {
   const sk = cloud ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.78, floor: 0.3 } : g === "blouse" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.75, hemU: 0.55 } : g === "dress" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.8, floor: 0.12 }
     : { from: 1.3, wTop: 0.37, wHip: 0.5, hemW: 0.62, hemU: 0.05 };
   // skirt / dress / coat skirt (DESIGN 3.4: rebuilt every frame from the knees and shins) + 3 folds in the shade tone
-  const sp = skirtPts(R, k, B, P, { ...sk, cloth: ctx.pose.cloth });
+  const sp = skirtPts(R, k, B, P, { ...sk, cloth: ctx.pose.cloth, fill: [c.main, c.mainS] });
   let skirt = poly(sp, c.main, c.mainS, k);
   if (k >= 50) {
     const wl = sp[0], wr = sp[sp.length - 1];
@@ -310,7 +310,7 @@ function outfit(ctx) {
   top += hipTail(ctx);
   const sa = B.rows([[1.26, 0.37, 0.23], [1.45, 0.385, 0.235]], 0);
   top += poly(sa, c.sash, c.sashS, k, { smooth: false });
-  if (!back && g !== "coat" && !c.noTails) {
+  if (!back && g !== "coat" && !c.noTails && !((ctx.pose.cloth?.tent ?? 0) > 0.4 || ctx.pose.noTails)) {
     const kc = B.at(1.36, ox), t1 = [B.at(1.4, ox - 0.03), B.at(1.88, ox - 0.12), B.at(1.84, ox - 0.02), B.at(1.4, ox + 0.02)], t2 = [B.at(1.4, ox), B.at(1.8, ox + 0.04), B.at(1.76, ox + 0.13), B.at(1.4, ox + 0.05)];
     top += poly(t1, c.sash, c.sashS, k, { tension: 0.2 }) + poly(t2, c.sash, c.sashS, k, { tension: 0.2 }) + shape(`M${n(kc[0] - 0.07 * k)},${n(kc[1])} a${n(0.07 * k)},${n(0.06 * k)} 0 1 0 ${n(0.14 * k)},0 a${n(0.07 * k)},${n(0.06 * k)} 0 1 0 ${n(-0.14 * k)},0 Z`, null, c.sash, null, k);
   }
@@ -330,6 +330,7 @@ function outfit(ctx) {
       const band = [at(t0, -W), ...edge, at(t0, W)];
       fl += `<path d="${smoothD(band, true, 0.12)}" fill="${c.cuff}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.02 * k))}" stroke-linejoin="round"/>`
         + line([at(t0 + 0.06, -0.8 * W), at(t0 + 0.06, 0.8 * W)], c.cuffS ?? c.skirtBand ?? c.mainS, Math.max(1, 0.012 * k));
+      if (ctx.deepArm?.[S] > 0) { ctx.cuffs[S] = fl; continue; }
       cuffs[sideView && part && R.far(part) ? "far" : "near"] += fl;
     }
   }

@@ -177,7 +177,7 @@ const view = (ctx) => { const Y = (ctx.R.Y ?? 0) * D2R; return { cY: Math.cos(Y)
 // the floor bell (DESIGN 3.4 via skirtPts, hem 0.1 above the floor under the ankles) + the bodice rows up to the collar
 function robePts(ctx, g) {
   const { R, k, P, B } = ctx, hemHalf = B.wid(g.hemW, g.hemD) / B.wid(1, 0.8);
-  const sk = skirtPts(R, k, B, P, { from: 0.95, wTop: g.waist, wHip: g.hip, hemW: hemHalf, floor: 0.1, sway: ctx.pose.sway ?? 0, cloth: { ...(ctx.pose.cloth ?? {}), run: 0 } });   // elder hobbles: no run lift (legs never drawn)
+  const sk = skirtPts(R, k, B, P, { from: 0.95, wTop: g.waist, wHip: g.hip, hemW: hemHalf, floor: 0.1, sway: ctx.pose.sway ?? 0, cloth: { ...(ctx.pose.cloth ?? {}), run: 0 }, fill: [ctx.c.top, ctx.c.topS] });   // elder hobbles: no run lift (legs never drawn)
   const row = (d, W, D, sh = 0) => { const w = B.wid(W, D), cx = sh * B.fw; return [B.at(d, cx - w), B.at(d, cx + w)]; };
   const ch = row(0.55, 0.65, 0.42), so = row(0.16, 0.5, 0.36, -0.04), co = row(0, 0.17, 0.15);
   return { sk, pts: [...sk, ch[1], so[1], co[1], co[0], so[0], ch[0]] };
@@ -259,6 +259,7 @@ function cuffTrim(ctx) {
     if (ctx.fold[S]) continue;
     const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nx = [-u[1], u[0]];
     const hw = 0.5 * P.armW * k * 1.12, a = lerp2(el, wr, 0.85 - 0.1 / P.fa), b = lerp2(el, wr, 0.85), pts = [[a[0] - nx[0] * hw, a[1] - nx[1] * hw], [a[0] + nx[0] * hw, a[1] + nx[1] * hw], [b[0] + nx[0] * hw, b[1] + nx[1] * hw], [b[0] - nx[0] * hw, b[1] - nx[1] * hw]];
+    if (ctx.deepArm?.[S] > 0) { ctx.cuffs[S] = shape(pathD(pts), pts, c.trim, null, k, { w: inkW(k) * 0.6 }); continue; }
     out[sideView && part && R.far(part) ? "far" : "near"] += shape(pathD(pts), pts, c.trim, null, k, { w: inkW(k) * 0.6 });
   }
   return out;

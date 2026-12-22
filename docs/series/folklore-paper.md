@@ -96,7 +96,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 ## 5. People, creatures, limbs
 
 - People: the legend.mjs way (`limb`, `headPath`, `eye`), simple mitten hands (one silhouette, clear thumb, 3-4 short
-  lobes, no knuckles or nails), heads on necks, real feet; face shading, hair strands, cloth folds.
+  lobes, no knuckles, nails or finger lines; every figure, also puppets, monsters and close-ups, even when the painted
+  sheet shows more: Jonny 1 + 22 Dec), heads on necks, real feet; face shading, hair strands, cloth folds.
 - Limbs from the shared folklore limb module (plan step 2; until it lands, `legend.mjs` `limb`) only: knees never bend backwards, elbows below the shoulder when the hand
   is low, feet planted with a real foot shape, hips as wide as the waist. No video writes its own arm or leg code.
 - The monster is real danger: in shadow, or from Sol's design; never code-only, never cute. Creature detail at the
@@ -119,6 +120,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
   hand spot or a body slide by hand. Every person is drawn through `live()` (`stock/life.mjs`, 21 Dec 2026: head leads, moves
   settle, cloth trails, listeners react); a monster's back, neck or tentacle bends through its `chain()`.
+  Poses, running and two people together (hiding, kneeling, hugs, hand in hand) come from the pose library (`stock/ACTIONS.md`,
+  21 Dec 2026): look there before a slice makes a pose of its own; running is runTo / runPast / runDeep, never A.run.
 - Finish (21 Dec 2026, Jonny: more detail in characters, monsters and scenes): every new video makes its people with `fine: true`
   and gives them the shot's light (`fine: { light: { from, col, a } }`, `stock/fine.mjs`); every set goes through `dressSet(svg, look.M)`
   and `lightRoom()`, every person throws a `castShadow()`, air moves (`motes` / `embers` / `mist`), and the monster's hide comes from
