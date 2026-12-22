@@ -180,12 +180,14 @@ function herface(t, x) {
 
 // ---------------------------------------------------------------- 7: NECK
 function neck(t, x) {
-  const a = V.NECK.at, [s0, s1] = x.cues.skullTurn ?? [17.6, 19.6], q = clamp((t - s0) / (s1 - s0)), u = q * q * (3 - 2 * q) * 0.55 + q * 0.45;   // even and slow, soft at both ends
-  const S = RIDE.ride("NECK", t - x.t0, { speed: 0.8 }), yaw = -180 + 62 * u, amp = 0.16, dA = bob(a.d, t, amp, 0.1), k = a.d.k, B = deaconBody("back", { ...a.d, x: dA.x, y: dA.y, t });
+  const a = { ...V.NECK.at, d: { ...V.NECK.at.d, x: 560, y: 800, k: 930 } }, [s0, s1] = x.cues.skullTurn ?? [17.6, 19.6], q = clamp((t - s0) / (s1 - s0)), u = q * q * (3 - 2 * q) * 0.55 + q * 0.45;   // even and slow, soft at both ends
+  const mo = V.NECK.at.moon; V.NECK.at.moon = { x: 700, y: 610, r: 450 };   // DEACON-V2: the moon huge, behind the skull
+  const S = RIDE.ride("NECK", t - x.t0, { speed: 0.8 }); V.NECK.at.moon = mo;
+  const yaw = -180 + 62 * u, amp = 0.16, dA = bob(a.d, t, amp, 0.1), k = a.d.k, B = deaconBody("back", { ...a.d, x: dA.x, y: dA.y, t });
   const creak = Math.max(0, 1 - Math.abs(t - 18.25) / 0.09) + Math.max(0, 1 - Math.abs(t - 18.95) / 0.09);
   const d = deaconHead({ ...B.at.headAt, x: dA.x - 0.02 * k * u, y: dA.y, k, yaw, roll: -7 * u + 1.2 * creak + 0.6 * breathing(t), state: "bridegroom", expr: "tender", talk: x.talk("L07", t), look: [K(t, [[19.3, -0.6], [19.6, 0.55]]), 0.15], hat: 0, wind: 0.75 + 0.2 * Math.sin(t * 3.1), t, seed: 5, bodyYaw: -180, past: (s) => ({ ...bob(a.d, s, amp, 0.1), yaw: -180 + 62 * clamp((s - s0) / (s1 - s0)) }) });
   // her hands: left blue, right red; they hold his coat and tighten when the eye finds her
-  const grip = settle(t, 19.0, 0.22, 0.2), hk = a.g.k * 0.86, cl = [B.at.coatL[0] + 56, B.at.coatL[1] - 120], cr = [B.at.coatR[0] - 40, B.at.coatR[1] - 120], tr = 3 * Math.sin(t * 38) * clamp((t - 19.1) * 3);
+  const grip = settle(t, 19.0, 0.22, 0.2), hk = a.g.k * 0.86, cl = [dA.x - 350, dA.y + 1040], cr = [dA.x + 356, dA.y + 1046], tr = 3 * Math.sin(t * 38) * clamp((t - 19.1) * 3);
   const hand = (c, sg, sleeve, owner) => DH.limb([c[0] + sg * 0.62 * hk, c[1] + 0.95 * hk], [c[0] + sg * (6 - 16 * grip) + tr, c[1] - 50 - 12 * grip], { k: hk, sleeve, by: "grip", pose: "hold", to: "fist", u: 0.3 + 0.7 * clamp(grip), bend: sg, side: -sg, ang: -90 - sg * 22, l: [0.5, 0.56], owner, cover: "her elbows are below the frame" });
   const L = hand(cl, -1, "wool", "gudrun.L"), R = hand(cr, 1, "coat", "gudrun.R");
   const fold = (c, sg) => [0, 1, 2].map((i) => DH.line([[c[0] + sg * (10 * i - 8), c[1] - 96], [c[0] - sg * (30 + 60 * i) * (0.6 + 0.5 * grip), c[1] - 190 - 30 * i], [c[0] - sg * (60 + 120 * i), c[1] - 300 - 20 * i]], 9)).join("");
