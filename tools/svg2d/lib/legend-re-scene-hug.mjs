@@ -69,5 +69,24 @@ S[12] = (t, x) => {
   return two({ t, ...TWO.push(x.u), front: [{ svg: L.svg, dir: -1, feet: [[wx, wy + 5.86 * wk, 1.1 * wk]] }, { svg: J.svg, dir: 1, feet: [[jx + 60, 1838, 330]] }] });
 };
 
+// ---------- HUG (15, 16): one camera. couple = duoHug's options, mei = bride("unfold") options or null
+const VH = RP.VIEWS.HUG.people;
+export function hug(st) {
+  const t = st.t, R = RH.home("HUG", t, st.room ?? {}), [x, y, k] = VH.jun, c = st.couple ?? {}, L = { dir: 1, sh: 20, ...st.lit };
+  const D = RB.duoHug({ x, y, k, t, light: 1, ...c });
+  let mei = ""; if (st.mei) { const [mx, my, mk] = VH.mei, b = MEI.bride("unfold", { x: mx, y: my, k: mk, t, tall: 1, ...st.mei }); mei = R.shadowUnder(b.at.foot?.[0] ?? mx, (b.at.foot?.[1] ?? 1465) - 4, 2.1 * mk, { a: 0.55 }) + lit(b.svg, { dir: 1, sh: 22, ...st.meiLit }); }
+  return shell({ at: [540, 960], ...st }, R.back + mei + lit(D.svg, L) + R.mid + R.front + R.light);
+}
+const bump = (s, a, len = 0.34) => { const u = (s - a) / len; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * Math.pow(u, 0.6)) ** 1; };
+S[15] = (t, x) => {
+  const s = x.s, dip = 0.45 * bump(s, x.d - 0.55, 0.42);
+  return hug({ t, z: lerp(1.36, 1.4, ease(x.u)), at: [215, 1190], room: { dip }, couple: { u: 0.18 + 0.82 * clamp(s / 0.5), lag: -0.8 * bump(s, 0.3, 0.7), sway: 0.7 * slow(s, 0.32), glint: clamp((s - 0.75) / 0.5), jun: { expr: ex(s, [[0, "startled"], [0.22, "bliss", 0.3]]), droll: 1.2 * slow(s, 0.3, 1) }, lin: { expr: ex(s, [[0, "joy"], [0.3, "bliss", 0.25]]), droll: 1.5 * slow(s, 0.3, 0.4) } } });
+};
+S[16] = (t, x) => {
+  const s = x.s, dur = x.d - 0.3, u = clamp(0.045 + 0.955 * s / dur), at = (q) => (q - 0.045) / 0.955 * dur, F = [0, at(0.26), at(0.5), at(0.72)], dip = Math.max(...F.map((a, i) => (0.35 + 0.07 * i) * bump(s, a, 0.4)));
+  const stops = [0.22, 0.46, 0.68, 0.88].map((q) => x.t0 + at(q));
+  return hug({ t, z: lerp(1, 1.045, ease(x.u)), at: [560, 1200], room: { dip }, mei: { u, stops }, couple: { u: 1, sway: 1.1 * slow(s, 0.3, 0.6), lag: 0.25 * slow(s, 0.3, -0.4), jun: { expr: "bliss", droll: 1.4 * slow(s, 0.3, 0.2) }, lin: { expr: "bliss", droll: 1.6 * slow(s, 0.3, 0) } } });
+};
+
 export const HAS = Object.keys(S).map(Number);
 export function draw(shot, t, x) { return S[shot](t, x); }
