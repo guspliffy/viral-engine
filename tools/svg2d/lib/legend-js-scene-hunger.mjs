@@ -6,7 +6,7 @@
 //       t, adult: "mom" | "dad" (14), u 0..1 (her hand on the way to that mouth, 1 = on it), z (push, default 1; for 14: 1.25), at ([540, 1120], the push's middle), dx, dy,
 //       girlHead: { expr, talk, look, blink, tears, shake, yaw, pitch, roll ... }, girlSt (js-bodies st: sh, breath, twist ...), rim (on the hair)
 //       momHead: {...}, momSt: {...}, arm 0..1 (Mom's arm round her), stroke 0..1 (her thumb on the girl's cheek)          (adult "mom")
-//       dad: { expr, look, blink, talk, head: [x, y], k, yaw, near: {...}, far: {...}, ... any dad() st }  AWAKE, chest-up       (adult "dad")
+//       dad: { expr, look, blink, talk, head: [x, y], k, yaw, near: {...} (default: his hand lies on her back), far: {...}, ... any dad() st }  AWAKE, chest-up       (adult "dad")
 //       behind: dad("post", view "behind") options, or false (default: empty at the post for "mom", false for "dad")
 //       room: hall options { candle, dish, door, wind, night ... } (default: door shut; candle 1 for dad, 0 for mom),   air: (at) => svg of the breath, at = { girlMouth, adultMouth, hand },   over: svg above all people
 //     }  -> svg
@@ -51,7 +51,7 @@ export function mouth(st) {
   const com = { t, u: st.u ?? 1, girlHead: { blink: blinkAt(t, 2), ...st.girlHead }, girlSt: st.girlSt, rim: st.rim };
   let ppl, at;
   if (isDad) {
-    const a = V("MOUTH", "adult"), D = dad("awakeBust", { ...a, state: "awake", t, expr: "sad", look: [-0.7, 0.4], blink: blinkAt(t, 5), near: { hide: true }, far: { hide: true }, ...st.dad });
+    const a = V("MOUTH", "adult"), D = dad("awakeBust", { ...a, state: "awake", t, expr: "sad", look: [-0.7, 0.4], blink: blinkAt(t, 5), near: { grip: [330, 1560], pose: "flat" }, far: { hide: true }, ...st.dad });
     const p = BD.pairMouth({ ...com, adultMouth: D.at.mouth }), g = p.parts.girl, h = p.parts.girlHand;
     ppl = lit(D.back + D.front, { dir: -1 }) + lit(g + h, { dir: -1 }) + D.handsUnder + D.hands; at = { girlMouth: p.at.girl.head.mouth, adultMouth: D.at.mouth, hand: p.at.hand, girl: p.at.girl };
   } else {
