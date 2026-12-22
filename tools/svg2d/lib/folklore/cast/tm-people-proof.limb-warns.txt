@@ -1,0 +1,15 @@
+# the proof board's findings, looked at in h1-man-poses / h1-motion / big (22 Dec 2026)
+intended beam ARM_RATIO * arms lie folded on the beam toward us, as key-I1
+intended beam ELBOW_UP man.R arm lies round the box, elbow up as in key-I1
+intended fish ARM_RATIO man.L near arm folded on the beam as key-I1
+intended coin ARM_RATIO man.R far upper arm points at us, key-I6
+intended kneelUp ARM_RATIO man.R far upper arm points at us, key-I6
+intended flat ARM_RATIO * arms over his head, upper arms foreshortened
+intended wriggle ELBOW_UP man.L he crawls, elbow higher than the lowered shoulder
+intended land *_POP * a three heads high fall squeezed into 1.2 s
+intended run *_POP * a full sprint, limbs swing fast on purpose
+intended runq *_POP * a full sprint, limbs swing fast on purpose
+intended rescue *_POP * the test board switches the sprig on, a cut in the film
+intended rescue HAND_SNAP * the test board switches the sprig on, a cut in the film
+intended * HAND_SIZE * closed fist or pinch, simple mitten hands as the keys
+intended fall KNEE_BACK * seen from above, legs splayed toward the camera

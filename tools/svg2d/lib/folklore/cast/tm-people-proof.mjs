@@ -50,10 +50,10 @@ const SHEETS = {
     let s = ""; const gh = (o) => { const h = GR.grannyHead(o); return h.back + h.front; };
     Object.keys(GR.GRANNY_EXPR).forEach((e, i) => { s += cell(i * 300, 0, 300, 330, gh({ x: 160, y: 195, k: 235, yaw: e === "neutral" ? 0 : 38, expr: e, t: 1, blink: 0, look: [.3, 0], talk: e === "angry" ? .4 : 0 }), e); });
     s += cell(1500, 0, 300, 330, gh({ x: 140, y: 195, k: 235, yaw: -38, expr: "alarm", t: 1, blink: 0, talk: 1 }), "alarm, talk, -38");
-    TM.mood("neigh"); const h = 800, m1 = MAN.man("rescue", { x: 380, y: 760, k: 118, flip: true, t: 1, head: { expr: "panic", yaw: -38 }, near: { hide: true }, far: { W: [1.2, -4.3], hand: "relax" } }), wr = [m1.at.fore.far(.45), m1.at.fore.far(.85)];
+    TM.mood("neigh"); const h = 800, m1 = MAN.man("rescue", { x: 380, y: 760, k: 118, flip: true, t: 1, head: { expr: "panic", yaw: -38 }, near: { hide: true }, far: { W: [1.62, -4.0], hand: "relax", cover: 1.05 } }), wr = [m1.at.fore.far(.3), m1.at.fore.far(.75)];
     const g1 = GR.granny("pull", { x: 150, y: 760, k: 112, t: 1, head: { talk: .8 }, handL: wr[1], handR: wr[0] });
     s += cell(0, 330, 600, h, g1.back + put(m1) + g1.front + g1.hands, "pull (19B)");
-    const m2 = MAN.man("rescue", { x: 360, y: 760, k: 118, t: 1 }), g2 = GR.granny("beside", { x: 150, y: 760, k: 112, t: 1, handR: [m2.at.back[0] + 14, m2.at.back[1] - 10] });
+    const m2 = MAN.man("rescue", { x: 360, y: 760, k: 118, t: 1 }), g2 = GR.granny("beside", { x: 150, y: 760, k: 112, t: 1, handR: [m2.at.back[0] + 14, m2.at.back[1] - 10], far: { ang: -25 } });
     s += cell(600, 330, 600, h, g2.back + put(m2) + g2.front + g2.hands, "beside (20)");
     TM.mood("morning"); const m3 = MAN.man("leaf", { x: 420, y: 760, k: 112, t: 1 }), g3 = GR.granny("folded", { x: 170, y: 760, k: 108, t: 1 });
     s += cell(1200, 330, 600, h, put(g3) + put(m3), "folded + leaf (34)");
@@ -69,6 +69,20 @@ const SHEETS = {
     s += strip(1160, 150, "sink 0..1", 12, (t, i) => { const b = MAN.man("beamLie", { x: 105, y: 70, k: 62, t, sink: i / 11 }); return b.back + `<rect y="70" width="200" height="46" fill="${M.beam}"/>` + b.front + b.hands; }, 160);
     await save("h1-motion", 1920, 1310, s, 1560);
   },
+  async big() {
+    let s = ""; const st = { x: 606, y: 455, k: 285, t: 1, noseDrop: .8, head: { expr: "dread", blink: 0, look: [0, .3] } }, A = MAN.man("beamLie", st);
+    s += cell(0, 0, 1080, 760, `<rect y="455" width="1080" height="190" fill="${M.beam}"/>` + put(A), "BEAM k 285");
+    const Bm = MAN.man("beamLie", { x: 500, y: 560, k: 480, t: 1, handR: [900, 420], head: { expr: "held", blink: 0, look: [.8, 0] } }); s += cell(1080, 0, 1080, 900, `<rect y="560" width="1080" height="400" fill="${M.beam}"/>` + put(Bm), "NOSE, pushFish");
+    const Cc = MAN.man("stretch", { x: 300, y: 520, k: 230, t: 1, handL: [70, 160], handR: [560, 840] }); s += cell(0, 760, 640, 900, put(Cc), "stretch");
+    const Dd = MAN.man("wriggle", { x: 280, y: 420, k: 230, t: 1.1, hole: [470, 330], handL: [90, 640] }); s += cell(640, 760, 440, 900, put(Dd), "wriggle");
+    s += cell(1080, 900, 540, 760, put(MAN.man("coin", { x: 200, y: 720, k: 220, t: 1, head: { blink: 0, expr: "greedy", look: [.3, .6] } })), "coin") + cell(1620, 900, 540, 760, put(MAN.man("lieFlat", { x: 270, y: 560, k: 250, t: 1 })), "lieFlat");
+    await save("big", 2160, 1660, s, 1560);
+  },
 };
+// the board for limbgate / headcheck: every move over its whole range
+const B = [["beam", (t, u) => MAN.man("beamLie", { x: 606, y: 455, k: 285, t, sink: Math.max(0, u * 2 - 1) })], ["fish", (t, u) => MAN.man("beamLie", { x: 600, y: 900, k: 480, t, handR: [820 + 100 * u, 900 - 150 * u] })], ["hearth", (t) => MAN.man("hearth", { x: 330, y: 1500, k: 245, t })], ["coin", (t) => MAN.man("coin", { x: 500, y: 1500, k: 270, t })], ["kneelUp", (t) => MAN.man("kneelUp", { x: 400, y: 1500, k: 270, t })], ["kneelBeam", (t) => MAN.man("kneelBeam", { x: 400, y: 1200, k: 250, t })], ["hug", (t, u) => MAN.man("hugBox", { x: 400, y: 1200, k: 250, t, u })], ["land", (t, u) => MAN.man("land", { x: 500, y: 1700, k: 170, t, u })], ["bow", (t) => MAN.man("bowBack", { x: 500 + MAN.manRoot("bowBack", t) * 170, y: 1700, k: 170, t, phase: t, bow: 1 })], ["run", (t) => MAN.man("run", { x: 200 + MAN.manRoot("run", t / .6) * 60, y: 1500, k: 60, t, phase: t / .6 })], ["runq", (t) => MAN.man("run", { x: 200 + MAN.manRoot("run", t / .6) * 60 * .62, y: 1500, k: 60, t, phase: t / .6, view: "q" })], ["tiptoe", (t) => MAN.man("tiptoe", { x: 200 + MAN.manRoot("tiptoe", t / 1.2) * 150, y: 1500, k: 150, t, phase: t / 1.2 })], ["sell", (t) => MAN.man("sell", { x: 200 + MAN.manRoot("sell", t) * 150, y: 1500, k: 150, t, phase: t })], ["rescue", (t, u) => MAN.man("rescue", { x: 500, y: 1900, k: 230, t, sprig: u > .5 })], ["leaf", (t) => MAN.man("leaf", { x: 500, y: 1700, k: 170, t, pat: 1 })], ["over", (t) => MAN.man("overShoulder", { x: 600, y: 900, k: 330, t })], ["tub", (t) => MAN.man("tub", { x: 640, y: 1300, k: 330, t, flip: true, shake: 1 })], ["stretch", (t, u) => MAN.man("stretch", { x: 540, y: 1000, k: 280, t, handL: [300 - 150 * u, 450], handR: [800 + 150 * u, 1400 + 100 * u] })], ["hang", (t) => MAN.man("hang", { x: 540, y: 300, k: 190, t })], ["flat", (t) => MAN.man("lieFlat", { x: 500, y: 1500, k: 330, t })], ["fall", (t) => MAN.man("fall", { x: 540, y: 700, k: 250, t })], ["wriggle", (t) => MAN.man("wriggle", { x: 560, y: 1050, k: 300, t, handL: [300, 1230], hole: [800, 900] })], ["arm", (t) => MAN.man("armClose", { x: 350, y: 1000, k: 430, t, press: .5 })],
+  ["gpull", (t, u) => GR.granny("pull", { x: 400, y: 1700, k: 200, t, tug: u })], ["gbeside", (t) => GR.granny("beside", { x: 400, y: 1700, k: 200, t })], ["gfold", (t) => GR.granny("folded", { x: 400, y: 1700, k: 200, t })]];
+export const TIMELINE = B.map(([id], i) => ({ id, at: i * 1.2, end: (i + 1) * 1.2 }));
+export function draw(time) { TM.resetIds(); TM.mood("cosy"); const i = Math.min(B.length - 1, Math.floor(time / 1.2 + 1e-9)), t = time - i * 1.2; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${put(B[i][1](t, t / 1.2))}</svg>`; }
 const which = process.argv[2]; TM.resetIds(); TM.mood("cosy");
 if (SHEETS[which]) await SHEETS[which]();
