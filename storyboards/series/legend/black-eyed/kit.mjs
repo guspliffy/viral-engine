@@ -33,6 +33,7 @@
 // K.june(mood = "lamp", { white = 0, side = 1 }) / K.sam(mood, { side })  -> the preset with this mood's fine light, ONE object per setting (keep it: actor(K.june("dark"), { dir: 1 })). white 0..1 = her LEFT hand frozen white
 //   (1 from 47.15 on in every shot to the end; the frost ferns on it are BE.frostWay on top). side -1 | 1 = which side the open door / window is on (snow mood only: the light comes from there).
 //   Draw them ONLY with drawLayered (or drawSib): K.drawLayered is re-exported.
+// K.sil(svg, col = "#0c1030", a = 1)  a flat silhouette of ANY drawn person (drawLayered / drawSib svg): the same outline, one colour, no inner lines; use it for every shadow on a door or behind the slats (never hand-made shapes).
 // K.breathCheck() -> throws unless BP.breathLog() holds only "june" and "sam" (call it at the end of a slice's draw or in your check).
 // Everything is deterministic: ids are reset by the board once per svg (resetIds, LB.resetIds, BP.breathReset).
 import * as BW from "../../../../tools/svg2d/lib/legend-bek-world.mjs";
@@ -109,4 +110,5 @@ export function closet(v, t, o = {}) {
   last = { S, O, D, W, C, F };
   return s + finish(t, o);
 }
+export const sil = (svg, col = "#0c1030", a = 1) => `<g${a < 1 ? ` opacity="${a}"` : ""}>${svg.replace(/<path d="M-99999[^>]*\/>/g, "").replace(/<(radial|linear)Gradient[\s\S]*?<\/\1Gradient>/g, "").replace(/<clipPath[^>]*>[\s\S]*?<\/clipPath>/g, "").replace(/<path[^>]* fill="none"[^>]* stroke-width="[012](\.\d+)?"[^>]*\/>/g, "").replace(/ (id|clip-path|mask|filter|opacity|style)="[^"]*"/g, "").replace(/<use [^>]*\/>/g, "").replace(/ (fill|stroke)="(?!none)[^"]*"/g, ` $1="${col}"`)}</g>`;
 export function breathCheck() { const bad = BP.breathLog().filter((e) => { const w = typeof e === "string" ? e : e.owner ?? e.who; return w !== "june" && w !== "sam"; }); if (bad.length) throw new Error("breath for " + JSON.stringify(bad)); return true; }

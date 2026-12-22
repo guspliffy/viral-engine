@@ -20,3 +20,8 @@
 - chain length: FIXED in the lib (legend-bek-door.mjs, loose chain keeps its length).
 - 27 BLOCKING: June's shielding arm runs across her own BACK: from behind, the arm she holds in front of Sam is on the far side: drawn BEFORE her body and before Sam (only the hand shows past Sam). Breath lies on the backs of their heads: beside the head, behind it.
 - 35 BLOCKING: Sam's arm runs across his back: it is the wrong shoulder: the arm on the boy's side hangs from the near shoulder straight to the boy's hand.
+- 16: head bowed 67 deg on the door is too much (bring to ~40, forehead still on the wood); june.R elbow pops 181 px at 39.48; Sam at the lower left is a sliver: show him whole-faced (cx) or not at all. 18b fine.
+- 25 BLOCKING: nobody holds the receiver and it covers June's cheek; her face is cut by the left edge in 25B. Her fist holds it at the handle, behind the profile line (eye, cheek, tear, mouth free); 25B: camera so that June's face, Sam's arm and the boy's smile are all three in frame. Do the "Yes!" burst (head up 5 deg) and Sam's face falling at 65.53.
+- 26 BLOCKING: the cord hangs out of the bottom in a bunched stick and a second one runs behind: ONE cord, from the mouthpiece end in a loose curve up out of the frame. The shadows on the door are gravestones: use K.sil of the real June and Sam.
+- 30: same: K.sil of a real child drawing.
+- 26 cord: the cord leaves the handset at its mouthpiece end; hanging free that end points UP: rot + 180 (BP.handset port), cordTo [300, -60], cordLen = distance in cm x 1.04, so one nearly straight cord with a small swing, nothing below the receiver.
