@@ -70,6 +70,39 @@ FR.last = (s, t) => {
   return shell(s, R.back + people + `<g transform="translate(${tab[1]} ${tab[2]}) scale(${tab[0]})">${R.mid}</g>` + arm + lit(bl.hands, { dir: 1, moon: !f, amt: 0.7, sh: 16 }) + glow + R.front + R.light + (s.ash ? PA.scraps(t - s.ash.t0, { mode: "fall", n: 15, seed: 5, k: k * 0.95, from: [60, 330, 1040, 1250], spread: 0.01, ...s.ash }) : ""));
 };
 
+// 29, 31, 32: toward the door. Everybody after the set's mid. Her glove holds his wrist: hands.under, his hand, hands.over (cover: her sleeve over both).
+const manAt = (o, t, held) => { const b = junBody(o.pose, { k: o.k, head: o.head, t, seed: 1, light: o.light ?? -1, ...o.st, ...(held ? { far: { wrist: held, pose: "rest", side: 1, bend: 1, ...o.far } } : {}) }), h = junHead({ ...b.at.headAt, t, seed: 1, light: o.light ?? -1, ...o.hh, roll: b.at.headAt.roll + (o.roll ?? 0) }); return { b, back: h.back + b.back + b.front + h.front, hands: b.handsUnder + b.hands, h }; };
+const ladyAt = (o, t) => { const b = linBody(o.pose, { k: o.k, head: o.head, t, seed: 2, light: o.light ?? -1, ...o.st }), h = linHead({ ...b.at.headAt, t, seed: 2, light: o.light ?? -1, braid: { side: "front" }, ...o.hh, roll: b.at.headAt.roll + (o.roll ?? 0) }); return { b, h, back: h.back + b.back + b.front + h.front, hands: b.handsUnder + (o.prop ? o.prop(b) : "") + b.hands }; };
+const flames = (L, t) => L.filter((f) => f[2] > 6).map(([x, y, h], i) => PA.flame(x, y, h, { t: t + i * 0.37, seed: 3 + i })).join("");
+FR.exit = (s, t) => {
+  const R = RH.home("EXIT", t, s.room), L = { dir: s.dir ?? -1, amt: s.amt ?? 1, ...s.lit }, sh = (x, y, w) => R.shadowUnder(x, y, w); let bk = "", body = "";
+  if (s.mother) { const m = parent("mother", s.mother.pose, { k: s.mother.k, head: s.mother.head, t, light: -1, ...s.mother.st, face: s.mother.face }); bk += lit(m.svg, { ...L, amt: 0.8 }); }
+  const m = s.mei && MEI.bride(s.mei.state ?? "stand", { t, ...s.mei }), W = m && s.hold ? m.at.gloveL : null;
+  if (m && !(s.mei.burn > 0.3)) bk += sh(m.at.foot[0], m.at.foot[1], s.mei.k * 2.4);
+  const hold = W && s.hold.at ? s.hold.at(m.at) : W;
+  const j = s.jun && manAt(s.jun, t, hold), l = s.lin && ladyAt(s.lin, t), jl = (v) => lit(v, L);
+  const under = m ? m.hands.under : "", over = m ? m.hands.over : "", hasH = under || over;
+  const her = m ? (hasH ? m.back + m.front : m.svg) : "";
+  if (s.duo) { const d = duoTear({ t, light: -1, ...s.duo, ...(W && !s.duo.mei ? { mei: hold } : {}) }); body = her + under + jl(d.svg) + (s.duo.u < 0.45 ? over : ""); }
+  else if (s.junFront) body = her + (j ? jl(j.back) + under + jl(j.hands) + over : under + over);
+  else body = (j ? jl(j.back) : "") + her + (j ? under + jl(j.hands) + over : under + over);
+  const linB = l ? lit(l.back + l.hands, { ...L, ...s.lin.lit }) : "";
+  return shell(s, R.back + R.mid + bk + (s.linBehind ? linB : "") + body + (s.linBehind ? "" : linB) + (s.fly ? PA.flame(s.fly.x - 50, s.fly.y + 20, 170, { t, seed: 3, lean: -0.6 }) + PA.flame(s.fly.x - 100, s.fly.y - 5, 90, { t, seed: 5, lean: -0.8 }) + RX.oilLamp({ ...s.fly, t }).svg : "") + (s.flames ? flames(s.flames, t) : "") + (s.scraps ? PA.scraps(t - s.scraps.t0, { mode: "rise", n: 14, seed: 5, k: 230, glow: 1, ...s.scraps }) : "") + R.front + R.light + (s.over ?? ""));
+};
+
+// Lin alone, chest up (25, 28B, 30). lamp: { k, tilt } stands in her raised fist and lights the room.
+FR.face = (s, t) => {
+  const o = s.lin, R = RH.home("FACE", t, s.room), at = RX.oilLamp({ x: 0, y: 0, k: 300 }).at.grip.map((v) => v / 300);
+  const b = linBody("bust", { k: o.k, head: o.head, t, seed: 2, light: s.dir ?? 1, ...o.st }), h = linHead({ ...b.at.headAt, t, seed: 2, light: s.dir ?? 1, braid: { side: "front" }, ...o.hh, roll: b.at.headAt.roll + (o.roll ?? 0) }), L = { dir: s.dir ?? 1, sh: 40, ink: Math.max(6, o.k * 0.02), ...s.lit };
+  let lamp = "", halo = ""; if (s.lamp) { const g = b.at.near.grip, k = s.lamp.k, a = (s.lamp.tilt ?? 0) * Math.PI / 180, q = [at[0] * Math.cos(a) - at[1] * Math.sin(a), at[0] * Math.sin(a) + at[1] * Math.cos(a)]; lamp = RX.oilLamp({ x: g[0] - q[0] * k, y: g[1] - q[1] * k, k, ang: s.lamp.tilt ?? 0, t, wind: s.lamp.wind ?? 0, glow: 1 }).svg; }
+  return shell(s, R.back + R.mid + lit(h.back + b.back + b.front + h.front, L) + (s.lamp ? lit(b.handsUnder, L) + lamp + lit(b.hands, { ...L, sh: 16 }) : lit(b.handsUnder + b.hands, { ...L, sh: 20 })) + R.front + R.light + (s.over ?? ""));
+};
+FR.meiclose = (s, t) => { const R = RH.home("MEICLOSE", t, s.room), m = MEI.bride("stand", { t, left: { pose: "none" }, right: { pose: "none" }, ...s.mei }); return shell(s, R.back + R.mid + m.svg + R.front + R.light + (s.scraps ? PA.scraps(t - s.scraps.t0, { mode: "rise", n: 12, seed: 4, k: 420, glow: 1, ...s.scraps }) : "")); };
+FR.floor = (s, t) => { const R = RH.home("FLOOR", t, s.room), c = RC.ringFloor(s.s, s.o); return shell(s, R.back + R.mid + c.back + c.front + R.front + R.light); };
+FR.slides = (s, t) => { const R = RH.home("LAMPSIDE", t, s.room), c = RC.ringSlides({ t, ...s.o }); return shell(s, R.back + R.mid + c.back + lit(c.front, { dir: 1, sh: 22 }) + R.front + R.light); };
+// 34: his back; only she moves
+FR.back = (s, t) => { const R = RH.home("BACK", t, s.room), d = duoBack({ t, ...s.duo }); return shell(s, R.back + R.mid + lit(d.svg, { dir: 1, moon: true, amt: 0.9, ink: 9 }) + R.front + R.light + PA.scraps(t - s.ash, { mode: "fall", n: 10, seed: 8, k: 330, from: [60, 300, 1040, 1200], spread: 0.01, tone: "red" })); };
+
 // =====================================================================================================================================
 // STATES: SHOT-SPEC typed into keys
 // =====================================================================================================================================
@@ -85,7 +118,71 @@ ST[35] = (t, x) => {
     ash: { t0: x.t0 - 3 } };
 };
 
-export const HAS = [35];
+// 29: three slides to the door. She glides, he steps; his hand is under her sleeve; he looks back at Lin, who sits on the floor at the table and reaches.
+ST[29] = (t, x) => {
+  const s = x.s, d = x.d, ev = (d - 0.5) / 3, t0 = x.t0 + 0.25, g = MEI.glide(t, { t0, steps: 3, every: ev, step: 0.3 }), n = [0, 1, 2].reduce((a, i) => a + clamp((s - 0.25 - i * ev - 0.12) / 0.5), 0), k = 215, back = seg(s, 0.7, 1.15) * (1 - 0.0 * seg(s, d - 0.7, d - 0.3));
+  const mx = 560 + g.dx * k, last = seg(s, 0.25 + 2 * ev, 0.6 + 2 * ev);
+  return { fr: "exit", push: 0.95 + 0.05 * x.u, at: [540, 900], room: { dip: 0 },
+    mei: { state: "glide", x: mx, y: 715, k, tilt: g.tilt, stops: g.stops, yaw: 14, look: [0.6, 0.1], left: { pose: "hold", cover: true } }, hold: {}, junFront: true,
+    jun: { pose: "led", k: 212, head: [262, 760], st: { phase: n, stride: 0.3, lean: -2 * back }, hh: { yaw: lerp(140, 268, back), expr: "crying", tears: clamp(0.3 + s / d), blink: blinks(t, 1) } },
+    lin: { pose: "bust", k: 300, head: [118, 1210], roll: -4 * seg(s, 1, 1.6), st: { near: { pose: "open", wrist: [330 + 30 * seg(s, 0.5, 1.3), 1330 - 60 * seg(s, 0.5, 1.3)] } }, hh: { yaw: 42, pitch: -10, expr: "hurt", tears: clamp(s / d + 0.2), look: [0.5, -0.5], blink: s < 0.5 ? 0 : blinks(t, 2) } } };
+};
+// 31: the door flies open, the mother stands in it with the open envelope. Mei and Jun between her and us; he turns his head to her.
+ST[31] = (t, x) => {
+  const s = x.s, d = x.d, open = go(s, 0, 0.2, 0.05), u = clamp((s - 0.08) / 0.55), turn = seg(s, 0.45, 0.8), mt = s > 0.85 ? step(s, 0.85) : 0;
+  return { fr: "exit", push: 1.02 + 0.1 * x.u, at: [700, 760], room: { door: open, lampOn: false, lampFrom: [90, 900] },
+    mother: { pose: "burst", k: 215, head: [846, 745], st: { u, sh: 0.15 * Math.sin(s * 9) }, face: { expr: "scream", talk: x.talk("L28", t), tears: 0.4, blink: blinks(t, 4) } },
+    mei: { x: 495, y: 735, k: 204, stops: [x.t0 + 0.03, x.t0 + 1.02], yaw: 14 * mt, look: [mt, 0], left: { pose: "hold" } }, hold: {}, junFront: true,
+    jun: { pose: "held", k: 205, head: [168, 790], st: { u: 0 }, hh: { yaw: lerp(18, 48, turn), expr: ex(s, [[0, "crying"], [0.35, "startled"]]), look: [lerp(0, 0.8, seg(s, 0.3, 0.45)), 0], blink: blinks(t, 1) } } };
+};
+// 32: A the lamp flies and bursts at her hem | B nearer: Lin tears him loose while Mei burns, smiling | C one spark stays on his cuff
+ST[32] = (t, x) => {
+  const s = x.s, d = x.d, a = 0.95, c = d - 0.62, burn = 0.02 + 0.73 * clamp((s - 0.36) / (c - 0.36)), F = clamp((s - 0.34) / 0.3), room = { door: 1, lampOn: false, lampFrom: s < 0.34 ? [lerp(-60, 560, s / 0.34), lerp(700, 1450, s / 0.34)] : undefined, lamp: s < 0.34 ? 1 : 0, fire: F, fireAt: [640, 1560] };
+  if (s >= c) return { fr: "cuff", s: s - c + 0.3, push: 1 + 0.05 * (s - c) / 0.62 };
+  const mei = { x: 755, y: 700, k: 205, burn: s < 0.36 ? 0 : burn, look: [s < 0.5 ? -0.3 : -0.8, 0], stops: [x.t0 + 0.36], left: { pose: "hold" } };
+  const p = clamp(s / 0.34), hx = 660, hy = 1590, fly = s < 0.34 ? { x: lerp(-120, hx, p), y: lerp(760, hy, p) - 260 * Math.sin(Math.PI * p) * (1 - p * 0.4), k: 250, ang: 25 + 330 * p, tilt: 0.4 } : null;
+  const pop = F * (1 - 0.55 * seg(s, 0.7, 1.3)), fl = F > 0 ? [-250, -170, -95, -20, 50, 130, 215, 290].map((dx, i) => [hx + 60 + dx * (0.4 + 0.6 * F), 1630 + 14 * Math.sin(i * 2.4), (170 + 190 * hash(i * 3.3)) * pop]) : null;
+  const mother = { pose: "burst", k: 200, head: [985, 740], st: { u: 1 }, face: { expr: "fallen", tears: 0.6 } }, base = { fr: "exit", mother, junFront: true, room, mei, hold: {}, flames: fl, lit: F > 0.3 ? { dir: 1, col: E.flame } : {}, dir: 1, scraps: F > 0 ? { t0: x.t0 + 0.4, from: [480, 1150, 900, 1600] } : null };
+  if (s < a) return { ...base, push: 0.94 + 0.05 * s, at: [540, 860], fly, jun: { pose: "held", k: 205, head: [430, 770], st: { u: 0, lean: -4 * F }, hh: { yaw: 40, expr: "startled", look: [0.7, 0.8 * F], blink: 0 } },
+    lin: { pose: "throw", k: 205, head: [lerp(95, 185, seg(s, 0.35, 0.95)), 800], st: { u: clamp(0.62 + s * 1.1) }, hh: { yaw: 40, expr: "rage", look: [0.7, 0.3] } }, linBehind: true };
+  const u = clamp((s - a) / (c - a - 0.05));
+  return { ...base, push: 1.24 + 0.04 * u, at: [560, 830], dx: lerp(0, 150, ease((u - 0.35) / 0.5)), dy: 60, duo: { x: 500, y: 770, k: 205, u, lin: { expr: "rage" }, jun: { expr: "startled", look: [0.6, 0.2] } } };
+};
+FR.cuff = (s, t) => { const c = RC.cuffSpark({ t: s.s, glow: 1 }), R = RH.home("MEICLOSE", t, { lampOn: false, lamp: 0, fire: 0.45, fireAt: [900, 1900] }); return shell(s, R.back + R.mid + c.back + lit(c.front, { dir: 1, col: E.flame }) + R.front + R.light + PA.scraps(s.s + 1.4, { mode: "rise", n: 9, seed: 11, k: 330, glow: 1, from: [200, 1300, 1000, 1900] })); };
+
+// 25: HOLD. The living eye and the painted one; a very small no; a tear
+ST[25] = (t, x) => {
+  const s = x.s, d = x.d, k = 620;
+  return { fr: "face", push: 1 + 0.02 * x.u, at: [540, 960], room: { side: "shelf" }, dir: -1, lit: { rim: 0.5 }, lin: { k, head: [530, 960], roll: 0, st: { paper: { arm: 1, body: 0.55 } }, hh: { yaw: 11, expr: "no", paper: 0.5, from: "right", shake: clamp((s - 0.35) / 0.95), tears: clamp(0.15 + s / d * 0.9), look: [0.35, 0.05], blink: 0 } } };
+};
+// 27: her face crumples like a letter in a fist, stays, smooths out softer; one painted tear
+ST[27] = (t, x) => {
+  const s = x.s, a = (x.word("L24", "nobody") ?? x.t0 + 1.6) - x.t0, c = tk(s, [[a, 0], [a + 0.8, 1], [a + 1.0, 1], [a + 2.0, 0.06]]);
+  return { fr: "meiclose", push: 1 + 0.05 * x.u, at: [540, 960], room: { dip: 0.45 * seg(s, a, a + 0.25) * (1 - seg(s, a + 0.5, a + 0.9)) }, mei: { x: 540, y: 975, k: 640, crumple: c, roll: -5 * step(s, a + 1.75), look: [0, lerp(0.25, 0, step(s, 0.3))], stops: [x.t0 + 0.45, x.t0 + a + 1.95], tear: seg(s, a + 1.35, a + 2.1) } };
+};
+// 28: A the ring slides off by itself, onto the glove | B the colour comes back
+ST[28] = (t, x) => {
+  if (x.framing !== "B") { const L = x.f1 - x.f0; return { fr: "slides", push: 1 + 0.04 * x.s / L, room: {}, o: { u: clamp((x.s - 0.05) / (L - 0.12)) } }; }
+  const s = t - x.f0, p = 0.5 * (1 - ease((s - 0.1) / 1.15)), g = seg(s, 0.2, 0.85), o = seg(s, 0.95, 1.5);
+  return { fr: "face", push: 1.02 + 0.03 * s, at: [540, 900], room: { side: "shelf" }, dir: 1, lin: { k: 440, head: [530, 910 + 14 * g - 26 * g * (1 - o * 0.6)], roll: -4 * g + 3 * o, st: { lean: -3 * g + 2 * o, sh: 0.9 * g * (1 - o), paper: { arm: p * 2, body: p }, near: { pose: "flat", wrist: [400, 1420 - 10 * g], ang: -28 } }, hh: { yaw: 14, pitch: -5 * g + 4 * o, expr: ex(s, [[0, "numb"], [0.3, "fright"], [1.0, "relief"]], 0.35), talk: 0.75 * g * (1 - o), paper: p, from: "right", tears: 0.8, look: [0.15, -0.1], blink: 0 } } };
+};
+// 30: she steps in from the left with the lamp in her fist; the last 0.3 s it goes forward
+ST[30] = (t, x) => {
+  const s = x.s, d = x.d, i = go(s, 0, 0.45, 0.05), th = ease((s - d + 0.32) / 0.32), wind = seg(s, d - 0.62, d - 0.34), hx = lerp(330, 640, i) - 40 * wind + 90 * th, k = 430, sw = Math.sin(s * 6.5) * (1 - th);
+  const F = [hx - 1.02 * k - 0.1 * k * wind + 14 * sw, 700 - 40 * wind + 8 * Math.cos(s * 6.5)], w = [lerp(F[0], hx - 0.35 * k, th), lerp(F[1], 640, th)];
+  return { fr: "face", push: 1 + 0.05 * x.u + 0.05 * th, at: [540, 900], room: { side: "door", lampOn: false, lampFrom: [w[0], w[1] - 130] }, dir: -1, lamp: { k: 340, tilt: 7 * sw - 14 * wind + 40 * th }, lin: { k, head: [hx, 930 + 10 * Math.abs(Math.sin(i * 6.28))], roll: 4 * th - 3 * wind, st: { lean: 3 * i - 4 * wind + 12 * th, near: { pose: "grip", wrist: w, side: 1, bend: -1, ang: -80 + 40 * th } }, hh: { yaw: 32, expr: ex(s, [[0, "hurt"], [0.12, "rage"]], 0.15), talk: x.talk("L27", t), tears: 0.5, look: [0.6, 0], blink: 0 } } };
+};
+// 33: A the smile burns from both sides, curls, is gone | B the ring falls
+ST[33] = (t, x) => {
+  if (x.framing !== "B") { const u = x.s / (x.f1 - x.f0); return { fr: "meiclose", push: 1 + 0.04 * u, room: { lampOn: false, lamp: 0, fire: 1 - 0.7 * u }, mei: { x: 540, y: 975, k: 640, burn: lerp(0.8, 0.995, u) }, scraps: { t0: x.t0 - 0.6, from: [200, 700, 880, 1500] } }; }
+  const s = t - x.f0; return { fr: "floor", push: 1.02 + 0.05 * seg(s, 0, 1.6), at: [540, 1150], room: { after: 1, fire: 0.25 * (1 - seg(s, 0, 0.8)) }, s: s + 0.02, o: {} };
+};
+ST[34] = (t, x) => {
+  const s = x.s, d = x.d, e = seg(s, 0, 0.55), sw = slow(s, 0.32) * 0.5;
+  return { fr: "back", push: 1.0 + 0.05 * x.u, at: [560, 860], room: { after: 1, lampOn: false, lamp: 0 }, ash: x.t0 - 3, duo: { x: 440, y: 790, k: 385, sway: 0, junBody: { t: 0, breath: 0 }, jun: { t: 0 }, linBody: { sh: 0.35 * e + 0.12 * Math.sin(s * 2.4) }, lin: { expr: "relief", talk: x.talk("L29", t), droll: 3 * sw - 3 * e, dy: 8 * sw } } };
+};
+
+export const HAS = [25, 27, 28, 29, 30, 31, 32, 33, 34, 35];
 export const stateOf = (shot, t, x) => ST[shot](t, x);
 export const frame = (s, t) => FR[s.fr](s, t);
 export const draw = (shot, t, x) => frame(stateOf(shot, t, x), t);
