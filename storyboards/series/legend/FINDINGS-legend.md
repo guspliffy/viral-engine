@@ -101,3 +101,15 @@ LEARNED:
 - K1 Devil (cast/jersey-devil.mjs, usage header on top): logs goatLeg + hangHead (HEAD_TILT is intended: the horse skull hangs across its neck); arms are FLAT 2D (armcheck judges ARM_RATIO on screen lengths in every view, so creature arms need 2D IK); crouch / dropIn need front-3/4 yaw (profile is 5.4 hh long, the opening 4.3). slicecheck needs digits in shot ids. Pops at DESIGN's fast frame counts (burst, wheel yaw steps, leap, dropIn, rearScream thrust) are intended.
 - S0 jdRoom (sets/parts/jd-room.mjs): R = jdRoom(view|framing, t, { sets, over, p, seed: shot n }); draw R.back, floor, mid, bedBack, (people in bed), cover, (people on the floor), over, front, tail; R.cam (staging camera; JD-BED draws the bed 100 cm W view-locally and R.cam carries it), R.light.fire / cold, R.poolAt, R.door.anchors, R.shutterEdge; jdState() = resolved state. Camera y < 78 gives black frames. Fire tongues are drawn in screen space at the projected base. Contact checks pass only when holdProp is called only while held.
 - Slices (Jersey Devil): slicecheck loads every slice, so one broken slice blocks all: check on a scratch board with a SLICES patch. render --stills runs ~25 s a frame: run it in the background. A framing cut inside one shot trips the pop gates (intended). hearth.mouth {x,y,s} = where logs land. proof/shared-people.mjs has working kneelBundle + sleeper calls; JD.shadow takes { cam, light, bundle, wall } drawn right after R.back; the bundle for holdBoth = JD.blanket("bundle") at the grips' midpoint. headInBed turnAt -1, turnDur 0.001 holds a turn; expr lookUp + turn for "eyes go up".
+
+## The Lusca (22 Dec 2026)
+- A limb that turns into a thin strip under water: look at the window of the water cut (`SEA.cut` `clip`), not at the figure. Big cut figures need `cut: { h }` and `w`.
+- `live()`: its memory is cleared at every call now; before, a framing cut could flash for one frame and frames depended on the render order. Test: draw the frames forward and backward, compare hashes.
+- `live()`'s `listen` overrides `head.yaw`; it blinks on head turns: no `listen` where the eyes must stay open.
+- `reachTo` picks the elbow side itself and flips near vertical; crossed grips miss by up to 160 px: set the trunk first, `lean: 0`, or solve with an elbow hint.
+- `o.lean` turns the drawn body but not the wrist loops: put the tilt in `pose.pitch`.
+- Captions: end a line at the cut when it ends within 0.25 s of it, else it hangs over the next picture.
+- A figure cropped by the picture's side without its head reads as a mistake: whole head or no figure.
+- `slicecheck` with 6 fixers on one machine takes 5-12 min: run it once, in the background, with `LUSCA_PART`-style part loading.
+- Scene composers built before the design check are built twice: spawn them after the design fix batch.
+- Voices: a reference that whispers makes every line whisper; measure the voiced share of the reference (>= 0.85) before the batch.

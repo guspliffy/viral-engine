@@ -171,6 +171,7 @@ export function exprOf(pose = {}) {
   const state = e.state ?? "calm", scream = state === "scream", fear = scream || state === "fear";
   return { state, fear, scream, stern: state === "stern", talk: e.talk ?? pose.talk ?? (state === "talk" ? 0.5 : 0), look: e.look ?? pose.look ?? 0,
     up: e.up ?? (state === "lookUp" ? 1 : 0), blink: scream ? 0 : (e.blink ?? pose.blink ?? 0),
+    cry: !!e.cry,   // opt-in (the Lusca, 22 Dec 2026; layers.mjs fisherFace: boy-fisher, papa-fisher): the mouth shouts the words, opening with `talk`, also with state "fear" (whose mouth else stands still)
     whistle: state === "whistle", tearful: state === "tearful", smile: state === "smile" };   // smile (Jersey Devil K2, 11 Dec 2026): any person, a soft closed smile (corners up 0.03, lower lid unchanged); a talk value > 0.05 takes the talking mouth   // El Silbon (11 Dec 2026): whistle = lip ring (talk 0 = ring 0.07, talk opens it), tearful = inner brows +0.05, lower-lid shine, small down mouth
 }
 // the eyes + brows of faceSvg, shared with the fine finish (fine.mjs faceFine): both looks have the SAME eyes (Jonny, 21 Dec 2026). own(side) -> { eye, brow, noFlick }: parts the

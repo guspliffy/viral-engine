@@ -1,7 +1,7 @@
 # HANDOFF: legend-two-mouths (The wife who never eats / Futakuchi-onna; Japan; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` (v6) by section when a step needs it.
-**STATUS: LOCKED; RENDERING from 22 Dec 11:15 Berlin (branch two-mouths-video). See Running.**
+**STATUS: LOCKED; DELIVERED from 22 Dec 11:15 Berlin (branch two-mouths-video). See Running.**
 
 ## Where
 - Thread: T1 story + look ("Write the wife who never eats"), 22 Dec 2026. Branch: none for the build; start `two-mouths-video` from the latest `origin/main`. `voices/two-mouths` is a throwaway voice branch, never merge it.
@@ -41,4 +41,4 @@ the lips of the mouth under the bowl, the title pressed into the white rice. Tit
 - All 28 lines are in `vo/`, every word heard right by Whisper. L18 and L24 are second reads; L18 ("My money!") was still dull and got a small treble lift (+6 dB from 2.6 kHz). The mouth (B) is drude-woman-3-clean, an older and deeper voice than hers. Nobody has listened yet: put L02, L12, L18, L21 and L24 on the list of sounds Jonny should judge.
 
 ## Running
-- 22 Dec 11:58 Berlin: all shots composed, frame check + fix pass done (by the director, Jonny skipped Codex), final render on the farm (branch render/legend-two-mouths-dc3a885). Next: mux `out/legend-two-mouths/mix.wav` (python3 make-timing.py, then node two-mouths-mix.mjs), speed.mjs, DELIVERY.md, ledger, clip PR.
+Nothing. Delivered 22 Dec ~12:40 Berlin; the clip PR waits for Jonny's "merge it". Notes: DELIVERY.md.

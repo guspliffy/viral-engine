@@ -1,6 +1,6 @@
 # The wife who never eats: delivery, 22 Dec 2026
 
-WATCH: `final/two-mouths-1.08x.mp4` (@LEN@ s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Contact sheet: `sheets/final-sheet.jpg`.
+WATCH: `final/two-mouths-1.08x.mp4` (89.4 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Contact sheet: `sheets/final-sheet.jpg`.
 Cover: `cover/two-mouths-cover-9x16.jpg` (Codex painted it whole: the title pressed into the rice, a mouth of black hair around the bowl). Post pack: `POST-PACK.md`.
 All in /mnt/project-files/videos/folklore-legend/two-mouths/. Times below are 1x; posted time = 1x / 1.08.
 
@@ -26,4 +26,25 @@ All in /mnt/project-files/videos/folklore-legend/two-mouths/. Times below are 1x
 - Reusable: `cast/two-mouths*.mjs` (the hair kit works for any long-haired figure), `cast/tm-man.mjs` (23 poses), `cast/tm-granny.mjs`, sets two-mouths-room / -lane / -mountain / -marsh,
   iris flowers, seven own sounds `assets/sfx/ai/tm-*`. Stock people used: none (three new soft puppets).
 
-@COST@
+## Cost (get_session, both threads)
+| Phase | Actual | Target | Why if over |
+|---|---|---|---|
+| Story thread | $7.44 | - | |
+| Design (people, hair, rooms, light, music, sounds) | ~$27 | $25 | second, scarier round of the music |
+| All 38 shots, two composers, with their first fix list | ~$18 | $35 | the designers of the hair and the people composed the shots themselves |
+| Frame check + fix pass | ~$3 | $8 + $15 | done by the director in the thread |
+| Render, checks, delivery | ~$5 | $5 | |
+| **Total** | **$57.5** measured before the last steps, ~$61 at the end | $90-120 told | under |
+
+About 4.3 % of the week ($14 per 1 %). Kuntilanak ~$76, Doppelganger ~$69, Black-Eyed Children ~$119, Lusca ~$133.
+Time: lock 10:15 -> delivery ~12:40 Berlin (~2.4 h), inside the 3-4 h target.
+
+## Gates on the final
+soundcheck ok (-14.4 LUFS, -1.4 dBFS at 1.08x), motioncheck: 28 snaps + 3 pops, all planned cuts or fast moves, no dead hold. openingcheck: 3 lines, all meant (the film
+stays in the same roof for its first 15 s; shots 2 and 6 are the same place on purpose, the strand comes in between).
+Render: farm run 51040006050 (27 min, because four films shared the machines).
+
+## Improvement loop
+- On test in this film: one tune in five states tells the story. Verdict waits for TikTok: compare 3 s and 10 s with the other four of this set. A hint, not proof.
+- On test, designers compose the shots (#526): holds. Design + shots + fix ~$48 against ~$103 with separate slice builders (Black-Eyed Children).
+- Next fix: the shared mouth driver (one opening per syllable), a small pull request.
