@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { owl, owlHead, owlBody, neck } from "./folklore/cast/owl2.mjs";    every frame: LZ.resetIds(); LZ.mood(...) FIRST
 //   THE SHORT WAY   const o = owl(pose, st, head);   svg = o.svg   (or o.back ... your thing ... o.front)      st.x, st.y = her HEAD CENTRE at rest, st.k = px per hh: spread LP.VIEWS[...].heads.owl into st
-//   poses  sill (WIN)  back (NEIGH)  front (FRONT)  bust (BREATH)  hang (SHEETS)  corner (WALL)  wallTop (WALLTOP)  shadow (WALL shot 16)
+//   poses  sill (WIN)  back (NEIGH)  front (FRONT)  bust (BREATH)  hang (SHEETS)  corner (WALL)  wallTop (WALLTOP, low from behind; open / down 0..1 = her one beat)  tall (ACROSS: the buttress)  shadow (WALL shot 16)
 //   st = { x, y, k, t (s: wind in the loose feathers only, she never sways),
 //          chest 0..1   the ONE thing that moves her chest: ribs + keel open, socks lift, on her back the whole mantle rises. 0 = dead still
 //          lift 0..1    body feathers on end (default .55 * chest)
@@ -14,10 +14,10 @@
 //          of, col, col2, a    shadow: which pose (default "front"), its two flat tones (default M.sheetD, a darker one)  }
 //   head = everything owlHead takes except x, y, k. Poses bring their own yaw, pitch, roll and tip side: those given here REPLACE the pose's; tip ADDS and is always positive = the way the painting tips (sill, back: crown to screen left).
 //      FRAME 0:  owl("sill", { ...LP.VIEWS.WIN.heads.owl, t, candle: { side: -1, a: 1 }, rim2 }, { smile: 1 });  shot 1: tip 0 -> 26, smile 1 -> 1.12        FRAME 0 like key-I1 (3.4 hh from crown to claws) needs her head at x 745, y 224, k 320 in WIN; her ankles stand on st.feetY (default the WIN sill) wherever the head is.        LAST PICTURE:  owl("back", { ...LP.VIEWS.NEIGH.heads.owl, t, chest }, { yaw: 180 -> 10, smile: 1, tip: 26, breath })
-//   -> { svg, back, front, at: { head (all of owlHead's points), jointL, jointR (wing joints, screen px), hipL, hipR, footL, footR, neckBase, chest, coat: { L, R } (outer edges, for A2) } }
+//   -> { svg, back, front, at: { head (all of owlHead's points), jointL, jointR (wing joints, screen px), hipL, hipR, footL, footR, neckBase, chest, coat: { L, R } (outer edges, for A2) } }   (corner also: body + head = front in two pieces, so somebody can sit between them)
 //
 //   owlHead(o) -> { back: "", front, at: { center, crown, chin, mouth, cornerL, cornerR, eyeL, eyeR, neckTop, neckDir (deg) } }        o = { x, y (centre), k, t,
-//      yaw 0 front, + = faces screen right, any angle, 180 = from behind (all between are drawn: a turn 180 -> 0 is one clean move)    pitch + down    roll + clockwise    tip deg: the head goes on tipping round the neck (+ clockwise; to 40)
+//      yaw 0 front, + = faces screen right, any angle, 180 = from behind (all between are drawn: a turn 180 -> 0 is one clean move)    pitch + down    roll + clockwise (hanging, roll ~ 162: pale 0..1 a lighter mask, eye { rx, ry: x, tilt deg }, chin hh longer, brow 0..1 a shallower dip in the forehead)    tip deg: the head goes on tipping round the neck (+ clockwise; to 40)
 //      smile 0..1.15 (0 closed calm line, 1 the toothy smile)    cry 0..1 (jaw down to the throat, needle teeth, black beak inside; eyes calm)    talk 0..1 (tiny, on top of anything)
 //      breath 0..1 (quills on end, ring up, cheeks in, mouth round; on top of a smile: the smile stays and opens)    bristle 0..1 (only quills + ring; default = breath)    look [lx, ly] -1..1    rim, rim2, candle, seed }
 //   neck({ from [x, y], to [x, y], dirFrom, dirTo (deg: the way it runs at each end), k, w0 .27, w1 .2 (half widths hh), wring 0..1, candle, rim }) -> svg         from = the body
@@ -60,7 +60,7 @@ export function owlHead(o = {}) {
   const cp = Math.cos(pit), sp = Math.sin(pit), cyw = Math.cos(Y), syw = Math.sin(Y);
   const rot = ([x, y, z]) => { const y1 = y * cp + z * sp, z1 = -y * sp + z * cp; return [x * cyw + z1 * syw, y1, -x * syw + z1 * cyw]; }, scr = (x, y) => [cx + (x * cR - y * sR) * k, cy + (x * sR + y * cR) * k], pr = (p) => { const q = rot(p); return [...scr(q[0], q[1]), q[2]]; };
   const lp3 = (T) => { let P = T.calm.map ? T.calm : null; if (Array.isArray(P[0])) return P.map((p, i) => mixP(mixP(mixP(p, T.smile[i], clamp(smile)), T.cry[i], cry), T.breath[i], brM)); return mixP(mixP(mixP(P, T.smile, clamp(smile)), T.cry, cry), T.breath, brM); };
-  const mask = lp3(MASK), eye = lp3(EYE), dv = eye[1] - .012;
+  const mask = lp3(MASK).map(([u, v]) => [u, v + (o.chin ?? 0) * sm((v - .28) / .22) - (o.brow ?? 0) * (v > 0 ? 0 : u < .05 ? .085 : u < .12 ? .022 : 0)]), eye0 = lp3(EYE), eye = o.eye ? [eye0[0], eye0[1], eye0[2] * (o.eye.rx ?? 1), eye0[3] * (o.eye.ry ?? 1), o.eye.tilt ?? eye0[4]] : eye0, dv = eye[1] - .012, pale = clamp(o.pale ?? 0);
   // the profile of her face: brow back, a nose ridge that ends like a beak, lips, chin
   const bump = (u, v) => { const w = v - dv * .8; return .075 * g1(u, 0, .075) * (w < .225 ? g1(w, .225, .17) : g1(w, .225, .035)) - .022 * g1(u, 0, .22) * g1(w, .0, .09) + .022 * g1(u, 0, .16) * g1(v, .34 + .1 * cry, .05) + .07 * g1(u, 0, .16) * g1(v, mask[12][1] - .03, .09); };
   const st = mask[12][1] / .5, B0 = 1.06, ZC = -.56, thM = Math.atan2(.5 * cyw, B0 * Math.abs(syw)), S = (u, v) => {
@@ -107,7 +107,7 @@ export function owlHead(o = {}) {
   if (vis > 0) {
     const id = LZ.uid("m"), dM = path(P2(loop)), sh = rim ? -rim.side : 1;   // the shadow side is away from the moon
     const cs = candle ? candle.side : -sh, ca = candle ? candle.a ?? 1 : 0, sU = (L, s) => L.map(([u, v, c]) => [u * s, v + (v > .2 ? (mask[9][1] - .335) * (v - .2) / .15 : dv * clamp((.2 - v) / .2)), c]);
-    m += `<clipPath id="${id}"><path d="${dM}"/></clipPath><path d="${dM}" fill="${mix(M.mask, M.maskS, .24)}"/><g clip-path="url(#${id})">`;
+    m += `<clipPath id="${id}"><path d="${dM}"/></clipPath><path d="${dM}" fill="${mix(mix(M.mask, M.maskS, .24), mix(M.maskL, E.glint, .25), pale)}"/><g clip-path="url(#${id})">`;
     // forehead light, the shaded half under the cheekbone, hollow temples, the strip along the hood
     m += blob(sU([[.0, -.13], [.07, -.21], [.17, -.25], [.25, -.21], [.2, -.15], [.09, -.1], [.03, .06]], -sh), M.maskL, .4);
     m += blob(sU([[.41, -.3], [.35, -.16], [.352, -.02], [.36, .08], [.29, .16], [.2, .235], [.225, .3], [.12, .4], [.04, .45], [.02, .56], [.45, .56]], sh), M.maskS, .6);
@@ -203,7 +203,7 @@ export function neck(o) {
 const V = LP.VIEWS, POSE = {
   sill: { v: V.WIN.heads.owl, g: [472, 170, 178], c: [350, 370], R: 190, roll: -18, yaw: 16, tipDir: -1 }, back: { v: V.NEIGH.heads.owl, g: [330, 355, 195], c: [440, 600], R: 240, roll: -14, yaw: 10, tipDir: -1 },
   front: { v: V.FRONT.heads.owl, g: [570, 560, 370], c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1, pitch: 11 }, bust: { v: V.BREATH.heads.owl, g: [570, 560, 370], c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1 }, hang: { v: V.SHEETS.heads.owl, g: [505, 930, 420], c: [622, 150], R: 260, roll: 180, yaw: 0, tipDir: 1 },
-  corner: { v: V.WALL.heads.owl, g: [440, 485, 300], c: [230, 660], R: 270, roll: -10, yaw: 24, tipDir: 1, pitch: 8 }, wallTop: { v: V.WALLTOP.heads.owl, g: [590, 640, 260], c: [560, 990], R: 210, roll: 0, yaw: 112, tipDir: 1 } };
+  corner: { v: V.WALL.heads.owl, g: [440, 485, 300], c: [230, 660], R: 270, roll: -10, yaw: 24, tipDir: 1, pitch: 8 }, wallTop: { v: { x: 590, y: 905, k: 240 }, g: [590, 905, 240], c: [590, 1080], R: 260, roll: 0, yaw: 118, tipDir: 1, headFirst: true }, tall: { v: { x: 735, y: 612, k: 215 }, g: [735, 612, 215], c: [735, 860], R: 200, roll: 0, yaw: -165, tipDir: 1, headFirst: true } };
 export const sockSwing = (t, i, f, amp = 1) => (typeof f === "function" ? follow((s) => f(s - .035 * i), t, { hz: 1.15 + .13 * ((i * 7) % 5), damp: .2 }) : (f ?? 0) * (1 + .12 * Math.sin(i * 2.4))) * amp + Math.sin(t * 1.3 + i * 1.9) * .9;
 
 export function owlBody(pose = "front", st = {}) {
@@ -274,15 +274,29 @@ export function owlBody(pose = "front", st = {}) {
     const e = egg(T([262, 466], [170, 470], [60, 530], [-30, 640], [-80, 770], [-90, 890], [-60, 990]), T([350, 480], [430, 540], [474, 640], [490, 760], [480, 880], [450, 980]), { n: 12, long: .8, z: .95, sT: .44 });
     fr(e.low, legs([["R", [420, 800], [404, 880], [360, 1004], -1, { far: true, ck: .72, w: .85 }], ["L", [150, 780], [232, 842], [116, 1012], 1, { ck: .8, w: .95, rim: 1 }]]), e.top);
     fr(F.spine(T([322, 510], [338, 570], [340, 640], [330, 710]), q(.085), 2), F.bald(...p1(40, 680), q(.42), q(.07), 106, 5));
+    fr(socksOn([[0, 330, 566, .3], [1, 366, 590, .34], [3, 402, 596, .3, { dir: -1 }]], [434, 590, .42]));
     nk = { p: [312, 540], d: -62, w0: .27, wring: .9, to: [-.2, .22], toD: -24 };
   } else if (pose === "wallTop") {
-    // crouched on the wall like a vulture, the head free on its long neck, the moon at the left
-    bk(raised(T([344, 736], [290, 800], [262, 900], [262, 1010], [290, 1110]), T([392, 730], [430, 800], [440, 880], [430, 970], [400, 1060]), { leadA: 1, n: 6, len: .7, z: .85 }));
-    at.jointL = p1(366, 724); at.jointR = p1(760, 900);
-    const e = egg(T([520, 862], [430, 870], [346, 940], [300, 1070], [304, 1210], [366, 1370]), T([590, 862], [676, 880], [748, 960], [776, 1080], [758, 1220], [694, 1370]), { n: 11, long: .7, z: .95, sT: .45 });
-    fr(e.low, legs([["L", [430, 1100], [492, 1160], [430, 1236], 1, { ck: .7, grip: .9, w: .85, rim: 1 }], ["R", [650, 1100], [600, 1162], [656, 1236], -1, { ck: .7, grip: .9, w: .85 }]]), e.top);
-    fr(F.spine(T([556, 890], [560, 950], [556, 1020], [548, 1090]), q(.1), 2), F.bald(...p1(336, 1010), q(.42), q(.06), 98, 5));
-    nk = { p: [548, 900], d: -92, w0: .25, wring: .7, to: [-.1, .32], toD: -62 };
+    // from behind, low on the wall like a thing about to drop on somebody: two wing joints high at the sides, the head low between them behind the hump of the back, all of it feathers
+    // open 0..1: the wings go up and out; down 0..1: the one beat drives them down (19c, 5 frames)
+    const op = sm(st.open ?? 0), dn = sm(st.down ?? 0), Q = (F0, U, W) => F0.map((p, i) => mixP(mixP(p, U[i], op), W[i], dn)), mir = (L) => L.map(([x, y]) => [1180 - x, y]);
+    const oA = Q([[372, 716], [276, 776], [214, 910], [196, 1080], [214, 1260], [262, 1440]], [[-130, 250], [-190, 420], [-190, 600], [-150, 790], [-90, 960], [-10, 1120]], [[-150, 1120], [-190, 1300], [-170, 1460], [-110, 1610], [-20, 1730], [80, 1820]]);
+    const oB = Q([[436, 728], [496, 830], [520, 960], [508, 1110], [470, 1260], [420, 1400]], [[500, 850], [510, 950], [516, 1050], [510, 1150], [500, 1240], [480, 1330]], [[500, 850], [500, 960], [490, 1070], [470, 1180], [440, 1290], [410, 1390]]), n = op + dn > .02 ? 9 : 8;
+    const e = egg(T([520, 966], [446, 978], [384, 1040], [356, 1140], [372, 1270], [432, 1400]), T([660, 966], [734, 978], [796, 1040], [824, 1140], [808, 1270], [748, 1400]), { n: 11, long: .72, z: .95, sT: .45 });
+    fr(e.low, legs([["L", [470, 1130], [520, 1196], [462, 1258], 1, { ck: .74, grip: .95, w: .9, rim: 1 }], ["R", [710, 1130], [660, 1196], [718, 1258], -1, { ck: .74, grip: .95, w: .9 }]]), e.top);
+    fr(F.spine(T([588, 990], [594, 1050], [592, 1130], [586, 1210]), q(.12), 2));
+    fr(raised(T(...oA), T(...oB), { leadA: 1, n, len: 1.0, z: 1.02 }), raised(T(...mir(oB)), T(...mir(oA)), { out: 1, leadB: rim2 ? 2 : 0, n, len: 1.0, z: 1.02, seed: 11 }));
+    if (op + dn < .02) fr(F.bald(...p1(262, 1010), q(.5), q(.065), 96, 5), F.bald(...p1(846, 1120), q(.42), q(.055), 88, 8));
+    // the ridge of the back lies over the back of her skull
+    fr(F.row(T([420, 992], [500, 950], [590, 936], [680, 950], [760, 992]), { kind: (a, i) => (i % 5 === 2 ? "fleck" : "scale"), n: 11, len: q(.27), w: .85, ang: (a) => 122 - 64 * a, seed: 71, tone: -.35, lift: Math.max(lift, .25), from: "ends", rimA: 1 }));
+    at.jointL = p1(...oA[0]); at.jointR = p1(...mir(oA)[0]);
+    nk = { p: [590, 1010], d: -92, w0: .3, wring: .7, to: [-.02, .22], toD: -84 };
+  } else if (pose === "tall") {
+    // 21b: straight up against a wall, wings shut to the shins, two thin legs: a buttress. The breath is hers alone: shoulders up, sides out, every feather on end
+    const X = (L, m) => T(...L.map(([x, y], i) => { const h = Math.max(0, 1 - i / 4) * ch; return [735 + m * (735 - x + .1 * gk * ch * Math.max(.3, 1 - i / 5)), y - .17 * gk * h]; })), O = [[694, 622], [650, 668], [624, 790], [608, 960], [598, 1130], [600, 1292]], e = egg(X(O, -1), X(O, 1), { n: 9, long: .62, z: .86, sT: .42 });
+    fr(legs([["L", [698, 1180], [712, 1250], [694, 1330], 1, { ck: .5, w: .62 }], ["R", [772, 1180], [758, 1250], [776, 1330], -1, { ck: .5, w: .62 }]]), e.low, F.row(X([[640, 1140], [690, 1150], [735, 1154]], -1).concat(X([[640, 1140], [690, 1150]], 1).reverse()), { kind: "long", n: 8, len: q(.62), w: 1.1, seed: 77, tone: -1.1, lift }), e.top, F.row(X([[655, 712], [690, 676], [735, 664]], -1).concat(X([[690, 676], [655, 712]].reverse(), 1).reverse()), { kind: "scale", n: 9, len: q(.3), w: .9, ang: (a) => 116 - 52 * a, seed: 71, tone: -.4, lift, from: "ends" }));
+    at.jointL = X(O, -1)[1]; at.jointR = X(O, 1)[1];
+    nk = { p: [735, 740], d: -90, w0: .3, wring: .7, to: [0, .1], toD: -90 };
   } else if (pose === "front" || pose === "bust") {
     if ((st.wings ?? "hang") !== "none") {
       for (const m of [-1, 1]) { const X = (L) => T(...L.map(([x, y]) => [570 + m * (570 - x), y])), out = X([[392, 180], [286, 310], [200, 500], [146, 800], [138, 1120], [190, 1440]]), inn = X([[452, 172], [512, 310], [492, 540], [430, 860], [366, 1290]]), A = m > 0 ? out : inn, B = m > 0 ? inn : out;
@@ -316,10 +330,10 @@ export function owlBody(pose = "front", st = {}) {
     fr(F.row(T([548, 330], [585, 350], [622, 356], [660, 350], [696, 330]), { kind: "scale", n: 7, len: q(.24), w: .85, seed: 14, tone: -.3, ang: (a) => 118 - 56 * a, lift }), F.bald(...p1(622, 360), q(.36), q(.05), 88, 7));
     fr(socksOn([[0, 420, 150, .26], [1, 492, 214, .28], [2, 580, 262, .3], [3, 684, 236, .28, { dir: -1 }], [4, 776, 150, .28, { dir: -1 }]], [738, 250, .5]));
     at.jointL = p1(330, -330); at.jointR = p1(900, -330);
-    nk = { p: [622, 330], d: 82, w0: .25, wring: .85, under: true };
+    nk = { p: [622, 330], d: 84, w0: .26, w1: .235, wring: .85, under: true, to: [.17, -.2], toD: 104 };
   }
   at.chest = p1(...G.c); at.neckBase = p1(...nk.p); at.headAt = { x: X0, y: Y0, roll: G.roll, yaw: G.yaw };
-  return { back: back.join(""), front: front.join(""), defs: st.kit ? "" : F.defs(), neckFrom: { from: p1(...nk.p), dirFrom: nk.d, to: nk.to, toD: nk.toD, w0: nk.w0, wring: nk.wring ?? .5 }, at };
+  return { back: back.join(""), front: front.join(""), defs: st.kit ? "" : F.defs(), neckFrom: { from: p1(...nk.p), dirFrom: nk.d, to: nk.to, toD: nk.toD, w0: nk.w0, w1: nk.w1, wring: nk.wring ?? .5 }, at };
 }
 
 export function owl(pose = "front", st = {}, head = {}) {
@@ -330,16 +344,20 @@ export function owl(pose = "front", st = {}, head = {}) {
   const G = POSE[pose]; if (!G) throw new Error(`owl: no pose "${pose}" (have ${Object.keys(POSE).join(", ")}, shadow)`);
   const k = st.k ?? G.v.k, t = st.t ?? 0, flat = st.flat ?? null, rim = st.rim === undefined ? { side: -1, col: E.moonRim, a: 1 } : st.rim, rim2 = st.rim2 ?? null, F = kit({ k, t, seed: 3, rim, rim2, flat, wind: st.wind ?? 1 }), s2 = { ...st, k, kit: F, rim, rim2 };
   const x = (st.x ?? G.v.x) + (st.reach ?? 0) * k, y = (st.y ?? G.v.y) + (st.drop ?? 0) * k, b = owlBody(pose, s2);
-  const h = owlHead({ rim, rim2, candle: st.candle, breath: 0, t, ...head, flat, x, y, k, yaw: head.yaw ?? G.yaw, pitch: head.pitch ?? G.pitch ?? 0, roll: head.roll ?? G.roll, tip: (head.tip ?? 0) * G.tipDir, kit: F, neckBase: b.neckFrom.from });
-  const tp = nh(b.neckFrom, h, k);
-  const far = Math.min(1, Math.abs(head.yaw ?? G.yaw) / 180), nf = b.neckFrom, n = neck({ from: nf.from, dirFrom: nf.dirFrom, w0: nf.w0, w1: .205, to: tp.p, dirTo: tp.d, k, wring: clamp(nf.wring + (head.tip ?? 0) / 60 + (pose === "back" || pose === "sill" || pose === "corner" ? .25 * (1 - far) : .5 * far)), candle: st.candle, rim: rim ? { ...rim } : null, flip: pose === "back" || pose === "hang", flat });
+  const hk = k * (st.headScale ?? 1), h = owlHead({ rim, rim2, candle: st.candle, breath: 0, t, ...head, flat, x, y, k: hk, yaw: head.yaw ?? G.yaw, pitch: head.pitch ?? G.pitch ?? 0, roll: head.roll ?? G.roll, tip: (head.tip ?? 0) * G.tipDir, kit: F, neckBase: b.neckFrom.from });
+  const tp = nh(b.neckFrom, h, hk);
+  const far = Math.min(1, Math.abs(head.yaw ?? G.yaw) / 180), nf = b.neckFrom, n = neck({ from: nf.from, dirFrom: nf.dirFrom, w0: nf.w0, w1: nf.w1 ?? .205, to: tp.p, dirTo: tp.d, k, wring: clamp(nf.wring + (head.tip ?? 0) / 60 + (pose === "back" || pose === "sill" || pose === "corner" ? .25 * (1 - far) : .5 * far)), candle: st.candle, rim: rim ? { ...rim } : null, flip: pose === "back" || pose === "hang", flat });
   const at = { ...b.at, head: h.at }, bodyF = b.front;
   // from behind the neck goes INTO the mantle: the first feathers lie over it; in front it stands before the chest
-  const bk = G.headFirst ? n + h.front + b.back : b.back, fr = G.headFirst ? bodyF : pose === "front" || pose === "bust" ? n + bodyF + h.front : pose === "hang" ? n + bodyF + h.front : bodyF + n + collar(F, nf, k, lerp(0, 1, clamp(st.lift ?? .55 * (st.chest ?? 0)))) + h.front, d = F.defs();
-  const B = pack(bk), R = pack(fr + d); return { svg: B + R, back: B, front: R, at };
+  const bk = G.headFirst ? n + h.front + b.back : b.back, fr = G.headFirst ? bodyF : pose === "front" || pose === "bust" ? n + bodyF + h.front : pose === "hang" ? n + bodyF + ruff(F, h.at, hk) + h.front : bodyF + n + collar(F, nf, k, lerp(0, 1, clamp(st.lift ?? .55 * (st.chest ?? 0)))) + h.front, d = F.defs();
+  const B = pack(bk), R = pack(fr + d); return { svg: B + R, back: B, front: R, at, ...(pose === "corner" ? { body: pack(bodyF + n + collar(F, nf, k, lerp(0, 1, clamp(st.lift ?? .55 * (st.chest ?? 0)))) + d), head: pack(h.front) } : {}) };
 }
 // turned away, the neck comes round to the BACK of the skull: a point under the hood on the body's side, which tips with the head
 function nh(nf, h, k) { if (!nf.to) return { p: h.at.neckTop, d: h.at.neckDir - 180 }; const [cx, cy] = h.at.center; return { p: [cx + nf.to[0] * k, cy + nf.to[1] * k], d: nf.toD }; }
+// she hangs: the feathers behind her jaw stand between the neck and the pale mask, so the chin lies free in front of everything
+function ruff(F, at, k) { const [x, y] = at.center, r = at.roll * D, c = Math.cos(r), s = Math.sin(r), ring = (rx, ry, y0) => [-8, 20, 45, 70, 90, 110, 135, 160, 188].map((a) => { const u = Math.cos(a * D) * rx * k, v = (Math.sin(a * D) * ry + y0) * k; return [x + u * c - v * s, y + u * s + v * c]; });
+  const one = (rx, ry, y0, n, len, seed, tone, o = {}) => F.row(ring(rx, ry, y0), { kind: (q, i) => (hash(i, seed) < .07 ? "broken" : "scale"), n, len: (q) => len * k * (.62 + .75 * hash(Math.round(q * 97), seed)), w: .98, ang: (q) => at.roll + lerp(-14, 194, q), seed, tone, from: "ends", jit: 2, lift: .25, ...o });
+  return one(.35, .4, .01, 21, .2, 61, -.95, { rimA: 1, rimB: 2 }) + one(.33, .375, .02, 23, .17, 67, -.55) + one(.31, .345, .03, 24, .14, 73, -.25); }
 // a ruff of torn feathers over the root of the neck (seen from behind)
 function collar(F, nf, k, lift) { const [x, y] = nf.from, a = nf.dirFrom * D, nx = -Math.sin(a), ny = Math.cos(a), P = [-1.15, -.6, 0, .6, 1.15].map((q) => [x + nx * q * nf.w0 * k + Math.cos(a) * k * (.07 - .08 * q * q), y + ny * q * nf.w0 * k + Math.sin(a) * k * (.07 - .08 * q * q)]);
   return F.row(P, { kind: "scale", n: 8, len: .2 * k, w: .8, ang: (q) => nf.dirFrom + 180 + (q - .5) * -70, seed: 17, tone: -.1, lift, from: "ends" }); }

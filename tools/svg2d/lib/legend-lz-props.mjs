@@ -4,7 +4,7 @@
 //   cord({ path: [[x, y] ...] | from, to, sag (0.15 of the length), k (px per hh of Grandma: cord 0.1 k thick, knots 0.24 k), w, r, knots 0..12, pos: [0..1 ...] (own places along the line), at1 (place of a single knot),
 //        slip 0..1 + slipKnot (one knot slides 0.25 k), loose 0..1 (knots open one after the other, from .45 the strands part, 1 = threads that fall), fall (0.5), shake px, t }) -> at { from, to, knots [[x, y] ...], mid }
 //        Grandma's own poses (pull, tie, rope, unravel, tiny) draw it already; knot(x, y, deg, r) = one knot.
-//   sock({ x, y (middle), h (px, cuff to toe), rot (deg; 0 = cuff up, toe right-down), flop -1..1 (it bends as it falls), t, flip })           11: h 110-260 in 7b
+//   sock({ x, y (middle), h (px, cuff to toe), rot (deg; 0 = cuff up, toe right-down), flop -1..1 (it bends as it falls), t, flip, flat: true = lying open to us, cuff heel and toe lighter (7b) })           11: h 110-260 in 7b
 //   blanket({ mode, x, y, w (px), u, t, rot, seed, dir })
 //        "cradle"  in it: x, y = middle of its upper fold, w = inner width   |   "edge"  hangs over the cradle's edge: x, y = the edge, w = its width (u 0..1 = swings)
 //        "bundle"  round and full, x, y = middle, rot turns it; u 0..1 = the cloth breathes while it falls   |   "open"  u 0 = the bundle on her arms, 1 = folded open: EMPTY, sags   |   "back" = thrown back in the empty cradle (4a)
@@ -25,6 +25,14 @@ const lwP = (w) => clamp(w * .016, 3.2, 9);
 const place = (o, u) => { const a = (o.rot ?? 0), fl = o.flip ? -1 : 1; return (p) => { const q = rot([p[0] * u * fl, p[1] * u], [0, 0], a); return [o.x + q[0], o.y + q[1], ...p.slice(2)]; }; };
 
 export function sock(o = {}) {
+  if (o.flat) {   // the same small sock lying open to us: cuff, leg, heel, foot, toe each with its own shape (h = cuff to sole)
+    const h = o.h ?? 200, f = o.flop ?? 0, B = place(o, h), T = ([x, y, c]) => { const a = f * .55 * clamp((y + .1) / .6); return B([x * Math.cos(a) - y * Math.sin(a) * .5, y * Math.cos(a) + x * Math.sin(a), ...(c ? [c] : [])]); }, P = (L) => path(L.map(T)), w = Math.max(3.4, h * .024), cr = mix(M.nshirt, M.sockL, .12), red = mix(M.sock, M.sockL, .25), pk = mix(red, cr, .42);   // heel, toe, cuff: the same red, lighter (the sock on his foot is plain red there)
+    const out = P([[-.17, -.36, 1], [.15, -.36, 1], [.15, -.04], [.22, .12], [.42, .17], [.56, .27], [.55, .42], [.42, .5], [.14, .49], [-.12, .49], [-.24, .4], [-.25, .22], [-.17, .04]]);
+    const zz = (y, n = 7) => `M${[...Array(n)].map((_, i) => { const q = T([-.2 + .39 * i / (n - 1), y + (i % 2 ? .03 : -.03)]); return f1(q[0]) + " " + f1(q[1]); }).join("L")}`, dot = (x, y) => P([[x, y - .032], [x + .028, y], [x, y + .032], [x - .028, y]]);
+    const ins = fillP(P([[-.3, -.4], [-.09, -.4], [-.1, .02], [-.16, .24], [-.08, .4], [.2, .43], [.56, .4], [.6, .6], [-.3, .6]]), M.sockD, .55) + fillP(P([[-.32, .14], [-.16, .13], [-.06, .24], [-.06, .4], [-.1, .56], [-.34, .56]]), pk) + fillP(P([[.4, .1], [.38, .3], [.39, .56], [.66, .56], [.66, .1]]), pk) + line(zz(-.22) + zz(-.02), w * .95, cr) + line(P([[-.2, -.12], [0, -.115], [.2, -.12]]).replace(/Z$/, ""), w * .8, cr) + fillP(dot(.06, .2) + dot(.2, .27) + dot(.08, .36) + dot(.29, .37), cr) + line(P([[-.17, .13], [-.06, .24], [-.07, .47]]).replace(/Z$/, ""), w * .55, E.ink) + line(P([[.41, .16], [.38, .32], [.41, .5]]).replace(/Z$/, ""), w * .55, E.ink);
+    const cuff = shape([[-.2, -.52], [-.02, -.54], [.18, -.52], [.2, -.43], [.18, -.33], [0, -.315], [-.2, -.33], [-.22, -.43]].map(T), pk, line([-.13, -.065, 0, .065, .13].map((x) => { const a = T([x, -.51]), b = T([x, -.335]); return `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`; }).join(""), w * .6, M.sockD), w);
+    return { svg: shape(out, red, ins, w) + cuff, at: { cuff: T([0, -.42]), toe: T([.5, .34]) } };
+  }
   const h = o.h ?? 160, k = h / .86, fl = o.flop ?? 0, T = place(o, k), C = [[-.13, -.36], [-.12 + fl * .05, .06], [.17 + fl * .08, .24 + fl * .06]].map(T), w = Math.max(3.2, k * .023), a = Math.atan2(C[1][1] - C[0][1], C[1][0] - C[0][0]), n = [-Math.sin(a), Math.cos(a)], q = (d, s) => [C[0][0] + Math.cos(a) * d * k + n[0] * s * k * .158, C[0][1] + Math.sin(a) * d * k + n[1] * s * k * .158];
   return { svg: sockOn(C, k, 1) + shape([q(0, -1), q(-.05, -.5), q(-.062, 0), q(-.05, .5), q(0, 1), q(.035, .5), q(.045, 0), q(.035, -.5)], M.sockD, fillP(path([q(-.05, -.6), q(-.03, 0), q(-.05, .6), q(.03, .3), q(.03, -.3)]), E.ink, .5), w * .9), at: { cuff: C[0], toe: C[2] } };
 }

@@ -107,7 +107,7 @@ export function bolt(F0, t) {
 // ================================================================= DEEP (5c)   the basket tips with Nico's own pose (tip = when he is gone); outside = he is over the sill (clipped to the doorway); dim = how dark the two in front are
 export function deep(F0, t) {
   const F = memo(F0), S = F(t), H = SH.room("DEEP", t, S.set ?? {}), rim = { side: 1, col: E.moonRim, a: 0.9 }, N = nicoIn("DEEP", F, t, rim), L = luzIn("DEEP", F, t, rim), G = gmaIn("DEEP", F, t, rim);
-  const b = PR.basket({ ...V.DEEP.basket, flip: true, tip: S.nico ? N.at.tip ?? 0 : S.tip ?? 1 }), f = feather(t, S.feather && { shadow: true, ...S.feather });
+  const b = PR.basket({ ...V.DEEP.basket, ...(S.basket ?? {}), flip: true, tip: S.nico ? N.at.tip ?? 0 : S.tip ?? 1 }), f = feather(t, S.feather && { shadow: true, ...S.feather });
   return camera(S.cam, H.out + H.back + H.mid + (S.featherOut ? clipTo(H.hole, f) : f) + (S.outside ? clipTo(H.hole, N.svg) + b.svg : b.svg + N.svg) + H.light + `<g style="filter:brightness(${S.dim ?? 0.62})">${G.back + G.front + L.svg + G.hands}</g>` + H.front);
 }
 // ================================================================= SHEETS (6)
@@ -217,18 +217,18 @@ const SHOTS = {
     return ear(F, t);
   },
   "5c"(t, x) {
-    const a = x.t0, b = V.DEEP.basket, k0 = 135, nx0 = b.x - 0.95 * k0, kf = kOf("DEEP"), F = (q) => { const s = q - a, u = keys(s, [[0.75, 0.05], [1.0, 0.22, "lin"], [1.6, 0.5, "lin"], [2.0, 0.6, "lin"], [2.5, 0.8, "lin"], [3.0, 1, "lin"]]), gone = clamp((s - 3.0) / 1.4), g = eio(gone), pre = 1 - clamp(s / 0.95); return {
-      cam: { z: 1 + 0.05 * eio(s / 4.7), at: [820, 1240] }, set: { doorOpen: keys(s, [[2.3, 0.12], [3.0, 1]]) },
+    const a = x.t0, b = { ...V.DEEP.basket, x: 822, w: 215 }, k0 = 135, nx0 = b.x - 115, kf = kOf("DEEP"), F = (q) => { const s = q - a, u = keys(s, [[0.75, 0.05], [1.0, 0.22, "lin"], [1.6, 0.5, "lin"], [2.0, 0.6, "lin"], [2.5, 0.8, "lin"], [3.0, 1, "lin"]]), gone = clamp((s - 3.0) / 1.4), g = eio(gone), pre = 1 - clamp(s / 0.95); return {
+      cam: { z: 1.02 + 0.045 * eio(s / 4.7), at: [820, 1240], d: [-40, 0] }, set: { doorOpen: keys(s, [[2.3, 0.12], [3.0, 1]]) },
       feather: s < 0.95 ? { x: keys(s, [[0, 830], [0.85, 985, "in"]]), y: keys(s, [[0, 1470], [0.85, 1385, "in"]]), w: 130 - 40 * clamp(s / 0.85), rot: -24 + 14 * Math.sin(s * 8) } : null, featherOut: s > 0.6,
-      nico: s < 4.45 ? { pose: "pullUp", x: nx0 - 96 * pre + keys(s, [[3.0, 0], [3.55, 46], [4.42, 305, "lin"]]), y: b.y - 1.05 * k0 + 62 * pre - 58 * g, k: k0 * lerp(1, kf(1470) / kf(1400), pre) * (1 - 0.2 * gone), st: { flip: true, u, phase: s < 1 ? s * 1.7 : s > 2.9 ? s * 2.3 : 0 } } : null, outside: gone > 0.35,
-      luz: { pose: "backPair", st: { breath: 0.8, plait: { mode: "down", wind: 22 * bump(s, 2.5, 1.4), swing: 10 * bump(s, 2.6, 1.2) } }, head: { yaw: 162 - 62 * mv(s, 4.33, 0.4), pitch: 2, expr: "listen", roll: idle(q, 0.8, 1) } },
-      gma: { pose: "backPair", st: { lean: idle(q, 0.7, 2) }, head: { yaw: -150, pitch: 5, expr: "whisper", talk: x.talk("L05", q), roll: -3 + idle(q, 1, 1) } } }; };
+      nico: s < 4.45 ? { pose: "pullUp", x: nx0 - 96 * pre + keys(s, [[3.0, 0], [3.55, 60], [4.42, 375, "lin"]]), y: b.y - 1.05 * k0 + 62 * pre - 58 * g, k: k0 * lerp(1, kf(1470) / kf(1400), pre) * (1 - 0.2 * gone), st: { flip: true, u, phase: s < 1 ? s * 1.7 : s > 2.9 ? s * 2.3 : 0 } } : null, outside: gone > 0.35,
+      basket: b, luz: { pose: "backPair", dx: -34, st: { breath: 0.8, plait: { mode: "down", wind: 22 * bump(s, 2.5, 1.4), swing: 10 * bump(s, 2.6, 1.2) } }, head: { yaw: 162 - 62 * mv(s, 4.33, 0.4), pitch: 2, expr: "listen", roll: idle(q, 0.8, 1) } },
+      gma: { pose: "backPair", dx: -48, st: { lean: idle(q, 0.7, 2) }, head: { yaw: -150, pitch: 5, expr: "whisper", talk: x.talk("L05", q), roll: -3 + idle(q, 1, 1) } } }; };
     return deep(F, t);
   },
   6(t, x) {
     const a = x.t0, F = (q) => { const s = q - a, cl = Math.max(0, Math.sin(PI * clamp((s - 2.05) / 0.62))) ** 0.7; return {
       cam: { z: 1 + 0.035 * eio(s / 3.3), at: [510, 1130] }, set: { gust: 0.15 + 0.1 * Math.sin(s * 1.3) },
-      owl: { st: { drop: 0.14 * mv(s, 0.5, 0.8), swing: (z) => { const p = z - a; return 15 * Math.exp(-p * 0.55) * Math.cos(p * 5.2) + 5 * bump(p, 0.5, 0.8); } }, head: { smile: 1.05 * mv(s, 1.6, 0.35), look: [0, 0.8] } },
+      owl: { st: { headScale: 1.15, drop: 0.14 * mv(s, 0.5, 0.8), swing: (z) => { const p = z - a; return 15 * Math.exp(-p * 0.55) * Math.cos(p * 5.2) + 5 * bump(p, 0.5, 0.8); } }, head: { roll: 162, yaw: 0, pitch: -15, rim: null, rim2: null, pale: 0.7, chin: 0.075, brow: 1, eye: { ry: 0.86, tilt: -10 }, smile: 1.2 * mv(s, 1.6, 0.4), look: [0, -1.9] } },
       nico: { pose: "sitLaugh", st: { up: 1 - 0.12 * Math.max(0, Math.sin(s * 6)) * (1 - cl), clap: cl, lean: idle(q, 1.6, 1) }, head: { pitch: -24, roll: 3 * Math.sin(s * 3.1) + 4 * cl, expr: { from: "happy", to: "laugh", u: keys(s, [[0, 0.1], [0.7, 0.85], [1.2, 0.3], [1.75, 0.1], [2.1, 1]]) }, look: [0, -1], talk: 0.45 + 0.35 * Math.max(0, Math.sin(s * 10.5)) + 0.2 * mv(s, 2, 0.3) } } }; };
     return sheets(F, t);
   },
@@ -244,7 +244,7 @@ const SHOTS = {
   "7b"(t, x) {
     const a = x.t0, F = (q) => { const s = q - a, f = clamp((s - 0.25) / 0.35), dip = bump(s, 0.6, 0.35), calm = 1 - mv(s, 0.1, 0.9); return {
       cam: { z: 1 + 0.05 * s / 1.5, at: [540, 1180] }, set: { gust: 0.9 * calm }, sockOver: true,
-      sock: s > 0.22 ? { x: lerp(585, 545, f), y: lerp(-140, 1392, f ** 1.25) + 26 * dip, h: 235, rot: lerp(-200, 38, f), flop: 0.7 * (1 - mv(s, 0.6, 0.3)) } : null,
+      sock: s > 0.22 ? { flat: true, x: 172 + 372 * f ** 5, y: lerp(-150, 1404, f ** 1.25) + 26 * dip, h: 246, rot: lerp(-150, -14, f), flop: 0.8 * Math.sin(s * 14) * (1 - mv(s, 0.52, 0.2)) } : null,   // past the sheet, beside her cheek, into her hands
       luz: { pose: "bust", st: { arms: "open", breath: 1.2, drop: 0.03 * dip, plait: { mode: "over", wind: 20 * calm } }, head: { yaw: 3 + idle(q, 1.5, 1), pitch: keys(s, [[0.25, -16], [0.42, -14], [0.72, 15]]), roll: keys(s, [[0.6, 0], [1.1, -4]]), look: [0, keys(s, [[0.24, -1], [0.56, 0.9, "in"], [0.7, 1]])], expr: { from: "wide", to: "dread", u: mv(s, 0.85, 0.4) }, talk: 0.28 * mv(s, 0.9, 0.35), blink: 0 } },
       stray: [{ at: a - 0.3, n: 6, box: [60, -120, 1000, 700], size: 90, seed: 12 }] }; };
     return sock(F, t);

@@ -430,10 +430,10 @@ const VIEW = {
   WALLTOP(V, t, o) {      // over the wall into the lane; o.window 0..1: one window more lights up
     const y = V.wallY, top = [[-120, y + 16], [300, y], [760, y + 6], [1200, y - 14]], lw = clamp(o.window ?? 0);
     let back = sky(t, { moon: V.moon, y1: 1100, n: 16, seed: 2 }) + F(path([[-120, 960, 1], [140, 900], [420, 948], [760, 872], [1200, 940, 1], [1200, 1400, 1], [-120, 1400, 1]]), mix(M.night2, M.owallD, 0.3));
-    back += mesquite(520, 1100, 330, { t, wind: o.w, dark: 0.8, seed: 9 }) + laneHouse(730, 900, 460, 420, t, { win: [[0.26, 0.3], [0.72, 0.32]], seed: 5, dark: 0.2 }) + laneHouse(330, 962, 270, 320, t, { win: [[0.5, 0.24]], seed: 8, dark: 0.34, on: lw }) + laneHouse(-110, 880, 400, 440, t, { win: [[0.62, 0.34]], seed: 2, dark: 0.16 });
+    back += mesquite(520, 1100, 330, { t, wind: o.w, dark: 0.8, seed: 9 }) + laneHouse(730, 900, 460, 420, t, { win: [[0.72, 0.32]], seed: 5, dark: 0.2, on: lw }) + laneHouse(330, 962, 270, 320, t, { win: [[0.5, 0.24]], seed: 8, dark: 0.34 }) + laneHouse(-110, 880, 400, 440, t, { win: [[0.62, 0.34]], seed: 2, dark: 0.16 });
     back += house(wallTop(top, 1800), top, { seed: 37, n: 54, k: 1.35, w: 8, cracks: [[[250, 1330], [290, 1400], [276, 1470], [316, 1560]]] }) + coping(top, 11, 8) + ground([[-120, 1780], [1200, 1768]], { hz: 1400, w: 7, seed: 5, cell: 400 }) + pot(900, 1840, 170, 200, { w: 7 }) + nopal(900, 1652, 100, { w: 5 });
     back += boug([[[-60, 1190], [70, 1260], [130, 1360], [110, 1480]], [[-60, 1260], [30, 1380], [40, 1520], [20, 1640]], [[-40, 1210], [120, 1230], [230, 1280], [270, 1350]]], { t, wind: o.w + o.gust, sc: 1.05, w: 4.5 });
-    return { back, front: agave(200, 1990, 230, { n: 8, t, wind: o.w, seed: 5, w: 7 }), light: moths(t, [[820, 1010, 9]]), at: { wall: { x: 590, y: y + 2 }, window: { x: 465, y: 1040 } } };
+    return { back, front: agave(200, 1990, 230, { n: 8, t, wind: o.w, seed: 5, w: 7 }), light: moths(t, [[820, 1010, 9]]), at: { wall: { x: 590, y: y + 2 }, window: { x: 1061, y: 1034 } } };
   },
 };
 
