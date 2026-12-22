@@ -21,6 +21,7 @@ const BLACK = TJ.black ?? DUR;
 const man = (p) => JSON.parse(readFileSync(p, "utf8").replace(/NaN/g, "null")).sounds;
 const MUS = man("assets/music/ai/manifest.json"), SFX = man("assets/sfx/ai/manifest.json"), missing = new Set();
 const find = (id, k = 0) => {
+  if (id.startsWith("nature/")) return `assets/sfx/${id}-${k + 1}.ogg`;   // real field recordings (CC0)
   let m = MUS.find((s) => s.id === id), base = "assets/music/ai/";
   if (!m) { m = SFX.find((s) => s.id === id); base = "assets/sfx/ai/"; }
   if (!m || !m.files?.length) { missing.add(id); return null; }
@@ -74,18 +75,22 @@ const one = (id, t, db, len = 1.5, { take = 0, pre = "", fo = 0.25, skip = 0 } =
 const LUL = JSON.parse(readFileSync(D + "sound/lullaby.json", "utf8")).stems, ST = TJ.strokes, STOP = F(12, "B"), LAST = ST[ST.length - 1];
 const lul = (k, db, dip, { b = 1e9, fo = 0.05, pre = "" } = {}) => { const q = LUL["s2-l-" + k]; if (q) M("s2-l-" + k, q.at, Math.min(q.at + q.dur, b), { db, dip, fi: 0.005, fo, pre }); };
 const sand = (a, b, db, o = {}) => bed("s2-sand", a, b, db, { fi: 0.25, fo: 0.25, pre: "highpass=f=700,", ...o });
-const beak = (t, db, k = 0, pre = "") => one("s2-beak", t, db, 0.3, { take: k, fo: 0.12, pre });
+const beak = (t, db, k = 0, slow = [0.82, 0.7, 0.92][k % 3]) => one("s2-beak", t, db, 0.16, { take: [0, 2, 1, 4, 5][k % 5], fo: 0.06, pre: rate(slow) });   // slower = a bigger beak
 const mar = (t, db, k = 0, len = 0.6) => one("s2-marble", t, db, len, { take: k, fo: 0.2 });
 const roll = (t, db, k = 0, len = 1.6, pre = "") => one("s2-marbles", t, db, len, { take: k, fo: 0.4, pre });
-const neck = (t, db, k = 0, len = 0.9) => one("s2-neck", t, db, len, { take: k, fo: 0.2 });
-const cloth = (t, db, k = 0, len = 0.7) => one("s2-sack", t, db, len, { take: k, fo: 0.25 });
-const cord = (t, db, k = 0) => one("s2-string", t, db, 0.8, { take: k, fo: 0.2 });
+// the takes a sound classifier heard as what they should be
+const NECK = [0, 3, 5, 4, 2], neck = (t, db, k = 0, len = 0.9) => one("s2-neck", t, db, len, { take: NECK[k % 5], fo: 0.12, pre: "highpass=f=130," });
+const CL = [["sack-bulge", 1], ["sack-bulge", 0], ["sack-bulge", 2], ["vl-cloth-throw", 1], ["s2-sack", 2], ["vl-cloth-throw", 3], ["s2-sack", 3]];
+const cloth = (t, db, k = 0, len = 0.7) => { const [id, take] = CL[k % 7]; one(id, t, db, len, { take, fo: 0.25, pre: "highpass=f=110," }); };
+const cord = (t, db, k = 0) => one("s2-string", t, db, 0.8, { take: [4, 2, 0][k % 3], fo: 0.15 });
 const sheet = (t, db, k = 0, len = 0.8) => one("s2-sheet", t, db, len, { take: k, fo: 0.3 });
-const floor = (t, db, k = 0) => one("s2-floor", t, db, 1.1, { take: k, fo: 0.3 });
+const burst = (t, db, k = 0) => one("s2-sand-burst", t, db, 0.9, { take: 1 + (k % 2), fo: 0.4, pre: "highpass=f=500," });
+const FL = [["ax-creak", 1], ["s2-floor", 3], ["s2-floor", 2], ["ax-creak", 0]], floor = (t, db, k = 0) => { const [id, take] = FL[k % 4]; one(id, t, db, 1.1, { take, fo: 0.3 }); };
 const heart = (a, b, step, db) => { for (let t = a, i = 0; t < b; t += step, i++) one("bus-heart", t, db + i * 0.8, 0.6, { pre: "lowpass=f=260,", take: 0 }); };
 // pitch: a slower file sounds lower and rings longer (r = playback rate)
 const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`;
-const strike = (t, db, len = 1.5, pre = "", fo = 0.6) => one("clock-strike", t, db, len, { take: 2, fo, pre: pre + rate(0.986) });
+// one good low strike: the gong of a longcase clock (E, C and a wrong G flat in it) + the hammer of a wall clock (C7) for small speakers
+const strike = (t, db, len = 1.5, pre = "", fo = 0.6) => { one("s2-strike", t, db, len, { take: 1, fo, pre: "highpass=f=60," + pre + rate(1.012) }); one("clock-strike", t, db - 5, Math.min(len, 0.66), { take: 2, fo: 0.3, pre: pre + rate(0.986) }); };
 const tick = (t, db, k = 0) => one("ax-clock", t, db, 0.22, { take: k % 2, fo: 0.08, pre: "highpass=f=300," });
 const ticks = (a, b, db, step = 0.5) => { for (let t = a, i = 0; t < b - 0.05; t += step, i++) tick(t, db - (i % 2) * 2.5, i); };
 
@@ -96,21 +101,21 @@ bed("cl-room", 0, NIL, -50, { fi: 0.03, fo: 0.12 }); bed("cl-room", NIL1, DUR, -
 // ==== THE SAND: it hisses while he is in the room
 sand(0, S(2), -31, { fi: 0.02 }); sand(F(1, "B"), S(2, 0.1), -34, { take: 1, fi: 0.1 });          // 1B: the strings stop, only his sand is left
 sand(S(2), F(3, "B"), -34); sand(F(3, "B", -0.1), S(4), -27, { take: 1, fi: 0.1 });                 // 3B: it runs out of the two hollows
-one("s2-sand-burst", W("L04", "first"), -15, 0.9, { fo: 0.4 });
+burst(W("L04", "first"), -15);
 sand(S(4), F(5, "B", -0.35), -33, { fo: 0.3 });                                                     // he turns his head to the clock and listens: it stops
 sand(S(6), S(8, 0.4), -39, { fo: 0.8 });                                                            // 8: he catches it in his hand, gone
 one("hs-salt-grains", F(12, "B", 1.0), -24, 0.18, { fo: 0.06, pre: "highpass=f=1500," });          // one grain after the orchestra is gone
-one("s2-sand-burst", S(13, 0.02), -13, 0.9, { take: 1, fo: 0.4 }); sand(S(13, 0.1), F(14, "A") || S(14), -31);
+burst(S(13, 0.02), -13, 1); sand(S(13, 0.1), S(14), -31);
 sand(S(14), W("L13", "dark", 0.3), -35, { take: 1, fo: 0.05 });                                     // it stops: he spins round
 sand(S(15), S(17), -31); sand(S(17), S(20), -41, { take: 1, pre: "highpass=f=500,lowpass=f=2600," }); // from inside the sack: far and dull
 sand(S(20), F(21, "C"), -35, { fo: 0.1 });
-sand(NIL1, S(22, 0.1), -24, { take: 1, fi: 0.03 }); one("s2-sand-burst", NIL1, -14, 0.8, { fo: 0.4 }); // his sand is back
+sand(NIL1, S(22, 0.1), -24, { take: 1, fi: 0.03 }); burst(NIL1, -14); // his sand is back
 sand(S(22), S(24), -34, { fo: 0.4 }); sand(S(24), S(25), -34); sand(S(25), S(26), -27, { take: 1, fi: 1.2, fo: 0.06 });
 
 // ==== THE CLOCK
 ticks(S(2, 0.1), F(3, "A"), -36, 0.62); ticks(S(4, 0.1), S(5), -33, 0.62); ticks(S(5, 0.05), F(5, "B"), -28, 0.62); ticks(F(5, "B", 0.05), S(6), -13, 0.46);
 ticks(S(6, 0.1), S(9), -35, 0.62);
-one("s2-wheel", S(9, 0.03), -11, 1.18, { fo: 0.15 }); one("s2-spring", S(9, 1.16), -17, 0.5, { fo: 0.2 });   // the wheel dragged round to seven, the hammer let go
+one("s2-wheel", S(9, 0.03), -10, 1.18, { fo: 0.15 }); one("s2-wheel", S(9, 0.03), -14, 1.18, { take: 1, fo: 0.15 }); one("s2-spring", S(9, 1.16), -17, 0.5, { fo: 0.2 });   // the wheel dragged round to seven, the hammer let go
 // the strokes: gentle in the false morning, then the pulse of the rescue, louder every few strokes; from inside the sack far off
 const inSack = (t) => t >= S(17) - 0.02 && t < S(20) - 0.02, talk = (t) => ORDER.some((id) => t > LINE[id].at - 0.35 && t < LINE[id].end - 0.05);
 ST.forEach((t, i) => {
@@ -128,16 +133,16 @@ neck(F(3, "B", 0.05), -17, 4);
 sheet(S(4, 0.5), -25, 1); sheet(LINE.L05.end + 0.02, -17, 2);                                       // her hand comes over his eyes
 sheet(W("L06", "shut"), -23, 3, 0.4); neck(E(4, -0.45), -19, 5);
 one("s2-scared", S(5, 1.35), -23, 0.6, { take: 2 }); neck(F(5, "B", -0.38), -15, 0);                // his head turns away to the clock
-floor(S(6, 0.33), -13, 0); floor(S(6, 1.23), -14, 1); one("s2-sleep", S(6, 0.05), -28, 2.2, { fo: 0.6 });
-one("s2-lid", S(7, 0.12), -20, 0.4); cloth(S(7, 0.5), -29, 0);
+floor(S(6, 0.33), -13, 0); floor(S(6, 1.23), -14, 1); one("s2-sleep", S(6, 0.05), -24, 2.2, { take: 1, fo: 0.6 });
+one("s2-lid", S(7, 0.12), -20, 0.4, { take: 1 }); cloth(S(7, 0.5), -29, 0);
 bed("s2-larks", F(7, "B", 0.25), STOP, -29, { fi: 0.08, fo: 0.03 }); beak(F(7, "B", 0.24), -20, 3); beak(F(7, "B", 0.4), -23, 5); beak(F(7, "B", 1.3), -24, 1);   // beaks that sing like larks
 bed("s2-larks", F(7, "B", 0.5), STOP, -35, { take: 1, fi: 0.3, fo: 0.03 });
 sheet(S(8, 0.32), -17, 4, 1.1); cloth(S(8, 0.4), -26, 1, 0.9);                                       // the sleeve over her lids
 one("hs-salt-grains", S(10, 2.35), -17, 0.14, { fo: 0.05, pre: "highpass=f=1500," }); one("s2-scared", S(10, 2.5), -20, 0.5, { take: 3 }); sheet(S(10, 3.25), -24, 5, 0.5);
-sheet(S(11, 0.35), -22, 6); one("s2-happy", S(12, 0.12), -17, 0.5, { take: 1 });
+sheet(S(11, 0.35), -22, 6); one("s2-happy", S(12, 0.12), -17, 0.5, { take: 4 });
 neck(F(12, "B", 0.45), -21, 1);                                                                     // everything has stopped; only his neck
 // 13: the lantern, two lights, the sack
-one("s2-lid", S(13, 0.1), -12, 0.4, { take: 1 }); one("bs-snuff", S(13, 0.12), -15, 0.6);
+one("s2-lid", S(13, 0.1), -12, 0.4); one("bs-snuff", S(13, 0.12), -15, 0.6);
 one("s2-ring", S(13, 0.3), -19, 1.3, { fo: 0.6 }); one("s2-ring", S(13, 0.42), -22, 1.2, { take: 1, fo: 0.6 });   // two small lights fly: only a thin glassy ring
 cloth(S(13, 0.86), -17, 2, 0.4); mar(F(13, "B", 0.35), -9, 0); mar(F(13, "B", 0.47), -11, 1); roll(F(13, "B", 0.5), -21, 0, 1.0); cord(F(13, "B", 0.9), -11, 0);
 roll(F(13, "B", 1.4), -26, 1, 0.8);
@@ -146,31 +151,31 @@ cloth(W("L13", "dark", 0.36), -11, 3, 0.5); neck(W("L13", "dark", 0.38), -9, 6);
 one("s2-scared", S(14, 3.1), -26, 0.7, { take: 0 }); neck(S(15, 0.04), -16, 2, 0.24); one("s2-scared", LINE.L14.end + 0.02, -25, 0.6, { take: 5 });
 sheet(S(16, 0.45), -21, 0, 1.0); sheet(S(16, 1.3), -22, 2); cloth(W("L15", "So", -0.15), -20, 4, 0.6); cord(W("L15", "reached", -0.02), -13, 1); roll(W("L15", "in", 0.12), -18, 1, 0.9);
 // ==== PART B: inside the sack
-roll(S(17, 0.02), -18, 2, 1.3); one("s2-roll", S(17, 0.35), -19, 1.0); one("s2-ring", S(17, 0.68), -20, 1.2, { take: 2, fo: 0.7 });   // we fall into the eye
+roll(S(17, 0.02), -18, 2, 1.3); one("s2-roll", S(17, 0.35), -19, 1.0); one("s2-ring", S(17, 0.68), -20, 1.2, { take: 1, fo: 0.7 });   // we fall into the eye
 cloth(F(17, "B", 0.02), -17, 5, 0.9); mar(F(17, "B", 0.7), -21, 2); mar(F(17, "B", 1.1), -23, 3); roll(F(17, "B", 1.3), -24, 0, 1.0);
 [0.36, 0.55, 0.72].forEach((s, i) => mar(LINE.L17.end + s - 0.1, -14 - i, 4 + i)); roll(LINE.L17.end + 0.35, -20, 1, 1.4);              // a hundred eyes follow the waving hand
 cloth(S(19, 0.18), -14, 6, 0.6); mar(S(19, 0.42), -12, 7); one("s2-roll", S(19, 0.5), -22, 0.7, { take: 1 }); cloth(S(19, 1.9), -23, 0, 0.7);
-sheet(S(20, 0.1), -21, 1, 0.7); one("s2-happy", S(20, 0.98), -13, 0.6);                              // one brown eye pops open: joy
+sheet(S(20, 0.1), -21, 1, 0.7); one("s2-happy", S(20, 0.98), -12, 0.6, { take: 2 });                              // one brown eye pops open: joy
 roll(S(21, 0.05), -17, 2, 1.0); cloth(S(21, 0.12), -20, 1, 0.8); mar(S(21, 0.75), -16, 2); one("s2-roll", S(21, 0.8), -19, 0.8, { take: 2 });
 neck(S(22, -0.2), -13, 7, 0.4);
 cloth(S(22, 0.12), -6, 2, 0.6); cord(S(22, 0.16), -10, 2); roll(S(22, 0.15), -11, 0, 1.2); cloth(S(22, 0.62), -5, 4, 0.6); cord(S(22, 0.66), -9, 3); roll(S(22, 0.7), -10, 1, 1.0);
-one("s2-tear", S(22, 1.03), -5, 0.8, { fo: 0.2 }); floor(S(22, 1.2), -13, 2); mar(S(22, 1.3), -14, 5); mar(S(22, 1.5), -17, 6);
+one("s2-tear", S(22, 1.03), -5, 0.8, { take: 2, fo: 0.2 }); floor(S(22, 1.2), -13, 2); mar(S(22, 1.3), -14, 5); mar(S(22, 1.5), -17, 6);
 heart(S(23, 0.05), E(23, -0.1), 0.66, -13); mar(S(23, 0.12), -20, 3); one("s2-roll", S(23, 0.1), -25, 0.6); one("s2-ring", W("L23", "be", 0.05), -26, 1.0, { fo: 0.6 });
 cloth(S(24, 0.02), -11, 5, 0.8); roll(S(24, 0.18), -14, 2, 1.2); mar(S(24, 0.62), -13, 4); one("s2-roll", S(24, 0.55), -20, 0.8, { take: 1 }); floor(S(24, 1.2), -13, 3);
 one("s2-scared", S(25, 0.05), -23, 0.6, { take: 1 }); sheet(F(25, "A") + W("L24", "gone", 0.05) - S(25), -24, 3, 0.5);
 neck(S(25, 2.35), -14, 1); neck(S(25, 2.9), -12, 4); heart(S(25, 1.2), S(26, -0.2), 0.62, -17);
 // ==== THE REAL MORNING: no sand, real birds, a clock that runs, a cart, a far bell, her skirt
-bed("s2-birds", LINE.L25.end - 0.1, S(30), -33, { fi: 1.6, fo: 0.5 }); bed("s2-birds", S(30, -0.4), S(31), -43, { take: 1, fi: 0.3, fo: 0.3 });
+bed("nature/birds", LINE.L25.end - 0.1, S(30), -31, { fi: 1.6, fo: 0.5 }); bed("nature/birds", S(30, -0.4), S(31), -42, { take: 1, fi: 0.3, fo: 0.3 });   // a real recording: only the false birds are made
 ticks(S(26, 0.25), S(31, -0.2), -25, 1.0); one("s2-scared", S(26, 0.1), -21, 0.9, { take: 6 });
-floor(S(27, 0.1), -24, 1); one("s2-skirt", S(27, 0.35), -18, 1.2, { fo: 0.4 }); sheet(W("L26", "open"), -21, 5, 1.0); one("s2-scared", W("L26", "eyes"), -27, 0.5, { take: 2 });
-bed("s2-cart", S(28, 0.2), S(30, -0.6), -37, { fi: 1.4, fo: 1.2 }); one("kr-church-bell", S(28, 3.45), -25, 3.4, { fo: 1.6 });
+floor(S(27, 0.1), -24, 1); one("s2-skirt", S(27, 0.35), -18, 0.8, { take: 3, fo: 0.3 }); one("s2-skirt", S(27, 0.95), -20, 0.6, { take: 2, fo: 0.3 }); sheet(W("L26", "open"), -21, 5, 1.0); one("s2-scared", W("L26", "eyes"), -27, 0.5, { take: 2 });
+one("kr-church-bell", S(28, 0.75), -27, 2.9, { take: 2, fo: 1.6, pre: rate(0.5) }); one("kr-church-bell", S(29, 0.02), -26, 2.9, { take: 2, fo: 1.6, pre: rate(0.5) });   // far off: C and F, in tune with the lullaby
 one("s2-skirt", S(29, 0.15), -23, 1.0, { take: 1 }); sheet(S(29, 0.7), -26, 6);
 // ==== THE LAST PICTURE
 bed("s2-larks", S(31), F(31, "B", 0.5), -30, { fi: 0.05, fo: 0.04 }); bed("s2-larks", S(31, 0.2), F(31, "B", 0.45), -35, { take: 1, fi: 0.05, fo: 0.04 });   // they sing, and stop all at once
 sand(F(31, "B", 0.5), DUR, -29, { fi: 1.0, fo: 0.01 });
 [0.7, 1.0, 1.25].forEach((s, i) => { neck(F(31, "B", s), -12 + i, [0, 6, 3][i], 0.45); one("s2-sheet", F(31, "B", s), -26, 0.4, { take: i }); });
 neck(F(31, "B", 1.75), -10, 4); neck(F(31, "B", 2.15), -9, 7); beak(F(31, "B", 1.72), -14, 2);
-const CLICK = DUR - 0.17; beak(CLICK, -3, 0);                                                        // the beak = the end of the film
+const CLICK = DUR - 0.17; beak(CLICK, -2, 0, 0.72); one("bone-clack-earth", CLICK, -8, 0.13, { take: 6, fo: 0.05 });                                                        // the beak = the end of the film
 
 // ==== SCORE
 M("s2-m-open", 0, F(1, "B", 0.03), { db: -17, dip: 5, fi: 0.004, fo: 0.05 });                        // stops dead: a mother speaks
