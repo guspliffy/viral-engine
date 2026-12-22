@@ -124,6 +124,12 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
 
+### La Sayona soft puppets (22 Dec 2026): a family of three + the woman, SIMPLE hands, NOT stock slots
+Every file has its full usage in its header. Colours come from `legend-say-look.mjs` (SY.M; call `SY.mood()` first): another person = other colour keys.
+- hands + arms for everybody `../cast/say-hands.mjs`: one clean mitten with a clear thumb (Jonny's simple hands), named poses that blend, `arm()` ends in a wrist the hand joins as one outline. FIRST CHOICE for soft puppets, replaces kun-hands.
+- man ~38 `../cast/say-him.mjs`, woman ~35 `../cast/say-wife.mjs` (same head engine: every yaw 0-180, 8-12 expressions that blend, talk, tears, sweat), girl 8 `../cast/say-girl.mjs` (bunches swing after the head, blanket), rag doll `../cast/say-doll.mjs`.
+- creature `../cast/sayona.mjs` (lovely face to skull with `true` 0..1, five long teeth from ONE counter, moth lace veil, jaw), reflections `../cast/sayona-glass.mjs` (mirror, side window, fog, coffee pot).
+- ready framings: `legend-say-scene-a.mjs` `front(st)` (three heads in a car seen through the windscreen), `backSeat(st)` (from behind), `over(st)`.
 ## Doppelgänger family (22 Dec 2026): soft puppets, pick by name
 Four people typed off one key image (rounder heads, big plain eyes, plaits). They do NOT mix with the stock bodies in
 one video (other proportions and line). Use them for a warm, childlike family story; everything else = the stock cast.

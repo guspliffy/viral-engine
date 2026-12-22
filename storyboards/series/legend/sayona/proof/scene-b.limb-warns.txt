@@ -1,0 +1,15 @@
+# Triage of shots 19-34 (SB, 22 Dec 2026). Looked at in the 3 fps film sheets, 12 fps strips of 22, 26, 27, 30 and stills at 300-640 px.
+intended * ARM_RATIO *  one half of the arm points at the camera, foreshortened on purpose as in the keys
+intended S22 ARM_SHORT girl.L  only her forearm comes over the bench edge, the rest is behind it
+intended S26 ARM_SHORT *  both arms push away from us in three quarter view as in key I7
+intended S20 ARM_POP *  the girl comes up behind the bench in ten frames, her arms with her
+intended S29 ARM_POP girl.R  the hand comes in from the frame edge, first frames of the shot
+intended S29 HAND_POP girl.R  the hand comes in from the frame edge, first frames of the shot
+intended S30 ARM_POP wife.L  she opens her palm with the ring, one quick arc
+intended S30 LEG_POP girl.R  running steps to her mother, two and a half a second
+intended S28 ELBOW_UP him.L  this arm goes round behind the girl, only its shoulder and hand show
+intended * HAND_EDGE him.R  his left hand stays on the wheel at the frame edge, the rim holds it
+intended S22 WRIST_BEND him.L  the palm turns up to take her hand, seen as joined hands in the strip
+intended S23 WRIST_BEND him.L  resting on the wheel, out of the framing of this shot
+intended S24 WRIST_BEND sayona.R  the pointing hand is bent up at the wrist, elegant, looked at
+intended S26 HAND_IN_FACE girl.R  first frame: she is still below the bench edge with the doll at her chest
