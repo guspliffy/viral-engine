@@ -22,6 +22,8 @@
 // 4. hagArm({ from, to (wrist), k, bend, len: 1 }) -> { svg, at: { elbow, wrist, ang } }.   hagNeck(points, k, { t }) -> svg
 // Cost: KISS 108 KB, head 55 KB at any k, hand 11 KB, whole crouch 112 KB, lod 1 figure 25-45 KB. The far arm (armL) in bust poses comes up from under her hair; { arch: true, bend: 1 } = over her head.
 // Gates: her neck is a bent stalk by design: headcheck says NECK_LONG / HEAD_TILT for owner "hag" = intended.
+//   Lines for a board's .limb-warns.txt (looked at in hag-poses / hag-motion): intended * ARM_RATIO hag.* arms too long and foreshortened by design | intended * ELBOW_UP hag.* spider elbows above her back |
+//   intended * ARM_POP / HAND_POP / LEG_POP / KNEE_BACK hag.* the crawl is a 14 frame gait, fast and wrong. (A pop on KISS, GIVE or LOOM is NOT covered: that is a real jump.)
 // ===================================================================
 import * as IZ from "../../legend-iz-look.mjs";
 import { VIEWS } from "../../legend-iz-plan.mjs";
@@ -123,7 +125,7 @@ export function hagHead(o = {}) {
   });
   const face = curve(C2), cid = uid("hf"), c0 = [o.x, o.y];
   // ---- mouth curves in 3D: s -1 (near corner) .. 1 (far corner)
-  const Up = (s) => { const ph = s * 86 * D2R, c = Math.abs(s), y0 = .238 - .15 * Math.pow(c, 1.6) - grin * (.03 + .035 * Math.pow(c, 3)) + .012 * Math.sin(s * 9 + 1); return [.243 * Math.sin(ph), y0 + shake(s * 4, .004), .02 + lerp(.272, .335, sm(30, 80, a)) * Math.cos(ph)]; };
+  const Up = (s) => { const ph = s * 86 * D2R, c = Math.abs(s), y0 = .238 - .15 * Math.pow(c, 1.6) - grin * (.03 + .035 * Math.pow(c, 3)) + .012 * Math.sin(s * f * -9 + 1); return [.243 * Math.sin(ph), y0 + shake(s * 4, .004), .02 + lerp(.272, .335, sm(30, 80, a)) * Math.cos(ph)]; };
   const Lo = (s) => { const u = Up(s), c = Math.abs(s), g = Math.pow(Math.max(0, 1 - Math.pow(c, lerp(2.1, 3.2, jaw))), lerp(.85, .62, jaw)); return [u[0] * (1 - .3 * jaw * g) + jt * .1 * jaw * g, u[1] + .004 + G * g * (1 + u[0] * jt * 1.6), u[2] * (1 - .3 * jaw * g)]; };
   const sPeak = (() => { let b = 1, m = -9; for (let s = -1; s <= 1.001; s += .04) { const x = P3(Up(s))[0]; if (x > m) { m = x; b = s; } } return Math.min(1, b); })();
   const ss = Array.from({ length: 11 }, (_, i) => lerp(-1, sPeak, i / 10)), U2 = ss.map((s) => Q(Up(s))), L2 = ss.map((s) => Q(Lo(s)));
@@ -150,7 +152,7 @@ export function hagHead(o = {}) {
     s += line(li([[[0, -.49, .0], [.012, -.42, .19], [-.008, -.34, .27], [.01, -.25, .3]], [[.01, -.42, .19], [.1, -.44, .1], [.19, -.4, .03]], [[-.01, -.42, .19], [-.11, -.43, .1], [-.19, -.4, .03]]]), W * .5, M.hskinS, .8);
     const vein = (sd) => [[[.275, -.05, .06], [.262, -.12, .11], [.272, -.19, .08], [.25, -.27, .1], [.232, -.35, .08]], [[.262, -.12, .11], [.225, -.17, .19], [.2, -.25, .2]], [[.25, -.27, .1], [.27, -.31, .02]], [[.225, -.17, .19], [.235, -.23, .17]], [[.215, jy(.27), .1], [.18, jy(.34), .15], [.165, jy(.42), .13]]].map((q) => q.map(([x, y, z]) => [x * sd, y, z]));
     s += line(li(side.flatMap(vein)), W * .62, mix(M.hskinS, M.hskinD, .55), .85);
-    s += fill([[-.12, -.33, .23, .03], [.05, -.29, .29, .017], [-.21, -.38, .08, .022], [.16, jy(.34), .2, .014]].map(([x, y, z, r], i) => blob(Q([x, y, z]), r * k, r * k * .75, 20 * i, i + 3)).join(""), M.hskinS, .55);
+    s += fill([[-.12, -.33, .23, .03], [.05, -.29, .29, .017], [-.21, -.38, .08, .022], [.16, jy(.34), .2, .014]].map(([x, y, z, r], i) => blob(Q([-x * f, y, z]), r * k, r * k * .75, 20 * i, i + 3)).join(""), M.hskinS, .55);
   }
   s += "</g>";
   // ---- light of the flame: a warm wash from below, violet away from it
@@ -186,7 +188,7 @@ export function hagHead(o = {}) {
     if (b) s += both(b, W * .9, mix(M.hskinS, M.gum, .25));
   }
   // creases: torn corners, folds beside the mouth, purse lines over the lip
-  const L3 = (arr) => arr.map((q) => open(q.map(Q))).join(""); let cr = "", fine = "";
+  const L3 = (arr) => arr.map((q) => open(q.map(Q))).join(""); const LA = (arr) => L3(arr.map((q) => q.map(([x, y, z]) => [-x * f, y, z]))); let cr = "", fine = "";
   for (const sd of side) {
     const c = Up(sd), z = (dx, dy, dz = 0) => [c[0] + dx * sd, c[1] + dy, c[2] + dz];
     cr += L3([[z(-.004, 0), z(.02, -.022, -.03), z(.026, -.052, -.055)], [z(-.004, .004), z(.022, .006, -.03), z(.034, .0, -.06)], [z(-.004, .008), z(.012, .036, -.02), z(.012, .066, -.03)]]);
@@ -198,7 +200,7 @@ export function hagHead(o = {}) {
   // ---- nose: only a ridge and two slits
   const fl = 1 + .35 * (o.breath ?? (.5 + .5 * Math.sin(t * TAU * (tr ? 2.4 : .3)))) * (tr ? 1 : .5);
   for (const sd of side) { const n1 = [.019 * sd, .068, .37], n2 = [.045 * sd * fl, .118, .345], n3 = [.022 * sd, .126, .36]; s += fill(curve([n1, [.041 * sd * fl, .088, .355], n2, n3].map(Q)), M.throat); }
-  s += line(L3([a > 12 ? [[.03, -.075, .3], [.026, -.01, .335], [.03, .05, .355], [.046 * fl, .1, .35]] : [[-.03, -.07, .3], [-.024, 0, .335], [-.028, .04, .355]], [[-.05 * fl, .1, .335], [-.062, .075, .32]]]), W * .6);
+  s += line(L3([[[.03, -.075, .3], [.026, -.01, .335], [.03, .05, .355], [.046 * fl, .1, .35]].map((q) => [q[0] * lerp(.25, 1, sm(3, 22, a)), q[1], q[2]]), [[-.05 * fl, .1, .335], [-.062, .075, .32]]]), W * .6);
   // ---- eyes
   const at = {}, glowId = uid("hg"), dt = dart(t, seed), lk = o.look ?? [0, 0]; let eyesS = "", usesGlow = false;
   for (const sd of side) {
@@ -219,7 +221,7 @@ export function hagHead(o = {}) {
   }
   if (usesGlow) s += `<radialGradient id="${glowId}"><stop offset="0" stop-color="${E.hagGlow}" stop-opacity=".8"/><stop offset=".45" stop-color="${E.hagGlow}" stop-opacity=".25"/><stop offset="1" stop-color="${E.hagGlow}" stop-opacity="0"/></radialGradient>` + eyesS;
   // forehead: worry lines that pull to one side
-  if (!lod) s += line(L3([[[-.15, -.2, .24], [-.06, -.178, .3], [.04, -.19, .31], [.14, -.215, .25]], [[-.13, -.245, .24], [-.03, -.226, .3], [.08, -.24, .29]], [[-.018, -.075, .32], [-.028, -.115, .31], [-.02, -.15, .31]], [[.02, -.08, .32], [.026, -.12, .31]]]), W * .5, E.ink, .85);
+  if (!lod) s += line(LA([[[-.15, -.2, .24], [-.06, -.178, .3], [.04, -.19, .31], [.14, -.215, .25]], [[-.13, -.245, .24], [-.03, -.226, .3], [.08, -.24, .29]], [[-.018, -.075, .32], [-.028, -.115, .31], [-.02, -.15, .31]], [[.02, -.08, .32], [.026, -.12, .31]]]), W * .5, E.ink, .85);
   // ---- ear
   if (a > 8) { const e = P3([-.292, .005, -.075]), ew = .062 * sm(5, 45, a) + .012, E2 = (arr) => arr.map(([x, y]) => S(e[0] + x * ew, e[1] + y * .125)), ed = curve(E2([[.55, -.5], [.1, -1.05], [-.75, -1.25], [-1.05, -.55], [-.7, .15], [-.62, .6], [-.2, .72], [-.28, 1.05], [.25, 1.0], [.5, .4]]), [2, 6]); s += both(ed, W * 1.7, M.hskin) + fill(curve(E2([[.3, -.5], [-.15, -.8], [-.65, -.8], [-.7, -.4], [-.35, 0], [-.3, .4], [.2, .3]])), M.hskinS) + line(open(E2([[.25, .35], [-.15, .1], [-.05, -.3], [-.55, -.65]])), W * .5); }
   // ---- hair: straight wet strands; they slide over the skull toward the REAL floor and then hang
@@ -228,11 +230,11 @@ export function hagHead(o = {}) {
   const N = o.strands ?? (lod ? 5 : 13), len = o.hair ?? 1, back = [], front = [], drops = [], past = o.past ?? (() => ({ x: o.x, y: o.y })), pp = [0, .08, .16, .25].map((d) => past(t - d)), nw = past(t);
   const lag = (u) => { const i = Math.min(2, Math.floor(u * 3)), w = u * 3 - i; return [lerp(pp[i].x, pp[i + 1].x, w) - nw.x, lerp(pp[i].y, pp[i + 1].y, w) - nw.y]; };
   const strand = (sd, i, stray) => {
-    const h = (c) => hash(seed * 17 + i * 5.3 + (sd + 2) * 31 + c), q = stray ? h(1) * .2 : (i + .3 + .5 * h(1)) / N, pa = lerp(62 - 34 * sm(40, 80, a), -78, q) * D2R; if (!stray && h(9) < (o.bald ?? .06)) return;
+    const h = (c) => hash(seed * 17 + i * 5.3 + (sd * f + 2) * 31 + c), q = stray ? h(1) * .2 : (i + .3 + .5 * h(1)) / N, pa = lerp(62 - 34 * sm(40, 80, a), -78, q) * D2R; if (!stray && h(9) < (o.bald ?? .06)) return;
     const n0 = nrm([sd * .05, -Math.cos(pa), Math.sin(pa)]), fall = Math.max(0, -sd * g3[0]), Tg = nrm([0, 1, 2].map((c) => g3[c] * .75 + (c === 0 ? sd * (stray ? [.05, .66, .85, .5][i % 4] : 1.05 + 1.1 * fall) - (stray ? g3[0] * .55 : 0) : 0) + (c === 2 ? (stray ? .95 : lerp(-.12 - .5 * sm(40, 80, a), -1.15, q) - 1.3 * fall) : 0)));
     const om = Math.acos(clamp(dot(n0, Tg), -1, 1)), sl = (u) => { const so = Math.sin(om) || 1; return nrm([0, 1, 2].map((c) => (Math.sin((1 - u) * om) * n0[c] + Math.sin(u * om) * Tg[c]) / so)); };
-    let ue = 1; for (let u = 0; u <= 1; u += .05) if (dot(sl(u), g3) > (stray ? -.2 : .02 + .14 * h(3))) { ue = u; break; }
-    if (ue < .06) { ue = .1 + .75 * h(3); }   // head down: the hair hangs from all over the scalp
+    const lim = stray ? -.2 : .02 + .14 * h(3); let ue = 1; for (let u = 0; u <= 1; u += .1) if (dot(sl(u), g3) > lim) { let lo = Math.max(0, u - .1), hi = u; for (let j = 0; j < 9; j++) { const m = (lo + hi) / 2; if (dot(sl(m), g3) > lim) hi = m; else lo = m; } ue = hi; break; }
+    ue = Math.max(ue, (.1 + .75 * h(3)) * sm(.05, .6, dot(n0, g3)));   // head down: the hair hangs from all over the scalp
     const over = [], zs = []; for (let j = 0; j <= 4; j++) { const p = P3(SK(sl(ue * j / 4), 1.035 + .03 * h(4))); over.push(S(p[0], p[1])); zs.push(p[2]); }
     const e = over[4], pr = over[3], dl = dist(e, pr) || 1, out = (e[0] - pr[0]) / dl, dwn = (e[1] - pr[1]) / dl, Ln = (stray ? .55 + .5 * h(5) : 1.0 + .95 * h(5)) * len * k * (lod ? .8 : 1);
     const hang = [.12, .4, .72, 1].map((u) => { const lg = lag(u), sw = Math.sin(t * 1.3 + i * .8 + u * 2.2) * .012 * u * k; return [e[0] + out * (stray ? .05 : .1) * k * (1 - Math.exp(-u * 9)) + sw + (h(6) - .5) * .13 * k * u + lg[0] * .8, e[1] + Ln * u + lg[1] * .4]; });
@@ -242,17 +244,17 @@ export function hagHead(o = {}) {
     if (h(11) < .5 + wet * .3) { const per = 2.2 + 2.4 * h(12), ph = (t / per + h(13)) % 1, end = hang[3], r = .0135 * k * Math.min(1, .35 + ph * 1.1), y = ph < .78 ? 0 : Math.pow((ph - .78) * per, 2) * 1.6 * k; if (y < 3 * k) (z < -.02 ? back : drops).push({ drop: 1, z, d: `M${R1(end[0])},${R1(end[1] - r * 2.2 + y)}q${R1(r * 1.1)},${R1(r * 2)} ${R1(r)},${R1(r * 2.9)}a${R1(r)},${R1(r)} 0 1 1 ${R1(-2 * r)},0q0,${R1(-r)} ${R1(r)},${R1(-r * 2.9)}Z` }); }
   };
   for (let i = N - 1; i >= 0; i--) for (const sd of [1, -1]) strand(sd, i, false);
-  if ((o.strays ?? 1) > 0) for (let i = 0; i < (lod ? 2 : 4); i++) strand(i % 2 ? 1 : -1, i + 40, true);
+  if ((o.strays ?? 1) > 0) for (let i = 0; i < (lod ? 2 : 4); i++) strand((i % 2 ? -1 : 1) * f, i + 40, true);
   const hw = Math.max(1.5, W * .5), dr = (list) => list.map((q) => q.drop ? both(q.d, hw * 1.2, M.hhairL) : both(q.d, hw * 1.9, q.col) + (q.line ? fill(q.line, M.hhairD) : "")).join("");
   const hairF = dr(front) + dr(drops);
-  // ---- the bone comb, stuck in crooked long ago
-  let comb = ""; if (!lod && a > 14 && (o.comb ?? 1)) { const c = P3(SK(nrm([-.86, -.4, -.34]), 1.06)), B = (x, y) => { const p = rot([x * .8, y * .8], -38); return S(c[0] + p[0], c[1] + p[1]); }; const cb = curve([B(-.1, -.035), B(-.05, -.062), B(.05, -.062), B(.1, -.035), B(.098, -.005), B(-.098, -.005)], [0, 3, 4, 5]), tt = [-.085, -.055, -.02, .04, .08].map((x, i) => curve([B(x - .011, -.01), B(x + .011, -.01), B(x + .003, .07 - .03 * (i % 2))], [0, 1, 2])).join(""); comb = both(tt, W * 1.3, M.bone) + both(cb, W * 1.3, M.bone) + line(open([B(-.07, -.03), B(0, -.042), B(.07, -.03)]), W * .4, M.combD); }
+  // ---- the bone comb over her LEFT ear, stuck in crooked long ago
+  let comb = ""; let combBack = false; if (!lod && (o.comb ?? 1)) { const cn = nrm([.86 * f, -.4, -.34]); combBack = P3(cn)[2] < .1; const c = P3(SK(cn, 1.06)), B = (x, y) => { const p = rot([-x * f * .8, y * .8], 38 * f); return S(c[0] + p[0], c[1] + p[1]); }; const cb = curve([B(-.1, -.035), B(-.05, -.062), B(.05, -.062), B(.1, -.035), B(.098, -.005), B(-.098, -.005)], [0, 3, 4, 5]), tt = [-.085, -.055, -.02, .04, .08].map((x, i) => curve([B(x - .011, -.01), B(x + .011, -.01), B(x + .003, .07 - .03 * (i % 2))], [0, 1, 2])).join(""); comb = both(tt, W * 1.3, M.bone) + both(cb, W * 1.3, M.bone) + line(open([B(-.07, -.03), B(0, -.042), B(.07, -.03)]), W * .4, M.combD); }
   // ---- spit
   let spit = ""; if (wet > .2 && jaw > .16 && !lod) for (const [q, c, h0] of [[-.52, 0, .7], [-.16, 1, 1], [.2, 2, .85]]) if (q < sPeak) { const A = Q([Up(q)[0], Up(q)[1] + .07 * Math.min(1, jaw * 2.5), Up(q)[2]]), B = Q(Lo(q + .05)), sw = .012 * k * Math.sin(t * 2.1 + c); if (c < 2 || wet > .6) { spit += tube([A, [mid(A, B)[0] + sw, mid(A, B)[1] + .02 * k], B], [[0, .014 * k], [.35, .004 * k], [.6, .009 * k], [.75, .004 * k], [1, .015 * k]], 7); } if (c === 1) { const per = 3.1, ph = (t / per + .3) % 1, L = .05 + .2 * ph * h0 * wet; spit += tube([B, [B[0], B[1] + L * k * .5], [B[0] + sw, B[1] + L * k]], [[0, .012 * k], [.7, .004 * k], [.92, .017 * k], [1, .004 * k]], 6); } }
   if (spit) spit = both(spit, Math.max(1, W * .3), E.tear, M.hskinD, .92);
   at.head = { x: o.x, y: o.y, k }; at.crown = C2[0]; at.chin = C2[12]; at.mouth = mid(Q(Up(Math.min(0, sPeak))), Q(Lo(Math.min(0, sPeak)))); at.mouthTop = Q(Up(Math.min(0, sPeak))); at.ear = Q([-.29, .01, -.07]); at.nape = S(lerp(0, -.2, sm(0, 60, a)), .14); at.eyeL ??= at.eyeR; at.eyeR ??= at.eyeL;
   if (o.log !== false) logHead({ owner: o.owner ?? "hag", head: c0, rot: roll, headH: k, headW: .75 * k, jaw: at.nape, neckTop: o.neckTop ?? at.nape, neckBase: o.neckBase ?? at.nape, k: 1, view: a < 60 ? "front" : "side", hidden: !o.neckBase, creature: true });
-  return { back: dr(back), front: `<g>${s}${hairF}${comb}${spit}</g>`, at };
+  return { back: (combBack ? comb : "") + dr(back), front: `<g>${s}${hairF}${combBack ? "" : comb}${spit}</g>`, at };
 }
 
 // ---------- the neck: a bent stalk, vertebrae on the outside, two cords ----------

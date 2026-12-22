@@ -4,11 +4,11 @@
 //   st = { t, seed: 1, light, list: [[x, y, k], ...], ... } screen px; every list has a default that fits its view
 //   "sleepers"  list = HEAD CENTRES (IP.VIEWS.SNIFF.wide.sleepers); asleep on their feet or hanging from the roof like bats, slow breath. { hang: [indices], twitch: index of the one whose hand opens and shuts (default 3), wake: 0..1 }
 //   "eyes"      only eyes and teeth in the dark. { open: [t0, t1, ...] a time per hag, it opens in 3 f } or { open: 0..1 }, list = [[x, y, k]], default 9 pairs for SCREAM 11B, the last one big and near
-//   "rim"       crouching in a ring at the edge of a light pool { x, y, r }; near: 0..1 moves them in by a hand; count: 9. The side toward us stays open. Those behind the pool are in back, the two nearest (dark) in front.
+//   "rim"       crouching in a ring at the edge of a light pool { x, y, r }; near: 0..1 moves them in by a hand; count: 8. The side toward us stays open. Those behind the pool are in back, the two nearest (dark) in front.
 //   "pour"      crawling at us down a tunnel on floor, walls, ceiling. { vanish: [540, 760], speed: 1, u0: 0 }: one loop = 1.6 s, the nearest leave the frame
 //   "pile"      falling on the grapes at { x, y }; u: 0..1 = how far they have fallen in; k: 340
 //   "bow"       two rows falling on their faces. { list = floor points, down: 0..1 or a list of 0..1 per hag }; those left of x 540 face right
-// Cost at the defaults: sleepers, bow, pile, pour, rim: see the last line of `node iz-hag-proof.mjs crowd`; all <= 260 KB. eyes 1 KB a pair.
+// Cost at the defaults: sleepers, bow, pile, pour, rim: 170, 135, 175, 240, 250 KB. eyes 1 KB a pair.
 // ===================================================================
 import * as IZ from "../../legend-iz-look.mjs";
 import { VIEWS } from "../../legend-iz-plan.mjs";
@@ -36,7 +36,7 @@ export function crowd(kind, st = {}) {
       const mu = sm(.35, 1, u), T = (q, s) => [q * wd * k, (.25 - .12 * q * q) * k + s * j * k * (1 - Math.pow(Math.abs(q), 2.4)) * mu]; let te = ""; for (let n = 0; n < tw; n++) { const q = (n + .5) / tw * 2 - 1, d = .92 / tw; for (const s of [0, 1]) { const A = T(q - d, s), B = T(q + d, s), g2 = j * k * (1 - Math.pow(Math.abs(q), 2.4)) * mu * (.45 + .45 * w.h(n + s * 20)), m = [(A[0] + B[0]) / 2 + (w.h(n + 40) - .5) * .02 * k, (A[1] + B[1]) / 2 + (s ? -g2 : g2)]; te += `M${R1(A[0])},${R1(A[1])}L${R1(m[0])},${R1(m[1])}L${R1(B[0])},${R1(B[1])}Z`; } }
       const o = `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${R1(a)})">${e}${mu > 0 ? `<path d="${te}" fill="${mix(M.tooth, E.hagGlow, .3)}" opacity="${R1(mu)}"/>` : ""}</g>`; if (k > 300) front += o; else back += o; });
   } else if (kind === "rim") {
-    const { x = 540, y = 1000, r = 330 } = st, N = st.count ?? 9, near = clamp(st.near ?? 0), all = [];
+    const { x = 540, y = 1000, r = 330 } = st, N = st.count ?? 8, near = clamp(st.near ?? 0), all = [];
     for (let i = 0; i < N; i++) { const an = 148 + (i + .4 * (hash(seed + i) - .5)) / Math.max(1, N - 1) * 244, c = Math.cos(an * Math.PI / 180), s = Math.sin(an * Math.PI / 180), k = lerp(80, 128, (s + 1) / 2) * (st.scale ?? 1) * [1, .84, 1.14][i % 3], rr = r * (1.22 - .16 * near); all.push({ i, k, px: x + c * rr * 1.12, py: y + s * rr * .78 + k * .75, s, c }); }
     all.sort((a, b) => a.py - b.py).forEach((q) => { const w = who(q.i, seed), be = q.s > .35, f = toned(q.i, be ? .5 : .16, () => hag("CROUCH", { x: q.px, y: q.py, k: q.k, view: be || Math.abs(q.c) > .55 ? "side" : "front", flip: q.c < 0, t: t + w.h(7) * 5, seed: w.seed, lod: 1, light: { kind: "flame", from: [x, y], a: .8 }, head: { expr: ["held", "hungry", "grin"][q.i % 3], bald: w.bald, hair: w.hair, look: [-Math.sign(q.c) * .7 * Math.min(1, Math.abs(q.c) * 2), -q.s * .8], ...(w.jawAdd ? { jaw: .5 } : {}) } })); if (be) front += join(f); else back += join(f); at[q.i] = info(f); });
   } else if (kind === "pour") {
