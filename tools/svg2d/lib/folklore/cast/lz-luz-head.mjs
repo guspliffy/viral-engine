@@ -72,7 +72,7 @@ export const EXPR = {
   tender: { open: .56, low: .2, bi: .024, bo: -.012, ms: .8, mw: .86, bl: 1.25, ly: .35 },
   blessed: { open: .7, shut: 1, arc: .85, bi: .036, bo: -.012, ms: .68, mw: 1.1, wet: .8, bl: 1.3 },
   knows: { open: 1.28, low: -.05, bi: .05, bo: .0, ms: -.18, mo: .012, mr: .4, mw: .56, lx: -.75, iris: .74, wet: .5, bl: .55 },
-  laugh: { open: .6, low: .5, shut: .72, arc: 1, bi: .03, bo: .012, ms: 1.15, mo: .185, mw: 1.3, my: -.028, bl: 1.35 },
+  laugh: { open: .6, low: .5, shut: .72, arc: 1, bi: .03, bo: .012, ms: .86, mo: .132, mw: 1.42, my: -.03, bl: 1.35 },
   cold: { open: 1.12, low: .04, bi: .05, bo: -.018, ms: -.32, mo: .02, mr: .2, mw: .7, iris: .82, bl: .6 },
   scream: { open: 1.1, low: .2, bi: .05, bo: -.026, kn: .012, ms: -.3, mo: .262, mr: .34, mw: 1.18, my: -.02, iris: .86, wet: .7 },
 };
@@ -118,13 +118,13 @@ export function luzHead(o = {}) {
   const zf = ([, y]) => .38 * Math.sqrt(Math.max(.05, 1 - (y / .75) ** 2)) * (.4 + .6 * Math.max(0, front)) + .03, Pf = (p) => P(p, zf(p));
   const g = (n) => keyed(K[n], a), lw = LW(k), li = Math.max(2, lw * .55), at = {}, rim = o.rim;
   // ---- the plait ----
-  const pl = o.plait === false ? { mode: "none" } : { mode: a > 100 ? "down" : "over", ...(o.plait ?? {}) }, past = o.past ?? null, tot = (BRAID + TAIL) * (pl.len ?? 1);
+  const pl = o.plait === false ? { mode: "none" } : { mode: a > 100 ? "down" : "over", ...(o.plait ?? {}) }, past = o.past ?? null, tot = (BRAID + TAIL) * (pl.len ?? (pl.mode === "down" ? 1.12 : 1));
   let plait = { svg: "" };
   if (pl.mode !== "none") {
     const vel = (q) => { if (!past) return [0, 0, 0]; const p = past(q), p0 = past(q - 1 / 30); return [(p.x - p0.x) / k * 30, (p.y - p0.y) / k * 30, ((p.yaw ?? yaw) - (p0.yaw ?? yaw)) * 30 * D]; };
     const windA = (q) => (pl.wind ?? 0) * (1 + .35 * Math.sin(q * 5.3 + seed) + .2 * Math.sin(q * 9.1)), base = pl.aim ?? 90;
     // it trails: her own way (px), and the turn of the head swings the nape the other way round
-    const aim = (q) => { const [vx, vy, vw] = vel(q), side = pl.mode === "down" ? vw * .34 : vw * .1; return base + (pl.swing ?? 0) + clamp((vx - side) * 24, -62, 62) * (base > 0 ? 1 : -1) - windA(q); };
+    const aim = (q) => { const [vx, vy, vw] = vel(q), side = pl.mode === "down" ? vw * .34 : vw * .26; return base + (pl.swing ?? 0) + clamp((vx - side) * 24, -62, 62) * (base > 0 ? 1 : -1) - windA(q); };
     let pts, root;
     if (pl.mode === "over") {
       const sd = pl.over ? Math.sign(pl.over[0] - o.x) || 1 : (pl.side ?? 1), ov = pl.over ?? P([sd * s * .36, .8]), rx = sd * s;   // local side of the plait
