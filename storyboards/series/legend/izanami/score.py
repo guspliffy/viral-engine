@@ -207,6 +207,7 @@ def lib(i):
             w = wave.open(p); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
             if w.getnchannels() == 2: x = x.reshape(-1, 2).mean(1)
             if w.getframerate() != SR: x = res(x, w.getframerate() / SR)
+            e = np.abs(x); act = x[e > .02 * max(e.max(), 1e-6)]; x = x * (.05 / max(np.sqrt((act ** 2).mean()), 1e-5)) if len(act) else x; x = x * min(1.0, 1.5 / max(np.abs(x).max(), 1e-6))
             out.append((os.path.basename(p), x))
         _cache[i] = out
     return _cache[i]
@@ -268,7 +269,7 @@ SHOT = {s["shot"]: s for s in SH}
 t_sad = SHOT[4]["t0"]; t_cut1 = C["musicCut1"]; t_flame = C["flameOn"]; t_hall = SHOT[13]["t0"]; t_hands = SHOT[14]["t0"]; t_lips = SHOT[15]["t0"]
 t_out = C["snakeEye"]; t_black = C["black"]; t_hunt = C["flameDies"]; t_shut = C["shut"]; t_hush = C["houseStop"]; t_cut2 = LN["L20"]["at"]
 t_kiss1 = C["flame2"] + .5                                       # 92.7: tune again
-CLOSED = [(t_cut1, C["snap"] + .6), (C["hagJaw"][1], t_flame - .02), (t_out, C["step"] + .85), (C["smileOut"] + .12, C["stand"]),
+CLOSED = [(t_cut1, C["snap"] + .6), (C["hagJaw"][1], t_flame - .02), (t_out, C["step"] + .85), (C["smileOut"] + .12, C["stand"][0]),
           (SHOT[23]["t0"], SHOT[26]["t0"]), (t_cut2, t_shut - .05), (t_hush, t_hush + .45), (t_black, END + 2)]
 # --- 0.0: the love tune, sweet, first note at once. Flute + koto; 6.73 on it turns SAD (E -> Eb, B -> Bb); runs on (one tune, 1 s of the second pass is before the thinning)
 love(0.0, 13.7, 0, 32, flat=t_sad)
@@ -321,7 +322,7 @@ U = (C["hairGrab"] - t_hunt) / 14.0; ACC = {0: 1.0, 3: .85, 5: .85, 1: .35, 2: .
 def bar(t, u, n):
     for k in range(n):
         j = k % 7; tt = t + k * u
-        if tt >= C["grapes"] if "grapes" in C else tt >= SHOT[22]["t0"]: break
+        if tt >= SHOT[22]["t0"]: break
         if j in (0, 3, 5): taiko(tt, .85 * ACC[j], 1.25 if j == 0 else 1.0, 1.1, k)
         elif k % 2: taiko(tt, .45, .8, .4, k, soft=1)
 bar(t_hunt, U, 14)
@@ -352,6 +353,7 @@ love(t_kiss1, t_black, 0, 16, flat=None)       # exactly the same call as at 0.0
 
 # --- mix the hall under the wet layers, gate, write
 M = M + WET + hall(WET, 1.5, .55)
+M = (np.tanh(M / 1.3) * 1.3).astype(np.float32)     # a soft ceiling: the horror is loud, never clipped
 M = gate(M, CLOSED)
 def wav(p, *ch):
     d = np.stack([c[:NS] for c in ch], 1) if len(ch) > 1 else ch[0][:NS]; d = d.astype(np.float32)
@@ -361,4 +363,112 @@ os.makedirs(OUT + "/tracks", exist_ok=True)
 wav(OUT + "/music.wav", M)
 
 # ================================================================ THE SOUNDS (real, close, dry, a little too near; every visible action is heard)
-#SFXHERE
+
+# ================================================================ THE SOUNDS (real, close, dry, a little too near; every visible action is heard)
+HIM, HAG, HER = -.3, .35, .0
+# 0-13 the hag's held wet breath in jerks, beside him (right), under everything
+sfx("iz-kiss", .02, 1.0, pan=-.1, tag="the kiss")
+jerks("iz-wetbreath", .4, C["sniff"][0] - .2, .5, (1.0, 1.9), pan=HAG, dur=1.6, tag="held wet breath")
+sfx("iz-nailskin", C["nailLift"], 1.0, pan=.1, tag="nail lifts")
+bed("iz-nailskin", C["nailStroke"][0] + .5, C["nailStroke"][1], .8, pan=.1, tag="nail stroking skin")
+sfx("iz-clawclose", C["nailsClose"][0], 1.0, pan=.15, dur=C["nailsClose"][1] - C["nailsClose"][0], tag="claws close on his ear")
+sfx("iz-claw-tap", C["nailsClose"][0] + .9, .9, pan=.2, tag="nail tick at the ear"); sfx("iz-claw-tap", C["nailsClose"][0] + 1.5, .8, pan=.2, tag="nail tick at the ear")
+sfx("iz-cloth", C["wave"][0], .6, pan=.3, tag="her arm waves")
+sfx("iz-noselaugh", C["wave"][0] + .15, 1.0, pan=HAG, dur=C["wave"][1] - C["wave"][0] + .3, tag="laughter pressed through the nose")
+# 6.8-8.8 sniffing up his arm, seven short sniffs
+for k in range(7): sfx("iz-sniff", C["sniff"][0] + k * (C["sniff"][1] - C["sniff"][0] - .25) / 6 + .04 * rnd(), .9, pan=HAG - .1 + k * .03, dur=.45, tag="sniff %d/7" % (k + 1))
+bed("iz-sleepbreath", SHOT[4]["t0"] + .1, C["riceLaid"] + .3, .5, pan=-.6, fade=.4, tag="sleepers breathing")
+jerks("iz-wetbreath", C["sniff"][1] + .1, C["crawl"][0] + 1.5, .4, (1.2, 2.0), pan=HAG, dur=1.4, tag="held wet breath")
+# 10.9-13.7 rubbing hands, rice laid in his palm, sticky folding
+sfx("iz-handrub", 10.85, .8, pan=.2, dur=.9, tag="rubbing hands"); sfx("iz-ricepalm", C["riceLaid"], 1.0, pan=0, tag="rice laid in a palm")
+bed("iz-stickyfold", C["fold"][0], C["fold"][1], 1.0, pan=0, fade=.1, tag="sticky folding"); sfx("iz-cloth", C["fold"][0] - .1, .5, pan=-.2, tag="his sleeve")
+# 13.7-19 tiny dry crawling, goes on alone after the cut
+bed("iz-crawl", C["crawl"][0], C["crawl"][1] + 1.8, 1.0, pan=0, swell=lambda t: .55 + .45 * min(1, (t - C["crawl"][0]) / 3.5), fade=.3, tag="tiny dry crawling")
+sfx("iz-grainfall", C["crawl"][0] + 2.6, .6, pan=-.1, tag="a grain drops"); sfx("iz-jawclick", SHOT[6]["framings"][1][1] - .2, .6, pan=-.3, tag="his lips part")
+# 17.3-24: her voice alone (hall echo in the mix); the hag breathes; he stops the finger
+sfx("iz-wetbreath", C["musicCut1"] + 1.3, .35, pan=HAG, dur=1.8, tag="held wet breath"); sfx("iz-hairfinger", SHOT[8]["t0"] + .15, .6, pan=HAG, tag="her nails slide off")
+sfx("iz-grainfall", C["riceFall"], 1.0, pan=-.2, tag="rice falls on stone"); sfx("iz-cloth", C["pull"], .8, pan=-.2, tag="sleeve, he pulls")
+for k, t in enumerate(C["knuckles"]): sfx("iz-knuckle", t, 1.0, pan=HAG, tag="knuckle %d/3" % (k + 1))
+sfx("iz-hairfinger", C["comb"], 1.0, pan=HIM, dur=.9, tag="fingers in hair"); sfx("iz-combsnap", C["snap"], 1.2, k=0, pan=HIM, tag="comb tooth SNAP")
+sfx("iz-gasp", C["snap"] + .75, .5, pan=HIM, tag="his breath stops")
+sfx("iz-jawclick", C["hagJaw"][0], 1.0, pan=HAG, tag="the jaw opens"); sfx("iz-drool", C["hagJaw"][0] + .5, 1.0, pan=HAG, tag="drool"); sfx("iz-drool", C["hagJaw"][1] - .6, .8, pan=HAG, tag="drool")
+bed("iz-wetbreath", C["hagJaw"][0] + .2, C["hagJaw"][1] - .2, .55, pan=HAG, fade=.3, tag="hag breath, mouth open")
+sfx("iz-breath-out", C["breath1"][0], 1.0, pan=HIM, dur=C["breath1"][1] - C["breath1"][0] + .2, tag="breath on the glow, swells")
+sfx("iz-flame", C["flameOn"], 1.0, pan=HIM, tag="the little flame catches")
+# 30.15 THE SCREAM: woman + animal + metal scrape, layered, 1.2 s; the hall wakes
+for k, (dt, g, r) in enumerate(((0, 1.0, 1.0), (.03, .8, .84), (.05, .55, 1.25))): sfx("iz-scream", C["scream"][0] + dt, g, k=k, rate=r, pan=HAG + (k - 1) * .25, dur=C["scream"][1] - C["scream"][0] + .1, tag="THE SCREAM layer %d" % (k + 1))
+sfx("iz-claw-stone", C["scream"][0] + .3, .7, pan=.4, dur=1.0, tag="claws on stone, her let go")
+for k, t in enumerate(C["eyesOpen"]): sfx("iz-sleepbreath", t - .04, .25, k=k, pan=-.8 + k * .27, dur=.5, tag="eyes open %d/7" % (k + 1))
+bed("iz-cloth", C["squeeze"][0], C["squeeze"][1], .9, pan=-.1, tag="cloth squeezes through the gap"); sfx("iz-dust", C["squeeze"][0] + .1, 1.0, pan=.1, tag="dust falls from the gap")
+sfx("iz-claw-stone", C["fingersEdge"], 1.0, pan=.5, dur=1.0, tag="grey fingers round the edge of the door"); sfx("iz-claw-tap", C["fingersEdge"] + .3, .9, pan=.5, tag="nails on the stone")
+# 34.4-40.3 the hall: robe, breath held, the mouths breathe (38.6)
+sfx("iz-robe", C["nod"] - .3, .5, pan=-.1, dur=1.2, tag="robe, the veiled shapes nod"); sfx("iz-dust", C["nod"] + .6, .5, pan=.3, tag="dust")
+sfx("iz-robe", C["rise"], .9, pan=0, dur=1.5, tag="robe, she gets up"); sfx("iz-handlaid", C["handsMeet"], 1.0, pan=0, tag="hands meet")
+sfx("iz-gasp", C["handsMeet"] + .2, .55, pan=HIM, tag="breath held")
+bed("iz-sleepbreath", SHOT[14]["framings"][1][1], t_lips + .4, .7, pan=-.5, fade=.3, swell=lambda t: min(1, .3 + (t - SHOT[14]["framings"][1][1]) / 1.0), tag="the breathing of many mouths")
+bed("iz-sleepbreath", SHOT[14]["framings"][1][1] + .1, t_lips + .4, .6, pan=.6, fade=.3, ks=[1], tag="the breathing of many mouths, right")
+# 40.3-46.4 flame lifted, he walks round her, the shell, lightning asleep, waking
+sfx("iz-breath-out", C["flameUp"][0] + .3, .6, pan=HIM, dur=.9, tag="breath nearly blowing"); sfx("iz-flame", C["flameUp"][1], .5, pan=HIM, tag="the flame flickers")
+sfx("iz-robe", C["roundHer"][0], .6, pan=0, dur=1.2, tag="robe, he walks round her"); sfx("iz-barestep", C["roundHer"][0] + .4, .6, k=1, pan=-.1, tag="his step"); sfx("iz-barestep", C["roundHer"][0] + 1.1, .6, k=2, pan=-.1, tag="his step")
+sfx("iz-cloth", C["shake"][0], .6, pan=.1, tag="she shakes her head")
+bed("iz-arcs", C["shellIn"][0], t_out, .6, pan=.0, swell=lambda t: .3 + .7 * (t - C["shellIn"][0]) / (t_out - C["shellIn"][0]), fade=.2, tag="lightning asleep, a quiet electric purr")
+sfx("iz-arcs", C["snakeEye"], 1.0, pan=.1, dur=1.2, tag="it wakes: arcs"); sfx("iz-thunder-far", C["snakeEye"], .9, pan=0, tag="far thunder")
+sfx("iz-barestep", C["step"], 1.3, pan=-.3, tag="one bare step back on stone")
+# 48.6-51.3: nothing but the string; the step is heard; her eyes; thunder comes near
+sfx("iz-breath-out", C["smileOut"] - .1, .4, pan=0, dur=.8, tag="her smile goes out (breath)")
+sfx("iz-thunder-near", C["stand"][0] - .1, .9, pan=0, tag="near thunder"); sfx("iz-robe", C["stand"][0], .8, pan=0, dur=1.1, tag="she rises: robe")
+bed("iz-arcs", C["snakesRise"][0], t_hunt, 1.0, pan=0, swell=lambda t: .6 + .4 * (t - C["snakesRise"][0]) / 1.7, fade=.2, tag="eight lightnings rise: electric crackle")
+sfx("iz-thunder-near", C["snakesRise"][0] + .9, 1.0, k=1, pan=0, tag="near thunder"); sfx("iz-strike", C["snakesRise"][1] - .1, .7, pan=.1, tag="a lightning crack")
+# 53.65-61.1 the hunt: the flame dies, hundreds of hands and feet, his breath in front of it all
+sfx("iz-flamehiss", C["flameDies"], 1.0, pan=HIM, tag="the flame dies: hiss")
+bed("iz-handsfeet", C["pour"], SHOT[23]["t0"], 1.0, pan=0, swell=lambda t: 1.0 if t < C["hairGrab"] else .6, fade=.3, tag="hundreds of hands and feet on rock")
+bed("iz-wetbreath", C["pour"], C["hairGrab"] - .2, .9, pan=-.2, fade=.3, tag="his breath, running")
+sfx("iz-gasp", C["hairGrab"] - .5, .6, pan=-.2, tag="he gasps"); sfx("iz-hairrip", C["hairGrab"], 1.0, pan=0, tag="hair gripped")
+sfx("iz-hairrip", C["vineTear"], 1.2, k=1, pan=0, tag="the vine ripped off")
+bed("iz-vine", C["swell"][0], C["swell"][1] + .4, 1.0, pan=.1, fade=.1, tag="the vine swells: creak, wet")
+for k, t in enumerate((C["swell"][1] + .1, C["swell"][1] + .5, C["swell"][1] + .85, C["bite"] - .3)): sfx("iz-grapeburst", t, .7 + .1 * k, pan=-.2 + .15 * k, tag="grape bursts")
+sfx("iz-grapeburst", C["bite"], 1.2, pan=.1, tag="she bites"); sfx("iz-thunder-near", C["bite"] + .1, .6, pan=.2, k=0, tag="thunder")
+bed("iz-smackslurp", C["bite"] + .1, SHOT[23]["t0"] - .1, 1.0, pan=.1, fade=.2, tag="smacking and slurping"); sfx("iz-arcs", C["pile"], .8, pan=.3, dur=.8, tag="lightning crawling over their backs")
+# 61.1-63.2 out in the day: the fall, the strike, birds, no wind
+sfx("iz-bodyfall", C["fallOut"], 1.2, pan=-.2, tag="he falls out into the grass"); sfx("iz-gasp", C["fallOut"] + .4, .6, pan=-.2, tag="his breath")
+sfx("iz-strike", C["strike"], 1.0, pan=.2, tag="the lightning stops at the edge of the light: crack")
+bed("iz-birds", C["birds"], SHOT[24]["t0"] - .02, .9, pan=0, fade=.2, tag="birds")
+# 63.2-67.7 nothing but her bare feet on stone; the robe trails; the hags bow
+for k, t in enumerate(C["stepsHer"]): sfx("iz-barestep", t, 1.0, k=k, pan=.1, tag="her bare step %d/4" % (k + 1))
+bed("iz-robe", C["stepsHer"][0], SHOT[25]["t0"] + .3, .7, pan=.1, fade=.3, tag="her robe trailing"); sfx("iz-cloth", C["stepsHer"][2] + .15, .5, pan=-.5, tag="the hags bow"); sfx("iz-cloth", C["stepsHer"][2] + .35, .5, pan=.6, k=1, tag="the hags bow")
+sfx("iz-stonethud", C["kick"] - .05, .6, pan=-.2, dur=.4, tag="the wedge is kicked out"); sfx("iz-dust", C["kick"] + .15, .8, pan=0, tag="dust falls from the rock")
+# 66.4-78.05 the rock grinds shut (11.65 s): never the same second twice, the pitch falls as it closes
+g0, g1 = C["grind"]
+bed("iz-rockgrind", g0, g1, 1.0, pan=0, ks=[0], fade=.6, pitch=lambda t: 1.0 - .32 * ((t - g0) / (g1 - g0)) ** 1.3, swell=lambda t: .6 + .4 * ((t - g0) / (g1 - g0)), tag="rock grinding A")
+bed("iz-rockgrind", g0 + .3, g1, .6, pan=-.3, ks=[1], fade=.6, pitch=lambda t: .85 - .3 * ((t - g0) / (g1 - g0)) ** 1.2, lp=2500, tag="rock grinding B, lower")
+bed("iz-stonecrack", g0 + 1.0, g1 - .3, .35, pan=.3, fade=.2, tag="grit and cracks in the grinding")
+sfx("iz-wetbreath", C["lookDown"], .4, pan=-.2, dur=1.5, tag="his breath, he looks down"); sfx("iz-cloth", C["shoulder"], .8, pan=-.2, tag="his shoulder to the rock"); sfx("iz-cloth", C["handBack"][0], .6, pan=.3, tag="her hand draws back in")
+sfx("iz-thunder-near", LN["L21"]["at"] - .25, .8, pan=0, k=0, lp=1500, tag="thunder low under her voice")
+sfx("iz-stonethud", t_shut, 1.4, pan=0, tag="the last stone thud"); sfx("iz-dust", t_shut + .1, 1.0, pan=0, tag="dust")
+bed("iz-stonecrack", C["blueRun"][0], C["blueRun"][1], 1.0, pan=0, fade=.1, tag="cracks run through the rock"); bed("iz-arcs", C["blueRun"][0], C["blueRun"][1] + .3, .7, pan=0, fade=.1, tag="blue light in the cracks")
+# 79.8-86.3 the valley: each light a soft breath out, a newborn's cry, then many; the wind of the dark rolls on
+w0, w1 = C["wave1"]
+for k in range(9): sfx("iz-breath-out", w0 + k * (w1 - w0) / 8.0 + .05 * rnd(), .5 + .25 * (k % 3), k=k, pan=-.7 + k * .17, rate=.9 + .05 * (k % 4), dur=.8, tag="a light breathes out %d/9" % (k + 1))
+n0, n1 = C["newLights"]
+sfx("iz-newborn", n0, 1.0, k=0, pan=0, dur=1.3, tag="a newborn's cry")
+for k, dt in enumerate((.35, .6, .85, 1.0, 1.15)): sfx("iz-newborn", n0 + dt, .55, k=k + 1, pan=-.8 + .4 * k, rate=.9 + .07 * k, dur=1.0, tag="more cries %d/5" % (k + 1))
+bed("iz-nightwind", C["roll"][0], t_hush, 1.0, pan=0, swell=lambda t: .3 + .7 * ((t - C["roll"][0]) / (t_hush - C["roll"][0])), fade=.3, tag="the wind of the dark rolls over")
+# 86.75-92.2 the night room: wood ticks, one cricket that stops at 91.4, the second snap, two breaths
+wt = SHOT[33]["t0"]
+for k, t in enumerate((wt + .6, wt + 1.5, wt + 2.35, wt + 3.6, wt + 4.3)): sfx("iz-woodtick", t, .8, k=k, pan=-.5 + .25 * k, tag="a wood tick")
+bed("iz-cricket", wt + .2, C["breath2"][0] + .65, .7, pan=.6, fade=.1, tag="one cricket, stops at 91.4")
+sfx("iz-cloth", C["snap2"] - .5, .4, pan=HIM, tag="his hand finds the comb")
+sfx("iz-combsnap", C["snap2"], .75, k=1, lp=5000, pan=HIM, tag="second snap, softer, older")
+sfx("iz-wetbreath", C["breath2"][0], .55, pan=HIM, dur=.8, tag="his breath"); sfx("iz-wetbreath", C["breathBehind"], .8, k=1, pan=.7, dur=1.2, tag="the second breath, behind him")
+# 92.2-98.2 the flame, the hand laid in hand, the pinch, the kiss, the nose laugh as the last sound before black
+sfx("iz-flame", C["flame2"], .6, pan=HIM, tag="the small flame"); sfx("iz-cloth", C["holdOut"][0], .5, pan=-.3, tag="his hand held out")
+sfx("iz-gasp", C["handComes"][0] + .1, .5, pan=HIM, tag="the held breath"); sfx("iz-cloth", C["handComes"][0] + .6, .45, pan=.4, tag="a hand comes into the light")
+sfx("iz-handlaid", C["handLaid"], 1.1, pan=0, tag="hand laid in hand"); sfx("iz-flamehiss", C["pinch"], 1.1, pan=0, tag="two nails pinch the flame: hiss")
+sfx("iz-kiss", C["lift"][0] + .4, 1.0, k=1, pan=-.1, tag="he kisses the hand"); sfx("iz-robe", C["leanIn"][0], .6, pan=.4, dur=.9, tag="she leans in")
+sfx("iz-wetbreath", C["leanIn"][0] + .3, .6, k=2, pan=HAG, dur=1.0, tag="held wet breath"); sfx("iz-noselaugh", LN["L26"]["voEnd"] + .08, .9, k=1, pan=HAG, dur=t_black - LN["L26"]["voEnd"] - .12, tag="nose laugh, the last sound before black")
+for ch in ("L", "R"): pass
+SLm = gate(SL, [(t_black, END + 2)], .004); SRm = gate(SRr, [(t_black, END + 2), (t_hush, t_hush + .45)], .004); SLm = gate(SLm, [(t_hush, t_hush + .45)], .004)
+wav(OUT + "/sfx.wav", SLm, SRm)
+json.dump(SC, open(OUT + "/sfx_cues.json", "w"), indent=0); json.dump(MC, open(OUT + "/music_cues.json", "w"))
+for k, v in TR.items(): wav(OUT + "/tracks/%s.wav" % k, np.pad(np.zeros(1, np.float32), (0, 0))) if False else None
+print(f"score: {len(SC)} sound cues, {len(MC)} music cues; missing sound files: {sorted(MISSING) or 'none'}")
