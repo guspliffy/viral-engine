@@ -9,7 +9,7 @@
 //       under / mid / over = svg | (at) => svg   behind his head / over the head, before the quilt / after the quilt. at = his head's at (lashL, lashR, eyeL, mouth, chin ...). x.kid = { ... } goes to kidBody (pose, reachL ...).
 //   minaFrame(...)   the same for Mina.
 //   edgeFrame({ him: { yaw 172 (from behind; 0 = he has turned to us), roll, jaw, y, x }, back 0..1 (coat + head sink back to the right), sack: { x 640, y 1080, k 540, open, string, glows, look, pull, swing, hole ... (O1's sack) } | null,
-//       fist: { at: [x, y] (its contact point), pose "fist" | "brace" (open claw) | "push" ..., ang, elbow [x, y] } | null (his screen-left hand; null = the arm is not there), lantern { x, y, k, lit, out, floor: true (stands, with a shadow) } | null, under, inSack, over })
+//       fist: { at: [x, y] (its contact point), pose "fist" | "brace" (open claw) | "push" ..., ang, elbow [x, y] } | null (his screen-left hand; null = the arm is not there), lantern { x, y, k, lit, out, floor: true (stands, with a shadow) } | null, under, inSack, over, faceFront: true (he faces us: head and jaw before the collar) })
 //       bed edge left, his hump and the back of his skull right, the sack hangs from his back in front of both. under = before him (on the quilt), inSack = between the sack's back and front, over = after everything. Callbacks get at = { room, him, sack }.
 //   Helpers: ease seg go tk ex pulse breath (headers below).
 // Pure functions of t. No random, no clock.
@@ -20,7 +20,7 @@ import * as SR from "./legend-sm-room.mjs";
 import * as PR from "./legend-sm-props.mjs";
 import * as SK from "./legend-sm-sack.mjs";
 import * as NS from "./legend-sm-nest.mjs";
-import { sandHead, sandBody, sandHand, sandStream, shadowOf, POSES } from "./folklore/cast/sandman.mjs";
+import { sandHead, sandBody, sandHand, sandStream, shadowOf, POSES, tube, curve, fillP } from "./folklore/cast/sandman.mjs";
 import { minaHead, emilHead } from "./folklore/cast/sm-heads.mjs";
 import { kidBody, kidArm } from "./folklore/cast/sm-bodies.mjs";
 const { M, E, clamp, lerp, hash, mix } = SM, V = Object.fromEntries(Object.entries(SP.VIEWS).map(([k, v]) => [k, v.people])), D2R = Math.PI / 180;
@@ -74,7 +74,7 @@ export function edgeFrame(s) {
   const B = sandBody(F ? "smEdgeArm" : "smEdge", { x: bx + (him.x ?? 0), y: by + (him.y ?? 0), base: [bx, by], k: 330, t, light: s.light, rim: s.rim ?? "right", sway: s.sway, hemSand: s.hemSand ?? 0, hands: F ? { L: F } : undefined, head: { yaw: 172, sand: 0, ...him, x: undefined, y: undefined, sandTo: 1500 } });
   const S = s.sack === null ? null : SK.sack({ x: 640, y: 1080, k: 540, glows: 2, t, rim: "right", ...s.sack }), at = { room: R.at, him: B.at, sack: S?.at };
   let rope = ""; if (S) { const a = S.at.neck, b = [bx - 60, by + 262], d = `M${SM.n(a[0])} ${SM.n(a[1])}Q${SM.n((a[0] + b[0]) / 2 - 40)} ${SM.n((a[1] + b[1]) / 2 - 30)} ${SM.n(b[0])} ${SM.n(b[1])}`; rope = `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.sackR}" stroke-width="17" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.sackS}" stroke-width="17" stroke-dasharray="5 13"/>`; }
-  return shell(s, R.back + R.mid + R.front + lant(s.lantern, t) + slot(s.under, at) + B.mid + B.back + rope + (S ? S.back + slot(s.inSack, at) + S.front : "") + B.front + R.light + slot(s.over, at));
+  return shell(s, R.back + R.mid + R.front + lant(s.lantern, t) + slot(s.under, at) + (s.faceFront ? B.back + B.mid : B.mid + B.back) + rope + (S ? S.back + slot(s.inSack, at) + S.front : "") + B.front + R.light + slot(s.over, at));
 }
 
 // ---------- loose arms of his that come into a picture from outside: { L | R: { J: [[x, y] shoulder, elbow .., wrist], pose, at, ang, tipsAt } } in px -> { svg, at }
@@ -118,6 +118,10 @@ export function twoFrame(s) {
   return shell(s, R.back + R.mid + slot(s.under, at) + E0.svg + M0.svg + E0.hands + M0.hands + slot(s.mid, at) + R.front + slot(s.over, at) + R.light + slot(s.top, at));
 }
 
+// his open hand from behind, all fingers + thumb apart, turning about the WRIST: { pose, ang, at, tipsAt } for sandBody's hands. open 0..1 how far they spread
+const OPENHAND = (W, ang, k, open = 1) => { const a = ang * D2R, c = Math.cos(a), s = Math.sin(a), T = (x, y) => [W[0] + (x * c - y * s) * k, W[1] + (x * s + y * c) * k], q = lerp(0.45, 1, open); return { pose: "spread", ang, at: W, tipsAt: [T(-0.27 * q, 0.7), T(-0.09 * q, 0.84), T(0.12 * q, 0.82), T(0.33 * q, 0.64)] }; };
+POSES.smConduct = { ...POSES.atWindow, legs: [], arms: { ...POSES.atWindow.arms, R: { ...POSES.atWindow.arms.R, J: [POSES.atWindow.arms.R.J[0], [0.62, -0.2], [1.5, 0.42], [1.22, -0.5]] } } };   // legs: below the sill, out of the picture
+
 // ---------- WINDOW: the nest right outside
 export function windowFrame(s) {
   const { t = 0 } = s, R = SR.room("WINDOW", lampOf(s)), N = NS.nestOnMoon({ t, ...s.nest }), id = SM.uid("wh");
@@ -125,7 +129,7 @@ export function windowFrame(s) {
 }
 
 // ---------- CLOCK
-POSES.smClock = { ...POSES.reachClock, arms: { ...POSES.reachClock.arms, L: { ...POSES.reachClock.arms.L, J: [[-1.2, 1.5], [-1.15, 0.75], [-0.42, -0.2]] } } };   // his other arm comes up from below the picture's left edge
+POSES.smClock = { ...POSES.reachClock, arms: { ...POSES.reachClock.arms, L: { ...POSES.reachClock.arms.L, J: [[-1.2, 1.5], [-1.15, 0.75], [-0.42, -0.2]] }, R: { ...POSES.reachClock.arms.R, J: [[0.2, 2.0], [1.72, -0.42], [1.0, -0.3]] } } };   // his other arm comes up from below the picture's left edge
 export function clockFrame(s) {
   const { t = 0 } = s, R = SR.room("CLOCK", { ...lampOf(s), clockTime: s.clockTime, clockShiver: s.clockShiver, hammer: s.hammer, pend: s.pend });
   return shell(s, R.back + R.mid + slot(s.him, R.at) + R.front + R.light + slot(s.over, R.at));
@@ -172,17 +176,17 @@ const SHOTS = {
   },
   // 4 he is much too loud, his lids give: her hand comes at once
   4(t, x, s, w) {
-    const up = w("L05", "morning?"), hu = go(s, 1.14, 1.42, 0.05), press = seg(s, w("L06", "shut!"), w("L06", "shut!") + 0.12) - 0.4 * seg(s, 4.95, 5.2), e5 = x.talk("L05", t), m6 = x.talk("L06", t), out = seg(s, 1.35, 3.1), f = seg(s, 4.82, 5.12), eyes = w("L06", "Eyes");
-    return twoFrame({ t, z: lerp(1.36, 1.13, out), pz: [lerp(250, 520, out), 1060], dx: lerp(60, 0, out), dy: 40 * out, lamp: { at: [80, 480], a: 0.5, r: 620 }, light: { from: [60, 500], a: 0.25 },
-      emil: { expr: ex(s, [[0, "sleepy"], [0.28, "loud", 0.16], [1.45, "quiet", 0.2]]), talk: e5, yaw: lerp(8, 30, go(s, 0.02, 0.34)), pitch: 5 * press, roll: tk(s, [[0, -4], [0.34, 3]]), lids: tk(s, [[up - 0.1, 1], [up + 0.1, 0.84], [up + 0.36, 0.74], [1.5, 0.74], [1.52, 1]]), look: [0.4, 0], sand: 1, tremble: 0.5 * seg(s, up - 0.35, up - 0.1) },
+    const up = w("L05", "morning?"), hu = go(s, 1.14, 1.42, 0.05), press = seg(s, w("L06", "shut!"), w("L06", "shut!") + 0.12) - 0.4 * seg(s, 4.95, 5.2), e5 = x.talk("L05", t), m6 = x.talk("L06", t), out = seg(s, 1.35, 2.35), inn = seg(s, 2.3, 5.9), eyes = w("L06", "Eyes"), wr = Math.sin((s - 2.35) * Math.PI * 4.2) * seg(s, 2.35, 2.45) * (1 - seg(s, 2.85, 3.05)), tw = pulse(s, 3.12, 0.34) + 0.8 * pulse(s, 4.15, 0.26);
+    return twoFrame({ t, z: lerp(1.36, 1.1, out) + 0.2 * inn, pz: [lerp(250, 470, out), 1060], dx: lerp(60, 0, out) + 34 * inn, dy: 40 * out + 26 * inn, lamp: { at: [80, 480], a: 0.5, r: 620 }, light: { from: [60, 500], a: 0.25 },
+      emil: { expr: tw > 0.02 ? { name: "quiet", ms: -0.05 + 1.5 * tw, mx: 1, mw: 0.6 + 0.25 * tw } : ex(s, [[0, "sleepy"], [0.28, "loud", 0.16], [1.45, "quiet", 0.2]]), talk: e5, yaw: lerp(8, 30, go(s, 0.02, 0.34)) - 13 * wr, pitch: 5 * press, x: 325 - 9 * wr, roll: tk(s, [[0, -4], [0.34, 3]]) + 7 * wr, lids: tk(s, [[up - 0.1, 1], [up + 0.1, 0.84], [up + 0.36, 0.74], [1.5, 0.74], [1.52, 1]]), look: [0.4, 0], sand: 1, tremble: 0.5 * seg(s, up - 0.35, up - 0.1) },
       mina: { expr: ex(s, [[0, "listen"], [1.02, "firm", 0.16], [eyes, { name: "firm", squ: 0.7, kn: 0.035, bi: -0.045 }, 0.18]]), talk: m6, sand: 1, yaw: lerp(-20, -30, go(s, 1.0, 1.25)), roll: -3 * seg(s, 1.0, 1.25) - 2 * press, dpitch: 0, look: [-0.7, 0.2] }, hand: { u: hu, press },
-      top: f > 0.01 ? () => hisArms({ R: { J: [[760, -900], [700, -420], [640, 60]], pose: "spread", at: [560, lerp(20, 690, f)], ang: 6 } }, { k: 560, t, light: { from: [60, 500], a: 0.25 } }).svg : "" });
+      under: () => CRAWL(s) });
   },
   // 5A a tip on every lid, waiting; his head hears the clock. 5B the clock, he comes to it
   5(t, x, s, w) {
     if (x.framing === "A") { const turn = seg(s, 1.68, 2.02);
       return twoFrame({ t, view: "LASHES", z: 1.0, lamp: { at: [120, 760], a: 0.5, r: 560 }, light: { from: [100, 800], a: 0.3 }, emil: { expr: "asleep", sand: 1, yaw: 6, roll: -2 }, mina: { expr: "listen", sand: 1, yaw: -8, roll: 2, tremble: 0.25 + 0.35 * pulse(s, 0.7, 0.5), look: [0, -0.4] }, hand: { u: 1 },
-        under: (at) => { const B = LASHHIM(t, at, turn); return B.back + B.mid; }, top: (at) => LASHHIM(t, at, turn).front }); }
+        under: (at) => { const B = LASHHIM(t, at, turn, s); return B.back + B.mid; }, top: (at) => LASHHIM(t, at, turn, s).front }); }
     const f = t - x.f0, come = go(f, 0.0, 0.34, 0.04);
     return clockFrame({ t, z: lerp(1, 1.03, f / 0.96), pz: [430, 900], clockTime: 9.1667, lamp: { at: [-40, 1700], a: 0.8, r: 620 }, him: () => { const H = sandHead({ x: lerp(-190, 175, come), y: lerp(1300, 1200, come), k: 440, yaw: 128, roll: 8 + 7 * seg(f, 0.5, 0.68), t, sand: 1, sandTo: 2000, light: { from: [-40, 1700], a: 0.5 }, rim: "right", neck: "down" }); return H.back + H.front; } });
   },
@@ -199,7 +203,7 @@ const SHOTS = {
         top: () => L.svg + hisArms({ L: { J: [[p[0] - 420, p[1] - 620], [p[0] - 250, p[1] - 250], [p[0] - 30, p[1] - 130]], pose: "grip", at: [p[0], p[1] + 10], ang: -6, holds: "lantern" } }, { k: 470, t, light: { from: at, a: 0.6 } }).svg }); }
     const f = t - x.f0, up = go(f, 0.16, 0.4, 0.08), sg = seg(f, 0.34, 0.6), lp = [905, 1430];
     return windowFrame({ t, z: lerp(1, 1.05, ease(f / 2.13)), pz: [540, 900], nz: 0.92, ny: -165, lamp: { at: lp, a: 1, r: 1000 }, nest: { ...(sg > 0.02 ? { song: sg } : { beaks: [0.02, 0.02, 0.02] }), light: { from: [560, 1500], a: 0.75 } },
-      over: () => { const beat = 22 * Math.sin(f * 7.6) * sg, B = sandBody("atWindow", { x: 178, y: 1450, k: 350, t, light: { from: [905, 1400], a: 0.75 }, rim: "right", sway: 0.3 * pulse(f, 0.18, 0.5), hands: { R: { pose: "finger", at: [lerp(700, 566, up) + 0.5 * beat, lerp(1640, 1090, up) + beat], ang: lerp(120, 178, up) } }, head: { roll: 6 * Math.sin(f * 3.8) * sg, sand: 1, sandTo: 1980 }, sack: false }); return PR.lantern({ x: 905, y: 1330, k: 250, t }).svg + B.back + B.mid + B.front; } });
+      over: () => { const beat = Math.sin(f * 7.6) * sg, W = [lerp(600, 604, up), lerp(1410, 1270, up) + 10 * beat], B = sandBody("smConduct", { x: 178, y: 1450, k: 350, t, light: { from: [905, 1400], a: 0.75 }, rim: "right", sway: 0.3 * pulse(f, 0.18, 0.5), hands: { R: OPENHAND(W, lerp(146, 176, up) + 11 * beat, 392, lerp(0.35, 1, up)) }, head: { roll: 6 * Math.sin(f * 3.8) * sg, sand: 1, sandTo: 1980 }, sack: false }); return PR.lantern({ x: 905, y: 1330, k: 250, t }).svg + B.back + B.mid + B.front; } });
   },
   // 8 his patchwork sleeve wipes the sand off her lids; the other hand catches what falls from him
   8(t, x, s) {
@@ -212,15 +216,15 @@ const SHOTS = {
   9(t, x, s) {
     const go1 = x.strokes[0] - x.t0, h = lerp(9.1667, 7, ease(clamp((s - 0.16) / 0.9))), let1 = seg(s, go1 - 0.12, go1), off = go(s, go1 - 0.02, go1 + 0.3, 0.05), moon = seg(s, x.d - 0.75, x.d - 0.25), LT = { from: [130, 1620], a: 0.75 }, hold = 1 - let1;
     return clockFrame({ t, z: lerp(1, 1.05, ease(s / x.d)), pz: [430, 900], dx: 72, clockTime: h, clockShiver: Math.max(x.ring, 0.35 * pulse(s, 0.1, 1.0)), hammer: hold, shake: 5 * x.ring, moon, lamp: { at: [130, 1600], a: 1, r: 880 },
-      him: (at) => { const B = sandBody("smClock", { x: 185, y: 1290, k: 400, t, light: LT, rim: "right", sack: false, head: { yaw: 24, jaw: 0.14 + 0.1 * off, sand: 0, roll: lerp(6, 14, off) }, hands: { R: { pose: "push", at: [at.hourTip[0] + 60 * off, at.hourTip[1] + 190 * off], ang: 178 }, L: { pose: "push", at: [at.hammer[0] - 30 * off, at.hammer[1] - 60 * off], ang: 170 } } }); return B.back + B.mid + B.front; } });
+      him: (at) => { const B = sandBody("smClock", { x: 185, y: 1290, k: 400, t, light: LT, rim: "right", sack: false, head: { yaw: 24, jaw: 0.14 + 0.1 * off, sand: 0, roll: lerp(6, 14, off) }, hands: { R: { pose: s < go1 ? "push" : "spread", at: [at.hourTip[0] + 90 * off, at.hourTip[1] + 96 * off], ang: 148 - 8 * off }, L: { pose: s < go1 ? "push" : "spread", at: [at.hammer[0] - 104 * off, at.hammer[1] + 16 * off], ang: 170 - 6 * off } } }); return B.back + B.mid + B.front; } });
   },
   // 10 she counts, happy; one grain falls: she felt it
   10(t, x, s, w) {
     const g0 = 2.32, hit = 2.5, th = seg(s, 3.18, 3.42), aw = seg(s, 3.72, 4.05), n = x.strokes.filter((q) => q < x.t1).map((q) => q - x.t0), mouth = Math.max(x.talk("L10", t), ...n.filter((q) => q > 0 && q < 1.4).map((q) => 0.55 * pulse(s, q + 0.02, 0.3))), still = s > hit + 0.1 && s < 3.15 ? 0 : 1, LT = { from: [-60, 1040], a: 0.8 }, nod = n.reduce((a, q) => a + (q < 2.3 ? pulse(s, q + 0.02, 0.3) : 0), 0);
-    return minaFrame({ t, z: lerp(1, 1.06, ease(s / 4.4)), pz: [560, 1040], shake: 2.5 * x.ring, lamp: { at: [-60, 1040], a: 1, r: 980 }, light: LT, sand: 0, dpitch: 0, roll: 3 * Math.sin(s * 2.2) * (s < hit ? 1 : 1 - seg(s, hit, hit + 0.12)), pitch: 3 * nod, talk: mouth, kid: { breath: still },
-      expr: ex(s, [[0, "count"], [hit + 0.04, "felt", 0.14], [hit + 0.4, { name: "felt", ms: -0.2, bi: 0.062, kn: 0.012, bl: 0.4 }, 0.3], [3.85, { name: "calm", ms: 0.5, bi: 0.02 }, 0.3]]), look: tk(s, [[hit + 0.12, [0, 0]], [hit + 0.22, [0.9, 0.35]], [2.95, [0.9, 0.35]], [3.05, [0.2, -0.7]], [3.7, [0.2, -0.7]], [3.8, [0, 0]]]), tremble: 0.15 * seg(s, hit, hit + 0.1),
-      top: (at) => { const c = [at.eyeR[0] + 34, at.eyeR[1] + 92], q = s < hit ? [c[0] - 6, lerp(-40, c[1], ((s - g0) / (hit - g0)) ** 1.5)] : c, gr = s > g0 && s < 3.62 ? GRAIN(q[0], q[1], s < hit ? 34 : 0) : "";
-        return gr + (th > 0 ? hisArms({ R: { J: [[1500, -300], [1280, 330], [1000, 640]], pose: "finger", at: [c[0] + 520 * (1 - th) + 560 * aw + 2, c[1] - 420 * (1 - th) - 440 * aw + 6 - 5 * pulse(s, 3.44, 0.2)], ang: 42 } }, { k: 560, t, light: LT }).svg : ""); } });
+    return minaFrame({ t, z: lerp(1, 1.2, clamp(s / 4.4) ** 1.25), pz: [600, 1100], shake: 2.5 * x.ring, lamp: { at: [-60, 1040], a: 1, r: 980 }, light: LT, sand: 0, dpitch: 0, roll: 3 * Math.sin(s * 2.2) * (s < hit ? 1 : 1 - seg(s, hit, hit + 0.12)), pitch: 3 * nod, talk: mouth, kid: { breath: still },
+      expr: ex(s, [[0, "count"], [hit + 0.03, { name: "count", bi: 0.055, bo: 0.03, ba: 0.02, sm: 0.3 }, 0.1], [hit + 0.13, { name: "felt", ms: -0.45, bi: 0.075, kn: 0.02, bl: 0.4, mo: 0 }, 0.6], [3.85, { name: "calm", ms: 0.5, bi: 0.02 }, 0.3]]), look: tk(s, [[hit + 0.12, [0, 0]], [hit + 0.22, [0.9, 0.35]], [2.95, [0.9, 0.35]], [3.05, [0.2, -0.7]], [3.7, [0.2, -0.7]], [3.8, [0, 0]]]), tremble: 0.15 * seg(s, hit, hit + 0.1),
+      top: (at) => { const c = [at.eyeR[0] + 34, at.eyeR[1] + 92], q = s < hit ? [c[0] - 6, lerp(-40, c[1], ((s - g0) / (hit - g0)) ** 1.5)] : [c[0] - 6 * (1 - seg(s, hit, hit + 0.2)), c[1] - 46 * pulse(s, hit, 0.17) - 14 * pulse(s, hit + 0.17, 0.1)], gr = s > g0 && s < 3.62 ? `<circle cx="${SM.n(q[0])}" cy="${SM.n(q[1])}" r="${SM.n(40 + 34 * pulse(s, hit - 0.02, 0.3))}" fill="${E.sandL}" opacity=".45"/>` + GRAIN(q[0], q[1], s < hit ? 46 : 0, 2.7, mix(E.sand, E.sandL, 0.4)) : "";
+        return gr + (th > 0 ? hisArms({ R: { J: [[1420, -420], [1150, 190], [920, 700]], pose: "tip", at: [c[0] + 420 * (1 - th) + 460 * aw + 2, c[1] - 620 * (1 - th) - 640 * aw + 6 - 5 * pulse(s, 3.44, 0.2)], ang: 30 } }, { k: 690, t, light: LT }).svg : ""); } });
   },
   // 11 "Seven!": the hand goes away from his eyes
   11(t, x, s, w) {
@@ -228,7 +232,7 @@ const SHOTS = {
     return twoFrame({ t, z: lerp(1.0, 1.06, ease(s / 1.9)), pz: [420, 1020], shake: 2.5 * x.ring, lamp: { at: [-40, 760], a: 1, r: 1000 }, light: LT, hand: null, mina: { expr: ex(s, [[0, "count"], [a - 0.02, "glad", 0.16]]), talk: x.talk("L11", t), yaw: lerp(-22, -12, go(s, a, a + 0.3)), dpitch: -5 * go(s, a, a + 0.3), droll: 4 * go(s, a, a + 0.3), sand: 0 },
       emil: { expr: ex(s, [[0, "asleep"], [0.8, { name: "sleepy", ms: 0.5, bi: 0.04 }, 0.4]]), yaw: 10, roll: 2, lids: tk(s, [[1.4, 1], [1.5, 0.88], [1.58, 0.97], [1.7, 0.84], [1.78, 0.93], [1.9, 0.78]]), tremble: seg(s, 1.0, 1.3), sand: 0 },
       mid: (at) => { const c = midEyes(at.emil), S = 0.56 * 430 * 1.12, on = [c[0] + 0.5 * S, c[1] + 4 + 0.1 * S], q = clamp(up, 0, 1.2), wr = [lerp(on[0], 556, q) - 34 * Math.sin(Math.PI * clamp(q)), lerp(on[1], 838, q) + 4 * Math.sin(t * 2.6) * q], A = kidArm({ who: "mina", k: 430, from: [719, 1571], elbow: [lerp(668, 596, q), lerp(1442, 1240, q)], to: wr, pose: "cover", blend: ["feel", clamp(q * 1.4)], ang: lerp(186, 262, q), side: -1, size: 1.12, wiggle: 0.25 * q, t, owner: "mina.L", fore: 0.7 }); return A.under + A.over; },
-      top: () => (sh > 0.01 ? HEADSHADOW(lerp(330, 440, sh), lerp(-60, 610, sh), 700, 0.5) : "") });
+      under: () => (sh > 0.01 ? HEADSHADOW(lerp(200, 330, sh), lerp(-200, 470, sh), 620, 0.74) : "") });
   },
   // 12A his eyes open, happy: he looks right into him. 12B him
   12(t, x, s, w) {
@@ -267,13 +271,26 @@ const SHOTS = {
       arms: ({ mina }) => { const l = mina.lashL, r = mina.lashR, d = 3 * pulse(s, 1.0, 0.7); return { R: { J: [[1300, -420], [1330, 260], [1010, 420]], pose: "spread", ang: 28, at: l, tipsAt: [[l[0], l[1] + d], [r[0], r[1] + d], [r[0] + 96, r[1] - 60], [r[0] + 128, r[1] - 150]] } }; } });
   },
 };
-const GRAIN = (x, y, tail = 0, z = 1.9) => `<g transform="translate(${SM.n(x * (1 - z))} ${SM.n(y * (1 - z))}) scale(${z})">${tail ? `<path d="M${SM.n(x)} ${SM.n(y - tail)}V${SM.n(y)}" stroke="${E.sandL}" stroke-width="7" stroke-linecap="round" opacity=".55"/>` : ""}<path d="M${SM.n(x - 9)} ${SM.n(y + 2)}L${SM.n(x - 3)} ${SM.n(y - 10)}L${SM.n(x + 8)} ${SM.n(y - 6)}L${SM.n(x + 10)} ${SM.n(y + 6)}L${SM.n(x - 1)} ${SM.n(y + 11)}Z" fill="${E.sand}" stroke="${E.ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M${SM.n(x - 3)} ${SM.n(y - 4)}h5" stroke="${E.sandL}" stroke-width="4" stroke-linecap="round"/></g>`;
-// the shadow of his head and shoulders, one flat shape, multiplied: (x, y) = middle of the head, k = its height
-const HEADSHADOW = (x, y, k, a) => { const p = (u, v) => `${SM.n(x + u * k)} ${SM.n(y + v * k)}`; return `<path d="M-160 -160H1240V${SM.n(y - 0.42 * k)}L${p(0.95, -0.5)}L${p(0.82, -0.36)}L${p(0.66, -0.54)}L${p(0.5, -0.44)}L${p(0.4, -0.62)}Q${p(0.16, -0.66)} ${p(0.1, -0.5)}C${p(0.3, -0.46)} ${p(0.37, -0.26)} ${p(0.33, -0.06)}Q${p(0.45, -0.08)} ${p(0.4, 0.07)}Q${p(0.34, 0.12)} ${p(0.29, 0.08)}C${p(0.24, 0.28)} ${p(0.12, 0.55)} ${p(0, 0.56)}C${p(-0.12, 0.55)} ${p(-0.24, 0.28)} ${p(-0.29, 0.08)}Q${p(-0.34, 0.12)} ${p(-0.4, 0.07)}Q${p(-0.45, -0.08)} ${p(-0.33, -0.06)}C${p(-0.37, -0.26)} ${p(-0.3, -0.46)} ${p(-0.1, -0.5)}Q${p(-0.16, -0.66)} ${p(-0.4, -0.62)}L${p(-0.52, -0.46)}L${p(-0.68, -0.56)}L${p(-0.8, -0.34)}L-160 ${SM.n(y - 0.5 * k)}Z" fill="${mix(M.wallD, M.dark, 0.3)}" opacity="${SM.n(a)}" style="mix-blend-mode:multiply"/>`; };
+const GRAIN = (x, y, tail = 0, z = 1.9, col = E.sand) => `<g transform="translate(${SM.n(x * (1 - z))} ${SM.n(y * (1 - z))}) scale(${z})">${tail ? `<path d="M${SM.n(x)} ${SM.n(y - tail)}V${SM.n(y)}" stroke="${E.sandL}" stroke-width="7" stroke-linecap="round" opacity=".55"/>` : ""}<path d="M${SM.n(x - 9)} ${SM.n(y + 2)}L${SM.n(x - 3)} ${SM.n(y - 10)}L${SM.n(x + 8)} ${SM.n(y - 6)}L${SM.n(x + 10)} ${SM.n(y + 6)}L${SM.n(x - 1)} ${SM.n(y + 11)}Z" fill="${col}" stroke="${E.ink}" stroke-width="${z > 2 ? 1.7 : 2.4}" stroke-linejoin="round"/><path d="M${SM.n(x - 3)} ${SM.n(y - 4)}h5" stroke="${E.sandL}" stroke-width="4" stroke-linecap="round"/></g>`;
+// the shadow of his head on the wall, multiplied: the torn coat edge over it, the light shines through his empty eye holes (the skull is broken open behind): (x, y) = middle of the head, k = its height
+const HEADSHADOW = (x, y, k, a) => { const p = (u, v) => `${SM.n(x + u * k)} ${SM.n(y + v * k)}`, hole = (u, v, rx, ry) => `M${p(u - rx, v)}C${p(u - rx, v - ry * 1.3)} ${p(u + rx, v - ry * 1.3)} ${p(u + rx, v)}C${p(u + rx, v + ry * 1.3)} ${p(u - rx, v + ry * 1.3)} ${p(u - rx, v)}Z`, col = mix(M.wallD, M.dark, 0.45);
+  const teeth = Array.from({ length: 5 }, (_, i) => `L${p(-0.05 + 0.025 * i, 0.215 + (i % 2 ? 0.03 : 0))}`).join("");
+  const skull = `M${p(-0.1, -0.5)}C${p(-0.3, -0.48)} ${p(-0.39, -0.28)} ${p(-0.35, -0.06)}C${p(-0.33, 0.04)} ${p(-0.27, 0.08)} ${p(-0.25, 0.16)}C${p(-0.22, 0.3)} ${p(-0.15, 0.55)} ${p(0, 0.57)}C${p(0.15, 0.55)} ${p(0.22, 0.3)} ${p(0.25, 0.16)}C${p(0.27, 0.08)} ${p(0.33, 0.04)} ${p(0.35, -0.06)}C${p(0.39, -0.28)} ${p(0.3, -0.48)} ${p(0.1, -0.5)}Z`;
+  const coat = `M-260 -400H1340V${SM.n(y - 0.5 * k)}L${p(1.12, -0.3)}L${p(0.98, -0.44)}L${p(0.86, -0.12)}L${p(0.74, -0.42)}L${p(0.62, -0.2)}L${p(0.5, -0.5)}L${p(0.4, -0.36)}L${p(0.27, -0.6)}Q${p(0, -0.72)} ${p(-0.27, -0.6)}L${p(-0.38, -0.34)}L${p(-0.5, -0.5)}L${p(-0.64, -0.14)}L${p(-0.78, -0.42)}L${p(-0.92, -0.22)}L-260 ${SM.n(y - 0.5 * k)}Z`, neck = `M${p(-0.11, -0.75)}H${SM.n(x + 0.11 * k)}L${p(0.1, -0.4)}H${SM.n(x - 0.1 * k)}Z`;
+  const id = SM.uid("hs"); return `<mask id="${id}"><g fill="#fff"><path d="${coat}"/><path d="${neck}"/><path d="${skull}"/></g><path d="${hole(-0.155, -0.08, 0.095, 0.1)}${hole(0.155, -0.08, 0.095, 0.1)}M${p(0, 0.05)}L${p(0.035, 0.13)}L${p(-0.035, 0.13)}Z" fill="#000"/><path d="M${p(-0.075, 0.23)}${teeth}L${p(0.075, 0.23)}C${p(0.1, 0.34)} ${p(0.06, 0.47)} ${p(0, 0.47)}C${p(-0.06, 0.47)} ${p(-0.1, 0.34)} ${p(-0.075, 0.23)}Z" fill="#000"/></mask><rect x="-160" y="-160" width="1400" height="1500" fill="${col}" opacity="${SM.n(a)}" mask="url(#${id})" style="mix-blend-mode:multiply"/>`; };
 // two more eyes roll to the cloth from inside and look out: brown, side by side, larger than the old ones
 const NEWGLOWS = ([x, y, k], u, t, f) => [0, 1].map((i) => { const q = ease(clamp(u * 1.25 - 0.25 * i)); return SK.marble({ x: x + (-0.05 + 0.215 * i) * k - 40 * (1 - q), y: y + 0.02 * k + 60 * (1 - q), r: 50 * q, col: "brown", fleck: true, look: [lerp(-2, 0, q), lerp(1.2, -0.1, q) ], roll: -120 * (1 - q), glow: 1, t, seed: 3 + i, wide: 1 }); }).join("");
-const LASHHIM = (t, at, turn) => { const E1 = at.emil, M1 = at.mina, hb = M1.body.handL?.palm ?? midEyes(E1), a = [hb[0] - 34, hb[1] - 12], b = [hb[0] + 40, hb[1] - 6], l = M1.lashL, r = M1.lashR;
-  return sandBody("above", { x: 540, y: 640, k: 300, t, light: { from: [100, 800], a: 0.4 }, rim: "right", sack: false, handK: 1.2, hands: { L: { pose: "spread", ang: 0, at: [a[0], a[1]], tipsAt: [[b[0] + 6, b[1] + 4], a, [a[0] - 74, a[1] + 14], [a[0] - 120, a[1] - 50]] }, R: { pose: "spread", ang: 0, at: l, tipsAt: [l, r, [r[0] + 70, r[1] - 44], [r[0] + 104, r[1] - 104]] } }, head: { yaw: 74 * turn, roll: 6 * turn, jaw: 0.08, sandTo: 1050 } }); };
+// 4: his finger tips come over the headboard's edge from behind, one after another: far left, far right
+const CRAWL = (s) => { const edge = (x) => 400 + 72 * Math.min(1, (Math.abs(x - 540) / 480) ** 1.7); let o = "";   // the arch of R.TWO
+  for (const [i, x, dx, L, at] of [[0, 58, -26, 130, 3.72], [1, 112, -10, 182, 3.6], [2, 168, 6, 190, 3.46], [3, 222, 26, 150, 3.33], [4, 850, -26, 150, 4.02], [5, 906, -8, 190, 4.15], [6, 962, 8, 182, 4.27], [7, 1014, 24, 130, 4.4]]) {
+    const up = seg(s, at, at + 0.1), u = go(s, at + 0.08, at + 0.26, 0.08), tap = 9 * pulse(s, at + 0.75 + 0.03 * i, 0.12); if (up <= 0) continue; const y = edge(x), top = y - 34 * up, end = lerp(top + 30, y + L - tap, u), m = (top + end) / 2, bow = Math.sign(dx) * 5;
+    const T = tube(curve([[x, top], [x + bow + dx * 0.3, lerp(top, end, 0.4)], [x + dx, end]], 12), (q) => 40 * (1 - 0.46 * q + 0.2 * Math.exp(-(((q - 0.4) / 0.09) ** 2)))), id = SM.uid("cr");
+    const f = `<path d="${T.d(0, 1)}" fill="${E.ink}" stroke="${E.ink}" stroke-width="15" stroke-linejoin="round"/>` + fillP(T.d(0, 1), M.bone) + fillP(T.sliver(0.25, 1, 0, 1), M.boneS) + fillP(T.d(0.5, 1), mix(M.bone, M.soot, 0.55)) + fillP(T.d(0.68, 1), M.soot);
+    o += u <= 0.01 ? `<clipPath id="${id}"><rect x="${SM.n(x - 60)}" y="${SM.n(y - 120)}" width="120" height="118"/></clipPath><g clip-path="url(#${id})">${f}</g>` : `<ellipse cx="${SM.n(x + dx + 8)}" cy="${SM.n(m + 26)}" rx="30" ry="${SM.n((end - y) / 2 + 12)}" fill="${E.ink}" opacity=".28"/>` + f; }
+  return o; };
+// tp: each finger lifts once and taps, 3 frames: he waits
+const LASHHIM = (t, at, turn, s = 0) => { const tp = (i) => -24 * pulse(s, 0.3 + 0.155 * i, 0.12); const E1 = at.emil, M1 = at.mina, hb = M1.body.handL?.palm ?? midEyes(E1), a = [hb[0] - 34, hb[1] - 12], b = [hb[0] + 40, hb[1] - 6], l = M1.lashL, r = M1.lashR;
+  return sandBody("above", { x: 540, y: 640, k: 300, t, light: { from: [100, 800], a: 0.4 }, rim: "right", sack: false, handK: 1.2, hands: { L: { pose: "spread", ang: 0, at: [a[0], a[1]], tipsAt: [[b[0] + 6, b[1] + 4 + tp(3)], [a[0], a[1] + tp(2)], [a[0] - 74, a[1] + 14 + tp(1)], [a[0] - 120, a[1] - 50 + tp(0)]] }, R: { pose: "spread", ang: 0, at: l, tipsAt: [[l[0], l[1] + tp(4)], [r[0], r[1] + tp(5)], [r[0] + 70, r[1] - 44 + tp(6)], [r[0] + 104, r[1] - 104 + tp(7)]] } }, head: { yaw: 74 * turn, roll: 6 * turn, jaw: 0.08, sandTo: 1050 } }); };
 
 export const HAS = Object.keys(SHOTS).map(Number);
 export function draw(shot, t, x) { const w = (id, n) => x.word(id, n) - x.t0; return SHOTS[shot](t, x, x.s, w); }

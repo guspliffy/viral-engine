@@ -87,7 +87,7 @@ export function marble(o = {}) {
   s += cd + `<g ${cu}>`;
   s += circ(x - r * 0.16, y - r * 0.2, r * 1.02, mix(G1, M.glassL, 0.12));
   s += `<path fill-rule="evenodd" fill="${G2}" opacity=".75" d="M${r1(x - 2 * r)} ${r1(y - 2 * r)}h${r1(4 * r)}v${r1(4 * r)}h${r1(-4 * r)}ZM${r1(x - 1.12 * r)} ${r1(y - r * 0.16)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0Z"/>`;
-  if (big) s += ornament(P, r, E.sand, seed);
+  if (big) s += ornament(P, r, E.sand, seed, o.orn);
   // the almond
   const wu = 1.12, up = lerp(0.42, 0.86, wide), lo = lerp(0.4, 0.72, wide), cen = P(0, 0), N = r > 250 ? 24 : big ? 13 : midd ? 10 : 8, al = [];
   const edge = (u, h) => h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / wu, 2.1)), 0.72);
@@ -140,11 +140,11 @@ function onBall(P, x, y, r) {
   return out;
 }
 // a faint painted spray low on the glass, only on the big ones; it lies on the ball and turns with it
-function ornament(P, r, col, seed) {
+function ornament(P, r, col, seed, op = 0.42) {   // op: marble({ orn }), how strong the painted leaves stand on the glass
   let s = ""; const leaf = (u, v, an, l) => { const c = Math.cos(an), q = Math.sin(an), w = l * 0.3, p = [[0, 0], [l * 0.5, -w], [l, 0], [l * 0.5, w]].map(([a, b]) => P(u + a * c - b * q, v + a * q + b * c)); return p.every((z) => z[3] > 0.05) ? path(p) : ""; };
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const u = sd * (0.34 + i * 0.24), v = 1.16 - i * 0.07; s += leaf(u, v, sd > 0 ? -0.95 : -2.19, 0.25) + (i < 3 ? leaf(u + sd * 0.06, v + 0.03, sd > 0 ? 0.35 : 2.79, 0.17) : ""); }
   for (let i = 0; i < 6; i++) s += leaf(0, 1.1, i / 6 * TAU + 0.5, 0.18);
-  return s ? fill(s, col, 0.42) : "";
+  return s ? (op > 0.6 ? `<path d="${s}" fill="none" stroke="${E.ink}" stroke-width="${r1(r * 0.035)}" stroke-linejoin="round" opacity=".45"/>` : "") + fill(s, op > 0.6 ? mix(col, E.sandL, 0.35) : col, op) : "";
 }
 // 13: an eye flies out of the dark: a brown light with a short tail. from, to [x, y], u 0..1; bow = how far the way bends (px); r = 26
 export function flyLight({ from = [330, 1000], to = [760, 1100], u = 0.5, bow = -160, r = 26, col = "brown", t = 0, seed = 1, fleck = true } = {}) {
@@ -333,7 +333,7 @@ export function lookUp(o = {}) {
   w += "</g>" + line(jd, E.ink, 11) + line(jd, E.moonRim, 5);
   let th = ""; for (let i = 0; i < 30; i++) { const p = J[Math.floor(hash(i * 3 + 1) * J.length)], a = Math.atan2(C0[1] - p[1], C0[0] - p[0]) + jit(i, 0.9), l = 24 + 60 * hash(i * 7); th += `M${r1(p[0])} ${r1(p[1])}q${r1(Math.cos(a) * l * 0.5)} ${r1((Math.sin(a) * l * 0.5 + 8) * op)} ${r1(Math.cos(a + 0.3) * l)} ${r1((Math.sin(a + 0.3) * l + 14 + Math.sin(t * 2 + i) * 4) * op)}`; } w += line(th, E.ink, 8) + line(th, E.moonRim, 3.5);
   // --- the marbles along the lower edge, folds between them
-  const look = o.look ?? (hand ? [hand.x, hand.y + hand.k * 0.36] : [540, 300]), m = (i0, i1) => LOW.slice(i0, i1).map(([a, b, q, cc], j) => { const i = i0 + j, x = a * 1.598, y = b * 1.598 + 20, k = clinkers * Math.max(0, Math.sin(t * 13 + i * 2.1)) ** 3; return marble({ x: x + jit(i, 9) * k, y: y - k * 16, r: q * 1.598, col: COLS[cc], look: toLook(x, y, q, [look[0] + jit(i, 50), look[1] + jit(i + 3, 50)], 0.86), roll: jit(i * 5, 14) + k * jit(i + 2, 14), wide: 0.5 + 0.4 * hash(i * 3), glow: 0.5, t, seed: 40 + i }); }).join("");
+  const look = o.look ?? (hand ? [hand.x, hand.y + hand.k * 0.36] : [540, 300]), m = (i0, i1) => LOW.slice(i0, i1).map(([a, b, q, cc], j) => { const i = i0 + j, x = a * 1.598, y = b * 1.598 + 20, k = clinkers * Math.max(0, Math.sin(t * 13 + i * 2.1)) ** 3; return marble({ x: x + jit(i, 9) * k, y: y - k * 16, r: q * 1.598, col: COLS[cc], look: toLook(x, y, q, [look[0] + jit(i, 50), look[1] + jit(i + 3, 50)], 0.86), roll: jit(i * 5, 14) + k * jit(i + 2, 14), wide: 0.5 + 0.4 * hash(i * 3), glow: 0.5, t, seed: 40 + i, orn: i >= 18 ? 0.92 : undefined }); }).join("");
   const B = (P) => P.map(([a, b]) => [a * 1.598, b * 1.598 + 20]);
   let f = fold(B([[-80, 700], [20, 700], [110, 742], [230, 772], [330, 790], [420, 742], [520, 700], [620, 672], [760, 640]]), { col: mix(M.sackS, M.sackD, 0.4), shade: M.sackD, h: 70, lw: 5, seed: 11 }) + m(0, 4)
     + fold(B([[-80, 770], [60, 800], [170, 830], [270, 842], [380, 812], [470, 762], [560, 800], [660, 744], [760, 730]]), { col: M.sackS, shade: M.sackD, h: 80, lw: 6, seed: 12, deco: "dots" }) + m(4, 13)
