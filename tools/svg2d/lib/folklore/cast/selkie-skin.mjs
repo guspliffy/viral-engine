@@ -18,6 +18,7 @@
 // skinHide(kind, st) -> { back, front, at }      back = the hide, front = the head and what lies over it. clipY = the lower edge of the gap (nothing is drawn above it), or clip = a path
 //   "hang"  st = { top: [[x, y], [x, y]] (where hands or the gap hold it), face: { x, y, k, yaw, roll, .. }, swing, turn (deg), lag, hind 0 | 1 | 2 (hind flippers), t }. Default = FRAME 0 (SP.VIEWS.BED). Slip out: move face.y down from the gap and pass clipY
 //   "pour"  st = { u 0..1, body: her outline as a closed list of points, gap [x, y, w], breath 0..1, face: {..} | null, k, t }      order: back, THE GIRL, front. at.hemY = the hem
+//     pour also: arms false | "near" (which flippers are drawn), armU, armV = where the near one hangs (18a: two calls, the wide one gives the back, a narrow one the front with the head)
 //   "drag"  st = { from (the hand that pulls), over (the rim), to, u (each pull adds), k, t, face? }        "flap"  st = { x, y (gap edge), k, drop, swing, t }: at.dropAt
 //
 // selkieBody(pose, st) -> { back, front, hands, at }      st = { t, jaw, face: { eyes, blink, look, .. }, mom, breath?, headAt? { x, y, roll, yaw }, + }
