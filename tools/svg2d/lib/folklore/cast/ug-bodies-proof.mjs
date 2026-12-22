@@ -32,7 +32,7 @@ export function cell(id, t, o = {}) {
 }
 // ---------- a board for the gates
 export const TIMELINE = CELLS.map(([id], i) => ({ id, at: i * 2, t0: i * 2, t1: i * 2 + 2, start: i * 2, end: i * 2 + 2, dur: 2, scene: id })), DURATION = CELLS.length * 2;
-export function draw(t) { UG.resetIds(); const i = Math.min(CELLS.length - 1, Math.floor(t / 2)); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${UG.defs()}${cell(CELLS[i][0], t - i * 2).svg}</svg>`; }
+export function draw(t) { UG.resetIds(); const i = Math.min(CELLS.length - 1, Math.floor(t / 2)); const c = cell(CELLS[i][0], t - i * 2).svg; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${UG.defs()}${c}</svg>`; }
 // ---------- sheets
 const BG = { tender: "#1d4a66", cold: "#17405a", lamp: "#6a4a72", bed: "#46315c", lantern: "#4d2a45" };
 const frame = (x, y, w, h, vb, svg, label = "", bg = "#23507a") => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${bg}"/>${svg}</svg><text x="${x + 5}" y="${y + 16}" font-family="sans-serif" font-size="14" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${label}</text>`;

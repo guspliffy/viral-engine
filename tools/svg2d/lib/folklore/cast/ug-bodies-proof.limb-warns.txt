@@ -4,7 +4,6 @@ intended T22 HAND_POP tom.near  claps his hand on his mouth in 0.35 s (spec shot
 intended N13 ARM_POP nell.near  one quick wipe with the wrist (spec shot 13)
 intended N13 HAND_POP nell.near  one quick wipe with the wrist (spec shot 13)
 intended N13 HAND_IN_FACE nell.near  the wrist wipes her own eye
-intended N26 HAND_POP nell.near  hand flies to her mouth, +0.2 s in the spec
 intended T15 HAND_IN_FACE tom.near  he wipes his own dry eyes
 intended T18 ARM_RATIO tom.near  the propping upper arm points away from us, so it is short
 intended N26 ARM_POP nell.near  hand flies to her mouth, +0.2 s in the spec

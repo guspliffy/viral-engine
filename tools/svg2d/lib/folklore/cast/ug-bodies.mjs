@@ -142,7 +142,7 @@ const collar = (R, L, line) => form(R, L, mix(M.shirt, "#ffffff", 0.12), M.shirt
 function pack(R, o) {      // o: back, body, after (over the near arm), near, far, post / pre (hands layer), farBack: arm behind the torso, at
   const n = o.near ?? { arm: "", under: "", over: "" }, f = o.far ?? { arm: "", under: "", over: "" }, L = R.who === "tom" ? (o.nearIs ?? "R") : (o.nearIs ?? "L");
   const at = { ...o.at, near: n.at, far: f.at, handR: L === "R" ? n.at : f.at, handL: L === "R" ? f.at : n.at, nearElbow: n.elbow, farElbow: f.elbow, miss: { near: n.miss ?? 0, far: f.miss ?? 0 } };
-  return { back: (o.back ?? "") + (o.farBack && !f.top ? f.arm : ""), front: o.body + (o.farBack || f.top ? "" : f.arm) + (n.top ? "" : n.arm) + (o.after ?? ""), handsUnder: (o.farUnder ? f.arm + f.under + f.over : f.under) + n.under, hands: (o.pre ?? "") + (o.farUnder ? "" : (f.top ? f.arm : "") + f.over) + (n.top ? n.arm : "") + n.over + (o.post ?? ""), at };
+  return { back: (o.back ?? "") + (o.farBack && !f.top ? f.arm : ""), front: o.body + (o.farBack || o.farUnder || f.top ? "" : f.arm) + (n.top ? "" : n.arm) + (o.after ?? ""), handsUnder: (o.farUnder ? f.arm + f.under + f.over : f.under) + n.under, hands: (o.pre ?? "") + (o.farUnder ? "" : (f.top ? f.arm : "") + f.over) + (n.top ? n.arm : "") + n.over + (o.post ?? ""), at };
 }
 export function tomBody(pose, st) { if (!TOM[pose]) throw new Error(`ug-bodies: tom has no pose "${pose}" (have ${TOM_POSES.join(", ")})`); return TOM[pose]({ k: 300, x: 540, y: 700, ...st }); }
 export function nellBody(pose, st) { if (!NELL[pose]) throw new Error(`ug-bodies: nell has no pose "${pose}" (have ${NELL_POSES.join(", ")})`); return NELL[pose]({ k: 250, x: 540, y: 900, ...st }); }
@@ -242,7 +242,7 @@ T_("gate", (st) => {
 });
 T_("lean", (st) => {
   const R = rig({ breath: 2.5, ...st }, [chestW(-4, 125, 85, { breath: 2.5, ...st }), rotW(-6, 290, 220, (st.lean ?? 0) - 1)]);
-  const near = armOf(R, "near", { S: [-56, 116], to: [-104, 336], pose: "rest", ang: 100, side: -1, bend: 1, band: true, touch: { id: "door", at: [0, 0] } }, st.near), far = armOf(R, "far", { S: [44, 110], to: [86, 330], pose: "rest", ang: 80, side: 1, bend: -1, touch: { id: "door", at: [0, 0] } }, st.far);
+  const near = armOf(R, "near", { S: [-56, 116], to: [-104, 328], pose: "rest", ang: 100, side: -1, bend: 1, taut: 1.03, band: true, touch: { id: "door", at: [0, 0] } }, st.near), far = armOf(R, "far", { S: [44, 110], to: [86, 320], pose: "rest", ang: 80, side: 1, bend: -1, taut: 1.03, touch: { id: "door", at: [0, 0] } }, st.far);
   return pack(R, { back: hips34(R), farBack: true, body: half34(R, st), near, far, at: { headAt: headAt(R, st, { yaw: 34, pitch: 14 }), neck: R.T([0, 70]), chest: R.T([15, 150]) } });
 });
 T_("supper", (st) => {
@@ -361,7 +361,7 @@ N_("dryEyes", (st) => {
   // the gown is pulled up in front: under it an under-skirt, boots on tiptoe
   const petti = form(R, [[-52, 180], [50, 180], [64, 280], [66, 336, 1], [0, 344], [-62, 338, 1], [-60, 270]], M.gownS, mix(M.gownS, M.plasterD, 0.3), R.S([[-20, 220], [-24, 290], [-20, 340]], 0.05, mix(M.gownS, M.plasterD, 0.3)) + R.S([[20, 220], [26, 290], [22, 340]], 0.05, mix(M.gownS, M.plasterD, 0.3)));
   const o = {}, top = gown(R, [[-18, 62], [-44, 76], [-58, 98], [-58, 140], [-56, 190], [-60, 226], [-20, 244], [30, 262], [74, 330, 1], [72, 280], [60, 230], [54, 180], [58, 140], [60, 100], [46, 78], [20, 62], [4, 80]], gFold(R, [[[[-36, 200], [0, 190], [40, 210]], 0.05], [[[-44, 180], [0, 160], [44, 170]], 0.045], [[[30, 220], [50, 260], [66, 310]], 0.06]]) + R.S([[-12, 84], [0, 92], [16, 82]], 0.03, M.gownS), { out: o });
-  const far = armOf(R, "far", { S: [-34, 104], px: b, seam: o.id, pose: "fist", by: "grip", ang: 236, side: -1, bend: -1, holds: "hem" }, st.far), near = armOf(R, "near", { S: [8, 108], px: a, seam: o.id, pose: "fist", by: "grip", ang: 224, side: -1, bend: -1, holds: "hem", top: true, touch: { id: "tom", at: tg } }, st.near ? { ...st.near, target: undefined } : {});
+  const far = armOf(R, "far", { S: [-34, 104], px: b, seam: o.id, pose: "fist", by: "grip", ang: 236, side: -1, bend: -1, holds: "hem" }, st.far), near = armOf(R, "near", { S: [8, 108], px: a, l: [1.1, 0.9], seam: o.id, pose: "fist", by: "grip", ang: 224, side: -1, bend: -1, holds: "hem", top: true, touch: { id: "tom", at: tg } }, st.near ? { ...st.near, target: undefined } : {});
   const U = R.T, F = R.f, wv = 0.02 * k * s, A = near.at.grip, B = far.at.grip, off = (p, x, y) => [p[0] + x * k * F, p[1] + y * k];
   const hem = [off(A, 0.1, 0.04), off(A, 0.06, -0.12), off(A, -0.06, -0.17), off(B, -0.02, -0.13), off(B, -0.12, 0), off(B, -0.09, 0.16), off(B, 0.14, 0.52), U([-104, 130]), U([-76, 200]), U([-58, 236]), U([-10, 246]), U([30, 246]), U([10, 204]), U([-34, 160]), U([-62, 104]), off(A, 0.02, 0.5)];
   const cl = form(R, hem, M.gown, M.gownS, sliver([off(A, 0.02, 0.1), off(A, -0.02, 0.5), U([-70, 130]), U([-30, 210])], 0.05 * k, M.gownS) + sliver([off(B, 0.02, 0.1), off(B, 0.08, 0.5), U([-88, 130]), U([-56, 210])], 0.045 * k, M.gownS) + sliver([off(l2(A, B, 0.5), 0, 0.1), off(l2(A, B, 0.5), 0.04, 0.4), U([-84, 100])], 0.035 * k, M.gownS), { raw: true });
