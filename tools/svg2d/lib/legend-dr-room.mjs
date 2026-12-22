@@ -6,7 +6,7 @@
 //     back  = the whole room (wall, rafters, herbs, lamp, shelf, table, socks, rug, floor, the door slab and its frame, the gap with its cold light).
 //     mid   = THE BOLT (bar, iron cleats, knob) + its keeper: ROOM, BOLT, EARS. Draw it BEFORE the people (it is on the door, behind her) and put her hand on at.knob.
 //     front = nothing but (SPLIT) a few big snow dabs over the moon half.     over = the warm lamp pool, dust motes in it, the cold line + gap spill; stronger when st.lamp sinks.
-//   st (all optional, pure numbers): { bolt 1 (0 open = the bar slid back, 1 shut), tremble 0 (0..1 the door shakes, things sway), door 0 (0..1, opens INWARD: hinges on the RIGHT, the slab swings toward us
+//   st (all optional, pure numbers): { bolt 1 (0 open = the bar slid back, 1 shut), tremble 0 (0..1 the door shakes, things sway), knock 0 (0..1 the bar is lifted off the lower lip of its cleats, drop it to 0 = one knock), door 0 (0..1, opens INWARD: hinges on the RIGHT, the slab swings toward us
 //     and narrows; the night shows in the doorway), lamp 1 (0..1.2 pool + flame; low = cold line + gap grow), water 0 (0..1 wet stain and shine on the boards at the door), gapLight 0.45 (0..1 the cold light in the gap), wind 0.25 }
 //   WORLD: ROOM is the world (px of the ROOM view). BOLT = the same world x1.21 (door planks right, lamp left); EARS = the world MIRRORED x1.7 (the door slab at the left edge, the room dim behind).
 //   ANCHORS in `at` (screen px, per view, every number follows DP.VIEWS[view].at):
@@ -386,7 +386,7 @@ function slab(V, st, t, seed) {
   return g;
 }
 function boltParts(st, t, seed) {
-  const sh = (1 - st.bolt) * 130 + st.tremble * Math.sin(t * 83) * 2.4, x0 = 530 + sh, x1 = 870 + sh, by = 1080, th = 27, sd = seed;
+  const sh = (1 - st.bolt) * 130 + st.tremble * Math.sin(t * 83) * 2.4 + 5 * (st.knock ?? 0), x0 = 530 + sh, x1 = 870 + sh, by = 1080 - 15 * (st.knock ?? 0), th = 27, sd = seed;
   let bar = "", cl = "";
   // shadow on the door
   bar += `<path d="${box(x0 + 4, by - th + 12, x1 + 4, by + th + 14, sd, 2, 100, 0.1)}" fill="${E.ink}" opacity="0.35"/>`;
