@@ -9,6 +9,7 @@ import * as SY from "./legend-say-look.mjs";
 import * as SP from "./legend-say-plan.mjs";
 import * as SX from "./legend-say-props.mjs";
 import * as SR from "./legend-say-road.mjs";
+import * as SC from "./legend-say-car.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/sayona/design/ref/";
 export const root = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -55,6 +56,13 @@ export function propTiles() {
 export const dialTiles = () => [5, 4, 3.4, 3, 2, 1, 0.5, 0].map((b) => sq(`bars ${b}`, b > 2 ? "amber" : b > 0 ? "threat" : "black", () => { const d = SX.dial({ x: 540, y: 500, w: 440, h: 112, bars: b, t: 0.31 }), e = SX.dial({ x: 540, y: 950, w: 120, h: 30, bars: b, t: 0.31 }); return d.glow + e.glow + d.svg + e.svg + d.light + e.light; }, SY.M.dash));
 const END = () => SY.grade() + SY.vignette() + SY.grain(7);
 export function roadTile(view, mood, o = {}, t = 0.8, label) { SY.resetIds(); SY.mood(mood); const R = SR.road(view, t, { shake: SP.shake(t), ...o }); return { label: label ?? `${view} ${mood} ${JSON.stringify(o)}`, svg: root(SY.defs() + R.back + R.glassTop + R.front + R.light + END()) }; }
+// a skull stand-in in a glass outline (R.glass.<name>)
+const refl = (R, name, q) => { const p = R.glass[name]; if (!p || !q) return ""; const id = SY.uid("q"), sl = name === "mirror" ? R.at("mirror").slide : 0; return `<clipPath id="${id}"><path d="${SX.sp(p, true)}"/></clipPath><g clip-path="url(#${id})"><ellipse cx="${q.x}" cy="${q.y + sl}" rx="${f(0.62 * q.k)}" ry="${f(0.72 * q.k)}" fill="${SY.M.veil}"/><ellipse cx="${q.x}" cy="${q.y + sl}" rx="${f(0.36 * q.k)}" ry="${f(0.48 * q.k)}" fill="${SY.M.bone}"/></g>`; };
+export function frame(view, mood = "amber", o = {}, t = 0.8) {
+  SY.resetIds(); SY.mood(...(Array.isArray(mood) ? mood : [mood])); const R = SC.car(view, t, { shake: SP.shake(t), ...o }), V = SP.VIEWS[view], S = o.ovals === false ? { back: "", front: "" } : stand(view, o), q = o.ovals === false ? "" : refl(R, "mirror", V.skull) + refl(R, "side", V.side?.skull ?? (view === "SIDE" ? V.skull : null));
+  return { R, svg: root(SY.defs() + R.out + R.back + q + R.glassTop + R.wrap(S.back) + R.mid + (view === "JAW" ? R.wrap(S.front) + R.front : R.wrap(S.front) + R.front) + (o.extra ? o.extra(R) : "") + R.light + (o.over ? o.over() : "") + END()) };
+}
+const tile = (view, mood, o = {}, t = 0.8, label) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, o, t).svg });
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 async function sheet(tiles, file, { cols = 4, tw = 290, th = null, lab = 20 } = {}) {   // tiles [{ svg | img, label }]: each svg in its own page (ids never mix)
@@ -76,6 +84,9 @@ async function sheet(tiles, file, { cols = 4, tw = 290, th = null, lab = 20 } = 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), cmd = a[0], oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/sayona/sheets";
   if (cmd === "grey") await sheet(["BACK:I1", "FRONT:I4", "OVER:I5", "JAW:I7"].flatMap((q) => { const [v, k] = q.split(":"); return [{ svg: grey(v), label: v }, { img: `${REF}key-${k}.jpg`, label: `key ${k}` }]; }), OUT + "/car-grey.jpg", { cols: 4, tw: 292 });
+  if (cmd === "views") await sheet([tile("BACK", "amber"), tile("FRONT", "threat", { bars: 1 }), tile("REAR", "amber", { bars: 3 }), tile("ASH", "amber", { lid: 1, ringIn: 1, bars: 4 }), tile("SIDE", "amber", { bars: 3 }), tile("FOG", "amber", { bars: 2, wipe: 0.7 }), tile("OVER", "threat", { bars: 1 }), tile("JAW", "black", { bars: 0, over: () => SX.mothSpots(0.8) })], OUT + "/car-views.jpg", { cols: 4, tw: 292 });
+  if (cmd === "I1") await sheet([tile("BACK", "amber"), { img: REF + "key-I1.jpg", label: "key I1" }, tile("BACK", "amber", { ovals: false }, 0.8, "BACK amber, car only")], OUT + "/car-I1.jpg", { cols: 3, tw: 392 });
+  if (cmd === "some") { const L = a.slice(1, oi > 0 ? oi : 99); await sheet(L.map((q) => { const [v, m = "amber", ...x] = q.split(":"), o = x.length ? JSON.parse(x.join(":")) : {}; return ["ROAD", "ABOVE", "PEDAL"].includes(v) ? roadTile(v, m, o, o.t ?? 0.8) : tile(v, m, o, o.t ?? 0.8, q); }), OUT + "/some.jpg", { cols: Math.min(4, L.length), tw: Math.min(560, Math.floor(1180 / Math.min(4, L.length))) }); }
   if (cmd === "road") await sheet([roadTile("ROAD", "amber"), roadTile("ROAD", "amber", { push: 1 }, 2.6), roadTile("ABOVE", "black", { u: 0.12, headlights: 1 }), roadTile("ABOVE", "black", { u: 0.55 }, 1.6), roadTile("ABOVE", "black", { u: 1 }, 2.6), roadTile("PEDAL", "threat", { u: 0 }), roadTile("PEDAL", "threat", { u: 0.5 }, 1.2), roadTile("PEDAL", "threat", { u: 1 }, 1.8)], OUT + "/road-views.jpg", { cols: 4, tw: 292 });
   if (cmd === "props") await sheet(propTiles(), OUT + "/say-props.jpg", { cols: 4, tw: 292, th: 292 });
   if (cmd === "dial") await sheet(dialTiles(), OUT + "/dial.jpg", { cols: 4, tw: 292, th: 292 });
