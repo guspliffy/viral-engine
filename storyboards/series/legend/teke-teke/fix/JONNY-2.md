@@ -20,6 +20,8 @@ A1-A4 done: she stands on the balls of both feet on a trodden heap (HEAP in lege
 - 19 (B 47.5) LEFT: the turn from the bolt to us is one drawn swap (back, then front) under a fast head turn.
 - 1-6, 8, 9, 11, 12, 13, 15, 18: nothing left that a viewer would notice.
 
+- Director's look: 12 the sheet's corner that crept up by itself is OUT (read as a glitch), Mika's knocking arm is stretched out; 14 Hana lies on her folded arms, whole, for the whole shot (no hands at the collar). To do after part B: 16 closer (no skirt hem in the air), 19 a cut on the turn.
+
 ## Part B: the table scene (shots 22, 23, 24; B 54.6-65.7)
 - B1 Mika's right forearm in 23 / 24 comes in from the RIGHT, from a blue stump beside Hana's elbow: no way to her shoulder. Shoulder, elbow, wrist must be one arm on her own side.
 - B2 Hana's arm: upper arm, torn cuff in the middle, then an elbow that hangs down in front of the table edge over the quilt. Elbows lie ON the tabletop, never in front of its edge; the cuff sits at the wrist end of the sleeve.
