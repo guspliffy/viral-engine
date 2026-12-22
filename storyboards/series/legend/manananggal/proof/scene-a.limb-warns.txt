@@ -1,0 +1,12 @@
+# SA, 22 Dec 2026: every arm looked at large (scene-a sheets)
+intended S01 ARM_SHORT tala.*  loom pose: her arms come at us, foreshortened (key-I1)
+intended S02 ARM_SHORT tala.*  loom pose: only the sleeves are in the picture
+intended S04 ARM_SHORT tala.*  loom pose, only the hands are in the picture
+intended S11 ARM_SHORT tala.*  loom pose between the leaves, only the sleeves show
+intended S06 ELBOW_UP tala.*  she hangs head down out of the leaves, elbows stand over the shoulders
+intended S06 HAND_EDGE tala.*  first frame of the fold: the claws come out of the leaves first
+intended S04 HAND_IN_FACE tala.L  her claws hang in his hair when he jerks back under them: meant
+intended S17 HAND_IN_FACE tala.far  she strokes his hair
+intended S11 WRIST_BEND nanay.far  one frame, the hand lies flat under the bowl
+intended S05 FOOT_OFF mateo  he sits on the ground, heels dig
+intended S16 LEG_SHORT tala.*  it is the flattened shadow of the legs

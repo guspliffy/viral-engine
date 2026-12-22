@@ -1,0 +1,2 @@
+# D2 proof board (dr-gudrun-proof.mjs), triaged 22 Dec 2026 by the designer after looking at coat-motion.jpg
+intended fall HAND_SNAP gudrun.L the hand blends open to flat over 12 frames without a pop; the fingertip only moves fast because she falls
