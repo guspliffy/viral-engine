@@ -73,3 +73,23 @@ if (process.argv[2] === "yard") {
   const L = (x) => [{ x: x - 60, y: 990, r: 260, col: DU.E.glow }];
   await sheet([one("YARD beads stand", 76, { rainT: S, lamps: L(560) }), { img: REF + "key-I8.jpg", label: "key I8" }, one("they burst, tunnel", 76.2, { rainT: { ...S, tBoard: 76.2 }, lamps: L(700), burst: tr(700, 76.15) }, 700), one("rain comes back", 77.2, { rainT: { ...S, tBoard: 77.2 }, tunnelAt: { x: 1000, y: 960, r: 330 }, release: { x: 800, y: 960, t0: 76.9 } }, 1200)], OUT + "/yard.jpg", { cols: 4, tw: 292 });
 }
+// ---------------------------------------------------------------- the painted room, with ovals in the order the scenes use
+const SHOT = { DOOR: ["cold", { candleGlow: 1 }], OVER: ["cold", {}], CLOCKW: ["room", { passing: { u: 0.45, a: 1 } }], HEARTH: ["room", { cup: true }], UNDER: ["cold", {}], ROOM: ["cold", { clock: { min: 2 } }], KWALL: ["cold", { coatOnPeg: false }], SILL: ["yard", { fire: 0.7 }], YARD: ["yard", {}] };
+const BEADS = { t: 1.0167, frozen: 1, tBoard: 3 };
+export async function frame(view, mood, t = 0.6, o = {}, ov = true) {
+  const DU = await import("./legend-dul-look.mjs"), DC = await import("./legend-dul-cottage.mjs"), DY = await import("./legend-dul-yard.mjs"); DU.resetIds(); DU.mood(...(Array.isArray(mood) ? mood : [mood])); const has = (w) => ov && DP.VIEWS[view].people[w], S = (only) => (ov ? stand(view, { only }) : ""), end = DU.grade() + DU.vignette() + DU.grain(7);
+  if (view === "YARD") { const Y = DY.yard("YARD", t, { rainT: BEADS, ...o }), R = Y.mirror(S()); return svgRoot(DU.defs() + Y.back + Y.reflect(R) + R.svg + Y.front + Y.light + end); }
+  const h = has("head") ? DP.headAt(view, "head") : null, C = DC.cottage(view, t, { rainT: BEADS, headLight: h ? [{ x: h.x, y: h.y, r: h.k * 0.95 }] : [], ...o });
+  const outP = view === "SILL" ? S(["collar", "gran"]) : view === "DOOR" ? S(["collar"]) : "", inn = view === "SILL" ? "" : view === "OVER" ? S(["kate", "gran", "head", "collar"]) : S(["kate", "tom", "gran", "head"]);
+  return svgRoot(DU.defs() + C.out + outP + C.outFront + C.back + (view === "OVER" ? S(["tom"]) : "") + C.mid + inn + C.front + C.light + end);
+}
+if (["views", "I1", "one"].includes(process.argv[2])) {
+  const a = process.argv.slice(2), cmd = a[0], oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/dullahan/sheets", key = (k) => ({ img: `${REF}key-${k}.jpg`, label: `key ${k}` });
+  if (cmd === "views") { const T = []; for (const [v, [m, o]] of Object.entries(SHOT)) T.push({ label: `${v} ${m}`, svg: await frame(v, m, 0.6, o) }); await sheet(T, OUT + "/room-views.jpg", { cols: 5, tw: 234 }); }
+  if (cmd === "I1") await sheet([{ label: "DOOR cold", svg: await frame("DOOR", "cold", 0.6, SHOT.DOOR[1]) }, key("I1"), { label: "DOOR room, shut + bolted", svg: await frame("DOOR", "room", 0.6, { upper: 0, bolt: 1 }, false) }], OUT + "/room-I1.jpg", { cols: 3, tw: 392 });
+  if (cmd === "one") { const v = a[1], m = a[2] && !a[2].startsWith("-") ? a[2] : SHOT[v][0], js = a.find((q) => q[0] === "{"), ov = !a.includes("bare"); await sheet([{ label: `${v} ${m}`, svg: await frame(v, m, 0.6, js ? JSON.parse(js) : SHOT[v][1], ov) }], `${OUT}/one-${v}.jpg`, { cols: 1, tw: 640 }); }
+}
+if (process.argv[2] === "some") {      // some VIEW:mood:{json} ...   (bare rooms side by side)
+  const a = process.argv.slice(3), oi = a.indexOf("--out"), OUT = oi >= 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/dullahan/sheets", L = a.slice(0, oi >= 0 ? oi : 99), T = [];
+  for (const q of L) { const [, v, m, x] = q.match(/^(\w+)(?::(\w*))?(?::(.*))?$/), { ov, ...o } = { ...SHOT[v][1], ...(x ? JSON.parse(x) : {}) }; T.push({ label: q.slice(0, 60), svg: await frame(v, m || SHOT[v][0], o.at ?? 0.6, o, !!ov) }); } await sheet(T, OUT + "/some.jpg", { cols: L.length, tw: Math.min(600, Math.floor(1180 / L.length)) });
+}
