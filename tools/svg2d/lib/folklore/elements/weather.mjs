@@ -25,7 +25,7 @@ export function rain(t, o = {}) {
       const id = s.seed * 53.7 + li * 1009 + i * 7.31, own = L.v * (0.88 + 0.24 * hash(id, 1)), yy = hash(id, 2) * span + own * s.t, turn = Math.floor(yy / span), y = y0 - pad + (yy - turn * span);
       const x = x0 - 210 + wrap(hash(id + turn * 3.7, 3) * wide + s.wx * 0.5 * L.v, wide);
       const sheet = 0.34 * (noise(x / 330 - s.wx * 1.3 + s.t * 0.9, s.seed + li) - 0.5);               // it comes in sheets, never as an even curtain
-      const k = there((i + 0.5) / N + sheet, s.p) * (L.id === "far" ? 1 : free(o.skip, x, y)); if (k < 0.05) continue;
+      const k = there((i + 0.5) / N + sheet * Math.min(1, s.p * 5), s.p) * (L.id === "far" ? 1 : free(o.skip, x, y)); if (k < 0.05) continue;
       const m = (0.7 + 0.6 * hash(id, 5)) * k, len = L.len * (o.len ?? 1) * m * (0.65 + 0.6 * s.p) * (1 - 0.94 * s.frozen), w = L.w * (0.8 + 0.4 * hash(id, 6)) * k;
       if (s.frozen > 0.05 && L.id !== "far") { const r = L.w * 3.1 * m * s.frozen; hang += beadAt({ x, y, r, cols: { body: S.tone(0.42), dark: S.tone(0.14), rim: S.tone(0.82) } }); }
       if (s.frozen > 0.95 && L.id !== "far") continue;
