@@ -122,12 +122,14 @@ const total = shots.reduce((a, s) => a + s.count, 0);
 const dir = resolve(cacheDir || `out/.shotcache/${basename(boardArg)}`);
 mkdirSync(dir, { recursive: true });
 const tmpDir = mkdtempSync(resolve(tmpdir(), "board-render-"));
-const headSha = sha(S.HEAD ?? "");
+// a board without its own HEAD gets the caption font (captions.mjs asks for Inter 900; the farm's machines don't have it and set the captions in a serif face: Jorogumo, Jersey Devil)
+const HEAD = S.HEAD ?? `<style>@font-face{font-family:Inter;font-weight:900;src:url(data:font/otf;base64,${readFileSync(new URL("../../assets/fonts/Inter-Black.otf", import.meta.url)).toString("base64")}) format("opentype")}</style>`;
+const headSha = sha(HEAD);
 let browser = null, page = null;
 const scaleCss = (outW !== S.W || outH !== S.H) ? `<style>#r>svg{width:${outW}px;height:${outH}px;display:block;}</style>` : "";
 const startBrowser = async () => {
   browser = await chromium.launch(); page = await browser.newPage({ viewport: { width: outW, height: outH } });
-  await page.setContent(`<html><head>${S.HEAD ?? ""}${scaleCss}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`);
+  await page.setContent(`<html><head>${HEAD}${scaleCss}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`);
   await page.evaluate(() => document.fonts.ready);
 };
 // the picture must start at the page's top left corner: a board without HEAD once put the word "undefined" above it (a black 18 px line on top of every frame, 22 Dec 2026)
