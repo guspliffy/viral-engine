@@ -10,3 +10,11 @@ A fault in a lib: small = fix it there and say so (say it by file + function; th
 CHECK YOURSELF, once: `node tools/svg2d/film.mjs CLIP/board.mjs /tmp/lt-<you>/film --fps 3 --from <t> --to <t>` for all your shots (run two halves at the same time), then `--fps 12` strips of your four hardest moves; look at every sheet against SHOT-SPEC, fix what fails in one pass, render those stretches again, stop. `node tools/svg2d/limbgate.mjs CLIP/board.mjs` for your time range if it takes one; findings that are meant: list them.
 Copy your final 3 fps sheets to /mnt/project-files/videos/folklore-legend/la-tunda/sheets/film-<a|b|c>-NN.jpg.
 Commit after every two or three shots by path. REPORT <= 180 words: per shot OK / weak (why), caption y wishes `{ shot: y }`, KB max, lib changes, what is still below the key.
+## From the design check (after the brief was written)
+- LIB/legend-tunda-scene-proof.mjs holds eight working frames: copy them as the start of your shots. The producer's bar is sheets/scene-2.jpg: keep that quality in every frame.
+- TABLE: list La Tunda LAST; the shrimp goes left of cup 0. LETGO: draw her.under, children, her.hands (frame 20); the hand on his shoulder must be seen, not hidden by his hair.
+- 28 (ROOTS): hide the set's "thicket" for the whole shot (667 KB, 717 with it); mud flies: MG.splash at stars[4] / [5]. UNDER, `runIn`, sink and riseSkirt were never seen in motion: look at them first.
+- 13: push 1.3 at [560, 560]; the lower quarter must not be empty water; the pink sandal in the middle is the sharpest and brightest.
+- HUG: feet are drawn dry: cover them below at.waterlineY. BACK: her default third hand waves behind the children: set `arms`.
+- 23: her hands and face fill the caption band: tell me a caption y. Let her sway a little as in the key.
+- Mama's kneeling body is 141 KB: if your frame is over 700 KB, tell me the shot.
