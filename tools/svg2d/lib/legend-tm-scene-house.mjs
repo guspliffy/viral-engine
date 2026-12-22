@@ -203,7 +203,7 @@ STATE["11A"] = (t, x) => {
 STATE[14] = (t, x) => {
   const [a, b] = x.cues.wipe, r = settle(t, a - 0.42, a, 0.04), bk = ss(b, b + 0.4, t), on = r * (1 - bk), rub = 20 * Math.sin((t - a) * TAU * 1.25) * ss(a, a + 0.15, t) * (1 - ss(b - 0.1, b, t));
   const shut = ss(a - 0.05, a + 0.1, t);
-  return { fn: "hearth", st: { t, z: lerp(1.1, 1.15, ss(31.4, 33.6, t)), at: [190, 930], room: { door: 0.5 }, hx: 128 - 5 * on, wx: 712, wipe: [lerp(300, 48, r) + 120 * bk + rub, lerp(330, -50, r) + 150 * bk + 0.5 * rub],
+  return { fn: "hearth", st: { t, z: lerp(1.05, 1.1, ss(31.4, 33.6, t)), at: [60, 930], room: { door: 0.5 }, hx: 128 - 5 * on, wx: 712, wipe: [lerp(300, 48, r) + 120 * bk + rub, lerp(330, -50, r) + 150 * bk + 0.5 * rub],
     him: { sweat: 3 * (1 - 0.8 * ss(a + 0.2, b - 0.2, t)), near: { to: [318, 1080], hand: "pinch" }, head: { yaw: 40, roll: 1 + rub * 0.09, ...exprAt(t, [["crampSmile"], ["eyesShut", a - 0.06, 0.14], ["crampSmile", b + 0.1, 0.15]]), look: [0.9, -0.15], blink: shut && t < b ? 0 : undefined } },
     her: { lean: 7 * on, wet: ss(a + 0.35, b, t), mouth: { open: 0.4 * ss(a + 0.15, a + 0.5, t), smile: 0.4 }, head: { expr: "tender", smile: 0, look: [-0.7, -0.1], talk: x.talk("L11", t) } } } };
 };
