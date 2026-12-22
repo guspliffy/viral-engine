@@ -15,7 +15,7 @@ export const TMX = [
   tm("heap", "a heap of st.n coins, 11 cm", ["coins", "money", "heap"], ["n", "w"], { len: 5, w: 11, hero: 46 }),
   tm("tub", "huge open wooden tub with bamboo hoops, 124 x 80 cm (st.D, st.H); TX.tub gives back and front so people sit in it; st.tilt 1 = from above", ["tub", "wood", "barrel", "bath", "hoops"], ["D", "H", "tilt"], { len: 80, w: 124, hero: 7 }),
   tm("tubFace", "the same tub lying on its side against a wall, bottom boards and rope-bound rim to us", ["tub", "wood", "wall", "round"], ["D"], { len: 124, w: 124, hero: 7 }),
-  tm("barrel", "rice barrel, 34 cm; st.full 1 (heaped) .. 0 (three grains), st.lid \"off\" | \"on\" | null, st.scrape, st.tilt .62 shows the bottom", ["barrel", "rice", "wood", "food", "empty"], ["full", "lid", "scrape", "tilt"], { len: 34, w: 34, hero: 20 }),
+  tm("barrel", "rice barrel, 34 cm; st.full 1 (heaped) .. 0 (three grains), st.lid \"off\" | \"on\" | null, st.scrape, st.tilt .9 shows the bottom", ["barrel", "rice", "wood", "food", "empty"], ["full", "lid", "scrape", "tilt"], { len: 34, w: 34, hero: 20 }),
   tm("bowl", "wooden rice bowl with gold flowers, 14 cm, heaped rice (st.full 0..1); origin = its foot", ["bowl", "rice", "food", "dinner"], ["full", "R"], { len: 11, w: 14, hero: 36 }),
   tm("riceBall", "a ball of rice, 9 cm; st.bite 0..1", ["rice", "food", "ball"], ["bite", "r"], { len: 9, w: 9, hero: 34 }, "centre"),
   tm("chopsticks", "a pair of chopsticks, 23 cm; st.open 0..1, st.grain 1 = one grain at the tips; origin = the fingers", ["chopsticks", "food", "hand"], ["open", "grain"], { len: 23, w: 2, hero: 24 }, "centre"),
