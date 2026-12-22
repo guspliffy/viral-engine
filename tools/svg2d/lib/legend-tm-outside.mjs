@@ -10,8 +10,8 @@
 //   DOOR10 (moon)            10A, his door fills the frame. S.back is only dark: draw the room + her, clipped to at("opening").box, then S.mid (wall, frame, leaf). door.his 0..1 : opening leafEdge sill step
 //   HERS   (moon)            DOORS closer on her door (people k 240): same options and names.
 //   INSIDE (neigh)           her step room, both k 300; door shut, iris seen through the open top. door.hers 0..1; lamp 0..1 (default 1) : bunch lamp kettle stool door (box)
-//   HERSIN (neigh)           21B, the same wall closer, door open to the night, the bunch hangs in the opening. bunch: false = you draw TI.tear yourself at at("bunch") : bunch (tie, k = the size to use) flower door
-//   ROW    (morning)         five fronts, o.x 0..2400 = camera travel; fresh [0..1 x 5]: 0 the old brown bunch, 1 the new one (in between the hook is empty: < .5 the old one goes, > .5 the new one is there); : door1..door5 (hook + tie of the bunch, k = bunch size) feet1..feet5 cat laundry
+//   HERSIN (neigh)           21B, the same wall closer, door open to the night, the bunch hangs in the opening. bunch: false = you draw TI.tear yourself at at("bunch"). INSIDE and HERSIN paint the night through TM.mood("moon") and set TM.mood(o.mood ?? "neigh") back: give o.mood if yours is another : bunch (tie, k = the size to use) flower door
+//   ROW    (morning)         five fronts, o.x 0..2400 = camera travel; fresh [0..1 x 5]: 0 the old brown bunch, 1 the new one (< .5 the old one sinks 65 px with his hand and is gone at .5, from .5 the new one swings in: his body covers the change); : door1..door5 (hook + tie of the bunch, k = bunch size) feet1..feet5 cat laundry
 //   ROAD   (moon)            key-I4. o.x = px she has walked (she goes LEFT, the ground comes to the right; parallax inside), branch null | 0..1 (the thick branch from the left, 1 = over his head, grab point), tree false = without the key's leafy tree : feet (k) wife tub moon village marsh grab
 //   RIM    (moon)            what glides past behind the tub: cedars, moon, stars. o.x px, branch null | 0..1 (26B, across the moon) : grab moon
 //   CLEARING (moon)          ring of cedars, moon behind her, pale ground. close: 0..1 (29: everything lower and quieter behind the big mouth) : moon ground stump
@@ -19,6 +19,7 @@
 //   IN     (moon)            31. part 0..1 (leaves bend away where he crawled in; default 1), glow [u0..u7] (orange light on the leaf that is just burning a hair) : tip0..tip7 (touchable leaf tips, they move) face moon
 //   EDGE   (moon)            32. : wife (k) tub head moon
 //   branch({ x, y, s, ang, flip, t }) -> { svg, at: { grab } } the thick real branch alone (27 close: s 1.6; grab = top of the wood); tuft / rock / cedarTree / trunk are exported for other sets.
+// Weight: 45-220 KB, ROW up to 320 while a new and an old bunch are both in the picture. EDGE: her feet are behind the front leaves (k 190); she never stands in water.
 // t moves wind, water, stars, cat, laundry; o.x moves the world. Hash seeds only.
 import * as TM from "./legend-tm-look.mjs";
 import * as TI from "./legend-tm-iris.mjs";
