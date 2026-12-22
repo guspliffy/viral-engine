@@ -184,10 +184,10 @@ def march():           # 59.5-71.5 (+ stumble) an octave lower, dark notes, low 
         m = TUNE[k % 32]
         if m is not None:
             mm = dark(m) - 12
-            held(sbuf, "D", mm - 12, t, .5, .34, att=.04, rel=.12)
-            koto(buf, mm - 24, t, .6, 1.3); koto(buf, mm - 12, t, .3, .8)
+            held(sbuf, "D", mm - 12, t, .5, .26, att=.04, rel=.12)
+            koto(buf, mm - 24, t, .5, 1.3); koto(buf, mm - 12, t, .26, .8)
         else: koto(buf, 38, t, .5, 1.3)
-        (B["far"] if far else B["taiko"]).put(lp(rs(TK[k % 2], .8), 520, 2), t, .85 if k % 2 == 0 else .6)
+        B["taiko"].put(lp(rs(TK[k % 2], .8), 300 if far else 520, 2), t, (.3 if k % 2 == 0 else .2) if far else (.55 if k % 2 == 0 else .38))
         k += 1
     # 66.7-68.5 one high string climbs over the march (a real cello glide: cl-cello 9-12 s, rate 1 -> 1.9)
     n = int(1.8 * SR); rate = np.linspace(1.0, 1.9, n); pos = 9.2 * SR + np.cumsum(rate); a = np.interp(pos, np.arange(len(_cc)), _cc)
@@ -199,7 +199,7 @@ def march_double():    # 74.5-77.0 march at double speed (step 0.3), stops dead 
     while 74.5 + k * .3 < 77.0 - 1e-6:
         t = 74.5 + k * .3; mm = dark(TUNE[k % 32] or 62) - 12
         held(B["strings"], "D", mm - 12, t, .25, .3, att=.02, rel=.08, until=77.0); koto(B["melody"], mm - 24, t, .55, .6, 77.0)
-        taiko(t, .85 if k % 2 == 0 else .55, 520, .8, 77.0); k += 1
+        taiko(t, .6 if k % 2 == 0 else .4, 520, .8, 77.0); k += 1
 def far_tune():        # 79.2-81.2 the merry tune far away, one bar, music-box small (koto two octaves up)
     play(79.2, 81.2, .25, ID, 24, 0, .22, True, 0, 0, False, .7, bg=0)
 def home():            # 81.2-86.0 HOME: right notes, warm strings under koto, shamisen, flute; the chord holds and fades to 90.2
