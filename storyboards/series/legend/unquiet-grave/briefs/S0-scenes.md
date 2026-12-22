@@ -15,3 +15,15 @@ A part that fails or looks wrong: a small fault in a file whose owner has finish
 CHECK as you go: `node tools/svg2d/film.mjs CLIP/board.mjs out/ug/<you>/f --from <a> --to <b> --fps 3 --w 147` (a contact sheet), `--fps 12` for your three hardest moves; every shot once at 540 px wide beside its key. Then one pass of fixes. `node tools/svg2d/limbgate.mjs CLIP/board.mjs --from <a> --to <b>` (see its header): 0, or lines `intended: <why>` in your report. Three composers share 4 cores: small stills, no full renders.
 DONE WHEN: all your shots stand in the board and move; SHEETS/film-<SA|SB|SC>.jpg (3 fps, <= 1200 px long edge, split in two files if needed) and SHEETS/hero-<shot>.jpg beside their keys are saved.
 REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the key.
+
+Director's notes on the sets and parts (after looking at the sheets)
+- Tom is keyed at the painted size (SIDE k 545, BEDSIDE k 430). Rose in SIDE: 761, 1150. Always take positions from UP.VIEWS and at.* points (mouth, headAt), never by eye.
+- Tom's yaw 35-41 is only for passing; hold at 42 or under 30. Nell 95-145 the same.
+- Hands on a mouth: `cover()` of ug-closeups / ug-hands; lift order c, b, a, thumb. Pass Tom's `at.mouth` as `near.mouth` (grave, kiss) or `far.mouth` (bedReach).
+- SINK: clip Rose with `Y.sink.clip`, fingers between mid and front. CUT: the stone stands at `Y.at.stone`. HANDIN: the dress holes are yours to add (5 sizes, wide apart, no pattern). Rose's earth heap has a flat bottom: grass over it.
+- The coat in 10 is a stiff flat shape while it flies: keep the flight under 6 f or let it be laid round her shoulders by his arms.
+- 11 and 22: hair `len: 1.6` when her holes must be seen. `hook` (18B) is the film's strongest monster picture: give it the full moon rim, a slow start and one snap of the head.
+- `lean` (19) needs the door behind him. DOOR: standing figures are cut at the hips, hide that line behind the frame edge or the table.
+- 25: Nell bends to a far target: head from at.headAt. 24C lights out: `UH.dimPeople(1 - candle)` after UG.mood().
+- Yard frames are dark when empty (15-24 %): faces carry the light. Moon rim + a pale moon side on every face; nobody darker than the grass behind.
+- `stoneTop` (16): cut between put / knife and chop. Candle x, y = the flame.
