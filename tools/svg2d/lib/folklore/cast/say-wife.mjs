@@ -92,7 +92,7 @@ export function wifeBody(pose, st) {
     s += cloth(F, half, M.card, M.cardD, dark([[-.3, 1.0], [-.36, 1.4], [-.32, 1.75], [-.6, 1.8], [-.6, .95]], M.cardD, .7) + cl([[-.235, .72], [-.235, 1.1], [-.21, 1.6], [-.195, 2.1], [-.22, 2.8]], .5, { a: 0, b: 0 })) + cloth(F, mr, M.card, M.cardD, dark([[.3, 1.0], [.28, 1.5], [.3, 2.8], [.6, 2.8], [.6, .95]], M.cardD, .7) + cl([[.235, .72], [.235, 1.1], [.21, 1.6], [.195, 2.1], [.22, 2.8]], .5, { a: 0, b: 0 }));
     s += btn([[-.205, 1.15], [-.185, 1.5], [-.165, 1.9]]);
   }
-  let below = ""; for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; below += a.below; if ((hug && q === "armR") || st[a.key]?.over) over += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
+  let below = ""; for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; below += a.below; if ((hug && q === "armR") || st[a.key]?.over) over += a.arm + a.hand.svg; else if (st[a.key]?.behind) s += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
   const hp = (key) => { const a = Object.values(A).find((q) => q?.key === key); return a ? a.grip : null; }, sl = F.T(V.S[0]), sr = F.T(V.S[1]), g = F.T(hug ? [-.36, 1.36] : [-.8, .3]);
   return { back: "", front: below + s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
 }

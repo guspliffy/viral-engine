@@ -33,8 +33,8 @@ export function sayGlass(kind = "mirror", o = {}) {
     const q = { ...common, ...extra }; let s = "", hands = ""; const bd = (o.body ?? K.body) ? sayBody("front", { x: q.x, y: q.y, k: q.k, flip: (q.yaw ?? 0) < -4, t, bone: true, armL: { hide: true }, armR: { hide: true }, owner: "sayona.glass", warp: q.warp }) : null, hh = sayHead(q);
     // shh: one bone finger laid on her teeth. u 0..1: the hand comes up, the tip touches at .75
     if (o.shh !== undefined && o.shh > 0) {
-      const u = clamp(o.shh), v = sm(0, .8, u), k = q.k, tip = [hh.at.mouth[0] + .1 * k, hh.at.mouth[1] + .1 * k], aim = lerp(-60, -86, v), sk = skinOf("bone"), W1 = wristFor("point", { grip: tip, k, size: "bone", side: 1, aim: -86 }), W0 = [W1[0] + .3 * k, W1[1] + 1.35 * k], W = [lerp(W0[0], W1[0], v) + Math.sin(v * Math.PI) * .12 * k, lerp(W0[1], W1[1], v)], from = [W[0] + .2 * k, W[1] + 1.45 * k];
-      const a = arm({ from, to: W, bend: -1, k, size: "bone", sleeve: "dress", skin: sk, len: [.72, .78], w: .95, owner: "sayona.glass.R", edge: true }), hn = hand("rest", { to: "point", u: sm(.1, .6, u), x: a.wrist[0], y: a.wrist[1], k, size: "bone", side: 1, aim, fdir: a.dir, stub: a.stub, skin: sk, owner: "sayona.glass.R", touch: { id: "sayona.glass", at: tip } }); hands = a.svg + hn.svg;
+      const u = clamp(o.shh), v = sm(0, .8, u), k = q.k, tip = [hh.at.mouth[0] + .115 * k, hh.at.mouth[1] - .09 * k], aim = lerp(-60, -86, v), sk = skinOf("bone"), W1 = wristFor("point", { grip: tip, k, size: "bone", side: 1, aim: -86 }), W0 = [W1[0] + .3 * k, W1[1] + 1.35 * k], W = [lerp(W0[0], W1[0], v) + Math.sin(v * Math.PI) * .12 * k, lerp(W0[1], W1[1], v)], from = [W[0] + .2 * k, W[1] + 1.45 * k];
+      const a = arm({ from, to: W, bend: -1, k, size: "bone", sleeve: "dress", skin: sk, len: [.72, .78], w: .95, owner: "sayona.glass.R", edge: true }), hn = hand("rest", { to: "point", u: sm(.45, .85, u), x: a.wrist[0], y: a.wrist[1], k, size: "bone", side: 1, aim, fdir: a.dir, stub: a.stub, skin: sk, owner: "sayona.glass.R", touch: { id: "sayona.glass", at: tip } }); hands = a.svg + hn.svg;
     }
     return hh.back + (bd ? bd.back + bd.front : "") + hh.front + hands;
   };

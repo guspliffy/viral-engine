@@ -104,7 +104,7 @@
    "t1": 27.2333,
    "mood": "amber",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 13,
@@ -120,7 +120,7 @@
    "t1": 31.8667,
    "mood": "threat",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 15,
@@ -136,7 +136,7 @@
    "t1": 38.0,
    "mood": "threat",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 17,
@@ -168,7 +168,7 @@
    "t1": 47.8,
    "mood": "black",
    "view": "OVER",
-   "capY": 1440
+   "capY": 1530
   },
   {
    "shot": 21,
@@ -176,7 +176,7 @@
    "t1": 49.7,
    "mood": "relief",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 22,
@@ -184,7 +184,7 @@
    "t1": 52.8,
    "mood": "relief",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 23,
@@ -200,7 +200,7 @@
    "t1": 59.2667,
    "mood": "relief",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 25,
@@ -208,7 +208,7 @@
    "t1": 63.1333,
    "mood": "black",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 26,
@@ -224,7 +224,7 @@
    "t1": 72.3667,
    "mood": "relief",
    "view": "FRONT",
-   "capY": 330
+   "capY": 505
   },
   {
    "shot": 28,
@@ -435,7 +435,8 @@
     2
    ]
   ],
-  "lastTooth": 90.633
+  "lastTooth": 90.633,
+  "tooth34": 89.983
  },
  "lines": {
   "L03": {

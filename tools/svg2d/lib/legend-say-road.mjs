@@ -64,7 +64,7 @@ export function outside(V, t, o = {}) {
     const step = Math.max(0.19, z * 0.021), w = Math.max(3.4, e * 0.044); let a = "", b = "", g = "";
     for (const m of [-1, 1]) for (let q = 0; q < 60; q++) {
       const sd = id * 31.7 + q * 2.3 + m * 7.7, X = m * (half + 0.12 + (q + 0.7 * hash(sd)) * step), x = vx + X * e; if (x < x0 - e * 0.35 || x > x1 + e * 0.35) { if ((x - vx) * m > 0 && Math.abs(x - vx) > 700) break; continue; }
-      const hh = H * (q === 0 ? 0.55 : 0.68 + 0.42 * hash(sd + 1)), sway = wind * Math.sin(t * 1.7 + X * 0.9 + id * 0.55) * 0.13 + jj(sd + 2, 0.2) - m * 0.03, l = sway * hh;
+      const hh = Math.min(off ? 260 : 1e9, H * (q === 0 ? 0.55 : 0.68 + 0.42 * hash(sd + 1))), sway = wind * Math.sin(t * 1.7 + X * 0.9 + id * 0.55) * 0.13 + jj(sd + 2, 0.2) - m * 0.03, l = sway * hh;
       const d = `M${r1(x - w)},${r1(yb)}q${r1(l * 0.2)},${r1(-hh * 0.6)} ${r1(w + l)},${r1(-hh)}q${r1(-l * 0.55 + w * 0.5)},${r1(hh * 0.45)} ${r1(w - l)},${r1(hh)}Z`; const c = hash(sd + 3); if (c < 0.42) a += d; else if (c < 0.76) b += d; else g += d;
     }
     const lit = hl * Math.exp(-(((z - 6) / 4) ** 2)) * 0.3, T = (c) => mix(mix(c, M.hill, 0.3 * (1 - near)), E.amberL, lit * 0.5);
