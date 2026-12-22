@@ -3,7 +3,7 @@
 //   import { roseHand, tomHand, nellHand, handAt, cover, WRIST, SIZE, lineW } from "./ug-hands.mjs";      UG.resetIds() and UG.mood() first
 //   roseHand | tomHand | nellHand (pose, { x, y (WRIST, screen px), k (px per hh of that person), ang (deg clockwise: 0 = the hand works toward screen RIGHT, -90 up, 90 down, 180 left),
 //        side 1 | -1 (which side the thumb is on: ang 0, side 1 = thumb UP, -1 = thumb DOWN; so ang 90 (hanging), side 1 = thumb toward screen RIGHT, -1 = LEFT),
-//        to + u (on the way to another pose of the same person: { to: "fist", u: .4 }: every point moves), clay 0..1 (Tom turned to clay), light 1 | -1 (light from the right | left), rim (colour of a light edge: E.moonRim | E.rim; rimSide 1 | -1: thumb side | other side),
+//        to + u (on the way to another pose of the same person: { to: "fist", u: .4 }: every point moves), clay 0..1 (Tom turned to clay), light 1 | -1 (light from the right | left), rim (colour of a light edge: E.moonRim | E.rim; rimDir [x, y] = screen direction the light comes from, default [-.5, -1] top left),
 //        fdir (deg: direction of the FOREARM where it reaches the wrist; default = ang), stub: { len, hw(d) } (last bit of the forearm drawn with the hand, d px from the wrist; false = none),
 //        hole 0..1 (clay hand: a hole through the back of the hand; holeAt [x, y] in hand units), crack 0..1, owner (gate log; default the person, null = no log), touch, holds, cover, arm (see logHand) })
 //      -> { under, over, svg, shadow, at: { wrist, palm, tip, thumb, grip, lobes: [A, B, C tips], hole } }
@@ -18,6 +18,7 @@
 // Pure functions: no state, no random.
 import * as UG from "../../legend-ug-look.mjs";
 import { logHand } from "../../limbs.mjs";
+import { crack, hole, HOLE_R } from "./rose-clay.mjs";
 const { M, E, clamp, lerp, mix } = UG, D = Math.PI / 180;
 export const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : String(q); };
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
@@ -32,6 +33,10 @@ export function path(P, closed = true) {      // a soft curve through typed poin
   let d = `M${f1(P[0][0])} ${f1(P[0][1])}`;
   for (let i = 0; i < last; i++) { const a = at(i), b = at(i + 1), L = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.35, t = tan(i, 1), v = tan(i + 1, -1); d += `C${f1(a[0] + t[0] * L)} ${f1(a[1] + t[1] * L)} ${f1(b[0] - v[0] * L)} ${f1(b[1] - v[1] * L)} ${f1(b[0])} ${f1(b[1])}`; }
   return d + (closed ? "Z" : "");
+}
+export function rel(P, closed = true) {      // the same curve, written short
+  const c = path(P, closed).match(/-?[\d.]+/g).map((v) => Math.round(v * 10)), g = (v) => { const q = String(v / 10).replace(/^(-?)0\./, "$1."); return q[0] === "-" ? q : " " + q; }; let x = c[0], y = c[1], d = `M${x / 10} ${y / 10}`;
+  for (let i = 2; i < c.length; i += 6) { d += "c" + [0, 2, 4].map((j) => g(c[i + j] - x) + g(c[i + j + 1] - y)).join("").trimStart(); x = c[i + 4]; y = c[i + 5]; } return d + (closed ? "Z" : "");
 }
 export const poly = (P, closed = true) => "M" + P.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + (closed ? "Z" : "");
 export function sample(P, st = 4) {
@@ -53,10 +58,10 @@ export function stroke(P, w, { col = E.ink, a = 0.3, b = 0.7, op = 1 } = {}) {  
 
 // ---------- the poses. Hand units: 1 = wrist to the longest tip, wrist at 0,0, working toward the right, thumb up. T thumb, A B C the lobes: [root, joint, tip]. w = half widths [root, tip].
 // under = parts behind the held thing, top = parts drawn over the rest with their own ink, nick = how deep the cuts A|B, B|C run in
-const RP = [[-0.05, -0.112], [0.12, -0.14], [0.29, -0.185], [0.43, -0.185], [0.5, 0], [0.45, 0.18], [0.29, 0.185], [0.12, 0.14], [-0.05, 0.112]];
-const PP = [[-0.05, -0.15], [0.14, -0.2], [0.34, -0.225], [0.5, -0.2], [0.57, 0], [0.52, 0.19], [0.34, 0.225], [0.14, 0.19], [-0.05, 0.15]];
-const FP = [[-0.05, -0.15], [0.13, -0.23], [0.3, -0.27], [0.45, -0.22], [0.5, 0], [0.46, 0.19], [0.32, 0.245], [0.14, 0.21], [-0.05, 0.15]];
-const RW = { T: [0.088, 0.05], A: [0.084, 0.05], B: [0.088, 0.052], C: [0.082, 0.046] }, PW = { T: [0.118, 0.088], A: [0.112, 0.092], B: [0.116, 0.096], C: [0.108, 0.086] };
+const RP = [[-0.08, -0.09], [0.12, -0.137], [0.29, -0.185], [0.43, -0.185], [0.5, 0], [0.45, 0.18], [0.29, 0.185], [0.12, 0.137], [-0.08, 0.09]];
+const PP = [[-0.08, -0.13], [0.14, -0.2], [0.34, -0.225], [0.5, -0.2], [0.57, 0], [0.52, 0.19], [0.34, 0.225], [0.14, 0.19], [-0.08, 0.13]];
+const FP = [[-0.08, -0.13], [0.13, -0.23], [0.3, -0.27], [0.45, -0.22], [0.5, 0], [0.46, 0.19], [0.32, 0.245], [0.14, 0.21], [-0.08, 0.13]];
+const RW = { T: [0.094, 0.044], A: [0.092, 0.043], B: [0.096, 0.045], C: [0.09, 0.041] }, PW = { T: [0.118, 0.088], A: [0.112, 0.092], B: [0.116, 0.096], C: [0.108, 0.086] };
 const R = {}, P = {};
 const add = (S, n, o) => { S[n] = { palm: S === R ? RP : PP, under: [], top: [], nick: S === R ? [0.1, 0.1] : [0.15, 0.15], grip: [0.45, 0], ...o, w: { ...(S === R ? RW : PW), ...(o.w ?? {}) } }; };
 // Rose: one long smooth shape, the lobes taper
@@ -75,13 +80,13 @@ add(P, "rest", { T: [[0.14, -0.08], [0.34, -0.21], [0.55, -0.22]], A: [[0.38, -0
 add(P, "shake", { T: [[0.15, -0.09], [0.32, -0.28], [0.42, -0.44]], A: [[0.38, -0.12], [0.67, -0.19], [0.86, -0.24]], B: [[0.4, 0.01], [0.71, 0], [0.92, -0.01]], C: [[0.38, 0.12], [0.63, 0.17], [0.79, 0.21]], grip: [0.45, 0.02], nick: [0.08, 0.08] });
 add(P, "push", { T: [[0.15, -0.09], [0.35, -0.27], [0.5, -0.36]], A: [[0.38, -0.12], [0.67, -0.15], [0.87, -0.15]], B: [[0.4, 0.01], [0.7, 0], [0.91, 0]], C: [[0.38, 0.12], [0.62, 0.15], [0.79, 0.16]], grip: [0.5, 0] });
 add(P, "wipe", { palm: FP, T: [[0.12, -0.14], [0.3, -0.25], [0.5, -0.24]], A: [[0.26, -0.13], [0.5, -0.14], [0.66, -0.06]], B: [[0.28, 0.01], [0.5, 0.02], [0.63, 0.09]], C: [[0.26, 0.13], [0.45, 0.16], [0.53, 0.22]], grip: [0.4, -0.2], nick: [0.24, 0.22] });
-add(P, "put", { palm: [[-0.05, -0.15], [0.12, -0.21], [0.28, -0.25], [0.42, -0.21], [0.48, 0], [0.44, 0.19], [0.3, 0.23], [0.13, 0.2], [-0.05, 0.15]], T: [[0.12, -0.12], [0.33, -0.38], [0.66, -0.43]], A: [[0.32, -0.1], [0.62, -0.13], [0.88, -0.09]], B: [[0.34, 0.03], [0.63, 0.06], [0.88, 0.09]], C: [[0.3, 0.14], [0.55, 0.23], [0.77, 0.25]], grip: [0.68, -0.08], under: ["T"], nick: [0.14, 0.14], w: { T: [0.115, 0.082] } });
+add(P, "put", { palm: [[-0.08, -0.13], [0.12, -0.21], [0.28, -0.25], [0.42, -0.21], [0.48, 0], [0.44, 0.19], [0.3, 0.23], [0.13, 0.2], [-0.08, 0.13]], T: [[0.12, -0.12], [0.33, -0.38], [0.66, -0.43]], A: [[0.32, -0.1], [0.62, -0.13], [0.88, -0.09]], B: [[0.34, 0.03], [0.63, 0.06], [0.88, 0.09]], C: [[0.3, 0.14], [0.55, 0.23], [0.77, 0.25]], grip: [0.68, -0.08], under: ["T"], nick: [0.14, 0.14], w: { T: [0.115, 0.082] } });
 add(P, "hold", { T: [[0.15, -0.1], [0.36, -0.14], [0.6, -0.03]], A: [[0.38, -0.09], [0.64, 0.01], [0.73, 0.2]], B: [[0.38, 0.04], [0.56, 0.14], [0.62, 0.3]], C: [[0.34, 0.12], [0.46, 0.21], [0.5, 0.34]], grip: [0.45, 0.05], under: ["palm", "A", "B", "C"], top: ["T"], nick: [0.12, 0.12] });
 const FA = { palm: FP, A: [[0.26, -0.135], [0.45, -0.145], [0.56, -0.125]], B: [[0.26, 0.01], [0.47, 0.01], [0.59, 0.015]], C: [[0.24, 0.135], [0.42, 0.145], [0.53, 0.15]], w: { T: [0.115, 0.092], A: [0.1, 0.092], B: [0.1, 0.094], C: [0.096, 0.086] } };
 add(P, "grip", { ...FA, T: [[0.13, -0.15], [0.3, -0.225], [0.47, -0.19]], grip: [0.42, 0], top: ["T"], nick: [0.26, 0.24] });
 add(P, "fist", { ...FA, T: [[0.12, -0.14], [0.28, -0.2], [0.44, -0.15]], grip: [0.5, 0], top: ["T"], nick: [0.26, 0.24] });
 add(P, "ring", { ...FA, T: [[0.12, -0.14], [0.29, -0.23], [0.46, -0.22]], grip: [0.5, 0], top: ["T"], nick: [0.26, 0.24] });
-add(P, "bar", { palm: [[-0.05, -0.15], [0.12, -0.24], [0.27, -0.29], [0.4, -0.24], [0.45, 0], [0.4, 0.19], [0.28, 0.24], [0.14, 0.2], [-0.05, 0.15]], T: [[0.14, -0.12], [0.36, -0.29], [0.6, -0.27]], A: [[0.36, -0.14], [0.55, -0.15], [0.66, -0.13]], B: [[0.36, 0.01], [0.57, 0.01], [0.69, 0.02]], C: [[0.33, 0.145], [0.51, 0.155], [0.62, 0.16]], grip: [0.5, 0], under: ["palm", "T"], nick: [0.3, 0.3], w: { A: [0.1, 0.094], B: [0.102, 0.096], C: [0.096, 0.088] } });
+add(P, "bar", { palm: [[-0.08, -0.13], [0.12, -0.24], [0.27, -0.29], [0.4, -0.24], [0.45, 0], [0.4, 0.19], [0.28, 0.24], [0.14, 0.2], [-0.08, 0.13]], T: [[0.14, -0.12], [0.36, -0.29], [0.6, -0.27]], A: [[0.36, -0.14], [0.55, -0.15], [0.66, -0.13]], B: [[0.36, 0.01], [0.57, 0.01], [0.69, 0.02]], C: [[0.33, 0.145], [0.51, 0.155], [0.62, 0.16]], grip: [0.5, 0], under: ["palm", "T"], nick: [0.3, 0.3], w: { A: [0.1, 0.094], B: [0.102, 0.096], C: [0.096, 0.088] } });
 add(P, "spoon", { palm: FP, T: [[0.14, -0.1], [0.38, -0.17], [0.62, -0.14]], A: [[0.26, -0.13], [0.5, -0.17], [0.64, -0.06]], B: [[0.26, 0.02], [0.47, 0.03], [0.57, 0.07]], C: [[0.24, 0.14], [0.41, 0.155], [0.49, 0.18]], grip: [0.6, -0.12], top: ["T"], nick: [0.12, 0.2], w: { T: [0.112, 0.082], A: [0.1, 0.088] } });
 P.onMouth = P.clap; P.flat = P.push;
 export const POSES = { rose: R, tom: P, nell: P };
@@ -102,51 +107,54 @@ function lifted(pts, f, v) {
 const CR = [[[-0.12, 0.05], [0.0, 0.02], [0.06, 0.055], [0.17, 0.02], [0.22, 0.05], [0.31, 0.03]], [[0.17, 0.02], [0.2, -0.05], [0.28, -0.085]], [[0.22, 0.05], [0.25, 0.11], [0.31, 0.14]]];      // hairline cracks on the back of a clay hand
 
 export function hand(who, name, o = {}) {
-  const Q = poseOf(who, name, o.to, clamp(o.u ?? 0)), { S, side, T } = place(who, o), k = o.k ?? 200, w = o.w ?? lineW(k), slim = w * 0.45, lt = o.light ?? 1, X = o.x ?? 0, Y = o.y ?? 0;
-  const cl = who === "rose" ? 1 : clamp(o.clay ?? 0), col = (a, b) => mix(M[a], M[b], cl), sk = { f: col("skin", "clay"), s: mix(col("skinS", "clayS"), col("skin", "clay"), 0.18), l: col("skinL", "clayL") };
-  const fdir = (o.fdir ?? o.ang ?? 0) * D, wr0 = WRIST[who] * k * (o.size ?? 1), stub = o.stub === false ? null : { len: 0.16 * k, hw: (d) => wr0 + d * 0.06, ...(o.stub ?? {}) };
-  const lf = o.lift ?? [0, 0, 0, 0], C = {}, HW = {}, Dp = {};
-  for (const f of FN) { C[f] = sample(lifted(Q[f], f, clamp(lf[LI[f]])).map(T), 4); const [a, b] = Q.w[f].map((v) => v * S); HW[f] = (s) => Math.max(1, lerp(a, b, Math.pow(s, 1.25)) - slim); Dp[f] = path(tube(C[f], HW[f])); }
-  Dp.palm = path(Q.palm.map(T));
-  const q = (d) => [X + Math.cos(fdir) * d, Y + Math.sin(fdir) * d], into = 0.05 * k, sl = stub?.len ?? 0;
-  const stubT = (ext) => tube([-sl - ext, -sl * 0.66, -sl * 0.33, 0, into].map(q), (v) => stub.hw([sl + ext, sl * 0.66, sl * 0.33, 0, 0][Math.round(v * 4)]) - slim, { tip: false }), st0 = stub ? stubT(0) : null;
-  const seam = (a, b, len) => {       // the cut between two lobes: from the notch at the tips into the palm, thinning out
-    if (len <= 0.02) return ""; const m = C.A.length - 1, mid = (u) => { const i = Math.min(m - 1, Math.floor(u * m)), v = u * m - i, p = l2(C[a][i], C[a][i + 1], v), r = l2(C[b][i], C[b][i + 1], v); return [l2(p, r, HW[a](u) / (HW[a](u) + HW[b](u))), Math.hypot(p[0] - r[0], p[1] - r[1])]; };
-    let u0 = 1; while (u0 > 0.25 && mid(u0)[1] > (HW[a](u0) + HW[b](u0)) * 0.98) u0 -= 0.02;
-    const e = mid(1)[0], e0 = mid(0.8)[0], el = Math.hypot(e[0] - e0[0], e[1] - e0[1]) || 1, ex = u0 >= 1 ? Math.max(0, HW[a](1) * 0.55) + w * 0.4 : 0;
-    const p0 = u0 >= 1 ? [e[0] + (e[0] - e0[0]) / el * ex, e[1] + (e[1] - e0[1]) / el * ex] : mid(Math.min(1, u0 + 0.12))[0], tot = Math.hypot(C[a][m][0] - C[a][0][0], C[a][m][1] - C[a][0][1]) || 1, u1 = Math.max(0.02, Math.min(u0, 0.62) - len * S / tot);
-    return stroke([p0, mid((u0 + u1) / 2)[0], mid(u1)[0]], w * 0.95, { a: 0, b: 0.75 });
+  const Q = poseOf(who, name, o.to, clamp(o.u ?? 0)), { S, side, T } = place(who, o), k = o.k ?? 200, w = o.w ?? lineW(k), slim = w * 0.45, lt = o.light ?? 1, X = o.x ?? 0, Y = o.y ?? 0, rose = who === "rose";
+  const cl = rose ? 1 : clamp(o.clay ?? 0), col = (a, b) => mix(M[a], M[b], cl), sk = { f: col("skin", "clay"), s: mix(col("skinS", "clayS"), col("skin", "clay"), 0.15), l: col("skinL", "clayL") };
+  const fdir = (o.fdir ?? o.ang ?? 0) * D, fa = Math.cos(fdir), fb = Math.sin(fdir), wr0 = WRIST[who] * k * (o.size ?? 1), stub = o.stub === false ? null : { len: 0.16 * k, hw: (d) => wr0 + d * 0.06, ...(o.stub ?? {}) };
+  const lf = o.lift ?? [0, 0, 0, 0], C = {}, HW = {}, d0 = {};
+  for (const f of FN) { C[f] = sample(lifted(Q[f], f, clamp(lf[LI[f]])).map(T), 3); const [a, b] = Q.w[f].map((v) => v * S); HW[f] = (s) => Math.max(1, lerp(a, b, Math.pow(s, 1.25)) - slim); d0[f] = rel(tube(C[f], HW[f])); }
+  d0.palm = rel(Q.palm.map(T));
+  const q = (d) => [X + fa * d, Y + fb * d], into = 0.06 * k, sl = stub?.len ?? 0;
+  const stubT = (ext) => tube([-sl - ext, -sl * 0.4, into].map(q), (v) => stub.hw([sl + ext, sl * 0.4, 0][Math.round(v * 2)]) - slim, { tip: false }), stubP = stub ? stubT(0) : null;
+  const near = (f, p) => { let m = 1e9; const n = C[f].length - 1; for (let i = 0; i < n; i++) { const [ax, ay] = C[f][i], [bx, by] = C[f][i + 1], dx = bx - ax, dy = by - ay, u = clamp(((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy || 1)); m = Math.min(m, Math.hypot(p[0] - ax - dx * u, p[1] - ay - dy * u) - HW[f]((i + u) / n)); } return m; };
+  const seam = (a, b, len) => {       // the cut between two lobes: from the notch where they part into the palm, thinning out
+    if (len <= 0.02) return ""; const m = C.A.length - 1, mid = (u) => { const i = Math.min(m - 1, Math.floor(u * m)), v = u * m - i, p = l2(C[a][i], C[a][i + 1], v), r = l2(C[b][i], C[b][i + 1], v); return l2(p, r, HW[a](u) / (HW[a](u) + HW[b](u))); };
+    const e = mid(1), e0 = mid(0.8), at = (u) => u <= 1 ? mid(u) : [e[0] + (e[0] - e0[0]) * (u - 1) * 5, e[1] + (e[1] - e0[1]) * (u - 1) * 5], gap = (u) => Math.min(near(a, at(u)), near(b, at(u)));
+    let u0 = 0.3; while (u0 < 1.4 && gap(u0) < w * 0.25) u0 += 0.02;       // here the two lobes part
+    const tot = Math.hypot(e[0] - C[a][0][0], e[1] - C[a][0][1]) || 1, u1 = Math.max(0.02, Math.min(u0 - 0.1, 0.55) - len * S / tot);
+    return stroke([at(u0 + 0.02), at(lerp(u0, u1, 0.35)), at(lerp(u0, u1, 0.7)), at(u1)], w * 1.05, { a: 0, b: 0.9 });
   };
   const clayMarks = () => {
-    const c = clamp(o.crack ?? (who === "rose" ? 1 : clamp((cl - 0.5) * 2))); if (c <= 0) return "";
-    return CR.map((L, i) => stroke(L.slice(0, Math.max(2, Math.ceil(L.length * c))).map(T), w * (i ? 0.34 : 0.46), { col: M.clayD, a: 0.25, b: 0.6 })).join("");
+    const c = clamp(o.crack ?? (rose ? 1 : clamp((cl - 0.45) * 2))); if (c <= 0) return "";
+    return CR.map((L, i) => crack(L.map(T), { k, u: c, w: i ? 0.007 : 0.01, seed: 11 + i * 7, branch: i ? 0 : 1, lit: 0 })).join("") + [[0.05, -0.07], [0.12, 0.1], [0.36, -0.04], [0.4, 0.07], [0.62, -0.11], [0.68, 0.03]].map((p, i) => { const z = T(p); return `<circle cx="${f1(z[0])}" cy="${f1(z[1])}" r="${f1(k * (0.0035 + 0.002 * (i % 3)))}" fill="${i % 2 ? sk.l : M.clayS}"/>`; }).join("");
   };
+  const ALL = ["palm", ...FN], un = Q.under;
   const layer = (L, top) => {
-    if (!L.length && !top.length) return ""; let s = ""; const wr = L.includes("palm") && stub;
+    let s = ""; const pal = L.includes("palm"), wr = pal && stub;
     if (L.length) {
-      const id = UG.uid("h"), ps = L.map((f) => `<path d="${Dp[f]}"/>`).join(""), sh = 0.045 * S, all = ps + (wr ? `<path d="${path(st0)}"/>` : "");
-      if (wr) s += `<path d="${path(st0.slice(0, 5), false)}${path(st0.slice(5), false)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 2)}"/>`;
-      s += `<g id="${id}i" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.75)}" stroke-linejoin="round">${ps}</g><use href="#${id}i" x="${f1(w * 0.12 * -lt)}" y="${f1(w * 0.3)}"/>`;
-      // flat tone + one hard shadow along the lower edge + light strokes
-      const a = Math.cos(fdir), b = Math.sin(fdir), box = wr ? poly([[-sl, -3 * S], [2.5 * S, -3 * S], [2.5 * S, 3 * S], [-sl, 3 * S]].map(([x, y]) => [X + a * x - b * y, Y + b * x + a * y])) : poly([[X - 2 * S, Y - 2 * S], [X + 2 * S, Y - 2 * S], [X + 2 * S, Y + 2 * S], [X - 2 * S, Y + 2 * S]]);
-      s += `<clipPath id="${id}">${all}</clipPath><g clip-path="url(#${id})"><path d="${box}" fill="${sk.s}"/><g fill="${sk.f}" stroke="${sk.f}" stroke-width="${f1(w * 0.7)}" transform="translate(${f1(sh * lt * 0.7)} ${f1(-sh * 1.2)})">${ps}${wr ? `<path d="${path(stubT(0.12 * k))}"/>` : ""}</g>`;
-      if (L.includes("palm") && cl > 0.5) s += clayMarks();
-      if (o.rim) { const r = o.rimSide ?? 1, rr = (L.includes("palm") ? [...(wr ? st0.slice(r * side > 0 ? 0 : 5, r * side > 0 ? 5 : 10) : [])] : []); s += `<g fill="none" stroke="${o.rim}" stroke-width="${f1(w * 1.1)}" stroke-linejoin="round">${rr.length ? `<path d="${path(rr, false)}"/>` : ""}${rimLine(L, r)}</g>`; }
-      s += "</g>" + (["A", "B"].every((f) => L.includes(f)) ? seam("A", "B", Q.nick[0]) : "") + (["B", "C"].every((f) => L.includes(f)) ? seam("B", "C", Q.nick[1]) : "");
+      const id = UG.uid("h"), sh = 0.045 * S, ext = wr ? `<path d="${rel(stubT(0.12 * k))}"/>` : "", rd = o.rimDir ?? [-0.5, -1], rw = o.rim ? w * 1.15 / Math.hypot(...rd) : 0, use = `<use href="#${id}"/>`;
+      s += `<defs><path id="${id}" d="${L.map((f) => d0[f]).join("")}"/></defs>`;
+      if (wr) { const E1 = rel(stubP.slice(0, 3), false) + rel(stubP.slice(3), false); s += `<path d="${E1}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 1.9)}"/>`; }
+      s += `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.75)}" stroke-linejoin="round">${use}<use href="#${id}" x="${f1(w * -0.12 * lt)}" y="${f1(w * 0.3)}"/></g>`;
+      s += `<clipPath id="${id}c">${use}${wr ? `<path d="${rel(stubP)}"/>` : ""}</clipPath><g clip-path="url(#${id}c)">`;
+      const body = (dx, dy, c, sw) => `<g fill="${c}"${sw ? ` stroke="${c}" stroke-width="${f1(sw)}"` : ""} transform="translate(${f1(dx)} ${f1(dy)})">${use}${ext}</g>`;
+      s += (o.rim ? body(0, 0, o.rim) : "") + body(-rd[0] * rw, -rd[1] * rw, sk.s, o.rim ? 0 : w) + (o.rim ? `<clipPath id="${id}r"><use href="#${id}" x="${f1(-rd[0] * rw)}" y="${f1(-rd[1] * rw)}"/>${ext.replace("<path", `<path transform="translate(${f1(-rd[0] * rw)} ${f1(-rd[1] * rw)})"`)}</clipPath><g clip-path="url(#${id}r)">` : "") + body(sh * lt * 0.7, -sh * 1.2, sk.f, w * 0.7);
+      // two light strokes where the light lies: the back of the hand, the first lobe
+      if (L.includes("A") && !o.rim) { const z = tube(C.A, (v) => HW.A(v) * 0.55, { tip: false }), g = lt * side >= 0 ? z.slice(2, 6) : z.slice(8, 12).reverse(); s += stroke(g, w * 0.55, { col: sk.l, a: 0.5, b: 0.5 }); }
+      if (pal && !o.rim) s += stroke([[0.02, -0.075], [0.13, -0.095], [0.23, -0.125]].map(([a, b]) => T([a, b * (lt * side >= 0 ? 1 : -1)])), w * 0.6, { col: sk.l, a: 0.5, b: 0.5 });
+      if (pal && cl > 0.45) s += clayMarks();
+      s += (o.rim ? "</g>" : "") + "</g>" + (L.includes("A") && L.includes("B") ? seam("A", "B", Q.nick[0]) : "") + (L.includes("B") && L.includes("C") ? seam("B", "C", Q.nick[1]) : "");
     }
-    for (const f of top) { const cc = C[f].slice(1), iw = w * 0.9; s += `<path d="${path(tube(cc, (v) => HW[f](v) - 1.5 + (iw + 1.5) * clamp((v - 0.04) * 3)))}" fill="${E.ink}"/><path d="${Dp[f]}" fill="${sk.f}"/>`; }
+    for (const f of top) { const cc = C[f].slice(1), iw = w * 0.9; s += `<path d="${rel(tube(cc, (v) => HW[f](v) - 1.5 + (iw + 1.5) * clamp((v - 0.04) * 3)))}" fill="${E.ink}"/><path d="${d0[f]}" fill="${sk.f}"/>`; }
     return s;
   };
-  const rimLine = (L, r) => { const f = r > 0 ? (Q.top.includes("T") || !L.includes("T") ? "A" : "T") : "C", t = L.includes(f) ? tube(C[f], HW[f], { tip: false }) : null; if (!t) return ""; const m = t.length / 2; return `<path d="${path(r > 0 ? t.slice(2, m) : t.slice(m).reverse().slice(2), false)}"/>`; };
-  const ALL = ["palm", ...FN], un = Q.under, base = (t) => ALL.filter((f) => un.includes(f) === t && !Q.top.includes(f));
+  const base = (t) => ALL.filter((f) => un.includes(f) === t && !Q.top.includes(f));
   let under = layer(base(true), Q.top.filter((f) => un.includes(f))), over = layer(base(false), Q.top.filter((f) => !un.includes(f)));
-  const ha = T(o.holeAt ?? [0.27, 0.0]), hu = clamp(o.hole ?? 0); if (hu > 0) { const s = holeMark(ha[0], ha[1], 0.082 * S * hu, w); if (un.includes("palm")) under += s; else over += s; }
-  const lm = Math.max(...lf), sd = 0.05 * S * (1 + lm * 0.8), shadow = `<g fill="${mix(M.skinS, E.ink, 0.35)}" opacity="0.55" transform="translate(${f1(-sd * 0.5 * lt)} ${f1(sd)})">${ALL.map((f) => `<path d="${Dp[f]}"/>`).join("")}</g>`;
+  const ha = T(o.holeAt ?? [0.27, 0]); if ((o.hole ?? 0) > 0) { const s = hole(ha[0], ha[1], HOLE_R[4] * k * 0.92, { k, u: o.hole, squash: 0.88, ang: o.ang ?? 0, seed: 4 }); if (un.includes("palm")) under += s; else over += s; }
+  const sd = 0.05 * S * (1 + Math.max(...lf) * 0.8), shadow = `<path d="${ALL.map((f) => d0[f]).join("")}" fill="${mix(M.skinS, E.ink, 0.35)}" opacity=".55" transform="translate(${f1(-sd * 0.5 * lt)} ${f1(sd)})"/>`;
   const m = C.A.length - 1, at = { wrist: [X, Y], palm: T([0.34, 0]), tip: C.B[m], thumb: C.T[m], grip: T(Q.grip), lobes: [C.A[m], C.B[m], C.C[m]], hole: ha };
-  if (o.owner !== null) logHand({ owner: o.owner ?? who, wrist: [X, Y], tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: o.big ?? who === "rose", cover: o.cover, arm: o.arm, ...(who === "rose" ? { creature: true } : {}) });
+  if (o.owner !== null) logHand({ owner: o.owner ?? who, wrist: [X, Y], tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: o.big ?? rose, cover: o.cover, arm: o.arm, ...(rose ? { creature: true } : {}) });
   return { svg: under + over, under, over, shadow, at };
 }
-const holeMark = (x, y, r, w) => `<g transform="translate(${f1(x)} ${f1(y)})"><circle r="${f1(r * 1.28)}" fill="${M.rim}" stroke="${M.clayD}" stroke-width="${f1(w * 0.4)}"/><circle r="${f1(r)}" fill="${M.hole}"/></g>`;
 export const roseHand = (pose, o) => hand("rose", pose, o), tomHand = (pose, o) => hand("tom", pose, o), nellHand = (pose, o) => hand("nell", pose, o);
 export function handAt(who, pose, o) {
   const Q = poseOf(who, pose, o.to, clamp(o.u ?? 0)), { T } = place(who, { ...o, x: 0, y: 0 }), g = T({ tip: Q.B[2], thumb: Q.T[2], palm: [0.34, 0] }[o.by] ?? Q.grip); return hand(who, pose, { ...o, x: o.grip[0] - g[0], y: o.grip[1] - g[1] });
