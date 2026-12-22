@@ -371,7 +371,7 @@ wav(OUT + "/music.wav", M)
 HIM, HAG, HER = -.3, .35, .0
 # 0-13 the hag's held wet breath in jerks, beside him (right), under everything
 sfx("iz-kiss", .02, 1.0, pan=-.1, tag="the kiss")
-jerks("iz-wetbreath", .4, C["sniff"][0] - .2, .5, (1.0, 1.9), pan=HAG, dur=1.6, tag="held wet breath")
+jerks("iz-wetbreath", .4, C["sniff"][0] - .2, .85, (1.0, 1.9), pan=HAG, dur=1.6, tag="held wet breath")
 sfx("iz-nailskin", C["nailLift"], 1.0, pan=.1, tag="nail lifts")
 bed("iz-nailskin", C["nailStroke"][0] + .5, C["nailStroke"][1], .8, pan=.1, tag="nail stroking skin")
 sfx("iz-clawclose", C["nailsClose"][0], 1.0, pan=.15, dur=C["nailsClose"][1] - C["nailsClose"][0], tag="claws close on his ear")
@@ -381,7 +381,7 @@ sfx("iz-noselaugh", C["wave"][0] + .15, 1.0, pan=HAG, dur=C["wave"][1] - C["wave
 # 6.8-8.8 sniffing up his arm, seven short sniffs
 for k in range(7): sfx("iz-sniff", C["sniff"][0] + k * (C["sniff"][1] - C["sniff"][0] - .25) / 6 + .04 * rnd(), .9, pan=HAG - .1 + k * .03, dur=.45, tag="sniff %d/7" % (k + 1))
 bed("iz-sleepbreath", SHOT[4]["t0"] + .1, C["riceLaid"] + .3, .5, pan=-.6, fade=.4, tag="sleepers breathing")
-jerks("iz-wetbreath", C["sniff"][1] + .1, C["crawl"][0] + 1.5, .4, (1.2, 2.0), pan=HAG, dur=1.4, tag="held wet breath")
+jerks("iz-wetbreath", C["sniff"][1] + .1, C["crawl"][0] + 1.5, .7, (1.2, 2.0), pan=HAG, dur=1.4, tag="held wet breath")
 # 10.9-13.7 rubbing hands, rice laid in his palm, sticky folding
 sfx("iz-handrub", 10.85, .8, pan=.2, dur=.9, tag="rubbing hands"); sfx("iz-ricepalm", C["riceLaid"], 1.0, pan=0, tag="rice laid in a palm")
 bed("iz-stickyfold", C["fold"][0], C["fold"][1], 1.0, pan=0, fade=.1, tag="sticky folding"); sfx("iz-cloth", C["fold"][0] - .1, .5, pan=-.2, tag="his sleeve")
@@ -389,7 +389,7 @@ bed("iz-stickyfold", C["fold"][0], C["fold"][1], 1.0, pan=0, fade=.1, tag="stick
 bed("iz-crawl", C["crawl"][0], C["crawl"][1] + 1.8, 1.0, pan=0, swell=lambda t: .55 + .45 * min(1, (t - C["crawl"][0]) / 3.5), fade=.3, tag="tiny dry crawling")
 sfx("iz-grainfall", C["crawl"][0] + 2.6, .6, pan=-.1, tag="a grain drops"); sfx("iz-jawclick", SHOT[6]["framings"][1][1] - .2, .6, pan=-.3, tag="his lips part")
 # 17.3-24: her voice alone (hall echo in the mix); the hag breathes; he stops the finger
-sfx("iz-wetbreath", C["musicCut1"] + 1.3, .35, pan=HAG, dur=1.8, tag="held wet breath"); sfx("iz-hairfinger", SHOT[8]["t0"] + .15, .6, pan=HAG, tag="her nails slide off")
+sfx("iz-wetbreath", C["musicCut1"] + 1.3, .5, pan=HAG, dur=1.8, tag="held wet breath"); [sfx("iz-wetbreath", q, g, k=i, pan=HAG, dur=1.3, tag="held wet breath, no music") for i, (q, g) in enumerate([(20.75, .6), (22.95, 1.0), (24.0, .8)])]; sfx("iz-hairfinger", SHOT[8]["t0"] + .15, .6, pan=HAG, tag="her nails slide off")
 sfx("iz-grainfall", C["riceFall"], 1.0, pan=-.2, tag="rice falls on stone"); sfx("iz-cloth", C["pull"], .8, pan=-.2, tag="sleeve, he pulls")
 for k, t in enumerate(C["knuckles"]): sfx("iz-knuckle", t, 1.0, pan=HAG, tag="knuckle %d/3" % (k + 1))
 sfx("iz-hairfinger", C["comb"], 1.0, pan=HIM, dur=.9, tag="fingers in hair"); sfx("iz-combsnap", C["snap"], 1.2, k=0, pan=HIM, tag="comb tooth SNAP")
