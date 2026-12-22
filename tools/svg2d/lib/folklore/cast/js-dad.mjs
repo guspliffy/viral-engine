@@ -17,7 +17,7 @@
 //     awakeBust   12, 13, 15  chest-up, faces LEFT. near hand reaches (thumb on a cheek: near: { grip, pose: "thumb" }), far holds the paper (far: { grip, pose: "pinch" }). The arm never bends: the shoulder comes along.
 //     sit         16-18       on the bench, faces left; at.seat = his near knee, where she sits. back = body, far arm | girl | hands = near arm.   near / far as above
 //     hug         20          back = body | front = head | girl | hands = both arms round her.    close 0..1 (0 = open arms). Draw the girl BEFORE d.front, so that his chin lies over her hair
-//     handOnBack  21          only the arm + hand on her back: head = the MIDDLE of the hand, k = his px per hh.   grey 0..1 (a hard edge fingertips -> wrist), stiff 0..1 (lobe after lobe jerks straight), points 0..1 (bends into the cloth)
+//     handOnBack  21          only the arm + hand on her back: head = the MIDDLE of the hand, k = his px per hh.   grey 0..1 (a hard edge fingertips -> wrist), points 0..1 (it darkens and the lobes run out into points, one after the other; stiff 0..1 = the lobes on a clock of their own, 3 steps of .33)
 //     shoulder    22          bust from the front, both arms go down round her. For change(u).
 //     over        23, 24      the neck has lifted the head: neckTo; back = body, far arm | girl | front = neck, head | hands = near arm.   open 0..1
 //     backTurn    25          bust from behind; yaw 180 -> 90 (bed on the right)
@@ -51,7 +51,7 @@ export function jerk(t, keys, f = 3) {
 }
 export function change(u) {   // the best two seconds of the film: he smiles, he goes out, he finds us, he opens
   const s = u * 2, st = (a, b) => clamp((s - a) / (b - a)), e = (a, b) => sm(a, b, s), unhook = 1 - (1 - st(1.7, 1.8)) ** 2, first = e(1.15, 1.5);
-  return { state: "awake", awake: 1 - e(.45, .8), empty: e(.5, 1.25), expr: "love", eyesOut: e(.42, .62), pin: st(.9, .97), look: s < 1.62 ? [lerp(-.9, 0, st(.93, 1.0)), lerp(.6, 0, st(.93, 1.0))] : [0, 0], cross: 0, crack: e(1.0, 1.35), jaw: first + unhook, nostril: lerp(.1, .8, e(.9, 1.3)), throat: .35 * unhook, dark: e(.45, 1.2), under: .8 * e(.6, 1.3), frost: lerp(.35, 1, e(.6, 1.2)), blink: 0, sleepless: 1 };
+  return { state: "awake", awake: 1, empty: e(.55, 1.3), expr: "love", eyesOut: e(.42, .62), pin: st(.9, .97), look: s < 1.62 ? [-.8, .7] : [0, 0], cross: s > .93 && s < 1.62 ? 1 : 0, crack: e(1.0, 1.35), jaw: first + unhook, nostril: lerp(.1, .8, e(.9, 1.3)), throat: .35 * unhook, dark: e(.45, 1.2), under: .8 * e(.6, 1.3), frost: lerp(.35, 1, e(.6, 1.2)), blink: 0, sleepless: 1 };
 }
 
 // ================================================================ the tools of the robe
@@ -123,19 +123,19 @@ const HG3 = [[-.1, -.12], [.06, -.18], [.17, -.24], [.27, -.3], [.38, -.31], [.5
 const CLAWS = { plant: HP3, reach: HR3, hold: HG3 };
 function claw(c, W, ang, u, o = {}) {   // u = points 0..1
   const k = c.k * (o.size ?? 1), side = o.side ?? 1, a = ang * D, ca = Math.cos(a), sa = Math.sin(a), T = (p) => { const x = p[0] * k, y = p[1] * k * side; return [W[0] + x * ca - y * sa, W[1] + x * sa + y * ca, ...(p[2] ? [1] : [])]; };
-  const B0 = CLAWS[o.kind ?? "reach"], rs = o.raise ?? [0, 0, 0], B = rs.some((q) => q) ? B0.map((p, i) => { const lb = i >= 3 && i <= 7 ? 0 : i >= 9 && i <= 13 ? 1 : i >= 15 && i <= 18 ? 2 : -1; if (lb < 0 || !rs[lb]) return p; const pv = [[.2, -.2], [.32, -.02], [.3, .14]][lb], q = [30, 34, -34][lb] * -rs[lb] * D, x = p[0] - pv[0], y = p[1] - pv[1]; return [pv[0] + x * Math.cos(q) - y * Math.sin(q), pv[1] + x * Math.sin(q) + y * Math.cos(q), ...(p[2] ? [1] : [])]; }) : B0, st = o.stiff, pts = HM.map((p, i) => { const q = B[i], lobe = i >= 3 && i <= 7 ? 0 : i >= 9 && i <= 13 ? 1 : i >= 15 && i <= 18 ? 2 : -1; let v = u; if (st != null && lobe >= 0) v = u * clamp(st * 3 - lobe); return [lerp(p[0], q[0], v), lerp(p[1], q[1], v), ...(q[2] && u > .5 ? [1] : [])]; });
-  const d = path(pts.map(T)), id = JS.uid("k"), w = c.w, sk = o.skin ?? c.skin, f = mix(sk.f, M.claw, u), s = mix(sk.s, M.clawD, u * .7);
+  const B0 = CLAWS[o.kind ?? "reach"], rs = o.raise ?? [0, 0, 0], B = rs.some((q) => q) ? B0.map((p, i) => { const lb = i >= 3 && i <= 7 ? 0 : i >= 9 && i <= 13 ? 1 : i >= 15 && i <= 18 ? 2 : -1; if (lb < 0 || !rs[lb]) return p; const pv = [[.2, -.2], [.32, -.02], [.3, .14]][lb], q = [30, 34, -34][lb] * -rs[lb] * D, x = p[0] - pv[0], y = p[1] - pv[1]; return [pv[0] + x * Math.cos(q) - y * Math.sin(q), pv[1] + x * Math.sin(q) + y * Math.cos(q), ...(p[2] ? [1] : [])]; }) : B0, st = o.stiff, LV = [0, 1, 2].map((l) => st != null ? u * clamp(st * 3 - l) : u), pts = HM.map((p, i) => { const q = B[i], lobe = i >= 3 && i <= 7 ? 0 : i >= 9 && i <= 13 ? 1 : i >= 15 && i <= 18 ? 2 : -1; const v = lobe >= 0 ? LV[lobe] : u; return [lerp(p[0], q[0], v), lerp(p[1], q[1], v), ...(q[2] && v > .5 ? [1] : [])]; });
+  const d = path(pts.map(T)), dOpen = path(pts.map(T), false), id = JS.uid("k"), w = c.w, sk = o.skin ?? c.skin, f = mix(sk.f, M.claw, u), s = mix(sk.s, M.clawD, u * .7);
   let g = fillD(path([[.1, .3], [.24, .06], [.5, .1], [.6, .0], [.9, .1], [.9, .6], [.0, .6]].map(T)), s, .55 * (1 - u));
   if (u > .3) g += fillD(path((side > 0 ? [[.0, .3], [.1, .1], [.24, .06], [.3, .1], [.42, .3], [.9, .6], [.3, .8]] : [[.0, -.3], [.1, -.1], [.2, -.1], [.3, -.2], [.5, -.4], [.9, -.7], [.2, -.8]]).map((q) => T(side > 0 ? q : [q[0], q[1] ]))), mix(M.claw, E.ink, .4), u * .8);
-  if (o.grey > 0) { const xf = lerp(.62, -.18, clamp(o.grey)), Z = Array.from({ length: 11 }, (_, i) => T([xf + (i % 2 ? .035 : -.035) * (.4 + 1.2 * hash(i * 3.7 + 5)), -.5 + i * .1])); const gf = mix(M.deadF, M.claw, u), gs = mix(M.deadS, E.ink, .35); g += fillD(path([...Z.map((p, i) => i % 10 ? p : [...p, 1]), [...T([1.3, .6]), 1], [...T([1.3, -.6]), 1]]), gf) + strokeD(path(Z, false), gs, w * .9); }
+  if (o.grey > 0) { const xf = lerp(.62, -.18, clamp(o.grey)), Z = Array.from({ length: 11 }, (_, i) => T([xf + (i % 2 ? .035 : -.035) * (.4 + 1.2 * hash(i * 3.7 + 5)), -.5 + i * .1])); const gf = mix(skinAt(1, 1).f, M.claw, u), gs = mix(M.deadS, E.ink, .35); g += fillD(path([...Z.map((p, i) => i % 10 ? p : [...p, 1]), [...T([1.3, .6]), 1], [...T([1.3, -.6]), 1]]), gf) + strokeD(path(Z, false), gs, w * .9); }
   if (u > .05) {   // the lobes run out into the dark: a ragged hard edge, no nails
-    for (const [r, t, m] of [[4, 5, [.3, -.42]], [10, 11, [.42, -.14]], [16, 17, [.42, .2]]]) { const tip = pts[t], root = l2(pts[t - 2] ?? tip, pts[t + 2], .5), dx = tip[0] - root[0], dy = tip[1] - root[1], q = (al, ac) => T([root[0] + dx * al - dy * ac, root[1] + dy * al + dx * ac]); g += fillD(path([q(.12, -.9), q(.24, -.5), [...q(.1, -.2), 1], q(.2, 0), [...q(.08, .22), 1], q(.26, .5), q(.14, .9), [...q(1.3, .7), 1], [...q(1.3, -.7), 1]]), M.clawD, u * .92); }
+    for (const [r, t, m, lb] of [[4, 5, 0, 0], [10, 11, 0, 1], [16, 17, 0, 2]]) { const tip = pts[t], root = l2(pts[t - 2] ?? tip, pts[t + 2], .5), dx = tip[0] - root[0], dy = tip[1] - root[1], q = (al, ac) => T([root[0] + dx * al - dy * ac, root[1] + dy * al + dx * ac]); g += fillD(path([q(.12, -.9), q(.24, -.5), [...q(.1, -.2), 1], q(.2, 0), [...q(.08, .22), 1], q(.26, .5), q(.14, .9), [...q(1.3, .7), 1], [...q(1.3, -.7), 1]]), M.clawD, LV[lb] * .92); }
     if (!c.small) g += (o.kind === "plant" ? [[[.0, -.1], [.12, -.16], [.26, -.33]], [[.12, -.16], [.2, -.27]], [[-.02, -.02], [.14, -.04], [.27, -.12]], [[.14, -.04], [.2, .02]], [[0, .08], [.13, .14], [.27, .32]], [[.13, .14], [.17, .25]]] : [[[0, -.09], [.09, -.12], [.2, -.22]], [[-.02, -.01], [.12, -.03], [.3, -.03]], [[.12, -.03], [.2, .02]], [[0, .07], [.12, .1], [.3, .14]]]).map((A) => taperLine(A.map(T), w * .5, { col: M.clawL, op: u * .85, b: .5 })).join("");
   }
   const tip = T(pts[11]), palm = T([.27, 0]);
   if (o.owner) logHand({ owner: o.owner, wrist: W, tip, grip: palm, pose: "palm", headH: c.k * .9, big: true, holds: o.holds, touch: o.touch, cover: o.cover });
   const rimP = side > 0 ? pts.slice(0, 6) : pts.slice(16, 22);
-  return { svg: `<path d="${d}" fill="${f}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${g}</g>` + (u > .5 && c.ice > .5 ? iceEdge(sample(pts.slice(1, 5).map(T).map((p) => p.slice(0, 2)), 5), .03 * k, Math.max(1.5, .012 * k), 7 + (o.seed ?? 0), { op: u, inside: .2, side }) + iceEdge(sample(pts.slice(18, 21).map(T).map((p) => p.slice(0, 2)), 5), .03 * k, Math.max(1.5, .012 * k), 9, { op: u, inside: .2, side }) : ""), at: { wrist: W, palm, tip, grip: palm } };
+  return { svg: `<path d="${dOpen}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/><path d="${d}" fill="${f}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${g}</g>` + (u > .5 && c.ice > .5 ? iceEdge(sample(pts.slice(1, 5).map(T).map((p) => p.slice(0, 2)), 5), .03 * k, Math.max(1.5, .012 * k), 7 + (o.seed ?? 0), { op: u, inside: .2, side }) + iceEdge(sample(pts.slice(18, 21).map(T).map((p) => p.slice(0, 2)), 5), .03 * k, Math.max(1.5, .012 * k), 9, { op: u, inside: .2, side }) : ""), at: { wrist: W, palm, tip, grip: palm } };
 }
 // the patch Mom sewed on his left sleeve. torn: one corner hangs, the hole is dark, the threads swing free
 function sewn(c, pc, R, deg) {
@@ -259,8 +259,8 @@ function bodyFront(c, o = {}) {
   const yoke = `<clipPath id="${yid}"><path d="${yd}"/></clipPath><path d="${yd}" fill="${c.robe}"/><g clip-path="url(#${yid})">${fillD(poly(c.P([[-1, 1.04], [1, 1.04], [1, 1.4], [-1, 1.4]])), M.bandB)}${shade(c, [[[L * .5, .6], [L * .6, 1.3], [L * 1, 1.3], [L * 1, .6]]], .5)}${cloud(c, c.T([-.46, .93]), .22 * c.k, -12 * c.f)}${cloud(c, c.T([.46, .93]), .22 * c.k, 12 * c.f)}</g>${strokeD(path(YL, false), E.ink, c.w * 2.8)}${strokeD(path(YL, false), M.trim, c.w * 1.8)}`;
   const col = gold(c, c.P([[-.27, .56], [-.2, .68], [-.06, .78], [.02, .86], [.03, 1.15]]), 1.15) + gold(c, c.P([[.27, .56], [.2, .68], [.08, .76], [.02, .86]]), 1.15);
   const colB = `<path d="${path(c.P([[-.27, .56], [-.2, .47], [0, .43], [.2, .47], [.27, .56], [.1, .8], [-.05, .8]]))}" fill="${mix(M.lining, E.ink, .3)}" stroke="${E.ink}" stroke-width="${f1(c.w * 1.6)}"/>`;
-  const hr = e > .02 ? [-1, 1].map((s) => horn(c, [[s * .2, .7, 1], [s * .3, lerp(.6, .2, e)], [s * .42, lerp(.62, .02, e), 1], [s * .56, lerp(.66, .3, e)], [s * .74, .9, 1]], [[[[s * .42, 0], [s * .46, .4], [s * .4, .9], [s * .8, .9], [s * .7, .4]], "s"], [[[s * .4, .12], [s * .33, .4], [s * .3, .7]], .8], [[[s * .45, .2], [s * .55, .45], [s * .58, .7]], .7]])).join("") : "";
-  const ice = iceOn(c, [[-.8, .93 + sl], [-.62, .78 + sl], [-.4, .66 + sl]], .06, .013, 31) + iceOn(c, [[.4, .66 + sl], [.62, .78 + sl], [.8, .93 + sl]], .06, .013, 32) + (e > .3 ? [-1, 1].map((s) => iceOn(c, s < 0 ? [[-.52, .3], [-.42, .02], [-.3, .22]] : [[.3, .22], [.42, .02], [.52, .3]], .05, .011, 33 + s)).join("") : "");
+  const hr = e > .02 ? [-1, 1].map((s) => horn(c, [[s * .2, lerp(1.1, .7, e), 1], [s * .3, lerp(.98, .2, e)], [s * .42, lerp(.92, .02, e), 1], [s * .56, lerp(.98, .3, e)], [s * .74, lerp(1.2, .9, e), 1]], [[[[s * .42, 0], [s * .46, .4], [s * .4, .9], [s * .8, .9], [s * .7, .4]], "s"], [[[s * .4, .12], [s * .33, .4], [s * .3, .7]], .8], [[[s * .45, .2], [s * .55, .45], [s * .58, .7]], .7]])).join("") : "";
+  const ice = iceOn(c, [[-.8, .93 + sl], [-.62, .78 + sl], [-.4, .66 + sl]], .06, .013, 31) + iceOn(c, [[.4, .66 + sl], [.62, .78 + sl], [.8, .93 + sl]], .06, .013, 32) + (e > .8 ? [-1, 1].map((s) => iceOn(c, s < 0 ? [[-.52, .3], [-.42, .02], [-.3, .22]] : [[.3, .22], [.42, .02], [.52, .3]], .05, .011, 33 + s, { op: clamp((e - .8) * 5) })).join("") : "");
   return { robe: g, yoke, colB, col, horns: hr, ice };
 }
 function front(c, o = {}) {
@@ -417,8 +417,8 @@ function post(c) {
 // ---- 21: only the arm and the hand on her back
 function handOnBack(c) {
   const st = c.st, u = clamp(st.points ?? 0), P0 = c.st.head, W = add(P0, [.3 * c.k * c.f, .02 * c.k]), S = add(P0, [2.6 * c.k * c.f, -.16 * c.k]);
-  const cc = { ...c, pts: u, skin: skinAt(1, 0), ice: c.ice * u };
-  const a = arm(cc, { S, W, ws: .3, wc: .25, cuffAt: .84, clouds: [[.4, .3]], ang: c.f > 0 ? 184 : -4, side: c.f, morph: true, kind: "hold", stiff: st.stiff ?? 1, grey: st.grey ?? 0, owner: "dad.near", seed: 1, patch: false });
+  const gg = sm(.8, 1, st.grey ?? 0), cc = { ...c, pts: u, skin: skinAt(1, gg), ice: c.ice * u };
+  const a = arm(cc, { S, W, ws: .3, wc: .25, cuffAt: .84, clouds: [[.4, .3]], ang: c.f > 0 ? 184 : -4, side: c.f, morph: true, kind: "hold", stiff: st.stiff ?? u, grey: st.grey ?? 0, owner: "dad.near", seed: 1, patch: false });
   return fin(c, null, { hands: a.svg, at: { hand: a.at.palm } }, { near: a });
 }
 export function liftHand(o = {}) {
