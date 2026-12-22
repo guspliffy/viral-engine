@@ -12,11 +12,11 @@ S = [
  (5, "LANETWO", "door", 3.6, .35, [("L05", .15), ("L06", .3)], [("A", 0), ("B", ("line", "L06", -.12))]), (6, "SHRINE", "door", 3.2, .35, [("L07", .3)], [("A", 0), ("B", ("word", "L07", 2, -.1))]), (7, "LANETWO", "door", 2.2, .3, [("L08", .25)]), (8, "LANETWO", "door", 2.8, .3, [("L09", .25)]),
  (9, "LANETWO", "door", 4.6, .55, [("L10", .2)]), (10, "WALKOFF", "door", 3.3, .75, [("L11", .15)], [("A", 0), ("B", ("word", "L11", 5, -.05))]),
  (11, "GAP", "calm", 2.6, .35, [("L12", .15)]), (12, "TWO", "calm", 1.7, .5, [("L13", .45)]), (13, "FACE", "calm", 2.7, .9, [("L14", .3)], [("A", 0), ("B", ("after", "L14", .1))]), (14, "FACE", "calm", 2.6, 1.3, [("L15", .55)], [("A", 0), ("B", ("after", "L15", .15))]),
- (15, "HUG", "calm", 1.8, 0, []), (16, "HUG", "threat", 3.0, 0, []), (17, "LAMPSIDE", "threat", 2.0, .35, [("L16", .35)]), (18, "LAMPSIDE", "threat", 2.4, .2, [("L17", .1)]), (19, "FACE", "threat", 2.0, .35, [("L18", .3)]), (20, "MEICLOSE", "threat", 1.8, .55, [("L19", .5)]),
+ (15, "HUG", "calm", 2.0, 0, []), (16, "HUG", "threat", 3.6, 0, []), (17, "LAMPSIDE", "threat", 2.0, .35, [("L16", .35)]), (18, "LAMPSIDE", "threat", 2.4, .2, [("L17", .1)]), (19, "FACE", "threat", 2.0, .35, [("L18", .3)]), (20, "MEICLOSE", "threat", 2.1, .55, [("L19", .5)]),
  (21, "LAMPSIDE", "threat", 2.1, 0, []), (22, "LAMPSIDE", "threat", 2.8, .45, [("L20", .75)]), (23, "FACE", "threat", 2.2, .4, [("L21", .25)]), (24, "FACE", "threat", 2.6, .45, [("L22", .3)]),
  (25, "FACE", "threat", 1.7, 0, []), (26, "TWO", "threat", 2.8, .45, [("L23", .4)]), (27, "MEICLOSE", "threat", 3.4, .7, [("L24", .2)]), (28, "LAMPSIDE", "threat", 2.8, 1.5, [("L25", .25)], [("A", 0), ("B", ("after", "L25", .55))]),
  (29, "EXIT", "threat", 3.2, .3, [("L26", .2)]), (30, "FACE", "threat", 1.5, .35, [("L27", .2)]), (31, "EXIT", "threat", 2.3, .15, [("L28", .15)]), (32, "EXIT", "fire", 2.7, 0, []),
- (33, "MEICLOSE", "fire", 2.4, 0, [], [("A", 0), ("B", .75)]), (34, "BACK", "after", 2.4, .9, [("L29", .5)]), (35, "LAST", "after", 4.0, 1.5, [("L30", 1.0)])]
+ (33, "MEICLOSE", "fire", 3.0, 0, [], [("A", 0), ("B", .75)]), (34, "BACK", "after", 2.4, .9, [("L29", .5)]), (35, "LAST", "after", 4.8, 2.0, [("L30", 1.2)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
