@@ -200,6 +200,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
 - posted-speed.mjs: The posted speed of every new video, in ONE place (improvement loop after Lake Bodom, 3 Dec 2026).
 - precheck.mjs: node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
+- quickdraft.mjs: node tools/svg2d/quickdraft.mjs <board.mjs> <out.mp4> [--w 270] [--parts 4] [--from 0] [--to DUR] [--check on|off]
 - render.mjs: node tools/svg2d/render.mjs <scene.mjs> <out.mp4> [--stills 0.5,2.5,4.8 --dir <dir>] [--from s --to s]
 - scalecheck.mjs: node tools/svg2d/scalecheck.mjs [file.mjs ...] (default: storyboards/series + tools/svg2d/lib)
 - shot.mjs: node tools/svg2d/shot.mjs <board.mjs> <shotId> [--calls] [--print]
