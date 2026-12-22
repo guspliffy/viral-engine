@@ -18,7 +18,9 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const half = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return [text]; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")); };
+// a caption never runs over a full stop into the next sentence, except two short ones that fit together ("And you? Are you Kate?")
+const capText = (text) => (text.match(/(?:[^.?!]|\.\.\.|\.(?=\S))+[.?!]*\s*/g) ?? [text]).map((q) => q.trim()).filter(Boolean).reduce((a, q) => { if (a.length && (a[a.length - 1] + " " + q).length <= 26) a[a.length - 1] += " " + q; else a.push(q); return a; }, []).flatMap(half).join("|");
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -74,7 +76,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 250, 6: 230 };   // { shot: y } where a face sits in the default band
+const CAPY = { 1: 250, 6: 230, 20: 235 };   // { shot: y } where a face sits in the default band
 const KEY = /\b(kate|dullahan|die|silent|house|face|three|rain|answer|two|one|night|lied|all|fire|call|heart|slow|another|here)(s|ed)?\b/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
