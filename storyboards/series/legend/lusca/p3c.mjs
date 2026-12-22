@@ -139,7 +139,7 @@ function rope30(c, t, A, P) {
       const ey = c.pt([LP.HOLE.r + 20, 0, 0])[1] + 45, dn = sm((d - 0.17) / 0.13), W = [528, c.S.wl(528) - 22], e = [lerp(B[0] - 50, W[0], dn), lerp(B[1] + 92, W[1], dn)], run = sm((d - 0.28) / 0.45), F = LU.M.foam;
       front += ropeSvg([B, [lerp(B[0], e[0], 0.42) - 4, lerp(B[1], e[1], 0.62)], e], "slack", t, { k, w, sway: 0 });
       if (dn > 0.95) front += [1, 1.7].map((r, i) => `<ellipse cx="${W[0]}" cy="${(W[1] + 3).toFixed(1)}" rx="${(26 * r * (1 + 0.06 * Math.sin(5 * t + i))).toFixed(1)}" ry="${(7 * r).toFixed(1)}" fill="none" stroke="${F}" stroke-width="${3 - i}" opacity="${0.9 - 0.35 * i}"/>`).join("");
-      if (run > 0) back += farRope([W, [456, W[1] - 44], [430, W[1] - 128], [452, 1205], [515, 1118], [595, 1040], [690, 985]], run, w, 0.022 * k, t, ey);
+      if (run > 0) back += `<g opacity="${(0.42 * run).toFixed(2)}">${ropeSvg([W, [W[0] + 14 + 6 * Math.sin(2.1 * t), W[1] + 70], [W[0] + 52 + 14 * Math.sin(1.7 * t), W[1] + 150]], "slack", t, { k, w: w * 0.9, sway: 0 })}</g>`;   // the rest of it hangs under water, dim
     }
   }
   return { back, line: front, loops: a.front + b.front };
