@@ -68,7 +68,7 @@ export const ROSE_EXPR = {
   calm: {}, hurtSmile: { open: .98, low: .08, bi: .04, bo: -.016, ms: .55, mw: 1.04, mo: 0 }, flinch: { open: .5, low: .6, sh: 1, bi: .045, bo: -.034, ba: -.022, ms: -.5, mw: .92, mo: .02, press: .4 },
   lieSmile: { open: 1.12, bi: .03, bo: .004, ms: .95, mw: 1.14, mo: 0 }, serious: { open: 1.02, bi: -.008, bo: .004, ba: -.006, ms: -.12, mo: .008, mw: .98 }, fading: { open: .86, low: .06, bi: .034, bo: -.012, ms: .12, mo: .006 },
   asleepSmile: { sh: 1, ms: .6, mo: 0, bi: .008, mw: 1.03 }, hungry: { open: 1.1, bi: .016, bo: .01, ba: .008, ms: .0, mo: .034, mw: .97, pup: .85 }, listen: { open: 1.12, bi: .022, bo: .008, ms: .08, mo: .016, tilt: 16 },
-  betrayed: { open: 1.04, bi: -.022, bo: .01, ba: -.008, ms: -.3, mo: 0, press: .5, pup: .8 }, monster: { open: 1.12, bi: .03, bo: .008, ba: .014, ms: .06, mo: .046, mw: 1.06, pup: .8 },
+  betrayed: { open: 1.04, bi: -.022, bo: .01, ba: -.008, ms: -.3, mo: 0, press: .5, pup: .8 }, monster: { open: 1.0, bi: -.036, bo: .014, ba: -.012, ms: -.12, sk: -1.0, mo: .058, mw: 1.14, pup: .72 },
   sad: { open: 1, low: .06, bi: .05, bo: -.018, ms: -.32, mo: .014 }, tender: { open: .98, low: .05, bi: .036, bo: -.006, ms: .34, mo: .014 },
 };
 function expression(e, dflt) {
@@ -98,7 +98,7 @@ export function roseHead(o) {
   const W = ([X0, y]) => { const c = badNear ? -X0 : X0, h = half0(y), kx = [-h, -.168 * Math.min(1, h / .3), 0, .168 * Math.min(1, h / .3), h], en = edge(N0, y), ef = edge(F0, y), far = Math.min(eF[0], ef - .01), vx = [en, lerp(en, eN[0], .98), mid, Math.max(mid, far), Math.max(mid, ef)]; let i = 0; while (i < 3 && c > kx[i + 1]) i++; const u = (c - kx[i]) / (kx[i + 1] - kx[i] || 1); return [lerp(vx[i], vx[i + 1], u), y]; };
   const C = (p) => S(W(p)), at = {};
   const sideVis = (her) => (her > 0) === badNear ? 1 : 1 - sm(44, 62, a);   // how much of her left (+1) / right (-1) side is turned to us
-  const su = ss(0, 1, o.strand ?? 0), strandPts = (o.strand ?? 0) > 0 && a < 128 ? [S([keyed([0, .1, .15, .1, .1, .1, .1], a), -.4]), ...[[.28, -.25], [.322, -.09], [.288, .05], [.232, .17], [.196, .33]].map(([x, y], i) => { const q = W([Math.min(x, half0(y) * (i < 3 ? 1.02 : 1)), y]); return S([q[0] + (badNear ? -1 : 1) * ((1 - su) * .16 * (i / 4) + [.03, .04, .025, .004, 0][i]), y]); })] : null;
+  const su = ss(0, 1, o.strand ?? 0), strandPts = (o.strand ?? 0) > 0 && a < 128 ? [S([keyed([0, .1, .15, .1, .1, .1, .1], a), -.4]), ...[[.262, -.27], [.292, -.12], [.268, .03], [.222, .165], [.222, .32]].map(([x, y], i) => { const q = W([Math.min(x, half0(y) * (i < 3 ? 1.02 : 1)), y]); return S([q[0] + (badNear ? -1 : 1) * ((1 - su) * .16 * (i / 4) + [.03, .04, .025, .004, 0][i]), y]); })] : null;
   const H = o.hair === false ? null : { mode: "hang", ...(o.hair ?? {}) }, HR = H ? roseHair(H.mode, { x: o.x, y: o.y, k, yaw, roll, pitch, t, seed, stage, past: o.past, rim: o.rim, strand: o.strand ?? 0, strandPts, gapL: half >= 1 ? 1 : ss(.35, 1, half), ...H }) : { back: "", cap: "", front: "", strand: "", rim: "", at: {} };
   let f = "", loose = "", over = "";
   if (show) {
