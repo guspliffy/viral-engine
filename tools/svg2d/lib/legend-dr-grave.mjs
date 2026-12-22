@@ -19,6 +19,7 @@ import * as DR from "./legend-dr-look.mjs";
 import * as DP from "./legend-dr-plan.mjs";
 const { M, E, hash, n, lerp, clamp, ink, patches, dabs, smoothPath, taper, uid, mix } = DR;
 // ---------- shared small helpers (the yard imports them too)
+const PI_ = Math.PI;
 export const J = (s, a = 1) => (hash(s) * 2 - 1) * a;
 export const P2 = (p) => `${n(p[0])},${n(p[1])}`;
 export const poly = (pts) => "M" + pts.map(P2).join("L") + "Z";
@@ -31,14 +32,15 @@ export function scal(x0, y0, x1, y1, size, depth, seed, sign = 1) {
     d += `Q${n(mx + nx * bu * 2)},${n(my + ny * bu * 2)} ${n(lerp(x0, x1, b))},${n(lerp(y0, y1, b))}`; }
   return d;
 }
-// one snow lump sitting on y = by: shade, body, light crest, swelling ink
+// one heap of snow sitting on y = by (L1, key-I8): lit top, a shaded underside with soft scallops between them; no ink unless o.ink is given
 export function lump(cx, by, w, h, seed, o = {}) {
-  const N = 7, top = Array.from({ length: N }, (_, i) => { const a = Math.PI - i / (N - 1) * Math.PI, s = Math.sin(a) ** 0.75; return [cx + Math.cos(a) * w / 2 * (1 + J(seed + i * 7.3, 0.05)), by - s * h * (1 + (i && i < N - 1 ? J(seed + i * 5.9, 0.14) : 0))]; });
-  const pts = top.concat([[cx + w * 0.3, by + h * 0.12], [cx - w * 0.3, by + h * 0.12]]), d = smoothPath(pts, true, 0.5);
-  const sh = (dx, dy, sx = 1, sy = 1) => smoothPath(pts.map((p) => [cx + (p[0] - cx) * sx + dx, by + (p[1] - by) * sy + dy]), true, 0.5);
-  let s = `<path d="${d}" fill="${o.shade ?? M.snowS}"/><path d="${sh(0, -h * 0.1, 0.97, 0.88)}" fill="${o.fill ?? M.snow}"/><path d="${sh(-w * 0.1, -h * 0.17, 0.6, 0.6)}" fill="${o.light ?? M.snowL}"/>`;
+  const N = 9, top = Array.from({ length: N }, (_, i) => { const q = i / (N - 1), a = PI_ - q * PI_, s = Math.sin(a) ** 0.7; return [cx + Math.cos(a) * w / 2 * (1 + (i && i < N - 1 ? J(seed + i * 7.3, 0.04) : 0)), by - s * h * (1 + (i && i < N - 1 ? J(seed + i * 5.9, 0.1) : 0))]; });
+  const k = Math.max(3, Math.min(7, Math.round(w / Math.max(16, h * 0.62)))), foot = []; for (let i = k; i >= 0; i--) foot.push([cx + (i / k - 0.5) * w, by]);
+  const arcs = (y, dep, x0, x1, sd) => { let d = ""; for (let i = k; i > 0; i--) { const a = lerp(x0, x1, i / k), b = lerp(x0, x1, (i - 1) / k), yy = y(b); d += `Q${n((a + b) / 2 + J(sd + i, w * 0.03))},${n(Math.max(y(a), yy) + dep * (0.7 + 0.8 * hash(sd + i * 3)))} ${n(b)},${n(i === 1 ? top[0][1] : yy)}`; } return d; };
+  const x0 = top[0][0], x1 = top[N - 1][0], T_ = smoothPath(top, false, 0.5), d = T_ + arcs(() => by + h * 0.02, h * 0.3, x0, x1, seed + 40) + "Z", mid = (x) => { const q = Math.abs((x - cx) / (w / 2)); return by - h * (0.42 + J(seed + Math.round(x), 0.07)) * (1 - q * q); };
+  let s = `<path d="${d}" fill="${o.shade ?? mix(M.snowS, M.snow, 0.08)}"/><path d="${T_}${arcs(mid, h * 0.24, x0, x1, seed + 60)}Z" fill="${o.light ?? mix(M.snow, M.snowL, 0.55)}"/>`;
   if (o.dark) s += `<path d="${blob(cx + w * 0.3, by - h * 0.12, w * 0.2, h * 0.2, seed + 3, 0.2, 7)}" fill="${o.dark}" opacity=".35"/>`;
-  if (o.ink !== 0) s += `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${n(o.ink ?? 4)}" stroke-linejoin="round" opacity="${o.inkA ?? 0.9}"/>`;
+  if (o.ink) s += `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${n(o.ink)}" stroke-linejoin="round" opacity="${o.inkA ?? 0.9}"/>`;
   return s;
 }
 // a hanging-earth / wall tone: fill + vertical streaks of the plank-dark earth (clip to a polygon first)
@@ -94,7 +96,7 @@ function rim(seed, o = {}) {
   band(A, LF, -1, seed + 2, 40, 14);
   band(B, RF, 1, seed + 3, 40, 14);
   // heaps along the three lips: chains of overlapping drifts so the rim is lumpy, not a ruler
-  const chain = (p0, p1, k, sd, w, h, off) => { for (let i = 0; i <= k; i++) { const q = i / k, x = lerp(p0[0], p1[0], q) + off[0] + J(sd + i, 10), y = lerp(p0[1], p1[1], q) + off[1] + J(sd + i * 3, 6); s += lump(x, y, w * (0.7 + 0.6 * hash(sd + i * 5)), h * (0.7 + 0.7 * hash(sd + i * 7)), sd + i * 11, { inkA: 0.85 }); } };
+  const chain = (p0, p1, k, sd, w, h, off) => { for (let i = 0; i <= k; i++) { const q = i / k, x = lerp(p0[0], p1[0], q) + off[0] + J(sd + i, 10), y = lerp(p0[1], p1[1], q) + off[1] + J(sd + i * 3, 6); s += lump(x, y, w * (0.7 + 0.6 * hash(sd + i * 5)), h * (0.7 + 0.7 * hash(sd + i * 7)), sd + i * 11, {}); } };
   chain([150, 1470], [930, 1470], 6, seed + 20, 150, 36, [0, 0]);
   chain(A, LF, 3, seed + 30, 110, 40, [-46, 4]); chain(B, RF, 3, seed + 40, 120, 42, [48, 4]);
   s += lump(78, 1800, 170, 70, seed + 4) + lump(992, 1790, 190, 80, seed + 5) + lump(1040, 1630, 140, 60, seed + 7);
