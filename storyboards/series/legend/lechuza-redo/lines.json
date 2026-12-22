@@ -1,0 +1,227 @@
+{
+ "_about": "La Lechuza, new version, folklore recipe A, v2, 22 Dec 2026. Speakers: N narrator, G Grandma, L Luz (11), O La Lechuza (her own voice L11, Grandma's voice L13), W neighbour. VoxCPM2. No voice run before Jonny has picked the hook. Never write quiet, close, small or 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, read 15 % faster"
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a real woman of about 70, strong clear voice, stern",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "L": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a girl of eleven, natural child actor, full clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "O": {
+   "ref": "engine/voice/targets/drude-woman-3-clean.wav",
+   "style": "a real woman, full clear voice, polite, amused",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "OG": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a real woman of about 70, warm, full clear voice, loving",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young mother, full clear voice, relieved",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "G",
+   "Don't open it. That's not your brother.",
+   "stern, urgent"
+  ],
+  [
+   "L02",
+   "L",
+   "Then where is he?",
+   "frightened"
+  ],
+  [
+   "L03",
+   "N",
+   "La Lechuza cries until somebody opens. Then she takes the baby.",
+   ""
+  ],
+  [
+   "L04",
+   "L",
+   "Nico?",
+   "calling, worried"
+  ],
+  [
+   "L05",
+   "G",
+   "Real babies stop to breathe. She doesn't. Every mother here knows. Nobody tells her.",
+   "low, urgent, clear"
+  ],
+  [
+   "L06",
+   "L",
+   "Nico!",
+   "screaming"
+  ],
+  [
+   "L07",
+   "L",
+   "She's crying like him!",
+   "shouting, desperate"
+  ],
+  [
+   "L08",
+   "G",
+   "Twelve knots, and she has to come down.",
+   "grim, determined"
+  ],
+  [
+   "L09",
+   "G",
+   "Four... seven... eleven...",
+   "counting, straining"
+  ],
+  [
+   "L10",
+   "G",
+   "Twelve. Give him back!",
+   "furious"
+  ],
+  [
+   "L11",
+   "O",
+   "One wing is his. The other is yours.",
+   "polite, amused"
+  ],
+  [
+   "L12",
+   "G",
+   "Take the wrong one, and she keeps you both.",
+   "afraid"
+  ],
+  [
+   "L13",
+   "OG",
+   "How did you know, sweetheart?",
+   "warm, loving"
+  ],
+  [
+   "L14",
+   "L",
+   "Real babies breathe.",
+   "smiling through tears, relieved"
+  ],
+  [
+   "L15",
+   "G",
+   "Luz... that wasn't me.",
+   "horrified"
+  ],
+  [
+   "L16",
+   "L",
+   "She's gone!",
+   "laughing, relieved"
+  ],
+  [
+   "L17",
+   "L",
+   "Don't open it! That's not a baby!",
+   "screaming across a street"
+  ],
+  [
+   "L18",
+   "W",
+   "It has to be. It's breathing.",
+   "relieved, sure"
+  ],
+  [
+   "L101",
+   "G",
+   "Don't open it. That's not your brother.",
+   "stern, urgent"
+  ],
+  [
+   "L103",
+   "N",
+   "La Lechuza cries until somebody opens. Then she takes the baby.",
+   ""
+  ],
+  [
+   "L105",
+   "G",
+   "Real babies stop to breathe. She doesn't. Every mother here knows. Nobody tells her.",
+   "low, urgent, clear"
+  ],
+  [
+   "L109",
+   "G",
+   "Four... seven... eleven...",
+   "counting, straining"
+  ],
+  [
+   "L110",
+   "G",
+   "Twelve. Give him back!",
+   "furious"
+  ],
+  [
+   "L111",
+   "O",
+   "One wing is his. The other is yours.",
+   "polite, amused"
+  ],
+  [
+   "L112",
+   "G",
+   "Take the wrong one, and she keeps you both.",
+   "afraid"
+  ],
+  [
+   "L113",
+   "OG",
+   "How did you know, sweetheart?",
+   "warm, loving"
+  ],
+  [
+   "L114",
+   "L",
+   "Real babies breathe.",
+   "smiling through tears, relieved"
+  ],
+  [
+   "L115",
+   "G",
+   "Luz... that wasn't me.",
+   "horrified"
+  ],
+  [
+   "L116",
+   "L",
+   "She's gone!",
+   "laughing, relieved"
+  ],
+  [
+   "L117",
+   "L",
+   "Don't open it! That's not a baby!",
+   "screaming across a street"
+  ],
+  [
+   "L118",
+   "W",
+   "It has to be. It's breathing.",
+   "relieved, sure"
+  ]
+ ]
+}
