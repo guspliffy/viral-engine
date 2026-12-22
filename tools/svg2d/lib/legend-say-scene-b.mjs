@@ -139,7 +139,8 @@ export function him34(st = {}) {
 }
 
 // ================================================================= THE ACTING
-const st0 = (t, x, o) => ({ t, x, ...o });
+// from 20 on the car is off the road: behind it only the pale track it cut (FRONT), ahead untouched grass (OVER, JAW)
+const st0 = (t, x, o) => ({ t, x, ...o, car: { track: x.shot === 20 || x.shot === 26 ? 0.04 : 0.62, ...(o.car ?? {}) } });
 const ACT = {
   19(t, x) {
     const q = t - x.t0, cut = 0.7;
@@ -147,11 +148,11 @@ const ACT = {
     const u = (q - cut) / (x.t1 - x.t0 - cut); return above({ t, u: 0.06 + 0.94 * (0.35 * u + 0.65 * eio(u)), headlights: 1 - mv(q, cut + 0.12, 0.13), cam: { z: 1.12 + 0.04 * u, at: [540, 900], rot: lerp(-2, 2, u) } });
   },
   20(t, x) {
-    const q = t - x.t0, L = x.LINE.L14, lift = mv(q, 0.08, 0.42), nod = [0.25, 0.55, 0.85, 1.12].reduce((s, a) => s + bump(q, a, 0.24), 0), up = os(q, 0.1, 0.4, 0.07);
-    return over(st0(t, x, { amp: 1.4, drive: 0.6, headlights: 0, prev: (p) => ({ girl: { dy: 330 * (1 - os(p - x.t0, 0.1, 0.4, 0.07)) } }), cam: { z: 1.02 + 0.035 * x.u, at: [560, 800] },
-      her: { lift, dx: -14 * mv(q, 0.1, 1.6), roll: 4 + 3 * mv(q, 0.3, 1.4) + drift(t, 1), yaw: -26, pitch: 4, expr: "hungry", look: [-0.7, 0.35] },
+    const q = t - x.t0, L = x.LINE.L14, lift = mv(q, 0.08, 0.42), nod = [0.25, 0.55, 0.85, 1.12].reduce((s, a) => s + bump(q, a, 0.24), 0), up = os(q, -0.06, 0.34, 0.07);
+    return over(st0(t, x, { amp: 1.4, drive: 0.6, headlights: 0, prev: (p) => ({ girl: { dy: 250 * (1 - os(p - x.t0, -0.06, 0.34, 0.07)) } }), cam: { z: 1.02 + 0.035 * x.u, at: [560, 800] },
+      her: { lift, dx: -14 * mv(q, 0.1, 1.6), roll: 4 + 3 * mv(q, 0.3, 1.4) + drift(t, 1), yaw: -26, pitch: 4, expr: "hungry", look: [-0.7, 0.35], blink: 0 },
       him: { pitch: lerp(4, -12, lift), yaw: 66, expr: "fear", look: [lerp(0.8, 0.95, lift), lerp(-0.2, -0.7, lift)], dx: 1.5 * S(t * 41), blink: 0 },
-      girl: { dy: 330 * (1 - up), head: { yaw: 44, pitch: -6 + 5 * nod, expr: { from: "wide", to: "shout", u: mv(t, L.at - 0.15, 0.2) }, look: [0.75, -0.5 + 0.25 * nod], talk: x.talk("L14", t) } } }));
+      girl: { dy: 250 * (1 - up), head: { yaw: 44, pitch: -6 + 5 * nod, expr: { from: "wide", to: "shout", u: mv(t, L.at - 0.15, 0.2) }, look: [0.75, -0.5 + 0.25 * nod], talk: x.talk("L14", t) } } }));
   },
   21(t, x) {
     const L = x.LINE.L15, up = x.cues.true1, hope = mv(t, up + 0.1, 0.3);
@@ -162,7 +163,7 @@ const ACT = {
   },
   22(t, x) {
     const L = x.LINE.L16, q = t - x.t0, r = mv(q, 0.2, 0.42), ck = x.cues.true2, stop = ck + 0.24, jl = bump(t, stop, 0.34) - 0.45 * bump(t, stop + 0.28, 0.36), mine = mv(t, L.voEnd - 0.12, 0.35), near = mv(t, x.cues.L16?.[0] ?? L.at + 1.0, 0.7) - 0.55 * mv(t, ck + 0.1, 0.4), hand = [572, 1322], rest = onWheel(-46);
-    return front(st0(t, x, { drive: [[x.t0 - 4, 0.5], [stop - 0.5, 0.45], [stop, 0]], amp: 1 - mv(t, stop - 0.05, 0.12), headlights: 0, cam: { z: 1.2 + 0.03 * x.u, at: [690, 900], d: [-70, 90 + 10 * jl] },
+    return front(st0(t, x, { drive: [[x.t0 - 4, 0.5], [stop - 0.5, 0.45], [stop, 0]], amp: 1 - mv(t, stop - 0.05, 0.12), headlights: 0, cam: { z: 1.2 + 0.03 * x.u, at: [690, 900], d: [-22, 90 + 10 * jl] },
       her: { dx: -112 + 52 * near, lean: 0.05 + 0.32 * near + 0.2 * jl, yaw: 34, roll: 9 * near, expr: { from: "listening", to: "cold", u: near }, look: [0.8, 0.12] },
       him: { dx: 26, lean: -0.3 * r - 0.25 * jl, yaw: lerp(-28, -46, mv(q, 0.12, 0.35)), pitch: 7 * r, roll: -3 * r, expr: { from: "startled", to: "love", u: mv(t, L.at + 0.5, 0.6) }, look: [-0.85, lerp(0, 0.35, r)], talk: x.talk("L16", t), armL: { to: L2(rest, hand, r), pose: "wheel", poseTo: "cup", u: r, aim: lerp(-28, 168, r) } },
       extra: (R) => { const u = mv(q, 0.3, 0.42), sid = SY.uid("star"), f = [622 + 10 * jl, 1150], w = L2([560, 1200], [hand[0] + 6, hand[1] - 58], u), a = arm({ from: f, to: w, elbow: [lerp(f[0], w[0], 0.42) + 10, lerp(f[1], w[1], 0.42)], k: 270, sleeve: "pyjama", size: "child", w: 0.9, owner: "girl.L", weave: `url(#${sid})` }), hd = { svg: a.svg + handOf("rest", { x: a.wrist[0], y: a.wrist[1], k: 270, size: "child", side: -1, aim: 104, fdir: a.dir, stub: a.stub, owner: "girl.L", touch: { id: "him.L", at: hand } }).svg }; return u > 0.02 ? R.wrap(starCloth(sid, 0.56) + hd.svg) : ""; },
@@ -170,21 +171,21 @@ const ACT = {
   },
   23(t, x) {
     const L = x.LINE.L17, a1 = L.at - 0.8, a2 = L.at - 0.4, tap = bump(t, a1 - 0.12, 0.24) + bump(t, a2 - 0.12, 0.24), sp = (at) => (t > at ? 0.5 * Math.exp(-(t - at) * 1.1) : 0), mist = sp(a1) + sp(a2), turn = mv(t, L.at + 0.05, 0.6);
-    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, steam: 0.9, glass: null, cam: { z: 1.7 + 0.05 * x.u, at: [300, 860], d: [236, 130] },
+    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, glass: null, over: () => SX.steam({ x: 660, y: 1180, w: 560, h: 900, t, a: 1 }).svg, cam: { z: 1.7 + 0.05 * x.u, at: [300, 860], d: [236, 130] },
       her: { flip: true, dx: -88 - 8 * tap, dy: -104, yaw: -36, pitch: 3, roll: 7 + 2.6 * tap + drift(t, 0.7), expr: "sad", look: [-0.8, lerp(0.1, -0.15, turn)], talk: x.talk("L17", t), shake: 0, armL: { hide: true } },
       him: { dx: 60, yaw: -35, expr: "shame", look: [-0.6, 0.3] }, girl: { dx: 66, head: { yaw: -20, expr: "calm", look: [-0.7, 0] } },
       mid: () => (mist > 0.02 ? `<path d="${path([[62, 1000], [86, 968], [128, 962], [158, 992], [146, 1030], [96, 1036]])}" fill="${M.moonDisc}" opacity="${(0.4 * Math.min(1, mist)).toFixed(3)}"/>` : "") }));
   },
   24(t, x) {
     const L = x.LINE.L18, q = t - x.t0, tn = mv(q, 0.02, 0.45), pt = mv(t, x.word("L18", 1) - 0.12, 0.35), lk = t - (x.word("L18", 2) ?? L.at + 0.8), hd = mv(lk, 0.1, 0.35);
-    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, steam: 0.4, cam: { z: 1.08 + 0.035 * x.u, at: [600, 900], d: [-20, 60] }, prev: (p) => ({ her: { yaw: lerp(-8, 32, mv(p - x.t0, 0.02, 0.45)), lean: 0.2 } }),
+    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, over: () => SX.steam({ x: 720, y: 900, w: 620, h: 760, t: t + 2, a: 0.55 }).svg, cam: { z: 1.08 + 0.035 * x.u, at: [600, 900], d: [-20, 60] }, prev: (p) => ({ her: { yaw: lerp(-8, 32, mv(p - x.t0, 0.02, 0.45)), lean: 0.2 } }),
       her: { yaw: lerp(-8, 32, tn), roll: 4 * tn + drift(t, 0.9), lean: 0.2 + 0.12 * pt, expr: "sweet", look: [lerp(0.2, 0.9, mv(q, 0, 0.16)), 0.05], talk: x.talk("L18", t), armR: { pose: "point", grip: [566, 1206], aim: -52, u: pt }, hair: { side: -1 } },
       him: { yaw: lerp(-26, -44, hd), pitch: 6 * hd, roll: -3 * hd, expr: { from: "blank", to: "shame", u: mv(lk, 0.25, 0.6) }, look: [-0.8, lerp(0, 0.3, mv(lk, 0, 0.12))] },
       girl: { head: { yaw: lerp(-10, 30, mv(lk, 0.2, 0.35)), roll: -8, expr: { from: "uneasy", to: "hope", u: mv(lk, 0.35, 0.6) }, look: [lerp(-0.6, 0.85, mv(lk, 0.05, 0.14)), -0.25] } } }));
   },
   25(t, x) {
     const C = x.cues.L19, near = (p) => C.reduce((s, c) => s + os(p, c + 0.02, 0.26, 0.1), 0), n = near(t), w = (i) => x.word("L19", i), a2 = mv(t, w(4) - 0.3, 0.28), a3 = mv(t, w(6) - 0.28, 0.25), shut = mv(t, w(6) - 0.1, 0.14);
-    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, cam: { z: 1.27 + 0.1 * eio(x.u), at: [600, 890], d: [0, 120] }, prev: (p) => ({ her: { dx: 20 + 25 * near(p) } }),
+    return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, cam: { z: 1.2 + 0.1 * eio(x.u), at: [606, 890], d: [0, 120] }, prev: (p) => ({ her: { dx: 20 + 25 * near(p) } }),
       her: { dx: 20 + 25 * n, dy: -6 * n, lean: 0.12 * n, yaw: 32, pitch: 1.5 * n, roll: 2 * n + drift(t, 0.6), expr: { from: "sweet", to: "hungry", u: n / 2.4 }, look: [0.9, 0.02], blink: 0 },
       him: { yaw: lerp(lerp(-42, 12, a2), -8, a3), pitch: lerp(5, 9, a3), roll: lerp(-3, 2, a2), expr: { from: a3 > 0 ? "lie" : "shame", to: a3 > 0 ? "broken" : "lie", u: a3 > 0 ? a3 : a2 }, look: [lerp(lerp(-0.8, 0.8, mv(t, w(4) - 0.38, 0.14)), 0, a3), lerp(0.3, 0, a2)], blink: shut, talk: x.talk("L19", t), sweat: 0.9 },
       girl: { head: { yaw: 16 + 13 * S((t - x.t0) * 6.283 * 0.75) * mv(t, w(3), 0.4), expr: { from: "hope", to: "no", u: mv(t, w(3) + 0.1, 0.35) }, look: [0.75, -0.2] } } }));
@@ -227,7 +228,7 @@ const ACT = {
   31(t, x) {
     const q = t - x.t0; return kitchen({ t, bars: x.bars, walk: eio((q + 0.25) / 0.65), cam: { z: 1.02 + 0.13 * eio((q - 0.4) / 2.6), at: [600, 560] }, her: { lean: 0.1 * mv(q, 0.7, 0.8), head: { yaw: lerp(-3, -10, mv(q, 0.3, 0.5)), roll: -4 - 3 * mv(q, 0.6, 0.9), expr: { from: "calm", to: "kitchen", u: mv(q, 0.5, 0.5) }, look: [-0.5, lerp(0.05, 0.3, mv(q, 0.9, 0.3))] } } });
   },
-  32(t, x) { const q = t - x.t0, e = x.t1 - x.t0; return pot({ t, smile: mv(q, 0.25, 0.4), jaw: 0.14 * mv(q, e - 0.55, 0.3), roll: drift(t, 1.4), yaw: -8 + 8 * mv(q, 0.1, 0.4), look: [0, 0.12], cam: { z: 1.02 + 0.08 * x.u, at: [540, 960] } }); },
+  32(t, x) { const q = t - x.t0, e = x.t1 - x.t0; return pot({ t, smile: mv(q, 0.25, 0.4), jaw: 0.075 * mv(q, e - 0.55, 0.3), roll: drift(t, 1.4), yaw: -8 + 8 * mv(q, 0.1, 0.4), look: [0, 0.12], cam: { z: 1.02 + 0.08 * x.u, at: [540, 960] } }); },
   33(t, x) {
     const q = t - x.t0, w = x.word("L25", 1), up = mv(t, w - 0.32, 0.14), hd = mv(t, w - 0.24, 0.32);
     return wife33({ t, x, cam: { z: 1.02 + 0.06 * x.u, at: [620, 900] }, him: { lean: 0.05 * drift(t, 1) },
