@@ -16,18 +16,18 @@ export const W = 1080, H = 1920, FPS = 30;
 const V = MP.VIEWS;
 
 // 13 and 34: the SAME group for climb() in both shots (key-I8 has the feet at the bottom, her face on top; the framing of MP.FOOTMOVE alone leaves no room for the face)
-export const FEET34 = { z: .72, d: [407, 644], open: (f = FEET34) => `<g transform="translate(${f.d}) scale(${f.z})">`, in: ([x, y], f = FEET34) => [(x - f.d[0]) / f.z, (y - f.d[1]) / f.z] };
+export const FEET34 = { z: .67, d: [357, 731], open: (f = FEET34) => `<g transform="translate(${f.d}) scale(${f.z})">`, in: ([x, y], f = FEET34) => [(x - f.d[0]) / f.z, (y - f.d[1]) / f.z] };
 
 export const FRAMES = {
   // 1 / key-I1: he kneels, both hands round her foot; she hangs over him, claws open on both sides of his throat
   I1(t = .3) {
-    MN.mood("lamp"); const y = YD.yard("LEGS", { t });
-    const L = legs({ kind: "tala", ring: [878, 905], foot: [800, 1700], k: 300, near: { x: 655, y: 1755, heel: 0 }, t });   // two legs, the near foot in his hands: its instep = b.at.foot
-    const b = mateoBody("kneelFoot", { head: [505, 1180], k: 300, t }), h = mateoHead({ ...b.at.headAt, expr: "tender", look: [.3, 1], wet: true, t, light: -1 });
+    MN.mood("lamp"); const y = YD.yard("LEGS", { t, lampProp: false }), lamp = PR.oilLamp({ x: 113, y: 1262, h: 240, t }), RIM = { side: -1, col: MN.E.rim, a: .9 };   // the lamp stands IN FRONT of her wing: drawn after her
+    const L = legs({ kind: "tala", ring: [878, 905], foot: [800, 1700], k: 300, near: { x: 672, y: 1762, heel: 0 }, t });   // two legs, the near foot in his hands: it lies BETWEEN his hands: far one (behind: true), L, near one
+    const b = mateoBody("kneelFoot", { head: [505, 1180], k: 300, t, rim: RIM, near: { grip: [590, 1762] }, far: { grip: [655, 1668], behind: true } }), h = mateoHead({ ...b.at.headAt, expr: { name: "tender", open: .5, low: 0 }, look: [.4, 1], wet: true, t, light: -1, rim: RIM });
     const T = tala({ pose: "loom", x: 510, y: 590, k: 440, t, light: -1, head: { yaw: 10, pitch: 16, roll: 6, expr: "hungry", hunger: .72, drool: .6, look: [-.1, .6], under: 1 },
       arms: { L: { to: [245, 1120], ang: 62 }, R: { to: [765, 1140], ang: 122 } }, wings: { state: "spread", L: { wrist: [120, 80] }, R: { wrist: [950, 80] } } });
     return y.back + YD.castShadow("LEGS", { x: 760, y: 1740, w: 300, len: 420, kind: "legs" }) + YD.castShadow("LEGS", { x: 330, y: 1740, w: 520, len: 300, kind: "kneel" })
-      + T.back + T.front + L.svg + h.back + b.back + b.front + h.front + b.hands + T.hands + y.front;
+      + T.back + T.front + lamp.svg + h.back + b.back + b.front + h.front + L.svg + b.hands + T.hands + y.front;
   },
   // 29 / key-I7: two halves face to face, hands folded into each other at J, one pair of legs; the same k for all three (count 2 and 1)
   I7(t = .3) {
@@ -40,17 +40,17 @@ export const FRAMES = {
   // 34 / key-I8: the cold foot stands on the mother's, she is on all fours, sun. Her own shin and foot come from climb(), her skirt lies over the shin.
   I8(t = .3) {
     MN.mood("sun"); const y = YD.yard("FOOTMOVE", { t }), F = FEET34;
-    const c = climb(1, { still: "nanay", mover: "yellow", t, light: 1, stillShin: F.in([690, 1290]), stillHem: false, moverHem: 2.4 });
-    const b = nanayBody("allFours", { head: [400, 560], k: 440, light: 1, t, foot: false }), h = nanayHead({ ...b.at.headAt, expr: "smileStays", up: .8, light: 1, t });
-    const f2 = foot({ who: "yellow", x: 1075, y: 1560, len: 390, face: -1, foot: "R", wear: false, hem: 2.4, t, light: 1 });
-    return y.back + YD.castShadow("FOOTMOVE", { x: 330, y: 1620, w: 700, len: 420, kind: "kneel" }) + h.back + b.back + f2.svg + F.open() + c.back + "</g>" + b.front + h.front + b.hands + F.open() + c.front + "</g>" + y.front;
+    const c = climb(1, { still: "nanay", mover: "yellow", t, light: 1, stillShin: F.in([620, 1330]), stillHem: false, moverHem: 3.2 });
+    const b = nanayBody("allFours", { head: [350, 650], k: 410, light: 1, t, foot: false }), h = nanayHead({ ...b.at.headAt, expr: "smileStays", up: .8, light: 1, t });
+    const f2 = foot({ who: "yellow", x: 1120, y: 1590, len: 360, face: -1, foot: "R", wear: false, hem: 3.6, t, light: 1 });
+    return y.back + YD.castShadow("FOOTMOVE", { x: 330, y: 1660, w: 700, len: 420, kind: "kneel" }) + h.back + b.back + f2.svg + F.open() + c.back + "</g>" + b.front + h.front + b.hands + F.open() + c.front + "</g>" + y.front;
   },
-  // 18: the hug big: his half-woman in his arms, both eyes shut, her claws flat on his back; the mother small and sharp behind
+  // 18: the hug big and LEFT, seen from behind him: her claws flat on his back, her face on his shoulder, both eyes shut; right of them, free, the mother small and sharp before the legs
   HUG(t = .3) {
     MN.mood("lamp"); const y = YD.yard("HUG", { t }), v = V.HUG;
-    const L = legs({ kind: "tala", ring: v.legs.ring, foot: v.legs.foot, k: 110, t }), n = nanayBody("kneelSmall", { head: [900, 1010], k: 110, flip: true, t }), nh = nanayHead({ ...n.at.headAt, expr: "tenderCry", wet: true, t });
-    const b = mateoBody("hug", { head: [310, 730], k: 400, t }), h = mateoHead({ ...b.at.headAt, roll: 14, expr: "shut", wet: true, t, light: 1 });
-    const T = tala({ pose: "hug", x: 575, y: 900, k: 400, t, head: { yaw: -58, roll: -20, pitch: 8, expr: "closed" }, arms: { near: { to: [170, 1090], pose: "flat" }, far: { to: [120, 1330], pose: "flat" } } });
+    const L = legs({ kind: "tala", ring: v.legs.ring, foot: v.legs.foot, k: 110, t }), n = nanayBody("kneelSmall", { head: [v.heads.nanay.x, v.heads.nanay.y], k: 110, flip: true, t }), nh = nanayHead({ ...n.at.headAt, expr: "tenderCry", wet: true, t });
+    const b = mateoBody("standBack", { head: [v.heads.mateo.x, v.heads.mateo.y], k: v.heads.mateo.k, t, near: { pose: "flat", grip: [540, 1180], top: true }, far: { hide: true } }), h = mateoHead({ ...b.at.headAt, yaw: 80, pitch: 8, roll: 6, expr: "shut", wet: true, t, light: 1 });
+    const T = tala({ pose: "hug", x: v.heads.tala.x, y: v.heads.tala.y, k: v.heads.tala.k, t, head: { yaw: -58, roll: -20, pitch: 8, expr: "closed" }, arms: { near: { to: [160, 985], pose: "flat" }, far: { to: [160, 1165], pose: "flat" } }, wings: { len: .72, near: { wrist: [610, 715], hang: .35 }, far: { wrist: [540, 670], hang: .35 } } });
     return y.back + L.svg + nh.back + n.back + n.front + nh.front + n.hands + b.back + b.front + h.back + h.front + T.back + T.front + T.hands + b.hands + y.front;
   },
   // 26 / sheet face 3: the eye in the throat. Body = "float" without arms (upright, the blouse at the bottom); the head goes up a little when the jaw goes down.
