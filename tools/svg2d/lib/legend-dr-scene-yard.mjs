@@ -1,0 +1,192 @@
+// The Deacon of Dark River: SCENES of the churchyard and the farmhouse step (composer SB, 22 Dec 2026): shots 11, 12, 13A-C, 14, 15A-B, 16B, 18B, 21A-C, 22, 24.
+// ============================== USAGE ==============================
+//   import { draw } from "./legend-dr-scene-yard.mjs";   draw(shot, t, x) -> inner svg (set + people + props + light), x = the board's kit { framing, talk(id, t), cues, ... }.
+//   The board has called DR.resetIds() and DR.mood(x.mood). Everything is a pure function of t. One function per view; the times typed in it are SHOT-SPEC's.
+//   Proof: node storyboards/series/legend/dark-river/proof/scene-yard.mjs sheet | key | strip
+// ===================================================================
+import * as DR from "./legend-dr-look.mjs";
+import * as DP from "./legend-dr-plan.mjs";
+import * as PR from "./legend-dr-props.mjs";
+import * as DH from "./folklore/cast/dr-hands.mjs";
+import { yard } from "./legend-dr-yard.mjs";
+import { gudrunBody } from "./folklore/cast/dr-gudrun.mjs";
+import { sisterBody } from "./folklore/cast/dr-sister.mjs";
+import { gudrunHead, sisterHead, blinkAt } from "./folklore/cast/dr-heads.mjs";
+import { redCoat } from "./folklore/cast/dr-coat.mjs";
+import { deaconHead, deaconBody, fist, handSnow, holeHand } from "./folklore/cast/deacon.mjs";
+import { faxi, STAND } from "./folklore/cast/faxi.mjs";
+import { runWater, drips, puddle } from "./folklore/cast/dr-water.mjs";
+const { M, E, hash, lerp, clamp, n } = DR, { VIEWS: V, key, ease, push } = DP, TAU = Math.PI * 2, F = 1 / 30;
+const U = (t, a, b) => clamp((t - a) / (b - a));                                          // linear 0..1
+const go = (t, a, b, o = 0.06) => { const u = U(t, a, b); return ease(u) + o * Math.sin(Math.PI * clamp((u - 0.55) / 0.45)); };   // ease in-out + one small overshoot
+const hit = (t, a, up = 0.12, down = 0.5) => (t < a ? 0 : t < a + up ? ease((t - a) / up) : 1 - ease((t - a - up) / down));       // a tug: fast up, slow back
+const cam = (z, p, s, dx = 0, dy = 0) => `<g transform="${push(z, p, dx, dy)}">${s}</g>`;
+const mv = (f, t, K) => f.map((_, i) => key(t, K.map(([a, v]) => [a, v[i]])));
+const blob = (x, y, w, h, sd, N = 12) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU, r = 1 + (hash(sd + i * 3.1) - 0.5) * 0.3; return [x + Math.cos(a) * w * r, y + Math.sin(a) * h * r]; });
+// contact shadow: two hand-cut flat pools, the far one longer (away from the moon: dir +1 = to the right)
+const pool = (x, y, w, h, sd = 1, dir = 1, a = 1) => `<g opacity="${n(a)}"><path d="${DH.path(blob(x + dir * w * 0.3, y + h * 0.15, w * 0.78, h, sd))}" fill="${M.snowD}" opacity=".45"/><path d="${DH.path(blob(x, y, w * 0.52, h * 0.62, sd + 7))}" fill="${M.snowD}" opacity=".85"/></g>`;
+// clods of snow thrown up: age s, from (x, y), dir = -1 to the left
+const kick = (x, y, age, m, sd, o = {}) => { if (age < 0 || age > 0.9) return ""; let s = ""; for (let i = 0; i < m; i++) { const vx = (hash(sd + i * 3) - 0.5 + (o.dir ?? 0) * 0.6) * (o.v ?? 620), vy = -(260 + 420 * hash(sd + i * 5)) * (o.up ?? 1), r = (o.r ?? 13) * (0.5 + hash(sd + i * 7)) * (1 - age * 0.6), px = x + vx * age + (hash(sd + i) - 0.5) * (o.w ?? 120), py = y + vy * age + 1300 * age * age;
+  s += `<path d="${DH.path(blob(px, py, r * 1.3, r, sd + i, 7))}" fill="${o.earth && i % 3 === 0 ? M.earthL : i % 2 ? M.snowL : M.snow}" stroke="${E.ink}" stroke-width="2.6"/>`; } return `<g opacity="${n(clamp((0.9 - age) * 4))}">${s}</g>`; };
+// ---- people: body state sf(t), head state hf(t); the head's past follows both, so the plaits lag
+function person(who, pose, sf, hf, t) {
+  const g = who === "g", s = sf(t), o = hf(t), seed = g ? 3 : 5, b = (g ? gudrunBody : sisterBody)(pose, { t, seed, ...s }), h0 = b.at.headAt;
+  const past = (q) => { const p = sf(q), r = hf(q); return { x: h0.x + p.x - s.x, y: h0.y + p.y - s.y, roll: (h0.roll ?? 0) + (r.dRoll ?? 0) + ((p.lean ?? 0) - (s.lean ?? 0)), yaw: r.yaw ?? h0.yaw }; };
+  const { dRoll = 0, ...ho } = o, h = (g ? gudrunHead : sisterHead)({ expr: g ? "listen" : "stare", wind: 0, blink: blinkAt(t, seed), ...h0, t, seed, past, ...ho, roll: (h0.roll ?? 0) + dRoll });
+  return { b, h, svg: h.back + b.back + b.front + h.front + b.hands };
+}
+const him = (pose, s, h) => { const b = deaconBody(pose, s), H = deaconHead({ seed: 7, t: s.t, bodyYaw: h.yaw, ...(b.at.headAt ?? { x: s.x, y: s.y, k: s.k }), ...h }); return { b, h: H, back: H.back + b.back, front: b.front + H.front + b.hands }; };
+
+// ================= 11 PORCH: the groom shows her the bed for two =================
+function s11(t, x) {
+  const a = V.PORCH.at, Y = yard("PORCH", t, {}), land = go(t, 30.38, 30.72, 0), up = 30 * (1 - land), dip = 12 * hit(t, 30.68, 0.1, 0.35);
+  const hold = [mv([0, 0], t, [[30.4, [662, 838]], [30.8, [668, 868]], [31.5, [672, 858]], [32.8, [664, 852]]])][0], lean = key(t, [[30.5, 0], [31.55, 1], [31.95, 7], [32.8, 8]]);
+  const show = mv([0, 0], t, [[30.55, [352, 1068]], [31.2, [196, 968]], [31.4, [204, 976]], [32.8, [196, 984]]]);
+  const d = him("lift", { ...a.d, y: a.d.y + key(t, [[30.5, -8], [31.15, 10], [32.8, 14]]), t, lean: key(t, [[30.5, -1], [31.2, 4], [32.8, 5]]), take: hold, show }, { yaw: key(t, [[30.5, 40], [32.8, 34]]), roll: key(t, [[30.5, 4], [31.3, 13], [32.8, 16]]), pitch: 8, expr: "tender", look: mv([0, 0], t, [[31.0, [0.8, 0.2]], [31.15, [-0.1, 0.7]], [31.7, [-0.1, 0.7]], [31.85, [0.8, 0.15]]]), talk: x.talk("L11", t) });
+  const g = person("g", "lifted", (q) => ({ x: a.g.x + key(q, [[31.6, 0], [32.0, 14], [32.8, 18]]), y: a.g.y - up + dip, k: a.g.k, lean, hem: 4.55, sway: 1.2 * Math.sin((q - 30.5) * 5) * Math.exp(-(q - 30.5) * 1.6), sh: key(q, [[31.6, 0.1], [32, 0.6]]), armR: { grip: [hold[0] + 8, hold[1] - 2] } }),
+    (q) => ({ yaw: key(q, [[31.6, -34], [31.95, -20], [32.8, -22]]), pitch: key(q, [[31.6, -4], [31.95, 17]]), look: mv([0, 0], q, [[31.42, [-0.8, -0.2]], [31.6, [-0.5, 1]]]), expr: { from: "listen", to: "fear", u: U(q, 31.68, 32.05) }, blink: q > 31.3 && q < 31.7 ? 0 : blinkAt(q, 3) }), t);
+  const fx = 262, fy = 842, fk = 46, horse = faxi("standing", { x: fx, y: fy - STAND.ground * fk, k: fk, t, rein: null });
+  return cam(1 + 0.035 * ease(x.u), [540, 1180], Y.back + pool(fx + 40, fy, 120, 12, 4) + horse.svg + pool(a.d.x - 40, a.d.feet, 150, 26, 2) + pool(a.g.x - 20, a.g.feet, 130 - up, 24, 3, 1, 1 - up / 60) + d.back + d.front + g.svg + kick(a.g.x - 20, a.g.feet, t - 30.68, 12, 40, { up: 0.5, r: 9 }) + (t > 30.9 ? PR.breath(g.h.at.mouth[0], g.h.at.mouth[1], 70, t - 30.9, 1) : "") + Y.front + Y.over);
+}
+
+// ================= 12 PULL: the red band between them, the rope =================
+function s12(t, x) {
+  const a = V.PULL.at, tug = Math.max(hit(t, 32.95, 0.16, 0.6), hit(t, 33.85, 0.14, 0.5), hit(t, 34.45, 0.16, 1.2)), grab = go(t, 34.6, 34.8), hold = U(t, 34.55, 34.66), tear = 0.5 * key(t, [[33.0, 0], [33.25, 0.25], [33.9, 0.3], [34.15, 0.6], [34.55, 0.65], [35.2, 1]]);
+  const Y = yard("PULL", t, { swing: 0.12 * Math.sin(t * 3) * (1 - hold) - 0.25 * grab, ropeGrab: 0.85 * grab, gripY: 850 }), r = Y.at.ropeAt, gx = (q) => a.g.x - 26 * Math.max(hit(q, 32.99, 0.16, 0.6), hit(q, 33.89, 0.14, 0.5), hit(q, 34.49, 0.16, 1.2)) + key(q, [[33.3, 0], [33.6, 26], [33.85, 0], [34.18, 32], [34.42, 6], [34.62, 44], [35.3, 40]]);
+  const f = [a.fists.x - 34 * tug, a.fists.y + 8 * tug], lp = 0.62 + 0.38 * tug;
+  const d = him("pull", { ...a.d, x: a.d.x - 26 * tug, t, fists: f, lean: lp }, { yaw: 68, roll: -4 - 5 * tug, expr: tug > 0.4 ? "happy" : "tender", look: [0.7, 0.05], talk: 0 });
+  // her free hand: reaches, misses, reaches, misses, has it
+  const tip = mv([0, 0], t, [[32.8, [880, 1010]], [33.35, [900, 980]], [33.6, [968, 880]], [33.86, [886, 1010]], [34.18, [974, 862]], [34.4, [900, 960]], [34.62, [r.x, r.y]], [35.3, [r.x, r.y]]]);
+  const g = person("g", "pull", (q) => ({ x: gx(q), y: a.g.y + 10 * tug, k: a.g.k, lean: key(q, [[32.8, 2], [33.6, 9], [33.86, 1], [34.18, 10], [34.42, 3], [34.65, 9]]), tear, fists: f, sway: Math.sin(q * 3.3) * 0.6, armL: { [t > 34.52 ? "grip" : "tip"]: tip, pose: "reach", to: "hold", u: hold } }),
+    (q) => ({ yaw: key(q, [[32.8, -52], [33.12, -48], [33.4, 60], [33.88, 40], [34.05, 62]]), look: mv([0, 0], q, [[32.8, [-0.9, 0.3]], [33.1, [-0.9, 0.3]], [33.26, [0.9, -0.4]]]), dRoll: 0, expr: q > 34.66 ? { from: "strain", to: "startle", u: 0.35 * U(q, 34.66, 34.9) } : "strain" }), t);
+  const c = redCoat("band", { a: f, b: g.b.at.coatB, k: a.g.k, tear, pull: 0.5 + 0.5 * tug, t });
+  return cam(1 + 0.045 * ease(x.u), [620, 1080], Y.back + d.back + c.back + g.svg.replace(g.b.hands, "") + c.front + g.b.hands + d.front + runWater([[[f[0] - 90, f[1] + 90], [f[0] - 100, f[1] + 230]], [[a.d.x + 40, a.d.y + 160], [a.d.x + 56, a.d.y + 420]]], { t, k: a.d.k }) + PR.breath(g.h.at.mouth[0], g.h.at.mouth[1], 110, t * 1.7, 1) + Y.front + Y.over);
+}
+
+// ================= 13A BELL =================
+const BP = 1.25, bellT = (t) => t - 35.45 + BP * 0.25 + BP * 2, shake = (t, T) => T.reduce((s, q) => (t < q || t > q + 0.4 ? s : s + 5 * Math.exp(-(t - q) * 9) * Math.sin((t - q) * 75)), 0);
+function s13a(t, x) {
+  const tt = bellT(t), sw = Math.sin(tt / BP * TAU) * key(t, [[35.3, 0.8], [35.45, 1]]), Y = yard("BELL", tt, { swing: sw }), c = Y.at.clapper, y = key(t, [[35.3, 1660], [35.5, 1780], [35.62, 1786], [36.08, 1500], [36.4, 1590]]), len = 1990 - c.y, q = clamp((y - c.y) / len), rx = c.x + Math.sin(-sw * 12 * Math.PI / 180) * len * q ** 1.6 * 0.55, k = 330;
+  const L = DH.limb([rx + 150, y + 620], [rx, y], { k, sleeve: "wool", skin: "g", pose: "hold", by: "grip", bend: 1, side: 1, turn: -14, owner: "gudrun.L", edge: "bottom", fore: 0.7 });
+  const dy = shake(t, [35.45, 36.075]);
+  return cam(1.03 + 0.03 * ease(U(t, 35.3, 36.4)), [560, 900], Y.back + L.svg + Y.front + Y.over, dy * 0.4, dy);
+}
+
+// ================= 13B DRAG: two strokes of the bell tear him down =================
+function s13b(t, x) {
+  const a = V.DRAG.at, st = [36.4, 37.5], p1 = 1 - (1 - U(t, 36.3, 37.25)) ** 2.4, p2 = ease(U(t, 37.5, 38.25)), P = (q) => { const m = 1 - (1 - U(q, 36.3, 37.25)) ** 2.4, w = ease(U(q, 37.5, 38.25)); return [lerp(lerp(600, 440, m), 330, w), lerp(lerp(930, 1010, m), 1430, w)]; };
+  const Y = yard("DRAG", bellT(t), { swing: Math.sin(bellT(t) / BP * TAU) }), [hx, hy] = P(t), k = a.d.k, lag = P(t - 4 * F), rip = U(t, 36.48, 36.62);
+  const f = [lag[0] + 1.5 * k + 14 * p1, lag[1] + 0.42 * k - 30 * p2], d = him("dragged", { x: hx, y: hy, k, t, u: 0.25 + 0.6 * p1, fists: f }, { yaw: key(t, [[36.4, 70], [38.2, 62]]), roll: key(t, [[36.4, 2], [36.7, 14], [37.4, 8], [37.7, 18]]), expr: "puzzled", look: [0.9, -0.15 - 0.3 * p2] });
+  const u = U(t, 36.52, 37.3), gx = (q) => 760 + 34 * ease(U(q, 36.5, 37.3)), g = person("g", "fallBack", (q) => ({ x: gx(q), y: a.g.y + 20, k: 146, u, ...(u < 0.12 ? { armR: { wrist: [lerp(f[0] + 62, gx(q) - 40, rip), f[1] - 10] } } : {}) }), (q) => ({ yaw: -62, look: [-0.9, 0.35 * ease(U(q, 37, 38))], dRoll: -6 * U(q, 37.5, 37.8), expr: { from: "strain", to: "fear", u: U(q, 36.5, 36.75) }, blink: 0 }), t);
+  const c = redCoat("drag", { x: f[0], y: f[1], k, ang: key(t, [[36.4, -4], [36.7, -20], [37.4, 6], [37.8, -44], [38.2, -62]]), len: key(t, [[36.4, 1.25], [36.7, 2.5]]), t: t * 1.6, gust: 0.8 });
+  const cid = DR.uid("gc"), gr = a.grave, groove = (q0, q1) => { const A = P(q0), pts = []; for (let i = 0; i <= 8; i++) { const w = P(lerp(q0, q1, i / 8)); pts.push([w[0] - 60, w[1] + 340 - 60 * i / 8]); } return `<path d="${DH.path(DH.tubePts(DH.sample(pts, 4), 44, 30))}" fill="${M.snowS}"/><path d="${DH.path(DH.tubePts(DH.sample(pts, 4), 20, 26))}" fill="${M.snowD}" opacity=".6"/>`; };
+  // he is IN the pit once he is over it: nothing of him in front of the near lip
+  const clip = `<clipPath id="${cid}"><path d="M-300,-100H1400V${gr.y + 40}H${gr.x + gr.w / 2 + 60}L${gr.x + gr.w / 2 - 40},${gr.y + gr.h / 2 - 26}H-300Z"/></clipPath>`;
+  const sh = shake(t, [36.42, 37.52]);
+  return cam(1.02 + 0.04 * ease(U(t, 36.4, 38.3)), [430, 1200], Y.back + (t > 36.45 ? groove(36.35, Math.min(t, 37.3)) : "") + pool(900 + 30 * u, a.g.y + 20 + 146 * lerp(4.85, 4.75, u), 210, 26, 5) + `<g>${g.h.back}${g.b.back}${g.b.front}${g.h.front}${g.b.hands}</g>` + clip + `<g clip-path="url(#${cid})">${c.back}${c.front}${d.back}${d.front}${runWater([[[hx - 60, hy + 130], [hx - 130, hy + 260]], [[hx + 60, hy + 150], [hx + 50, hy + 260]]], { t, k, ground: hy + 420 })}</g>` + kick(hx - 230, Math.min(hy + 380, 1500), t - 36.44, 16, 11, { dir: 1, r: 15 }) + kick(hx + 80, 1400, t - 37.62, 22, 31, { dir: 0.4, r: 17, earth: 1 }) + kick(gx(t) + 120, a.g.y + 640, t - 37.2, 14, 21, { r: 13, up: 0.7 }) + Y.front + Y.over, sh * 0.5, sh);
+}
+
+// ================= 13C FIST: the white fist locked in the red cloth goes under =================
+const ROAD = DH.even(DH.sample([[452, 2560], [470, 2100], [492, 1640], [520, 1330], [566, 1150], [668, 1046], [820, 976], [990, 930], [1240, 880]], 10), 200), RL = ROAD.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - ROAD[i][0], p[1] - ROAD[i][1]), 0);
+const roadAt = (s) => { const q = clamp(s / RL, 0, 0.9999) * 200, i = Math.floor(q), a = ROAD[i], b = ROAD[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p: [lerp(a[0], b[0], q - i), lerp(a[1], b[1], q - i)], m: [-(b[1] - a[1]) / l, (b[0] - a[0]) / l] }; };
+function s13c(t, x) {
+  // two slow pulls, then under. sink = px along the road (up the snow, over the lip, down the wall); the cloth slides after the fist, its hem last
+  const sink = key(t, [[38.0, -30], [38.35, 30], [38.62, 60], [39.0, 300], [39.12, 320], [39.52, 760], [39.9, 860]]), u = key(t, [[38.3, 0.02], [38.7, 0.1], [39.2, 0.52], [39.62, 1]]), Y = yard("FIST", t, { u });
+  const S0 = 1310, g0 = roadAt(S0 - sink), k = 640, wr = [g0.p[0] - 12, g0.p[1] + 150], ln = 640, trem = 2.2 * Math.sin(t * 46) * U(t, 38.6, 38.9);
+  const A = (s, v) => { const r = roadAt(S0 - sink + s * ln), w = lerp(58, 215, ease(s ** 0.8)) * (1 + 0.05 * Math.sin(t * 5 - s * 6)), fl = 9 * Math.sin(t * 4.2 - s * 5) * s; return [r.p[0] + r.m[0] * (v * w + fl), r.p[1] + r.m[1] * (v * w + fl)]; };
+  const col = (v, a = 0, b = 1, m = 12) => Array.from({ length: m + 1 }, (_, i) => A(lerp(a, b, i / m), v)), row = (s, m = 10) => Array.from({ length: m + 1 }, (_, i) => A(s, lerp(-1, 1, i / m))), deep = DH.mixc(M.coatD, E.ink, 0.55), w = 9;
+  const fold = (v0, v1, s0, wd, c, o) => `<path d="${DH.path(DH.tubePts(DH.sample(Array.from({ length: 6 }, (_, i) => A(lerp(s0, 0.86, i / 5), lerp(v0, v1, i / 5))), 5), (q) => 4 + wd * q))}" fill="${c}" opacity="${o}"/>`;
+  const cloth = DH.form([...col(-1), ...row(1).slice(1, -1), ...col(1).reverse()], M.coat, { k: 300, w, shade: M.coatD, sh: [0.02, -0.07], inside: fold(-0.3, -0.62, 0.02, 26, M.coatD, 0.85) + fold(0.35, 0.5, 0.05, 24, M.coatD, 0.85) + fold(0, -0.1, 0.12, 15, M.coatL, 0.75) + fold(-0.7, -0.9, 0.1, 8, M.coatL, 0.7) + DH.line(col(-0.36, 0.02, 0.8), w * 0.7, { col: deep }) + DH.line(col(0.3, 0.02, 0.86), w * 0.7, { col: deep }) + DH.line(col(0.68, 0.1, 0.7), w * 0.6, { col: deep }) + `<path d="${DH.path([...row(0.72), ...row(0.9).reverse()])}" fill="${M.coatD}" opacity=".5"/>` + DH.zig(row(0.81), 8, 15, 12, M.coatPat) + DH.dots(row(0.71), 11, 13, M.coatPat) }) + DH.fur(row(1.01), 44, { k: 300, seed: 23, n: 15, flecks: 14, w });
+  // a gathered knot of cloth stands out of the fist on the thumb side and under the little finger
+  const G = [wr[0] + trem, wr[1] - 150], knot = DH.uni([[[G[0] - 128, G[1] + 26], [G[0] - 150, G[1] - 42], [G[0] - 92, G[1] - 104], [G[0] - 10, G[1] - 126], [G[0] + 84, G[1] - 110], [G[0] + 138, G[1] - 40], [G[0] + 118, G[1] + 40], [G[0], G[1] + 64]], [[G[0] - 100, G[1] + 10], [G[0] - 176, G[1] + 70], [G[0] - 196, G[1] + 190], [G[0] - 128, G[1] + 228], [G[0] - 74, G[1] + 120], [G[0] - 40, G[1] + 40]]], M.coat, { k: 300, w, shade: M.coatD, sh: [-0.03, -0.09], inside: DH.line([[G[0] - 100, G[1] - 60], [G[0] - 40, G[1] - 40], [G[0], G[1]]], w * 0.7, { col: deep }) + DH.line([[G[0] + 80, G[1] - 84], [G[0] + 40, G[1] - 40], [G[0] + 10, G[1]]], w * 0.7, { col: deep }) + DH.line([[G[0] - 170, G[1] + 180], [G[0] - 130, G[1] + 100], [G[0] - 70, G[1] + 30]], w * 0.7, { col: deep }) });
+  const arm = DH.arm([wr[0] - 150, wr[1] + 900], [wr[0] + trem, wr[1] + 34], { k: k * 0.86, sleeve: "black", skin: "d", bend: 1, owner: "deacon.R", edge: "bottom", holding: true, fore: 0.6 }), fs = fist({ x: wr[0] + trem, y: wr[1], k, t, ang: -88 });
+  return cam(1.0, [540, 1100], Y.back + (fs.back ?? "") + cloth + knot + fs.front + arm.svg + drips([[wr[0] - 80, wr[1] + 80], [wr[0] + 90, wr[1] + 70]], { t, k: 260 }) + kick(560, 1120, t - 38.72, 16, 61, { earth: 1, r: 18 }) + kick(600, 1130, t - 39.2, 20, 81, { earth: 1, r: 20 }) + Y.front + kick(640, 1150, t - 39.58, 14, 91, { r: 15, up: 0.6 }) + Y.over);
+}
+
+// ================= 14, 15A MOUND =================
+function s14(t, x) {
+  const a = V.MOUND.at, b15 = t >= 41.6, lift = key(t, [[40.6, 0], [40.82, 0.3], [41.0, 0.26], [41.45, 0.72], [42.4, 0.8], [43.2, 0.95]]), run = (q) => a.s.x + Math.max(0, 42.12 - q) * 2.6 * 1.34 * a.s.k + 14 * hit(q, 42.12, 0.16, 0.4) * -1;
+  const lp = { x: 0, y: 0 }, pant = Math.sin(TAU * t / 1.25);
+  const g = person("g", "ground", (q) => ({ x: a.g.x, y: a.g.y + 7 * Math.sin(TAU * q / 1.25 + 0.6), k: a.g.k, pant: key(q, [[39.9, 1.5], [43, 0.6]]), lean: 1.5 * Math.sin(q * 1.9) + key(q, [[41.62, 0], [42, 2]]) }),
+    (q) => ({ yaw: key(q, [[39.9, 24], [40.5, 8], [41.72, 6], [42.05, 42], [42.75, 40], [43.05, -20]]), pitch: key(q, [[39.9, 8], [40.6, -6], [41.6, 0]]), look: mv([0, 0], q, [[39.9, [0.5, -0.2]], [40.6, [0.1, -0.5]], [41.64, [0.1, -0.3]], [41.76, [0.95, 0]], [42.62, [0.8, 0]], [42.76, [-0.9, 0.2]]]), expr: q < 41.62 ? { from: "breathless", to: "laugh", u: 0.62 * ease(U(q, 40.15, 40.75)) } : { from: "breathless", to: "listen", u: U(q, 41.7, 42) } }), t);
+  let s = "", lampSt = { level: 0 }, lamp = "";
+  if (b15) { const z = person("s", "runLamp", (q) => ({ x: run(q), y: a.s.y, k: a.s.k, flip: true, phase: 3 + Math.min(0, (q - 42.12) * 2.6), stop: U(q, 42.05, 42.52), boots: 1, sway: Math.sin(q * 9) * Math.exp(-Math.max(0, q - 42.1) * 3), wind: 0.7 * (1 - U(q, 42.1, 42.6)) }), (q) => ({ yaw: key(q, [[42.1, -50], [42.35, -58]]), look: mv([0, 0], q, [[41.95, [-0.4, 0.2]], [42.08, [-1, 0.15]]]), expr: { from: "call", to: "stare", u: U(q, 42.0, 42.3) }, talk: x.talk("L14", q) }), t), L = z.b.at.lamp;
+    const lm = PR.lamp(L.x, L.y, 86, { t, swing: 0.8 * Math.sin((t - 42.1) * 9) * Math.exp(-Math.max(0, t - 42.05) * 2.4) }); lampSt = { x: L.x, y: L.y + 330, level: 0.9 }; s = pool(run(t) + 10, a.s.y + 4.55 * a.s.k, 150, 26, 8) + z.h.back + z.b.back + lm + z.b.front + z.h.front + z.b.hands; }
+  const Y = yard("MOUND", t, { lift, hand: 0, lamp: lampSt }), z = b15 ? 1.07 : 1 + 0.07 * ease(U(t, 39.9, 41.6)), m = g.h.at.mouth;
+  return cam(z, b15 ? [250, 1090] : [250, 1090], Y.back + kick(a.mound.x + 40, a.mound.y - 50, t - 40.62, 12, 51, { r: 9, up: 0.6, w: 260 }) + kick(a.mound.x - 40, a.mound.y - 50, t - 41.15, 12, 57, { r: 10, up: 0.6, w: 260, earth: 1 }) + pool(a.g.x, a.g.y + 3.2 * a.g.k, 420, 40, 6) + g.svg + PR.breath(m[0] + 10, m[1], 150, t * 2.4, 1) + PR.breath(m[0] - 10, m[1], 110, t * 2.4 + 1.6, -1) + s + Y.front + Y.over);
+}
+
+// ================= 15B TWO: her face breaks; between their heads the white hand =================
+function s15b(t, x) {
+  const a = V.TWO.at, up = key(t, [[43.6, 0.04], [44.0, 0.3], [44.5, 0.6], [44.8, 0.62], [45.45, 1]]), h = a.hand, Lg = 0.8;
+  const g = person("g", "kneelSide", (q) => ({ ...a.g, x: a.g.x - 26, lean: key(q, [[44.6, 0], [45.3, -3]]), sh: key(q, [[44.65, 0.1], [45.1, 0.7], [45.5, 0.4]]) }), (q) => ({ yaw: key(q, [[43.2, 30], [44.7, 30], [45.2, 16]]), pitch: key(q, [[44.75, 0], [45.3, 14]]), look: mv([0, 0], q, [[43.2, [0.8, 0.1]], [44.72, [0.8, 0.15]], [45.0, [0.1, 0.8]]]), expr: { from: "listen", to: "broken", u: ease(U(q, 44.68, 45.2)) }, blink: q > 44.6 ? hit(q, 44.86, 0.08, 0.16) : blinkAt(q, 3) }), t);
+  const s = person("s", "standLamp", (q) => ({ ...a.s, x: a.s.x + 40, flip: true, boots: 1, lean: 1.5 * Math.sin(q * 1.3) }), (q) => ({ yaw: -34, look: [-0.85, -0.25], dRoll: key(q, [[43.4, 0], [44.4, -4], [45.3, -6]]), pitch: key(q, [[44.6, 0], [45.2, 8]]), expr: "sad", talk: x.talk("L14", q) }), t), L = s.b.at.lamp;
+  const Y = yard("TWO", t, { lift: 0.75 + 0.25 * U(t, 43.2, 43.7), hand: U(t, 43.35, 43.9), lamp: { x: L.x, y: L.y + 160, level: Lg } }), hx = h.x + 22, hy = h.y + 92;
+  const hand = `<path d="${DH.path(blob(hx + 4, hy + 6, 74, 24, 9))}" fill="${M.earthD}" stroke="${E.ink}" stroke-width="4"/>` + handSnow({ x: hx, y: hy, k: 215, u: up, t }) + kick(hx, hy - 10, t - 43.62, 9, 71, { r: 7, up: 0.45, w: 60, v: 260 }) + kick(hx + 20, hy, t - 45.3, 8, 77, { r: 6, up: 0.3, w: 80, v: 240 });
+  return cam(1 + 0.035 * ease(U(t, 43.2, 45.6)), [560, 1010], Y.back + hand + pool(a.g.x, a.g.y + 1450, 420, 50, 3) + g.svg + s.h.back + s.b.back + s.b.front + s.h.front + PR.lamp(L.x, L.y, 150, { t, level: 1 }) + s.b.hands + PR.breath(s.h.at.mouth[0] - 10, s.h.at.mouth[1], 120, t * 1.2, -1) + Y.front + Y.over);
+}
+
+// ================= 16B STAND, 18B MUTE: through the gap in the door =================
+function s16b(t, x) {
+  const a = V.STAND.at.d, Y = yard("STAND", t, {}), tilt = key(t, [[47.2, 9], [48.88, 10], [49.35, 21], [49.6, 20.5]]), d = him("stand", { ...a, t }, { yaw: key(t, [[48.8, -6], [49.2, 0]]), roll: tilt, state: "buried", expr: "still", look: mv([0, 0], t, [[48.7, [-0.3, 0.1]], [48.82, [0, 0]]]) });
+  return cam(1.0, [540, 960], Y.back + pool(a.x, a.y + 6.4 * a.k, 190, 26, 4) + d.back + d.front + runWater([[[a.x - 70, a.y + 230], [a.x - 84, a.y + 520], [a.x - 90, a.y + 760]], [[a.x + 60, a.y + 200], [a.x + 74, a.y + 640]]], { t, k: a.k, ground: a.y + 6.3 * a.k }) + Y.front + Y.over);
+}
+function s18b(t, x) {
+  const a = V.MUTE.at.d, Y = yard("MUTE", t, {}), T = x.cues?.muteTry ?? [55, 55.7, 56.3], w = [0.5, 0.75, 1], mute = T.reduce((m, q, i) => Math.max(m, w[i] * (t < q ? 0 : t < q + 0.14 ? ease((t - q) / 0.14) : 1 - ease((t - q - (0.3 + 0.05 * i)) / 0.2))), 0);
+  const near = 0.02 * mute, k = a.k * (1 + near), d = him("mute", { ...a, k, y: a.y + 10 * mute, t }, { x: a.x, y: a.y + 10 * mute, k, yaw: 4 * Math.sin(t * 1.1), roll: key(t, [[54.9, 9], [55.5, 6], [56.2, 11], [56.8, 14]]), pitch: -4 * mute, state: "buried", expr: "mute", mute, look: [0, 0.05] });
+  return cam(1.0 + 0.03 * ease(U(t, 54.9, 56.8)), [540, 1000], Y.back + d.back + d.front + Y.front + Y.over);
+}
+
+// ================= 21A: nobody, only her coat =================
+function s21a(t, x) {
+  const a = V.STEP.at, Y = yard("STEP", t, { side: "in", wind: key(t, [[69.6, -0.9], [70.6, -0.12]]) }), br = hit(t, 70.35, 0.5, 0.8), op = ease(U(t, 69.5, 69.95)), c = redCoat("lying", { x: a.coat.x, y: a.coat.y + 32 - 4, w: a.coat.w, t, sink: 0.11 * (1 - br) });
+  // the plank door swings away to the right edge in the first 10 frames
+  const dx = lerp(640, 1000, op), door = op < 1 ? DH.form([[dx, lerp(-60, 60, op), 1], [1160, -80, 1], [1160, 1990, 1], [dx, lerp(1900, 1700, op), 1]], M.wood, { k: 300, w: 9, shade: M.woodD, inside: [0.25, 0.5, 0.75].map((v) => DH.line([[lerp(dx, 1160, v), -60], [lerp(dx, 1160, v) + 3, 900], [lerp(dx, 1160, v), 1980]], 7, {})).join("") }) : "";
+  return cam(1 + 0.06 * ease(U(t, 70.6, 71.8)), [a.coat.x, a.coat.y], Y.back + pool(a.coat.x + 10, a.coat.y + 116, 400, 24, 5) + c.back + c.front + runWater([[[a.coat.x - 200, a.coat.y + 100], [a.coat.x - 210, a.coat.y + 190]], [[a.coat.x + 180, a.coat.y + 104], [a.coat.x + 184, a.coat.y + 200]]], { t, k: 210, ground: a.step.y + 74 }) + Y.front + door + Y.over);
+}
+
+// ================= 21B: she lifts it and holds it to her face =================
+function s21b(t, x) {
+  const a = V.STEP.at, Y = yard("STEP", t, { side: "out" }), sink = ease(U(t, 71.88, 72.2)), take = ease(U(t, 72.16, 72.3)), up = go(t, 72.3, 72.95), y0 = a.coat.y + 6, bow = key(t, [[71.8, 6], [72.2, 10], [72.95, -2], [73.4, 0]]);
+  const gy = a.g.y + key(t, [[71.8, 34], [72.2, 44], [72.9, 0]]), la = [lerp(lerp(420, 440, take), 486, up), lerp(y0 - 70 + 78 * sink, gy + 172, up)], ra = [lerp(lerp(690, 668, take), 640, up), lerp(y0 - 72 + 78 * sink, gy + 170, up)];
+  const g = person("g", "crouchLift", (q) => ({ x: a.g.x, y: a.g.y + key(q, [[71.8, 34], [72.2, 44], [72.9, 0]]), k: a.g.k, lean: 0, armR: { grip: la }, armL: { grip: ra } }), (q) => ({ yaw: key(q, [[71.8, 6], [72.9, -4]]), pitch: key(q, [[71.8, 20], [72.3, 20], [72.9, 12]]), dRoll: key(q, [[72.6, 0], [73.1, 9]]), look: [0, 0.9], expr: { from: "torn", to: "closedSad", u: U(q, 72.75, 73.0) }, blink: q > 72.8 ? 0 : blinkAt(q, 3) }), t);
+  const lie = 1 - U(t, 72.2, 72.42), low = lie > 0 ? redCoat("lying", { x: a.coat.x + 14, y: y0 + 22, w: a.coat.w * lerp(0.55, 0.94, lie), t, sink: 0.1 + 0.9 * sink }) : null, c = t > 72.18 ? redCoat("lift", { a: la, b: ra, k: a.g.k, u: 0.05 + 0.62 * U(t, 72.25, 73.0), t, sway: 2 * Math.sin((t - 72.9) * 6) * Math.exp(-Math.max(0, t - 72.9) * 3) }) : null;
+  const hem = la[1] + 520, wet = t > 71.95 ? puddle({ x: a.coat.x, y: a.step.y + 30, w: 700 * ease(U(t, 71.95, 72.8)), h: 70 * ease(U(t, 71.95, 72.8)), u: U(t, 71.95, 72.9), t, k: 200 }) + runWater([[[300, a.step.y - 30], [290, a.step.y + 70]], [[470, a.step.y - 20], [474, a.step.y + 76]], [[700, a.step.y - 20], [712, a.step.y + 74]], [[806, a.step.y - 30], [818, a.step.y + 66]]], { t, k: 210, w: 1.5 * (1 - 0.5 * U(t, 72.6, 73.4)) }) : "";
+  return cam(1 + 0.04 * ease(U(t, 71.8, 73.4)), [560, 1000], Y.back + pool(a.g.x, a.step.y - 26, 400, 26, 5) + g.h.back + g.b.back + g.b.front + g.h.front + wet + (low ? low.back + low.front : "") + (c ? `<g opacity="1">${c.back}${c.front}</g>` : "") + g.b.hands + (up > 0.5 ? drips([[la[0] - 60, hem - 40], [530, hem], [ra[0] + 40, hem - 30]], { t, k: 200, ground: a.step.y + 40 }) : "") + Y.front + Y.over);
+}
+
+// ================= 21C, 24 WEAR =================
+function s21c(t, x) {
+  const a = V.WEAR.at, Y = yard("WEAR", t, { grave: 0 }), u = lerp(0.1, 1, U(t, 73.35, 74.6)), g = person("g", "slipOn", (q) => ({ ...a.g, u, lean: key(q, [[73.4, 3], [73.9, -3], [74.6, 0]]), sh: key(q, [[74.3, 0], [74.65, 0.8], [75, 0.4]]) }), (q) => ({ yaw: key(q, [[73.4, 14], [74, 10], [74.6, -10]]), dRoll: key(q, [[74.2, 0], [74.8, -9]]), pitch: key(q, [[73.4, 6], [74.7, 10]]), look: [0.6, 0.6], expr: { from: "torn", to: "closedSad", u: U(q, 73.8, 74.1) }, blink: 0 }), t);
+  return cam(1 + 0.045 * ease(U(t, 73.4, 75)), [480, 1080], Y.back + g.svg + runWater([[[430, 1500], [420, 1700]], [[720, 1500], [736, 1690]]], { t, k: 220 }) + Y.front + Y.over);
+}
+function s24(t, x) {
+  const a = V.WEAR.at, Y = yard("WEAR", t, { grave: 1 }), out = key(t, [[84.75, 0], [85.7, 1.04], [85.95, 1]]), finger = U(t, 83.85, 84.75), arm = go(t, 84.88, 85.3);
+  const rest = [a.g.x + 0.78 * a.g.k, a.g.y + 2.68 * a.g.k], hi = [a.g.x + 0.98 * a.g.k, a.g.y + 0.62 * a.g.k], tip = [lerp(rest[0], hi[0], arm) + 40 * Math.sin(Math.PI * clamp(arm)), lerp(rest[1], hi[1], arm)];
+  const g = person("g", "front", (q) => ({ ...a.g, tight: 0.7 + 0.1 * Math.sin(q * 3), lean: key(q, [[84.0, 0], [84.3, 2], [84.9, 5], [85.4, 4]]), sh: key(q, [[83.95, 0.2], [84.15, 0.9], [84.9, 0.5]]), armL: { wrist: tip, pose: "rest", to: "reach", u: clamp(arm) } }),
+    (q) => ({ yaw: key(q, [[83.66, 6], [84.02, 2], [84.2, -26], [84.68, -24], [84.95, 44]]), pitch: key(q, [[84.05, 0], [84.25, 18], [84.68, 17], [84.95, -10]]), look: mv([0, 0], q, [[83.95, [0.3, 0.1]], [84.05, [-0.9, 0.9]], [84.56, [-0.9, 0.9]], [84.68, [0.95, -0.6]]]), expr: q < 84.6 ? { from: "strain", to: "horror", u: 0.8 * U(q, 84.02, 84.2) } : { from: "horror", to: "understand", u: U(q, 84.6, 84.85) }, talk: x.talk("L26", q), blink: 0 }), t), at = g.b.at;
+  const hand = holeHand({ hole: at.hole, rim: at.rim, rimAng: at.rimAng, k: a.g.k * 1.05, finger, out, waist: [a.g.x - 10, a.g.y + 1.9 * a.g.k], t });
+  return cam(1.15 + 0.045 * ease(x.u), [470, 1050], Y.back + g.svg + hand + drips([[at.hole.x - 30, at.hole.y + 60]], { t, k: 240 }) + PR.breath(g.h.at.mouth[0], g.h.at.mouth[1], 120, t * 1.6, 1) + Y.front + Y.over);
+}
+
+// ================= 22 PRINTS: three steps away, turn, back, and they stop at the coat =================
+function s22(t, x) {
+  const a = V.PRINTS.at, way = a.prints, w = key(t, [[74.8, 0.3], [76.3, 3.6], [77.55, 7.4]]), i = Math.min(6, Math.floor(w)), p = w >= 7 ? [lerp(way[7][0], a.hem.x, w - 7), lerp(way[7][1], a.hem.y - 60, w - 7)] : [lerp(way[i][0], way[i + 1][0], w - i), lerp(way[i][1], way[i + 1][1], w - i)];
+  const L = [p[0] - 235, p[1] - 130], Y = yard("PRINTS", t, { prints: 1, lamp: 0 }), close = go(t, 78.32, 78.68, 0.1), hem = redCoat("hem", { x: a.hem.x, y: a.hem.y - 6 * close, w: a.hem.w * lerp(1, 0.8, close), t }), k = 200;
+  // her arm holds the lamp out from the left edge
+  const S = [L[0] - 330 - 40, L[1] + 210], arm = DH.limb(S, L, { k, sleeve: "gown", skin: "s", pose: "hold", by: "grip", bend: 1, side: 1, owner: "sister.R", edge: "left", holding: true }), z = 1 + 0.2 * ease(U(t, 76.9, 77.8));
+  return cam(z, [760, 1420], Y.back + PR.lampLight(p[0], p[1], 520, 0.9, t) + PR.lampLight(p[0], p[1], 250, 0.8, t) + pool(a.hem.x, a.hem.y + 40, a.hem.w * 0.7, 80, 4) + hem.back + hem.front + arm.under + PR.lamp(L[0], L[1], 120, { t, swing: 0.35 * Math.sin(t * 4) * (1 - U(t, 77.3, 78)) }) + arm.svg + Y.front + Y.over);
+}
+
+export function draw(shot, t, x) {
+  const f = x.framing;
+  switch (shot) {
+    case 11: return s11(t, x); case 12: return s12(t, x);
+    case 13: return f === "A" ? s13a(t, x) : f === "B" ? s13b(t, x) : s13c(t, x);
+    case 14: return s14(t, x); case 15: return f === "A" ? s14(t, x) : s15b(t, x);
+    case 16: return s16b(t, x); case 18: return s18b(t, x);
+    case 21: return f === "A" ? s21a(t, x) : f === "B" ? s21b(t, x) : s21c(t, x);
+    case 22: return s22(t, x); case 24: return s24(t, x);
+  }
+  throw new Error(`scene-yard: shot ${shot} is not mine`);
+}
