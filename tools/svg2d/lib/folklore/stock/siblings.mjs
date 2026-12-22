@@ -4,7 +4,7 @@
 //   import { sib, drawSib, SIB, KS } from "./siblings.mjs";
 //   const J = actor(preset("girl-june", { owner: "june", fine }), { dir: 1 }), S = actor(preset("boy-sam", { owner: "sam", fine }), { dir: 1 });
 //   const s = sib("clapMouth", J, S, t, { at: 1.2, yaw: 35, talk: true });         // t = seconds into the move (clamped 0 .. s.dur)
-//   svg += drawSib(june, sam, s, { x: 540, y: FLOOR, k: 100, cape: { t } });        // june / sam = the presets; k = June's px per head height, Sam is drawn at k * KS (23 / 28)
+//   svg += drawSib(june, sam, s, { x: 540, y: FLOOR, k: 100, cape: { t } });        // june / sam = the presets; k = June's px per head height, Sam is drawn at k * KS (21.5 / 28)
 // A move = both bodies from the REST STAND (the stock rest stand at the move's yaw, the two already standing where the move needs them: no steps, no turnTo: turn them
 // with turnTo before / after), the action, a hold that breathes, and the way back to the rest stand (o.exit false = keep the end pose for the next move). live() is
 // INSIDE: both people get their idle (head, eyes, weight shift, cloth trail); the touching hands are placed AFTER live, so a pinned hand never lags and never leaves the body.
@@ -42,7 +42,7 @@ import { holdProp } from "./hold.mjs";
 import { embraceHeads } from "./embrace.mjs";
 import * as BP from "../../legend-bek-props.mjs";
 
-export const KS = 23 / 28;                                       // Sam's k over June's k at the same depth (BW.HH: cm per head height)
+export const KS = 21.5 / 28;                                     // Sam's k over June's k at the same depth (BW.HH: cm per head height; FX4: Sam 21.5, 77 % of June, was 23)
 const E = smooth, clone = (o) => JSON.parse(JSON.stringify(o));
 const ramp = (t, a, d) => E((t - a) / Math.max(1e-6, d));         // 0 -> 1 starting at a, taking d seconds
 const wrap = (y) => ((((y % 360) + 540) % 360) - 180);
@@ -180,7 +180,7 @@ MOVES.holdTight = {
     const hold = o.hold ?? 2.0, keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.55), u = ramp(t, 0.1, 0.8) * keep, oJ = J.A.person.owner, oS = S.A.person.owner;
     const near = pl.dx < 0 ? "R" : "L", rib = (x, y, z) => J.scr(add(add(J.T.waist, mul(sub(J.T.chest, J.T.waist), y)), [x, 0, z]));
     const back = S.scr(add(add(S.T.waist, mul(sub(S.T.chest, S.T.waist), 0.6)), [0, 0, -0.1])), fl = rib(0.2, 0.08, 0.3), fr = rib(-0.2, 0.26, 0.3);
-    const hJ = reach(J, near, back, 1, { r: u, touch: { id: oS }, pref: [0, -1] });
+    const hJ = reach(J, near, back, 1, { r: u, touch: { id: oS }, pref: Math.abs(Y) > 160 ? [outPref(J, near)[0], -1] : [0, -1] });   // seen from behind the elbow goes OUT over her own side, not across her back (armcheck CROSS)
     const sS = { L: reach(S, "L", fl, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "L") }), R: reach(S, "R", fr, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "R") }) };
     return { J: { [near]: hJ }, S: sS, over: u > 0.02 ? [{ who: "J", side: near, from: "elbow" }] : [], pts: { rib: fl, fist: fl, back }, order: ["J", "S"] };
   },

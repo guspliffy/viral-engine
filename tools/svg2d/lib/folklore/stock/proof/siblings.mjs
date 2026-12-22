@@ -65,5 +65,21 @@ if (process.env.SIB_STILL || process.env.SIB_SHEET) {
     const img = await shot(sh, +ts, !!process.env.SIB_CAPE, { x: 0, y: Math.max(0, cl.y), width: W, height: Math.min(H - Math.max(0, cl.y), cl.height) });
     mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, Buffer.from(img, "base64")); console.log(out);
   }
+  if (process.env.SIB_SHEET) {   // SIB_SHEET=1: sheets of 4 moves, 6 frames each (SIB_CAPE=1: in Sam's blanket); SIB_SHEET=final: ONE overview, 3 frames per move; dir = argv[2], tag = SIB_TAG
+    const dir = process.argv[2] ?? "/tmp/bek-fx-4", tag = process.env.SIB_TAG ?? "v1", fin = process.env.SIB_SHEET === "final", capeOn = !!process.env.SIB_CAPE, nF = fin ? 3 : 6;
+    const cellOf = async (sh, u) => { const wc = Math.min(W, 4.2 * sh.k), hc = 5.4 * sh.k + 60, y0 = Math.max(0, FLOOR - 5.4 * sh.k - 20); return shot(sh, u, capeOn, { x: Math.max(0, 540 - wc / 2), y: y0, width: wc, height: Math.min(H - y0, hc) }); };
+    const CW = fin ? 133 : 200, CH = fin ? 180 : 275, per = fin ? 3 : 1, cols = fin ? 9 : 6, rowsPer = fin ? 5 : 4, groups = [];
+    let cells = "", n = 0;
+    for (const [si, sh] of SHOTS.entries()) for (let i = 0; i < nF; i++) {
+      const u = Math.min(sh.dur - 0.05, sh.dur * (fin ? 0.25 + 0.25 * i : 0.04 + 0.9 * i / (nF - 1))), img = await cellOf(sh, u), c = n % cols, r = Math.floor((n % (cols * rowsPer)) / cols);
+      cells += `<img src="data:image/jpeg;base64,${img}" style="position:absolute;left:${c * CW}px;top:${r * CH}px;width:${CW}px;height:${CH}px;object-fit:contain;background:#d9cfc0;outline:1px solid #888"><div style="position:absolute;left:${c * CW + 3}px;top:${r * CH + 2}px;font:11px sans-serif;color:#222">${i === 0 ? sh.id : ""}</div>`; n++;
+      if (n % (cols * rowsPer) === 0 || (si === SHOTS.length - 1 && i === nF - 1)) { groups.push([cells, Math.ceil((n % (cols * rowsPer) || cols * rowsPer) / cols)]); cells = ""; }
+    }
+    mkdirSync(dir, { recursive: true });
+    for (const [gi, [html, rows]] of groups.entries()) {
+      const pg2 = await b.newPage({ viewport: { width: cols * CW, height: rows * CH } }), out = fin ? `${dir}/siblings-k2-final.jpg` : `${dir}/siblings-moves-${tag}${capeOn ? "-cape" : ""}-${gi + 1}.jpg`;
+      await pg2.setContent(`<body style="margin:0;background:#222">${html}</body>`); await pg2.screenshot({ path: out, type: "jpeg", quality: 88 }); console.log(out); await pg2.close();
+    }
+  }
   await b.close();
 }
