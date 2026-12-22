@@ -127,7 +127,6 @@ export function bedside(st) {
   const { t } = st, H = UH.home("BEDSIDE", t, { candle: st.candle ?? 1, wind: 1 });
   const T = tom("bedSit", { ...BS.t, y: BS.t.y + (st.rise ?? 0) }, { t, clap: 1, onMouth: st.own ?? 1, ...st.tb }, { expr: "hush", ...st.th });
   const R = rose(st.pose ?? "bedTurn", {}, { t, rim: null, handHole: 1, ...st.rb, ...(st.pose === "bedReach" && !st.rb?.far ? { far: { mouth: T.head.mouth } } : {}) }, st.rh);
-  if (st.pose === "bedBack") R.under += RC.hole(800, 1212, 30, { k: 360, u: 1, lit: 1, seed: 6, squash: 0.86, t, cloth: 1 });   // the hole that glows: the moon comes through her
   if (st.own === 0 && R.body.handR?.hole) R.hands += RC.hole(R.body.handR.hole[0], R.body.handR.hole[1], 14, { k: 365, u: 1, squash: 0.85, seed: 4 });   // the hole of shot 3, as in 24B
   const C = PR.candle({ x: BS.candle.x, y: BS.candle.y, h: H.at.candleFoot.y - BS.candle.y, t, lit: st.candle ?? 1, lean: st.lean ?? 0 });
   const box = [-100, 420, 1280, 1160], rs = lit(R.under, { dir: 1, sh: 16, col: E.moonRim, rim: 0.7, amt: 0.3, box });
@@ -140,7 +139,7 @@ function s22(t, x) {
   return bedside({ t, pose: "bedBack", rise: 130 * (1 - go(s, -0.06, 0.3)), own: 1, z: 1.0 + 0.05 * ease(x.u), at: [470, 860],
     tb: { clap: lin(s, 0.22, 0.42), breath: 2.4, lean: tk(s, [[0, 3], [0.35, -2], [p, -2], [p + 0.4, 1.5]]) },
     th: { expr: ex(s, [[0, "fright"], [0.5, "hush"]], 0.25), look: [0.85, tk(s, [[p, 0], [p + 0.3, 0.12]])], dp: tk(s, [[0, 6], [0.3, 0]]), dr: tk(s, [[0.1, -4], [0.45, 0], [p, 0], [p + 0.4, 4]]), talk: 0.7 * x.talk("L22", t), blink: s > 1 ? blinkAt(t, 2) : 0, past: undefined },
-    rb: { lit: 0 }, rh: { hair: { over: "L" }, dy: -24 * heard, dr: 9 * heard } });
+    rb: { lit: 1 }, rh: { hair: { over: "L" }, dy: -24 * heard, dr: 9 * heard } });
 }
 const spotsOn = (a, kind) => (T, R) => { const h = T.head, k = BS.t.k, c = [[h.cheekR, [-0.02, -0.03], 0.055], [h.crown, [0.2, 0.36], 0.036], [h.chin, [-0.1, 0.52], 0.07], [h.chin, [0.1, 0.92], 0.05], [h.chin, [-0.3, 0.98], 0.058]];
   return c.map(([p, d, r], i) => `<circle cx="${r1(p[0] + d[0] * k)}" cy="${r1(p[1] + d[1] * k)}" r="${r1(r * k * (0.5 + 0.5 * clamp(a * 2 - i * 0.2)))}" fill="${i < 2 ? E.flameCore : E.glowSpot}" opacity="${r1((i < 2 ? 0.85 : 0.6) * clamp(a * 2 - i * 0.2) * 100) / 100}"/>`).join(""); };   // round, pale, crisp, as in key-I6
