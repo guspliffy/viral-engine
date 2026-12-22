@@ -54,7 +54,7 @@ export function side(st) {   // 1
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 12, dy: -18 }) + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -20, amt: 0.8 }) + (st.over?.(T, R) ?? "") + Y.front + Y.over);
 }
 export function top(st) {   // 2, 3A
-  const t = st.t, Y = yard("TOP", t, { run: st.run ?? 0 }), h = roseHead({ ...V.TOP.at.r, t, stage: 1, hair: { mode: "sun", sway: 0, fall: -1 }, ...st.head });   // fall -1: with 1 the far locks lie like a hat brim over her
+  const t = st.t, Y = yard("TOP", t, { run: st.run ?? 0 }), h = roseHead({ ...V.TOP.at.r, t, stage: 1, hair: { mode: "sun", sway: 0, fall: -1 }, ...st.head });   // fall -1 = the fan that keeps the parting free (rose-hair `up`)
   return cam(st.cam, Y.back + lit(h.back + h.front, { dx: 10, dy: -16, amt: 0.7, rim: 0.5 }) + (st.over?.(h, Y) ?? "") + Y.front + Y.over);
 }
 export function handin(st) { const Y = yard("HANDIN", st.t, { dress: 0, run: st.run ?? 0 }); return cam(st.cam, Y.back + CU.handIn({ t: st.t, ...st.hand }).svg + Y.front + Y.over); }
@@ -64,8 +64,8 @@ export function two(st) {   // 4
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 12, dy: -18 }) + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -20, amt: 0.8 }) + (st.over?.(T, R) ?? "") + Y.front + Y.over);
 }
 const HOLE_PX = [11, 8, 13, 9, 12, 14, 8.5, 17, 15, 10];   // the year of tears: the body's own holes, worn wider
-export function cut(st) {   // 5
-  const t = st.t, Y = yard("CUT", t), R = rose("inEarth", { ...V.CUT.at.r, t, stage: 1 }, { cheek: 1, strand: 1, ...st.headR }), T = tom("lieCut", { ...V.CUT.at.t, t, stroke: st.stroke ?? 0 }, { ...st.headT });
+export function cut(st) {   // 5; his hand strokes her hair beside the neck, so his arm leaves her mouth free
+  const t = st.t, Y = yard("CUT", t), R = rose("inEarth", { ...V.CUT.at.r, t, stage: 1 }, { cheek: 1, strand: 1, ...st.headR }), q = 0.5 - 0.5 * Math.cos((st.stroke ?? 0) * 2 * Math.PI), T = tom("lieCut", { ...V.CUT.at.t, t, stroke: st.stroke ?? 0, near: { target: [652 + 8 * q, 716 + 26 * q] } }, { ...st.headT });
   return cam(st.cam, Y.back + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -5, amt: 0.6, ink: 4, w: 3, rim: 0.4 }) + (st.over?.(R) ?? "") + lit(T.under + T.handsUnder + T.hands, { dx: 6, dy: -9, ink: 4, w: 3 }) + Y.front + Y.over);
 }
 export function kiss(st) {   // 6, 9A, 9B: same camera, three nights
@@ -122,11 +122,12 @@ S[4] = (t, x) => {
     headR: { strand: str, talk: x.talk("L05", t), expr: ex(s, [[0, "sad"], [no - 0.08, "lieSmile", 0.14]]), look: tk(s, [[0, [0.3, 0.5]], [0.34, [0.2, 0.3]], [0.5, [-0.8, -0.7]]]) }, cam: { z: lerp(1, 1.05, ease(x.u)), at: [600, 1080] } });
 };
 S[5] = (t, x) => {
-  const s = x.s, e = seg(s, 0.9, x.d);
+  // close on the two faces at the grass line; on "That was all he saw" straight down through the turf to her dress; c = the point of the set that stands at p on screen
+  const s = x.s, g0 = x.word("L06", 10) - x.t0 - 0.04, e = seg(s, g0, g0 + 1.2), z = lerp(lerp(2.04, 2.14, ease(s / g0)), lerp(1.58, 1.62, lin(s, g0 + 1, x.d)), e), c = [lerp(565, 600, e), lerp(590, 1345, e)], p = [540, lerp(1180, 960, e)];
   const over = (R) => {   // a year of tears: 8 drops on their own clocks, each comes out of one hole and falls past the next
-    const Hs = R.b.holes.map(([hx, hy, r], i) => [hx, hy, HOLE_PX[i] ?? r]); let q = Hs.map(([hx, hy, r], i) => RC.hole(hx, hy, r, { k: 172, cloth: 1, seed: i * 3 + 1, ang: 80, squash: 0.92 })).join(""); Hs.forEach(([hx, hy, r], i) => {  const per = 1.5 + 0.9 * hash(i * 7.3), u = ((t / per + hash(i * 3.1 + 2)) % 1 + 1) % 1; if (u < 0.22) q += RC.tear({ mode: "hang", from: [hx, hy + r * 0.6], u: u / 0.22, k: 172, size: 38, t }); else if (u < 0.86) { const v = (u - 0.22) / 0.64, y1 = Math.min(1800, hy + 470); q += `<g opacity="${v > 0.85 ? r1((1 - v) / 0.15 * 10) / 10 : 1}">` + RC.tear({ from: [hx, hy + r], to: [hx + 4, y1], u: v, k: 172, size: 38, t }) + "</g>"; } }); return q;
+    const Hs = R.b.holes.map(([hx, hy, r], i) => [hx, hy, HOLE_PX[i] ?? r]); let q = Hs.map(([hx, hy, r], i) => RC.hole(hx, hy, r, { k: 172, cloth: 1, seed: i * 3 + 1, ang: 80, squash: 0.92 })).join(""); Hs.forEach(([hx, hy, r], i) => {  const per = 1.35 + 1.1 * hash(i * 7.3), u = ((t / per + hash(i * 17.8 + 3)) % 1 + 1) % 1; if (u < 0.22) q += RC.tear({ mode: "hang", from: [hx, hy + r * 0.6], u: u / 0.22, k: 172, size: 38, t }); else if (u < 0.86) { const v = (u - 0.22) / 0.64, y1 = Math.min(1800, hy + 470); q += `<g opacity="${v > 0.85 ? r1((1 - v) / 0.15 * 10) / 10 : 1}">` + RC.tear({ from: [hx, hy + r], to: [hx + 4, y1], u: v, k: 172, size: 38, t }) + "</g>"; } }); return q;
   };
-  return cut({ t, over, stroke: 0.2 + s * 0.42, headT: { expr: "happy", look: [0.6, 0.5], blink: blinkAt(t, 1), droll: 1.5 * slow(s, 0.3) }, headR: { expr: "hurtSmile", look: [-0.7, -0.3] }, cam: { z: lerp(1, 1.08, e), at: [600, 560], dy: lerp(56, -66, e) } });
+  return cut({ t, over, stroke: 0.2 + s * 0.42, headT: { expr: "happy", look: [0.6, 0.5], blink: blinkAt(t, 1), droll: 1.5 * slow(s, 0.3) }, headR: { expr: "hurtSmile", look: [-0.7, -0.3] }, cam: { z, at: [0, 0], dx: p[0] - c[0] * z, dy: p[1] - c[1] * z } });
 };
 S[6] = (t, x) => {
   const s = x.s, w = (id, n) => x.word(id, n) - x.t0, a0 = 0.5, h0 = a0 + 0.45, one = w("L08", 6), morn = w("L08", 9);
