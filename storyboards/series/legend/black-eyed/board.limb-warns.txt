@@ -1,0 +1,30 @@
+# The Black-Eyed Children: the director's intended lines after the one check pass (22 Dec 2026). "real" items are in briefs/FIX-LIST.md and fix/.
+intended * HAND_SIZE june*  stock child hand by design (fine finish), 0.44 head heights against the 0.45 gate
+intended * HAND_SIZE sam*  stock child hand by design (fine finish), 0.44 head heights against the 0.45 gate
+intended * HAND_SIZE boy*  the black-eyed boy's narrow hand, approved on the design sheet
+intended * HAND_SIZE girl*  the black-eyed girl's tiny hand, approved on the design sheet
+intended * ARM_SHORT june*  fine finish shortens the sleeve line by one percent, or the arm lies round Sam and is seen foreshortened
+intended * ARM_SHORT sam*  fine finish shortens the sleeve line by one percent, 1.87-1.9 against 1.9
+intended S15 *_POP girl*  the camera pans down to her in 36.1-36.95, she lies still
+intended S15 *_POP june*  the dolly at 35.1 and her arm drawn back through the gap at 37.97, fast by the spec
+intended S16 *_POP june.L#0  first frame after the cut at 38.10, the picture before it is the porch
+intended S16 LEG_POP june.R#0  first frame after the cut at 38.10, the picture before it is the porch
+intended S17 *_POP *  first frame after the cut at 40.90
+intended S18 *_POP *  camera swing from the chain to the open doorway at 44.34-44.75, spec 18b
+intended S18 HAND_EDGE june.R#0  her hand leaves the frame during the camera swing
+intended S19 HAND_EDGE june.R#0  her free hand is cut by the frame edge at the end of the push
+intended S20 HAND_EDGE june.R#0  first frames after the cut, her free arm is behind the frame edge
+intended S19 FOOT_OFF girl  she sits on the porch floor, sitStep
+intended S20 FOOT_OFF girl  she sits on the porch floor, sitStep
+intended S19 FOOT_UP june.R#0  kneeling, the toes of the back foot stand on the floor
+intended S22 *_POP *  the camera pulls back in 14 frames on the first ring, spec 22
+intended S23 HAND_IN_FACE june.R#0  the receiver is at her ear
+intended S24 HAND_IN_FACE boy.L#0  he stands outside the window, Sam's head is in front of the pane
+intended S28 *_POP june.L#0  first frame after the cut at 71.50
+intended S28 HAND_POP june.L#0  first frame after the cut at 71.50
+intended S29 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
+intended S31 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
+intended S32 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
+intended S33 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
+intended S34 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
+intended S35 FOOT_UP boy*  walking away from us, the toe of the lifted boot at its push-off
