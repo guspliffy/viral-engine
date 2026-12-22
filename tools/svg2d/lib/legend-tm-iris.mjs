@@ -35,7 +35,7 @@ const night = (c, f) => f > 0 ? mix(c, M.night2, f) : c;
 
 // ---------------------------------------------------------------- the sword leaf
 const prof = (s) => s < 0.4 ? 0.52 + 0.48 * Math.sin(s / 0.4 * Math.PI / 2) : Math.pow(Math.max(0, Math.cos((s - 0.4) / 0.6 * Math.PI / 2)), 0.85);
-function spine(o) { const N = o.N ?? 7, q = []; let x = o.x, y = o.y; const st = o.k / N; q.push([x, y, o.a]); for (let i = 1; i <= N; i++) { const s = i / N, a = o.a + (o.bend ?? 0) * Math.pow(s, 1.7) + (o.curl ?? 0) * 330 * Math.pow(s, 2.6); x += Math.sin(a * R) * st; y -= Math.cos(a * R) * st; q.push([x, y, a]); } return q; }
+function spine(o) { const N = o.N ?? ((o.lod ?? 2) === 2 ? 6 : 5), q = []; let x = o.x, y = o.y; const st = o.k / N; q.push([x, y, o.a]); for (let i = 1; i <= N; i++) { const s = i / N, a = o.a + (o.bend ?? 0) * Math.pow(s, 1.7) + (o.curl ?? 0) * 330 * Math.pow(s, 2.6); x += Math.sin(a * R) * st; y -= Math.cos(a * R) * st; q.push([x, y, a]); } return q; }
 export function BLADE(o) {
   const q = spine(o), w = (o.w ?? o.k * 0.085) / 2, [c, cd, cl] = o.cols ?? [M.blade, M.bladeD, M.bladeLit], lod = o.lod ?? 2, N = q.length - 1, A = [], B = [], mid = q.map((p) => [p[0], p[1]]);
   q.forEach(([x, y, a], i) => { const ww = w * prof(i / N), cx = Math.cos(a * R) * ww, cy = Math.sin(a * R) * ww; A.push([x - cx, y - cy]); if (i < N) B.push([x + cx, y + cy]); });
@@ -69,14 +69,14 @@ function flower0(o) {
   // wilt: the falls hang and narrow; turn: the near side widens, the far side folds
   const fold = (p, side) => p.map(([u, v], i) => { const sx = side === 0 ? 1 - 0.1 * Math.abs(tu) : side * tu > 0 ? 1 - 0.38 * Math.abs(tu) : 1 + 0.06 * Math.abs(tu); return T([u * sx * (1 - 0.48 * w) + (side === 0 ? tu * 0.13 : 0) * clamp(v * 3) + j(sd + i * 3, 0.03 * w), v * (1 - 0.1 * w) + w * 0.42 * Math.abs(u) + j(sd * 3 + i, 0.03 * w)]); });
   const G = (p, fill) => lod === 0 ? F(petal(p), fill) : FI(petal(p), fill, ik, iw);
-  let s = "";
+  const vein = lod >= 2 && k > 110, inner = lod >= 1 && k > 50; let s = "";
   s += G(fold(STS, -1), cd) + G(fold(mir(STS), 1), cd) + G(fold(STD, 0).map((p) => p), lod ? mix(c0, cl, 0.25) : c0);
-  if (lod >= 1) { const v = [[-0.03, -0.06], [-0.035, -0.2], [0, -0.31]].map(T), v2 = [[0.03, -0.06], [0.04, -0.2]].map(T); s += L(sp(v, false), cd, iw * 0.6, 0.8) + L(sp(v2, false), cd, iw * 0.6, 0.6); }
+  if (inner && (vein || lod === 1)) { const v = [[-0.03, -0.06], [-0.035, -0.2], [0, -0.31]].map(T), v2 = [[0.03, -0.06], [0.04, -0.2]].map(T); s += L(sp(v, false), cd, iw * 0.6, 0.8) + L(sp(v2, false), cd, iw * 0.6, 0.6); }
   const sideP = (p, sg) => {
     const q = fold(p, sg); let z = G(q, c0);
     if (lod >= 1) z += F(petal(fold([[-0.36, -0.04], [-0.47, 0.08], [-0.5, 0.24], [-0.445, 0.4], [-0.4, 0.27], [-0.4, 0.12]].map(([u, v]) => [sg < 0 ? u : -u, v]), sg)), cd, 0.45);       // the outer edge turns away from the light
-    if (lod >= 1) z += F(petal(fold([[-0.09, -0.05], [-0.22, -0.095], [-0.34, -0.045], [-0.24, -0.055]].map(([u, v]) => [sg < 0 ? u : -u, v]), sg)), cl, 0.85);
-    if (lod >= 2) z += [[[-0.2, 0.0], [-0.32, 0.1], [-0.38, 0.27]], [[-0.17, 0.05], [-0.26, 0.15], [-0.31, 0.27]], [[-0.25, -0.03], [-0.38, 0.05], [-0.44, 0.2]]].map((l) => L(sp(fold(l.map(([u, v]) => [sg < 0 ? u : -u, v]), sg), false), cd, iw * 0.55, 0.75)).join("");
+    if (inner) z += F(petal(fold([[-0.09, -0.05], [-0.22, -0.095], [-0.34, -0.045], [-0.24, -0.055]].map(([u, v]) => [sg < 0 ? u : -u, v]), sg)), cl, 0.85);
+    if (vein) z += [[[-0.2, 0.0], [-0.32, 0.1], [-0.38, 0.27]], [[-0.17, 0.05], [-0.26, 0.15], [-0.31, 0.27]], [[-0.25, -0.03], [-0.38, 0.05], [-0.44, 0.2]]].map((l) => L(sp(fold(l.map(([u, v]) => [sg < 0 ? u : -u, v]), sg), false), cd, iw * 0.55, 0.75)).join("");
     // the yellow signal: a stroke along the ridge of the petal with a torn, fringed edge
     const Y = [[-0.02, 0.0], [-0.12, -0.05], [-0.24, -0.045], [-0.35, 0.03], [-0.255, 0.012], [-0.275, 0.085], [-0.2, 0.02], [-0.19, 0.075], [-0.13, 0.015], [-0.05, 0.035]].map(([u, v]) => [sg < 0 ? u : -u, v]);
     z += F("M" + fold(Y, sg).map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + "Z", yy); return z;
@@ -84,7 +84,7 @@ function flower0(o) {
   const near = tu >= 0 ? [sideP(mir(SIDE), 1), sideP(SIDE, -1)] : [sideP(SIDE, -1), sideP(mir(SIDE), 1)]; s += near.join("");
   s += G(fold(MIDP, 0), lod ? mix(c0, cl, 0.18) : c0);
   if (lod >= 1) s += F(petal(fold([[0.045, 0.06], [0.125, 0.1], [0.15, 0.23], [0.095, 0.36], [0, 0.475], [0.05, 0.3]], 0)), cd, 0.42);
-  if (lod >= 2) s += [[[-0.05, 0.14], [-0.07, 0.24], [-0.035, 0.36]], [[0.045, 0.14], [0.065, 0.24], [0.03, 0.36]], [[0, 0.24], [0, 0.38]]].map((l) => L(l.length > 2 ? sp(fold(l, 0), false) : "M" + fold(l, 0).map((p) => p.map(r1).join(",")).join("L"), cd, iw * 0.55, 0.75)).join("");
+  if (vein) s += [[[-0.05, 0.14], [-0.07, 0.24], [-0.035, 0.36]], [[0.045, 0.14], [0.065, 0.24], [0.03, 0.36]], [[0, 0.24], [0, 0.38]]].map((l) => L(l.length > 2 ? sp(fold(l, 0), false) : "M" + fold(l, 0).map((p) => p.map(r1).join(",")).join("L"), cd, iw * 0.55, 0.75)).join("");
   s += F("M" + fold([[-0.05, 0.0], [-0.085, 0.14], [-0.03, 0.07], [0, 0.23], [0.03, 0.07], [0.085, 0.14], [0.05, 0.0], [0, -0.035]], 0).map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + "Z", yy);
   return { svg: s, at: { centre: T([0, 0.05]), top: T([0, -0.37]), tip: T([0, 0.47]), stem: T([0, 0.1]) } };
 }
@@ -92,7 +92,7 @@ const stem = (a, b, w, lod, fog, age = 0, bow = 0) => { const c = ageCols(age, f
 const sheath = (T, w, lod, fog, age = 0) => { const c = ageCols(age, fog); return FI(petal([[-0.5, 1.5], [-0.75, 0.6], [-0.35, -0.5], [0.15, 0.4], [0.6, -0.2], [0.75, 0.7], [0.45, 1.5]].map(([u, v]) => T([u * w, v * w]))), c[0], lod >= 2 ? TM.INK : mix(c[1], TM.INK, 0.4), Math.max(1.4, w * 0.13)); };
 function plant0(o) {
   const { x, y, k } = o, n = o.n ?? 5, lod = o.lod ?? 2, sd = o.seed ?? 1, at = { base: [x, y] }, a0 = o.ang ?? 0, fw = o.fw ?? k * 0.3, cols = ageCols(o.age ?? 0, o.fog); let bk = "", fr = "", fl = "";
-  for (let i = 0; i < n; i++) { const s = (i + 0.5) / n * 2 - 1, out = {}, b = BLADE({ x: x + s * k * 0.09, y, k: k * (0.62 + 0.3 * hash(sd + i * 3)) * (Math.abs(s) < 0.35 ? 0.62 : 1), w: k * (0.05 + 0.022 * hash(sd + i)), a: a0 + s * 17, bend: s * 26 + j(sd + i * 7, 12) + sway(o, sd + i, 2.6), lod, cols, out, inkW: o.inkW }); if (i % 2) bk += b; else fr += b; at["tip" + i] = out.q[7].slice(0, 2); }
+  for (let i = 0; i < n; i++) { const s = (i + 0.5) / n * 2 - 1, out = {}, b = BLADE({ x: x + s * k * 0.09, y, k: k * (0.62 + 0.3 * hash(sd + i * 3)) * (Math.abs(s) < 0.35 ? 0.62 : 1), w: k * (0.05 + 0.022 * hash(sd + i)), a: a0 + s * 17, bend: s * 26 + j(sd + i * 7, 12) + sway(o, sd + i, 2.6), lod, cols, out, inkW: o.inkW }); if (i % 2) bk += b; else fr += b; at["tip" + i] = out.q.at(-1).slice(0, 2); }
   const nf = o.flowers ?? 1;
   for (let i = 0; i < nf; i++) { const lean = a0 + (nf > 1 ? (i / (nf - 1) * 2 - 1) * 13 : j(sd, 4)) + sway(o, sd + i, 1.4), h = k * (0.78 - 0.17 * (i % 2)), T0 = frame(x, y, lean, 1), top = T0([0, -h]), f = flower0({ x: top[0], y: top[1], k: fw, ang: lean, turn: o.turn ?? j(sd + i * 5, 0.7), lod, fog: o.fog, t: o.t, still: o.still, seed: sd + i, wilt: o.age });
     fl += stem([x + j(sd + i, k * 0.03), y], top, Math.max(2, k * 0.022), lod, o.fog, o.age, 0.02) + (lod >= 1 ? sheath(frame(...T0([0, -h + fw * 0.12]), lean, 1), fw * 0.13, lod, o.fog, o.age) : "") + f.svg; at[i ? "flower" + i : "flower"] = f.at.centre; }
