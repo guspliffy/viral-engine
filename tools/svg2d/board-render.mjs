@@ -122,15 +122,17 @@ const total = shots.reduce((a, s) => a + s.count, 0);
 const dir = resolve(cacheDir || `out/.shotcache/${basename(boardArg)}`);
 mkdirSync(dir, { recursive: true });
 const tmpDir = mkdtempSync(resolve(tmpdir(), "board-render-"));
-const headSha = sha(S.HEAD);
+const headSha = sha(S.HEAD ?? "");
 let browser = null, page = null;
 const scaleCss = (outW !== S.W || outH !== S.H) ? `<style>#r>svg{width:${outW}px;height:${outH}px;display:block;}</style>` : "";
 const startBrowser = async () => {
   browser = await chromium.launch(); page = await browser.newPage({ viewport: { width: outW, height: outH } });
-  await page.setContent(`<html><head>${S.HEAD}${scaleCss}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`);
+  await page.setContent(`<html><head>${S.HEAD ?? ""}${scaleCss}</head><body style="margin:0;overflow:hidden;background:#000"><div id="r"></div></body></html>`);
   await page.evaluate(() => document.fonts.ready);
 };
-const shot = async (svg) => { await page.evaluate((s) => { document.getElementById("r").innerHTML = s; }, svg); return page.screenshot({ type: preview ? "jpeg" : "png", ...(preview ? { quality: 82 } : {}), clip: { x: 0, y: 0, width: outW, height: outH } }); };
+// the picture must start at the page's top left corner: a board without HEAD once put the word "undefined" above it (a black 18 px line on top of every frame, 22 Dec 2026)
+let placed = false; const assertPlaced = async () => { const b = await page.evaluate(() => { const r = document.querySelector("#r > svg")?.getBoundingClientRect(); return r ? [r.left, r.top] : null; }); if (!b || Math.abs(b[0]) > 0.01 || Math.abs(b[1]) > 0.01) throw new Error(`the frame's svg sits at ${b ? b.join(", ") : "nowhere"} instead of 0, 0: something stands above it in the page (HEAD?)`); placed = true; };
+const shot = async (svg) => { await page.evaluate((s) => { document.getElementById("r").innerHTML = s; }, svg); if (!placed) await assertPlaced(); return page.screenshot({ type: preview ? "jpeg" : "png", ...(preview ? { quality: 82 } : {}), clip: { x: 0, y: 0, width: outW, height: outH } }); };
 const enc = (o) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", ...(preview ? ["-vcodec", "mjpeg"] : []), "-framerate", String(outFps), "-i", "-", "-c:v", "libx264", "-preset", preview ? "veryfast" : "medium", "-crf", preview ? "24" : "17", "-pix_fmt", "yuv420p", "-f", "mp4", o], { stdio: ["pipe", "inherit", "inherit"] });
 const put = async (p, b) => { if (!p.stdin.write(b)) await new Promise((r) => p.stdin.once("drain", r)); };
 const done = (p) => new Promise((r, j) => p.on("close", (c) => (c ? j(new Error("ffmpeg exit " + c)) : r())));
