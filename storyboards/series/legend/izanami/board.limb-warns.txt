@@ -51,3 +51,4 @@ intended S25 HAND_POP him.*  he throws himself at the rock from the frame edge
 intended S25 LEG_POP him.*  he runs in, then the kick
 intended S30 ARM_RATIO him.R  arm reaches away from us to the valley
 intended S33 WRIST_BEND him.L  only the hand and cuff that hold the comb, elbow under the frame
+intended S21 HAND_IN_FACE him.R  the hag is drawn mirrored (on screen she is left, his hand is right): only the logged numbers meet

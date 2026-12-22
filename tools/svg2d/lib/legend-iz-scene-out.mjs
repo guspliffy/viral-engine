@@ -65,9 +65,19 @@ function SLOPE(t, x) {
   const c = x.cues, T0 = x.t0, U = IU.under("SLOPE", t, {}), slip = ss(56.52, 56.78, t), hands = slip, caught = back(c.hairGrab, c.hairGrab + 0.26, t, 1.1) * (1 - ss(c.vineTear, c.vineTear + 0.16, t)), torn = t >= c.vineTear, fr = lin(c.hairGrab, c.vineTear, t);
   const pos = kf(t, [[T0, [385, 1965, 226]], [56.5, [455, 1835, 204], lin], [56.78, [462, 1822, 200]], [c.hairGrab, [512, 1716, 184], lin], [c.hairGrab + 0.2, [498, 1748, 186], out], [c.vineTear, [506, 1738, 185]], [x.t1, [556, 1655, 174], out]]);
   const rt = t < c.hairGrab ? t * 1.1 : c.hairGrab * 1.1 + Math.min(t - c.hairGrab, c.vineTear - c.hairGrab) * 0.32 + Math.max(0, t - c.vineTear) * 1.1, cs = Math.cos(rt * 30 / 18 * 2 * Math.PI), fa = (v) => lerp(lerp(-90, 74, ss(0, 1, v)), 78, hands), strug = 11 * wob(t, 10.5) * lin(c.hairGrab + 0.1, c.hairGrab + 0.3, t) * (torn ? 0 : 1);
-  const h = him("runUp", { x: pos[0] + strug, y: pos[1], k: pos[2], t: rt, armR: { hand: "fist", toPose: "push", u: hands, ang: fa(Math.max(0, cs)) }, armL: { hand: "fist", toPose: "push", u: hands, ang: -fa(Math.max(0, -cs)) }, light: BLUE, eyes: "blind", vine: !torn, comb: { teeth: 8 }, hands, caught: clamp(caught + 0.06 * wob(t, 19) * (caught > 0.5 ? 1 : 0), 0, 1.08), head: { blink: 0 } });
-  const cr = h.at.crown, tgt = [cr[0] + 10, cr[1] + 0.12 * pos[2]];
-  // SHE: comes up out of the dark at our right, one arm goes up the steps
+  // on his legs until he slips; then on all fours: the body lies along the steps, hands flat on the higher ones, knees and toes on the lower ones, hand after hand up toward the light
+  const onAll = t >= 56.6, cp = (t - 56.6) * 2 * Math.PI * 2.1, go = (t < c.hairGrab ? 1 : torn ? 1 : 0.12), hg = clamp(caught, 0, 1.1), ap = (q) => { const v = Math.sin(cp + q), l = Math.max(0, Math.cos(cp + q)); return [0.30 * v * go, -0.34 * l * go]; };
+  const cr0 = kf(t, [[56.6, [500, 1640, 196]], [56.76, [560, 1640, 194], out], [c.hairGrab, [640, 1530, 180], lin], [c.hairGrab + 0.16, [606, 1568, 182], out], [c.vineTear, [612, 1560, 181]], [x.t1, [700, 1450, 170], out]]), ck = cr0[2], tilt = kf(t, [[56.6, -58], [56.78, -28, out], [c.hairGrab, -32], [c.hairGrab + 0.16, -37, out], [c.vineTear, -35], [c.vineTear + 0.16, -30, out]]);
+  const cx = cr0[0] + strug, cy = cr0[1] - 7 * Math.abs(Math.sin(cp)) * go, rot = (p) => { const X = p[0] - cx, Y = p[1] - cy, A = tilt * D; return [cx + X * Math.cos(A) - Y * Math.sin(A), cy + X * Math.sin(A) + Y * Math.cos(A)]; };
+  let h; if (!onAll) h = him("runUp", { x: pos[0] + strug, y: pos[1], k: pos[2], t: rt, armR: { hand: "fist", toPose: "push", u: hands, ang: fa(Math.max(0, cs)) }, armL: { hand: "fist", toPose: "push", u: hands, ang: -fa(Math.max(0, -cs)) }, light: BLUE, eyes: "blind", vine: true, comb: { teeth: 8 }, hands, caught: 0, head: { blink: 0 } });
+  else {
+    const [r, l] = [ap(0), ap(Math.PI)], q = him("fall", { x: cx, y: cy, k: ck, t, u: kf(t, [[56.6, 0.2], [56.76, 0.42, out], [57.0, 0.38]]) - 0.05 * hg, lean: -7 * hg, light: BLUE, eyes: "blind", vine: !torn, comb: { teeth: 8 }, flip: false, armR: { to: [cx + (1.22 + r[0] + 0.05 * hg) * ck, cy + (-0.06 + r[1] - 0.12 * hg) * ck], hand: "brace", ang: -tilt * 0.8 }, armL: { to: [cx + (1.62 + l[0]) * ck, cy + (-0.10 + l[1]) * ck], hand: "brace", ang: -tilt * 0.8 },
+      head: { yaw: 78, pitch: -4 - 10 * hg, roll: 14 - 62 * hg + 3 * wob(t, 17) * hg, dx: -0.16 * hg, blink: 0, sway: 10 * Math.sin(cp) * go - 16 * hg, expr: { from: "scared", to: "recoil", u: clamp(hg) } } });
+    const gr = (X, Y, rx) => { const p = rot([cx + X * ck, cy + Y * ck]); return soft(p[0], p[1], rx * ck, 0.13 * ck, E.ink, 0.6, "normal"); };      // hands and knees press on the stone
+    h = { back: gr(1.50 + r[0], 0.10, 0.5) + gr(1.86 + l[0], 0.06, 0.5) + gr(-0.7, 0.0, 0.62) + gr(-1.6, -0.1, 0.4) + `<g transform="rotate(${r1(tilt)} ${r1(cx)} ${r1(cy)})">` + q.back, front: q.front, hands: q.hands + "</g>", at: { crown: rot(q.at.crown), head: { x: rot([q.at.head.x, q.at.head.y])[0], y: rot([q.at.head.x, q.at.head.y])[1] } } };
+  }
+  const hk = onAll ? ck : pos[2], cr = h.at.crown, tgt = [1080 - (cr[0] - 0.12 * hk), cr[1] + 0.12 * hk], mir = (s) => `<g transform="matrix(-1 0 0 1 1080 0)">${s}</g>`;      // she is drawn mirrored: from OUR LEFT, behind him, so that she pulls him back
+  // SHE: comes up out of the dark behind him at our left (her numbers are mirrored: x = 1080 - screen x), one arm goes up the steps
   const inU = out(56.72, 57.22, t), hx = lerp(1420, 868, inU) + 8 * wob(t, 5), hy = lerp(1720, 1500, inU) - 14 * fr, k = 350;
   const reach = ss(56.85, c.hairGrab, t), pull = torn ? out(c.vineTear, x.t1, t) : 0, hand0 = [hx - 330, hy + 30];
   const to = torn ? mixv(tgt, [690, 1240], pull) : [lerp(hand0[0], tgt[0], reach), lerp(hand0[1], tgt[1], reach) - 120 * Math.sin(Math.PI * reach)];
@@ -75,9 +85,9 @@ function SLOPE(t, x) {
   const vine = torn ? HE.vine({ from: [to[0] - 100, to[1] - 14 + 20 * pull], to: [to[0] + 96, to[1] - 30], k: 260, sag: 0.1 + 0.12 * pull, t, grapes: 0, n: 8 }).svg : "";
   // another one misses his heel
   const mU = puls(55.98, 56.6, t), ft = h.at.footL ?? [pos[0], pos[1]], miss = mU > 0 ? hag("REACH", { root: [-120, 2010], k: 300, t, light: BLUE, armR: { to: [lerp(-60, ft[0] - 70, mU), lerp(1960, ft[1] - 40, mU)], hand: "grab", close: ss(56.25, 56.4, t), bend: -1 } }) : null, mS = miss ? miss.back + miss.front + miss.hands : "";
-  const B = IL.blue({ faces: [[h.at.head.x, h.at.head.y, pos[2] * 0.8], ...(g ? [[hx, hy, k * 0.6]] : [])], t }), jolt = puls(c.hairGrab, c.hairGrab + 0.3, t);
+  const B = IL.blue({ faces: [[h.at.head.x, h.at.head.y, hk * 0.8], ...(g ? [[1080 - hx, hy, k * 0.6]] : [])], t }), jolt = puls(c.hairGrab, c.hairGrab + 0.3, t);
   return camG({ z: kf(t, [[T0, 1], [c.hairGrab, 1.05, lin], [c.hairGrab + 0.22, 1.1, out], [x.t1, 1.12]]), at: [560, 1000], d: [6 * Math.sin(t * 11) * (t < c.hairGrab ? 1 : 0.2), 8 * Math.abs(Math.sin(t * 10.4)) * (t < c.hairGrab ? 1 : 0) + 14 * jolt] },
-    U.back + B.back + U.mid + (g ? g.back : "") + h.back + h.front + h.hands + mS + (g ? g.front + vine + g.hands : "") + U.front + B.screen);
+    U.back + B.back + U.mid + (g ? mir(g.back) : "") + h.back + h.front + h.hands + mS + (g ? mir(g.front + vine + g.hands) : "") + U.front + B.screen);
 }
 
 // ================================================================ 22 GRAPES: she has only the vine; it swells; she bites; they all fall on her
@@ -122,11 +132,14 @@ function OUT(t, x) {
 }
 // 25 ROCK: he throws himself at it and kicks the wedge out
 function ROCK(t, x) {
-  const c = x.cues, inn = back(x.t0, x.t0 + 0.42, t, 0.8), hit = c.kick, u = kf(t, [[x.t0 + 0.2, 0], [hit - 0.17, 0.38], [hit + 0.05, 0.62, lin], [hit + 0.17, 0.62], [hit + 0.55, 1]]), k = 206, lean = kf(t, [[x.t0, -9], [x.t0 + 0.42, 2], [hit, 0], [66.95, -4], [67.7, -9]]);
+  const c = x.cues, hit = c.kick, u = kf(t, [[66.03, 0.05], [hit - 0.10, 0.38], [hit + 0.05, 0.62, lin], [hit + 0.17, 0.62], [hit + 0.55, 1]]), k = 206, lean = kf(t, [[x.t0, -9], [x.t0 + 0.42, 2], [hit, 0], [66.95, -4], [67.7, -9]]);
   return dayView("ROCK", t, { kick: lin(hit, hit + 0.42, t), birds: 1 }, (P) => {
-    const h = him("kick", { x: lerp(1160, 948, inn) - 26 * ss(66.9, 67.7, t), y: 1668, k, t, u, flip: true, lean, light: DAY, eyes: "see", vine: false, comb: { teeth: 8 }, head: { yaw: -80, expr: t < 66.75 ? "push" : { from: "push", to: "longing", u: ss(66.75, 67.2, t) }, pitch: 8 * (1 - ss(66.8, 67.1, t)), sway: 10 * puls(hit, hit + 0.4, t), look: [-0.8, t < 66.7 ? 0.8 : -0.1], blink: puls(67.0, 67.22, t) } });
+    // first palms and shoulder on the stone, one heave that is not enough, then he sees the wedge and kicks
+    const sw = 66.06, heave = kf(t, [[x.t0, 0.35], [x.t0 + 0.16, 0.2], [x.t0 + 0.34, 1, out], [sw, 0.8]]), px = kf(t, [[x.t0, 1090], [x.t0 + 0.15, 992, out], [x.t0 + 0.34, 972], [sw, 978]]), st = ss(sw - 0.02, sw + 0.16, t);
+    const h = t < sw ? him("push", { x: px, y: 1668, k, t, u: clamp(heave), flip: true, light: DAY, eyes: "see", vine: false, comb: { teeth: 8 }, armL: { to: [Math.max(746, px - 236), 1172 + 6 * heave], hand: "palm", ang: 20, side: -1 }, armR: { to: [Math.max(726, px - 256), 1020 + 8 * heave], hand: "palm", ang: 40, side: -1 }, head: { yaw: -74, pitch: 10 + 8 * heave, roll: -12 - 5 * heave, expr: "push", look: [-0.6, 0.3], sway: 10 * puls(x.t0 + 0.1, x.t0 + 0.4, t) } })
+      : him("kick", { x: lerp(985, 948, st) - 26 * ss(66.9, 67.7, t), y: 1668, k, t, u, flip: true, lean: lean + 13 * (1 - st), light: DAY, eyes: "see", vine: false, comb: { teeth: 8 }, head: { yaw: -80, expr: t < 66.75 ? "push" : { from: "push", to: "longing", u: ss(66.75, 67.2, t) }, pitch: 8 * (1 - ss(66.8, 67.1, t)), sway: 10 * puls(hit, hit + 0.4, t), look: [-0.8, t < 66.7 ? 0.8 : -0.1], blink: puls(67.0, 67.22, t) } });
     let grit = ""; for (let i = 0; i < 12; i++) { const v = lin(hit, hit + 0.35 + 0.35 * hash(i), t); if (v <= 0 || v >= 1) continue; const a = -Math.PI * (0.35 + 0.65 * hash(i * 3)), d = 90 + 210 * hash(i * 5); grit += `<circle cx="${r1(690 + Math.cos(a) * d * v)}" cy="${r1(1490 + Math.sin(a) * d * v + 240 * v * v)}" r="${r1(5 + 8 * hash(i * 9))}" fill="${M.rockLit}" stroke="${E.ink}" stroke-width="3"/>`; }
-    return { him: h.back + h.front + h.hands, over: grit };
+    return { under: t < sw ? onRock(h) : "", him: h.back + h.front + h.hands, over: grit };
   }, { z: kf(t, [[x.t0, 1.02], [hit, 1.05], [hit + 0.12, 1.11, out], [x.t1, 1.06]]), at: [640, 1180], d: [0, 12 * puls(hit, hit + 0.16, t)] });
 }
 // 28A PUSH.A: his face over her open hand
@@ -190,7 +203,9 @@ function BORN(t, x) {
   return camG({ z: lerp(1.1, 1.0, ss(x.f0, x.f1, t)), at: [560, 1300], d: [0, lerp(-26, 0, ss(x.f0, x.f1, t))] }, P.back + P.front);
 }
 function HILL(t, x) {
-  const c = x.cues, P = IV.valley("HILL", t, { born: 1, roll: { at: lin(c.roll[0], c.roll[1], t) } });
+  // the whole hill lit, and the whole hill dark; the lit one shows through a soft round pool of light that shrinks to the house and stops at its door
+  const c = x.cues, a = lin(c.roll[0], c.roll[1], t), A = IV.valley("HILL", t, { born: 1, roll: { at: 0 } }), B = IV.valley("HILL", t, { born: 1, roll: { at: 1 } }), id = IZ.uid("pl"), rr = lerp(1500, 430, a ** 0.72) * (1 + 0.012 * Math.sin(t * 5)), edge = lerp(0.72, 0.64, a);
+  const P = { back: B.back + B.front + `<radialGradient id="${id}g"><stop offset="0" stop-color="#fff"/><stop offset="${edge.toFixed(3)}" stop-color="#fff"/><stop offset="${((1 + edge) / 2).toFixed(3)}" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-80" y="-80" width="1240" height="2080"><ellipse cx="640" cy="${r1(lerp(1010, 960, a))}" rx="${r1(rr)}" ry="${r1(rr * lerp(0.9, 0.72, a))}" fill="url(#${id}g)"/></mask><g mask="url(#${id})">${A.back}${A.front}</g>`, front: "" };
   return camG({ z: kf(t, [[x.t0, 1.0], [c.houseStop, 1.12], [x.t1, 1.15, out]]), at: [640, 860] }, P.back + P.front);
 }
 

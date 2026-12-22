@@ -109,7 +109,7 @@ function tall(t, x) {
 
 // ---------------------------------------------------------------- 24 DOWN
 function down(t, x) {
-  const st = x.cues.stepsHer, U = IU.under("DOWN", t, {}), ph = st.reduce((s, c) => s + over(t, c - .46, .5), 0), i = 2.75 - .5 * ph, DY = (n) => 600 + 1400 * .74 ** (n - .35), y = DY(i) - 14, k = 172 * (y - 380) / 1100;
+  const st = x.cues.stepsHer, U = IU.under("DOWN", t, {}), ph = st.reduce((s, c) => s + over(t, c - .46, .5), 0), i = 2.75 - .5 * ph, DY = (n) => 600 + 1400 * .74 ** (n - .35), dip = st.reduce((s, c) => s + pulse(t, c - .10, .10, .02, .26), 0), y = DY(i) - 14 + 38 * dip, k = 172 * (y - 380) / 1100;
   const B = IL.blue({ faces: [[540, y - 5 * k, k * 1.5]], t }), dn = [.02, .16, 1.0, 1.25].map((d) => over(t, 63.3 + d, .34) - .06 * settle(t, 63.64 + d, 1, 2.4, 5));
   const c = crowd("bow", { t, down: dn, light: BLUE }), z = izanami("walk", { x: 540, y, k, t, phase: ph, snakes: 1 - clamp((t - 63.5) / 1.85), light: BLUE, head: { expr: "cold", blink: 0, look: [0, .15], pitch: 3 } });
   return g(IP.cam({ z: K(t, [[63.0, 1.0], [65.8, 1.07]]), at: [540, 1080] }), U.back + B.back + U.mid + c.back + all(z) + c.front + U.front + B.screen);
