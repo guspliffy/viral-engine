@@ -100,14 +100,14 @@ function clasp(t, x) {
 
 // ================================================================ SHOT 30: the shadow outside = the REAL small figure in one flat colour (K.sil), never a made-up shape; no tail: it may be him, it may be the other one
 const SAM = preset("boy-sam", { owner: "sam", layers: [], fine: { light: { from: [0.8, -0.4], col: LB.E.snowGlow, a: 0.3 } } }), AS = actor(SAM, { dir: 1 });
-const step2 = (u, n) => { u = clamp(u); const i = Math.min(n - 1, Math.floor(u * n)), f = u * n - i; return { p: (i + sm(f * 1.25)) / n, bob: Math.sin(Math.PI * clamp(f * 1.25)), side: i % 2 ? 1 : -1 }; };   // n planted steps: go, stand, go
+const step2 = (u, n) => { u = clamp(u); const i = Math.min(n - 1, Math.floor(u * n)), f = u * n - i; return { p: (i + sm(f * 1.1)) / n, bob: Math.sin(Math.PI * clamp(f * 1.1)), side: i % 2 ? 1 : -1 }; };   // n planted steps: go, stand, go
 function draw30(t, x) {
   x.cap(420);
   const u = (t - x.t0) / (x.t1 - x.t0), v = { ...V30, F: lerp(2700, 2900, u) };
   LB.mood("dark");
   const w1 = x.word("L23", 1), w4 = x.word("L23", 4), tIn = x.TIM.cues.shadow_stops[0];
-  const A = step2((t - (x.t0 - 0.1)) / (tIn - x.t0 + 0.1), 2), B = step2((t - w4) / 0.55, 3), S = step2((t - w1 - 0.05) / 0.4, 1), S2 = step2((t - w1 - 0.5) / 0.4, 1);
-  const px = lerp(452, 545, B.p), py = lerp(133, 101, A.p) - 6 * S.p + 9 * S2.p - 2 * B.p;
+  const A = step2((t - (x.t0 - 0.1)) / (tIn - x.t0 + 0.1), 2), B = step2((t - w4) / 0.8, 3), S = step2((t - w1 - 0.05) / 0.4, 1), S2 = step2((t - w1 - 0.5) / 0.4, 1);
+  const px = lerp(452, 545, B.p), py = lerp(125, 101, A.p) - 6 * S.p + 9 * S2.p - 2 * B.p;
   const stepOf = [A, B, S, S2].reduce((m, q) => ({ bob: Math.max(m.bob, q.bob), side: q.bob > m.bob ? q.side : m.side }), { bob: 0, side: 1 });
   const at0 = K.put(v, "sam", [px, py], 0, 0, 0);
   const f = (a, b) => ramp(t, a, b);
@@ -130,7 +130,7 @@ function draw31(t, x) {
   x.cap(420);
   const u = (t - x.t0) / (x.t1 - x.t0), v = { ...V31, F: lerp(1150, 1260, u), cx: lerp(640, 610, sm(u)) };
   const wIt = x.word("L24", 3), op = ramp(t, wIt - 0.14, wIt + 0.02), to = ramp(t, wIt + 0.42, wIt + 0.95);
-  return closetPair(v, t, x, { key: "31", o: { toward: 1, bend: { t: 81.1 - 74.0, deg: 14, f: 12 } }, hand: 1 - ramp(t, x.t0 - 0.1, x.t0 + 0.1), chin: [CHIN[0] + 0.2 * ramp(t, 81.1, 81.5), CHIN[1] - 0.04, 0.5] }, (s) => {
+  return closetPair(v, t, x, { key: "31", o: { toward: 1, bend: { t: 81.1 - 74.0, deg: 14, f: 12 } }, hand: 1 - ramp(t, x.t0 - 0.14, x.t0 + 0.24), chin: [CHIN[0] + 0.2 * ramp(t, 81.1, 81.5), CHIN[1] - 0.04, 0.5] }, (s) => {
     const talk = x.talk("L24", t);
     s.pose.expr = op < 0.5 ? { state: "fakeSleep", talk } : { state: "tearful", talk, look: lerp(0.55, 0.95, to), up: 0.55 * (1 - to), blink: 0.5 * (1 - ramp(t, wIt - 0.06, wIt + 0.05)) };
     s.pose.blink = 0; s.pose.talk = talk;
