@@ -1,0 +1,215 @@
+{
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Dad hid Mom's skin.",
+   "low, close, a secret told plainly, clear"
+  ],
+  [
+   "L01b",
+   "N",
+   "Dad hid Mom's skin.",
+   "low, close, a secret told plainly, clear"
+  ],
+  [
+   "L02",
+   "N",
+   "He thought Inga was asleep.",
+   "low, dry, knowing"
+  ],
+  [
+   "L02b",
+   "N",
+   "He thought Inga was asleep.",
+   "low, dry, knowing"
+  ],
+  [
+   "L03",
+   "N",
+   "Then Mom came in.",
+   "tense, matter of fact"
+  ],
+  [
+   "L03b",
+   "N",
+   "Then Mom came in.",
+   "tense, matter of fact"
+  ],
+  [
+   "L06",
+   "N",
+   "Mom was a selkie. Without that skin, she could never go home.",
+   "slow, dark, a stop between the sentences"
+  ],
+  [
+   "L06b",
+   "N",
+   "Mom was a selkie. Without that skin, she could never go home.",
+   "slow, dark, a stop between the sentences"
+  ],
+  [
+   "L07",
+   "N",
+   "Every night, the seals came to get her. But they were looking at Inga.",
+   "steady, then uneasy and lower on the second sentence"
+  ],
+  [
+   "L07b",
+   "N",
+   "Every night, the seals came to get her. But they were looking at Inga.",
+   "steady, then uneasy and lower on the second sentence"
+  ],
+  [
+   "L10",
+   "N",
+   "So Inga kept quiet. And without the sea, Mom began to crack.",
+   "sad, plain, darker at the end"
+  ],
+  [
+   "L10b",
+   "N",
+   "So Inga kept quiet. And without the sea, Mom began to crack.",
+   "sad, plain, darker at the end"
+  ],
+  [
+   "L15",
+   "N",
+   "Then the seals were at the window.",
+   "low, uneasy"
+  ],
+  [
+   "L15b",
+   "N",
+   "Then the seals were at the window.",
+   "low, uneasy"
+  ],
+  [
+   "L16",
+   "N",
+   "And Mom stopped asking.",
+   "very quiet pity, clearly voiced"
+  ],
+  [
+   "L16b",
+   "N",
+   "And Mom stopped asking.",
+   "very quiet pity, clearly voiced"
+  ],
+  [
+   "L18",
+   "N",
+   "Inga pulled.",
+   "firm, two words"
+  ],
+  [
+   "L18b",
+   "N",
+   "Inga pulled.",
+   "firm, two words"
+  ],
+  [
+   "L19",
+   "N",
+   "And then the holes had eyes.",
+   "slow, awed, afraid"
+  ],
+  [
+   "L19b",
+   "N",
+   "And then the holes had eyes.",
+   "slow, awed, afraid"
+  ],
+  [
+   "L21",
+   "N",
+   "But if Mom forgot her, why did Dad nail the window shut?",
+   "suspicious, thinking it through"
+  ],
+  [
+   "L21b",
+   "N",
+   "But if Mom forgot her, why did Dad nail the window shut?",
+   "suspicious, thinking it through"
+  ],
+  [
+   "L22",
+   "N",
+   "Nine nights later, something dripped on her.",
+   "slow, tense"
+  ],
+  [
+   "L22b",
+   "N",
+   "Nine nights later, something dripped on her.",
+   "slow, tense"
+  ],
+  [
+   "L24",
+   "N",
+   "Inga could have woken Dad.",
+   "low, a warning that comes too late"
+  ],
+  [
+   "L24b",
+   "N",
+   "Inga could have woken Dad.",
+   "low, a warning that comes too late"
+  ],
+  [
+   "L25",
+   "N",
+   "They had kept a place for her.",
+   "slow, calm, dark, certain"
+  ],
+  [
+   "L25b",
+   "N",
+   "They had kept a place for her.",
+   "slow, calm, dark, certain"
+  ],
+  [
+   "L01c",
+   "N",
+   "Dad hid Mom's skin.",
+   "grim, slow, each word clear"
+  ],
+  [
+   "L18c",
+   "N",
+   "Inga pulled.",
+   "low, hard, final"
+  ],
+  [
+   "L02c",
+   "N",
+   "He thought Inga was asleep.",
+   "quiet menace, full voice"
+  ],
+  [
+   "L25c",
+   "N",
+   "They had kept a place for her.",
+   "tender, quiet pity, clearly voiced"
+  ],
+  [
+   "L24c",
+   "N",
+   "Inga could have woken Dad.",
+   "slow, knowing, a small pause before the last word"
+  ],
+  [
+   "L19c",
+   "N",
+   "And then the holes had eyes.",
+   "low, breathless, clearly voiced"
+  ]
+ ]
+}
