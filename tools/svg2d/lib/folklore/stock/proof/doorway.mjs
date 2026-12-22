@@ -1,7 +1,7 @@
 // Folklore stock cast: June's DOOR + CLOSET moves (Black-Eyed K3, 21 Dec 2026): proof board for stock/doorway.mjs. Every move over its whole range at 12 fps, each move into the next (the chains share their options, so
 // the last frame of one is the first frame of the next); a plain wall, floor and a green leaf stand in for the door (the real door, the coded girl and the blanket are in storyboards/series/legend/black-eyed/proof/bek-contact.mjs).
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/doorway.mjs     (also headcheck --fps 12, armcheck / legcheck --every 0.1, facecheck.mjs --every 0.1, contactcheck)
-//   DW_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/doorway.mjs [dir]              -> doorway-<tag>.jpg: 8 frames of every shot
+//   DW_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/doorway.mjs [dir]              -> doorway-<tag>.jpg: 8 frames of every shot (4 per row, 3600 px high: crop it); DW_SHEET=final -> doorway-k3-final.jpg, one row of 8 per shot, 1200 x 920
 // Shots: push-kick (pushDoor 2.0 s -> kickSnow 3.1 s, one stance), push-over (entrance from the rest stand, pants, head over the shoulder), blanket (pushBlanket), forehead-chain (foreheadDoor -> reachChain), kneel-fall (kneelWrap -> fallBackKick),
 // closet (closetPress: eyes shut, bend, ease, look).
 import { logSurface } from "../../../contacts.mjs";
@@ -27,7 +27,8 @@ const oOver = { at: AT, hands: [[LEAF, hi(3.4)], [LEAF, hi(4.2)]], pulse: { peri
 const oBlanket = { at: AT, fist: [LEAF + 1.9 * K, hi(3.2)], cheek: [LEAF, hi(4.3)], palm: [LEAF, hi(3.0)], in: 1.2, drop: 2.2, pant: 0.4 };
 const oChain = { at: { ...AT, x: 560 }, forehead: [LEAF - 0.45 * K, hi(4.4)], palm: [LEAF, hi(4.5)], chain: [LEAF, hi(4.0)], palm2: [LEAF, hi(3.2)], in: 0.8, c0: 0.3 };
 const oKneel = { at: { ...AT, x: 600 }, shoulders: [[LEAF - 160, hi(2.45)], [LEAF - 200, hi(2.35)]], grip: [LEAF - 150, hi(1.45)], limit: LEAF - 20, limitSide: 1, wrap0: 1.6, touch: 3.3, pull: 3.8, leaf: [LEAF - 4, hi(1.1)], free: 0.5, kick: 1.9, pant: 0.8 };
-const oCloset = { at: { ...AT, x: 400 }, yaw: 18, grip: [400 + 0.55 * K, hi(1.5)], bend: { t: 1.4, deg: 14, f: 12 }, ease: 3.1, open: 3.4, look: 5.7 };
+const oCloset = { at: { ...AT, x: 400 }, yaw: -18, dir: -1, grip: [400 + 0.55 * K, hi(1.8)],   // her LEFT hand holds in the whole film: facing screen left, the girl at her screen right (FX4)
+    bend: { t: 1.4, deg: 14, f: 12 }, ease: 3.1, open: 3.4, look: 5.7 };
 
 export const SHOTS = [
   { id: "push-kick", segs: [["pushDoor", oPush, 2.0], ["kickSnow", oPush, 3.6]] },
@@ -63,15 +64,15 @@ if (process.env.DW_SHEET) {
   const { createRequire } = await import("node:module"), { mkdirSync } = await import("node:fs");
   const dir = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/black-eyed/sheets", tag = process.env.DW_TAG ?? "v1";
   const { chromium } = createRequire("/opt/node-tools/")("playwright"), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  const CWd = 300, CHt = 530; let cells = "";
+  const fin = process.env.DW_SHEET === "final", COLS = fin ? 8 : 4, CWd = fin ? 150 : 300, CHt = fin ? 153 : 300; let cells = "";
   let n = 0;
   for (const sh of SHOTS) for (let i = 0; i < 8; i++) {
     const t = sh.at + (sh.dur - 0.05) * (i / 7);
     await pg.setContent(`<body style="margin:0">${draw(t)}</body>`);
     const img = (await pg.screenshot({ type: "jpeg", quality: 85, clip: { x: 0, y: 700, width: 1080, height: 1100 } })).toString("base64");
-    cells += `<img src="data:image/jpeg;base64,${img}" style="position:absolute;left:${(n % 4) * CWd}px;top:${Math.floor(n / 4) * 300}px;width:${CWd}px;height:${300}px;object-fit:cover;outline:1px solid #888">`; n++;
+    cells += `<img src="data:image/jpeg;base64,${img}" style="position:absolute;left:${(n % COLS) * CWd}px;top:${Math.floor(n / COLS) * CHt}px;width:${CWd}px;height:${CHt}px;object-fit:cover;outline:1px solid #888">`; n++;
   }
-  const pg2 = await b.newPage({ viewport: { width: 4 * CWd, height: Math.ceil(n / 4) * 300 } });
+  const pg2 = await b.newPage({ viewport: { width: COLS * CWd, height: Math.ceil(n / COLS) * CHt } });
   await pg2.setContent(`<body style="margin:0;background:#222">${cells}</body>`);
-  mkdirSync(dir, { recursive: true }); const out = `${dir}/doorway-${tag}.jpg`; await pg2.screenshot({ path: out, type: "jpeg", quality: 88 }); await b.close(); console.log(out);
+  mkdirSync(dir, { recursive: true }); const out = `${dir}/${fin ? "doorway-k3-final" : "doorway-" + tag}.jpg`; await pg2.screenshot({ path: out, type: "jpeg", quality: 88 }); await b.close(); console.log(out);
 }

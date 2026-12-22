@@ -31,7 +31,7 @@
 //                        the door as the hand arrives.
 //   kneelWrap (19)       from the stand to ONE knee at the threshold (o.limit px, o.limitSide +1 / -1: the screen side no foot crosses; a foot that would is pulled back and the move reports it in marks.limitFix), both hands lay the blanket round the
 //                        shoulders o.shoulders = [near, far] px (marks.wrap0, wrap1 = the seconds of the wrap, pts.wrapU = 0..1 for BP.blanket "wrap" o.u, pts.wrapHands = [[x, y], [x, y]] for its o.hands), then the HELD hand (o.hold "far" (default: her far hand = her LEFT when she faces screen right, the whole film) | "near" | "L" | "R" (explicit, for dir -1); pts.holdSide "L" | "R", pts.holdHand = its grip px) goes to o.grip (px: the
-//                        girl's open hand) and WAITS; at o.touch (s) the small hand closes on it: the eyes go wide, at o.pull she pulls once (the body 12 deg back in 5 f, the wrist stays) and is held.
+//                        girl's open hand) and WAITS; at o.touch (s) the small hand closes on it: the eyes go wide, at o.pull she pulls once (the body o.pullDeg [6] deg back in 5 f, the wrist stays: with 12 the arm was at its length and the hand fell 28 px short of the girl's) and is held.
 //   fallBackKick (20)    (o.hold as kneelWrap: the held hand is the one that opens first) continues kneelWrap's end pose (o.from = the same options object is not needed: it rebuilds it): at o.free (s) the hand is free: back on her seat in 10 f (hands behind her on the floor, the knee bends up), both feet
 //                        up, kicks the leaf shut in 6 f (o.kick (s) = when the soles meet o.leaf px, marks.kick), sits panting (o.pant, default 0.8).
 //   closetPress (29-36)  standing pressed into the coats, front 3/4 (yaw 18): the far hand over her own mouth, the other hand down holding a small hand at o.grip px (fingers closed: "hold"), eyes SHUT (to o.open s), o.bend { t, deg 14, f 12 } =
@@ -289,7 +289,7 @@ function kneelRaw(J, o, t) {
   const h0 = clamp(tc / 1.2);
   const wl = go(t, wrap0 - 0.9, 0, 0.9), rel = go(t, wrap0 + 0.55, 0, 0.45), grip = go(t, wrap1, 0, 0.8);
   // lean toward the girl while the arms go out, back a little when the hand is held
-  p.pitch = (p.pitch ?? 0) + 14 * ease(wl) * (1 - 0.5 * grip) + (go(t, touch, 0, 0.3) * -4) - 14 * go(t, pull, 5);
+  p.pitch = (p.pitch ?? 0) + 14 * ease(wl) * (1 - 0.5 * grip) + (go(t, touch, 0, 0.3) * -4) - (o.pullDeg ?? 6) * go(t, pull, 5);
   p.head = { ...(p.head ?? {}), nod: 10 + 6 * wl, yaw: 0, tilt: 0 };
   p.hands = { L: p.hands.L, R: p.hands.R };
   p.hands[nearS] = carry(nearS); p.hands[farS] = carry(farS);
@@ -357,7 +357,7 @@ function fallRaw(J, o, t) {
   for (const S of ["L", "R"]) {
     const sd = sdOf(S), shS = S === "L" ? T.sL : T.sR, wr = [sd * 0.62, 0.14, zS - 1.22], from = k.pose.hands[S];
     const w = S === holdS ? go(t, free + 0.05, 0, 0.35) : go(t, fall - 0.05, 0, 0.3);
-    p.hands = { ...p.hands, [S]: { at: lerp3(from.at, wr, w), elbow: lerp3(from.elbow, add(shS, [sd * 0.55, -0.5, -0.5]), w), pose: "open" } };
+    p.hands = { ...p.hands, [S]: { at: lerp3(from.at, wr, w), elbow: lerp3(from.elbow, add(shS, [sd * 0.55, -0.5, -0.5]), w), pose: w > 0.001 ? "open" : from.pose } };   // the held hand stays CLOSED round the girl's until it lets go (FX4: it read "open" from the first frame of the fall)
   }
   return st;
 }
@@ -371,7 +371,7 @@ MOVES.fallBackKick = {
 // ---- closetPress -----------------------------------------------------------------------------------------------------------------------
 function closetRaw(J, o, t) {
   const P = J.P, at = o.at, Y = o.yaw ?? 18, sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1, bend = o.bend ?? null, te = o.ease ?? Infinity, tl = o.look ?? Infinity, open = o.open ?? te;
-  const H = 3, Yr = 35 * (o.dir ?? J.dir), asY = Math.abs(Math.sin(Y * D2R)), clip = J.handToMouth(H, { side: "far", yaw: Yr, dx: -0.2 * (1 - 0.55 * asY) }), tau = t < te ? 1.55 : Math.min(H, 1.85 + (t - te) * (1.15 / 0.9));
+  const H = 3, Yr = 35 * (o.dir ?? J.dir), asY = Math.abs(Math.sin(Y * D2R)), clip = J.handToMouth(H, { side: "far", yaw: Yr, dx: -0.2 * (o.dir ?? J.dir) * (1 - 0.55 * asY) }), tau = t < te ? 1.55 : Math.min(H, 1.85 + (t - te) * (1.15 / 0.9));
   const s = clone(clip.at(tau)), p = s.pose, near = Math.sin(Y * D2R) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R", free = far === "L" ? "R" : "L";   // the clip is the stock hand-to-mouth at the rest yaw (no bridge, no turn); only the draw yaw is ours
   // eyes shut until `open`; pressed into the coats: feet together, the shoulders in
   p.cloth = { run: 0, kneel: 0, sit: 0 };
