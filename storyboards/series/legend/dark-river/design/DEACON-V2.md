@@ -1,5 +1,5 @@
 # The drowned man, version 2 (Jonny 22 Dec 09:19 Berlin: "a bit more detailed and scary the rest is good")
-**Status: painted, shown to Jonny 22 Dec ~09:52 Berlin; NOT yet OK by Jonny.** Replaces DESIGN.md section 1 and every picture of him in section 8. Everything else in DESIGN.md stays.
+**Status: OK by Jonny 22 Dec 2026 10:31 Berlin (card "Yes, build him like this", id cmsg_01YCKTvBCTSRKePBnonvhTQZX6vyAz1T4ZsxmF6gqxapXd).** Replaces DESIGN.md section 1 and every picture of him in section 8. Everything else in DESIGN.md stays.
 
 **Idea:** the river has had him for a week, and he smiles at her as if nothing had happened. The love stays; the body is the horror.
 | part | version 2 |
@@ -19,8 +19,9 @@ goes on as a row of teeth; at the door (18) river water pours out where the name
 - **Jaw and teeth: from key-I1-v2 only, and the back teeth 1.5x bigger.** In key-I2-v2 a second set of teeth sits under the back of the skull: wrong anatomy, don't copy. From behind: hole, cracks, jaw hinge at the edge of the face, no teeth at the nape.
 - The collar closes higher: at most one neck bone shows between collar and skull (the sheet shows four).
 - Shot 7: camera closer, the head two thirds of the picture height; bare black birches, no fir trees; the moon huge, behind the skull.
-- Frame 0: crop to the hips up; the water from the hole streams BACKWARDS in the wind, away from her face; both her arms show (left red, right blue); whole cracked ice, no floes.
+- Frame 0: crop to the hips up; the water from the hole streams BACKWARDS in the wind, away from her face; both her arms show (the near one, her RIGHT, in the red sleeve; the far one blue); whole cracked ice, no floes.
 - Coat: weed on chest and LEFT arm, mussels on the LEFT shoulder, in every view (the sheet changes sides). Mud line and torn hem as on the sheet.
 - Hands: the painted fingers are too separate. One smooth shape, thumb, four long lobes; also for the hand out of the snow (15) and in the arm hole (24).
 - `buried` head: as head 4 on the sheet, the teeth only on ONE side, the side toward the camera in 17, 24 and 25.
 - Water from hole and mouth is `runWater()`; it always moves.
+- Her red sleeve is on her RIGHT arm in every shot (near arm in frame 0). In key-I2-v2 the red sleeve is on the wrong side: seen over her own hands it belongs on the right.
