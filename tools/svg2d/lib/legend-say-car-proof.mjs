@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as SY from "./legend-say-look.mjs";
 import * as SP from "./legend-say-plan.mjs";
+import * as SX from "./legend-say-props.mjs";
+import * as SR from "./legend-say-road.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/sayona/design/ref/";
 export const root = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -35,6 +37,24 @@ export function grey(view) {
   for (let i = 1; i < 6; i++) s += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".3" fill="none"/>`;
   return root(s);
 }
+// ---------------------------------------------------------------- the props at hero size (squares 1080)
+const sq = (label, mood, fn, bg) => { SY.resetIds(); SY.mood(mood); return { label, svg: root(SY.defs() + `<rect width="1080" height="1080" fill="${bg ?? SY.M.vinylD}"/>` + fn(), 1080, 1080) }; };
+export function propTiles() {
+  const T = (r) => r.svg + (r.light ?? "");
+  return [
+    sq("ring 620, 150, edge, facing", "amber", () => T(SX.ring({ x: 470, y: 380, w: 620, ang: -8, glint: 1 })) + T(SX.ring({ x: 200, y: 860, w: 150 })) + T(SX.ring({ x: 520, y: 860, w: 200, tilt: 0.15 })) + T(SX.ring({ x: 850, y: 830, w: 230, tilt: 0.95, glint: 0.5 }))),
+    sq("phone off / lit / call", "amber", () => T(SX.phone({ x: 200, y: 540, w: 270, lit: 0, ang: -6 })) + T(SX.phone({ x: 540, y: 540, w: 300, lit: 1, call: 1 })) + T(SX.phone({ x: 880, y: 540, w: 270, lit: 1, ang: 8, photo: `<rect x="-200" y="-400" width="400" height="800" fill="${SY.M.card}"/><circle cx="0" cy="0" r="90" fill="${SY.M.skin}"/>` })), SY.M.dash),
+    sq("maracas 0, swing", "amber", () => T(SX.maracas({ x: 300, y: 120, len: 260, s: 3.6 })) + T(SX.maracas({ x: 820, y: 120, len: 90, swing: 0 })) + T(SX.maracas({ x: 820, y: 560, len: 130, s: 1.3, swing: 38, swing2: 20 })), SY.M.night),
+    sq("moths u .5, moth", "dawn", () => T(SX.moths({ x: 540, y: 1100, w: 900, h: 1000, u: 0.62, t: 0.3, k: 130 })) + T(SX.moth({ x: 540, y: 300, k: 360, flap: 0.1 })), SY.M.night),
+    sq("steam", "relief", () => T(SX.steam({ x: 540, y: 1050, w: 700, h: 950, t: 2.2 })), SY.M.night),
+    sq("cushion, drawing", "amber", () => T(SX.cushion({ x: 330, y: 350, w: 500, ang: -8 })) + T(SX.drawing({ x: 740, y: 560, w: 520, ang: 5 }))),
+    sq("horse, tie, flower", "amber", () => T(SX.horse({ x: 380, y: 760, w: 560 })) + T(SX.hairTie({ x: 860, y: 300, w: 220 })) + T(SX.flower({ x: 850, y: 780, w: 280 })), SY.M.dash),
+    sq("mothSpots + dawnWash", "black", () => `<rect y="200" width="1080" height="400" fill="${SY.M.skin}"/>` + SX.mothSpots(0.5) + SX.dawnWash(1), SY.M.vinyl),
+  ];
+}
+export const dialTiles = () => [5, 4, 3.4, 3, 2, 1, 0.5, 0].map((b) => sq(`bars ${b}`, b > 2 ? "amber" : b > 0 ? "threat" : "black", () => { const d = SX.dial({ x: 540, y: 500, w: 440, h: 112, bars: b, t: 0.31 }), e = SX.dial({ x: 540, y: 950, w: 120, h: 30, bars: b, t: 0.31 }); return d.glow + e.glow + d.svg + e.svg + d.light + e.light; }, SY.M.dash));
+const END = () => SY.grade() + SY.vignette() + SY.grain(7);
+export function roadTile(view, mood, o = {}, t = 0.8, label) { SY.resetIds(); SY.mood(mood); const R = SR.road(view, t, { shake: SP.shake(t), ...o }); return { label: label ?? `${view} ${mood} ${JSON.stringify(o)}`, svg: root(SY.defs() + R.back + R.glassTop + R.front + R.light + END()) }; }
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 async function sheet(tiles, file, { cols = 4, tw = 290, th = null, lab = 20 } = {}) {   // tiles [{ svg | img, label }]: each svg in its own page (ids never mix)
@@ -56,4 +76,7 @@ async function sheet(tiles, file, { cols = 4, tw = 290, th = null, lab = 20 } = 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), cmd = a[0], oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/sayona/sheets";
   if (cmd === "grey") await sheet(["BACK:I1", "FRONT:I4", "OVER:I5", "JAW:I7"].flatMap((q) => { const [v, k] = q.split(":"); return [{ svg: grey(v), label: v }, { img: `${REF}key-${k}.jpg`, label: `key ${k}` }]; }), OUT + "/car-grey.jpg", { cols: 4, tw: 292 });
+  if (cmd === "road") await sheet([roadTile("ROAD", "amber"), roadTile("ROAD", "amber", { push: 1 }, 2.6), roadTile("ABOVE", "black", { u: 0.12, headlights: 1 }), roadTile("ABOVE", "black", { u: 0.55 }, 1.6), roadTile("ABOVE", "black", { u: 1 }, 2.6), roadTile("PEDAL", "threat", { u: 0 }), roadTile("PEDAL", "threat", { u: 0.5 }, 1.2), roadTile("PEDAL", "threat", { u: 1 }, 1.8)], OUT + "/road-views.jpg", { cols: 4, tw: 292 });
+  if (cmd === "props") await sheet(propTiles(), OUT + "/say-props.jpg", { cols: 4, tw: 292, th: 292 });
+  if (cmd === "dial") await sheet(dialTiles(), OUT + "/dial.jpg", { cols: 4, tw: 292, th: 292 });
 }
