@@ -76,3 +76,7 @@ Options in bank/red-envelope.mjs and the two lib headers.
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
 - Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
+
+## jiangshi (give-back 22 Dec 2026)
+
+- **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
