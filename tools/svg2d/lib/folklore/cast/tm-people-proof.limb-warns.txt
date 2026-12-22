@@ -12,4 +12,3 @@ intended runq *_POP * a full sprint, limbs swing fast on purpose
 intended rescue *_POP * the test board switches the sprig on, a cut in the film
 intended rescue HAND_SNAP * the test board switches the sprig on, a cut in the film
 intended * HAND_SIZE * closed fist or pinch, simple mitten hands as the keys
-intended fall KNEE_BACK * seen from above, legs splayed toward the camera

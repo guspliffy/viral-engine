@@ -69,6 +69,19 @@ const SHEETS = {
     s += strip(1160, 150, "sink 0..1", 12, (t, i) => { const b = MAN.man("beamLie", { x: 105, y: 70, k: 62, t, sink: i / 11 }); return b.back + `<rect y="70" width="200" height="46" fill="${M.beam}"/>` + b.front + b.hands; }, 160);
     await save("h1-motion", 1920, 1310, s);
   },
+  async fix() {
+    const box = (x, y, z) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="M-56,-32L30,-44L72,-14L70,28L-10,54L-54,24Z" fill="${M.box}" stroke="#1a0f22" stroke-width="5"/><path d="M-56,-32L-12,-8L-10,54M-12,-8L72,-14" stroke="#1a0f22" stroke-width="4" fill="none"/></g>`, fl = (y) => `<rect y="${y}" width="1200" height="400" fill="${M.floorD}"/>`, b0 = { blink: 0 }; let s = "";
+    s += cell(0, 0, 330, 430, key("key-I2", 0, 660, 0, 0, .62), "key-I2") + cell(330, 0, 330, 430, fl(395) + put(MAN.man("hearth", { x: 100, y: 418, k: 124, t: 1, sweat: 3, head: { ...b0, look: [.5, -.2] } })), "hearth");
+    s += cell(660, 0, 330, 430, key("key-I6", 95, 860, 0, 0, .67), "key-I6") + cell(990, 0, 330, 430, fl(385) + put(MAN.man("kneelUp", { x: 140, y: 405, k: 140, t: 1, head: b0 })), "kneelUp");
+    s += cell(1320, 0, 330, 430, fl(385) + put(MAN.man("coin", { x: 140, y: 405, k: 140, t: 1, head: b0 })), "coin") + cell(1650, 0, 330, 430, fl(385) + put(MAN.man("kneelBeam", { x: 130, y: 405, k: 140, t: 1, head: b0 })), "kneelBeam") + cell(1980, 0, 420, 430, (() => { const m = MAN.man("hugBox", { x: 130, y: 405, k: 140, t: 1, head: b0 }); return fl(385) + m.back + m.front + box(252, 292, 1) + m.hands; })(), "hugBox");
+    s += cell(0, 430, 400, 430, put(MAN.man("armClose", { x: 140, y: 230, k: 170, t: 1, head: b0 })), "armClose") + cell(400, 430, 330, 430, put(MAN.man("rescue", { x: 130, y: 860, k: 135, t: 1, head: b0 })), "rescue") + cell(730, 430, 330, 430, put(MAN.man("rescue", { x: 110, y: 860, k: 135, t: 1, sprig: true, head: b0 })), "sprig") + cell(1060, 430, 330, 430, put(MAN.man("leaf", { x: 110, y: 860, k: 135, t: 1, head: b0 })), "leaf");
+    TM.mood("moon"); const T1 = MAN.man("tub", { x: 270, y: 350, k: 165, flip: true, t: 1, head: b0 }); s += cell(1390, 430, 500, 430, key("key-I4", 380, 190, 0, 0, .98), "key-I4") + cell(1890, 430, 510, 430, T1.back + T1.front + box(T1.at.near[0] - 15, T1.at.near[1] - 10, 1.2) + T1.hands + `<path d="M60,330Q260,375 480,285V430H60Z" fill="${M.wood}" stroke="#1a0f22" stroke-width="6"/>`, "tub", M.night2);
+    const LF = MAN.man("lieFlat", { x: 300, y: 600, k: 330, t: 1, head: b0 }); s += cell(0, 860, 900, 700, `<rect y="560" width="900" height="200" fill="${M.leafD}"/>` + put(LF), "lieFlat, k 330", M.night2); TM.mood("cosy");
+    const FA = MAN.man("fall", { x: 250, y: 330, k: 235, t: 1, head: b0 }); s += cell(900, 860, 500, 700, FA.back + FA.front + box(...FA.at.box, 1.1) + FA.hands, "fall");
+    const W1 = MAN.man("wriggle", { x: 360, y: 380, k: 230, t: 1.1, hole: [520, 270], handL: [70, 560], head: b0 }); s += cell(1400, 860, 600, 700, `<circle cx="530" cy="260" r="150" fill="${M.night2}"/><rect y="500" width="600" height="200" fill="${M.beam}"/>` + W1.back + W1.front + box(75, 580, 1.2) + W1.hands, "wriggle");
+    TM.mood("morning"); s += cell(2000, 860, 400, 700, put(GR.granny("folded", { x: 190, y: 1090, k: 190, t: 1, head: b0 })), "granny folded");
+    await save("h1-fix", 2400, 1560, s);
+  },
   async big() {
     let s = ""; const st = { x: 606, y: 455, k: 285, t: 1, noseDrop: .8, head: { expr: "dread", blink: 0, look: [0, .3] } }, A = MAN.man("beamLie", st);
     s += cell(0, 0, 1080, 760, `<rect y="455" width="1080" height="190" fill="${M.beam}"/>` + put(A), "BEAM k 285");
