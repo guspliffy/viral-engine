@@ -77,7 +77,7 @@ function shot4A(t, x) {
     dad: { state: "asleep", u: drop, yaw: W, pitch: lerp(12, 0, jerk(s, [[0, 0], [.17, 1]])), roll: 0, nostril: lerp(.9, .2, drop), slit: .4, neckTo: l2([470, 612], [500, 600], jerk(s, [[0, 0], [.17, 1]])), near: drop > 0 ? {} : POSTDAD.near, far: drop > 0 ? {} : POSTDAD.far, paper: { state: ["hangL", "flat", slap] } },
     girl: { sh: 1 - .3 * sm(1.4, 2, s), breath: 0, seed: 2 }, girlHead: { dx: tx, dy: ty, expr: SCARED, hold: 1, strain: 1, look: [.45, -1], tears: 1 - sm(0, .1, s), blink: s > 1.25 && s < 1.42 ? 1 : 0 },
     behind: (R) => scr >= 1 ? "" : walkerFar(s, R, { u: 1, ring: clamp((s - .1) / .7), dx: 260 * scr, dy: -40 * scr, talk: x.talk("L03", t) }),
-    before: (d) => { if (s < 1.05 || outA >= 1) return ""; const fh = d.at.forehead, g = l2([1240, 520], [fh[0] + 6, fh[1] + 40], Math.min(inA, 1 - outA)); const w = walkerBody("slapArm", { k: 300, t: s, x: 1180, y: 520, grip: g, from: [1330, 760], u: 1 }); return w.back + w.front + w.handsUnder + w.hands + (s > 1.27 ? JX.frostFlakes({ x: fh[0] - 60, y: fh[1] - 20, k: 420, u: (s - 1.27) / .7, n: 6, spread: .5, seed: 3 }) : ""); },
+    before: (d) => { if (s < 1.05 || outA >= 1) return ""; const fh = d.at.forehead, g = l2([1240, 520], [fh[0] + 6, fh[1] + 40], Math.min(inA, 1 - outA)); const w = walkerBody("slapArm", { k: 300, t: s, x: 1180, y: 520, grip: g, from: [1330, 760], u: 1 }); return w.back + w.front + w.handsUnder + w.hands + (s > 1.27 ? JX.frostFlakes({ x: fh[0] - 10, y: fh[1] + 70, k: 330, u: (s - 1.27) / .7, n: 5, spread: .35, seed: 3 }) : ""); },
     air: () => scr > .1 ? "" : air("walker", { t: s, x: 762, y: 1324, dir: 190, size: 58, period: 2.2, phase: -.2, seed: 4 }) });
   return r.svg;
 }
@@ -109,11 +109,11 @@ function shot4B(t, x) {
   const s = t - x.f0, w = x.word("L03", "dad.") ?? x.word("L03", 7), k = sm(w - x.f0 - .1, w - x.f0 + .3, s);
   return TWO({ t: s + 1, z: lerp(1, 1.03, sm(0, 1.77, s)), c: [500, 860], dad: { state: "asleep", nostril: .25, paper: { state: "flat" } },
     girl: { sh: 1 - out(0, .35, s), seed: 2 }, girlHead: { expr: { from: "worry", to: "love", u: k }, look: [.5, -.8], tears: .3 + .6 * sm(.2, 1.7, s), hold: 0, talk: .7 * (1 - sm(.1, .45, s)) },
-    air: (d, g) => cloud1("girl", { x: g.h.mouth[0], y: g.h.mouth[1], dir: -20, u: .1 + s / 1.5, size: 330, seed: 7 }) + air("girl", { t: s, x: g.h.mouth[0], y: g.h.mouth[1], dir: -20, size: 170, period: 2, phase: 1.3, seed: 8 }) }).svg;
+    air: (d, g) => cloud1("girl", { x: g.h.mouth[0], y: g.h.mouth[1], dir: -20, u: .1 + s / 1.5, size: 430, seed: 7 }) + air("girl", { t: s, x: g.h.mouth[0], y: g.h.mouth[1], dir: -20, size: 170, period: 2, phase: 1.3, seed: 8 }) }).svg;
 }
 function shot5(t, x) {
   const s = x.s, w = x.word("L04", 8) - x.t0, bk = x.word("L04", 10) - x.t0, bow = sm(w, w + .45, s), curl = over(bk, bk + .3, s, 1.6);
-  return TWO({ t: s + 3, z: lerp(1.03, 1.16, sm(0, x.d, s)), c: [560, 700], dad: { state: "asleep", nostril: .25, paper: { state: ["flat", "loose1", clamp(curl, 0, 1)] } },
+  return TWO({ t: s + 3, z: lerp(1.03, 1.3, sm(.3, x.d - .3, s)), c: [560, 620], dad: { state: "asleep", nostril: .25, paper: { state: ["flat", "loose1", clamp(curl, 0, 1)] } },
     girl: { seed: 2, bow }, girlHead: { expr: { from: "crying", to: "ashamed", u: bow }, look: [lerp(.5, 0, bow), lerp(-.8, .9, bow)], tears: (.2 + s / 1.9) % 1, ...(bow > 0 ? {} : {}) },
     before: (d) => { const c = d.at.paper?.corners?.br ?? d.at.chin; return s > bk ? JX.pasteFlake({ x: c[0], y: c[1], k: 300, u: (s - bk) / .75, seed: 2 }) : ""; },
     air: (d, g) => air("girl", { t: s, x: g.h.mouth[0], y: g.h.mouth[1], dir: -15, size: 150, period: 1.45, phase: .15, seed: 9 }) }).svg;
@@ -137,8 +137,8 @@ function shot6(t, x) {
 function shot7B(t, x) {
   const s = t - x.f0, h = x.word("L06", "hunger's") - x.f0, R = JH.hall("BRAID", s, {});
   const lf = jerk(s, [[0, 0], [.55, .42], [1.15, .74], [1.65, 1], [h + .32, 0]], 4), turn = sm(h, h + .3, s);
-  const g = person("girl", "backView", { ...V("BRAID", "girl"), view: "34", t: s, seed: 2, light: 1 }, { yaw: lerp(150, 128, turn), braid: { side: "back", len: 1 }, look: [.6, 0] });
-  const e = g.h.braidEnd, to = [Math.max(e[0] + 150, 560), e[1] - 10], hd = lf > .01 ? liftHand({ to, k: 400, lift: lf, t: s }).svg : "";
+  const g = person("girl", "backView", { ...V("BRAID", "girl"), view: "34", t: s, seed: 2, light: 1 }, { yaw: lerp(150, 128, turn), braid: { side: "back", len: .82 }, look: [.6, 0] });
+  const e = g.h.braidEnd, to = [e[0] + 205, e[1] - 50], hd = lf > .01 ? liftHand({ to, k: 400, lift: lf, t: s }).svg : "";
   return wrap(lerp(1, 1.05, sm(0, 3.3, s)), [560, 1150], R.back + R.mid + g.svg + hd + R.front + air("girl", { t: s, x: g.h.crown[0] + 190, y: 860, dir: -12, size: 190, period: 2.1, phase: .35, seed: 5 }) + R.light);
 }
 // ---------------------------------------------------------------- 8: the door shuts
@@ -155,12 +155,12 @@ function shot8(t, x) {
 }
 // ---------------------------------------------------------------- 9: Mom sleeps
 function shot9(t, x) {
-  const s = x.s, D = { head: [830, 640], k: 132 }, G = { head: [440, 800], k: 118 }, DN = 112, ph = .35, br = { t: s, period: 3.2, phase: ph }, ex = BR.exhale(s, { period: 3.2, phase: ph });
-  const p = s * 1.25, mv = 110 * sm(.1, 2.3, s), lb = sm(1.45, 1.75, s) - sm(2.35, 2.6, s), sx = G.head[0] + 100 + mv, fl = G.head[1] + G.k * 5.1;
+  const s = x.s, D = { head: [830, 606], k: 132 }, G = { head: [440, 760], k: 118 }, DN = 112, ph = .35, br = { t: s, period: 3.2, phase: ph }, ex = BR.exhale(s, { period: 3.2, phase: ph });
+  const p = s * .62, lb = sm(1.45, 1.75, s) - sm(2.35, 2.6, s), fl = G.head[1] + G.k * 5.1;
   const R = JH.hall("MOMFRONT", s, { breath: 1 - ex });
   const d = dad("plank", { ...D, t: s, state: "asleep", yaw: -34, nostril: .2, paper: { state: "last", draught: .3 } });
-  const g = person("girl", "small", { ...G, head: [G.head[0] - 40 + mv, G.head[1]], t: s, seed: 2, light: 1, push: 1, phase: p }, { expr: { from: "stubborn", to: "worry", u: lb }, yaw: lerp(70, 10, lb), look: [lerp(.6, -.3, lb), lerp(.2, .8, lb)] });
-  const st = JX.stool({ x: sx, y: fl, k: G.k, push: 1, t: s });
+  const g = person("girl", "small", { ...G, t: s, seed: 2, light: 1, push: 1, phase: p }, { expr: { from: "stubborn", to: "worry", u: lb }, yaw: lerp(70, 10, lb), look: [lerp(.6, -.3, lb), lerp(.2, .8, lb)] });
+  const sx = (g.b.near?.grip?.[0] ?? G.head[0] + 150) + .62 * G.k, st = JX.stool({ x: sx, y: fl, k: G.k, push: 1, t: s });
   const m = person("mom", "lie", { ...V("MOMFRONT", "mom"), t: s, seed: 7, light: 1, breath: 0 }, { expr: "asleep", blink: 0, talk: .12 * ex });
   return wrap(lerp(1, 1.04, sm(0, x.d, s)), [430, 1250], R.back + R.light + R.shadowUnder(D.head[0], D.head[1] + D.k * 6.1, D.k * 1.5, {}) + d.front + R.shadowUnder(sx, fl, 150, {}) + g.front + st.svg + g.hands + air("girl", { t: s, x: g.h.mouth[0], y: g.h.mouth[1], dir: 0, size: 80, period: 1.3, phase: .1, seed: 3 }) + `<g transform="translate(0 ${DN})">` + R.mid + m.svg + R.front + "</g>"
     + air("mom", { ...br, x: m.h.mouth[0], y: m.h.mouth[1] + DN, dir: -75, size: 330, seed: 6 }));
