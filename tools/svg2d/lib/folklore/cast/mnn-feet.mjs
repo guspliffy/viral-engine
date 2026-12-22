@@ -43,7 +43,7 @@ const V = {
     shade: [[0.05, -0.7], [0.06, -0.5], [0.08, -0.3], [0.14, -0.18], [0.1, -0.08], [0.3, 0], [0.4, -0.7]], glow: [[-0.09, -0.46], [-0.11, -0.33], [-0.15, -0.22]], scar: [-0.05, -0.26], bone: [[-0.115, -0.47], [-0.15, -0.44], [-0.14, -0.39]], vein: [[[0.02, -0.46], [-0.02, -0.34], [0.03, -0.22]], [[-0.02, -0.34], [-0.09, -0.24]]] },
 };
 //            big, second, third, fourth, little: [length, radius]
-const TOES = { broad: [[0.185, 0.062], [0.235, 0.05], [0.205, 0.047], [0.175, 0.044], [0.145, 0.043]], man: [[0.215, 0.066], [0.2, 0.048], [0.18, 0.046], [0.16, 0.044], [0.135, 0.043]] };
+const TOES = { broad: [[0.172, 0.06], [0.268, 0.05], [0.205, 0.047], [0.175, 0.044], [0.145, 0.043]], man: [[0.215, 0.066], [0.2, 0.048], [0.18, 0.046], [0.16, 0.044], [0.135, 0.043]] };
 export function toeAct(name, u = 0, t = 0) {
   const A = [0, 1, 2, 3, 4], live = (i) => 0.035 * Math.sin(t * 1.3 + i * 1.9);
   if (name === "curl") return A.map((i) => 0.05 + 0.85 * ease(u * 1.25 - i * 0.05) + live(i));
@@ -127,12 +127,12 @@ export function foot(o = {}) {
     const back = [sp(1.1, -W(1) * 0.12), sp(0.6, -W(0.6) * 0.3), sp(v0 * 1.8, -W(0) * 0.3)], far = [sp(0.1, -len), sp(1.1, -len)];
     let inn = `<path d="${path([...back, ...v.shade.slice(1, -1).map(B), ...far])}" fill="${sk.s}"/>`;
     inn += line(v.glow.map(B), len * 0.045, { col: sk.l }) + line([sp(0.88, W(0.9) * 0.68), sp(0.6, W(0.6) * 0.72), sp(v0 * 2, W(0.2) * 0.62)], len * 0.045, { col: sk.l });
-    inn += line(v.bone.map(B), lw * 0.75, { col: INK });
+    inn += line(v.bone.map(B), lw * 0.55, { col: INK });
     // the shadow the toes' knuckles throw: short cuts between the toes, running up into the foot (key-I8)
-    for (let i = 0; i < 4; i++) { const a = l2(v.edge[i], v.edge[i + 1], 0.55), r = l2(v.root[i], v.root[i + 1], 0.5), q = [a[0] + (r[0] - a[0]) * 1.1, a[1] + (r[1] - a[1]) * 1.1]; const p0 = l2(a, [a[0] + Math.cos((v.dir[i] + 180) * D) * 0.055, a[1] + Math.sin((v.dir[i] + 180) * D) * 0.055], 1); inn += line([B([a[0] + Math.cos(v.dir[i] * D) * 0.03, a[1] + Math.sin(v.dir[i] * D) * 0.03]), B(l2(a, p0, 0.45)), B(p0)], lw * 0.95, { col: INK, a: 0 }); }
+    for (let i = 0; i < 4; i++) { const a = l2(v.edge[i], v.edge[i + 1], 0.55), r = l2(v.root[i], v.root[i + 1], 0.5), q = [a[0] + (r[0] - a[0]) * 1.1, a[1] + (r[1] - a[1]) * 1.1]; const p0 = l2(a, [a[0] + Math.cos((v.dir[i] + 180) * D) * 0.055, a[1] + Math.sin((v.dir[i] + 180) * D) * 0.055], 1); inn += line([B([a[0] + Math.cos(v.dir[i] * D) * 0.03, a[1] + Math.sin(v.dir[i] * D) * 0.03]), B(l2(a, p0, 0.45)), B(p0)], lw * 0.62, { col: INK, a: 0 }); }
     if (who === "tala") inn += v.vein.map((P) => line(P.map(B), lw * 0.8, { col: M.vein, op: 0.62 })).join("") + line([sp(0.25, W(0.2) * 0.1), sp(0.5, W(0.5) * 0.25), sp(0.72, 0), sp(0.95, W(1) * 0.2)], lw * 0.75, { col: M.vein, op: 0.55 }) + line([sp(0.5, W(0.5) * 0.25), sp(0.62, W(0.6) * 0.6), sp(0.8, W(0.8) * 0.75)], lw * 0.55, { col: M.vein, op: 0.55 });
     if (who === "nanay" && !small) inn += line([v.up[0], [v.up[0][0] + 0.07, v.up[0][1] + 0.05], [v.up[0][0] + 0.14, v.up[0][1] + 0.045]].map(B), lw * 0.6, { col: M.line }) + line([v.up[1], [v.up[1][0] + 0.06, v.up[1][1] + 0.05], [v.up[1][0] + 0.12, v.up[1][1] + 0.05]].map(B), lw * 0.5, { col: M.line });
-    if (dirt > 0) for (let i = 0; i < 7; i++) { const p = l2(v.low[Math.min(v.low.length - 4, i >> 1)], v.edge[i % 5], hash(i * 3.7)), c = B([p[0] + (hash(i) - 0.5) * 0.1, p[1] - 0.03 * hash(i * 2.2)]), r = len * (0.012 + 0.016 * hash(i * 5)); inn += `<path d="${path([[c[0] - r * 1.8, c[1]], [c[0], c[1] - r * 0.7], [c[0] + r * 1.6, c[1] - r * 0.1], [c[0], c[1] + r * 0.8]])}" fill="${M.groundD}" opacity="${f1(6 * dirt) / 10}"/>`; }
+    if (dirt > 0) for (let i = 0; i < 7; i++) { const p = l2(v.low[0], v.low[Math.min(5, v.low.length - 1)], hash(i * 3.7)), c = B([p[0] - 0.02, p[1] - 0.012 - 0.03 * hash(i * 2.2)]), r = len * (0.008 + 0.012 * hash(i * 5)); inn += `<path d="${path([[c[0] - r * 1.8, c[1]], [c[0], c[1] - r * 0.7], [c[0] + r * 1.6, c[1] - r * 0.1], [c[0], c[1] + r * 0.8]])}" fill="${M.groundD}" opacity="${f1(6 * dirt) / 10}"/>`; }
     if (who === "tala" && ft === "L" && o.scar !== false) { const [mx, my] = v.scar, r = 0.074, cr = []; for (let i = 0; i <= 5; i++) { const a = (62 + i * 47) * D; cr.push([mx + Math.cos(a) * r, my + Math.sin(a) * r, i === 0 || i === 5 ? 1 : 0]); } for (let i = 4; i >= 1; i--) { const a = (62 + i * 47) * D; cr.push([mx + 0.03 + Math.cos(a) * r * 0.74, my - 0.014 + Math.sin(a) * r * 0.74, 0]); } inn += shape(path(cr.map((p) => p[2] ? B(p) : B(p.slice(0, 2)))), E.scar, lw * 0.5, "", { col: mix(INK, sk.s, 0.3) }); }
     s += `<g clip-path="url(#${cid})">${inn}</g>` + (an ? an.front : "");
   }

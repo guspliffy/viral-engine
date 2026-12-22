@@ -7,6 +7,7 @@ import * as MN from "../../legend-mnn-look.mjs";
 import { petals } from "./mnn-petals.mjs";
 import * as MP from "../../legend-mnn-plan.mjs";
 import { foot, climb } from "./mnn-feet.mjs";
+import { legs, legsShadow, legShadowWall } from "./mnn-legs.mjs";
 import * as PR from "../../legend-mnn-props.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), { chromium } = require("playwright");
 const REF = "/home/user/viral-engine/storyboards/series/legend/manananggal/design/ref/", { M, E } = MN;
@@ -25,6 +26,13 @@ async function sheet(name, W, H, body, max = 1200) {
 const yard = (w = 1080, h = 1920, y = 1130) => rect(0, 0, w, h, M.under) + rect(0, y, w, h - y, M.ground) + `<path d="M0 ${y}H${w}V${y + 46}Q${w / 2} ${y + 90} 0 ${y + 30}Z" fill="${M.groundD}"/>`;
 const win = (body, X, Y, W, H, vb) => `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
 const SHEETS = {
+  async legs() {
+    MN.resetIds(); MN.mood("lamp"); let s = rect(0, 640, 2100, 230, M.groundD) + rect(0, 1390, 2100, 260, M.groundD) + crop("manananggal-sheet", [420, 460, 175, 425], 10, 20, 300) + crop("key-I7", [220, 725, 215, 395], 10, 880, 330); const A = (o, x, y, n, h = 520) => { const l = legs({ k: 215, ring: [x, y - h], foot: [x, y], t: 1, ...o }); s += l.svg + lab(n + " " + kb(l.svg), x - 130, y + 85); };
+    A({}, 500, 720, "stand"); A({ face: 1, t: 3 }, 820, 720, "face 1"); A({ state: "feel", u: 1, t: .7 }, 1150, 720, "feel"); A({ state: "flinch", u: .14 }, 1470, 720, "flinch"); A({ grey: .55, petals: { salt: 1 } , smokeRim: .8 }, 1840, 720, "grey .55 smoke", 480);
+    A({ kind: "mateo" }, 530, 1480, "mateo", 510); A({ kind: "mateo", yellow: true, wear: true, t: 2 }, 850, 1480, "yellow + anklet", 510); A({ kind: "mateo", yellow: true, wear: true, state: "walk", u: .22 }, 1000, 1480, "walk .22", 510); A({ kind: "mateo", yellow: true, wear: true, state: "walk", u: .72 }, 1420, 1480, "walk .72", 510);
+    s += win(rect(0, 0, 1080, 1920, M.under) + rect(0, 1560, 1080, 360, M.ground) + legs({ ring: [878, 905], foot: [800, 1700], near: { x: 690, y: 1735, heel: 0 }, k: 300, t: .2 }).svg, 1740, 900, 340, 700, "560 780 520 1070") + lab("shot 1 (LEGS view)", 1740, 1630);
+    await sheet("feet-legs", 2100, 1650, s);
+  },
   async close() {
     MN.resetIds(); MN.mood("lamp"); let s = rect(0, 0, 2000, 1900, M.ground); const F = (o, n) => { const f = foot({ t: 1, hem: .35, ...o }); s += f.svg + lab(n + " " + kb(f.svg), o.x - 200, o.y + 70, 24); return f; };
     s += crop("key-I1", [330, 850, 160, 280], 10, 10, 330);
