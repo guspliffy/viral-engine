@@ -3,7 +3,7 @@
 import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path";
 const { chromium } = createRequire(import.meta.url)(process.env.PW || "/opt/node-tools/node_modules/playwright");
 import * as DR from "./legend-dr-look.mjs"; import * as DP from "./legend-dr-plan.mjs"; import * as RIDE from "./legend-dr-ride.mjs";
-const OUT = process.env.OUT || "/tmp/claude-0/-home-user/263b45eb-2b3b-5d1c-bf17-7af86a3df789/scratchpad", SHEETS = "/mnt/project-files/videos/folklore-legend/dark-river/sheets";
+const OUT = process.env.OUT || "out/legend-dark-river/proof", SHEETS = "/mnt/project-files/videos/folklore-legend/dark-river/sheets";
 const KEY = "/home/user/viral-engine/storyboards/series/legend/dark-river/design/ref/key-I1.jpg";
 const TS = { SIDE: 1.3, FRONT: 1.0, SADDLE: 0.9, PAIR: 1.1, UNDER: 1.2, HERFACE: 1.0, NECK: 1.2, SMILE: 1.0, FAR: 1.4, LEAP: 1.0, GRIP: 1.0, WINDOW: 1.2 };
 const ST = { SADDLE: { crack: 1, drift: 60 }, HERFACE: { white: 0.5 }, FAR: { bell: 22, birds: 0.55 }, LEAP: { gapShift: 0, takeoff: 0.4, land: 0.5 }, GRIP: { frost: 0.7 }, WINDOW: { riders: 0.5 }, UNDER: {} };
