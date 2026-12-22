@@ -1,7 +1,7 @@
 # HANDOFF: legend-black-eyed (The Black-Eyed Children; USA; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: LOCKED by Jonny 21 Dec 2026 22:27 Berlin. Ready to build.**
+**STATUS: DELIVERED 22 Dec 2026 ~04:30 Berlin (DELIVERY.md). The clip PR waits for "merge it". Locked 21 Dec 22:27.**
 
 ## Where
 - Thread: T1 story + look ("Write the Black-Eyed Children story"), 21 Dec 2026. Branch: none for the build; start `black-eyed-video` from the latest `origin/main`. `voices/black-eyed` is a throwaway voice branch, never merge it.
@@ -42,7 +42,7 @@ Stock child and actions, embrace.mjs, talk.mjs, light.mjs, hold.mjs, `life.mjs` 
 2. Shot spec by an Opus helper from STORY.md + views + vo times; slice builders of 2-4 shots.
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #blackeyedchildren, ledger row, improvement loop, clip PR waits "merge it").
 
-## Running
+## Running (nothing; everything below is history)
 - T2 build thread runs since 22:28 Berlin, branch `black-eyed-video` (pushed after every wave), clip dir storyboards/series/legend/black-eyed. Done: world + look + timing.json (92.7 s posted), main with the finer look (#523) merged in. Running: design wave 1 (M1, K1, S1, S2, S3, P1); then K2 + K3 moves + H1 shot spec (briefs/).
 - VOICES COMPLETE 21 Dec 22:52 Berlin: 28 lines in `vo/`, checked by transcript, length and pitch only (nobody has listened).
   Re-read with small wording changes: L09 "Let us in! Let us in, June!", L15 "So, June. Can we come in now?", L20 "Thank you, June. We are so cold." (`lines.json` is current).
