@@ -38,64 +38,28 @@
  },
  "lines": [
   [
-   "L19",
+   "L104",
    "L",
-   "Grandma, why is the owl smiling?",
-   "curious, a little uneasy, clear"
+   "Nico?",
+   "calling her little brother, worried, clear"
   ],
   [
-   "L20",
+   "L106",
+   "L",
+   "Nico!",
+   "shouting for her little brother, loud, full voice"
+  ],
+  [
+   "L206",
+   "L",
+   "Nico!",
+   "screaming, desperate, full voice"
+  ],
+  [
+   "L209",
    "G",
-   "That's not an owl.",
-   "stern, sure, clear"
-  ],
-  [
-   "L21",
-   "N",
-   "La Lechuza. She has a woman's face, and she comes for babies.",
-   ""
-  ],
-  [
-   "L22",
-   "L",
-   "She has him!",
-   "shouting, terrified"
-  ],
-  [
-   "L119",
-   "L",
-   "Grandma, why is the owl smiling?",
-   "curious, a little uneasy, clear"
-  ],
-  [
-   "L120",
-   "G",
-   "That's not an owl.",
-   "stern, sure, clear"
-  ],
-  [
-   "L121",
-   "N",
-   "La Lechuza. She has a woman's face, and she comes for babies.",
-   ""
-  ],
-  [
-   "L122",
-   "L",
-   "She has him!",
-   "shouting, terrified"
-  ],
-  [
-   "L219",
-   "L",
-   "Grandma, why is the owl smiling?",
-   "curious, a little uneasy, clear"
-  ],
-  [
-   "L220",
-   "G",
-   "That's not an owl.",
-   "stern, sure, clear"
+   "Four... seven... eleven...",
+   "counting out loud, strong, straining, clear"
   ]
  ]
 }
