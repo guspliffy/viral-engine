@@ -26,13 +26,13 @@ const SHEETS = {
     FIVE.forEach((q, i) => { const x = [103, 291, 465, 655, 843][i] * Z, y = 538 + 210 * Z; s += headFist({ x, y, k, t: 1, eyes: { L: [-0.6, -0.3], R: [-0.35, 0.2] }, ...q }); });
     [{ yaw: 48, open: 0.45 }, { yaw: -40, brow: 1 }, { yaw: 180 }, { yaw: 142 }, { yaw: -58, grin: 0.5 }, { roll: 66, rest: true, yaw: 12, dartGain: 0 }].forEach((q, i) => { s += headFist({ x: [103, 291, 465, 655, 843, 760][i] * Z * (i === 5 ? 1.1 : 1), y: (i === 5 ? 2 : 1) * 538 + 538 + 210 * Z, k, t: 1.3, ...q, ...(i === 5 ? { fist: [1500, 1700] } : {}) }); });
     [0, 0.25, 0.5, 0.75].forEach((g, i) => { s += headFist({ x: [103, 291, 465, 655][i] * Z, y: 1614 + 210 * Z, k, t: 1.3, ...[{ open: 0.3 }, { open: 0.6 }, { grin: 0.7 }, { grin: 0.35 }][i] }); });
-    await sheet("heads", 1506, 2152, s, 1590);
+    await sheet("heads", 1506, 2152, s, 1200);
   },
 };
 SHEETS.i1 = async () => {   // frame 0's head beside key-I1 at the same size, and big
   DU.resetIds(); DU.mood("room"); const Z = 3.4; let s = `<svg x="0" y="0" width="660" height="1360" viewBox="205 285 194 400">${img("key-I1.jpg", 0, 0, 674)}</svg>`;
   s += `<rect x="660" width="330" height="1360" fill="${DU.M.door}"/>` + headFist({ x: 660 + (290.5 - 205) * Z, y: (568 - 285) * Z, k: 137.8 * Z, t: 1, roll: 4, fist: [660 + (316 - 205) * Z, (352 - 285) * Z], eyes: { L: [-0.85, -0.15], R: [-0.6, 0.1] } });
-  await sheet("i1", 1320, 1360, s, 1360);
+  await sheet("i1", 1320, 1360, s, 1200);
 };
 SHEETS.body = async () => {
   DU.resetIds(); DU.mood("room"); const c = (x, y, w, h, vb, inner) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`; let s = "";
@@ -42,20 +42,20 @@ SHEETS.body = async () => {
   [0, 1].forEach((ch, i) => { const b = R.dulBody("stand", { x: 160, y: 390, k: 116, t: 1, chest: ch }), to = i ? [400, 20] : [372, 110], a = R.dulArm({ from: b.at.shoulderR, to, k: 116, sag: -0.06 }), g = R.hang(to, 1, { k: 116 }), h = R.dulHead({ ...g, k: 116, t: 1, fist: to, open: ch }); s += c(480 + i * 480, 900, 480, 700, "0 -40 503 733", b.back + a.under + b.front + h.back + h.front + a.over); });
   { const b = R.dulBody("overCollar", { x: 540, y: 1430, k: 330, t: 1 }), to = [600, 560], a = R.dulArm({ from: b.at.shoulderR, to, k: 300, sag: 0.2, width: [0.3, 0.17] }), g = R.hang(to, 1, { k: 260 }), h = R.dulHead({ ...g, k: 260, t: 1, fist: to, yaw: 158 }); s += c(0, 1600, 720, 960, "0 480 1080 1440", `<rect width="1080" height="1920" fill="${DU.M.wallLit}"/>` + a.under + h.back + h.front + a.over + b.front); }
   { const b = R.dulBody("ride", { x: 340, y: 520, k: 165, t: 1, tail: 0 }), h = R.dulHead({ ...b.at.head, t: 1 }); s += c(720, 1600, 720, 960, "0 0 720 960", b.back + b.front + b.arm.under + b.over + h.back + h.front + b.hands); }
-  await sheet("body", 1440, 2560, s, 1590);
+  await sheet("body", 1440, 2560, s, 1200);
 };
 SHEETS.arm = async () => {
   DU.resetIds(); DU.mood("room"); let s = `<rect width="1500" height="1500" fill="${DU.M.wall}"/>`; const k = 120, one = (from, to, o = {}, q = {}) => { const a = R.dulArm({ from, to, k, ...o }), g = R.hang(to, 1.3, { k }), h = R.dulHead({ ...g, k, t: 1.3, fist: to, ...q }); s += a.under + h.back + h.front + a.over; };
   one([420, 180], [180, 110]); one([1400, 170], [880, 130], { sag: 0.14 }); one([1460, 560], [330, 500], { sag: 0.16 }); one([1400, 800], [1010, 980], { sag: 0.3 }, { yaw: -30 }); one([640, 760], [620, 1130], { sag: 0.12 }, { yaw: 20, pitch: 10 });
   for (const [i, p] of ["grip", "feel", "flat"].entries()) { const a = R.dulArm({ from: [480, 880 + i * 210], to: [170, 900 + i * 200], k: 150, sag: 0.1, hand: p, press: [i % 2, 0.5], owner: "rider.L" }); s += a.under + a.over; }
-  await sheet("arm", 1500, 1500, s, 1300);
+  await sheet("arm", 1500, 1500, s, 1200);
 };
 // a grey stand-in for Grandma (K2 draws her)
 const dummy = (q) => `<g transform="translate(${q.x} ${q.y}) scale(${q.k})"><path d="M-.42 .1C-.5 -.9 -.36 -1.7 0 -1.75C.4 -1.7 .5 -.8 .62 0L.86 1.3L-.3 1.35Z" fill="${DU.M.coat}" stroke="${DU.E.ink}" stroke-width=".03"/><circle cx=".03" cy="-2.15" r=".46" fill="${DU.M.skin}" stroke="${DU.E.ink}" stroke-width=".03"/></g>`;
 SHEETS.horse = async () => {
   DU.resetIds(); DU.mood("yard"); const c = (x, y, w, h, vb, inner) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`; let s = c(0, 0, 700, 860, "50 270 610 750", img("key-I8.jpg", 0, 0, 674));
   s += c(700, 0, 700, 860, "0 0 1000 1229", HO.rideOff({ x: 350, y: 520, k: 118, t: 1.13, go: 3, gran: dummy }).svg) + c(0, 860, 700, 860, "0 0 1000 1229", HO.rideOff({ view: "stand", x: 350, y: 520, k: 118, t: 1.13 }).svg) + c(700, 860, 700, 860, "0 0 1000 1229", HO.dulHorse("whole", { x: 350, y: 520, k: 118, t: 1.3, go: 3.2 }).svg);
-  await sheet("horse", 1400, 1720, s, 1400);
+  await sheet("horse", 1400, 1720, s, 1200);
 };
 // 12 fps strips
 const ROW = (y, h, n, cw, f, name) => { let s = ""; for (let i = 0; i < n; i++) s += `<svg x="${i * cw}" y="${y}" width="${cw - 3}" height="${h - 3}" viewBox="0 0 ${cw - 3} ${h - 3}"><rect width="${cw}" height="${h}" fill="#232350"/>${f(i / 12, i)}</svg>`; return s + lab(name, 6, y + 16, 14); };
@@ -72,7 +72,7 @@ SHEETS.motion = async () => {
   s += ROW(870, 230, 10, 150, RUN("sink"), "sink under") + ROW(1100, 200, 12, 125, RUN("lunge"), "lunge + stop");
   s += ROW(1300, 200, 10, 150, (T, i) => { const m = R.grinClose(i * 0.15), h = R.dulHead({ x: 75, y: 95 + m.dy * 120, k: 122, t: 1 + i * 0.15, grin: m.grin, pitch: m.pitch, dartGain: m.dartGain, glow: m.glow }); return h.back + h.front; }, "the grin shuts (6.7 fps)");
   DU.mood("yard"); s += ROW(1500, 170, 6, 250, (T, i) => HO.rideOff({ x: 85, y: 78, k: 23, t: T, go: T, gran: dummy }).svg, "gather + gallop") + ROW(1670, 170, 6, 250, (T, i) => HO.rideOff({ x: 85, y: 78, k: 23, t: T + 0.5, go: T + 0.5, gran: dummy }).svg, "");
-  await sheet("motion", 1500, 1840, s, 1590);
+  await sheet("motion", 1500, 1840, s, 1200);
 };
 // numbers: weight at k 330, moves between frames, same input = same svg
 SHEETS.checks = async () => {
@@ -100,6 +100,6 @@ export const MOVES = [
 ];
 const lerp = DU.lerp;
 export const moveFrame = (m, t, keep) => { if (!keep) DU.resetIds(); DU.mood(m.id === "ride" ? "yard" : "cold"); return `<rect width="1080" height="1920" fill="${m.id === "over" ? DU.M.wallLit : NIGHT}"/>` + m.f(t); };
-SHEETS.big = async () => { DU.resetIds(); let s = ""; [["door", 0.35], ["chest", 2.8], ["over", 0.5], ["call", 1.25]].forEach(([id, t], i) => { s += `<svg x="${i * 545}" y="0" width="540" height="960" viewBox="0 0 1080 1920">${moveFrame(MOVES.find((m) => m.id === id), t, true)}</svg>`; }); await sheet("big", 2180, 960, s, 1590); };
+SHEETS.big = async () => { DU.resetIds(); let s = ""; [["door", 0.35], ["chest", 2.8], ["over", 0.5], ["call", 1.25]].forEach(([id, t], i) => { s += `<svg x="${i * 545}" y="0" width="540" height="960" viewBox="0 0 1080 1920">${moveFrame(MOVES.find((m) => m.id === id), t, true)}</svg>`; }); await sheet("big", 2180, 960, s, 1200); };
 const headFist = (o) => { const h = R.dulHead(o); return h.back + h.front + (R.dulFist ? R.dulFist({ x: h.at.fist[0], y: h.at.fist[1], k: o.k, ang: (o.roll ?? 0) * 0.4 }).over : ""); };
 if (process.argv[1]?.endsWith("dullahan-proof.mjs")) await SHEETS[which]();

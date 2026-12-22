@@ -21,7 +21,7 @@ const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 
 export const STRIDE = 14 / 30, GROUND = (GY - OY) / U, GO = 0.4;
 const LAND = { hf: 0.8, hn: 0.04, ff: 0.24, fn: 0.42 }, STANCE = 0.24, PH0 = 0.62;   // PH0 = the gallop phase in which the gather lets go
 export const SPEED = (345 / U) / (STANCE * STRIDE);
-// how far (hh) he has run at `go` seconds after he starts to gather: the caller moves the world by it, hooves do not slide
+// how far (hh) he has run at `go` seconds after he starts to gather: the caller moves the world by it; a standing hoof keeps its fetlock still (the toe rolls in its last frame)
 export const runX = (go) => { const a = 0.2, b = 0.5; if (go <= a) return 0; if (go >= b) return SPEED * (go - (a + b) / 2); const u = (go - a) / (b - a); return SPEED * (b - a) * (u ** 3 - u ** 4 / 2); };
 export const hoofStrikes = (t0, t1) => { const o = []; for (let i = -1; i <= (t1 - GO) / STRIDE + 3; i++) for (const leg in LAND) { const t = GO + (i + LAND[leg] - PH0) * STRIDE; if (t >= Math.max(t0, GO * 0.9) && t < t1) o.push({ t, leg, x: ((leg[0] === "f" ? 680 + 175 : 190 + 170) - OX) / U }); } return o.sort((a, b) => a.t - b.t); };
 function track(K, u) {
