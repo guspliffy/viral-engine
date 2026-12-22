@@ -115,7 +115,7 @@ export function slit(br, [cx, cy], rx, ry, ang, u, o = {}) {
 // ---------- a crouched child held under the wing: head on top, leaning inward, then back and seat as one longer lump. No drawing of its own on top:
 // the coat's long feathers run over it from above and are only pushed out. Columns: outer .. inner side; rows: the flat wing above, crown, head, nape, back, seat, under it
 const CHILD = [[[-.2, -.8], [-.07, -.82], [.07, -.82], [.2, -.8]], [[-.13, -.36], [-.045, -.395], [.045, -.395], [.13, -.36]], [[-.21, -.2], [-.07, -.2], [.07, -.2], [.21, -.2]], [[-.185, -.03], [-.07, -.03], [.06, -.03], [.15, -.03]], [[-.3, .13], [-.1, .13], [.09, .13], [.255, .12]], [[-.285, .27], [-.1, .28], [.1, .28], [.27, .26]], [[-.15, .37], [-.05, .4], [.06, .4], [.17, .365]]];
-const MITT = [[-.075, .07], [-.09, 0], [-.08, -.075], [-.045, -.1], [-.026, -.05], [-.008, -.112], [.026, -.112], [.036, -.048], [.062, -.085], [.09, -.05], [.082, .012], [.125, -.012], [.135, .03], [.085, .07], [0, .092]];
+const MITT = [[-.072, .072], [-.09, 0], [-.076, -.092], [-.042, -.096], [-.028, -.07], [-.016, -.102], [.016, -.102], [.028, -.07], [.042, -.096], [.076, -.092], [.088, -.02], [.125, -.045], [.142, -.008], [.09, .055], [0, .092]];   // an open mitt: three equal round lobes, a thumb
 // { under: the shadow it throws, svg: the lump, crown: [x, y] }   o = { tilt deg (the head leans inward), night, seed }
 export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
   const sz = b.size ?? 1, d0 = o.night ? .45 : 0, lw = br.F.LW, tl = (o.tilt ?? 17) * D, ct = Math.cos(tl), sn = Math.sin(tl); if (sz < .04) return "";
@@ -132,7 +132,7 @@ export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
     + taperLine([[-.05, -.405], [-.15, -.34], [-.215, -.2], [-.183, -.03], [-.3, .13], [-.285, .27], [-.15, .38], [0, .41]].map((p) => P(...p)), lw * 2, { a: .3, b: .3 }) + taperLine([[.04, -.405], [.15, -.34], [.215, -.2], [.15, -.03], [.257, .12], [.27, .26], [.17, .37], [.03, .41]].map((p) => P(...p)), lw * 1.7, { a: .3, b: .3 });
   // stir: a small hand presses the feathers out from inside
   const st = b.stir ?? 0, g = sm(0, .28, st) * (1 - sm(.72, 1, st)); if (g > .06) { const m = (dx, dy) => MITT.map((p) => [.07 + p[0] * g * 1.15 + dx, .08 + p[1] * g * 1.15 - .02 * st + dy]), ln = (x, y0, y1) => taperLine([P(.07 + x * g, .08 + y0 * g), P(.07 + x * g * 1.05, .08 + y1 * g)], lw * .7, { op: .75 });
-    s += fill(cut(m(-.012, .045)), dk, .85) + stroke(cut(m(0, 0)), lw * 1.1, E.ink, mix(M.feat, M.featL, .75 - d0)) + fill(cut(m(0, 0).map((p, i) => i > 2 && i < 11 ? p : [lerp(p[0], .07, .55), lerp(p[1], .05, .6)])), mix(M.featL, M.down, .22), o.night ? .35 : .6) + ln(-.045, -.07, .05) + ln(.01, -.08, .06) + ln(.058, -.05, .05); }
+    s += fill(cut(m(-.012, .045)), dk, .85) + stroke(cut(m(0, 0)), lw * 1.1, E.ink, mix(M.feat, M.featL, .75 - d0)) + fill(cut(m(0, 0).map((p, i) => i > 1 && i < 10 ? p : [lerp(p[0], .07, .55), lerp(p[1], .05, .6)])), mix(M.featL, M.down, .22), o.night ? .35 : .6) + ln(-.028, -.066, -.02) + ln(.028, -.066, -.02); }
   return s;
 }
 const crownOf = (c, k) => c[1] - k * .36;

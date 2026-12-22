@@ -99,11 +99,11 @@ export function flight(pose = "FLY1", st = {}, head = {}) {
   const body = mantle(br, P, k, F.LW) + trunk(br, P, k, t), nk = neck({ from: P([.04, -.3]), to: [x + .02 * k, hy - .16 * k], dirFrom: 96, dirTo: 88, k, w0: .27, w1: .22, wring: .75, rim: { side: -1, col: E.moonRim, a: 1 } }) + ruff(br, P, k);
   if (low) back += body + legs() + nk; else back += legs() + body + nk;
   // FLY3: the feathers over the breast open; the bundle falls out of the dark
-  const sp = P([.6, 1.16]); if (pose === "FLY3" && spill > 0) { const q = slit(br, sp, k * .3, k * .46, -14, sm(0, .45, spill), { len: k * .5, seed: 71, tone: () => -.1, n: 13, over: 3 }); back += q.back; at.over = q.front; }
+  const sp = P([.6, 1.16]); if (pose === "FLY3" && spill > 0) { const q = slit(br, sp, k * .3, k * .46, -14, sm(0, .45, spill), { len: k * .5, seed: 71, tone: () => -.1, n: 13, over: 3 }); back += q.back + q.front; }   // all of it under the head: nothing may lie over the mask
   Object.assign(at, { headAt: { x, y: hy, roll: hr, k, t }, neck: P([0, -.2]), breast: P([0, 1.3]), spill: sp, dy: yk.chest * drop });
-  if (jerk > 0 && jerk < 1.0001) front += burst(br, P([0, 1.25]), jerk * .5, 13, k, 5);
+  if (jerk > 0 && jerk < 1.0001) back += burst(br, P([0, 1.25]), jerk * .5, 13, k, 5);
   at.head = H.at; const hd = head === null ? "" : (H.back ?? "") + H.front;
-  return { back: pack(br.defs() + back + hd), front: pack((at.over ?? "") + front), at };
+  return { back: pack(br.defs() + back + hd), front: pack(front), at };
 }
 // a wet sheet from the line, caught in two places: on the bend of the wing (A) and on a long feather (B). It hangs from those two points, pulled tight, its folds run
 // out of them; the rest whips behind; the snapped rope still goes through its hem

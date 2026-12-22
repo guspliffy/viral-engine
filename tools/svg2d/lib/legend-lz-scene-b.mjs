@@ -9,7 +9,7 @@
 //      gma     { pose "rope", st, head } | null      her cord with twelve knots is in her fists (st: pull 0..1, shake 0..1)
 //      luz     { pose "backSmall", st, head, hold: (L) => svg between her front and her hands (15c: Nico, L = her at-points) , blanket: { ... PR.blanket trail } | false } | null      default: from behind, the empty blanket trails from her hand at screen left. 15c: blanket: false (it lies on the ground: ground: [x, y])
 //      ground  [x, y] | null      the blanket lies there          mid(Y) svg after her, before the people          over(Y) svg after the people
-//   knot(st)   KNOT, Grandma waist up:  9a (pull, tie), 12b (rope), 19b (unravel)
+//   knot(st)   KNOT, Grandma waist up:  9a (pull, tie), 12b (rope), 19b (unravel)          wing: px = La Lechuza's shut wing stands that far into the frame at the right (12b)
 //      gma     { pose "rope", st: { view: "front", ... }, head }      19b: knot({ t, cam: { z: 1.7, at: [540, 1330] }, gma: { pose: "unravel", st: { u }, head: { expr: "empty" } } })
 //      extra(Y, G) svg over her
 //   TIME TOOLS (exported): eio mv(t, at, dur) keys(t, [[t, v], ...]) back(...) (one overshoot) knock(t, at, px, dur) -> [dx, dy] (a hit: hard, gone in 0.25 s) fr = 1 / 30
@@ -19,11 +19,11 @@ import * as LZ from "./legend-lz-look.mjs";
 import * as LP from "./legend-lz-plan.mjs";
 import * as YD from "./legend-lz-yard.mjs";
 import * as PR from "./legend-lz-props.mjs";
-import { owlCoat, babyBreath } from "./folklore/cast/owl2-wings.mjs";
+import { owlCoat, coat, babyBreath } from "./folklore/cast/owl2-wings.mjs";
 import { flight, flap, clawEdge, strayFeathers } from "./folklore/cast/owl2-flight.mjs";
 import { luzAt } from "./folklore/cast/lz-luz.mjs";
 import { gma, blinkAt } from "./folklore/cast/lz-gma.mjs";
-import { path } from "./folklore/cast/kun-hands.mjs";
+import { path, sample } from "./folklore/cast/kun-hands.mjs";
 const { M, E, lerp, clamp, hash, mix } = LZ, V = LP.VIEWS, PI = Math.PI;
 
 // ---------------------------------------------------------------- time tools (seconds)
@@ -79,7 +79,8 @@ export function front(st = {}) {
 // ---------------------------------------------------------------- KNOT (Grandma waist up)
 export function knot(st = {}) {
   const t = st.t ?? 0, Y = YD.yard("KNOT", t, { gust: 0, ...st.yard }), g0 = { pose: "rope", ...st.gma }, base = fn(g0.st), g = gmaIn("KNOT", { ...g0, st: (q) => ({ ...(g0.pose === "rope" ? { view: "front" } : {}), ...base(q) }) }, t);
-  return cam(st, Y.back + Y.mid + g.back + g.front + (st.between ? st.between(g) : "") + g.hands + (st.extra ? st.extra(Y, g) : "") + Y.front + Y.light);
+  const wg = st.wing ? coat({ x: 1080 - st.wing + 660, y: 900, k: 640, t, bumpL: { breath: babyBreath(t) } }).front : "";
+  return cam(st, Y.back + Y.mid + wg + g.back + g.front + (st.between ? st.between(g) : "") + g.hands + (st.extra ? st.extra(Y, g) : "") + Y.front + Y.light);
 }
 
 // ---------------------------------------------------------------- CLAW (9b)
@@ -92,6 +93,18 @@ export function kneel(st = {}) {      // luz { st, head } functions; cloth(L) ->
   const t = st.t ?? 0, Y = YD.yard("CATCH", t, { gust: 0, ...st.yard }), L = luzIn("CATCH", { pose: "kneel", ...st.luz }, t), k = V.CATCH.heads.luz.k;
   return cam(st, Y.back + YD.castShadow({ x: L.at.lap[0], y: L.at.lap[1] + 0.95 * k, rx: 0.95 * k, ry: 0.13 * k, len: 0.7 * k }, "CATCH") + (st.under ?? "") + L.back + L.front + (st.cloth ? st.cloth(L) : "") + L.hands + (st.over ? st.over(L) : "") + Y.front + Y.light);
 }
+// the blanket between her two hands: u 0 = the full round bundle on her arms .. 1 = hangs open from both fists, its dark inside to us: nothing
+function emptyCloth(L, k, u, t, sink = 0) {
+  const A = L.at.arms, [a, b] = [L.at.handL, L.at.handR], v = eio(u), w = 0.98 * k, G = [[-0.44, -0.02], [-0.4, -0.2], [-0.24, -0.32], [-0.02, -0.35], [0.2, -0.31], [0.4, -0.16], [0.46, 0.04], [0.42, 0.22], [0.24, 0.35], [0, 0.38], [-0.24, 0.35], [-0.4, 0.2]].map(([x, y]) => [A[0] + x * w, A[1] + y * w]);
+  const X = (q) => lerp(a[0], b[0], q), top = (q) => lerp(a[1], b[1], q) + k * (0.03 + (0.2 + 0.1 * sink) * Math.sin(PI * clamp(q))), h = k * (1.04 + 0.06 * sink), wv = (i) => 0.02 * k * Math.sin(t * 2.3 + i);
+  const H2 = [[X(-0.1), a[1] + h * 0.52], [X(-0.03), a[1] - 0.05 * k], [X(0.2), top(0.24)], [X(0.5), top(0.5)], [X(0.8), top(0.76)], [X(1.03), b[1] - 0.05 * k], [X(1.1), b[1] + h * 0.5], [X(1.04) + wv(1), b[1] + h * 0.93], [X(0.78) + wv(2), b[1] + h * 1.05], [X(0.5) + wv(3), a[1] + h * 0.97], [X(0.2) + wv(4), a[1] + h * 1.06], [X(-0.05) + wv(5), a[1] + h * 0.92]];
+  const P = G.map((q, i) => [lerp(q[0], H2[i][0], v), lerp(q[1], H2[i][1], v)]), c = [lerp(A[0], X(0.5), v), lerp(A[1], a[1] + 0.55 * h, v)], inn = P.map(([x, y]) => [c[0] + (x - c[0]) * 0.86, c[1] + (y - c[1]) * 0.86]), lo = [7, 8, 9, 10, 11].map((i) => [lerp(c[0], P[i][0], 0.93), lerp(c[1], P[i][1], 0.93)]);
+  const st = sample(lo, 6).filter((_, i) => i % 2).map(([x, y]) => `M${YD.r1(x - 6)} ${YD.r1(y - 6)}l12 12m0 -12l-12 12`).join(""), on = ([x, y]) => [A[0] + x * w, A[1] + y * w];
+  let ins = YD.F(path(inn), mix(M.blankD, M.gownD, 0.4), 0.95 * v) + YD.F(path([[X(0.24), top(0.24) + 6], [X(0.5), top(0.5)], [X(0.76), top(0.76) + 6], [X(0.7), a[1] + h * 0.6], [X(0.5), a[1] + h * 0.74], [X(0.3), a[1] + h * 0.6]]), mix(M.blankD, E.ink, 0.42), 0.6 * v);
+  for (const [q0, q1, w0] of [[0.02, 0.16, 16], [0.06, 0.4, 13], [0.94, 0.62, 13], [0.98, 0.86, 16], [0.5, 0.52, 9]]) ins += YD.taper([[X(q0), top(q0) + 10], [X(lerp(q0, q1, 0.6)), a[1] + h * 0.45], [X(q1), a[1] + h * 0.92]], w0, mix(M.blankD, E.ink, 0.3), 0.75 * v);
+  ins += YD.F(path([[0.34, -0.3], [0.5, 0], [0.4, 0.4], [-0.1, 0.42], [0.2, 0.2], [0.28, -0.04]].map(on)), M.blankD, 1 - v) + YD.taper([[-0.3, -0.24], [-0.02, -0.1], [0.08, 0.14], [-0.04, 0.34]].map(on), 12, E.ink, 0.85 * clamp(1 - 2.5 * v)) + YD.taper([[0.36, -0.18], [0.16, -0.04], [0.06, 0.12]].map(on), 9, E.ink, 0.7 * clamp(1 - 2.5 * v));
+  return YD.form(P, M.blank, ins + `<path d="${st}" stroke="${E.stitch}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="${(0.2 + 0.7 * v).toFixed(2)}"/>`, 8);
+}
 // ---------------------------------------------------------------- ROOF (8)
 export function roof(st = {}) {
   const t = st.t ?? 0, Y = YD.yard("ROOF", t, { gust: 0, ...st.yard }), { head, ...o0 } = st.owl ?? {}, o = owlCoat({ ...V.ROOF.heads.owl, pose: "roof", edgeY: V.ROOF.edge.y, t, wind: 0.8, ...o0, bumpL: { breath: babyBreath(t), ...o0.bumpL } }, { cry: 1, ...head }), L = luzIn("ROOF", { pose: "backUp", ...st.luz }, t);
@@ -101,6 +114,15 @@ export function roof(st = {}) {
 export function fly(view, st = {}) {      // between(o) = between her back and front; after(o) = over her
   const t = st.t ?? 0, Y = YD.yard(view, t, { gust: 0, ...st.yard }), h = V[view].heads.owl, { head, dx = 0, dy = 0, ...r } = st.owl ?? {}, o = flight(view, { ...h, t, ...r, x: h.x + dx, y: h.y + dy }, head);
   return cam(st, Y.back + o.back + (st.between ? st.between(o) : "") + o.front + (st.after ? st.after(o) : "") + Y.front + Y.light);
+}
+// 10c: the falling bundle, wrapped as if a child were in it; s = half its length, a loose corner flies above it
+function bundle(x, y, s, rot, t) {
+  const c = Math.cos(rot * PI / 180), q = Math.sin(rot * PI / 180), T = (P) => P.map(([a, b]) => [x + (a * c - b * q) * s, y + (a * q + b * c) * s]), w = 0.12 * Math.sin(t * 17), w2 = 0.1 * Math.sin(t * 17 - 1.2), dk = mix(M.blankD, E.ink, 0.35), lw = Math.max(4, s * 0.045);
+  const corner = YD.form(T([[0.3, 0.1], [0.42, -0.35], [0.6 + w2 * 0.5, -0.85], [0.92 + w, -1.35], [1.14 + w, -1.05], [1.02 + w2, -0.62], [0.72, -0.12], [0.44, 0.3]]), M.blankD, YD.F(path(T([[0.34, 0.1], [0.5, -0.4], [0.74 + w2, -0.95], [0.86 + w2, -0.8], [0.7, -0.3], [0.44, 0.2]])), M.blank, 0.8), lw);
+  const O = [[0, -1], [0.3, -0.92], [0.5, -0.62], [0.5, -0.2], [0.45, 0.3], [0.3, 0.76], [0.06, 1], [-0.2, 0.86], [-0.42, 0.4], [-0.53, -0.1], [-0.52, -0.6], [-0.32, -0.92]];
+  const ins = YD.F(path(T([[0.5, -0.9], [0.24, -0.1], [0.2, 0.4], [-0.1, 0.8], [0, 1.1], [0.7, 0.8], [0.7, -0.5]])), M.blankD, 0.95) + YD.F(path(T([[0, -0.84], [0.24, -0.7], [0.3, -0.42], [0.06, -0.2], [-0.24, -0.32], [-0.32, -0.6], [-0.2, -0.8]])), dk) + YD.F(path(T([[0.02, -0.72], [0.17, -0.6], [0.19, -0.42], [0.02, -0.3], [-0.18, -0.4], [-0.2, -0.62]])), E.ink, 0.8)
+    + [[[0.34, -0.42], [0.05, -0.08], [-0.34, 0.1], [-0.52, 0.12]], [[-0.36, -0.3], [0, 0.06], [0.28, 0.4], [0.36, 0.6]], [[-0.44, 0.3], [-0.1, 0.42], [0.1, 0.7]]].map((L, i) => YD.taper(T(L), lw * (1.1 - i * 0.15), E.ink, 0.85)).join("");
+  return corner + YD.form(T(O), M.blank, ins, lw * 1.3);
 }
 // ================================================================= the shots
 export function draw(shot, t, x) { return SHOT[shot](t, x); }
@@ -123,51 +145,51 @@ const SHOT = {
       over: strayFeathers(t, { at: at + 0.03, n: 5, from: [520, g - 330], power: 1500, size: 150, seed: 41, wind: 0.5, fall: 420 }) + strayFeathers(t, { at: off + 0.06, n: 8, from: [600, g - 60], power: 2100, size: 180, seed: 23, wind: 0.4, fall: 520 }) }); },
   // "Four": one slow heavy beat over the moon, then the rope that isn't there
   "10a": (t, x) => { const j = x.cues.knots[0][0] + 0.12, h = lin(t, j, 0.4), hit = t >= j ? Math.exp(-(t - j) * 3.2) : 0, D = x.t1 - x.t0, q = t - x.t0;
-    return fly("FLY1", { t, shake: knock(t, j, 7, 0.3), cam: { z: 1.0 + 0.05 * q / D, at: [540, 760] }, yard: { gust: 0.2 + 0.4 * hit },
-      owl: { ...flap(q + 0.25, 0.62), dx: lerp(46, -34, q / D), dy: lerp(-26, 10, eio(q / D)), k: V.FLY1.heads.owl.k * 1.12, jerk: h, lean: lerp(0.25, -0.2, q / D), wind: 0.9, head: { smile: 0.8 * (1 - mv(t, j, 0.1)), cry: 0.85 * mv(t, j, 0.09) * (1 - 0.75 * mv(t, j + 0.42, 0.3)), look: [0, 0.9 * mv(t, j + 0.05, 0.1)], pitch: 14 * mv(t, j + 0.3, 0.14) } } }); },
+    return fly("FLY1", { t, shake: knock(t, j, 7, 0.3), cam: { z: 1.02 + 0.09 * eio(q / D), at: [540, 800] }, yard: { gust: 0.2 + 0.4 * hit },
+      owl: { drop: 170, ...flap(q + 0.25, 0.55), dx: lerp(46, -34, q / D), dy: lerp(-26, 10, eio(q / D)), jerk: h, lean: lerp(0.25, -0.2, q / D), wind: 0.9, head: { smile: 0.8 * (1 - mv(t, j, 0.1)), cry: 0.85 * mv(t, j, 0.09) * (1 - 0.75 * mv(t, j + 0.42, 0.3)), look: [0, 0.9 * mv(t, j + 0.05, 0.1)], pitch: 14 * mv(t, j + 0.3, 0.14) } } }); },
   // "seven": low, straight at us, through the line
   "10b": (t, x) => { const j = x.cues.knots[1][0] + 0.12, D = x.t1 - x.t0, q = t - x.t0, tr = j + 0.06, hit = t >= j ? Math.exp(-(t - j) * 3) : 0, g = (q / D) ** 1.5;
     return fly("FLY2", { t, shake: add2(knock(t, j, 8, 0.3), knock(t, tr + 0.12, 10, 0.35)), cam: { z: 1.02 + 0.05 * g, at: [560, 900] }, yard: { gust: 0.3 + 0.7 * mv(t, j, 0.2), sheetTear: lin(t, tr, 0.5) },
       owl: { ...flap(q + 0.1, 1.05), k: V.FLY2.heads.owl.k * lerp(0.74, 1.16, g), dy: lerp(-120, 20, g), jerk: lin(t, j, 0.4), sheet: lin(t, tr + 0.14, 0.17), wind: 1, head: { smile: 1 - 0.6 * mv(t, j, 0.1) * (1 - mv(t, j + 0.5, 0.25)), cry: 0.6 * mv(t, j, 0.08) * (1 - mv(t, j + 0.35, 0.25)), pitch: 8 * mv(t, j + 0.25, 0.15) } } }); },
   // "eleven": the wings tear open, a white bundle falls to us, Luz throws herself under it
   "10c": (t, x) => { const j = x.cues.knots[2][0] + 0.12, b0 = x.cues.bundle - 0.1, q = t - x.t0, hit = t >= j ? Math.exp(-(t - j) * 2.6) : 0, u = clamp((t - b0) / (x.t1 - b0)), f = u ** 1.7, run0 = b0 - 0.1, k0 = V.FLY3.heads.luz.k;
-    const bun = (o) => { if (t < b0) return ""; const p = o.at.spill, X = lerp(p[0], 455, eio(u) * 0.9 + 0.1 * u), Yy = lerp(p[1], 1235, f); return PR.blanket({ mode: "bundle", x: X, y: Yy, w: lerp(80, 250, f), rot: -30 + 300 * u, u: 0.5 + 0.5 * Math.sin(u * 14), t }).svg; }, LX = (p) => keys(p, [[run0, 200], [x.t1 - 0.4, 20], [x.t1, 0]]), LY = (p) => keys(p, [[run0, 560], [run0 + 0.35, 200], [x.t1 - 0.4, 60], [x.t1, -10]]);
+    const bun = (o) => { if (t < b0) return ""; const p = o.at.spill, X = lerp(p[0], 455, eio(u) * 0.9 + 0.1 * u), Yy = lerp(p[1], 1235, f); return bundle(X, Yy, lerp(66, 168, f), -64 + 96 * eio(u) + 12 * Math.sin(u * 11), t); }, LX = (p) => keys(p, [[run0, 200], [x.t1 - 0.4, 20], [x.t1, 0]]), LY = (p) => keys(p, [[run0, 560], [run0 + 0.35, 200], [x.t1 - 0.4, 60], [x.t1, -10]]);
     return fly("FLY3", { t, shake: add2(knock(t, j, 8, 0.3), knock(t, b0 - 0.1, 7, 0.3)), cam: { z: 1.0 + 0.05 * q / (x.t1 - x.t0), at: [540, 700] }, yard: { gust: 0.35 + 0.5 * hit },
       owl: { ...flap(q, t < j ? 2.2 : 2.2), k: V.FLY3.heads.owl.k * 1.1, dy: lerp(-20, 0, mv(t, x.t0, 0.3)), jerk: lin(t, j, 0.4), spill: lin(t, b0 - 0.14, 0.27), wind: 1, head: { cry: keys(t, [[x.t0, 0.35], [j, 0.4], [j + 0.08, 1], [b0 + 0.3, 0.9], [x.t1, 0.55]]), look: [-0.2, 0.9] } },
       between: (o) => (u < 0.14 ? bun(o) : ""), after: (o) => { const c = u >= 0.14 ? bun(o) : ""; if (t < run0) return c; const L = luzIn("FLY3", { pose: "runCatch", st: (p) => ({ x: V.FLY3.heads.luz.x + LX(p), y: V.FLY3.heads.luz.y + LY(p), k: k0 * 1.12, phase: (p - run0) * 3.4, u: mv(p, x.t1 - 0.42, 0.36) }), head: () => ({ expr: "shout" }) }, t); return L.back + L.front + L.hands + c; } }); },
   // she has it. She has nothing
-  "10d": (t, x) => { const a = x.t0, k = V.CATCH.heads.luz.k, open = (p) => mv(p, a + 0.92, 0.5), sad = (p) => mv(p, a + 1.38, 0.22), sink = (p) => mv(p, a + 1.45, 0.75), sh = mv(t, a + 1.78, 0.42), C = V.CATCH.heads.luz;
-    const st = (p) => { const s = 1 - (1 - lin(p, a, 0.35)) ** 2.2, o = open(p), sk = sink(p), X = C.x + lerp(330, 0, s) * 1, L = [X + lerp(0.18, -0.62, o) * k, C.y + lerp(1.62, 1.72 + 0.16 * sk, o) * k], R = [X + lerp(-0.16, 0.6, o) * k, C.y + lerp(1.36, 1.7 + 0.18 * sk, o) * k];
-      return { x: X, slide: s, arms: { from: "bundle", to: "blanket", u: o }, ...(o > 0 ? { armL: { px: L }, armR: { px: R } } : {}), leanAdd: -2 * mv(p, a + 0.5, 0.25) + 2 * sk + 2 * open(p), breath: 1 + 0.8 * mv(p, a + 0.35, 0.2) * (1 - o), drop: 0.05 * sk }; };
+  "10d": (t, x) => { const a = x.t0, k = V.CATCH.heads.luz.k, open = (p) => mv(p, a + 0.92, 0.5), sad = (p) => mv(p, a + 1.38, 0.22), sink = (p) => mv(p, a + 1.45, 0.75), sh = lin(t, a + 1.8, 0.4), C = V.CATCH.heads.luz;
+    const st = (p) => { const s = 1 - (1 - lin(p, a, 0.35)) ** 2.2, o = open(p), sk = sink(p), X = C.x + lerp(680, 0, s), L = [X + lerp(0.18, -0.6, o) * k, C.y + lerp(1.62, 1.3 + 0.2 * sk, o) * k], R = [X + lerp(-0.16, 0.6, o) * k, C.y + lerp(1.36, 1.27 + 0.24 * sk, o) * k];
+      return { x: X, slide: s, arms: { from: "bundle", to: "blanket", u: o }, ...(o > 0 ? { armL: { px: L, aim: lerp(4, -30, o) }, armR: { px: R, aim: lerp(184, 210, o) } } : {}), leanAdd: -2 * mv(p, a + 0.5, 0.25) + 2 * sk + 2 * open(p), breath: 1 + 0.8 * mv(p, a + 0.35, 0.2) * (1 - o), drop: 0.05 * sk }; };
     return kneel({ t, shake: knock(t, a + 0.27, 5, 0.25), cam: { z: 1.0 + 0.06 * eio((t - a) / 2.2), at: [540, 860] }, yard: { gust: 0.3 * (1 - mv(t, a + 0.3, 0.5)) + 0.7 * mv(t, a + 1.75, 0.45) },
       luz: { st, head: (p) => ({ expr: sad(p) > 0 ? { from: "hope", to: "empty", u: sad(p) } : { from: "brave", to: "hope", u: mv(p, a + 0.3, 0.25) }, pitch: keys(p, [[a, 4], [a + 0.35, 14], [a + 1.4, 16], [a + 1.85, 9], [a + 2.2, 2]]), yaw: keys(p, [[a, -14], [a + 0.4, 3], [a + 1.4, -2]]) + drift(p, 1.5), roll: keys(p, [[a + 0.4, 0], [a + 0.75, 5], [a + 1.35, 3], [a + 1.7, -3]]), look: keys(p, [[a, [0, 0.8]], [a + 1.72, [0, 0.8]], [a + 1.84, [0.1, -0.7]]]), blink: Math.max(p > a + 1.2 ? 0 : 0, Math.exp(-(((p - a - 0.72) / 0.05) ** 2)), Math.exp(-(((p - a - 1.66) / 0.045) ** 2))) }) },
       under: dustRing(560, 1690, lin(t, a + 0.12, 0.8), 520, 0.8),
-      cloth: (L) => { const o = open(t), w = lerp(0.98, 0.86, o) * k, A = L.at.arms, mid = [(L.at.handL[0] + L.at.handR[0]) / 2, (L.at.handL[1] + L.at.handR[1]) / 2 + 0.1 * w]; return PR.blanket({ mode: "open", u: o, x: lerp(A[0], mid[0], o), y: lerp(A[1], mid[1], o), w, t }).svg; },
+      cloth: (L) => emptyCloth(L, k, open(t), t, sink(t)),
       over: () => (sh > 0 ? herShadow(sh) : "") }); },
   // twelve: she comes down like a coat that falls. Nobody breathes
   "11": (t, x) => { const a = x.t0, land = a + 7 * fr, C = x.cues, F0 = x.LINE.L10.voEnd, turn = back(t, F0 - 0.06, 0.16, 0.06);
-    return front({ t, cam: { z: lerp(1.0, 1.06, eio((t - a) / (x.t1 - a))), at: [570, 900] }, yard: { gust: 0.9 * mv(t, a, 0.15) * (1 - mv(t, land + 0.15, 0.9)) + 0.05 },
+    return front({ t, cam: { z: lerp(1.0, 1.035, eio((t - a) / (x.t1 - a))), at: [570, 1250] }, yard: { gust: 0.9 * mv(t, a, 0.15) * (1 - mv(t, land + 0.15, 0.9)) + 0.05 },
       owl: { fall: lin(t, a, 7 * fr), settle: lin(t, land, 10 * fr), bumpL: { stir: lin(t, C.stare + 0.05, 0.95) }, bumpR: { stir: lin(t, C.stare + 0.4, 0.85) }, head: headF11(t, x, turn) },
       mid: () => dustRing(570, 1580, lin(t, land - 0.02, 0.9), 560, 0.85),
       gma: { st: () => ({ pull: keys(t, [[a, 0.5], [land, 1], [land + 0.5, 0.75], [C.stare, 0.6]]), shake: 0.5 * Math.exp(-Math.max(0, t - land) * 1.6) + 0.12, swing: -0.8 * Math.exp(-Math.max(0, t - land) * 2) * Math.cos((t - land) * 9) }), head: (p) => ({ expr: "strain", talk: x.talk("L10", p), pitch: -12 - 3 * x.talk("L10", p) }) },
       luz: { st: (p) => ({ leanAdd: 6 * back(p, land + 0.02, 0.35, 0.1) * (1 - mv(p, land + 0.6, 0.8)), sway: 1.2 * Math.exp(-Math.max(0, p - land) * 1.5) }), head: (p) => ({ yaw: 180 - 14 * mv(p, F0 - 1.0, 0.2) * (1 - mv(p, F0 + 0.02, 0.2)) + drift(p, 2), pitch: -9 }), blanket: { dir: 0.25 + 0.9 * Math.exp(-Math.max(0, t - land) * 2.2) } },
-      over: () => strayFeathers(t, { at: land - 0.1, n: 9, box: [120, 60, 1000, 700], size: 95, fall: 210, seed: 12, wind: 0.2 }) }); },
+      over: () => strayFeathers(t, { at: land - 0.1, n: 5, box: [70, 60, 300, 620], size: 120, fall: 210, seed: 12, wind: 0.1 }) + strayFeathers(t, { at: land - 0.05, n: 5, box: [850, 40, 1040, 560], size: 120, fall: 190, seed: 31, wind: -0.1 }) }); },
   // the choice: his (screen left), yours (screen right)
-  "12a": (t, x) => { const C = x.cues, sn = back(t, x.word("L11", 4) - 0.14, 0.15, 0.06), swell = (at) => 0.3 * back(t, at - 0.02, 0.3, 0.25) * (1 - 0.55 * mv(t, at + 0.45, 0.5)), sm = mv(t, C.yours + 0.1, 0.25), step = mv(t, C.his + 0.35, 0.55), talk = x.talk("L11", t);
-    return front({ t, cam: { z: lerp(1.06, 1.12, eio((t - x.t0) / (x.t1 - x.t0))), at: [570, 900] }, yard: { gust: 0.05 },
+  "12a": (t, x) => { const C = x.cues, sn = back(t, x.word("L11", 4) - 0.14, 0.15, 0.06), swell = (at) => 0.3 * back(t, at - 0.02, 0.3, 0.25) * (1 - 0.55 * mv(t, at + 0.45, 0.5)), sm = mv(t, C.yours - 0.06, 0.22), step = mv(t, C.his + 0.35, 0.55), talk = x.talk("L11", t);
+    return front({ t, cam: { z: lerp(1.035, 1.075, eio((t - x.t0) / (x.t1 - x.t0))), at: [570, 1250] }, yard: { gust: 0.05 },
       owl: { bumpL: { size: 1 + swell(C.his), stir: lin(t, C.his - 0.05, 0.9) }, bumpR: { size: 1 + swell(C.yours), stir: lin(t, C.yours - 0.05, 0.9) }, head: { ...HEAD_AT.gma, smile: lerp(0.12, 1, sm), talk: 0.7 * talk, yaw: lerp(HEAD_AT.gma.yaw, 0, sn), pitch: lerp(HEAD_AT.gma.pitch, 15, sn), look: [lerp(HEAD_AT.gma.look[0], 0, sn), 0.9], tip: lerp(HEAD_AT.gma.tip, 0, sn) + 10 * back(t, C.yours - 0.02, 0.15, 0.1) } },
       gma: { st: () => ({ pull: 0.6 + 0.2 * mv(t, C.yours, 0.2), shake: 0.12 + 0.2 * mv(t, C.yours, 0.2) }), head: (p) => ({ expr: { from: "strain", to: "afraid", u: mv(p, C.yours, 0.3) }, pitch: -12, yaw: 78 }) },
       luz: { st: (p) => ({ step: mv(p, C.his + 0.35, 0.55) }), head: (p) => ({ yaw: keys(p, [[x.t0, 180], [C.his - 0.05, 180], [C.his + 0.22, 205], [C.yours - 0.03, 200], [C.yours + 0.2, 153]]) + drift(p, 1.5), pitch: -7 }), blanket: { dir: 0.25 + 0.5 * step * (1 - step) * 4 } } }); },
   // the cord hums toward her; Grandma is afraid for the first time
   "12b": (t, x) => { const both = x.word("L12", 8), tug = back(t, both - 1.05, 0.22, 0.2), slip = mv(t, both, 0.13), hum = 0.55 + 0.35 * mv(t, both - 1.05, 0.1), q = t - x.t0;
-    return knot({ t, shake: knock(t, both, 5, 0.25), cam: { z: 1.02 + 0.06 * eio(q / (x.t1 - x.t0)), at: [600, 1000] }, yard: { gust: 0.25 + 0.2 * tug },
-      gma: { st: () => ({ x: V.KNOT.heads.gma.x - 50 + 46 * tug + 20 * slip, to: [1240, 1130 + 5 * Math.sin(t * 60)], shake: hum + 0.35 * Math.exp(-Math.max(0, t - both) * 6) * (t > both ? 1 : 0), slip, lean: -5 + 4.5 * tug + 4 * slip + drift(t, 0.6, 1, 0.5), twist: 0.3 + 0.3 * tug, swing: -0.8 * Math.exp(-Math.max(0, t - both + 1.05) * 3) * tug }),
+    return knot({ t, shake: knock(t, both, 5, 0.25), cam: { z: 1.02 + 0.06 * eio(q / (x.t1 - x.t0)), at: [600, 1000] }, yard: { gust: 0.25 + 0.2 * tug }, wing: 250,
+      gma: { st: () => ({ x: V.KNOT.heads.gma.x - 90 + 74 * tug + 26 * slip, to: [1240, 1130 + 5 * Math.sin(t * 60)], shake: hum + 0.35 * Math.exp(-Math.max(0, t - both) * 6) * (t > both ? 1 : 0), slip, lean: -5 + 4.5 * tug + 4 * slip + drift(t, 0.6, 1, 0.5), twist: 0.3 + 0.3 * tug, swing: -0.8 * Math.exp(-Math.max(0, t - both + 1.05) * 3) * tug }),
         head: (p) => ({ expr: "afraid", talk: x.talk("L12", p), yaw: keys(p, [[x.t0, 40], [x.t0 + 1.0, 36], [x.t0 + 1.25, 8], [both - 0.9, 6], [both - 0.7, 34], [both, 30], [both + 0.16, 14]]) + drift(p, 1.5), pitch: keys(p, [[x.t0, -5], [both, -3], [both + 0.16, 13]]), roll: drift(p, 1.5, 3), look: keys(p, [[x.t0, [0.9, -0.3]], [x.t0 + 0.95, [0.9, -0.3]], [x.t0 + 1.07, [0, 0.1]], [both - 1.05, [0, 0.1]], [both - 0.95, [0.9, -0.2]], [both, [0.9, -0.2]], [both + 0.08, [0.1, 1]]]), blink: p > both - 1.1 ? 0 : blinkAt(p, 8) }) } }); },
   // which wing? Both alike. One of them breathes
-  "12c": (t, x) => front({ t, cam: { z: 1.5 + 0.03 * (t - x.t0) / 1.3, at: [570, 1240] }, yard: { gust: 0 }, owl: { bumpL: { size: 1.12 }, bumpR: { size: 1.12 }, head: { yaw: 0, pitch: 15, look: [0, 0.9], smile: 1, tip: 10 } }, gma: null, luz: { st: () => ({ step: 1 }), head: (p) => ({ pitch: -4, yaw: 180 + keys(p, [[x.t0 + 0.2, -16], [x.t0 + 0.55, 16], [x.t0 + 0.95, 16], [x.t0 + 1.2, -10]]) }) } }),
+  "12c": (t, x) => front({ t, cam: { z: 1.3 + 0.03 * (t - x.t0) / 1.3, at: [568, 1230] }, yard: { gust: 0 }, owl: { bumpL: { size: 1.12 }, bumpR: { size: 1.12 }, head: { yaw: 0, pitch: 15, look: [0, 0.9], smile: 1, tip: 10 } }, gma: null, luz: { st: () => ({ step: 1 }), head: (p) => ({ pitch: -4, yaw: 180 + keys(p, [[x.t0 + 0.2, -16], [x.t0 + 0.55, 16], [x.t0 + 0.95, 16], [x.t0 + 1.2, -10]]) }) } }),
 };
 // 11's last head = 12a's first
 const HEAD_AT = { gma: { yaw: -30, pitch: 13, look: [-0.75, 0.75], tip: 0, smile: 0.12 } };
 const headF11 = (t, x, u) => ({ yaw: -30 * u, pitch: lerp(4, 13, u), look: [-0.75 * u, lerp(0.35, 0.75, u)], smile: lerp(0, 0.12, u) });
 // her shadow slides over the yard from above: the next picture is her
-function herShadow(u) { const y = lerp(-1250, 0, u), w = lerp(1.25, 1, u), P = [[540, 1010], [470, 900], [300, 760], [120, 730], [-140, 900], [-220, 560], [-160, 100], [540, -300], [1240, 100], [1300, 560], [1220, 900], [960, 730], [780, 760], [610, 900]].map(([a, b]) => [540 + (a - 540) * w, b + y]); return `<path d="${path(P)}" fill="${mix(M.night, E.ink, 0.35)}" opacity="${(0.5 * u).toFixed(2)}" style="mix-blend-mode:multiply"/>`; }
+function herShadow(u) { const y = lerp(-900, 60, eio(u)), w = lerp(1.25, 1, u), P = [[540, 1010], [470, 900], [300, 760], [120, 730], [-140, 900], [-220, 560], [-160, 100], [540, -300], [1240, 100], [1300, 560], [1220, 900], [960, 730], [780, 760], [610, 900]].map(([a, b]) => [540 + (a - 540) * w, b + y]); return `<path d="${path(P)}" fill="${mix(M.night, E.ink, 0.35)}" opacity="${(0.5 * u).toFixed(2)}" style="mix-blend-mode:multiply"/>`; }
