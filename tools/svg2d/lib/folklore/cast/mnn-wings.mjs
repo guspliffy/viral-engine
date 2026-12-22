@@ -25,8 +25,8 @@ const F = (d, c, x = "") => `<path d="${d}" fill="${c}"${x}/>`, S = (d, w, c = E
 // ---------- the five bones: lengths (hh) and angles (deg, side 1, 90 = down), bone 1 = the leading one, 5 = next to the body
 const LEN = [[1.15, 1.0, 1.15], [1.1, 1.15, 1.15], [1.05, 1.05, 1.0], [0.95, 0.85, 0.8], [0.8, 0.7, 0.6]];
 const FAN = {
-  spread: [[13, 42, 66], [40, 57, 84], [64, 74, 97], [84, 90, 106], [104, 103, 118]],
-  side: [[22, 58, 84], [48, 70, 100], [70, 82, 106], [87, 95, 112], [104, 106, 118]],
+  spread: [[6, 36, 62], [32, 53, 82], [58, 73, 98], [84, 92, 110], [109, 108, 122]],
+  side: [[12, 48, 78], [38, 62, 94], [62, 77, 104], [84, 93, 112], [106, 107, 120]],
   hang: [[62, 78, 102], [73, 88, 106], [82, 95, 110], [93, 99, 112], [108, 112, 118]],
   fold: [[66, 88, 104], [72, 91, 105], [80, 93, 106], [88, 95, 106], [96, 98, 106]],
 };
@@ -77,7 +77,7 @@ function sheet(B, trail, o) {
       const V = VEIN[(i + seed) % 2]; V.forEach((L, j) => { const q = path(L.map(([u, v]) => P(i, u, v)), false); if (j === 0) ve += q; else vt += q; });
       fold += path([[.03, .1], [.1, .34], [.05, .62], [.09, .8], [.0, .84], [0, .1]].map(([u, v]) => P(i, u, v)));      // the shadow each bone throws
     }
-    s += F(lt, c.light, ` opacity="${f1(.35 + .5 * light)}"`) + F(dk, c.dark) + F(fold, mix(c.dark, E.ink, .35), ' opacity=".55"');
+    s += F(lt, c.light, ` opacity="${f1(.35 + .5 * light)}"`) + F(dk, c.dark, ' opacity=".8"') + F(fold, mix(c.dark, E.ink, .35), ' opacity=".55"');
     if (light > .04 && !o.far) s += S(ve, .022 * k * bw, mix(c.dark, c.vein, light)) + S(vt, .0125 * k * bw, mix(c.dark, c.vein, light * .85));
     if (burn > .001) s += S(d, .16 * k, "#120a14", ' opacity=".9"') + S(d, .055 * k, mix("#1a0d16", E.emberD, glow));
     s += `</g>`;
@@ -85,7 +85,7 @@ function sheet(B, trail, o) {
   // bones, tips first gone
   const be = 1 - sm(.62, 1, burn);
   if (be > .03) for (let i = N - 1; i >= 0; i--) {
-    const n = Math.max(2, Math.round(12 * be)), C = B[i].slice(0, n + 1), f = 12 / n, w0 = [.046, .046, .04, .034, .03][i] * k * bw;
+    const n = Math.max(2, Math.round(12 * be)), C = B[i].slice(0, n + 1), f = 12 / n, w0 = [.046, .036, .029, .024, .02][i] * k * bw;
     const bw2 = (u) => { const v = u / f, j = Math.exp(-(((v - .335) / .035) ** 2)) * .42 + Math.exp(-(((v - .665) / .03) ** 2)) * .34; return w0 * (lerp(.92, .2, v) * (1 + j)); };
     const q = tubePts(C, bw2), hi = tubePts(C, (u) => bw2(u) * .42).map((p, j) => p), ch = burn > .001 ? mix(c.bone, "#2a1822", sm(.1, .5, burn)) : c.bone, m = C.length;
     s += `<path d="${path(q)}" fill="${ch}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" paint-order="stroke"/>` + F(path([...q.slice(0, m), ...C.slice().reverse().filter((_, j) => j % 2 === 0)]), burn > .001 ? mix(c.boneS, "#140a12", sm(.1, .5, burn)) : c.boneS);
