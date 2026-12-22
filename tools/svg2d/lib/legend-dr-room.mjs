@@ -374,7 +374,7 @@ function slab(V, st, t, seed) {
   for (let i = 0; i < 5; i++) { const a = x0 + F[i] * w, b = x0 + F[i + 1] * w; [y0 + 40, y1 - 40].forEach((ny, k) => { g += rivet(a + 20 + (k % 2) * 6, ny, 5, seed + 900 + i * 3 + k) + rivet(b - 20, ny + 3, 5, seed + 950 + i * 3 + k); }); }
   // the ragged gap between planks 3 and 4: cold light
   const gx = x0 + F[3] * w, gy0 = 655, gy1 = 985, ge = gapEff(st), L = [], R = [];
-  for (let j = 0; j <= 11; j++) { const u = j / 11, hw = (2.5 + 9 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.6)) * (0.75 + 0.6 * hash(seed + j * 3)); L.push([gx - hw + jt(seed + j * 5, 7), lerp(gy0, gy1, u) + jt(seed + j * 7, 7)]); R.push([gx + hw + jt(seed + j * 5 + 1, 7), lerp(gy0, gy1, u) + jt(seed + j * 7 + 2, 7)]); }
+  for (let j = 0; j <= 11; j++) { const u = j / 11, hw = (5.5 + 6 * hash(seed + j * 3)) * Math.pow(Math.min(1, 3.2 * u + 0.12, 3.2 * (1 - u) + 0.12), 0.7); L.push([gx - hw + jt(seed + j * 5, 7), lerp(gy0, gy1, u) + jt(seed + j * 7, 7)]); R.push([gx + hw + jt(seed + j * 5 + 1, 7), lerp(gy0, gy1, u) + jt(seed + j * 7 + 2, 7)]); }
   const gd = smoothPath([...L, ...R.reverse()], true, 0);
   R.reverse();
   g += `<path d="${gd}" fill="${E.ink}" opacity="0.9"/>`;
@@ -497,7 +497,7 @@ function world(V, t, st, o = {}) {
   let over = PR.lampLight(200, 562, 640 * (o.R ? o.R / 560 : 1), lev, t) + `<g style="mix-blend-mode:screen">${motes(200, 600, 330 * Math.min(1, lev + 0.2), t, lev, 11)}</g>`;
   if (!o.split) {
     const D = DOOR, ge = gapEff(st), cc = COLD(), ca = Math.cos(st.door * 70 * rad), gx = D.x1 - (D.x1 - D.x0) * ca * (1 - 0.674) + sx;
-    over += `<g style="mix-blend-mode:screen">` + lightBlobs(gx, 820, [150, 100, 62, 30], cc, [0.04 * ge, 0.06 * ge, 0.09 * ge, 0.13 * ge], 61, 2.3)
+    over += `<g style="mix-blend-mode:screen">` + lightBlobs(gx, 820, [100, 66, 38, 16], cc, [0.025 * ge, 0.04 * ge, 0.06 * ge, 0.1 * ge], 61, 3.6)
       + `<rect x="${D.x0 + 2}" y="${D.y1 + 2}" width="${D.x1 - D.x0 - 4}" height="7" fill="${cc}" opacity="${f(0.3 + 0.6 * ge)}"/><rect x="${D.x0 + 20}" y="${D.y1 + 4}" width="${D.x1 - D.x0 - 40}" height="3" fill="${E.white}" opacity="${f(0.25 + 0.5 * ge)}"/>`
       + `<path d="M${D.x0 + 10},${fY} L${D.x1 - 10},${fY} L${D.x1 + 190},${fY + 300} L${D.x0 - 190},${fY + 300}Z" fill="${cc}" opacity="${f(0.03 + 0.1 * ge + 0.1 * st.door)}"/><path d="M${D.x0 + 60},${fY} L${D.x1 - 60},${fY} L${D.x1 + 90},${fY + 200} L${D.x0 - 90},${fY + 200}Z" fill="${cc}" opacity="${f(0.03 + 0.08 * ge + 0.08 * st.door)}"/>`
       + (st.water > 0.01 ? `<path d="M${D.x0 + 120},${fY + 50} q${f(100)},${f(-18)} ${f(190)},0 M${D.x0 + 260},${fY + 90} q${f(120)},${f(-14)} ${f(200)},0" fill="none" stroke="${M.waterL}" stroke-width="3" stroke-linecap="round" opacity="${f(0.5 * st.water)}"/>` : "") + `</g>`;
@@ -535,9 +535,9 @@ function waterView(t, st) {
   for (let k = 0; k < 6; k++) { const off = (k - 2.5) * 46, pp = path.map((p, i) => [p[0] + off * (1 + i * 0.28), p[1] + i * 3]); back += `<path d="${smoothPath(pp, false, 0.5)}" fill="none" stroke="${M.waterL}" stroke-width="${f(3 + k % 2 * 2)}" stroke-linecap="round" opacity="${f((0.3 + 0.2 * hash(k)) * wa)}"/>`; }
   back += `<path d="M-60,${f(y0)} L1140,${f(y0)}" stroke="${E.ink}" stroke-width="7"/>`;
   const ge = gapEff(st), cc = COLD(), gy = f(c.ty + c.s * DOOR.y1);
-  let over = PR.lampLight(-120, 1250, 900, st.lamp, t) + `<g style="mix-blend-mode:screen">` + lightBlobs(620, +y0 + 10, [330, 230, 150, 80], cc, [0.03 * ge, 0.05 * ge, 0.08 * ge, 0.11 * ge], 62, 0.6)
+  let over = PR.lampLight(-120, 1250, 760, st.lamp, t) + `<g style="mix-blend-mode:screen">` + lightBlobs(620, +y0 + 10, [330, 230, 150, 80], cc, [0.03 * ge, 0.05 * ge, 0.08 * ge, 0.11 * ge], 62, 0.6)
     + `<rect x="${f(c.tx + c.s * (DOOR.x0 + 2))}" y="${f(+gy + 6)}" width="${f(c.s * (DOOR.x1 - DOOR.x0 - 4))}" height="12" fill="${cc}" opacity="${f(0.3 + 0.6 * ge)}"/><rect x="${f(c.tx + c.s * (DOOR.x0 + 20))}" y="${f(+gy + 10)}" width="${f(c.s * (DOOR.x1 - DOOR.x0 - 40))}" height="5" fill="${E.white}" opacity="${f(0.25 + 0.5 * ge)}"/>`
-    + `<path d="M${f(c.tx + c.s * DOOR.x0 + 60)},${y0} L${f(c.tx + c.s * DOOR.x1 - 60)},${y0} L${f(c.tx + c.s * DOOR.x1 + 120)},${f(+y0 + 700)} L${f(c.tx + c.s * DOOR.x0 - 120)},${f(+y0 + 700)}Z" fill="${cc}" opacity="${f(0.03 + 0.09 * ge)}"/></g>`;
+    + `<path d="M${f(c.tx + c.s * DOOR.x0 + 60)},${y0} L${f(c.tx + c.s * DOOR.x1 - 60)},${y0} L${f(c.tx + c.s * DOOR.x1 + 380)},${f(+y0 + 1300)} L${f(c.tx + c.s * DOOR.x0 - 380)},${f(+y0 + 1300)}Z" fill="${cc}" opacity="${f(0.03 + 0.09 * ge)}"/></g>`;
   const wet = `<path d="${smoothPath(path, false, 0.5)}" fill="none" stroke="${M.waterL}" stroke-width="5" stroke-linecap="round" opacity="${f(0.25 * wa)}" style="mix-blend-mode:screen"/>`;
   // shade: dark corners, the pool is at the left
   back += shade([-60, -60, 1140, 1980], -100, 1250, 760 * (0.5 + 0.5 * Math.min(1.1, st.lamp)), st.lamp, 150);

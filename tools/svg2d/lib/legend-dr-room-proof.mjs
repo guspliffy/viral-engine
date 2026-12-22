@@ -33,12 +33,12 @@ if (what === "sheet" || what === "all") {
   await shot(page, html, 4 * (cw + 3), 2 * (ch + 3), path.join(out, "room-views.jpg"));
 }
 if (what === "key" || what === "all") {
-  const svg = frame("SPLIT", 0.9, {}, false), key = `<img src="file://${path.resolve("storyboards/series/legend/dark-river/design/ref/key-I6.jpg")}" width="540" height="960" style="position:absolute;left:545px;top:0">`;
+  const svg = frame("SPLIT", 0.9, {}, false), key = `<img src="data:image/jpeg;base64,${fs.readFileSync(path.resolve("storyboards/series/legend/dark-river/design/ref/key-I6.jpg")).toString("base64")}" width="540" height="960" style="position:absolute;left:545px;top:0">`;
   await shot(page, cell(svg, 0, 0, 540, 960) + key, 1085, 960, path.join(out, "room-key.jpg"));
 }
 if (what === "strip" || what === "all") {
   let html = ""; const cw = 196, ch = 348;
-  for (let i = 0; i < 6; i++) { const t = i / 6, st = { bolt: 1 - Math.min(1, Math.max(0, (i - 1) / 3)), tremble: Math.min(1, i / 3), lamp: 1 - i * 0.1, door: i > 3 ? (i - 3) * 0.12 : 0 }; html += cell(frame("BOLT", t, st, false), i * (cw + 2), 0, cw, ch); }
+  for (let i = 0; i < 6; i++) { const t = i / 6, st = { bolt: 1 - i / 5, tremble: 0.9, lamp: 1 - i * 0.1, door: i > 3 ? (i - 3) * 0.15 : 0 }; html += cell(frame("BOLT", t, st, false), i * (cw + 2), 0, cw, ch); }
   await shot(page, html, 6 * (cw + 2), ch, path.join(out, "room-strip.jpg"));
 }
 if (what === "props" || what === "all") {
