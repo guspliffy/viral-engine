@@ -6,7 +6,7 @@
 //     k = px per hh of hers (ink, streaks and scales follow it; in a 3x close-up give 3x the k)    t s: wind in the loose feathers    wind 0..1.5 (1)
 //     flat = a colour: everything as one flat silhouette (shadow)    rim, rim2 = { side: -1 | 1 (screen), col, a }: a thin line along the outer feathers of that side (cyan E.moonRim, amber E.rim)
 //   A feather's root is (x, y); ang = where it points, deg on screen (0 right, 90 DOWN, 180 left). len, w (HALF width) px.
-//   KINDS  scale (small breast / hood feather; fleck = with a gold tip)  covert (gold tip, dark bar, one gold spot)  plain (the same without gold)  primary (long, frayed tip, gold blotches)  broken (snapped tip)  tuft (downy)
+//   KINDS  scale (small breast / hood feather; fleck = with a gold tip)  covert (gold tip, dark bar, one gold spot)  plain (the same without gold)  primary (long, frayed tip, gold blotches; long = the same, all dark)  broken (snapped tip)  tuft (downy)
 //   F.feather(kind, { x, y, ang, len, w, seed, tone -1 (dark) .. 1 (light), rim: 0 | 1 | 2, op })
 //   F.row(points, { kind | (q, i) => kind, n, len: px | (q) => px, w: half width as a share of the spacing (0.72), ang: deg | (q) => deg (default 90), from: "mid" | "left" | "right" (who lies on top: mid = the middle ones),
 //          tone, jit 1, stag 0 (share of len the roots are staggered by, so the tips don't line up; patch: .13), loose 0.25 (share that the wind lifts), lift 0..1 (feathers on end), rimA, rimB (the first / the last feather carries the rim), seed })
@@ -59,12 +59,12 @@ function drawFeather(kind, v, L, W, lw, C) {
   } else if (kind === "tuft") {
     O = [[0, 0, 1], [W * .7, L * .3], [W * .9, L * .72, 1], [W * .45, L * .66], [W * .3, L * .96, 1], [0, L * .74], [-W * .3, L, 1], [-W * .45, L * .64], [-W, L * .78, 1], [-W * .7, L * .28]];
     inner = ln([[0, L * .2], [0, L * .7]], thin, C.dn, .8) + ln([[W * .3, L * .4], [W * .55, L * .64]], thin * .8, C.dn, .6);
-  } else if (kind === "primary" || kind === "broken") {
+  } else if (kind === "primary" || kind === "broken" || kind === "long") {
     const br = kind === "broken", ta = j(1, .3);
     O = br ? [[0, 0, 1], [W * .8, L * .12], [W, L * .5], [W * .9, L * .74, 1], [W * .5, L * .68, 1], [W * .3, L * .82, 1], [-W * .1, L * .7, 1], [-W * .5, L * .8, 1], [-W * .95, L * .66, 1], [-W, L * .4], [-W * .75, L * .1]]
       : [[0, 0, 1], [W * .72, L * .1], [W, L * .45], [W * .96, L * .68], [W * .62, L * .85, 1], [W * .54, L * .82, 1], [W * (.1 + ta * .6), L, 1], [-W * .28, L * .87], [-W * .82, L * .7], [-W, L * .45], [-W * .7, L * .1]];
     const y0 = L * (.6 + j(3, .06)), g = (yy, h, a, b) => S(path([[W * a, yy, 1], [W * lerp(a, b, .5), yy - h * .25], [W * b, yy + h * .2, 1], [W * b * .96, yy + h], [W * lerp(a, b, .45), yy + h * .72], [W * a * .96, yy + h * .9]]), C.g);
-    if (v === 0) inner += g(y0, L * .06, -.93, -.1) + g(y0 + L * .1, L * .05, .06, .9) + (br ? "" : g(y0 + L * .17, L * .07, -.72, .12));
+    if (kind === "long") inner += ""; else if (v === 0) inner += g(y0, L * .06, -.93, -.1) + g(y0 + L * .1, L * .05, .06, .9) + (br ? "" : g(y0 + L * .17, L * .07, -.72, .12));
     else if (v === 1) inner += g(y0 + L * .1, L * .06, -.86, .2);
     inner += ln([[0, L * .04], [W * .06, L * .5], [W * ta * .4, L * (br ? .66 : .9)]], thin * 1.2, E.ink, .85)
       + ln([[W * .5, L * (.3 + j(5, .08))], [W * .55, L * (.55 + j(6, .06))]], thin, E.ink, .6) + ln([[-W * .5, L * (.24 + j(7, .08))], [-W * .56, L * (.5 + j(8, .06))]], thin, C.l, .7) + ln([[W * .82, L * .5], [W * .5, L * .58]], thin, E.ink, .8);
@@ -109,7 +109,7 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
   // rs: 0 none, 1 rim, 2 rim2. The rim line lies on the feather's outer vane: `out` = the screen side it faces
   function feather(kind, { x, y, ang = 90, len = 100, w = len * .22, seed: sd = 1, tone = 0, rim: rs = 0, op = 1, mat = null } = {}) {
     if (flat || (rs && !(rs === 1 ? rim : rim2))) rs = 0;
-    const v = kind === "scale" || kind === "tuft" ? Math.floor(hash(sd, seed) * 2) : Math.floor(hash(sd, seed) * (kind === "broken" || kind === "plain" ? 2 : 4)), e = def(kind, v, len, w, rs), sy = len / e.L, sx = w / (e.L * e.ra);
+    const v = kind === "scale" || kind === "tuft" ? Math.floor(hash(sd, seed) * 2) : Math.floor(hash(sd, seed) * (kind === "broken" || kind === "plain" || kind === "long" ? 2 : 4)), e = def(kind, v, len, w, rs), sy = len / e.L, sx = w / (e.L * e.ra);
     const col = flat ? flat : kind === "tuft" ? mix(M.down, M.downD, clamp(-tone)) : toneCol(tone + (hash(sd, 5) - .5) * .3);
     // the shape hangs (90 deg); its rim lies on local +x: mirrored when the outside is on the other side
     let mx = hash(sd, 9) < .5 ? -1 : 1; if (rs) { const r = rs === 1 ? rim : rim2; mx = Math.sin(ang * D) >= 0 ? r.side : -r.side; }
@@ -138,7 +138,8 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
     let s = o.fill === false ? "" : `<path d="${gd}" fill="${flat ?? o.ground ?? mix(M.featD, E.ink, .25)}"${flat ? "" : ` stroke="${E.ink}" stroke-width="${f1(LW * 1.1)}" stroke-linejoin="round"`}/>`;
     // the smooth shoulder of a raised wing: dark, a few streaks, the light runs along its bone
     if (o.streaks && !flat) for (let i = 0; i < o.streaks; i++) { const q = (i + .6 + (hash(i, 61) - .5) * .5) / o.streaks, s0 = .03 + .05 * hash(i, 62), s1 = s0 + .13 + .16 * hash(i, 63), P = [s0, (s0 + s1) / 2, s1].map((v) => at(A, B, v, q)); s += `<path d="${line(P)}" fill="none" stroke="${i % 3 === 1 ? M.featL : E.ink}" stroke-width="${f1(LW * .6)}" stroke-linecap="round" opacity=".75"/>`; }
-    const after = []; for (const [P, rs, m] of [[A, o.leadA, 1], [B, o.leadB, -1]]) { const R = rs === 1 ? rim : rs === 2 ? rim2 : null; if (R && !flat) after.push(`<path d="${path(tubePts(cut(P, .0, o.leadTo ?? .42, 8).map(([x, y], i) => { const g = along(P, i / 7 * (o.leadTo ?? .42))[2] * D; return [x - Math.sin(g) * -LW * 1.5 * -m, y + Math.cos(g) * -LW * 1.5 * m]; }), (v) => LW * .75 * (1.1 - v * .8), { tip: false }))}" fill="${R.col ?? E.moonRim}" opacity="${R.a ?? 1}"/>`); }
+    const after = []; for (const [P, rs, m] of [[A, o.leadA, 1], [B, o.leadB, -1]]) { const R = rs === 1 ? rim : rs === 2 ? rim2 : null; if (R && !flat) { const to = o.leadTo ?? .42, N = 18, C1 = [...Array(N + 1).keys()].map((i) => { const [x, y, a] = along(P, i / N * to), g = a * D, d = LW * (1.25 + .35 * hash(i, 64)) * m; return [x + Math.sin(g) * d, y - Math.cos(g) * d]; });
+      after.push(`<path d="${path(tubePts(C1, (v) => LW * .8 * Math.sin(Math.PI * clamp(.1 + v * .88)) ** .8 * (1 + .25 * Math.sin(v * 23)), { tip: false }))}" fill="${R.col ?? E.moonRim}" opacity="${R.a ?? 1}"/>`); } }   // one hand-cut line that thins out
     [...rows].map((r, i) => ({ r, i })).reverse().forEach(({ r, i }) => {
       const q0 = r.q0 ?? 0, q1 = r.q1 ?? 1, sq = (q) => lerp(r.s, r.sB ?? r.s, q) + (r.bow ?? 0) * 4 * q * (1 - q), P = [0, .2, .4, .6, .8, 1].map((u) => { const q = lerp(q0, q1, u); return at(A, B, sq(q), q); });
       const an = (u) => { const q = lerp(q0, q1, u); return at(A, B, sq(q) + .02, q)[2] + (o.splay ?? 0) * (1 - 2 * q) + fn(r.turn ?? 0, u); };

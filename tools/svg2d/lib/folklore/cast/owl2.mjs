@@ -8,11 +8,12 @@
 //          lift 0..1    body feathers on end (default .55 * chest)
 //          rim, rim2    { side: -1 | 1 screen, col, a }  default: moon (cyan) left; rim2 = candle: { side: 1, col: LZ.E.rim, a: 1 }     candle { side: -1 | 1, a 0..1 } = candle light from below on mask and neck
 //          swing        deg, or (t) => deg: the socks and the rattle follow it, each a little later, with overshoot;   rattleSwing the same for the rattle alone (its click = the first pass through 0)
+//          feetY px     sill: where her ankles stand (default LP.VIEWS.WIN.sill.y0 - 12)
 //          open 0..1    sill: her wings half open over the cradle        drop hh   hang: the head sinks, the neck stretches (0.14 = 60 px)        reach hh   corner: the head comes nearer round the edge, the body stays (0.09 = 40 px)
 //          wings        front / bust: "hang" (default: her own wings at her sides, as on the sheet) | "none" when A2's coat() goes on top        socks: false = none
 //          of, col, col2, a    shadow: which pose (default "front"), its two flat tones (default M.sheetD, a darker one)  }
-//   head = everything owlHead takes except x, y, k. Poses bring their own yaw, roll and tip side: yaw, roll given here REPLACE the pose's; tip ADDS and is always positive = the way the painting tips (sill, back: crown to screen left).
-//      FRAME 0:  owl("sill", { ...LP.VIEWS.WIN.heads.owl, t, candle: { side: -1, a: 1 }, rim2 }, { smile: 1 });  shot 1: tip 0 -> 26, smile 1 -> 1.12        LAST PICTURE:  owl("back", { ...LP.VIEWS.NEIGH.heads.owl, t, chest }, { yaw: 180 -> 10, smile: 1, tip: 26, breath })
+//   head = everything owlHead takes except x, y, k. Poses bring their own yaw, pitch, roll and tip side: those given here REPLACE the pose's; tip ADDS and is always positive = the way the painting tips (sill, back: crown to screen left).
+//      FRAME 0:  owl("sill", { ...LP.VIEWS.WIN.heads.owl, t, candle: { side: -1, a: 1 }, rim2 }, { smile: 1 });  shot 1: tip 0 -> 26, smile 1 -> 1.12        FRAME 0 like key-I1 (3.4 hh from crown to claws) needs her head at x 745, y 224, k 320 in WIN; her ankles stand on st.feetY (default the WIN sill) wherever the head is.        LAST PICTURE:  owl("back", { ...LP.VIEWS.NEIGH.heads.owl, t, chest }, { yaw: 180 -> 10, smile: 1, tip: 26, breath })
 //   -> { svg, back, front, at: { head (all of owlHead's points), jointL, jointR (wing joints, screen px), hipL, hipR, footL, footR, neckBase, chest, coat: { L, R } (outer edges, for A2) } }
 //
 //   owlHead(o) -> { back: "", front, at: { center, crown, chin, mouth, cornerL, cornerR, eyeL, eyeR, neckTop, neckDir (deg) } }        o = { x, y (centre), k, t,
@@ -34,13 +35,14 @@ const g1 = (x, c, r) => Math.exp(-(((x - c) / r) ** 2));
 // ================================================================ THE HEAD
 // typed from crop-heads (262 px = 1 hh, centre 150,191). Right half, top dip -> chin; [u, v]
 const MASK = { calm: [[0, -.168], [.075, -.262], [.17, -.302], [.27, -.282], [.345, -.2], [.385, -.09], [.388, .03], [.365, .13], [.318, .235], [.255, .335], [.165, .435], [.075, .492], [0, .5]],
-  smile: [[0, -.168], [.075, -.262], [.17, -.302], [.275, -.282], [.352, -.2], [.392, -.09], [.4, .03], [.388, .13], [.35, .24], [.275, .35], [.175, .45], [.08, .508], [0, .518]],
+  smile: [[0, -.168], [.075, -.262], [.17, -.302], [.275, -.282], [.352, -.2], [.392, -.09], [.402, .03], [.402, .13], [.372, .24], [.275, .35], [.175, .45], [.08, .508], [0, .518]],
   cry: [[0, -.255], [.075, -.335], [.17, -.372], [.27, -.35], [.35, -.265], [.392, -.15], [.385, -.02], [.345, .13], [.285, .29], [.225, .45], [.165, .62], [.085, .74], [0, .765]],
   breath: [[0, -.225], [.075, -.315], [.17, -.352], [.27, -.33], [.35, -.25], [.385, -.14], [.37, -.01], [.315, .1], [.262, .21], [.205, .33], [.15, .45], [.08, .53], [0, .55]] };
-const EYE = { calm: [.204, .012, .134, .098, 17], smile: [.206, .004, .137, .11, 13], cry: [.208, -.135, .125, .108, 8], breath: [.208, -.125, .122, .113, 4] };   // u, v, rx, ry, tilt (outer corner up)
+{ const nar = (T) => T.map(([u, v]) => [u * (v < .1 ? .92 : lerp(.92, .8, clamp((v - .1) / .4))), v]); for (const q in MASK) MASK[q] = nar(MASK[q]); }   // long and sick: the pale face is 0.72 as wide as the head is high, the chin a point
+const EYE = { calm: [.187, .008, .128, .092, 23], smile: [.189, .0, .131, .1, 21], cry: [.19, -.135, .12, .104, 13], breath: [.19, -.125, .117, .108, 8] };   // u, v, rx, ry, tilt (outer corner up)
 const MOUTH = { calm: [.108, .328, .322, .333, 1], smile: [.318, .172, .306, .412, 1.75], cry: [.118, .3, .025, .655, .62], breath: [.112, .225, .06, .385, .75] };   // half width, corner v, upper mid, lower mid, curve
 // quills: root u, v (right side), the way they lie (dx, dy, dz), length at rest, on end
-const QUILLS = [[.09, -.3, .3, -1, -.1, .13, .34], [.2, -.31, .55, -.9, -.2, .24, .42], [.24, -.2, .85, -.5, .25, .22, .3], [.335, -.215, 1, -.5, -.1, .36, .46], [.37, -.1, 1, -.12, 0, .27, .4], [.39, .06, 1, .15, -.2, .17, .4], [.365, .19, .75, .7, -.1, .18, .4], [.315, .262, .2, 1, .1, .31, .36], [.235, .365, .12, 1, 0, .17, .25]];
+const QUILLS = [[.09, -.3, .3, -1, -.1, .13, .34], [.2, -.31, .5, -.9, -.55, .2, .42, 1], [.24, -.2, .85, -.5, .25, .22, .3], [.325, -.215, 1, -.42, -.5, .32, .46, 1], [.35, -.1, 1, -.05, -.5, .26, .4, 1], [.39, .06, 1, .15, -.2, .17, .4], [.365, .19, .75, .7, -.1, .18, .4], [.29, .262, .16, 1, -.1, .27, .36, 1], [.235, .365, .12, 1, 0, .17, .25]];
 const HOODQ = [[.45, -.7, -.5, .16, .38], [-.3, -.85, -.35, .2, .4], [0, -.95, -.1, .1, .36], [.8, -.35, -.45, .22, .42], [-.8, -.4, -.4, .26, .42], [.85, .15, -.4, .12, .36], [-.86, .1, -.42, .16, .38], [.7, .5, -.4, .14, .32], [-.7, .5, -.4, .12, .32], [.25, -.35, -.9, .22, .36], [-.35, .1, -.92, .2, .34], [.4, .35, -.85, .18, .3], [-.1, -.65, -.75, .24, .38], [-.62, -.2, -.76, .2, .36], [.62, .02, -.78, .24, .36]];
 const secR = (v, st = 1) => .5 * Math.sqrt(Math.max(.13, 1 - ((v > 0 ? v / st : v) / .66) ** 2));   // half width of the mask's cross section (an ellipse, twice as deep as wide: she has a real profile)
 const FTH = []; // hood feathers on the skull: pole = the forehead, they stream back and down
@@ -71,24 +73,27 @@ export function owlHead(o = {}) {
   const wVis = Math.max(0, thM + 50 * D);   // how much of the mask is in sight
   // ---- quills
   const qs = { b: "", f: "" }, holes = [];
-  const quill3 = (root, n0, dl, l0, l1, sd) => {
-    const u = sm(clamp(bri * 1.35 - hash(sd, 3) * .35)), nl = Math.hypot(...n0), en = n0.map((v) => v / nl), dd = Math.hypot(...dl), di = dl.map((v, i) => lerp(v / dd, en[i], u)), dn = Math.hypot(...di), L = lerp(l0, l1, u), a = pr(root), b = pr(root.map((v, i) => v + di[i] / dn * L)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), nz = rot(en)[2];
-    const g = F.quill(a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]) / D, Math.max(l, .035 * k), { bend: (b[0] < a[0] ? -1 : 1) * .08 }); if (nz > -.02) qs.f += g; else qs.b += g; return [a[0], a[1], nz];
+  const quill3 = (root, n0, dl, l0, l1, sd, far = 1) => {
+    const u = sm(clamp(bri * 1.35 - hash(sd, 3) * .35)), nl = Math.hypot(...n0), en = n0.map((v) => v / nl), dd = Math.hypot(...dl), di = dl.map((v, i) => lerp(v / dd, en[i], u)), dn = Math.hypot(...di), L = lerp(l0, l1, u) * far, a = pr(root); if (L < .03) return [0, 0, -1]; const b = pr(root.map((v, i) => v + di[i] / dn * L)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), nz = rot(en)[2], g = F.quill(a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]) / D, Math.max(l, .035 * k), { w: .0135, bend: (b[0] < a[0] ? -1 : 1) * .08 }); if (nz > -.02) qs.f += g; else qs.b += g; return [a[0], a[1], nz];
   };
-  for (const s of [1, -1]) QUILLS.forEach((q, i) => { const sd = i * 2 + (s > 0 ? 1 : 0) + seed, u = s * (q[0] + (hash(sd, 8) - .5) * .03), sv = q[1] < .1 ? dv : (mask[9][1] - .335) * .9, v = q[1] + sv + (hash(sd, 9) - .5) * .03, R = secR(v, st), z = (ZC + B0 * Math.sqrt(Math.max(.01, 1 - (u / R) ** 2))) * lerp(1, R / .5, .55); const a = quill3([u, v, z], [u, v * .9 - .02, z * .25], [s * q[2], q[3] + (hash(sd, 4) - .5) * .25, q[4]], q[5] * (.8 + .45 * hash(sd, 5)), q[6] * (.85 + .3 * hash(sd, 6)), sd); if (a[2] > .2 && S(u, v)[2] > .9 && inMask(u * .99, v)) holes.push(a); });
-  HOODQ.forEach((q, i) => { const n0 = [q[0], q[1], q[2]], l = Math.hypot(...n0), root = [q[0] / l * .46, q[1] / l * .46 - .03, q[2] / l * .46 - .03]; quill3(root, n0, [q[0] * .8, q[1] * .5 + .15, q[2] - .5], q[3], q[4], 60 + i); });
+  for (const s of [1, -1]) QUILLS.forEach((q, i) => { const sd = i * 2 + (s > 0 ? 1 : 0) + seed, rest = q[7] && !(i === 4 && s > 0) ? 1 : 0, u = s * (q[0] * (q[7] ? 1 : .9) + (hash(sd, 8) - .5) * .03), sv = q[1] < .1 ? dv : (mask[9][1] - .335) * .9, v = q[1] + sv + (hash(sd, 9) - .5) * .03, R = secR(v, st), z = (ZC + B0 * Math.sqrt(Math.max(.01, 1 - (u / R) ** 2))) * lerp(1, R / .5, .55); const a = quill3([u, v, z], [u, v * .9 - .02, z * .25], [s * q[2], q[3] + (hash(sd, 4) - .5) * .25, q[4]], rest * q[5] * (.8 + .45 * hash(sd, 5)), q[6] * (.85 + .3 * hash(sd, 6)), sd, clamp(1 + .6 * S(u, v)[2])); if (a[2] > .2 && S(u, v)[2] > .9 && inMask(u * .99, v)) holes.push(a); });
+  HOODQ.forEach((q, i) => { const n0 = [q[0], q[1], q[2]], l = Math.hypot(...n0), root = [q[0] / l * .46, q[1] / l * .46 - .03, q[2] / l * .46 - .03]; quill3(root, n0, [q[0] * .8, q[1] * .5 + .15, q[2] - .7], [1, 4, 9, 13].includes(i) ? q[3] : 0, q[4], 60 + i); });
   // ---- the hood
-  let hood = "", rims = ""; const sil = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * Math.PI; const y = Math.sin(a), w = y > 0 ? 1 - .2 * y * y : 1; sil.push(scr(.42 * w * Math.cos(a) - .05 * syw, .425 * y - .035)); }
+  let hood = "", rims = ""; const sil = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * Math.PI; const y = Math.sin(a), w = y > 0 ? 1 - .3 * y * y : 1; sil.push(scr(.395 * w * Math.cos(a) - .05 * syw, .425 * y - .035)); }
   const ground = `<path d="${path(sil)}" fill="${flat ?? mix(M.featD, E.ink, .3)}"/>`;
   const Lx = rim ? rim.side : -1;
   for (const f of FTH) {
-    const wy = f.nn[1] > 0 ? 1 - .2 * f.nn[1] ** 2 : 1, p0 = [f.nn[0] * .452 * wy, f.nn[1] * .45 - .03, f.nn[2] * .44 * wy - .05], n1 = rot(f.nn); if (n1[2] < -.3) continue;
+    const wy = f.nn[1] > 0 ? 1 - .3 * f.nn[1] ** 2 : 1, p0 = [f.nn[0] * .425 * wy, f.nn[1] * .455 - .035, f.nn[2] * .43 * wy - .05], n1 = rot(f.nn); if (n1[2] < -.3) continue;
     if (f.nn[2] > .3 && inMask(p0[0] * 1.02, p0[1] * 1.02) && inMask(p0[0] + f.d[0] * .1, p0[1] + f.d[1] * .1)) continue;
     const li = .1 + .12 * hash(f.sd, 6) + bri * (.35 + .5 * hash(f.sd, 7)), dl = f.d.map((v, i) => v + f.nn[i] * li), dn = Math.hypot(...dl), d1 = rot(dl.map((v) => v / dn)), s3 = rot([f.nn[1] * f.d[2] - f.nn[2] * f.d[1], f.nn[2] * f.d[0] - f.nn[0] * f.d[2], f.nn[0] * f.d[1] - f.nn[1] * f.d[0]]), q = rot(p0), L = .15 * (.85 + .35 * hash(f.sd, 4)), W = .05, j = (hash(f.sd, 5) - .5) * .3;
     const dx = d1[0] + s3[0] * j, dy = d1[1] + s3[1] * j, R2 = (x, y) => [x * cR - y * sR, x * sR + y * cR], a = R2(s3[0], s3[1]), b = R2(dx, dy), e = scr(q[0], q[1]);
     if (Math.hypot(b[0], b[1]) < .12 || Math.abs(a[0] * b[1] - a[1] * b[0]) < .1) continue;
     const low = clamp(.5 + f.nn[1] * .6); hood += F.feather(hash(f.sd, 11) < .1 ? "fleck" : "scale", { mat: [a[0], a[1], b[0], b[1], e[0], e[1]], x: 0, y: 0, len: L * k, w: W * k, seed: f.sd, tone: -.25 - .55 * low + (hash(f.sd, 12) - .5) * .5 });
-    if (!flat) for (const r of [rim, rim2]) if (r) { const n2 = R2(n1[0], n1[1]), lit = (r === rim ? n2[0] * r.side * .55 - n2[1] * .8 : n2[0] * r.side * .75 + n2[1] * .5) , h = sm((.27 - Math.abs(n1[2] + .02)) / .12) * sm((lit - .3) / .3) * (r.a ?? 1) * (1 - .55 * bri); if (h > .04) { const pt = (u, v) => scr(q[0] + (s3[0] * u * W + dx * v * L), q[1] + (s3[1] * u * W + dy * v * L)), sd = (R2(s3[0], s3[1])[0] * n2[0] + R2(s3[0], s3[1])[1] * n2[1]) > 0 ? 1 : -1; rims += `<path d="${line([pt(sd * .95, .3), pt(sd * .76, .7), pt(sd * .06, .96)])}" fill="none" stroke="${r.col ?? E.moonRim}" stroke-width="${f1(LW * 1.1)}" stroke-linecap="round" opacity="${f1(h * 10) / 10}"/>`; } }
+  }
+  if (!flat) for (const r of [rim, rim2]) if (r) {
+    // it follows the feather tips from behind the jaw over the crown and thins out; a1..a2 = screen angles, the same in every view
+    const top = r === rim, a1 = top ? 172 : 38, a2 = top ? 292 : -28, n = top ? 9 : 5, L = []; for (let i = 0; i <= n * 2; i++) { const u = i / (n * 2), sa = lerp(a1, a2, u), an = (r.side < 0 ? sa : 180 - sa) * D - (r.fix === false ? 0 : roll * D), y = Math.sin(an), w = y > 0 ? 1 - .3 * y * y : 1, h = (i % 2 ? .034 : .02) + (hash(i, 83) - .5) * .008 + .035 * bri; L.push([...scr((.425 * w + h) * Math.cos(an) - .05 * syw, (.455 + h) * y - .035)]); }
+    const C1 = sample(L, 3), N = C1.length - 1, T = tubePts(C1, (q) => LW * .8 * Math.sin(Math.PI * clamp(q * .92 + .06)) ** .7, { tip: false }); rims += `<path d="M${T.map((p) => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="${r.col ?? E.moonRim}" opacity="${r.a ?? 1}"/>`;
   }
   const at0 = (u, v) => { const q = S(u, v); return [q[0], q[1]]; }, nt = pr([0, .3, -.1]), at = { center: [cx, cy], crown: scr(0, -.5), chin: at0(0, mask[12][1]), mouth: at0(0, MOUTH.calm[1]), eyeR: at0(eye[0], eye[1]), eyeL: at0(-eye[0], eye[1]), neckTop: [nt[0], nt[1]], neckDir: 90 + roll, roll };
   logHead({ owner: "owl", head: [cx, cy], rot: roll, headH: k, headW: k, jaw: [nt[0], nt[1]], neckTop: [nt[0], nt[1]], neckBase: o.neckBase ?? [nt[0] - sR * .3 * k, nt[1] + cR * .3 * k], view: Math.abs(yaw) > 110 ? "back" : Math.abs(yaw) > 60 ? "side" : "front", hidden: true });
@@ -181,10 +186,12 @@ export function neck(o) {
   s += `<path d="${path([...[0, .2, .4, .6, .8, 1].map((u) => X(u, qR(1.05))), ...[1, .8, .6, .4, .2, 0].map((u, i) => X(u, qR(.6 + .07 * Math.sin(i * 2.3))))])}" fill="${M.neckD}" opacity=".7"/>`;
   if (cs && cs.a !== 0) { const q = (v) => (cs.side < 0 ? v : 1 - v); s += `<path d="${path([...[0, .25, .5, .75, 1].map((u) => X(u, q(-.05))), ...[1, .75, .5, .25, 0].map((u, i) => X(u, q(.26 + .05 * Math.sin(i * 2.9))))])}" fill="${mix(E.rim, M.mask, .25)}" opacity="${.85 * (cs.a ?? 1)}"/>`; }
   // the folds: each starts at one edge and winds down round the throat; the more she is wrung, the steeper
-  const nf = Math.round(clamp(L / k * 11 + 5, 7, 22)), slant = lerp(.05, .24, wr) * clamp(k / L * .75, .25, 1);
-  for (let i = -2; i < nf + 1; i++) {
-    const e = hash(i + 9, 51), s0 = (i + .5 + (e - .5) * .5) / nf, q0 = hash(i, 52) < .4 ? .12 + .3 * hash(i, 54) : -.04, q1 = hash(i, 53) < .45 ? .55 + .3 * e : 1.04, f = (q) => X(clamp(s0 + slant * (q - .3) * 1.3 - .1 * k / L * Math.sin(Math.PI * clamp(q)) ** .8), q), Q = [0, .25, .5, .75, 1].map((u) => f(lerp(q0, q1, u))), w = LW * (.5 + .65 * e);
-    s += `<path d="${path([...Q, ...[.8, .5, .2].map((u) => { const p = f(lerp(q0, q1, u)), n1 = X(clamp(s0 + slant * (lerp(q0, q1, u) - .3) * 1.3 - .1 * k / L * Math.sin(Math.PI * clamp(lerp(q0, q1, u))) ** .8 - .028 * clamp(k / L, .4, 1.4)), lerp(q0, q1, u)); return n1; })])}" fill="${M.neckD}" opacity=".55"/><path d="${path(tubePts(sample(Q, 3), (u) => w * .55 * (.15 + .85 * Math.sin(Math.PI * clamp(u * .9 + .08))), { tip: false }))}" fill="${E.ink}" opacity=".9"/>`;
+  const nf = Math.round(clamp(L / k * 10 + 5, 7, 20)), slant = lerp(.08, .42, wr) * clamp(k / L * .7, .2, 1), sag = .11 * k / L, step = 1 / nf, root = (i) => (i + .5 + (hash(i + 9, 51) - .5) * .8) * step;
+  for (let i = -3; i < nf + 2; i++) {
+    const e = hash(i + 9, 55), kind = hash(i, 52), s0 = root(i), s1 = root(i + (kind > .62 ? 1 : 0)) + (hash(i, 56) - .5) * .5 * step;   // a third of them bend over into the next one
+    const q0 = kind < .22 ? .16 + .3 * hash(i, 54) : -.04, q1 = kind > .62 ? .6 + .3 * e : kind > .45 ? .5 + .25 * e : 1.04, bow = sag * (.65 + .7 * hash(i, 57));
+    const f = (q, d = 0) => X(clamp(lerp(s0, s1, sm((q - .1) / .8)) + slant * (q - .4) - bow * Math.sin(Math.PI * clamp(q)) ** .8 - d), q), Q = [0, .2, .4, .6, .8, 1].map((u) => f(lerp(q0, q1, u))), w = LW * (.35 + .95 * e);
+    s += `<path d="${path([...Q.map((p, j) => (j === 0 || j === 5 ? [...p, 1] : p)), ...[.78, .5, .22].map((u) => f(lerp(q0, q1, u), step * (.2 + .4 * e)))])}" fill="${M.neckD}" opacity=".5"/><path d="${path(tubePts(sample(Q, 2), (u) => w * .55 * (.12 + .88 * Math.sin(Math.PI * clamp(u * .86 + .1))), { tip: false }))}" fill="${E.ink}" opacity=".88"/>`;
   }
   const R0 = o.rim; if (R0) s += `<path d="${line((R0.side < 0 ? (o.flip ? r : l) : (o.flip ? l : r)))}" fill="none" stroke="${R0.col ?? E.moonRim}" stroke-width="${f1(LW * 2.6)}" opacity="${.9 * (R0.a ?? 1)}"/>`;
   return s + `</g><path d="${line(l)}" fill="none" stroke="${E.ink}" stroke-width="${f1(LW * 1.1)}"/><path d="${line(r)}" fill="none" stroke="${E.ink}" stroke-width="${f1(LW * 1.1)}"/>`;
@@ -192,23 +199,30 @@ export function neck(o) {
 
 // ================================================================ THE BODIES
 // typed as screen px in her view (LP), then carried to st.x, st.y, st.k: every number below can be laid on the key.
+// g = the head centre and hh (x, y, px per hh) in the picture the numbers were typed from: sill, back, corner = key-I1, I8, I6 (675 px wide) themselves; v = where LP puts her
 const V = LP.VIEWS, POSE = {
-  sill: { v: V.WIN.heads.owl, c: [520, 850], R: 330, roll: -14, yaw: 12, tipDir: -1 }, back: { v: V.NEIGH.heads.owl, c: [690, 950], R: 420, roll: -12, yaw: 10, tipDir: -1 },
-  front: { v: V.FRONT.heads.owl, c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1 }, bust: { v: V.FRONT.heads.owl, c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1 }, hang: { v: V.SHEETS.heads.owl, c: [622, 150], R: 260, roll: 180, yaw: 0, tipDir: 1 },
-  corner: { v: V.WALL.heads.owl, c: [330, 1040], R: 380, roll: 8, yaw: 24, tipDir: 1 }, wallTop: { v: V.WALLTOP.heads.owl, c: [590, 880], R: 260, roll: 0, yaw: 180, tipDir: 1, headFirst: true } };
+  sill: { v: V.WIN.heads.owl, g: [472, 170, 178], c: [350, 370], R: 190, roll: -18, yaw: 16, tipDir: -1 }, back: { v: V.NEIGH.heads.owl, g: [330, 355, 195], c: [440, 600], R: 240, roll: -14, yaw: 10, tipDir: -1 },
+  front: { v: V.FRONT.heads.owl, g: [570, 560, 370], c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1, pitch: 11 }, bust: { v: V.BREATH.heads.owl, g: [570, 560, 370], c: [570, 860], R: 260, roll: 0, yaw: 0, tipDir: 1 }, hang: { v: V.SHEETS.heads.owl, g: [505, 930, 420], c: [622, 150], R: 260, roll: 180, yaw: 0, tipDir: 1 },
+  corner: { v: V.WALL.heads.owl, g: [440, 485, 300], c: [230, 660], R: 270, roll: -10, yaw: 24, tipDir: 1, pitch: 8 }, wallTop: { v: V.WALLTOP.heads.owl, g: [590, 640, 260], c: [560, 990], R: 210, roll: 0, yaw: 112, tipDir: 1 } };
 export const sockSwing = (t, i, f, amp = 1) => (typeof f === "function" ? follow((s) => f(s - .035 * i), t, { hz: 1.15 + .13 * ((i * 7) % 5), damp: .2 }) : (f ?? 0) * (1 + .12 * Math.sin(i * 2.4))) * amp + Math.sin(t * 1.3 + i * 1.9) * .9;
 
 export function owlBody(pose = "front", st = {}) {
   if (!POSE[pose]) throw new Error(`owlBody: no pose "${pose}" (have ${Object.keys(POSE).join(", ")}, shadow)`);
-  const G = POSE[pose], k = st.k ?? G.v.k, t = st.t ?? 0, u = k / G.v.k, X0 = st.x ?? G.v.x, Y0 = st.y ?? G.v.y, ch = clamp(st.chest ?? 0), lift = clamp(st.lift ?? .55 * ch), fl = st.flat ?? null;
+  const G = POSE[pose], k = st.k ?? G.v.k, t = st.t ?? 0, gk = G.g[2], u = k / gk, X0 = st.x ?? G.v.x, Y0 = st.y ?? G.v.y, ch = clamp(st.chest ?? 0), lift = clamp(st.lift ?? .55 * ch), fl = st.flat ?? null;
   const rim = st.rim === undefined ? { side: -1, col: E.moonRim, a: 1 } : st.rim, rim2 = st.rim2 ?? null, F = st.kit ?? kit({ k, t, seed: st.seed ?? 3, rim, rim2, flat: fl, wind: st.wind ?? 1 });
   // breath pushes everything round the chest outward and up; the feet never move
-  const pt = ([x, y, c]) => { const dx = x - G.c[0], dy = y - G.c[1], g = Math.exp(-(dx * dx + dy * dy) / (G.R * G.R)) * ch, X = x + dx * .13 * g, Y = y + dy * .06 * g - .055 * G.v.k * g * (pose === "hang" ? -1 : 1); return [X0 + (X - G.v.x) * u, Y0 + (Y - G.v.y) * u, ...(c ? [c] : [])]; };
-  const T = (...L) => L.map(pt), p1 = (x, y) => pt([x, y]), kk = G.v.k * u, q = (v) => v * kk, back = [], front = [], at = {};
+  // sill: her ankles stand on st.feetY whatever head place she is given; the mantle takes up the difference (down to 0.8 of its height, then it climbs behind the head)
+  const AN = 636, NB = 236, fy = pose === "sill" ? st.feetY ?? V.WIN.sill.y0 - 12 : null, sy = fy === null ? u : clamp((fy - (Y0 + (NB - G.g[1]) * u)) / (AN - NB), u * .8, u * 1.15), yOf = (Y) => (fy === null ? Y0 + (Y - G.g[1]) * u : fy + (Y - AN) * sy);
+  const pt = ([x, y, c]) => { const dx = x - G.c[0], dy = y - G.c[1], g = Math.exp(-(dx * dx + dy * dy) / (G.R * G.R)) * ch, X = x + dx * .13 * g, Y = y + dy * .06 * g - .055 * gk * g * (pose === "hang" ? -1 : 1); return [X0 + (X - G.g[0]) * u, yOf(Y), ...(c ? [c] : [])]; };
+  const T = (...L) => L.map(pt), p1 = (x, y) => pt([x, y]), kk = k, q = (v) => v * kk, back = [], front = [], at = {};
   const turn = (L, c, a) => L.map(([x, y], i) => { const w = a * D * Math.min(1, i / 2), dx = x - c[0], dy = y - c[1]; return [c[0] + dx * Math.cos(w) - dy * Math.sin(w), c[1] + dx * Math.sin(w) + dy * Math.cos(w)]; });
   // the two ways she wears feathers: a raised wing (wrist high, long quills down) and the mantle half that falls from the neck
-  const DK = mix(M.feat, M.featD, .62), raised = (A, B, o = {}) => { const z = o.z ?? 1, L = o.len ?? .95, out = o.out ?? 0, ln2 = (q1) => q(L) * (.78 + .5 * (out ? q1 : 1 - q1)), n = o.n ?? 6, e = .55 / n, a0 = out ? .22 : e, a1 = out ? 1 - e : .78, b0 = out ? 0 : e, b1 = out ? 1 - e : 1, m = Math.max(4, n - 1); return F.patch(A, B, [{ s: .1, n: m - 2, len: q(.26) * z, kind: "covert", q0: out ? .42 : e * 1.4, q1: out ? 1 - e * 1.4 : .58, bow: .02, tone: -.2 }, { s: .18, n: m - 1, len: q(.34) * z, kind: (a, i) => (i % 4 === 3 ? "plain" : "covert"), q0: a0, q1: a1, bow: .03 }, { s: .29, n: m, q0: b0, q1: b1, len: q(.42) * z, kind: "covert", bow: .02 }, { s: .41, n: m, q0: b0, q1: b1, len: q(.52) * z, kind: (a, i) => (i % 3 === 2 ? "plain" : "covert"), bow: .03, tone: -.1 }, { s: .54, n, len: (a) => ln2(a) * .82, kind: "primary", bow: .03, tone: -.2 }, { s: .7, n, len: (a) => ln2(a) * .8, kind: (a, i) => (i % 4 === 1 ? "broken" : "primary"), tone: -.6 }], { lift, seed: 7, ground: DK, streaks: 7, g1: .82, leadTo: .27, round: true, stag: .16, ...o, len: undefined }); };
-  const mantle = (A, B, o = {}) => { const n = o.n ?? 6, z = o.z ?? 1, out = o.out ?? 0, L = o.len ?? .62, ln2 = (a) => q(L) * z * (.66 + .62 * (out ? a : 1 - a)), pl = (m) => (a, i) => (i % 4 === m ? "plain" : "covert"); return F.patch(A, B, [{ s: .0, n: n - 1, len: q(.2) * z, kind: "scale", tone: .05 }, { s: .055, n, len: q(.23) * z, kind: "scale", bow: .015 }, { s: .115, n, len: q(.28) * z, kind: (a, i) => (i % 3 === 1 ? "fleck" : "plain"), bow: .03 }, { s: .2, n, len: q(.38) * z, kind: pl(3), bow: .045 }, { s: .325, n, len: q(.5) * z, kind: pl(1), bow: .05 }, { s: .47, n, len: q(.58) * z, kind: pl(2), bow: .04, tone: -.05 }, { s: .62, n, len: (a) => ln2(a), kind: (a, i) => (i % 5 === 2 ? "broken" : "primary"), bow: .02, tone: -.25 }, { s: .78, n: n + 1, len: (a) => ln2(a) * .8, kind: "primary", tone: -.6 }], { lift, seed: 3, splay: 3, stag: .17, ...o, len: undefined }); };
+  const DK = mix(M.feat, M.featD, .62), raised = (A, B, o = {}) => { const z = o.z ?? 1, L = o.len ?? .95, out = o.out ?? 0, ln2 = (q1) => q(L) * (.78 + .5 * (out ? q1 : 1 - q1)), n = o.n ?? 6, e = .62 / (n - 1), a0 = out ? .22 : e, a1 = out ? 1 - e : .78, b0 = out ? 0 : e, b1 = out ? 1 - e : 1, m = Math.max(5, n); return F.patch(A, B, [{ s: .1, n: m - 2, len: q(.26) * z, kind: "covert", q0: out ? .42 : e * 1.4, q1: out ? 1 - e * 1.4 : .58, bow: .02, tone: -.2 }, { s: .18, n: m - 1, w: .66, len: q(.38) * z, kind: (a, i) => (i % 4 === 3 ? "plain" : "covert"), q0: a0, q1: a1, bow: .03 }, { s: .29, n: m + 1, w: .66, q0: b0, q1: b1, len: q(.48) * z, kind: "covert", bow: .02 }, { s: .41, n: m + 1, w: .66, q0: b0, q1: b1, len: q(.6) * z, kind: (a, i) => (i % 3 === 2 ? "plain" : "covert"), bow: .03, tone: -.1 }, { s: .54, n, len: (a) => ln2(a) * .82, kind: "primary", bow: .03, tone: -.2 }, { s: .7, n, len: (a) => ln2(a) * .8, kind: (a, i) => (i % 4 === 1 ? "primary" : "long"), tone: -.6 }], { lift, seed: 7, ground: DK, streaks: 7, g1: .82, leadTo: .62, round: true, stag: .26, ...o, len: undefined }); };
+  // the turned-away back: ONE egg of feathers, both folded wings closed over it. low = the long rows down to thin points (the legs come out OVER them), top = the rows of the back over the thighs
+  const egg = (A, B, o = {}) => { const n = o.n ?? 11, z = o.z ?? 1, i0 = .72 / (n - 1), ed = (a) => Math.abs(2 * a - 1), I = { q0: i0, q1: 1 - i0 }, mix4 = (m) => (a, i) => (i % 5 === m ? "plain" : "covert"), R1 = { lift, stag: .2, leadA: 1, leadB: rim2 ? 2 : 0 };
+    const low = F.patch(A, B, [{ ...I, s: .36, n, len: (a) => q(.62 + .16 * ed(a)) * z, kind: (a) => (ed(a) > .5 ? "covert" : "long"), tone: (a) => -.9 + .8 * ed(a) }, { ...I, s: .5, n: n + 1, len: (a) => q(.66 + .2 * ed(a)) * z, kind: (a, i) => (ed(a) > .75 ? "covert" : ed(a) > .4 && i % 2 ? "primary" : "long"), tone: (a) => -1.1 + .9 * ed(a), bow: .02 }, { ...I, s: .64, n: n + 2, len: (a) => q(o.long ?? .8) * z * (.72 + .3 * ed(a)), kind: (a, i) => (ed(a) > .5 && i % 3 ? "primary" : "long"), tone: (a) => -1.3 + 1.0 * ed(a), jit: 1.3 }, { ...I, s: .78, n, len: (a) => q(o.long ?? .8) * z * (.62 + .22 * ed(a)), kind: (a, i) => (i % 5 === 2 ? "broken" : "long"), tone: (a) => -1.4 + .8 * ed(a), jit: 1.4 }], { ...R1, seed: 23, g1: .84, ground: DK, leadTo: .9, loose: .35 });
+    const top = F.patch(A, B, [{ ...I, s: .015, n: 6, len: q(.2) * z, kind: "scale" }, { ...I, s: .06, n: 7, len: q(.23) * z, kind: "scale", tone: .05 }, { ...I, s: .115, n: n - 2, w: .66, len: q(.32) * z, kind: "plain", bow: .01 }, { ...I, s: .18, n: n - 1, w: .66, len: q(.42) * z, kind: mix4(3), bow: .02 }, { ...I, s: Math.min(.27, (o.sT ?? .47) - .16), n: n + 1, w: .68, len: q(.5) * z, kind: mix4(1), bow: .035 }, { ...I, s: Math.min(.37, (o.sT ?? .47) - .08), n: n + 1, w: .68, len: q(.58) * z, kind: mix4(4), bow: .045 }, { ...I, s: o.sT ?? .47, n: n + 1, w: .68, len: q(.6) * z, kind: mix4(2), bow: o.bow ?? .05, tone: -.05 }], { ...R1, seed: 3, fill: false, leadTo: .62 });
+    return { low, top }; };
   const tail = (A, B, o = {}) => F.patch(A, B, [{ s: .1, n: 6, len: q(o.len ?? .7), kind: "plain", tone: -.9 }, { s: .4, n: 7, len: q((o.len ?? .7) * .9), kind: "primary", tone: -1.1 }], { seed: 21, loose: .4, splay: 5, ...o });
   const legs = (L, back2 = false) => L.map(([id, hip, joint, foot, side, o = {}]) => { const f = p1(...foot), offFrame = pose === "bust", g = F.leg({ hip: p1(...hip), joint: p1(...joint), foot: f, w: o.w ?? 1, far: o.far, owner: `owl.${id}`, rim: o.rim ?? 0 }), c = F.claw({ x: f[0], y: f[1], k: q(o.ck ?? 1), side, grip: o.grip ?? 0, rot: o.rot ?? 0, far: o.far }); at["hip" + id] = p1(...hip); at["foot" + id] = f; (at.talons ??= []).push(...c.at.tips); return g.svg + (offFrame ? "" : c.svg); }).join("");
   const socksOn = (L, r) => (st.socks === false ? "" : L.map(([i, x, y, len, o]) => { const p = p1(x, y); return F.sock(i, p[0], p[1] - q(.05 * ch), { len: q(len), k: q(1), swing: sockSwing(t, i, st.swing), ...o }); }).join("") + (r ? (() => { const p = p1(r[0], r[1]); return F.rattle(p[0], p[1] - q(.05 * ch), { len: q(r[2]), k: q(1), swing: st.rattleSwing !== undefined ? sockSwing(t, 6, st.rattleSwing) : sockSwing(t, 6, st.swing, 1.2) }); })() : ""));
@@ -234,47 +248,47 @@ export function owlBody(pose = "front", st = {}) {
   let nk = null; const bk = (...a) => back.push(...a), fr = (...a) => front.push(...a);
 
   if (pose === "sill") {
-    const o = clamp(st.open ?? 0), so = sm(o);
-    bk(raised(T([284, 112], [234, 214], [212, 420], [216, 640], [250, 860]), T([344, 100], [388, 220], [412, 420], [420, 640], [400, 860]), { rimA: 1, leadA: 1, len: .6, z: .8 }));
-    const c1 = [330, 660], c2 = [600, 660], Rr = turn([[908, 112], [932, 240], [936, 450], [912, 700], [860, 900]], [820, 300], -8 * so), Rl = turn([[850, 98], [796, 210], [742, 400], [690, 620], [640, 840]], [820, 300], -8 * so);
-    bk(raised(T(...Rl), T(...Rr), { out: 1, rimB: 2, leadA: 1, leadB: 2, len: .6, z: .8, seed: 11 }));
-    at.jointL = p1(314, 84); at.jointR = p1(882, 86);
-    bk(tail(T([330, 800], [326, 900], [330, 1050]), T([600, 800], [606, 900], [590, 1050]), { len: .4 }));
-    fr(legs([["L", [318, 780], [432, 926], [338, 1070], 1, { ck: .6, grip: .9, w: .8, rim: 1 }], ["R", [560, 790], [664, 930], [574, 1070], -1, { ck: .6, grip: .9, w: .8 }]]));
-    const LA = turn([[374, 628], [272, 664], [214, 760], [204, 880], [232, 996]], c1, 12 * so), LB = turn([[424, 626], [444, 690], [436, 756], [406, 814], [362, 858]], c1, 7 * so), RB = turn([[460, 628], [598, 656], [688, 744], [720, 866], [700, 984]], c2, -17 * so), RA = turn([[410, 626], [456, 694], [506, 756], [546, 812], [584, 856]], c2, -9 * so);
-    fr(mantle(T(...RA), T(...RB), { out: 1, rimB: 2, n: 6, seed: 4, z: .68, len: .5 + .3 * so, from: "left" }), mantle(T(...LA), T(...LB), { rimA: 1, n: 6, seed: 3, z: .68, len: .5 + .3 * so, from: "right" }));
-    fr(F.spine(T([412, 646], [452, 720], [478, 800], [484, 880]), q(.085), 2), F.bald(...p1(252, 770), q(.24), q(.05), 100, 5), F.bald(...p1(660, 770), q(.2), q(.04), 80, 8));
-    nk = { p: [410, 680], d: -88, w0: .215, wring: .8, to: [-.34, .16], toD: -14 };
+    // key-I1, every point read off its own pixels
+    const so = sm(st.open ?? 0);
+    bk(raised(T([266, 128], [226, 176], [200, 250], [184, 330], [186, 420]), T([306, 126], [334, 176], [346, 236], [350, 310], [330, 400]), { leadA: 1, n: 7, len: .8 }));
+    at.jointL = p1(288, 121);
+    // open: the far wing climbs behind her right shoulder and both sides of the egg spread over the opening
+    if (so > .01) bk(raised(T([452, lerp(300, 214, so)], [470, 300], [474, 380], [470, 470], [452, 560]), T([lerp(480, 520, so), lerp(300, 206, so)], [lerp(500, 572, so), 290], [lerp(515, 596, so), 390], [lerp(515, 598, so), 500], [lerp(505, 582, so), 600]), { out: 1, leadB: rim2 ? 2 : 1, n: 6, len: .8, seed: 11 }));
+    at.jointR = p1(lerp(490, 505, so), lerp(262, 206, so));
+    const A = turn([[352, 236], [272, 246], [214, 294], [186, 372], [176, 456], [184, 546], [214, 628]], [280, 300], 7 * so), B = turn([[404, 236], [470, 262], [510, 326], [528, 416], [524, 512], [500, 606]], [470, 300], -9 * so), e = egg(T(...A), T(...B), { n: 11, long: .92, sT: .4, bow: .02 });
+    fr(e.low, legs([["R", [474, 470], [462, 524], [404, 636], -1, { ck: .8, grip: .85, w: .92 }], ["L", [292, 430], [352, 510], [290, 636], 1, { ck: .8, grip: .85, w: .95, rim: 1 }]]), e.top);
+    fr(F.spine(T([398, 256], [424, 284], [444, 322], [454, 362]), q(.085), 2), F.bald(...p1(202, 340), q(.42), q(.06), 100, 5), F.bald(...p1(264, 410), q(.36), q(.055), 108, 9), F.bald(...p1(510, 404), q(.4), q(.045), 86, 8));
+    nk = { p: [372, 268], d: -80, w0: .27, wring: .85, to: [-.3, .16], toD: -28 };
   } else if (pose === "back") {
-    bk(raised(T([762, 384], [722, 490], [704, 640], [720, 860], [760, 1080]), T([838, 372], [922, 480], [1000, 720], [1050, 1080], [1036, 1440]), { out: 1, rimB: 1, leadB: 1, leadTo: .3, n: 6, len: 1.05, seed: 11 }));
-    at.jointR = p1(796, 360); at.jointL = p1(520, 690);
-    bk(tail(T([560, 1130], [566, 1300], [540, 1560]), T([830, 1130], [832, 1300], [840, 1560]), { len: .75 }));
-    fr(legs([["R", [872, 1230], [868, 1330], [806, 1620], -1, { far: true, ck: .95 }], ["L", [560, 1190], [642, 1352], [440, 1672], 1, { ck: 1.05, rim: 1 }]]));
-    fr(mantle(T([660, 650], [726, 800], [752, 960], [764, 1130], [770, 1290]), T([800, 650], [930, 760], [1010, 980], [1046, 1240], [1034, 1500]), { out: 1, rimB: rim2 ? 2 : 0, n: 7, seed: 4, z: 1.12, len: .82, from: "left" }), mantle(T([640, 640], [470, 690], [372, 860], [318, 1140], [318, 1500]), T([740, 650], [740, 800], [728, 960], [700, 1120], [640, 1270]), { rimA: 1, n: 7, seed: 3, z: 1.12, len: .86, from: "right" }));
-    fr(F.spine(T([752, 700], [764, 820], [752, 940], [726, 1070]), q(.1), 2), F.bald(...p1(400, 1130), q(.42), q(.075), 100, 5), F.bald(...p1(954, 1150), q(.32), q(.05), 84, 8));
-    nk = { p: [772, 712], d: 228, w0: .25, wring: .8, to: [.3, .2], toD: 190 };
+    // key-I8
+    bk(raised(T([484, 246], [466, 300], [462, 380], [480, 480], [510, 590]), T([540, 240], [600, 320], [640, 440], [664, 600], [668, 760]), { out: 1, leadB: 1, n: 7, len: .95, seed: 11 }));
+    at.jointR = p1(512, 235); at.jointL = p1(330, 440);
+    const e = egg(T([424, 408], [332, 440], [268, 510], [232, 610], [208, 720], [196, 850], [206, 968]), T([506, 396], [588, 442], [632, 540], [652, 680], [652, 820], [630, 960]), { n: 12, long: .95, sT: .46, z: 1.06 });
+    fr(e.low, legs([["R", [556, 780], [496, 868], [486, 966], -1, { far: true, ck: .82, w: .92 }], ["L", [326, 770], [398, 858], [276, 1000], 1, { ck: .9, w: .98, rim: 1 }]]), e.top);
+    fr(F.spine(T([500, 418], [534, 460], [552, 520], [556, 590]), q(.1), 2), F.bald(...p1(262, 620), q(.55), q(.07), 104, 5), F.bald(...p1(610, 610), q(.4), q(.05), 88, 8));
+    nk = { p: [500, 426], d: 216, w0: .26, wring: .9, to: [.3, .14], toD: 190 };
   } else if (pose === "corner") {
-    bk(raised(T([520, 420], [420, 500], [330, 650], [260, 860], [220, 1060]), T([545, 430], [600, 540], [610, 700], [560, 880], [480, 1040]), { rimA: 1, leadA: 1, n: 6, len: .8, seed: 11 }));
-    at.jointL = p1(530, 420); at.jointR = p1(690, 760);
-    bk(tail(T([250, 1220], [250, 1400], [210, 1610]), T([560, 1220], [580, 1400], [600, 1610]), { len: .62 }));
-    fr(legs([["R", [560, 1220], [620, 1360], [560, 1640], -1, { far: true, ck: .85 }], ["L", [270, 1200], [380, 1372], [214, 1650], 1, { ck: .95, rim: 1 }]]));
-    fr(mantle(T([390, 770], [440, 880], [470, 1010], [490, 1150], [500, 1290]), T([480, 760], [640, 800], [738, 960], [778, 1180], [770, 1420]), { out: 1, rimB: rim2 ? 2 : 0, n: 6, seed: 4, z: .9, len: .6, from: "left" }), mantle(T([330, 744], [150, 830], [10, 1000], [-60, 1260], [-70, 1560]), T([480, 770], [500, 900], [486, 1040], [430, 1190], [350, 1330]), { rimA: 1, n: 7, seed: 3, z: .95, len: .64, from: "right" }));
-    fr(F.spine(T([420, 830], [452, 920], [472, 1010], [478, 1110]), q(.08), 2), F.bald(...p1(96, 1130), q(.36), q(.07), 104, 5));
-    nk = { p: [410, 850], d: -80, w0: .26, wring: .85, to: [-.18, .26], toD: -30 };
+    // key-I6, the body turned further away; it runs out of the frame at the left
+    bk(raised(T([292, 292], [220, 350], [168, 440], [130, 560], [110, 660]), T([340, 296], [366, 360], [372, 440], [350, 540], [300, 640]), { leadA: 1, n: 7, len: .8, seed: 11 }));
+    at.jointL = p1(318, 288); at.jointR = p1(400, 520);
+    const e = egg(T([262, 466], [170, 470], [60, 530], [-30, 640], [-80, 770], [-90, 890], [-60, 990]), T([350, 480], [430, 540], [474, 640], [490, 760], [480, 880], [450, 980]), { n: 12, long: .8, z: .95, sT: .44 });
+    fr(e.low, legs([["R", [420, 800], [404, 880], [360, 1004], -1, { far: true, ck: .72, w: .85 }], ["L", [150, 780], [232, 842], [116, 1012], 1, { ck: .8, w: .95, rim: 1 }]]), e.top);
+    fr(F.spine(T([322, 510], [338, 570], [340, 640], [330, 710]), q(.085), 2), F.bald(...p1(40, 680), q(.42), q(.07), 106, 5));
+    nk = { p: [312, 540], d: -62, w0: .27, wring: .9, to: [-.2, .22], toD: -24 };
   } else if (pose === "wallTop") {
-    bk(raised(T([444, 470], [392, 580], [366, 780], [366, 1000], [390, 1200]), T([456, 476], [510, 580], [520, 740], [510, 900], [490, 1060]), { rimA: 1, leadA: 1, len: .8 }), raised(T([724, 476], [670, 580], [660, 740], [670, 900], [690, 1060]), T([738, 470], [792, 580], [816, 780], [814, 1000], [790, 1200]), { out: 1, rimB: rim2 ? 2 : 0, leadB: rim2 ? 2 : 1, len: .8, seed: 11 }));
-    at.jointL = p1(450, 466); at.jointR = p1(731, 466);
-    bk(tail(T([520, 1020], [522, 1180], [500, 1400]), T([660, 1020], [660, 1180], [682, 1400]), { len: .8 }));
-    fr(legs([["L", [500, 1030], [552, 1120], [500, 1232], 1, { ck: .85, grip: .9 }], ["R", [676, 1030], [632, 1120], [684, 1232], -1, { ck: .85, grip: .9 }]]));
-    fr(mantle(T([560, 790], [604, 860], [620, 960], [626, 1050], [640, 1130]), T([610, 780], [730, 810], [794, 930], [810, 1090], [796, 1240]), { out: 1, rimB: rim2 ? 2 : 0, n: 6, seed: 4, len: .66, from: "left" }), mantle(T([570, 780], [450, 810], [386, 930], [370, 1090], [384, 1240]), T([620, 790], [598, 870], [580, 960], [560, 1050], [540, 1130]), { rimA: 1, n: 6, seed: 3, len: .66, from: "right" }));
-    fr(F.spine(T([590, 800], [596, 870], [594, 950], [588, 1030]), q(.1), 2), F.bald(...p1(446, 960), q(.36), q(.07), 98, 5));
-    nk = { p: [590, 850], d: -90, w0: .27, wring: .4 };
+    // crouched on the wall like a vulture, the head free on its long neck, the moon at the left
+    bk(raised(T([344, 736], [290, 800], [262, 900], [262, 1010], [290, 1110]), T([392, 730], [430, 800], [440, 880], [430, 970], [400, 1060]), { leadA: 1, n: 6, len: .7, z: .85 }));
+    at.jointL = p1(366, 724); at.jointR = p1(760, 900);
+    const e = egg(T([520, 862], [430, 870], [346, 940], [300, 1070], [304, 1210], [366, 1370]), T([590, 862], [676, 880], [748, 960], [776, 1080], [758, 1220], [694, 1370]), { n: 11, long: .7, z: .95, sT: .45 });
+    fr(e.low, legs([["L", [430, 1100], [492, 1160], [430, 1236], 1, { ck: .7, grip: .9, w: .85, rim: 1 }], ["R", [650, 1100], [600, 1162], [656, 1236], -1, { ck: .7, grip: .9, w: .85 }]]), e.top);
+    fr(F.spine(T([556, 890], [560, 950], [556, 1020], [548, 1090]), q(.1), 2), F.bald(...p1(336, 1010), q(.42), q(.06), 98, 5));
+    nk = { p: [548, 900], d: -92, w0: .25, wring: .7, to: [-.1, .32], toD: -62 };
   } else if (pose === "front" || pose === "bust") {
     if ((st.wings ?? "hang") !== "none") {
-      for (const m of [-1, 1]) { const X = (L) => T(...L.map(([x, y]) => [570 + m * (570 - x), y])), out = X([[392, 180], [286, 310], [200, 500], [146, 800], [138, 1100], [186, 1380]]), inn = X([[452, 172], [512, 310], [492, 540], [430, 840], [372, 1220]]), A = m > 0 ? out : inn, B = m > 0 ? inn : out;
+      for (const m of [-1, 1]) { const X = (L) => T(...L.map(([x, y]) => [570 + m * (570 - x), y])), out = X([[392, 180], [286, 310], [200, 500], [146, 800], [138, 1120], [190, 1440]]), inn = X([[452, 172], [512, 310], [492, 540], [430, 860], [366, 1290]]), A = m > 0 ? out : inn, B = m > 0 ? inn : out;
         // the dark inside between wrist and flank, then the wing
         bk(F.lining(m > 0 ? X([[430, 200], [410, 600], [380, 1000], [370, 1330]]) : X([[440, 200], [560, 560], [540, 1000], [500, 1330]]), m > 0 ? X([[440, 200], [560, 560], [540, 1000], [500, 1330]]) : X([[430, 200], [410, 600], [380, 1000], [370, 1330]]), { n: 5, seed: 30 + m, len: q(.95) }));
-        bk(raised(A, B, { out: m > 0 ? 0 : 1, rimA: m > 0 ? 1 : 0, rimB: m > 0 ? 0 : rim2 ? 2 : 0, leadA: 1, leadB: m > 0 ? 0 : rim2 ? 2 : 1, n: 8, z: .92, len: 1.0, seed: 7 + m, from: m > 0 ? "right" : "left" }));
+        bk(raised(A, B, { out: m > 0 ? 0 : 1, leadA: m > 0 ? 1 : 0, leadB: m > 0 ? 0 : rim2 ? 2 : 1, n: 8, z: .92, len: 1.0, seed: 7 + m, from: m > 0 ? "right" : "left" }));
       }
       bk(F.bald(...p1(212, 1080), q(.5), q(.06), 88, 5));
     } else bk(F.lining(T([420, 640], [400, 900], [420, 1330]), T([720, 640], [740, 900], [720, 1330]), { n: 7, seed: 30, len: q(.9) }));
@@ -284,18 +298,18 @@ export function owlBody(pose = "front", st = {}) {
     bk(chest(570, 756, 142));
     // flank feathers over the rib ends and the thighs, a ragged collar, the belly
     for (const m of [1, -1]) { const X = (L) => T(...L.map(([x, y]) => [570 - m * (570 - x), y])), a = X([[418, 690], [368, 790], [356, 900], [392, 1030]]), b = X([[480, 700], [436, 800], [440, 900], [490, 1030]]); bk(F.patch(m > 0 ? a : b, m > 0 ? b : a, [{ s: .02, n: 4, len: q(.24), kind: "scale" }, { s: .22, n: 4, len: q(.26), kind: "scale", tone: -.1 }, { s: .42, n: 4, len: q(.28), kind: "fleck", tone: -.2 }, { s: .64, n: 4, len: q(.32), kind: "scale", tone: -.4 }, { s: .84, n: 4, len: q(.4), kind: "broken", tone: -.6 }], { fill: false, lift, seed: 40 + m, from: m > 0 ? "left" : "right" })); }
-    bk(legs([["L", [372, 950], [470, 1168], [366, 1462], 1, { rim: 1, w: 1.08 }], ["R", [768, 950], [670, 1168], [774, 1462], -1, { w: 1.08 }]]));
+    bk(legs([["L", [366, 960], [470, 1166], [356, 1524], 1, { rim: 1, w: .98, ck: .92 }], ["R", [774, 960], [670, 1166], [784, 1524], -1, { w: .98, ck: .92 }]]));
     for (const m of [1, -1]) bk(F.row(T(...[[316, 930], [366, 960], [430, 962]].map(([x, y]) => [570 - m * (570 - x), y])), { kind: "scale", n: 5, len: q(.27), w: .85, seed: 50 + m, tone: -.3, lift, ang: 90 + m * 6 }));
     bk(F.row(T([486, 1000], [528, 1022], [570, 1030], [612, 1022], [654, 1000]), { kind: "tuft", n: 6, len: q(.3), w: .8, seed: 9, tone: -.3, ang: (a) => 100 - 20 * a }), F.row(T([484, 968], [528, 984], [570, 990], [612, 984], [656, 968]), { kind: "scale", n: 7, len: q(.24), w: .8, seed: 12, tone: -.2, lift }));
     fr(F.row(T([446, 742], [500, 734], [545, 748], [570, 752], [595, 748], [640, 734], [694, 742]), { kind: "scale", n: 9, len: q(.2), w: .7, seed: 14, tone: -.2, lift: Math.min(1, lift * 1.4), ang: (a) => 128 - 76 * a, from: "ends" }));
-    fr(socksOn([[0, 392, 800, .3], [1, 458, 866, .3], [2, 606, 890, .32, { dir: -1 }], [3, 676, 856, .34, { dir: -1 }], [4, 746, 790, .26, { dir: -1 }]], [540, 900, .66]));
+    fr(socksOn([[0, 386, 800, .36], [1, 452, 880, .38], [2, 610, 930, .34, { dir: -1 }], [3, 682, 880, .36, { dir: -1 }], [4, 752, 790, .32, { dir: -1 }]], [540, 940, .66]));
     nk = { p: [570, 800], d: -90, w0: .25, wring: .3 };
   } else if (pose === "hang") {
     // from the top edge down: she hangs by her feet somewhere above; gravity takes wings, down and socks
     bk(F.lining(T([330, -80], [330, 200], [350, 560]), T([880, -80], [880, 200], [850, 600]), { n: 8, seed: 31, len: q(.8) }));
     bk(F.patch(T([452, 60], [470, 260], [520, 540]), T([800, 60], [780, 260], [736, 560]), [{ s: 0, n: 6, len: q(.4), kind: "scale", tone: -.6 }, { s: .22, n: 6, len: q(.55), kind: "primary", tone: -.8 }, { s: .48, n: 6, len: q(.55), kind: "broken", tone: -.7 }], { seed: 22, loose: .5 }));
     bk(F.bald(...p1(566, 330), q(.5), q(.06), 94, 4), F.bald(...p1(680, 330), q(.46), q(.055), 84, 9));
-    bk(raised(T([210, -330], [150, -40], [150, 260], [186, 560], [240, 800]), T([450, -330], [456, -40], [440, 220], [396, 470], [330, 700]), { rimA: 1, n: 7, len: .95, from: "right" }), raised(T([790, -330], [796, -40], [806, 220], [832, 470], [872, 720]), T([1010, -330], [1050, -40], [1044, 260], [1000, 560], [900, 860]), { out: 1, rimB: rim2 ? 2 : 0, n: 7, len: .95, seed: 11, from: "left" }));
+    bk(raised(T([210, -330], [150, -40], [150, 260], [186, 560], [240, 800]), T([450, -330], [456, -40], [440, 220], [396, 470], [330, 700]), { leadA: 1, leadTo: .8, n: 7, len: .95, from: "right" }), raised(T([790, -330], [796, -40], [806, 220], [832, 470], [872, 720]), T([1010, -330], [1050, -40], [1044, 260], [1000, 560], [900, 860]), { out: 1, leadB: rim2 ? 2 : 0, leadTo: .8, n: 7, len: .95, seed: 11, from: "left" }));
     bk(F.bald(...p1(228, 90), q(.45), q(.06), 92, 5));
     bk(chest(622, 268, 116, -1));
     for (const m of [1, -1]) { const X = (L) => T(...L.map(([x, y]) => [622 - m * (622 - x), y])), a = X([[440, -90], [440, 60], [470, 200], [520, 330]]), b = X([[510, -90], [506, 60], [524, 200], [580, 330]]); bk(F.patch(m > 0 ? a : b, m > 0 ? b : a, [{ s: .02, n: 4, len: q(.26), kind: "scale" }, { s: .24, n: 4, len: q(.26), kind: "scale", tone: -.1 }, { s: .46, n: 4, len: q(.26), kind: "fleck", tone: -.2 }, { s: .68, n: 4, len: q(.3), kind: "scale", tone: -.4 }, { s: .88, n: 4, len: q(.34), kind: "broken", tone: -.6 }], { fill: false, lift, seed: 40 + m, from: m > 0 ? "left" : "right" })); }
@@ -316,7 +330,7 @@ export function owl(pose = "front", st = {}, head = {}) {
   const G = POSE[pose]; if (!G) throw new Error(`owl: no pose "${pose}" (have ${Object.keys(POSE).join(", ")}, shadow)`);
   const k = st.k ?? G.v.k, t = st.t ?? 0, flat = st.flat ?? null, rim = st.rim === undefined ? { side: -1, col: E.moonRim, a: 1 } : st.rim, rim2 = st.rim2 ?? null, F = kit({ k, t, seed: 3, rim, rim2, flat, wind: st.wind ?? 1 }), s2 = { ...st, k, kit: F, rim, rim2 };
   const x = (st.x ?? G.v.x) + (st.reach ?? 0) * k, y = (st.y ?? G.v.y) + (st.drop ?? 0) * k, b = owlBody(pose, s2);
-  const h = owlHead({ rim, rim2, candle: st.candle, breath: 0, t, ...head, flat, x, y, k, yaw: head.yaw ?? G.yaw, roll: head.roll ?? G.roll, tip: (head.tip ?? 0) * G.tipDir, kit: F, neckBase: b.neckFrom.from });
+  const h = owlHead({ rim, rim2, candle: st.candle, breath: 0, t, ...head, flat, x, y, k, yaw: head.yaw ?? G.yaw, pitch: head.pitch ?? G.pitch ?? 0, roll: head.roll ?? G.roll, tip: (head.tip ?? 0) * G.tipDir, kit: F, neckBase: b.neckFrom.from });
   const tp = nh(b.neckFrom, h, k);
   const far = Math.min(1, Math.abs(head.yaw ?? G.yaw) / 180), nf = b.neckFrom, n = neck({ from: nf.from, dirFrom: nf.dirFrom, w0: nf.w0, w1: .205, to: tp.p, dirTo: tp.d, k, wring: clamp(nf.wring + (head.tip ?? 0) / 60 + (pose === "back" || pose === "sill" || pose === "corner" ? .25 * (1 - far) : .5 * far)), candle: st.candle, rim: rim ? { ...rim } : null, flip: pose === "back" || pose === "hang", flat });
   const at = { ...b.at, head: h.at }, bodyF = b.front;
