@@ -44,7 +44,7 @@ function fallen(src, t0, a, size, st, ground, seed, out) {
   const k = st.k, [x0, y0] = src(t0), wd = (st.wind ?? 0) * k, floor = ground ?? st.ground, dist = floor === undefined ? (st.fall ?? 3) * k : Math.max(0, floor - y0), tl = Math.min(FALL, Math.sqrt(2 * dist / (G * k)));
   if (a >= tl) { if (floor === undefined || tl >= FALL) return ""; const s = splash(x0 + wd * tl * 0.5, floor, a - tl, k, seed); if (s) out.push({ x: x0, y: floor, ring: true, moving: true }); return s; }
   const v = G * k * a, y = y0 + 0.5 * G * k * a * a, x = x0 + wd * a * a / (a + 0.25), thin = floor === undefined || tl >= FALL ? 1 - sm(tl * 0.6, tl, a) : 1, l = size * (1 + Math.min(1.4, v / (k * 9))), w = size * 0.42 * thin * (1 - 0.18 * Math.min(1, v / (k * 9)));
-  out.push({ x, y, moving: true }); return drop(x, y + size * 0.25, l * (0.4 + 0.6 * thin), w, wd ? -wd * 0.02 : 0, k);
+  out.push({ x, y, moving: true }); return drop(x, y + size * 0.35, l * (0.4 + 0.6 * thin), w, wd ? -wd * 0.02 : 0, k);
 }
 // the hanging drop: g 0..1 how full
 const hanging = (x, y, g, size, k, t, seed) => { const sw = Math.sin(t * 9 + seed) * k * 0.003 * g; return drop(x + sw, y + size * (0.12 + 0.13 * g + 0.1 * sm(0.75, 1, g)), size * (0.35 + 0.65 * g), size * 0.42 * (0.45 + 0.55 * g), 0, k); };
