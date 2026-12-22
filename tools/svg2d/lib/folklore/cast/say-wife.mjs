@@ -96,4 +96,4 @@ export function wifeBody(pose, st) {
   const hp = (key) => { const a = Object.values(A).find((q) => q?.key === key); return a ? a.grip : null; }, sl = F.T(V.S[0]), sr = F.T(V.S[1]), g = F.T(hug ? [-.36, 1.36] : [-.8, .3]);
   return { back: "", front: below + s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
 }
-export function wifeSit(pose, st, ho = {}) { const b = wifeBody(pose, st), h = wifeHead({ k: st.k, t: st.t, ...ho, x: b.at.headAt.x, y: b.at.headAt.y, roll: (ho.roll ?? 0) + b.at.headAt.roll }); return { svg: h.back + b.back + b.front + h.front + b.hands, h, b }; }
+export function wifeSit(pose, st, ho = {}) { const b = wifeBody(pose, st), h = wifeHead({ k: st.k, t: st.t, ...ho, neckBase: b.at.neck, x: b.at.headAt.x, y: b.at.headAt.y, roll: (ho.roll ?? 0) + b.at.headAt.roll }); return { svg: h.back + b.back + b.front + h.front + b.hands, h, b }; }

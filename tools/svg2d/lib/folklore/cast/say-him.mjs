@@ -1,7 +1,7 @@
 // La Sayona: THE FATHER (~38, handsome, tired), head + bodies, and the head engine the mother shares (A2, 22 Dec 2026). Typed off crop-I1-heads (profile), crop-I4-heads (three-quarter), key-I5, I7, I9.
 // ============================== USAGE ==============================
 //   import { himHead, himBody, himSit, HIM_EXPR, HIM_POSES, blinkAt } from "./say-him.mjs";      SY.resetIds(); SY.mood() first
-//   himHead({ x, y (head centre), k (px crown..chin, hair included), yaw, pitch, roll, expr, look: [lx, ly], talk 0..1, blink 0..1, t, seed, sweat 0..1, tear 0..1, rim: { side, col, a } }) -> { back, front, at }
+//   himHead({ x, y (head centre), k (px crown..chin, hair included), yaw, pitch, roll, expr, look: [lx, ly], talk 0..1, blink 0..1, t, seed, sweat 0..1, tear 0..1, rim: { side, col, a }, neckBase (= body.at.neck: headcheck then judges the real neck) }) -> { back, front, at }
 //     yaw + = faces screen right: 0 front, 18 = crop-I4, 45, 82 = crop-I1, 130, 180 from behind; minus = mirrored; every angle between is drawn. pitch + = down (-20..25), in profile it tips the whole head.
 //     roll + = tips clockwise. look: SCREEN directions, -1..1. In profile the nose tip is 0.42 hh in front of x, so the key-I1 framing is x 86, k 476.
 //     expr: a name, or { from, to, u }, or { name, ...fields }: calm charm lie sweat startled fear shame plead relief love broken blank
@@ -160,7 +160,7 @@ export function headRig(K, EXPR, o, dress = {}) {
   let rim = ""; if (o.rim) { const L = (o.rim.side * sg > 0 ? [...cap.slice(1, 6), ...SK.slice(3, 12)] : [...cap.slice(9, 15)]).map((p) => p.slice(0, 2)), sL = (o.rim.side * sg > 0 && yaw < 125 ? SK.slice(3, 12) : L).map((p) => [p[0] - o.rim.side * sg * .014, p[1] - .004]); rim = taperLine(TT(sL), Math.max(3, .011 * k), { col: o.rim.col ?? E.rim, a: .2, b: .2, op: o.rim.a ?? .8 }); }
   const nt = at2(K.neck), jawP = SK[11], out = {
     crown: T([0, -.5]), chin: T(jawP), mouth: T([at2(K.mouth)[0], at2(K.mouth)[1] + pp * .36]), eyeL: sg > 0 ? eyeAt[1] : eyeAt[0], eyeR: sg > 0 ? eyeAt[0] : eyeAt[1], ear: T(at2(K.ear).slice(0, 2)), neckTop: T(nt), nape: T([lerp(nt[0], -.3, pf), .28]), nose: T(SK[5]), roll };
-  logHead({ owner: o.owner ?? K.owner ?? "him", head: [o.x, o.y], rot: roll, headH: k, headW: .85 * k, jaw: out.neckTop, neckTop: out.neckTop, neckBase: T([nt[0], nt[1] + .4]), k: 1, view: yaw < 60 ? "front" : yaw < 110 ? "side" : "back", hidden: true });
+  logHead({ owner: o.owner ?? K.owner ?? "him", head: [o.x, o.y], rot: roll, headH: k, headW: .85 * k, jaw: out.neckTop, neckTop: out.neckTop, neckBase: o.neckBase ?? T([nt[0], nt[1] + .4]), k: 1, view: yaw < 60 ? "front" : yaw < 110 ? "side" : "back", hidden: true });
   const extra = dress.over?.(T, at2, { yaw, k, w, pp, sg, pf, t }) ?? "", bk = dress.back?.(T, at2, { yaw, k, w, pp, sg, pf, t }) ?? "";
   return { back: bk, front: farEar + capS + f + nearEar + extra + rim, at: out };
 }
@@ -185,9 +185,9 @@ export const HIM_POSES = ["drive", "front", "cower", "hold", "stand", "back", "s
 const FRONT = { out: [[-.24, .50], [-.47, .69], [-.61, .85], [-.655, 1.1], [-.60, 1.5], [-.555, 2.0], [-.54, 2.8, 1], [.58, 2.8, 1], [.60, 2.0], [.645, 1.5], [.70, 1.1], [.655, .85], [.52, .69], [.28, .50]], S: [[-.475, .9], [.52, .9]], base: 2.7, neck: [.02, .8] };
 const BACKV = { out: [[-.3, .47], [-.53, .6], [-.7, .76], [-.77, .98], [-.72, 1.3], [-.66, 1.75], [-.64, 2.2], [-.66, 2.52, 1], [.44, 2.52, 1], [.44, 2.1], [.46, 1.65], [.5, 1.2], [.51, .95], [.44, .76], [.3, .63], [.12, .5]], S: [[-.6, .96], [.3, .95]], base: 2.6, neck: [-.1, .62] };
 const REST = {
-  drive: { armL: { from: [.12, .95], to: [.52, .58], pose: "wheel", aim: -35, side: 1, bend: 1, far: true, behind: 1, off: 1 }, armR: { to: [.84, .6], pose: "wheel", aim: -78, side: 1, bend: 1 } },
-  front: { armL: { to: [-.47, 1.36], pose: "wheel", aim: -28, side: 1, bend: 1, min: .46, split: .66 }, armR: { to: [.44, 1.24], pose: "wheel", aim: 208, side: -1, bend: -1, min: .46, split: .66 } },
-  cower: { armL: null, armR: { to: [.8, .62], pose: "stop", aim: -72, side: 1, bend: 1 } },
+  drive: { armL: { from: [.12, .95], to: [.54, .6], pose: "wheel", aim: -62, side: 1, bend: 1, far: true, behind: 1, off: 1 }, armR: { to: [.84, .6], pose: "wheel", aim: -78, side: 1, bend: 1 } },
+  front: { armL: { to: [-.47, 1.36], pose: "wheel", aim: -28, side: 1, bend: 1, min: .46, split: .66, swing: 1 }, armR: { to: [.44, 1.24], pose: "wheel", aim: 208, side: -1, bend: -1, min: .46, split: .66, swing: 1 } },
+  cower: { armL: null, armR: { to: [.92, .66], pose: "stop", aim: -72, side: 1, bend: 1 } },
   hold: { armL: { to: [.16, 1.74], pose: "spreadBack", aim: 8, side: 1, bend: 1 }, armR: { to: [.02, 1.2], pose: "spreadBack", aim: 205, side: -1, bend: -1 } },
   stand: { armL: { to: [-.74, 2.74], pose: "relax", aim: 92, side: 1, bend: 1, far: true, behind: 1, slack: .03 }, armR: { to: [.46, 2.84], pose: "relax", aim: 84, side: 1, bend: 1, slack: .03 } },
   back: { armL: { to: [-.74, 2.74], pose: "relax", aim: 92, side: 1, bend: 1, far: true, behind: 1, slack: .03 }, armR: { to: [.58, 2.72], pose: "cup", aim: 74, side: 1, bend: 1, slack: .03 } },
@@ -251,4 +251,4 @@ export function himBody(pose, st) {
   const hp = (key) => { const a = Object.values(A).find((q) => q?.key === key); return a ? a.grip : null; }, sl = F.T(V.S[0]), sr = F.T(V.S[1]), g = F.T([.0, 1.3]);
   return { back, front: s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
 }
-export function himSit(pose, st, ho = {}) { const b = himBody(pose, st), h = himHead({ k: st.k, t: st.t, ...ho, x: b.at.headAt.x, y: b.at.headAt.y, roll: (ho.roll ?? 0) + b.at.headAt.roll }); return { svg: h.back + b.back + b.front + h.front + b.hands, h, b }; }
+export function himSit(pose, st, ho = {}) { const b = himBody(pose, st), h = himHead({ k: st.k, t: st.t, ...ho, neckBase: b.at.neck, x: b.at.headAt.x, y: b.at.headAt.y, roll: (ho.roll ?? 0) + b.at.headAt.roll }); return { svg: h.back + b.back + b.front + h.front + b.hands, h, b }; }

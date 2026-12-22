@@ -16,7 +16,7 @@
 //         open: true (no ring of ink at the shoulder: draw .below BEFORE the trunk, .svg after it, trunk and sleeve in one colour) })
 //     -> { svg, wrist (softly clamped to the reach: put the hand HERE), elbow, dir (deg), stub, cuff }     draw arm, then hand. The shoulder end is round and open: the body's armhole covers it.
 //   attach(pose, armOpts, handOpts) -> { svg, arm, hand } = both at once, the hand on the clamped wrist; handOpts.bent = deg off the forearm's own direction, when no aim is given.
-//   limb({ from, to (the GRIP point of the hand: rim, ring, mirror edge, child's back), pose, poseTo, u, aim | bent, side, bend, k, sleeve, size, owner, far, ring, skin, holds, touch, len, slack (0.12; .03 = a nearly straight arm that hangs), min (shortest drawn length, 0.62 of the arm), split (share of the upper arm while short), by: "wrist" })
+//   limb({ from, to (the GRIP point of the hand: rim, ring, mirror edge, child's back), pose, poseTo, u, aim | bent, side, bend, k, sleeve, size, owner, far, ring, skin, holds, touch, len, slack (0.12; .03 = a nearly straight arm that hangs), min (shortest drawn length, 0.62 of the arm), split (share of the upper arm while short), swing 1 (front views: the elbow finds the lower, outer side by itself, smoothly), by: "wrist" })
 //     -> { arm (svg), hand (= hand()), a (= arm()), grip }     arm + hand solved together: the pose's grip point lands on `to`; an arm whose target comes close is drawn shorter (it points at the camera), smoothly. Use this for acting.
 //   Tools for say-him / say-wife (and whoever wants them): path, sample, tubePts, tube, ink, shape, taperLine, tr, f1
 // Pure functions, no state, no random.
@@ -49,8 +49,8 @@ export function shape(P, fill, inside = "", w = 0, o = {}) {
 }
 // several overlapping forms as ONE outline: ink under all of them, shadow tone, then the light tone pushed off the shadow side
 function union(ds, w, f, s, off, inside = "") {
-  const id = SY.uid("u"), use = ds.map((_, i) => `<use href="#${id}${i}"/>`).join("");
-  return `<defs>${ds.map((d, i) => `<path id="${id}${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g><g fill="${s}">${use}</g>` +
+  const id = SY.uid("u"), use = ds.map((_, i) => `<use href="#${id}_${i}"/>`).join("");
+  return `<defs>${ds.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g><g fill="${s}">${use}</g>` +
     `<clipPath id="${id}c">${use}</clipPath><g clip-path="url(#${id}c)"><g fill="${f}" transform="translate(${f1(off[0])} ${f1(off[1])})">${use}</g>${inside}</g>`;
 }
 
@@ -79,7 +79,7 @@ add("spreadBack", FLAT, [[0.4, -0.11], [0.61, -0.155], [0.77, -0.19], 0.108], [[
 add("rest", FLAT, [[0.4, -0.11], [0.61, -0.11], [0.77, -0.05], 0.096], [[0.42, 0], [0.64, 0.02], [0.8, 0.08], 0.1], [[0.39, 0.12], [0.56, 0.15], [0.7, 0.2], 0.094], [[0.13, -0.07], [0.3, -0.2], [0.48, -0.21], 0.1, 0.078], [0.45, 0.05]);
 add("relax", FLAT, [[0.39, -0.1], [0.58, -0.1], [0.73, -0.05], 0.096], [[0.41, 0], [0.61, 0.03], [0.76, 0.09], 0.098], [[0.38, 0.11], [0.54, 0.15], [0.66, 0.2], 0.092], [[0.12, -0.06], [0.3, -0.18], [0.48, -0.17], 0.098, 0.078], [0.45, 0.05]);
 add("fist", BALL, cA, cB, cC, [[0.1, -0.13], [0.26, -0.21], [0.43, -0.13], 0.098, 0.084], [0.3, 0], { curled: 1 });
-add("wheel", BALL, cA, cB, cC, [[0.12, -0.12], [0.27, -0.27], [0.33, -0.4], 0.1, 0.082], [0.3, 0.02], { curled: 1, under: "T" });
+add("wheel", BALL, cA, cB, cC, [[0.12, -0.12], [0.28, -0.245], [0.45, -0.24], 0.1, 0.085], [0.3, 0.02], { curled: 1, under: "T" });
 add("grip", BALL, cA, cB, cC, [[0.12, -0.1], [0.34, -0.26], [0.56, -0.25], 0.1, 0.082], [0.32, 0.02], { curled: 1, under: "T" });
 add("point", BALL, [[0.32, -0.14], [0.6, -0.17], [0.9, -0.17], 0.088], [[0.31, 0.01], [0.41, 0.015], [0.485, 0.02], 0.105], cC, [[0.1, -0.12], [0.22, -0.27], [0.38, -0.36], 0.098, 0.08], [0.98, -0.17], { curled: 1 });
 add("touch", BALL, [[0.32, -0.14], [0.57, -0.19], [0.8, -0.13], 0.088], [[0.32, 0.01], [0.46, 0.03], [0.55, 0.08], 0.102], [[0.29, 0.14], [0.4, 0.16], [0.47, 0.2], 0.096], [[0.1, -0.12], [0.26, -0.26], [0.45, -0.29], 0.098, 0.078], [0.87, -0.11], { curled: 1 });
@@ -113,9 +113,9 @@ export function hand(name, o = {}) {
   // the mitt: palm + three lobes = one outline
   const mitt = (fs) => {
     if (!fs.length) return "";
-    const ds = fs.map((f) => parts[f]), id = SY.uid("u"), use = ds.map((_, i) => `<use href="#${id}${i}"/>`).join("");
+    const ds = fs.map((f) => parts[f]), id = SY.uid("u"), use = ds.map((_, i) => `<use href="#${id}_${i}"/>`).join("");
     const all = use + (stubPath && fs.includes("P") ? `<path d="${stubPath}"/>` : "");
-    return `<defs>${ds.map((d, i) => `<path id="${id}${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g>` + (fs.includes("P") && st ? st : "") +
+    return `<defs>${ds.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g>` + (fs.includes("P") && st ? st : "") +
       `<g fill="${sk.s}">${use}</g><clipPath id="${id}c">${all}</clipPath><g clip-path="url(#${id}c)">${stubPath && fs.includes("P") ? `<path d="${stubLit}" fill="${sk.f}"/><path d="${stubLit}${stubSh}" fill="${sk.s}" fill-rule="evenodd"/>` : ""}<g fill="${sk.f}" transform="translate(${f1(off[0])} ${f1(off[1])})">${use}</g></g>`;
   };
   // the thumb: its ink fades toward its root, so it grows out of the palm
@@ -164,7 +164,7 @@ export function arm(o) {
     const ws = SLEEVE[o.sleeve].map((v) => v * k * wd), hw = along(ws), wv = (d) => o.weave ? `<path d="${d}" fill="${o.weave}"/>` : "";
     if (o.sleeve === "shirt") {
       s = union([foreT], w, sk.f, sk.s, off, `<path d="${tube([El, ln2(El, W, 0.24)], () => fw(0.2) * 1.1, { root: true })}" fill="${sk.s}" opacity="0.5"/>`);
-      const c = [...upC, ...bow.slice(0, 3)], dU = tube(c, (v) => hw(v) - slim, { root: true });
+      const c = [...upC, ...bow.slice(0, 3)], dU = tube(c, (v) => hw(v) - slim, { root: true, tip: false });
       if (open) capInk(dU); const un = (i2) => open ? flow(dU, lowOf(c, (v) => hw(v) - slim), cf, csh, off, i2) : union([dU], w, cf, csh, off, i2); s += un(wv(dU) + taperLine([ln2(S, El, 0.5), ln2(S, El, 0.72), ln2(S, El, 0.88)].map((p, i) => [p[0] + I[0] * ws[1] * (0.1 + i * 0.22), p[1] + I[1] * ws[1] * (0.1 + i * 0.22)]), w * 0.6, { col: mix(csh, E.ink, 0.4), a: 0.6 })) + (open ? sides(tubePts(c, (v) => hw(v) - slim + w * 0.5, { root: true, tip: false }), c.length, ws[0], c, hw) : "");
       // the roll: a soft cuff round the elbow, turned a little into the forearm
       const m = Math.atan2(U[1] * 0.62 + F[1] * 0.38, U[0] * 0.62 + F[0] * 0.38), cx = [Math.cos(m), Math.sin(m)], ny = [-cx[1], cx[0]], h = 0.212 * k * wd, C0 = [El[0] - cx[0] * 0.05 * k, El[1] - cx[1] * 0.05 * k], q = (x, y, c2) => [C0[0] + cx[0] * x * k + ny[0] * y * h, C0[1] + cx[1] * x * k + ny[1] * y * h, ...(c2 ? [c2] : [])];
@@ -180,7 +180,7 @@ export function arm(o) {
       cuff = Wc;
     }
   }
-  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * (size === "child" ? 0.8 : 0.84), headW: 0.7 * k, handLen: LEN[size] * k, sleeveW: 0.36 * k * wd, cuff, glove: W, side: o.side ?? true, creature: size === "bone", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
+  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * (size === "child" ? 0.8 : 0.84), headW: 0.7 * k, handLen: LEN[size] * k, sleeveW: 0.36 * k * wd, cuff: W /* bare skin runs on under the hand: no gap to judge */, glove: W, side: o.side ?? true, creature: size === "bone", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
   return { svg: s, below, wrist: W, elbow: El, dir: fd / D, udir: ud / D, cuff, stub };
 }
 export function attach(pose, ao, ho = {}) {
@@ -193,7 +193,12 @@ export function limb(o) {
   let W = o.to.slice(0, 2), a = null, aim = o.aim;
   for (let i = 0; i < 4; i++) {
     const d = Math.hypot(W[0] - o.from[0], W[1] - o.from[1]) / k, tot = Math.min(full, Math.max((o.min ?? 0.62) * full, d * (1 + (o.slack ?? .12)) + 0.8 * (o.slack ?? .12) * full)), up1 = lerp(o.split ?? R[0] / full, R[0] / full, clamp((tot / full - 0.55) / 0.4)), len = o.len ?? [tot * up1, tot * (1 - up1)];
-    a = arm({ ...o, to: W, size, len, owner: i === 3 ? o.owner : undefined, fore: tot / full, holding: !!o.holds }); if (i === 3) break;
+    let elbow = o.elbow;
+    if (o.swing && !elbow) {   // people's elbows point down and out: when the hand goes out or up, the elbow swings through the arm's line to the lower side (nothing flips)
+      const [l1, l2] = len, dd = Math.max(0.02, Math.min(d, (l1 + l2) * 0.985), Math.abs(l1 - l2) + 0.02), x = (l1 * l1 - l2 * l2 + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), bd = o.bend ?? 1, th = Math.atan2(W[1] - o.from[1], W[0] - o.from[0]); let ph = (bd > 0 ? th / D - 90 : 90 - th / D); ph = ((ph + 120) % 360 + 360) % 360 - 120;
+      const v = clamp((ph - 12) / 66), g = (1 - 2 * v * v * (3 - 2 * v)) * bd * o.swing, u1 = [Math.cos(th), Math.sin(th)]; elbow = [o.from[0] + (u1[0] * x - u1[1] * h * g) * k, o.from[1] + (u1[1] * x + u1[0] * h * g) * k];
+    }
+    a = arm({ ...o, to: W, size, len, elbow, owner: i === 3 ? o.owner : undefined, fore: tot / full, holding: !!o.holds }); if (i === 3) break;
     if (o.aim === undefined) aim = a.dir + (o.bent ?? 0);
     if (o.by !== "wrist") W = wristFor(pose, { ...base, aim, grip: o.to });
   }
