@@ -1,0 +1,2 @@
+intended S16 ARM_POP lusca.r2  the first near-rail hand shoots up over the stern rail (edgeGrip's own fast rise, a slap on the rail)
+intended S16 HAND_POP lusca.r2  the same rise of the near-rail hand

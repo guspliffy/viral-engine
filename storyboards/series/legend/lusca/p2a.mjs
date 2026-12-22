@@ -109,8 +109,8 @@ function shot15(t, x) {
 }
 
 // ============================================================================================================ SHOT 16  37.20-39.60  F-RING, a longer lens from farther back: the two are big AND the near rails stay in the picture
-// hands (board t): left 37.90, right 38.35, then the two on the near rails in the foreground 38.80 / 39.10, the rest by 39.45. Heads: left 37.90, right 38.35, still 38.80; then shoulder to shoulder.
-const HANDS16 = [["L", 92, 37.9, 215], ["R", 98, 38.35, 215], ["L", -178, 38.8, 280], ["R", -178, 39.1, 280], ["L", 150, 39.2, 200], ["R", 160, 39.3, 200], ["R", 45, 39.45, 230]];   // side, boat X, landing, hand px
+// hands (board t): left 37.90, right 38.35, then the two on the near rails in the foreground 38.80 / 39.10, the bow pair 39.20 / 39.30. Heads: left 37.90, right 38.35, still 38.80; then shoulder to shoulder.
+const HANDS16 = [["L", 126, 37.9, 205], ["R", 130, 38.35, 205], ["L", -194, 38.8, 260], ["R", -194, 39.1, 260], ["L", 186, 39.2, 200], ["R", 190, 39.3, 200]];   // side, boat X, landing, hand px; only where the rail stands far enough inside the frame to show the arm behind the hand
 const CAM16 = { C: [-900, 0, 320], yaw: 0, pitch: 14.5, F: 8000, cx: 540, cy: 860 };
 const hit = (t) => HANDS16.reduce((s, h) => { const v = (t - h[2]) / 0.2; if (v > 0 && v < 1) { s.px += 3 * (1 - v); s.deg += (h[0] === "L" ? -1 : 1) * Math.cos(v * 9) * (1 - v); } return s; }, { px: 0, deg: 0 });   // each landing: 3 px and 1 deg of roll, gone in 6 f
 const gaze = (who, u) => { const Y = who === "papa" ? 35 : -35, L = -50, R = 50, a = 0.7, b = 1.15, d = 1.6;   // u of 37.90 / 38.35 / 38.80 are 0.70 / 1.15 / 1.60; 6 f turns
