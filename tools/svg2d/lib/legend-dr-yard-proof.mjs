@@ -33,7 +33,7 @@ if (mode === "grave") {
   const cells = [0, 0.5, 1].map((u) => { DR.resetIds(); DR.mood("cold"); const g = grave("edge", { u, t: 0.5 }); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${DR.defs()}<rect x="-60" y="-60" width="1200" height="2040" fill="${DR.M.snow}"/>${g.back}${g.cloth}${g.front}<text x="40" y="200" font-size="70" fill="#fff">edge u=${u}</text></svg>`; });
   await shot(cells, 3, 396, 704, out);
 } else if (mode === "sheet") {
-  await shot(Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard").map((k) => frame(k, 1.3)), 5, 232, 413, out);
+  await shot(Object.keys(DP.VIEWS).filter((k) => DP.VIEWS[k].set === "yard").map((k) => frame(k, 1.3)), 5, 224, 398, out);
 } else if (mode === "view") {
   await shot([frame(arg, Number(arg2 ?? 1.3))], 1, 810, 1440, out);
 } else if (mode === "key") {
