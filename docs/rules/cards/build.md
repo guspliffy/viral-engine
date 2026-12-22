@@ -25,22 +25,15 @@ the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the boar
 wave. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths: `lib/mouthtime.mjs`.
 `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
-**3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
-writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes one
-items file per slice; a strip of `farm.mjs --preview` for stiff motion; ONE Sol batch for the film on the PC; the
-director's one 1200 px sheet per part. **Same turn:** the cover Codex job (prompt + 2-3 clean frames).
-
-**3b. Boards coded by two composers: check and fix in ONE run** (Teke Teke, 22 Dec 2026: 14 items, about $4 for both
-steps, target 23). The director looks at the whole film at 4 fps (`film.mjs`), writes max 10 items with the how into
-`fix/FRAME-CHECK.md` and triages the gates; ONE fresh `creative-director` (`stage: fix`) then looks at the fast moves
-at 12 fps, adds max 8 items (`fix/DESIGN-CHECK.md`), fixes both lists itself and proves the gates. The director looks
-at the changed parts once, then renders. Step 4 is only for boards with slice builders.
-
-**4. ONE fix pass:** the director decides every item's how and groups them by slice file; one fresh builder per file,
-one wave, each READs only its items file; the monster's: a fresh `creative-director` (`stage: fix`, medium). A fault
-in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board; slices get no fixer
-for it. No second check: what is still open is hidden by staging or cut, or named on the draft card. Paste the
-builders' LEARNED bullets into the findings file.
+**3 + 4. ONE check pass and ONE fix pass, in one run** (Teke Teke: 14 items, ~$4).
+The gates (`limbgate`, `headcheck`, `framecheck`, `armcheck`) run over the whole board; the director writes the meant
+findings ONCE as `intended` lines in the board's `.limb-warns.txt`. The director looks at the whole film at 4 fps
+(`film.mjs`) and writes max 10 items, each with its how, into `fix/FRAME-CHECK.md`. Then one fresh
+`creative-director` (`stage: fix`) looks at the fast moves at 12 fps, adds max 8 items (`fix/DESIGN-CHECK.md`), fixes
+both lists itself and proves the gates. Then one look at the changed parts. No second check: what is still
+open is hidden by staging or cut, or named on the draft card. **Same turn:** the cover Codex job.
+Only a board with slice builders: `triage.mjs` writes one items file per slice, one fresh builder per file;
+a fault in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board.
 
 **5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck clean; `node
 tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the named departures, the taste items.
