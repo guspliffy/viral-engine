@@ -81,7 +81,7 @@ export function clasp(p0, p1, s, o = {}) {
 const V19a0 = { C: [180, 112, 92], yaw: 182, pitch: 3, F: 1800, cx: 640, cy: 960, cut: [] };
 const V19a1 = { ...V19a0, F: 1960, cx: 600 };
 const V19b0 = { C: [-4, -34, 78], yaw: 91, pitch: 0, F: 1650, cx: 560, cy: 960, cut: ["north", "front"] };
-const V19b1 = { ...V19b0, F: 2600, cx: 745, cy: 880 }, V19b2 = { ...V19b1, F: 2700 };
+const V19b1 = { ...V19b0, F: 2600, cx: 835, cy: 880 }, V19b2 = { ...V19b1, F: 2630 };
 const T19A = (t) => (t < 46.35 ? 2.0 + 0.4 * (t - 45.3) / 1.05 : 2.4 + (t - 46.35));      // A: June's move clock: both hands stay on the cloth until 46.4
 
 // A: she lifts the red corner from the boards and draws it up round the girl, who sits up
@@ -107,10 +107,12 @@ function scene19a(v, t, x) {
 
 // the pair hand in hand from the side (19B and the start of 20B): June leans in, both hands go to the clasp, the clasp is drawn on top
 const SIDE = { june: [18, 140], girl: [-40, 118], meet: [-4, 128, 50] };
+// from the side her other hand stays under the blanket, behind her (loose at the frame's edge it read as a third hand in the clasp's picture)
+const tuck = (s) => { s.st.pose.hands.R = { at: [-0.3, 1.25, -0.25], curl: 0.6 }; return s; };
 function pairSide(v, t, o = {}) {
   const Aj = K.put(v, "june", SIDE.june, 190, 0, null), q = BW.camera(v).project(SIDE.meet), m = [q.x, q.y], gap = 0.16 * Aj.k, kj = Aj.k, gy = -60;
   const gG = [m[0] + gap, m[1] - 0.04 * kj], pull = o.pull ?? 0, gJ = [m[0] - gap, m[1] + 0.04 * kj];
-  const G = girl(v, t, () => (o.open ? BE.letGo(t, { yaw: gy, t0: o.open, smileAt: 4, grip: gG, hand: "L" }) : BE.sitStep(t, { yaw: gy, t0: TOUCH - 32 / 30, grip: gG, hand: "L" })), SIDE.girl.length ? { yaw: gy } : {}, SIDE.girl);
+  const G = girl(v, t, () => tuck(o.open ? BE.letGo(t, { yaw: gy, t0: o.open, smileAt: 4, grip: gG, hand: "L" }) : BE.sitStep(t, { yaw: gy, t0: TOUCH - 32 / 30, grip: gG, hand: "L" })), SIDE.girl.length ? { yaw: gy } : {}, SIDE.girl);
   const J = actorOf("june", "snow", whiteAt(t), 1, 1), lim = { limit: BW.camera(v).project([0, 140, 0]).x, limitSide: 1 };
   const s = dw("kneelWrap", J, mvOf(t), moveO(v, Aj, G.D, gJ, { ...lim, pullDeg: 2 })), pose = JSON.parse(JSON.stringify(s.pose));
   pose.pitch = (pose.pitch ?? 0) + (o.lean ?? 14) - 3 * pull; pose.head = { ...(pose.head ?? {}), nod: o.nod ?? pose.head?.nod ?? 10 }; if (o.expr) pose.expr = o.expr;
@@ -182,10 +184,10 @@ function fall(v, t, base, J) {
   const leafP = (th) => { const L = BW.leaf(th), q = L.at(1, 2), e = cam.project([q[0], q[1], 25]); return [zOf(e.x) - 0.1, (Aj.y - e.y) / Aj.k]; };
   const hip = [p.root[0], p.root[1], p.root[2]], cap = 0.985 * (P.thigh + P.shin), go = sm((t - (SOLE - 0.13)) / 0.13), dn = sm((t - 52.32) / 0.28);
   const foot = (S) => {
-    const d = S === "L" ? 1 : -1, b0 = K0.feet[S], rest = [d * 0.26, 0, p.root[2] + 1.3 + (S === "L" ? -0.22 : 0)], near = S === "R", up = 0.3 * Math.sin(Math.PI * f) * (S === "L" ? 1 : 0.7);
+    const d = S === "L" ? 1 : -1, b0 = K0.feet[S], rest = [d * 0.26, 0, p.root[2] + (S === "L" ? 1.3 : 1.62) + (S === "L" ? -0.22 : 0)], near = S === "R", up = 0.3 * Math.sin(Math.PI * f) * (S === "L" ? 1 : 0.7);
     let b = lerp3(b0.ball, rest, f), pitch = lerp(b0.pitch ?? 0, 0, f); b[1] = Math.max(0, b[1] + up);
     if (near && go > 0) { let [z, y] = leafP(open20(t)); const dz = z - hip[2], dy = y - hip[1] - 0.2, l = Math.hypot(dz, dy); if (l > cap) { z = hip[2] + dz * cap / l; y = hip[1] + 0.2 + dy * cap / l; } b = lerp3(lerp3(b, [d * 0.2, y, z], go), rest, dn); pitch = lerp(lerp(pitch, -68, go), 0, dn); }
-    return { ball: b, pitch, planted: b[1] < 0.02, yaw: 0 };
+    return { ball: b, pitch, planted: false, yaw: 0 };
   };
   p.feet = { L: foot("L"), R: foot("R") }; p.legPoles = { L: [0.12, 1, 0.7], R: [-0.12, 1, 0.7] }; p.cloth = { run: 0, kneel: 1 - f, sit: 0 };
   p.head = { ...(K0.head ?? {}), nod: lerp(K0.head?.nod ?? 8, 4, f), yaw: 0, tilt: 0 };
@@ -205,13 +207,16 @@ function samPulls(v, t, jp) {
 }
 // a plain contact shadow on the boards (the kit's cast shadow copies the whole figure: 250 KB a frame for two)
 const ground = (c, rx, ry) => `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#0c0a20" opacity="0.38"/>`;
+// the kneel she falls from is only worked out, not drawn, after FREE: it stays out of the checkers' logs
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+const unlogged = (on, fn) => { if (!on) return fn(); const keep = LOGS.map((n) => globalThis[n]); LOGS.forEach((n) => { globalThis[n] = []; }); try { return fn(); } finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); } };
 function scene20b(v, t, x) {
   LB.mood("snow");
-  const cs = x.TIM.cues, p = pairSide(v, Math.min(t, FREE), { open: cs.hand_opens[0], close: 1 - clamp((t - cs.hand_opens[0]) / 0.2), lean: 18, pull: 0.4, nod: 6, expr: { state: "fear" } });
+  const cs = x.TIM.cues, p = unlogged(t > FREE, () => pairSide(v, Math.min(t, FREE), { open: cs.hand_opens[0], close: 1 - clamp((t - cs.hand_opens[0]) / 0.2), lean: 18, pull: 0.4, nod: 6, expr: { state: "fear" } }));
   let jSvg = p.jSvg, jp = p.pts, mouth = p.mouth, post = p.post, sam = null, foot = [p.Aj.x, p.Aj.y];
   if (t > FREE) {
     const q = fall(v, t, p, p.J), person = K.june("snow", { white: 1, side: 1 }); jp = BP.ptsOf(person, q.pose, q.at); jSvg = drawLayered(person, q.pose, q.at); mouth = [jp.head[0] + 0.42 * jp.k, jp.head[1] + 0.3 * jp.k];
-    const G = girl(v, t, () => BE.letGo(t, { yaw: -60, t0: cs.hand_opens[0], smileAt: 4, grip: [p.G.D.pts.hand.L[0], p.G.D.pts.hand.L[1]], hand: "L" }), { yaw: -60 }, SIDE.girl); p.G = G;
+    const G = girl(v, t, () => tuck(BE.letGo(t, { yaw: -60, t0: cs.hand_opens[0], smileAt: 4, grip: [p.G.D.pts.hand.L[0], p.G.D.pts.hand.L[1]], hand: "L" })), { yaw: -60 }, SIDE.girl); p.G = G;
     const bl = BP.blanket("wrap", K.bekBody(G.D, G.A, true), t, { u: 1, fine: false }); p.gSvg = bl.back + G.D.back + G.D.body + bl.front; post = ""; p.front = G.D.front; sam = samPulls(v, t, jp); foot = [q.at.x + q.pose.root[2] * q.at.k, q.at.y];
   }
   const bA = K.put(v, "boy", [-31, 168], 0, -8, -60), bs = BE.bootsStep(99, { from: bA, to: bA, steps: 3, stepF: 11, yaw: -60 }); bs.st.tilt = 10; bs.st.face = t < cs.hand_opens[0] - 0.02 ? "talk" : "smile"; bs.st.talk = x.talk("L15", t); bs.st.smile = 0.4;
@@ -263,10 +268,10 @@ function draw21(t, x) {
   const sh = Aj.y - 3.78 * kj, hold = [Aj.x - 0.5 * kj, sh + 0.42 * kj], inS = [As.x + 1.2 * ks, As.y - 3.45 * ks], lips = [As.x + 0.98 * ks, As.y - 4.08 * ks], low = (S, d) => { const h = sJ.pose.hands[S], q = torsoOf(sJ.pose, JJ.P)[S === "L" ? "sL" : "sR"]; h.elbow = [(q[0] + h.at[0]) / 2 + (S === "L" ? 0.12 : -0.12), (q[1] + h.at[1]) / 2 - d, (q[2] + h.at[2]) / 2 - 0.2]; };
   const hand = lerp2(lerp2(hold, inS, offer), lips, lift), P1 = { t: 1e3, step: false, lean: 0 };
   sJ = reachTo(JJ, sJ, "L", () => pxHH(hand, Aj), { ...P1, pose: "open" }); low("L", 0.7);
-  const w = BP.ptsOf(K.june("calm", { white: 1 }), sJ.pose, { ...Aj, yaw: sJ.Y }), rel = sm((t - 54.4) / 0.28);
-  if (rel < 1) { const g = [w.wrL[0] + 0.1 * (w.elbL[0] - w.wrL[0]), w.wrL[1] + 0.1 * (w.elbL[1] - w.wrL[1]) + 0.05 * kj], down = [Aj.x - 0.52 * kj, sh + 1.8 * kj]; sJ = reachTo(JJ, sJ, "R", () => pxHH(lerp2(g, down, rel), Aj), { ...P1, pose: rel > 0.1 ? "open" : "hold" });
+  const w = BP.ptsOf(K.june("calm", { white: 1 }), sJ.pose, { ...Aj, yaw: sJ.Y }), rel = sm((t - 53.95) / 0.95);
+  if (rel < 1) { const g = [w.wrL[0] + 0.1 * (w.elbL[0] - w.wrL[0]), w.wrL[1] + 0.1 * (w.elbL[1] - w.wrL[1]) + 0.05 * kj], down = [Aj.x - 0.52 * kj, sh + 1.5 * kj]; sJ = reachTo(JJ, sJ, "R", () => pxHH(lerp2(g, down, rel), Aj), { ...P1, pose: t > 53.9 ? "open" : "hold" });
     const h = sJ.pose.hands.R, q = torsoOf(sJ.pose, JJ.P).sR, low0 = h.elbow, low1 = [(q[0] + h.at[0]) / 2 - 0.12, (q[1] + h.at[1]) / 2 - 0.62, (q[2] + h.at[2]) / 2 - 0.2]; h.elbow = lerp3(low0, low1, rel); }
-  else sJ = reachTo(JJ, sJ, "R", () => pxHH([Aj.x - 0.52 * kj, sh + 1.8 * kj], Aj), { ...P1, pose: "open" });
+  else sJ = reachTo(JJ, sJ, "R", () => pxHH([Aj.x - 0.52 * kj, sh + 1.5 * kj], Aj), { ...P1, pose: "open" });
   low("R", 0.62);
   const sIn = { t, t0: OFFER, ramp: 0.42, step: false, lean: 0, pose: "open" }, cup = lerp2(inS, lips, lift);
   sS = reachTo(SS, sS, "L", () => pxHH([cup[0] + 0.02 * ks, cup[1] + 0.12 * ks], As), sIn);
