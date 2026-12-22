@@ -45,11 +45,18 @@ function draw16(t, x) {
   LB.mood("lamp");
   const set = K.set(v, t, { hall, out: { heap: 0 }, door: { open: 0, bolt: 0, chain: "on" } });
   const D = set.D, Aj = K.put(v, "june", [26, 130], 180, 0, 74), J = actorOf("june", "lamp", 1);
-  const lh = D.at.leafHands, chain = px(D.at.chainEnd), mv = t - 37.6;            // move clock: the forehead goes down at 38.10 (+.5 in), the fingers arrive on the chain at 40.6
+  const lh = D.at.leafHands, chain = px(D.at.chainEnd), mv0 = t - 37.6;            // move clock: the forehead goes down at 38.10 (+.5 in), the fingers arrive on the chain at 40.6
+  // fix pass: the free hand starts at .7 and rises over 1.8 s (the lib ramps in 0.7 s: the elbow swept 76 px a frame at 39.5); the lib clock runs at .39 through the ramp, then 1.6, still arriving at 40.6
+  const C0 = 0.7, RAMP = 1.8, mv = mv0 < C0 ? mv0 : mv0 < C0 + RAMP ? C0 + (mv0 - C0) * 0.7 / RAMP : C0 + 0.7 + (mv0 - C0 - RAMP) * 0.8 / (3.0 - C0 - RAMP);
   const e = x.word("L12", 4), eyes = 1 - sm((t - (e - 0.05)) / 0.18), talk = x.talk("L12", t);
-  const o = { at: Aj, yaw: 74, forehead: [lh[1].x - 0.45 * Aj.k, Aj.y - 4.4 * Aj.k - 92], palm: px(lh[0]), chain, palm2: [chain[0], chain[1] + 0.55 * Aj.k], c0: 1.5, in: 0.8, lift: [0, 0],
+  const o = { at: Aj, yaw: 74, forehead: [lh[1].x - 0.45 * Aj.k, Aj.y - 4.4 * Aj.k - 92], palm: px(lh[0]), chain, palm2: [chain[0], chain[1] + 0.55 * Aj.k], c0: C0, in: 0.8, lift: [0, 0],
     expr: { state: "talk", talk, tearful: 1, blink: clamp(eyes) } };
   const s = dw("reachChain", J, mv, o);
+  // head bowed about 40 deg, not 67 (the forehead stays on the wood: the head centre is the lib's)
+  const hdw = sm(mv / 0.8) * (1 - sm((mv - (C0 + 1.5)) / 0.55)), dn = -27 * hdw;
+  s.pose = { ...s.pose, head: { ...(s.pose.head || {}), nod: (s.pose.head?.nod ?? 0) + dn } };
+  const rot = (p0, c, a) => { const r = a * Math.PI / 180, dx = p0[0] - c[0], dy = p0[1] - c[1]; return [c[0] + dx * Math.cos(r) - dy * Math.sin(r), c[1] + dx * Math.sin(r) + dy * Math.cos(r)]; };
+  s.pts = { ...s.pts, mouth: rot(s.pts.mouth, s.pts.head, dn * (Aj.x > 0 ? 1 : 1)) };
   const at = { x: Aj.x + s.x * Aj.k, y: Aj.y, k: Aj.k, yaw: s.yaw, on: "floor" };
   const jSvg = drawLayered(K.june("lamp"), s.pose, at);
   const hd = s.pts.head;
@@ -62,13 +69,15 @@ function draw16(t, x) {
   return K.frame(v, t, { set, inside: ins.sort((a, b) => b.z - a.z), la: 0.5, breath: x.talk("L12", t) > 0 ? "" : breath });
 }
 
+const SAMX = 60;   // fix pass: 70 cut his face at the left edge; at 60 the whole face is in
 // Sam, shot 16: lower left, reaching for her hem
 function samHem(v, t, x, sJ, atJ, Aj) {
   const tIn = x.word("L12", 9) - 0.15, w = sm((t - tIn) / 0.45);
   if (t < tIn - 0.5) return null;
-  const As = K.put(v, "sam", [70, 112], 180, 0, 62), S = actorOf("sam", "lamp", 1);
+  const As = K.put(v, "sam", [SAMX, 112], 180, 0, 62), S = actorOf("sam", "lamp", 1);
   const hem = sJ.pts.pelvis ? [sJ.pts.pelvis[0], sJ.pts.pelvis[1] + 0.35 * Aj.k] : [atJ.x, atJ.y - 2.2 * Aj.k];
   let st = S.rest(t);
+  st = { ...st, pose: { ...st.pose, expr: { state: "tearful" } } };
   const tg = () => pxHH(hem, As);
   st = reachTo(S, st, "R", tg, { t: t - tIn, t0: 0, ramp: 0.45, step: false, lean: 6, pose: "hold" });
   const pose = st.pose ?? S.rest(t).pose;
@@ -89,6 +98,8 @@ function draw17(t, x) {
   const s0 = sib("hangOnArm", J, S, mvT, { at: 0.8, hold: 2.4, hand: chain, cam, yaw: 60, seed: 0 });
   const at = { x: Aj.x - s0.J.x * Aj.k, y: Aj.y, k: Aj.k };
   const jP = BP.ptsOf(K.june("lamp"), s0.J.pose, { x: at.x + s0.J.x * at.k, y: at.y, k: at.k, yaw: s0.J.yaw });
+  s0.S.pose = { ...s0.S.pose, expr: x.talk("L13", t) > 0.04 ? { state: "talk", talk: x.talk("L13", t), tearful: 1 } : { state: "tearful" } };   // every word of L13, brows up, begging
+  s0.J.pose = { ...s0.J.pose, expr: { state: "tearful" } };                                      // June listens, mouth closed
   const sSvg = drawSib(K.june("lamp"), K.sam("lamp"), s0, { ...at });
   const sP = BP.ptsOf(K.sam("lamp"), s0.S.pose, { x: at.x + s0.S.x * at.k * KS, y: at.y, k: at.k * KS, yaw: s0.S.yaw });
   x.face(jP.head[0], jP.head[1], at.k * 0.5); x.face(sP.head[0], sP.head[1], at.k * KS * 0.5);
