@@ -27,7 +27,7 @@ const KIND = {
 // lands nearly straight (cap) and the pelvis rises over it. Plain people keep the gait the delivered videos have.
 const FINE_WALK = { child: { arm: [21, -23], elbow: 26, bob: 0.006, yaw: 5, cap: 0.994, step: 0.4, heelUp: 0.16, push: 30 }, woman: { arm: [17, -20], elbow: 22, bob: 0.006, yaw: 5, cap: 0.994, step: 0.39, heelUp: 0.18, push: 30 },
   man: { arm: [17, -21], elbow: 22, bob: 0.006, yaw: 4, cap: 0.994, step: 0.38, heelUp: 0.18, push: 30 }, elder: { arm: [8, -10], elbow: 34, bob: 0.008, yaw: 3, cap: 0.985 } };
-export const gaitOf = (person) => { const K = KIND[person.kind]; return person.fine ? { ...K, walk: { ...K.walk, ...FINE_WALK[person.kind] } } : K; };
+export const gaitOf = (person) => { const K = KIND[person.kind] ?? KIND.woman; return person.fine ? { ...K, walk: { ...K.walk, ...(FINE_WALK[person.kind] ?? FINE_WALK.woman) } } : K; };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
 
 // ---- frames: a state { pose, Y (total yaw), x (hh) }; world = Ry(Y) * p + [x, 0, 0]

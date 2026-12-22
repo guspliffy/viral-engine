@@ -34,7 +34,7 @@
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock, headScaled } from "./stock.mjs";
-import { FINE } from "./draw.mjs";
+import { FINE, seatOf } from "./draw.mjs";
 import { fineOf } from "./fine.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
   faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
@@ -104,7 +104,7 @@ function dinoTailUnder(person, G, c) { const { R } = G; return Math.cos((R.Y ?? 
 function geometry(person, pose0, at) {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
   const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined, ...(FINE.on ? { soft: true } : {}) }, pose = def.pose ? def.pose(pose0, at2) : pose0;
-  const R = person.fig.solve(pose, at2);
+  const R = seatOf(person.fig.solve(pose, at2), pose, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   return { R, k: at2.k, pose, hipRest: (at2.y ?? 0) - (person.fig.P.hip - person.fig.P.ankle) * at2.k };
 }
@@ -434,7 +434,7 @@ function crossCollar(person, G, c) {
   const NL = B.at(-0.02, -nw), NR = B.at(-0.02, nw);
   const stroke = (pts, sm = true) => line(pts, INK, w + 2 * ink, { smooth: sm }) + line(pts, col, w, { smooth: sm });
   let s;
-  if (cY < -0.25) s = stroke([NL, B.at(0.07, 0), NR]);   // nape band: a shallow curve
+  if (cY < -0.25) { if (person.fine && person.id.hair === "loops") return ""; s = stroke([NL, B.at(0.07, 0), NR]); }   // nape band: a shallow curve (under the long loose hair it is hidden)
   else {
     const X = fr(0.4, 0.2), E = B.at(0.95, sw * 0.9 * (1 - Math.abs(sY) * 0.4) + sY * 0.2);
     // the long lapel is drawn first, the short one tucks into it (its end stops 0.03 short, no cross-over)

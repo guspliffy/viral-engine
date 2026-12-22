@@ -435,7 +435,7 @@ function outfit(ctx) {
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt, capsFar: "", capsMid: "", over };
   }
   if (g === "blusa") {   // El Silbon girl (11 Dec 2026, DESIGN 2): loose blouse to the hip, round neck with 7 ochre dots, elbow sleeves; plain skirt to mid shin, hem band 0.08; bare feet
-    const sp = skirtPts(R, k, B, P, { from: 0.9, wTop: 0.42, wHip: 0.52, hemW: 0.5, hemU: 0.5, cloth: ctx.pose.cloth });
+    const sp = skirtPts(R, k, B, P, { from: 0.9, wTop: 0.42, wHip: 0.52, hemW: 0.5, hemU: 0.5, cloth: ctx.pose.cloth, fill: [c.skirt, c.skirtS] });
     skirt += poly(sp, c.skirt, c.skirtS, k, { tension: 0.25, band: 0.3 });
     const row = (e) => [[lerp(sp[3][0], sp[2][0], Math.min(1, e * k / Math.max(1, sp[3][1] - sp[2][1]))), sp[3][1] - e * k], ...[4, 5, 6].map((i) => [sp[i][0], sp[i][1] - e * k]), [lerp(sp[7][0], sp[8][0], Math.min(1, e * k / Math.max(1, sp[7][1] - sp[8][1]))), sp[7][1] - e * k]];
     skirt += `<path d="${smoothD([...row(0.01), ...row(0.09).slice().reverse()], true, 0.2)}" fill="${c.skirtS}"/>`;
@@ -449,7 +449,7 @@ function outfit(ctx) {
     return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt, capsFar: "", capsMid: "", over };
   }
   if (g === "school") {   // navy school dress (K2 fix): the nightshirt rules above the hip, then an A-line skirt, hem 1.35 x hip width, 5 pleat lines, no neck trim
-    const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
+    const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, fill: [c.top, c.topS], cloth: ctx.pose.cloth });
     const hipH = Math.abs(pts[9][0] - pts[1][0]) / 2, hemH = Math.abs(pts[7][0] - pts[3][0]) / 2 || 1, cx = (pts[3][0] + pts[7][0]) / 2, sc = clamp(1.35 * hipH / hemH, 1, 1.7);
     const hm = [3, 4, 5, 6, 7].map((i) => [cx + (pts[i][0] - cx) * sc, pts[i][1]]);
     const out2 = [pts[0], pts[1], lerp2(pts[1], hm[0], 0.5), ...hm, lerp2(pts[9], hm[4], 0.5), pts[9], pts[10]];
@@ -462,7 +462,7 @@ function outfit(ctx) {
   }
   // knee nightshirt: one piece on the skirt rules (shoulder to just below the knee), round neck trim, bare shins
   // opt-in colour key hemLong (hh, number; Jersey Devil K2, 11 Dec 2026): the hem hangs that far above the floor (0.25 = ankle length); absent = unchanged
-  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth, ...(c.hemLong ? { floor: Number(c.hemLong) } : {}) });
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, fill: [c.top, c.topS], cloth: ctx.pose.cloth, ...(c.hemLong ? { floor: Number(c.hemLong) } : {}) });
   if (g === "nightshawl") skirt += feet(ctx, cY, sY);
   skirt += poly(pts, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
   if (k >= 70) for (const u of [0.35, 0.65]) { const a = lerp2(pts[1], pts[9], u), b = lerp2(pts[4], pts[6], u < 0.5 ? 0.1 : 0.9); skirt += line([a, lerp2(a, b, 0.85)], c.topS, iw); }

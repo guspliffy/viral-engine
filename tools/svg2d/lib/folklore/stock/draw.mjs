@@ -306,11 +306,14 @@ export function capSvg(F, pts, fill, shade, headD, skinS) {
   return s + shape(d, sc, fill, shade, k, { band: 0.3 });
 }
 // a body outline from rows [[d (hh below the neck along neck -> pelvis), W (front half width), D (half depth)]], hem sag at the end
+// tag a solved figure with what sitting low does to its clothes (stock.mjs, layers.mjs): bodyFrame and skirtPts read it
+export const seatOf = (R, pose, at) => { const t = Math.max(pose.cloth?.tent ?? 0, pose.cloth?.lap ?? 0); if (t) R.tent = t; if (t || pose.cloth?.kneel) R.floorY = at.y; return R; };
 export function bodyFrame(R, k, P) {
+  const tent = R.tent ?? 0, floor = R.floorY ?? null;
   const T = R.torso, nk = P2(T.neck), pv = P2(T.pelvis), L = P.neck - P.hip, Y = (R.Y ?? 0) * D2R, c = Math.abs(Math.cos(Y)), s = Math.abs(Math.sin(Y));
   const ax = [(pv[0] - nk[0]) / L, (pv[1] - nk[1]) / L], al = Math.hypot(ax[0], ax[1]) || 1, nr = [-ax[1] / al, ax[0] / al], nrm = nr[0] < 0 ? [-nr[0], -nr[1]] : nr;
   const fw = R.fwd?.[0] ?? 0;
-  const at = (d, off = 0) => [nk[0] + ax[0] * d + nrm[0] * off * k, nk[1] + ax[1] * d * (ax[1] > 0 ? 1 : 1) + nrm[1] * off * k];
+  const at = (d0, off = 0) => { const d = tent && d0 > L - 0.05 ? L - 0.05 + (d0 - L + 0.05) * (1 - 0.72 * tent) : d0; return [nk[0] + ax[0] * d + nrm[0] * off * k, nk[1] + ax[1] * d * (ax[1] > 0 ? 1 : 1) + nrm[1] * off * k]; };   // tent: sitting low, the hem of a tunic is pushed up by the lap
   const wid = (W, D) => Math.sqrt((W * c) ** 2 + (D * s) ** 2);
   const rows = (list, sag = 0.04) => {
     if (FINE.on) list = slopeRows(list);
@@ -321,16 +324,48 @@ export function bodyFrame(R, k, P) {
     if (FINE.on) res.fine = { kind: "top", B: frame, list };
     return res;
   };
-  const frame = { at, wid, rows, L, c, s, fw, nrm, nk, pv };
+  const frame = { at, wid, rows, L, c, s, fw, nrm, nk, pv, floor };
   return frame;
 }
 // a skirt / dress / robe, rebuilt each frame (DESIGN 3.4): waist, hips, outer knees + 0.12, hem points on the shins (hemU of the way
 // knee -> ankle) or o.floor (hem o.floor hh above the floor under the ankles), sag 0.05, always >= 0.08 wider than the legs.
 // o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right), cloth (pose.cloth; its swing = hem trail, hh) } -> screen points
 export function skirtPts(R, k, B, P, o) {
-  const res = skirtPts0(R, k, B, P, o);
+  let res; const long = FINE.on && o.floor != null ? clamp(o.cloth?.sit ?? 0) : 0, tw = clamp(Math.max(o.cloth?.tent ?? 0, long));   // a floor-length robe keeps its length on a seat: it hangs over the knees
+  res = skirtPts0(R, k, B, P, long ? { ...o, cloth: { ...o.cloth, sit: 0 } } : o);
+  if (tw) { B.lap = { fill: o.fill, u: o.floor != null ? 0.86 : clamp(o.hemU ?? 0.5, 0.42, 0.86) }; const T = tentPts(R, k, B, P, o); res = res.map((q, i) => lerp2(q, T[i], tw)); }
   if (FINE.on) res.fine = { kind: "skirt", B, from: o.from, wTop: o.wTop, cloth: o.cloth ?? {} };
   return res;
+}
+// cloth.tent 0..1 (poses.mjs: squats and knees up on the floor): the cloth is stretched over the pelvis, both knees and the shins, never under the floor.
+// The outline is the hull of those, read back as the same 11 points (waist, 2 side points, 5 hem points, 2 side points, waist)
+function tentPts(R, k, B, P, o) {
+  const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), wL = B.at(o.from, -wt), wR = B.at(o.from, wt), fl = (B.floor ?? Infinity) - 0.03 * k, C = [];
+  const disc = (q, r) => { for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * Math.PI; C.push([q[0] + r * Math.cos(a), Math.min(q[1] + r * Math.sin(a), fl)]); } };
+  disc(B.at(B.L - 0.02, 0), B.wid(o.wHip ?? 0.5, 0.42) * k); C.push(wL, wR);
+  for (const S of ["L", "R"]) { const kn = P2(Pp["knee" + S]), an = P2(Pp["ankle" + S]), u = o.floor != null ? 0.86 : clamp(o.hemU ?? 0.5, 0.42, 0.86); disc(P2(Pp["hip" + S]), lh * 1.2); disc(kn, lh * 0.95 + 0.05 * k); disc(lerp2(kn, an, u), lh * 0.9 + 0.07 * k); }
+  const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const H = hull(C), m = H.length, near = (q) => H.reduce((b, h, i) => (Math.hypot(h[0] - q[0], h[1] - q[1]) < Math.hypot(H[b][0] - q[0], H[b][1] - q[1]) ? i : b), 0);
+  // the hull runs top-left -> top-right -> bottom-right -> bottom-left in screen space (y down)
+  const best = (f) => H.reduce((b, h, i) => (f(h) > f(H[b]) ? i : b), 0), iBR = best((h) => 0.55 * h[0] + h[1]), iBL = best((h) => -0.55 * h[0] + h[1]), seg = (i, j) => { const r = []; for (let q = i; ; q = (q + 1) % m) { r.push(H[q]); if (q === j) return r; } };
+  const two = (pl) => {   // the two points that keep the most of a side's shape
+    const a = pl[0], b = pl.at(-1), far = (p, q, L) => L.reduce((o2, h) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, d = Math.abs(cr(p, q, h)) / l; return d > o2.d ? { d, h } : o2; }, { d: -1, h: lerp2(p, q, 0.5) });
+    if (pl.length < 3) return [lerp2(a, b, 0.33), lerp2(a, b, 0.66)];
+    const f = far(a, b, pl.slice(1, -1)), i = pl.indexOf(f.h), l = far(a, f.h, pl.slice(1, i)), r = far(f.h, b, pl.slice(i + 1, -1));
+    return l.d > r.d ? [l.h, f.h] : [f.h, r.d > 0 ? r.h : lerp2(f.h, b, 0.5)];
+  };
+  const along = (pl, u) => { const L = [0]; for (let i = 1; i < pl.length; i++) L.push(L[i - 1] + Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1])); const t = u * L.at(-1); let i = 1; while (i < pl.length - 1 && L[i] < t) i++; return lerp2(pl[i - 1], pl[i], clamp((t - L[i - 1]) / ((L[i] - L[i - 1]) || 1))); };
+  const right = [wR, ...seg(near(wR), iBR)], left = [...seg(iBL, near(wL)), wL], bot = seg(iBR, iBL).reverse(), rs = two(right), ls = two(left).reverse();
+  return [wL, ls[0], ls[1], ...[0, 0.27, 0.5, 0.73, 1].map((u) => along(bot, u)), rs[1], rs[0], wR];
+}
+// the knees under that cloth, drawn again over the belly (stock.mjs, pose.cloth.tent > 0.5 and not from behind): thigh ends, knees and shins down to the hem
+export function lapSvg(R, k, B, P) {
+  const L = B.lap; if (!L?.fill) return "";
+  const Pp = R.P, lh = 0.5 * P.legW * k, fl = (B.floor ?? Infinity) - 0.03 * k, C = [], disc = (q, r) => { for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * Math.PI; C.push([q[0] + r * Math.cos(a), Math.min(q[1] + r * Math.sin(a), fl)]); } };
+  for (const S of ["L", "R"]) { const hp = P2(Pp["hip" + S]), kn = P2(Pp["knee" + S]), an = P2(Pp["ankle" + S]); disc(lerp2(hp, kn, 0.55), lh); disc(kn, lh * 0.95 + 0.05 * k); disc(lerp2(kn, an, L.u), lh * 0.9 + 0.06 * k); }
+  const h = hull(C), m = h.length, iL = h.reduce((b, q, i) => (q[0] < h[b][0] ? i : b), 0), up = [], ky = Math.min(Pp.kneeL[1], Pp.kneeR[1]); for (let i = 0; i < m; i++) { const q = h[(iL + i) % m]; up.push(q); if (q[0] >= Math.max(...h.map((z) => z[0])) - 0.01) break; }
+  const top = up.filter((q) => q[1] < ky + 0.4 * k && (Math.abs(B.fw) < 0.3 || (q[0] - (Pp.hipL[0] + Pp.hipR[0]) / 2) * Math.sign(B.fw) > 0.25 * k));   // ink only over the knees; the cloth below runs into the skirt
+  return shape(smoothD(h, true, 0.12), h, L.fill[0], L.fill[1], k, { band: 0.3, ink: false }) + line(top, INK, inkW(k), { smooth: true });
 }
 function skirtPts0(R, k, B, P, o) {
   const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), hipHalf = Math.abs(Pp.hipL[0] - Pp.hipR[0]) / 2 / k;

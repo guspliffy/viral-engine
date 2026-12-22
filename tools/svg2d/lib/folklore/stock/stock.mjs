@@ -14,10 +14,10 @@
 // face, face slot, hair), shawl caps, near arm, over. Every top ends 0.3-0.5 hh below the hip joints or a skirt covers them.
 import { folkFigure } from "../../folklimbs.mjs";
 import { logHead } from "../../limbs.mjs";
-import { INK, n, D2R, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, pathD, shape, poly, tubeShade, mitten, line, ellipse,
+import { lapSvg, seatOf, INK, n, D2R, clamp, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, pathD, shape, poly, tubeShade, mitten, line, ellipse,
   inkW, lineW, FINE, headFrame, headLocal, toScreen, faceSvg, earSvg, exprOf, bodyFrame } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
-import { fineOf, armFine, legFine, headFine, hairFine, faceFine } from "./fine.mjs";
+import { fineOf, armFine, legFine, soleFine, headFine, hairFine, faceFine } from "./fine.mjs";
 import CHILD from "./child.mjs";
 import WOMAN from "./woman.mjs";
 import MAN from "./man.mjs";
@@ -95,9 +95,13 @@ function armSvg(ctx, S, fit) {
   const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
-  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null);
+  // hands[S].aim = the way the fingers point (figure space): palms on a wall, praying hands, a finger on the lips
+  let aim = null, hs = P.hand * k;
+  if (!folded && pose.hands?.[S]?.aim) { const v = pose.hands[S].aim, Y = R.Y * D2R, q = [v[0] * Math.cos(Y) + v[2] * Math.sin(Y), -v[1]], l = Math.hypot(...v) || 1, m2 = Math.hypot(q[0], q[1]) / l; aim = Math.atan2(q[1], q[0]); hs *= 0.62 + 0.38 * Math.min(1, m2 * 1.15); if (m2 < 0.12) aim = null; }
+  const m = mitten(el, wr, hs, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : aim);
   if (FINE.on) {
-    const arm = armFine(ctx, S, fit, ctx.farArm === S, { m, pose: hp, thumb: folded ? sgn(wr[0] - R.torso.neck[0]) || 1 : ts, dir: folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null });
+    const arm = armFine(ctx, S, fit, ctx.farArm === S, { m, pose: hp, thumb: folded ? sgn(wr[0] - R.torso.neck[0]) || 1 : ts, dir: folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : aim, size: hs, none: ctx.noHand === S, cap: ctx.capArm === S, deep: pose.hands?.[S]?.deep === true,
+    near: !folded && pose.hands?.[S]?.deep === true && R.P["wrist" + S][2] > R.P["elbow" + S][2] && Math.hypot(wr[0] - el[0], wr[1] - el[1]) < 0.62 * P.fa * k }) + (ctx.noHand === S ? "" : ctx.cuffs?.[S] ?? "");
     const dz = fit.sleeve?.deco; if (!dz) return arm;
     // Black-Eyed K1 (opt-in sleeve.deco): the sleeve's pattern drawn over the fine arm, clipped to the sleeve axis (the shoulder moved like armFine moves it), a little inside its outline
     const nk = P2(R.torso.neck), pv = P2(R.torso.pelvis), as0 = Math.abs(Math.sin((R.Y ?? 0) * D2R)), av = [pv[0] - nk[0], pv[1] - nk[1]], al = Math.hypot(av[0], av[1]) || 1;
@@ -184,7 +188,8 @@ function legSvg(ctx, S, fit, foot) {
   if (foot) {
     s += shape(smoothD(foot.outline, true, 0.3), foot.outline, c.shoe, c.shoeS, k, { band: 0.35 });
     const he = R.P["heel" + S], to = R.P["toe" + S], ba = R.P["ball" + S];
-    if (he && to && ba) s += line([[he[0], he[1] - 0.035 * k], [ba[0], ba[1] - 0.035 * k], [to[0], to[1] - 0.03 * k]], c.sole ?? mix(c.shoe, "#ffffff", 0.3), lineW(k) * 1.2, { smooth: true });
+    const under = FINE.on ? soleFine(ctx, S, foot.outline) : ''; s += under;
+    if (he && to && ba && !under) s += line([[he[0], he[1] - 0.035 * k], [ba[0], ba[1] - 0.035 * k], [to[0], to[1] - 0.03 * k]], c.sole ?? mix(c.shoe, "#ffffff", 0.3), lineW(k) * 1.2, { smooth: true });
   }
   return s;
 }
@@ -208,23 +213,56 @@ function drawStock0(person, pose0, at, o) {
   const def = person.def, k = at.k ?? 100, at2 = FINE.on ? { ...at, k, soft: true } : { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
   const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
-  const sp = def.faceSpec(id), F = headFrame(...headScaled(person, R, k), def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};
+  const sp = def.faceSpec(id), F = headFrame(...headScaled(person, R, k), def.heads[id.head]), B = bodyFrame(seatOf(R, pose, at), k, P), e = exprOf(pose), fold = pose.fold ?? {};
   const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp, fineKind: FINE.on ? person.kind : null };
   for (const S of ["L", "R"]) if (fold[S]) foldArm(ctx, S, fold[S]);
+  // cuffs of a deep arm travel with that arm (an outfit puts them in ctx.cuffs), so a sleeve end never lies on the back of a runner seen from behind
+  ctx.deepArm = {}; ctx.cuffs = {}; if (FINE.on) for (const S of ["L", "R"]) ctx.deepArm[S] = fold[S] ? 0 : +(pose.hands?.[S]?.deep ?? 0);
   const fit = def.outfit(ctx), hair = def.hair(F, c, ctx);
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3;
-  const arm = (S) => R.parts.find((p) => p.name === "arm" + S), isFar = (S) => !fold[S] && !front && R.far(arm(S));
+  const arm = (S) => R.parts.find((p) => p.name === "arm" + S), farOf = (S) => !fold[S] && !front && R.far(arm(S));
+  // deep arms (pose.hands[S].deep, drawn as they project): the upper arm and the forearm each go in front of or behind the trunk by their own depth
+  const PLAN = {}, axisZ = (y) => { const a = R.torso.chest, b = R.torso.pelvis, u = (y - a[1]) / ((b[1] - a[1]) || 1); return a[2] + (b[2] - a[2]) * clamp(u, 0, 1); };
+  for (const S of ["L", "R"]) {
+    const h = pose.hands?.[S] ?? {}, e = R.P["elbow" + S], w = R.P["wrist" + S];
+    if (fold[S] || !(h.deep > 0.5 || h.deep === true)) { PLAN[S] = farOf(S) ? "bb" : "ff"; continue; }
+    const U = front ? (e[2] - axisZ(e[1]) > -0.14 ? "f" : "b") : farOf(S) ? "b" : "f", z = 0.3 * e[2] + 0.7 * w[2] - axisZ(0.3 * e[1] + 0.7 * w[1]), Fo = z > (h.edge ?? 0) ? "f" : "b";
+    PLAN[S] = h.layer === "front" ? "ff" : h.layer === "back" ? "bb" : front && U === "b" && Fo === "b" ? "bb" : U + Fo;
+  }
+  const isFar = (S) => PLAN[S] === "bb";
+  // the forearm of an arm that changes sides: the whole arm is drawn in both layers, the front copy cut at the elbow
+  const cutArm = (S, fore, cap = false) => {   // cap: the upper arm is hidden behind someone: the elbow gets a round end of its own
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), un = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    const a = un(sh, el), b = un(el, wr); let d = [a[0] + b[0], a[1] + b[1]], m = Math.hypot(d[0], d[1]); if (m < 0.2) { d = b; m = 1; } d = [d[0] / m, d[1] / m]; if (!fore) d = [-d[0], -d[1]];
+    const q = [-d[1], d[0]], B = 9 * k, o0 = [el[0] - d[0] * 0.04 * k, el[1] - d[1] * 0.04 * k], id = uid("ca"), pt = (u, v) => [o0[0] + d[0] * u + q[0] * v, o0[1] + d[1] * u + q[1] * v];
+    if (cap) {   // only the forearm: the arm is drawn from just behind the elbow, over a round elbow of its own
+      const keep = R.P["shoulder" + S]; R.P["shoulder" + S] = [el[0] - b[0] * 0.03 * k, el[1] - b[1] * 0.03 * k, keep[2]];
+      ctx.capArm = S; const g = armSvg(ctx, S, fit); ctx.capArm = null; R.P["shoulder" + S] = keep;
+      return g;
+    }
+    return `<clipPath id="${id}"><path d="${pathD([pt(0, -B), pt(B, -B), pt(B, B), pt(0, B)])}"/>${fore ? `<circle cx="${n(el[0])}" cy="${n(el[1])}" r="${n(0.8 * P.armW * k)}"/>` : ""}</clipPath><g clip-path="url(#${id})">${(ctx.noHand = fore ? null : S, armSvg(ctx, S, fit))}</g>${(ctx.noHand = null, "")}`;
+  };
   const legs = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side);
   const footOf = (S) => R.parts.find((p) => p.name === "foot" + S);
   if (FINE.on) { ctx.farArm = ["L", "R"].find(isFar) ?? null; ctx.farLeg = front ? null : legs[0] ?? null; }
   let svg = "";
-  for (const S of ["L", "R"].filter(isFar).sort((a, b) => arm(a).depth - arm(b).depth)) svg += armSvg(ctx, S, fit);
-  for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S));
+  // o.split = { arms: ["L", "R"] }: those arms are left out and handed back in o.split.out[S] = { up, fore, z: [up, fore] } (+ out.z = the trunk's depth), so that
+  // two people in one another's arms can be painted by depth, piece by piece (pairs.mjs drawPair)
+  const cut = (S) => o.split?.arms?.includes(S);
+  if (o.split) {
+    const zt = (R.torso.chest[2] + R.torso.pelvis[2]) / 2; o.split.out = { z: zt };
+    for (const S of ["L", "R"].filter(cut)) { const s0 = R.P["shoulder" + S], e = R.P["elbow" + S], w = R.P["wrist" + S]; o.split.out[S] = { up: cutArm(S, false), fore: cutArm(S, true), capped: cutArm(S, true, true), z: [0.75 * s0[2] + 0.25 * e[2], 0.3 * e[2] + 0.7 * w[2]], plan: PLAN[S] }; }
+  }
+  for (const S of ["L", "R"].filter(isFar).sort((a, b) => arm(a).depth - arm(b).depth)) if (!cut(S)) svg += armSvg(ctx, S, fit);
+  for (const S of ["L", "R"]) if (!cut(S)) if (PLAN[S] === "bf" || PLAN[S] === "fb") svg += armSvg(ctx, S, fit);
+  const lap = FINE.on && (pose.cloth?.tent ?? 0) > 0.5 && Math.cos((R.Y ?? 0) * D2R) > 0.1, bare = lap && !B.lap;   // knees up before the belly: the lap is drawn over the trunk
+  if (!bare) for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S));
   svg += (o.under ?? "") + (hair.back ?? "") + (fit.skirt ?? "");
   // neck: whole neck in skin shade, from 0.08 under the collar to 0.08 into the skull base (0.4 below the head centre)
   const nk = P2(R.torso.neck), sb = F.p(0, 0.32), nw = 0.5 * (P.neckW ?? 0.24) * k;
   svg += poly([[nk[0] - nw * 1.08, nk[1] + 0.08 * k], [sb[0] - nw, sb[1]], [sb[0] + nw, sb[1]], [nk[0] + nw * 1.08, nk[1] + 0.08 * k]], c.skinS, null, k, { smooth: false });
   svg += (fit.top ?? "") + (fit.capsFar ?? "");
+  if (bare) for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S)); else if (lap) svg += lapSvg(R, k, B, P);
   // head
   const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
   logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: F.k, headW: def.heads[id.head].w * F.k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
@@ -235,7 +273,8 @@ function drawStock0(person, pose0, at, o) {
   else if (hair.cap) { const sc = toScreen(F, hair.cap); svg += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
   svg += hair.front ?? "";
   svg += fit.capsMid ?? "";
-  for (const S of ["L", "R"].filter((S) => !isFar(S))) svg += armSvg(ctx, S, fit);
+  const order = ["L", "R"].filter((S) => !isFar(S) && !cut(S)).sort((a, b) => (pose.hands?.[a]?.over ?? 0) - (pose.hands?.[b]?.over ?? 0));
+  for (const S of order) svg += PLAN[S] === "ff" ? armSvg(ctx, S, fit) : cutArm(S, PLAN[S] === "bf");
   svg += fit.over ?? "";
   return svg + (o.over ?? "");
 }

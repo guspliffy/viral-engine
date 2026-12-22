@@ -71,11 +71,11 @@ export function live(person, f, o = {}) {
     let q = memo.get(key);
     if (!q) {
       const s = f(Math.max(0, t)), p = s.pose, Y = (s.yaw ?? s.Y ?? 0) + (p.yaw ?? 0), h = p.head ?? {}, c = p.cloth ?? {}, root = p.root ?? [0, 0, 0], cos = Math.cos(Y * Math.PI / 180), sin = Math.sin(Y * Math.PI / 180);
-      const low = Math.max(c.sit ?? 0, c.kneel ?? 0), free = {}, hand = {};
+      const low = Math.max(c.sit ?? 0, c.kneel ?? 0, c.tent ?? 0), free = {}, hand = {};
       for (const S of SIDES) {
         const a = p.hands?.[S], fold = p.fold?.[S];
         hand[S] = a?.at ? a.at.map((v, i) => v - root[i]) : null;
-        free[S] = !a?.at || pin.has(S) || a.touch || a.pose === "hold" || a.pose === "grip" || a.pose === "pinch" || fold ? 0 : (1 - clamp(low * 3)) * (1 - (c.run ?? 0));
+        free[S] = !a?.at || pin.has(S) || a.touch || a.deep || a.pose === "hold" || a.pose === "grip" || a.pose === "pinch" || fold ? 0 : (1 - clamp(low * 3)) * (1 - (c.run ?? 0));
       }
       const still = SIDES.every((S) => p.feet?.[S]?.planted !== false) ? 1 - clamp(low * 3) : 0;
       q = { s, Y, head: Y + (h.yaw ?? 0), nod: h.nod ?? 0, tilt: h.tilt ?? 0, trunk: SPINE.map((n) => p[n] ?? 0), hand, free, still, X: s.x + root[0] * cos + root[2] * sin };
@@ -92,7 +92,7 @@ export function live(person, f, o = {}) {
     for (let i = BACK; i >= 0; i--) past.push(at(t - i * STEP));
     // yaw over the window without the jump at +-180
     const near = (q, k) => now[k] + wrap(q[k] - now[k]), ahead = (dt, k) => near(at(t + dt), k);
-    const low = Math.max(p.cloth?.sit ?? 0, p.cloth?.kneel ?? 0);
+    const low = Math.max(p.cloth?.sit ?? 0, p.cloth?.kneel ?? 0, p.cloth?.tent ?? 0);
 
     // chest: a hair ahead of the hips in a turn, then the spring
     const twist = soft((ahead(0.04, "Y") - now.Y) * amt, 10);
