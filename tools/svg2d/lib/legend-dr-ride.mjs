@@ -255,7 +255,7 @@ function persp(t, st, o) {
   for (let i = 0; i < 6; i++) for (const sg of [-1, 1]) items.push({ k: "birch", z: 0.7 + (i + hash(sd + i + (sg > 0 ? 50 : 70))) * zr / 6, X: sg * (R + 0.18 + 0.7 * hash(sd + i * 3 + (sg > 0 ? 5 : 9))) * bank, i: i * 2 + (sg > 0 ? 1 : 0) });
   for (let i = 0; i < 5; i++) for (const sg of [-1, 1]) items.push({ k: "mound", z: 0.7 + (i + hash(sd + i + 210 + sg)) * zr / 5, X: sg * (R + 0.1), i: i * 2 + (sg > 0 ? 1 : 0) });
   items.push({ k: "cairn", z: 2.2, X: R + 0.5 }, { k: "cairn", z: 8, X: -R - 0.4 }, { k: "post", z: 1.4, X: -R - 0.22 }, { k: "post", z: 1.9, X: -R - 0.24 }, { k: "post", z: 4.4, X: R + 0.3 }, { k: "post", z: 5, X: R + 0.3 });
-  for (let i = 0; i < 20; i++) for (const sg of [-1, 1]) items.push({ k: "mound", z: 0.7 + hash(sd + i * 3 + sg + 400) * zr, X: sg * (R + 0.42 + 1.7 * hash(sd + i + 430 + sg)), i: 40 + i });
+  for (let i = 0; i < 16; i++) for (const sg of [-1, 1]) items.push({ k: "mound", z: 0.7 + hash(sd + i * 3 + sg + 400) * zr, X: sg * (R + 0.42 + 1.7 * hash(sd + i + 430 + sg)), i: 40 + i });
   const SNT = G.tones(0.12), placed = items.map((q) => ({ ...q, z: Z(q.z - 0.7) })).sort((a, c) => c.z - a.z);
   for (const q of placed) {
     const z = q.z, sx = PX(q.X, z), sy = PY(z), sc = 2.2 / z, fade = clamp((13.4 - z) / 4);
@@ -448,7 +448,7 @@ function GRIP(t, st) {
   let over = ""; const feather = (x0, y0, dir, len, bend, q, u) => { if (u <= 0.02) return; const N = 24, at = (v) => [x0 + dir * len * (v - 0.06 * Math.sin(v * 3)), y0 + bend * Math.pow(v, 1.7) + 16 * Math.sin(v * 4 + q)], stem = []; for (let i = 0; i <= 10; i++) stem.push(at(u * i / 10)); const d = P(stem, false); let b1 = "", f = "";
     for (let i = 2; i < N; i++) { const v = u * (i + jit(q + i, 0.3)) / N, [x, y] = at(v), [x2, y2] = at(v + 0.02), an = Math.atan2(y2 - y, x2 - x), l0 = len * 0.2 * Math.pow(Math.sin(Math.PI * Math.pow(i / N, 0.62)), 1.3) * clamp(u * 1.6); for (const sg of [-1, 1]) { if (hash(q + i * 7 + sg) < 0.16) continue; const l = l0 * (0.35 + 0.95 * hash(q + i * 3 + sg)), a = an + sg * (0.5 + 0.25 * hash(q + i * 5 + sg)), ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l, mx = x + Math.cos(a + sg * 0.28) * l * 0.55, my = y + Math.sin(a + sg * 0.28) * l * 0.55; b1 += `M${n(x)},${n(y)}Q${n(mx)},${n(my)} ${n(ex)},${n(ey)}`; if (l > 30) for (const w of [0.4, 0.68]) f += `M${n(lerp(x, ex, w) + (mx - (x + ex) / 2) * 0.5)},${n(lerp(y, ey, w) + (my - (y + ey) / 2) * 0.5)}l${n(Math.cos(an + sg * 0.1) * l * 0.24)},${n(Math.sin(an + sg * 0.1) * l * 0.24)}`; } }
     over += line(d + b1, 9, M.iceL, 0.13) + line(d, 3.2, E.white, 0.9) + line(b1, 1.9, E.white, 0.8) + line(f, 1.3, E.white, 0.65); };
-  for (let i = 0; i < 5; i++) for (const sg of [-1, 1]) { const q = sd + i * 13 + (sg > 0 ? 70 : 0), u = clamp(fu * 1.25 - 0.25 * hash(q + 1)); feather(sg < 0 ? X0 : X1, V.y - 250 + i * 128 + jit(q + 2, 34), -sg, ((i + (sg > 0 ? 1 : 0)) % 2 ? 350 : 520) + 80 * hash(q + 3), (2 - i) * 46 + jit(q + 4, 90), q, u); }
+  for (let i = 0; i < 5; i++) for (const sg of [-1, 1]) { const q = sd + i * 13 + (sg > 0 ? 70 : 0), u = clamp(fu * 1.25 - 0.25 * hash(q + 1)); feather(sg < 0 ? -8 : 1088, V.y - 250 + i * 128 + jit(q + 2, 34), -sg, ((i + (sg > 0 ? 1 : 0)) % 2 ? 350 : 520) + 80 * hash(q + 3), (2 - i) * 46 + jit(q + 4, 90), q, u); }
   return frame({ back: b, ...snow3(t, st, 6, 80), over: `<g style="mix-blend-mode:screen">${over}</g>` });
 }
 // ---- WINDOW: outside the turf farmhouse at night: stacked turf, snow on the grass roof, a low plank frame with small panes, warm lamp light inside.
