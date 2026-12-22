@@ -62,6 +62,10 @@ const boy3 = L(P.boy, (u) => { const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun
 const papaNet = L(P.papa, (u) => {
   const c = CUR, a0 = c.bp([45, 0, -4]), a = { ...a0, x: a0.x - (c.x.fr === "A" ? 150 : 0) }, n = c.bp([21, 0, 36]), t = c.t, ph = t < 5.6 ? t / 1.2 : 5.6 / 1.2 + (t - 5.6) / 2.4, pull = 15 * (1 - Math.cos(2 * Math.PI * ph));
   const st = stiffSit(Apl, u, { k: a.k, yaw: 160, seat: [a.x, a.y], floor: c.floor(45), shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 20;
+  if (c.x.fr === "A") {   // 150 px left of the old seat: both fists in the net before him, elbows out at his sides
+    const k = a.k, sL = shOf(Apl, st, "L"), sR = shOf(Apl, st, "R"), s2 = arm(Apl, st, "L", [a.x - 0.42 * k + pull, n.y + 0.1 * k], { el: [sL[0] - 1.2 * k, sL[1] + 1.0 * k], ez: 0, z: 0, pose: "hold" });
+    return { ...arm(Apl, s2, "R", [a.x + 0.42 * k + pull, n.y + 0.2 * k], { el: [sR[0] + 1.2 * k, sR[1] + 1.0 * k], ez: 0, z: 0, pose: "hold" }), seat: "mid" };
+  }
   return { ...hands(Apl, st, { L: [n.x - 0.3 * a.k + pull, n.y], R: [Math.max(n.x + 0.2 * a.k, a.x + 0.05 * a.k) + pull, n.y + 0.2 * a.k] }, u), seat: "mid" };
 }, 3, 0.3, { listen: [{ at: 3.75, to: 4.2, toward: 90 }, { at: 5.15, to: 6.5, toward: 90 }] });
 // bubbles only IN the water: they rise in front of the hull, grow, and at the hull's waterline each one bursts into 3 small drops. One hero bubble (bursts 4.6) for the boy's eyes.
@@ -120,17 +124,17 @@ const papa5 = L(P.papa, (u) => { const c = CUR, t = c.t, B = c.x.fr === "B", G =
   if (B) { const f = [80 + 80 * sm((t - 9.2) / 0.3), 1050]; st = arm(Ap, st, "R", [sR[0] - 0.4 * k, sR[1] + 1.6 * k], { ez: -1 }); st = arm(Ap, st, "L", f, { el: [f[0] - 1.1 * k, f[1] - 0.9 * k], ez: -0.4, z: 0.3, pose: "hold" }); return { ...st, seat: "mid" }; }
   const g0 = c.gun(18), g1 = c.gun(66), low = [g1.x, g1.y - 0.02 * k], rope = [sL[0] + (0.75 + 0.75 * sm((t - 8.0) / 0.6)) * k, sL[1] + 0.35 * k], w = sm((t - 7.75) / 0.2);
   st = arm(Ap, st, "R", mixP([g0.x + 0.3 * k, g0.y + 0.9 * k], [g0.x, g0.y - 0.02 * k], sm((t - 7.87) / 0.13)), { el: [sR[0] - 0.9 * k, sR[1] + 0.5 * k], ez: -0.6, z: 0.6, pose: "hold" });
-  st = arm(Ap, st, "L", mixP(low, rope, w), { el: [sL[0] + 0.2 * k, sL[1] + 1.2 * k], ez: -0.6, z: 0.5, pose: "hold" });
+  st = arm(Ap, st, "L", mixP(low, rope, w), { el: [sL[0] - 0.8 * k, sL[1] + 0.9 * k], ez: -0.6, z: 0.5, pose: "hold" });
   return { ...st, seat: "mid" }; }, 3, 0.1);
 const boy5 = L(P.boy, (u) => { const c = CUR, t = c.t, B = c.x.fr === "B", G = B ? c : lagged(c), X = t < 8.7 ? 95 + 35 * sm((t - 7.85) / 0.8) : 130 + 20 * sm((t - 8.7) / 0.5), a = G.bp([X, 10, B ? 6 + 14 * sm((t - 8.7) / 0.4) : -2 + 9 * sm((t - 7.85) / 0.3)]), k = a.k;
   let st = stiffSit(Ab, u, { k, yaw: 35, seat: [a.x, a.y], floor: c.floor(X, 10), shake: 0, hands: "lap", expr: "fear", look: t > 9 ? -0.7 : -0.5 }); st.pose.pitch = B ? 8 : 0.6 * G.tilt - 24 * sm((t - 7.85) / 0.2);
-  const sR = shOf(Ab, st, "R"), sL = shOf(Ab, st, "L"), out = B ? 1 : sm((t - 7.8) / 0.25), hR = [sR[0] - lerp(0.15, 0.95, out) * k, sR[1] + lerp(0.55, B ? 0.02 : 0.12, out) * k], hL = [sL[0] + lerp(0.2, 0.92, out) * k, sL[1] + lerp(0.6, -0.8, out) * k];
+  const sR = shOf(Ab, st, "R"), sL = shOf(Ab, st, "L"), out = B ? 1 : sm((t - 7.7) / 0.22), hR = [sR[0] - lerp(0.15, 0.95, out) * k, sR[1] + lerp(0.55, B ? 0.02 : 0.12, out) * k], hL = [sL[0] + lerp(0.2, 0.92, out) * k, sL[1] + lerp(0.6, -0.8, out) * k];
   st = arm(Ab, st, "R", hR, { el: [sR[0] - 0.4 * k, sR[1] + 1.0 * k], ez: -0.8, z: 0.4, pose: "hold" });   // the rope arm: pulled toward Papa, below the chin
-  st = arm(Ab, st, "L", hL, { el: [sL[0] + 0.8 * k, sL[1] + 0.05 * k], ez: 1.4, z: 0.9, pose: t < 7.84 ? "open" : "hold" });   // the free arm: up at 45 deg, elbow bent, forearm foreshortened, open hand against the water
+  st = arm(Ab, st, "L", hL, { el: [sL[0] + 0.8 * k, sL[1] + 0.05 * k], ez: 1.4, z: 0.9, pose: t < 7.74 ? "open" : "hold" });   // the free arm: up at 45 deg, elbow bent, forearm foreshortened, open hand against the water
   return { ...st, seat: "bow" }; }, 7, 0.1);
 const anchorTaut = (c, x, t) => { const sh = t >= 7.75 ? 4 * Math.sin(60 * t) : 0; return `<g transform="translate(${sh.toFixed(1)} ${(0.5 * sh).toFixed(1)})">${anchorLine(c.cam, x.pose, t, { mode: t >= 7.75 ? "taut" : "slack" })}</g>`; };
 function shot5(t, x) { const u = t - x.t0;
-  return scene(x, t, { lean: 0, shake: t < 8.15 ? 8 * clamp((t - 7.75) / 0.05) : 8 * (1 - sm((t - 8.15) / 0.2)), net: { at: [21, 0], up: 0 }, bucket: { at: [137, -24], tip: 20, slide: 6, up: 0, fish: 3 }, rope: { mode: "between", over: false, sag: 40 * (1 - sm((t - 7.75) / 0.15)) }, lusca: (c) => ({ over: (t >= 7.9 ? fistOf(c, "papa", "L") : "") + (t >= 7.84 ? openHand(c, "boy", "L", 0, 1.12) : ""), front: anchorTaut(c, x, t) + (x.fr === "A" && t >= 7.95 ? fistOf(c, "papa", "R") : "") }), boy: (c) => { CUR = c; return boy5(u); }, papa: (c) => { CUR = c; return papa5(u); } }); }
+  return scene(x, t, { lean: 0, shake: t < 8.15 ? 8 * clamp((t - 7.75) / 0.05) : 8 * (1 - sm((t - 8.15) / 0.2)), net: { at: [21, 0], up: 0 }, bucket: { at: [137, -24], tip: 20, slide: 6, up: 0, fish: 3 }, rope: { mode: "between", over: false, sag: 40 * (1 - sm((t - 7.75) / 0.15)) }, lusca: (c) => ({ over: (t >= 7.9 ? fistOf(c, "papa", "L") : "") + (t >= 7.74 ? openHand(c, "boy", "L", 0, 1.12) : ""), front: anchorTaut(c, x, t) + (x.fr === "A" && t >= 7.95 ? fistOf(c, "papa", "R") : "") }), boy: (c) => { CUR = c; return boy5(u); }, papa: (c) => { CUR = c; return papa5(u); } }); }
 
 // ============================================================ shot 6
 // F-CHOP, a hand insert (px from the spec): the anchor line cleat (772, 1198) -> (1010, 1900) 34 px thick, shaking 5 px; Papa's right fist with the knife from the top right (rest (800, 840)); his left fist with the wrist loop from the top left (330, 800);
