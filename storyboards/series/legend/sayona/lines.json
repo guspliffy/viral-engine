@@ -7,7 +7,8 @@
   },
   "W": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
-   "style": "a beautiful woman of about 30, low, warm, amused, speaking clearly at normal volume, a light Venezuelan accent"
+   "style": "a real woman of about 30, low warm beautiful voice, amused, unhurried, normal speaking voice at full volume",
+   "steps": 30
   },
   "D": {
    "ref": "engine/voice/targets/gunslinger-ref.wav",
@@ -30,7 +31,7 @@
    "L01",
    "W",
    "Are you married?",
-   "playful, warm, a small smile"
+   "playful, warm, slow, a smile, a small pause before the word married"
   ],
   [
    "L02",
@@ -78,7 +79,7 @@
    "L09",
    "W",
    "Who's that?",
-   "soft, interested"
+   "interested, slow, clear"
   ],
   [
    "L10",
@@ -108,19 +109,19 @@
    "L14",
    "G",
    "Papá! Say something true!",
-   "shouting, urgent"
+   "calling out loud, urgent, clear"
   ],
   [
    "L15",
    "D",
    "I'm married!",
-   "shouted, desperate"
+   "desperate, loud, clear, slow"
   ],
   [
    "L16",
    "D",
    "And she's my daughter. She's mine.",
-   "out of breath, then warm and firm"
+   "out of breath, then slow, warm and firm, a long pause between the sentences"
   ],
   [
    "L17",
@@ -174,7 +175,7 @@
    "L25",
    "M",
    "So... who were you with?",
-   "friendly, a little too careful"
+   "friendly, a little too careful, slow"
   ],
   [
    "L26",
@@ -183,52 +184,88 @@
    "after a breath, light, false"
   ],
   [
-   "L202",
-   "D",
-   "No.",
-   "light, quick, charming"
+   "L401",
+   "W",
+   "Are you married?",
+   "playful, warm, slow, a smile, a small pause before the word married"
   ],
   [
-   "L210",
-   "D",
-   "Nobody.",
-   "flat, quick"
+   "L501",
+   "W",
+   "Are you married?",
+   "playful, warm, slow, a smile, a small pause before the word married"
   ],
   [
-   "L213",
-   "D",
-   "She... she's not mine.",
-   "stammering, ashamed"
+   "L601",
+   "W",
+   "Are you married?",
+   "playful, warm, slow, a smile, a small pause before the word married"
   ],
   [
-   "L214",
+   "L409",
+   "W",
+   "Who's that?",
+   "interested, slow, clear"
+  ],
+  [
+   "L509",
+   "W",
+   "Who's that?",
+   "interested, slow, clear"
+  ],
+  [
+   "L414",
    "G",
    "Papá! Say something true!",
-   "shouting, urgent"
+   "calling out loud, urgent, clear"
   ],
   [
-   "L219",
+   "L514",
+   "G",
+   "Papá! Say something true!",
+   "calling out loud, urgent, clear"
+  ],
+  [
+   "L415",
    "D",
-   "I was at work. All night. I swear.",
-   "nervous, a pause after each sentence"
+   "I'm married!",
+   "desperate, loud, clear, slow"
   ],
   [
-   "L221",
+   "L515",
    "D",
-   "Another woman. I was with her. I lied to you both.",
-   "broken, honest, a pause after each sentence"
+   "I'm married!",
+   "desperate, loud, clear, slow"
   ],
   [
-   "L225",
+   "L416",
+   "D",
+   "And she's my daughter. She's mine.",
+   "out of breath, then slow, warm and firm, a long pause between the sentences"
+  ],
+  [
+   "L516",
+   "D",
+   "And she's my daughter. She's mine.",
+   "out of breath, then slow, warm and firm, a long pause between the sentences"
+  ],
+  [
+   "L425",
    "M",
    "So... who were you with?",
-   "friendly, a little too careful"
+   "friendly, a little too careful, slow"
   ],
   [
-   "L226",
-   "D",
-   "Nobody.",
-   "after a breath, light, false"
+   "L525",
+   "M",
+   "So... who were you with?",
+   "friendly, a little too careful, slow"
   ]
- ]
+ ],
+ "say": {
+  "L01": "So... are you married?",
+  "L401": "So... are you married?",
+  "L501": "So... are you married?",
+  "L601": "Are you married?"
+ }
 }
