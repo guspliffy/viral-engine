@@ -21,12 +21,22 @@
 // ===================================================================
 import * as SM from "../../legend-sm-look.mjs";
 import { logHead } from "../../limbs.mjs";
-import { curve, brush as brush0, blinkAt } from "./kun-heads.mjs";
+import { curve as curveAbs, blinkAt } from "./kun-heads.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = SM;
-export { blinkAt, curve };
+export { blinkAt };
 export const D2R = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
-export const brush = (p, w, c, op = 1) => op <= .02 ? "" : brush0(p, w, c, Math.round(op * 100) / 100);
+// the same curves as kun-heads.mjs, written in relative numbers (40 % smaller)
+const num = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) || q === 0 ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
+function rel(d) {
+  let cx = 0, cy = 0; return d.replace(/([MC])([^MCZ]*)/g, (_, c, a) => { const v = a.trim().split(/[ ,]+/).map(Number); if (c === "M") { cx = v[0]; cy = v[1]; return `M${num(cx)} ${num(cy)}`; } let o = "c"; v.forEach((q, i) => { const s = num(q - (i % 2 ? cy : cx)); o += i && s[0] !== "-" ? " " + s : s; }); cx = v[4]; cy = v[5]; return o; });
+}
+export const curve = (pts, corners, closed, ten) => rel(curveAbs(pts, corners, closed, ten));
+export function brush(pts, ws, col, op = 1) {
+  if (op <= .02) return ""; const N = pts.length, A = [], B = [];
+  for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = Math.max(.3, ws[i]) / 2; A.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); B.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]); }
+  return `<path d="${curve(A.concat(B.reverse()), [0, N - 1, N, 2 * N - 1])}" fill="${col}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`;
+}
 export const fillP = (d, c, op = 1) => op <= .01 ? "" : `<path d="${d}" fill="${c}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`;
 export const line = (d, w, c = E.ink) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
 export const both = (d, c, w) => `<path d="${d}" fill="${c}" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
@@ -147,8 +157,8 @@ function draw(o, C) {
   const talk = clamp(o.talk ?? 0), mo = X.mo + talk * .056 * X.tk, tip = strandLag(o, k);
   // ---- outer hair ----
   const cap = keyed(C.cap, a), capP = cap.map((p, i) => P(p, i > 3 && i < 11 ? -.1 : -.05)), capD = C.who === "emil" ? tousle(cap, G, tip) : curve(capP, []);
-  let cp = both(capD, hair, lw * 1.05);
-  const rimmed = () => { if (!o.rim) return ""; const id = uid("r"), sd = o.rim === "left" ? -1 : 1, w = Math.max(2.6, .009 * k); return `<clipPath id="${id}"><path d="${capD}"/></clipPath><g clip-path="url(#${id})"><path d="${capD}" fill="none" stroke="${E.moonRim}" stroke-width="${R1(lw + 2 * w)}" transform="translate(${R1(-sd * w * 1.2)} ${R1(w * .5)})" clip-path="url(#${id}s)"/></g><clipPath id="${id}s"><rect x="${R1(sd < 0 ? o.x - k : o.x + .02 * k)}" y="${R1(o.y - k)}" width="${R1(.98 * k)}" height="${R1(1.12 * k)}"/></clipPath>` + line(capD, lw * 1.05); };
+  const capI = uid("k"); let cp = `<path id="${capI}" d="${capD}" fill="${hair}" stroke="${E.ink}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round"/>`;
+  const rimmed = () => { if (!o.rim) return ""; const id = uid("r"), sd = o.rim === "left" ? -1 : 1, w = Math.max(2.6, .009 * k); return `<clipPath id="${id}"><use href="#${capI}"/></clipPath><g clip-path="url(#${id})"><path d="${capD}" fill="none" stroke="${E.moonRim}" stroke-width="${R1(lw + 2 * w)}" transform="translate(${R1(-sd * w * 1.2)} ${R1(w * .5)})" clip-path="url(#${id}s)"/></g><clipPath id="${id}s"><rect x="${R1(sd < 0 ? o.x - k : o.x + .02 * k)}" y="${R1(o.y - k)}" width="${R1(.98 * k)}" height="${R1(1.12 * k)}"/></clipPath>` + line(capD, lw * 1.05); };
   { const e = [10, 9, 8, 7, 6], out = e.map((i) => P(cap[i], -.1)), into = e.slice().reverse().map((i) => P(i === 10 || i === 6 ? cap[i] : [cap[i][0] * .84 + .02, cap[i][1] * .84 - .03], -.08)); cp += rimmed() + fillP(curve(out.concat(into), [0, 4, 5, 9]), hairS, .42); }
   const lock = (q, w, lead = .75) => { const A = [], B = []; q.slice(0, -1).forEach((p, i) => { const n = q[i + 1], b = q[Math.max(0, i - 1)], dx = n[0] - b[0], dy = n[1] - b[1], l = Math.hypot(dx, dy) || 1, h = w * k * [.46, .4][i]; A.push([p[0] - dy / l * h, p[1] + dx / l * h]); B.push([p[0] + dy / l * h, p[1] - dx / l * h]); }); const P2 = [...A, q[q.length - 1], ...B.reverse()]; return fillP(curve(P2, [A.length]), hair) + line(curve(P2.slice(0), [A.length], false), lw * lead); };
   if (C.who === "emil") { const tq = (q, f) => { const z = Q(q); return [z[0] + tip * f, z[1]]; }; cp = lock([tq([-.02, -.36, -.12], 0), tq([-.1, -.49, -.04], .5), tq([-.2, -.555, .02], 1.4)], .1) + lock([tq([.03, -.36, -.14], 0), tq([.06, -.5, -.06], .5), tq([.13, -.575, .02], 1.6)], .1) + cp; }
@@ -168,7 +178,7 @@ function draw(o, C) {
   if (a < 150) {   // a point that turns past the far edge of the face slides out into the hair behind it
     const edge = sk[2][0] + .05, ty = lerp(.0, -.17, sm(45, 88, a)), amp = C.who === "emil" ? 1 : 0;
     const fars = []; const onHead = (p, i) => { const z = Z(p), v = Q(p[2] > .27 && a > 30 ? [p[0], lerp(p[1], Math.min(p[1], -.17), sm(34, 66, a)), p[2]] : p); if (amp && p[3] && i % 4 === 0) v[0] += tip * .8; const far = p[0] * s > 0 ? sm(.17, .0, z) * sm(3, 22, a) : a > 90 ? sm(.0, -.12, z) : 0; fars[i] = far; if (far <= 0) return v; const y0 = Math.min(p[1], ty), T = P([Math.max(edge - Math.max(0, -.2 - y0) * .55, .1), y0], .05); return [lerp(v[0], T[0], far), lerp(v[1], T[1], far)]; };
-    lp = C.line.map(onHead); const ic = uid("c"), it = uid("c"); fr = `<clipPath id="${ic}"><path d="${capD}"/></clipPath><g clip-path="url(#${ic})">${fillP(curve(lp, lco), hair)}</g><clipPath id="${it}"><path d="${curve([[-.9, -1], [.9, -1], [.9, -.19], [-.9, -.19]].map((p) => P(p)), [0, 1, 2, 3])}"/></clipPath><g clip-path="url(#${it})">${line(capD, lw * 1.05)}</g>`; frL = (() => { let i0 = 0, i1 = LN - 1; const fm = C.who === "emil" ? .5 : 1.01; while (i0 < i1 && fars[i0] > fm) i0++; while (i1 > i0 && fars[i1] > fm) i1--; return line(curve(lp.slice(i0, i1 + 1), lco.map((i) => i - i0).filter((i) => i >= 0 && i <= i1 - i0), false), lw * .8); })();
+    lp = C.line.map(onHead); const ic = uid("c"), it = uid("c"); fr = `<clipPath id="${ic}"><use href="#${capI}"/></clipPath><g clip-path="url(#${ic})">${fillP(curve(lp, lco), hair)}</g><clipPath id="${it}"><path d="${curve([[-.9, -1], [.9, -1], [.9, -.19], [-.9, -.19]].map((p) => P(p)), [0, 1, 2, 3])}"/></clipPath><g clip-path="url(#${it})">${line(capD, lw * 1.05)}</g>`; frL = (() => { let i0 = 0, i1 = LN - 1; const fm = C.who === "emil" ? .5 : 1.01; while (i0 < i1 && fars[i0] > fm) i0++; while (i1 > i0 && fars[i1] > fm) i1--; return line(curve(lp.slice(i0, i1 + 1), lco.map((i) => i - i0).filter((i) => i >= 0 && i <= i1 - i0), false), lw * .8); })();
   }
   // ---- the face ----
   [[8, .3], [9, .8], [10, 1], [11, .9], [12, .5], [13, .2]].forEach(([i, w]) => { sk[i][1] += mo * .34 * w; });
