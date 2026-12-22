@@ -15,7 +15,7 @@ import { momHead } from "./folklore/cast/sk-mom.mjs";
 import { dadBlow } from "./folklore/cast/sk-dad.mjs";
 import { skinFace, skinHide, selkieBody, bigHand, headOn } from "./folklore/cast/selkie-skin.mjs";
 import { momInJaw } from "./folklore/cast/selkie-mom.mjs";
-import { tube, coat, spots, furOn, wetEdge, glints, folds, knobs, runs } from "./folklore/cast/selkie-hide.mjs";
+import { tube, coat, spots, furOn, wetEdge, glints, folds, knobs, runs, arm } from "./folklore/cast/selkie-hide.mjs";
 const { M, E, lerp, clamp, hash, mix } = SK, V = SP.VIEWS;
 // ---- time: s = smooth from a to b, o = fast then soft, bump = there and back
 const s = (a, b, t) => { const u = clamp((t - a) / (b - a)); return u * u * (3 - 2 * u); }, o = (a, b, t) => { const u = clamp((t - a) / (b - a)); return 1 - (1 - u) ** 3; }, i = (a, b, t) => clamp((t - a) / (b - a)) ** 2;
@@ -79,16 +79,30 @@ export function noseShot(st = {}) {
   return wrap(st.cam, R.back + R.mid + T.back + clipped(`M-20,-20H1100V${R1(wl + 60)}H-20Z`, b.front) + T.over + T.rim + b.hands + q.all + R.front + R.light + (T.light ?? ""));
 }
 // ================================================================ SURF (21b)
-export function surfShot(st = {}) {
-  const t = st.t ?? 0, u = st.u ?? 0, sy = V.SURF.surfY, b = selkieBody("dart", { t, u: st.dart ?? u, k: 300, w: .9, len: 5.6, spine: .1, far: .55, limbs: true, shoulderAt: .62, stroke: Math.sin(t * 9), path: [[150, 1990], [250, 1760], [400, 1530], [560, 1330], [640, sy - 10], [690, sy - 130]] });
-  return wrap(st.cam, SEA.draw("SURF", t, { u, body: b.front || " " }));
+// 21b: seen for half a second: a dark wet back, bumps of a spine, a waist and shoulders like a person's and two arms that are far too long; only the moon draws its edge
+function nightBack(t, u) {
+  const k = 300, keep = {}, dark = { hide: mix(M.hideD, M.ink, .5), hideD: mix(M.hideD, M.ink, .74), hideL: mix(M.hide, M.ink, .3), blotch: mix(M.blotchD, M.ink, .5), blotchD: M.ink, wet: mix(M.hideL, M.hideD, .45), nose: M.ink }; for (const q in dark) keep[q] = M[q]; Object.assign(M, dark);
+  const L = tube([[60, 2130], [250, 1800], [400, 1560], [560, 1330], [640, V.SURF.surfY - 10], [690, V.SURF.surfY - 160]], [[0, 1], [1, 1]]), len = 5.4 * k, hd = lerp(.2 * L.len, L.len + len * .96, u), a = clamp((hd - len) / L.len), b = clamp(hd / L.len), W = [[0, .1], [.1, .17], [.24, .3], [.38, .45], [.5, .36], [.66, .6], [.74, .56], [.82, .27], [.88, .25], [.95, .31], [1, .1]];
+  const wd = (q) => { let n = 0; while (n < W.length - 2 && W[n + 1][0] < q) n++; return lerp(W[n][1], W[n + 1][1], s(W[n][0], W[n + 1][0], q)); }, sOf = (x) => (lerp(a, b, x) * L.len - (hd - len)) / len, uOf = (q) => ((q * len + hd - len) / L.len - a) / (b - a || 1); let out = "";
+  if (b - a > .03) {
+    const T = tube(Array.from({ length: 7 }, (_, n) => { const x = lerp(a, b, n / 6), p = L.P(x), nr = L.nrm(x); return [p[0] + nr[0] * 16 * Math.sin(x * 9 - t * 11), p[1] + nr[1] * 16 * Math.sin(x * 9 - t * 11)]; }), Array.from({ length: 15 }, (_, n) => [n / 14, wd(clamp(sOf(n / 14))) * k * 1.5 * lerp(1.05, .8, lerp(a, b, n / 14))]), 34);
+    const st = Math.sin(t * 9), one = (v, f, sd) => { const q = uOf(.68); if (q > 1.05) return ""; const S = T.at(clamp(q), v * .7), d = [L.P(clamp(b + .02))[0] - L.P(clamp(b - .1))[0], L.P(clamp(b + .02))[1] - L.P(clamp(b - .1))[1]], l = Math.hypot(...d) || 1, e = [d[0] / l, d[1] / l], n = [-e[1] * -v, e[0] * -v], pt = (x, y) => [S[0] + (e[0] * x + n[0] * y) * k, S[1] + (e[1] * x + n[1] * y) * k]; return arm(S, pt(lerp(-.45, .35, f), 1.05), pt(lerp(-1.5, 1.1, f), .8), k * 1.05, { t, seed: sd, w: .8, hand: { pose: "rest", size: .85 }, owner: "selkie.near", cover: "swims" }).s; };
+    let m = spots(T, 9, 13, k, { r: 1.2 }) + P(sm([T.at(.02, .55), T.at(.3, .4), T.at(.6, .5), T.at(.95, .3), T.at(.95, -.2), T.at(.6, -.1), T.at(.3, -.05)]), M.hideL, .5); for (let n = 0; n < 17; n++) { const q = uOf(.2 + .6 * n / 16); if (q < .02 || q > .98) continue; const c = T.at(q, .12), e = T.nrm(q), R = k * (.075 + .03 * Math.sin(n * 1.1)); const o2 = (x, y) => [c[0] + (e[0] * x + e[1] * y) * R, c[1] + (e[1] * x - e[0] * y) * R]; m += P(sm([o2(-1.1, 0), o2(-.6, .75), o2(.5, .7), o2(1.1, 0), o2(.4, -.8), o2(-.6, -.8)]), M.ink, .85) + P(sm([o2(-.1, .55), o2(.7, .45), o2(.95, 0), o2(.5, -.1), o2(.1, .1)]), mix(E.moonRim, M.hide, .72)); }
+    out = one(-1, .5 - .5 * st, 9) + coat([T.out(.2, .3)], m, k, { s1: .12, s2: .06 }) + one(1, .5 + .5 * st, 4) + P(sm(T.edge(.97, .02, .98, 26), false), "none", .95, ` stroke="${E.moonRim}" stroke-width="7" stroke-linecap="round" stroke-dasharray="150 14 60 22 210 12"`);
+  }
+  Object.assign(M, keep); return out || " ";
 }
+export function surfShot(st = {}) { const t = st.t ?? 0, u = st.u ?? 0; return wrap(st.cam, SEA.draw("SURF", t, { u, body: nightBack(t, st.dart ?? u) })); }
 // ================================================================ NAIL (22)
 export function nailShot(st = {}) {
-  const t = st.t ?? 0, bd = st.boards ?? [1, 1, 0, 0], R = RM.room("NAIL", t, { boards: bd }), H = { inga: V.NAIL.heads.inga, dad: { ...V.NAIL.heads.dad, x: 640 } }, j = st.jolt ?? 0;
-  const D = dad("hammer", { ...H.dad, t, blow: st.blow ?? 0, look: st.look ?? 0, nail: st.nail ?? [846, 742], handL: st.handL ?? [432, 752], lt: -1 }, { expr: "haunted", pitch: 8 * (st.look ?? 0), look: st.dadLook ?? [-.5, .5], rim: { side: 1, ...MOON }, ...st.dad });
+  const t = st.t ?? 0, bd = st.boards ?? [1, 1, 0, 0], R = RM.room("NAIL", t, { boards: bd, shake: [.35 * (st.jolt ?? 0), st.jolt ?? 0, 0, .5 * (st.jolt ?? 0)] }), H = { inga: V.NAIL.heads.inga, dad: { ...V.NAIL.heads.dad, x: 640 } }, j = st.jolt ?? 0, N0 = st.nail ?? [852, 726];
+  // the nail goes in with every blow; each blow shakes a little dust out of the wood and the thatch over it
+  const hs = (st.hits ?? []).filter((h) => t >= h), inn = Math.max(5, 40 - 8 * hs.length); let dust = P(`M${N0[0] - 4},${N0[1] + 3}l${R1(inn)},${R1(inn * .55)}l5,-9l${R1(-inn)},${R1(-inn * .55)}z`, M.stoneL, 1, ` stroke="${M.ink}" stroke-width="3"`);
+  for (const [n, h] of hs.entries()) { const u = (t - h) / .85; if (u > 1) continue; for (let q = 0; q < 13; q++) { const a = hash(q * 3.7 + n * 11), b = hash(q * 7.3 + n * 5), v = Math.min(1, u * (1.05 + .5 * b)), hi = q % 3 === 0, x = hi ? 520 + 440 * a : N0[0] + (a - .5) * 260, y = (hi ? 560 : N0[1] + 44) + (40 + 230 * b) * v * v + 18 * v; dust += P(ell(x + 14 * (a - .5) * v, y, 3.5 + 5 * b, 3 + 4 * a, q, .2, 6), q % 2 ? M.stoneL : M.woodL, .9 * (1 - v)); }
+    if (t - h < .11) for (let q = 0; q < 6; q++) { const an = -2.9 + q * .95, r0 = 30 + 260 * (t - h), r2 = r0 + 26; dust += P(`M${R1(N0[0] + Math.cos(an) * r0)},${R1(N0[1] + Math.sin(an) * r0)}L${R1(N0[0] + Math.cos(an) * r2)},${R1(N0[1] + Math.sin(an) * r2)}`, "none", .85, ` stroke="${M.pillow}" stroke-width="7" stroke-linecap="round"`); } }
+  const D = dad("hammer", { ...H.dad, t, blow: st.blow ?? 0, look: st.look ?? 0, nail: N0, handL: st.handL ?? [432, 752], lt: -1 }, { expr: "haunted", pitch: 8 * (st.look ?? 0), look: st.dadLook ?? [-.5, .5], rim: { side: 1, ...MOON }, ...st.dad });
   const { head, ...h } = st.inga ?? {}, I = inga("behind", { ...H.inga, k: 330, y: 1400, head, t }, { yaw: 158, rim: { side: 1, ...MOON }, ...h });
-  return wrap(st.cam, R.back + R.mid + g(`translate(${R1(j * 2)} ${R1(j * 3)})`, D.all) + R.front + I.all + R.light);
+  return wrap(st.cam, R.back + R.mid + dust + g(`translate(${R1(j * 2)} ${R1(j * 3)})`, D.all) + R.front + I.all + R.light);
 }
 // ================================================================ WRIST (25b)
 export function wristShot(st = {}) {
@@ -161,11 +175,11 @@ const SHOTS = {
     const a = x.t0, bu = a + .1, tp = clamp((t - a - .34) / .42), da = clamp((t - a - .56) / .62), sh = bump(bu, bu + .07, bu + .4, t);
     return roomShot({ t, cam: [lerp(1.02, 1.07, x.u), [600, 1300], [8 * sh * Math.sin(t * 70), 6 * sh * Math.cos(t * 63)]], door: "broken", burst: t < bu ? 0 : .12 + .88 * o(bu, bu + .34, t), bench: 1, lampOn: 0, seals: clamp((t - bu - .08) / .75), sealLook: -8 * s(a + .8, a + 1, t), tip: tp, water: s(a + .5, a + 1.25, t), fill: 1, dart: da, dad: { u: 1, expr: "afraid", look: [.8, -.2], yaw: 40 }, inga: { free: true, x: 262, y: 1010, k: 190, up: 0, yaw: lerp(20, 48, s(bu + .1, bu + .3, t)), expr: "stare", look: [1, .2], blink: 0, sh: .5, lean: -4 * s(bu, bu + .2, t) }, ingaFront: true });
   },
-  "21b"(t, x) { return surfShot({ t, u: lerp(.12, 1, x.u), dart: lerp(.45, 1, clamp((t - x.t0 + .02) / .56)), cam: [lerp(1, 1.03, x.u), [560, 1200]] }); },
+  "21b"(t, x) { return surfShot({ t, u: lerp(.12, 1, x.u), dart: lerp(.33, 1, clamp((t - x.t0 + .02) / .56) ** 1.15), cam: [lerp(1, 1.03, x.u), [560, 1200]] }); },
   22(t, x) {
     const a = x.t0, P0 = .38, b0 = a + .25 - .45 * P0, lk = s(a + 1.66, a + 1.82, t) * (1 - s(a + 2.5, a + 2.64, t)), n = (t - b0) / P0, b1 = a + 3 - .45 * P0, m = (t - b1) / P0, hits = [...[0, 1, 2, 3].map((q) => b0 + (q + .45) * P0), ...[0, 1, 2].map((q) => b1 + (q + .45) * P0)], jolt = hits.reduce((c, q) => c + (t >= q ? Math.exp(-(t - q) * 22) * Math.cos((t - q) * 60) : 0), 0);
     const blow = n >= 0 && n < 4 ? dadBlow(n % 1) : m >= 0 ? dadBlow(m % 1) : 0, nb = s(a + 2.6, a + 2.82, t);
-    return nailShot({ t, cam: [lerp(1, 1.05, x.u), [520, 1050]], boards: [1, .72 + .28 * s(b0, b0 + 1.5, t), 0, nb], blow, jolt, look: lk, dadLook: [-.55, .55], dad: { blink: wink(a + 2.1, t, 9), expr: "haunted" }, handL: [432 + 2 * Math.sin(t * 31), 752 + 2 * Math.sin(t * 37)], inga: { head: { roll: 11 * over(a + .95, a + 1.5, t, .08), dx: 0 } } });
+    return nailShot({ t, cam: [lerp(1, 1.05, x.u), [520, 1050]], boards: [1, .72 + .28 * s(b0, b0 + 1.5, t), 0, nb], blow, jolt, hits, look: lk, dadLook: [-.55, .55], dad: { blink: wink(a + 2.1, t, 9), expr: "haunted" }, handL: [432 + 2 * Math.sin(t * 31), 752 + 2 * Math.sin(t * 37)], inga: { head: { roll: 11 * over(a + .95, a + 1.5, t, .08), dx: 0 } } });
   },
   23(t, x) {
     const a = x.t0, u = x.drip ?? 9, sl = clamp((t - a - .4) / 1.9);
