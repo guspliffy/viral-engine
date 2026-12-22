@@ -66,7 +66,7 @@ const boy11A = live(P.boy, boyFront({ yaw: 25, k: 247, face: [539, 871], look: (
 // 11B: Papa turns his face away at 24.30 (yaw 25 -> 48), eyes on the oar blade, says L08, jaw shut at 26.13
 const papa11B = papaRow({ yaw: (t) => 25 + 23 * ramp(t, 24.3, 24.55), effort: 0.5, look: () => -0.6, easeR: [26.1, 26.27], talk: "L08", head: (t) => ({ nod: 8 * ramp(t, 24.3, 24.55) }) }), boy11B = boyBack({ sink: true, dx: -70, dy: 40 });
 const shot11 = (x, t) => {
-  if (x.fr === "B") return scene(x, t, { boy: (c) => { CUR = c; return boy11B(t - x.t0); }, papa: (c) => { CUR = c; return papa11B(t - x.t0); } });
+  if (x.fr === "B") return scene(x, t, { rope: { mode: "slack", to: [240, 2100] }, boy: null, papa: (c) => { CUR = c; return papa11B(t - x.t0); } });   // Papa alone: the boy's back was either behind his fist or without a head at the picture's edge
   return scene(x, t, { rope: { mode: "slack", to: [1300, 1900] }, papa: null, boy: (c) => { CUR = c; return boy11A(t - x.t0); } });
 };
 

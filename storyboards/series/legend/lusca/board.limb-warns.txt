@@ -1,6 +1,4 @@
 # The Lusca: decided limb findings (director, merged from the slices 21 Dec 2026)
-intended S01 HEAD_TILT boy  he hangs over the rail (trunk 40 deg forward): the neck lies almost level, the head is held up to watch his own fingers (key-I1); looked at in the sheet
-intended S02 HEAD_TILT boy  same leaning pose; head and neck are above the frame in the close-up
 intended S02 ARM_POP boy.R  the snatch: 5 frames, as the spec asks (2.72 s)
 intended S02 HAND_POP boy.R  the snatch: 5 frames, as the spec asks (2.72 s)
 intended S02 ARM_POP boy.L  the snatch: the folded far arm lets go with the recoil (leanOver's own move), above the frame
@@ -9,14 +7,6 @@ intended S17 ARM_RATIO lusca.bucket  the Lusca's arm is an octopus arm (no elbow
 intended S17 ARM_RATIO lusca.net  octopus arm, no elbow
 intended S17 ARM_RATIO lusca.fish  octopus arm, no elbow
 intended S17 WRIST_BEND lusca.bucket  the pad turns on the bucket rim as the hand comes down; first frame of the shot only
-intended S18 ARM_RATIO lusca.walk  octopus arm, no elbow
-intended S18 WRIST_BEND lusca.walk  the arm turns into the hand along the rope
-intended S19 ARM_RATIO lusca.close  octopus arm, no elbow
-intended S19 WRIST_BEND lusca.close  the arm turns into the hand along the rope, first frame only
-intended S17 NECK_POP papa  the cut from framing A (F-FEEL) to B (F-PAPAFACE) at 41.10: the head jumps because the camera does
-intended S17 NECK_POP boy  the same framing cut at 41.10
-intended S19 HAND_EDGE lusca.close  the pale hand comes in from the left edge on purpose (it walks in along the rope)
-intended S18 ARM_POP lusca.walk  first 0.7 s of the shot: the hand slides from Papa's shoulder to the rope (fast on purpose, one move)
 intended S20 ARM_RATIO lusca.r0#0  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
 intended S20 ARM_RATIO lusca.r0#1  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
 intended S20 ARM_RATIO lusca.r1#0  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
@@ -28,45 +18,28 @@ intended S20 FOOT_BACK papa.L#0  frozen run pose in the air (thrownPair at its s
 intended S20 FOOT_BACK papa.R#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
 intended S20 FOOT_BACK boy.L#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
 intended S20 FOOT_BACK boy.R#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
-intended S20 NECK_POP papa#0  the cut from the seated rip (20A) to the thrown body in the air (20B) at 47.80: a new pose on a hard cut
-intended S20 HEAD_TILT papa#0  thrown body tipped 40-55 deg in the air: head and neck follow the fall
-intended S21 HEAD_TILT papa#0  prone in profile, face to the sand: the head lies level while the neck is flat
-intended S20 NECK_POP boy#0  the cut from the seated rip (20A) to the thrown body in the air (20B) at 47.80: a new pose on a hard cut
-intended S20 HEAD_TILT boy#0  thrown body tipped 40-55 deg in the air: head and neck follow the fall
-intended S21 HEAD_TILT boy#0  prone in profile, face to the sand: the head lies level while the neck is flat
-intended S21 ARM_POP papa.R#0  the ring takes them at 49.9 and they slip 30 cm back (slip): the arm jerks with the slide
 intended S07 ARM_POP lusca.drag#0 the dragOff snatches the rope down at 12.04 (the story: it takes the rope): fast by design
-intended S07 ARM_RATIO lusca.drag#0 the dragOff snatches the rope down at 12.04: arm stretches by design
-intended S07 ELBOW_UP lusca.drag#0 the arm is pulled straight down into the black at 12.04: the elbow flips by design
 intended S07 HAND_POP lusca.drag#0 the hand leaves the frame in one step at 12.04: by design
-intended S07 WRIST_BEND lusca.drag#0 the hand turns with the pull at 12.04 as it leaves: by design
-intended S23 ELBOW_UP lusca.w7#0 a far wall arm goes dark while the light dies, 19 px only, not visible
 intended S28 ARM_POP boy.L  the grab at 65.1: a fast lunge for Papa's wrist, one move
 intended S28 ARM_POP boy.R  the grab at 65.1: a fast lunge for Papa's wrist, one move
 intended S28 HAND_POP boy.L  the grab at 65.1
 intended S28 HAND_POP boy.R  the grab at 65.1
-intended S27 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
-intended S28 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
-intended S03 NECK_POP papa  the framing cut inside the shot at 5.07 (3A wide to 3B close)
-intended S03 NECK_POP boy  the framing cut inside the shot at 5.07
-intended S05 NECK_POP boy  the bow is dragged under and he tumbles down the boat: the fall is the shot
-intended S05 NECK_POP papa  the boat drops under him: he goes with it
-intended S05 FOOT_OFF papa  braced on a boat that stands at 25 deg, he hangs on the rope
 intended S06 ARM_POP papa.R  the knife chop
 intended S06 HAND_POP papa.R  the knife chop
-intended S06 PROP_POP knife  the knife goes with the chops and falls from his hand
-intended S09 NECK_POP boy  the framing cut at 17.60 (9A to 9B)
-intended S10 NECK_POP papa  the framing cut at 20.77 (10A to 10B)
-intended S10 ARM_POP papa.R  the framing cut at 20.77
-intended S15 NECK_POP papa  the framing cut at 35.43
-intended S15 NECK_POP boy  the framing cut at 35.43
-intended S24 NECK_POP boy  he comes up out of the water: the rise is the move
-intended S29 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
-intended S30 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
-intended S33 NECK_POP boy  he throws himself on the rope
-intended S33 HEAD_TILT boy  lying in the water, the head held up
 intended S09 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
 intended S10 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
 intended S10 ARM_RATIO papa.R  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
 intended S11 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
 intended S11 ARM_RATIO papa.R  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
+intended S16 ARM_POP lusca.r2  the first near-rail hand shoots up over the stern rail (edgeGrip's own fast rise, a slap on the rail)
+intended S16 HAND_POP lusca.r2  the same rise of the near-rail hand
+intended S08 ARM_RATIO papa.R  fix item 1: for 4 f (13.00-13.13) both hands start 25 px off the oar grips and close on them (forearm 0.69 vs limit 0.75 in frame 13.02 only)
+intended S20 ARM_POP papa.R  the thrown pair hits the sand: arms fling forward in the last frames before the cut
+intended S20 ARM_POP boy.L  the same landing
+intended S20 ARM_POP boy.R  the same landing
+intended S20 HAND_POP papa.R  the same landing
+intended S20 HAND_POP boy.L  the same landing
+intended S20 HAND_POP boy.R  the same landing
+intended S11 FOOT_OFF papa  he sits on the thwart and rows, his feet are braced ahead of him
+intended S21 FOOT_BACK papa.R  he lies on his chest, the feet trail behind
+intended S21 FOOT_BACK boy.R  he lies on his chest, the feet trail behind
