@@ -12,19 +12,24 @@ intended S16 LEG_POP june.R#0  first frame after the cut at 38.10, the picture b
 intended S17 *_POP *  first frame after the cut at 40.90
 intended S18 *_POP *  camera swing from the chain to the open doorway at 44.34-44.75, spec 18b
 intended S18 HAND_EDGE june.R#0  her hand leaves the frame during the camera swing
-intended S19 HAND_EDGE june.R#0  her free hand is cut by the frame edge at the end of the push
-intended S20 HAND_EDGE june.R#0  first frames after the cut, her free arm is behind the frame edge
 intended S19 FOOT_OFF girl  she sits on the porch floor, sitStep
 intended S20 FOOT_OFF girl  she sits on the porch floor, sitStep
 intended S19 FOOT_UP june.R#0  kneeling, the toes of the back foot stand on the floor
 intended S22 *_POP *  the camera pulls back in 14 frames on the first ring, spec 22
 intended S23 HAND_IN_FACE june.R#0  the receiver is at her ear
 intended S24 HAND_IN_FACE boy.L#0  he stands outside the window, Sam's head is in front of the pane
-intended S28 *_POP june.L#0  first frame after the cut at 71.50
-intended S28 HAND_POP june.L#0  first frame after the cut at 71.50
 intended S29 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
 intended S31 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
 intended S32 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
 intended S33 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
 intended S34 FOOT_UP girl*  the dark shape in the closet, her feet are never in the frame
 intended S35 FOOT_UP boy*  walking away from us, the toe of the lifted boot at its push-off
+# after the fix pass, each looked at on stills 1/15 s apart (22 Dec 2026)
+intended S13 ARM_POP sam.L#0  his hand moves inside the blanket, the wrist is hidden, nothing jumps on the strip
+intended S16 *_POP june.R#0  she draws the hand back from the knob in one quick move, smooth on the strip
+intended S24 ARM_POP sam.R#0  the arm is below the frame edge the whole time, only his head and collar show
+intended S25 HAND_EDGE june.R#0  the push to the window leaves her behind, last frames before the cut
+intended S31 HAND_POP june.R#0  first frame after the cut at 81.05, the picture before it is Sam's silhouette
+intended S33 HAND_EDGE june.R#0  close on her face, the hand is under the frame edge and never seen
+intended S03 LEG_POP june.R#0  the kick against the snow at the door, fast by the spec, smooth on the strip
+intended S06 LEG_POP june.R#0  first frame after the cut at 14.50, the picture before it is Sam
