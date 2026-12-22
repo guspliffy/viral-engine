@@ -9,7 +9,7 @@ import * as F from "./legend-mnn-frame.mjs";
 import { tala, talaHead, talaBody, talaHand, wing, blanket, blinkAt } from "./folklore/cast/mnn-tala.mjs";
 import { mateoHead, nanayHead } from "./folklore/cast/mnn-heads.mjs";
 import { mateoBody, nanayBody } from "./folklore/cast/mnn-bodies.mjs";
-import { hand, limb } from "./folklore/cast/mnn-hands.mjs";
+import { hand, limb, path } from "./folklore/cast/mnn-hands.mjs";
 import { legs, legsShadow } from "./folklore/cast/mnn-legs.mjs";
 import { foot, toeAct, shinHem } from "./folklore/cast/mnn-feet.mjs";
 import { petals } from "./folklore/cast/mnn-petals.mjs";
@@ -35,7 +35,7 @@ const dropAt = ([x, y], r) => `<path d="M${f1(x)} ${f1(y - r * 2.6)}C${f1(x + r 
 // TFACE (2): her face over his nape; wind -1..1 = her breath in his hair (- = towards her, up)
 export function nape(st = {}) {
   const { t = 0, x = 540, y = 760, k = 720, hunger = 0, yaw = 12, pitch = 12, roll = 0, expr = "tender", look = [-.2, .75], wind = 0, hy = 0, drool = 0, cam } = st;
-  const T = tala({ pose: "loom", x, y, k, t, light: -1, head: { yaw, pitch, roll, expr, hunger, drool, look, under: .8, blink: st.blink ?? 0 }, arms: { L: { to: [-200, 1420] }, R: { to: [1280, 1420] } }, wings: { state: "spread", L: { wrist: [70, 60] }, R: { wrist: [1010, 60] } } });
+  const T = tala({ pose: "loom", x, y, k, t, light: -1, head: { yaw, pitch, roll, expr, hunger, drool, look, under: .45, blink: st.blink ?? 0 }, arms: { L: { to: [-200, 1420] }, R: { to: [1280, 1420] } }, wings: { state: "spread", L: { wrist: [70, 60] }, R: { wrist: [1010, 60] } } });
   const h = mateoHead({ x: 470, y: 1720 + hy, k: 620, yaw: 160, pitch: 14, roll: -4, expr: "tender", t, light: -1, rim: RIM(), past: (q) => ({ x: 470 + 90 * wind, y: 1720 + hy + 230 * wind, roll: -4 }) });
   return frame("TFACE", { t, cam }, [T.back, T.front, h.back, strands(470, 1720 + hy, 620, wind, t), h.front]);
 }
@@ -45,7 +45,7 @@ function strands(x, y, k, w, t) {
   for (let i = 0; i < N; i++) {
     const a = (-90 + (i - (N - 1) / 2) * 11.5 + 5 * (MN.hash(i * 3.1) - .5)) * D, r = [.415 * k, .5 * k], b0 = [x + Math.cos(a) * r[0], y + Math.sin(a) * r[1] + 26], L = (.13 + .1 * MN.hash(i * 1.7)) * k * (1 + .45 * Math.max(0, -w)), to = Math.atan2(-1, (540 - b0[0]) / 420), rest = a + (i % 2 ? .75 : -.75), up = to, away = i < N / 2 ? Math.PI * .98 : .02;
     const q = Math.max(0, -w), p = Math.max(0, w), dA = (c, d) => Math.atan2(Math.sin(d - c), Math.cos(d - c)), dir = rest + dA(rest, up) * q * .9 + dA(rest, away) * p * .9 + .07 * Math.sin(t * 5 + i * 1.9) * (q + p), n = [-Math.sin(dir), Math.cos(dir)], c = (u, v) => [b0[0] + Math.cos(dir) * L * u + n[0] * v, b0[1] + Math.sin(dir) * L * u + n[1] * v], bow = (i % 2 ? 1 : -1) * .1 * L * (1 - .5 * q), h = .034 * k, P = [c(-.35, -h), c(.4, -h * .55 + bow), c(1, bow * .2), c(.42, h * .5 + bow), c(-.35, h)].map((v) => v.map(f1).join(" "));
-    s += `<path d="M${P[0]}Q${P[1]} ${P[2]}Q${P[3]} ${P[4]}Z" fill="${i % 3 ? MN.M.hair : MN.M.hairS}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/>`;
+    s += `<path d="M${P[0]}Q${P[1]} ${P[2]}Q${P[3]} ${P[4]}Z" fill="${i % 3 ? MN.M.hair : MN.M.hairS}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/><path d="M${P[0]}Q${P[1]} ${P[2]}" fill="none" stroke="${MN.mix(E.rim, MN.M.hairS, .4)}" stroke-width="${f1(3 + 1.4 * (q + p))}" stroke-linecap="round" opacity="${f1(10 * (i < 9 ? .85 : .45)) / 10}"/>`;
   }
   return s;
 }
@@ -87,7 +87,7 @@ S[1] = (t, x) => {
 // 2: love, then the grin from ear to ear, then the jaw
 S[2] = (t, x) => {
   const u = t - x.t0, hunger = kf(u, [[.9, 0], [1.22, .36, "o"], [1.53, .37], [1.82, .6], [2.4, .64]]), wind = kf(u, [[0, 0], [.15, 0], [.75, -1], [1.25, -.8], [1.62, -.35], [1.95, 1, "o"], [2.4, .75]]), inh = kf(u, [[.1, 0], [.8, 1], [1.5, .8], [2.0, 0]]);
-  return nape({ t, cam: [1.02 * push(u / 2.47, .06), [540, 800]], y: 742 + 26 * kf(u, [[0, 0], [1, 1], [1.8, .7], [2.4, 1.1]]) - 6 * inh, hunger, pitch: 13 - 3 * inh, roll: -3 + 5 * seg(u, .1, 1), wind, blink: u < .14 ? .35 : 0, drool: .5 * seg(u, 1.6, 2.2) });
+  return nape({ t, cam: [1.2 * push(u / 2.47, .06), [545, 840], [-4, -30]], hy: -95, expr: { name: "love", open: kf(u, [[0, .5], [.45, .6], [.95, .58]]), low: .12, ms: .8, wet: .6 }, look: [-.2, .9], y: 742 + 26 * kf(u, [[0, 0], [1, 1], [1.8, .7], [2.4, 1.1]]) - 6 * inh, hunger, pitch: 13 - 3 * inh, roll: -3 + 5 * seg(u, .1, 1), wind, drool: .5 * seg(u, 1.6, 2.2) });
 };
 // 3: he cries and tries to smile at the foot
 S[3] = (t, x) => {
@@ -219,7 +219,7 @@ S[11] = (t, x) => {
 // SLEEVE (12, 12b) and TURNED (15): she turns away in front, he behind her
 S[12] = (t, x) => {
   const u = t - x.t0, fp = kf(u, [[.62, 0], [1.12, 1, "o"]]), fz = seg(u, 1.1, 1.22), tr = fz * Math.sin(t * 38) * 1.6;
-  const L = legs({ kind: "tala", ring: [975, 1235], foot: [965, 1850], k: 255, t, petals: { search: .5 } });
+  const L = legs({ kind: "tala", ring: [975, 1228], foot: [965, 1862], k: 250, t, petals: { search: .5 } });
   const B0 = [945, 1345 + 3 * wave(t, 2.2) + tr], bw = bowlIn(B0[0], B0[1], 220, 0, .95, t);
   const m = mateoBody("standBack", { head: [730, 770], k: 350, t, light: 1, breath: 1 - fz, sh: .2 + .8 * fz, rim: RIM(1), split: true, far: { pose: "cup", grip: [B0[0] + 30, B0[1] + 68], holds: "bowl" }, near: {} }), mh = mateoHead({ ...m.at.headAt, yaw: 92 - 8 * fz, pitch: 12 - 6 * fz, expr: blend("torn", "afraid", fz), look: [near(.6, -.9, fz), near(1, -.2, fz)], wet: true, t, light: 1, rim: RIM(1), talk: 0, blink: u < 1 ? blinkAt(t, 22) : 0 });
   const sl = m.at.sleeve, pull = 5 * wave(t, 1.3), GP = [612 + pull, 1395], n = nanayBody("turned", { head: [262, 910], k: 420, flip: true, t, light: 1, rim: RIM(1), near: { pose: "grip", grip: GP, bend: -1 } }), nh = nanayHead({ ...n.at.headAt, yaw: -52, pitch: 10, roll: -6 + 2 * wave(t, 2.8), expr: "shut", tears: seg(u, .9, 2.3) * .7, wet: true, talk: x.talk("L12", t), t, light: 1, rim: RIM(1) });
@@ -275,9 +275,9 @@ function tuft(x, y, k, hit, t) { let s = ""; for (let i = 0; i < 11; i++) { cons
 // all of the salt in one white arc out to the right, down into the grass
 function saltArc([x, y], u) {
   const at = (q) => [x + 330 * q, y - 760 * q + 1000 * q * q], hd = Math.min(1.15, u * 1.7), tl = Math.max(0, u * 1.75 - .95), N = 12, up = [], dn = []; if (tl >= hd) return "";
-  for (let i = 0; i <= N; i++) { const q = near(tl, hd, i / N), [X, Y] = at(q), w = (34 + 84 * q) * Math.sin(Math.PI * Math.min(1, .12 + i / N * .88)) * (1 + .18 * Math.sin(i * 2.1)); up.push([X, Y - w]); dn.push([X, Y + w * .8]); }
-  let g = ""; for (let i = 0; i < 46; i++) { const q = near(tl, hd * 1.06, MN.hash(i * 1.9)), [X, Y] = at(q), r = 6 + 9 * MN.hash(i * 4.4), o = (MN.hash(i * 7.7) - .5) * (150 + 300 * q); g += `M${f1(X)} ${f1(Y + o - r)}l${f1(r)} ${f1(r)}l${f1(-r)} ${f1(r)}l${f1(-r)} ${f1(-r)}Z`; }
-  const d = "M" + [...up, ...dn.reverse()].map((p) => p.map(f1).join(" ")).join("L") + "Z"; return `<path d="${d}" fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="7" stroke-linejoin="round"/><path d="${g}" fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+  for (let i = 0; i <= N; i++) { const q = near(tl, hd, i / N), [X, Y] = at(q), w = (30 + 58 * q) * Math.sin(Math.PI * (.04 + .92 * i / N)) ** .7 * (1 + .1 * Math.sin(i * 2.1)); up.push([X, Y - w]); dn.push([X, Y + w * .8]); }
+  let g = ""; for (let i = 0; i < 80; i++) { const q = near(tl, hd * 1.06, MN.hash(i * 1.9)), [X, Y] = at(q), r = 6 + 9 * MN.hash(i * 4.4), o = (MN.hash(i * 7.7) - .5) * (150 + 300 * q); g += `M${f1(X)} ${f1(Y + o - r)}l${f1(r)} ${f1(r)}l${f1(-r)} ${f1(r)}l${f1(-r)} ${f1(-r)}Z`; }
+  const d = path([...up, ...dn.reverse()]); return `<path d="${d}" fill="${MN.M.salt}" stroke="${MN.M.saltS}" stroke-width="7" stroke-linejoin="round"/><path d="${g}" fill="${MN.M.salt}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
 // TURNED (15)
