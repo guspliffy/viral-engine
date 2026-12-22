@@ -45,7 +45,7 @@ def learned(p,q,g,muf,pn):                                                      
     B=[b for b in C["breaths"] if p<=b[0]<q]; y=loop(hers,int((q-p)*SR)); m=np.ones(len(y)); T=np.arange(len(y))/SR+p
     for b0,b1 in B: m*=1-np.clip((T-b0)/.05,0,1)*np.clip((b1-T)/.05,0,1)
     y=fade(y*m,.25,.05); put(cry,wall(y)*1.5 if muf else y,p,g,pn)
-    for b0,b1 in B: x=fade(inn[:int((b1-b0+.04)*SR)],.02,.12); put(cry,wall(x)*1.7 if muf else x,b0+.02,.95*g/.6,pn)
+    for b0,b1 in B: x=fade(inn[:int((b1-b0+.04)*SR)],.02,.12); put(cry,wall(x)*1.7 if muf else x,b0+.02,.40*g/.6,pn)
 learned(C["learned"][0],S["21a"],.34,True,.5); learned(S["21a"],S["21b"],.62,True,.45); learned(S["21b"],S["22b"],.66,False,.3); learned(S["22b"],C["learned"][1],.85,False,0)
 # ---- library
 MAN={k:{x["id"]:x for x in json.loads(open(f"assets/{k}/ai/manifest.json").read().replace("NaN","null"))["sounds"]} for k in ("sfx","music")}; missing=[]; LOG=[]
@@ -126,7 +126,7 @@ put(cry,fade(inn[:int(.75*SR)],.02,.2),C["lastBreath"],1.1,0); fx("dr-breath",C[
 # ---- voices: level, always clear over the rest
 sp=np.zeros(N)
 for k,q in L.items(): x=load(f"{VO}/{k}.wav",af="highpass=70"); put(vox,x*(.172/rms(x)),q["at"]); sp+=seg(q["at"]-.1,q["voEnd"]+.12,.07)
-sp=np.clip(sp,0,1); orch*=(.95-.66*sp); sfx*=(1-.5*sp); cry*=(1-.55*sp)
+sp=np.clip(sp,0,1); orch*=(.95-.72*sp); sfx*=(1-.6*sp); cryV=np.stack([c-.75*bp(c,900,3800) for c in cry])*.30; cry=cry*(1-sp)+cryV*sp
 still=np.ones(N)                                                     # the real silences: score out
 for p,q in ((S["6"],S["6"]+1.5),(S["10d"]+1.95,S["11"]),(S["14b"]-.55,C["gasp"]),(C["lastBreath"]-.32,END)): still*=1-seg(p,q,.03)
 orch*=still
