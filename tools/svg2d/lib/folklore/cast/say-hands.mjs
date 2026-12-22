@@ -28,8 +28,8 @@ const ln2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 
 // ---------- the painter's tools
 // the ink line: one stroke and a second one pushed to the lower right, so it swells on the shadow side
-export function ink(d, w, { col = E.ink, swell = 0.2 } = {}) {
-  const a = `fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"`;
+export function ink(d, w, { col = E.ink, swell = 0.2, cap = "round" } = {}) {
+  const a = `fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="${cap}"`;
   if (!swell || w < 3) return `<path d="${d}" ${a}/>`;
   const id = SY.uid("i"), o = f1(w * swell); return `<path id="${id}" d="${d}" ${a}/><use href="#${id}" x="${o}" y="${o}"/>`;
 }
@@ -62,10 +62,10 @@ const FLAT = [[0, -WR], [0.15, -0.165], [0.34, -0.2], [0.49, -0.19], [0.54, 0], 
 const BALL = [[0, -WR], [0.12, -0.2], [0.28, -0.25], [0.42, -0.21], [0.47, 0], [0.42, 0.2], [0.28, 0.24], [0.1, 0.19], [0, WR]];
 const add = (n, palm, A, B, C, T, grip, o = {}) => { PO[n] = { palm, A, B, C, T, grip, under: o.under ?? "", curled: !!o.curled }; };
 const cA = [[0.3, -0.13], [0.39, -0.145], [0.455, -0.14], 0.105], cB = [[0.32, 0.01], [0.42, 0.01], [0.5, 0.015], 0.105], cC = [[0.29, 0.14], [0.38, 0.15], [0.44, 0.155], 0.1];
-add("open", FLAT, [[0.4, -0.12], [0.66, -0.16], [0.87, -0.19], 0.094], [[0.42, 0], [0.7, 0], [0.92, 0.0], 0.098], [[0.4, 0.12], [0.62, 0.155], [0.8, 0.185], 0.09], [[0.13, -0.07], [0.29, -0.27], [0.45, -0.4], 0.1, 0.08], [0.4, 0]);
-add("stop", FLAT, [[0.4, -0.12], [0.66, -0.175], [0.86, -0.225], 0.094], [[0.42, 0], [0.7, 0], [0.92, 0.0], 0.098], [[0.4, 0.12], [0.62, 0.17], [0.79, 0.215], 0.09], [[0.13, -0.07], [0.27, -0.29], [0.37, -0.46], 0.1, 0.082], [0.4, 0]);
+add("open", FLAT, [[0.4, -0.11], [0.64, -0.13], [0.84, -0.145], 0.108], [[0.42, 0], [0.68, 0.005], [0.89, 0.01], 0.11], [[0.4, 0.11], [0.6, 0.135], [0.79, 0.155], 0.104], [[0.13, -0.07], [0.29, -0.27], [0.45, -0.4], 0.1, 0.08], [0.4, 0]);
+add("stop", FLAT, [[0.4, -0.11], [0.64, -0.14], [0.83, -0.17], 0.108], [[0.42, 0], [0.68, 0], [0.89, 0.0], 0.11], [[0.4, 0.11], [0.6, 0.145], [0.78, 0.175], 0.104], [[0.13, -0.07], [0.27, -0.29], [0.37, -0.46], 0.1, 0.082], [0.4, 0]);
 add("push", FLAT, [[0.4, -0.11], [0.62, -0.13], [0.8, -0.14], 0.096], [[0.42, 0], [0.65, 0], [0.85, 0.0], 0.1], [[0.4, 0.12], [0.58, 0.135], [0.74, 0.145], 0.094], [[0.13, -0.08], [0.26, -0.27], [0.42, -0.35], 0.1, 0.08], [0.42, 0]);
-add("spreadBack", FLAT, [[0.4, -0.12], [0.62, -0.2], [0.79, -0.27], 0.092], [[0.42, 0], [0.66, -0.01], [0.86, -0.02], 0.096], [[0.4, 0.12], [0.6, 0.18], [0.75, 0.23], 0.092], [[0.13, -0.07], [0.25, -0.28], [0.34, -0.43], 0.1, 0.082], [0.42, 0]);
+add("spreadBack", FLAT, [[0.4, -0.11], [0.61, -0.155], [0.77, -0.19], 0.108], [[0.42, 0], [0.65, -0.002], [0.83, -0.005], 0.11], [[0.4, 0.11], [0.58, 0.15], [0.73, 0.185], 0.106], [[0.13, -0.07], [0.25, -0.28], [0.34, -0.43], 0.1, 0.082], [0.42, 0]);
 add("rest", FLAT, [[0.4, -0.11], [0.61, -0.11], [0.77, -0.05], 0.096], [[0.42, 0], [0.64, 0.02], [0.8, 0.08], 0.1], [[0.39, 0.12], [0.56, 0.15], [0.7, 0.2], 0.094], [[0.13, -0.07], [0.3, -0.2], [0.48, -0.21], 0.1, 0.078], [0.45, 0.05]);
 add("relax", FLAT, [[0.39, -0.1], [0.58, -0.1], [0.73, -0.05], 0.096], [[0.41, 0], [0.61, 0.03], [0.76, 0.09], 0.098], [[0.38, 0.11], [0.54, 0.15], [0.66, 0.2], 0.092], [[0.12, -0.06], [0.3, -0.18], [0.48, -0.17], 0.098, 0.078], [0.45, 0.05]);
 add("fist", BALL, cA, cB, cC, [[0.1, -0.13], [0.26, -0.21], [0.43, -0.13], 0.098, 0.084], [0.3, 0], { curled: 1 });
@@ -92,11 +92,11 @@ export function hand(name, o = {}) {
   const TC = sample(P.T.slice(0, 3).map(T), 4), th = (s) => lerp(P.T[3], P.T[4], s) * S * fat * (1 + 0.05 * Math.cos(s * 9)) - slim;
   const parts = { P: path(P.palm.map(T)), A: fing(P.A), B: fing(P.B), C: fing(P.C) }, off = [-0.045 * S, -0.055 * S];
   // the wrist: a piece of the forearm between the hand's ink and its skin, so both are one outline
-  let st = "", stubPath = "", fa = 0;
+  let st = "", stubPath = "", stubLit = "", fa = 0;
   if (o.fdir !== null) {
     fa = (o.fdir ?? (side > 0 ? a / D : 180 + a / D)) * D; const hw = o.stub?.hw ?? (() => WR * S * fat - slim), L = o.stub?.len ?? 0.12 * k, q = (d) => [X + Math.cos(fa) * d, Y + Math.sin(fa) * d], e = 0.1 * S;
-    const C = [-L, -L * 0.66, -L * 0.33, 0, e].map(q), R = tubePts(C, (v) => hw(Math.max(0, L - v * (L + e))), { tip: false }); stubPath = path(R);
-    const id = SY.uid("s"); st = { ink: ink(path(R.slice(0, 5), false), w, { swell: 0 }) + ink(path(R.slice(5), false), w, { swell: 0 }), id };
+    const C = [-L, -L * 0.66, -L * 0.33, 0, e].map(q), R = tubePts(C, (v) => hw(Math.max(0, L - v * (L + e))), { tip: false }); stubPath = path(R); stubLit = path(tubePts([-L * 1.8, -L, -L * 0.4, 0, e].map(q), (v) => hw(Math.max(0, L * 1.8 - v * (L * 1.8 + e))), { tip: false }));
+    st = ink(path(R.slice(0, 5), false), w * 2, { swell: 0, cap: "butt" }) + ink(path(R.slice(5), false), w * 2, { swell: 0, cap: "butt" });
   }
   const inU = (f) => (o.under ?? P.under).includes(f);
   // the mitt: palm + three lobes = one outline
@@ -104,14 +104,14 @@ export function hand(name, o = {}) {
     if (!fs.length) return "";
     const ds = fs.map((f) => parts[f]), id = SY.uid("u"), use = ds.map((_, i) => `<use href="#${id}${i}"/>`).join("");
     const all = use + (stubPath && fs.includes("P") ? `<path d="${stubPath}"/>` : "");
-    return `<defs>${ds.map((d, i) => `<path id="${id}${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.75)}" stroke-linejoin="round">${use}</g>` + (fs.includes("P") && st ? `<path d="${stubPath}" fill="${E.ink}" stroke="${E.ink}" stroke-width="0"/>` + st.ink : "") +
-      `<g fill="${sk.s}">${all}</g><clipPath id="${id}c">${all}</clipPath><g clip-path="url(#${id}c)" ><g fill="${sk.f}" transform="translate(${f1(off[0])} ${f1(off[1])})">${use}${stubPath && fs.includes("P") ? `<path d="${stubPath}" transform="translate(${f1(-off[0] * 0.4)} ${f1(-off[1] * 0.4)})"/>` : ""}</g></g>`;
+    return `<defs>${ds.map((d, i) => `<path id="${id}${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g>` + (fs.includes("P") && st ? st : "") +
+      `<g fill="${sk.s}">${all}</g><clipPath id="${id}c">${all}</clipPath><g clip-path="url(#${id}c)" ><g fill="${sk.f}" transform="translate(${f1(off[0])} ${f1(off[1])})">${use}${stubPath && fs.includes("P") ? `<path d="${stubLit}" transform="translate(${f1(-0.05 * k * (o.wd ?? 1) - off[0])} ${f1(-0.05 * k * (o.wd ?? 1) - off[1])})"/>` : ""}</g></g>`;
   };
   // the thumb: its ink fades toward its root, so it grows out of the palm
   const thumb = (joined) => `<path d="${tube(TC.slice(joined ? 2 : 0), (v) => th(lerp(joined ? 0.25 : 0, 1, v)) + w * 0.87 * (joined ? clamp(v * 2.6) : 1))}" fill="${E.ink}"/><path d="${tube(TC, th, { root: true })}" fill="${sk.f}"/><path d="${path(tubePts(TC.slice(4), (v) => th(0.5 + v / 2) * 0.42 * Math.sin(Math.PI * clamp(0.1 + v * 0.8))).map(([x, y]) => [x - off[0] * 0.7, y - off[1] * 0.7]))}" fill="${sk.s}" opacity="0.38"/>`;
   const F = ["P", "A", "B", "C"], tU = inU("T"), under = (tU ? thumb(false) : "") + mitt(F.filter(inU));
   let over = mitt(F.filter((f) => !inU(f))) + (tU ? "" : `${thumb(true)}`);
-  if (tU === false && inU("P")) over = `${thumb(false)}`;
+  
   let band = "";
   if (o.ring) { const f = P.B, v = P.curled ? 0.55 : 0.36, m = v < 0.5 ? ln2(f[0], f[1], v * 2) : ln2(f[1], f[2], v * 2 - 1), n = [f[2][0] - f[0][0], f[2][1] - f[0][1]], l = Math.hypot(...n), c = [n[0] / l, n[1] / l], h = f[3] * 0.98, q = (x, y) => T([m[0] + c[0] * x - c[1] * y, m[1] + c[1] * x + c[0] * y]);
     const arc = [q(0, -h), q(0.03, -h * 0.4), q(0.035, h * 0.3), q(0, h)], t = 0.05 * S; band = `<path d="${tube(sample(arc, 3), () => t / 2 + w * 0.42, { tip: false })}" fill="${E.ink}"/><path d="${tube(sample(arc, 3), () => t / 2, { tip: false })}" fill="${o.far ? E.goldD : E.gold}"/>` + taperLine(arc.slice(0, 3), t * 0.4, { col: E.goldL }); }
@@ -139,9 +139,9 @@ export function arm(o) {
   const slim = w * 0.4, r = Math.min(0.2 * k, la * 0.45, lf * 0.45), P1 = [El[0] - U[0] * r, El[1] - U[1] * r], P2 = [El[0] + F[0] * r, El[1] + F[1] * r];
   const bow = Array.from({ length: 5 }, (_, i) => { const u = i / 4, v = 1 - u; return [v * v * P1[0] + 2 * v * u * El[0] + u * u * P2[0], v * v * P1[1] + 2 * v * u * El[1] + u * u * P2[1]]; });
   const seg = (A0, B0, m) => Array.from({ length: m }, (_, i) => ln2(A0, B0, i / m)), upC = seg(S, P1, 5), foC = [...seg(P2, W, 5).slice(1), W];
-  const fw = along(FORE[size].map((v) => v * k * wd)), stub = { len: 0.12 * k, hw: (q) => Math.max(1, fw(1 - q / lf) - slim * 0.6) };
+  const fw = along(FORE[size].map((v) => v * k * wd)), stub = { len: 0.12 * k, hw: (q) => Math.max(1, fw(1 - q / lf) - slim) };
   const off = [-0.05 * k * wd, -0.05 * k * wd], turn = Math.abs(((fd - ud) / D + 540) % 360 - 180), inn = [(-U[0] + F[0]) / 2, (-U[1] + F[1]) / 2], il = Math.hypot(...inn) || 1, I = [inn[0] / il, inn[1] / il];
-  const folds = (hw, col) => { if (turn < 24) return ""; const op = clamp((turn - 24) / 40), p = [El[0] + I[0] * hw * 0.98, El[1] + I[1] * hw * 0.98], one = (dd, sc) => { const e = [El[0] - I[0] * hw * 0.25 * sc + dd[0] * hw * 0.8 * sc, El[1] - I[1] * hw * 0.25 * sc + dd[1] * hw * 0.8 * sc]; return taperLine([p, [lerp(p[0], e[0], 0.5) + dd[1] * hw * 0.08, lerp(p[1], e[1], 0.5) - dd[0] * hw * 0.08], e], w * 0.75, { col, a: 0, b: 0.7, op }); }; return one(F, 1) + one([-U[0], -U[1]], 0.75); };
+  const folds = (hw, col) => { if (turn < 24) return ""; const op = clamp((turn - 24) / 40), Bm = bow[2], p = [Bm[0] + I[0] * hw * 1.02, Bm[1] + I[1] * hw * 1.02], one = (dd, sc) => { const e = [Bm[0] - I[0] * hw * 0.05 + dd[0] * hw * 0.55 * sc, Bm[1] - I[1] * hw * 0.05 + dd[1] * hw * 0.55 * sc]; return taperLine([p, [lerp(p[0], e[0], 0.5) + dd[1] * hw * 0.08, lerp(p[1], e[1], 0.5) - dd[0] * hw * 0.08], e], w * 0.75, { col, a: 0, b: 0.7, op }); }; return turn > 150 ? "" : one([(F[0] - U[0] * 0.25), (F[1] - U[1] * 0.25)], 1); };
   let s = "", cuff = W;
   const foreT = tube([...bow.slice(2), ...foC], (v) => fw(v) - slim, { root: true });
   if (!o.sleeve) { const c = [...upC, ...bow, ...foC], all = along([...FORE[size].slice(0, 1).map((v) => v * 1.04 * k * wd), FORE[size][0] * 1.06 * k * wd, FORE[size][0] * k * wd, ...FORE[size].map((v) => v * k * wd).slice(1)]); s = union([tube(c, (v) => all(v) - slim, { root: true })], w, sk.f, sk.s, off, folds(FORE[size][0] * k, mix(sk.s, E.ink, 0.35))); }
