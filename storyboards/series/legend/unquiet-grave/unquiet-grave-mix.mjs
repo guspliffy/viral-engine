@@ -40,7 +40,7 @@ const add = (file, t0, chain) => { if (!file) return; ins.push("-i", file); cons
 // ---- voices: every line at the same mean loudness of its voiced part, plus what the scene asks for (dB, extra filter)
 const SPK = {
   N: [1.0, ""],                                                                              // the storyteller, clearly in front
-  R: [0, "bass=g=1.5:f=220:t=s,aecho=0.9:0.5:23|37:0.10|0.06,"],                              // Rose: close, earth round her (short small-room tail, +1.5 dB low shelf at 220 Hz)
+  R: [0, "bass=g=1.5:f=220:t=s,equalizer=f=2600:t=o:w=1.5:g=3,aecho=0.9:0.5:23|37:0.10|0.06,"],                              // Rose: close, earth round her (short small-room tail, +1.5 dB low shelf at 220 Hz)
   T: [0, ""], K: [0, ""],
 };
 const BEHIND_HAND = "lowpass=f=6000:enable='gte(t,0.35)',";                                    // L22, L24 Tom, L27 Nell speak behind a hand: slight lowpass from +0.35 s
@@ -77,10 +77,10 @@ const clods = (t, db = -22, len = 0.5, take = 0) => { one("jg-gravel", t, db, le
 const stone = (t, db = -30, len = 0.5, take = 0) => one("jg-gravel", t, db, len, { take, pre: "highpass=f=600,lowpass=f=6000,", fo: len * 0.5 });
 
 // ==== ROOMS: never digital silence
-bed("cl-room", 0, DUR, -48, { fi: 0.05, fo: 0.02 });                                           // the floor under everything
+bed("cl-room", 0, DUR, -47, { pre: "lowpass=f=900,", fi: 0.05, fo: 0.02 });                                           // the floor under everything
 bed("bs-wind", 0, S(19), -45, { pre: "lowpass=f=1100,", fi: 0.05, fo: 1.0 });                  // quiet night: wind low ...
-bed("bb-crickets", 0, S(19), -48, { pre: "highpass=f=900,lowpass=f=6000,", fi: 0.05, fo: 1.0, take: 1 });   // ... a few insects far off
-bed("bs-room", S(19) - 0.6, DUR, -44, { fi: 1.0, fo: 0.02, take: 1 });                          // the cottage: room tone to the end
+bed("bb-crickets", 0, S(19), -52, { pre: "highpass=f=900,lowpass=f=6000,", fi: 0.05, fo: 1.0, take: 1 });   // ... a few insects far off
+bed("bs-room", S(19) - 0.6, DUR, -45, { pre: "lowpass=f=1000,", fi: 1.0, fo: 0.02, take: 1 });                          // the cottage: room tone to the end
 bed("bs-fire", S(19) - 0.3, S(25), -43, { pre: "lowpass=f=3500,", fi: 0.8, fo: 0.8, take: 1 });  // lamp / fire, 19-24; 25-28 room tone only
 // ==== PART A: the grave
 grass(0.0, -27, 0.45, 0); earth(0.05, -31, 0.6, 1);                                             // 1: the hand comes through grass and earth
@@ -141,21 +141,23 @@ one("bs-snuff", W("L29", "sleep", 0.25), -15, 0.74, { take: 1, fo: 0.3 });      
 
 // ==== SCORE: three stems, ducked under speech in JS (60 ms down, 250 ms up), levels per the brief
 const SRM = 44100, N = Math.round(DUR * SRM), idx = (t) => Math.min(N, Math.max(0, Math.round(t * SRM)));
-const stem = (n) => { const a = pcmF(`${OUT}/score/${n}.wav`, SRM), o = new Float32Array(N); o.set(a.subarray(0, N)); return o; };
+const stem = (n, af = []) => { const a = pcmF(`${OUT}/score/${n}.wav`, SRM, af), o = new Float32Array(N); o.set(a.subarray(0, N)); return o; };
 const pw = (a, t0, t1, floorDb = -200) => { let s = 0, c = 0; const w = 2205; for (let i = idx(t0); i + w <= idx(t1); i += w) { let e = 0; for (let j = 0; j < w; j++) e += a[i + j] * a[i + j]; e /= w; if (dBv(Math.sqrt(e)) > floorDb) { s += e; c++; } } return c ? 10 * Math.log10(s / c) : -120; };
 const gapsOnly = (a, floorDb) => { let s = 0, c = 0; const w = 2205; for (let i = 0; i + w <= N; i += w) { const t = i / SRM; if (ORDER.some((id) => t > LINE[id].at - 0.1 && t < LINE[id].end + 0.35)) continue; let e = 0; for (let j = 0; j < w; j++) e += a[i + j] * a[i + j]; e /= w; if (dBv(Math.sqrt(e)) > floorDb) { s += e; c++; } } return c ? 10 * Math.log10(s / c) : -120; };
 const duck = (a, depthOf) => {   // dB reduction curve: 60 ms down before the line, 250 ms up after it; the deepest line wins
   const red = new Float32Array(N); for (const id of ORDER) { const l = LINE[id], d = depthOf(l), a0 = l.at - 0.06, a1 = l.end + 0.25; for (let i = idx(a0); i < idx(a1); i++) { const t = i / SRM, sh = t < l.at ? (t - a0) / 0.06 : t <= l.end ? 1 : 1 - (t - l.end) / 0.25; red[i] = Math.max(red[i], d * Math.min(1, Math.max(0, sh))); } }
   return red;
 };
-const fid = stem("fiddle"), str = stem("strings"), drm = stem("drums"), tab = [];
+const fid = stem("fiddle"), str = stem("strings"), drm = stem("drums");
+const NOTCH = ["-af", "equalizer=f=2200:t=o:w=2.5:g=-12"];                                           // under speech the stems also give way in 1-4 kHz, where the words are
+const fidN = stem("fiddle", NOTCH), strN = stem("strings", NOTCH), env = duck(fid, () => 1);
 const gF = -19 - gapsOnly(fid, -52);                                                              // fiddle: -19 dB mean of its sounding part between lines
 const gS = -20 - pw(str, S(17), E(18), -60);                                                      // strings: full in the holes (17, 18 = -20 dB mean)
 let pk = 0; for (const v of drm) pk = Math.max(pk, Math.abs(v)); const gD = -8 - dBv(pk);          // drums: peak -8 dBFS on the big hits
 const lineMean = (a, g, l) => pw(a, l.at, l.end, -90) + g;
-const redF = duck(fid, (l) => Math.max(6.5, lineMean(fid, gF, l) + 25.5)), redS = duck(str, (l) => Math.max(6.5, lineMean(str, gS, l) + 30)), redD = duck(drm, () => 24);
+const redF = duck(fid, (l) => Math.max(l.spk === "R" ? 13 : 10, lineMean(fid, gF, l) + 25.5)), redS = duck(str, (l) => Math.max(9, lineMean(str, gS, l) + 30)), redD = duck(drm, () => 24);
 const music = new Float32Array(N); let dOver = [];
-for (let i = 0; i < N; i++) { music[i] = fid[i] * lin(gF - redF[i]) + str[i] * lin(gS - redS[i]) + drm[i] * lin(gD - redD[i]); }
+for (let i = 0; i < N; i++) { const e = env[i]; music[i] = (fid[i] * (1 - e) + fidN[i] * e) * lin(gF - redF[i]) + (str[i] * (1 - e) + strN[i] * e) * lin(gS - redS[i]) + drm[i] * lin(gD - redD[i]); }
 for (const id of ORDER) { const l = LINE[id]; let o = 0; for (let i = idx(l.at); i < idx(l.end); i++) if (Math.abs(drm[i]) * lin(gD) > 0.1) o++; if (o) dOver.push(`${id}:${(o / SRM * 1000).toFixed(0)}ms`); }
 for (let i = N - 1, n = Math.round(0.02 * SRM), j = 0; j < n; j++, i--) music[i] *= j / n;      // everything ends dead on the last frame
 const musicWav = `${OUT}/mix-music.wav`, hdr = Buffer.alloc(44), data = Buffer.from(music.buffer);
