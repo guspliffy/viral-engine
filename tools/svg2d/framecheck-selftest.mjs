@@ -45,18 +45,28 @@ const D = {
   }),
 };
 
+// E: L1 is still spoken 0.1 s after the cut at 2 s (CAPTION_TAIL); L2 runs on for 0.6 s over the next cut on purpose (clean)
+const E = {
+  DUR: 4, LINES: [{ id: "L1", t0: 0.2, t1: 2.1 }, { id: "L2", t0: 2.2, t1: 3.6 }],
+  probe: (t) => ({
+    shot: t < 2 ? "a" : t < 3 ? "b" : "c", faces: [], props: [],
+    caption: t >= 0.2 && t < 3.6 ? { x0: 200, y0: 250, x1: 880, y1: 330 } : null, captionLine: t < 0.2 ? null : t < 2.2 ? "L1" : t < 3.6 ? "L2" : null,
+  }),
+};
+
 const want = {
   A: ["CAPTION_FACE pal", "HOLDER_SWITCH paw", "FACE_EDGE hero", "COUNT_BACK paw"],
   B: [],
   C: ["PROP_JUMP cap", "CAPTION_CARRY L1", "PROP_JUMP envelope"],
   D: ["CAPTION_EARLY L2"],
+  E: ["CAPTION_TAIL L1"],
 };
 let bad = 0;
-for (const [name, S] of Object.entries({ A, B, C, D })) {
+for (const [name, S] of Object.entries({ A, B, C, D, E })) {
   const r = checkScene(S, { fps: 10 }), got = r.findings.map((f) => `${f.kind} ${f.id}`);
   const ok = got.length === want[name].length && got.every((g, i) => g === want[name][i]);
   console.log(`--- scene ${name}: ${ok ? "ok" : "MISMATCH"}\n${report(r, name).text}`);
   if (!ok) { bad++; console.log(`  wanted: ${want[name].join(", ") || "(none)"}\n  got:    ${got.join(", ") || "(none)"}`); }
 }
-console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 4 scenes as expected");
+console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 5 scenes as expected");
 process.exit(bad ? 1 : 0);

@@ -8,9 +8,11 @@
 // the frame is a character out of shot, not a framing fault, so it is not reported.
 // Optional export LINES = [{ id, t0, t1 }] (when each line is spoken) turns on CAPTION_CARRY.
 // Prints one line per finding (time range, FAIL/WARN, kind, detail), then a summary; exit 1 on any FAIL.
-// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY (fail); HOLDER_SWITCH (warn). Thresholds below.
+// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL (fail); HOLDER_SWITCH (warn). Thresholds below.
 // CAPTION_EARLY: a line's first caption appears less than CAPTION_EARLY_S before a cut, so it flashes over the outgoing
 // shot (Drude, 29 Nov: Sol listed it in both rounds, 8 cuts). Start that shot a little earlier, or the line later.
+// CAPTION_TAIL: the last word is still spoken for less than CAPTION_TAIL_S after a cut, so the old caption flashes over the
+// new picture (The Wendigo, 22 Dec 2026: 3 of 33 lines, found by eye). Start the new shot when the word ends. Needs LINES.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -19,6 +21,7 @@ export const FACE_EDGE_FRAC = 0.15;        // FACE_EDGE: share of a face circle'
 export const CAPTION_FACE_PAD = 0;         // CAPTION_FACE: px the caption box may come into a face circle
 export const PROP_JUMP_FRAC = 0.08;        // PROP_JUMP: move between two samples in one shot, holder unchanged (x frame height)
 export const COUNT_EPS = 0.01;             // COUNT_BACK: fingers may not drop below their running max by more than this
+export const CAPTION_TAIL_S = 0.25;        // CAPTION_TAIL: a line begun before a cut ends less than this after it
 export const CAPTION_EARLY_S = 0.5;        // CAPTION_EARLY: a new line's first caption may not show this close before a cut
 export const WORLD = "world", AIR = "air"; // HOLDER_SWITCH: holders that legitimately sit between two hands; AIR skips PROP_JUMP
 
@@ -102,10 +105,11 @@ export function checkScene(S, { fps = 10 } = {}) {
   }
   // captions carried into a shot that began after their line ended
   const LINES = S.LINES ? Object.fromEntries((Array.isArray(S.LINES) ? S.LINES : Object.entries(S.LINES).map(([id, v]) => ({ id, ...v }))).map((l) => [l.id, l])) : null;
-  if (!LINES) skipped.push("CAPTION_CARRY (the scene exports no LINES)");
+  if (!LINES) skipped.push("CAPTION_CARRY, CAPTION_TAIL (the scene exports no LINES)");
   else for (const s of smp) {
     const l = s.caption && s.captionLine != null ? LINES[s.captionLine] : null;
     if (l && s.shotStart >= l.t1) hit(`carry:${l.id}:${s.shot}`, s, "FAIL", "CAPTION_CARRY", l.id, { v: 0, fmt: () => `caption of ${l.id} (ended ${tt(l.t1)} s) still up in shot ${s.shot} (began ${tt(s.shotStart)} s)` });
+    else if (l && l.t0 < s.shotStart && l.t1 - s.shotStart < CAPTION_TAIL_S) hit(`tail:${l.id}:${s.shot}`, s, "FAIL", "CAPTION_TAIL", l.id, { v: 0, fmt: () => `${l.id} ends ${tt(l.t1 - s.shotStart)} s after the cut to shot ${s.shot}: start the shot at ${tt(l.t1)} s` });
   }
   // a new line's first caption showing over the outgoing shot just before a cut
   for (const s of smp) {
