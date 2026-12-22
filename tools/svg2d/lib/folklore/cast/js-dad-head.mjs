@@ -115,7 +115,7 @@ export function dadHead(o = {}) {
   const L = (A, dz) => A.map((p) => [...P(p[0], p[1], dz), ...(p[2] ? [1] : [])]);
   const C2 = (p, i) => S(p[0], pY(p[1] + dY(p[1]), cz[i] * cy));
   // ---------- colours
-  const old = skinAt(aw, 0), nu = skinAt(aw, 1), climb = em >= 1 ? 1 : em <= 0 ? 0 : clamp(em * 1.15 - .1), sk = climb >= 1 ? nu : old, skM = skinAt(aw, em), dark = clamp(v.dark ?? 0), darkC = mix(mix(skM.s, E.ink, .56), M.robeD, .18), litSide = (v.light ?? 1), inkC = E.ink;
+  const old = skinAt(aw, 0), nu = skinAt(aw, 1), climb = em >= 1 ? 1 : em <= 0 ? 0 : clamp(em * 1.15 - .1), sk = climb >= 1 ? nu : old, skM = skinAt(aw, em), dark = clamp(v.dark ?? 0) * (yaw > 60 && m * (v.light ?? 1) > 0 ? .72 : 1), darkC = mix(mix(skM.s, E.ink, .56), M.robeD, .18), litSide = (v.light ?? 1), inkC = E.ink;
   // ---------- hair mass
   const HP = H0.map((p) => S(p[0], pY(p[1], 0))), hairN = small ? 1 : 1;
   const crown = sample(HP.slice(0, 13), 5), spiky = crown.flatMap((p, i) => { if (i < 2 || i > crown.length - 3 || i % 4) return i % 4 === 0 || i < 2 || i > crown.length - 3 ? [p] : []; const a = crown[i - 1], b = crown[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = k * (.022 + .03 * hash(i * 2.3 + 4)), side = i < 33 ? -1 : 1; return [p, [p[0] + (dy / l * m) * h + dx / l * h * side * .8, p[1] - (dx / l * m) * h + dy / l * h * side * .8, 1]].slice(0, 2).reverse().slice(side > 0 ? 0 : 0); });
@@ -150,7 +150,7 @@ export function dadHead(o = {}) {
   } else faceP = [...top, ...Fs.slice(1), ...N];
   const faceD = path(faceP);
   // ---------- teeth: long, narrow, uneven
-  const teeth = [], tooth = (a, b, tip, lit, thin) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, c = [lerp(mx, tip[0], .45), lerp(my, tip[1], .45)], hx = (b[0] - a[0]) * .5, hy = (b[1] - a[1]) * .5; teeth.push(tip);
+  const teeth = [], tooth = (a, b, tip, lit, thin) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, c = [lerp(mx, tip[0], .45), lerp(my, tip[1], .45)], hx = (b[0] - a[0]) * .5, hy = (b[1] - a[1]) * .5; teeth.push([tip[0], tip[1], tooth.f ?? -1, tooth.q ?? 0]);
     const d = `M${f1(a[0])} ${f1(a[1])}Q${f1(c[0] - hx * 1.02)} ${f1(c[1] - hy * 1.02)} ${f1(tip[0])} ${f1(tip[1])}Q${f1(c[0] + hx * 1.02)} ${f1(c[1] + hy * 1.02)} ${f1(b[0])} ${f1(b[1])}Z`;
     return `<path d="${d}" fill="${lit}" stroke="${inkC}" stroke-width="${f1(w * (thin ?? .42))}" stroke-linejoin="round"/>`; };
   let mouthS = "", at = {};
@@ -220,11 +220,11 @@ export function dadHead(o = {}) {
   if (!split) {
     const cv = ex.curve * aw * (1 - em) + (em > 0 && aw > 0 ? ex.curve * em * aw : 0), mw = .142 * ex.mx, yc = .285, up = [[-mw, yc - .02 * cv], [-mw * .5, yc + .006 * cv], [0, yc + .012 * cv], [mw * .5, yc + .006 * cv], [mw, yc - .02 * cv]];
     if (sleep > .01) {   // dried lips: both rows are bare, all the time. The arch goes DOWN at the ends: never a grin
-      const op = sleep * (.075 + .11 * clamp(jaw)) + .0, ya = .232, W2 = .148, U = [[-W2, ya + .075], [-W2 * .72, ya + .022], [0, ya], [W2 * .72, ya + .022], [W2, ya + .075]], dn = [[W2 * .78, ya + .085 + op * .5], [0, ya + .055 + op], [-W2 * .78, ya + .085 + op * .5]].map(([x, y]) => [x, y - dY(y)]);
+      const op = sleep * (.075 + .11 * clamp(jaw)) + .0, ya = .232, W2 = .148, U = [[-W2, ya + .075], [-W2 * .72, ya + .022], [0, ya], [W2 * .72, ya + .022], [W2, ya + .075]], dn = [[W2 * .82, ya + .1 + op * .75], [0, ya + .055 + op], [-W2 * .82, ya + .1 + op * .75]].map(([x, y]) => [x, y - dY(y)]);
       const md = path(L([...U.map((p, i) => i % 4 ? p : [...p, 1]), ...dn])), mid = JS.uid("d"); let ts = ""; const nt = small ? 6 : 9;
-      const yl = (q) => ya + .055 + op - q * q * .04;
-      for (let i = 0; i < nt; i++) { const q = (i + .5) / nt * 2 - 1, hw = W2 / nt * .94, y1 = yl(q) - drop * .0; ts += tooth(P(q * W2 * .92 - hw, y1 + .012 - dY(y1)), P(q * W2 * .92 + hw, y1 + .012 - dY(y1)), P(q * W2 * .92, y1 - (.052 + .02 * hash(i * 3.9)) - dY(y1)), tDk, .4); }
-      for (let i = 0; i < nt; i++) { const q = (i + .5) / nt * 2 - 1, hw = W2 / nt * .97, y1 = ya + .02 * q * q + (q ** 4) * .05; ts += tooth(P(q * W2 * .95 - hw, y1), P(q * W2 * .95 + hw, y1), P(q * W2 * .95, y1 + (.066 + .03 * hash(i * 7.7 + 1)) * (1 - .35 * q * q)), tLit, .4); }
+      const yl = (q) => ya + .05 + op + q * q * .022;
+      tooth.f = 1; for (let i = 0; i < nt; i++) { const q = tooth.q = (i + .5) / nt * 2 - 1, hw = W2 / nt * .94, y1 = yl(q) - drop * .0; ts += tooth(P(q * W2 * .92 - hw, y1 + .012 - dY(y1)), P(q * W2 * .92 + hw, y1 + .012 - dY(y1)), P(q * W2 * .92, y1 - (.052 + .02 * hash(i * 3.9)) - dY(y1)), tDk, .4); }
+      tooth.f = -1; for (let i = 0; i < nt; i++) { const q = tooth.q = (i + .5) / nt * 2 - 1, hw = W2 / nt * .97, y1 = ya + .02 * q * q + (q ** 4) * .05; ts += tooth(P(q * W2 * .95 - hw, y1), P(q * W2 * .95 + hw, y1), P(q * W2 * .95, y1 + (.066 + .03 * hash(i * 7.7 + 1)) * (1 - .35 * q * q)), tLit, .4); }
       g += `<g${sleep < 1 ? ` opacity="${f1(sleep * 10) / 10}"` : ""}><path d="${md}" fill="${M.maw}" stroke="${mix(M.gum, inkC, .5)}" stroke-width="${f1(w * 1.5)}"/><clipPath id="${mid}"><path d="${md}"/></clipPath><g clip-path="url(#${mid})">${ts}</g>` + (small ? "" : [[-.11, .225], [-.05, .214], [.03, .212], [.1, .222]].map(([x, y], i) => lp3([[x, y], [x * .96, y - .025 - .012 * hash(i)]], .4, 1, ck)).join("")) + `</g>`;
     }
     if (sleep < .99) {
@@ -260,7 +260,7 @@ export function dadHead(o = {}) {
   const look = v.look ?? [0, 0], bl = clamp(v.blink), eyes = [];
   const A2S = (s) => {
     const cx = .155, cyE = -.012, rnd = em, slp = sleep, op = ex.open * (1 - bl);
-    const pts = EYE.A.map((a, i) => { let y = a[1]; const upI = i >= 1 && i <= 3, loI = i >= 5, lo = EYE.A[i === 1 ? 7 : i === 2 ? 6 : 5]; if (upI) y = lerp(lo[1] - .003, a[1], op); if (loI) y = lerp(a[1], a[1] - .02, ex.low * (1 - bl)); const A = [a[0], y], Sx = EYE.S[i], R = EYE.R[i], q0 = [lerp(Sx[0], A[0], aw), lerp(Sx[1], A[1], aw)]; return [lerp(q0[0], R[0], rnd), lerp(q0[1], R[1], rnd), ...(a[2] && rnd < .6 ? [1] : [])]; });
+    const pts = EYE.A.map((a, i) => { let y = a[1]; const upI = i >= 1 && i <= 3, loI = i >= 5, lo = EYE.A[i === 1 ? 7 : i === 2 ? 6 : 5]; if (upI) y = lerp(lo[1] - .003, a[1], op); if (loI) y = lerp(a[1], a[1] - .02, ex.low * (1 - bl)); const A = [a[0], y], Sx = EYE.S[i], R = EYE.R[i], q0 = [lerp(Sx[0], A[0], aw), lerp(Sx[1], A[1], aw)]; const Ry = upI ? lerp(R[1], EYE.R[i === 1 ? 7 : i === 2 ? 6 : 5][1] - .006, bl) : R[1]; return [lerp(q0[0], R[0], rnd), lerp(q0[1], Ry, rnd), ...(a[2] && rnd < .6 ? [1] : [])]; });
     const Q = pts.map(([x, y, c]) => [...P(s * (cx + x), cyE + y), ...(c ? [1] : [])]), d = path(Q), c0 = P(s * cx, cyE), eid = JS.uid("d"); let e = "";
     if (s > 0 && yaw > 66 || yaw > 110) return "";
     const tight = s > 0 ? clamp((66 - yaw) / 12) : 1;
@@ -270,7 +270,8 @@ export function dadHead(o = {}) {
     const lx = clamp((look[0] + ex.lx * (em ? 0 : 1)) * m, -1, 1), ly = clamp(look[1] + ex.ly, -1, 1), iris = aw * (1 - clamp(v.eyesOut));
     if (iris > .01 && bl < .9) { const c = P(s * cx + lx * .036, cyE - .004 + ly * .016), r = .046 * k; e += `<clipPath id="${eid}"><path d="${d}"/></clipPath><g clip-path="url(#${eid})"${iris < 1 ? ` opacity="${f1(iris * 10) / 10}"` : ""}><ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * lerp(1, .82, sy))}" ry="${f1(r)}" fill="${E.irisWarm}" stroke="${inkC}" stroke-width="${f1(w * .5)}"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r * .48)}" fill="${E.iris}"/><circle cx="${f1(c[0] - r * .34)}" cy="${f1(c[1] - r * .36)}" r="${f1(r * .25)}" fill="${E.glint}"/><circle cx="${f1(c[0] + r * .3)}" cy="${f1(c[1] + r * .34)}" r="${f1(r * .12)}" fill="${E.glint}" opacity=".7"/><path d="${path([Q[0], Q[1], Q[2], Q[3], Q[4], [Q[3][0], Q[3][1] + .016 * k], [Q[2][0], Q[2][1] + .018 * k], [Q[1][0], Q[1][1] + .014 * k]])}" fill="${shC}" opacity=".45"/></g>`; }
     if (sleep > .3) { const c = P(s * cx + clamp(v.slit, -1, 1) * m * .05, cyE + .037), r = .02 * k; e += `<clipPath id="${eid}s"><path d="${d}"/></clipPath><ellipse clip-path="url(#${eid}s)" cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * 1.2)}" ry="${f1(r)}" fill="${mix(M.waxS, M.iceL, .55)}" opacity="${f1(sleep * 8) / 10}"/>`; }
-    if (v.pin > .01) { const mine = s * m > 0 ? 1 : -1, cs = v.cross * (mine === litSide ? 0 : 1), px = lerp(look[0], 0, cs) * m, py = lerp(look[1], 0, cs), c = P(s * cx + px * .03, cyE + py * .022), r = Math.max(1.6, .0125 * k * v.pin); e += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="${E.pin}"/>`; }
+    if (v.pin > .01 && bl < .75) { const mine = s * m > 0 ? 1 : -1, cs = v.cross * (mine === litSide ? 0 : 1), px = lerp(look[0], 0, cs) * m, py = lerp(look[1], 0, cs), c = P(s * cx + px * .03, cyE + py * .022), r = Math.max(1.6, .0125 * k * v.pin); e += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(r)}" fill="${E.pin}"/>`; }
+    if (rnd > .5 && bl > .05) e += fillD(path([[-.066, -.01], [-.045, -.05], [0, -.062], [.045, -.05], [.068, -.01]].map(([x, y]) => P(s * (cx + x), cyE + y)).concat([Q[3], Q[2], Q[1]].map((p) => p.slice(0, 2)))), mix(shC, inkC, .3), clamp(bl * 4));
     // lids
     const upL = [Q[0], Q[1], Q[2], Q[3], Q[4]].map((p) => p.slice(0, 2)), wing = P(s * (cx + .125), cyE - .004);
     const lidW = lerp(1.35, 1.0, Math.max(rnd, sleep));
@@ -304,14 +305,14 @@ export function dadHead(o = {}) {
     S1 += fr;
     if (yaw <= 150) S1 += earN;
   } else S1 += hair;
-  if (yaw > 100 && !small) S1 += Array.from({ length: 9 }, (_, i) => { const a = lerp(-.8, .8, i / 8), q = (r, dy) => S(Math.sin(a) * r - .04 * sy * 0, -.1 + dy - Math.cos(a) * r * .3); return taperLine([q(.12, .0), q(.24, .1), q(.3, .22)], w * .7, { col: M.sheen, op: .75 }); }).join("") + "";
+  if (yaw > 150 && !small) S1 += Array.from({ length: 9 }, (_, i) => { const a = lerp(-.8, .8, i / 8), q = (r, dy) => S(Math.sin(a) * r - .04 * sy * 0, -.1 + dy - Math.cos(a) * r * .3); return taperLine([q(.12, .0), q(.24, .1), q(.3, .22)], w * .6, { col: M.sheen, op: .45 }); }).join("");
   S1 += rim;
   // ---------- anchors
   const fore = P(0, -.22), mouth = split ? P(0, lerp(.29, .42, jaw / 2)) : P(0, .29 + drop * .5), noseA = P(0, .185, 0, .5), chin0 = split ? jawP[8] : S(F0[8][0], pY(F0[8][1] + drop, cz[8] * cy)), cand = [chin0, ...(split ? [RS[4], LS[4], RS[6], LS[6]] : [N[0], Fs[9], Fs[7]])], chin = cand.reduce((a, b) => b[1] > a[1] ? b : a);
   const paperO = v.paper; let pap = "", pat = null;
-  if (paperO) { const te = teeth.length ? teeth : []; const p = JX.paper({ x: fore[0], y: fore[1], k, ang: v.roll, yaw: m * Math.min(yaw, 70), t: v.t, seed, suck: v.paperSuck, shadow: .8, ...paperO }); pap = p.svg ?? p.front ?? ""; pat = p.at; }
-  at = { mouth, nose: noseA, throat: P(0, split ? .5 : .32, 0, .1), chin, forehead: fore, teeth: teeth.map((p) => p.map((q) => +q.toFixed(1))), crown: S(H0[6][0], pY(H0[6][1], 0)), neckTop: S(lerp(0, -.12, sy) * (cy < 0 ? cy * -1 + 0 : 1), pY(.3, 0)), nape: S(lerp(0, -.26, sy), pY(.12, 0)), eyeL: P(-.155 * m, -.012), eyeR: P(.155 * m, -.012), jawTip: chin0, paper: pat };
+  if (paperO) { const pk = .74; const p = JX.paper({ x: fore[0], y: fore[1], k: k * pk, ang: v.roll, yaw: m * Math.min(yaw, 70), t: v.t, seed, suck: v.paperSuck, shadow: .8, nose: [0, .4 / pk], mouth: [0, .52 / pk, .15 / pk], ...(teeth.length ? { teeth: teeth.map((q) => [q[0], q[1], q[2], q[3]]) } : {}), ...paperO }); pap = p.svg ?? p.front ?? ""; pat = p.at; if (yaw > 95) S1 = pap + S1; }
+  at = { mouth, nose: noseA, throat: P(0, split ? .5 : .32, 0, .1), chin, forehead: fore, teeth: teeth.map((p) => p.map((q) => +q.toFixed(2))), crown: S(H0[6][0], pY(H0[6][1], 0)), neckTop: S(lerp(0, -.12, sy) * (cy < 0 ? cy * -1 + 0 : 1), pY(.3, 0)), nape: S(lerp(0, -.26, sy), pY(.12, 0)), eyeL: P(-.155 * m, -.012), eyeR: P(.155 * m, -.012), jawTip: chin0, paper: pat };
   if (v.owner !== null) logHead({ owner: v.owner ?? "dad", head: [X0, Y0], rot: v.roll, headH: k, headW: k * .8, jaw: at.chin, neckTop: at.neckTop, neckBase: v.neckBase ?? at.neckTop, view: yaw > 120 ? "back" : yaw > 55 ? "side" : "front", hidden: true, creature: true });
-  return { back: "", front: S1 + pap, paper: pap, at };
+  return { back: "", front: yaw > 95 ? S1 : S1 + pap, paper: pap, at };
 }
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
