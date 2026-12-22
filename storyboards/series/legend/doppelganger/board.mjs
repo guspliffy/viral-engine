@@ -2,7 +2,19 @@
 // Times are 1x board seconds (timing.json, written by make-timing.py; posted = 1x / 1.08). Slices s1..s12 each export shots = [{ shot, draw: (t, x) => svg }].
 // Kit x = { shot, t0, t1, u (0..1 through the shot), cues, T, LINE, talk(id, t) (0..1, 0 after voEnd), word(id, n | "word") (board time of a word), mood (what LD.mood was set to), die (the four death times for wreath / candleLight) }.
 // The board does LD.resetIds(), LD.mood(...) (a flame's death blends over 10 f), slice draw, LD.grade / vignette / grain, captions. A missing slice renders a flat colour with the shot number. From cues.black a full black frame.
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import * as s1 from "./s1.mjs";
+import * as s2 from "./s2.mjs";
+import * as s3 from "./s3.mjs";
+import * as s4 from "./s4.mjs";
+import * as s5 from "./s5.mjs";
+import * as s6 from "./s6.mjs";
+import * as s7 from "./s7.mjs";
+import * as s8 from "./s8.mjs";
+import * as s9 from "./s9.mjs";
+import * as s10 from "./s10.mjs";
+import * as s11 from "./s11.mjs";
+import * as s12 from "./s12.mjs";
 import * as LD from "../../../../tools/svg2d/lib/legend-dg-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
@@ -48,8 +60,7 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- slices
-const SLICES = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"], DRAW = {};
-for (const sl of SLICES) { if (!existsSync(`${DIR}/${sl}.mjs`)) continue; const m = await import(`./${sl}.mjs`); for (const s of m.shots) DRAW[s.shot] = s.draw; }
+const DRAW = {}; for (const m of [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12]) for (const s of m.shots) DRAW[s.shot] = s.draw;
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
