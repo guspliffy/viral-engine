@@ -135,7 +135,8 @@ export function home(F0, t) {
 export function ours(F0, t) {
   const F = memo(F0), S = F(t), N = LN.lane("OURS", t, S.set ?? {}), L = luzIn("OURS", F, t, { side: -1, col: E.rim, a: 0.8 }), sh = L.at.shoulderR;
   const g = S.hand ? gma("handIn", { to: [sh[0] - 6, sh[1] + 20], from: [sh[0] + 420, sh[1] + 60], k: 500, u: S.hand }) : NONE;
-  return camera(S.cam, N.back + L.back + L.front + g.svg + L.hands + N.front + N.light);
+  const o = N.at("opening"), her = L.back + L.front + g.svg + L.hands;   // until the leaf is past her she is inside the room
+  return camera(S.cam, N.back + ((S.set?.leaf ?? 1) < 0.62 ? clipTo(`M${o.x0} ${o.y0}H${o.x1}V${o.y1}H${o.x0}Z`, her) : her) + N.front + N.light);
 }
 
 // ================================================================= THE SHOTS
@@ -164,7 +165,7 @@ const SHOTS = {
       set: { leafL: lL, leafR: lR, bolt: 0, dust: clamp((q - slam) / 0.8) }, cutHer: 70 * eio((Math.min(lL, lR) - 0.2) / 0.6),
       owl: s < 0.62 ? { st: { open: 0.5 * (1 - mv(s, 0, 0.15)) }, head: { smile: 1.12, tip: 26 + 9 * clamp(s / 0.6) } } : null,
       gma: { pose: "throw", x: 575 + keys(s, [[0, 760], [0.17, 0, "out"]]), y: 800, k: 300, st: { u: 1, lean: keys(s, [[0, -9], [0.25, 4], [0.6, -3, "in"], [0.85, 0]]), swing: keys(s, [[0, 1], [0.3, -1], [0.62, 0.8], [0.95, 0]]), armL: [lerp(tL.x + 18, 372, mv(s, 0.5, 0.14)), lerp(640, 770, mv(s, 0.4, 0.2))], armR: [lerp(tR.x - 18, 778, mv(s, 0.36, 0.12)), lerp(640, 770, mv(s, 0.3, 0.2))] }, head: { yaw: 178 + 14 * mv(s, 0.62, 0.25), pitch: 0 } },
-      luz: { pose: "candle", st: { candle: [V.WIN.candle.x, V.WIN.candle.y + 60 * d], duck: d }, head: { expr: "wary", yaw: 128 - 8 * mv(s, 0.65, 0.25) } },
+      luz: { pose: "candle", st: { candle: [V.WIN.candle.x + 62 * d, V.WIN.candle.y + 70 * d], duck: d }, head: { expr: "wary", yaw: 128 - 8 * mv(s, 0.65, 0.25) } },
       nico: { pose: "lookDown", dy: LOW, st: { lean: 5 * mv(s, 0.4, 0.5) }, head: { yaw: 12 + 26 * mv(s, 0.1, 0.4), pitch: 6 + 12 * mv(s, 0.2, 0.6), look: [0.7, 0.8], expr: "curious" } },
       cradle: { rock: 1.2 * Math.sin(s * 2.6 + 1) },
       feather: s > 0.1 ? { x: 968 + 40 * Math.sin((s - 0.1) * 6.5), y: lerp(1150, 1760, clamp((s - 0.1) / 0.95)), w: 215, rot: 28 * Math.cos((s - 0.1) * 6.5), curl: 0.6 } : null }; };
@@ -219,7 +220,7 @@ const SHOTS = {
     const a = x.t0, b = V.DEEP.basket, k0 = 135, nx0 = b.x - 0.95 * k0, kf = kOf("DEEP"), F = (q) => { const s = q - a, u = keys(s, [[0.75, 0.05], [1.0, 0.22, "lin"], [1.6, 0.5, "lin"], [2.0, 0.6, "lin"], [2.5, 0.8, "lin"], [3.0, 1, "lin"]]), gone = clamp((s - 3.0) / 1.4), g = eio(gone), pre = 1 - clamp(s / 0.95); return {
       cam: { z: 1 + 0.05 * eio(s / 4.7), at: [820, 1240] }, set: { doorOpen: keys(s, [[2.3, 0.12], [3.0, 1]]) },
       feather: s < 0.95 ? { x: keys(s, [[0, 830], [0.85, 985, "in"]]), y: keys(s, [[0, 1470], [0.85, 1385, "in"]]), w: 130 - 40 * clamp(s / 0.85), rot: -24 + 14 * Math.sin(s * 8) } : null, featherOut: s > 0.6,
-      nico: s < 4.45 ? { pose: "pullUp", x: nx0 - 96 * pre + 118 * g, y: b.y - 1.05 * k0 + 62 * pre - 58 * g, k: k0 * lerp(1, kf(1470) / kf(1400), pre) * (1 - 0.2 * gone), st: { flip: true, u, phase: s < 1 || s > 2.9 ? s * 1.7 : 0 } } : null, outside: gone > 0.35,
+      nico: s < 4.45 ? { pose: "pullUp", x: nx0 - 96 * pre + keys(s, [[3.0, 0], [3.55, 46], [4.42, 305, "lin"]]), y: b.y - 1.05 * k0 + 62 * pre - 58 * g, k: k0 * lerp(1, kf(1470) / kf(1400), pre) * (1 - 0.2 * gone), st: { flip: true, u, phase: s < 1 ? s * 1.7 : s > 2.9 ? s * 2.3 : 0 } } : null, outside: gone > 0.35,
       luz: { pose: "backPair", st: { breath: 0.8, plait: { mode: "down", wind: 22 * bump(s, 2.5, 1.4), swing: 10 * bump(s, 2.6, 1.2) } }, head: { yaw: 162 - 62 * mv(s, 4.33, 0.4), pitch: 2, expr: "listen", roll: idle(q, 0.8, 1) } },
       gma: { pose: "backPair", st: { lean: idle(q, 0.7, 2) }, head: { yaw: -150, pitch: 5, expr: "whisper", talk: x.talk("L05", q), roll: -3 + idle(q, 1, 1) } } }; };
     return deep(F, t);
