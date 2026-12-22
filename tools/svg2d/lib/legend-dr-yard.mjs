@@ -10,14 +10,14 @@
 //     PULL         swing, ropeGrab 0..1 (the rope is pulled toward the left by her hand), gripY (height of the grip, default 800): at.ropeAt = the grip point { x, y } on the rope, follow it with her hand
 //     BELL         swing (default from t, period st.per 1.25 s, amp st.amp 1), snow shakes from the beam at every stroke. at.clapper = { x, y }, at.rope = the line to the bottom edge
 //     DRAG         swing; the open grave (left) and the church (right) both stay put
-//     FIST         u 0..1 (the grave closes), fist { x, y } (cloth hangs from it): mid = the red cloth (put the white fist ON TOP of it), front = earth + snow over everything
+//     FIST         u 0..1 (the grave closes), fist { x, y }: back = inside of the earth wall, mid = "" (L1: no cloth here; draw CAST/dr-coat.mjs cloth + the white fist between back and front), front = earth + snow over everything
 //     MOUND, TWO   lift 0..1 (grave lifts), hand 0..1 (the gap), lamp { x, y, level 0..1 } (warm pool of the sister's lamp; default off in MOUND, on in TWO)
 //     STAND, MUTE  the same planks (MUTE closer); behind him only sky, snowfall, a church (MUTE: shapes only). front = the planks with a nail; he stands between back and front
 //     STEP         lamp 0..1 (gold on the jambs, default 1); side "in" (21A, default: looks out of the open door: front = jambs + threshold, lamp gold on their inner edge) | "out" (21B: the house, door open, lamp-lit doorway)
 //     WEAR         grave 0 | 1 (24: the open grave at the left, one pillow pressed, one smooth)
-//     PRINTS       prints 0..1 (the footprints appear one after another; at.prints[i] = { x, y, a (deg, 0 = toes up the picture, clockwise), left, alpha }), lamp 0..1
+//     PRINTS       prints 0..1 (the footprints appear one after another; at.prints[i] = { x, y, a (deg, 0 = toes up the picture, clockwise), left, alpha }: PRINT_PTS, a hairpin: 3 away, 2 at the turn, 3 back), lamp 0..1
 //     LAST         pull 0..1 (the snow drives to the left harder, the church rope jerks), t
-//   Exported helpers (for other sets / scene writers): snowfall(t, { n, wind, seed, depth -1|0|1|2 }), church(o) / churchBox(box, o), farChurch(box, o), bell(o), rope(...), cross(...), shrub(...), ground(y0, { rows, y1, seed, wide }), sky({ moon, clouds, t }), moon(m),
+//   Exported helpers (for other sets / scene writers): snowfall(t, { n, wind, seed, depth -1|0|1|2 }), church(o) / churchBox(box, o), farChurch(box, o), bell(o), rope(...), cross(...), shrub(...), ground(y0, { rows, y1, seed, night, dir, scal, tilt, k }), sky({ moon, clouds, t }), moon(m),
 //     planks({ sx, sy }), footprint(...), printsPlan(u), swingAt(t, per, amp).  grave(state, st) lives in legend-dr-grave.mjs (its own header).
 // Geography: grave left / low, church right. Layer rule: people between back and front; nothing in `front` covers a face, only the near lip, snow dabs, planks, jambs.
 import * as DR from "./legend-dr-look.mjs";
@@ -71,7 +71,7 @@ export function shrub(x, by, h, seed, side = 1) {
   for (let i = 0; i < n_; i++) { const a = (i - 2.5) / 3 * 0.8 + J(seed + i, 0.12), hh = h * (0.55 + 0.45 * hash(seed + i * 3)), bend = side * (30 + 40 * hash(seed + i * 5)) * (hh / h), pts = [[x, by], [x + Math.sin(a) * hh * 0.4, by - hh * 0.45], [x + Math.sin(a) * hh * 0.6 + bend * 0.5, by - hh * 0.75], [x + Math.sin(a) * hh * 0.5 + bend, by - hh]];
     d += sm(pts, false, 0.5); const tw = pts[3], e = [tw[0] + 26 * (0.7 + hash(seed + i)), tw[1] - 22 * (0.6 + hash(seed + i * 2))], e2 = [tw[0] - 22 * (0.7 + hash(seed + i + 1)), tw[1] - 20 * (0.6 + hash(seed + i * 3))];
     d += `M${P2(pts[2])}Q${n(tw[0])},${n(tw[1] - 4)} ${P2(e)}M${P2(pts[2])}Q${n(tw[0])},${n(tw[1] - 4)} ${P2(e2)}`; }
-  return `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${lw(10)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.snowS}" stroke-width="${lw(5)}" stroke-linecap="round"/>` + lump(x, by + 4, h * 0.8, h * 0.12, seed + 99);
+  return `<path d="${d}" fill="none" stroke="${mix(M.snowS, M.snowD, 0.35)}" stroke-width="${lw(5)}" stroke-linecap="round"/>` + lump(x, by + 4, h * 0.8, h * 0.12, seed + 99);
 }
 // ---------- snowfall: irregular small dabs, 3 depths, drifting. depth: -1 all | 0 far | 1 mid | 2 near
 export function snowfall(t, o = {}) {
@@ -191,7 +191,8 @@ export const churchBox = (b, o = {}) => { const sc = b.w / 520; return church({ 
 export function farChurch(b, o = {}) {
   const u = b.w / 270, bx = b.x - b.w / 2, by = b.y - b.h / 2, seed = o.seed ?? 4, sw = o.swing ?? 0, pull = o.pull ?? 0; KW = clamp(Math.pow(1 / u, 0.5), 1, 1.5);
   const X = (x) => n(bx + x * u), Y = (y) => n(by + y * u), pt = (a) => a.map((p) => [bx + p[0] * u, by + p[1] * u]);
-  let s = `<path d="${sm(pt([[-40, 300], [30, 268], [130, 256], [250, 262], [330, 250], [330, 400], [-40, 400]]), true, 0.5)}" fill="${M.snow}"/>` + stroke(sm(pt([[-40, 300], [30, 268], [130, 256], [250, 262], [330, 250]]), false, 0.5), 4, 0.8);
+  const HT = G.tones(1), hc = pt([[-430, 412], [-300, 352], [-150, 296], [-20, 262], [130, 250], [250, 254], [360, 244]]), hl = hc.map((p, i) => [p[0], p[1] + u * [0, 9, 22, 30, 16, 26, 20][i]]).reverse();   // L1: key-I8's hill: one long slope, lit along the crest
+  let s = `<path d="${sm(hc, false, 0.5)}L${X(360)},${Y(520)}L${X(-430)},${Y(520)}Z" fill="${mix(HT.base, HT.lit, 0.12)}"/><path d="${sm(hc, false, 0.5)}${sm(hl, false, 0.5).replace("M", "L")}Z" fill="${HT.lit}"/>` + G.driftEl(bx - 20 * u, by + 330 * u, 420 * u, 26 * u, 5, { tone: HT, dir: -1, scal: 0, tilt: -0.1 }) + G.driftEl(bx + 230 * u, by + 372 * u, 360 * u, 24 * u, 9, { tone: HT, dir: 1, scal: 0, tilt: 0.03 });
   const wall = pt([[0, 252], [0, 170], [136, 170], [136, 252]]), roof = pt([[-10, 174], [34, 134], [104, 134], [146, 174]]), tw = pt([[126, 252], [126, 112], [206, 112], [206, 252]]), tr = pt([[116, 116], [166, 52], [216, 116]]);
   s += `<path d="${poly(wall)}" fill="${M.tar}"/><path d="${poly(pt([[0, 170], [136, 170], [136, 190], [0, 190]]))}" fill="${M.blackD}" opacity=".5"/>` + stroke(poly(wall), 4.4) + `<path d="${poly(tw)}" fill="${M.tar}"/><path d="${poly(pt([[126, 112], [150, 112], [150, 252], [126, 252]]))}" fill="${M.tarL}" opacity=".5"/>` + stroke(poly(tw), 4.4);
   for (let i = 0; i < 3; i++) { const wx = 16 + i * 38, d = `M${X(wx)},${Y(232)} V${Y(200)} Q${X(wx + 8)},${Y(190)} ${X(wx + 16)},${Y(200)} V${Y(232)}Z`; s += `<path d="${d}" fill="${M.win}" stroke="${E.ink}" stroke-width="${lw(3)}"/><path d="M${X(wx + 8)},${Y(194)} V${Y(232)}" stroke="${E.ink}" stroke-width="${lw(1.6)}"/>`; }
@@ -370,8 +371,7 @@ function drag(t, st) {
 // ---------- FIST: the edge of the grave, very close
 function fist(t, st) {
   const a = V.FIST.at, e = grave("edge", { u: st.u ?? 0, t, fist: st.fist, seed: 31, edge: a.edge });
-  let b = sky({ moon: { x: 860, y: 330, r: 110 }, t, clouds: [[200, 240, 300, 28], [700, 420, 340, 24]], y1: 700 });
-  b += ground(600, { rows: 5, y1: 1180, seed: 6 }) + farCrosses([[210, 700, 80, -8], [640, 670, 60, 6], [900, 720, 90, 9]], 4);
+  let b = sky({ moon: { x: 850, y: 120, r: 84 }, t, clouds: [[260, 90, 300, 26], [640, 170, 260, 20]], y1: 400 }) + ground(214, { rows: 2, y1: 420, seed: 6 });
   b += e.back;
   return { ...out(b, e.front + SN(t, st, { n: 30, depth: 2, seed: 3 }), "", e.cloth), at: { ...a, fist: e.at.fist } };
 }
@@ -395,7 +395,7 @@ function standView(t, st, mute) {
   if (mute) {   // only sky, snowfall, a church by shape alone
     b = sky({ moon: { x: 250, y: 470, r: 110 }, t, clouds: [[300, 330, 380, 30], [760, 560, 360, 26], [170, 760, 300, 22]], y1: 1300 });
     b += ground(1180, { rows: 3, y1: 1500, seed: 9 });
-    const c = church({ x: 790, y: 1160, s: 1.35, detail: 0, flat: 1, noRope: 1, swing: 0, t, seed: 3 }); b += `<g opacity=".78">${c.svg}</g><path d="${poly([[470, 740], [1160, 740], [1160, 1500], [470, 1500]])}" fill="${M.sky2}" opacity=".42"/>` + ground(1430, { rows: 3, y1: 1980, seed: 19 });
+    const c = church({ x: 790, y: 1160, s: 1.35, detail: 0, flat: 1, noRope: 1, swing: 0, t, seed: 3 }); b += `<g opacity=".55">${c.svg}</g>` + ground(1430, { rows: 3, y1: 1980, seed: 19 });
   } else {
     b = sky({ moon: a.moon, t, clouds: [[260, 280, 340, 28], [760, 380, 360, 26], [150, 800, 260, 22]], y1: 1000 });
     b += ground(780, { rows: 3, y1: 960, seed: 5 }) + shrub(90, 870, 150, 3, 1);
@@ -462,11 +462,13 @@ function printsView(t, st) {
   // clean moonlit snow seen steeply: a few broad drifts only at the edges, nothing in the field of the trail
   for (const [x, y, w, h, d, sd] of [[210, 130, 900, 84, 1, 3], [900, 330, 760, 66, -1, 7], [120, 560, 640, 60, 1, 11], [1030, 640, 420, 46, -1, 15], [60, 1640, 760, 70, 1, 19], [1060, 1120, 260, 40, -1, 23], [250, 1850, 700, 70, 1, 27]]) b += G.driftEl(x, y, w, h, sd, { tone: tn, dir: d, scal: 0.2, tilt: 0.05 });
   // the lamp's gold pool lies ON the snow (flat hand-cut tones, so the prints keep their dark)
-  const fl = 1 + Math.sin(t * 9.3) * 0.012 + Math.sin(t * 5.1) * 0.012, lx = a.lamp.x + 130, ly = a.lamp.y - 60, pool = (r, c, o, sd) => `<path d="${blob(lx, ly, r * 1.02 * fl, r * fl, sd, 0.05, 16)}" fill="${c}" opacity="${n(o * lampL)}"/>`, wm = mix(E.flame, M.linen, 0.45);
-  b += pool(640, mix(base, wm, 0.3), 0.75, 41) + pool(500, mix(base, wm, 0.55), 0.8, 43) + pool(340, mix(mix(M.snowL, wm, 0.62), E.flame, 0.12), 0.75, 47) + G.sparkles([60, 80, 1040, 1660], 60, 9, t);
+  const fl = 1 + Math.sin(t * 9.3) * 0.012 + Math.sin(t * 5.1) * 0.012, lx = a.lamp.x + 120, ly = a.lamp.y - 90, wm = mix(E.flame, M.linen, 0.42), pg = uid("pp"), core = mix(wm, M.snowL, 0.3);
+  b += `<radialGradient id="${pg}" gradientUnits="userSpaceOnUse" cx="${lx}" cy="${ly}" r="${n(760 * fl)}">${[[0, core, 0.98], [0.34, mix(core, E.flame, 0.12), 0.94], [0.62, mix(wm, M.coatPat, 0.2), 0.72], [0.82, mix(wm, M.snow, 0.35), 0.34], [1, M.snow, 0]].map(([o, c, k]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${n(k * lampL)}"/>`).join("")}</radialGradient><rect x="-70" y="-70" width="1220" height="2060" fill="url(#${pg})"/>`;
+  for (const [x, y, w, h, d, sd] of [[250, 700, 420, 34, 1, 31], [330, 1500, 520, 40, 1, 35]]) b += `<g opacity="${n(lampL)}">` + G.driftEl(x, y, w, h, sd, { tone: { lit: mix(core, M.snowL, 0.5), hollow: mix(wm, M.clay, 0.35), shade: mix(wm, M.clay, 0.2) }, dir: d, scal: 0.2, a: 0.6 }) + `</g>`;
+  b += G.sparkles([60, 80, 1040, 1660], 60, 9, t);
   b += stoneStep(850, 1840, 680, 300, 8);
   const pr = printsPlan(u); b += pr.map((p, i) => p.alpha > 0 ? footprint(p.x, p.y, p.a, p.left, 1, i * 7 + 1, p.alpha) : "").join("");
-  return { ...out(b, SN(t, st, { n: 26, depth: 2, seed: 71 }), lampPool(a.lamp.x + 60, a.lamp.y + 20, lampL * 0.55, t, 420)), at: { ...a, prints: pr } };
+  return { ...out(b, SN(t, st, { n: 26, depth: 2, seed: 71 }), lampPool(a.lamp.x + 60, a.lamp.y + 20, lampL * 0.3, t, 420)), at: { ...a, prints: pr } };
 }
 const BUILD = { PORCH: porch, PULL: pull, BELL: bellView, DRAG: drag, FIST: fist, MOUND: (t, st) => mound(t, st, false), TWO: (t, st) => mound(t, st, true), STAND: (t, st) => standView(t, st, false), MUTE: (t, st) => standView(t, st, true), STEP: stepView, WEAR: wear, PRINTS: printsView, LAST: last };
 export function yard(view, t = 0, st = {}) {

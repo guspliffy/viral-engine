@@ -5,7 +5,7 @@
 //   ORDER: back, mid, [people go HERE], front, over (screen light), then DR.grade / vignette / grain. at = DP.VIEWS[view].at (the anchors = the layout).
 //   VIEWS (DP.VIEWS): SIDE FRONT SADDLE PAIR UNDER HERFACE NECK SMILE FAR LEAP GRIP WINDOW. Every view is complete; nothing in it stands still.
 //   st (all optional; t = seconds in the shot):  speed 1 (world speed factor)  seed 1
-//     SIDE      mid = bank + ice + snow; front = two near ice slabs + near snow (700 px/s) over the hooves, over = moon glints on the ice.
+//     SIDE      back = bank + ice + moon glints; mid = snow; front = the broken front edge with big plates from y 1780 (700 px/s) + near snow, over the hooves; over = "" (L1).
 //     FRONT PAIR HERFACE   we look BACK: river runs to a vanishing point behind the heads, things come from the edges toward the middle.
 //                HERFACE st.white 0..1 = cold white light from the lower right (in `over`, and the sky cools).
 //     SADDLE    st.crack 0..1 = branching crack from the right hoof strike points (6 f), st.drift px (how far the cracks have since slid LEFT, default 0),
@@ -15,7 +15,7 @@
 //     NECK SMILE   dark quiet sky + passing bank (NECK: world comes toward us from the middle; SMILE: soft bank blurred by SHAPE, no filter).
 //     FAR       st.bell deg (swing, one stroke), st.birds 0..1 (a ring of small birds lifts around the church), the river leads to the hill.
 //     LEAP      st.gapShift px (the world moves: gap centre = 600 + gapShift, shelves 560 wide gap, top y 1400), st.takeoff / st.land 0..1 (spray + ice chips bursts, age).
-//     GRIP      background only (dark moving night); st.frost 0..1 = frost needles grow over the hands' box in `over`.
+//     GRIP      background only (dark moving night); st.frost 0..1 = thin feathers of frost grow in from the left and right edge over the hands, in `over`.
 //     WINDOW    back = night, snow, turf wall + grass roof; mid = the room behind the glass (already clipped to the glass opening 300..820 x 680..1320; lamp body on a
 //                table at DP lamp, st.lampBody false = draw no lamp, the sister holds her own); [girl here]; front = panes, frame planks, snow sill, frost corners, and the
 //                riders' shadow (clipped away from the glass); over = the lamp's warm light on the glass side + a spill over the snow. st.riders 0..1 + st.shadow (svg
@@ -433,7 +433,7 @@ function LEAP(t, st) {
   const front = burst(gx - hw, top, st.takeoff ?? 0, -1, 5 + sd) + burst(gx + hw, top, st.land ?? 0, 1, 9 + sd) + snowfall(t, { n: 90, wind: 1, depth: 2, seed: 3 + sd });
   return frame({ back: b, mid: snowfall(t, { n: 110, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 110, wind: 1, depth: 1, seed: 2 + sd }), front });
 }
-// ---- GRIP: dark blue moving night; frost needles grow over the hands' box (in `over`)
+// ---- GRIP: dark blue moving night; feathers of frost (in `over`)
 function fern(x, y, ang, len, dep, q, u) {
   if (u <= 0.01 || len < 8) return { w: "", t: "" }; const L = len * u, x2 = x + Math.cos(ang) * L, y2 = y + Math.sin(ang) * L; let w = `M${n(x)},${n(y)}L${n(x2)},${n(y2)}`;
   const kids = dep === 0 ? 5 : dep === 1 ? 2 : 0;
