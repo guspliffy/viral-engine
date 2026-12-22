@@ -49,7 +49,7 @@
 //    Feet: planted, they SKID with the body by `slip` cm (legcheck reads a foot slide: intended). Returns { ..., after (his fists: draw after Papa AND the boy), hands [[x, y], [x, y]], slip }.
 //    giveArm(A, t, o)  the MAN's half, standing: o = { k, x, y, yaw, hand (t) -> [x, y] (the held hand's grip), side (default near = "L" when he faces screen left; the far one = no arm before his body), turn 35, down 15 (deg: his head to the
 //          child and down; head: false = straight on), lean deg 0, from 0.5, expr "stern" } -> { ..., forearm } where forearm = { elbow, wrist, at(u) -> [x, y] } (u 0 = elbow .. 1 = wrist). forearm(A, state, side) is exported.
-//    kneelTo(A, t, o)  the MAN from standing to ONE knee ON the ground, the other thigh level, in `dur` 1.4 s, one curve (no pop), the arm at hand(t) all the way, the other hand on his thigh, head turned and tilted down to the child.
+//    kneelTo(A, t, o)  the MAN from standing to ONE knee ON the ground (its calf and instep lie back along the ground, the figure reaches 2.3 k behind at.x), the other thigh level, in `dur` 1.4 s, one curve (no pop), the arm at hand(t) all the way, the other hand on his thigh, head turned and tilted down to the child.
 //          o = { k, x, y, yaw, hand, side, dur, t0 0, turn, down, expr "tender" } -> { ..., forearm, kneel 0..1, knee [x, y] (the knee on the ground), hip [x, y] }.
 //    giveArm ends standing, kneelTo starts there.
 // 6. ripRope(A, t, o)  MAN seated, two fists on the rope `gap` px apart (200 at k 200), short hard jerks: 5 f of give, 6 f snap back, 12 % too far, settle; trunk back 25 deg after the last one.
