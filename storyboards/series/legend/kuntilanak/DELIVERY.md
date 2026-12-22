@@ -69,3 +69,9 @@ Time: lock 22:14 -> delivery ~03:20 Berlin, with two waits inside it (usage limi
 
 ## Jonny's notes (22 Dec 2026)
 - "besides that i like the style of this vide a lot". Hands: "could look more simple again (just for future videos)"; this film stays as it is.
+
+## Second file with real sounds (22 Dec 2026)
+- final/kuntilanak-1.08x-new-sounds.mp4: same picture (bit for bit), voices and music. The effects from the old game library
+  (two grabs, two thuds, cloth, the bell inside the low gong) and one trailer hit are now real recordings: sleeve, sack thump,
+  blanket, church bell, one taiko hit. The first file stays until Jonny has chosen. Loudness -14.7 LUFS, peak -1.6 dBTP.
+- `kuntilanak-mix.mjs` now builds the new sound; the first mix is on the mount as sound/mix.wav.

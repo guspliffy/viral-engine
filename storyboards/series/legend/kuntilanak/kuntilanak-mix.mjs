@@ -2,7 +2,8 @@
 //   node storyboards/series/legend/kuntilanak/kuntilanak-mix.mjs [out/legend-kuntilanak/mix.wav]
 // Library takes only (no synth). Her sound is a baby's cry: LOUD = far, QUIET/thin = close. Second sound: the small iron TIK.
 // Designed once with ffmpeg into out/legend-kuntilanak/: cry-loud.wav, cry-near.wav, tik.wav, neck.wav, gong.wav, gong-low.wav.
-// SUBSTITUTIONS (library has no gamelan/gong/comb/oars/tin): gong = ax-bell (+bell-heavy) pitched down; metallophone = cg-iron-ting
+// No sounds from the old game library (assets/sfx/catalog.json) and no trailer hits (Jonny, 22 Dec 2026).
+// SUBSTITUTIONS (library has no gamelan/gong/comb/oars/tin): gong = ax-bell (+kr-church-bell) pitched down; metallophone = cg-iron-ting
 // pitched down; bamboo flute = st-dawn-release (nai) / whistle-note; frame drum = cg-m06-bodhran + st-build-pulse; river = water-gush
 // lowpassed; far oars = swim-splash; comb = dr-hair-hiss highpassed; tin lid = bowl-scrape + cg-iron-ting; lamp sizzle = cg-iron-hiss.
 import { readFileSync, mkdirSync } from "node:fs";
@@ -27,7 +28,7 @@ const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBu
 // ---- designed sounds (built once, from library takes)
 const CRYL = `${OUT}/cry-loud.wav`, CRYN = `${OUT}/cry-near.wav`, TIK = `${OUT}/tik.wav`, NECK = `${OUT}/neck.wav`, GONG = `${OUT}/gong.wav`, GONGL = `${OUT}/gong-low.wav`;
 {
-  const cry = find("cg-cry-far", 0), tk = find("tk-tik", 0), ting = find("cg-iron-ting", 0), cr = find("wood-door-creak", 0), bell = find("ax-bell", 0), bh = find("bell-heavy", 0);
+  const cry = find("cg-cry-far", 0), tk = find("tk-tik", 0), ting = find("cg-iron-ting", 0), cr = find("wood-door-creak", 0), bell = find("ax-bell", 0), bh = find("kr-church-bell", 0);
   // newborn cry, open air: the far take, brought up, with a long soft outdoor tail
   ff("-i", cry, "-af", "highpass=f=250,lowpass=f=5200,volume=3.0,aecho=0.7:0.5:140|310:0.28|0.16,alimiter=limit=0.9", "-ar", "44100", "-ac", "1", CRYL);
   // the same take, thin, soft, dry, very close: narrower, brighter, no tail
@@ -38,7 +39,7 @@ const CRYL = `${OUT}/cry-loud.wav`, CRYN = `${OUT}/cry-near.wav`, TIK = `${OUT}/
   ff("-i", cr, "-af", "atrim=0.3:2.3,asetpts=PTS-STARTPTS,rubberband=pitch=1.35:tempo=0.8,lowpass=f=2400,highpass=f=200,afade=t=in:d=0.2,afade=t=out:st=1.8:d=0.4,volume=1.2", "-ar", "44100", "-ac", "1", NECK);
   // gongs: church bell pitched down + dulled (gong), and a low one with a heavy bell under it
   ff("-i", bell, "-af", "atrim=0:2.8,asetpts=PTS-STARTPTS,rubberband=pitch=0.62,lowpass=f=1800,aecho=0.6:0.5:70:0.35,volume=1.5,afade=t=out:st=2.2:d=0.6", "-ar", "44100", "-ac", "1", GONG);
-  ff("-i", bh, "-i", bell, "-filter_complex", "[0:a]atrim=0:3,asetpts=PTS-STARTPTS,rubberband=pitch=0.6,lowpass=f=900,volume=1.4[a];[1:a]atrim=0:3,asetpts=PTS-STARTPTS,rubberband=pitch=0.45,lowpass=f=700,volume=1.0[b];[a][b]amix=inputs=2:normalize=0,alimiter=limit=0.9,afade=t=out:st=2.4:d=0.6[o]", "-map", "[o]", "-ar", "44100", "-ac", "1", GONGL);
+  ff("-i", bh, "-i", bell, "-filter_complex", "[0:a]atrim=0:3,asetpts=PTS-STARTPTS,rubberband=pitch=0.6,lowpass=f=900,volume=1.0[a];[1:a]atrim=0:3,asetpts=PTS-STARTPTS,rubberband=pitch=0.45,lowpass=f=700,volume=1.0[b];[a][b]amix=inputs=2:normalize=0,alimiter=limit=0.9,afade=t=out:st=2.4:d=0.6[o]", "-map", "[o]", "-ar", "44100", "-ac", "1", GONGL);
 }
 // ---- lines (timing.json lines: at, who). L24 shouted over water, L22 outside the wall, L18 Mama's warm voice in the dark
 const LINE = {}, ORDER = Object.keys(TJ.lines).sort((a, b) => TJ.lines[a].at - TJ.lines[b].at);
@@ -62,6 +63,7 @@ const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5) => add(id.start
 // piecewise gain steps over [a,b] for a looped file: steps = [[t, gain], ...] (linear ramp between), time absolute
 const stepsExpr = (a, st) => { let e = `${st[st.length - 1][1]}`; for (let i = st.length - 2; i >= 0; i--) { const [t0, g0] = st[i], [t1, g1] = st[i + 1]; e = `if(lt(t,${(t1 - a).toFixed(3)}),${g0}+(${g1}-${g0})*(t-${(t0 - a).toFixed(3)})/${(t1 - t0).toFixed(3)},${e})`; } return e; };
 const cry = (file, a, b, steps, extra = "", fi = 0.15, fo = 0.2) => { const sp = speech(a, b); bed(file, a, b, 1, `${extra}volume='${stepsExpr(a, steps)}':eval=frame,${sp.length ? `volume='if(gt(${sp.join("+")},0),0.4,1)':eval=frame,` : ""}`, 0, fi, fo); };
+const THUMP = 0.62, TAIKO = 0.6;   // matched to the level of the game-library thud and the trailer hit they replace (22 Dec 2026)
 const cueRows = [];
 const row = (id, times, files) => cueRows.push([id, times, files]);
 // ---- the cues (sfx)
@@ -70,19 +72,19 @@ for (const t of tikAt) one(TIK, t, 0.85, 0.3, 0, "", 0.02);
 one(TIK, 88.8, 0.9, 0.3, 0, "", 0.02);
 row("tik (identical file)", [...tikAt, 88.8].join(" "), "tik.wav");
 one("cg-iron-hiss", C.burn, 0.14, 0.9, 0, "highpass=f=1500,", 0.5); row("burn", String(C.burn), "cg-iron-hiss (small)");
-one("grab", C.wristSnatch, 0.5, 0.5, 0, "", 0.2); row("wristSnatch", String(C.wristSnatch), "grab");
+one("vl-cloth-throw", C.wristSnatch + 0.06, 0.085, 0.32, 2, "", 0.12); row("wristSnatch", String(C.wristSnatch), "vl-cloth-throw (sleeve)");
 one("door-slam", C.doorShut, 0.28, 0.9, 0, "lowpass=f=1400,", 0.4); one("bs-latch", C.doorShut + 0.12, 0.45, 0.4, 0, "", 0.1); row("doorShut", String(C.doorShut), "door-slam(soft) + bs-latch");
 one("bowl-scrape", C.tinOpen, 0.25, 0.45, 0, "highpass=f=1200,", 0.2); one("cg-iron-ting", C.tinOpen + 0.3, 0.12, 0.7, 0, "", 0.4); row("tinOpen", String(C.tinOpen), "bowl-scrape + cg-iron-ting");
 one("dry-rustle", C.slip, 0.28, 0.7, 0, "", 0.3); row("slip", String(C.slip), "dry-rustle");
-one("grab", C.grabNew, 0.5, 0.5, 0, "", 0.2); row("grabNew", String(C.grabNew), "grab");
-one("thud", C.push, 0.5, 0.6, 0, "lowpass=f=600,", 0.3); one("thud", C.pushNew, 0.5, 0.6, 0, "lowpass=f=600,", 0.3); row("push / pushNew", `${C.push} ${C.pushNew}`, "thud");
+one("vl-cloth-throw", C.grabNew + 0.06, 0.085, 0.32, 2, "", 0.12); row("grabNew", String(C.grabNew), "vl-cloth-throw (sleeve)");
+one("sack-thump", C.push, THUMP, 0.6, 0, "lowpass=f=600,", 0.3, 0.11); one("sack-thump", C.pushNew, THUMP, 0.6, 0, "lowpass=f=600,", 0.3, 0.11); row("push / pushNew", `${C.push} ${C.pushNew}`, "sack-thump lowpassed");
 one("snuff", C.lampOut, 0.45, 0.8, 0, "", 0.3); row("lampOut", String(C.lampOut), "snuff");
 one("dr-hair-hiss", 59.2, 0.3, 1.2, 0, "", 0.5); row("hair sweeps the lamp", "59.2", "dr-hair-hiss");
 for (const t of C.headTurn) one(NECK, t, 0.45, 2.0, 0, "", 0.4); row("headTurn", C.headTurn.join(" "), "neck.wav");
 one("dr-cloth-rasp", C.flower, 0.05, 0.5, 0, "", 0.3); row("flower", String(C.flower), "dr-cloth-rasp (almost nothing)");
 for (const t of C.rise) one("dr-hair-hiss", t, 0.3, 1.0, 0, "", 0.4); row("rise", C.rise.join(" "), "dr-hair-hiss");
 one("dry-rustle", C.drop, 0.35, 0.9, 0, "", 0.4); row("drop", String(C.drop), "dry-rustle");
-one("cloth", C.hug, 0.4, 1.2, 0, "", 0.5); row("hug", String(C.hug), "cloth");
+one("mp-rustle", C.hug, 0.21, 1.2, 0, "", 0.5); row("hug", String(C.hug), "mp-rustle");
 const COMB = [34.8, 35.3, 79.3, 80.3, 81.2];
 for (const t of COMB) one("dr-hair-hiss", t, 0.3, 0.55, 0, "highpass=f=1400,", 0.2); row("comb strokes", COMB.join(" "), "dr-hair-hiss highpassed");
 const STEP = []; for (let t = 45.5; t < 48.6; t += 0.78) STEP.push(+t.toFixed(2));
@@ -107,7 +109,7 @@ row("cry", "0.4-17.9 near/faint; 18-35.9 far; 60.3 LOUD; 62.9 far corner; 64.6-7
 cry(CRYN, 86.2, BLACK + 0.1, [[86.2, 0.2], [88.8, 0.2]], "", 0.1, 0.05);
 // ---- score
 const L = "hs-low-strings", FLUTE = "st-dawn-release";
-M(L, 0, 14.6, 0.7, 0.05, 0.6, 0, "", 0); one(GONGL, 0.05, 0.5, 3.0, 0, "", 0.8);              // 0.0 low gong + strings
+M(L, 0, 14.6, 0.7, 0.05, 0.6, 0, "", 0); one(GONGL, 0.05, 0.42, 3.0, 0, "", 0.8);              // 0.0 low gong + strings
 M("cl-swell", 3.0, 4.6, 0.7, 0.7, 0.3, 0, "", 2);                                             // string climbs with the pull 3.0-4.4
 one(GONG, 6.9, 0.5, 2.6, 0, "", 0.8);                                                         // gong 6.9
 M("dr-strings", 6.9, 14.6, 0.5, 0.4, 0.6, 0, "", 0);                                          // low strings keep on
@@ -119,7 +121,7 @@ M("cg-m02-fiddle", 42.0, 45.5, 0.7, 0.4, 0.3, 0, "", 0.5);                      
 M("cg-m06-bodhran", 45.5, 48.7, 0.8, 0.1, 0.3, 0, "", 0); one("heartbeat", 45.5, 0.0, 0.1);    // frame drum heartbeat (bodhran)
 M("hs-low-strings", 47.0, 54.4, 0.55, 1.0, 0.1, 0, "", 5);                                       // strings build...
 M("cl-rise", 49.0, 54.4, 0.4, 1.0, 0.04, 0, "", 4);                                              // ...and tear off at 54.4
-one("hero-hit", 60.3, 0.5, 1.4, 0, "lowpass=f=450,", 0.5); one(GONGL, 60.3, 0.55, 3.0, 0, "", 0.8);   // the cry LOUD + low gong
+one("jg-taiko", 60.3, TAIKO, 1.4, 1, "lowpass=f=450,", 0.5); one(GONGL, 60.3, 1.0, 3.0, 0, "", 0.8);   // the cry LOUD + low gong
 M(L, 60.3, 62.9, 0.45, 0.3, 0.3, 0, "", 8);                                                      // rises
 M("cg-m02-fiddle", 64.6, 71.7, 0.05, 1.0, 0.3, 0, "highpass=f=700,", 6);                         // a thin high string under the falling cry
 one(GONG, 72.3, 0.28, 2.6, 0, "", 0.9);                                                           // one soft low gong on the face
