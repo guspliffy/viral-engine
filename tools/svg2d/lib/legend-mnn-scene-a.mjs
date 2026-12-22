@@ -187,7 +187,7 @@ S[10] = (t, x) => {
   const u = t - x.t0, fy = x.word("L10", "40"), a = pulse(t, fy, .16, .5) , b = pulse(t, fy + .34, .16, .5), d = kf(u, [[.15, 0], [.72, 1]]), sit = seg(u, .72, .95), T = (c) => toeAct("rest", 0, t).map((v, i) => v - (i === 1 ? 1.05 * c : i === 0 || i === 2 ? .12 * c : 0));
   const o = { view: "top34", len: 510, light: -1, dirt: .5, hem: 1.4, t, free: false };
   const A = foot({ ...o, who: "tala", x: 330, y: 1250, toes: T(a), swing: 3 * wave(t, 1.7) }), B = foot({ ...o, who: "nanay", x: near(1290, 775, d), y: 1300, lift: 60 * Math.sin(Math.PI * d), heel: 16 * (1 - sit) * d, press: .4 * sit, toes: T(b), t: t + 1 });
-  return frame("FEET2", { t, cam: [1.12 * push(u / 3.73, .07), [565, 1150], [62, 120]] }, [A.svg, B.svg]);
+  return frame("FEET2", { t, cam: [1.04 * push(u / 3.73, .06), [565, 1150], [44, 110]] }, [A.svg, B.svg]);
 };
 
 
