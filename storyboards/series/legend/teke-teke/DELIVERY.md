@@ -55,7 +55,7 @@ Time: OK 19:31 -> delivery about 21:25 Berlin.
 - limbgate PASS (58 findings, each looked at again enlarged), framecheck PASS (0 fail, 0 warn, 919 samples), hookcheck PASS, soundcheck clean, scalecheck clean.
 - openingcheck flags shot 4 as "same picture as shot 2": meant. She is asked in shot 2 and answers in shot 4, on the same face, a little closer (z 1.17); the monster's face stands between them.
 - Renders: 3 on the farm (the third = version 2) (the first one showed slightly jerky slow camera moves: camera numbers were rounded too coarsely; fixed for all shots).
-- Final file: 85.0 s, -14.7 LUFS, true peak -1.6 dBFS.
+- Final file (version 2): 85.0 s, -14.7 LUFS, peak below -1 dBFS; sound encoded at 320k straight from the mix, because the 192k step put one click in at 23.7 s.
 
 ## Improvement loop
 - Ledger row: docs/LEDGER.md, 2026-12-22 legend-teke-teke.
