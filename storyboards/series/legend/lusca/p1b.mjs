@@ -88,8 +88,8 @@ function shot3(t, x) { const u = t - x.t0; return scene(x, t, { bubbles: false, 
 const PULL4 = (t) => 62 * clamp((t - 6.6) / 0.25);   // px the fist and the mesh have come up: stops dead, never goes back
 const fist4 = (c) => { const a = c.bp([45, 0, -4]); return [a.x - 60 - 0.58 * a.k, a.y - 0.48 * a.k - PULL4(c.t)]; };
 const papa4 = L(P.papa, (u) => { const c = CUR, a = c.bp([45, 0, -4]), t = c.t, ax = a.x - 60, k = a.k, up = sm((t - 6.87) / 0.13), eyes = sm((t - 7.0) / 0.07), turn = sm((t - 7.03) / 0.27);
-  let st = stiffSit(Ap, u, { k, yaw: 30, seat: [ax, a.y], floor: c.floor(45), shake: 0, expr: t < 7.0 ? "calm" : "fear", look: lerp(-0.3, -0.9, eyes) }); st.pose.pitch = lerp(16, 6, up);
-  st.pose.head = { ...st.pose.head, yaw: -52 * turn, nod: lerp(24, -3, up) }; if (t >= 7.0) st.pose.expr = { ...st.pose.expr, amount: 0.8 * eyes };
+  let st = stiffSit(Ap, u, { k, yaw: 30, seat: [ax, a.y], floor: c.floor(45), shake: 0, expr: t < 7.0 ? "calm" : "fear", look: lerp(-0.3, -0.9, eyes) }); st.pose.pitch = lerp(14, 6, up);
+  st.pose.head = { ...st.pose.head, yaw: -52 * turn, nod: lerp(14, -3, up) }; if (t >= 7.0) st.pose.expr = { ...st.pose.expr, amount: 0.8 * eyes };
   const f = fist4(c);
   const sR = shOf(Ap, st, "R"), sL = shOf(Ap, st, "L");
   st = arm(Ap, st, "R", f, { el: [sR[0] - 0.9 * k, sR[1] + 0.75 * k], ez: -0.5, z: 0.7, pose: "hold" });
