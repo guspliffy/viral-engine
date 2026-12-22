@@ -22,3 +22,12 @@ REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the k
 - **Paper and breath:** give `paper()` Dad's `teeth`, `nose`, `mouth`; use `at.finger` every frame. A moving head: pass x and y to `breathing` as functions. After 27 assert Mom's `puffs()` is empty. The last scraps of a cloud can look like beans: let them end early.
 - Captions, mouths and word times come from the board kit; never your own.
 - SB owns the hug and the change: AWAKE is the most loving father a viewer has seen, or the rest does not hurt.
+
+## Dad is finished (19:27): use him as he stands
+- CAST/js-dad-proof.mjs `SHOTS` = one working call for most of his shots: start there. SC now owns js-dad*.mjs for small fixes; SA and SB send SC a wish only for a real fault, else stage round it.
+- The paper on his face is 0.74 k: the same 0.74 k in hands (10-13, 15). `land` needs `floor` (screen y). The 4A turn: set `snapTo` for the full 150.
+- EMPTY is weakest at yaw 45-55 and 110-135: pass through fast, never hold there.
+- Shot 1: the far arm is half hidden by his head: move the head a little up or to the side so BOTH arms read as two beams past the post, one in front, one behind (key-I1).
+- 23 and 31: the jaw hangs BESIDE her hair; allowed only with clear air between them, faces never at one height, roll -10 to -14.
+- 26, 29, 30 `land`: in the proof he stands like a coat on a hanger. SC: bring him to the panel's crouch: head low in front (chin about a hand above the floor), shoulder horns above it, arms wide and planted, the body foreshortened behind; bigger in the frame than the proof, half of him may leave it. This is what Jonny said yes to.
+- Six builds share the plan tonight: work lean, commit after every shot, no second polishing round.
