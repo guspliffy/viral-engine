@@ -65,7 +65,7 @@ function shaft(t, x, o = {}) {
   const go = sm((t - 52.0) / 1.7), at = [lerp(nat.x, LAST[0], go), lerp(nat.y, LAST[1], go)];
   return scene(x, t, {
     shaft: { light: { x: at[0], y: at[1], on } }, boat: { opts: { light: on } },
-    lusca: (c) => { const w = K.walls(u, { light: at, lit: on, n: 20, far: 6, seed: 3, clear: { at: EYE, w: 640 } }); c.__w = w; return { front: w.front + (on > 0.05 ? warmPalms(w.pts, at) : "") }; },
+    lusca: (c) => { const w = K.walls(u, { light: at, lit: on, n: 20, far: 6, seed: 3, keep: 205, clear: { at: EYE, w: 584 } }); c.__w = w; return { front: w.front + (on > 0.05 ? warmPalms(w.pts, at) : "") }; },
     extra: (c) => {
       let above = "";
       if (wake > 0) {
