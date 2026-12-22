@@ -336,7 +336,102 @@ function HERFACE(t, st) {
   return frame({ back: persp(t, st, { vp: [540, V.horizon], moon: V.moon, seed: 6 }), ...snow3(t, st, 3), over });
 }
 function NECK(t, st) { const V = DP.VIEWS.NECK.at; return frame({ back: persp(t, st, { vp: [540, V.horizon], moon: V.moon, dir: 1, seed: 8, dark: 0.22, mtnH: 150 }), ...snow3(t, st, 4, 70) }); }
-const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK };
+// ---- SADDLE: low beside the horse; ice big in the lower half; cracks shoot from the hoof strike points (st.crack), water wells up
+function crackTree(ox, oy, u, seed, drift = 0) {
+  let dark = "", lite = "", wells = ""; const sq = 0.42;
+  const seg = (px, py, ang, len, dep, ts, q) => {
+    const fr = clamp((u - ts) / (0.34 - dep * 0.05)); if (fr <= 0) return;
+    const k = 6, pts = [[px, py]]; let x = px, y = py;
+    for (let i = 1; i <= k; i++) { const a = ang + jit(q + i, 0.6), l = len / k * fr * (0.6 + 0.8 * hash(q + i + 9)); x += Math.cos(a) * l; y += Math.sin(a) * l * sq; pts.push([x, y]); if (i / k > fr + 1e-6) break; }
+    const d = "M" + pts.map(([a, b]) => `${n(a)},${n(b)}`).join("L"), w = Math.max(3, (17 - dep * 5.5) * (0.6 + 0.4 * fr));
+    lite += line(d, w + 7, mix(M.iceL, E.white, 0.5), 0.9); dark += line(d, w, M.deepD);
+    if (dep === 0 && fr > 0.2) for (let i = 1; i < pts.length - 1; i += 2) wells += fill(blob(pts[i][0], pts[i][1] + 1, (14 + 12 * hash(q + i)) * fr, (5 + 4 * hash(q + i + 3)) * fr, q + i, 0.2, 7), M.water) + line(P(blobPts(pts[i][0], pts[i][1] + 1, (14 + 12 * hash(q + i)) * fr + 4, (5 + 4 * hash(q + i + 3)) * fr + 2, q + i, 0.2, 7)), 3, M.waterL, 0.8);
+    if (dep >= 2) return;
+    for (let kk = 1; kk < pts.length - 1; kk++) if (hash(q + kk * 7) > 0.35) seg(pts[kk][0], pts[kk][1], ang + (hash(q + kk) > 0.5 ? 1 : -1) * (0.55 + 0.5 * hash(q + kk + 2)), len * (0.5 - dep * 0.12) * (0.6 + 0.5 * hash(q + kk + 4)), dep + 1, ts + (kk / k) * 0.3, q * 3 + kk);
+  };
+  seg(ox - drift, oy, Math.PI + jit(seed, 0.12), 760, 0, 0, seed * 13 + 1); seg(ox - drift, oy, Math.PI * 1.06 + jit(seed + 1, 0.1), 420, 1, 0.05, seed * 13 + 5);
+  return lite + dark + wells;
+}
+function SADDLE(t, st) {
+  const V = DP.VIEWS.SADDLE.at, sp = st.speed ?? 1, hz = V.horizon, sd = SEEDS(st), T = t * sp;
+  let back = sky(hz) + clouds(t, { count: 7, y0: 80, y1: 880, seed: 12 + sd, speed: 11 * sp }) + mountains(12 * T, hz + 8, 230, 13 + sd) + `<rect x="${X0}" y="${hz + 4}" width="${X1 - X0}" height="30" fill="${M.snowS}"/>`;
+  back += iceField({ y0: hz + 22, shift: 700 * T, rows: 9, gain: 1.75, seed: 22 + sd });
+  back += bank(120 * T, hz + 14, { seed: 14 + sd, sc: 1.4 });
+  const cs = [{ x: 900, y: 1640, u: st.crack ?? 0, drift: st.drift ?? 0, seed: 3 }, { x: 790, y: 1730, u: clamp((st.crack ?? 0) * 1.25 - 0.22), drift: st.drift ?? 0, seed: 7 }, ...(st.cracks ?? []).map((c, i) => ({ seed: 11 + i, ...c }))];
+  for (const c of cs) if (c.u > 0.001) back += crackTree(c.x, c.y, c.u, c.seed ?? 1, c.drift ?? 0);
+  return frame({ back, mid: snowfall(t, { n: 110, wind: 1, depth: 0, seed: 5 + sd }) + snowfall(t, { n: 110, wind: 1, depth: 1, seed: 6 + sd }), front: nearSlabs(700 * T, 1925, 9 + sd, 1.3) + snowfall(t, { n: 100, wind: 1, depth: 2, seed: 7 + sd }), over: glints(t, 700 * T, hz + 260, 1500, 16 + sd, 5) });
+}
+// ---- UNDER: a painting of its own, the river cut open: ice band, teal depths, the frozen-shut hole, lantern, glove, weed, fish
+const ease = DP.ease;
+function leg(x0, p, ky) { // one dark horse leg, knee down; p 0..1 of the stride (0 = strike)
+  const st = p < 0.3, ph = st ? 0 : (p - 0.3) / 0.7, lift = st ? 0 : Math.sin(Math.PI * ph) ** 0.8;
+  const hx = st ? x0 + 46 - 130 * (p / 0.3) : lerp(x0 - 84, x0 + 46, ease(ph)), hy = 515 - 168 * lift, kx = x0, ky2 = ky + 6 * Math.sin(p * 6.283);
+  const fx = lerp(kx, hx, 0.66) + (st ? -4 : -32 * lift), fy = lerp(ky2, hy, 0.74) - (st ? 0 : 6 * lift);
+  const body = taper([[kx, ky2 - 80], [kx - 4, ky2], [fx, fy - 6], [hx - 3, hy - 36]], 66, 34, 6, 7);
+  let s = fill(body, M.horseD) + fill(taper([[kx - 18, ky2 - 70], [kx - 20, ky2 + 6], [fx - 11, fy - 8]], 12, 6, 0, 3), M.horse, 0.9) + line(body, 6, E.ink, 0.9);
+  // the sock: pale patch with zigzag, then the dark hoof
+  const sk = pc([[fx - 21, fy - 36], [fx + 20, fy - 40], [fx + 22, fy + 3], [hx + 24, hy - 14], [hx - 22, hy - 14], [fx - 24, fy + 3]]);
+  s += fill(sk, M.maneD) + fill(pc([[fx - 21, fy - 36], [fx + 20, fy - 40], [fx + 20, fy - 26], [fx - 21, fy - 22]]), M.mane, 0.95) + line(`M${n(fx - 20)},${n(fy - 14)}l8,8l8,-8l8,8l8,-8`, 3, M.maneDD, 0.9);
+  const hoof = pc([[hx - 24, hy - 16], [hx + 24, hy - 18], [hx + 32, hy + 4], [hx - 30, hy + 5]]); s += fill(hoof, M.blackD) + fill(pc([[hx - 22, hy - 14], [hx - 4, hy - 15], [hx - 8, hy]]), M.blackL, 0.7) + line(hoof, 5, E.ink);
+  return s;
+}
+const mouldy = (cx, cy, rx, ry, sd, np = 9) => P(blobPts(cx, cy, rx, ry, sd, 0.2, np));
+function UNDER(t, st) {
+  const V = DP.VIEWS.UNDER.at, sd = SEEDS(st), IT = 520, IB = 640, ages = st.hoof ?? [0, 1, 2, 3].map((i) => wrap(t * 2.2 - i * 0.23, 1) / 2.2), fish = st.fish ?? ease(clamp((t - 0.2) / 3));
+  const wid = DR.uid("wt");
+  let b = sky(IT, { top: M.sky, mid: mix(M.sky, M.sky2, 0.5), low: M.skyLow }) + clouds(t, { count: 4, y0: 40, y1: 400, seed: 3 + sd, speed: 10 });
+  b += mountains(12 * t, IT - 6, 130, 5 + sd, { step: 120 }) + drift(X0, X1, IT - 26, IT + 10, 21 + sd, { amp: 8, per: 100, cols: [M.mtnD, mix(M.mtnD, M.mtn, 0.4), M.mtn] });
+  // water, four depths of teal
+  b += `<defs>${grad(wid, IB, Y1, [[0, mix(M.waterL, M.run, 0.25)], [0.25, M.waterL], [0.55, M.deep], [1, M.deepD]])}</defs><rect x="${X0}" y="${IB - 10}" width="${X1 - X0}" height="${Y1 - IB + 12}" fill="url(#${wid})"/>`;
+  [[820, M.deep, 0.55, 0.5], [1100, M.deepD, 0.55, 0.7], [1330, M.water, 0.65, 0.9]].forEach(([y, col, a, sp], j) => { const pts = []; for (let x = X0; x <= X1 + 120; x += 120) pts.push([x, y + 26 * Math.sin(x * 0.006 + t * sp + j * 2) + jit(sd + j * 9 + x, 16)]); b += fill(P(pts, false, 0.5) + `L${X1 + 120},${Y1}L${X0},${Y1}Z`, col, a); });
+  // the ice band seen from below-side
+  const bot = []; for (let x = X0; x <= X1 + 40; x += 44) bot.push([x, IB + jit(sd + x * 0.37, 15) + (hash(sd + x) > 0.8 ? 18 : 0)]);
+  const bandD = `M${X0},${IT}H${X1}V${IB}` + bot.slice().reverse().map(([x, y]) => `L${n(x)},${n(y)}`).join("") + "Z", iid = DR.uid("ib");
+  b += `<defs>${grad(iid, IT, IB + 30, [[0, mix(E.white, M.iceL, 0.55)], [0.2, mix(E.white, M.iceL, 0.25)], [0.65, M.iceL], [1, mix(M.iceL, M.ice, 0.4)]])}</defs>` + fill(bandD, `url(#${iid})`);
+  const cid = DR.uid("bc"); b += clipR(cid, bandD) + `<g clip-path="url(#${cid})">`;
+  for (let i = 0; i < 16; i++) { const x = lerp(X0, X1, hash(sd + i * 3)), y = lerp(IT + 14, IB - 6, hash(sd + i * 3 + 1)); b += line(`M${n(x)},${n(y)}l${n(80 + 160 * hash(sd + i))},${n(jit(sd + i, 6))}`, 3 + 5 * hash(sd + i + 4), i % 3 ? M.iceL : M.ice, 0.55); }
+  for (let i = 0; i < 40; i++) { const x = lerp(X0, X1, hash(sd + 200 + i)), y = lerp(IT + 18, IB - 8, hash(sd + 201 + i)); b += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(2 + 4 * hash(sd + i + 7))}" ry="${n(2 + 3 * hash(sd + i + 8))}" fill="${E.glint}" opacity=".5"/>`; }
+  // the hole, frozen shut: a paler jagged star with trapped bubbles
+  const hx = V.hole.x, hy = 590, hw = V.hole.w / 2, star = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, spike = i % 2 === 0, r = spike ? 1 - 0.28 * hash(sd + i) : 0.46 + 0.14 * hash(sd + i + 30); star.push([hx + Math.cos(a) * hw * r, hy + Math.sin(a) * 52 * r * 1.15]); }
+  b += fill(pc(star), mix(M.iceL, E.white, 0.45)) + fill(pc(star.map(([x, y]) => [hx + (x - hx) * 0.62, hy + (y - hy) * 0.6])), mix(M.iceL, E.white, 0.8), 0.7);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.3; b += line(`M${n(hx)},${n(hy)}L${n(hx + Math.cos(a) * hw * 0.9)},${n(hy + Math.sin(a) * 50)}`, 2.2, M.ice, 0.6); }
+  for (let i = 0; i < 15; i++) { const a = hash(sd + i * 5) * 6.283, d = Math.sqrt(hash(sd + i * 5 + 1)) * 0.78, bx = hx + Math.cos(a) * hw * d, by = hy + Math.sin(a) * 40 * d, r = 3 + 9 * hash(sd + i * 5 + 2) ** 2; b += `<ellipse cx="${n(bx)}" cy="${n(by)}" rx="${n(r)}" ry="${n(r * 0.9)}" fill="${M.waterL}" opacity=".55"/><ellipse cx="${n(bx - r * 0.25)}" cy="${n(by - r * 0.3)}" rx="${n(r * 0.4)}" ry="${n(r * 0.3)}" fill="${E.glint}" opacity=".9"/><path d="M${n(bx - r)},${n(by)}A${n(r)},${n(r * 0.9)} 0 0 0 ${n(bx + r)},${n(by)}" fill="none" stroke="${M.iceD}" stroke-width="1.8"/>`; }
+  b += line(pc(star), 3, M.iceD, 0.7) + `</g>`;
+  b += fill(`M${X0},${IT}H${X1}V${IT + 10}H${X0}Z`, M.snowL, 0.9) + line(`M${X0},${IT + 11}H${X1}`, 3, E.ink, 0.6);
+  // the pale spikes under the hole (the lid froze thicker than the river)
+  for (let i = 0; i < 7; i++) { const x = hx - hw * 0.7 + i * hw * 0.23, hh = 22 + 40 * hash(sd + i + 60); b += fill(pc([[x - 12, IB - 4], [x + 12, IB - 6], [x + jit(i, 6), IB + hh]]), mix(M.iceL, E.white, 0.35), 0.9) + line(pc([[x - 12, IB - 4], [x + jit(i, 6), IB + hh], [x + 12, IB - 6]]), 2.4, E.ink, 0.6); }
+  b += line(P(bot, false, 0.3), 4, E.ink, 0.65);
+  // the hooves drum over the ice, white rings run through it
+  const xs = [250, 470, 700, 900]; ages.forEach((ag, i) => { if (ag < 0.55) for (let k = 0; k < 2; k++) { const rr = 40 + 520 * ease(clamp((ag - k * 0.07) / 0.5)), a = clamp(1 - (ag - k * 0.07) / 0.5); if (a > 0.02 && ag - k * 0.07 > 0) b += `<g clip-path="url(#${cid})">` + line(P(blobPts(xs[i] + 46, 590, rr, rr * 0.12, 90 + i * 3 + k, 0.05, 20)), 5 - 2 * k, E.white, 0.9 * a) + `</g>`; } });
+  ages.forEach((ag, i) => { b += leg(xs[i], clamp(ag * 2.2, 0, 0.999), 210 + (i % 2) * 20); });
+  // weed (drifting), stones, the bed
+  const bedY = 1520, bed = []; for (let x = X0; x <= X1 + 60; x += 60) bed.push([x, bedY + 18 * Math.sin(x * 0.01) + jit(sd + x, 10)]);
+  b += fill(P(bed, false, 0.5) + `L${X1 + 60},${Y1}L${X0},${Y1}Z`, mix(M.deepD, M.earthD, 0.45)) + fill(P(bed.map(([x, y]) => [x, y + 40 + jit(x, 8)]), false, 0.5) + `L${X1 + 60},${Y1}L${X0},${Y1}Z`, mix(M.deepD, M.earthD, 0.7), 0.9);
+  const weed = (bx, by, hgt, ph, wd, col, q) => { const pts = []; for (let k = 0; k <= 5; k++) { const u = k / 5; pts.push([bx + Math.sin(t * 0.7 + ph + u * 2.2) * 36 * u * u * (hgt / 400) + jit(q + k, 6 * u), by - hgt * u]); } return fill(taper(pts, wd, 2, 4, q), col) + line(P(pts.map(([x, y]) => [x - wd * 0.12, y]), false, 0.5), 2, mix(col, M.weed, 0.6), 0.6); };
+  b += weed(120, bedY + 20, 520, 0, 24, M.weedD, 3) + weed(190, bedY + 30, 360, 2, 20, M.weed, 5) + weed(930, bedY + 30, 620, 1, 26, M.weedD, 9) + weed(1000, bedY + 20, 400, 3.4, 20, M.weed, 12) + weed(640, bedY + 40, 240, 5, 16, M.weed, 15) + weed(560, bedY + 44, 170, 1.4, 14, M.weedD, 18);
+  for (let i = 0; i < 16; i++) { const x = lerp(X0, X1, (i + hash(sd + i + 70)) / 16), y = bedY + 40 + 220 * hash(sd + i + 80) ** 1.4, rx = 40 + 70 * hash(sd + i + 90), ry = rx * (0.4 + 0.2 * hash(sd + i)); b += fill(mouldy(x, y, rx, ry, sd + i * 3), M.mussel) + fill(mouldy(x - rx * 0.1, y - ry * 0.25, rx * 0.7, ry * 0.5, sd + i * 3 + 1), mix(M.mussel, M.deep, 0.5), 0.9) + line(mouldy(x, y, rx, ry, sd + i * 3), 3.4, E.ink, 0.8); }
+  // the lantern on stones, the last glow breathes
+  const L0 = V.lantern, lx = L0.x, ly = 1470, br = 0.55 + 0.3 * Math.sin(t * 1.9) + 0.1 * Math.sin(t * 4.3 + 1);
+  for (const [dx, dy, rx, ry, k] of [[-62, 48, 62, 28, 0], [58, 54, 58, 26, 1], [0, 66, 80, 24, 2], [-14, 30, 46, 22, 3]]) b += fill(mouldy(lx + dx, ly + dy, rx, ry, 300 + k), M.mussel) + fill(mouldy(lx + dx - 6, ly + dy - ry * 0.3, rx * 0.7, ry * 0.5, 310 + k), M.deep, 0.9) + line(mouldy(lx + dx, ly + dy, rx, ry, 300 + k), 3.6, E.ink, 0.85);
+  b += `<g transform="translate(${lx},${ly + 40}) scale(1.35) translate(${-lx},${-ly - 40}) rotate(-9 ${lx} ${ly + 30})">` + fill(pc([[lx - 52, ly + 28], [lx + 52, ly + 28], [lx + 44, ly + 40], [lx - 44, ly + 40]]), M.iron) + fill(pc([[lx - 44, ly + 28], [lx - 40, ly - 70], [lx + 40, ly - 70], [lx + 44, ly + 28]]), mix(M.deepD, M.flame, 0.0 + 0.35 * br)) + fill(pc([[lx - 36, ly + 22], [lx - 33, ly - 60], [lx + 33, ly - 60], [lx + 36, ly + 22]]), mix(M.deep, E.flame, 0.5 * br), 0.9) + fill(blob(lx, ly - 4, 14, 24, 5, 0.2, 7), E.flameCore, 0.5 * br);
+  b += line(`M${lx - 42},${ly - 22}H${lx + 42}M${lx},${ly + 28}V${ly - 70}`, 4, M.iron) + line(pc([[lx - 44, ly + 28], [lx - 40, ly - 70], [lx + 40, ly - 70], [lx + 44, ly + 28]]), 5, E.ink) + fill(pc([[lx - 52, ly - 70], [lx + 52, ly - 70], [lx + 30, ly - 94], [lx - 30, ly - 94]]), M.iron) + line(pc([[lx - 52, ly - 70], [lx + 52, ly - 70], [lx + 30, ly - 94], [lx - 30, ly - 94]]), 5, E.ink) + line(`M${lx - 26},${ly - 94}Q${lx},${ly - 140} ${lx + 26},${ly - 94}`, 6, M.iron) + `</g>`;
+  // one black glove, a mitten with a thumb
+  const gx = 790, gy = 1480, gr = -14 + 6 * Math.sin(t * 0.9), gp = [[-70, -30], [-64, 30], [-10, 40], [40, 44], [80, 34], [98, 6], [94, -20], [78, -34], [60, -44], [30, -46], [4, -40], [-28, -38]];
+  b += `<g transform="translate(${gx},${gy}) rotate(${n(gr)}) scale(1.3)">` + fill(P([[-72, -34], [-68, 34], [-118, 40], [-124, -26]], true, 0.3), M.blackD) + line("M-96,-30V34M-106,-28V36", 2.4, M.blackL, 0.6) + fill(P([[-30, -34], [-14, -64], [8, -86], [30, -80], [26, -52], [10, -36]], true, 0.5), M.black) + line(P([[-30, -34], [-14, -64], [8, -86], [30, -80], [26, -52]], false, 0.5), 4, E.ink) + fill(P(gp, true, 0.5), M.black) + fill(P([[-50, -22], [-44, 8], [8, 16], [54, 12], [72, -8], [24, -24]], true, 0.5), M.blackL, 0.85) + line(P(gp, true, 0.5), 4.4, E.ink) + line("M62,-40Q70,-6 66,36M82,-30Q88,-4 86,28", 2.6, M.blackD, 0.9) + line("M-6,-30Q10,-14 4,2", 2.6, M.blackD, 0.7) + `</g>`;
+  b += weed(gx + 34, gy + 30, 110, 2.2, 12, M.weed, 25);
+  // small fish, turning away
+  for (let i = 0; i < 5; i++) { const fx0 = 300 + 70 * i + jit(sd + i, 30), fy0 = 980 + 60 * i % 190 + jit(sd + i + 3, 30), f = clamp(fish * 1.15 - i * 0.04), ang = lerp(0.0, 2.9, ease(f * 1.3)) , fx = fx0 - 300 * ease(f) * (1 + 0.2 * i), fy = fy0 + 90 * ease(f), sz = 36 + 10 * hash(sd + i + 5), wag = Math.sin(t * 9 + i * 1.7) * 6;
+    b += `<g transform="translate(${n(fx)},${n(fy)}) rotate(${n(ang * 57.3)}) scale(${n(1 - 0.35 * ease(f))})">` + fill(P([[-sz * 1.2, wag * 0.4], [-sz * 0.4, -sz * 0.45], [sz * 0.5, -sz * 0.38], [sz * 1.2, 0], [sz * 0.5, sz * 0.4], [-sz * 0.4, sz * 0.42]], true, 0.5), M.deep) + fill(P([[-sz * 0.5, sz * 0.08], [sz * 0.5, sz * 0.05], [sz * 0.6, sz * 0.34], [-sz * 0.3, sz * 0.36]]), M.run, 0.7) + fill(pc([[-sz * 1.1, wag * 0.4], [-sz * 1.9, -sz * 0.55 + wag], [-sz * 1.8, sz * 0.6 + wag]]), M.deepD) + `<circle cx="${n(sz * 0.8)}" cy="${n(-sz * 0.08)}" r="${n(sz * 0.1)}" fill="${E.white}"/>` + line(P([[-sz * 1.2, wag * 0.4], [-sz * 0.4, -sz * 0.45], [sz * 0.5, -sz * 0.38], [sz * 1.2, 0], [sz * 0.5, sz * 0.4], [-sz * 0.4, sz * 0.42]], true, 0.5), 2.4, E.ink, 0.8) + `</g>`; }
+  // light in the water (shafts), glow of the lantern, drifting motes
+  let over = ""; const sid = DR.uid("ls");
+  over += `<defs>${grad(sid, IB, 1500, [[0, M.runL, 0.55], [0.5, M.run, 0.22], [1, M.run, 0]])}</defs>`;
+  for (let i = 0; i < 6; i++) { const x0 = 120 + i * 170 + jit(sd + i, 40), w = 60 + 50 * hash(sd + i + 3), sk = 150 + 50 * Math.sin(t * 0.4 + i), x1 = x0 + sk; over += `<path d="${pc([[x0, IB - 10], [x0 + w, IB - 10], [x1 + w * 2.2, 1500], [x1 - w * 0.4, 1500]])}" fill="url(#${sid})" opacity="${n(0.5 + 0.3 * Math.sin(t * 0.7 + i * 2))}" style="mix-blend-mode:screen"/>`; }
+  over += `<path d="${pc([[hx - 90, IB], [hx + 90, IB], [hx + 330, 1500], [hx - 40, 1500]])}" fill="url(#${sid})" opacity=".55" style="mix-blend-mode:screen"/>`;
+  { const gid2 = DR.uid("lg"); over += `<defs>${radial(gid2, lx, ly - 20, 300, [[0, E.flame, 0.55 * br], [0.25, E.flame, 0.28 * br], [0.6, M.halo, 0.08 * br], [1, M.halo, 0]])}</defs><rect x="${lx - 320}" y="${ly - 340}" width="640" height="640" fill="url(#${gid2})" style="mix-blend-mode:screen"/>`; }
+  for (let i = 0; i < 34; i++) { const x = wrap(hash(sd + i * 2) * 1200 + Math.sin(t * 0.3 + i) * 20, 1200) + X0, y = wrap(hash(sd + i * 2 + 1) * 1000 - t * (8 + 14 * hash(sd + i)), 1000) + 660; over += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(1.4 + 2.2 * hash(sd + i + 9))}" ry="${n(1.2 + 1.6 * hash(sd + i + 5))}" fill="${M.runL}" opacity=".5"/>`; }
+  return frame({ back: b, front: snowfall(t, { n: 70, wind: 1, depth: 1, seed: 3 + sd, y1: 520 }) + snowfall(t, { n: 30, wind: 1, depth: 2, seed: 4 + sd, y1: 520 }), over });
+}
+const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK, SADDLE, UNDER };
 export function ride(view, t = 0, st = {}) {
   const f = VIEWFN[view]; if (!f) throw new Error(`ride: no view "${view}" (have ${Object.keys(VIEWFN).join(", ")})`);
   const r = f(t, st), at = DP.VIEWS[view].at;
