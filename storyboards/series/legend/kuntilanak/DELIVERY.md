@@ -66,3 +66,6 @@ Time: lock 22:14 -> delivery ~03:20 Berlin, with two waits inside it (usage limi
   that shows any stretch of it.
 - For the numbers after posting: a feeling sentence and mother and child close from frame 0 should keep 45 % at 10 s;
   the door she shuts on Papa should bring comments.
+
+## Jonny's notes (22 Dec 2026)
+- "besides that i like the style of this vide a lot". Hands: "could look more simple again (just for future videos)"; this film stays as it is.
