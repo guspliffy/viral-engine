@@ -100,14 +100,14 @@ add("point", { ix: 1, grip: [1.05, -0.12], m: FM, I: [[0.36, -0.12], [0.6, -0.14
 add("tap", { ix: 1, arm: -10, grip: [0.96, 0.05], m: FM, I: [[0.36, -0.12], [0.6, -0.17], [0.8, -0.12], [0.92, -0.01]], T: [[0.13, -0.02], [0.28, 0.0], [0.4, 0.02], [0.51, 0.01]], wT: [0.11, 0.08], wI: [0.095, 0.072] });
 add("fist", { grip: [0.36, 0.0], m: FM, T: [[0.13, -0.08], [0.29, -0.11], [0.41, -0.06], [0.48, 0.05]], wT: [0.11, 0.085] });
 add("holdComb", { arm: 0, grip: [0.4, 0.02], m: [[0, -0.14], [0.16, -0.19], [0.34, -0.22], [0.52, -0.2], [0.64, -0.1], [0.67, 0.04], [0.61, 0.17], [0.46, 0.225], [0.31, 0.225], [0.15, 0.185], [0, 0.14]], T: [[0.13, -0.07], [0.29, -0.19], [0.43, -0.22], [0.57, -0.18]], wT: [0.11, 0.08] });
-const PM = [[0, -0.14], [0.16, -0.2], [0.38, -0.245], [0.67, -0.25], [0.91, -0.18], [1.0, -0.01], [0.93, 0.15], [0.7, 0.225], [0.44, 0.235], [0.19, 0.2], [0, 0.14]];
-add("palmsOut", { palm: 1, grip: [0.46, 0], m: PM, T: [[0.12, -0.06], [0.29, -0.25], [0.41, -0.37], [0.54, -0.45]], wT: [0.125, 0.08], line: [[0.2, 0.12], [0.26, 0.0], [0.38, -0.08]] });
-add("wave", { palm: 1, grip: [0.46, 0], m: [[0, -0.14], [0.16, -0.2], [0.38, -0.23], [0.67, -0.2], [0.91, -0.1], [0.99, 0.08], [0.91, 0.22], [0.69, 0.27], [0.43, 0.25], [0.19, 0.2], [0, 0.14]], T: [[0.12, -0.06], [0.27, -0.27], [0.36, -0.4], [0.46, -0.51]], wT: [0.125, 0.08], line: [[0.2, 0.13], [0.26, 0.01], [0.38, -0.06]] });
-add("spread", { palm: 0.8, grip: [0.46, 0], m: [[0, -0.14], [0.16, -0.19], [0.38, -0.24], [0.68, -0.27], [0.94, -0.21], [1.04, -0.02], [0.96, 0.16], [0.72, 0.24], [0.44, 0.24], [0.19, 0.19], [0, 0.14]], T: [[0.12, -0.06], [0.25, -0.29], [0.33, -0.43], [0.42, -0.55]], wT: [0.12, 0.078] });
+const PM = [[0, -0.14], [0.15, -0.22], [0.36, -0.29], [0.63, -0.305], [0.85, -0.25], [0.96, -0.03], [0.89, 0.19], [0.67, 0.28], [0.42, 0.28], [0.18, 0.215], [0, 0.14]], NT = [[[0.945, -0.125], [0.85, -0.115], [0.75, -0.105]], [[0.945, 0.075], [0.85, 0.075], [0.76, 0.075]]];      // NT = two soft notches at the tip line
+add("palmsOut", { palm: 1, grip: [0.46, 0], m: PM, nt: NT, T: [[0.12, -0.08], [0.27, -0.28], [0.38, -0.4], [0.49, -0.48]], wT: [0.105, 0.066], line: [[0.2, 0.12], [0.26, 0.0], [0.38, -0.08]] });
+add("wave", { palm: 1, grip: [0.46, 0], m: [[0, -0.14], [0.15, -0.21], [0.36, -0.27], [0.63, -0.26], [0.85, -0.18], [0.95, 0.04], [0.88, 0.24], [0.67, 0.315], [0.42, 0.29], [0.18, 0.215], [0, 0.14]], nt: NT.map((q) => q.map(([a, b]) => [a - 0.01, b + 0.07 * a])), T: [[0.12, -0.08], [0.25, -0.29], [0.33, -0.42], [0.42, -0.53]], wT: [0.105, 0.066], line: [[0.2, 0.13], [0.26, 0.01], [0.38, -0.06]] });
+add("spread", { palm: 0.8, grip: [0.46, 0], m: [[0, -0.14], [0.16, -0.19], [0.38, -0.24], [0.68, -0.27], [0.94, -0.21], [1.04, -0.02], [0.96, 0.16], [0.72, 0.24], [0.44, 0.24], [0.19, 0.19], [0, 0.14]], nt: NT.map((q) => q.map(([a, b]) => [a + 0.04, b])), T: [[0.12, -0.06], [0.25, -0.29], [0.33, -0.43], [0.42, -0.55]], wT: [0.105, 0.068] });
 export const HANDS = A;
 export const SIZE = { child: { len: 0.56, w: 1.1 }, woman: { len: 0.66, w: 1.0 }, man: { len: 0.7, w: 1.14 }, elder: { len: 0.64, w: 1.0 } };
 const L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i] ?? v, u)), LL = (A1, B1, u) => A1.map((p, i) => L2(p, B1[i], u));
-const mixPose = (a, b, u) => ({ under: (u < 0.5 ? a : b).under, arm: lerp(a.arm, b.arm, u), palm: lerp(a.palm, b.palm, u), ix: lerp(a.ix, b.ix, u), line: a.line && b.line ? LL(a.line, b.line, u) : null, grip: L2(a.grip, b.grip, u), m: LL(a.m, b.m, u), T: LL(a.T, b.T, u), I: LL(a.I, b.I, u), wT: L2(a.wT, b.wT, u), wI: L2(a.wI, b.wI, u) });
+const mixPose = (a, b, u) => ({ under: (u < 0.5 ? a : b).under, arm: lerp(a.arm, b.arm, u), palm: lerp(a.palm, b.palm, u), ix: lerp(a.ix, b.ix, u), line: a.line && b.line ? LL(a.line, b.line, u) : null, nt: u < 0.5 ? a.nt : b.nt, grip: L2(a.grip, b.grip, u), m: LL(a.m, b.m, u), T: LL(a.T, b.T, u), I: LL(a.I, b.I, u), wT: L2(a.wT, b.wT, u), wI: L2(a.wI, b.wI, u) });
 export function poseOf(name, o = {}) {
   let a = A[name]; if (!a) throw new Error(`tunda-hands: no pose "${name}" (have ${Object.keys(A).join(", ")})`);
   if (name === "onHair" && o.stroke) { const b = mixPose(a, A.onHairB, clamp(o.stroke)); b.grip = a.grip.slice(); b.grip[0] -= 0.22 * clamp(o.stroke); a = b; }
@@ -134,6 +134,7 @@ export function hand(name, o = {}) {
   if (stub) over += `<path d="${path(tubePts(C0.slice(2), (v) => hw0 * lerp(0.9, 0.78, v), { root: true }))}" fill="${skf}"/>`;
   if (ix) over += over1(ix, "I", 0.32); if (!below) over += over1(th, "T", 0.3);
   if (P.line && !small) over += taperLine(P.line.map(T), w * 0.55, { col: sk.s, a: 0.4, b: 0.4 });
+  if (P.nt && S > 34) for (const q of P.nt) over += taperLine(q.map(T), w * 1.1, { a: 0, b: 0.95 });
   let und = under; if (o.stub === 0) { const e = [Math.cos(flex), Math.sin(flex)], z = k, q = (a, b) => `${f1(X + e[0] * a - e[1] * b)} ${f1(Y + e[1] * a + e[0] * b)}`, cp = `<clipPath id="${id}k"><path d="M${q(0, -z)}L${q(2 * z, -z)}L${q(2 * z, z)}L${q(0, z)}Z"/></clipPath>`, g = (v, c) => v ? `${c}<g clip-path="url(#${id}k)">${v}</g>` : ""; over = g(over, und ? "" : cp); und = g(und, cp); }   // under a cuff: nothing of the hand shows on the sleeve side
   const at = { wrist: wr, tip: T(P.m[5]), index: ix ? T(P.I[3]) : T(P.m[5]), thumb: th.tip, grip: T(P.grip), palm: T([0.42, 0]) };
   if (o.owner) logHand({ owner: o.owner, wrist: wr, tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: true, cover: o.cover, arm: o.arm });
