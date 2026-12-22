@@ -43,16 +43,17 @@ function shot27A(t, x) {
 const K27 = 440;
 const papa27B = live(PAPA, (u) => {
   const s = put(aP(-1).stand(), 1.3, 0, 1740, K27, { yaw: -35, expr: "calm" }), lb = limbsOf(PAPA, s.pose, s.at);
-  s.at.x = 770 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]);
+  s.at.x = 520 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]);
   return s;
 }, { seed: 3, amount: 0.5, pin: ["L", "R"] });
+// fix 8: the water cut-out reaches below the toes (h) and past the far hand (w): no straight cut at the sole or the wrist
 function shot27B(t, x) {
   const u = t - x.t0; KIT = x;
   const ov = { ...x.view.o.over, F: x.view.o.over.F * 1.53 };
   return scene(x, t, {
-    papa: who(PAPA, () => papa27B(u)), sea: { over: ov }, rope: papaRope(K27, 0.7),
+    papa: { ...who(PAPA, () => papa27B(u)), w: 1.15 * K27, cut: { h: 1500 } }, sea: { over: ov }, rope: papaRope(K27, 0.7),
     lusca: (c) => {
-      const seg = c.ankle("papa", [770, 1700], { frac: [1.0, 0.25] });
+      const seg = c.ankle("papa", [520, 1700], { frac: [1.0, 0.25] });
       const g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.1 * K27 }), k: 1.1 * K27, shadow: true, seed: 5, t0: -2, pull: sm((u - 1.45) / 0.5), owner: "lusca.ankle", trace: "none" });
       return c.ankleLayers(g, seg.a, 1.3 * K27);
     },
