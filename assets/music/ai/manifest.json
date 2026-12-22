@@ -16459,6 +16459,123 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "ltm-body",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Dark acoustic orchestral miniature, broken descending cello bow strokes, breathy detached bass clarinet notes, sparse neighboring pitches, occasional rough muted trombone attacks, intimate organic body horror, restrained dynamics, no drones, no vocals, no electronics."
+   ],
+   "takes": [
+    {
+     "file": "ltm-body/ltm-body-01.ogg",
+     "durationSec": 22.0
+    }
+   ]
+  },
+  {
+   "id": "ltm-chase",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Ferocious acoustic orchestral pursuit, rapid low cello repetitions, violently articulated bass clarinet, short dissonant brass clusters, chaotic hardwood percussion, climbing string attacks, physical animal energy, dry close recording, no cinematic impacts, no vocals, no electronics.",
+    "Terrifying horror chase music, stabbing shrieking violins, snarling low brass, pounding big hand drums, racing cellos, live orchestra, monster right behind you, 160 BPM, real acoustic recording, no synth, no drone, no vocals, no drum kit"
+   ],
+   "takes": [
+    {
+     "file": "ltm-chase/ltm-chase-01.ogg",
+     "durationSec": 19.5
+    }
+   ]
+  },
+  {
+   "id": "ltm-climb",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Relentlessly accelerating acoustic chamber horror, muted cello pizzicato pulse, guasa, increasingly aggressive short viola strokes, dissonant violin attacks, sharply tongued bass clarinet, stopped trombone bursts, terrifying orchestral escalation, no electronics, no vocals, no drones.",
+    "Horror film score, hand drum heartbeat, strings climbing higher and higher in tremolo, dissonant violins getting louder and louder to a scream, live orchestra, terrifying crescendo, 96 BPM, real acoustic recording, no synth, no drone, no vocals, no drum kit"
+   ],
+   "takes": [
+    {
+     "file": "ltm-climb/ltm-climb-01.ogg",
+     "durationSec": 26.0
+    }
+   ]
+  },
+  {
+   "id": "ltm-dread",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Acoustic chamber horror, extremely quiet close-recorded violins playing short scratchy sul ponticello strokes, sparse low cello pizzicato, unsettling irregular gaps, rising tension, dry natural room, no sustained tones, no electronics, no voices.",
+    "Horror film score, screeching high violins sliding slowly upward over snarling low cellos and double basses, something is very wrong, live string orchestra, real acoustic recording, no synth, no drone, no vocals, no drum kit"
+   ],
+   "takes": [
+    {
+     "file": "ltm-dread/ltm-dread-01.ogg",
+     "durationSec": 18.0
+    }
+   ]
+  },
+  {
+   "id": "ltm-hands",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Frantic acoustic wooden percussion, stumbling irregular groups of hollow stick strikes, nervous string pizzicato, dry seed rattles, repeated failed rhythmic starts, increasingly crowded and desperate, intimate recording, no marimba melody, no electronics, no voices."
+   ],
+   "takes": [
+    {
+     "file": "ltm-hands/ltm-hands-01.ogg",
+     "durationSec": 16.29
+    }
+   ]
+  },
+  {
+   "id": "ltm-sandals",
+   "kind": "music",
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "tags": [
+    "la-tunda",
+    "horror"
+   ],
+   "prompt": [
+    "Sparse frightening acoustic texture, high violins making brief brittle bow scratches, irregular dry seed rattles, isolated cello pizzicato, uncomfortable empty spaces, delicate and disturbing, natural recording, no melody, no sustained sounds, no voices."
+   ],
+   "takes": [
+    {
+     "file": "ltm-sandals/ltm-sandals-01.ogg",
+     "durationSec": 18.0
+    }
+   ]
   }
  ]
 }

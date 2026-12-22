@@ -1,0 +1,21 @@
+# La Tunda: decisions after looking at the film sheets + 12 fps strips of every spot (director, 22 Dec 2026)
+intended * ARM_SHORT tunda* her arms come out from under the shawl: the shoulder joint is hidden, only the visible part is measured; typed off the keys
+intended * ARM_RATIO tunda* the same, the upper arm is under the shawl
+intended * ARM_LONG tunda* the creature's extra arm reaches too far on purpose (shot 21)
+intended * ARM_SHORT mama* puffed blouse sleeves, elbows bent toward us, as in the key
+intended * ARM_RATIO mama* puffed blouse sleeves; elbow hidden in the puff
+intended * HAND_IN_FACE tunda* she holds, feeds, strokes or taps the child's face: that is the shot
+intended S21 ELBOW_UP tunda* the arm goes over Nilo's head on purpose: one arm too many
+intended S02 ARM_POP nilo* camera whip from the leg up to the faces (3.0-3.5 s)
+intended S02 LEG_POP nilo* the same camera whip
+intended S14 ARM_POP luz* she runs into the picture
+intended S14 HAND_POP luz* she runs into the picture
+intended S14 LEG_POP luz* she runs into the picture
+intended S25 LEG_SHORT luz* her knees are under the long dress, she bends to him
+intended S26 LEG_SHORT luz* the same, cut by the frame
+intended S27 ARM_POP tunda* her nine hands fold away in half a second: the horror beat
+intended S27 HAND_POP tunda* the same fold
+intended S29 LEG_POP nilo* full run
+intended S30 LEG_POP nilo* full run
+intended S31 LEG_POP luz* she runs through the water
+intended S31 HAND_IN_FACE * the hug: arms cross close to the faces

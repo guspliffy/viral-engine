@@ -69,3 +69,8 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
 - Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
+
+La Tunda (22 Dec 2026), each with several framings in `legend-tunda-world.mjs` VIEWS: `legend-tunda-mangrove.mjs` `mangrove(view, ...)`
+(clearing at noon, two paths from above, tree of hanging sandals, stilt roots), `legend-tunda-landing.mjs` `landing(...)` (house on stilts,
+river bank), `legend-tunda-kitchen.mjs` `kitchen(...)` (turquoise kitchen, river window, cups, broken whisk). Sounds: `ai/lt-*` (mud,
+roots, wood, water, comb), `ai/marimba-iowa` (17 real notes, C2-C5), horror beds `ltm-*`.

@@ -133,3 +133,16 @@ one video (other proportions and line). Use them for a warm, childlike family st
 | whole scene | `legend-dg-scene.mjs` `SC.scene(view, t, { cast, door, wreath, mirror ... })` | every layer in order, the mirror shows the SAME scene (no second drawing) |
 | mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
 | house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
+
+## La Tunda family (22 Dec 2026): soft puppets with SIMPLE hands, pick by name
+Five people typed off Codex keys, Colombian / Ecuadorian Pacific coast, bright daylight look, mitten hands with a clear thumb
+(the hand Jonny asked for). They do NOT mix with the stock bodies in one video. Colours come from `legend-tunda-look.mjs` (TL.M).
+| part | file | pick |
+|---|---|---|
+| hands, arms | `cast/tunda-hands.mjs` | `hand`, `limb`, `handAt` (fingertip lands on a point), `HANDS` = the named poses; use these first for any new soft puppet |
+| faces | `cast/tunda-heads.mjs` | `mamaHead`, `niloHead` (6), `luzHead` (10), `abuelaHead`, `godfatherHead`: free yaw, `EXPR`, mouth shapes from talk |
+| children | `cast/tunda-kids.mjs` | `niloBody`, `luzBody`, `runPair`, `holdHands`, `holdFace`, `hugIn`, `backPair` |
+| mother / copy | `cast/tunda.mjs` `mamaBody(pose)` | kneel, stand, wreath of nine arms, table; `arms` = how many and what each does |
+| grandmother, man, animals | `cast/tunda-family.mjs` | `abuelaBody` + `bigDrum`, `godfatherBody`, `dog`, `crab` |
+| creature only | `cast/tunda-leg.mjs`, `cast/tunda-roots.mjs` | whisk leg, mud foam, ten walking stilt roots under a skirt |
+| whole scene | `legend-tunda-scene.mjs` `SC.stage(view, t, { cam, people })` | view, light, shadows and layers in order |
