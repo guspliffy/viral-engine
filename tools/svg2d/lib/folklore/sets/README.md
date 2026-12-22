@@ -74,6 +74,11 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 
 Options in bank/red-envelope.mjs and the two lib headers.
 
+## unquiet-grave (give-back 22 Dec 2026)
+
+- **unquiet-grave-yard** | an English churchyard on a moonlit night: yew with berries, drystone wall, small church, iron gate, one leaning stone, long grass with daisies and an earth that opens, cut through below the turf, closes again. Moods tender / cold. 18 views (SIDE TOP HANDIN TWO CUT KISS SINK TOMFACE UNDER COAT NELL BEAMS SLEEVE GATE STONETOP ONIONEYES LOW CRAWL), lib `legend-ug-yard.mjs`, up to 252 KB
+- **unquiet-grave-home** | a warm English cottage: plank door with bolts, supper table under an oil lamp with a night window, carved teal bed with a patchwork quilt (side, from above, low), wet footprints, dented pillow. Moods lamp / bed / lantern, lights out with `dimPeople`. 9 views (DOOR FLOOR SUPPER BEDTOP BEDSIDE BEND HANDS LIPS NELLFACE), lib `legend-ug-home.mjs`
+
 ## Props and sounds
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.

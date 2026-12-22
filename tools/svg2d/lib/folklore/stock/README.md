@@ -150,6 +150,13 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+## The Unquiet Grave's puppets and tools (22 Dec 2026), reusable with their own colours
+- people `../cast/ug-heads.mjs`, `ug-bodies.mjs`, `ug-hands.mjs`: Tom (about 24, blond, waistcoat) and Nell (9, plait, shawl). `tomHead / nellHead` turn over every yaw, named expressions, tears; 16 Tom poses and 9 Nell poses (lie on a grave, kiss, give a coat, gate, crawl back, supper, bed from above and from the side, lantern, kneel ...); simple hands, `cover()` lays any hand on any mouth.
+- the clay woman `../cast/rose-head.mjs`, `rose-body.mjs`, `rose-hair.mjs`, `rose-clay.mjs`: three stages from beautiful to hollow, the arched `hook`, the rising `low`; clay holes, cracks, flakes, roots, tears for anything made of clay; long hair modes hang / curtains / lie / sun / pillow / over on a real skull.
+- close-ups `../cast/ug-closeups.mjs`: hand with a hole, stone top with onion and knife, fingers lifting off a mouth one by one, hands on a quilt.
+- props `../../legend-ug-props.mjs`: iron lantern with separate glow, candle, onion, knife, bread, bowls.
+- score `storyboards/series/legend/unquiet-grave/unquiet-grave-score.py`: plays any typed tune with recorded orchestra notes (VSCO 2 CE, CC0): fiddle, celli, tremolo strings, bass drum, gong; notes can be taken out of the tune.
+
 ### Dullahan soft puppets (22 Dec 2026): close-up people with SIMPLE hands
 Drawn new the same way, hands as Jonny wants them (one shape, thumb, short round fingers). Every file has a USAGE header. Colours come from `legend-dul-look.mjs`.
 - heads `../cast/dul-heads.mjs`: girl 10-12 (red braid), boy 6, grandmother (white braid); hands + arms `../cast/dul-hands.mjs` (`hand`, `handAt` lands the grip on a point, `arm`, `candle`, `cup`): start new films from these hands.
