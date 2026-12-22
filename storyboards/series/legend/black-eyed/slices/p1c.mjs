@@ -28,7 +28,7 @@ const box = (c, r) => [R(c[0] - r), R(c[1] - r), R(c[0] + r), R(c[1] + r)];
 function draw7(t, x) {
   LB.mood("lamp"); x.cap(420);
   const c = x.TIM.cues, u = t - x.t0;
-  const v = view({ C: [72, 164, 110], yaw: 240, F: lerp(1550, 1700, sm((t - 15.6) / (18.3 - 15.6))), cy: 1080 });
+  const v = view({ C: [72, 164, 110], yaw: 240, F: lerp(1290, 1340, sm((t - 15.6) / (18.3 - 15.6))), cx: lerp(450, 400, sm((t - 15.6) / 3.2)) - 110 * sm((t - 18.3) / 0.6), cy: 1080 });
   const qJ0 = K.put(v, "june", [42, 60], 180), qJ = { ...qJ0, x: qJ0.x + 60 }, qG = K.put(v, "girl", [-70, -21], 40);
   // the move's own clock: June's hand lies ON his mouth at cue.clap_mouth (5 f after `at`)
   const at = c.clap_mouth[0] - 5 * FR - x.t0;
@@ -116,7 +116,15 @@ function draw9(t, x) {
     if (T >= ts[2]) { j = lerp(90, -26, sm((T - ts[2]) / 0.2)); s = lerp(90, 26, sm((T - ts[2] - 3 * FR) / 0.2)); }
     return { j, s };
   };
-  const P = pair(va, "holdTight", t - x.t0 + 0.7 * 0, { yaw: 180, hold: 5, heads }, q, { at: { cape: { t, hold: "L" } } });
+  // June's near arm lies round Sam's shoulders, elbow LOW, hand on his far upper arm (the move's own arm goes to his back and its elbow rides up to head height)
+  const round = (s) => {
+    const f = s.frames.J, fS = s.frames.S, near = "R", jn = f.sh(near), c = ["L", "R"].map((q) => fS.sh(q)), sh = Math.abs(c[0][0] - jn[0]) > Math.abs(c[1][0] - jn[0]) ? c[0] : c[1];
+    const tgt = [sh[0] + (sh[0] > jn[0] ? -1 : 1) * 0.1 * fS.sc, sh[1] - 0.3 * fS.sc];
+    const two = [1, -1].map((sd) => armTo(f, near, tgt, sd, "sam")), mine = two[0].elbow[1] <= two[1].elbow[1] ? two[0] : two[1], cur = s.J.pose.hands[near], u = sm((s.t - 0.1) / 0.8);
+    const mix = (a, b) => a.map((e, i) => lerp(e, b[i], u));
+    s.J.pose = { ...s.J.pose, hands: { ...s.J.pose.hands, [near]: { ...cur, ...mine, at: mix(cur.at, mine.at), elbow: mix(cur.elbow, mine.elbow) } } };
+  };
+  const P = pair(va, "holdTight", t - x.t0 + 0.7 * 0, { yaw: 180, hold: 5, heads }, q, { at: { cape: { t, hold: "L" } }, fix: round });
   const hd = head(P, P.s), kJ = P.at.k;
   if (t < 23.82) { x.face(hd.J[0], hd.J[1], kJ * 0.55); x.face(hd.S[0], hd.S[1], kJ * KS * 0.55); }
   const mJ = P.px(P.s.frames.J.mouth), mS = P.px(P.s.frames.S.mouth);
