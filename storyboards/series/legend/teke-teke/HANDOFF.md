@@ -21,3 +21,5 @@
 1. Design wave: the sheet (four states) + half body rig + Teke Teke v2 first, by Opus; grey-box frame 0 and last frame as ONE layout; scarf and grip + frost hand; check `kuchisake-home` before building the home; ONE fresh check; ONE fix batch, blocking items only.
 2. Shot spec from STORY.md + the times in `vo/*.words.json`; the designers code their shots themselves, after the fix batch. Music at the same time (koto + shakuhachi duet, elbows as the drum).
 3. One check pass with Claude's own look at the frames -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #teketeke, ledger row, improvement loop, clip PR waits "merge it").
+
+**DELIVERED 22 Dec 2026:** see DELIVERY.md (final/teke-teke-1.08x.mp4, 85.0 s).
