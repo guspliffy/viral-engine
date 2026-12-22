@@ -13,7 +13,7 @@ D[1] = (t, x) => {
 
 // ---------------------------------------------------------------- shot 2
 D[2] = (t, x) => {
-  const w = x.word("L02", "mama."), pass = lin(t, w - 1.0, 60), c2 = x.word("L02", "chair.") - 0.2, V = t < c2 ? cam(punch(view("PANE-KLARA", { cy: 500 }), 1.14, [420, 1000], [470, 1000]), t, x, { z: 1.04, at: [500, 900], to: c2 }) : cam(punch(view("PANE-KLARA", { cy: 500 }), 0.8, [500, 1000], [500, 1090]), t, x, { z: 1.05, at: [500, 900], from: c2 });      // "my chair": one cut wider, room for Mama
+  const w = x.word("L02", "mama."), pass = lin(t, w - 1.0, 60), c2 = x.word("L02", "chair,") - 0.2, V = t < c2 ? cam(punch(view("PANE-KLARA", { cy: 500 }), 1.6, [420, 1000], [520, 960]), t, x, { z: 1.04, at: [500, 900], to: c2 }) : cam(punch(view("PANE-KLARA", { cy: 500 }), 0.8, [500, 1000], [500, 1090]), t, x, { z: 1.05, at: [500, 900], from: c2 });      // "my chair": one cut wider, room for Mama
   return SC.scene(V, t, { die: x.die, frost: 0.6, wreath: { at: [88, 60, 80] }, pane: { frost: 0.6, corner: { reach: 0.2 } }, cast: [
     tab(Pa("papa1", "tableSmall", { st: { u: 0.5 - 0.5 * Math.cos(t * 1.3 + 2) }, head: { expr: "calm" } })),
     G("klara1", "paneSit", (p) => ({ st: { lean: track(t, 0, [3.4, 2, 26], [w - 0.1, -1.5, 14]), near: { to: "palmSide", u: lin(t, 6.5, 18), grip: track(t, [p.x + 0.1 * p.k, p.y - 2.45 * p.k], [6.45, [p.x - 0.42 * p.k, p.y - 3.0 * p.k], 22]) } },

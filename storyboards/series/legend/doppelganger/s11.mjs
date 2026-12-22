@@ -18,6 +18,6 @@ D[25] = (t, x) => t < 84.45 ? a25(t, x) : t < 85.15 ? b25(t, x) : c25(t, x);
 D[26] = (t, x) => { const V = cam("MIRROR-BACK", t, x, { z: 1.05, at: [500, 700] }), m = DW.MIRROR_AT[26], cor = DW.mirrorPoly(V, m, DW.MIRROR.w, DW.MIRROR.h), q = DW.place(V, "dg26");
   return SC.scene(V, t, { die: x.die, wreath: false, snow: false, room: { lamp: [226, 150, 120] }, mirror: { m }, cast: [
     G("dg26", "stand", { st: { turn: 0 }, head: head(t, { yaw: 4, pitch: (z) => track(z, 16, [88.9, 4, 14]), look: (z) => track(z, [0, 0.5], [88.95, [0.1, 0.05], 5]), expr: (z) => exprs(z, "calm", [87.5, "softSmile", 24]) }) }),
-    Pa("papa26", "lookIn", { st: { corners: cor, point: [q.x + 0.38 * q.k, q.y - 3.3 * q.k], laugh: lin(t, 88.25, 20) }, head: head(t, { expr: (z) => exprs(z, "doubt", [87.2, "shock", 6], [88.2, "reliefCry", 12]), talk: (z) => x.talk("L24", z), look: (z) => track(z, [0, 0.6], [88.3, [0.5, 0.7], 5]) }) })] }); };
+    Pa("papa26", "lookIn", { st: { point: [q.x + 0.38 * q.k, q.y - 3.3 * q.k], laugh: lin(t, 88.25, 20) }, head: head(t, { expr: (z) => exprs(z, "doubt", [87.2, "shock", 6], [88.2, "reliefCry", 12]), talk: (z) => x.talk("L24", z), look: (z) => track(z, [0, 0.6], [88.3, [0.5, 0.7], 5]) }) })] }); };
 
 export const shots = [{ shot: 25, draw: D[25] }, { shot: 26, draw: D[26] }];

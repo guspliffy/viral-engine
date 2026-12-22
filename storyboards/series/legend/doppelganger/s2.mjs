@@ -10,7 +10,7 @@ D[3] = (t, x) => {
 };
 
 // ---------------------------------------------------------------- shot 4
-const a4 = (t, x) => { const f1 = x.cues.flame1_dies, V = cam(punch("PANE", 1.18, [470, 1130], [500, 1160]), t, x, { z: 1.04, at: [500, 1100], to: 10.6 });
+const a4 = (t, x) => { const f1 = x.cues.flame1_dies, V = t < 9.5 ? cam(punch("PANE", 1.18, [470, 1130], [500, 1160]), t, x, { z: 1.04, at: [500, 1100], to: 10.6 }) : cam(punch("PANE", 1.62, [330, 1130], [470, 1120]), t, x, { z: 1.04, at: [500, 1100], from: 9.8, to: 10.6 });
   return SC.scene(V, t, { die: x.die, wreath: { at: [47, 48, 80] }, pane: { clear: [[820, 1600]] }, cast: SH.paneCast(t, x, {
     klara: { head: head(t, { expr: (q) => exprs(q, "softSmile", [f1 + 0.3, "wonder", 9]), look: (q) => track(q, [-0.9, 0], [f1 + 0.1, [0.3, -0.8], 4], [f1 + 0.9, [-0.9, 0], 4]) }) },
     dg: { head: head(t, { expr: (q) => exprs(q, "wonder", [f1 + 0.35, "stunned", 8]), look: (q) => track(q, [0.9, 0], [f1 + 0.2, [0.6, -0.8], 4]) }) } }) }); };

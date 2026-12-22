@@ -19,3 +19,4 @@ intended S19 ELBOW_UP klara.*   close-up of the hanging sleeve, shoulder off the
 intended S22 ARM_POP mama.*   she opens the shawl with a swing, 4 px over the limit
 intended S01 HAND_EDGE *   close-up of the two faces, hands cross the lower frame edge with their sleeves
 intended S02 WRIST_BEND mama.*   her hand lies flat on the child's hair, the last frames of a held stroke
+intended S02 HAND_EDGE klara.*   close-up of her face, the spoon hand crosses the lower frame edge with its sleeve
