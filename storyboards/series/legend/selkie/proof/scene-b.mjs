@@ -1,6 +1,8 @@
 // The Selkie's skin, proof of part B (CB): the board cut to shots 17-30 for the gates, and the hero frames beside their keys.   (run from the repo root)
 //   gates:   node tools/svg2d/limbgate.mjs storyboards/series/legend/selkie/proof/scene-b.mjs      node tools/svg2d/headcheck.mjs storyboards/series/legend/selkie/proof/scene-b.mjs
 //   sheets:  node storyboards/series/legend/selkie/proof/scene-b.mjs [out dir]      scene-key-I7.jpg, scene-key-I8.jpg + KB per shot
+// headcheck, 15 findings, all looked at, intended: NECK_POP 17a Dad falls · 18a the face slides down upside down · 18b three pulls · 19 the face comes down · 20 the seal rises, turns away · 24 the head sinks in 5 f · 25, 29 Mom comes forward / goes back in the jaw.
+//   HEAD_TILT 17a, 21a Dad lies on his front · 20, 24, 25 a seal's neck leaves the back of the head.      NECK_GAP 21a a seal in the dark door, its hump covers the neck.
 import * as B from "../board.mjs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
