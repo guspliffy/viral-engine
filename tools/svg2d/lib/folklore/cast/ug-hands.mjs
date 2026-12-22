@@ -3,7 +3,7 @@
 //   import { roseHand, tomHand, nellHand, handAt, cover, WRIST, SIZE, lineW } from "./ug-hands.mjs";      UG.resetIds() and UG.mood() first
 //   roseHand | tomHand | nellHand (pose, { x, y (WRIST, screen px), k (px per hh of that person), ang (deg clockwise: 0 = the hand works toward screen RIGHT, -90 up, 90 down, 180 left),
 //        side 1 | -1 (which side the thumb is on: ang 0, side 1 = thumb UP, -1 = thumb DOWN; so ang 90 (hanging), side 1 = thumb toward screen RIGHT, -1 = LEFT),
-//        to + u (on the way to another pose of the same person: { to: "fist", u: .4 }: every point moves), clay 0..1 (Tom turned to clay), light 1 | -1 (light from the right | left), rim (colour of a light edge: E.moonRim | E.rim; rimDir [x, y] = screen direction the light comes from, default [-.5, -1] top left),
+//        to + u (on the way to another pose of the same person: { to: "fist", u: .4 }: every point moves; what lies behind / over a held thing switches at u .5: let go of the thing before that), clay 0..1 (Tom turned to clay), light 1 | -1 (light from the right | left), rim (colour of a light edge: E.moonRim | E.rim; rimDir [x, y] = screen direction the light comes from, default [-.5, -1] top left),
 //        fdir (deg: direction of the FOREARM where it reaches the wrist; default = ang), stub: { len, hw(d) } (last bit of the forearm drawn with the hand, d px from the wrist; false = none),
 //        hole 0..1 (clay hand: a hole through the back of the hand; holeAt [x, y] in hand units), crack 0..1, owner (gate log; default the person, null = no log), touch, holds, cover, arm (see logHand) })
 //      -> { under, over, svg, shadow, at: { wrist, palm, tip, thumb, grip, lobes: [A, B, C tips], hole } }
@@ -124,7 +124,7 @@ export function hand(who, name, o = {}) {
     return stroke([at(u0 + 0.02), at(lerp(u0, u1, 0.35)), at(lerp(u0, u1, 0.7)), at(u1)], w * 1.05, { a: 0, b: 0.9 });
   };
   const clayMarks = () => {
-    const c = clamp(o.crack ?? (rose ? 1 : clamp((cl - 0.45) * 2))); if (c <= 0) return "";
+    const c = clamp(o.crack ?? (rose ? 1 : clamp((cl - 0.4) * 2))); if (c <= 0.25) return "";
     return CR.map((L, i) => crack(L.map(T), { k, u: c, w: i ? 0.007 : 0.01, seed: 11 + i * 7, branch: i ? 0 : 1, lit: 0 })).join("") + [[0.05, -0.07], [0.12, 0.1], [0.36, -0.04], [0.4, 0.07], [0.62, -0.11], [0.68, 0.03]].map((p, i) => { const z = T(p); return `<circle cx="${f1(z[0])}" cy="${f1(z[1])}" r="${f1(k * (0.0035 + 0.002 * (i % 3)))}" fill="${i % 2 ? sk.l : M.clayS}"/>`; }).join("");
   };
   const ALL = ["palm", ...FN], un = Q.under;

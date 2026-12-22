@@ -1,4 +1,4 @@
-// The Unquiet Grave, H1 proof sheets: hands, mouth, props, close-ups, onion strip.   USAGE: node ug-closeups-proof.mjs <hands|mouth|props|closeups|onion> out.svg   -> prints "w h" for out/ug/shot.cjs
+// The Unquiet Grave, H1 proof sheets: hands, mouth, props, close-ups, onion strip.   USAGE: node ug-closeups-proof.mjs <hands|mouth|props|closeups|onion> out.svg [closeups: row,state = one whole frame]   -> prints "w h" for out/ug/shot.cjs
 import fs from "node:fs";
 import * as UG from "../../legend-ug-look.mjs";
 import * as PR from "../../legend-ug-props.mjs";
@@ -10,10 +10,14 @@ const label = (x, y, t) => `<text x="${x}" y="${y}" font-family="sans-serif" fon
 UG.resetIds(); UG.mood("tender");
 const S = {
   hands() {
-    let s = "", i = 0; const cell = (n, f) => { const x = (i % 6) * 200, y = Math.floor(i / 6) * 200; i++; const h = f(x, y); s += `<rect x="${x + 2}" y="${y + 2}" width="196" height="196" fill="${M.grassD}"/>${h.under}${h.mid ?? ""}${h.over}${label(x + 8, y + 20, n + " " + (h.svg.length / 1000).toFixed(1))}`; };
-    for (const p of Object.keys(POSES.rose)) cell("r " + p, (x, y) => roseHand(p, { x: x + 22, y: y + 125, k: 210, ang: -8, rim: p === "hang" ? E.moonRim : null, hole: p === "folded" ? 1 : 0 }));
-    for (const p of Object.keys(POSES.tom)) cell("t " + p, (x, y) => tomHand(p, { x: x + 40, y: y + 120, k: 210, ang: -8, clay: p === "rest" ? 1 : 0 }));
-    page(1200, Math.ceil(i / 6) * 200, s);
+    let s = "", i = 0, max = 0; const cell = (n, f) => { const x = (i % 7) * 290, y = Math.floor(i / 7) * 250; i++; const h = f(x, y); max = Math.max(max, h.svg.length); s += `<rect x="${x + 2}" y="${y + 2}" width="286" height="246" fill="${M.grassD}"/>${h.under}${h.over}${label(x + 8, y + 22, n).replace(`size="17"`, `size="22"`)}`; };
+    for (const p of Object.keys(POSES.rose)) cell("Rose " + p, (x, y) => roseHand(p, { x: x + 50, y: y + 140, k: 300, ang: 0, rim: p === "hang" ? E.moonRim : null, hole: p === "folded" ? 1 : 0 }));
+    for (const p of ["clap", "hold", "stroke", "wipe", "put", "grip", "rest", "shake", "push"]) cell("Tom " + p, (x, y) => tomHand(p, { x: x + 80, y: y + 145, k: 300, ang: 0 }));
+    for (const c of [0.5, 1]) cell("Tom clay " + c, (x, y) => tomHand("rest", { x: x + 80, y: y + 145, k: 300, ang: 0, clay: c }));
+    for (const p of ["ring", "fist", "onMouth", "bar", "rest", "spoon"]) cell("Nell " + p, (x, y) => nellHand(p, { x: x + 80, y: y + 145, k: 300, ang: 0 }));
+    for (const u of [0.35, 0.7]) cell("Rose folded > curl " + u, (x, y) => roseHand("folded", { x: x + 50, y: y + 140, k: 300, ang: 0, to: "curl", u }));
+    [[0, 0, 0, 0], [0, 0, 0.5, 0], [0, 0.2, 1, 0], [0.2, 1, 1, 0], [1, 1, 1, 0.2], [1, 1, 1, 1]].forEach((l, j) => cell("24B lift " + (j + 1), (x, y) => roseHand("coverMouth", { x: x + 50, y: y + 140, k: 300, ang: 0, lift: l })));
+    console.error("biggest hand", max); page(7 * 290, Math.ceil(i / 7) * 250, s);
   },
   // coverMouth beside the sheet panel (3/4) and the key-I1 crop (side), on a plain stand-in face
   mouth() {
@@ -45,7 +49,7 @@ const S = {
       ["lantern", "qplum", (i) => CU.handsOnQuilt([{ fall: 0.75 }, { hole: 0.6 }, { hole: 1 }][i])],
       ["lantern", "plasterD", (i) => { const a = CU.mouthHand([{ press: 0.5 }, { press: 1, run: 0.6 }, { press: 1, run: 1, hang: 1 }][i]); return { ...a, pre: `<path d="M330 700Q330 640 540 640Q750 640 760 700L750 1050Q720 1240 540 1290Q360 1240 330 1050Z" fill="${M.skin}" stroke="${E.ink}" stroke-width="16"/><circle cx="440" cy="990" r="46" fill="#fff" stroke="${E.ink}" stroke-width="10"/><circle cx="640" cy="990" r="46" fill="#fff" stroke="${E.ink}" stroke-width="10"/>` }; }],
     ];
-    L.forEach(([md, bg, f], r) => [0, 1, 2].forEach((i) => cell(Math.floor(r / 2), i + (r % 2) * 3, md, bg, () => f(i)))); page(W * 6, H * 3, s);
+    L.forEach(([md, bg, f], r) => [0, 1, 2].forEach((i) => cell(Math.floor(r / 2), i + (r % 2) * 3, md, bg, () => f(i)))); const m = /^(\d),(\d)$/.exec(process.argv[4] ?? ""); if (m) { UG.resetIds(); s = ""; const [md, bg, f] = L[m[1]]; UG.mood(md); const a = f(+m[2]); s = `<rect width="1080" height="1920" fill="${M[bg]}"/>${a.pre ?? ""}${a.svg}`; page(1080, 1920, s); } else page(W * 6, H * 3, s);
   },
   onion() {
     UG.mood("cold"); let s = ""; const seq = [{ put: 0.2 }, { put: 0.45 }, { put: 0.62 }, { put: 0.8 }, { put: 1, knife: 0.3 }, { put: 1, knife: 0.55 }, { put: 1, knife: 0.8 }, { chop: 0.02 }, { chop: 0.3 }, { chop: 0.44 }, { chop: 0.62, spray: 0.3 }, { chop: 1, spray: 0.8 }];
