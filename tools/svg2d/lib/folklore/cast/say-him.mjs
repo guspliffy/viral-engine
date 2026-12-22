@@ -57,7 +57,7 @@ const B0 = { open: 1, low: 0, bi: 0, bm: 0, bo: 0, mo: 0, ms: .15, mw: 1, mr: 0,
 export const HIM_EXPR = {
   calm: {}, charm: { open: .84, low: .2, bi: .004, bm: .012, ms: 1, mw: 1.06, sk: .3, fold: 1 }, lie: { open: .8, low: .12, bi: .022, bm: .012, bo: -.004, ms: .78, mw: 1.1, sk: -.35, fold: .8, lx: -.75, ly: .1 },
   sweat: { open: .96, low: .1, bi: .07, bm: .012, bo: -.034, ms: .95, mw: 1.12, teeth: 1, sk: -.25, fold: .4 }, startled: { open: 1.22, low: -.1, bi: .042, bm: .05, bo: .03, ms: -.05, mo: .035, mw: .62, mr: .5, iris: .88 },
-  fear: { open: 1.4, low: -.18, bi: .072, bm: .046, bo: .004, ms: -.35, mo: .085, mw: .66, mr: .55, iris: .76 }, shame: { open: .66, low: .04, bi: .04, bm: -.006, bo: -.03, ms: -.42, mw: .82, ly: .85, pit: 9 },
+  fear: { open: 1.4, low: -.18, bi: .072, bm: .046, bo: .004, ms: -.35, mo: .105, mw: .66, mr: .55, iris: .76 }, shame: { open: .66, low: .04, bi: .04, bm: -.006, bo: -.03, ms: -.42, mw: .82, ly: .85, pit: 9 },
   plead: { open: 1.06, low: .06, bi: .07, bm: .008, bo: -.034, ms: -.2, mo: .028, mw: .78 }, relief: { open: .66, low: .1, bi: .038, bm: .006, bo: -.016, ms: .55, mo: .03, mw: .9, fold: .4 },
   love: { open: .76, low: .2, bi: .03, bm: .008, bo: -.012, ms: .72, mw: .95, fold: .5 }, broken: { open: .74, low: .16, bi: .066, bm: -.004, bo: -.04, ms: -.5, mo: .018, mw: .86, tear: .8, ly: .15 },
   blank: { open: 1.02, low: 0, bi: .012, bm: .002, bo: 0, ms: -.06, mw: .84, iris: .92 },
@@ -109,7 +109,7 @@ export function headRig(K, EXPR, o, dress = {}) {
   const lk = [clamp((o.look?.[0] ?? 0) + e.lx * sg, -1, 1) * sg, clamp((o.look?.[1] ?? 0) + e.ly, -1, 1)], bl = clamp(o.blink ?? 0);
   const eyeAt = [];
   const eye = (A, far) => {
-    const [cx, cy0, ew, eh, pr] = A, cy = cy0 + pp * .42, s = far ? -1 : 1; if (ew < .02 || !face) { eyeAt.push(T([cx, cy])); return ""; } eyeAt.push(T([cx, cy]));
+    const [cx, cy0, ew, eh, pr] = A, cy = cy0 + pp * .42, s = far ? -1 : 1; if (ew < .04 || !face) { eyeAt.push(T([cx, cy])); return ""; } eyeAt.push(T([cx, cy]));
     const alm = [[-.5, .1 - (K.wing ?? 0) * .22], [-.3, -.3], [0, -.5], [.28, -.36], [.5, .1], [.27, .33], [0, .42], [-.28, .34]], tri = [[-.55, -.18], [-.22, -.33], [.1, -.43], [.38, -.4], [.47, -.02], [.36, .52], [.08, .28], [-.24, .02]];
     const op = Math.max(0, e.open * (1 - bl)), L = alm.map((a, j) => { const x = lerp(a[0], tri[j][0], pr), y = lerp(a[1], tri[j][1], pr); return [x, y]; });
     const arch = Math.max(0, e.low - .36) * 1.7, lowY = (j) => -arch * [0, .72, 1, .72, 0][j] + L[[0, 7, 6, 5, 4][j]][1] * (1 - e.low * .8), pts = L.map(([x, y], j) => { let Y = y; if (j >= 1 && j <= 3) Y = lerp(lowY(j) - .02, y, op); else if (j >= 5) Y = y * (1 - e.low * .8) - (1 - Math.min(1, op)) * .04 - arch * (j === 6 ? 1 : .72); return [cx + x * ew * s, cy + Y * eh]; });
@@ -117,7 +117,7 @@ export function headRig(K, EXPR, o, dress = {}) {
     let r = "";
     if (op > .12) r = `<clipPath id="${id}"><path d="${dE}"/></clipPath><path d="${dE}" fill="${E.white}"/><g clip-path="url(#${id})"><path d="${irp(1)}" fill="${mix(E.iris, "#8a4a22", .28)}"/><path d="${irp(.66)}" fill="${E.ink}"/><path d="${P([[-.5, -.62], [-.1, -.72], [0, -.4], [-.35, -.25]].map(([a, b]) => [ix + a * rx, iy + b * ir]))}" fill="${E.white}"/><path d="${P([...pts.slice(0, 5), ...pts.slice(1, 4).reverse().map((p) => [p[0], p[1] + eh * .16])])}" fill="${mix(sk.s, E.ink, .3)}" opacity=".35"/></g>`;
     const up = TT(pts.slice(0, 5)), lo = TT([pts[4], pts[5], pts[6], pts[7], pts[0]]);
-    r += taperLine(lo, w * .8, { a: .02, b: .02 }) + (K.wing ? `<path d="${P([[pts[0][0] + .02 * s, pts[0][1] - .004], [pts[0][0] - .028 * s * K.wing, pts[0][1] - .026 * K.wing], [pts[1][0], pts[1][1] - .012]])}" fill="${E.ink}"/>` : "") + `<path d="${path(tubePts(sample(up, 4), (v) => K.lash * k * .5 * (.62 + .45 * Math.sin(Math.PI * clamp(v * 1.05))), {}))}" fill="${E.ink}"/>`;
+    r += taperLine(lo, w * .8, { a: .02, b: .02 }) + (K.wing ? `<path d="${P([[pts[0][0] + .02 * s, pts[0][1] - .004], [pts[0][0] - .028 * s * K.wing, pts[0][1] - .026 * K.wing], [pts[1][0], pts[1][1] - .012]])}" fill="${E.ink}"/>` : "") + `<path d="${path(tubePts(sample(up, 4), (v) => K.lash * k * .5 * clamp(ew / .11, .4, 1) * (.62 + .45 * Math.sin(Math.PI * clamp(v * 1.05))), {}))}" fill="${E.ink}"/>`;
     // the lid fold, a soft line of shadow over the eye
     if (op > .3 && k > 90) r += taperLine(TT(pts.slice(1, 4).map((p, j) => [p[0], p[1] - .026 - (j === 1 ? .003 : 0)])), w * .45, { col: mix(sk.s, E.ink, .15), a: .4, b: .4 });
     return r;
@@ -155,7 +155,7 @@ export function headRig(K, EXPR, o, dress = {}) {
     return r;
   };
   let feat = noseF() + mouthF() + eye(at2(K.eyeF), true) + eye(at2(K.eyeN), false) + brow(at2(K.eyeF), true) + brow(at2(K.eyeN), false) + wet();
-  if (yaw > 84 && face) { const id = SY.uid("f"); feat = `<clipPath id="${id}"><path d="${skinD}"/></clipPath><g clip-path="url(#${id})">${feat}</g>`; }   // past the profile the features slip behind the edge
+  if (yaw > 47 && face) { const id = SY.uid("f"); feat = `<clipPath id="${id}"><path d="${skinD}"/></clipPath><g clip-path="url(#${id})">${feat}</g>`; }   // past the profile the features slip behind the edge
   f += feat;
   let rim = ""; if (o.rim) { const L = (o.rim.side * sg > 0 ? [...cap.slice(1, 6), ...SK.slice(3, 12)] : [...cap.slice(9, 15)]).map((p) => p.slice(0, 2)), sL = (o.rim.side * sg > 0 && yaw < 125 ? SK.slice(3, 12) : L).map((p) => [p[0] - o.rim.side * sg * .014, p[1] - .004]); rim = taperLine(TT(sL), Math.max(3, .011 * k), { col: o.rim.col ?? E.rim, a: .2, b: .2, op: o.rim.a ?? .8 }); }
   const nt = at2(K.neck), jawP = SK[11], out = {
@@ -173,7 +173,7 @@ export const himHead = (o) => { const e = typeof o.expr === "string" ? o.expr : 
 //   armL / armR = the arm on the SCREEN left / right: { to: [x, y] px = the GRIP point (rim, ring, mirror edge, the girl's hand), pose, poseTo, u, aim, bent, side, bend, by: "wrist" } or null = not drawn.
 //     Leave fields out = the pose's own. Move an arm by moving `to`: the elbow follows, the reach clamps softly. REST_ARMS(pose, st) returns the pose's own targets in px, to blend from.
 //   poses
-//     drive   key-I1 from behind left, head yaw 82. armR = the near arm (over the body: wheel, mirror, ring), armL = the far arm on the wheel (under the body). Draw the wheel BEFORE b.front.
+//     drive   key-I1 from behind left, head yaw 82. armR = the near arm (over the body: wheel, mirror, ring), armL = the far arm on the wheel (under the body), drawn only when you give it ({} = its own place): slide it up from [.3, .9] hh when the near hand leaves the rim. Draw the wheel BEFORE b.front.
 //     front   key-I4 bust to the lap, head yaw -45..45. Both hands on the wheel: draw b.front, then the wheel, then b.hands. LEFT hand = armR.
 //     cower   key-I5 / I7: same view as drive, pressed back, shoulders at his ears, the near arm up. head yaw 70, pitch -14
 //     hold    shot 28: front; b.front, then the girl (her head at at.girl {x, y, k}), then b.hands = both sleeves + hands round her
@@ -185,8 +185,8 @@ export const HIM_POSES = ["drive", "front", "cower", "hold", "stand", "back", "s
 const FRONT = { out: [[-.24, .50], [-.47, .69], [-.61, .85], [-.655, 1.1], [-.60, 1.5], [-.555, 2.0], [-.54, 2.8, 1], [.58, 2.8, 1], [.60, 2.0], [.645, 1.5], [.70, 1.1], [.655, .85], [.52, .69], [.28, .50]], S: [[-.475, .9], [.52, .9]], base: 2.7, neck: [.02, .8] };
 const BACKV = { out: [[-.3, .47], [-.53, .6], [-.7, .76], [-.77, .98], [-.72, 1.3], [-.66, 1.75], [-.64, 2.2], [-.66, 2.52, 1], [.44, 2.52, 1], [.44, 2.1], [.46, 1.65], [.5, 1.2], [.51, .95], [.44, .76], [.3, .63], [.12, .5]], S: [[-.6, .96], [.3, .95]], base: 2.6, neck: [-.1, .62] };
 const REST = {
-  drive: { armL: { from: [.12, .95], to: [.36, .66], pose: "wheel", aim: -35, side: 1, bend: 1, far: true, behind: 1 }, armR: { to: [.84, .6], pose: "wheel", aim: -78, side: 1, bend: 1 } },
-  front: { armL: { to: [-.47, 1.36], pose: "wheel", aim: -28, side: 1, bend: 1, min: .42 }, armR: { to: [.44, 1.24], pose: "wheel", aim: 208, side: -1, bend: -1, min: .42 } },
+  drive: { armL: { from: [.12, .95], to: [.52, .58], pose: "wheel", aim: -35, side: 1, bend: 1, far: true, behind: 1, off: 1 }, armR: { to: [.84, .6], pose: "wheel", aim: -78, side: 1, bend: 1 } },
+  front: { armL: { to: [-.47, 1.36], pose: "wheel", aim: -28, side: 1, bend: 1, min: .46, split: .66 }, armR: { to: [.44, 1.24], pose: "wheel", aim: 208, side: -1, bend: -1, min: .46, split: .66 } },
   cower: { armL: null, armR: { to: [.8, .62], pose: "stop", aim: -72, side: 1, bend: 1 } },
   hold: { armL: { to: [.16, 1.74], pose: "spreadBack", aim: 8, side: 1, bend: 1 }, armR: { to: [.02, 1.2], pose: "spreadBack", aim: 205, side: -1, bend: -1 } },
   stand: { armL: { to: [-.74, 2.74], pose: "relax", aim: 92, side: 1, bend: 1, far: true, behind: 1, slack: .03 }, armR: { to: [.46, 2.84], pose: "relax", aim: 84, side: 1, bend: 1, slack: .03 } },
@@ -208,10 +208,10 @@ export const neckOf = (F, base, half, headAt, topOff = [0, .3]) => { const k = F
 export function armsOf(F, st, V, R, o) {
   const out = {}; for (const key of ["armL", "armR"]) {
     // mirrored body: the drawing's own left arm is on the screen right
-    const own = F.m < 0 ? (key === "armL" ? "armR" : "armL") : key, base = R[own], g = st[key]; if (g === null || (!base && !g)) { out[own] = null; continue; }
+    const own = F.m < 0 ? (key === "armL" ? "armR" : "armL") : key, base = R[own], g = st[key]; if (g === null || (!g && (!base || base.off))) { out[own] = null; continue; }
     const b = base ?? {}, from = F.T(b.from ?? V.S[own === "armL" ? 0 : 1]), to = g?.to ?? F.T(b.to ?? [own === "armL" ? -.6 : .6, 2.4]), mir = F.m < 0 && b.aim !== undefined ? 180 - b.aim : b.aim, gp = g?.pose !== undefined && g.aim === undefined;
     const q = { ...b, ...(b.side ? { side: b.side * F.m, bend: b.bend * F.m } : {}), aim: gp ? undefined : mir, ...(g ?? {}) };
-    out[own] = { ...limb({ k: F.k, sleeve: o.sleeve, size: o.size, ring: o.ring === own, holds: q.holds, ...q, from, to, owner: `${st.owner ?? o.owner}.${key.slice(3)}` }), behind: q.behind, key };
+    out[own] = { ...limb({ open: !(b.behind || g?.over), k: F.k, sleeve: o.sleeve, size: o.size, ring: o.ring === own, holds: q.holds, ...q, from, to, owner: `${st.owner ?? o.owner}.${key.slice(3)}` }), behind: q.behind, key };
   } return out;
 }
 export const REST_ARMS = (pose, st, R0 = REST, V0, X0) => { const V = V0 ?? (["front", "hold", "sit34"].includes(pose) ? FRONT : BACKV), F = frameOf(st, V, X0 ?? EXTRA[pose] ?? {}), r = {}; for (const a of ["armL", "armR"]) { const b = R0[pose]?.[a]; if (b) r[F.m < 0 ? (a === "armL" ? "armR" : "armL") : a] = { ...b, side: b.side * F.m, bend: b.bend * F.m, aim: F.m < 0 ? 180 - b.aim : b.aim, from: undefined, to: F.T(b.to) }; } return r; };
@@ -233,7 +233,7 @@ export function himBody(pose, st) {
     const Vn = [[-.18, .47], [-.13, .74], [c, 1.05, 1], [.18, .74], [.23, .47]];
     s += shape(F.TT(Vn), M.skin, `<path d="${F.P([[.0, .4], [.06, .72], [c, 1.06], [.3, .8], [.3, .4]])}" fill="${M.skinS}" opacity=".55"/>`, w * .8) + neckOf(F, [c, .7], .15, F.headAt);
     s += `<path d="${F.P([[-.1, .72], [c, .62], [.15, .72], [c, 1.0]])}" fill="${M.skin}"/>` + taperLine(F.TT([[c - .05, .8], [c - .012, .835], [c, .87]]), w * .55, { col: mix(M.skinS, E.ink, .2) });
-    const leaf = [[-.19, .455], [-.28, .6], [-.3, .74], [-.28, .895, 1], [-.17, .81], [-.09, .775, 1], [-.03, .9], [c, 1.055, 1], [-.08, .82], [-.145, .66]], lf = (L) => cloth(F, L, mix(M.shirt, M.shirtL, .3), M.shirtD, "", { off: [-.02 * k, -.03 * k] });
+    const leaf = [[-.18, .45, 1], [-.29, .6], [-.335, .76], [-.315, .935, 1], [-.18, .83], [-.09, .775, 1], [-.03, .9], [c, 1.055, 1], [-.08, .82], [-.145, .66]], lf = (L) => cloth(F, L, mix(M.shirt, M.shirtL, .3), M.shirtD, "", { off: [-.02 * k, -.03 * k] });
     s += lf(leaf) + lf(mx(leaf)); if (st.kissMark !== false) s += kiss(F, [.262, .735], 62, 1.05);
   } else {
     if (!seat) {   // trousers, from behind three-quarter
@@ -246,8 +246,8 @@ export function himBody(pose, st) {
     s += cloth(F, col, mix(M.shirt, M.shirtL, .3), M.shirtD, "", { off: [-.02 * k, -.04 * k] }); if (st.kissMark !== false) s += kiss(F, [.11, .575], 26, 1);
   }
   // arms: far ones under the trunk, near ones over it; in "hold" both go over the girl
-  let under = ""; for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; if (a.behind) under += a.arm + a.hand.svg; else if (pose === "hold") over += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
-  if (seat) s = under + s; else back = under;
+  let under = "", below = ""; for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; below += a.below; if (a.behind) under += a.arm + a.hand.svg; else if (pose === "hold") over += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
+  if (seat) s = under + below + s; else { back = under; s = below + s; }
   const hp = (key) => { const a = Object.values(A).find((q) => q?.key === key); return a ? a.grip : null; }, sl = F.T(V.S[0]), sr = F.T(V.S[1]), g = F.T([.0, 1.3]);
   return { back, front: s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
 }

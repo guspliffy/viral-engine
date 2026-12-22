@@ -59,18 +59,18 @@ export function wifeHead(o) {
 //   wifeBody(pose, { x, y (the head centre AT REST), k, side, lean -1..1, shrug, breath, t, headAt: [dx, dy], armL, armR, owner }) -> { back, front, hands, at }      exactly himBody's options and contract
 //   poses
 //     hug     shot 30, as typed she faces screen LEFT and bends to a girl in front of her: b.front, then the girl (head at at.girl), then b.hands = the near arm round the girl's back with the phone in its hand
-//             (at.handR = the phone's place) AND the far hand, palm open toward him (at.handL = the ring lies here; cup pose). Dress to 4.2 hh, past the frame.
+//             (at.handR = the phone's place) AND the far hand (its arm comes from behind the girl), palm open toward him (at.handL = the ring lies here; cup pose). Dress to 4.2 hh, past the frame.
 //     sitRing shot 33 at the table, from the front: armL holds the ring up between thumb and finger (at.handL), armR rests on the table (y + 1.95 k)
 //     photo   the phone picture: bust, cheek to cheek: lean her head toward the girl with roll; both arms null by default (armR: {} = round the girl)
 export const WIFE_POSES = ["hug", "sitRing", "photo"];
 const WF = { out: [[-.16, .5], [-.33, .64], [-.46, .78], [-.495, 1.0], [-.44, 1.35], [-.385, 1.72], [-.43, 2.1], [-.52, 2.8, 1], [.52, 2.8, 1], [.43, 2.1], [.385, 1.72], [.44, 1.35], [.495, 1.0], [.46, .78], [.33, .64], [.16, .5]], S: [[-.385, .84], [.385, .84]], base: 2.7, neck: [0, .66] };
 const WH = { out: [[-.08, .52], [-.29, .67], [-.4, .82], [-.42, 1.1], [-.36, 1.45], [-.29, 1.76], [-.4, 2.15], [-.56, 2.9], [-.74, 4.4, 1], [.92, 4.4, 1], [.8, 3.0], [.66, 2.3], [.52, 1.85], [.53, 1.45], [.56, 1.05], [.49, .8], [.33, .64], [.2, .5]], S: [[-.31, .87], [.42, .86]], base: 3.4, neck: [.07, .66] };
 const WREST = {
-  hug: { armL: { to: [-1.06, 1.16], pose: "cup", aim: 188, side: -1, bend: 1 }, armR: { to: [-.5, 1.86], pose: "hold", aim: 196, side: -1, bend: -1 } },
-  sitRing: { armL: { to: [-.42, 1.02], pose: "pinch", aim: -78, side: -1, bend: 1, min: .55 }, armR: { to: [.02, 1.98], pose: "rest", aim: 176, side: -1, bend: -1, min: .55 } },
+  hug: { armL: { to: [-1.04, 1.12], pose: "cup", aim: 186, side: -1, bend: -1 }, armR: { to: [-.5, 1.86], pose: "hold", aim: 196, side: -1, bend: -1 } },
+  sitRing: { armL: { to: [-.6, .96], pose: "pinch", aim: -80, side: -1, bend: -1, len: [.95, .56] }, armR: { to: [.02, 1.98], pose: "rest", aim: 176, side: -1, bend: -1, min: .55 } },
   photo: { armL: null, armR: null },
 };
-const WEX = { hug: { lean: -.42 } };
+const WEX = { hug: { lean: -.6 } };
 export const WIFE_REST_ARMS = (pose, st) => REST_ARMS(pose, st, WREST, pose === "hug" ? WH : WF, WEX[pose]);
 export function wifeBody(pose, st) {
   if (!WREST[pose]) throw new Error(`say-wife: no pose "${pose}" (have ${WIFE_POSES.join(", ")})`);
@@ -92,8 +92,8 @@ export function wifeBody(pose, st) {
     s += cloth(F, half, M.card, M.cardD, dark([[-.3, 1.0], [-.36, 1.4], [-.32, 1.75], [-.6, 1.8], [-.6, .95]], M.cardD, .7) + cl([[-.235, .72], [-.235, 1.1], [-.21, 1.6], [-.195, 2.1], [-.22, 2.8]], .5, { a: 0, b: 0 })) + cloth(F, mr, M.card, M.cardD, dark([[.3, 1.0], [.28, 1.5], [.3, 2.8], [.6, 2.8], [.6, .95]], M.cardD, .7) + cl([[.235, .72], [.235, 1.1], [.21, 1.6], [.195, 2.1], [.22, 2.8]], .5, { a: 0, b: 0 }));
     s += btn([[-.205, 1.15], [-.185, 1.5], [-.165, 1.9]]);
   }
-  for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; if (hug || st[a.key]?.over) over += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
+  let below = ""; for (const q of ["armL", "armR"]) { const a = A[q]; if (!a) continue; below += a.below; if ((hug && q === "armR") || st[a.key]?.over) over += a.arm + a.hand.svg; else { s += a.arm; over += a.hand.svg; } }
   const hp = (key) => { const a = Object.values(A).find((q) => q?.key === key); return a ? a.grip : null; }, sl = F.T(V.S[0]), sr = F.T(V.S[1]), g = F.T(hug ? [-.36, 1.36] : [-.8, .3]);
-  return { back: "", front: s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
+  return { back: "", front: below + s, hands: over, at: { neck: F.T(V.neck), headAt: F.headAt, shoulderL: F.m > 0 ? sl : sr, shoulderR: F.m > 0 ? sr : sl, handL: hp("armL"), handR: hp("armR"), girl: { x: g[0], y: g[1], k: k * .88 } } };
 }
 export function wifeSit(pose, st, ho = {}) { const b = wifeBody(pose, st), h = wifeHead({ k: st.k, t: st.t, ...ho, x: b.at.headAt.x, y: b.at.headAt.y, roll: (ho.roll ?? 0) + b.at.headAt.roll }); return { svg: h.back + b.back + b.front + h.front + b.hands, h, b }; }

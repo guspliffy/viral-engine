@@ -29,7 +29,14 @@ const S = {
     b += A(90, 1150, "shirt", [120, 300], -1, "relax", 190) + A(290, 1150, "shirt", [230, 60], 1, "open", 190) + A(560, 1300, "shirt", [120, -150], 1, "stop", 190, {}, { far: true }) + A(760, 1130, "pyjama", [160, 130], 1, "push", 190) + A(960, 1130, "cardigan", [170, 90], 1, "cup", 190, { aim: -10 }) + A(1200, 1130, "dress", [150, 170], 1, "fist", 190) + A(1430, 1140, null, [80, 220], 1, "relax", 190);
     await sheet("say-hands", 1610, 1500, b);
   },
-  async zoom() { const { himHead } = HIM; let b = ""; [[82, "charm"], [100, "calm"], [115, "calm"], [130, "calm"], [150, "calm"], [165, "calm"]].forEach(([y, e], i) => { const h = himHead({ x: 170 + (i % 3) * 340, y: 190 + (i > 2) * 360, k: 320, yaw: y, expr: e, look: [.6, 0], t: 1 }); b += h.back + h.front; }); await sheet("zoom", 1020, 740, b, 1000); },
+  async zoom() {
+    const { himHead, himSit } = HIM, { wifeSit } = WF; let b = "";
+    const at = (x, y, w, h, i, body) => `<clipPath id="z${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#z${i})"><g transform="translate(${x} ${y})">${body}</g></g>`;
+    b += at(0, 0, 600, 600, 1, himSit("cower", { x: 240, y: 260, k: 420 }, { yaw: 72, pitch: -14, expr: "fear", look: [.6, -.8], rim: { side: 1 } }).svg);
+    b += at(600, 0, 600, 600, 2, himSit("front", { x: 330, y: 170, k: 330, ring: true }, { yaw: -20, expr: "plead" }).svg);
+    b += at(0, 600, 600, 600, 3, wifeSit("sitRing", { x: 330, y: 180, k: 300 }, { yaw: -20, expr: "asking" }).svg);
+    b += at(600, 600, 600, 600, 4, wifeSit("hug", { x: 380, y: 160, k: 230 }, { yaw: -25, expr: "relief", pitch: 8 }).svg);
+    await sheet("zoom", 1200, 1200, b, 1200); },
   async wifehead() {
     const { wifeHead, WIFE_EXPR } = WF; let b = "", H = (o) => { const h = wifeHead({ t: 1.3, ...o }), [x, y] = h.at.neckTop, k = o.k; return h.back + `<path d="M${x - .1 * k},${y - .1 * k} L${x - .11 * k},${y + .3 * k} H${x + .11 * k} L${x + .1 * k},${y - .1 * k}Z" fill="${SY.M.skin}" stroke="${SY.E.ink}" stroke-width="${.02 * k}"/>` + h.front; };
     Object.keys(WIFE_EXPR).forEach((e, i) => { b += lab(e, 20 + (i % 4) * 300, 30 + Math.floor(i / 4) * 390) + H({ x: 150 + (i % 4) * 300, y: 200 + Math.floor(i / 4) * 390, k: 260, yaw: [18, -25, 30, 0][i % 4], expr: e }); });
@@ -60,6 +67,20 @@ const S = {
     b += cell(1, wifeSit("sitRing", { x: 290, y: 280, k: 300 }, { yaw: -20, expr: "asking", look: [-.4, 0] }).svg, "sitRing") + cell(2, wifeSit("photo", { x: 330, y: 290, k: 330 }, { yaw: -18, roll: -9, expr: "laugh" }).svg, "photo") + cell(3, wifeSit("sitRing", { x: 290, y: 280, k: 300, lean: .5, armL: { to: [330, 560] } }, { yaw: 20, expr: "hurt", look: [.4, 0] }).svg, "sitRing, lean, hand by target");
     const { WIFE_EXPR } = WF; Object.keys(WIFE_EXPR).forEach((e, i) => { const x = 140 + i * 280, B = wifeBody("photo", { x, y: 940, k: 200 }), h = wifeHead({ x: B.at.headAt.x, y: B.at.headAt.y, k: 200, yaw: [18, -25, 30, 0][i % 4], expr: e, t: 1 }), id = "ex" + i; b += `<clipPath id="${id}"><rect x="${i * 280}" y="784" width="276" height="330"/></clipPath><g clip-path="url(#${id})">${h.back + B.front + h.front}</g>` + lab(e, x - 120, 1104, 26); });
     await sheet("say-wife", C * 4, 1120, b, 1200);
+  },
+  async motion() {   // 12 fps strips: lie head turn, wipe, hand to the mirror, reach back, hug
+    const { himHead, himBody, REST_ARMS } = HIM, { wifeHead, wifeBody, WIFE_REST_ARMS } = WF, N = 12, C = 230, Rr = 250; let b = "";
+    const e = (u) => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, mix = (a, c, u) => [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u];
+    const draw = (B, h) => h.back + B.back + B.front + h.front + B.hands, hd = (B, o, f = himHead) => f({ k: o.k, ...o, x: B.at.headAt.x, y: B.at.headAt.y, roll: (o.roll ?? 0) + B.at.headAt.roll });
+    const rows = [
+      ["lie", (t) => { const k = 130, u = e((t - .15) / .4), B = himBody("front", { x: 115, y: 95, k, t, lean: .3 * e((t - .3) / .4) }); return draw(B, hd(B, { k, t, yaw: 26 - 58 * u, roll: -5 * u, look: [.7 - 1.5 * e(t / .18), 0], expr: { from: "charm", to: "lie", u }, blink: Math.max(0, 1 - Math.abs(t - .25) / .09) })); }],
+      ["wipe", (t) => { const k = 130, st = { x: 130, y: 120, k, t, lean: -.6 * e(t / .3) }, r = REST_ARMS("front", st).armL, u = e((t - .1) / .3), a = Math.max(0, t - .35) * 9, p = mix(r.to, [55 + 26 * Math.sin(a), 62 + 18 * Math.cos(a) - 18], u); const B = himBody("front", { ...st, armL: { to: p, pose: "wheel", poseTo: "fist", u, aim: -28 - 50 * u } }); return draw(B, hd(B, { k, t, yaw: -28, expr: "sweat", look: [-.7, -.4] })); }],
+      ["mirror", (t) => { const k = 120, st = { x: 70, y: 120, k, t, lean: .25 * e((t - .1) / .4) }, r = REST_ARMS("drive", st).armR, u = e((t - .1) / .45), p = mix(r.to, [190, 28], u); p[0] += 12 * Math.sin(Math.PI * u); const v = e((t - .1) / .25); const B = himBody("drive", { ...st, armL: {}, armR: { to: p, pose: "wheel", poseTo: "grip", u: v, aim: -78 + 22 * u } }); return draw(B, hd(B, { k, t, yaw: 82 - 22 * u, expr: "lie", look: [.6, -.6 * u] })); }],
+      ["reach", (t) => { const k = 120, st = { x: 130, y: 90, k, t, lean: .3 * e((t - .15) / .5) }, r = REST_ARMS("front", st).armL, u = e((t - .1) / .55), p = mix(r.to, [28, 175], u); p[1] -= 40 * Math.sin(Math.PI * u); const B = himBody("front", { ...st, armL: { to: p, pose: "wheel", poseTo: "cup", u, aim: -28 + 200 * 0 - 142 * u } }); return draw(B, hd(B, { k, t, yaw: 10 - 45 * e((t - .05) / .35), roll: -6 * u, pitch: 10 * u, expr: { from: "plead", to: "love", u }, look: [-.8, .5] })); }],
+      ["hug", (t) => { const k = 78, st = { x: 140, y: 60, k, t, lean: -.9 * e(t / .5) }, r = WIFE_REST_ARMS("hug", st), u = e((t - .05) / .5); const B = wifeBody("hug", { ...st, armR: { ...r.armR, to: mix([r.armR.to[0] + 95, r.armR.to[1] + 20], r.armR.to, u) }, armL: { ...r.armL, to: mix([r.armL.to[0] + 25, r.armL.to[1] + 50], r.armL.to, u) } }), g = B.at.girl; const h = hd(B, { k, t, yaw: -25, pitch: 12 * u, sway: .8 * (e((t - .1) / .4) - e((t - .35) / .5)), expr: { from: "worried", to: "joy", u: e((t - .2) / .3) } }, wifeHead); return h.back + B.front + h.front + `<ellipse cx="${g.x}" cy="${g.y}" rx="30" ry="34" fill="#241a2c"/>` + B.hands; }],
+    ];
+    rows.forEach(([n, f], r) => { for (let i = 0; i < N; i++) { const x = i * C, y = r * Rr; b += `<clipPath id="m${r}_${i}"><rect x="${x}" y="${y}" width="${C - 4}" height="${Rr - 4}"/></clipPath><g clip-path="url(#m${r}_${i})"><rect x="${x}" y="${y}" width="${C}" height="${Rr}" fill="#5a5a80"/><g transform="translate(${x} ${y})">${f(i / 12)}</g></g>`; } b += lab(n, 8, r * Rr + 26, 24); });
+    await sheet("say-parents-motion", N * C, rows.length * Rr, b, 1200);
   },
   async him() {
     const { himHead, HIM_EXPR } = HIM; let b = "", H = (o) => { const h = himHead({ t: 1.3, ...o }), [x, y] = h.at.neckTop, k = o.k; return h.back + `<path d="M${x - .15 * k},${y - .1 * k} L${x - .17 * k},${y + .3 * k} H${x + .17 * k} L${x + .15 * k},${y - .1 * k}Z" fill="${SY.M.skin}" stroke="${SY.E.ink}" stroke-width="${.02 * k}"/>` + h.front; };
