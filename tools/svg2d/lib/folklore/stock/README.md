@@ -150,6 +150,14 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
+
+- Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).
+- Grandma `tt-gran.mjs`: kneel, rise, walk off, stand; six faces; a shadow on a paper door.
+- Scarf `tt-scarf.mjs`: a knitted scarf round one neck, round two, or handed across (`across`, u 0..1), swinging ends.
+- Half a body on its elbows `tt-half.mjs` (Teke Teke + ghost Hana): prop, crawl, front, sill, table, climb; `plant` times for the sound; claws that open one after the other (`grip`), a white hand of frost (`frostHand`), a plastic sheet (`sheet`: hang, flat, slide, drag), a rope of shoes (`shoes`).
+- Creature head `tt-teke.mjs`: any yaw, roll to 120, jaw to the collar bone, frozen grin.
+
 ## The Unquiet Grave's puppets and tools (22 Dec 2026), reusable with their own colours
 - people `../cast/ug-heads.mjs`, `ug-bodies.mjs`, `ug-hands.mjs`: Tom (about 24, blond, waistcoat) and Nell (9, plait, shawl). `tomHead / nellHead` turn over every yaw, named expressions, tears; 16 Tom poses and 9 Nell poses (lie on a grave, kiss, give a coat, gate, crawl back, supper, bed from above and from the side, lantern, kneel ...); simple hands, `cover()` lays any hand on any mouth.
 - the clay woman `../cast/rose-head.mjs`, `rose-body.mjs`, `rose-hair.mjs`, `rose-clay.mjs`: three stages from beautiful to hollow, the arched `hook`, the rising `low`; clay holes, cracks, flakes, roots, tears for anything made of clay; long hair modes hang / curtains / lie / sun / pillow / over on a real skull.
