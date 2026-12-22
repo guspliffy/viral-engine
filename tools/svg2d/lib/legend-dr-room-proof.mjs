@@ -52,5 +52,5 @@ if (what === "props" || what === "all") {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1200" width="1080" height="1200">${DR.defs()}${g}</svg>`;
   await shot(page, svg, 1080, 1200, path.join(out, "room-props.jpg"));
 }
-if (what.startsWith("one:")) { const [, v, t = "0"] = what.split(":"); const svg = frame(v, +t, JSON.parse(process.argv[4] || "{}")); fs.writeFileSync(path.join(out, `one-${v}.svg`), svg); console.log(`${v} svg ${(svg.length / 1024).toFixed(0)} KB`); await shot(page, cell(svg, 0, 0, 540, 960), 540, 960, path.join(out, `one-${v}.jpg`)); }
+if (what.startsWith("one:")) { const [, v, t = "0"] = what.split(":"); const svg = frame(v, +t, JSON.parse(process.argv[4] || "{}")); fs.writeFileSync(path.join(out, `one-${v}.svg`), svg); console.log(`${v} svg ${(svg.length / 1024).toFixed(0)} KB`); const ps = +(process.env.PS || 0.5), ow = Math.round(1080 * ps), oh = Math.round(1920 * ps); await shot(page, cell(svg, 0, 0, ow, oh), ow, oh, path.join(out, `one-${v}.jpg`), 88); }
 await b.close();

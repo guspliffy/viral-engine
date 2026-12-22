@@ -336,9 +336,9 @@ function night(x0, y0, x1, y1, o, seed) {
   for (let i = 0; i < 5; i++) { const cx = x0 + w * (0.1 + 0.2 * i + jt(seed + i, 0.05)), cy = lerp(y0, hz, 0.15 + 0.6 * hash(seed + i + 5)), L = 120 + 120 * hash(seed + i + 9); g += `<path d="M${f(cx - L / 2)},${f(cy)} Q${f(cx)},${f(cy - 14)} ${f(cx + L / 2)},${f(cy - 3)} Q${f(cx)},${f(cy + 9)} ${f(cx - L / 2)},${f(cy)}Z" fill="${M.cloud}" opacity="0.7"/>`; }
   if (o.moon) g += moon(o.moon[0], o.moon[1], o.moon[2], seed + 40);
   // far hills / snow
-  g += drift(x0 - 20, x1 + 20, hz - 20, y1 + 20, 130, 26, seed + 60, M.mtnSnow, mix(M.mtnSnow, M.snowL, 0.3), M.mtn);
+  if (!o.lite) g += drift(x0 - 20, x1 + 20, hz - 20, y1 + 20, 130, 26, seed + 60, M.mtnSnow, mix(M.mtnSnow, M.snowL, 0.3), M.mtn);
   if (o.church) g += church(...o.church, 1, seed + 70);
-  g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.26, y1 + 20, 110, 24, seed + 80, M.snowS, M.snow, M.snowD);
+  if (!o.lite) g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.26, y1 + 20, 110, 24, seed + 80, M.snowS, M.snow, M.snowD);
   g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.58, y1 + 20, 150, 30, seed + 90, M.snow, M.snowL, M.snowS);
   g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.86, y1 + 20, 190, 30, seed + 100, M.snowL, E.white, M.snow);
   return g;
@@ -374,14 +374,14 @@ function slab(V, st, t, seed) {
   for (let i = 0; i < 5; i++) { const a = x0 + F[i] * w, b = x0 + F[i + 1] * w; [y0 + 40, y1 - 40].forEach((ny, k) => { g += rivet(a + 20 + (k % 2) * 6, ny, 5, seed + 900 + i * 3 + k) + rivet(b - 20, ny + 3, 5, seed + 950 + i * 3 + k); }); }
   // the ragged gap between planks 3 and 4: cold light
   const gx = x0 + F[3] * w, gy0 = 655, gy1 = 985, ge = gapEff(st), L = [], R = [];
-  for (let j = 0; j <= 11; j++) { const u = j / 11, hw = (3 + 17 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.6)) * (0.8 + 0.5 * hash(seed + j * 3)); L.push([gx - hw + jt(seed + j * 5, 9), lerp(gy0, gy1, u) + jt(seed + j * 7, 7)]); R.push([gx + hw + jt(seed + j * 5 + 1, 9), lerp(gy0, gy1, u) + jt(seed + j * 7 + 2, 7)]); }
+  for (let j = 0; j <= 11; j++) { const u = j / 11, hw = (2.5 + 9 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.6)) * (0.75 + 0.6 * hash(seed + j * 3)); L.push([gx - hw + jt(seed + j * 5, 7), lerp(gy0, gy1, u) + jt(seed + j * 7, 7)]); R.push([gx + hw + jt(seed + j * 5 + 1, 7), lerp(gy0, gy1, u) + jt(seed + j * 7 + 2, 7)]); }
   const gd = smoothPath([...L, ...R.reverse()], true, 0);
   R.reverse();
   g += `<path d="${gd}" fill="${E.ink}" opacity="0.9"/>`;
   const inner = (k) => smoothPath([...L.map((p, i) => [lerp(p[0], gx, 1 - k), p[1]]), ...R.slice().reverse().map((p) => [lerp(p[0], gx, 1 - k), p[1]])], true, 0);
   g += `<path d="${inner(0.7)}" fill="${coldCol(ge)}"/><path d="${inner(0.3)}" fill="${mix(coldCol(ge), E.white, 0.55 + 0.3 * ge)}"/>`;
   g += inkd(gd, W1, seed + 77);
-  for (let j = 1; j < 11; j += 2) { const [lx, ly] = L[j], [rx, ry] = R[j], sd2 = seed + 300 + j; g += `<path d="M${f(lx)},${f(ly - 8)} l${f(12 + 6 * hash(sd2))},${f(8 + 3 * hash(sd2 + 1))} l${f(-12)},${f(10)}Z" fill="${M.woodL}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>` + `<path d="M${f(rx)},${f(ry - 6)} l${f(-12 - 6 * hash(sd2 + 2))},${f(9)} l${f(12)},${f(10)}Z" fill="${M.woodL}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>`; }
+  for (let j = 1; j < 11; j += 2) { const [lx, ly] = L[j], [rx, ry] = R[j], sd2 = seed + 300 + j; g += `<path d="M${f(lx)},${f(ly - 8)} l${f(8 + 5 * hash(sd2))},${f(8 + 3 * hash(sd2 + 1))} l${f(-8)},${f(10)}Z" fill="${M.wood}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>` + `<path d="M${f(rx)},${f(ry - 6)} l${f(-8 - 5 * hash(sd2 + 2))},${f(9)} l${f(8)},${f(10)}Z" fill="${M.woodD}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>`; }
   return g;
 }
 function boltParts(st, t, seed) {
@@ -417,8 +417,8 @@ function frame(V, seed) {
 }
 // ---------------------------------------------------------------- light and shade
 function shade(V, cx, cy, R, lev, seed, col = M.earthD) {
-  const A = clamp(0.42 + (1 - lev) * 0.5, 0.3, 0.92), N = 5; let s = "";
-  for (let k = 0; k < N; k++) { const r = R * (0.45 + 0.4 * k); s += `<path fill-rule="evenodd" d="M${f(V[0] - 100)},${f(V[1] - 100)} H${f(V[2] + 100)} V${f(V[3] + 100)} H${f(V[0] - 100)}Z ${blob(cx, cy, r, r * 0.92, seed + k, 16, 0.05)}" fill="${col}" style="mix-blend-mode:multiply" opacity="${f(A / N * 1.15)}"/>`; }
+  const A = clamp(0.42 + (1 - lev) * 0.5, 0.3, 0.92), N = 8; let s = "";
+  for (let k = 0; k < N; k++) { const r = R * (0.4 + 0.27 * k); s += `<path fill-rule="evenodd" d="M${f(V[0] - 100)},${f(V[1] - 100)} H${f(V[2] + 100)} V${f(V[3] + 100)} H${f(V[0] - 100)}Z ${blob(cx, cy, r, r * 0.92, seed + k, 16, 0.05)}" fill="${col}" style="mix-blend-mode:multiply" opacity="${f(A / N * 1.15)}"/>`; }
   return s;
 }
 const COLD = () => mix(M.iceL, E.moonRim, 0.5);
@@ -461,7 +461,7 @@ function world(V, t, st, o = {}) {
     back += `<rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}" fill="${E.ink}"/>`;
     if (st.door > 0.003) {
       const id = DR.uid("dw");
-      back += `<clipPath id="${id}"><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}"/></clipPath><g clip-path="url(#${id})">${night(D.x0, D.y0, D.x1, fY, { horizon: 1180, moon: [880, 560, 58], church: [700, 1190, 100, 140] }, seed + 200)}${snowfall(t, { n: 34, wind: wd, box: [D.x0, D.y0, D.x1, fY], seed: 5 })}</g>`;
+      back += `<clipPath id="${id}"><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}"/></clipPath><g clip-path="url(#${id})">${night(D.x0, D.y0, D.x1, fY, { horizon: 1180, moon: [880, 560, 58], lite: 1 }, seed + 200)}${snowfall(t, { n: 34, wind: wd, box: [D.x0, D.y0, D.x1, fY], seed: 5 })}</g>`;
     }
     back += frame(V, seed + 20);
     back += hinge(slab(V, st, t, seed + 30));
@@ -531,7 +531,7 @@ function waterView(t, st) {
   back += floor([-60, y0, 1140, 1980], y0, 33, { bw: 168, vp: 900 });
   const path = [[620, 790], [612, 880], [596, 980], [575, 1100], [545, 1210], [505, 1330], [470, 1450]], wa = 0.4 + 0.6 * st.water;
   // wet boards along the path: a dark soft band, light streaks on the board seams, a dark gap strip under the door
-  back += `<path d="${DR.taper(path, 80, 330, 40, 3)}" fill="${M.floorD}" opacity="${f(0.5 * wa)}"/><path d="${DR.taper(path, 40, 190, 30, 4)}" fill="${M.floorD}" opacity="${f(0.45 * wa)}"/>`;
+  path.forEach((p, i) => { back += `<path d="${blob(p[0], p[1] + 30, 90 + 24 * i, 70 + 30 * i, 120 + i, 12, 0.14)}" fill="${M.floorD}" opacity="${f(0.2 * wa)}"/><path d="${blob(p[0], p[1] + 30, 50 + 14 * i, 40 + 18 * i, 140 + i, 12, 0.14)}" fill="${M.floorD}" opacity="${f(0.2 * wa)}"/>`; });
   for (let k = 0; k < 6; k++) { const off = (k - 2.5) * 46, pp = path.map((p, i) => [p[0] + off * (1 + i * 0.28), p[1] + i * 3]); back += `<path d="${smoothPath(pp, false, 0.5)}" fill="none" stroke="${M.waterL}" stroke-width="${f(3 + k % 2 * 2)}" stroke-linecap="round" opacity="${f((0.3 + 0.2 * hash(k)) * wa)}"/>`; }
   back += `<path d="M-60,${f(y0)} L1140,${f(y0)}" stroke="${E.ink}" stroke-width="7"/>`;
   const ge = gapEff(st), cc = COLD(), gy = f(c.ty + c.s * DOOR.y1);
@@ -569,7 +569,7 @@ function splitView(t, st) {
   ex += `<path d="${cr}" fill="none" stroke="${E.ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/><path d="${cr}" fill="none" stroke="${M.woodL}" stroke-width="3" stroke-linecap="round" opacity="0.5" transform="translate(4,0)"/>` + knot(PX - 8, 640, 15, seed + 30) + knot(PX + 12, 1210, 13, seed + 31) + knot(PX - 4, 1780, 14, seed + 32);
   let post = `<clipPath id="${pid}"><path d="${pd}"/></clipPath><path d="${pd}" fill="${M.wood}"/><g clip-path="url(#${pid})">${ex}</g>` + inkd(pd, W1 + 1.2, seed + 20) + rivet(PX, 300, 12, seed + 40) + rivet(PX, 1500, 12, seed + 41);
   const wv = scr(c, [200, 562]);
-  let over = `<clipPath id="${gid}o"><rect x="-80" y="-80" width="${PX}" height="2100"/></clipPath><g clip-path="url(#${gid}o)">${PR.lampLight(wv.x, wv.y, 560, lev, t)}<g style="mix-blend-mode:screen">${motes(wv.x, wv.y + 40, 300, t, lev, 15)}</g></g>`;
+  let over = `<clipPath id="${gid}o"><rect x="-80" y="-80" width="${px1 + 80}" height="2100"/></clipPath><g clip-path="url(#${gid}o)">${PR.lampLight(wv.x, wv.y, 560, lev, t)}<g style="mix-blend-mode:screen">${motes(wv.x, wv.y + 40, 300, t, lev, 15)}</g></g>`;
   over += `<g style="mix-blend-mode:screen"><rect x="${px0 - 2}" y="-80" width="9" height="2100" fill="${E.rim}" opacity="${f(0.32 * Math.min(1, lev))}"/><rect x="${px1 - 8}" y="-80" width="9" height="2100" fill="${E.moonRim}" opacity="0.4"/>` + lightBlobs(950, 520, [230, 170, 125], E.moonRim, [0.05, 0.07, 0.09], 77) + `</g>`;
   const at = mergeAt("SPLIT", { post: { x: PX, w: PW, x0: px0, x1: px1 }, lamp: { x: wv.x, y: wv.y }, moon: { x: 950, y: 520, r: 95 } });
   return { back: backIn + backOut + post, backIn, backOut, post, mid: "", front, over, at };
