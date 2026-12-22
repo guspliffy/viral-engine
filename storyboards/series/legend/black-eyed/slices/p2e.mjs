@@ -13,7 +13,7 @@ const AJ = new Map();
 const actorOf = (who, dir) => { const key = who + dir; if (!AJ.has(key)) AJ.set(key, actor(who === "june" ? K.june("lamp") : K.sam("lamp"), { dir })); return AJ.get(key); };
 
 const V25a = { C: [215, 100, 126], yaw: 180, pitch: 0, F: 2100, cx: 760, cy: 960, cut: [] }, V25a1 = { ...V25a, F: 2260 };
-const V25b = { C: [190, 100, 112], yaw: 182, pitch: 0, F: 1000, cx: 560, cy: 1080, cut: [] }, V25b1 = { ...V25b, F: 1100 };
+const V25b = { C: [190, 100, 112], yaw: 182, pitch: 0, F: 1000, cx: 560, cy: 1080, cut: [] }, V25b1 = { ...V25b, F: 1100 }, V25b2 = { ...V25b, F: 1750, cx: 330 };
 const V26 = { C: [190, 150, 132], yaw: 180, pitch: 0, F: 1500, cx: 540, cy: 960, cut: [] };
 
 // one arm to a stage point (local copy of p2d's helper: the lib has no phone move for the far hand). side +-1 = which way the elbow bends; "down" = the lower elbow of the two
@@ -36,7 +36,7 @@ const hb = (p, k) => [p[0] - 0.7 * k, p[1] - 0.7 * k, p[0] + 0.7 * k, p[1] + 0.7
 function draw25(t, x) {
   x.cap(420);
   const cut = x.cut[0], B = t >= cut, tN = B ? clamp((t - cut) / (x.t1 - cut)) : clamp((t - x.t0) / (cut - x.t0));
-  const v = B ? BW.lerpView(V25b, V25b1, sm(tN)) : BW.lerpView(V25a, V25a1, sm(tN));
+  const v = B ? BW.lerpView(BW.lerpView(V25b, V25b1, sm(tN)), V25b2, sm(clamp((t - 65.2) / .5))) : BW.lerpView(V25a, V25a1, sm(tN));
   LB.mood("lamp");
   const Aj = K.put(v, "june", [85, 118], 10, 0), As = K.put(v, "sam", [94, 90], 60, 0), Ab = K.put(v, "boy", [-16, 43], 0, 8);
   const reach = x.TIM.cues.sam_reaches[0], R = 3.8, last = x.word("L19", 3);
@@ -70,7 +70,7 @@ function draw25(t, x) {
   x.face(jP.head[0], jP.head[1], at.k * 0.5);
   if (B) x.face(sP.head[0], sP.head[1], at.k * KS * 0.5);
   // the boy in the window: dead still, hand at his ear, lips shut; the smile comes late (65.85, 6 f)
-  const sm0 = clamp((t - 65.85) / (6 / 30)), mime = BE.phoneMime(99, { who: "boy", yaw: Ab.yaw, talk: 0, glint: -0.8 });
+  const sm0 = clamp((t - 65.6) / (6 / 30)), mime = BE.phoneMime(99, { who: "boy", yaw: Ab.yaw, talk: 0, glint: -0.8 });
   mime.st.face = sm0 > 0 ? "smile" : "still"; mime.st.smile = sm0;
   const dB = BE.drawBek("boy", mime.st, { ...Ab });
   x.face(dB.pts.head[0], dB.pts.head[1], Ab.k * 0.5);
