@@ -8,7 +8,7 @@ D[14] = (t, x) => { const V = cam("DOOR-FACE", t, x, { z: 1.05, at: [540, 860] }
   return SC.scene(V, t, { die: x.die, door: 98, wreath: false, over: "", cast: [ G("dg16", "stand", { st: { turn: 0.25, wipe: w, lean: 0.5 * breath(t), sh: track(t, 0.5, [48.2, 0, 14]) }, head: head(t, { yaw: (q) => track(q, 8, [48.35, -3, 12]), pitch: (q) => track(q, 12, [48.25, -6, 14, 0.08]), expr: (q) => exprs(q, "wipe", [48.2, "hope", 12]), look: (q) => track(q, [0, 0.7], [48.1, [-0.3, -0.2], 5], [48.9, [0.1, -0.1], 5]) }) })] }); };
 
 // ---------------------------------------------------------------- shot 15
-D[15] = (t, x) => { const V = cam("MIRROR", t, x, { z: 1.05, at: [520, 900], from: 50.0 }), s = MI.mirrorSpin(lin(t, x.cues.mirror_stops - 31 / 30, 34)), cor = DW.mirrorPoly(V, s.m, DW.MIRROR.w, DW.MIRROR.h), L = SH.lens(V, "MIRROR");
+D[15] = (t, x) => { const V = cam("MIRROR", t, x, { z: 1.05, at: [520, 900], from: 50.0 }), rise = 1 - SH.seg(t, x.t0, 15), s0 = MI.mirrorSpin(1), s = { ...s0, glare: 0.3 + 0.6 * rise, m: { ...s0.m, at: [s0.m.at[0], s0.m.at[1], s0.m.at[2] - 26 * rise], tilt: (s0.m.tilt || 0) + 5 * rise } }, cor = DW.mirrorPoly(V, s.m, DW.MIRROR.w, DW.MIRROR.h), L = SH.lens(V, "MIRROR");
   return SC.scene(V, t, { die: x.die, door: 80, snowIn: 0.2, wreath: false, mirror: { m: s.m, ...MI.GLASS15, zoom: 0.5, pan: [-8, 110], glare: s.glare, dz: -30 }, cast: [
     ...SH.familyPair(t, { pin: { klara: L(850, 2380, 290), mama: L(1070, 2400, 268) } }),
     { spot: "dg15", z: 95, draw: (p) => SC.girl({ ...p, ...L(150, 2440, 315) }, "back", { double: 1, st: { lean: track(t, 0, [50.3, 1.5, 20], [52.2, -1, 10]) } }) },

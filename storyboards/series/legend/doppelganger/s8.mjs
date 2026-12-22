@@ -21,7 +21,7 @@ const a18 = (t, x) => { const V = cam("SHIELD", t, x, { z: 1.05, at: [600, 900],
     Pa(at("papa", 72 - 28 * st, 356, 180), "holdMirror", { st: { corners: cor, step: lin(t, 60.2, 14) }, head: head(t, { expr: (q) => exprs(q, "urgent", [61.2, "stern", 8]), look: (q) => track(q, [-0.7, 0.4], [61.25, [0.8, 0.2], 4], [61.8, [-0.7, 0.4], 4]), yaw: (q) => track(q, -14, [61.3, 24, 9], [61.85, -10, 9]), talk: (q) => x.talk("L17", q) }) }),
     G(at("dg", -46, 330, 6, -8), "back", { st: { lean: track(t, 1.5, [60.25, -3, 9, 0.1]), sway: track(t, 0, [60.25, 2, 12], [60.8, 0, 14]) } })] }); };
 const b18 = (t, x) => { const h = x.cues.hands_close, V = cam(punch("HANDS", 1.0, [540, 960]), t, x, { z: 1.05, at: [540, 960], from: 62.2 });
-  return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [], over: () => holdHands({ p: [520, 1000 + 6 * breath(t, 2.8)], k: 780, t, open: 1 - lin(t, h - 0.6, 22), squeeze: track(t, 0, [h + 0.1, 1, 6], [63.6, 0.6, 12]), mama: { colours: SH.mamaCol() }, girl: { colours: SH.klaraCol() } }).svg }); };
+  return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [], over: () => holdHands({ p: [520, 1000 + 6 * breath(t, 2.8)], k: 780, t, open: 1 - lin(t, h - 0.6, 22), squeeze: track(t, 0, [h + 0.1, 1, 6], [63.6, 0.6, 12]), mama: { colours: SH.mamaCol(), size: 0.88 }, girl: { colours: SH.klaraCol() } }).svg }); };
 D[18] = (t, x) => t < 62.2 ? a18(t, x) : b18(t, x);
 
 // ---------------------------------------------------------------- shot 19
@@ -30,7 +30,7 @@ const b19 = (t, x) => { const V = cam(punch("DOOR-FACE", 0.92, [540, 800], [540,
   return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [ G("dg16", "bustFront", (p) => ({ st: { y: p.y - 3.4 * p.k, ownPalm: 0.55 + 0.45 * lin(t, 66.0, 12) }, head: head(t, { yaw: (q) => track(q, 12, [e + 0.12, -8, 12]), pitch: (q) => track(q, 14, [e + 0.12, 2, 12]), look: (q) => track(q, [0.45, 0.9], [e, [-0.75, 0.35], 4]), expr: (q) => exprs(q, "stunned", [e + 0.1, "cold", 14]) }) }))] }); };
 const freeHand = (z) => { const v = SH.view("FREE-HAND"), q = DW.place(v, at("klara", 82, 330, 180)); return punch(v, z, [q.x - 0.56 * q.k, q.y - 1.85 * q.k], [500, 1010]); };
 const c19 = (t, x) => { const V = cam(freeHand(1.9), t, x, { z: 1.06, at: [540, 960], from: 67.35 }), kl = at("klara", 82, 330, 180), ma = at("mama", 84, 366, 180);
-  return SC.scene(V, t, { die: x.die, wreath: false, cast: [ ...SH.letGoPair(V, t, { at: { mama: ma, klara: kl }, klara: { st: { sway: 0.8 * breath(t, 2.6) } } }) ] }); };
+  return SC.scene(V, t, { die: x.die, wreath: false, cast: [ ...SH.letGoPair(V, t, { at: { mama: ma, klara: kl }, klara: { st: { sway: 0.8 * breath(t, 2.6), up: 0.13 * lin(t, 67.75, 14) } } }) ] }); };
 D[19] = (t, x) => t < 66 ? a19(t, x) : t < 67.35 ? b19(t, x) : c19(t, x);
 
 export const shots = [{ shot: 17, draw: D[17] }, { shot: 18, draw: D[18] }, { shot: 19, draw: D[19] }];
