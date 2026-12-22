@@ -39,7 +39,7 @@
 // MARKS    SC.shadow(x, y, w px, op) contact shadow with a short tail to the lower right (sun upper left)      SC.sunlit(svg, { x0, y0, x1, y1, faces: [[x, y, r]], t, k, sunStop, op }) -> svg + light spots + rim, clipped to what is drawn, never on a face
 // EXAMPLES legend-tunda-scene-proof.mjs FRAMES: shots 1, 2, 5, 13, 20, 23, 28, 34 written with this file: copy from there.
 // KNOWN    A hand of hers that lies on somebody who stands BEFORE her (LETGO, his shoulder): people: [{ ...her, svg: her.under }, kids, her.hands], arm 0 with grip + elbow (example 20).  TABLE: list her LAST; kids' hands then lie under her arms; the shrimp's place is left of cup 0 (example 34).
-//          ROOTS: a stamping star is at P.at.stars[4] (left, near) and [5] (right, near): MG.splash there. The frame is 717 KB: set: { hide: ["puddles"] }.  HUG: feet are drawn dry: cover them with water below built.at.waterlineY.
+//          ROOTS: a stamping star is at P.at.stars[4] (left, near) and [5] (right, near): MG.splash there. With set: { hide: ["thicket"] } for the WHOLE shot the frame is 667 KB (717 without) and she reads clearer.  HUG: feet are drawn dry: cover them with water below built.at.waterlineY.
 //          A person's shadow and spots follow cam. Never wrap a P in cam.g again.  Nilo in CLOSE / HANDS stands with tall 4.0 (built in).  Her kneel head is a fixed drawing: turn / nod / tilt it, do not move it.
 import * as TL from "./legend-tunda-look.mjs";
 import * as TW from "./legend-tunda-world.mjs";
