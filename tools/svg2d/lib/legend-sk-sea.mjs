@@ -228,7 +228,7 @@ export function draw(view, t = 0, o = {}) { const s = sea(view, t, o); return s.
 // ---------------------------------------------------------------- 21a: two dark bodies push in through the broken door
 export function doorSeals(u = 0, t = 0, o = {}) {
   if (u <= 0) return { back: "", front: "", at: { heads: [] } };
-  const D = SP.VIEWS.ROOM.door, k = o.k ?? 200, at = { heads: [] }, wide = sm((u - 0.3) / 0.5) * 260, fy = SP.VIEWS.ROOM.floorY; let s = "", f = "";
+  const D = SP.VIEWS.ROOM.door, k = o.k ?? 200, at = { heads: [] }, wide = sm((u - 0.18) / 0.4) * 340, fy = SP.VIEWS.ROOM.floorY; let s = "", f = "";
   const one = (x0, y0, x1, y1, g, seed, yaw, lead, sg) => {
     const e = clamp((u - lead) / (1 - lead)), q = sm(Math.min(1, e * 1.25)), hv = Math.abs(Math.sin(e * 7)) * 20 * (1 - e * 0.5), x = lerp(x0, x1, q), y = lerp(y0, y1, q) - hv, kk = k * lerp(0.78, g, q), c = mix(M.deep, M.sealD, 0.4), K = (v) => v * kk, by = lerp(fy + 6, fy + 118, q) + (g > 1 ? 66 * q : 0);
     const lf = hv * 0.9, tw = o.back ?? (sg < 0 ? 0.5 : -0.12), bd = curve([[x - K(0.36), y + K(0.2)], [x - K(0.52), y + K(0.36)], [x - K(0.76), y + K(0.5)], [x - K(0.78), y + K(0.86)], [x - K(0.6), by - K(0.02)], [x, by + K(0.07)], [x + K(0.6), by - K(0.02)], [x + K(0.78), y + K(0.86)], [x + K(0.76), y + K(0.5)], [x + K(0.52), y + K(0.36)], [x + K(0.36), y + K(0.2)]], true, 0.5);
@@ -244,5 +244,5 @@ export function doorSeals(u = 0, t = 0, o = {}) {
     return humpS + P(bd, c, 1, ` stroke="${M.ink}" stroke-width="7"`) + arm(-sg) + arm(sg) + P([-1, 1].map((w) => brush([[x + w * K(0.4), y + K(0.3)], [x + w * K(0.56), y + K(0.38)], [x + w * K(0.7), y + K(0.42)]], K(0.045), 0.1, 0.1)).join(""), M.wet, 0.8) + h.front;
   };
   s += one(772, 1120, 838, 1104, 0.95, 8, -22, 0.12, 1); s += one(690, 1210, 610, 1262, 1.12, 5, -8, 0, -1);
-  const id = `M${D.x0 - wide} ${D.y0}H${D.x1 + wide}V${fy + 10}H1140V1960H-60V${fy + 10}H${D.x0 - wide}Z`; return { back: clipG(id, s), front: f, at };
+  const id = `M${D.x0 - wide} ${D.y0}H${D.x1 + wide}V1960H${D.x0 - wide}Z`; return { back: clipG(id, s), front: f, at };
 }

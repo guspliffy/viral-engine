@@ -78,7 +78,7 @@ function skull(v, o) {
 export function ripples(x, y, rx, t = 0, seed = 1, o = {}) {
   const cnt = o.n ?? 3, sq = o.sq ?? 0.2, T = { b1: "", b2: "", f1: "", f2: "" }, w0 = o.w ?? Math.max(1.6, rx * 0.045);
   for (let i = 0; i < cnt; i++) {
-    const c = t / (o.life ?? 3.6) + i / cnt + hash(seed * 3.1), u = c - Math.floor(c), sd = seed * 7 + i * 13 + Math.floor(c) * 31, R = rx * lerp(1.02, o.reach ?? 1.75, u), e = Math.sin(Math.PI * Math.pow(u, 0.8)), w = w0 * (0.35 + e);
+    const c = t / (o.life ?? 3.6) + i / cnt + hash(seed * 3.1), u = c - Math.floor(c), sd = seed * 7 + i * 13 + Math.floor(c) * 31, R = rx * lerp(1.02, o.reach ?? 1.75, u), e = Math.sin(Math.PI * Math.pow(u, 0.8)), w = w0 * 1.3 * e;
     for (const [a0, a1, k] of [[192, 268, "b"], [282, 350, "b"], [8, 84, "f"], [94, 172, "f"]]) {
       const j0 = a0 + jit(sd + a0, 12), j1 = a1 + jit(sd + a1, 14), pts = Array.from({ length: 4 }, (_, q) => { const a = lerp(j0, j1, q / 3) * RAD, rr = R * (1 + 0.012 * Math.sin(a * 9 + t * 2 + sd)); return [x + Math.cos(a) * rr, y + Math.sin(a) * rr * sq]; });
       T[k + (hash(sd + a0 * 3) < 0.4 ? 2 : 1)] += brush(pts, w * (0.7 + 0.6 * hash(sd + a1)), 0.05, 0.05, 0.3 + 0.4 * hash(sd + a0));
