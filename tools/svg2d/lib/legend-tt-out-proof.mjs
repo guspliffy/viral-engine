@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import * as TT from "./legend-tt-look.mjs";
 import * as TP from "./legend-tt-plan.mjs";
+import * as OUT from "./legend-tt-out.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = fileURLToPath(new URL("../../../storyboards/series/legend/teke-teke/design/ref/", import.meta.url));
 export const root = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -48,6 +49,12 @@ export function grey(view) {
   let g = ""; for (let i = 1; i < 6; i++) g += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>`;
   return root(s + stand(view) + fr + `<rect x="90" y="${V.capY - 100}" width="900" height="200" fill="none" stroke="#ffe04a" stroke-width="5" stroke-dasharray="18 12"/>` + g);
 }
+const MOOD = (v) => (["OUT", "CUT", "HUG", "RUN"].includes(v) ? "morning" : "night");
+export function frame(view, t = 0.6, o = {}) {
+  TT.resetIds(); TT.mood(MOOD(view));
+  const S = view === "TRAIN" ? OUT.train(t, o) : MOOD(view) === "night" ? OUT.station(view, t, o) : OUT.school(view, t, o), ppl = o.ovals === false ? "" : stand(view);
+  return root(TT.defs() + S.back + (S.mid ?? "") + ppl + (S.front ?? "") + (S.light ?? "") + TT.grade() + TT.vignette() + TT.grain(7));
+}
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 export async function sheet(tiles, file, { cols = 4, tw = 290, crop = null } = {}) {
@@ -70,4 +77,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = opt("out", "/mnt/project-files/videos/folklore-legend/teke-teke/sheets"), tag = opt("tag", ""); mkdirSync(out, { recursive: true });
   const [cmd, v, t] = a, file = (n) => `${out}/${n}${tag ? "-" + tag : ""}.jpg`;
   if (cmd === "grey") await sheet(["LOW", "OUT", "CUT", "RUN"].map((x) => ({ label: x, svg: grey(x) })), file("tt-out-grey"));
+  if (cmd === "station") await sheet(OUT.STATION_VIEWS.map((x) => ({ label: x, svg: frame(x) })).concat([{ label: "LOW, set alone, gust", svg: frame("LOW", 2.4, { ovals: false, wind: (q) => (q > 1.5 ? 0.8 : 0) }) }]), file("tt-station"));
+  if (cmd === "one") await sheet(v.split(",").map((x) => ({ label: x, svg: frame(x, +(t ?? 0.6), { ovals: !a.includes("bare") }) })), file("one-" + v.replace(/,/g, "-")), { cols: v.split(",").length, tw: +opt("tw", 560) });
 }
