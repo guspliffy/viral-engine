@@ -121,3 +121,10 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - hands `../cast/kun-hands.mjs`: thumb + four fingers, named poses, `handAt` lands the fingertip on a point. Too detailed for Jonny (22 Dec 2026): NOT for new films. Keep the poses and contact points, draw the hand simple (one silhouette, clear thumb, 3-4 short rounded fingers, no nails, no knuckle lines).
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
+
+### Dullahan soft puppets (22 Dec 2026): close-up people with SIMPLE hands
+Drawn new the same way, hands as Jonny wants them (one shape, thumb, short round fingers). Every file has a USAGE header. Colours come from `legend-dul-look.mjs`.
+- heads `../cast/dul-heads.mjs`: girl 10-12 (red braid), boy 6, grandmother (white braid); hands + arms `../cast/dul-hands.mjs` (`hand`, `handAt` lands the grip on a point, `arm`, `candle`, `cup`): start new films from these hands.
+- bodies `../cast/dul-bodies.mjs`: `person(who, pose, st, head)` at fixed angles, pairs with contact solved: `earPair` (whisper), `pushPair` (into a chair), `underPair` (crouched), `clingPair`, `hugPair`.
+- creature `../cast/dullahan.mjs`: rider without a head, his head on its hair rope (swings, looks, talks, laid on a chest), very long arm; black horse `../cast/dullahan-horse.mjs` (stand, gather, gallop).
+- `../stillness.mjs`: rain, fire and a pendulum that stop dead in the air and start again. Proofs: cast/dullahan-proof.mjs, dul-heads-proof.mjs, dul-bodies-proof.mjs.
