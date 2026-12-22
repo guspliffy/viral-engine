@@ -319,9 +319,10 @@ function thresh(t, o) {
   const X = context("THRESH", t, o), { pd } = X, S = H0(-12), D = WP.DOOR, W = 7; let s = `<rect width="1080" height="1920" fill="${M.snow}"/>`;
   const wave = (y, a, sd) => pd([...Array.from({ length: 15 }, (_, i) => S(-160 + i * 36, y + j(sd + i, a))), S(360, y + 60), S(-160, y + 60)]);
   s += fill(wave(-420, 14, 3), M.snowL, 0.7) + fill(wave(-300, 10, 6), M.snowD, 0.35) + fill(wave(-286, 10, 7), M.snowL, 0.55) + fill(wave(-30, 6, 9), M.snowD, 0.4);
-  // the print: one long sole, 190 x 84 cm, a plain soft shape
-  const rd = (m, dx, dy) => { const A = [[0, -96], [27, -92], [43, -68], [42, -34], [31, 0], [29, 34], [34, 66], [24, 91], [0, 98], [-23, 90], [-32, 62], [-28, 30], [-35, -4], [-43, -40], [-39, -72], [-23, -91]].map(([a, b]) => X.cam.project(S(96 + (dx ?? 0) + a * m + b * 0.12, -146 + (dy ?? 0) + b * m))); return WL.smoothPath(A.map((q) => [r1(q.x), r1(q.y)]), true, 0.5); };
-  s += fill(rd(1.13), M.snowL) + fill(rd(1), M.print) + clip(rd(1), fill(rd(1, 9, 9), M.printD)+ fill(rd(0.9, 11, 14), M.print)) + ink(rd(1), W, 4) + line(rd(1.13), M.snowD, 4, 0.8);
+  // the print: a giant boot, 190 x 84 cm: a broad sole and a separate heel block in one trodden hollow
+  const SOLE = [[2, -98], [28, -92], [43, -68], [43, -36], [33, -4], [26, 26], [0, 30], [-25, 26], [-31, -4], [-41, -38], [-39, -72], [-22, -93]], HEEL = [[0, 44], [26, 45], [33, 64], [27, 90], [0, 99], [-26, 90], [-32, 64], [-25, 45]], HOLE = [[2, -98], [28, -92], [43, -68], [43, -36], [33, -4], [30, 34], [34, 64], [27, 90], [0, 99], [-26, 90], [-33, 64], [-29, 34], [-31, -4], [-41, -38], [-39, -72], [-22, -93]];
+  const rd = (Q, m, dx = 0, dy = 0) => WL.smoothPath(Q.map(([a, b]) => X.cam.project(S(96 + dx + a * m, -146 + dy + b * m))).map((q) => [r1(q.x), r1(q.y)]), true, 0.5), deep = (Q) => fill(rd(Q, 1), M.printD) + clip(rd(Q, 1), fill(rd(Q, 0.96, 6, 9), mix(M.printD, WL.INK, 0.25))) + ink(rd(Q, 1), W, 4);
+  s += fill(rd(HOLE, 1.16), M.snowL) + line(rd(HOLE, 1.16), M.snowD, 4, 0.8) + fill(rd(HOLE, 1.04), M.print) + deep(SOLE) + deep(HEEL);
   let lump = ""; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, q = X.cam.project(S(96 + Math.cos(a) * (52 + 10 * hash(i)), -146 + Math.sin(a) * (110 + 12 * hash(i + 9)))), r = q.s * (1.6 + 2.6 * hash(i + 4)); lump += blob(q.x, q.y, r, r * 0.8, i, 7); } s += fill(lump, M.snowL) + line(lump, M.snowD, 3, 0.7);
   if (o.pot === "out") { const q = X.cam.project([80, -32, -12]); s += WX.pot({ x: q.x, y: q.y, k: q.s, tilt: 0.66, clean: true, full: 0, in: null, shadow: true, t }).svg; }
   // the sill, the floor inside, the jambs

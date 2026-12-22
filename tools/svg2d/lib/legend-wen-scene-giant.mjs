@@ -108,7 +108,7 @@ function s25(t, x) {
   const g = rng(t, lo + 0.02, lo + 0.85), roll = 1 - (1 - g) ** 1.7;
   const R = handShot(t, x, {
     z: B2 ? 1.35 : 1, c: B2 ? [500, 1150] : [540, 1000], wu: lerp(0.3, 0.75, hit),
-    face: { expr: { from: "mouthOpen", to: "waiting", u: 0.55 * ss(t, x.t0 + 0.3, x.t0 + 1.1) }, open: keys(t, [[x.t0, 0.85], [x.t0 + 0.3, 0.8], [x.t0 + 1.2, 0.3], [lo + 0.3, 0.3], [lo + 0.8, 0.62]]), look: [-0.8, keys(t, [[lo, 0.45], [lo + 0.3, 0.75]])], blink: Math.max(ss(t, dadW, dadW + 0.16) * (1 - ss(t, dadW + 0.26, dadW + 0.5)), 0.28 * hit), pitch: 8 + 3 * ss(t, dadW, dadW + 0.6), roll: -18 - 2 * ss(t, dadW + 0.1, dadW + 0.7) + ring(t, lo + 0.45, 0.8, 0.9, 2) },
+    face: { expr: { from: "mouthOpen", to: "waiting", u: 0.55 * ss(t, x.t0 + 0.3, x.t0 + 1.1) }, open: keys(t, [[x.t0, 0.7], [x.t0 + 0.55, 0.1], [lo + 0.3, 0.1], [lo + 0.8, 0.62]]), look: [-0.8, keys(t, [[lo, 0.45], [lo + 0.3, 0.75]])], blink: Math.max(ss(t, dadW, dadW + 0.16) * (1 - ss(t, dadW + 0.26, dadW + 0.5)), 0.28 * hit), pitch: 8 + 3 * ss(t, dadW, dadW + 0.6), roll: -18 - 2 * ss(t, dadW + 0.1, dadW + 0.7) + ring(t, lo + 0.45, 0.8, 0.9, 2) },
     glow: 0.18 + 0.72 * hit, josie: { near: B2 ? (g, k) => ({ grip: hold(g, k), pose: "onLid", top: true, ang: lerp(20, 128, out) - 26 * gone }) : undefined, lean: 4 * ss(t, now - 0.1, now + 0.25) + 2 * drift(t, 3) }, jh: { expr: { from: "tender", to: "brave", u: ss(t, now - 0.3, now) }, look: [0.8, -0.7], talk: x.talk(L, t), dyaw: 0, pitch: -8 - 4 * ss(t, now - 0.1, now + 0.2) },
     lid: (b, k) => out > 0 && B2 ? { x: hold(gq, k)[0], y: hold(gq, k)[1], ang: -62 * out } : { x: b.at.lid.x, y: b.at.lid.y },
     steam: ([px, py], h, P, z) => { const m = h.mouth, e = h.eyeL, out = [-0.27 * 1180 * z, 0]; return lid < 0.02 ? "" : {
@@ -160,8 +160,7 @@ function s27(t, x) {
   const S = WO.snowField({ t, hor: 640, second: false }), f = S.at.hollow, veil = 1 - ss(t, x.f0 + 0.5, x.f1);
   const d = dad("hug", { x: 668, y: 1395, k: 78, g: 0, t, u: 0, light: -1 }, { expr: "dazed", look: [0, 1], pitch: 26, roll: 18 }), id = WL.uid("fg");
   const rk = ring(t, 89.55, 1, 1.35, 2.6), I = WX.iceHeart({ x: 470, y: 1630, k: 31, t, light: -1, rock: rk, steam: 0.75 });
-  const Pt = WX.pot({ x: 1225, y: 1700, k: 27, ang: -62, clean: true, light: -1 }).svg;
-  const fg = Pt + WO.drift([[-40, 1560], [140, 1585], [330, 1612], [520, 1622], [700, 1600], [880, 1560], [1120, 1540]], 1990, 5, -1, { k: 0.9 }) + `<ellipse cx="476" cy="1640" rx="196" ry="30" fill="${M.printD}" opacity=".75"/>` ;
+  const fg = WO.drift([[-40, 1560], [140, 1585], [330, 1612], [520, 1622], [700, 1600], [880, 1560], [1120, 1540]], 1990, 5, -1, { k: 0.9 }) + `<ellipse cx="476" cy="1640" rx="196" ry="30" fill="${M.printD}" opacity=".75"/>` ;
   return cam(S.back + d.main + S.front + WO.avalanche({ u: av, t }) + fg + I.svg, 1 + 0.045 * ease(u), 480, 1500) + WO.powder(t, 0.45 + 0.55 * veil, { seed: 5, n: 90, v: 1.1 });
 }
 
@@ -177,7 +176,7 @@ function s28(t, x) {
   const w0 = c.wick, S = WO.snowField({ t, hor: 760, second: false }), P = { x: 170, y: 2262, k: 430 }, b0 = B.dadBody("hug", { ...P, u: 1, t }), m = b0.at.mouth, up = ss(t, w0 - 0.42, w0 + 0.02), off = ss(t, w0 + 0.05, w0 + 0.6), g = [m[0] + 60 + 40 * off, m[1] + lerp(230, 48, up) + 70 * off];
   const d = dad("hug", { ...P, light: 1, t, u: 1, near: { pose: "hold", grip: g, ang: -70, l: [0.8, 0.76] } }, { expr: { from: "human", to: "dazed", u: ss(t, w0, w0 + 0.4) }, look: [0.6, lerp(-0.1, 0.55, ss(t, w0 + 0.05, w0 + 0.35))], blink: dadBlink(t, 4) * (1 - ss(t, w0 - 0.4, w0 - 0.25) * (1 - ss(t, w0 + 0.9, w0 + 1.05))), dpitch: 5 * off }), n = d.b.at.neck;
   const j = kid("josie", "hugged", { x: P.x + 548, y: P.y + 55, k: 341, sleeve: 1, t, flip: true, near: { grip: [n[0] - 108, n[1] + 150] }, far: { hide: true } }, { expr: "relieved" });
-  const wick = WX.wick({ x: lerp(m[0] + 8, g[0] + 6, ss(t, w0 - 0.02, w0 + 0.1)), y: lerp(m[1] + 4, g[1] - 18, ss(t, w0 - 0.02, w0 + 0.1)), k: 16, ang: lerp(-20, -75, off) }).svg;
+  const wick = WX.wick({ x: lerp(m[0] + 8, g[0] + 6, ss(t, w0 - 0.02, w0 + 0.1)), y: lerp(m[1] + 4, g[1] - 18, ss(t, w0 - 0.02, w0 + 0.1)), k: 44, ang: lerp(-20, -75, off) }).svg;
   return cam(S.back + d.body + d.under + j.svg + d.head + d.over + wick, 1 + 0.04 * u, 430, 900) + WO.powder(t, 0.3, { seed: 14, n: 40, v: 0.6 });
 }
 
