@@ -48,7 +48,7 @@ nail in the nape, the girl's fingers on it, KUNTILANAK carved into the comb; not
 
 That is about 5.4 % of the week ($14 per 1 %): over the 4 % cap and the 2-3 % aim. Jersey Devil ~$107, Jorogumo $151.66.
 Why check ran over: it also holds the design fixes and the wiring of the shots into the film.
-Time: lock 22:14 -> delivery ~04:25 Berlin, with two waits inside it (usage limit 23:19-00:40, Codex limit until 01:48) and ~45 min for the second final render.
+Time: lock 22:14 -> delivery ~03:20 Berlin, with two waits inside it (usage limit 23:19-00:40, Codex limit until 01:48) and ~45 min for the second final render.
 
 ## Gates
 - Two final renders: the draft had a black line of 18 px on top and a serif caption font (the farm lacks Inter; found by the

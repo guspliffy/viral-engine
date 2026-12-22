@@ -1,7 +1,7 @@
 # HANDOFF: legend-kuntilanak (Kuntilanak, "the nail"; Indonesia, Malaysia; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: DELIVERED 22 Dec 2026 ~04:25 Berlin (`DELIVERY.md`). The clip PR waits for Jonny's "merge it".**
+**STATUS: DELIVERED 22 Dec 2026 ~03:20 Berlin (`DELIVERY.md`). The clip PR waits for Jonny's "merge it".**
 
 ## Where
 - Thread: T1 story + look ("Write the next folklore story"), 21 Dec 2026. Branch: none for the build; start `kuntilanak-video` from the latest `origin/main`. `voices/kuntilanak` is a throwaway voice branch, never merge it.
