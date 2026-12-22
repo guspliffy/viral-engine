@@ -107,6 +107,8 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - `lie.mjs` (usage header in the file): `lieSide(A, t, o)` = girl asleep on her side on a rock by the pool (lids fakeSleep / slit with a 4 f pulse list, foot in the water, slide 0.3 hh, sink to the knees with a water-cut hint, wake = sits up, shout, wrist to `grabAt`; returns the ankle points); `futonLie(A, t, o)` = on the back, head on `o.pillow`, quilt drawn (eyes shut / open / look, sitUp in 14 f with the quilt sliding to the lap, wallSit with an axe across the knees, doze = head drops onto the axe over 1 s; man, child, elder; views side, above34, feet, above); `dragFeetFirst(A, t, o)` = prone, arms forward, clawing 8 f a hand, pulled feet first at `o.speed`, `reverse` = pulled back by the arms (returns ankle points + a clip hint for the dark corner). Draw with `drawLie` / `drawFuton` / `drawDrag`. Lying is `at.rot` (roll about the pelvis); contacts are computed (pelvis on the mat, head on the pillow, hand on the floor). Proof `proof/lie.mjs` (`LIE_SHEET=1` writes `lie-moves*.jpg`), triage `proof/lie.limb-warns.txt`.
 - Limits: wallSit / axe / doze only in side and above34 (feet and above views: shut / open / look / out / sitUp); prone legs are straight (kit knees bend forward only); the girl presets in the proof are stand-ins (use `girl-redskirt` / `girl-palenight`); the caller picks the sink / slide x (edge minus 1.3 to 1.6 k); no hair / hem lag in the drag.
 - embrace X5 (11 Dec 2026): arms rebuilt flat with fixed elbow sides; 10 f wrap behind his neck; yaw 180/155 show only his hanging upper arms, she stands 0.8 hh out with her face 33 deg to camera; child hair `bobFull`; soft sleeves on redskirt/palenight/woodcutter. Yaw 90 is not fixed (unused).
+- presets `boy-fisher`, `papa-fisher` (The Lusca, 22 Dec 2026; black curls, dark skin, teal shirt, rolled trousers, belt knife): ALWAYS through `drawLayered` (drawFisher in layers.mjs); options `{ look: "fisher" | "stock", farArm: "back" | "front" }`.
+- `boat-moves.mjs`: leanOver, rowSeat, stiffSit, clawSand + drawClaw + digs, lyingPair, thrownPair, pullArm, giveArm, kneelTo, ripRope, fists, armOver (usage in its header).
 
 ### Black-Eyed siblings (K1, 21 Dec 2026): June (11) and Sam (6), both proven plain and with `fine`
 - Presets `girl-june` (5.2 heads) and `boy-sam` (4.6 heads): `preset("girl-june", { owner, fine: { light: {...} } })`, draw with `drawLayered`. Child slots appended: hair `sideBraid` / `tousled`, face `freckled` / `cheeks`, garment `zigzagJumper` / `dinoSuit`, palette `june` / `sam` (all colours in child.mjs `palettes`; keys zzRed, zzCream, cuff, dino, tie, tearBrow). Header of the block at the end of child.mjs.
@@ -128,3 +130,22 @@ Every file has its full usage in its header. Colours come from `legend-say-look.
 - man ~38 `../cast/say-him.mjs`, woman ~35 `../cast/say-wife.mjs` (same head engine: every yaw 0-180, 8-12 expressions that blend, talk, tears, sweat), girl 8 `../cast/say-girl.mjs` (bunches swing after the head, blanket), rag doll `../cast/say-doll.mjs`.
 - creature `../cast/sayona.mjs` (lovely face to skull with `true` 0..1, five long teeth from ONE counter, moth lace veil, jaw), reflections `../cast/sayona-glass.mjs` (mirror, side window, fog, coffee pot).
 - ready framings: `legend-say-scene-a.mjs` `front(st)` (three heads in a car seen through the windscreen), `backSeat(st)` (from behind), `over(st)`.
+## Doppelgänger family (22 Dec 2026): soft puppets, pick by name
+Four people typed off one key image (rounder heads, big plain eyes, plaits). They do NOT mix with the stock bodies in
+one video (other proportions and line). Use them for a warm, childlike family story; everything else = the stock cast.
+| part | file | pick |
+|---|---|---|
+| girl, about 10 | `cast/dg-girl.mjs` `girlBody(pose, st)` + `dg-heads.mjs` `girlHead` | poses: `POSES` (stand, paneSit, run, tug, plead, handUp, cold, peek, back, hideIn, knockBack, palmProfile ...); other child: `colours: { ...girlCol(0), dress, dressS, hair, hairS, bow }`; `double: 1` = the pale twin without a light in the eyes |
+| Mama, Papa | `cast/dg-parents.mjs` `mamaBody` / `papaBody` | poses in its USAGE header; `colours` as above; contact: `holdHands({ open, squeeze, away })`, `handOnShoulder`, `hug28` |
+| shawl, hands | `cast/dg-shawl.mjs`, `cast/dg-hands.mjs` | `limb({ from, to, bend, hand: { pose } })` = one arm with sleeve and hand for any soft puppet |
+| whole scene | `legend-dg-scene.mjs` `SC.scene(view, t, { cast, door, wreath, mirror ... })` | every layer in order, the mirror shows the SAME scene (no second drawing) |
+| mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
+| house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
+
+### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
+- people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
+- parents `../cast/re-parents.mjs`: motherBody / fatherBody, a couple of about 50, `parent(who, pose, st)` = body + head in one call.
+- paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
+- close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
+- props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
