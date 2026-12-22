@@ -1,7 +1,7 @@
 # HANDOFF: legend-black-eyed (The Black-Eyed Children; USA; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: DELIVERED 22 Dec 2026 ~04:30 Berlin (DELIVERY.md). The clip PR waits for "merge it". Locked 21 Dec 22:27.**
+**STATUS: DELIVERED 22 Dec 2026 ~04:30 Berlin (DELIVERY.md). Merge ordered by Jonny 22 Dec 08:47 Berlin (#529). Locked 21 Dec 22:27.**
 
 ## Where
 - Thread: T1 story + look ("Write the Black-Eyed Children story"), 21 Dec 2026. Branch: none for the build; start `black-eyed-video` from the latest `origin/main`. `voices/black-eyed` is a throwaway voice branch, never merge it.

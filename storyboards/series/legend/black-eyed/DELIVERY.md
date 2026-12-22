@@ -61,3 +61,5 @@ After Jonny's note on the Doppelganger ("old potatobrawl sounds"): six old game 
 put-down-glass, latch-click, kenney/metal-latch, hero-hit) plus the shared door knock. All are replaced with folklore recordings. Five sounds
 played only their quiet lead-in and were hardly heard (scream hit, first bolt, receiver, door creak, slats): they now start at their attack.
 Mix -15.0 LUFS, -1.6 dBTP, weakest voice L26 6.2 dB over the rest.
+
+Rendering this board again on main after #531 draws June's and Sam's hands without finger lines; `fine: { hands: "lines" }` gives the delivered picture.
