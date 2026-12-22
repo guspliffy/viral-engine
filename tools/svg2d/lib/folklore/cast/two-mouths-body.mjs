@@ -7,9 +7,9 @@
 //   kneel      lap bottom, centre         key-I1: side, faces left, hands in the lap                         mouth view "side"
 //   hearth     lap bottom, centre         key-I2: near 3/4 side, faces left, hands in the lap                handL: [x, y] = the far arm wipes there with the white inner sleeve (reach 1.55 hh); wet 0..1 = dark spot on it
 //   bust       base of the neck           from the front, to below the frame (13A, 16, 17)                   mouth looks out over her hair
-//   behind     base of the neck           from behind, tied hair, collar, bow (12, 15)                       handR: [x, y] = her right sleeve passes behind her head; wet
+//   behind     base of the neck           from behind, tied hair, collar, bow (12, 15)                       sleeve: { d: [dx, dy] hh } = her right arm lies against the lips inside the white inner sleeve (d 0 = there); wet (handR: older bare arm, do not use)
 //   top        middle of the crown mouth  steeply from above (2B, 3)                                         mouth.w px (default 1.94 hh); face below it
-//   far        floor, centre              small, kneeling, from behind (4)
+//   far        floor, centre              small, kneeling, from behind (4); hair: "veil" = one smooth mass, obi and kimono stay visible
 //   doorway    floor, centre              kneeling, front (10A, 10B)                                         bow 0..1
 //   carry      ground under her hips      key-I4: walks left                                                 phase (beats; a foot lands on every whole number; the ground goes 2 * STRIDE = 1.57 hh per beat), slope deg (+ climbs to the left), tub: { x, y, w, h } px = the strands go round it (in `mid`: after the tub, before her)
 //   turnBack   floor, centre              standing, back to us (30A)                                         turn 0..1 = the head comes round over her shoulder
@@ -236,7 +236,15 @@ const POSE = {
     f += R.band([[-.31, .32], [-.2, .235], [-.08, .28], [0, .3], [.08, .28], [.2, .235], [.31, .32]], .1, M.collar);
     f += open ? R.lock([[-.2, .0], [-.3, .5], [-.28, 1.1], [-.34, 1.7], [-.3, 2.3]], .5, 3) + R.lock([[.2, .0], [.3, .5], [.26, 1.1], [.33, 1.7], [.28, 2.3]], .5, 6) + R.lock([[0, .0], [.02, .6], [-.02, 1.2], [.02, 1.8], [0, 2.4]], .52, 9) : R.lock([[0, .2], [.02, .5], [.06, .95], [-.02, 1.5], [.04, 2.3]], .36, 4, { width: (u) => .2 + .2 * Math.sin(Math.PI * Math.min(1, u * 1.3 + .05)) });
     f += H.front; if (!open) f += R.tie([0, .25], 0, .24, .15);
-    if (st.handR) { const A = kimonoArm(R, { S: [.52, .56], T: R.inv(st.handR), bend: -1, wet: st.wet ?? 0, hang: .72, th: 1, side: "R", midX: 0 }); hands = A.svg + A.hand; hr = R.p(A.tip); spot = A.spot; } else R.log("R", [.5, .5], null, [.62, 1.9], { side: false, midX: 0 });
+    if (st.sleeve) { // shot 15: her right arm from behind. Upper arm out, forearm back to the head, the wide sleeve hangs from it, the hand sits inside the white inner sleeve
+      const dd = st.sleeve.d ?? [0, 0], q = (L) => L.map((p) => { const w = clamp((.5 - p[1]) / .8), v = .35 + .65 * clamp((.9 - p[0]) / .5); return [p[0] + dd[0] * w * v, p[1] + dd[1] * w * v, ...(p[2] ? [1] : [])]; }), white = (L, o) => R.skin(L, o).split(M.wskinS).join(M.collar).split(M.wskin).join(M.under), sw = .012 * Math.sin((st.t ?? 0) * 2.3);
+      hands += R.cloth(q([[.3, .34], [.5, .1], [.7, -.2], [.9, -.3], [1.0, -.12], [.96, .22], [.86, .62], [.62, .82], [.44, .72]]), { ang: -34, at: [.6, .3], folds: [[[.52, .3], [.66, .06], [.84, -.1]]] });
+      hands += R.skin(q([[.3, -.9], [.2, -.91], [.135, -.85], [.15, -.77], [.26, -.72], [.36, -.76]]));
+      const wl = q([[.7, -.52], [.52, -.72], [.36, -.92], [.24, -.9], [.19, -.79], [.22, -.66], [.32, -.55], [.44, -.42], [.58, -.26], [.7, -.3]]); hands += white(wl, { dents: [q([[.3, -.84], [.36, -.7], [.46, -.56]]), q([[.42, -.82], [.5, -.68], [.56, -.52]])] });
+      if (st.wet) hands += clipTo(path(R.P(wl)), fill(R.P(q([[.21, -.8], [.28, -.87], [.36, -.8], [.35, -.68], [.27, -.64], [.21, -.7]])), M.collar, .95) + fill(R.P(q([[.23, -.77], [.29, -.82], [.33, -.75], [.29, -.69]])), M.wskinS, .55));
+      hands += R.cloth(q([[.52, -.75, 1], [.7, -.68], [.9, -.48], [1.0, -.22], [.98 + sw, .16], [.94 + sw * 2, .56, 1], [.76 + sw * 2, .64], [.6 + sw * 2, .58, 1], [.6 + sw, .18], [.55, -.16], [.46, -.42, 1]]), { ang: -20, at: [.75, 0], shade: [q([[.86, -.3], [.84, .1], [.82, .7], [1.1, .7], [1.1, -.4]])], folds: [q([[.66, -.5], [.72, -.1], [.7, .36]]), q([[.8, -.42], [.88, -.06], [.86, .34]])] }) + R.band(q([[.52, -.75], [.465, -.42], [.55, -.14], [.6 + sw, .2], [.6 + sw * 2, .58]]), .075, M.collar);
+      const hp = R.p(q([[.24, -.8]])[0]); R.log("R", [.52, .4], q([[.92, -.24]])[0], q([[.4, -.66]])[0], { side: false, midX: 0, tip: q([[.16, -.84]])[0] }); hr = hp; spot = hp;
+    } else if (st.handR) { const A = kimonoArm(R, { S: [.52, .56], T: R.inv(st.handR), bend: -1, wet: st.wet ?? 0, hang: .72, th: 1, side: "R", midX: 0 }); hands = A.svg + A.hand; hr = R.p(A.tip); spot = A.spot; } else R.log("R", [.5, .5], null, [.62, 1.9], { side: false, midX: 0 });
     R.log("L", [-.5, .5], null, [-.62, 1.9], { side: false, midX: 0 });
     const r = out(R, { front: f, hands, neck: [0, 0], waist: [0, 1.6], handR: hr, head: H.at, roots: [[-.35, -.2], [.35, -.2], [-.25, .1], [.25, .1]] }); r.at.sleeve = spot; return r;
   },
@@ -256,13 +264,13 @@ const POSE = {
     return out(R, { back, front: f, neck: [0, 1.75], waist: [0, 2.3], handL: R.p([0, 2.5]), handR: R.p([0, 2.5]), head: { ...W.at, crownMouth: cm }, roots: [[-1, -.3], [1, -.3], [-.8, .7], [.8, .7]] });
   },
   far(st) {
-    const R = rig({ hh: 1, o: [0, 0] }, st, { waist: [0, -1.1] }), open = (st.hair ?? "open") === "open", nk = [0, -2.31], H = head(R, st, nk, { view: "back", hair: open ? "open" : "tied" }); let f = "";
+    const R = rig({ hh: 1, o: [0, 0] }, st, { waist: [0, -1.1] }), open = (st.hair ?? "open") !== "tied", nk = [0, -2.31], H = head(R, st, nk, { view: "back", hair: open ? "open" : "tied" }); let f = "";
     f += R.skin([[-.15, -2.45], [-.16, -2.2], [.16, -2.2], [.15, -2.45]]);
     f += R.cloth(sym([[0, -1.2], [.5, -1.15], [.8, -.82], [1.0, -.45], [1.02, -.14], [.86, .0], [0, .03]]), { ang: 0, at: [0, -.5], shade: [[[-1.1, -.3], [-.4, -.16], [.4, -.16], [1.1, -.3], [1, .1], [-1, .1]]], folds: [[[-.5, -.9], [-.66, -.5], [-.5, -.12]], [[.5, -.9], [.66, -.5], [.5, -.12]]] }) + R.skin([[-.3, .02], [-.26, -.14], [-.08, -.16], [-.03, .0], [-.14, .05]]).replace(M.wskin, M.under) + R.skin([[.3, .02], [.26, -.14], [.08, -.16], [.03, .0], [.14, .05]]).replace(M.wskin, M.under);
     f += R.cloth(sym([[0, -2.04], [.16, -2.1], [.32, -2.06], [.48, -1.92], [.56, -1.6], [.54, -1.1], [0, -1.02]]), { ang: 0, at: [0, -1.6] });
     for (const s of [-1, 1]) { f += R.cloth([[.42, -1.96], [.58, -1.78], [.72, -1.4], [.86, -.95], [.84, -.66], [.62, -.72], [.5, -1.05], [.46, -1.5]].map(([x, y]) => [x * s, y]), { ang: s * -18, at: [.6 * s, -1.4], folds: [[[.6 * s, -1.5], [.66 * s, -1.2], [.7 * s, -.9]]] }); R.log(s < 0 ? "L" : "R", [.48 * s, -1.85], [.72 * s, -1.2], [.45 * s, -.7], { side: false, midX: 0, tip: [.2 * s, -.6] }); }
     f += R.cloth(sym([[0, -1.62], [.47, -1.6], [.5, -1.34], [.48, -1.08], [0, -1.06]]), { kind: "obi", ang: 45, at: [0, -1.3] }) + bowBack(R, [0, -1.42], .62) + R.band([[-.26, -2.0], [-.12, -2.08], [.12, -2.08], [.26, -2.0]], .09, M.collar);
-    f += open ? R.lock([[-.2, -2.5], [-.32, -1.9], [-.28, -1.2], [-.42, -.5], [-.7, -.06]], .46, 3) + R.lock([[.2, -2.5], [.32, -1.9], [.27, -1.2], [.42, -.5], [.75, -.04]], .46, 6) + R.lock([[0, -2.5], [.02, -1.8], [-.03, -1.1], [.05, -.4], [-.1, .06]], .5, 9) : R.lock([[0, -2.12], [.02, -1.6], [-.03, -1], [.04, -.3], [.3, .02]], .32, 4);
+    f += st.hair === "veil" ? R.lock([[0, -2.62], [.01, -2.1], [-.015, -1.5], [.015, -.95], [0, -.5]], .9, 9, { tip: .3, amp: .35, width: (u) => lerp(.92, .56, ss(0, .62, u)) * (1 - .38 * ss(.86, 1, u)) }) : open ? R.lock([[-.2, -2.5], [-.32, -1.9], [-.28, -1.2], [-.42, -.5], [-.7, -.06]], .46, 3) + R.lock([[.2, -2.5], [.32, -1.9], [.27, -1.2], [.42, -.5], [.75, -.04]], .46, 6) + R.lock([[0, -2.5], [.02, -1.8], [-.03, -1.1], [.05, -.4], [-.1, .06]], .5, 9) : R.lock([[0, -2.12], [.02, -1.6], [-.03, -1], [.04, -.3], [.3, .02]], .32, 4);
     f += H.front + (open ? "" : R.tie([0, -2.08], 0, .24, .15));
     return out(R, { front: f, neck: nk, waist: [0, -1.2], foot: [0, 0], head: H.at, roots: [[-.3, -2.6], [.3, -2.6], [-.35, -2.2], [.35, -2.2]] });
   },
