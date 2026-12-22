@@ -290,7 +290,7 @@ function SIDE(t, st) {
 // ---- the rear / front perspective world: river runs to a vanishing point, banks left + right. dir -1: we look BACK (things come from the edges toward the middle),
 // dir +1: we look FORWARD (things come from the middle toward the edges). z = depth (0.7 near .. 13.7 far); ground point (X, z) -> (vp.x + X F / z, vp.y + F / z).
 function persp(t, st, o) {
-  const { vp, moon: mo, dir = -1, seed = 1, mtnH = 190, dark = 0, R = 0.9, bank = 1, vz = 0.75 } = o, F = Y1 - vp[1], sp = st.speed ?? 1, T = t * sp, sd = SEEDS(st) + seed;
+  const { vp, moon: mo, dir = -1, seed = 1, mtnH = 190, dark = 0, R = 0.9, bank = 1, vz = 0.75, far = "" } = o, F = Y1 - vp[1], sp = st.speed ?? 1, T = t * sp, sd = SEEDS(st) + seed;
   const PX = (X, z) => vp[0] + X * F / z, PY = (z) => vp[1] + F / z, zr = 13, zOf = (z0, k = 1) => 0.7 + wrap(z0 + dir * -1 * vz * T * k * -1 * -1, zr);
   // dir -1 (back): z grows with time; dir +1 (forward): z shrinks
   const Z = (z0) => 0.7 + wrap(z0 - dir * vz * T, zr);
@@ -304,6 +304,7 @@ function persp(t, st, o) {
   const rid = DR.uid("rg"), edge = (sg) => { const a = []; for (let z = 13.7; z >= 0.6; z -= z > 3 ? 1.4 : 0.5) a.push([PX(sg * (R + 0.06 * Math.sin(z * 2.1 + sg) + 0.03 * Math.sin(z * 5.3)), z), PY(z)]); return a; };
   const L = edge(-1), Rr = edge(1), river = pc([[vp[0], hz], ...L.slice(1), ...Rr.reverse().slice(0, -1)]);
   b += `<defs>${grad(rid, hz, Y1, [[0, mix(M.iceL, M.skyLow, 0.45)], [0.2, mix(M.waterL, M.ice, 0.4)], [0.55, M.water], [1, M.deepD]])}</defs>` + fill(river, `url(#${rid})`) + line(pc(L) , 4, E.ink, 0.0) ;
+  b += far;
   const items = [];
   for (let i = 0; i < 22; i++) items.push({ k: "crack", z: 0.7 + hash(sd + i) * zr, X: jit(sd + i + 30, R * 0.92), i });
   for (let i = 0; i < 16; i++) items.push({ k: "streak", z: 0.7 + hash(sd + i + 100) * zr, X: jit(sd + i + 130, R * 0.9), i });
@@ -431,7 +432,87 @@ function UNDER(t, st) {
   for (let i = 0; i < 34; i++) { const x = wrap(hash(sd + i * 2) * 1200 + Math.sin(t * 0.3 + i) * 20, 1200) + X0, y = wrap(hash(sd + i * 2 + 1) * 1000 - t * (8 + 14 * hash(sd + i)), 1000) + 660; over += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(1.4 + 2.2 * hash(sd + i + 9))}" ry="${n(1.2 + 1.6 * hash(sd + i + 5))}" fill="${M.runL}" opacity=".5"/>`; }
   return frame({ back: b, front: snowfall(t, { n: 70, wind: 1, depth: 1, seed: 3 + sd, y1: 520 }) + snowfall(t, { n: 30, wind: 1, depth: 2, seed: 4 + sd, y1: 520 }), over });
 }
-const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK, SADDLE, UNDER };
+// ---- SMILE: very close; dark quiet sky, a dark bank blurred by SHAPE (stacked soft copies, no filter)
+function SMILE(t, st) {
+  const sp = st.speed ?? 1, T = t * sp, sd = SEEDS(st) + 9, hz = 1330; let b = sky(hz, { low: mix(M.skyLow, M.sky2, 0.4) }) + clouds(t, { count: 6, y0: 60, y1: 1000, seed: 41 + sd, speed: 12 * sp, a: 0.7, wmin: 220, wmax: 520, hmin: 18, hmax: 40 });
+  { const id = DR.uid("sm"); b += `<defs>${radial(id, 150, 400, 560, [[0, M.moon, 0.2], [0.35, M.halo, 0.2], [1, M.halo, 0]])}</defs><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="1500" fill="url(#${id})"/>`; }
+  b += mountains(12 * T, hz + 10, 190, 7 + sd, { step: 190 }) + `<rect x="${X0}" y="${hz}" width="${X1 - X0}" height="${Y1 - hz + 10}" fill="${mix(M.snowS, M.skyLow, 0.35)}"/>`;
+  const gid = DR.uid("sg"); b += `<defs>${grad(gid, hz, Y1, [[0, mix(M.snowS, M.skyLow, 0.5)], [0.3, M.ice], [1, M.iceD]])}</defs><rect x="${X0}" y="${hz + 30}" width="${X1 - X0}" height="${Y1 - hz}" fill="url(#${gid})"/>`;
+  const soft = (d, col, a0 = 0.9) => [[10, 0.3], [5, 0.45], [0, a0]].map(([e, a]) => `<path d="${d}" fill="${col}" opacity="${n(a)}" stroke="${col}" stroke-width="${n(e * 2.4)}" stroke-linejoin="round"/>`).join("");
+  const tile = 2200, off = wrap(240 * T, tile);
+  for (let c = -1; c <= 1; c++) for (let i = 0; i < 6; i++) { const x = (i + 0.4 + 0.3 * hash(sd + i)) * tile / 6 + c * tile - off, w = 340 + 380 * hash(sd + i + 3), h = 90 + 110 * hash(sd + i + 6); if (x + w < X0 || x - w > X1) continue; b += soft(P([[x - w, hz + 60], [x - w * 0.6, hz - h * 0.4], [x - w * 0.15, hz - h], [x + w * 0.3, hz - h * 0.7], [x + w * 0.75, hz - h * 0.2], [x + w, hz + 60]], true, 0.5), mix(M.birch, M.mtnD, 0.35), 0.95); }
+  const off2 = wrap(120 * T, 1900);
+  for (let c = -1; c <= 1; c++) for (let i = 0; i < 5; i++) { const x = (i + 0.5) * 1900 / 5 + c * 1900 - off2, h = 260 + 160 * hash(sd + i + 20); if (x < X0 - 100 || x > X1 + 100) continue; b += soft(`M${n(x - 14)},${n(hz + 40)}L${n(x - 6)},${n(hz - h)}L${n(x + 8)},${n(hz - h)}L${n(x + 18)},${n(hz + 40)}Z`, M.birch, 0.9) + soft(P([[x, hz - h * 0.7], [x - 60, hz - h * 0.9], [x - 110, hz - h * 1.0]], false, 0.5) + "L" + `${x - 108},${hz - h * 0.98}`, M.birch, 0.6).replace(/fill="[^"]*"/g, 'fill="none"'); }
+  const off3 = wrap(520 * T, 2300);
+  for (let c = -1; c <= 1; c++) for (let i = 0; i < 4; i++) { const x = (i + 0.5) * 2300 / 4 + c * 2300 - off3 + jit(sd + i, 120), w = 500 + 300 * hash(sd + i + 50); b += soft(P([[x - w, Y1], [x - w * 0.7, 1560], [x - w * 0.2, 1500], [x + w * 0.4, 1550], [x + w, Y1]], true, 0.5), M.snowS, 0.75); }
+  return frame({ back: b, ...snow3(t, st, 5, 100) });
+}
+// ---- FAR: the river leads to the small black church on its hill in front of the moon; one stroke of the bell; a ring of small birds
+function FAR(t, st) {
+  const V = DP.VIEWS.FAR.at, sd = SEEDS(st), C = V.church, bu = clamp(st.birds ?? 0);
+  let far = drift(300, 1060, 1006, 1060, 70 + sd, { amp: 7, per: 150, cols: [M.snowS, M.snow, M.snowL] }) + fill(P([[250, 1046], [420, 1010], [560, 996], [700, 994], [860, 1004], [1000, 1030], [1080, 1050]], true, 0.5), M.snowS) + fill(P([[360, 1034], [520, 1008], [680, 1004], [840, 1012], [960, 1038]], true, 0.5), M.snow, 0.9);
+  for (let i = 0; i < 5; i++) { const x = 420 + i * 62 + jit(sd + i, 22), y = 1016 + jit(sd + i + 5, 5); far += line(`M${n(x)},${n(y)}v-20M${n(x - 6)},${n(y - 14)}h12`, 3.2, M.cross); far += fill(pc([[x - 7, y - 20], [x + 7, y - 20], [x + 3, y - 24]]), M.snowL, 0.9); }
+  far += birch(430, 1030, 0.34, 4 + sd) + birch(900, 1040, 0.4, 9 + sd) + birch(950, 1046, 0.3, 13 + sd) + church(C.x, C.y, 1, { bell: st.bell ?? 0, t });
+  const back = persp(t, st, { vp: [C.x, 1020], moon: V.moon, seed: 12, mtnH: 220, far, R: 0.55 });
+  let mid = ""; if (bu > 0.01) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + jit(sd + i, 0.2), u = clamp(bu * 1.3 - 0.04 * (i % 4)), r = 40 + 330 * Math.sqrt(u), x = C.x + Math.cos(a) * r * 1.35, y = V.bell.y + 60 + Math.sin(a) * r * 0.5 - 170 * u, s = 9 + 7 * hash(sd + i), wf = Math.sin(t * 15 + i * 1.9);
+    mid += line(`M${n(x - s * 1.5)},${n(y - s * (0.2 + 0.7 * wf))}Q${n(x - s * 0.5)},${n(y - s * (0.4 + 0.3 * wf))} ${n(x)},${n(y)}Q${n(x + s * 0.5)},${n(y - s * (0.4 + 0.3 * wf))} ${n(x + s * 1.5)},${n(y - s * (0.2 + 0.7 * wf))}`, 3.6 + s * 0.12, M.blackD, 0.95 * clamp(u * 6)); }
+  return frame({ back, mid: mid + snowfall(t, { n: 90, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 80, wind: 1, depth: 1, seed: 2 + sd }), front: snowfall(t, { n: 60, wind: 1, depth: 2, seed: 3 + sd }) });
+}
+// ---- LEAP: two ice shelves and a black gap; st.gapShift moves the world; spray + ice chips at take-off and landing
+function burst(ox, oy, u, dir, seed) {
+  if (u <= 0.001 || u >= 1) return ""; let s = ""; const a = 1 - u;
+  for (let i = 0; i < 20; i++) { const an = -Math.PI / 2 + dir * (0.2 + 1.1 * hash(seed + i)), v = 260 + 380 * hash(seed + i + 40), x = ox + Math.cos(an) * v * u * 0.9, y = oy + Math.sin(an) * v * u * 0.9 + 520 * u * u, r = (3 + 9 * hash(seed + i + 80)) * (1 - 0.4 * u);
+    s += i % 3 ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 0.8)}" ry="${n(r * 1.2)}" fill="${i % 2 ? E.white : M.runL}" opacity="${n(a * 0.9)}"/>` : fill(pc([[x - r, y], [x, y - r * 1.2], [x + r * 1.1, y + r * 0.2], [x - r * 0.2, y + r]]), M.iceL, a) + line(pc([[x - r, y], [x, y - r * 1.2], [x + r * 1.1, y + r * 0.2], [x - r * 0.2, y + r]]), 2, E.ink, a * 0.7); }
+  return s;
+}
+function LEAP(t, st) {
+  const V = DP.VIEWS.LEAP.at, sd = SEEDS(st), gs = st.gapShift ?? 0, gx = V.gap.x + gs, hw = V.gap.w / 2, hz = V.horizon, T = t * (st.speed ?? 1), top = V.iceTop;
+  let b = sky(hz) + clouds(t, { count: 8, y0: 60, y1: 900, seed: 17 + sd, speed: 11 }) + moon(V.moon, { t }) + mountains(12 * T - gs * 0.017, hz + 8, 220, 19 + sd) + `<rect x="${X0}" y="${hz + 4}" width="${X1 - X0}" height="30" fill="${M.snowS}"/>`;
+  b += iceField({ y0: hz + 22, y1: top - 40, shift: -gs * 0.9 + 80 * T, rows: 6, gain: 0.9, seed: 33 + sd }) + bank(-gs * 0.17 + 40 * T, hz + 14, { seed: 23 + sd, sc: 1.2 });
+  // black water under everything (gap + beneath the shelf faces)
+  const wid = DR.uid("lw"); b += `<defs>${grad(wid, top - 70, Y1, [[0, M.deepD], [0.4, M.blackD], [1, M.blackD]])}</defs><rect x="${X0}" y="${top - 70}" width="${X1 - X0}" height="${Y1 - top + 80}" fill="url(#${wid})"/>`;
+  b += glints(t, 0, top + 90, 1850, 40 + sd, 6, 0.6);
+  for (let i = 0; i < 3; i++) { const x = gx - hw * 0.6 + i * hw * 0.55, y = top + 20 + 40 * i + 5 * Math.sin(t * 2 + i); b += slab(x, y, 110 + 40 * hash(sd + i), 0.6, 120, sd + i * 7, 0.4, 0.1); }
+  const shelf = (x0, x1, sgn, q) => { // the top plane (far edge top-70, lip at `top`), the broken end toward the gap, the face under the lip
+    const e = sgn > 0 ? x1 : x0, jag = (k) => jit(q + k, 16), end = [[e, top - 60], [e - sgn * 26 + jag(1), top - 30], [e - sgn * 6 + jag(2), top], [e - sgn * 34 + jag(3), top + 50], [e - sgn * 10 + jag(4), top + 96], [e - sgn * 40 + jag(5), top + 150], [e - sgn * 14 + jag(6), top + 190]];
+    const far = [[sgn > 0 ? x0 : x1, top - 62]], bot = [[sgn > 0 ? x0 : x1, top + 190]];
+    const topPoly = pc([...far, end[0], end[1], end[2], [sgn > 0 ? x0 : x1, top]]), face = pc([[sgn > 0 ? x0 : x1, top], end[2], end[3], end[4], end[5], end[6], ...bot]);
+    const fid = DR.uid("fc"), x2 = sgn > 0 ? x0 : x1, mn = Math.min(x0, e), mx = Math.max(x1, e);
+    let s = fill(face, M.iceD) + clipR(fid, face) + `<g clip-path="url(#${fid})">`;
+    for (let i = 0; i < 16; i++) { const x = lerp(mn, mx, hash(q + i * 3)), y = top + 8 + 160 * hash(q + i * 3 + 1); s += line(`M${n(x)},${n(y)}h${n(60 + 160 * hash(q + i))}`, 3 + 6 * hash(q + i + 5), i % 3 ? M.deep : M.ice, 0.55); }
+    for (let i = 0; i < 20; i++) { const x = lerp(mn, mx, hash(q + 100 + i)); s += line(`M${n(x)},${n(top + 4)}v${n(40 + 140 * hash(q + 120 + i))}`, 2.2, M.iceL, 0.28); }
+    s += `</g>` + line(face, 5, E.ink, 0.9) + fill(topPoly, M.ice) + fill(pc([[x2 - sgn * 0, top - 40], [e, top - 40], [e - sgn * 30, top - 12], [x2, top - 6]]), mix(M.ice, M.iceL, 0.4), 0.9) + line(topPoly, 5, E.ink, 0.9) + line(`M${n(x2)},${n(top - 3)}H${n(e - sgn * 6)}`, 5, M.iceL, 0.85);
+    for (let i = 0; i < 9; i++) { const x = lerp(mn, mx, (i + hash(q + 200 + i)) / 9), y = top - 50 + 30 * hash(q + 210 + i); s += line(`M${n(x)},${n(y)}l${n(30 + 80 * hash(q + i))},${n(jit(q + i, 6))}`, 2.6, i % 2 ? E.glint : M.iceL, 0.6); }
+    for (let i = 0; i < 6; i++) { const x = lerp(mn, mx, hash(q + 250 + i)), y = top - 20 + jit(q + i, 12); s += line(`M${n(x)},${n(y)}l14,6l12,-4l14,8`, 2.2, M.iceD, 0.8); }
+    for (let i = 0; i < 6; i++) { const x = lerp(mn + 20, mx - 20, hash(q + 300 + i)), hh = 12 + 40 * hash(q + 310 + i); s += fill(pc([[x - 8, top + 150], [x + 8, top + 148], [x, top + 160 + hh]]), mix(M.iceL, E.white, 0.3), 0.8); }
+    return s;
+  };
+  b += shelf(X0 - 200, gx - hw, 1, 61 + sd) + shelf(gx + hw, X1 + 200, -1, 77 + sd);
+  b += `<rect x="${X0}" y="${top + 150}" width="${X1 - X0}" height="${6}" fill="${M.waterL}" opacity=".0"/>`;
+  const front = burst(gx - hw, top, st.takeoff ?? 0, -1, 5 + sd) + burst(gx + hw, top, st.land ?? 0, 1, 9 + sd) + snowfall(t, { n: 90, wind: 1, depth: 2, seed: 3 + sd });
+  return frame({ back: b, mid: snowfall(t, { n: 110, wind: 1, depth: 0, seed: 1 + sd }) + snowfall(t, { n: 110, wind: 1, depth: 1, seed: 2 + sd }), front });
+}
+// ---- GRIP: dark blue moving night; frost needles grow over the hands' box (in `over`)
+function fern(x, y, ang, len, dep, q, u) {
+  if (u <= 0.01 || len < 6) return { w: "", t: "" }; const L = len * u, x2 = x + Math.cos(ang) * L, y2 = y + Math.sin(ang) * L; let w = `M${n(x)},${n(y)}L${n(x2)},${n(y2)}`, th = Math.max(1.2, 4.6 - dep * 1.6);
+  for (let k = 1; k <= 4 - dep && dep < 3; k++) { const f = k / (5 - dep), sx = lerp(x, x2, f), sy = lerp(y, y2, f), sd = k % 2 ? 1 : -1, r = fern(sx, sy, ang + sd * (0.9 + 0.25 * hash(q + k)), len * 0.4 * (1 - f * 0.4), dep + 1, q * 3 + k, clamp(u * 1.3 - 0.1)); w += r.w; }
+  return { w, t: th };
+}
+function GRIP(t, st) {
+  const V = DP.VIEWS.GRIP.at.hands, fu = clamp(st.frost ?? 0), sd = SEEDS(st), T = t * (st.speed ?? 1), bw = V.w / 2, bh = 250;
+  const id = DR.uid("gn"); let b = `<defs>${grad(id, Y0, Y1, [[0, M.sky], [0.5, mix(M.sky, M.deepD, 0.5)], [1, M.deepD]])}</defs><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="url(#${id})"/>` + clouds(t, { count: 9, y0: 60, y1: 1850, seed: 71 + sd, speed: 120, a: 0.55, wmin: 260, wmax: 640, hmin: 14, hmax: 30 });
+  for (let i = 0; i < 26; i++) { const sp = 380 + 500 * hash(sd + i), x = wrap(hash(sd + i * 3) * 1500 - sp * T, 1500) - 200, y = lerp(0, 1920, hash(sd + i * 3 + 1)); b += line(`M${n(x)},${n(y)}l${n(60 + 80 * hash(sd + i))},${n(jit(sd + i, 6))}`, 2 + 3 * hash(sd + i + 2), M.snowL, 0.25 + 0.3 * hash(sd + i + 4)); }
+  let over = ""; const U = (ox, oy, ang, len, q, u) => { const r = fern(ox, oy, ang, len, 0, q, u); over += line(r.w, 3.4, M.runL, 0.95) + line(r.w, 7.5, M.iceL, 0.28); };
+  const cx = V.x, cy = V.y, left = cx - bw - 20, right = cx + bw + 20, topY = cy - bh, botY = cy + bh;
+  if (fu > 0.01) {
+    for (let i = 0; i < 20; i++) { const x = lerp(left, right, (i + hash(sd + i)) / 20); U(x, topY + jit(sd + i, 20), Math.PI / 2 + jit(sd + i + 3, 0.5), 110 + 130 * hash(sd + i + 1), sd + i, clamp(fu * 1.2 - hash(sd + i + 9) * 0.3)); U(x + 20, botY + jit(sd + i + 50, 20), -Math.PI / 2 + jit(sd + i + 53, 0.5), 110 + 130 * hash(sd + i + 51), sd + i + 60, clamp(fu * 1.2 - hash(sd + i + 59) * 0.3)); }
+    for (let i = 0; i < 12; i++) { const y = lerp(topY, botY, (i + hash(sd + i + 80)) / 12); U(left + jit(sd + i, 20), y, jit(sd + i + 85, 0.5), 110 + 120 * hash(sd + i + 81), sd + i + 90, clamp(fu * 1.2 - hash(sd + i + 89) * 0.3)); U(right + jit(sd + i + 5, 20), y, Math.PI + jit(sd + i + 86, 0.5), 110 + 120 * hash(sd + i + 82), sd + i + 110, clamp(fu * 1.2 - hash(sd + i + 99) * 0.3)); }
+    const pl = (k, x, y, w, h) => fill(pc(wob([[x - w, y], [x - w * 0.3, y - h], [x + w * 0.6, y - h * 0.8], [x + w, y + h * 0.2], [x + w * 0.2, y + h]], 9 + k, 5, 40)), E.glint, 0.0);
+    for (let i = 0; i < 9; i++) { const q = fu - 0.25 - hash(sd + i) * 0.3; if (q > 0) over += fill(pc(wob([[0, 0], [60, -30], [150, -20], [190, 30], [110, 60], [20, 40]].map(([a, c]) => [cx + (hash(sd + i * 4) - 0.5) * bw * 1.7 + a * q * 1.6, cy + (hash(sd + i * 4 + 1) - 0.5) * bh * 1.5 + c * q * 1.6]), sd + i, 5, 40)), M.runL, 0.22 * q * 2, ' style="mix-blend-mode:screen"'); }
+  }
+  return frame({ back: b, ...snow3(t, st, 6, 80), over: `<g style="mix-blend-mode:screen">${over}</g>` });
+}
+const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK, SADDLE, UNDER, SMILE, FAR, LEAP, GRIP };
 export function ride(view, t = 0, st = {}) {
   const f = VIEWFN[view]; if (!f) throw new Error(`ride: no view "${view}" (have ${Object.keys(VIEWFN).join(", ")})`);
   const r = f(t, st), at = DP.VIEWS[view].at;
