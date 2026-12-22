@@ -85,23 +85,26 @@ function s20(t, x) {
 const BT = V.BEDTOP.at, NH = [BT.nHand.x, BT.nHand.y];
 export function bedtop(st) {
   const { t } = st, two = st.two !== false, lan = st.lantern ?? 1; if (st.dark) UH.dimPeople(st.dark);
-  const H = UH.home("BEDTOP", t, two ? { people: "two", lantern: lan } : { people: "tom", sinkR: st.sinkR, earth: st.earth, strand: st.strand, candle: st.candle ?? 1 });
+  const H = UH.home("BEDTOP", t, two ? { people: "two", lantern: lan } : { people: "tom", sinkR: st.sinkR, steps: st.steps, strand: st.strand, candle: st.candle ?? 1 });
   const T = tom("bedTop", BT.t, { t, clay: st.clay ?? 0, breath: st.clay ? 0 : 1.2, u: st.slide ?? 0, ...st.tb }, { clay: st.clay ?? 0, ...st.th });
   if (!two) return shell(st, H.back + T.under + H.mid + T.handsUnder + T.hands + H.over);
   const R = rose("bedTop", BT.r, { t, handHole: 1, ...st.rb }, { hair: { mode: "pillow", sway: 0 }, ...st.rh }), N = nell("kneelTop", BT.n, { t, near: { target: st.nh ?? NH }, ...st.nb }, st.nhd);
   if (st.holeT) { const p = T.body.near.palm, w = T.body.near.wrist; T.hands += RC.hole(lerp(w[0], p[0], 0.75), lerp(w[1], p[1], 0.75), 8.5, { k: BT.t.k, u: 1, squash: 0.85, seed: 4 }); }   // what 27 did to him
   const L = PR.lantern({ x: BT.lantern.x, y: BT.lantern.y, w: BT.lantern.w, t, lit: lan, smoke: st.smoke });
-  return shell(st, H.back + T.under + R.under + H.mid + R.handsUnder + R.hands + (st.over ? "" : T.handsUnder + T.hands) + L.glow + lit(all(N), { dir: 1, sh: 10, rim: 0.75 * lan, amt: 0.3, box: [380, 640, 800, 900] }) + (st.over ? T.handsUnder + T.hands : "") + L.svg + H.over + (st.dark ? night3(T.head, R.head, st.dark) : ""));
+  return shell(st, H.back + T.under + R.under + H.mid + R.handsUnder + R.hands + (st.over ? "" : T.handsUnder + T.hands) + L.glow + lit(all(N), { dir: 1, sh: 10, rim: 0.75 * lan, amt: 0.3, box: [380, 640, 800, 900] }) + (st.over ? T.handsUnder + T.hands : "") + L.svg + H.over + (st.dark ? night3(T.head, R.head, N.head, st.dark) : ""));
 }
 // the lantern is out: everything sinks into the dark, only three eyes stay (his two, her one)
-function night3(a, b, u) {
+function night3(a, b, n, u) {
   const hole = ([x, y], r) => `M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r * 0.78)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r * 0.78)} 0 1 0 ${r1(-2 * r)} 0Z`;
-  return `<path fill-rule="evenodd" fill="#6d74ba" opacity="${r1(u * 100) / 100}" style="mix-blend-mode:multiply" d="M-90-90H1170V2010H-90Z${hole(a.eyeL, 19)}${hole(a.eyeR, 19)}${hole(b.eyeR, 24)}"/>`;
+  // moonlight stays on the three faces: the dark is thinner there (a soft-edged gap in it, no light laid on top)
+  const id = UG.uid("n"), gap = ([x, y], rx, ry, v) => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${rx}" ry="${ry}" fill="url(#${id}g)" opacity="${v}"/>`, m2 = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  return `<radialGradient id="${id}g"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-90" y="-90" width="1260" height="2100"><rect x="-90" y="-90" width="1260" height="2100" fill="#fff"/>${gap(m2(a.eyeL, a.eyeR), 190, 230, 0.95)}${gap(m2(b.eyeL, b.eyeR), 190, 240, 0.95)}${n ? gap(m2(n.eyeL, n.eyeR), 150, 170, 0.8) : ""}</mask>` +
+    `<path mask="url(#${id})" fill-rule="evenodd" fill="#9aa2de" opacity="${r1(u * 100) / 100}" style="mix-blend-mode:multiply" d="M-90-90H1170V2010H-90Z${hole(a.eyeL, 19)}${hole(a.eyeR, 19)}${hole(b.eyeR, 24)}"/>` + (n ? `<path fill="#7f88c8" opacity="${r1(u * 100) / 100}" style="mix-blend-mode:multiply" d="${hole(n.eyeL, 15)}${hole(n.eyeR, 15)}"/>` : "");
 }
 function s21(t, x) {
-  const s = x.s, w = (n) => x.word("L21", n) - x.t0, o = w("other"), dn = w("down.");
-  const sink = tk(s, [[0.3, 0], [0.62, 0.2], [o - 0.08, 0.2], [o + 0.35, 0.42], [w("bed"), 0.62], [dn + 0.1, 1]]);   // the pillow first, then head to foot
-  return bedtop({ t, two: false, sinkR: clamp(sink), earth: tk(s, [[w("his"), 0], [dn, 0.55], [x.d, 1]]), strand: seg(s, x.d - 0.42, x.d - 0.12), candle: 1 - 0.35 * Math.max(0, Math.sin(Math.PI * lin(s, 0.28, 0.62))), z: 1.02 + 0.1 * ease(x.u), at: [600, 900],
+  const s = x.s, w = (n) => x.word("L21", n) - x.t0, dn = w("down."), F0 = 0.1, FS = 0.34, o = F0 + 4 * FS + 0.12;   // five wet prints (0.10 0.44 0.78 1.12 1.46), then at once the mattress
+  const sink = tk(s, [[o, 0], [o + 0.24, 0.24], [o + 0.4, 0.4], [dn + 0.16, 1]]);   // the pillow first, then head to foot
+  return bedtop({ t, two: false, sinkR: clamp(sink), steps: clamp((s - F0) / FS, 0, 5), strand: lin(s, x.d - 0.72, x.d - 0.1), candle: 1 - 0.35 * Math.max(0, Math.sin(Math.PI * lin(s, o - 0.02, o + 0.32))), z: 1.02 + 0.1 * ease(x.u), at: [600, 900],
     tb: { near: { target: [BT.hands.x - 70, BT.hands.y - 20] } }, th: { expr: { name: "sleep", bi: 0.014 * seg(s, o + 0.4, dn) }, dr: 2.5 * seg(s, o + 0.3, dn + 0.3), dy: 3 * seg(s, o + 0.3, dn + 0.3) } });   // the mattress tips him toward her, asleep
 }
 function s25(t, x) {
@@ -112,7 +115,7 @@ function s25(t, x) {
 }
 function s28(t, x) {
   const s = x.s, W = (id, n) => x.word(id, n) - x.t0, nl = W("L28", "Nell."), we = W("L29", "We"), out = x.voEnd("L29") - x.t0 + 0.25;
-  const open = lin(s, 0.15, 0.22), turn = go(s, nl - 0.04, nl + 0.5, 0.03), slide = lin(s, we - 0.05, we + 0.72), lan = s < out ? 1 : Math.max(0, 1 - lin(s, out, out + 0.1)), us = lin(s, x.d - 0.56, x.d - 0.43);   // the last half second, in the dark: both heads snap round and all three eyes are on us
+  const open = lin(s, 0.15, 0.22), turn = go(s, nl - 0.04, nl + 0.5, 0.03), slide = lin(s, we - 0.05, we + 0.72), lan = s < out ? 1 : Math.max(0, 1 - lin(s, out, out + 0.1)), us = seg(s, x.d - 0.6, x.d - 0.6 + 5 / 30);   // the last 0.6 s: 5 f, then 13 f dead still. The last half second, in the dark: both heads snap round and all three eyes are on us
   const lk = (a, b) => [lerp(lerp(a, 1, seg(s, nl - 0.12, nl)), 0, us), lerp(lerp(b, 0.35, seg(s, nl - 0.12, nl)), 0.05, us)];
   return bedtop({ t, clay: 1, lantern: lan, dark: 1 - lan, smoke: s >= out ? 1 : 0, over: true, holeT: true, z: 1.07 + 0.1 * seg(s, 0.3, out), at: [470, 820], slide,
     th: { expr: open <= 0 ? "sleep" : open >= 1 ? { name: "clayLook", iris: lerp(0.96, 0.62, 1 - lan), open: lerp(0.94, 1.12, 1 - lan) } : { from: "sleep", to: "clayLook", u: open }, look: lk(-0.05, 0), dy: lerp(32 * turn, -14, us), dr: lerp(5 * turn, 0, us), talk: x.talk("L29", t), blink: 0 },
@@ -182,7 +185,7 @@ export function nellface(st) {
 }
 function s26(t, x) {
   const s = x.s, hg = x.d - 1.2;
-  return nellface({ t, press: lin(s, 0.03, 0.3), run: lin(s, hg - 0.95, hg), hang: s < hg ? 0 : seg(s, hg, x.d - 0.14), drop: lin(s, x.d - 4 / 30, x.d + 0.12), breath: s > hg ? 0.4 : 1.8, z: 1.0 + 0.09 * seg(s, 0.3, x.d), at: [575, 1230],
+  return nellface({ t, press: 1 - Math.cbrt(1 - clamp(tk(s, [[0, 0.3], [0.1, 0.38], [0.3, 1], [0.37, 0.978], [0.46, 1]]))), run: lin(s, hg - 0.95, hg), hang: s < hg ? 0 : seg(s, hg, x.d - 0.14), drop: lin(s, x.d - 4 / 30, x.d + 0.12), breath: s > hg ? 0.4 : 1.8, z: 1.0 + 0.09 * seg(s, 0.3, x.d), at: [575, 1230],
     nh: { expr: "crying", fill: seg(s, 0, 1.4), dr: tk(s, [[0, 0], [0.3, -2], [1.6, 2], [hg, 0]]) + 0.35 * slow(t, 7) * (1 - seg(s, hg - 0.3, hg)), look: [tk(s, [[0, -0.5], [0.5, 0], [hg, 0.05]]), tk(s, [[0, 0.3], [hg - 0.2, 0.2], [hg + 0.3, 0.85]])], talk: 0.5 * x.talk("L27", t), blink: 0 } });
 }
 export function hands(st) { const { t } = st, H = UH.home("HANDS", t); return shell(st, H.back + CU.handsOnQuilt({ t, clay: st.clay ?? 0.9, fall: st.fall, hole: st.hole }).svg + (st.steam > 0 && st.steam < 1 ? RC.steam([544, 1080], { u: st.steam, k: 900, seed: 3 }) : "") + H.mid + H.front + H.over); }
