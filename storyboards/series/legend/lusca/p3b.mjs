@@ -3,7 +3,7 @@
 import * as LU from "../../../../tools/svg2d/lib/legend-lusca-look.mjs";
 import * as LP from "../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as K from "../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
-import { scene, spray } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
+import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { rope as ropeSvg, layRope, wristLoop } from "../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -33,9 +33,11 @@ const papa27A = live(PAPA, (u) => {
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 6 + 12 * head, yaw: (s.pose.head?.yaw ?? 0) - 4 * (1 - head) };
   return s;
 }, { seed: 3, amount: 0.7, pin: ["L", "R"] });
+// fix 1: no breath bubbles at his mouth; only a few dim foam strokes low on the near rim, drifting along it
+const rimFoam = (c, t) => { let d = ""; for (let i = 0; i < 9; i++) { const a = -0.17 + 0.042 * i + 0.006 * Math.sin(t * 0.9 + i * 2.1), w = 0.012 + 0.006 * LU.hash(i + 11), r = 706 + 5 * LU.hash(i + 31), P = (q, dr) => c.pt([(r + dr) * Math.cos(q), (r + dr) * Math.sin(q), 0]).map((v) => v.toFixed(1)).join(","); d += `M${P(a - w, 0)}Q${P(a, 4)} ${P(a + w, 0)}`; } return `<path d="${d}" fill="none" stroke="${LU.M.foam}" stroke-width="5" stroke-linecap="round" opacity=".3"/>`; };
 function shot27A(t, x) {
   const u = t - x.t0; KIT = x;
-  return scene(x, t, { papa: who(PAPA, () => papa27A(u)), rope: papaRope(K27A.k, 0.5) });
+  return scene(x, t, { sea: { bubbles: false }, extra: (c) => ({ back: rimFoam(c, t) }), papa: who(PAPA, () => papa27A(u)), rope: papaRope(K27A.k, 0.5) });
 }
 // 27B (hero): CLEAR, camera pushed 1.53x, knees to feet of Papa, NO fade; the hand closed already at 63.10, tightens once at 63.35 (fingers one after the other)
 const K27 = 440;
@@ -59,13 +61,15 @@ function shot27B(t, x) {
 function shot27(t, x) { return x.fr === "B" ? shot27B(t, x) : shot27A(t, x); }
 
 // ================================================================================================ shot 28 (65.10-67.10)
-// the boy grabs Papa's forearm with both hands (65.10-65.35), pulls with his whole weight, the feet slip (66.0), he sets them again and pulls (66.3-67.0).
+// the boy grabs Papa's forearm with both hands (65.10-65.35), then three heaves over the planted rear foot (65.40, 65.94, 66.48).
 // Papa gives with the arm, trunk 5 deg to him, looks at the boy, then over his shoulder at the hole (66.7).
+// fix 6: three heaves of 0.45 s (from 65.40): the hips drop back over the planted rear foot, fast in, slower out, each a little deeper; Papa's arm and shoulder give 4 deg with each
+const HV28 = [[0.3, 0.8], [0.84, 0.9], [1.38, 1]], heave28 = (u) => { let h = 0; for (const [a, m] of HV28) { const v = (u - a) / 0.45; if (v > 0 && v < 1) h = Math.max(h, m * sm(v / 0.45) * (1 - sm((v - 0.6) / 0.4))); } return h; };
 let PA28 = null;
 const papa28 = (c, u) => {
   u = Math.max(0, u);
   const H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]);
-  const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 5, hand: () => [px - 1.21 * k, py - 2.86 * k] });
+  const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 5 + 4 * heave28(u - 0.03), hand: () => { const h = heave28(u - 0.03); return [px - (1.21 + 0.15 * h) * k, py - (2.86 - 0.03 * h) * k]; } });
   const back = sm((u - 1.55) / 0.25);
   s.pose = { ...s.pose, expr: u < 1.0 ? "calm" : "fear" };
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 40 * back };
@@ -75,8 +79,8 @@ const papaL28 = live(PAPA, (u) => papa28(CUR, u), { seed: 3, amount: 0.4, pin: [
 const boyL28 = live(BOY, (u) => {
   u = Math.max(0, u);
   const c = CUR, H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]); papa28(c, u);
-  const pa = PA28, lean = 0.2 + 0.8 * sm(u / 0.8);
-  const s = BM.pullArm(aB(1), u, { k: k * 1.02, x: px - 2.77 * k, y: py + 0.1 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean, slipAt: 0.9, from: 0.25 });
+  const pa = PA28, lean = 0.3 + 0.12 * sm(u / 0.3) + 0.58 * heave28(u);
+  const s = BM.pullArm(aB(1), u, { k: k * 1.02, x: px - 2.77 * k, y: py + 0.1 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean, step: false, slip: 0, from: 0.25 });
   const up = sm((u - 1.0) / 0.2) * (1 - sm((u - 1.5) / 0.3));
   s.pose = { ...s.pose, expr: "tearful" };
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) - 5 * up };
@@ -92,7 +96,7 @@ function shot28(t, x) {
 }
 
 // ================================================================================================ shot 32 (75.70-77.80)
-// the boy from behind, k 64 at (1085, 5): two hard breaths (shoulders), at 77.0 one step toward the hole; the loose rope runs over the sand into the hole
+// the boy from behind, k 64 at (1085, 5): two hard breaths (shoulders), at 77.0 one step toward the hole; the loose rope runs past his feet over the lip into the hole
 const boy32 = live(BOY, (u) => {
   const c = CUR, t = 75.7 + u, step = sm((t - 77.0) / 0.5), [px, py] = c.feet([1085 - 28 * step, 5]), k = c.k([1085, 5, LP.sandH(1085, 5)]);
   const s = put(aB(1).stand(), 1.3, px, py - 6 * Math.sin(Math.PI * step), k, { yaw: 180, expr: "calm" });
@@ -101,49 +105,76 @@ const boy32 = live(BOY, (u) => {
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 3 * br(76.4, 0.3) };
   return s;
 }, { seed: 7, amount: 0.7, pin: [] });
+// fix 5: the loose rope lies on the SAND at his right (plan cm): over the near lip (hidden by the rim), past his feet, its free end running toward him all the time.
+// The end is where 33A needs it: 12 cm behind his feet at 78.8, ROPE_V cm/s; so in 32 it comes from 213 cm to 77 cm behind him.
+const ROPE_V = 65, LINE32 = [[702, -52], [800, -56], [920, -46], [1030, -26], [1085, -19], [1150, -22], [1220, -36], [1300, -30], [1380, -44]];
+const rope32 = (c, t) => {
+  const xe = 1085 + 12 + ROPE_V * (78.8 - t), out = [], Y = (x) => { let i = 1; while (i < LINE32.length - 1 && LINE32[i][0] < x) i++; const [a, b] = [LINE32[i - 1], LINE32[i]]; return a[1] + (b[1] - a[1]) * sm((x - a[0]) / (b[0] - a[0])); };
+  for (let i = 0; i <= 16; i++) { const x = 702 + (xe - 702) * i / 16; out.push(c.feet([x, Y(x)])); }
+  return out;
+};
 function shot32(t, x) {
   const u = t - x.t0; KIT = x;
   return scene(x, t, {
     boy: who(BOY, (c) => { CUR = c; return boy32(u); }),
-    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: layRope([[1110, 1930], [px + 170, py + 330], [px + 60, py + 60], [px - 10, py - 160], [h.x + 90, h.y + 90], [h.x + 50, h.y + 10], [h.x + 30, h.y - 30]], { k: 64, w: 6, fray: false, t, run: 40 * (t - 75.7) }) }; },
+    extra: (c) => ({ mid: c.under(layRope(rope32(c, t), { k: 64, w: 7, seed: 5, t, run: -ROPE_V * (t - 75.7) }), { still: true, tint: 0.08 }) }),
   });
 }
 
 // ================================================================================================ shot 33 (77.80-80.20)
-// 33A: bare feet and shins at the left, the rope runs past them up into the black lip; 78.1 the near foot turns, 78.5 knees bend, 78.8 a kink, the frayed end comes in at the bottom, passes his feet at 79.05
-const run33 = (t) => 260 * (t - 77.8) - 40 * (t - 77.8) ** 2;
+// 33A: the boy at the left, the rope runs past them up into the black lip; 78.1 the near foot turns, 78.5 knees bend, 78.8 a kink, the frayed end comes in at the bottom, passes his feet at 79.05
+// fix 2: framed 0.68x, the picture 136 px lower: the whole boy (hair ~y 370, feet 1790). Eyes down to the rope at 78.0, the head after them, done in 8 f; he keeps looking at it
+const Z33 = 0.68, DY33 = 136, z33 = (p) => [560 + (p[0] - 560) * Z33, 1640 + (p[1] - 1640) * Z33 + DY33];
 const boy33A = live(BOY, (u) => {
-  const c = CUR, t = 77.8 + u, turn = sm((t - 78.1) / 0.4), bend = sm((t - 78.5) / 0.4);
-  const s = put(aB(1).stand(), 1.3, 413, 1660, 420, { yaw: 15 + 25 * turn, expr: "fear" });
+  const c = CUR, t = 77.8 + u, turn = sm((t - 78.1) / 0.4), bend = sm((t - 78.5) / 0.4), [fx, fy] = z33([413, 1660]);
+  const eyes = sm((t - 78.0) / 0.1), head = sm((t - 78.07) / 0.2);
+  const s = put(aB(1).stand(), 1.3, fx, fy, 420 * Z33, { yaw: 15 + 25 * turn, expr: "fear" });
   s.pose.pitch = (s.pose.pitch ?? 0) + 14 * bend;
+  s.pose.expr = { state: "fear", look: 0.6 * eyes, up: -1 * eyes };
+  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 24 * head, yaw: (s.pose.head?.yaw ?? 0) + 14 * head };
   return s;
 }, { seed: 7, amount: 0.7, pin: [] });
 function shot33A(t, x) {
-  const u = t - x.t0; KIT = x;
+  const u = t - x.t0; KIT = x; const O = x.view.o.over;
   return scene(x, t, {
+    sea: { over: { ...O, F: O.F * Z33, cy: O.cy + DY33 } },
     boy: who(BOY, (c) => { CUR = c; return boy33A(u); }), rope: false,
     extra: (c) => {
       const endY = 1900 - 960 * (t - 78.8), kink = 40 * Math.exp(-(((t - 78.8) / 0.12) ** 2)), pts = [[668, 372], [604, 862], [758 + kink, 1369], [672, 1900], [672, 2300]].filter((p, i, a) => i < 2 || a[i - 1][1] < endY).slice(0, 5);
-      const last = pts[pts.length - 1], tail = endY < 2300 ? [672 + 0.0, endY] : null;
-      const path = tail && last[1] < endY ? [...pts, tail] : [...pts.slice(0, -1), tail ?? last];
-      return { mid: c.under(layRope(path.filter((p) => p[1] <= 2300), { k: 376, w: 28, t, run: run33(t), shadow: false }), { still: true }) };
+      const last = pts[pts.length - 1], tail = endY < 2300 ? [672, endY] : null, path = tail && last[1] < endY ? [...pts, tail] : [...pts.slice(0, -1), tail ?? last];
+      return { mid: c.under(layRope(path.filter((p) => p[1] <= 2300).map(z33), { k: 376 * Z33, w: 28 * Z33, t, run: -ROPE_V * (t - 77.8), shadow: false }), { still: true }) };
     },
   });
 }
-// 33B: the frayed end slides LEFT along the sand (820 -> 560, 1230); the boy flies in from the right (79.10), lands 79.35 (splash), both hands shut on the last 20 cm at 79.50; slip 25 cm left, stops 79.55; 79.6-80.2 water falls, the head comes up
+// 33B (fix 4): the frayed end slides LEFT along the sand; the boy flies in from the right (79.10), open hands 60 px short of the end, only ever forward and down; at 79.35 he lands (splash) and both
+// fists shut ONCE on the last 20 cm: from there rope and fists are one thing to the last frame. It drags him 25 cm left (stops 79.62); 79.6-80.0 the head comes up
+const LAND33 = 79.35, SLIP33 = 25 / 25.5 * 136, END33 = 64;
 const boy33B = live(BOY, (u) => {
-  const t = 77.8 + u, s = BM.clawSand(aB(-1), t - 79.1 - 0.3 + 0.0, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 25, slipAt: 0.45, expr: "fear" });
+  const t = 77.8 + u, s = BM.clawSand(aB(-1), 0, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 0, slipAt: 9, expr: "fear" });
+  s.pose.head = { ...s.pose.head, nod: s.pose.head.nod + 20 * sm((t - 79.28) / 0.1) * (1 - sm((t - 79.6) / 0.4)) };
   return s;
 }, { seed: 7, amount: 0.3, pin: ["L", "R"] });
+// where he is against his landing place, and the rope's free end, px
+const dive33 = (t, w) => {
+  const [a, b] = [w.L, w.R].sort((p, q) => p[0] - q[0]), f = clamp((t - 79.1) / (LAND33 - 79.1)), v = clamp((t - LAND33) / 0.27), slip = -SLIP33 * (1 - (1 - v) ** 2), before = Math.max(0, LAND33 - t);
+  const endX = b[0] + END33 + 300 * before, dx0 = b[0] + END33 + 300 * (LAND33 - 79.1) + 60 - a[0];
+  return { a, b, dx: dx0 * (1 - f) + slip, dy: -150 * (1 - f * f) + (t > LAND33 ? 1.5 * Math.sin(TAU * 5.1 * t) * v : 0), endX: endX + slip, held: t >= LAND33 - 1e-6 };
+};
+// fix 3: 9 round drops + two foam arcs, 0.4 s, behind him (never over his face)
+const splash33 = (x, y, u) => {
+  if (u < 0 || u > 0.4) return ""; const q = u / 0.4, n = (v) => v.toFixed(1), op = 1 - sm((q - 0.6) / 0.4), R = 100 + 190 * (1 - (1 - q) ** 2); let s = "";
+  for (const d of [-1, 1]) s += `<path d="M${n(x + d * R * 0.25)},${n(y - R * 0.42)}Q${n(x + d * R * 0.95)},${n(y - R * 0.5)} ${n(x + d * R * 1.15)},${n(y + R * 0.06)}" fill="none" stroke="${LU.M.foam}" stroke-width="${n(20 * (1 - 0.5 * q))}" stroke-linecap="round" opacity="${n(0.9 * op)}"/>`;
+  for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2, vx = 520 * a + 60 * (LU.hash(i + 3) - 0.5), vy = 900 * (1 - 0.45 * Math.abs(a)) * (0.75 + 0.35 * LU.hash(i + 21)), r = 13 + 11 * LU.hash(i + 41); s += `<circle cx="${n(x + 40 * a + vx * u)}" cy="${n(y - 20 - vy * u + 2300 * u * u)}" r="${n(r * (1 - 0.35 * q))}" fill="${LU.M.foam}" stroke="${LU.INK}" stroke-width="2" stroke-opacity=".4" opacity="${n(op)}"/>`; }
+  return s;
+};
 function shot33B(t, x) {
-  const u = t - x.t0; KIT = x;
-  const fly = sm((t - 79.1) / 0.25), dropY = 260 * (1 - fly);
+  const u = t - x.t0; KIT = x; let D = null;
   return scene(x, t, {
-    boy: { ...who(BOY, () => { const s = boy33B(u); return { ...s, at: { ...s.at, x: s.at.x + 130 * (1 - fly), y: s.at.y - 260 * Math.sin(Math.PI * fly) * 0.6 - 0 * dropY } }; }), drawn: (person, pose, at, st) => BM.drawClaw(person, st) + BM.fists(person, st), mode: "under", under: { still: true, tint: 0.14 } },
+    boy: { ...who(BOY, () => { const s = boy33B(u); D = dive33(t, s.wrist); return { ...s, at: { ...s.at, x: s.at.x + D.dx, y: s.at.y + D.dy } }; }), drawn: (person, pose, at, st) => BM.drawClaw(person, st) + (D.held ? BM.fists(person, st) : ""), mode: "under", under: { still: true, tint: 0.14 } },
     extra: (c) => {
-      const st = c.pic.boy.st, w = [st.wrist.L, st.wrist.R].sort((p, q) => p[0] - q[0]), [a, b] = w;
-      const sp = t > 79.3 && t < 80.2 ? spray(a[0], a[1], 200, t - 79.35, { amt: 1, h: 220, n: 18, seed: 4 }) : "";
-      return { mid: c.under(ropeSvg([[-60, a[1] + 14], [a[0] - 140, a[1] + 10], [a[0], a[1] + 6], [b[0] + 64, b[1] + 8]], "cutEnd", t, { k: 136, seed: 5 }), { still: true }), front: sp };
+      const { a, b, dx, dy, endX, held } = D, ya = a[1] + 6 + (held ? dy : 0), yb = b[1] + 8 + (held ? dy : 0);
+      const pts = held ? [[-60, a[1] + 14], [a[0] + dx - 140, a[1] + 10], [a[0] + dx, ya], [b[0] + dx, yb], [endX, yb]] : [[-60, a[1] + 14], [endX - 420, a[1] + 12], [endX - 180, a[1] + 8], [endX, b[1] + 8]];
+      return { mid: c.under(ropeSvg(pts, "cutEnd", t, { k: 136, seed: 5 }), { still: true }) + splash33(a[0] - 10, a[1], t - LAND33) };
     },
   });
 }
