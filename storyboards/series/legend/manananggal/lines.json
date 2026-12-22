@@ -1,0 +1,186 @@
+{
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "J": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "style": "a real young man of twenty-four, natural sincere voice, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/re-mother.wav",
+   "style": "a real mother of sixty, warm mature voice, full of feeling",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "T": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman, warm, tender, full clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Her legs are home. The rest is right behind him.",
+   "low, close, calm, a small pause after the first sentence"
+  ],
+  [
+   "L02",
+   "N",
+   "Every night, he warms her cold feet.",
+   "warm, intimate"
+  ],
+  [
+   "L03",
+   "N",
+   "Tonight, he found them out here.",
+   "lower, a little sad"
+  ],
+  [
+   "L04",
+   "J",
+   "Tala... who did this to you?",
+   "crying, tender, shocked, clear"
+  ],
+  [
+   "L05",
+   "M",
+   "Let go, Mateo! She's a manananggal!",
+   "shouting in fear, clear"
+  ],
+  [
+   "L06",
+   "M",
+   "It lives in her throat. Her husband gets it next.",
+   "urgent, frightened, clear, looking around"
+  ],
+  [
+   "L07",
+   "M",
+   "Where's the rest of her?",
+   "sudden, frightened"
+  ],
+  [
+   "L08",
+   "M",
+   "That scar. She always hid that foot from me.",
+   "puzzled, slower, remembering"
+  ],
+  [
+   "L09",
+   "M",
+   "Those are my sister's feet.",
+   "shaken, close to tears, clear"
+  ],
+  [
+   "L10",
+   "J",
+   "Nanay... Aunt Luz has been gone forty years.",
+   "confused, shaken"
+  ],
+  [
+   "L11",
+   "M",
+   "Salt them, and she can't get back on. At the third crow, she dies.",
+   "urgent, firm, clear"
+  ],
+  [
+   "L12",
+   "M",
+   "I can't look. Do it.",
+   "in tears, firm"
+  ],
+  [
+   "L13",
+   "M",
+   "Is it done?",
+   "tense, quiet but full voice"
+  ],
+  [
+   "L14",
+   "J",
+   "It's done.",
+   "lying, too calm"
+  ],
+  [
+   "L15",
+   "T",
+   "You saw me. And you stayed.",
+   "tender, moved, happy"
+  ],
+  [
+   "L16",
+   "M",
+   "Sleep now, Luz.",
+   "very tender, like to a sleeping child, crying"
+  ],
+  [
+   "L17",
+   "T",
+   "Wait for me.",
+   "happy, light, tender"
+  ],
+  [
+   "L18",
+   "J",
+   "Tala, no!",
+   "desperate shout"
+  ],
+  [
+   "L19",
+   "M",
+   "Now she can rest.",
+   "tired, sad, relieved"
+  ],
+  [
+   "L20",
+   "T",
+   "I never took them. She gave them to me.",
+   "hurt, sincere, tender"
+  ],
+  [
+   "L21",
+   "T",
+   "And now somebody has to give me theirs.",
+   "calm, sad, a little frightening"
+  ],
+  [
+   "L22",
+   "J",
+   "Take mine.",
+   "quiet, certain, clear"
+  ],
+  [
+   "L23",
+   "M",
+   "Then you'll die, Mateo!",
+   "desperate, loud"
+  ],
+  [
+   "L24",
+   "T",
+   "No. I kept one for you.",
+   "moved, tender, smiling through tears"
+  ],
+  [
+   "L25",
+   "N",
+   "Two of them. One pair of legs.",
+   "low, close, slow"
+  ],
+  [
+   "L26",
+   "M",
+   "Mateo?",
+   "hopeful, trembling, full of joy"
+  ]
+ ]
+}

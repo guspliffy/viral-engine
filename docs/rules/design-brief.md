@@ -36,8 +36,10 @@ and every video's review rounds update it (step 5).
    NO -> go back, redo, re-render. Add the guide's phone sheet and measuring pass (A12): every shot still at 360x640
    with what a stranger would call it, and the measured sizes and light values next to each hero still.
 3. **One check of the combined sheets, EARLY** (a FRESH `creative-director`, effort high), before any
-   shot is built: the characters standing, sitting and lying IN the sets, frame 0, the held moment, the props sheet.
-   It gets the sheets + this file + the design guide + the bar sheets, and returns a numbered fix list (each item:
+   shot is built. It puts the finished parts TOGETHER itself: `proof/combo.mjs`, 12-20 real frames at the plan's
+   anchors (set + people + hands + props, one function per framing, frame 0 and the held moment among them), judges
+   those beside the keys, and commits the file: the scene writers start from it (The Unquiet Grave: all 28 shots
+   stood in 11 min, board $10 against $35). It gets this file and the guide, and returns a numbered fix list (each item:
    where, what is wrong, the concrete fix, and the guide section it breaks or `NEW`) and a last line `DESIGN: PASS` or
    `DESIGN: FIX <n>`. It is one check, not a loop: each side fixes its own items and the director confirms them with
    the measuring pass and a 12 fps strip of every held pose (guide A13). No second round.
@@ -106,13 +108,13 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
 ## The check prompt (copy)
 
 "You are the creative head checking a design BEFORE it is built. Attached: the design sheets (characters,
-sets, props and light, and the characters placed in the sets), frame 0, the held moment, the frame 0 strip,
-the bar sheets (Tiger, Sandman, Baba Yaga), the design brief and the design guide. Judge like Jonny: is it
+sets, props and light); draw the frames together in `proof/combo.mjs` first (frame 0, the held moment, every set),
+with the bar sheets (Tiger, Sandman, Baba Yaga), the design brief and the design guide. Judge like Jonny: is it
 appealing, realistic within its style, lovingly detailed, are hands simple and clean (separate fingers, joints or nails = a fix item), do the characters look like they
 can act, is anything weird-looking? Compare against the bar: name where it is below it. Return a numbered fix list,
 each item: sheet/cell, what is wrong, the concrete fix (shape, colour, size, light), and the design guide section it
 breaks (for example A5.2) or NEW when the guide has no line for it. At most 15 items, most important first. Last
-line: DESIGN: PASS or DESIGN: FIX <n>. Do not draw, do not write code."
+line: DESIGN: PASS or DESIGN: FIX <n>. Write no code but `proof/combo.mjs`; try a small fix there and paste the exact change."
 
 ## At delivery
 
