@@ -62,17 +62,17 @@ export function marble(o = {}) {
   // eye angles (u right, v down, radians) on the ball -> screen
   const P = (u, v) => { let X = Math.sin(u) * Math.cos(v), Y = Math.sin(v), Z = Math.cos(u) * Math.cos(v); [X, Y] = [X * cr - Y * sr, X * sr + Y * cr];
     const p = X * ax + Y * ay, q = -X * ay + Y * ax, p2 = p * ca + Z * sa, z = Z * ca - p * sa; let X2 = p2 * ax - q * ay, Y2 = p2 * ay + q * ax; if (z < 0) { const l = Math.hypot(X2, Y2) || 1; X2 /= l; Y2 /= l; } return [x + X2 * r, y + Y2 * r, 0, z]; };
-  const big = r > 90, midd = r > 26, C = RISE[col] ?? RISE.brown, [iris, irisD, irisL] = C.map((k) => M[k]), lw = Math.max(1.6, Math.min(9, r * 0.06 + 0.8));
+  const big = r > 90, midd = r > 40, G1 = mix(M.glass, M.glassS, 0.42), G2 = mix(M.glassS, E.ink, 0.25), C = RISE[col] ?? RISE.brown, [iris, irisD, irisL] = C.map((k) => M[k]), lw = Math.max(1.6, Math.min(9, r * 0.06 + 0.8));
   let s = "";
-  if (glow > 0) s += [[1.62, 0.1], [1.36, 0.16], [1.16, 0.26]].map(([q, op]) => circ(x, y, r * q * (0.96 + 0.04 * Math.sin(t * 1.7 + seed)), E.glow, op * glow)).join("");
+  if (glow > 0) s += (midd ? [[1.62, 0.1], [1.36, 0.16], [1.16, 0.26]] : [[1.5, 0.16], [1.2, 0.28]]).map(([q, op]) => circ(x, y, r * q * (0.96 + 0.04 * Math.sin(t * 1.7 + seed)), E.glow, op * glow)).join("");
   const [cd, cu] = clip(`M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0`);
-  s += circ(x, y, r, M.glass);
+  s += circ(x, y, r, G1);
   s += cd + `<g ${cu}>`;
-  s += circ(x - r * 0.16, y - r * 0.2, r * 1.02, mix(M.glass, M.glassL, 0.22));
-  s += `<path fill-rule="evenodd" fill="${M.glassS}" opacity=".75" d="M${r1(x - 2 * r)} ${r1(y - 2 * r)}h${r1(4 * r)}v${r1(4 * r)}h${r1(-4 * r)}ZM${r1(x - 1.12 * r)} ${r1(y - r * 0.16)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0Z"/>`;
-  if (big) s += ornament(P, r, M.glassL, seed);
+  s += circ(x - r * 0.16, y - r * 0.2, r * 1.02, mix(G1, M.glassL, 0.12));
+  s += `<path fill-rule="evenodd" fill="${G2}" opacity=".75" d="M${r1(x - 2 * r)} ${r1(y - 2 * r)}h${r1(4 * r)}v${r1(4 * r)}h${r1(-4 * r)}ZM${r1(x - 1.12 * r)} ${r1(y - r * 0.16)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0Z"/>`;
+  if (big) s += ornament(P, r, E.sand, seed);
   // the almond
-  const wu = 1.12, up = lerp(0.42, 0.86, wide), lo = lerp(0.4, 0.72, wide), cen = P(0, 0), N = big ? 22 : midd ? 14 : 10, al = [];
+  const wu = 1.12, up = lerp(0.42, 0.86, wide), lo = lerp(0.4, 0.72, wide), cen = P(0, 0), N = big ? 18 : midd ? 10 : 8, al = [];
   const edge = (u, h) => h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / wu, 2.1)), 0.72);
   for (let i = 0; i <= N; i++) { const u = lerp(-wu, wu, i / N); al.push(P(u, -edge(u, up) - 0.02)); }
   for (let i = N - 1; i > 0; i--) { const u = lerp(-wu, wu, i / N); al.push(P(u, edge(u, lo))); }
@@ -80,12 +80,12 @@ export function marble(o = {}) {
   if (seen) {
     const ad = poly(alv), [ed, eu] = clip(ad);
     s += fill(ad, M.ball) + ed + `<g ${eu}>`;
-    const ring = (ra, n = big ? 30 : midd ? 18 : 12, dv = 0.02) => { const q = []; let vis = false; for (let i = 0; i < n; i++) { const an = i / n * TAU, p = P(Math.cos(an) * ra, Math.sin(an) * ra + dv); if (p[3] > 0) vis = true; q.push(p); } if (!vis) return ""; const v = onBall(q, x, y, r); return v.length > 2 ? poly(v) : ""; };
+    const ring = (ra, n = big ? 28 : midd ? 16 : 11, dv = 0.02) => { const q = []; let vis = false; for (let i = 0; i < n; i++) { const an = i / n * TAU, p = P(Math.cos(an) * ra, Math.sin(an) * ra + dv); if (p[3] > 0) vis = true; q.push(p); } if (!vis) return ""; const v = onBall(q, x, y, r); return v.length > 2 ? poly(v) : ""; };
     const I = 0.6, pu = lerp(0.27, 0.2, o.lightIn ?? 0);
     const iD = ring(I); if (iD) {
       s += fill(iD, irisD) + fill(ring(I * 0.86), iris);
       if (midd) { // the iris: light rays, dark rays, a light lower crescent
-        const n = big ? 34 : 14; let a1 = "", a2 = "";
+        const n = big ? 32 : 10; let a1 = "", a2 = "";
         for (let i = 0; i < n; i++) { const an = (i + jit(seed + i, 0.3)) / n * TAU, r0 = lerp(pu, I, 0.12 + 0.16 * hash(seed + i * 3)), rr = lerp(pu, I, 0.66 + 0.24 * hash(seed + i * 5)), p = P(Math.cos(an) * r0, Math.sin(an) * r0 + 0.02), q = P(Math.cos(an) * rr, Math.sin(an) * rr + 0.02); if (p[3] < 0 || q[3] < 0) continue; const d = `M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}`; if (i % 2) a1 += d; else a2 += d; }
         const low = []; for (let i = 0; i <= 8; i++) { const an = lerp(0.35, 2.6, i / 8); low.push(P(Math.cos(an) * I * 0.8, Math.sin(an) * I * 0.8 + 0.02)); } for (let i = 8; i >= 0; i--) { const an = lerp(0.35, 2.6, i / 8), q = I * (0.8 - 0.26 * Math.sin(i / 8 * Math.PI)); low.push(P(Math.cos(an) * q, Math.sin(an) * q + 0.02)); }
         s += fill(poly(low), irisL, 0.75) + (a1 ? line(a1, irisL, r * 0.022 + 0.5, 0.9) : "") + (a2 ? line(a2, irisD, r * 0.026 + 0.5, 0.85) : "");
@@ -127,7 +127,7 @@ function ornament(P, r, col, seed) {
   let s = ""; const leaf = (u, v, an, l) => { const c = Math.cos(an), q = Math.sin(an), w = l * 0.3, p = [[0, 0], [l * 0.5, -w], [l, 0], [l * 0.5, w]].map(([a, b]) => P(u + a * c - b * q, v + a * q + b * c)); return p.every((z) => z[3] > 0.05) ? path(p) : ""; };
   for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const u = sd * (0.34 + i * 0.24), v = 1.16 - i * 0.07; s += leaf(u, v, sd > 0 ? -0.95 : -2.19, 0.25) + (i < 3 ? leaf(u + sd * 0.06, v + 0.03, sd > 0 ? 0.35 : 2.79, 0.17) : ""); }
   for (let i = 0; i < 6; i++) s += leaf(0, 1.1, i / 6 * TAU + 0.5, 0.18);
-  return s ? fill(s, col, 0.3) : "";
+  return s ? fill(s, col, 0.42) : "";
 }
 // 13: an eye flies out of the dark: a brown light with a short tail. from, to [x, y], u 0..1; bow = how far the way bends (px); r = 26
 export function flyLight({ from = [330, 1000], to = [760, 1100], u = 0.5, bow = -160, r = 26, col = "brown", t = 0, seed = 1, fleck = true } = {}) {
@@ -214,26 +214,28 @@ export function sack(o = {}) {
 const HANDS = { palm: { palm: [[-0.2, -0.04], [-0.24, 0.14], [-0.27, 0.34], [-0.23, 0.5], [-0.05, 0.58], [0.15, 0.56], [0.26, 0.44], [0.27, 0.26], [0.22, 0.08], [0.19, -0.04]],
   F: [[-0.19, 0.42, 128, 0.37, 0.076], [-0.1, 0.5, 106, 0.44, 0.081], [0.045, 0.5, 90, 0.46, 0.084], [0.16, 0.45, 72, 0.42, 0.082]], T: [0.17, 0.22, 26, 0.45, 0.09] } };
 export function girlHand(o = {}) {
-  const { x = 560, y = 760, k = 900, ang = 0, side = 1, fold = 0, wiggle = 0, t = 0, root = null, ball = null } = o, H = HANDS.palm, u = k * 0.6, G = ease(fold);
+  const { x = 560, y = 760, k = 900, ang = 0, side = 1, fold = 0, wiggle = 0, t = 0, root = null, ball = null, pal = M } = o, H = HANDS.palm, u = k * 0.6, G = ease(fold);
   const L = ([a, b]) => { const p = rot([a * side, b], ang); return [x + p[0] * u, y + p[1] * u]; }, lw = clamp(k * 0.009, 3.5, 9), wv = (i) => wiggle * Math.sin(t * 9 - i * 0.75);
-  const finger = ([bx, by, an, l, w], i, th) => { const a0 = an + wv(i) * 9 + (th ? G * 62 : (90 - an) * G * 0.55), bend = wv(i + 1) * 14 + (th ? 24 * G : 0), ph = th ? G * 0.25 : G * 2.62 + Math.max(0, wv(i)) * 0.22, l1 = l * 0.45, l2 = l * 0.55 * Math.cos(ph) * (1 - G * 0.1), l1b = l1 * (1 - 0.42 * (th ? 0 : G));
-    const c = (q) => [Math.cos(q * D), Math.sin(q * D)], d1 = c(a0), d2 = c(a0 + bend), m = [bx + d1[0] * l1b, by + d1[1] * l1b], e = [m[0] + d2[0] * l2, m[1] + d2[1] * l2]; return { P: tubePts(sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m, e].map(L), 4), [w * u * 1.04, w * u, w * u * (1.02 + 0.1 * G), w * u * (0.93 + 0.14 * G)], { root: true }), tip: L(e), mid: L(m) }; };
+  const finger = ([bx, by, an, l, w], i, th) => { const a0 = an + wv(i) * 9 + (th ? G * 92 : (90 - an) * G * 0.5), bend = wv(i + 1) * 14 + (th ? 34 * G : 0), ph = th ? G * 0.25 : G * 2.62 + Math.max(0, wv(i)) * 0.22, l1 = l * 0.45, l2 = l * 0.55 * Math.cos(ph) * (th ? 1 - 0.2 * G : 1), l1b = l1 * (1 - (th ? 0.25 : 0.34) * G);
+    const c = (q) => [Math.cos(q * D), Math.sin(q * D)], d1 = c(a0), d2 = c(a0 + bend), m = [bx + d1[0] * l1b, by + d1[1] * l1b], e = [m[0] + d2[0] * l2, m[1] + d2[1] * l2]; const back2 = l2 < 0, W2 = w * u * (1 + 0.1 * G), cp = tubePts([m, [lerp(m[0], e[0], 0.5), lerp(m[1], e[1], 0.5)], [e[0], e[1] + (back2 ? -0.004 : 0.004)]].map(L), [W2, W2 * 1.02, W2], { root: true });
+    return { back: back2, lobe: cp, P: tubePts(back2 ? sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m].map(L), 4) : sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m, e].map(L), 4), [w * u * 1.04, w * u, w * u * (1.02 + 0.1 * G), back2 ? W2 : w * u * (0.93 + 0.17 * G)], { root: true }), tip: L(e), mid: L(m) }; };
   const F = H.F.map((f, i) => finger(f, i)), T = finger(H.T, 4, true), palm = path(H.palm.map(L)), ds = F.map((f) => path(f.P)), td = path(T.P);
   const S = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}" stroke-linejoin="round"/>`; let s = S(palm) + ds.map(S).join("") + S(td);
-  const [cd, cu] = clip(palm), all = palm + ds.join("") + td, [ad, au] = clip(all), sh = side > 0 ? 1 : -1;
+  const id2 = SM.uid("c"), [cd, cu] = clip(palm), all = palm + ds.join("") + td, [ad, au] = clip(all), sh = side > 0 ? 1 : -1;
   // skin, one hard shadow on the side away from the moon, a pale rim on the moon side
-  const tone = (d, off) => { const [e, c] = clip(d); return fill(d, M.skinS) + e + `<g ${c}><path d="${d}" fill="${M.skin}" transform="translate(${r1(-off * sh)} ${r1(-off * 0.5)})"/></g>`; };
+  const tone = (d, off) => { const [e, c] = clip(d); return fill(d, pal.skinS) + e + `<g ${c}><path d="${d}" fill="${pal.skin}" transform="translate(${r1(-off * sh)} ${r1(-off * 0.5)})"/></g>`; };
   s += tone(palm, u * 0.05) + tone(td, u * 0.03);
   ds.forEach((d, i) => { s += tone(d, u * 0.028); });
-  s += cd + `<g ${cu}>` + fill(path([[-0.2, 0.06], [-0.22, 0.3], [-0.16, 0.5], [0, 0.55], [0.16, 0.5], [0.2, 0.3], [0.17, 0.02]].map(L)), M.skin, 1 - G * 0.85) + fill(path([[-0.02, 0.34], [0.09, 0.27], [0.17, 0.32], [0.18, 0.42], [0.07, 0.47], [-0.03, 0.43]].map(L)), M.blush, 0.2 * (1 - G)) + "</g>";
+  s += cd + `<g ${cu}>` + fill(path([[-0.2, 0.06], [-0.22, 0.3], [-0.16, 0.5], [0, 0.55], [0.16, 0.5], [0.2, 0.3], [0.17, 0.02]].map(L)), pal.skin, 1 - G * 0.85) + "</g>";
   if (ball && G > 0.05) s += marble({ ...ball, ...(ball.x === undefined ? { x: L([0, 0.52])[0], y: L([0, 0.52])[1] } : {}) });
-  if (G > 0.12) { const op = clamp((G - 0.12) / 0.3); s += `<g opacity="${Math.round(op * 100) / 100}">`; F.slice().reverse().forEach((f, i) => { const d = path(f.P); s += S(d).replace(r1(lw * 2), r1(lw * 1.4)) + tone(d, u * 0.028); }); s += inked(td, M.skin, lw * 0.9) + "</g>"; }
+  const curled = F.filter((f) => f.back); if (curled.length) { const op = clamp((G - 0.58) / 0.16); s += `<g opacity="${Math.round(op * 100) / 100}">`; curled.slice().reverse().forEach((f) => { const d = path(f.lobe); s += inked(d, pal.skinS, lw * 1.5) + tone(d, u * 0.03); }); s += "</g>"; }
+  if (G > 0.3) s += `<g opacity="${r1(clamp((G - 0.3) / 0.3) * 10) / 10}">` + S(td) .replace(`stroke-width="${r1(lw * 2)}"`, `stroke-width="${r1(lw * 1.5)}"`) + tone(td, u * 0.03) + cd.replace(/id="[^"]+"/, `id="${id2}"`) + `<g clip-path="url(#${id2})">` + circ(...L([0.13, 0.2]), u * 0.105, pal.skin) + "</g></g>";
   s += ad + `<g ${au}>` + line([...ds, palm].join(""), E.moonRim, lw * 0.9, 0) + "</g>";
   // the wide white sleeve, gathered at the wrist
   const w = L([0, 0]), R = root ?? [x + (x > 540 ? -10 : 40), y - k * 0.95], dx = w[0] - R[0], dy = w[1] - R[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, q = (a, b) => [R[0] + ux * a * l - uy * b * u, R[1] + uy * a * l + ux * b * u], j = Math.sin(t * 1.6) * 0.012;
   const A = [q(-0.05, 0.2), q(0.3, 0.27 + j), q(0.62, 0.34 + j), q(0.88, 0.35), q(1.0, 0.31, 1), q(1.035, 0.2), q(1.05, 0), q(1.035, -0.2), q(1.0, -0.31, 1), q(0.88, -0.35), q(0.62, -0.33 + j), q(0.3, -0.26 + j), q(-0.05, -0.2)], sd = path(A), [se, su] = clip(sd);
-  let v = inked(sd, M.gown, lw * 2) + se + `<g ${su}>` + fill(path([q(-0.05, 0.4), q(1.1, 0.5), q(1.1, 0.12), q(0.9, 0.2), q(0.6, 0.12), q(0.3, 0.14), q(-0.05, 0.06)]), M.gownS) + fill(path([q(0.1, -0.19), q(0.5, -0.27), q(0.84, -0.29), q(0.6, -0.2), q(0.3, -0.15)]), M.gownL);
-  for (const [a, b, c, d, e2] of [[0.99, 0.18, 0.72, 0.17, 0.5], [0.99, 0.02, 0.76, 0.0, 0.46], [0.99, -0.14, 0.78, -0.13, 0.6], [0.3, 0.1, 0.45, 0.05, 0.6]]) v += fill(path(tubePts(sample([q(a, b), q(c, d), q(e2, d * 0.7)], 5), (z) => u * 0.014 * Math.sin(Math.PI * (0.25 + 0.75 * z)) + 0.6)), M.gownS) + line(path([q(a, b), q(c, d), q(e2, d * 0.7)], false), E.ink, lw * 0.45);
+  let v = inked(sd, pal.gown, lw * 2) + se + `<g ${su}>` + fill(path([q(-0.05, 0.4), q(1.1, 0.5), q(1.1, 0.12), q(0.9, 0.2), q(0.6, 0.12), q(0.3, 0.14), q(-0.05, 0.06)]), pal.gownS) + fill(path([q(0.1, -0.19), q(0.5, -0.27), q(0.84, -0.29), q(0.6, -0.2), q(0.3, -0.15)]), pal.gownL);
+  for (const [a, b, c, d, e2] of [[0.99, 0.18, 0.72, 0.17, 0.5], [0.99, 0.02, 0.76, 0.0, 0.46], [0.99, -0.14, 0.78, -0.13, 0.6], [0.3, 0.1, 0.45, 0.05, 0.6]]) v += fill(path(tubePts(sample([q(a, b), q(c, d), q(e2, d * 0.7)], 5), (z) => u * 0.014 * Math.sin(Math.PI * (0.25 + 0.75 * z)) + 0.6)), pal.gownS) + line(path([q(a, b), q(c, d), q(e2, d * 0.7)], false), E.ink, lw * 0.45);
   v += "</g>"; const cf = path([q(0.93, 0.325), q(0.955, 0.12), q(0.955, -0.12), q(0.93, -0.325)], false); v += line(cf, E.ink, lw * 0.8) + line(path([q(0.2, -0.24), q(0.62, -0.315), q(0.86, -0.335)], false), E.moonRim, lw * 0.6, 0.8);
   return { svg: s + v, hand: s, sleeve: v, at: { wrist: w, tip: F[2].tip, palm: L([0, 0.42]), thumb: T.tip } };
 }
@@ -249,36 +251,41 @@ const toLook = (x, y, r, L, fall = 1.1) => { const dx = L[0] - x, dy = L[1] - y,
 // rows: [y, r, xs, fold in front?]; far to near. The middle of the third depth belongs to the two brown ones.
 export function sackInside(o = {}) {
   const { t = 0, zoom = 1, light = 0.3 } = o, look = o.look ?? [540, -300], hero = { colL: "brown", colR: "brown", x: 540, y: 1080, r: 170, gone: {}, ...(o.hero ?? {}) }, cd = mix(M.sackD, E.pupil, 0.35);
+  const hpal = o.hand ? { ...SM.mood("night") } : null; if (hpal) SM.mood("sack");
   let b = `<rect x="-130" y="-130" width="1340" height="2180" fill="${cd}"/>`, f = "";
   // hanging cloth above, light falling in
   const hang = [[-140, 40, 330, 210], [150, -30, 470, 300], [420, -60, 380, 190], [650, -40, 520, 330], [930, 20, 360, 230]]; hang.forEach(([x, y, h, w], i) => { const d = path([[x, y - 160, 1], [x + w * 0.1, y + h * 0.5], [x + w * 0.42, y + h], [x + w * 0.8, y + h * 0.62], [x + w * 1.1, y - 160, 1]]); b += inked(d, i % 2 ? M.sackS : mix(M.sackS, M.sackD, 0.5), 5) + fill(path([[x + w * 0.5, y - 160, 1], [x + w * 0.46, y + h * 0.5], [x + w * 0.44, y + h * 0.94], [x + w * 0.8, y + h * 0.58], [x + w * 1.08, y - 160, 1]]), M.sackD, 0.75); });
   if (light > 0) b += [[1, 0.1], [0.66, 0.12], [0.36, 0.14]].map(([q, op]) => fill(path([[540 - 210 * q, -140, 1], [540 - 560 * q, 1300, 1], [540, 1420], [540 + 560 * q, 1300, 1], [540 + 210 * q, -140, 1]]), E.moonRim, op * light * 1.6)).join("");
-  const put = (x, y, r, i, extra = {}) => marble({ x: x + Math.sin(t * 0.8 + i) * r * 0.02, y: y + Math.abs(Math.sin(t * 0.55 + i * 2)) * -r * 0.02, r, col: COLS[i % COLS.length], look: toLook(x, y, r, [look[0] + jit(i, 60), look[1] + jit(i + 5, 60)]), roll: jit(i * 3, 26), wide: 0.35 + 0.5 * hash(i * 7), glow: 0.55, t, seed: 20 + i, ...extra });
-  const row = (y, r, xs, k) => xs.map((x, i) => put(x, y + jit(k * 9 + i, r * 0.34), r * (0.88 + 0.24 * hash(k * 5 + i)), k * 11 + i)).join("");
+  const put = (x, y, r, i, extra = {}) => marble({ x: x + Math.sin(t * 0.8 + i) * r * 0.02, y: y + Math.abs(Math.sin(t * 0.55 + i * 2)) * -r * 0.02, r, col: COLS[i % COLS.length], look: toLook(x, y, r, [look[0] + jit(i, 60), look[1] + jit(i + 5, 60)], 0.8), roll: jit(i * 3, 26), wide: 0.35 + 0.5 * hash(i * 7), glow: 0.55, t, seed: 20 + i, ...extra });
+  const Y = (F, x) => { const S = sample(F, 5); for (let i = 1; i < S.length; i++) if (x <= S[i][0]) return lerp(S[i - 1][1], S[i][1], (x - S[i - 1][0]) / (S[i][0] - S[i - 1][0] || 1)); return S.at(-1)[1]; };
+  const row = (F, A, k) => A.map(([x, r, up = 0.45], i) => put(x, Y(F, x) - r * up, r, k * 11 + i)).join("");
   const mist = (op) => `<rect x="-130" y="-130" width="1340" height="2180" fill="${cd}" opacity="${op}"/>`;
-  b += row(470, 26, [90, 210, 318, 432, 560, 668, 790, 905, 1010], 1) + fold([[-130, 480], [120, 500], [300, 484], [500, 512], [700, 488], [900, 506], [1210, 476]], { col: mix(M.sackS, cd, 0.5), shade: cd, h: 40, lw: 3.5, seed: 1 }) + mist(0.25);
-  b += row(610, 40, [40, 170, 300, 424, 610, 735, 860, 1000], 2) + fold([[-130, 610], [80, 646], [280, 618], [480, 652], [680, 622], [880, 652], [1210, 610]], { col: mix(M.sackS, cd, 0.3), shade: M.sackD, h: 54, lw: 4, seed: 2, deco: "dots" }) + mist(0.16);
-  b += row(775, 58, [70, 225, 395, 545, 700, 860, 1015], 3) + fold([[-130, 790], [100, 826], [330, 792], [540, 836], [760, 800], [960, 830], [1210, 780]], { col: M.sackS, shade: M.sackD, h: 70, lw: 5, seed: 3, deco: "check" }) + mist(0.08);
+  const F1 = [[-130, 400], [80, 470], [270, 420], [450, 505], [640, 440], [850, 520], [1210, 390]], F2 = [[-130, 640], [60, 580], [250, 650], [440, 575], [640, 668], [850, 590], [1210, 690]], F3 = [[-130, 730], [110, 850], [330, 745], [530, 838], [740, 775], [950, 850], [1210, 700]];
+  const F4 = [[-130, 1090], [40, 1140], [200, 1218], [370, 1262], [540, 1200], [700, 1262], [880, 1206], [1040, 1110], [1210, 1060]], F5 = [[-130, 1540], [90, 1450], [320, 1400], [540, 1500], [790, 1440], [1000, 1530], [1210, 1590]], F6 = [[-130, 1640], [120, 1730], [340, 1690], [560, 1590], [780, 1680], [980, 1750], [1210, 1680]];
+  b += row(F1, [[60, 24], [168, 30, 0.2], [262, 22, 0.7], [385, 32], [505, 24, 0.3], [640, 30, 0.7], [742, 24, 0.2], [880, 33], [990, 25, 0.6]], 1) + fold(F1, { col: mix(M.sackS, cd, 0.5), shade: cd, h: 40, lw: 3.5, seed: 1 }) + mist(0.25);
+  b += row(F2, [[50, 40, 0.6], [180, 34, 0.2], [310, 44, 0.3], [440, 38, 0.8], [585, 36, 0.3], [700, 44, 0.2], [840, 39, 0.7], [985, 45, 0.3]], 2) + fold(F2, { col: mix(M.sackS, cd, 0.3), shade: M.sackD, h: 54, lw: 4, seed: 2, deco: "dots" }) + mist(0.16);
+  b += row(F3, [[30, 66, 0.3], [190, 54, 0.3], [338, 62, 0.8], [492, 50, 0.3], [610, 56, 0.3], [760, 66, 0.75], [905, 52, 0.2], [1040, 62, 0.7]], 3) + fold(F3, { col: M.sackS, shade: M.sackD, h: 70, lw: 5, seed: 3, deco: "check" }) + mist(0.08);
   // the two side by side
-  const HX = [hero.x - hero.r * 1.06, hero.x + hero.r * 1.06], hr = hero.r; b += row(960, 74, [16, 1064], 4);
-  b += [0, 1].map((i) => { const g0 = clamp(hero.gone?.[i ? "R" : "L"] ?? 0); if (g0 >= 1) return ""; const g = ease(g0), sd = i ? 1 : -1, c = i ? hero.colR : hero.colL, X = HX[i] + sd * g * hr * 1.5, Y = hero.y + g * hr * 1.25 - Math.sin(g * Math.PI) * hr * 0.14; return marble({ x: X, y: Y, r: hr * (1 - g * 0.06), col: c, fleck: c === "brown", glow: 0.9, look: hero.look ?? toLook(HX[i], hero.y, hr, look, 0.95), roll: sd * g * 210 + sd * -4, wide: 0.75, t, seed: 3 + i }); }).join("");
-  if (hero.blue) b += marble({ x: HX[hero.blue === "R" ? 1 : 0], y: hero.y, r: hr, col: "blue", glow: 0.7, look: toLook(HX[0], hero.y, hr, look, 0.8), wide: 0.8, t, seed: 9 });
-  f += fold([[-130, 1180], [40, 1150], [200, 1218], [370, 1262], [540, 1206], [700, 1262], [880, 1214], [1040, 1140], [1210, 1180]], { col: mix(M.sack, M.sackS, 0.5), shade: M.sackS, h: 84, lw: 6, seed: 4, deco: "flowers" });
-  f += row(1400, 104, [95, 325, 560, 790, 1010], 5) + fold([[-130, 1460], [90, 1486], [320, 1440], [540, 1496], [790, 1446], [1000, 1490], [1210, 1440]], { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 90, lw: 6.5, seed: 5, deco: "dots" });
-  f += row(1610, 138, [30, 350, 700, 1040], 6) + fold([[-130, 1700], [100, 1722], [340, 1690], [540, 1728], [760, 1688], [980, 1722], [1210, 1680]], { col: M.sack, shade: M.sackS, h: 110, lw: 7.5, seed: 6, deco: "check" });
-  f += row(1850, 176, [190, 560, 930], 7);
+  const HX = [hero.x - hero.r * 1.06, hero.x + hero.r * 1.06], hr = hero.r; b += put(6, 1040, 78, 44) + put(1078, 1000, 84, 45);
+  const hl = hero.look ?? toLook(HX[0], hero.y, hr, look, 0.72);
+  b += [0, 1].map((i) => { const g0 = clamp(hero.gone?.[i ? "R" : "L"] ?? 0); if (g0 >= 1) return ""; const g = ease(g0), sd = i ? 1 : -1, c = i ? hero.colR : hero.colL, X = HX[i] + sd * g * hr * 1.5, Yy = hero.y + g * hr * 1.45 - Math.sin(g * Math.PI) * hr * 0.14; return marble({ x: X, y: Yy, r: hr * (1 - g * 0.06), col: c, fleck: c === "brown", glow: 0.9, look: hero.look ?? toLook(HX[i], hero.y, hr, look, 0.72), roll: sd * g * 210 + sd * -4, wide: 0.75, t, seed: 3 + i }); }).join("");
+  if (hero.blue) b += marble({ x: HX[hero.blue === "R" ? 1 : 0], y: hero.y, r: hr, col: "blue", glow: 0.7, look: hl, wide: 0.8, t, seed: 9 });
+  f += fold(F4, { col: mix(M.sack, M.sackS, 0.5), shade: M.sackS, h: 84, lw: 6, seed: 4, deco: "flowers" });
+  f += row(F5, [[80, 98, 0.35], [330, 112, 0.6], [560, 96, 0.35], [775, 116, 0.5], [1010, 100, 0.5]], 5) + fold(F5, { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 90, lw: 6.5, seed: 5, deco: "dots" });
+  f += row(F6, [[60, 128, 0.4], [345, 136, 0.35], [660, 146, 0.5], [985, 132, 0.4]], 6) + fold(F6, { col: M.sack, shade: M.sackS, h: 110, lw: 7.5, seed: 6, deco: "check" });
+  f += put(180, 1860, 160, 77) + put(560, 1800, 182, 78) + put(930, 1880, 168, 79);
   // her hand from above: closes on the marble at hand.on ("L" | "R")
-  let hd = ""; if (o.hand) { const i = o.hand.on === "R" ? 1 : 0, X = o.hand.x ?? HX[i], Y = o.hand.y ?? hero.y, u = o.hand.u ?? 1, kk = o.hand.k ?? hr * 4.6; hd = girlHand({ x: X + (1 - u) * 120, y: Y - kk * 0.33 - (1 - u) * 620, k: kk, side: i ? -1 : 1, fold: (o.hand.grab ?? 0) * 0.78, wiggle: o.hand.wiggle ?? 0, t, root: [X + 150, -200], ball: (o.hand.grab ?? 0) > 0.05 ? { x: X, y: Y, r: hr * 0.92, col: o.hand.col ?? "blue", glow: 0.7, look: [0, -0.5], wide: 0.9, t, seed: 9 } : null }).svg; }
-  const z0 = o.zoomAt ?? [HX[0], hero.y], tr = zoom !== 1 ? `<g transform="${`translate(${r1(lerp(0, 540 - z0[0], clamp((zoom - 1) / 2)) + z0[0] * (1 - zoom))} ${r1(lerp(0, 960 - z0[1], clamp((zoom - 1) / 2)) + z0[1] * (1 - zoom))}) scale(${zoom.toFixed(4)})`}">` : "<g>";
-  return { svg: tr + b + hd + f + "</g>", back: tr + b + "</g>", front: tr + f + "</g>", at: { L: [HX[0], hero.y], R: [HX[1], hero.y] } };
+  let hd = ""; if (o.hand) { const i = o.hand.on === "R" ? 1 : 0, X = o.hand.x ?? HX[i], Y = o.hand.y ?? hero.y, u = o.hand.u ?? 1, kk = o.hand.k ?? hr * 4.6; hd = girlHand({ pal: hpal, x: X + (1 - u) * 120, y: Y - kk * 0.33 - (1 - u) * 620, k: kk, side: i ? -1 : 1, fold: (o.hand.grab ?? 0) * 0.8, wiggle: o.hand.wiggle ?? 0, t, root: [X + 150, -200], ball: (o.hand.grab ?? 0) > 0.05 ? { x: X, y: Y, r: hr * 0.92, col: o.hand.col ?? "blue", glow: 0.7, look: [0, -0.5], wide: 0.9, t, seed: 9 } : null }).svg; }
+  const pq = Math.hypot(...hl) || 1, pz = [HX[0] + hl[0] / pq * Math.sin(pq * TURN * D) * hr, hero.y + hl[1] / pq * Math.sin(pq * TURN * D) * hr], z0 = o.zoomAt ?? pz, tr = zoom !== 1 ? `<g transform="${`translate(${r1(lerp(0, 540 - z0[0], clamp((zoom - 1) / 2)) + z0[0] * (1 - zoom))} ${r1(lerp(0, 960 - z0[1], clamp((zoom - 1) / 2)) + z0[1] * (1 - zoom))}) scale(${zoom.toFixed(4)})`}">` : "<g>";
+  return { svg: tr + b + hd + f + "</g>", back: tr + b + "</g>", front: tr + f + "</g>", at: { L: [HX[0], hero.y], R: [HX[1], hero.y], pupil: pz } };
 }
 
 // ---------------------------------------------------------------- looking up out of the sack (we ARE the eye)
 const OPEN = [[100, 105], [180, 28], [300, -22], [470, -14], [566, 48], [622, 112], [664, 210], [656, 320], [604, 400], [585, 470], [500, 522], [410, 530], [290, 512], [190, 486], [62, 446], [26, 380], [6, 300], [22, 200]].map(([a, b]) => [a * 1.598, b * 1.598]);
 const LOW = [[30, 735, 38, 1], [93, 770, 28, 2], [622, 722, 38, 0], [475, 730, 28, 0], [160, 805, 37, 0], [287, 815, 30, 1], [378, 785, 32, 1], [552, 770, 55, 0], [65, 838, 66, 3], [233, 848, 45, 1], [337, 852, 55, 5], [445, 805, 53, 5], [628, 825, 52, 1], [180, 915, 78, 2], [509, 885, 75, 0], [383, 922, 52, 1], [305, 965, 54, 8], [453, 960, 50, 0], [80, 1040, 113, 1], [322, 1115, 126, 0], [590, 1060, 118, 7]];
 export function lookUp(o = {}) {
-  const { t = 0, open = 1, dark = 0, clinkers = 0 } = o, hand = o.hand === null ? null : { x: 560, y: 760, k: 900, wiggle: 0, grab: 0, ang: 0, ...(o.hand ?? {}) }, br = Math.sin(t * 1.7), op = ease(open);
-  const cold = { ...SM.mood("cold") }; SM.mood("sack"); const c = cold;
+  const { t = 0, open = 1, dark = 0, clinkers = 0 } = o, hand = o.hand === null ? null : { x: 500, y: 760, k: 900, wiggle: 0, grab: 0, ang: -9, ...(o.hand ?? {}) }, br = Math.sin(t * 1.7), op = ease(open);
+  const pal = { ...SM.mood("night") }, c = { ...SM.mood("cold") }; SM.mood("sack");
   const dx = Math.sin(t * 0.9) * 10, dy = br * 9, C0 = [540, 420];
   // --- the room, seen steeply from below
   let r = `<rect x="-130" y="-130" width="1340" height="1300" fill="${c.wallD}"/>`;
@@ -291,7 +298,7 @@ export function lookUp(o = {}) {
   r += inked(fd, c.sky2, 34) + line(fd, c.frame, 22) + fe + `<g ${fu}>` + fill(fd, c.sky) + fill(path([[wx - 20, wy + 260], [wx + 90, wy + 232], [wx + 210, wy + 262], [wx + 330, wy + 240], [wx + 330, wy + 400], [wx - 20, wy + 400]]), c.sky2) + circ(mc[0], mc[1], R * 1.35, c.sky2, 0.55) + circ(mc[0], mc[1], R, mix(c.sky, c.sky2, 0.6)) + `<path d="M${mc[0]} ${mc[1] - R}A${R} ${R} 0 0 1 ${mc[0]} ${mc[1] + R}Z" fill="${c.moonDisc}"/>` + circ(mc[0] + 46, mc[1] - 30, 12, c.moonS) + circ(mc[0] + 32, mc[1] + 34, 17, c.moonS) + circ(mc[0] + 72, mc[1] + 14, 8, c.moonS) + "</g>" + line(poly([[wx + 146, wy + 20], [wx + 146, wy + 340]], false), E.ink, 22) + line(poly([[wx + 146, wy + 20], [wx + 146, wy + 340]], false), c.frame, 12) + line(fd, E.ink, 4);
   r += inked(poly([[wx + 306, wy - 6], [wx + 400, wy - 60], [wx + 372, wy + 400], [wx + 274, wy + 336]]), c.frame, 8) + inked(poly([[wx + 322, wy + 20], [wx + 384, wy - 14], [wx + 360, wy + 350], [wx + 292, wy + 314]]), c.sky2, 6) + line(poly([[wx + 306, wy + 170], [wx + 374, wy + 168]], false), c.frame, 11);
   // the bed post and the painted bed rail, high over us on the left
-  r += inked(path([[-20, 470, 1], [150, 420], [330, 500, 1], [330, 760, 1], [-20, 760, 1]]), c.bed, 9) + fill(path([[-20, 500], [150, 452], [318, 524], [318, 548], [150, 482], [-20, 532]]), c.bedL) + fill(path([[176, 600], [150, 566], [118, 574], [120, 606], [176, 662], [232, 606], [234, 574], [202, 566]].map(([a, b]) => [a, b])), c.bedHeart) + [[-1, 0], [1, 0]].map(([s]) => fill(path(tubePts(sample([[176 + s * 66, 640], [176 + s * 96, 596], [176 + s * 86, 556]], 4), [5, 2])), c.bedPat) + circ(176 + s * 80, 566, 11, c.bedPat) + circ(176 + s * 104, 602, 9, c.leaf)).join("");
+  r += inked(path([[-20, 470, 1], [150, 420], [330, 500, 1], [330, 760, 1], [-20, 760, 1]]), c.bed, 9) + fill(path([[-20, 500], [150, 452], [318, 524], [318, 548], [150, 482], [-20, 532]]), c.bedL) + fill(path([[176, 590, 1], [150, 562], [120, 572], [122, 608], [176, 668, 1], [230, 608], [232, 572], [202, 562]]), c.bedHeart) + [[-1, 0], [1, 0]].map(([s]) => fill(path(tubePts(sample([[176 + s * 66, 640], [176 + s * 96, 596], [176 + s * 86, 556]], 4), [5, 2])), c.bedPat) + circ(176 + s * 80, 566, 11, c.bedPat) + circ(176 + s * 104, 602, 9, c.leaf)).join("");
   r += inked(path([[300, 760, 1], [312, 470], [296, 440], [304, 400], [392, 400], [400, 440], [384, 470], [396, 760, 1]]), c.bed, 9) + inked(path([[348, 268], [394, 284], [406, 330], [382, 376], [348, 392], [314, 376], [290, 330], [302, 284]]), c.bed, 9) + fill(path([[318, 300], [338, 284], [350, 292], [330, 318], [322, 350], [306, 334]]), c.bedL) + fill(path([[366, 470], [376, 480], [386, 750], [360, 750]]), c.bedD);
   r += [[0.95, 0.09], [0.6, 0.11]].map(([q, a]) => fill(poly([[wx + 40, wy + 60], [wx + 270, wy + 40], [540 + 420 * q, 1150], [540 - 420 * q, 1150]]), c.moonDisc, a)).join("");
   // --- the sack's own cloth round the ragged opening
@@ -309,14 +316,14 @@ export function lookUp(o = {}) {
   w += "</g>" + line(jd, E.ink, 11) + line(jd, E.moonRim, 5);
   let th = ""; for (let i = 0; i < 30; i++) { const p = J[Math.floor(hash(i * 3 + 1) * J.length)], a = Math.atan2(C0[1] - p[1], C0[0] - p[0]) + jit(i, 0.9), l = 24 + 60 * hash(i * 7); th += `M${r1(p[0])} ${r1(p[1])}q${r1(Math.cos(a) * l * 0.5)} ${r1((Math.sin(a) * l * 0.5 + 8) * op)} ${r1(Math.cos(a + 0.3) * l)} ${r1((Math.sin(a + 0.3) * l + 14 + Math.sin(t * 2 + i) * 4) * op)}`; } w += line(th, E.ink, 8) + line(th, E.moonRim, 3.5);
   // --- the marbles along the lower edge, folds between them
-  const look = o.look ?? (hand ? [hand.x, hand.y + hand.k * 0.36] : [540, 300]), m = (i0, i1) => LOW.slice(i0, i1).map(([a, b, q, cc], j) => { const i = i0 + j, x = a * 1.598, y = b * 1.598 + 20, k = clinkers * Math.max(0, Math.sin(t * 13 + i * 2.1)) ** 3; return marble({ x: x + jit(i, 9) * k, y: y - k * 16, r: q * 1.598, col: COLS[cc], look: toLook(x, y, q, [look[0] + jit(i, 50), look[1] + jit(i + 3, 50)], 1.0), roll: jit(i * 5, 14) + k * jit(i + 2, 14), wide: 0.5 + 0.4 * hash(i * 3), glow: 0.5, t, seed: 40 + i }); }).join("");
+  const look = o.look ?? (hand ? [hand.x, hand.y + hand.k * 0.36] : [540, 300]), m = (i0, i1) => LOW.slice(i0, i1).map(([a, b, q, cc], j) => { const i = i0 + j, x = a * 1.598, y = b * 1.598 + 20, k = clinkers * Math.max(0, Math.sin(t * 13 + i * 2.1)) ** 3; return marble({ x: x + jit(i, 9) * k, y: y - k * 16, r: q * 1.598, col: COLS[cc], look: toLook(x, y, q, [look[0] + jit(i, 50), look[1] + jit(i + 3, 50)], 0.86), roll: jit(i * 5, 14) + k * jit(i + 2, 14), wide: 0.5 + 0.4 * hash(i * 3), glow: 0.5, t, seed: 40 + i }); }).join("");
   const B = (P) => P.map(([a, b]) => [a * 1.598, b * 1.598 + 20]);
   let f = fold(B([[-80, 700], [20, 700], [110, 742], [230, 772], [330, 790], [420, 742], [520, 700], [620, 672], [760, 640]]), { col: mix(M.sackS, M.sackD, 0.4), shade: M.sackD, h: 70, lw: 5, seed: 11 }) + m(0, 4)
     + fold(B([[-80, 770], [60, 800], [170, 830], [270, 842], [380, 812], [470, 762], [560, 800], [660, 744], [760, 730]]), { col: M.sackS, shade: M.sackD, h: 80, lw: 6, seed: 12, deco: "dots" }) + m(4, 13)
     + fold(B([[-80, 880], [30, 888], [120, 880], [230, 900], [330, 886], [440, 860], [560, 860], [680, 850], [760, 840]]), { col: mix(M.sack, M.sackS, 0.6), shade: M.sackS, h: 80, lw: 6.5, seed: 13 }) + m(13, 18)
     + fold(B([[-80, 960], [40, 940], [170, 962], [260, 1010], [350, 984], [470, 996], [560, 930], [650, 905], [760, 900]]), { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 100, lw: 7, seed: 14, deco: "check" }) + m(18, 21)
     + fold(B([[-80, 1120], [60, 1140], [180, 1160], [300, 1212], [430, 1200], [540, 1150], [660, 1142], [760, 1120]]), { col: M.sack, shade: M.sackS, h: 90, lw: 8, seed: 15, deco: "dots" });
-  let hd = "", at = {}; if (hand) { const G = girlHand({ ...hand, fold: hand.grab, t, root: hand.root ?? [hand.x + 90, -170] }); hd = G.svg; at = G.at; }
+  let hd = "", at = {}; if (hand) { const G = girlHand({ ...hand, pal, fold: hand.grab, t, root: hand.root ?? [lerp(hand.x, 330, 0.75), -170] }); hd = G.svg; at = G.at; }
   let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${w}${f}${hd}</g>`;
   // --- closing fingers: skin right in front of the left eye. At dark = 1 the edge stands exactly on the middle of the picture.
   if (dark > 0) { const e = ease(dark), X = lerp(-120, 540, e), q = (1 - e) * 230, Pw = [[-140, -140, 1], [X - q * 0.2, -140, 1]]; for (let i = 0; i < 4; i++) { const y0 = -140 + i * 550, lag = q * [0.9, 0.1, 0, 0.6][i]; Pw.push([X - lag - q * 0.5 - 5 * e, y0 + 30], [X - lag + 4 * e, y0 + 170], [X - lag + 4 * e, y0 + 390], [X - lag - q * 0.5 - 5 * e, y0 + 520]); } Pw.push([-140, 2060, 1]); const d = path(Pw), id = SM.uid("g"), [ce, cu] = clip(d);
