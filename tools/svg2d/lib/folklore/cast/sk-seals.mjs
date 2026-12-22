@@ -59,7 +59,7 @@ const MOUTH = 0.272;
 function skull(v, o) {
   const T = levels(v), th = o.yaw * RAD, c = Math.cos(th), s = Math.sin(th), pi = (o.pitch ?? 0) * RAD, cp = Math.cos(pi), sp = Math.sin(pi), ro = (o.roll ?? 0) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);
   const at = (y) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < y) i++; const u = clamp((y - T[i][0]) / (T[i + 1][0] - T[i][0])), e = lerp(u, sm(u), 0.35); return T[i].map((a, j) => lerp(a, T[i + 1][j], j ? e : u)); };
-  const drop = v.op + (o.gape ?? 0) * 0.17, J = (y) => (y <= MOUTH ? y : y + drop * sm((y - MOUTH) / 0.05));
+  const drop = v.op * 1.3 + (o.gape ?? 0) * 0.17, J = (y) => (y <= MOUTH ? y : y + drop * sm((y - MOUTH) / 0.05));
   const pr = (x0, y0, z0) => { const x = x0 * 1.05, z = z0 * 1.05, y = ((y0 < -0.16 ? -0.16 + (y0 + 0.16) * 0.86 : y0) - 0.024) * 1.05; const y1 = y * cp + z * sp, z1 = z * cp - y * sp, X = x * c + z1 * s; return [o.x + (X * cr - y1 * sr) * o.k, o.y + (X * sr + y1 * cr) * o.k]; };
   // outline of the skull / of the snout at level y, side sg: [x, z] in head space
   const limb = (L, sg) => { const [, w, f, b] = L, cz = (f - b) / 2, r = Math.max(0.008, (f + b) / 2), e = Math.hypot(w * c, r * s) || 1e-6; return { X: cz * s + sg * e, x: (sg * w * w * c) / e, z: cz + (sg * r * r * s) / e }; };
@@ -100,7 +100,7 @@ export function sealHead(o) {
   const R = side(1), L = side(-1), outline = [...R, ...L.slice(1, -1).reverse()], dOut = curve(outline, true, 0.5), clip = SK.uid("sl"), clipN = SK.uid("sn");
   // ---- neck: longer and thinner than a seal's, two cords in it, shoulders just under the water
   const by = yaw * 0.6 * RAD, nt = pr(0, 0.16, -0.02), nb = [o.x - Math.sin(by) * K(0.12) + K(0.02) * jit(sd + 1), wl], H = Math.max(K(0.2), wl - nt[1]), wN = 0.4 * v.w * lerp(0.95, 1.06, clamp((v.jw - 0.84) / 0.36)), bk = Math.abs(Math.sin(by)), sideW = (sg) => 0.53 + (sg * Math.sin(by) < 0 ? 0.36 * bk : -0.05 * bk);
-  const nk = (sg) => [[nt[0] + sg * K(wN * 0.98), nt[1] - K(0.05)], [lerp(nt[0], nb[0], 0.3) + sg * K(wN * 0.99), nt[1] + H * 0.3], [lerp(nt[0], nb[0], 0.62) + sg * K(lerp(wN, sideW(sg), 0.24)), nt[1] + H * 0.62], [nb[0] + sg * K(lerp(wN, sideW(sg), 0.62)), nt[1] + H * 0.86], [nb[0] + sg * K(sideW(sg)), wl + K(0.03)]];
+  const nk = (sg) => [[nt[0] + sg * K(wN * 0.62), nt[1] - K(0.02)], [lerp(nt[0], nb[0], 0.3) + sg * K(wN * 0.94), nt[1] + H * 0.34], [lerp(nt[0], nb[0], 0.62) + sg * K(lerp(wN, sideW(sg), 0.24)), nt[1] + H * 0.62], [nb[0] + sg * K(lerp(wN, sideW(sg), 0.62)), nt[1] + H * 0.86], [nb[0] + sg * K(sideW(sg)), wl + K(0.03)]];
   const nR = nk(1), nL = nk(-1), cut = [0.8, 0.55, 0.28, 0, -0.28, -0.55, -0.8].map((u) => [nb[0] + K(u * 0.5) + (u > 0 ? (nR[4][0] - nb[0] - K(0.5)) * u : (nb[0] - nL[4][0] - K(0.5)) * u), wl + K(0.075) * (1 - u * u) + K(0.008) * Math.sin(u * 7 + t * 2.4 + sd)]);
   const dN = curve([...nR, ...cut, ...nL.slice().reverse()], true, 0.5), nx = (u, w) => { const i = clamp(w, 0, 0.999) * 4, j = Math.floor(i), f = i - j, a = nL[j], b = nL[j + 1], e = nR[j], g = nR[j + 1]; return [lerp(lerp(a[0], b[0], f), lerp(e[0], g[0], f), (u + 1) / 2), lerp(a[1], b[1], f)]; };
   const chin = pr(0, J(0.5), 0.24), sh = lit === 0 ? 0 : -lit;
@@ -196,8 +196,8 @@ export function sealHead(o) {
     mo += P(brush(up.slice(1, -1), K(0.018 + 0.012 * big), 0.2, 0.2), C(M.gum)) + (mid ? P(brush(lo.slice(1, -1), K(0.012 + 0.014 * big), 0.2, 0.2), C(M.gum)) : "");
     const tooth = (u, w, len, row) => { if (Q.vis(cw * u, my) < 0.05) return ""; const y0 = row ? dp(u) : 0, q = row ? -1 : 1, a = mp(u - w, y0 - q * 0.004), b = mp(u + w, y0 - q * 0.004), e = mp(u + w * 0.55, y0 + q * len), f = mp(u - w * 0.35, y0 + q * len * 0.94); return `M${r1(a[0])} ${r1(a[1])}L${r1(f[0])} ${r1(f[1])}L${r1(e[0])} ${r1(e[1])}L${r1(b[0])} ${r1(b[1])}z`; };
     let tu = "", tl = ""; const max = Q.drop * 0.62;
-    for (let i = 0; i < 9; i++) { const u = -0.76 + i * 0.19 + jit(sd + i * 3, 0.025), can = i === 2 || i === 6, len = Math.min(max, (can ? 0.036 : 0.017 + 0.011 * hash(sd + i * 7)) * (1 + 0.3 * big)); if (hash(sd + i * 19) < 0.1) continue; tu += tooth(u, can ? 0.07 : 0.06 + 0.02 * hash(sd + i), len, 0); }
-    if (mid) for (let i = 0; i < 7; i++) { const u = -0.6 + i * 0.2 + jit(sd + i * 5, 0.03), len = Math.min(max * 0.62, (0.012 + 0.012 * hash(sd + i * 11)) * (1 + 0.4 * big)); if (hash(sd + i * 23) < 0.14) continue; tl += tooth(u, 0.065, len, 1); }
+    for (let i = 0; i < 9; i++) { const u = -0.76 + i * 0.19 + jit(sd + i * 3, 0.025), can = i === 2 || i === 6, len = Math.min(max, (can ? 0.046 : 0.02 + 0.015 * hash(sd + i * 7)) * (1 + 0.3 * big)); if (hash(sd + i * 19) < 0.1) continue; tu += tooth(u, can ? 0.07 : 0.06 + 0.02 * hash(sd + i), len, 0); }
+    if (mid) for (let i = 0; i < 7; i++) { const u = -0.6 + i * 0.2 + jit(sd + i * 5, 0.03), len = Math.min(max * 0.62, (0.015 + 0.016 * hash(sd + i * 11)) * (1 + 0.4 * big)); if (hash(sd + i * 23) < 0.14) continue; tl += tooth(u, 0.065, len, 1); }
     mo += P(tl, C(M.toothS)) + P(tu, C(M.tooth)) + (fine ? S(tu, M.ink, lw * 0.16, 0.8) : "");
   }
   h += `<clipPath id="${mid0}"><path d="${dM}"/></clipPath><g clip-path="url(#${mid0})">${mo}</g>` + S(curve(lo, false), M.ink, lw * 0.5) + S(curve(up, false), M.ink, lw * 0.8) + P([-1, 1].map((sg) => brush([mp(sg, -0.004), fp(sg * (cw + 0.016), MOUTH, 0, 0.034 + 0.01 * v.old), fp(sg * (cw + 0.018), MOUTH, 0, 0.062 + 0.02 * v.old)], K(0.013), 0.8, 0.05, 0.25)).join(""), col.dd);

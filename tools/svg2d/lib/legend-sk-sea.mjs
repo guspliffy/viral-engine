@@ -241,7 +241,6 @@ export function doorSeals(u = 0, t = 0, o = {}) {
     const humpS = P(hump, mix(c, M.deep, 0.35)) + P(sp, M.deep, 0.8) + S_(hump, M.ink, 7) + P(brush([[x + K(tw - 0.6), y + K(0.12) - lf], [x + K(tw - 0.28), y - K(0.19) - lf], [x + K(tw + 0.16), y - K(0.25) - lf], [x + K(tw + 0.52), y + K(0.0) - lf], [x + K(tw + 0.72), y + K(0.46)]], K(0.06), 0.1, 0.1, 0.4), M.wet, 0.9);
     const h = sealHead({ x, y, k: kk, seed, yaw: yaw + (o.look ?? 0), roll: 4 * sg * Math.sin(e * 6), t, dark: 0.62, water: false, wl: y + K(0.7), light: 0, gape: 0.16, pitch: -6, blink: 0 }); at.heads.push(h.at);
     const rim = (w) => brush([[x + w * K(0.24), y - K(0.4) - lf], [x + w * K(0.7), y - K(0.12) - lf], [x + w * K(0.99), y + K(0.36)], [x + w * K(1.06), by - K(0.16)]], K(0.06), 0.1, 0.1, 0.35), blade = (w) => brush([[x + w * K(0.5), y - K(0.1) - lf], [x + w * K(0.82), y + K(0.2)], [x + w * K(0.8), y + K(0.55)]], K(0.07), 0.1, 0.1);
-    let sp = ""; for (let i = 0; i < 16; i++) sp += blob(x + jit(seed * 9 + i, K(0.9)), lerp(y, by - K(0.08), hash(seed * 7 + i * 3)), K(0.045 + 0.04 * hash(i)), i + seed, 0.2, 6, 1.1);
     return humpS + P(bd, c, 1, ` stroke="${M.ink}" stroke-width="7"`) + arm(-sg) + arm(sg) + P([-1, 1].map((w) => brush([[x + w * K(0.4), y + K(0.3)], [x + w * K(0.56), y + K(0.38)], [x + w * K(0.7), y + K(0.42)]], K(0.045), 0.1, 0.1)).join(""), M.wet, 0.8) + h.front;
   };
   s += one(772, 1120, 838, 1104, 0.95, 8, -22, 0.12, 1); s += one(690, 1210, 610, 1262, 1.12, 5, -8, 0, -1);
