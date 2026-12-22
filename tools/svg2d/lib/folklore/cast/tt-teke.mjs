@@ -6,6 +6,7 @@ import { logHead } from "../../limbs.mjs";
 import { follow } from "../stock/life.mjs";
 import { D, f1, l2, sm, jit, path, poly, sample, tube, line, fill, lw, solid, icicle, crackPts, needles } from "./tt-ink.mjs";
 const { M, E, hash, lerp, clamp, mix } = TT;
+const HA = () => mix(M.thair, E.ink, .5), HS = () => mix(M.thairS, E.ink, .4);      // the hair stays black in every light (the heater turns the palette brown)
 const mir = (P) => P.map((p, i) => [-P[(P.length - i) % P.length][0], P[(P.length - i) % P.length][1]]);
 // outline: 22 points from the crown clockwise; 7..15 = the jaw
 const OF = [[0, -.58], [.2, -.53], [.34, -.38], [.41, -.2], [.405, -.04], [.385, .06], [.355, .15], [.3, .24], [.245, .325], [.17, .42], [.095, .5], [0, .525], [-.095, .5], [-.17, .42], [-.245, .325], [-.3, .24], [-.355, .15], [-.385, .06], [-.405, -.04], [-.41, -.2], [-.34, -.38], [-.2, -.53]];
@@ -109,7 +110,7 @@ export function tekeHead(o) {
   const swing = o.past ? (() => { const v = follow((q) => { const a = o.past(q), b = o.past(q - .05); return [(a.x - b.x) / k + ((a.roll ?? 0) - (b.roll ?? 0)) * .008, 0]; }, t - .066, { hz: 5, damp: .8 }); return clamp(-v[0] * 2.2, -.35, .35); })() : 0;
   const hair = hairOf({ floor: o.floor, hl: o.hairLen ?? 1, S, F, R, out, k, w, cy, sy, sg, ay, t, talk, swing, roll, fitO, jaw, down });
   const at = { crown: S([0, -.58]), chin, mouth: l2(up(0), lo(0), .5), eyeL: eye.ice, eyeR: eye.milk, neckTop: S([-.3 * sy, .3]), jawHinge: R([sg * -.36, .05, .05]) };
-  logHead({ owner: o.owner ?? "teke", head: [x, y], rot: roll, headH: 1, headW: .82, k, neck: at.neckTop });
+  logHead({ owner: o.owner ?? "teke", head: [x, y], rot: roll, headH: k, headW: .82 * k, jaw: at.neckTop, neckTop: at.neckTop, ...(o.neckBase ? { neckBase: o.neckBase } : {}), view: ay > 60 ? "side" : "front", hidden: true });
   return { back: hair.back, front: face + `<g fill="${M.frostL}" stroke="${E.rimIce}" stroke-width="1.5">${ice.length ? `<path d="${ice}"/>` : ""}</g>` + hair.front, at };
 }
 // locks: root angle on the skull (0 = crown, + = screen right of an upright head), length, width, how far it stands off before it falls
@@ -119,14 +120,14 @@ function hairOf(h) {
   const cap = fitO(turn(CF, CQ, CP, ay)), cx = -.12 * sy, parts = [], lines = [], half = .42 + .1 * Math.abs(sy);
   // the wet mass behind the neck: one dark curtain with a cut end
   const m0 = S([cx, .02]), mw = half * k, low = [[-1.0, .4], [-.94, .86], [-.8, .7], [-.66, 1.18], [-.52, .8], [-.4, .98], [-.3, .84], [-.12, 1.34], [.02, .9], [.2, 1.04], [.3, .82], [.56, 1.24], [.66, .8], [.84, .92], [1.0, .4]].map(([a, b], i) => [m0[0] + a * mw + swing * k * b * .5, Math.min(m0[1] + b * k * .92 * h.hl, (h.floor ?? 1e6) + .02 * k), i % 14 ? 1 : 0]);
-  parts.push({ d: path([[m0[0] - mw * .9, m0[1] - .1 * k], ...low, [m0[0] + mw * .9, m0[1] - .1 * k]]), f: M.thairS });
+  parts.push({ d: path([[m0[0] - mw * .9, m0[1] - .1 * k], ...low, [m0[0] + mw * .9, m0[1] - .1 * k]]), f: HS() });
   const lie = (C, sd) => { if (h.floor === undefined) return C; const fl = h.floor; return C.map((p, j) => p[1] > fl ? [p[0] + sd * (p[1] - fl) * .75, fl + (.02 + .05 * hash(j)) * k] : p); };      // hair longer than the way to the floor lies there
   BACK.forEach(([a, len, wd, off], i) => {
     const r = [cx + Math.sin(a * D) * half, -.1 - Math.cos(a * D) * .48], p0 = S(r), od = S([cx + Math.sin(a * D) * 1.4, -.1 - Math.cos(a * D) * 1.4]), ol = Math.hypot(od[0] - p0[0], od[1] - p0[1]), ux = (od[0] - p0[0]) / ol, uy = (od[1] - p0[1]) / ol;
     const side = ux >= 0 ? 1 : -1, f = off * (1 + .5 * hash(i * 3.1)), L = len * h.hl * k * (.95 + .16 * hash(i)), sw = swing * k * (.6 + .5 * hash(i * 2.2)), kink = jit(i * 6.1, .03) * k, o1 = [p0[0] + ux * f * k, p0[1] + uy * f * k * .6];
     const C = lie(sample([p0, o1, [o1[0] + side * .09 * k + kink, o1[1] + .3 * L + (uy < 0 ? .1 * k : 0)], [o1[0] + side * .1 * k - kink + sw * .5, o1[1] + .66 * L], [o1[0] + side * (.06 + .1 * hash(i * 9)) * k + sw, o1[1] + L]], 2), side);
-    parts.push({ d: path(tube(C, (s) => wd * k * .5 * (s < .15 ? .7 + 2 * s : 1) * Math.max(.02, 1 - Math.max(0, s - .2) / .8) ** .9, { tip: false })), f: i % 3 ? M.thair : M.thairS }); lines.push([C, i, side, wd]);
-    if (i % 2 === 0) { const a2 = C[4], e = [a2[0] + side * (.12 + .08 * hash(i)) * k + sw * .7, a2[1] + .4 * L]; parts.push({ d: path(tube([a2, l2(a2, e, .5).map((v, q) => v + (q ? -.03 : side * .02) * k), e], (s) => .032 * k * (1 - s) + .4, { tip: false })), f: M.thair }); }
+    parts.push({ d: path(tube(C, (s) => wd * k * .5 * (s < .15 ? .7 + 2 * s : 1) * Math.max(.02, 1 - Math.max(0, s - .2) / .8) ** .9, { tip: false })), f: i % 3 ? HA() : HS() }); lines.push([C, i, side, wd]);
+    if (i % 2 === 0) { const a2 = C[4], e = [a2[0] + side * (.12 + .08 * hash(i)) * k + sw * .7, a2[1] + .4 * L]; parts.push({ d: path(tube([a2, l2(a2, e, .5).map((v, q) => v + (q ? -.03 : side * .02) * k), e], (s) => .032 * k * (1 - s) + .4, { tip: false })), f: HA() }); }
   });
   back = solid(parts, { w: w * .6 });
   for (const [C, i, side, wd] of lines) {             // each lock: an ice edge on its outer side, a dull sheen inside, now and then an icicle
@@ -138,20 +139,20 @@ function hairOf(h) {
   back += fill(ice, M.frostL, .9); ice = "";
   // the cap: wet hair frozen to the skull
   const hl = HL.map((q) => h.F(q)); let mx = -9, mn = 9;
-  if (sg > 0) for (let i = 4; i < hl.length; i++) { mx = Math.max(mx, hl[i][0]); hl[i] = [mx, hl[i][1]]; } else for (let i = 5; i >= 0; i--) { mn = Math.min(mn, hl[i][0]); hl[i] = [mn, hl[i][1]]; }
+  if (sg > 0) for (let i = 4; i < hl.length; i++) { if (hl[i][0] < mx - .004) hl[i] = hl[i - 1]; else mx = hl[i][0]; } else for (let i = 5; i >= 0; i--) { if (hl[i][0] > mn + .004) hl[i] = hl[i + 1]; else mn = hl[i][0]; }
   const part = [.27 * sy, -.5], st = [];
   for (let i = 0; i < 8; i++) { const j = i + .5, c = l2(cap[i], cap[i + 1], .5), p = [part[0] + (c[0] - part[0]) * .12, part[1] - .06 + (c[1] - part[1]) * .1]; st.push(line([p, l2(p, [c[0], c[1] - .05], .55), [c[0] * .95, c[1] + .1]].map(S), w * (i % 2 ? .5 : .8), i % 3 === 0 ? E.rimIce : M.tsheen, { a: .4, b: .5, st: 2 })); }
-  front += solid([{ d: path([...hl.map(S), ...cap.map(S)]), f: M.thair, in: st.join("") }], { w: w * .6, rim: E.rimIce, ry: -1.1, rw: .9 });
+  front += solid([{ d: path([...hl.map(S), ...cap.map(S)]), f: HA(), in: st.join("") }], { w: w * .6, rim: E.rimIce, ry: -1.1, rw: .9 });
   // locks that lie frozen ON the forehead: part -> brow -> temple, turning with the skull
   const lay = [[[-.04, -.49, .2], [-.13, -.39, .22], [-.24, -.27, .22], [-.3, -.1, .14], .05], [[.02, -.48, .2], [.1, -.37, .23], [.22, -.27, .22], [.31, -.16, .12], .045], [[-.12, -.47, .18], [-.26, -.36, .16], [-.36, -.18, .07], [-.385, .02, .0], .055], [[.12, -.46, .18], [.27, -.35, .14], [.365, -.17, .07], [.385, .05, .0], .05], [[.0, -.49, .2], [.03, -.4, .24], [.02, -.3, .27], [-.03, -.2, .28], .022]];
-  for (const [a, b, c, d, wd] of lay) { const Q = [a, b, c, d], nrm = b[0] * cy * .8; const depth = b[2] * cy - b[0] * sy; if (depth < .06) continue; const P = Q.map(R), g = clamp((depth - .06) / .1); front += fill(path(tube(sample(P, 2), (s) => wd * k * .5 * g * (1 - s) ** .8 + .3, { tip: false })), M.thair) + line(P.map((p) => [p[0] - .006 * k, p[1] - .006 * k]), w * .4, M.tsheen, { a: .5, b: .6, st: 1 }); }
+  for (const [a, b, c, d, wd] of lay) { const Q = [a, b, c, d], nrm = b[0] * cy * .8; const depth = b[2] * cy - b[0] * sy; if (depth < .06) continue; const P = Q.map(R), g = clamp((depth - .06) / .1); front += fill(path(tube(sample(P, 2), (s) => wd * k * .5 * g * (1 - s) ** .8 + .3, { tip: false })), HA()) + line(P.map((p) => [p[0] - .006 * k, p[1] - .006 * k]), w * .4, M.tsheen, { a: .5, b: .6, st: 1 }); }
   // loose wet strands beside the face: from the temple straight down the screen; on the side where they would fall ACROSS the face they stay short
   const over = [[-.37, -.24, .08, .95, .034, -1], [.375, -.22, .08, .9, .032, 1], [-.4, -.08, .02, .72, .026, -1], [.4, -.06, .02, .8, .026, 1]];
   over.forEach(([a, b, z, len, wd, sd], i) => {
     const p = h.F([a, b, z]), away = clamp((down[0] * sd + .55) / .5) * clamp((z * cy - a * sy + .3) / .2); if (away < .08) return;
     const p0 = S(p), od = S([p[0] + sd * .05, p[1] + .08]), off = [od[0] - p0[0], od[1] - p0[1]], q = talk && i < 2 ? Math.sin(t * 36 + i) * 2.6 : 0, L = len * k * away * h.hl;
     const C = sample([p0, od, [od[0] + off[0] * .8 + swing * k * .3, od[1] + .45 * L], [od[0] + off[0] * .6 + swing * k * .5 + q, od[1] + L]], 2);
-    front += fill(path(tube(C, (s) => wd * k * (1 - s) ** .7 + .4, { tip: false })), M.thair) + line(C.map((v) => [v[0] + sd * wd * .7 * k, v[1]]).slice(0, 6), w * .6, i % 2 ? M.tsheen : E.rimIce, { b: .7, st: 1 });
+    front += fill(path(tube(C, (s) => wd * k * (1 - s) ** .7 + .4, { tip: false })), HA()) + line(C.map((v) => [v[0] + sd * wd * .7 * k, v[1]]).slice(0, 6), w * .6, i % 2 ? M.tsheen : E.rimIce, { b: .7, st: 1 });
     const e = C[5]; ice += icicle(e[0], e[1] - .02 * k, k * .16 * away, k * .0075, q) + icicle(e[0] + sd * .014 * k, e[1] - .08 * k, k * .1 * away, k * .006, q);
   });
   if (ice) front += fill(ice, M.frostL, .95);

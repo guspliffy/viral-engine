@@ -4,7 +4,7 @@ import * as TT from "../../legend-tt-look.mjs";
 import { logHand } from "../../limbs.mjs";
 import { D, f1, l2, sm, jit, dist, path, poly, tube, sample, line, fill, lw, solid, needles, icicle } from "./tt-ink.mjs";
 const { M, E, hash, lerp, clamp, mix } = TT;
-export const SIZE = { teke: .8, hana: .5 };
+export const SIZE = { teke: .8, hana: .56 };
 // lobe: [root, joint, tip, claw end], widths root / tip. Order = drawing order
 const P0 = [[-.1, -.12], [.12, -.19], [.32, -.23], [.48, -.19], [.54, -.04], [.48, .12], [.3, .17], [.1, .15], [-.1, .12]];
 export const PAWS = {

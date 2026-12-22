@@ -1,5 +1,42 @@
 // Teke Teke: TEKE TEKE herself, the HALF BODY (her and Hana), the blue sheet, shoes, dots, frost hand, grip, frame 0. A1, 22 Dec 2026. Truth: design/ref/monster-sheet-v2 + DESIGN.md 1, 2, 7.
-// ============================== USAGE ==============================   TT.resetIds() + TT.mood() first, once per frame. Screen px everywhere, k = px per hh (head height). dir: 1 faces screen right, -1 left.
+// ============================== USAGE ==============================
+//   import * as TH2 from "./folklore/cast/tt-half.mjs";      TT.resetIds() + TT.mood() first, once per frame. Screen px everywhere, k = px per hh (crown to chin). Pure functions of (t, numbers).
+// --- TEKE TEKE, whole (head, neck, body, sheet, shoes in the right order)
+//   const T = teke(pose, st, head)  -> { svg, back, neck, head: { back, front, at }, front, hands, at }      svg = everything. In layers: T.back, T.head.back, T.front, T.neck, T.head.front, T.hands (legs or props between them = your choice)
+//     pose  prop (side view, faces dir) | prop34 (toward us, the trunk runs back to the right) | front (FACE_T: head-on, one huge claw) | crawl (side) | sill | table | sillSide
+//     st    { x, y, k, t, + everything of halfBody below, shoes: true | { ...shoes() } }        head = { yaw, roll, pitch, addRoll, look: [lx, ly], talk, jaw, hairLen, dx, dy (hh), neckBow, past }; left out = the pose's own
+//     FACE_T: teke("front", { x: 560, y: 900 + 1.22 * 560, k: 560, t, tap: [...] }, { yaw: 0, roll: .., look: [0, .2], hairLen: .85 })
+//   frame0(t) -> { under, over, at }     shot 1: set back + mid, both girls' head.back, under, girls' bodies, scarf, heads, hands, over, set front + light. Claws shut 0.62-0.80, second hand reaches 1.72-2.0, far elbow taps on 0.2. Numbers: TP.VIEWS.LOW
+//   tekeHead({ x, y (head centre), k, yaw -95..95, pitch, roll (any), tilt, look: [lx, ly] screen, talk 0..1, jaw 0..1, t, past: (t) => ({ x, y, roll }), hairLen 1, floor (px: longer hair lies there), light -1 | 1 }) -> { back, front, at: { crown, chin, mouth, eyeL (ice), eyeR (milk), neckTop } }
+//     the ice eye is HER right eye (screen left when she faces us, the one you see at yaw +90), the milky one her left (yaw -90). The grin never moves: talk = throat, two hairs, icicles; jaw = shot 25, once. No blink, no expr on purpose.
+//   click(t, seed, deg) = her small wrong snaps: add it to roll. She never sways and never breathes.
+// --- THE HALF BODY for both
+//   const b = halfBody("teke" | "hana", pose, st)  -> { back, front, hands, at }
+//     st    x, y = the ground / sill / table top point midway between the elbows (pose side: the belt's middle). dir 1 | -1. stage 1 | 2 | 3 (Hana: 1 living, 2 grey, bare elbows, black tips, 3 shoulders up, short claws). lean deg or (t) => deg (runs down the trunk as a chain), breath -1..1 (Hana, not after shot 9)
+//           tap: [t, ...] = one elbow comes up and LANDS on that time (tapArm "near" | "far"); the knock of 12, 22, 30 = tap: [k1, k2, k3, k4]
+//           near, far = one arm changed: { sh, el, wr: [x, y] in hh from x, y (mirrored by dir), hand: "plant flat open grip gripOpen fist" | false (no hand: you draw grip()), ang deg, side, size, big, pawTo + pawU }      near = drawn last (screen left in front views)
+//           to: "pose" + blend 0..1 (between two poses of the SAME view); headYaw headPitch headRoll, headK; sheet: false | { state, to: [x, y], floor, ...sheet() }; frost: false, shadow: false
+//     Hana's poses  sill (10, 14: bust + elbows, draw the wall over everything below the sill between front and hands) | sillSide (11, 12: dir -1; hang the sheet yourself, below) | table (22-30: chin on both fists) | prop, prop34, front, crawl (stage 3) | climb (31) | side (32, x y = TP.VIEWS.WALL.belt)
+//     DRAW Hana: b.back, head.back, b.front, neckOf(b.at.neckRoot, head.at.neckTop, k, { who: "hana", stage }), scarf (neck: b.at.neck), head.front, b.hands      head = hanaHead({ ...b.at.headAt, stage, expr, look, t })
+//     at = { headAt: { x, y, k, yaw, pitch, roll }, neck (for scarf()), neckRoot, shoulderL/R, elbowL/R, wristL/R, handL/R (L = near), belt, beltAng, beltW, sheet, x (crawl: where she is now), clipY }
+//     crawl   plants: [t, ...] rel. to your t (even = near elbow, odd = far; every plant = one "teke"), step hh per plant (1.15 / .8). x = where the first near elbow lands; she moves by herself: at.x. Heavy: 0.4-0.6 s apart; hunting: 7 a second, silhouettes only. crawlAt(t, plants) = the numbers
+//     climb   u 0..1 (elbow, elbow, chest .45, belt .7, sheet), edge = y of the FAR table edge, forward hh she comes nearer. While she is behind the table: above(svg, b.at.clipY) round head, neck and scarf
+//     side    far arm round Mika lies in b.back (Mika after it). Ankle: near: { hand: false, wr } + grip({ ...ankle }, { who: "hana", stage: 3, wrist: b.at.wristL }); order in tt-half-proof.mjs VIEW.wall
+// --- THE SHEET. Never a skirt, never a leg: straight edges, eyelets, squares, bare floor
+//   sheet(state, st) -> { svg, at: { end, corner, eyelets } }      st.from = the belt's middle [x, y], k, w (half width hh), t
+//     "hang"   floor (y), sway deg or (t) => deg, corner -1 | 1 (which side is on the floor and trails, trail .95 hh), edge 0..1 (seen from its thin side), behind: "<svg>" (what shows through, screen px). CUT: from: [belt.x + 22, belt.y - 6], w: .27, corner: 1
+//     "flat"   to: [x, y] far end, floor (y where it reaches the ground), fold (x), wide / wide2 (half depth px), snow 0..1
+//     "slide"  from = the slit, gap (half width px), u 0..1, len hh, side -1 | 1 (12, 19, 28: 6 px a frame at most; run u backwards for 28)
+//     "drag"   over: [x, y] on the edge (one hard fold), to: the end
+//   shoes({ from: [x, y] nearest, to, k (px of one shoe), k2, n, hana: true (her boot first, from shot 19 on), dark, side, jolt deg, t }) -> svg      shoe(kind, { x, y, k, ang, own }) one alone
+//   dots({ path: [[x, y], ...], u 0..1, k, k2, kind: "snow" | "wet", dry 0..1 }) -> svg      EMPTY: OUT.trail
+// --- HANDS AND FROST
+//   grip({ x, y, k, ang } = the ankle, { who, open: 0..1 | [thumb, a, b, c], wrist: [x, y] | from: "left" | "right", k, stage }) -> { under, over, at }      draw under, the leg, frostHand, over. open runs lobe by lobe
+//   frostHand({ x, y, k, ang, u 0..1 (6 f), melt 0..1, r (half the leg's width in hh, .125) }) -> svg      paw(pose, { x, y (wrist), k, ang, side, who, stage }) one hand
+// --- DARK AND GLASS
+//   eyesInDark({ x, y, k, u, grin 0..1, look, yaw, roll }) -> svg (21, 25)      glassShape("teke" | "hana", { x, y (foot), k, u 0..1 rises, near 0..1, t }) -> svg: goes into TH.home(view, t, { glass })
+// Files: tt-ink (tools), tt-teke (head), tt-paw (hands), tt-sheet, this one; proof + gate board: tt-half-proof.mjs.
+// ===================================================================
 import * as TT from "../../legend-tt-look.mjs";
 import * as TP from "../../legend-tt-plan.mjs";
 import { logArm } from "../../limbs.mjs";
@@ -8,6 +45,7 @@ import { D, f1, l2, sm, jit, dist, path, poly, tube, sample, line, fill, lw, sol
 import { tekeHead, eyesInDark } from "./tt-teke.mjs";
 import { sheet, shoes, shoe, dots, eyelet, ropeAlong } from "./tt-sheet.mjs";
 import { paw, grip, frostHand, PAWS, skinOf } from "./tt-paw.mjs";
+export { crackPts } from "./tt-ink.mjs";
 export { tekeHead, eyesInDark, sheet, shoes, shoe, dots, eyelet, ropeAlong, paw, grip, frostHand, PAWS };
 const { M, E, hash, lerp, clamp, mix } = TT;
 
@@ -120,7 +158,7 @@ export function halfBody(who, pose, st) {
   if (st.spine) P.spine = st.spine.map((p) => [...p]); if (st.w) P.w = st.w;
   P.spine = P.spine.map((p, i) => { const q = rot(p, ch[i].ang * [1, .8, .5, .2, 0][i]); return [q[0], q[1] - br * (3 - i) * .4]; }); for (const a of [P.n, P.f]) { const q = rot(a[0], ch[0].ang); a[0] = [q[0], q[1] - br]; } P.head = rot(P.head, ch[0].ang * 1.15);
   // climb: she comes up over the edge: elbow, chest, belt, sheet
-  let cu = null, clipY = null; if (pose === "climb") { cu = clamp(st.u ?? 1); const rise = 1 - sm(cu / .45), fwd = sm((cu - .4) / .6); for (const p of [...P.spine, P.head, P.n[0], P.f[0]]) p[1] += rise * 1.25; P.n[1][1] += (1 - sm(cu / .12)) * 1.1; P.n[2][1] += (1 - sm(cu / .06)) * .9; P.f[1][1] += (1 - sm((cu - .1) / .14)) * 1.1; P.f[2][1] += (1 - sm((cu - .06) / .1)) * .9; ox = 0; }
+  let cu = null, clipY = null; if (pose === "climb") { cu = clamp(st.u ?? 1); const rise = 1 - sm(cu / .45), fwd = sm((cu - .4) / .6); for (const p of [...P.spine, P.head, P.n[0], P.f[0]]) p[1] += rise * 1.25; P.n[1][1] += (1 - sm(cu / .24)) * 1.1; P.n[2][1] += (1 - sm(cu / .22)) * .8; P.f[1][1] += (1 - sm((cu - .14) / .24)) * 1.1; P.f[2][1] += (1 - sm((cu - .1) / .22)) * .8; ox = 0; }
   const X = st.x + ox * k * sg, Y = st.y + (cu !== null ? sm((cu - .4) / .6) * (st.forward ?? .5) * k : 0), S = (p) => [X + p[0] * k * sg, Y + p[1] * k], A3 = (a) => a.slice(0, 3).map(S);
   const at0 = trunkMap(P, k, S, sg), B = [], F = [], HN = [];
   const armN = A3(P.n), armF = A3(P.f), own = st.owner ?? who, ang = (h) => (sg > 0 ? h[1] : 180 - h[1]), hs = (h) => h[2] * sg;
@@ -131,7 +169,7 @@ export function halfBody(who, pose, st) {
   const trunk = P.view === "front" ? frontHump(S, k, w, teke, stage, armN[0], armF[0]) : teke ? tekeTrunk(at0, k, w, P.view, S, P) : hanaTrunk(at0, k, w, P.view, stage, st);
   const bA = at0(1, -1), bB = at0(1, 1), belt = l2(bA, bB, .5), bw = dist(bA, bB) / 2, bang = Math.atan2(bB[1] - bA[1], bB[0] - bA[0]) / D;
   // ---- the sheet starts UNDER the belt
-  let shE = "", shAt = null; const so = st.sheet; if (so !== false && (so || P.sheet)) { const o = so ?? {}, state = o.state ?? "flat", to = o.to ?? (P.sheet ? S(P.sheet) : [belt[0] + sg * k, belt[1]]); const r = sheet(state, { from: l2(belt, at0(.9, 0), .3), k, w: bw / k * .95, to, floor: o.floor ?? Y + (P.view === "side" ? .0 : .0) * k, dir: to[0] >= belt[0] ? 1 : -1, across: [Math.cos(bang * D), Math.sin(bang * D)], wide: (P.view === "side" ? .25 : .36) * k, fold: belt[0] + (to[0] >= belt[0] ? 1 : -1) * (P.view === "side" ? .5 : .3) * k, skew: P.view === "side" ? -1.1 : .9, t, ...o, to }); shE = r.svg; shAt = r.at; }
+  let shE = "", shAt = null; const so = st.sheet; if (so !== false && (so || P.sheet)) { const o = so ?? {}, state = o.state ?? "flat", to = o.to ?? (P.sheet ? S(P.sheet) : [belt[0] + sg * k, belt[1]]); const r = sheet(state, { from: l2(belt, at0(.9, 0), .3), k, w: bw / k * .95, to, floor: o.floor ?? Y + (P.view === "side" ? .0 : .0) * k, dir: to[0] >= belt[0] ? 1 : -1, across: [Math.cos(bang * D), Math.sin(bang * D)], wide: (P.view === "side" ? .22 : .36) * k, wide2: (P.view === "side" ? .4 : .5) * k, fold: belt[0] + (to[0] >= belt[0] ? 1 : -1) * (P.view === "side" ? .34 : .3) * k, skew: P.view === "side" ? 1.2 : .9, t, ...o, to }); shE = r.svg; shAt = r.at; }
   const nk0 = P.view === "side" ? at0(.0, .1) : at0(.02, 0), shadow = st.shadow === false ? "" : [N.A.pnt, FA.A.pnt].map((p, i) => { const l = i ? P.f[3] ?? 0 : P.n[3] ?? 0; return P.view === "up" ? "" : fill(path([0, 1, 2, 3, 4, 5].map((j) => { const a = j * 60 * D; return [p[0] + Math.cos(a) * k * .3 * (1 - .3 * l), (i ? Y - .04 * k : Y) + .02 * k + Math.sin(a) * k * .05]; })), E.ink, .4 * (1 - .5 * l)); }).join("");
   const frost = (teke || stage >= 3) && st.frost !== false && P.view !== "up" ? [N.A.pnt, FA.A.pnt].map((p, i) => (i ? P.f[3] : P.n[3]) > .05 ? "" : tuft(p[0] - .06 * k, p[1] + .05 * k, k, i * 7 + 2, .9) + tuft(p[0] + .12 * k, p[1] + .06 * k, k, i * 5 + 9, .6)) : ["", ""];
   const farPart = FA.A.skinArm + FA.A.sleeve, farIsBack = P.view === "side" || P.farBack;
@@ -141,7 +179,7 @@ export function halfBody(who, pose, st) {
   let sv = F.join(""), bk = B.join(""), hn = "", nearPart = N.A.skinArm + N.A.sleeve + N.A.ice + frost[0];
   if (!farIsBack) hn += FA.H.svg + frost[1]; hn += nearPart + N.H.svg;
   if (P.view === "side" && !st.nearOver) { sv += ""; }
-  if (cu !== null) { const id = TT.uid("cl"), e = st.edge ?? st.y, cp = (s, y1) => { const i2 = TT.uid("cl"); return `<clipPath id="${i2}"><rect x="-400" y="-900" width="1900" height="${f1(y1 + 900)}"/></clipPath><g clip-path="url(#${i2})">${s}</g>`; }; if (cu < .4) clipY = e; if (cu < .98) { const y1 = lerp(e, e + .9 * k, sm((cu - .5) / .4)); bk = cp(bk, y1); sv = cp(sv, y1); if (cu < .24) hn = cp(hn, e + 2); } }
+  if (cu !== null) { const id = TT.uid("cl"), e = st.edge ?? st.y, cp = (s, y1) => { const i2 = TT.uid("cl"); return `<clipPath id="${i2}"><rect x="-400" y="-900" width="1900" height="${f1(y1 + 900)}"/></clipPath><g clip-path="url(#${i2})">${s}</g>`; }; if (cu < .4) clipY = e; if (cu < .98) { const y1 = lerp(e, e + .9 * k, sm((cu - .5) / .4)); bk = cp(bk, y1); sv = cp(sv, y1); if (cu < .4) hn = cp(hn, e + 2 + .5 * k * sm((cu - .2) / .2)); } }
   return { back: bk, front: sv, hands: hn, at: { neckRoot: nk0, neck: (() => { const a = headAt.roll * D, q = [headAt.x - Math.sin(a) * .6 * headAt.k, headAt.y + Math.cos(a) * .6 * headAt.k], p = l2(q, nk0, P.view === "up" ? .3 : .55); return { x: p[0], y: p[1], k, ang: P.view === "side" ? 28 * sg : headAt.roll * .5, yaw: headAt.yaw }; })(), headAt, shoulderL: armN[0], shoulderR: armF[0], elbowL: N.A.pnt, elbowR: FA.A.pnt, wristL: armN[2], wristR: armF[2], handL: N.H.at.tip, handR: FA.H.at.tip, near: N.H.at, far: FA.H.at, belt, beltAng: bang, beltW: bw, clipY, sheet: shAt, x: X, crawl: cr } };
 }
 // her trunk: frozen skin tight over the ribs, the wine coat torn open over the flank, the belt and nothing after it
@@ -214,7 +252,7 @@ export function neckOf(from, to, k, { who = "teke", stage = 3, talk = 0, t = 0, 
 }
 // TEKE TEKE WHOLE: head, neck, body, sheet, shoes in the right order. h = head options (yaw, roll, look, talk, jaw ...) on top of the pose
 export function teke(pose, st = {}, h = {}) {
-  const b = halfBody("teke", pose, st), a = b.at.headAt, head = tekeHead({ x: a.x + (h.dx ?? 0) * a.k, y: a.y + (h.dy ?? 0) * a.k, k: a.k, t: st.t ?? 0, floor: st.y + .02 * st.k, ...h, yaw: h.yaw ?? a.yaw, roll: h.roll ?? a.roll + (h.addRoll ?? 0), pitch: h.pitch ?? a.pitch }), nk = neckOf(b.at.neckRoot, head.at.neckTop, st.k, { talk: h.talk, t: st.t, bow: h.neckBow ?? 0 });
+  const b = halfBody("teke", pose, st), a = b.at.headAt, head = tekeHead({ x: a.x + (h.dx ?? 0) * a.k, y: a.y + (h.dy ?? 0) * a.k, k: a.k, t: st.t ?? 0, floor: st.y + .02 * st.k, neckBase: b.at.neckRoot, ...h, yaw: h.yaw ?? a.yaw, roll: h.roll ?? a.roll + (h.addRoll ?? 0), pitch: h.pitch ?? a.pitch }), nk = neckOf(b.at.neckRoot, head.at.neckTop, st.k, { talk: h.talk, t: st.t, bow: h.neckBow ?? 0 });
   let rope = ""; if (st.shoes) { const e = b.at.sheet?.eyelets ?? [[b.at.belt[0], b.at.belt[1]]]; rope = shoes({ k: st.k * .52, k2: st.k * .24, from: e[1] ?? e[0], to: [e[3]?.[0] + 1.2 * st.k * Math.sign(e[3]?.[0] - e[0][0]), e[3]?.[1] - .2 * st.k], ...(st.shoes === true ? {} : st.shoes) }); }
   return { back: b.back + rope, front: b.front, neck: nk, head, hands: b.hands, svg: b.back + rope + head.back + b.front + nk + head.front + b.hands, at: { ...b.at, head: head.at } };
 }
@@ -239,7 +277,7 @@ export function frame0(t = 0, o = {}) {
   const st = { x, y, k, t, seed: 4, tap: [.2], tapArm: "far", lean: (s) => 1.2 * sm((s - .55) / .3) - 1.6 * sm((s - 1.7) / .35), near: { sh: hh(V.shoulders[0]), el: hh(V.elbowNear), wr: hh(wr0), hand: false, big: 1 }, far: { sh: hh(V.shoulders[1]), el: hh(V.elbowFar), wr: hh(fw), hand: "gripOpen", ang: 193 + 6 * (1 - reach) + tw * .8, side: -1, size: .82, pawTo: "open", pawU: 1 - .55 * reach },
     headK: 1.1, sheet: { to: [V.sheetTo.x, V.sheetTo.y], floor: V.sheetTo.y - 26, fold: V.belt.x - 26, wide: 78, wide2: 62, skew: 1.1, snow: 1 }, spine: [[.08, -1.62], [.42, -2.02], [.92, -1.98], [1.24, -1.5], [(V.belt.x - x) / k, (V.belt.y - y) / k]], w: [.42, .46, .42, .27, .25] };
   const roll = H0.roll + 5 * sm((t - .7) / .5) - 7 * sm((t - 1.78) / .3) + tw, look = [lerp(-.75, .35, sm((t - 1.72) / .12)), -.8];
-  const b = halfBody("teke", "prop34", st), hd = tekeHead({ x: H0.x + 3 * slam, y: H0.y - 8 * sm((t - .7) / .4), k: k * 1.1, yaw: H0.yaw, pitch: H0.pitch, roll, look, t, hairLen: .74, floor: y, past: (s) => ({ x: H0.x, y: H0.y, roll: H0.roll + 5 * sm((s - .7) / .5) - 7 * sm((s - 1.78) / .3) + click(s, 4, 2.2) }) });
+  const b = halfBody("teke", "prop34", st), hd = tekeHead({ x: H0.x + 3 * slam, y: H0.y - 8 * sm((t - .7) / .4), k: k * 1.1, yaw: H0.yaw, pitch: H0.pitch, roll, look, t, neckBase: b.at.neckRoot, hairLen: .74, floor: y, past: (s) => ({ x: H0.x, y: H0.y, roll: H0.roll + 5 * sm((s - .7) / .5) - 7 * sm((s - 1.78) / .3) + click(s, 4, 2.2) }) });
   const nk = neckOf(b.at.neckRoot, hd.at.neckTop, k, { t, bow: .1 }), row = shoes({ from: V.shoes.from, to: V.shoes.to, k: V.shoes.k, k2: V.shoes.k2, n: 6, dark: .72, side: -1 });
   return { back: "", under: g.under, over: b.back + row + hd.back + b.front + nk + hd.front + b.hands + g.over, at: { ...b.at, head: hd.at, grip: g.at } };
 }
