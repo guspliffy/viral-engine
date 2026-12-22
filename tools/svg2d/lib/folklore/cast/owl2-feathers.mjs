@@ -4,9 +4,9 @@
 //   const F = kit({ k, t, seed, rim, rim2, wind });     ONE kit per creature / picture and frame: all its feathers share a few seeded shapes (<use>), about 100 bytes a feather
 //   svg = F.defs-carrying string: `${F.patch(...)}${F.row(...)}...${F.defs()}`   F.defs() ONCE, last (the shapes; without it nothing shows)
 //     k = px per hh of hers (ink, streaks and scales follow it; in a 3x close-up give 3x the k)    t s: wind in the loose feathers    wind 0..1.5 (1)
-//     rim, rim2 = { side: -1 | 1 (screen), col, a }: a thin line along the outer feathers of that side (cyan E.moonRim, amber E.rim)
+//     flat = a colour: everything as one flat silhouette (shadow)    rim, rim2 = { side: -1 | 1 (screen), col, a }: a thin line along the outer feathers of that side (cyan E.moonRim, amber E.rim)
 //   A feather's root is (x, y); ang = where it points, deg on screen (0 right, 90 DOWN, 180 left). len, w (HALF width) px.
-//   KINDS  scale (small breast / hood feather)  covert (gold tip, dark bar, one gold spot)  plain (the same without gold)  primary (long, frayed tip, gold blotches)  broken (snapped tip)  tuft (downy)
+//   KINDS  scale (small breast / hood feather; fleck = with a gold tip)  covert (gold tip, dark bar, one gold spot)  plain (the same without gold)  primary (long, frayed tip, gold blotches)  broken (snapped tip)  tuft (downy)
 //   F.feather(kind, { x, y, ang, len, w, seed, tone -1 (dark) .. 1 (light), rim: 0 | 1 | 2, op })
 //   F.row(points, { kind | (q, i) => kind, n, len: px | (q) => px, w: half width as a share of the spacing (0.72), ang: deg | (q) => deg (default 90), from: "mid" | "left" | "right" (who lies on top: mid = the middle ones),
 //          tone, jit 1, loose 0.25 (share that the wind lifts), lift 0..1 (feathers on end), rimA, rimB (the first / the last feather carries the rim), seed })
@@ -48,9 +48,10 @@ function drawFeather(kind, v, L, W, lw, C) {
   const S = (d, c, o = 1) => `<path d="${d}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ""}/>`;
   const thin = Math.max(1, lw * .42);
   let O, inner = "", rimP;
-  if (kind === "scale") {
-    O = [[0, 0, 1], [W * .8, L * .22], [W, L * .55], [W * .62, L * .86], [W * j(1, .18), L, 1], [-W * .66, L * .84], [-W, L * .52], [-W * .8, L * .2]];
-    inner = ln([[W * .05, L * .3], [j(2, .1) * W, L * .8]], thin, E.ink, .75) + ln([[W * .42, L * .5], [W * .3, L * .76]], thin * .8, E.ink, .5) + ln([[-W * .45, L * .46], [-W * .32, L * .74]], thin * .8, C.l, .55);
+  if (kind === "scale" || kind === "fleck") {
+    O = [[0, 0, 1], [W * .8, L * .22], [W, L * .5], [W * .58, L * .83], [W * j(1, .18), L, 1], [-W * .6, L * .82], [-W, L * .48], [-W * .8, L * .2]];
+    if (kind === "fleck") inner = S(path([[W * .62, L * .84], [0, L * .97], [-W * .6, L * .82], [-W * .2, L * .7], [W * .3, L * .78]]), C.g);
+    inner += ln([[W * .05, L * .3], [j(2, .1) * W, L * .8]], thin, E.ink, .75) + ln([[W * .42, L * .5], [W * .3, L * .76]], thin * .8, E.ink, .5) + ln([[-W * .45, L * .46], [-W * .32, L * .74]], thin * .8, C.l, .55);
     rimP = [[-W * .84, L * .3], [-W * .84, L * .58], [-W * .52, L * .82], [-W * .06, L * .95]];
   } else if (kind === "tuft") {
     O = [[0, 0, 1], [W * .7, L * .3], [W * .9, L * .72, 1], [W * .45, L * .66], [W * .3, L * .96, 1], [0, L * .74], [-W * .3, L, 1], [-W * .45, L * .64], [-W, L * .78, 1], [-W * .7, L * .28]];
@@ -95,6 +96,7 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
     let e = reg.get(key);
     if (!e) {
       const lw = Math.min(LW, Math.max(1.6, L * ra * .2)), f = drawFeather(kind, v, L, L * ra, lw, C), id = LZ.uid("f");
+      if (flat) { defStr += f.svg.replace("<path", `<path id="${id}"`).replace(/\/>.*/s, "/>"); e = { id, L, ra }; reg.set(key, e); return e; }
       if (rs) { const r = rs === 1 ? rim : rim2; let P = f.rim; if (P) { const o = def(kind, v, len, W, 0);
         defStr += `<g id="${id}"><use href="#${o.id}"/><path d="${line(P.map(([x, y]) => [-x, y]))}" fill="none" stroke="${r.col ?? E.moonRim}" stroke-width="${f1(Math.max(1.6, lw * .95))}" stroke-linecap="round" opacity="${r.a ?? 1}"/></g>`; e = { id, L, ra }; reg.set(key, e); return e; } }
       defStr += `<g id="${id}">${f.svg}</g>`; e = { id, L, ra }; reg.set(key, e);
@@ -103,9 +105,9 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
   }
   // rs: 0 none, 1 rim, 2 rim2. The rim line lies on the feather's outer vane: `out` = the screen side it faces
   function feather(kind, { x, y, ang = 90, len = 100, w = len * .22, seed: sd = 1, tone = 0, rim: rs = 0, op = 1, mat = null } = {}) {
-    if (rs && !(rs === 1 ? rim : rim2)) rs = 0;
+    if (flat || (rs && !(rs === 1 ? rim : rim2))) rs = 0;
     const v = Math.floor(hash(sd, seed) * 4), e = def(kind, v, len, w, rs), sy = len / e.L, sx = w / (e.L * e.ra);
-    const col = kind === "tuft" ? mix(M.down, M.downD, clamp(-tone)) : toneCol(tone + (hash(sd, 5) - .5) * .3);
+    const col = flat ? flat : kind === "tuft" ? mix(M.down, M.downD, clamp(-tone)) : toneCol(tone + (hash(sd, 5) - .5) * .3);
     // the shape hangs (90 deg); its rim lies on local +x: mirrored when the outside is on the other side
     let mx = hash(sd, 9) < .5 ? -1 : 1; if (rs) { const r = rs === 1 ? rim : rim2; mx = Math.sin(ang * D) >= 0 ? r.side : -r.side; }
     const tf = mat ? `matrix(${mat.map((q, i) => f2(i < 2 ? q * w * mx / (e.L * e.ra) : i < 4 ? q * sy : q)).join(" ")})` : `translate(${f1(x)} ${f1(y)})rotate(${f1(ang - 90)})scale(${f2(sx * mx)} ${f2(sy)})`;
@@ -128,7 +130,7 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
   function at(A, B, s, q) { const a = along(A, s), b = along(B, s), da = ((b[2] - a[2] + 540) % 360) - 180; return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), a[2] + da * q]; }
   const outline = (A, B) => [...smoothOf(A).C, ...[...smoothOf(B).C].reverse()];
   function patch(A, B, rows, o = {}) {
-    let s = o.fill === false ? "" : `<path d="${poly(outline(A, B))}" fill="${o.ground ?? mix(M.featD, E.ink, .25)}" stroke="${E.ink}" stroke-width="${f1(LW)}" stroke-linejoin="round"/>`;
+    let s = o.fill === false ? "" : flat ? `<path d="${poly(outline(A, B))}" fill="${flat}"/>` : `<path d="${poly(outline(A, B))}" fill="${o.ground ?? mix(M.featD, E.ink, .25)}" stroke="${E.ink}" stroke-width="${f1(LW)}" stroke-linejoin="round"/>`;
     [...rows].map((r, i) => ({ r, i })).reverse().forEach(({ r, i }) => {
       const q0 = r.q0 ?? 0, q1 = r.q1 ?? 1, sq = (q) => lerp(r.s, r.sB ?? r.s, q) + (r.bow ?? 0) * 4 * q * (1 - q), P = [0, .2, .4, .6, .8, 1].map((u) => { const q = lerp(q0, q1, u); return at(A, B, sq(q), q); });
       const an = (u) => { const q = lerp(q0, q1, u); return at(A, B, sq(q) + .02, q)[2] + (o.splay ?? 0) * (1 - 2 * q) + fn(r.turn ?? 0, u); };
@@ -152,6 +154,7 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
   // the dark inside of a wing: long dim feathers, no gold
   function lining(A, B, o = {}) { return patch(A, B, [{ s: .02, n: o.n ?? 6, len: o.len ?? .8 * k, kind: "plain", tone: -.8 }, { s: .3, n: o.n ?? 6, len: o.len ?? .8 * k, kind: "plain", tone: -1 }, { s: .55, n: (o.n ?? 6) + 1, len: o.len ?? .8 * k, kind: "plain", tone: -1.2 }], { loose: .1, ...o }); }
   function bald(x, y, len, w, ang = 90, sd = 1) {
+    if (flat) return "";
     const c = Math.cos((ang - 90) * D), s = Math.sin((ang - 90) * D), h = (i) => hash(sd * 3.3 + i, 21), T = (p) => [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2]];
     const O = [[-w * .5, 0, 1], [w * .35, len * .02], [w * .8, len * .22], [w, len * .5, 1], [w * .74, len * .47, 1], [w * .86, len * .74, 1], [w * .5, len * .66, 1], [w * (.3 + .2 * h(1)), len, 1], [w * .02, len * .74, 1], [-w * .3, len * (.86 + .06 * h(2)), 1], [-w * .46, len * .62, 1], [-w * .86, len * .66, 1], [-w * .72, len * .36], [-w * .9, len * .14, 1]].map(T), d = path(O);
     const l = (P, col, o, ww) => `<path d="${line(P.map(T))}" fill="none" stroke="${col}" stroke-width="${f1(ww)}" stroke-linecap="round" opacity="${o}"/>`;
@@ -161,7 +164,7 @@ export function kit({ k = 300, t = 0, seed = 1, rim = null, rim2 = null, wind = 
       + `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${f1(LW * .85)}" stroke-linejoin="round"/>`;
   }
   function quill(x, y, ang, len, o = {}) {
-    const b = o.bend ?? .12, w = (o.w ?? .021) * k * clamp(.6 + len / (k * .5), .6, 1.15), C1 = sample([[0, 0], [len * .5, -b * len * .55], [len, 0]], 4).map(([a, c]) => [x + a * Math.cos(ang * D) - c * Math.sin(ang * D), y + a * Math.sin(ang * D) + c * Math.cos(ang * D)]);
+    const b = o.bend ?? .12, w = (o.w ?? .0165) * k * clamp(.6 + len / (k * .5), .6, 1.15), C1 = sample([[0, 0], [len * .5, -b * len * .55], [len, 0]], 4).map(([a, c]) => [x + a * Math.cos(ang * D) - c * Math.sin(ang * D), y + a * Math.sin(ang * D) + c * Math.cos(ang * D)]);
     const pts = tubePts(C1, (s) => w * (s < .12 ? .7 + s * 2.5 : Math.max(.05, 1 - ((s - .12) / .88) ** 1.7)), { tip: false }), N = C1.length, d = path(pts.map((p, i) => i === 0 || i === N - 1 || i === N || i === 2 * N - 1 ? [...p, 1] : p));
     const up = Math.cos(ang * D) >= 0 ? 1 : -1, half = tubePts(C1, (s) => w * .8 * Math.max(.03, 1 - s ** 1.7), { tip: false }), low = up > 0 ? half.slice(N) : half.slice(0, N).reverse();
     if (flat) return `<path d="${d}" fill="${flat}"/>`;
