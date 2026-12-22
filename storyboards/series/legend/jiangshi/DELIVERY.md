@@ -30,3 +30,7 @@ For Jonny's ear: the Walker (js-walker, new voice, on trial), L05 a little noisy
 
 ## Stock
 Used: Red Envelope puppet method, set bank. Added: js-* people, the father in three states, breath, paper + bell props, set jiangshi-hall.
+
+## Version 2: the usual narrator (Jonny, 22 Dec 23:00 Berlin)
+The storyteller (N, reaper-ref) reads the ten lines the girl told in version 1; she keeps the six she says aloud. L19 is now "She held her breath." (the narrator never tells anybody not to breathe). Same cut, same music, new captions; only the parts that changed were drawn again (patch-render.mjs).
+Every line at least 7.8 dB over music and sounds, mix -14.7 LUFS. Version 1 is kept as final/jiangshi-v1-1.08x.mp4. For Jonny's ear: "jiangshi" at 0:08 and the narrator at 0:26 and 0:34.
