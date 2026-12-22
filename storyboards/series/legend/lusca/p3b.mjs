@@ -64,13 +64,13 @@ function shot27(t, x) { return x.fr === "B" ? shot27B(t, x) : shot27A(t, x); }
 // ================================================================================================ shot 28 (65.10-67.10)
 // the boy grabs Papa's forearm with both hands (65.10-65.35), then three heaves over the planted rear foot (65.40, 65.94, 66.48).
 // Papa gives with the arm, trunk 5 deg to him, looks at the boy, then over his shoulder at the hole (66.7).
-// fix 6: three heaves of 0.45 s (from 65.40): the hips drop back over the planted rear foot, fast in, slower out, each a little deeper; Papa's arm and shoulder give 4 deg with each
+// fix 6: three heaves of 0.45 s (from 65.40): the hips drop back over the planted rear foot, fast in, slower out, each a little deeper; Papa's arm and shoulder give 4 deg with each (base lean 2: at 5 the neck passed the HEAD_TILT limit)
 const HV28 = [[0.3, 0.8], [0.84, 0.9], [1.38, 1]], heave28 = (u) => { let h = 0; for (const [a, m] of HV28) { const v = (u - a) / 0.45; if (v > 0 && v < 1) h = Math.max(h, m * sm(v / 0.45) * (1 - sm((v - 0.6) / 0.4))); } return h; };
 let PA28 = null;
 const papa28 = (c, u) => {
   u = Math.max(0, u);
   const H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]);
-  const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 5 + 4 * heave28(u - 0.03), hand: () => { const h = heave28(u - 0.03); return [px - (1.21 + 0.15 * h) * k, py - (2.86 - 0.03 * h) * k]; } });
+  const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 2 + 4 * heave28(u - 0.03), hand: () => { const h = heave28(u - 0.03); return [px - (1.21 + 0.15 * h) * k, py - (2.86 - 0.03 * h) * k]; } });
   const back = sm((u - 1.55) / 0.25);
   s.pose = { ...s.pose, expr: u < 1.0 ? "calm" : "fear" };
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 40 * back };
