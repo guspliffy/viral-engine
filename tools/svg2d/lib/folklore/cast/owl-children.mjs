@@ -62,11 +62,11 @@ export function owlChild(o = {}) {
   s += fill(skull, mid2);
   // the feathers lie on the ball and turn with the head: lower rows first, every row overlaps the one below
   const eyes = [-1, 1].map((d) => ({ az: d * 35, el: -6, d })), dist = (az, el, e) => { const a = S(az, el), b = S(e.az, e.el); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
-  const rows = big ? 21 : 11; let fe = "", dr = "";
-  for (let j = rows - 1; j >= 0; j--) { const el = lerp(-50, 74, j / (rows - 1)), n0 = Math.round((big ? 62 : 29) * Math.cos(el * D) + 5);
+  const rows = big ? 20 : 11; let fe = "", dr = "";
+  for (let j = rows - 1; j >= 0; j--) { const el = lerp(-50, 74, j / (rows - 1)), n0 = Math.round((big ? 54 : 28) * Math.cos(el * D) + 5);
     for (let i = 0; i < n0; i++) { const id = seed + j * 101 + i * 7, az = ((i + (j % 2) * 0.5 + jit(id, 0.3)) / n0) * 360 - 180, R0 = Q(S(az, el, 1.0)); if (R0[2] < 0.02) continue; if (eyes.some((e) => dist(az, el, e) < 0.225)) continue; if (Math.abs(az) < 13 && el > -8 && el < 40) continue;
       const bl = Math.hypot((az - C.bald[0]) / 15, (el - C.bald[1]) / 13); if (bl < 1) { if (hash(id * 3) > 0.35) { const e = Q(S(az, el + 5, 1.06)); dr += `M${r1(R0[0])} ${r1(R0[1])}L${r1(e[0])} ${r1(e[1])}`; } continue; }
-      const front = Math.max(0, Math.cos(az * D)), da = clamp(az / 30, -1, 1) * 15 * front * clamp(1.2 - el / 60, 0.2, 1) * clamp((el + 62) / 50, 0.15, 1) + jit(id + 1, 6), h = hash(id * 5), len = (big ? 13 : 18) * (0.75 + 0.6 * h) * (h > 0.9 ? 1.7 : 1), T = Q(S(az + da / Math.max(0.3, Math.cos(el * D)), Math.min(88, el + len), 1.035)), w = (big ? 0.0165 : 0.028) * (0.8 + 0.5 * hash(id * 9)) * k * (0.45 + 0.55 * clamp(R0[2] / 0.4));
+      const front = Math.max(0, Math.cos(az * D)), da = clamp(az / 30, -1, 1) * 15 * front * clamp(1.2 - el / 60, 0.2, 1) * clamp((el + 62) / 50, 0.15, 1) + jit(id + 1, 6), h = hash(id * 5), len = (big ? 13 : 18) * (0.75 + 0.6 * h) * (h > 0.9 ? 1.7 : 1), T = Q(S(az + da / Math.max(0.3, Math.cos(el * D)), Math.min(88, el + len), 1.035)), w = (big ? 0.018 : 0.028) * (0.8 + 0.5 * hash(id * 9)) * k * (0.45 + 0.55 * clamp(R0[2] / 0.4));
       const nrm = [(R0[0] - x) / k, (R0[1] - y) / k, R0[2]]; fe += `<path d="${lock(R0, T, w)}" fill="${shade(nrm, jit(id * 2, 0.17))}"${h > 0.8 ? ` stroke="${E.ink}" stroke-width="${r1(lw * 0.55)}"` : ""}/>`; } }
   s += `<g stroke="${mix(M.feaS, M.feaD, 0.7)}" stroke-width="${r1(lw * 0.34)}" stroke-linecap="round">${fe}</g>`;
   if (dr) s += line(dr, E.ink, lw * 1.1) + line(dr, M.ring, lw * 0.4);
