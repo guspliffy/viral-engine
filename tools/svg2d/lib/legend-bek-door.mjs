@@ -285,13 +285,13 @@ export function door(view, t = 0, o = {}) {
   const tr = cas();
   // cut "front" views: the north casing board is seen end-on as a thin green strip between the chain gap and the children; keep only the keeper's wood block (14 cm round the plate) and the board's line at .25
   const cutF = (view.cut ?? []).includes("front"); let nfront = box(R, [0, 2.2, D.y0 - D.trim, D.y0, 0, D.h], tr, { seed: 5 });
-  if (cutF) nfront = `<g opacity=".25">${nfront}</g>` + box(R, [0, 2.2, D.y0 - 6, D.y0, 119, 133], tr, { seed: 5 });
+  if (cutF) nfront = box(R, [0, 2.2, D.y0 - 6, D.y0, 119, 133], tr, { seed: 5 });
   behind += box(R, [0, 2.2, D.y1, D.y1 + D.trim, 0, D.h], tr, { seed: 6 });
   behind += box(R, [0, 2.2, D.y0 - D.trim, D.y1 + D.trim, D.h, D.h + 10.5], tr, { seed: 7 }) + box(R, [0, 3.4, D.y0 - D.trim - 1.2, D.y1 + D.trim + 1.2, D.h + 10.5, D.h + 13], { ...tr, px: inTint(M.trim, 0.14) }, { seed: 8 });
   [[D.y0 - D.trim - 1, D.y0 + 0.5], [D.y1 - 0.5, D.y1 + D.trim + 1]].forEach(([a, b], i) => { const bx = box(R, [0, 3, a, b, 0, 13], { ...tr, px: inTint(mix(M.trim, E.lamp, 0.12), 0.12) }, { seed: 9 }); if (i === 0) nfront += bx; else behind += bx; });
   { const lumps = []; for (let i = 0; i < 9; i++) { const y = D.y0 - 10 + (WID + 20) * (i + 0.5) / 9, a = R.P([1.4, y - 5, D.h + 13]), b = R.P([1.4, y + 5, D.h + 13]), c2 = R.P([1.4, y, D.h + 13 + 3 + 2 * hash(i + 700)]); if (C[0] < 0 && a.z > 20) lumps.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } behind += `<path d="${lumps.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
   nfront += box(R, [KEEPB[0], KEEPB[1], KEEPB[2], KEEPB[3], 122.5, 129.5], { def: M.brass, px: mix(M.brass, E.glint, 0.2), pz: mix(M.brass, E.glint, 0.4), nx: M.brassT }, { seed: 12 });
-  nfront += box(R, [2.2, 5.6, 100.4, 103.2, 156, 160], { def: M.brass, px: mix(M.brass, E.glint, 0.2), pz: mix(M.brass, E.glint, 0.4), nx: M.brassT }, { seed: 13 });
+  if (!cutF || (o.staple ?? open < 5)) nfront += (cutF ? box(R, [0, 2.2, D.y0 - 6, D.y0, 152, 164], tr, { seed: 5 }) : "") + box(R, [2.2, 5.6, 100.4, 103.2, 156, 160], { def: M.brass, px: mix(M.brass, E.glint, 0.2), pz: mix(M.brass, E.glint, 0.4), nx: M.brassT }, { seed: 13 });
   // ---------------- the leaf
   let leaf = ""; const lps = (u, v, h) => lp(u, v, h);
   const quad = (v, u0, u1, h0, h1) => Q([lps(u0, v, h0), lps(u1, v, h0), lps(u1, v, h1), lps(u0, v, h1)]);

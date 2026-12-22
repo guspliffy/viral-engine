@@ -74,7 +74,7 @@ export function frame(v, t, o = {}) {
   const X = o.set ?? set(v, t, o), { S, O, D, W } = X; last = X;
   const ins = o.inside ?? [];
   let s = O.far + J(o.far) + O.porch + J(o.porch) + O.near;
-  s += S.floor + cast(ins) + S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + O.heap + J(o.afterBack) + D.behind + W.glass + W.frame + J(o.afterWin) + S.chart + J(o.afterChart) + D.leaf + J(o.afterLeaf) + S.mid + J(o.afterMid) + D.front + J(o.afterDoor);
+  s += S.floor + cast(ins) + S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + O.heap + J(o.afterBack) + D.behind + W.glass + W.frame + J(o.afterWin) + ((v.cut ?? []).includes("front") ? "" : S.chart) + J(o.afterChart) + D.leaf + J(o.afterLeaf) + S.mid + J(o.afterMid) + D.front + J(o.afterDoor);
   s += ins.map((p) => (p.pre ?? "") + p.svg + (p.post ?? "")).join("") + J(o.breath) + J(o.front) + J(o.outsideLast);
   return s + finish(t, o);
 }
@@ -85,7 +85,7 @@ export function closet(v, t, o = {}) {
   const ins = o.inside ?? [];
   const slit = (v.cut ?? []).includes("closetSlit") || v.name === "CLOSET-SLIT";   // only the slit view of 30 / 35 sees the yard and the floor; the other closet views leave them out (300 KB a frame)
   let s = slit ? O.far + J(o.far) + O.porch + J(o.porch) + O.near + S.floor : "";
-  s += S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + (slit ? O.heap : "") + J(o.afterBack0) + D.behind + W.glass + W.frame + S.chart + D.leaf + S.mid + D.front + J(o.afterHall);
+  s += S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + (slit ? O.heap : "") + J(o.afterBack0) + D.behind + W.glass + W.frame + ((v.cut ?? []).includes("front") ? "" : S.chart) + D.leaf + S.mid + D.front + J(o.afterHall);
   s += C.back + J(o.afterBack) + F.behind + C.slats + F.front + J(o.afterSlats) + C.coats + BC.dark();
   const st = (p) => (p.stripes === false || !(p.stripes || p.at) ? "" : BC.stripes(() => p.svg, v, t, { at: p.at, ...(p.stripes || {}) }));
   s += ins.map((p) => (p.pre ?? "") + p.svg + (p.post ?? "") + st(p)).join("");
