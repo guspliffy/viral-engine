@@ -21,11 +21,32 @@ const anchor = (v, pj, ps, hd) => { const a = K.put(v, "june", pj, hd), b = K.pu
 const mouthOf = (P, k, sx) => [P.head[0] + sx * 0.18 * k, P.head[1] + 0.3 * k];
 const chinOf = (P, k) => [P.head[0], P.head[1] + 0.5 * k];
 
+
+// local arm helper (as p1c): a hand spec whose palm is at the stage point tgt, elbow on `side`; lib has no hand-on-head move for the holdTight pair
+function elbow2(L1, L2, w, side) {
+  const l = Math.hypot(w[0], w[1]) || 1e-6, D = Math.min(0.995 * (L1 + L2), Math.max(Math.abs(L1 - L2) + 1e-3, l)), u = [w[0] / l, w[1] / l], a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  return { e: [u[0] * a - u[1] * h * side, u[1] * a + u[0] * h * side], w: [u[0] * D, u[1] * D] };
+}
+function armTo(f, S, tgt, side, touch) {
+  const sh = f.sh(S), r = [(tgt[0] - sh[0]) / f.sc, (tgt[1] - sh[1]) / f.sc], palm = 0.5 * f.P.hand; let w = r;
+  for (let i = 0; i < 4; i++) { const { e, w: wc } = elbow2(f.P.ua, f.P.fa, w, side), d = [wc[0] - e[0], wc[1] - e[1]], l = Math.hypot(d[0], d[1]) || 1; w = [r[0] - d[0] / l * palm, r[1] - d[1] / l * palm]; }
+  const { e, w: wc } = elbow2(f.P.ua, f.P.fa, w, side), s3 = S === "L" ? f.T.sL : f.T.sR, at3 = (q) => [s3[0] + f.c * q[0], s3[1] + q[1], s3[2] + f.s * q[0]];
+  return { at: at3(wc), elbow: at3(e), pose: "hold", ...(touch ? { touch } : {}) };
+}
+// June's arm round Sam from behind: the hand on his far upper arm, the elbow LOW (the move's own arm lifts its elbow to head height)
+function armRound(s, up = 0.1) {
+  const f = s.frames.J, fS = s.frames.S, near = "R", jn = f.sh(near), c = ["L", "R"].map((q) => fS.sh(q)), sh = Math.abs(c[0][0] - jn[0]) > Math.abs(c[1][0] - jn[0]) ? c[0] : c[1];
+  const tgt = [sh[0] + (sh[0] > jn[0] ? -1 : 1) * 0.05 * fS.sc, sh[1] - up * fS.sc];
+  const two = [1, -1].map((sd) => armTo(f, near, tgt, sd, "sam")), mine = two[0].elbow[1] <= two[1].elbow[1] ? two[0] : two[1];
+  s.J.pose = { ...s.J.pose, hands: { ...s.J.pose.hands, [near]: { ...s.J.pose.hands[near], ...mine } } };
+}
+
 // ================================================================= SHOT 10
 const T10 = 24.7, CUE_SCREAM = [24.78, 26.8], CUE_PRINTS = [24.8, 25.05, 25.3, 25.55];
 // both heads: Sam's head turns into her side at 25.6 (screen yaw, 0.3 s)
 const SAMHEAD = { t: 25.6 - T10 + 0.8 };                         // move clock = u + 0.8 (below)
-const heads10b = (m) => (m >= SAMHEAD.t ? { j: null, s: lerp(-40, -80, sm((m - SAMHEAD.t) / 0.3)) } : null);
+const sam10 = (m) => lerp(115, -80, sm((m - SAMHEAD.t) / 0.3));   // Sam stares at the window, then turns into her side at 25.6
+const heads10b = (m) => ({ j: 105, s: sam10(m) });   // June's head 3/4, eyes to the window (screen yaw 105)
 
 function shot10(t, x) {
   x.cap(400);
@@ -33,10 +54,11 @@ function shot10(t, x) {
   // shake 8 px on every print (3 cycles, 6 f)
   let sh = 0; for (const c of CUE_PRINTS) { const d = t - c; if (d >= 0 && d < 0.2) sh += 8 * (1 - d / 0.2) * Math.sin(d * 2 * Math.PI * 15); }
   const v = { C: [208, 60, 132], yaw: 182, pitch: 0, F: lerp(2700, 2900, 1 - (1 - clamp((t - T10) / 1.2)) ** 3), cx: 600 + sh, cy: 960, cut: [] };
-  const A = anchor(v, [52, 98], [66, 78], 185);
+  const A = anchor(v, [52, 69], [66, 49], 185);
   // the jerk back at 24.78: 0.15 hh toward us in 4 f
   const jk = ease(t, CUE_SCREAM[0], 4 * FR);
   const s = sib("holdTight", J, S, 0.8 + u, { yaw: 180, hold: 3, heads: heads10b });
+  armRound(s);
   const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y + 0.15 * A.a.k * 0.6 * jk, k: A.a.k * (1 + 0.03 * jk) };   // June stands on her own put place, Sam comes from the move
   const pair = drawSib(june, sam, s, { ...at, cape: { t } });
   const P = atOf(s, at), pj = ptsOf(june, s.J.pose, P.J), ps = ptsOf(sam, s.S.pose, P.S);
@@ -52,8 +74,10 @@ function shot10(t, x) {
   const n = CUE_PRINTS.filter((c) => t >= c).length;
   const win = { shake: on ? 0.5 : 0, ...(n ? { prints: { grow: 1, n } } : {}) };
   BP.breathReset?.();
-  const br = BP.breath(mouthOf(pj, P.J.k, -1), -90, P.J.k, t, { start: 0, owner: "june" }) + BP.breath(mouthOf(ps, P.S.k, 1), -90, P.S.k, t, { start: 23, owner: "sam" });
-  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win, heads, porch: [B.svg], inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
+  // both puffs start at the mouth (offset the way the head faces), blow sideways, drawn BEHIND the pair: never over hair
+  const sxJ = Math.sin(105 * Math.PI / 180), sxS = Math.sin(sam10(u + 0.8) * Math.PI / 180), dirH = (sx) => Math.atan2(-0.2, sx) * 180 / Math.PI;
+  const br = BP.breath(mouthOf(pj, P.J.k, sxJ), dirH(sxJ), P.J.k, t, { start: 0, owner: "june", strength: 0.6 }) + BP.breath(mouthOf(ps, P.S.k, sxS), dirH(sxS), P.S.k, t, { start: 23, owner: "sam", strength: 0.6 });
+  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win, heads, porch: [B.svg], inside: [{ svg: pair, pre: br, foot: [at.x, at.y] }] });
 }
 
 
