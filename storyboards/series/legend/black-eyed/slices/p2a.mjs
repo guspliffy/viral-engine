@@ -36,7 +36,7 @@ export function s13(t, x) {
   const jState = (tt) => {
     const dwn = sm((tt - wL) / 0.3), sw = sm((tt - swallow) / 0.12) * (1 - sm((tt - swallow - 0.12) / 0.2));
     let s = AJ.rest(tt);
-    s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: 10 + 8 * dwn + 5 * sw, look: [0.6 - 0.2 * dwn, -0.2 - 0.5 * dwn] }, expr: { state: "fear", brow: dwn } } };
+    s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: 10 + 10 * dwn + 6 * sw }, expr: { state: "tearful", look: 0.5 - 0.5 * dwn } } };
     return reachTo(AJ, s, "R", () => hhJ(leaf), { t: tt, t0: 0, ramp: 0.4, pose: "open", step: false });
   };
   const jL = stock(JUNE, AJ, qJ, jState, 3), js = jL(t);
@@ -51,7 +51,7 @@ export function s13(t, x) {
   };
   const sL = stock(SAM, AS, qS, sState, 5), ss = sL(t);
   const cp = cape(SAM, ss, qS, t);
-  const bJ = ptsOf(JUNE, js, qJ), bS = ptsOf(SAM, ss, qS); if (globalThis.DBG) console.log(JSON.stringify(js.pose.hands), js.x, js.yaw, JSON.stringify({ leaf, jh: [bJ.handR, bJ.handL, bJ.wrR, bJ.sR, bJ.head, bJ.mouth], sh: [bS.handL, bS.handR, bS.head, bS.mouth], qJ, qS }));
+  const bJ = ptsOf(JUNE, js, qJ), bS = ptsOf(SAM, ss, qS);
   x.face(bJ.head[0], bJ.head[1], 90); x.face(bS.head[0], bS.head[1], 80); x.cap(420);
   const mJ = [bJ.head[0] + 0.3 * qJ.k, bJ.head[1] + 0.3 * qJ.k], mS = [bS.head[0] + 0.3 * qS.k, bS.head[1] + 0.3 * qS.k];
   return K.frame(v, t, { set, la: 0.5,
@@ -60,4 +60,69 @@ export function s13(t, x) {
       { svg: draw(JUNE, js, qJ), foot: [qJ.x, qJ.y] }],
     breath: BP.breath(mJ, -10, qJ.k, t, { start: Math.round((29.9 - x.t0) * 30), owner: "june", strength: 0.6 }) + BP.breath(mS, 15, qS.k, t, { start: Math.round((30.7 - x.t0) * 30), owner: "sam", strength: 0.6 }) });
 }
-export const shots = [{ shot: 13, draw: s13 }];
+
+// ================================================================ the girl in the snow (dead still; only the 14A crying jitter before 33.00)
+const girlAt = (v) => K.put(v, "girl", GIRL_AT, 0, -8, 48);
+function girl(v, jit = 0, only) {
+  const q = girlAt(v), st = BE.curled(1, { dir: -1 }), D = BE.drawBek("girl", { ...st.st, ...(only ? { only } : {}) }, { ...q });
+  return { q, D, svg: jit ? `<g transform="translate(${jit.toFixed(2)},0)">${D.svg}</g>` : D.svg };
+}
+const dur = (x, n) => x.TIM.shots.find((s) => s.shot === n).dur;
+
+// ================================================================ SHOT 14
+const V14A = { C: [36, 44, 150], yaw: 146, pitch: 22, F: 1300, cx: 540, cy: 960, cut: [] };
+const V14B = { C: [-20, 70, 120], yaw: 141, pitch: 38, F: 1500, cx: 540, cy: 960, cut: ["front"] };
+export function s14(t, x) {
+  const cut = x.cut[0], B = t >= cut;
+  LB.mood("lamp");
+  if (!B) {
+    const u = t - x.t0, p = sm(u / (cut - x.t0)), v = { ...V14A, F: 1300 + 150 * p, cx: 540 - 120 * p };
+    const qJ = K.put(v, "june", [26, 84], 190);
+    const fogA = sm((t - 32.5) / 0.3) * (1 - sm((t - 32.85) / (10 / 30))), fog = fogA > 0.01 ? { x: 66, h: 126, r: 7, a: 0.8 * fogA } : undefined;
+    const g = girl(v, t < 33.0 ? 2 * Math.sin(2 * Math.PI * 5 * t) : 0);
+    const set = K.set(v, t, { hall: { max: 0.5 }, out: { prints: "one", printN: 99 }, door: { open: 0, bolt: 1, chain: "on" }, win: { frost: 0.6, fog } });
+    const gp = set.W.at.glassPt(66, 122);
+    const jState = (tt) => {
+      const hh = (p) => hhOf({ x: qJ.x, y: qJ.y, k: qJ.k }, p), found = sm((tt - 32.3) / 0.25);
+      let s = AJ.rest(tt);
+      s = { ...s, pose: { ...s.pose, head: { ...(s.pose.head || {}), nod: 4 + 12 * found }, expr: { state: "fear", look: 0.9 * (1 - found) } } };
+      return reachTo(AJ, s, "R", () => hh([gp.x ?? gp[0], gp.y ?? gp[1]]), { t: tt, t0: 32.85, t1: 33.35, ramp: 0.15, pose: "open", step: false });
+    };
+    const js = live(JUNE, jState, { seed: 3, amount: 0.7 })(t), bJ = ptsOf(JUNE, js, qJ);
+    x.face(bJ.head[0], bJ.head[1], 90); x.cap(420);
+    return K.frame(v, t, { set, la: 0.5, porch: [g.svg], inside: [{ svg: draw(JUNE, js, qJ), foot: [qJ.x, qJ.y] }],
+      breath: BP.breath([bJ.head[0] + 0.3 * qJ.k, bJ.head[1] + 0.3 * qJ.k], 0, qJ.k, t, { start: Math.round((32.0 - x.t0) * 30), owner: "june", strength: 0.6 }) });
+  }
+  const u = t - cut, v = { ...V14B, F: 1500 + 140 * sm(u / (x.t1 - cut)) };
+  const g = girl(v, 0), set = K.set(v, t, { hall: { max: 0.3 }, out: { prints: "one", printN: 99 }, door: { open: 0, bolt: 1, chain: "on" } });
+  x.face(g.D.pts.head[0], g.D.pts.head[1], 100); x.cap(420);
+  return K.frame(v, t, { set, la: 0.5, porch: [g.svg] });
+}
+
+// ================================================================ SHOT 15
+const V15a = { ...DS, F: 1500, cx: 560, cy: 800 }, V15b = { ...DS, F: 1200, cx: 200, cy: 640 };
+export function s15(t, x) {
+  const u = t - x.t0, p = sm((t - 35.9) / 1.2), push = sm((t - 37.1) / 1.0);
+  let v = lerpV(V15a, V15b, p); if (t > 37.1) v = { ...v, F: 1200 + 40 * push };
+  LB.mood("lamp");
+  const open = 8.8 * sm((t - 35.1) / 0.25), snap = t > 35.35 && t < 35.35 + 1 / 30 ? 9.1 : open;
+  const set = K.set(v, t, { hall: { max: 0.3 }, out: { prints: "one", printN: 99 }, door: { open: snap, chain: "on", bolt: 0 } });
+  const c = BW.camera(v), qJ = K.put(v, "june", [31, 126], 180, 0, 70);
+  const pr = (p, h) => { const z = c.project([p[0], p[1], h]); return [z.x, z.y]; };
+  const fe = set.D.at.freeEdge, cheek = [fe.bottom.x + (fe.top.x - fe.bottom.x) * (qJ.k * 0 + 0.66), fe.bottom.y + (fe.top.y - fe.bottom.y) * 0.66];
+  const o = { at: { x: qJ.x, y: qJ.y, k: qJ.k, yaw: 70 }, yaw: 70, fist: pr([-46, 122], 74), cheek, palm: [set.D.at.leafHands[0].x, set.D.at.leafHands[0].y] };
+  const m0 = dw("pushBlanket", AJ, 0, o), tm = t - (37.0 - m0.marks.drop);
+  const js = dw("pushBlanket", AJ, tm, o), fist = js.pts.fist ?? js.pts.handR;
+  const heapC = pr(LAND, -8), landed = t >= 37.0 + 10 / 30;
+  const bun = t < 37.0 ? BP.blanket("bundle", { ...js.pts }, t, { hand: "R", swing: 6 }) : null;
+  const fall = t >= 37.0 && !landed ? BP.blanket("fall", { ...js.pts }, t, { p0: fist, p1: heapC, t0: 37.0 }) : null;
+  const hp = landed ? BP.blanket("heap", { k: 23 * c.project([LAND[0], LAND[1], -8]).s, yaw: 0 }, t, { c: heapC, pitch: 12, snow: 0.3 * sm((t - 37.33) / 0.4) }) : null;
+  const g = girl(v, 0);
+  const bJ = js.pts;
+  x.face(bJ.head[0], bJ.head[1], 90); x.cap("none");
+  const blk = (b) => (b ? [b.back, b.front] : ["", ""]);
+  const jsvg = K.drawLayered(JUNE, js.pose, { x: qJ.x + js.x * qJ.k, y: qJ.y, k: qJ.k, yaw: js.yaw, on: "floor" });
+  return K.frame(v, t, { set, la: 0.5, porch: [g.svg, hp ? hp.back + hp.front : "", fall ? fall.back + fall.front : ""],
+    inside: [{ svg: jsvg, pre: blk(bun)[0], post: blk(bun)[1], foot: [qJ.x, qJ.y] }] });
+}
+export const shots = [{ shot: 13, draw: s13 }, { shot: 14, draw: s14 }, { shot: 15, draw: s15 }];
