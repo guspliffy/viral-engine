@@ -1,7 +1,7 @@
 // Proof sheets of Rose's head: node tools/svg2d/lib/folklore/cast/rose-head-proof.mjs <what> [args]  -> out/ug/r1/<what>.svg (+ .jpg through out/ug/shot.cjs). what: heads | expr | I1 | sheet | hole | turn | uses | size
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { execFileSync } from "child_process";
 import * as UG from "../../legend-ug-look.mjs"; import * as UP from "../../legend-ug-plan.mjs"; import * as RC from "./rose-clay.mjs"; import { roseHead, ROSE_EXPR } from "./rose-head.mjs";
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.."), OUT = path.join(ROOT, "out/ug/r1"); fs.mkdirSync(OUT, { recursive: true });
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.."), OUT = path.join(ROOT, "out/ug/r3"); fs.mkdirSync(OUT, { recursive: true });
 const { M, E, lerp, clamp } = UG;
 export const neck = (h, o) => { const [x, y] = h.at.neckTop, k = o.k, st = o.stage ?? 1, w = st > 1 ? .105 : .125, L = st > 1 ? .75 : .5, d = `M${x - w * k},${y - .12 * k}Q${x - w * .92 * k},${y + L * .5 * k} ${x - w * 1.5 * k},${y + L * k}H${x + w * 1.5 * k}Q${x + w * .92 * k},${y + L * .5 * k} ${x + w * k},${y - .12 * k}Z`; return `<g transform="rotate(${(o.roll ?? 0) * .5} ${x} ${y})"><path d="${d}" fill="${M.clayS}" stroke="${E.ink}" stroke-width="${Math.max(3, k * .02)}"/></g>`; };
 export function draw(o, nk = true) { const h = roseHead(o); return { svg: h.back + (nk ? neck(h, o) : "") + h.front, at: h.at, h }; }
@@ -18,7 +18,7 @@ if (what === "sheet") {   // stage 3 beside the sheet's big panel and the tilted
   grid("sheet", 2, 600, 640, [{ svg: pane(340, 0, 1.25), bg: "#14102c" }, { svg: A, bg: "#14102c" }, { svg: pane(430, 805, 1.25), bg: "#14102c" }, { svg: B, bg: "#14102c" }]); }
 if (what === "I1") {   // her head of frame 0 beside the key, same size
   UG.mood("tender"); const z = 1.25, key = `<g transform="translate(${-540 * z} ${-880 * z}) scale(${z})"><image href="${img("key-I1.jpg")}" width="1080" height="1919"/></g>`, r = UP.VIEWS.SIDE.at.r;
-  const o = { x: r.x + .114 * r.k, y: r.y + .09 * r.k, k: r.k, yaw: r.yaw, roll: r.roll, stage: 1, expr: "hurtSmile", look: [-.5, -.6], hair: { mode: "lie" }, t: 0 }, h = draw(o, true);
+  const o = { x: r.x, y: r.y, k: r.k, yaw: r.yaw, roll: r.roll, stage: 1, expr: "hurtSmile", look: [-.5, -.6], hair: { mode: "lie" }, t: 0 }, h = draw(o, true);
   grid("I1", 2, 600, 700, [{ svg: key }, { svg: `<g transform="translate(${-540 * z} ${-880 * z}) scale(${z})">${h.svg}</g>`, bg: "#1f6670" }]); }
 if (what === "uses") {   // every way the film uses her, at the plan's places, cropped round her head
   const V = UP.VIEWS, cell = (md, o, crop = 1.6, yo = 0) => { UG.mood(md); const w = crop * o.k, z = 300 / w; return { svg: `<g transform="scale(${z}) translate(${-(o.x - w / 2)} ${-(o.y - w * 340 / 300 / 2 + yo * o.k)})">${draw(o, o.nk ?? true).svg}</g>`, label: o.label, bg: o.bg }; };
