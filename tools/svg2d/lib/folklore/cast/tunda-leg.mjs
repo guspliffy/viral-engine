@@ -14,9 +14,10 @@
 //   flowerBand(P, { h (px, height of the whole band), flower (px radius), gap (px between flowers), from 0 (px along P of the first flower), up (px from the hem line P to the band's lower dots), dots true, seed, lw, detail, light }) -> svg
 //      P = the hem as a polyline from left to right; the band runs ABOVE it, follows every curve; clip it to the skirt.
 //   hibiscus({ x, y, r, ang, lw, detail, shade 0..1 }) -> svg
+//   ringedWood(C, hw, { lw, ring (px between rings), seed, col (default C.whisk), tip false, root false, notches 0..1, detail, light 1 | -1 }) -> svg: a ringed wooden tube along the dense spine C (px), hw = half width in px as f(s 0..1): her wooden arms and roots
 import * as TL from "../../legend-tunda-look.mjs";
 import { path, sample, tube, tubePts, taperLine, form, ink, rotP, mid, ease, ss, f1, D, mixc } from "./tunda-hands.mjs";
-const { clamp, lerp, hash, C, E, M } = TL, INK = E.ink, pr = (p) => f1(p[0]) + " " + f1(p[1]);
+const { clamp, lerp, hash, C, E, M } = TL, C0 = C, INK = E.ink, pr = (p) => f1(p[0]) + " " + f1(p[1]);
 const poly = (P) => "M" + P.map(pr).join("L") + "Z";
 export const turnAt = (f, f0 = 0) => { const u = f - f0; return { turn: u <= 0 ? 0 : u < 10 ? ease(u / 10) : 1 - ease((u - 10) / 14), stir: u <= 0 ? 0 : Math.min(ss(0, 5, u), 1 - ss(18, 44, u)) }; };
 
@@ -41,7 +42,7 @@ export function flowerBand(P, { h, flower, gap, from = 0, up = 0, dots = true, s
   s += `<path d="${dd}" fill="${C.band.f}"/>`; const n0 = Math.floor(-from / gap) - 1, fl = [], lv = [];
   for (let i = n0; from + i * gap < len + gap; i++) { const l = from + i * gap; if (l < -gap * 0.4 || l > len + gap * 0.4) continue; const j = hash(i * 7.7 + seed), q = smooth(l, up + h * (0.5 + (j - 0.5) * 0.1)), sh = shadeAt ? shadeAt(q) : 0;
     fl.push(hibiscus({ x: q[0], y: q[1], r: flower * (0.94 + j * 0.12), ang: q[2] + (j - 0.5) * 60, lw, detail, shade: sh }));
-    const m = smooth(l + gap * 0.5, up + h * 0.5), a = m[2]; const big = clamp(gap / flower / 2.6, 0.55, 1.1); for (const [dx, dy, an, z] of [[-0.24, -0.1, -148, 0.75], [0.2, 0.2, 28, 0.8], [0.12, -0.32, -52, 0.62], [-0.16, 0.34, 140, 0.6]]) { const o = rotP([dx * flower, dy * flower], a); lv.push(leafAt(m[0] + o[0], m[1] + o[1], flower * z * big, a + an + (j - 0.5) * 16, lw * 0.9, detail, sh)); }
+    const m = smooth(l + gap * 0.5, up + h * 0.5), a = m[2]; const big = clamp(gap / flower / 2.5, 0.78, 1.1); for (const [dx, dy, an, z] of [[-0.24, -0.1, -148, 0.75], [0.2, 0.2, 28, 0.8], [0.12, -0.32, -52, 0.62], [-0.16, 0.34, 140, 0.6]]) { const o = rotP([dx * flower, dy * flower], a); lv.push(leafAt(m[0] + o[0], m[1] + o[1], flower * z * big, a + an + (j - 0.5) * 16, lw * 0.9, detail, sh)); }
     for (const [dx, dy] of [[-0.03, -0.62], [0.42, -0.28], [-0.42, 0.3]]) { const o = rotP([dx * flower, dy * flower], a); lv.push(`<circle cx="${f1(m[0] + o[0])}" cy="${f1(m[1] + o[1])}" r="${f1(flower * 0.085)}" fill="${C.band.f}"/>`); } }
   return s + lv.join("") + fl.join("");
 }
@@ -105,6 +106,17 @@ export function whiskLeg({ x, yTop, y, w, turn = 0, t = 0, mud = 0.7, detail = 0
     if (detail > 0.35) s += [[-0.62, 0.05, 0.05, 0.2], [0.3, -0.34, 0.035, 0.0], [-0.2, -0.62, 0.03, 0], [0.55, -0.1, 0.045, 0.16], [-0.42, -0.9, 0.028, 0], [0.18, -1.15, 0.035, 0.12], [-0.3, -1.6, 0.024, 0.0], [0.05, -1.9, 0.02, 0]].slice(0, detail > 0.7 ? 8 : 4).map(([a, b, z, dr]) => { const X = x + a * R * (b < -0.7 ? 0.8 : 0.78), Y = cy + b * R * 0.9; return `<path d="${path([[X - z * R, Y], [X, Y - z * R * 0.8], [X + z * R, Y], [X + z * 0.55 * R, Y + (z + dr) * R], [X, Y + (z * 1.5 + dr) * R], [X - z * 0.55 * R, Y + (z + dr * 0.6) * R]])}" fill="${c}"/><circle cx="${f1(X - z * R * 0.25)}" cy="${f1(Y)}" r="${f1(z * R * 0.24)}" fill="${up}"/>`; }).join("");
   }
   return { svg: s, at: { top: [x, yTop], star: [x, cy, R], tip: [x, y] } };
+}
+
+export function ringedWood(C, hw, { lw = 5, ring = 40, seed = 1, col = C0.whisk, tip = false, root = false, notches = 0.6, detail = 0.6, light = 1 } = {}) {
+  const N = C.length, L = [0]; for (let i = 1; i < N; i++) L.push(L[i - 1] + Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1])); const len = L[N - 1] || 1, nr = Math.max(1, Math.round(len / ring)), wid = (s) => hw(s) * (0.955 + 0.075 * Math.abs(Math.sin(Math.PI * s * nr)));
+  const at = (l, v) => { l = clamp(l, 0, len); let i = 1; while (i < N - 1 && L[i] < l) i++; const u = (l - L[i - 1]) / (L[i] - L[i - 1] || 1), p = mid(C[i - 1], C[i], u), a = Math.atan2(C[i][1] - C[i - 1][1], C[i][0] - C[i - 1][0]), h = wid(l / len); return [p[0] - Math.sin(a) * v * h, p[1] + Math.cos(a) * v * h]; };
+  const M1 = Math.max(6, nr * 2), P = Array.from({ length: M1 + 1 }, (_, i) => at(len * i / M1, 0)), pts = tubePts(P, wid, { tip, root }), id = TL.uid("rw"), d = path(pts), n0 = 2 * P.length + (tip ? 3 : 0), a0 = Math.atan2(C[N - 1][1] - C[0][1], C[N - 1][0] - C[0][0]), sg = (-Math.sin(a0) * -0.7 + Math.cos(a0) * -0.7) * light > 0 ? 1 : -1;     // which side of the tube looks up / left
+  const strip = (v0, v1, c, sd) => { const n = Math.max(4, nr), A1 = [], B1 = []; for (let i = 0; i <= n; i++) { A1.push(at(len * i / n, v0 + (hash(i * 3.3 + sd + seed) - 0.5) * 0.16)); B1.push(at(len * i / n, v1 + (hash(i * 5.1 + sd + seed) - 0.5) * 0.16)); } return `<path d="${path([...A1, ...B1.reverse()])}" fill="${c}"/>`; };
+  let g = strip(-0.45 * sg, -1.3 * sg, col.s, 1) + strip(-0.82 * sg, -1.3 * sg, col.d, 2) + strip(0.72 * sg, 0.3 * sg, col.h, 3), rl = "", nt = "", hl = "";
+  for (let i = 1; i < nr; i++) { const l = len * i / nr + (hash(i + seed * 3) - 0.5) * ring * 0.2, b = ring * 0.1; const A1 = [-1.05, -0.5, 0, 0.5, 1.05].map((v) => { const q = at(l + b * (1 - v * v) * 1.6, v); return q; }); rl += path(A1, false); if (detail > 0.4) hl += path([at(l + b * 2.2, 0.7 * sg), at(l + b * 2.8, 0.35 * sg), at(l + b * 2.8, 0.05 * sg)], false);
+    if (notches && i % 3 === 1 && detail > 0.3) for (const v of [-0.62, -0.2, 0.22, 0.64]) { const q = at(l + ring * 0.5, v), z = ring * 0.13 * notches * 1.4 * Math.sqrt(1 - v * v * 0.8), a = at(l + ring * 0.7, v), dx = (a[0] - q[0]), dy = (a[1] - q[1]); nt += `M${f1(q[0] - dx)} ${f1(q[1] - dy)}L${f1(q[0] - dy / ring * 5 * z)} ${f1(q[1] + dx / ring * 5 * z)}L${f1(q[0] + dx)} ${f1(q[1] + dy)}L${f1(q[0] + dy / ring * 5 * z)} ${f1(q[1] - dx / ring * 5 * z)}Z`; } }
+  return `<path d="${path(tip || root ? pts : pts.slice(0, n0), !!root)}" fill="none" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"/>` + (tip || root ? "" : `<path d="${path(pts.slice(0, P.length), false)}${path(pts.slice(P.length, n0), false)}" fill="none" stroke="${INK}" stroke-width="${f1(lw * 2)}"/>`) + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${col.f}"/><g clip-path="url(#${id})">${g}<path d="${hl}" fill="none" stroke="${mixc(col.h, "#ffe0a0", 0.4)}" stroke-width="${f1(lw * 0.55)}" stroke-linecap="round"/><path d="${nt}" fill="${C0.notch.s}"/><path d="${rl}" fill="none" stroke="${mixc(col.d, INK, 0.55)}" stroke-width="${f1(lw * 0.75)}" stroke-linecap="round"/></g>`;
 }
 
 // ---------- mud foam: the puddle it stirs, rings that run round, bubbles
