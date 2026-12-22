@@ -1,0 +1,2 @@
+# The director's notes on the design sheets (scene writers read this; small ones are fixed where the shot needs them)
+- **House inside:** good, take as it is. LP numbers of the inside views MOVED (WIN moon + leaves, TILES, BOLT, DEEP, HOME bar y 520, SLIT): read LP again, never an old number. In DEEP and TILES scale Nico with `H.k(y)`. SLIT: pass `eye` = Luz's real eye. HOME is bright: people need a rim or a darker wall pool behind the heads.
