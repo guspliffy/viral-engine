@@ -10,7 +10,7 @@
 //      outside: night night2 snow snowD snowLit sky star tree roof
 //      people (H1 / B1 tune): skin skinS skinL blush lip white (eye) | hair hairS sheen | girl: jac jacD jacPat jacPatD trou trouD shoe thread (white mourning thread) | mom: blo bloD bloPat skirt skirtD band bandS (white mourning band) wax (the gold spot at her temple, 36-37) |
 //            walker: och ochD ochPat hatS hatSD whair whairS wskin wskinS | Mom's warmth gone: paleF paleS lipP
-//      father (D1 tunes): robe robeD robeL cloud cloudD trim trimD scale scaleL patch patchT lining | waxF waxS waxL (asleep) warmF warmS warmL (awake) deadF deadS deadL (empty) | gum tooth toothS maw frostF drip vein
+//      father (D1 tunes): robe robeD robeL cloud cloudD trim trimD scale scaleL patch patchT lining | waxF waxS waxL (asleep) warmF warmS warmL (awake) deadF deadS deadL (empty) | gum tooth toothS maw frostF drip vein ice iceL (his cold rim) claw clawL clawD (the dark hands of 21-37) bandB
 //      paper: pap papS papL red redD (the painted strokes)     breath: air airS airL
 //   E  constants: ink, flame, flameCore, halo, ember, emberCore, char, brass, brassD, brassL, iris, irisWarm (his eyes awake), deadEye (his eyes empty, a faint glow), pin (pinpoint), glint, tear, smoke, rim (warm edge), snowRim (cold edge), throat (stolen breath deep in his throat)
 //   ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact, hash, mix, mul, lerp, clamp, n, uid(prefix)   the painter's marks (folklore/look.mjs headers)
@@ -37,7 +37,7 @@ const PEOPLE = { skin: "#f0bd90", skinS: "#cd8d6c", skinL: "#fcd3a8", blush: "#e
   blo: "#62779c", bloD: "#435478", bloPat: "#b4c4dc", skirt: "#33334f", skirtD: "#222138", band: "#f0e8e2", bandS: "#bcb2c0", wax: "#d6b560", och: "#b8803e", ochD: "#7c5232", ochPat: "#8f6a4c", hatS: "#d2a85c", hatSD: "#96703c", whair: "#cfc8d2", whairS: "#948ca4", wskin: "#d39a70", wskinS: "#a26a52", paleF: "#d8c6bc", paleS: "#a08d9c", lipP: "#8d7488" };
 const SKINK = new Set("skin skinS skinL blush lip white band thread wax whair wskin wskinS paleF paleS lipP".split(" ")), PSKIN = Object.fromEntries(Object.entries(PEOPLE).filter(([k]) => SKINK.has(k)));   // faces and hands stay warmer than the cloth (sampled off the keys)
 const DAD = { robe: "#2f3f74", robeD: "#1d2750", robeL: "#46589a", cloud: "#8c8cc0", cloudD: "#5f62a0", trim: "#e0a03c", trimD: "#a06a2c", scale: "#5a62a4", scaleL: "#e0a03c", patch: "#8a8494", patchT: "#d8b070", lining: "#141a38", waxF: "#dcc084", waxS: "#a5844c", waxL: "#f2dea8", warmF: "#e8b482", warmS: "#c08258", warmL: "#f8d2a2",
-  deadF: "#b2b592", deadS: "#6f7760", deadL: "#d2d6b2", gum: "#3a2c36", tooth: "#ead9a8", toothS: "#b8985e", maw: "#120c16", frostF: "#e4f0ff", drip: "#bcd8f8", vein: "#5c6a88" };
+  deadF: "#b2b592", deadS: "#6f7760", deadL: "#d2d6b2", gum: "#3a2c36", tooth: "#ead9a8", toothS: "#b8985e", maw: "#120c16", frostF: "#e4f0ff", drip: "#bcd8f8", vein: "#5c6a88", ice: "#84c6fa", iceL: "#dcf2ff", claw: "#34344e", clawL: "#8a8cae", clawD: "#0e0b18", bandB: "#3c4684" };
 const PAP = { pap: "#fac43a", papS: "#cc8a2a", papL: "#ffe388", red: "#d23a28", redD: "#942422" };   // C1: the only strong yellow, the only red
 const AIR = { air: "#f2f7ff", airS: "#b6cdf0", airL: "#ffffff" };   // C1: the breath keeps its white in every mood
 //             night                       hush                        awake                       dead                        last
