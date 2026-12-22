@@ -3,6 +3,7 @@ import fs from "node:fs"; import { createRequire } from "node:module";
 import * as TT from "../../legend-tt-look.mjs";
 import * as HN from "./tt-hands.mjs";
 import * as SC from "./tt-scarf.mjs";
+import * as BD from "./tt-bodies.mjs";
 import * as HD from "./tt-heads.mjs";
 const require = createRequire(import.meta.url), OUT = "/home/user/viral-engine/out/tt-A2/"; fs.mkdirSync(OUT, { recursive: true });
 const pw = () => { for (const p of ["playwright", "/opt/node-tools/node_modules/playwright"]) try { return require(p); } catch {} throw new Error("no playwright"); };
@@ -18,7 +19,19 @@ const LOOK = { idea: [1, .1], watch: [-.7, 0], listen: [.4, .6] };
 const IMG = (f, x, y, w, h) => { const p = "/home/user/viral-engine/storyboards/series/legend/teke-teke/design/ref/" + f; return `<image href="data:image/jpeg;base64,${fs.readFileSync(p).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`; };
 const bod = (N) => `<path d="M${N.x - .16 * N.k},${N.y - .3 * N.k}L${N.x - .17 * N.k},${N.y}Q${N.x - .55 * N.k},${N.y + .1 * N.k} ${N.x - .6 * N.k},${N.y + 1.3 * N.k}H${N.x + .6 * N.k}Q${N.x + .55 * N.k},${N.y + .1 * N.k} ${N.x + .17 * N.k},${N.y}L${N.x + .16 * N.k},${N.y - .3 * N.k}Z" fill="${TT.M.coat}" stroke="${TT.E.ink}" stroke-width="5"/>`;
 const duo = (sc, L) => { const H = L.map(([w, N, o]) => FN[w]({ x: N.x, y: N.y - .62 * N.k, k: N.k, ...o })); return sc.back + H.map((h) => h.back).join("") + L.map(([, N]) => bod(N)).join("") + sc.front + H.map((h) => h.front).join(""); };
+// one whole person: head + body + scarf in the right order
+const person = (who, pose, st, h = {}, sc) => { const b = BD.girlBody(who, pose, st), H = FN[who]({ ...b.at.headAt, stage: st.stage, ...h, roll: b.at.headAt.roll + (h.roll ?? 0) }), s = sc ? SC.scarf(sc, { neck: b.at.neck, l: b.at.handL, r: b.at.handR, t: st.t }) : null; return { svg: (s?.back ?? "") + H.back + b.back + b.front + (s?.front ?? "") + H.front + b.hands, b, H }; };
 const S = {
+  bodies: () => { let b = ""; const k = 105, y = 70;
+    { const a = { x: 90, y, k }, c = { x: 194, y: y - 4, k }, g = BD.girlsPair({ mika: a, hana: c }), sc = SC.scarf("two", { a: g.at.mika.neck, b: g.at.hana.neck }), h1 = HD.mikaHead({ ...g.at.mika.headAt, yaw: 14, expr: "terror" }), h2 = HD.hanaHead({ ...g.at.hana.headAt, yaw: -16, expr: "scared" }); b += sc.back + h1.back + h2.back + g.back + g.front + sc.front + h1.front + h2.front + g.hands; }
+    b += person("hana", "hold", { x: 400, y, k }, { yaw: -20, expr: "scared" }, "loop").svg + person("mika", "run", { x: 600, y, k, phase: .5 }, { yaw: -18, expr: "terror" }).svg + person("mika", "run", { x: 760, y, k, phase: 1.5 }, { yaw: -18, expr: "terror" }).svg + person("mika", "hugSide", { x: 930, y, k }, { yaw: 88, expr: "joycry" }).svg + person("mika", "hugOut", { x: 1090, y, k }, { yaw: 60, expr: "joycry" }).svg;
+    [0, .5, 1, 1.5].forEach((p, i) => { b += person("mika", "runSide", { x: 110 + i * 200, y: 620, k, phase: p }, { yaw: 70, expr: "relief" }).svg; });
+    b += person("mika", "door", { x: 900, y: 620, k, turn: 0 }, { yaw: 180 }).svg + person("mika", "door", { x: 1080, y: 620, k, turn: 1 }, { yaw: 10, expr: "relief" }).svg;
+    b += person("mika", "sitStep", { x: 260, y: 1170, k, flip: true }, { yaw: -34, expr: "uneasy" }).svg + person("mika", "wall", { x: 460, y: 1170, k }, { yaw: 22, expr: "broken" }).svg;
+    ["rest", "quilt", "wipe", "push"].forEach((a, i) => { b += person("mika", "table", { x: 660 + (i % 4) * 150, y: 1170, k: 80, act: a }, { yaw: 42, expr: "uneasy" }).svg; });
+    b += person("mika", "bust", { x: 700, y: 1500, k: 120, point: 1 }, { yaw: 14, expr: "idea", look: [1, .1] }).svg + person("mika", "bust", { x: 960, y: 1500, k: 120, point: .4 }, { yaw: 14, expr: "idea" }).svg;
+    save("bodies", 1200, 1760, b); },
+  feet: () => { const f = BD.feet({ x: 150, y: 260, k: 420, right: [330, 210] }), a = BD.ankle("mika", { x: 660, y: 330, k: 480 }), c = BD.ankle("hana", { x: 960, y: 360, k: 480 }); save("feet", 1200, 800, f.svg + a.svg + c.svg); },
   scarf: () => { let b = ""; const k = 170, a = { x: 190, y: 200, k }, c = { x: 360, y: 194, k }; b += duo(SC.scarf("two", { a, b: c }), [["mika", a, { yaw: 14 }], ["hana", c, { yaw: -16 }]]);
     const n1 = { x: 650, y: 200, k, yaw: -20 }; b += duo(SC.scarf("one", { neck: n1 }), [["hana", n1, { yaw: -20 }]]);
     const n2 = { x: 960, y: 200, k }; b += duo(SC.scarf("loop", { neck: n2, l: [800, 330], r: [1130, 330] }), [["hana", n2, { yaw: -10 }]]);
