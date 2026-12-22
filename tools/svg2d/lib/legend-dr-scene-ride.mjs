@@ -42,13 +42,13 @@ function splash(t) {
     const age = t - (i + ph) * FX.STRIDE; if (age <= 0 || age >= life) continue;
     const q = age / life, sd = i * 7 + x0, B = [], D_ = [], hi = [], g = 3300 * z;
     for (let j = 0; j < 7; j++) {
-      const h1 = hash(sd + j * 3.1), h2 = hash(sd + j * 5.7), vx = z * (lerp(-880, 330, j / 6) + 160 * (h1 - 0.5)), vy = -z * (860 + 420 * h2 + 220 * (j % 2) - 0.3 * Math.abs(vx + 250)), bx = x0 + (30 * (j - 3) + 44 * (h2 - 0.5)) * z - 90 * age, y0 = 1950;
+      const h1 = hash(sd + j * 3.1), h2 = hash(sd + j * 5.7), vx = z * (lerp(-1000, 150, j / 6) + 200 * (h1 - 0.5)), vy = -z * (860 + 420 * h2 + 220 * (j % 2) - 0.3 * Math.abs(vx + 250)), bx = x0 + (62 * (j - 3) + 60 * (h2 - 0.5)) * z - 90 * age, y0 = 1950;
       const at = (a) => [bx + vx * a, y0 + vy * a + g * a * a / 2], len = 0.15 + 0.1 * h1, tail = Math.max(0, age - len * (1 + 0.3 * q)), C = [0, 0.25, 0.5, 0.75, 1].map((u) => at(lerp(tail, age, u))), w = z * (13 + 11 * h1) * (1 - 0.55 * q);
       if (C.every((p) => p[1] > 1960)) continue;
-      B.push(DH.tubePts(DH.sample(C, 3), (u) => w * lerp(0.12 + 1.9 * (1 - u) ** 1.25, 0.1 + 0.95 * Math.sin(Math.PI * u) ** 0.8, clamp((age - len) / 0.09 + 0.25)))); hi.push(DH.line(C.slice(1).map((p) => [p[0] - w * 0.25, p[1] - w * 0.2]), w * 0.5, { col: M.runL, a: 0.6, b: 0.2 }));
-      for (let d = 1; d <= 2; d++) { const p = at(age + 0.05 * d + 0.03 * h1); D_.push([p[0] + 14 * z * (hash(sd + j + d) - 0.5), p[1], z * (10 - 3 * d + 4 * h2) * (1 - 0.4 * q), Math.atan2(vy + g * age, vx) * 180 / Math.PI]); }
+      B.push(DH.tubePts(DH.sample(C, 3), (u) => w * lerp(0.12 + 1.35 * (1 - u) ** 1.1, 0.1 + 0.95 * Math.sin(Math.PI * u) ** 0.8, clamp((age - len) / 0.09 + 0.25)))); hi.push(DH.line(C.slice(1).map((p) => [p[0] - w * 0.25, p[1] - w * 0.2]), w * 0.5, { col: M.runL, a: 0.6, b: 0.2 }));
+      for (let d = 1; d <= 2; d++) { const p = at(age + 0.05 * d + 0.03 * h1); D_.push([p[0] + 14 * z * (hash(sd + j + d) - 0.5), p[1], z * (15 - 4 * d + 5 * h2) * (1 - 0.4 * q), Math.atan2(vy + g * age, vx) * 180 / Math.PI]); }
     }
-    const lift = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 74 * z, bx = x0 - 90 * age; if (lift > 1) B.push([[bx - 210 * z, 1990], [bx - 170 * z, 1935 - lift * 0.4], [bx - 100 * z, 1950 - lift], [bx - 40 * z, 1935 - lift * 0.8], [bx + 30 * z, 1950 - lift * 1.15], [bx + 90 * z, 1938 - lift * 0.6], [bx + 160 * z, 1945 - lift * 0.5], [bx + 200 * z, 1990]]);
+    const lift = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 46 * z, bx = x0 - 90 * age; if (lift > 1) B.push([[bx - 210 * z, 1990], [bx - 170 * z, 1935 - lift * 0.4], [bx - 100 * z, 1950 - lift], [bx - 40 * z, 1935 - lift * 0.8], [bx + 30 * z, 1950 - lift * 1.15], [bx + 90 * z, 1938 - lift * 0.6], [bx + 160 * z, 1945 - lift * 0.5], [bx + 200 * z, 1990]]);
     if (!B.length) continue;
     s += DH.uni(B, M.run, { k: 236, w: 4.4, shade: mix(M.run, M.deep, 0.35), sh: [-0.02, -0.02], inside: hi.join("") })
       + D_.map(([a, b, r, w]) => `<path d="M${f1(-r * 1.9)} 0Q0 ${f1(-r * 1.15)} ${f1(r)} 0Q0 ${f1(r * 1.15)} ${f1(-r * 1.9)} 0Z" transform="translate(${f1(a)},${f1(b)}) rotate(${f1(w)})" fill="${M.runL}" stroke="${E.ink}" stroke-width="3.2"/>`).join("");
@@ -117,7 +117,7 @@ function front(t, x) {
   const a = V.FRONT.at, dA = bob(a.d, t, 0.45, 0.1), gA = bob(a.g, t, 0.5, 0.2), hold = x.word("L02", 5) ?? 4.51;
   const u = settle(t, hold - 0.18, 0.36, 0.05), low = [a.hands.x - 10, a.hands.y + 300], hs = [lerp(low[0], a.hands.x, u), lerp(low[1], a.hands.y, u) + (dA.y - a.d.y) * 0.8];
   const S = RIDE.ride("FRONT", t - x.t0, {}), tk = x.talk("L02", t), hh = [a.hands.x, a.hands.y - 52 + (dA.y - a.d.y) * 0.8];
-  const dB = deaconBody("frontRide", { ...a.d, x: dA.x, y: dA.y, t, hands: [hs[0] + 4, hs[1] + 74] });
+  const dB = deaconBody("frontRide", { ...a.d, x: dA.x, y: dA.y, t, hands: [hs[0] + 6, hs[1] + 38] });
   const roll = dA.roll * 0.5 + K(t, [[2.6, 2], [3.4, -2], [4.4, -1], [4.9, 4]]) + 0.8 * breathing(t, 1), yaw = K(t, [[2.6, 7], [3.3, -3], [4.3, 0], [5.3, 1]]);
   const d = deaconHead({ ...dB.at.headAt, x: dA.x, y: dA.y, k: a.d.k, yaw, pitch: 2, roll, state: "bridegroom", expr: K(t, [[4.3, 0], [4.5, 1]]) > 0.5 ? "tender" : "happy", look: [0.1 * Math.sin(t * 1.7), 0.05], talk: tk, hat: 1, wind: 0.6 + 0.4 * Math.sin(t * 5.3), t, seed: 5, past: pastOf(a.d, 0.45, 0.1) });
   const gB = gudrunBody("faceBust", { ...a.g, x: gA.x, y: gA.y, t, gust: 0.6, armR: { hide: true }, armL: { tip: [a.d.x + 160, a.hands.y + 40], pose: "flat" } });
