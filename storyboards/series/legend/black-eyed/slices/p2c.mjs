@@ -25,7 +25,7 @@ const meetPx = (v) => { const q = BW.camera(v).project(MEET); return [q.x, q.y];
 const boxOf = (p, r) => [p[0] - r, p[1] - r, p[0] + r, p[1] + r];
 
 // ---- the moves' shared clock (shots 19 + 20): wrap0 board 45.51 (hands let go at 46.06 = blanket u .55), touch 47.15, pull 48.2
-const W0 = 45.51, MV0 = 1.9, TOUCH = 47.15, PULL = 48.2;
+const W0 = 45.35, MV0 = 1.9, TOUCH = 47.15, PULL = 48.2;
 const mvOf = (t) => t - W0 + MV0;
 const moveO = (v, Aj, D, grip, extra = {}) => {
   const sh = D.pts.shoulder;
@@ -67,11 +67,11 @@ function scene19(v, t, x, B) {
   const u = B ? lerp(0.8, 1, clamp((t - 47.0) / 2.0)) : lerp(0.35, 0.8, clamp((t - 45.3) / 1.7));
   const bl = BP.blanket("wrap", K.bekBody(G.D, G.A, true), t, { u, hands: s.pts.wrapHands, fine: false });
   const gSvg = bl.back + G.D.back + G.D.body + bl.front;
-  if (DBG) console.error("s19", B ? "B" : "A", t.toFixed(2), "june head", s.pts.head.map(Math.round), "girl head", G.D.pts.head.map(Math.round), "grip", grip.map(Math.round), "holdHand", s.pts.holdHand?.map(Math.round), "marks", JSON.stringify(s.marks));
+  if (DBG) console.error("s19", B ? "B" : "A", t.toFixed(2), "june head", s.pts.head.map(Math.round), "girl head", G.D.pts.head.map(Math.round), "grip", grip.map(Math.round), "holdHand", s.pts.holdHand?.map(Math.round), "gripL", s.pts.grip?.L?.map(Math.round), "gripR", s.pts.grip?.R?.map(Math.round), "hS", s.pts.holdSide, "yaw", Math.round(s.yaw), "marks", JSON.stringify(s.marks));
   // frost: the white hand freezes from the touch
   const frost = frostOf(s.pts, clamp((t - 47.2) / 1.4));
   x.face(s.pts.head[0], s.pts.head[1], at.k * 0.5); x.face(G.D.pts.head[0], G.D.pts.head[1], G.A.k * 0.5);
-  const breath = t < 48.0 ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: 45.5, owner: "june" }) : "";
+  const breath = t < PULL ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: 45.5, owner: "june" }) : "";
   const set = K.set(v, t, { hall, out: { prints: "one", heap: 0.3 }, door: { open: 100, chain: "off" }, heads: [boxOf(s.pts.head, 0.7 * at.k), boxOf(G.D.pts.head, 0.7 * G.A.k)] });
   return K.frame(v, t, { set, porch: [gSvg], inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], post: G.D.front + frost, nocast: true }], la: 0.5, breath });
 }
