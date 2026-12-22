@@ -65,3 +65,8 @@ intended S29 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
 intended S30 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
 intended S33 NECK_POP boy  he throws himself on the rope
 intended S33 HEAD_TILT boy  lying in the water, the head held up
+intended S09 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
+intended S10 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
+intended S10 ARM_RATIO papa.R  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
+intended S11 ARM_RATIO papa.L  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
+intended S11 ARM_RATIO papa.R  rowing: the forearm points at the camera (foreshortened), looked at in sheets/fix-shared.jpg
