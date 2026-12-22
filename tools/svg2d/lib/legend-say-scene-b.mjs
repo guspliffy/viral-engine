@@ -108,8 +108,8 @@ export function door(st = {}) {
   const W = wifeAt("hug", { x: Vd.wife.x + 20 + (w.dx ?? 0), y: Vd.wife.y - 40 + (w.dy ?? 0), k: wk, t, lean: w.lean ?? 0, armR: w.armR, armL: w.armL }, { yaw: -25, expr: "worried", rim: rimIn(1, 0.8), ...(w.head ?? {}) });
   const g = st.girl ?? {}, G = girl("run", { t, x: g.x ?? 430, y: g.y ?? 1120, k: 250, phase: g.phase ?? 0, u: g.u ?? 0, blanket: false, doll: false, rim: rimIn(1, 0.7), ...(g.st ?? {}) }, { yaw: 80, expr: "relief", ...(g.head ?? {}) });
   const m = st.him ?? {}, him = manAt("stand", { x: 128 + (m.dx ?? 0), y: 770 + (m.dy ?? 0), k: 340, t, lean: m.lean ?? 0, shrug: m.shrug ?? 0 }, { yaw: 118, expr: "calm", rim: rimIn(1, 0.9), ...(m.head ?? {}) });
-  const phone = SX.phone({ x: W.b.at.handR?.[0] ?? 500, y: (W.b.at.handR?.[1] ?? 1300) - 8, w: 74, ang: 62, lit: 0.6 }), pal = W.b.at.handL, ring = (st.ring ?? 0) > 0 && pal ? SX.ring({ x: pal[0], y: pal[1] - 12, w: 66, ang: -8, tilt: 0.5, glint: st.glint ?? 0.4 }).svg : "";
-  return camera(st, H.back + H.mid + W.back + W.front + ring + G.back + G.front + phone.svg + W.hands + G.hands + him.back + him.front + him.hands + H.front + H.light);
+  const pal = W.b.at.handL, ring = (st.ring ?? 0) > 0 && pal ? SX.ring({ x: pal[0], y: pal[1] - 12, w: 66, ang: -8, tilt: 0.5, glint: st.glint ?? 0.4 }).svg : "";
+  return camera(st, H.back + H.mid + W.back + G.b.far + W.front + ring + G.back + G.front + G.hands + W.hands + him.back + him.front + him.hands + H.front + H.light);
 }
 export function kitchen(st = {}) {
   deepCloth(); const t = st.t, H = SH.house("KITCHEN", t, { bars: st.bars ?? 5 }), Vk = V.KITCHEN.heads, her = guest({ ...Vk.her, t, tableY: 1000, lean: st.her?.lean ?? 0 }, { yaw: -8, look: [-0.3, 0.3], ...(st.her?.head ?? {}) });
@@ -219,10 +219,10 @@ const ACT = {
   },
   30(t, x) {
     const q = t - x.t0, L = x.LINE.L24, open = q < 0.17 ? 0.62 + 0.44 * eio(q / 0.17) : 1 + 0.06 * Math.exp(-(q - 0.17) * 12), hug = mv(q, 0.36, 0.45), run = clamp((q + 0.1) / 0.72), rg = mv(t, L.at - 0.25, 0.4), push = mv(t, L.at + 0.1, 1.1), stiff = mv(t, L.at + 0.62, 0.16);
-    const wy = V.DOOR.heads.wife.y - 40, wx = V.DOOR.heads.wife.x + 20, k = 300, palm = L2([wx - 0.42 * k, wy + 1.5 * k], [wx - 0.98 * k, wy + 0.66 * k], rg);
+    const wy = V.DOOR.heads.wife.y - 40, wx = V.DOOR.heads.wife.x + 20, k = 300, palm = L2([wx - 0.62 * k, wy + 1.95 * k], [wx - 1.06 * k, wy + 0.74 * k], rg);
     return door({ t, x, open, ring: rg > 0.35 ? 1 : 0, glint: 0.4 + 0.6 * bump(t, L.at + 0.25, 0.7), cam: { z: 1.02 + 0.3 * push, at: [430, 1080], d: [lerp(0, 40, push), lerp(0, -40, push)] },
-      wife: { dx: lerp(70, 0, mv(q, 0.05, 0.3)), dy: lerp(-20, 0, hug), lean: lerp(0.4, -0.3, hug) + 0.12 * rg, armL: { to: palm, behind: true }, armR: { to: [wx - 0.5 * k, wy + 2.06 * k] }, head: { yaw: lerp(-12, -30, mv(q, 0.1, 0.25)), pitch: lerp(0, 14, hug) - 14 * rg, expr: rg > 0 ? { from: "joy", to: "relief", u: rg } : { from: "worried", to: "joy", u: hug }, look: [-0.7, lerp(lerp(0.1, 0.8, hug), 0, rg)], talk: x.talk("L24", t) } },
-      girl: { x: lerp(210, 498, eio(run)), y: 1185, phase: run * 2.6, u: mv(q, 0.42, 0.36) },
+      wife: { dx: lerp(70, 0, mv(q, 0.05, 0.3)), dy: lerp(-20, 0, hug), lean: lerp(0.4, -0.3, hug) + 0.12 * rg, armL: { to: palm, behind: true, elbow: L2([wx - 0.62 * k + lerp(70, 0, mv(q, 0.05, 0.3)), wy + 1.42 * k], [wx - 0.72 * k, wy + 1.24 * k], rg) }, armR: { to: L2([wx - 0.1 * k, wy + 1.95 * k], [440, 1440], hug), pose: "rest", aim: 172 }, head: { yaw: lerp(-12, -30, mv(q, 0.1, 0.25)), pitch: lerp(0, 14, hug) - 14 * rg, expr: rg > 0 ? { from: "joy", to: "relief", u: rg } : { from: "worried", to: "joy", u: hug }, look: [-0.7, lerp(lerp(0.1, 0.8, hug), 0, rg)], talk: x.talk("L24", t) } },
+      girl: { x: lerp(210, 498, eio(run)), y: 1185, phase: run * 2.6, u: mv(q, 0.42, 0.36), st: { farUnder: true, hugL: [782, 1395], hugR: [690, 1310], hugLen: 0.86 } },
       him: { lean: -0.12 * stiff, shrug: 0.75 * stiff, dy: -8 * stiff, head: { yaw: lerp(112, 104, stiff), expr: { from: "calm", to: "startled", u: stiff } } } });
   },
   31(t, x) {

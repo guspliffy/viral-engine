@@ -42,3 +42,4 @@ intended S17 HAND_IN_FACE him.R his hand on the wheel is drawn behind the girl's
 intended S30 HAND_IN_FACE wife.L her hand comes up from behind the girl, drawn behind her
 intended S30 HAND_POP wife.L the hand with the ring comes up
 intended S30 WRIST_BEND wife.L open palm held out flat with the ring on it
+intended S30 ARM_SHORT girl.L she holds her mother round the waist, the arm goes round the body away from us
