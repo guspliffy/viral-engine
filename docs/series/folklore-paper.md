@@ -138,6 +138,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
   timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
+  Line breaks: `capGroups(text)` from `lib/captions.mjs`, never a copied splitter (it cut one word before a sentence end).
 
 ## 7. How it is built
 
