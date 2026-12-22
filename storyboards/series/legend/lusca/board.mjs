@@ -99,6 +99,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 // ---------------------------------------------------------------- captions (upper third, band y 200-640)
 const KEY = /never|bite|go|breathing|breathes|anchor|down|hungry|night|first|second|third|boat|home|moving|tugs|here|me|jump|stand|foot|hold|holding|you/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
+const CAPY = { S02: 640 };   // the snatched hand stays free (Sol 36)
 const RUN_OVER = new Set(["L10", "L01", "L04", "L05"]);   // L10 (14 -> 15), L01 (1 -> 2), L04 (6 -> 7), L05 (8 -> 9) run over a cut and stay
 const holdEnd = (i) => { const id = ORDER[i]; return Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[id].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[id].end - (RUN_OVER.has(id) ? 0.02 : 0.25)).map((q) => q.t0)); };
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
@@ -163,10 +164,10 @@ function body(time) {
   const inner = f ? f(t, x) : `<rect width="${W}" height="${H}" fill="#08060c"/><text x="540" y="1000" fill="#555" font-size="90" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>`;
   return { pic: head + inner, shot: s.id };
 }
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, OPT) : "", shot: b.shot, faces: FACES.slice() }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, { ...OPT, y: CAPY[b.shot] ?? OPT.y }) : "", shot: b.shot, faces: FACES.slice() }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
-  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], OPT.y); captionLine = q.ln.id; }
+  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], CAPY[p.shot] ?? OPT.y); captionLine = q.ln.id; }
   const talks = Object.fromEntries(Object.keys(TIM.onScreen).map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: p.faces.map((f, i) => ({ id: "f" + i, ...f })), props: [], caption, captionLine, talks };
 }
