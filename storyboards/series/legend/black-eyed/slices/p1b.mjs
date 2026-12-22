@@ -75,16 +75,16 @@ function draw5(t, x) {
 }
 function draw5A(t, x) {
   const u = x.u, e = sm(u / 2.35);
-  const v = BW.lerpView({ C: [-70, -40, 128], yaw: 54.5, pitch: 0, F: 1100, cx: 540, cy: 960, cut: ["north", "front"] }, { C: [-70, -40, 128], yaw: 54.5, pitch: 0, F: 1230, cx: 640, cy: 960, cut: ["north", "front"] }, e);
+  const v = BW.lerpView({ C: [-70, -40, 128], yaw: 54.5, pitch: 0, F: 1100, cx: 520, cy: 960, cut: ["north", "front"] }, { C: [-70, -40, 128], yaw: 54.5, pitch: 0, F: 1130, cx: 490, cy: 960, cut: ["north", "front"] }, e);
   const aS = K.put(v, "sam", [263, 190], 215, 19), aJ = K.put(v, "june", [31, 126], 180, 0), aB = K.put(v, "boy", [-31, 146], 0, -8, -70), aG = K.put(v, "girl", [-20, 116], 0, -8, -75);
   // the two children: both heads turn together at 11.60
-  const E = eyesBoth(t, { t0: 11.60, from: 0, to: 1, deg: 14, f: 14, headYaw: 30 });
+  const E = eyesBoth(t, { t0: x.word("L05", 6), from: 0, to: 1, deg: 7, f: 6, headYaw: 30 });   // at "smallest": a few degrees, together, 6 f, then dead still
   const dB = BE.drawBek("boy", E.b.st, { ...aB, yaw: aB.yaw }), dG = BE.drawBek("girl", E.g.st, { ...aG, yaw: aG.yaw });
   const set = K.set(v, t, { door: { open: BW.OPEN.chain, chain: "on", bolt: 0, jam: 1 }, heads: [hb(dB.pts.head, aB.k), hb(dG.pts.head, aG.k)] });
   const D = set.D, cam = BW.camera(v);
   // June: pushDoor, looks over her shoulder toward Sam at u 1.5
   const J = jAct(), jdir = aJ.yaw >= 0 ? 1 : -1, JA = actor(june(), { dir: jdir });
-  const o = { at: { x: aJ.x, y: aJ.y, k: aJ.k }, yaw: aJ.yaw, hands: D.at.leafHands, pant: 0.6, expr: "fear", over: 1.5 + 0.6, backYaw: -62, pulse: { period: 0.65, amp: 1, t0: 0.65, t1: 1.5 + 0.6 } };
+  const o = { at: { x: aJ.x, y: aJ.y, k: aJ.k }, yaw: aJ.yaw, hands: LH(D.at.leafHands), reach: 0.7, pant: 0.6, expr: "fear", over: 1.5 + 0.6, backYaw: -62, pulse: { period: 0.65, amp: 1, t0: 0.65, t1: 1.5 + 0.6 } };
   const sJ = dw("pushDoor", JA, u + 0.6, o);
   const jsvg = K.drawLayered(june(), sJ.pose, { x: aJ.x + sJ.x * aJ.k, y: aJ.y, k: aJ.k, yaw: sJ.yaw, on: "floor" });
   // Sam: one stair down in the first 1.2 s, one hand on the newel, the other holds the cape shut
@@ -101,7 +101,7 @@ function draw5A(t, x) {
   const { a: aSam, B } = cape(st, { ...aS2, yaw: aS2.yaw }, t);
   const ssvg = B.back + K.drawLayered(sam(), st.pose, { x: aS2.x, y: aS2.y, k: aS2.k, yaw: aS2.yaw }) + B.front;
   x.face(...dB.pts.head, 90); x.face(...dG.pts.head, 90); x.face(...sJ.pts.head, 90); x.face(...aSam.head, 30);
-  const br = BP.breath(sJ.pts.mouth, 172, aJ.k, t, { start: -8, owner: "june" }) + samBreath(aSam, aS2.k, t, { start: 15 });
+  const br = BP.breath(sJ.pts.mouth, t < 12.7 ? 8 : 172, aJ.k, t, { start: -8, strength: 0.5, owner: "june" }) + samBreath(aSam, aS2.k, t, { start: 15 });
   return K.frame(v, t, { set, la: 0.5, inside: [{ svg: ssvg, foot: [aS2.x, aS2.y] }, { svg: jsvg, foot: [aJ.x, aJ.y] }], breath: br, outsideLast: [dB.svg, dG.svg] });
 }
 function draw5B(t, x) {
