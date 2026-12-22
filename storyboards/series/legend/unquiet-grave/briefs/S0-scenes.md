@@ -27,3 +27,7 @@ Director's notes on the sets and parts (after looking at the sheets)
 - 25: Nell bends to a far target: head from at.headAt. 24C lights out: `UH.dimPeople(1 - candle)` after UG.mood().
 - Yard frames are dark when empty (15-24 %): faces carry the light. Moon rim + a pale moon side on every face; nobody darker than the grass behind.
 - `stoneTop` (16): cut between put / knife and chop. Candle x, y = the flame.
+
+START FROM CLIP/proof/combo.mjs: 20 finished frames (set + people + hands + props) at the plan's anchors, one function per framing: copy its calls, orders and small placings into your scene lib and then animate them. SHEETS/check-1..4 show them (since then the hair and the poses got better). CLIP/DESIGN-CHECK.md items 1, 2, 3, 4, 7, 8, 11, 14 are done in the files. Left for the scenes: item 5 (stone under the lantern in 13), 6 (Tom's far hand target at the gate, check u 0 -> 1), 9 (22: her hair pulled over her right shoulder so the back and the glowing hole are free; see `over` in the hair header), 10 (18B yaw -45, Rose after Tom), 12 (20: boots and Tom's legs under the table, or a cloth down to y 1800), 13 (glow, Nell, lantern, hands).
+rose-hair.mjs and rose-head.mjs get their last polish from another agent for a few more minutes: exports stay; do not edit them before 19:45 UTC.
+Commit after every shot; the coordinator warns that the account's limit may cut us off tonight.
