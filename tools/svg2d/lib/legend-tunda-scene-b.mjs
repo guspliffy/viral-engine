@@ -31,8 +31,8 @@ function S17(t, x) {
 function S18(t, x) {
   const view = "LUZ", tn = x.word("L19", 3) - 0.16, tl = x.word("L19", 7) - 0.12, cm = SC.cam(view, { push: drift(x.u, 1, 1.05), dx: track(t, -20, [tn, 70, 20]) }), u = lin(t, tn, 24);
   const nilo = SC.put("nilo", view, cm, { t, at: { head: [905, 1440], k: 340 }, lookAt: (q) => track(q, cm.pt([500, 1000]), [tl + 0.1, cm.pt([1150, 2100]), 12]), follow: 0.4, head: { expr: { from: "dazed", to: "stare", u: sm(t, tn + 0.3, 12) }, yaw: track(t, -24, [tl + 0.12, 28, 12]) } });
-  const pt = track(t, cm.pt([600, 1440]), [tl - 0.12, cm.pt([940, 1165]), 9, 0.1]);
-  const luz = SC.put("luz", view, cm, { t, pose: "whirl", dx: track(t, -30, [tn, -55, 16]), st: { flip: true, u, lean: track(t, -3, [tn + 0.1, 5, 14, 0.15]), near: t > tl - 0.12 ? { grip: pt, pose: "relax", to: "point", u: sm(t, tl - 0.12, 6), side: 1, sideAbs: true, layer: "front", fit: 1.1 } : {} },
+  const pt = track(t, cm.pt([612, 1850]), [tl - 0.26, cm.pt([940, 1165]), 12, 0.08]);
+  const luz = SC.put("luz", view, cm, { t, pose: "whirl", dx: track(t, -30, [tn, -55, 16]), st: { flip: true, u, lean: track(t, -3, [tn + 0.1, 5, 14, 0.15]), near: t > tl - 0.26 ? { grip: pt, pose: "relax", to: "point", u: sm(t, tl - 0.12, 6), side: 1, sideAbs: true, layer: "front", fit: 1.1 } : {} },
     lookAt: (q) => track(q, [560, 900], [tn, cm.pt([930, 1080]), 6], [tl - 0.1, cm.pt([1060, 1500]), 6], [tl + 0.3, cm.pt([905, 1400]), 8]), follow: 0.35, head: { expr: { from: "alarm", to: "shout", u: 0.6 * sm(t, tl - 0.1, 6) }, talk: x.talk("L19", t) } });
   return SC.stage(view, t, { cam: cm, set: { sunStop: 1 - u }, people: [luz, nilo] });
 }
@@ -87,7 +87,7 @@ function S23(t, x) {
   const her = SC.put("tunda", view, cm, { t, dx: 14 * sway, lookAt: (q) => cm.pt(aim(q)), follow: 0.6, nod: track(t, 9, [c[1], 2, 14], [c[3] - 0.1, 10, 10], [up[5] + 0.5, 1, 14]), turn: no * 1.6, tilt: 2.2 * Math.sin(t * 0.85 - 0.5) + 3 * lost * Math.sin(t * 1.7), blink: pulse(t, c[2] - 0.02, 5, 2, 6), head: { expr: { from: "counting", to: "delight", u: 0.55 * lost }, mouth: lips(t, [[c[0], "u", 0.42], [c[1], "e", 0.34], [c[2], "o", 0.26], [c[3], "u", 0.42]]) },
     st: { n: 4, ups, lean: 2.6 * sway, sway: 0.5 * Math.sin(t * 0.85 - 0.7), arm: { 0: { grip: tip, elbow: cm.pt([268, 1335]), hand: { pose: "point", side: 1, ang: clamp(deg, -100, 10), to: null } }, 1: { cut: 0.56 } } } });
   // the children: she gets him by the wrist, one step away
-  const go = sm(t, up[4], 26), step = sm(t, up[5] + 0.1, 30), ph = 0.12 + step, kd = (o = {}) => ({ t, pull: go * 0.9, luz: { dx: 20 - 24 * step, dy: 6 * step, lookAt: cm.pt([300, 1330]), st: { phase: ph, sway: -2.5 * go, ...(o.near ? { near: o.near } : {}) } }, nilo: { dx: 18 - 22 * step, dy: 5 * step, turn: 6 * Math.sin(t * 0.6), st: { phase: ph + 0.4, far: { pose: "relax", W: [-66, -230] } } } });
+  const go = sm(t, up[4], 26), step = sm(t, up[5] + 0.1, 30), ph = 0.12 + step, kd = (o = {}) => ({ t, pull: go * 0.9, luz: { dx: 42 - 24 * step, dy: 6 * step, lookAt: cm.pt([300, 1330]), st: { phase: ph, sway: -2.5 * go, ...(o.near ? { near: o.near } : {}) } }, nilo: { dx: 34 - 22 * step, dy: 5 * step, turn: 6 * Math.sin(t * 0.6), st: { phase: ph + 0.4, far: { pose: "relax", W: [-66, -230] } } } });
   let kids = SC.pair("backPair", view, cm, kd()); const w = kids.nilo.at.wristL, s = kids.contact.hand; if (go > 0.001) kids = SC.pair("backPair", view, cm, kd({ near: { pose: "onShoulder", to: "wristGrip", u: sm(t, up[4] + 0.2, 10) * 0.999, grip: mid(s, w, go), side: 1, bend: 1, fit: 1.1 } }));
   return SC.stage(view, t, { cam: cm, set: { shade: 0.6 }, people: [her, kids] });
 }
