@@ -66,7 +66,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 235, 7: 235, 23: 235, 38: 175 };   // { shot: y }: the BEAM view has a face right under the default band
+const CAPY = { 1: 235, 7: 190, 23: 235, 38: 175 };   // { shot: y }: the BEAM view has a face right under the default band
 const KEY = /never|hair|salty|futakuchi|onna|mouths?|fish|rice|next|dinner|ready|eating|eat|thin|sweating|money|iris|safe|inside|leave|chase|knew|hear|fresh|japan|sell|enough|yours/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 400 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
