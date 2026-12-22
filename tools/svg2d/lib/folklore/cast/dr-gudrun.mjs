@@ -153,9 +153,9 @@ const B = {
     return done(R, h, "", sk + f.torso + f.belt + a.arm + l.arm, a.hand + l.hand, { R: a, L: l }, { hem: [0, 340] });
   },
   slipOn(st) {
-    const u = clamp(st.u ?? 0), op = 1 - ss(0.5, 0.95, u), w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), f = front(R, { hem: 470 }), c = redCoat("worn", { ...st, open: op, warps: w, tight: 0 }), o1 = ss(0.02, 0.32, u), o2 = ss(0.42, 0.92, u);
+    const u = clamp(st.u ?? 0), op = 1 - ss(0.5, 0.95, u), w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), f = front(R, { hem: 470 }), c = redCoat("worn", { ...st, open: op, warps: w, tight: 0 }), o1 = ss(0.0, 0.42, u), o2 = ss(0.4, 0.95, u);
     // her left hand dives into the sleeve, comes out at the far end, then brings the front shut; the right one vanishes under the cloth and shows at the collar
-    const p = o2 > 0 ? [lerp(118, 20, o2), lerp(128, 172, o2) - 14 * Math.sin(Math.PI * o2)] : [lerp(44, 118, o1), lerp(196, 128, o1) + 22 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: "rest", bend: 1, side: 1, size: Math.max(0.3, ss(0.12, 0.3, u)) }, { to: "hold", u: o2, ...(st.armL ?? {}) }, "L"), hid = u < 0.14;
+    const p = o2 > 0 ? [lerp(164, 20, o2), lerp(100, 172, o2) + 30 * Math.sin(Math.PI * o2)] : [lerp(44, 164, o1), lerp(196, 100, o1) + 22 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: "rest", bend: lerp(1, -1, ss(0.34, 0.6, u)), side: 1, size: Math.max(0.3, ss(0.12, 0.3, u)) }, { to: "hold", u: o2, ...(st.armL ?? {}) }, "L"), hid = u < 0.14;
     const Rr = A(R, SR, { to: [lerp(-40, -24, o2), lerp(204, 128, o2)], sleeve: "torn", pose: "rest", bend: 1, side: 1, l: [0.62, 0.56] }, st.armR, "R"), hr = collarHand(R, c, ss(0.78, 1, u));
     return done(R, h, "", f.skirt + f.torso + f.belt + (op > 0.02 ? Rr.hand + Rr.arm : "") + c.front + (hid ? "" : L.hand) + L.arm + hr.svg + c.collar, "", { R: { ...Rr, arm: Rr.arm }, L }, { hem: [0, 420], px: { ...c.at, shR: Rr.at.shoulder, shL: L.at.shoulder } });
   },
