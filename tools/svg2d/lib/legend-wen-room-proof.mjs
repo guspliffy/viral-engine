@@ -6,6 +6,8 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as WP from "./legend-wen-plan.mjs";
+import * as WL from "./legend-wen-look.mjs";
+import * as WR from "./legend-wen-room.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/wendigo/design/ref/";
 const root = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -37,6 +39,13 @@ export function grey(view) {
   for (let i = 1; i < 6; i++) s += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>`;
   return root(s);
 }
+export function frame(view, mood = "candle", o = {}, t = 0.4) {
+  WL.resetIds(); WL.mood(...(Array.isArray(mood) ? mood : [mood])); const R = WR.room(view, t, o), P = o.ovals === false ? "" : stand(view, { over: R.cam.v });
+  return root(WL.defs() + R.back + R.mid + P + R.front + R.light + WL.grade() + WL.vignette() + WL.grain(7));
+}
+const N0 = { candles: { n: 0 } }, ST = (l) => ({ candles: { len: "stump", lit: l } });
+export const SHOT = { TABLE: ["candle", { farLights: 2 }], TABLE2: ["candle", { farLights: 1, door: 0.8, candles: { len: "short" } }], FACE: ["candle", {}], FRAME: ["candle", { marks: { josieToday: 1 }, farLights: 2 }], RING: ["candle", {}], WINDOW: ["candle", { farLights: 2 }], WINWIDE: ["candle", {}], WINOUT: [["moon", "candle", 0.15], { farLights: 2 }], DOOR: ["candle", { door: 1, blown: 0.5, candles: { duck: 0.7, wind: 0.6 } }], THRESH: ["dying", { pot: "out", blown: 0.3 }], BED: [["candle", "moon", 0.45], { candles: { len: "stump", lit: [0.6, 0, 0, 0, 0] } }], STOVE: ["dying", { pot: "stove", steam: 0.6, stove: 0.7, tin: "down", ...ST([1, 1, 1, 1, 1]) }], POTTOP: ["dying", { stove: 0.7, ...ST([1, 1, 0, 0, 0]) }] };
+export const tile = (v, m, o, label) => ({ label: label ?? v, svg: frame(v, m ?? SHOT[v][0], { ...SHOT[v][1], ...o }) });
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 export async function sheet(tiles, file, { cols = 4, tw = 290, lab = 20 } = {}) {
   const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch(), H = Math.round(tw * 1920 / 1080), shots = [];
@@ -55,4 +64,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const v of Object.keys(WP.VIEWS)) console.log(v, Object.keys(WP.VIEWS[v].people).map((w) => { const q = WP.headAt(v, w); return `${w} (${q.x.toFixed(0)}, ${q.y.toFixed(0)}) k ${q.k.toFixed(0)}`; }).join("  "));
     await sheet([{ svg: grey("TABLE"), label: "TABLE" }, { img: REF + "key-I1.jpg", label: "key I1" }, { svg: grey("TABLE2"), label: "TABLE2" }, { img: REF + "key-I3.jpg", label: "key I3" }, { svg: grey("FRAME"), label: "FRAME" }, { img: REF + "key-I7.jpg", label: "key I7" }, ...Object.keys(WP.VIEWS).filter((v) => !["TABLE", "TABLE2", "FRAME"].includes(v)).map((v) => ({ svg: grey(v), label: v }))], OUT + "/room-grey.jpg", { cols: 6, tw: 190 });
   }
+  if (cmd === "views") await sheet([...WR.VIEW_NAMES.map((v) => tile(v)), tile("FRAME", "candle", { up: 1, marks: { josieToday: 1 } }, "FRAME up 1"), tile("DOOR", "stove", { ...N0, broken: 0.45, door: 0, stove: 1, blown: 0.2 }, "DOOR broken .45"), tile("STOVE", "stove", { ...N0, stove: 1, pot: "stove", tin: "down" }, "STOVE red")], OUT + "/room-views.jpg", { cols: 8, tw: 143 });
+  if (cmd === "key") await sheet([tile("TABLE"), { img: REF + "key-I1.jpg", label: "key I1" }, tile("FRAME", "morning", { ...N0, door: 0.9, marks: { josieToday: 1, old: true } }, "FRAME morning"), { img: REF + "key-I7.jpg", label: "key I7" }, tile("TABLE2"), { img: REF + "key-I3.jpg", label: "key I3" }], OUT + "/room-key.jpg", { cols: 6, tw: 192 });
+  if (cmd === "some") { const L = a.slice(1).map((q) => { const m = q.match(/^([A-Z0-9]+)(?::([a-z]+))?(?::(.*))?$/s); return tile(m[1], m[2] || undefined, m[3] ? JSON.parse(m[3]) : {}, q.slice(0, 40)); }); await sheet(L, `${OUT}/${NAME}.jpg`, { cols: L.length, tw: Math.min(560, Math.floor(1180 / L.length)) }); }
 }
