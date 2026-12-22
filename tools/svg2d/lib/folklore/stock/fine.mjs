@@ -8,12 +8,12 @@
 // Without p.fine nothing here runs: every delivered video draws byte for byte as it did (proof/parity.mjs).
 // What it changes (same slots, same poses, same logs, so every gate still reads the figure):
 //   form      shade follows the outline as a crescent on the side away from the light, with a thin lit edge; no more straight vertical band
-//   arms      a shoulder that grows out of the body, a rounded elbow, muscle taper, folds where the arm bends, a cuff; hands with a separate thumb and three finger lines
+//   arms      a shoulder that grows out of the body, a rounded elbow, muscle taper, folds where the arm bends, a cuff; simple hands: one clean shape with a clear thumb, no lines (Jonny 1 + 22 Dec); fine: { hands: "lines" } = the finger lines of 21 Dec
 //   legs      thigh / calf taper, knee folds, hem stacking on trousers
 //   clothes   sloped shoulders, a hem that waves, tapered folds that fall from the hips
 //   face      the plain finish's own eyes + brows (Jonny, 21 Dec 2026), soft cheeks, a nose with an underside, lips, a real profile
 //   hair      strands from the crown and a broken gloss band
-// Detail follows size: k < 45 shapes only, k >= 70 folds and strands, k >= 110 lids, lips and finger lines.
+// Detail follows size: k < 45 shapes only, k >= 70 folds and strands, k >= 110 lids and lips.
 import { INK, n, D2R, lerp, lerp2, clamp, mix, uid, smoothD, line, ellipse, inkW, lineW, toScreen, headLocal, FINE, P2, eyesSvg } from "./draw.mjs";
 import { project } from "../../kit/skeleton.mjs";
 
@@ -23,7 +23,7 @@ const DEF = { from: [-0.86, -0.5], col: "#fff1d6", a: 0.32 };
 export function fineOf(v) {
   if (!v) return null;
   const l = { ...DEF, ...(v === true ? {} : v.light ?? {}) }, m = Math.hypot(l.from[0], l.from[1]) || 1;
-  return { L: [l.from[0] / m, l.from[1] / m], col: l.col, a: l.a, cloth: null };
+  return { L: [l.from[0] / m, l.from[1] / m], col: l.col, a: l.a, cloth: null, lines: v.hands === "lines" };
 }
 export function fineArt(o, draw) { const keep = FINE.on; FINE.on = fineOf(o ?? true); try { return draw(); } finally { FINE.on = keep; } }
 const clip = (d, inner, rule = "") => { if (!inner) return ""; const id = uid("fc"); return `<clipPath id="${id}"><path d="${d}"${rule}/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
@@ -157,7 +157,7 @@ function bendFolds(a, b, c, wpx, shade, k) {
   return `<path d="${p}" fill="${shade}" opacity="${n(0.35 + 0.45 * f)}"/>`;
 }
 
-// the hand: a relaxed mitten with its own thumb and three finger lines (simple on purpose: Jonny 1 Dec), or a fist round a prop
+// the hand: a relaxed mitten with its own thumb, or a fist round a prop. Simple on purpose (Jonny 1 Dec, again 22 Dec): no finger lines, creases or nails
 export function handFine(m, el, wr, size, c, k, pose, thumb, dir) {
   const a = dir ?? Math.atan2(wr[1] - el[1], wr[0] - el[0]), co = Math.cos(a), si = Math.sin(a), Lh = size * 0.84, W = size * 0.36, loc = (u, v) => [wr[0] + co * u * Lh - si * v * W * thumb, wr[1] + si * u * Lh + co * v * W * thumb];
   const grip = pose === "grip" || pose === "hold" || pose === "pinch", point = pose === "point", hw = Math.max(1.5, 0.02 * k), P = (l) => l.map(([u, v]) => loc(u, v));
@@ -168,12 +168,12 @@ export function handFine(m, el, wr, size, c, k, pose, thumb, dir) {
   const pd = smoothD(palm, true, 0.42), td = smoothD(th, true, 0.42), st = (d) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/>`;
   const ink = st(pd) + st(td);
   let s = `<path d="${pd}" fill="${c.skin}"/>` + clip(pd, form(pd, palm, c.skin, c.skinS, k, { band: 0.36, lit: false }));
-  if (k >= 50) {
+  if (FINE.on?.lines && k >= 50) {
     const lw = Math.max(0.9, 0.011 * k), F = grip ? [[[0.8, -0.3], [0.56, -0.26]], [[0.82, -0.08], [0.56, -0.04]], [[0.79, 0.14], [0.56, 0.18]]] : point ? [[[0.68, -0.26], [0.48, -0.24]], [[0.7, -0.08], [0.48, -0.04]]] : [[[0.9, -0.3], [0.58, -0.24]], [[0.99, -0.07], [0.6, -0.02]], [[0.97, 0.14], [0.62, 0.18]]];
     s += F.map((q) => line(P(q), mix(c.skinS, "#5a2a30", 0.35), lw)).join("");
   }
   s += (grip ? st(td) : "") + `<path d="${td}" fill="${c.skin}"/>`;
-  if (!grip) s += line(P([[0.44, 0.46], [0.33, 0.3], [0.2, 0.24]]), c.skinS, Math.max(1, 0.014 * k), { smooth: true });
+  if (!grip && FINE.on?.lines) s += line(P([[0.44, 0.46], [0.33, 0.3], [0.2, 0.24]]), c.skinS, Math.max(1, 0.014 * k), { smooth: true });
   return { ink, fill: s };
 }
 
