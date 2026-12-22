@@ -276,19 +276,19 @@ export function steam(o = {}) {
     s += ribbonSvg(ribbon(pts, ws), (o.a ?? 1) * (1 - 0.16 * i) * Math.min(1, am * 2.5), Math.max(1.6, L.W * 0.34)); }
   return { svg: s, under: s, over: "", at: { top: L.at(dir * H * 0.55, -H) } };
 }
-// 25B: broad golden ribbons fan out from the pot, roll up over the face and end in slow curls; a wide pale sheet of the same shape lies under them
+// 25B: broad golden ribbons wind up from the pot and spread over the face, the same wave as steam(): long soft tapers, never a hook (hooked tips read as claws)
 export function steamBurst(o = {}) {
-  const u = clamp(o.u ?? 0), t = o.t ?? u * 1.2, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 420, N = 8, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len; if (u <= 0.005 || u >= 0.995) return { svg: "" };
-  const fade = 1 - ease((u - 0.62) / 0.36), all = [];
+  const u = clamp(o.u ?? 0), t = o.t ?? u * 1.2, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 420, N = 9, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len; if (u <= 0.005 || u >= 0.995) return { svg: "" };
+  const fade = 1 - ease((u - 0.62) / 0.36), all = [], m = 22;
   for (let i = 0; i < N; i++) {
-    const late = 0.1 * hash(i * 2.9), g = 1 - (1 - clamp((u - late) / (0.62 - late))) ** 1.9, tail = 0.72 * ease((u - 0.5) / 0.5); if (g - tail < 0.04) continue;
-    const f = (i + 0.5) / N * 2 - 1, side = f * w * (0.5 + 0.12 * hash(i * 6.1)), far = len * (1.12 - 0.42 * Math.abs(f) + 0.24 * j(i * 3.3)), turn = f >= 0 ? 1 : -1, R = w * (0.1 + 0.17 * hash(i * 4.7)), pts = [], ws = [], m = 26;
-    const at = (v) => { const q = Math.min(1, v / 0.62), sw = (Math.sin(q * 5.4 - t * 3.2 + i * 1.9) - 0.5 * Math.sin(q * 9 - t * 4 + i)) * w * 0.12 * q, a = side * q ** 1.7 + sw * (1 - 0.4 * q), b = far * (1 - (1 - q) ** 1.35); let px = a, py = b;
-      if (v > 0.62) { const z = (v - 0.62) / 0.38, an = z * (2.6 + 3.2 * hash(i * 3.9)), r = R * (1 - 0.6 * z); px += turn * (R - Math.cos(an) * r); py += Math.sin(an) * r; } return [x0 + nx * px + dx / len * py, y0 + ny * px + dy / len * py - 50 * u * v]; };
-    for (let q = 0; q <= m; q++) { const v = lerp(tail, g, q / m); pts.push(at(v)); ws.push(w * (0.016 + 0.075 * Math.min(1, v / 0.55) * (1 - 0.62 * clamp((v - 0.62) / 0.38))) * (0.82 + 0.3 * Math.sin(v * 6 + i * 1.3 - t * 2)) * Math.min(1, (m - q) / 3.5 + 0.04) * (tail > 0 ? Math.min(1, q / 4 + 0.05) : 1) * (0.55 + 0.45 * fade)); }
-    all.push([Math.abs(f), ribbon(pts, ws), ribbon(pts, ws.map((q, n0) => q * (1.7 + 0.8 * hash(i * 2.2)) + Math.min(1, n0 / 8) * w * 0.012))]); }
+    const late = 0.1 * hash(i * 2.9), g = 1 - (1 - clamp((u - late) / (0.6 - late))) ** 1.9, tail = 0.7 * ease((u - 0.5) / 0.5); if (g - tail < 0.04) continue;
+    const f = (i + 0.5) / N * 2 - 1, far = len * (1.42 - 0.3 * Math.abs(f) + 0.2 * j(i * 3.3)), ph = i * 2.3, fr = 7.4 + 1.8 * hash(i * 1.3), pts = [], ws = [];
+    for (let q = 0; q <= m; q++) { const v = lerp(tail, g, q / m), a = v * fr - t * 2.6 + ph, side = f * w * 0.64 * v ** 1.25 + w * 0.17 * v ** 0.8 * (Math.sin(a) - Math.sin(ph - t * 2.6) * (1 - v)), up = far * v + w * 0.05 * Math.sin(a * 1.3) * v;
+      pts.push([x0 + nx * side + dx / len * up, y0 + ny * side + dy / len * up - 70 * v * v]);
+      ws.push(w * (0.014 + 0.088 * Math.min(1, v / 0.5)) * (0.62 + 0.38 * Math.sin(a * 0.85 + 1.1 + i)) * Math.min(1, ((m - q) / m) ** 0.55 * 1.7 + 0.12) * (tail > 0 ? Math.min(1, q / 6 + 0.03) : 1) * (0.5 + 0.5 * fade)); }
+    all.push([Math.abs(f), ribbon(pts, ws)]); }
   all.sort((a, b) => b[0] - a[0]);
-  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + `<g style="mix-blend-mode:screen">${fill(all.map((q) => q[2].d).join(""), M.steam, 0.15)}</g>` + all.map((q) => fill(q[1].d, M.steam, 0.72) + fill(q[1].inner, M.steamL, 0.72) + line(q[1].d, mix(M.steam, WL.INK, 0.42), 3.2, 0.8)).join("") + "</g>" };
+  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + all.map((q) => ribbonSvg(q[1], 1, 3)).join("") + "</g>" };
 }
 export function pourStream(o = {}) {
   const u = clamp(o.u ?? 0.5), t = o.t ?? u * 1.4, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 26, a = Math.max(0, (u - 0.82) / 0.18) ** 1.5, b = Math.min(1, u / 0.18) ** 1.5, m = 12, pts = [], ws = []; if (b - a < 0.02) return { svg: "" };
