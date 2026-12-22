@@ -135,6 +135,6 @@ export function scraps(t, o = {}) {
   return s;
 }
 export function shiver(t, stops = [], amp = 1) {
-  let a = 0, on = 0; for (const s of stops) { const f = (t - s) * 30; if (f >= -0.01 && f < 3) { a = [1, -0.75, 0.45][Math.floor(f + 0.01)] * amp; on = 1 - Math.floor(f + 0.01) / 3; } }
+  let a = 0, on = 0; for (const s of stops) { const f = (t - s) * 30; if (f >= -0.01 && f < 2.99) { a = [1, -0.75, 0.45][Math.floor(f + 0.01)] * amp; on = 1 - Math.floor(f + 0.01) / 3; } }
   return { a, on, d: (i) => a * (hash(i * 3.3 + 1) * 2 - 1) };
 }
