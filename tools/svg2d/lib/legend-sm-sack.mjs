@@ -13,6 +13,7 @@
 //          hand: { on: "L" | "R", u 0..1 (comes down), grab 0..1 (closes on a ball), col = "blue", wiggle } }) -> { svg, back, front, at: { L, R, pupil } }     mood "sack". Another hand (K1's) goes between back and front.
 //       21A: hero { gone: { L: 1, R: u }, blue: "L" } while she reaches; from grab > .05 on leave `blue` out: the hand carries the ball.
 //   lookUp({ t, open 0..1 (0 = black, opens like a lid), hand: { x, y (wrist), k 900, ang, wiggle 0..1, grab 0..1 (fist), root: [x, y] } | null, dark 0..1 (fingers close; 1 = black up to exactly x 540), clinkers 0..1, look }) -> { svg, at: { wrist, tip, palm, thumb } }     mood "sack" (it sets it again itself).
+//       folk: () => ({ behind, over }): who looks in through the opening: svg behind the sack's rim, over = in front of the rim (fingers on it). Set your own SM.mood in it; "sack" is set again after.
 //       As proofed: open t/.45; hand y 60 -> 760 and k 640 -> 900 in 0.6 s, then wiggle 1. 19: grab 0 -> 1 in .45, dark in .5, hand to x 760, y 620.
 //   girlHand({ x, y, k, ang, side, fold, wiggle, t, root, pal }) -> { svg, hand, sleeve, at }   her palm from below, the one lookUp uses.
 //   Tools other files borrow: path, poly, sample, tubePts, line, fill, inked, clip, rot, circ, ease, ss, jit, dotRow, checkBand.
@@ -340,7 +341,8 @@ export function lookUp(o = {}) {
     + fold(B([[-80, 960], [40, 940], [170, 962], [260, 1010], [350, 984], [470, 996], [560, 930], [650, 905], [760, 900]]), { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 100, lw: 7, seed: 14, deco: "check" }) + m(18, 21)
     + fold(B([[-80, 1120], [60, 1140], [180, 1160], [300, 1212], [430, 1200], [540, 1150], [660, 1142], [760, 1120]]), { col: M.sack, shade: M.sackS, h: 90, lw: 8, seed: 15, deco: "dots" });
   let hd = "", at = {}; if (hand) { const G = girlHand({ ...hand, pal, fold: hand.grab, t, root: hand.root ?? [lerp(hand.x, 330, 0.75), -170] }); hd = G.svg; at = G.at; }
-  let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${w}${f}${hd}</g>`;
+  const fk = o.folk ? o.folk() : null; if (fk) SM.mood("sack");
+  let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${fk?.behind ?? ""}${w}${f}${fk?.over ?? ""}${hd}</g>`;
   // --- closing fingers: skin right in front of the left eye. At dark = 1 the edge stands exactly on the middle of the picture.
   if (dark > 0) { const e = ease(dark), X = lerp(-120, 540, e), q = (1 - e) * 230, Pw = [[-140, -140, 1], [X - q * 0.2, -140, 1]]; for (let i = 0; i < 4; i++) { const y0 = -140 + i * 550, lag = q * [0.9, 0.1, 0, 0.6][i]; Pw.push([X - lag - q * 0.5 - 5 * e, y0 + 30], [X - lag + 4 * e, y0 + 170], [X - lag + 4 * e, y0 + 390], [X - lag - q * 0.5 - 5 * e, y0 + 520]); } Pw.push([-140, 2060, 1]); const d = path(Pw), id = SM.uid("g"), [ce, cu] = clip(d);
     s += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(X - 120)}" y1="0" x2="${r1(X)}" y2="0"><stop offset="0" stop-color="#05030a"/><stop offset=".55" stop-color="${mix("#05030a", M.skinS, 0.35)}"/><stop offset="1" stop-color="${M.skinS}"/></linearGradient>` + fill(d, `url(#${id})`) + ce + `<g ${cu}>` + line(d, E.ink, 9) + "</g>"; }
