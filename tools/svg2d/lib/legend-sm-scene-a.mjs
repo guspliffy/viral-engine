@@ -9,7 +9,7 @@
 //       under / mid / over = svg | (at) => svg   behind his head / over the head, before the quilt / after the quilt. at = his head's at (lashL, lashR, eyeL, mouth, chin ...). x.kid = { ... } goes to kidBody (pose, reachL ...).
 //   minaFrame(...)   the same for Mina.
 //   edgeFrame({ him: { yaw 172 (from behind; 0 = he has turned to us), roll, jaw, y, x }, back 0..1 (coat + head sink back to the right), sack: { x 640, y 1080, k 540, open, string, glows, look, pull, swing, hole ... (O1's sack) } | null,
-//       fist: { at: [x, y] (its contact point), pose "fist" | "spread" | "push" ..., ang } | null (his screen-left hand; null = the arm is not there), lantern { x, y, k, lit, out, floor: true (stands, with a shadow) } | null, under, inSack, over })
+//       fist: { at: [x, y] (its contact point), pose "fist" | "brace" (open claw) | "push" ..., ang, elbow [x, y] } | null (his screen-left hand; null = the arm is not there), lantern { x, y, k, lit, out, floor: true (stands, with a shadow) } | null, under, inSack, over })
 //       bed edge left, his hump and the back of his skull right, the sack hangs from his back in front of both. under = before him (on the quilt), inSack = between the sack's back and front, over = after everything. Callbacks get at = { room, him, sack }.
 //   Helpers: ease seg go tk ex pulse breath (headers below).
 // Pure functions of t. No random, no clock.
@@ -60,15 +60,17 @@ export const minaFrame = (s) => kidFrame("mina", "MINA", { rim: "right", ...s })
 
 // ---------- EDGE: his back beside the bed. The hump from behind, the skull rises over it; one arm (screen left) or none
 const L2 = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([(a[i] - 900) / 330, (a[i + 1] - 330) / 330]); return o; };
-const EDGEARM = { J: L2(690, 610, 440, 390, 400, 640), hand: ["fist", L2(400, 800)[0], 8], front: 0.05, far: false };
+const EDGEARM = (F, bx, by) => { const kk = 330 * 1.12, a = (F.ang ?? 0) * D2R, g = F.pose === "brace" ? 0.27 : F.pose === "spread" ? 0.7 : 0.2, W = [F.at[0] - bx + 900 + Math.sin(a) * g * kk, F.at[1] - by + 330 - Math.cos(a) * g * kk], u = clamp((W[0] - 380) / 230);   // shoulder beside the neck, the elbow stays up and left, never folded shut
+  return { J: L2(858, 556, ...(F.elbow ?? [lerp(520, 600, u), lerp(392, 330, u)]), ...W), hand: [F.pose ?? "fist", L2(400, 800)[0], 8], front: 0.03, far: false }; };
 const EDGEBODY = {
   neck: L2(905, 440, 912, 500, 925, 560, 940, 620), neckBefore: 6, yaw: 172, ridge: L2(575, 790, 612, 668, 690, 566, 790, 506, 905, 486, 1015, 504, 1118, 570, 1195, 670),
   under: L2(560, 800, 630, 620, 770, 506, 910, 476, 1080, 530, 1230, 660, 1260, 1000, 1270, 1500, 1000, 1560, 760, 1500, 600, 1380, 550, 1100), arms: {},
   rows: [{ a: L2(590, 1200, 900, 1230, 1210, 1200), d: [4, -6], L: 1.15, n: 6, w: .42, dk: .36 }, { a: L2(570, 1010, 900, 1030, 1230, 1000), d: [6, -8], L: .95, n: 6, w: .44, dk: .24 }, { a: L2(580, 860, 900, 850, 1230, 850), d: [10, -12], L: .85, n: 6, w: .44, dk: .1 }, { a: L2(600, 720, 760, 660, 900, 650, 1080, 670, 1230, 740), d: [22, -20], L: .8, n: 6, w: .42, red: 1 }, { a: L2(610, 680, 700, 580, 800, 535), d: [48, 18], L: .7, n: 3, w: .36, torn: .3 }, { a: L2(860, 520, 1000, 530, 1100, 580, 1190, 670), d: [6, -46], L: .72, n: 4, w: .36, torn: .3 }],
 };
-POSES.smEdge = EDGEBODY; POSES.smEdgeArm = { ...EDGEBODY, arms: { L: EDGEARM } };
+POSES.smEdge = EDGEBODY;
 export function edgeFrame(s) {
   const { t = 0, him = {}, back = 0 } = s, R = SR.room("EDGE", { ...lampOf(s), quilt: { breath: breath(t), ...s.quilt } }), bx = 900 + 130 * back, by = 330 + 16 * back, F = s.fist;
+  if (F) POSES.smEdgeArm = { ...EDGEBODY, arms: { L: EDGEARM(F, bx, by) } };
   const B = sandBody(F ? "smEdgeArm" : "smEdge", { x: bx + (him.x ?? 0), y: by + (him.y ?? 0), base: [bx, by], k: 330, t, light: s.light, rim: s.rim ?? "right", sway: s.sway, hemSand: s.hemSand ?? 0, hands: F ? { L: F } : undefined, head: { yaw: 172, sand: 0, ...him, x: undefined, y: undefined, sandTo: 1500 } });
   const S = s.sack === null ? null : SK.sack({ x: 640, y: 1080, k: 540, glows: 2, t, rim: "right", ...s.sack }), at = { room: R.at, him: B.at, sack: S?.at };
   let rope = ""; if (S) { const a = S.at.neck, b = [bx - 60, by + 262], d = `M${SM.n(a[0])} ${SM.n(a[1])}Q${SM.n((a[0] + b[0]) / 2 - 40)} ${SM.n((a[1] + b[1]) / 2 - 30)} ${SM.n(b[0])} ${SM.n(b[1])}`; rope = `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="27" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.sackR}" stroke-width="17" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.sackS}" stroke-width="17" stroke-dasharray="5 13"/>`; }
@@ -201,10 +203,10 @@ const SHOTS = {
   },
   // 8 his patchwork sleeve wipes the sand off her lids; the other hand catches what falls from him
   8(t, x, s) {
-    const u = tk(s, [[0.28, -0.35], [0.5, 0], [1.3, 1], [1.62, 1.55]]), lx = 408, rx = 672, cx = lerp(lx, rx, u), arc = 26 * Math.sin(Math.PI * clamp(u)), gone = (e) => 1 - seg(cx, e - 60, e + 70), LT = { from: [-60, 1040], a: 0.8 }, wipe = s > 0.12 && s < 1.95 ? { J: [[-420, 300], [-120, 560], [cx - 260, 700]], pose: "stroke", at: [cx - lerp(700, 0, seg(s, 0.12, 0.5)) + 700 * 0 - lerp(0, 900, seg(s, 1.45, 1.9)), 1010 + arc - lerp(0, 160, seg(s, 1.4, 1.9))], ang: -38 } : null;
+    const u = tk(s, [[0.28, -0.35], [0.5, 0], [1.3, 1], [1.62, 1.55]]), lx = 408, rx = 672, cx = lerp(lx, rx, u), arc = 26 * Math.sin(Math.PI * clamp(u)), gone = (e) => 1 - seg(cx, e - 60, e + 70), LT = { from: [-60, 1040], a: 0.8 }, wipe = s > 0.12 && s < 1.95 ? { J: [[-420, 300], [-120, 560], [cx - 260, 700]], pose: "stroke", at: [cx - lerp(700, 0, seg(s, 0.12, 0.5)) - lerp(0, 760, seg(s, 1.42, 1.8)), 1010 + arc - lerp(0, 900, seg(s, 1.36, 1.8))], ang: -38 } : null;
     const hx = 600, H = sandHead({ x: hx, y: 90, k: 500, t, jaw: 0.14, sand: 1, sandTo: 560, roll: -5, pitch: 14, light: { from: [-60, 1040], a: 0.5 }, rim: "right" });
     return minaFrame({ t, z: lerp(1, 1.05, ease(s / 3.2)), pz: [540, 960], lamp: { at: [-60, 1040], a: 1, r: 980 }, light: LT, sand: { L: gone(lx), R: gone(rx) }, tremble: 0.5 * (1 - seg(s, 1.2, 1.6)), look: [-0.4, 0.1], expr: ex(s, [[0, { name: "calm", bi: 0.045, ms: 0.1 }], [1.35, { name: "calm", ms: 0.95, mw: 1, bi: 0.02, sm: 0.25, bl: 1.4 }, 0.5]]), dyaw: 0, roll: tk(s, [[0.35, 0], [0.8, -2.5], [1.4, 2.5], [1.9, 0]]),
-      top: () => H.back + H.front + hisArms({ R: { J: [[1420, 60], [1250, 640], [860, 600]], pose: "brace", at: [hx + 6, 568], ang: 97 } }, { k: 620, t, light: LT }).svg + (wipe ? hisArms({ L: wipe }, { k: 560, t, light: LT }).svg : "") });
+      top: () => (wipe ? hisArms({ L: wipe }, { k: 560, t, light: LT }).svg : "") + H.back + H.front + hisArms({ R: { J: [[1420, 60], [1250, 640], [860, 600]], pose: "brace", at: [hx + 6, 568], ang: 97 } }, { k: 620, t, light: LT }).svg });
   },
   // 9 he turns the clock: one finger drags the hour hand from nine to seven, one holds the hammer; he lets go: it strikes
   9(t, x, s) {
