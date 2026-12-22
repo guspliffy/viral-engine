@@ -2,7 +2,9 @@
 // Pictures AND movement live in LIB/legend-tm-scene-house.mjs (shots 1-8, 10-18, 22-24, 36-38) and LIB/legend-tm-scene-out.mjs (9, 19-21, 25-35), each: draw(shot, t, x) -> svg.
 // Kit x = { shot, t0, t1, u (0..1 through the shot), framing (name or null), f0, f1, view, cues, talk(id, t) (0..1, 0 after voEnd), word(id, n), TM, mood }.
 // The board does TM.resetIds(), TM.mood(...), the scene's draw, TM.grade/vignette/grain, captions. A missing shot renders the mood's wall colour with its number. From cues.black a full black frame.
-import { readFileSync, existsSync } from "node:fs";
+import * as HOUSE from "../../../../tools/svg2d/lib/legend-tm-scene-house.mjs";
+import * as OUTS from "../../../../tools/svg2d/lib/legend-tm-scene-out.mjs";
+import { readFileSync } from "node:fs";
 import * as TM from "../../../../tools/svg2d/lib/legend-tm-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
@@ -32,8 +34,9 @@ for (const [id, who, text] of rows) {
 export const ORDER = Object.keys(LINE).sort((a, b) => LINE[a].at - LINE[b].at);
 export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end }));
 
-// mouth driver: word runs (gap >= 0.12 s closes), cosine flutter 0.55..1.0, 0.06 s ramp, 0 after voEnd (word times from timing.json win)
-const RAMP = 0.06;
+// mouth driver: word runs (gap >= 0.12 s closes), ONE opening per syllable (never faster than 0.17 s: 3 flaps per 0.25 s made the big mouth's
+// lips buzz), 0.4..1.0, 0.08 s ramp, 0 after voEnd (word times from timing.json win)
+const RAMP = 0.08, SYL = (w) => Math.max(1, (w.toLowerCase().replace(/[^a-z]/g, "").replace(/e$/, "").match(/[aeiouy]+/g) ?? [1]).length);
 function talkAt(id, t) {
   const ln = LINE[id]; if (!ln || t > ln.voEnd) return 0;
   const w = ln.abs, runs = [];
@@ -42,8 +45,8 @@ function talkAt(id, t) {
     if (t < r.s - RAMP / 2 || t > r.e + RAMP / 2) continue;
     const ramp = clamp((t - (r.s - RAMP / 2)) / RAMP) * clamp((r.e + RAMP / 2 - t) / RAMP);
     let q = r.w[0]; for (const x of r.w) if (t >= x[1]) q = x;
-    const len = Math.max(0.05, q[2] - q[1]), flaps = Math.max(1, Math.round(len / 0.25 * 3)), p = clamp((t - q[1]) / len);
-    return ramp * (0.55 + 0.45 * (0.5 + 0.5 * Math.cos(p * flaps * 2 * Math.PI)));
+    const len = Math.max(0.05, q[2] - q[1]), flaps = Math.max(1, Math.min(SYL(q[0]), Math.floor(len / 0.17))), p = clamp((t - q[1]) / len);
+    return ramp * (0.4 + 0.6 * Math.sin(p * flaps * Math.PI) ** 2);
   }
   return 0;
 }
@@ -51,9 +54,8 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- slices
-const LIBD = "tools/svg2d/lib", OUTSHOTS = new Set([9, 19, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]);
-const LOAD = async (f) => (existsSync(`${LIBD}/${f}`) ? await import(`../../../../${LIBD}/${f}`) : null);
-const HOUSE = await LOAD("legend-tm-scene-house.mjs"), OUTS = await LOAD("legend-tm-scene-out.mjs"), DRAW = {};
+const OUTSHOTS = new Set([9, 19, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]);
+const DRAW = {};
 for (const s of TIM.shots) { const m = OUTSHOTS.has(s.shot) ? OUTS : HOUSE; if (m && (!m.SHOTS || m.SHOTS.includes(s.shot))) DRAW[s.shot] = (t, x) => m.draw(s.shot, t, x); }
 // beat(t): how far through the current beat, and its number. "tune" = 0.5 s grid from 0; "march" = 0.6 s grid from 59.5
 export const beat = (t, kind = "tune") => { const [o, d] = kind === "march" ? [59.5, 0.6] : [0, 0.5], q = (t - o) / d + 1e-6; return { n: Math.floor(q), u: q - Math.floor(q) }; };
