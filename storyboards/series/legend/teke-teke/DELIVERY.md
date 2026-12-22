@@ -1,6 +1,6 @@
 # Teke Teke, "Take hers.": delivery, 22 Dec 2026
 
-WATCH: final/teke-teke-1.08x.mp4 (1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/teke-teke-cover-9x16.jpg (Codex painted it whole: seen
+WATCH: final/teke-teke-v2-1.08x.mp4 (version 1 = final/teke-teke-1.08x.mp4, do not post) (1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/teke-teke-cover-9x16.jpg (Codex painted it whole: seen
 from above, TEKE TEKE ploughed into the snow by her elbows, she comes out of the last letter at the two girls' boots; nothing lettered afterwards).
 
 ## Version 2 (22 Dec, after Jonny's notes)
