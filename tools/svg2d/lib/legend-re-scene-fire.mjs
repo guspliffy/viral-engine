@@ -18,6 +18,7 @@ import * as PA from "./folklore/cast/re-paper.mjs";
 import * as MEI from "./folklore/cast/paper-bride.mjs";
 import { junBody, linBody, duoBack, duoTear } from "./folklore/cast/re-bodies.mjs";
 import { junHead, linHead, blinkAt } from "./folklore/cast/re-heads.mjs";
+import * as SH from "./legend-re-scene-hug.mjs";
 import { parent } from "./folklore/cast/re-parents.mjs";
 const { M, E, clamp, lerp, hash, mix } = RE, r1 = (v) => Math.round(v * 10) / 10;
 
@@ -64,10 +65,14 @@ FR.last = (s, t) => {
     arm = `<clipPath id="${cut}a"><rect x="-300" y="0" width="${r1(mid + 300)}" height="2300"/></clipPath><clipPath id="${cut}b"><rect x="${r1(mid - 1)}" y="0" width="1600" height="2300"/></clipPath>`
       + `<g clip-path="url(#${cut}b)">${PA.burnAway({ ...e, svg: bj.hands, line: right, side: K(640, 900), seed: 7, keep: true })}</g><g clip-path="url(#${cut}a)">${PA.burnAway({ ...e, svg: bj.hands, line: left, side: K(250, 985), seed: 4, keep: true })}</g>`;
   }
-  const people = hJ.back + lit(hL.back + bl.back + bl.front, { dir: 1, moon: true, amt: 0.7 }) + bj.back + bj.front + hJ.front + lit(hL.front, { dir: 1, moon: true, amt: 0.6, col: f > 0.2 ? E.rim : null });
-  const glow = f > 0 ? `<radialGradient id="${s.gid = RE.uid("g")}"><stop offset="0" stop-color="${E.halo}" stop-opacity="${r1(0.5 * clamp(f * 2) * 100) / 100}"/><stop offset="1" stop-color="${E.halo}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(K(455, 960)[0])}" cy="${r1(K(455, 960)[1])}" rx="${r1((320 + 280 * f) * q)}" ry="${r1((260 + 320 * f) * q)}" fill="url(#${s.gid})" style="mix-blend-mode:screen"/>` : "";
+  else {                                                                                  // the spark of 32 still sits on his cuff, ragged
+    const [x, y] = K(490, 962), b = 0.5 + 0.5 * Math.sin(t * 5.1) * Math.sin(t * 3.3 + 1), id = RE.uid("g"), dot = (r, c, sd) => `<path d="M${Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, z = r * q * (0.7 + 0.6 * hash(sd + i * 2.3)); return `${r1(x + Math.cos(a) * z * 1.2)},${r1(y + Math.sin(a) * z)}`; }).join("L")}Z" fill="${c}"/>`;
+    arm += `<radialGradient id="${id}"><stop offset="0" stop-color="${E.halo}" stop-opacity="${r1(0.5 + 0.3 * b)}"/><stop offset="1" stop-color="${E.halo}" stop-opacity="0"/></radialGradient><circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(70 * q)}" fill="url(#${id})" style="mix-blend-mode:screen"/>` + dot(17, E.char, 3) + dot(11 + 1.5 * b, mix(E.char, E.halo, 0.75), 7) + dot(7 + 1.5 * b, E.ember, 9) + dot(3.5 + b, E.emberCore, 11);
+  }
+  const warm = f > 0.05 ? { col: E.rim, w: 5 } : {}, jl = { dir: 1, moon: true, amt: 0.5, sh: 22, rim: 0.55, ...warm }, people = hJ.back + lit(hL.back + bl.back + bl.front, { dir: 1, moon: true, amt: 0.7, ...warm }) + lit(bj.back + bj.front, jl) + lit(hJ.front, jl) + lit(hL.front, { dir: 1, moon: true, amt: 0.6, col: f > 0.2 ? E.rim : null });
+  const glowOf = (op, z) => { const id = RE.uid("g"); return f > 0 ? `<radialGradient id="${id}"><stop offset="0" stop-color="${E.halo}" stop-opacity="${Math.round(op * clamp(f * 2) * 100) / 100}"/><stop offset="1" stop-color="${E.halo}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(K(455, 960)[0])}" cy="${r1(K(455, 960)[1])}" rx="${r1((320 + 280 * f) * q * z)}" ry="${r1((260 + 320 * f) * q * z)}" fill="url(#${id})" style="mix-blend-mode:screen"/>` : ""; };   // behind them strong, over them only a breath: no veil
   const tab = s.table ?? [1, 0, 0];
-  return shell(s, R.back + people + `<g transform="translate(${tab[1]} ${tab[2]}) scale(${tab[0]})">${R.mid}</g>` + arm + lit(bl.hands, { dir: 1, moon: !f, amt: 0.7, sh: 16 }) + glow + R.front + R.light + (s.ash ? PA.scraps(t - s.ash.t0, { mode: "fall", n: 15, seed: 5, k: k * 0.95, from: [60, 330, 1040, 1250], spread: 0.01, ...s.ash }) : ""));
+  return shell(s, R.back + glowOf(0.6, 1.25) + people + `<g transform="translate(${tab[1]} ${tab[2]}) scale(${tab[0]})">${R.mid}</g>` + glowOf(0.2, 0.85) + arm + lit(bl.hands, { dir: 1, moon: !f, amt: 0.7, sh: 16 }) + R.front + R.light + (s.ash ? PA.scraps(t - s.ash.t0, { mode: "fall", n: 15, seed: 5, k: k * 0.95, from: [60, 330, 1040, 1250], spread: 0.01, ...s.ash }) : ""));
 };
 
 // 29, 31, 32: toward the door. Everybody after the set's mid. Her glove holds his wrist: hands.under, his hand, hands.over (cover: her sleeve over both).
@@ -110,8 +115,8 @@ const ST = {};
 ST[35] = (t, x) => {
   const s = x.s, d = x.d, w = (n, f) => (x.word("L30", n) ?? x.t0 + f) - x.t0, say = w("Say", 1.6);
   const cam = seg(s, 0.75, 1.75), lift = go(s, say + 0.05, say + 0.5, 0.05), roll = -10 * lift;
-  const fire = clamp((s - 0.4) / 1.6) * 0.1 + ease((s - 2.0) / Math.max(0.8, d - 1.9)) * 0.9;
-  return { fr: "last", j: [664, 716], k: 412, push: lerp(2.15, 1.0, cam) + 0.035 * seg(s, 1.7, d), at: [540, 1000], dx: lerp(0, 0, cam), dy: lerp(-1010, 0, cam), table: [1.12, -40, -400], fire,
+  const f0 = Math.min(2.0, d * 0.52), fu = clamp((s - f0) / Math.max(0.8, d - f0)), fire = fu > 0 ? 0.02 + 0.98 * (0.5 * fu + 0.5 * ease(fu)) : 0;   // third: hand, smile, fire
+  return { fr: "last", j: [664, 716], k: 412, push: lerp(2.15, 1.0, cam) + 0.06 * seg(s, 1.7, d), at: [540, 1000], dx: lerp(0, 0, cam), dy: lerp(-1010, 0, cam), table: [1.12, -40, -400], fire,
     jh: { look: [0, 0].map((v, i) => (s > 1.8 ? [0.0, 0.0][i] : [0.5, 0.75][i])) },
     lin: { roll, dx: -0.05 * lift, dy: -0.06 * lift, sh: 0.1 * Math.sin(s * 1.6), sway: slow(t, 0.3) * 0.4 },
     lh: { expr: ex(s, [[0, "relief"], [say, "worry"]], 0.3), talk: x.talk("L30", t), look: [lift, -0.15 * lift], yaw: lerp(35, 46, lift), blink: s > say ? blinks(t, 3) : 0 },
@@ -120,7 +125,7 @@ ST[35] = (t, x) => {
 
 // 29: three slides to the door. She glides, he steps; his hand is under her sleeve; he looks back at Lin, who sits on the floor at the table and reaches.
 ST[29] = (t, x) => {
-  const s = x.s, d = x.d, ev = (d - 0.5) / 3, t0 = x.t0 + 0.25, g = MEI.glide(t, { t0, steps: 3, every: ev, step: 0.3 }), n = [0, 1, 2].reduce((a, i) => a + clamp((s - 0.25 - i * ev - 0.12) / 0.5), 0), k = 215, back = seg(s, 0.7, 1.15) * (1 - 0.0 * seg(s, d - 0.7, d - 0.3));
+  const s = x.s, d = x.d, ev = (d - 0.5) / 3, t0 = x.t0 + 0.25, g = MEI.glide(t, { t0, steps: 3, every: ev, step: 0.3 }), n = [0, 1, 2].reduce((a, i) => a + clamp((s - 0.25 - i * ev - 0.12) / 0.5), 0), k = 215, back = seg(s, 0.3, 0.8) * (1 - 0.0 * seg(s, d - 0.7, d - 0.3));
   const mx = 560 + g.dx * k, last = seg(s, 0.25 + 2 * ev, 0.6 + 2 * ev);
   return { fr: "exit", push: 0.95 + 0.05 * x.u, at: [540, 900], room: { dip: 0 },
     mei: { state: "glide", x: mx, y: 715, k, tilt: g.tilt, stops: g.stops, yaw: 14, look: [0.6, 0.1], left: { pose: "hold", cover: true } }, hold: {}, junFront: true,
@@ -152,8 +157,18 @@ FR.cuff = (s, t) => { const c = RC.cuffSpark({ t: s.s, glow: 1 }), R = RH.home("
 
 // 25: HOLD. The living eye and the painted one; a very small no; a tear
 ST[25] = (t, x) => {
-  const s = x.s, d = x.d, k = 620;
-  return { fr: "face", push: 1 + 0.02 * x.u, at: [540, 960], room: { side: "shelf" }, dir: -1, lit: { rim: 0.5 }, lin: { k, head: [530, 960], roll: 0, st: { paper: { arm: 1, body: 0.55 } }, hh: { yaw: 11, expr: "no", paper: 0.5, from: "right", shake: clamp((s - 0.35) / 0.95), tears: clamp(0.15 + s / d * 0.9), look: [0.35, 0.05], blink: 0 } } };
+  const s = x.s, d = x.d, k = 780;
+  return { fr: "face", push: 1 + 0.02 * x.u, at: [540, 960], room: { side: "shelf" }, dir: -1, lit: { rim: 0.5 }, lin: { k, head: [548, 1000], roll: 0, st: { paper: { arm: 1, body: 0.55 } }, hh: { yaw: 11, expr: "no", paper: 0.5, from: "right", shake: clamp((s - 0.35) / 0.95), tears: clamp(0.15 + s / d * 0.9), look: [0.35, 0.05], blink: 0 } } };
+};
+// 26: the camera and the kneeling man of shot 12, with a dead woman in Lin's place. Lin behind the table: no.
+FR.two = (s, t) => SH.two(s.two);
+ST[26] = (t, x) => {
+  const s = x.s, d = x.d, V = SH.TWO, [jx, jy, jk] = V.jun, [wx, wy, wk] = V.woman, [lx, ly, lk] = V.linBehind, me = (x.word("L23", "marry") ?? x.t0 + 1.6) - x.t0, a = seg(s, 0.2, 0.75), n = seg(s, 0.5, 0.9);
+  const J = SH.jun("kneel", { head: [jx, jy], k: jk, t, u: 1, beg: a, lean: tk(s, [[0, 0], [0.7, 5], [me, 4], [me + 0.35, 8], [d, 7]]), sh: 0.12 * Math.max(0, Math.sin(s * 7)), near: { pose: "palmUp", ring: false } }, { expr: "plead", look: [0.6, -0.8], talk: x.talk("L23", t), tears: clamp(0.25 + s / d * 0.8), blink: blinks(t, 1) });
+  const L = SH.lin("stand", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [0.9, 3], [d, 2]]), sh: 0.3 * n, near: { pose: "stop", mix: n, wrist: [lx + 0.72 * lk, ly + 0.8 * lk], ang: -78, ring: true }, paper: { arm: 1, body: 0 } }, { yaw: 12, expr: "no", paper: 0.5, from: "right", tears: 0.8, shake: clamp((s - 0.6) / 1), look: [-0.2, 0.3], blink: 0 });
+  const nod = step(s, 0.35), n2 = step(s, me - 0.1);
+  const m = MEI.bride("stand", { x: wx + 48, y: wy, k: wk, t, yaw: -20, pitch: 13 * nod + 5 * n2, roll: 5 * nod + 5 * n2, look: [-1, 1], stops: [x.t0 + 0.52, x.t0 + me + 0.07], left: { pose: "offer", to: [648, 1088] } });
+  return { fr: "two", two: { t, ...V.push(x.u), room: { dip: 0.25 }, behind: [{ svg: L.svg, dir: 1 }], front: [{ svg: m.svg, dir: -1, sh: 20, feet: [[m.at.foot[0], m.at.foot[1], 2.4 * wk]] }, { svg: J.svg, dir: 1, feet: [[jx + 60, 1838, 330]] }] } };
 };
 // 27: her face crumples like a letter in a fist, stays, smooths out softer; one painted tear
 ST[27] = (t, x) => {
@@ -162,27 +177,27 @@ ST[27] = (t, x) => {
 };
 // 28: A the ring slides off by itself, onto the glove | B the colour comes back
 ST[28] = (t, x) => {
-  if (x.framing !== "B") { const L = x.f1 - x.f0; return { fr: "slides", push: 1 + 0.04 * x.s / L, room: {}, o: { u: clamp((x.s - 0.05) / (L - 0.12)) } }; }
+  if (x.framing !== "B") { const L = x.f1 - x.f0; return { fr: "slides", push: 1 + 0.04 * x.s / L, room: {}, o: { dy: 170, u: clamp((x.s - 0.05) / (L - 0.12)) } }; }
   const s = t - x.f0, p = 0.5 * (1 - ease((s - 0.1) / 1.15)), g = seg(s, 0.2, 0.85), o = seg(s, 0.95, 1.5);
   return { fr: "face", push: 1.02 + 0.03 * s, at: [540, 900], room: { side: "shelf" }, dir: 1, lin: { k: 440, head: [530, 910 + 14 * g - 26 * g * (1 - o * 0.6)], roll: -4 * g + 3 * o, st: { lean: -3 * g + 2 * o, sh: 0.9 * g * (1 - o), paper: { arm: p * 2, body: p }, near: { pose: "flat", wrist: [400, 1420 - 10 * g], ang: -28 } }, hh: { yaw: 14, pitch: -5 * g + 4 * o, expr: ex(s, [[0, "numb"], [0.3, "fright"], [1.0, "relief"]], 0.35), talk: 0.75 * g * (1 - o), paper: p, from: "right", tears: 0.8, look: [0.15, -0.1], blink: 0 } } };
 };
 // 30: she steps in from the left with the lamp in her fist; the last 0.3 s it goes forward
 ST[30] = (t, x) => {
-  const s = x.s, d = x.d, i = go(s, 0, 0.45, 0.05), th = ease((s - d + 0.32) / 0.32), wind = seg(s, d - 0.62, d - 0.34), hx = lerp(330, 640, i) - 40 * wind + 90 * th, k = 430, sw = Math.sin(s * 6.5) * (1 - th);
-  const F = [hx - 1.02 * k - 0.1 * k * wind + 14 * sw, 700 - 40 * wind + 8 * Math.cos(s * 6.5)], w = [lerp(F[0], hx - 0.35 * k, th), lerp(F[1], 640, th)];
+  const s = x.s, d = x.d, i = go(s, 0, 0.45, 0.05), th = ease((s - d + 0.32) / 0.32), wind = seg(s, d - 0.62, d - 0.34), hx = lerp(270, 620, i) - 40 * wind + 40 * th, k = 430, sw = Math.sin(s * 6.5) * (1 - th);
+  const F = [hx - 1.02 * k - 0.1 * k * wind + 14 * sw, 700 - 40 * wind + 8 * Math.cos(s * 6.5)], w = [lerp(F[0], hx + 0.02 * k, th), lerp(F[1], 590, th) - 60 * Math.sin(Math.PI * th)];
   return { fr: "face", push: 1 + 0.05 * x.u + 0.05 * th, at: [540, 900], room: { side: "door", lampOn: false, lampFrom: [w[0], w[1] - 130] }, dir: -1, lamp: { k: 340, tilt: 7 * sw - 14 * wind + 40 * th }, lin: { k, head: [hx, 930 + 10 * Math.abs(Math.sin(i * 6.28))], roll: 4 * th - 3 * wind, st: { lean: 3 * i - 4 * wind + 12 * th, near: { pose: "grip", wrist: w, side: 1, bend: -1, ang: -80 + 40 * th } }, hh: { yaw: 32, expr: ex(s, [[0, "hurt"], [0.12, "rage"]], 0.15), talk: x.talk("L27", t), tears: 0.5, look: [0.6, 0], blink: 0 } } };
 };
 // 33: A the smile burns from both sides, curls, is gone | B the ring falls
 ST[33] = (t, x) => {
   if (x.framing !== "B") { const u = x.s / (x.f1 - x.f0); return { fr: "meiclose", push: 1 + 0.04 * u, room: { lampOn: false, lamp: 0, fire: 1 - 0.7 * u }, mei: { x: 540, y: 975, k: 640, burn: lerp(0.8, 0.995, u) }, scraps: { t0: x.t0 - 0.6, from: [200, 700, 880, 1500] } }; }
-  const s = t - x.f0; return { fr: "floor", push: 1.02 + 0.05 * seg(s, 0, 1.6), at: [540, 1150], room: { after: 1, fire: 0.25 * (1 - seg(s, 0, 0.8)) }, s: s + 0.02, o: {} };
+  const s = t - x.f0; return { fr: "floor", push: 1.02 + 0.05 * seg(s, 0, 1.6), at: [540, 1150], room: { after: 1, fire: 0.25 * (1 - seg(s, 0, 0.8)) }, s: (s + 0.02) * Math.max(1, 1.75 / (x.f1 - x.f0 - 0.45)), o: {} };
 };
 ST[34] = (t, x) => {
   const s = x.s, d = x.d, e = seg(s, 0, 0.55), sw = slow(s, 0.32) * 0.5;
-  return { fr: "back", push: 1.0 + 0.05 * x.u, at: [560, 860], room: { after: 1, lampOn: false, lamp: 0 }, ash: x.t0 - 3, duo: { x: 440, y: 790, k: 385, sway: 0, junBody: { t: 0, breath: 0 }, jun: { t: 0 }, linBody: { sh: 0.35 * e + 0.12 * Math.sin(s * 2.4) }, lin: { expr: "relief", talk: x.talk("L29", t), droll: 3 * sw - 3 * e, dy: 8 * sw } } };
+  return { fr: "back", push: 1.0 + 0.05 * x.u, at: [560, 860], room: { after: 1, lampOn: false, lamp: 0 }, ash: x.t0 - 3, duo: { x: 430, y: 800, k: 420, sway: 0, junBody: { t: 0, breath: 0 }, jun: { t: 0 }, linBody: { sh: 0.35 * e + 0.12 * Math.sin(s * 2.4) }, lin: { expr: "relief", talk: x.talk("L29", t), droll: 3 * sw - 3 * e, dx: 48, dy: 8 * sw - 10 } } };
 };
 
-export const HAS = [25, 27, 28, 29, 30, 31, 32, 33, 34, 35];
+export const HAS = [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35];
 export const stateOf = (shot, t, x) => ST[shot](t, x);
 export const frame = (s, t) => FR[s.fr](s, t);
 export const draw = (shot, t, x) => frame(stateOf(shot, t, x), t);
