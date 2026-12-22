@@ -53,6 +53,15 @@ export function taperLine(P, w, { col = E.ink, a = 0.12, b = 0.12, op = 1 } = {}
 export const lineW = (k) => Math.max(3.5, 0.026 * k);
 export const cloth = { dress: () => ({ f: M.dress, d: M.dressD, l: M.dressL }), shirt: () => ({ f: M.shirt, d: M.shirtD, l: M.shirtL }), grey: () => ({ f: M.grey, d: M.greyD, l: M.greyL }), coat: () => ({ f: M.coat, d: M.coatD, l: M.coatL }), apron: () => ({ f: M.apron, d: M.apronD, l: M.apron }) };
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+// a line that crosses itself: the loop is cut off at the crossing, which becomes a clean corner -> { L, at: corner | null }
+function cutLoop(L) {
+  for (let i = 0; i < L.length - 3; i++) for (let j = L.length - 2; j > i + 1; j--) {
+    const [a, b, c, d] = [L[i], L[i + 1], L[j], L[j + 1]], r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]], z = r[0] * q[1] - r[1] * q[0]; if (Math.abs(z) < 1e-6) continue;
+    const u = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / z, v = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / z; if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+    const p = [a[0] + r[0] * u, a[1] + r[1] * u, 1]; return { L: [...L.slice(0, i + 1), p, ...L.slice(j + 1)], at: p };
+  }
+  return { L, at: null };
+}
 
 // ---------- the poses. Units: 1 = wrist to finger tips of a flat hand; wrist 0,0; the hand points right, thumb up.
 // m = the mitten, 12 points from the wrist's thumb side round the tips to the wrist's other side; t = thumb centre line; tw = its half widths; f = the one finger (hidden inside the mitten unless the pose points); n = two notches; arm = natural forearm direction
@@ -64,7 +73,7 @@ add("rest", { m: [[0, -0.16], [0.16, -0.2], [0.36, -0.24], [0.58, -0.22], [0.78,
 add("palm", { m: [[0, -0.16], [0.16, -0.22], [0.36, -0.29], [0.6, -0.305], [0.84, -0.26], [1.0, -0.14], [1.045, 0.02], [0.985, 0.17], [0.82, 0.265], [0.54, 0.285], [0.25, 0.235], [0, 0.16]], t: [[0.12, -0.08], [0.27, -0.27], [0.38, -0.42], [0.5, -0.55]], n: [[[1.03, -0.05], [0.94, -0.055], [0.86, -0.055]], [[1.015, 0.09], [0.93, 0.08], [0.86, 0.075]]], grip: [0.58, 0], arm: 0 });
 add("cover", { m: [[0, -0.16], [0.16, -0.2], [0.36, -0.235], [0.6, -0.235], [0.83, -0.19], [0.98, -0.09], [1.02, 0.03], [0.96, 0.145], [0.8, 0.21], [0.52, 0.23], [0.24, 0.205], [0, 0.16]], t: [[0.12, -0.09], [0.3, -0.24], [0.48, -0.31], [0.66, -0.3]], grip: [0.66, 0.0], arm: -28 });
 add("chest", { m: [[0, -0.16], [0.16, -0.215], [0.36, -0.27], [0.6, -0.28], [0.83, -0.225], [0.98, -0.105], [1.02, 0.045], [0.96, 0.18], [0.8, 0.265], [0.53, 0.275], [0.24, 0.23], [0, 0.16]], t: [[0.12, -0.08], [0.27, -0.25], [0.41, -0.37], [0.57, -0.42]], grip: [0.56, 0.0], arm: -20 });
-add("fist", { m: [[0, -0.16], [0.12, -0.235], [0.28, -0.315], [0.46, -0.325], [0.62, -0.265], [0.71, -0.13], [0.735, 0.03], [0.69, 0.185], [0.56, 0.295], [0.36, 0.315], [0.16, 0.25], [0, 0.16]], t: [[0.14, -0.13], [0.3, -0.2], [0.45, -0.18], [0.57, -0.07]], tw: [0.13, 0.108], n: [[[0.735, 0.06], [0.66, 0.065], [0.59, 0.06]], [[0.69, 0.185], [0.62, 0.17], [0.55, 0.16]]], grip: [0.42, 0.0], arm: -10 });
+add("fist", { m: [[0, -0.16], [0.12, -0.235], [0.28, -0.315], [0.46, -0.325], [0.62, -0.265], [0.71, -0.13], [0.735, 0.03], [0.69, 0.185], [0.56, 0.295], [0.36, 0.315], [0.16, 0.25], [0, 0.16]], t: [[0.14, -0.12], [0.28, -0.17], [0.41, -0.14], [0.5, -0.05]], tw: [0.13, 0.105], n: [[[0.735, 0.06], [0.66, 0.065], [0.59, 0.06]], [[0.69, 0.185], [0.62, 0.17], [0.55, 0.16]]], grip: [0.42, 0.0], arm: -10 });
 add("hold", { m: [[0, -0.16], [0.13, -0.225], [0.29, -0.275], [0.46, -0.27], [0.63, -0.215], [0.75, -0.115], [0.785, 0.03], [0.73, 0.175], [0.58, 0.27], [0.36, 0.29], [0.16, 0.24], [0, 0.16]], t: [[0.13, -0.11], [0.31, -0.24], [0.49, -0.3], [0.67, -0.285]], tw: [0.125, 0.1], n: [[[0.785, 0.02], [0.71, 0.03], [0.64, 0.03]], [[0.735, 0.155], [0.665, 0.145], [0.6, 0.135]]], grip: [0.5, -0.17], arm: 0 });
 add("grip", { m: [[0, -0.165], [0.15, -0.25], [0.33, -0.33], [0.53, -0.33], [0.69, -0.235], [0.775, -0.075], [0.775, 0.105], [0.695, 0.255], [0.54, 0.325], [0.35, 0.3], [0.16, 0.22], [0, 0.16]], t: [[0.12, -0.1], [0.22, -0.28], [0.29, -0.44], [0.4, -0.56]], tw: [0.13, 0.105], n: [[[0.785, 0.0], [0.71, 0.01], [0.63, 0.01]], [[0.75, 0.15], [0.68, 0.14], [0.61, 0.13]]], grip: [0.46, 0.0], arm: -30 });
 add("chin", { m: [[0, -0.155], [0.18, -0.175], [0.38, -0.165], [0.58, -0.165], [0.76, -0.215], [0.9, -0.245], [0.98, -0.15], [0.94, 0.0], [0.79, 0.12], [0.53, 0.195], [0.25, 0.2], [0, 0.155]], t: [[0.14, -0.05], [0.29, -0.2], [0.39, -0.34], [0.46, -0.48]], tw: [0.12, 0.095], n: [[[0.985, -0.12], [0.9, -0.11], [0.83, -0.08]], [[0.945, 0.0], [0.87, -0.01], [0.8, 0.0]]], grip: [0.7, -0.2], arm: -20 });
@@ -90,7 +99,7 @@ export function hand(name, o = {}) {
   let under = `<path d="${stub}" ${line}/><path d="${md}" ${line}/>`;
   const fTip = Math.hypot(P.f[3][0] - P.m[6][0], P.f[3][1] - P.m[6][1]), finger = P.f[3][0] > 0.6, fC = sample(P.f.map(T), 4), fd1 = finger ? path(tubePts(fC, () => P.fw * S)) : "";
   if (finger) under += `<path d="${fd1}" ${line}/>`;
-  under += `<path d="${stub}" fill="${sk.f}"/><path id="${id}" d="${md}" fill="${tone}"/>` + (finger ? `<path d="${fd1}" fill="${sk.f}"/>` : "") + `<clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(0.05 * S * lt)}" y="${f1(-0.09 * S)}" fill="${sk.f}"/></g>`;
+  under += `<path d="${stub}" fill="${sk.f}"/><defs><path id="${id}" d="${md}"/></defs><use href="#${id}" fill="${tone}"/>` + (finger ? `<path d="${fd1}" fill="${sk.f}"/>` : "") + `<clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(0.05 * S * lt)}" y="${f1(-0.09 * S)}" fill="${sk.f}"/></g>`;
   if (S > 34) for (const l of P.n) under += taperLine(l.map(T), w * 0.62, { a: 0, b: 0.6 });
   // the thumb: ink that thins toward the root, so it grows out of the hand
   const tC = sample(P.t.map(T), 4), tw = (s) => lerp(P.tw[0], P.tw[1], s) * S, over = `<path d="${path(tubePts(tC.slice(2), (v) => { const u = lerp(2 / 12, 1, v); return tw(u) + w * clamp((u - 0.2) * 3.2) - (u < 0.2 ? 1 : 0); }))}" fill="${E.ink}"/><path d="${path(tubePts(tC, (s) => tw(s) * (s < 0.1 ? 0.7 : 1), { root: true }))}" fill="${sk.f}"/>` +
@@ -118,20 +127,25 @@ export function arm(o) {
     const p = C[Math.max(0, i - 1)], q = C[Math.min(N - 1, i + 1)], t = Math.atan2(q[1] - p[1], q[0] - p[0]), h = H(i / (N - 1)), x1 = C[i][0] - p[0], y1 = C[i][1] - p[1], x2 = q[0] - C[i][0], y2 = q[1] - C[i][1], cr = x1 * y2 - y1 * x2, R = i && i < N - 1 && Math.abs(cr) > 1e-3 ? Math.hypot(x1, y1) * Math.hypot(x2, y2) * Math.hypot(q[0] - p[0], q[1] - p[1]) / (2 * Math.abs(cr)) : 1e9;
     for (const s of [0, 1]) { const sg = s ? 1 : -1, hh = Math.sign(cr) === sg ? Math.min(h, R * 0.92) : h, pt = [C[i][0] - Math.sin(t) * hh * sg, C[i][1] + Math.cos(t) * hh * sg], L = side[s], z = L[L.length - 1]; if (!z || i === N - 1 || Math.hypot(pt[0] - z[0], pt[1] - z[1]) > 0.045 * k) L.push(pt); }
   }
-  const [Lf, Rt] = side, cu = [C1[0] + f[0] * 0.022 * k, C1[1] + f[1] * 0.022 * k], e0 = Lf[Lf.length - 1], e1 = Rt[Rt.length - 1]; Lf[Lf.length - 1] = [...e0, 1]; Rt[Rt.length - 1] = [...e1, 1];
+  const q0 = cutLoop(side[0]), q1 = cutLoop(side[1]), Lf = q0.L, Rt = q1.L, corner = q0.at ?? q1.at, cu = [C1[0] + f[0] * 0.022 * k, C1[1] + f[1] * 0.022 * k], e0 = Lf[Lf.length - 1], e1 = Rt[Rt.length - 1]; Lf[Lf.length - 1] = [...e0, 1]; Rt[Rt.length - 1] = [...e1, 1];
   const u0 = [Math.cos(ua), Math.sin(ua)], root = [S[0] - u0[0] * 0.05 * k, S[1] - u0[1] * 0.05 * k], rev = Rt.slice().reverse(), body = [[...Lf[0], 1], ...Lf.slice(1), cu, ...rev.slice(0, -1), [...Rt[0], 1], root], open = [...Lf, cu, ...rev], id = DU.uid("a"), lt = o.lt ?? 1;
   const bend = Math.abs(((fa - ua) / D + 540) % 360 - 180), inn = Math.sign(Math.sin(fa - ua)) || 1, m = [-Math.cos(ua) + Math.cos(fa), -Math.sin(ua) + Math.sin(fa)], ml = Math.hypot(m[0], m[1]) || 1, nn = [m[0] / ml, m[1] / ml], mid = C[11], hE = ws[2];
-  const cl = (P, op = 1) => `<path d="${path(P)}" fill="${c.d}" opacity="${op}"/>`;
   let ins = `<use href="#${id}" x="${f1(0.05 * k * lt)}" y="${f1(-0.05 * k)}" fill="${c.f}"/>`;
   if (o.inside) ins += o.inside({ S, El, W, f, n, u0, k });
-  if (bend > 22) { const g = clamp((bend - 22) / 50) * 0.8, q = (x, y) => [mid[0] + nn[0] * x * hE + -nn[1] * y * hE, mid[1] + nn[1] * x * hE + nn[0] * y * hE]; ins += cl([q(1.3, 0), q(0.5, 0.32 * g), q(-0.45, 0.12), q(0.4, -0.25 * g)], 0.75); }
   if (o.patch) { const q = (x, y) => [mid[0] - nn[0] * (0.42 - x) * hE - nn[1] * y * hE * 1.0, mid[1] - nn[1] * (0.42 - x) * hE + nn[0] * y * hE * 1.0], pp = [[...q(-0.5, -0.62), 1], [...q(0.42, -0.55), 1], [...q(0.5, 0.58), 1], [...q(-0.52, 0.64), 1]]; ins += `<path d="${path(pp)}" fill="${M.patch}" stroke="${E.ink}" stroke-width="${f1(w * 0.5)}" stroke-linejoin="round"/><path d="${path(pp.map((p) => [lerp(p[0], q(0, 0)[0], 0.2), lerp(p[1], q(0, 0)[1], 0.2), 1]))}" fill="none" stroke="${M.apronPat}" stroke-width="${f1(w * 0.36)}" stroke-dasharray="${f1(w * 0.9)} ${f1(w * 0.9)}"/>`; }
-  let s = `<defs><path id="${id}" d="${path(body)}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${mixc(c.f, c.d, 0.62)}"/><g clip-path="url(#${id}c)">${ins}`;
-  if (o.light?.a) s += `<path d="${path(body)}M-9000,-9000H9000V9000H-9000Z" fill-rule="evenodd" transform="translate(${f1(-0.055 * k * (o.light.from ?? 1))} ${f1(0.02 * k)})" fill="${o.light.col}" opacity="${f1(clamp(o.light.a) * 0.85 + 0.04)}"/>`;
-  s += `</g>` + ink(path(open, false), w);
+  const art = (pts, line, nm) => { const base = `<defs><path id="${nm}" d="${path(pts)}"/></defs><clipPath id="${nm}c"><use href="#${nm}"/></clipPath><use href="#${nm}" fill="${mixc(c.f, c.d, 0.62)}"/><g clip-path="url(#${nm}c)">` + ins.replaceAll("#" + id, "#" + nm);
+    return base + (o.light?.a ? `<path d="${path(pts)}M-9000,-9000H9000V9000H-9000Z" fill-rule="evenodd" transform="translate(${f1(-0.055 * k * (o.light.from ?? 1))} ${f1(0.02 * k)})" fill="${o.light.col}" opacity="${f1(clamp(o.light.a) * 0.85 + 0.04)}"/>` : "") + `</g>` + line.map((l) => ink(path(l, false), w)).join(""); };
+  let s;
+  if (bend > 112 && !corner) {   // a tight fold: the forearm lies over the upper arm (key-I7, Kate's hand on her chest)
+    const cut = (L) => L.reduce((b, p, i) => Math.hypot(p[0] - El[0], p[1] - El[1]) < Math.hypot(L[b][0] - El[0], L[b][1] - El[1]) ? i : b, 0), iL = cut(Lf), iR = cut(Rt), outL = Math.hypot(Lf[iL][0] - El[0], Lf[iL][1] - El[1]) < Math.hypot(Rt[iR][0] - El[0], Rt[iR][1] - El[1]);
+    s = art([[...Lf[0], 1], ...Lf.slice(1, iL + 2), ...Rt.slice(0, iR + 2).reverse().slice(0, -1), [...Rt[0], 1], root], [Lf.slice(0, iL + 1), Rt.slice(0, iR + 1)], id) + art([...Lf.slice(Math.max(0, iL - 1)), cu, ...Rt.slice(Math.max(0, iR - 1)).reverse()], [[...Lf.slice(outL ? iL - 1 : iL), cu, ...Rt.slice(outL ? iR : iR - 1).reverse()]], id + "f");
+  } else s = art(body, [open], id);
   const cb = (v) => [0, 1, 2].map((i) => { const y = (i - 1) * ws[3]; return [C1[0] - f[0] * (v - (i === 1 ? 0.022 : 0)) * k + n[0] * y, C1[1] - f[1] * (v - (i === 1 ? 0.022 : 0)) * k + n[1] * y]; });
   s += taperLine(cb(o.cuff ?? 0.075), w * 0.62, { a: 0, b: 0, col: mixc(c.d, E.ink, 0.6) });
-  if (bend > 30) { const i0 = [mid[0] + nn[0] * hE * 0.95, mid[1] + nn[1] * hE * 0.95]; s += taperLine([i0, [mid[0] + nn[0] * hE * 0.45 - nn[1] * hE * 0.1, mid[1] + nn[1] * hE * 0.45 + nn[0] * hE * 0.1], [mid[0] - nn[0] * hE * 0.05 - nn[1] * hE * 0.42 * inn, mid[1] - nn[1] * hE * 0.05 + nn[0] * hE * 0.42 * inn]], w * 0.72, { a: 0, b: 0.7 }); }
+  if (bend > 26 && (corner || bend <= 112)) {   // two cloth folds that start at the inner corner
+    const i0 = corner ?? [mid[0] + nn[0] * hE * 0.96, mid[1] + nn[1] * hE * 0.96], g = clamp((bend - 26) / 40), q = (x, y) => [i0[0] - nn[0] * x * hE - nn[1] * y * hE * inn, i0[1] - nn[1] * x * hE + nn[0] * y * hE * inn];
+    s += taperLine([q(-0.04, 0), q(0.3 * g, -0.12), q(0.72 * g, -0.42)], w * 0.72, { a: 0, b: 0.7 }) + taperLine([q(0.18, 0.12), q(0.42 * g, 0.3), q(0.62 * g, 0.62)], w * 0.6, { col: mixc(c.d, E.ink, 0.35), a: 0.3, b: 0.7 });
+  }
   if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * (size === "child" ? 0.66 : size === "small" ? 0.56 : 0.76), headW: 0.7 * k, handLen: SIZE[size] * k, sleeveW: 2 * ws[0], cuff: W, glove: W, side: o.side ?? true, holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
   return { svg: s, wrist: W, elbow: El, dir: fa / D, udir: ua / D };
 }
