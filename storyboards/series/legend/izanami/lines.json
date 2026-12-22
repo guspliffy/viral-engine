@@ -64,7 +64,7 @@
   [
    "L08",
    "I",
-   "Is that my comb? No light! If you see me, I can't come home!",
+   "Was that my comb? No light! If you see me, I can't come home!",
    "calling out, frightened, full clear voice"
   ],
   [
@@ -322,13 +322,13 @@
   [
    "L308",
    "I",
-   "Is that my comb? No light! If you see me, I can't come home!",
+   "Was that my comb? No light! If you see me, I can't come home!",
    "calling out, frightened, every word clear, stops after the question"
   ],
   [
    "L408",
    "I",
-   "Is that my comb? No light! If you see me, I can't come home!",
+   "Was that my comb? No light! If you see me, I can't come home!",
    "calling out, frightened, every word clear, stops after the question"
   ],
   [
@@ -436,6 +436,6 @@
   "L303": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
   "L403": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
   "L308": "Was that my comb? No light! If you see me, I can't come home!",
-  "L408": "Is that my comb? No light! If you see me, I can't come home!"
+  "L408": "Was that my comb? No light! If you see me, I can't come home!"
  }
 }
