@@ -143,3 +143,7 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
+
+## The Selkie's skin soft puppets (22 Dec 2026, `cast/`, usage in each header)
+- `sk-inga*.mjs` girl about 8, long gown, plaits (27 faces, 14 poses: in bed, pull, rim, under water, carried, from behind); `sk-mom.mjs` pale mother, long black hair wet / dry / floating, `dry` 0..1 cracks her skin; `sk-dad.mjs` red-bearded fisherman (reach, hammer, trip, asleep); `sk-hands.mjs` the shared simple mittens.
+- `selkie-*.mjs` the skin: empty hanging face, pouring hide, the worn body, the jaw that opens on Mom's face; `sk-seals.mjs` human-looking seal heads (turn, open mouth).
