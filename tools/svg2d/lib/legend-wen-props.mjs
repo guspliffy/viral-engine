@@ -103,11 +103,11 @@ export function bowl(o = {}) {
   }
   const under = contact(L, o, 7.2, Math.max(0.7, 6.4 * s)) + fill(rim, M.bowlL) + ins + inkL(mouth, W * 0.5, 2) + line(S(q.arc(8, 5.6, -Math.PI, 0), false), WL.INK, W);
   // the front: outside wall below the near lip
-  const wall = S(q.lo.concat(q.arc(8, 5.6, 0, Math.PI).slice(1, -1)), true, 0.5), lipD = S(q.arc(8, 5.6, -0.12, Math.PI + 0.12).concat(q.arc(RI, 5.6, Math.PI + 0.12, -0.12)), true, 0.5), bot = q.y(0) + 4.3 * s;
+  const wall = S(q.lo.concat(q.arc(8, 5.6, 0, Math.PI).slice(1, -1)), true, 0.5), lipD = S(q.arc(8, 5.6, -0.12, Math.PI + 0.12).concat(q.arc(RI, 5.6, Math.PI, 0)), true, 0.5), bot = q.y(0) + 4.3 * s;
   const gr = grainLines(L, (i, X) => { const h = 5 - i * 0.72, r = 7.9 - 0.55 * i; return q.y(h) + s * Math.sqrt(Math.max(0, 64 - X * X)) * lerp(1, 0.75, i / 7) + 0.12 * Math.sin(X * 0.9 + i) + (Math.abs(X) > r ? -(Math.abs(X) - r) * 0.8 : 0); }, 8, -7.9, 7.9, [[-1.7 * li, lerp(yT + 8 * s, bot, 0.52), 2.7, 1.05 * Math.max(0.15, q.C)], [4.7 * li, lerp(yT + 7 * s, bot, 0.4), 1.7, 0.7 * Math.max(0.15, q.C)]]);
   const over = q.C > 0.06 ? fill(wall, M.bowl) + clip(wall, fill(S([[-li * 9, yT - 1], [-li * 5.9, yT + 5 * s], [-li * 5.2, yT + 3.6], [-li * 2.6, bot - 1.1], [li * 2.4, bot - 0.75], [li * 5.4, bot - 1.1], [li * 6, bot + 1.5], [-li * 9, bot + 1.5]], true, 0.35), M.bowlD, 0.8)
       + fill(S([[li * 3.4, yT + 7.2 * s + 0.35], [li * 6.9, yT + 4.2 * s + 0.3], [li * 7.1, yT + 3 * s + 1.3], [li * 5.6, yT + 5 * s + 2.5], [li * 4.4, yT + 6 * s + 2.4]], true, 0.4), M.bowlL, 0.8) + line(gr, mix(M.bowlD, WL.INK, 0.45), W * 0.5, 0.95)) + inkL(S(q.lo, false), W, 5) : "";
-  const lip = fill(lipD, M.bowlL) + line(S(q.arc(RI, 5.6, 0, Math.PI), false), WL.INK, W * 0.5) + line(S(q.arc(8, 5.6, -0.2, 0.25, 4), false) + S(q.arc(8, 5.6, Math.PI - 0.25, Math.PI + 0.2, 4), false), WL.INK, W) + inkL(S(q.arc(8, 5.6, 0, Math.PI), false), W * (q.C > 0.06 ? 0.55 : 1), 6);
+  const lip = fill(lipD, M.bowlL) + line(S(q.arc(RI, 5.6, -0.3, Math.PI + 0.3, 16), false), WL.INK, W * 0.5) + line(S(q.arc(8, 5.6, -0.2, 0.25, 4), false) + S(q.arc(8, 5.6, Math.PI - 0.25, Math.PI + 0.2, 4), false), WL.INK, W) + inkL(S(q.arc(8, 5.6, 0, Math.PI), false), W * (q.C > 0.06 ? 0.55 : 1), 6);
  
   return out(under, over + lip, { rim: L.at(0, yT), water: L.at(0, yw), bean: L.at(...bn), rimL: L.at(-7.8, yT), rimR: L.at(7.8, yT), front: L.at(0, yT + 8 * s), base: L.at(0, 0) });
 }
@@ -288,7 +288,7 @@ export function steamBurst(o = {}) {
     for (let q = 0; q <= m; q++) { const v = lerp(tail, g, q / m); pts.push(at(v)); ws.push(w * (0.016 + 0.075 * Math.min(1, v / 0.55) * (1 - 0.62 * clamp((v - 0.62) / 0.38))) * (0.82 + 0.3 * Math.sin(v * 6 + i * 1.3 - t * 2)) * Math.min(1, (m - q) / 3.5 + 0.04) * (tail > 0 ? Math.min(1, q / 4 + 0.05) : 1) * (0.55 + 0.45 * fade)); }
     all.push([Math.abs(f), ribbon(pts, ws), ribbon(pts, ws.map((q, n0) => q * (1.7 + 0.8 * hash(i * 2.2)) + Math.min(1, n0 / 8) * w * 0.012))]); }
   all.sort((a, b) => b[0] - a[0]);
-  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + fill(all.map((q) => q[2].d).join(""), M.steam, 0.24) + all.map((q) => fill(q[1].d, M.steam, 0.72) + fill(q[1].inner, M.steamL, 0.72) + line(q[1].d, mix(M.steam, WL.INK, 0.42), 3.2, 0.8)).join("") + "</g>" };
+  return { svg: `<g opacity="${r1(fade * 10) / 10}">` + `<g style="mix-blend-mode:screen">${fill(all.map((q) => q[2].d).join(""), M.steam, 0.15)}</g>` + all.map((q) => fill(q[1].d, M.steam, 0.72) + fill(q[1].inner, M.steamL, 0.72) + line(q[1].d, mix(M.steam, WL.INK, 0.42), 3.2, 0.8)).join("") + "</g>" };
 }
 export function pourStream(o = {}) {
   const u = clamp(o.u ?? 0.5), t = o.t ?? u * 1.4, [x0, y0] = o.from, [x1, y1] = o.to, w = o.w ?? 26, a = Math.max(0, (u - 0.82) / 0.18) ** 1.5, b = Math.min(1, u / 0.18) ** 1.5, m = 12, pts = [], ws = []; if (b - a < 0.02) return { svg: "" };

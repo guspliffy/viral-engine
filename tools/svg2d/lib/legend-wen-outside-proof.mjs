@@ -42,7 +42,7 @@ function outside() {
   s += refImg("key-I6.jpg", 0, H, W, H) + full(W, H, z, "giantNight + grey stand-in", "moon", G) + full(2 * W, H, z, "snowField night", "moon", F) + full(3 * W, H, z, "snowField morning", "morning", F);
   return svgRoot(1200, 1066, s);
 }
-const VIEWS = { win: () => WO.lake({ box: [180, 380, 900, 1240], front: false, lights: [1, 0.4] }).svg, lake: () => WO.lake({ t: 1 }).svg, giant: () => { const g = WO.giantNight(0); return g.back + GIANT + g.mid + HAND + g.front; }, giantbare: () => WO.giantNight(0).svg, hand: () => WO.handNight().svg, field: () => { const g = WO.snowField({}); return g.back + MAN + g.front; }, aval: () => WO.snowField({}).svg + WO.avalanche({ u: 0.25 }) };
+const VIEWS = { bowl: () => WX.bowl({ x: 540, y: 700, k: 47.5, tilt: 0.3, growl: 0.45, shadow: true }).svg + WX.steamBurst({ from: [300, 1800], to: [600, 1200], w: 640, u: 0.45 }).svg, win: () => WO.lake({ box: [180, 380, 900, 1240], front: false, lights: [1, 0.4] }).svg, lake: () => WO.lake({ t: 1 }).svg, giant: () => { const g = WO.giantNight(0); return g.back + GIANT + g.mid + HAND + g.front; }, giantbare: () => WO.giantNight(0).svg, hand: () => WO.handNight().svg, field: () => { const g = WO.snowField({}); return g.back + MAN + g.front; }, aval: () => WO.snowField({}).svg + WO.avalanche({ u: 0.25 }) };
 function motion() {
   let s = ""; WL.resetIds(); const F = 10, w = 119; const strip = (Y, cw, ch, name, md, bg, fn) => { WL.mood(md); const z = w / cw; for (let i = 0; i < F; i++) s += tile(i * 120, Y, cw, ch, z, fn(i / 12, i), i ? "" : name, WL.M[bg]); };
   strip(0, 850, 640, "rings 12 fps", "candle", "table", (t) => WX.bowl({ x: 425, y: 480, k: 47.5, tilt: 0.3, growl: (t + 0.04) / 0.9, t, shadow: true }).svg);

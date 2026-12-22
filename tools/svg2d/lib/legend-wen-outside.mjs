@@ -36,9 +36,8 @@ const clipFree = (d) => d;
 export function sky(o = {}) {
   const [x0, y0, x1, y1] = o.box ?? [-40, -40, 1120, 1960], hor = o.hor ?? 800, w = x1 - x0, h = hor - y0, t = o.t ?? 0, dy = day(); let s = grad([[0, M.sky], [0.55, mix(M.sky, M.sky2, dy ? 0.35 : 0.12)], [1, M.sky2]], x0, y0, w, h + 4);
   if (!dy) for (let i = 0; i < (o.stars ?? 26); i++) { const x = x0 + w * hash(i * 3.3 + 1), y = y0 + h * 0.8 * hash(i * 7.7 + 2), q = 1.5 + 1.8 * hash(i * 2.1); s += `<circle cx="${r0(x)}" cy="${r0(y)}" r="${r1(q)}" fill="${M.moonDisc}" opacity="${r1(0.4 + 0.4 * hash(i))}"/>`; }
-  if (o.moon) s += moonDisc(...o.moon);
   const N = o.clouds ?? 9; let c = "", c2 = ""; for (let i = 0; i < N; i++) { const q = (i + 0.5) / N, x = x0 + w * ((hash(i * 5.1 + (o.seed ?? 1)) * 1.1 + t * 0.004) % 1.1), y = y0 + h * lerp(0.1, 0.94, q) + j(i, 14), W = w * (0.2 + 0.26 * hash(i * 1.9)); if (i % 3) c += cloud(x, y, W, 15 + 12 * hash(i), i); else c2 += cloud(x, y, W * 1.25, 18 + 14 * hash(i), i); }
-  return s + fill(c, M.cloud) + fill(c2, mix(M.cloud, M.sky2, 0.5));
+  return s + fill(c, M.cloud) + fill(c2, mix(M.cloud, M.sky2, 0.5)) + (o.moon ? moonDisc(...o.moon) : "");
 }
 // the far black forest: one spiky line, a hill behind
 export function forest(x0, x1, y, h, seed = 1, light = true) {
