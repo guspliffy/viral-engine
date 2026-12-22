@@ -1,0 +1,45 @@
+# whole board: SA 1-18 + SB 19-34
+# SA, shots 1-18: looked at in scene-a-1..4.jpg, shots 6 and 17-18 at 12 fps, 13 frame by frame
+intended * NO_LEGS * nobody shows a leg inside the car: dash, bench or frame edge covers them
+intended * ARM_RATIO him.L driver from the front: the forearm points at the camera (foreshortened, as key-I4)
+intended * ARM_RATIO him.R driver from the front: the forearm points at the camera (foreshortened, as key-I4)
+intended * ARM_RATIO girl.L bent arms round the doll / on the seat back, typed by their owner with one half foreshortened
+intended * ARM_RATIO girl.R bent arms round the doll / on the seat back, typed by their owner with one half foreshortened
+intended * HAND_EDGE him.R his left hand on the wheel, cut by the frame edge on purpose in the tight FRONT framings
+intended * HAND_EDGE girl.L the girl's own free hand out of the picture (11), only the reaching one is played
+intended S11 HAND_EDGE girl.R the hand is just coming in from the corner
+intended S02 HAND_POP him.L the hand draws back fast after it lets the ring go
+intended S06 HAND_POP him.L he grabs the wheel with the other hand while the near one shoots up (0.25 s, spec)
+intended S06 HAND_POP him.R he shoots his hand up to the mirror (0.25 s, spec)
+intended S13 HAND_POP him.R two fast strokes of the sleeve over the glass
+intended S13 ARM_POP him.R two fast strokes of the sleeve over the glass, elbow on one smooth arc
+intended S17 ARM_POP girl.R the arm swings up to the mirror fast, one smooth arc
+intended S17 HAND_POP girl.R the arm swings up to the mirror fast, one smooth arc
+intended S06 ARM_POP him.L the far arm comes up from behind the seat back to take the wheel; it was hidden before
+intended S06 ARM_POP him.R he shoots his hand up to the mirror (0.25 s, spec)
+intended S02 ARM_POP him.L the hand draws back fast after it lets the ring go
+intended S18 ARM_POP him.R he jerks back at the orchestra hit
+# Triage of shots 19-34 (SB, 22 Dec 2026). Looked at in the 3 fps film sheets, 12 fps strips of 22, 26, 27, 30 and stills at 300-640 px.
+intended * ARM_RATIO *  one half of the arm points at the camera, foreshortened on purpose as in the keys
+intended S22 ARM_SHORT girl.L  only her forearm comes over the bench edge, the rest is behind it
+intended S26 ARM_SHORT *  both arms push away from us in three quarter view as in key I7
+intended S20 ARM_POP *  the girl comes up behind the bench in ten frames, her arms with her
+intended S29 ARM_POP girl.R  the hand comes in from the frame edge, first frames of the shot
+intended S29 HAND_POP girl.R  the hand comes in from the frame edge, first frames of the shot
+intended S30 ARM_POP wife.L  she opens her palm with the ring, one quick arc
+intended S30 LEG_POP girl.R  running steps to her mother, two and a half a second
+intended S28 ELBOW_UP him.L  this arm goes round behind the girl, only its shoulder and hand show
+intended * HAND_EDGE him.R  his left hand stays on the wheel at the frame edge, the rim holds it
+intended S22 WRIST_BEND him.L  the palm turns up to take her hand, seen as joined hands in the strip
+intended S23 WRIST_BEND him.L  resting on the wheel, out of the framing of this shot
+intended S24 WRIST_BEND sayona.R  the pointing hand is bent up at the wrist, elegant, looked at
+intended S26 HAND_IN_FACE girl.R  first frame: she is still below the bench edge with the doll at her chest
+# after the one fix pass (looked at in 8 and 12 fps strips)
+intended S08 ARM_POP sayona.glass.R she lifts the finger fast into the glass, the quick move is the gesture
+intended S08 HAND_POP sayona.glass.R same fast lift
+intended S08 HAND_EDGE sayona.glass.R the hand comes up from under the window edge
+intended S17 HAND_IN_FACE him.R his hand on the wheel is drawn behind the girl's head, she rises in front of it
+intended S30 HAND_IN_FACE wife.L her hand comes up from behind the girl, drawn behind her
+intended S30 HAND_POP wife.L the hand with the ring comes up
+intended S30 WRIST_BEND wife.L open palm held out flat with the ring on it
+intended S30 ARM_SHORT girl.L she holds her mother round the waist, the arm goes round the body away from us
