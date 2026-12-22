@@ -87,6 +87,18 @@ await test("the id mask keeps its labels when it is shrunk (no id 2 between ids 
   assert.ok([...got].every((v) => v === 0 || v === 4), `labels after the resize: ${[...got].join(", ")}`);
 });
 
+await test("caption groups end at sentence ends and keep every word (Dark River, 22 Dec)", async () => {
+  const { capGroups } = await import("../tools/svg2d/lib/captions.mjs");
+  const lines = ["He came back for me. Who else would knock at our door this late at night?", "Four nights ago, the river broke. He was on the ice.", "Short line.", "Donaudampfschifffahrtsgesellschaftskapitaen is one very long word."];
+  for (const t of lines) {
+    const g = capGroups(t).split("|");
+    assert.equal(g.join(" "), t, "no word lost");
+    for (const x of g) assert.ok(x.length <= 40 || !x.includes(" "), `too long: ${x}`);
+    for (const x of g.slice(1)) assert.ok(!/^\S+[.!?] /.test(x), `starts with the last word of a sentence: ${x}`);
+    for (const x of g.slice(0, -1)) assert.ok(!/[.!?] [^ .,!?]+$/.test(x), `ends with the first word of a sentence: ${x}`);
+  }
+});
+
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(fails ? `${fails} case(s) failed` : "all cases pass");
 process.exit(fails ? 1 : 0);
