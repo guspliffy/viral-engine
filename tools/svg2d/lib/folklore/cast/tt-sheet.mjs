@@ -31,23 +31,26 @@ export function ropeAlong(P, r) {                      // twisted old rope throu
 }
 const rim = (P, r) => P.map((p) => eyelet(...p, r)).join("");
 export function sheet(state, st) {
-  const [x, y] = st.from, k = st.k, t = st.t ?? 0, b = (st.w ?? .3) * k, u = st.u ?? 1, len = (st.len ?? 2.2) * k, dir = st.dir ?? 1, c1 = M.sheet, c2 = mix(M.sheet, M.sheetD, .55), c3 = mix(M.sheet, M.sheetL, .22);
+  const [x, y] = st.from, k = st.k, t = st.t ?? 0, b = (st.w ?? .32) * k, u = st.u ?? 1, len = (st.len ?? 2.2) * k, dir = st.dir ?? 1, c1 = M.sheet, c2 = mix(M.sheet, M.sheetD, .55), c3 = mix(M.sheet, M.sheetL, .22);
   let svg = "", at = {}, front = "";
   if (state === "hang") {
     // one flat narrow strip out of the belt; slack: it is a little LONGER than the way to the floor, so one corner lies there, folded over; the other corner ends .4 hh above the floor
     const fl = st.floor ?? y + len, a = st.sway ?? 0, H = fl - y, edge = st.edge ?? 0, W = b * (1 - .82 * edge), cs = st.corner ?? -1;
-    const C = typeof a === "function" ? chain(t, { root: () => [x, y], aim: (s) => 90 - a(s - .133), len: [H * .5, H * .5], hz: 2.4, damp: .55, late: .05 }) : [[0, 0], [.5, 0], [1, 0]].map(([v]) => ({ x: x - Math.sin(a * D) * H * v, y: y + Math.cos(a * D) * H * v }));
+    const C = typeof a === "function" ? chain(t, { root: () => [x, y], aim: (s) => 90 - a(s - .133), len: [H * .3, H * .7], hz: 2.4, damp: .55, late: .05 }) : [0, .3, 1].map((v) => ({ x: x - Math.sin(a * D) * H * v, y: y + Math.cos(a * D) * H * v }));
     const lean = -cs * .1 * k, mid = [C[1].x + lean * .5, C[1].y], end = [C[2].x + lean, Math.min(fl, C[2].y)], q = (p, s, f = 1) => [p[0] + s * W * f, p[1]];
-    // three planes: straight fall, a hard fold at .46, then the crooked end
-    const A0 = q([x, y], -1, .84), B0 = q([x, y], 1, .84), A1 = q(mid, -1, .86), B1 = [q(mid, 1, .86)[0], mid[1] - .1 * k];
-    const lowS = cs < 0 ? [end[0] - W * .92, fl - .03 * k] : [end[0] - W * .8, fl - .42 * k], lowT = cs < 0 ? [end[0] + W * .76, fl - .42 * k] : [end[0] + W * .92, fl - .03 * k];
-    const L = [{ Q: [A0, B0, B1, A1], f: c1, v0: 0, v1: .46 }, { Q: [A1, B1, lowT, lowS], f: c2, v0: .46, v1: 1, end: true }];
+    // three planes: straight fall, a hard fold at .3, then the crooked end
+    const A0 = q([x, y], -1, .84), B0 = q([x, y], 1, .84), h = -cs, side = (p, f) => [p[0] + f * W, p[1]], lowY = fl - .02 * k, hiY = fl - .5 * k;
+    const L1 = [side(mid, cs * .8)[0] + h * .1 * k, mid[1] + .05 * k], H1 = [side(mid, h * .98)[0], mid[1] - .16 * k];           // the fold runs askew: the strip breaks, it does not fall
+    const low = [end[0] + cs * W * .98, lowY], hi = [end[0] + h * W * .92, hiY], A1 = cs < 0 ? L1 : H1, B1 = cs < 0 ? H1 : L1, lowS = cs < 0 ? low : hi, lowT = cs < 0 ? hi : low;
+    const notch = [l2(low, hi, .52), [l2(low, hi, .5)[0], l2(low, hi, .5)[1] - .17 * k], l2(low, hi, .62)], edgeQ = cs < 0 ? [A1, B1, hi, notch[2], notch[1], notch[0], low] : [A1, B1, low, ...notch, hi];
+    const L = [{ Q: [A0, B0, B1, A1], f: c1, v0: 0, v1: .3 }, { Q: [A1, B1, lowT, lowS], f: c2, v0: .3, v1: 1, edge: edgeQ }];
     if (st.behind) L[1].in = L[0].in = `<g opacity=".34" fill="${M.sheetDD}">${st.behind}</g>`;
     svg = planes(L, k, { cols: 2, rows: 4 });
-    // the corner that reaches the floor lies there, folded over: the pale back of the plastic
-    const c = cs < 0 ? lowS : lowT, d = cs; const F = [[c[0] - d * .02 * k, c[1] - .05 * k], [c[0] + d * .4 * k, c[1] + .0 * k], [c[0] + d * .25 * k, c[1] + .085 * k], [c[0] - d * .2 * k, c[1] + .06 * k]];
-    front = solid([{ d: poly(F), f: mix(M.sheet, M.sheetL, .5), in: fill(poly([F[0], l2(F[0], F[1], .5), F[3]]), M.sheetL, .5) }], { w: lw(k) * .8 }) + rim([[c[0] + d * .25 * k, c[1] + .035 * k]], k * .022);
-    svg += rim([bil(L[0].Q, .1, .5), bil(L[1].Q, .1, .35), bil(L[1].Q, .9, .4)], k * .024) + eyelet(...bil(L[1].Q, cs < 0 ? .85 : .15, .9), k * .024) + ropeAlong([bil(L[1].Q, cs < 0 ? .85 : .15, .9), [lowT[0] * (cs < 0 ? 1 : 0) + lowS[0] * (cs < 0 ? 0 : 1) - cs * .04 * k, (cs < 0 ? lowT[1] : lowS[1]) + .02 * k], [(cs < 0 ? lowT[0] : lowS[0]) + cs * .02 * k, (cs < 0 ? lowT[1] : lowS[1]) + .22 * k]], k * .016);
+    // the corner that reaches the floor lies there, folded back UNDER the strip as one flat sharp triangle: the pale back of the plastic. Never outward: that would be a foot
+    const c = low, d = h; const F = [[c[0] - d * .01 * k, c[1] - .03 * k], [c[0] + d * .3 * k, c[1] - .012 * k], [c[0] + d * .62 * k, c[1] + .055 * k], [c[0] + d * .12 * k, c[1] + .05 * k]];
+    front = solid([{ d: poly(F), f: mix(M.sheet, M.sheetL, .5), in: fill(poly([F[0], F[1], F[3]]), M.sheetL, .4) }], { w: lw(k) * .7 });
+    const re = l2(hi, L[1].Q[cs < 0 ? 1 : 0], .12), ri = [re[0] - h * .05 * k, re[1]];
+    svg += rim([bil(L[0].Q, .1, .5), bil(L[0].Q, .9, .42), bil(L[1].Q, .1, .3), bil(L[1].Q, .9, .4)], k * .024) + ropeAlong([ri, [ri[0] + h * .05 * k, ri[1] + .1 * k], [ri[0] + h * .02 * k, ri[1] + .3 * k]], k * .016) + eyelet(...ri, k * .026);
     at = { end, corner: c, A: L.map((p) => p.Q) };
   } else if (state === "flat") {
     // lies behind her on the ground, thin: from the belt over one hard fold down to the floor, then a flat rectangle in perspective. st.to = [x, y] far end middle, st.wide = half depth on the ground (px), st.wide2 at the far end

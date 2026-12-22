@@ -23,7 +23,7 @@ const relief = (x, y) => .4 * Math.sqrt(Math.max(0, 1 - (x / .45) ** 2 - ((y + .
 // the frozen grin. a -1..1 = ear to ear
 const AR = 1.38, lipX = (a) => .35 * Math.sin(a * AR) / Math.sin(AR), lipZ = (a) => .37 * (Math.cos(a * AR) - Math.cos(AR)) / (1 - Math.cos(AR));
 const upY = (a) => lerp(.225, -.02, Math.abs(a) ** 1.9) + .012 * a, loY = (a) => lerp(.385, -.003, Math.abs(a) ** 2.05) + .012 * a;
-const CRACKS = [[-.05, -.42, 100, .24, 3], [.16, -.36, 60, .2, 8], [-.27, -.3, 20, .16, 14], [-.3, .04, 40, .2, 21], [.2, .06, 20, .2, 33], [.34, -.02, 140, .14, 45], [-.1, .44, 20, .14, 52], [-.12, .08, 150, .17, 61], [.12, -.2, -50, .12, 77]].map(([x, y, a, l, s]) => crackPts(x, y, a, l, s));
+const CRACKS = [[-.06, -.46, 105, .27, 3], [.14, -.42, 62, .26, 8], [-.29, -.33, 28, .2, 14], [-.36, .0, 42, .24, 21], [.16, .05, 18, .25, 33], [.36, -.03, 130, .2, 45], [-.16, .43, -12, .24, 52], [-.09, .06, 150, .22, 61], [.06, -.24, -40, .16, 77], [.24, .33, 120, .16, 84], [-.3, .22, 70, .18, 95]].map(([x, y, a, l, s]) => crackPts(x, y, a, l, s));
 
 export function tekeHead(o) {
   const { x, y, k } = o, yaw = clamp(o.yaw ?? 0, -95, 95), ay = Math.abs(yaw), sg = yaw < 0 ? -1 : 1, pitch = o.pitch ?? 0, roll = (o.roll ?? 0) + (o.tilt ?? 0), jaw = clamp(o.jaw ?? 0), t = o.t ?? 0, talk = o.talk ?? 0, look = o.look ?? [0, 0];
@@ -39,7 +39,7 @@ export function tekeHead(o) {
   // ---- skin tones, clipped to the face
   const lit = o.light ?? -1;                        // -1: the shadow side is screen right of HER face
   const P3 = (A) => A.map(R), sh = [];
-  sh.push(fill(path(P3([[.05 * -lit, -.62, .3], [.16 * -lit, -.35, .36], [.1 * -lit, -.2, .38], [.3 * -lit, -.05, .27], [.2 * -lit, .1, .34], [.33 * -lit, .22, .2], [.12 * -lit, .5, .3], [.6 * -lit, .6, 0], [.7 * -lit, -.6, 0]])), mix(M.tskinS, M.tskinD, .35), .85));
+  sh.push(fill(path(P3([[.05 * -lit, -.62, .3], [.16 * -lit, -.35, .36], [.1 * -lit, -.2, .38], [.3 * -lit, -.05, .27], [.2 * -lit, .1, .34], [.33 * -lit, .22, .2], [.12 * -lit, .5, .3], [.6 * -lit, .6, 0], [.7 * -lit, -.6, 0]])), mix(M.tskinS, M.tskinD, .55), .9));
   sh.push(fill(path(P3([[-.45, -.6], [0, -.6, .2], [.45, -.6], [.38, -.3], [.18, -.4], [0, -.47], [-.18, -.4], [-.38, -.28]])), M.tskinS, .75));
   for (const q of [-1, 1]) {                        // sunken cheeks: a deep wedge from the ear down along the grin
     sh.push(fill(path(P3([[q * .42, -.02, .1], [q * .33, .03, .2], [q * .2, .1, .32], [q * .265, .115, .27], [q * .37, .03, .1]])), M.tskinD, .55));
@@ -72,7 +72,7 @@ export function tekeHead(o) {
   // ---- nose: a thin frozen blade
   const nf = 1 - sm((ay - 55) / 20); let ns = "";
   const nq = yaw >= 0 ? 1 : -1;
-  if (nf > 0) ns += `<g${nf < 1 ? ` opacity="${f1(nf)}"` : ""}>` + fill(path(P3([[-.045 * nq, -.12, .3], [.02 * nq, -.1, .36], [.012 * nq, .06, .45], [-.012 * nq, .13, .47], [-.06 * nq, .13, .38], [-.045 * nq, .05, .36]])), M.tskinD, .6) + fill(path(P3([[.004 * nq, -.13, .36], [.026 * nq, -.11, .36], [.034 * nq, .06, .44], [.02 * nq, .12, .47], [.0, .1, .47]])), mix(M.tskinL, M.tskin, .3)) +
+  if (nf > 0) ns += `<g${nf < 1 ? ` opacity="${f1(nf)}"` : ""}>` + fill(path(P3([[-.045 * nq, -.12, .3], [.02 * nq, -.1, .36], [.012 * nq, .06, .45], [-.012 * nq, .13, .47], [-.06 * nq, .13, .38], [-.045 * nq, .05, .36]])), M.tskinD, .6) + fill(path(P3([[.012 * nq, -.15, .34], [.02 * nq, -.05, .4], [.036 * nq, .07, .44], [.024 * nq, .128, .47], [.0, .115, .47], [.004 * nq, .0, .42]])), mix(M.tskinL, M.tskin, .3)) +
     line(P3([[.045 * nq, .06, .4], [.05 * nq, .125, .42], [.012 * nq, .15, .47]]), w * .6) + "</g>";
   ns += fill(poly(P3([[-.042, .135, .4], [-.018, .1, .43], [-.014, .14, .43]])) + poly(P3([[.042, .135, .4], [.018, .1, .43], [.014, .14, .43]])), E.ink);
   // ---- the mouth: from the middle outward until the face turns away
@@ -98,8 +98,8 @@ export function tekeHead(o) {
   ms += teeth(lo2, mix(M.tooth, M.toothD, .35)) + teeth(up2, M.tooth) + fill(ub.join(""), M.toothD, .75);
   if (jaw > .02) ms += [.16, -.3, .5].map((a, i) => line([up(a, .1), l2(up(a, .1), lo(a * .9, -.08), .5).map((v, j) => v + (j ? 0 : jit(i, .02) * k)), lo(a * .9, -.08)], w * .3, E.rimIce, { op: .55 * jaw })).join("");
   // ---- frost: cracks, crust on the brow
-  let cs = ""; CRACKS.forEach((C, i) => { const vis = C[0][0][0] * cy + .3 * sy, zf = relief(C[0][0][0], C[0][0][1]) * cy - C[0][0][0] * sy; if (zf < -.02) return; C.forEach((L, j) => { cs += line(L.map(([a, b]) => R([a, b])), w * (j ? .42 : .8), M.frost, { a: .1, b: .4, st: 1 }); }); });
-  const crackG = `<g opacity=".85">${cs}</g>`;
+  const cw = ["", "", ""]; CRACKS.forEach((C) => { const zf = relief(C[0][0][0], C[0][0][1]) * cy - C[0][0][0] * sy; if (zf < .04) return; C.forEach((L, j) => { const Z = L.map(([a, b]) => R([a, b])); if (j) cw[2] += poly(Z, false); else { cw[0] += poly(Z.slice(0, 3), false); cw[1] += poly(Z.slice(2), false); } }); });
+  const crackG = `<g fill="none" stroke="${M.frost}" stroke-linecap="round" stroke-linejoin="round" opacity=".85">` + [.42, .3, .2].map((q, i) => cw[i] ? `<path d="${cw[i]}" stroke-width="${f1(w * q)}"/>` : "").join("") + "</g>";
   const face = solid([{ d: path(out), f: mix(M.tskin, M.tskinS, .22), in: sh.join("") + crackG + es + ns + ms }], { w, rim: null });
   // ---- ice that hangs from the grin, always straight down the screen
   let ice = ""; const iy = [-.72, -.6, -.36, .3, .52, .78];
