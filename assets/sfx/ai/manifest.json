@@ -33032,6 +33032,590 @@
      "loudnessLUFS": -14.7
     }
    ]
+  },
+  {
+   "id": "tm-chew",
+   "kind": "sfx",
+   "files": [
+    "tm-chew/tm-chew-01.wav",
+    "tm-chew/tm-chew-02.wav",
+    "tm-chew/tm-chew-03.wav",
+    "tm-chew/tm-chew-04.wav",
+    "tm-chew/tm-chew-05.wav",
+    "tm-chew/tm-chew-06.wav",
+    "tm-chew/tm-chew-07.wav",
+    "tm-chew/tm-chew-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "chew",
+    "wet",
+    "mouth",
+    "eat"
+   ],
+   "durationSec": 0.454,
+   "prompt": [
+    "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+    "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music"
+   ],
+   "seed": [
+    611,
+    611,
+    612,
+    611,
+    612,
+    612,
+    612,
+    612
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-chew/tm-chew-01.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 4.552,
+     "durationSec": 0.51,
+     "clap": 0.072,
+     "snrDb": 55.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "tm-chew/tm-chew-02.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 5.225,
+     "durationSec": 0.464,
+     "clap": 0.023,
+     "snrDb": 59.3,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "tm-chew/tm-chew-03.wav",
+     "take": "p1-s612",
+     "prompt": "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music",
+     "seed": 612,
+     "startSec": 4.667,
+     "durationSec": 0.575,
+     "clap": -0.051,
+     "snrDb": 32.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "tm-chew/tm-chew-04.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 3.888,
+     "durationSec": 0.295,
+     "clap": -0.064,
+     "snrDb": 56.5,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "tm-chew/tm-chew-05.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 0.934,
+     "durationSec": 0.444,
+     "clap": -0.072,
+     "snrDb": 67.1,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "tm-chew/tm-chew-06.wav",
+     "take": "p1-s612",
+     "prompt": "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music",
+     "seed": 612,
+     "startSec": 1.96,
+     "durationSec": 0.182,
+     "clap": -0.072,
+     "snrDb": 35.8,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "tm-chew/tm-chew-07.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 5.391,
+     "durationSec": 0.515,
+     "clap": -0.08,
+     "snrDb": 59.7,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "tm-chew/tm-chew-08.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 4.109,
+     "durationSec": 0.258,
+     "clap": -0.108,
+     "snrDb": 58.2,
+     "loudnessLUFS": -24.4
+    }
+   ]
+  },
+  {
+   "id": "tm-lick",
+   "kind": "sfx",
+   "files": [
+    "tm-lick/tm-lick-01.wav",
+    "tm-lick/tm-lick-02.wav",
+    "tm-lick/tm-lick-03.wav",
+    "tm-lick/tm-lick-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lick",
+    "tongue",
+    "wet",
+    "mouth"
+   ],
+   "durationSec": 0.994,
+   "prompt": [
+    "a big wet tongue slowly licking lips once, very close, wet mouth sound, dry room, no music",
+    "one slow wet lick of the lips, close up, slurpy, no music, no speech"
+   ],
+   "seed": [
+    622,
+    621,
+    622,
+    622
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-lick/tm-lick-01.wav",
+     "take": "p1-s622",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 622,
+     "startSec": 3.509,
+     "durationSec": 0.964,
+     "clap": 0.082,
+     "snrDb": 26.8,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "tm-lick/tm-lick-02.wav",
+     "take": "p1-s621",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 621,
+     "startSec": 2.74,
+     "durationSec": 1.193,
+     "clap": 0.037,
+     "snrDb": 25.8,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "tm-lick/tm-lick-03.wav",
+     "take": "p1-s622",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 622,
+     "startSec": 2.348,
+     "durationSec": 0.998,
+     "clap": -0.031,
+     "snrDb": 28.9,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "tm-lick/tm-lick-04.wav",
+     "take": "p0-s622",
+     "prompt": "a big wet tongue slowly licking lips once, very close, wet mouth sound, dry room, no music",
+     "seed": 622,
+     "startSec": 6.248,
+     "durationSec": 0.991,
+     "clap": -0.11,
+     "snrDb": 41.2,
+     "loudnessLUFS": -33.3
+    }
+   ]
+  },
+  {
+   "id": "tm-smack",
+   "kind": "sfx",
+   "files": [
+    "tm-smack/tm-smack-01.wav",
+    "tm-smack/tm-smack-02.wav",
+    "tm-smack/tm-smack-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "lips",
+    "wet",
+    "mouth"
+   ],
+   "durationSec": 0.107,
+   "prompt": [
+    "lips smacking once, a wet mouth smack, close up, dry, no music",
+    "one wet lip smack, close microphone, no speech, no music"
+   ],
+   "seed": [
+    631,
+    632,
+    632
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-smack/tm-smack-01.wav",
+     "take": "p1-s631",
+     "prompt": "one wet lip smack, close microphone, no speech, no music",
+     "seed": 631,
+     "startSec": 1.192,
+     "durationSec": 0.146,
+     "clap": -0.048,
+     "snrDb": 67.1,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "tm-smack/tm-smack-02.wav",
+     "take": "p1-s632",
+     "prompt": "one wet lip smack, close microphone, no speech, no music",
+     "seed": 632,
+     "startSec": 6.487,
+     "durationSec": 0.107,
+     "clap": -0.138,
+     "snrDb": 41.2,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "tm-smack/tm-smack-03.wav",
+     "take": "p0-s632",
+     "prompt": "lips smacking once, a wet mouth smack, close up, dry, no music",
+     "seed": 632,
+     "startSec": 7.006,
+     "durationSec": 0.102,
+     "clap": -0.163,
+     "snrDb": 65.7,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "tm-burp",
+   "kind": "sfx",
+   "files": [
+    "tm-burp/tm-burp-01.wav",
+    "tm-burp/tm-burp-02.wav",
+    "tm-burp/tm-burp-03.wav",
+    "tm-burp/tm-burp-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "burp",
+    "belch",
+    "body",
+    "funny"
+   ],
+   "durationSec": 1.6,
+   "prompt": [
+    "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+    "a single deep belch, short, low, wet, close microphone, no music"
+   ],
+   "seed": [
+    641,
+    642,
+    641,
+    642
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-burp/tm-burp-01.wav",
+     "take": "p0-s641",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 641,
+     "startSec": 0.295,
+     "durationSec": 1.6,
+     "clap": 0.219,
+     "snrDb": 82.2,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "tm-burp/tm-burp-02.wav",
+     "take": "p0-s642",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 642,
+     "startSec": 4.957,
+     "durationSec": 1.6,
+     "clap": 0.166,
+     "snrDb": 78.5,
+     "loudnessLUFS": -15.8
+    },
+    {
+     "file": "tm-burp/tm-burp-03.wav",
+     "take": "p0-s641",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 641,
+     "startSec": 5.079,
+     "durationSec": 1.6,
+     "clap": 0.151,
+     "snrDb": 73.2,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "tm-burp/tm-burp-04.wav",
+     "take": "p0-s642",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 642,
+     "startSec": 0.166,
+     "durationSec": 1.6,
+     "clap": 0.142,
+     "snrDb": 80.6,
+     "loudnessLUFS": -13.3
+    }
+   ]
+  },
+  {
+   "id": "tm-hairwood",
+   "kind": "sfx",
+   "files": [
+    "tm-hairwood/tm-hairwood-01.wav",
+    "tm-hairwood/tm-hairwood-02.wav",
+    "tm-hairwood/tm-hairwood-03.wav",
+    "tm-hairwood/tm-hairwood-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "wood",
+    "drag",
+    "rope"
+   ],
+   "durationSec": 3.959,
+   "prompt": [
+    "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+    "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music"
+   ],
+   "seed": [
+    652,
+    651,
+    652,
+    652
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-hairwood/tm-hairwood-01.wav",
+     "take": "p0-s652",
+     "prompt": "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+     "seed": 652,
+     "startSec": 3.854,
+     "durationSec": 3.669,
+     "clap": 0.12,
+     "snrDb": 50.0,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-02.wav",
+     "take": "p1-s651",
+     "prompt": "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music",
+     "seed": 651,
+     "startSec": 1.287,
+     "durationSec": 4.602,
+     "clap": 0.094,
+     "snrDb": 68.9,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-03.wav",
+     "take": "p1-s652",
+     "prompt": "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music",
+     "seed": 652,
+     "startSec": 1.463,
+     "durationSec": 4.249,
+     "clap": 0.052,
+     "snrDb": 70.7,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-04.wav",
+     "take": "p0-s652",
+     "prompt": "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+     "seed": 652,
+     "startSec": 1.199,
+     "durationSec": 1.767,
+     "clap": -0.035,
+     "snrDb": 38.8,
+     "loudnessLUFS": -19.1
+    }
+   ]
+  },
+  {
+   "id": "tm-shamisen",
+   "kind": "sfx",
+   "files": [
+    "tm-shamisen/tm-shamisen-01.wav",
+    "tm-shamisen/tm-shamisen-02.wav",
+    "tm-shamisen/tm-shamisen-03.wav",
+    "tm-shamisen/tm-shamisen-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shamisen",
+    "pluck",
+    "string"
+   ],
+   "durationSec": 1.804,
+   "prompt": [
+    "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+    "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody"
+   ],
+   "seed": [
+    662,
+    661,
+    662,
+    661
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-shamisen/tm-shamisen-01.wav",
+     "take": "p0-s662",
+     "prompt": "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+     "seed": 662,
+     "startSec": 0.0,
+     "durationSec": 2.449,
+     "clap": 0.209,
+     "snrDb": 75.6,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-02.wav",
+     "take": "p0-s661",
+     "prompt": "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+     "seed": 661,
+     "startSec": 0.0,
+     "durationSec": 3.0,
+     "clap": 0.16,
+     "snrDb": 75.0,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-03.wav",
+     "take": "p1-s662",
+     "prompt": "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody",
+     "seed": 662,
+     "startSec": 0.022,
+     "durationSec": 1.159,
+     "clap": 0.122,
+     "snrDb": 97.0,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-04.wav",
+     "take": "p1-s661",
+     "prompt": "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody",
+     "seed": 661,
+     "startSec": 0.024,
+     "durationSec": 1.096,
+     "clap": 0.119,
+     "snrDb": 84.9,
+     "loudnessLUFS": -20.8
+    }
+   ]
+  },
+  {
+   "id": "tm-crunch",
+   "kind": "sfx",
+   "files": [
+    "tm-crunch/tm-crunch-01.wav",
+    "tm-crunch/tm-crunch-02.wav",
+    "tm-crunch/tm-crunch-03.wav",
+    "tm-crunch/tm-crunch-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crunch",
+    "wood",
+    "bite",
+    "crack"
+   ],
+   "durationSec": 0.476,
+   "prompt": [
+    "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+    "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music"
+   ],
+   "seed": [
+    672,
+    672,
+    671,
+    671
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-crunch/tm-crunch-01.wav",
+     "take": "p1-s672",
+     "prompt": "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music",
+     "seed": 672,
+     "startSec": 0.603,
+     "durationSec": 0.48,
+     "clap": 0.199,
+     "snrDb": 70.6,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "tm-crunch/tm-crunch-02.wav",
+     "take": "p0-s672",
+     "prompt": "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+     "seed": 672,
+     "startSec": 5.445,
+     "durationSec": 0.473,
+     "clap": 0.168,
+     "snrDb": 66.9,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "tm-crunch/tm-crunch-03.wav",
+     "take": "p0-s671",
+     "prompt": "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+     "seed": 671,
+     "startSec": 0.312,
+     "durationSec": 0.439,
+     "clap": 0.162,
+     "snrDb": 67.2,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "tm-crunch/tm-crunch-04.wav",
+     "take": "p1-s671",
+     "prompt": "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music",
+     "seed": 671,
+     "startSec": 0.57,
+     "durationSec": 0.672,
+     "clap": 0.139,
+     "snrDb": 69.4,
+     "loudnessLUFS": -23.8
+    }
+   ]
   }
  ]
 }
