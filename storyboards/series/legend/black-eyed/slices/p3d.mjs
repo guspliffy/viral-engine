@@ -45,7 +45,7 @@ function draw35(t, x) {
     pose.head = { ...(pose.head ?? {}), yaw: -100 * e, nod: 0 };
     pose.expr = e > 0 ? { state: "calm", look: 0.9 * e } : "calm";
     let s = { pose, Y: 180, x: 0 };
-    return reachTo(AS, s, "L", () => hhS(bd.pts.hand[bs.hand]), { t: tt, t0: T0, ramp: 0.05, step: false, lean: 0, pose: "hold", comfort: 1.2, reach: 0.99 });
+    return reachTo(AS, s, "L", () => hhS(bd.pts.hand[bs.hand]), { t: tt, t0: T0 - 2, ramp: 0.3, step: false, lean: 0, pose: "hold", comfort: 1.2, reach: 0.99 });
   };
   const sl = live(SAM, sState, { seed: 5, amount: 0.7 }), ss = sl(t);
   const sat = { x: qS.x + (ss.x ?? 0) * qS.k, y: qS.y, k: qS.k, yaw: ss.yaw ?? qS.yaw, on: "floor" };
@@ -82,6 +82,7 @@ function draw36(t, x) {
   const bl = BP.blanket("worn", K.bekBody(gD, Ag, false), t, { free: "R", fine: false });
   const dim = 0.35 + 0.65 * sm((t - 96) / 1.2) ;
   const gSvg0 = bl.back + gD.back + gD.body + bl.front + gD.front, gSvg = dim < 0.999 ? `<g style="filter:brightness(${dim.toFixed(3)})">${gSvg0}</g>` : gSvg0;
+  if (process.env.P3D_DBG) console.error("j", t.toFixed(2), "yaw", Math.round(Aj.yaw), "k", Math.round(Aj.k), "grip", grip.map(Math.round), "hL", sJ.pts.handL?.map(Math.round), "hR", sJ.pts.handR?.map(Math.round), "sL", sJ.pts.sL?.map(Math.round), "sR", sJ.pts.sR?.map(Math.round), "girlhand", gD.pts.hand.R.map(Math.round), "gk", Math.round(Ag.k));
   const hd = sJ.pts.head; x.face(hd[0], hd[1], Aj.k * 0.5); x.face(gD.pts.head[0], gD.pts.head[1], Ag.k * 0.5); x.cap(420);
   let br = "";
   if (t >= 96.4 && t < 97.8 && sJ.pts.mouth) br = BP.breath(sJ.pts.mouth, 155, Aj.k, t, { start: 96.4 * 30, owner: "june", count: 1 });
