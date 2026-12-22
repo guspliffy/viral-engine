@@ -29,7 +29,7 @@ function draw7(t, x) {
   LB.mood("lamp"); x.cap(420);
   const c = x.TIM.cues, u = t - x.t0;
   const v = view({ C: [72, 164, 110], yaw: 240, F: lerp(1550, 1700, sm((t - 15.6) / (18.3 - 15.6))), cy: 1080 });
-  const qS = K.put(v, "sam", [17, 58], 180), qJ = K.put(v, "june", [42, 60], 180), qG = K.put(v, "girl", [-70, 6], 40);
+  const qJ0 = K.put(v, "june", [42, 60], 180), qJ = { ...qJ0, x: qJ0.x + 60 }, qG = K.put(v, "girl", [-70, 6], 40);
   // the move's own clock: June's hand lies ON his mouth at cue.clap_mouth (5 f after `at`)
   const at = c.clap_mouth[0] - 5 * FR - x.t0;
   const P = pair(v, "clapMouth", t - x.t0, { at, hold: 3, talk: true, yaw: Math.abs(qJ.yaw) }, qJ, { at: { cape: { t, hold: "L" } } });
@@ -63,7 +63,7 @@ function armTo(f, S, tgt, side, touch) {
 }
 function draw8(t, x) {
   LB.mood("lamp"); x.cap(420);
-  const u = t - x.t0, w3 = x.word("L07", 3), wd = x.word("L07", 5);
+  const u = t - x.t0, w3 = x.word("L07", 3), wd = x.word("L07", 6);
   const v = view({ C: [215, 110, 124], yaw: 131, F: lerp(1500, 1640, sm(u / 2.6)) });
   const qJ = K.put(v, "june", [112, 200], 180, 0, -62);
   const dir = qJ.yaw >= 0 ? 1 : -1, far = dir > 0 ? "L" : "R";   // holdTight: near = pl.dx < 0 ? R : L, pl.dx = -.5 dir
@@ -74,13 +74,13 @@ function draw8(t, x) {
   const shk = t >= w3 + 10 * FR && t <= w3 + 26 * FR ? Math.sin(((t - w3 - 10 * FR) / (8 * FR)) * Math.PI * 2) * 20 * (1 - 0 * (t)) : 0;
   const hdJ = { };
   let rec = null;
-  const P = pair(v, "holdTight", u + 0, { yaw: Math.abs(qJ.yaw), hold: 10, heads: (tt) => ({ j: null, s: tt + x.t0 < wd ? -90 * dir : null }) }, qJ, {
+  const P = pair(v, "holdTight", u + 0, { yaw: Math.abs(qJ.yaw), hold: 10, heads: (tt) => ({ j: null, s: tt + x.t0 < wd ? -30 : null }) }, qJ, {
     at: { cape: { t, hold: "L" } },
     fix: (s) => {
-      const f = s.frames.J, fx = dir > 0 ? 1 : -1, ear = f.head(0.1 * fx, 0.0), out = [ear[0] + fx * 0.75, ear[1] - 0.55 + 0.08 * Math.abs(shk) / 20];
+      const f = s.frames.J, fx = dir > 0 ? 1 : -1, ear = f.head(-0.5, 0.0), out = [ear[0] + fx * 0.75, ear[1] - 0.55 + 0.08 * Math.abs(shk) / 20];
       const tg = [lerp(ear[0], out[0], off), lerp(ear[1], out[1], off)];
       s.J.pose = { ...s.J.pose, hands: { ...s.J.pose.hands, [far]: armTo(f, far, tg, 1, "june") } };
-      rec = { tg, ang: (dir > 0 ? 1 : -1) * (-18 * (1 - off) + shk) };
+      rec = { tg, ang: 12 * (1 - off) + shk };
     },
   });
   const hd = head(P, P.s), kJ = P.at.k, g = P.px(rec.tg);
@@ -88,7 +88,7 @@ function draw8(t, x) {
   const mJ = P.px(P.s.frames.J.mouth), br = BP.breath(mJ, 180, kJ, t, { start: 0, owner: "june" }), mS = P.px(P.s.frames.S.mouth);
   const brS = BP.breath(mS, 200, kJ * KS, t, { start: 23, owner: "sam" });
   x.face(hd.J[0], hd.J[1], kJ * 0.55); x.face(hd.S[0], hd.S[1], kJ * KS * 0.55);
-  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, chain: "on", bolt: 1 }, heads: [box(hd.J, kJ * 0.8), box(hd.S, kJ * 0.7)], afterDoor: ph, inside: [{ svg: P.svg, foot: [P.at.x, P.at.y] }], breath: br + brS });
+  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, chain: "on", bolt: 1 }, heads: [box(hd.J, kJ * 0.8), box(hd.S, kJ * 0.7)], afterDoor: ph, inside: [{ svg: P.svg, foot: [P.at.x, P.at.y] }], breath: br + brS, front: BP.handset(g[0], g[1], Math.hypot(...BP.phoneView(cam).ex), rec.ang, { cordTo: BP.phone.LAST.socket }) });
 }
 
 // ------------------------------------------------------------------ shot 9
@@ -106,7 +106,7 @@ function draw9(t, x) {
   const s0 = 21.86, ts = [21.86, 22.52, 23.35];
   const hw = (T0, to, from, d) => (t >= T0 ? lerp(from, to, sm((t - T0) / d)) : null);
   // head yaws as SCREEN yaw: door (left), window (right), then round to us (June -26, Sam +26, 3 f later)
-  const jt = (lag) => { let r = null; const d = 6 * FR; if (t >= ts[0] + lag) r = lerp(0, -90, sm((t - ts[0] - lag) / d)); if (t >= ts[1] + lag) r = lerp(-90, 90, sm((t - ts[1] - lag) / d)); return r; };
+  const jt = (lag) => { let r = null; const d = 6 * FR; if (t >= ts[0] + lag) r = lerp(180, 270, sm((t - ts[0] - lag) / d)); if (t >= ts[1] + lag) r = lerp(270, 90, sm((t - ts[1] - lag) / d)); return r; };
   const heads = (tt) => {
     const T = tt + x.t0; if (T < ts[0]) return null;
     let j = jt(0), s = jt(3 * FR);
