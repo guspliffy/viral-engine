@@ -13,7 +13,7 @@
 //   emptySack({ x, y (where it hangs over her forearms), w, t, sway -1..1 }) -> { svg, at: { left, right } }   limp, a last few grains fall out
 //   ashHeap({ x, y (ground middle), w, h 0..1 (how high it has grown), seed, t }) -> { back, front, svg, at: { top: [x, y] } }   something sinks into it: back, thing, front
 //   ashFall({ x, y0, y1, w, a 0..1 (how much), t, seed }) -> svg flakes and lumps that fall and drift
-//   smoke({ x, y, w (it rises off a line / rim this wide), h px, a 0..1 (how much), t, seed, wind px }) -> svg flat white curls with a violet underside, no blur
+//   smoke({ x, y, w (it rises off a line / rim this wide), h px, a 0..1 (how much), t, seed, wind px }) -> svg flat white billows with a violet underside, no blur
 //   oilLamp({ x, y (foot), h px (foot to glass top), t, on 0..1, halo: true (key-I1's flat disc of light, cut by hand) }) -> { svg, halo, at: { flame: [x, y], handle: [x, y] } }   lamp out = on: 0 (31 on)
 import * as MN from "./legend-mnn-look.mjs";
 import { ink, line, shape, path, poly, f1, T2, ease, ss } from "./folklore/cast/mnn-petals.mjs";
@@ -111,15 +111,16 @@ export function ashFall({ x = 540, y0 = 900, y1 = 1500, w = 300, a = 1, t = 0, s
   return loop(30, (i) => { const h = (q) => hash(seed + i * q); if (h(1.7) > a) return ""; const per = 0.55 + 0.6 * h(2.9), q = (t / per + h(3.7)) % 1, big = i % 5 === 0, r = w * (big ? 0.03 + 0.02 * h(8.1) : 0.008 + 0.012 * h(8.1)) * (1 - 0.5 * q * q), px = x + (h(4.3) - 0.5) * w * (0.85 + 0.4 * q) + Math.sin(t * 3 + i) * w * 0.03, py = lerp(y0, y1, q * q * 0.75 + q * 0.25), T = T2(px, py, q * 260 + i * 40);
     return `<path d="${path([[-r * 1.2, 0], [-r * 0.2, -r * 0.8], [r, -r * 0.3], [r * 0.7, r * 0.7], [-r * 0.5, r * 0.8]].map(T))}" fill="${[M.ash, M.ashL, M.ashD][i % 3]}"${big ? ` stroke="${E.ink}" stroke-width="3"` : ""}/>`; });
 }
-// ---------- white smoke: smooth tongues that climb off the rim, sway, swell and end in a curl; puffs tear off the tips
+// ---------- white smoke: a rolling column of soft billows; it hugs the rim, swells, leans with the wind and frays into small wisps. Each billow = shadow + light crescent, drawn top (old) to rim (young)
 export function smoke({ x = 540, y = 1000, w = 300, h = 420, a = 1, t = 0, seed = 2, wind = 40 } = {}) {
-  if (a <= 0.01) return ""; const N = 7, dk = mix(M.smoke, M.ashD, 0.42), hi = mix(M.smoke, "#ffffff", 0.6); let lo = "", up = "", s2 = "";
-  for (let i = 0; i < N; i++) { const h1 = hash(seed + i * 3.1), h2 = hash(seed + i * 5.9), H = h * (0.5 + 0.5 * h1) * lerp(0.4, 1, a) * (1 + 0.1 * Math.sin(t * 2.1 + i * 2)), x0 = x + ((i + 0.5) / N - 0.5) * w * 0.86, W0 = w * 0.105 * lerp(0.75, 1.2, h2) * lerp(0.5, 1, a), sg = i % 2 ? 1 : -1;
-    const C = Array.from({ length: 9 }, (_, j) => { const q = j / 8; return [x0 + sg * Math.sin(q * 5.2 - t * 2.4 + h2 * 6) * w * 0.13 * q ** 0.8 + wind * q * q + (q > 0.8 ? sg * (q - 0.8) * w * 0.35 : 0), y - H * Math.sin(q * 1.45) / 0.9927]; });
-    const wd = (q) => W0 * (1 + 0.42 * Math.sin(q * 9 - t * 4.2 + i * 1.7) * Math.min(1, q * 3)) * Math.min(1, 0.7 + q * 2) * (1 - q ** 2.2) ** 0.8, tube = (dx, dy, m, n0 = 0, n1 = 8) => { const L = [], R = []; for (let j = n0; j <= n1; j++) { const p = C[Math.max(0, j - 1)], q = C[Math.min(8, j + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, r = wd(j / 8) * m, nx = -(q[1] - p[1]) / l * r, ny = (q[0] - p[0]) / l * r, cx = C[j][0] + dx * W0, cy = C[j][1] + dy * W0; if (j === n1) L.push([cx, cy, 1]); else { L.push([cx + nx, cy + ny]); R.unshift([cx - nx, cy - ny]); } } return path([...L, ...R]); };
-    lo += tube(0.22, 0.12, 1.02); up += tube(-0.04, 0, 0.9); s2 += tube(-0.34, 0, 0.3, 1, 7);
-    const q = (t * 0.55 + h1) % 1, r = W0 * 0.62 * Math.sin(Math.PI * Math.min(1, q * 1.02)), px = C[8][0] + wind * 0.6 * q + sg * w * 0.08 * Math.sin(q * 4), py = C[8][1] + 0.12 * h - q * 0.3 * h, puff = (d, m) => path(Array.from({ length: 6 }, (_, z) => [px + d * r + Math.cos(-z / 6 * TAU - q * 2) * r * m * (1 + 0.16 * Math.sin(z * 2.6 + i)), py + d * r + Math.sin(-z / 6 * TAU - q * 2) * r * m * (1.15 - 0.12 * Math.cos(z * 1.7))])); if (r > 1.5) { lo += puff(0.12, 1); up += puff(-0.04, 0.86); } }
-  return `<g opacity=".9"><path d="${lo}" fill="${dk}"/><path d="${up}" fill="${M.smoke}"/><path d="${s2}" fill="${hi}"/></g>`;
+  if (a <= 0.01) return ""; const N = 44, dk = mix(M.smoke, M.ashD, 0.4), md = mix(M.smoke, M.ashD, 0.12), hi = mix(M.smoke, "#ffffff", 0.55), B = [], hh = h * lerp(0.35, 1, a);
+  for (let i = 0; i < N; i++) { const h2 = hash(seed + i * 5.9), h3 = hash(seed + i * 8.3), q = (t * 0.36 + i / N) % 1, u = ((i * 0.618034 + 0.13) % 1) * 2 - 1, sw = Math.sin(q * 6 - t * 1.6) * w * 0.12 * q;
+    const r = w * (0.105 + 0.05 * h3) * (0.75 + 0.85 * Math.sin(Math.min(1, q * 1.5) * 1.57)) * (q > 0.42 ? Math.max(0, 1 - (q - 0.42) / 0.58) ** 0.8 : 1) * lerp(0.5, 1, a); if (r < 2.5) continue;
+    B.push([x + u * w * (0.42 - 0.1 * Math.sin(q * 3.1)) * (1 - 0.55 * q * q) + sw + wind * q * q * 1.6, y - r * 0.3 - hh * (0.35 * q + 0.65 * q * q * (3 - 2 * q)), r, i, q]); }
+  B.sort((m, n) => n[4] - m[4]);
+  const blob = (px, py, r, i, n = 9) => path(Array.from({ length: n }, (_, z) => { const g = z / n * TAU + i, rr = r * (1 + 0.035 * Math.sin(z * 2.6 + i * 1.3 + t * 1.7)); return [px + Math.cos(-g) * rr, py + Math.sin(-g) * rr * 0.95]; }));
+  const under = B.map(([px, py, r, i]) => blob(px + 0.07 * r, py + 0.09 * r, r * 1.06, i, 6)).join("");
+  return `<g opacity=".94"><path d="${under}" fill="${dk}"/>` + B.map(([px, py, r, i, q]) => `<path d="${blob(px, py, r, i)}" fill="${q > 0.55 ? md : M.smoke}"/>` + (r > w * 0.05 ? `<path d="${blob(px + r * 0.12, py + r * 0.3, r * 0.68, i, 6)}" fill="${dk}" opacity=".32"/><path d="${blob(px - r * 0.18, py - r * 0.26, r * 0.62, i, 6)}" fill="${hi}" opacity=".6"/>` : "")).join("") + `</g>`;
 }
 // ---------- the oil lamp of key-I1: brass foot with flowers, glass, a living flame
 export function oilLamp({ x = 113, y = 1150, h = 250, t = 0, on = 1, halo = true } = {}) {
