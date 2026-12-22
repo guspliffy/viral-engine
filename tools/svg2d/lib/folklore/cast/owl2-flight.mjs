@@ -12,7 +12,7 @@
 //     at = { head (owlHead's points), headAt, neck, breast (the rope pulls here), spill (the bundle starts here: draw it between back and front), clawL, clawR, wingL, wingR, dy }
 //   land: see owl2-wings.mjs (the coat that falls, 11)
 //   clawEdge({ x 560, y 1080 (the edge), k 880, grip 1, pull 0..1, t, dir 1 }) -> { back (three grooves in the plaster), front (leg, claw, crumbs), at: { claw, tips, gone } }     9b: the set, back, front.  pull LINEAR over 9 f from 0.15 s: grips, slips, is torn down and out; the grooves stay
-//   strayFeathers(t, { at (start, s), n 7, box [x0, y0, x1, y1] where they are at the start, from: [x, y] + power 900 (torn off one point), size 110, fall 95 px/s, wind -1..1, seed, life }) -> svg      "" before `at`. Keep one seed per event
+//   strayFeathers(t, { at (start, s), n 7, box [x0, y0, x1, y1] where they are at the start, from: [x, y] + power 1800 (torn off one point), size 110, fall 95 px/s, wind -1..1, seed, life }) -> svg      "" before `at`. Keep one seed per event
 import * as LZ from "../../legend-lz-look.mjs";
 import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
 import { owlHead, neck } from "./owl2.mjs";
@@ -29,13 +29,13 @@ const LUNGE = [[[.2, .0], [.78, -.5], [1.24, -1.24], [1.72, -1.72], [2.5, -1.7]]
 const TORN = [[[.12, .02], [.7, -.3], [1.2, -.96], [1.6, -1.7], [2.2, -2.3]], [[.2, .48], [.9, .3], [1.56, -.34], [2.0, -1.16], [2.5, -2.02]], [[.34, 1.0], [1.12, 1.04], [2.0, .5], [2.48, -.48], [2.74, -1.6]], [[.5, 1.56], [1.34, 1.96], [2.44, 1.4], [2.96, .18], [2.96, -1.16]]];
 // a wing with a wet sheet round it: folded in, useless
 const CRUSHED = [[[.2, .0], [.7, -.42], [1.12, -.92], [1.56, -.86], [1.9, -.4]], [[.28, .5], [.8, .3], [1.24, -.1], [1.66, -.1], [1.92, .3]], [[.4, 1.1], [.94, 1.14], [1.4, .84], [1.74, .8], [1.92, 1.0]], [[.52, 1.7], [1.06, 1.96], [1.5, 1.84], [1.76, 1.72], [1.88, 1.7]]];
-const FR = [{ v: -.02, len: .24, n: 13, kind: "scale", tone: -.15, wide: 1.6 }, { v: .1, len: .26, n: 13, kind: (h) => h < .5 ? "plain" : "covert", tone: (u, v, h) => h < .4 ? .1 : -.25 }, { v: .24, len: .28, n: 14, tone: (u, v, h) => h < .4 ? .25 : -.1 }, { v: .38, len: .6, n: 17, kind: (h) => h < .09 ? "broken" : "primary", tone: (u, v, h) => h < .72 ? "gold" : -.1, wide: 1.16, jit: .13 }];
+const FR = [{ v: -.02, len: .24, n: 13, kind: "scale", tone: -.15, wide: 1.6 }, { v: .1, len: .26, n: 13, kind: (h) => h < .5 ? "plain" : "covert", tone: (u, v, h) => h < .4 ? .1 : -.25 }, { v: .24, len: .28, n: 14, tone: (u, v, h) => h < .4 ? .25 : -.1 }, { v: .38, len: .6, n: 17, kind: (h) => h < .09 ? "broken" : "primary", tone: (u, v, h) => h < .72 ? "gold" : -.1, wide: (u) => lerp(1.3, .92, u), jit: .17 }];
 // one point of a wing: beat (-1 down .. 1 up) turns it round the shoulder, the tips come later (flex, the speed of the beat -1..1)
 const flapG = (G, beat, flex) => G.map((r, a) => r.map((p) => { const v = a / (G.length - 1), d = p[0], an = -(beat * 26 * Math.min(1, d / 1.4) + flex * 16 * v * Math.min(1, d / 1.2)) * D, x = p[0] - .1, y = p[1]; return [.1 + x * Math.cos(an) - y * Math.sin(an), x * Math.sin(an) + y * Math.cos(an)]; }));
 // a steady beat: beat + flex for flight(), hz beats a second, fast down, slow up
 export const flap = (t, hz = 1, ph = 0) => { const c = ((t * hz + ph) % 1 + 1) % 1, q = c < .4 ? c / .4 * .5 : .5 + (c - .4) / .6 * .5, a = q * Math.PI * 2; return { beat: Math.cos(a), flex: Math.sin(a) * (c < .4 ? 1 : .6) }; };
 // the rope at her breast: u 0..1 over about 12 f. chest first, wings fold up over her, the head comes last
-const yank = (u) => { const f = (a, b) => { const q = clamp((u - a) / (b - a)); return q >= 1 ? 1 : 1 - Math.cos(q * Math.PI * 1.35) * (1 - q) ** 1.6 * 1; }; return { chest: u <= 0 ? 0 : f(0, .8), head: u <= .18 ? 0 : f(.18, 1), wing: Math.sin(Math.PI * clamp(u * 1.15)) ** .8, legs: Math.sin(Math.PI * clamp((u - .1) * 1.1)) }; };
+const yank = (u) => { const f = (a, b) => { const q = clamp((u - a) / (b - a)); return q >= 1 ? 1 : 1 - Math.cos(q * Math.PI * 1.35) * (1 - q) ** 1.6 * 1; }; return { chest: u <= 0 ? 0 : f(0, .8), head: u <= .18 ? 0 : f(.18, 1), wing: u < .3 ? sm(0, .3, u) : 1 - sm(.32, 1, u), legs: Math.sin(Math.PI * clamp((u - .1) * 1.1)) }; };
 
 // ragged feathers that shut round the root of her neck
 const ruff = (br, P, k) => [...Array(9).keys()].sort((a, b) => Math.abs(b - 4) - Math.abs(a - 4)).map((i) => { const q = (i - 4) / 4; return br.put(i % 3 ? "plain" : "scale", 400 + i, -.2 - .3 * (1 - Math.abs(q)), P([q * .42, -.04 + .08 * (1 - q * q)]), P([q * .4, .2 + .08 * (1 - Math.abs(q)) + .08 * hash(i)]), k * .13); }).join("");
@@ -76,7 +76,7 @@ export function flight(pose = "FLY1", st = {}, head = {}) {
     back += taperLine(Array.from({ length: 13 }, (_, i) => { const p = S(i / 12, 0), q = S(i / 12, .1), l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, h = k * (.09 - .06 * i / 12); return [p[0] + (p[0] - q[0]) / l * h, p[1] + (p[1] - q[1]) / l * h]; }), F.LW * 1.7, { col: E.moonRim, a: .15, b: .2 });
     if (sh > 0) front += wet(S, C, k, sh, t, F.LW); at[sd < 0 ? "wingL" : "wingR"] = S(1, .3);
   }
-  const body = trunk(br, P, k, t), hr = lean * 6 + (yk.chest - yk.head) * -9, H = owlHead({ x, y: hy, k, t, wind, roll: hr, ...V.head, ...head }), nt = H.at.neckTop, nk = neck({ from: P([0, .3]), to: nt, dirFrom: -90, dirTo: H.at.neckDir ?? -90, k, w0: .24, w1: .19, wring: .5 + .5 * (yk.chest - yk.head), rim: { side: -1, col: E.moonRim, a: 1 } }) + ruff(br, P, k);
+  const body = trunk(br, P, k, t), hr = lean * 6 + (yk.chest - yk.head) * -9, H = owlHead({ x, y: hy, k, t, wind, roll: hr, ...V.head, ...head }), nt = H.at.neckTop, nk = neck({ from: P([0, .3]), to: nt, dirFrom: -90, dirTo: H.at.neckDir - 180, k, w0: .24, w1: .19, wring: .5 + .5 * (yk.chest - yk.head), rim: { side: -1, col: E.moonRim, a: 1 } }) + ruff(br, P, k);
   if (low) back += body + nk + legs(); else back += legs() + body + nk;
   // FLY3: the feathers over the breast open; the bundle falls out of the dark
   const sp = P([.44, .74]); if (pose === "FLY3" && spill > 0) { const q = slit(br, sp, k * .3, k * .46, -14, sm(0, .45, spill), { len: k * .5, seed: 71, tone: () => -.1, n: 13, over: 3 }); back += q.back; at.over = q.front; }
@@ -121,7 +121,7 @@ const clawTips = (F, x, y, k, side) => F.claw({ x, y, k, side, grip: 1 }).at.tip
 
 // ---------- 6. loose feathers. They tear away (from + power) or just sink and rock
 export function strayFeathers(t, o = {}) {
-  const { n = 7, at = 0, box = [60, -100, 1020, 900], from = null, power = 900, seed = 1, size = 110, fall = 95, wind = 0, life = 99 } = o, q = t - at; if (q < 0 || q > life) return "";
+  const { n = 7, at = 0, box = [60, -100, 1020, 900], from = null, power = 1800, seed = 1, size = 110, fall = 95, wind = 0, life = 99 } = o, q = t - at; if (q < 0 || q > life) return "";
   const br = brush(o.k ?? size * 2.6, t, { barb: size > 180 }); let s = "";
   for (let i = 0; i < n; i++) {
     const h = (m) => hash(seed * 31 + i * 7.7 + m), a = -Math.PI / 2 + (h(9) - .5) * 5, dr = from ? power * (.4 + .8 * h(10)) * (1 - Math.exp(-q * 4.2)) / 4.2 : 0, x0 = from ? from[0] + (h(1) - .5) * 70 : lerp(box[0], box[2], h(1)), y0 = from ? from[1] + (h(2) - .5) * 70 : lerp(box[1], box[3], h(2));
