@@ -15,8 +15,6 @@ intended S17 WRIST_BEND brother.near fist against his chest
 intended S19 ARM_POP josie.near quick reach for the next candle
 intended S19 WRIST_BEND brother.far holds out a candle
 intended S20 WRIST_BEND josie.far grips the pot
-intended S22 WRIST_BEND dad.L the hand closes round the boy
-intended S23 WRIST_BEND dad.L the hand closes round the girl
 intended S25 HAND_EDGE dad.R the cupped hand carries her, the forearm is below the frame
 intended S26 HAND_EDGE dad.R the cupped hand carries her, the forearm is below the frame
 intended S26 WRIST_BEND dad.R the cupped hand bends up to carry her
