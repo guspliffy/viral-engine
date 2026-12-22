@@ -1,0 +1,183 @@
+{
+ "_about": "La Sayona (Venezuela), folklore recipe A, v2 22 Dec 2026. N narrator, W La Sayona, D father, G daughter (8), M mother. VoxCPM2; narrator 15 % faster. Say sah-YOH-nah, pah-PAH.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a beautiful woman of about 30, low, warm, amused, speaking clearly at normal volume, a light Venezuelan accent"
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a charming man of about 38, natural speaking voice"
+  },
+  "G": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of eight, normal speaking voice at full volume, natural pauses"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 35, higher and lighter, everyday voice"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Are you married?",
+   "playful, warm, a small smile"
+  ],
+  [
+   "L02",
+   "D",
+   "No.",
+   "light, quick, charming"
+  ],
+  [
+   "L03",
+   "N",
+   "Every lie makes La Sayona's teeth grow.",
+   "dark, clear, certain"
+  ],
+  [
+   "L04",
+   "N",
+   "His daughter saw it. He had told her to hide.",
+   "plain, uneasy"
+  ],
+  [
+   "L05",
+   "W",
+   "Any children?",
+   "sweet, curious"
+  ],
+  [
+   "L06",
+   "D",
+   "No. No children.",
+   "light, a short laugh in the voice"
+  ],
+  [
+   "L07",
+   "N",
+   "At the fifth tooth, she eats the liar.",
+   "slow, grim, clear"
+  ],
+  [
+   "L08",
+   "N",
+   "In Venezuela, she hunts cheating husbands.",
+   "dark, steady"
+  ],
+  [
+   "L09",
+   "W",
+   "Who's that?",
+   "soft, interested"
+  ],
+  [
+   "L10",
+   "D",
+   "Nobody.",
+   "flat, quick"
+  ],
+  [
+   "L11",
+   "G",
+   "Papá! Her teeth!",
+   "loud, frightened, urgent"
+  ],
+  [
+   "L12",
+   "W",
+   "You said, no children.",
+   "calm, slow, amused"
+  ],
+  [
+   "L13",
+   "D",
+   "She... she's not mine.",
+   "stammering, ashamed"
+  ],
+  [
+   "L14",
+   "G",
+   "Papá! Say something true!",
+   "shouting, urgent"
+  ],
+  [
+   "L15",
+   "D",
+   "I'm married!",
+   "shouted, desperate"
+  ],
+  [
+   "L16",
+   "D",
+   "And she's my daughter. She's mine.",
+   "out of breath, then warm and firm"
+  ],
+  [
+   "L17",
+   "W",
+   "I killed my husband over a lie.",
+   "quiet sadness, clear voice, slow"
+  ],
+  [
+   "L18",
+   "W",
+   "Now tell her where you were tonight.",
+   "friendly, dangerous"
+  ],
+  [
+   "L19",
+   "D",
+   "At work. All night. I swear.",
+   "nervous, a pause after each sentence"
+  ],
+  [
+   "L20",
+   "G",
+   "Who gave me the doll, Papá?",
+   "screaming with effort, brave"
+  ],
+  [
+   "L21",
+   "D",
+   "Another woman. I was with her. I lied to you both.",
+   "broken, honest, a pause after each sentence"
+  ],
+  [
+   "L22",
+   "N",
+   "She let him live.",
+   "quiet, relieved"
+  ],
+  [
+   "L23",
+   "G",
+   "Papá... your ring.",
+   "puzzled, worried"
+  ],
+  [
+   "L24",
+   "M",
+   "Your friend brought it back.",
+   "relieved, warm"
+  ],
+  [
+   "L25",
+   "M",
+   "So... who were you with?",
+   "friendly, a little too careful"
+  ],
+  [
+   "L26",
+   "D",
+   "Nobody.",
+   "after a breath, light, false"
+  ]
+ ]
+}
