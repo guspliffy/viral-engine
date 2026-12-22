@@ -94,7 +94,7 @@ const S = {
     await sheet("say-parents-motion", N * C, rows.length * Rr, b, 1200);
   },
   async him() {
-    const { himHead, HIM_EXPR } = HIM; let b = "", H = (o) => { const h = himHead({ t: 1.3, ...o }), [x, y] = h.at.neckTop, k = o.k; return h.back + `<path d="M${x - .15 * k},${y - .1 * k} L${x - .17 * k},${y + .3 * k} H${x + .17 * k} L${x + .15 * k},${y - .1 * k}Z" fill="${SY.M.skin}" stroke="${SY.E.ink}" stroke-width="${.02 * k}"/>` + h.front; };
+    const { himHead, himNeck, HIM_EXPR } = HIM; let b = "", H = (o) => { const h = himHead({ t: 1.3, ...o }), k = o.k, m = o.yaw < 0 ? -1 : 1; return h.back + himNeck({ k, m, w: Math.max(3.5, .02 * k), T: ([x, y, c]) => [o.x + x * k * m, o.y + y * k, ...(c ? [c] : [])] }, o, Math.abs(o.yaw) < 50) + h.front; };
     const R = (f, x, y, w, cx, cy, cw, ch) => `<svg x="${x}" y="${y}" width="${w}" height="${w * ch / cw}" viewBox="${cx} ${cy} ${cw} ${ch}"><image href="file://${REF}${f}" width="941"/></svg>`;
     b += R("crop-I1-heads.jpg", 0, 0, 330, 0, 0, 290, 480) + H({ x: 330 + 170, y: 264, k: 472, yaw: 82, expr: "charm", look: [.8, 0] });
     b += R("crop-I4-heads.jpg", 780, 0, 420, 665, 95, 270, 330) + H({ x: 1200 + 244, y: 241, k: 440, yaw: 18, roll: -9, expr: "sweat", look: [-.8, .1] });
