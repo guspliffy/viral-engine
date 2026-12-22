@@ -43,7 +43,7 @@ export function valley(view, t, o = {}) {
   const V = LAY[view]; if (!V) throw new Error(`valley: no view "${view}" (have ${Object.keys(LAY).join(", ")})`);
   const { hz, near } = V, H = near - hz, yOf = (u) => hz + 26 + (H - 26) * u ** 1.75, sc = (y) => clamp((y - hz) / H, 0.02, 1.1), born = clamp(o.born ?? 0), dA = o.dark ? clamp(o.dark.at) : 0, rA = o.roll ? clamp(o.roll.at) : 0;
   // ---- the two fronts: metric 0 (first to go) .. 1 (last)
-  const tongue = (x) => Math.sin(x * 0.011 + 1.3) * 0.5 + Math.sin(x * 0.027 + t * 0.9) * 0.3 + Math.sin(x * 0.061 - t * 1.7) * 0.2, frontY = (a, x) => { const y = hz - 30 + (H + 190) * a ** 1.35; return y + tongue(x) * (14 + 120 * sc(y)); };
+  const tongue = (x) => Math.sin(x * 0.011 + 1.3) * 0.5 + Math.sin(x * 0.027 + t * 0.9) * 0.3 + Math.sin(x * 0.061 - t * 1.7) * 0.2, frontY = (a, x) => { const y = hz - 30 + (H + 270) * a ** 1.35; return y + tongue(x) * (14 + 120 * sc(y)); };
   const HC = V.house ? [V.house[0] - 10, V.house[1] + 80] : null, norm = (x, y) => { const X = x - HC[0], Y = y - HC[1]; return Y < 0 ? Math.hypot(X, Y * 1.9) : Math.hypot(X * 0.86, Y * lerp(0.62, 1.15, rA ** 3)); }, ringR = (a) => lerp(1130, 232, a ** 0.85), ringL = (a) => ringR(a) - 340 * smooth((a - 0.5) / 0.45), ringJ = (an, r) => r * (1 + 0.1 * Math.sin(an * 5 + 1) * clamp((r - 230) / 200, 0.25, 1) + 0.05 * Math.sin(an * 11 + t * 2.1));
   // how far a light at (x, y) is past the edge, in px (positive = the dark has it)
   const past = (a, x, y) => { if (a <= 0) return -999; if (HC) return norm(x, y) - ringJ(Math.atan2(y - HC[1], x - HC[0]), ringL(a)); return frontY(a, x) - y; };
