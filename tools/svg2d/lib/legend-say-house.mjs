@@ -12,7 +12,7 @@
 //     WIFE (33, 34)     turn 0 = behind the wife: open door to the morning, frame with the girl's height marks, family photo; all people go in front of the table or behind it (cloth from y 1670, a cup right)
 //                       turn 1 = behind HIM: window, radio, chair and her place at the table at SP...WIFE.heads.her (draw her BEFORE H.table; him and the girl after)
 //     DOOR (30)         outside. people stand after H.mid; the wife on the step inside the frame. The leaf swings INTO the house, hinge right.
-//   OPTIONS   bars 0..5 lit dial bars, a float (KITCHEN, WIFE turn 1, DOOR; default 5; 34: 5 -> 0 as the song is cut)      potScale (default 1; KITCHEN grows from its foot on the table, POT from the middle)
+//   OPTIONS   bars 0..5 lit dial bars, a float (KITCHEN, WIFE turn 1, DOOR; default 5; 34: 5 -> 0 as the song is cut)      potScale (default 1; KITCHEN grows from its foot on the table, above 1.15 the spout covers her cup; POT from the middle)
 //             turn 0 | 1 (WIFE)      open 0..1.06 (DOOR, default 1: it flies open = 0 -> 1.06 -> 1 in ~9 f; light falls out with it)      rays 0..1.5 (default 1)      sunUp 0..1 (KITCHEN: the sun 10 px higher)
 //             without: [names] leaves things away: KITCHEN photo drawing chair moth cups bread steam | POT steam | WIFE photo hat gecko chair pot cups | DOOR lantern boots flowers moth petals
 //   H.at(name) -> { x, y, ... } screen px (H.points = all names of the view; an unknown name throws):
