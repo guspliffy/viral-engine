@@ -165,11 +165,11 @@ export function hairLock(o = {}) {
   const L = loc(o), { p, k } = L, w = Math.max(3, L.ink * 0.8), len = o.len ?? 0.95, sw = o.swing ?? 0, br = Math.sin(TAU * (o.t ?? 0) / 3.1) * 1.6, tk = o.thick ?? 1;
   // centre line: hangs, bends more toward the tip
   const c = []; let a = 90 + (o.lean ?? 0), q = [0, -0.02]; const n = 9; for (let i = 0; i <= n; i++) { c.push(q); a += (-(sw * 0.24) + br * 0.3 + (i > 5 ? 2.5 : -1.2)) * 1; q = [q[0] + Math.cos(a * D) * len / n, q[1] + Math.sin(a * D) * len / n]; }
-  const wd = (s) => tk * (s < 0.1 ? lerp(0.052, 0.036, s / 0.1) : s < 0.4 ? lerp(0.036, 0.085, ease((s - 0.1) / 0.3)) : lerp(0.085, 0.012, ((s - 0.4) / 0.6) ** 1.35));
+  const wd = (s) => tk * (s < 0.1 ? lerp(0.052, 0.036, s / 0.1) : s < 0.4 ? lerp(0.036, 0.085, ease((s - 0.1) / 0.3)) : lerp(0.085, 0.006, ((s - 0.4) / 0.6) ** 1.2));
   const nor = (i) => { const a0 = c[Math.max(0, i - 1)], b = c[Math.min(n, i + 1)], l = Math.hypot(b[0] - a0[0], b[1] - a0[1]); return [-(b[1] - a0[1]) / l, (b[0] - a0[0]) / l]; };
   const off = (f, i0, i1) => c.slice(i0, i1 + 1).map((z, j) => { const i = i0 + j, m = nor(i), h = wd(i / n) * f; return p([z[0] + m[0] * h, z[1] + m[1] * h]); });
   const stray = (i0, f, d) => { const b = off(f, i0, n - 1), m = nor(n), t = p([c[n][0] + m[0] * d + m[1] * Math.abs(d) * -0.4, c[n][1] + m[1] * d + m[0] * Math.abs(d) * 0.4]); return tubePts(sample([...b, t], 2), (s) => k * lerp(0.022, 0.003, s) * tk); };
-  let s = form([tubePts(c.map(p), (z) => wd(z) * k), stray(5, 0.75, 0.05), stray(5, -0.75, -0.055)], M.hair, { w, inside: taperLine(off(0.42, 2, 7), 0.026 * k * tk, { col: M.sheen, b: 0.6 }) + taperLine(off(-0.12, 3, 8), 0.014 * k * tk, { col: M.sheen, b: 0.6 }) + taperLine(off(-0.62, 2, 5), 0.014 * k * tk, { col: M.sheen, b: 0.6 }) });
+  let s = form([tubePts(c.map(p), (z) => wd(z) * k), stray(4, 0.6, 0.035)], M.hair, { w, inside: taperLine(off(0.42, 2, 7), 0.026 * k * tk, { col: M.sheen, b: 0.6 }) + taperLine(off(-0.12, 3, 8), 0.014 * k * tk, { col: M.sheen, b: 0.6 }) + taperLine(off(-0.62, 2, 5), 0.014 * k * tk, { col: M.sheen, b: 0.6 }) });
   const T = c[1], m = nor(1), tw = 0.05 * tk, at = (h, dy) => p([T[0] + m[0] * h + m[1] * dy, T[1] + m[1] * h - m[0] * dy]);
   if (o.thread !== false) { const tail = (d, dx) => sample([at(-tw, 0.0), at(-tw - 0.05 - dx, -0.05), at(-tw - 0.045 - dx * 2 + sw * 0.002, -0.05 - d)], 3);
     for (const [d, dx] of [[0.15, 0.0], [0.1, 0.03]]) s += line(path(tail(d, dx), false), E.ink, 0.034 * k) + line(path(tail(d, dx), false), M.red, 0.018 * k);
