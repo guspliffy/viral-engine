@@ -29,7 +29,7 @@ export function grey(view) {      // the plan's numbers as boxes
 export function frame(view, mood = "threat", t = 0.6, o = {}) {
   LZ.resetIds(); LZ.mood(...[].concat(mood)); const lane = LP.VIEWS[view].set === "lane", S = lane ? LN.lane(view, t, o) : YD.yard(view, t, o), on = o.ovals !== false, h = LP.VIEWS[view].heads, st = (w) => (on ? stand(view, w.filter((q) => h[q])) : "");
   const far = view === "FRONT" ? ["owl"] : ["gma", "owl"], near = view === "FRONT" ? ["gma", "luz"] : ["luz", "nico"];
-  return { set: S, svg: svgRoot(LZ.defs() + S.back + st(far) + (S.mid ?? "") + (S.corner ?? "") + st(near) + S.front + S.light + LZ.grade() + LZ.vignette() + LZ.grain(3)) };
+  return { set: S, svg: svgRoot(LZ.defs() + S.back + st(far) + (S.mid ?? "") + st(near) + S.front + S.light + LZ.grade() + LZ.vignette() + LZ.grain(3)) };
 }
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 export async function sheetOut(T, file, { cols = 4, tw = 290, lab = 20 } = {}) {
@@ -44,5 +44,9 @@ const T = (v, mood, label, o = {}, t = 0.6) => ({ label, svg: frame(v, mood, t, 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), cmd = a[0], opt = (n, d) => { const i = a.indexOf(n); return i > 0 ? a[i + 1] : d; }, OUT = opt("--out", OUT0);
   if (cmd === "grey") await sheetOut([["SHEETS", "I3"], ["FRONT", "I4"], ["WALL", "I6"], ["NEIGH", "I8"]].flatMap(([v, k]) => [{ label: v, svg: grey(v) }, KEY(k)]), OUT + "/yard-grey.jpg", { cols: 8, tw: 143 });
+  const SH = `<g fill="#6a4a3a"><path d="M150 1075V960H165V985Q265 900 365 985V960H380V1075H360L350 1040H180L170 1075Z"/><path d="M400 940Q330 860 262 800L232 790L250 778L225 762L262 768L240 742L290 768Q350 840 400 900Z"/></g>`;      // a stand-in for C's neighbourShadow
+  if (cmd === "lane") await sheetOut([T("NEIGH", "lane", "NEIGH", { shadow: SH }), KEY("I8"), T("NEIGH", "lane", "NEIGH set", { shadow: SH, ovals: false, latch: 1, crack: 1 }), T("ACROSS", "lane", "ACROSS dark", { lit: 0 }), T("ACROSS", "lane", "ACROSS lit", { lit: 1 }), T("ACROSS", "lane", "ACROSS slit .3", { lit: 0, ourSlit: 0.3 }), T("OURS", "lane", "OURS leaf 1", {}), T("OURS", "lane", "OURS leaf .25", { leaf: 0.25, ovals: false })], OUT + "/lane-views.jpg", { cols: 4, tw: 290 });
+  const MD = { SHEETS: "moon", JUMP: "threat", SOCK: "threat", LCLOSE: "warm", FAR: "cold", BREATH: "cold", WALLTOP: "cold" };
+  if (cmd === "views") await sheetOut(["JUMP", "SOCK", "ROOF", "KNOT", "CLAW", "FLY1", "FLY2", "FLY3", "CATCH", "LEFTW", "RIGHTW", "FEATH", "LCLOSE", "FAR", "BREATH", "WALLTOP"].map((v) => T(v, MD[v] ?? "threat", `${v} ${MD[v] ?? "threat"}`, { ovals: !a.includes("--set"), ...(v === "FLY2" ? { sheetTear: 0.7, gust: 0.3 } : v === "CLAW" ? { claw: 0.5 } : v === "WALLTOP" ? { window: 1 } : {}) })), OUT + "/yard-views.jpg", { cols: 8, tw: 143 });
   if (cmd === "tiles") { const q = a.slice(1).filter((z) => /^[A-Z0-9]+:/.test(z) || /^I\d$/.test(z)), tw = +opt("--w", Math.min(560, Math.floor(1190 / q.length) - 6)); await sheetOut(q.map((z) => { if (/^I\d$/.test(z)) return KEY(z); const m = z.match(/^([A-Z0-9]+):([a-z]*)(?::(\{.*\}))?(?::([\d.]+))?$/); return T(m[1], m[2] || "threat", `${m[1]} ${m[2]} ${m[4] ?? ""}`, JSON.parse(m[3] ?? "{}"), +(m[4] ?? 0.6)); }), OUT + "/yard-tiles.jpg", { cols: Math.min(q.length, Math.floor(1200 / (tw + 6))), tw }); }
 }
