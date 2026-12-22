@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import { writeFileSync, readFileSync } from "node:fs";
 import * as TM from "./legend-tm-look.mjs";
+import * as TI from "./legend-tm-iris.mjs";
 import * as OUT from "./legend-tm-outside.mjs";
 const SHEETS = "/mnt/project-files/videos/folklore-legend/two-mouths/sheets", CLIP = "/home/user/viral-engine/storyboards/series/legend/two-mouths";
 const B = (x0, y0, x1, y1, f, l = "") => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${f}" stroke="#222" stroke-width="4"/>` + (l ? T((x0 + x1) / 2, (y0 + y1) / 2, l) : "");
@@ -49,5 +50,16 @@ export async function shot(html, w, h, path) {
 const main = async () => {
   const [cmd = "grey", ...a] = process.argv.slice(2);
   if (cmd === "grey") { const w = 192, h = 341; await shot(Object.keys(GREY).map((v) => svgOf(GREY[v]() + ovals(v, 0.85) + `<path d="M0 200H1080M0 560H1080" stroke="#e02020" stroke-width="4" stroke-dasharray="20 20"/>` + T(540, 90, v, 80), w, h)).join(""), 6 * w + 30, 2 * h + 6, `${SHEETS}/o1-grey.jpg`); }
+  if (cmd === "iris") await irisSheet();
 };
+async function irisSheet() {
+  TM.resetIds(); TM.mood("moon"); let s = `<rect width="1200" height="1200" fill="#d8c8a0"/><rect width="1200" height="400" fill="${TM.M.night}"/>`; const t = 0.6, l = (x, y, a) => T(x, y, a, 20);
+  s += TI.flower({ x: 140, y: 150, k: 230, t }).svg + TI.flower({ x: 330, y: 120, k: 110, t, lod: 1, turn: 0.7 }).svg + TI.flower({ x: 330, y: 260, k: 60, t, lod: 0 }).svg + TI.plant({ x: 520, y: 395, k: 370, t, n: 7 }).svg + TI.plant({ x: 690, y: 395, k: 230, t, lod: 1, flowers: 2, fog: 0.25, seed: 4 }).svg + TI.bunch({ x: 980, y: 290, k: 370, t }).svg;
+  TM.mood("morning");
+  s += TI.bunch({ x: 170, y: 670, k: 330, t }).svg + TI.bunch({ x: 480, y: 670, k: 330, t, age: 1 }).svg + TI.sprig({ x: 740, y: 690, k: 330, ang: 12, t }).svg + TI.armful({ x: 1010, y: 720, k: 560, ang: 18, hair: 1, t }).svg;
+  [[0, 0, 0], [0.5, 0.15, 0], [1, 0.45, 0], [1, 0.8, 0.5], [1, 0.8, 1]].forEach(([a, c, f], i) => { const q = TI.single({ x: 70 + i * 110, y: 830, k: 200, age: a, curl: c, fall: f, drop: 320, t }); s += q.svg; });
+  [0.3, 0.55, 1].forEach((u, i) => { const q = TI.tear({ x: 680 + i * 190, y: 1090, k: 190, u, hand: [760 + i * 190, 1160], t }); s += q.svg + q.sprig + `<circle cx="${q.at.grip[0]}" cy="${q.at.grip[1]}" r="6" fill="red"/>`; });
+  s += l(480, 810, "old bunch (age 1)") + l(740, 810, "sprig") + l(300, 1185, "the one leaf: age 0, 0.5, 1 / fall 0.5, 1") + l(860, 1190, "tear u 0.3, 0.55, 1");
+  await shot(svgOf(s, 1200, 1200, "0 0 1200 1200"), 1200, 1200, `${SHEETS}/o1-iris.jpg`);
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
