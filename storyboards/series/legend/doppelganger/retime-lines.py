@@ -2,7 +2,7 @@
 #   python3 storyboards/series/legend/doppelganger/retime-lines.py      (after new voices; make-timing.py would re-cut the shots: don't run it any more)
 import json
 D='storyboards/series/legend/doppelganger/timing.json'; V='/mnt/project-files/videos/folklore-legend/doppelganger/vo/'
-AT={'L02':3.5,'L03':8.85,'L04':16.3,'L05':20.15,'L06':26.65,'L11':41.6,'L13':47.3,'L15':54.0,'L16':57.0,'L22':77.85,'L26':93.2}   # start on the board; the rest stay where they were
+AT={'L02':3.5,'L03':9.3,'L04':16.3,'L05':20.15,'L06':26.65,'L11':41.6,'L13':47.3,'L15':54.0,'L16':57.0,'L18':65.2,'L22':77.85,'L26':93.2}   # start on the board; the rest stay where they were
 T=json.load(open(D)); sh=T['shots']
 for k,l in T['lines'].items():
     w=json.load(open(V+k+'.words.json')); at=AT.get(k,l['at'])

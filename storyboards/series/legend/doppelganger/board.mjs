@@ -59,7 +59,8 @@ function talkAt(id, t) {
   return 0;
 }
 const talk = (id, t) => talkAt(id, t);
-const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
+const bare = (w) => String(w).toLowerCase().replace(/[.,!?…]/g, "");      // a new read may write "chair," or "chair."
+const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => bare(q[0]) === bare(n)); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- slices
 const DRAW = {}; for (const m of [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12]) for (const s of m.shots) DRAW[s.shot] = s.draw;
@@ -70,7 +71,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 800, 2: 1620, 4: (t) => (t < 10.6 ? 800 : t < 12.25 ? 330 : t < 14.05 ? 800 : 250), 13: 300, 15: 230, 26: 250, 28: 1090 };   // { shot: y } where a face sits in the default band
+const CAPY = { 1: (t) => (t < word("L01", "but") - 0.08 ? 800 : 330), 2: 1620, 4: (t) => (t < 10.6 ? 800 : t < 12.25 ? 330 : t < 14.05 ? 800 : 250), 13: (t) => (t < 45.2 ? 300 : 1560), 15: 230, 26: 250, 28: 1090 };   // { shot: y } where a face sits in the default band
 const KEY = /home|inside|face|mama|doppelg|gone|candle|knock|hear|reflection|klara|wood|truth|cup|mirror|only|footprints|place|hand|cold|moment|enough|which|too/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n, t) => { const y = CAPY[n]; return y ? { ...OPT, y: typeof y === "function" ? y(t) : y } : OPT; };

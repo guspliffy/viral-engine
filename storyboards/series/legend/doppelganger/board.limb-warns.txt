@@ -20,3 +20,7 @@ intended S22 ARM_POP mama.*   she opens the shawl with a swing, 4 px over the li
 intended S01 HAND_EDGE *   close-up of the two faces, hands cross the lower frame edge with their sleeves
 intended S02 WRIST_BEND mama.*   her hand lies flat on the child's hair, the last frames of a held stroke
 intended S02 HAND_EDGE klara.*   close-up of her face, the spoon hand crosses the lower frame edge with its sleeve
+intended S02 ARM_RATIO klara.*   her forearm lies on the table toward the viewer (22 Dec fix round, looked at in stills at 5.4, 6.0, 6.8)
+intended S19 ARM_RATIO klara.*   the held arm: forearm toward the viewer, only her sleeve is in frame
+intended S21 ARM_RATIO klara.*   her held arm hangs from the shoulder to Mama's hand, forearm toward the viewer (looked at 73.3, 75.2)
+intended S21 WRIST_BEND klara.*   her hand lies in Mama's, pulled to the side

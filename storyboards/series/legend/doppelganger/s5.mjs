@@ -23,7 +23,7 @@ const b10 = (t, x) => { const V = cam("BASKET", t, x, { z: 1.04, at: [420, 900],
 D[10] = (t, x) => t < 33.6 ? a10(t, x) : b10(t, x);
 
 // ---------------------------------------------------------------- shot 11
-D[11] = (t, x) => { const V = cam("PAPA-FACE", t, x, { z: 1.05, at: [540, 800] }), u = (q) => track(q, 0.12, [36.75, 0.86, 13, 0.06], [37.75, 0.4, 12]);
+D[11] = (t, x) => { const V = cam(punch("PAPA-FACE", 0.8, [540, 900], [540, 960]), t, x, { z: 1.05, at: [540, 800] }), u = (q) => track(q, 0.12, [36.75, 0.86, 13, 0.06], [37.75, 0.4, 12]);
   return SC.scene(V, t, { die: x.die, door: 0, wreath: false, cast: [ Pa(at("papa", 128, 292, 178), "between", { st: { u: u(t) }, head: head(t, { yaw: (q) => -40 + 62 * u(q - 0.06), expr: "doubt", look: (q) => track(q, [-0.8, 0.5], [36.62, [0.8, 0.5], 4], [37.65, [0, 0.2], 4]), talk: (q) => x.talk("L09", q) }) }) ] }); };
 
 export const shots = [{ shot: 9, draw: D[9] }, { shot: 10, draw: D[10] }, { shot: 11, draw: D[11] }];

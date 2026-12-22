@@ -76,6 +76,7 @@ export const VW = {
   WREATH: V3([72, 190, 112], -90, 5, 1300, 900, ["south"]),                       // 4b, 4d: over the wreath to the parents at the far end of the table
   CANDLES: V3([102, 22, 108], 102, 3, 1700, 900, []),                       // 9b, 16b, 19a: the wreath big in front, behind it Mama + Klara (left) and the double in the doorway (right)
   KNOCK: V3([-92, 250, 134], -47, 1, 1250, 900, []),                              // 5: along the house wall over her shoulder, through the window to the parents
+  "WIN-WHOLE": V3([-172, 143, 146], 0, 2, 1560, 900, []),                          // 1b: the whole window from the snow, the girl outside before it, the same girl inside
   "GLASS-IN": V3([10, 128, 128], 36, 2, 1150, 930, []),                           // 6b: from the window pane: Klara points at us
   "GLASS-NEAR": V3([-66, 121, 149], 0, 0, 1750, 900, []),                         // 7: through one pane, Mama's face
   "RUN-NEAR": V3([-330, 240, 92], 0, 0, 1900, 1120, []),                          // 8a: closer than YARD-RUN, her feet are under the frame
@@ -162,7 +163,7 @@ export function twins(V, t, x, o = {}) {
   return [one(at("dg", -30, 366), o.xs?.[0] ?? 290, 1), one(at("klara", 8, 324), o.xs?.[1] ?? 790, 0)];
 }
 export function letGoPair(V, t, o = {}) {
-  const m = o.at?.mama ?? "mama18", kl = o.at?.klara ?? "klara18", pm = DW.place(V, m), pk = DW.place(V, kl), P = o.p ?? [pm.x - 1.28 * pm.k, pm.y - 3.0 * pm.k];
+  const m = o.at?.mama ?? "mama18", kl = o.at?.klara ?? "klara18", pm = DW.place(V, m), pk = DW.place(V, kl), P = o.p ?? [pm.x - 1.06 * pm.k, pm.y - 2.86 * pm.k];
   return [Ma(m, "letGo", () => over({ st: { near: { grip: P }, pull: o.pull ?? 0, open: o.open ?? 0, sway: 0.4 * breath(t, 4.1) }, head: { expr: "guard" } }, o.mama)),
-    G(kl, "handUp", () => over({ flip: true, st: { near: { grip: P }, up: o.up ?? 0, lean: 0.5 * breath(t, 3.3, 2) }, head: { expr: "fear" } }, o.klara), { z: pm.z + 1 })];
+    G(kl, "handUp", (p) => over({ flip: true, st: { near: { grip: P, elbow: [p.x + 0.5 * p.k, p.y - 3.0 * p.k] }, up: o.up ?? 0, lean: 0.5 * breath(t, 3.3, 2) }, head: { expr: "fear" } }, o.klara), { z: pm.z + 1 })];
 }

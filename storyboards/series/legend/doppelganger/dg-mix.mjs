@@ -2,8 +2,8 @@
 //   node storyboards/series/legend/doppelganger/dg-mix.mjs [out/legend-doppelganger/mix.wav]   (run from the repo root)
 // Pattern = kuntilanak-mix.mjs. Library takes only (no synth). Fresh vo/*.wav are copied from the project mount on every run;
 // all voices levelled to -20 LUFS, then roles (C cold echo, B doubled, F limited). Her fist and the three last blows make NO sound.
-// SUBSTITUTIONS: bread knife = gh-knife (slice); milk pour = water-gush band-passed; ice crack = screen-crack pitched down;
-// nail = bs-latch click + put-down; shutter = door-slam lowpassed; running steps in snow = none (by design);
+// SUBSTITUTIONS: ice crack = yo-ice-creak; mirror off its nail = bs-latch click + ax-hook; shutter = shutters lowpassed; running steps in snow = none (by design);
+// NEVER here: sounds from the PotatoBrawl clips (warm-resolve "cartoon ending", kenney put-down / cloth, door-slam, screen-crack). Jonny, 22 Dec 2026: "again the old potatobrawl sounds".
 // candle ignite = bb-match tail; bell = ax-bell pitched up 1.5x (church-bell-far has no length in the catalog); no flame3 sting (bell alone, per the shape).
 import { readFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -25,15 +25,13 @@ const find = (id, k = 0) => {
 const dur = (p) => parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], { encoding: "utf8" }));
 const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBuffer: 1 << 28 });
 // ---- designed sounds (library takes only, ffmpeg once)
-const BELL = `${OUT}/bell.wav`, SNF = `${OUT}/snuff.wav`, FROST = `${OUT}/frost.wav`, ICE = `${OUT}/ice-crack.wav`, KNIFE = `${OUT}/knife.wav`, POUR = `${OUT}/pour.wav`, THUD = `${OUT}/low-hit.wav`, STING = `${OUT}/sting.wav`;
+const BELL = `${OUT}/bell.wav`, SNF = `${OUT}/snuff.wav`, FROST = `${OUT}/frost.wav`, ICE = `${OUT}/ice-crack.wav`, THUD = `${OUT}/low-hit.wav`, STING = `${OUT}/sting.wav`;
 {
-  const bell = find("ax-bell", 0), sn = find("snuff", 0), fr = find("yo-frost", 0), sc = find("screen-crack", 0), kn = find("gh-knife", 0), wg = find("water-gush", 0), tai = find("jg-taiko", 0), st = find("bb-sting", 0);
+  const bell = find("ax-bell", 0), sn = find("snuff", 0), fr = find("yo-frost", 0), sc = find("yo-ice-creak", 0), tai = find("jg-taiko", 0), st = find("bb-sting", 0);
   ff("-i", bell, "-af", "atrim=0:2.6,asetpts=PTS-STARTPTS,rubberband=pitch=1.5,lowpass=f=5000,highpass=f=300,volume=0.9,afade=t=out:st=1.9:d=0.7", "-ar", "44100", "-ac", "1", BELL);   // ONE small bell, same file on every flame death
   ff("-i", sn, "-af", "atrim=0:0.8,asetpts=PTS-STARTPTS,volume=1.0", "-ar", "44100", "-ac", "1", SNF);
   ff("-i", fr, "-af", "atrim=0:2.4,asetpts=PTS-STARTPTS,volume=0.8,afade=t=out:st=1.8:d=0.6", "-ar", "44100", "-ac", "1", FROST);
-  ff("-i", sc, "-af", "rubberband=pitch=0.6,lowpass=f=3500,volume=1.0,afade=t=out:st=0.35:d=0.2", "-ar", "44100", "-ac", "1", ICE);       // ice crack = screen-crack pitched down
-  ff("-i", kn, "-af", "atrim=0.2:1.3,asetpts=PTS-STARTPTS,lowpass=f=4000,afade=t=out:st=0.9:d=0.2", "-ar", "44100", "-ac", "1", KNIFE);   // bread knife
-  ff("-i", wg, "-af", "atrim=1:2.2,asetpts=PTS-STARTPTS,highpass=f=600,lowpass=f=2200,afade=t=in:d=0.2,afade=t=out:st=0.8:d=0.4", "-ar", "44100", "-ac", "1", POUR);   // milk pour
+  ff("-i", sc, "-af", "atrim=0:0.6,asetpts=PTS-STARTPTS,lowpass=f=4500,volume=1.0,afade=t=out:st=0.35:d=0.25", "-ar", "44100", "-ac", "1", ICE);       // ice crack = screen-crack pitched down
   ff("-i", tai, "-af", "atrim=0:1.6,asetpts=PTS-STARTPTS,lowpass=f=300,afade=t=out:st=1.0:d=0.6,volume=1.2", "-ar", "44100", "-ac", "1", THUD);
   ff("-i", st, "-af", "atrim=0:2.6,asetpts=PTS-STARTPTS,afade=t=out:st=1.8:d=0.8", "-ar", "44100", "-ac", "1", STING);
 }
@@ -50,6 +48,7 @@ for (const id of ORDER) {
   const lim = "alimiter=limit=0.89:level=disabled";
   if (who === "B") ff("-i", src, "-filter_complex", `[0:a]${lv},asplit[a][b];[b]rubberband=pitch=0.98,adelay=28,volume=-5dB[b2];[a][b2]amix=inputs=2:normalize=0,${lim}[o]`, "-map", "[o]", "-ar", "44100", "-ac", "1", out);
   else if (who === "C") ff("-i", src, "-af", `${lv},${lim}`, "-ar", "44100", "-ac", "1", out);
+  else if (who === "N") ff("-i", src, "-af", `highpass=f=75,treble=g=4:f=2600,${lv},${lim}`, "-ar", "44100", "-ac", "1", out);      // the storyteller, a little more air
   else if (who === "F") ff("-i", src, "-af", `${lv},acompressor=threshold=-18dB:ratio=3:attack=5:release=80,${lim}`, "-ar", "44100", "-ac", "1", out);
   else ff("-i", src, "-af", `${lv},${lim}`, "-ar", "44100", "-ac", "1", out);
   for (let pass = 0; pass < 4; pass++) {   // roles lower the level (echo, compressor): bring each back to the target, limited
@@ -68,31 +67,30 @@ for (const id of ORDER) add(LINE[id].file, LINE[id].at, 1.0);
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
 // M = looped score stem, ducked to 20 % under speech; one = a single sound; bed = looped sfx bed
 const M = (id, a0, b, gap = 0.7, fi = 0.3, fo = 0.4, take = 0, extra = "", skip = 0) => {
-  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.2).toFixed(3)},${gap})':eval=frame,` : `volume=${gap},`;
-  add(find(id, take), a, 1, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, b - a - fo).toFixed(2)}:d=${fo},${extra}${g}`);
+  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.13).toFixed(3)},${gap})':eval=frame,` : `volume=${gap},`;
+  add(find(id, take), a, 1, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}highpass=f=110,highpass=f=110,aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, b - a - fo).toFixed(2)}:d=${fo},${extra}${g}`);
 };
 const one = (id, t, g = 0.8, len = 3, k = 0, extra = "", fo = 0.3, skip = 0) => { add(typeof id === "string" && id.startsWith(OUT) ? id : find(id, k), t, g, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}atrim=0:${len},afade=t=out:st=${Math.max(0, len - fo).toFixed(2)}:d=${fo},${extra}`); };
-const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5) => add(id.startsWith(OUT) ? id : find(id, k), a, g, `aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${(b - a - fo).toFixed(2)}:d=${fo},${extra}`);
+const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5) => add(id.startsWith(OUT) ? id : find(id, k), a, g, `highpass=f=110,highpass=f=110,aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${(b - a - fo).toFixed(2)}:d=${fo},${extra}`);
 const cueRows = [], row = (id, times, files) => cueRows.push([id, times, files]);
 const FL = [C.flame1_dies, C.flame2_dies, C.flame3_dies, C.flame4_dies];
 // ---- SFX at the cues
-FL.forEach((t) => { one(SNF, t, 0.5, 0.8, 0, "", 0.2); one(BELL, t + 0.1, 0.55, 2.6, 0, "", 0.7); }); row("flame1-4 dies: snuff + bell (same bell.wav)", FL.join(" "), "snuff, ax-bell pitched small");
+FL.forEach((t) => { one(SNF, t, 0.5, 0.8, 0, "", 0.2); one(BELL, t + 0.1, t === FL[0] ? 0.32 : 0.55, 2.6, 0, "", 0.7); }); row("flame1-4 dies: snuff + bell (same bell.wav)", FL.join(" "), "snuff, ax-bell pitched small");
 one(STING, C.flame2_dies, 0.45, 2.6, 0, "", 0.8); row("flame2_dies sting (once)", String(C.flame2_dies), "bb-sting");
 one(FROST, C.palm_lands, 0.22, 2.4, 0, "", 0.6); row("palm_lands ice creak", String(C.palm_lands), "yo-frost (quiet)");
-one(KNIFE, 15.9, 0.1, 1.1, 0, "", 0.2); row("bread knife (shot 5)", "15.9", "gh-knife, very low"); one(POUR, 17.6, 0.07, 1.2, 0, "", 0.4); row("milk pour (shot 5)", "17.6", "water-gush bandpassed (no milk take), very low");
 row("fist x3 (NO SOUND)", C.fist.join(" "), "none");
-one("door-slam", C.shutter, 0.18, 0.9, 0, "lowpass=f=1800,", 0.4); one("door-slam", C.shutter + 5.5, 0.08, 0.9, 0, "lowpass=f=1500,", 0.4); row("shutter + again softly", `${C.shutter} ${(C.shutter + 5.5).toFixed(2)}`, "door-slam lowpassed");
+one("shutters", C.shutter, 0.2, 0.9, 0, "lowpass=f=2400,", 0.4); one("shutters", C.shutter + 5.5, 0.08, 0.9, 0, "lowpass=f=1800,", 0.4); row("shutter + again softly", `${C.shutter} ${(C.shutter + 5.5).toFixed(2)}`, "shutters lowpassed");
 one("bs-latch", C.latch, 0.45, 0.4, 0, "", 0.1); one("wood-door-creak", C.door_opens, 0.45, 3.0, 0, "", 0.6); row("latch / door_opens", `${C.latch} ${C.door_opens}`, "bs-latch, wood-door-creak");
-one("put-down", C.mirror_off, 0.35, 0.5, 0, "lowpass=f=2500,", 0.2); one("bs-latch", C.mirror_off - 0.12, 0.2, 0.4, 0, "highpass=f=1000,", 0.1); row("mirror off its nail", String(C.mirror_off), "put-down + bs-latch (nail click)");
-one("cloth", 45.1, 0.3, 1.0, 0, "", 0.4); row("cloth, she hides (shot 13)", "45.1", "cloth");
-one("cloth", 73.4, 0.3, 1.0, 0, "", 0.4); row("cloth pull (shot 21)", "73.4", "cloth");
+one("ax-hook", C.mirror_off, 0.35, 1.6, 0, "", 0.6); one("bs-latch", C.mirror_off - 0.12, 0.2, 0.4, 0, "highpass=f=1000,", 0.1); row("mirror off its nail", String(C.mirror_off), "ax-hook + bs-latch (nail click)");
+one("mp-rustle", 45.1, 0.3, 1.0, 0, "", 0.4); row("cloth, she hides (shot 13)", "45.1", "mp-rustle");
+one("vl-sheet-slide", 73.4, 0.3, 1.0, 0, "", 0.4); row("cloth pull (shot 21)", "73.4", "vl-sheet-slide");
 [C.palms_meet, C.palm_leaves, C.frost_closes].forEach((t, i) => one(FROST, t, [0.3, 0.25, 0.3][i], 2.0, 0, "", 0.6)); one(ICE, C.palms_meet + 0.1, 0.18, 0.55, 0, "", 0.2); one(ICE, C.palm_leaves + 0.05, 0.22, 0.55, 0, "", 0.2); one(ICE, C.frost_closes + 0.05, 0.15, 0.55, 0, "", 0.2);
-row("palms_meet / palm_leaves / frost_closes", [C.palms_meet, C.palm_leaves, C.frost_closes].join(" "), "yo-frost + ice-crack.wav (screen-crack pitched down)");
-one("bb-match", C.match, 0.45, 1.6, 0, "", 0.4); one("door-slam", C.door_slams, 0.6, 1.0, 0, "", 0.4); row("match / door_slams", `${C.match} ${C.door_slams}`, "bb-match, door-slam");
+row("palms_meet / palm_leaves / frost_closes", [C.palms_meet, C.palm_leaves, C.frost_closes].join(" "), "yo-frost + ice-crack.wav (yo-ice-creak)");
+one("bb-match", C.match, 0.45, 1.6, 0, "", 0.4); one("wl-slam", C.door_slams, 0.6, 1.2, 0, "", 0.5); row("match / door_slams", `${C.match} ${C.door_slams}`, "bb-match, wl-slam");
 one("bb-match", C.candle_lit, 0.2, 0.9, 0, "", 0.5, 0.5); row("candle_lit ignite", String(C.candle_lit), "bb-match tail, soft");
-one("cloth", 90.9, 0.3, 1.4, 0, "", 0.6); row("soft cloth hug (shot 27; time assumed)", "90.9", "cloth");
+one("mp-rustle", 90.9, 0.25, 1.4, 1, "", 0.6); row("soft cloth hug (shot 27; time assumed)", "90.9", "mp-rustle");
 [76.3, 76.8, 78.4, 79.3].forEach((t) => one("dr-cloth-rasp", t, 0.05, 0.4, 0, "", 0.2)); row("4 tiny cloth ticks after fingers_open", "76.3 76.8 78.4 79.3", "dr-cloth-rasp");
-one(THUD, C.hands_close, 0.7, 1.6, 0, "", 0.6); row("hands_close one low drum hit", String(C.hands_close), "jg-taiko lowpassed");
+one(THUD, C.hands_close, 0.4, 1.6, 0, "", 0.6); row("hands_close one low drum hit", String(C.hands_close), "jg-taiko lowpassed");
 row("running steps in snow", "none", "NONE (she leaves no steps)");
 row("blows x3 (NO SOUND)", C.blows.join(" "), "none");
 // wind: outside or door open only
@@ -105,7 +103,7 @@ const LS = "hs-low-strings";
 M(LS, 0, 9.5, 0.55, 0.05, 0.8, 0, "", 0); M("hg-open", 0, 7.8, 0.6, 0.05, 0.4, 0, "", 0);                  // 0.0 low string + zither
 M("hg-forest", 9.2, 15.8, 0.5, 0.6, 0.6, 0, "", 0); M(LS, 9.2, 15.8, 0.4, 0.6, 0.6, 0, "", 6);               // after the first bell
 M("cl-swell", 19.8, C.mama_at_glass, 0.55, 0.5, 0.15, 0, "", 4);                                              // string climbs to mama_at_glass
-M("warm-resolve", C.latch + 0.1, 29.0, 0.5, 0.1, 0.5, 0, "", 0); M("hk-family", 26.8, C.flame2_dies, 0.55, 0.5, 0.2, 0, "", 0);   // door: warm chord, hope
+M("wl-relief", C.latch + 0.1, 29.4, 0.55, 0.1, 0.6, 0, "", 0); M("hk-family", 26.8, C.flame2_dies, 0.55, 0.5, 0.2, 0, "", 0);   // door: warm chord, hope
 M("cl-high", 30.4, C.music_stop, 0.4, 1.5, 0.4, 0, "", 2);                                                    // 10-11 thin string, stops at music_stop
 M("cl-pulse", 43.4, 46.87, 0.55, 0.15, 0.1, 0, "", 0); M("hk-signs", 43.4, 46.87, 0.6, 0.1, 0.1, 0, "", 0);    // 13 pulse + zither runs
 M("hk-family", 46.87, C.mirror_stops, 0.55, 0.3, 0.1, 0, "", 5); M("pp-warm", 46.87, C.mirror_stops, 0.35, 0.3, 0.1, 0, "", 0);   // 14 warm, hope
@@ -115,9 +113,9 @@ M("cg-m02-fiddle", 68.37, C.fingers_open, 0.75, 0.5, 0.15, 0, "", 0); M("cl-cell
 M("cl-high", 77.27, 80.4, 0.05, 0.1, 0.1, 0, "volume='0.02+0.5*min(1,t/2.6)':eval=frame,", 5);                  // 22 a high string grows
 M(LS, C.flame4_dies, 83.2, 0.5, 0.2, 0.5, 0, "", 14);                                                         // flame4_dies low strings, 24 ends in nothing
 M("sd-violin", 84.8, C.door_slams + 2.0, 0.45, 0.3, 0.2, 0, "tremolo=f=6:d=0.4,", 6);                         // 25 trembling strings
-M("warm-resolve", 86.73, 89.2, 0.55, 0.05, 0.5, 0, "", 0); M("hk-family", 86.9, 89.73, 0.5, 0.3, 0.3, 0, "", 8);  // 26 warm chord
-M("hg-sweet", 89.73, C.silence, 0.3, 0.6, 0.3, 0, "", 0); M("pp-warm", 89.9, C.silence, 0.25, 0.8, 0.3, 0, "", 2);   // 27 warm, very soft
-row("score", "0 string+zither; 9.2 forest; 19.8 climb; 25.8 warm chord; 30.4 thin string -> stops 41.5; 43.4 pulse+zither; 46.9 warm -> out 50.05; 56.4 low string; 62.7 held violin; 68.4 fiddle+cello -> stops 75.9; 77.3 high grows; 80.4 low strings; 84.8 trembling; 86.7 warm; 89.7 hg-sweet -> out 93.05", "hs-low-strings, hg-open, hg-forest, cl-swell, warm-resolve, hk-family, cl-high, cl-pulse, hk-signs, pp-warm, sd-violin, cg-m02-fiddle, cl-cello, hg-sweet");
+M("bb-resolve", 86.73, 91.2, 0.6, 0.05, 1.2, 0, "", 0);  // 26 warm chord
+M("kr-m11", 89.73, C.silence, 0.45, 0.4, 0.3, 0, "", 0);   // 27 warm, very soft
+row("score", "0 string+zither; 9.2 forest; 19.8 climb; 25.8 warm chord; 30.4 thin string -> stops 41.5; 43.4 pulse+zither; 46.9 warm -> out 50.05; 56.4 low string; 62.7 held violin; 68.4 fiddle+cello -> stops 75.9; 77.3 high grows; 80.4 low strings; 84.8 trembling; 86.7 warm; 89.7 Advent zither (kr-m11) -> out 93.05", "hs-low-strings, hg-open, hg-forest, cl-swell, wl-relief, hk-family, cl-high, cl-pulse, hk-signs, pp-warm, sd-violin, cg-m02-fiddle, cl-cello, bb-resolve, kr-m11");
 const k = ins.length / 2;
 const pre = `${OUT}/premaster.wav`;
 const cut = BLACK + 0.15;

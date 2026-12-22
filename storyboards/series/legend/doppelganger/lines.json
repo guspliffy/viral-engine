@@ -1,5 +1,5 @@
 {
- "_about": "The Doppelgänger (Germany), 'not home yet', folklore recipe A, v2 21 Dec 2026 (v1 + swipe review 1). Speakers: V the girl telling the story (first person), C the girl at the door, K the girl inside, B both girls at once (one read, doubled in the mix), all one voice; M Mama, F Papa. VoxCPM2. Say DOP-pel-gheng-er. Never write 'whisper', 'quiet' or 'close' in a tone. Girl's ref changed 21 Dec: drude-kid-2-clean is itself a recorded whisper.",
+ "_about": "The Doppelgänger (Germany), 'not home yet', folklore recipe A, v2 21 Dec 2026 (v1 + swipe review 1). Speakers since Jonny's notes of 22 Dec: N the channel's storyteller (reaper-ref, third person), V her own last thoughts (L15, L26), C the girl at the door, K the girl inside, B both girls at once (one read, doubled in the mix), all one voice; M Mama, F Papa. VoxCPM2. Say DOP-pel-gheng-er. Never write 'whisper', 'quiet' or 'close' in a tone. Girl's ref changed 21 Dec: drude-kid-2-clean is itself a recorded whisper.",
  "voices": {
   "V": {
    "ref": "engine/voice/targets/zoe-girl-C.wav",
@@ -33,31 +33,35 @@
    "ref": "engine/voice/targets/dad-ref.wav",
    "style": "a father of about 38, serious",
    "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  },
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious"
   }
  },
  "lines": [
   [
    "L01",
-   "V",
-   "I'm not home yet. But I'm already inside.",
+   "N",
+   "Klara isn't home yet. But she's already inside.",
    "serious, clear, a stop between the sentences"
   ],
   [
    "L02",
-   "V",
-   "She has my face. My chair. My mama.",
+   "N",
+   "Someone has her face. Her chair. Her mama.",
    "uneasy, each one said on its own"
   ],
   [
    "L03",
-   "V",
+   "N",
    "A Doppelgänger. When you meet yours, one of you is gone before the last candle goes out.",
    "serious, like a rule learned by heart"
   ],
   [
    "L04",
-   "V",
-   "I knock. They can't hear me.",
+   "N",
+   "She knocks. They can't hear her.",
    "puzzled"
   ],
   [
@@ -110,14 +114,14 @@
   ],
   [
    "L13",
-   "V",
-   "Good. Now they'll see.",
+   "N",
+   "A mirror can't be fooled.",
    "relieved, sure"
   ],
   [
    "L14",
-   "V",
-   "Only one of us is in it.",
+   "N",
+   "Only one of them is in it.",
    "slow, confused"
   ],
   [
@@ -128,8 +132,8 @@
   ],
   [
    "L16",
-   "V",
-   "There are no footprints behind me.",
+   "N",
+   "There are no footprints behind her.",
    "slow, stunned"
   ],
   [
@@ -140,8 +144,8 @@
   ],
   [
    "L18",
-   "V",
-   "One candle left. And I'm the one who'll be gone.",
+   "N",
+   "One candle left. And she's the one who'll be gone.",
    "thinking it through, growing afraid"
   ],
   [
@@ -164,7 +168,7 @@
   ],
   [
    "L22",
-   "V",
+   "N",
    "A moment is enough.",
    "calm, certain"
   ],
@@ -196,5 +200,5 @@
  "say": {
   "L03": "A Doppelgänger. When you meet yours, one of you is gone, before the last candle goes out."
  },
- "_takes": "Final girl takes: branch voices/doppelganger-girl-c; L01 L04 L11 L22 L26 from voices/doppelganger-girl-c2, read under the ids L301 L104 L111 L122 L326 (the seed comes from the id). Don't re-read them under the plain ids."
+ "_takes": "Final girl takes: branch voices/doppelganger-girl-c; L01 L04 L11 L22 L26 from voices/doppelganger-girl-c2, read under the ids L301 L104 L111 L122 L326 (the seed comes from the id). Don't re-read them under the plain ids. 22 Dec, Jonny: 'there is no voice of the narrator'. N takes: branch voices/doppelganger-narrator, ids L4xx (take 1) and L5xx (take 2)."
 }

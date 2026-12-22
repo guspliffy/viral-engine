@@ -146,6 +146,26 @@ export function behindGlass(view, m, o = {}) {
 
 // ---- the split pane
 const wrapV = (v) => Math.abs(v.C[0]) < 1 && Math.abs(Math.abs(v.yaw) - 90) < 3;
+// what makes the edge-on pane a WINDOW (Jonny, 22 Dec 2026: "is there supposed to be a mirror?"): the open shutter outside, the curtain inside, and the sill the glass stands on, snow on its outer half, wood on its inner half. Behind both girls. pane: { house: false } leaves it out.
+const pg = (L) => "M" + L.map((q) => pr(q[0], q[1])).join("L") + "Z";
+function windowEnd(c, x, li) {
+  const W = DW.PLAN.WINDOW, P = (a, b, h) => { const p = c.project([a, b, h]); return [p.x, p.y]; }, ln = `stroke="${M.ink}" stroke-width="4" stroke-linejoin="round"`, sq = (L, f) => `<path d="${pg(L)}" fill="${f}" ${ln}/>`, near = Math.min(W.y1, c.C ? c.C[1] - 30 : W.y1); let s = "";
+  // the shutter: hinged at the far post, swung half open
+  const S = (u, v) => P(-3 - 30 * u, W.y0 - 30 * u, lerp(W.h0 - 1, W.h1 + 1, v)), teal = M.shutter ?? "#2f7f78", tealS = M.shutterS ?? mix(teal, M.ink, 0.35), qd = (a, b, d, e) => [S(a, d), S(b, d), S(b, e), S(a, e)];
+  s += sq(qd(0, 1, 0, 1), teal) + [0.25, 0.5, 0.75].map((u) => `<path d="M${pr(...S(u, 0.02))}L${pr(...S(u, 0.98))}" stroke="${tealS}" stroke-width="3"/>`).join("") + sq(qd(-0.02, 1.02, 0.1, 0.18), tealS) + sq(qd(-0.02, 1.02, 0.82, 0.9), tealS);
+  const ht = [[0, -0.09], [0.2, 0.02], [0.24, 0.07], [0.13, 0.1], [0, 0.065], [-0.13, 0.1], [-0.24, 0.07], [-0.2, 0.02]].map(([a, b]) => S(0.5 + a, 0.6 + b)); s += `<path d="${LD.smoothPath(ht, true, 0.8)}" fill="${mix(M.ink, M.snowD, 0.25)}" ${ln}/>`;
+  // the sill
+  const k = (d) => [P(d, W.y0, W.h0), P(d, near, W.h0)], [i0, i1] = k(12), [o0, o1] = k(-11), [m0, m1] = k(0), th = (q, h) => [q[0], q[1] + h];
+  s += sq([m0, i0, i1, m1], mix(M.frame, "#f3b56a", 0.12 + 0.2 * li)) + sq([i0, i1, th(i1, 90), th(i0, 34)], M.frameS);
+  s += `<path d="M${pr(...m0)}L${pr(o0[0] + 14, o0[1])}Q${pr(o0[0] - 12, o0[1] + 8)} ${pr(lerp(o0[0], o1[0], 0.2) - 6, lerp(o0[1], o1[1], 0.2))}T${pr(lerp(o0[0], o1[0], 0.5) + 8, lerp(o0[1], o1[1], 0.5))}T${pr(...o1)}L${pr(...m1)}Z" fill="${M.snow}" ${ln}/><path d="M${pr(lerp(m0[0], o0[0], 0.35), m0[1] + 6)}L${pr(lerp(m1[0], o1[0], 0.35), m1[1])}L${pr(...m1)}L${pr(...m0)}Z" fill="${M.snowS ?? M.snowD}" opacity=".55"/>`;
+  // the curtain, tied back to the far post
+  const C = (u, v) => P(2 + 15 * u, W.y0 + 6, lerp(W.h1, W.h0 + 8, v)), cu = [C(0, -0.02), C(1.05, -0.02), C(0.98, 0.25), C(0.72, 0.5), C(0.34, 0.66), C(0.46, 0.82), C(0.5, 0.99), C(0, 1)], cl = mix("#f0e2c4", M.frame, 0.18), cS = mix(cl, M.ink, 0.22);
+  s += `<path d="${LD.smoothPath(cu, true, 0.45)}" fill="${cl}" ${ln}/>` + [[0.25, 0.1], [0.5, 0.18], [0.78, 0.26]].map(([a, b]) => `<path d="M${pr(...C(a, 0))}Q${pr(...C(a, 0.42))} ${pr(...C(b, 0.65))}" fill="none" stroke="${cS}" stroke-width="4" stroke-linecap="round"/>`).join("") + `<path d="M${pr(...C(0, 0.64))}L${pr(...C(0.4, 0.63))}L${pr(...C(0.42, 0.685))}L${pr(...C(0, 0.695))}Z" fill="${M.red ?? "#b23a34"}" ${ln}/>`;
+  return s;
+}
+// the cross bar of the window, half way up, running toward us
+function crossBar(c, x, li) { const W = DW.PLAN.WINDOW, z = (W.h0 + W.h1) / 2, near = W.y1, P = (a, b, h) => { const p = c.project([a, b, h]); return [p.x, p.y]; }, q = (a, b, f) => `<path d="${pg([P(a, W.y0, z), P(b, W.y0, z), P(b, near, z), P(a, near, z)])}" fill="${f}" stroke="${M.ink}" stroke-width="4" stroke-linejoin="round"/>`, e = [P(-1.7, near, z), P(1.7, near, z), P(1.7, near, z - 3.4), P(-1.7, near, z - 3.4)];
+  return q(-1.7, 0, mix(M.frameS, M.snowD, 0.35)) + q(0, 1.7, mix(M.frame, "#f3b56a", 0.1 + 0.2 * li)) + `<path d="${pg(e)}" fill="${M.frameS}" stroke="${M.ink}" stroke-width="4" stroke-linejoin="round"/>`; }
 export function dgPane(view, t = 0, o = {}) {
   const v = vw(view), c = DW.camera(v), Wn = DW.PLAN.WINDOW, g = o.frost ?? 1;
   if (!wrapV(v)) { const P = c.poly([[0, Wn.y0, Wn.h1], [0, Wn.y1, Wn.h1], [0, Wn.y1, Wn.h0], [0, Wn.y0, Wn.h0]]); return P.length < 3 ? "" : FR.frostCorners(P, g, { reach: 0.3, lay: 0, n: 3, ...(o.corner ?? {}) }); }
@@ -154,6 +174,7 @@ export function dgPane(view, t = 0, o = {}) {
     const e = (sd, k) => LD.smoothPath([[x, -10], [x + sd * hb * k, -10], [x + sd * hb * k * 0.96, yb * 0.33], [x + sd * hb * k * 1.03, yb * 0.7], [x + sd * hb * k, yb], [x, yb]], true, 0.12), cold = mix(M.frameS, M.snowD, 0.45), warm = mix(M.frameS, M.frame, 0.35 + 0.65 * li);
     out += `<path d="${e(-1, 1.15)}" fill="${cold}"/><path d="${e(1, 1)}" fill="${warm}"/><path d="M${pr(x + hb * 0.62, 0)}Q${pr(x + hb * 0.55, yb * 0.5)} ${pr(x + hb * 0.66, yb)}" fill="none" stroke="${M.frameL}" stroke-width="2" opacity=".6"/><path d="M${pr(x - hb * 0.7, 0)}Q${pr(x - hb * 0.62, yb * 0.5)} ${pr(x - hb * 0.72, yb)}" fill="none" stroke="${M.snowD}" stroke-width="3"/><path d="M${pr(x - hb * 1.15, -10)}L${pr(x - hb * 1.15, yb)}H${f1(x + hb)}V-10" fill="none" stroke="${M.ink}" stroke-width="4" stroke-linejoin="round"/>`;
   }
+  if (parts !== "glass" && o.house !== false) out = windowEnd(c, x, li) + out + crossBar(c, x, li);
   if (parts === "bar") return out;
   out += FR.frostEdge(x, -30, Math.min(H + 30, yn + 30), { grow: g, h: o.h ?? 170, left: 1, right: 0.42, warm: 0.3 * li + 0.08, clear: o.clear, melt: o.melt && { side: "right", ...o.melt }, seed: o.seed ?? 4, lay: 0 });
   // the glass itself: a bright line that is never quite even; its room edge takes the candle light, one glint drifts along it
