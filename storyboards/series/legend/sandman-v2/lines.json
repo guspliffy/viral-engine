@@ -1,0 +1,77 @@
+{
+ "_about": "The Sandman, new version (Germany; Hoffmann 1816), recipe A, 22 Dec 2026. N narrator, V the mother's voice (the Sandman borrows it; L26 = the same recording as L02), M Mina 9, E Emil 5. VoxCPM2, read only after Jonny's lock. Never write quiet, close, small or whisper in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "V": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young mother, normal speaking voice at full volume, warm, loving, a sunny morning",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, brave, protective",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of about five or six, normal speaking voice at full volume, trusting, clear",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L621",
+   "M",
+   "Shut it!",
+   "a big sister giving a firm order, strong voice"
+  ],
+  [
+   "L721",
+   "M",
+   "Shut it, Emil!",
+   "a big sister giving a firm order, strong voice"
+  ],
+  [
+   "L821",
+   "M",
+   "Shut it!",
+   "shouting an order, clear, normal speaking voice"
+  ],
+  [
+   "L921",
+   "M",
+   "Quick! Shut it!",
+   "a big sister giving a firm order"
+  ],
+  [
+   "L625",
+   "N",
+   "He swung the sack over his shoulder and went to the window. Then it got quiet.",
+   "telling a story aloud, full deep chest voice, firm"
+  ],
+  [
+   "L725",
+   "N",
+   "The hammers stopped, and the doors fell shut. Then it got quiet.",
+   "telling a story aloud, full deep chest voice, firm"
+  ],
+  [
+   "L825",
+   "N",
+   "The wind howled and the old house shook. Then it got quiet.",
+   "a storyteller at a fire, full voice, steady"
+  ],
+  [
+   "L925",
+   "N",
+   "Then it got quiet.",
+   "a storyteller at a fire, loud, full deep voice"
+  ]
+ ]
+}
