@@ -8899,6 +8899,250 @@
     "crash"
    ]
   },
+  "ai/re-paper-slide": {
+   "family": "unsorted",
+   "says": "a sheet of thick paper sliding over a wooden floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-slide/re-paper-slide-01.wav",
+    "ai/re-paper-slide/re-paper-slide-02.wav",
+    "ai/re-paper-slide/re-paper-slide-03.wav",
+    "ai/re-paper-slide/re-paper-slide-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper"
+   ]
+  },
+  "ai/re-paper-fold": {
+   "family": "unsorted",
+   "says": "a stiff sheet of paper snapping open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-fold/re-paper-fold-01.wav",
+    "ai/re-paper-fold/re-paper-fold-02.wav",
+    "ai/re-paper-fold/re-paper-fold-03.wav",
+    "ai/re-paper-fold/re-paper-fold-04.wav",
+    "ai/re-paper-fold/re-paper-fold-05.wav",
+    "ai/re-paper-fold/re-paper-fold-06.wav",
+    "ai/re-paper-fold/re-paper-fold-07.wav",
+    "ai/re-paper-fold/re-paper-fold-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "fold"
+   ]
+  },
+  "ai/re-paper-rustle": {
+   "family": "unsorted",
+   "says": "a short dry paper rustle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-rustle/re-paper-rustle-01.wav",
+    "ai/re-paper-rustle/re-paper-rustle-02.wav",
+    "ai/re-paper-rustle/re-paper-rustle-03.wav",
+    "ai/re-paper-rustle/re-paper-rustle-04.wav",
+    "ai/re-paper-rustle/re-paper-rustle-05.wav",
+    "ai/re-paper-rustle/re-paper-rustle-06.wav",
+    "ai/re-paper-rustle/re-paper-rustle-07.wav",
+    "ai/re-paper-rustle/re-paper-rustle-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "rustle"
+   ]
+  },
+  "ai/re-paper-tear": {
+   "family": "unsorted",
+   "says": "a short rip in thick paper (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-tear/re-paper-tear-01.wav",
+    "ai/re-paper-tear/re-paper-tear-02.wav",
+    "ai/re-paper-tear/re-paper-tear-03.wav",
+    "ai/re-paper-tear/re-paper-tear-04.wav",
+    "ai/re-paper-tear/re-paper-tear-05.wav",
+    "ai/re-paper-tear/re-paper-tear-06.wav",
+    "ai/re-paper-tear/re-paper-tear-07.wav",
+    "ai/re-paper-tear/re-paper-tear-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "tear"
+   ]
+  },
+  "ai/re-paper-crumple": {
+   "family": "unsorted",
+   "says": "a sheet of paper crumpled in a fist (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-crumple/re-paper-crumple-01.wav",
+    "ai/re-paper-crumple/re-paper-crumple-02.wav",
+    "ai/re-paper-crumple/re-paper-crumple-03.wav",
+    "ai/re-paper-crumple/re-paper-crumple-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "crumple"
+   ]
+  },
+  "ai/re-paper-burn": {
+   "family": "unsorted",
+   "says": "paper and thin bamboo burning (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-burn/re-paper-burn-01.wav",
+    "ai/re-paper-burn/re-paper-burn-02.wav",
+    "ai/re-paper-burn/re-paper-burn-03.wav",
+    "ai/re-paper-burn/re-paper-burn-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "fire"
+   ]
+  },
+  "ai/re-ring-floor": {
+   "family": "unsorted",
+   "says": "a small metal ring falling and spinning on a wooden floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-ring-floor/re-ring-floor-01.wav",
+    "ai/re-ring-floor/re-ring-floor-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ring",
+    "metal",
+    "coin"
+   ]
+  },
+  "ai/re-temple-drum": {
+   "family": "unsorted",
+   "says": "one deep temple drum hit (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-temple-drum/re-temple-drum-01.wav",
+    "ai/re-temple-drum/re-temple-drum-02.wav",
+    "ai/re-temple-drum/re-temple-drum-03.wav",
+    "ai/re-temple-drum/re-temple-drum-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drum",
+    "temple",
+    "hit"
+   ]
+  },
+  "ai/re-bamboo-creak": {
+   "family": "unsorted",
+   "says": "a dry bamboo frame bending and creaking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-bamboo-creak/re-bamboo-creak-01.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-02.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-03.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-04.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-05.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-06.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-07.wav",
+    "ai/re-bamboo-creak/re-bamboo-creak-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bamboo",
+    "creak"
+   ]
+  },
+  "ai/re-bamboo-snap": {
+   "family": "unsorted",
+   "says": "a thin dry bamboo stick cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-bamboo-snap/re-bamboo-snap-01.wav",
+    "ai/re-bamboo-snap/re-bamboo-snap-02.wav",
+    "ai/re-bamboo-snap/re-bamboo-snap-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bamboo",
+    "snap",
+    "crack"
+   ]
+  },
+  "ai/re-paper-steps": {
+   "family": "unsorted",
+   "says": "a paper foot on a wooden floor (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-steps/re-paper-steps-01.wav",
+    "ai/re-paper-steps/re-paper-steps-02.wav",
+    "ai/re-paper-steps/re-paper-steps-03.wav",
+    "ai/re-paper-steps/re-paper-steps-04.wav",
+    "ai/re-paper-steps/re-paper-steps-05.wav",
+    "ai/re-paper-steps/re-paper-steps-06.wav",
+    "ai/re-paper-steps/re-paper-steps-07.wav",
+    "ai/re-paper-steps/re-paper-steps-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "step"
+   ]
+  },
+  "ai/re-paper-flutter": {
+   "family": "unsorted",
+   "says": "a huge sheet of paper unfurling with a whoosh (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-paper-flutter/re-paper-flutter-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "flutter",
+    "whoosh"
+   ]
+  },
+  "ai/re-gasp": {
+   "family": "unsorted",
+   "says": "a frightened gasp (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-gasp/re-gasp-01.wav",
+    "ai/re-gasp/re-gasp-02.wav",
+    "ai/re-gasp/re-gasp-03.wav",
+    "ai/re-gasp/re-gasp-04.wav",
+    "ai/re-gasp/re-gasp-05.wav",
+    "ai/re-gasp/re-gasp-06.wav",
+    "ai/re-gasp/re-gasp-07.wav",
+    "ai/re-gasp/re-gasp-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "gasp"
+   ]
+  },
+  "ai/re-skin-crackle": {
+   "family": "unsorted",
+   "says": "paper crackling as it spreads (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/re-skin-crackle/re-skin-crackle-01.wav",
+    "ai/re-skin-crackle/re-skin-crackle-02.wav",
+    "ai/re-skin-crackle/re-skin-crackle-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "paper",
+    "crackle"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

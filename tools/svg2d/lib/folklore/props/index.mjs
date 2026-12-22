@@ -16,6 +16,7 @@ import { JD } from "./jersey-devil.mjs";
 import { DG } from "./doppelganger.mjs";
 import { KUN } from "./kuntilanak.mjs";
 import * as JP from "../../legend-joro-props.mjs";
+import { LUSCA } from "./lusca.mjs";
 
 const pskin = (kind, what, tags, keys, anchor = "centre") => ({
   id: `pskin-${kind}`, kind, video: "painted-skin", what, tags: [...tags, "china", "qing"], keys, size: PP.SIZE[kind], look: PK, anchor,
@@ -55,6 +56,7 @@ export const PROPS = [
   pskin("stick", "a crooked walking stick with a forked knob, 128 cm; grip = hand height (48 cm below the top)", ["stick", "staff", "beggar", "walking"], []),
   ...SILBON,
   ...JD,
+  ...LUSCA,
   ...DG,
   ...KUN,
 ];

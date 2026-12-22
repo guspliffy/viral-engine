@@ -1,0 +1,19 @@
+TASK K1: design and code the Lusca once and properly: arm, hand, crowd, eye, shadow, and its moves.
+stage: design
+You are the creature's designer AND its builder. READ whole: CLIP/briefs/COMMON.md, CLIP/design/DESIGN.md sections 1, 6, 7, CLIP/STORY.md (which shot needs what); images CLIP/design/ref/lusca-sheet.jpg (HANDS + arms), lusca-sheet.try1.jpg (EYE + webs), key-I1.jpg, key-I7.jpg,
+  key-I8.jpg. By slices: LIB/folklore/cast/jersey-devil.mjs first 60 lines (usage header style, how it logs limbs), LIB/folklore/stock/life.mjs lines 1-60 (chain(), follow()), LIB/legend-joro-thread.mjs (spline helpers), docs/rules/design-guide.md A1, A11, B1.
+WHY: this is the danger of the whole film: a crowd of arms far too long, each ending in a pale, human, wrong hand. On a phone it must read in one second. Real danger, never cute, never broken-looking. The sheet's richness (rings, two sucker rows, scalloped folds, wrist fade, leftovers) is what Jonny OKed: match it.
+OWN: LIB/folklore/cast/lusca.mjs, LIB/folklore/cast/lusca-proof.mjs, CLIP/proof/lusca-*.mjs. (LU colour table: ask in your report, do not edit; you may mix() its keys.)
+BUILD (exports; sizes in k = px per hh; everything takes t and a seed; every grip returns { back, front, svg }):
+1. `arm(pts | path, o)` ribbon on a smooth spline root -> wrist (never kinked: clamp the bend radius to 1.5 x local width), `twist`, detail levels by k (full >= 60, simple 25-60, flat far arm < 25), `trace` leftovers. `hand(state, at, dir, o)` with the states of DESIGN 1, blended 0..1 between any two; `lusca(o)` =
+   arm + hand as one: { root, target, state, via?, k, t, seed } solving the arm so the PALM lands on `target` (screen px) from any side, arm alive through chain() / follow() (the wave runs root to tip, the hand arrives last and settles).
+2. `crowd(n, seed, targets, t, o)` as DESIGN says; 9-12 arms at frame 0, the nearest hand k 120-140 at the boy's fingertips, back to front; `forest` (13: 7-9 arms, palms flat up against a hull line given as pts); `walls` (22: ~20 near, 40+ far as flat silhouettes, on a ring, hands following the light) ; `rim` (16-19: 6-8 hands over a
+   gunwale line given as pts, landing one after the other: times as an array).
+3. Moves with targets as functions of time: snapAt, ropeGrip(line pts, u), edgeGrip(point, normal), feelPath(points[], t0) = fingertips WALK along any list of points (over Papa's hair, brow, nose, down the sleeve, then along the rope; 10 f a step), closeOnRope (12 f), rippedOff (the rope leaves the fingers), ankleGrip(ankle segment { a, b, r }),
+   dragOff (the arm draws back into the hole with what it holds).
+4. `eye(open, t, o)` (shot 22) at any width up to 1000 px, lids of folded ringed skin, lit from above by o.light 0..1; `holeShadow(t, o)` (shot 8, three-arm curl turning in 6 s, readable as a slow shape inside the black, clipped to an ellipse / circle you are given).
+BUDGET: frame 0's crowd <= 330 KB, one full arm at k 120 <= 45 KB (reuse, round to 0.1 px, merge paths).
+DONE WHEN: sheets luscaA.jpg (arm at k 40 / 90 / 140 / 220 + every hand state both sides), luscaB.jpg (grips on a rope, gunwale, hull, ankle at k 90, 140, 220, front and back layers visible), luscaC.jpg (frame 0's crowd, in 1080x1920 beside key-I1; the eye beside try1; the shaft walls beside key-I7), luscaD.jpg (strips at 8 fps of
+  snap, feelPath over a head and a rope, closeOnRope + rippedOff, ankleGrip). You looked at each once beside the reference and fixed what is below it. Every hand in every cell: one thumb, four fingers, none crossing, no gap at the wrist. The proof board CLIP/proof/lusca-moves.mjs (TIMELINE) through limbgate + handcheck: 0 or "intended: <why>".
+  A complete usage header: Sonnet slice builders use ONLY the header.
+OUT OF SCOPE: water, bubbles, boat, rope drawing (take a line as points; a plain stand-in in proofs), people (a stock head as a stand-in), shots, sound.

@@ -1,0 +1,35 @@
+intended P7 ARM_POP lusca.drag#0 the dragOff snatches the rope down in 8 f (the story: it takes the rope): fast by design
+intended P7 ARM_RATIO lusca.drag#0 the dragOff snatches the rope down in 8 f (the story: it takes the rope): fast by design
+intended P13 ARM_POP lusca.f7#0 a new hand arrives at the keel at 1.4 s of the shot (K.forest times): it appears in one frame by design
+intended P20B ARM_POP papa.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_POP boy.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_RATIO lusca.r0#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_RATIO lusca.r1#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_RATIO lusca.r0#1 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_RATIO lusca.r1#1 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_POP papa.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B ARM_POP boy.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P22 ELBOW_UP lusca.w4#0 a wall arm reaches over its shoulder toward the falling light: its elbow is above the shoulder by design (creature)
+intended P22E ELBOW_UP lusca.w4#0 a wall arm reaches over its shoulder toward the falling light: its elbow is above the shoulder by design (creature)
+intended P33B ARM_POP boy.L#0 the rope drags him 25 cm along the sand (clawSand slip) before it stops: the pop is the drag
+intended P33B ARM_POP boy.R#0 the rope drags him 25 cm along the sand (clawSand slip) before it stops: the pop is the drag
+intended P7 HAND_POP lusca.drag#0 the dragOff snatches the rope down in 8 f (the story: it takes the rope): fast by design
+intended P7 WRIST_BEND lusca.drag#0 the dragOff snatches the rope down in 8 f (the story: it takes the rope): fast by design
+intended P13 HAND_POP lusca.f7#0 a new hand arrives at the keel at 1.4 s of the shot (K.forest times): it appears in one frame by design
+intended P13 HAND_SNAP lusca.f7#0 a new hand arrives at the keel at 1.4 s of the shot (K.forest times): it appears in one frame by design
+intended P20B HAND_POP papa.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B HAND_POP boy.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B WRIST_BEND lusca.r0#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B WRIST_BEND lusca.r0#1 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B HAND_POP papa.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B HAND_POP boy.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P27B WRIST_BEND lusca.ankle#0 the hand turns 84-90 deg to close round a standing shin: the grip is the story (27-30)
+intended P29B WRIST_BEND lusca.ankle#0 the hand turns 84-90 deg to close round a standing shin: the grip is the story (27-30)
+intended P30 WRIST_BEND lusca.ankle#0 the hand turns 84-90 deg to close round a standing shin: the grip is the story (27-30)
+intended P33B HAND_POP boy.L#0 the rope drags him 25 cm along the sand (clawSand slip) before it stops: the pop is the drag
+intended P20B LEG_POP papa.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B LEG_POP papa.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B LEG_POP boy.R#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P20B LEG_POP boy.L#0 the leap: both thrown off the bow in an arc (thrownPair, 0.9 s through the air): fast motion is the story; the creature arms come from the hole far off the frame (no elbow in the rig)
+intended P33B LEG_POP boy.L#0 the rope drags him 25 cm along the sand (clawSand slip) before it stops: the pop is the drag
+intended P33B LEG_POP boy.R#0 the rope drags him 25 cm along the sand (clawSand slip) before it stops: the pop is the drag
