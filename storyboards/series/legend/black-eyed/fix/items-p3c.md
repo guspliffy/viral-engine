@@ -1,0 +1,4 @@
+# p3c (shots 32-34), in the closet
+- BLOCKING D 32/33: Sam's fingers and the white hand read as loose hands floating in FRONT of the slats out of the green coat. They are OUTSIDE: only four small finger tips curl over the edge of one slat (the rest is hidden by the slats), trembling; then a big pale hand comes behind the same gap, seen in strips between the slats, closes over them, and draws them away out of sight. Free of the coats, in the lit middle of the slats, big enough for a phone (finger group 150 px+).
+- 32 D: June's own hand lies OVER her mouth, not beside the cheek; eyes squeezed shut, tear.
+- BLOCKING D 34: the one breath cloud covers half her face: it leaves the mouth to the right UNDER the nose, never over an eye, softer (opacity ~.75, stripes of moon on it), and then hangs ALONE in the clear space where a second one should be, until the cut. It is the clue: one person breathes, two stand there.
