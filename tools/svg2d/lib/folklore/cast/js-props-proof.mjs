@@ -1,6 +1,7 @@
 // Jiangshi: proof sheets of the breath, the yellow paper and the props (C1). USAGE: node js-props-proof.mjs <breath|paper|props|motion> out.svg   -> prints "w h KB"; then node SCRATCH/shot.cjs out.svg out.jpg w h
 import * as JS from "../../legend-js-look.mjs";
 import * as B from "./js-breath.mjs";
+import * as JX from "../../legend-js-props.mjs";
 import { writeFileSync } from "fs";
 const { M, E } = JS, what = process.argv[2] ?? "breath", file = process.argv[3] ?? "out.svg"; JS.resetIds();
 const cells = [], W0 = {}; let WW = 0, HH = 0;
@@ -16,5 +17,24 @@ if (what === "breath") {
   row((u) => B.thread({ from: [60, 300], via: [[170, 210], [230, 120]], to: [330, 20], u: u * 1.12, t: u * 2 }), ["night"]);
   row((u) => B.ribbon({ from: [40, 400], via: [170, 330], to: [340, 60], u: u * 1.6, end: (u - 0.6) * 3, t: u * 1.5 }), ["dead"], 230);
   row((u) => B.gulp({ from: { x: 40, y: 250, dir: -20, size: 260, u: 0.45 }, to: [360, 60], u: [0, 0.2, 0.4, 0.6, 0.8, 0.92][US.indexOf(u)] }), ["dead"]);
+}
+const dadFace = (x, y, k, yaw = 0) => { const s = Math.sin(yaw * Math.PI / 180), P = (L) => JS.smoothPath(L.map(([a, b]) => [x + a * k, y + b * k]), true, 1), q = s * 0.17; return `<path d="${P([[-0.36, -0.1], [-0.2, -0.26], [0.2, -0.26], [0.36, -0.1], [0.37, 0.25], [0.29, 0.58], [0.12, 0.76], [-0.12, 0.76], [-0.29, 0.58], [-0.37, 0.25]])}" fill="${M.waxF}" stroke="${M.ink}" stroke-width="${Math.min(9, k * 0.024)}"/><path d="${P([[-0.27 + q, 0.13], [-0.16 + q, 0.09], [-0.05 + q, 0.13], [-0.16 + q, 0.17]])}${P([[0.27 + q, 0.13], [0.16 + q, 0.09], [0.05 + q, 0.13], [0.16 + q, 0.17]])}${P([[-0.17 + q, 0.57], [0 + q, 0.5], [0.17 + q, 0.57], [0 + q, 0.65]])}" fill="${M.maw}"/><path d="${P([[-0.04 + q * 0.5, 0.1], [0.04 + q * 0.5, 0.1], [0.1 + q * 1.3, 0.4], [0 + q * 1.3, 0.44], [-0.1 + q * 1.3, 0.4]])}" fill="${M.waxL}" stroke="${M.waxS}" stroke-width="4"/>`; };
+if (what === "paper") {
+  const L = [["flat"], ["hangL"], ["sucked", 0.45], ["sucked", 1], ["loose1"], ["loose2"], ["last"], ["last", 0, { draught: 1, t: 0.25 }], ["finger", 0.35], ["finger", 0.7], ["finger", 1], ["held"], ["burn", 0.2], ["burn", 0.5], ["burn", 0.8], ["hangL", 0, { yaw: -35 }], ["sucked", 1, { yaw: -35 }], ["loose2", 0, { yaw: 55 }], ["last", 0, { yaw: 70 }], ["sucked", 1, { yaw: -65 }]];
+  L.forEach(([st, u = 0, o = {}], i) => { const X = i % 5 * 238, Y = Math.floor(i / 5) * 290; max = Math.max(max, cell(X, Y, 235, 287, "night", 1, () => { const f = !["held", "burn"].includes(st), p = JX.paper({ x: 118, y: f ? 78 : 30, k: 205, state: st, u, t: 0.4, ...o }); console.error(st, u, Math.round(p.svg.length / 102.4) / 10); return (f ? dadFace(118, 78, 205, o.yaw ?? 0) : "") + p.svg + (st === "finger" ? `<circle cx="${p.at.finger[0]}" cy="${p.at.finger[1]}" r="5" fill="${M.jac}"/>` : ""); })); });
+}
+if (what === "props") {
+  const c = (i, j, w, h, mood, f) => { max = Math.max(max, cell(i, j, w - 3, h - 3, mood, 1, f)); };
+  [["night", null], ["night", 0.12], ["awake", 0.35], ["dead", -1]].forEach(([m, q], i) => c(i * 200, 0, 200, 240, m, () => q === -1 ? JX.bell({ x: 100, y: 190, k: 200, stand: true }).svg : JX.bell({ x: 100, y: 60, k: 200, ring: q }).svg));
+  [["night", 0, 1], ["awake", 14, 1]].forEach(([m, q, on], i) => c(800 + i * 200, 0, 200, 240, m, () => JX.lantern({ x: 100, y: 18, k: 190, swing: q, on, t: 0.3 }).svg));
+  [["night", 0], ["hush", 1], ["dead", 0]].forEach(([m, q], i) => c(i * 260, 240, 260, 260, m, () => JX.stool({ x: 130, y: 240, k: 125, push: q, t: 0.33 }).svg));
+  c(780, 240, 210, 260, "awake", () => JX.tongue(60, 200, 120, { t: 0.2, seed: 1 }) + JX.tongue(150, 200, 90, { t: 0.5, seed: 3 })); c(990, 240, 210, 260, "night", () => JX.pasteFlake({ x: 100, y: 50, k: 300, u: 0.35, seed: 2 }));
+  const U = [0.08, 0.25, 0.45, 0.7]; U.forEach((u, i) => { c(i * 300, 500, 300, 150, "dead", () => JX.dust({ x: 150, y: 125, k: 55, u })); c(i * 300, 650, 300, 170, "awake", () => JX.frostFlakes({ x: 75, y: 30, k: 110, u }) + JX.ash({ x: 225, y: 150, k: 110, t: u * 3 })); c(i * 300, 820, 300, 170, "dead", () => `<rect x="190" y="0" width="60" height="170" fill="${M.post}"/>` + JX.splinters({ x: 190, y: 70, k: 110, u })); });
+}
+if (what === "motion") {                                         // 12 fps strips
+  const N = 14, cw = 86; let y = 0; const strip = (h, m, f) => { for (let i = 0; i < N; i++) max = Math.max(max, cell(i * cw, y, cw - 2, h - 2, m, 1, () => f(i / 12, i))); y += h; }, pf = (t, st, u, o = {}, face = true) => (face ? dadFace(43, 32, 74) : "") + JX.paper({ x: 43, y: 32, k: 74, state: st, u, t, ...o }).svg;
+  strip(110, "night", (t) => B.cloud({ x: 6, y: 85, dir: -20, u: t / 1.2, size: 76 })); strip(110, "hush", (t) => B.breathing({ t: t * 1, x: 6, y: 85, dir: -20, size: 76, period: 0.9, words: [[0.05, 0.3], [0.45, 0.7], [0.75, 0.95]] }));
+  strip(130, "night", (t) => B.thread({ from: [10, 118], via: [[45, 90], [38, 50]], to: [70, 6], u: t / 0.9, end: (t - 0.75) / 0.4, t, w: 7 })); strip(150, "dead", (t) => B.ribbon({ from: [8, 138], via: [40, 100], to: [66, 22], u: t / 0.6, end: (t - 0.55) / 0.5, t, w: 32 })); strip(110, "dead", (t) => B.gulp({ from: { x: 5, y: 95, dir: -20, size: 86 }, to: [80, 8], u: t / 0.9 }));
+  strip(122, "night", (t) => pf(t, "sucked", t < 0.55 ? Math.min(1, t / 0.25) : Math.max(0, 1 - (t - 0.55) / 0.35))); strip(122, "night", (t) => pf(t, t < 0.5 ? ["flat", "loose1", t / 0.45] : ["loose1", "loose2", Math.min(1, (t - 0.5) / 0.45)], 0)); strip(122, "hush", (t) => pf(t, "finger", t / 1.08)); strip(200, "hush", (t) => pf(t, "off", t / 1.08, { drop: 2.6 })); strip(122, "awake", (t) => pf(t, "burn", t / 1.08, { y: 20 }, false));
 }
 writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WW} ${HH}">${cells.join("")}</svg>`); console.log(WW, HH, "largest cell KB", Math.round(max / 102.4) / 10);
