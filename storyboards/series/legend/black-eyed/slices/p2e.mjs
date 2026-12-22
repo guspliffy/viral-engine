@@ -47,7 +47,7 @@ function draw25(t, x) {
   const s00 = sib("phoneCall", J, S, mv, { take: -3, tug: -6, reach: R, yaw: -90, hook: [0, 0], seed: 0, tear: joy.tear });
   const fx = s00.J.yaw >= 0 ? 1 : -1, fJ = s00.frames.J, fS = s00.frames.S, nS = Math.sin(s00.S.yaw * Math.PI / 180) >= 0 ? "R" : "L";   // the lib's own near arm of Sam (siblings.mjs nearOf)
   // June: the receiver upright at her FAR ear in her good hand (R; p2d shot 23 / 24), eye, cheek, tear and mouth free. "Yes!" bursts out: head up 5 deg for 4 f from the first word of L19
-  const hands = {}; const ear = fJ.head(-0.12 * fx, 0.1); hands.R = armTo(fJ, "R", ear, 1, "june");
+  const hands = {}; const ear = fJ.head(-0.12 * fx, 0.1); hands.R = armTo(fJ, "R", ear, 1, { id: "june" });
   const bump = (() => { const w0 = x.word("L19", 0); return t < w0 ? 0 : t < w0 + 4 / 30 ? sm((t - w0) / (4 / 30)) : 1 - sm((t - w0 - 4 / 30) / (8 / 30)); })();
   const h0 = s00.J.pose.head ?? {};
   const pJ0 = { ...s00.J.pose, hands, head: { ...h0, nod: (h0.nod ?? 0) - 5 * bump } };
