@@ -29,7 +29,7 @@ function draw7(t, x) {
   LB.mood("lamp"); x.cap(420);
   const c = x.TIM.cues, u = t - x.t0;
   const v = view({ C: [72, 164, 110], yaw: 240, F: lerp(1550, 1700, sm((t - 15.6) / (18.3 - 15.6))), cy: 1080 });
-  const qJ0 = K.put(v, "june", [42, 60], 180), qJ = { ...qJ0, x: qJ0.x + 60 }, qG = K.put(v, "girl", [-70, 6], 40);
+  const qJ0 = K.put(v, "june", [42, 60], 180), qJ = { ...qJ0, x: qJ0.x + 60 }, qG = K.put(v, "girl", [-70, -21], 40);
   // the move's own clock: June's hand lies ON his mouth at cue.clap_mouth (5 f after `at`)
   const at = c.clap_mouth[0] - 5 * FR - x.t0;
   const P = pair(v, "clapMouth", t - x.t0, { at, hold: 3, talk: true, yaw: Math.abs(qJ.yaw) }, qJ, { at: { cape: { t, hold: "L" } } });
@@ -74,13 +74,16 @@ function draw8(t, x) {
   const shk = t >= w3 + 10 * FR && t <= w3 + 26 * FR ? Math.sin(((t - w3 - 10 * FR) / (8 * FR)) * Math.PI * 2) * 20 * (1 - 0 * (t)) : 0;
   const hdJ = { };
   let rec = null;
-  const P = pair(v, "holdTight", u + 0, { yaw: Math.abs(qJ.yaw), hold: 10, heads: (tt) => ({ j: null, s: tt + x.t0 < wd ? -30 : null }) }, qJ, {
+  const P = pair(v, "holdTight", u + 0, { yaw: Math.abs(qJ.yaw), hold: 10, heads: (tt) => ({ j: null, s: lerp(-30, -78, sm((tt + x.t0 - w3) / 0.4)) }) }, qJ, {
     at: { cape: { t, hold: "L" } },
     fix: (s) => {
-      const f = s.frames.J, fx = dir > 0 ? 1 : -1, ear = f.head(-0.5, 0.0), out = [ear[0] + fx * 0.75, ear[1] - 0.55 + 0.08 * Math.abs(shk) / 20];
+      const f = s.frames.J, fx = dir > 0 ? 1 : -1, ear = f.head(-0.72, -0.1), out = [ear[0] + fx * 0.75, ear[1] - 0.55 + 0.08 * Math.abs(shk) / 20];
       const tg = [lerp(ear[0], out[0], off), lerp(ear[1], out[1], off)];
       s.J.pose = { ...s.J.pose, hands: { ...s.J.pose.hands, [far]: armTo(f, far, tg, 1, "june") } };
       rec = { tg, ang: 12 * (1 - off) + shk };
+      // June: hope (a small smile) -> wide at "line" -> fear at "dead"; Sam's face turns up to her at "line", stays whole
+      s.J.pose = { ...s.J.pose, expr: t < w3 ? "smile" : t < wd ? "wide" : { state: "tearful" } };
+      s.S.pose = { ...s.S.pose, head: { ...s.S.pose.head, nod: lerp(s.S.pose.head.nod ?? 0, -8, sm((t - w3) / 0.4)) } };
     },
   });
   const hd = head(P, P.s), kJ = P.at.k, g = P.px(rec.tg);
