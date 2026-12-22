@@ -449,13 +449,13 @@ export function kneelTo(A, t, o = {}) {
   if (!o.hand) throw new Error("kneelTo: o.hand (t) -> [x, y] is required");
   // one curve from the standing pose to the stock's one-knee kneel (the near knee ON the sand, the other thigh level): the near foot steps back first, the weight sinks after it, the knee lands, a small dip and up
   const p0 = clone(A.rest(t).pose), p1 = clone(kneelEnd(A, d)), p = clone(p0), J1 = solve(p1, P).J;
-  const st = ease(v / 0.5), dn = ease((v - 0.12) / 0.8), dip = v > 0.86 ? 0.05 * Math.sin(Math.PI * clamp((v - 0.86) / 0.14 * 0.999)) : 0;
+  const st = ease(v / 0.62), dn = ease((v - 0.12) / 0.8), dip = v > 0.86 ? 0.05 * Math.sin(Math.PI * clamp((v - 0.86) / 0.14 * 0.999)) : 0;
   p.yaw = 0; p.root = [lerp(p0.root[0], p1.root[0], dn), lerp(p0.root[1], p1.root[1], dn) - dip, lerp(p0.root[2], p1.root[2], ease(v / 0.75))];
   p.pitch = lerp(p0.pitch ?? 0, 4, dn) + 7 * Math.sin(Math.PI * clamp(v / 0.95)); p.side = lerp(p0.side ?? 0, 0, dn); p.roll = lerp(p0.roll ?? 0, 0, dn); p.twist = 0; p.bend = 0;
   p.feet = {}; p.legPoles = {};
   for (const S of ["L", "R"]) {
     const a = p0.feet[S], b = p1.feet[S], u = S === near ? st : ease((v - 0.5) / 0.35), m = len(sub(a.ball, b.ball)) > 0.04, lift = m ? (S === near ? 0.3 : 0.1) * Math.sin(Math.PI * u) : 0;
-    p.feet[S] = { ball: [lerp(a.ball[0], b.ball[0], u), lift, lerp(a.ball[2], b.ball[2], u)], pitch: lerp(a.pitch ?? 0, b.pitch ?? 0, S === near ? ease(v / 0.8) : u), planted: S === near ? !m || u <= 0.001 : !(m && u > 0.001 && u < 0.999), flat: S !== near, yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, u) };
+    p.feet[S] = { ball: [lerp(a.ball[0], b.ball[0], u), lift, lerp(a.ball[2], b.ball[2], u)], pitch: lerp(a.pitch ?? 0, b.pitch ?? 0, S === near ? ease(v / 0.9) : u), planted: S === near ? !m || u <= 0.001 : !(m && u > 0.001 && u < 0.999), flat: S !== near, yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, u) };
     const po = sub(J1["knee" + S], J1["hip" + S]), q = [sdOf(S) * 0.2, -0.4, 1]; p.legPoles[S] = S === near ? q.map((x, i) => lerp(x, i === 2 ? Math.max(po[2], 0.3) : po[i], dn)) : q;
   }
   const lay = ease((v - 0.68) / 0.32); if (lay > 0) layFoot(P, p, near, J1["knee" + near], p1.feet[near], lay);   // the knee is down: the toes slide back until calf and instep lie along the sand
