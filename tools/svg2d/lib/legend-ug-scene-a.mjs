@@ -46,9 +46,11 @@ function rose(pose, st, ho = {}) { const b = roseBody(pose, st), { dyaw = 0, dro
 // =====================================================================================================================================
 // framings
 // =====================================================================================================================================
+// her hand on his mouth: under the nose, round the jaw to the ear, so that both shut eyes and her own lips stay free (key-I1)
+export const PALM = { dx: -42, dy: 38, ang: -138, rx: 40 };
 export function side(st) {   // 1
   const t = st.t, Y = yard("SIDE", t), T = tom("lieGrave", { ...V.SIDE.at.t, t, sob: st.sob ?? 0, breath: 1.4 }, { expr: st.exprT ?? "weep", tears: st.tears ?? 0, blink: 0, droll: st.drollT ?? 0, redEyes: 1 });
-  const R = rose("grave", { ...V.SIDE.at.r, t, stage: 1, reach: st.reach ?? 1, near: { mouth: T.h.at.mouth, ang: -160 } }, { expr: st.exprR ?? "hurtSmile", talk: st.talk ?? 0, look: st.look ?? [-0.5, -0.8], droll: st.drollR ?? 0, hair: { mode: "lie" } });
+  const R = rose("grave", { ...V.SIDE.at.r, t, stage: 1, reach: st.reach ?? 1, near: { mouth: [T.h.at.mouth[0] + PALM.dx, T.h.at.mouth[1] + PALM.dy], ang: PALM.ang } }, { dx: PALM.rx, expr: st.exprR ?? "hurtSmile", talk: st.talk ?? 0, look: st.look ?? [-0.5, -0.8], droll: st.drollR ?? 0, hair: { mode: "lie" } });
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 12, dy: -18 }) + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -20, amt: 0.8 }) + (st.over?.(T, R) ?? "") + Y.front + Y.over);
 }
 export function top(st) {   // 2, 3A
@@ -61,6 +63,7 @@ export function two(st) {   // 4
   const R = rose("grave", { ...V.TWO.at.r, t, stage: 1, reach: 0 }, { cheek: 1, hair: { mode: "lie" }, ...st.headR });
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 12, dy: -18 }) + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -20, amt: 0.8 }) + (st.over?.(T, R) ?? "") + Y.front + Y.over);
 }
+export const HOLES = [[634, 962, 12], [583, 1052, 8], [640, 1098, 15], [596, 1262, 16], [541, 1352, 11], [648, 1372, 13], [582, 1452, 9], [703, 1500, 17], [533, 1530, 14], [634, 1548, 10]];   // the year of tears: five sizes, wide apart
 export function cut(st) {   // 5
   const t = st.t, Y = yard("CUT", t), R = rose("inEarth", { ...V.CUT.at.r, t, stage: 1 }, { cheek: 1, strand: 1, ...st.headR }), T = tom("lieCut", { ...V.CUT.at.t, t, stroke: st.stroke ?? 0 }, { ...st.headT });
   return cam(st.cam, Y.back + lit(R.under + R.handsUnder + R.hands, { dx: 8, dy: -5, amt: 0.6, ink: 4, w: 3, rim: 0.4 }) + (st.over?.(R) ?? "") + lit(T.under + T.handsUnder + T.hands, { dx: 6, dy: -9, ink: 4, w: 3 }) + Y.front + Y.over);
@@ -68,12 +71,12 @@ export function cut(st) {   // 5
 export function kiss(st) {   // 6, 9A, 9B: same camera, three nights
   const t = st.t, night = st.night ?? 1, stage = night === 1 ? 1 : 2, Y = yard("KISS", t, { night });
   const T = tom("kissBust", { ...V.KISS.at.t, t, up: night === 1 ? 0 : 1, lean: st.lean ?? 1, breath: st.breath ?? 1 }, { redEyes: night === 1 ? 0.35 : 0.55, ...st.headT });
-  const R = rose("kiss", { ...V.KISS.at.r, x: V.KISS.at.r.x + (st.rx ?? 0), t, stage, out: st.out ?? 0, hand: st.hand ?? 0, near: { mouth: T.h.at.mouth, ang: -155 + (st.dang ?? 0) } }, { cheek: 1, strand: 1, ...(night === 1 ? { hair: { mode: "lie" } } : {}), ...st.headR });
+  const R = rose("kiss", { ...V.KISS.at.r, x: V.KISS.at.r.x + (st.rx ?? 0), t, stage, out: st.out ?? 0, hand: st.hand ?? 0, near: { mouth: [T.h.at.mouth[0] + (st.pd?.[0] ?? -78), T.h.at.mouth[1] + (st.pd?.[1] ?? 34)], ang: st.ang ?? -146 } }, { cheek: 1, strand: 1, ...st.headR });
   return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 20, dy: -12 }) + lit(R.under + R.handsUnder + R.hands, { dx: -14, dy: -14, amt: 0.8 }) + Y.front + Y.over);
 }
 export function sink(st) {   // 7
   const t = st.t, Y = yard("SINK", t, { sink: st.sink ?? 0 }), a = V.SINK.at.r, h = roseHead({ ...a, y: a.y + (st.dy ?? 0), t, stage: 1, cheek: 1, strand: 1, hair: { mode: "lie", fan: st.fan ?? [205, 280, 20] }, ...st.head });
-  return cam(st.cam, Y.back + `<g clip-path="${Y.sink.clip}">${lit(h.back + h.front, { dx: 10, dy: -16, amt: 0.7, rim: 0.5 })}</g>` + Y.mid + CU.fingers({ t, slip: st.slip ?? 0 }).svg + Y.front + Y.over);
+  return cam(st.cam, Y.back + `<g clip-path="${Y.sink.clip}">${lit(h.back + h.front, { dx: 10, dy: -16, amt: 0.7, rim: 0.5 })}</g>` + Y.mid + `<g transform="translate(-84 128)">` + CU.fingers({ t, slip: st.slip ?? 0 }).svg + Y.front + "</g>" + Y.over);   // lower than the plan: her talking mouth stays free
 }
 export function tomface(st) { const t = st.t, Y = yard("TOMFACE", t), T = tom("faceBust", { ...V.TOMFACE.at.t, t, breath: st.breath ?? 1.2, sh: st.sh ?? 0 }, st.head); return cam(st.cam, Y.back + lit(T.under + T.handsUnder + T.hands, { dx: 20, dy: -14 }) + (st.over?.(T) ?? "") + Y.front + Y.over); }   // 8A
 export function under(st) { const t = st.t, Y = yard("UNDER", t, { jump: st.jump ?? 0 }), h = roseHead({ ...V.UNDER.at.r, t, stage: 2, cheek: 1, temple: 1, hair: { mode: "sun", sway: 0 }, ...st.head }); return cam(st.cam, Y.back + h.back + h.front + Y.front + Y.over); }   // 8B
@@ -85,11 +88,11 @@ const S = {};
 S[1] = (t, x) => {
   const s = x.s, f0 = x.d - 0.45, reach = lerp(0.6, 1, go(s, -0.12, 0.3, 0));
   const over = (T) => {   // THE TEAR: it stands on his lashes from frame 0, rolls down the nose, hangs, falls to her cheek = the cut
-    const a = T.h.at.lash, n = T.h.at.noseTip, P = [[a[0] + 4, a[1] + 8], [lerp(a[0], n[0], 0.5) + 8, lerp(a[1], n[1], 0.45)], [n[0] + 2, n[1] + 6]], k = V.SIDE.at.t.k, size = 52;
+    const a = T.h.at.lash, n = T.h.at.noseTip, P = [[a[0] + 4, a[1] + 8], [lerp(a[0], n[0], 0.5) + 8, lerp(a[1], n[1], 0.45)], [n[0] + 2, n[1] + 6]], k = V.SIDE.at.t.k, size = 66;
     if (s < 0.7) return RC.tear({ mode: "hang", from: P[0], u: lerp(0.55, 1, ease(s / 0.7)), k, size, t });
     if (s < 1.25) return RC.tear({ mode: "run", path: P, u: ease((s - 0.7) / 0.55), k, size, t, trail: 0 });
-    if (s < f0) return RC.tear({ mode: "hang", from: P[2], u: lerp(0.8, 1, lin(s, 1.25, f0)), k, size: size + 8, t });
-    return RC.tear({ from: P[2], to: [640, 1150], u: lerp(0.02, 0.97, lin(s, f0, x.d - F)), k, size: size + 8, t });
+    if (s < f0) return RC.tear({ mode: "hang", from: P[2], u: lerp(0.8, 1, lin(s, 1.25, f0)), k, size: size + 4, t });
+    return RC.tear({ from: P[2], to: [668, 1158], u: lerp(0.02, 0.97, lin(s, f0, x.d - F)), k, size: size + 4, t });
   };
   return side({ t, reach, over, sob: 0.5 + 0.5 * slow(s, 0.9), drollT: 1.2 * slow(s, 0.45), talk: x.talk("L01", t), exprR: ex(s, [[0, "serious"], [1.3, "hurtSmile", 0.4]]), look: tk(s, [[0, [-0.6, -0.9]], [f0, [-0.6, -0.9]], [f0 + 0.2, [-0.75, -0.6]]]), cam: { z: lerp(1, 1.055, ease(x.u)), at: [500, 1010] } });
 };
@@ -121,7 +124,7 @@ S[4] = (t, x) => {
 S[5] = (t, x) => {
   const s = x.s, e = seg(s, 0.9, x.d);
   const over = (R) => {   // a year of tears: 8 drops on their own clocks, each comes out of one hole and falls past the next
-    let q = ""; const Hs = R.b.holes; Hs.forEach(([hx, hy, r], i) => { if (i > 8) return; const per = 1.5 + 0.9 * hash(i * 7.3), u = ((t / per + hash(i * 3.1 + 2)) % 1 + 1) % 1; if (u < 0.22) q += RC.tear({ mode: "hang", from: [hx, hy + r * 0.6], u: u / 0.22, k: 172, size: 38, t }); else if (u < 0.86) { const v = (u - 0.22) / 0.64, y1 = Math.min(1800, hy + 470); q += `<g opacity="${v > 0.85 ? r1((1 - v) / 0.15 * 10) / 10 : 1}">` + RC.tear({ from: [hx, hy + r], to: [hx + 4, y1], u: v, k: 172, size: 38, t }) + "</g>"; } }); return q;
+    let q = HOLES.map(([hx, hy, r], i) => RC.hole(hx, hy, r, { k: 172, cloth: 1, seed: i * 3 + 1, ang: 80, squash: 0.92 })).join(""); const Hs = HOLES; Hs.forEach(([hx, hy, r], i) => {  const per = 1.5 + 0.9 * hash(i * 7.3), u = ((t / per + hash(i * 3.1 + 2)) % 1 + 1) % 1; if (u < 0.22) q += RC.tear({ mode: "hang", from: [hx, hy + r * 0.6], u: u / 0.22, k: 172, size: 38, t }); else if (u < 0.86) { const v = (u - 0.22) / 0.64, y1 = Math.min(1800, hy + 470); q += `<g opacity="${v > 0.85 ? r1((1 - v) / 0.15 * 10) / 10 : 1}">` + RC.tear({ from: [hx, hy + r], to: [hx + 4, y1], u: v, k: 172, size: 38, t }) + "</g>"; } }); return q;
   };
   return cut({ t, over, stroke: 0.2 + s * 0.42, headT: { expr: "happy", look: [0.6, 0.5], blink: blinkAt(t, 1), droll: 1.5 * slow(s, 0.3) }, headR: { expr: "hurtSmile", look: [-0.7, -0.3] }, cam: { z: lerp(1, 1.08, e), at: [600, 560], dy: lerp(56, -66, e) } });
 };
@@ -129,11 +132,11 @@ S[6] = (t, x) => {
   const s = x.s, w = (id, n) => x.word(id, n) - x.t0, a0 = 0.5, h0 = a0 + 0.45, one = w("L08", 6), morn = w("L08", 9);
   const L = (q) => tk(q, [[0, 0.42], [a0, 0.46], [a0 + 0.75, 1], [a0 + 1.0, 0.965], [morn, 0.98], [x.d, 0.93]]);
   return kiss({ t, night: 1, lean: L(s) + 0.006 * slow(s, 0.28), hand: lin(s, h0 - 2 * F, h0 + 5 * F) , headT: { expr: ex(s, [[0, "happy"], [a0 + 0.1, "kiss", 0.3], [h0 + 0.32, { name: "happy", open: 1.05, low: 0.05 }, 0.16], [one, { name: "happy", open: 0.9 }, 0.4], [morn, "worried", 0.7]]), look: [0.8, 0.1], blink: s > h0 + 0.7 ? blinkAt(t, 2) : 0, talk: s < h0 + 0.1 ? x.talk("L07", t) : 0, hist: (q) => [366 * L(q - x.t0), 7 * L(q - x.t0)] },
-    headR: { expr: ex(s, [[0, "calm"], [h0 - 0.1, "serious", 0.15]]), look: [-0.9, -0.1], talk: x.talk("L08", t), dx: -10 * seg(s, one, one + 0.8) }, cam: { z: lerp(1, 1.02, seg(s, 0, one)) + 0.12 * seg(s, one, x.d), at: [470, 1120] } });
+    headR: { expr: ex(s, [[0, "calm"], [h0 - 0.1, "serious", 0.15]]), look: [-0.9, -0.1], talk: x.talk("L08", t), dx: 22 - 12 * seg(s, one, one + 0.8) }, cam: { z: lerp(1, 1.02, seg(s, 0, one)) + 0.12 * seg(s, one, x.d), at: [470, 1120] } });
 };
 S[7] = (t, x) => {
   const s = x.s, end = x.voEnd("L09") - x.t0, k = lin(s, 0.3, end), sl = seg(s, x.d - 0.55, x.d + 0.1);
-  return sink({ t, sink: k, dy: 60 * ease(k), slip: sl, head: { expr: ex(s, [[0, "tender"], [1.5, "sad", 0.5]]), look: [-0.55, 0.15], talk: x.talk("L09", t) }, cam: { z: lerp(1, 1.05, ease(x.u)), at: [450, 1240] } });
+  return sink({ t, sink: k, dy: 60 * ease(k), slip: sl, head: { expr: ex(s, [[0, "tender"], [1.5, "sad", 0.5]]), look: [-0.55, 0.15], talk: x.talk("L09", t) }, cam: { z: lerp(1.14, 1.24, ease(x.u)), at: [470, 1130], dy: lerp(20, -30, ease(x.u)) } });
 };
 S[8] = (t, x) => {
   const s = t - x.f0, w = (n) => x.word("L10", n) - x.t0;
