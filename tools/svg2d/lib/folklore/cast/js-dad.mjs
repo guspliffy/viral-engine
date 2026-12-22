@@ -38,7 +38,7 @@
 import * as JS from "../../legend-js-look.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
 import { hand, path, poly, sample, tubePts, taperLine, f1, SIZE } from "./js-hands.mjs";
-import { dadHead, skinAt, iceEdge, icicle, STATES, DAD_EXPR, exprOf, sm } from "./js-dad-head.mjs";
+import { dadHead, skinAt, iceEdge, icicle, STATES, DAD_EXPR, exprOf, sm, thrift } from "./js-dad-head.mjs";
 export { dadHead, DAD_EXPR, STATES };
 const { M, E, clamp, lerp, mix, hash } = JS, D = Math.PI / 180;
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), ...(a[2] || b[2] ? [1] : [])];
@@ -208,6 +208,7 @@ function wristOf(c, a, rest, S) {
 const fin = (c, h, L, A) => {
   const n = A.near?.at, f = A.far?.at, both = [n, f].filter(Boolean).sort((a, b) => a.palm[0] - b.palm[0]);
   const defs = c.uses.def ?? ""; const o = { back: L.back ?? "", front: L.front ?? "", handsUnder: L.handsUnder ?? "", hands: L.hands ?? "" }; if (defs) { const first = ["back", "front", "handsUnder", "hands"].find((q) => o[q].includes("<use")); if (first) o[first] = defs + o[first]; }
+  for (const q of ["back", "front", "handsUnder", "hands"]) if (o[q]) o[q] = thrift(o[q]);
   return { ...o, at: { ...(h?.at ?? {}), handL: both[0]?.palm, handR: (both[1] ?? both[0])?.palm, near: n, far: f, headAt: { x: (c.st.neckTo ?? c.st.head)[0], y: (c.st.neckTo ?? c.st.head)[1], k: c.k }, ...(L.at ?? {}) } };
 };
 // ---- body A: arched in from the upper right (hang, snap)
@@ -266,7 +267,7 @@ function bodyFront(c, o = {}) {
 function front(c, o = {}) {
   const st = c.st, B = bodyFront(c), lf = clamp(st.lift ?? 0), h = headOf(c, o.head ?? { yaw: 0 });
   const nk = neck(c, c.T([0, .82]), h.at.neckTop, { back: 1, wB: .24, wT: .2, ice: false, bend: o.bend });
-  const mkA = (s, a, name) => { const S = [s * .68, 1.08], rest = o.rest ? o.rest(s) : [s * .8, 3.02]; let R = c.T(rest), kind = "reach", ang; if (name === "near" && lf > 0) { const u = lf, l = 1.94, an = lerp(90, 90 + 62 * s, u) * D; R = c.T([S[0] + Math.cos(an) * l, S[1] + Math.sin(an) * l]); }
+  const mkA = (s, a, name) => { const S = [s * .68, 1.08], rest = o.rest ? o.rest(s) : [s * .8, 3.02]; let R = c.T(rest), kind = "reach", ang; if (name === "near" && lf > 0) { const u = lf, l = 1.94, an = lerp(90, 90 - 62 * s, u) * D; R = c.T([S[0] + Math.cos(an) * l, S[1] + Math.sin(an) * l]); }
     return arm(c, { S: c.T(S), W: a?.wrist || a?.grip ? wristOf(c, a, rest, S) : R, EL: o.EL ? c.T(o.EL(s)) : null, ws: .25, wc: .2, clouds: [[.62, .22, 0]], cap: .18, patch: s > 0, patchAt: .42, owner: `dad.${name}`, side: s * c.f, pose: a?.pose ?? "rest", ang: a?.ang ?? ang, kind, seed: s + 3, cuffAt: o.cuffAt }); };
   const near = mkA(-1, st.near, "near"), far = mkA(1, st.far, "far");
   return { B, h, nk, near, far };
@@ -423,7 +424,7 @@ function handOnBack(c) {
 }
 export function liftHand(o = {}) {
   const c = ctx({ head: o.to, k: o.k ?? 420, state: o.state ?? "asleep", light: o.light, seed: o.seed, points: 0, ...o }, "liftHand"), u = clamp(o.lift ?? 1), S = add(o.to, [2.3 * c.k, .1 * c.k]), an = lerp(118, 176, u) * D, l = 1.95 * c.k, W = [S[0] + Math.cos(an) * l, S[1] + Math.sin(an) * l];
-  const a = arm(c, { S, W, ws: .28, wc: .2, clouds: [[.5, .28]], pose: o.pose ?? "flat", owner: "dad.near", side: 1, seed: 1 }); return { svg: (c.uses.def ?? "") + a.svg, at: { hand: a.at.palm, wrist: W, tip: a.at.tip } };
+  const a = arm(c, { S, W, ws: .28, wc: .2, clouds: [[.5, .28]], pose: o.pose ?? "flat", owner: "dad.near", side: 1, seed: 1 }); return { svg: (c.uses.def ?? "") + thrift(a.svg), at: { hand: a.at.palm, wrist: W, tip: a.at.tip } };
 }
 const POSES = { hang: (c) => hang(c, 0), snap: (c) => hang(c, clamp(c.st.u ?? 1)), plank, awakeBust, sit, hug, handOnBack, shoulder, over, backTurn, land: (c) => land(c), drink, post };
 const LOOKS = { awakeBust: "awake", sit: "awake", hug: "awake", shoulder: "awake", handOnBack: "awake", over: "empty", backTurn: "empty", land: "empty", drink: "empty", post: "empty" };

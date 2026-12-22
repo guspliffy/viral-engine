@@ -97,6 +97,12 @@ export function iceEdge(P, a, w, seed = 1, o = {}) {
 }
 export const icicle = (x, y, l, w, lean = 0) => `<path d="M${f1(x - w)} ${f1(y)}L${f1(x + lean)} ${f1(y + l)}L${f1(x + w)} ${f1(y)}Z" fill="${M.ice}"/><path d="M${f1(x - w * .3)} ${f1(y)}L${f1(x + lean * .8)} ${f1(y + l * .8)}L${f1(x + w * .25)} ${f1(y)}Z" fill="${M.iceL}"/>`;
 
+// the same outline drawn as ink, clip and fill is written once: <defs> + <use>
+export function thrift(svg) {
+  const seen = new Map(), re = /<path d="([^"]{140,})"/g; let m; while ((m = re.exec(svg))) seen.set(m[1], (seen.get(m[1]) ?? 0) + 1);
+  const ids = new Map(); let defs = ""; for (const [d, c] of seen) if (c > 1) { const id = JS.uid("u"); ids.set(d, id); defs += `<path id="${id}" d="${d}"/>`; }
+  return defs ? `<defs>${defs}</defs>` + svg.replace(re, (a, d) => ids.has(d) ? `<use href="#${ids.get(d)}"` : a) : svg;
+}
 export function dadHead(o = {}) {
   const pre = STATES[o.state ?? "asleep"] ?? STATES.asleep, v = { jaw: 0, crack: 0, pin: 0, eyesOut: 0, throat: 0, cross: 0, slit: 0, nostril: .3, blink: 0, talk: 0, t: 0, seed: 1, yaw: 0, pitch: 0, roll: 0, k: 300, x: 540, y: 960, ...pre, ...Object.fromEntries(Object.entries(o).filter(([, q]) => q !== undefined)) };
   const { x: X0, y: Y0, k, seed } = v, aw = clamp(v.awake), em = clamp(v.empty), sleep = (1 - aw) * (1 - em), jaw = clamp(v.jaw, 0, 2), cr = clamp(v.crack), dead = 1 - aw * (1 - em);
@@ -313,6 +319,6 @@ export function dadHead(o = {}) {
   if (paperO) { const pk = .74; const p = JX.paper({ x: fore[0], y: fore[1], k: k * pk, ang: v.roll, yaw: m * Math.min(yaw, 70), t: v.t, seed, suck: v.paperSuck, shadow: .8, nose: [0, .4 / pk], mouth: [0, .52 / pk, .15 / pk], ...(teeth.length ? { teeth: teeth.map((q) => [q[0], q[1], q[2], q[3]]) } : {}), ...paperO }); pap = p.svg ?? p.front ?? ""; pat = p.at; if (yaw > 95) S1 = pap + S1; }
   at = { mouth, nose: noseA, throat: P(0, split ? .5 : .32, 0, .1), chin, forehead: fore, teeth: teeth.map((p) => p.map((q) => +q.toFixed(2))), crown: S(H0[6][0], pY(H0[6][1], 0)), neckTop: S(lerp(0, -.12, sy) * (cy < 0 ? cy * -1 + 0 : 1), pY(.3, 0)), nape: S(lerp(0, -.26, sy), pY(.12, 0)), eyeL: P(-.155 * m, -.012), eyeR: P(.155 * m, -.012), jawTip: chin0, paper: pat };
   if (v.owner !== null) logHead({ owner: v.owner ?? "dad", head: [X0, Y0], rot: v.roll, headH: k, headW: k * .8, jaw: at.chin, neckTop: at.neckTop, neckBase: v.neckBase ?? at.neckTop, view: yaw > 120 ? "back" : yaw > 55 ? "side" : "front", hidden: true, creature: true });
-  return { back: "", front: yaw > 95 ? S1 : S1 + pap, paper: pap, at };
+  return { back: "", front: thrift(yaw > 95 ? S1 : S1 + pap), paper: pap, at };
 }
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
