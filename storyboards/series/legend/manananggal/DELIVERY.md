@@ -1,6 +1,6 @@
 # The Manananggal, "the cold feet": delivery, 22 Dec 2026
 
-WATCH: final/manananggal-1.08x.mp4 (95.3 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/manananggal-cover-9x16.jpg (Codex painted it
+WATCH: final/manananggal-1.08x.mp4 (95.2 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/manananggal-cover-9x16.jpg (Codex painted it
 whole, title included, one try; two small retouches by hand: spilled salt that made the last L look like an E, and the bowl's lip; nothing lettered).
 
 ## Post pack (TikTok)
@@ -34,13 +34,24 @@ Found in sources: legs left standing, salt, sunrise, "the husband is next", the 
 New and reusable (README lines in stock/ and sets/): Mateo, his mother, big feet with the climb, legs without a body, the yard with its light clock (27 views), props, the song in 7 stems.
 
 ## Cost
-COSTTABLE
+| Phase | Actual | Target |
+|---|---|---|
+| Story thread (story, voices, look) | $11.2 | - |
+| Start, clock, song, cover, design (Tala, people, feet, yard) | $26.8 | $25 |
+| Design check with its fixes | $3.0 | in the check |
+| Board: all 34 shots, coded by two composers | $10.6 | $35 |
+| Frame check, fix pass, render, delivery | about $8 | $28 |
+| **Total** | **about $60** (story 11 + build 48) | $80-105 told |
+
+Design a little over its target: it also carries the song and the cover.
+Time: build start 20:16 -> delivery about 22:35 Berlin.
 
 ## Gates
 framecheck PASS (0 of 1,029 samples), limbgate PASS (48 findings, all meant), hookcheck PASS, headcheck only meant fast moves, motion check on a small draft: 0 frozen pictures, jumps = cuts or meant.
-RENDERLINE
+Renders: 1 on the farm (20 pieces) + 3 pieces again here (patch-render) after a second look at every arm, hand and foot in the finished film (the note from Teke Teke):
+wings closed with a bar of dark in the middle, her free hand hung in the air, a lump at her chin read as a beard; all three fixed. File -14.6 LUFS, peak -1.7 dBFS.
 
 ## Improvement loop
 - Ledger row: docs/LEDGER.md, 2026-12-22 legend-manananggal.
-- On test: scene composers only AFTER the design check (Lusca's lesson) + the state table in the shot spec: VERDICTLINE
+- On test: scene composers only AFTER the design check (Lusca's lesson) + the state table in the shot spec: worked: no scene was built twice (Lusca built two twice, $16), board $10.6 against a $35 target, 0 scenes rebuilt.
 - Next fix offered: PR 553 (waits for "add them"): the motion check runs on a small draft before the full render.
