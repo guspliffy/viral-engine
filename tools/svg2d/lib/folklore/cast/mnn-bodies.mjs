@@ -8,7 +8,7 @@
 //         flip (true = faces screen left; all poses are typed facing right), lean deg (+ = forward), twist -1..1, sh 0..1 (shoulders up), breath (1; 0 = off, 2 = heavy), t, seed, sway -1..1 (cloth lags), light 1 | -1 (lamp / sun right | left),
 //         rim: { side: -1 | 1, col, a }, split,
 //         near, far = what an arm does (near = the arm closer to us): { pose (mnn-hands POSES), grip: [x, y] | wrist: [x, y] (SCREEN), ang (screen deg, left out = natural), to2 + u, bend, side, l, roll, holds, touch,
-//                     mix 0..1 (the way from the pose's rest arm to grip / wrist: this is how an arm MOVES), top: true (the whole arm goes into b.hands, over the head or a held thing), behind: true (the hand stays in `front`, behind what comes after), hide: true } }
+//                     mix 0..1 (the way from the pose's rest arm to grip / wrist, swung round the shoulder: this is how an arm MOVES; about 14 f), top: true (the whole arm goes into b.hands, over the head or a held thing), behind: true (the hand stays in `front`, behind what comes after), hide: true } }
 //   at: { headAt, neck, chest, waist, near, far (hand points: wrist, palm, tip, thumb, grip), handL, handR (the screen left / right hand's grip), shoulderL, shoulderR, miss: { near, far } (px an arm falls short: 0 = it reaches), ... }
 //   MATEO  kneelFoot (key-I1; near and far default = both hands on a foot whose instep is at at.foot) | bust { view: "34" | "front" } | drag { u 0..1 how far he is pulled back; at.grab = the shirt at his nape } (whole, sits, heels dig) |
 //          standBack (from behind 3/4, to the thighs; at.sleeve = where she holds him, at.bowl) | side (profile, to the knees) | hug (order: b.back, b.front, head, HER, b.hands: the near arm goes round her, the far one is behind her; far hand: at.far) |
@@ -55,12 +55,14 @@ const neckOf = (R, L, shadow, g = 0) => { const sk = skinOf(g); return form(R, L
 const headAt = (R, p, o = {}) => { const q = R.T(p), r = R.rot([p[0], p[1] + R.U * 0.3]); return { x: q[0], y: q[1], k: R.k, yaw: (o.yaw ?? 25) * R.f, pitch: o.pitch ?? 0, roll: (o.roll ?? 0) * R.f + r }; };
 
 const hid = (a) => !(a?.grip || a?.wrist) || (a.mix ?? 1) < 0.35;   // a far arm at rest stays behind the body, hand and all
+// a hand on its way swings round the shoulder (never straight through it, that would fold the elbow)
+const swing = (S, a, b, u) => { const A = Math.atan2(a[1] - S[1], a[0] - S[0]), r0 = Math.hypot(a[0] - S[0], a[1] - S[1]), r1 = Math.hypot(b[0] - S[0], b[1] - S[1]); let d = Math.atan2(b[1] - S[1], b[0] - S[0]) - A; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const r = lerp(r0, r1, u); return [S[0] + Math.cos(A + d * u) * r, S[1] + Math.sin(A + d * u) * r]; };
 // ---------- arms: d = the pose's own arm (typed units), o = the scene's wish (screen px)
 function armOf(R, who, name, d, o = {}) {
   const c = { ...d, ...o }; if (c.hide) return { arm: "", under: "", over: "", at: null, miss: 0, hide: true };
   const F = R.f, S = R.T(d.S), own = !o.wrist && !o.grip, tgt = o.grip ?? o.wrist, side = (c.side ?? 1) * F, bend = (o.bend ?? (d.auto && !own ? ((tgt[0] - S[0]) * F >= 0 ? 1 : -1) : d.bend ?? 1)) * F;
   const ang = o.ang !== undefined ? o.ang : d.ang !== undefined && !o.pose && own ? (F > 0 ? d.ang : 180 - d.ang) : undefined; let g = o.grip, wr = o.wrist;
-  if (own) { if (d.G) g = R.T(d.G); else wr = R.T(d.W); } else if (o.mix !== undefined) { const rest = R.T(d.W ?? d.G), m = clamp(o.mix); if (g) g = l2(rest, g, m); else wr = l2(rest, wr, m); }
+  if (own) { if (d.G) g = R.T(d.G); else wr = R.T(d.W); } else if (o.mix !== undefined) { const rest = R.T(d.W ?? d.G), m = clamp(o.mix); if (g) g = swing(S, rest, g, m); else wr = swing(S, rest, wr, m); }
   const r = limb({ from: S, pose: c.pose ?? "rest", ...(g ? { grip: g } : { wrist: wr }), ang, to2: c.to2, u: c.u, bend, side, k: R.k, who, l: c.l, light: R.lt, roll: c.roll, size: c.size, grey: c.grey, sleeve: c.sleeve, holds: c.holds, touch: c.touch, cover: c.cover ?? (c.behind ? "body" : undefined), flexMax: c.flexMax, elbow: d.El && own && !o.free ? R.T(d.El) : undefined, fore: c.fore ?? (d.l ? Math.min(1, (d.l[0] + d.l[1]) / 2.05) : 1), owner: `${who}.${name}`, edge: c.edge });
   if (d.seam && R.T(d.seam)) { const L = R.P(d.seam); r.arm += form(R, L, who === "mateo" ? M.shirt : M.blouse, null, "", { raw: 1, ink: 0, rim: 0 }); }
   return { ...r, top: c.top, behind: c.behind, noHand: c.noHand };
