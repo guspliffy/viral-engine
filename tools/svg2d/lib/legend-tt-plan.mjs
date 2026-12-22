@@ -37,9 +37,11 @@ export const VIEWS = {
 };
 export const PLANTS = {
   1: [0.2], 3: [2.08, 2.38], 15: [0.05, 0.19, 0.33, 0.47, 0.61, 0.75, 0.89, 1.03, 1.17, 1.31, 1.45, 1.59, 1.73, 1.87, 2.01],   // SA
+  16: [2.75], 18: [2.42, 3.02], 19: [0.55, 0.72], 25: [0.12], 28: [0.86, 1.0, 1.15, 1.31, 1.48, 1.66, 1.85, 2.05, 2.27], 31: [0.35, 0.92, 1.62, 2.95, 3.45],   // SB (16-32)
 };
 export const KNOCKS = {
   12: [0.15, 0.32, 0.49, 0.79, 1.1, 1.27, 1.44, 1.74],   // SA: Hana's elbow three and one, Mika's mitten the same back
+  22: [0.62, 0.79, 0.96, 1.2], 30: [1.46, 1.63, 1.8, 2.1],   // SB: Hana's elbow
 };   // KNOCKS[shot] = [t, t, t, t] (three and one), same clock
 export function cam(z = 1, [px, py] = [540, 960], [dx, dy] = [0, 0], rot = 0) { const r = (v) => Math.round(v * 1000) / 1000; return `translate(${r(px + dx)} ${r(py + dy)})${rot ? ` rotate(${r(rot)})` : ""} scale(${r(z)}) translate(${r(-px)} ${r(-py)})`; }
 export { clamp };
