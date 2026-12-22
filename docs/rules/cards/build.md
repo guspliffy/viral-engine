@@ -22,7 +22,7 @@ whole range through `limbgate` + `headcheck`; faults go in the fix batch above.
 
 **2. Board = the designers' own code.** Two Opus composers split the film by place: each codes its full pictures AND
 the shots' movement (`stateOf(shot, t)`) from the director's shot spec, so the board only wires them in; no slice
-wave (Kuntilanak: design + board ~$50, target $60). Run `tools/svg2d/film.mjs` over the whole
+wave (Kuntilanak: design + board ~$50, target $60). Mouths: `mouthAt` from `tools/svg2d/lib/mouthtime.mjs`, never a copy in the board. Run `tools/svg2d/film.mjs` over the whole
 film: the one design check judges it in motion. Only a film with a stock cast gets slice builders (`BRIEF.md`).
 
 **3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
