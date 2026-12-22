@@ -29,7 +29,7 @@ function draw25(t, x) {
   const mv = Math.min(t - (reach - R), R + 1.25);
   const J = actorOf("june", Aj.yaw >= 0 ? 1 : -1), S = actorOf("sam", Aj.yaw >= 0 ? 1 : -1);
   const joy = { state: "joy", tear: clamp((t - 62.9) / 0.5) };
-  const s0 = sib("phoneCall", J, S, mv, { take: -3, tug: -6, reach: R, yaw: Aj.yaw, hook: [0, 0], seed: 0, tear: joy.tear });
+  const s0 = sib("phoneCall", J, S, mv, { take: -3, tug: -6, reach: R, yaw: -90, hook: [0, 0], seed: 0, tear: joy.tear });
   const at = { x: Aj.x - s0.J.x * Aj.k, y: Aj.y, k: Aj.k, on: "floor" };
   const pk = Aj.k;
   at.props = [{ who: "J", side: s0.pts.side, prop: BP.holdSpec(pk * 0.05, { cordTo: [-200, 900], inner: false }) }];
