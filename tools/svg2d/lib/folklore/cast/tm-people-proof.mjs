@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import * as TM from "../../legend-tm-look.mjs";
 import * as MAN from "./tm-man.mjs";
+import * as GR from "./tm-granny.mjs";
 const OUT = process.argv[3] ?? "/mnt/project-files/videos/folklore-legend/two-mouths/sheets/", KEY = "/home/user/viral-engine/storyboards/series/legend/two-mouths/design/ref/";
 const { M } = TM;
 const cell = (x, y, w, h, inner, lab, bg) => `<svg x="${x}" y="${y}" width="${w - 6}" height="${h - 6}" viewBox="0 0 ${w - 6} ${h - 6}"><rect width="${w}" height="${h}" fill="${bg ?? M.wall}"/>${inner}<text x="8" y="22" font-family="Georgia" font-size="18" fill="#fff">${lab}</text></svg>`;
@@ -25,13 +26,48 @@ const SHEETS = {
     await save("h1-man-faces", 1740, 1340, s);
   },
   async poses() {
-    const L = [["beamLie", { x: 330, y: 170, k: 150 }], ["beamLie", { x: 330, y: 170, k: 150, sink: .75 }, "sink .75"], ["beamLie", { x: 250, y: 200, k: 150, handR: [400, 130], head: { yaw: 0, expr: "held", look: [.8, 0] } }, "pushFish"], ["wriggle", { x: 230, y: 190, k: 130 }], ["wriggle", { x: 230, y: 190, k: 130, handL: [90, 270] }, "to box"], ["foot", { x: 130, y: 330, k: 100 }],
+    const sinkP = (b, st) => b.back + `<rect y="${st.y}" width="400" height="100" fill="${M.beam}"/>` + b.front + b.hands, L = [["beamLie", { x: 330, y: 170, k: 150 }], ["beamLie", { x: 330, y: 170, k: 150, sink: .75 }, "sink .75"], ["beamLie", { x: 250, y: 200, k: 150, handR: [400, 130], head: { yaw: 0, expr: "held", look: [.8, 0] } }, "pushFish"], ["wriggle", { x: 230, y: 190, k: 130 }], ["wriggle", { x: 230, y: 190, k: 130, handL: [90, 270] }, "to box"], ["foot", { x: 130, y: 330, k: 100 }],
       ["hearth", { x: 160, y: 345, k: 125 }], ["coin", { x: 180, y: 345, k: 130 }], ["kneelUp", { x: 180, y: 345, k: 130 }], ["kneelBeam", { x: 180, y: 345, k: 130 }], ["hugBox", { x: 180, y: 345, k: 130 }], ["armClose", { x: 160, y: 190, k: 150 }],
       ["stand", { x: 180, y: 352, k: 52 }], ["rescue", { x: 170, y: 640, k: 110 }], ["rescue", { x: 170, y: 640, k: 110, sprig: true }, "sprig"], ["leaf", { x: 170, y: 640, k: 105 }], ["overShoulder", { x: 180, y: 190, k: 150 }], ["tub", { x: 200, y: 320, k: 125, flip: true }, "tub flip"],
       ["bowBack", { x: 210, y: 352, k: 55, phase: .1 }], ["run", { x: 200, y: 345, k: 52, phase: .0 }], ["run", { x: 200, y: 345, k: 52, phase: .3, view: "q" }, "run q"], ["tiptoe", { x: 190, y: 350, k: 54, phase: .1 }], ["sell", { x: 190, y: 350, k: 52, phase: .05 }], ["land", { x: 190, y: 350, k: 54, u: .32 }],
       ["hang", { x: 190, y: 40, k: 55 }], ["stretch", { x: 190, y: 190, k: 105 }], ["fall", { x: 190, y: 150, k: 100 }], ["lieFlat", { x: 190, y: 290, k: 165 }], ["stand", { x: 180, y: 352, k: 52, flip: true }, "stand flip"], ["land", { x: 190, y: 350, k: 54, u: .72 }, "dust"]], w = 380, h = 370; let s = "";
-    L.forEach(([p, st, l], i) => { s += cell((i % 6) * w, Math.floor(i / 6) * h, w, h, `<rect y="${p === "beamLie" ? st.y : 345}" width="400" height="${p === "beamLie" ? 110 : 60}" fill="${M.beam}"/>` + put(MAN.man(p, { t: 1.2, ...st })), l ?? p); });
+    L.forEach(([p, st, l], i) => { s += cell((i % 6) * w, Math.floor(i / 6) * h, w, h, `<rect y="${p === "beamLie" ? st.y : 345}" width="400" height="${p === "beamLie" ? 110 : 60}" fill="${M.beam}"/>` + (st.sink ? sinkP : put)(MAN.man(p, { t: 1.2, ...st }), st), l ?? p); });
     await save("h1-man-poses", 6 * w, 5 * h, s, 1560);
+  },
+  async key() {
+    const w = 540, box = (x, y, z) => `<g transform="translate(${x} ${y}) scale(${z})"><path d="M-56,-32L30,-44L72,-14L70,28L-10,54L-54,24Z" fill="${M.box}" stroke="#1a0f22" stroke-width="5"/><path d="M-56,-32L-12,-8L-10,54M-12,-8L72,-14" stroke="#1a0f22" stroke-width="4" fill="none"/></g>`, bowl = (x, y, z) => `<path d="M${x - 55 * z},${y - 50 * z}Q${x},${y - 80 * z} ${x + 55 * z},${y - 50 * z}Q${x + 45 * z},${y} ${x},${y}Q${x - 45 * z},${y} ${x - 55 * z},${y - 50 * z}Z" fill="${M.bowl}" stroke="#1a0f22" stroke-width="4"/>`; let s = "";
+    const A = MAN.man("beamLie", { x: 300, y: 184, k: 141, t: 1, noseDrop: .8, head: { yaw: 0, pitch: 25, expr: "dread", look: [0, .4], blink: 0 } });
+    s += cell(0, 0, w, 330, key("key-I1", 0, 150, 0, 0, .597), "key-I1") + cell(w, 0, w, 330, `<rect y="184" width="600" height="104" fill="${M.beam}" stroke="#1a0f22" stroke-width="5"/>` + A.back + A.front + box(...A.at.box, .9) + A.hands, "beamLie");
+    TM.mood("cosy"); const B = MAN.man("hearth", { x: 165, y: 640, k: 184, t: 1, sweat: 3, head: { yaw: 38, expr: "crampSmile", look: [.5, -.2], blink: 0 } });
+    s += cell(0, 330, w, 700, key("key-I2", 0, 650, 0, 0, .93), "key-I2") + cell(w, 330, w, 700, `<rect y="600" width="600" height="120" fill="${M.mat}"/>` + B.back + B.front + bowl(B.at.far[0], B.at.far[1] + 6, .95) + B.hands, "hearth");
+    TM.mood("moon"); const C = MAN.man("tub", { x: 350, y: 330, k: 141, flip: true, t: 1, head: { yaw: -38, expr: "dread", look: [-.4, -.7], blink: 0 }, far: { W: [1.1, -2.0] } });
+    s += cell(2 * w, 0, w, 420, key("key-I4", 380, 180, 0, 0, 1.0), "key-I4") + cell(3 * w, 0, w, 420, C.back + C.front + box(C.at.near[0] - 25, C.at.near[1] - 5, 1.1) + C.hands + `<path d="M130,330Q340,360 540,290V420H130Z" fill="${M.wood}" stroke="#1a0f22" stroke-width="6"/>`, "tub", M.night2);
+    TM.mood("cosy"); const D2 = MAN.man("kneelUp", { x: 200, y: 590, k: 200, t: 1, head: { yaw: 38, roll: -28, expr: "dread", look: [.1, -.85], blink: 0 } });
+    s += cell(2 * w, 420, w, 610, key("key-I6", 85, 850, 0, 0, .93), "key-I6") + cell(3 * w, 420, w, 610, `<rect y="560" width="600" height="120" fill="${M.floor}"/>` + put(D2), "kneelUp");
+    await save("h1-key", 4 * w, 1030, s, 1600);
+  },
+  async granny() {
+    let s = ""; const gh = (o) => { const h = GR.grannyHead(o); return h.back + h.front; };
+    Object.keys(GR.GRANNY_EXPR).forEach((e, i) => { s += cell(i * 300, 0, 300, 330, gh({ x: 160, y: 195, k: 235, yaw: e === "neutral" ? 0 : 38, expr: e, t: 1, blink: 0, look: [.3, 0], talk: e === "angry" ? .4 : 0 }), e); });
+    s += cell(1500, 0, 300, 330, gh({ x: 140, y: 195, k: 235, yaw: -38, expr: "alarm", t: 1, blink: 0, talk: 1 }), "alarm, talk, -38");
+    TM.mood("neigh"); const h = 800, m1 = MAN.man("rescue", { x: 380, y: 760, k: 118, flip: true, t: 1, head: { expr: "panic", yaw: -38 }, near: { hide: true }, far: { W: [1.2, -4.3], hand: "relax" } }), wr = [m1.at.fore.far(.45), m1.at.fore.far(.85)];
+    const g1 = GR.granny("pull", { x: 150, y: 760, k: 112, t: 1, head: { talk: .8 }, handL: wr[1], handR: wr[0] });
+    s += cell(0, 330, 600, h, g1.back + put(m1) + g1.front + g1.hands, "pull (19B)");
+    const m2 = MAN.man("rescue", { x: 360, y: 760, k: 118, t: 1 }), g2 = GR.granny("beside", { x: 150, y: 760, k: 112, t: 1, handR: [m2.at.back[0] + 14, m2.at.back[1] - 10] });
+    s += cell(600, 330, 600, h, g2.back + put(m2) + g2.front + g2.hands, "beside (20)");
+    TM.mood("morning"); const m3 = MAN.man("leaf", { x: 420, y: 760, k: 112, t: 1 }), g3 = GR.granny("folded", { x: 170, y: 760, k: 108, t: 1 });
+    s += cell(1200, 330, 600, h, put(g3) + put(m3), "folded + leaf (34)");
+    await save("h1-granny", 1800, 1130, s, 1200);
+  },
+  async motion() {
+    const strip = (y, h, lab, N, f, w) => { let s = ""; for (let i = 0; i < N; i++) s += cell(i * w, y, w, h, f(i / 12, i), i ? "" : lab); return s; }, fl = (y) => `<rect y="${y}" width="400" height="80" fill="${M.floorD}"/>`; let s = "";
+    s += strip(0, 230, "run side, 0.6 s a cycle", 12, (t) => fl(205) + put(MAN.man("run", { x: 85, y: 205, k: 30, t, phase: t / .6 })), 160);
+    s += strip(230, 230, "run 3/4", 12, (t) => fl(205) + put(MAN.man("run", { x: 85, y: 205, k: 30, t, phase: t / .6, view: "q" })), 160);
+    s += strip(460, 230, "bowBack (bow, then walks back)", 12, (t, i) => fl(205) + put(MAN.man("bowBack", { x: 105 - i * 2 + MAN.manRoot("bowBack", Math.max(0, t * 1.6 - .5)) * 8, y: 205, k: 30, t: t * 2, bow: t * 3, phase: Math.max(0, t * 1.6 - .5) })), 160);
+    s += strip(690, 240, "sell, 1 s loop", 12, (t) => fl(215) + put(MAN.man("sell", { x: 72, y: 215, k: 30, t, phase: t })), 160);
+    s += strip(930, 230, "land, 1.7 s", 12, (t, i) => fl(205) + put(MAN.man("land", { x: 72, y: 205, k: 30, t: t, u: i / 11, drop: 1.2 })), 160);
+    s += strip(1160, 150, "sink 0..1", 12, (t, i) => { const b = MAN.man("beamLie", { x: 105, y: 70, k: 62, t, sink: i / 11 }); return b.back + `<rect y="70" width="200" height="46" fill="${M.beam}"/>` + b.front + b.hands; }, 160);
+    await save("h1-motion", 1920, 1310, s, 1560);
   },
 };
 const which = process.argv[2]; TM.resetIds(); TM.mood("cosy");
