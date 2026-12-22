@@ -135,7 +135,7 @@ export const GUDRUN_EXPR = {
   freeze: { open: 1.24, low: -.06, bi: .034, ba: .034, bo: .018, ms: 1.15, mw: 1.12, iris: .8, bl: .3 }, lie: { open: 1.12, low: .14, bi: .052, ba: .016, bo: -.02, bk: .7, ms: 1.0, mw: 1.08, iris: .84, wet: .8, trem: .6, bl: .25 },
   startle: { open: 1.32, low: -.1, bi: .04, ba: .046, bo: .03, mo: .06, mw: .58, mr: .8, ms: 0, iris: .82, bl: .3 }, strain: { open: .5, low: .34, bi: -.036, ba: -.02, bo: .008, bk: 1, mo: .052, mw: 1.12, ms: -.35, clench: 1, bl: .9 },
   fear: { open: 1.26, low: -.08, bi: .056, ba: .03, bo: -.006, bk: .6, mo: .05, mw: .86, ms: -.65, iris: .78, bl: .25 }, breathless: { open: .86, low: .08, bi: .036, ba: .016, bo: -.006, bk: .3, mo: .075, mw: .74, mr: .5, ms: 0, bl: 1 },
-  broken: { open: .98, low: .14, bi: .076, ba: .02, bo: -.03, bk: .8, mo: .034, mw: .8, ms: -.62, iris: .95, wet: 1, tear: .5, trem: 1, bl: .55 }, listen: { open: 1.1, low: 0, bi: .02, ba: .012, bo: .004, bk: .2, mo: .014, mw: .66, ms: 0, lx: .4, bl: .4 },
+  broken: { open: .98, low: .14, bi: .076, ba: .02, bo: -.03, bk: .8, mo: .036, mw: .76, ms: -.38, iris: .95, wet: 1, tear: .5, trem: 1, bl: .55 }, listen: { open: 1.1, low: 0, bi: .02, ba: .012, bo: .004, bk: .2, mo: .014, mw: .66, ms: 0, lx: .4, bl: .4 },
   tearProfile: { open: 0, low: 0, bi: .026, ba: .004, bo: -.022, bk: .3, mo: .022, mw: .62, ms: -.3, tear: 1, bl: .5 }, torn: { open: .84, low: .2, bi: .046, ba: .01, bo: -.02, bk: .8, ms: -.2, mw: .86, press: 1, tear: 1, wet: .7, bl: .6 },
   closedSad: { open: 0, low: .05, bi: .052, ba: .01, bo: -.026, bk: .5, ms: -.1, mw: .72, tear: .35, bl: .45 }, horror: { open: 1.42, low: -.14, bi: .066, ba: .05, bo: .014, bk: .5, mo: .135, mw: .7, mr: 1, ms: 0, iris: .7, bl: .1 },
   understand: { open: 1.32, low: -.08, bi: .056, ba: .036, bo: .004, bk: .4, mo: .034, mw: .6, mr: .3, ms: -.2, iris: .8, wet: .5, bl: .15 }, cry: { open: 1.28, low: -.08, bi: .07, ba: .034, bo: -.012, bk: .6, mo: .265, sq: .25, mw: .96, mr: .8, ms: 0, iris: .84, wet: .4, bl: .7 },
@@ -169,7 +169,7 @@ function head(o, G, who) {
   const Pf = (p) => P(p, .36 * Math.sqrt(Math.max(.05, 1 - (p[1] / .75) ** 2)) * (.45 + .55 * front) + .04);
   const K = (q) => keyed(G[q], a), lw = Math.max(k < 60 ? 1.6 : 3, .026 * k), li = Math.max(1.3, .015 * k), ink = C.ink, talk = clamp(o.talk ?? 0), blink = clamp(o.blink ?? 0), side0 = sm(0, 16, a), prof = sm(79, 86, a), at = {};
   // ---- skin: the jaw drops with the mouth; in profile an open mouth cuts into the outline
-  const sk = K("skin").map((p) => [...p]), jaw = talk * .03 + X.mo * .3, gape = Math.max(0, X.mo + talk * .07 - .03) * prof * (a < 112 ? 1 : 0);
+  const sk = K("skin").map((p) => [...p]), jaw = talk * .03 + X.mo * .3, gape = clamp(X.mo + talk * .07 - .03, 0, .18) * prof * (a < 112 ? 1 : 0);
   for (const [i, w] of [[7, .2], [8, .7], [9, 1], [10, 1], [11, .8], [12, .3]]) sk[i][1] += jaw * w; sk[7][0] -= gape * .34; sk[7][1] += gape * .1; sk[8][0] -= gape * .1; sk[6][1] -= gape * .2; sk[5][1] -= gape * .1; sk[4][1] -= gape * .12; sk[8][1] += gape * .12;
   const skz = [.36, .3, .16, .14, .13, .13, .13, .14, .15, .17, .22, .26, .2, .1, .02, .3], skP = sk.map((p, i) => P(p, skz[i] * (a > 100 ? .4 : 1))), skD = curve(skP, [0, 15]);
   // ---- hair masses; the wind pulls the back of them out into the plaits
@@ -187,7 +187,7 @@ function head(o, G, who) {
   const LN = sis ? [[.42, .4, .04, .72, .8], [.86, .74, .02, .9, .9]] : [[.12, .16, .3, 1, 1.15], [.42, .46, .04, .5, 1.1], [.6, .44, .34, 1, 1.35], [.3, .3, .06, .4, .8], [.9, .86, .06, .4, .8]];
   const LF = sis ? [[.5, .5, .1, .7, .7]] : [[.38, .5, .08, .8, 1.1]];
   // one lock lying over the others (keys I6, I8): from the crown down the outside, a little proud of the outline
-  const over = (q, on = 1) => { if (small || sis) return ""; const e0 = strandPts(q, .72, .5, .06, 1, 8, .09), e1 = strandPts(q, 1, 1, .06, 1, 8, 0).map(([x, y], i) => { const b = .022 * Math.sin(Math.PI * clamp((i - 2) / 5)) * on, l = Math.hypot(x, y) || 1; return [x + x / l * b, y + y / l * b]; }), D = curve(e0.concat(e1.slice().reverse()).map(PH), [0, 7, 8, 15]);
+  const over = (q, on = 1) => { if (small || sis) return ""; const e0 = strandPts(q, .72, .5, .03, 1, 8, .09), e1 = strandPts(q, 1, 1, .03, 1, 8, 0).map(([x, y], i) => { const b = .022 * Math.sin(Math.PI * clamp((i - 2) / 5)) * on, l = Math.hypot(x, y) || 1; return [x + x / l * b, y + y / l * b]; }), D = curve(e0.concat(e1.slice().reverse()).map(PH), [0, 7, 8, 15]);
     return fillP(D, C.hair) + clip(D, lock(q, .84, .74, 1.1, 1.1, .1, .75, C.hairL, .5) + lock(q, .7, .5, .78, .62, .3, 1, C.hairD, .42)) + brush(e1.map(PH), [.3, .8, 1, 1, 1, 1, .95, .7].map((v) => v * lw), ink) + brush(e0.map(PH), [.1, .8, 1, 1, 1, 1, .9, .3].map((v) => v * li * 1.5), C.strand) + brush(strandPts(q, .88, .76, .22, .92).map(PH), (u) => li * 1.1 * Math.min(1, 4 * u, 4 * (1 - u)), C.strand); };
   // ---- ears ----
   const ear = (key, far) => {
@@ -275,7 +275,7 @@ function tearFall(K, Pf, amt, k, C, li, t, seed, skP) {   // in profile: the tea
 function brow(e, side, G, X, q, by) {
   const [cx, cy, w] = e, { Pf, k, C } = q, b = G.brow, f = w / G.eyeN[0][2], near = side < 0 ? 1 : -1, bd = q.blink * .008 + (X.open < .4 ? .008 : 0), sk = X.skew * (side < 0 ? .04 : 0);
   const p = ([x, y], l, kn = 0) => Pf([cx + near * (x + kn * .02 * X.bk) * f, cy + by + y - l - sk + bd]), o = p(b.o, X.bo), m = p(b.m, X.ba), i = p(b.i, X.bi, 1), om = p([(b.o[0] + b.m[0]) / 2, (b.o[1] + b.m[1]) / 2 - .009], (X.bo + X.ba) / 2), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .003], (X.ba + X.bi) / 2);
-  return brush([o, om, m, mi, i], [.1, .62, .95, 1.05, .8].map((v) => v * b.w * k), C.brow);
+  return brush([o, om, m, mi, i], [.1, .62, .95, 1.05, .42].map((v) => v * b.w * k), C.brow);
 }
 function nose(p0, Pf, k, a, yaw, G, C) {
   let p = p0; if (a < 14) { const u = Math.abs(yaw) / 14; p = p0.map((r, i) => [lerp([.004, .004, .012, -.012][i], r[0], .35 + .65 * u), r[1]]); }
