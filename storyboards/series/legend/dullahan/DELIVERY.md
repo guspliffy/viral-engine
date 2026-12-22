@@ -55,3 +55,5 @@ Time: story lock 08:53, look OK 10:15, build 10:16, delivery 12:30 Berlin (18 mi
 - Fix on test: PR 526 (designers' own code goes straight into the film). Verdict: holds a second time: design + shots $40.7
   (Kuntilanak $41.5, Black-Eyed Children $79).
 - Next fix offered: `patch-render.mjs`: after the first render, a fix redraws only the changed parts instead of the whole film.
+
+Jonny 22 Dec 22:39 Berlin: "well done. i like the character design from the recent videos a lot. you can merge it"
