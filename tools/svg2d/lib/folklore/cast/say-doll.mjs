@@ -40,7 +40,7 @@ function head(F, H, q, o, lw) {   // F(x, y) in head heights -> px, rigid; H = h
 }
 // wool: every strand grows out of the scalp and falls to the real floor
 function strands(F, H, q, o, lw, front) {
-  const rot = (o.rot ?? 0) * D, sw = (o.swing ?? 0) * D, dn = [Math.sin(sw), Math.cos(sw)], t = o.t ?? 0, sd = o.seed ?? 1; let s = "";
+  const rot = (o.rot ?? 0) * D, sw = (o.swing ?? 0) * D, dr = front ? -rot * .9 : 0, dn = [Math.sin(sw + dr), Math.cos(sw + dr)], t = o.t ?? 0, sd = o.seed ?? 1; let s = "";
   const L = front ? Math.abs((((o.rot ?? 0) % 360) + 540) % 360 - 180) > 50 ? [] : [[-62, .72], [-40, .8], [42, .8], [64, .7]] : [[-150, .5], [148, .5], [-122, .95], [120, .95], [-100, 1.12], [100, 1.1], [-82, 1.1], [82, 1.12], [-64, 1.05], [64, 1.02], [-45, .85], [46, .85]];
   L.forEach(([deg, len], i) => {
     const a = deg * D, r = F(.46 * Math.sin(a), -.46 * Math.cos(a)), o1 = [Math.sin(a + rot), -Math.cos(a + rot)], wv = Math.sin(t * 1.7 + i * 1.3 + sd) * .02, C = [], l = len * (1 + .12 * (hash(sd + i * 2.3) - .5)) * q;

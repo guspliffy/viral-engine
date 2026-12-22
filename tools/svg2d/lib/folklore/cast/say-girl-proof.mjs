@@ -47,10 +47,30 @@ const SHEETS = {
     s += cell(880, 0, 540, 560, img("crop-I7.jpg", 0, 0, 941), "I7", [80, 390, 580, 370]) + cell(1420, 0, 540, 560, (() => { const d = doll({ pose: "jaw", k: 245, neck: [505, 440], hem: [665, 452], teeth: [[555, 470], [586, 475], [622, 478], [650, 462], [672, 440]], jaw: .5, t: 1 }), a = G.girl("push", { x: 300, y: 612, k: 245, t: 1, armL: d.at.handL, armR: d.at.handR }, { expr: "brave", look: [.6, -.35] }); return a.back + a.front + d.svg + d.over + a.hands; })(), "push", [80, 390, 580, 370]);
     s += cell(1960, 0, 440, 560, img("key-I9.jpg", 0, 0, 619), "I9", [70, 760, 400, 340 * 1.5]) + cell(2400, 0, 440, 560, g("stand9", { x: 290, y: 868, k: 185 }, { expr: "ask", look: [-.4, -.7] }), "stand9 back", [70, 760, 400, 510]);
     const row = [["lie, peek 0", "lie", { peek: 0 }, { expr: "hush", look: [-.3, -.4] }], ["lie, peek 1", "lie", { peek: 1 }, { expr: "wide", look: [-.3, -.5] }], ["sit hug", "sit", {}, { expr: "knows" }], ["sit mouth", "sit", { arms: "mouth" }, { expr: "hush" }], ["sit reach", "sit", { arms: "reach" }, { expr: "hope", look: [-.6, .3] }], ["sit off .4", "sit", { off: .4 }, { expr: "shout" }], ["sit off 1", "sit", { off: 1 }, { expr: "shout" }], ["sit shout", "sit", { off: 1, arms: "shout" }, { expr: "shout" }]];
-    row.forEach(([n, p, st, hd], i) => { s += cell((i % 4) * 710, 570 + Math.floor(i / 4) * 710, 710, 710, g(p, { x: 540, y: 960, k: 470, ...st }, hd), n, [0, 330, 1080, 1080]); });
+    row.forEach(([n, p, st, hd], i) => { s += cell(i * 354, 570, 354, 500, g(p, { x: 540, y: 960, k: 470, ...st }, hd), n, [0, 400, 1080, 1520]); });
     const r2 = [["climb back u .3", "climb", { u: .3 }, {}], ["climb back u 1", "climb", { u: 1 }, {}], ["climb front u 1", "climb", { u: 1, view: "front" }, { expr: "brave" }], ["count", "count", {}, { expr: "shout" }], ["held", "held", {}, { expr: "relief" }], ["ash", "ash", {}, { expr: "ask", look: [.4, .6] }], ["run", "run", { phase: .4 }, { expr: "hope" }], ["run u 1", "run", { u: 1 }, { expr: "relief" }], ["stand9 front", "stand9", { turn: "front" }, { expr: "no" }]];
-    r2.forEach(([n, p, st, hd], i) => { const run = p === "run"; s += cell(i * 315, 2000, 315, 560, g(p, { x: 150, y: run ? 80 : p === "climb" ? 230 : 130, k: run ? 105 : 130, ...st }, hd), n); });
-    await sheet("say-girl-bodies", 2840, 2560, s, 1800);
+    r2.forEach(([n, p, st, hd], i) => { const run = p === "run"; s += cell(i * 315, 1080, 315, 560, g(p, { x: 150, y: run ? 80 : p === "climb" ? 230 : 130, k: run ? 105 : 130, ...st }, hd), n); });
+    await sheet("say-girl-bodies", 2840, 1645, s, 1580);
+  },
+  async zoom() {
+    SY.mood("amber"); let s = ""; const g = (p, st, hd) => G.girl(p, { t: 1, ...st }, hd).svg, k = 245;
+    const push = () => { const d = doll({ pose: "jaw", k, neck: [520, 440], hem: [690, 446], teeth: [[555, 470], [586, 475], [622, 478], [650, 462], [672, 440]], jaw: .5, t: 1 }), a = G.girl("push", { x: 300, y: 612, k, t: 1, armL: d.at.handL, armR: d.at.handR }, { expr: "brave", look: [.6, -.35], yaw: 62 }); return a.back + a.front + d.svg + d.over + a.hands; };
+    s += cell(0, 0, 700, 700, push(), "push", [60, 330, 760, 760]) + cell(700, 0, 700, 700, g("lie", { x: 540, y: 960, k: 470 }, { expr: "wide", look: [-.4, -.4] }), "lie", [0, 440, 1080, 1080]);
+    s += cell(0, 700, 700, 700, g("sit", { x: 540, y: 960, k: 470, arms: "mouth" }, { expr: "hush" }), "mouth", [0, 640, 1080, 1080]) + cell(700, 700, 700, 700, g("between", { x: 520, y: 280, k: 190 }, { expr: "tearful", tear: .5, look: [.85, -.15], yaw: 24 }), "between", [320, 160, 420, 420]);
+    await sheet("zoom", 1400, 1400, s, 1200);
+  },
+  async motion() {   // 12 fps strips
+    SY.mood("amber"); let s = "", y = 0; const n = 12, eio = G.ease, row = (lb, f, vb, h = 200) => { for (let i = 0; i < n; i++) s += cell(i * 150, y, 150, h, f(i / 12, i), i ? "" : lb, vb); y += h; };
+    const kf = (t, a, b, l) => eio((t - a) / l) * b, by = (t) => 40 - kf(t, .2, 60, .267), yf = (t) => by(t);
+    row("60 deg in 8 f, eyes first", (t) => { const Y = yf(t - .1), g = G.girl("sit", { x: 540, y: 960, k: 470, t }, { yaw: Y, look: [-kf(t, .08, 1, .1) + kf(t, .42, .9, .15), 0], past: (q) => ({ x: 540, y: 960, roll: 0, yaw: yf(q - .1) }) }); return g.svg; }, [0, 420, 1080, 1440]);
+    row("peek 0 .. 1", (t, i) => G.girl("lie", { x: 540, y: 960, k: 470, t, peek: i / 9 }, { expr: { from: "hush", to: "wide", u: i / 9 }, look: [-.4, -.4] }).svg, [0, 420, 1080, 1440]);
+    row("blanket off 0 .. 1 (1 s)", (t, i) => G.girl("sit", { x: 540, y: 960 - 30 * Math.sin(Math.PI * Math.min(1, i / 8)), k: 470, t, off: i / 11 }, { expr: { from: "uneasy", to: "shout", u: i / 6 } }).svg, [-160, 380, 1400, 1866]);
+    row("hug -> mouth", (t, i) => G.girl("sit", { x: 540, y: 960, k: 470, t, arms: { from: "hug", to: "mouth", u: i / 8 } }, { expr: { from: "hope", to: "hush", u: i / 8 } }).svg, [0, 420, 1080, 1440]);
+    row("climb back", (t, i) => G.girl("climb", { x: 540, y: 1150, k: 330, t, u: i / 11, armR: [640, 560] }).svg + `<path d="M-50 1500h420v500h-420zM700 1500h420v500h-420z" fill="${SY.M.vinyl}"/>`, [0, 520, 1080, 1440]);
+    row("push, jaw 0 .. 1", (t, i) => { const w = 6 * Math.sin(t * 20), T = [[640, 905], [682, 925], [724, 930], [766, 918], [806, 890]].map(([a, b]) => [a, b + w]), d = doll({ pose: "jaw", k: 350, neck: [600, 890 + w * .6], hem: [835, 895 + w * .5], teeth: T, jaw: i / 10, t }), a = G.girl("push", { x: 330, y: 1060, k: 350, t, armL: d.at.handL, armR: d.at.handR }, { expr: "brave", look: [.6, -.4], talk: Math.abs(Math.sin(t * 9)) }); return a.back + a.front + d.svg + T.map((p) => `<path d="M${p[0] - 16} ${p[1] - 260}h32l-16 260z" fill="${SY.E.tooth}" stroke="${SY.E.ink}" stroke-width="6"/>`).join("") + d.over + a.hands; }, [20, 560, 1080, 1440]);
+    row("tear 0 .. 1", (t, i) => G.girl("between", { x: 540, y: 960, k: 470, t }, { expr: { from: "uneasy", to: "tearful", u: i / 4 }, tear: i / 11, look: [.6, -.2] }).svg, [60, 560, 960, 1280]);
+    row("run", (t, i) => G.girl("run", { x: 540, y: 500, k: 262, t, phase: i / 4, u: (i - 7) / 4 }, { expr: "hope", past: (q) => ({ x: 540 + q * 500, y: 500, roll: 0 }) }).svg, [60, 280, 960, 1280]);
+    await sheet("say-girl-motion", 1800, y, s, 1580);
   },
 };
 export { SHEETS };

@@ -151,7 +151,7 @@ export function girlHead(o = {}) {
     f += `<clipPath id="${id}"><path d="${skD}"/></clipPath>` + fillP(skD, M.skin) + `<g clip-path="url(#${id})">`;
     // shadow side: under the curls and along the near jaw, both hand-cut
     const hs = [S[14], S[15], S[16], S[17], S[0], S[1], S[2], S[3]], dn = ([x, y], q) => { const m = q * k; return [x + sr * -m, y + cr * m]; };
-    f += fillP(curve([...hs, ...hs.map((p, i) => dn(p, [.0, .035, .05, .055, .05, .05, .04, .0][i])).reverse()]), M.skinS, .5);
+    f += fillP(curve([...hs, ...hs.map((p, i) => dn(p, [.0, .035, .05, .055, .05, .05, .04, .0][i])).reverse()]), M.skinS, .4);
     const j = [11, 12, 13, 14].map((i) => sk[i]), w0 = .55 + .45 * sm(0, 25, a); f += fillP(curve([...j.map((p) => P(p, .1)), ...[...j].reverse().map(([x, y], i) => P([x + [.1, .105, .085, .0][i] * w0, y - [.0, .05, .055, .0][i] * w0], .1))]), M.skinS, .42);
     for (const [n, z] of [["blN", 1], ["blF", 1]]) { const p = g(n), sq = n === "blF" ? lerp(1, .45, sm(0, 60, a)) : lerp(1, .82, sm(60, 100, a)), [x, y] = Pf(p); f += fillP(curve(blob(0, 0, .083 * k * sq, .08 * k, seed + 4, .04, 9).map(([u, v]) => [x + u * cr - v * sr, y + u * sr + v * cr])), M.blush, .5 * Math.min(1.25, X.bl)); }
     for (let i = 0; i < 9; i++) { const q = Pf([lerp(sk[14][0], sk[7][0], hash(seed + i * 3.1)), hash(seed + i * 4.7) * .62 - .16]); f += `<circle cx="${R1(q[0])}" cy="${R1(q[1])}" r="${R1(.0032 * k * (1 + hash(i)))}" fill="${i % 3 ? M.skinS : M.skinL}" opacity=".35"/>`; }
