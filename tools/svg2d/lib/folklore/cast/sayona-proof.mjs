@@ -53,6 +53,48 @@ const SHEETS = {
     SY.mood("threat"); const f = V.FRONT.heads.her, b2 = S.sayBody("front", { ...f, t: 1, k: 520, x: 440, y: 520 }), q2 = sayHead({ t: 1, ...b2.at.headAt, yaw: 30, expr: "sweet", teeth: 0, look: [.6, 0] });
     s += `<svg x="1080" width="1080" height="1500">${bg(1080, 1500)}${q2.back + b2.back + b2.front + q2.front + b2.hands}</svg>`; await sheet("big", 2160, 1500, s, 1500); console.log("jaw", ((q.back + b.front + q.front + b.hands).length / 1024) | 0, "KB  front", ((q2.back + b2.front + q2.front + b2.hands).length / 1024) | 0, "KB");
   },
+  async heads() {
+    let s = "", y = 0; const w = 200, h = 270, W = 2000, row = (hh, L, k = 128, col) => { const ww = W / L.length; L.forEach(([n, o], i) => { s += cell(i * ww, y, ww, hh, n, one({ x: ww / 2 - 5, y: 105 * k / 128, k, t: 1 + i * .3, ...o }), col); }); y += hh; };
+    SY.mood("amber"); row(h, [-85, -60, -32, -12, 0, 12, 32, 60, 85, 140].map((v) => [`yaw ${v}`, { yaw: v }]));
+    row(h, [-85, -60, -32, -12, 0, 12, 32, 60, 85, 140].map((v) => [`bone ${v}`, { yaw: v, true: 1, teeth: 2 }]));
+    row(330, Object.keys(S.SAY_EXPR).map((e) => [e, { yaw: e === "charmed" ? 85 : e === "kitchen" ? -8 : 30, expr: e }]), 165);
+    s += `<svg x="0" y="${y}" width="${W}" height="400" viewBox="0 0 941 330">${img("crop-sheet-count.jpg", 0, 0, 941)}</svg>`; y += 400;
+    row(390, [0, 1, 2, 3, 4, 5].map((v) => [`teeth ${v}`, { yaw: 32, teeth: v, expr: "calm" }]), 205);
+    row(390, [0, 1, 2, 3, 4, 5].map((v) => [`teeth ${v}`, { yaw: 0, true: 1, teeth: v }]), 205);
+    row(330, [["profile 5", { yaw: 85, true: 1, teeth: 5 }], ["profile 3", { yaw: 85, teeth: 3 }], ["60: 5", { yaw: 60, teeth: 5 }], ["32: 5 bone", { yaw: 32, true: 1, teeth: 5 }], ["2.4", { yaw: 0, true: 1, teeth: 2.4 }], ["talk .4", { yaw: 0, talk: .4 }], ["talk 1", { yaw: 30, talk: 1 }], ["talk .6, 4 teeth", { yaw: 0, talk: .6, teeth: 4 }]], 165);
+    s += `<svg x="0" y="${y}" width="${W}" height="380" viewBox="0 0 1000 190"><image href="file://${REF}crop-sheet-bone.jpg" x="0" y="0" width="460"/></svg>`;
+    [0, .3, .6, 1].forEach((v, i) => { s += cell(920 + i * 270, y, 270, 380, `true ${v}`, one({ x: 135, y: 140, k: 180, t: 1, yaw: 10, true: v })); }); y += 380;
+    await sheet("sayona-heads", W, y, s, +(process.argv[4] ?? 1500));
+  },
+  async glass() {
+    let s = ""; SY.mood("amber"); const mir = [[92, 250], [300, 226], [540, 218], [780, 226], [988, 250], [1016, 300], [1016, 460], [988, 520], [780, 544], [540, 552], [300, 544], [92, 520], [64, 460], [64, 300]], mirror = (o) => { const g = sayGlass("mirror", { outline: mir, t: 1, ...o }); return `<rect width="1080" height="700" fill="${M.roofD}"/><path d="${g.d}" fill="none" stroke="${E.ink}" stroke-width="62"/><path d="${g.d}" fill="none" stroke="${M.chrome}" stroke-width="44"/>` + g.svg + `<path d="${g.d}" fill="none" stroke="${E.ink}" stroke-width="8"/>`; };
+    s += `<svg x="0" y="0" width="800" height="400" viewBox="0 0 941 470">${img("crop-I1-mirror.jpg", 0, 0, 941)}</svg><svg x="804" y="0" width="800" height="400" viewBox="0 120 1080 540">${mirror({ teeth: 0, expr: "charmed", look: [0, .1] })}</svg>`;
+    [["1", { teeth: 1 }], ["3", { teeth: 3, look: [.8, .3] }], ["4", { teeth: 4 }]].forEach(([n, o], i) => { s += `<svg x="${i * 535}" y="404" width="531" height="266" viewBox="0 120 1080 540">${mirror(o)}</svg>` + lab("mirror, teeth " + n, i * 535 + 8, 424); });
+    const G2 = SP.VIEWS.SIDE, w = 396, h = 640, cellG = (i, n, inner, vb = "0 100 940 1520") => { s += `<svg x="${(i % 4) * 402}" y="${674 + Math.floor(i / 4) * (h + 4)}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><rect width="1080" height="1920" fill="${M.dashD}"/>${inner}</svg>` + lab(n, (i % 4) * 402 + 8, 694 + Math.floor(i / 4) * (h + 4)); };
+    const side = (o) => sayGlass("sideWindow", { rect: G2.glass, r: 90, teeth: 2, t: 2, head: { x: G2.skull.x, y: G2.skull.y, k: 480 }, ...o }).svg;
+    cellG(0, "side window: turning", side({ head: { x: 470, y: 850, k: 480, yaw: 50 }, look: [.4, 0] })); cellG(1, "side window: shh", side({ shh: 1, head: { x: 470, y: 850, k: 480 } }));
+    const her = SP.VIEWS.SIDE.heads.her; cellG(2, "SIDE view with her own head", side({ shh: .5, head: { x: 420, y: 850, k: 480, yaw: 15 } }) + (() => { const q = sayHead({ ...her, t: 1 }); return q.back + q.front; })(), "0 100 1080 1746");
+    cellG(3, "rear window", (() => { const r = { x0: 215, x1: 865, y0: 700, y1: 1000 }; return `<rect width="1080" height="1920" fill="${M.vinylDD}"/>` + sayGlass("rearWindow", { rect: r, r: 70, teeth: 2, t: 1, head: { x: 640, y: 850, k: 190, yaw: 12 } }).svg; })(), "140 500 800 1290");
+    SY.mood("threat"); const F = { x: 690, y: 820, k: 560 }, R = { x0: 0, y0: 0, x1: 1080, y1: 1400 }, night = () => `<rect width="1080" height="1920" fill="${M.night}"/><circle cx="800" cy="300" r="60" fill="${M.moonDisc}"/><path d="M0,1100 H1080 V1500 H0Z" fill="${M.grass}"/>`, fog = (o) => night() + sayGlass("fog", { rect: R, r: 20, head: { ...F, k: 480 }, t: 1, teeth: 3, ...o }).svg, wp = [[250, 1250], [420, 900], [700, 760], [1000, 780], [1120, 860]];
+    cellG(4, "fog", fog({ jaw: .1 }), "0 0 1080 1500"); cellG(5, "fog, wiped .6", fog({ jaw: .16, wiped: { path: wp, w: 420, u: .6 } }), "0 0 1080 1500"); cellG(6, "fog, wiped 1", fog({ jaw: .16, wiped: { path: wp, w: 420, u: 1 }, after: 1 }), "0 0 1080 1500");
+    SY.mood("kitchen"); const pot = Array.from({ length: 14 }, (_, i) => { const a = i * Math.PI / 7; return [540 + 470 * Math.cos(a), 960 + 455 * Math.sin(a)]; }); cellG(7, "pot", `<rect width="1080" height="1920" fill="${M.wall}"/>` + sayGlass("pot", { outline: pot, head: { x: 540, y: 900, k: 560 }, expr: "kitchen", t: 1 }).svg + `<path d="${sayGlass("pot", { outline: pot }).d}" fill="none" stroke="${E.ink}" stroke-width="10"/>`, "0 260 1080 1400");
+    await sheet("sayona-glass", 1604, 674 + 2 * (h + 4), s, +(process.argv[4] ?? 1500));
+    SY.mood("amber"); for (const [n, f] of [["mirror", () => sayGlass("mirror", { outline: mir, teeth: 5 })], ["side shh", () => ({ svg: side({ shh: 1 }) })], ["rear", () => sayGlass("rearWindow", { rect: { x0: 0, y0: 0, x1: 600, y1: 300 }, head: { k: 190 } })], ["fog", () => sayGlass("fog", { rect: R, teeth: 3, wiped: { path: wp, w: 400 } })], ["pot", () => sayGlass("pot", { outline: pot })]]) console.log(n, Math.round(f().svg.length / 1024), "KB");
+  },
+  async motion() {   // 12 fps strips
+    let s = "", y = 0; const n = 14, w = 190, row = (lb, h, f, c) => { for (let i = 0; i < n; i++) s += cell(i * w, y, w, h, i ? "" : lb, f(i / 12, i), c); y += h; }, eio = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+    SY.mood("amber"); const Y = (t) => -82 + 112 * eio((t - .12) / .55), pst = (t) => ({ x: 95 + 14 * eio((t - .12) / .55), y: 90, roll: -5 * Math.sin(Math.PI * eio((t - .12) / .55)) });
+    row("turn -82 to 30, eyes first, veil last (hair.side fixed)", 270, (t) => one({ ...pst(t), k: 118, yaw: Y(t), t: t + 2, past: (q) => pst(q - 2), hair: { side: 1 }, veil: {}, look: [Math.min(1, -1 + 2.2 * eio(t / .2)) * (1 - .7 * eio((t - .5) / .3)), 0], expr: { from: "charmed", to: "sweet", u: t * 1.4 } }));
+    row("lie: teeth 1 to 2, 7 f trembling + 9 f", 200, (t, i) => S.sayTooth({ x: 95, y: 90, k: 230, from: 1, to: 2, u: i / 8, t }).svg);
+    row("truth: 4 to 3, sticks half way", 200, (t, i) => S.sayTooth({ x: 95, y: 90, k: 230, from: 4, to: 3, u: i / 9, t }).svg);
+    SY.mood("black"); row("jaw 0 to 1", 330, (t, i) => { const j = eio(i / 9), b = S.sayBody("jaw", { flip: true, x: 80, y: 80, k: 105, t, benchY: 290 }), q = sayHead({ ...b.at.headAt, yaw: -36, teeth: 5, true: 1, jaw: j, t, look: [-.4, .5] }); return q.back + b.back + b.front + b.hands + q.front; });
+    SY.mood("threat"); const g = { x0: 6, y0: 6, x1: 180, y1: 290 }; row("side window: she turns by herself, shh", 300, (t, i) => sayGlass("sideWindow", { rect: g, r: 20, t, teeth: 2, head: { x: 92, y: 105, k: 105, yaw: -75 * (1 - eio(i / 5)) }, look: [0, 0], shh: Math.max(0, (i - 5) / 7) }).svg);
+    row("fog: the sleeve takes her away", 260, (t, i) => bg(200, 300) + sayGlass("fog", { rect: { x0: 0, y0: 0, x1: 190, y1: 260 }, r: 4, t, teeth: 3, jaw: .12, head: { x: 110, y: 110, k: 120 }, wiped: { path: [[10, 240], [50, 150], [110, 105], [200, 110]], w: 95, u: (i - 2) / 9 }, after: Math.max(0, (i - 10) / 4) }).svg);
+    SY.mood("amber"); row("true 0 to 1", 240, (t, i) => one({ x: 95, y: 90, k: 120, yaw: 20, t, true: i / 13, teeth: 0 }));
+    row("talk, blink, breath", 240, (t, i) => one({ x: 95, y: 90, k: 120, yaw: 28, t, expr: "sweet", talk: [0, .5, .9, .4, .1, .7, 1, .3, 0, .6, .2, 0, 0, 0][i], blink: [0, 0, 0, 0, 0, 0, 0, 0, .5, 1, .8, .2, 0, 0][i] }));
+    SY.mood("black"); row("shot 9: the dress in the wind", 150, (t) => S.sayBody("train", { x: 175, y: 45, k: 32, t }).front);
+    await sheet("sayona-motion", n * w, y, s, +(process.argv[4] ?? 1700));
+  },
   // the keys beside ours, same size and pose
   async keys() {
     SY.mood("amber"); let s = ""; const box = (X, Y, W, H, vb, inner) => `<svg x="${X}" y="${Y}" width="${W - 4}" height="${H - 4}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;

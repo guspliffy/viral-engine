@@ -125,7 +125,7 @@ function lace(P, k, dir, seed = 1, o = {}) {
   const edge = [], in1 = [], dots = []; const st = 3;
   for (let i = 0; i < n; i++) for (let j = 0; j < st; j++) { const u = j / st, d = (i + u) * T / n, w = -Math.sin(Math.PI * u) * amp, p = off(d, w); if (j === 0) p.push(1); edge.push(p); in1.push(j === 0 ? [...off(d, w + .062 * k), 1] : off(d, w + .066 * k)); }
   edge.push([...off(T, 0), 1]); in1.push([...off(T, .05 * k), 1]);
-  const nd = Math.round(T / (.062 * k)); for (let i = 0; i < nd; i++) { const d = (i + .5) * T / nd, u = (d / T * n) % 1, w = -Math.sin(Math.PI * u) * amp + .031 * k, p = off(d, w), r = k * (.0125 + .007 * hash(seed + i * 3.1)) * Math.min(1, d / (.08 * k) + .3, (T - d) / (.08 * k) + .3), a = hash(seed + i) * 3; dots.push(path([0, 1, 2, 3].map((q) => [p[0] + Math.cos(a + q * 1.57) * r * (q % 2 ? .8 : 1.15), p[1] + Math.sin(a + q * 1.57) * r * (q % 2 ? .8 : 1.15)]))); }
+  const nd = Math.round(T / (.062 * k)); for (let i = 0; i < nd; i++) { const d = (i + .5) * T / nd, u = (d / T * n) % 1, w = -Math.sin(Math.PI * u) * amp + .031 * k, p = off(d, w), r = k * (.0125 + .007 * hash(seed + i * 3.1)) * Math.min(1, d / (.08 * k) + .3, (T - d) / (.08 * k) + .3), a = hash(seed + i) * 3; { const e = r * 1.2, g = r * .85, c = Math.cos(a) * e, z = Math.sin(a) * e; dots.push(`M${R1(p[0] - c)} ${R1(p[1] - z)}a${R1(e)} ${R1(g)} ${Math.round(a / D)} 1 0 ${R1(2 * c)} ${R1(2 * z)}a${R1(e)} ${R1(g)} ${Math.round(a / D)} 1 0 ${R1(-2 * c)} ${R1(-2 * z)}`); } }
   return { edge, svg: line(path(in1, false), Math.max(1.5, .0085 * k), M.lace2) + fill(dots.join(""), M.moth) };
 }
 
@@ -157,7 +157,7 @@ export function sayHead(o = {}) {
   // ---------- jaw: the outline below the cheekbone stretches; the mouth opens inside it
   const talkOpen = tru < .99 ? talk * .05 : 0, drop = 1.4 * jaw + talkOpen + (tru > .5 ? talk * .1 : 0), wJ = (y) => sm(.12, .42, y), jawP = (P) => (drop > 0 ? P.map(([x, y, c]) => { const w = wJ(y), cx = lerp(0, .12, f / 85), r = [cx + (x - cx) * (1 + sm(0, .45, jaw) * .46 * Math.sin(Math.PI * clamp((y + .04) / .5)) - jaw * .2 * sm(.36, .5, y)), y + drop * w * (1 + (pf > 0 ? 0 : 0))]; if (c) r.push(1); return r; }) : P);
   const grow = slotGrow(teeth), G5 = clamp(teeth / 5), spreadT = clamp(teeth / 3);
-  const lov = jawP(pit(keyed(LOVELY, f))), bon = jawP(pit(keyed(BONE, f)).map((p, i) => { const w = [0, 0, 0, 0, 0, 0, .1, .5, .9, 1, .9, .6, .2, 0, 0, 0, 0, .1, .6, .9, .6, 0, 0, 0, 0][i] * Math.max(spreadT * .8, jaw) * .055; const r = [p[0] + (i < 15 ? w * (1 - f / 110) : -w), p[1]]; if (p[2]) r.push(1); return r; }));
+  const lov = jawP(pit(keyed(LOVELY, f))), bon = jawP(pit(keyed(BONE, f)).map((p, i) => { const w = [0, 0, 0, 0, 0, 0, .1, .5, .9, 1, .9, .6, .2, 0, 0, 0, 0, .1, .6, .9, .6, 0, 0, 0, 0][i] * Math.max(spreadT * .8, jaw) * .07; const r = [p[0] + (i < 15 ? w * (1 - f / 110) : -w), p[1]]; if (p[2]) r.push(1); return r; }));
   const lovD = path(HP(lov)), bonD = path(HP(bon));
   const TG = toothGrad(1), TU = toothGrad(-1);
 
@@ -191,7 +191,7 @@ export function sayHead(o = {}) {
       const Od = op.map((p, i) => (i === N - 1 ? [...p.slice(0, 2), 1] : p)), d = path([...Od, ...bot, ...L.edge.slice().reverse()]);
       const cid = uid("v"), clip = `<clipPath id="${cid}"><path d="${d}"/></clipPath>`, mk = (u, v) => { const i = clamp(u, 0, .999) * (N - 1), j = Math.floor(i), q = i - j, A = [lerp(op[j][0], op[j + 1][0], q), lerp(op[j][1], op[j + 1][1], q)], B = [lerp(ip[j][0], ip[j + 1][0], q), lerp(ip[j][1], ip[j + 1][1], q)]; return [lerp(A[0], B[0], v), lerp(A[1], B[1], v), Math.atan2(op[j + 1][1] - op[j][1], op[j + 1][0] - op[j][0]) / D, Math.hypot(A[0] - B[0], A[1] - B[1])]; };
       let inn = ""; for (let i = 0; i < 3; i++) { const v = .2 + i * .22; inn += taperLine([0, .25, .5, .75, 1].map((u) => mk(u, v + .03 * Math.sin(u * 5 + i)).slice(0, 2)), li * 1.1, { col: M.lace2, op: .34, a: .3, b: .02 }); }
-      const spots = []; for (let i = 0; i < 26; i++) { const p = mk(hash(seed + i * 1.7, side), .06 + .66 * hash(seed + i * 2.3, side + 4)), r = k * (.007 + .009 * hash(i, seed)); if (p[3] > .1 * k) spots.push(path([[p[0], p[1] - r * 1.5], [p[0] + r, p[1]], [p[0], p[1] + r * 1.5], [p[0] - r, p[1]]])); }
+      const spots = []; for (let i = 0; i < 26; i++) { const p = mk(hash(seed + i * 1.7, side), .06 + .66 * hash(seed + i * 2.3, side + 4)), r = k * (.007 + .009 * hash(i, seed)); if (p[3] > .1 * k) spots.push(`M${R1(p[0])} ${R1(p[1] - r * 1.5)}l${R1(r)} ${R1(r * 1.6)}l${R1(-r)} ${R1(r * 1.4)}l${R1(-r)} ${R1(-r * 1.5)}Z`); }
       if (spots.length) inn += fill(spots.join(""), M.moth, .8);
       // moths: along the panel every .35 hh; on the hood they lean with the head
       const len = [0]; for (let i = 1; i < N; i++) len.push(len[i - 1] + Math.hypot(op[i][0] - op[i - 1][0], op[i][1] - op[i - 1][1]) / k); const T = len[N - 1], uAt = (q) => { let i = 1; while (i < N - 1 && len[i] < q) i++; return (i - 1 + clamp((q - len[i - 1]) / (len[i] - len[i - 1] || 1))) / (N - 1); };
@@ -256,6 +256,7 @@ export function sayHead(o = {}) {
     inn += fill(path(HP(sh)), M.sskinS, .5) + fill(path(HP([[...P[0], 1], P[1], P[2], P[3], [P[3][0] - .02, P[3][1] + .035], [P[2][0] - .02, P[2][1] + .035], [P[0][0], P[0][1] + .1], [P[23][0] + .03, P[23][1] + .045], [P[22][0] + .03, P[22][1] + .03], P[22], P[23], P[24]])), M.sskinS, .38);
     const c = [lerp(mo[0], P[19][0], .55), .165]; inn += fill(path(HP([[c[0] - .06, c[1] - .005], [c[0], c[1] - .035], [c[0] + .062, c[1] - .008], [c[0] + .05, c[1] + .03], [c[0] - .01, c[1] + .045], [c[0] - .055, c[1] + .03]])), M.blush, .09);
     inn += fill(path(HP([[mo[0] - .035, .432 + drop], [mo[0], .42 + drop], [mo[0] + .035, .43 + drop], [mo[0], .452 + drop]])), M.sskinL, .3);
+    inn += fill(path(HP([[lerp(mo[0], P[21][0], .62), .092], [lerp(mo[0], P[21][0], .4), .082], [lerp(mo[0], P[21][0], .16), .1], [lerp(mo[0], P[21][0], .4), .108]])), M.sskinL, .4) + fill(path(HP([[lerp(P[0][0], P[3][0], .5), -.185], [lerp(P[0][0], P[3][0], .2), -.225], [lerp(P[0][0], P[22][0], .3), -.2], [lerp(P[0][0], P[22][0], .1), -.18]])), M.sskinL, .38);
     inn += eye(keyed(EYE_N, f), true) + (f < 68 ? eye(keyed(EYE_F, f), false) : "") + browOf(keyed(BROW_N, f), true) + (f < 68 ? browOf(keyed(BROW_F, f), false) : "");
     const nw = 1 - sm(58, 72, f), N = pit(keyed(NOSE, f)), Hk = pit(keyed(HOOK, f)); if (nw > .01) inn += taperLine(HP(N), li * lerp(.8, 1.25, sm(3, 14, f)) * nw, { a: .5, b: .05 });
     inn += taperLine(HP(Hk), li * lerp(1.25, .95, sm(65, 85, f)), { col: mix(M.sskinS, E.ink, f > 75 ? .3 : .75), a: .1, b: .35 });
@@ -265,7 +266,7 @@ export function sayHead(o = {}) {
 
   // ---------- the bone face
   const rootY = .255 + mShift - .075 * sm(0, .4, jaw), sl = keyed(SLOT_X, f), sw = keyed(SLOT_W, f), sa = keyed(SLOT_A, f), smile = X.smile * .9;
-  const sq = lerp(.585, 1, spreadT), slotX = (j) => { const z = sl[2] + (sl[clamp(j, 0, 4)] - sl[2]) * sq; return j < 0 ? z - (sl[1] - sl[0]) * sq * .86 : j > 4 ? z + (sl[4] - sl[3]) * sq * .8 : z; };
+  const sq = lerp(.585, 1, spreadT) * (1 + .24 * sm(0, .7, jaw)), slotX = (j) => { const z = sl[2] + (sl[clamp(j, 0, 4)] - sl[2]) * sq; return j < 0 ? z - (sl[1] - sl[0]) * sq * .86 : j > 4 ? z + (sl[4] - sl[3]) * sq * .8 : z; };
   const arc = (x) => { const d = (x - sl[2]) / .22; return (smile * .9 - .07 * sm(0, .4, jaw)) * d * d; };   // the row lifts at its ends with the smile
   const bone = () => {
     const id = uid("b"); let s = fill(bonD, M.bone), inn = ""; const P = bon;
@@ -273,7 +274,7 @@ export function sayHead(o = {}) {
       const [cx, cy, hw, hh, tl] = K; if (hw < .02) return ""; const c = Math.cos(tl * D), z = Math.sin(tl * D), dir = near ? 1 : -1, yy = cy + pf * .04, eg = (P0, g = 1) => path(HP(P0.map(([u, v]) => { const x = u * hw * dir * g, y = v * hh * g; return [cx + x * c - y * z, yy + x * z + y * c]; }))), EG = [[1.05, .32], [.7, -.38], [.12, -.88], [-.5, -.98], [-.98, -.5], [-.98, .26], [-.45, .84], [.35, .9]];
       const cid = uid("h"), d = eg(EG); let r = line(eg(EG, 1.02), lw * .9) + fill(d, M.hollow) + `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">` + fill(eg([[1.1, .1], [.62, -.1], [.05, -.52], [-.55, -.5], [-1.2, .1], [-1.2, -1.2], [1.1, -1.2]]), mix(M.hollow, E.ink, .38));
       const e = o.eye ?? 1; if (e > 0 && blink < .9) { const ex = cx + lx * hw * .42, ey = yy + .012 + ly * hh * .4, dot = (R, g) => path(HP([0, 1, 2, 3, 4, 5, 6].map((i) => { const an = i * 6.283 / 7 + .3; const w = R * (1 + (hash(i, seed + g) - .5) * .16); return [ex + Math.cos(an) * w * (near ? 1 : lerp(1, .85, f / 40)), ey + Math.sin(an) * w * (1 - blink * .9)]; })));
-        r += fill(dot(.034 * e, 1), mix(M.hollow, E.eye, .22)) + fill(dot(.0265 * e, 2), E.eye) + fill(dot(.0105 * e, 3), E.amberL); }
+        r += fill(dot(.032 * e, 1), mix(M.hollow, E.eye, .22)) + fill(dot(.024 * e, 2), E.eye) + fill(dot(.009 * e, 3), E.amberL); }
       r += "</g>" + taperLine(HP([[.98, .62], [.4, 1.18], [-.4, 1.16], [-.98, .62]].map(([u, v]) => { const x = u * hw * dir, y = v * hh; return [cx + x * c - y * z, yy + x * z + y * c]; })), li * .8, { col: M.boneS });
       // the brow bone, one thin arc
       r += taperLine(HP([[.75, -1.25], [.1, -1.72], [-.7, -1.5]].map(([u, v]) => { const x = u * hw * dir, y = v * hh - X.inner * .6 * (u > 0 ? 1 : 0); return [cx + x * c - y * z, yy + x * z + y * c]; })), li * .9, { col: M.boneS });
@@ -281,7 +282,8 @@ export function sayHead(o = {}) {
     };
     // shadow side + sunken cheeks
     const ch = (i0, i1, i2, i3, d) => fill(path(HP([[...P[i0], 1], [P[i1][0] + d * .055, P[i1][1] - .012], [P[i2][0] + d * .075, P[i2][1] + .02], [P[i3][0] + d * .035, P[i3][1] - .02], [...P[i3], 1], [P[i2][0] - d * .06, P[i2][1]], [P[i1][0] - d * .06, P[i1][1]]])), M.boneS, .8);
-    inn += ch(21, 20, 19, 18, 1) + (f < 50 ? ch(5, 7, 9, 11, -1) : "");
+    const wedge = (i0, i1, i2, d) => fill(path(HP([[P[i0][0] - d * .02, P[i0][1] - .005, 1], [P[i0][0] + d * .05, P[i0][1] + .03], [P[i1][0] + d * .048, P[i1][1] + .035], [P[i2][0] + d * .03, P[i2][1] + .03, 1], [P[i1][0] - d * .05, P[i1][1]]])), mix(M.boneS, M.hollow, .42), .85);
+    inn += ch(21, 20, 19, 18, 1) + wedge(20, 19, 18, 1) + (f < 50 ? wedge(7, 8, 10, -1) : "") + (f < 50 ? ch(5, 7, 9, 11, -1) : "");
     inn += fill(path(HP([[...P[0], 1], P[1], P[2], P[3], [P[3][0] - .03, P[3][1] + .025], [P[2][0] - .02, P[2][1] + .045], [P[0][0], P[0][1] + .105], [P[23][0] + .03, P[23][1] + .05], [P[22][0] + .05, P[22][1] + .03], P[22], P[23], P[24]])), M.boneS, .55);
     inn += fill(path(HP([[lerp(P[0][0], P[22][0], .5), -.17], [lerp(P[0][0], P[22][0], .1), -.225], [lerp(P[0][0], P[3][0], .45), -.185], [lerp(P[0][0], P[3][0], .2), -.155], [lerp(P[0][0], P[22][0], .2), -.15]])), M.boneL, .45);
     inn += hol(keyed(HOL_N, f), true, 1) + (f < 72 ? hol(keyed(HOL_F, f), false, 2) : "");
@@ -291,29 +293,30 @@ export function sayHead(o = {}) {
     const cr1 = (Q, w = .7) => taperLine(HP(Q), li * w, { col: mix(M.boneS, E.ink, .3), a: .02, b: .5 }); inn += cr1([[P[22][0] + .03, P[22][1] - .02], [P[22][0] + .07, P[22][1] - .055], [P[22][0] + .075, P[22][1] - .085], [P[22][0] + .12, P[22][1] - .1]]) + cr1([[P[20][0] + .012, P[20][1] - .02], [P[20][0] + .05, P[20][1] - .03], [P[20][0] + .065, P[20][1] - .01], [P[20][0] + .09, P[20][1] - .02]], .6);
     if (jaw < .2) inn += cr1([[P[14][0] - .01, P[14][1] - .012], [P[14][0] - .03, P[14][1] - .04], [P[14][0] - .022, P[14][1] - .062]], .6);
     // the open mouth: deep and dark, dark red inside
-    let lower = ""; const mh = drop > .004, lowX = (j) => { const z = slotX(j) * .94 + sl[2] * .06, cx = lerp(0, .12, f / 85); return lerp(z, cx + (z - cx) * .62, jaw); };
+    let lower = ""; const RED = o.tone ? M.gum : mix(M.gum, "#8a1f2a", .6), mh = drop > .004, lowX = (j) => { const z = slotX(j) * .94 + sl[2] * .06, cx = lerp(0, .12, f / 85); return lerp(z, cx + (z - cx) * .74, jaw); };
     if (mh) {
       const by = .345 + drop, n0 = slotX(-1) + .0 - .02 * jaw, f0 = Math.min(slotX(5) - .0 + .02 * jaw, f > 45 ? P[9][0] + .02 : 9), nr = (y) => { let b = P[18]; for (let i = 14; i < 21; i++) if ((P[i][1] - y) * (P[i + 1][1] - y) <= 0) { const u = (y - P[i][1]) / (P[i + 1][1] - P[i][1] || 1); b = [lerp(P[i][0], P[i + 1][0], u)]; } return b[0]; }, fr = (y) => { let b = P[10]; for (let i = 7; i < 14; i++) if ((P[i][1] - y) * (P[i + 1][1] - y) <= 0) { const u = (y - P[i][1]) / (P[i + 1][1] - P[i][1] || 1); b = [lerp(P[i][0], P[i + 1][0], u)]; } return b[0]; }, it = lerp(.062, .082, f / 60), ifr = lerp(.062, .026, f / 45);
       const ys = [.3, .52, .76], L = ys.map((u) => { const y = lerp(rootY, by, u); return [lerp(n0, nr(y) + it, sm(0, .3, jaw)), y]; }), R = ys.map((u) => { const y = lerp(rootY, by, u); return [lerp(f0, fr(y) - Math.max(.022, ifr), sm(0, .3, jaw)), y]; });
       const hole = [[n0, rootY + .02 - arc(n0), 1], ...L, [lowX(0) - .02, by - .03 * jaw], [lowX(2), by + .012], [lowX(4) + .02, by - .03 * jaw], ...R.reverse(), [f0, rootY + .02 - arc(f0), 1], [sl[2], rootY + .012]], hd = path(HP(hole)), hid = uid("o");
-      inn += line(hd, lw * 1.5) + `<clipPath id="${hid}"><path d="${hd}"/></clipPath>` + fill(hd, mix(M.gum, E.ink, .62)) + `<g clip-path="url(#${hid})">` + fill(path(HP([[n0 - .1, rootY + .1], [n0 + .09, rootY + .1], [L[1][0] + .085, L[1][1]], [lowX(1) + .02, by - .22 * jaw], [lowX(3), by - .16 * jaw], [R[0]?.[0] ?? f0, by - .3 * jaw], [f0 + .1, by + .1], [n0 - .1, by + .1]])), M.gum, .95) +
-        fill(path(HP([[n0 + .05, rootY - .02], [L[1][0] + .1, lerp(rootY, by, .45)], [lowX(1) + .04, by - .34 * jaw], [lowX(2) + .02, by - .27 * jaw], [lowX(3) - .02, by - .42 * jaw], [f0 - .03, lerp(rootY, by, .4)], [f0, rootY - .02]])), mix("#12060f", M.gum, .1)) + fill(path(HP([[sl[2] - .14, rootY - .02], [sl[2] - .1, rootY + .09 * jaw + .02], [sl[2], rootY + .12 * jaw + .02], [sl[2] + .1, rootY + .08 * jaw + .02], [sl[2] + .13, rootY - .02]])), mix(M.gum, E.ink, .3)) + "</g>";
+      inn += line(hd, lw * 1.5) + `<clipPath id="${hid}"><path d="${hd}"/></clipPath>` + fill(hd, mix(RED, E.ink, .62)) + `<g clip-path="url(#${hid})">` + fill(path(HP([[n0 - .1, rootY + .1], [n0 + .09, rootY + .1], [L[1][0] + .085, L[1][1]], [lowX(1) + .02, by - .22 * jaw], [lowX(3), by - .16 * jaw], [R[0]?.[0] ?? f0, by - .3 * jaw], [f0 + .1, by + .1], [n0 - .1, by + .1]])), RED, .95) +
+        fill(path(HP([[n0 + .05, rootY - .02], [L[1][0] + .1, lerp(rootY, by, .45)], [lowX(1) + .04, by - .34 * jaw], [lowX(2) + .02, by - .27 * jaw], [lowX(3) - .02, by - .42 * jaw], [f0 - .03, lerp(rootY, by, .4)], [f0, rootY - .02]])), mix("#12060f", RED, .1)) + fill(path(HP([[sl[2] - .14, rootY - .02], [sl[2] - .1, rootY + .09 * jaw + .02], [sl[2], rootY + .12 * jaw + .02], [sl[2] + .1, rootY + .08 * jaw + .02], [sl[2] + .13, rootY - .02]])), mix(RED, E.ink, .3)) + "</g>";
     }
     // the short lower row, on the lower jaw
-    const [dn, up] = [drop > .004 ? drop : 0, 0], lowY = .402 + dn + mShift, lh = lerp(.092, .17, sm(.15, .8, jaw)); for (const j of f > 70 ? [0, 1, 2, 3, 4] : [-1, 5, 0, 4, 1, 3, 2]) { const x = lowX(j), w = sw[clamp(j, 0, 4)] * sq * .92 * lerp(1, .74, jaw) * (j < 0 || j > 4 ? .8 : 1), out = j < 0 || j > 4; if (out && jaw > .3) continue; const L0 = (lh + .014) * (out ? .8 : 1 - .06 * Math.abs(j - 2)); lower += toothShape(...H([x, lowY - arc(x) * (1 - jaw)]), w * k, L0 * k, -roll - (j - 2) * m * (2 + 4 * jaw), (j - 2) * -.03 * m * jaw, -1, TU.url(sm(.2, .8, jaw) * .6), li * 1.4, { short: jaw < .3, plain: w * k < 9 }); }
+    const [dn, up] = [drop > .004 ? drop : 0, 0], lowY = .402 + dn + mShift, lh = lerp(.092, .25, sm(.15, .8, jaw)); for (const j of f > 70 ? [0, 1, 2, 3, 4] : [-1, 5, 0, 4, 1, 3, 2]) { const x = lowX(j), w = sw[clamp(j, 0, 4)] * sq * .92 * lerp(1, .9, jaw) * (j < 0 || j > 4 ? .8 : 1), out = j < 0 || j > 4; if (out && jaw > .3) continue; const L0 = (lh + .014) * (out ? .8 : 1 - .06 * Math.abs(j - 2)); lower += toothShape(...H([x, lowY - arc(x) * (1 - jaw)]), w * k, L0 * k, -roll - (j - 2) * m * (2 + 4 * jaw), (j - 2) * -.03 * m * jaw, -1, TU.url(sm(.2, .8, jaw) * .6), li * 1.4, { short: jaw < .3, plain: w * k < 9 }); }
     inn += lower;
     if (!mh || drop < .03) { const xs = [-1, 0, 1, 2, 3, 4, 5].map(slotX), Q = [[xs[0] - .035, rootY + .07 - arc(xs[0] - .035) - .008], ...xs.map((x) => [x, rootY + .078 - arc(x)]), [Math.min(xs[6] + .035, P[10][0]), rootY + .07 - arc(xs[6] + .035) - .008]]; inn += taperLine(HP(Q), li * 1.2); }
     return s + `<clipPath id="${id}"><path d="${bonD}"/></clipPath><g clip-path="url(#${id})">${inn}</g>` + line(bonD, lw);
   };
   // ---------- the upper teeth: long ones for both faces, the short ones only in bone (they grow out of the same roots)
   const tr = clamp(o.tremble ?? 0), upper = (isBone) => {
-    let s = ""; const R0 = isBone ? rootY : mo[1] + mShift - .004 - .02 * clamp(teeth / 3), list = isBone && f <= 70 ? [-1, 5, 0, 4, 1, 3, 2] : [0, 4, 1, 3, 2]; if (f > 45) list.sort((p, q) => p - q);
+    let s = "", sh = ""; const R0 = isBone ? rootY : mo[1] + mShift - .004 - .02 * clamp(teeth / 3), list = isBone && f <= 70 ? [-1, 5, 0, 4, 1, 3, 2] : [0, 4, 1, 3, 2]; if (f > 45) list.sort((p, q) => p - q);
     for (const j of list) {
-      const out = j < 0 || j > 4, gr = out ? 0 : grow[(j - 2) * m] ?? 0; if (!isBone && gr <= .004) continue; if (out && teeth > 2.6) continue;
-      const jj = clamp(j, 0, 4), full = .42 * (1 - .035 * Math.abs(jj - 2)) * (1 + .16 * jaw * (isBone ? 1 : 0)), short = isBone ? .108 * (1 - .05 * Math.abs(j - 2)) * (out ? .85 * (1 - sm(1.8, 2.6, teeth)) : 1) : .0, L = lerp(short, full, gr), next = tr > 0 && ORDER.findIndex((q) => q === (j - 2) * m) === Math.min(4, Math.floor(teeth + .001)) ? 1 : 0;
-      const x = isBone ? slotX(j) : lerp(sl[j], mo[0] + (sl[j] - mo[0]) * .98, 1), w0 = sw[jj] * (isBone ? lerp(sq * .94, 1, gr) : lerp(.72, 1, clamp(gr * 2))) * (out ? .82 : 1), shk = tr * Math.sin(t * 95 + j) * (.35 + next) * (next ? 3.2 : 1.2);
-      const base = H([x, R0 - arc(x) * (isBone ? 1 : .3)]); s += toothShape(base[0] + shk * k * .0016, base[1], w0 * k, L * k, -roll + sa[jj] * -m * lerp(.3, 1, gr) * -1 + shk, (jj - 2) * -.012 * m * gr, 1, TG.url(isBone ? gr : 1), li * 1.5, { short: gr < .15, plain: w0 * k < 9 });
+      const out = j < 0 || j > 4, gr = out ? 0 : grow[(j - 2) * m] ?? 0; if (!isBone && gr <= .004) continue; if (out && teeth > 1.7) continue;
+      const jj = clamp(j, 0, 4), full = .42 * (1 - .035 * Math.abs(jj - 2)) * (1 + .5 * jaw * (isBone ? 1 : 0)), short = isBone ? .108 * (1 - .05 * Math.abs(j - 2)) * (out ? .85 * (1 - sm(.7, 1.7, teeth)) : 1) : .0, L = lerp(short, full, gr), next = tr > 0 && ORDER.findIndex((q) => q === (j - 2) * m) === Math.min(4, Math.floor(teeth + .001)) ? 1 : 0;
+      const x = isBone ? slotX(j) : lerp(sl[j], mo[0] + (sl[j] - mo[0]) * .98, 1), w0 = sw[jj] * (isBone ? lerp(sq * .94, 1 + .3 * jaw, gr) : lerp(.72, 1, clamp(gr * 2))) * (out ? .82 : 1), shk = tr * Math.sin(t * 95 + j) * (.35 + next) * (next ? 3.2 : 1.2);
+      const base = H([x, R0 - arc(x) * (isBone ? 1 : .3)]), one = toothShape(base[0] + shk * k * .0016, base[1], w0 * k, L * k, -roll + sa[jj] * -m * lerp(.3, 1, gr) * -1 + shk, (jj - 2) * -.012 * m * gr, 1, TG.url(isBone ? gr : 1), li * 1.5, { short: gr < .15, plain: w0 * k < 9 }); if (isBone && gr < .04) sh += one; else s += one;
     }
+    if (sh) { const id = uid("q"); s = `<clipPath id="${id}"><path d="${bonD}"/></clipPath><g clip-path="url(#${id})">${sh}</g>` + s; }
     return s;
   };
 
@@ -340,7 +343,7 @@ export function sayHead(o = {}) {
   // ---------- from behind (100 .. 180): the veil, and at 100..165 the cheek line with a lash
   function backView() {
     const u = sm(100, 165, a), cx = lerp(0, .02, u), c = [[.29, -.2], [.372 - .05 * u, -.1], [.352 - .06 * u, 0], [.372 - .075 * u, .1], [.352 - .08 * u, .24], [.29 - .08 * u, .37], [.18 - .05 * u, .47], [.02, .46], [0, 0]], col = tru > .5 ? M.bone : M.sskin, colS = tru > .5 ? M.boneS : M.sskinS, cd = path(HP(c)), id = uid("k");
-    const hr = path(HP([[.33 - .02 * u, .02, 1], [.4 - .02 * u, -.06], [.415 - .01 * u, -.18], [.38, -.32], [.28, -.45], [.1, -.55], [-.1, -.55], [-.2, 0], [.05, .5], [.12, .3], [.2 - .02 * u, .12]])), vl = vO.len ?? 1.75, GV = G(hang(o, vl, .065, seed + 8, .85), vl), OL = [[.33, -.4], [.16, -.55], [-.06, -.615], [-.28, -.57], [-.46, -.42], [-.57, -.2], [-.61, .1], [-.65, .4], [-.72, .8], [-.8, 1.25], [-.86, 1.7], [-.9, 2.1]].map(GV), IL = [[.33, -.4], [.3, -.3], [.25, -.16], [.235, 0], [.21, .15], [.2, .32], [.235, .5], [.28, .75], [.31, 1.05], [.36, 1.4], [.4, 1.75], [.43, 2.08]].map(GV);
+    const hr = path(HP([[.33 - .02 * u, .02, 1], [.4 - .02 * u, -.06], [.415 - .01 * u, -.18], [.38, -.32], [.28, -.45], [.1, -.55], [-.1, -.55], [-.2, 0], [.05, .5], [.12, .3], [.2 - .02 * u, .12]])), vl = vO.len ?? 1.75, GV = G(hang(o, vl, .065, seed + 8, .85), vl), OL = [[.33, -.4], [.16, -.55], [-.06, -.615], [-.28, -.57], [-.46, -.42], [-.57, -.2], [-.61, .1], [-.65, .4], [-.72, .8], [-.8, 1.25], [-.86, 1.7], [-.9, 2.1]].map(GV), IL = [[.33, -.4], [.28, -.3], [.21, -.17], [.185, 0], [.15, .15], [.145, .32], [.2, .5], [.28, .75], [.31, 1.05], [.36, 1.4], [.4, 1.75], [.43, 2.08]].map(GV);
     const L = lace(IL, k, m, seed), d = path([[...OL[0], 1], ...OL.slice(1, -1), [...OL[11], 1], ...L.edge.slice().reverse()]), vid = uid("v"), [md, mid] = mothDefs(); let inn = "";
     for (let i = 0; i < 6; i++) { const v = .1 + i * .15; inn += taperLine(OL.slice(1).map((p, j) => [lerp(p[0], IL[j + 1][0], v + .02 * Math.sin(j + i)), lerp(p[1], IL[j + 1][1], v)]), li * 1.1, { col: M.lace2, op: .42, a: .2, b: .02 }); }
     [[-.18, -.36, .32, -12], [-.32, .0, .34, -8], [.02, .1, .3, 6], [-.12, .46, .34, -4], [-.42, .72, .34, -10], [.08, .84, .32, 5], [-.2, 1.12, .34, 0], [-.52, 1.4, .34, -8], [.06, 1.5, .33, 6], [-.26, 1.8, .34, 0]].forEach(([x, y, z, r]) => { const p = GV([x, y]); if (y < vl + .25) inn += useMoth(mid, p[0], p[1], z * k, r * m + roll * Math.max(0, 1 - y), 1); });
@@ -363,7 +366,7 @@ const POSES = {
     shades: [[[-.66, .9], [-.36, .9], [-.3, 1.2], [-.38, 1.55], [-.3, 1.8], [-.42, 2.2], [-.4, 2.8], [-.8, 2.8]], [[.06, 1.42], [.2, 1.5], [.36, 1.4], [.4, 1.55], [.3, 1.8], [.42, 2.2], [.55, 2.8], [.3, 2.8], [.22, 2.2], [.12, 1.85], [.17, 1.62]]], deep: [[[-.22, .8], [-.04, .84], [.08, .79], [.1, .84], [-.04, .91], [-.24, .88]]],
     folds: [[[.2, 1.5], [.14, 1.62], [.13, 1.76]], [[-.05, 1.9], [-.12, 2.2], [-.14, 2.6]], [[.18, 1.95], [.24, 2.25], [.26, 2.6]]],
     L: [-.47, 1.08], R: [.19, 1.07], bendL: 1, bendR: -1, restL: [-.12, 2.18], restR: [.1, 2.22],
-    capR: [[.0, .8, 1], [.12, .835], [.24, .905], [.325, 1.0], [.352, 1.12, 1], [.27, 1.19], [.17, 1.23], [.05, 1.19], [-.03, 1]], capL: [[-.2, .785, 1], [-.38, .85], [-.53, .94], [-.615, 1.04], [-.632, 1.14, 1], [-.52, 1.22], [-.4, 1.22], [-.3, 1.1], [-.22, .95]] },
+    capR: [[.1, .805, 1], [.17, .85], [.25, .915], [.32, 1.0], [.35, 1.12, 1], [.27, 1.19], [.17, 1.23], [.08, 1.18], [.05, 1]], capL: [[-.2, .785, 1], [-.38, .85], [-.53, .94], [-.615, 1.04], [-.632, 1.14, 1], [-.52, 1.22], [-.4, 1.22], [-.3, 1.1], [-.22, .95]] },
   // key-I9: front, at the table
   table: { neck: NECK.table, pivot: [0, 2.4], collar: [[-.175, .585, 1], [0, .625], [.175, .585, 1], [.18, .7], [.2, .81], [0, .86], [-.2, .81]],
     torso: [[-.17, .77], [-.34, .84], [-.52, .93], [-.62, 1.08], [-.62, 1.3], [-.53, 1.6], [-.5, 1.9], [-.55, 2.3, 1], [.55, 2.3, 1], [.5, 1.9], [.53, 1.6], [.62, 1.3], [.62, 1.08], [.52, .93], [.34, .84], [.17, .77]],
@@ -400,7 +403,7 @@ export function sayBody(pose = "front", st = {}) {
   const cloth = (d, inn, id) => `<clipPath id="${id}"><path d="${d}"/></clipPath>` + fill(d, M.dress) + `<g clip-path="url(#${id})">${inn}<path d="${d}" fill="${wv}"/></g>`;
   let front = `<defs>${wd}</defs>` + fill(nk, skin.f) + fill(path(TP([[B.neck[0][0] - .05, B.neck[0][1]], [B.neck[5][0] + .05, B.neck[5][1]], [B.neck[4][0] + .02, B.neck[4][1] + .1], [lerp(B.neck[0][0], B.neck[5][0], .55), B.neck[1][1] + .06], [B.neck[1][0] - .02, B.neck[1][1] - .03]])), skin.s, .9) + line(path(TP(B.neck), false), lw);
   front += cloth(tor, B.shades.map((q) => fill(path(TP(q)), M.dressD, .8)).join("") + B.deep.map((q) => fill(path(TP(q)), M.dressS, .55)).join(""), cid) + B.folds.map((q) => taperLine(TP(q), li * 1.6, { col: mix(M.dressS, E.ink, .5), a: .1, b: .5 })).join("") + line(tor, lw);
-  front += cloth(col, fill(path(TP([[B.collar[0][0] - .02, B.collar[0][1] - .05], [lerp(B.collar[0][0], B.collar[2][0], .45), B.collar[1][1] + .02], [lerp(B.collar[0][0], B.collar[2][0], .35), B.collar[4][1] + .1], [B.collar[0][0] - .1, B.collar[4][1] + .1]])), M.dressD, .8), uid("d")) + line(col, lw) + taperLine(TP([B.collar[0], B.collar[1], B.collar[2]]).map(([x, y]) => [x, y + .035 * k]), li, { col: mix(M.dressS, E.ink, .3) });
+  const collar = cloth(col, fill(path(TP([[B.collar[0][0] - .02, B.collar[0][1] - .05], [lerp(B.collar[0][0], B.collar[2][0], .45), B.collar[1][1] + .02], [lerp(B.collar[0][0], B.collar[2][0], .35), B.collar[4][1] + .1], [B.collar[0][0] - .1, B.collar[4][1] + .1]])), M.dressD, .8), uid("d")) + line(col, lw) + taperLine(TP([B.collar[0], B.collar[1], B.collar[2]]).map(([x, y]) => [x, y + .035 * k]), li, { col: mix(M.dressS, E.ink, .3) });
   // the arms
   const at = { neck: T([B.collar[1][0], .5]), shoulderL: T(B.L), shoulderR: T(B.R) }; if (fl < 0) [at.shoulderL, at.shoulderR] = [at.shoulderR, at.shoulderL];
   let hands = "", folded = "";
@@ -417,11 +420,11 @@ export function sayBody(pose = "front", st = {}) {
     const eR = pose === "table" ? [from[0] + (S === "L" ? -.2 : .2) * fl * k, restW[1] - .02 * k] : ikE(restW, LR, bR), eT = to ? h.elbow ?? ikE(to, LT, h.bend ?? (to[0] >= from[0] ? 1 : -1)) : eR, elbow = [lerp(eR[0], eT[0], v), lerp(eR[1], eT[1], v)];
     const a = arm({ from, to: w, elbow: to ? elbow : eR, k, size: st.bone ? "bone" : undefined, sleeve: "dress", weave: wv, len: to ? LT : [.94, .86], owner: (st.owner ?? "sayona") + "." + scr, far: h.far, side: pose === "sideL", edge: h.edge, w: h.w, fore: h.fore ?? (to && v > .5 ? 1 : .6) });
     const aim1 = h.pose && aim !== undefined ? (mv ? restAim + ((((aim - restAim) % 360) + 540) % 360 - 180) * v : aim) : a.dir, hh = hand(mv ? "rest" : h.pose, { x: a.wrist[0], y: a.wrist[1], k, size, side, aim: aim1, fdir: a.dir, stub: a.stub, skin: sk, owner: (st.owner ?? "sayona") + "." + scr, ...(mv ? { to: h.pose, u: sm(.25, .85, v) } : { to: h.next, u: h.nextU }), touch: h.touch, holds: h.holds, cover: h.cover, reach: h.reach });
-    const cp = B["cap" + S], cq = cp ? path(TP(cp)) : "", patch = cp ? cloth(cq, (S === "L" ? fill(path(TP(B.shades[0])), M.dressD, .8) : "") + B.deep.map((q) => fill(path(TP(q)), M.dressS, .55)).join(""), uid("d")) + line(path(TP(cp.slice(0, 5)), false), lw) : "";
+    const cp = B["cap" + S], cq = cp ? path(TP(cp)) : "", patch = cp ? cloth(cq, (S === "L" ? fill(path(TP(B.shades[0])), M.dressD, .8) : "") + B.deep.map((q) => fill(path(TP(q)), M.dressS, .55)).join(""), uid("d")) + taperLine(TP(cp.slice(0, 5)), lw * 1.05, { a: .04, b: .22 }) : "";
     const svg = a.svg + patch + hh.svg; at["hand" + scr] = hh.at.grip; at["tip" + scr] = hh.at.index; at["wrist" + scr] = a.wrist;
     if (pose === "front" ? to && (h.over ?? S === "R") : pose !== "table") hands += svg; else if (pose === "table") folded += svg; else front += svg;
   }
-  if (folded) hands = folded + hands;
+  front += collar; if (folded) hands = folded + hands;
   const h0 = T([0, 0]); const yOf = (y) => (y - h0[1]) / k; at.headAt = { x: h0[0], y: h0[1], k, roll: lean * 9 * fl, ...(pose === "table" ? { hair: { len: 1.2 }, veil: { len: Math.max(.6, yOf(st.tableY ?? Y0 + 1.6 * k) - .38), spread: .45, far: 1 } } : pose === "over" ? { hair: { len: 1.05 }, veil: { len: Math.max(.6, yOf(st.benchY ?? Y0 + 1.42 * k) - .42), spread: 1.1, far: 1 } } : pose === "jaw" ? { hair: { len: 1.5 } } : {}) }; at.lap = T([0, 2.3]);
   return { back: "", front, hands, at };
 }
