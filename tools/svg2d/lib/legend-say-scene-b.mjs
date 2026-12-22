@@ -84,8 +84,8 @@ export function ash(st = {}) {
 // 29 end: her face over the bench edge
 export function peek(st = {}) {
   const X = setup("FRONT", { amp: 0, drive: 0, headlights: 0, ...st, car: { doorOpen: 1, ...(st.car ?? {}) } }), { R } = X, by = V.FRONT.frontBench.y + 12;
-  const g = girlAt(X, { pose: "count", x: 560, y: 1040, k: 300, ...(st.girl ?? {}), st: { blanket: false, doll: false, benchY: by, armL: [494, by], armR: [668, by], ...(st.girl?.st ?? {}) } });
-  return camera(st, R.out + R.back + R.glassTop + g.back + g.front + R.mid + g.hands + R.light + SX.dawnWash(st.wash ?? 1));
+  const g = girlAt(X, { pose: "count", x: 560, y: 1040, k: 300, ...(st.girl ?? {}), st: { blanket: false, doll: false, benchY: by, armL: [486, by - 30], armR: [664, by - 30], ...(st.girl?.st ?? {}) } });
+  return camera(st, R.out + R.back + R.glassTop + g.back + g.front + g.hands + R.mid + R.light + SX.dawnWash(st.wash ?? 1));
 }
 
 // 27: the doll in the closing jaw, seen from the front
@@ -179,7 +179,7 @@ const ACT = {
   24(t, x) {
     const L = x.LINE.L18, q = t - x.t0, tn = mv(q, 0.02, 0.45), pt = mv(t, x.word("L18", 1) - 0.12, 0.35), lk = t - (x.word("L18", 2) ?? L.at + 0.8), hd = mv(lk, 0.1, 0.35);
     return front(st0(t, x, { drive: 0, amp: 0, headlights: 0, cam: { z: 1.08 + 0.035 * x.u, at: [600, 900], d: [-20, 60] }, prev: (p) => ({ her: { yaw: lerp(-8, 32, mv(p - x.t0, 0.02, 0.45)), lean: 0.2 } }),
-      her: { yaw: lerp(-8, 32, tn), roll: 4 * tn + drift(t, 0.9), lean: 0.2 + 0.12 * pt, expr: "sweet", look: [lerp(0.2, 0.9, mv(q, 0, 0.16)), 0.05], talk: x.talk("L18", t), armR: { pose: "point", grip: [566, 1206], aim: -52, u: pt }, hair: { side: -1 } },
+      her: { yaw: lerp(-8, 32, tn), roll: 4 * tn + drift(t, 0.9), lean: 0.2 + 0.12 * pt, expr: "sweet", blink: 0, look: [lerp(0.2, 0.9, mv(q, 0, 0.16)), 0.05], talk: x.talk("L18", t), armR: { pose: "point", grip: [600, 1196], aim: -14, u: pt }, hair: { side: -1 } },
       him: { yaw: lerp(-26, -44, hd), pitch: 6 * hd, roll: -3 * hd, expr: { from: "blank", to: "shame", u: mv(lk, 0.25, 0.6) }, look: [-0.8, lerp(0, 0.3, mv(lk, 0, 0.12))] },
       girl: { head: { yaw: lerp(-10, 30, mv(lk, 0.2, 0.35)), roll: -8, expr: { from: "uneasy", to: "hope", u: mv(lk, 0.35, 0.6) }, look: [lerp(-0.6, 0.85, mv(lk, 0.05, 0.14)), -0.25] } } }));
   },
