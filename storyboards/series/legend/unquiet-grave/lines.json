@@ -1,0 +1,330 @@
+{
+ "_about": "The Unquiet Grave (England, Child ballad 78), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, R Rose the dead sweetheart (about 22), T Tom (about 24), K Nell his little sister (9). VoxCPM2. Voices are read only after Jonny's lock. Never write quiet, close, small or the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "R": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young English woman of about 22, normal speaking voice at full volume, tender and very tired",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "T": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "style": "a real young man of about 24 in love, normal speaking voice at full volume, sincere",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, natural pauses, brave",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "R",
+   "Stop crying. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L02",
+   "N",
+   "In England, they call this an unquiet grave.",
+   "dark, steady, clear on the name"
+  ],
+  [
+   "L03",
+   "N",
+   "Every tear Tom cries falls through the earth. And through Rose.",
+   "slow turn on the last three words"
+  ],
+  [
+   "L04",
+   "T",
+   "Did that hurt?",
+   "worried, tender"
+  ],
+  [
+   "L05",
+   "R",
+   "No.",
+   "too quick, smiling"
+  ],
+  [
+   "L06",
+   "N",
+   "After a year and a day, she was back. That was all he saw.",
+   "warm, then dark"
+  ],
+  [
+   "L07",
+   "T",
+   "One kiss, Rose.",
+   "happy, pleading"
+  ],
+  [
+   "L08",
+   "R",
+   "My lips are cold as clay. One kiss, and you won't see the morning.",
+   "gentle, dead serious"
+  ],
+  [
+   "L09",
+   "R",
+   "Let me sleep, Tom. Or I never will.",
+   "fading, loving, afraid"
+  ],
+  [
+   "L10",
+   "N",
+   "But now he knew. One tear, and she wakes.",
+   "dark"
+  ],
+  [
+   "L11",
+   "N",
+   "The second night, her hand came later. The third night, it almost didn't come.",
+   "building"
+  ],
+  [
+   "L12",
+   "T",
+   "You look better every night.",
+   "in love, blind"
+  ],
+  [
+   "L13",
+   "K",
+   "Tom. Look at her back.",
+   "frightened, steady"
+  ],
+  [
+   "L14",
+   "K",
+   "I miss her too. But I never cried. I didn't want to wake her.",
+   "brave, near tears"
+  ],
+  [
+   "L15",
+   "T",
+   "One more night. Just one.",
+   "ashamed, stubborn"
+  ],
+  [
+   "L16",
+   "N",
+   "But he had no tears left. So he brought an onion.",
+   "dry, dark, a beat before the last word"
+  ],
+  [
+   "L17",
+   "R",
+   "This one isn't even for me.",
+   "hurt, cold for the first time"
+  ],
+  [
+   "L18",
+   "N",
+   "And this time, her hand didn't come.",
+   "very dark"
+  ],
+  [
+   "L19",
+   "K",
+   "Don't cry. Whatever you do, don't cry.",
+   "urgent, out of breath"
+  ],
+  [
+   "L20",
+   "N",
+   "One night. Two nights. Three. Not one tear.",
+   "counting, hopeful"
+  ],
+  [
+   "L21",
+   "N",
+   "On the fourth night, the other side of his bed went down.",
+   "low, slow"
+  ],
+  [
+   "L22",
+   "T",
+   "I stopped crying! You can sleep now.",
+   "frightened, pleading"
+  ],
+  [
+   "L23",
+   "R",
+   "You woke me too often. I can't sleep alone anymore.",
+   "calm, very sad"
+  ],
+  [
+   "L24",
+   "T",
+   "No, Rose.",
+   "frightened, soft"
+  ],
+  [
+   "L25",
+   "R",
+   "Just one.",
+   "tender, exactly as he said it"
+  ],
+  [
+   "L26",
+   "N",
+   "At last, they were both asleep.",
+   "calm, final"
+  ],
+  [
+   "L27",
+   "K",
+   "Don't cry. Don't cry.",
+   "to herself, fighting tears"
+  ],
+  [
+   "L28",
+   "R",
+   "Stop crying, Nell.",
+   "tender, exactly like the first line"
+  ],
+  [
+   "L29",
+   "T",
+   "We can't sleep.",
+   "tender, flat"
+  ],
+  [
+   "L01b",
+   "R",
+   "Stop crying. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L01c",
+   "R",
+   "Stop crying. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L04b",
+   "T",
+   "Did that hurt?",
+   "worried, tender"
+  ],
+  [
+   "L04c",
+   "T",
+   "Did that hurt?",
+   "worried, tender"
+  ],
+  [
+   "L05b",
+   "R",
+   "No.",
+   "too quick, smiling"
+  ],
+  [
+   "L05c",
+   "R",
+   "No.",
+   "too quick, smiling"
+  ],
+  [
+   "L07b",
+   "T",
+   "One kiss, Rose.",
+   "happy, pleading"
+  ],
+  [
+   "L07c",
+   "T",
+   "One kiss, Rose.",
+   "happy, pleading"
+  ],
+  [
+   "L17b",
+   "R",
+   "This one isn't even for me.",
+   "hurt, cold for the first time"
+  ],
+  [
+   "L17c",
+   "R",
+   "This one isn't even for me.",
+   "hurt, cold for the first time"
+  ],
+  [
+   "L24b",
+   "T",
+   "No, Rose.",
+   "frightened, soft"
+  ],
+  [
+   "L24c",
+   "T",
+   "No, Rose.",
+   "frightened, soft"
+  ],
+  [
+   "L25b",
+   "R",
+   "Just one.",
+   "tender, exactly as he said it"
+  ],
+  [
+   "L25c",
+   "R",
+   "Just one.",
+   "tender, exactly as he said it"
+  ],
+  [
+   "L27b",
+   "K",
+   "Don't cry. Don't cry.",
+   "to herself, fighting tears"
+  ],
+  [
+   "L27c",
+   "K",
+   "Don't cry. Don't cry.",
+   "to herself, fighting tears"
+  ],
+  [
+   "L28b",
+   "R",
+   "Stop crying, Nell.",
+   "tender, exactly like the first line"
+  ],
+  [
+   "L28c",
+   "R",
+   "Stop crying, Nell.",
+   "tender, exactly like the first line"
+  ],
+  [
+   "L29b",
+   "T",
+   "We can't sleep.",
+   "tender, flat"
+  ],
+  [
+   "L29c",
+   "T",
+   "We can't sleep.",
+   "tender, flat"
+  ],
+  [
+   "L05d",
+   "R",
+   "No, my love.",
+   "too quick, smiling"
+  ]
+ ],
+ "say": {}
+}
