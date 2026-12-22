@@ -1,0 +1,281 @@
+{
+ "_about": "Izanami (Japan), folklore recipe A, 22 Dec 2026, v2. Speakers: N narrator, I Izanami (a goddess, about 30), H her husband (about 32, never named: Izanagi and Izanami sound alike). VoxCPM2. Never write quiet, close, small or whisper in a character's tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "I": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real woman of about 30, warm full voice at normal volume, loving, noble",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "H": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "style": "a real man of about 32, warm full voice at normal volume, in love",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "That's not his wife's hand.",
+   "plain, dark, weight on 'not'"
+  ],
+  [
+   "L02",
+   "H",
+   "Izanami. I'd know your hand anywhere.",
+   "in love, moved to tears"
+  ],
+  [
+   "L03",
+   "N",
+   "The goddess Izanami was dead. Her husband came down to bring her home.",
+   "soft, sad"
+  ],
+  [
+   "L04",
+   "H",
+   "You're so cold.",
+   "tender, worried"
+  ],
+  [
+   "L05",
+   "H",
+   "Rice? For me?",
+   "touched, smiling"
+  ],
+  [
+   "L06",
+   "N",
+   "Whoever eats down there, stays there. His wife already had.",
+   "dark, clear on 'stays'"
+  ],
+  [
+   "L07",
+   "I",
+   "Almost, my love! They may let me go!",
+   "happy, calling out from far away, full clear voice"
+  ],
+  [
+   "L08",
+   "I",
+   "Is that my comb? No light! If you see me, I can't come home!",
+   "calling out, frightened, full clear voice"
+  ],
+  [
+   "L09",
+   "N",
+   "He lit it anyway.",
+   "flat"
+  ],
+  [
+   "L10",
+   "I",
+   "They said yes!",
+   "laughing and crying with joy"
+  ],
+  [
+   "L11",
+   "I",
+   "Put out the light, and we can go.",
+   "warm, urgent"
+  ],
+  [
+   "L12",
+   "H",
+   "Let me see you first.",
+   "longing"
+  ],
+  [
+   "L13",
+   "I",
+   "Don't look at me. Not yet.",
+   "pleading, gentle"
+  ],
+  [
+   "L14",
+   "N",
+   "She could have forgiven the light. Not that one step.",
+   "sad, slow"
+  ],
+  [
+   "L15",
+   "I",
+   "You shamed me.",
+   "hurt, then hard, full deep voice"
+  ],
+  [
+   "L16",
+   "N",
+   "The dead are always hungry.",
+   "dry"
+  ],
+  [
+   "L17",
+   "N",
+   "Then she came herself.",
+   "low"
+  ],
+  [
+   "L18",
+   "I",
+   "You still wear my comb.",
+   "tender, surprised"
+  ],
+  [
+   "L19",
+   "I",
+   "Now look at me.",
+   "calm, loving, asking"
+  ],
+  [
+   "L20",
+   "I",
+   "You would leave me here?",
+   "hurt, very clear"
+  ],
+  [
+   "L21",
+   "I",
+   "Then I take a thousand of yours. Every day.",
+   "cold, grieving, full deep voice"
+  ],
+  [
+   "L22",
+   "H",
+   "Then fifteen hundred will be born. Every day.",
+   "shouting back, crying"
+  ],
+  [
+   "L23",
+   "N",
+   "They both kept their word.",
+   "plain"
+  ],
+  [
+   "L24",
+   "N",
+   "After that, nobody lit just one light at night. He did. For her.",
+   "close, sad"
+  ],
+  [
+   "L25",
+   "N",
+   "And he never looked.",
+   "slow, dark"
+  ],
+  [
+   "L26",
+   "H",
+   "I'd know your hand anywhere.",
+   "in love, exactly as the first time"
+  ],
+  [
+   "L102",
+   "H",
+   "Izanami. I'd know your hand anywhere.",
+   "in love, moved to tears"
+  ],
+  [
+   "L202",
+   "H",
+   "Izanami. I'd know your hand anywhere.",
+   "in love, moved to tears"
+  ],
+  [
+   "L104",
+   "H",
+   "You're so cold.",
+   "tender, worried"
+  ],
+  [
+   "L204",
+   "H",
+   "You're so cold.",
+   "tender, worried"
+  ],
+  [
+   "L105",
+   "H",
+   "Rice? For me?",
+   "touched, smiling"
+  ],
+  [
+   "L205",
+   "H",
+   "Rice? For me?",
+   "touched, smiling"
+  ],
+  [
+   "L110",
+   "I",
+   "They said yes!",
+   "laughing and crying with joy"
+  ],
+  [
+   "L210",
+   "I",
+   "They said yes!",
+   "laughing and crying with joy"
+  ],
+  [
+   "L115",
+   "I",
+   "You shamed me.",
+   "hurt, then hard, full deep voice"
+  ],
+  [
+   "L215",
+   "I",
+   "You shamed me.",
+   "hurt, then hard, full deep voice"
+  ],
+  [
+   "L119",
+   "I",
+   "Now look at me.",
+   "calm, loving, asking"
+  ],
+  [
+   "L219",
+   "I",
+   "Now look at me.",
+   "calm, loving, asking"
+  ],
+  [
+   "L120",
+   "I",
+   "You would leave me here?",
+   "hurt, very clear"
+  ],
+  [
+   "L220",
+   "I",
+   "You would leave me here?",
+   "hurt, very clear"
+  ],
+  [
+   "L126",
+   "H",
+   "I'd know your hand anywhere.",
+   "in love, exactly as the first time"
+  ],
+  [
+   "L226",
+   "H",
+   "I'd know your hand anywhere.",
+   "in love, exactly as the first time"
+  ]
+ ],
+ "say": {
+  "L02": "Eezah-nah-mee. I'd know your hand anywhere.",
+  "L03": "The goddess Eezah-nah-mee was dead. Her husband came down to bring her home.",
+  "L102": "Eezah-nah-mee. I'd know your hand anywhere.",
+  "L202": "Eezah-nah-mee. I'd know your hand anywhere."
+ }
+}
