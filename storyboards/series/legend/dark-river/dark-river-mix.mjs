@@ -161,7 +161,7 @@ ev("sd-glass", 29.2, -31, 0.7, { k: 0, fo: 0.3, lab: "lamp glass" });
 [30.5, 30.95, 31.4].forEach((t, i) => { const f = find("wl-snowrun", 0), h = hitsOf(f); ev("wl-snowrun", t, -26 + i, 0.3, { file: f, raw: true, skip: h[(i * 2 + 1) % h.length], fo: 0.12, f: "lowpass=f=3000", lab: "snow steps" }); });
 ev("snort", 30.85, -23, 0.6, { file: SNORT, raw: true, fo: 0.2, lab: "horse snort" });
 // pulls 33.0, 33.9, 34.5 and the stitches rip 34.6
-[33.0, 33.9, 34.5].forEach((t, i) => ev("hs-knee-creak", t, -24, 0.8, { k: i, f: "lowpass=f=2600", fo: 0.35, lab: "cloth creak" }));
+[32.95, 33.86, 34.46].forEach((t, i) => ev("hs-knee-creak", t, -24, 0.8, { k: i, f: "lowpass=f=2600", fo: 0.35, lab: "cloth creak" }));
 ev("ks-cloth-rip", C.ropeGrab, -17, 0.5, { k: 0, fo: 0.15, lab: "stitches rip", nodip: 1 });
 // THE BELL 35.45, 36.6, 37.8: real church bell layered, the loudest thing in the film; cut with the world at 39.6
 C.bell.forEach((t, i) => ev("bell", t, -3, 39.6 - t, { file: BELL, raw: true, fo: 0.12, bus: "x", dip: 0.35, f: i ? "lowpass=f=700,lowpass=f=700" : "volume='if(gt(t,0.45),0.25,1)':eval=frame", lab: "BELL (huge bronze)" }));
@@ -191,7 +191,7 @@ const BEAT = 0.75 / 0.85;   // quarter note of the theme at x0.85
 [0, 1, 2].forEach((n) => ev("vl-drip", 50.7 + n * BEAT, -25, 0.5, { k: 4 + n, fo: 0.2, lab: "drip on the theme's beat (50.7 + n x 0.882)" }));
 C.muteTry.forEach((t, i) => ev("water-gush", t, -22 + i * 3, 0.9, { k: i, f: "lowpass=f=1800", skip: 0.4 + i, fo: 0.4, lab: "water pours out of his mouth" }));
 // bolt trembles 57.6-58.3
-[57.6, 57.82, 58.04, 58.25].forEach((t, i) => ev("ax-bolt", t, -27, 0.2, { k: 1 + (i % 2), skip: 0.3, fo: 0.08, lab: "bolt trembles" }));
+[57.66, 58.0].forEach((t, i) => ev("ax-bolt", t, -19, 0.2, { k: 1 + (i % 2), skip: 0.3, fo: 0.08, lab: "bolt trembles" }));
 // STEPS 59.0, 59.5, 60.0: wet feet in snow, each further away
 C.steps.forEach((t, i) => { ev("gh-wetstep", t, -17 - i * 5.5, 0.35, { k: i, f: `lowpass=f=${[3200, 2300, 1500][i]}`, fo: 0.15, nodip: 1, lab: "wet steps in snow (further each time)" }); });
 // 60.5-63.1 true quiet: room tone + flame only (beds below)
@@ -208,7 +208,7 @@ ev("vl-sheet-slide", C.tighten, -24, 1.6, { k: 0, f: "lowpass=f=2800", fo: 0.6, 
 ev("hs-knee-creak", C.tighten + 0.05, -25, 1.5, { k: 2, f: "lowpass=f=2400", fo: 0.6, lab: "cloth tightens like a rope" });
 [80.0, 80.55, 81.05].forEach((t, i) => ev("vl-cloth-throw", t, -23, 0.3, { k: 3 + i, f: "lowpass=f=3000", fo: 0.1, lab: "tugs" }));
 // 81.95 running steps: wood, then snow, further and softer
-[81.95, 82.2, 82.43, 82.65, 82.88, 83.1, 83.33, 83.56].forEach((t, i) => {
+[81.72, 81.95, 82.2, 82.43, 82.65, 82.88, 83.1, 83.33, 83.56].forEach((t, i) => {
   if (i < 3) ev("step-wood", t, -18, 0.3, { k: i * 2, f: "lowpass=f=3000", fo: 0.1, nodip: 1, lab: "runs out: wood" });
   else { const f = find("wl-snowrun", 2), h = hitsOf(f); ev("wl-snowrun", t, -22 - (i - 3) * 2.4, 0.25, { file: f, raw: true, skip: h[i % h.length], fo: 0.1, nodip: 1, lab: "runs out: snow, smaller and smaller" }); }
 });
