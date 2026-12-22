@@ -54,7 +54,7 @@ const boy24 = live(BOY, (u) => {
   s.pose = { ...s.pose, pitch: (s.pose.pitch ?? 0) + 11 * cough };
   s.pose.expr = u < 0.62 ? { state: "scream" } : { state: u < 1.1 ? "fear" : "smile", talk: KIT.talk("L13", t) };
   const look = u < 0.62 ? 0 : u < 1.1 ? -40 : u < 1.5 ? -8 : u < 2.2 ? -4 : -30;
-  const nod = (u > 1.1 && u < 1.75 ? 13 * Math.sin(Math.PI * clamp((u - 1.1) / 0.65)) : 0) + 7 * crouchLate;
+  const nod = (u > 1.1 && u < 1.75 ? 13 * Math.sin(Math.PI * clamp((u - 1.1) / 0.65)) : 0);
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + look, nod: (s.pose.head?.nod ?? 0) + nod };
   const wy = wl - 6, lift = (tt) => (tt > 0.22 && tt < 0.52 ? 0.5 * (1 - Math.cos(TAU * (tt - 0.22) / 0.15)) : 0);
   const arm = (side) => (tt) => {
@@ -71,7 +71,7 @@ const papa24 = live(PAPA, (u) => {
   const s = { ...rest(A, u), at, yaw: Y, Y }, drop = 0.62 - 0.22 * part, bend = 25 - 8 * part + 6 * cough;
   s.pose = { ...s.pose, root: [s.pose.root[0], s.pose.root[1] - drop, s.pose.root[2]], pitch: (s.pose.pitch ?? 0) + bend, cloth: { run: 0, kneel: 0, sit: 0 } };
   s.pose.expr = u < 1.1 ? "calm" : u < 1.9 ? "tender" : "smile";
-  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 8 * cough + 14 * (1 - lifted) - 6 * part };
+  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 4 * cough + 8 * (1 - lifted) - 6 * part, tilt: bend + 3 * (4 * cough + 8 * (1 - lifted)) };
   s.pose.breath = u > 1.7 ? 0.5 + 0.5 * Math.sin(TAU * (u - 1.7) / 0.9) : (s.pose.breath ?? 0);
   const J = solve({ ...s.pose, hands: {} }, A.P).J, kn = project(J.kneeR, at, Y), knee = [kn[0] + 0.02 * k, kn[1] - 0.12 * k];   // the right hand rests on the top of his right knee
   return outElbow(A, hands(A, s, { R: () => knee }, u, { pose: "open", ramp: 0.2 }), "R");
@@ -147,8 +147,8 @@ const pelvisX = (s) => mv(Ry(s.Y), [s.pose.root[0], 0, s.pose.root[2]])[0] + s.x
 const papa26 = live(PAPA, (u) => {
   const A = aP(-1), { x, y, k } = PAPA26, st = wadeState(A, u + 0.8, -70, { x, y, k });
   const wk = (uu) => walk(uu + 0.8, { gait: "quiet", view: -70, tune: WADE, steps: 2 }, A.P), g = wk(u);
-  // item 2: he stops in 6 f: the legs close first (from 0.30), the hips come up 0.10 s later and over 0.20 s (the walk's own root shot up 0.9 hh in 4 f)
-  const ry = u < 0.25 ? g.root[1] : lerp(wk(0.25).root[1], wk(1.2).root[1], sm((u - 0.4) / 0.2));
+  // item 2: he stops in 6 f: the legs close first (from 0.30), the hips come up 0.08 s later and over 0.30 s (9 f: the 60 px / (1/12 s) neck gate needs more than 6 f) (the walk's own root shot up 0.9 hh in 4 f)
+  const ry = u < 0.25 ? g.root[1] : lerp(wk(0.25).root[1], wk(1.2).root[1], sm((u - 0.38) / 0.3));
   st.pose = { ...g, root: [g.root[0], ry, g.root[2]], cloth: { run: 0, kneel: 0, sit: 0 }, expr: "calm" };
   const sw = u > 0.2 && u < 0.95 ? 6 * Math.sin(Math.PI * (u - 0.2) / 0.75) : 0;   // he is held: the trunk swings forward and back
   st.pose.pitch = (st.pose.pitch ?? 0) + sw;
@@ -174,7 +174,7 @@ const boy26 = live(BOY, (u) => {
   const turn = sm((u - SNAP) / 0.45);
   s.pose.expr = u < SNAP + 0.1 ? "smile" : u < 0.9 ? "calm" : "fear";
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + (u > 0.65 ? 18 * sm((u - 0.65) / 0.35) : 0) + 8 * sm((u - SNAP - 0.07) / 0.1) * (1 - sm((u - 0.65) / 0.35)) };
-  const pull = sm((u - SNAP) / 0.12), reach = (tt) => [x + (0.6 + 0.8 * pull) * k + 0.05 * k * Math.sin(TAU * 1.4 * tt), y - (2.35 + 0.1 * pull) * k];
+  const pull = sm((u - SNAP) / 0.12) * sm((u - 0.8) / 0.25), tuck = sm((u - 0.45) / 0.2) * (1 - sm((u - 0.85) / 0.2)), reach = (tt) => [x + (0.6 - 0.62 * tuck + 0.8 * pull) * k + 0.05 * k * Math.sin(TAU * 1.4 * tt), y - (2.35 + 0.1 * pull) * k];
   return hands(A, s, { R: reach }, u, { pose: "open", ramp: 0.08 });
 }, { seed: 7, amount: 0.5, pin: ["R"] });
 function shot26(t, x) {
