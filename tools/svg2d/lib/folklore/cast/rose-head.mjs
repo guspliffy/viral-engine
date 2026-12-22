@@ -3,7 +3,7 @@
 //   import { roseHead, ROSE_EXPR } from "./folklore/cast/rose-head.mjs";   UG.mood() first, UG.resetIds() once per frame
 //   const h = roseHead({ x, y, k, yaw, pitch, roll, stage, expr, look, talk, t, seed, ... }) -> { back, front, at }    draw: h.back, body.back, body.front (its neck), h.front, body.hands
 //   x, y = the middle of the skull half way from crown to chin (screen px), k = px per hh; yaw + faces screen right (0 front, 90 profile, 180 behind; every angle is drawn, a sweep is smooth); pitch + looks down; roll + tips clockwise
-//   stage 1 | 2 | 3     1 beautiful, lids, eyes a little too wide | 2 no lids: round pale eyeball, pinpoint pupil, sunken | 3 = 2 with half: 1 (her LEFT half is a hollow)
+//   stage 1 | 2 | 3     1 beautiful and tender: heavy lids, thin closed mouth with only a breath of red | 2 no lids: round pale eyeball, pinpoint pupil, sunken | 3 = 2 with half: 1 (her LEFT half is a hollow)
 //   cheek 0..1  the hole in her LEFT cheek opens (8 f: f / 8). temple 0..1 the second one (8-15). strand 0..1 a lock slides over the cheek hole. holeLit 0..1 light behind the holes. wet 0..1 = a dark wet ring stays
 //   half 0..1   17: 0 -> .35 the crack runs from the hole up through the left eye in 3 jumps, the eye goes out, two flakes come loose; .35 -> 1 the half falls in; 1 = the hollow (default 1 at stage 3)
 //   light 0..1  the cold point in the hollow (1; it flickers by itself; 0 = out). drips 0 | 1  water runs off her chin (default 1 at stage 3 with hanging hair)
@@ -14,7 +14,7 @@
 //   hair { mode: "hang" | "curtains" | "lie" | "sun" | "pillow" | "none", len, fan, wind, strand, open, deco }  (rose-hair.mjs; default hang; false = no hair at all). past: (t) => ({ x, y, yaw, roll }) -> the hair lags
 //   rim 0..1 | { a, side, col }  cold light on the hair's edge. spots [[x, y, r]...] + spotKind "warm" | "moon" + spotA: light spots clipped to her face
 //   at = { crown, chin, mouth, nose, eyeL, eyeR, cheekL, cheekR (cheekL = the hole), crack [points of the 17 crack], light (cold point), earL, earR, neckTop, face: path d of the face }   L / R = HER side
-//   In profile the nose is .385 k in front of x, the lips .33 k (place a kiss by at.mouth). To lie exactly on key-I1: x + .114 k, y + .09 k (SIDE: 761, 1150)
+//   In profile the nose is .385 k in front of x, the lips .33 k (place a kiss by at.mouth). UP.VIEWS.SIDE.at.r lies exactly on key-I1 (measured: add nothing)
 // ===================================================================
 import * as UG from "../../legend-ug-look.mjs";
 import { logHead } from "../../limbs.mjs";

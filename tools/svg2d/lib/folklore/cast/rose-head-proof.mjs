@@ -1,4 +1,4 @@
-// Proof sheets of Rose's head: node tools/svg2d/lib/folklore/cast/rose-head-proof.mjs <what> [args]  -> out/ug/r1/<what>.svg (+ .jpg through out/ug/shot.cjs). what: heads | expr | I1 | sheet | hole | turn | uses | size
+// Proof sheets of Rose's head: node tools/svg2d/lib/folklore/cast/rose-head-proof.mjs <what> [args]  -> out/ug/r1/<what>.svg (+ .jpg through out/ug/shot.cjs). what: heads | expr | I1 | sheet | hole | turn | uses | long (whole hair, every mode; also writes lie) | big | size | pop <from> <to> <step> <stage>. Gate: a board that draws roseHead over its turns -> node tools/svg2d/headcheck.mjs
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { execFileSync } from "child_process";
 import * as UG from "../../legend-ug-look.mjs"; import * as UP from "../../legend-ug-plan.mjs"; import * as RC from "./rose-clay.mjs"; import { roseHead, ROSE_EXPR } from "./rose-head.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.."), OUT = path.join(ROOT, "out/ug/r3"); fs.mkdirSync(OUT, { recursive: true });
