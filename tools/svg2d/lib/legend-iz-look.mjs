@@ -139,6 +139,8 @@ const TABLE = [
   ["dayPink", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4", "#f79ab4"],
   ["dayPinkL", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4", "#ffc8d4"],
   ["dayPinkD", "#d9668c", "#d9668c", "#d9668c", "#d9668c", "#d9668c", "#d9668c"],
+  ["dayBark", "#6a4430", "#6a4430", "#6a4430", "#6a4430", "#6a4430", "#6a4430"],
+  ["dayGreen", "#8fbf5a", "#8fbf5a", "#8fbf5a", "#8fbf5a", "#8fbf5a", "#8fbf5a"],
 ];
 export const E = { ink: INK, flame: "#ffb040", flameCore: "#fff4c8", flameEdge: "#ff7a28", halo: "#ff9a3c", hagEye: "#ffe25c", hagGlow: "#c8a030", snake: "#5fa4ff", snakeCore: "#e8f6ff", snakeDeep: "#2c50d8", snakeInk: "#16246c", tear: "#dff2ff", white: "#f8f4ec", iris: "#4a2c28", pupil: "#140c18", glint: "#fffdf6", rimBlue: "#a9a4f4", rimWarm: "#ffc074", rimDay: "#fff6d8", vig: "#0a0820" };
 const src = { ...BASE_SRC };
