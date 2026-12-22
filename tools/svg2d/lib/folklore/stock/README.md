@@ -114,3 +114,11 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - hands `../cast/kun-hands.mjs`: thumb + four fingers, named poses, `handAt` lands the fingertip on a point. Too detailed for Jonny (22 Dec 2026): NOT for new films. Keep the poses and contact points, draw the hand simple (one silhouette, clear thumb, 3-4 short rounded fingers, no nails, no knuckle lines).
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
+
+### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
+- people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
+- parents `../cast/re-parents.mjs`: motherBody / fatherBody, a couple of about 50, `parent(who, pose, st)` = body + head in one call.
+- paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
+- close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
+- props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
