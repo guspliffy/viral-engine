@@ -46,7 +46,7 @@ function s11(t, x) {
   const show = mv([0, 0], t, [[30.55, [352, 1068]], [31.2, [196, 968]], [31.4, [204, 976]], [32.8, [196, 984]]]);
   const d = him("lift", { ...a.d, y: a.d.y + key(t, [[30.5, -8], [31.15, 10], [32.8, 14]]), t, lean: key(t, [[30.5, -1], [31.2, 4], [32.8, 5]]), take: hold, show }, { yaw: key(t, [[30.5, 40], [32.8, 34]]), roll: key(t, [[30.5, 4], [31.3, 13], [32.8, 16]]), pitch: 8, expr: "tender", look: mv([0, 0], t, [[31.0, [0.8, 0.2]], [31.15, [-0.1, 0.7]], [31.7, [-0.1, 0.7]], [31.85, [0.8, 0.15]]]), talk: x.talk("L11", t) });
   const g = person("g", "lifted", (q) => ({ x: a.g.x + key(q, [[31.6, 0], [32.0, 14], [32.8, 18]]), y: a.g.y - up + dip, k: a.g.k, lean, hem: 4.55, sway: 1.2 * Math.sin((q - 30.5) * 5) * Math.exp(-(q - 30.5) * 1.6), sh: key(q, [[31.6, 0.1], [32, 0.6]]), armR: { grip: [hold[0] + 8, hold[1] - 2] } }),
-    (q) => ({ yaw: key(q, [[31.6, -34], [31.95, -28], [32.8, -30]]), pitch: key(q, [[31.6, -4], [31.95, 22]]), look: mv([0, 0], q, [[31.42, [-0.8, -0.2]], [31.6, [-0.5, 1]]]), expr: { from: "listen", to: "fear", u: U(q, 31.68, 32.05) }, blink: q > 31.3 && q < 31.7 ? 0 : blinkAt(q, 3) }), t);
+    (q) => ({ yaw: key(q, [[31.6, -34], [31.95, -28], [32.8, -30]]), pitch: key(q, [[31.6, -4], [31.95, 22]]), look: mv([0, 0], q, [[31.42, [-0.8, -0.2]], [31.6, [-0.85, 1]]]), expr: { from: "listen", to: "fear", u: U(q, 31.68, 32.05) }, blink: q > 31.3 && q < 31.7 ? 0 : blinkAt(q, 3) }), t);
   const fx = 262, fy = 842, fk = 46, horse = faxi("standing", { x: fx, y: fy - STAND.ground * fk, k: fk, t, rein: null });
   return cam(1 + 0.035 * ease(x.u), [540, 1180], Y.back + pool(fx + 40, fy, 120, 12, 4) + horse.svg + pool(a.d.x - 40, a.d.feet, 150, 26, 2) + pool(a.g.x - 20, a.g.feet, 130 - up, 24, 3, 1, 1 - up / 60) + d.back + d.front + g.svg + kick(a.g.x - 20, a.g.feet, t - 30.68, 12, 40, { up: 0.5, r: 9 }) + breathe(g.h.at.mouth, a.g.k, t - 30.3, 1) + Y.front + Y.over);
 }
@@ -166,9 +166,9 @@ function s21c(t, x) {
   return cam(1 + 0.045 * ease(U(t, 73.4, 75)), [480, 1080], Y.back + g.svg + runWater([[[430, 1500], [420, 1700]], [[720, 1500], [736, 1690]]], { t, k: 220 }) + Y.front + Y.over);
 }
 function s24(t, x) {
-  const a = V.WEAR.at, Y = yard("WEAR", t, { grave: 1 }), out = key(t, [[84.75, 0], [85.7, 1.04], [85.95, 1]]), finger = U(t, 83.85, 84.75), arm = go(t, 84.82, 85.42);
+  const a = V.WEAR.at, Y = yard("WEAR", t, { grave: 1 }), out = key(t, [[84.75, 0], [85.7, 1.04], [85.95, 1]]), finger = U(t, 83.85, 84.75), arm = go(t, 84.8, 85.5);
   const rest = [a.g.x + 0.78 * a.g.k, a.g.y + 2.68 * a.g.k], hi = [a.g.x + 1.0 * a.g.k, a.g.y + 0.93 * a.g.k], tip = [lerp(rest[0], hi[0], arm) + 40 * Math.sin(Math.PI * clamp(arm)), lerp(rest[1], hi[1], arm)];
-  const g = person("g", "front", (q) => ({ ...a.g, tight: 0.7 + 0.1 * Math.sin(q * 3), lean: key(q, [[84.0, 0], [84.3, 2], [84.9, 5], [85.4, 4]]), sh: key(q, [[83.95, 0.2], [84.15, 0.9], [84.9, 0.5]]), armL: { wrist: tip, pose: "rest", to: "reach", u: clamp(arm), bend: lerp(-1, 1, ease(U(t, 84.84, 85.14))) } }),
+  const g = person("g", "front", (q) => ({ ...a.g, tight: 0.7 + 0.1 * Math.sin(q * 3), lean: key(q, [[84.0, 0], [84.3, 2], [84.9, 5], [85.4, 4]]), sh: key(q, [[83.95, 0.2], [84.15, 0.9], [84.9, 0.5]]), armL: { wrist: tip, pose: "rest", to: "reach", u: clamp(arm), bend: lerp(-1, 1, ease(U(t, 84.8, 85.36))) } }),
     (q) => ({ yaw: key(q, [[83.66, -5], [84.02, -6], [84.2, -26], [84.68, -24], [84.95, 44]]), pitch: key(q, [[84.05, 0], [84.25, 18], [84.68, 17], [84.95, -10]]), look: mv([0, 0], q, [[83.95, [0.3, 0.1]], [84.05, [-0.9, 0.9]], [84.56, [-0.9, 0.9]], [84.68, [0.95, -0.6]]]), expr: q < 84.6 ? { from: "strain", to: "horror", u: 0.8 * U(q, 84.02, 84.2) } : { from: "horror", to: "understand", u: U(q, 84.6, 84.85) }, talk: x.talk("L26", q), blink: 0 }), t), at = g.b.at;
   const hand = holeHand({ hole: at.hole, rim: at.rim, rimAng: at.rimAng, k: a.g.k * 1.05, finger, out, waist: [a.g.x - 10, a.g.y + 1.9 * a.g.k], t });
   return cam(1.15 + 0.045 * ease(x.u), [470, 1050], Y.back + g.svg + hand + drips([[at.hole.x - 30, at.hole.y + 60]], { t, k: 240 }) + breathe(g.h.at.mouth, a.g.k, t * 1.6, 1) + Y.front + Y.over);

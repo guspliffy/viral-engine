@@ -14,7 +14,7 @@ SHOTS = [(1, 0.0, "tender", "SIDE"), (2, 2.6, "tender", "FRONT"), (3, 5.3, "tend
   (9, 22.7, "cold", "FAR", [["A", 22.7, "FAR"], ["B", 24.6, "SIDE"]]), (10, 26.4, "cold", "LEAP", [["A", 26.4, "LEAP"], ["B", 27.8, "GRIP"], ["C", 28.9, "WINDOW"]]), (11, 30.5, "cold", "PORCH"), (12, 32.8, "cold", "PULL"),
   (13, 35.3, "cold", "BELL", [["A", 35.3, "BELL"], ["B", 36.4, "DRAG"], ["C", 38.3, "FIST"]]), (14, 39.9, "cold", "MOUND"), (15, 41.6, "cold", "MOUND", [["A", 41.6, "MOUND"], ["B", 43.2, "TWO"]]), (16, 45.6, "lamp", "ROOM", [["A", 45.6, "ROOM"], ["B", 47.2, "STAND"]]),
   (17, 49.6, "lamp", "WATER", [["A", 49.6, "WATER"], ["B", 50.7, "SPLIT"]]), (18, 53.1, "lamp", "SPLIT", [["A", 53.1, "SPLIT"], ["B", 54.9, "MUTE"], ["C", 56.8, "BOLT"]]), (19, 58.6, "lampLow", "EARS"), (20, 63.1, "lamp", "BOLT"),
-  (21, 69.6, "cold", "STEP", [["A", 69.6, "STEP"], ["B", 71.8, "STEP"], ["C", 73.4, "WEAR"]]), (22, 75.0, "cold", "PRINTS"), (23, 78.95, "lampLow", "ROOM", [["A", 78.95, "ROOM"], ["B", 81.95, "ROOM"]]), (24, 83.65, "cold", "WEAR"), (25, 86.25, "cold", "LAST")]
+  (21, 69.6, "cold", "STEP", [["A", 69.6, "STEP"], ["B", 71.8, "STEP"], ["C", 73.4, "WEAR"]]), (22, 75.0, "cold", "PRINTS"), (23, 78.95, "lampLow", "ROOM", [["A", 78.95, "ROOM"], ["B", 81.95, "ROOM"]]), (24, 83.65, "cold", "WEAR"), (25, 86.25, "tender", "LAST")]
 END = 90.4
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = json.load(open(HERE + "/lines.json"))["lines"]; L = {}

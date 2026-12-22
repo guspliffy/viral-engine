@@ -20,7 +20,7 @@ const GRADE = ["#ffffff", "#f2f6ff", "#ffffff", "#ece6f4"];
 const TABLE = [
   // sky, moon, far land
   ["sky", "#121955", "#131a4c", "#171c4c", "#12163c"], ["sky2", "#1f2468", "#20285f", "#232a60", "#1a1f4c"], ["skyLow", "#2f2f7c", "#2c3a78", "#2f3a78", "#232a5c"], ["cloud", "#3a3a8c", "#34437f", "#35417c", "#28305f"],
-  ["moon", "#f6e6b6", "#e6eccf", "#e6eccf", "#d5dcc6"], ["moonD", "#dfcda2", "#c3cfb8", "#c3cfb8", "#aebba8"], ["halo", "#6a5fae", "#4a63a4", "#4a63a4", "#3a4a86"], ["mtn", "#5c4aa0", "#40508f", "#40508f", "#303c70"], ["mtnD", "#40367f", "#2c386f", "#2c386f", "#212a56"], ["mtnSnow", "#8a7cc8", "#7187bd", "#7187bd", "#52659a"],
+  ["moon", "#f6e6b6", "#eeeaca", "#e6eccf", "#d5dcc6"], ["moonD", "#dfcda2", "#cfcfae", "#c3cfb8", "#aebba8"], ["halo", "#6a5fae", "#4a63a4", "#4a63a4", "#3a4a86"], ["mtn", "#5c4aa0", "#40508f", "#40508f", "#303c70"], ["mtnD", "#40367f", "#2c386f", "#2c386f", "#212a56"], ["mtnSnow", "#8a7cc8", "#7187bd", "#7187bd", "#52659a"],
   // river
   ["ice", "#4c62a6", "#3f6a94", "#3f6a94", "#2f4f74"], ["iceL", "#8fa6da", "#8ac0cc", "#8ac0cc", "#648fa0"], ["iceD", "#2a3a7c", "#24446e", "#24446e", "#1a3354"], ["water", "#141c50", "#101c44", "#101c44", "#0c1434"], ["waterL", "#3a5aa6", "#2f6f8c", "#2f6f8c", "#23546c"], ["deep", "#1c3f6e", "#174a62", "#174a62", "#12384c"], ["deepD", "#101f48", "#0d2540", "#0d2540", "#0a1b30"],
   // snow, graveyard, church, farmhouse outside
