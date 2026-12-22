@@ -250,7 +250,8 @@ const KEEP = [3.4, 101.2, 126], KEEPB = [2.2, 5.0, 100.0, 103.2];
 const gfn = (tau) => (tau <= 0 ? 0 : 1 - Math.exp(-2.4 * tau) * (Math.cos(6 * tau) + 0.4 * Math.sin(6 * tau)));
 function chainNodes(Lf, jump, o, t) {
   const N = 10, e = (WID + 0.9) / WID, at = (L) => { const a = L.at(e, 2.25 + jump); return [a[0], a[1], 126]; }, A8 = at(BW.leaf(BW.OPEN.chain)), A = at(Lf), L0 = Math.hypot(A8[0] - KEEP[0], A8[1] - KEEP[1]);
-  const dx = KEEP[0] - A[0], dy = KEEP[1] - A[1], dist = Math.hypot(dx, dy), d = dist > 0.3 ? [dx / dist, dy / dist] : [-1, 0], mode = o.chain ?? "on";
+  const mode = o.chain ?? "on", D0 = Math.hypot(KEEP[0] - A[0], KEEP[1] - A[1]), sh = mode !== "on" && D0 > L0 ? L0 / D0 : 1;   // a LOOSE chain keeps its own length however wide the leaf stands (it used to stretch to the keeper: a metre of chain at 100 deg)
+  const dx = (KEEP[0] - A[0]) * sh, dy = (KEEP[1] - A[1]) * sh, dist = D0 * sh, d = dist > 0.3 ? [dx / dist, dy / dist] : [-1, 0];
   let nodes = []; const taut = clamp(o.taut ?? 0, 0, 1), sag = Math.max(dist >= L0 ? 0 : 0.5 * L0 * Math.sqrt(1 - (dist / L0) ** 2), 5 * (1 - taut));   // at rest it sags 5 cm; o.taut 1 = pulled straight
   for (let k = 0; k <= N; k++) { const u = k / N; nodes.push([A[0] + dx * u, A[1] + dy * u, 126 - 4 * sag * u * (1 - u)]); }
   if (mode === "on") return { nodes, A, free: false };
