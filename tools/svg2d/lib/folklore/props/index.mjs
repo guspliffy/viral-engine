@@ -13,6 +13,7 @@ import * as PP from "../../legend-pskin-props.mjs";
 import * as LS from "../../legend-silbon-look.mjs";
 import * as SXP from "../../legend-silbon-props.mjs";
 import { JD } from "./jersey-devil.mjs";
+import { DG } from "./doppelganger.mjs";
 import { KUN } from "./kuntilanak.mjs";
 import * as JP from "../../legend-joro-props.mjs";
 
@@ -54,6 +55,7 @@ export const PROPS = [
   pskin("stick", "a crooked walking stick with a forked knob, 128 cm; grip = hand height (48 cm below the top)", ["stick", "staff", "beggar", "walking"], []),
   ...SILBON,
   ...JD,
+  ...DG,
   ...KUN,
 ];
 // Jorōgumo (Japan, 1970s): JP.prop(kind, x, y, k, st, t); origin per kind (sandal: base centre, axe: handle butt, pole: butt end); hands hold JP.gripPoint(kind, st).p; usage header in legend-joro-props.mjs.
