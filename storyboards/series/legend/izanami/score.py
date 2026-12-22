@@ -106,9 +106,9 @@ def fft_filter(x, lo=None, hi=None):
     if lo: m *= 1 / (1 + (lo / np.maximum(f, 1e-3)) ** 4)
     if hi: m *= 1 / (1 + (f / hi) ** 4)
     return np.fft.irfft(X * m, len(x)).astype(np.float32)
-def noise(n):
-    return (np.array([rnd() for _ in range(n)], np.float32) - .5) * 2 if n < 4000 else (np.random.default_rng(int(rnd() * 1e9)).random(n).astype(np.float32) - .5) * 2
-def breath_noise(n, lo=1500, hi=7000): return fft_filter(noise(n), lo, hi)
+def noise(n, seed=0):   # seeded by length + seed, never by position: the same note gives the same breath everywhere
+    return (np.random.default_rng(12345 + n + 7919 * seed).random(n).astype(np.float32) - .5) * 2
+def breath_noise(n, lo=1500, hi=7000, seed=0): return fft_filter(noise(n, seed), lo, hi)
 def hall(x, sec=1.5, wet=1.0):
     n = int(sec * SR); rng = np.random.default_rng(42); ir = rng.standard_normal(n).astype(np.float32) * np.exp(-np.arange(n) / (sec * SR / 5.5)).astype(np.float32)
     ir = fft_filter(ir, 120, 4500); ir[:int(.012 * SR)] *= np.linspace(0, 1, int(.012 * SR)); ir /= np.sqrt(np.sum(ir ** 2))
@@ -133,7 +133,7 @@ def flute(m, dur, g=.5, breath=.5, vib=1.0, att=.07, scoop=-35):
     mod = 2 ** ((scoop * np.exp(-t / .05) + vib * 9 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, np.maximum(0, t - .25) / .5)) / 1200)
     a = sfnote(77, m, dur, 105, att=att, rel=.3, mod=mod) * .55 + sfnote(73, m, dur, 95, att=att, rel=.3, mod=mod) * .45
     e = np.minimum(1, t / att) * np.where(t > dur, np.exp(-(t - dur) / .06), 1)
-    a = a + breath_noise(n, 2200, 8000) * e * .035 * breath * (1 + .3 * np.sin(2 * np.pi * 3.1 * t))
+    a = a + breath_noise(n, 2200, 8000, m) * e * .035 * breath * (1 + .3 * np.sin(2 * np.pi * 3.1 * t))
     return a * g
 def sho(g=1.0, dur=3.0, att=.5, rel=1.0, notes=("A5", "B5", "D6", "E6", "F#6", "A6"), flat=False, lp=7000):
     n = int((dur + rel) * SR); t = np.arange(n) / SR; out = np.zeros(n, np.float32)
