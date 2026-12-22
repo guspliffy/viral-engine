@@ -18,9 +18,9 @@ export const BUILD = {
       sleep: { hip: [-19, 11], ch: [16, 12.2], neckA: -20, headP: -4, tailA: 186, tailC: -2, flatF: 1, flatH: 1, dF: [21, 0], dH: [22, 5], lid: 1, ear: 0.25 },
       cower: { hip: [-15, 23], ch: [15, 21.5], neckA: 6, headP: 2, tailA: 262, tailC: 22, flatF: 0.15, flatH: 0.35, dF: [5, 0], dH: [8, 1], arch: 3.5, ear: 1, lid: 0.12 },
       growl: { hip: [-19, 41.5], ch: [16, 35.5], neckA: 8, headP: -4, tailA: 176, tailC: 1, dF: [3, 1.5], dH: [-2, 1], ear: 0.85, jaw: 0.16, snarl: 1, fluff: 1, lid: 0.25 },
-      sniff: { hip: [-20, 41], ch: [15.5, 35.5], neckA: -42, headP: -44, tailA: 205, tailC: -5, dF: [1, 0] },
+      sniff: { hip: [-20, 41], ch: [15.5, 34], neckA: -58, headP: -52, stretch: 5.5, tailA: 205, tailC: -5, dF: [1, 0] },
     },
-    gait: { walk: { T: 0.8, duty: 0.63, ph: [0.25, 0.75, 0, 0.5], lift: 6, speed: 78, bob: 0.7, nod: 3 }, trot: { T: 0.48, duty: 0.46, ph: [0.5, 0, 0, 0.5], lift: 9, speed: 165, bob: 1.6, nod: 1 }, run: { T: 0.42, duty: 0.27, ph: [0.58, 0.7, 0.02, 0.14], lift: 12, speed: 420, bob: 3.4, nod: 5, flex: 1 } },
+    gait: { walk: { T: 0.8, duty: 0.63, ph: [0.25, 0.75, 0, 0.5], lift: 6, speed: 78, bob: 0.7, nod: 3 }, trot: { T: 0.48, duty: 0.46, ph: [0.5, 0, 0, 0.5], lift: 9, speed: 165, bob: 1.6, nod: 1 }, run: { T: 0.42, duty: 0.27, r0: 0.55, ph: [0.58, 0.7, 0.02, 0.14], lift: 12, speed: 420, bob: 3.4, nod: 5, flex: 1 } },
     head: { c: [4.5, -0.6, 0], skull: [[[-1.5, 0, 0, 6.9, 6.4], [2.8, 0.7, 0, 6.2, 5.8], [5.6, -0.4, 0, 5, 4.8], [9.5, -1.7, 0, 3.7, 3.3], [13.6, -2, 0, 3, 2.7]], [[0.5, -2.8, 0, 5.3, 6.2], [4, -2.8, 0, 4.6, 5]]],
       jaw: [[2, -4.6, 0, 2.6, 3.4], [7.5, -5, 0, 2.1, 2.3], [12, -4.6, 0, 1.6, 1.8]], hinge: [1.5, -4], eye: [6.7, 1.9, 3.5], eyeN: [0.66, 0.16, 0.73], eyeR: 1.12, nose: [16.3, -0.9, 0], noseR: [1.6, 1.4], lip: [[15.2, -3.4, 0.4], [12, -4.2, 2.4], [8.4, -4.3, 3.4], [5.6, -3.2, 4.4]], brow: [6.2, 4.3, 2.9] } },
   cat: {
@@ -35,9 +35,9 @@ export const BUILD = {
       cower: { hip: [-9.4, 10.5], ch: [8, 8.8], neckA: 4, headP: 2, tailA: 196, tailC: 4, flatF: 0.25, flatH: 0.55, dF: [2, 0], dH: [5, 0.6], arch: 1.6, ear: 1, wide: 1 },
       arch: { hip: [-8.6, 22.2], ch: [7, 21.6], neckA: -8, headP: -8, tailA: 112, tailC: -8, dF: [-1.6, 0], dH: [4.6, 0], arch: 7.4, ear: 1, fluff: 1, jaw: 0.75, snarl: 1, wide: 0.6 },
       stalk: { hip: [-10.4, 14.6], ch: [8.8, 11.4], neckA: 10, headP: -4, tailA: 186, tailC: -3, flatH: 0.12, dF: [1, 0], dH: [2, 0], ear: 0.15, wide: 0.5 },
-      sniff: { hip: [-10.5, 20], ch: [9, 16.4], neckA: -46, headP: -34, tailA: 170, tailC: -16 },
+      sniff: { hip: [-10.5, 19.6], ch: [9, 13.4], neckA: -58, headP: -44, stretch: 4, tailA: 170, tailC: -16 },
     },
-    gait: { walk: { T: 0.74, duty: 0.64, ph: [0.25, 0.75, 0, 0.5], lift: 3.2, speed: 38, bob: 0.3, nod: 1.5 }, trot: { T: 0.44, duty: 0.46, ph: [0.5, 0, 0, 0.5], lift: 4, speed: 88, bob: 0.7, nod: 1 }, run: { T: 0.36, duty: 0.26, ph: [0.56, 0.68, 0.02, 0.12], lift: 6, speed: 260, bob: 2.4, nod: 4, flex: 1 } },
+    gait: { walk: { T: 0.74, duty: 0.64, ph: [0.25, 0.75, 0, 0.5], lift: 3.2, speed: 38, bob: 0.3, nod: 1.5 }, trot: { T: 0.44, duty: 0.46, ph: [0.5, 0, 0, 0.5], lift: 4, speed: 88, bob: 0.7, nod: 1 }, run: { T: 0.36, duty: 0.26, ph: [0.56, 0.68, 0.02, 0.12], lift: 6, speed: 232, bob: 2.4, nod: 4, flex: 1 } },
     head: { c: [1.2, -0.3, 0], skull: [[[-0.6, 0.3, 0, 4.4, 4.5], [1.6, 0.1, 0, 4, 4.1], [3.4, -1, 0, 2.7, 2.7], [4.9, -1.4, 0, 1.75, 1.9]], [[1.2, -1.4, 0, 3.1, 4.5], [2.8, -1.7, 0, 2.4, 3.4]]],
       jaw: [[1.6, -2.6, 0, 1.4, 2], [4.6, -2.7, 0, 1, 1.3]], hinge: [1.2, -2], eye: [3.7, 0.8, 2.3], eyeN: [0.8, 0.1, 0.59], eyeR: 1.18, nose: [6.6, -0.75, 0], noseR: [0.62, 0.5], lip: [[6.3, -1.6, 0.1], [5.7, -2.3, 0.9], [4.6, -2.3, 1.9]], brow: [3.2, 3, 1.6] } },
 };
@@ -63,10 +63,10 @@ export const LOOKS = {
 export function makeFour(kind, o = {}) {
   const look = typeof o.look === "object" ? { ...o.look } : LOOKS[kind][o.look ?? Object.keys(LOOKS[kind])[0]]; if (!look) throw new Error(`no ${kind} look "${o.look}": ${Object.keys(LOOKS[kind])}`);
   const coat = { ...look, ...(o.coat ?? {}) }, q = { legs: 1, body: 1, chest: 1, tail: 1, tailR: 1, head: 1, muzzle: 1, size: 1, ...(look.build ?? {}), ...(o.build ?? {}) }, B = BUILD[kind];
-  const drop = (1 - q.legs) * B.poses.stand.hip[1] * 0.78, fit = (p) => { const r = { ...p }, X = (v) => v * q.body; const y = clamp(p.hip[1] / B.poses.stand.hip[1]), z = clamp(p.ch[1] / B.poses.stand.ch[1]); r.hip = [X(p.hip[0]), p.hip[1] - drop * y * (p.flatH ? y : 1)]; r.ch = [X(p.ch[0]), p.ch[1] - drop * z * (p.flatF ? z : 1)]; if (p.dH) r.dH = [p.dH[0] * q.body, p.dH[1]]; if (p.dF) r.dF = [p.dF[0] * q.body, p.dF[1]]; return r; };
+  const drop = (1 - q.legs) * B.poses.stand.hip[1] * 0.9, fit = (p) => { const r = { ...p }, X = (v) => v * q.body; const y = clamp(p.hip[1] / B.poses.stand.hip[1]), z = clamp(p.ch[1] / B.poses.stand.ch[1]); r.hip = [X(p.hip[0]), p.hip[1] - drop * y * (p.flatH ? y : 1)]; r.ch = [X(p.ch[0]), p.ch[1] - drop * z * (p.flatF ? z : 1)]; if (p.dH) r.dH = [p.dH[0] * q.body, p.dH[1]]; if (p.dF) r.dF = [p.dF[0] * q.body, p.dF[1]]; return r; };
   const legs = Object.fromEntries(Object.entries(B.legs).map(([a, v]) => [a, v * q.legs]));
   return { kind, coat, q, B, seed: o.seed ?? 1, owner: o.owner ?? kind, size: q.size * (o.size ?? 1), legs, home: [[B.homeF[0] * q.body, B.homeF[1]], [B.homeF[0] * q.body, -B.homeF[1]], [B.homeH[0] * q.body, B.homeH[1]], [B.homeH[0] * q.body, -B.homeH[1]]],
-    poses: Object.fromEntries(Object.entries(B.poses).map(([a, p]) => [a, fit({ ...B.poses.stand, fluff: 0, snarl: 0, wide: 0, tailW: 0, ...p })])), gait: B.gait };
+    poses: Object.fromEntries(Object.entries(B.poses).map(([a, p]) => [a, fit({ ...B.poses.stand, fluff: 0, snarl: 0, wide: 0, tailW: 0, stretch: 0, ...p })])), gait: B.gait };
 }
 
 // ================================================================ DRAW. s = { pose, feet: [{ p: [x, z], lift, u }] FL FR HL HR, root }, at = { x, y, k, yaw, tilt, light: { from: -1 | 1, col, a }, flat: "#hex" }
@@ -81,17 +81,17 @@ export function drawFour(A, s, at) {
   const nb = add(p.ch, [B.neckAt[0] * Math.cos(sa * 0.5) - B.neckAt[1] * Math.sin(sa * 0.5), B.neckAt[0] * Math.sin(sa * 0.5) + B.neckAt[1] * Math.cos(sa * 0.5)]), hy = p.headY, nl = B.neck * (1 + 0.1 * (p.stretch ?? 0)), nd = rad(nl, p.neckA), ny = hy * 0.35 * D2R, H = [nb[0] + nd[0] * Math.cos(ny), nb[1] + nd[1], nd[0] * Math.sin(ny)];
   const hs = q.head, cp = Math.cos(p.headP * D2R), sp = Math.sin(p.headP * D2R), cy = Math.cos(hy * D2R), sy = Math.sin(hy * D2R), rr = p.headR * D2R, cr = Math.cos(rr), sr = Math.sin(rr), mz = (X) => (X > 6 ? 6 + (X - 6) * q.muzzle : X);
   const turnV = ([X, Y, Z]) => { const y1 = Y * cr - Z * sr, z1 = Y * sr + Z * cr, x2 = X * cp - y1 * sp, y2 = X * sp + y1 * cp; return [x2 * cy - z1 * sy, y2, x2 * sy + z1 * cy]; };
-  const G = ([X, Y, Z = 0]) => add(H, turnV([mz(X) * hs, Y * hs, Z * hs])), gn = (ch) => ch.map(([X, Y, Z, r, rz]) => [...G([X, Y, Z]), r * hs, rz * hs]), hyV = V.yaw + hy, HV = { ...V, s: Math.sin(hyV * D2R), c: Math.cos(hyV * D2R) }; HV.ell = (r, rz = r) => [k * Math.hypot(r * HV.s, rz * HV.c), k * r];
+  const G = ([X, Y, Z = 0]) => add(H, turnV([mz(X) * hs, Y * hs, Z * hs])), gn = (ch) => ch.map(([X, Y, Z, r, rz]) => [...G([X, Y, Z]), r * hs, (rz ?? r) * hs]), hyV = V.yaw + hy, HV = { ...V, s: Math.sin(hyV * D2R), c: Math.cos(hyV * D2R) }; HV.ell = (r, rz = r) => [k * Math.hypot(r * HV.s, rz * HV.c), k * r];
   const headBack = HV.c < -0.35;
   const neck = [[nb[0] - 3 * hs, nb[1] - 3 * hs, 0, B.neckR[0] * q.chest * ruff], [(nb[0] + H[0]) / 2, (nb[1] + H[1]) / 2 + 0.4, H[2] * 0.4, B.neckR[1] * ruff], [H[0], H[1] - 0.4, H[2], B.neckR[2] * hs]].map((v) => [...v, v[3] * 0.9]);
   // ---- legs
   const legs = [0, 1, 2, 3].map((i) => {
-    const f = i < 2, sd = i % 2 ? -1 : 1, ft = s.feet[i], d = f ? p.dF : p.dH, fx = ft.p[0] + d[0], fz = ft.p[1] + sd * d[1], u = ft.u, sw = u >= 0 ? Math.sin(Math.PI * u) * (ft.f ?? 1) : 0, flat = f ? p.flatF : p.flatH, R = B.paw, pr = R[0], X = (v) => fx + v;
-    const toe = u >= 0 ? -58 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (ft.f ?? 1) * (f ? 1 : 0.9) : 0, y0 = ft.lift + pr * 0.92, ank = [X(-pr * 0.5), y0 + pr * 0.7 + sw * pr * 0.3, fz];
+    const f = i < 2, sd = i % 2 ? -1 : 1, ft = s.feet[i], d = ft.off ?? (f ? p.dF : p.dH), fx = ft.p[0] + d[0], fz = ft.p[1] + sd * d[1], u = ft.u, sw = u >= 0 ? (0.5 - 0.5 * Math.cos(2 * Math.PI * u)) * (ft.f ?? 1) : 0, flat = f ? p.flatF : p.flatH, R = B.paw, pr = R[0], X = (v) => fx + v;
+    const toe = u >= 0 ? -58 * (0.5 - 0.5 * Math.cos(2 * Math.PI * Math.min(1, u * 1.12))) * (ft.f ?? 1) * (f ? 1 : 0.9) : 0, y0 = ft.lift + pr * 0.92, ank = [X(-pr * 0.5), y0 + pr * 0.7 + sw * pr * 0.3, fz];
     const hx = A.home[i][0], gl = f ? clamp(0.42 * (ft.p[0] - hx), -9 * q.legs, 7 * q.legs) * (A.kind === "cat" ? 0.9 : 1) : 0, sq2 = sa * 0.5, root = f ? [p.ch[0] + B.sc[0] * q.body * Math.cos(sq2) - B.sc[1] * Math.sin(sq2) + gl, p.ch[1] + B.sc[1] * Math.cos(sq2) + B.sc[0] * Math.sin(sq2) - Math.abs(gl) * 0.12, sd * B.homeF[1] * 0.92] : [...T(0, B.hj[1]).map((v, j) => v + (j ? 0 : B.hj[0])), sd * B.homeH[1] * 0.8];
     const ex = (ft.p[0] - hx) / (f ? L.up + L.fore : L.th + L.sh);
-    let a = f ? 92 + 34 * ex - 62 * sw : 101 + 62 * ex - 26 * sw; a = lerp(a, f ? 171 : 176, flat);
-    const m = f ? L.past : L.meta, j2 = [ank[0] + m * Math.cos(a * D2R), Math.max(pr * 0.9, ank[1] + m * Math.sin(a * D2R)), lerp(fz, root[2], 0.12)], K = knee(root, j2, f ? L.up : L.th, f ? L.fore : L.sh, f ? -1 : 1);
+    const crouch = clamp(root[1] / (f ? A.poses.stand.ch[1] + B.sc[1] : A.poses.stand.hip[1] + B.hj[1])) ** 2; let a = f ? 92 + (34 * ex - 62 * sw) * crouch : 101 + (62 * ex - 26 * sw) * crouch; a = lerp(a, f ? 171 : 176, flat);
+    const m = f ? L.past : L.meta, j2 = [ank[0] + m * Math.cos(a * D2R), clamp(ank[1] + m * Math.sin(a * D2R), pr * 0.9, f ? Math.max(pr * 1.2, root[1] * 0.56) : Math.max(pr, root[1] * 0.47 + 0.4 * pr)), lerp(fz, root[2], 0.12)], K = knee(root, j2, f ? L.up : L.th, f ? L.fore : L.sh, f ? -1 : 1);
     if (!f && flat > 0.4) K.p[2] += sd * 2 * (B.homeH[1] / 6.4) * flat; if (K.p[1] < 3.4 * pr / 2.5) K.p[1] = 3.4 * pr / 2.5;
     logLimb({ who: A.owner, leg: ["FL", "FR", "HL", "HR"][i], over: K.over, pts: [root, K.p, j2, ank], foot: [fx, ft.lift, fz], down: ft.down, w: ft.w, t: s.t, root: s.root, size: A.size });
     const nodes = f ? [[...root, B.fr[0]], [...add(root, [0, 0]).map((v, j) => lerp(v, K.p[j], 0.5)), B.fr[0] * 0.82], [...K.p, B.fr[1]], [...j2.map((v, j) => lerp(K.p[j], v, 0.55)), lerp(B.fr[1], B.fr[2], 0.7)], [...j2, B.fr[2]], [...ank, B.fr[3]]] : [[...root, B.hr[0]], [...root.map((v, j) => lerp(v, K.p[j], 0.55)), B.hr[1]], [...K.p, B.hr[2]], [...K.p.map((v, j) => lerp(v, j2[j], 0.55)), lerp(B.hr[2], B.hr[3], 0.62)], [...j2, B.hr[3]], [...j2.map((v, j) => lerp(v, ank[j], 0.6)), B.hr[4] * 0.94], [...ank, B.hr[4]]];
@@ -101,6 +101,11 @@ export function drawFour(A, s, at) {
   // ---- tail
   const tr0 = T(B.tailAt[0], B.tailAt[1]), tn = [], tailAll = tn, tl = (B.tail * q.tail) / (B.tailN - 1); let tp = [tr0[0], tr0[1], 0], ta = p.tailA + (sa * 180 / Math.PI) * 0.12, tw = p.tailW ? 0 : 0;
   for (let i = 0; i < B.tailN; i++) { const v = i / (B.tailN - 1), r = (v < 0.5 ? lerp(B.tailR[0], B.tailR[1], v * 2) : lerp(B.tailR[1], B.tailR[2], v * 2 - 1)) * q.tailR * (q.tailR > 1.1 ? 0.6 + 0.85 * Math.sin(Math.PI * clamp(v * 0.86 + 0.05)) : 1) * (i === B.tailN - 1 ? 0.5 : 1) * (1 + (A.kind === "cat" ? 1.5 : 0.5) * p.fluff * Math.sin(Math.PI * clamp(v * 0.85 + 0.12))); tn.push([tp[0], Math.max(r * 0.95, tp[1]), tp[2], r]); tw = (p.wag ?? 0) * (0.5 + v) + (p.tailW ?? 0) * 158 * ease(v * 1.45 + 0.12); ta += p.tailC + (p.tip ?? 0) * v; const h = Math.cos(ta * D2R) * tl; tp = [tp[0] + h * Math.cos(tw * D2R), tp[1] + Math.sin(ta * D2R) * tl, tp[2] - h * Math.sin(tw * D2R) * (V.s > 0 ? 1 : -1)]; }
+  if (p.tailW > 0) { // laid round the body: down behind the haunch, out to the near side, then forward along the ground to the paws
+    const zs = V.s > 0 ? 1 : -1, bx = tr0[0], zw = 7.4, W0 = clamp(p.tailW), way = [[bx, tr0[1], 0], [bx - 3.4, tr0[1] * 0.42, zw * 0.22], [bx - 4.2, 0, zw * 0.62], [bx - 1.6, 0, zw * 1.02], [bx + 5, 0, zw * 1.2], [bx + 12, 0, zw * 1.16], [bx + 19, 0, zw * 0.82], [bx + 26, 0, zw * 0.5]].map(([x, y, z]) => [x, y, z * zs]), path = [];
+    for (let i = 0; i < way.length - 1; i++) for (let j = 0; j < 8; j++) { const a = way[Math.max(0, i - 1)], b = way[i], c = way[i + 1], d = way[Math.min(way.length - 1, i + 2)], u = j / 8; path.push([0, 1, 2].map((e) => 0.5 * (2 * b[e] + (c[e] - a[e]) * u + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * u * u + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * u * u * u))); }
+    let j = 0, run = 0; tn.forEach((v, i) => { const want = i * tl; while (j < path.length - 2) { const l = Math.hypot(...path[j + 1].map((e, m) => e - path[j][m])); if (run + l >= want) break; run += l; j++; } const l = Math.hypot(...path[j + 1].map((e, m) => e - path[j][m])), u = clamp((want - run) / l), g = path[j].map((e, m) => lerp(e, path[j + 1][m], u)); v[0] = lerp(v[0], g[0], W0); v[1] = Math.max(v[3] * 0.9, lerp(v[1], g[1], W0)) + (i === tn.length - 1 ? Math.max(0, (p.tip ?? 0) * 0.12) : 0); v[2] = lerp(v[2], g[2], W0); });
+  }
   // ================= paint
   const headFirst = back && !headBack ? HV.c < 0.2 && back : back;
   const bodyP = outline(V, body), neckP = outline(V, neck), nearL = legs.filter((l) => l.near).sort((a, b) => a.d - b.d), farL = legs.filter((l) => !l.near).sort((a, b) => a.d - b.d);
@@ -145,7 +150,8 @@ export function drawFour(A, s, at) {
       // the haunch and shoulder contour: an open line that starts inside the body
       if (sideOn > 0.35) { const N = l.poly.length, m2 = 3, cnt = (l.nodes.length - 1) * m2 + 1, sd = l.f ? (V.s > 0 ? 0 : 1) : (V.s > 0 ? 1 : 0); const env2 = edge(V, l.nodes.slice(0, l.f ? 4 : 4), sd); const a = Math.floor(env2.length * (l.f ? 0.34 : 0.1)); let ln = env2.slice(a, Math.ceil(env2.length * (l.f ? 0.86 : 0.9))); for (let e = 0; e < 4; e++) ln = ln.map((v, j) => (j && j < ln.length - 1 ? [(ln[j - 1][0] + 2 * v[0] + ln[j + 1][0]) / 4, (ln[j - 1][1] + 2 * v[1] + ln[j + 1][1]) / 4] : v)); const lowF = l.f ? clamp(1 - Math.max(p.flatF, (A.poses.stand.ch[1] - p.ch[1]) / A.poses.stand.ch[1] * 2.2)) : 1; if (lowF > 0.05) g += stroke(ln, INK, w * 0.75, 0.62 * lowF); } }
     // the neck and chest: collar of white, tufts
-    if (C.bib) { const bibN = [[...G([-1, -5.4, 0]), B.neckR[2] * 0.72 * C.bib], [...add(nb, [B.neckR[0] * 0.55, -1.5]), 0, B.neckR[0] * 0.62 * C.bib], [...T(1.08, -B.body[4][2] * 0.5), 0, B.body[4][2] * 0.52 * C.bib]].map((v) => [...v, v[3] * 1.05]), bd = curve(outline(V, bibN), 0.5), inside = clipTo(parts, fill(bd, W.c) + fill(curve(outline(V, bibN, off(-0.3, 0.4, 0.7)), 0.5), W.s, 0.55)); if (V.c > -0.5) g += inside; }
+    if (C.bib) { const low = clamp((38 - p.neckA) / 34), un = lerp(0.66, 1.02, low), sa2 = Math.sin(p.neckA * D2R), ca2 = Math.cos(p.neckA * D2R); // head down: the white keeps to the throat and the underside
+      const bibN = [[...G([-1, -5.4, 0]), B.neckR[2] * lerp(0.72, 0.55, low) * C.bib], [...add(add(nb, [(H[0] - nb[0]) * 0.5 * low, (H[1] - nb[1]) * 0.5 * low]), [B.neckR[0] * un * sa2, -B.neckR[0] * lerp(0.5, 1.02, low) * ca2]), 0, B.neckR[0] * lerp(0.62, 0.46, low) * C.bib], [...T(lerp(1.08, 1.16, low), -B.body[4][2] * lerp(0.5, 0.74, low)), 0, B.body[4][2] * lerp(0.52, 0.4, low) * C.bib]].map((v) => [...v, v[3] * 1.05]), two = [bibN.slice(0, 2), bibN.slice(1)], inside = clipTo(parts, two.map((b) => fill(curve(outline(V, b), 0.5), W.c)).join("") + clipTo(two.map((b) => curve(outline(V, b, off(-0.3, 0.4, 0.7)), 0.5)), `<rect x="-9999" y="-9999" width="29999" height="29999" fill="${W.s}" opacity="0.55"/>`)); if (V.c > -0.5) g += inside; }
     if (at.light?.col) g += clipTo(all, stroke(edge(V, body, V.s > 0 ? 0 : 1), at.light.col, w * 2.6, at.light.a ?? 0.8));
     return g;
   };
@@ -187,7 +193,7 @@ function headOf(A, V, HV, G, turnV, gn, p, s, X) {
     o += skin([jawD, hullD], [W.s, "#3a1524"], w * 0.95); o += fill(hullD, "#3a1524");
     const tg = gn([[h.hinge[0] + 3.4, h.hinge[1] - 0.4, 0], [h.jaw.at(-1)[0] * 0.86 + (p.pant ?? 0) * 1.4, h.jaw.at(-1)[1] + (cat ? 0.7 : 1.5) - (p.pant ?? 0) * 0.6, 0]].map(jr).map((v) => [...v, cat ? 0.55 : 1, cat ? 0.9 : 1.7])); o += fill(curve(outline(W2, tg), 0.5), "#c9566a") ;
     o += fill(jawD, C.muzzle ? shades(C.muzzle).s : W.s) + clipTo([jawD], fill(curve(outline(W2, jawN, { off: { x: 0, y: 0.5, r: 0.7 } }), 0.5), mix(C.muzzle ?? C.white, EVE, 0.45), 0.6));
-    if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1);
+    if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1) + ((p.snarl ?? 0) > 0.15 ? "" : teeth(V, G, Nn, h, jr, cat, w, 0));
   } else o += skin([jawD], C.muzzle ? shades(C.muzzle).s : F.s, w);
   if (C.beard && !headBack) { const bl = curve(outline(W2, gn([[7, -4.4, 0, 2.6, 3], [12.6, -4.2, 0, 2.6, 2.6]].map(jr))), 0.5), td = [[5.6, -4.6, 1.6], [8, -5.2, 2], [10.4, -5.6, -1.4], [12.4, -5.6, 1], [14, -5, -0.4]].map((v, i) => tuft(f1(jr(v)), 90 + (HV.s > 0 ? 16 : -16) * Math.abs(HV.s) - v[2] * 7 * HV.c, (3.4 + 1.4 * hash(i, 4)) * k * hs, 1.7 * k * hs, 0.12)), bc = C.muzzle ?? W.c; o += skin([bl, ...td], mix(bc, EVE, 0.12), w); }
   // the skull: ink everywhere except where the neck runs into it
@@ -221,7 +227,7 @@ const inside = (p, P) => { let r = false; for (let i = 0, j = P.length - 1; i < 
 function teeth(V, G, Nn, h, jr, cat, w, which) {
   let o = ""; const L = cat ? [[5.3, -1.9, 1.1, 1.15], [5.3, -1.9, -1.1, 1.15]] : [[13, -3.4, 1.9, 2], [13, -3.4, -1.9, 2], [11, -3.8, 2.6, 0.9], [11, -3.8, -2.6, 0.9], [9.4, -3.8, 3.1, 1.1], [9.4, -3.8, -3.1, 1.1]], M = cat ? [[4.6, -2.3, 0.7, 0.75], [4.6, -2.3, -0.7, 0.75]] : [[11.4, -3.9, 1.2, 1.6], [11.4, -3.9, -1.2, 1.6]];
   const t = (b, dy) => { const [x, y, z, l] = b, e = l * 0.32, P = (v) => V.P(G(v)); if (Nn([0.5, 0, Math.sign(z) * 0.8])[2] < 0) return ""; const q = dy < 0 ? [[x - e, y, z], [x + e, y, z], [x, y - l, z]] : [jr([x - e, y - 0.8, z]), jr([x + e, y - 0.8, z]), jr([x, y - 0.8 + l, z])]; return `<path d="M${q.map((v) => P(v).slice(0, 2).map(n).join(",")).join("L")}Z" fill="#f6eedd" stroke="${INK}" stroke-width="${n(w * 0.35)}" stroke-linejoin="round"/>`; };
-  return which < 0 ? L.map((b) => t(b, -1)).join("") : M.map((b) => t(b, 1)).join("");
+  if (which === 0) return L.slice(0, 2).map(([x, y, z, l]) => t([x - 0.4, y - (cat ? 1 : 1.3), z * 0.9, l * 1.1], -1)).join(""); return which < 0 ? L.map((b) => t(b, -1)).join("") : M.map((b) => t(b, 1)).join("");
 }
 function faceOf(A, V, G, Nn, p, s, X, h, jaw) {
   const { k, w, C, hs, F } = X, cat = A.kind === "cat", K = k * hs, f1 = (v) => V.P(G(v)); let o = "";
@@ -229,7 +235,7 @@ function faceOf(A, V, G, Nn, p, s, X, h, jaw) {
   // lips
   for (const z of [1, -1]) { const L = h.lip.filter((v, i) => i === 0 || Nn([cat ? 0.7 : 0.25, -0.1, z * 0.9])[2] > 0.02).map(([x, y, q]) => f1([x, y, q * z])); if (L.length > 1) o += stroke(L, INK, w * 0.75, 0.9); }
   if ((p.snarl ?? 0) > 0.15) for (const z of [1, -1]) { if (Nn([0.25, -0.1, z * 0.9])[2] < 0.05) continue; const g = p.snarl, up2 = h.lip.map(([x, y, q]) => [x, y + (cat ? 0.35 : 0.9) * g, q * z]), lo = h.lip.map(([x, y, q], i) => [x, y - (cat ? 0.25 : 0.5) * g * (i === 3 ? 0 : 1), q * z]), d = curve([...up2, ...lo.reverse()].map(f1), 0.35); o += fill(d, "#4a1826") + stroke(up2.map(f1), INK, w * 0.7); }   // the lip pulled up off the gum
-  if (jaw > 0.35 || (p.snarl ?? 0) > 0.15) o += teeth(V, G, Nn, h, (v) => v, cat, w, -1);
+  if ((p.snarl ?? 0) > 0.15) o += teeth(V, G, Nn, h, (v) => v, cat, w, -1);
   // eyes
   for (const z of [1, -1]) {
     const N = Nn([h.eyeN[0], h.eyeN[1], h.eyeN[2] * z]); if (N[2] < 0.1) continue; const c = f1([h.eye[0], h.eye[1], h.eye[2] * z]), sq = lerp(0.42, 1, clamp(N[2] * 1.15)), r = h.eyeR * K, lid = clamp(Math.max(p.lid ?? 0, s.blink ?? 0)), lk = p.look ?? [0, 0]; let e = "";

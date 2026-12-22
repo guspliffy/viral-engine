@@ -68,9 +68,9 @@ export const inkOf = (k, big = 1) => clamp(1.7 + k * 0.32 * big, 2, 7);
 export const tuft = (p, ang, len, w, bend = 0.3) => { const [ux, uy] = rad(1, ang), nx = -uy, ny = ux, t = [p[0] + ux * len + nx * len * bend, p[1] + uy * len + ny * len * bend]; return `M${n(p[0] - nx * w)},${n(p[1] - ny * w)}Q${n(p[0] + ux * len * 0.6 - nx * w * 0.6)},${n(p[1] + uy * len * 0.6 - ny * w * 0.6)} ${n(t[0])},${n(t[1])}Q${n(p[0] + ux * len * 0.5 + nx * w * 0.9)},${n(p[1] + uy * len * 0.5 + ny * w * 0.9)} ${n(p[0] + nx * w)},${n(p[1] + ny * w)}Z`; };
 
 // ---------------------------------------------------------------- legs
-// two bones from a to b in the body's side plane; bend +1 = the joint points forward, -1 = back. Out of reach: the bones stretch at most 6 % (the check counts it)
+// two bones from a to b in the body's side plane; bend +1 = the joint points forward, -1 = back. Near full reach the bones give a little, so the joint never snaps straight; folded very tight they shorten (the leg turns outward), so it never flips over the back (the check counts the reach)
 export function knee(a, b, l1, l2, bend) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], d0 = Math.hypot(dx, dy) || 0.01, over = d0 / (l1 + l2), s = Math.max(1, over / 0.995), A = l1 * s, B = l2 * s, d = clamp(d0, Math.abs(A - B) + 0.1, A + B), q = (A * A - B * B + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A * A - q * q)), ux = dx / d0, uy = dy / d0;
+  const dx = b[0] - a[0], dy = b[1] - a[1], d0 = Math.hypot(dx, dy) || 0.01, over = d0 / (l1 + l2), da = 0.9, s = over > da ? over / (1 - (1 - da) * Math.exp(-(over - da) / (1 - da))) : Math.max(0.08, Math.min(1, over / 0.46)), A = l1 * s, B = l2 * s, d = clamp(d0, Math.abs(A - B) + 0.1, A + B), q = (A * A - B * B + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A * A - q * q)), ux = dx / d0, uy = dy / d0;
   return { p: [a[0] + ux * q - uy * h * bend, a[1] + uy * q + ux * h * bend, lerp(a[2], b[2], 0.5)], over };
 }
 
@@ -82,18 +82,18 @@ const speedOf = (u, T, r0, r1) => { if (u < 0) return r0 ? 0 : 1; if (u > T) ret
 const along = (r, dist, side, turn, q) => { const h0 = r.h * D2R, w = turn * D2R, f = Math.abs(w) < 1e-4 ? [q, 0] : [Math.sin(w * q) / w, (1 - Math.cos(w * q)) / w], X = f[0] * dist - f[1] * side, Z = f[1] * dist + f[0] * side; return { x: r.x + X * Math.cos(h0) - Z * Math.sin(h0), z: r.z + X * Math.sin(h0) + Z * Math.cos(h0), h: r.h + turn * q }; };
 // ways = [{ at, dist, side, turn, dur, gait: { T, duty, ph: [per foot], lift }, enter, exit }]: planner({ways, home}) -> root(t), foot(i, t), pace(t)
 export function planner(ways, home) {
-  let r = { x: 0, z: 0, h: 0 }; const S = ways.map((w) => { const g = w.gait, settle = w.exit ? 0 : g.T * 0.55, T = w.dur, r0 = w.enter ? 0 : Math.min(0.45, T * 0.35), r1 = w.exit ? 0 : Math.min(0.5, T * 0.35), s = { ...w, r0, r1, T, start: r, settle }; r = along(r, w.dist ?? 0, w.side ?? 0, w.turn ?? 0, 1); return s; });
+  let r = { x: 0, z: 0, h: 0 }; const S = ways.map((w) => { const g = w.gait, settle = w.exit ? 0 : g.T * 0.55, T = w.dur, r0 = w.enter ? 0 : Math.min(g.r0 ?? 0.45, T * 0.35), r1 = w.exit ? 0 : Math.min(0.5, T * 0.35), s = { ...w, r0, r1, T, start: r, settle }; r = along(r, w.dist ?? 0, w.side ?? 0, w.turn ?? 0, 1); return s; });
   const pose = (s, t) => along(s.start, s.dist ?? 0, s.side ?? 0, s.turn ?? 0, trap(t - s.at, s.T, s.r0, s.r1));
   const segAt = (t) => { let s = null; for (const q of S) if (q.at <= t || (q === S[0] && q.enter)) s = q; return s; };
   const root = (t) => { const s = segAt(t); return s ? pose(s, t) : { x: 0, z: 0, h: 0 }; };
   const put = (R, h) => { const c = Math.cos(R.h * D2R), s = Math.sin(R.h * D2R); return [R.x + h[0] * c - h[1] * s, R.z + h[0] * s + h[1] * c]; };
   const foot = (i, t) => {
     const s = segAt(t), h = home[i]; if (!s) return { p: h.slice(), lift: 0, u: -1, down: true };
-    const g = s.gait, a = (t - s.at) / g.T - g.ph[i], m = Math.floor(a), fr = a - m, lo = s.enter ? -1e9 : s.at, hi = s.exit ? 1e9 : s.at + s.T, W = (j) => put(pose(s, clamp(s.at + (j + g.ph[i] + g.duty / 2) * g.T, lo, hi)), h);
+    const g = s.gait, a = (t - s.at) / g.T - g.ph[i], m = Math.floor(a), fr = a - m, lo = s.enter ? -1e9 : s.at, hi = s.exit ? 1e9 : s.at + s.T, W = (j) => put(pose(s, !s.enter && j + g.ph[i] < 1e-6 ? lo : clamp(s.at + (j + g.ph[i] + g.duty / 2) * g.T, lo, hi)), h);   // the first stance is where the animal stood
     const R = root(t), inv = (w) => { const c = Math.cos(R.h * D2R), q = Math.sin(R.h * D2R), dx = w[0] - R.x, dz = w[1] - R.z; return [dx * c + dz * q, -dx * q + dz * c]; };
     if (fr < g.duty) return { p: inv(W(m)), lift: 0, u: -1, down: true, w: W(m), st: fr / g.duty };
-    const u = (fr - g.duty) / (1 - g.duty), A = W(m), B = W(m + 1), d = Math.hypot(B[0] - A[0], B[1] - A[1]), e = lerp(u, ease(u), 0.75), f = clamp(d / (g.lift * 2.4));
-    return { p: inv([lerp(A[0], B[0], e), lerp(A[1], B[1], e)]), lift: g.lift * f * Math.sin(Math.PI * Math.pow(u, 0.85)), u, f, down: f < 0.02 };
+    const te = s.at + (m + 1 + g.ph[i]) * g.T, ts = Math.max(s.at + (m + g.ph[i] + g.duty) * g.T, s.enter ? -1e9 : s.at), u = clamp((t - ts) / (te - ts)), A = W(m), B = W(m + 1), d = Math.hypot(B[0] - A[0], B[1] - A[1]), e = lerp(u, ease(u), 0.75), f = clamp(d / (g.lift * 2.4));
+    return { p: inv([lerp(A[0], B[0], e), lerp(A[1], B[1], e)]), lift: g.lift * f * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.85)), 1.6), u, f, down: f < 0.02 };
   };
   const pace = (t) => { const s = segAt(t); if (!s) return { v: 0, c: 0, gait: null }; const v = t > s.at + s.T && !s.exit ? 0 : speedOf(t - s.at, s.T, s.r0, s.r1); return { v, c: (t - s.at) / s.gait.T, gait: s.gait, w: s }; };
   return { root, foot, pace, ways: S, end: S.length ? S.at(-1).at + S.at(-1).T + S.at(-1).settle : 0 };

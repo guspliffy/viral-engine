@@ -15,11 +15,11 @@ export function fourScript(A, script = [], o = {}) {
   const speedP = { sit: cat ? 0.55 : 0.7, lie: 0.9, sleep: 1.1, stand: 0.55, cower: 0.22, growl: 0.35, arch: 0.24, stalk: 0.5, sniff: 0.6, eat: 0.6 }, posts = [];
   for (const m of S) if (POSTURES.has(m.do)) posts.push({ at: m.at, d: m.in ?? speedP[m.do], n: m.do === "eat" ? "sniff" : m.do, m }); else if (GAITS.has(m.do) && !(m.keep ?? false)) { const last = posts.at(-1)?.n ?? base, low = last === "stalk" || last === "growl" || last === "sniff"; if (!low && last !== "stand") posts.push({ at: m.at - (m.enter ? 0 : 0.45), d: 0.5, n: "stand", m }); }
   posts.sort((a, b) => a.at - b.at);
-  const poseAt = (t) => { let p = A.poses[base]; const mv = [0, 0, 0, 0]; for (const q of posts) { if (t <= q.at) break; const u = (t - q.at) / q.d, e = ease(u), to = A.poses[q.n]; if (!to) throw new Error(`${A.kind} has no "${q.n}"`); if (u < 1) { const pf = (k) => Math.hypot(p[k][0] - to[k][0], p[k][1] - to[k][1]); [["dF", 0], ["dF", 1], ["dH", 2], ["dH", 3]].forEach(([k, i]) => { mv[i] = Math.min(pf(k) * 0.22, cat ? 2 : 4) * Math.sin(Math.PI * clamp((u - (i % 2 ? 0.25 : 0)) / 0.75)); }); } p = mixPose(p, to, e); } return { p, mv }; };
+  const poseAt = (t) => { let p = A.poses[base], off = [p.dF, p.dF, p.dH, p.dH]; const mv = [0, 0, 0, 0]; for (const q of posts) { if (t <= q.at) break; const u = (t - q.at) / q.d, e = ease(u), to = A.poses[q.n]; if (!to) throw new Error(`${A.kind} has no "${q.n}"`); off = off.map((v, i) => { const g = i < 2 ? to.dF : to.dH, x = clamp((u - (i % 2 ? 0.25 : 0)) / 0.75); mv[i] = Math.min(Math.hypot(v[0] - g[0], v[1] - g[1]) * 0.22, cat ? 2 : 4) * Math.sin(Math.PI * x); return [lerp(v[0], g[0], ease(x)), lerp(v[1], g[1], ease(x))]; }); p = mixPose(p, to, e); } return { p, mv, off }; };   // one foot of a pair steps after the other
   const G = S.filter((m) => !GAITS.has(m.do) && !POSTURES.has(m.do)), eat = S.filter((m) => m.do === "eat"), mood = o.mood ?? "calm";
   return (t) => {
-    const { p, mv } = poseAt(t), P = { ...p, wag: 0, pant: 0, tip: 0, look: [0, 0], stretch: 0 }, root = plan.root(t), pc = plan.pace(t), g = pc.gait, v = pc.v, c = pc.c;
-    const feet = [0, 1, 2, 3].map((i) => { const f = plan.foot(i, t); return { p: f.p, lift: f.lift + mv[i], u: f.u, f: f.f ?? 0, down: f.down && mv[i] < 0.02, w: f.w }; });
+    const { p, mv, off } = poseAt(t), P = { ...p, wag: 0, pant: 0, tip: 0, look: [0, 0], stretch: p.stretch ?? 0 }, root = plan.root(t), pc = plan.pace(t), g = pc.gait, v = pc.v, c = pc.c;
+    const feet = [0, 1, 2, 3].map((i) => { const f = plan.foot(i, t); return { p: f.p, off: off[i], lift: f.lift + mv[i], u: f.u, f: f.f ?? 0, down: f.down && mv[i] < 0.02, w: f.w }; });
     let y = 0, breath = Math.sin(t * (mood === "scared" ? 9 : 2.6) + seed);
     P.hip = p.hip.slice(); P.ch = p.ch.slice();
     if (v > 0.001) {
