@@ -30,7 +30,7 @@ for s, n, b in (("D3", "D4", 1.7), ("F#3", "Gb4", 1.5), ("A3", "A4", 1.7), ("C4"
 for s, n, b in (("E1", "E2", 2.6), ("G1", "G2", 1.8), ("D2", "D3", 1.8)): P["vcs-trem-" + n] = (V(f"Cello Section/trem/trem_{s}_v2_1"), n, b)
 for s, n, b in (("B2", "B3", 2.0), ("D3", "D4", 2.0)): P["vas-trem-" + n] = (V(f"Viola Section/trem/Violas_trem_{s}_v2_rr1"), n, b)
 for s, n, b in (("A3", "A4", 2.0), ("C4", "C5", 2.0), ("E4", "E5", 2.2), ("G4", "G5", 2.2), ("B4", "B5", 2.2), ("D5", "D6", 2.2)): P["vns-trem-" + n] = (V(f"Violin Section/Trem/VlnEns_Trem_{s}_v2"), n, b)
-S = {"cb-pizz-E1": ("Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr1", "E1", 1.8), "vcs-pizz-C2": ("Cello Section/pizzT/pizzT_C1_v2_RR1", "C2", 1.2), "cb-spic-E1": ("Solo Contrabass/Spic/BKCtbss_Spic_E0_v3_rr1", "E1", 1.2),
+S = {"cb-pizz-G1": ("Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr1", "G1", 1.6), "cb-pizz-Bb1": ("Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr1", "Bb1", 1.4), "cb-pizz-E1": ("Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr1", "E1", 1.8), "vcs-pizz-C2": ("Cello Section/pizzT/pizzT_C1_v2_RR1", "C2", 1.2), "cb-spic-E1": ("Solo Contrabass/Spic/BKCtbss_Spic_E0_v3_rr1", "E1", 1.2),
      "vcs-spic-C2": ("Cello Section/spic/spic_C1_v2_RR1", "C2", 1.0), "vcs-spic-E2": ("Cello Section/spic/spic_E1_v2_RR1", "E2", 0.8), "vcs-spic-G2": ("Cello Section/spic/spic_G1_v2_RR1", "G2", 0.9), "vns-spic-B5": ("Violin Section/Spic/VlnEns_Spic_B4_v2_rr1", "B5", 0.6)}
 for k, (s, n, b) in S.items(): P[k] = (V(s), n, -b)      # minus = a struck / plucked note, kept whole
 

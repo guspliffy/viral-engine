@@ -1,5 +1,5 @@
 # Single notes for the Wendigo score (22 Dec 2026)
-53 real notes, played by people, one file per note (32 kHz, 16 bit, FLAC so they stay small). Cut out by
+55 real notes, played by people, one file per note (32 kHz, 16 bit, FLAC so they stay small). Cut out by
 `storyboards/series/legend/wendigo/music/pick-notes.py`; played by `score.py` beside it. `notes.json` = pitch, tuning offset, level.
 | files | instrument | source | licence |
 |---|---|---|---|

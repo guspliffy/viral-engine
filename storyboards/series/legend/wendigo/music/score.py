@@ -13,7 +13,7 @@ D2 = 38
 # ---- THE LULLABY: 8 bars, 3/4, D dorian. (midi, beats)
 TUNE = [(38, 1), (45, 1), (48, 1),  (47, 2), (45, 1),  (43, 1), (47, 1), (45, 1),  (40, 3),
         (41, 1), (45, 1), (50, 1),  (48, 2), (45, 1),  (43, 1), (41, 1), (40, 1),  (38, 3)]
-CHORD = [(53, 57), (55, 59), (55, 59), (55, 60), (57, 62), (57, 60), (55, 60), (53, 57)]      # two violas under it, one pair a bar
+CHORD = [(53, 57), (55, 59), (55, 59), (55, 60), (57, 60), (57, 60), (55, 60), (53, 57)]      # two violas under it, one pair a bar
 rng = lambda s: np.random.default_rng(zlib.crc32(s.encode()))
 db = lambda x: 10 ** (x / 20)
 _c = {}
@@ -31,7 +31,7 @@ def join(a, b, n, period):
 def note(name, m, dur, lev, start=0., fin=.004, rel="ring", slide=None, curve=None, vib=None, env=None, seed="", tail=1.):
     """one recorded note. m = midi (float), lev = dB RMS, start = s skipped of the attack (slurs), rel: ring = real bow end | slur (fades in 70 ms) | s (stops in s),
     slide = (semitones, s) comes from there into the note, curve = f(t) semitones, vib = (cents, Hz, delay s), env = [(t, dB), ...]"""
-    x, q = smp(name); f = 440 * 2 ** ((q["midi"] - 69) / 12); per = int(SR / f); r = rng(name + seed + f"{m:.2f}{dur:.3f}")
+    x, q = smp(name); assert curve or abs(m - q["midi"]) <= 2.1, f"{name} bent too far: {m}"; f = 440 * 2 ** ((q["midi"] - 69) / 12); per = int(SR / f); r = rng(name + seed + f"{m:.2f}{dur:.3f}")
     ex = .07 if rel == "slur" else 0 if rel == "ring" else rel
     n = int((dur + ex + 1.6) * SR); t = np.arange(n) / SR; st = np.full(n, m - q["midi"] - q["cents"] / 100)
     if slide: st += slide[0] * (.5 + .5 * np.cos(np.pi * np.clip(t / slide[1], 0, 1)))
@@ -144,7 +144,7 @@ S10 = T["shots"][9]["t0"]; p = Piece("note-2", wet=.24); three(p, S10 + .03, 1.6
 # he crawls in: the double bass creeps, a semitone at a time, under a sweet tune
 c0, c1 = C["crawl"]; p = Piece("crawl", wet=.18)
 for k, (dt, m, d) in enumerate(((0, 26, .34), (.42, 27, .3), (.78, 26, .5), (1.36, 29, .3), (1.7, 28, .55))):
-    p.add(eq(note("cb-sus-E1" if m < 30 else "cb-sus-G1", m, d, -24 + k * .5, fin=.02, slide=(-.8, .12), tail=.12), [(40, 0), (200, 0), (700, 5), (2000, 8), (6000, 2)]), c0 + dt + .03 * (k % 2), .1)
+    p.add(eq(note("cb-sus-E1" if m < 30 else "cb-sus-G1", m, d, -24 + k * .5, fin=.02, slide=(.8, .12), tail=.12), [(40, 0), (200, 0), (700, 5), (2000, 8), (6000, 2)]), c0 + dt + .03 * (k % 2), .1)
 # four warm notes: false comfort (cello, violas), cut in the middle when she asks
 F0 = c0 + .12; F1 = T["lines"]["L11"]["at"]; bt = 60 / 66; p = Piece("tune-false", wet=.24, stop=F1 + .05, fade=.07)
 ns = [(F0, 38, bt), (F0 + bt, 45, bt), (F0 + 2 * bt, 48, bt), (F0 + 3 * bt, 47, F1 - F0 - 3 * bt + .1)]; line(p, ns, -21, vib=(13, 5., .25), last=.05, port=.35)
@@ -175,11 +175,11 @@ p = Piece("ghost-tune", wet=.35, ir=IRFAR); ghost(p, T["shots"][15]["framings"][
 # five candles: the lullaby's own last run, one note a candle, without its last note
 cs = C["candles"]; p = Piece("five", wet=.3, stop=64.48, fade=.3)
 for k, m in enumerate((48, 45, 43, 41, 40)):
-    d = (cs[k+1] - cs[k] if k < 4 else .62); y = note(near(m, "vc-mf-"), m, d * .94, -20.5 + k * .3, fin=.012, vib=None, start=.06, tail=.3, slide=(.5, .08)); p.add(y, cs[k] + .02); p.add(note("vcs-pizz-C2" if m < 41 else "cb-pizz-E1", (m - 12) if m >= 41 else 38 + 2, .8, -27), cs[k] + .02, .15)
-    p.add(note(near(m + 12, "vas-trem-"), m + 13, d, -36 + k * 1.2, fin=.2, rel=.1), cs[k], -.4)
+    d = (cs[k+1] - cs[k] if k < 4 else .62); y = note(near(m, "vc-mf-"), m, d * .94, -20.5 + k * .3, fin=.012, vib=None, start=.06, tail=.3, slide=(.5, .08)); p.add(y, cs[k] + .02); p.add(note("vcs-pizz-C2" if m == 48 else near(m - 12, "cb-pizz-"), m - 12, .8, -26), cs[k] + .02, .15)
+    p.add(note(near((49, 45, 44, 42, 41)[k], "vcs-trem-"), (49, 45, 44, 42, 41)[k], d, -36 + k * 1.2, fin=.2, rel=.1), cs[k], -.4)
 
 # the black window blinks: out of nothing one very low stroke
-p = Piece("blink", wet=.2); y = note("cb-sus-E1", 26, 1.5, -15.5, fin=.05, slide=(-.9, .5), env=[(0, -14), (.45, 0), (1.5, -7)], tail=.35); p.add(press(eq(y, [(40, 0), (200, 1), (800, 5), (2500, 8), (6000, 0)]), .75, 1.6, "blink", rate=17, amt=.7), C["blink"] + .02)
+p = Piece("blink", wet=.2); y = note("cb-sus-E1", 26, 1.5, -15.5, fin=.05, slide=(.9, .5), env=[(0, -14), (.45, 0), (1.5, -7)], tail=.35); p.add(press(eq(y, [(40, 0), (200, 1), (800, 5), (2500, 8), (6000, 0)]), .75, 1.6, "blink", rate=17, amt=.7), C["blink"] + .02)
 # a double bass under every word he says as a giant. "Little ones, I'm home" = the lullaby's first four notes
 p = Piece("bass-words", wet=.12)
 for id, ms in (("L22", (26, 33, 36, 35)), ("L23", (31, 29, 28)), ("L24", (36, 33, 31, 29, 28))):
@@ -199,13 +199,13 @@ gliss(p, ["vns-trem-A4", "vns-trem-C5", "vns-trem-E5", "vns-trem-G5", "vns-trem-
 gliss(p, ["vcs-trem-E2", "vcs-trem-G2", "vcs-trem-D3"], t0, L, lambda t: 38 + 13 * (t / L) ** 1.1, -21, rise, 0., seed="c")
 # he kneels taller than the pines: the wrong lullaby again, thin, far up in the wind
 p = Piece("ghost-tune-2", wet=.45, ir=IRFAR, stop=C["mouthOpen"], fade=.05); ghost(p, C["lift"][0] + .28, .42, -26, -.2)
-# THE NOTE, night 3, once: every low string and two tubas, sliding a semitone up into the same D
+# THE NOTE, night 3, once: every low string and two tubas, sliding from a semitone above and below into the same D
 t = C["mouthOpen"]; p = Piece("note-3", wet=.3); d = 2.9; E = [(0, -10), (.3, 0), (1.15, 0), (1.7, -6), (d, -13), (d + 1, -20)]
 for nm, m, lv, pn, sl, dt in (("vcs-sus-E2", 38, -13.5, -.2, .3, 0), ("vcs-sus-C2", 38, -15, .25, .4, .02), ("cb-sus-D2", 38, -15, .1, .3, .01), ("cb-sus-E1", 26, -14, 0, .4, .02), ("cb-sus-E1", 26.05, -17, .4, .5, .06)):
-    p.add(note(nm, m, d, lv, fin=.03, slide=(-1., sl), env=E, tail=.4, seed="n3" + nm), t + dt, pn)
+    p.add(note(nm, m, d, lv, fin=.03, slide=(1. if nm in ("vcs-sus-E2", "cb-sus-E1") else -1., sl), env=E, tail=.4, seed="n3" + nm), t + dt, pn)
 the_note(p, t, d, -14, .9, slide=(-1., .3), vc="vc-mf-D2")
-for nm, m, pn, rt, lv in (("vc-ff-Eb2", 38, -.45, 29, -17), ("vc-ff-Db2", 38, .45, 22, -17)): p.add(press(eq(note(nm, m, 1.9, lv, slide=(-1., .35), env=E, tail=.25), PONT), .5, 1.9, "n3" + nm, rate=rt), t + .03, pn)
-p.add(eq(note("vcs-trem-E2", 38, 2.4, -17, env=E, tail=.3), PONT), t + .02, -.3); p.add(note("vcs-spic-C2", 38, .6, -15), t); p.add(note("cb-spic-E1", 26, .8, -14), t)
+for nm, m, pn, rt, lv in (("vc-ff-Eb2", 38, -.45, 29, -12), ("vc-ff-Db2", 38, .45, 22, -12)): p.add(press(eq(note(nm, m, 1.9, lv, slide=(-1., .35), env=E, tail=.25), PONT), .5, 1.9, "n3" + nm, rate=rt), t + .03, pn)
+p.add(eq(note("vcs-trem-E2", 38, 2.4, -11, env=E, tail=.3), PONT), t + .02, -.3); p.add(note("vcs-spic-C2", 38, .6, -15), t); p.add(note("cb-spic-E1", 26, .8, -14), t)
 p.add(note("tuba-Eb2", 38, 1.75, -13.5, slide=(-1., .25), env=[(0, -4), (.2, 0), (1.2, 0), (1.75, -8)], tail=.5), t + .02, .15); p.add(note("tuba2-D2", 38, 1.2, -16, env=[(0, 0), (1.2, -6)], tail=.4), t + .06, -.2)
 # then only one cello
 p = Piece("one-cello", wet=.26); line(p, [(C["lidOff"] + .12, 45, 1.25)], -25, vib=(12, 5., .3))

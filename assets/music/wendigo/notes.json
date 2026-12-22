@@ -459,6 +459,26 @@
 "struck": false,
 "src": "VlnEns_Trem_D5_v2.wav"
 },
+"cb-pizz-G1": {
+"midi": 31,
+"cents": 0.3,
+"body": 1.6,
+"len": 1.6,
+"attack": 0.0,
+"lvl": -9.43,
+"struck": true,
+"src": "BKCtbss_Pizz_G0_v3_rr1.wav"
+},
+"cb-pizz-Bb1": {
+"midi": 34,
+"cents": 4.4,
+"body": 1.4,
+"len": 1.4,
+"attack": 0.01,
+"lvl": -8.02,
+"struck": true,
+"src": "BKCtbss_Pizz_A#0_v3_rr1.wav"
+},
 "cb-pizz-E1": {
 "midi": 28,
 "cents": -3.8,
