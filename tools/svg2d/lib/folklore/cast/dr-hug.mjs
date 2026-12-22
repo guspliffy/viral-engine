@@ -53,7 +53,7 @@ const SI = {
   },
   frontRide(st) {
     const R = rig(st, [0, 0], 100, [chestW(0, 120, 60, 100, st)]), h = st.hands ?? R.T([-6, 143]), q = R.inv(h), T = [[-17, 74], [-40, 84], [-58, 100], [-62, 130], [-54, 180], [-52, 260], [52, 260], [54, 180], [62, 130], [58, 100], [40, 84], [17, 74]];
-    const a = limbD(R, [-48, 112], [q[0] - 34, q[1] + 14], { pose: "grip", bend: 1, side: 1, ang: -8, who: "R", l: [0.82, 0.62] }), b = limbD(R, [48, 112], [q[0] + 38, q[1] - 2], { pose: "grip", bend: -1, side: -1, ang: 186, who: "L", l: [0.8, 0.66] });
+    const a = limbD(R, [-48, 112], [q[0] - 34, q[1] + 14], { pose: "grip", bend: 1, side: 1, ang: -8, who: "R", l: [0.8, 0.63] }), b = limbD(R, [48, 112], [q[0] + 38, q[1] - 2], { pose: "grip", bend: -1, side: -1, ang: 186, who: "L", l: [0.8, 0.66] });
     return { back: "", front: neckD(R, [[-13, 30], [-14, 78], [14, 78], [13, 30]]) + dark(R, T) + dark(R, [[-20, 62], [-24, 84], [0, 94], [24, 84], [20, 62], [0, 72]]), hands: b.svg + a.svg, at: { dNeck: R.T([0, 74]), handR: a.at, handL: b.at, hold: h, headAt: head(R, [0, 0], 0), miss: Math.max(a.miss, b.miss) } };
   },
   lift(st) {   // key-I4 px, bowed to her
