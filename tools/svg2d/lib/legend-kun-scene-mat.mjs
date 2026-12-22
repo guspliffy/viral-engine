@@ -8,6 +8,7 @@
 //     lampTwo   { swap: false | true, z, k, x, y, mama, mh, girl, gh, mode, hold, shadow: { pose, u, spread, reach, x, h, dir, t, alpha } | null, room, warm }   shots 1, 12, 13 (swap: false) and 30, 33 (swap: true): ONE camera
 //     overShoulder { girl / gh (big, in the middle), mama / mh (cropped at the right edge), hold, shadow (close) }                                               shot 3
 //     faceMama  { mama: { pose, x, y, k, ... }, mh, girl: { x, y, k, ... }, gh, mode, hold, cam (KP over), smoke: { u }, order }                                 shots 4, 5, 6, 7A, 7B, 15, 18
+//     faceShelf { k, x, y, mama, mh, girl, gh, hold }   at the shelf: tin, cloth with the loops, Mama bent under it, the girl behind her                              shot 18
 //     faceLast  { mama, mh, gh, swing }   Mama over the child's crown, lantern stripes                                                                            shot 32
 //     neck      { o: neckClose's options, warm 0..1 }                                                                                                              shots 2, 14, 29, 31
 //   push = scale of the whole picture about at = [x, y] (one <g>, so nothing slides).
@@ -114,7 +115,7 @@ export function faceShelf(s, t) {
   const b1 = mamaBody("bent", { x, y, k, t, seed: 2, phase: 0, skinGrey: 0.8, nails: 0.7, ...s.mama }), H1 = kunHead({ ...b1.at.headAt, bodyYaw: 40, expr: "frightened", t, seed: 2, hair: { mode: "side", len: 2.4 }, ...s.mh });
   const N = neckHold(s.mode ?? "press", { nape: H1.at.nape, k: k * 0.8, t, bent: 1, dy: 0.02, ...s.hold }), g = { x: x - 0.86 * k, y: y - 0.2 * k, k, ...s.girl };
   const b2 = girlBody("tiptoe", { t, seed: 1, phase: 0, far: { ...N.arm, l: [0.62, 0.62], elbow: [x + 0.13 * k, y - 3.0 * k] }, ...g }), H2 = girlHead({ ...b2.at.headAt, expr: "uneasy", t, seed: 1, ...s.gh });
-  const T = R.at("tin"), tk = T.s, tin = KX.tin({ x: T.x, y: T.y + 5 * tk, k: tk * 1.1, tilt: 0.2, open: 1 }), e = R.at([KP.TIN[0] + 6, KP.SHELF.d, KP.SHELF.h]), cl = KX.cloth({ x: e.x, y: e.y + 6 * e.s, k: e.s, unfold: 1, ang: 0 });
+  const T = R.at("tin"), tk = T.s, tin = KX.tin({ x: T.x, y: T.y + 5 * tk, k: tk * 1.1, tilt: 0.2, open: 1, lidTo: [-20.5, -0.6] }), e = R.at([KP.TIN[0] + 6, KP.SHELF.d, KP.SHELF.h]), cl = KX.cloth({ x: e.x, y: e.y + 6 * e.s, k: e.s, unfold: 1, ang: 0 });
   const girl = lit(H2.back + b2.back + b2.front + H2.front, { ...L, sh: 26 }), hold = lit(H1.back, { ...L, sh: 40, ink: 8 }) + lit(b2.handsUnder + b2.hands, { ...L, sh: 14 }), mama = lit(b1.back + b1.front + H1.front, { ...L, sh: 40, ink: 8 });
   const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + tin.svg + cl.svg + girl + hold + mama + N.svg + b1.hands + R.front + R.light;
   return { svg: shell(s, body), q: { b1, H1, b2, H2, N }, R };

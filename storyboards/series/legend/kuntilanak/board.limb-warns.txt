@@ -30,3 +30,6 @@ intended S15 ARM_RATIO mama.near hands held to her neck, forearm turned to us (f
 intended S15 ARM_RATIO mama.far the pointing arm comes toward us, elbow inside the sleeve
 intended S28 ELBOW_UP kun.far her arm bends round the child under the bell sleeve, elbow hidden
 intended S13 HAND_POP mama.near an eased reach to the girl's shoulder, 77 px at its fastest, smooth in the 12 fps strip
+intended S18 ARM_RATIO girl.far shoulder and elbow lie behind Mama's back, only the forearm to the nail is in the picture
+intended S33 ARM_RATIO mama.far elbow set low behind her own blouse so the cuff shows as in key-I9, upper arm hidden
+intended S15 NECK_POP * the cut from 15A to 15B, another framing
