@@ -25,10 +25,12 @@ const SHEETS = {
     s += cell(0, 0, 600, 480, img("crop-I4-heads.jpg", 0, 0, 941), "I4", [370, 165, 300, 240]) + cell(600, 0, 600, 480, bust({ x: 520, y: 280, k: 190, yaw: 26, roll: -14, expr: "uneasy", look: [.85, -.15] }), "ours", [370, 165, 300, 240]);
     s += cell(1200, 0, 600, 480, img("crop-I7.jpg", 0, 0, 941), "I7", [80, 440, 380, 304]) + cell(1800, 0, 600, 480, bust({ x: 300, y: 612, k: 245, yaw: 62, roll: -17, expr: "brave", look: [.6, -.35] }), "ours", [80, 440, 380, 304]);
     s += cell(2400, 0, 300, 480, img("key-I9.jpg", 0, 0, 619), "I9", [180, 760, 290, 280 * 1.6]) + cell(2700, 0, 300, 480, bust({ x: 290, y: 868, k: 185, yaw: -122, roll: 14, pitch: -8, expr: "ask", look: [-.3, -.6] }), "ours", [180, 760, 290, 448]);
-    [0, 12, 25, 40, 55, 70, 85, 95, 125, 145, 160, 180].forEach((y, i) => { s += cell((i % 10) * w, 490 + Math.floor(i / 10) * hh, w, hh, bust({ x: 150, y: 140, k: 230, yaw: y }), "yaw " + y); });
-    [["pitch -18", { pitch: -18 }], ["pitch 20", { pitch: 20 }], ["yaw -40", { yaw: -40 }], ["blink .5", { blink: .5 }], ["blink 1", { blink: 1 }], ["talk .4", { talk: .4 }], ["talk .9", { talk: .9 }], ["rim", { rim: { side: 1, col: SY.E.rim, a: 1 } }]].forEach(([n, o], i) => { s += cell((i + 2) * w, 490 + hh, w, hh, bust({ x: 150, y: 140, k: 230, yaw: 25, ...o }), n); });
-    const Ex = Object.keys(G.GIRL_EXPR); Ex.forEach((e, i) => { s += cell((i % 7) * 428, 490 + 2 * hh + Math.floor(i / 7) * 330, 428, 330, bust({ x: 205, y: 145, k: 240, yaw: [18, 12, -20][i % 3], expr: e, tear: e === "tearful" ? .6 : 0, look: e === "wide" ? [.2, -.5] : [0, 0] }), e); });
-    await sheet("say-girl-heads", 3000, 490 + 2 * hh + 660, s, 1600);
+    const s0 = s; s = "";
+    [0, 12, 25, 40, 55, 70, 85, 95, 125, 145, 160, 180].forEach((y, i) => { s += cell((i % 5) * w,  Math.floor(i / 5) * hh, w, hh, bust({ x: 150, y: 140, k: 230, yaw: y }), "yaw " + y); });
+    [["pitch -18", { pitch: -18 }], ["pitch 20", { pitch: 20 }], ["yaw -40", { yaw: -40 }], ["blink .5", { blink: .5 }], ["blink 1", { blink: 1 }], ["talk .4", { talk: .4 }], ["talk .9", { talk: .9 }], ["rim", { rim: { side: 1, col: SY.E.rim, a: 1 } }]].forEach(([n, o], i) => { s += cell(((i + 2) % 5) * w, 2 * hh + Math.floor((i + 2) / 5) * hh, w, hh, bust({ x: 150, y: 140, k: 230, yaw: 25, ...o }), n); });
+    await sheet("say-girl-heads-views", 1500, 4 * hh, s); s = s0;
+    const Ex = Object.keys(G.GIRL_EXPR); Ex.forEach((e, i) => { s += cell((i % 7) * 428, 490 + Math.floor(i / 7) * 330, 428, 330, bust({ x: 205, y: 145, k: 240, yaw: [18, 12, -20][i % 3], expr: e, tear: e === "tearful" ? .6 : 0, look: e === "wide" ? [.2, -.5] : [0, 0] }), e); });
+    await sheet("say-girl-heads", 3000, 1150, s, 1200);
   },
   async doll() {
     SY.mood("amber"); let s = ""; const T5 = (x, y, w, f = 0) => [0, 1, 2, 3, 4].map((i) => [x + (i - 2) * w, y + [-20, 4, 12, 0, -24][i] + f]);
@@ -50,14 +52,15 @@ const SHEETS = {
     row.forEach(([n, p, st, hd], i) => { s += cell(i * 354, 570, 354, 500, g(p, { x: 540, y: 960, k: 470, ...st }, hd), n, [0, 400, 1080, 1520]); });
     const r2 = [["climb back u .3", "climb", { u: .3 }, {}], ["climb back u 1", "climb", { u: 1 }, {}], ["climb front u 1", "climb", { u: 1, view: "front" }, { expr: "brave" }], ["count", "count", {}, { expr: "shout" }], ["held", "held", {}, { expr: "relief" }], ["ash", "ash", {}, { expr: "ask", look: [.4, .6] }], ["run", "run", { phase: .4 }, { expr: "hope" }], ["run u 1", "run", { u: 1 }, { expr: "relief" }], ["stand9 front", "stand9", { turn: "front" }, { expr: "no" }]];
     r2.forEach(([n, p, st, hd], i) => { const run = p === "run"; s += cell(i * 315, 1080, 315, 560, g(p, { x: 150, y: run ? 80 : p === "climb" ? 230 : 130, k: run ? 105 : 130, ...st }, hd), n); });
-    await sheet("say-girl-bodies", 2840, 1645, s, 1580);
+    await sheet("say-girl-bodies", 2840, 1645, s, 1200);
   },
   async zoom() {
     SY.mood("amber"); let s = ""; const g = (p, st, hd) => G.girl(p, { t: 1, ...st }, hd).svg, k = 245;
     const push = () => { const d = doll({ pose: "jaw", k, neck: [520, 440], hem: [690, 446], teeth: [[555, 470], [586, 475], [622, 478], [650, 462], [672, 440]], jaw: .5, t: 1 }), a = G.girl("push", { x: 300, y: 612, k, t: 1, armL: d.at.handL, armR: d.at.handR }, { expr: "brave", look: [.6, -.35], yaw: 62 }); return a.back + a.front + d.svg + d.over + a.hands; };
     s += cell(0, 0, 700, 700, push(), "push", [60, 330, 760, 760]) + cell(700, 0, 700, 700, g("lie", { x: 540, y: 960, k: 470 }, { expr: "wide", look: [-.4, -.4] }), "lie", [0, 440, 1080, 1080]);
-    s += cell(0, 700, 700, 700, g("sit", { x: 540, y: 960, k: 470, arms: "mouth" }, { expr: "hush" }), "mouth", [0, 640, 1080, 1080]) + cell(700, 700, 700, 700, g("between", { x: 520, y: 280, k: 190 }, { expr: "tearful", tear: .5, look: [.85, -.15], yaw: 24 }), "between", [320, 160, 420, 420]);
-    await sheet("zoom", 1400, 1400, s, 1200);
+    s += cell(0, 700, 700, 700, g("sit", { x: 540, y: 960, k: 470 }, { expr: "knows" }), "hug", [0, 640, 1080, 1080]) + cell(700, 700, 700, 700, g("between", { x: 520, y: 280, k: 190 }, { expr: "tearful", tear: .5, look: [.85, -.15], yaw: 24 }), "between", [320, 160, 420, 420]);
+    s += cell(0, 1400, 700, 700, g("held", { x: 540, y: 960, k: 470 }, { expr: "love" }), "held", [-100, 760, 1280, 1280]) + cell(1400, 0, 700, 700, g("sit", { x: 540, y: 960, k: 470, arms: "mouth" }, { expr: "hush" }), "mouth", [0, 640, 1080, 1080]) + cell(1400, 700, 700, 700, g("sit", { x: 540, y: 960, k: 470, arms: "reach" }, { expr: "hope", look: [-.5, .3] }), "reach", [-60, 640, 1080, 1080]) + cell(1400, 1400, 700, 700, g("sit", { x: 540, y: 960, k: 470, arms: "shout", off: 1 }, { expr: "shout" }), "shout", [-160, 540, 1400, 1400]) + cell(700, 1400, 700, 700, g("stand9", { x: 290, y: 868, k: 185 }, { expr: "ask", look: [-.4, -.7] }), "stand9", [60, 750, 400, 400]) + cell(2100, 0, 700, 700, g("climb", { x: 540, y: 1150, k: 330, u: 1, armR: [640, 560], armL: [330, 1400] }) + `<path d="M-50 1410h400q30 0 30 40v600h-430zM1130 1410h-400q-30 0-30 40v600h430z" fill="${SY.M.vinyl}" stroke="${SY.E.ink}" stroke-width="8"/>`, "climb", [40, 480, 1000, 1000]) + cell(2100, 700, 700, 700, g("count", { x: 300, y: 1330, k: 300 }, { expr: "shout" }), "count", [-100, 1080, 800, 800]) + cell(2100, 1400, 700, 700, g("sit", { x: 540, y: 960, k: 470, off: .45, t: 1 }, { expr: "shout" }), "off .45", [-300, 480, 1680, 1680]);
+    await sheet("zoom", 2800, 2100, s, 1580);
   },
   async motion() {   // 12 fps strips
     SY.mood("amber"); let s = "", y = 0; const n = 12, eio = G.ease, row = (lb, f, vb, h = 200) => { for (let i = 0; i < n; i++) s += cell(i * 150, y, 150, h, f(i / 12, i), i ? "" : lb, vb); y += h; };
@@ -70,7 +73,7 @@ const SHEETS = {
     row("push, jaw 0 .. 1", (t, i) => { const w = 6 * Math.sin(t * 20), T = [[640, 905], [682, 925], [724, 930], [766, 918], [806, 890]].map(([a, b]) => [a, b + w]), d = doll({ pose: "jaw", k: 350, neck: [600, 890 + w * .6], hem: [835, 895 + w * .5], teeth: T, jaw: i / 10, t }), a = G.girl("push", { x: 330, y: 1060, k: 350, t, armL: d.at.handL, armR: d.at.handR }, { expr: "brave", look: [.6, -.4], talk: Math.abs(Math.sin(t * 9)) }); return a.back + a.front + d.svg + T.map((p) => `<path d="M${p[0] - 16} ${p[1] - 260}h32l-16 260z" fill="${SY.E.tooth}" stroke="${SY.E.ink}" stroke-width="6"/>`).join("") + d.over + a.hands; }, [20, 560, 1080, 1440]);
     row("tear 0 .. 1", (t, i) => G.girl("between", { x: 540, y: 960, k: 470, t }, { expr: { from: "uneasy", to: "tearful", u: i / 4 }, tear: i / 11, look: [.6, -.2] }).svg, [60, 560, 960, 1280]);
     row("run", (t, i) => G.girl("run", { x: 540, y: 500, k: 262, t, phase: i / 4, u: (i - 7) / 4 }, { expr: "hope", past: (q) => ({ x: 540 + q * 500, y: 500, roll: 0 }) }).svg, [60, 280, 960, 1280]);
-    await sheet("say-girl-motion", 1800, y, s, 1580);
+    await sheet("say-girl-motion", 1800, y, s, 1200);
   },
 };
 export { SHEETS };
