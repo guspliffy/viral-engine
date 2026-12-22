@@ -45,7 +45,7 @@ const SH = {
       L.push(["key-I6", crop("key-I6", 941, 1672, 60, 150, w, h, w - 6, h - 6)], ["mine", b.back + `<rect y="246" width="700" height="130" fill="${M.beam}" stroke="${E.ink}" stroke-width="5"/>` + bowl.svg + (b.mid ?? "") + b.front + b.hands, "#d98a3c"]); }
     TM.mood("moon"); { const o = [90, 420], q = .76, tb = TX.tub({ x: 628 - o[0], y: 1030 - o[1], k: 4.15, tilt: .3, ang: -9, H: 92 }), c = W.wife("carry", { x: 330 - o[0], y: 1515 - o[1], k: 205, t, phase: 0, slope: -13, mouth: { open: 1 }, tub: { x: 632 - o[0], y: 790 - o[1], w: 520, h: 560 } });
       L.push(["key-I4", crop("key-I4", 941, 1672, 90, 420, 920, 1182, w - 6, h - 6)], ["mine", `<g transform="scale(${q})"><path d="M0,1150L920,938V1400H0Z" fill="${M.path}"/>${c.back}${tb.back}${tb.front}${c.mid}${c.front}${c.hands}</g>`, "#2a2f7a"]); }
-    return only ? grid(L.filter((_, i) => i % 2), 3, w, h) : grid(L, 6, w, h); },
+    return only ? grid(L.filter((_, i) => i % 2), 3, w, h) : grid([0, 2, 4, 1, 3, 5].map((i) => L[i]), 3, w, h); },
   mine() { return SH.key(true); },
   big() { TM.mood("cosy"); const L = [], p = (lab, pose, st) => { const w = W.wife(pose, { t: .5, ...st }); L.push([lab, w.back + (w.mid ?? "") + w.front + w.hands]); };
     p("bust 16-17", "bust", { x: 350, y: 520, k: 430, head: { expr: "tooWide", smile: 1 }, mouth: { open: .45 } }); p("hearth wipe", "hearth", { x: 420, y: 860, k: 205, handL: [90, 290], mouth: { open: .5 }, wet: 1 }); p("stand burnt", "stand", { x: 330, y: 880, k: 145, burnt: 1, head: { smile: 0 } }); return grid(L, 3, 700, 900, "#b8713c"); },
@@ -65,6 +65,6 @@ export function draw(time) { TM.resetIds(); TM.mood("cosy"); const i = Math.min(
 export async function shoot(jobs) { const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch(); for (const [svg, w, h, file, sc = 1] of jobs) { const p = await b.newPage({ viewport: { width: Math.ceil(w * sc), height: Math.ceil(h * sc) } }); await p.setContent(`<body style="margin:0"><style>svg{display:block}body>svg{width:${w * sc}px;height:${h * sc}px}</style>${svg}</body>`); await p.screenshot({ path: file, type: "jpeg", quality: 86 }); await p.close(); } await b.close(); }
 if (process.argv[1]?.endsWith("two-mouths-proof.mjs")) {
   const a = process.argv.slice(2), i = a.indexOf("--out"), out = i >= 0 ? a.splice(i, 2)[1] : "/mnt/project-files/videos/folklore-legend/two-mouths/sheets"; mkdirSync(out, { recursive: true }); const jobs = [];
-  for (const n of a.length ? a : Object.keys(SH)) { TM.resetIds(); const [w, h, s] = SH[n](), svg = page(w, h, s); console.log(n, w, h, Math.round(svg.length / 1024) + " KB"); jobs.push([svg, w, h, `${out}/w1-${n}.jpg`, Math.min(1, 1200 / Math.max(w, h))]); }
+  for (const n of a.length ? a : Object.keys(SH).filter((q) => q !== "mine" && q !== "big")) { TM.resetIds(); const [w, h, s] = SH[n](), svg = page(w, h, s); console.log(n, w, h, Math.round(svg.length / 1024) + " KB"); jobs.push([svg, w, h, `${out}/w1-${n}.jpg`, Math.min(1, 1200 / Math.max(w, h))]); }
   await shoot(jobs);
 }
