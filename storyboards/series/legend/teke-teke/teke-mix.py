@@ -62,6 +62,7 @@ tune(K,S["23"]+.15,0,(S["24"]+.42-S["23"]-.15)/B,.55,-.25,o=.02); tune(Q,S["23"]
 tune(KD,S["31"]+.1,0,(S["32"]-S["31"])/B/1.6,.8,-.1,beat=B*1.6,o=.3)
 tune(KD,S["32"]+.05,8,8+(END-S["32"]-.05)/B/1.6,.6,-.25,beat=B*1.6,o=.004); tune(QD,S["32"]+.05,8,8+(END-S["32"]-.05)/B/1.6,.9,.3,beat=B*1.6,o=.004)
 # 1-7 the platform
+for d,g in ((.80,1.0),(1.78,.75)): fx("re-bamboo-snap",d,g*.8,dur=.25,o=.1); fx("yo-ice-creak",d-.03,g*.7,dur=.35,o=.12,af=DEEP)      # her neck, twice
 fx("winter-wind",0,.30,dur=S["8"]+.3,o=.5,i_=.03); fx("storm-wind",S["6"],.16,dur=3.8,o=.6,i_=.6)
 m("re-h-open",0,.75,dur=2.75,o=.35); fx("re-gasp",.86,.5,dur=.7,o=.2,p=-.25); fx("yo-frost",.8,.5,dur=1.2,o=.4,p=-.2)
 m("cl-high",S["2"]-.1,.28,dur=S["3"]-S["2"]+.1,o=.15,i_=.3); fx("re-gasp",S["2"]+.02,.16,dur=.45,o=.2,take=1)
@@ -79,7 +80,7 @@ for d in (.50,1.40,2.45): fx("re-temple-drum",S["8"]+d,.9,dur=1.1,o=.5)
 fx("winter-wind",S["9"]+.25,.10,dur=1.4,o=.2,i_=.4); fx("sack-thump",S["9"]+.18,.32,dur=.3,o=.1,p=-.1)
 # 10-14 the morning
 fx("sd-wind",S["10"],.10,dur=S["15"]-S["10"],o=.4,i_=.2); fx("birds-peck",S["10"]+.5,.10,dur=.5,p=.5); fx("wl-snowrun",S["10"]+.02,.4,dur=.55,o=.2,p=-.4); fx("bb-cloth",S["10"]+1.95,.4,dur=.8); fx("bb-cloth",S["11"]+.9,.25,dur=.6)
-plastic(S["11"]+.35,.7,.55,.35); plastic(S["11"]+1.45,.5,.45,.35); m("re-h-floor",S["11"]+.4,.34,dur=S["13"]-S["11"],o=.3,i_=1.0); plastic(S["12"]+1.0,1.2,.6,.1)
+plastic(S["11"]+.35,.7,.55,.35); plastic(S["11"]+1.45,.5,.45,.35); m("re-h-floor",S["11"]+.4,.34,dur=S["13"]-S["11"],o=.3,i_=1.0); plastic(S["12"]+.6,1.6,.6,.1)
 m("cw-eyes",e("L10"),.55,dur=S["14"]-e("L10")+.6,o=.5,i_=.25); fx("bb-cloth",S["14"]+.3,.25,dur=.7)
 fx("chapel-bell",e("L13")-.65,.30,dur=1.9,o=.8,p=-.4); m("hk-climb",S["14"]+.3,.40,dur=E1["14"]-S["14"],o=.2,i_=.6)
 fx("wl-snowrun",S["15"]-.05,.8,dur=2.2,o=.12,i_=.03,p=-.1); fx("cl-breath",S["15"]+.2,.32,dur=.5); fx("cl-breath",S["15"]+1.1,.32,dur=.5); m("re-h-panic",S["15"]+.02,.60,dur=2.15,o=.03,i_=.3)
