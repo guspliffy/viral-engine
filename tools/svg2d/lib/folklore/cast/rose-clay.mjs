@@ -28,12 +28,12 @@ const lw = (k, f = .026) => Math.max(k * f > 3.5 ? 3.5 : k * f, Math.min(9, k * 
 const fp = (d, c, o = 1, x = "") => `<path d="${d}" fill="${c}"${o < 1 ? ` opacity="${Math.round(o * 100) / 100}"` : ""}${x}/>`;
 const ln = (d, w, c, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` opacity="${Math.round(o * 100) / 100}"` : ""}/>`;
 const SCR = ` style="mix-blend-mode:screen"`;
+// relative path data (a third shorter): pen = the rounded point the pen really stands on, so nothing drifts
+export function pathPen(p0) { let x = R1(p0[0]), y = R1(p0[1]); const f = (v) => { const q = R1(v); return (q < 0 ? "" : " ") + (Object.is(q, -0) ? 0 : q).toString().replace(/^(-?)0\./, "$1."); }; return { d: `M${x},${y}`, c(a, b, e) { const g = [a[0] - x, a[1] - y, b[0] - x, b[1] - y, e[0] - x, e[1] - y].map(f).join("").trim(); x = R1(x + R1(e[0] - x)); y = R1(y + R1(e[1] - y)); this.d += "c" + g; } }; }
 export function smooth(p, closed = true, ten = 1) {
-  const N = p.length, at = (i) => closed ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))];
-  let d = `M${R1(p[0][0])},${R1(p[0][1])}`;
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2), f = ten / 6;
-    d += `C${R1(b[0] + (c[0] - a[0]) * f)},${R1(b[1] + (c[1] - a[1]) * f)} ${R1(c[0] - (e[0] - b[0]) * f)},${R1(c[1] - (e[1] - b[1]) * f)} ${R1(c[0])},${R1(c[1])}`; }
-  return d + (closed ? "Z" : "");
+  const N = p.length, at = (i) => closed ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))], pen = pathPen(p[0]), f = ten / 6;
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2); pen.c([b[0] + (c[0] - a[0]) * f, b[1] + (c[1] - a[1]) * f], [c[0] - (e[0] - b[0]) * f, c[1] - (e[1] - b[1]) * f], c); }
+  return pen.d + (closed ? "Z" : "");
 }
 const poly = (p) => "M" + p.map((q) => `${R1(q[0])},${R1(q[1])}`).join("L") + "Z";
 // a tapered stroke; ws = width px per point
@@ -51,7 +51,7 @@ export const HOLE_R = [.016, .022, .03, .038, .05];
 
 export function hole(x, y, r, o = {}) {
   const u = clamp(o.u ?? 1); if (u <= 0) return "";
-  const k = o.k ?? 300, sq = o.squash ?? .9, ang = o.ang ?? 0, seed = o.seed ?? Math.round(x * 7 + y * 3), lit = clamp(o.lit ?? 0), w = Math.min(lw(k) * .62, r * .34 + 1);
+  const k = o.k ?? 300, sq = o.squash ?? .9, ang = o.ang ?? 0, seed = o.seed ?? Math.round(x * 7 + y * 3), lit = clamp(o.lit ?? 0), w = Math.min(lw(k) * .5, r * .22 + 1);
   let s = "";
   const wet = ss(0, .25, u), sink = ss(.2, .75, u), rim = ss(.45, 1, u), over = 1 + .12 * Math.sin(Math.PI * clamp((u - .6) / .4));
   const P = (q, a, dx = 0, dy = 0) => smooth(ring(x, y, q, sq, ang, seed, a, 10, dx, dy));
@@ -59,9 +59,9 @@ export function hole(x, y, r, o = {}) {
   else {
     if (u < 1 || o.wet) s += fp(P(r * (1.1 + .75 * wet), .12), M.clayD, .5 * wet * (1 - .55 * rim));
     if (rim > 0) {
-      s += fp(P(r * lerp(1.1, 1.5, rim) * over, .06, r * .1, r * .16), M.clayS);        // the shadow the rim throws
-      s += fp(P(r * lerp(1.05, 1.36, rim) * over, .06), M.rim);
-      s += ln(P(r * lerp(1.05, 1.36, rim) * over, .06), Math.max(.8, w * .36), M.clayD, .75 * rim);
+      s += fp(P(r * lerp(1.1, 1.58, rim) * over, .06, r * .1, r * .16), M.clayS);        // the shadow the rim throws
+      s += fp(P(r * lerp(1.05, 1.44, rim) * over, .06), mix(M.rim, M.clayL, .5));
+      s += ln(P(r * lerp(1.05, 1.44, rim) * over, .06), Math.max(.8, w * .36), M.clayD, .75 * rim);
     }
   }
   if (sink > 0) {
@@ -125,7 +125,7 @@ export const flakeAt = (o) => flakeG(o).p;
 export function flake(o) {
   const { u, len, a, p } = flakeG(o), seed = o.seed ?? 1, k = o.k ?? 300, z = (o.size ?? .09 * k), R = ((o.ang ?? J(seed + 3) * 28) * u) * D2R - a * 1.4, c = Math.cos(R), s0 = Math.sin(R);
   const P = [[-.3, -.36], [.2, -.5], [.34, .3], [-.12, .5]].map(([x, y], i) => [(x + J(seed + i * 6.1) * .1) * z, (y + J(seed + i * 2.9) * .12) * z]);   // an uneven slab
-  const at = ([x, y], dx = 0, dy = 0) => [p[0] + x * c - y * s0 + dx, p[1] + z * .45 * u + x * s0 + y * c + dy], th = z * .1, F = P.map((q) => at(q)), G = P.map((q) => at(q, th * .7, th)), w = lw(k) * .62; let s = "";
+  const at = ([x, y], dx = 0, dy = 0) => [p[0] + x * c - y * s0 + dx, p[1] + z * .45 * u + x * s0 + y * c + dy], th = z * .085, F = P.map((q) => at(q)), G = P.map((q) => at(q, th * .7, th)), w = lw(k) * .5; let s = "";
   if (len > 2) { const f = o.from, m = [(f[0] + p[0]) / 2 + J(seed + 1) * len * .13, (f[1] + p[1]) / 2], e = at([0, -z * .1]); s += rootPath([f, [lerp(f[0], m[0], .55) - J(seed + 1) * len * .05, lerp(f[1], m[1], .5)], m, [lerp(m[0], e[0], .5) + J(seed + 2) * len * .06, lerp(m[1], e[1], .55)], e], { k, w: .009, seed, branch: len > z ? 1 : 0 }); }
   s += fp(poly(F.concat([])), M.clayD) + fp(poly(G), M.clayD) + `<path d="${poly(G)}" fill="none" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>` + fp(poly(F), M.clay);
   const inn = [P[0], P[3]].map(([x, y]) => [x + z * .09, y + (y < 0 ? z * .03 : -z * .05)]); s += fp(poly([F[0], F[3], at(inn[1]), at(inn[0])]), M.clayL) + fp(poly([F[2], F[3], at([lerp(P[3][0], P[2][0], .5), lerp(P[3][1], P[2][1], .5) - z * .2])]), M.clayS, .8) + `<path d="${poly(F)}" fill="none" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
@@ -159,8 +159,8 @@ export function tear(o) {
     return s + (u < 1 || o.keep ? drop(e, h * .86, ang, 1.06, k, milk) : "");
   }
   // land
-  const [x, y] = o.to; let s = ""; const a = 1 - ss(.35, .8, u), q = ss(0, .35, u);
-  if (u < .55) { const rx = h * (.34 + .75 * q), ry = h * (.3 - .16 * q); s += fp(smooth(ring(x, y, 1, 1, 0, seed, .1).map(([a0, b0]) => [x + (a0 - x) * rx, y + (b0 - y) * ry])), base, .9 * a) + ln(`M${R1(x - rx * .7)},${R1(y - ry * .5)}Q${R1(x)},${R1(y - ry * 1.1)} ${R1(x + rx * .55)},${R1(y - ry * .6)}`, Math.max(1.2, h * .06), hi, a); }
+  const [x, y] = o.to; let s = ""; const a = 1 - ss(.18, .42, u), q = ss(0, .3, u);
+  if (u < .42) { const rx = h * (.34 + .6 * q), ry = h * (.3 - .16 * q); s += fp(smooth(ring(x, y, 1, 1, 0, seed, .1).map(([a0, b0]) => [x + (a0 - x) * rx, y + (b0 - y) * ry])), base, .9 * a) + ln(`M${R1(x - rx * .7)},${R1(y - ry * .5)}Q${R1(x)},${R1(y - ry * 1.1)} ${R1(x + rx * .55)},${R1(y - ry * .6)}`, Math.max(1.2, h * .06), hi, a); }
   if (u > .04 && u < .9) for (let i = 0; i < 5; i++) { const v = clamp((u - .04) / .8), an = (-160 + 35 * i + J(seed + i) * 10) * D2R, sp = h * (.8 + .5 * hash(seed + i * 3)), px = x + Math.cos(an) * sp * v * 1.3, py = y + Math.sin(an) * sp * v * 1.6 + h * 2.2 * v * v, r = h * (.07 + .06 * hash(seed + i)) * (1 - .6 * v); s += `<circle cx="${R1(px)}" cy="${R1(py)}" r="${R1(r + Math.max(.8, h * .025))}" fill="${E.ink}"/><circle cx="${R1(px)}" cy="${R1(py)}" r="${R1(r)}" fill="${hi}"/>`; }
   return s + steam([x, y - h * .2], { u: clamp((u - .15) / .85), k, seed });
 }
@@ -185,9 +185,8 @@ export function clayMarks(o) {
   s = ln(dk, Math.max(1, k * .0042), M.clayS, .55 * a) + ln(lt, Math.max(1, k * .0045), M.clayL, .6 * a) + ln(dots, Math.max(1.3, k * .0075), M.clayS, .7 * a);
   const id = uid("m"); return o.clip ? `<clipPath id="${id}"><path d="${o.clip}"/></clipPath><g clip-path="url(#${id})">${s}</g>` : s;
 }
-export function drip([x, y], o = {}) {
-  const k = o.k ?? 300, u = clamp(o.u ?? 0), L = (o.len ?? .22 * k), g = ss(0, .55, u), z = k * .022, end = y + L * .35 * g * (1 - ss(.6, .8, u)), w = k * .006; let s = "";
-  s += brush([[x, y - z], [x, lerp(y, end, .5)], [x, end]], [w * 2, w * 1.2, w], E.tear, .8);
-  const py = u < .58 ? end + z * .5 : end + z * .5 + (u - .58) * (u - .58) * L * 9; if (u < .97) s += drop([x, py], z * 2 * (.5 + .5 * g), 0, u > .58 ? 1.25 : 1, k * .5, false);
+export function drip([x, y], o = {}) {   // grey water with clay in it: a thread, a small heavy drop, no ink round it
+  const k = o.k ?? 300, u = clamp(o.u ?? 0), L = (o.len ?? .22 * k), g = ss(0, .55, u), w = k * .0055, c = mix(E.tear, M.clayS, .55), end = y + L * .55 * g * (1 - ss(.6, .85, u)), py = u < .58 ? end : end + (u - .58) * (u - .58) * L * 10, r = k * .012 * (.4 + .6 * g); let s = brush([[x, y], [x, lerp(y, end, .5)], [x, end + 1]], [w * 2, w * .8, w], c, .8);
+  if (u < .97) s += fp(smooth([[x, py - r * 3], [x + r * .7, py - r * .3], [x + r, py + r * .7], [x, py + r * 1.6], [x - r, py + r * .7], [x - r * .7, py - r * .3]]), c) + `<circle cx="${R1(x - r * .3)}" cy="${R1(py + r * .5)}" r="${R1(Math.max(.8, r * .32))}" fill="${E.tearL}"/>`;
   return s;
 }

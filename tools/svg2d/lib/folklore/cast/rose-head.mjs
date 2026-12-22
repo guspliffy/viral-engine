@@ -6,7 +6,7 @@
 //   stage 1 | 2 | 3     1 beautiful, lids, eyes a little too wide | 2 no lids: round pale eyeball, pinpoint pupil, sunken | 3 = 2 with half: 1 (her LEFT half is a hollow)
 //   cheek 0..1  the hole in her LEFT cheek opens (8 f: f / 8). temple 0..1 the second one (8-15). strand 0..1 a lock slides over the cheek hole. holeLit 0..1 light behind the holes. wet 0..1 = a dark wet ring stays
 //   half 0..1   17: 0 -> .35 the crack runs from the hole up through the left eye in 3 jumps, the eye goes out, two flakes come loose; .35 -> 1 the half falls in; 1 = the hollow (default 1 at stage 3)
-//   light 0..1  the cold point in the hollow (1; it flickers by itself; 0 = out)
+//   light 0..1  the cold point in the hollow (1; it flickers by itself; 0 = out). drips 0 | 1  water runs off her chin (default 1 at stage 3 with hanging hair)
 //   expr        a name | { name, ...fields } | { from, to, u }
 //     ROSE_EXPR   calm hurtSmile flinch lieSmile serious fading asleepSmile hungry listen betrayed monster sad tender
 //   shut 0..1 or { L, R }   stage 1: lids. stage 2-3: smooth clay skin has closed over the eye (asleep); 1 -> 0 in 2 f = it snaps open. blink 0..1: stage 1 only (from stage 2 she never blinks: ignored)
@@ -18,7 +18,7 @@
 // ===================================================================
 import * as UG from "../../legend-ug-look.mjs";
 import { logHead } from "../../limbs.mjs";
-import { hole, crack, flake, roots, rootPath, clayMarks, brush, smooth, ss, spots as lightSpots } from "./rose-clay.mjs";
+import { hole, crack, flake, drip, roots, clayMarks, pathPen, brush, smooth, ss, spots as lightSpots } from "./rose-clay.mjs";
 import { hair as roseHair } from "./rose-hair.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = UG;
 const R1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180, J = (s) => hash(s) * 2 - 1;
@@ -26,9 +26,9 @@ const fp = (d, c, o = 1) => `<path d="${d}" fill="${c}"${o < 1 ? ` opacity="${Ma
 const ln = (d, w, c = E.ink, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linejoin="round" stroke-linecap="round"${o < 1 ? ` opacity="${Math.round(o * 100) / 100}"` : ""}/>`;
 const polyD = (p, z = true) => "M" + p.map((q) => `${R1(q[0])},${R1(q[1])}`).join("L") + (z ? "Z" : "");
 function curveT(p, T, closed = true) {   // Catmull-Rom, tension per point (1 round, 0 corner)
-  const N = p.length, at = (i) => p[(i + N) % N]; let d = `M${R1(p[0][0])},${R1(p[0][1])}`;
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const b = at(i), c = at(i + 1), L = Math.hypot(c[0] - b[0], c[1] - b[1]), tn = (j) => { const a = at(j - 1), e = at(j + 1), v = [(e[0] - a[0]) / 2, (e[1] - a[1]) / 2], l = Math.hypot(...v) || 1, m = Math.min(1, L * 1.15 / l) * (T[(j + N) % N] ?? 1) / 3; return [v[0] * m, v[1] * m]; }, A = tn(i), B = tn(i + 1); d += `C${R1(b[0] + A[0])},${R1(b[1] + A[1])} ${R1(c[0] - B[0])},${R1(c[1] - B[1])} ${R1(c[0])},${R1(c[1])}`; }
-  return d + (closed ? "Z" : "");
+  const N = p.length, at = (i) => p[(i + N) % N], pen = pathPen(p[0]);
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const b = at(i), c = at(i + 1), L = Math.hypot(c[0] - b[0], c[1] - b[1]), tn = (j) => { const a = at(j - 1), e = at(j + 1), v = [(e[0] - a[0]) / 2, (e[1] - a[1]) / 2], l = Math.hypot(...v) || 1, m = Math.min(1, L * 1.15 / l) * (T[(j + N) % N] ?? 1) / 3; return [v[0] * m, v[1] * m]; }, A = tn(i), B = tn(i + 1); pen.c([b[0] + A[0], b[1] + A[1]], [c[0] - B[0], c[1] - B[1]], c); }
+  return pen.d + (closed ? "Z" : "");
 }
 
 // ---------- the drawings (hh, facing right; origin = skull middle; 88 is measured off key-I1, 30 off the sheet's big panel) ----------
@@ -96,7 +96,7 @@ export function roseHead(o) {
   const W = ([X0, y]) => { const c = badNear ? -X0 : X0, h = half0(y), kx = [-h, -.168 * Math.min(1, h / .3), 0, .168 * Math.min(1, h / .3), h], en = edge(N0, y), ef = edge(F0, y), far = Math.min(eF[0], ef - .01), vx = [en, lerp(en, eN[0], .98), mid, Math.max(mid, far), Math.max(mid, ef)]; let i = 0; while (i < 3 && c > kx[i + 1]) i++; const u = (c - kx[i]) / (kx[i + 1] - kx[i] || 1); return [lerp(vx[i], vx[i + 1], u), y]; };
   const C = (p) => S(W(p)), at = {};
   const sideVis = (her) => (her > 0) === badNear ? 1 : 1 - sm(44, 62, a);   // how much of her left (+1) / right (-1) side is turned to us
-  const su = ss(0, 1, o.strand ?? 0), strandPts = (o.strand ?? 0) > 0 && a < 128 ? [S([keyed([0, .1, .15, .1, .1, .1, .1], a), -.4]), ...[[.27, -.24], [.335, -.08], [.31, .06], [.225, .175], [.262, .34]].map(([x, y], i) => { const q = W([Math.min(x, half0(y) * (i < 3 ? 1.02 : 1)), y]); return S([q[0] + (badNear ? -1 : 1) * ((1 - su) * .16 * (i / 4) + [.03, .035, .03, 0, .01][i]), y]); })] : null;
+  const su = ss(0, 1, o.strand ?? 0), strandPts = (o.strand ?? 0) > 0 && a < 128 ? [S([keyed([0, .1, .15, .1, .1, .1, .1], a), -.4]), ...[[.28, -.25], [.322, -.09], [.288, .05], [.232, .17], [.196, .33]].map(([x, y], i) => { const q = W([Math.min(x, half0(y) * (i < 3 ? 1.02 : 1)), y]); return S([q[0] + (badNear ? -1 : 1) * ((1 - su) * .16 * (i / 4) + [.03, .04, .025, .004, 0][i]), y]); })] : null;
   const H = o.hair === false ? null : { mode: "hang", ...(o.hair ?? {}) }, HR = H ? roseHair(H.mode, { x: o.x, y: o.y, k, yaw, roll, pitch, t, seed, stage, past: o.past, rim: o.rim, strand: o.strand ?? 0, strandPts, gapL: half >= 1 ? 1 : ss(.35, 1, half), ...H }) : { back: "", cap: "", front: "", strand: "", rim: "", at: {} };
   let f = "", loose = "", over = "";
   if (show) {
@@ -132,7 +132,7 @@ export function roseHead(o) {
     if ((o.temple ?? 0) > 0 && half < 1 && vL > .15) f += hole(...C([.262, -.135]), .021 * k, { k, u: o.temple, squash: sqN * .8, ang: roll + 14 * s, lit, seed: 17 });
     f += `</g>` + ln(faceD, lw * (1 - .4 * sm(130, 160, a)));
     // ---- 17: the crack, then the hollow
-    const cp = [[.215, .165], [.19, .075], [.172, 0], [.15, -.1], [.175, -.2], [.13, -.31], [.13, -.4]].map(C); at.crack = cp;
+    const cp = [[.207, .13], [.19, .075], [.172, 0], [.15, -.1], [.175, -.2], [.13, -.31], [.13, -.4]].map(C); at.crack = cp;
     if (half > 0 && half < 1 && vL > .1) {
       const u = half / .35; f += `<g clip-path="url(#${cid})">` + crack(cp, { k, u: clamp(u / .8), w: .034, branch: 3, seed: 21, jumps: 3 }) + `</g>`;
       const gap = (P0, v) => { if (v <= 0) return ""; const c = P0.reduce((q, z) => [q[0] + z[0] / P0.length, q[1] + z[1] / P0.length], [0, 0]), d = P0.map((z) => C([lerp(c[0], z[0], v), lerp(c[1], z[1], v)])); return fp(polyD(d), M.hole) + ln(polyD(d.map(([x, y]) => [x + k * .004, y + k * .005])), Math.max(1, li * .6), M.clayL, .9) + ln(polyD(d), li); };
@@ -159,16 +159,20 @@ export function roseHead(o) {
     const L = (o.light ?? 1) * v, p = S(c, -.02), fl = .82 + .12 * Math.sin(t * 7.3) + .1 * Math.sin(t * 17.1 + 1) - (hash(Math.floor(t * 9) + seed) > .9 ? .35 : 0), r = Math.max(1.6, .0125 * k) * (.75 + .3 * fl); at.light = p;
     if (L > .02) z += `<g style="mix-blend-mode:screen"><circle cx="${R1(p[0])}" cy="${R1(p[1])}" r="${R1(r * 4.2)}" fill="${E.coldLight}" opacity="${R1(.1 * L * fl * 10) / 10}"/><circle cx="${R1(p[0])}" cy="${R1(p[1])}" r="${R1(r * 2.1)}" fill="${E.coldLight}" opacity="${Math.round(.3 * L * fl * 100) / 100}"/></g><circle cx="${R1(p[0])}" cy="${R1(p[1])}" r="${R1(r * L)}" fill="${E.tearL}"/>`;
     // loose pieces on their roots, from the top of the break
-    if (v > .9) { const gx = clamp(s * sr), B = (i, u) => { const q = b[i], e = edge(badNear ? N0 : F0, q[1]); return S([lerp(q[0], e, u), q[1]], .1); }, FL = tiny ? [[2, .5, .3, .13, 4]] : [[2, .5, .4, .13, 4], [3, .95, .5, .145, 12], [9, .14, .05, .11, 7], [13, .85, .27, .125, 9]].slice(0, small ? 2 : 4);   // gx: her face hangs forward; the roots stay short so nothing swings over the mouth
-      FL.forEach(([i, u, l, z0, sd2]) => { loose += flake({ from: B(i, u), len: l * k * (1 - .7 * gx), size: z0 * k * (small ? 1.1 : 1), k, seed: sd2, t, ang: J(sd2 + 2) * 40, amp: .05 }); });
-      if (!small) loose += roots(B(2, .8), { len: .5 * k * (1 - .5 * gx), ang: 94, k, seed: 6, t, w: .011, branch: 2 }); }
+    if (v > .9) { const gx = clamp(s * sr), B = (i, u) => { const q = b[i], e = edge(badNear ? N0 : F0, q[1]); return S([lerp(q[0], e, u), q[1]], .1); }, FL = tiny ? [[2, .5, .3, .13, 4]] : [[2, .78, .34, .13, 4], [3, 1.06, .5, .16, 12], [6, .13, .05, .11, 7], [13, .9, .3, .14, 9]].slice(0, small ? 2 : 4);   // gx: her face hangs forward; the roots stay short so nothing swings over the mouth
+      FL.forEach(([i, u, l, z0, sd2]) => { const q = { from: B(i, u), len: l * k * (1 - .7 * gx), size: z0 * k * (small ? 1.1 : 1), k, seed: sd2, ang: J(sd2 + 2) * 40, amp: .05 }; loose += flake({ ...q, t }); });   // nothing hangs in front of the cold point or the mouth
+      if (!small) loose += roots(B(2, .4), { len: .24 * k, ang: 94, k, seed: 6, t, w: .011, branch: 2 }); }
     return vis < 1 ? `<g opacity="${R1(vis)}">${z}</g>` : z;
   }
-  const midE = (i, j) => S([(sk[i][0] + sk[j][0]) / 2, (sk[i][1] + sk[j][1]) / 2]), ear = (n) => S(n ? [lerp(sk[16][0], -.05, .3), .06] : [Math.min(.36, sk[4][0] + .02), .06], 0);
+  // one thin wet lock across the good temple; water that runs off her
+  const dr = o.drips ?? (stage >= 3 && H && (H.mode === "hang" || H.mode === "curtains") ? 1 : 0); let wetS = "";
+  if (old && !small && H && (H.mode === "hang" || H.mode === "curtains") && a < 62 && Math.abs(roll) < 40) { const p = [[.0, -.41], [-.12, -.31], [-.235, -.2], [-.315, -.05], [-.318, .1]].map(W); { const e = p[p.length - 1][0]; p.push([e + .055, .23], [e + .03, .36], [e + .06, .5], [e + .02, .66]); for (let i = 0; i < p.length; i++) p[i] = S(p[i], i > 5 ? .02 : undefined); } wetS += ln(smooth(p, false), k * .03) + brush(p, [.004, .014, .019, .017, .017, .016, .014, .01, .002].map((v) => v * k), M.rhair); }
+  if (dr > 0 && show && a < 120 && k >= 160) [[12, -.02, 2.9, .3], [13, 0, 3.7, .2], [10, 0, 4.3, .24]].forEach(([i, dx, T0, l], n) => { if (i === 10 && half > .5 && !badNear) return; const p = S([sk[i][0] + dx, sk[i][1] - .004]), u = (t / T0 + n * .37 + .1) % 1; wetS += drip(p, { k: k * 1.25, u, len: l * k }); });
+  const ear = (n) => S(n ? [lerp(sk[16][0], -.05, .3), .06] : [Math.min(.36, sk[4][0] + .02), .06], 0);
   Object.assign(at, { crown: S([-.05 * Math.sin(a * D2R), -.5], .0), chin: skP[12], mouth: S(K(MOUTH)), nose: skP[5], neckTop: S(keyed([[0, .4], [-.03, .4], [-.06, .385], [-.09, .37], [-.04, .37], [0, .37], [0, .37]], a), .0), cheekL: C([.215, .165]), cheekR: C([-.215, .165]), earL: ear(badNear), earR: ear(!badNear), face: faceD });
   at.eyeL ??= C([.168, 0]); at.eyeR ??= C([-.168, 0]); at.light ??= S(badNear ? K(SPARKN) : K(SPARKF));
   logHead({ owner: o.owner ?? "rose", creature: true, head: [o.x, o.y], rot: roll, headH: k, headW: .92 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: S([0, .75], 0), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
-  return { back: HR.back, front: HR.cap + f + (a < 100 ? "" : loose) + HR.front + (a < 100 ? loose : "") + HR.strand + over + HR.rim, at };
+  return { back: HR.back, front: HR.cap + f + (a < 100 ? "" : loose) + HR.front + (a < 100 ? loose : "") + HR.strand + wetS + over + HR.rim, at };
 }
 function sm(a, b, v) { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }
 
@@ -196,7 +200,8 @@ function mouth(m, X, talk, S, k, a, lw, small) {
   if (a < 60) { const c1 = top[6]; s += brush(P([[c1[0] - .01, c1[1] + .001], [c1[0] + .003, c1[1]], [c1[0] + .009, c1[1] - .012 * clamp(X.ms, -1, 1)]]), [.006, .008, .001].map((v) => v * k * (1 - pf)), E.ink); }
   return s;
 }
-function brow([cx, cy, w], sd, X, S, k, small, old) {
+function brow([cx, cy, w], sd, X0, S, k, small, old) {
+  const X = { ...X0, bi: X0.bi * 1.55, bo: X0.bo * 1.5, ba: X0.ba * 1.3 };
   const f = w / .205, b = (x, y) => S([cx + sd * x * f, cy + y]), up = Math.max(0, X.open - 1) * .06 + (old ? .012 : 0), th = small ? 1.35 : 1;
   return brush([b(-.075, -.128 - X.bi - up), b(-.03, -.148 - X.bi * .7 - X.ba * .6 - up), b(.03, -.158 - X.ba - (X.bi + X.bo) * .3 - up), b(.085, -.138 - X.bo * .8 - X.ba * .5 - up), b(.128, -.098 - X.bo - up)], [.012, .0205, .019, .013, .003].map((v) => v * k * th * (old ? .85 : 1)), old ? E.ink : mix(M.rhairD, E.ink, .5));
 }
