@@ -55,3 +55,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await sheet([...Object.keys(DP.VIEWS).map((v) => ({ svg: grey(v), label: v })), key("I1"), key("I4"), key("I7"), key("I8")], OUT + "/room-grey.jpg", { cols: 7, tw: 164 });
   }
 }
+// ---------------------------------------------------------------- the three frozen things, big (row: runs / 4 frames of the change / stands)
+if (process.argv[2] === "still") {
+  const ST = await import("./folklore/stillness.mjs"), DU = await import("./legend-dul-look.mjs"), a = process.argv, oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/dullahan/sheets", T = [], fr = 1 / 30;
+  const row = (nm, stop, fn) => [-0.1, 0, fr, 2 * fr, 3 * fr, 4 * fr, 1].forEach((d, i) => { const S = ST.stillState(stop + d, [[stop, 1e9]]); DU.resetIds(); DU.mood("cold"); T.push({ label: `${nm} ${i === 0 ? "runs" : i === 6 ? "stands" : "change " + (i - 1)}`, svg: svgRoot(fn(S), 560, 800) }); });
+  row("rain", 0.95, (S) => `<rect width="560" height="800" fill="${DU.M.night}"/>` + ST.rain({ ...S, box: [0, 0, 560, 800], n: 46, near: 26, seed: 3, tA: ST.still(5, [[0.95, 99]]), lamps: [{ x: 420, y: 560, r: 170, col: DU.E.glow }] }));
+  row("fire", 45.85, (S) => `<rect width="560" height="800" fill="#2a1a2c"/>` + ST.flames({ ...S, x: 280, y: 760, w: 430, h: 620, seed: 4 }));
+  row("clock", 55.15, (S) => `<rect width="560" height="800" fill="#3a2034"/>` + ST.pendulum({ ...S, x: 280, y: 60, len: 560, r: 100, tA: ST.still(60, [[55.15, 99]]) }).svg);
+  await sheet(T, OUT + "/room-still.jpg", { cols: 7, tw: 164, th: 234 });
+}
+// ---------------------------------------------------------------- the ride away beside key-I8
+if (process.argv[2] === "yard") {
+  const ST = await import("./folklore/stillness.mjs"), DU = await import("./legend-dul-look.mjs"), DY = await import("./legend-dul-yard.mjs"), a = process.argv, oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/dullahan/sheets";
+  const horse = (x, y) => `<path d="M${x - 230},${y}l30,-250q-40,-120 60,-140h240q60,-120 130,-110l60,60l-20,40l-70,0q-30,60 -40,120l30,280h-40l-50,-230h-200l-60,230Z" fill="#171a2c" stroke="#4a64a8" stroke-width="6"/><ellipse cx="${x + 60}" cy="${y - 500}" rx="80" ry="170" fill="#a42c42" stroke="#1a1226" stroke-width="7"/><ellipse cx="${x + 70}" cy="${y - 640}" rx="44" ry="54" fill="#efe6d8" stroke="#1a1226" stroke-width="7"/><path d="M${x - 130},${y - 240}q-10,-330 60,-420q90,60 80,420Z" fill="#1f3a3a" stroke="#1a1226" stroke-width="7"/><ellipse cx="${x - 60}" cy="${y - 300}" rx="50" ry="66" fill="#b4c698" stroke="#1a1226" stroke-width="7"/>`;
+  const one = (label, t, o, hx = 560) => { DU.resetIds(); DU.mood("yard"); const Y = DY.yard("YARD", t, o), R = Y.mirror(horse(hx, Y.at("ground").y)); return { label, svg: svgRoot(DU.defs() + Y.back + Y.reflect(R) + R.svg + Y.front + Y.light + DU.grade() + DU.vignette() + DU.grain(7)) }; };
+  const S = { t: 1, frozen: 1, tBoard: 76 }, tr = (hx, t1) => Array.from({ length: 12 }, (_, i) => ({ x: hx - i * 60 + 100, y: 960, r: 330, t0: t1 - i * 0.05 }));
+  const L = (x) => [{ x: x - 60, y: 990, r: 260, col: DU.E.glow }];
+  await sheet([one("YARD beads stand", 76, { rainT: S, lamps: L(560) }), { img: REF + "key-I8.jpg", label: "key I8" }, one("they burst, tunnel", 76.2, { rainT: { ...S, tBoard: 76.2 }, lamps: L(700), burst: tr(700, 76.15) }, 700), one("rain comes back", 77.2, { rainT: { ...S, tBoard: 77.2 }, tunnelAt: { x: 1000, y: 960, r: 330 }, release: { x: 800, y: 960, t0: 76.9 } }, 1200)], OUT + "/yard.jpg", { cols: 4, tw: 292 });
+}
