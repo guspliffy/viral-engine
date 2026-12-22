@@ -19,6 +19,7 @@
 //   blinkAt(t, seed) -> 0..1, uneven seeded blinks.
 //   KEY POSES  shot 1 / key-I1: kate yaw 85, expr "shock", look [.9, 0] | key-I4: kate yaw 38 "shock", tom yaw 35 "scared", light { from: 1, a: 1, cold: 1 } | shot 8: both Kates yaw 35, pitch -6, look [.3, -.1]
 //     shot 30: gran bodyYaw 180, yaw 145 -> 60, "farewell" | shot 36: kate yaw 0 "dread", light { from: 1, a: .5, cold: 1, below: 0 -> 1 }, mirror 1
+//   Tom's cowlick changes sides between yaw 0 and -20: turn through it, hold him at -20 or beyond (or at 0 and up).
 //   weight: Kate about 25 KB, Tom 22 KB, Grandma 32 KB. A turn through 104-110 deg hides the eye: pass it in 3 f or less, or stop outside it.
 // ===================================================================
 import * as DU from "../../legend-dul-look.mjs";
@@ -405,10 +406,10 @@ export function tomHead(o) {
   const capAt = (q) => { const i = Math.floor(q), f = q - i, A = cap[((i % 14) + 14) % 14], B = cap[(((i + 1) % 14) + 14) % 14]; return [lerp(A[0], B[0], f), lerp(A[1], B[1], f)]; };
   const out = (q, w, len, lean, bend, sd) => { const A = capAt(q - w), B = capAt(q + w), m = capAt(q), i = (p) => [p[0] * .86, p[1] * .86]; return tuft(i(A), i(B), Math.atan2(m[1], m[0]) / D2R + lean, len, bend, sd); };
   // crown and back: [place on the outline, half width, length, lean, bend]; the cowlick is the two at the crown
-  const xm = s < 0 ? 1 - sm(0, 34, a) : 0, blend = (L, mirQ) => xm ? L.map((v, i) => { const m = L[L.length - 1 - i], q = mirQ(m); return v.map((x, j) => j === 5 ? x : lerp(x, q[j], xm)); }) : L;
+  const xm = s < 0 ? 1 - sm(0, 20, a) : 0, dip = 1 - 2.2 * xm * (1 - xm), blend = (L, mirQ) => xm ? L.map((v, i) => { const m = L[L.length - 1 - i], q = mirQ(m); return v.map((x, j) => j === 5 ? x : lerp(x, q[j], xm)); }) : L;
   const cr = blend([[-1.1, .7, .13, 40, .5, 2], [-.3, .5, .25, 30, .55, 3], [.75, .6, .24, 48, .5, 4], [1.9, .55, .21, 56, .42, 5], [3.0, .5, .17, 52, .3, 6]], (m) => [-m[0], m[1], m[2], -m[3], -m[4], 0]);
   let back = "", crown = "", fringe = "";
-  for (const [q, w, l, le, b, sd] of cr) crown += out(q, w, l, le, b, sd);
+  for (const [q, w, l, le, b, sd] of cr) crown += out(q, w, l * dip, le, b, sd);
   for (const [q, w, l, le, b, sd] of [[8.75, .5, .17, -34, -.35, 9], [7.85, .42, .13, -8, -.25, 10]]) back += out(q, w, l, le, b, sd);
   // fringe: along the hairline 16 17 18 0 1 2; it goes away as the face does
   const HL = [15, 16, 17, 18, 0, 1, 2].map((i) => sk[i]), hAt = (q) => { const i = Math.min(5, Math.floor(q)); return lerpP(HL[i], HL[i + 1], q - i); }, ff = 1 - sm(80, 108, a);
