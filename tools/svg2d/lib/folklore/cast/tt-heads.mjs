@@ -194,8 +194,8 @@ function head(o, C) {
     const T = Array.isArray(o.tear) ? o.tear : [o.tear ?? 0, (o.tear ?? 0) * .82]; for (const sd of [-1, 1]) if (a < 105 && Z([sd * .16, .1, .27]) > .04) f += tear(CC, G, sd, T[sd < 0 ? 0 : 1]);
   }
   // ---- light strokes, snow, rim
-  let sh = ""; for (const [w, ...L] of C.sheen) { const b = ballStroke(G, L, w * (gran ? .5 : 1), C.bob ? 1.12 : 1); if (b) sh += brush(b.pts, b.ws, sheen); }
-  if (gran) for (const [w, ...L] of HSHEEN) { const b = ballStroke(G, L.map(([lo, la]) => [lo + 9 * Math.sign(lo), la - 6]), w * .3); if (b) sh += brush(b.pts, b.ws, hairS); }
+  let sh = ""; for (const [w, ...L] of C.sheen) { const b = ballStroke(G, L, w * (gran ? .5 : 1), C.bob ? 1.12 : gran ? .93 : 1); if (b) sh += brush(b.pts, b.ws, sheen); }
+  if (gran) for (const [w, ...L] of HSHEEN) { const b = ballStroke(G, L.map(([lo, la]) => [lo + 9 * Math.sign(lo), la - 6]), w * .3, .93); if (b) sh += brush(b.pts, b.ws, hairS); }
   if (C.bob) {   // two cuts at the ends of the bob
     for (const sd of [-1, 1]) for (const [x, h] of [[.4, .12], [.36, .08]]) { const c = [sd * x, .29, -.02]; if (Z(c) < -.02 || a > 140) continue; const p = Q(c), q = Q([sd * (x - .012), .29 - h, .0]); sh += brush([[p[0] + lag, p[1]], lerpP([p[0] + lag, p[1]], q, .5), q], [.01, .008, .001].map((v) => v * k), hairS); }
   }

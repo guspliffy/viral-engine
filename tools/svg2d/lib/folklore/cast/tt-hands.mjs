@@ -144,7 +144,7 @@ export function wristFor(name, o) {
 export const handAt = (name, o) => { const [x, y] = wristFor(name, o); return hand(name, { ...o, x, y }); };
 
 // ---------- the arm: a soft sleeve over a real elbow. half widths in hh
-export const REACH = { mika: [0.84, 0.82], hana: [0.86, 0.84], gran: [0.88, 0.84] };
+export const REACH = { mika: [0.75, 0.71], hana: [0.77, 0.73], gran: [0.8, 0.76] };
 const WID = { coat: { U: [0.2, 0.195, 0.182, 0.176], S: [0.176, 0.17, 0.182] }, knit: { U: [0.168, 0.16, 0.148, 0.142], S: [0.142, 0.132, 0.112] }, jacket: { U: [0.215, 0.215, 0.205, 0.2], S: [0.2, 0.185, 0.18] }, F: [0.115, 0.11, 0.084] };
 const CLOTH = (s) => typeof s === "object" ? s : s === "jacket" ? { f: M.jacket, s: M.jacketD, l: M.jacketL } : s === "knit" ? { f: mix(M.coat, M.coatL, 0.2), s: M.coatD, l: M.coatL } : { f: M.coat, s: M.coatD, l: M.coatL };
 export function arm(o) {
