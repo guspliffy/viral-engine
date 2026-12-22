@@ -121,3 +121,10 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - hands `../cast/kun-hands.mjs`: thumb + four fingers, named poses, `handAt` lands the fingertip on a point. Too detailed for Jonny (22 Dec 2026): NOT for new films. Keep the poses and contact points, draw the hand simple (one silhouette, clear thumb, 3-4 short rounded fingers, no nails, no knuckle lines).
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
+
+### Two Mouths soft puppets (22 Dec 2026): a couple and a neighbour, NOT stock slots
+Same clean finish as the Kuntilanak film, with SIMPLE hands (one mitten shape + thumb, close-ups too). Every file has a USAGE header.
+- wife + creature `../cast/two-mouths.mjs`: `wife(pose, st)`, `wifeHead` (tied, loose or smooth hair), `crownMouth` (mouth on the crown: open, lick, bite, talk) and the hair kit: `strand` with the verbs hang / search / hold / press / slide / scoop, `wrap` (hair carries a box or tub), `pour`, `fan`. The hair kit works for any long-haired figure.
+- husband `../cast/tm-man.mjs`: `man(pose, st)` with 20+ poses (lies on a beam, wriggles, runs, hangs from a branch, sits at the hearth, sells from a back basket); `manHead`, `MAN_EXPR`. Neighbour `../cast/tm-granny.mjs`: `granny("pull" | "beside" | "folded", st)`.
+- colours and six moods `../../legend-tm-look.mjs`; props (money box, rice bowls, knife, pot, tub) `../../legend-tm-props.mjs`. Proofs `../cast/two-mouths-proof.mjs`, `../cast/tm-people-proof.mjs`.
+- mouth flaps: one opening per syllable, never faster than 0.17 s (3 flaps per 0.25 s made a big mouth's lips buzz at 30 fps).
