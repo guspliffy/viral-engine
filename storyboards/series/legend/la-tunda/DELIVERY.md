@@ -1,8 +1,9 @@
 # La Tunda (Colombia / Ecuador): delivery, 22 Dec 2026
 
 WATCH: final/la-tunda-1.08x.mp4 (105.3 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x), sheet sheets/final-sheet.jpg, in
-/mnt/project-files/videos/folklore-legend/la-tunda/. Post pack: POST-PACK.md there. Cover: waits for the PC (Codex), prompt ready
-in cover/cover-prompt.md.
+/mnt/project-files/videos/folklore-legend/la-tunda/. Post pack: POST-PACK.md there. Cover:
+cover/la-tunda-cover-9x16.jpg (Codex painted it whole in one run, gpt-6-luna on low: a cup of hot chocolate from above, the title in the foam, three
+hands). It shares the round bowl from above with the Futakuchi-onna cover: don't post the two back to back.
 
 ## Yours to judge by ear
 - L01 / L02 (new hook takes), L21, L24, L27; Nilo's and Luz's voices.

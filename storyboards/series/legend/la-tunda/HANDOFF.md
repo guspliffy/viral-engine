@@ -1,4 +1,4 @@
-**STATUS 22 Dec 2026: delivered** (DELIVERY.md; only the Codex cover is open, waits for the PC).
+**STATUS 22 Dec 2026: delivered** (DELIVERY.md, cover included).
 
 # HANDOFF: legend-la-tunda (La Tunda, "that's not Mom's leg"; Colombia and Ecuador, Pacific coast; recipe A, all code)
 
