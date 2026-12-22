@@ -191,7 +191,7 @@ export function outside(view, t = 0, o = {}) {
     const fan = (ya, yb, d0, d1, spread, sd2) => { const o = []; for (let j = 0; j <= 4; j++) { const d = lerp(d0, d1, j / 4), k = spread * j / 4; o.push([g(wx - d, ya - k + wob(sd2, j) * 3), g(wx - d, yb + k + wob(sd2, j + 9) * 3)]); } const mid = g(wx - d1 - 4 - 0.09 * (d1 - d0), (ya + yb) / 2); return X.path([...o.map((q) => q[0]), mid, ...o.map((q) => q[1]).reverse()]); };
     const put = (d, a) => (d ? `<path d="${d}" fill="${gold}" opacity="${f2(a)}"/>` : ""), f2 = (v) => Math.round(v * 100) / 100, ym = (Wd.y0 + Wd.y1) / 2;
     [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]].forEach(([ya, yb], i) => { light += put(fan(ya, yb, 6, 58 * rch, 7, i), A) + put(fan(ya - 8, yb + 8, 66 * rch, 112 * rch, 8, i + 3), A * 0.72); });
-    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), Ln = (130 + 230 * u) * rch, yb = lerp(D.y0 + 14, D.y1 - 4, u); light += put(fan(D.y0 + 2, yb + 2, 0, Ln, 44, 6), A * 0.88 * u) + put(fan(D.y0 + 5, yb, 0, Ln * 0.72, 26, 7), A * 0.5 * u) + put(fan(D.y0 + 9, yb - 5, 0, Ln * 0.4, 10, 8), A * 0.5 * u); }
+    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), Ln = (130 + 230 * u) * rch, yb = lerp(D.y0 + 14, D.y1 - 4, u); for (let i = 0; i < 8; i++) { const q = i / 7; light += put(fan(D.y0 + 2 + 5 * q, yb + 2 - 5 * q, 0, Ln * (1.12 - 0.86 * q), 46 - 38 * q, 6 + i), 0.17 * u * (0.7 + 0.5 * lit)); } }
     light = `<g>${light}</g>`;
   }
   return { back, front, light, at: { horizon: X.horizon, ground: (x, y, h = GY) => X.G(x, y, h), px: (x, y, h = GY) => X.S([x, y, h]), moon: moon.at, basket: bk ? { x: bk.x, y: bk.y, k: bk.s } : null, step: { top: st.top, front: st.front }, woodpile: wp.at } };
