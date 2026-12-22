@@ -125,6 +125,9 @@ function expression(who, e) {
 const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 1]) i++; const u = clamp((a - YAWS[i]) / (YAWS[i + 1] - YAWS[i])); return T[i].map((p, j) => [lerp(p[0], T[i + 1][j][0], u), lerp(p[1], T[i + 1][j][1], u)]); };
 const surf = (x, y) => .335 * Math.sqrt(Math.max(.04, 1 - (x / .36) ** 2)) * (1 - .3 * ((y - .08) / .5) ** 2);   // the front of the face: depth at a point
 
+// a light stroke on the hair ball: cut where the ball turns away (a brush never thinner than a hair would leave threads)
+const ballPts = (L) => L.map(([lo, la]) => { const c = Math.cos(la * D2R); return [Math.sin(lo * D2R) * c * .375, -.055 - Math.sin(la * D2R) * .41, Math.cos(lo * D2R) * c * .44 - .02]; });
+function ballStroke(G, L, w) { const q = ballPts(L), v = q.map((p) => sm(-.02, .14, G.Z(p))), N = q.length, ws = q.map((_, i) => (i === 0 || i === N - 1 ? .1 : 1) * w * G.k * v[i]); let i0 = 0, i1 = N - 1; while (i0 < i1 && ws[i0 + 1] < .6) i0++; while (i1 > i0 && ws[i1 - 1] < .6) i1--; return i1 - i0 < 1 ? null : { pts: q.slice(i0, i1 + 1).map((p) => G.Q(p)), ws: ws.slice(i0, i1 + 1) }; }
 // ---------- one head's geometry ----------
 function geo(o, C) {
   const k = o.k ?? 200; let yaw = (((o.yaw ?? 35) + 540) % 360) - 180; if (yaw === -180) yaw = 180;
@@ -195,11 +198,8 @@ function draw(o, C, paper) {
   } else for (const sd of [-1, 1]) at[sd < 0 ? "eyeL" : "eyeR"] = F([sd * C.eye[0], C.eye[1]]);
   // ---- light strokes ----
   let sh = "";
-  for (const [w, ...pts] of C.sheen) {
-    const q = pts.map(([lo, la]) => { const c = Math.cos(la * D2R); return [Math.sin(lo * D2R) * c * .375, -.055 - Math.sin(la * D2R) * .41, Math.cos(lo * D2R) * c * .44 - .02]; }), v = q.map((p) => sm(-.02, .14, Z(p))), ws = q.map((_, i) => (i === 0 || i === q.length - 1 ? .1 : 1) * w * k * v[i]); if (Math.max(...ws) < 1) continue;
-    const sp = q.map((p) => Q(p)); sh += paper ? fillP(poly([...sp, ...sp.slice(1, -1).reverse().map(([x, y], i) => [x + ws[ws.length - 2 - i] * .7, y + ws[ws.length - 2 - i] * .5])]), sheen) : brush(sp, ws, sheen);
-  }
-  if (C.who === "mother") for (const lo of [-1, 1]) for (const [d0, w] of [[0, .017], [16, .011]]) { const q = [[12 + d0, 62], [36 + d0, 46], [56 + d0, 24], [68 + d0, 2]].map(([l, la]) => { const c = Math.cos(la * D2R); return [lo * Math.sin(l * D2R) * c * .375, -.055 - Math.sin(la * D2R) * .41, Math.cos(l * D2R) * c * .44 - .02]; }), v = q.map((p) => sm(0, .14, Z(p))); sh += brush(q.map((p) => Q(p)), [.2, 1, 1, .1].map((u, i) => u * w * k * v[i]), M.ghair); }
+  for (const [w, ...L] of C.sheen) { const b = ballStroke(G, L, w); if (!b || b.pts.length < 3 && paper) continue; const { pts: sp, ws } = b, n = ws.length; sh += paper ? fillP(poly([...sp, ...sp.slice(1, -1).reverse().map(([x, y], i) => [x + ws[n - 2 - i] * .7, y + ws[n - 2 - i] * .5])]), sheen) : brush(sp, ws, sheen); }
+  if (C.who === "mother") for (const lo of [-1, 1]) for (const [d0, w] of [[0, .017], [16, .011]]) { const b = ballStroke(G, [[12 + d0, 62], [36 + d0, 46], [56 + d0, 24], [68 + d0, 2]].map(([l, la]) => [lo * l, la]), w); if (b) sh += brush(b.pts, b.ws, M.ghair); }
   let flower = ""; if (C.who === "mother") { const sd = o.flowerSide ?? 1, c = [sd * .345, -.13, -.02], z = Z(c); if (z > -.12) flower = bloom(...Q(c), .085 * k, lw * .6, .55 + .45 * sm(-.1, .25, z), G.roll); }
   if (o.rim) { const col = o.rim.col ?? o.rim, sd = o.rim.side === "left" ? -1 : o.rim.side === "right" ? 1 : s, idx = sd === s ? [0, 1, 2, 3, 4, 5] : [0, 13, 12, 11, 10, 9]; sh += brush(idx.map((i) => P([cap[i][0] * .965, cap[i][1] * .965], -.05)), [.002, .014, .02, .02, .014, .002].map((v) => v * k), col); }
   Object.assign(at, { crown: P([cap[0][0], -.5], -.05), chin: skP[10], mouth: F([0, C.mouth]), neckTop: P([lerp(-.02, -.1, sm(0, 60, a)) * (1 - sm(100, 180, a)), .4], -.02) });
@@ -339,8 +339,8 @@ function joinPaper(A, B, G, p, from, o) {
   const xs = A.capP.map(loc), x0 = Math.min(...xs) - .05, x1 = Math.max(...xs) + .05, a0 = d > 0 ? x1 : x0, a1 = d > 0 ? x0 : x1;   // the head's own edges, so p runs evenly over it
   const mx = (y) => loc(Q([0, y, surf(0, y) + .02])) - d * .03, top = n ? .75 : .85, bot = n ? .75 : p > .5 && B.at.braidTie ? 2 : .85;
   for (let y = -top; y <= bot + .001; y += .12) { const m = mx(clamp(y, -.45, .5)); e.push(n ? put(y, lerp(.68, -.68, p) - .05 * Math.cos(y * 3)) : put((p < .5 ? lerp(a0, m, p * 2) : lerp(m, a1, p * 2 - 1)) + (.012 * Math.sin(y * 9 + 1) + .042 * (hash((o.seed ?? 1) + Math.round(y * 50) * 1.7) - .5)) * w, y)); }
-  const side = n ? put(0, 3) : put(d * 3, 0), z = Math.max(1, 420 / k), up = (q) => [q[0] * z, q[1] * z], G2 = (v, q) => z === 1 ? v : `<g transform="scale(${q.toFixed(4)})">${v}</g>`;   // small heads: the edge is drawn on a bigger sheet, so its least line widths shrink with the head
-  const front = G2(turn({ living: G2(A.front, z), paper: G2(B.front, z), line: e.map(up), side: up(side), t: o.t ?? 0, k: k * .55 * z, seed: o.seed ?? 1, jump: o.jump ?? .5 * w }), 1 / z);
+  const side = n ? put(0, 3) : put(d * 3, 0), z = Math.max(1, 420 / k), T = z === 1 ? [0, 0] : [540 - o.x * z, 960 - o.y * z], up = (q) => [q[0] * z + T[0], q[1] * z + T[1]], big = (v) => z === 1 ? v : `<g transform="translate(${R1(T[0])} ${R1(T[1])}) scale(${z.toFixed(4)})">${v}</g>`, small = (v) => z === 1 ? v : `<g transform="scale(${(1 / z).toFixed(5)}) translate(${R1(-T[0])} ${R1(-T[1])})">${v}</g>`;   // small heads: the edge is drawn on a bigger sheet, round the frame's middle (re-paper masks inside 1080 x 1920), so its least line widths shrink with the head
+  const front = small(turn({ living: big(A.front), paper: big(B.front), line: e.map(up), side: up(side), t: o.t ?? 0, k: k * .55 * z, seed: o.seed ?? 1, jump: o.jump ?? .5 * w }));
   return { back: p > .5 ? B.back : A.back, front };
 }
 export const junHead = (o) => head(o, JUN), linHead = (o) => head(o, LIN), motherHead = (o) => head(o, MOTHER), fatherHead = (o) => head(o, FATHER);
