@@ -1,0 +1,14 @@
+# limb triage for the S0a / F2a boat scene proof board (21 Dec 2026). P-index = FRAMES index in scene-boat.mjs.
+intended P09 FOOT_OFF papa  rowing yawed 48 deg (11B): the pelvis sits over the thwart, both bare feet braced forward on the boards (F1b rowSeat, floor given); looked at in the sheet
+intended P10 HAND_EDGE papa.R  F-KNOT close (14): the two fists on the knot are cut by the frame edge on purpose, the forearms run on out of frame
+intended P10 HAND_EDGE boy.L  F-KNOT close (14): same, his fist at the frame edge
+intended P13 ARM_RATIO lusca.walk  the Lusca's arm is an octopus arm (no elbow): upper/forearm does not apply
+intended P13 HAND_EDGE lusca.walk  the pale hand enters from the left edge on purpose (it walks in along the rope)
+intended P13 WRIST_BEND lusca.walk  the arm turns into the hand along the rope (hand 450 px, wrist bend is the pad turning on the line)
+intended P14 ARM_RATIO lusca.close  octopus arm, no elbow
+intended P14 HAND_EDGE lusca.close  the pale hand enters from the left edge on purpose
+intended P14 WRIST_BEND lusca.close  the hand closes on the rope: pads on the line, thumb under (closeOnRope)
+intended P15 ARM_RATIO lusca.rip  octopus arm, no elbow
+intended P15 HAND_EDGE lusca.rip  the ripped hand springs open at the frame's left edge (the story: it is thrown off the line)
+intended P15 WRIST_BEND lusca.rip  the hand springs open when the rope is torn out: fingers wide, the wrist bends back
+intended P15 HAND_IN_FACE lusca.r4  a rim hand on the far rail sits behind Papa's head (mid layer, drawn before him): it is hidden by him, not on his face

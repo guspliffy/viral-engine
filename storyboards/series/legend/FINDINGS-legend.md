@@ -107,3 +107,15 @@ LEARNED:
 - A design check that tries each fix in a throw-away copy and writes the exact numbers makes the fix pass cheap (20 of 20 went in).
 - faxi / hug / deacon: never stop a head at yaw 80-84 (between two drawings): use 78 or 86-92.
 - Mix: score under a line at -26 to -28 dB mean with a dip at 1.5-3.5 kHz keeps 6 dB of voice; between lines -18 to -21. At -34 to -44 the score is not heard.
+
+## The Lusca (22 Dec 2026)
+- A limb that turns into a thin strip under water: look at the window of the water cut (`SEA.cut` `clip`), not at the figure. Big cut figures need `cut: { h }` and `w`.
+- `live()`: its memory is cleared at every call now; before, a framing cut could flash for one frame and frames depended on the render order. Test: draw the frames forward and backward, compare hashes.
+- `live()`'s `listen` overrides `head.yaw`; it blinks on head turns: no `listen` where the eyes must stay open.
+- `reachTo` picks the elbow side itself and flips near vertical; crossed grips miss by up to 160 px: set the trunk first, `lean: 0`, or solve with an elbow hint.
+- `o.lean` turns the drawn body but not the wrist loops: put the tilt in `pose.pitch`.
+- Captions: end a line at the cut when it ends within 0.25 s of it, else it hangs over the next picture.
+- A figure cropped by the picture's side without its head reads as a mistake: whole head or no figure.
+- `slicecheck` with 6 fixers on one machine takes 5-12 min: run it once, in the background, with `LUSCA_PART`-style part loading.
+- Scene composers built before the design check are built twice: spawn them after the design fix batch.
+- Voices: a reference that whispers makes every line whisper; measure the voiced share of the reference (>= 0.85) before the batch.

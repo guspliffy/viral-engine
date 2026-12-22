@@ -50,6 +50,13 @@
 //   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
 //   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
 //                     indigo dots). Her father.                                                              (Jorogumo, key I6)
+//   boy-fisher + papa-fisher (F1a, 21 Dec 2026): drawn by drawFisher (layers.mjs, header there) through drawLayered: ALWAYS drawLayered, never drawStock. Options: { look: "fisher" (default) | "stock" (the B4 drawing), farArm: "back" (default) | "front" }
+//   boy-fisher        child round/curls/plain/fisherboy (palette fisherboy): scalloped black curls (11 lobes, 6 inner arcs, ears free), loose cream shirt open at the neck, elbow sleeves,
+//                     rust shorts to the knee, bare shins + feet (toes drawn from k 176), deep warm skin (SKIN.deepWarm). Faces: calm, wonder (pose.expr "wonder": looks up, mouth a little open),
+//                     fear, held (breath held: wide eyes, closed small mouth), tearful, smile, shout (expr "shout"), talk. pose.wet 0..1 (drawLayered). The Lusca boy, 8.
+//   papa-fisher       man long/tightCrop/beard/fisher (palette fisher): tight curls (15 small scallops, high forehead), short beard, teal shirt open at the neck with rolled sleeves, brown belt
+//                     + buckle, sand trousers rolled at mid shin, bare feet, deep skin (SKIN.deepMan); layers toes, beltKnife (his right hip; pose.knife 1 = sheathed, 0 = drawn; pose.knifeSide).
+//                     Faces: calm, look, fear, held, tearful, smile (gentle), shout (expr "scream"), talk, tender (soft brow, small sad smile). pose.wet 0..1. No hat. The Lusca Papa, ~35.
 //   girl-june         child round/sideBraid/freckled/zigzagJumper (palette june): June, 11, 5.2 heads (headScale 0.962): auburn hair (#a5502c) with a side parting + swept fringe and ONE
 //                     thick braid (layer braidFront: over the near shoulder in front / 3/4 / profile, down the back from behind), freckles, mustard roll-neck knit jumper (#d9a032) with a
 //                     red-and-cream zigzag band round the chest + upper arms, ribbed cuffs + hem, blue jeans (rolled cuffs), grey knit socks. Faces: calm, talk, fear, scream, tearful, smile, wide,
@@ -137,6 +144,11 @@ const DEFS = {
   "boy-sam": () => ["child", { head: "round", hair: "tousled", face: "cheeks", garment: "dinoSuit", palette: "sam", colours: {} }, ["dinoTail"], { headScale: 1.087 }],
   "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
     colours: {} }, ["tenugui"]],
+  // ---- The Lusca (B4, 21 Dec 2026; DESIGN 4, key I1 / I8): the boy and Papa. Same k for both = true heights (boy 5.0 hh, Papa 6.8 hh).
+  "boy-fisher": () => ["child", { head: "round", hair: "curls", face: "plain", garment: "fisherboy", palette: "fisherboy",
+    colours: { ...bare(SKIN.deepWarm), blush: BLUSH, mouth: "#8a4a44", ...DARK_HAIR } }, ["toes"], { look: "fisher", farArm: "back" }],
+  "papa-fisher": () => ["man", { head: "long", hair: "tightCrop", face: "beard", garment: "fisher", palette: "fisher",
+    colours: { ...bare(SKIN.deepMan), mouth: "#6b3531", ...DARK_HAIR } }, ["toes", "beltKnife"], { look: "fisher", farArm: "back" }],
 };
 export const PRESETS = Object.keys(DEFS);
 
@@ -151,6 +163,8 @@ export function preset(name, o = {}) {
   if (o.fine) p.fine = o.fine;                  // the fine finish (fine.mjs)
   if (o.cloth) p.cloth = o.cloth;
   Object.assign(p, extra);                      // girl-llano: p.hat
+  if (p.look === "fisher" && kind === "child") p.fig.P.hand = 0.58;   // the boy's closed fist = 0.45 hh (the hand gate's floor)
+  if (o.look != null) p.look = o.look; if (o.farArm != null) p.farArm = o.farArm;   // The Lusca people: look "fisher" (default) | "stock"; farArm "back" | "front"
   if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;
 }
@@ -160,4 +174,6 @@ export const EXPR = {
   "boy-nightshirt": { calm: "calm", worried: { state: "talk", talk: 0.15, look: -0.5 }, fear: "fear", scream: "scream" },
   "granny-shawl": { warm: { state: "talk", talk: 0.35 }, serious: "stern", shouting: { state: "stern", talk: 1 }, horror: "fear" },
   "man-pano": { smile: "calm", cold: "cold" },
+  "boy-fisher": { calm: "calm", look: "wonder", fear: "fear", held: "held", tearful: "tearful", smile: "smile", shout: "scream", talk: "talk" },
+  "papa-fisher": { calm: "calm", look: "look", fear: "fear", held: "held", tearful: "tearful", smile: "smile", shout: "scream", talk: "talk", tender: "tender" },
 };
