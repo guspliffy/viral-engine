@@ -45,7 +45,7 @@ function side(t, x) {
   const probe = hug("ride", { body: deaconBody, t, gust: 1 }), ch = probe.at.handN.grip, k = a.d.k, away = clamp(opened, 0, 1.15);
   const shiver = B ? Math.sin(t * 41) * 3 * clamp((t - 24.7) * 4) * clamp((26.1 - t) * 4) : 0;
   const near = B ? { target: [lerp(ch[0] + 0.02 * k, ch[0] + 0.62 * k, away), lerp(ch[1] - 0.02 * k, ch[1] - 0.3 * k, away) + shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-14, -48, clamp(opened)), bend: 1, holding: false } : undefined;
-  const far = B ? { target: [lerp(ch[0] + 0.42 * k, ch[0] + 0.9 * k, away), lerp(ch[1] - 0.02 * k, ch[1] + 0.12 * k, away) - shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-10, -8, clamp(opened)), bend: 1, l: [0.6, 0.72], holding: false } : undefined;
+  const far = B ? { target: [lerp(ch[0] + 0.42 * k, ch[0] + 0.9 * k, away), lerp(ch[1] - 0.02 * k, ch[1] + 0.5 * k, away) - shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-10, -8, clamp(opened)), bend: 1, l: [0.6, 0.72], holding: false } : undefined;
   const gst = { body: deaconBody, t, gust: 0.75 + 0.25 * Math.sin(t * 6.1), near, far, leanD: -5 * jerk, d: { x: a.d.x - 26 * jerk, y: a.d.y + 6 * jerk }, headRoll: B ? K(t, [[24.6, -9], [24.95, -3], [25.35, -3], [25.7, -8]]) : -9 + 1.2 * breathing(t) };
   const H = hug("ride", gst);
   const hx = FX.faxi("side", { x: a.withers.x - 46, y: a.withers.y + 8, k: a.g.k, t, rein: B ? undefined : H.at.rein });
@@ -75,7 +75,7 @@ function last(t, x) {
   const tip0 = [a.handG.x + 0.11 * kk + reach, a.handG.y - 0.05 * kk + 0.03 * kk * Math.sin(t * 3.1)], tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), tip = [lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230, 0.45), lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230, 0.45)];   // the hand stays behind: her arm is pulled straight
   // her arm: stretched to the church, fingers open and close once; the strokes tear it back with her
   const H = hug("coat", { body: deaconBody, t, drag, len: 0.82, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 6 + 3 * K(t, [[87.2, 0], [87.7, 1]]) + 3 * tense,
-    armL: { tip, pose: "reach", to: "open", u: 0.5 + 0.5 * Math.sin(t * 4.4), ang: -34 } });
+    armL: { tip, pose: "reach", to: "open", u: 0.5 + 0.5 * Math.sin(t * 4.4), ang: -34, l: [0.68, 0.64] } });
   const lag = drag > 0 ? (s) => ({ x: a.g.x - 260 * settle(s, hit[0], 0.33) * 0.35, y: a.g.y, roll: -11 * settle(s, hit[0], 0.33), yaw: 88 }) : undefined;
   const g = her({ at: { headAt: H.headG } }, { yaw: 88, t, wind: -0.9, look: [1, 0.1 + 0.1 * Math.sin(t * 2)], past: lag, talk: cry * 0.5, expr: exprKeys(t, [[0, "cry"], [87.25, { name: "fear", tear: 1, wet: 1 }, 0.3], [hit[0], "cry", 0.12]]), blink: blinkAt(t, 21) * (t > 87.3 ? 1 : 0) });
   const d = deaconHead({ ...H.headD, state: "buried", expr: "bliss", hat: 0, wind: 0.25 + 0.4 * pull, talk: x.talk("L27", t), t, seed: 5, look: [0.4, 0.2] });
@@ -87,9 +87,9 @@ function last(t, x) {
 
 // her two arms round his chest, seen from the front: they come out between his ribs and his sleeves. h = the middle of the hands
 function herArms(h, k, d, o = {}) {
-  const L = o.left === false ? null : DH.limb([d.x + 0.62 * d.k, h[1] + 0.52 * k], [h[0] + 0.1 * k, h[1] + 0.1 * k], { k, sleeve: "wool", by: "wrist", pose: "flat", bend: -1, side: -1, ang: 190, l: [0.46, 0.5], owner: "gudrun.L", cover: "comes round from behind him" });
+  const L = o.left === false ? null : DH.limb([d.x + 0.62 * d.k, h[1] + 0.52 * k], [h[0] + 0.34 * k, h[1] + 0.16 * k], { k, sleeve: "wool", by: "wrist", pose: "flat", bend: -1, side: -1, ang: 190, l: [0.46, 0.5], owner: "gudrun.L", cover: "comes round from behind him" });
   const R = DH.limb([d.x - 0.62 * d.k, h[1] + 0.42 * k], [h[0] - 0.16 * k, h[1] + 0.02 * k], { k, sleeve: "coat", by: "wrist", pose: "flat", bend: 1, side: 1, ang: -8, l: [0.46, 0.5], owner: "gudrun.R", cover: "comes round from behind him" });
-  return (L ? L.svg : "") + R.svg;
+  return R.svg + (L ? L.svg : "");
 }
 
 // ---------------------------------------------------------------- 2: FRONT
@@ -139,7 +139,7 @@ function pair(t, x) {
   const S = RIDE.ride("PAIR", t - x.t0, {}), k = a.d.k, laugh = Math.sin(t * 17) * 3 * clamp((t - 10.2) * 6) * clamp((10.6 - t) * 6);
   // the hat: the wind has it a hand above his head; her hand lands on it and presses it home, and stays
   const lift = (1 - press) * (0.2 + 0.05 * Math.sin(t * 9)) + 0.012 * Math.sin(t * 8) * press, hat = [dA.x + 0.01 * k - 0.1 * k * (1 - press), dA.y - 0.36 * k - lift * k + dip], rot = -4 - 13 * (1 - press) + 3 * Math.sin(t * 7) * (1 - press);
-  const palm = [hat[0] - 0.27 * k, hat[1] - 0.2 * k], up = settle(t, 9.28, 0.42, 0.05), hp = [lerp(gA.x + 0.72 * a.g.k, palm[0], up), lerp(gA.y + 0.35 * a.g.k, palm[1], up)];
+  const palm = [hat[0] - 0.46 * k, hat[1] - 0.12 * k], up = settle(t, 9.28, 0.42, 0.05), hp = [lerp(gA.x + 0.72 * a.g.k, palm[0], up), lerp(gA.y + 0.35 * a.g.k, palm[1], up)];
   const gB = gudrunBody("rideBust", { ...a.g, x: gA.x, y: gA.y + laugh, t, gust: 0.7, armL: { grip: hp, pose: "reach", to: "press", u: clamp(up * 1.2 - 0.2), ang: lerp(-60, -8, clamp(up)), l: [0.73, 0.69] }, armR: { hide: true } });
   const yaw = K(t, [[8.9, 34], [9.3, 22], [10.35, 14], [10.75, 38]]), g = her(gB, { yaw, roll: gA.roll * 0.6 + K(t, [[8.9, -4], [9.7, -10], [10.4, -7], [10.9, 5]]), t, talk: tk, expr: exprKeys(t, [[0, "laugh"], [10.3, "smile", 0.2], [10.9, "laugh", 0.25]]), look: K(t, [[8.9, [0.9, 0.1]], [9.2, [0.6, -0.9]], [10.2, [0.6, -0.8]], [10.35, [0.95, 0.15]]]), blink: blinkAt(t, 13), past: pastOf({ ...a.g, x: a.g.x - 34 }, 0.55, 0.2) });
   const hs = [dA.x - 0.05 * k, dA.y + 1.5 * k], dB = deaconBody("frontRide", { ...a.d, x: dA.x, y: dA.y, t, hands: [hs[0], hs[1] + 0.14 * k] });
@@ -239,7 +239,7 @@ function grip(t, x) {
   const cloth = DH.form([[-90, -90], [1170, -90], [1170, 2010], [-90, 2010]], M.black, { k: 420, w: 6, shade: M.blackD, so: 0.5, inside: [[-40, 80, 0], [150, 40, 1], [330, 90, 0], [760, 60, 1], [960, 100, 0]].map(([X, b, i]) => `<path d="${DH.path([[X, -90], [X + b, 500], [X + b * 0.3 + 60, 1000], [X + 30, 1500], [X + b, 2010], [X + b + 70, 2010], [X + 120, 1500], [X + b + 120, 980], [X + b + 50, 480], [X + 60, -90]])}" fill="${i ? M.blackL : M.blackD}" opacity="${i ? 0.55 : 0.9}"/>`).join("") + DH.line([[560, -90], [580, 500], [566, 1200], [590, 2010]], 12) + DH.zig([[-90, 250], [300, 300], [700, 290], [1170, 230]], 12, 20, 11, M.knit) + `<path d="${DH.path([[-90, 250], [300, 300], [700, 290], [1170, 230]], false)}" fill="none"/>` });
   const arm = (S0, W, sleeve, bend, w = 1) => DH.arm(S0, W, { k: k * 1.28, sleeve, bend, l: [0.5, 0.5], w });
   const hers = arm([c - 1.75 * k, y + 0.85 * k], [c - 0.78 * k, y + 0.24 * k], "coat", 1).svg + arm([c + 1.75 * k, y + 0.9 * k], [c + 0.78 * k, y + 0.28 * k], "wool", -1).svg;
-  const up = (1 - u) * 0.8 * k, his = arm([c - 2.0 * k, y - 0.5 * k - up], [c - 0.98 * k, y - 0.06 * k - up], "black", -1).svg + arm([c + 2.0 * k, y - 0.45 * k - up], [c + 0.98 * k, y - up], "black", 1).svg;
+  const up = (1 - u) * 0.8 * k, his = arm([c - 2.0 * k, y - 0.12 * k - up], [c - 0.98 * k, y - 0.06 * k - up], "black", -1, 1.55).svg + arm([c + 2.0 * k, y - 0.06 * k - up], [c + 0.98 * k, y - up], "black", 1, 1.55).svg;
   return cam(slow(t, x.f0, x.f1, 1, 1.05), [a.x, a.y], S.back + S.mid + cloth + hers + gripHands({ x: c, y, k, u, t, twitch }) + his + S.front + S.over);
 }
 
@@ -251,8 +251,8 @@ function ridersShadow(t, k) {
 }
 function windowShot(t, x) {
   const a = V.WINDOW.at, [w0, w1] = x.cues.windowPass ?? [29.2, 30.3], ru = clamp((t - w0) / (w1 - w0)), sx = lerp(-760, 1840, ru), passing = Math.exp(-(((sx - 560) / 420) ** 2)), on = t > w0;
-  const S = RIDE.ride("WINDOW", t - x.f0, { riders: ru, shadow: ridersShadow(t, 226), lampBody: false, lamp: 1 - 0.35 * passing });
-  const lx = on ? clamp((sx - 560) / 620, -1, 1) : -0.1, lag = on ? clamp((lerp(-760, 1840, clamp((t - 0.13 - w0) / (w1 - w0))) - 560) / 620, -1, 1) : -0.1, girl = { ...a.s, x: 432, y: 1004 }, ring = [a.lamp.x - 26, a.lamp.y - 116];
+  const S = RIDE.ride("WINDOW", t - x.f0, { riders: ru, shadow: ridersShadow(t, 140), lampBody: false, lamp: 1 - 0.35 * passing });
+  const lx = on ? clamp((sx - 560) / 620, -1, 1) : -0.1, lag = on ? clamp((lerp(-760, 1840, clamp((t - 0.13 - w0) / (w1 - w0))) - 560) / 620, -1, 1) : -0.1, girl = { ...a.s, x: 432, y: 930 }, ring = [a.lamp.x - 26, a.lamp.y - 116];
   const b = sisterBody("windowBust", { ...girl, t, handL: [ring[0] + 8, ring[1] + 2], handR: [ring[0] - 26, ring[1] + 22], angL: -24, angR: -14, sh: 0.35 * clamp((t - 29.5) * 3) });
   const h = sisterHead({ ...b.at.headAt, yaw: 30 * lag, pitch: 3, look: [lx, 0.1], t, seed: 5, expr: exprKeys(t, [[0, "calm"], [w0 + 0.1, "stare", 0.2], [29.85, { name: "stare", mo: 0.05, mw: 0.62, open: 1.3 }, 0.25]]), blink: t < w0 ? blinkAt(t, 3) : 0 });
   const L = PR.lamp(ring[0], ring[1], 104, { t, level: 1 - 0.35 * passing, swing: 0.5 * passing * Math.sin(t * 9) + 0.1 * Math.sin(t * 2) });

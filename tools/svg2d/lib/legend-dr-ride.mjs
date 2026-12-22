@@ -71,7 +71,6 @@ export function moon(m, st = {}) {
   [[1.62, 0.13], [1.36, 0.2], [1.14, 0.32]].forEach(([k, a], j) => { s += fill(P(blobPts(x, y, r * k, r * k, seed + j, 0.012, 36), true, 0.5), M.halo, a); });
   s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${M.moonD}"/>` + clipR(id, `M${n(x - r)},${n(y)}a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0Z`) + `<g clip-path="url(#${id})">`;
   s += `<circle cx="${n(x - r * 0.075)}" cy="${n(y - r * 0.065)}" r="${n(r * 1.0)}" fill="${M.moon}"/>`;
-  s += DR.patches([x - r, y - r, x + r, y + r], [M.moonD, M.snowL, M.moonD], 77, 6, 0.2);
   s += `<path d="M${n(x - r * 0.6)},${n(y - r * 0.92)}Q${n(x)},${n(y - r * 1.12)} ${n(x + r * 0.6)},${n(y - r * 0.92)}Q${n(x)},${n(y - r * 0.8)} ${n(x - r * 0.6)},${n(y - r * 0.92)}Z" fill="${M.snowL}" opacity="0.3"/>`;
   for (const [ux, uy, rr, i] of CRATERS) {
     const cx = x + ux * r, cy = y + uy * r, R = rr * r;

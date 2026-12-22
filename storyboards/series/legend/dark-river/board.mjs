@@ -63,7 +63,7 @@ import * as DP from "../../../../tools/svg2d/lib/legend-dr-plan.mjs";
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 11: 250 };   // { shot: y } where a face sits in the default band
+const CAPY = { 1: 250, 11: 250 };   // { shot: y } where a face sits in the default band
 const KEY = /drowned|died|dead|deacon|dark|river|grave|graves|two|bell|garun|gudrun|hold|holding|coat|white|head|god|name|nothing|footprints|stop|ring|brother/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
