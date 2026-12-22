@@ -63,7 +63,7 @@ class Buf:
                 a = a[:n].copy(); f = min(len(a), int(fade * SR)); a[len(a) - f:] *= np.linspace(1, 0, f)
         a = a[:max(0, N - i)]; th = (pan + 1) * np.pi / 4; s.l[i:i + len(a)] += a * g * np.cos(th) * 1.41421356; s.r[i:i + len(a)] += a * g * np.sin(th) * 1.41421356
 LOG = []   # (time, what) for the report
-B = {k: Buf() for k in ("melody", "strings", "taiko", "knife", "far", "sfx", "chew", "sell", "swell")}
+B = {k: Buf() for k in ("melody", "strings", "taiko", "knife", "far", "sfx", "chew", "sell", "swell", "deep")}
 
 # ---------------------------------------------------------------- instruments (real notes)
 # koto: single notes cut from koto-source.wav (as tune.py)
@@ -266,7 +266,7 @@ def horror():
         if t < 69.3: brass(S_, dark(TUNE[k % 32] or 62) - 24, t, .9, .3, until=71.5)
     for k in range(20):
         t = 59.5 + k * .6 + .3; far = t >= 69.3
-        B["taiko"].put(lp(rs(TK[(k + 1) % 2], .5), 220, 2), t, .22 if far else .42)
+        B["deep"].put(lp(rs(TK[(k + 1) % 2], .5), 220, 2), t, .22 if far else .42)
     for t, d, g in ((60.65, .95, .3), (62.62, .22, .25), (62.98, 1.0, .3), (70.2, .8, .1)):
         for m in (75, 81): violin_stab(S_, m, t, d, g * (.35 if t > 70 else 1), up=-1.5, att=.08, rel=.4)
         bow(S_, 44, t, d, g * .8, att=.08, rel=.4)
@@ -304,7 +304,8 @@ def bed(i, t0, t1, g, k=0, start=0.0, fi=.5, fo=.5, lo=None, hi=None, pan=0.0):
 # the generated mouth sounds (tm-*): a real wet human chew of sticky rice, lick, smack, burp
 def chew(t, g=1.0):
     LOG.append((t, "sfx tm-chew"))
-    a = lib("tm-chew", int(round(t * 2)) % 8); a = bump(rs(a, .95), 220, 4, .8); a = a / np.abs(a).max(); B["chew"].put(a, t, g * .9, pan=0.0)
+    a = lib("tm-chew", int(round(t * 2)) % 8); w_ = int(.005 * SR); e_ = np.sqrt(np.convolve(a ** 2, np.ones(w_) / w_, "same")); j = int(np.argmax(e_ > .25 * e_.max())); a = a[max(0, j - int(.012 * SR)):]   # start on the bite itself
+    a = bump(rs(a, .95), 220, 4, .8); a = a * min(.2 / (np.sqrt((a[:int(.12 * SR)] ** 2).mean()) + 1e-9), 2.0 / np.abs(a).max()); B["chew"].put(a, t, g, pan=0.0)   # every bite the same loudness
 def lick(t0, t1, g=.6):
     LOG.append((t0, "sfx tm-lick"))
     a = lib("tm-lick", int(round(t0)) % 4); a = bump(a, 300, 3); f = int(.04 * SR); a = a.copy(); a[-f:] *= np.linspace(1, 0, f); B["sfx"].put(a / np.abs(a).max(), t0, g)
@@ -321,8 +322,8 @@ def plip(t, g=.5, coin=False):
 
 def creak(t, g=.13, k=0, pan=0.0): S("wood-door-creak", t, g, 0, start=.4 + .3 * (k % 4), d=.6, rate=1.5 + .1 * (k % 3), lo=1200, pan=pan)
 def sounds():
-    for t in C["chew"]: chew(t)
-    for t in (95.3, 95.8): chew(t)
+    for t in C["chew"]: chew(t, 1.4)
+    for t in (95.3, 95.8): chew(t, 1.4)
     plip(C["dropLand"], .55)
     for a0, a1 in C["lick"]: lick(a0, a1)
     # rice grains falling from the crown mouth, bowl on wood
@@ -422,7 +423,7 @@ horror(); drums_tracks(); sounds()
 far = lp(B["far"].x, 800); far = far * .55
 for ms, g in ((140, .3), (290, .16)): k = int(ms * SR / 1000); far[k:] += far[:-k] * g
 B["far"].x = far
-music = B["melody"].x + B["strings"].x + B["taiko"].x + B["knife"].x + B["far"].x
+music = B["melody"].x + B["strings"].x + B["taiko"].x + B["knife"].x + B["far"].x + B["deep"].x
 d = np.zeros_like(music)                                         # a small wooden room
 for ms, g in ((23, .22), (37, .17), (59, .12), (83, .08)): k = int(ms * SR / 1000); d[k:] += music[:-k] * g
 music = music + d
