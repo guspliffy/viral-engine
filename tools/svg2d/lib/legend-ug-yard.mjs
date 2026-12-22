@@ -234,7 +234,7 @@ function graveside(view, C, st) {
   far += mist([[828, 46, 0.36, 6]], t) + row(-90, 1170, 1130, 120, 40, 44, [M.grassD, mix(M.grassD, M.grass, 0.6), mix(M.grass, M.wall, 0.3)], t) + daisy(194, 1210, 0.8, t, 40) + daisy(232, 1184, 0.75, t, 40);
   back += g(far) + q(tf.back);
   const capS = (x) => (x < 170 ? 1370 : x < 330 ? 1470 : x < 640 ? 1540 + 150 * sin((x - 330) / 310 * PI) : x < 900 ? 1530 : 1290);
-  let front = q(tf.front + mist([[1500, 60, 0.1, 9]], t) + frontGrass([[1550, 230, 19], [1690, 260, 18], [1830, 290, 17], [1970, 300, 15]], t, 21, { solid: 1700, cap: (x) => capS(x), skip: (x, r) => (r === 0 && x > 300 && x < 830) || (two && (x < -24 || x > 1040)), daisies: [[[986, 1356, 1.15], [1034, 1396, 1.15], [98, 1508, 1.05]], [[946, 1558, 1.15], [982, 1618, 0.85], [720, 1640, 0.8]], [[404, 1690, 0.9], [130, 1672, 1.1], [190, 1706, 1.1], [746, 1680, 1.1], [700, 1750, 0.8]]] }));
+  let front = q(tf.front + mist([[1500, 60, 0.1, 9]], t) + frontGrass([[1550, 230, 19], [1690, 260, 18], [1830, 290, 17], [1970, 300, 15]].slice(0, two ? 3 : 4), t, 21, { solid: 1700, cap: (x) => capS(x), skip: (x, r) => (r === 0 && x > 300 && x < 830) || (two && (x < -24 || x > 1040)), daisies: [[[986, 1356, 1.15], [1034, 1396, 1.15], [98, 1508, 1.05]], [[946, 1558, 1.15], [982, 1618, 0.85], [720, 1640, 0.8]], [[404, 1690, 0.9], [130, 1672, 1.1], [190, 1706, 1.1], [746, 1680, 1.1], [700, 1750, 0.8]]] }));
   return { back, mid: "", front, over: "", at: { rim: two ? { x: -98 + 1.25 * 430, y: -227 + 1.25 * 1446 } : { x: 430, y: 1446 } } };
 }
 // ---- CUT: key-I2, the backdrop in the I1 order
@@ -331,7 +331,7 @@ function under(C, st) {
   const rim = torn(I, 5, 1.05); f += clods(rim.map(([x, y, r]) => [cx + (x - cx) * 1.05, cy + (y - cy) * 1.04, r]), 3) + S(sm(I), 5, E.ink, 0.6);
   for (const [x, y, l2, a, q, w] of [[-40, 420, 460, 24, 3, 9], [1130, 360, 440, 150, 7, 9], [-40, 1620, 440, -20, 9, 8], [1130, 1700, 460, 204, 11, 9], [540, -60, 420, 96, 13, 8], [420, 1990, 360, -86, 15, 8]]) f += roots(x, y, l2, a, w, q);
   const th = (p, w) => S(sm(p, false), w + 5, E.ink, 0.55) + S(sm(p, false), w, M.root); f += th([[150, 690], [300, 640], [450, 668], [610, 630], [790, 660], [950, 600]], 7) + th([[610, 632], [650, 590], [720, 570]], 4) + th([[170, 1330], [330, 1372], [470, 1360], [640, 1392], [800, 1346], [920, 1360]], 6.5) + th([[330, 1372], [380, 1410], [400, 1470]], 4);
-  let cr = []; for (let i = 0; i < 26; i++) { const a = hash(i * 3.3) * PI * 2, r0 = 0.9 + 0.12 * hash(i), up = j * (0.5 + 0.8 * hash(i * 7)), k = 1 - 0.25 * up * 1.2, x = cx + cos(a) * 340 * r0 * (1 + up * 0.35), y = cy + sin(a) * 450 * r0 * (1 + up * 0.28) - 90 * sin(Math.min(1, up) * PI) + 260 * up * up; const g = i < 10 ? 1 : Math.min(1, j * 8); if (g > 0.02) cr.push([x, y, (7 + 13 * hash(i * 5)) * k * g]); } f += clods(cr, 7, { lw: 3 });
+  let cr = []; for (let i = 0; i < 26; i++) { const a = hash(i * 3.3) * PI * 2, r0 = 0.9 + 0.12 * hash(i), up = j * (0.5 + 0.8 * hash(i * 7)), k = 1 - 0.25 * up * 1.2, x = cx + cos(a) * 340 * r0 * (1 + up * 0.5), y = cy + sin(a) * 450 * r0 * (1 + up * 0.3) - 210 * sin(Math.min(1, up) * PI) + 330 * up * up; const g = i < 10 ? 1 : Math.min(1, j * 8); if (g > 0.02) cr.push([x, y, (7 + 13 * hash(i * 5)) * k * g]); } f += clods(cr, 7, { lw: 3 });
   return { back: b, mid: "", front: f, over: "", at: {} };
 }
 // ---- standing nights 4: COAT, NELL, BEAMS, SLEEVE share one ground: yew left, church right, wall, meadow
