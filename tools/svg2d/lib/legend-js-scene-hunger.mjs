@@ -166,7 +166,7 @@ S[28] = (t, x) => {
 // =====================================================================================================================================
 // 30: BACK. She walks backwards; her hand finds the post
 // =====================================================================================================================================
-const BPL = [{ head: [890, 1052], k: 140, floor: 1222 }, { head: [850, 1080], k: 215, floor: 1346 }, { head: [790, 1080], k: 340, floor: 1492, spread: 1.3 }];
+const BPL = [{ head: [890, 1052], k: 140, floor: 1222 }, { head: [850, 1080], k: 215, floor: 1346 }, { head: [735, 985], k: 300, floor: 1560, spread: 0.95 }];
 S[30] = (t, x) => {
   const s = x.s, w = (n) => x.word("L22", n) - x.t0, only = w(4), arms = w(7), l = land(s, [0, 0.9, only]), p = BPL[l.i], R = JH.hall("BACK", t, { door: 0, candle: 0.1, jump: l.dark });
   const walk = tk(s, [[0, 0], [arms, 1]]), hit = seg(s, arms - 0.05, arms + 0.12), g = V("BACK", "girl"), ph = 2 * walk, rootX = 575, now = rootX - BD.walkRoot(ph, 0.56) * g.k, P = R.at("postR");
