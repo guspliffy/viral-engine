@@ -41,7 +41,7 @@ people are staged anew on the other side of the cut).
 ## Version 3 (22 Dec, Jonny: "second 20-22, 31-33 the arms look weird the rest is really good")
 - Shot 6 (0:20): her elbows bent inward and both arms crossed her chest. She now points with an open arm and holds Mama's skirt with the
   other; Mama's arms stay under the shawl. Shot 10 (0:31): both arms came out of one shoulder (the body was mirrored by itself); one arm
-  from each shoulder now. limbgate PASS (96 intended).
+  from each shoulder now. limbgate PASS (96 intended), farm run 51010808152.
 - For the next film: set `flip` and the elbows by hand when a front pose reaches sideways; limbgate does not see a crossed arm.
 
 ## What Claude can't judge
