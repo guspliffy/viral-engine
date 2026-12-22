@@ -160,11 +160,10 @@ function handGeo(R, name, o) {
   const [l0, l1, l2] = P.lb, v0 = Math.min(l0, l1) * 0.74, v1 = Math.min(l1, l2) * 0.74, tip = [q(-h * 1.0, l0 * 0.45), q(-h * 0.85, l0 * 0.9), q(-h * 0.56, l0 * 0.98), q(-h * 0.36, v0), q(-h * 0.17, l1 * 0.97), q(h * 0.14, l1 * 0.97), q(h * 0.33, v1), q(h * 0.54, l2 * 0.98), q(h * 0.84, l2 * 0.86), q(h * 1.0, l2 * 0.4)];
   const mitt = [...L.slice(0, N - 1), ...tip, ...Rr.slice(0, N - 1).reverse()].map(T), th = tube(sample(P.th, 3), wid(P.tw)).map(T), ix = tube(sample(P.ix, 3), wid([0.06, 0.056, 0.047])).map(T);
   const notch = [[-0.36, v0], [0.33, v1]].map(([y, x], i) => { const nl = P.nl * (i ? 0.85 : 1); return [q(y * h, x + 0.01), q(y * h * 1.03, x - nl * 0.5), q(y * h * 1.02, x - nl)].map(T); });
-  // where the thumb leaves the palm: one short soft cut
-  const t0 = sample(P.th, 3), cut = [T([lerp(t0[2][0], t0[4][0], 0.6), lerp(t0[2][1], t0[4][1], 0.6) + P.tw[1] * 0.98]), T([lerp(t0[1][0], t0[3][0], 0.5) + 0.02, lerp(t0[1][1], t0[3][1], 0.5) + P.tw[0] * 0.95])];
-  return { shapes: [mitt, th, ix], notch, cut, S, at: { wrist: [X, Y], tip: T(q(0, l1)), thumb: T(P.th[2]), index: T(P.ix[2]), grip: T(P.grip) } };
+  const kn = Array.from({ length: 8 }, (_, i) => T([0.02 + 0.105 * Math.cos(i * Math.PI / 4), 0.1 * Math.sin(i * Math.PI / 4)]));   // a soft wrist, so a bent hand has no kink
+  return { shapes: [mitt, th, ix, kn], notch, S, at: { wrist: [X, Y], tip: T(q(0, l1)), thumb: T(P.th[2]), index: T(P.ix[2]), grip: T(P.grip) } };
 }
-const handLines = (R, H) => H.notch.map((p) => tline(p, R.w * 0.85, { a: 0.05, b: 0.6 })).join("") + tline(H.cut, R.w * 0.7, { a: 0.1, b: 0.8 });
+const handLines = (R, H) => H.notch.map((p) => tline(p, R.w * 0.85, { a: 0.05, b: 0.6 })).join("");
 export function dadHand(name, o) {
   const R = rig(1, [0, 0], { x: 0, y: 0, ...o }), H = handGeo(R, name, o); if (o.owner) logHand({ owner: o.owner, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: name, headH: o.k, big: true, holds: o.holds, arm: o.arm, touch: o.touch });
   const F = o.forearm ? [tube(even([o.forearm, H.at.wrist], 5), wid([0.11 * R.k, 0.085 * R.k]))] : [];
@@ -299,10 +298,10 @@ function bent(pose, st) {
   const cF = flap(R, [[668, 716, 1], [640, 742], [668, 800], [716, 872, 1], [740, 800], [748, 742, 1]]), cN = flap(R, [[700, 612, 1], [752, 634], [800, 712], [828, 812, 1], [764, 778], [728, 812, 1], [716, 742], [694, 690]]);
   const sN = strap(R, R.P([[975, 176], [876, 200], [796, 282], [764, 410], [774, 560], [816, 720], [866, 846], [920, 966]]), 0.066), sF = strap(R, R.P([[742, 790], [792, 872], [866, 968]]), 0.055);
   const but = button(R, [772, 752]) + button(R, [828, 844]) + button(R, [888, 928]);
-  const body = legF + legN + torso + sF + but + cF + cN;
+  const body = legF + legN + torso + sF + but + cF + cN + sN;   // the near sleeve hangs over the brace
   const y = layers(R, near, far, { back: nk, front: body });
   const H = headAt(R, [560, 868], ...hr);
-  if (near && !near.top) y.front += sN; else y.front = y.front + sN;
+  
   let overTable = ""; if (near && near.at.wrist[1] > near.at.cuff[1] + 0.4 * R.k) { const c = WL.uid("t"); overTable = `<clipPath id="${c}"><rect x="-900" y="${f1(near.at.cuff[1] + 0.3 * R.k)}" width="2900" height="3000"/></clipPath><g clip-path="url(#${c})">${near.hand}</g>`; }
   return { ...y, overTable, at: outAt(R, H, near, far, { neck: T(N), chest: T([800, 820]), lap: T([950, 1500]), backTop: T([1140, 152]), floor: T([1000, F]) }) };
 }
