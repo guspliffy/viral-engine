@@ -11,11 +11,11 @@ const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u)), sm = (u) => { u 
 const dk = { lamps: [0, 0, 0], moon: 1, snowIn: 0.8, closet: 0, max: 0.5, room: true };
 const door = { open: 100, chain: "off" };
 const slit = (F, pitch) => ({ C: [717, 84, 109.4], yaw: 174.8, pitch, F, cx: 540, cy: 960, cut: ["closetSlit"] });
-const V35a = slit(3300, 5.5), V35b = slit(3700, 4.9);
+const V35a = slit(3300, 5.5), V35b = slit(3420, 5.2);
 
 // ================================================================ SHOT 35
 const SAM = K.sam("dark"), AS = actor(SAM, { dir: 1 });
-const PB0 = [-160, 158], PB1 = [-400, 162], PS0 = [-150, 122], PS1 = [-392, 134];
+const PB0 = [-160, 181], PB1 = [-545, 214], PS0 = [-150, 124], PS1 = [-530, 151];
 const STEPS = 7, STEPF = 14, SN = 10;                         // the boy: 7 steps of 14 f; Sam: his own shorter steps (10)
 const walkDur = (STEPS * STEPF) / 30;
 const TUNE = { T: (walkDur - 0.9 - 0.2) * 2 / SN, step: 0.34, bob: 0.012 };
@@ -42,11 +42,14 @@ function draw35(t, x) {
   const sState = (tt) => {
     const pose = { ...walk(tt - T0, { gait: "quiet", steps: SN, tune: sTune, view: 180 }, AS.P), cloth: { run: 0, kneel: 0, sit: 0 } };
     noZ(pose);
-    const back = clamp((tt - cue.look_back[0]) / (8 / 30)), e = sm(back);
-    pose.head = { ...(pose.head ?? {}), yaw: -100 * e, nod: 0 };
-    pose.expr = e > 0 ? { state: "calm", look: 0.9 * e } : "calm";
-    let s = { pose, Y: 180, x: 0 };
-    return reachTo(AS, s, "L", () => hhS(bd.pts.hand[bs.hand]), { t: tt, t0: T0 - 2, ramp: 0.3, step: false, lean: 0, pose: "hold", comfort: 1.2, reach: 0.99 });
+    const back = clamp((tt - cue.look_back[0] + 0.2) / 0.36), e = sm(back);      // shoulders and head turn back over his free side, away from the boy: both eyes on us
+    pose.head = { ...(pose.head ?? {}), yaw: -102 * e, nod: 0 };
+    pose.expr = e > 0 ? { state: "calm", look: 0 } : "calm";
+    let s = { pose, Y: 180 - 52 * e, x: 0 };
+    const r = reachTo(AS, s, "L", () => hhS(bd.pts.hand[bs.hand]), { t: tt, t0: T0 - 2, ramp: 0.3, step: false, lean: 0, pose: "hold", comfort: 1.2, reach: 0.99 });
+    // his elbow points away from his back (outward), so the arm hangs from the near shoulder straight to the boy's hand
+    const h = r.pose.hands.L, sL = torso(r.pose, AS.P).sL; r.pose.hands = { ...r.pose.hands, L: { ...h, elbow: [(h.at[0] + sL[0]) / 2 + 0.22, (h.at[1] + sL[1]) / 2 - 0.3, sL[2] + 0.45] } };
+    return r;
   };
   const sl = live(SAM, sState, { seed: 5, amount: 0.7 }), ss = sl(t);
   const sat = { x: qS.x + (ss.x ?? 0) * qS.k, y: qS.y, k: qS.k, yaw: ss.yaw ?? qS.yaw, on: "floor" };
