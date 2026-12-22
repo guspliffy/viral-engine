@@ -157,6 +157,13 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - props `../../legend-ug-props.mjs`: iron lantern with separate glow, candle, onion, knife, bread, bowls.
 - score `storyboards/series/legend/unquiet-grave/unquiet-grave-score.py`: plays any typed tune with recorded orchestra notes (VSCO 2 CE, CC0): fiddle, celli, tremolo strings, bass drum, gong; notes can be taken out of the tune.
 
+### Dullahan soft puppets (22 Dec 2026): close-up people with SIMPLE hands
+Drawn new the same way, hands as Jonny wants them (one shape, thumb, short round fingers). Every file has a USAGE header. Colours come from `legend-dul-look.mjs`.
+- heads `../cast/dul-heads.mjs`: girl 10-12 (red braid), boy 6, grandmother (white braid); hands + arms `../cast/dul-hands.mjs` (`hand`, `handAt` lands the grip on a point, `arm`, `candle`, `cup`): start new films from these hands.
+- bodies `../cast/dul-bodies.mjs`: `person(who, pose, st, head)` at fixed angles, pairs with contact solved: `earPair` (whisper), `pushPair` (into a chair), `underPair` (crouched), `clingPair`, `hugPair`.
+- creature `../cast/dullahan.mjs`: rider without a head, his head on its hair rope (swings, looks, talks, laid on a chest), very long arm; black horse `../cast/dullahan-horse.mjs` (stand, gather, gallop).
+- `../stillness.mjs`: rain, fire and a pendulum that stop dead in the air and start again. Proofs: cast/dullahan-proof.mjs, dul-heads-proof.mjs, dul-bodies-proof.mjs.
+
 ### Izanami soft puppets (22 Dec 2026): a hag, her crowd, a goddess and a husband, NOT stock slots
 Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three long lobes with claws). Every file has a USAGE header; working calls with everyone in one picture: `storyboards/series/legend/izanami/proof/check-states.mjs`.
 - hag `../cast/iz-hag.mjs`: `hag(pose, st)` (KISS, LOOM, SNIFF, GIVE, GAPE, GRAB, EAT, REACH, CROUCH, CRAWL, BOW, STAND), `hagHead` (jaw 0..1, white wet hair), `hagHand` (15 poses). Crowds (sleepers, eyes that open, a ring, a pour through a tunnel, a pile) `../cast/iz-hag-crowd.mjs`.
