@@ -6,7 +6,7 @@
 //                         behind: people BEHIND the table, front: people BEFORE the table, over: svg on top of everybody (before the set's front and light) }
 //                         behind / front = a string | [ { svg, dir: 1 | -1 (the lamp is on screen right | left of this person), amt (1), rim (.9), raw: true (no light pass), feet: [[x, y, w], ...] (contact shadows) }, ... ] | (R) => one of these.
 //                         TWO.jun, TWO.woman, TWO.linBehind = head centres + k (= RP.VIEWS.TWO.people). TWO.push(u) = the push of shot 12: { z, at } for u 0..1.
-//   SH.lin(pose, st, head) | SH.jun(pose, st, head) -> { svg, b, h }   one whole person (body of re-bodies + head of re-heads, in the right order). head.droll / dyaw are added to the pose's own. head.mid = svg between body and hands (a held thing).
+//   SH.lin(pose, st, head) | SH.jun(pose, st, head) -> { svg, b, h }   one whole person (body of re-bodies + head of re-heads, in the right order). head.droll / dyaw are added to the pose's own. head.mid = svg between body and hands (a held thing). head.hist = (t) => ({ lean, droll }) the same numbers at another time: the braid lags behind them.
 //   SH.lit(svg, { dir, amt, rim, sh, moon })  the light pass over a person.   SH.tk / ex / go / seg = eased tracks.
 //   e.g. 26:  SH.two({ t, ...SH.TWO.push(x.u), room: { dip }, behind: [{ svg: SH.lin("stand", {...}).svg, dir: 1 }], front: [{ svg: SH.jun("kneel", { head, k, u: 1, beg: 1, t }, { expr: "plead" }).svg, dir: 1 }, { svg: MEI.bride("stand", {...}).svg, dir: -1 }] })
 // Pure functions of t. No random, no clock. Never an absolute board time: x.s, x.d, x.u, x.word().
@@ -42,7 +42,7 @@ export function lit(svg, o = {}) {
 const shell = (s, body) => { const z = s.z ?? 1; return z === 1 && !s.dx && !s.dy ? body : `<g transform="${RP.push(z, s.at ?? [540, 960], s.dx ?? 0, s.dy ?? 0)}">${body}</g>`; };
 
 // ---------- one whole person
-function person(bf, hf, pose, st, ho = {}) { const b = bf(pose, st), at = b.at.headAt, { droll = 0, dyaw = 0, mid = "", ...o } = ho, h = hf({ t: st.t ?? 0, seed: st.seed ?? 1, light: st.light, ...at, ...o, yaw: (o.yaw ?? at.yaw) + dyaw, roll: (o.roll ?? at.roll) + droll }); return { b, h, svg: h.back + b.back + b.front + h.front + b.handsUnder + mid + b.hands }; }
+function person(bf, hf, pose, st, ho = {}) { const b = bf(pose, st), at = b.at.headAt, { droll = 0, dyaw = 0, mid = "", hist, ...o } = ho, now = hist?.(st.t), F = st.flip ? -1 : 1, roll0 = o.roll ?? at.roll, past = hist && ((q) => { const v = hist(q); return { x: at.x + ((v.lean ?? 0) - (now.lean ?? 0)) * 0.0384 * st.k * F, y: at.y, roll: roll0 + (v.droll ?? 0), yaw: (o.yaw ?? at.yaw) + dyaw }; }), h = hf({ ...(past ? { past } : {}), t: st.t ?? 0, seed: st.seed ?? 1, light: st.light, ...at, ...o, yaw: (o.yaw ?? at.yaw) + dyaw, roll: (o.roll ?? at.roll) + droll }); return { b, h, svg: h.back + b.back + b.front + h.front + b.handsUnder + mid + b.hands }; }
 export const jun = (pose, st, ho) => person(RB.junBody, junHead, pose, { seed: 1, ...st }, ho);
 export const lin = (pose, st, ho) => person(RB.linBody, linHead, pose, { seed: 2.3, ...st }, { braid: { side: "front" }, ...ho });
 
@@ -65,8 +65,9 @@ S[12] = (t, x) => {
   const s = x.s, [jx, jy, jk] = VT.jun, [wx, wy, wk] = VT.woman, w1 = x.word("L13", 1) - x.t0;
   const J = jun("kneel", { head: [jx, jy], k: jk, t, u: 1, lean: tk(s, [[0, 0], [0.4, 2], [x.d, 4]]), near: { pose: "offerRing", grip: mixV([jx + 262, jy + 10], [jx + 285, jy - 100 + 4 * slow(s, 0.4)], go(s, 0, 0.34)), ring: true, glint: clamp((s - 0.55) / 0.5) || clamp((s - 1.25) / 0.4) } }, { expr: ex(s, [[0, "honest"], [0.2, "love"]]), look: [0.5, -0.6], talk: x.talk("L13", t), blink: blinkAt(t, 1) });
   const g = go(s, 0.06, 0.5, 0.05), m = [wx - 0.14 * wk, wy + 0.36 * wk], W0 = [wx - 0.5 * wk, wy + 1.55 * wk], W1 = [m[0] + 0.24 * wk, m[1] + 0.36 * wk];
-  const L = lin("stand", { flip: true, head: [wx, wy], k: wk, t, lean: tk(s, [[0, 5], [0.45, -2], [x.d, 3]]), sh: 0.5 * g, near: { pose: "rest", to2: "flat", u: g, wrist: mixV(W0, W1, g), ang: lerp(-190, -112, g), side: -1, bend: 1, top: true, l: [lerp(0.8, 0.44, g), lerp(0.75, 0.64, g)], fore: lerp(0.9, 0.55, g) } },
-    { pitch: 15, droll: tk(s, [[0, 0], [0.5, -5], [x.d, -3]]), expr: "joy", look: s < 0.55 ? [-0.7, 0.6] : [-0.4, 0.8], tears: seg(s, w1, x.d + 0.6) * 0.5, blink: blinkAt(t, 2.3) });
+  const hist = (q) => ({ lean: tk(q - x.t0, [[0, 5], [0.45, -2], [x.d, 3]]), droll: tk(q - x.t0, [[0, 0], [0.5, -5], [x.d, -3]]) });
+  const L = lin("stand", { flip: true, head: [wx, wy], k: wk, t, lean: hist(t).lean, sh: 0.5 * g, near: { pose: "rest", to2: "flat", u: g, wrist: mixV(W0, W1, g), ang: lerp(-190, -112, g), side: -1, bend: 1, top: true, l: [lerp(0.8, 0.44, g), lerp(0.75, 0.64, g)], fore: lerp(0.9, 0.55, g) } },
+    { pitch: 15, hist, droll: hist(t).droll, expr: "joy", look: s < 0.55 ? [-0.7, 0.6] : [-0.4, 0.8], tears: seg(s, w1, x.d + 0.6) * 0.5, blink: s < 0.55 ? 0 : blinkAt(t, 2.3) });
   return two({ t, ...TWO.push(x.u), front: [{ svg: L.svg, dir: -1, feet: [[wx, wy + 5.86 * wk, 1.1 * wk]] }, { svg: J.svg, dir: 1, feet: [[jx + 60, 1838, 330]] }] });
 };
 
@@ -113,8 +114,9 @@ S[13] = (t, x) => {
     return shell({ z: lerp(1.36, 1.42, ease(q / 0.8)), at: [820, 1660] }, R.back + R.mid + sheetAt(R, p, 360, t, [x.f0 + 0.34, x.f0 + 0.68]) + R.shadowUnder(330, 1668, 420) + lit(J.svg, { dir: -1 }) + R.front + R.light);
   }
   const wh = x.word("L14", 1) - x.t0, th = x.word("L14", 5) - x.t0, k = 470, H = [650, 890], look = tk(s, [[0, [-0.6, 0.75]], [wh - 0.2, [-0.6, 0.75]], [wh + 0.02, [-0.8, -0.1]], [th - 0.1, [-0.8, -0.1]], [th + 0.1, [-0.6, 0.8]]]);
-  const g = [270, 1290 + 6 * slow(s, 0.4)], L = lin("bust", { flip: true, head: H, k, t, lean: tk(s, [[0, 3], [wh, 1], [x.d, -2]]), sh: 0.3, near: { pose: "clasp", wrist: [g[0] + 215, g[1] + 260], ang: 196, top: true } },
-    { yaw: -26, pitch: tk(s, [[0, 9], [wh, 2], [th, 5]]), droll: tk(s, [[0, -4], [wh, 0], [wh + 0.5, 4]]), expr: ex(s, [[0, "joy"], [wh + 0.1, "doubt", 0.55]]), look, tears: tk(s, [[0, 0.15], [1.4, 0.8]]), talk: x.talk("L14", t), blink: blinkAt(t, 2.3) });
+  const hist = (q) => ({ lean: tk(q - x.t0, [[0, 3], [wh, 1], [x.d, -2]]), droll: tk(q - x.t0, [[0, -4], [wh, 0], [wh + 0.5, 4]]) });
+  const g = [270, 1290 + 6 * slow(s, 0.4)], L = lin("bust", { flip: true, head: H, k, t, lean: hist(t).lean, sh: 0.3, near: { pose: "clasp", wrist: [g[0] + 215, g[1] + 260], ang: 196, top: true } },
+    { yaw: -26, pitch: tk(s, [[0, 9], [wh, 2], [th, 5]]), hist, droll: hist(t).droll, expr: ex(s, [[0, "joy"], [wh + 0.1, "doubt", 0.55]]), look, tears: tk(s, [[0, 0.15], [1.4, 0.8]]), talk: x.talk("L14", t), blink: blinkAt(t, 2.3) });
   const J = HN.limb({ from: [-200, g[1] + 560], pose: "offerRing", grip: g, ang: -40, k, who: "jun", bend: 1, side: 1, ring: true, glint: clamp((s - 0.25) / 0.6), owner: "jun.far", fore: 0.95 });
   return face({ t, z: lerp(1, 1.05, ease(x.u)), at: [540, 900], people: [{ svg: L.svg, dir: 1 }, { svg: J.arm + J.under + J.over, dir: 1 }], over: "" });
 };
@@ -135,7 +137,8 @@ S[14] = (t, x) => {
 };
 S[17] = (t, x) => {
   const s = x.s, w = x.word("L16", 1) - x.t0, p = seg(s, 0.15, 1), tn = seg(s, w - 0.1, w + 0.6);
-  const L = lin("bust", { head: [225, 800], k: 470, t, near: { hide: true }, far: { hide: true }, sh: 0.5 * seg(s, w, w + 0.3) }, { yaw: 34, pitch: 12, droll: tk(s, [[0, 6], [w, 4], [w + 0.4, -3]]), expr: ex(s, [[0, "puzzled"], [w - 0.05, "fright", 0.3]]), look: [0.75, 0.9], talk: x.talk("L16", t), blink: s < 1 ? blinkAt(t, 2.3) : 0 });
+  const hist = (q) => ({ droll: tk(q - x.t0, [[0, 6], [w, 4], [w + 0.4, -3]]) });
+  const L = lin("bust", { head: [225, 800], k: 470, t, near: { hide: true }, far: { hide: true }, sh: 0.5 * seg(s, w, w + 0.3) }, { yaw: 34, pitch: 12, hist, droll: hist(t).droll, expr: ex(s, [[0, "puzzled"], [w - 0.05, "fright", 0.3]]), look: [0.75, 0.9], talk: x.talk("L16", t), blink: s < 1 ? blinkAt(t, 2.3) : 0 });
   return lampside({ t, z: lerp(1.02, 1.08, ease(x.u)), at: [560, 1100], mirror: true, behind: lit(L.svg, { dir: 1 }), pic: RC.finger({ t, p, turn: tn, dy: 200 }) });
 };
 S[18] = (t, x) => {
@@ -156,7 +159,7 @@ S[20] = (t, x) => {
 };
 S[21] = (t, x) => {
   const s = x.s, u = clamp((s - 0.2) / 0.6), tear = clamp((s - 0.8) / 0.13), tf = Math.min(t, x.t0 + 0.95);
-  return lampside({ t, z: lerp(1, 1.12, ease(s / 1.0)), at: [540, 1180], mirror: true, pic: RC.pull({ t: tf, u, tear, dy: 190 }) });
+  return lampside({ t, z: lerp(1, 1.12, ease(s / 1.0)), at: [600, 1180], pic: RC.pull({ t: tf, u, tear, dx: 0, dy: 230 }) });
 };
 S[22] = (t, x) => {
   const s = x.s, too = x.word("L20", 4) - x.t0, b = clamp((s - 0.2) / (too - 0.25)), away = clamp((s - too - 0.02) / 0.35), sk = b > 0 && away < 1 ? 3 : 0;
@@ -164,13 +167,14 @@ S[22] = (t, x) => {
 };
 S[23] = (t, x) => {
   const s = x.s, w = x.word("L21", 2) - x.t0, tr = Math.round(s * 12), p = 0.5 + 0.012 * (hash(tr * 1.7) - 0.5);
+  const hist = (q) => ({ droll: tk(q - x.t0, [[0, 2], [w, -2], [x.d, -5]]) });
   const L = lin("bust", { head: [540, 920], k: 560, t, breath: 1.5, sh: 0.4 + 0.2 * slow(s, 1.2), paper: { arm: 1, body: 0.35 }, near: { pose: "stop", wrist: [660, 1690], ang: -84, side: 1, ring: true } },
-    { yaw: 10, expr: ex(s, [[0, "fright"], [0.25, "numb", 0.3]]), look: tk(s, [[0, [0.1, 0.5]], [w - 0.1, [0.1, 0.5]], [w + 0.1, [-0.1, 0]]]), droll: tk(s, [[0, 2], [w, -2], [x.d, -5]]), tears: tk(s, [[0, 0.35], [1.8, 1]]), talk: x.talk("L21", t), blink: blinkAt(t, 2.3), paper: p, from: "right" });
+    { yaw: 10, expr: ex(s, [[0, "fright"], [0.25, "numb", 0.3]]), look: tk(s, [[0, [0.1, 0.5]], [w - 0.1, [0.1, 0.5]], [w + 0.1, [-0.1, 0]]]), hist, droll: hist(t).droll, tears: tk(s, [[0, 0.35], [1.8, 1]]), talk: x.talk("L21", t), blink: blinkAt(t, 2.3), paper: p, from: "right" });
   return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "window" }, people: [{ svg: L.svg, dir: 1 }] });
 };
 S[24] = (t, x) => {
   const s = x.s, w = x.word("L22", 3) - x.t0, a = clamp((s - w) / 0.14), h = clamp((s - 0.12) / 0.2), h2 = clamp((s - 0.66) / 0.18), to = mixV(mixV([420, 1720], [350, 1520], h), [265, 1330], h2);
-  return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "door" }, people: [{ svg: MEI.bride("stand", { x: 660, y: 850, k: 410, t, yaw: -10, roll: lerp(0, -10, a), look: [-0.35, 0.05], stops: [x.t0 + 0.32, x.t0 + 0.84, x.t0 + w + 0.14], left: { pose: "offer", to } }).svg, dir: -1, sh: 34 }] });
+  return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "door" }, people: [{ svg: MEI.bride("stand", { x: 660, y: 850, k: 410, t, yaw: -10, roll: lerp(-3, 13, a), look: [-0.35, 0.05], stops: [x.t0 + 0.32, x.t0 + 0.84, x.t0 + w + 0.14], left: { pose: "offer", to } }).svg, dir: -1, sh: 34 }] });
 };
 
 export const HAS = Object.keys(S).map(Number);
