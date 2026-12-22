@@ -118,12 +118,22 @@ function shot12(t, x) {
   const A = anchor(v, [90, 112], [102, 82], 195);
   const s = sib("holdTight", J, S, t + OFF12, { yaw: 180, hold: 3, heads: heads12 });
   s.J.pose = { ...s.J.pose, pitch: (s.J.pose.pitch ?? 0) + 4 * ease(t, CUE_STEP[1] + 0.1, 0.5) };   // her shoulders sink a little after the second step
+  armRound(s);
+  // Sam holds on to her waist with BOTH arms (hands on her belt line, elbows low): no arm goes up behind her head
+  { const f = s.frames.J, fS = s.frames.S, w = f.scr(f.T.waist), c = ["L", "R"].map((q) => fS.sh(q)), hands = {};
+    for (const [i, q] of ["L", "R"].entries()) {
+      const tgt = [w[0] + (c[i][0] <= c[1 - i][0] ? 0.02 : 0.28) * f.sc, w[1] - 0.05 * f.sc], two = [1, -1].map((sd) => armTo(fS, q, tgt, sd, "june"));
+      hands[q] = two[0].elbow[1] <= two[1].elbow[1] ? two[0] : two[1];
+    }
+    s.S.pose = { ...s.S.pose, hands: { ...s.S.pose.hands, ...hands } }; }
   const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y, k: A.a.k };
   const pair = drawSib(june, sam, s, { ...at, cape: { t } });
   const P = atOf(s, at), pj = ptsOf(june, s.J.pose, P.J), ps = ptsOf(sam, s.S.pose, P.S);
   const heads = [[pj.head[0] - 0.6 * P.J.k, pj.head[1] - 0.7 * P.J.k, pj.head[0] + 0.6 * P.J.k, pj.head[1] + 0.7 * P.J.k], [ps.head[0] - 0.6 * P.S.k, ps.head[1] - 0.7 * P.S.k, ps.head[0] + 0.6 * P.S.k, ps.head[1] + 0.7 * P.S.k]];
-  const br = BP.breath(mouthOf(pj, P.J.k, -1), -90, P.J.k, t, { start: 0, owner: "june" }) + BP.breath(mouthOf(ps, P.S.k, 1), -90, P.S.k, t, { start: 23, owner: "sam" });
-  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win: { prints: { grow: lerp(1, 0.6, clamp((t - T12) / 1.4)), n: 4 } }, heads, inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
+  // June is seen from behind: her breath starts behind her head and shows beside it (drawn under the pair), never on her hair; Sam's leaves his face to the side away from her
+  const brJ = BP.breath([pj.head[0] - 0.1 * P.J.k, pj.head[1] + 0.1 * P.J.k], 190, P.J.k, t, { start: 0, owner: "june", strength: 0.6 });
+  const brS = BP.breath(mouthOf(ps, P.S.k, -0.3), -20, P.S.k, t, { start: 23, owner: "sam", strength: 0.55 });
+  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win: { prints: { grow: lerp(1, 0.6, clamp((t - T12) / 1.4)), n: 4 } }, heads, inside: [{ svg: pair, pre: brJ, foot: [at.x, at.y] }], breath: brS });
 }
 
 export const shots = [{ shot: 10, draw: shot10 }, { shot: 11, draw: shot11 }, { shot: 12, draw: shot12 }];
