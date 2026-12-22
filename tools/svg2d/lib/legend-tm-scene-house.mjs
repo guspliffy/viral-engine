@@ -224,7 +224,7 @@ STATE["18A"] = (t, x) => {
 };
 // ================================================================ 11B: his bare foot, a strand on the floor
 FR.foot = (s) => {
-  const { t } = s, R = roomWith("HEARTH", { pot: null, board: null, box: null, pit: { x0: 128, x1: 190, y0: 250, y1: 306 } }, t, { over: TP.push("HEARTH", 1.35, [245, 1230]), fire: 1 }), H = man("hearth", { x: 334, y: 1602, k: 322, t, toe: s.toe, ...rimHim(1), ...s.him }), w = W.wife("hearth", { x: 1306, y: 1612, k: 296, t, hair: "tied", ...s.her }), b = TX.bowl({ x: H.at.far[0], y: H.at.far[1] + 5, k: 13.6, tilt: 0.24 }), cs = TX.chopsticks({ x: H.at.near[0], y: H.at.near[1], k: 13.2, ang: -14, open: 0.25, grain: true });
+  const { t } = s, R = roomWith("HEARTH", { pot: null, board: null, box: null, pit: { x0: 128, x1: 190, y0: 250, y1: 306 } }, t, { over: TP.push("HEARTH", 1.35, [245, 1230]), fire: 1 }), H = man("hearth", { x: 334, y: 1602, k: 322, t, toe: s.toe, ...rimHim(1), ...s.him }), w = W.wife("hearth", { x: 1280, y: 1612, k: 296, t, hair: "tied", ...s.her }), b = TX.bowl({ x: H.at.far[0], y: H.at.far[1] + 5, k: 13.6, tilt: 0.24 }), cs = TX.chopsticks({ x: H.at.near[0], y: H.at.near[1], k: 13.2, ang: -14, open: 0.25, grain: true });
   let p = R.back + R.mid + contact(1200, 1616, 320, 30, 0.45, 5) + contact(340, 1610, 290, 30, 0.5, 4) + H.back + H.front + b.svg + H.hands + cs.svg + s.strandSh + st(s.strand, s.ts, 250, { w: 0.44, tip: 0.11, seed: 8, amp: 0.5 }) + all(w) + R.front + R.light;
   return cam(p, s.z, s.at);
 };
