@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import * as SK from "../../legend-sk-look.mjs";
 import * as SP from "../../legend-sk-plan.mjs";
 import * as MO from "./sk-mom.mjs";
+import * as DA from "./sk-dad.mjs";
 const { momHead } = MO;
 const REF = "/home/user/viral-engine/storyboards/series/legend/selkie/design/ref/", OUT = "/mnt/project-files/videos/folklore-legend/selkie/sheets/";
 const key = (n) => "data:image/jpeg;base64," + readFileSync(`${REF}${n}.jpg`).toString("base64"), txt = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="Georgia" font-size="${z}" fill="#fff">${s}</text>`;
@@ -14,7 +15,26 @@ const mh = (o, bg) => (w, h) => { const H = momHead({ x: w / 2, y: h * .44, k: h
 export const mom = (pose, st, h = {}) => { const b = MO.momBody(pose, st), q = { t: st.t ?? 1.3, seed: 2, dry: st.dry, wet: st.wet, lt: st.lt, ...b.at.headAt, neckBase: b.at.neck, ...h }; if (pose === "shadow") return b.front; const HD = momHead(q); return HD.back + b.back + b.front + HD.front + b.hands; };
 const view = (f, crop = [0, 0, 1080, 1920]) => (w, h) => `<svg width="${w}" height="${h}" viewBox="${crop.join(" ")}" preserveAspectRatio="xMidYMid slice">${f()}</svg>`, dot = (p, c = "#7fd") => `<circle cx="${p[0]}" cy="${p[1]}" r="26" fill="none" stroke="${c}" stroke-width="5"/>`, box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, kid = (x, y, k) => `<ellipse cx="${x}" cy="${y}" rx="${k * .44}" ry="${k * .5}" fill="#c08a5c"/>`;
 const V = (n) => { const m = SP.VIEWS[n].heads.mom; return { x: m.x, y: m.y, k: m.k, t: 1.3 }; };
+export const dad = (pose, st, h = {}) => { const b = DA.dadBody(pose, st); if (pose === "bigHands") return b.hands; const HD = DA.dadHead({ t: st.t ?? 1.3, seed: 4, lt: st.lt, ...b.at.headAt, neckBase: b.at.neck, ...h }); return HD.back + b.back + b.front + HD.front + b.hands; };
+const VD = (n) => { const m = SP.VIEWS[n].heads.dad; return { x: m.x, y: m.y, k: m.k, t: 1.3 }; }, dh = (o) => (w, h) => { const H1 = DA.dadHead({ x: w / 2, y: h * .52, k: h * .74, t: 1.3, seed: 4, ...o }); return H1.back + H1.front; };
+const S01 = (a, b, v) => { const u = Math.min(1, Math.max(0, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
+// the moves the gates judge: t in seconds -> svg
+export const MOVES = {
+  taste: { d: 2.9, crop: [150, 700, 930, 827], f: (t) => { const g = (q) => MO.momBody("behindBed", { ...V("BED"), t: q, lift: S01(0, .4, q) - S01(1.1, 1.7, q), bend: S01(2, 2.9, q) }), past = (q) => { const L = globalThis.__ARMLOG, A = globalThis.__HANDLOG; globalThis.__ARMLOG = globalThis.__HANDLOG = null; const o = g(q).at.headAt; globalThis.__ARMLOG = L; globalThis.__HANDLOG = A; return o; }, b = g(t), ex = t < .9 ? { from: "loving", to: "taste", u: S01(0, .4, t) } : t < 1.6 ? { from: "taste", to: "searching", u: S01(.9, 1.1, t) } : t < 2.1 ? { from: "searching", to: "smile", u: S01(1.6, 1.9, t) } : { from: "smile", to: "kiss", u: S01(2.1, 2.7, t) }, h = momHead({ ...b.at.headAt, neckBase: b.at.neck, t, expr: ex, pitch: -12 * (S01(1, 1.4, t) - S01(1.7, 2, t)), past }); return h.back + b.back + kid(317, 1225, 300) + b.front + h.front + box(0, 1400, 1080, 520, "#7a3444") + b.hands; } },
+  gape: { d: 1.17, bg: "hearth", crop: [350, 560, 730, 649], f: (t) => mom("side", { ...V("ANSWER"), dry: .55, t }, { expr: "cry", gape: S01(.1, .6, t), wet: 1, t }) },
+  run: { d: 1.6, crop: [150, 800, 900, 800], f: (t) => box(430, 1470, 260, 26, "#8e5230") + box(0, 1562, 1080, 300, "#2f2b48") + dad("run", { ...VD("ROOM"), u: t / 1.6, t }, { expr: { from: "shout", to: "fall", u: S01(.8, .95, t) } }) },
+  hammer: { d: .76, bg: "blue", crop: [400, 480, 680, 604], f: (t) => dad("hammer", { ...VD("NAIL"), blow: DA.dadBlow((t / .38) % 1), t }) },
+};
 const SHEETS = {
+  dad() {
+    const hole = (o) => (w, h) => `<rect width="${w}" height="${h}" fill="#4d5570"/><clipPath id="ho${o.i}"><path d="M20 ${h * .5}Q${w * .2} 20 ${w * .55} 24Q${w - 14} 40 ${w - 20} ${h * .55}Q${w * .8} ${h - 14} ${w * .45} ${h - 18}Q30 ${h - 30} 20 ${h * .5}Z"/></clipPath><g clip-path="url(#ho${o.i})"><rect width="${w}" height="${h}" fill="#07060f"/>${DA.dadEye({ x: w / 2, y: h * .58, k: 900, ...o })}</g>`;
+    return sheet(8, 200, 178, [["key I1", img("key-I1"), "lamp", 2, 2], ["eye", hole({ i: 1 }), "lamp", 2, 1], ["look left", hole({ i: 2, look: [-1, 0] }), "lamp", 2, 1], ["narrow 1", hole({ i: 3, narrow: 1 }), "lamp", 2, 1],
+      ...[0, -20, -38, -55, -85, 150].map((q) => ["careful " + q, dh({ yaw: q })]),
+      ...Object.keys(DA.DAD_EXPR).slice(1).map((e, i) => [e, dh({ expr: e, yaw: [-30, -8, -38, -38, -38, -30, -50, 95, 60, 60][i] })]), ["180", dh({ yaw: 180 })], ["dark 1", dh({ yaw: -8, expr: "no", dark: 1 })], ["talk .5", dh({ yaw: -38, expr: "kind", talk: .5 })], ["talk 1", dh({ yaw: -38, expr: "afraid", talk: 1 })], ["blue, rim", dh({ yaw: 30, expr: "haunted", rim: { side: 1, col: "#b4ccff", a: 1 } }), "blue"], ["roll -52", dh({ yaw: 60, roll: -52, expr: "asleep", k: 110 })],
+      ...[["reach", () => dad("reach", VD("BED"))], ["bigHands", () => `<ellipse cx="640" cy="330" rx="240" ry="260" fill="#6c7a90"/>` + dad("bigHands", { x: 640, y: 300, k: 460 })], ["dark", () => dad("dark", VD("DADDARK"), { expr: "no", dark: 1 })], ["bend", () => kid(300, 1210, 340) + dad("bend", VD("DADBED"), { expr: "kind" })], ["hammer 0", () => dad("hammer", { ...VD("NAIL"), blow: 0 }), "blue"], ["hammer 1", () => dad("hammer", { ...VD("NAIL"), blow: 1 }), "blue"], ["looks back", () => dad("hammer", { ...VD("NAIL"), blow: .1, look: 1 }, { expr: "haunted" }), "blue"], ["sleep", () => dad("sleep", VD("GLIDE"), { expr: "asleep" }), "blue"]].map(([l, f, b]) => [l, view(f), b ?? "lamp", 1, 2])]);
+  },
+  "parents-motion"() { const N = 14, L = []; for (const [n, m] of Object.entries(MOVES)) for (let i = 0; i < N; i++) { const t = i / (N - 1) * m.d; L.push([i ? "" : `${n} ${m.d} s`, view(() => m.f(t), m.crop), m.bg ?? "lamp"]); } return sheet(N, 180, 160, L); },
+  "mom-big"() { return sheet(3, 400, 560, [["MOM", view(() => mom("kneelBed", V("MOM"), { expr: "asking", talk: .3 }), [60, 480, 960, 1344])], ["tub face", view(() => mom("tubTop", { ...V("TUB"), dry: .6 }, { expr: "under", hair: "float" }), [140, 600, 800, 1120]), "water"], ["answer", view(() => mom("side", { ...V("ANSWER"), dry: .55 }, { expr: "cry", gape: 1, wet: 1 }), [300, 560, 780, 1092]), "hearth"]]); },
   "mom-bodies"() {
     const q = () => box(0, 1400, 1080, 520, "#7a3444"), Bed = SP.VIEWS.BED.heads;
     return sheet(5, 240, 427, [
