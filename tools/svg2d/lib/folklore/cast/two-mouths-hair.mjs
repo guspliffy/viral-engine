@@ -14,7 +14,7 @@
 //   along(path)                                                    your own points, unchanged
 // wrap({ root, box: { x, y, w, h, rot }, k, t, u 0..1, turns 1.5, w, pitch px, via }) -> { back, front, tip }   winds round the thing: draw back, the thing, front. h = the thickness it goes round, w = the length, rot = the axis (0 lying fish, -90 post).
 // pour({ path: pts, k, t, u 0..1, n 8, thick 4, spread hh }) -> svg    a flood of hair along a path (door, slope)      fan({ root, k, t, u 0..1, n 9, r hh }) -> svg   all the hair rises behind her (shot 18B)
-// lash({ at: [x, y], dir: 1 | -1 ... }) does not exist on purpose: never a whip, never a snake head, never more than 4 working strands in one picture.
+// Rule: never a whip, never a snake head, never more than 4 working strands in one picture.
 // Kit (used by the mouth and the body): path(pts, closed) smooth curve, [x, y, 1] = corner; sample; even; brush(pts, widths, colour) = tapered stroke.
 // Weight: one strand 3-5 KB.
 // ===================================================================
@@ -71,12 +71,12 @@ function geom(c, width) {   // centre points + width(u) -> at(u, v) with v -1..1
 }
 // facets: long leaf-shaped lights that cross from one edge to the other (the twist of the sheet)
 function facets(G, len, W, o, a = 0, b = 1) {
-  const step = o.step ?? 1.9 * W, L = o.long ?? 4.3 * W, n = Math.ceil(len / step) + 1, dir = o.dir ?? (hash(o.seed ?? 1, 7) > .5 ? 1 : -1); let s = "";
+  const step = o.step ?? 2.5 * W, L = o.long ?? 4.9 * W, n = Math.ceil(len / step) + 1, dir = o.dir ?? (hash(o.seed ?? 1, 7) > .5 ? 1 : -1); let s = "";
   for (let j = -1; j < n; j++) {
     const s0 = (j * step + (hash(o.seed ?? 1, j + 3) - .5) * .5 * step) / len + (o.shift ?? 0), s1 = s0 + L * (.85 + .3 * hash(o.seed ?? 1, j + 11)) / len, lo = Math.max(a, s0, o.from ?? 0), hi = Math.min(b, s1);
     if (hi - lo < .04) continue;
     const A = [], B = [], K = Math.max(4, Math.min(8, Math.round((hi - lo) * len / W * 1.6)));
-    for (let i = 0; i <= K; i++) { const u = lerp(lo, hi, i / K), q = (u - s0) / (s1 - s0), v = dir * lerp(-.98, .98, .5 * q + .5 * ease(q)), h = .33 * Math.pow(Math.sin(Math.PI * clamp(q, .001, .999)), .75) * (o.fat ?? 1); A.push(G.at(u, clamp(v - h, -.84, .84))); B.push(G.at(u, clamp(v + h, -.84, .84))); }
+    for (let i = 0; i <= K; i++) { const u = lerp(lo, hi, i / K), q = (u - s0) / (s1 - s0), v = dir * lerp(-.98, .98, .5 * q + .5 * ease(q)), h = .43 * Math.pow(Math.sin(Math.PI * clamp(q, .001, .999)), .75) * (o.fat ?? 1); A.push(G.at(u, clamp(v - h, -.84, .84))); B.push(G.at(u, clamp(v + h, -.84, .84))); }
     s += fill(A.concat(B.reverse()), o.col ?? M.sheen);
   }
   return s;
@@ -118,7 +118,7 @@ function burning(c, t, o, k, W, width, b, len) {
   const heat = b < .92 ? 1 : 1 - (b - .92) / .08, rag = (q, d, z) => [e[0] - uy * q * wE * .56 + ux * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k + .025 * k * Math.sin(t * 17 + q * 5 + z)), e[1] + ux * q * wE * .56 + uy * (d + (hash(sd + z, Math.round(q * 9)) - .5) * .09 * k)];
   const Q = [-1.08, -.6, -.2, .25, .62, 1.08], band = (d0, d1, z) => [...Q.map((q) => rag(q, d1, z)), ...Q.slice().reverse().map((q) => rag(q * .96, d0, z + 4))];
   s += TM.lightBlobs ? `<circle cx="${r1(e[0])}" cy="${r1(e[1])}" r="${r1(.42 * k)}" fill="${E.halo}" opacity="${r1(.18 * heat * 10) / 10}"/>` : "";
-  s += fill(band(-.2 * k, .05 * k, 1), E.ink) + (heat > 0 ? fill(band(-.13 * k, .075 * k, 2), E.halo, heat) + fill(band(-.07 * k, .06 * k, 3), E.burn, heat) + fill(band(-.02 * k, .045 * k, 5), E.flameCore, .9 * heat) : "");
+  s += fill(band(-.17 * k, .03 * k, 1), E.ink) + (heat > 0 ? fill(band(-.1 * k, .06 * k, 2), E.halo, heat) + fill(band(-.045 * k, .055 * k, 3), E.burn, heat) + fill(band(-.005 * k, .035 * k, 5), E.flameCore, .9 * heat) : "");
   // smoke
   for (let i = 0; i < 2; i++) { const q = (t * .55 + i * .5) % 1, x = e[0] + (i - .5) * .12 * k, y = e[1] - .1 * k - q * .9 * k; s += brush([[x, y + .4 * k], [x + .09 * k * Math.sin(t * 2 + i), y + .2 * k], [x - .08 * k * Math.sin(t * 2 + i + 1), y], [x + .06 * k, y - .22 * k]], [.02 * k, .1 * k, .08 * k, .01 * k], M.smoke, r1(.45 * Math.sin(Math.PI * q) * Math.min(1, b * 5) * 100) / 100); }
   return s;
@@ -136,9 +136,9 @@ export function search({ root: r, to, k, t = 0, lift = 1, pat = 0, arch = .5 }) 
 export function hold({ root: r, at, k, via, side = 1 }) { const n = sideOf(r, at, side, .45 * k), v = via ?? [mid(r, at, .5)[0] + n[0], mid(r, at, .5)[1] + n[1]]; return held([r, mid(r, v, .55), v, [lerp(v[0], at[0], .7) + n[0] * .1, lerp(v[1], at[1], .7) + n[1] * .1], at]); }
 export function press({ root: r, at, k, u = 1, from = -90 }) { const a = from * D2R, d = lerp(.55, .0, ease(u)) * k, f = [Math.cos(a), Math.sin(a)], g = [-f[1], f[0]], e = [at[0] + f[0] * d, at[1] + f[1] * d], b = .22 * k * ease(u); const m = [e[0] + f[0] * .85 * k + g[0] * .1 * k, e[1] + f[1] * .85 * k + g[1] * .1 * k], q = mid(r, m, .5), n = sideOf(r, m, 1, .3 * k); return held([r, [q[0] + n[0], q[1] + n[1]], m, [e[0] + f[0] * .34 * k - g[0] * b, e[1] + f[1] * .34 * k - g[1] * b], [e[0] + f[0] * .08 * k - g[0] * b * .7, e[1] + f[1] * .08 * k - g[1] * b * .7], [e[0] + g[0] * b * .5, e[1] + g[1] * b * .5]]); }
 export function slide({ root: r, at, k, side = 1 }) { const s = side, m = mid(r, at, .5), n = sideOf(r, at, 1, .25 * k); return held([r, [m[0] + n[0], m[1] + n[1] - .1 * k], [at[0] - s * .5 * k, at[1] - .22 * k], [at[0] - s * .06 * k, at[1] - .2 * k], [at[0] + s * .1 * k, at[1] - .02 * k], [at[0] + s * .0 * k, at[1] + .16 * k]]); }
-export function scoop({ root: r, at, k, u = 0 }) { const s = Math.sign(at[0] - r[0]) || 1, d = Math.sin(Math.PI * clamp(u * 1.15)), out = ss(.55, 1, u), tip = [at[0] + s * lerp(-.1, .12, u) * k, at[1] + lerp(-.55, .2, d) * k - out * .55 * k], top = Math.min(r[1], at[1]) - (.75 + .2 * out) * k; return [r, [lerp(r[0], at[0], .3), lerp(r[1], top, .75)], [lerp(r[0], at[0], .68), top], [at[0] - s * .04 * k, lerp(top, tip[1], .55)], [tip[0] - s * .02 * k, tip[1] - .06 * k], [tip[0] + s * (.05 + .3 * out) * k, tip[1] - out * .12 * k]]; }
+export function scoop({ root: r, at, k, u = 0 }) { const s = Math.sign(at[0] - r[0]) || 1, d = Math.sin(Math.PI * clamp(u * 1.15)), out = ss(.55, 1, u), tip = [at[0] + s * lerp(-.1, .1, u) * k, at[1] + lerp(-.5, .2, d) * k - out * .25 * k], top = Math.min(r[1], at[1]) - (.75 + .2 * out) * k; return [r, [lerp(r[0], at[0], .3), lerp(r[1], top, .75)], [lerp(r[0], at[0], .68), top], [at[0] - s * .04 * k, lerp(top, tip[1], .55)], [tip[0] - s * .02 * k, tip[1] - .06 * k + out * .1 * k], [tip[0] + s * (.03 + .27 * out) * k, tip[1] + out * .12 * k], [tip[0] + s * (.05 + .5 * out) * k, tip[1] - out * .12 * k]]; }
 export function wrap({ root, box, k, t = 0, u = 1, turns = 1.5, w = .3, pitch, via, tip = .1, seed = 3, amp = .4, start = 0, ...o }) {
-  const a = (box.rot ?? 0) * D2R, A = [Math.cos(a), Math.sin(a)], P = [-A[1], A[0]], wp = w * k, pt = pitch ?? wp * 1.05, ry = box.h / 2 + .1 * wp, rx = .32 * wp + .1 * box.h, coil = [], n = Math.ceil(turns * 14);
+  const a = (box.rot ?? 0) * D2R, A = [Math.cos(a), Math.sin(a)], P = [-A[1], A[0]], wp = w * k, pt = pitch ?? wp * 1.05, ry = box.h / 2 + .1 * wp, rx = pitch ? Math.min(.32 * wp, .4 * pitch / TAU) : .32 * wp + .1 * box.h, coil = [], n = Math.ceil(turns * 14);
   for (let i = 0; i <= n; i++) { const f = start * D2R + TAU * turns * i / n, ax = pt * turns * (i / n - .5) + rx * Math.sin(f), py = -ry * Math.cos(f); coil.push([box.x + A[0] * ax + P[0] * py, box.y + A[1] * ax + P[1] * py, Math.sin(f)]); }
   const s = coil[0], v = via ?? [lerp(root[0], s[0], .55) - A[0] * .5 * k, lerp(root[1], s[1], .55) - A[1] * .5 * k], pre = [s[0] - A[0] * rx * 1.5 - P[0] * .16 * ry, s[1] - A[1] * rx * 1.5 - P[1] * .16 * ry], ap = sample([root, v, pre, s.slice(0, 2)], 8).slice(0, -1).map((p) => [...p, 1]);
   const tail = 1, all = [...ap, ...coil], len = (q) => even(q, 2).len, la = len(ap), lt = len(all), show = clamp(lerp(.9 * la / lt, 1, ease(u)) * tail), N = Math.max(24, Math.min(64, Math.round(lt / (.1 * k))));
