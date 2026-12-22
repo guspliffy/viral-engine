@@ -11,7 +11,7 @@
 //     HANDIN      dress 0 | 1 (default 1): a stretch of her white dress under the hand (0 = you draw it). run 0..1000: px the earth goes by (3A flows on into 3B)
 //     CUT         closed 0 | 1 (1 = 15A: turf shut, hollow wholly below). at.hollow = { x, y, w, h }; at.stone is smaller than the plan's box (it hid the church). Rose's body + head and Tom between back and front (front = one low row of grass on the turf line, under 34 px near the faces)
 //     KISS        night 1 | 2 | 3: 1 turf and grass under her chin (shot 6), 2 grass low at the bottom (9A), 3 only sky, moon, twigs (9B)
-//     SINK        sink 0..1: the grass closes over the face from chin to brow, a ring of bent blades runs outward. Rose's head: `<g clip-path="${Y.sink.clip}">head</g>` between back and mid (hair too); mid = the grass that grows shut; then the three lobes + his hand; front = the tuft before the fingers.  at.open = 0..1 what is still open
+//     SINK        sink 0..1: the grass closes over the face from chin to brow, a ring of bent blades runs outward. Rose's head: `<g clip-path="${Y.sink.clip}">head</g>` between back and mid (hair too); mid = the grass that grows shut; then the three lobes + his hand; front = the tuft before the fingers. fingers { x, y } moves the hole they stand in.  at.open = 0..1 what is still open
 //     TOMFACE, ONIONEYES   nothing; person between back and front (front = "")
 //     UNDER       jump 0..1 (crumbs jump off when the eyes snap open: 0 -> 1 in ~0.4 s). Head between back and front; front = pressed earth all round + two thin roots over brow and jaw (never over eyes or mouth)
 //     COAT, NELL, SLEEVE, BEAMS   people between back and front. NELL + BEAMS + SLEEVE: lantern { x, y, level 0..1 } (default the plan's, level 1): warm pool on grass and stones; level follows your lantern
@@ -307,7 +307,7 @@ function sinkView(C, st) {
   let m = `<clipPath id="${id}"><path d="${cd}"/></clipPath>`;   // the grass that grows shut: rows below the water line rise as it passes them
   m += clods(torn(O, 23, 0.95).filter((p) => p[1] > 980).map(shp).map(([x, y, r]) => [x, y + 6, r * (1 - e)]).filter((p) => p[2] > 3), 15);
   m += lawn(664, 1330, 58, (x, y) => (inHole(x, y, 30) ? ss(-10, 130, y - yBot + 190 * Math.pow(e, 6) + 40 * J(x) - Math.max(0, 80 - Math.abs(x - hx) * 0.24) * (1 - e)) : 0), 61);
-  const F1 = v.fingers; let f = lawn(1400, 1990, 84, (x, y) => (y < 1500 && Math.abs(x - F1.x) < 180 ? 0 : 1), 87) ; m += F(blob(F1.x, F1.y + 78, 178, 46, 5, 0.1), M.soilD) + clods([[F1.x - 160, F1.y + 70, 22], [F1.x + 150, F1.y + 66, 24]], 5);
+  const F1 = st.fingers ?? v.fingers; let f = lawn(1400, 1990, 84, (x, y) => (y < F1.y + 210 && Math.abs(x - F1.x) < 180 ? 0 : 1), 87) ; m += F(blob(F1.x, F1.y + 78, 178, 46, 5, 0.1), M.soilD) + clods([[F1.x - 160, F1.y + 70, 22], [F1.x + 150, F1.y + 66, 24]], 5);
   f = clods([[F1.x - 120, F1.y + 108, 26], [F1.x - 64, F1.y + 122, 22], [F1.x + 4, F1.y + 124, 28], [F1.x + 70, F1.y + 116, 22], [F1.x + 122, F1.y + 100, 26]], 11) + row(F1.x - 190, F1.x + 190, F1.y + 165, 74, 24, 5, cs, t, { w: 20 }) + f + daisy(180, 1560, 1.4, t) + daisy(860, 1480, 1.3, t) + daisy(930, 1700, 1.5, t) + daisy(420, 1780, 1.4, t);
   return { back: b + daisy(140, 420, 1.2, t) + daisy(930, 330, 1.2, t) + daisy(1040, 1010, 1.2, t) + daisy(110, 1010, 1.2, t), mid: m, front: f, over: "", at: { open: 1 - e, waterline: yBot }, sink: { clip: `url(#${id})`, id } };
 }
