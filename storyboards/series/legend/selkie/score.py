@@ -329,9 +329,9 @@ def bed(what, n, a, b, d, k=None, bus="dry", lp=None, hp=60, fi=.3, fo=.3, env=N
 def sounds():
     D = C["drips"]; S = t0
     # ---- THE DRIP = the clock. Three real drops, dry and close; the last one (16), the first one of the nine nights (23) and the one beside Dad's ear (26) are the loudest
-    big = {D[2]: -16, D[5]: -15, D[6]: -15, D[-1]: -12.5}; last = max(d for d in D if d < C["stand"]); big[last] = -14; back = min(d for d in D if d > last); big[back] = -15
+    big = {D[2]: -16, D[5]: -15, D[6]: -15, D[-1]: -12.5}; last = max(d for d in D if d < C["stand"]); big[last] = -14; back = min(d for d in D if d > last); big[back] = -15; soft = {D[0]: -14, D[1]: -17, D[8]: -16, D[9]: -18, D[10]: -16, D[-2]: -15}      # the ones that have music under them
     kind = ["drop-a", "drop-c", "drop-b"]
-    for i, d in enumerate(D): v = big.get(d, -20); fx("drip", kind[i % 3] if d not in big else "drop-a", d, v, "drip", hit=True, sp=(.92, 1, 1.05, .97)[i % 4] if d not in big else .88, pan=(.1, -.1, 0)[i % 3]); fx("drip, its body", "drop-d", d, v - 6, "drip", hit=True, sp=.8, lp=1400)
+    for i, d in enumerate(D): v = big.get(d, soft.get(d, -20)); fx("drip", kind[i % 3] if d not in big else "drop-a", d, v, "drip", hit=True, sp=(.92, 1, 1.05, .97)[i % 4] if d not in big else .88, pan=(.1, -.1, 0)[i % 3]); fx("drip, its body", "drop-d", d, v - 6, "drip", hit=True, sp=.8, lp=1400)
     # ---- 1-3 the hide comes out of the roof
     fx("wet hide slides out of the gap", "hide-peel-2", 0., -17, len_=.95, sp=.8, skip=.12, fi=.004, pan=.1); fx("the hide, thick", "tk-wet-slide", 0., -20, k=2, skip=1.2, len_=.85, sp=.7, lp=3500, fi=.004); fx("the hide stops, heavy", "hide-slap-1", .74, -18, hit=True, sp=.7); fx("wet leather creaks", "leather-1", .82, -23, sp=.75, pan=.15); fx("the thatch gives", "straw-2", .02, -30, len_=.8, pan=.2)
     fx("the face sways: leather", "leather-2", S(2) + .12, -27, sp=.7); fx("a wet slide behind the hole", "hide-peel-3", S(2) + .5, -29, len_=.7, sp=.85, lp=4000)
