@@ -14,5 +14,5 @@
 ## OPEN
 - Build order: picked, T2 runs. New voice ref js-walker into engine/voice/targets + refs.json (trial): T2.
 - Codex week 95 % on 22 Dec, resets 26 Dec 23:42 Berlin: no more pictures before; the cover comes in T2.
-## State of the build (T2): DELIVERED 22 Dec ~22:10 Berlin
-- final/jiangshi-1.08x.mp4, cover/jiangshi-cover-9x16.jpg, POST-PACK.md, DELIVERY.md. Clip PR waits "merge it", next-fix PR #550 waits "add them".
+## State of the build (T2): DELIVERED 22 Dec ~22:10 Berlin; VERSION 2 with the usual narrator ~23:50 Berlin
+- final/jiangshi-v2-1.08x.mp4, cover/jiangshi-cover-9x16.jpg, POST-PACK.md, DELIVERY.md. Clip PR waits "merge it", next-fix PR #550 waits "add them".
