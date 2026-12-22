@@ -79,6 +79,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   gradients, perfect symmetry or generic glow.
 - Colour by the beat: one MOODS table (relief / calm / threat values), `mood(threat)` along the tension curve,
   `grade()` and vignette over the whole picture. Warm relief drains to cold threat.
+  The room and the light turn cold, people and monster keep their own colours: `node tools/svg2d/moodcheck.mjs <look>` before the designers start.
 - Painted light: warm windows and lamp pools with a soft falloff (`dressSet` melts the hard-edged `lightBlobs` discs of older sets), a big moon with
   halo. Night: mean luminance 22 %+ (25-40 % in the first 8 s), near-black at most 30 %; a dark threat on a pale
   patch with a 3-4 px rim; light follows its cause.
@@ -138,6 +139,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
   timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
+  Line breaks: `capGroups(text)` from `lib/captions.mjs`, never a copied splitter (it cut one word before a sentence end).
 
 ## 7. How it is built
 

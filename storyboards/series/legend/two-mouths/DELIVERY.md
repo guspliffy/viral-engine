@@ -47,4 +47,4 @@ Render: farm run 51040006050 (27 min, because four films shared the machines).
 ## Improvement loop
 - On test in this film: one tune in five states tells the story. Verdict waits for TikTok: compare 3 s and 10 s with the other four of this set. A hint, not proof.
 - On test, designers compose the shots (#526): holds. Design + shots + fix ~$48 against ~$103 with separate slice builders (Black-Eyed Children).
-- Next fix: the shared mouth driver (one opening per syllable), pull request #543, waits for "add them".
+- Next fix: the shared mouth driver (one opening per syllable), pull request #543, merged 22 Dec.

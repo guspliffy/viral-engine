@@ -1,0 +1,9 @@
+intended * ARM_RATIO rose.R  the plan counts forearm + hand as one length (1.35 hh x stage), her hand is too long on purpose
+intended * ARM_RATIO rose.L  the plan counts forearm + hand as one length (1.35 hh x stage), her hand is too long on purpose
+intended R9A ARM_POP rose.R  her hand comes up late and fast between the mouths (spec shot 9A)
+intended R9A HAND_POP rose.R  her hand comes up late and fast between the mouths (spec shot 9A)
+intended R9B ARM_POP rose.R  the hand comes up from below the frame in 1.2 s
+intended R9B HAND_POP rose.R  the hand comes up from below the frame in 1.2 s
+intended R6 HAND_EDGE rose.R  first frames of the hand rising from the bottom edge of the frame
+intended R9A HAND_EDGE rose.R  first frames of the hand rising from the bottom edge of the frame
+intended R18B FOOT_UP rose.R  she sinks over the standing leg, knee deep in front
