@@ -15,6 +15,7 @@ WHERE: <set/room id>; <character id> at <x, y, scale>, facing <left/right/3-4/ba
 LOOKS: <who looks at what and WHY, with the time: "Ana looks to the door 2.1 s, because the knock"> 
 ACTING: <pose or verb per character with beat times: "2.0 s freezes, 2.4 s slow head turn to door (0.5 s)">
 PROPS: <prop id, who holds it how (grip), where it rests>
+STATE: <what the story has changed so far and how it shows HERE: where the key prop is and whether anyone may see it, wounds / paper / wet / torn, sleeve and side, door open or shut; "as shot <id>" when nothing changed>
 CAMERA: <shot size, framing numbers (centre, zoom), move start-end with easing; "hold" if none>
 LIGHT/LOOK: <palette/light state from the design sheet; nothing new>
 SOUND: <cue id and time, if any; library id from `node tools/sound/find.mjs <words>`, or NEW: <why no fit>>
@@ -22,6 +23,12 @@ REF: <design sheet / storyboard panel to match>
 NOT: <the tempting wrong choice, e.g. "no cut away before 10 s", "do not show the face">
 CHECK: <what the director will look for on the strip>
 ```
+
+**STATE is one table, not a memory** (Red Envelope, 22 Dec 2026: 4 of 7 blocking check items were one state told two ways:
+the ring shown before its reveal, a paper hand healthy again one shot later, healed twice, a sleeve blue after it had
+turned red). Films with a change that grows (a curse, a wound, a transformation) put all STATE lines in one table at the
+top of the spec, one row per shot. The close-up designer AND every composer read that table, and a close-up's default
+arguments are the state of its shot. The design check reads the table against the film sheet first.
 
 ## Fix list (after a review, a strip check or a Sol round)
 
