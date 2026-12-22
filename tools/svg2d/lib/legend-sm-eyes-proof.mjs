@@ -17,7 +17,11 @@ const T = {};
 T.marble = () => bg() + [["brown", 1], ["blue"], ["green"], ["grey"]].map(([c, f], i) => SK.marble({ x: 100 + i * 60, y: 90, r: 12, col: c, fleck: f, glow: 0.6 }) + SK.marble({ x: 420 + i * 170, y: 100, r: 40, col: c, fleck: f, look: [i * 0.5 - 0.7, -0.3], seed: i })).join("")
   + SK.marble({ x: 210, y: 390, r: 170, col: "brown", fleck: true, look: [0, 0] }) + SK.marble({ x: 700, y: 480, r: 300, col: "brown", fleck: true, look: [0.35, -0.5], glow: 0.7 }) + SK.marble({ x: 210, y: 850, r: 170, col: "blue", look: [0.6, -0.7] })
   + [0, 0.8, 1.5, 2.2, 2.9].map((q, i) => SK.marble({ x: 120 + i * 210, y: 1180, r: 90, col: "green", look: [q, 0.2] })).join("") + [0, 0.5, 1].map((q, i) => SK.marble({ x: 190 + i * 340, y: 1480, r: 140, col: ["grey", "blue", "brown"][i], wide: q, roll: -20 + i * 20 })).join("") + SK.flyLight({ from: [100, 1850], to: [1000, 1800], u: 0.7 }).svg;
+T.sack = () => bg() + SK.sack({ x: 270, y: 330, k: 380, look: [0, 900], glows: 3 }).svg + SK.sack({ x: 790, y: 330, k: 380, ang: 14, string: 0.6, glows: 4, look: [1080, 0], t: 1 }).svg
+  + SK.sack({ x: 270, y: 880, k: 380, open: 1, string: 1, glows: 3 }).svg + SK.sack({ x: 800, y: 900, k: 360, pull: [-0.34, -0.1], open: 0.5, string: 1, ang: 10, glows: 2 }).svg
+  + SK.sack({ x: 150, y: 1640, k: 700, hole: { eye: "brown", u: 1, at: [0.1, 0], r: 0.186 }, glows: 0, rim: "left", swing: 4 }).svg + SK.sack({ x: 840, y: 1400, k: 260, hole: { u: 0.5 }, glows: 2 }).svg + SK.sack({ x: 840, y: 1740, k: 260, hole: { u: 1, blink: 0.7 }, glows: 2 }).svg;
 const what = argv[0] ?? "marble", JOBS = {
+  sack: () => sheet("sack", [{ mood: "cold", label: "cold", f: T.sack }, { mood: "sack", label: "marble", f: T.marble }], 2, 560),
   marble: () => sheet("marble", [{ mood: "cold", label: "cold", f: T.marble }, { mood: "sack", label: "sack", f: T.marble }], 2, 540),
 };
 export { T, JOBS };
