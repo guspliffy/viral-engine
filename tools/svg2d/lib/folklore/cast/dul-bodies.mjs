@@ -1,4 +1,28 @@
-// The Dullahan: THE BODIES of Kate, Tom and Grandma, and how they hold each other (K2, 22 Dec 2026). Shapes typed off key-I1 / I4 / I7 / I8.
+// The Dullahan: THE BODIES of Kate (10), Tom (6) and Grandma (75), and how they hold each other (K2, 22 Dec 2026). Every part is a curve typed off key-I1 / I4 / I7 / I8.
+// ============================== USAGE ==============================
+//   import { person, kateBody, tomBody, granBody, earPair, pushPair, underPair, clingPair, hugPair, walkRoot } from "./folklore/cast/dul-bodies.mjs";   DU.resetIds(); DU.mood() FIRST in every frame
+//   p = person("kate" | "tom" | "gran", pose, st, head)  ->  { svg (head + body in the right order), b, h, at }      head = K1's options { expr, look, talk, blink, light, hair ... }; turn / tip = deg ADDED to the pose's own yaw / roll, yaw / roll = replace it
+//   or by hand: b = kateBody(pose, st) | tomBody | granBody -> { back, front, hands, at, parts }; order head.back, b.back, b.front, head.front, b.hands; at.headAt goes into the head (its k already has the person's size)
+//   at (screen px) = headAt, neck, chest, shoulder, shoulderFar, back, lap, handL / handR (grip points, screen left / right), handNear / handFar ({ wrist, tip, grip }), miss { near, far } px a grip fell short of its target
+//   st = { x, y, k (px per grown hh, the same k for everybody in a picture), flip (faces screen left), t, seed, lean deg (+ = forward), breath (1), chest 0..1 (filled with air), sh 0..1 (shoulders up), twist -1..1, sway -1..1 (hems), light { from: 1 | -1, col, a, cold } (a hand-cut light side), near, far }
+//     x, y = the floor under the figure; the BASE OF THE NECK for bust, front, backBust (and st.bust: true for stand / button); the mattress for bed; the saddle for ride
+//     near / far = what an arm does (near = closer to the camera; in front and back views the one on screen LEFT): { grip: [x, y] (the hand's grip point lands there) | wrist: [x, y], pose, to, u (blend), ang deg, side 1 | -1, bend 1 | -1 (elbow side, fix it per shot), layer "front" | "top" (over the head) | "split" (hand over, sleeve under), hold: "candle" | "cup", hide }.   Left out = the pose's own arm.
+//   Every 0..1 driver (u, run, push, chin ...) is LINEAR time, the body eases it, unless it says so.
+// KATE  door (key-I1; candle: { flame, bend, smoke, shake } or null = empty hand; the dish sits in the near hand) | bust | front (36) | backBust (6, 27, 34) | run { phase } | push { phase, u } | cling | kneelHug { drop 0 standing .. 1 on her knees } | crawl { phase }
+//       slam { u 0 throwing .. 1 palms on the leaf, bolt 0..1 (right hand goes to the bolt), door: { l, r, bolt: [x, y] px } } | under (key-I4) | wall { press 0..1 }
+// TOM   bust | stand | ear { tip } | run { phase, reach 0..1 } | runBack { phase } (5B, the scene moves him) | bed { quilt 0 lap .. 1 chin; draw the bed's front board over its lower edge } | under { foot 0..1 out, curl 0..1 toes, arms: true } (at.foot) | crawl { phase } | hug { sink 0..1, lookUp 0..1 }
+// GRAN  chair { rise 0..1, back 0..1, rock deg, cupDown 0..1, cupAt: [x, y], cup: { tilt, steam } | null, chair: false = the room draws the chair } (grey dress) | stand { coat 1 | 0 } | bend { u } | sill { step 0..1 } (from behind; head: yaw 145 -> 60, bodyYaw 180) | ride { blow 0..1 }
+//       button { buttoned 0..6 COUNTED FROM THE LOWEST ("from the third button up" = 3 -> 6), up 0..1 (hands rise), smooth 0..1 (she smoothes the coat) } | gripWrist { at: [x, y] middle of the sleeve, u, gap hh, dir deg of the sleeve }: b.hands goes over the rider's arm
+//       in the ride away: rideOff({ ..., gran: (q) => person("gran", "ride", { ...q, t, blow }, { expr: "proud" }).svg })
+//   walkers: phase n..n+1 = one step; they move on by themselves: st.x = where phase 0 stood, walkRoot(phase) hh further now (Tom: walkRoot(phase, 0.8); crawl: walkRoot(phase, 0.42), Tom 0.36). Feet stand still while they carry.
+// WHOLE PAIRS -> { svg, miss px, kate, tom | gran (person() results) }; kh / th / gh = head options, kate / tom / gran = st overrides. Contact stays within 1.1 px over the whole move.
+//   earPair   { x, y (base of Kate's neck), k, hush 0..1 (her hand flies over her mouth), tug -1..1 }   7
+//   pushPair  { x, y (floor under the chair), k, run 0..1 (two steps in from the right), push 0..1 (chair rocks back and lands) }   10
+//   underPair { x, y (floor under Kate), k, foot, curl, apart 0..1 (19) }   13-19
+//   clingPair { x, y (floor under Kate), k, bend 0..1, chin 0..1 }   22
+//   hugPair   { x, y (floor under Kate), k, u 0..1 (0-.45 Tom runs in, then the hug closes), lookUp 0..1 }   32, 33
+// Weight at k 330 without heads: 6-39 KB a body.   Proof: node dul-bodies-proof.mjs bodies-kate | bodies-tom | bodies-gran | bodies-pairs | bodies-key | bodies-motion | hands | zoom
+// ===================================================================
 import * as DU from "../../legend-dul-look.mjs";
 import { logLeg } from "../../limbs.mjs";
 import { hand, wristFor, natural, arm, candle, cup, cloth, path, sample, tubePts, ink, taperLine, mixc, f1, lineW, skinOf, REACH } from "./dul-hands.mjs";
@@ -367,7 +391,7 @@ export function earPair(o = {}) {
 // 10: Kate runs in from the right and pushes Grandma back into her chair. run 0..1 (two steps), push 0..1 (linear). x, y = floor under the chair
 export function pushPair(o = {}) {
   const k = o.k ?? 300, run = clamp(o.run ?? 1), pu = clamp(o.push ?? 1), c = ss(0.55, 1, run), rk = -8.5 * Math.sin(Math.PI * clamp(pu / 0.62)) * (1 - 0.35 * pu) + 1.6 * Math.sin(Math.PI * clamp((pu - 0.62) / 0.38)), g = base(o, { seed: 2, rise: 0.9 * (1 - over(pu / 0.5, 0)), back: ss(0, 0.45, pu), rock: rk, cup: null, ...o.gran }), G = person("gran", "chair", g, { ...o.gh });
-  const ex = g.x + (1.72 - 0.54 * ss(0, 0.26, pu)) * k, ks = base(o, { x: ex + walkRoot(2) * k, flip: true, phase: 2 * run, seed: 1, u: c, lean: 13 * ss(0, 0.24, pu) * (1 - 0.6 * ss(0.5, 1, pu)), ...o.kate }), K0 = quiet(() => kateBody("push", ks)), tg = [mid(G.at.shoulder, G.at.chest, 0.6), mid(G.at.shoulderFar, G.at.chest, 0.12)], q = ss(0.75, 1, run), gr = (h, i) => ({ grip: mid(h.grip, tg[i], q), touch: { id: "gran" } });
+  const bump = Math.sin(Math.PI * clamp((pu - 0.1) / 0.55)), ex = g.x + (1.72 - 0.54 * ss(0, 0.26, pu) - 0.05 * bump) * k, ks = base(o, { x: ex + walkRoot(2) * k, flip: true, phase: 2 * run, seed: 1, u: c, lean: 4 * bump + 13 * ss(0, 0.24, pu) * (1 - 0.6 * ss(0.5, 1, pu)), ...o.kate }), K0 = quiet(() => kateBody("push", ks)), tg = [mid(G.at.shoulder, G.at.chest, 0.6), mid(G.at.shoulderFar, G.at.chest, 0.12)], q = ss(0.75, 1, run), gr = (h, i) => ({ grip: mid(h.grip, tg[i], q), touch: { id: "gran" } });
   const K = person("kate", "push", { ...ks, near: { ...gr(K0.at.handNear, 0) }, far: { ...gr(K0.at.handFar, 1) } }, { ...o.kh }), a = spl(G), b = spl(K);
   return { svg: a.hb + a.b0 + a.b1 + b.hb + b.b0 + a.hf + a.top + b.b1 + b.hf + b.top, gran: G, kate: K, miss: q >= 1 ? missOf(K) : 0 };
 }
@@ -379,7 +403,7 @@ export function underPair(o = {}) {
 }
 // 22: Kate hangs on to the red coat with both fists, Grandma bends and lifts her chin. bend 0..1, chin 0..1 (linear). x, y = the floor under Kate
 export function clingPair(o = {}) {
-  const k = o.k ?? 330, be = clamp(o.bend ?? 1), ch = clamp(o.chin ?? 1), g0 = base(o, { x: (o.x ?? 380) + 1.98 * k, flip: true, seed: 2, u: be, ...o.gran }), G0 = quiet(() => granBody("bend", { ...g0, near: { hide: true }, far: { hide: true } })), lift = ease(ch);
+  const k = o.k ?? 330, be = clamp(o.bend ?? 1), ch = clamp(o.chin ?? 1), g0 = base(o, { x: (o.x ?? 380) + (1.96 - 0.17 * (1 - ease(be))) * k, flip: true, seed: 2, u: be, ...o.gran }), G0 = quiet(() => granBody("bend", { ...g0, near: { hide: true }, far: { hide: true } })), lift = ease(ch);
   const K = person("kate", "cling", base(o, { x: o.x ?? 380, seed: 1, lean: 1.5 * Math.sin(2 * (o.t ?? 0)), near: { grip: G0.at.hold1 }, far: { grip: G0.at.hold2 }, ...o.kate }), { pitch: lerp(4, -14, lift), tip: lerp(6, -9, lift), ...o.kh }), cp = K.h.at.chin ?? K.at.neck;
   const rest = [g0.x - 0.5 * k, g0.y - 3.3 * k], u = over(clamp(ch * 1.6), 0.04), G = person("gran", "bend", { ...g0, near: { grip: mid(rest, [cp[0] + 0.05 * k, cp[1] + 0.13 * k], u), pose: "relax", to: "chin", u: clamp(ch * 1.6), side: -1, ang: lerp(-60, 14, clamp(ch * 1.6)), bend: -1, layer: "top", touch: { id: "kate" } }, far: { grip: mid(K.at.shoulderFar, K.at.chest, 0.05), pose: "palm", side: -1, ang: -10, bend: -1 } }, { ...o.gh }), a = spl(K), b = spl(G);
   return { svg: a.hb + b.hb + b.b0 + a.b0 + b.b1.replace(G.b.parts.near?.low ?? "", "") + a.b1 + b.hf + a.hf + a.top + b.top, kate: K, gran: G, miss: missOf(K, G) };
@@ -389,7 +413,7 @@ export function hugPair(o = {}) {
   const k = o.k ?? 330, u = clamp(o.u ?? 1), run = clamp(u / 0.45), cl = clamp((u - 0.4) / 0.6), v = ease(cl), x = o.x ?? 440, look = ease(o.lookUp ?? 0), rn = run < 1;
   const tx = x + (1.02 + 0.2 * (1 - v)) * k, ts = base(o, { x: tx + (rn ? walkRoot(2, 0.8) * k : 0), flip: true, seed: 3, ...(rn ? { phase: 2 * run, reach: ss(0.5, 1, run), lean: -2 * ss(0.5, 1, run) } : { sink: cl, lookUp: o.lookUp ?? 0, lean: lerp(0, 4, v) - 5 * look }), ...o.tom }), pose = rn ? "run" : "hug", hd = { ...(rn ? {} : { turn: 0 }), ...o.th };
   const ks = base(o, { x, seed: 1, drop: lerp(0.45, 1, over(clamp(u / 0.6), 0.03)), lean: lerp(0, 3, v), ...o.kate }), K0 = quiet(() => kateBody("kneelHug", ks)), T0 = quiet(() => tomBody(pose, ts)), q = ss(0, 0.55, cl);
-  const T = person("tom", pose, { ...ts, near: rn ? undefined : { grip: mid(T0.at.handNear.grip, K0.at.side, q), l: [0.62, 0.56] }, far: rn ? undefined : { grip: mid(T0.at.handFar.grip, K0.at.chest, q) } }, hd);
+  const T = person("tom", pose, { ...ts, near: rn ? undefined : { grip: mid(T0.at.handNear.grip, K0.at.side, q), l: [0.66, 0.6] }, far: rn ? undefined : { grip: mid(T0.at.handFar.grip, K0.at.chest, q) } }, hd);
   const K = person("kate", "kneelHug", { ...ks, near: { grip: mid([x + 0.8 * k, ks.y - 1.7 * k], mid(T0.at.back, T0.at.chest, 0.4), over(clamp((u - 0.3) / 0.45), 0.03)), side: 1, ang: lerp(-20, 12, v), pose: "palm", to: "chest", u: v }, far: { grip: mid([x + 0.9 * k, ks.y - 2.0 * k], mid(T0.at.shoulder, T0.at.back, 0.5), over(clamp((u - 0.3) / 0.45), 0.03)), pose: "palm", to: "chest", u: v } }, { tip: lerp(0, 5, v), ...o.kh }), a = spl(K), b = spl(T), kn = K.b.parts.near?.low ?? "", tn = T.b.parts.near?.low ?? "";
   return { svg: a.hb + b.hb + b.b0 + a.b0 + a.b1.replace(kn, "") + b.b1.replace(tn, "") + tn + b.hf + b.top + kn + a.hf + a.top, kate: K, tom: T, miss: rn ? 0 : missOf(K, T) };
 }

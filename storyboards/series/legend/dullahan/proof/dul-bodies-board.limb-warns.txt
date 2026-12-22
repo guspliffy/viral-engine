@@ -2,10 +2,8 @@
 intended push ARM_POP * she runs in, two steps in 0.55 s, arms pump and then reach
 intended push HAND_POP * she runs in, two steps in 0.55 s, arms pump and then reach
 intended push LEG_POP * she runs in, two steps in 0.55 s
-intended push FOOT_OFF * she throws her weight on Grandma's shoulders, the hands carry it
 intended hug ARM_POP * Tom runs in two steps and throws his arms round her
 intended hug HAND_POP * Tom runs in two steps and throws his arms round her
-intended hug FOOT_OFF * she kneels, her knees carry her, feet lie behind
 intended crawl FOOT_OFF * on hands and knees, feet trail behind
 intended run ARM_POP * running child, arms swing with every step
 intended run HAND_POP * running child, arms swing with every step
@@ -22,3 +20,5 @@ intended button ARM_POP * hands go up from the hanging arms to the button in ten
 intended button HAND_POP * hands go up from the hanging arms to the button in ten frames
 intended bed ARM_POP * he pulls the quilt to his chin in half a second
 intended bed HAND_POP * he pulls the quilt to his chin in half a second
+intended bed ARM_RATIO * seen from the front, the forearms point at us, and the quilt covers them
+intended hug LEG_POP * Tom runs in, one leg swings per step

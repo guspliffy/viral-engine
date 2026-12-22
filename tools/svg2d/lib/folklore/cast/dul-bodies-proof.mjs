@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import * as DU from "../../legend-dul-look.mjs";
 import * as H from "./dul-hands.mjs";
+import { rideOff } from "./dullahan-horse.mjs";
 import * as B from "./dul-bodies.mjs";
 const { M } = DU;
 const cell = (x, y, w, h, inner, lab, bg) => `<svg x="${x}" y="${y}" width="${w - 6}" height="${h - 6}" viewBox="0 0 ${w - 6} ${h - 6}"><rect width="${w}" height="${h}" fill="${bg ?? M.wall}"/>${inner}<text x="8" y="22" font-family="Georgia" font-size="19" fill="#fff">${lab}</text></svg>`;
@@ -50,7 +51,8 @@ Object.assign(SHEETS, {
     DU.mood("room"); const w = 420, h = 680, k = 98, L = [], add = (lab, pose, st = {}, hd = {}) => L.push([lab, flr(600) + B.person("gran", pose, { x: 190, y: 640, k, t: 0.6, ...st }, hd).svg]);
     add("chair", "chair", { k: 125, x: 170 }); add("chair rise", "chair", { k: 125, x: 170, rise: 1, cupDown: 1 }); add("chair pushed", "chair", { k: 125, x: 190, rock: -8, back: 1 }); add("button 0 (hands up)", "button", { buttoned: 0, up: 1 }); add("button 3.4", "button", { buttoned: 3.4 }); add("button 5.2", "button", { buttoned: 5.2 }); add("button smooth", "button", { buttoned: 6, smooth: 1 });
     add("bend", "bend", { x: 130 }, { expr: "tender" }); add("stand coat", "stand", {}, { expr: "resolve" }); add("stand dress", "stand", { coat: 0 }); add("gripWrist", "gripWrist", { x: 160, at: [330, 250] }, { expr: "order" }); add("sill", "sill", {}); add("sill step, looks back", "sill", { step: 0.5 }, { expr: "farewell", yaw: 110 }); add("ride", "ride", { k: 125, y: 420, blow: 0.6 }, { expr: "proud" });
-    return grid(L, 7, w, h);
+    DU.mood("yard"); L.push(["on the horse (rideOff)", `<g transform="translate(20 0)">${rideOff({ x: 100, y: 330, k: 66, t: 2, go: 9, gran: (q) => B.person("gran", "ride", { ...q, t: 2, blow: 1 }, { expr: "proud" }).svg }).svg}</g>`]); DU.mood("room");
+    return grid(L, 8, w, h);
   },
 });
 const e01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));   // linear: the bodies ease it themselves
