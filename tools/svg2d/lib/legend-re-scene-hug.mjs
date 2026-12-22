@@ -162,14 +162,14 @@ S[20] = (t, x) => {
 };
 S[21] = (t, x) => {
   const s = x.s, u = clamp((s - 0.2) / 0.6), tear = clamp((s - 0.8) / 0.13), tf = Math.min(t, x.t0 + 0.95);
-  return lampside({ t, z: lerp(1, 1.12, ease(s / 1.0)), at: [600, 1180], pic: RC.pull({ t: tf, u, tear, paper: 1, sleeve: "red", dx: 0, dy: 230 }) });
+  return lampside({ t, z: lerp(1, 1.12, ease(s / 1.0)), at: [600, 1180], pic: RC.pull({ t: tf, u, tear, paper: 1, sleeve: "red", z: 1.3, dx: 0, dy: 230 }) });
 };
 S[22] = (t, x) => {
   const s = x.s, me = x.word("L20", 3) - x.t0, cut = x.word("L20", 4) - x.t0 - 0.04;   // on "me" the lamp is torn away, on "too" we see her face
   if (s >= cut) { const q = s - cut, L = lin("bust", { head: [540, 920], k: 560, t, breath: 1.5, sh: 0.6, lean: -2 * go(q, 0, 0.25), paper: { arm: 1, body: 0.35 }, near: { pose: "stop", wrist: [660, 1690], ang: -84, side: 1, ring: true } }, { yaw: 10, expr: "fright", look: [-0.5, 0.35], droll: lerp(-3, 2, go(q, 0, 0.3)), tears: 0.3, talk: x.talk("L20", t), blink: 0, paper: 0.35 + 0.012 * (hash(Math.round(q * 12) * 1.7) - 0.5), from: "right" });
     return face({ t, z: lerp(1.02, 1.05, q / 0.8), at: [540, 900], room: { side: "window" }, people: [{ svg: L.svg, dir: 1 }] }); }
-  const b = clamp((s - 0.2) / (me - 0.25)), away = clamp((s - me - 0.02) / 0.25), sk = b > 0 && away < 1 ? 3 : 0;
-  return lampside({ t, z: 0.95, at: [500, 1100], dx: 14 + sk * slow(s, 7), room: { lampOn: false, lampFrom: [150, 1420], lamp: 1 - 0.35 * away }, lit: { dir: -1 }, pic: RC.burnBoth({ t, b: 0.12 * seg(s, 0, 0.2) + 0.88 * b, away }) });
+  const hit = 0.37, b = clamp((s - hit) / (me - hit - 0.03)), away = clamp((s - me - 0.02) / 0.25), sk = b > 0 && away < 1 ? 3 : 0;
+  return lampside({ t, z: lerp(0.97, 1.02, ease(s / cut)), at: [540, 1080], dx: sk * slow(s, 7), room: { lampOn: false, lampFrom: [540 + 40 * away, 1180 + 500 * away], lamp: 1 - 0.35 * away }, lit: { dir: -1 }, pic: RC.burnBoth({ t, lag: 0.74 * 0.1 / (me - hit - 0.03), b: b > 0 ? 0.12 + 0.74 * b : 0.119 * clamp(s / 0.3), away }) });
 };
 S[23] = (t, x) => {
   const s = x.s, w = x.word("L21", 2) - x.t0, tr = Math.round(s * 12), p = 0.5 + 0.012 * (hash(tr * 1.7) - 0.5);
