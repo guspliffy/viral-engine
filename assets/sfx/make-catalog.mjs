@@ -99,6 +99,7 @@ const sounds = {};
 for (const [id, s] of Object.entries(named)) sounds[id] = { ...s, ...(s.files ? { source: "kenney" } : {}) };
 for (const [id, s] of Object.entries(families)) sounds[id] = { ...s, gain: 0.35 };
 
+const SAYS = {};     // a manifest sound's own description
 const PROMPT = {};   // a manifest sound's first generation prompt: the fallback description below
 // other sources bring their own manifest: assets/sfx/<source>/manifest.json = { source: {name, url, license, ...},
 // sounds: [{ id, files: [paths relative to that folder], gain?, tags?, ... }] } -> ids "<source>/<id>"
@@ -109,6 +110,7 @@ for (const dir of fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HER
     const files = (s.files || [s.file]).filter(Boolean).map((f) => `${dir}/${f}`);
     for (const f of files) if (!fs.existsSync(path.join(HERE, f))) throw new Error(`${dir}/manifest.json: missing ${f}`);
     sounds[`${dir}/${s.id}`] = { source: dir, files, gain: s.gain ?? 0.35, ...(s.tags ? { tags: s.tags } : {}) };
+    if (s.says) SAYS[`${dir}/${s.id}`] = s.says;
     if (s.prompt) PROMPT[`${dir}/${s.id}`] = [].concat(s.prompt)[0];
   }
 }
@@ -141,6 +143,7 @@ for (const id of Object.keys(sounds).filter((id) => !WL[id]?.says && id.startsWi
   WL[id] = { family: "unsorted", says: `${LABEL[id.slice(3)] || PROMPT[id]} (soundgen label, not yet measured)` }; unsorted.push(id);
 }
 if (unsorted.length) console.warn(`whitelist.json: ${unsorted.length} new ai sounds described by their recipe label (measure + describe them): ${unsorted.join(", ")}`);
+for (const [id, says] of Object.entries(SAYS)) WL[id] ??= { family: "unsorted", says };   // real/ describes its own (picks.txt)
 const missing = Object.keys(sounds).filter((id) => !WL[id]?.says);
 if (missing.length) throw new Error(`whitelist.json has no description for: ${missing.join(", ")}`);
 for (const [id, s] of Object.entries(sounds)) { const { family, says, scenes } = WL[id]; sounds[id] = { family, says, ...(scenes ? { scenes } : {}), ...s }; }
