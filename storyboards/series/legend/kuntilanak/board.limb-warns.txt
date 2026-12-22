@@ -33,3 +33,13 @@ intended S13 HAND_POP mama.near an eased reach to the girl's shoulder, 77 px at 
 intended S18 ARM_RATIO girl.far shoulder and elbow lie behind Mama's back, only the forearm to the nail is in the picture
 intended S33 ARM_RATIO mama.far elbow set low behind her own blouse so the cuff shows as in key-I9, upper arm hidden
 intended S15 NECK_POP * the cut from 15A to 15B, another framing
+intended S24 ARM_POP girl.* she rises from her crouch in the first 8 frames, arms go with her
+intended S24 HAND_POP girl.near the same rise, fist stays at her chest
+intended S24 NECK_POP girl* the same rise
+intended S08 NECK_POP girl* she stumbles back 300 px in half a second
+intended S09 NECK_POP mama* the jump from 9A to 9B at 21.0, another framing
+intended S10 NECK_POP girl* the jump from 10A to 10B at 24.4, another framing
+intended S11 NECK_POP girl* the jumps at 27.9 and 30.0, another framing
+intended S22 NECK_POP kun* the whole ghost flies up to the beams
+intended S27 NECK_POP kun* she slides down into the picture, and swings up out of it at the end
+intended S28 NECK_POP kun* the drop from the beams, then she sinks and bends over the girl

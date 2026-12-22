@@ -11,7 +11,7 @@
 //   o: lamp 0..1 (default 1; 0 = out: no pool, no flame)   dip 0..1 (the flame ducks with a tik, the pool shrinks with it)   flicker 0..1 (default 1, how much it breathes)   wind -1..1 (leans the flame)
 //      stripes 0..1 moonlight through the cane (default 1 - lamp)   lantern 0..1 strength of Papa's light through the wall (default 0) + lanternSwing 0..1 (where it stands in its swing: 0 left, 1 right)
 //      door 0..1 (0 shut, 0.28 = "a hand open", 1 wide)   tin "shelf" | "hand" (gone from the shelf) | "open" (SHELF view: standing open)   tinOpen 0..1 (lid)   flowers 0..3 in the cup   drift: the river lantern (default 0..1 from t)
-//      over: camera override, e.g. KP.push("LAMP", 1 + 0.04 * u, [540, 830]) for a slow push. bare: true = without table / shelf things (a face-only plate).
+//      mat { x0, x1, y0, y1 }: the rug lies elsewhere (the corner shots).   over: camera override, e.g. KP.push("LAMP", 1 + 0.04 * u, [540, 830]) for a slow push. bare: true = without table / shelf things (a face-only plate).
 //   KR.lampPool(cam, o) -> the wall pool alone.   KR.rimFrom(view, o) -> { x, y, col, a, warm } where the light stands on screen, for the figures' rim (lamp while lamp > .3, else the moon).
 //   KR.stripeMask(view, t, { kind: "moon" | "lantern", swing, amt }) -> { d, col, a, svg }: the same hard stripes ON PEOPLE; svg = the bars; put it in the person's own clip and the blend ON that group: <g clip-path="url(#body)" style="mix-blend-mode:screen">svg</g>.
 // All geometry goes through the plan's camera, so every push / drift stays one solid room. t only moves leaves, cloud, flame, dust, lantern. No random, no clock. 40-170 KB per view.
