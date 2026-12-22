@@ -28,7 +28,7 @@ export function s13(t, x) {
   const u = t - x.t0, v = { ...V13a, F: 2500 + 140 * sm(u / x.TIM.shots.find((s) => s.shot === 13).dur) };
   LB.mood("lamp");
   const qJ = K.put(v, "june", [24, 128], 180, 0, 62), qS = K.put(v, "sam", [50, 118], 180, 0, 62);
-  const set = K.set(v, t, { hall: { max: 0.5 }, out: { printN: 99 }, door: { open: 0, bolt: 1, chain: "on" } });
+  const set = K.set(v, t, { hall: { max: 0.3 }, out: { printN: 99 }, door: { open: 0, bolt: 1, chain: "on" } });
   const lf = set.D.at.leafHands[1], leaf = [lf.x, lf.y];
   const wL = x.word("L10", 1), swallow = 31.2;
   // June: hand flat on the leaf, head low toward the sound; at "left" the eyes go to the floor by the door
