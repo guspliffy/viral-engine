@@ -1,0 +1,14 @@
+# K3 proof board (MOVES of dg-parents-proof.mjs), looked at in parents-motion.jpg, 21 Dec 2026
+intended * ARM_POP papa.* fast by design: tears the mirror off in 1.3 s, the shout arm flies out in 9 f
+intended * HAND_POP papa.* fast by design: tears the mirror off in 1.3 s, the shout arm flies out in 9 f
+intended letGo HAND_POP mama.R the shawl sticks, then comes free with a jerk
+intended letGo ARM_POP mama.R the shawl sticks, then comes free with a jerk
+intended glass HAND_POP mama.R the hand drops from her brow to the latch in 24 f
+intended glass HAND_IN_FACE mama.R the hand lies flat over her brow, she looks out
+intended hands * mama.L close-up picture of its own: her hand leaves the frame, the arms come from the frame edge
+intended * ARM_RATIO * hands work in front of the body, the forearm points at the camera (elbows typed off the sheet)
+intended empty ARM_SHORT * both arms closed round the shawl toward the camera
+intended pTable ARM_SHORT papa.R the spoon arm comes toward the camera
+intended guard ARM_SHORT mama.R 0.05 hh under the limit on the first frame, the arm hangs a little bent
+intended letGo ARM_SHORT mama.R 0.1 hh under the limit on the first frame, the arm hangs a little bent
+intended glass ARM_SHORT mama.R her arm is folded up, the hand over her brow

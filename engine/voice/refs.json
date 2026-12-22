@@ -26,9 +26,13 @@
   "wizard-ref.wav": { "status": "ok", "note": "in use before 2 Dec 2026" },
   "zoe-girl-A.wav": { "status": "trial", "note": "Bloody Mary voice tests 2 Dec; not picked. Used for the black-eyed girl (6), Black-Eyed Children 22 Dec 2026: clear, not whispery; Jonny has not judged it yet" },
   "zoe-girl-B.wav": { "status": "trial", "note": "Jonny 2 Dec: too much a very small child for a TEEN: never for a teen. Used for a six-year-old (Sam, Black-Eyed Children 22 Dec 2026), where a very small child is right; Jonny has not judged it there yet" },
-  "zoe-girl-C.wav": { "status": "trial", "note": "used for the Kuntilanak girl, June (11, Black-Eyed Children) and Klara (Doppelgaenger) 22 Dec 2026, steps 30, picked by measure on Jonny's word (you can pick the voices): voiced share 0.81-0.91; ok once he has said he likes it" },
+  "zoe-girl-C.wav": { "status": "trial", "note": "used for the Kuntilanak girl, June (11, Black-Eyed Children) and Klara (Doppelgaenger) 22 Dec 2026, steps 30, picked by measure on Jonny's word (you can pick the voices): voiced share 0.81-0.91; ok for girls once he has said he likes it. The Lusca boy, Jonny 22 Dec: sounds like a very small child, he wanted a teenage boy: never for a boy" },
+  "fisher-son-ref.wav": { "status": "ok", "note": "The Lusca boy from 22 Dec: designed teenage boy ~14 (F0 173, tract 15.8 cm), full and clear; Jonny 22 Dec: 'way better'" },
   "zoe-girl-D.wav": { "status": "trial", "note": "Bloody Mary voice tests 2 Dec; not picked" },
   "zoe-girl-D2.wav": { "status": "trial", "note": "Bloody Mary voice tests 2 Dec; not picked" },
   "zoe-girl-D3.wav": { "status": "ok", "note": "Jonny 2 Dec: 'close to good' (teen girl, DeepFilterNet on reads)" },
-  "zoe-girl-E.wav": { "status": "trial", "note": "Bloody Mary voice tests 2 Dec; not picked" }
+  "zoe-girl-E.wav": { "status": "trial", "note": "Bloody Mary voice tests 2 Dec; not picked" },
+  "re-jun.wav": { "status": "trial", "note": "Red Envelope: Jun, 24 (22 Dec 2026), picked by measure; ok once Jonny has heard the film" },
+  "re-mei.wav": { "status": "trial", "note": "Red Envelope: Mei the paper bride, 20 (22 Dec 2026), picked by measure; ok once Jonny has heard the film" },
+  "re-mother.wav": { "status": "trial", "note": "Red Envelope: the mother, about 50 (22 Dec 2026), picked by measure; ok once Jonny has heard the film" }
 }
