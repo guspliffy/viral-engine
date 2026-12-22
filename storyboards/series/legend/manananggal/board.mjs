@@ -16,14 +16,16 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// a caption never tears a sentence: split at sentence ends first, then a sentence over 40 letters at the word nearest its middle (a comma near it wins); short neighbours join up to 30 letters
+const capText = (text) => { const sen = text.match(/[^.!?…]+[.!?…]*["”]?/g).map((q) => q.trim()).filter(Boolean), cut = (q) => { if (q.length <= 40) return [q]; const ws = q.split(/\s+/); let best = 1, sc = 1e9, acc = 0; for (let i = 1; i < ws.length; i++) { acc += ws[i - 1].length + 1; const d = Math.abs(acc - q.length / 2) - (/,$/.test(ws[i - 1]) ? 10 : 0); if (d < sc) { sc = d; best = i; } } return [...cut(ws.slice(0, best).join(" ")), ...cut(ws.slice(best).join(" "))]; };
+  const out = []; for (const q of sen.flatMap(cut)) { const l = out.at(-1); if (l && l.length + q.length < 30) out[out.length - 1] = l + " " + q; else out.push(q); } return out.join("|"); };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.cap = capText(text); ln.phrases = phrases(words, text, capText(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
