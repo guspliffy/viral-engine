@@ -44,10 +44,10 @@ New and reusable (README lines in stock/ and sets/): Mateo, his mother, big feet
 | **Total** | **about $60** (story 11 + build 48) | $80-105 told |
 
 Design a little over its target: it also carries the song and the cover.
-Time: build start 20:16 -> delivery about 22:35 Berlin.
+Time: build start 20:16 -> delivery 22:30 Berlin.
 
 ## Gates
-framecheck PASS (0 of 1,029 samples), limbgate PASS (48 findings, all meant), hookcheck PASS, headcheck only meant fast moves, motion check on a small draft: 0 frozen pictures, jumps = cuts or meant.
+framecheck PASS (0 of 1,029 samples), limbgate PASS (49 findings, all meant), hookcheck PASS, headcheck only meant fast moves, motion check on a small draft: 0 frozen pictures, jumps = cuts or meant.
 Renders: 1 on the farm (20 pieces) + 3 pieces again here (patch-render) after a second look at every arm, hand and foot in the finished film (the note from Teke Teke):
 wings closed with a bar of dark in the middle, her free hand hung in the air, a lump at her chin read as a beard; all three fixed. File -14.6 LUFS, peak -1.7 dBFS.
 

@@ -1,5 +1,5 @@
 # HANDOFF: legend-manananggal ("the cold feet"; Philippines; recipe A, all code): BUILD thread
-**STATUS 22 Dec 2026 ~21:45 Berlin: design done + checked (fix/DESIGN-CHECK.md), composers SA (1-17) and SB (18-34) running.** Story + look LOCKED by Jonny (15:06, 20:15), build order "Both now" (20:16). Branch `manananggal-video` (pushed after every step).
+**STATUS 22 Dec 2026 22:30 Berlin: DELIVERED (DELIVERY.md). Clip PR 555 waits "merge it", next fix PR 553 waits "add them". Open: his notes on the film and the voices.** Story + look LOCKED by Jonny (15:06, 20:15), build order "Both now" (20:16). Branch `manananggal-video` (pushed after every step).
 - Read: STORY.md, design/DESIGN.md (section 5 wins), SHOT-SPEC.md (state table!), briefs/. Clock: `python3 make-timing.py <raw vo> out/mn/vo` -> timing.json (102.3 s 1x = 94.7 s posted). Raw voices: project files vo/ (run `node tools/svg2d/wordcheck.mjs <copy> --fix` first).
 - Code: LIB/legend-mnn-look.mjs (light clock), legend-mnn-plan.mjs (views), board.mjs (wires s1, s2). Design wave (4 creative-directors, own files): D1 CAST/mnn-tala*.mjs + mnn-wings, D2 CAST/mnn-feet / legs / petals + LIB/legend-mnn-props, D3 CAST/mnn-heads / hands / bodies, D4 LIB/legend-mnn-yard.
 - Method = Kuntilanak / Sayona: designers code everything, then TWO composers (SA 1-17, SB 18-34) code the shots: LIB/legend-mnn-scene-a.mjs / -b.mjs + s1 / s2. One design check, one fix pass, one frame check BY CLAUDE (no Codex), farm render, 1.08x, delivery.
@@ -7,5 +7,5 @@
 - Must hold: whose legs (yellow = Mateo); no sun before the third crow; 13 and 34 the same foot move; the kiss = first major chord; no wound; the mother never a villain. Not posted back to back with Teke Teke or the wife who never eats.
 - Meter: start + layout $3.23 | design wave to $26.83 | design check + its fixes to $29.79 (composers start).
 - Song + first mix DONE: song/compose.mjs (stems), mnn-mix.py (header = how); re-run both if timing.json changes. Cover DONE: project files cover/manananggal-cover-9x16.jpg.
-## Next
-1. Composers report (briefs/S0-scenes.md). 2. ONE frame check by Claude + gates, ONE fix pass. 3. Mix, farm, 1.08x (`speed.mjs`), DELIVERY.md, covers/INDEX.md, ledger row, stock/sets README lines, clip PR (waits "merge it"), one next-fix PR (waits "add them"), post pack.
+## If he wants a change
+Board code: LIB/legend-mnn-scene-a.mjs (1-17), -b.mjs (18-34). Small fixes: `patch-render.mjs CLIP/board.mjs --run 51167532243` (its pieces are kept 3 days), mux out/mn/mix.wav (project files song/mix-final-1x.mp3 + 7 stems), `speed.mjs`. A new voice: vo/ + make-timing.py, then song/compose.mjs and mnn-mix.py.
