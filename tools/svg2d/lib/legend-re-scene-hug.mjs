@@ -90,14 +90,15 @@ S[16] = (t, x) => {
 };
 
 // ---------- GAP (11, 13B): the floor at the door's foot. sheet = 0..1 how far the red paper is in
+const skirtDown = (x0, x1, y0, X0, X1, y1) => { const P = (a) => a.map((q) => q.map(r1).join(" ")).join("L"); let d = ""; for (let i = 1; i < 6; i++) { const u = i / 6; d += `M${P([[lerp(x0, x1, u), y0], [lerp(X0, X1, u + 0.02), y1 - 6]])}`; } return `<path d="M${P([[x0, y0], [x1, y0]])}Q${r1(X1 - 6)} ${r1(lerp(y0, y1, 0.5))} ${r1(X1)} ${y1}L${r1(X0)} ${y1}Q${r1(X0 + 4)} ${r1(lerp(y0, y1, 0.5))} ${x0} ${y0}Z" fill="${M.skirt}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/><path d="${d}" stroke="${M.skirtD}" stroke-width="7" fill="none" stroke-linecap="round"/>`; };   // the rest of her skirt under the table
 const sheetAt = (R, s, k, t, stops) => MEI.bride("flat", { s, gap: R.slide[0].slice(0, 2), to: R.slide[2].slice(0, 2), k, line: [R.at("gapA"), R.at("gapB")], t, stops }).svg;
 S[11] = (t, x) => {
   const s = x.s, R = RH.home("GAP", t, { two: "rice" }), [lx, ly, lk] = RP.VIEWS.GAP.people.lin, [jx, jy, jk] = RP.VIEWS.GAP.people.jun;
   const w = clamp(s / 1.05), step = 3 * (1 - ease(w)), walk = RB.walkRoot(step) * jk, up = go(s, 0.75, 1.25, 0.05), nod = bump(s, 1.7, 0.5);
   const J = jun("standSide", { flip: true, head: [jx + walk, jy], k: jk, t, step, bow: 0.12 * seg(s, 1, 1.5), lean: 4 * (1 - ease(w)) }, { expr: ex(s, [[0, "bliss"], [1, "love"]]), pitch: 14, look: [-0.7, 0.6], blink: blinkAt(t, 1) });
-  const L = lin("sitTable", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [1.2, -3], [x.d, 0]]), near: { pose: "rest", to2: "open", u: up, wrist: mixV([lx + 0.62 * lk, ly + 1.95 * lk], [lx + 1.05 * lk, ly + 1.12 * lk], up), ang: lerp(20, -45, up) } }, { expr: "laugh", look: [0.7, -0.6], droll: tk(s, [[0, 0], [0.9, 6], [x.d, 3]]) + 3 * nod, talk: 0.25 + 0.25 * slow(s, 2.1), blink: 0 });
+  const L = lin("sitTable", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [1.2, -3], [x.d, 0]]), near: { pose: "rest", to2: "open", u: up, wrist: mixV([lx + 0.62 * lk, ly + 1.95 * lk], [lx + 1.12 * lk, ly + 0.92 * lk], up), top: true, ang: lerp(20, -52, up) } }, { expr: "laugh", look: [0.7, -0.6], droll: tk(s, [[0, 0], [0.9, 6], [x.d, 3]]) + 3 * nod, talk: 0.25 + 0.25 * slow(s, 2.1), blink: 0 });
   const p = tk(s, [[0.85, 0], [1.15, 0.3], [1.9, 0.3], [2.2, 0.55]]);
-  return shell({ z: lerp(1.03, 1.1, ease(x.u)), at: [760, 1500] }, R.back + lit(J.svg, { dir: -1 }) + lit(L.svg, { dir: 1 }) + R.mid + sheetAt(R, p, 330, t, [x.t0 + 1.15, x.t0 + 2.2]) + R.front + R.light);
+  return shell({ z: lerp(1.03, 1.1, ease(x.u)), at: [760, 1500] }, R.back + lit(J.svg, { dir: -1 }) + lit(skirtDown(262, 420, 1170, 236, 436, 1500) + L.svg, { dir: 1 }) + R.mid + sheetAt(R, p, 330, t, [x.t0 + 1.15, x.t0 + 2.2]) + R.front + R.light);
 };
 
 // ---------- FACE: one or two people, chest up. people = [{ svg, dir, ... }] back to front, over = svg on top
@@ -106,40 +107,36 @@ export function face(st) {
   return shell({ at: [540, 960], ...st }, R.back + R.mid + layer(st.people, R) + (st.over ?? "") + R.front + R.light);
 }
 S[13] = (t, x) => {
-  const s = x.s, a = x.f1 ? null : null; void a;
+  const s = x.s;
   if (x.framing === "B") {
-    const q = t - x.f0, R = RH.home("GAP", t, {}), p = tk(q, [[0, 0.5], [0.12, 0.5], [0.38, 0.86], [0.55, 0.86], [0.7, 1]]), J = jun("kneel", { flip: true, head: [130, 40], k: 350, t, u: 1 }, { expr: "love" });
-    return shell({ z: lerp(1.42, 1.48, ease(q / 0.8)), at: [860, 1640] }, R.back + R.mid + sheetAt(R, p, 360, t, [x.f0 + 0.38, x.f0 + 0.7]) + lit(J.svg, { dir: -1 }) + R.front + R.light);
+    const q = t - x.f0, R = RH.home("GAP", t, {}), p = tk(q, [[0, 0.42], [0.1, 0.42], [0.34, 0.72], [0.52, 0.72], [0.68, 0.88]]), J = jun("kneel", { flip: true, head: [215, 245], k: 380, t, u: 1 }, { expr: "love" });
+    return shell({ z: lerp(1.36, 1.42, ease(q / 0.8)), at: [820, 1660] }, R.back + R.mid + sheetAt(R, p, 360, t, [x.f0 + 0.34, x.f0 + 0.68]) + R.shadowUnder(330, 1668, 420) + lit(J.svg, { dir: -1 }) + R.front + R.light);
   }
-  const d = x.framings ?? 0; void d;
-  const wh = x.word("L14", 1) - x.t0, th = x.word("L14", 5) - x.t0, k = 460, H = [610, 900], look = tk(s, [[0, [-0.6, 0.75]], [wh - 0.2, [-0.6, 0.75]], [wh + 0.02, [-0.8, -0.1]], [th - 0.1, [-0.8, -0.1]], [th + 0.1, [-0.6, 0.8]]]);
-  const g = [330, 1420 + 5 * slow(s, 0.4)], L = lin("bust", { flip: true, head: H, k, t, lean: tk(s, [[0, 3], [wh, 1], [x.d, -2]]), sh: 0.3, near: { hide: true }, far: { hide: true } },
-    { yaw: -26, pitch: tk(s, [[0, 9], [wh, 2], [th, 5]]), droll: tk(s, [[0, -4], [wh, 0], [wh + 0.5, 4]]), expr: ex(s, [[0, "joy"], [wh + 0.1, { name: "doubt" }, 0.55]]), look, tears: tk(s, [[0, 0.15], [1.4, 0.8]]), talk: x.talk("L14", t), blink: blinkAt(t, 2.3) });
-  return face({ t, z: lerp(1, 1.05, ease(x.u)), at: [540, 900], people: [{ svg: L.svg, dir: 1 }], over: ringHands(g, k, t, clamp((s - 0.25) / 0.6)) });
+  const wh = x.word("L14", 1) - x.t0, th = x.word("L14", 5) - x.t0, k = 470, H = [650, 890], look = tk(s, [[0, [-0.6, 0.75]], [wh - 0.2, [-0.6, 0.75]], [wh + 0.02, [-0.8, -0.1]], [th - 0.1, [-0.8, -0.1]], [th + 0.1, [-0.6, 0.8]]]);
+  const g = [270, 1290 + 6 * slow(s, 0.4)], L = lin("bust", { flip: true, head: H, k, t, lean: tk(s, [[0, 3], [wh, 1], [x.d, -2]]), sh: 0.3, near: { pose: "clasp", wrist: [g[0] + 215, g[1] + 260], ang: 196, top: true } },
+    { yaw: -26, pitch: tk(s, [[0, 9], [wh, 2], [th, 5]]), droll: tk(s, [[0, -4], [wh, 0], [wh + 0.5, 4]]), expr: ex(s, [[0, "joy"], [wh + 0.1, "doubt", 0.55]]), look, tears: tk(s, [[0, 0.15], [1.4, 0.8]]), talk: x.talk("L14", t), blink: blinkAt(t, 2.3) });
+  const J = HN.limb({ from: [-200, g[1] + 560], pose: "offerRing", grip: g, ang: -40, k, who: "jun", bend: 1, side: 1, ring: true, glint: clamp((s - 0.25) / 0.6), owner: "jun.far", fore: 0.95 });
+  return face({ t, z: lerp(1, 1.05, ease(x.u)), at: [540, 900], people: [{ svg: L.svg, dir: 1 }, { svg: J.arm + J.under + J.over, dir: 1 }], over: "" });
 };
-// his fist with the ring from the left edge, her hand round his wrist from the right: what "this" is
-function ringHands(g, k, t, gl) {
-  const J = HN.limb({ from: [-260, g[1] + 420], pose: "offerRing", grip: g, ang: -34, k, who: "jun", bend: 1, side: 1, ring: true, glint: gl, owner: "jun.far", fore: 0.95 });
-  const L = HN.limb({ from: [930, 1500], pose: "clasp", wrist: [g[0] + 190, g[1] + 210], ang: 190, k, who: "lin", bend: -1, side: -1, owner: "lin.near", fore: 0.9 });
-  return lit(L.arm + L.under + J.arm + J.under + J.over + L.over, { dir: 1 });
-}
 
 // ---------- LAMPSIDE (14B, 17, 18, 21, 22): the hands in the lamp light. mirror = the picture turned round (Lin on the left, the lamp's side free)
 const flipX = (svg) => `<g transform="translate(1080 0) scale(-1 1)">${svg}</g>`;
 export function lampside(st) {
   const R = RH.home("LAMPSIDE", st.t, st.room ?? {}), c = st.pic, b = c.svg ?? c.back + c.front;
-  return shell({ at: [540, 1000], ...st }, R.back + R.mid + (st.under ?? "") + lit(st.mirror ? flipX(b) : b, { dir: 1, sh: 22, amt: 0.8, ...st.lit }) + R.front + R.light);
+  return shell({ at: [540, 1000], ...st }, R.back + (st.behind ?? "") + R.mid + (st.under ?? "") + lit(st.mirror ? flipX(b) : b, { dir: 1, sh: 22, amt: 0.8, ...st.lit }) + (st.over ?? "") + R.front + R.light);
 }
+// 14B: a fold in skin, sharp like a crease in paper: a dark valley and a white ridge beside it, u 0..1 = how far it has run from the ring over the hand
+const crease = (u) => { if (u <= 0) return ""; const P = [[452, 1078], [520, 1108], [574, 1106], [640, 1158], [702, 1168], [756, 1222]], d = (o) => "M" + P.map(([a, b]) => `${a + o} ${b - o * 1.6}`).join("L"); return [[M.skinS, 13, 0], [E.ink, 4.5, 0], [M.paperL, 6, 4]].map(([c, w, o]) => `<path d="${d(o)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="bevel" pathLength="1" stroke-dasharray="${r1(u * 100) / 100} 2"/>`).join(""); };
 S[14] = (t, x) => {
-  if (x.framing === "B") { const q = t - x.f0; return lampside({ t, z: lerp(1.1, 1.16, ease(q / 1.2)), at: [560, 1150], pic: RC.ringOn({ t, u: clamp(q / 0.62), crease: clamp((q - 0.6) / 0.35), dy: 200 }) }); }
+  if (x.framing === "B") { const q = t - x.f0; return lampside({ t, z: lerp(1.14, 1.26, ease(q / 1.2)), at: [560, 1180], pic: RC.ringOn({ t, u: clamp(q / 0.62), crease: 0, dy: 200 }), under: "", over: crease(clamp((q - 0.6) / 0.3)) }); }
   const s = x.s, v = x.word("L15", 0) - x.t0, J = jun("bust", { head: [500, 900], k: 460, t, sh: tk(s, [[0, 0.1], [v, 0.6], [v + 0.5, 0.3]]), lean: tk(s, [[0, 0], [v, -2], [v + 0.4, 2]]) },
     { expr: ex(s, [[0, "startled"], [0.12, "uneasy", 0.15], [v - 0.1, "lying", 0.2]]), look: tk(s, [[0, [0.2, 0.1]], [0.08, [0.2, 0.1]], [0.16, [1, 0.25]], [v - 0.16, [1, 0.25]], [v - 0.04, [0.3, 0.05]]]), dyaw: tk(s, [[0.14, 0], [0.32, 9], [v - 0.1, 9], [v + 0.12, 0]]), droll: tk(s, [[0, 0], [v, 0], [v + 0.35, 4]]), talk: x.talk("L15", t), blink: s > v ? Math.max(blinkAt(t, 1), bump(s, v + 0.62, 0.2)) : 0 });
   return face({ t, z: lerp(1, 1.04, ease(s / 1.5)), at: [520, 900], people: [{ svg: J.svg, dir: 1 }] });
 };
 S[17] = (t, x) => {
   const s = x.s, w = x.word("L16", 1) - x.t0, p = seg(s, 0.15, 1), tn = seg(s, w - 0.1, w + 0.6);
-  const L = linHead({ x: 215, y: 800, k: 470, yaw: 34, pitch: 12, roll: tk(s, [[0, 6], [w, 4], [w + 0.4, -3]]), t, seed: 2.3, expr: ex(s, [[0, "puzzled"], [w - 0.05, "fright", 0.3]]), look: [0.75, 0.9], talk: x.talk("L16", t), blink: s < 1 ? blinkAt(t, 2.3) : 0, braid: { side: "front" } });
-  return lampside({ t, z: lerp(1.02, 1.08, ease(x.u)), at: [560, 1100], mirror: true, under: lit(L.back + L.front, { dir: 1 }), pic: RC.finger({ t, p, turn: tn, dy: 200 }) });
+  const L = lin("bust", { head: [225, 800], k: 470, t, near: { hide: true }, far: { hide: true }, sh: 0.5 * seg(s, w, w + 0.3) }, { yaw: 34, pitch: 12, droll: tk(s, [[0, 6], [w, 4], [w + 0.4, -3]]), expr: ex(s, [[0, "puzzled"], [w - 0.05, "fright", 0.3]]), look: [0.75, 0.9], talk: x.talk("L16", t), blink: s < 1 ? blinkAt(t, 2.3) : 0 });
+  return lampside({ t, z: lerp(1.02, 1.08, ease(x.u)), at: [560, 1100], mirror: true, behind: lit(L.svg, { dir: 1 }), pic: RC.finger({ t, p, turn: tn, dy: 200 }) });
 };
 S[18] = (t, x) => {
   const s = x.s, g = x.word("L17", 5) - x.t0, J = [[0.1, 0.16], [0.55, 0.32], [1.0, 0.47], [g - 0.35, 0.6], [g - 0.1, 0.74], [g + 0.12, 0.88], [g + 0.32, 1]]; let p = 0, pv = 0; for (const [a, v] of J) { p = lerp(pv, v, 0) + (v - pv) * go(s, a, a + 0.2, 0) + 0; if (s < a + 0.2) break; pv = v; p = v; }
@@ -147,15 +144,15 @@ S[18] = (t, x) => {
 };
 S[19] = (t, x) => {
   const s = x.s, w = x.word("L18", 3) - x.t0, sl = go(s, w - 0.02, w + 0.16, 0);
-  const mei = MEI.brideHead({ x: lerp(985, 905, sl), y: lerp(800, 850, sl), k: 370, yaw: -22, roll: lerp(-4, -12, sl), look: [-0.8, 0.3], t, stops: [x.t0 + w + 0.16] });
-  const J = jun("bust", { flip: true, head: [610, 890], k: 380, t, sh: 0.7, breath: 1.4, near: { hide: true } }, { yaw: -24, expr: "afraid", look: tk(s, [[0, [-0.4, 0]], [0.5, [-0.4, 0]], [0.62, [1, 0.05]]]), blink: 0, droll: 0.8 * slow(s, 5, 0) * seg(s, w, w + 0.2) });
+  const mei = meiBust({ x: lerp(1000, 905, sl), y: lerp(790, 842, sl), k: 370, yaw: -20, roll: lerp(0, -9, sl), look: [-0.8, 0.3], t, stops: [x.t0 + w + 0.16] });
+  const J = jun("bust", { flip: true, head: [610, 890], k: 380, t, sh: 0.7, breath: 1.4 }, { yaw: -24, expr: "afraid", look: tk(s, [[0, [-0.4, 0]], [0.5, [-0.4, 0]], [0.62, [1, 0.05]]]), blink: 0, droll: 0.8 * slow(s, 5, 0) * seg(s, w, w + 0.2) });
   const L = lin("bust", { head: [215, 930], k: 390, t, paper: { arm: 1 }, near: { pose: "stop", wrist: [330, 1420], ang: -78, side: 1, ring: true } }, { yaw: 98, pitch: -2, expr: ex(s, [[0, "hurt"], [0.7, "fright"]]), look: [1, -0.1], talk: x.talk("L18", t) });
-  return face({ t, z: lerp(1, 1.05, ease(x.u)), at: [700, 880], room: { side: "door" }, people: [{ svg: mei.back + mei.front, dir: -1 }, { svg: J.svg, dir: -1 }, { svg: L.svg, dir: 1 }] });
+  return face({ t, z: lerp(1, 1.05, ease(x.u)), at: [700, 880], room: { side: "door" }, people: [{ svg: mei, dir: -1 }, { svg: J.svg, dir: -1 }, { svg: L.svg, dir: 1 }] });
 };
 const meiBust = (o) => MEI.bride("stand", { left: { pose: "none" }, right: { pose: "none" }, ...o }).svg;
 S[20] = (t, x) => {
   const s = x.s, v = x.voEnd("L19") - x.t0 + 0.08, R = RH.home("MEICLOSE", t, {}), look = [lerp(0, -0.85, clamp((s - v) / 0.07)), 0.05];
-  return shell({ z: 1.0 }, R.back + R.mid + lit(meiBust({ x: 540, y: 960, k: 640, t, look, yaw: 0, stops: [x.t0, x.t0 + v + 0.07] }), { dir: 1, sh: 40 }) + R.front + R.light);
+  return shell({ z: 1.1, at: [540, 1060] }, R.back + R.mid + lit(meiBust({ x: 540, y: 960, k: 640, t, look, yaw: 0, stops: [x.t0, x.t0 + v + 0.07] }), { dir: 1, sh: 40 }) + R.front + R.light);
 };
 S[21] = (t, x) => {
   const s = x.s, u = clamp((s - 0.2) / 0.6), tear = clamp((s - 0.8) / 0.13), tf = Math.min(t, x.t0 + 0.95);
@@ -172,8 +169,8 @@ S[23] = (t, x) => {
   return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "window" }, people: [{ svg: L.svg, dir: 1 }] });
 };
 S[24] = (t, x) => {
-  const s = x.s, w = x.word("L22", 3) - x.t0, a = clamp((s - w) / 0.14), h = clamp((s - 0.15) / 0.3), h2 = clamp((s - 0.75) / 0.2), off = lerp(0, 0.6, h) + 0.4 * h2;
-  return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "door" }, people: [{ svg: MEI.bride("stand", { x: 560, y: 860, k: 420, t, roll: lerp(0, -11, a), look: [-0.1, 0.1], stops: [x.t0 + 0.45, x.t0 + 0.95, x.t0 + w + 0.14], left: { pose: "offer", to: [lerp(330, 300, off), lerp(1700, 1430, off)] } }).svg, dir: -1, sh: 34 }] });
+  const s = x.s, w = x.word("L22", 3) - x.t0, a = clamp((s - w) / 0.14), h = clamp((s - 0.12) / 0.2), h2 = clamp((s - 0.66) / 0.18), to = mixV(mixV([420, 1720], [350, 1520], h), [265, 1330], h2);
+  return face({ t, z: lerp(1, 1.06, ease(x.u)), at: [540, 900], room: { side: "door" }, people: [{ svg: MEI.bride("stand", { x: 660, y: 850, k: 410, t, yaw: -10, roll: lerp(0, -10, a), look: [-0.35, 0.05], stops: [x.t0 + 0.32, x.t0 + 0.84, x.t0 + w + 0.14], left: { pose: "offer", to } }).svg, dir: -1, sh: 34 }] });
 };
 
 export const HAS = Object.keys(S).map(Number);
