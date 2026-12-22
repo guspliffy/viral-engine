@@ -11,19 +11,23 @@ const lips = (t, say, late = 0) => { for (const [a, m, d] of say) { const u = sm
 // an arm of La Tunda that comes in from outside the picture: from (shoulder, off frame), hand options; held = svg fn of the grip, between palm and fingers
 function herArm({ from, elbow, k, hand, bend = 1, w, held, owner = "tunda" }) { const L = HD.limb({ from, elbow, to: hand.grip, k, w, size: "woman", bend, l: [4, 4], skin: skin("mama"), sleeve: HD.SLEEVES.blouse(TL.person(C.blouse, 0.5)), hand, owner, holding: !!held }); return { svg: L.arm + L.under + (held ? held(L.at) : "") + L.over, at: L.at, elbow: L.elbow }; }
 
+const quiet = (fn) => { const g = globalThis, n = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG"], a = n.map((q) => g[q]); n.forEach((q) => { g[q] = null; }); try { return fn(); } finally { n.forEach((q, i) => { g[q] = a[i]; }); } };      // a trial drawing: only its points are read
 export const SHOTS = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26];
 
 // ---------------------------------------------------------------- 17 she counts: a finger on a nose, nothing, a finger on a nose
 function S17(t, x) {
   const [a, b] = x.cues.tap, view = "COMB", cm = SC.cam(view, { push: drift(x.u, 1.3, 1.36), at: [330, 900], dx: -30 }), gap0 = a + 0.42, gap1 = b - 0.24, still = t > gap0 && t < gap1, tq = still ? gap0 : t > gap1 ? t - (gap1 - gap0) : t;      // people stand still in the gap; their clock goes on where it stopped
-  const press = pulse(t, a - 3 * F, 3, 5, 8), press2 = pulse(t, b - 3 * F, 3, 5, 8), tilt = 6 * sm(t, b + 0.5, 14);
-  const kids = SC.pair("holdHands", view, cm, { t: tq, niloPose: "sitBetween", sunStop: 1,
+  const press = pulse(t, a - 3 * F, 3, 5, 8), press2 = pulse(t, b - 3 * F, 3, 5, 8), tilt = 6 * sm(t, b + 0.5, 14), meet = cm.pt([366, 1316]);
+  const kids = SC.pair("holdHands", view, cm, { t: tq, niloPose: "sitBetween", sunStop: 1, at: meet,
     luz: { lookAt: (q) => (q < a + 0.3 ? cm.pt([330, 860]) : cm.pt([640, 640])), follow: 0.2, blink: Math.max(press * 0.95, t > b + 0.55 ? pulse(t, b + 0.6, 3, 1, 4) : 0), head: { expr: "wary", mouth: lips(t, [[x.cues.gap - 0.02, "o", 0.24]]) }, nod: -3 * press, dx: -3 * press },
-    nilo: { head: { expr: "dazed" }, lookAt: cm.pt(t < b - 0.3 ? [330, 860] : [500, 900]), follow: 0.35, blink: Math.max(press2 * 0.95, 0), nod: -4 * press2 } });
-  const nL = mid(kids.luz.at.mouth, mid(kids.luz.at.eyeL, kids.luz.at.eyeR, 0.5), 0.46), nN = mid(kids.nilo.at.mouth, mid(kids.nilo.at.eyeL, kids.nilo.at.eyeR, 0.5), 0.46);
-  const hang = cm.pt([375, 800]), g = track(t, add(cm.pt([330, 800]), 0, 0), [x.t0 - 0.15, add(nL, 8, 0), 9], [a + 0.2, hang, 9], [b - 0.27, add(nN, -6, -4), 8], [b + 0.24, add(nN, -26, -70), 16]);
-  const turn = track(t, 0, [b - 0.27, 1, 8]), her = SC.put("tunda", view, cm, { t: tq, sunStop: 1, blink: 0, lookAt: (q) => track(q, cm.pt([220, 900]), [b - 0.3 - (gap1 - gap0) * (q === tq ? 1 : 1) + 0, cm.pt([540, 980]), 12]), tilt, head: { expr: "counting", mouth: lips(t, [[a, "u", 0.36], [b, "e", 0.46]]) },
-    st: { third: 0, arm: { 1: { from: "underFar", grip: g, elbow: mid(cm.pt([445, 742]), cm.pt([385, 800]), turn), hand: { pose: "tap", side: -1, bendMax: 80 }, layer: "reach", cut: 0.35 } } } });
+    nilo: { st: { near: { bend: -1 } }, head: { expr: "dazed" }, lookAt: cm.pt(t < b - 0.3 ? [330, 860] : [500, 900]), follow: 0.35, blink: Math.max(press2 * 0.95, 0), nod: -4 * press2 } });
+  const nL = mid(kids.luz.at.mouth, mid(kids.luz.at.eyeL, kids.luz.at.eyeR, 0.5), 0.46), hN = kids.nilo.body.at.headAt, fN = [hN.x + 0.02 * hN.k, hN.y - 0.13 * hN.k];
+  // the whole hand is one rigid drawing on a path: tip of the finger, its direction, the elbow. Uno: her nose; lifts off and points into the empty place between them; one arc over to his forehead; draws back and hangs beside his head
+  const kh = cm.k(200) * 0.66, t0 = x.t0 - 0.15, rest = b + 0.2, th = track(t, 172, [t0, 184, 9], [a + 0.18, 112, 10], [b - 0.3, 24, 9], [rest, 92, 20]), hov = cm.pt([352, 1075]);
+  const tip = track(t, add(nL, 60, -20), [t0, add(nL, 26, 0), 7], [a - 3 * F, add(nL, -8, 0), 3], [a + 0.18, hov, 10], [b - 0.3, add(fN, -20, -6), 8], [b - 2 * F, fN, 2], [b + 4 * F, add(fN, -34, -12), 6], [rest, cm.pt([432, 1150]), 20, 0.05]);
+  const W = [tip[0] - Math.cos(th * Math.PI / 180) * 0.96 * kh, tip[1] - Math.sin(th * Math.PI / 180) * 0.96 * kh], El = track(t, cm.pt([432, 950]), [a + 0.18, cm.pt([428, 872]), 12], [b - 0.34, cm.pt([352, 890]), 10], [rest, cm.pt([402, 905]), 20]), loose = sm(t, rest, 14);
+  const her = SC.put("tunda", view, cm, { t: tq, sunStop: 1, blink: 0, lookAt: (q) => track(q, cm.pt([220, 900]), [b - 0.3 - (gap1 - gap0) * (q === tq ? 1 : 1) + 0, cm.pt([540, 980]), 12]), tilt, head: { expr: "counting", mouth: lips(t, [[a, "u", 0.36], [b, "e", 0.46]]) },
+    st: { third: 0, arm: { 1: { from: "underFar", grip: undefined, to: W, elbow: El, hand: { pose: "tap", to: "relax", u: 0.999 * loose, side: -1, ang: th - 180, bendMax: 180 }, layer: "reach", cut: t < gap0 ? 0.54 : 0.35 } } } });
   return SC.stage(view, t, { cam: cm, set: { sunStop: 1 }, people: [{ ...her, svg: her.under }, kids, her.hands] });
 }
 
@@ -31,9 +35,10 @@ function S17(t, x) {
 function S18(t, x) {
   const view = "LUZ", tn = x.word("L19", 3) - 0.16, tl = x.word("L19", 7) - 0.12, cm = SC.cam(view, { push: drift(x.u, 1, 1.05), dx: track(t, -20, [tn, 70, 20]) }), u = lin(t, tn, 24);
   const nilo = SC.put("nilo", view, cm, { t, at: { head: [905, 1440], k: 340 }, lookAt: (q) => track(q, cm.pt([500, 1000]), [tl + 0.1, cm.pt([1150, 2100]), 12]), follow: 0.4, head: { expr: { from: "dazed", to: "stare", u: sm(t, tn + 0.3, 12) }, yaw: track(t, -24, [tl + 0.12, 28, 12]) } });
-  const pt = track(t, cm.pt([612, 1850]), [tl - 0.26, cm.pt([940, 1165]), 12, 0.08]);
-  const luz = SC.put("luz", view, cm, { t, pose: "whirl", dx: track(t, -30, [tn, -55, 16]), st: { flip: true, u, lean: track(t, -3, [tn + 0.1, 5, 14, 0.15]), near: t > tl - 0.26 ? { grip: pt, pose: "relax", to: "point", u: sm(t, tl - 0.12, 6), side: 1, sideAbs: true, layer: "front", fit: 1.1 } : {} },
+  const lo = (near) => ({ t, pose: "whirl", dx: track(t, -30, [tn, -55, 16]), st: { flip: true, u, lean: track(t, -3, [tn + 0.1, 5, 14, 0.15]), near },
     lookAt: (q) => track(q, [560, 900], [tn, cm.pt([930, 1080]), 6], [tl - 0.1, cm.pt([1060, 1500]), 6], [tl + 0.3, cm.pt([905, 1400]), 8]), follow: 0.35, head: { expr: { from: "alarm", to: "shout", u: 0.6 * sm(t, tl - 0.1, 6) }, talk: x.talk("L19", t) } });
+  let near = {}; if (t > tl - 0.34) { const S = quiet(() => SC.put("luz", view, cm, lo({}))).body.at.shoulderR, k = cm.k(420), up = track(t, 96, [tl - 0.34, -8, 13, 0.06]) * Math.PI / 180, fo = track(t, 100, [tl - 0.28, 16, 14, 0.06]) * Math.PI / 180, fs = sm(t, tl - 0.3, 12), a = lerp(0.6, 0.42, fs) * k, b = lerp(0.5, 0.33, fs) * k, El = add(S, a * Math.cos(up), a * Math.sin(up)); near = { at: add(El, b * Math.cos(fo), b * Math.sin(fo)), elbow: El, pose: "relax", to: "point", u: sm(t, tl - 0.14, 6), side: 1, sideAbs: true, layer: "front" }; }      // one clean arc from the shoulder: upper arm, forearm a little later, then the finger
+  const luz = SC.put("luz", view, cm, lo(near));
   return SC.stage(view, t, { cam: cm, set: { sunStop: 1 - u }, people: [luz, nilo] });
 }
 
@@ -77,7 +82,7 @@ function S22(t, x) {
 
 // ---------------------------------------------------------------- 23 the wreath: she counts her own hands and never gets to the end
 function S23(t, x) {
-  const view = "WREATH", c = x.cues.count_hands, up = x.cues.hands_up, cm = SC.cam(view, { push: drift(x.u, 1, 1.07), at: [540, 760] }), ups = up.map((q) => lin(t, q - 0.1, 60));
+  const view = "WREATH", c = x.cues.count_hands, up = x.cues.hands_up, cm = SC.cam(view, { push: drift(x.u, 1, 1.07), at: [330, 760] }), ups = up.map((q) => lin(t, q - 0.1, 60));
   // the wrists of the fan in the view's px (tunda.mjs FAN round the base of the neck): where the finger points and the eyes go
   const nk = [546, 874], fan = [[-1.27, -0.4], [1.29, -0.42], [-1.22, -1.3], [1.24, -1.3], [-0.86, -2], [0.88, -2], [0.03, -2.3]].map(([a, b]) => [nk[0] + a * 300, nk[1] + b * 300]), palm = [700, 1120];
   const seq = [[x.t0 - 1, palm], [c[1] - 0.12, fan[0]], [up[1] + 0.12, fan[1]], [up[2] + 0.42, fan[1]], [up[2] + 0.62, fan[2]], [up[3] + 0.35, fan[3]], [up[4] + 0.2, fan[4]], [c[3] - 0.1, palm], [up[5] + 0.5, fan[1]], [up[6] + 0.25, fan[6]]];
@@ -87,18 +92,19 @@ function S23(t, x) {
   const her = SC.put("tunda", view, cm, { t, dx: 14 * sway, lookAt: (q) => cm.pt(aim(q)), follow: 0.6, nod: track(t, 9, [c[1], 2, 14], [c[3] - 0.1, 10, 10], [up[5] + 0.5, 1, 14]), turn: no * 1.6, tilt: 2.2 * Math.sin(t * 0.85 - 0.5) + 3 * lost * Math.sin(t * 1.7), blink: pulse(t, c[2] - 0.02, 5, 2, 6), head: { expr: { from: "counting", to: "delight", u: 0.55 * lost }, mouth: lips(t, [[c[0], "u", 0.42], [c[1], "e", 0.34], [c[2], "o", 0.26], [c[3], "u", 0.42]]) },
     st: { n: 4, ups, lean: 2.6 * sway, sway: 0.5 * Math.sin(t * 0.85 - 0.7), arm: { 0: { grip: tip, elbow: cm.pt([268, 1335]), hand: { pose: "point", side: 1, ang: clamp(deg, -100, 10), to: null } }, 1: { cut: 0.56 } } } });
   // the children: she gets him by the wrist, one step away
-  const go = sm(t, up[4], 26), step = sm(t, up[5] + 0.1, 30), ph = 0.12 + step, kd = (o = {}) => ({ t, pull: go * 0.9, luz: { dx: 42 - 24 * step, dy: 6 * step, lookAt: cm.pt([300, 1330]), st: { phase: ph, sway: -2.5 * go, ...(o.near ? { near: o.near } : {}) } }, nilo: { dx: 34 - 22 * step, dy: 5 * step, turn: 6 * Math.sin(t * 0.6), st: { phase: ph + 0.4, far: { pose: "relax", W: [-66, -230] } } } });
+  const shy = 0.55 * sm(t, up[5] + 0.08, 7) + 0.45 * sm(t, up[6] + 0.08, 7) + 0.25 * pulse(t, up[5] + 0.08, 5, 1, 9) + 0.25 * pulse(t, up[6] + 0.08, 5, 1, 9);      // they shrink back when the last hands rise
+  const go = sm(t, up[4], 26), step = sm(t, up[5] + 0.1, 30), ph = 0.12 + step, kd = (o = {}) => ({ t, pull: go * 0.9, luz: { dx: 50 + 44 * step - 8 * shy, dy: 6 * step, lookAt: cm.pt([300, 1330]), st: { phase: ph, sway: -2.5 * go - 2 * shy, sh: 0.9 * shy, lean: 5 - 5 * shy, ...(o.near ? { near: o.near } : {}) } }, nilo: { dx: 38 + 40 * step - 10 * shy, dy: 5 * step, turn: 6 * Math.sin(t * 0.6), st: { phase: ph + 0.4, sh: 0.9 * shy, lean: 5 - 4 * shy, far: { pose: "relax", W: [-66, -230] } } } });
   let kids = SC.pair("backPair", view, cm, kd()); const w = kids.nilo.at.wristL, s = kids.contact.hand; if (go > 0.001) kids = SC.pair("backPair", view, cm, kd({ near: { pose: "onShoulder", to: "wristGrip", u: sm(t, up[4] + 0.2, 10) * 0.999, grip: mid(s, w, go), side: 1, bend: 1, fit: 1.1 } }));
   return SC.stage(view, t, { cam: cm, set: { shade: 0.6 }, people: [her, kids] });
 }
 
 // ---------------------------------------------------------------- 24 the pull; a drum far away
 function S24(t, x) {
-  const view = "PULL", dr = x.cues.far_drum, cm = SC.cam(view, { push: drift(x.u, 0.96, 1), at: [450, 1000], dx: 66 }), z = cm.k(1), hit = dr.reduce((v, d) => v + pulse(t, d, 1, 1, 9), 0), tw = dr[3], jerk = dr.reduce((v, d, i) => v + pulse(t, d - 0.14 + i * 0.03, 5, 2, 9), 0), pull = clamp(0.55 + 0.35 * jerk + 0.1 * Math.sin(t * 3));
-  const kids = SC.pair("pullArm", view, cm, { t, pull, luz: { head: { expr: "pleading" }, lookAt: cm.pt([840, 960]), dx: -10 * jerk }, nilo: { dx: -6 * jerk, lookAt: (q) => track(q, cm.pt([1060, 1000]), [tw + 0.12, cm.pt([330, 640]), 9]), follow: 0.35, head: { expr: { from: "dazed", to: "lipTwitch", u: sm(t, tw, 6) }, twitch: pulse(t, tw + 0.05, 3, 6, 8), yaw: lerp(44, 18, sm(t, tw + 0.2, 12)) }, st: { far: { pose: "open", W: [96, -300], bend: 1 } } } });
-  const cnt = (q) => { const i = Math.max(0, Math.floor((q - x.t0) / 0.42)), h = [[800, 640], [1010, 500], [1130, 620], [870, 480], [960, 430]]; return mid(h[(i + 4) % 5], h[i % 5], sm(q, x.t0 + i * 0.42, 6)); };
-  const her = SC.put("tunda", view, cm, { t, pose: "wreath", at: { x: 940, y: 1330, k: 124, head: [905, 660] }, lookAt: (q) => cm.pt(cnt(q)), follow: 0.9, head: { expr: "counting", mouth: lips(t, [[x.t0 + 0.3, "u", 0.25], [x.t0 + 1.2, "e", 0.25], [x.t0 + 2, "u", 0.25]]) }, st: { n: 9, ups: [1, 0, 1, 1, 1, 1, 1] } });                       // the ninth is the one with the shrimp, in front of us
-  const m = kids.nilo.at.mouth, arm = herArm({ from: [1400, 1330], elbow: [1290, 1240], k: cm.k(200), hand: { pose: "offer", side: -1, grip: [m[0] + 98 * z + 6 * Math.sin(t), m[1] + 12 * z] }, held: (at) => HD.shrimp({ x: at.grip[0], y: at.grip[1], k: 138 * z, side: -1, ang: 6, tuck: true, t }).svg });
+  const view = "PULL", dr = x.cues.far_drum, cm = SC.cam(view, { push: drift(x.u, 1.2, 1.26), at: [560, 1330], dx: 82 }), z = cm.k(1), hit = dr.reduce((v, d) => v + pulse(t, d, 1, 1, 9), 0), tw = dr[3], jerk = dr.reduce((v, d, i) => v + pulse(t, d - 0.14 + i * 0.03, 5, 2, 9), 0), pull = clamp(0.25 + 0.35 * jerk + 0.08 * Math.sin(t * 3));
+  const kids = SC.pair("pullArm", view, cm, { t, pull, luz: { head: { expr: "pleading" }, lookAt: cm.pt([840, 960]), dx: 92 - 10 * jerk }, nilo: { dx: -30 - 6 * jerk, lookAt: (q) => track(q, cm.pt([1060, 1000]), [tw + 0.12, cm.pt([330, 640]), 9]), follow: 0.35, head: { expr: { from: "dazed", to: "lipTwitch", u: sm(t, tw, 6) }, twitch: pulse(t, tw + 0.05, 3, 6, 8), yaw: lerp(44, 18, sm(t, tw + 0.2, 12)) }, st: { far: { pose: "open", W: [96, -300], bend: 1 } } } });
+  const cnt = (q) => { const i = Math.max(0, Math.floor((q - x.t0) / 0.42)), h = [[590, 520], [800, 500], [860, 640], [630, 480], [720, 430]]; return mid(h[(i + 4) % 5], h[i % 5], sm(q, x.t0 + i * 0.42, 6)); };
+  const her = SC.put("tunda", view, cm, { t, pose: "wreath", at: { x: 690, y: 1300, k: 124, head: [688, 610] }, lookAt: (q) => cm.pt(cnt(q)), follow: 0.9, head: { expr: "counting", mouth: lips(t, [[x.t0 + 0.3, "u", 0.25], [x.t0 + 1.2, "e", 0.25], [x.t0 + 2, "u", 0.25]]) }, st: { n: 9, ups: [0, 1, 1, 1, 1, 1, 1] } });                       // the ninth is the one with the shrimp, in front of us
+  const m = kids.nilo.at.mouth, gS = [m[0] + 80 * z + 6 * Math.sin(t), m[1] + 14 * z], arm = herArm({ from: [gS[0] + 190 * z, gS[1] + 420 * z], elbow: [gS[0] + 92 * z, gS[1] + 250 * z], k: cm.k(200), hand: { pose: "offer", side: -1, grip: gS, ang: 24, bendMax: 72 }, held: (at) => HD.shrimp({ x: at.grip[0], y: at.grip[1], k: 128 * z, side: -1, ang: 14, tuck: true, t }).svg });
   const built = SC.setOf(view, t, { cam: cm, set: { shade: 0.5 } }); built.front = `<g transform="translate(0 ${(2.4 * hit).toFixed(1)})">${built.front}</g>`;
   const rings = dr.map((d, i) => { const u = lin(t, d, 24); return u > 0 && u < 1 ? MG.mudRipple({ x: cm.pt([330 + i * 26, 690], 0.45)[0], y: cm.pt([330, 690], 0.45)[1], k: 150, t, u, squash: 0.24 }) : ""; }).join("");
   return SC.stage(view, t, { cam: cm, built, under: rings, people: [her, kids, arm.svg] });
@@ -119,7 +125,7 @@ function back(t, x, cm, last) {
   return SC.stage(view, t, { cam: cm, set: { shade: 0.45, sunStop: last ? 1 - joy : sm(t, held, 8) }, people: [her, kids] });
 }
 const S25 = (t, x) => back(t, x, SC.cam("BACK", { push: drift(x.u, 1, 1.05), at: [530, 960], dx: -150 * Math.min(1, (Math.min(t, x.cues.breath_held) - x.t0) / (x.cues.breath_held - x.t0)) }), false);
-const S26 = (t, x) => back(t, x, SC.cam("BACK", { push: drift(x.u, 1.62, 1.7), at: [748, 1120], dx: 0 }), true);
+const S26 = (t, x) => back(t, x, SC.cam("BACK", { push: drift(x.u, 1.36, 1.43), at: [538, 1179], dx: 0 }), true);
 
 const ALL = { 17: S17, 18: S18, 19: S19, 20: S20, 21: S21, 22: S22, 23: S23, 24: S24, 25: S25, 26: S26 };
 export function draw(shot, t, x) { return ALL[shot](t, x); }
