@@ -48,3 +48,6 @@ whole frame, `export const HEAD` in the board. 17. Not posted near Dark River (a
 1. Design wave: Opus codes `dullahan.mjs`; grey-box the cottage beside key I1; builders: `stillness.mjs`, stock slots, set dressing. Strip of the six risks through the gates; ONE fresh check; ONE fix batch, blocking items only.
 2. Shot spec from STORY.md + views + vo times; the board. Sounds and music cues are made in parallel, placed on the shot times.
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #dullahan, ledger row, improvement loop, clip PR waits "merge it").
+
+## DELIVERED 22 Dec 2026, 12:30 Berlin
+final/dullahan-1.08x.mp4 (82.7 s). Everything else: DELIVERY.md. Open: the Codex cover (cover/run-cover.ps1 + cover-prompt.md, files already on the PC under D:\viral engine\dullahan\cover), needs the PC on.
