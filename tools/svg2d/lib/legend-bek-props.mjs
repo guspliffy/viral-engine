@@ -79,26 +79,25 @@ function lobePos(mouth, dir, k, a, j, seed, strength) {
   return [x, y];
 }
 const BREATH_LINE = "#9fb4d8";
-// the lobes drawn as ONE airy puff: ONE union outline (3 px, every lobe stroked and filled in the line colour, then every lobe filled white on top, no shade crescents),
-// and only two soft inner lobe lines (.35) so the overlaps do not turn into scallops
+// the lobes drawn as ONE airy puff: round lobes, one union outline, a cool rim only along the underside of the whole cloud, no inner lines (22 Dec: inner lines and a see-through fade read as a stone in front of a face)
 function cloudSvg(lobes, lw, fillC, shC, lnC) {
-  const ds = lobes.map((L) => smooth(lobeShape(L.p[0], L.p[1], L.r, L.s), true, 0.55));
-  const inner = ds.slice(1, 3).map((d) => `<path d="${d}" fill="none" stroke="${lnC}" stroke-width="${n(Math.max(1, lw * 0.8))}" stroke-opacity=".35" stroke-linejoin="round"/>`).join("");
-  return ds.map((d) => `<path d="${d}" fill="${lnC}" stroke="${lnC}" stroke-width="6" stroke-linejoin="round"/>`).join("") + ds.map((d) => `<path d="${d}" fill="${fillC}"/>`).join("") + inner;
+  const c = (L, dx, dy, r) => `<circle cx="${n(L.p[0] + dx)}" cy="${n(L.p[1] + dy)}" r="${n(Math.max(0.5, r))}"/>`, w = Math.max(2, lw);
+  return `<g fill="${lnC}">${lobes.map((L) => c(L, 0, 0, L.r + w)).join("")}</g><g fill="${shC}">${lobes.map((L) => c(L, 0, 0, L.r)).join("")}</g><g fill="${fillC}">${lobes.map((L) => c(L, -0.07 * L.r, -0.16 * L.r, L.r * 0.88)).join("")}</g>`;
 }
+// one puff: seven round lobes leave the mouth one after the other, spread, rise a little and then SHRINK away one by one (it breaks into small bits and is gone): never a big see-through blob
+const PUFF = [[0.15, 0], [0.135, 0.75], [0.13, -0.8], [0.115, 0.35], [0.105, -0.05], [0.085, 1], [0.07, -0.9]], GONE = [9, 4, 7, 2, 5, 0, 3];
 function puffSvg(mouth, dir, k, age, st, seed) {
-  const strength = st.strength, life = 50, alpha = age < 22 ? 1 : clamp(1 - (age - 22) / (life - 22)), lobes = [], pts = [];
-  const NL = strength >= 0.6 ? 4 : 3, RMAX = [0.26, 0.245, 0.215, 0.18];
+  const S = st.strength, a0 = dir * Math.PI / 180, ux = Math.cos(a0), uy = Math.sin(a0), NL = S >= 0.6 ? 7 : 5, K = k * S, lobes = [], pts = [];
   for (let j = 0; j < NL; j++) {
-    const a = age - j * 3.1; if (a <= 0) continue;
-    const p = lobePos(mouth, dir, k, a, j, seed, strength), grow = 1 - Math.exp(-a / 5.5), late = 1 + 0.38 * sm(a / 46), thin = 1 - 0.18 * sm((age - 24) / 26);
-    const r = RMAX[j] * k * strength * grow * late * thin;
+    const a = age - j * 1.5; if (a <= 0) continue;
+    const e = 1 - Math.exp(-a / 8), along = K * (0.1 + (0.62 - 0.065 * j) * e + 0.0035 * a), side = K * 0.15 * PUFF[j][1] * e * (1 + 0.012 * a) + Math.sin(a / 9 + j * 1.9 + seed) * 0.012 * K;
+    const r = K * PUFF[j][0] * (0.92 + 0.16 * hash(seed * 7 + j)) * (1 - Math.exp(-a / 5)) * (1 - sm((age - 20 - 1.6 * GONE[j]) / 13));
     if (r < 1.2) continue;
-    lobes.push({ p, r, s: seed * 11 + j * 7 }); pts.push([p[0] - r, p[1] - r], [p[0] + r, p[1] + r]);
+    const q = [mouth[0] + ux * along - uy * side, mouth[1] + uy * along + ux * side - 0.0045 * k * a];
+    lobes.push({ p: q, r }); pts.push([q[0] - r, q[1] - r], [q[0] + r, q[1] + r]);
   }
   if (!lobes.length) return null;
-  const lw = Math.max(1.3, 0.011 * k);
-  return { svg: `<g opacity="${n(alpha * 100) / 100}">${cloudSvg(lobes, lw, E.breath, E.breathS, BREATH_LINE)}</g>`, bbox: bboxOf(pts), alpha };
+  return { svg: `<g opacity=".94">${cloudSvg(lobes, 0.009 * k, E.breath, E.breathS, BREATH_LINE)}</g>`, bbox: bboxOf(pts), alpha: lobes.length / NL };
 }
 export function breath(mouth, dir, k, t, o = {}) {
   const st = { strength: o.strength ?? 1, hold: o.hold ?? 0 }, period = o.period ?? 80, start = o.start ?? 0, seed = o.seed ?? 1, count = o.count ?? Infinity;
@@ -120,12 +119,12 @@ export function breath(mouth, dir, k, t, o = {}) {
 export function breathBig(mouth, k, t, o = {}) {
   const dur = o.dur ?? 5.5, u = (t - (o.t0 ?? 0)) / dur, seed = o.seed ?? 1, S = o.strength ?? 1; breathBig.LAST = null;
   if (u <= 0 || u >= 1) return "";
-  const fadeOut = 1 - sm((u - (1 - 1.2 / dur)) / (1.2 / dur)), alpha = clamp(Math.min(sm(u / 0.1), fadeOut) * 0.96), lobes = [], NL = 7;
+  const fadeOut = 1 - sm((u - (1 - 1.2 / dur)) / (1.2 / dur)), alpha = 0.95, lobes = [], NL = 9;
   for (let j = 0; j < NL; j++) {
     const a = u * 165 - j * 5.2; if (a <= 0) continue;
-    const rise = (a / 165) ** 1.25 * 1.9 * k * S, sway = Math.sin(a / 33 + seed + j * 0.7) * 0.07 * k * S, side = (hash(seed + j * 4.3) - 0.5) * 0.36 * k * S;
+    const rise = (a / 165) ** 1.25 * 1.9 * k * S, sway = Math.sin(a / 33 + seed + j * 0.7) * 0.07 * k * S, side = [-0.02, 0.17, -0.19, 0.08, 0.27, -0.1, -0.29, 0.02, 0.2][j] * k * S * (1 + 0.35 * u);
     const p = [mouth[0] + side * sm(a / 30) + sway, mouth[1] - rise * (0.82 + 0.05 * j) - 0.05 * k * S * (1 - Math.exp(-a / 12))];
-    const r = (0.15 + 0.12 * (NL - j) / NL) * k * S * (1 - Math.exp(-a / 20)) * (1 + 0.55 * sm(a / 150));
+    const r = (0.1 + 0.085 * (NL - j) / NL) * k * S * (1 - Math.exp(-a / 14)) * (1 + 0.45 * sm(a / 150)) * (1 - sm((fadeOut > 0.999 ? 0 : 1 - fadeOut) * 1.7 - 0.09 * [4, 1, 6, 2, 0, 5, 3, 7, 0][j]));
     if (r > 1.2) lobes.push({ p, r, s: seed * 13 + j * 9 });
   }
   if (!lobes.length) return "";
