@@ -1,0 +1,347 @@
+{
+ "_about": "The Red Envelope (Taiwan ghost marriage), folklore recipe A, v2 22 Dec 2026. Speakers: N narrator, J Jun (24), L Lin (23), M the Mother (about 50), E Mei the paper bride (20). VoxCPM2; narrator read 15 % faster. Voices matched to each age. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster",
+   "steps": 30
+  },
+  "J": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "style": "a real young man of twenty-four, natural sincere voice, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "L": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman of twenty-three, warm and lively, full clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/re-mother.wav",
+   "style": "a real mother of fifty, warm mature voice, full of feeling",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/re-mei.wav",
+   "style": "a real young woman of twenty, very sweet, calm, polite, strangely even, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L103",
+   "J",
+   "Is that... hair?",
+   "puzzled, a little disgusted, clear normal voice"
+  ],
+  [
+   "L104",
+   "M",
+   "She chose you!",
+   "overjoyed, crying with happiness, loud and clear"
+  ],
+  [
+   "L105",
+   "J",
+   "Who? Who chose me?",
+   "confused, startled, clear"
+  ],
+  [
+   "L113",
+   "J",
+   "Lin... marry me.",
+   "nervous, happy, full of love, clear normal voice"
+  ],
+  [
+   "L114",
+   "L",
+   "Jun... where did you get this?",
+   "moved, happy, then a little doubtful"
+  ],
+  [
+   "L115",
+   "J",
+   "I... I saved up for it.",
+   "a bit too quick, smiling, clear normal voice"
+  ],
+  [
+   "L116",
+   "L",
+   "Jun... my finger.",
+   "puzzled, then frightened, clear"
+  ],
+  [
+   "L117",
+   "N",
+   "When it reaches her heart, she's gone.",
+   "grim, urgent, clear"
+  ],
+  [
+   "L118",
+   "L",
+   "Jun... who is she?",
+   "shocked, hurt, clear full voice, normal volume"
+  ],
+  [
+   "L119",
+   "E",
+   "His wife.",
+   "calm, sweet, very sure, full clear voice"
+  ],
+  [
+   "L121",
+   "L",
+   "Jun, I can't feel my face.",
+   "terrified, crying"
+  ],
+  [
+   "L123",
+   "J",
+   "Mei... will you marry me?",
+   "crying, giving up, sincere, clear voice"
+  ],
+  [
+   "L125",
+   "E",
+   "Yes. I will.",
+   "happy, sweet, full clear voice"
+  ],
+  [
+   "L127",
+   "L",
+   "He's mine!",
+   "furious, shouting, full voice"
+  ],
+  [
+   "L129",
+   "L",
+   "I've got you.",
+   "relieved, loving, warm, full clear voice"
+  ],
+  [
+   "L130",
+   "L",
+   "Jun? Say something.",
+   "loving, then suddenly worried, clear"
+  ],
+  [
+   "L203",
+   "J",
+   "Is that... hair?",
+   "puzzled, a little disgusted, clear normal voice"
+  ],
+  [
+   "L204",
+   "M",
+   "She chose you!",
+   "overjoyed, crying with happiness, loud and clear"
+  ],
+  [
+   "L205",
+   "J",
+   "Who? Who chose me?",
+   "confused, startled, clear"
+  ],
+  [
+   "L213",
+   "J",
+   "Lin... marry me.",
+   "nervous, happy, full of love, clear normal voice"
+  ],
+  [
+   "L214",
+   "L",
+   "Jun... where did you get this?",
+   "moved, happy, then a little doubtful"
+  ],
+  [
+   "L215",
+   "J",
+   "I... I saved up for it.",
+   "a bit too quick, smiling, clear normal voice"
+  ],
+  [
+   "L216",
+   "L",
+   "Jun... my finger.",
+   "puzzled, then frightened, clear"
+  ],
+  [
+   "L217",
+   "N",
+   "When it reaches her heart, she's gone.",
+   "grim, urgent, clear"
+  ],
+  [
+   "L218",
+   "L",
+   "Jun... who is she?",
+   "shocked, hurt, clear full voice, normal volume"
+  ],
+  [
+   "L219",
+   "E",
+   "His wife.",
+   "calm, sweet, very sure, full clear voice"
+  ],
+  [
+   "L221",
+   "L",
+   "Jun, I can't feel my face.",
+   "terrified, crying"
+  ],
+  [
+   "L223",
+   "J",
+   "Mei... will you marry me?",
+   "crying, giving up, sincere, clear voice"
+  ],
+  [
+   "L225",
+   "E",
+   "Yes. I will.",
+   "happy, sweet, full clear voice"
+  ],
+  [
+   "L227",
+   "L",
+   "He's mine!",
+   "furious, shouting, full voice"
+  ],
+  [
+   "L229",
+   "L",
+   "I've got you.",
+   "relieved, loving, warm, full clear voice"
+  ],
+  [
+   "L230",
+   "L",
+   "Jun? Say something.",
+   "loving, then suddenly worried, clear"
+  ],
+  [
+   "L303",
+   "J",
+   "Is that... hair?",
+   "puzzled, a little disgusted, clear normal voice"
+  ],
+  [
+   "L304",
+   "M",
+   "She chose you!",
+   "overjoyed, crying with happiness, loud and clear"
+  ],
+  [
+   "L305",
+   "J",
+   "Who? Who chose me?",
+   "confused, startled, clear"
+  ],
+  [
+   "L313",
+   "J",
+   "Lin... marry me.",
+   "nervous, happy, full of love, clear normal voice"
+  ],
+  [
+   "L314",
+   "L",
+   "Jun... where did you get this?",
+   "moved, happy, then a little doubtful"
+  ],
+  [
+   "L315",
+   "J",
+   "I... I saved up for it.",
+   "a bit too quick, smiling, clear normal voice"
+  ],
+  [
+   "L316",
+   "L",
+   "Jun... my finger.",
+   "puzzled, then frightened, clear"
+  ],
+  [
+   "L317",
+   "N",
+   "When it reaches her heart, she's gone.",
+   "grim, urgent, clear"
+  ],
+  [
+   "L318",
+   "L",
+   "Jun... who is she?",
+   "shocked, hurt, clear full voice, normal volume"
+  ],
+  [
+   "L319",
+   "E",
+   "His wife.",
+   "calm, sweet, very sure, full clear voice"
+  ],
+  [
+   "L321",
+   "L",
+   "Jun, I can't feel my face.",
+   "terrified, crying"
+  ],
+  [
+   "L323",
+   "J",
+   "Mei... will you marry me?",
+   "crying, giving up, sincere, clear voice"
+  ],
+  [
+   "L325",
+   "E",
+   "Yes. I will.",
+   "happy, sweet, full clear voice"
+  ],
+  [
+   "L327",
+   "L",
+   "He's mine!",
+   "furious, shouting, full voice"
+  ],
+  [
+   "L329",
+   "L",
+   "I've got you.",
+   "relieved, loving, warm, full clear voice"
+  ],
+  [
+   "L330",
+   "L",
+   "Jun? Say something.",
+   "loving, then suddenly worried, clear"
+  ]
+ ],
+ "say": {
+  "L103": "Is that... hair?",
+  "L114": "Joon... where did you get this?",
+  "L116": "Joon... my finger!",
+  "L118": "Joon... who is she?",
+  "L121": "Joon, I can't feel my face.",
+  "L123": "May... will you marry me?",
+  "L130": "Joon? Say something.",
+  "L203": "Is that... hair?",
+  "L214": "Joon... where did you get this?",
+  "L216": "Joon... my finger!",
+  "L218": "Joon... who is she?",
+  "L221": "Joon, I can't feel my face.",
+  "L223": "May... will you marry me?",
+  "L230": "Joon? Say something.",
+  "L303": "Is that... hair?",
+  "L314": "Joon... where did you get this?",
+  "L316": "Joon... my finger!",
+  "L318": "Joon... who is she?",
+  "L321": "Joon, I can't feel my face.",
+  "L323": "May... will you marry me?",
+  "L330": "Joon? Say something."
+ }
+}
