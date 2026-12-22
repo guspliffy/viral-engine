@@ -176,7 +176,7 @@ function shot10A(t, x) {
 function shot10B(t, x) {
   const s = t - x.f0, sorry = x.voEnd("L09") - x.f0, u = s < sorry + .1 ? .3 * out(0, .2, s) : .3 + .2 * sm(sorry + .1, sorry + .45, s) + .5 * sm(sorry + .55, 1.12, s), off = clamp((s - 1.12) / .75), R = JH.hall("PAPER", s, {});
   const d = dad("plank", { ...V("PAPER", "dad"), t: s, state: "asleep", yaw: -12, pitch: 2, nostril: .2, slit: 0, blink: 1, paper: off > 0 ? { state: "off", u: off } : { state: "finger", u } }), f = d.at.paper.finger ?? d.at.forehead;
-  const let0 = off > 0 ? f0(dad("plank", { ...V("PAPER", "dad"), t: s, state: "asleep", yaw: -12, pitch: 2, paper: { state: "finger", u: 1 } })) : f, tip = [let0[0] - 185 * sm(1.14, 1.76, s), let0[1] + 170 * sm(1.14, 1.76, s)];   // she lets go; the hand stays in the air beside his face
+  const let0 = off > 0 ? f0(dad("plank", { ...V("PAPER", "dad"), t: s, state: "asleep", yaw: -12, pitch: 2, paper: { state: "finger", u: 1 } })) : f, tip = [let0[0] - 105 * sm(1.14, 1.76, s), let0[1] + 190 * sm(1.14, 1.76, s)];   // she lets go; the hand stays in the air beside his face
   const h = limb({ who: "girl", from: [-420, 1750], grip: tip, pose: "press", k: 560, bend: -1, side: 1, light: 1, owner: "girl.near", touch: { id: "dad" }, t: s });
   return wrap(lerp(1, 1.06, sm(0, 1.8, s)), [560, 960], R.back + d.front + h.arm + h.under + h.over + R.front + R.light);
 }
