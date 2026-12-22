@@ -52,6 +52,19 @@ const S = {
     row(950, 330, "pour (18a), every 3rd frame", "moon", "80 0 920 1518", (T) => { const h = skinHide("pour", { u: T / .92, t: T * 1.4, breath: e((T - .7) / .2) }); return h.back + '<path d="M480,780 L610,850 640,1010 700,1150 740,1500 760,1920 230,1920 270,1500 300,1150 340,1000 355,850Z" fill="#8a7ca0"/>' + h.front; });
     row(1280, 230, "turns -45 .. 45 (8)", "lamp", "140 100 860 989", (T) => { const y = -45 + 98 * T, h = skinHide("hang", { t: T * 3, turn: y, top: [[430, 90], [690, 90]], face: { x: 555, y: 600, k: 430, yaw: y, roll: 0 } }); return h.back + h.front; });
     await sheet("motion", n * w, 1510, s, 1200); },
+  async checks() {
+    const { judge } = await import("../../../headcheck.mjs"), kb = (s) => (s.length / 1024).toFixed(0), f = (o) => { const q = skinFace({ x: 540, y: 900, t: 1, ...o }); return q.back + q.inner + q.front; };
+    console.log("face KB  empty 0/38/80:", [0, 38, 80].map((y) => kb(f({ yaw: y }))).join(" "), "| worn, jaw 1:", [0, -32, -80].map((y) => kb(f({ yaw: y, state: "worn", jaw: 1 }))).join(" "), "| k 1180, 1000:", kb(f({ k: 1180 })), kb(f({ k: 1000, state: "worn", eyes: 1 })));
+    const all = (o) => o.back + o.front + (o.hands ?? ""); for (const h of ["hang", "pour", "drag", "flap"]) console.log("hide", h, kb(all(skinHide(h, { t: 1, u: .8 })))); for (const b of ["bed", "nose", "dart", "glide", "water"]) console.log("body", b, kb(all(selkieBody(b, { t: 1, u: .5, jaw: 1 })))); console.log("bigHand", kb(all(bigHand({ u: 1 }))));
+    // jumps: every 1 deg / every 2 % of the jaw, how far does an anchor or an outline box move
+    let worst = 0, w = ""; const nums = (o) => { const q = skinFace({ x: 0, y: 0, k: 400, t: 1, ...o }); return ["crown", "chin", "mouth", "nose", "eyeL", "eyeR", "throat"].map((n) => [n, q.at[n]]).concat(q.at.hood && (o.jaw ?? 0) > .05 ? [["hood", [q.at.hood.x, q.at.hood.y]]] : []); };
+    const run = (l, g, a, b, st) => { let p = nums(g(a)); for (let v = a + st; v <= b; v += st) { const c = nums(g(v)); c.forEach(([n, q]) => { const o = p.find((x) => x[0] === n); if (!o) return; const d = Math.hypot(q[0] - o[1][0], q[1] - o[1][1]); if (d > worst) { worst = d; w = `${l} ${v.toFixed(2)} ${n}`; } }); p = c; } }; for (const jaw of [0, .55, 1]) run("yaw at jaw " + jaw, (v) => ({ yaw: v, jaw, state: "worn" }), -90, 90, 1); for (const y of [0, -33, -80]) run("jaw at yaw " + y, (v) => ({ yaw: y, jaw: v, state: "worn" }), 0, 1, .02); console.log("largest step of an anchor at k 400:", worst.toFixed(1), "px,", w);
+    const H = skinHide("hang", { t: .8 }); console.log("frame 0: nose", H.at.nose.map(Math.round), "chin", H.at.chin.map(Math.round), "mouth", H.at.mouth.map(Math.round), "| frame 24: nose", selkieBody("bed", { t: .8 }).at.nose.map(Math.round));
+  },
   async try() { const [, , , js, W = 900, H = 900] = process.argv; await sheet("try", +W, +H, eval(js), 1100); },
 };
-await S[which]();
+// as a board for limbgate / headcheck: one second per hide kind and pose, moving
+const KINDS = [["hang", (t) => skinHide("hang", { t })], ["pour", (t, u) => skinHide("pour", { t, u })], ["drag", (t, u) => skinHide("drag", { t, u })], ["flap", (t) => skinHide("flap", { t })], ["bed", (t, u) => selkieBody("bed", { t, jaw: u })], ["nose", (t) => selkieBody("nose", { t })], ["dart", (t, u) => selkieBody("dart", { t, u })], ["glide", (t) => selkieBody("glide", { t, jaw: 1 })], ["water", (t, u) => selkieBody("water", { t, jaw: 1 - u })], ["bigHand", (t, u) => bigHand({ t, u })]];
+export const W = 1080, H = 1920, FPS = 30, DUR = KINDS.length, LINES = [], TIMELINE = KINDS.map(([id], i) => ({ id, at: i, shot: id, t0: i, t1: i + 1, start: i, end: i + 1 }));
+export function draw(t) { SK.resetIds(); SK.mood("moon"); const i = Math.min(KINDS.length - 1, Math.floor(t)), q = KINDS[i][1](t, t - i); return q.back + q.front + (q.hands ?? ""); }
+if (process.argv[1]?.endsWith("selkie-proof.mjs")) await S[which]();
