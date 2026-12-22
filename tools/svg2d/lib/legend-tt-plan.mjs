@@ -43,5 +43,5 @@ export const KNOCKS = {
   12: [0.15, 0.32, 0.49, 0.79, 1.1, 1.27, 1.44, 1.74],   // SA: Hana's elbow three and one, Mika's mitten the same back
   22: [0.62, 0.79, 0.96, 1.2], 30: [1.46, 1.63, 1.8, 2.1],   // SB: Hana's elbow
 };   // KNOCKS[shot] = [t, t, t, t] (three and one), same clock
-export function cam(z = 1, [px, py] = [540, 960], [dx, dy] = [0, 0], rot = 0) { const r = (v) => Math.round(v * 1000) / 1000; return `translate(${r(px + dx)} ${r(py + dy)})${rot ? ` rotate(${r(rot)})` : ""} scale(${r(z)}) translate(${r(-px)} ${r(-py)})`; }
+export function cam(z = 1, [px, py] = [540, 960], [dx, dy] = [0, 0], rot = 0) { const r = (v) => Math.round(v * 1e5) / 1e5; return `translate(${r(px + dx)} ${r(py + dy)})${rot ? ` rotate(${r(rot)})` : ""} scale(${r(z)}) translate(${r(-px)} ${r(-py)})`; }
 export { clamp };
