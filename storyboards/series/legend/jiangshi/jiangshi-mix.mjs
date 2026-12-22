@@ -216,7 +216,7 @@ breathOut(W("L24", "love", 0.05), -16, "her big breath out: relief", 1, 2.4); ne
 bell(S(35, 0.5), -17, "the far bell: the same bell", { far: 1, len: 2.6, take: 0 }); snap(S(35, 0.52), -8, "both heads snap together: crack 1", 2); bone(S(35, 0.52), -11, "crack 2, exactly together", 1);
 cloth(S(35, 1.2), -38, "the girl's eyes open", 5);
 hug(S(36, 0.0), -27, "Mom turns back to her", 0, 1.1); creak(S(36, 0.35), -27, "stiff thumb (as 13)", 5); rasp(S(36, 0.5), -27, "thumb strokes her cheek", 0);
-breathOut(S(36, 0.85), -34, "her clouds, white between them", 0, 1.2); breathOut(S(36, 2.0), -35, "her cloud", 2, 1.2);
+breathOut(S(36, 1.9), -31, "her cloud, the first since Mom began to speak", 2, 1.2);   // none under L25: she holds hers, Mom has none
 rasp(W("L26", "don't", -0.05), -29, "her hand over Mom's mouth", 1); cloth(W("L26", "don't", 0.3), -35, "she shakes her head", 4); breathOut(S(37, 0.95), -37, "her breath goes up past Mom's hand", 3, 1.4);
 creak(S(37, 0.2), -27, "wood creak", 3); creak(S(37, 2.6), -16, "the long arm lets go of the post", 2); snap(S(37, 2.62), -12, "it hangs: one jerk", 1); groan(S(37, 2.65), -25, "wood settles", 0, 0.9);
 bell(DUR - 0.14, -11, "the far bell on the last frame (cuts the flute)", { far: 1, len: 1.0, take: 0 });
