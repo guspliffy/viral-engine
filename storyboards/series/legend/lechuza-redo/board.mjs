@@ -78,7 +78,7 @@ export const SUBS = { on: true };
 // ---------------------------------------------------------------- kit
 const inRuns = (R, t) => R.reduce((v, [a, b]) => Math.max(v, clamp((t - a) / 0.12) * clamp((b - t) / 0.12)), 0);
 // her chest (THE TELL): still through the whole film; from cues.breathIn it lifts for the first time, later it goes with every breath of the learned cry; one seen breath at cues.lastBreath
-export const chestAt = (t) => { const C = TIM.cues; if (t < C.breathIn) return 0; if (t < C.threads) return ease((t - C.breathIn) / 1.1); if (t >= C.lastBreath) return ease((t - C.lastBreath) / 0.7) * (1 - 0.85 * ease((t - C.lastBreath - 0.85) / 0.6)); if (t >= C.learned[0] && t < C.learned[1]) return 0.5 - 0.5 * Math.cos((t - C.learned[0]) / 1.05 * 2 * Math.PI); return 0; };
+export const chestAt = (t) => { const C = TIM.cues; if (t < C.breathIn) return 0; if (t < C.threads) return ease((t - C.breathIn) / 1.1); if (t >= C.lastBreath) return ease((t - C.lastBreath) / 0.7) * (1 - 0.85 * ease((t - C.lastBreath - 0.85) / 0.6)); for (const [a, b] of C.breaths) if (t >= a - 0.05 && t < b + 1.0) return ease((t - a + 0.05) / 0.5) * (1 - ease((t - b) / 1.0)); return 0; };
 export const knotsAt = (t) => { const C = TIM.cues; let k = 0; if (t >= C.firstKnot) k = 1; for (const [a, v] of C.knots) if (t >= a) k = v; return k; };
 const moodFor = (s, t) => {
   const C = TIM.cues, m = SH[s.n].mood;
@@ -92,7 +92,7 @@ export function kitAt(time) {
   let framing = null, f0 = null, f1 = null;
   for (const [k, a, b] of sh.framings ?? []) if (t >= a - 1e-9 && t < b) { framing = k; f0 = a; f1 = b; }
   const [ma, mb, mu] = moodFor(s, t);
-  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, cues: TIM.cues, T, LINE, talk, word, LZ, mood: ma, moodB: mb, moodU: mu, herCry: Math.max(inRuns(TIM.cues.herCry, t), inRuns([TIM.cues.learned], t)), nicoCry: inRuns(TIM.cues.nicoCry, t), chest: chestAt(t), knots: knotsAt(t) };
+  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, cues: TIM.cues, T, LINE, talk, word, LZ, mood: ma, moodB: mb, moodU: mu, herCry: Math.max(inRuns(TIM.cues.herCry, t), inRuns([TIM.cues.learned], t) * (1 - inRuns(TIM.cues.breaths, t))), nicoCry: inRuns(TIM.cues.nicoCry, t), chest: chestAt(t), knots: knotsAt(t) };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;

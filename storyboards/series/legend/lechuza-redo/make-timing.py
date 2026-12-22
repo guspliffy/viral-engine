@@ -48,6 +48,8 @@ shots=[dict(shot=s[0],t0=F(s[1]),t1=F(S[i+1][1] if i+1<len(S) else END+.4),mood=
 cues={k:round(v,3) for k,v in M.items()}
 cues.update(smile=round(wd("L19",5),3),cryOut=round(M["cry"]+.12,3),cryStop=round(M["yard"],3),L05=S5,L09=S9,his=round(wd("L11",3),3),yours=round(wd("L11",7),3),gasp=round(M["gasp"]+1.45,3),breathIn=round(M["breath"]+.7,3),lie=round(a("L13"),3),turnHead=round(M["turn"]+.45,3),lastBreath=round(M["turn"]+2.2,3),latch=round(M["latch"],3),black=round(END,3),windowLit=round(M["light"]+.8,3),
  knots=[[round(S9[0][0],3),4],[round(S9[1][0],3),7],[round(S9[2][0],3),11],[round(a("L10"),3),12]],firstKnot=round(wd("L08",2)+.35,3),herCry=[[round(M["cry"]+.12,3),round(M["yard"],3)],[round(a("L07")-.25,3),round(M["claw"]+1,3)],[round(M["stare"],3),round(M["right"]+.9,3)]],nicoCry=[[round(a("L07")-.25,3),round(M["claw"]+1,3)],[round(M["stare"],3),round(M["right"]+.9,3)],[round(M["gasp"]+1.45,3),round(M["free"]+1.2,3)]],learned=[round(z("L16")+.5,3),round(M["turn"]+.3,3)])
+# THE TELL: where she now stops and breathes in (cry silent for .48 s, chest up); the same list drives the sound mix
+cues["breaths"]=[[round(t,3),round(t+.48,3)] for t in (M["hear"]+.85,M["light"]+1.15,M["over2"] if "over2" in M else a("L17")+1.1,a("L18")+.5,z("L18")-.35)]
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Mouth closes at voEnd. Black from cues.black to end.",end=round(F(END+.4),4),shots=shots,cues=cues,lines=L),open(HERE+"/timing.json","w"),indent=1,ensure_ascii=False)
 for s in shots: print(s["shot"],s["t0"],round(s["t1"]-s["t0"],2),s["view"],[k for k in L if s["t0"]-.01<=L[k]["at"]<s["t1"]])
 print("end",F(END+.4),"posted",round((END+.4)/1.08,2)); print(json.dumps(cues))
