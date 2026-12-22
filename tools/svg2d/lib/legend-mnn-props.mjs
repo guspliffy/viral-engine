@@ -27,13 +27,13 @@ function bell(x, y, r, ang) {
   return shape(d, E.silver, lw, `<path d="${path([[0.1 * r, 0.3 * r], [0.35 * r, 1 * r], [0.05 * r, 2.1 * r], [1.2 * r, 2 * r], [1.1 * r, 0.6 * r]].map(T))}" fill="${E.silverD}"/>` + line([[-0.5 * r, 0.75 * r], [-0.58 * r, 1.1 * r], [-0.46 * r, 1.4 * r]].map(T), r * 0.34, { col: E.silverL })
     + line([[-0.62 * r, 1.42 * r], [0, 1.6 * r], [0.62 * r, 1.42 * r]].map(T), r * 0.3) , { swell: 0 });
 }
-export function anklet({ x = 0, y = 0, w = 100, flat = 0.3, ang = 0, t = 0, swing = 0, gap = 0, lie = false, bells = 9 } = {}) {
+export function anklet({ x = 0, y = 0, w = 100, flat = 0.3, ang = 0, t = 0, swing = 0, gap = 0, lie = false, bells = 7 } = {}) {
   const rx = w / 2, ry = Math.max(0.5, rx * flat), th = Math.max(2.5, w * 0.062), lw = Math.max(1.8, w * 0.024), S = T2(x, y, ang), g = gap * 52 * D;
   const P = (a) => S([rx * Math.cos(a), ry * Math.sin(a)]);
   const arc = (a0, a1) => { const n = 12; let d = "M" + P(a0).map(f1).join(" "); const st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * i, k = st / 3, p = (q, s) => S([rx * (Math.cos(q) - Math.sin(q) * s), ry * (Math.sin(q) + Math.cos(q) * s)]); d += "C" + [p(a, k), p(a + st, -k), P(a + st)].map((v) => v.map(f1).join(" ")).join(" "); } return d; };
   const band = (a0, a1, far) => { const id = MN.uid("a"); return `<g fill="none" stroke-linecap="round"><path id="${id}" d="${arc(a0, a1)}" stroke-width="${f1(th + lw * 2)}" stroke="${E.ink}"/></g>` + `<path d="${arc(a0, a1)}" fill="none" stroke="${far ? E.silverD : E.silver}" stroke-width="${f1(th)}" stroke-linecap="round"/>` + (far ? "" : `<path d="${arc(lerp(a0, a1, 0.52), lerp(a0, a1, 0.82))}" fill="none" stroke="${E.silverL}" stroke-width="${f1(th * 0.42)}" stroke-linecap="round"/>`); };
   const B = Array.from({ length: bells }, (_, i) => (i + 0.5) / bells * TAU).filter((a) => a > g + 0.06 && a < TAU - g - 0.06).map((a) => {
-    const [bx, by] = P(a), sn = Math.sin(a), own = Math.sin(t * 7 + a * 2.1) * swing * 0.35, an = lie ? Math.atan2(Math.sin(a) * 0.6, Math.cos(a)) / D - 90 : swing + own; return { sn, s: bell(bx, by + (lie ? 0 : th * 0.25), w * 0.058 * lerp(0.8, 1.06, (sn + 1) / 2), an) }; });
+    const [bx, by] = P(a), sn = Math.sin(a), own = Math.sin(t * 7 + a * 2.1) * swing * 0.35, an = lie ? Math.atan2(Math.sin(a) * 0.6, Math.cos(a)) / D - 90 : swing + own; return { sn, s: bell(bx, by + (lie ? 0 : th * 0.25), w * 0.072 * lerp(0.75, 1.06, (sn + 1) / 2), an) }; });
   const back = B.filter((b) => b.sn < 0).map((b) => b.s).join("") + band(Math.PI, TAU - g, true), front = band(g, Math.PI, false) + B.filter((b) => b.sn >= 0).map((b) => b.s).join("");
   return { back, front, svg: back + front, at: { grip: P(-Math.PI / 2), open: P(0) } };
 }
@@ -111,18 +111,14 @@ export function ashFall({ x = 540, y0 = 900, y1 = 1500, w = 300, a = 1, t = 0, s
   return loop(30, (i) => { const h = (q) => hash(seed + i * q); if (h(1.7) > a) return ""; const per = 0.55 + 0.6 * h(2.9), q = (t / per + h(3.7)) % 1, big = i % 5 === 0, r = w * (big ? 0.03 + 0.02 * h(8.1) : 0.008 + 0.012 * h(8.1)) * (1 - 0.5 * q * q), px = x + (h(4.3) - 0.5) * w * (0.85 + 0.4 * q) + Math.sin(t * 3 + i) * w * 0.03, py = lerp(y0, y1, q * q * 0.75 + q * 0.25), T = T2(px, py, q * 260 + i * 40);
     return `<path d="${path([[-r * 1.2, 0], [-r * 0.2, -r * 0.8], [r, -r * 0.3], [r * 0.7, r * 0.7], [-r * 0.5, r * 0.8]].map(T))}" fill="${[M.ash, M.ashL, M.ashD][i % 3]}"${big ? ` stroke="${E.ink}" stroke-width="3"` : ""}/>`; });
 }
-// ---------- white smoke: flat curls that climb, turn over and thin out
+// ---------- white smoke: columns of soft puffs that swell, curl over and thin out; one silhouette, two tones
 export function smoke({ x = 540, y = 1000, w = 300, h = 420, a = 1, t = 0, seed = 2, wind = 40 } = {}) {
-  if (a <= 0.01) return ""; let s = "";
-  const N = 7; for (let layer = 0; layer < 2; layer++) for (let i = 0; i < N; i++) {
-    const b = i + layer * 20, h1 = hash(seed + b * 3.1), h2 = hash(seed + b * 5.9), per = 1.5 + 0.9 * h1, q = (t / per + h2) % 1; if (h1 * 0.8 > a) continue;
-    const x0 = x + ((i + 0.5) / N - 0.5) * w * 0.95, H = h * (0.5 + 0.5 * h1) * lerp(0.6, 1, a), len = 0.42, wide = w * (0.08 + 0.06 * h2) * lerp(0.6, 1, a), C = [], life = Math.sin(Math.PI * q);
-    for (let j = 0; j <= 7; j++) { const v = j / 7, k = q * 1.25 - len * (1 - v), c = clamp(k, 0, 1.3); C.push([x0 + Math.sin(c * 6 + h1 * 9 - t * 0.7) * w * 0.09 * c * 1.6 + wind * c * c, y - H * c, k]); }
-    const wd = (v) => wide * Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.1)) ** 0.8 * life, L = [], R = []; C.forEach((p, j) => { const v = j / 7, q0 = C[Math.max(0, j - 1)], q1 = C[Math.min(7, j + 1)], l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, nx = -(q1[1] - q0[1]) / l, ny = (q1[0] - q0[0]) / l, bump = 1 + 0.35 * Math.sin(j * 2.4 + h1 * 20); L.push([p[0] + nx * wd(v) * bump, p[1] + ny * wd(v) * bump]); R.push([p[0] - nx * wd(v) * (2 - bump), p[1] - ny * wd(v) * (2 - bump)]); });
-    if (life < 0.06) continue; const d = path([...L, ...R.reverse()]);
-    s += `<g opacity="${f1(100 * (layer ? 0.9 : 0.6) * Math.min(1, life * 1.8)) / 100}"><path d="${d}" fill="${layer ? mix(M.smoke, "#ffffff", 0.45) : mix(M.smoke, M.ashD, 0.35)}"/>` + (layer ? line(C.slice(1, 7).map((p, j) => [p[0] + wide * 0.35, p[1]]), wide * 0.3 * life, { col: mix(M.smoke, M.ashD, 0.3) }) : "") + `</g>`;
-  }
-  return s;
+  if (a <= 0.01) return ""; const lo = [], mid = [], hi = [], N = 6, K = 8;
+  for (let i = 0; i < N; i++) { const h1 = hash(seed + i * 3.1), h2 = hash(seed + i * 5.9), big = 0.55 + 0.45 * h1, H = h * big * lerp(0.45, 1, a), x0 = x + ((i + 0.5) / N - 0.5) * w * 0.9;
+    for (let j = 0; j < K; j++) { const q = (t * (0.42 + 0.16 * h2) + j / K + h2) % 1, r = w * 0.085 * lerp(0.7, 1.15, h1) * lerp(0.5, 1, a) * Math.min(1, q * 7 + 0.35) * (1 + 0.7 * q) * (1 - q ** 3) ** 0.9; if (r < 1.5) continue;
+      const px = x0 + Math.sin(q * 5.5 + i * 2 + t * 0.6) * w * 0.12 * q + wind * q * q, py = y - H * (q ** 0.85) - r * 0.2, blob = (dx, dy, m) => path(Array.from({ length: 7 }, (_, z) => { const v = z / 7 * TAU + j, rr = r * m * (1 + 0.13 * Math.sin(z * 2.6 + j * 3 + i)); return [px + dx * r + Math.cos(v) * rr, py + dy * r + Math.sin(v) * rr]; }));
+      lo.push(blob(0.1, 0.16, 1.05)); mid.push(blob(0, 0, 0.92)); hi.push(blob(-0.22, -0.24, 0.55)); } }
+  return `<g opacity=".88"><path d="${lo.join("")}" fill="${mix(M.smoke, M.ashD, 0.42)}"/><path d="${mid.join("")}" fill="${M.smoke}"/><path d="${hi.join("")}" fill="${mix(M.smoke, "#ffffff", 0.6)}"/></g>`;
 }
 // ---------- the oil lamp of key-I1: brass foot with flowers, glass, a living flame
 export function oilLamp({ x = 113, y = 1150, h = 250, t = 0, on = 1, halo = true } = {}) {
@@ -134,6 +130,6 @@ export function oilLamp({ x = 113, y = 1150, h = 250, t = 0, on = 1, halo = true
   const flower = (fx, fy) => loop(5, (i) => { const a = i / 5 * TAU - 1.57, p = T([fx + Math.cos(a) * 0.022, fy + Math.sin(a) * 0.022]); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(h * 0.013)}" fill="${M.band}"/>`; });
   const svg = shape(foot, M.brass, lw, `<path d="${path([[0.05, -0.45], [0.09, -0.3], [0.04, -0.17], [-0.2, -0.13], [0, -0.06], [-0.2, 0.02], [0.3, 0.02], [0.3, -0.45]].map(T))}" fill="${M.brassD}"/>` + line([[-0.17, -0.26], [-0.13, -0.32], [-0.07, -0.36]].map(T), h * 0.02, { col: E.flameCore, op: 0.8 }) + flower(-0.12, -0.23) + flower(0, -0.215) + flower(0.12, -0.23)) + shape(wheel, M.brass, lw * 0.8) + shape(burner, M.brassD, lw, line([[-0.08, -0.475], [0, -0.465], [0.08, -0.475]].map(T), lw * 0.6, { col: M.band }))
     + `<path d="${glass}" fill="${on > 0.02 ? E.flame : M.skyC}" opacity="${f1(100 * (on > 0.02 ? 0.3 + 0.1 * fl * on : 0.35)) / 100}"/>` + flame + ink(glass, lw * 0.8) + line([[-0.075, -0.62], [-0.085, -0.72], [-0.052, -0.84]].map(T), h * 0.014, { col: E.white, op: 0.85 });
-  const c = T([0, f0 - 0.09]), disc = (r, s0) => path(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU, q = r * h * (1 + 0.035 * Math.sin(i * 2.3 + s0) + 0.012 * Math.sin(t * 7 + i)); return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q]; })), hal = halo && on > 0.02 ? `<path d="${disc(0.5, 1)}" fill="${E.flame}" opacity="${f1(100 * on * 0.2) / 100}"/><path d="${disc(0.33, 4)}" fill="${E.flame}" opacity="${f1(100 * on * 0.26) / 100}"/>` : "";
+  const c = T([0, f0 - 0.09]), disc = (r, s0) => path(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU, q = r * h * (1 + 0.012 * Math.sin(i * 2.3 + s0) + 0.012 * Math.sin(t * 7 + i)); return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q]; })), hal = halo && on > 0.02 ? `<path d="${disc(0.5, 1)}" fill="${E.flame}" opacity="${f1(100 * on * 0.2) / 100}"/><path d="${disc(0.33, 4)}" fill="${E.flame}" opacity="${f1(100 * on * 0.26) / 100}"/>` : "";
   return { halo: hal, svg: hal + svg, at: { flame: c, handle: T([-0.2, -0.26]) } };
 }
