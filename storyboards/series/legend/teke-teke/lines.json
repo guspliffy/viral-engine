@@ -1,0 +1,197 @@
+{
+ "_about": "Teke Teke (Japan), folklore recipe A, v3 LOCKED (hook 2) 22 Dec 2026. Speakers: N narrator, T Teke Teke, M Mika (16), H Hana (16), G Grandma. VoxCPM2. Never write quiet, close, small or the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, read 15 % faster"
+  },
+  "T": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman, full clear voice, very polite, like a shop assistant, a little too calm",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "a girl of sixteen, normal speaking voice at full volume, nervous",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "H": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a girl of sixteen, normal speaking voice at full volume, warm and friendly",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a real woman of about 70, strong clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "She wants your legs. Or your best friend's.",
+   "dark, plain first, a small pause, then the threat"
+  ],
+  [
+   "L02",
+   "T",
+   "Do you need your legs?",
+   "polite, friendly, as if offering tea"
+  ],
+  [
+   "L03",
+   "N",
+   "Teh-keh teh-keh hates waiting.",
+   "low, clear on the name, a little amused"
+  ],
+  [
+   "L04",
+   "M",
+   "Take hers.",
+   "fast, it slips out"
+  ],
+  [
+   "L05",
+   "H",
+   "Meeka...?",
+   "a girl calls her friend by name, hurt, does not understand yet"
+  ],
+  [
+   "L06",
+   "T",
+   "Thank you.",
+   "polite, pleased"
+  ],
+  [
+   "L07",
+   "N",
+   "A train took her legs. Everyone looked away.",
+   "bitter, plain"
+  ],
+  [
+   "L08",
+   "N",
+   "Next morning.",
+   "plain"
+  ],
+  [
+   "L09",
+   "M",
+   "Hana! You got away!",
+   "laughing and crying"
+  ],
+  [
+   "L10",
+   "M",
+   "You won't tell anyone?",
+   "ashamed, quick"
+  ],
+  [
+   "L11",
+   "H",
+   "Never.",
+   "friendly, a little too calm"
+  ],
+  [
+   "L12",
+   "H",
+   "But she'll ask you again.",
+   "kind, like good advice"
+  ],
+  [
+   "L13",
+   "H",
+   "Go ahead. I'll catch up.",
+   "cheerful"
+  ],
+  [
+   "L14",
+   "G",
+   "Teh-keh teh-keh only takes what you give away.",
+   "serious, every word counts"
+  ],
+  [
+   "L15",
+   "G",
+   "Hana wasn't at school. Did you...?",
+   "afraid of the answer, stops herself"
+  ],
+  [
+   "L16",
+   "M",
+   "No.",
+   "flat"
+  ],
+  [
+   "L17",
+   "G",
+   "Good. Or there would be two.",
+   "relieved, then heavy"
+  ],
+  [
+   "L18",
+   "H",
+   "I caught up.",
+   "cheerful"
+  ],
+  [
+   "L19",
+   "M",
+   "I was scared.",
+   "breaking"
+  ],
+  [
+   "L20",
+   "H",
+   "Me too.",
+   "warm, honest"
+  ],
+  [
+   "L21",
+   "H",
+   "My feet? You gave them away.",
+   "friendly, not angry"
+  ],
+  [
+   "L22",
+   "T",
+   "Do you need your legs?",
+   "exactly like the first time"
+  ],
+  [
+   "L23",
+   "G",
+   "Mika? Who is with you?",
+   "calling from the next room"
+  ],
+  [
+   "L24",
+   "M",
+   "Take...",
+   "it slips out, she stops herself"
+  ],
+  [
+   "L25",
+   "M",
+   "No. I need them. I need them!",
+   "desperate, loud"
+  ],
+  [
+   "L26",
+   "H",
+   "My turn.",
+   "light, like in a game"
+  ],
+  [
+   "L27",
+   "H",
+   "Did you need them more than me?",
+   "sad, really wants to know"
+  ]
+ ]
+}
