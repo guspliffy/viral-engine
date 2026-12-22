@@ -107,8 +107,8 @@ export function tekeHead(o) {
   const chin = out[11]; ice += icicle(chin[0] + k * .02, chin[1] - k * .01, k * .12, k * .012, talk * Math.sin(t * 31) * 2);
   // ---- hair
   const swing = o.past ? (() => { const v = follow((q) => { const a = o.past(q), b = o.past(q - .05); return [(a.x - b.x) / k + ((a.roll ?? 0) - (b.roll ?? 0)) * .008, 0]; }, t - .066, { hz: 5, damp: .8 }); return clamp(-v[0] * 2.2, -.35, .35); })() : 0;
-  const hair = hairOf({ S, F, R, out, k, w, cy, sy, sg, ay, t, talk, swing, roll, fitO, jaw, down });
-  const at = { crown: S([0, -.58]), chin, mouth: l2(up(0), lo(0), .5), eyeL: eye.ice, eyeR: eye.milk, neckTop: S([-.1 * sy, .34]), jawHinge: R([sg * -.36, .05, .05]) };
+  const hair = hairOf({ floor: o.floor, hl: o.hairLen ?? 1, S, F, R, out, k, w, cy, sy, sg, ay, t, talk, swing, roll, fitO, jaw, down });
+  const at = { crown: S([0, -.58]), chin, mouth: l2(up(0), lo(0), .5), eyeL: eye.ice, eyeR: eye.milk, neckTop: S([-.3 * sy, .3]), jawHinge: R([sg * -.36, .05, .05]) };
   logHead({ owner: o.owner ?? "teke", head: [x, y], rot: roll, headH: 1, headW: .82, k, neck: at.neckTop });
   return { back: hair.back, front: face + `<g fill="${M.frostL}" stroke="${E.rimIce}" stroke-width="1.5">${ice.length ? `<path d="${ice}"/>` : ""}</g>` + hair.front, at };
 }
@@ -118,12 +118,13 @@ function hairOf(h) {
   const { S, R, k, w, cy, sy, sg, ay, t, talk, swing, fitO, down } = h; let back = "", front = "", ice = "";
   const cap = fitO(turn(CF, CQ, CP, ay)), cx = -.12 * sy, parts = [], lines = [], half = .42 + .1 * Math.abs(sy);
   // the wet mass behind the neck: one dark curtain with a cut end
-  const m0 = S([cx, .02]), mw = half * k, low = [[-1.0, .4], [-.94, .86], [-.8, .7], [-.66, 1.18], [-.52, .8], [-.4, .98], [-.3, .84], [-.12, 1.34], [.02, .9], [.2, 1.04], [.3, .82], [.56, 1.24], [.66, .8], [.84, .92], [1.0, .4]].map(([a, b], i) => [m0[0] + a * mw + swing * k * b * .5, m0[1] + b * k * .92, i % 14 ? 1 : 0]);
+  const m0 = S([cx, .02]), mw = half * k, low = [[-1.0, .4], [-.94, .86], [-.8, .7], [-.66, 1.18], [-.52, .8], [-.4, .98], [-.3, .84], [-.12, 1.34], [.02, .9], [.2, 1.04], [.3, .82], [.56, 1.24], [.66, .8], [.84, .92], [1.0, .4]].map(([a, b], i) => [m0[0] + a * mw + swing * k * b * .5, Math.min(m0[1] + b * k * .92 * h.hl, (h.floor ?? 1e6) + .02 * k), i % 14 ? 1 : 0]);
   parts.push({ d: path([[m0[0] - mw * .9, m0[1] - .1 * k], ...low, [m0[0] + mw * .9, m0[1] - .1 * k]]), f: M.thairS });
+  const lie = (C, sd) => { if (h.floor === undefined) return C; const fl = h.floor; return C.map((p, j) => p[1] > fl ? [p[0] + sd * (p[1] - fl) * .75, fl + (.02 + .05 * hash(j)) * k] : p); };      // hair longer than the way to the floor lies there
   BACK.forEach(([a, len, wd, off], i) => {
     const r = [cx + Math.sin(a * D) * half, -.1 - Math.cos(a * D) * .48], p0 = S(r), od = S([cx + Math.sin(a * D) * 1.4, -.1 - Math.cos(a * D) * 1.4]), ol = Math.hypot(od[0] - p0[0], od[1] - p0[1]), ux = (od[0] - p0[0]) / ol, uy = (od[1] - p0[1]) / ol;
-    const side = ux >= 0 ? 1 : -1, f = off * (1 + .5 * hash(i * 3.1)), L = len * k * (.95 + .16 * hash(i)), sw = swing * k * (.6 + .5 * hash(i * 2.2)), kink = jit(i * 6.1, .03) * k, o1 = [p0[0] + ux * f * k, p0[1] + uy * f * k * .6];
-    const C = sample([p0, o1, [o1[0] + side * .09 * k + kink, o1[1] + .3 * L + (uy < 0 ? .1 * k : 0)], [o1[0] + side * .1 * k - kink + sw * .5, o1[1] + .66 * L], [o1[0] + side * (.06 + .1 * hash(i * 9)) * k + sw, o1[1] + L]], 2);
+    const side = ux >= 0 ? 1 : -1, f = off * (1 + .5 * hash(i * 3.1)), L = len * h.hl * k * (.95 + .16 * hash(i)), sw = swing * k * (.6 + .5 * hash(i * 2.2)), kink = jit(i * 6.1, .03) * k, o1 = [p0[0] + ux * f * k, p0[1] + uy * f * k * .6];
+    const C = lie(sample([p0, o1, [o1[0] + side * .09 * k + kink, o1[1] + .3 * L + (uy < 0 ? .1 * k : 0)], [o1[0] + side * .1 * k - kink + sw * .5, o1[1] + .66 * L], [o1[0] + side * (.06 + .1 * hash(i * 9)) * k + sw, o1[1] + L]], 2), side);
     parts.push({ d: path(tube(C, (s) => wd * k * .5 * (s < .15 ? .7 + 2 * s : 1) * Math.max(.02, 1 - Math.max(0, s - .2) / .8) ** .9, { tip: false })), f: i % 3 ? M.thair : M.thairS }); lines.push([C, i, side, wd]);
     if (i % 2 === 0) { const a2 = C[4], e = [a2[0] + side * (.12 + .08 * hash(i)) * k + sw * .7, a2[1] + .4 * L]; parts.push({ d: path(tube([a2, l2(a2, e, .5).map((v, q) => v + (q ? -.03 : side * .02) * k), e], (s) => .032 * k * (1 - s) + .4, { tip: false })), f: M.thair }); }
   });
@@ -148,7 +149,7 @@ function hairOf(h) {
   const over = [[-.37, -.24, .08, .95, .034, -1], [.375, -.22, .08, .9, .032, 1], [-.4, -.08, .02, .72, .026, -1], [.4, -.06, .02, .8, .026, 1]];
   over.forEach(([a, b, z, len, wd, sd], i) => {
     const p = h.F([a, b, z]), away = clamp((down[0] * sd + .55) / .5) * clamp((z * cy - a * sy + .3) / .2); if (away < .08) return;
-    const p0 = S(p), od = S([p[0] + sd * .05, p[1] + .08]), off = [od[0] - p0[0], od[1] - p0[1]], q = talk && i < 2 ? Math.sin(t * 36 + i) * 2.6 : 0, L = len * k * away;
+    const p0 = S(p), od = S([p[0] + sd * .05, p[1] + .08]), off = [od[0] - p0[0], od[1] - p0[1]], q = talk && i < 2 ? Math.sin(t * 36 + i) * 2.6 : 0, L = len * k * away * h.hl;
     const C = sample([p0, od, [od[0] + off[0] * .8 + swing * k * .3, od[1] + .45 * L], [od[0] + off[0] * .6 + swing * k * .5 + q, od[1] + L]], 2);
     front += fill(path(tube(C, (s) => wd * k * (1 - s) ** .7 + .4, { tip: false })), M.thair) + line(C.map((v) => [v[0] + sd * wd * .7 * k, v[1]]).slice(0, 6), w * .6, i % 2 ? M.tsheen : E.rimIce, { b: .7, st: 1 });
     const e = C[5]; ice += icicle(e[0], e[1] - .02 * k, k * .16 * away, k * .0075, q) + icicle(e[0] + sd * .014 * k, e[1] - .08 * k, k * .1 * away, k * .006, q);
