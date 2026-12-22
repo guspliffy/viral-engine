@@ -25,7 +25,8 @@ the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the boar
 wave. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths: `lib/mouthtime.mjs`.
 `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
-**3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
+**3. ONE check pass** over the whole board at once: `svg2d/quickdraft.mjs` (small silent video in 2-3 min, jumps and
+frozen pictures measured BEFORE the farm), `precheck`, `armcheck`, the limb and leg gates; the director
 writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes one
 items file per slice; a strip of `farm.mjs --preview` for stiff motion; ONE Sol batch for the film on the PC; the
 director's one 1200 px sheet per part. **Same turn:** the cover Codex job (prompt + 2-3 clean frames).
