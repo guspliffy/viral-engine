@@ -198,7 +198,7 @@ function arm(R, o) {
   const l1 = o.l[0] * k, l2 = o.l[1] * k;
   const solve = (w) => { if (o.E) return o.E; const d0 = dist(S, w), d = clamp(d0, Math.abs(l1 - l2) + 0.05 * k, 1e9), f = d > (l1 + l2) * 0.985 ? d / ((l1 + l2) * 0.985) : 1, a1 = l1 * f, a2 = l2 * f, ca = clamp((a1 * a1 + d * d - a2 * a2) / (2 * a1 * d), -1, 1), a = ang(S, w) + (o.bend ?? 1) * R.f * Math.acos(ca); return [S[0] + Math.cos(a) * a1, S[1] + Math.sin(a) * a1]; };
   const side = (h.side ?? 1) * R.f;
-  if (h.ring) { const q = { k, g: R.g, light: R.lt, rim: R.rim, side, ang: h.ang ?? 0, wristAng: h.wristAng, u: h.u ?? 1, r: h.r ?? 0.2 * k, flat: h.flat, x: h.grip[0], y: h.grip[1], scale: h.scale }; const id0 = fingerRing({ ...q }); W = id0.at.wrist; const El = solve(W); ring = fingerRing({ ...q, forearm: L2(El, W, 0.1) }); H = { shapes: [], at: ring.at }; }
+  if (h.ring) { const q = { k, g: R.g, light: R.lt, rim: R.rim, side, ang: h.ang ?? 0, wristAng: h.wristAng, u: h.u ?? 1, r: h.r ?? 0.2 * k, flat: h.flat, x: h.grip[0], y: h.grip[1], scale: h.scale }; const id0 = fingerRing({ ...q }); W = id0.at.wrist; const El = solve(W); ring = fingerRing({ ...q, forearm: L2(W, El, o.split ? clamp(((o.bare ?? 0) + 0.08) * k / dist(El, W), 0.1, 0.9) : 0.9) }); H = { shapes: [], at: ring.at }; }
   else {
     const hang = (e, w) => h.ang ?? ang(e, w) / D + (h.rel ?? 0) * R.f;
     if (h.grip) { let a = h.ang ?? 0; for (let i = 0; i < 3; i++) { const q = handGeo(R, h.pose, { ...h, side, ang: a, grip: h.grip }); W = q.at.wrist; a = hang(solve(W), W); if (h.ang !== undefined) break; } H = handGeo(R, h.pose, { ...h, side, ang: a, grip: h.grip }); W = H.at.wrist; }
@@ -234,7 +234,7 @@ function arm(R, o) {
   let sl = form(R, pts, M.pl, mix(M.pl, M.plD, 0.75), ins, { sh: 0.035, open: o.root === "closed" ? null : [1, pts.length - 4] });
   if (!torn && o.cuff !== 0) { const cw = 0.15 * k / (len * end), P1 = [[...G(-0.05, 1 - cw), 1], G(0.5, 1 - cw), [...G(1.05, 1 - cw), 1], [...G(1.05, 1.0), 1], G(0.5, 1.0), [...G(-0.05, 1.0), 1]]; sl += form(R, P1, M.pl, M.plD, plaid(R, [G(-0.05, 1 - cw), G(-0.05, 1 - cw / 2), G(-0.05, 1)], [G(1.05, 1 - cw), G(1.05, 1 - cw / 2), G(1.05, 1)], { nu: 3, from: 0.4 }), { sh: 0.03, rim: 0 }); }
   if (o.owner) {
-    logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k, headW: 0.8 * k, handLen: 0.7 * k, sleeveW: sw[0] * 2 * k, cuff: eEx, glove: W, side: true, creature: R.g > 0.05, holding: !!(h.ring || h.pose === "hold"), edge: o.edge, fore: o.fore ?? 1, under: o.under });
+    logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k, headW: 0.8 * k, handLen: 0.7 * k, sleeveW: sw[0] * 2 * k, cuff: W, glove: W, side: true, creature: R.g > 0.05, holding: !!(h.ring || h.pose === "hold"), edge: o.edge, fore: o.fore ?? 1, under: o.under });
     logHand({ owner: o.owner, wrist: W, tip: H.at.tip, grip: H.at.grip, pose: h.ring ? "hold" : h.pose, headH: k, big: true, holds: h.holds, touch: h.touch });
   }
   // split: the sleeve stays behind the body, only its last bit is drawn again over the forearm (a hand that reaches in front of everything)
@@ -281,7 +281,7 @@ function bent(pose, st) {
     ([x, y]) => by === null ? [x, y] : [x, y + (by - beam0) * clamp((N[1] - y) / (N[1] - beam0), 0, 1)],
   ]);
   const g = R.g, T = R.T, meas = pose === "measure", hr = pose === "lookBack" ? [-6, -12, 6] : meas ? [-38, -24, 6] : pose === "lean" ? [-40, -26, 8] : [-32, -30, 10];
-  const near = limb(R, st.near, { S: [828, 440], l: meas ? [1.12, 1.2] : [1.2, 1.3], bend: meas ? 1 : -1, bare: 0.98, torn: 0, hand: meas ? { pose: "hold", at: [352, 800], ang: 97, side: 1 } : pose === "lean" ? { pose: "hold", at: [430, 1210], side: 1 } : { pose: "flat", at: [545, 1452], ang: 163, side: -1 }, sw: [0.29, 0.275, 0.25, 0.22], rips: [[0.86, 0.2, 0.8, 0.42, 0.035]], nu: 3, seed: 4 }, true);
+  const near = limb(R, st.near, { S: [872, 440], l: meas ? [1.12, 1.2] : [1.2, 1.3], bend: meas ? 1 : -1, bare: 0.98, torn: 0, hand: meas ? { pose: "hold", at: [352, 800], ang: 97, side: 1 } : pose === "lean" ? { pose: "hold", at: [430, 1210], side: 1 } : { pose: "flat", at: [545, 1452], ang: 163, side: -1 }, sw: [0.29, 0.275, 0.25, 0.22], rips: [[0.86, 0.2, 0.8, 0.42, 0.035]], nu: 3, seed: 4 }, true);
   const far = limb(R, st.far ?? { hide: true }, { S: [690, 800], l: [1.05, 1.25], bend: -1, bare: 0.95, hand: { pose: "hold", at: [300, 742], ang: 200, side: -1 }, sw: [0.22, 0.21, 0.2, 0.175], seed: 9 }, false);
   // torso
   const top = [[676, 664], [664, 560], [672, 430], [706, 312], [772, 216], [864, 164], [980, 152], [1120, 156], [1260, 200], [1400, 340]], low = [[668, 716], [700, 782], [752, 858], [822, 934], [900, 996], [985, 1040], [1080, 1064], [1180, 1070], [1290, 1040], [1400, 960]];
@@ -294,10 +294,10 @@ function bent(pose, st) {
   // legs: he kneels, hips far back under the beam (only the table hides them)
   const F = 2110, legF = pants(R, [[1010, 1030], [985, 1300], [930, 1640], [800, 1890], [770, 2010], [850, 2090], [1080, F], [1420, 2106], [1440, 1990], [1200, 1930], [1230, 1500], [1250, 1040]], fold(R, [[960, 1860], [1020, 1700], [1080, 1500]], 1), { sh: 0.03 });
   const legN = boot(R, [[1500, 1940], [1700, 1960], [1800, 2040], [1790, 2112], [1500, 2112]]) + pants(R, [[896, 985], [905, 1120], [935, 1330], [925, 1600], [880, 1850], [872, 2010], [930, 2098], [1120, F], [1560, 2112], [1580, 1975], [1360, 1900], [1420, 1640], [1465, 1300], [1440, 1010], [1410, 900], [1300, 1010], [1150, 1052], [1010, 1036]], dark(R, [[1500, 900], [1290, 1260], [1240, 1640], [1200, 1890], [1590, 1990], [1600, 900]], 0.45, M.ink) + fold(R, [[985, 1064], [1010, 1200], [990, 1380]], 1) + fold(R, [[1180, 1900], [1080, 1840], [1010, 1720]], 1.1) + fold(R, [[1330, 1060], [1290, 1230], [1200, 1380]], 0.9) + seam(R, [[950, 1400], [945, 1620], [905, 1840]], 7));
-  logLeg({ owner: "dad.near", fig: "dad", hip: T([1250, 1100]), knee: T([900, 2030]), ankle: T([1560, 2060]), heel: T([1700, 1970]), toe: T([1790, 2110]), k: 1, headH: R.k, fwd: [-R.f, 0], planted: true, creature: true });
+  logLeg({ owner: "dad.near", fig: "dad", hip: T([1250, 1100]), knee: T([900, 2030]), ankle: T([1560, 2060]), heel: T([1700, 1970]), toe: T([1790, 2110]), toeFwd: [R.f, 0], k: 1, headH: R.k, fwd: [-R.f, 0], planted: true, creature: true });
   const nk = neck(R, [628, 838], [752, 690], 0.155, 0.2);
   const cF = flap(R, [[668, 716, 1], [640, 742], [668, 800], [716, 872, 1], [740, 800], [748, 742, 1]]), cN = flap(R, [[700, 612, 1], [752, 634], [800, 712], [828, 812, 1], [764, 778], [728, 812, 1], [716, 742], [694, 690]]);
-  const sN = strap(R, R.P([[930, 178], [830, 206], [752, 290], [722, 420], [736, 570], [790, 730], [850, 850], [912, 966]]), 0.066), sF = strap(R, R.P([[742, 790], [792, 872], [866, 968]]), 0.055);
+  const sN = strap(R, R.P([[975, 176], [876, 200], [796, 282], [764, 410], [774, 560], [816, 720], [866, 846], [920, 966]]), 0.066), sF = strap(R, R.P([[742, 790], [792, 872], [866, 968]]), 0.055);
   const but = button(R, [772, 752]) + button(R, [828, 844]) + button(R, [888, 928]);
   const body = legF + legN + torso + sF + but + cF + cN;
   const y = layers(R, near, far, { back: nk, front: body });
@@ -316,10 +316,10 @@ function lie(pose, st) {
     ([x, y]) => st.beamY === undefined ? [x, y] : [x, y + (H0[1] + (st.beamY - st.y) / (k / U) - 236) * ss(400, 236, y) * ss(400, 520, x)],
   ]);
   const T = R.T, hold = (p, v) => { const [hx, hy] = off(v), s0 = k * lerp(0.8, 1, v) / U; return [st.x + hx * f + (p[0] - H0[0]) * s0 * f, st.y + hy + (p[1] - H0[1]) * s0]; };
-  const nG = hold([506, 548], pose === "crawl" ? go(0.5) : 1), fG = hold([262, 506], pose === "crawl" ? go(0) : 1), lift = (sh) => { const v = clamp(u) * (NST + 0.35) - sh, q = (v % 1) / 0.55 * NST / (NST + 0.35) * 1.2; return u < 1 && v > 0 && q < 1 ? Math.sin(Math.PI * clamp(q)) * 0.16 * k : 0; };
+  const nG = hold([506, 548], pose === "crawl" ? go(0.5) : 1), fG = hold([292, 507], pose === "crawl" ? go(0) : 1), lift = (sh) => { const v = clamp(u) * (NST + 0.35) - sh, q = (v % 1) / 0.55 * NST / (NST + 0.35) * 1.2; return u < 1 && v > 0 && q < 1 ? Math.sin(Math.PI * clamp(q)) * 0.16 * k : 0; };
   nG[1] -= lift(0.5); fG[1] -= lift(0);
   const near = limb(R, { grip: nG, ...st.near }, { S: [524, 304], l: [0.47, 0.44], bend: -1, bare: 0.17, torn: 0.13, hand: { pose: "rest", ang: 152, side: -1 }, sw: [0.25, 0.23, 0.205, 0.19], patchV: 0, seed: 6, teeth: 3, fw: [0.12, 0.115, 0.1, 0.09], rips: [[0.2, 0.02, 0.34, 0.3, 0.05]] }, true);
-  const far = limb(R, { grip: fG, ...st.far }, { S: [330, 398], l: [0.92, 0.38], bend: 1, bare: 0.42, torn: 0.14, hand: { pose: "rest", ang: 14, side: 1 }, sw: [0.2, 0.19, 0.17, 0.16], seed: 12, fw: [0.12, 0.115, 0.1, 0.09] }, false);
+  const far = limb(R, { grip: fG, ...st.far }, { S: [330, 398], l: [0.9, 0.35], bend: 1, bare: 0.4, torn: 0.14, hand: { pose: "rest", ang: 14, side: 1 }, sw: [0.2, 0.19, 0.17, 0.16], seed: 12, fw: [0.12, 0.115, 0.1, 0.09] }, false);
   const top = [[384, 292], [440, 262], [500, 238], [562, 234], [626, 254], [700, 300], [790, 350], [900, 372]], bot = [[398, 440], [440, 462], [500, 470], [560, 474], [630, 480], [700, 486], [790, 486], [900, 480]];
   const Lm = even(sample(R.P(top), 4), 15), Rm = even(sample(R.P(bot), 4), 15);
   let ins = plaid(R, Lm, Rm, { nu: 5, per: 0.16, bulge: -0.06 }) + dark(R, [[392, 380], [470, 420], [600, 430], [740, 420], [900, 400], [900, 500], [380, 500]], 0.5) + dark(R, [[590, 270], [660, 330], [690, 420], [740, 470], [900, 480], [900, 350], [760, 300]], 0.3);
@@ -345,7 +345,7 @@ function giant(pose, st) {
   const own27 = pose === "giantSink", p0 = [205, 742], p1 = own27 ? [138, 560] : [176, 398], pS = [138, 900], q0 = L2(p0, p1, lift), arcX = -26 * Math.sin(Math.PI * clamp(st.lift ?? 1)), gp = L2([q0[0] + arcX, q0[1]], pS, sinkU);
   const grip = st.far?.grip ?? T(gp), rr = st.r ?? 0.17 * R.k;
   const far = bust && !st.far ? null : limb(R, { ring: true, grip, r: rr, u: st.ring ?? 1, ang: own27 ? (R.f > 0 ? 172 : 8) : R.f > 0 ? -14 : 194, side: own27 ? -1 : 1, wristAng: ((w) => R.f > 0 ? w : 180 - w)(own27 ? lerp(20, -42, sinkU) : lerp(84, 108, lift)), top: true, scale: 1.4, ...st.far }, { S: [362, 330], l: [1.62, 1.12], bend: -1, bare: 0.62, torn: 0.24, hand: {}, split: 0.36, sw: [0.25, 0.235, 0.21, 0.2], seed: 21, teeth: 4, fw: [0.13, 0.12, 0.1, 0.09], rips: [[0.3, 0.2, 0.5, 0.36, 0.05]] }, false);
-  const near = bust && !st.near ? null : limb(R, st.near, { S: [552, 296], l: [0.86, 0.94], bend: -1, bare: 0.52, torn: 0.24, hand: { pose: "rest", at: [345, 846], ang: 166, side: -1, scale: 1.2 }, sw: [0.26, 0.24, 0.225, 0.24], seed: 14, teeth: 4, fw: [0.13, 0.12, 0.11, 0.1], rips: [[0.2, 0.1, 0.34, 0.24, 0.04], [0.8, 0.3, 0.66, 0.42, 0.035]] }, true);
+  const near = bust && !st.near ? null : limb(R, st.near, { S: [592, 300], l: [0.86, 0.88], bend: -1, bare: 0.52, torn: 0.24, hand: { pose: "rest", at: [345, 846], ang: 166, side: -1, scale: 1.2 }, sw: [0.26, 0.24, 0.225, 0.24], seed: 14, teeth: 4, fw: [0.13, 0.12, 0.11, 0.1], rips: [[0.2, 0.1, 0.34, 0.24, 0.04], [0.8, 0.3, 0.66, 0.42, 0.035]] }, true);
   let legs = "";
   if (!bust) {
     const back = pants(R, [[470, 520], [600, 500], [660, 640], [690, 820], [700, 985], [440, 990], [420, 840], [440, 680]], dark(R, [[560, 560], [600, 760], [580, 1000], [720, 1000], [700, 560]], 0.5, M.ink) + fold(R, [[560, 560], [570, 660], [540, 760]], 1));
@@ -382,7 +382,7 @@ function giant(pose, st) {
 function kneel(pose, st) {
   const U = 160, hug = pose === "hug", hu = hug ? ease(st.u ?? 1) : 0, R = rig(U, [215, 892], { g: 0, ...st }, [breathW(240, 540, 110, U, st), leanW(200, 720, 260, (st.lean ?? 0) + (hug ? 7 * hu : 0))]), T = R.T, g = R.g;
   const near = limb(R, st.near, { S: [178, 496], l: [1.06, 1.02], bend: 1, bare: 0, hand: hug ? { pose: "pat", at: [lerp(330, 372, hu), lerp(640, 560, hu)], ang: lerp(20, -14, hu), side: 1 } : { pose: "rest", at: [274, 792], ang: 34, side: 1 }, sw: [0.23, 0.215, 0.205, 0.165], fw: [0.12, 0.11, 0.1, 0.09], seed: 5 }, false);
-  const far = limb(R, st.far, { S: [300, 474], l: hug ? [0.92, 0.86] : [0.8, 0.74], bend: hug ? 1 : 1, bare: 0, hand: hug ? { pose: "pat", at: [lerp(400, 386, hu), lerp(690, 640, hu)], ang: lerp(20, 0, hu), side: -1 } : { pose: "hold", at: [428, 218], ang: -28, side: 1 }, sw: [0.2, 0.19, 0.175, 0.15], fw: [0.12, 0.11, 0.1, 0.09], seed: 8 }, true);
+  const far = limb(R, st.far, { S: [300, 474], l: hug ? [1.0, 0.95] : [0.8, 0.74], bend: hug ? 1 : 1, bare: 0, hand: hug ? { pose: "pat", at: [lerp(400, 386, hu), lerp(690, 640, hu)], ang: lerp(20, 0, hu), side: -1 } : { pose: "hold", at: [428, 218], ang: -28, side: 1 }, sw: [0.2, 0.19, 0.175, 0.15], fw: [0.12, 0.11, 0.1, 0.09], seed: 8 }, true);
   const legs = pants(R, [[232, 660], [292, 632], [336, 624], [368, 640], [377, 690], [366, 760], [346, 850], [330, 892], [262, 890], [258, 800], [230, 740]], dark(R, [[280, 700], [296, 760], [290, 900], [250, 900], [240, 700]], 0.4, M.ink) + fold(R, [[352, 668], [310, 712], [286, 760]], 1.2) + fold(R, [[336, 700], [308, 744], [292, 780]], 0.8))
     + boot(R, [[44, 884], [56, 852], [92, 806], [128, 796], [138, 838], [120, 892], [60, 894]])
     + pants(R, [[106, 706], [98, 752], [112, 806], [118, 872], [150, 892], [330, 893], [342, 862], [322, 806], [284, 770], [252, 730], [262, 650], [180, 670]], dark(R, [[90, 760], [150, 812], [240, 846], [340, 876], [330, 900], [90, 900]], 0.42, M.ink) + fold(R, [[120, 800], [180, 836], [262, 862]], 1.1) + fold(R, [[142, 816], [138, 850], [146, 884]], 0.8) + fold(R, [[250, 740], [212, 756], [190, 790]], 0.9));
@@ -415,7 +415,7 @@ function standBack(pose, st) {
   const body = leg(1) + leg(-1) + form(R, R.P(pts), M.pl, mix(M.pl, M.plD, 0.75), ins) + pants(R, [[-68, -304], [0, -296], [68, -304], [66, -250], [0, -236], [-66, -250]], fold(R, [[0, -292], [2, -262], [0, -240]], 0.8)) + strap(R, R.P([[-46, -512], [-34, -450], [-6, -398]]), 0.05, false) + strap(R, R.P([[46, -512], [34, -450], [4, -398]]), 0.05, false) + strap(R, R.P([[0, -404], [0, -350], [0, -298]]), 0.055);
   const nk = neck(R, [2, -560], [0, -512], 0.2, 0.22), col = flap(R, [[-36, -526, 1], [0, -540], [36, -526, 1], [40, -508], [0, -500], [-40, -508]]);
   const y = layers(R, null, null, { back: nk, front: (L ? L.svg : "") + (Q ? Q.svg : "") + body + col });
-  if (L) logLeg({ owner: "dad.L", fig: "dad", hip: T([-34, -290]), knee: T([-36, -150]), ankle: T([-34, -30]), heel: T([-34, 0]), toe: T([-36, -4]), k: 1, headH: R.k, fwd: [0, 0], fore: 1, planted: true });
+  if (L) logLeg({ owner: "dad.L", fig: "dad", hip: T([-34, -290]), knee: T([-36, -150]), ankle: T([-34, -30]), heel: T([-34, 0]), toe: T([-62, 0]), k: 1, headH: R.k, fwd: [0, 0], fore: 1, planted: true });
   return { ...y, at: outAt(R, headAt(R, [4, -586], 158, 2 + 4 * su, 6 + 14 * su), L, Q, { neck: T([0, -520]), chest: T([0, -420]), lap: T([0, -280]), floor: T([0, 0]) }) };
 }
 
@@ -443,13 +443,13 @@ function doorOut(st) {
   const b = bent("lookBack", { ...st, x: X, y: Y, k: kk, flip: !(st.flip ?? false), beamY: lerp(Math.min(y0 - 0.3 * k, Y - 1.35 * kk), y0 + 0.16 * k, ease(rng(0.02, 0.36, u))), near: { hide: true }, far: { hide: true } });
   const c = WL.uid("o"), cut = ease(rng(0, 0.3, u)), rx = [lerp(-600, x0, cut), lerp(-600, y0, cut), lerp(1700, x1, cut), lerp(2500, y1, cut)], clip = `<clipPath id="${c}"><rect x="${f1(rx[0])}" y="${f1(rx[1])}" width="${f1(rx[2] - rx[0])}" height="${f1(rx[3] - rx[1])}"/></clipPath>`, wrap = (s) => `<g clip-path="url(#${c})">${s}</g>`;
   // the last arm stays behind on the right door post, then slides out after him
-  const R = rig(1, [0, 0], { g: 1, ...st, x: 0, y: 0, k: kk, flip: false }), aO = ease(rng(0.8, 1, u)), S = [X + 0.5 * kk * 1, Y + 0.35 * kk], gp = [lerp(x1 + 0.06 * k, x0 - 0.1 * k, aO), lerp(y0 + 2.0 * k, y0 + 2.3 * k, aO)];
+  const R = rig(1, [0, 0], { g: 1, ...st, x: 0, y: 0, k: kk, flip: false }), aO = ease(rng(0.68, 1, u)), S = [X + 0.5 * kk * 1, Y + 0.35 * kk], gp = [lerp(x1 + 0.06 * k, x0 - 0.1 * k, aO), lerp(y0 + 2.0 * k, y0 + 2.3 * k, aO)];
   const A = arm(R, { S, hand: { pose: "doorEdge", grip: gp, ang: lerp(-18, 10, aO), side: 1 }, l: [1.15, 1.25], bend: 1, bare: 0.98, sw: [0.25, 0.235, 0.22, 0.2], patch: !(st.flip ?? false), owner: "dad.L", seed: 4 });
   return { clip, back: clip + wrap(b.back), front: wrap(b.front + A.svg), hands: "", under: "", headWrap: wrap, at: { ...b.at, near: A.at, handL: A.at.grip, handR: A.at.grip } };
 }
 // 7B: only the hand is still in the room. edge = [x, y] the free edge of the leaf now; from = where the arm comes out of the dark (behind the leaf)
 export function doorHand(o) {
-  const R = rig(1, [0, 0], { g: 1, ...o, x: 0, y: 0 }), sd = o.side ?? 1, u = ease(o.u ?? 1), g0 = [o.edge[0] + sd * lerp(-0.5, 0.15, u) * o.k, o.edge[1]], H = handGeo(R, "doorEdge", { grip: g0, ang: sd > 0 ? 0 : 180, side: sd }), S = o.from ?? [o.edge[0] - sd * 1.6 * o.k, o.edge[1] + 0.35 * o.k], A = arm(R, { S, hand: { pose: "doorEdge", grip: g0, ang: sd > 0 ? 0 : 180, side: sd }, l: [1.15, 1.25], bend: 1, bare: 0.98, torn: 0, sw: [0.25, 0.235, 0.22, 0.2], owner: "dad.L", patch: true });
+  const R = rig(1, [0, 0], { g: 1, ...o, x: 0, y: 0 }), sd = o.side ?? 1, u = ease(o.u ?? 1), g0 = [o.edge[0] + sd * lerp(-0.5, 0.15, u) * o.k, o.edge[1]], H = handGeo(R, "doorEdge", { grip: g0, ang: sd > 0 ? 0 : 180, side: sd }), S = o.from ?? [o.edge[0] - sd * 1.3 * o.k, o.edge[1] + 0.35 * o.k], A = arm(R, { S, hand: { pose: "doorEdge", grip: g0, ang: sd > 0 ? 0 : 180, side: sd }, l: [1.15, 1.25], bend: 1, bare: 0.98, torn: 0, sw: [0.25, 0.235, 0.22, 0.2], owner: "dad.L", patch: true });
   const c = WL.uid("e"), x = o.edge[0]; // the lobes hook round the edge: only what lies past it is over the leaf
   return { under: A.hand, over: `<clipPath id="${c}"><rect x="${f1(sd > 0 ? x : x - 3000)}" y="-500" width="3000" height="3200"/></clipPath><g clip-path="url(#${c})">${skin(R, H.shapes)}${handLines(R, H)}</g>`, at: A.at };
 }
