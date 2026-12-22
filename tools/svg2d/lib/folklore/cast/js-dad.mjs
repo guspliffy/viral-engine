@@ -6,7 +6,7 @@
 //   st: head: [x, y] = HEAD CENTRE at rest (JP.VIEWS), k = px per hh (hh = crown -> chin with the mouth SHUT)   |   neckTo: [x, y] = where the head IS now (left out = at rest): the body stays, the neck bends there as one hook
 //       state: "asleep" | "awake" | "empty"  = presets of every head option below; single options go over it.      t, seed, breath 0..1 (chest), lean deg, light 1 | -1 (which SCREEN side of the face is lit; the other half is black when dead)
 //       ribs 0..1 (EMPTY: belly sucked in, ribs stand out: feed it his breath), torn 0..1 (the patch on his left sleeve; default = empty), points 0..1 (mitten -> dark three-lobed hand; default = empty), drip true, bare: true = no ice / drips
-//       near, far = the arm closer to / further from the camera: { wrist: [x, y] | grip: [x, y] (SCREEN), pose (js-hands pose while points < .5), ang, mix 0..1 (rest -> there), hide }.   flip: true mirrors the whole pose.
+//       near, far = the arm closer to / further from the camera: { wrist: [x, y] | grip: [x, y] (SCREEN; the pose's own grip point lands there), pose (js-hands pose while points < .5), ang, side (1 | -1 thumb; default = thumb on top), size, mix 0..1 (rest -> there), hide }.   flip: true mirrors the whole pose.
 //       + EVERY dadHead option (yaw, pitch, roll, expr, jaw, ...). Each pose has a good yaw / pitch / roll of its own; yours replace it.
 //   at (screen px): mouth, nose, throat, chin (LOWEST point of face, jaw or strips), forehead, crown, teeth [[x, y]..], eyeL, eyeR, paper (at of the paper), handL, handR (SCREEN left / right: middle of the hand), near, far (the same two by arm: { wrist, palm, tip, grip }),
 //       neck (collar), chest, headAt { x, y, k }, + seat (sit), feet (whole figures).
@@ -37,7 +37,7 @@
 //   jerk(t, [[t0, a], [t1, b], ...], f = 3) exact holds, each new value is reached f frames after its time (fast in, hard stop). Head first: body = jerk(t - 3 / 30, ...).
 import * as JS from "../../legend-js-look.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
-import { hand, path, poly, sample, tubePts, taperLine, f1, SIZE } from "./js-hands.mjs";
+import { hand, path, poly, sample, tubePts, taperLine, f1, SIZE, HANDS } from "./js-hands.mjs";
 import { dadHead, skinAt, iceEdge, icicle, STATES, DAD_EXPR, exprOf, sm, thrift } from "./js-dad-head.mjs";
 export { dadHead, DAD_EXPR, STATES };
 const { M, E, clamp, lerp, mix, hash } = JS, D = Math.PI / 180;
@@ -201,8 +201,10 @@ function headOf(c, def = {}) {
 }
 const headShift = (c) => c.st.neckTo ? [(c.st.neckTo[0] - c.X) / c.k * c.f, (c.st.neckTo[1] - c.Y) / c.k] : [0, 0];
 // wrist of an arm: rest point (hh) -> wished wrist / grip
+const thumbUp = (c) => -c.f;   // side of a hand that reaches toward the front with its thumb on top
 function wristOf(c, a, rest, S) {
-  const R = c.T(rest); if (!a || (!a.wrist && !a.grip)) return R; let W = a.wrist; if (!W) { const an = (a.ang ?? dirOf(c.T(S), a.grip)) * D, l = (c.pts > .5 ? .27 : a.pose === "pinch" ? .4 : a.pose === "thumb" ? .36 : .26) * c.k; W = [a.grip[0] - Math.cos(an) * l, a.grip[1] - Math.sin(an) * l]; if (a.pose === "thumb") W = add(W, [Math.sin(an) * -.19 * c.k * (a.side ?? 1) * -1, Math.cos(an) * .19 * c.k * (a.side ?? 1)]); }
+  const R = c.T(rest); if (!a || (!a.wrist && !a.grip)) return R; let W = a.wrist;
+  if (!W) { const pz = a.pose ?? "flat", g = c.pts > .5 ? [.5, 0] : HANDS[pz].grip, q = SIZE.dad * c.k * (a.size ?? 1), side = a.side ?? thumbUp(c), sh = c.T(S); let an = (a.ang ?? dirOf(sh, a.grip)) * D; for (let i = 0; i < 4; i++) { W = [a.grip[0] - (g[0] * Math.cos(an) - g[1] * side * Math.sin(an)) * q, a.grip[1] - (g[0] * Math.sin(an) + g[1] * side * Math.cos(an)) * q]; if (a.ang == null) an = dirOf(sh, W) * D; } a._ang = an / D; }
   return l2(R, W, clamp(a.mix ?? 1));
 }
 const fin = (c, h, L, A) => {
@@ -234,8 +236,8 @@ function bodyHang(c) {
 const HX = -.18;   // the body stands this far further left than typed
 function hang(c0, drop = 0) {
   const c = { ...c0 }; c.T = (p) => c0.T([p[0] + HX, p[1], p[2]]); c.P = (L) => L.map(c.T); c.inv = (p) => { const q = c0.inv(p); return [q[0] - HX, q[1]]; };
-  const st = c.st, B = bodyHang(c), S1 = [1.52, .3], S2 = [1.22, .12], rot = (S, W, u) => { const dx = W[0] - S[0], dy = W[1] - S[1], l = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx) - (dy < 0 ? -2 * Math.PI : 0), a = lerp(a0, Math.PI / 2 + .02, u); return [S[0] + Math.cos(a) * l, S[1] + Math.sin(a) * l]; };
-  const sn = (st.sniff ?? 0) * -.012, cl = c.pts > .5, W1 = rot(S1, [(cl ? -.36 : -.5) - HX, .68 + sn], drop), W2 = rot(S2, [(cl ? -.4 : -.54) - HX, .21 + sn], drop), kd = drop > .5 ? "reach" : "hold", sz = drop > .5 ? 1 : .8;
+  const st = c.st, B = bodyHang(c), S1 = [1.52, .42], S2 = [1.2, .24], rot = (S, W, u) => { const dx = W[0] - S[0], dy = W[1] - S[1], l = Math.hypot(dx, dy), a0 = Math.atan2(dy, dx) - (dy < 0 ? -2 * Math.PI : 0), a = lerp(a0, Math.PI / 2 + .02, u); return [S[0] + Math.cos(a) * l, S[1] + Math.sin(a) * l]; };
+  const sn = (st.sniff ?? 0) * -.012, cl = c.pts > .5, W1 = rot(S1, [(cl ? -.36 : -.5) - HX, .72 + sn], drop), W2 = rot(S2, [(cl ? -.4 : -.54) - HX, .35 + sn], drop), kd = drop > .5 ? "reach" : "hold", sz = drop > .5 ? 1 : .8;
   const near = arm(c, { S: c.T(S1), W: wristOf(c, st.near, W1, S1), ws: .28, wc: .19, clouds: [[.6, .28]], patch: true, patchAt: .36, patchV: -.1, owner: "dad.near", side: c.f, pose: "flat", kind: kd, size: c.pts > .5 ? sz : 1, cap: .2, seed: 1 });
   const far = arm(c, { S: c.T(S2), W: wristOf(c, st.far, W2, S2), ws: .25, wc: .18, clouds: [[.5, .28]], owner: "dad.far", side: c.f, pose: "flat", kind: kd, size: c.pts > .5 ? sz : 1, seed: 4, under: true });
   const hs = headShift(c), h = headOf(c, { yaw: drop > 0 ? lerp(-35, st.snapTo ?? 95, drop) : c.em > .5 ? -22 : -32, pitch: lerp(c.em > .5 ? 6 : 12, 0, drop), roll: lerp(c.em > .5 ? -13 : 4, 0, drop) });
@@ -300,8 +302,8 @@ function awakeBust(c) {
   const st = c.st, B = bodySide(c), S1 = [.52, 1.16], S2 = [-.26, 1.1], h = headOf(c, { yaw: -62 });
   const pull = (S, W, a) => { const w0 = c.inv(W), d = Math.hypot(w0[0] - S[0], w0[1] - S[1]), over = clamp((d - 1.75) / 1), mxx = a?.mix ?? 1; return l2(S, [S[0] - .28, S[1] - .06], over * mxx); };
   const r1 = [.62, 3.0], r2 = [-.36, 2.95], W1 = wristOf(c, st.near, r1, S1), W2 = wristOf(c, st.far, r2, S2);
-  const near = arm(c, { S: c.T(pull(S1, W1, st.near)), W: W1, ws: .28, wc: .2, clouds: [[.62, .22]], patch: true, patchAt: .42, cap: .24, owner: "dad.near", side: st.near?.side ?? c.f * -1 * -1, pose: st.near?.pose ?? "rest", ang: st.near?.ang, grey: st.near?.grey ?? st.grey, touch: st.near?.touch, holds: st.near?.holds, seed: 1, to2: st.near?.to2, u: st.near?.u });
-  const far = arm(c, { S: c.T(S2), W: W2, ws: .24, wc: .19, clouds: [[.5, .22]], owner: "dad.far", side: st.far?.side ?? c.f * -1 * -1, pose: st.far?.pose ?? "rest", ang: st.far?.ang, grey: st.far?.grey ?? st.grey, touch: st.far?.touch, holds: st.far?.holds, seed: 2, to2: st.far?.to2, u: st.far?.u });
+  const near = arm(c, { S: c.T(pull(S1, W1, st.near)), W: W1, ws: .28, wc: .2, clouds: [[.62, .22]], patch: true, patchAt: .42, cap: .24, owner: "dad.near", side: st.near?.side ?? (st.near ? thumbUp(c) : c.f), pose: st.near?.pose ?? "rest", ang: st.near?.ang ?? st.near?._ang, size: st.near?.size, grey: st.near?.grey ?? st.grey, touch: st.near?.touch, holds: st.near?.holds, seed: 1, to2: st.near?.to2, u: st.near?.u });
+  const far = arm(c, { S: c.T(S2), W: W2, ws: .24, wc: .19, clouds: [[.5, .22]], owner: "dad.far", side: st.far?.side ?? (st.far ? thumbUp(c) : c.f), pose: st.far?.pose ?? "rest", ang: st.far?.ang ?? st.far?._ang, size: st.far?.size, grey: st.far?.grey ?? st.grey, touch: st.far?.touch, holds: st.far?.holds, seed: 2, to2: st.far?.to2, u: st.far?.u });
   const nk = neck(c, c.T(B.neckB), h.at.neckTop, { back: c.f, wB: .25, wT: .19, ice: false });
   const nearFore = !(st.near?.hide), farS = st.far?.hide ? "" : far.svg;
   return fin(c, h, { back: "", front: (st.far?.wrist || st.far?.grip ? "" : farS) + B.horns + B.colB + nk + B.robe + (st.far?.wrist || st.far?.grip ? farS : "") + B.yoke + B.col + B.ice + h.front, hands: nearFore ? near.svg : "", at: { neck: c.T([.1, .7]), chest: c.T([-.2, 1.5]) } }, { near, far });
@@ -312,8 +314,8 @@ function sit(c) {
     const f = cloth(c, c.P(F), shade(c, [[[-1.4, 3.2], [-.9, 3.3], [-.86, 4.8], [-.3, 4.8], [-.3, 3], [-1.3, 3.1]]], .7) + waveBand(c, c.P([[-1.14, 4.6], [-.5, 4.6]]), .5 * c.k, 3)), n = cloth(c, c.P(N), shade(c, [[[-.3, 3.3], [.3, 3.2], [1.2, 3.1], [1.2, 3.8], [-.2, 4.8], [-.1, 3.8]]], .8) + cloud(c, c.T([-.3, 3.35]), .28 * c.k, 8) + folds(c, [[[.7, 2.9], [.1, 2.96], [-.4, 3.1]], [[-.45, 3.1], [-.4, 3.7], [-.38, 4.3]]]) + waveBand(c, c.P([[-.68, 4.6], [.1, 4.6]]), .5 * c.k, 4)); return f + n; })();
   const W1 = wristOf(c, st.near, [-.62, 2.2], S1), W2 = wristOf(c, st.far, [-.9, 2.5], S2);
   const el1 = st.near?.straight || st.near?.wrist || st.near?.grip ? bendTo(c, S1, W1, 1.05, -1) : c.T([.62, 2.15]);
-  const near = arm(c, { S: c.T(S1), W: W1, EL: el1, ws: .27, wc: .2, clouds: [[.7, .18, 0]], patch: true, patchAt: .48, cap: .22, owner: "dad.near", side: st.near?.side ?? 1, pose: st.near?.pose ?? "flat", ang: st.near?.ang, grey: st.near?.grey ?? st.grey, touch: st.near?.touch, seed: 1 });
-  const far = arm(c, { S: c.T(S2), W: W2, EL: st.far?.wrist || st.far?.grip ? bendTo(c, S2, W2, 1.0, 1) : c.T([-.62, 1.95]), ws: .23, wc: .19, clouds: [[.6, .2, 0]], owner: "dad.far", side: st.far?.side ?? 1, pose: st.far?.pose ?? "flat", ang: st.far?.ang, grey: st.far?.grey ?? st.grey, touch: st.far?.touch, seed: 2 });
+  const near = arm(c, { S: c.T(S1), W: W1, EL: el1, ws: .27, wc: .2, clouds: [[.7, .18, 0]], patch: true, patchAt: .48, cap: .22, owner: "dad.near", side: st.near?.side ?? (st.near ? thumbUp(c) : c.f), pose: st.near?.pose ?? "flat", ang: st.near?.ang, size: st.near?.size, grey: st.near?.grey ?? st.grey, touch: st.near?.touch, seed: 1 });
+  const far = arm(c, { S: c.T(S2), W: W2, EL: st.far?.wrist || st.far?.grip ? bendTo(c, S2, W2, 1.0, 1) : c.T([-.62, 1.95]), ws: .23, wc: .19, clouds: [[.6, .2, 0]], owner: "dad.far", side: st.far?.side ?? (st.far ? thumbUp(c) : c.f), pose: st.far?.pose ?? "flat", ang: st.far?.ang, size: st.far?.size, grey: st.far?.grey ?? st.grey, touch: st.far?.touch, seed: 2 });
   const nk = neck(c, c.T(B.neckB), h.at.neckTop, { back: c.f, wB: .25, wT: .19, ice: false }), farS = st.far?.hide ? "" : far.svg;
   return fin(c, h, { back: B.horns + B.colB + nk + B.robe + legs + (st.far?.over ? "" : farS) + B.yoke + B.col + B.ice, front: h.front, handsUnder: "", hands: (st.far?.over ? farS : "") + (st.near?.hide ? "" : near.svg), at: { seat: c.T([-.62, 2.66]), knee: c.T([-1.1, 2.75]), neck: c.T([.1, .7]), chest: c.T([-.2, 1.5]) } }, { near, far });
 }
@@ -389,7 +391,7 @@ function land(c, o = {}) {
     return q + "</g>" + strokeD(d, E.ink, w * 1.2); };
   const hn = (s) => horn(c, [[s * .08, -.16], [s * .26, -.4], [s * .44, -.48 - br * .5], [s * .6, -.585 - br, 1], [s * .7, -.42], [s * .74, -.14], [s * .7, .12, 1], [s * .56, .1], [s * .36, .12], [s * .16, .1]], [[[[s * .62, -.6], [s * .56, -.34], [s * .5, -.1], [s * .42, .2], [s * .9, .2], [s * .9, -.5]], "s"], ...[[-.5, -.42, -.32], [-.41, -.31, -.22], [-.31, -.2, -.12], [-.2, -.09, -.03], [-.08, .01, .04]].map(([a, b, e2], i) => [[[s * (.62 + i * .015), a], [s * .45, b - .02], [s * .24, e2]], .75])]);
   const nk = neck(c, c.T([0, -.1]), l2(h.at.nape, h.at.neckTop, .4), { back: 1, wB: .32, wT: .2 });
-  return fin(c, h, { back: skirt, front: cage(-1, 5 + Math.round(3 * tall), .72 + .75 * tall) + cage(1, 4 + Math.round(3 * tall), .5 + .85 * tall) + near.svg + far.svg + hn(-1) + hn(1) + near.drape + far.drape + (dist(c.T([0, 0]), [h.at.headX ?? (st.neckTo ?? st.head)[0], (st.neckTo ?? st.head)[1]]) > .35 * k ? nk : "") + h.front, at: { neck: c.T([0, -.1]), chest: c.T([-.4, .3]), feet: c.T([0, fl]) } }, { near, far });
+  return fin(c, h, { back: skirt, front: cage(-1, 5 + Math.round((c.small ? 1 : 3) * tall), .72 + .75 * tall) + cage(1, 4 + Math.round((c.small ? 1 : 3) * tall), .5 + .85 * tall) + near.svg + far.svg + hn(-1) + hn(1) + near.drape + far.drape + (dist(c.T([0, 0]), [h.at.headX ?? (st.neckTo ?? st.head)[0], (st.neckTo ?? st.head)[1]]) > .35 * k ? nk : "") + h.front, at: { neck: c.T([0, -.1]), chest: c.T([-.4, .3]), feet: c.T([0, fl]) } }, { near, far });
 }
 const drink = (c) => land(c, { floor: 3.2, spread: 1.0 });
 // ---- the post (32-37)

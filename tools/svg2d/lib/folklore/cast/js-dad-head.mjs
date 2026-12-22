@@ -24,7 +24,7 @@ export function exprOf(e = "calm") {
 }
 // ---------- the three skins. one place for head, neck and hands
 export const skinAt = (awake, empty) => ({ f: mix(mix(M.waxF, M.warmF, awake), M.deadF, empty), s: mix(mix(M.waxS, M.warmS, awake), M.deadS, empty), l: mix(mix(M.waxL, M.warmL, awake), M.deadL, empty) });
-export const STATES = { asleep: { awake: 0, empty: 0, frost: 1, dark: .55, under: .35 }, awake: { awake: 1, empty: 0, frost: .35, dark: 0, under: 0 }, empty: { awake: 0, empty: 1, jaw: 2, crack: 1, pin: 1, frost: 1, throat: .35, dark: 1, under: .8 } };
+export const STATES = { asleep: { nostril: .65, awake: 0, empty: 0, frost: 1, dark: .55, under: .35 }, awake: { awake: 1, empty: 0, frost: .35, dark: 0, under: 0 }, empty: { awake: 0, empty: 1, jaw: 2, crack: 1, pin: 1, frost: 1, throat: .35, dark: 1, under: .8 } };
 
 // ---------- outlines at these yaws (+ = faces right), hh from the head centre
 const YAW = [0, 35, 60, 90, 135, 160];
@@ -82,7 +82,7 @@ const at3 = (T, j) => j <= 1 ? lp(T[0], T[1], clamp(j)) : lp(T[1], T[2], clamp(j
 const EYE = {   // eye outlines round their centre; inner corner first, over the upper lid to the outer corner, back under
   A: [[-.092, .014, 1], [-.055, -.024], [0, -.043], [.052, -.028], [.104, .002, 1], [.056, .026], [0, .034], [-.052, .028]],
   R: [[-.058, .002], [-.043, -.034], [0, -.047], [.043, -.034], [.06, .0], [.044, .034], [0, .045], [-.044, .034]],
-  S: [[-.09, .012, 1], [-.05, .012], [0, .014], [.052, .009], [.1, -.004, 1], [.054, .032], [0, .046], [-.05, .036]] };
+  S: [[-.09, .012, 1], [-.05, .012], [0, .014], [.052, .009], [.1, -.004, 1], [.054, .037], [0, .053], [-.05, .041]] };
 const CRACKS = [[[.105, -.3], [.12, -.245], [.098, -.205], [.075, -.18]], [[.12, -.245], [.17, -.225], [.165, -.19]], [[-.17, -.27], [-.148, -.21], [-.19, -.18]], [[-.148, -.21], [-.085, -.195]], [[.0, -.2], [.022, -.15], [.0, -.1], [.012, -.06]], [[.235, .05], [.25, .1], [.228, .15], [.24, .2]], [[.25, .1], [.285, .12]], [[-.225, .06], [-.205, .105], [-.235, .15]], [[-.205, .105], [-.165, .11], [-.15, .14]], [[-.27, -.02], [-.292, .04], [-.275, .08]], [[.15, .09], [.165, .13]]];
 
 // a cold fringe of ice needles along a line (screen px); a = needle length, w = thickness of the band
@@ -192,7 +192,7 @@ export function dadHead(o = {}) {
   const shC = skM.s;
   // sockets and hollows (dead) ; a soft side shade (awake)
   const sock = (s) => { const B = [[-.108, -.045], [-.05, -.098], [.05, -.1], [.125, -.05], [.13, .02], [.075, .088], [0, .1], [-.075, .075], [-.112, .02]].map(([x, y]) => [s * (.155 + x), y - .005]); const b = path(L(B)), i = path(L(B.map(([x, y]) => [s * .155 + (x - s * .155) * .74, y * .76])));
-    return fillD(b, mix(shC, inkC, .28 + .2 * em), dead * (sleep ? .62 : .9)) + fillD(i, mix(shC, inkC, .55 + .15 * em), dead * (sleep > .5 ? .35 : .95)); };
+    return fillD(b, mix(shC, inkC, .28 + .2 * em), dead * (sleep ? .74 : .9)) + fillD(i, mix(shC, inkC, .55 + .15 * em), dead * (sleep > .5 ? .5 : .95)); };
   const lid = (s) => fillD(path(L([[-.095, -.055], [0, -.075], [.105, -.05], [.09, -.03], [0, -.052], [-.085, -.035]].map(([x, y]) => [s * (.155 + x), y]))), shC, aw * .7);
   const hollow = (s) => fillD(path(L([[.318, .1], [.27, .135], [.238, .2], [.212, .3], [.21, .37], [.235, .36], [.262, .3], [.292, .22]].map(([x, y]) => [s * x, y]))), shC, lerp(.95, .4, aw * (1 - em)));
   if (!small || k > 100) g += lid(1) + lid(-1) + (split ? "" : hollow(1) + hollow(-1));
