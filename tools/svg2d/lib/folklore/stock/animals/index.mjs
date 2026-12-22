@@ -1,7 +1,7 @@
 // ================= STOCK ANIMALS: dog, cat (23 Dec 2026). Full table of looks, moves and options: ANIMALS.md =================
 import { makeFour, drawFour, LOOKS as L4 } from "./four.mjs";
 import { fourScript } from "./four-moves.mjs";
-import { makeBird, drawBird, BIRD_LOOKS } from "./birds.mjs";
+import { makeBird, drawBird, BIRDS, BIRD_LOOKS } from "./birds.mjs";
 import { birdScript } from "./bird-moves.mjs";
 import { n } from "./kit.mjs";
 export const LOOKS = { ...L4, ...BIRD_LOOKS };
@@ -13,7 +13,7 @@ export function animal(kind, o = {}) {
 }
 export function shadow(A, s, a) {
   const k = a.k * A.size, yw = (a.yaw + s.root.h) * Math.PI / 180, y0 = a.yaw * Math.PI / 180, st = Math.sin(a.tilt * Math.PI / 180), fl = s.floor ?? 0, x = a.x + a.k * (s.root.x * Math.sin(y0) + s.root.z * Math.cos(y0)), y = a.y - a.k * fl + a.k * st * (s.root.x * Math.cos(y0) - s.root.z * Math.sin(y0));
-  const h = Math.max(0, (s.root.y ?? 0) - fl) / A.size, up = A.bird ? 1 / (1 + h / (A.B.pose.stand.ch * 3)) : 1; if (up < 0.12) return "";   // a flying bird's shadow grows fainter and smaller
+  const h = Math.max(0, (s.root.y ?? 0) - fl) / A.size, up = A.bird ? (s.shade ?? 1) / (1 + h / (A.B.pose.stand.ch * 3)) : 1; if (up < 0.12) return "";   // a flying bird's shadow grows fainter and smaller
   const L = A.bird ? A.B.body[2][2] * 1.15 : (A.home[0][0] - A.home[2][0]) * 0.62, W = A.bird ? A.B.body[2][2] * 0.95 : A.home[0][1] * 1.6;
   return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(k * up * Math.hypot(L * Math.sin(yw), W * Math.cos(yw)))}" ry="${n(k * up * Math.max(1.1 * W * 0.28, st * L * Math.abs(Math.cos(yw))))}" fill="#120f2a" opacity="${n(26 * up) / 100}"/>`;
 }
@@ -25,3 +25,8 @@ export const MOVES = {
   cat: { walk: [w({ do: "walk", dist: 80 })], trot: [w({ do: "trot", dist: 150 })], run: [w({ do: "run", dist: 450 })], turn: [w({ do: "turn", turn: -180 })], arc: [w({ do: "walk", dist: 80, turn: 90 })], sit: [w({ do: "sit" }), { at: 1.6, do: "stand" }], lie: [w({ do: "lie" }), { at: 1.6, do: "sleep" }, { at: 3.2, do: "stand" }], arch: [w({ do: "arch" }), { at: 0.6, do: "hiss" }, { at: 1.7, do: "back", dist: 12, keep: true }],
     stalk: [w({ do: "stalk" }), { at: 0.8, do: "walk", dist: 40, speed: 0.5 }], cower: [w({ do: "cower" })], eat: [w({ do: "eat", dur: 2.4 })], meow: [w({ do: "sit" }), { at: 1, do: "meow" }, { at: 2, do: "yawn" }], bolt: [w({ do: "start" }), { at: 0.7, do: "run", dist: 400, exit: true }] },
 };
+// birds: distances in body heights, so one list fits a chick and a raven
+for (const kind of Object.keys(BIRD_LOOKS)) { const h = BIRDS[kind].pose.stand.ch, own = { crow: "hop", owl: "hop", hen: "run", rooster: "run", chick: "run", small: "hop", gull: "run" }[kind];
+  MOVES[kind] = { walk: [w({ do: "walk", dist: 4 * h })], [own]: [w({ do: own, dist: 7 * h })], turn: [w({ do: "turn", turn: 150 })], peck: [w({ do: "peck", n: 3 })], call: [w({ do: "call" })], look: [w({ do: "look", yaw: 0 }), { at: 1.5, do: "tilt" }], preen: [w({ do: "preen" })], shake: [w({ do: "shake" })], flap: [w({ do: "flap" })], start: [w({ do: "start" }), { at: 0.6, do: "cower" }], rest: [w({ do: "sit" }), { at: 1.2, do: "sleep" }, { at: 2.6, do: "stand" }],
+    fly: [w({ do: "fly", dist: 16 * h, up: 0 })], up: [w({ do: "fly", dist: 9 * h, up: 5 * h, perch: true })], away: [w({ do: "start" }), { at: 0.5, do: "fly", dist: 20 * h, up: 10 * h, exit: true }], land: [{ at: 0, do: "fly", enter: true, from: 6 * h, dist: 16 * h, up: 0 }, { at: 2.4, do: "alert" }], pass: [{ at: 0, do: "fly", dist: 20 * h, dur: 2.4, enter: true, exit: true }] }; }
+delete MOVES.chick.away; delete MOVES.chick.up; delete MOVES.chick.pass; delete MOVES.chick.land;
