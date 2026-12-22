@@ -1,0 +1,56 @@
+{
+ "_about": "La Tunda (Pacific coast of Colombia and Ecuador), folklore recipe A, v3 22 Dec 2026 (hook 2). N narrator, K Nilo (6), L Luz (10), M the real Mama (about 32), T La Tunda = Mama's voice, a little too calm. VoxCPM2; narrator read 15 % faster. Numbers are Spanish. Say lah TOON-dah. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster",
+   "steps": 30
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real little boy of six, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "L": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of ten, brave, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm, lively",
+   "steps": 30
+  },
+  "T": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm and gentle, very calm",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "That's Mom's voice, but not Mom's leg.",
+   "close, certain, the first half almost warm, a short pause, then lower and colder with weight on 'not'"
+  ],
+  [
+   "L02",
+   "N",
+   "That's Mom's voice, but not Mom's leg.",
+   "close, certain, warm on the first half, a short pause, then low and cold"
+  ],
+  [
+   "L03",
+   "N",
+   "That's Mom's voice... but not Mom's leg.",
+   "close, certain, the first half almost warm, a short pause, then lower and colder with weight on 'not'"
+  ],
+  [
+   "L04",
+   "N",
+   "That's Mom's voice. But not Mom's leg.",
+   "close, certain, the first half almost warm, a short pause, then lower and colder with weight on 'not'"
+  ]
+ ]
+}
