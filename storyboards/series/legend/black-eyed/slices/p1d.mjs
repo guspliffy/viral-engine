@@ -19,6 +19,7 @@ const atOf = (s, at) => ({ J: { x: at.x + s.J.x * at.k, y: at.y, k: at.k, yaw: s
 // the pair's anchor: middle of the two K.put places, June's k
 const anchor = (v, pj, ps, hd) => { const a = K.put(v, "june", pj, hd), b = K.put(v, "sam", ps, hd); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, k: a.k, a, b }; };
 const mouthOf = (P, k, sx) => [P.head[0] + sx * 0.18 * k, P.head[1] + 0.3 * k];
+const chinOf = (P, k) => [P.head[0], P.head[1] + 0.5 * k];
 
 // ================================================================= SHOT 10
 const T10 = 24.7, CUE_SCREAM = [24.78, 26.8], CUE_PRINTS = [24.8, 25.05, 25.3, 25.55];
@@ -35,8 +36,8 @@ function shot10(t, x) {
   const A = anchor(v, [52, 98], [66, 78], 185);
   // the jerk back at 24.78: 0.15 hh toward us in 4 f
   const jk = ease(t, CUE_SCREAM[0], 4 * FR);
-  const at = { x: A.x, y: A.y + 0.15 * A.k * 0.6 * jk, k: A.k * (1 + 0.03 * jk) };
   const s = sib("holdTight", J, S, 0.8 + u, { yaw: 180, hold: 3, heads: heads10b });
+  const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y + 0.15 * A.a.k * 0.6 * jk, k: A.a.k * (1 + 0.03 * jk) };   // June stands on her own put place, Sam comes from the move
   const pair = drawSib(june, sam, s, { ...at, cape: { t } });
   const P = atOf(s, at), pj = ptsOf(june, s.J.pose, P.J), ps = ptsOf(sam, s.S.pose, P.S);
   // the boy at the window
@@ -55,4 +56,48 @@ function shot10(t, x) {
   return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win, heads, porch: [B.svg], inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
 }
 
-export const shots = [{ shot: 10, draw: shot10 }];
+
+
+// ================================================================= SHOT 11
+const T11 = 26.9, CUE_CLAP = 27.2;
+function shot11(t, x) {
+  x.cap("none");
+  const v = { C: [2, 48, 112], yaw: 39, pitch: 0, F: lerp(1350, 1470, clamp((t - T11) / 1.4)), cx: 540, cy: 960, cut: [] };
+  const a = K.put(v, "june", [82, 124], 215), b = K.put(v, "sam", [66, 86], 205);
+  const m = t - CUE_CLAP + (1.0 + 5 * FR);                        // the move's own clock: both hands land on 27.20
+  const s = sib("selfClap", J, S, m, { at: 1.0, yaw: 0, june: true, open: 0.88, dir: -1 });
+  // June: the window (the lens side) first, at him from 27.10, two tiny shakes from 27.55
+  const look = Math.sign(s.J.pose.head.yaw) * Math.min(48, Math.abs(s.J.pose.head.yaw)), hd = s.J.pose.head;
+  const sh = (d) => { const w = clamp(d / (20 * FR), 0, 1); return d <= 0 || d > 20 * FR ? 0 : 6 * Math.sin(w * 4 * Math.PI); };
+  s.J.pose = { ...s.J.pose, head: { ...hd, yaw: look * ease(t, 27.1, 0.2) + sh(t - 27.55) } };
+  const kk = (a.k + b.k / SIB.KS) / 2, at = { x: (a.x + b.x) / 2 - (s.J.x + s.S.x * SIB.KS) / 2 * kk, y: (a.y + b.y) / 2, k: kk };   // one k and one floor line for the pair: the mean of the two put places
+  const P = atOf(s, at), jp = ptsOf(june, s.J.pose, P.J), sp = ptsOf(sam, s.S.pose, P.S);
+  const sa = { ...sp }; delete sa.handL; delete sa.handR;           // the cape keeps its clasp without a hand: no hole cut for the hands
+  const cape = BP.blanket("cape", sa, t, {});
+  const one = (w) => (w === "S" ? cape.back + drawLayered(sam, s.S.pose, P.S) + cape.front : drawLayered(june, s.J.pose, P.J));
+  const pair = s.order.map(one).join("");
+  x.face(jp.head[0], jp.head[1], 0.5 * P.J.k); x.face(sp.head[0], sp.head[1], 0.5 * P.S.k);
+  const heads = [[jp.head[0] - 0.6 * P.J.k, jp.head[1] - 0.7 * P.J.k, jp.head[0] + 0.6 * P.J.k, jp.head[1] + 0.7 * P.J.k], [sp.head[0] - 0.6 * P.S.k, sp.head[1] - 0.7 * P.S.k, sp.head[0] + 0.6 * P.S.k, sp.head[1] + 0.7 * P.S.k]];
+  const br = BP.breath(chinOf(jp, P.J.k), 90, P.J.k, t, { start: 0, owner: "june" }) + BP.breath(chinOf(sp, P.S.k), 90, P.S.k, t, { start: 23, owner: "sam" });
+  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win: { prints: { grow: 1, n: 4 } }, heads, inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
+}
+
+// ================================================================= SHOT 12
+const T12 = 28.3, CUE_STEP = [28.6, 29.2];
+const OFF12 = 0.8 - T12;                                          // move clock = t + OFF12
+const heads12 = (m) => { const e = (c) => sm((m - (c + OFF12)) / (8 * FR)), d = 12 * e(CUE_STEP[0]) + 12 * e(CUE_STEP[1]); return d > 0 ? { j: 168 - d, s: -40 + d } : null; };   // toward the window = screen right
+function shot12(t, x) {
+  x.cap("none");
+  const v = { C: [400, 96, 128], yaw: 178, pitch: 0, F: lerp(1500, 1550, clamp((t - T12) / 1.4)), cx: 540, cy: 960, cut: [] };
+  const A = anchor(v, [90, 112], [102, 82], 195);
+  const s = sib("holdTight", J, S, t + OFF12, { yaw: 180, hold: 3, heads: heads12 });
+  s.J.pose = { ...s.J.pose, pitch: (s.J.pose.pitch ?? 0) + 4 * ease(t, CUE_STEP[1] + 0.1, 0.5) };   // her shoulders sink a little after the second step
+  const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y, k: A.a.k };
+  const pair = drawSib(june, sam, s, { ...at, cape: { t } });
+  const P = atOf(s, at), pj = ptsOf(june, s.J.pose, P.J), ps = ptsOf(sam, s.S.pose, P.S);
+  const heads = [[pj.head[0] - 0.6 * P.J.k, pj.head[1] - 0.7 * P.J.k, pj.head[0] + 0.6 * P.J.k, pj.head[1] + 0.7 * P.J.k], [ps.head[0] - 0.6 * P.S.k, ps.head[1] - 0.7 * P.S.k, ps.head[0] + 0.6 * P.S.k, ps.head[1] + 0.7 * P.S.k]];
+  const br = BP.breath(mouthOf(pj, P.J.k, -1), -90, P.J.k, t, { start: 0, owner: "june" }) + BP.breath(mouthOf(ps, P.S.k, 1), -90, P.S.k, t, { start: 23, owner: "sam" });
+  return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win: { prints: { grow: lerp(1, 0.6, clamp((t - T12) / 1.4)), n: 4 } }, heads, inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
+}
+
+export const shots = [{ shot: 10, draw: shot10 }, { shot: 11, draw: shot11 }, { shot: 12, draw: shot12 }];
