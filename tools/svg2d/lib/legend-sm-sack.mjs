@@ -1,6 +1,22 @@
 // The Sandman, new version: THE GLASS EYES, THE SACK, INSIDE THE SACK. O1 (Opus), 22 Dec 2026. Truth: key-I5 (marbles, hand, opening), sheet (sack).
 // ============================== USAGE ==============================
-//@@USAGE@@
+//   import * as SK from "./legend-sm-sack.mjs";     SM.resetIds(); SM.mood(...) first in every frame.
+//   marble({ x, y, r, col "brown" | "blue" | "green" | "grey", fleck: true (Emil's), look: [lx, ly], roll (deg), wide 0..1 (.35 sleepy, .75 awake, 1 scared), glow 0..1, t, seed, live: false }) -> STRING.
+//       look is a TURN of the ball: 0,0 = at us, length 1 = 62 degrees, 1.5 = only a corner of the eye left, 2.5 = its blank back. A blink = look runs to 2.6 and back in 6-8 f. It darts by itself (live).
+//   flyLight({ from, to, u, bow, r, col }) -> { svg, at }     13: an eye flies as a brown light with a tail.
+//   sack({ x, y (its MIDDLE), k (px: the bag is 1 k wide and high, neck + frill .2 more), ang, open 0..1, string 0 tied .. 1 pulled loose, stringTo: [x, y] (a hand holds the string's end), bulge, glows 0..7, look: [x, y] screen px the glows follow,
+//          pull: [dx, dy] in k (the neck is dragged there, the bag stretches: tug 22), swing (deg, about the neck), rim "left" | "right", t,
+//          hole: { eye: "brown", u 0 empty .. 1 the eye has rolled in and looks at us, blink 0..1, at: [a, b] in k, r in k (.16), look } }) -> { svg, back, front, at }
+//       open > 0: things that go INTO it stand between back (far rim, dark) and front (bag, near rim). For AWAY: k 800, hole r .16 = 130 px, at: [0, 0] and x, y = SP hole centre.
+//       at: neck, mouth, stringEnd, gripTop, left, right, base, glows[], hole.
+//   sackInside({ t, look: [x, y] px (all eyes), light 0..1 (falls in from above), zoom 1..9 (into the LEFT hero's pupil; zoomAt: [x, y] else), hero: { gone: { L, R } 0..1 (rolls off under the fold), blue: "L" | "R" (a blue one lies in that place), look },
+//          hand: { on: "L" | "R", u 0..1 (comes down), grab 0..1 (closes on a ball), col = "blue", wiggle } }) -> { svg, back, front, at: { L, R, pupil } }     mood "sack". Another hand (K1's) goes between back and front.
+//       21A: hero { gone: { L: 1, R: u }, blue: "L" } while she reaches; from grab > .05 on leave `blue` out: the hand carries the ball.
+//   lookUp({ t, open 0..1 (0 = black, opens like a lid), hand: { x, y (wrist), k 900, ang, wiggle 0..1, grab 0..1 (fist), root: [x, y] } | null, dark 0..1 (fingers close; 1 = black up to exactly x 540), clinkers 0..1, look }) -> { svg, at: { wrist, tip, palm, thumb } }     mood "sack" (it sets it again itself).
+//       As proofed: open t/.45; hand y 60 -> 760 and k 640 -> 900 in 0.6 s, then wiggle 1. 19: grab 0 -> 1 in .45, dark in .5, hand to x 760, y 620.
+//   girlHand({ x, y, k, ang, side, fold, wiggle, t, root, pal }) -> { svg, hand, sleeve, at }   her palm from below, the one lookUp uses.
+//   Tools other files borrow: path, poly, sample, tubePts, line, fill, inked, clip, rot, circ, ease, ss, jit, dotRow, checkBand.
+//   Size: marble r 40 = 2 KB, r 170 = 8 KB; sack 15-30 KB; sackInside 200 KB; lookUp 185 KB.
 // Deterministic: seeds and t only.
 import * as SM from "./legend-sm-look.mjs";
 const { M, E, hash, mix, clamp, lerp } = SM;
@@ -62,7 +78,7 @@ export function marble(o = {}) {
   // eye angles (u right, v down, radians) on the ball -> screen
   const P = (u, v) => { let X = Math.sin(u) * Math.cos(v), Y = Math.sin(v), Z = Math.cos(u) * Math.cos(v); [X, Y] = [X * cr - Y * sr, X * sr + Y * cr];
     const p = X * ax + Y * ay, q = -X * ay + Y * ax, p2 = p * ca + Z * sa, z = Z * ca - p * sa; let X2 = p2 * ax - q * ay, Y2 = p2 * ay + q * ax; if (z < 0) { const l = Math.hypot(X2, Y2) || 1; X2 /= l; Y2 /= l; } return [x + X2 * r, y + Y2 * r, 0, z]; };
-  const big = r > 90, midd = r > 40, G1 = mix(M.glass, M.glassS, 0.42), G2 = mix(M.glassS, E.ink, 0.25), C = RISE[col] ?? RISE.brown, [iris, irisD, irisL] = C.map((k) => M[k]), lw = Math.max(1.6, Math.min(9, r * 0.06 + 0.8));
+  const big = r > 90, midd = r > 47, G1 = mix(M.glass, M.glassS, 0.42), G2 = mix(M.glassS, E.ink, 0.25), C = RISE[col] ?? RISE.brown, [iris, irisD, irisL] = C.map((k) => M[k]), lw = Math.max(1.6, Math.min(9, r * 0.06 + 0.8));
   let s = "";
   if (glow > 0) s += (midd ? [[1.62, 0.1], [1.36, 0.16], [1.16, 0.26]] : [[1.5, 0.16], [1.2, 0.28]]).map(([q, op]) => circ(x, y, r * q * (0.96 + 0.04 * Math.sin(t * 1.7 + seed)), E.glow, op * glow)).join("");
   const [cd, cu] = clip(`M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0`);
@@ -72,7 +88,7 @@ export function marble(o = {}) {
   s += `<path fill-rule="evenodd" fill="${G2}" opacity=".75" d="M${r1(x - 2 * r)} ${r1(y - 2 * r)}h${r1(4 * r)}v${r1(4 * r)}h${r1(-4 * r)}ZM${r1(x - 1.12 * r)} ${r1(y - r * 0.16)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0Z"/>`;
   if (big) s += ornament(P, r, E.sand, seed);
   // the almond
-  const wu = 1.12, up = lerp(0.42, 0.86, wide), lo = lerp(0.4, 0.72, wide), cen = P(0, 0), N = big ? 18 : midd ? 10 : 8, al = [];
+  const wu = 1.12, up = lerp(0.42, 0.86, wide), lo = lerp(0.4, 0.72, wide), cen = P(0, 0), N = r > 250 ? 24 : big ? 13 : midd ? 10 : 8, al = [];
   const edge = (u, h) => h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / wu, 2.1)), 0.72);
   for (let i = 0; i <= N; i++) { const u = lerp(-wu, wu, i / N); al.push(P(u, -edge(u, up) - 0.02)); }
   for (let i = N - 1; i > 0; i--) { const u = lerp(-wu, wu, i / N); al.push(P(u, edge(u, lo))); }
@@ -80,12 +96,12 @@ export function marble(o = {}) {
   if (seen) {
     const ad = poly(alv), [ed, eu] = clip(ad);
     s += fill(ad, M.ball) + ed + `<g ${eu}>`;
-    const ring = (ra, n = big ? 28 : midd ? 16 : 11, dv = 0.02) => { const q = []; let vis = false; for (let i = 0; i < n; i++) { const an = i / n * TAU, p = P(Math.cos(an) * ra, Math.sin(an) * ra + dv); if (p[3] > 0) vis = true; q.push(p); } if (!vis) return ""; const v = onBall(q, x, y, r); return v.length > 2 ? poly(v) : ""; };
+    const ring = (ra, n = r > 250 ? 40 : big ? 20 : midd ? 14 : 10, dv = 0.02) => { const q = []; let vis = false; for (let i = 0; i < n; i++) { const an = i / n * TAU, p = P(Math.cos(an) * ra, Math.sin(an) * ra + dv); if (p[3] > 0) vis = true; q.push(p); } if (!vis) return ""; const v = onBall(q, x, y, r); return v.length > 2 ? poly(v) : ""; };
     const I = 0.6, pu = lerp(0.27, 0.2, o.lightIn ?? 0);
     const iD = ring(I); if (iD) {
       s += fill(iD, irisD) + fill(ring(I * 0.86), iris);
       if (midd) { // the iris: light rays, dark rays, a light lower crescent
-        const n = big ? 32 : 10; let a1 = "", a2 = "";
+        const n = r > 160 ? 30 : big ? 16 : 8; let a1 = "", a2 = "";
         for (let i = 0; i < n; i++) { const an = (i + jit(seed + i, 0.3)) / n * TAU, r0 = lerp(pu, I, 0.12 + 0.16 * hash(seed + i * 3)), rr = lerp(pu, I, 0.66 + 0.24 * hash(seed + i * 5)), p = P(Math.cos(an) * r0, Math.sin(an) * r0 + 0.02), q = P(Math.cos(an) * rr, Math.sin(an) * rr + 0.02); if (p[3] < 0 || q[3] < 0) continue; const d = `M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}`; if (i % 2) a1 += d; else a2 += d; }
         const low = []; for (let i = 0; i <= 8; i++) { const an = lerp(0.35, 2.6, i / 8); low.push(P(Math.cos(an) * I * 0.8, Math.sin(an) * I * 0.8 + 0.02)); } for (let i = 8; i >= 0; i--) { const an = lerp(0.35, 2.6, i / 8), q = I * (0.8 - 0.26 * Math.sin(i / 8 * Math.PI)); low.push(P(Math.cos(an) * q, Math.sin(an) * q + 0.02)); }
         s += fill(poly(low), irisL, 0.75) + (a1 ? line(a1, irisL, r * 0.022 + 0.5, 0.9) : "") + (a2 ? line(a2, irisD, r * 0.026 + 0.5, 0.85) : "");
@@ -242,7 +258,7 @@ export function girlHand(o = {}) {
 
 // ---------------------------------------------------------------- inside the sack
 // a dark fold of cloth: top edge = hand-typed points, runs down past the frame
-function fold(P, o = {}) { const C = sample(P, 5), d = poly([...C, [C.at(-1)[0], H0 + 140], [C[0][0], H0 + 140]]), [e, u] = clip(d), dn = (v) => C.map(([a, b], i) => [a, b + v * (0.7 + 0.5 * hash((o.seed ?? 1) + Math.floor(i / 4)))]); const lw = o.lw ?? 6;
+function fold(P, o = {}) { const C = sample(P, 4), d = poly([...C, [C.at(-1)[0], H0 + 140], [C[0][0], H0 + 140]]), [e, u] = clip(d), dn = (v) => C.map(([a, b], i) => [a, b + v * (0.7 + 0.5 * hash((o.seed ?? 1) + Math.floor(i / 4)))]); const lw = o.lw ?? 6;
   let s = inked(d, o.col, lw) + e + `<g ${u}>` + fill(poly([...dn(o.h ?? 60), [C.at(-1)[0], H0 + 200], [C[0][0], H0 + 200]]), o.shade) + (o.deco === "dots" ? dotRow(dn((o.h ?? 60) * 0.55), lw * 0.75, lw * 3.6, E.sandD, 0.8) : o.deco === "check" ? checkBand(dn((o.h ?? 60) * 0.34), lw * 4.2, M.sackL, 0.6) : o.deco === "flowers" ? dn((o.h ?? 60) * 0.6).filter((_, i) => i % 4 === 2).map((p) => flower(p[0], p[1], lw * 2.3)).join("") : "");
   s += line(poly(C.map(([a, b]) => [a, b + lw * 1.1]), false), o.lit ?? M.sackL, lw * 0.7, 0.55); for (let i = 3; i < C.length - 2; i += 7) s += line(path([[C[i][0], C[i][1] + lw * 2], [C[i][0] + jit(i, 40), C[i][1] + (o.h ?? 60) * 0.9], [C[i][0] + jit(i + 1, 70), C[i][1] + (o.h ?? 60) * 2.1]], false), M.sackD, lw * 0.6, 0.8);
   return s + "</g>"; }
