@@ -7,10 +7,10 @@
 //        fdir (deg: direction of the FOREARM where it reaches the wrist; default = ang), stub: { len, hw(d) } (last bit of the forearm drawn with the hand, d px from the wrist; false = none),
 //        hole 0..1 (clay hand: a hole through the back of the hand; holeAt [x, y] in hand units), crack 0..1, owner (gate log; default the person, null = no log), touch, holds, cover, arm (see logHand) })
 //      -> { under, over, svg, shadow, at: { wrist, palm, tip, thumb, grip, lobes: [A, B, C tips], hole } }
-//      under = what lies BEHIND the held thing, over = in front of it; svg = both; shadow = the soft-less flat shadow it throws on what it touches (draw first, clip to the face if you can).
+//      under = what lies BEHIND the held thing, over = in front of it; svg = both; shadow = the flat shadow it throws on what it touches (draw first, clip to the face if you can).
 //      grip = where the held thing sits. Draw the forearm / sleeve first, the hand over it (bare arm) or the cuff over the hand's stub (sleeve). Half width at the wrist = WRIST.<who> * k, length wrist -> tip = SIZE.<who> * k.
 //   handAt(who, pose, { grip: [x, y], by: "grip" | "palm" | "tip" | "thumb", ...the same })     the same hand, but that point lands exactly there; at.wrist says where the arm has to go
-//   cover(who, { mouth: [x, y], ear: [x, y], k, side, lift, slide 0..1, ...the same })      THE HAND ON A MOUTH: palm on the mouth, lobes toward (Rose: up to) the ear, thumb along the cheek under the eye. Face looks right, ear on the left: side -1 (default is worked out so that the thumb is up).
+//   cover(who, { mouth: [x, y], ear: [x, y], k, side, lift, away, ...the same })      THE HAND ON A MOUTH: palm on the mouth, lobes toward (Rose: up to) the ear, thumb along the cheek under the eye. Face looks right, ear on the left: side -1 (default is worked out so that the thumb is up).
 //        lift [a, b, c, thumb] 0..1 each: the lobes peel off one after the other (24B: c first, then b, a, thumb). away: [dx, dy] = the whole hand not there yet / leaving (px).
 //   POSES  rose: coverMouth folded hang hold (lies in his hand) pull (a strand of hair between thumb and lobe) flat curl (hang, half closed: pain in 3B) grass (three lobes out of the turf, 7)
 //          tom:  clap (on his own mouth) hold (round her hand: palm + lobes under, thumb over) stroke wipe put (from above over an onion, ang 90) grip (round a handle that crosses it at 90 deg) rest shake (raised, afraid: ang -80) push (flat palm on the gate)
