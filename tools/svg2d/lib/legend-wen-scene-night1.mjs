@@ -181,7 +181,7 @@ function s12(t, x) {
 function s13(t, x) {
   const a = x.framing === "A", eat = x.cues.eat, ov = WP.push("TABLE2", 1.24, [690, 1129], [-60, 30]), R = WR.room("TABLE2", t, { over: ov, candles: N2T, farLights: 1 }), T = ([px, py]) => [630 + (px - 690) * 1.24, 1159 + (py - 1129) * 1.24], p = R.at("potTable");
   const [dx, dy] = T([DADLIE.x, DADLIE.y]), d = dad("lie", { ...DADLIE, x: dx, y: dy, k: 480 * 1.24 }, t, (v) => ({ expr: "waiting", look: [0.15, 0.75] }));
-  const sh = a ? 5 : 5 * (1 - E3(t, eat - 0.4, eat - 0.1)), u = a ? 0.34 : lerp(0.34, 1, E3(t, 38.55, eat + 0.02)) - 0.75 * E3(t, eat + 0.5, eat + 1.4), st = { ...kidOn("josie", "bustFront", { k: 422, u: 0.34 }, T(J2)), u, sleeve: 0, far: { hide: true } };
+  const sh = a ? 5 : 5 * (1 - E3(t, eat - 0.4, eat - 0.1)), u = a ? 0.34 : lerp(0.34, 1, E3(t, 38.55, eat + 0.1)) - 0.75 * E3(t, eat + 0.5, eat + 1.4), st = { ...kidOn("josie", "bustFront", { k: 422, u: 0.34 }, T(J2)), u, sleeve: 0, far: { hide: true } };
   const hd = (v) => (a ? { expr: "hungry", look: K(v, [[36.6, [-0.2, 0.85]], [36.95, [-0.2, 0.85]], [37.08, [0.95, -0.55]], [37.6, [0.95, -0.55]], [37.75, [-0.95, 0.2]], [38.35, [-0.95, 0.2]], [38.5, [-0.2, 0.9]]]), dyaw: K(v, [[37.05, 0], [37.35, 15], [37.65, 15], [38.05, -17], [38.4, -17], [38.7, 0]]), droll: 2 * settle(v, 37.7, 38.1) }
     : { expr: { from: "hungry", to: { from: "chew", to: "tearful", u: 0.6 }, u: E3(v, eat + 0.1, eat + 0.4) }, look: [-0.2, 0.9], blink: E3(v, eat + 0.02, eat + 0.2), tear: clamp((v - eat - 0.35) / 1.6) * 0.75, dpitch: 5 * settle(v, eat - 0.15, eat + 0.25), droll: 3 * settle(v, eat + 0.2, eat + 0.8), open: undefined });
   const j = child("josie", "bustFront", st, t, hd), jx = [2 * wav(t, 0.17) * sh / 5, 1.6 * wav(t, 0.13, 1) * sh / 5];
