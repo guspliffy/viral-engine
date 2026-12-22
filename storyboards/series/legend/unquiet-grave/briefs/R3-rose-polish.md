@@ -1,0 +1,14 @@
+# R3: Rose's hair and her frame-0 profile, brought up to the paintings
+stage: design · opus-rule: this is the monster and the film's first frame
+WHY: Rose's head is strong from the front (stage 2 and 3 frighten), but two things are clearly below what Jonny OKed: (1) the HAIR is straight parallel strips under a smooth cap, like a helmet or a mop; in the paintings it is a wild heavy mass of long S-shaped locks that cross, loop over the jaw and spread. (2) her stage-1 PROFILE looking up (frame 0, shots 1-4) has a round doll's eye and red parted lips; the key has a half-lidded almond eye looking at him, a thin closed mouth, a long gentle nose, a clean jaw: tender and dead.
+LOOK FIRST at SHEETS/rose-I1.jpg and rose-sheet-beside.jpg (key left, ours right), CLIP/design/ref/key-I1.jpg, key-I2.jpg, key-I3.jpg, key-I6.jpg, key-I7.jpg, rose-sheet-v2.jpg.
+READ: briefs/COMMON.md, headers + the parts you change in CAST/rose-head.mjs, rose-hair.mjs, rose-head-proof.mjs; CAST/kun-hair.mjs (long wet hair Jonny likes) for how locks swell, cross and shine.
+OWN: CAST/rose-hair.mjs, rose-head.mjs, rose-head-proof.mjs. Exports, arguments, at-points and stage/yaw meaning stay as in the headers (body and scene agents already use them).
+DO
+1. HAIR: 9-13 big locks per side view, each a tapered S curve with its own bend (thin at root and tip, wide in the middle), overlapping in two depths, uneven lengths, 3-4 that cross another, 1-2 thin loose strands off the outline; no parallel strips, no smooth cap: the crown shows the parting with locks falling from it both ways. One hard dark-brown shadow shape between locks + 1-2 light strokes per lock. Outline wavy and broken, not a bell. The moon rim follows the locks in short pieces, never one long tube line. Modes stay (hanging, on the turf, pillow, blown...). On the turf (shots 1-7) the hair SPREADS sideways over the grass and earth from under her head as in key-I1, one lock loops over the jaw. Movement: locks lag each by its own phase, as now.
+2. PROFILE, stage 1, yaw -75 to -95 and the way there from -58: retype eye (almond, upper lid heavy, iris under the lid, looks along `look`), brow, nose, lips (closed: thin line with a soft muted lower lip; the "soft warm red" only a breath of colour at stage 1), chin, cheek from key-I1 (crop + grid, measure). Same person when she turns to the front.
+3. The front face at stage 1 slightly older and less doll-like: eyes 10-15 % smaller, lids heavier.
+4. Stage 3: the hollow a little wider at yaw +20..+35 as painted.
+Stage 2 / 3 faces otherwise stay as they are: they work.
+CHECKS: headcheck as R1 did (see the proof's header), 0 findings; turns stepped at 3 deg without a pop; k 440 <= 65 KB, knee-length <= 95 KB. Same sheet names, redone; rose-I1.jpg = frame-0 crop beside the key at the same size (SIDE: head at UP.VIEWS.SIDE.at.r).
+Time box about 25 min. REPORT <= 120 words.
