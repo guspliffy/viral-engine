@@ -1,0 +1,42 @@
+# The whole board, 22 Dec 2026: composers' decisions after their 12 fps strips, then mine after strips of 5-12.7, 23-24, 40-41, 49-50, 67-68, 70.8-71.2, 77-79.2 s
+intended S03 ARM_RATIO tom.* he sits facing us in bed, forearms point at us behind the quilt
+intended S03 ARM_RATIO tom.* he sits facing us in bed, forearms point at us behind the quilt
+intended S03 ARM_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03 HAND_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03 LEG_POP * the camera pans from Tom to Grandma in 0.7 s, everybody moves together
+intended S03 HAND_EDGE * people at the frame edge while the camera pans past them
+intended S04 HAND_EDGE tom.* Tom sits at the left frame edge, his face is the point
+intended S05 ARM_POP * the arm is snatched back out in 0.45 s and she throws herself at the door
+intended S05 HAND_POP * the arm is snatched back out in 0.45 s and she throws herself at the door
+intended S05 HAND_EDGE rider.L his free hand lies on the leaf, its arm is painted in the body
+intended S05 ARM_POP * Tom runs in, her hand shoots to the bolt and back in 0.2 s
+intended S05 HAND_POP * her hand shoots to the bolt and back in 0.2 s
+intended S05 HAND_SNAP kate.* the hand lets go of the bolt and lies flat on the wood again
+intended S05 ARM_RATIO tom.* running child from behind, the forearm points away from us
+intended S05 LEG_POP tom.* running child from behind, legs are below the frame
+intended S09 ARM_POP gran.* she leans forward to get up in 0.25 s
+intended S10 ARM_POP kate.* she runs in from off frame, two steps in 0.42 s
+intended S10 LEG_POP kate.* she runs in from off frame, two steps in 0.42 s
+intended S12 HAND_EDGE rider.L his other arm hangs outside, only the coat shoulder shows
+intended S04 HAND_IN_FACE tom.* the head hangs in front of Tom's bed, 3 m nearer to us, they never touch
+intended S12 HAND_POP rider.R the arm enters the frame at a run, first two frames
+intended S14 ARM_POP rider.R* the fist sinks into the picture in 0.9 s (spec), read on the 12 fps strip
+intended S18 ARM_POP rider.R* the head is pulled up and out in 8 frames (spec)
+intended S20 ARM_POP tom.near* he lifts the hand off the floor to the spark in half a second
+intended S20 HAND_POP tom.near* he lifts the hand off the floor to the spark in half a second
+intended S20 HAND_EDGE kate.near* the first frames of crawling in from the lower edge
+intended S20 FOOT_OFF * on hands and knees, feet trail behind
+intended S21 ARM_RATIO gran* the forearms point at us while she buttons, so they are drawn short
+intended S21 HAND_EDGE rider.L* the long hand feels its way in from the picture's edge
+intended S25 ARM_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
+intended S25 HAND_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
+intended S29 ARM_POP * the cut from 29A to 29B at 71.0 (another camera), no move
+intended S29 LEG_POP * the cut from 29A to 29B at 71.0 (another camera), her legs are below the frame
+intended S30 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
+intended S31 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
+intended S31 FOOT_BACK horse.* gallop, the hoof folds under in the air
+intended S31 LEG_POP * gallop; at 77.8 they are already out of the picture
+intended S31 ARM_POP * they leave the picture at a gallop, already outside at 77.8
+intended S32 ARM_POP * Tom runs in two steps and throws his arms round her
+intended S32 HAND_POP tom* Tom runs in two steps and throws his arms round her
+intended S32 LEG_POP tom* Tom runs in, one leg swings per step

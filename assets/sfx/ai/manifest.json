@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
     }
    ]
   },
@@ -30382,6 +30382,2654 @@
      "clap": -0.236,
      "snrDb": 43.0,
      "loudnessLUFS": -30.1
+    }
+   ]
+  },
+  {
+   "id": "iz-wetbreath",
+   "kind": "sfx",
+   "files": [
+    "iz-wetbreath/iz-wetbreath-01.wav",
+    "iz-wetbreath/iz-wetbreath-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "wet",
+    "held"
+   ],
+   "durationSec": 3.146,
+   "prompt": [
+    "a person holding a wet shaky breath through the nose and mouth, in jerks, very close to the microphone, dry room, no music, no speech",
+    "close wet inhale in short jerks, someone trying not to cry with joy, breath through a wet mouth, no music, no speech"
+   ],
+   "seed": [
+    701,
+    701
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-wetbreath/iz-wetbreath-01.wav",
+     "take": "p1-s701",
+     "prompt": "close wet inhale in short jerks, someone trying not to cry with joy, breath through a wet mouth, no music, no speech",
+     "seed": 701,
+     "startSec": 4.816,
+     "durationSec": 2.751,
+     "clap": 0.014,
+     "snrDb": 45.7,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "iz-wetbreath/iz-wetbreath-02.wav",
+     "take": "p1-s701",
+     "prompt": "close wet inhale in short jerks, someone trying not to cry with joy, breath through a wet mouth, no music, no speech",
+     "seed": 701,
+     "startSec": 0.602,
+     "durationSec": 3.54,
+     "clap": -0.107,
+     "snrDb": 53.6,
+     "loudnessLUFS": -31.0
+    }
+   ]
+  },
+  {
+   "id": "iz-nailskin",
+   "kind": "sfx",
+   "files": [
+    "iz-nailskin/iz-nailskin-01.wav",
+    "iz-nailskin/iz-nailskin-02.wav",
+    "iz-nailskin/iz-nailskin-03.wav",
+    "iz-nailskin/iz-nailskin-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "nail",
+    "skin",
+    "stroke"
+   ],
+   "durationSec": 2.724,
+   "prompt": [
+    "a long hard fingernail slowly stroking down human skin, quiet dry scratchy slide, very close, no music, no speech",
+    "slow fingernail dragged over a cheek, faint dry skin rasp, close microphone, no music, no speech"
+   ],
+   "seed": [
+    702,
+    702,
+    703,
+    702
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-nailskin/iz-nailskin-01.wav",
+     "take": "p1-s702",
+     "prompt": "slow fingernail dragged over a cheek, faint dry skin rasp, close microphone, no music, no speech",
+     "seed": 702,
+     "startSec": 0.076,
+     "durationSec": 3.0,
+     "clap": -0.018,
+     "snrDb": 78.2,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "iz-nailskin/iz-nailskin-02.wav",
+     "take": "p0-s702",
+     "prompt": "a long hard fingernail slowly stroking down human skin, quiet dry scratchy slide, very close, no music, no speech",
+     "seed": 702,
+     "startSec": 0.975,
+     "durationSec": 1.692,
+     "clap": -0.073,
+     "snrDb": 32.8,
+     "loudnessLUFS": -12.3
+    },
+    {
+     "file": "iz-nailskin/iz-nailskin-03.wav",
+     "take": "p1-s703",
+     "prompt": "slow fingernail dragged over a cheek, faint dry skin rasp, close microphone, no music, no speech",
+     "seed": 703,
+     "startSec": 0.567,
+     "durationSec": 3.0,
+     "clap": -0.099,
+     "snrDb": 80.4,
+     "loudnessLUFS": -27.5
+    },
+    {
+     "file": "iz-nailskin/iz-nailskin-04.wav",
+     "take": "p0-s702",
+     "prompt": "a long hard fingernail slowly stroking down human skin, quiet dry scratchy slide, very close, no music, no speech",
+     "seed": 702,
+     "startSec": 5.001,
+     "durationSec": 2.447,
+     "clap": -0.18,
+     "snrDb": 40.1,
+     "loudnessLUFS": -13.1
+    }
+   ]
+  },
+  {
+   "id": "iz-clawclose",
+   "kind": "sfx",
+   "files": [
+    "iz-clawclose/iz-clawclose-01.wav",
+    "iz-clawclose/iz-clawclose-02.wav",
+    "iz-clawclose/iz-clawclose-03.wav",
+    "iz-clawclose/iz-clawclose-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "claw",
+    "nail",
+    "close",
+    "ear"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "long hard nails slowly closing round something soft with a creak of skin, tight close squeeze, no music, no speech",
+    "slow squeezing grip of a bony hand on skin and hair, creaking, close, no music, no speech"
+   ],
+   "seed": [
+    704,
+    705,
+    705,
+    704
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-clawclose/iz-clawclose-01.wav",
+     "take": "p0-s704",
+     "prompt": "long hard nails slowly closing round something soft with a creak of skin, tight close squeeze, no music, no speech",
+     "seed": 704,
+     "startSec": 0.0,
+     "durationSec": 3.0,
+     "clap": -0.082,
+     "snrDb": 57.9,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "iz-clawclose/iz-clawclose-02.wav",
+     "take": "p0-s705",
+     "prompt": "long hard nails slowly closing round something soft with a creak of skin, tight close squeeze, no music, no speech",
+     "seed": 705,
+     "startSec": 1.548,
+     "durationSec": 3.0,
+     "clap": -0.119,
+     "snrDb": 41.0,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "iz-clawclose/iz-clawclose-03.wav",
+     "take": "p1-s705",
+     "prompt": "slow squeezing grip of a bony hand on skin and hair, creaking, close, no music, no speech",
+     "seed": 705,
+     "startSec": 0.003,
+     "durationSec": 1.062,
+     "clap": -0.122,
+     "snrDb": 41.5,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "iz-clawclose/iz-clawclose-04.wav",
+     "take": "p1-s704",
+     "prompt": "slow squeezing grip of a bony hand on skin and hair, creaking, close, no music, no speech",
+     "seed": 704,
+     "startSec": 0.0,
+     "durationSec": 3.0,
+     "clap": -0.137,
+     "snrDb": 44.1,
+     "loudnessLUFS": -21.5
+    }
+   ]
+  },
+  {
+   "id": "iz-noselaugh",
+   "kind": "sfx",
+   "files": [
+    "iz-noselaugh/iz-noselaugh-01.wav",
+    "iz-noselaugh/iz-noselaugh-02.wav",
+    "iz-noselaugh/iz-noselaugh-03.wav",
+    "iz-noselaugh/iz-noselaugh-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "nose",
+    "snort"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "someone pressing a hoarse laugh down through the nose, shaking silent snorting chuckle, old woman, very close, no music, no speech",
+    "suppressed snickering through the nose, wet breathy snorts, close microphone, no music, no speech"
+   ],
+   "seed": [
+    707,
+    706,
+    706,
+    706
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-noselaugh/iz-noselaugh-01.wav",
+     "take": "p0-s707",
+     "prompt": "someone pressing a hoarse laugh down through the nose, shaking silent snorting chuckle, old woman, very close, no music, no speech",
+     "seed": 707,
+     "startSec": 0.737,
+     "durationSec": 1.98,
+     "clap": 0.279,
+     "snrDb": 88.2,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "iz-noselaugh/iz-noselaugh-02.wav",
+     "take": "p0-s706",
+     "prompt": "someone pressing a hoarse laugh down through the nose, shaking silent snorting chuckle, old woman, very close, no music, no speech",
+     "seed": 706,
+     "startSec": 0.529,
+     "durationSec": 2.58,
+     "clap": 0.05,
+     "snrDb": 84.4,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "iz-noselaugh/iz-noselaugh-03.wav",
+     "take": "p1-s706",
+     "prompt": "suppressed snickering through the nose, wet breathy snorts, close microphone, no music, no speech",
+     "seed": 706,
+     "startSec": 3.757,
+     "durationSec": 1.462,
+     "clap": -0.365,
+     "snrDb": 63.6,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "iz-noselaugh/iz-noselaugh-04.wav",
+     "take": "p1-s706",
+     "prompt": "suppressed snickering through the nose, wet breathy snorts, close microphone, no music, no speech",
+     "seed": 706,
+     "startSec": 1.04,
+     "durationSec": 2.019,
+     "clap": -0.401,
+     "snrDb": 60.3,
+     "loudnessLUFS": -13.8
+    }
+   ]
+  },
+  {
+   "id": "iz-sniff",
+   "kind": "sfx",
+   "files": [
+    "iz-sniff/iz-sniff-01.wav",
+    "iz-sniff/iz-sniff-02.wav",
+    "iz-sniff/iz-sniff-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sniff",
+    "nose"
+   ],
+   "durationSec": 0.215,
+   "prompt": [
+    "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech"
+   ],
+   "seed": [
+    708,
+    708,
+    708
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-sniff/iz-sniff-01.wav",
+     "take": "p0-s708",
+     "prompt": "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech",
+     "seed": 708,
+     "startSec": 1.8,
+     "durationSec": 0.11,
+     "clap": 0.053,
+     "snrDb": 41.4,
+     "loudnessLUFS": -28.8
+    },
+    {
+     "file": "iz-sniff/iz-sniff-02.wav",
+     "take": "p0-s708",
+     "prompt": "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech",
+     "seed": 708,
+     "startSec": 4.072,
+     "durationSec": 0.255,
+     "clap": 0.023,
+     "snrDb": 47.0,
+     "loudnessLUFS": -18.3
+    },
+    {
+     "file": "iz-sniff/iz-sniff-03.wav",
+     "take": "p0-s708",
+     "prompt": "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech",
+     "seed": 708,
+     "startSec": 2.438,
+     "durationSec": 0.215,
+     "clap": -0.001,
+     "snrDb": 39.8,
+     "loudnessLUFS": -26.9
+    }
+   ]
+  },
+  {
+   "id": "iz-sleepbreath",
+   "kind": "sfx",
+   "files": [
+    "iz-sleepbreath/iz-sleepbreath-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sleep",
+    "breath",
+    "snore"
+   ],
+   "durationSec": 3.062,
+   "prompt": [
+    "many people breathing slowly in their sleep in a stone hall, rasping slow wet breaths, distant, no music, no speech",
+    "a sleeping old woman breathing deeply with a faint wet rattle, close, no music, no speech"
+   ],
+   "seed": [
+    710
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-sleepbreath/iz-sleepbreath-01.wav",
+     "take": "p1-s710",
+     "prompt": "a sleeping old woman breathing deeply with a faint wet rattle, close, no music, no speech",
+     "seed": 710,
+     "startSec": 0.824,
+     "durationSec": 3.062,
+     "clap": -0.147,
+     "snrDb": 59.3,
+     "loudnessLUFS": -21.6
+    }
+   ]
+  },
+  {
+   "id": "iz-handrub",
+   "kind": "sfx",
+   "files": [
+    "iz-handrub/iz-handrub-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rub",
+    "hands",
+    "skin"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "two dry hands rubbing together slowly, skin on skin, close, no music, no speech"
+   ],
+   "seed": [
+    712
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-handrub/iz-handrub-01.wav",
+     "take": "p0-s712",
+     "prompt": "two dry hands rubbing together slowly, skin on skin, close, no music, no speech",
+     "seed": 712,
+     "startSec": 0.135,
+     "durationSec": 2.5,
+     "clap": -0.087,
+     "snrDb": 58.2,
+     "loudnessLUFS": -14.7
+    }
+   ]
+  },
+  {
+   "id": "iz-ricepalm",
+   "kind": "sfx",
+   "files": [
+    "iz-ricepalm/iz-ricepalm-01.wav",
+    "iz-ricepalm/iz-ricepalm-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rice",
+    "grain",
+    "palm"
+   ],
+   "durationSec": 1.673,
+   "prompt": [
+    "a small handful of cooked rice laid into a palm, soft sticky grains settling, close, no music, no speech"
+   ],
+   "seed": [
+    714,
+    714
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-ricepalm/iz-ricepalm-01.wav",
+     "take": "p0-s714",
+     "prompt": "a small handful of cooked rice laid into a palm, soft sticky grains settling, close, no music, no speech",
+     "seed": 714,
+     "startSec": 0.558,
+     "durationSec": 1.346,
+     "clap": -0.313,
+     "snrDb": 73.8,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "iz-ricepalm/iz-ricepalm-02.wav",
+     "take": "p0-s714",
+     "prompt": "a small handful of cooked rice laid into a palm, soft sticky grains settling, close, no music, no speech",
+     "seed": 714,
+     "startSec": 2.298,
+     "durationSec": 2.0,
+     "clap": -0.375,
+     "snrDb": 67.9,
+     "loudnessLUFS": -31.5
+    }
+   ]
+  },
+  {
+   "id": "iz-stickyfold",
+   "kind": "sfx",
+   "files": [
+    "iz-stickyfold/iz-stickyfold-01.wav",
+    "iz-stickyfold/iz-stickyfold-02.wav",
+    "iz-stickyfold/iz-stickyfold-03.wav",
+    "iz-stickyfold/iz-stickyfold-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sticky",
+    "rice",
+    "fold",
+    "wet"
+   ],
+   "durationSec": 2.15,
+   "prompt": [
+    "wet sticky rice pressed and folded in fingers, squelchy close foley, no music, no speech",
+    "fingers closing one by one round a soft sticky rice ball, tacky wet squeeze, no music, no speech"
+   ],
+   "seed": [
+    717,
+    716,
+    717,
+    717
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-stickyfold/iz-stickyfold-01.wav",
+     "take": "p0-s717",
+     "prompt": "wet sticky rice pressed and folded in fingers, squelchy close foley, no music, no speech",
+     "seed": 717,
+     "startSec": 3.379,
+     "durationSec": 1.8,
+     "clap": -0.055,
+     "snrDb": 57.3,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "iz-stickyfold/iz-stickyfold-02.wav",
+     "take": "p0-s716",
+     "prompt": "wet sticky rice pressed and folded in fingers, squelchy close foley, no music, no speech",
+     "seed": 716,
+     "startSec": 0.4,
+     "durationSec": 2.5,
+     "clap": -0.093,
+     "snrDb": 68.2,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "iz-stickyfold/iz-stickyfold-03.wav",
+     "take": "p0-s717",
+     "prompt": "wet sticky rice pressed and folded in fingers, squelchy close foley, no music, no speech",
+     "seed": 717,
+     "startSec": 1.081,
+     "durationSec": 0.596,
+     "clap": -0.123,
+     "snrDb": 68.7,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "iz-stickyfold/iz-stickyfold-04.wav",
+     "take": "p1-s717",
+     "prompt": "fingers closing one by one round a soft sticky rice ball, tacky wet squeeze, no music, no speech",
+     "seed": 717,
+     "startSec": 0.434,
+     "durationSec": 2.5,
+     "clap": -0.124,
+     "snrDb": 61.2,
+     "loudnessLUFS": -22.1
+    }
+   ]
+  },
+  {
+   "id": "iz-crawl",
+   "kind": "sfx",
+   "files": [
+    "iz-crawl/iz-crawl-01.wav",
+    "iz-crawl/iz-crawl-02.wav",
+    "iz-crawl/iz-crawl-03.wav",
+    "iz-crawl/iz-crawl-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crawl",
+    "insects",
+    "dry"
+   ],
+   "durationSec": 2.973,
+   "prompt": [
+    "thousands of tiny insects crawling on dry grains, faint dry skittering and ticking, very close, no music, no speech",
+    "a pile of rice grains moving by itself, tiny dry crawling scratching, no music, no speech"
+   ],
+   "seed": [
+    718,
+    718,
+    719,
+    718
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-crawl/iz-crawl-01.wav",
+     "take": "p0-s718",
+     "prompt": "thousands of tiny insects crawling on dry grains, faint dry skittering and ticking, very close, no music, no speech",
+     "seed": 718,
+     "startSec": 0.951,
+     "durationSec": 6.0,
+     "clap": -0.033,
+     "snrDb": 53.0,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "iz-crawl/iz-crawl-02.wav",
+     "take": "p1-s718",
+     "prompt": "a pile of rice grains moving by itself, tiny dry crawling scratching, no music, no speech",
+     "seed": 718,
+     "startSec": 0.676,
+     "durationSec": 3.358,
+     "clap": -0.1,
+     "snrDb": 70.2,
+     "loudnessLUFS": -22.4
+    },
+    {
+     "file": "iz-crawl/iz-crawl-03.wav",
+     "take": "p1-s719",
+     "prompt": "a pile of rice grains moving by itself, tiny dry crawling scratching, no music, no speech",
+     "seed": 719,
+     "startSec": 3.754,
+     "durationSec": 2.173,
+     "clap": -0.15,
+     "snrDb": 75.2,
+     "loudnessLUFS": -29.6
+    },
+    {
+     "file": "iz-crawl/iz-crawl-04.wav",
+     "take": "p1-s718",
+     "prompt": "a pile of rice grains moving by itself, tiny dry crawling scratching, no music, no speech",
+     "seed": 718,
+     "startSec": 4.393,
+     "durationSec": 2.588,
+     "clap": -0.185,
+     "snrDb": 72.1,
+     "loudnessLUFS": -25.5
+    }
+   ]
+  },
+  {
+   "id": "iz-jawclick",
+   "kind": "sfx",
+   "files": [
+    "iz-jawclick/iz-jawclick-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "jaw",
+    "click",
+    "wet",
+    "mouth"
+   ],
+   "durationSec": 0.582,
+   "prompt": [
+    "a mouth opening slowly with a soft wet click of the jaw, saliva threads, very close, no music, no speech"
+   ],
+   "seed": [
+    720
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-jawclick/iz-jawclick-01.wav",
+     "take": "p0-s720",
+     "prompt": "a mouth opening slowly with a soft wet click of the jaw, saliva threads, very close, no music, no speech",
+     "seed": 720,
+     "startSec": 5.258,
+     "durationSec": 0.582,
+     "clap": -0.151,
+     "snrDb": 53.5,
+     "loudnessLUFS": -24.8
+    }
+   ]
+  },
+  {
+   "id": "iz-grainfall",
+   "kind": "sfx",
+   "files": [
+    "iz-grainfall/iz-grainfall-01.wav",
+    "iz-grainfall/iz-grainfall-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rice",
+    "fall",
+    "stone"
+   ],
+   "durationSec": 1.24,
+   "prompt": [
+    "rice grains falling and bouncing on a stone floor, scattering, dry, no music, no speech"
+   ],
+   "seed": [
+    722,
+    722
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-grainfall/iz-grainfall-01.wav",
+     "take": "p0-s722",
+     "prompt": "rice grains falling and bouncing on a stone floor, scattering, dry, no music, no speech",
+     "seed": 722,
+     "startSec": 3.633,
+     "durationSec": 0.872,
+     "clap": 0.045,
+     "snrDb": 61.8,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "iz-grainfall/iz-grainfall-02.wav",
+     "take": "p0-s722",
+     "prompt": "rice grains falling and bouncing on a stone floor, scattering, dry, no music, no speech",
+     "seed": 722,
+     "startSec": 1.312,
+     "durationSec": 1.607,
+     "clap": -0.082,
+     "snrDb": 65.0,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "iz-hairfinger",
+   "kind": "sfx",
+   "files": [
+    "iz-hairfinger/iz-hairfinger-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "fingers",
+    "rustle"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "fingers moving slowly through long dry hair, soft rustle, close, no music, no speech"
+   ],
+   "seed": [
+    726
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-hairfinger/iz-hairfinger-01.wav",
+     "take": "p0-s726",
+     "prompt": "fingers moving slowly through long dry hair, soft rustle, close, no music, no speech",
+     "seed": 726,
+     "startSec": 0.027,
+     "durationSec": 2.5,
+     "clap": -0.095,
+     "snrDb": 54.1,
+     "loudnessLUFS": -18.5
+    }
+   ]
+  },
+  {
+   "id": "iz-combsnap",
+   "kind": "sfx",
+   "files": [
+    "iz-combsnap/iz-combsnap-01.wav",
+    "iz-combsnap/iz-combsnap-02.wav",
+    "iz-combsnap/iz-combsnap-03.wav",
+    "iz-combsnap/iz-combsnap-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "snap",
+    "comb",
+    "wood",
+    "tooth"
+   ],
+   "durationSec": 0.246,
+   "prompt": [
+    "one thin dry snap of a small wooden comb tooth breaking off, quiet crisp crack, close, no music, no speech",
+    "a tiny brittle twig snapping once, close, dry, no music, no speech"
+   ],
+   "seed": [
+    729,
+    729,
+    729,
+    728
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-combsnap/iz-combsnap-01.wav",
+     "take": "p0-s729",
+     "prompt": "one thin dry snap of a small wooden comb tooth breaking off, quiet crisp crack, close, no music, no speech",
+     "seed": 729,
+     "startSec": 2.174,
+     "durationSec": 0.42,
+     "clap": -0.089,
+     "snrDb": 69.8,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "iz-combsnap/iz-combsnap-02.wav",
+     "take": "p0-s729",
+     "prompt": "one thin dry snap of a small wooden comb tooth breaking off, quiet crisp crack, close, no music, no speech",
+     "seed": 729,
+     "startSec": 0.607,
+     "durationSec": 0.583,
+     "clap": -0.091,
+     "snrDb": 72.1,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "iz-combsnap/iz-combsnap-03.wav",
+     "take": "p1-s729",
+     "prompt": "a tiny brittle twig snapping once, close, dry, no music, no speech",
+     "seed": 729,
+     "startSec": 0.997,
+     "durationSec": 0.059,
+     "clap": -0.118,
+     "snrDb": 76.3,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "iz-combsnap/iz-combsnap-04.wav",
+     "take": "p0-s728",
+     "prompt": "one thin dry snap of a small wooden comb tooth breaking off, quiet crisp crack, close, no music, no speech",
+     "seed": 728,
+     "startSec": 1.651,
+     "durationSec": 0.073,
+     "clap": -0.208,
+     "snrDb": 81.4,
+     "loudnessLUFS": -27.3
+    }
+   ]
+  },
+  {
+   "id": "iz-drool",
+   "kind": "sfx",
+   "files": [
+    "iz-drool/iz-drool-01.wav",
+    "iz-drool/iz-drool-02.wav",
+    "iz-drool/iz-drool-03.wav",
+    "iz-drool/iz-drool-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "drool",
+    "wet",
+    "saliva",
+    "mouth"
+   ],
+   "durationSec": 1.615,
+   "prompt": [
+    "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech"
+   ],
+   "seed": [
+    730,
+    730,
+    731,
+    731
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-drool/iz-drool-01.wav",
+     "take": "p0-s730",
+     "prompt": "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech",
+     "seed": 730,
+     "startSec": 0.431,
+     "durationSec": 1.334,
+     "clap": -0.215,
+     "snrDb": 64.1,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "iz-drool/iz-drool-02.wav",
+     "take": "p0-s730",
+     "prompt": "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech",
+     "seed": 730,
+     "startSec": 2.369,
+     "durationSec": 1.895,
+     "clap": -0.219,
+     "snrDb": 58.3,
+     "loudnessLUFS": -23.8
+    },
+    {
+     "file": "iz-drool/iz-drool-03.wav",
+     "take": "p0-s731",
+     "prompt": "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech",
+     "seed": 731,
+     "startSec": 0.432,
+     "durationSec": 0.848,
+     "clap": -0.291,
+     "snrDb": 57.5,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "iz-drool/iz-drool-04.wav",
+     "take": "p0-s731",
+     "prompt": "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech",
+     "seed": 731,
+     "startSec": 2.169,
+     "durationSec": 2.123,
+     "clap": -0.304,
+     "snrDb": 58.6,
+     "loudnessLUFS": -25.5
+    }
+   ]
+  },
+  {
+   "id": "iz-flame",
+   "kind": "sfx",
+   "files": [
+    "iz-flame/iz-flame-01.wav",
+    "iz-flame/iz-flame-02.wav",
+    "iz-flame/iz-flame-03.wav",
+    "iz-flame/iz-flame-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "flame",
+    "fire",
+    "catch",
+    "breath"
+   ],
+   "durationSec": 0.664,
+   "prompt": [
+    "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech"
+   ],
+   "seed": [
+    733,
+    732,
+    732,
+    733
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-flame/iz-flame-01.wav",
+     "take": "p0-s733",
+     "prompt": "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech",
+     "seed": 733,
+     "startSec": 1.884,
+     "durationSec": 0.987,
+     "clap": -0.223,
+     "snrDb": 37.0,
+     "loudnessLUFS": -13.1
+    },
+    {
+     "file": "iz-flame/iz-flame-02.wav",
+     "take": "p0-s732",
+     "prompt": "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech",
+     "seed": 732,
+     "startSec": 0.868,
+     "durationSec": 0.743,
+     "clap": -0.241,
+     "snrDb": 34.3,
+     "loudnessLUFS": -12.9
+    },
+    {
+     "file": "iz-flame/iz-flame-03.wav",
+     "take": "p0-s732",
+     "prompt": "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech",
+     "seed": 732,
+     "startSec": 3.947,
+     "durationSec": 0.586,
+     "clap": -0.238,
+     "snrDb": 28.9,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "iz-flame/iz-flame-04.wav",
+     "take": "p0-s733",
+     "prompt": "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech",
+     "seed": 733,
+     "startSec": 3.765,
+     "durationSec": 0.43,
+     "clap": -0.259,
+     "snrDb": 31.4,
+     "loudnessLUFS": -13.1
+    }
+   ]
+  },
+  {
+   "id": "iz-flamehiss",
+   "kind": "sfx",
+   "files": [
+    "iz-flamehiss/iz-flamehiss-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hiss",
+    "flame",
+    "pinch",
+    "fire"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "a small flame snuffed out between two fingers, short wet hiss, close, no music, no speech"
+   ],
+   "seed": [
+    734
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-flamehiss/iz-flamehiss-01.wav",
+     "take": "p0-s734",
+     "prompt": "a small flame snuffed out between two fingers, short wet hiss, close, no music, no speech",
+     "seed": 734,
+     "startSec": 0.346,
+     "durationSec": 2.0,
+     "clap": 0.056,
+     "snrDb": 68.3,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "iz-scream",
+   "kind": "sfx",
+   "files": [
+    "iz-scream/iz-scream-01.wav",
+    "iz-scream/iz-scream-02.wav",
+    "iz-scream/iz-scream-03.wav",
+    "iz-scream/iz-scream-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "scream",
+    "monster",
+    "inhuman",
+    "metal"
+   ],
+   "durationSec": 2.362,
+   "prompt": [
+    "an inhuman monstrous scream, a woman screaming and an animal shriek with a scraping metal screech layered, raw and loud, no music, no speech",
+    "a hag screaming, shrill and tearing, throat shredded, with metal scraping on metal, no music, no speech"
+   ],
+   "seed": [
+    737,
+    736,
+    736,
+    737
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-scream/iz-scream-01.wav",
+     "take": "p0-s737",
+     "prompt": "an inhuman monstrous scream, a woman screaming and an animal shriek with a scraping metal screech layered, raw and loud, no music, no speech",
+     "seed": 737,
+     "startSec": 0.069,
+     "durationSec": 3.0,
+     "clap": 0.188,
+     "snrDb": 48.3,
+     "loudnessLUFS": -13.7
+    },
+    {
+     "file": "iz-scream/iz-scream-02.wav",
+     "take": "p1-s736",
+     "prompt": "a hag screaming, shrill and tearing, throat shredded, with metal scraping on metal, no music, no speech",
+     "seed": 736,
+     "startSec": 0.665,
+     "durationSec": 1.648,
+     "clap": 0.05,
+     "snrDb": 78.3,
+     "loudnessLUFS": -11.4
+    },
+    {
+     "file": "iz-scream/iz-scream-03.wav",
+     "take": "p0-s736",
+     "prompt": "an inhuman monstrous scream, a woman screaming and an animal shriek with a scraping metal screech layered, raw and loud, no music, no speech",
+     "seed": 736,
+     "startSec": 0.068,
+     "durationSec": 3.0,
+     "clap": 0.035,
+     "snrDb": 78.2,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "iz-scream/iz-scream-04.wav",
+     "take": "p1-s737",
+     "prompt": "a hag screaming, shrill and tearing, throat shredded, with metal scraping on metal, no music, no speech",
+     "seed": 737,
+     "startSec": 3.006,
+     "durationSec": 1.725,
+     "clap": -0.006,
+     "snrDb": 68.4,
+     "loudnessLUFS": -14.6
+    }
+   ]
+  },
+  {
+   "id": "iz-claw-stone",
+   "kind": "sfx",
+   "files": [
+    "iz-claw-stone/iz-claw-stone-01.wav",
+    "iz-claw-stone/iz-claw-stone-02.wav",
+    "iz-claw-stone/iz-claw-stone-03.wav",
+    "iz-claw-stone/iz-claw-stone-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "claws",
+    "stone",
+    "scrape"
+   ],
+   "durationSec": 2.506,
+   "prompt": [
+    "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech"
+   ],
+   "seed": [
+    738,
+    739,
+    739,
+    738
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-claw-stone/iz-claw-stone-01.wav",
+     "take": "p0-s738",
+     "prompt": "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech",
+     "seed": 738,
+     "startSec": 2.597,
+     "durationSec": 3.0,
+     "clap": 0.107,
+     "snrDb": 52.8,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "iz-claw-stone/iz-claw-stone-02.wav",
+     "take": "p0-s739",
+     "prompt": "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech",
+     "seed": 739,
+     "startSec": 2.314,
+     "durationSec": 3.0,
+     "clap": 0.103,
+     "snrDb": 49.8,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "iz-claw-stone/iz-claw-stone-03.wav",
+     "take": "p0-s739",
+     "prompt": "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech",
+     "seed": 739,
+     "startSec": 0.119,
+     "durationSec": 1.982,
+     "clap": 0.091,
+     "snrDb": 58.2,
+     "loudnessLUFS": -14.2
+    },
+    {
+     "file": "iz-claw-stone/iz-claw-stone-04.wav",
+     "take": "p0-s738",
+     "prompt": "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech",
+     "seed": 738,
+     "startSec": 0.048,
+     "durationSec": 2.013,
+     "clap": 0.051,
+     "snrDb": 58.9,
+     "loudnessLUFS": -17.4
+    }
+   ]
+  },
+  {
+   "id": "iz-dust",
+   "kind": "sfx",
+   "files": [
+    "iz-dust/iz-dust-01.wav",
+    "iz-dust/iz-dust-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "dust",
+    "fall",
+    "grit"
+   ],
+   "durationSec": 2.357,
+   "prompt": [
+    "a trickle of dust and fine grit falling from a ceiling onto stone, soft pattering, no music, no speech"
+   ],
+   "seed": [
+    740,
+    740
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -29.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-dust/iz-dust-01.wav",
+     "take": "p0-s740",
+     "prompt": "a trickle of dust and fine grit falling from a ceiling onto stone, soft pattering, no music, no speech",
+     "seed": 740,
+     "startSec": 1.927,
+     "durationSec": 2.398,
+     "clap": -0.28,
+     "snrDb": 42.8,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "iz-dust/iz-dust-02.wav",
+     "take": "p0-s740",
+     "prompt": "a trickle of dust and fine grit falling from a ceiling onto stone, soft pattering, no music, no speech",
+     "seed": 740,
+     "startSec": 5.443,
+     "durationSec": 2.316,
+     "clap": -0.339,
+     "snrDb": 53.3,
+     "loudnessLUFS": -32.5
+    }
+   ]
+  },
+  {
+   "id": "iz-arcs",
+   "kind": "sfx",
+   "files": [
+    "iz-arcs/iz-arcs-01.wav",
+    "iz-arcs/iz-arcs-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "electric",
+    "lightning",
+    "crackle",
+    "arc"
+   ],
+   "durationSec": 6.391,
+   "prompt": [
+    "a quiet electric purr with small real sparks and arcs crackling, a dormant storm, close, no music, no speech",
+    "faint static arcing, soft electrical crackle and snapping, no hum, no music, no speech"
+   ],
+   "seed": [
+    743,
+    742
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-arcs/iz-arcs-01.wav",
+     "take": "p0-s743",
+     "prompt": "a quiet electric purr with small real sparks and arcs crackling, a dormant storm, close, no music, no speech",
+     "seed": 743,
+     "startSec": 1.321,
+     "durationSec": 6.679,
+     "clap": -0.064,
+     "snrDb": 52.8,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "iz-arcs/iz-arcs-02.wav",
+     "take": "p0-s742",
+     "prompt": "a quiet electric purr with small real sparks and arcs crackling, a dormant storm, close, no music, no speech",
+     "seed": 742,
+     "startSec": 1.897,
+     "durationSec": 6.103,
+     "clap": -0.218,
+     "snrDb": 62.5,
+     "loudnessLUFS": -20.7
+    }
+   ]
+  },
+  {
+   "id": "iz-thunder-far",
+   "kind": "sfx",
+   "files": [
+    "iz-thunder-far/iz-thunder-far-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thunder",
+    "far",
+    "rumble"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "distant thunder rolling slowly over mountains, deep long rumble, no music, no speech"
+   ],
+   "seed": [
+    744
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-thunder-far/iz-thunder-far-01.wav",
+     "take": "p0-s744",
+     "prompt": "distant thunder rolling slowly over mountains, deep long rumble, no music, no speech",
+     "seed": 744,
+     "startSec": 0.0,
+     "durationSec": 8.0,
+     "clap": -0.09,
+     "snrDb": 0.0,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "iz-thunder-near",
+   "kind": "sfx",
+   "files": [
+    "iz-thunder-near/iz-thunder-near-01.wav",
+    "iz-thunder-near/iz-thunder-near-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thunder",
+    "near",
+    "crack",
+    "rumble"
+   ],
+   "durationSec": 6.249,
+   "prompt": [
+    "close violent thunderclap with a crack and a long rolling rumble after it, no music, no speech"
+   ],
+   "seed": [
+    746,
+    747
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-thunder-near/iz-thunder-near-01.wav",
+     "take": "p0-s746",
+     "prompt": "close violent thunderclap with a crack and a long rolling rumble after it, no music, no speech",
+     "seed": 746,
+     "startSec": 0.791,
+     "durationSec": 5.847,
+     "clap": -0.089,
+     "snrDb": 58.2,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "iz-thunder-near/iz-thunder-near-02.wav",
+     "take": "p0-s747",
+     "prompt": "close violent thunderclap with a crack and a long rolling rumble after it, no music, no speech",
+     "seed": 747,
+     "startSec": 0.558,
+     "durationSec": 6.651,
+     "clap": -0.116,
+     "snrDb": 61.9,
+     "loudnessLUFS": -21.8
+    }
+   ]
+  },
+  {
+   "id": "iz-handsfeet",
+   "kind": "sfx",
+   "files": [
+    "iz-handsfeet/iz-handsfeet-01.wav",
+    "iz-handsfeet/iz-handsfeet-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crowd",
+    "crawl",
+    "rock",
+    "feet",
+    "hands"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "hundreds of hands and bare feet scrabbling and slapping over rock, a swarm climbing, chaotic, no music, no speech"
+   ],
+   "seed": [
+    748,
+    749
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-handsfeet/iz-handsfeet-01.wav",
+     "take": "p0-s748",
+     "prompt": "hundreds of hands and bare feet scrabbling and slapping over rock, a swarm climbing, chaotic, no music, no speech",
+     "seed": 748,
+     "startSec": 0.0,
+     "durationSec": 8.0,
+     "clap": -0.192,
+     "snrDb": 0.0,
+     "loudnessLUFS": -27.1
+    },
+    {
+     "file": "iz-handsfeet/iz-handsfeet-02.wav",
+     "take": "p0-s749",
+     "prompt": "hundreds of hands and bare feet scrabbling and slapping over rock, a swarm climbing, chaotic, no music, no speech",
+     "seed": 749,
+     "startSec": 0.0,
+     "durationSec": 8.0,
+     "clap": -0.253,
+     "snrDb": 0.0,
+     "loudnessLUFS": -30.5
+    }
+   ]
+  },
+  {
+   "id": "iz-hairrip",
+   "kind": "sfx",
+   "files": [
+    "iz-hairrip/iz-hairrip-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "rip",
+    "tear"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "a clump of hair being ripped out and a vine torn off, sharp tearing, close, no music, no speech"
+   ],
+   "seed": [
+    750
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-hairrip/iz-hairrip-01.wav",
+     "take": "p0-s750",
+     "prompt": "a clump of hair being ripped out and a vine torn off, sharp tearing, close, no music, no speech",
+     "seed": 750,
+     "startSec": 0.204,
+     "durationSec": 2.0,
+     "clap": -0.142,
+     "snrDb": 54.3,
+     "loudnessLUFS": -26.7
+    }
+   ]
+  },
+  {
+   "id": "iz-vine",
+   "kind": "sfx",
+   "files": [
+    "iz-vine/iz-vine-01.wav",
+    "iz-vine/iz-vine-02.wav",
+    "iz-vine/iz-vine-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "vine",
+    "swell",
+    "creak",
+    "wet"
+   ],
+   "durationSec": 1.696,
+   "prompt": [
+    "a green vine swelling and creaking, wet organic stretching and squeaking, close, no music, no speech"
+   ],
+   "seed": [
+    752,
+    753,
+    752
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-vine/iz-vine-01.wav",
+     "take": "p0-s752",
+     "prompt": "a green vine swelling and creaking, wet organic stretching and squeaking, close, no music, no speech",
+     "seed": 752,
+     "startSec": 0.003,
+     "durationSec": 1.062,
+     "clap": -0.079,
+     "snrDb": 25.2,
+     "loudnessLUFS": -23.5
+    },
+    {
+     "file": "iz-vine/iz-vine-02.wav",
+     "take": "p0-s753",
+     "prompt": "a green vine swelling and creaking, wet organic stretching and squeaking, close, no music, no speech",
+     "seed": 753,
+     "startSec": 0.0,
+     "durationSec": 4.0,
+     "clap": -0.105,
+     "snrDb": 34.8,
+     "loudnessLUFS": -22.3
+    },
+    {
+     "file": "iz-vine/iz-vine-03.wav",
+     "take": "p0-s752",
+     "prompt": "a green vine swelling and creaking, wet organic stretching and squeaking, close, no music, no speech",
+     "seed": 752,
+     "startSec": 3.886,
+     "durationSec": 1.696,
+     "clap": -0.157,
+     "snrDb": 33.7,
+     "loudnessLUFS": -22.2
+    }
+   ]
+  },
+  {
+   "id": "iz-grapeburst",
+   "kind": "sfx",
+   "files": [
+    "iz-grapeburst/iz-grapeburst-01.wav",
+    "iz-grapeburst/iz-grapeburst-02.wav",
+    "iz-grapeburst/iz-grapeburst-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "grape",
+    "burst",
+    "juice",
+    "wet"
+   ],
+   "durationSec": 0.275,
+   "prompt": [
+    "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech"
+   ],
+   "seed": [
+    754,
+    754,
+    754
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-grapeburst/iz-grapeburst-01.wav",
+     "take": "p0-s754",
+     "prompt": "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech",
+     "seed": 754,
+     "startSec": 3.673,
+     "durationSec": 0.275,
+     "clap": -0.168,
+     "snrDb": 64.8,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "iz-grapeburst/iz-grapeburst-02.wav",
+     "take": "p0-s754",
+     "prompt": "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech",
+     "seed": 754,
+     "startSec": 5.452,
+     "durationSec": 0.115,
+     "clap": -0.18,
+     "snrDb": 64.8,
+     "loudnessLUFS": -26.1
+    },
+    {
+     "file": "iz-grapeburst/iz-grapeburst-03.wav",
+     "take": "p0-s754",
+     "prompt": "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech",
+     "seed": 754,
+     "startSec": 4.521,
+     "durationSec": 0.332,
+     "clap": -0.223,
+     "snrDb": 59.3,
+     "loudnessLUFS": -20.8
+    }
+   ]
+  },
+  {
+   "id": "iz-smackslurp",
+   "kind": "sfx",
+   "files": [
+    "iz-smackslurp/iz-smackslurp-01.wav",
+    "iz-smackslurp/iz-smackslurp-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "slurp",
+    "eat",
+    "wet"
+   ],
+   "durationSec": 4.146,
+   "prompt": [
+    "a pack of hungry creatures smacking and slurping and gulping wet food, messy, many mouths, no music, no speech"
+   ],
+   "seed": [
+    756,
+    757
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-smackslurp/iz-smackslurp-01.wav",
+     "take": "p0-s756",
+     "prompt": "a pack of hungry creatures smacking and slurping and gulping wet food, messy, many mouths, no music, no speech",
+     "seed": 756,
+     "startSec": 0.426,
+     "durationSec": 6.0,
+     "clap": 0.052,
+     "snrDb": 74.7,
+     "loudnessLUFS": -28.3
+    },
+    {
+     "file": "iz-smackslurp/iz-smackslurp-02.wav",
+     "take": "p0-s757",
+     "prompt": "a pack of hungry creatures smacking and slurping and gulping wet food, messy, many mouths, no music, no speech",
+     "seed": 757,
+     "startSec": 2.22,
+     "durationSec": 2.293,
+     "clap": 0.04,
+     "snrDb": 47.3,
+     "loudnessLUFS": -24.1
+    }
+   ]
+  },
+  {
+   "id": "iz-bodyfall",
+   "kind": "sfx",
+   "files": [
+    "iz-bodyfall/iz-bodyfall-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "fall",
+    "body",
+    "grass",
+    "thud"
+   ],
+   "durationSec": 0.481,
+   "prompt": [
+    "a man falling heavily onto grass, thump and rustle and a grunt of breath, close, no music, no speech"
+   ],
+   "seed": [
+    758
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-bodyfall/iz-bodyfall-01.wav",
+     "take": "p0-s758",
+     "prompt": "a man falling heavily onto grass, thump and rustle and a grunt of breath, close, no music, no speech",
+     "seed": 758,
+     "startSec": 3.568,
+     "durationSec": 0.481,
+     "clap": -0.196,
+     "snrDb": 57.8,
+     "loudnessLUFS": -17.1
+    }
+   ]
+  },
+  {
+   "id": "iz-strike",
+   "kind": "sfx",
+   "files": [
+    "iz-strike/iz-strike-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lightning",
+    "strike",
+    "crack"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a sharp lightning strike, one brutal electric crack and a short thunder after, no music, no speech"
+   ],
+   "seed": [
+    760
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-strike/iz-strike-01.wav",
+     "take": "p0-s760",
+     "prompt": "a sharp lightning strike, one brutal electric crack and a short thunder after, no music, no speech",
+     "seed": 760,
+     "startSec": 0.579,
+     "durationSec": 3.0,
+     "clap": 0.051,
+     "snrDb": 84.1,
+     "loudnessLUFS": -16.9
+    }
+   ]
+  },
+  {
+   "id": "iz-birds",
+   "kind": "sfx",
+   "files": [
+    "iz-birds/iz-birds-01.wav",
+    "iz-birds/iz-birds-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "birds",
+    "morning",
+    "chirp"
+   ],
+   "durationSec": 6.68,
+   "prompt": [
+    "real small birds chirping in calm morning air, no wind, no music, no speech"
+   ],
+   "seed": [
+    762,
+    763
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-birds/iz-birds-01.wav",
+     "take": "p0-s762",
+     "prompt": "real small birds chirping in calm morning air, no wind, no music, no speech",
+     "seed": 762,
+     "startSec": 1.019,
+     "durationSec": 6.516,
+     "clap": -0.257,
+     "snrDb": 66.3,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "iz-birds/iz-birds-02.wav",
+     "take": "p0-s763",
+     "prompt": "real small birds chirping in calm morning air, no wind, no music, no speech",
+     "seed": 763,
+     "startSec": 0.476,
+     "durationSec": 6.844,
+     "clap": -0.346,
+     "snrDb": 57.2,
+     "loudnessLUFS": -13.9
+    }
+   ]
+  },
+  {
+   "id": "iz-barestep",
+   "kind": "sfx",
+   "files": [
+    "iz-barestep/iz-barestep-01.wav",
+    "iz-barestep/iz-barestep-02.wav",
+    "iz-barestep/iz-barestep-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "step",
+    "bare",
+    "foot",
+    "stone"
+   ],
+   "durationSec": 0.331,
+   "prompt": [
+    "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech"
+   ],
+   "seed": [
+    764,
+    764,
+    764
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-barestep/iz-barestep-01.wav",
+     "take": "p0-s764",
+     "prompt": "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech",
+     "seed": 764,
+     "startSec": 4.728,
+     "durationSec": 0.569,
+     "clap": -0.035,
+     "snrDb": 33.4,
+     "loudnessLUFS": -18.4
+    },
+    {
+     "file": "iz-barestep/iz-barestep-02.wav",
+     "take": "p0-s764",
+     "prompt": "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech",
+     "seed": 764,
+     "startSec": 0.267,
+     "durationSec": 0.331,
+     "clap": -0.048,
+     "snrDb": 32.3,
+     "loudnessLUFS": -18.8
+    },
+    {
+     "file": "iz-barestep/iz-barestep-03.wav",
+     "take": "p0-s764",
+     "prompt": "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech",
+     "seed": 764,
+     "startSec": 0.853,
+     "durationSec": 0.168,
+     "clap": -0.063,
+     "snrDb": 30.4,
+     "loudnessLUFS": -26.1
+    }
+   ]
+  },
+  {
+   "id": "iz-robe",
+   "kind": "sfx",
+   "files": [
+    "iz-robe/iz-robe-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "robe",
+    "cloth",
+    "trail",
+    "stone"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a long silk robe trailing slowly over stone floor, soft whisper of cloth dragging, no music, no speech"
+   ],
+   "seed": [
+    766
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-robe/iz-robe-01.wav",
+     "take": "p0-s766",
+     "prompt": "a long silk robe trailing slowly over stone floor, soft whisper of cloth dragging, no music, no speech",
+     "seed": 766,
+     "startSec": 0.044,
+     "durationSec": 4.0,
+     "clap": -0.266,
+     "snrDb": 52.5,
+     "loudnessLUFS": -27.9
+    }
+   ]
+  },
+  {
+   "id": "iz-rockgrind",
+   "kind": "sfx",
+   "files": [
+    "iz-rockgrind/iz-rockgrind-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rock",
+    "grind",
+    "stone",
+    "heavy"
+   ],
+   "durationSec": 8.355,
+   "prompt": [
+    "a giant boulder grinding slowly over stone, deep heavy scraping and groaning, gravel crunching, powerful, no music, no speech",
+    "huge stone slab sliding closed, grinding rumble and cracking grit, no music, no speech"
+   ],
+   "seed": [
+    769
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-rockgrind/iz-rockgrind-01.wav",
+     "take": "p0-s769",
+     "prompt": "a giant boulder grinding slowly over stone, deep heavy scraping and groaning, gravel crunching, powerful, no music, no speech",
+     "seed": 769,
+     "startSec": 0.308,
+     "durationSec": 8.355,
+     "clap": -0.054,
+     "snrDb": 59.1,
+     "loudnessLUFS": -22.8
+    }
+   ]
+  },
+  {
+   "id": "iz-stonethud",
+   "kind": "sfx",
+   "files": [
+    "iz-stonethud/iz-stonethud-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "stone",
+    "thud",
+    "boom",
+    "heavy"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a giant stone slamming shut with one deep heavy thud, short rumble and dust, no music, no speech"
+   ],
+   "seed": [
+    770
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-stonethud/iz-stonethud-01.wav",
+     "take": "p0-s770",
+     "prompt": "a giant stone slamming shut with one deep heavy thud, short rumble and dust, no music, no speech",
+     "seed": 770,
+     "startSec": 0.912,
+     "durationSec": 3.0,
+     "clap": -0.074,
+     "snrDb": 99.3,
+     "loudnessLUFS": -17.4
+    }
+   ]
+  },
+  {
+   "id": "iz-stonecrack",
+   "kind": "sfx",
+   "files": [
+    "iz-stonecrack/iz-stonecrack-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cracks",
+    "stone",
+    "crack",
+    "run"
+   ],
+   "durationSec": 1.161,
+   "prompt": [
+    "cracks running through rock, a series of dry stone cracking and snapping, close, no music, no speech"
+   ],
+   "seed": [
+    772
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-stonecrack/iz-stonecrack-01.wav",
+     "take": "p0-s772",
+     "prompt": "cracks running through rock, a series of dry stone cracking and snapping, close, no music, no speech",
+     "seed": 772,
+     "startSec": 4.812,
+     "durationSec": 1.161,
+     "clap": -0.197,
+     "snrDb": 75.4,
+     "loudnessLUFS": -26.4
+    }
+   ]
+  },
+  {
+   "id": "iz-newborn",
+   "kind": "sfx",
+   "files": [
+    "iz-newborn/iz-newborn-01.wav",
+    "iz-newborn/iz-newborn-02.wav",
+    "iz-newborn/iz-newborn-03.wav",
+    "iz-newborn/iz-newborn-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "newborn",
+    "baby",
+    "cry"
+   ],
+   "durationSec": 2.501,
+   "prompt": [
+    "a real newborn baby's first cry, thin and wet, no music, no speech",
+    "one newborn baby crying, close, no music, no speech"
+   ],
+   "seed": [
+    774,
+    774,
+    774,
+    775
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-newborn/iz-newborn-01.wav",
+     "take": "p1-s774",
+     "prompt": "one newborn baby crying, close, no music, no speech",
+     "seed": 774,
+     "startSec": 3.707,
+     "durationSec": 1.001,
+     "clap": 0.111,
+     "snrDb": 55.6,
+     "loudnessLUFS": -11.0
+    },
+    {
+     "file": "iz-newborn/iz-newborn-02.wav",
+     "take": "p1-s774",
+     "prompt": "one newborn baby crying, close, no music, no speech",
+     "seed": 774,
+     "startSec": 2.525,
+     "durationSec": 1.002,
+     "clap": 0.077,
+     "snrDb": 55.8,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "iz-newborn/iz-newborn-03.wav",
+     "take": "p0-s774",
+     "prompt": "a real newborn baby's first cry, thin and wet, no music, no speech",
+     "seed": 774,
+     "startSec": 0.028,
+     "durationSec": 4.0,
+     "clap": 0.062,
+     "snrDb": 65.9,
+     "loudnessLUFS": -15.6
+    },
+    {
+     "file": "iz-newborn/iz-newborn-04.wav",
+     "take": "p1-s775",
+     "prompt": "one newborn baby crying, close, no music, no speech",
+     "seed": 775,
+     "startSec": 0.108,
+     "durationSec": 4.0,
+     "clap": 0.023,
+     "snrDb": 64.4,
+     "loudnessLUFS": -12.3
+    }
+   ]
+  },
+  {
+   "id": "iz-nightwind",
+   "kind": "sfx",
+   "files": [
+    "iz-nightwind/iz-nightwind-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "wind",
+    "night",
+    "dark"
+   ],
+   "durationSec": 7.187,
+   "prompt": [
+    "cold night wind over a valley and house walls, soft gusts through gaps, no hum, no music, no speech"
+   ],
+   "seed": [
+    776
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-nightwind/iz-nightwind-01.wav",
+     "take": "p0-s776",
+     "prompt": "cold night wind over a valley and house walls, soft gusts through gaps, no hum, no music, no speech",
+     "seed": 776,
+     "startSec": 0.0,
+     "durationSec": 7.187,
+     "clap": -0.167,
+     "snrDb": 42.4,
+     "loudnessLUFS": -22.1
+    }
+   ]
+  },
+  {
+   "id": "iz-woodtick",
+   "kind": "sfx",
+   "files": [
+    "iz-woodtick/iz-woodtick-01.wav",
+    "iz-woodtick/iz-woodtick-02.wav",
+    "iz-woodtick/iz-woodtick-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "wood",
+    "tick",
+    "floor",
+    "creak"
+   ],
+   "durationSec": 0.135,
+   "prompt": [
+    "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech"
+   ],
+   "seed": [
+    778,
+    778,
+    778
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-woodtick/iz-woodtick-01.wav",
+     "take": "p0-s778",
+     "prompt": "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech",
+     "seed": 778,
+     "startSec": 0.736,
+     "durationSec": 0.135,
+     "clap": -0.011,
+     "snrDb": 54.2,
+     "loudnessLUFS": -26.6
+    },
+    {
+     "file": "iz-woodtick/iz-woodtick-02.wav",
+     "take": "p0-s778",
+     "prompt": "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech",
+     "seed": 778,
+     "startSec": 0.871,
+     "durationSec": 0.116,
+     "clap": -0.063,
+     "snrDb": 51.5,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "iz-woodtick/iz-woodtick-03.wav",
+     "take": "p0-s778",
+     "prompt": "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech",
+     "seed": 778,
+     "startSec": 3.017,
+     "durationSec": 0.274,
+     "clap": -0.079,
+     "snrDb": 58.7,
+     "loudnessLUFS": -25.3
+    }
+   ]
+  },
+  {
+   "id": "iz-cricket",
+   "kind": "sfx",
+   "files": [
+    "iz-cricket/iz-cricket-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cricket",
+    "night",
+    "insect"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "a single cricket chirping in a quiet night room, close, dry, no music, no speech"
+   ],
+   "seed": [
+    780
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-cricket/iz-cricket-01.wav",
+     "take": "p0-s780",
+     "prompt": "a single cricket chirping in a quiet night room, close, dry, no music, no speech",
+     "seed": 780,
+     "startSec": 0.0,
+     "durationSec": 8.0,
+     "clap": 0.074,
+     "snrDb": 0.0,
+     "loudnessLUFS": -16.4
+    }
+   ]
+  },
+  {
+   "id": "iz-handlaid",
+   "kind": "sfx",
+   "files": [
+    "iz-handlaid/iz-handlaid-01.wav",
+    "iz-handlaid/iz-handlaid-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hand",
+    "skin",
+    "touch",
+    "soft"
+   ],
+   "durationSec": 1.574,
+   "prompt": [
+    "one hand laid softly into another hand, soft skin contact and a faint slide, close, no music, no speech"
+   ],
+   "seed": [
+    782,
+    782
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-handlaid/iz-handlaid-01.wav",
+     "take": "p0-s782",
+     "prompt": "one hand laid softly into another hand, soft skin contact and a faint slide, close, no music, no speech",
+     "seed": 782,
+     "startSec": 0.913,
+     "durationSec": 1.148,
+     "clap": -0.321,
+     "snrDb": 56.1,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "iz-handlaid/iz-handlaid-02.wav",
+     "take": "p0-s782",
+     "prompt": "one hand laid softly into another hand, soft skin contact and a faint slide, close, no music, no speech",
+     "seed": 782,
+     "startSec": 2.565,
+     "durationSec": 2.0,
+     "clap": -0.395,
+     "snrDb": 40.0,
+     "loudnessLUFS": -14.6
+    }
+   ]
+  },
+  {
+   "id": "iz-kiss",
+   "kind": "sfx",
+   "files": [
+    "iz-kiss/iz-kiss-01.wav",
+    "iz-kiss/iz-kiss-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "kiss",
+    "lips",
+    "wet",
+    "hand"
+   ],
+   "durationSec": 0.851,
+   "prompt": [
+    "a soft wet kiss pressed to the back of a hand, lips parting, very close, no music, no speech"
+   ],
+   "seed": [
+    786,
+    786
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-kiss/iz-kiss-01.wav",
+     "take": "p0-s786",
+     "prompt": "a soft wet kiss pressed to the back of a hand, lips parting, very close, no music, no speech",
+     "seed": 786,
+     "startSec": 1.957,
+     "durationSec": 0.202,
+     "clap": -0.102,
+     "snrDb": 52.0,
+     "loudnessLUFS": -20.2
+    },
+    {
+     "file": "iz-kiss/iz-kiss-02.wav",
+     "take": "p0-s786",
+     "prompt": "a soft wet kiss pressed to the back of a hand, lips parting, very close, no music, no speech",
+     "seed": 786,
+     "startSec": 2.901,
+     "durationSec": 1.5,
+     "clap": -0.342,
+     "snrDb": 64.2,
+     "loudnessLUFS": -26.8
+    }
+   ]
+  },
+  {
+   "id": "iz-claw-tap",
+   "kind": "sfx",
+   "files": [
+    "iz-claw-tap/iz-claw-tap-01.wav",
+    "iz-claw-tap/iz-claw-tap-02.wav",
+    "iz-claw-tap/iz-claw-tap-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "nail",
+    "tap",
+    "tick",
+    "claw"
+   ],
+   "durationSec": 0.068,
+   "prompt": [
+    "one hard fingernail tick on a bone, dry click, close, no music, no speech"
+   ],
+   "seed": [
+    788,
+    788,
+    788
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-claw-tap/iz-claw-tap-01.wav",
+     "take": "p0-s788",
+     "prompt": "one hard fingernail tick on a bone, dry click, close, no music, no speech",
+     "seed": 788,
+     "startSec": 4.057,
+     "durationSec": 0.154,
+     "clap": -0.067,
+     "snrDb": 76.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "iz-claw-tap/iz-claw-tap-02.wav",
+     "take": "p0-s788",
+     "prompt": "one hard fingernail tick on a bone, dry click, close, no music, no speech",
+     "seed": 788,
+     "startSec": 2.627,
+     "durationSec": 0.051,
+     "clap": -0.081,
+     "snrDb": 74.5,
+     "loudnessLUFS": -26.6
+    },
+    {
+     "file": "iz-claw-tap/iz-claw-tap-03.wav",
+     "take": "p0-s788",
+     "prompt": "one hard fingernail tick on a bone, dry click, close, no music, no speech",
+     "seed": 788,
+     "startSec": 1.043,
+     "durationSec": 0.068,
+     "clap": -0.118,
+     "snrDb": 78.3,
+     "loudnessLUFS": -24.6
+    }
+   ]
+  },
+  {
+   "id": "iz-gasp",
+   "kind": "sfx",
+   "files": [
+    "iz-gasp/iz-gasp-01.wav",
+    "iz-gasp/iz-gasp-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "gasp",
+    "breath",
+    "fear"
+   ],
+   "durationSec": 0.813,
+   "prompt": [
+    "a sharp frightened gasp in, then breath held, close, no music, no speech"
+   ],
+   "seed": [
+    790,
+    790
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-gasp/iz-gasp-01.wav",
+     "take": "p0-s790",
+     "prompt": "a sharp frightened gasp in, then breath held, close, no music, no speech",
+     "seed": 790,
+     "startSec": 1.615,
+     "durationSec": 0.736,
+     "clap": 0.209,
+     "snrDb": 88.6,
+     "loudnessLUFS": -15.3
+    },
+    {
+     "file": "iz-gasp/iz-gasp-02.wav",
+     "take": "p0-s790",
+     "prompt": "a sharp frightened gasp in, then breath held, close, no music, no speech",
+     "seed": 790,
+     "startSec": 2.915,
+     "durationSec": 0.89,
+     "clap": 0.16,
+     "snrDb": 84.0,
+     "loudnessLUFS": -13.8
+    }
+   ]
+  },
+  {
+   "id": "iz-breath-out",
+   "kind": "sfx",
+   "files": [
+    "iz-breath-out/iz-breath-out-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "exhale",
+    "soft"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "a soft long breath blown out gently, close, no music, no speech"
+   ],
+   "seed": [
+    792
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-breath-out/iz-breath-out-01.wav",
+     "take": "p0-s792",
+     "prompt": "a soft long breath blown out gently, close, no music, no speech",
+     "seed": 792,
+     "startSec": 1.364,
+     "durationSec": 2.5,
+     "clap": -0.093,
+     "snrDb": 29.3,
+     "loudnessLUFS": -12.1
+    }
+   ]
+  },
+  {
+   "id": "iz-knuckle",
+   "kind": "sfx",
+   "files": [
+    "iz-knuckle/iz-knuckle-01.wav",
+    "iz-knuckle/iz-knuckle-02.wav",
+    "iz-knuckle/iz-knuckle-03.wav",
+    "iz-knuckle/iz-knuckle-04.wav",
+    "iz-knuckle/iz-knuckle-05.wav",
+    "iz-knuckle/iz-knuckle-06.wav",
+    "iz-knuckle/iz-knuckle-07.wav",
+    "iz-knuckle/iz-knuckle-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "knuckle",
+    "crack",
+    "finger"
+   ],
+   "durationSec": 0.083,
+   "prompt": [
+    "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+    "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech"
+   ],
+   "seed": [
+    1302,
+    1301,
+    1301,
+    1302,
+    1302,
+    1302,
+    1301,
+    1301
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-knuckle/iz-knuckle-01.wav",
+     "take": "p0-s1302",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1302,
+     "startSec": 4.202,
+     "durationSec": 0.044,
+     "clap": 0.047,
+     "snrDb": 69.4,
+     "loudnessLUFS": -27.1
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-02.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 2.892,
+     "durationSec": 0.111,
+     "clap": 0.046,
+     "snrDb": 72.6,
+     "loudnessLUFS": -25.0
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-03.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 0.94,
+     "durationSec": 0.114,
+     "clap": 0.005,
+     "snrDb": 69.2,
+     "loudnessLUFS": -28.6
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-04.wav",
+     "take": "p0-s1302",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1302,
+     "startSec": 1.223,
+     "durationSec": 0.095,
+     "clap": -0.011,
+     "snrDb": 78.9,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-05.wav",
+     "take": "p1-s1302",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1302,
+     "startSec": 2.329,
+     "durationSec": 0.109,
+     "clap": -0.016,
+     "snrDb": 73.9,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-06.wav",
+     "take": "p1-s1302",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1302,
+     "startSec": 3.45,
+     "durationSec": 0.062,
+     "clap": -0.023,
+     "snrDb": 66.8,
+     "loudnessLUFS": -28.6
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-07.wav",
+     "take": "p1-s1301",
+     "prompt": "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech",
+     "seed": 1301,
+     "startSec": 1.787,
+     "durationSec": 0.07,
+     "clap": -0.026,
+     "snrDb": 74.1,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "iz-knuckle/iz-knuckle-08.wav",
+     "take": "p0-s1301",
+     "prompt": "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+     "seed": 1301,
+     "startSec": 4.201,
+     "durationSec": 0.031,
+     "clap": -0.089,
+     "snrDb": 64.6,
+     "loudnessLUFS": -26.5
+    }
+   ]
+  },
+  {
+   "id": "iz-cloth",
+   "kind": "sfx",
+   "files": [
+    "iz-cloth/iz-cloth-01.wav",
+    "iz-cloth/iz-cloth-02.wav",
+    "iz-cloth/iz-cloth-03.wav",
+    "iz-cloth/iz-cloth-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cloth",
+    "sleeve",
+    "rustle"
+   ],
+   "durationSec": 1.419,
+   "prompt": [
+    "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+    "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech"
+   ],
+   "seed": [
+    1303,
+    1304,
+    1303,
+    1303
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "iz-cloth/iz-cloth-01.wav",
+     "take": "p0-s1303",
+     "prompt": "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+     "seed": 1303,
+     "startSec": 0.0,
+     "durationSec": 2.5,
+     "clap": 0.055,
+     "snrDb": 48.9,
+     "loudnessLUFS": -14.8
+    },
+    {
+     "file": "iz-cloth/iz-cloth-02.wav",
+     "take": "p0-s1304",
+     "prompt": "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+     "seed": 1304,
+     "startSec": 0.0,
+     "durationSec": 2.5,
+     "clap": 0.01,
+     "snrDb": 48.2,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "iz-cloth/iz-cloth-03.wav",
+     "take": "p1-s1303",
+     "prompt": "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech",
+     "seed": 1303,
+     "startSec": 0.459,
+     "durationSec": 0.337,
+     "clap": -0.018,
+     "snrDb": 23.7,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "iz-cloth/iz-cloth-04.wav",
+     "take": "p1-s1303",
+     "prompt": "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech",
+     "seed": 1303,
+     "startSec": 4.493,
+     "durationSec": 0.319,
+     "clap": -0.024,
+     "snrDb": 15.4,
+     "loudnessLUFS": -14.7
     }
    ]
   },

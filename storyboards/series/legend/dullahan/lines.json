@@ -1,0 +1,180 @@
+{
+ "_about": "The Dullahan (Ireland), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: D the Dullahan's head, N narrator, K Kate (10), T Tom (6), G Grandma. VoxCPM2; narrator read 15 % faster. Never write the word 'whisper' in a tone. The three calls (L01, L15, L18) and the last word (L24) are the same take pitched and spaced alike: the viewer must know the call by ear.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "D": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a real grown man with a very deep, strong, resonant chest voice, calm and slow, every word fully voiced and loud",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of ten, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "T": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of six, clear, normal speaking voice at full volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a warm, firm old woman, clear, full voice",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "D",
+   "Kate.",
+   "slow, polite, certain, a little pleased"
+  ],
+  [
+   "L02",
+   "N",
+   "The Dullahan. Answer him, and you die.",
+   "a warning, firm"
+  ],
+  [
+   "L03",
+   "N",
+   "Stay silent, and he takes the whole house.",
+   "dark, slower at the end"
+  ],
+  [
+   "L04",
+   "N",
+   "He knows your name. But not your face.",
+   "intrigued, a small pause between"
+  ],
+  [
+   "L05",
+   "N",
+   "He calls three times. The first call took the rain.",
+   "tense, plain"
+  ],
+  [
+   "L06",
+   "T",
+   "You have to answer him!",
+   "scared, urgent"
+  ],
+  [
+   "L07",
+   "N",
+   "But there were two Kates in that house.",
+   "intrigued, the twist on two"
+  ],
+  [
+   "L08",
+   "G",
+   "One night, one Kate. That's all he gets.",
+   "calm, certain, warm"
+  ],
+  [
+   "L09",
+   "K",
+   "No, Grandma. Nobody answers.",
+   "stubborn, scared"
+  ],
+  [
+   "L10",
+   "D",
+   "Are you Kate?",
+   "friendly, almost kind"
+  ],
+  [
+   "L11",
+   "T",
+   "I'm... I'm Tom.",
+   "very scared, honest"
+  ],
+  [
+   "L12",
+   "D",
+   "And you? Are you Kate?",
+   "the same friendly tone, slower"
+  ],
+  [
+   "L13",
+   "K",
+   "No. I'm not Kate.",
+   "small but clear, a lie"
+  ],
+  [
+   "L14",
+   "T",
+   "You lied. Now he takes all of us.",
+   "shocked, not angry"
+  ],
+  [
+   "L15",
+   "D",
+   "Kate.",
+   "exactly as L01"
+  ],
+  [
+   "L16",
+   "N",
+   "The second took the fire. One call left.",
+   "low, tense"
+  ],
+  [
+   "L17",
+   "G",
+   "I was Kate long before you were.",
+   "warm, calm, decided"
+  ],
+  [
+   "L18",
+   "D",
+   "Kate.",
+   "exactly as L01, a little slower"
+  ],
+  [
+   "L19",
+   "G",
+   "Here I am.",
+   "proud, clear, unafraid"
+  ],
+  [
+   "L20",
+   "N",
+   "He came for a young heart. This one was slow.",
+   "careful, a pause between"
+  ],
+  [
+   "L21",
+   "N",
+   "Then he heard another one.",
+   "dread"
+  ],
+  [
+   "L22",
+   "G",
+   "One night, one Kate. And Kate answered.",
+   "hard, an order"
+  ],
+  [
+   "L23",
+   "T",
+   "But now he knows your face.",
+   "a small boy who has just understood"
+  ],
+  [
+   "L24",
+   "D",
+   "Kate.",
+   "exactly as L01"
+  ]
+ ],
+ "_vo": "Final takes are in vo/ (22 Dec 2026). L01 = L15 = L18 = L24: one take, the third 'Kate' of a longer read, 10 % slower and lower. L10 and L12 are cut from one read. L13 = second read. L17 and L19 are brightened. Do not read again: short lines come out breathy; if one must change, read a longer sentence and cut inside the silence."
+}
