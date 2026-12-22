@@ -19,3 +19,15 @@ Director's notes on the sets and parts (after looking at the sheets):
 - HUG (16): Lin's braid hangs on screen right (`shoulder: "right"`), as in key-I4; keep her braid on the same shoulder of HER body in every shot.
 - LAST (35): the table edge and bowls low in front; the hands lie on the table: draw them after the set's `mid`.
 - Half-paper Lin reads best at yaw 8-14.
+
+More notes after the last sheets (facts from the designers + the director's eye):
+- Being polished right now by their designers, exports unchanged: re-bodies.mjs (duoHug: Lin lower so Jun's face is free; duoBack: her arms from behind him; kneel yaw) and the lace in paper-bride.mjs. Do not edit those two files until about 09:15 UTC; just use them.
+- HANDS stay simple (Jonny said it again today): soft mitt shapes, thumb, few short lobes. Mei = plain white mitten. If a hand would be small or odd in your framing, let it leave the frame or hide it behind a sleeve.
+- `duoPropose`: pass `woman: RP.VIEWS.TWO.people.woman`. `duoTear` moves about 1 hh left: start Jun further right or Lin leaves the frame. `lthrow` is a fast swing: limbgate says ARM_POP, note it "intended".
+- Jun looking up in `kneel`: head yaw no further than duoPropose uses (the far eye must not stand beyond the nose).
+- Mei: `hold` needs his hand between `hands.under` and `hands.over`; `cover: true` drops her sleeve over both hands (29). The gap in her hair is in the SCREEN-LEFT wing. `tall: 1` for 16. She is 116-190 KB: with a set of 160 KB that fits, but do not draw her twice.
+- Close-ups: the ring's tear is small on a phone: start `pull` at about 1.3 and push in; `ringSlides`: check that glove and fingers do not overlap; `burnBoth`: keep the whole lamp in the frame; `creep`: paper edge must be easy to read.
+- Heads: use at.earL / at.earR (at.ear changes side at yaw 0). Pass `past` for the braid's lag.
+- Parents' run is a shuffle: show it from the knees up or cut in while they arrive. `burst` starts with the arms half up.
+- Shot 30: `lampOn: false, lampFrom: [x, y]` so the room is lit from the lamp in her fist. A full lamp dip takes the frame to 20 % luminance: dip at most 60 %, and not for longer than 0.5 s.
+- Threat scenes must stay readable on a phone in daylight: faces are never darker than the room.
