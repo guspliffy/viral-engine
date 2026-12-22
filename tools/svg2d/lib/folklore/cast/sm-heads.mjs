@@ -69,7 +69,7 @@ const EMCAP = [
   sym([[0, -.475], [.17, -.462], [.34, -.39], [.445, -.265], [.478, -.11], [.456, .04], [.35, .21], [0, .38]], 14)];
 const MOCAP = MICAP.map((a, j) => a.map(([x, y], i) => [x * (j < 3 ? .87 : .89) * (i > 5 && i < 9 ? .8 : 1), y > 0 ? y * .66 : y * 1.02]));
 // hairline, SIGNED points on the head (x right at yaw 0, y, z = toward us, 1 = corner), left temple .. right temple, then closed over the top (7 points)
-const top = (w) => [[w * .92, -.12, -.07], [w * .72, -.27, 0], [w * .36, -.385, .08], [0, -.418, .1], [-w * .36, -.385, .08], [-w * .72, -.27, 0], [-w * .92, -.12, -.07]];
+const top = (w) => [[w * .92, -.12, -.07], [w * .78, -.295, 0], [w * .36, -.385, .08], [0, -.418, .1], [-w * .36, -.385, .08], [-w * .78, -.295, 0], [-w * .92, -.12, -.07]];
 const mirL = (L, W) => [...L, ...L.slice(0, -1).reverse().map(([x, ...r]) => [-x, ...r]), ...top(W)];
 const MILINE = mirL([[-.41, .17, -.07, 1], [-.392, .05, .0], [-.355, -.07, .1], [-.27, -.2, .21], [-.14, -.315, .29], [0, -.405, .31, 1]], .455);
 const MOLINE = mirL([[-.36, .1, -.05, 1], [-.345, .0, .05], [-.3, -.11, .15], [-.2, -.235, .25], [-.09, -.3, .3], [0, -.335, .31, 1]], .4);
@@ -164,7 +164,7 @@ function draw(o, C) {
   at.earL = Q([-C.ear[0], C.ear[1], C.ear[2]]); at.earR = Q(C.ear);
   const ears = a < 150 ? (a < 42 ? ear(s) : "") + ear(-s) : "", earsB = a >= 150 ? ear(-s) + ear(s) : "";
   // ---- hairline over the face ----
-  let fr = "", frL = "", lp = null; const LN = C.line.length - 7, lco = C.line.map((p, i) => p[3] ? i : -1).filter((i) => i >= 0), sk = keyed(C.skin, a).map((p, i) => a < 120 && (i < 2 || i === 19) ? [p[0] * .85, p[1] * .86] : [...p]);
+  let fr = "", frL = "", lp = null; const LN = C.line.length - 7, lco = C.line.map((p, i) => p[3] ? i : -1).filter((i) => i >= 0), sk = keyed(C.skin, a).map((p, i) => a < 120 && i === 1 ? [p[0] * .96 + .075 * sm(6, 30, a) * (1 - sm(62, 85, a)), p[1] * .97] : a < 120 && i === 19 ? [p[0] * .92, p[1] * .92] : [...p]);
   if (a < 150) {   // a point that turns past the far edge of the face slides out into the hair behind it
     const edge = sk[2][0] + .05, ty = lerp(.0, -.17, sm(45, 88, a)), amp = C.who === "emil" ? 1 : 0;
     const fars = []; const onHead = (p, i) => { const z = Z(p), v = Q(p[2] > .27 && a > 30 ? [p[0], lerp(p[1], Math.min(p[1], -.17), sm(34, 66, a)), p[2]] : p); if (amp && p[3] && i % 4 === 0) v[0] += tip * .8; const far = p[0] * s > 0 ? sm(.17, .0, z) * sm(3, 22, a) : a > 90 ? sm(.0, -.12, z) : 0; fars[i] = far; if (far <= 0) return v; const y0 = Math.min(p[1], ty), T = P([Math.max(edge - Math.max(0, -.2 - y0) * .55, .1), y0], .05); return [lerp(v[0], T[0], far), lerp(v[1], T[1], far)]; };
@@ -184,7 +184,7 @@ function draw(o, C) {
     for (const sd of [-1, 1]) { const vis = sm(-.05, .05, Z([sd * C.eye[0], C.eye[1], .28])); if (vis > .1) feat += eye(C, G, X, sd, o); }
     feat += nose(C, G) + ages(C, G, X) + mouth(C, G, X, mo, talk, t) + grains(C, G, o);
     f += `<g clip-path="url(#${id})">${inn}${feat}</g>`;
-    const w = skP.map((_, i) => lw * (i <= 10 ? 1 : i < 14 ? 1.08 : i === 14 ? lerp(1, .8, n0) : lerp(.9, i === 15 ? .3 : 0, n0))); f += brush(skP.slice(1), w.slice(1), E.ink);
+    const w = skP.map((_, i) => lw * (i === 1 ? 0 : i <= 10 ? 1 : i < 14 ? 1.08 : i === 14 ? lerp(1, .8, n0) : lerp(.9, i === 15 ? .3 : 0, n0))); f += brush(skP.slice(1), w.slice(1), E.ink);
     for (const sd of [-1, 1]) if (Z([sd * C.eye[0], C.eye[1], .28]) > -.03) f += brow(C, G, X, sd, o);
   }
   at.brow = F([0, -.1]);
