@@ -477,7 +477,7 @@ export function neckClose(o) {
   }
   // the nail and its shadow on the skin
   const nk = kid ? 860 : 760, pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, ang = kid ? -100 : -111;
-  const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 26) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 21) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
+  const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 13) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 10) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
   const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1, small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
   let shd = ""; if (!moving) shd = F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 6, Y + 12], [X + 60, Y + 38], [X + 120, Y + 58]], 30, { col: sk.s, op: 0.38, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
   // the skin closes over the foot of the shaft like cloth round a pin: a soft lip, no wound
