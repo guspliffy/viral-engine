@@ -15,14 +15,35 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// Splits at sentence ends (the splitter of PR 534, copied until that is on main).
+function capText(text, max = 40, ideal = 24) {
+  const ws = text.trim().split(/\s+/), n = ws.length, best = [0], from = [0];
+  for (let e = 1; e <= n; e++) {
+    best[e] = Infinity;
+    const brk = /[.!?…]["”’']?$/.test(ws[e - 1]) ? 0 : /[,;:]$/.test(ws[e - 1]) ? 60 : 260;
+    for (let a = e - 1; a >= 0; a--) {
+      const l = ws.slice(a, e).join(" ").length;
+      if (l > max && e - a > 1) break;
+      const c = best[a] + (l - ideal) ** 2 + (l < 9 ? 200 : 0) + brk + 150;
+      if (c < best[e]) { best[e] = c; from[e] = a; }
+    }
+  }
+  const out = [];
+  for (let e = n; e > 0; e = from[e]) out.unshift(ws.slice(from[e], e).join(" "));
+  return out.join("|");
+}
+// Word starts read off the loudness pieces where Whisper was wrong (counted numbers up to 1.2 s early, last words after the voice).
+const SYL = (w) => Math.max(1, (w.toLowerCase().replace(/e\b(?!')/, '').match(/[aeiouy]+/g) || []).length);   // one mouth opening per syllable
+const WAT = { L02: [3.4, 3.64, 4.2, 4.36], L05: [10.42, 10.6, 10.88, 11.06, 11.13], L17: [49.68, 50.66, 51.05], L22: [61.53, 62.59, 62.72, 63.0, 63.48], L30: [107.2, 107.88, 108.26, 108.5], L31: [110.24, 110.42, 110.7, 110.88, 110.95] };
+const heard = (id, text, tl) => { const ws = text.split(/\s+/), P = tl.pieces, W = WAT[id] ?? (["L11", "L18", "L24", "L25", "L28", "L29"].includes(id) && P.length === ws.length ? P.map((p) => p[0]) : null); if (!W) return tl.words; const pe = (t) => (P.find((p) => t < p[1]) ?? P[P.length - 1])[1]; return ws.map((w, i) => [w, W[i], Math.min(pe(W[i]), W[i + 1] ?? 1e9)]); };
+const CAPS = { L07: "He should run.|But he broke Mama's whisk today,|and she shouted.", L24: "Uno... tres... no.|Uno..." };   // split by hand
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
-  const tl = TIM.lines[id]; if (!tl) continue;
+  const tl = TIM.lines[id] && { ...TIM.lines[id], words: heard(id, text, TIM.lines[id]) }; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, CAPS[id] ?? capText(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
@@ -40,8 +61,8 @@ function talkAt(id, t) {
     if (t < r.s - RAMP / 2 || t > r.e + RAMP / 2) continue;
     const ramp = clamp((t - (r.s - RAMP / 2)) / RAMP) * clamp((r.e + RAMP / 2 - t) / RAMP);
     let q = r.w[0]; for (const x of r.w) if (t >= x[1]) q = x;
-    const len = Math.max(0.05, q[2] - q[1]), flaps = Math.max(1, Math.round(len / 0.25 * 3)), p = clamp((t - q[1]) / len);
-    return ramp * (0.55 + 0.45 * (0.5 + 0.5 * Math.cos(p * flaps * 2 * Math.PI)));
+    const len = Math.max(0.05, q[2] - q[1]), flaps = SYL(q[0]), p = clamp((t - q[1]) / len);
+    return ramp * (0.22 + 0.78 * (0.5 - 0.5 * Math.cos(p * flaps * 2 * Math.PI)));
   }
   return 0;
 }
@@ -62,7 +83,7 @@ const CAPY = { 2: 1180, 3: 225, 5: 380, 8: 1180, 14: 330, 15: 230, 16: 380, 17: 
 const KEY = /mom|voice|leg|tunda|three|hands|many|almost|love|run|whisk|angry|shrimp|home|nobody|uno|dos|tres|cuatro|mama|luz|nilo|who|count|know|here/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
-const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
+const holdEnd = (i) => Math.min(ORDER[i] === "L11" ? TIM.cues.beat4 : 1e9, i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { if (t >= BLACK_AT) return null; const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
 function capBox(ph, y) {

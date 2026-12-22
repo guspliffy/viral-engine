@@ -15,7 +15,6 @@ intended S25 LEG_SHORT luz* her knees are under the long dress, she bends to him
 intended S26 LEG_SHORT luz* the same, cut by the frame
 intended S27 ARM_POP tunda* her nine hands fold away in half a second: the horror beat
 intended S27 HAND_POP tunda* the same fold
-intended S29 LEG_POP nilo* both children run for their life
 intended S30 LEG_POP nilo* both children run for their life
 intended S31 LEG_POP luz* she runs through the water
 intended S31 HAND_IN_FACE * the hug: arms cross close to the faces
@@ -26,8 +25,6 @@ intended S14 ELBOW_UP tunda* she combs from above, elbow high under the shawl
 intended S15 ELBOW_UP tunda* she combs from above, elbow high under the shawl
 intended S17 ELBOW_UP tunda* she counts down on the child's forehead from behind him
 intended S30 HAND_POP nilo* both children run for their life
-intended S31 ARM_POP * they throw themselves into her arms
-intended S31 HAND_POP nilo* they throw themselves into her arms
 intended S33 ARM_POP tunda* cup swap hidden under the shawl fringe
 intended S33 HAND_POP tunda* cup swap hidden under the shawl fringe
 intended S33 WRIST_BEND tunda* first frame, the hand is still under the shawl

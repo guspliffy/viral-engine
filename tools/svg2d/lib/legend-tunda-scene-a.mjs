@@ -21,7 +21,7 @@ const held = (L, sh) => L.arm + L.under + (sh ? HD.shrimp({ x: L.at.grip[0], y: 
 
 // ---------------------------------------------------------------- 1 frame 0: the leg
 SHOTF[1] = (t, x) => {
-  const cam = SC.cam("DOWN", { push: drift(x.u, 1, 1.05), at: [600, 1330] }), f = (t - x.cues.leg_turn) * 30, tw = turnAt(f), T0 = x.cues.leg_turn;
+  const cam = SC.cam("DOWN", { push: drift(x.u, 1, 1.05) * (1 + 0.27 * sm(t, x.t0 + 1.36, 6)), at: [600, 1330] }), f = (t - x.cues.leg_turn) * 30, tw = turnAt(f), T0 = x.cues.leg_turn;
   const fl = (d) => 6 * pulse(t, T0 + d * F, 3, 5, 10), toe = Math.max(pulse(t, x.t0 + 2 * F, 5, 4, 7), 0.6 * pulse(t, x.t0 + 1.45, 5, 3, 7));
   return SC.stage("DOWN", t, { cam, people: [SC.leg(cam, { t, turn: tw.turn, stir: Math.max(0.12, tw.stir), toe, flinch: [fl(2), fl(4)] })] });
 };
