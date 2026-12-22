@@ -96,7 +96,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 ## 5. People, creatures, limbs
 
 - People: the legend.mjs way (`limb`, `headPath`, `eye`), simple mitten hands (one silhouette, clear thumb, 3-4 short
-  lobes, no knuckles or nails), heads on necks, real feet; face shading, hair strands, cloth folds.
+  lobes, no knuckles, nails or finger lines; every figure, also puppets, monsters and close-ups, even when the painted
+  sheet shows more: Jonny 1 + 22 Dec), heads on necks, real feet; face shading, hair strands, cloth folds.
 - Limbs from the shared folklore limb module (plan step 2; until it lands, `legend.mjs` `limb`) only: knees never bend backwards, elbows below the shoulder when the hand
   is low, feet planted with a real foot shape, hips as wide as the waist. No video writes its own arm or leg code.
 - The monster is real danger: in shadow, or from Sol's design; never code-only, never cute. Creature detail at the
