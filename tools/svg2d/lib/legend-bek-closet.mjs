@@ -20,10 +20,10 @@
 //     o: at {x, y, k} (the drawStock `at`) or box [x0, y0, x1, y1] px (a blanket needs the box), a = .5 on the body, faceA = .3 on the face, bend = .12 (stripes curve over the body),
 //        faces = {x, y, rx, ry} | [..] (faceBoxes() entries; the FIRST one gets a stripe through its eyes). Default: an upright person's head at `at`. PASS IT when the head bends, turns away or lies low.
 //        pitch = .6 (head heights k), width = .36 (light share of a pitch), tilt = 12, drift = .035 (pitches of slow sway over t), phase (px, own height of a stripe), k, seed.
-//   fingers(view, t, o) -> { behind, front, at }   (32, 33) Sam's four small fingers through ONE gap right behind June's head, then covered and drawn out by a white hand.
-//     o.push 0..1 (0) the fingers come through (6.4 to 8.8 cm); o.cover 0..1 the white hand #d3dbe6 slides in from screen right over them; o.pull 0..1 the fingers go out ONE AFTER THE OTHER (index first), the hand leaves with the last: at pull 1 nothing is left.
-//     o.head [x, y, h] world point they hide behind (default June at spot june29, h 127); o.face = the face box of June (faceBoxes() entry {x,y,rx,ry}): the cluster picks the gap row at the face's height and shows o.off (1.25) face half widths right of the face centre, o.gap (index) overrides the gap row; o.shake as closet().  Mitten-simple: capsules with one nail; the hand is a mitten with a clear thumb and 3 lobes, seen through a window a little wider than the gap.
-//     Order: F.behind before K.slats, F.front after it. at = { anchor: [y, h] door point, px: {x, y, s}, tips: [[x, y] x 4] fingertips in px, hand: [x, y] | null }.
+//   fingers(view, t, o) -> { behind, front, at }   (32, 33) four small finger tips curl over ONE slat's upper edge (all else is outside, behind the slats); then a big pale hand, seen in the gaps, hooks its fingers through the same gap over them and takes them away.
+//     o.x, o.y px where (else o.face {x,y,rx,ry} + o.off face half widths right of it), o.gap (index) overrides the row; o.push 0..1 the tips come over the edge (they tremble by themselves), o.feel (pitches) along the slat;
+//     o.cover 0..1 the big hand comes from screen right (to .6) and closes (from .5), o.pull 0..1 all fingers back through the gap (to .42), then away to the right behind the slats: at 1 nothing is left; o.shake as closet().
+//     Order: F.behind before K.slats, F.front after it. at = { anchor: [y, h] door point, px: {x, y, s}, U (one slat pitch, px; the group is 1.5 U wide), tips: [[x, y] ..], hand: [x, y] | null }.
 //   dark(o) -> svg   the closet's base light (a flat cool wash, screen blend, o.a = .08, o.col default mix(M.sky2, E.snowGlow, .35)). After K.coats, before the people. proof: mean luminance of the 4 empty views printed by the proof.
 // Finish (PR #523): the whole frame goes through dressSet(svg, LB.M, { map: { closetWood: "wood", slat: "wood", ceil: "wood", floor: "wood", coat1: "weave", coat2: "weave", coat3: "weave", coat4: "weave", coat5: "weave" } }) by the board.
 // Colours: only LB.M / LB.E. New hex (reported): skin of Sam's fingers #f3cdb0, the white hand #d3dbe6 / #97a5bd (all three from the brief); night #3c56c8, moon #6f9bff, stripes #5a86ff (fix batch 1); trims = the look table's lamp-column cream, ochre, red and fur, tinted half (function trim). Units: world cm (BW.PLAN), screen px 1080 x 1920. Deterministic (hash, no random, no clock).
@@ -290,41 +290,38 @@ export function closet(view, t = 0, o = {}) {
 
 // ---------------------------------------------------------------- Sam's fingers + the white hand
 export function fingers(view, t = 0, o = {}) {
-  const C = ctx(view), push = ease(o.push ?? 0), cover = ease(o.cover ?? 0), pullR = clamp(o.pull ?? 0), Cc = C.v.C;
-  const hd = o.head ?? [BW.SPOTS.june29.at[0], BW.SPOTS.june29.at[1], 127], u = (XD - Cc[0]) / (hd[0] - Cc[0]);
-  const ay0 = clamp(Cc[1] + (hd[1] - Cc[1]) * u, Y0 + 16, Y1 - 16), ah = Cc[2] + (hd[2] - Cc[2]) * u, F0 = o.face;
-  const rowH = (g) => (SLAT_H[g - 1] + SLAT_H[g]) / 2;
-  let gi = o.gap ?? SLAT_H.findIndex((h) => h > ah);
-  if (F0 && o.gap == null) { let best = 1e9; for (let g = 1; g < SLAT_H.length; g++) { const d = Math.abs(C.pr([XD, ay0, rowH(g)]).y - F0.y); if (d < best) { best = d; gi = g; } } }
-  const hg = rowH(gi), sh = o.shake ? slatGeom(t, o, gi).hc - SLAT_H[gi] : 0;
-  // "right behind her head": the cluster sits just past the head's screen-right edge (o.off x the face half width right of the face centre, default 1.25), so the hair hides its root and we still see the fingers
-  const hp = C.pr(hd), tx = F0 ? F0.x + (o.off ?? 1.25) * F0.rx : hp.x + 0.5 * BW.HH.june * hp.s;
-  let ay = ay0; for (let it = 0; it < 8; it++) { const x = C.pr([XD, ay, hg]).x, dx = C.pr([XD, ay + 1, hg]).x - x; ay = clamp(ay + (tx - x) / (dx || -1), Y0 + 14, Y1 - 14); }     // Newton: perspective is not linear
-  const skin = LB.tint(SKIN, 0.5), skinS = LB.tint(mix(SKIN, "#8a5a7a", 0.4), 0.5), nail = mix(skin, E.glint, 0.35), iw = clamp(C.pr([XD, ay, hg]).s * 0.1, 1.6, 4);
-  let behind = "", front = "", hand = null; const tips = [], Lmax = [8, 8.8, 7.8, 6.4], Rr = 1.25;
-  const arc = (P, r, a0, a1) => Array.from({ length: 7 }, (_, j) => { const a = a0 + (a1 - a0) * j / 6; return [P.x + Math.cos(a) * r, P.y + Math.sin(a) * r]; });
-  const cap = (xa, xb, yy, hh) => { const A = C.pr([xa, yy, hh]), B = C.pr([xb, yy, hh]), ang = Math.atan2(B.y - A.y, B.x - A.x) || 0, r0 = Rr * A.s, r1 = Rr * B.s; return { pts: arc(B, r1, ang - 1.5708, ang + 1.5708).concat(arc(A, r0, ang + 1.5708, ang + 4.7124)), B, r1, ang }; };
-  for (let i = 0; i < 4; i++) {
-    const rt = clamp((pullR * 1.5 - i * 0.28) / 0.55), ext = Lmax[i] * push * (1 - ease(rt)); if (ext < 0.15) continue;
-    const yy = ay + (i - 1.5) * 2.6, hh = hg + sh + [0.5, -0.1, 0.3, -0.5][i] + 0.35 * Math.sin(t * 2.3 + i * 1.6) * push * (1 - pullR);
-    const cb = cap(XD - 3.5, XD + 0.3, yy, hh), cf = cap(XD + 0.3, XD + ext, yy, hh), T = cf.B, ang = cf.ang, k1 = C.pr([XD + ext * 0.55, yy, hh]);
-    behind += poly(cb.pts, skinS, outl(iw));
-    front += poly(cf.pts, skin, outl(iw)) + `<ellipse cx="${n(T.x - Math.cos(ang) * cf.r1 * 0.3)}" cy="${n(T.y - Math.sin(ang) * cf.r1 * 0.3 - cf.r1 * 0.2)}" rx="${n(cf.r1 * 0.5)}" ry="${n(cf.r1 * 0.38)}" fill="${nail}" opacity=".8"/>`
-      + line([[k1.x - cf.r1 * 0.5 * Math.sin(ang), k1.y + cf.r1 * 0.5 * Math.cos(ang)], [k1.x + cf.r1 * 0.5 * Math.sin(ang), k1.y - cf.r1 * 0.5 * Math.cos(ang)]], skinS, iw * 0.8);
-    tips.push([T.x, T.y]);
+  const C = ctx(view), push = ease(o.push ?? 0), cover = clamp(o.cover ?? 0), pull = clamp(o.pull ?? 0), Cc = C.v.C, F0 = o.face;
+  const rowH = (g) => (SLAT_H[g - 1] + SLAT_H[g]) / 2, tx = o.x ?? (F0 ? F0.x + (o.off ?? 1.25) * F0.rx : 640), ty = o.y ?? (F0 ? F0.y : C.v.cy);
+  let gi = o.gap ?? 1, ay = 80;
+  const seek = (h) => { let y = clamp(Cc[1] + 30, Y0 + 16, Y1 - 16); for (let it = 0; it < 14; it++) { const x = C.pr([XD, y, h]).x, dx = C.pr([XD, y + 1, h]).x - x; y = clamp(y + clamp((tx - x) / (dx || -1), -25, 25), Y0 + 8, Y1 - 8); } return y; };   // Newton: perspective is not linear
+  if (o.gap == null) { let best = 1e9; for (let g = 1; g < SLAT_H.length; g++) { const d = Math.abs(C.pr([XD, seek(rowH(g)), rowH(g)]).y - ty); if (d < best) { best = d; gi = g; } } }
+  const hg = rowH(gi); ay = seek(hg);
+  const sh = o.shake ? slatGeom(t, o, gi - 1).hc - SLAT_H[gi - 1] : 0, top = C.pr([XD, ay, SLAT_H[gi - 1] + 2.8 + sh]), up = C.pr([XD, ay, SLAT_H[gi] - 2.8]), U = Math.abs(C.pr([XD, ay, hg + PITCH / 2]).y - C.pr([XD, ay, hg - PITCH / 2]).y);   // U = one slat pitch, px
+  const e0 = C.pr([XD, ay + 3, hg]), e1 = C.pr([XD, ay - 3, hg]), sg = e1.x > e0.x ? 1 : -1, L = Math.hypot(e1.x - e0.x, e1.y - e0.y) || 1, ux = (e1.x - e0.x) / L * sg, uy = (e1.y - e0.y) / L * sg, gapY = top.y - up.y;
+  const Q = (a, b) => [top.x + a * U * ux, top.y + a * U * uy + b * U];      // a along the slat (screen right +), b down; unit = one pitch; (0, 0) = the slat's upper edge
+  const iw = clamp(U * 0.045, 3, 7), skin = LB.tint(SKIN, 0.35), skinS = mix(skin, "#8a5a7a", 0.4), nail = mix(skin, E.glint, 0.45), pale = WHITE, paleS = WHITES;
+  const cap = (q, w, col) => { const d = "M" + q.map((p) => n(p[0]) + "," + n(p[1])).join("L"), l = (c, x) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${n(x)}" stroke-linecap="round" stroke-linejoin="round"/>`; return l(INK, w * U + 2 * iw) + l(col, w * U); };
+  const g0 = -gapY / U, tips = [];                                            // g0 = the upper slat's lower edge
+  // one finger over the edge: it comes out from under the upper slat, bends over the lit edge and hangs down on the slat's face by len
+  const finger = (a, len, w, col, colS, colN) => {
+    if (len < 0.04) return ""; const p = [Q(a, g0 - 0.3), Q(a, -0.04), Q(a - 0.02, Math.max(0, len - w / 2))], T = p[2]; tips.push(T);
+    return cap(p, w, col) + `<ellipse cx="${n(T[0])}" cy="${n(T[1] + w * U * 0.1)}" rx="${n(w * U * 0.27)}" ry="${n(w * U * 0.25)}" fill="${colN}" stroke="${colS}" stroke-width="${n(iw * 0.4)}"/>` + line([Q(a - w * 0.28, 0.03), Q(a + w * 0.28, 0.03)], colS, iw * 0.7);
+  };
+  const back = ease(pull / 0.42), away = ease((pull - 0.34) / 0.66), dx = 3.4 * away, dy = 0.5 * away;      // first out of the gap, then off to the right behind the slats
+  const n4 = [-1.5, -0.5, 0.5, 1.5], Ls = [0.5, 0.6, 0.57, 0.44], out1 = push * (1 - back), feel = o.feel ?? 0;
+  let small = "", big = "", behind = "", hand = null;
+  if (out1 > 0.02) n4.forEach((q, i) => { const tr = (1 - cover) * push * (0.022 * Math.sin(t * 52 + i * 2.1) + 0.012 * Math.sin(t * 31 + i)); small += finger(q * 0.375 + feel, Ls[i] * out1 + tr, 0.33, skin, skinS, nail); });
+  if (cover > 0 && away < 1) {
+    // the big hand: outside the slats, seen only in the gaps; it comes from the right (behind the coat), its long fingers hook through the same gap over the small ones
+    const ar = ease(cover / 0.6), hook = ease((cover - 0.5) / 0.5) * (1 - back), sx = 3.2 * (1 - ar) + dx, B = (a, b) => Q(a + sx, b + dy);
+    const palm = [[-0.95, -0.95], [-0.2, -1.2], [0.9, -1.12], [1.5, -0.7], [1.62, 0.3], [1.3, 1.15], [0.35, 1.5], [-0.6, 1.3], [-1.05, 0.5]].map(([a, b]) => B(a + 0.25, b));
+    behind += cap([B(1.3, 0.2), B(3.2, 0.75), B(6, 1.5)], 1.15, "#2b2f5c") + cap([B(1.2, 0.15), B(2.3, 0.45)], 0.95, paleS) + `<path d="${sm(palm, true, 0.5)}" fill="${pale}"${outl(iw)}/>` + [-0.55, 0.05, 0.65].map((a) => line([B(a + 0.25, -0.9), B(a + 0.25, 1.1)], paleS, iw * 0.8)).join("");
+    if (hook > 0.02) [-0.95, -0.36, 0.23, 0.8].forEach((a, i) => { big += finger(a + 0.3, [0.68, 0.8, 0.76, 0.62][i] * hook, 0.5, pale, paleS, mix(pale, E.glint, 0.5)); });
+    hand = B(0, 0);
   }
-  const hAlpha = 1 - ease((pullR - 0.78) / 0.22);          // the white hand: a mitten from screen right, over the fingers, away with the last finger; seen through a window a little wider than the gap
-  if (cover > 0 && hAlpha > 0.01) {
-    const hx = XD + 2.2 - 6 * ease(pullR * 1.1), hy = ay + 0.5 - (1 - cover) * 16 + 3 * ease(pullR), hz = hg + sh + 0.2, Ph = (a, b) => C.xy([hx, hy + a, hz + b]), wid = LB.uid("hw");
-    const mit = [[-5, -3.6], [-0.5, -3.9], [3.4, -3.6], [6.2, -2.4], [7.4, -0.4], [6.9, 1.8], [5, 3.2], [2.2, 4], [-0.4, 4.2], [-3, 4.2], [-5, 3.8]], arm = [[-5, -3], [-34, -3.4], [-34, 3.4], [-5, 3.2]];
-    const win = [C.xy([XD, Y0 + STILE, hg - 4.2]), C.xy([XD, Y1 - STILE, hg - 4.2]), C.xy([XD, Y1 - STILE, hg + 4.2]), C.xy([XD, Y0 + STILE, hg + 4.2])];
-    front += `<clipPath id="${wid}"><path d="${pd(win)}"/></clipPath><g clip-path="url(#${wid})" opacity="${n(hAlpha * 100) / 100}"><path d="${pd(arm.map(([a, b]) => Ph(a, b)))}" fill="${WHITES}"${outl(iw)}/>`
-      + `<path d="${sm([[0.5, 3.8], [1.4, 6.6], [-0.4, 7.8], [-2.2, 6.2], [-2, 3.8]].map(([a, b]) => Ph(a, b)), true, 0.5)}" fill="${WHITE}"${outl(iw)}/><path d="${sm(mit.map(([a, b]) => Ph(a, b)), true, 0.5)}" fill="${WHITE}"${outl(iw)}/>`
-      + line([Ph(0.2, 1.6), Ph(3.8, 1.2)], WHITES, iw * 0.7) + line([Ph(0.4, -0.5), Ph(4.6, -0.6)], WHITES, iw * 0.7) + `</g>`;
-    hand = Ph(1, 0);
-  }
-  const P0 = C.pr([XD, ay, hg]);
-  return { behind, front, at: { anchor: [ay, hg], px: { x: P0.x, y: P0.y, s: P0.s }, tips, hand } };
+  // what stands in the gap goes behind the slats, what hangs over the edge in front of them: the same drawing, cut at the upper slat's lower edge
+  const id = LB.uid("fg"), cut = [Q(-9, g0), Q(9, g0), Q(9, 4), Q(-9, 4)], fr = small + big;
+  return { behind, front: fr ? `<clipPath id="${id}"><path d="${pd(cut)}"/></clipPath><g clip-path="url(#${id})">${fr}</g>` : "", at: { anchor: [ay, hg], px: { x: top.x, y: top.y, s: top.s }, U, tips, hand } };
 }
 
 // ---------------------------------------------------------------- base light
