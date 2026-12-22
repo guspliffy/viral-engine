@@ -1,5 +1,5 @@
 {
- "_about": "The Wendigo (folklore, recipe A), v2 22 Dec 2026. N narrator, K Josie (10), B her brother (8), D Dad (38). Spoken WIN-dih-goh. VoxCPM2; narrator read 15 % faster. Very short lines got a word more, because they come out rushed. Never the word 'whisper', 'quiet' or 'small' in a tone.",
+ "_about": "boy voice test",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -23,170 +23,116 @@
    "steps": 30,
    "cfg": 2.0,
    "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  },
+  "BE": {
+   "ref": "engine/voice/targets/zoe-girl-E.wav",
+   "style": "a real boy of eight, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "BA": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real boy of eight, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
   }
  },
  "lines": [
   [
-   "L107",
-   "B",
+   "L505",
+   "BE",
+   "There were three lights across the lake. Now there are two.",
+   "puzzled, thinking"
+  ],
+  [
+   "L507",
+   "BE",
    "And when they're all gone?",
    "worried, clear"
   ],
   [
-   "L207",
-   "B",
+   "L510",
+   "BE",
+   "Don't. That's how Dad started.",
+   "urgent, a clear warning"
+  ],
+  [
+   "L516",
+   "BE",
+   "He's fattening us.",
+   "certain, scared"
+  ],
+  [
+   "L519",
+   "BE",
+   "Its heart is made of ice. Mama melted one once. With hot fat.",
+   "very serious, remembering"
+  ],
+  [
+   "L521",
+   "BE",
+   "Do you think five is enough?",
+   "anxious"
+  ],
+  [
+   "L531",
+   "BE",
+   "Josie got taller last night!",
+   "laughing, proud of her"
+  ],
+  [
+   "L533",
+   "BE",
+   "None. We used them all.",
+   "innocent, plain"
+  ],
+  [
+   "L605",
+   "BA",
+   "There were three lights across the lake. Now there are two.",
+   "puzzled, thinking"
+  ],
+  [
+   "L607",
+   "BA",
    "And when they're all gone?",
    "worried, clear"
   ],
   [
-   "L307",
-   "B",
-   "And when they're all gone?",
-   "worried, clear"
+   "L610",
+   "BA",
+   "Don't. That's how Dad started.",
+   "urgent, a clear warning"
   ],
   [
-   "L113",
-   "D",
-   "That's better, my little one.",
-   "pleased, loving, unhurried"
-  ],
-  [
-   "L213",
-   "D",
-   "That's better, my little one.",
-   "pleased, loving, unhurried"
-  ],
-  [
-   "L313",
-   "D",
-   "That's better, my little one.",
-   "pleased, loving, unhurried"
-  ],
-  [
-   "L116",
-   "B",
+   "L616",
+   "BA",
    "He's fattening us.",
    "certain, scared"
   ],
   [
-   "L216",
-   "B",
-   "He's fattening us.",
-   "certain, scared"
-  ],
-  [
-   "L316",
-   "B",
-   "He's fattening us.",
-   "certain, scared"
-  ],
-  [
-   "L117",
-   "K",
-   "But he's still our Dad.",
-   "stubborn, close to tears"
-  ],
-  [
-   "L217",
-   "K",
-   "But he's still our Dad.",
-   "stubborn, close to tears"
-  ],
-  [
-   "L317",
-   "K",
-   "But he's still our Dad.",
-   "stubborn, close to tears"
-  ],
-  [
-   "L119",
-   "B",
+   "L619",
+   "BA",
    "Its heart is made of ice. Mama melted one once. With hot fat.",
    "very serious, remembering"
   ],
   [
-   "L219",
-   "B",
-   "Its heart is made of ice. Mama melted one once. With hot fat.",
-   "very serious, remembering"
-  ],
-  [
-   "L319",
-   "B",
-   "Its heart is made of ice. Mama melted one once. With hot fat.",
-   "very serious, remembering"
-  ],
-  [
-   "L121",
-   "B",
+   "L621",
+   "BA",
    "Do you think five is enough?",
    "anxious"
   ],
   [
-   "L221",
-   "B",
-   "Do you think five is enough?",
-   "anxious"
-  ],
-  [
-   "L321",
-   "B",
-   "Do you think five is enough?",
-   "anxious"
-  ],
-  [
-   "L126",
-   "D",
-   "No. I'm not hungry.",
-   "breaking, fighting himself, sad, slow"
-  ],
-  [
-   "L226",
-   "D",
-   "No. I'm not hungry.",
-   "breaking, fighting himself, sad, slow"
-  ],
-  [
-   "L326",
-   "D",
-   "No. I'm not hungry.",
-   "breaking, fighting himself, sad, slow"
-  ],
-  [
-   "L130",
-   "D",
-   "Now stand up straight, Josie.",
-   "warm, forcing a smile, unhurried"
-  ],
-  [
-   "L230",
-   "D",
-   "Now stand up straight, Josie.",
-   "warm, forcing a smile, unhurried"
-  ],
-  [
-   "L330",
-   "D",
-   "Now stand up straight, Josie.",
-   "warm, forcing a smile, unhurried"
-  ],
-  [
-   "L131",
-   "B",
+   "L631",
+   "BA",
    "Josie got taller last night!",
    "laughing, proud of her"
   ],
   [
-   "L231",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L331",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
+   "L633",
+   "BA",
+   "None. We used them all.",
+   "innocent, plain"
   ]
  ]
 }
