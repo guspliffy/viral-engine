@@ -59,7 +59,7 @@ function shot10(t, x) {
   const jk = ease(t, CUE_SCREAM[0], 4 * FR);
   const s = sib("holdTight", J, S, 0.8 + u, { yaw: 180, hold: 3, heads: heads10b });
   armRound(s);
-  const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y + 0.15 * A.a.k * 0.6 * jk, k: A.a.k * (1 + 0.03 * jk) };   // June stands on her own put place, Sam comes from the move
+  const at = { x: A.a.x - s.J.x * A.a.k, y: A.a.y - 190 + 0.15 * A.a.k * 0.6 * jk, k: A.a.k * (1 + 0.03 * jk) };   // June stands on her own put place, Sam comes from the move
   const pair = drawSib(june, sam, s, { ...at, cape: { t } });
   const P = atOf(s, at), pj = ptsOf(june, s.J.pose, P.J), ps = ptsOf(sam, s.S.pose, P.S);
   // the boy at the window
@@ -93,7 +93,7 @@ function shot11(t, x) {
   // June: the window (the lens side) first, at him from 27.10, two tiny shakes from 27.55
   const look = Math.sign(s.J.pose.head.yaw) * Math.min(48, Math.abs(s.J.pose.head.yaw)), hd = s.J.pose.head;
   const sh = (d) => { const w = clamp(d / (20 * FR), 0, 1); return d <= 0 || d > 20 * FR ? 0 : 6 * Math.sin(w * 4 * Math.PI); };
-  s.J.pose = { ...s.J.pose, head: { ...hd, yaw: -look * ease(t, 27.1, 0.2) + sh(t - 27.55), nod: lerp(hd.nod ?? 0, 18, ease(t, 27.1, 0.2)) } };   // as his hands fly up her chin goes DOWN to him, eyes on his covered mouth
+  s.J.pose = { ...s.J.pose, head: { ...hd, yaw: -look * ease(t, 27.05, 0.45) + sh(t - 27.55), nod: lerp(hd.nod ?? 0, 18, ease(t, 27.05, 0.45)) } };   // as his hands fly up her chin goes DOWN to him, eyes on his covered mouth
   const kk = (a.k + b.k / SIB.KS) / 2, at = { x: (a.x + b.x) / 2 - (s.J.x + s.S.x * SIB.KS) / 2 * kk, y: (a.y + b.y) / 2, k: kk };   // one k and one floor line for the pair: the mean of the two put places
   const P = atOf(s, at), jp = ptsOf(june, s.J.pose, P.J), sp = ptsOf(sam, s.S.pose, P.S);
   const sa = { ...sp }; delete sa.handL; delete sa.handR;           // the cape keeps its clasp without a hand: no hole cut for the hands
@@ -103,7 +103,7 @@ function shot11(t, x) {
   x.face(jp.head[0], jp.head[1], 0.5 * P.J.k); x.face(sp.head[0], sp.head[1], 0.5 * P.S.k);
   const heads = [[jp.head[0] - 0.6 * P.J.k, jp.head[1] - 0.7 * P.J.k, jp.head[0] + 0.6 * P.J.k, jp.head[1] + 0.7 * P.J.k], [sp.head[0] - 0.6 * P.S.k, sp.head[1] - 0.7 * P.S.k, sp.head[0] + 0.6 * P.S.k, sp.head[1] + 0.7 * P.S.k]];
   // both puffs start at a mouth: Sam's escapes beside his fingers (his left of the hands, drifting away), June's leaves her lips (she faces him) and drifts sideways; neither lands on collar or chest
-  const faceJ = -0.9 * ease(t, 27.1, 0.2);
+  const faceJ = -0.9 * ease(t, 27.05, 0.45);
   const br = BP.breath(mouthOf(jp, P.J.k, faceJ), 190, P.J.k, t, { start: 0, owner: "june", strength: 0.55 }) + BP.breath([sp.head[0] - 0.2 * P.S.k, sp.head[1] + 0.32 * P.S.k], 165, P.S.k, t, { start: 23, owner: "sam", strength: 0.5 });
   return K.frame(v, t, { hall: HALL, door: { bolt: 1, chain: "on", open: 0 }, win: { prints: { grow: 1, n: 4 } }, heads, inside: [{ svg: pair, foot: [at.x, at.y] }], breath: br });
 }
