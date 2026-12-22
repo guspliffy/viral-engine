@@ -48,7 +48,7 @@ function draw22(t, x) {
   const dJ = qJ.yaw >= 0 ? 1 : -1, dS = qS.yaw >= 0 ? 1 : -1, AJ = actorOf("june", dJ), AS = actorOf("sam", dS);
   const hh = (p) => hhOf(qJ, p);
   const tw0 = 57.7, tw1 = 58.5;                           // June steps toward the phone, 2 steps
-  const stepX = 1.8 * dJ * Math.sign(grip[0] - qJ.x || -1);
+  const stepX = 1.8 * (Math.sign(grip[0] - qJ.x) || -1);
   const walk = walkTo(AJ, AJ.rest(0), stepX, { dur: tw1 - tw0 });
   const jf = (tt) => {
     const w = tt < tw0 ? AJ.rest(tt) : walk.at(Math.min(tt - tw0, walk.dur));
@@ -85,24 +85,28 @@ function draw23(t, x) {
   const s0 = sib("phoneCall", J, S, mt, o), at0 = { x: qJ.x - s0.pts.oxJ * qJ.k, y: qJ.y, k: qJ.k };
   const far = dir > 0 ? "L" : "R";
   // her GOOD hand is R: when the near hand is L (screen-left facing) the move's own arm would be the white one, so the move's near arm is dropped and R carries the receiver
-  const good = "R", f = s0.frames.J, ear = f.head(-0.08 * fx, 0.04), low = [f.sh(good)[0] + fx * 1.3, f.sh(good)[1] - 0.9];
+  const good = "R", f = s0.frames.J, ear = f.head(0.46 * fx, 0.04), low = [f.sh(good)[0] + fx * 1.3, f.sh(good)[1] - 0.9];
   const k = sm((t - pick) / 0.4), tg = [lerp(low[0], ear[0], k), lerp(low[1], ear[1], k)];
   const hands = { ...s0.J.pose.hands }; if (good !== (dir > 0 ? "R" : "L")) delete hands[dir > 0 ? "R" : "L"]; delete hands.L; delete hands.R;
   hands[good] = armTo(f, good, tg, 1, "june");
-  const s = { ...s0, J: { ...s0.J, pose: { ...s0.J.pose, hands } } };
+  const mom = t >= 59.95 && t <= 60.35 ? 0.5 * Math.sin(Math.PI * (t - 59.95) / 0.4) : 0;   // June's lips form "Mom" once in the gap (talk .5, one flap)
+  const ex0 = s0.J.pose.expr, ex = mom > 0 ? { ...(typeof ex0 === "string" ? { state: ex0 } : ex0), talk: mom } : ex0;
+  const s = { ...s0, J: { ...s0.J, pose: { ...s0.J.pose, hands, expr: ex } } };
   const atJ = { x: at0.x + s.J.x * at0.k, y: at0.y, k: at0.k, yaw: s.J.yaw, on: "floor" };
   const cam = BW.camera(v), view = BP.phoneView(cam); BP.phone(view, t, { receiver: "hung" });
   const socket = [...BP.phone.LAST.socket];
-  const svg = drawSib(june(), sam(), s, { ...at0 });
-  const hs = holdProp(june(), s.J.pose, atJ, good, BP.holdSpec(Math.hypot(...view.ex) , { cordTo: socket })).svg;
-  const pJ = ptsOf(june(), s.J, { ...at0, yaw: s.J.yaw, x: at0.x }), atS = { x: at0.x + s.S.x * at0.k * KS, y: at0.y, k: at0.k * KS, yaw: s.S.yaw };
-  const pS = ptsOf(sam(), s.S, atS);
-  x.face(pJ.head[0], pJ.head[1], at0.k * 0.5); x.face(pS.head[0], pS.head[1], atS.k * 0.5);
+  const svg = drawSib(june(), sam(), { ...s, S: null, order: ["J"] }, { ...at0 });
+  const hs = holdProp(june(), s.J.pose, atJ, good, { ...BP.holdSpec(Math.hypot(...view.ex), { cordTo: socket }), turn: false, rot0: 12 * fx }).svg;
+  const pJ = ptsOf(june(), s.J, { ...at0, yaw: s.J.yaw, x: at0.x });
+  // Sam: the spec has only his hair and eyes at the lower right edge, watching her, not smiling: his own spot nearer the lens (searched with K.put so the head centre lands at 893, 1875)
+  const qS = K.put(v, "sam", [152, 176], 20, 0), AS = actorOf("sam", qS.yaw >= 0 ? 1 : -1);
+  const ss = live(sam(), (tt) => exprOf(AS.rest(tt), { state: "calm" }), { seed: 11, amount: 0.7 })(t), pS = ptsOf(sam(), ss, qS);
+  const qS2 = { ...qS, x: qS.x + 80 }, sSvg = drawAt(sam(), ss, qS2, 150);
+  x.face(pJ.head[0], pJ.head[1], at0.k * 0.5); x.face(pS.head[0], pS.head[1], qS.k * 0.5);
   // "Mom" once in the gap 59.95-60.35 (talk .5, one flap): June's lips only
   void 0;
-  const br = BP.breath(pJ.mouth ?? pJ.head, dir > 0 ? 0 : 180, qJ.k, t, { start: R((x.t0 + 1.0) * 30), owner: "june" });
-  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, bolt: 1, chain: "on" }, heads: [box(pJ.head, qJ.k * 0.8), box(pS.head, atS.k * 0.7)],
-    inside: [{ svg: svg + hs, foot: [at0.x, at0.y] }], breath: br });
+  return K.frame(v, t, { hall: { max: 0.3 }, door: { open: 0, bolt: 1, chain: "on" }, heads: [box(pJ.head, qJ.k * 0.8), box(pS.head, qS.k * 0.7)],
+    inside: [{ svg: svg + hs, foot: [at0.x, at0.y], z: qJ.z }, { svg: sSvg, foot: [qS.x, qS.y], z: qS.z }].sort((a, b) => b.z - a.z), });
 }
 
 // ================================================================ SHOT 24
@@ -121,7 +125,7 @@ function draw24(t, x) {
   const jf = (tt) => {
     let s = exprOf(AJ.rest(tt), { state: "joy", tear: 0 });
     const p = ptsOf(june(), s, qJ).head;
-    earJ = hhJ([p[0] + dJ * 0.02 * qJ.k, p[1] + 0.12 * qJ.k]);
+    earJ = hhJ([p[0] + dJ * 0.66 * qJ.k, p[1] + 0.06 * qJ.k]);
     return reachTo(AJ, s, "R", () => earJ, { t: tt, t0: -9, t1: 1e9, ramp: 0.1, pose: "hold", step: false });
   };
   // Sam: back to us; head snaps to the window at 61.30 (6 f), shoulders lock; at 62.0 he tugs June's jumper without looking away
@@ -138,7 +142,7 @@ function draw24(t, x) {
   js = live(june(), jf, { seed: 3, amount: 0.7, pin: ["R"] })(t);
   const ss = live(sam(), sf, { seed: 11, amount: 0.7 })(t);
   const pJ = ptsOf(june(), js, qJ), pS = ptsOf(sam(), ss, qS);
-  const hs = holdProp(june(), js.pose, { x: qJ.x + (js.x ?? 0) * qJ.k, y: qJ.y, k: qJ.k, yaw: qJ.yaw, on: "floor" }, "R", BP.holdSpec(Math.hypot(...view.ex), { cordTo: socket })).svg;
+  const hs = holdProp(june(), js.pose, { x: qJ.x + (js.x ?? 0) * qJ.k, y: qJ.y, k: qJ.k, yaw: qJ.yaw, on: "floor" }, "R", { ...BP.holdSpec(qJ.k * 0.03247, { cordTo: socket }), turn: false, rot0: 12 * dJ }).svg;
   const m = BE.phoneMime(t, { who: "boy", yaw: 0, talk: x.talk("L18", t) });
   const B = BE.drawBek("boy", m.st, { ...qB, yaw: m.yaw ?? qB.yaw });
   x.face(B.pts.head[0], B.pts.head[1], qB.k * 0.5); x.face(pJ.head[0], pJ.head[1], qJ.k * 0.5); x.face(pS.head[0], pS.head[1], qS.k * 0.5);
