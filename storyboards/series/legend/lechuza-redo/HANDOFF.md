@@ -1,7 +1,7 @@
 # HANDOFF: legend-lechuza-redo (La Lechuza, new version; northern Mexico / South Texas; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: STORY LOCKED by Jonny 22 Dec 2026 15:10 Berlin, new hook picked by him 16:04 Berlin (STORY.md v3). LOOK OK 22 Dec 20:28 Berlin. READY TO BUILD; the build starts when the coordinator says so (Jonny picks the build order).**
+**STATUS: STORY LOCKED by Jonny 22 Dec 2026 15:10 Berlin, new hook picked by him 16:04 Berlin (STORY.md v3). LOOK OK 22 Dec 20:28 Berlin. DELIVERED 22 Dec ~23:35 Berlin: final/lechuza-redo-1.08x.mp4, cover, POST-PACK.md, DELIVERY.md (costs, left-overs).**
 
 ## Where
 - Thread: T1 "Redo the La Lechuza story", 22 Dec 2026. Branch for the build: none yet; start `lechuza-redo-video` from the latest `origin/main`. `voices/lechuza-redo-a` / `-b` are throwaway voice branches, never merge them.
@@ -37,5 +37,5 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 ## Build state (thread "Build the new La Lechuza video", branch lechuza-redo-video)
 - 22 Dec 22:20 Berlin: clock (make-timing.py -> timing.json), board.mjs, all 43 shots coded (s1-s3, legend-lz-scene-a/b/c), one check done (fix/DESIGN-CHECK.md, 14 items applied), two fixers on the rest (fix/DIRECTOR-NOTES.md: F1 = B1 B2, F2 = A1 A2 A4 C1-C3).
 - Sound: lechuza-mix.py (needs the voices in out/lz/vo-raw = project files vo/, then make-timing.py out/lz/vo-raw out/lz/vo) -> out/lz/mix.wav.
-- Next: gates on the board, my frame round (4 fps), farm render (`node tools/svg2d/farm.mjs CLIP/board.mjs --name lechuza-redo`), mix under it, speed.mjs 1.08x, delivery (cover: design/cover-prompt.md, painted with Google's tool on his PC, D:\viral engine\lechuza-cover).
+- Done: gates, frame round, farm render + 8 patched chunks, narrator change (L08, L12, L23), mix, 1.08x, delivery. A change later: `patch-render.mjs` with run 51174696739 (chunks kept 3 days), else farm render (`node tools/svg2d/farm.mjs CLIP/board.mjs --name lechuza-redo`), mix under it, speed.mjs 1.08x, delivery (cover: design/cover-prompt.md, painted with Google's tool on his PC, D:\viral engine\lechuza-cover).
 - Spend meter: start 4.72 (story ~?), board spawn 36.85, check spawn 50.25, fix spawn 53.93.

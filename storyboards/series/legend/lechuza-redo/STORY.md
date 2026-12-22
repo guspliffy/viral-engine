@@ -1,6 +1,7 @@
 # La Lechuza, new version (northern Mexico / South Texas; folklore, recipe A, all code): the story shot by shot (v3, 22 Dec 2026)
 
 **Status: story + ending LOCKED by Jonny 22 Dec 15:10 Berlin (decision cmsg_01YCKTvBCTSRKePBnonvhTQZCC2ApPyXRWZGWjaJPvDBrE); NEW HOOK PICKED by him 16:04 Berlin: "Grandma, why is the owl smiling?" (card cmsg_01YCKTvBCTSRKePBnonvhTQZAv1aRn3pxnKf25SK8Henqe). v3 = v2 with new shots 1-5; shots 6-23 are the locked ones, 2.4 s later. LOOK OK by Jonny 22 Dec 20:28 Berlin ("Yes, exactly like this").** His words: "Not open with a Baby crying", "entirely New hook Not a copy of the old video". Old version: ep02, 26 Nov.
+**22 Dec 23:15 Berlin, in the build:** the usual narrator tells L08 and L12 (were Grandma's) and the new L23 "Now she knows." in shot 19c, after Jonny's note on the Jiangshi ("we have no narrator here again"). Nothing else changed.
 **Feeling sentence:** "I got my brother back, and I gave her everybody else's."
 **Title line a stranger can picture:** an owl with a woman's face smiles at a baby, and he crawls after her.
 People: Luz (11), her brother Nico (10 months, he crawls), Grandma, a neighbour (young mother). One night, one small adobe house with a yard, one narrow lane with a house across it.
