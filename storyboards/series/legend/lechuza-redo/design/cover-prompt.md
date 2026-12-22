@@ -1,0 +1,15 @@
+# La Lechuza (new version): TikTok cover, its own idea (22 Dec 2026; Kishi cover v2 method: painted whole, title inside the scene, no lettering afterwards)
+Concept (only this story has it): the twelve-knot prayer cord pulls her out of the sky. The cord itself WRITES the title: a thick white rope, looped and knotted into the letters, strung tight across the picture between two small human fists and her, and she leans over it at us.
+New layout: her open wings fill the whole frame like a dark gate, face in the upper middle, the rope title across the lower half (others: carved door, ice, melted letters, comb, sea eye, snow trail, breath, height marks, washing line, chocolate cup, ring).
+PROMPT START
+Paint ONE vertical picture, 9:16, as large as possible, in the exact drawing style of the reference images (they are the film's own art): flat 2D folklore cartoon, clean dark ink outlines, hand-cut shapes, two or three hard-edged darker tone patches in a shape, fine paper grain, no airbrush, no photo texture. Palette: deep night violet and indigo, dark plum-brown feathers with gold-ochre tips, pale lilac mask face, warm white rope, one strong turquoise and one strong red as small accents.
+THE IDEA: La Lechuza, the giant owl with a woman's face from the reference images, comes down at us out of the night sky. Her two huge wings are spread wide and fill the whole picture from edge to edge, so there is almost only feathers, with a big cream full moon right behind her head. Her face is in the upper middle, large, straight at us, tipped a little to one side: the smooth pale mask-like woman's face of the reference, completely black round eyes with one tiny white point each, long thin quills around the hood of feathers, and the far too wide smile with many small needle teeth. She is really dangerous and disturbing, never cute, no gore, no blood.
+Across the lower half of the picture a very thick old white rope is pulled tight from the left edge to the right edge, in front of her chest, and THE ROPE ITSELF FORMS THE TITLE: it is looped and knotted into big bold capital letters in two lines, with visible twisted strands and hard round knots where the strokes meet:
+LA
+LECHUZA
+(Exactly this spelling: L A, then L E C H U Z A, seven letters. Thick strokes, high contrast against the dark feathers, perfectly readable at the size of a thumbnail.) Her two long black claws hook over the rope from above, one at the first letter, one at the last, and pull at it; the rope cuts into the feathers.
+At the very bottom, small, two pairs of hands seen from behind hold the end of the rope and lean back with all their weight: an old grandmother with a red shawl and a girl with a long black braid and a yellow ribbon, both seen from behind, only down to the shoulders. Hands are SIMPLE: one smooth mitten shape with a thumb, no knuckles, no nails.
+NO other text, no signature, no logo, no border.
+Keep the title and her face at least 10 % away from the top edge and out of the lowest 14 % of the picture.
+PROMPT END
+References: lechuza-sheet.png (her face, feathers, claws: match exactly), key-I4.png (style, sky, the two people and the knotted cord).

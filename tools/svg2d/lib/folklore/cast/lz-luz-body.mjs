@@ -175,7 +175,7 @@ const BK = {   // from behind
 };
 // sitting against the wall (I6), typed facing screen left. L = the far arm (goes round behind Nico), R = the near arm
 const SI = {
-  hug: { L: { s: [-.4, .92], el: [-.6, 1.6], to: [-.88, .96], pose: "spreadBack", aim: -88, side: 1, far: true }, R: { s: [.0, .96], el: [-.2, 1.74], to: [-.92, 1.34], pose: "spreadBack", aim: 196, side: -1, over: 1 } },
+  hug: { L: { s: [-.4, .92], el: [-.6, 1.6], to: [-.8, 1.06], pose: "spreadBack", aim: -88, side: 1, far: true }, R: { s: [.0, .96], el: [-.2, 1.74], to: [-.62, 1.4], pose: "spreadBack", aim: 190, side: -1, over: 1 } },
   sock: { L: { s: [-.4, .92], el: [-.42, 1.68], to: [-.94, 1.9], pose: "pinch", aim: 150, side: -1, far: true }, R: { s: [.0, .96], el: [.06, 1.7], to: [-.7, 1.9], pose: "pinch", aim: 168, side: -1, over: 1 } },
   up: { L: { s: [-.4, .92], el: [-.44, 1.66], to: [-.98, 1.62], pose: "pinch", aim: 172, side: -1, far: true }, R: { s: [.0, .96], el: [.06, 1.7], to: [-.7, 1.66], pose: "pinch", aim: 176, side: -1, over: 1 } },
 };

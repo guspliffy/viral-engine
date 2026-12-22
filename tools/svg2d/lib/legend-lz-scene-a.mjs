@@ -102,7 +102,7 @@ export function slit(F0, t) {
 // ================================================================= BOLT (5a)   feather: with Nico in the doorway behind them
 export function bolt(F0, t) {
   const F = memo(F0), S = F(t), H = SH.room("BOLT", t, S.set ?? {}), rim = rimOf("BOLT"), N = nicoIn("BOLT", F, t, { side: -1, col: E.moonRim, a: 0.9 }), L = luzIn("BOLT", F, t, rim), G = gmaIn("BOLT", F, t, rim);
-  return camera(S.cam, H.out + H.back + clipTo(H.hole, feather(t, S.feather && { shadow: true, ...S.feather }) + N.svg) + H.mid + G.back + G.front + L.svg + G.hands + H.front + H.light);
+  return camera(S.cam, H.out + H.back + clipTo(H.hole, feather(t, S.feather && { shadow: true, ...S.feather }) + N.svg) + H.mid + G.back + G.front + L.svg + clipTo("M-200 0H560V1920H-200Z", G.at.armR ?? "") + G.hands + H.front + H.light);
 }
 // ================================================================= DEEP (5c)   the basket tips with Nico's own pose (tip = when he is gone); outside = he is over the sill (clipped to the doorway); dim = how dark the two in front are
 export function deep(F0, t) {
@@ -135,7 +135,7 @@ export function home(F0, t) {
 export function ours(F0, t) {
   const F = memo(F0), S = F(t), N = LN.lane("OURS", t, S.set ?? {}), L = luzIn("OURS", F, t, { side: -1, col: E.rim, a: 0.8 }), sh = L.at.shoulderR;
   const g = S.hand ? gma("handIn", { to: [sh[0] - 6, sh[1] + 20], from: [sh[0] + 420, sh[1] + 60], k: 500, u: S.hand }) : NONE;
-  const o = N.at("opening"), her = L.back + L.front + g.svg + L.hands;   // until the leaf is past her she is inside the room
+  const o = N.at("opening"), her = clipTo(`M-200 -200H1300V${o.y1}H-200Z`, L.back + L.front) + L.hands;   // no hand of Grandma: her arm came from outside the wall   // until the leaf is past her she is inside the room
   return camera(S.cam, N.back + ((S.set?.leaf ?? 1) < 0.62 ? clipTo(`M${o.x0} ${o.y0}H${o.x1}V${o.y1}H${o.x0}Z`, her) : her) + N.front + N.light);
 }
 
@@ -160,10 +160,10 @@ const SHOTS = {
   },
   "3a"(t, x) {
     const a = x.t0, slam = a + 0.6;
-    const F = (q) => { const s = q - a, lL = 1 - keys(s, [[0.3, 0], [0.6, 1, "in"]]), lR = 1 - keys(s, [[0.15, 0], [0.45, 1, "in"]]), [tL, tR] = tips(lL, lR), d = back(s, 0.2, 0.35, 0.08); return {
+    const F = (q) => { const s = q - a, lL = 1 - keys(s, [[0.3, 0], [0.6, 1, "in"], [0.74, 1], [0.86, 0.62, "out"], [1.2, 0.72]]), lR = 1 - keys(s, [[0.15, 0], [0.45, 1, "in"], [0.74, 1], [0.86, 0.62, "out"], [1.2, 0.72]]), [tL, tR] = tips(lL, lR), d = back(s, 0.2, 0.35, 0.08); return {
       cam: { z: 1.05, at: [745, 240], d: [kick(q, slam, 4), kick(q, slam + 0.02, 6)] }, flame: 1 - 0.35 * mv(q, slam, 0.06) * (1 - mv(q, slam + 0.1, 0.4)),
       set: { leafL: lL, leafR: lR, bolt: 0, dust: clamp((q - slam) / 0.8) }, cutHer: 70 * eio((Math.min(lL, lR) - 0.2) / 0.6),
-      owl: s < 0.62 ? { st: { open: 0.5 * (1 - mv(s, 0, 0.15)) }, head: { smile: 1.12, tip: 26 + 9 * clamp(s / 0.6) } } : null,
+      owl: true ? { st: { open: 0.5 * (1 - mv(s, 0, 0.15)), x: 745 - 95 * mv(s, 0.62, 0.12) }, head: { smile: 1.12, tip: 26 + 9 * clamp(s / 0.6) - 25 * mv(s, 0.62, 0.12) } } : null,
       gma: { pose: "throw", x: 575 + keys(s, [[0, 760], [0.17, 0, "out"]]), y: 800, k: 300, st: { u: 1, lean: keys(s, [[0, -9], [0.25, 4], [0.6, -3, "in"], [0.85, 0]]), swing: keys(s, [[0, 1], [0.3, -1], [0.62, 0.8], [0.95, 0]]), armL: [lerp(tL.x + 18, 372, mv(s, 0.5, 0.14)), lerp(640, 770, mv(s, 0.4, 0.2))], armR: [lerp(tR.x - 18, 778, mv(s, 0.36, 0.12)), lerp(640, 770, mv(s, 0.3, 0.2))] }, head: { yaw: 178 + 14 * mv(s, 0.62, 0.25), pitch: 0 } },
       luz: { pose: "candle", st: { candle: [V.WIN.candle.x + 62 * d, V.WIN.candle.y + 70 * d], duck: d }, head: { expr: "wary", yaw: 128 - 8 * mv(s, 0.65, 0.25) } },
       nico: { pose: "lookDown", dy: LOW, st: { lean: 5 * mv(s, 0.4, 0.5) }, head: { yaw: 12 + 26 * mv(s, 0.1, 0.4), pitch: 6 + 12 * mv(s, 0.2, 0.6), look: [0.7, 0.8], expr: "curious" } },
@@ -201,11 +201,11 @@ const SHOTS = {
     return lface(F, t);
   },
   "5a"(t, x) {
-    const a = x.t0, hit = x.LINE.L01.at + 0.05, br = (x.word("L01", 6) ?? 14.63) + 0.2, cr = x.LINE.L01.at + 0.75, b = V.BOLT.bolt, F = (q) => { const s = q - a, pull = keys(q, [[a, 0.2], [hit, 1, "in"], [hit + 0.12, 0.35, "out"], [hit + 0.4, 0.45]]), j = kick(q, hit, 5), u = eio((q - hit + 0.16) / 0.16), n = mv(q, br, 0.22), nx = 1160 - 104 * (q - cr); return {
+    const a = x.t0, hit = x.LINE.L01.at + 0.05, br = (x.word("L01", 6) ?? 14.63) + 0.2, cr = x.LINE.L01.at + 0.75, b = V.BOLT.bolt, F = (q) => { const s = q - a, pull = keys(q, [[a, 0.2], [hit, 1, "in"], [hit + 0.12, 0.35, "out"], [hit + 0.4, 0.45]]), j = kick(q, hit, 5), u = eio((q - hit + 0.16) / 0.16), n = mv(q, br, 0.22), nx = 1060 - 58 * (q - cr); return {
       cam: { z: 1 + 0.045 * s / 3.83, at: [480, 1000], d: [j, -j] }, set: { doorOpen: 0.3 },
-      luz: { pose: "bolt", st: { armL: [b.x - 44 + pull * 8, b.y + 4], armR: [b.x + 44 + pull * 8, b.y - 6], pull, leanAdd: 3 * n }, head: { yaw: keys(q, [[a, -58], [hit + 0.12, -58], [hit + 0.4, -30], [br, -32], [br + 0.28, 38]]), pitch: keys(q, [[hit, 6], [hit + 0.4, -6]]), look: [keys(q, [[a, -0.9], [hit + 0.04, -0.6], [hit + 0.16, 0.9]]), -0.45 * mv(q, hit + 0.04, 0.12)], expr: { from: "brave", to: "wide", u: mv(q, hit + 0.02, 0.15) * (1 - 0.5 * n) }, talk: x.talk("L02", q) } },
-      gma: { pose: "clamp", dx: -34 + 16 * (1 - u), dy: -14, k: 330, st: { armR: { to: [476, 1345], pose: "spreadBack", aim: 176, side: -1, elbow: [742, 1392] }, armL: [b.x + 40, b.y - 34 - 260 * (1 - u) ** 2], lean: -3 - 3 * u }, head: { yaw: keys(q, [[a, -52], [hit + 0.3, -42]]), pitch: 10, roll: idle(q, 0.8, 1), look: [-0.7, 0.45], expr: "command", talk: x.talk("L01", q) } },
-      nico: q > cr - 0.2 ? { pose: "crawlSide", x: nx, y: 1375, k: 150, st: { flip: true, phase: (q - cr) * 1.16 }, head: { expr: "happy", look: [-1, 0.6], talk: 0.3 } } : null,
+      luz: { pose: "bolt", st: { armL: [b.x - 44 + pull * 8, b.y + 4], armR: [b.x + 44 + pull * 8, b.y - 6], pull, leanAdd: 3 * n }, head: { yaw: keys(q, [[a, -58], [hit + 0.12, -58], [hit + 0.4, -30], [br, -32], [br + 0.28, 38]]), pitch: keys(q, [[hit, 6], [hit + 0.4, -6]]), look: [keys(q, [[a, -0.9], [hit + 0.04, -0.6], [hit + 0.16, 0.9]]), -0.45 * mv(q, hit + 0.04, 0.12)], expr: { from: "brave", to: "wide", u: mv(q, hit + 0.02, 0.15) * 1 }, talk: x.talk("L02", q) } },
+      gma: { pose: "clamp", dx: -34 + 16 * (1 - u), dy: -14, k: 330, st: { armR: { to: [b.x + 52 + 190 * (1 - u) ** 2, b.y - 30 + 90 * (1 - u) ** 2], pose: "hold", aim: 178, side: -1, elbow: [560, 1372] }, armL: null, lean: -3 - 3 * u }, head: { yaw: keys(q, [[a, -52], [hit + 0.3, -42]]), pitch: 10, roll: idle(q, 0.8, 1), look: [-0.7, 0.45], expr: "command", talk: x.talk("L01", q) } },
+      nico: q > cr - 0.2 ? { pose: "crawlSide", x: nx, y: 1432, k: 112, st: { flip: true, phase: (q - cr) * 0.87 }, head: { expr: "happy", look: [-1, 0.6], talk: 0.3 } } : null,
       feather: q > cr - 0.7 ? { x: nx - 185 - 30 * Math.sin(q * 5), y: 1650, w: 130, rot: 190 + 12 * Math.sin(q * 5) } : null }; };
     return bolt(F, t);
   },
@@ -253,8 +253,8 @@ const SHOTS = {
     const a = x.t0, hr = x.cues.learned[0] + 0.4, F = (q) => { const s = q - a, die = mv(q, hr + 0.04, 0.32), ge = mv(q, hr - 0.06, 0.12), lg = 1 - die; return {
       cam: { z: 1 + 0.045 * eio(s / 2.8), at: [540, 900], d: [0, kick(q, a + 0.2, 6)] }, set: { bar: keys(s, [[0, 0.25], [0.2, 1, "in"], [0.28, 0.94], [0.35, 1]]), fire: 0.85 - 0.3 * die },
       luz: { pose: "door", st: { laugh: lg * mv(s, 0.1, 0.35), breath: 2 * lg + 0.3 }, head: { yaw: keys(q, [[a, 25], [hr + 0.08, 20], [hr + 0.36, 4]]), expr: { from: "laugh", to: "cold", u: die }, talk: Math.max(x.talk("L16", q), lg * 0.3 * Math.max(0, Math.sin(q * 17)) * mv(q, x.LINE.L16.voEnd, 0.1)), look: [0.4 - 1.1 * mv(q, hr + 0.04, 0.1), 0], blink: 0 } },
-      gma: { pose: "carry", st: { lean: idle(q, 1.4, 1, 0.3) * lg }, head: { yaw: -20, pitch: 8 - 8 * ge, roll: -7 + 5 * ge, expr: { from: "thankful", to: "alarm", u: ge }, blink: 0, look: [-0.8 * ge, 0] } },
-      nico: { pose: "arm", st: { armR: [822 + 6 * Math.sin(q * 5), 948 + 10 * Math.sin(q * 4.1)], grab: 0.5 + 0.5 * Math.sin(q * 5) }, head: { expr: { from: "happy", to: "curious", u: mv(q, hr + 0.12, 0.25) }, look: [0.5 * lg, -0.6 * lg], talk: 0.35 * lg * (0.5 + 0.5 * Math.sin(q * 9)) } } }; };
+      gma: { pose: "carry", st: { cord: false, lean: idle(q, 1.4, 1, 0.3) * lg }, head: { yaw: -20, pitch: 8 - 8 * ge, roll: -7 + 5 * ge, expr: { from: "thankful", to: "alarm", u: ge }, blink: 0, look: [-0.8 * ge, 0] } },
+      nico: { pose: "arm", st: { armR: [862 + 6 * Math.sin(q * 5), 1085 + 8 * Math.sin(q * 4.1)], grab: 0.5 + 0.5 * Math.sin(q * 5) }, head: { expr: { from: "happy", to: "curious", u: mv(q, hr + 0.12, 0.25) }, look: [0.5 * lg, -0.6 * lg], talk: 0.35 * lg * (0.5 + 0.5 * Math.sin(q * 9)) } } }; };
     return home(F, t);
   },
   "21a"(t, x) {

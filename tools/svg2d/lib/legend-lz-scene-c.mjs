@@ -90,7 +90,7 @@ export function neigh({ t, face = {}, st = {}, chest = 0, latch = 0, crack = 0, 
 const S = {};
 S["13"] = (s, x) => {
   const u = (q) => K(q, [[0, 0], [0.42, 1.06], [0.56, 1], [2.95, 1], [3.3, 0.45]]);
-  return leftw({ t: s, z: lerp(1, 1.05, x.u), tips: clamp((s - 1.0) / 2.5), face: { pitch: 10, look: [-0.7, 0.9], smile: 0.95 * ease((s - 1.3) / 1.7) },
+  return leftw({ t: s, z: lerp(1, 1.05, x.u), tips: 0.66 * clamp((s - 1.0) / 2.0), face: { pitch: 10, look: [-0.7, 0.9], smile: 0.95 * ease((s - 1.3) / 1.7) },
     luz: { st: (q) => ({ ...V.LEFTW.heads.luz, u: u(q), rim: RIM.moonL, breath: 0.3 }), head: (q) => ({ expr: q > 2.6 ? { from: "listen", to: "dread", u: ease((q - 2.6) / 0.3) } : { from: "wide", to: "listen", u: ease((q - 0.3) / 0.25) }, look: [K(q, [[0.3, 0.9], [0.5, 0.2], [1.3, 0.2], [1.45, -0.5], [2.3, -0.5], [2.45, 0.6]]), K(q, [[0.4, 0], [0.6, -0.25], [2.3, -0.2], [2.45, 0.2]])] }) } });
 };
 S["14a"] = (s, x) => rightw({ t: s, z: lerp(1, 1.04, x.u), bump: { breath: 0 }, dx: hit(s, 0.27, 6),
@@ -98,8 +98,8 @@ S["14a"] = (s, x) => rightw({ t: s, z: lerp(1, 1.04, x.u), bump: { breath: 0 }, 
     head: (q) => ({ expr: q >= 0.95 ? { from: "listen", to: "dread", u: ease((q - 0.95) / 0.25) } : { from: "wide", to: "listen", u: ease((q - 0.25) / 0.2) }, look: [K(q, [[0.3, -0.8], [0.5, -0.3], [0.95, -0.3], [1.1, 0.35]]), K(q, [[0.3, 0], [0.95, -0.1], [1.1, -0.35]])] }) } });
 S["14b"] = (s, x) => {
   const G = x.cues.gasp - x.t0, rs = (q) => K(q, [[G, 0], [G + 0.17, 1], [G + 0.45, 0.1], [G + 0.75, 0.8], [G + 1.05, 0.15]]), r = rs(s);
-  return feath({ t: s, rise: 1.9 * r, z: lerp(1, 1.05, ease(x.u)),
-    luz: { pose: "lean", st: (q) => ({ x: 1030 + 14 * rs(q), y: 900 - 10 * rs(q), k: 780, flip: true, u: 1, breath: q > G + 0.35 ? 1 : 0, rim: RIM.moonR }),
+  return feath({ t: s, rise: 3.2 * r, z: lerp(1, 1.05, ease(x.u)),
+    luz: { pose: "lean", st: (q) => ({ x: 1030 + 5 * rs(q), y: 900, k: 780, flip: true, u: 1, breath: q > G + 0.35 ? 1 : 0, rim: RIM.moonR }),
       head: (q) => ({ roll: -15, yaw: -22, expr: { from: "dread", to: "hope", u: ease((q - G - 0.12) / 0.3) }, look: [K(q, [[0.1, -0.2], [0.5, -0.75], [G + 0.1, -0.75], [G + 0.2, -0.95]]), K(q, [[0.1, -0.2], [0.5, 0.15], [G + 0.1, 0.15], [G + 0.2, 0.3]])], tear: K(q, [[G + 0.2, 0], [G + 0.95, 0.65]]), blink: 0 }) } });
 };
 S["15a"] = (s, x) => {
@@ -156,10 +156,10 @@ S["21b"] = (s, x) => {
   const w = x.cues.windowLit - x.t0, L = LN.lane("ACROSS", s, {}).at("lit");
   return across({ t: s, lit: K(s, [[w, 0], [w + 0.12, 0.75], [w + 0.2, 0.6], [w + 0.35, 1]]), chest: x.chest, z: lerp(1, 1.05, x.u), shadow: PR.neighbourShadow({ x0: L.x0, x1: L.x1, y0: L.y0, y1: L.y1, u: 0, latch: [L.x1, L.y0], rock: 3 * Math.sin(s * 3), t: s }).svg });
 };
-S["22b"] = (s, x) => neigh({ t: s, chest: x.chest, push: 0.35 * x.u, hand: ease((s - 0.9) / 1.9) * 0.85, rock: 2.5 * Math.sin(s * 2.6), face: { yaw: 210, tip: 4, smile: 0.6, cry: 0.5 * x.herCry, bristle: 0.35 * x.chest } });
+S["22b"] = (s, x) => neigh({ t: s, chest: x.chest, push: 0.35 * x.u, hand: ease((s - 0.9) / 1.9) * 0.85, rock: 2.5 * Math.sin(s * 2.6), face: { yaw: 210, tip: 4, smile: 0.6, cry: 0.5 * x.herCry, bristle: 0.55 + 0.35 * x.chest } });
 S["23"] = (s, x) => {
   const a = x.cues.turnHead - x.t0, lb = x.cues.lastBreath - x.t0, la = x.cues.latch - x.t0, u = ease((s - a) / 1.0), br = s < lb ? 0 : x.chest;
-  return neigh({ t: s, chest: x.chest, push: lerp(0.35, 1, ease((s - 0.1) / (la - 0.3))), hand: lerp(0.85, 1, ease((s - la + 0.5) / 0.5)), rock: 0, latch: ease((s - la) / 0.16), crack: ease((s - la - 0.2) / 0.4),
-    face: { yaw: lerp(210, 10, u), tip: 4, smile: ease((s - a - 0.2) / 0.5), bristle: 0.4 * u + 0.6 * br, breath: 0.3 * br } });
+  return neigh({ t: s, chest: x.chest, push: lerp(0.35, 1, ease((s - 0.1) / (la - 0.3))), hand: lerp(0.85, 1, ease((s - la + 0.5) / 0.5)), rock: 0, latch: ease((s - la) / 0.16), crack: ease((s - la - 0.05) / 0.3),
+    face: { yaw: lerp(210, 10, u), tip: 4, smile: ease((s - a - 0.2) / 0.5), bristle: 0.55 + 0.35 * x.chest, breath: 0.3 * br } });
 };
 export const draw = (shot, t, x) => S[shot](t - x.t0, x);

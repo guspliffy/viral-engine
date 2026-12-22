@@ -255,7 +255,7 @@ POSE.pullUp = (c) => {
 const elR = (Q, cr) => { const o = Q.hR[0] > Q.sR[0] ? 1 : -1, m = [(Q.sR[0] + Q.hR[0]) / 2, (Q.sR[1] + Q.hR[1]) / 2]; return [m[0] + .12 * o * clamp(Math.abs(Q.hR[0] - Q.sR[0]) * 5), m[1] + .1]; };
 POSE.held = (c) => {   // I6: in arms or on a lap, three-quarter to screen right; her forearm goes over his waist (at.seat, at.back)
   const { F, k, st, t } = c, j = .02 * wob(t, .4, .5), A = c.arm("armR", { s: [.2, .72], h: [.72 + j, .76], e: [.44, .92], side: -1, ang: -12, name: "R", l: .8, sx: .85, seam: 2 });
-  const body = shirt(F, k, [[-.16, .38], [-.34, .6], [-.44, .95], [-.6, 1.3], [-.68, 1.58], [-.56, 1.82], [-.28, 1.94], [.06, 1.96], [.3, 1.86], [.44, 1.56], [.5, 1.2], [.5, .84], [.4, .56], [.26, .4]], { folds: [[[-.1, .86], [-.2, 1.04], [-.36, 1.16], .035], [[.3, 1.2], [.12, 1.4], [-.14, 1.46], .035]], rim: st.rim });
+  const body = shirt(F, k, [[-.16, .38], [-.34, .6], [-.44, .95], [-.6, 1.3], [-.68, 1.58], [-.56, 1.82], [-.28, 1.94], [.06, 1.96], [.3, 1.86], [.44, 1.56], [.5, 1.2], [.5, .84], [.4, .56], [.26, .4]], { folds: [[[.34, 1.3], [.16, 1.54], [-.1, 1.62], .035]], rim: st.rim });
   const sk = st.sockOn ?? (st.sockR === false ? 0 : 1), sw = .03 * wob(t, 1, .6);
   return { back: "", front: legN(F, k, { a: [.12, 1.72], b: [.12, 1.84], c: [.04 + sw, 2.12], t: [-.06 + sw, 2.42], w: .86, sock: st.sockL, name: "legL" }) + legN(F, k, { a: [-.36, 1.68], b: [-.36, 1.8], c: [-.42 - sw, 2.04], t: [-.42 - sw, 2.36], w: .86, sock: sk, spread: .3 + .5 * (st.toes ?? 0), name: "legR" }) + body + A.arm, hands: A.hand, L: A, R: A, more: { footR: F([-.42 - sw, 2.2]), seat: F([-.1, 1.84]), waist: F([-.06, 1.3]) } };
 };

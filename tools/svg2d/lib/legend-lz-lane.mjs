@@ -60,7 +60,7 @@ const VIEW = {
     back += pot(66, 1784, 212, 262, { w: 7.5 }) + nopal(66, 1536, 150, { w: 6.5, n: 7, sway: sw(t, 1) * 0.5 });
     const jx = (y) => { const u = (y - S.joint[0][1]) / (S.joint[1][1] - S.joint[0][1]); return lerp(S.joint[0][0], S.joint[1][0], u); }, c = ease(o.crack);
     // the finger of light: over whatever stands in front of the joint (her cheek)
-    const beam = c > 0.01 ? `<g style="mix-blend-mode:screen">${F(path(crn([[jx(300) - 7 * c, 300], [jx(300) + 14 * c, 296], [jx(760) + 58 * c, 770], [jx(760) + 6 * c, 790]])), M.lit, 0.62 * c) + F(path(crn([[jx(300) + 1, 300], [jx(300) + 9 * c, 298], [jx(760) + 38 * c, 760], [jx(760) + 16 * c, 772]])), M.litL, 0.6 * c)}</g>` : "";
+    const beam = c > 0.01 ? `<g style="mix-blend-mode:screen">${F(path(crn([[jx(300) - 7 * c, 300], [jx(300) + 14 * c, 296], [jx(760) + 58 * c, 770], [jx(760) + 6 * c, 790]])), M.lit, 0.28 * c) + F(path(crn([[jx(300) + 1, 300], [jx(300) + 9 * c, 298], [jx(760) + 38 * c, 760], [jx(760) + 16 * c, 772]])), M.litL, 0.16 * c)}</g>` : "";
     return { back, mid: "", front: agave(60, 1990, 230, { n: 7, t, wind: o.w, seed: 3, w: 7 }) + agave(1010, 2000, 280, { n: 8, t, wind: o.w, seed: 8, w: 7 }), light: beam + moths(t, [[250, 640, 15], [330, 1010, 12]].slice(0, lit > 0.5 ? 2 : 0), { col: M.litL }), at: { window: w, lit: S.panel, latch: S.latch, latchTip: S.latchTip, joint: { x: jx(552), y: 552 }, wall: { x: 700, y: 900 } } };
   },
   ACROSS(V, t, o) {

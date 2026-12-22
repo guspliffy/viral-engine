@@ -216,7 +216,7 @@ function front(c, L, R, o = {}) {
 }
 const REST = { L: { hh: [-.62, 2.42], pose: "relax" }, R: { hh: [.62, 2.42], pose: "relax" } };
 POSES.door = (c) => front(c, { hh: [-.5, 2.35], pose: "relax" }, { hh: [.36, 1.32], pose: "cup", aim: 200 });   // the candle's dish stands on at.handR
-POSES.clamp = (c) => front(c, { hh: [-1.2, 1.2], el: [-.74, 1.74], pose: "hold", aim: 178, side: -1 }, { hh: [.5, 2.2], pose: "relax" });
+POSES.clamp = (c) => { const r = front(c, { hh: [-1.2, 1.2], el: [-.74, 1.74], pose: "hold", aim: 178, side: -1 }, { hh: [.5, 2.2], pose: "relax" }); return { ...r, more: { armR: r.Z?.arm ?? "" } }; };
 POSES.ear = (c) => front(c, { hh: [-.74, .3], el: [-.88, 1.3], pose: "open", aim: -92, side: -1 }, { hh: [-.4, 1.62], el: [.5, 1.86], pose: "spreadBack" });
 POSES.pull = (c) => {   // u 0..1: the cord comes off the waist in one long pull
   const { F, k, st } = c, u = clamp(st.u ?? 0), v = ease(u), hR = L2([.1, 2.12], [.92, 1.18], v), hL = L2([-.42, 2.05], [-.4, 1.62], v), P = [[-.2, 2.9 - v * .5], [-.34, 2.3 - .1 * v], hL, [lerp(hL[0], hR[0], .5), Math.max(hL[1], hR[1]) + .34 * (1 - v * .75)], hR, [hR[0] + .06, hR[1] + .3], [hR[0] + .02, hR[1] + .3 + .5 * v]].map(F);
