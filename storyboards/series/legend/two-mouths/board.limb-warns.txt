@@ -1,0 +1,44 @@
+# SO (outdoors: 9, 19-21, 25-35), 22 Dec 2026, looked at in 12 fps strips (s-out-motion.jpg)
+intended S09 *_POP man.* he falls from the roof: the whole body travels
+intended S19 *_POP man.* first frame of the run
+intended S19 FOOT_UP man.* first frame of the run, foot swings forward
+intended S27 *_POP man.L hand springs off the box and up to the branch
+intended S30 *_POP man.* the dive: the whole body turns over the hip in 0.5 s
+intended S31 ARM_RATIO man.* lying, forearms folded under the chin, foreshortened
+intended S33 *_POP man.* one beat a door: bunch, coin, pouch
+intended S33 HAND_SNAP man.R the cupped hand empties into the pouch
+intended S33 WRIST_BEND man.R the hand turns into the pouch
+intended S34 *_POP man.L the hand comes down from the nail
+intended S25 WRIST_BEND man.* hands lie on the box and over the rim
+intended S26 WRIST_BEND man.* hands lie on the box and over the rim
+intended S19 HAND_SIZE * mitten fist, the design (simple hands)
+intended S21 HAND_SIZE * mitten fist, the design (simple hands)
+intended S27 HAND_SIZE * mitten fist, the design (simple hands)
+intended S28 HAND_SIZE * mitten fist, the design (simple hands)
+intended S30 HAND_SIZE * mitten fist, the design (simple hands)
+intended S33 HAND_SIZE * mitten fist, the design (simple hands)
+intended S25 ARM_RATIO wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S25 ARM_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S25 HAND_SIZE wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S25 LEG_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S25 LEG_POP wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S26 ARM_RATIO wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S26 ARM_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S26 HAND_SIZE wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S26 LEG_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S26 LEG_POP wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S28 ARM_RATIO wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S28 ARM_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S28 HAND_SIZE wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S28 LEG_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S28 LEG_POP wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S30 ARM_RATIO wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S30 ARM_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S30 HAND_SIZE wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S30 LEG_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S30 LEG_POP wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S32 ARM_RATIO wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S32 ARM_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S32 HAND_SIZE wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S32 LEG_SHORT wife.* wide sleeves and long kimono hide the limb, typed off the key
+intended S32 LEG_POP wife.* wide sleeves and long kimono hide the limb, typed off the key
