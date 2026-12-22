@@ -62,7 +62,7 @@ export const shots = [
       const S = K.set(v, t, { out: { wind: -0.3, faces: hb }, door: { open, chain: "on", bolt: 0, jam: 1 }, heads: hb }), H88 = BD.door(v, t, { open: 8.8, chain: "on", jam: 1 }).at.leafHands;
       const A = K.put(v, "june", [31, 126], 180, 0), bAt = K.put(v, "boy", [-44, 132], 0, -8, -10), gAt = K.put(v, "girl", [-24, 88], 0, -8, -14);
       const back = smooth((t - 3.05) / 0.25), sg = A.yaw >= 0 ? 1 : -1;
-      const jn = june(v, t, tm, A, { pant: 0.4, reach: 0.2, expr: { state: "fear", look: 0.3 }, mod: (p) => { p.head = { ...(p.head ?? {}), yaw: (p.head?.yaw ?? 0) + 4 * back * sg }; } }, "pushDoor", H88, S.D.at.leafHands);
+      const jn = june(v, t, tm, A, { pant: 0.4, reach: 0.38, expr: { state: "fear", look: 0.3 }, mod: (p) => { p.head = { ...(p.head ?? {}), yaw: (p.head?.yaw ?? 0) + 4 * back * sg }; } }, "pushDoor", H88, S.D.at.leafHands);
       const t0 = x.word("L02", 5), tk = (who) => (grip) => BE.tiltPair(t, { who, grip, t0, deg: 14, dir: -1 });
       const grip = BE.pairGrip(bAt, gAt), b = BE.tiltPair(t, { who: "boy", grip, t0, deg: 14, dir: -1 }), g = BE.tiltPair(t, { who: "girl", grip, t0, deg: 14, dir: -1 });
       const pair = pairZ(b.st, { ...bAt, yaw: b.yaw }, g.st, { ...gAt, yaw: g.yaw });
