@@ -90,7 +90,7 @@ function S20(t, x) { const s = x.s, sh = x.word("L21", "Shut") - x.t0 + 0.08, z 
   const L = tk(s, [[0.93, 1], [1.03, 0], [sh, 0], [sh + 0.09, 1]]), inU = seg(s, 0.5, 0.72), hand = tk(s, [[0, [760, 1330]], [0.1, [760, 1330]], [0.42, [0, 0]], [0.74, [0, 0]], [1.02, [820, 520]]]);
   return EMIL({ t, z, at: [500, 1000], head: { yaw: tk(s, [[0, 4], [0.45, -3], [1.45, -3], [1.62, 15]]), roll: tk(s, [[0, -4], [0.45, -7], [1.0, -7], [1.2, -3], [1.5, 2], [1.7, 5], [sh, 5], [sh + 0.1, 1]]), pitch: tk(s, [[1.0, 0], [1.12, -10], [1.28, -10], [1.4, 9], [1.52, 9], [1.66, -3]]), expr: ex(s, [[0, "quiet"], [0.93, "amazed", 0.1], [1.52, "beam", 0.2], [sh, { name: "amazed", open: 0 }, 0.1]]), lids: { L, R: 1 }, flat: { L: 1 - inU, R: 1 }, tremble: 0.9 * seg(s, 0.7, 0.8) * (1 - seg(s, 0.93, 0.97)),
       look: tk(s, [[1.05, [0.1, -0.9]], [1.25, [0.1, -0.9]], [1.33, [-0.2, 1]], [1.46, [-0.2, 1]], [1.55, [0.75, -0.15]]]), talk: x.talk("L20", t) + (s > sh + 0.05 ? 0.3 : 0) },
-    over: (at) => (s > 1.02 ? "" : herHand({ pose: "press", ang: 199, k: 560, t, at: [at.lashL[0] + 6 + hand[0], at.lashL[1] - 14 + hand[1]], elbow: [1090 + hand[0], 1440 + hand[1]], from: [1500, 1700], held: (h) => (inU < 1 ? SK.marble({ x: h.grip[0] - 4, y: h.grip[1], r: 66 * (1 - 0.75 * inU), col: "brown", fleck: true, glow: 1, look: [0.2 * wave(t, 1), 0.2], t, seed: 3 }) : "") })) }); }
+    over: (at) => (s > 1.02 ? "" : herHand({ pose: "press", ang: 199, k: 560, t, at: [at.lashL[0] + 34 + hand[0], at.lashL[1] - 14 + hand[1]], elbow: [1090 + hand[0], 1440 + hand[1]], from: [1500, 1700], held: (h) => (inU < 1 ? SK.marble({ x: h.grip[0] - 34, y: h.grip[1] - 8, r: 70 * (1 - 0.75 * inU), col: "brown", fleck: true, glow: 1, look: [0.2 * wave(t, 1), 0.2], t, seed: 3 }) : "") })) }); }
 
 function S21(t, x) { const s = x.s;
   if (x.framing === "A") { const c = clamp((s - 0.42) / 0.16), up = seg(s, 0.72, 1.12); return SACK({ t, light: 0.8, look: [380, 800], hero: { gone: { L: 1, R: 0.95 * seg(s, 0.3, 0.95) }, blue: c > 0.05 ? undefined : "L" }, hand: { on: "L", u: 0.35 + 0.65 * go(s, 0.0, 0.36, 0.04), grab: c, ...(up > 0 ? { y: 1080 - 620 * up } : {}) } }); }
@@ -105,10 +105,13 @@ function S23(t, x) { const s = x.s, R = SR.room("PALM", { t, quilt: { breath: 0.
   const mb = inn < 1 ? SK.marble({ x: g[0], y: g[1], r: 84 * lerp(0.75, 1, op) * (1 - 0.75 * inn) * lerp(1, 0.86, go2), col: "blue", glow: 0.9, look: [-0.15, 0], wide: 0.95, t, seed: 9 }) : "";
   return shell(1 + 0.04 * ease(s / x.d), [560, 950], 0, 0, R.back + R.mid + e.svg + R.front + (go2 > 0.4 ? mb + H : H + mb) + R.light); }
 
+// going off with the sack: longer legs than the pose's own, so both shoes show under the big bag and take one step
+const AWAYPOSE = { ...POSES.carry, legs: [{ J: [[1.15, 2.2], [1.62, 2.95], [1.5, 3.66]], dir: -1, step: 0 }, { J: [[0.75, 2.2], [0.62, 2.9], [0.28, 3.56]], dir: -1, step: 1 }] };
+POSES.smAway = AWAYPOSE;
 // ============================== he goes off, the eye looks back (24) ==============================
 function S24(t, x) { const s = x.s, R = SR.room("AWAY", { t }), st = seg(s, 1.12, 1.45), sw = 1 - go(s, 0, 0.42, 0.1), hu = clamp((s - 0.55) / 0.4), sx = 610 - 40 * st, sy = 1010 - 50 * st + 160 * sw, k = 780 * lerp(1, 0.93, st), sway = -26 * sw + 3 * Math.sin((s - 0.42) * 7) * Math.exp(-(s - 0.42) * 2) * (s > 0.42 ? 1 : 0) + 2.2 * Math.sin((s - 1.12) * 8) * (s > 1.12 ? Math.exp(-(s - 1.12) * 2.4) : 0);
   const S = SK.sack({ x: sx, y: sy, k, swing: sway, glows: 2, look: [540, 1500], rim: "right", t, hole: { eye: "brown", u: hu, at: [0.0, 0.0], r: 0.17, look: tk(s, [[0.9, [-0.8, 0.2]], [1.0, [-0.8, 0.2]], [1.1, [0, 0]]]), blink: s > 1.62 && s < 1.86 ? Math.sin((s - 1.62) / 0.24 * Math.PI) : 0 } });
-  const nk = S.at.neck, b = sandBody("carry", { x: 330 - 90 * st, y: 570 - 40 * st, k: 300 * lerp(1, 0.94, st), t, rim: "right", sack: () => S.svg, sway: 0.7 * Math.sin(clamp((s - 1.1) / 0.6) * Math.PI) + 0.8 * sw, hands: { R: { pose: "fist", at: [nk[0], nk[1] + 6], ang: 60 } } });
+  const nk = S.at.neck, b = sandBody("smAway", { step: seg(s, 1.08, 1.5), x: 330 - 90 * st, y: 570 - 40 * st, k: 300 * lerp(1, 0.94, st), t, rim: "right", sack: () => S.svg, sway: 0.7 * Math.sin(clamp((s - 1.1) / 0.6) * Math.PI) + 0.8 * sw, hands: { R: { pose: "fist", at: [nk[0], nk[1] + 6], ang: 60 }, L: { pose: "spread", at: [-190, 1010] } } });
   return shell(1 + 0.05 * ease(s / x.d), [600, 1000], 0, 0, R.back + R.mid + b.back + b.mid + b.front + R.front + R.light); }
 
 // ============================== one tall picture (25) ==============================
