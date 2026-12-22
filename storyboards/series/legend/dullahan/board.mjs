@@ -74,7 +74,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 250 };   // { shot: y } where a face sits in the default band
+const CAPY = { 1: 250, 6: 230 };   // { shot: y } where a face sits in the default band
 const KEY = /\b(kate|dullahan|die|silent|house|face|three|rain|answer|two|one|night|lied|all|fire|call|heart|slow|another|here)(s|ed)?\b/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
