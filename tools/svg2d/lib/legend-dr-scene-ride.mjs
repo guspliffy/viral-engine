@@ -89,21 +89,28 @@ function side(t, x) {
 
 // ---------------------------------------------------------------- 25: LAST   the same picture, the roles swapped
 function last(t, x) {
-  const a = V.LAST.at, hit = [].concat(x.cues.bellEnd ?? [88.9, 90]);
-  const kk = a.g.k, drag = 0.35 * settle(t, hit[0], 0.33, 0.16) + 0.3 * DP.ease((t - hit[1] + 0.1) / 0.2), tense = K(t, [[hit[0], 0], [hit[0] + 0.2, 1], [hit[0] + 0.9, 0.75]]);
-  const pull = clamp(drag * 2.6), Y = yard("LAST", t - x.t0, { pull, swing: t < hit[0] - 0.35 ? 0.12 * Math.sin((t - x.t0) * 4) : Math.sin((t - hit[0]) * TAU / 1.1 + Math.PI / 2) });
-  const g0 = a.g, cry = clamp(Math.max(K(t, [[86.3, 0.55], [86.42, 1], [87.0, 1], [87.3, 0.35], [88.85, 0.3], [89.0, 1], [89.6, 0.7]]), 0)), reach = 0.02 * kk * Math.sin(t * 5.2);
-  const tip0 = [a.handG.x + 0.11 * kk + reach, a.handG.y - 0.05 * kk + 0.03 * kk * Math.sin(t * 3.1)], tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), tip = [lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230, 0.45), lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230, 0.45)];   // the hand stays behind: her arm is pulled straight
-  // her arm: stretched to the church, fingers open and close once; the strokes tear it back with her
-  const H = hug("coat", { body: deaconBody, t, drag, len: 0.82, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 6 + 3 * K(t, [[87.2, 0], [87.7, 1]]) + 3 * tense,
-    armL: { tip, pose: "reach", to: "open", u: 0.5 + 0.5 * Math.sin(t * 4.4), ang: -34, l: [0.68, 0.64] } });
-  const lag = drag > 0 ? (s) => ({ x: a.g.x - 260 * settle(s, hit[0], 0.33) * 0.35, y: a.g.y, roll: -11 * settle(s, hit[0], 0.33), yaw: 88 }) : undefined;
-  const g = her({ at: { headAt: H.headG } }, { yaw: 88, t, wind: -0.9, look: [1, 0.1 + 0.1 * Math.sin(t * 2)], past: lag, talk: cry * 0.5, expr: exprKeys(t, [[0, "cry"], [87.25, { name: "fear", tear: 1, wet: 1 }, 0.3], [hit[0], "cry", 0.12]]), blink: blinkAt(t, 21) * (t > 87.3 ? 1 : 0) });
-  const d = deaconHead({ ...H.headD, state: "buried", expr: "bliss", hat: 0, wind: 0.25 + 0.4 * pull, talk: x.talk("L27", t), t, seed: 5, look: [0.4, 0.2] });
+  const a = V.LAST.at, hit = [].concat(x.cues.bellEnd ?? [88.9, 90]), h0 = hit[0], h1 = hit[1] ?? 90;
+  // THE PULL: the stroke tears both back and down in 0.25 s, then the grave has them: they slide on, faster and faster, until the black. tr = the way of the whole bundle over the ground, drag = how far it tips back
+  const jerk = (s) => settle(s, h0, 0.25, 0.14), slide = (s) => clamp((s - h0 - 0.28) / (h1 - h0 - 0.28)) ** 1.12, tr = (s) => [-42 * jerk(s) - 34 * slide(s), 104 * jerk(s) + 216 * slide(s)];
+  const kk = a.g.k, [tx, ty] = tr(t), drag = 0.29 * jerk(t) + 0.14 * slide(t), tense = K(t, [[h0, 0], [h0 + 0.2, 1], [h0 + 0.9, 0.85]]), follow = DP.ease((t - h0 - 0.1) / (h1 - h0 - 0.1));
+  const pull = clamp(drag * 2.6), Y = yard("LAST", t - x.t0, { pull, swing: t < h0 - 0.35 ? 0.12 * Math.sin((t - x.t0) * 4) : Math.sin((t - h0) * TAU / 1.1 + Math.PI / 2) });
+  const cry = clamp(Math.max(K(t, [[86.3, 0.55], [86.42, 1], [87.0, 1], [87.3, 0.35], [88.85, 0.3], [89.0, 1], [89.6, 0.7]]), 0));
+  // her hand strains toward the church: three long pulls, a tremble in each; the stroke tears her away and the hand stays behind as long as it can
+  const strain = [86.55, 87.45, 88.25].reduce((m, q) => Math.max(m, clamp((t - q) / 0.22) * clamp((q + 0.72 - t) / 0.3)), 0), sE = DP.ease(strain), tip0 = [a.handG.x + (0.04 + 0.13 * sE) * kk + 2.4 * sE * Math.sin(t * 37), a.handG.y + 0.12 * kk + 0.03 * kk * Math.sin(t * 3.1) + 2 * sE * Math.cos(t * 41)];
+  const tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), stay = 0.4 + 0.45 * slide(t), wx = lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230 + tx, stay), wy = lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230 + ty, stay), tip = [wx - tx, wy - ty];
+  const H = hug("coat", { body: deaconBody, t, drag, len: 0.82, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 3 + 4 * K(t, [[87.2, 0], [87.75, 1]]) + 3 * tense,
+    armL: { tip, pose: "reach", to: "open", u: clamp(0.25 + 0.75 * sE + tense), ang: -30, l: [0.68, 0.64] } });
+  const lag = drag > 0 ? (s) => { const q = tr(s); return { x: a.g.x - 91 * jerk(s) + q[0] - tx, y: a.g.y + q[1] - ty, roll: -11 * jerk(s), yaw: 88 }; } : undefined;
+  const g = her({ at: { headAt: H.headG } }, { yaw: 88, t, wind: -0.9, look: [1, 0.1 + 0.1 * Math.sin(t * 2)], past: lag, talk: cry * 0.5, expr: exprKeys(t, [[0, "cry"], [87.25, { name: "fear", tear: 1, wet: 1 }, 0.3], [h0, "cry", 0.12]]), blink: blinkAt(t, 21) * (t > 87.3 ? 1 : 0) });
+  // his cheek sinks onto her back while he speaks, and rubs there a little; eye, teeth and smile stay free of her collar
+  const lean = settle(t, 87.25, 0.5, 0.06), rub = Math.sin((t - 87.35) * 5.2) * clamp((t - 87.6) * 3) * clamp((88.8 - t) * 4), D_ = { ...H.headD, x: H.headD.x - 54 + 42 * lean + 3 * rub, y: H.headD.y - 46 + 18 * lean + 3 * rub };
+  const d = deaconHead({ ...D_, state: "buried", expr: { name: "bliss", op: 0.86, low: 0.5 }, hat: 0, wind: 0.25 + 0.4 * pull, talk: x.talk("L27", t), t, seed: 5, look: [0.4, 0.2] });
   const s = sisterBody("ropeHang", { ...a.s, x: a.s.x - 0.8 * a.s.k, t, swing: Math.sin(t * 2.9), pull: 0.5 + 0.5 * Math.sin(t * 5.7), flip: false }), sh = sisterHead({ ...s.at.headAt, expr: "shout", t, seed: 5 });
-  const m = g.at.mouth, p = sh.back + s.back + s.front + sh.front + s.hands + stack(H, { g, d }) + PR.breath(m[0] + 10, m[1], 95, t, 1);
-  const [z, o] = CAM1((t - x.t0) / (x.t1 - x.t0)), sk = 7 * Math.exp(-Math.max(0, t - hit[0]) * 7) * (t > hit[0] ? 1 : 0);
-  return cam(z, o, layers(Y, p), sk * Math.sin(t * 90), sk * Math.cos(t * 77));
+  // the near bank: everything below the lip of the grave goes behind it
+  const bank = `<path d="${DH.path([[-90, 1862], [160, 1856], [420, 1858], [640, 1862], [760, 1884], [900, 1926], [1010, 1990], [1010, 2090, 1], [-90, 2090, 1]])}" fill="${mix(M.snowS, M.snowD, 0.35)}"/>`;
+  const m = g.at.mouth, p = sh.back + s.back + s.front + sh.front + s.hands + `<g transform="translate(${f1(tx)},${f1(ty)})">` + PR.breath(m[0] + 10, m[1], 95, t, 1) + stack(H, { g, d }) + "</g>" + bank;
+  const [z, o] = CAM1((t - x.t0) / (x.t1 - x.t0)), sk = 9 * Math.exp(-Math.max(0, t - h0) * 7) * (t > h0 ? 1 : 0);
+  return cam(z, o, layers(Y, p), sk * Math.sin(t * 90) + 66 * follow, sk * Math.cos(t * 77) - 104 * follow);
 }
 
 // her two arms round his chest, seen from the front: they come out between his ribs and his sleeves. h = the middle of the hands
