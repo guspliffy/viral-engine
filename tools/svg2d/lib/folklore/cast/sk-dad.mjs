@@ -1,0 +1,5 @@
+// stub while P2 works (full contract in the brief): dadHead dadEye dadBody
+import * as SK from "../../legend-sk-look.mjs";
+export function dadHead(o) { const k = o.k, M = SK.M; return { back: "", front: `<ellipse cx="${o.x}" cy="${o.y}" rx="${k * .37}" ry="${k * .5}" fill="${M.dskin}" stroke="${SK.INK}" stroke-width="5"/>`, at: { crown: [o.x, o.y - k / 2], chin: [o.x, o.y + k / 2], mouth: [o.x, o.y + k * .27], nose: [o.x, o.y + k * .1], eyeL: [o.x - k * .16, o.y], eyeR: [o.x + k * .16, o.y], ear: [o.x, o.y], neckTop: [o.x, o.y + k * .4] } }; }
+export function dadEye(o) { return `<circle cx="${o.x}" cy="${o.y}" r="${o.k * .05}" fill="${SK.E.iris}"/>`; }
+export function dadBody(pose, st) { const { x, y, k } = st, M = SK.M; return { back: "", front: `<path d="M${x - k} ${y}Q${x} ${y - k * .6} ${x + k} ${y}V${y + 2 * k}H${x - k}Z" fill="${M.jersey}" stroke="${SK.INK}" stroke-width="5"/>`, hands: "", at: { neck: [x, y], headAt: { x, y: y - k * .55, k, yaw: 0, roll: 0 }, shoulderL: [x - k * .7, y], shoulderR: [x + k * .7, y], handL: st.handL ?? [x - k, y + k], handR: st.handR ?? [x + k, y + k] } }; }
