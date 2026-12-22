@@ -151,8 +151,8 @@ function s10A(t, x) {
   const off = E3(t, p + 0.24, p + 1.6), op = E3(t, p + 0.16, p + 0.4), back = settle(t, 28.05, 28.6, 0.12);
   const j = child("josie", "bustFront", { ...kidOn("josie", "bustFront", { k: 340, u: 0 }, J2), lean: 5 * back, far: { hide: true } }, t, (v) => ({ expr: { from: "uneasy", to: "shock", u: 0.55 * E3(v, 28.0, 28.3) - 0.25 * E3(v, 29.0, 29.4) }, look: K(v, [[28.0, [-0.2, -0.8]], [28.6, [-0.35, 0.75]], [29.2, [-0.35, 0.75]], [29.5, [-0.1, -0.85]]]), droll: 3 * settle(v, 28.1, 28.6), pitch: K(v, [[28.0, -8], [28.6, 4]]), noBlink: v < 29.4 }));
   const q = child("brother", "tableBust", { ...kidOn("brother", "tableBust", { k: 299, u: 0 }, Q2), lean: -6 * back }, t, (v) => ({ expr: "shock", look: K(v, [[28.0, [0.5, -0.8]], [28.6, [0.7, 0.5]], [29.3, [0.7, 0.5]], [29.6, [0.5, -0.8]]]), droll: -4 * settle(v, 28.05, 28.55) }));
-  const P = WX.pot({ x: P0.x - 40, y: y + sh, k: P0.s, lid: 1, steam: 0.6, t, shadow: dn > 0.93, light: 1 }), g = [P.at.knob.x - 50 * E3(t, p + 0.28, p + 0.9), P.at.knob.y - 590 * off ** 1.15];
-  const A = B.armPot({ grip: g, from: [430 - 40 * off, -260 - 560 * off], bend: 1, k: 520, u: 1 - op, light: 1, patch: true }), bw = bowls(R, t, { rings: [rg, seg(t, p + 0.12, p + 1.05), seg(t, p + 0.24, p + 1.2)] }), jig = t > p ? 4 * Math.exp(-7 * (t - p)) * wav(t - p, 0.11) : 0;
+  const P = WX.pot({ x: P0.x - 40, y: y + sh, k: P0.s, lid: 1, steam: 0.6, t, shadow: dn > 0.93, light: 1 }), g = [P.at.knob.x - 95 * E3(t, p + 0.28, p + 0.9), P.at.knob.y - 590 * off ** 1.15];
+  const A = B.armPot({ grip: g, from: [430 - 85 * off, -260 - 560 * off], bend: 1, k: 520, u: 1 - op, light: 1, patch: true }), bw = bowls(R, t, { rings: [rg, seg(t, p + 0.12, p + 1.05), seg(t, p + 0.24, p + 1.2)] }), jig = t > p ? 4 * Math.exp(-7 * (t - p)) * wav(t - p, 0.11) : 0;
   return cam(R.back + veil(0.24, POOL2) + R.mid + j.svg + q.svg + R.front + c0(R, t) + bw.bro(0, -Math.abs(jig)) + P.svg + A.front + R.light, push(x), [540, 1250]);
 }
 // Dad behind them: the same drawing in 10B, 11 and 13
@@ -176,7 +176,7 @@ function s12(t, x) {
   const R = WR.room("FACE", t, { bare: true, candles: N2 }), st = dadOn("lie", { k: 860, light: 1 }, [560, 1010]);
   const d = dad("lie", st, t, (v) => ({ expr: "smile", look: K(v, [[34.1, [0.1, 0.35]], [34.3, [0, 0.95]]]), droll: -34 + 1.5 * settle(v, 34.3, 35), blink: bump(v, 35.6, 0.46), noBlink: true }), 0.6);
   const j = child("josie", "backSmall", { x: 800, y: 1880 + 4.32 * 420, k: 420 }, t, (v) => ({ droll: 4 * settle(v, 34.0, 34.4), dyaw: -30 }));
-  return cam(R.back + d.main + d.over + R.mid + j.svg + R.front + c0(R, t) + R.light, push(x, 1, 1.05), [560, 1010]);
+  return cam(R.back + d.main + d.over + R.mid + j.svg + R.front + R.light, push(x, 1, 1.05), [560, 1010]);
 }
 function s13(t, x) {
   const a = x.framing === "A", eat = x.cues.eat, ov = WP.push("TABLE2", 1.24, [690, 1129], [-60, 30]), R = WR.room("TABLE2", t, { over: ov, candles: N2T, farLights: 1 }), T = ([px, py]) => [630 + (px - 690) * 1.24, 1159 + (py - 1129) * 1.24], p = R.at("potTable");
