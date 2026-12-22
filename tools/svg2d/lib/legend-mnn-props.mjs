@@ -115,8 +115,8 @@ export function ashFall({ x = 540, y0 = 900, y1 = 1500, w = 300, a = 1, t = 0, s
 export function smoke({ x = 540, y = 1000, w = 300, h = 420, a = 1, t = 0, seed = 2, wind = 40 } = {}) {
   if (a <= 0.01) return ""; const N = 44, dk = mix(M.smoke, M.ashD, 0.4), md = mix(M.smoke, M.ashD, 0.12), hi = mix(M.smoke, "#ffffff", 0.55), B = [], hh = h * lerp(0.35, 1, a);
   for (let i = 0; i < N; i++) { const h2 = hash(seed + i * 5.9), h3 = hash(seed + i * 8.3), q = (t * 0.36 + i / N) % 1, u = ((i * 0.618034 + 0.13) % 1) * 2 - 1, sw = Math.sin(q * 6 - t * 1.6) * w * 0.12 * q;
-    const r = w * (0.105 + 0.05 * h3) * (0.75 + 0.85 * Math.sin(Math.min(1, q * 1.5) * 1.57)) * (q > 0.42 ? Math.max(0, 1 - (q - 0.42) / 0.58) ** 0.8 : 1) * lerp(0.5, 1, a); if (r < 2.5) continue;
-    B.push([x + u * w * (0.42 - 0.1 * Math.sin(q * 3.1)) * (1 - 0.55 * q * q) + sw + wind * q * q * 1.6, y - r * 0.3 - hh * (0.35 * q + 0.65 * q * q * (3 - 2 * q)), r, i, q]); }
+    const r = w * (0.06 + 0.13 * h3 * h3 + 0.03 * h2) * (0.55 + 1.1 * Math.sin(Math.min(1, q * 1.5) * 1.57)) * (q > 0.42 ? Math.max(0, 1 - (q - 0.42) / 0.58) ** 0.8 : 1) * lerp(0.5, 1, a); if (r < 2.5) continue;
+    B.push([x + u * w * (0.3 + 0.2 * Math.sin(Math.min(1, q * 1.6) * 2.2)) * (1 - 0.6 * q * q) + sw + wind * q * q * 1.6, y - r * 0.3 - hh * (0.35 * q + 0.65 * q * q * (3 - 2 * q)), r, i, q]); }
   B.sort((m, n) => n[4] - m[4]);
   const blob = (px, py, r, i, n = 9) => path(Array.from({ length: n }, (_, z) => { const g = z / n * TAU + i, rr = r * (1 + 0.035 * Math.sin(z * 2.6 + i * 1.3 + t * 1.7)); return [px + Math.cos(-g) * rr, py + Math.sin(-g) * rr * 0.95]; }));
   const under = B.map(([px, py, r, i]) => blob(px + 0.07 * r, py + 0.09 * r, r * 1.06, i, 6)).join("");

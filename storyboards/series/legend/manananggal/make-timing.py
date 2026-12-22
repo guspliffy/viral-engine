@@ -6,8 +6,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 # gap before each line; m:<name> = a marker (cue) and the seconds it takes
 SEQ=[("m:start",.35),("L01",0),("L02",.55),("L03",.55),("m:foot",.45),("L04",.1),("m:toes",1.05),("m:mother",.45),("L05",0),("m:fold",.3),("L06",.15),("L07",.4),("m:hem",.75),("L08",.1),("L09",.75),("m:falls",.55),("L10",.45),
-("m:salt",.45),("L11",.15),("L12",.65),("m:tip",.75),("m:climb",2.7),("m:pour",3.3),("m:turned",.35),("L13",0),("L14",.35),("m:lied",.45),("m:shadow",2.1),("m:sinks",1.0),("L15",0),("m:hug",.8),("L16",.75),("m:saltrun",1.25),("m:crow2",.6),("L17",.5),("m:drift",.65),
-("m:rim",.85),("L18",.1),("m:burn",1.45),("m:ash",.75),("L19",.3),("m:ting",.75),("L20",.35),("m:hand",.55),("L21",.3),("m:wait",.45),("m:fish",.55),("L22",0),("m:anklet",1.15),("L23",.05),("m:no",.35),("L24",.2),("m:eye",1.35),("m:kiss",2.5),("m:wall",2.45),
+("m:salt",.45),("L11",.15),("L12",.65),("m:tip",.75),("m:climb",2.7),("m:pour",3.3),("m:turned",.35),("L13",0),("L14",.35),("m:lie",.25),("m:lied",.45),("m:shadow",2.1),("m:sinks",1.0),("L15",0),("m:hug",.8),("L16",.75),("m:saltrun",1.25),("m:crow2",.6),("L17",.5),("m:drift",.65),
+("m:rim",.85),("L18",.1),("m:burn",1.45),("m:ash",.75),("L19",.3),("m:ting",.75),("L20",.35),("m:hand",.55),("L21",.3),("m:wait",.45),("m:fish",.55),("L22",0),("m:anklet",1.15),("L23",.05),("m:no",.35),("L24",.2),("m:eye",1.7),("m:kiss",2.5),("m:wall",2.45),
 ("L25",.45),("m:push",.7),("m:pushed",2.6),("m:run",.75),("m:crow3",1.75),("m:wing",2.4),("m:feet",1.1),("L26",0),("m:joy",1.35),("m:move",3.3),("m:end",1.0)]
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
 # word starts set by hand where the speech tool was off (last number = end)
