@@ -3,7 +3,10 @@
 // Kit x = { shot, t0, t1, u (0..1 through the shot), framing (name or null), f0, f1, view, cues, talk(id, t) (0..1, 0 after voEnd),
 //   word(id, n) (board time of word n), WL, mood }. The board does WL.resetIds(), WL.mood(...), slice draw, WL.grade/vignette/grain, captions.
 // Shot ids 1..32. A missing slice renders the mood's wall colour with the shot number. From cues.black a full black frame.
-import { readFileSync, existsSync } from "node:fs";
+import * as SA from "../../../../tools/svg2d/lib/legend-wen-scene-night1.mjs";
+import * as SB from "../../../../tools/svg2d/lib/legend-wen-scene-night3.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-wen-scene-giant.mjs";
+import { readFileSync } from "node:fs";
 import * as WL from "../../../../tools/svg2d/lib/legend-wen-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
@@ -53,7 +56,7 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- slices
 // the three composers' scene files each export SHOTS (ids) and shot(n, t, x) -> svg
 const DRAW = {};
-for (const f of ["scene-night1", "scene-night3", "scene-giant"]) { const p = `tools/svg2d/lib/legend-wen-${f}.mjs`; if (!existsSync(p)) continue; const m = await import(`../../../../${p}`); for (const n of m.SHOTS) DRAW[n] = (t, x) => m.shot(n, t, x); }
+for (const m of [SA, SB, SC]) for (const n of m.SHOTS) DRAW[n] = (t, x) => m.shot(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
