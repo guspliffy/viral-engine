@@ -1,5 +1,5 @@
 {
- "_about": "boy voice test",
+ "_about": "The Wendigo (folklore, recipe A), v2 22 Dec 2026. N narrator, K Josie (10), B her brother (8), D Dad (38). Spoken WIN-dih-goh. VoxCPM2; narrator read 15 % faster. Very short lines got a word more, because they come out rushed. Never the word 'whisper', 'quiet' or 'small' in a tone.",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -12,8 +12,8 @@
    "cfg": 2.0
   },
   "B": {
-   "ref": "engine/voice/targets/teo-ref.wav",
-   "style": "a real boy of eight, normal speaking voice at full volume, serious, natural",
+   "ref": "engine/voice/targets/zoe-girl-E.wav",
+   "style": "a real boy of eight, normal speaking voice at full volume, natural pauses",
    "steps": 30,
    "cfg": 2.0
   },
@@ -23,116 +23,56 @@
    "steps": 30,
    "cfg": 2.0,
    "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
-  },
-  "BE": {
-   "ref": "engine/voice/targets/zoe-girl-E.wav",
-   "style": "a real boy of eight, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "BA": {
-   "ref": "engine/voice/targets/zoe-girl-A.wav",
-   "style": "a real boy of eight, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
   }
  },
  "lines": [
   [
-   "L505",
-   "BE",
-   "There were three lights across the lake. Now there are two.",
-   "puzzled, thinking"
+   "L101",
+   "K",
+   "Dad gets taller every night.",
+   "uneasy, matter of fact"
   ],
   [
-   "L507",
-   "BE",
-   "And when they're all gone?",
-   "worried, clear"
+   "L201",
+   "K",
+   "Dad gets taller every night.",
+   "uneasy, matter of fact"
   ],
   [
-   "L510",
-   "BE",
-   "Don't. That's how Dad started.",
-   "urgent, a clear warning"
+   "L301",
+   "K",
+   "Dad gets taller every night.",
+   "uneasy, matter of fact"
   ],
   [
-   "L516",
-   "BE",
-   "He's fattening us.",
-   "certain, scared"
+   "L401",
+   "K",
+   "Dad gets taller every night.",
+   "uneasy, matter of fact"
   ],
   [
-   "L519",
-   "BE",
-   "Its heart is made of ice. Mama melted one once. With hot fat.",
-   "very serious, remembering"
+   "L111",
+   "K",
+   "Dad? Where did you get it?",
+   "careful, hungry, afraid of the answer"
   ],
   [
-   "L521",
-   "BE",
-   "Do you think five is enough?",
-   "anxious"
+   "L211",
+   "K",
+   "Dad? Where did you get it?",
+   "careful, hungry, afraid of the answer"
   ],
   [
-   "L531",
-   "BE",
-   "Josie got taller last night!",
-   "laughing, proud of her"
+   "L127",
+   "K",
+   "Yes, you are.",
+   "loving, firm, crying"
   ],
   [
-   "L533",
-   "BE",
-   "None. We used them all.",
-   "innocent, plain"
-  ],
-  [
-   "L605",
-   "BA",
-   "There were three lights across the lake. Now there are two.",
-   "puzzled, thinking"
-  ],
-  [
-   "L607",
-   "BA",
-   "And when they're all gone?",
-   "worried, clear"
-  ],
-  [
-   "L610",
-   "BA",
-   "Don't. That's how Dad started.",
-   "urgent, a clear warning"
-  ],
-  [
-   "L616",
-   "BA",
-   "He's fattening us.",
-   "certain, scared"
-  ],
-  [
-   "L619",
-   "BA",
-   "Its heart is made of ice. Mama melted one once. With hot fat.",
-   "very serious, remembering"
-  ],
-  [
-   "L621",
-   "BA",
-   "Do you think five is enough?",
-   "anxious"
-  ],
-  [
-   "L631",
-   "BA",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L633",
-   "BA",
-   "None. We used them all.",
-   "innocent, plain"
+   "L227",
+   "K",
+   "Yes, you are.",
+   "loving, firm, crying"
   ]
  ]
 }
