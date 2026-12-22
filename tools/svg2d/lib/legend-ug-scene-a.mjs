@@ -127,7 +127,7 @@ S[5] = (t, x) => {
   const over = (R) => {   // a year of tears: 8 drops on their own clocks, each comes out of one hole and falls past the next
     const Hs = R.b.holes.map(([hx, hy, r], i) => [hx, hy, HOLE_PX[i] ?? r]); let q = Hs.map(([hx, hy, r], i) => RC.hole(hx, hy, r, { k: 172, cloth: 1, seed: i * 3 + 1, ang: 80, squash: 0.92 })).join(""); Hs.forEach(([hx, hy, r], i) => {  const per = 1.35 + 1.1 * hash(i * 7.3), u = ((t / per + hash(i * 17.8 + 3)) % 1 + 1) % 1; if (u < 0.22) q += RC.tear({ mode: "hang", from: [hx, hy + r * 0.6], u: u / 0.22, k: 172, size: 38, t }); else if (u < 0.86) { const v = (u - 0.22) / 0.64, y1 = Math.min(1800, hy + 470); q += `<g opacity="${v > 0.85 ? r1((1 - v) / 0.15 * 10) / 10 : 1}">` + RC.tear({ from: [hx, hy + r], to: [hx + 4, y1], u: v, k: 172, size: 38, t }) + "</g>"; } }); return q;
   };
-  return cut({ t, over, stroke: 0.2 + s * 0.42, headT: { expr: "happy", look: [0.6, 0.5], blink: blinkAt(t, 1), droll: 1.5 * slow(s, 0.3) }, headR: { expr: "hurtSmile", look: [-0.7, -0.3] }, cam: { z, at: [0, 0], dx: p[0] - c[0] * z, dy: p[1] - c[1] * z } });
+  return cut({ t, over, stroke: 0.2 + s * 0.42, headT: { expr: "happy", look: [0.6, 0.5], blink: blinkAt(t, 1), droll: 1.5 * slow(s, 0.3) }, headR: { expr: { name: "hurtSmile", ms: 1.05, mw: 1.12, bi: 0.012, bo: -0.004 }, look: [-0.7, -0.3] }, cam: { z, at: [0, 0], dx: p[0] - c[0] * z, dy: p[1] - c[1] * z } });
 };
 S[6] = (t, x) => {
   const s = x.s, w = (id, n) => x.word(id, n) - x.t0, a0 = 0.5, h0 = a0 + 0.45, one = w("L08", 6), morn = w("L08", 9);
