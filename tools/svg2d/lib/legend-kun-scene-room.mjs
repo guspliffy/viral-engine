@@ -11,7 +11,7 @@
 //     shelf     17                { tinOpen, unfold, hand: { x, y (fingertip), pose, ang }, nail: true }        slip   19   { slip 0..1, reach 0..1, take 0..1 }
 //     gap       20                { s (seconds since the nail slipped), hair 0..1 }
 //     standDark 21                { forward 0..1, sweep 0..1, lamp 0..1, smoke 0..1, moon 0..1 }     rise 22 { u, girl }     corner 23 { turn, look }
-//     dark      24, 25, 26        { z, cx, cy, phase, curtain 0..1, flower 0..1, close: true }       hang  27  { u (the face slides in) }      hug  28  { drop 0..1, u, hug }
+//     dark      24, 25, 26        { z, cx, cy, phase, curtain 0..1, flower 0..1, close: true, keep: px (the camera pans so she stays there), behind: { u, dx, y1 } (hair coming down at her back) }       hang  27  { u (the face slides in) }      hug  28  { drop 0..1, u, hug }
 //   People get one light: the bodies' own shadow side + a 4 px rim (warm by the lamp, blue by the moon). Moon bars lie on clothes, never on a face.
 // Pure functions of the state; stateOf is a pure function of board time. No random, no clock.
 import * as KU from "./legend-kun-look.mjs";
