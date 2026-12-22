@@ -5,6 +5,9 @@ import { chain } from "../stock/life.mjs";
 import { D, f1, l2, sm, jit, dist, path, poly, tube, sample, line, fill, lw, solid, needles, torn } from "./tt-ink.mjs";
 const { M, E, hash, lerp, clamp, mix } = TT;
 const bil = (Q, u, v) => l2(l2(Q[0], Q[1], u), l2(Q[3], Q[2], u), v);        // Q = [a0, b0, b1, a1]: u across, v along
+// a tear one can see THROUGH (the ground, a chair behind it): nobody is in there. hole = [u, v, half width, half height, seed] in the plane
+const area = (P) => P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
+function tearIn(Q, [u, v, a, b, sd = 1], edge) { const P = [[-1, .1], [-.55, -.35], [-.3, -.1], [.1, -.9], [.35, -.45], [1, -.6], [.6, .05], [.75, .5], [.2, .35], [-.05, .95], [-.35, .4]].map(([x, y], i) => bil(Q, u + a * x * (1 + jit(sd + i, .15)), v + b * y * (1 + jit(sd + i * 3, .15)))); return poly(area(P) * area(edge) > 0 ? P.reverse() : P); }
 // planes: [{ Q, f, v0, v1 (which part of the sheet's length it shows) }]
 function planes(L, k, o) {
   const w = lw(k) * .85, parts = L.map((p, i) => {
@@ -17,10 +20,11 @@ function planes(L, k, o) {
     // the double hem on the two long edges (and the free end)
     const hem = clamp(k * .05 / W, .03, .12); for (const [a, b] of [[0, hem], [1, 1 - hem]]) s += fill(poly([bil(Q, a, 0), bil(Q, b, 0), bil(Q, b, 1), bil(Q, a, 1)]), M.sheetD, .75) + line([bil(Q, b, 0), bil(Q, b, 1)], w * .4, M.sheetDD, { a: 0, b: 0, st: 1 });
     if (p.end) s += fill(poly([bil(Q, 0, .955), bil(Q, 1, .955), bil(Q, 1, 1), bil(Q, 0, 1)]), M.sheetD, .75);
+    if (p.gloss) for (const [a0, b0, a1, b1] of [[.16, .02, .3, .34], [.62, .3, .74, .62], [.2, .64, .3, .92]]) s += fill(poly([bil(Q, a0, b0), bil(Q, a0 + .14, b0 - .03), bil(Q, a1 + .05, b1), bil(Q, a1, b1 + .02)]), mix(M.sheetL, "#ffffff", .35), .55);      // hard plastic shine
     s += p.in ?? "";
     // wear: small cuts of light and frost bloom
     for (let j = 0; j < 5; j++) { const c = bil(Q, .12 + .76 * hash(i * 9 + j), .1 + .8 * hash(i * 5 + j * 3)), l = k * (.05 + .06 * hash(j + i)); s += line([[c[0] - l, c[1] + l * .3], [c[0], c[1] - l * .1], [c[0] + l, c[1] + l * .12]], w * .4, M.sheetL, { op: .6, st: 1 }); }
-    return { d: poly([...(p.edge ?? Q)]), f: p.f, in: s };
+    return { d: poly([...(p.edge ?? Q)]) + (p.hole ? tearIn(Q, p.hole, p.edge ?? Q) : ""), f: p.f, in: s };
   });
   return solid(parts, { w, rim: o.rim ?? M.sheetL, ry: -.7, rw: .4 }) + L.slice(1).map((p) => line([p.Q[0], p.Q[1]], w * 1.05, M.sheetDD, { a: 0, b: 0, st: 1 }) + line([p.Q[0], p.Q[1]].map((q) => [q[0], q[1] - w * .8]), w * .7, M.sheetL, { a: .05, b: .05, st: 1 })).join("");
 }
@@ -31,26 +35,21 @@ export function ropeAlong(P, r) {                      // twisted old rope throu
 }
 const rim = (P, r) => P.map((p) => eyelet(...p, r)).join("");
 export function sheet(state, st) {
-  const [x, y] = st.from, k = st.k, t = st.t ?? 0, b = (st.w ?? .32) * k, u = st.u ?? 1, len = (st.len ?? 2.2) * k, dir = st.dir ?? 1, c1 = M.sheet, c2 = mix(M.sheet, M.sheetD, .55), c3 = mix(M.sheet, M.sheetL, .22);
+  const [x, y] = st.from, k = st.k, t = st.t ?? 0, b = (st.w ?? .36) * k, u = st.u ?? 1, len = (st.len ?? 2.2) * k, dir = st.dir ?? 1, c1 = M.sheet, c2 = mix(M.sheet, M.sheetD, .55), c3 = mix(M.sheet, M.sheetL, .22);
   let svg = "", at = {}, front = "";
   if (state === "hang") {
-    // one flat narrow strip out of the belt; slack: it is a little LONGER than the way to the floor, so one corner lies there, folded over; the other corner ends .4 hh above the floor
-    const fl = st.floor ?? y + len, a = st.sway ?? 0, H = fl - y, edge = st.edge ?? 0, W = b * (1 - .82 * edge), cs = st.corner ?? -1;
-    const C = typeof a === "function" ? chain(t, { root: () => [x, y], aim: (s) => 90 - a(s - .133), len: [H * .3, H * .7], hz: 2.4, damp: .55, late: .05 }) : [0, .3, 1].map((v) => ({ x: x - Math.sin(a * D) * H * v, y: y + Math.cos(a * D) * H * v }));
-    const lean = -cs * .1 * k, mid = [C[1].x + lean * .5, C[1].y], end = [C[2].x + lean, Math.min(fl, C[2].y)], q = (p, s, f = 1) => [p[0] + s * W * f, p[1]];
-    // three planes: straight fall, a hard fold at .3, then the crooked end
-    const A0 = q([x, y], -1, .84), B0 = q([x, y], 1, .84), h = -cs, side = (p, f) => [p[0] + f * W, p[1]], lowY = fl - .02 * k, hiY = fl - .5 * k;
-    const L1 = [side(mid, cs * .8)[0] + h * .1 * k, mid[1] + .05 * k], H1 = [side(mid, h * .98)[0], mid[1] - .16 * k];           // the fold runs askew: the strip breaks, it does not fall
-    const low = [end[0] + cs * W * .98, lowY], hi = [end[0] + h * W * .92, hiY], A1 = cs < 0 ? L1 : H1, B1 = cs < 0 ? H1 : L1, lowS = cs < 0 ? low : hi, lowT = cs < 0 ? hi : low;
-    const notch = [l2(low, hi, .52), [l2(low, hi, .5)[0], l2(low, hi, .5)[1] - .17 * k], l2(low, hi, .62)], edgeQ = cs < 0 ? [A1, B1, hi, notch[2], notch[1], notch[0], low] : [A1, B1, low, ...notch, hi];
-    const L = [{ Q: [A0, B0, B1, A1], f: c1, v0: 0, v1: .3 }, { Q: [A1, B1, lowT, lowS], f: c2, v0: .3, v1: 1, edge: edgeQ }];
-    if (st.behind) L[1].in = L[0].in = `<g opacity=".34" fill="${M.sheetDD}">${st.behind}</g>`;
-    svg = planes(L, k, { cols: 2, rows: 4 });
-    // the corner that reaches the floor lies there, folded back UNDER the strip as one flat sharp triangle: the pale back of the plastic. Never outward: that would be a foot
-    const c = low, d = h; const F = [[c[0] - d * .01 * k, c[1] - .03 * k], [c[0] + d * .3 * k, c[1] - .012 * k], [c[0] + d * .62 * k, c[1] + .055 * k], [c[0] + d * .12 * k, c[1] + .05 * k]];
-    front = solid([{ d: poly(F), f: mix(M.sheet, M.sheetL, .5), in: fill(poly([F[0], F[1], F[3]]), M.sheetL, .4) }], { w: lw(k) * .7 });
-    const re = l2(hi, L[1].Q[cs < 0 ? 1 : 0], .12), ri = [re[0] - h * .05 * k, re[1]];
-    svg += rim([bil(L[0].Q, .1, .5), bil(L[0].Q, .9, .42), bil(L[1].Q, .1, .3), bil(L[1].Q, .9, .4)], k * .024) + ropeAlong([ri, [ri[0] + h * .05 * k, ri[1] + .1 * k], [ri[0] + h * .02 * k, ri[1] + .3 * k]], k * .016) + eyelet(...ri, k * .026);
+    // one flat narrow strip out of the belt: straight edges, squares, no bend (a bend at half height is a knee, a tear is a pair of jeans). One corner is on the floor and TRAILS away flat over it, long and thin; the other hangs free .5 hh above: bare floor under it
+    const fl = st.floor ?? y + len, a = st.sway ?? 0, H = fl - y, edge = st.edge ?? 0, W = b * (1 - .82 * edge), cs = st.corner ?? -1, h = -cs, V = [0, .36, 1];
+    const C = typeof a === "function" ? chain(t, { root: () => [x, y], aim: (s) => 90 - a(s - .133), len: [H * .36, H * .64], hz: 2.4, damp: .55, late: .03 }) : V.map((v) => ({ x: x - Math.sin(a * D) * H * v, y: y + Math.cos(a * D) * H * v }));
+    const pt = V.map((v, i) => { const c = [C[i].x + cs * .07 * k * v, C[i].y], w = W * [.86, .87, .88][i], q = [0, .09, 0][i] * k * cs; return [[c[0] - w, c[1] + q], [c[0] + w, c[1] - q]]; }), loS = cs < 0 ? 0 : 1, low = [pt[2][loS][0], fl - .01 * k], hi = [pt[2][1 - loS][0], fl - .52 * k], end = l2(low, hi, .5); pt[2] = cs < 0 ? [low, hi] : [hi, low];
+    const toe = [low[0] + h * W * .62, fl - .19 * k], eQ = cs < 0 ? [pt[1][0], pt[1][1], hi, toe, low] : [pt[1][0], pt[1][1], low, toe, hi];
+    const L = [0, 1].map((i) => ({ Q: [pt[i][0], pt[i][1], pt[i + 1][1], pt[i + 1][0]], f: [c1, mix(c1, c2, .45)][i], v0: V[i], v1: V[i + 1], gloss: 1, ...(i ? { edge: eQ } : {}) }));
+    if (st.behind) for (const p of L) p.in = `<g opacity=".4" fill="${M.sheetDD}" stroke="${M.sheetDD}" stroke-width="0">${st.behind}</g>`;
+    svg = planes(L, k, { cols: 2, rows: Math.max(4, Math.round(H / (W * .87))) });
+    const tr = (st.trail ?? .95) * k, c = low, F = [[low[0] + h * W * .3, fl - .09 * k], [low[0] + cs * .02 * k, fl - .05 * k], [low[0] + cs * tr, fl - .035 * k], [low[0] + cs * tr * 1.02, fl + .035 * k], [low[0] + cs * tr * .4, fl + .075 * k], [low[0] + h * W * .22, fl + .055 * k]], gd = [.2, .45, .7, .92].map((q) => line([l2(F[1], F[2], q), l2(F[5], F[3], q)], lw(k) * .6, M.sheetL, { a: 0, b: 0, st: 1 })).join("");
+    front = fill(poly(F.map((p) => [p[0], p[1] + .025 * k])), E.ink, .3) + solid([{ d: poly(F), f: mix(M.sheet, M.sheetL, .32), in: gd + line([l2(F[0], F[5], .5), l2(F[2], F[3], .5)], lw(k) * .6, M.sheetL, { a: 0, b: 0, st: 1 }) + fill(poly([F[5], F[4], F[3], l2(F[3], F[2], .25), l2(F[4], F[1], .2), l2(F[5], F[0], .2)]), M.sheetD, .7) }], { w: lw(k) * .8, rim: M.sheetL, ry: -.5, rw: .3 }) + eyelet(...l2(F[4], F[1], .16), k * .024, .5) + eyelet(...l2(l2(F[2], F[3], .5), low, .06), k * .024, .5);
+    const re = l2(hi, pt[1][1 - loS], .09), ri = [re[0] - h * .05 * k, re[1]];
+    svg += rim([.1, .5, .9].map((v) => bil(L[0].Q, .1, v)).concat([.1, .5, .9].map((v) => bil(L[0].Q, .9, v)), [.2, .45, .7].map((v) => bil(L[1].Q, loS ? .9 : .1, v)), [.25, .55].map((v) => bil(L[1].Q, loS ? .1 : .9, v))), k * .024) + ropeAlong([ri, [ri[0] + h * .05 * k, ri[1] + .1 * k], [ri[0] + h * .02 * k, ri[1] + .3 * k]], k * .016) + eyelet(...ri, k * .026);
     at = { end, corner: c, A: L.map((p) => p.Q) };
   } else if (state === "flat") {
     // lies behind her on the ground, thin: from the belt over one hard fold down to the floor, then a flat rectangle in perspective. st.to = [x, y] far end middle, st.wide = half depth on the ground (px), st.wide2 at the far end
@@ -59,7 +58,7 @@ export function sheet(state, st) {
     const mA = l2(A1, A2, .52), mB = l2(B1, B2, .46), Q1 = [A0, B0, B1, A1], Q2 = [A1, B1, [mB[0], mB[1] - .015 * k], [mA[0], mA[1] - .05 * k]], Q3 = [Q2[3], Q2[2], B2, A2];
     const tear = [Q3[0], Q3[1], [...Q3[2]], l2(Q3[2], Q3[3], .3), [l2(Q3[2], Q3[3], .37)[0] - dir * .2 * k, l2(Q3[2], Q3[3], .4)[1]], l2(Q3[2], Q3[3], .46), Q3[3]];
     const sh = [[fx - dir * .06 * k, fl + h1 + .03 * k], [to[0] + dir * .04 * k, B2[1] + .035 * k], [to[0] + dir * .14 * k, A2[1] + .02 * k], [fx, fl - h1]];
-    svg = fill(poly(sh), E.ink, .28) + planes([{ Q: Q1, f: c3, v0: 0, v1: .12 }, { Q: Q2, f: c1, v0: .12, v1: .55 }, { Q: Q3, f: c2, v0: .55, v1: 1, edge: tear, end: false }], k, { cols: st.cols ?? 2, rows: 6 });
+    svg = fill(poly(sh), E.ink, .28) + planes([{ Q: Q1, f: c3, v0: 0, v1: .12 }, { Q: Q2, f: c1, v0: .12, v1: .55, ...(st.tear === false ? {} : { hole: st.hole ?? [.42, .6, .2, .16, 9] }) }, { Q: Q3, f: c2, v0: .55, v1: 1, edge: tear, end: false }], k, { cols: st.cols ?? 2, rows: 6 });
     const e1 = l2(A2, A1, .13), e2 = l2(A2, B2, .42), cnr = [l2(e1, e2, .5)[0] + (l2(e1, e2, .5)[0] - A2[0]) * .75, l2(e1, e2, .5)[1] - .07 * k]; svg += solid([{ d: poly([e1, cnr, e2]), f: mix(M.sheet, M.sheetL, .55), in: fill(poly([e1, l2(e1, cnr, .6), e2]), M.sheetL, .35) }], { w: lw(k) * .7 }) + fill(poly([e1, A2, e2].map((p, i) => i === 1 ? l2(p, l2(e1, e2, .5), -.12) : p)), M.sheetDD, .85);   // the corner that stands up
     svg += line([l2(A1, A2, .2), l2(B1, B2, .33), l2(B1, B2, .36)], lw(k) * .6, M.sheetL, { op: .8, st: 1 });
     const near = [.04, .3, .56, .84].map((q) => { const p = l2(B1, B2, q); return [p[0], p[1] - h1 * .13]; }); svg += rim(near, k * .03);
@@ -67,14 +66,15 @@ export function sheet(state, st) {
     if (st.snow) for (let i = 0; i < 6; i++) { const c = bil([A1, B1, B2, A2], .16 + .7 * hash(i * 3 + 1), .12 + i * .15), r = k * (.05 + .07 * hash(i * 7)); svg += fill(path([[c[0] - r * 1.5, c[1] + r * .2], [c[0] - r * .7, c[1] - r * .45], [c[0] + r * .3, c[1] - r * .55], [c[0] + r * 1.4, c[1]], [c[0] + r * .5, c[1] + r * .4]]), M.snowL, .9 * st.snow) + fill(path([[c[0] - r * .9, c[1] + r * .25], [c[0] + r * .3, c[1] + r * .05], [c[0] + r * 1.2, c[1] + r * .08], [c[0] + r * .4, c[1] + r * .4]]), M.snowS, .8 * st.snow); }
     at = { end: to, corner: cnr, eyelets: near, top: (q, r = 0) => { const p = bil([A1, B1, B2, A2], .5 + r * .5, q); return p; } };
   } else if (state === "slide") {
-    // a flat edge that creeps, corner first. from = the gap or sill it comes out of, ang = the way it creeps (deg), u 0..1 of len; st.gap = half width of the slit, st.lift = the corner's height over the ground
-    const a = (st.ang ?? 90) * D, d = [Math.cos(a), Math.sin(a) * (st.flat ?? .5)], g = st.gap ?? .9 * k, e = u * len, nx = [1, 0], tw = st.skew ?? .32, W = Math.min(g, e * 1.5 + .02 * k), lead = [x + d[0] * e - g * tw, y + d[1] * e], R0 = [x + W, y], L0 = [x - W, y]; if (u <= 0) return { svg: "", front: "", at: { end: [x, y], corner: [x, y] } };
-    const s2 = [x + W * .98 + d[0] * e * .55, y + d[1] * e * .42], s1 = [x - W * .98 + d[0] * e * .5, y + d[1] * e * .55], F = [L0, R0, s2, lead, s1];
+    // a flat edge that creeps, corner first. from = the gap or sill it comes out of, u 0..1 of len (hh, 0.5 foreshortened); st.gap = half width of the slit in px, st.side -1 | 1 = which side of it the corner leads
+    const g = st.gap ?? .9 * k, e = u * len * (st.flat ?? .5), sd = st.side ?? -1, lx = x + sd * g * .3 * Math.min(1, u * 1.6); if (u <= 0) return { svg: "", at: { end: [x, y], corner: [x, y] } };
+    const cA = .72, cB = 2.3, reach = (s, c) => { const far = Math.abs(x + s * g - lx), at = e * c; return at <= far ? [[lx + s * at, y], l2([lx + s * at, y], [lx, y + e], .45)] : [[x + s * g, y], [x + s * g, y + e - far / c]]; };
+    const [L0, s1] = reach(-1, sd < 0 ? cA : cB), [R0, s2] = reach(1, sd < 0 ? cB : cA), lead = [lx, y + e], F = [L0, R0, s2, lead, s1], W = (R0[0] - L0[0]) / 2;
     // it is a square corner: the two leading edges meet in it, everything behind is the same flat plane
     let inn = fill(poly([L0, [x - W * .1, y], lead, s1]), mix(M.sheet, M.sheetL, .16)); for (let i = 1; i < 5; i++) { const q = i / 5; inn += line([l2(L0, R0, q), l2(s1, lead, q * 1.3)], lw(k) * .7, M.sheetL, { a: 0, b: 0, st: 1 }) + line([l2(L0, s1, q), l2(R0, s2, q)], lw(k) * .6, M.sheetD, { a: 0, b: 0, st: 1 }); }
     const hm = (A, B, C) => fill(poly([A, B, l2(B, C, .1), l2(A, C, .1)]), M.sheetD, .8);
     svg = fill(poly(F.map(([p, q], i) => [p + (i > 1 ? .02 * k : 0), q + (i > 1 ? .035 * k : 0)])), E.ink, .35) + solid([{ d: poly(F), f: M.sheet, in: inn + hm(s1, lead, [x, y]) + hm(lead, s2, [x, y]) + fill(poly([L0, R0, [R0[0], y + .07 * k], [L0[0], y + .07 * k]]), M.sheetDD, .6) }], { w: lw(k) * .85, rim: M.sheetL, ry: -.6, rw: .4 });
-    const fo = Math.min(1, e / (.5 * k)), tip = [lead[0] + .02 * k, lead[1] - .13 * k * fo], cf = [l2(lead, s1, .22 * fo), l2(lead, s2, .2 * fo)];
+    const fo = Math.min(1, e / (.3 * k)), tip = [lead[0] + .02 * k, lead[1] - .13 * k * fo], cf = [l2(lead, s1, .22 * fo), l2(lead, s2, .2 * fo)];
     svg += solid([{ d: poly([cf[0], tip, cf[1]]), f: mix(M.sheet, M.sheetL, .6) }], { w: lw(k) * .7 }) + eyelet(...l2(lead, [x, y], .28), k * .03, .6) + eyelet(...l2(s1, lead, .15), k * .026, .6);
     at = { end: lead, corner: tip };
   } else {
