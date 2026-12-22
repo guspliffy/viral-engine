@@ -1,7 +1,7 @@
 // The Wendigo: SCENES 1-7 and 9-15 (night 1 and 2): full pictures with their movement. SA (Opus 5.6), 22 Dec 2026. The board draws shot(n, t, x) straight into the film (it adds defs, grade, vignette, grain, captions).
 // ============================== USAGE ==============================
-//   import { SHOTS, shot, bowlShot } from "./legend-wen-scene-night1.mjs";     shot(n, t, x) -> svg body.   x = the board's kit { shot, t0, t1, u, framing, f0, f1, cues, talk(id, t), word(id, n) }
-//   bowlShot(t, { growl 0..1, u (push 0..1), light, room (options of WR.room) }) = the BOWL close-up of shot 3 AND 32: same call = same camera to the pixel (32 only changes mood, light and candles).
+//   import { SHOTS, shot } from "./legend-wen-scene-night1.mjs";     shot(n, t, x) -> svg body.   x = the board's kit { shot, t0, t1, u, framing, f0, f1, cues, talk(id, t), word(id, n) }
+//   Shot 3 is WX.bowlShot({ t, u, growl }) of legend-wen-props.mjs, the same call as shot 32.
 //   One function per framing. Movement = keyed tracks K(t, [[time, value], ...]) and settle(t, a, b) on board time; heads carry their own past, so hair and plaits lag. cam() = one solid push on room and people.
 // ===================================================================
 import * as WL from "./legend-wen-look.mjs";
@@ -46,13 +46,13 @@ const dadOn = (pose, st, [hx, hy]) => { const h = B.dadBody(pose, { x: 0, y: 0, 
 const kidOn = (who, pose, st, [hx, hy]) => { const h = (who === "josie" ? josieBody : broBody)(pose, { x: 0, y: 0, ...st, t: 0, breath: 0 }).at.headAt; return { ...st, x: hx - h.x, y: hy - h.y }; };
 const xy = (p) => (Array.isArray(p) ? p : [p.x, p.y]);
 const spoon = (b, o = {}) => WX.spoon({ ...b.at.spoon, ...o }).svg;
-const dim = (op, y = 1920, x0 = -200, w = 1500) => `<rect x="${x0}" y="-100" width="${w}" height="${y + 100}" fill="${E.ink}" opacity="${op}"/>`;
+const NIGHT = () => WL.mix(E.ink, M.win, 0.3), dim = (op, y = 1920) => `<rect x="-200" y="-100" width="1500" height="${y + 100}" fill="${NIGHT()}" opacity="${op}"/>`;
 const N1 = { n: 5, len: "long" }, N2 = { n: 5, len: "short" };
 
 // ================= 1 TABLE: frame 0 =================
 function s1(t, x) {
-  const c = x.cues, sink = settle(t, 0.1, 0.62, 0.1) + 0.35 * settle(t, c.creak[1], c.creak[1] + 0.5, 0.1), R = WR.room("TABLE", t, { candles: { ...N1, hide: [3] } }), b = R.at("bowl"), c5 = R.at([252, 244, 74]);
-  const d = dad("kneelTable", { x: 650, y: 520, k: 380, beamY: 140, light: -1, sink, tableY: 1366 }, t, (v) => ({ expr: { name: "smile", ms: 1.3, mw: 1.12, low: 0.24 }, look: K(v, [[0, [-0.75, 0.55]], [1.45, [-0.75, 0.55]], [1.6, [-0.6, 0.75]]]), droll: -2.5 * settle(v, 0.15, 0.7), dpitch: 2 * settle(v, 0.2, 0.75), blink: bump(v, 1.05, 0.36), noBlink: true }));
+  const c = x.cues, sink = settle(t, 0.1, 0.62, 0.1) + 0.35 * settle(t, c.creak[1], c.creak[1] + 0.5, 0.1), R = WR.room("TABLE", t, { candles: { ...N1, hide: [3] } }), b = R.at("bowl"), c5 = R.at([217, 247, 74]);
+  const d = dad("kneelTable", { x: 650, y: 520, k: 380, beamY: 140, light: -1, sink, tableY: 1290 }, t, (v) => ({ expr: { name: "smile", ms: 1.3, mw: 1.12, low: 0.24 }, look: K(v, [[0, [-0.75, 0.55]], [1.45, [-0.75, 0.55]], [1.6, [-0.6, 0.75]]]), droll: -2.5 * settle(v, 0.15, 0.7), dpitch: 2 * settle(v, 0.2, 0.75), blink: bump(v, 1.05, 0.36), noBlink: true }));
   const j = child("josie", "sitTable", { x: 238, y: 1235, k: 250, near: { pose: "holdSpoon", grip: [318 + 1.5 * wav(t, 1.7), 1330 + 2 * wav(t, 1.3) + 3 * E3(t, 0.4, 0.8)] }, far: { hide: true } }, t, (v) => ({ expr: "uneasy", look: [0.7, -0.62], pitch: K(v, [[0, -10], [0.3, -10], [0.75, -15]]), droll: 2.5 * settle(v, 0.35, 0.85), talk: x.talk("L01", v), noBlink: true, blink: bump(v, 1.78, 0.27) }));
   return cam(R.back + d.main + WO.dust(t - c.creak[0] + 0.28, { x0: 470, x1: 1060, y: 146 }) + WO.dust(t - c.creak[1] - 0.05, { x0: 620, x1: 1060, y: 146, seed: 5, n: 22 }) + R.mid + j.b.parts.under + j.svg + R.front + WX.bowl({ x: b.x, y: b.y, k: b.s, t, light: -1, shadow: true, growl: seg(t, c.growl[0], c.growl[0] + 1.2) }).svg + spoon(j.b) + j.b.hands + d.overTable + WX.candle({ x: c5.x, y: c5.y, k: c5.s, len: "long", t, seed: 9 }).svg + R.light, lerp(1, 1.04, E3(t, 0.2, 2.45)), [400, 960]);
 }
@@ -64,25 +64,20 @@ function s2(t, x) {
   return cam(R.back + R.mid + d.main + R.front + R.light, push(x), [500, 1080]);
 }
 
-// ================= 3 (and 32) BOWL =================
-export function bowlShot(t, o = {}) {
-  const z = 47.5 / WP.at("TABLE", [160.5, 236, 74]).s, a = WP.at("TABLE", [160.5, 236, 74]), over = WP.push("TABLE", z, [a.x, a.y], [540 - a.x, 1290 - a.y]);
-  const R = WR.room("TABLE", t, { over, candles: { ...N1, hide: [0, 1, 2, 3, 4] }, ...o.room });
-  return cam(R.back + R.mid + R.front + WX.bowl({ x: 540, y: 1290, k: 47.5, tilt: 0.3, t, light: o.light ?? 1, shadow: true, growl: o.growl ?? 0 }).svg + R.light, 1 + 0.03 * ease(o.u ?? 0), [540, 1130]);
-}
-const s3 = (t, x) => bowlShot(t, { growl: seg(t, x.cues.growl[1], x.cues.growl[1] + 1.2), u: x.u, light: -1 });
+// ================= 3 BOWL (32 is the same call: WX.bowlShot) =================
+const s3 = (t, x) => WX.bowlShot({ t, u: x.u, growl: seg(t, x.cues.growl[1], x.cues.growl[1] + 1.25) });
 
 // ================= 4 FRAME =================
 function s4A(t, x) {
   const cut = x.cues.cut1, R = WR.room("FRAME", t, { candles: N1, marks: { dad: 3, beam: true, josieToday: E3(t, cut - 0.05, cut + 0.2) } });
   const j = child("josie", "standPost", { x: 543, y: 2212, k: 239 }, t, (v) => ({ expr: { from: "uneasy", to: "smallSmile", u: E3(v, 6.6, 7.0) }, look: K(v, [[6.6, [-0.6, -0.4]], [6.85, [-0.1, -0.95]], [7.9, [-0.1, -0.95]], [8.1, [-0.8, -0.35]]]), pitch: K(v, [[6.55, -2], [6.95, -9]]), droll: -3 * settle(v, 8.1, 8.55) }), "", 0.5), c = xy(j.b.at.crown);
-  const dn = settle(t, 6.45, 7.05, 0.05), sl = E3(t, cut - 0.12, cut + 0.06) - E3(t, cut + 0.16, cut + 0.42), kn = [c[0] - 14 - 70 * (1 - dn) + 22 * sl, c[1] - 6 - 120 * (1 - dn)];
-  const d = dad("measure", dadOn("measure", { k: 330, flip: true, light: 1, beamY: 330, near: { hide: true }, far: { pose: "hold", grip: kn, ang: 14 - 10 * (1 - dn) } }, [235, 900]), t, (v) => ({ expr: "loving", look: K(v, [[7.3, [0.8, 0]], [7.5, [0.9, -0.25]], [8.1, [0.9, -0.25]], [8.3, [0.75, 0.2]]]), droll: 4 * settle(v, 7.95, 8.5), dyaw: 3 * E3(v, 7.4, 7.7) }));
+  const dn = settle(t, 6.45, 7.05, 0.05), sl = E3(t, cut - 0.12, cut + 0.06) - E3(t, cut + 0.16, cut + 0.42), aw = settle(t, 8.12, 8.6, 0.05), kn = [c[0] - 14 - 70 * (1 - dn) + 22 * sl - 78 * aw, c[1] - 6 - 120 * (1 - dn) - 74 * aw];
+  const d = dad("measure", dadOn("measure", { k: 330, flip: true, light: 1, beamY: 330, near: { hide: true }, far: { pose: "hold", grip: kn, ang: 18 - 12 * (1 - dn), holds: "knife", touch: { id: "josie", at: kn } } }, [235, 900]), t, (v) => ({ expr: "loving", look: K(v, [[7.3, [0.8, 0]], [7.5, [0.9, -0.25]], [8.1, [0.9, -0.25]], [8.3, [0.75, 0.2]]]), droll: 4 * settle(v, 7.95, 8.5), dyaw: 3 * E3(v, 7.4, 7.7) }));
   return cam(R.back + R.mid + j.svg + d.main + WX.knife({ x: kn[0], y: kn[1], k: 9, light: 1 }).svg + d.over + R.front + R.light, push(x), [480, 900]);
 }
 function s4B(t, x) {
   const up = lerp(0.12, 1, 0.86 * E3(t, x.f0 - 0.1, x.f0 + 1.0) + 0.14 * E3(t, x.f0 + 0.6, x.f1 + 0.2)), R = WR.room("FRAME", t, { up, candles: N1, marks: { dad: 3, beam: true, josieToday: 1 } }), m = R.at("beamMark"), to = [m.x + 150, m.y + 30 + 3 * wav(t, 2.6)];
-  const a = B.longArm({ from: [m.x + 330, m.y + 1500], to, k: 335, g: 1, reach: 1, light: 1, t, hand: { pose: "flat", ang: -112 + 1.5 * wav(t, 3) } });
+  const a = B.longArm({ from: [m.x - 40, m.y + 1560], to, k: 335, g: 1, reach: 1, bend: 1, l: [2, 2.35], bare: 1.3, light: 1, t, hand: { pose: "flat", ang: -100 + 1.5 * wav(t, 3) } });
   return R.back + R.mid + a.front + R.front + R.light;
 }
 
@@ -95,20 +90,20 @@ function ring(t, x, o) {
 }
 const s5 = (t, x) => {
   const a = x.framing === "A", nod = (v) => { let s = 0; for (let i = 0; i < 4; i++) s += bump(v, x.cues.hum[0] + i * 0.35, 0.34); return s; };
-  return ring(t, x, { who: "josie", candles: N1, k: 420, g: 1, gap: lerp(30, 24, settle(t, 11.0, 11.6)), close: E3(t, 10.55, 11.25), head: [760, 980], face: [372, 800], z: a ? push(x, 1.5, 1.56) : push(x, 1.0, 1.04), to: a ? [560, 1330] : null, dlean: 1.2 * nod(t),
+  return ring(t, x, { who: "josie", candles: N1, k: 420, g: 1, gap: lerp(30, 24, settle(t, 11.0, 11.6)), close: E3(t, 10.55, 11.25), head: [760, 980], face: [372, 800], z: a ? push(x, 1.5, 1.56) : push(x, 1.0, 1.04), to: a ? [560, 1395] : null, dlean: 1.2 * nod(t),
     kid: (v) => ({ expr: a ? { from: "uneasy", to: "smallSmile", u: 0.5 * E3(v, 11.4, 11.9) } : { from: "uneasy", to: "smallSmile", u: 0.5 + 0.5 * E3(v, 12.4, 12.9) }, look: a ? K(v, [[10.8, [-0.6, -0.4]], [11.0, [-0.6, 0.8]], [11.7, [-0.6, 0.8]], [11.9, [-0.65, -0.45]]]) : [-0.6, -0.5], dpitch: 5 * (E3(v, 10.95, 11.2) - E3(v, 11.7, 12.0)), droll: 1.4 * nod(v - 0.12) }),
     dad: (v) => ({ expr: a ? { from: "smile", to: "tooThin", u: E3(v, 10.9, 11.4) * 0.8 } : "humming", look: a ? [0.6, 0.75] : K(v, [[12.2, [0.6, 0.6]], [12.5, [0.75, 0.25]]]), talk: x.talk("L04", v), dpitch: 3.5 * nod(v), droll: 2 * nod(v) }) });
 };
-const s14 = (t, x) => (x.framing === "A" ? ring(t, x, { who: "josie", sleeve: 0.4, candles: N2, k: 480, g: 2, gap: 10, close: E3(t, 40.2, 40.95), head: [760, 980], face: [360, 780], z: push(x, 1.4, 1.46), to: [560, 1330],
+const s14 = (t, x) => (x.framing === "A" ? ring(t, x, { who: "josie", sleeve: 0.4, candles: N2, k: 480, g: 2, gap: 10, close: E3(t, 40.2, 40.95), head: [760, 980], face: [360, 780], z: push(x, 1.4, 1.46), to: [560, 1390],
     kid: (v) => ({ expr: "afraid", look: K(v, [[40.7, [-0.6, 0.7]], [41.2, [-0.6, 0.7]], [41.4, [-0.7, -0.5]]]), droll: 3 * settle(v, 40.7, 41.2) }), dad: (v) => ({ expr: "pleased", look: K(v, [[41.2, [0.6, 0.75]], [41.5, [0.75, 0.2]]]), talk: x.talk("L13", v), dpitch: 3 * E3(v, 40.6, 40.95) }) })
   : ring(t, x, { who: "brother", candles: N2, k: 480, g: 2, gap: 38, close: E3(t, 42.05, 42.7), head: [760, 1010], face: [372, 800], z: push(x, 1.0, 1.04), lean: 1.6 * settle(t, 42.5, 43.1),
     kid: (v) => ({ expr: "afraid", look: K(v, [[42.4, [-0.7, 0.7]], [43.0, [-0.7, 0.7]], [43.2, [-0.75, -0.45]]]), droll: 3 * settle(v, 42.5, 43.1) }), dad: (v) => ({ expr: { from: "pleased", to: "tooThin", u: E3(v, 42.4, 42.9) }, look: K(v, [[42.9, [0.6, 0.75]], [43.2, [0.7, 0.3]]]), talk: x.talk("L14", v), dpitch: 3 * E3(v, 42.3, 42.7) }) }));
 
 // ================= 6 WINDOW =================
 function s6A(t, x) {
-  const hor = WR.horizon("WINDOW"), LK = WO.lake({ box: [120, 370, 960, 1262], hor, front: false, lights: [1, 1], prints: null, t }), l = LK.at.lights.map(xy), R = WR.room("WINDOW", t, { candles: N1, out: LK.svg });
+  const hor = WR.horizon("WINDOW"), LK = WO.lake({ box: [250, 370, 1090, 1262], hor, front: false, lights: [1, 1], prints: null, t }), l = LK.at.lights.map(xy), R = WR.room("WINDOW", t, { candles: N1, out: LK.svg });
   const w1 = x.word("L05", "lights"), w2 = x.word("L05", "across"), g = K(t, [[x.f0, [l[0][0] - 90, l[0][1] + 150]], [w1 - 0.5, [l[0][0] - 90, l[0][1] + 150]], [w1 + 0.02, l[0]], [w2 + 0.12, l[0]], [w2 + 0.42, l[1]]]), tap = 9 * (bump(t, w1, 0.3) + bump(t, w2 + 0.4, 0.3));
-  const q = child("brother", "windowKneel", { ...kidOn("brother", "windowKneel", { k: 350 }, [262, 1090]), lean: 2 * E3(t, w2, w2 + 0.4), near: { grip: [g[0] - 4 + tap * 0.4, g[1] + 12] } }, t, (v) => ({ expr: "puzzled", look: K(v, [[w1 - 0.5, [0.7, -0.1]], [w1 - 0.3, [0.8, -0.35]]]), talk: x.talk("L05", v), dyaw: -6 * E3(v, 14.2, 14.5), droll: 3 * settle(v, w2, w2 + 0.5) }));
+  const q = child("brother", "windowKneel", { ...kidOn("brother", "windowKneel", { k: 384 }, [214, 1030]), lean: 2 * E3(t, w2, w2 + 0.4), near: { grip: [g[0] - 4 + tap * 0.4, g[1] + 12], l: [0.86, 0.86] } }, t, (v) => ({ expr: "puzzled", look: K(v, [[w1 - 0.5, [0.7, -0.1]], [w1 - 0.3, [0.8, -0.35]]]), talk: x.talk("L05", v), dyaw: -6 * E3(v, 14.2, 14.5), droll: 3 * settle(v, w2, w2 + 0.5) }));
   const m = xy(q.h.at.mouth), a = 0.2 + 0.22 * (0.5 + 0.5 * wav(t, 2.4)) + 0.2 * x.talk("L05", t), fog = `<ellipse cx="${(m[0] + 120).toFixed(1)}" cy="${(m[1] - 30).toFixed(1)}" rx="${(92 + 60 * a).toFixed(1)}" ry="${(74 + 46 * a).toFixed(1)}" fill="${M.iceL}" opacity="${(a * 0.7).toFixed(3)}"/><ellipse cx="${(m[0] + 112).toFixed(1)}" cy="${(m[1] - 26).toFixed(1)}" rx="${(56 + 40 * a).toFixed(1)}" ry="${(44 + 32 * a).toFixed(1)}" fill="${M.iceL}" opacity="${(a * 0.6).toFixed(3)}"/>`;
   return cam(R.back + R.mid + fog + q.svg + R.front + R.light, push(x), [570, 880]);
 }
@@ -122,7 +117,7 @@ function s6B(t, x) {
 // ================= 7 DOOR =================
 const OPEN = [232, 420, 761, 1649];
 function s7A(t, x) {
-  const u = clamp(lerp(0.1, 0.99, seg(t, x.f0, x.f1 - 0.1)) + 0.012 * wav(t, 0.9)), gust = 0.55 + 0.45 * E3(t, x.f0, x.f0 + 0.5), R = WR.room("DOOR", t, { door: 1, candles: { ...N1, duck: 0.6 * gust, wind: 1 }, blown: 0.3 });
+  const u = clamp(lerp(0.1, 0.99, seg(t, x.f0, x.f1 - 0.02)) + 0.012 * wav(t, 0.9)), gust = 0.55 + 0.45 * E3(t, x.f0, x.f0 + 0.5), R = WR.room("DOOR", t, { door: 1, candles: { ...N1, duck: 0.6 * gust, wind: 1 }, blown: 0.3 });
   const d = dad("doorOut", { rect: OPEN, k: 286, u, light: 1 }, t, (v) => ({ expr: "smile", look: K(v, [[18.4, [0.5, 0.2]], [18.8, [-0.4, 0.5]]]) }));
   return cam(R.back + d.main + d.over + WO.snowBlow(t, gust, { from: [497, 1100] }) + R.mid + R.front + R.light, push(x), [500, 1000]);
 }
@@ -148,11 +143,11 @@ const J2 = [690, 1129], Q2 = [250, 1200];
 function bowls(R, t, o = {}) { const a = R.at([164, 218, 74]), b = R.at([195, 217, 74]); return { bro: (dx = 0, dy = 0) => WX.bowl({ x: a.x + dx, y: a.y + dy, k: a.s * 0.95, t, rings: o.rings, light: 1, shadow: true }).svg, jos: () => WX.bowl({ x: b.x, y: b.y, k: b.s * 0.95, t, rings: o.rings, light: 1, shadow: true }).svg }; }
 function s10A(t, x) {
   const p = x.cues.potDown, R = WR.room("TABLE2", t, { candles: { ...N2, duck: 0.25 * bump(t, p, 0.5) }, farLights: 1 }), P0 = R.at("potTable"), dn = E3(t, x.f0 - 0.15, p), y = P0.y - 330 * (1 - dn) ** 1.0, sh = 3.5 * Math.exp(-6 * Math.max(0, t - p)) * (t > p ? wav(t - p, 0.13) : 0), rg = seg(t, p, p + 0.9);
-  const off = E3(t, p + 0.28, p + 1.1), op = E3(t, p + 0.16, p + 0.4), back = settle(t, 28.05, 28.6, 0.12);
+  const off = E3(t, p + 0.26, p + 1.55), op = E3(t, p + 0.16, p + 0.4), back = settle(t, 28.05, 28.6, 0.12);
   const j = child("josie", "bustFront", { ...kidOn("josie", "bustFront", { k: 340, u: 0 }, J2), lean: 5 * back, far: { hide: true } }, t, (v) => ({ expr: { from: "uneasy", to: "shock", u: 0.55 * E3(v, 28.0, 28.3) - 0.25 * E3(v, 29.0, 29.4) }, look: K(v, [[28.0, [-0.2, -0.8]], [28.6, [-0.35, 0.75]], [29.2, [-0.35, 0.75]], [29.5, [-0.1, -0.85]]]), droll: 3 * settle(v, 28.1, 28.6), pitch: K(v, [[28.0, -8], [28.6, 4]]) }));
   const q = child("brother", "tableBust", { ...kidOn("brother", "tableBust", { k: 299, u: 0 }, Q2), lean: -6 * back }, t, (v) => ({ expr: "shock", look: K(v, [[28.0, [0.5, -0.8]], [28.6, [0.7, 0.5]], [29.3, [0.7, 0.5]], [29.6, [0.5, -0.8]]]), droll: -4 * settle(v, 28.05, 28.55) }));
-  const P = WX.pot({ x: P0.x - 40, y: y + sh, k: P0.s, lid: 1, steam: 0.6, t, shadow: dn > 0.93, light: 1 }), g = [P.at.knob.x + 30 * off, P.at.knob.y - 640 * off ** 1.3];
-  const A = B.armPot({ grip: g, from: [430 + 40 * off, -260 - 420 * off], bend: 1, k: 520, u: 1 - op, light: 1, patch: true }), bw = bowls(R, t, { rings: [rg, seg(t, p + 0.12, p + 1.05), seg(t, p + 0.24, p + 1.2)] }), jig = t > p ? 4 * Math.exp(-7 * (t - p)) * wav(t - p, 0.11) : 0;
+  const P = WX.pot({ x: P0.x - 40, y: y + sh, k: P0.s, lid: 1, steam: 0.6, t, shadow: dn > 0.93, light: 1 }), g = [P.at.knob.x - 170 * E3(t, p + 0.28, p + 0.75), P.at.knob.y - 760 * off ** 1.2];
+  const A = B.armPot({ grip: g, from: [430 - 170 * off, -260 - 560 * off], bend: 1, k: 520, u: 1 - op, light: 1, patch: true }), bw = bowls(R, t, { rings: [rg, seg(t, p + 0.12, p + 1.05), seg(t, p + 0.24, p + 1.2)] }), jig = t > p ? 4 * Math.exp(-7 * (t - p)) * wav(t - p, 0.11) : 0;
   return cam(R.back + R.mid + j.svg + q.svg + R.front + bw.bro(0, -Math.abs(jig)) + P.svg + A.front + R.light, push(x), [540, 1250]);
 }
 // Dad behind them: the same drawing in 10B, 11 and 13
@@ -170,7 +165,7 @@ function s11(t, x) {
   const q = child("brother", "tableBust", { ...kidOn("brother", "tableBust", { k: 299, u: 0 }, Q2), u: pu, lean: 2 * settle(t, w, w + 0.5) }, t, (v) => ({ expr: "stubborn", look: K(v, [[31.75, [0.3, 0.8]], [w, [0.3, 0.8]], [w + 0.15, [0.8, -0.1]]]), dyaw: 8 * settle(v, w + 0.05, w + 0.45), talk: x.talk("L10", v) }));
   const j = child("josie", "bustFront", { ...kidOn("josie", "bustFront", { k: 340, u: 0.5 }, [700, 1129]), u: 0.5 + 0.05 * wav(t, 2.6) - 0.16 * E3(t, w + 0.1, w + 0.5), far: { hide: true } }, t, (v) => ({ expr: "hungry", look: K(v, [[w + 0.2, [-0.2, 0.8]], [w + 0.5, [-0.7, 0.4]], [33.1, [-0.7, 0.4]], [33.4, [-0.2, 0.8]]]), dyaw: -9 * (E3(v, w + 0.3, w + 0.65) - E3(v, 33.2, 33.6)), pitch: 5 }));
   const P = WX.pot({ x: p.x - 60, y: p.y + 70, k: p.s, in: "broth", t, shadow: true, light: 1 }), g = xy(q.b.at.bowlHand ?? [0, 0]), bw = R.at([164, 218, 74]);
-  return cam(R.back + d.main + d.over + R.mid + j.back + j.b.front + j.h.front + q.back + q.b.front + q.h.front + R.front + spoon(j.b) + j.b.hands + q.b.hands + P.svg + WX.steam({ x: P.at.mouth.x, y: P.at.mouth.y, k: p.s, t, h: 46, dir: -0.3 }).svg + R.light, push(x), [640, 1050]);
+  return cam(R.back + d.main + d.over + R.mid + j.back + j.b.front + j.h.front + q.back + q.b.front + q.h.front + R.front + spoon(j.b) + j.b.hands + q.b.hands + P.svg + WX.steam({ x: P.at.mouth.x, y: P.at.mouth.y, k: p.s, t, h: 38, dir: -0.04, amount: 0.8 }).svg + R.light, push(x), [640, 1050]);
 }
 function s12(t, x) {
   const R = WR.room("FACE", t, { bare: true, candles: N2 }), st = dadOn("lie", { k: 860, light: 1 }, [560, 1010]);
@@ -181,13 +176,13 @@ function s12(t, x) {
 function s13(t, x) {
   const a = x.framing === "A", eat = x.cues.eat, ov = WP.push("TABLE2", 1.24, [690, 1129], [-60, 30]), R = WR.room("TABLE2", t, { over: ov, candles: N2, farLights: 1 }), T = ([px, py]) => [630 + (px - 690) * 1.24, 1159 + (py - 1129) * 1.24], p = R.at("potTable");
   const [dx, dy] = T([DADLIE.x, DADLIE.y]), d = dad("lie", { ...DADLIE, x: dx, y: dy, k: 480 * 1.24 }, t, (v) => ({ expr: "waiting", look: [0.15, 0.75] }));
-  const sh = a ? 5 : 5 * (1 - E3(t, eat - 0.4, eat - 0.1)), u = a ? 0.34 : lerp(0.34, 1, E3(t, 38.55, eat + 0.02)) - 0.75 * E3(t, eat + 0.5, eat + 1.05), st = { ...kidOn("josie", "bustFront", { k: 422, u: 0.34 }, T(J2)), u, sleeve: 0, far: { hide: true } };
+  const sh = a ? 5 : 5 * (1 - E3(t, eat - 0.4, eat - 0.1)), u = a ? 0.34 : lerp(0.34, 1, E3(t, 38.55, eat + 0.02)) - 0.75 * E3(t, eat + 0.5, eat + 1.4), st = { ...kidOn("josie", "bustFront", { k: 422, u: 0.34 }, T(J2)), u, sleeve: 0, far: { hide: true } };
   const hd = (v) => (a ? { expr: "hungry", look: K(v, [[36.6, [-0.2, 0.85]], [36.95, [-0.2, 0.85]], [37.08, [0.95, -0.55]], [37.6, [0.95, -0.55]], [37.75, [-0.95, 0.2]], [38.35, [-0.95, 0.2]], [38.5, [-0.2, 0.9]]]), dyaw: K(v, [[37.05, 0], [37.35, 15], [37.65, 15], [38.05, -17], [38.4, -17], [38.7, 0]]), droll: 2 * settle(v, 37.7, 38.1) }
     : { expr: { from: "hungry", to: { from: "chew", to: "tearful", u: 0.6 }, u: E3(v, eat + 0.1, eat + 0.4) }, look: [-0.2, 0.9], blink: E3(v, eat + 0.02, eat + 0.2), tear: clamp((v - eat - 0.35) / 1.6) * 0.75, dpitch: 5 * settle(v, eat - 0.15, eat + 0.25), droll: 3 * settle(v, eat + 0.2, eat + 0.8), open: undefined });
   const j = child("josie", "bustFront", st, t, hd), jx = [2 * wav(t, 0.17) * sh / 5, 1.6 * wav(t, 0.13, 1) * sh / 5];
-  const rel = a ? 0 : E3(t, eat + 0.35, eat + 0.9), q0 = kidOn("brother", "tableBust", { k: 371, u: 1 }, T(Q2)), g0 = [q0.x + 0.86 * 371, q0.y + 0.34 * 371], q = child("brother", "tableBust", { ...q0, u: 1, lean: -3 * rel, far: { grip: [g0[0] - 60 * rel, g0[1] + 210 * rel], to: "rest", u: rel } }, t, (v) => ({ expr: a ? "stubborn" : { from: "stubborn", to: "afraid", u: E3(v, eat, eat + 0.4) }, look: a ? K(v, [[37.7, [0.7, 0.3]], [37.9, [0.85, -0.1]]]) : K(v, [[eat + 0.5, [0.85, 0]], [eat + 0.75, [0.4, 0.9]]]), dyaw: a ? 6 * E3(v, 37.8, 38.1) : 0, dpitch: 10 * (a ? 0 : E3(v, eat + 0.6, eat + 1.0)) }));
+  const rel = a ? 0 : E3(t, eat + 0.35, eat + 0.9), q0 = kidOn("brother", "tableBust", { k: 360, u: 1 }, [T(Q2)[0] + 62, T(Q2)[1] - 6]), g0 = [q0.x + 0.86 * 360, q0.y + 0.34 * 360], q = child("brother", "tableBust", { ...q0, u: 1, lean: -3 * rel, far: { grip: [g0[0] - 60 * rel, g0[1] + 210 * rel], to: "rest", u: rel } }, t, (v) => ({ expr: a ? "stubborn" : { from: "stubborn", to: "afraid", u: E3(v, eat, eat + 0.4) }, look: a ? K(v, [[37.7, [0.7, 0.3]], [37.9, [0.85, -0.1]]]) : K(v, [[eat + 0.5, [0.85, 0]], [eat + 0.75, [0.4, 0.9]]]), dyaw: a ? 6 * E3(v, 37.8, 38.1) : 0, dpitch: 10 * (a ? 0 : E3(v, eat + 0.6, eat + 1.0)) }));
   const P = WX.pot({ x: p.x - 90, y: p.y + 60, k: p.s, in: "broth", t, shadow: true, light: 1 });
-  return cam(R.back + d.main + d.over + R.mid + j.back + j.b.front + j.h.front + q.back + q.b.front + q.h.front + R.front + `<g transform="translate(${jx[0].toFixed(2)} ${jx[1].toFixed(2)})">${spoon(j.b)}${j.b.hands}</g>` + q.b.hands + P.svg + WX.steam({ x: P.at.mouth.x, y: P.at.mouth.y, k: p.s, t, h: 40, dir: -0.5 }).svg + R.light, push(x), T(J2));
+  return cam(R.back + d.main + d.over + R.mid + j.back + j.b.front + j.h.front + q.back + q.b.front + q.h.front + R.front + `<g transform="translate(${jx[0].toFixed(2)} ${jx[1].toFixed(2)})">${spoon(j.b)}${j.b.hands}</g>` + q.b.hands + P.svg + WX.steam({ x: P.at.mouth.x, y: P.at.mouth.y, k: p.s, t, h: 27, dir: 0.1, amount: 0.75 }).svg + R.light, push(x), T(J2));
 }
 
 // ================= 15 BED =================
@@ -196,7 +191,7 @@ function s15(t, x) {
   const j = child("josie", "blanket", kidOn("josie", "blanket", { k: JH.k }, [JH.x + near, JH.y]), t, (v) => ({ expr: a ? "afraid" : { from: "afraid", to: "tender", u: 0.7 * E3(v, 46.5, 47.0) }, look: a ? [0.9, 0.1] : K(v, [[47.2, [0.9, 0.1]], [47.45, [0.5, 0.75]]]), talk: Math.max(x.talk("L15", v), x.talk("L17", v)), droll: 2 * settle(v, 43.9, 44.4) }), "", 0.5);
   const q = child("brother", "blanket", kidOn("brother", "blanket", { k: QH.k }, [QH.x - near, QH.y]), t, (v) => ({ expr: a ? { from: "listening", to: "afraid", u: E3(v, 44.9, 45.2) } : "listening", look: a ? [-0.9, 0] : K(v, [[47.7, [-0.9, 0]], [48.0, [-0.6, -0.5]]]), talk: x.talk("L16", v), droll: -2 * settle(v, 45.1, 45.5) }), "", 0.5);
   const eyes = a ? "" : eyesInDark({ x: 560, y: 560, w: 660, look: K(t, [[bs - 0.12, [0.1, -0.1]], [bs + 0.2, [-0.45, 0.85]]]), blink: bump(t, 46.95, 0.45), t });
-  return cam(R.back + dim(0.8, 884) + eyes + R.mid + j.svg + q.svg + R.front + R.light, a ? push(x, 1.22, 1.27) : push(x, 1.0, 1.04), a ? [540, 1100] : [540, 800], a ? [0, -20] : [0, 0]);
+  return cam(R.back + dim(0.8, 884) + `<rect x="-200" y="-400" width="1500" height="402" fill="${NIGHT()}"/>` + eyes + R.mid + j.svg + q.svg + R.front + R.light, a ? push(x, 1.4, 1.46) : push(x, 1.04, 1.08), a ? [540, 1100] : [540, 800], a ? [0, 60] : [0, 130]);
 }
 
 const DRAW = { 1: s1, 2: s2, 3: s3, "4A": s4A, "4B": s4B, 5: s5, "6A": s6A, "6B": s6B, "7A": s7A, "7B": s7B, 9: s9, "10A": s10A, "10B": s10B, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15 };
