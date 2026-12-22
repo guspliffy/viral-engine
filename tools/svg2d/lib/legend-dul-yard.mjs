@@ -8,7 +8,7 @@
 //   at(name) -> { x, y, k, s }: "ground" (middle of the frame, where the hooves stand) "moon" "window" "gable" "wall", or any [x, y, h] in cm.   cam   the camera.
 //   o: rainT (stillState(t, stops) of folklore/stillness.mjs, or a number)     moon 0..1 how far it is out of the clouds (default 1)     over  camera override
 //      tunnelAt { x, y, r }: from this point back to the left edge the beads are gone (the riders' size); burst [{ x, y, r, t0 }]: beads break there and fall; release { x, y, t0, v }: the rain comes back outward (all three as in stillness.rain)
-//      lamps [{ x, y, r, col, a }]: his head: beads near it turn green, a pool lies on the wet stones      drift px: clouds
+//      lamps [{ x, y, r, col, a }]: his head: beads near it turn green, a pool lies on the wet stones      drift px: clouds      n how many beads (default 66 SILL, 104 YARD)
 //   DY.nightBox(X, d, o)   the rainy night behind an opening (path d) for the cottage.     DY.kit(view, t, over)   the drawing tools both files share (not for scenes).
 // Deterministic. YARD 90-130 KB, SILL's outside 60 KB.
 import * as DU from "./legend-dul-look.mjs";
@@ -92,7 +92,7 @@ const tuft = (x, y, h, n, seed, sway) => { let d = ""; for (let i = 0; i < n; i+
 export function yard(view = "YARD", t = 0, o = {}) {
   const X = kit(view, t, o.over ?? {}), { cam } = X, R = rainOf(o.rainT, t), hz = cam.v.cy, lamps = o.lamps ?? [], cols = dropCols(), sway = Math.sin(t * 1.3) * (1 - 0.7 * R.frozen);
   let tunnel = o.tunnel ?? []; if (o.tunnelAt) { const q = o.tunnelAt; tunnel = tunnel.slice(); for (let x = q.x; x > -q.r; x -= q.r * 0.7) tunnel.push({ x, y: q.y, r: q.r }); }
-  const rn = { ...R, near: view === "SILL" ? 18 : 22, n: view === "SILL" ? 66 : 104, seed: 9, cols, burst: o.burst, tunnel, release: o.release, lamps, tA: o.tA };
+  const rn = { ...R, near: view === "SILL" ? 18 : 22, n: o.n ?? (view === "SILL" ? 66 : 104), seed: 9, cols, burst: o.burst, tunnel, release: o.release, lamps, tA: o.tA };
   const pool = lamps.map((q) => glow(q.x, o.ground ?? X.pr([0, -200, DP.ROOM.yard])[1] + 60, q.r * 1.5, q.col ?? E.glow, 0.5 * (q.a ?? 1), { ry: q.r * 0.34 })).join("");
   if (view === "SILL") {
     const mx = 352, my = 452, box = [150, 180, 930, 1830], wallY = -430, F = flags(X, -260, 700, -430, -26, { rh: 40, rw: 58 });
