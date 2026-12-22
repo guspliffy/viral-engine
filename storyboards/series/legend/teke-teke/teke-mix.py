@@ -109,8 +109,9 @@ fx("re-gasp",END-.42,.75,dur=.41,o=.004,take=4)
 # ---- voices: level, small glue, always clear over the rest
 sp=np.zeros(N)
 for k,q in L.items():
-    x=load(f"{VO}/{k}.wav",af="highpass=70"); put(vox,x*(.172/rms(x)),q["at"]); sp+=seg(q["at"]-.1,q["voEnd"]+.12,.07)
-sp=np.clip(sp,0,1)
+    x=load(f"{VO}/{k}.wav",af="highpass=70"+(",equalizer=f=2400:t=q:w=0.7:g=6" if k in("L02","L27") else "")); put(vox,x*(.172/rms(x)),q["at"]); sp+=seg(q["at"]-.1,q["voEnd"]+.12,.07)
+sp=np.clip(sp,0,1); q2=np.clip(sum(seg(L[k]['at']-.1,L[k]['voEnd']+.1,.07) for k in('L02','L27','L08')),0,1)      # dark, soft voices: the rest makes more room
+for b_ in (bed,sfx,orch): b_*=1-.45*q2
 bed*=(1.0-.62*sp); orch*=(1.05-.72*sp); sfx*=(1-.5*sp)
 mix=bed+sfx+orch+vox; mix[:,int(END*SR):]=0; f=int(.004*SR); mix[:,int(END*SR)-f:int(END*SR)]*=np.linspace(1,0,f)
 mix/=np.max(np.abs(mix))/.95; os.makedirs(os.path.dirname(OUT),exist_ok=True); raw=OUT+".f32"; mix.T.astype(np.float32).tofile(raw)
