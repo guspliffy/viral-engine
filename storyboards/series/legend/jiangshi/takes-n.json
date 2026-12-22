@@ -1,0 +1,196 @@
+{
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious, read 15 % faster",
+   "steps": 30
+  }
+ },
+ "say": {
+  "L103": "They call them jee-ahng-shir. She calls this one Dad.",
+  "L203": "They call them jee-ahng-shir. She calls this one Dad.",
+  "L303": "They call them jee-ahng-shir. She calls this one Dad."
+ },
+ "lines": [
+  [
+   "L102",
+   "N",
+   "If he smells one breath, he drinks them all.",
+   "dark, urgent, a clear warning"
+  ],
+  [
+   "L103",
+   "N",
+   "They call them jiangshi. She calls this one Dad.",
+   "dark and steady on the first sentence, a small pause, then soft and sad"
+  ],
+  [
+   "L104",
+   "N",
+   "The last thing she ever told him was: don't come back.",
+   "sad, honest, steady"
+  ],
+  [
+   "L108",
+   "N",
+   "Mom hadn't slept in nine nights.",
+   "warm, tender"
+  ],
+  [
+   "L109",
+   "N",
+   "She only wanted to say sorry.",
+   "soft pity, clearly voiced"
+  ],
+  [
+   "L111",
+   "N",
+   "Only Dad calls her that. But his words made no cloud.",
+   "warm joy first, then a dark doubt"
+  ],
+  [
+   "L116",
+   "N",
+   "So she talked all night. So he couldn't.",
+   "warm, a little proud, moving forward"
+  ],
+  [
+   "L119",
+   "N",
+   "She held her breath.",
+   "tense, firm, clear"
+  ],
+  [
+   "L120",
+   "N",
+   "But Mom was asleep. And Mom was breathing.",
+   "dark, dread rising"
+  ],
+  [
+   "L122",
+   "N",
+   "It wasn't Dad. It only had his arms.",
+   "grim, calm, certain"
+  ],
+  [
+   "L202",
+   "N",
+   "If he smells one breath, he drinks them all.",
+   "dark, urgent, a clear warning"
+  ],
+  [
+   "L203",
+   "N",
+   "They call them jiangshi. She calls this one Dad.",
+   "dark and steady on the first sentence, a small pause, then soft and sad"
+  ],
+  [
+   "L204",
+   "N",
+   "The last thing she ever told him was: don't come back.",
+   "sad, honest, steady"
+  ],
+  [
+   "L208",
+   "N",
+   "Mom hadn't slept in nine nights.",
+   "warm, tender"
+  ],
+  [
+   "L209",
+   "N",
+   "She only wanted to say sorry.",
+   "soft pity, clearly voiced"
+  ],
+  [
+   "L211",
+   "N",
+   "Only Dad calls her that. But his words made no cloud.",
+   "warm joy first, then a dark doubt"
+  ],
+  [
+   "L216",
+   "N",
+   "So she talked all night. So he couldn't.",
+   "warm, a little proud, moving forward"
+  ],
+  [
+   "L219",
+   "N",
+   "She held her breath.",
+   "tense, firm, clear"
+  ],
+  [
+   "L220",
+   "N",
+   "But Mom was asleep. And Mom was breathing.",
+   "dark, dread rising"
+  ],
+  [
+   "L222",
+   "N",
+   "It wasn't Dad. It only had his arms.",
+   "grim, calm, certain"
+  ],
+  [
+   "L302",
+   "N",
+   "If he smells one breath, he drinks them all.",
+   "dark, urgent, a clear warning"
+  ],
+  [
+   "L303",
+   "N",
+   "They call them jiangshi. She calls this one Dad.",
+   "dark and steady on the first sentence, a small pause, then soft and sad"
+  ],
+  [
+   "L304",
+   "N",
+   "The last thing she ever told him was: don't come back.",
+   "sad, honest, steady"
+  ],
+  [
+   "L308",
+   "N",
+   "Mom hadn't slept in nine nights.",
+   "warm, tender"
+  ],
+  [
+   "L309",
+   "N",
+   "She only wanted to say sorry.",
+   "soft pity, clearly voiced"
+  ],
+  [
+   "L311",
+   "N",
+   "Only Dad calls her that. But his words made no cloud.",
+   "warm joy first, then a dark doubt"
+  ],
+  [
+   "L316",
+   "N",
+   "So she talked all night. So he couldn't.",
+   "warm, a little proud, moving forward"
+  ],
+  [
+   "L319",
+   "N",
+   "She held her breath.",
+   "tense, firm, clear"
+  ],
+  [
+   "L320",
+   "N",
+   "But Mom was asleep. And Mom was breathing.",
+   "dark, dread rising"
+  ],
+  [
+   "L322",
+   "N",
+   "It wasn't Dad. It only had his arms.",
+   "grim, calm, certain"
+  ]
+ ]
+}
