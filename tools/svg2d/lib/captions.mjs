@@ -4,6 +4,7 @@
 //     keep their own time, a run that differs (a spoken spelling from the "say" map, a split hyphen, a missed word) spreads
 //     over the heard run's span.
 //   phrases(words, text, cap): hand-set subtitle phrases ("a|b|c", | splits; default the whole line) -> [{ ws, at }].
+//   capGroups(text): the automatic split for phrases() when nobody set the breaks by hand; ends groups at sentence ends.
 //   captionSvg(words, u, opts): the phrase being said at u seconds into the line, shown WHOLE from its first spoken word
 //     (Jonny 27 Nov: word-by-word fill looked messy); 2 rows split evenly when longer than `wrapAt` characters.
 // Word times must be heard on the FINAL voice files: re-run Whisper after any trim or tempo change (a 1.07 tempo on two
@@ -35,6 +36,25 @@ const r2 = (v) => Math.round(v * 100) / 100;
 export function phrases(words, text, cap) {
   let k = 0;
   return (cap ?? text).split("|").map((ph) => { const ws = words.slice(k, k + ph.trim().split(/\s+/).length); k += ws.length; return { ws, at: ws[0]?.[1] ?? 0 }; }).filter((p) => p.ws.length);
+}
+// capGroups(text): the "a|b|c" split for phrases(), chosen over the whole line at once (Dark River, 22 Dec 2026: the copied
+// one-pass splitter cut one word before a sentence end, "... at the door. Who" | "is there?"). At most `max` letters a group
+// (a single longer word stands alone); a sentence end is free, a comma costs a little, a break mid-sentence a lot.
+export function capGroups(text, { max = 40, ideal = 24 } = {}) {
+  const ws = text.trim().split(/\s+/), n = ws.length, best = [0], from = [0];
+  for (let e = 1; e <= n; e++) {
+    best[e] = Infinity;
+    const brk = /[.!?…]["”’']?$/.test(ws[e - 1]) ? 0 : /[,;:]$/.test(ws[e - 1]) ? 60 : 260;
+    for (let a = e - 1; a >= 0; a--) {
+      const l = ws.slice(a, e).join(" ").length;
+      if (l > max && e - a > 1) break;
+      const c = best[a] + (l - ideal) ** 2 + (l < 9 ? 200 : 0) + brk + 150;
+      if (c < best[e]) { best[e] = c; from[e] = a; }
+    }
+  }
+  const out = [];
+  for (let e = n; e > 0; e = from[e]) out.unshift(ws.slice(from[e], e).join(" "));
+  return out.join("|");
 }
 // HOUSE SIZE (Jonny 28 Nov, Pandora draft 1: "the subtitles are too big"): subtitles are at most 74 px. The Boy Who Cried
 // Wolf caption trial used 104 px and that number was copied into the next board unnoticed. A bigger maxFs is clamped to
