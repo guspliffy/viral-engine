@@ -71,7 +71,7 @@ function scene19(v, t, x, B) {
   // frost: the white hand freezes from the touch
   const frost = frostOf(s.pts, clamp((t - 47.2) / 1.4));
   x.face(s.pts.head[0], s.pts.head[1], at.k * 0.5); x.face(G.D.pts.head[0], G.D.pts.head[1], G.A.k * 0.5);
-  const breath = t < PULL ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: 45.5, owner: "june" }) : "";
+  const breath = t < PULL ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: x.t0 * 30, strength: 0.6, owner: "june" }) : "";
   const set = K.set(v, t, { hall, out: { prints: "one", heap: 0.3 }, door: { open: 100, chain: "off" }, heads: [boxOf(s.pts.head, 0.7 * at.k), boxOf(G.D.pts.head, 0.7 * G.A.k)] });
   return K.frame(v, t, { set, porch: [gSvg], inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], post: G.D.front + frost, nocast: true }], la: 0.5, breath });
 }
@@ -134,8 +134,17 @@ function draw20(t, x) {
   const open = B ? doorOpen20(t) : 100;
   const slam = t >= cs.slam[1] ? t - cs.slam[1] : undefined;
   const set = K.set(v, t, { hall, out: { prints: "one", heap: 0.3 }, door: { open, chain: "off", ...(slam != null ? { slam } : {}) }, heads: [boxOf(s.pts.head, 0.7 * at.k), boxOf(bD.pts.head, 0.7 * (bs.at?.k ?? bTo.k))] });
-  const breath = !B && t < 48.0 ? "" : B && t > 52.25 ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: 52.3, owner: "june" }) : "";
-  return K.frame(v, t, { set, porch: [gSvg, bD.svg], inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], post: grl.D.front + frost, nocast: true }], la: B ? 0.5 : 1, breath });
+  // Sam's two hands and green sleeves on the leaf's inner face for 6 f as it swings past (he pushes it from behind; only the hands show)
+  let samHands = "";
+  if (B && t >= 51.88 && t < 51.88 + 6 / 30) {
+    const lh = set.D.at.leafHands, Sa = K.put(v, "sam", [60, 150], 180, 0, null), SS = actorOf("sam", "snow", 0, 1, Sa.yaw >= 0 ? 1 : -1), id = LB.uid("smh");
+    let st = SS.rest(t);
+    for (const [side, q] of [["R", lh[0]], ["L", lh[1]]]) st = reachTo(SS, st, side, () => pxHH([q.x, q.y], Sa), { t: 1, t0: 0, ramp: 0.05, step: false, lean: 4, pose: "open" });
+    const body = drawLayered(K.sam("snow", { side: 1 }), st.pose ?? SS.rest(t).pose, { x: Sa.x + (st.x ?? 0) * Sa.k, y: Sa.y, k: Sa.k, yaw: Sa.yaw, on: "floor" }), r = 0.8 * Sa.k;
+    samHands = `<clipPath id="${id}">${lh.map((q) => `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r.toFixed(1)}"/>`).join("")}</clipPath><g clip-path="url(#${id})">${body}</g>`;
+  }
+  const breath = !B && t < 48.0 ? "" : B && t > 52.25 ? BP.breath(s.pts.mouth, 1, Aj.k, t, { start: 52.3 * 30, strength: 0.6, owner: "june" }) : "";
+  return K.frame(v, t, { set, porch: B ? [bD.svg, gSvg] : [gSvg, bD.svg], inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], post: grl.D.front + frost, nocast: true }], afterDoor: samHands, la: B ? 0.5 : 1, breath });
 }
 
 // ================================================================ SHOT 21
@@ -145,18 +154,28 @@ function draw21(t, x) {
   const v = { ...V21a, F: lerp(1750, 1900, clamp((t - x.t0) / (x.t1 - x.t0))) };
   LB.mood("calm");
   const Aj = K.put(v, "june", [40, 135], 30, 0, null), As = K.put(v, "sam", [82, 160], 210, 0, null);
-  const w = whiteAt(t) || 1, JJ = actorOf("june", "calm", 1, 1, 1), SS = actorOf("sam", "calm", 1, 1, 1);
+  const JJ = actorOf("june", "calm", 1, 1, 1), SS = actorOf("sam", "calm", 1, 1, 1);
   const cam = { x: Aj.x, y: Aj.y, k: Aj.k };
-  const s = sib("warmHand", JJ, SS, t - 53.75, { at: 0.8, breath: 1.2, yaw: Aj.yaw, cam });
-  const at = { x: Aj.x - s.J.x * Aj.k, y: Aj.y, k: Aj.k };
+  const bolt = clamp((t - 52.7) / 0.3), chain = t < 53.35 ? "off" : "on", dAt = BD.door(v, t, { open: 0, bolt, chain }).at;
+  const s = sib("warmHand", JJ, SS, t - 53.75, { at: 0.8, breath: 1.2, yaw: Aj.yaw, cam, expr: { state: "talk", talk: x.talk("L16", t) } });
+  const at = { x: Aj.x - s.J.x * Aj.k, y: Aj.y, k: Aj.k }, at0 = { x: at.x, y: at.y, k: at.k };
+  // June's good (right) hand: on the bolt, then the chain (53.35), then back to her side; the white (left) hand held against her chest until Sam takes it
+  const pt = (q) => [q.x, q.y], b0 = pt(dAt.boltKnob), c0 = pt(dAt.chainEnd);
+  const tgR = (tt) => pxHH(tt < 53.1 ? b0 : [lerp(b0[0], c0[0], sm((tt - 53.1) / 0.25)), lerp(b0[1], c0[1], sm((tt - 53.1) / 0.25))], at0);
+  let stJ = { pose: s.J.pose, Y: s.J.yaw, x: s.J.x };
+  stJ = reachTo(JJ, stJ, "R", tgR, { t, t0: 52.3, t1: 54.9, ramp: 0.45, step: false, lean: 6, pose: "hold" });
+  const ch = BP.ptsOf(K.june("calm", { white: 1 }), stJ.pose, { x: at.x + s.J.x * at.k, y: at.y, k: at.k, yaw: s.J.yaw }).chest;
+  stJ = reachTo(JJ, stJ, "L", () => pxHH([ch[0], ch[1] + 0.25 * at.k], at0), { t, t0: 52.3, t1: 55.2, ramp: 0.45, step: false, lean: 0, pose: "hold" });
+  s.J.pose = stJ.pose;
+  if (DBG) console.error("s21hand", t.toFixed(2), "bolt", b0.map(Math.round), "chain", c0.map(Math.round), "x0", Math.round(at.x), Math.round(at.y));
   const svg = drawSib(K.june("calm", { white: 1, side: 1 }), K.sam("calm", { side: 1 }), s, { ...at });
   const jP = BP.ptsOf(K.june("calm", { white: 1 }), s.J.pose, { x: at.x + s.J.x * at.k, y: at.y, k: at.k, yaw: s.J.yaw });
   const sP = BP.ptsOf(K.sam("calm"), s.S.pose, { x: at.x + s.S.x * at.k * KS, y: at.y, k: at.k * KS, yaw: s.S.yaw });
   if (DBG) console.error("s21", t.toFixed(2), "june head", jP.head.map(Math.round), "sam head", sP.head.map(Math.round), "k", Math.round(at.k), "hand", s.pts.hand, "mouth", s.pts.mouth);
   x.face(jP.head[0], jP.head[1], at.k * 0.5); x.face(sP.head[0], sP.head[1], at.k * KS * 0.5);
-  const bolt = clamp((t - 52.7) / 0.3), chain = t < 53.35 ? "off" : "on";
   const set = K.set(v, t, { hall: { ...hall, max: 0.5 }, door: { open: 0, bolt, chain }, heads: [boxOf(jP.head, 0.7 * at.k), boxOf(sP.head, 0.7 * at.k * KS)] });
-  return K.frame(v, t, { set, inside: [{ svg, foot: [at.x, at.y] }], la: 1 });
+  const breath = BP.breath(s.pts.screen(s.pts.mouth, at), Math.cos(s.S.yaw * Math.PI / 180) >= 0 ? 1 : -1, at.k * KS, t, { start: 54.8 * 30, period: 33, count: 2, strength: 0.8, owner: "sam" });
+  return K.frame(v, t, { set, inside: [{ svg, foot: [at.x, at.y], post: frostOf(jP, lerp(1, 0.75, sm((t - 54.8) / 0.25))) }], la: 1, breath });
 }
 
 export const shots = [{ shot: 19, draw: draw19 }, { shot: 20, draw: draw20 }, { shot: 21, draw: draw21 }];
