@@ -27,76 +27,28 @@
  },
  "lines": [
   [
-   "L107",
-   "B",
-   "And when they're all gone?",
-   "worried, clear"
+   "L109",
+   "N",
+   "The next night... he brought meat.",
+   "dark, intrigued, unhurried"
   ],
   [
-   "L207",
-   "B",
-   "And when they're all gone?",
-   "worried, clear"
+   "L209",
+   "N",
+   "The next night, their father brought meat.",
+   "dark, intrigued, unhurried"
   ],
   [
-   "L307",
-   "B",
-   "And when they're all gone?",
-   "worried, clear"
+   "L309",
+   "N",
+   "The next night, he brought meat.",
+   "slow, steady, dark, a short pause after night"
   ],
   [
-   "L407",
-   "B",
-   "And when they're all gone?",
-   "worried, clear"
-  ],
-  [
-   "L131",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L231",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L331",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L431",
-   "B",
-   "Josie got taller last night!",
-   "laughing, proud of her"
-  ],
-  [
-   "L133",
-   "B",
-   "None. We used them all.",
-   "innocent, plain"
-  ],
-  [
-   "L233",
-   "B",
-   "None. We used them all.",
-   "innocent, plain"
-  ],
-  [
-   "L333",
-   "B",
-   "None. We used them all.",
-   "innocent, plain"
-  ],
-  [
-   "L433",
-   "B",
-   "None. We used them all.",
-   "innocent, plain"
+   "L409",
+   "N",
+   "And the next night, he brought them meat.",
+   "dark, intrigued, steady pace"
   ]
  ]
 }
