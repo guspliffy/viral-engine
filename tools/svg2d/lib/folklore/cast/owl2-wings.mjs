@@ -1,179 +1,180 @@
-// La Lechuza's wings: the shut coat with two bumps, the wrapped coat, the gate, the walls of feathers (A2, 22 Dec 2026). USAGE follows in the header below.
+// La Lechuza (new version): HER WINGS: the shut coat with its two bumps, the wrapped coat, the gate, the walls of feathers (A2, 22 Dec 2026). Truth: key-I4, lechuza-sheet, crop-front.
+//USAGE//
 import * as LZ from "../../legend-lz-look.mjs";
-import { path, sample, taperLine } from "./kun-hands.mjs";
-const { M, E, lerp, clamp, hash, mix, uid } = LZ;
-export const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
-const f3 = (v) => { const q = Math.round(v * 1000) / 1000; return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
+import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
+import { kit } from "./owl2-feathers.mjs";
+const { M, E, lerp, clamp, hash, mix } = LZ;
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
-export const fill = (d, c, op = 1) => `<path d="${d}" fill="${c}"${op < 1 ? ` opacity="${f3(op)}"` : ""}/>`;
-const j = (s, a = 1) => (hash(s) * 2 - 1) * a;
+export const fill = (d, c, op = 1) => `<path d="${d}" fill="${c}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`;
+const j = (s, a = 1) => (hash(s) * 2 - 1) * a, D = Math.PI / 180;
+const TONE = { lit: .45, mid: 0, dark: -.55, line: -1 };
 
-// ---------- the brush: a few seeded feather shapes per picture, stamped with <use>. Root 0,0, tip 0,100, WC wide.
-const TONES = () => ({
-  lit: { f: mix(M.feat, M.featL, 0.42), d: mix(M.feat, M.featL, 0.08), e: M.featL, g: mix(mix(M.gold, M.litD, 0.25), M.featGL, 0.14), gd: M.goldD },
-  mid: { f: M.feat, d: mix(M.feat, M.featD, 0.55), e: mix(M.feat, M.featL, 0.4), g: mix(mix(M.gold, M.litD, 0.3), M.feat, 0.12), gd: M.goldD },
-  dark: { f: mix(M.feat, M.featD, 0.5), d: M.featD, e: mix(M.feat, M.featD, 0.15), g: mix(M.goldD, M.feat, 0.25), gd: mix(M.goldD, M.featD, 0.6) },
-  line: { f: mix(M.featD, M.feat, 0.15), d: mix(M.featD, E.ink, 0.35), e: mix(M.featD, M.feat, 0.5), g: null, gd: null },
-  down: { f: M.down, d: M.downD, e: mix(M.down, E.white, 0.25), g: null, gd: null },
-});
-const WC = { covert: 36, primary: 21, tuft: 34, tuftR: 34, small: 44 };
-const VAR = { covert: 5, primary: 4, tuft: 2, tuftR: 2, small: 3 };
-const OUT = {
-  covert: ["M-5 0C-14 14-18 38-17 60-16 77-8 90 1 101 9 91 17 77 17 58 18 36 14 14 6 0Z", "M-5 0C-15 16-18 40-18 62-17 74-13 82-9 88L-8 82-3 97 2 102C10 92 17 78 17 60 18 38 14 14 6 0Z", "M-5 0C-14 14-17 36-17 58-16 76-9 88-2 100 6 95 12 86 15 76L11 73 17 66C18 42 15 16 6 0Z"],
-  small: ["M-8 0C-20 16-23 42-21 62-19 80-9 92 0 101 10 92 20 80 21 60 23 38 19 14 8 0Z", "M-8 0C-21 18-23 44-22 64-19 78-14 85-9 90L-7 84 1 101C11 91 20 78 21 58 22 36 18 14 8 0Z", "M-8 0C-20 14-23 40-21 60-19 78-10 90-1 101 7 95 14 88 18 78L14 75 21 66C23 42 19 16 8 0Z"],
-  primary: ["M-4 0C-9 14-11 34-10.500 60L-7 65-10.300 69C-9 83-5 95 0 102 5 95 9 82 10 64 10.500 38 9 14 4 0Z", "M-4 0C-9 18-11 40-10 66-9 80-6 88-4 92L-2 85 1 102C6 94 10 80 10 60L6.500 54 10.200 49C10.500 30 8 14 4 0Z", "M-4 0C-9 20-11 44-10 72-8 86-3 97 2 103 7 92 10.500 74 10 52 10.500 32 8 14 4 0Z", "M-4 0C-9 16-11 40-10.300 62-10 70-9 78-7 84L-3 78-4 93 1 88 3 97C8 86 10.500 72 10 54L6 50 10.200 44C10 28 8 12 4 0Z"],
-  tuft: ["M-9 0C-18 24-17 52-6 78L1 100C7 82 16 50 11 0Z", "M-9 0C-19 20-19 48-12 66L-8 64-1 100C8 78 15 48 11 0Z"],
-};
-const GOLD = {
-  covert: ["M-17 62C-12 71-6 67 0 71 6 75 12 69 17 61 17 78 9 91 1 101-8 90-16 78-17 62Z", "M-18 66C-12 63-7 74 1 73 8 72 11 62 17 62 17 78 10 92 2 102L-3 97-8 82-9 88C-13 82-17 75-18 66Z", "M-17 63C-10 70-2 64 5 70 8 73 10 72 12 74L15 76C12 86 6 95-2 100-9 88-16 77-17 63Z"],
-  primary: ["M-10.300 69C-6 60-3 68 1 63 5 58 7 65 10 60 10 80 5 95 0 102-5 95-9 83-10.300 69ZM-10.500 44C-6 40-3 47 0 42L1 52C-3 57-7 50-10.500 57Z", "M-10 52C-6 57-3 50-2 60L-1.500 84-4 92C-7 86-9 78-10 66ZM3 66C6 62 8 66 10 62 10 80 6 94 1 102 0 88 3 78 3 66ZM1.500 28C5 23 7 29 9 25L10.200 42C7 40 5 46 2 44Z", "M-10 72C-5 66-2 76 3 70 6 66 8 72 10 68 9 84 6 95 2 103-4 96-8 86-10 72ZM-9.500 34C-7 30-4 37-2 33L-3 48C-6 52-8 46-10.500 50Z", "M-9.500 76-7 84-3 78-4 93 1 88 3 97C8 86 10.500 72 10 62 5 66 2 60-1 68-4 74-7 70-9.500 76Z"],
-};
-function art(kind, v, tone, w) {
-  const C = TONES()[tone], st = (o, q = 1, c = E.ink) => `fill="none" stroke="${c}" stroke-width="${f1(w * q)}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` opacity="${o}"` : ""}`, base = OUT[kind === "tuftR" ? "tuft" : kind], out = base[v % base.length];
-  if (kind === "tuft" || kind === "tuftR") return `<path d="${out}" fill="${C.f}"/><path d="M-4 20C-3 46 0 66 1 84M5 10C6 30 5 44 4 56" ${st(.5, .4)}/><path d="${out}" ${st(1, .85)}/>` + (kind === "tuftR" ? `<path d="M10 14C13 48 6 80 0 99" ${st(1, 1.15, E.moonRim)}/>` : "");
-  if (kind === "primary") return `<path d="${out}" fill="${C.f}"/><path d="M-4 0C-9 14-10 26-10 38-6 32-3 46 0 38 3 30 6 40 9.600 32 9 16 7 8 4 0Z" fill="${C.d}"/><path d="M-10 36C-11 58-9 78-3 92-6 78-7.500 58-7 34Z" fill="${C.e}"/>`
-    + (C.g ? `<path d="${GOLD.primary[v % 4]}" fill="${C.g}"/><path d="M4 72C6 77 4 85 2 90 1 83 2 77 4 72ZM-5 78C-3.500 81-4 85-5 87-7 85-6.500 81-5 78Z" fill="${C.f}"/>` : "") + `<path d="M0 6C1 40 1 70 0 96M-6 24C-7 40-7 50-6 58M5 44C6 56 5 66 4 74" ${st(.7, .42)}/><path d="${out}" ${st(1)}/>`;
-  const sc = kind === "small", X = sc ? 1.25 : 1, gold = C.g && (sc ? v === 1 : v !== 4);
-  return `<path d="${out}" fill="${C.f}"/><g${sc ? ' transform="scale(1.250 1)"' : ""}><path d="M-5 0C-14 14-16 28-17 42-12 36-9 48-4 40 0 34 4 46 9 39 12 35 15 44 17 38 16 22 12 10 6 0Z" fill="${C.d}"/><path d="M-17 44C-18 64-15 78-7 90-11 76-13 60-12.500 40Z" fill="${C.e}"/>`
-    + (gold ? `<path d="${GOLD.covert[v % 3]}" fill="${C.g}"/><path d="M0 80C3 79 4 84 3 89 1 92-2 90-2 86-2 83-1 81 0 80Z" fill="${C.f}"/>` : "") + (v !== 3 && C.g && !sc ? `<path d="M${v % 2 ? -7 : 6} 47C${v % 2 ? -3 : 10} 47 ${v % 2 ? -3 : 10} 58 ${v % 2 ? -7 : 6} 58 ${v % 2 ? -11 : 2} 57 ${v % 2 ? -11 : 2} 48 ${v % 2 ? -7 : 6} 47Z" fill="${C.g}"/>` : "") + `</g>`
-    + `<path d="M0 8C1 34 1 58 1 ${gold ? 76 : 92}M-9 30C-9 42-8 50-6 58M9 24C10 36 9 46 7 54" ${st(.7, .42)}/><path d="${out}" ${st(1)}/>`;
-}
-export function brush(inkPx = 5) {
-  const used = new Map();
-  const get = (kind, v, tone, s) => { const q = Math.round(Math.log2(s) * 1.5), key = `${kind}|${v}|${tone}|${q}`; if (!used.has(key)) used.set(key, { id: uid("f"), kind, v, tone, w: inkPx / 2 ** (q / 1.5) }); return used.get(key).id; };
-  return {
-    flip: 1,   // -1: mirrored feathers (the other wing)
-    // one feather from its root a to its tip b, w px wide
-    put(kind, seed, tone, a, b, w) {
-      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sx = w / WC[kind] * this.flip, sy = l / 100;
-      const id = get(kind, Math.floor(hash(seed) * VAR[kind]), tone, Math.sqrt(Math.abs(sx) * sy) || 1);
-      return `<use href="#${id}" transform="matrix(${f3(dy / l * sx)} ${f3(-dx / l * sx)} ${f3(dx / 100)} ${f3(dy / 100)} ${f1(a[0])} ${f1(a[1])})"/>`;
-    },
-    defs() { return `<defs>${[...used.values()].map((u) => `<g id="${u.id}">${art(u.kind, u.v, u.tone, u.w).replace(/(\.\d)00/g, "$1").replace(/\.250/g, ".25")}</g>`).join("")}</defs>`; },
-  };
+// ---------- the brush: A1's kit, a feather put from its root a to its tip b, w px wide. barb: fine barbs on top (the close views)
+export function brush(k, t = 0, o = {}) {
+  const F = kit({ k, t, seed: o.seed ?? 1, rim: { side: -1, col: o.rimL ?? E.moonRim, a: 1 }, rim2: { side: 1, col: o.rimR ?? E.moonRim, a: 1 }, wind: o.wind ?? 1 }), bid = LZ.uid("b"); let used = false;
+  const barb = () => `<g id="${bid}" fill="none" stroke-linecap="round"><path d="${Array.from({ length: 9 }, (_, i) => { const y = 24 + i * 7.6 + j(i, 1.5), a = 15 + 4 * hash(i + 3), b = 15 + 4 * hash(i + 7); return `M2 ${f1(y)}Q${f1(a * .6)} ${f1(y + 3)} ${f1(a)} ${f1(y + 9)}M-1 ${f1(y + 3)}Q${f1(-b * .6)} ${f1(y + 6)} ${f1(-b)} ${f1(y + 12)}`; }).join("")}" stroke="${E.ink}" stroke-width=".7" opacity=".34"/><path d="${Array.from({ length: 6 }, (_, i) => { const y = 30 + i * 10 + j(i + 20, 2), a = 13 + 6 * hash(i + 33); return `M${f1(-3)} ${f1(y)}Q${f1(-a * .6)} ${f1(y + 3)} ${f1(-a)} ${f1(y + 9)}`; }).join("")}" stroke="${M.featL}" stroke-width=".9" opacity=".5"/></g>`;
+  return { F, put(kind, seed, tone, a, b, w, rim = 0) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) / D, tn = typeof tone === "string" ? TONE[tone] : tone;
+    const kd = kind === "covert" && tn <= -.8 ? "plain" : kind, s = F.feather(kd, { x: a[0], y: a[1], ang, len, w: Math.min(len * .42, w / 2), seed, tone: tn, rim });
+    if (!o.barb || kind === "tuft") return s; used = true;
+    return s + `<use href="#${bid}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(w / 42 * 100) / 100} ${Math.round(len) / 100})"/>`;
+  }, defs: () => F.defs() + (used ? `<defs>${barb()}</defs>` : "") };
 }
 
-// ---------- a surface: G[row][col] = [x, y]; u across (0..1), v along the feathers (0 root .. 1 tip). Smooth in both.
+// ---------- a surface: G[row][col] = [x, y]; u across (0..1), v along the feathers (0 root .. 1 tip). Smooth in both; posed by blending two grids.
 const cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
-const at4 = (n, s) => { const i = Math.min(n - 2, Math.max(0, Math.floor(s * (n - 1)))); return [i, s * (n - 1) - i]; };
-const line = (P, s) => { const N = P.length, [i, u] = at4(N, s), q = (k) => k < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : k >= N ? [2 * P[N - 1][0] - P[N - 2][0], 2 * P[N - 1][1] - P[N - 2][1]] : P[k], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return [cr(a[0], b[0], c[0], d[0], u), cr(a[1], b[1], c[1], d[1], u)]; };
+const line = (P, s) => { const N = P.length, i = Math.min(N - 2, Math.max(0, Math.floor(s * (N - 1)))), u = s * (N - 1) - i, q = (k) => k < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : k >= N ? [2 * P[N - 1][0] - P[N - 2][0], 2 * P[N - 1][1] - P[N - 2][1]] : P[k];
+  if (u < 0 || u > 1) { const a = P[u < 0 ? 0 : N - 1], b = P[u < 0 ? 1 : N - 2], w = u < 0 ? -u : u - 1; return [a[0] + (a[0] - b[0]) * w, a[1] + (a[1] - b[1]) * w]; }
+  const a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); return [cr(a[0], b[0], c[0], d[0], u), cr(a[1], b[1], c[1], d[1], u)]; };
 export const surf = (G) => (u, v) => line(G.map((r) => line(r, u)), v);
-export const blendG = (A, B, u) => A.map((r, a) => r.map((p, b) => [lerp(p[0], B[a][b][0], u), lerp(p[1], B[a][b][1], u)]));
+export const blendG = (A, B, u) => A.map((r, a) => { const w = typeof u === "function" ? u(a / (A.length - 1)) : u; return r.map((p, b) => [lerp(p[0], B[a][b][0], w), lerp(p[1], B[a][b][1], w)]); });
 export const placeG = (G, x, y, k, sx = 1) => G.map((r) => r.map((p) => [x + p[0] * k * sx, y + p[1] * k]));
-// rows of feathers on a surface, the last row first. rows: [{ v, len, n, kind, tone: name | (u, v) => name, wide, jit, u0, u1, skip }]
+// rows of feathers on a surface, the tip row first. rows: [{ v, len (share of v), n, kind: name | (hash) => name, tone: name | number | (u, v, hash, [x, y]) => , wide 1.5, jit, u0, u1, skip, rim0, rim1 (the first / last feather carries this rim) }]
 export function rowsOn(br, S, rows, o = {}) {
   const { seed = 1, t = 0, wind = 0.3, k = 300 } = o; let s = "";
-  [...rows].reverse().forEach((r, ri) => {
-    const n = r.n, u0 = r.u0 ?? 0, u1 = r.u1 ?? 1, sd = seed * 97 + (rows.length - ri) * 13.7;
+  rows.map((r, ri) => [r, ri]).reverse().forEach(([r, ri]) => {
+    const n = r.n, u0 = r.u0 ?? 0, u1 = r.u1 ?? 1, sd = seed * 97 + ri * 13.7;
     for (let q = 0; q < n; q++) {
-      const i = (o.dir ?? 1) > 0 ? n - 1 - q : q, hs = sd + i * 3.1, off = ri % 2 ? 0.5 : 0, u = clamp(lerp(u0, u1, (i + 0.25 + off * 0.5 + j(hs, 0.13)) / n));
+      const i = (o.dir ?? 1) > 0 ? n - 1 - q : q, hs = sd + i * 3.1, u = lerp(u0, u1, clamp((i + (ri % 2 ? .62 : .38) + j(hs, .13)) / n));
       if (r.skip && hash(hs + 5) < r.skip) continue;
-      const v = r.v + j(hs + 1, 0.012), L = r.len * (1 + j(hs + 2, r.jit ?? 0.1)), du = j(hs + 3, 0.02);
-      const a = S(u, v), b = S(clamp(u + du, -0.05, 1.05), v + L), a2 = S(u - 0.5 / n, v), b2 = S(u + 0.5 / n, v), wd = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
-      const c = S(u - 0.5 / n, v + L * 0.7), d = S(u + 0.5 / n, v + L * 0.7), w2 = Math.hypot(c[0] - d[0], c[1] - d[1]);
-      if (wind && hash(hs + 7) < 0.3) { const g = Math.sin(t * (5 + 4 * hash(hs)) + hs) * wind * 0.035 * k; b[0] += g; b[1] += g * 0.3; }
-      if (o.puff) { const e = o.puff(u, v + L); if (e) { b[0] += e[0]; b[1] += e[1]; } }
-      s += br.put(r.kind ?? "covert", hs, typeof r.tone === "function" ? r.tone(u, v + L * 0.6, hs) : r.tone ?? "mid", a, b, Math.max(wd, w2) * (r.wide ?? 1.5));
+      const h = .5 * (u1 - u0) / n, v = r.v + j(hs + 1, .012), L = r.len * (1 + j(hs + 2, r.jit ?? .1)), kind = typeof r.kind === "function" ? r.kind(hash(hs + 11), u) : r.kind ?? "covert";
+      const a = S(u, v), b = S(u + j(hs + 3, .018), v + L), a2 = S(u - h, v), b2 = S(u + h, v), c = S(u - h, v + L * .7), d = S(u + h, v + L * .7), w = Math.max(Math.hypot(a2[0] - b2[0], a2[1] - b2[1]), Math.hypot(c[0] - d[0], c[1] - d[1]));
+      if (wind && hash(hs + 7) < .28) { const g = (Math.sin(t * (4 + 4 * hash(hs)) + hs) + .4 * Math.sin(t * 9.3 + hs * 2)) * wind * .03 * k; b[0] += g; b[1] += g * .3; }
+      if (o.puff) o.puff(a, b, u, v, L, hs);
+      s += br.put(kind, hs, typeof r.tone === "function" ? r.tone(u, v + L * .6, hash(hs + 3), b) : r.tone ?? "mid", a, b, w * (r.wide ?? 1.5), i === 0 ? r.rim0 ?? 0 : i === n - 1 ? r.rim1 ?? 0 : 0);
     }
   });
   return s;
 }
 export const edgePts = (S, u, a = 0, b = 1, n = 12) => Array.from({ length: n + 1 }, (_, i) => S(u, lerp(a, b, i / n)));
 export const outline = (S, v0 = 0, v1 = 1) => [...edgePts(S, 0, v0, v1), ...Array.from({ length: 9 }, (_, i) => S((i + 1) / 10, v1)), ...edgePts(S, 1, v0, v1).reverse(), ...Array.from({ length: 9 }, (_, i) => S(1 - (i + 1) / 10, v0))];
-// the moon rim along an edge of a surface: broken, hand-cut, only on the silhouette
-export function rimEdge(S, u, a, b, w, col = E.moonRim, seed = 1, n = 5) { let s = ""; for (let i = 0; i < n; i++) { const p = lerp(a, b, (i + 0.06 + 0.1 * hash(seed + i)) / n), q = lerp(a, b, (i + 0.94 - 0.14 * hash(seed + i + 9)) / n); s += taperLine(edgePts(S, u, p, q, 4), w, { col }); } return s; }
+const stroke = (d, w, c = E.ink, f = "none") => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+// small ragged feathers down the leading edge of a wing (u = 0), each with the moon on its outer side: rim 1 = screen left, 2 = screen right
+const shag = (br, S, a, b, n, k, seed, tone, rim) => { let s = ""; for (let i = n - 1; i >= 0; i--) { const v = lerp(a, b, (i + .5) / n); s += br.put(hash(seed + i, 2) < .5 ? "plain" : "scale", seed + i, tone + .15, S(.06, v - .02), S(-.03 - .035 * hash(seed + i), v + (b - a) / n * (1.5 + 1.1 * hash(seed + i + 40))), k * .1, rim); } return s; };
 
-// one baby's breath: about 1.1 s, quick in, slow out; hold = seconds without breath are the caller's (pass 0)
-export const babyBreath = (t) => { const u = ((t / 1.1) % 1 + 1) % 1; return u < 0.4 ? sm(0, 0.4, u) : 1 - sm(0.4, 0.95, u); };
+// ---------- one long feather that bends (the tips that close like fingers): C = its centre line, root first; w = half width px
+export function bent(C, w, { seed = 1, tone = 0, lw = 6, rim = null, gold = 1 } = {}) {
+  const P = sample(C, 8), N = P.length, f = tone < 0 ? mix(M.feat, M.featD, -tone) : mix(M.feat, M.featL, tone * .8), prof = (s) => w * Math.min(1, .5 + s * 2.4) * Math.max(.03, 1 - Math.max(0, (s - .6) / .4) ** 2.1), T = tubePts(P, prof, { tip: false }), l = T.slice(0, N), r = T.slice(N).reverse();
+  const nick = (S, sd, q) => S.map((p, i) => { const s = i / (N - 1), h = hash(sd + i); return s > .3 && s < .97 && h < .16 ? [lerp(p[0], P[i][0], .5), lerp(p[1], P[i][1], .5), 1] : p; }), L = nick(l, seed * 3.1, 0), R = nick(r, seed * 5.7, 1), d = path([...L, ...R.slice().reverse()]), at = (S, s, m) => { const i = clamp(Math.round(s * (N - 1)), 0, N - 1); return [lerp(P[i][0], S[i][0], m), lerp(P[i][1], S[i][1], m)]; };
+  let g = "", x = ""; const blot = (S, s0, s1, m) => path([[...at(S, s0, .97), 1], at(S, lerp(s0, s1, .2), .4), [...at(S, lerp(s0, s1, .32), .12), 1], at(S, lerp(s0, s1, .6), m), at(S, lerp(s0, s1, .82), .3), [...at(S, s1, .97), 1], at(S, lerp(s0, s1, .5), .98)]);
+  if (gold) for (let i = 0; i < 4; i++) { const s = .34 + i * .17 + .04 * hash(seed + i); g += fill(blot(i % 2 ? L : R, s, s + .13 + .05 * hash(seed + i + 9), .06), i % 3 ? mix(M.gold, M.feat, .1) : M.goldD) + (i > 1 ? fill(blot(i % 2 ? R : L, s + .05, s + .13, .3), M.goldD) : ""); }
+  for (let i = 0; i < 7; i++) { const s = .16 + i * .11, S = i % 2 ? L : R; x += taperLine([at(S, s, .12), at(S, s + .05, .5), at(S, s + .11, .86)], lw * .5, { op: .7 }); }
+  return stroke(d, lw * 2.1) + fill(d, f) + fill(path([...P.filter((_, i) => i % 2 === 0), ...R.filter((_, i) => i % 2 === 0).reverse()]), mix(f, M.featD, .55), .8) + g + x + taperLine(P.filter((_, i) => i % 3 === 0), lw * 1.3, { a: .02, b: .4 }) + (rim ? taperLine((rim > 0 ? L : R).filter((p, i) => i > N * .12 && !p[2]), lw * 1.05, { col: E.moonRim }) : "");
+}
 
-// ---------- 1. the coat
-// one shut wing (screen left; the right one is its mirror), hh from the head centre. Columns: outer edge .. front edge. Rows: joint .. tips
-const WING = [[[-.86, -.8], [-.74, -.98], [-.56, -1.03], [-.4, -.86]], [[-1.13, -.2], [-.86, -.25], [-.55, -.3], [-.24, -.2]], [[-1.29, .6], [-.9, .62], [-.45, .68], [-.09, .74]], [[-1.27, 1.42], [-.86, 1.5], [-.4, 1.52], [.1, 1.48]], [[-1.02, 2.12], [-.74, 2.32], [-.34, 2.36], [.08, 2.2]]];
-const OPEN = [[[-.86, -.8], [-.74, -.98], [-.56, -1.03], [-.4, -.86]], [[-1.2, -.2], [-1.02, -.25], [-.82, -.3], [-.5, -.2]], [[-1.42, .6], [-1.22, .62], [-1.0, .68], [-.74, .74]], [[-1.44, 1.42], [-1.24, 1.5], [-1.0, 1.52], [-.76, 1.48]], [[-1.3, 2.12], [-1.12, 2.32], [-.9, 2.36], [-.7, 2.2]]];
-const WRAP = [[[-.74, -.55], [-.64, -.72], [-.48, -.76], [-.36, -.6]], [[-1.0, -.02], [-.8, -.05], [-.58, -.08], [-.36, -.1]], [[-1.1, .62], [-.8, .68], [-.42, .72], [-.02, .56]], [[-1.0, 1.24], [-.66, 1.36], [-.2, 1.38], [.3, 1.18]], [[-.72, 1.72], [-.42, 1.84], [-.04, 1.86], [.36, 1.7]]];
-const ROWS = [{ v: .06, len: .19, n: 5, kind: "small" }, { v: .12, len: .24, n: 6 }, { v: .19, len: .3, n: 7 }, { v: .29, len: .32, n: 7 }, { v: .4, len: .34, n: 8 }, { v: .5, len: .36, n: 8, kind: "primary", wide: 1.5, jit: .1 }, { v: .58, len: .42, n: 9, kind: "primary", wide: 1.4, jit: .08 }];
-const tuftEdge = (br, S, a, b, n, k, seed, tone = "mid", side = 0) => { let s = ""; for (let i = n - 1; i >= 0; i--) { const v = lerp(a, b, (i + .5) / n), e = side ? 1 : 0, g = side ? -1 : 1, p = S(e + g * .05, v), q = S(e - g * (.012 + .02 * hash(seed + i)), v + (b - a) / n * (1.7 + .6 * hash(seed + i + 40))); s += br.put(side ? "tuft" : "tuftR", seed + i, tone, p, q, k * .1); } return s; };
+// one baby's breath, about 1.1 s: quick in, slow out, a rest. Seconds of held breath are the caller's (pass 0)
+export const babyBreath = (t) => { const u = ((t / 1.1) % 1 + 1) % 1; return u < .38 ? sm(0, .38, u) : 1 - sm(.38, .9, u); };
+
 // a hole that hands (or a foot) open in the feathers: dark, soft down round its inside; the feathers lie aside, tips away from it.
-// back = the hole + the feathers beside and under it, front = the ones that hang over it from above
+// back = the hole + the feathers beside and under it; front = the ones that hang over it from above. u 0..1
 export function slit(br, [cx, cy], rx, ry, ang, u, o = {}) {
-  const { len = ry * .9, seed = 1, tone = () => "mid", n = 15, over = 4 } = o, R = ang * Math.PI / 180, q = sm(0, 1, u); if (q < .02) return { back: "", front: "" };
-  const at = (a, m = 1) => { const x = Math.cos(a) * rx * q * m, y = Math.sin(a) * ry * m * (.55 + .45 * q); return [cx + x * Math.cos(R) - y * Math.sin(R), cy + x * Math.sin(R) + y * Math.cos(R)]; };
-  const ring = (m, am, sd) => Array.from({ length: 16 }, (_, i) => at(i / 16 * Math.PI * 2, m * (1 + j(sd + i, am)))); let back = "", front = "";
-  const F = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i + .5 + j(seed + i, .2)) / n * Math.PI * 2; F.push(a); }
-  F.sort((a, b) => Math.sin(a) - Math.sin(b));
-  for (const [i, a] of F.entries()) { const p = at(a, .96), z = at(a, 1.3), d = [z[0] - cx, z[1] - cy], l = Math.hypot(...d) || 1, up = Math.sin(a) < -.55, w = up ? .1 : .55, dx = d[0] / l * w, dy = up ? .1 : d[1] / l * w + (1 - w) * .8, m = Math.hypot(dx, dy) || 1, L = len * (.8 + .35 * hash(seed + i * 3)); if (up) continue; back += br.put("covert", seed + i * 1.7, tone(a), p, [p[0] + dx / m * L, p[1] + dy / m * L], len * .42); }
-  back = fill(path(ring(1.16, .05, seed + 60)), mix(M.featD, E.ink, .35)) + back + fill(path(ring(1, .06, seed + 20)), M.downD) + fill(path(ring(.88, .1, seed + 30)), mix(M.featD, E.ink, .3)) + fill(path(ring(.68, .1, seed + 50)), E.ink);
-  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, p = at(a + j(seed + i, .1), 1.02), z = at(a + j(seed + i + 9, .16), .7 + .12 * hash(seed + i)); back += br.put("tuft", seed + i, "down", p, z, len * .2); }
-  for (let i = 0; i < over; i++) { const a = -Math.PI / 2 + lerp(-.75, .75, over > 1 ? i / (over - 1) : .5), p = at(a, 1.25), z = at(a * .9 - .16, .35); front += br.put("covert", seed + 70 + i, tone(a), p, [lerp(p[0], z[0], .8) + (i - (over - 1) / 2) * len * .1, p[1] + len * (.72 + .2 * hash(seed + i))], len * .42); }
+  const { len = ry * .9, seed = 1, tone = () => 0, n = 15, over = 4 } = o, R = ang * D, q = sm(0, 1, u); if (q < .02) return { back: "", front: "" };
+  // an almond that tears open from the middle: pointed at the top and the bottom
+  const at = (a, m = 1) => { const c = Math.cos(a), x = Math.sign(c) * Math.abs(c) ** 1.25 * rx * q * m, y = Math.sin(a) * ry * m * (.45 + .55 * q); return [cx + x * Math.cos(R) - y * Math.sin(R), cy + x * Math.sin(R) + y * Math.cos(R)]; };
+  const ring = (m, am, sd) => Array.from({ length: 18 }, (_, i) => at(i / 18 * Math.PI * 2, m * (1 + j(sd + i, am)))); let back = "", front = "";
+  // the feathers beside the hole still hang down, pushed aside: from the bottom up, so the upper ones lie on top
+  back = fill(path(ring(1.12, .05, seed + 60)), mix(M.featD, E.ink, .35)); let side = "";
+  for (let i = 0; i < n; i++) { const sd = i % 2 ? 1 : -1, f = Math.floor(i / 2) / Math.max(1, Math.ceil(n / 2) - 1), a = lerp(1.35, -.95, f), A = sd > 0 ? a : Math.PI - a, p = at(A, .97), sp = lerp(.16, .62, q) * lerp(.55, 1, Math.sin(f * Math.PI)) + j(seed + i, .1), L = len * (.8 + .5 * hash(seed + i * 3)), an = Math.PI / 2 - sd * sp; side += br.put(hash(seed + i * 9) < .14 ? "broken" : "covert", seed + i * 1.7, tone(A), p, [p[0] + Math.cos(an) * L, p[1] + Math.sin(an) * L], len * .42); }
+  back += side + fill(path(ring(1, .05, seed + 20)), mix(M.featD, M.downD, .28)) + fill(path(ring(.9, .08, seed + 30)), mix(M.featD, E.ink, .45)) + fill(path(ring(.74, .1, seed + 50)), E.ink);
+  // soft down inside, in torn wisps, not a row
+  const nd = o.down ?? 11; for (let i = 0; i < nd; i++) { const a = (i + j(seed + i, .8)) / nd * Math.PI * 2, p = at(a, 1.04), z = at(a, .7), l = len * (.2 + .3 * hash(seed + i + 4)), an = Math.atan2(z[1] - p[1], z[0] - p[0]) * .0 + Math.PI / 2 + (Math.cos(a) > 0 ? 1 : -1) * (.5 + .5 * hash(seed + i + 6)); back += br.put("tuft", seed + i, -.75 - .25 * hash(seed + i + 3), p, [p[0] + Math.cos(an) * l, p[1] + Math.sin(an) * l], l * .62); }
+  for (let i = 0; i < over; i++) { const f = over > 1 ? i / (over - 1) : .5, a = -Math.PI / 2 + lerp(-.8, .8, f), p = at(a, 1.3); front += br.put("covert", seed + 70 + i, tone(a), p, [p[0] + (f - .5) * len * (.3 + .5 * q), p[1] + len * (.95 + .2 * hash(seed + i)) * (1 - .22 * q)], len * .46); }
   return { back, front };
 }
-const bald = (S, u, v, w, h, k, seed) => { const c = S(u, v), e = S(u, v + h), f = S(u + w, v), dx = f[0] - c[0], L = [[0, 0], [.35, -.14], [.75, -.06], [1, .16], [.86, .5], [.9, .82], [.72, .62], [.6, 1.05], [.44, .66], [.26, .86], [.22, .5], [.05, .4]].map((p, i) => [c[0] + dx * p[0] + (e[0] - c[0]) * p[1], c[1] + (e[1] - c[1]) * p[1] + j(seed + i, .012) * k, i > 3 && i < 11 ? 1 : 0]);
-  const d = path(L); return fill(d, M.down) + fill(path([L[0], L[1], [lerp(L[1][0], L[2][0], .4), L[1][1] + .06 * k], [lerp(L[0][0], L[8][0], .7), L[8][1]], L[10], L[11]]), M.downD, .8) + `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${f1(k * .013)}" stroke-linejoin="round"/>` + [.35, .62].map((q) => taperLine([[c[0] + dx * q, c[1] + (e[1] - c[1]) * .1], [c[0] + dx * (q + .04), c[1] + (e[1] - c[1]) * .5]], k * .008, { col: M.downD })).join(""); };
-// what was the second bump: a scaly foot, shut round nothing. Bigger than a baby, black talons curled in
-function emptyClaw([cx, cy], k, u, sx = 1) {
-  const P = (L) => L.map((p) => [cx + p[0] * k * sx, cy + (p[1] + (1 - u) * -.25) * k]); let s = "";
-  const toe = (C, w, talon, wd) => { const T = P(C), c1 = mix(M.legD, M.featD, .25), pts = sample(T, 5), N = pts.length; const tb = (a, b, o = 0) => path([...pts.map((p, i) => { const q = pts[Math.min(N - 1, i + 1)], r = pts[Math.max(0, i - 1)], an = Math.atan2(q[1] - r[1], q[0] - r[0]), h = lerp(a, b, i / (N - 1)) * k * (1 + .12 * Math.sin(i / (N - 1) * 9)); return [p[0] + Math.sin(an) * h, p[1] - Math.cos(an) * h]; }), ...pts.map((p, i) => { const q = pts[Math.min(N - 1, i + 1)], r = pts[Math.max(0, i - 1)], an = Math.atan2(q[1] - r[1], q[0] - r[0]), h = lerp(a, b, i / (N - 1)) * k * (o ? .1 : 1); return [p[0] - Math.sin(an) * h, p[1] + Math.cos(an) * h]; }).reverse()]);
-    s += `<path d="${tb(w, wd)}" fill="${c1}" stroke="${E.ink}" stroke-width="${f1(k * .022)}" stroke-linejoin="round"/>` + fill(tb(w * .8, wd * .8, 1), M.leg, .6);
-    for (let i = 3; i < N - 1; i += 3) { const p = pts[i], q = pts[i + 1], an = Math.atan2(q[1] - p[1], q[0] - p[0]), h = w * k * .85; s += taperLine([[p[0] + Math.sin(an) * h, p[1] - Math.cos(an) * h], [p[0] + Math.cos(an) * h * .4, p[1] + Math.sin(an) * h * .4], [p[0] - Math.sin(an) * h, p[1] + Math.cos(an) * h]], k * .012); }
-    const d = path(P(talon)); s += `<path d="${d}" fill="${M.claw}" stroke="${E.ink}" stroke-width="${f1(k * .018)}" stroke-linejoin="round"/>` + taperLine(P([talon[0], talon[1], talon[2]].map((p) => [p[0] * .97 + .012, p[1] + .02])), k * .022, { col: M.clawL }); };
-  toe([[.02, -.95], [.05, -.55], [.02, -.18]], .075, [[0, 0], [.01, .01], [.01, 0.02]], .1);
-  toe([[.05, -.16], [.27, -.12], [.35, .08]], .07, [[.29, .06], [.42, .1], [.38, .3], [.16, .46, 1], [.27, .26]], .055);
-  toe([[-.02, -.16], [-.24, -.1], [-.3, .1]], .07, [[-.36, .1], [-.24, .08], [-.2, .28], [-.0, .42, 1], [-.28, .36]], .055);
-  toe([[0, -.16], [-.07, .0], [-.09, .16]], .075, [[-.16, .16], [-.02, .16], [.0, .36], [.13, .5, 1], [-.1, .46]], .058);
-  toe([[.05, -.16], [.13, -.02], [.14, .13]], .07, [[.08, .13], [.21, .13], [.19, .33], [.04, .45, 1], [.1, .3]], .055);
-  return s;
+
+// ---------- the hump of a curled baby: feathers run over it like meridians from its top, round the sides, tips under it
+const HUMP = [[[-.11, -.33], [-.04, -.37], [.04, -.37], [.11, -.33]], [[-.33, -.15], [-.12, -.19], [.11, -.19], [.31, -.15]], [[-.37, .09], [-.14, .11], [.13, .11], [.35, .09]], [[-.27, .31], [-.1, .39], [.1, .39], [.26, .3]]];
+export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
+  const s = b.size ?? 1, d0 = o.night ? .5 : 0; if (s < .04) return "";
+  // breath: the whole hump lifts toward us and up; stir 0..1: a knee pushes against the feathers from inside and wanders
+  const q = b.breath ?? 0, st = b.stir ?? 0, kx = -.2 + .36 * st, ky = .14 - .26 * st, W = (p) => { let X = p[0] * (1 + .06 * q), Y = p[1] * (1 + .05 * q) - .035 * q; if (st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .03) * Math.sin(Math.PI * st); X += g * (kx < 0 ? -.075 : .075); Y += g * -.04; } return [X * s, Y * s]; };
+  const S = surf(placeG(HUMP.map((r) => r.map(W)), bx, by, k, sx)), sh = outline(S, 0, 1).map((p) => [bx + (p[0] - bx) * 1.12, by + (p[1] - by) * 1.05 + k * .06]);
+  return fill(path(sh), mix(M.featD, E.ink, .6), .8) + stroke(path(outline(S, 0, .9)), br.F.LW * 1.6, E.ink, mix(M.feat, M.featD, .6))
+    + rowsOn(br, S, [{ v: -.03, len: .74, n: 5, tone: (u) => (u > .8 ? .15 : .95) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .28, len: .68, n: 6, tone: (u) => (u > .8 ? -.2 : .35) - d0 }].map((r) => ({ wide: 1.42, jit: .05, ...r })), { seed: 7, t, wind: 0, k });
 }
-const SHADE = { lit: "mid", mid: "dark", dark: "line", line: "line" };
-// both wings round her, from any pair of grids. st as in the header; o: { A (shut), B (open), hump, night 0 | 1 }
+
+// ---------- 1. the coat. One shut wing (screen left; the right one is its mirror), hh from the head centre. Columns: outer edge .. front edge. Rows: joint .. tips
+const WING = [[[-.86, -.8], [-.74, -.98], [-.56, -1.03], [-.4, -.86]], [[-1.13, -.2], [-.86, -.25], [-.55, -.3], [-.24, -.2]], [[-1.29, .6], [-.9, .62], [-.45, .68], [-.09, .74]], [[-1.27, 1.42], [-.86, 1.5], [-.4, 1.52], [.1, 1.48]], [[-1.02, 2.12], [-.74, 2.32], [-.34, 2.36], [.08, 2.2]]];
+const OPEN = [[[-.88, -.8], [-.78, -.98], [-.6, -1.03], [-.42, -.86]], [[-1.22, -.2], [-1.04, -.25], [-.82, -.3], [-.46, -.2]], [[-1.46, .6], [-1.26, .62], [-1.02, .68], [-.72, .74]], [[-1.5, 1.42], [-1.28, 1.5], [-1.02, 1.52], [-.78, 1.48]], [[-1.36, 2.12], [-1.16, 2.32], [-.93, 2.36], [-.72, 2.2]]];
+// falling: the hem flies up and out behind her
+const FALL = [[[-.8, -.86], [-.7, -1.02], [-.54, -1.06], [-.38, -.9]], [[-1.0, -.3], [-.78, -.32], [-.52, -.34], [-.24, -.24]], [[-1.12, .34], [-.82, .4], [-.42, .46], [-.06, .5]], [[-1.36, .82], [-1.0, 1.0], [-.5, 1.1], [.06, 1.06]], [[-1.78, .98], [-1.34, 1.34], [-.72, 1.6], [.02, 1.56]]];
+const WRAP = [[[-.74, -.55], [-.64, -.72], [-.48, -.76], [-.36, -.6]], [[-1.0, -.02], [-.8, -.05], [-.58, -.08], [-.36, -.1]], [[-1.1, .62], [-.8, .68], [-.42, .72], [-.02, .56]], [[-1.0, 1.24], [-.66, 1.36], [-.2, 1.38], [.3, 1.18]], [[-.72, 1.72], [-.42, 1.84], [-.04, 1.86], [.36, 1.7]]];
+const ROWS = [{ v: .05, len: .17, n: 6, kind: "scale", wide: 1.55 }, { v: .1, len: .24, n: 7, kind: (h) => h < .5 ? "plain" : "covert" }, { v: .19, len: .3, n: 8 }, { v: .31, len: .32, n: 9 }, { v: .43, len: .33, n: 9, kind: (h) => h < .08 ? "broken" : "covert" }, { v: .5, len: .41, n: 9, kind: (h) => h < .1 ? "broken" : "primary", wide: 1.4, jit: .07 }, { v: .54, len: .46, n: 10, kind: (h) => h < .1 ? "broken" : "primary", wide: 1.35, jit: .07 }];
 function shutWings(st, o) {
-  const { x, y, k, t = 0, openL = 0, openR = 0, wind = 0.3 } = st, br = brush(Math.max(3.4, k * 0.0145)), P = (p) => [x + p[0] * k, y + p[1] * k];
-  let front = ""; const at = {}, tn = (n) => o.night ? SHADE[n] : n;
+  const { x, y, k, t = 0, openL = 0, openR = 0, wind = .3 } = st, br = brush(k, t, { rimL: st.rim === null ? "none" : undefined }), F = br.F, P = (p) => [x + p[0] * k, y + p[1] * k], dn = o.night ? .4 : 0;
+  let front = ""; const at = {};
   for (const side of [1, -1]) {   // the screen-right wing lies under the left one
-    br.flip = -side; const nm = side < 0 ? "L" : "R";
-    const open = side < 0 ? openL * .55 : openR, e = open < 1 ? sm(0, 1, open) : 1, G = placeG(blendG(o.A, o.B, e), x, y, k, -side), S = surf(G), od = path(outline(S, 0, .9)), S0 = surf(placeG(o.A, x, y, k, -side)), bc = S(...o.hump), b0 = P([side * o.at[0], o.at[1]]), h0 = S0(...o.hump), hc = [bc[0] + b0[0] - h0[0], bc[1] + b0[1] - h0[1]];
-    if (e > .02) { // behind the open wing: her inside, only dark
-      front += fill(path(outline(S0, .3, .86)), mix(M.featD, E.ink, .62)) + rowsOn(br, S0, [{ v: .3, len: .3, n: 5 }, { v: .5, len: .5, n: 6, kind: "primary", wide: 1.5 }].map((r) => ({ tone: "line", ...r })), { seed: 21, t, wind, k });
-      if (side > 0) front += fill(path([[.0, .5], [.3, .38], [.72, .6], [.84, 1.1], [.74, 1.66], [.4, 1.86], [.08, 1.66], [-.04, 1.0]].map(P)), mix(M.featD, E.ink, .75)) + emptyClaw(P([side * o.at[0] - .03, o.at[1] + .02]), k * 1.08, sm(.1, .8, openR), side);
+    const nm = side < 0 ? "L" : "R", e = side < 0 ? sm(0, 1, openL) * .5 : sm(0, 1, openR), S = surf(placeG(blendG(o.A, o.B, e), x, y, k, -side)), S0 = surf(placeG(o.A, x, y, k, -side)), bc = S(...o.hump), b0 = P([side * o.at[0], o.at[1]]), h0 = S0(...o.hump), hc = [bc[0] + b0[0] - h0[0], bc[1] + b0[1] - h0[1]], rim = side < 0 ? 1 : 2;
+    if (e > .01) {   // behind the open wing: her inside, only dark
+      front += fill(path(outline(S0, .3, .88)), mix(M.featD, E.ink, .5)) + rowsOn(br, S0, [{ v: .26, len: .5, n: 5, tone: -1.1 }, { v: .5, len: .5, n: 6, tone: -1.3, wide: 1.4 }].map((r) => ({ kind: "plain", ...r })), { seed: 21, t, wind, k });
+      if (side > 0) { const c = sm(.15, .85, openR), hole = [[.1, .42], [.42, .3], [.76, .56], [.88, 1.1], [.76, 1.62], [.42, 1.84], [.12, 1.6], [.02, 1.0]].map((p) => P([p[0] + (o.at[0] - .473), p[1]]));
+        front += fill(path(hole), mix(M.featD, E.ink, .72));
+        // what was the second bump: her own foot, shut round nothing
+        const f = [b0[0] - k * .03, b0[1] - k * (.16 + .1 * (1 - c))]; front += F.leg({ hip: [f[0] + k * .16, f[1] - k * .95], foot: f, joint: [f[0] + k * .2, f[1] - k * .42], w: 1.15, far: true, owner: "owl.R" }).svg + F.claw({ x: f[0], y: f[1] + k * .06, k: k * 1.25, side: -1, grip: 1, spread: .8, far: true, lr: 0 }).svg; }
     }
-    front += `<path d="${od}" fill="${tn("mid") === "dark" ? M.featD : mix(M.feat, M.featD, .4)}" stroke="${E.ink}" stroke-width="${f1(k * .024)}" stroke-linejoin="round"/>`
-      + rowsOn(br, S, ROWS.map((r) => ({ ...r, wide: r.wide ?? 1.7, jit: r.jit ?? .16, tone: (u, v, h) => tn(u > .84 || (v < .36 && u > .62) ? "line" : u > .62 ? "dark" : u < .44 && hash(h + 3) < .45 ? "lit" : "mid") })), { seed: 3, t, wind, k })
-      + (o.night ? "" : bald(S, .3, .4, .15, .13, k, 2) + bald(S, .62, .66, .12, .12, k, 8)) + tuftEdge(br, S, .02, .8, 21, k, 5, tn("mid"));
-    const b = { size: 1, breath: 0, stir: 0, ...(side < 0 ? st.bumpL : st.bumpR) }, z = b.size * (side < 0 ? 1 : 1 - sm(.1, .6, openR));
-    front += bump(br, hc, k * o.hs, -side, { ...b, size: z }, t, tn);
-    if (side < 0 && openL > 0) { const q = slit(br, hc, k * .2, k * .36, 8, openL, { len: k * .3, seed: 31, tone: () => tn("mid") }); front += q.back + q.front; }
+    front += stroke(path(outline(S, 0, .9)), F.LW * 1.7, E.ink, mix(M.feat, M.featD, .35 + dn)) + taperLine(edgePts(S, .035, .0, .16, 6), F.LW * 1.1, { col: E.moonRim })
+      + rowsOn(br, S, ROWS.map((r) => ({ ...r, wide: r.wide ?? 1.42, jit: r.jit ?? .16, tone: (u, v, h) => (u > .86 || (v < .34 && u > .62) ? -1 : u > .66 ? -.6 : u < .45 && h < .45 ? .4 : 0) - dn })), { seed: 3, t, wind, k })
+      + [[.3, .3, .3, .042], [.6, .72, .24, .034]].map(([u, v, l, w], i) => { const a = S(u, v), b = S(u, v + .1); return o.night ? "" : F.bald(a[0], a[1], k * l * 1.15, k * w * 2, Math.atan2(b[1] - a[1], b[0] - a[0]) / D, 2 + i * 5); }).join("")
+      + shag(br, S, .05, .86, 20, k, 5, -dn, rim) + shag(br, S, .82, .97, 3, k * 1.2, 45, -dn, rim);
+    const b = { size: 1, ...(side < 0 ? st.bumpL : st.bumpR) }, z = b.size * (side < 0 ? 1 : 1 - sm(.05, .5, openR));
+    front += bump(br, hc, k * o.hs, -side, { ...b, size: z }, t, { night: o.night });
+    if (side < 0 && openL > 0) { const q = slit(br, hc, k * .21, k * .34, 8, openL, { len: k * .32, seed: 31, tone: () => -dn }); front += q.back + q.front; }
     at["bump" + nm] = hc; at["joint" + nm] = S(.5, 0); at["edge" + nm] = [.3, .5, .7, .9].map((v) => S(1, v));
   }
   at.slitL = [at.bumpL[0] - k * .06, at.bumpL[1] - k * .02]; at.slitR = [at.bumpL[0] + k * .08, at.bumpL[1] + k * .1];
   return { back: "", front: br.defs() + front, at };
 }
-export const coat = (st = {}) => shutWings({ x: 570, y: 560, k: 370, ...st }, { A: WING, B: OPEN, hump: [.6, .66], at: [.473, 1.216], hs: 1.12, night: 0 });
-export const wrapped = (st = {}) => shutWings({ x: 590, y: 560, k: 330, ...st }, { A: WRAP, B: WRAP, hump: [.5, .62], at: [.4, 1.02], hs: .82, night: 1 });
-// the hump of a curled baby: feathers run over it like meridians from its top, round the sides, tips under it
-const HUMP = [[[-.1, -.33], [-.04, -.38], [.03, -.38], [.09, -.33]], [[-.29, -.16], [-.1, -.19], [.08, -.19], [.27, -.16]], [[-.35, .08], [-.13, .11], [.12, .11], [.33, .08]], [[-.27, .29], [-.1, .38], [.1, .38], [.25, .28]]];
-function bump(br, [bx, by], k, sx, b, t, tn) {
-  const s = b.size; if (s < .04) return "";
-  // breath: the whole hump lifts toward us and up; stir: a knee or an elbow pushes against the feathers from inside and wanders
-  const q = b.breath, W = (p, r, c) => { let X = p[0] * (1 + .055 * q), Y = p[1] * (1 + .05 * q) - .035 * q; if (b.stir) { const kx = -.2 + .3 * Math.sin(b.stir * 5.2), ky = .16 - .3 * b.stir, d = Math.hypot(p[0] - kx, p[1] - ky), g = Math.exp(-d * d / .025) * Math.sin(Math.PI * clamp(b.stir)) * .12; X += (p[0] - 0) * g * 2.2 + (kx < 0 ? -g : g) * .5; Y += g * .6 * (p[1] - 0); } return [X * s, Y * s]; };
-  const S = surf(placeG(HUMP.map((r, a) => r.map((p, c) => W(p, a, c))), bx, by, k, sx));
-  const sh = outline(S, 0, 1).map((p) => [bx + (p[0] - bx) * 1.13, by + (p[1] - by) * 1.06 + k * .055]);
-  return fill(path(sh), mix(M.featD, E.ink, .5), .72) + `<path d="${path(outline(S, 0, .86))}" fill="${mix(M.feat, M.featD, .5)}" stroke="${E.ink}" stroke-width="${f1(k * .026)}"/>`
-    + rowsOn(br, S, [{ v: -.03, len: .56, n: 5 }, { v: .16, len: .66, n: 6 }, { v: .4, len: .58, n: 7 }].map((r, i) => ({ tone: (u) => tn(i === 2 || u > .82 ? "mid" : "lit"), wide: 1.5, jit: .07, ...r })), { seed: 7, t, wind: 0, k });
+const COAT = { A: WING, B: OPEN, hump: [.6, .66], at: [.473, 1.216], hs: 1.14 };
+export const coat = (st = {}) => shutWings({ x: 570, y: 560, k: 370, ...st }, COAT);
+export const wrapped = (st = {}) => shutWings({ x: 590, y: 560, k: 330, ...st }, { A: WRAP, B: WRAP, hump: [.5, .62], at: [.42, 1.02], hs: .84, night: 1 });
+// 11: she comes down like a coat that falls. u 0..1 the fall (7 f, linear in time), settle 0..1 after it (10 f): the hem sinks last. dy = where head and body are now
+export function land(u = 1, st = {}) {
+  const s = { x: 570, y: 560, k: 370, settle: u >= 1 ? 1 : 0, ...st }, dy = -(s.from ?? 1750) * (1 - Math.min(1, u) ** 1.6), q = sm(0, 1, s.settle), sq = Math.sin(Math.PI * clamp(s.settle * 1.6)) * .05;
+  const A = blendG(FALL, WING, (v) => u < 1 ? 0 : sm(v * .35, .65 + v * .35, s.settle)); return { ...shutWings({ ...s, y: s.y + dy + sq * s.k, wind: s.wind ?? lerp(1.6, .3, q) }, { ...COAT, A }), dy: dy + sq * s.k };
 }
 
-// ---------- 2. the gate
-export function gate(u = 1, { up = 0, t = 0 } = {}) {
-  const br = brush(8); let s = "";
-  for (const side of [-1, 1]) {
-    const off = (1 - sm(0, 1, u)) * 900, dy = -sm(0, 1, up) * 2600, G = [0, .33, .66, 1].map((v) => [0, .33, .66, 1].map((w) => { const X = -260 + v * 940, Y = -300 + w * 2150 + v * 260; return [540 + side * (540 - X + off * (1 + .3 * v)), Y + dy * (1 + .2 * v)]; })), S = surf(G);
-    s += fill(path(outline(S, 0, .9)), M.featD) + rowsOn(br, S, [{ v: 0, len: .3, n: 7 }, { v: .2, len: .3, n: 7 }, { v: .4, len: .75, n: 9, kind: "primary", tone: "mid", wide: 1.5 }], { seed: 5, t, k: 700 });
+// ---------- 2. the gate: two wings very close, primaries crossing like fingers. u 0..1 shut, up 0..1 torn upward out of the frame
+const GS = [[[-330, -420], [-300, 380], [-280, 1180], [-260, 2100]], [[-60, -300], [-20, 420], [0, 1260], [0, 2200]], [[300, -190], [350, 520], [380, 1380], [360, 2260]], [[640, -130], [720, 640], [740, 1530], [690, 2330]]];
+const GO = [[[-900, -200], [-880, 500], [-860, 1200], [-840, 1900]], [[-760, 160], [-720, 900], [-690, 1560], [-680, 2160]], [[-560, 640], [-470, 1350], [-430, 1960], [-470, 2460]], [[-320, 1180], [-210, 1860], [-180, 2360], [-260, 2780]]];
+export function gate(u = 1, { up = 0, t = 0, k = 620 } = {}) {
+  const br = brush(k, t, { barb: true }); let s = ""; if (up >= 1 || u <= 0) return "";
+  for (const side of [1, -1]) {   // the left wing closes last and lies on top
+    const uu = side < 0 ? clamp(u * 1.08 - .08) : clamp(u * 1.04), G0 = blendG(GO, GS, (v) => sm(v * .22, .74 + v * .26, uu)), U = (v) => sm(0, 1, up * (1.25 - .25 * v)), G = G0.map((r, a) => r.map((p) => { const v = a / 3; return [(side < 0 ? p[0] : 1080 - p[0]) + side * U(v) * 260 * (1 - v), p[1] - U(v) * 2900 + (side > 0 ? 90 : 0) + U(v) * v * 340]; })), S = surf(G);
+    s += stroke(path(outline(S, 0, .82)), 14, E.ink, mix(M.featD, E.ink, .3)) + rowsOn(br, S, [{ v: .0, len: .3, n: 9, tone: -.3 }, { v: .14, len: .32, n: 9, tone: (u, v, h) => h < .4 ? .3 : 0 }, { v: .3, len: .7, n: 13, kind: (h) => h < .1 ? "broken" : "primary", tone: (u, v, h) => h < .35 ? .35 : -.1, wide: 1.45 }], { seed: side < 0 ? 5 : 6, t, k, wind: .8, dir: 1 });
   }
   return br.defs() + s;
 }
 
-// ---------- 4. walls
+// ---------- 4. the walls: whole pictures of feathers
+const LW = [[[640, -60], [760, -160], [960, -220], [1200, -260]], [[500, 420], [700, 380], [920, 360], [1180, 340]], [[566, 960], [760, 960], [960, 940], [1200, 920]], [[596, 1460], [780, 1520], [980, 1520], [1220, 1480]], [[500, 2060], [740, 2160], [980, 2180], [1240, 2140]]];
+const RW = [[[520, -260], [340, -280], [120, -300], [-120, -300]], [[560, 380], [350, 360], [120, 340], [-120, 320]], [[566, 960], [340, 980], [110, 980], [-130, 960]], [[556, 1500], [330, 1540], [100, 1540], [-140, 1500]], [[640, 2060], [380, 2160], [120, 2180], [-140, 2140]]];
+const WR = [{ v: -.02, len: .22, n: 6 }, { v: .1, len: .22, n: 6 }, { v: .21, len: .22, n: 7 }, { v: .32, len: .22, n: 7 }, { v: .43, len: .23, n: 7 }, { v: .54, len: .24, n: 7, kind: (h) => h < .1 ? "broken" : "covert" }, { v: .65, len: .42, n: 8, kind: (h) => h < .12 ? "broken" : "primary", wide: 1.4 }];
+// the tips that close round Luz: [shut line, open line, half width, starts at, in front of her]
+const TIPS = [[[-190, 720], [20, 800], [170, 900], [262, 1020]], [[-190, 900], [30, 980], [170, 1080], [250, 1210]], [[-190, 1090], [20, 1170], [150, 1270], [236, 1400]], [[-190, 1290], [10, 1370], [150, 1450], [268, 1560]], [[-190, 1480], [40, 1570], [210, 1610], [380, 1590]], [[-190, 1680], [60, 1760], [260, 1770], [450, 1690]]];
 export function featherWall(view, st = {}) {
-  const { t = 0 } = st, br = brush(view === "FEATH" ? 9 : 6), R = { LEFTW: [560, 560, 1200, 2100], RIGHTW: [-140, -100, 560, 2100], FEATH: [-100, -160, 1180, 2060] }[view], big = view === "FEATH";
-  const G = [0, .33, .66, 1].map((v) => [0, .33, .66, 1].map((u) => [lerp(R[0], R[2], u), lerp(R[1], R[3], v)])), S = surf(G), N = big ? 7 : 11;
-  const back = fill(path(outline(S)), M.featD) + rowsOn(br, S, Array.from({ length: N }, (_, i) => ({ v: i / N - .04, len: 1.7 / N, n: big ? 6 : 6, tone: "mid" })), { seed: 11, t, wind: 0 });
-  return { back: br.defs() + back, front: "", at: { slitL: [380, 1180], slitR: [430, 1330], hole: [540, 1000], bump: { LEFTW: [760, 1240], RIGHTW: [330, 1150], FEATH: [540, 960] }[view] } };
+  const { t = 0 } = st;
+  if (view === "FEATH") return feath(st);
+  const L = view === "LEFTW", k = st.k ?? (L ? 430 : 470), br = brush(k, t), S = surf(L ? LW : RW), B = L ? [760, 1240] : [330, 1150], hs = L ? 1.02 : .95, b = { size: 1, breath: 0, stir: 0, ...st.bump }, sx = L ? 1 : -1;
+  let back = stroke(path(outline(S)), br.F.LW * 1.8, E.ink, mix(M.feat, M.featD, .5)) + rowsOn(br, S, WR.map((r) => ({ wide: 1.5, jit: .12, ...r, tone: (u, v, h, p) => { const q = Math.hypot((p[0] - B[0]) / 260, (p[1] - B[1] - 200) / 170); return (u > .82 ? -.6 : u < .4 && h < .5 ? .35 : -.08) - (q < 1 ? .5 * (1 - q) + .2 : 0); } })), { seed: L ? 12 : 14, t, wind: st.wind ?? .25, k })
+    + shag(br, S, .04, .97, 22, k * 1.1, 50, 0, L ? 1 : 2) + [[.66, .3, 170, 24], [.42, .72, 130, 20]].map(([u, v, l, w], i) => { const a = S(u, v), c = S(u, v + .05); return br.F.bald(a[0], a[1], l, w * 1.6, Math.atan2(c[1] - a[1], c[0] - a[0]) / D, i * 4 + 3); }).join("") + bump(br, B, k * hs, sx, b, t), front = "";
+  const at = { bump: B, slitL: [402, 1190], slitR: [438, 1300], edge: [.3, .45, .6, .75, .9].map((v) => S(0, v)) };
+  if (!L && st.arms > 0) { const q = slit(br, [392, 1240], 128, 190, 14, st.arms, { len: 180, seed: 33, over: 5 }); back += q.back; front += q.front; }
+  if (L && st.tips > 0) TIPS.forEach((C, i) => {
+    const p = sm(i * .11, i * .11 + .45, st.tips), a = (1 - p) * (1.25 + .1 * i), piv = [-240, C[0][1] + 260], C1 = C.map((c, m) => { const an = -a * (.55 + .45 * m / 3), x = c[0] - piv[0], y = c[1] - piv[1]; return [piv[0] - 620 * (1 - p) + x * Math.cos(an) - y * Math.sin(an), piv[1] + x * Math.sin(an) + y * Math.cos(an)]; });
+    if (p <= 0) return; const f = bent(C1, 62 + 8 * hash(i), { seed: i + 2, tone: i > 3 ? .1 : -.35, lw: 7, rim: 1 }); if (i > 3) front += f; else back = f + back; });
+  return { back: "" + back, front, at, defs: 0, ...((d) => ({ back: d + back, front }))(br.defs()) };
+}
+// nothing but feathers, 3x. bump at (540, 960) r 330: rise 0..1 lifts it one row after the other, part 0..1 opens it for the foot
+function feath({ t = 0, rise = 0, part = 0, k = 640, base = .55 } = {}) {
+  const br = brush(k, t, { barb: true, wind: 0 }), C = [540, 960], Rr = 400, G = [0, .25, .5, .75, 1].map((v) => [0, .25, .5, .75, 1].map((u) => [lerp(-110, 1190, u) + 30 * Math.sin(v * 5), lerp(-420, 2200, v) + 60 * Math.sin(u * Math.PI)])), S0 = surf(G);
+  const lift = (p) => { const row = clamp((p[1] - (C[1] - Rr)) / (Rr * 2)); return sm(row * .38, row * .38 + .62, rise); };
+  const warp = (p, tip) => { const dx = p[0] - C[0], dy = p[1] - C[1], r = Math.hypot(dx, dy * .92) / Rr, g = Math.exp(-((r / .95) ** 4)), l = lift(p), m = g * (.16 * base * 2 + .07 * l); return [p[0] + dx * m, p[1] + dy * m - g * (60 * base + (tip ? 40 : 22) * l)]; };
+  const S = (u, v) => warp(S0(u, v), false), tone = (u, v, h, p) => { const dx = (p[0] - C[0]) / Rr, dy = (p[1] - C[1]) / Rr, r = Math.hypot(dx, dy); if (r < 1.02) return lerp(.95, -.35, clamp((dy * .8 + dx * .25 + .85) / 1.7)) + .1 * h; return r < 1.55 && dy > .1 ? lerp(-1.15, -.3, (r - 1) / .55) : -.22 - .2 * h; };
+  const rows = Array.from({ length: 11 }, (_, i) => ({ v: -.05 + i * .088, len: .165, n: 6 + (i % 2), tone, wide: 1.4, jit: .08, kind: (h) => h < .06 ? "broken" : h < .16 ? "plain" : "covert" }));
+  let back = `<rect x="-60" y="-60" width="1200" height="2040" fill="${mix(M.featD, E.ink, .35)}"/>` + rowsOn(br, S, rows, { seed: 19, t, wind: 0, k, puff: (a, b, u, v, L) => { const w = warp(S0(u, v + L), true); b[1] += w[1] - S(u, v + L)[1]; } });
+  // the shadow under the hump: a hand-cut crescent
+  const cres = (y0, y1, x) => path([[C[0] - x, C[1] + y0 - 90], [C[0] - x * .62, C[1] + y0 + 40], [C[0], C[1] + y0 + 84], [C[0] + x * .62, C[1] + y0 + 40], [C[0] + x, C[1] + y0 - 90], [C[0] + x * .7, C[1] + y1 - 6], [C[0], C[1] + y1 + 70], [C[0] - x * .7, C[1] + y1 - 6]]);
+  back += fill(cres(330 - 12 * rise, 400, 380), mix(M.featD, E.ink, .5), .5);
+  let front = ""; if (part > 0) { const q = slit(br, [540, 985], 225, 300, 0, part, { len: 330, seed: 41, n: 13, over: 4, down: 26, tone: (a) => .45 - .5 * Math.max(0, Math.sin(a)) }); back += q.back; front = q.front; }
+  return { back: br.defs() + back, front, at: { bump: C, hole: [540, 1000], slitL: [480, 900], slitR: [600, 900] } };
 }
