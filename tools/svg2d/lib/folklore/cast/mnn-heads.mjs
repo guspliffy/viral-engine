@@ -136,7 +136,7 @@ function head(o, C) {
     const sway = (q, f = 1) => [q[0] + tl * f, q[1]], off = (q, f, dx = 0, dy = 0) => [q[0] * f + dx, q[1] * f + dy], prof = 1 - .8 * sm(58, 86, a) * (1 - sm(100, 130, a)), bk = 1 - .6 * sm(140, 180, a);
     for (const [sd, ix] of [[1, (i) => i], [-1, (i) => (14 - i) % 14]]) {
       const c = (i) => cap[ix(i)], f = sd > 0 ? prof : 1, pp = (q) => P(q, -.06), L = (u, v, w, W2) => lock([pp(u), pp(v), sway(pp(w))], W2, .85);
-      locks += L(off(c(1), .9), off(c(3), 1.0), off(lerpP(c(3), c(4), .8), 1.02, sd * .075 * f, .02), .14) + L(off(c(3), .86), off(c(4), .97), off(c(5), 1.0, sd * .06 * f * bk, .035 + .06 * f), .13);
+      locks += L(off(c(1), .9), off(c(3), 1.0), off(lerpP(c(3), c(4), .7), 1.0, sd * .045 * f, .01), .12) + L(off(c(3), .86), off(c(4), .97), off(c(5), 1.0, sd * .035 * f * bk, .03 + .045 * f), .12);
       if (sd < 0) { const g = sm(8, 34, a) * (1 - sm(150, 178, a)); if (g > .02) locks += L(off(c(5), .9), off(c(6), .95), off(c(6), 1, -.075 * g, .06 * g), .12) + L(off(c(5), .7), off(c(6), .82, .02), off(c(6), 1, .04 * g, .085 * g), .11); }
     }
     // tousled ends on the crown: they lean forward, the back ones the other way (key-I7)
@@ -199,7 +199,7 @@ function head(o, C) {
     if (a < 112) feat += nose(C, G) + ages(C, G, X) + mouth(C, G, X, mo, talk);
     f += `<g clip-path="url(#${id})">${inn}${feat}</g>`;
     f += brush(skP.slice(1), skP.map((_, i) => lw * (i <= 10 ? 1 : i < 14 ? 1.05 : i === 14 ? lerp(1, .8, n0) : lerp(.9, i === 15 ? .3 : 0, n0))).slice(1), E.ink);
-    for (const sd of [-1, 1]) if (Z([sd * .15, -.1, .3]) > -.03) f += brow(C, G, X, sd, blink);
+    for (const sd of [-1, 1]) if (Z([sd * .15, -.1, .3]) > -.03 + .08 * sm(52, 62, a)) f += brow(C, G, X, sd, blink);
     for (const sd of [-s, s]) if (Z([sd * .16, .1, .27]) > .04) { if (o.wet) f += track(C, G, sd); if ((o.tears ?? 0) > 0) f += tear(C, G, sd, o.tears * (sd === s ? .82 : 1)); }
   } else for (const sd of [-1, 1]) at[sd < 0 ? "eyeL" : "eyeR"] = F([sd * C.eye[0], C.eye[1]]);
   // ---- light strokes, rim ----

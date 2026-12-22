@@ -31,3 +31,9 @@ if (sheet === "mateo" || sheet === "nanay") {
   s += im("I7", 500, 170, 230, 230, 0, 392, 1.7); MN.mood("lamp"); s += cell(390, 392, 390, 390, one("mateo", { x: 175, y: 180, k: 285, yaw: -80, pitch: -10, roll: 6, expr: "love", look: [-.7, -.4], greySkin: .1 }), "I7");
   s += im("I8", 150, 440, 400, 420, 782, 0, 1.0); MN.mood("sun"); s += cell(782, 420, 400, 362, one("nanay", { x: 215, y: 195, k: 330, yaw: 34, pitch: -16, roll: 8, light: 1, expr: { name: "beg", mo: .02, te: 0 }, look: [.4, -.7] }), "I8", MN.M.skyB); await save(1182, 782, s);
 }
+else if (sheet === "hands") {
+  const H = await import("./mnn-hands.mjs"), N = ["holdFoot", "finger", "grip", "fist", "scoop", "cup", "stroke", "cradle", "pinch", "ground", "clasp", "push", "open", "rest", "palmUp"], cw = 230, ch = 170; let s = "";
+  N.forEach((p, i) => ["mateo", "nanay"].forEach((who, r) => { const h = H.hand(p, { x: 60, y: 90, k: 290, who, ang: 0, grey: p === "clasp" && !r ? 1 : 0 }); s += cell((i % 8) * cw, (Math.floor(i / 8) * 2 + r) * ch, cw - 2, ch - 2, h.svg, p); }));
+  const L = [["mateo", { from: [110, 60], wrist: [160, 330], pose: "rest" }], ["mateo", { from: [80, 80], grip: [300, 200], pose: "holdFoot", bend: 1 }], ["mateo", { from: [110, 60], grip: [230, 150], pose: "flat", bend: 1 }], ["mateo", { from: [80, 100], grip: [290, 60], pose: "clasp", bend: 1, grey: 1 }], ["nanay", { from: [110, 60], wrist: [150, 320], pose: "rest" }], ["nanay", { from: [80, 80], grip: [320, 140], pose: "grip", bend: 1 }], ["nanay", { from: [80, 60], grip: [250, 180], pose: "scoop", bend: 1 }], ["nanay", { from: [110, 40], wrist: [120, 310], pose: "ground", ang: 0 }]];
+  L.forEach(([who, o], i) => { const a = H.limb({ k: 160, who, ...o }); s += cell((i % 8) * cw, 4 * ch, cw - 2, 398, `<g transform="translate(-20 0)">${a.arm + a.under + a.over}</g>`, `${who} ${o.pose}`, MN.M.under); }); await save(cw * 8, 4 * ch + 400, s);
+}
