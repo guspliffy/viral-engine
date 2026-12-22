@@ -28,6 +28,8 @@ Format: id | what | views (people spots per view) | spots total
 
 - **rawhead-stairs** | Rawhead's cottage at night: the cupboard under the open-tread stairs, the cupboard door with its crack (leaf swings), stone wall, nine treads and the landing; dark, candle spill on the jamb, hearth glow; morning light for the last shots | frame0 (2), crackClose (0), floorHeel (0), slitPeek (0), slitOut (2), ankle (0), clingDown (0), landingUp (2), granClose (0), crackUp (2), earDoor (0), shawlStairs (1) | 9
 - **kuntilanak-room** | one-room stilt house at night (Indonesia): woven bamboo walls that take a big wall shadow, slatted floor with gaps, red mat, carved post, window with banana leaves and moon, plank door over a river, shelf with tin, oil lamp. Moods lamp / calm / moon / lantern. 8 views (LAMP, FACE, BACK, WALL, LONG, SHELF, GAP, DARK), lib `legend-kun-room.mjs`, up to 217 KB
+- **dullahan-cottage** | Irish cottage room at night: teal half-door (both leaves swing, bolt slides), tall clock, stone hearth, dresser with plates, box bed, table with a checked cloth you can hide under, purple lime-washed walls. Moods room / cold / glass / midnight. 8 views (DOOR, OVER, CLOCKW, HEARTH, UNDER, ROOM, KWALL, SILL), lib `legend-dul-cottage.mjs`
+- **dullahan-yard** | the lane outside: moon, stone wall, cottage gable, wet ground with a mirror picture, hanging or falling rain. View YARD, lib `legend-dul-yard.mjs`
 - **rawhead-room** | the cottage's one room at night (La Lechuza look): stone hearth with fire and pot, welsh dresser with plates, beam herbs, rag rug, three-legged stool, rocking chair with shawl, box bed with patchwork quilt, the cupboard door in the wall; evening window or grey morning | eveJug (0), eveKneel (0), catLie (2), granLook (3), bedSide (1), bedToDoor (2), bedClose (0), stoolInsert (0), roomNW (4), bedSit (0), chairMorn (1), floorTom (1) | 14
 
 ## hand-of-glory
@@ -72,7 +74,19 @@ El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit"
 
 Options in bank/red-envelope.mjs and the two lib headers.
 
+## unquiet-grave (give-back 22 Dec 2026)
+
+- **unquiet-grave-yard** | an English churchyard on a moonlit night: yew with berries, drystone wall, small church, iron gate, one leaning stone, long grass with daisies and an earth that opens, cut through below the turf, closes again. Moods tender / cold. 18 views (SIDE TOP HANDIN TWO CUT KISS SINK TOMFACE UNDER COAT NELL BEAMS SLEEVE GATE STONETOP ONIONEYES LOW CRAWL), lib `legend-ug-yard.mjs`, up to 252 KB
+- **unquiet-grave-home** | a warm English cottage: plank door with bolts, supper table under an oil lamp with a night window, carved teal bed with a patchwork quilt (side, from above, low), wet footprints, dented pillow. Moods lamp / bed / lantern, lights out with `dimPeople`. 9 views (DOOR FLOOR SUPPER BEDTOP BEDSIDE BEND HANDS LIPS NELLFACE), lib `legend-ug-home.mjs`
+
 ## Props and sounds
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
 - Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
+- **izanami-under** | the Japanese land of the dead: a low cave with hanging roots and a stone slab door ajar, a hall with three towering veiled gods, a flagstone floor from above, an endless tunnel, a long stair up to a crack of daylight. Moods blue (= pitch dark: we see, they can't) / flame. Views KISS, PALM, SNIFF.wide, GAP, HALL, HANDS.B, TURN, TALL, HUNT, SLOPE, DOWN ..., lib `legend-iz-under.mjs`; the flame's pool of light with `dying` in `legend-iz-light.mjs`
+- **izanami-mouth** / **izanami-valley** / **izanami-home** | a cave mouth under a blossoming peach tree with a rock that grinds shut (`closed(t)`), a valley at night whose 1000+ lights go out or come on in a wave, an old plank house with a row of burnt comb teeth. Views OUT, ROCK, FACEGAP, OPENHAND, SHUT.A ...; VALLEY, SHOUT.B, HILL; TEETH.A, OFFER, COMES, KISS. Libs `legend-iz-mouth.mjs`, `legend-iz-valley.mjs`, `legend-iz-home.mjs`
+
+## Teke Teke places (22 Dec 2026, called straight from the lib, moods in `legend-tt-look.mjs`)
+
+- `../../legend-tt-out.mjs`: small snowy station at night (platform, iron steps, empty rails), a passing train with passengers who turn away, wooden school in snow (outside, the wall cut open, run along the windows).
+- `../../legend-tt-home.mjs`: Japanese hall with a milky glass door (shapes behind it, bolt, gap under the door), warm room with a heated table (quilt that lifts and bulges, shadow on the paper door, bare wall for two), the space under the table with the heater.
