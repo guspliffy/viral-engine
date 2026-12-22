@@ -20,8 +20,8 @@ import { momHead, momBody, momBlink } from "./folklore/cast/sk-mom.mjs";
 import { dadHead, dadBody, dadBlink } from "./folklore/cast/sk-dad.mjs";
 import { skinHide, selkieBody } from "./folklore/cast/selkie-skin.mjs";
 const V = SP.VIEWS;
-// FRAME 0, looked at beside key-I1: the snout just above her nose, her shut eyes free, his face free. Shots 23-25 use the same head place (bed() moves the worn body there by itself: x, y of "worn" are FRAME0's).
-export const FRAME0 = { face: { x: 668, y: 972, roll: -38, yaw: -80, neck: -92, jaw: .76 }, turn: 66, swing: .02, nearBack: true, nearDx: -.3, nearBow: .02, hind: 0, top: [[560, 120], [730, 110]], dad: { x: 965, y: 640, handL: [505, 350], handR: [752, 320], elbowL: [-.95, .42], elbowR: [.42, -.1], look: [-.8, .7], roll: -6 } };
+// FRAME 0, looked at beside key-I1: the snout just above her nose, her shut eyes free, his face free. Shots 23-25 use the same head place (bed() moves the worn body there by itself: x, y and, while the jaw is shut, yaw of "worn" are FRAME0's).
+export const FRAME0 = { face: { x: 668, y: 972, roll: -38, yaw: -62, neck: -92, jaw: .85 }, turn: 66, swing: .02, nearBack: true, nearDx: -.3, nearBow: .02, hind: 0, top: [[560, 120], [730, 110]], dad: { x: 965, y: 640, handL: [505, 350], handR: [752, 320], elbowL: [-.95, .42], elbowR: [.42, -.1], look: [-.8, .7], roll: -6 } };
 export const wrap = (c, s) => (c ? `<g transform="${SP.cam(...c)}">${s}</g>` : s);
 export const clipped = (d, s) => { const id = SK.uid("cl"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 export function inga(pose, st, h = {}) { const b = ingaBody(pose, st), q = ingaHead({ t: st.t, seed: 3, blink: h.blink ?? blinkAt(st.t ?? 0, 3), rim: st.rim, ...b.at.headAt, ...h }); return { hb: q.back, bb: b.back + (b.handsBack ?? ""), bf: b.front, hf: q.front, hands: b.hands, all: q.back + b.back + (b.handsBack ?? "") + b.front + q.front + b.hands, at: b.at, hat: q.at }; }
@@ -38,7 +38,7 @@ export function bed(st = {}) {
   // the skin
   let sk = null, worn = null;
   if (st.skinState === "empty") { const f = (n) => st[n] ?? FRAME0[n]; sk = skinHide("hang", { t, top: f("top"), face: { ...FRAME0.face, ...st.face }, swing: f("swing"), lag: st.lag, turn: f("turn"), hind: f("hind"), nearDx: f("nearDx"), nearBow: f("nearBow"), nearBack: f("nearBack"), clip: R.at.gapClip }); at.skin = sk.at; }
-  if (st.skinState === "worn") { const mf = st.momFace; worn = selkieBody("bed", { x: st.x ?? FRAME0.face.x, y: st.y ?? FRAME0.face.y, t, jaw: st.jaw ?? 0, lower: st.lower ?? 1, headAt: st.headAt, handL: st.handL, face: { eyes: st.eyes ?? 1, blink: st.blink ?? 0, look: st.look, sniff: st.sniff, drop: st.drop, ...st.face }, mom: (h) => { const m = momHead({ x: h.x, y: h.y, k: h.k, yaw: h.yaw, roll: h.roll, expr: "radiant", hair: "hood", wet: 1, t, ...mf }); return m.back + m.front; } }); at.skin = worn.at; }
+  if (st.skinState === "worn") { const mf = st.momFace; worn = selkieBody("bed", { x: st.x ?? FRAME0.face.x, y: st.y ?? FRAME0.face.y, t, jaw: st.jaw ?? 0, lower: st.lower ?? 1, headAt: { yaw: SK.lerp(FRAME0.face.yaw, V.BED.heads.skin.yaw, SK.clamp(st.jaw ?? 0)), ...st.headAt }, handL: st.handL, face: { eyes: st.eyes ?? 1, blink: st.blink ?? 0, look: st.look, sniff: st.sniff, drop: st.drop, ...st.face }, mom: (h) => { const m = momHead({ x: h.x, y: h.y, k: h.k, yaw: h.yaw, roll: h.roll, expr: "radiant", hair: "hood", wet: 1, t, ...mf }); return m.back + m.front; } }); at.skin = worn.at; }
   const behind = st.behindMom ?? !!O, hide = sk ? sk.back + sk.front : "";
   let s = R.back + (D ? D.hb + D.bb + D.bf + D.hf : "") + (worn ? worn.back : "") + R.mid + (behind ? hide : "") + (I ? I.hb + I.bb : "") + (O ? O.hb + O.bb : "") + (I ? I.bf + I.hf : "") + (O ? O.bf + O.hf : "");
   if (sk && !behind) s += (D ? D.handL : "") + sk.back + (D ? D.handR : "") + sk.front; else if (D) s += D.hands;
