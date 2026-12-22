@@ -1,0 +1,10 @@
+// Movement base: every move with the people it was tuned for. basecheck.mjs walks through this list; a new move or person adds a line here.
+import { MOVES } from "./moves.mjs";
+import { makeKate } from "./people/kate.mjs";
+import { makeDad } from "./people/wendigo-dad.mjs";
+export const PEOPLE = { kate: makeKate, dad: makeDad };
+export const CASES = () => {
+  const dad = makeDad(), kate = makeKate(), c = (id, move, o) => ({ id, move: MOVES[move](o) });
+  return [c("stand dad", "stand", { a: dad }), c("stand kate", "stand", { a: kate }), c("pot dad", "pot", { a: dad }), c("pot kate", "pot", { a: kate }), c("give dad kate", "give", { a: dad, b: kate }), c("give kate dad", "give", { a: kate, b: dad }),
+    c("table dad", "table", { a: dad }), c("table kate", "table", { a: kate }), c("hug dad kate", "hug", { a: dad, b: kate })];
+};

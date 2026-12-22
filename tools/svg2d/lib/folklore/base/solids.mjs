@@ -42,7 +42,7 @@ const eggs = (R, cam) => R.map((q) => { const c = cam.px(q.c), a = cam.dir(q.a),
 export function pot(o = {}) {   // handles stick out along the pot's own left and right
   const at = o.at ?? [0, 0, 0], M = Ry(o.yaw ?? 0), r = o.r ?? 0.46, h = o.h ?? 0.62, c = o.colours ?? IRON, R = round(at, [[0, r * 0.8], [0.06, r * 0.94], [h * 0.4, r * 1.02], [h * 0.8, r], [h, r * 0.98]]);
   const hy = h * 0.74, H = (S, q, up = 0) => add(at, mv(M, [(S === "L" ? 1 : -1) * (r * 0.98 + q), hy + up, 0]));
-  return { id: o.id ?? "pot", rings: R, z: (cam) => cam.z(add(at, [0, h / 2, 0])), grips: { L: H("L", 0.14), R: H("R", 0.14) }, r, h,
+  return { id: o.id ?? "pot", above: o.above ?? "table", rings: R, z: (cam) => cam.z(add(at, [0, h / 2, 0])), grips: { L: H("L", 0.14), R: H("R", 0.14) }, r, h,
     svg(cam) {
       const w = lineW(cam.k), E = eggs(R, cam), in1 = eggs(round(at, [[h, r * 0.86]]), cam)[0], hd = (S) => { const f = mv(M, [0, 0, 0.15]), P = [add(H(S, -0.03), f), add(H(S, 0.13), mul(f, 0.95)), add(H(S, 0.17), mul(f, 0)), sub(H(S, 0.13), mul(f, 0.95)), sub(H(S, -0.03), f)].map((p) => cam.px(p).slice(0, 2)); return blob([path(tubePts(sample(P, 4), () => 0.045 * cam.k, { root: true }))], c, cam, "", { sh: 0.02, w: w * 0.85 }); };
       const z = (S) => cam.z(H(S, 0.1)) - cam.z(at), back = ["L", "R"].filter((S) => z(S) < -0.02).map(hd).join(""), front = ["L", "R"].filter((S) => z(S) >= -0.02).map(hd).join("");
@@ -51,8 +51,8 @@ export function pot(o = {}) {   // handles stick out along the pot's own left an
     } };
 }
 export function bowl(o = {}) {
-  const at = o.at ?? [0, 0, 0], r = o.r ?? 0.36, h = o.h ?? 0.3, c = o.colours ?? CLAY, R = round(at, [[0, r * 0.42], [0.05, r * 0.66], [h * 0.5, r * 0.9], [h, r]]);
-  return { id: o.id ?? "bowl", rings: R, gap: 0.08, z: (cam) => cam.z(at), r, h, rimAt: (deg, out = 0.02) => add(at, [Math.sin(deg * D2R) * (r * 0.92 + out), h * 0.55, Math.cos(deg * D2R) * (r * 0.92 + out)]),
-    svg(cam) { const w = lineW(cam.k), E = eggs(R, cam), i1 = eggs(round(at, [[h, r * 0.88]]), cam)[0]; return blob(chainHulls(E), c, cam, "", { sh: 0.04 }) + `<path d="${poly(E[3])}" fill="${c.l}" stroke="${INK}" stroke-width="${f1(w * 0.8)}"/><path d="${poly(i1)}" fill="${o.fill ?? "#a8482e"}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>`; } };
+  const at = o.at ?? [0, 0, 0], r = o.r ?? 0.36, h = o.h ?? 0.3, c = o.colours ?? CLAY, R = round(at, [[0, r * 0.42], [h * 0.08, r * 0.6], [h * 0.22, r * 0.74], [h * 0.42, r * 0.87], [h * 0.68, r * 0.96], [h, r]]);
+  return { id: o.id ?? "bowl", above: o.above ?? "table", rings: R, gap: 0.08, z: (cam) => cam.z(at), r, h, rimAt: (deg, out = 0.02) => add(at, [Math.sin(deg * D2R) * (r * 0.92 + out), h * 0.55, Math.cos(deg * D2R) * (r * 0.92 + out)]),
+    svg(cam) { const w = lineW(cam.k), E = eggs(R, cam), i1 = eggs(round(at, [[h, r * 0.88]]), cam)[0]; return blob(chainHulls(E), c, cam, "", { sh: 0.04 }) + `<path d="${poly(E[5])}" fill="${c.l}" stroke="${INK}" stroke-width="${f1(w * 0.8)}"/><path d="${poly(i1)}" fill="${o.fill ?? "#a8482e"}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>`; } };
 }
 void unit; void ellipsoid;

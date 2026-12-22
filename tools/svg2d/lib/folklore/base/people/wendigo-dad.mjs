@@ -15,7 +15,7 @@ export function makeDad(o = {}) {
   return {
     id: o.id ?? "dad", kind: "man", hangOut: 0.14, prop: propOf({ ...DAD_PROP }), handLen: 0.56, headSize: 1, colours: c, skin: () => skin,
     rings: smoothRings([{ h: 3.62, w: 0.52, d: 0.38 }, { h: 3.86, w: 0.54, d: 0.39 }, { h: 4.2, w: 0.6, d: 0.41, off: 0.02 }, { h: 4.6, w: 0.67, d: 0.43, off: 0.02 }, { h: 4.92, w: 0.7, d: 0.4 }, { h: 5.12, w: 0.6, d: 0.32, off: -0.02 }, { h: 5.26, w: 0.4, d: 0.26, off: -0.03 }, { h: 5.36, w: 0.27, d: 0.22, off: -0.02 }], 16),
-    arm: { widths: [0.232, 0.212, 0.172, 0.15], cloth: () => shirt, cuff: 0.13, inside: (q) => pl(q.k)(q) + (patchOn === q.S ? patchArt(q, c) : "") },
+    arm: { widths: [0.232, 0.212, 0.172, 0.15], cloth: () => shirt, cuff: 0.13, inside: (q) => pl(q.k)(q) + (patchOn === q.S ? patchArt(q, c) : ""), foreInside: (q) => pl(q.k)(q) },
     leg: { top: { h: 3.74, w: 0.56, d: 0.39 }, r: [0.31, 0.235, 0.2], hem: 0.96 },
     foot: { w: 0.185, h: 0.27, ankle: 0.17, shaft: 0.17, up: 0.3, sole: c.sole, col: () => ({ f: c.boot, d: c.bootD }) },
     head: (st, a) => { WL.mood(st.mood === "day" ? "day" : "candle"); return dadHead({ ...a, g: 0, expr: "smile", ...(st.face ?? {}), t: st.t ?? 0, seed: 1 }); },
@@ -34,11 +34,11 @@ export function makeDad(o = {}) {
       const nk = neck(st, cam, skin, 0.185), col = collar(st, cam, T, n, S, shirt, skin, c, w), h = headArt(st, cam);
       // belt line: the shirt goes into the trousers
       const wr = [{ c: add(T[0].c, mv(s.Rl, [0, -0.05, 0])), a: mul(T[0].a, 1.08), b: mul(T[0].b, 1.08) }, { c: add(T[0].c, mv(s.Rl, [0, 0.05, 0])), a: mul(T[0].a, 1.06), b: mul(T[0].b, 1.06) }], belt = blob(chainHulls(wr.map((r) => ringPts(r, cam))), tr, cam, "", { sh: 0.03, w: w * 0.9 });
-      return { lower: LL[ord[0]].svg + LL[ord[1]].svg, lowerSets: [LL.L.R, LL.R.R], lowerOver: lap, torso: col.back + nk + body + belt + col.front, headBack: h.back, headFront: h.front, at: h.at };
+      return { lower: LL[ord[0]].svg + LL[ord[1]].svg, lowerSets: [LL.L.R, LL.R.R], lowerOver: lap, torso: col.back + (col.open ? body + nk : nk + body) + belt + col.front, headBack: h.back, headFront: h.front, at: h.at };
     },
   };
-  function patchArt({ C, H }) {
-    const m = Math.round((C.length - 1) * 0.56), p = C[m], q = C[m + 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]), h = H(m / (C.length - 1)), P = [[-1.0, -0.55], [1.0, -0.62], [0.95, 0.5], [-1.05, 0.56]].map(([x, y]) => [p[0] + (Math.cos(a) * x - Math.sin(a) * y) * h, p[1] + (Math.sin(a) * x + Math.cos(a) * y) * h, 1]);
+  function patchArt({ C, H, upper }) {
+    const m = Math.min(C.length - 2, Math.round((C.length - 1) * (upper ? 0.6 : 0.56))), p = C[m], q = C[m + 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]), h = H(m / (C.length - 1)), P = [[-1.0, -0.55], [1.0, -0.62], [0.95, 0.5], [-1.05, 0.56]].map(([x, y]) => [p[0] + (Math.cos(a) * x - Math.sin(a) * y) * h, p[1] + (Math.sin(a) * x + Math.cos(a) * y) * h, 1]);
     return `<path d="${path(P)}" fill="${c.patch}" stroke="${INK}" stroke-width="${f1(h * 0.09)}" stroke-dasharray="${f1(h * 0.3)} ${f1(h * 0.16)}"/>`;
   }
 }
@@ -47,9 +47,9 @@ function collar(st, cam, T, n, S, shirt, skin, c, w) {
   const s = solved(st), P = (x, y, z) => cam.px(add(T[n].c, mv(s.Ru, [x, y, z]))), fr = cam.rot(mv(s.Ru, [0, 0, 1])), front = fr[2] > -0.25, poly = (L, cor = 1) => path(L.map((p) => [p[0], p[1], cor]));
   const band = [{ c: add(T[n].c, mv(s.Ru, [0, -0.1, -0.02])), a: mv(s.Ru, [0.36, 0, 0]), b: mv(s.Ru, [0, 0, 0.29]) }, { c: add(T[n].c, mv(s.Ru, [0, 0.07, -0.05])), a: mv(s.Ru, [0.265, 0, 0]), b: mv(s.Ru, [0, 0, 0.23]) }], ring = blob(chainHulls(band.map((r) => ringPts(r, cam))), { f: mixc(shirt.f, shirt.d, 0.25), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 });
   if (!front) return { back: "", front: ring };
-  const v = `<path d="${poly([P(-0.24, 0.05, 0.05), P(0.24, 0.05, 0.05), P(0.17, -0.1, 0.27), P(0, -0.42, 0.42), P(-0.17, -0.1, 0.27)])}" fill="${mixc(skin.f, skin.s, 0.3)}" />`;
+  const v = `<path d="${poly(Math.abs(fr[0]) > 0.82 ? [P(-0.24, 0.05, 0.05), P(0.24, 0.05, 0.05), P(0.17, -0.1, 0.27), P(0, -0.42, 0.42), P(-0.17, -0.1, 0.27)] : [P(-0.26, 0.04, -0.03), P(-0.2, 0.1, 0.17), P(0, 0.1, 0.25), P(0.2, 0.1, 0.17), P(0.26, 0.04, -0.03), P(0.17, -0.1, 0.27), P(0, -0.42, 0.42), P(-0.17, -0.1, 0.27)])}" fill="${mixc(skin.f, skin.s, 0.3)}" />`;
   const flap = (q) => [q, blob([poly([P(q * 0.27, 0.08, -0.04), P(q * 0.2, 0.0, 0.2), P(q * 0.03, -0.38, 0.4), P(q * 0.24, -0.46, 0.43), P(q * 0.4, -0.16, 0.24), P(q * 0.37, -0.02, -0.02)])], { f: mixc(shirt.f, shirt.d, 0.15), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 })];
   const side = Math.sign(cam.dir(mv(s.Ru, [1, 0, 0]))[0] || 1), far = fr[0] > 0 ? side : -side;   // the flap that turns away is drawn first
   const F = [flap(far), flap(-far)].map((x) => x[1]); void c; void S; void sub; void unit;
-  return { back: Math.abs(fr[0]) > 0.4 ? "" : ring, front: v + F.join("") };
+  return { back: Math.abs(fr[0]) > 0.4 ? "" : ring, front: v + F.join(""), open: Math.abs(fr[0]) < 0.82 };
 }

@@ -133,7 +133,7 @@ export function arm(o) {
     s = art([[...Lf[0], 1], ...Lf.slice(1, iL + 2), ...Rt.slice(0, iR + 2).reverse().slice(0, -1), [...Rt[0], 1], root], [Lf.slice(Lf.length - LfI.length, iL + 1), Rt.slice(Rt.length - RtI.length, iR + 1)].filter((l) => l.length > 1), id) + art([...Lf.slice(Math.max(0, iL - 1)), cu, ...Rt.slice(Math.max(0, iR - 1)).reverse()], [[...Lf.slice(outL ? iL - 1 : iL + 2), cu, ...Rt.slice(outL ? iR + 2 : iR - 1).reverse()]], id + "f");
   } else s = art(body, [open], id);
   const cb = (v) => [0, 1, 2].map((i) => { const y = (i - 1) * ws[3]; return [C1[0] - f[0] * (v - (i === 1 ? 0.022 : 0)) * k + n[0] * y, C1[1] - f[1] * (v - (i === 1 ? 0.022 : 0)) * k + n[1] * y]; });
-  s += taperLine(cb(o.cuff ?? 0.075), w * 0.62, { a: 0, b: 0, col: mixc(c.d, INK, 0.6) });
+  if (o.cuff !== 0) s += taperLine(cb(o.cuff ?? 0.075), w * 0.62, { a: 0, b: 0, col: mixc(c.d, INK, 0.6) });
   if (bend > 26 && (corner || bend <= 112)) {   // two cloth folds that start at the inner corner
     const i0 = corner ?? [mid[0] + nn[0] * hE * 0.96, mid[1] + nn[1] * hE * 0.96], g = clamp((bend - 26) / 40), q = (x, y) => [i0[0] - nn[0] * x * hE - nn[1] * y * hE * inn, i0[1] - nn[1] * x * hE + nn[0] * y * hE * inn];
     s += taperLine([q(-0.04, 0), q(0.3 * g, -0.12), q(0.72 * g, -0.42)], w * 0.72, { a: 0, b: 0.7 }) + taperLine([q(0.18, 0.12), q(0.42 * g, 0.3), q(0.62 * g, 0.62)], w * 0.6, { col: mixc(c.d, INK, 0.35), a: 0.3, b: 0.7 });

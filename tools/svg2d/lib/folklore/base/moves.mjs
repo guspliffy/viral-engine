@@ -45,7 +45,7 @@ export function takePot(o) {
     const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], F = (v) => add(pos, mv(Ry(yaw), v)), go = soft(0.35, 1.35, t), load = seg(1.35, 1.7, t), up = soft(1.65, 2.9, t), set = Math.sin(clamp((t - 2.7) / 0.9) * Math.PI) * 0.03;
     const holdY = P.hip + (child ? 0.36 : 0.34), y = lerp(ty, holdY, up) + 0.28 * Math.sin(Math.PI * up) + set * -1, zz = lerp(dist + 0.22, o.a.rings[2].d + R + 0.12, up), br = Math.sin(t * 1.9);
     const T = table({ at: [F([0, 0, dist + 0.62])[0], F([0, 0, dist + 0.62])[2]], y: ty, size: [3, 1.7], yaw }), K = pot({ at: F([0, y + 0.01 * br * up, zz]), yaw: yaw, r: R, h: h0 });
-    const lean = 13 * go * (1 - up) + 3 * load * (1 - up) - 5 * up, st = standing(o.a, { t, yaw, pos, stance: P.hw * 1.45, face: faceOf(t, 2, { look: [0, 0.55 * go * (1 - 0.4 * up)], ...o.face }), pose: { root: [0, P.hip - 0.02 - 0.05 * load * (1 - up) * z, -0.1 * go * (1 - up) - 0.04 * up], pitch: lean * 0.45, bend: lean * 0.55, head: { nod: 13 * go - 5 * up }, breath: br, breathAmp: 0.025 } });
+    const lean = 13 * go * (1 - up) + 3 * load * (1 - up) - 5 * up, st = standing(o.a, { t, yaw, pos, stance: P.hw * 1.45, face: faceOf(t, 2, { look: [0, 0.55 * go * (1 - 0.4 * up)], ...o.face }), pose: { root: [0, P.hip - 0.02 - 0.03 * load * (1 - up) * z, -0.1 * go * (1 - up) - 0.04 * up], pitch: lean * 0.45, bend: lean * 0.55, head: { nod: 13 * go - 5 * up }, breath: br, breathAmp: 0.025 } });
     for (const S of ["L", "R"]) { const sd = sdOf(S), A = hanging(st, S), G = K.grips[S], X = (v) => mv(Ry(yaw), v), B = { p: G, aim: X([-sd * 0.3, -0.1, 1]), palm: X([-sd, 0.15, -0.2]), pose: "grip", swing: child ? 40 : 34 }; if (go < 1) blendReach(st, S, A, B, go, { arc: 0.1, via: X([sd * 0.16, 0, 0]) }); else reach(st, S, G, { ...B, touching: true }); }
     return { people: [st], solids: o.table === false ? [K] : [T, K], held: { pot: [st, "LR"] } };
   } };
@@ -55,13 +55,13 @@ export function takePot(o) {
 export function giveTake(o) {
   const dur = 5.2, A = o.a, B = o.b, pa = A.prop, pb = B.prop, gap = o.gap ?? 2.5, ya = pa.hip + 0.95, yb = pb.hip + 0.8;
   return { id: "give", dur, at(t) {
-    const yaw = o.yaw ?? 0, C = (v) => add([o.x ?? 0, 0, o.z ?? 0], mv(Ry(yaw), v)), out = soft(0.3, 1.5, t), take = soft(1.1, 2.0, t), pass = soft(2.35, 3.35, t), leave = soft(2.12, 3.15, t);
+    const yaw = o.yaw ?? 0, C = (v) => add([o.x ?? 0, 0, o.z ?? 0], mv(Ry(yaw), v)), out = soft(0.3, 1.5, t), take = soft(0.8, 2.05, t), pass = soft(2.35, 3.35, t), leave = soft(2.12, 3.5, t);
     // the bowl: at a's belly, held out between them, then at b's chest
-    const p0 = [0, ya, -gap / 2 + 0.95], p1 = [0, lerp(ya, yb, 0.72), 0.12], p2 = [0, yb, gap / 2 - 0.98], bp = add(L3(L3(p0, p1, out), p2, pass), [0, 0.04 * Math.sin(Math.PI * pass) - 0.03 * Math.sin(Math.PI * clamp((t - 2.0) / 0.5)), 0]), K = bowl({ at: C(bp) });
+    const p0 = [0, ya, -gap / 2 + 0.95], p1 = [0, Math.min(lerp(ya, yb, 0.72), Math.min(pa.shoulder, pb.shoulder) - 0.3), 0.12], p2 = [0, yb, gap / 2 - 0.98], bp = add(L3(L3(p0, p1, out), p2, pass), [0, 0.04 * Math.sin(Math.PI * pass) - 0.03 * Math.sin(Math.PI * clamp((t - 2.0) / 0.5)), 0]), K = bowl({ at: C(bp) });
     const la = 9 * out * (1 - leave), lb = 7 * take * (1 - pass);
-    const a = standing(A, { t, yaw, pos: C([0, 0, -gap / 2]), stance: pa.hw * 1.35, face: faceOf(t, 3, { look: [0, 0.35], ...o.face }), pose: { root: [0, pa.hip - 0.02 - 0.05 * out * (1 - leave), 0.05 * out * (1 - leave)], pitch: la * 0.4, bend: la * 0.9, head: { nod: 12 + 6 * out - 5 * leave }, breath: Math.sin(t * 1.8), breathAmp: 0.025 } });
+    const a = standing(A, { t, yaw, pos: C([0, 0, -gap / 2]), stance: pa.hw * 1.35, face: faceOf(t, 3, { look: [0, 0.35], ...o.face }), pose: { root: [0, pa.hip - 0.02 - 0.015 * out * (1 - leave), 0.05 * out * (1 - leave)], pitch: la * 0.4, bend: la * 0.9, head: { nod: 12 + 6 * out - 5 * leave }, breath: Math.sin(t * 1.8), breathAmp: 0.025 } });
     const b = standing(B, { t, yaw: yaw + 180, pos: C([0, 0, gap / 2]), stance: pb.hw * 1.35, face: faceOf(t, 5, { look: [0, lerp(-0.35, 0.3, Math.max(take * (1 - leave), 0))], ...o.faceB }), pose: { root: [0, pb.hip - 0.015, 0.06 * take * (1 - pass)], pitch: lb * 0.4, bend: lb, head: { nod: lerp(-9, 6, take) - 10 * soft(3.6, 4.4, t) }, breath: Math.sin(t * 2.1 + 1), breathAmp: 0.025 } });
-    const K1 = bowl({ at: C(p1) }), grip = (st, S, base, Q = K) => { const sd = sdOf(S), g = Q.rimAt(yaw + base - (base === 180 ? sd * 62 : -sd * 62)), X = (v) => W(st, v); return { p: g, aim: X([-sd * 0.42, -0.12, 1]), palm: X([-sd, 0.45, 0]), pose: "hold", swing: 28 }; };
+    const K1 = bowl({ at: C(p1) }), grip = (st, S, base, Q = K) => { const sd = sdOf(S), g = Q.rimAt(yaw + base - sd * 62), X = (v) => W(st, v); return { p: g, aim: X([-sd * 0.42, -0.12, 1]), palm: X([-sd, 0.45, 0]), pose: "hold", swing: 28 }; };
     for (const S of ["L", "R"]) {
       const H = grip(a, S, 180); if (leave <= 0) reach(a, S, H.p, H); else { const back = hanging(a, S), rel = grip(a, S, 180, K1); blendReach(a, S, rel, back, leave, { arc: 0.05, via: W(a, [sdOf(S) * 0.3, 0, -0.12]), p0: 0.05, p1: 0.6 }); }
       const h0 = hanging(b, S), G = grip(b, S, 0); if (take < 1) blendReach(b, S, h0, G, take, { arc: 0.06, via: W(b, [sdOf(S) * 0.2, 0, 0.05]) }); else reach(b, S, G.p, G);
@@ -80,20 +80,24 @@ export function elbowOn(st, S, y, x, fore, o = {}) {
 }
 export function sitTable(o) {
   const dur = 6, P = o.a.prop, ty = o.ty ?? 2.75, seat = o.seat ?? 1.68, child = o.a.kind === "child", r = child ? 0.13 : 0.17, zT = child ? 0.62 : 0.78;
-  return { id: "table", dur, at(t) {
-    const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], down = soft(0.4, 1.5, t), chin = soft(2.4, 3.4, t) * (o.sit === "talk" ? 0 : 1), br = Math.sin(t * 1.8), F = (v) => add(pos, mv(Ry(yaw), v));
+  let chinLean = null;   // how far this body leans until the chin lies on the hands
+  const M = { id: "table", dur, at(t, probe) {
+    const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], down = soft(0.4, 1.5, t), chin = probe != null ? 1 : soft(2.2, 3.7, t) * (o.sit === "talk" ? 0 : 1), br = Math.sin(t * 1.8), F = (v) => add(pos, mv(Ry(yaw), v));
     const hipY = seat + (child ? 0.26 : 0.33), knZ = P.hip - P.knee, dang = child ? 1 : 0, ankY = dang ? hipY - (P.knee - P.ankle) * 0.93 - P.ankle : 0, foot = (x) => (dang ? { ball: [x, ankY, knZ * 0.98 + 0.22 * P.foot + 0.03 * Math.sin(t * 1.3 + x * 9)], planted: false, pitch: 16 } : { ball: [x, 0, knZ * 1.02 + 0.47 * P.foot], planted: true, yaw: Math.sign(x) * 8 });
-    const lean = lerp(2, child ? 14 : 15, down) + 7 * chin, st = { P: o.a, pos, yaw, t, face: faceOf(t, 4, { look: [0, 0], ...o.face }), hands: {}, pose: { root: [0, hipY, 0], pitch: lean * 0.45, bend: lean * 0.55, feet: { L: foot(P.hw * 1.35), R: foot(-P.hw * 1.35) }, hands: {}, legPole: [0.25, 0.9, 0.6], breath: br, breathAmp: 0.022, head: { nod: lerp(-1, -5, down) - 4 * chin + (o.nod ?? 0), tilt: 2.5 * Math.sin(t * 0.9) * down } } };
+    const lean = lerp(8, child ? 14 : 15, down) + (probe ?? chinLean ?? 0) * chin, st = { P: o.a, pos, yaw, t, face: faceOf(t, 4, { look: [0, 0], ...o.face }), hands: {}, pose: { root: [0, hipY, 0], pitch: lean * 0.45, bend: lean * 0.55, feet: { L: foot(P.hw * 1.35), R: foot(-P.hw * 1.35) }, hands: {}, legPole: [0.25, 0.9, 0.6], breath: br, breathAmp: 0.022, head: { nod: lerp(-1, -5, down) - 4 * chin + (o.nod ?? 0), tilt: 2.5 * Math.sin(t * 0.9) * down } } };
     const T = table({ at: [F([0, 0, zT + 0.85])[0], F([0, 0, zT + 0.85])[2]], y: ty, size: [3.4, 1.7], yaw }), Q = stool({ at: [pos[0], pos[2]], y: seat, r: child ? 0.52 : 0.66, yaw });
-    for (const S of ["L", "R"]) {
-      const sd = sdOf(S), x = sd * lerp(P.sw * 1.25, P.sw * 1.05, chin), up = lerp(0.12, 1.25, chin), y = lerp(ty + r + 0.42, ty + r, down);   // hands lie folded on the wood, then come up under the chin
-      const inn = (P.sw * 1.15 - (child ? 0.09 : 0.12)) / P.fa, f = unit([-sd * lerp(inn * 1.0, inn * 0.92, chin), up, lerp(0.85, -0.12, chin)]);
-      elbowOn(st, S, y, x, f, { pose: "relax", to: "fist", u: 0.25 + 0.6 * chin, aim: unit([-sd * lerp(0.75, 0.55, chin), lerp(0.02, 0.8, chin), lerp(0.6, -0.1, chin)]), thumb: [0, lerp(1, 0.2, chin), lerp(0.1, -1, chin)] });
-      if (down < 1) { const el = { ...st.hands[S] }, w = solved(st).J["wrist" + S], g = st.pose.hands[S]; const h0 = F([sd * P.sw * 0.95, hipY + 0.42, knZ * 0.55]); void el; void g; void w; void h0; }
+    let gapC = 0; for (const S of ["L", "R"]) {
+      const sd = sdOf(S), x = sd * (lerp(P.sw * 1.25, P.sw * 1.05, chin) + 0.16 * Math.sin(Math.PI * chin)), up = 0.12, y = ty + r;   // hands lie folded on the wood, then come up under the chin
+      const inn = (P.sw * 1.15 - (child ? 0.09 : 0.12)) / P.fa, f0 = unit([-sd * inn, up, 0.85]), c3 = mv(Ry(-yaw), sub(chinOf(st, sd), pos)), E0 = elbowAt(st, S, y, x), f = unit(add(L3(f0, unit(sub(c3, E0)), chin), [sd * 0.3 * Math.sin(Math.PI * chin), 0, 0])); if (S === "L") gapC = len(sub(c3, E0)) - P.fa - o.a.handLen * 0.6;
+      elbowOn(st, S, y, x, f, { pose: "relax", to: "fist", u: 0.25 + 0.6 * chin, aim: unit(L3([-sd * 0.75, 0.02, 0.6], add(f, [-sd * 0.12, 0, 0.12]), chin)), thumb: [0, lerp(1, 0.2, chin), lerp(0.1, -1, chin)] });
     }
-    return { people: [st], solids: [Q, T] };
+    return { people: [st], solids: [Q, T], gapC };
   } };
+  if (o.sit !== "talk") { let a = -8, b = 40; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (M.at(2, m).gapC > 0) a = m; else b = m; } chinLean = (a + b) / 2; }
+  return M;
 }
+const chinOf = (st, sd) => { const s = solved(st); return add(s.J.head, mv(s.Rh, [sd * 0.14, -0.5 * (st.P.headSize ?? 1) - 0.16, 0.2])); };
+const elbowAt = (st, S, y, x) => { const s = solved(st), l = mv(Ry(-st.yaw), sub(s.J["shoulder" + S], st.pos)), dy = l[1] - y, dx = l[0] - x; return [x, y, l[2] + Math.sqrt(Math.max(0, s.P.ua ** 2 - dy * dy - dx * dx))]; };
 
 // ---------- walking in: n steps, each foot stands still while it carries
 export function steps(P, from, to, n, u) {   // figure z; -> { root z, feet }
@@ -106,20 +110,20 @@ export function steps(P, from, to, n, u) {   // figure z; -> { root z, feet }
 
 // ---------- 5  the standing hug, grown-up and child
 export function hug(o) {
-  const dur = 6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, ty = B.rings[3].d + A.rings[3].d + 0.06;
+  const dur = 6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, ty = B.rings[3].d + A.rings[3].d + 0.12;
   return { id: "hug", dur, at(t) {
     const yaw = o.yaw ?? 90, C = (v) => add([o.x ?? 0, 0, o.z ?? 0], mv(Ry(yaw), v)), far = o.from ?? 1.7, wk = clamp((t - 0.2) / 1.6), open = soft(0.2, 1.2, t), close = soft(1.45, 2.5, t), rest = soft(2.3, 3.3, t), br = Math.sin(t * 1.8), pat = Math.sin(clamp((t - 3.2) / 2.4) * Math.PI * 4) * seg(3.2, 3.6, t) * (1 - seg(5.2, 5.6, t));
     const lean = 6 * open + 8 * close, a = standing(A, { t, yaw, pos: C([0, 0, 0]), stance: pa.hw * 1.45, face: faceOf(t, 3, { look: [0, 0.5], ...o.face }), pose: { root: [0, pa.hip - 0.02 - 0.015 * open - 0.015 * close, -0.05 * open - 0.05 * close], pitch: lean * 0.35, bend: lean * 0.75, head: { nod: 12 * open + 6 * close, yaw: 0, tilt: 7 * rest }, breath: br, breathAmp: 0.022 } });
     const s = steps(pb, -(ty + far), -ty, 3, wk), sd0 = o.cheek ?? 1, b = standing(B, { t, yaw: yaw + 180, pos: C([0, 0, 0]), face: faceOf(t, 6, { look: [0, -0.2], ...(rest > 0.5 ? { blink: 1 } : {}), ...o.faceB }) });
-    b.pose = { ...b.pose, root: [0, pb.hip - 0.014 - 0.03 * Math.abs(Math.sin(wk * Math.PI * 3)), s.z], feet: s.feet, pitch: 5 * Math.sin(Math.PI * wk) + 3 * rest, bend: 3 * rest, head: { nod: lerp(-14, 2, rest), yaw: sd0 * 62 * rest, tilt: sd0 * -4 * rest }, breath: Math.sin(t * 2.2 + 1), breathAmp: 0.02 }; b._s = null;
+    b.pose = { ...b.pose, root: [0, pb.hip - 0.014 - 0.03 * Math.abs(Math.sin(wk * Math.PI * 3)), s.z], feet: s.feet, pitch: 5 * Math.sin(Math.PI * wk) + 3 * rest, bend: 3 * rest, head: { nod: lerp(-14, 2, rest), yaw: sd0 * 78 * rest, tilt: sd0 * -4 * rest }, breath: Math.sin(t * 2.2 + 1), breathAmp: 0.02 }; b._s = null;
     for (const S of ["L", "R"]) {
       const sd = sdOf(S), X = (v) => W(a, v), h0 = hanging(a, S), op = { p: C([sd * (pa.sw + 0.62), pa.hip + 0.72, 1.02]), aim: X([sd * 0.18, 0.05, 1]), palm: X([-sd, 0.25, 0]), pose: "palm", swing: 30 };
       // his hands: one on her back, one on the back of her head or shoulder
       const hi = S === (o.high ?? "L"), g = surf(b, hi ? pb.shoulder - 0.05 : pb.hip + 0.98, 180 + sd * (hi ? 26 : 20) * 1, 0.1), dn = hi ? -0.05 + 0.05 * pat : 0;
-      const cl = { p: add(g.p, [0, dn, 0]), aim: X([-sd * 0.85, hi ? -0.12 : -0.05, 0.3]), palm: mul(g.n, -1), pose: "chest", swing: hi ? 44 : 20 };
+      const cl = { p: add(g.p, [0, dn, 0]), aim: X([-sd, hi ? -0.12 : -0.05, 0.12]), palm: mul(g.n, -1), pose: "chest", swing: o.sw ?? (hi ? 50 : 60) };
       if (close <= 0) blendReach(a, S, h0, op, open, { arc: 0.05 }); else if (close < 1) blendReach(a, S, op, cl, close, { arc: 0, via: X([sd * 0.34, 0, 0.12]) }); else reach(a, S, cl.p, cl);
       const Y = (v) => W(b, v), k0 = hanging(b, S, { fwd: 0.06 + 0.22 * Math.sin(wk * Math.PI * 3) * sd * Math.sin(Math.PI * wk) }), kop = { p: add(solved(b).J["shoulder" + S], Y([sd * 0.42, -0.12, 1.02])), aim: Y([sd * 0.1, 0.12, 1]), palm: Y([-sd, 0, 0]), pose: "palm", swing: 50 };
-      const kg = surf(a, pa.hip + (S === (o.high ?? "L") ? 0.62 : 0.5), -sd * 100, 0.1), kcl = { p: kg.p, aim: Y([-sd * 0.5, -0.02, 0.85]), palm: mul(kg.n, -1), pose: "chest", swing: 66 }, kopen = soft(0.7, 1.5, t);
+      const kg = surf(a, pa.hip + (S === (o.high ?? "L") ? 0.62 : 0.5), -sd * 112, 0.1), kcl = { p: kg.p, aim: Y([-sd * 0.9, -0.02, 0.5]), palm: mul(kg.n, -1), pose: "chest", swing: o.kw ?? 8 }, kopen = soft(0.45, 1.6, t);
       if (close <= 0) blendReach(b, S, k0, kop, kopen, { arc: 0.04 }); else if (close < 1) blendReach(b, S, kop, kcl, close, { arc: 0, via: Y([sd * 0.24, 0, 0.05]) }); else reach(b, S, kcl.p, kcl);
     }
     return { people: [a, b], solids: [] };
