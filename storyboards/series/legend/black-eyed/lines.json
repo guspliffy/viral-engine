@@ -10,16 +10,22 @@
    "style": "a boy of eleven, polite, flat, too calm"
   },
   "G": {
-   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
-   "style": "a girl of six, thin and small"
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a girl of six, thin and small",
+   "steps": 30,
+   "cfg": 2.0
   },
   "J": {
-   "ref": "engine/voice/targets/zoe-girl-D3.wav",
-   "style": "a girl of eleven, brave, nervous"
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a girl of eleven, brave, nervous",
+   "steps": 30,
+   "cfg": 2.0
   },
   "S": {
-   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
-   "style": "a little boy of six"
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a little boy of six",
+   "steps": 30,
+   "cfg": 2.0
   },
   "M": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
