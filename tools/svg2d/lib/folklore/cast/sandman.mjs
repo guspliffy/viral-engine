@@ -16,6 +16,7 @@
 //   step | spin | pull 0..1 }) -> { back, mid, front, at: { head: {...}, handL, handR (sandHand at), sackAt, hole, lanternAt } }
 //   back = behind the bed (sack, coat, legs, neck, whole arms) · mid = head + its sand · front = forearms + hands again + what hangs over the bed. Order: back, bed + children, mid, front.
 //   ceiling 1A · tiptoe 6 (step) · atWindow 7B · reachClock 9 · sit 14 (spin) · tug 22 (pull) · carry 24 · above 25.   Without `hands` every pose has its own.
+//   A pose sets head yaw / pitch itself (sit: spin turns it, away -> to us); head: { yaw } overrides that, so do not pass yaw together with spin.
 // shadowOf(pose, st, { dx, dy, sx, sy, skew, a }) -> his spider shadow, one flat shape (TOP: put it on floor + bed before him).
 // light = { from, a }: keep `from` on ONE side of his head within a shot (it decides which half of the face is black). a > .55 = the false morning (more of him shows).
 //   base: [x, y] = where his body stands (default x, y). Move only x, y: the head sinks / nears on its neck, the coat stays in its room.
