@@ -8,8 +8,8 @@ CAST = tools/svg2d/lib/folklore/cast, LIB = tools/svg2d/lib.
 5. **BLOCKING** CAST/mnn-wings.mjs. Wings read as a bundle of sticks. Fix: bones 2-5 thinner, fan opened, skin redder and lighter. **fixed.**
 6. **BLOCKING** pairs.mjs I7. Hands did not meet, her far hand lay on his elbow, halves bigger than their legs, wings cut off. Fix: all four hands at `MP.VIEWS.WIDE.hands`, k 250 / 245, wing wrists inside the picture, softer brows for `love` and `tender`. **fixed.**
 7. **BLOCKING** pairs.mjs I1. Claws on his hair, both his hands on top of the foot, lamp behind her wing. Fix: claws beside his neck, the foot BETWEEN his hands (far hand `behind: true`), PR.oilLamp drawn after her, stronger halo, warm rim on him. **fixed.**
-8. MINOR CAST/mnn-wings.mjs. Still more bones than the key; folded wings show bare bone tips below. Use `len: .72` for `fold` / `hang` (as in HUG). **left.**
+8. MINOR CAST/mnn-wings.mjs. Still more bones than the key; folded wings show bare bone tips below (use `len: .72` for `fold` / `hang`, as in HUG). In HUG the wings hang behind her, they do not close round the two. **left.**
 9. MINOR CAST/mnn-bodies.mjs. The mother's blouse has less embroidery than key-I8, Mateo's sleeve cuffs are puffy in I7. **left.**
-10. MINOR CAST/mnn-tala-head.mjs. In profile (I7) her face stays a little stern, the hollows are darker than in the key. Give `love` a blink or a yaw of 50 when it matters. **left.**
+10. MINOR CAST/mnn-tala-head.mjs. At hunger 1 the open mouth is narrower than the third face of the sheet. In profile (I7) her face stays a little stern, the hollows are darker than in the key. Give `love` a blink or a yaw of 50 when it matters. **left.**
 11. MINOR scene 18. The mother should be the brightest thing: the composer adds a lamp (PR.oilLamp) and its pool beside her. **left.**
 12. MINOR LIB/legend-mnn-look.mjs. No paper grain inside the shapes, the keys have it everywhere; MN.grain is weak at phone size. **left.**
