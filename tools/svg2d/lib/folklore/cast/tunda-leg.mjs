@@ -1,7 +1,7 @@
 // La Tunda: THE WHISK LEG, the star head, mud foam, the bare foot, the skirt's flower band, and frame 0 (K2, 22 Dec 2026). Truth: key-I1 + the sheet's leg, DESIGN section 1.
 // ============================== USAGE ==============================
 //   import { whiskLeg, starHead, mudFoam, downView, bareFoot, sandalFoot, flowerBand, hibiscus, turnAt } from "./tunda-leg.mjs";      TL.mood() first; TL.resetIds() once per svg document. Screen px everywhere.
-//   downView({ t (s), turn 0..1 (default 0), stir 0..1 (how wild the foam is, default = from turn), floor "mud" | "boards", sway (px the hem swings, default a slow breath), shoes true, ground true (own sun patch, puddle and cast shadows; the SET draws mud / boards behind) })
+//   downView({ t (s), turn 0..1 (default 0), stir 0..1 (how wild the foam is, default = from turn), floor "mud" | "boards", sway (px the hem swings, default a slow breath), shoes true, toe 0..1 (his right-hand big toe lifts), flinch [left, right] px (each foot draws back), ground true (own sun patch, puddle and cast shadows; the SET draws mud / boards behind) })
 //      -> { back (ground patch, shadows, inside of the skirt), leg, front (hem + skirt, foam in front, Nilo's feet), svg (= all in order), at: { tip, star, foot, shoeL, shoeR, hem: [[x, y] ...] } }
 //      the WHOLE foreground of view DOWN / FLOOR in one call, frame px 1080x1920 with 160 px bleed. Put it over the set. Frame 0: t 0, turn 0.
 //   turnAt(f, f0 = 0) -> { turn, stir }: the story's twist: 60 deg in 10 f, back in 14 f, foam settles over 20 f more (f = frame, f0 = the frame it starts).
@@ -150,13 +150,13 @@ export function bareFoot({ x, y, k, yTop, dark = 0, side = -1, skin = C.mama, sh
   g += taperLine([[-0.085, -0.7], [-0.12, -0.63], [-0.105, -0.55]].map(T), l * 0.7, { col: c.d, a: 0.4, b: 0.4 }) + taperLine([[0.09, -0.69], [0.13, -0.62], [0.115, -0.54]].map(T), l * 0.7, { col: c.s, a: 0.4, b: 0.4 });
   return form(O, { f: c.f, s: c.f }, g, { k, w: l, q: 0 }) + cuts;
 }
-export function sandalFoot({ x, y, l: LN, ang = 0, side = -1, skin = C.nilo, sandal = C.sandal, leg = true, lw }) {
+export function sandalFoot({ x, y, l: LN, ang = 0, side = -1, skin = C.nilo, sandal = C.sandal, leg = true, lw, toe = 0 }) {
   const l = lw ?? Math.max(2.4, 0.02 * LN + 1.4), T = (p) => { const q = rotP([p[0] * LN * side, p[1] * LN], ang); return [x + q[0], y + q[1], ...(p[2] ? [1] : [])]; }, o = { k: LN, w: l };        // 1 = foot length; toes at y 0, heel at y 1; + x = the little toe's side
   const sole = [[-0.16, -0.045], [-0.02, -0.055], [0.13, 0.02], [0.225, 0.17], [0.235, 0.38], [0.195, 0.62], [0.2, 0.86], [0.12, 1.05], [-0.04, 1.08], [-0.17, 1.0], [-0.205, 0.8], [-0.2, 0.55], [-0.235, 0.3], [-0.24, 0.08]].map(T);
   let s = form(sole.map((p) => [p[0] + 0.02 * LN, p[1] + 0.035 * LN]), { f: sandal.d, s: sandal.d }, "", { ...o, q: 0 }) + form(sole, { f: sandal.h, s: sandal.s }, taperLine([[-0.19, 0.1], [-0.16, 0.5], [-0.15, 0.85], [-0.04, 1.02], [0.1, 0.99], [0.15, 0.8], [0.15, 0.6], [0.19, 0.35], [0.17, 0.16]].map(T), l * 0.7, { col: sandal.s }), { ...o, q: 0.03 });
-  const foot = [[-0.185, 0.06], [-0.13, -0.0], [-0.06, 0.02], [-0.03, 0.045], [0.02, 0.025], [0.055, 0.065], [0.095, 0.065], [0.12, 0.11], [0.155, 0.125], [0.175, 0.2], [0.18, 0.36], [0.14, 0.58], [0.14, 0.82], [0.09, 0.97], [-0.03, 1.0], [-0.12, 0.94], [-0.14, 0.78], [-0.13, 0.55], [-0.175, 0.32], [-0.2, 0.16]].map(T);
+  const tu = -0.045 * toe, foot = [[-0.185 - 0.008 * toe, 0.06 + tu * 0.6], [-0.13, tu], [-0.06 + 0.006 * toe, 0.02 + tu], [-0.03, 0.045], [0.02, 0.025], [0.055, 0.065], [0.095, 0.065], [0.12, 0.11], [0.155, 0.125], [0.175, 0.2], [0.18, 0.36], [0.14, 0.58], [0.14, 0.82], [0.09, 0.97], [-0.03, 1.0], [-0.12, 0.94], [-0.14, 0.78], [-0.13, 0.55], [-0.175, 0.32], [-0.2, 0.16]].map(T);
   const toes = [[-0.03, 0.045, -0.035, 0.14], [0.055, 0.065, 0.04, 0.145], [0.12, 0.11, 0.1, 0.175]].map(([a, b, c, d]) => taperLine([[a, b], [(a + c) / 2, (b + d) / 2], [c, d]].map(T), l * 0.8, { a: 0, b: 0.7 })).join("");
-  const lt = [[-0.115, 0.07, 0.034], [0.012, 0.085, 0.022], [0.082, 0.115, 0.02]].map(([a, b, r]) => { const q = T([a, b]); return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(r * LN)}" fill="${skin.h}"/>`; }).join("");
+  const lt = [[-0.115, 0.07 + tu, 0.034 + 0.008 * toe], [0.012, 0.085, 0.022], [0.082, 0.115, 0.02]].map(([a, b, r]) => { const q = T([a, b]); return `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(r * LN)}" fill="${skin.h}"/>`; }).join("");
   s += form(foot, { f: skin.f, s: skin.s }, lt, { ...o, q: 0.05 }) + toes;
   const strap = (P, dash) => form(P.map(T), { f: sandal.f, s: sandal.s, l: sandal.h }, dash ?? "", { ...o, q: 0.03, rim: 0.02 }), st = (P) => { const S = sample(P.map(T), 4); return S.filter((_, i) => i % 2).map((p, i) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(l * 0.45)}" fill="${M.sandalB}"/>`).join(""); };
   s += strap([[-0.225, 0.2], [-0.08, 0.17], [0.08, 0.2], [0.215, 0.3], [0.22, 0.4], [0.08, 0.31], [-0.08, 0.285], [-0.23, 0.32]], st([[-0.17, 0.245], [-0.05, 0.225], [0.08, 0.255], [0.17, 0.32]])) + strap([[-0.19, 0.55], [-0.04, 0.47], [0.1, 0.48], [0.19, 0.56], [0.19, 0.67], [0.08, 0.6], [-0.04, 0.59], [-0.19, 0.68]], st([[-0.13, 0.59], [-0.03, 0.535], [0.08, 0.545], [0.15, 0.6]]));
@@ -166,7 +166,7 @@ export function sandalFoot({ x, y, l: LN, ang = 0, side = -1, skin = C.nilo, san
 }
 
 // ---------- frame 0
-export function downView({ t = 0, turn = 0, stir = turn > 0 ? Math.sin(Math.PI * turn) * 0.8 + 0.2 * turn : 0, floor = "mud", sway, shoes = true, ground = true } = {}) {
+export function downView({ t = 0, turn = 0, stir = turn > 0 ? Math.sin(Math.PI * turn) * 0.8 + 0.2 * turn : 0, floor = "mud", sway, shoes = true, ground = true, toe = 0, flinch = [0, 0] } = {}) {
   const X = 600, TIP = 1500, l = 8.5, sw = sway ?? 5 * Math.sin(t * 1.1), S = C.skirt, ch = floor === "boards";
   const hem0 = [[-190, 640], [-60, 628], [90, 604], [230, 572], [380, 522], [520, 484], [660, 476], [800, 502], [930, 560], [1050, 618], [1160, 648], [1290, 656]], hem = hem0.map(([a, b], i) => [a + sw * (0.4 + 0.6 * Math.sin(i * 1.3)), b + sw * 0.5 * Math.cos(i * 0.9 + t * 0.9)]);
   let back = "";
@@ -190,7 +190,7 @@ export function downView({ t = 0, turn = 0, stir = turn > 0 ? Math.sin(Math.PI *
   const spots = [[60, 60, 52, 20], [118, 104, 30, 12], [420, 40, 60, 19], [478, 78, 26, 10], [640, 62, 44, 14], [770, 30, 40, 15], [958, 92, 46, 17], [1012, 60, 24, 10], [300, 92, 26, 10]].map(([a, b, rx, ry], i) => path(Array.from({ length: 8 }, (_, j) => { const q = j / 8 * 6.283, z = 0.78 + hash(i * 13 + j) * 0.45; return [a + Math.cos(q) * rx * z + 5 * Math.sin(t * 0.5 + i), b + Math.sin(q) * ry * z]; }))).join("");
   const rim = `<path d="${path(hem.map((p) => [p[0], p[1] - 13]), false)}" fill="none" stroke="${S.s}" stroke-width="16"/>` + `<path d="${path(hem.map((p) => [p[0], p[1] - 24]), false)}" fill="none" stroke="${S.d}" stroke-width="4" stroke-dasharray="17 12"/>`;
   let front = form(outline, { f: S.f, s: S.f }, li + `<path d="${spots}" fill="${mixc(S.h, E.sun, 0.42)}"/>` + fo + rim + band + shade + lin, { k: 330, w: l * 1.15, q: 0 });
-  const shoe = { l: 262, lw: 6 }, sL = { x: 432, y: 1572, ang: 7, side: -1 }, sR = { x: 706, y: 1580, ang: -6, side: 1 };
+  const shoe = { l: 262, lw: 6 }, sL = { x: 432 - flinch[0] * 0.5, y: 1572 + flinch[0], ang: 7 - flinch[0] * 0.25, side: -1 }, sR = { x: 706 + flinch[1] * 0.5, y: 1580 + flinch[1], ang: -6 + flinch[1] * 0.25, side: 1, toe };
   if (shoes) { const sh = ch ? mixc(M.plankB, "#2c1420", 0.5) : mixc(M.mud, "#3c2030", 0.46), sd = (q) => `<path d="${path([[q.x - 60, q.y + 40], [q.x + 60, q.y], [q.x + 118, q.y + 120], [q.x + 100, q.y + 290], [q.x - 20, q.y + 330], [q.x - 70, q.y + 200]])}" fill="${sh}" opacity=".75"/>`; front += sd(sL) + sd(sR) + sandalFoot({ ...shoe, ...sL }) + sandalFoot({ ...shoe, ...sR }); }
   return { back, leg, front, svg: back + leg + front, at: { tip: [X, TIP], star: W.at.star, foot: [326, 1478], shoeL: [432, 1690], shoeR: [706, 1698], hem } };
 }

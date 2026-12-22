@@ -18,7 +18,7 @@
 //        bare    0..1 how much of the forearm is bare (cuff pushed up, table)
 //        layer   "under" (comes out below the shawl's front) | "over" (lies on it) | "cross" (upper arm under the shawl, forearm over it: the elbow must hang below the fringe) | "back" (behind the whole body) | "reach" (comes out under the shawl, and the part of the arm after `cut` 0..1 (.64) + the hand is drawn again in `hands`, over whoever stands before her; top: false = not yet, it still passes behind them)      give `out` per frame; an arm with `out` or `wood` is drawn whole (hand too) in its layer, so it slides from UNDER the shawl
 //     pose numbers: fold 0..1 (bust: the third arm draws back) · n 0..9 (wreath: linear in time over 45 f: a new arm starts every 4-5 f, each takes 11 f and settles once) · ups [7 x 0..1] (wreath: each fan arm by its own clock, linear, ~22-30 f; then n = 2 for the two before her breast) · drop 0..1 (wreath: all fall at once) · lay 0..1 (table: the third arm lays the shrimp) · phase (wade: steps, 1 = two steps) · hug 0..1 (wade)
-//   -> { back, front, hands, handsUnder, at: { headAt: { x, y, k, yaw, pitch, roll }, neck, waist, lap, star, tip, foot, hem, shoulderL, shoulderR, handL, handR, grips: [[x, y] ...] (one per arm), wrists } }
+//   -> { back, front, hands, handsUnder, cross [svg per arm: forearm + hand of a "cross" arm once more: draw it over a child who sits before her], at: { headAt: { x, y, k, yaw, pitch, roll }, neck, waist, lap, star, tip, foot, hem, shoulderL, shoulderR, handL, handR, grips: [[x, y] ...] (one per arm), wrists } }
 //   POSES (default arms in order 0, 1, 2; third arm = the last one)
 //     kneel     key-I1, hero drawing, arms: 0 chin (grip = Nilo's chin), 1 shrimp (offer), 2 THIRD: on his hair. Defaults fit VIEW CLOSE / HANDS with Nilo at his px
 //     bust      waist up, three hands: 0, 1 folded before her, 2 the THIRD from under the shawl on screen right, forearm up, palm to us (fold 0 -> 1 linear = it slides back down and under, 18-30 f)
@@ -210,7 +210,7 @@ export function mamaBody(pose, st = {}) {
   const atOf = () => ({ headAt: { x: hd[0], y: hd[1], k, yaw: F.yaw * fx, pitch: F.pitch ?? 0, roll: ((F.roll ?? 0)) * fx + ln }, neck: N, lap: S.at.lap ?? S.at.waist, ...S.at, shoulderL: T.anchors.farShoulder, shoulderR: T.anchors.nearShoulder, handL: R[0]?.at.grip, handR: R[1]?.at.grip, grips: R.map((r) => r.at.grip), wrists: R.map((r) => r.wrist) }), tableParts = () => ({ back: "", front: S.back + T.drape + S.front + S.over, hands: lay("under") + hf + T.body + T.neck + T.waistband + T.panels + T.collar + lay("over"), handsUnder: "", overHead: true });
   // at the table her arms lie ON it: front = only the skirt behind it, hands = arms + shawl (the scene puts her head after them)
   if (pose === "table") return { ...tableParts(), at: atOf() };
-  return { back: lay("back") + hb, front, hands: hf, handsUnder: "", at: atOf() };
+  return { back: lay("back") + hb, front, hands: hf, handsUnder: "", cross: X.map((q) => q[1]), at: atOf() };
 }
 function wreathArms(c, L, st) {
   const n = st.n ?? 9, dr = clamp(st.drop ?? 0), t = c.t, out = [], fall = dr * dr * (1.1 - 0.1 * dr);
