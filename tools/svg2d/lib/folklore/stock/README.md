@@ -150,3 +150,11 @@ Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three l
 - goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
 - husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
 - a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
+
+### La Lechuza soft puppets (22 Dec 2026): a giant owl with a woman's face, a girl, a baby, a grandmother, NOT stock slots
+Every file has a USAGE header; everyone together: `storyboards/series/legend/lechuza-redo/proof/`.
+- owl `../cast/owl2.mjs`: `owl(pose, st, head)`: bodies on the sill, in the yard, at a shutter; the head turns all the way round, hangs upside down, smiles, screams, breathes (chest, quills that rise). Wings that open, close like a gate, hide a moving bump `owl2-wings.mjs`; flight in three sizes `owl2-flight.mjs`; feather coats at any size `owl2-feathers.mjs`.
+- girl of 11 `../cast/lz-luz.mjs`: `luz(pose, st, head)` with 20+ poses (candle, bolt, leap, kneel, arms in feathers, sit with a baby, shout out of a window), named expressions with blends, a plait that swings.
+- baby of 10 months `../cast/lz-nico.mjs`: crawls (front, side, back), sits, pulls himself up, is held; one sock on or off. Grandmother `../cast/lz-gma.mjs`: slams shutters, bolts, whispers, ties and loses a knotted cord, holds a baby.
+- simple mitten hands and arms with sleeves `../cast/lz-hands.mjs`, `lz-family-kit.mjs`.
+- arms in a window or behind a shawl: show some sleeve under every hand, or the hands float (`shoutOut`, the cord close-up).
