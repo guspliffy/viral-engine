@@ -19,7 +19,7 @@
    "steps": 30,
    "cfg": 2.0,
    "pitch": -1.5,
-   "af": "highpass=f=80,treble=g=4:f=2600"
+   "af": "highpass=f=80,afftdn=nr=10:nf=-40:tn=1,treble=g=4:f=2600"
   },
   "D": {
    "ref": "engine/voice/targets/dad-ref.wav",
@@ -51,6 +51,14 @@
    "style": "a real man of sixty, low gravelly voice, tired from walking, firm, full volume",
    "steps": 30,
    "cfg": 2.0
+  },
+  "Y": {
+   "ref": "engine/voice/targets/js-walker-b.wav",
+   "style": "a real old man of sixty-five, deep, rough voice, normal speaking volume, kind and serious, unhurried",
+   "steps": 30,
+   "cfg": 2.0,
+   "pitch": -2.5,
+   "af": "highpass=f=80,afftdn=nr=10:nf=-40:tn=1,treble=g=4:f=2600"
   }
  },
  "lines": [
@@ -395,6 +403,36 @@
    "S",
    "Hug me.",
    "slow and gentle, steady, with a loving warmth, taking her time"
+  ],
+  [
+   "L301",
+   "Y",
+   "Don't breathe. He can't see you.",
+   "a firm, close command, full voice"
+  ],
+  [
+   "L305",
+   "Y",
+   "Never lift the paper. It keeps his soul asleep.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L306",
+   "Y",
+   "Awake, he has one last thing to say. After that, only the hunger's left.",
+   "slow, plain, no drama"
+  ],
+  [
+   "L307",
+   "Y",
+   "Bury him at dawn. I'll be back.",
+   "short, walking away, still clear"
+  ],
+  [
+   "L102",
+   "G",
+   "If he smells one breath, he drinks them all.",
+   "quick, scared, clear"
   ]
  ],
  "say": {
