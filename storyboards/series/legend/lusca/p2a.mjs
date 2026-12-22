@@ -7,7 +7,7 @@ import { limbsOf } from "../../../../tools/svg2d/lib/legend-joro-thread.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
-import { stiffSit } from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
+import { stiffSit, fists } from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
 const { clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, ramp = (u, a, b) => clamp((u - a) / (b - a));
 const P = persons(), Ap = actor(P.papa, { dir: 1 }), Ab = actor(P.boy, { dir: 1 });
 const twoK = { papa: [10, -27], boy: [10, 27] };   // the middle thwart: Papa (10, -27, 24), the boy (10, 27, 24)
@@ -20,15 +20,6 @@ const head = (st, h) => { st.pose.head = { ...(st.pose.head ?? {}), ...h }; retu
 function reach(A, st, S, to, u, t0, t1, o = {}) {
   const at = st.at, fn = typeof to === "function" ? to : () => to;
   return { ...reachTo(A, { ...st, Y: st.Y ?? st.yaw }, S, (tt) => toHH(at, fn(tt)), { t: u, t0, t1, ramp: o.ramp ?? 0.3, step: false, lean: 0, pose: o.pose ?? "open", reach: 0.97 }), at };
-}
-// the seat with the wrist of `side` on a px target (the insert: the spec gives the wrist loops, not the seat)
-function placeWrist(c, who, yaw, k, side, target) {
-  const s0 = c.seatAt(P[who], [...twoK[who], 24], { k }), A = who === "papa" ? Ap : Ab; let seat = s0.seat.slice();
-  for (let i = 0; i < 3; i++) {
-    const st = stiffSit(A, 0, { k, yaw, seat, floor: s0.floor + (seat[1] - s0.seat[1]), shake: 0, hands: "knees" }), w = wristLoop(P[who], st.pose, st.at, side, { k }).start;   // the spec's px are the wrist LOOPS (on the forearm band), not the joint
-    seat = [seat[0] + target[0] - w[0], seat[1] + target[1] - w[1]];
-  }
-  return { seat, k, floor: s0.floor + (seat[1] - s0.seat[1]) };
 }
 // a seated person at a placement: stiffSit, then the shot's own tweak (st, u, placement) -> st
 function sitter(who, o) {
@@ -43,72 +34,53 @@ function sitter(who, o) {
 const aim = (st, who) => { if (who === "boy") BOY = st; return st; };
 
 // ============================================================================================================ SHOT 14  30.40-33.90  A F-TWO 30.40-31.90, B F-KNOT 31.90-33.90
-// u (shot s): oars gone 0.0-0.2, hands to his wrist 0.10-0.55, speaks from 0.35 (first to the knot, from 0.90 to the boy's eyes); tugs at 1.70 / 2.10 / 2.50; the boy tugs back 3.00; Papa's hand lies flat on his 3.20-3.45
-const TUG = [1.7, 2.1, 2.5], JERK = 0.2, PULL = 3.0;
-const pulse = (u) => (u < 0 ? 0 : u < 4 / 30 ? sm(u / (4 / 30)) : u < 12 / 30 ? 1 - sm((u - 4 / 30) / (8 / 30)) : 0);   // 4 f out, 8 f back
-const papaDx = (u) => -34 * TUG.reduce((s, t) => s + pulse(u - t), 0);                         // his right hand 34 px left
-const boyJerk = (u) => 14 * TUG.reduce((s, t) => s + pulse(u - t - JERK) * (pulse(u - t - JERK) > 0 ? 1 : 0), 0);   // the loop and the small hand jerk 14 px when the kink arrives
-const boyPull = (u) => 28 * (u < PULL ? 0 : u < PULL + 4 / 30 ? sm((u - PULL) / (4 / 30)) : 1 - sm((u - PULL - 4 / 30) / (8 / 30)));
-const KC = [540, 800];                                                                          // the push of F-KNOT scales the insert about the view centre
-const knotS = (c) => c.x.view.o.over.F / 2190;
-const kpt = (c, p) => { const s = knotS(c); return [KC[0] + (p[0] - KC[0]) * s, KC[1] + (p[1] - KC[1]) * s]; };
+// A (u = shot s): hands to his wrist 0.10-0.55, speaks from 0.35 (first to the knot, from 0.90 to the boy's eyes); the camera 1.25x in.
+// B: the two wrists alone: Papa's fist from the left, the boy's from the right, a short rope knot to knot. Papa pulls 70 px at 31.95 / 32.35 / 32.75 (4 f, 6 f back), the boy's wrist gives 30; the boy answers with one pull of 60 px at 33.35.
+const TUG = [1.55, 1.95, 2.35], PULL = 2.95;
+const pulse = (u) => (u <= 0 ? 0 : u < 4 / 30 ? sm(u / (4 / 30)) : u < 10 / 30 ? 1 - sm((u - 4 / 30) / (6 / 30)) : 0);
+const tugs = (u) => TUG.reduce((s, t) => s + pulse(u - t), 0), answer = (u) => pulse(u - PULL);
+const FIST = { papa: [330, 930], boy: [750, 930] }, KB = 430;                                   // the fists' grip px at rest (330 px between the closed fists), px per head
+const KC = [540, 930], knotS = (c) => c.x.view.o.over.F / 2190, kpt = (c, p) => { const s = knotS(c); return [KC[0] + (p[0] - KC[0]) * s, KC[1] + (p[1] - KC[1]) * s]; };   // the slow push scales the insert about the rope
+const SH = { papa: [-1.62, -0.36], boy: [1.36, -0.24] };                                        // shoulder from the fist, in heads: the elbow hangs out of the frame, the forearm rises into it
 function place14(c) {
   if (c.x.fr === "A") return { papa: c.seatAt(P.papa, [...twoK.papa, 24], {}), boy: c.seatAt(P.boy, [...twoK.boy, 24], {}) };
-  const k = 527 * knotS(c);
-  return { papa: placeWrist(c, "papa", 35, k, "L", kpt(c, [352, 750])), boy: placeWrist(c, "boy", -35, k, "R", kpt(c, [766, 825])) };
+  const k = KB * knotS(c), one = (who, yaw, side) => {   // the seat that brings the shoulder to its px, out of the frame
+    const s0 = c.seatAt(P[who], [...twoK[who], 24], { k }), A = who === "papa" ? Ap : Ab, h = s0.floor - s0.seat[1], g = kpt(c, FIST[who]), to = [g[0] + SH[who][0] * k, g[1] + SH[who][1] * k];
+    const st = stiffSit(A, 0, { k, yaw, seat: s0.seat, floor: s0.floor, shake: 0, hands: "knees" }), q = lim(who, st, side).shoulder, seat = [s0.seat[0] + to[0] - q[0], s0.seat[1] + to[1] - q[1]];
+    return { seat, k, floor: seat[1] + h };
+  };
+  return { papa: one("papa", 35, "L"), boy: one("boy", -35, "R") };
 }
-const restGrip = (who, st, S) => { const l = lim(who, st, S), d = [l.wrist[0] - l.elbow[0], l.wrist[1] - l.elbow[1]], n = Math.hypot(...d) || 1, g = 0.4 * P[who].fig.P.hand * st.at.k; return [l.wrist[0] + d[0] / n * g, l.wrist[1] + d[1] / n * g]; };
 const papa14 = (fr) => live(P.papa, sitter("papa", { yaw: 35, expr: "tender", shake: 0, tweak: (st, u) => {
   const c = CUR, boy = BOY, sp = c.x.talk("L10", c.t);
   expr(st, { state: "tender", talk: sp }); head(st, { nod: 14 * sm(ramp(u, 0.3, 0.55)) * (1 - sm(ramp(u, 0.9, 1.2))) });
-  if (fr === "A") {   // both hands go to the boy's right wrist: the right under it, the left thumb on the knot; let go again for the insert
+  if (fr === "A") {   // both hands go to the boy's right wrist: the right under it, the left thumb on the knot
     const w = boy ? lim("boy", boy, "R").wrist : [554, 1230], k = st.at.k;
-    st = reach(Ap, st, "R", [w[0] + 0.05 * k, w[1] + 0.22 * k], u, 0.1, 1.45, { ramp: 0.35 });
-    st = reach(Ap, st, "L", [w[0] - 0.05 * k, w[1] - 0.05 * k], u, 0.2, 1.45, { ramp: 0.35 });
-  } else {            // B: the left forearm rests; the right hand holds HIS rope 60 px right of his loop (thumb on top), the three tugs, then lies flat on the boy's hand
-    const hp = HOLD(c, st), k = st.at.k;
-    st = reach(Ap, st, "R", () => [hp[0] + papaDx(u), hp[1]], u, 1.3, 3.2, { ramp: 0.3, pose: "hold" });
-    if (boy) { const g = restGrip("boy", boy, "R"); st = reach(Ap, st, "R", [g[0] - 0.05 * k, g[1] - 0.05 * k], u, 3.1, 3.7, { ramp: 0.25 }); }
-  }
+    st = reach(Ap, st, "R", [w[0] + 0.05 * k, w[1] + 0.22 * k], u, 0.1, 1.95, { ramp: 0.35 });
+    st = reach(Ap, st, "L", [w[0] - 0.05 * k, w[1] - 0.05 * k], u, 0.2, 1.95, { ramp: 0.35 });
+  } else { const g = kpt(c, FIST.papa); st = reach(Ap, st, "L", () => [g[0] - 70 * tugs(u), g[1]], u, -9, 99, { pose: "hold" }); }
   return st;
-} }), { seed: 3, amount: 0.5, idle: 1 });
+} }), { seed: 3, amount: fr === "A" ? 0.5 : 0, idle: fr === "A" ? 1 : 0 });
 const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: "wonder", shake: 0, tweak: (st, u) => {
   head(st, { nod: -8 });   // looks up at him
-  aim(st, "boy");
-  if (fr === "B") {
-    const g = restGrip("boy", st, "R");
-    st = reach(Ab, st, "R", () => [g[0] + boyJerk(u), g[1]], u, 1.55, 3.05, { ramp: 0.15 });
-    st = reach(Ab, st, "R", () => [g[0] + boyPull(u), g[1]], u, PULL - 0.15, 3.5, { ramp: 0.1, pose: "hold" });
-    const gl = restGrip("boy", st, "L"); st = reach(Ab, st, "L", [gl[0] + 0.5 * st.at.k, gl[1]], u, 0, 9, { ramp: 0.01 });   // the left hand rests clear out of the frame (no loose hand at the edge)
-  }
+  if (fr === "B") { const g = kpt(CUR, FIST.boy); st = reach(Ab, st, "R", () => [g[0] - 30 * tugs(u) + 60 * answer(u), g[1]], u, -9, 99, { pose: "hold" }); }
   return aim(st, "boy");
-} }), { seed: 7, amount: 0.5, idle: 1, listen: [{ at: 0.35, to: 2.8, toward: -80, tilt: 3, beats: [1.0, 1.8] }] });
-const HOLD = (c, st) => { const R = ROPE14(c, st), s0 = R.start; return [s0[0] + R.dirH[0] * 60 * R.s, s0[1] + R.dirH[1] * 60 * R.s]; };   // 60 px along his line from his loop
-const ROPE14 = (c, st) => {   // the coil and the two lines in px of the insert
-  const s = knotS(c), C = kpt(c, [536, 1161]), w = wristLoop(P.papa, st.pose, st.at, "L", { k: st.at.k }).start, cl = [C[0] - 120 * s, C[1] - 15 * s], dx = cl[0] - w[0], dy = cl[1] - w[1], n = Math.hypot(dx, dy) || 1;
-  return { C, s, start: w, cl, cr: [C[0] + 120 * s, C[1] - 15 * s], dirH: [dx / n, dy / n] };
-};
+} }), { seed: 7, amount: fr === "A" ? 0.5 : 0, idle: fr === "A" ? 1 : 0, listen: fr === "A" ? [{ at: 0.35, to: 2.8, toward: -80, tilt: 3, beats: [1.0, 1.8] }] : undefined });
 const L14 = { A: { papa: papa14("A"), boy: boy14("A") }, B: { papa: papa14("B"), boy: boy14("B") } };
 function shot14(t, x) {
   const u = t - x.t0, fr = x.fr || "A", B = fr === "B", Ls = L14[fr];
-  return scene(x, t, { rope: B ? false : { mode: "between", sag: 26 }, boat: B ? { coil: false } : undefined,
+  return scene(x, t, { rope: B ? false : { mode: "between", sag: 26 }, boat: B ? { coil: false } : undefined, zoom: B ? undefined : { s: 1.25, x: 540, y: 859, to: [540, 715] },
     boy: (c) => { CUR = c; PL = place14(c); return (BOY = Ls.boy(u)); }, papa: (c) => { CUR = c; return Ls.papa(u); },
     lusca: !B ? undefined : (c) => {
-      const pi = c.info.papa, bi = c.info.boy, a = wristLoop(P.papa, pi.pose, pi.at, "L", { k: pi.at.k }), b = wristLoop(P.boy, bi.pose, bi.at, "R", { k: bi.at.k }), R = ROPE14(c, pi.st), s = R.s, kk = pi.at.k;
-      const h0 = HOLD(c, pi.st), hp = [h0[0] + papaDx(u), h0[1]];   // the rope under his right hand
-      const j = boyJerk(u), start = a.start, s2 = [b.start[0] + j, b.start[1]];
-      const ku = TUG.map((tt) => (u - tt) / (8 / 30)).find((q) => q > 0 && q < 1.05), tug = ku != null;
-      const q1 = [start, [lerp(start[0], hp[0], 0.5), lerp(start[1], hp[1], 0.5) + 6 * s], hp, [lerp(hp[0], R.cl[0], 0.5), lerp(hp[1], R.cl[1], 0.5) + 28 * s], R.cl];
-      const q2 = [R.cr, [lerp(R.cr[0], s2[0], 0.5), lerp(R.cr[1], s2[1], 0.5) + 70 * s], [lerp(R.cr[0], s2[0], 0.85), lerp(s2[1], R.cr[1], 0.2) + 25 * s], s2];
-      const o2 = { k: kk, w: 0.075 * kk, sway: 0 };
-      const line = ropeSvg(q1, tug ? "tug" : "taut", t, { ...o2, u: tug ? clamp(ku * 2) : undefined }) + ropeSvg(q2, tug ? "tug" : "taut", t, { ...o2, u: tug ? clamp(ku * 2 - 1) : undefined });
-      const coil = ropeSvg([R.C, [R.C[0] + 150 * s, R.C[1] + 40 * s]], "coil", t, { k: kk, w: 0.075 * kk, rx: 170 * s, ry: 62 * s, turns: 3 });
-      return { mid: a.back + b.back, over: line + coil + a.front + b.front };
+      const pi = c.info.papa, bi = c.info.boy, k = pi.at.k, a = wristLoop(P.papa, pi.pose, pi.at, "L", { k }), b = wristLoop(P.boy, bi.pose, bi.at, "R", { k });
+      const p = a.start, q = b.start, slack = 1 - clamp(1.4 * Math.max(tugs(u), answer(u))), sag = 0.25 * slack * Math.hypot(q[0] - p[0], q[1] - p[1]);   // dead straight for the middle 4 f of a pull
+      const pts = Array.from({ length: 11 }, (_, i) => { const v = i / 10; return [lerp(p[0], q[0], v), lerp(p[1], q[1], v) + 4 * sag * v * (1 - v)]; });
+      return { mid: a.back + b.back, over: fists(P.papa, pi, ["L"]) + fists(P.boy, bi, ["R"]) + ropeSvg(pts, "taut", t, { k, w: 0.075 * k, sway: 0 }) + a.front + b.front };
     } });
 }
 
 // ============================================================================================================ SHOT 15  33.90-37.20  A F-PAPASAYS 33.90-35.50, B F-FACES 35.50-37.20
-// u: "But if it takes me" 0.12-1.18 (glance down at the water 0.80-1.10), "you let go." 1.72-2.78, the boy shakes his head 2.70-3.20 (36.60-37.10 board = u 2.70-3.20)
+// u: "But if it takes me" 0.12-1.18 (glance down at the water 0.80-1.10), "you let go." 1.72-2.78, the boy shakes his head from 36.35 (u 2.45) to the cut
 const FACE15 = { A: { papa: [434, 850], boy: [980, 1045], pk: 245, bk: 272, lean: 6, pitch: 3 }, B: { papa: [320, 789], boy: [728, 939], pk: 207, bk: 209, lean: 10, pitch: 8 } };
 function place15(c) {
   const F = FACE15[c.x.fr || "A"];
@@ -122,11 +94,11 @@ const papa15 = (fr) => live(P.papa, sitter("papa", { yaw: 35, expr: "stern", sha
   head(st, { nod: (fr === "A" ? 9 * glance(u) : 0) + 2 });
   return st;
 } }), { seed: 3, amount: 0.5, idle: 1 });
-const shake15 = (u) => { const T = [[2.7, 0], [2.833, -17], [2.967, 15], [3.1, -7], [3.2, -7]]; for (let i = 1; i < T.length; i++) if (u <= T[i][0]) return lerp(T[i - 1][1], T[i][1], ramp(u, T[i - 1][0], T[i][0])); return T.at(-1)[1]; };   // yaw -35 -> -52 -> -20 -> -42 (4 f each), relative to the body
+const NO = 14, F7 = 7 / 30, no15 = (u) => { const v = (u - 2.45) / F7; if (v <= 0) return 0; const T = [0, -NO, NO, -NO, NO * 0.6], K = [0, 0.5, 1.5, 2.5, 3.5]; for (let i = 1; i < 5; i++) if (v <= K[i]) return lerp(T[i - 1], T[i], sm(ramp(v, K[i - 1], K[i]))); return T[4]; };   // from 36.35: side to side twice, 7 f each way
 const boy15 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: fr === "A" ? "fear" : "tearful", shake: 0, tweak: (st, u) => {
-  head(st, { nod: 1, ...(fr === "B" ? { yaw: shake15(u) } : {}) }); expr(st, { talk: 0 });
+  head(st, { nod: 1, ...(fr === "B" ? { yaw: -27 + no15(u), tilt: 2 } : {}) }); expr(st, { talk: 0, ...(fr === "B" ? { look: clamp(-0.5 - 0.5 * no15(u) / NO, -1, 0) } : {}) });   // B: no listen (it would hold the head still): the head is his own no, the eyes stay on Papa
   return st;
-} }), { seed: 7, amount: 0.5, idle: 1, listen: fr === "A" ? [{ at: 0.1, to: 1.6, toward: -75, tilt: 3, beats: [0.8, 1.72] }] : [{ at: -0.5, to: 2.6, toward: -80, tilt: 2, beats: [1.9] }] });
+} }), { seed: 7, amount: 0.5, idle: 1, listen: fr === "A" ? [{ at: 0.1, to: 1.6, toward: -75, tilt: 3, beats: [0.8, 1.72] }] : undefined });
 const L15 = { A: { papa: papa15("A"), boy: boy15("A") }, B: { papa: papa15("B"), boy: boy15("B") } };
 function shot15(t, x) {
   const u = t - x.t0, fr = x.fr || "A", Ls = L15[fr];
