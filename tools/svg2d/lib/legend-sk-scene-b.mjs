@@ -50,8 +50,11 @@ export function roomShot(st = {}) {
 export function pullShot(st = {}) {
   const t = st.t ?? 0, H = V.PULL.heads.inga, R = RM.room("PULL", t, { torn: st.torn ?? 0 }), { head, yaw = 34, pull = 0, ...h } = st.inga ?? {}, q = inga("pull", { ...H, y: H.y - 95, yaw, pull, head, t, handL: st.handL, handR: st.handR, sh: st.sh }, { expr: "tearful", rim: { side: 1, ...MOON }, ...h });
   const clip = R.at.gapClip ?? "M0,250H1080V1920H0Z"; let hb = "", hf = "";
-  if (st.pour !== undefined) { const G = V.PULL.gap, dy = q.at.headAt.y - H.y, dx = q.at.headAt.x - H.x, b = [[360, 600], [640, 600], [760, 700], [800, 860], [790, 1010], [790, 1200], [840, 1500], [900, 1960], [90, 1960], [150, 1500], [205, 1200], [205, 1010], [180, 860], [230, 700]].map(([a, c]) => [a + dx, c + dy]), p = skinHide("pour", { u: st.pour, body: b, gap: [G.x - 40, G.y - 60, G.w * 1.5], breath: 2.4 * (st.breath ?? 0), k: 355, t, face: st.face }); hb = clipped(clip, p.back); hf = clipped(clip, p.front); }
-  return wrap(st.cam, R.back + R.mid + hb + clipped(clip, q.all) + hf + R.front + R.light);
+  if (st.pour !== undefined) { const G = V.PULL.gap, dy = q.at.headAt.y - H.y, dx = q.at.headAt.x - H.x, b = [[360, 600], [640, 600], [760, 700], [800, 860], [790, 1010], [790, 1200], [840, 1500], [900, 1960], [90, 1960], [150, 1500], [205, 1200], [205, 1010], [180, 860], [230, 700]].map(([a, c]) => [a + dx, c + dy]), p = skinHide("pour", { u: st.pour, body: b, gap: [G.x - 40, G.y - 60, G.w * 1.5], breath: 2.4 * (st.breath ?? 0), k: 355, t, face: null, arms: false }), hx = st.hang ?? 0;
+    // the hide falls behind her and round her; its head comes down beside her face and stays hanging there, upside down
+    const c = [[600, 600], [900, 600], [930, 760], [960, 900], [930, 1050], [850, 1190], [800, 1330], [600, 1330], [585, 1190], [600, 1060], [628, 900], [610, 760]].map(([a, e]) => [a + dx * .4, e + dy]), fr = skinHide("pour", { u: st.pour, body: c, gap: [G.x + 95, G.y - 60, G.w * 1.05], breath: 0, k: 355, t, armV: -.3, arms: "near", face: { x: lerp(690, 660, st.pour) + 46 * hx, roll: 180 + 13 * hx, yaw: -16 - 8 * hx, jaw: .5, sway: hx, ...st.face } });
+    hb = clipped(clip, p.back); hf = clipped(clip, fr.front); }
+  return wrap(st.cam, R.back + R.mid + hb + clipped(clip, st.handR ? q.hb + q.bb + q.bf + q.hf : q.all) + hf + (st.handR ? clipped(clip, q.hands) : "") + R.front + R.light);
 }
 // ================================================================ RIM (18b)
 export function rimShot(st = {}) {
@@ -140,7 +143,7 @@ const SHOTS = {
   },
   "18a"(t, x) {
     const a = x.t0, p = clamp((t - a - .1) / .86), pull = over(a, a + .34, t, .12) * .55 + .3 * s(a + .34, a + .9, t);
-    return pullShot({ t, cam: [lerp(1.04, 1.075, x.u), [520, 900], [0, 0], -.5 * bump(a, a + .16, a + .5, t)], pour: lerp(.02, 1, p * p * .45 + p * .55), breath: s(a + .84, a + 1.24, t), inga: { yaw: 22, look: [-.1, -1], expr: "decide", pull, head: { pitch: -18 + 26 * s(a + .1, a + .3, t), roll: -4 }, blink: s(a + .22, a + .32, t) } });
+    return pullShot({ t, cam: [lerp(1.04, 1.075, x.u), [520, 900], [0, 0], -.5 * bump(a, a + .16, a + .5, t)], pour: lerp(.02, 1, over(a + .1, a + .74, t, .035)), breath: s(a + .84, a + 1.24, t), handR: t > a + .46 ? [lerp(500, 668, s(a + .46, a + .72, t)) + 10 * Math.sin((t - a - .7) * 5.4), lerp(700, 842, s(a + .46, a + .72, t))] : undefined, hang: 1.1 * Math.exp(-(t - a) * 1.1) * Math.sin((t - a - .62) * 5.4) * s(a + .3, a + .7, t), inga: { yaw: lerp(22, 44, s(a + .74, a + 1.0, t)), look: [lerp(-.1, .8, s(a + .62, a + .74, t)), lerp(-1, .75, s(a + .62, a + .74, t))], expr: { from: "decide", to: "scared", u: s(a + .66, a + .86, t) }, pull, head: { pitch: lerp(-18 + 26 * s(a + .1, a + .3, t), 5, s(a + .7, a + .95, t)), roll: lerp(-4, -7, s(a + .74, a + 1, t)) }, blink: s(a + .12, a + .22, t) * (1 - s(a + .62, a + .72, t)) } });
   },
   "18b"(t, x) {
     const a = x.t0, pl = [a + .08, a + .5, a + .92], q = pl.map((k) => over(k, k + .26, t, .14)), n = q.reduce((c, d) => c + d, 0), last = i(a + 1.2, a + 1.52, t), lean = pl.reduce((c, k) => c + bump(k, k + .16, k + .4, t), 0), hold = [690 - 38 * n - 40 * lean, 985 - 14 * lean];
