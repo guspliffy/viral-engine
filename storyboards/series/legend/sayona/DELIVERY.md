@@ -1,6 +1,6 @@
 # La Sayona, "Every lie makes her teeth grow": delivery, 22 Dec 2026
 
-WATCH: final/sayona-1.08x.mp4 (84.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/sayona-cover-9x16.jpg (Codex painted it whole:
+WATCH: final/sayona-1.08x-v2.mp4 (84.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Cover: cover/sayona-cover-9x16.jpg (Codex painted it whole:
 the wedding ring standing on the red back seat, the skull with five long teeth in it, LA SAYONA cut into the gold; nothing lettered afterwards).
 
 ## Post pack (TikTok)
@@ -22,6 +22,10 @@ the wedding ring standing on the red back seat, the skull with five long teeth i
   a close-up for the fifth tooth, one tooth in the last quarter second).
 - Frame check: done by Claude instead of Codex on Jonny's word (22 Dec, 11:53), 366 frames, 7 more fixes: fix/FRAME-CHECK.md.
 - Captions: 12 lines had late word times ("children?" was never shown); set on the voice.
+
+## Version 2 (22 Dec, 22:40)
+- Jonny: "in second 73 the arms are glitched during the hug. the rest is really well done i like it". Shot 30: her far arm no longer folds across her chest, her near arm goes round the
+  girl's back (no phone in the hand), the girl's arms go round her mother's waist, the far one behind her. Only this shot was rendered again.
 
 ## Left over (named, not hidden)
 - 45.7 s (1x): her hand rises beside the girl's shoulder for 5 frames before it reads as a hand.
