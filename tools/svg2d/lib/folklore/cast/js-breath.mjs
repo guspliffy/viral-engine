@@ -15,7 +15,7 @@
 //   ribbon({ from, to, via, u, end = 0, t, w = 92 (px at its broadest), glow = true, seed })   the broad ribbon that is drunk (27): u the tip travels (it speeds up near `to`), end the tail lets go of her mouth, all thins to nothing at end = 1. glow: throat() at `to`.
 //   throat({ x, y, r, u 0..1, t })   the stolen breath far down in his throat: draw INSIDE his mouth, BEHIND his teeth (then ribbon glow: false).
 //   gulp({ from: { x, y, dir, size, seed, u = 0.45 } (the hanging cloud as it is), to: [x, y], u })   that cloud sucked into a mouth with one gasp (30): u 0 = the cloud exactly as cloud(from) draws it, u 1 = gone. 0.3-0.5 s.
-// Weight: cloud 4-9 KB, thread 3, ribbon 6, gulp 8.
+// Weight: cloud 4-9 KB, thread 5-12, ribbon 12-20, gulp 8.
 import * as JS from "../../legend-js-look.mjs";
 const { M, E, hash, clamp, lerp } = JS;
 export const LIFE = 1.2;
@@ -54,7 +54,7 @@ function mass(LB, o) {
   return `<g opacity="${Math.round((o.op ?? 1) * 100) / 100}">${P(d1, M.airS, 0.34)}${P(d2, M.airS, 0.94)}${P(d3, M.air, 1)}${P(d4, M.airL, 1)}${o.arcs ?? ""}</g>`;
 }
 // ---------------------------------------------------------------- the lobes of one cloud at u:  [along, across, radius, born, tears off at] in sizes
-const LOBES = [[0.88, -0.1, 0.185, 0, 0.93], [0.7, 0.2, 0.15, 0.03, 0.8], [0.62, -0.3, 0.19, 0.05, 1], [0.52, 0.06, 0.17, 0.08, 0.9], [0.34, -0.22, 0.125, 0.12, 0.95], [0.34, 0.17, 0.105, 0.14, 0.72], [0.2, -0.02, 0.085, 0.19, 0.7], [0.08, -0.03, 0.055, 0.24, 0.62]];
+const LOBES = [[0.98, -0.1, 0.185, 0, 0.93], [0.8, 0.2, 0.15, 0.03, 0.8], [0.74, -0.28, 0.19, 0.05, 1], [0.6, 0.05, 0.17, 0.08, 0.9], [0.48, -0.2, 0.125, 0.12, 0.95], [0.44, 0.16, 0.105, 0.14, 0.72], [0.28, 0.0, 0.085, 0.19, 0.7], [0.08, -0.03, 0.055, 0.24, 0.62]];
 const LOBES2 = [...LOBES, ...LOBES.slice(0, 7).map(([a, b, r, c, d], i) => [a * 0.8 - 0.02, -b * 0.8, r * 0.85, c + 0.03, d])];
 function lobes({ x, y, dir = -15, u, size = 220, seed = 1, round }) {
   const a = dir * D, c = Math.cos(a), s = Math.sin(a), side = c >= 0 ? 1 : -1;
@@ -115,7 +115,7 @@ export function ribbon(o = {}) {
   for (let i = 0; i <= N; i++) { const s = lerp(b, a, i / N), [x, y, nx, ny] = S.pt(s), h = wd(s), sd = Math.sin(flow(s) + (i % 2 ? 2.4 : 0)), d = off(s) + (i % 2 ? 1 : -1) * h * 0.42; L.push([x + nx * d, y + ny * d, h * (0.62 + 0.2 * sd), 1.35 + 0.5 * s, Math.atan2(nx, -ny)]); }
   for (let i = 0; i < 6; i++) { const ph = (t * 0.9 + hash(seed + i * 3.1)) % 1, s = lerp(0.1, 0.92, fast(ph)); if (s > a - 0.05 || s < b + 0.05) continue; const [x, y, nx, ny] = S.pt(s), d = off(s) + (i % 2 ? 1 : -1) * (wd(s) * 1.2 + W * 0.2 * (1 - ph)); L.push([x + nx * d, y + ny * d, W * 0.11 * Math.sin(ph * Math.PI) * thin, 2 + 1.5 * ph, Math.atan2(nx, -ny)]); }
   let ar = ""; if (a - b > 0.12) for (const q of [0.3, -0.35]) { const s0 = lerp(b, a, 0.08), s1 = lerp(b, a, 0.94); ar += P1(band(S, s0, s1, (v) => off(v) + wd(v) * (q + 0.3 * Math.sin(flow(v) * 0.4 + q * 9)), (v) => wd(v) * 0.075 * (0.6 + 0.4 * Math.sin(flow(v) * 0.6 + q * 5)) * Math.min(1, (v - s0) * 14, (s1 - v) * 14) + 0.2, 28), M.airS, 0.9); }
-  const [x, y] = o.to; return `<g>${o.glow === false ? "" : throat({ x, y, r: W * 0.62, u: ss(0.9, 1, a) * (1 - 0.6 * ss(0.8, 1, e)), t })}${mass(L, { S: W * 1.7, seed, warp: 0.35, op: 0.97, arcs: ar })}</g>`;
+  const [x, y] = o.to; return `<g>${o.glow === false ? "" : throat({ x, y, r: W * 0.62, u: ss(0.9, 1, a) * (1 - 0.6 * ss(0.8, 1, e)), t })}${mass(L, { S: W * 2.3, seed, warp: 0.35, op: 0.97, arcs: ar })}</g>`;
 }
 export function gulp({ from, to, u = 0 }) {
   if (u >= 1) return ""; const c = { u: 0.45, size: 220, seed: 1, ...from }, S = c.size, L = lobes(c); if (u <= 0) return cloud(c);

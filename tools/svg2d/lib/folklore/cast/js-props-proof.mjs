@@ -23,6 +23,13 @@ if (what === "paper") {
   const L = [["flat"], ["hangL"], ["sucked", 0.45], ["sucked", 1], ["loose1"], ["loose2"], ["last"], ["last", 0, { draught: 1, t: 0.25 }], ["finger", 0.35], ["finger", 0.7], ["finger", 1], ["held"], ["burn", 0.2], ["burn", 0.5], ["burn", 0.8], ["hangL", 0, { yaw: -35 }], ["sucked", 1, { yaw: -35 }], ["loose2", 0, { yaw: 55 }], ["last", 0, { yaw: 70 }], ["sucked", 1, { yaw: -65 }]];
   L.forEach(([st, u = 0, o = {}], i) => { const X = i % 5 * 238, Y = Math.floor(i / 5) * 290; max = Math.max(max, cell(X, Y, 235, 287, "night", 1, () => { const f = !["held", "burn"].includes(st), p = JX.paper({ x: 118, y: f ? 78 : 30, k: 205, state: st, u, t: 0.4, ...o }); console.error(st, u, Math.round(p.svg.length / 102.4) / 10); return (f ? dadFace(118, 78, 205, o.yaw ?? 0) : "") + p.svg + (st === "finger" ? `<circle cx="${p.at.finger[0]}" cy="${p.at.finger[1]}" r="5" fill="${M.jac}"/>` : ""); })); });
 }
+if (what === "phone") {                                          // three frames as a phone shows them (360 x 640)
+  const H = await import("./js-heads.mjs"), hd = (h) => h.back + h.front, c = (i, m, f) => cell(i * 363, 0, 360, 640, m, 1 / 3, f);
+  c(0, "night", () => dadFace(540, 780, 780) + JX.paper({ x: 540, y: 780, k: 780, state: "sucked", u: 1 }).svg);
+  c(1, "awake", () => { const h = H.girlHead({ x: 300, y: 1050, k: 330, yaw: 45, expr: "worry", talk: 0.5, t: 0.4, seed: 1 }); return hd(h) + B.cloud({ x: h.at.mouth[0], y: h.at.mouth[1], dir: -15, u: 0.45, size: 260 }); });
+  c(2, "dead", () => { const h = H.momHead({ x: 380, y: 1420, k: 340, yaw: 20, roll: -60, expr: "asleep", t: 0.4, seed: 1 }); return hd(h) + B.ribbon({ from: h.at.mouth, via: [430, 1090], to: [620, 760], u: 1, t: 0.4 }); });
+}
+if (what === "zoom") { const L = [["loose1", 0], ["last", 0], ["finger", 1], ["sucked", 1], ["sucked", 0.5, { yaw: -35 }], ["burn", 0.4]]; L.forEach(([st, u, o = {}], i) => cell(i % 3 * 400, Math.floor(i / 3) * 560, 397, 557, i === 5 ? "awake" : "night", 1, () => { const f = st !== "burn"; return (f ? dadFace(200, 130, 390, o.yaw ?? 0) : "") + JX.paper({ x: 200, y: f ? 130 : 60, k: 390, state: st, u, t: 0.4, ...o }).svg; })); }
 if (what === "props") {
   const c = (i, j, w, h, mood, f) => { max = Math.max(max, cell(i, j, w - 3, h - 3, mood, 1, f)); };
   [["night", null], ["night", 0.12], ["awake", 0.35], ["dead", -1]].forEach(([m, q], i) => c(i * 200, 0, 200, 240, m, () => q === -1 ? JX.bell({ x: 100, y: 190, k: 200, stand: true }).svg : JX.bell({ x: 100, y: 60, k: 200, ring: q }).svg));

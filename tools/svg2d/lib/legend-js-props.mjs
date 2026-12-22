@@ -23,7 +23,7 @@
 //   frostFlakes({ x, y, k, u, n = 4, spread = 0.3, seed })  cracks off lashes and falls | dust({ x, y, k, u, seed })  his landing, both sides of the feet (0.5 s, never white: it must not read as breath)
 //   splinters({ x, y, k, u, dir = 180, n = 7, seed })  out of the post (0.4 s) | ash({ x, y, k, t (s since the first), n = 12, seed, glow = 1 })  black flakes with a burning edge, rise and sway
 //   tongue(x, y, h, { t, seed, lean })  one tongue of fire.
-// Weight: paper 6-18 KB, sucked 20, burn 25, bell 5, lantern 5, stool 5.
+// Weight: paper 11-15 KB, sucked 27, burn 26, bell 5, lantern 5, stool 5.
 import * as JS from "./legend-js-look.mjs";
 const { M, E, hash, mix, clamp, lerp } = JS;
 
@@ -139,15 +139,18 @@ const blend = (a, b, w) => { const o = {}; for (const k of Object.keys(Z0)) o[k]
 function stateOf(s, u, o) {
   if (Array.isArray(s)) return blend(stateOf(s[0], u, o), stateOf(s[1], u, o), ease(s[2]));
   if (s === "sucked") return blend(blend(ST.hangL, { ...ST.hangL, suck: 1, swing: 5, ur: 0.2, br: 0, bow: 0, bend: -0.04 }, ease(u)), {}, 0);
-  if (s === "finger") { const p = ss(0, 0.28, u), l = ss(0.52, 1, u), v = blend(ST.last, { ...ST.last, ur: 0.03, turn: 0, swing: 5, bend: 0.1, bl: 0.4 }, p); return blend(v, { ...ST.last, ur: 1.12, swing: 13, turn: -6, bend: 0.34 }, l); }
+  if (s === "finger") { const p = ss(0, 0.28, u), l = ss(0.52, 1, u), v = blend(ST.last, { ...ST.last, ur: 0.03, turn: 0, swing: 5, bend: 0.1, bl: 0.4 }, p); return blend(v, { ...ST.last, ur: 1.0, swing: 13, turn: -6, bend: 0.34 }, l); }
   if (s === "off") { const v = stateOf("finger", 1, o), w = ss(0, 0.3, u), d = o.drop ?? 3.4, y = d * (0.12 * u + 0.88 * u ** 1.7), sw = Math.sin(u * 8.6);
     return { ...blend(v, { px: 0, pv: 0.5, fx: 0, fy: 0.5, ur: 0.1, br: 0.1, bl: 0.05, face: 0 }, w), swing: v.swing * (1 - w) + w * (34 * sw - 14), pitch: -300 * u ** 1.25, turn: lerp(v.turn, 38 * Math.sin(u * 7 + 1), w), bend: lerp(v.bend, 1.0, w), wave: 0.5 * w, fx: lerp(v.fx, 0.42 * sw * u, w), fy: lerp(v.fy, 0.5, w) + y }; }
   if (s === "burn") return { ...blend({}, ST.held, 1), bend: 0.32 + 0.5 * u, wave: 0.3 + 0.35 * u, bl: 0.12 * (1 - ss(0, 0.2, u)), br: 0.26 * (1 - ss(0, 0.2, u)) };
   if (!ST[s]) throw new Error(`js paper: no state "${s}"`); return blend({}, ST[s], 1);
 }
 // the painted strokes, in sheet units: S-curls, waves and drops. Ornament only, never a sign of writing.
-const sCurl = (cx, cy, h, m = 1) => { const U = Array.from({ length: 12 }, (_, i) => { const a = lerp(-215, 196, i / 11) * D, r = lerp(0.045, 0.235, (i / 11) ** 0.85); return [Math.cos(a) * r, -0.25 - Math.sin(a) * r]; }); return [...U, ...U.map(([x, y]) => [-x, -y]).reverse()].map(([x, y]) => [cx + x * h * m * 1.22, cy + y * h]); };
-const PAINT = [[sCurl(0.0, 0.25, 0.33), 0.029], [[[-0.12, 0.045], [-0.04, 0.06], [0.05, 0.042], [0.125, 0.055]], 0.026], [[[-0.135, 0.475], [-0.07, 0.452], [0.0, 0.478], [0.07, 0.5], [0.135, 0.472]], 0.026], [[[-0.135, 0.64], [-0.06, 0.668], [0.01, 0.642], [0.075, 0.62], [0.135, 0.648]], 0.026], [sCurl(0.0, 0.825, 0.29, -1), 0.027], [[[-0.03, 0.55], [0.0, 0.572], [0.032, 0.552]], 0.03], [[[-0.135, 0.13], [-0.14, 0.2], [-0.132, 0.27]], 0.014], [[[0.138, 0.23], [0.142, 0.3], [0.136, 0.37]], 0.014], [[[0.136, 0.72], [0.14, 0.79], [0.134, 0.86]], 0.014], [[[-0.138, 0.78], [-0.142, 0.86], [-0.136, 0.93]], 0.014]];
+const spin = (cx, cy, r0, r1_, a0, a1, m = 12) => Array.from({ length: m }, (_, i) => { const a = lerp(a0, a1, i / (m - 1)) * D, r = lerp(r0, r1_, (i / (m - 1)) ** 0.85); return [cx + Math.cos(a) * r, cy - Math.sin(a) * r]; });
+const place = (P, cx, cy, h, m) => P.map(([x, y]) => [cx + x * h * m, cy + y * h]);
+// a cloud vine: two tight curls on one long stem, and a small tendril that rolls out on each side of it
+const vine = (cx, cy, h, b, m = 1) => { const U = spin(0.05, -0.33, 0.03, 0.17, -330, 205), W = [[-0.02, -0.04], [0.09, -0.12], [0.2, -0.12], ...spin(0.25, -0.05, 0.075, 0.018, 60, -330, 9)]; return [[place([...U, ...U.map(([x, y]) => [-x, -y]).reverse()], cx, cy, h, m), b], [place(W, cx, cy, h, m), b * 0.72], [place(W.map(([x, y]) => [-x, -y]), cx, cy, h, m), b * 0.72]]; };
+const PAINT = [...vine(0, 0.265, 0.47, 0.027), ...vine(0, 0.8, 0.34, 0.025, -1), [[[-0.1, 0.545], [-0.035, 0.555], [0.03, 0.541], [0.1, 0.55]], 0.018]];
 const clipH = (P, f) => { const R = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = f(p), b = f(q); if (a >= 0) R.push(p); if (a >= 0 !== b >= 0) { const w = a / (a - b); R.push([lerp(p[0], q[0], w), lerp(p[1], q[1], w)]); } }); return R; };
 const dense = (P, st = 0.055) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length], m = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / st)); return Array.from({ length: m }, (_, j) => [lerp(p[0], q[0], j / m), lerp(p[1], q[1], j / m)]); });
 export function paper(o = {}) {
@@ -156,16 +159,17 @@ export function paper(o = {}) {
   if (first * mir < 0) [S.bl, S.br] = [S.br, S.bl];
   const N = o.nose ?? [0, 0.4], MO = o.mouth ?? [0, 0.57, 0.15], sk = S.suck, vm = MO[1];
   // --- the sheet in space
-  const curls = [["ul", -HW, 0, -0.66, -0.75], ["ur", HW, 0, 0.66, -0.75], ["bl", -HW, LEN, -0.62, 0.78], ["br", HW, LEN, 0.62, 0.78]].filter(([n]) => S[n] > 0.02).map(([n, cx, cy, nx, ny]) => { const l = Math.hypot(nx, ny), a = S[n]; return { n, cx, cy, nx: nx / l, ny: ny / l, size: 0.46 * a, r: lerp(0.15, 0.085, clamp(a)), tm: 2.75 * clamp(a * 1.35) }; });
+  const curls = [["ul", -HW, 0, -0.66, -0.75], ["ur", HW, 0, 0.66, -0.75], ["bl", -HW, LEN, -0.62, 0.78], ["br", HW, LEN, 0.62, 0.78]].filter(([n]) => S[n] > 0.02).map(([n, cx, cy, nx, ny]) => { const l = Math.hypot(nx, ny), a = S[n]; return { n, cx, cy, nx: nx / l, ny: ny / l, size: (n[0] === "b" ? 0.4 : 0.46) * a, r: lerp(0.15, n[0] === "b" ? 0.07 : 0.085, clamp(a)), tm: 2.75 * clamp(a * 1.35) }; });
   const depth = (c, [a, v]) => (a - c.cx) * c.nx + (v - c.cy) * c.ny + c.size, NB = 24, BY = [0], BZ = [0];
   for (let i = 0; i < NB; i++) { const q = (i + 0.5) / NB, ph = S.bend * q * 1.6 + S.wave * Math.sin(q * 6.283 - (S.face < 0.5 ? t * 3 : 0)); BY.push(BY[i] + Math.cos(ph) * LEN / NB); BZ.push(BZ[i] + Math.sin(ph) * LEN / NB); }
   const len = (T, v) => { const q = v / LEN * NB, i = clamp(Math.floor(q), 0, NB - 1); return T[i] + (T[i + 1] - T[i]) * (q - i); };
   const sw = S.swing * D, tu = S.turn * D, pi = S.pitch * D, cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), ca = Math.cos(ang * D) * k, sa = Math.sin(ang * D) * k;
   const noseZ = (v) => S.face * (0.17 * ss(0.06, N[1], v) - 0.03 * ss(N[1], 1.0, v) - sk * 0.1 * Math.exp(-(((v - vm) / 0.12) ** 2)));
-  const pv0 = [S.px, len(BY, S.pv), len(BZ, S.pv)];
+  const curl3 = ([a, v]) => { let A = a, V = v, z = 0; for (const c of curls) { const d = depth(c, [a, v]); if (d > 0) { const th = Math.min(d / c.r, c.tm), g = d - th * c.r, m = c.r * Math.sin(th) + g * Math.cos(th) - d; A += c.nx * m; V += c.ny * m; z += c.r * (1 - Math.cos(th)) + g * Math.sin(th); } } return [A, V, z]; };
+  const [pA, pV, pZ] = curl3([S.px, S.pv]), pv0 = [pA, len(BY, pV), len(BZ, pV) + pZ];
   const toScreen = (X, Y, Z) => { const a = X * mir * cy + Z * sy; return [x + a * ca - Y * sa, y + a * sa + Y * ca]; };
   const map3 = ([a, v]) => {
-    let A = a, V = v, z = 0; for (const c of curls) { const d = depth(c, [a, v]); if (d > 0) { const th = Math.min(d / c.r, c.tm), g = d - th * c.r, m = c.r * Math.sin(th) + g * Math.cos(th) - d; A += c.nx * m; V += c.ny * m; z += c.r * (1 - Math.cos(th)) + g * Math.sin(th); } }
+    let [A, V, z] = curl3([a, v]);
     const pin = sk * 0.2 * Math.exp(-(((v - vm) / 0.15) ** 2)); A *= 1 - pin; V -= sk * 0.05 * ss(vm, LEN, v);
     let Y = len(BY, V), Z = len(BZ, V) + z + S.bow * Math.sin(Math.PI * clamp(V / LEN)) * (1 - (a / HW) ** 2 * 0.5); let X = A - pv0[0]; Y -= pv0[1]; Z -= pv0[2];
     [X, Z] = [X * Math.cos(tu) + Z * Math.sin(tu), Z * Math.cos(tu) - X * Math.sin(tu)]; [Y, Z] = [Y * Math.cos(pi) - Z * Math.sin(pi), Z * Math.cos(pi) + Y * Math.sin(pi)]; [X, Y] = [X * Math.cos(sw) - Y * Math.sin(sw), X * Math.sin(sw) + Y * Math.cos(sw)];
@@ -189,8 +193,8 @@ export function paper(o = {}) {
     const Q = shape(b.P), d = dOf(Q), id = uid("pp"); if (S.face > 0.5 && o.shadow !== 0) sh += d;
     let g = `<path d="${d}" fill="${b.front ? M.pap : backC}"/>`;
     if (b.front) {
-      const side = clipH(b.P, (p) => p[0] - 0.135 - 0.02 * Math.sin(p[1] * 7)), low = [[-0.3, 0.975], [-0.12, 0.955], [0.02, 0.985], [0.15, 0.95], [0.3, 0.965], [0.3, 1.2], [-0.3, 1.2]];
-      g += (side.length > 2 ? fill(poly(dense(side, 0.09).map(map)), mix(M.pap, M.papS, 0.55)) : "") + fill(poly(dense(low, 0.09).map(map)), M.papS) + line(poly([[-0.24, 0.985], [-0.11, 0.968], [0.02, 0.998], [0.15, 0.962], [0.24, 0.975]].map(map), false), deep, w * 0.35);
+      const side = clipH(b.P, (p) => p[0] - 0.135 - 0.02 * Math.sin(p[1] * 7)), lowV = (a) => 0.968 + 0.013 * Math.sin(a * 21 + 1), low = clipH(dense(b.P, 0.05), (p) => p[1] - lowV(p[0])), rim = Array.from({ length: 9 }, (_, i) => -0.21 + i * 0.0525).map((a) => [a, lowV(a) + 0.012]).filter((p) => p[1] < b.b && curls.every((c) => depth(c, p) < c.d));
+      g += (side.length > 2 ? fill(poly(dense(side, 0.09).map(map)), mix(M.pap, M.papS, 0.55)) : "") + (low.length > 2 ? fill(poly(low.map(map)), M.papS) : "") + (rim.length > 1 ? line(poly(rim.map(map), false), deep, w * 0.35) : "");
       g += line(poly(dense([[-0.193, 0.02], [-0.193, 0.94]], 0.09).map(map), false), M.papL, w * 1.1);
       const cr = [[[-0.21, 0.36], [-0.05, 0.352], [0.21, 0.366]], [[-0.21, 0.71], [0.02, 0.7], [0.21, 0.712]]]; for (const c of cr) g += line(poly(c.map(map), false), M.papS, w * 0.4) + line(poly(c.map(([a, v]) => map([a, v + 0.008])), false), M.papL, w * 0.35, 0.8);
       g += [...Array(9)].map((_, i) => { const a = lerp(-0.17, 0.12, hash(seed + i * 3.3)), v = lerp(0.05, 0.92, hash(seed + i * 5.7)), l = 0.02 + 0.03 * hash(seed + i); return line(poly([map([a, v]), map([a + l, v + l * (hash(seed + i * 9) - 0.5)])], false), i % 2 ? M.papS : M.papL, w * 0.28, 0.8); }).join("");
@@ -206,7 +210,7 @@ export function paper(o = {}) {
   for (const T of tips) { const d = poly(dense(T.P).map(map)), id = uid("pt"), c = T.c, q = clipH(T.P, (p) => c.d + (c.size - c.d) * 0.42 - depth(c, p)); s += `<clipPath id="${id}"><path d="${d}"/></clipPath>${inkO(d)}<g clip-path="url(#${id})"><path d="${d}" fill="${T.front ? M.pap : backC}"/>${q.length > 2 ? fill(poly(dense(q, 0.09).map(map)), backS) : ""}</g>`; }
   // --- pulled against nose and teeth: drawn where the FACE has them, seen through the sheet
   function suckMarks() {
-    const a = sk, e = ease(a), P = (X, Y, z = 0.12) => toScreen(X * mir, Y, z), C = (cx, cy2, rx, ry, n = 9, z) => JS.smoothPath(Array.from({ length: n }, (_, i) => { const q = i / n * TAU; return P(cx + Math.cos(q) * rx, cy2 + Math.sin(q) * ry, z); }), true, 1), dk = mix(M.papS, M.maw, 0.42), dk2 = mix(M.papS, M.maw, 0.82); let g = "";
+    const a = sk, e = ease(a), P = (X, Y, z = 0.12) => toScreen(X * mir, Y, z), C = (cx, cy2, rx, ry, n = 9, z) => JS.smoothPath(Array.from({ length: n }, (_, i) => { const q = i / n * TAU; return P(cx + Math.cos(q) * rx, cy2 + Math.sin(q) * ry, z); }), true, 1), dk = mix(M.papS, M.maw, 0.42), dk2 = mix(M.papS, M.maw, 0.7); let g = "";
     const [mx, my, mw] = [MO[0], MO[1], MO[2] ?? 0.15], mh = 0.092 * (0.35 + 0.65 * e);
     // folds that run to the mouth from every edge
     for (const [a0, r0, r1_, b] of [[200, 1.15, 2.1, 0.02], [172, 1.2, 1.9, 0.014], [146, 1.2, 2.3, 0.022], [118, 1.25, 2.7, 0.018], [88, 1.3, 3.0, 0.02], [60, 1.25, 2.6, 0.016], [32, 1.2, 2.2, 0.022], [8, 1.2, 1.9, 0.014], [-20, 1.15, 2.1, 0.02], [-48, 1.3, 1.9, 0.014], [228, 1.3, 1.9, 0.014]]) { const q = a0 * D, c = Math.cos(q), z = Math.sin(q), pt = (r) => P(mx + c * mw * r, my + z * 0.105 * r); g += taperLine([pt(r0), pt((r0 + lerp(r0, r1_, e)) / 2 + 0.04), pt(lerp(r0, r1_, e))], b * k * e * 1.15, { col: deep, a: 0.1, b: 0.7 }) + taperLine([pt(r0), pt(lerp(r0, r1_, e * 0.85))].map((p) => [p[0] - b * k * 0.7, p[1] - b * k * 0.35]), b * k * 0.6 * e, { col: M.papL, a: 0.1, b: 0.7 }); }
@@ -216,7 +220,7 @@ export function paper(o = {}) {
     // the open mouth: hollow, then every tooth as a ridge
     g += fill(C(mx, my, mw * 1.2 * (0.6 + 0.4 * e), mh * 1.3, 11), deep, 0.9) + fill(C(mx, my, mw * (0.6 + 0.4 * e), mh, 11), dk) + fill(C(mx, my, mw * 0.82 * e, mh * 0.42 * e, 11), dk2);
     const T = o.teeth ?? [...Array.from({ length: 7 }, (_, i) => { const q = (i - 3) / 3.4; return [...P(mx + q * mw * 0.93, my - 0.004 + 0.01 * (i % 2)), -1, q]; }), ...Array.from({ length: 6 }, (_, i) => { const q = (i - 2.5) / 3.1; return [...P(mx + q * mw * 0.86, my + 0.022 - 0.01 * (i % 2)), 1, q]; })];
-    T.forEach(([X, Y, up = -1, q = 0], i) => { const l = (0.082 - 0.035 * q * q + 0.012 * hash(seed + i * 3)) * k * (0.35 + 0.65 * e), h = 0.0185 * k * e * Math.max(0.45, cy), rx = -sa / k * up, ry = ca / k * up, px = -ry, py = rx, L = (s0, f, z = 0) => path([[X + px * h * 0.3 * f + s0, Y + py * h * 0.3 * f + z], [X + px * h * f + rx * l * 0.45 + s0, Y + py * h * f + ry * l * 0.45 + z], [X + px * h * 0.95 * f + rx * l + s0, Y + py * h * 0.95 * f + ry * l + z], [X - px * h * 0.95 * f + rx * l + s0, Y - py * h * 0.95 * f + ry * l + z], [X - px * h * f + rx * l * 0.45 + s0, Y - py * h * f + ry * l * 0.45 + z], [X - px * h * 0.3 * f + s0, Y - py * h * 0.3 * f + z]]);
+    T.forEach(([X, Y, up = -1, q = 0], i) => { const l = (0.082 - 0.035 * q * q + 0.026 * (hash(seed + i * 3) - 0.3)) * k * (0.35 + 0.65 * e), h = 0.0185 * k * e * Math.max(0.45, cy), rx = -sa / k * up, ry = ca / k * up, px = -ry, py = rx, L = (s0, f, z = 0) => path([[X + px * h * 0.3 * f + s0, Y + py * h * 0.3 * f + z], [X + px * h * f + rx * l * 0.45 + s0, Y + py * h * f + ry * l * 0.45 + z], [X + px * h * 0.95 * f + rx * l + s0, Y + py * h * 0.95 * f + ry * l + z], [X - px * h * 0.95 * f + rx * l + s0, Y - py * h * 0.95 * f + ry * l + z], [X - px * h * f + rx * l * 0.45 + s0, Y - py * h * f + ry * l * 0.45 + z], [X - px * h * 0.3 * f + s0, Y - py * h * 0.3 * f + z]]);
       g += fill(L(h * 0.42, 1.12, h * 0.3), dk2) + fill(L(0, 1), M.pap) + fill(L(-h * 0.22, 0.5, -h * 0.1), M.papL); });
     return `<g opacity="${r1(clamp(a * 5) * 10) / 10}">${g}</g>`;
   }
@@ -229,10 +233,10 @@ export function paper(o = {}) {
   s = `<g>${s}</g>`;
   if (state === "burn" && u > 0) {                               // the fire: a line across the sheet, from a lower corner to the pinch
     const sd = (o.side ?? -1) * mir, n = [sd * -0.42, -0.91], tn = [-n[1], n[0]], q = lerp(-0.03, 1.3, u), c0 = [sd * HW + n[0] * q, LEN + n[1] * q], on = (r) => [c0[0] + tn[0] * r + n[0] * 0.035 * Math.sin(r * 21 + u * 9), c0[1] + tn[1] * r + n[1] * 0.035 * Math.sin(r * 21 + u * 9)], ln = [-0.75, -0.45, -0.25, -0.12, 0, 0.12, 0.25, 0.45, 0.75].map((r) => map(on(r))), ah = map([c0[0] + n[0] * 0.3, c0[1] + n[1] * 0.3]);
-    let fire = ""; { const fa = ss(0, 0.12, u) * (1 - 0.7 * ss(0.82, 1, u)), inS = ([a, v]) => Math.min(HW - Math.abs(a), v, LEN - v), rs = Array.from({ length: 81 }, (_, i) => -0.8 + i * 0.02).filter((r) => inS(on(r)) > 0); if (rs.length > 1) { const r0 = rs[0], r1b = rs[rs.length - 1], m = 5; [0, 4, 1, 3, 2].forEach((i) => { const z = (i + 0.5) / m, p = map(on(lerp(r0, r1b, z))), h = k * fa * Math.min(1, (r1b - r0) / 0.3) * (0.17 + 0.2 * Math.sin(z * Math.PI)) * (0.85 + 0.25 * Math.sin(t * 8 + i * 2.3)); if (h > 3) fire += tongue(p[0], p[1] + 0.02 * k, h * 1.25, { t: t + i, seed: seed + i }); }); } }
+    let fire = ""; { const fa = ss(0, 0.12, u) * (1 - 0.7 * ss(0.82, 1, u)), inS = ([a, v]) => Math.min(HW - Math.abs(a), v, LEN - v), rs = Array.from({ length: 81 }, (_, i) => -0.8 + i * 0.02).filter((r) => inS(on(r)) > 0); if (rs.length > 1) { const r0 = rs[0], r1b = rs[rs.length - 1], m = 5; [0, 4, 1, 3, 2].forEach((i) => { const z = (i + 0.5) / m, p = map(on(lerp(r0, r1b, z))), h = k * fa * Math.min(1, (r1b - r0) / 0.3) * (0.17 + 0.13 * Math.sin(z * Math.PI)) * (0.85 + 0.25 * Math.sin(t * 8 + i * 2.3)); if (h > 3) fire += tongue(p[0], p[1] + 0.02 * k, h * 1.25, { t: t + i, seed: seed + i }); }); } }
     at.fire = map([clamp(c0[0] + tn[0] * 0, -HW, HW), clamp(c0[1], 0, LEN)]); if (u >= 0.995) s = ""; else s = burnAway({ svg: s, line: ln, side: ah, t, k: k * 0.8, seed, flames: 0, sparks: 6, char: 0.8, span: [0.38, 0.62] }) + fire;
   }
-  if (u > 0.55 && state === "off") left = left; if (state === "off") crumbs = "";
+  if (state === "off") crumbs = "";
   return { ...whole("", (state === "off" ? "" : left) + shd + s + crumbs, at) };
 }
 export function pasteFlake({ x, y, k = 400, u = 0, seed = 1 }) {
@@ -273,17 +277,17 @@ export function stool(o = {}) {
 // ---------------------------------------------------------------- the small things that fly
 const shard = (X, Y, r, a, seed, n = 5, sx = 1) => path(Array.from({ length: n }, (_, j) => { const q = j / n * TAU, l = r * (0.65 + 0.6 * hash(seed + j * 1.9)), u = Math.cos(q) * l * sx, v = Math.sin(q) * l; return [X + u * Math.cos(a) - v * Math.sin(a), Y + u * Math.sin(a) + v * Math.cos(a), 1]; }));
 export function frostFlakes({ x, y, k = 400, u = 0, n = 4, spread = 0.3, seed = 1 }) {
-  if (u <= 0 || u >= 1) return ""; let s = ""; for (let i = 0; i < n * 3; i++) { const h = (j) => hash(seed + i * 5.3 + j), big = i < n, d = big ? 0 : 0.05 * h(9), v = clamp((u - d - (big ? i * 0.05 : 0)) / (0.8)), r = k * (big ? 0.028 + 0.018 * h(1) : 0.008 + 0.007 * h(1)); if (v <= 0 || v >= 1) continue; const X = x + (big ? (i + 0.5) / n - 0.5 : h(2) - 0.5) * spread * 2 * k + (h(3) - 0.5) * 0.25 * k * v, Y = y + k * (-0.1 * v + 1.25 * v * v) * (0.7 + 0.5 * h(4)), p = shard(X, Y, r, v * 6 * (h(5) - 0.5) + h(6) * 6, seed + i, 5, 1.4); s += big ? `<path d="${p}" fill="${M.frostF}" stroke="${M.ink}" stroke-width="${r1(Math.max(1.8, k * 0.006))}" stroke-linejoin="round" opacity="${r1((1 - ss(0.8, 1, v)) * 10) / 10}"/>` : fill(p, M.frostF, 1 - ss(0.7, 1, v)); }
+  if (u <= 0 || u >= 1) return ""; let s = ""; for (let i = 0; i < n * 3; i++) { const h = (j) => hash(seed + i * 5.3 + j), big = i < n, d = big ? 0 : 0.05 * h(9), v = clamp((u - d - (big ? i * 0.05 : 0)) / (0.8)), r = k * (big ? 0.036 + 0.022 * h(1) : 0.01 + 0.007 * h(1)); if (v <= 0 || v >= 1) continue; const X = x + (big ? (i + 0.5) / n - 0.5 : h(2) - 0.5) * spread * 2 * k + (h(3) - 0.5) * 0.25 * k * v, Y = y + k * (-0.1 * v + 1.25 * v * v) * (0.7 + 0.5 * h(4)), p = shard(X, Y, r, v * 6 * (h(5) - 0.5) + h(6) * 6, seed + i, 5, 1.4); s += big ? `<path d="${p}" fill="${M.frostF}" stroke="${M.ink}" stroke-width="${r1(Math.max(1.8, k * 0.006))}" stroke-linejoin="round" opacity="${r1((1 - ss(0.8, 1, v)) * 10) / 10}"/>` : fill(p, M.frostF, 1 - ss(0.7, 1, v)); }
   return `<g>${s}</g>`;
 }
 export function dust({ x, y, k = 200, u = 0, seed = 1 }) {
-  if (u <= 0 || u >= 1) return ""; const g = 1 - (1 - u) ** 2.6, a = 1 - ss(0.45, 1, u), c1 = mix(M.floorLit, M.floorD, 0.35), c2 = mix(M.floorLit, M.floorD, 0.68); let A = "", B = "", sp = "";
-  for (let i = 0; i < 12; i++) { const h = (j) => hash(seed + i * 3.9 + j), sd = i % 2 ? 1 : -1, q = (Math.floor(i / 2) + 0.5) / 6, X = x + sd * k * (0.35 + (0.25 + 1.75 * q) * g), r = k * (0.1 + 0.17 * (1 - q * 0.6) * g) * (0.8 + 0.4 * h(1)) * (1 - 0.7 * ss(0.5, 1, u)), Y = y - r * 0.42 - k * 0.1 * g * h(2), P = (m, dx, dy) => JS.smoothPath(Array.from({ length: 8 }, (_, j) => { const z = j / 8 * TAU, l = r * m * (0.88 + 0.24 * hash(seed + i + j * 2.1)); return [X + dx + Math.cos(z) * l * 1.35, Y + dy + Math.sin(z) * l * 0.72]; }), true, 1); A += P(1, 0, 0); B += P(0.72, -r * 0.12, -r * 0.16); }
+  if (u <= 0 || u >= 1) return ""; const g = 1 - (1 - u) ** 2.6, a = 1 - ss(0.45, 1, u), c1 = mix(mix(M.floorLit, M.papL, 0.3), M.frostF, 0.12), c2 = mix(M.floorLit, M.floorD, 0.25); let A = "", B = "", sp = "";
+  for (let i = 0; i < 12; i++) { const h = (j) => hash(seed + i * 3.9 + j), sd = i % 2 ? 1 : -1, q = (Math.floor(i / 2) + 0.5) / 6, X = x + sd * k * (0.35 + (0.25 + 1.75 * q) * g), r = k * (0.1 + 0.17 * (1 - q * 0.6) * g) * (0.8 + 0.4 * h(1)) * (1 - 0.7 * ss(0.5, 1, u)), Y = y - r * 0.42 - k * 0.1 * g * h(2), P = (m, dx, dy) => JS.smoothPath(Array.from({ length: 8 }, (_, j) => { const z = j / 8 * TAU, l = r * m * (0.88 + 0.24 * hash(seed + i + j * 2.1)); return [X + dx + Math.cos(z) * l * 1.35, Y + dy + Math.sin(z) * l * 0.85]; }), true, 1); A += P(1, 0, 0); B += P(0.72, -r * 0.12, -r * 0.16); }
   for (let i = 0; i < 10; i++) { const h = (j) => hash(seed + 90 + i * 2.7 + j), sd = i % 2 ? 1 : -1; sp += shard(x + sd * k * (0.4 + 2.2 * g * h(1)), y - k * (1.5 * h(2) * u - 1.5 * h(2) * u * u) - k * 0.03, k * 0.018 * (0.7 + h(3)), u * 5 + i, seed + i, 4); }
   return `<g opacity="${r1(a * 0.92 * 100) / 100}">${fill(A, c2)}${fill(B, c1)}${fill(sp, c1)}</g>`;
 }
 export function splinters({ x, y, k = 300, u = 0, dir = 180, n = 7, seed = 1 }) {
-  if (u <= 0 || u >= 1) return ""; let s = ""; for (let i = 0; i < n * 2; i++) { const h = (j) => hash(seed + i * 4.3 + j), big = i < n, a = (dir + (h(1) - 0.5) * 120) * D, v = k * (0.7 + 1.5 * h(2)), g = (1 - Math.exp(-3 * u)) / 0.95, X = x + Math.cos(a) * v * g, Y = y + Math.sin(a) * v * g + k * 1.3 * u * u, l = k * (big ? 0.09 + 0.11 * h(3) : 0.03), b = k * (big ? 0.016 + 0.014 * h(4) : 0.009), r = a + u * 11 * (h(5) - 0.5), q = (p, z) => [X + Math.cos(r) * p - Math.sin(r) * z, Y + Math.sin(r) * p + Math.cos(r) * z, 1], P = [q(-l, 0), q(-l * 0.3, -b), q(l * 0.55, -b * 0.8), q(l, b * 0.1), q(l * 0.4, b), q(-l * 0.4, b * 0.7)], d = path(P); s += big ? `<path d="${d}" fill="${M.postL}" stroke="${M.ink}" stroke-width="${r1(Math.max(2, k * 0.009))}" stroke-linejoin="round"/>` + fill(path([P[0], q(0, b * 0.1), P[3], P[4], P[5]]), M.post) : fill(d, M.postL); }
+  if (u <= 0 || u >= 1) return ""; let s = ""; for (let i = 0; i < n * 2; i++) { const h = (j) => hash(seed + i * 4.3 + j), big = i < n, a = (dir + (h(1) - 0.5) * 120) * D, v = k * (0.7 + 1.5 * h(2)), g = (1 - Math.exp(-3 * u)) / 0.95, X = x + Math.cos(a) * v * g, Y = y + Math.sin(a) * v * g + k * 1.3 * u * u, l = k * (big ? 0.11 + 0.13 * h(3) : 0.03), b = k * (big ? 0.024 + 0.018 * h(4) : 0.009), r = a + u * 11 * (h(5) - 0.5), q = (p, z) => [X + Math.cos(r) * p - Math.sin(r) * z, Y + Math.sin(r) * p + Math.cos(r) * z, 1], P = [q(-l, 0), q(-l * 0.3, -b), q(l * 0.55, -b * 0.8), q(l, b * 0.1), q(l * 0.4, b), q(-l * 0.4, b * 0.7)], d = path(P); s += big ? `<path d="${d}" fill="${mix(M.postL, M.coffinL, 0.65)}" stroke="${M.ink}" stroke-width="${r1(Math.max(1.6, k * 0.007))}" stroke-linejoin="round"/>` + fill(path([P[0], q(0, b * 0.1), P[3], P[4], P[5]]), M.postL) : fill(d, mix(M.postL, M.coffinL, 0.65)); }
   return `<g opacity="${r1((1 - ss(0.75, 1, u)) * 10) / 10}">${s}</g>`;
 }
 export function ash({ x, y, k = 300, t = 0, n = 12, seed = 1, glow = 1 }) {
