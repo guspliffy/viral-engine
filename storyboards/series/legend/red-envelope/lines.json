@@ -1,0 +1,216 @@
+{
+ "_about": "The Red Envelope (Taiwan ghost marriage), folklore recipe A, v2 22 Dec 2026. Speakers: N narrator, J Jun (24), L Lin (23), M the Mother (about 50), E Mei the paper bride (20). VoxCPM2; narrator read 15 % faster. Voices matched to each age. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster",
+   "steps": 30
+  },
+  "J": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "style": "a real young man of twenty-four, natural sincere voice, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "L": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman of twenty-three, warm and lively, full clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/re-mother.wav",
+   "style": "a real mother of fifty, warm mature voice, full of feeling",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/re-mei.wav",
+   "style": "a real young woman of twenty, very sweet, calm, polite, strangely even, normal speaking volume",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never pick up a red envelope.",
+   "low, close, a clear warning"
+  ],
+  [
+   "L02",
+   "N",
+   "Somebody left it there. And they're watching.",
+   "intrigued, lower, a small pause between the sentences"
+  ],
+  [
+   "L03",
+   "J",
+   "Is that... hair?",
+   "puzzled, uneasy"
+  ],
+  [
+   "L04",
+   "M",
+   "She chose you!",
+   "overjoyed, crying with happiness, loud"
+  ],
+  [
+   "L05",
+   "J",
+   "Who?",
+   "confused, startled"
+  ],
+  [
+   "L06",
+   "M",
+   "Our Mei. Twelve years dead, and never married.",
+   "proud and tender, close to tears"
+  ],
+  [
+   "L07",
+   "M",
+   "Shoes, a house... what we burn, she gets.",
+   "gentle, explaining something dear to her"
+  ],
+  [
+   "L08",
+   "M",
+   "Now she only needs a husband.",
+   "warm, hopeful, smiling"
+  ],
+  [
+   "L09",
+   "J",
+   "I love someone. I'm saving for her ring.",
+   "honest, nervous, apologising"
+  ],
+  [
+   "L10",
+   "M",
+   "Then leave it all. Keep one thing of hers, and she'll come to take you with her.",
+   "kind but very serious, a clear warning, slow at the end"
+  ],
+  [
+   "L11",
+   "N",
+   "He gave back the hair. And the money.",
+   "steady, dark, building"
+  ],
+  [
+   "L12",
+   "N",
+   "Lin had waited three years for a ring.",
+   "warm, a little sad"
+  ],
+  [
+   "L13",
+   "J",
+   "Marry me.",
+   "nervous, happy, full of love"
+  ],
+  [
+   "L14",
+   "L",
+   "Jun... where did you get this?",
+   "moved, happy, then a little doubtful"
+  ],
+  [
+   "L15",
+   "J",
+   "I saved up.",
+   "a bit too quick, smiling, lying"
+  ],
+  [
+   "L16",
+   "L",
+   "Jun... my finger.",
+   "puzzled, then frightened"
+  ],
+  [
+   "L17",
+   "N",
+   "When it reaches her heart, she's gone.",
+   "grim, urgent"
+  ],
+  [
+   "L18",
+   "L",
+   "Jun... who is she?",
+   "shocked, hurt, clear"
+  ],
+  [
+   "L19",
+   "E",
+   "His wife.",
+   "calm, sweet, very sure"
+  ],
+  [
+   "L20",
+   "L",
+   "Stop! It burns me too!",
+   "screaming in pain, full voice"
+  ],
+  [
+   "L21",
+   "L",
+   "Jun, I can't feel my face.",
+   "terrified, crying"
+  ],
+  [
+   "L22",
+   "E",
+   "You asked her. Now ask me.",
+   "calm, sweet, patient"
+  ],
+  [
+   "L23",
+   "J",
+   "Mei... will you marry me?",
+   "broken, crying, giving up, sincere"
+  ],
+  [
+   "L24",
+   "N",
+   "Twelve years. And nobody had ever asked.",
+   "tender, quiet pity, clearly voiced"
+  ],
+  [
+   "L25",
+   "E",
+   "Yes.",
+   "happy, soft, clear"
+  ],
+  [
+   "L26",
+   "N",
+   "She kept her word. And he had given his.",
+   "dark, calm"
+  ],
+  [
+   "L27",
+   "L",
+   "He's mine!",
+   "furious, shouting, full voice"
+  ],
+  [
+   "L28",
+   "M",
+   "Don't burn her! He goes with her!",
+   "screaming a warning, out of breath, desperate"
+  ],
+  [
+   "L29",
+   "L",
+   "I've got you.",
+   "relieved, loving, warm"
+  ],
+  [
+   "L30",
+   "L",
+   "Jun? Say something.",
+   "loving, then suddenly worried"
+  ]
+ ]
+}
