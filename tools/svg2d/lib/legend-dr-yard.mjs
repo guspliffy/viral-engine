@@ -35,7 +35,7 @@ export const swingAt = (t, per = 1.25, amp = 1) => amp * Math.sin(t / per * Math
 const MOONC = [[-0.36, -0.42, 0.17, 0.12], [0.12, -0.6, 0.12, 0.09], [0.42, -0.3, 0.14, 0.2], [-0.12, -0.1, 0.1, 0.07], [0.18, 0.05, 0.2, 0.14], [-0.44, 0.08, 0.09, 0.12], [0.5, 0.2, 0.07, 0.1], [-0.2, 0.34, 0.18, 0.13], [0.3, 0.52, 0.12, 0.08], [-0.5, 0.42, 0.06, 0.05], [0.0, 0.7, 0.09, 0.05]];
 export function moon(m, seed = 5, rimLit = true) {
   const { x, y, r } = m, id = uid("mn"); let s = `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r}" fill="${M.moonD}"/><g clip-path="url(#${id})"><circle cx="${n(x - r * 0.05)}" cy="${n(y - r * 0.05)}" r="${n(r * 0.97)}" fill="${M.moon}"/>`;
-  MOONC.forEach(([cx, cy, rx, ry], i) => { const px = x + cx * r, py = y + cy * r; s += `<path d="${blob(px, py, rx * r, ry * r, seed + i * 3, 0.16, 11)}" fill="${M.moonD}" opacity=".75"/><path d="${blob(px - rx * r * 0.18, py - ry * r * 0.2, rx * r * 0.7, ry * r * 0.6, seed + i * 3 + 1, 0.16, 9)}" fill="${M.moonD}" opacity=".35"/>`; });
+  MOONC.forEach(([cx, cy, rx, ry], i) => { const px = x + cx * r, py = y + cy * r; s += `<path d="${blob(px, py, rx * r, ry * r, seed + i * 3, 0.16, 11)}" fill="${mix(M.moonD, M.sky2, 0.2)}" opacity=".6"/><path d="${blob(px - rx * r * 0.18, py - ry * r * 0.2, rx * r * 0.7, ry * r * 0.6, seed + i * 3 + 1, 0.16, 9)}" fill="${M.moonD}" opacity=".35"/>`; });
   return s + `</g>`;
 }
 export function sky(o = {}) {
@@ -49,7 +49,7 @@ export function sky(o = {}) {
 export function ground(y0, o = {}) {
   const seed = o.seed ?? 21, rows = o.rows ?? 7, y1 = o.y1 ?? 1990, wind = o.wind ?? 0; let s = ""; const x0 = -90, x1 = 1170;
   for (let r = 0; r < rows; r++) {
-    const q = r / Math.max(1, rows - 1), yy = lerp(y0, y1 - 120, Math.pow(q, 1.35)), amp = lerp(8, 34, q), step = lerp(70, 170, q), col = mix(M.snowS, M.snow, 0.3 + 0.7 * q), cr = mix(M.snow, M.snowL, 0.2 + 0.7 * q);
+    const q = r / Math.max(1, rows - 1), yy = lerp(y0, y1 - 120, Math.pow(q, 1.35)), amp = lerp(8, 34, q), step = lerp(70, 170, q), col = mix(M.snowS, M.snow, 0.12 + 0.55 * q), cr = mix(M.snow, M.snowL, 0.2 + 0.7 * q);
     const top = []; for (let x = x0; x <= x1 + step; x += step) top.push([x, yy + J(seed + r * 31 + x * 0.13, amp) + Math.sin(x * 0.007 + r * 1.9 + seed) * amp * 0.9]);
     const d = sm(top, false, 0.5), body = d + `L${x1 + step},2100 L${x0},2100Z`;
     s += `<path d="${body}" fill="${col}"/>`;
@@ -57,8 +57,11 @@ export function ground(y0, o = {}) {
     const sh = top.map((p) => [p[0] - 6, p[1] - lerp(6, 18, q) * (0.5 + hash(seed + p[0]))]);
     s += `<path d="${sm(top.map((p) => [p[0], p[1] - 3]), false, 0.5)}L${x1 + step},${n(yy + 70)} ${sm(top.map((p) => [p[0], p[1] + lerp(14, 40, q) * (0.6 + hash(seed + p[0] * 2 + r))]).reverse(), false, 0.5).replace("M", "L")}Z" fill="${cr}" opacity=".95"/>`;
     s += `<path d="${sm(top.map((p) => [p[0] + 14, p[1] + lerp(30, 90, q) + J(seed + p[0], 14)]), false, 0.5)}L${x1 + step},${n(yy + 190)} L${x0},${n(yy + 190)}Z" fill="${M.snowS}" opacity="${n(0.1 + 0.08 * q)}"/>`;
-    s += stroke(d, lerp(3.4, 6.2, q), 0.8);
+    s += stroke(d, lerp(2.8, 5, q), 0.55, M.snowD);
     s += dabs([x0, yy + 20, x1, yy + lerp(60, 160, q)], Math.round(lerp(5, 14, q)), seed + r * 11, [M.snowL, M.snowS], lerp(18, 54, q), lerp(2.6, 5, q), 0.55);
+    // separate drifts lying on the row: three-tone humps with their own crest and shadow side (the keys' soft scalloped heaps)
+    const nh = o.humps ?? 5; for (let h = 0; h < nh; h++) { const hs = seed + r * 53 + h * 17, w = lerp(300, 780, q) * (0.7 + 0.7 * hash(hs)) * (o.wide ?? 1), hx = lerp(x0 + 40, x1 - 40, (h + hash(hs + 1)) / nh), hy = yy + lerp(40, 130, q) + J(hs + 2, 24);
+      s += lump(hx, hy, w, lerp(56, 150, q) * (0.6 + 0.8 * hash(hs + 3)) / Math.sqrt(o.wide ?? 1), hs, { shade: M.snowS, fill: mix(M.snowS, M.snow, 0.35 + 0.65 * q), light: mix(M.snow, M.snowL, 0.3 + 0.7 * q), ink: lerp(2.6, 4.2, q), inkA: 0.6 }); }
   }
   return s;
 }
@@ -219,7 +222,7 @@ export function farChurch(b, o = {}) {
 export const VIEW_ST = { PORCH: { swing: 0 }, PULL: {}, BELL: {}, DRAG: {}, FIST: { u: 0 }, MOUND: { lift: 0, hand: 0 }, TWO: { lift: 0.7, hand: 1, lamp: { level: 1 } }, STAND: {}, MUTE: {}, STEP: { side: "in" }, WEAR: { grave: 0 }, PRINTS: { prints: 1, lamp: 1 }, LAST: { pull: 0 } };
 const CL = {
   PORCH: [[150, 212, 260, 30], [560, 330, 440, 30], [870, 215, 340, 34], [250, 420, 330, 26]],
-  LAST: [[112, 152, 200, 24], [450, 56, 240, 22], [1025, 112, 240, 26], [945, 280, 230, 22], [960, 737, 130, 16], [1000, 850, 140, 18]],
+  LAST: [[130, 70, 220, 24], [620, 40, 260, 22], [1025, 170, 240, 26], [960, 737, 130, 16], [1000, 850, 140, 18]],
 };
 const out = (back, front = "", over = "", mid = "") => ({ back, mid, front, over });
 // ---------- PORCH: key-I4 moved 140 px down: church right, open double grave in front
@@ -239,7 +242,7 @@ function last(t, st) {
   const a = V.LAST.at, pull = clamp(st.pull ?? 0), wind = st.wind ?? -(0.3 + 1.7 * pull); let b = sky({ moon: DP.MOON, t, clouds: CL.LAST, y1: 1300 });
   b += `<path d="${sm([[-90, 1280], [200, 1230], [480, 1226], [700, 1190], [900, 1160], [1170, 1120], [1170, 1500], [-90, 1500]], true, 0.5)}" fill="${M.snowS}"/>` + stroke(sm([[-90, 1280], [200, 1230], [480, 1226], [700, 1190], [900, 1160], [1170, 1120]], false, 0.5), 4, 0.8);
   b += farChurch(a.church, { swing: st.swing ?? swingAt(t, 0.9, 0.5 + pull), pull, t, hand: { x: a.s.x - 8, y: a.s.y - 28 } }) + "</g>".slice(0, 0);
-  b += ground(1210, { rows: 6, y1: 1960, seed: 31 });
+  b += ground(1210, { rows: 6, y1: 1960, seed: 31, wide: 2.3, humps: 4 });
   for (let i = 0; i < 4; i++) { const x = 770 + i * 22; b += `<path d="${poly([[x, 1180], [x + 9, 1180], [x + 9, 1230], [x, 1230]])}" fill="${M.trim}" stroke="${E.ink}" stroke-width="3"/>`; }
   b += DR.blades(560, 1100, 1410, 80, 12, 8, [M.snowS, M.birchL], -0.5 - pull * 0.4) + DR.blades(640, 1100, 1560, 110, 12, 18, [M.snowS, M.birchL], -0.5 - pull * 0.4) + DR.blades(700, 1100, 1780, 130, 10, 28, [M.snowS, M.birchL], -0.6 - pull * 0.5);
   const g = grave("openAgain", { x: a.grave.x, y: a.grave.y, w: a.grave.w, h: a.grave.h, t, pillows: a.pillows.map((p, i) => ({ x: p.x, y: p.y, w: p.w, pressed: p.pressed ? 1 : 0 })), seed: 15 });
@@ -281,11 +284,11 @@ export function planks(o = {}) {
 // ---------- wet bare footprints: one clear, simple shape, toes unmistakable, water inside, frost round it. (x, y) = centre, a = deg of the walking direction (0 = up the picture), left = left foot
 export function footprint(x, y, a, left, k = 1, seed = 1, alpha = 1) {
   const sd = left ? -1 : 1, T = (p) => [p[0] * sd, p[1]];   // left foot: big toe on the right (inner) side
-  const sole = [[0, 62], [15, 53], [18, 32], [13, 9], [22, -14], [25, -30], [-24, -24], [-23, -8], [-15, 10], [-18, 34], [-14, 54]].map(T);
-  const toes = [[15, -44, 10.5], [3, -52, 7.6], [-7, -50, 7], [-15, -44, 6.4], [-21, -34, 5.8]].map(([a2, b2, r2]) => [a2 * sd, b2, r2]);
+  const sole = [[0, 64], [17, 56], [20, 38], [14, 14], [24, -12], [29, -28], [-29, -26], [-27, -6], [-20, 14], [-20, 40], [-15, 56]].map(T);
+  const toes = [[17, -47, 12.5], [3, -56, 8.6], [-7.5, -54, 7.8], [-16, -49, 7], [-23, -41, 6.2]].map(([a2, b2, r2]) => [a2 * sd, b2, r2]);
   const ring = sm(sole.map((p) => [p[0] * 1.32, p[1] * 1.16 - 3]), true, 0.5);
   let s = `<g transform="translate(${n(x)},${n(y)}) rotate(${n(a)}) scale(${n(k)})" opacity="${n(alpha)}">`;
-  s += `<path d="${ring}" fill="${M.snowS}" opacity=".75"/><path d="${ring}" fill="none" stroke="${M.snowL}" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round" opacity=".95"/>`;
+  s += `<path d="${ring}" fill="${M.snowD}" opacity=".6"/><path d="${ring}" fill="none" stroke="${E.white}" stroke-width="4.4" stroke-dasharray="3 7" stroke-linecap="round" opacity=".95"/>`;
   s += `<path d="${sm(sole, true, 0.5)}" fill="${M.wet}"/>` + toes.map(([cx, cy, r]) => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(r)}" ry="${n(r * 1.12)}" fill="${M.wet}"/>`).join("");
   s += `<path d="${sm(sole.map((p) => [p[0] * 0.6, p[1] * 0.78 + 8]), true, 0.5)}" fill="${M.wetL}" opacity=".85"/><ellipse cx="${n(-6 * sd)}" cy="48" rx="9" ry="6" fill="${M.runL}" opacity=".6"/><ellipse cx="${n(8 * sd)}" cy="-12" rx="11" ry="7" fill="${M.run}" opacity=".5"/>` + toes.map(([cx, cy, r]) => `<ellipse cx="${n(cx - r * 0.2)}" cy="${n(cy - r * 0.2)}" rx="${n(r * 0.4)}" ry="${n(r * 0.35)}" fill="${M.wetL}" opacity=".7"/>`).join("");
   s += stroke(sm(sole, true, 0.5), 2.6, 0.9, M.snowD);
@@ -468,19 +471,17 @@ function wear(t, st) {
 }
 // ---------- PRINTS: steep from above, trodden snow, the lamp's warm pool, the footprints come one after another
 function printsView(t, st) {
-  const a = V.PRINTS.at, u = clamp(st.prints ?? 1), lampL = st.lamp ?? 1; let b = `<rect x="-70" y="-70" width="1220" height="2060" fill="${M.snow}"/>`;
-  b += patches([-60, -60, 1140, 1980], [M.snowS, M.snowL, M.snowS, M.snowL], 6, 22, 0.26);
-  // the trodden path: darker lilac, wavering, with scuffs
-  const path = sm([[640, 2000], [720, 1700], [690, 1400], [600, 1100], [560, 800], [640, 500], [660, -80]], false, 0.5);
-  b += `<path d="${path}" fill="none" stroke="${M.snowS}" stroke-width="360" stroke-linecap="round" opacity=".5"/><path d="${path}" fill="none" stroke="${M.snow}" stroke-width="270" stroke-linecap="round" opacity=".7"/>`;
-  for (let i = 0; i < 26; i++) { const x = lerp(380, 880, hash(i * 3.3)), y = lerp(100, 1700, hash(i * 5.9)), an = J(i, 0.5) - 0.3; b += `<path d="M${n(x)},${n(y)} q${n(80 * Math.cos(an))},${n(30 * Math.sin(an) + 18)} ${n(150 * Math.cos(an))},${n(40 * Math.sin(an))}" fill="none" stroke="${i % 2 ? M.snowS : M.snowL}" stroke-width="${n(6 + 8 * hash(i))}" stroke-linecap="round" opacity=".55"/>`; }
-  b += dabs([-60, -60, 1140, 1980], 80, 9, [M.snowL, M.snowS], 36, 6, 0.5);
-  for (let i = 0; i < 12; i++) b += lump(lerp(40, 1050, hash(i * 7.1)), lerp(60, 1620, hash(i * 3.7)), 90 + 70 * hash(i), 26 + 18 * hash(i * 2), i * 11 + 2);
-  // the step's edge, bottom right
+  const a = V.PRINTS.at, u = clamp(st.prints ?? 1), lampL = st.lamp ?? 1; let b = `<rect x="-70" y="-70" width="1220" height="2060" fill="${mix(M.snow, M.snowS, 0.55)}"/>`;
+  b += patches([-60, -60, 1140, 1980], [M.snowS, M.snow, M.snowD], 6, 9, 0.2);
+  // the trodden path: darker, wavering, with kicked-up crumbs and scuffs; the untrodden snow on both sides in soft drifts
+  const path = sm([[650, 2000], [730, 1700], [700, 1400], [610, 1100], [570, 800], [650, 500], [670, -80]], false, 0.5);
+  b += `<path d="${path}" fill="none" stroke="${M.snowS}" stroke-width="420" stroke-linecap="round" opacity=".6"/><path d="${path}" fill="none" stroke="${M.snowD}" stroke-width="250" stroke-linecap="round" opacity=".28"/>`;
+  for (let i = 0; i < 30; i++) { const x = lerp(430, 860, hash(i * 3.3)), y = lerp(100, 1700, hash(i * 5.9)), an = J(i, 0.5) - 0.3; b += `<path d="M${n(x)},${n(y)} q${n(70 * Math.cos(an))},${n(30 * Math.sin(an) + 16)} ${n(140 * Math.cos(an))},${n(40 * Math.sin(an))}" fill="none" stroke="${i % 2 ? M.snowD : M.snowL}" stroke-width="${n(5 + 7 * hash(i))}" stroke-linecap="round" opacity=".45"/>`; }
+  b += dabs([-60, -60, 1140, 1980], 60, 9, [M.snowL, M.snowS], 30, 5, 0.5);
+  for (let i = 0; i < 11; i++) { const lx = lerp(40, 1050, hash(i * 7.1)); if (lx > 430 && lx < 860 && i % 2) continue; b += lump(lx, lerp(60, 1620, hash(i * 3.7)), 150 + 120 * hash(i), 50 + 30 * hash(i * 2), i * 11 + 2, { inkA: 0.6 }); }
   b += stoneStep(850, 1840, 680, 300, 8);
   const pr = printsPlan(u); b += pr.map((p, i) => p.alpha > 0 ? footprint(p.x, p.y, p.a, p.left, 1, i * 7 + 1, p.alpha) : "").join("");
-  const L = lampL;
-  return { ...out(b, SN(t, st, { n: 26, depth: 2, seed: 71 }), lampPool(a.lamp.x + 40, a.lamp.y + 40, L, t, 640)), at: { ...a, prints: pr } };
+  return { ...out(b, SN(t, st, { n: 26, depth: 2, seed: 71 }), lampPool(a.lamp.x + 60, a.lamp.y + 60, lampL, t, 780)), at: { ...a, prints: pr } };
 }
 const BUILD = { PORCH: porch, PULL: pull, BELL: bellView, DRAG: drag, FIST: fist, MOUND: (t, st) => mound(t, st, false), TWO: (t, st) => mound(t, st, true), STAND: (t, st) => standView(t, st, false), MUTE: (t, st) => standView(t, st, true), STEP: stepView, WEAR: wear, PRINTS: printsView, LAST: last };
 export function yard(view, t = 0, st = {}) {

@@ -36,11 +36,11 @@ export function lump(cx, by, w, h, seed, o = {}) {
   const N = 9, top = Array.from({ length: N }, (_, i) => { const a = Math.PI - i / (N - 1) * Math.PI, s = Math.sin(a) ** 0.75; return [cx + Math.cos(a) * w / 2 * (1 + J(seed + i * 7.3, 0.05)), by - s * h * (1 + (i && i < N - 1 ? J(seed + i * 5.9, 0.14) : 0))]; });
   const pts = top.concat([[cx + w * 0.32, by + h * 0.1], [cx, by + h * 0.14], [cx - w * 0.32, by + h * 0.1]]), d = smoothPath(pts, true, 0.5);
   const id = uid("lp"), sh = (dx, dy, sx = 1, sy = 1) => smoothPath(pts.map((p) => [cx + (p[0] - cx) * sx + dx, by + (p[1] - by) * sy + dy]), true, 0.5);
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.shade ?? M.snowS}"/><g clip-path="url(#${id})"><path d="${sh(-w * 0.03, -h * 0.07, 1, 0.93)}" fill="${o.fill ?? M.snow}"/>`;
+  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${o.shade ?? M.snowS}"/><g clip-path="url(#${id})"><path d="${sh(-w * 0.03, -h * 0.1, 1, 0.9)}" fill="${o.fill ?? M.snow}"/>`;
   s += `<path d="${sh(-w * 0.1, -h * 0.17, 0.62, 0.62)}" fill="${o.light ?? M.snowL}"/>`;
   if (o.dark) s += `<path d="${blob(cx + w * 0.3, by - h * 0.12, w * 0.2, h * 0.2, seed + 3, 0.2, 9)}" fill="${o.dark}" opacity=".35"/>`;
   s += `</g>`;
-  if (o.ink !== 0) s += ink(d, o.ink ?? 4, seed, 0.3);
+  if (o.ink !== 0) s += o.inkA ? `<g opacity="${o.inkA}">${ink(d, o.ink ?? 4, seed, 0.3)}</g>` : ink(d, o.ink ?? 4, seed, 0.3);
   return s;
 }
 // a hanging-earth / wall tone: fill + vertical streaks of the plank-dark earth (clip to a polygon first)
@@ -63,7 +63,7 @@ function pit(seed) {
   const id = uid("pw"); let s = "";
   const back = [A, B, FR, FL], left = [A, FL, CL, LF], right = [B, RF, CR, FR], floor = [FL, FR, CR, CL];
   // floor: nearly black violet, a faint lighter patch where the moon reaches
-  s += `<path d="${poly(floor)}" fill="${M.earthD}"/><clipPath id="${id}f"><path d="${poly(floor)}"/></clipPath><g clip-path="url(#${id}f)">${patches([141, 1632, 942, 1992], [M.earth, M.earthD, M.earthL], seed + 1, 5, 0.22)}${dabs([141, 1650, 942, 1980], 34, seed + 2, [M.earthL, M.earthD], 46, 7, 0.3)}</g>`;
+  s += `<path d="${poly(floor)}" fill="${mix(M.earthD, M.earth, 0.5)}"/><clipPath id="${id}f"><path d="${poly(floor)}"/></clipPath><g clip-path="url(#${id}f)">${patches([141, 1632, 942, 1992], [M.earth, M.earthD, M.earthL], seed + 1, 5, 0.22)}${dabs([141, 1650, 942, 1980], 34, seed + 2, [M.earthL, M.earthD], 46, 7, 0.3)}</g>`;
   // back wall
   s += `<path d="${poly(back)}" fill="${M.earth}"/><clipPath id="${id}b"><path d="${poly(back)}"/></clipPath><g clip-path="url(#${id}b)">${streaks([237, 1486, 842, 1640], 26, seed + 3, M.earthD, 0.55, 20)}${streaks([237, 1486, 842, 1640], 12, seed + 4, M.earthL, 0.3, 14)}<rect x="230" y="1590" width="620" height="60" fill="${M.earthD}" opacity=".45"/></g>`;
   // left wall (moon side, lighter) and right wall (darker)
@@ -92,12 +92,14 @@ function rim(seed, o = {}) {
     // shadow of the overhang on the wall
     s += `<path d="M${P2(p1)}${scal(p1[0], p1[1], p0[0], p0[1], size, dep + 7, sd, out > 0 ? -1 : 1)}L${P2(p0)}Z" fill="${M.snowS}" opacity=".0"/>`;
   };
-  band(A, B, 1, seed + 1, 44, 16);   // back: bulges downward = to the right when travelling A->B? handled by the sign flip above
+  band(A, B, 1, seed + 1, 44, 16);
   band(A, LF, -1, seed + 2, 40, 14);
   band(B, RF, 1, seed + 3, 40, 14);
-  // heaps: left and right lips, near corners
-  s += lump(78, 1790, 170, 70, seed + 4) + lump(992, 1780, 190, 80, seed + 5) + lump(24, 1620, 130, 56, seed + 6) + lump(1040, 1620, 140, 60, seed + 7);
-  s += lump(300, 1462, 110, 36, seed + 8) + lump(760, 1458, 130, 40, seed + 9);
+  // heaps along the three lips: chains of overlapping drifts so the rim is lumpy, not a ruler
+  const chain = (p0, p1, k, sd, w, h, off) => { for (let i = 0; i <= k; i++) { const q = i / k, x = lerp(p0[0], p1[0], q) + off[0] + J(sd + i, 10), y = lerp(p0[1], p1[1], q) + off[1] + J(sd + i * 3, 6); s += lump(x, y, w * (0.7 + 0.6 * hash(sd + i * 5)), h * (0.7 + 0.7 * hash(sd + i * 7)), sd + i * 11, { inkA: 0.85 }); } };
+  chain([150, 1470], [930, 1470], 9, seed + 20, 150, 36, [0, 0]);
+  chain(A, LF, 3, seed + 30, 110, 40, [-46, 4]); chain(B, RF, 3, seed + 40, 120, 42, [48, 4]);
+  s += lump(78, 1800, 170, 70, seed + 4) + lump(992, 1790, 190, 80, seed + 5) + lump(1040, 1630, 140, 60, seed + 7);
   return s;
 }
 // the near lip (front layer): chunky snow across the bottom of the box, bleeding off the frame
@@ -147,8 +149,9 @@ const clipNear = (poly0, p, q) => { const mx = (p[0] + q[0]) / 2, my = (p[1] + q
   poly0.forEach((a, i) => { const b = poly0[(i + 1) % poly0.length], fa = f(a), fb = f(b); if (fa <= 0) out.push(a); if ((fa < 0) !== (fb < 0) && fa !== fb) { const k = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } }); return out; };
 function liftState(seed, u, hand, t, gapAt) {
   const br = Math.sin(t * 1.5) * 0.5 + 0.5, lift = clamp(u) + br * 0.05, cr = clamp((u - 0.15) / 0.85), mp = MOUND(lift * 0.5, br * 0.3), dd = smoothPath(mp, true, 0.5), id = uid("lf");
-  let s = `<path d="${smoothPath(mp.map((p) => [540 + (p[0] - 540) * 1.01, p[1] + 5]), true, 0.5)}" fill="${M.earthD}"/>`;
-  s += `<clipPath id="${id}"><path d="${dd}"/></clipPath><g clip-path="url(#${id})"><path d="${dd}" fill="${M.earth}"/>${patches([24, 1480, 1060, 1900], [M.earthD, M.earthL], seed + 3, 5, 0.4)}${dabs([100, 1560, 980, 1880], 30, seed + 4, [M.earthD, M.earthL], 40, 7, 0.4)}`;
+  let s = mound(seed, lift * 0.5, br * 0.3, clamp(1 - u * 1.8)).s;
+  if (cr <= 0) return s + (hand > 0 ? gapShape(seed, hand, gapAt) : "");
+  s += `<clipPath id="${id}"><path d="${dd}"/></clipPath><g clip-path="url(#${id})" opacity="${n(clamp(cr * 4))}"><path d="${dd}" fill="${M.earth}"/>${patches([24, 1480, 1060, 1900], [M.earthD, M.earthL], seed + 3, 5, 0.4)}${dabs([100, 1560, 980, 1880], 30, seed + 4, [M.earthD, M.earthL], 40, 7, 0.4)}`;
   // the crust cracks into plates: cells of a jittered grid (Voronoi by half planes), each shrunk (the gap shows earth) and pushed away from the gap as u grows
   const seeds = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) seeds.push([lerp(130, 950, (c + 0.5) / 5) + J(seed + r * 9 + c, 38), lerp(1560, 1850, (r + 0.5) / 3) + J(seed + r * 7 + c * 3, 24)]);
   seeds.push(gapAt.slice());
@@ -159,7 +162,10 @@ function liftState(seed, u, hand, t, gapAt) {
     const pts = cell.map((v, j) => [cx + (v[0] - cx) * Math.min(0.97, k), cy + (v[1] - cy) * Math.min(0.97, k)]), dp = poly(pts), pid = uid("pl");
     s += `<g transform="translate(${n(lx)},${n(ly)}) rotate(${n(rot)} ${n(cx)} ${n(cy)})"><path d="${dp}" transform="translate(4,7)" fill="${M.earthD}" opacity="${n(Math.min(1, cr * 2) * 0.8)}"/><clipPath id="${pid}"><path d="${dp}"/></clipPath><path d="${dp}" fill="${M.snow}"/><g clip-path="url(#${pid})"><path d="${poly(pts.map((v) => [cx + (v[0] - cx) * 0.8 - 9, cy + (v[1] - cy) * 0.7 - 11]))}" fill="${M.snowL}" opacity=".9"/><path d="${poly(pts.map((v) => [cx + (v[0] - cx) * 0.9 + 12, cy + (v[1] - cy) * 0.5 + 24]))}" fill="${M.snowS}" opacity=".5"/></g><path d="${dp}" fill="none" stroke="${E.ink}" stroke-width="${n(2.6 + cr * 1.2)}" stroke-linejoin="round" opacity="${n(0.45 + cr * 0.4)}"/></g>`; });
   s += `</g>` + ink(dd, 4.6, seed, 0.3);
-  // the gap where the hand comes up: a jagged dark mouth with torn crust lips and crumbs
+  return s + (hand > 0 ? gapShape(seed, hand, gapAt) : "");
+}
+function gapShape(seed, hand, gapAt) {
+  let s = "";
   if (hand > 0) { const gw = 26 + hand * 60, gh = 16 + hand * 40, [gx, gy] = gapAt, N = 11, pts = Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, rr = 0.7 + 0.5 * hash(seed + i * 7) + (i % 2) * 0.25; return [gx + Math.cos(a) * gw * rr, gy + Math.sin(a) * gh * rr]; });
     s += `<path d="${poly(pts.map((p) => [gx + (p[0] - gx) * 1.3, gy + (p[1] - gy) * 1.35 + 6]))}" fill="${M.snowL}" stroke="${E.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${poly(pts)}" fill="${M.earthD}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/><path d="${poly(pts.map((p) => [gx + (p[0] - gx) * 0.62, gy + (p[1] - gy) * 0.62 + 4]))}" fill="#0c0a18" opacity=".9"/>`;
     for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 0.4; s += `<path d="${blob(gx + Math.cos(a) * (gw * 1.5 + 6), gy + Math.sin(a) * (gh * 1.5 + 4), 10 + hash(seed + i) * 6, 6, seed + i, 0.3, 7)}" fill="${i % 2 ? M.snowL : M.earth}" stroke="${E.ink}" stroke-width="2.4"/>`; } }
@@ -185,15 +191,17 @@ function edgeView(st) {
   back += `<path d="M1140,${e}${scal(1140, e, -60, e, 62, 34, seed + 9, -1)}" fill="none" stroke="${E.ink}" stroke-width="7" stroke-linejoin="round"/>`;
   back += `<path d="M-60,${e + 6}${scal(-60, e + 6, 1140, e + 6, 62, 26, seed + 9, 1)}L1140,${e + 60} L-60,${e + 60}Z" fill="${M.earthD}" opacity=".0"/>`;
   // the red cloth: a folded band from the fist down into the pit, fur edge on the right, zigzag border, sways a little
-  const sw = Math.sin(t * 2.2) * 9, x0 = fist.x, y0 = fist.y, len = 760, w0 = 230;
-  const L = [[x0 - 62, y0], [x0 - 84 + sw * 0.3, y0 + len * 0.2], [x0 - w0 / 2 - 26 + sw * 0.6, y0 + len * 0.5], [x0 - w0 / 2 + 4 + sw, y0 + len * 0.78], [x0 - w0 * 0.55 + sw * 1.3, y0 + len]], R = [[x0 + 52, y0], [x0 + 74 + sw * 0.3, y0 + len * 0.2], [x0 + w0 / 2 + 10 + sw * 0.6, y0 + len * 0.5], [x0 + w0 / 2 + 24 + sw, y0 + len * 0.78], [x0 + w0 * 0.55 + sw * 1.3, y0 + len]];
-  const cd = smoothPath([...L, ...R.reverse()], true, 0.4), cid = uid("cl");
+  const sw = Math.sin(t * 2.2) * 9, x0 = fist.x, y0 = fist.y, len = 720;
+  // a piece of the coat gathered in the fist: narrow at the knuckles, flaring to the hem; fur on the hem, zigzag above it, folds running from the fist
+  const sx = (q) => sw * q * q * 1.4 - 92 * Math.pow(q, 1.5), Lw = (q) => 36 + 120 * Math.pow(q, 0.85), Rw = (q) => 30 + 170 * Math.pow(q, 0.85);
+  const L = [], R = []; for (let i = 0; i <= 8; i++) { const q = i / 8, wv = Math.sin(q * 5 + 1) * 10 * q; L.push([x0 - Lw(q) + sx(q) + wv, y0 + q * len]); if (i <= 6) R.push([x0 + Rw(q * 0.78) + sx(q * 0.78) - wv * 0.7, y0 + q * 0.78 * len]); }
+  const body = [...L, ...R.reverse()], cd = smoothPath(body, true, 0.4), cid = uid("cl");
   cloth += `<clipPath id="${cid}"><path d="${cd}"/></clipPath><path d="${cd}" fill="${M.coat}"/><g clip-path="url(#${cid})">`;
-  cloth += `<path d="${taper([[x0 - 30, y0], [x0 - 50 + sw * 0.5, y0 + len * 0.5], [x0 - 20 + sw, y0 + len]], 70, 40, 20, seed)}" fill="${M.coatD}" opacity=".75"/><path d="${taper([[x0 + 40, y0], [x0 + 60 + sw * 0.6, y0 + len * 0.5], [x0 + 52 + sw, y0 + len]], 34, 18, 10, seed + 2)}" fill="${M.coatL}" opacity=".7"/>`;
-  for (let i = 0; i < 5; i++) { const yy = y0 + 150 + i * 120; cloth += `<path d="M${x0 - w0},${yy} l30,-26 l30,26 l30,-26 l30,26 l30,-26 l30,26 l30,-26 l30,26" fill="none" stroke="${M.coatPat}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".7" transform="translate(${n(sw * (yy - y0) / len)},0)"/>`; }
+  for (const [k, w1, col, op] of [[-0.55, 46, M.coatD, 0.8], [-0.05, 30, M.coatL, 0.6], [0.4, 50, M.coatD, 0.7], [0.75, 24, M.coatL, 0.5]]) { const pts = Array.from({ length: 6 }, (_, i) => { const q = i / 5; return [x0 + k * (Lw(q) * 0.9) + sx(q), y0 + q * len * (k > 0.3 ? 0.8 : 1)]; }); cloth += `<path d="${taper(pts, 6, w1, 18, seed + k * 10)}" fill="${col}" opacity="${op}"/>`; }
+  for (let i = 0; i < 2; i++) { const yy = y0 + len * (0.58 + i * 0.1); cloth += `<path d="M${n(x0 - 300)},${n(yy)} ` + Array.from({ length: 22 }, (_, j) => `l16,${j % 2 ? 22 : -22}`).join(" ") + `" fill="none" stroke="${M.coatPat}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8" transform="translate(${n(sx(0.7))},0)"/>`; }
   cloth += `</g>` + ink(cd, 7, seed, 0.3);
-  const fp = []; for (let i = 0; i <= 16; i++) { const q = i / 16; fp.push([x0 + 52 + q * 76 + Math.sin(i * 1.7) * 7 + sw * q * 1.2, y0 + q * len]); }
-  cloth += `<path d="${taper(fp, 30, 46, 8, seed + 4)}" fill="${M.fur}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/>` + fp.filter((_, i) => i % 2).map((p, i) => `<ellipse cx="${n(p[0] + J(seed + i, 5))}" cy="${n(p[1])}" rx="4" ry="9" fill="${M.furDot}" transform="rotate(${n(J(seed + i * 3, 25))} ${n(p[0])} ${n(p[1])})"/>`).join("");
+  const fp = []; for (let i = 0; i <= 14; i++) { const q = i / 14, qq = 1 - q * 0.22; fp.push([lerp(x0 - Lw(1) + sx(1) + 34, x0 + Rw(0.78) + sx(0.78) - 30, q), y0 + len * qq - 34 + Math.sin(i * 1.6) * 8]); }
+  cloth += `<path d="${taper(fp, 46, 46, 8, seed + 4)}" fill="${M.fur}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/>` + fp.filter((_, i) => i % 2).map((p, i) => `<ellipse cx="${n(p[0])}" cy="${n(p[1] + J(seed + i, 7))}" rx="9" ry="4.4" fill="${M.furDot}" transform="rotate(${n(J(seed + i * 3, 25))} ${n(p[0])} ${n(p[1])})"/>`).join("");
   // front: earth + snow falling then heaping over the pit, the lip collapses forward
   const heapY = lerp(1990, e + 40, DP.ease(clamp((u - 0.1) / 0.9)));
   if (u > 0.02) {
