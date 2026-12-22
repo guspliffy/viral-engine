@@ -20,11 +20,14 @@ export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, 
 
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
+// one sentence, one caption (the automatic split mixed the end of one with the start of the next)
+const GROUPS = { L02: "Izanami.|I'd know your hand anywhere.", L06: "Whoever eats down there,|stays there.|His wife already had.", L07: "Almost, my love!|They may let me go!", L08: "Was that my comb?|No light!|If you see me, I can't come home!", L13: "Don't look at me.|Not yet.", L22: "Then fifteen hundred|will be born.|Every day.", L24: "After that, nobody lit|just one light at night.|He did.|For her." };
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capGroups(text));
+  ln.phrases = phrases(words, text, GROUPS[id] ?? capGroups(text));
+  { const cut = TIM.shots.find((q) => q.t0 > at + 0.01 && q.t0 < at + 0.3); if (cut) ln.phrases[0].at = Math.max(ln.phrases[0].at, cut.t0 - at + 0.04); }   // a line that starts just before a cut shows its caption with the new picture
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
