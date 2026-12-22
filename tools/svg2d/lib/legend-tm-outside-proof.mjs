@@ -16,11 +16,13 @@ export function ovals(view, a = 0.8) {
   let s = "";
   for (const [who, x, y, k, kind] of OUT.SPOTS[view]) {
     if (who === "tub") { s += `<path d="M${x - k / 2} ${y - 330}L${x + k / 2} ${y - 330}L${x + k * 0.44} ${y + 370}L${x - k * 0.44} ${y + 370}Z" fill="${COL.tub}" stroke="#222" stroke-width="5"/><ellipse cx="${x}" cy="${y - 330}" rx="${k / 2}" ry="70" fill="#7a4a2c" stroke="#222" stroke-width="5"/>`; continue; }
+    if (who === "rim") { s += `<path d="M-20 ${y}Q540 ${y - 120} 1100 ${y}V1940H-20Z" fill="${COL.tub}" stroke="#222" stroke-width="5"/>`; continue; }
     if (who === "mouth") { s += `<ellipse cx="${x}" cy="${y}" rx="${k / 2}" ry="${k * 0.32}" fill="${COL.mouth}" stroke="#222" stroke-width="5"/>`; continue; }
     const b = (cx, cy, rx, ry) => `<ellipse cx="${x + cx * k}" cy="${y + cy * k}" rx="${rx * k}" ry="${ry * k}" fill="${COL[who]}" stroke="#222" stroke-width="5"/>`;
     if (kind === "stand") s += b(-0.35, 4.6, 0.36, 1.7) + b(0.35, 4.6, 0.36, 1.7) + b(0, 2.3, 0.95, 1.7);
     else if (kind === "walk") s += b(-0.4, 3.6, 0.4, 1.5) + b(0.5, 3.6, 0.45, 1.4) + b(0.35, 2, 0.9, 1.7);
     else if (kind === "kneel") s += b(0.1, 3, 1.3, 0.6) + b(0, 1.8, 0.85, 1.2);
+    else if (kind === "tubman") s += b(0, 1.2, 0.95, 0.9);
     else if (kind === "bust") s += b(0, 2.6, 1.15, 2);
     else if (kind === "lie") s += b(1.5, 0.15, 1.6, 0.5);
     s += b(0, 0, 0.4, 0.52);
@@ -47,9 +49,16 @@ export async function shot(html, w, h, path) {
   const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell" }), p = await b.newPage({ viewport: { width: w, height: h } });
   await p.setContent(`<body style="margin:0;background:#15121c;display:flex;flex-wrap:wrap;gap:6px">${html}</body>`, { timeout: 60000 }); await p.screenshot({ path, type: "jpeg", quality: 88, timeout: 60000 }); await b.close(); console.log(path);
 }
+const VIEWS = [["DOORS", "moon"], ["DOORS", "morning", { hisLeaf: { age: 0.2 }, hersBunch: { age: 0 } }], ["DOOR10", "moon", { door: { his: 0.7 } }], ["HERS", "moon", { door: { hers: 0.9 }, flare: 0.4 }], ["INSIDE", "neigh"], ["HERSIN", "neigh"], ["ROW", "morning", { x: 0 }], ["ROW", "morning", { x: 1500, fresh: [1, 1, 1, 0, 0] }],
+  ["ROAD", "moon", { x: 0 }], ["ROAD", "moon", { x: 1200, branch: 1 }], ["RIM", "moon", { branch: 0.6 }], ["CLEARING", "moon"], ["SLOPE", "moon"], ["IN", "moon", { glow: [0, 0, 0, 0.8, 0, 0, 0, 0] }], ["EDGE", "moon"], ["DOORS", "embers", { hisLeaf: { age: 1, curl: 0.7, fall: 0.5 }, door: { his: 0.5 } }]];
+export function picture(v, m, t, o, people) { TM.resetIds(); TM.mood(m); const S = OUT.outside(v, t, o); return TM.defs() + S.back + S.mid + (people ? ovals(v, 0.78) : "") + S.front + S.light + TM.grade() + TM.vignette() + TM.grain(3); }
 const main = async () => {
   const [cmd = "grey", ...a] = process.argv.slice(2);
   if (cmd === "grey") { const w = 192, h = 341; await shot(Object.keys(GREY).map((v) => svgOf(GREY[v]() + ovals(v, 0.85) + `<path d="M0 200H1080M0 560H1080" stroke="#e02020" stroke-width="4" stroke-dasharray="20 20"/>` + T(540, 90, v, 80), w, h)).join(""), 6 * w + 30, 2 * h + 6, `${SHEETS}/o1-grey.jpg`); }
+  if (cmd === "views") { const w = 292, h = 519; await shot(VIEWS.map(([v, m, o, t]) => svgOf(picture(v, m, t ?? 1.2, o ?? {}, true), w, h)).join(""), 4 * w + 18, Math.ceil(VIEWS.length / 4) * (h + 6) - 6, `${SHEETS}/o1-views${a[0] ?? ""}.jpg`); }
+  if (cmd === "one") { const [v, m, js, out, clean] = a; await shot(svgOf(picture(v, m, 1.2, JSON.parse(js ?? "{}"), !clean), 720, 1280), 720, 1280, out); }
+  if (cmd === "size") for (const [v, m, o] of VIEWS) { TM.resetIds(); TM.mood(m); const S = OUT.outside(v, 1.2, o ?? {}); console.log(v, m, Math.round((S.back + S.mid + S.front + S.light).length / 1024), "KB", ["back", "mid", "front", "light"].map((k) => Math.round(S[k].length / 1024)).join("/"), /NaN|undefined/.test(S.back + S.mid + S.front + S.light) ? "NaN!" : ""); }
+  if (cmd === "key") { const k = readFileSync(`${CLIP}/design/ref/key-I4.jpg`).toString("base64"); await shot(svgOf(picture("ROAD", "moon", 1.2, {}, true), 594, 1056) + `<img src="data:image/jpeg;base64,${k}" width="594" height="1056" style="object-fit:cover">`, 1194, 1056, `${SHEETS}/o1-key.jpg`); }
   if (cmd === "iris") await irisSheet();
 };
 async function irisSheet() {
