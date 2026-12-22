@@ -52,7 +52,7 @@ function flightFix(TP, a) {
 
 // ============================================================ SHOT 20B  47.80-48.90 F-LEAP (RIM): the thrown pair in the air, landing splash from 48.70
 function shot20B(t, x) {
-  const u = x.u, s = clamp((t - 47.8) / 0.9), TP = BM.thrownPair(Ap, Ab, t - 47.8, { k: 96, from: [560, 700], to: [520, 1250], air: 0.9, hop: 1.1, face: 1, exprPapa: "scream", exprBoy: "fear", boyAt: [-0.7, 0.1] });
+  const u = x.u, s = clamp((t - 47.8) / 0.9), TP = BM.thrownPair(Ap, Ab, t - 47.8, { k: 96, from: [560, 700], to: [520, 1250], air: 0.9, hop: 1.1, face: 1, exprPapa: "scream", exprBoy: "fear", boyAt: [-0.8, -0.8], near: 105 });
   flightFix(TP, ramp(t, 47.8, 48.7));
   const line = (c, side) => [-180, -120, -60, 0, 60, 120, 180].map((X) => { const q = c.b.at(side, X); return [q.x, q.y]; });
   const claw = () => (person, pose, at, st) => BM.drawClaw(person, st);
@@ -85,10 +85,10 @@ function claw21(u) {
   else if (u < 1.67) { n = 2; ph = 0.08 + (u - 1.07) / 0.6 * 1.32; }
   else { n = 2; ph = 1.4 + (u - 1.67); o = { slip: 30, slipAt: 1.6 }; }
   const drop = -30 * Math.exp(-u * 9) * (u < 0.3 ? 1 : 0.4), bob = u < 0.47 ? 0 : 0;   // the chest drops onto the sand and settles
-  return BM.lyingPair(Ap, Ab, ph, { k, kBoy: k, x: X0 + n * pk, y: Y0 + drop + bob, face: 1, gap: 180, exprPapa: "fear", exprBoy: "fear", ...o });
+  return BM.lyingPair(Ap, Ab, ph, { k, kBoy: k, x: X0 + n * pk, y: Y0 + drop + bob, face: 1, gap: 200, near: 112, exprPapa: "fear", exprBoy: "fear", ...o });
 }
 function shot21(t, x) {
-  const u = x.u, LY = claw21(u), SHIFT = -260, dy = 520 * sm(ramp(u, 0.5, 1.0)) + 140 * sm(ramp(u, 1.7, 2.4)), YW = 1640;
+  const u = x.u, LY = claw21(u), SHIFT = -260, dy = 330 * sm(ramp(u, 0.25, 1.1)) + 400 * sm(ramp(u, 1.0, 2.15)), YW = 1165;   // it goes down INTO the hole, behind their legs
   let lampRef = null;
   const dig = (person, pose, at, st) => BM.drawClaw(person, st) + BM.digs(st);
   const wl = (X) => YW + 9 * Math.sin(5 * t + X * 0.02) + 6 * Math.sin(9 * t + X * 0.045);
@@ -101,10 +101,10 @@ function shot21(t, x) {
       lampRef = x.lantern > 0.05 ? { x: q.x + SHIFT, y: ly, strength: clamp(0.9 * x.lantern * (1 - under)) } : null;
       c.glow = B.glow; c.glowK = 1 - under;
       const pts = Array.from({ length: 29 }, (_, i) => `${i ? "L" : "M"}${(-100 + i * 50).toFixed(0)},${wl(-100 + i * 50).toFixed(1)}`).join("");
-      const edge = Array.from({ length: 11 }, (_, i) => { const X = -100 + i * 60; return `${i ? "L" : "M"}${X},${(wl(X) - 3 - 8 * Math.abs(Math.sin(i * 2.7 + 4 * t))).toFixed(1)}`; }).join("");
-      let rip = ""; for (let r = 0; r < 7; r++) { const yy = YW + 14 + r * 40, ph = t * (1.2 + 0.2 * r) + r * 2.3, d = Array.from({ length: 5 }, (_, i) => `${i ? "L" : "M"}${(i * 130 - 100 + 40 * Math.sin(ph)).toFixed(1)},${(yy + 6 * Math.sin(ph * 1.6 + i * 1.4)).toFixed(1)}`).join(""); rip += `<path d="${d}" fill="none" stroke="${M.waterPale}" stroke-width="3" stroke-linecap="round" opacity="${(0.5 - 0.05 * r).toFixed(2)}"/>`; }
       const hull = `<clipPath id="${id}"><path d="${pts}L1300,-100L-100,-100Z"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${SHIFT} ${dy.toFixed(1)})">${B.back}${B.inside}${B.front}</g></g>`;
-      const pat = Array.from({ length: 11 }, (_, i) => `${i ? "L" : "M"}${-100 + i * 60},${wl(-100 + i * 60).toFixed(1)}`).join(""), sea = `<path d="${pat}Q560,${YW + 40} 520,2100L-100,2100Z" fill="${LU.mix(M.waterMid, M.waterFar, 0.55)}" opacity=".96"/>${rip}<path d="${edge}" fill="none" stroke="${M.foam}" stroke-width="8" stroke-linejoin="round" opacity=".85"/>`;
+      const gone = sm(ramp(u, 1.95, 2.35)), rx = lerp(215, 60, sm(ramp(u, 0.9, 2.1))), cx = lerp(95, 60, sm(ramp(u, 0.9, 2.1)));   // the ring of foam where the wood goes under, two rings that run out, a last boil
+      const ring = (m, w0, op) => `<ellipse cx="${cx.toFixed(1)}" cy="${(YW + 4 + 3 * Math.sin(5 * t)).toFixed(1)}" rx="${(rx * m).toFixed(1)}" ry="${(rx * m * 0.17 + 5).toFixed(1)}" fill="none" stroke="${M.foam}" stroke-width="${w0}" stroke-dasharray="${(70 * m).toFixed(0)} 16 ${(34 * m).toFixed(0)} 22" stroke-dashoffset="${(-60 * t).toFixed(1)}" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+      const sea = ring(1, 8, 0.85) + ring(1.25 + 0.12 * Math.sin(6 * t), 5, 0.5) + ring(1.5 + 0.9 * gone, 4, 0.35 * (1 - 0.6 * gone));
       return { back: hull + sea };
     },
     papa: { person: P.papa, state: () => LY.papa, drawn: dig, mode: "dry", light },
