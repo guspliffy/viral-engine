@@ -307,6 +307,13 @@ export function hagHand(pose, o = {}) {
     if (o.log !== false) logHand({ owner: o.owner ?? "hag.R", wrist: [x, y], tip: at.pads[1], grip: at.grip, pose, headH: k, big: true, creature: true, arm: !!o.arm, touch: o.touch, cover: o.cover });
     return { back: "", front: s2, at };
   }
+  if (pose === "cup") {   // (every part wound the same way, or the overlaps become holes) seen close beside his face: lobes, thumb and palm in ONE outline, the wrist runs into the forearm without a line
+    const w0 = T([-.075, 0]), palmF = [[-.09, -.04], [.06, -.058], [.2, -.115], [.33, -.13], [.405, -.06], [.41, .03], [.36, .115], [.2, .118], [.06, .062], [-.09, .042]], d = F.map((l) => l.d).join("") + th.d + curve((sd > 0 ? palmF : palmF.slice().reverse()).map(T), [], false), G = F.concat(th), at = { wrist: [x, y], grip: T(A.grip), tips: F.map((l) => l.end), pads: F.map((l) => l.pt), thumb: th.end, ang };
+    const s2 = form(d, M.hskin, k, W, light, [x, y]) + fill(blob(w0, .05 * k, .034 * k, ang, 4, 8), M.hskin) + fill(G.map((l) => l.tip).join(""), M.hskinS, .55) + fill(G.map((l) => l.shade).join(""), M.hskinS, .55)
+      + [[.31, -.07, .2], [.32, .05, .19]].map(([gx, gy, l]) => line(open([[gx + .04, gy * 1.15], [gx - l * .4, gy * .8], [gx - l, gy * .45]].map(T)), W * .55, mix(M.hskinS, M.hskinD, .5), .8)).join("") + G.map((l) => both(l.cap, W * .7, M.claw) + fill(l.hi, M.clawL)).join("");
+    if (o.log !== false) logHand({ owner: o.owner ?? "hag.R", wrist: [x, y], tip: at.pads[1], grip: at.grip, pose, headH: k, big: true, creature: true, arm: !!o.arm, touch: o.touch, cover: o.cover });
+    return { back: "", front: s2, at };
+  }
   const dl = (l) => form(l.d, M.hskin, k, W, light, [x, y]) + fill(l.tip, M.hskinS, .55) + fill(l.shade, M.hskinS, .75) + both(l.cap, W * .7, M.claw) + (lod ? "" : fill(l.hi, M.clawL));
   const jn = (l) => fill(l.joint, M.hskin);
   const palmS = form(palmD, M.hskin, k, W, light, [x, y]) + fill(curve([[-.09, .0], [.1, .01], [.24, .05], [.36, .07], [.34, .11], [.2, .112], [.06, .058], [-.09, .038]].map(T)), M.hskinS, .75) + (lod || root ? "" : fill(curve([[.02, -.045], [.16, -.088], [.3, -.108], [.2, -.06], [.08, -.03]].map(T)), M.hskinL, .6));
