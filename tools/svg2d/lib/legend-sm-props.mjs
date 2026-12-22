@@ -31,8 +31,8 @@ const dash = (w, s) => Array.from({ length: 4 }, (_, i) => rnd(w * (5 + 12 * has
 // a hand-inked shape: flat tone, inner marks clipped to it, one dark line that swells
 export const form = (d, f, w = 3, inner = "", seed = 1) => { const p = SM.uid("p"), c = inner ? SM.uid("c") : "";
   const body = inner ? `<clipPath id="${c}"><path id="${p}" d="${d}"/></clipPath><use href="#${p}" fill="${f}"/><g clip-path="url(#${c})">${inner}</g>` : `<g fill="${f}"><path id="${p}" d="${d}"/></g>`;
-  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * 1.35)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
-export const pen = (d, w = 3, seed = 1, a) => { const p = SM.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * 1.35)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
+  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * 1.22)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
+export const pen = (d, w = 3, seed = 1, a) => { const p = SM.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * 1.22)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
 export const clip = (d, inner) => { if (!inner) return ""; const c = SM.uid("c"); return `<clipPath id="${c}"><path d="${d}"/></clipPath><g clip-path="url(#${c})">${inner}</g>`; };
 export const g = (inner, x = 0, y = 0, k = 1, rot = 0, flip = false) => `<g transform="translate(${rnd(x)} ${rnd(y)})${rot ? ` rotate(${r2(rot)})` : ""} scale(${flip ? r2(-k) + " " : ""}${Math.round(k * 1e3) / 1e3})">${inner}</g>`;
 // a gradient, written where it is used: returns [defs, url]
