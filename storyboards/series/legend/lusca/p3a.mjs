@@ -9,7 +9,7 @@ import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { walk } from "../../../../tools/svg2d/lib/kit/moves.mjs";
 import { bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
-import { Ry, mv } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
+import { Ry, mv, torso, solve, project } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { between } from "../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import * as BM from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
 const { clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, TAU = 2 * Math.PI;
@@ -25,41 +25,56 @@ function hands(A, st, pts, u, o = {}) {
 }
 const rest = (A, u) => { const s = A.rest(u); return { pose: s.pose, yaw: s.Y, Y: s.Y, x: s.x ?? 0 }; };
 
+// items 1+4 (and 5): the elbow of `S` always outside the ribs: the perpendicular to the shoulder-wrist line that points away from the body, no flip (the stock's rule flips the elbow across the chest)
+function outElbow(A, st, S) {
+  const h = st.pose.hands?.[S]; if (!h?.at) return st;
+  const sd = S === "L" ? 1 : -1, Yb = st.Y, shL = torso(st.pose, A.P)[S === "L" ? "sL" : "sR"], sB = mv(Ry(Yb), shL), wB = mv(Ry(Yb), h.at);
+  const dx = wB[0] - sB[0], dy = wB[1] - sB[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx * sd < 0) { nx = -nx; ny = -ny; }
+  const mid = [(wB[0] + sB[0]) / 2 + nx * 0.5, (wB[1] + sB[1]) / 2 + ny * 0.5, sB[2] + (wB[2] - sB[2]) / 2];
+  return { ...st, pose: { ...st.pose, hands: { ...st.pose.hands, [S]: { ...h, elbow: mv(Ry(-Yb), mid) } } } };
+}
+
 let CUR = null, KIT = null;   // the ctx + kit of the frame being drawn (the live() wrappers are built once outside draw)
 // ================================================================================================ shot 24 (55.30-57.80)
 // the boy: head and shoulders come up (55.40), two slaps (55.60), a cough (55.75), "Papa!" over his shoulder (55.95), the feet find the sand (56.45-56.70), "I can stand!" (56.75), a grin to Papa (57.55)
 const T24 = 55.3, RISE = 1.1;
 const boy24 = live(BOY, (u) => {
   const c = CUR, A = aB(-1), P0 = LP.PLACES.STAND, [px, py] = c.feet(P0), k = c.k([...P0, 0]), wl = c.pt([...P0, 0])[1];
-  const up = sm((u - 1.12) / 0.5), under = 1 - sm(u / 0.5), kick = (1 - up) * 7 * Math.sin(TAU * 3.1 * u);
-  const dy = RISE * k * (1 - up) + 1.2 * k * under + kick;   // the feet hang below until they find the sand
+  // item 3: the last kick with a bent knee (feet leave the hang, 1.0-1.15), the right foot lands (1.15 = 56.45), the left 6 f later (1.35), THEN the hips come up over the planted feet (1.4-1.73, 10 f), the head last
+  const under = 1 - sm(u / 0.5), land = sm((u - 1.0) / 0.15), kick = 7 * Math.sin(TAU * 3.1 * u) * (1 - land);
+  const DL = 0.55 * k, c0 = RISE - 0.55, dyOld = RISE * k + 1.2 * k * under + kick, dy = lerp(dyOld, DL, land);   // the feet hang, then the figure's origin sits on the sand 0.55 hh below the stand point
+  const crouch = u < 1.15 ? (dyOld - dy) / k : c0 * (1 - sm((u - 1.4) / 0.33)), crouchLate = u < 1.15 ? 0 : 1 - sm((u - 1.55) / 0.3);
   const at = { x: px, y: py + dy, k, yaw: -20 };
   const s = { ...rest(A, u), at, yaw: -20, Y: -20 }, t = T24 + u;
+  const footUp = 0.3 * sm((u - 1.0) / 0.15) * (1 - sm((u - 1.2) / 0.15));   // the left foot is held up until it lands at 1.35
+  const f0 = s.pose.feet;
+  s.pose = { ...s.pose, root: [s.pose.root[0], s.pose.root[1] - crouch, s.pose.root[2]], pitch: (s.pose.pitch ?? 0) + 6 * crouch / c0,
+    feet: { R: { ...f0.R, planted: u >= 1.15 }, L: { ...f0.L, ball: [f0.L.ball[0], f0.L.ball[1] + footUp, f0.L.ball[2]], planted: u >= 1.35 } } };
   const cough = Math.exp(-((u - 0.5) ** 2) / 0.01);
   s.pose = { ...s.pose, pitch: (s.pose.pitch ?? 0) + 11 * cough };
   s.pose.expr = u < 0.62 ? { state: "scream" } : { state: u < 1.1 ? "fear" : "smile", talk: KIT.talk("L13", t) };
   const look = u < 0.62 ? 0 : u < 1.1 ? -40 : u < 1.5 ? -8 : u < 2.2 ? -4 : -30;
-  const nod = u > 1.1 && u < 1.75 ? 13 * Math.sin(Math.PI * clamp((u - 1.1) / 0.65)) : 0;
+  const nod = (u > 1.1 && u < 1.75 ? 13 * Math.sin(Math.PI * clamp((u - 1.1) / 0.65)) : 0) + 7 * crouchLate;
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + look, nod: (s.pose.head?.nod ?? 0) + nod };
   const wy = wl - 6, lift = (tt) => (tt > 0.22 && tt < 0.52 ? 0.5 * (1 - Math.cos(TAU * (tt - 0.22) / 0.15)) : 0);
   const arm = (side) => (tt) => {
     const out = sm((tt - 1.55) / 0.35) * (1 - sm((tt - 2.4) / 0.3)), a = lift(tt - 0.02 * side);
     return [px + side * (0.85 * k + 0.55 * k * out), wy + (1 - out) * 0.35 * k * (tt > 0.6 ? 1 : 0.2) - 0.55 * k * a + 0.03 * k * Math.sin(TAU * 1.3 * tt + side)];
   };
-  return hands(A, s, { L: arm(1), R: arm(-1) }, u, { pose: "open" });
+  return outElbow(A, hands(A, s, { L: arm(1), R: arm(-1) }, u, { pose: "open" }), "R");
 }, { seed: 7, amount: 0.8, pin: ["L", "R"] });
-// Papa: up on his knees at 55.60 (water to the chest), wipes his face with the near hand 56.0-56.5, sees him, a breath out, a smile at 57.2
-const PK = { k: 170, x: 275, y: 1525, plan: [822, 55] };   // y 75 px below the plan point's feet: he kneels in the hollow, the waterline (1140) stands 0.8 hh over his thigh
+// Papa (item 5): he STANDS, water to the middle of his thighs, bent forward 25 deg, the near hand on his knee; a cough (55.55), his head lifts on "Papa!" (55.95), he straightens a little on "I can stand!" (56.75), a smile at 57.2
+const PK = { k: 170, x: 235, y: 1520, plan: [822, 55] };
 const papa24 = live(PAPA, (u) => {
-  const c = CUR, A = aP(1), { k, x: px, y: py } = PK, up = sm((u - 0.3) / 0.95), dy = 2.2 * k * (1 - up);
-  const wipe = sm((u - 0.62) / 0.3) * (1 - sm((u - 1.3) / 0.3)), face = [px - 0.15 * k, py - 3.6 * k], rest0 = [px + 0.5 * k, py - 1.75 * k];
-  const hand = () => { const tt = u, w = sm((tt - 0.62) / 0.3) * (1 - sm((tt - 1.3) / 0.3)); return [lerp(rest0[0], face[0], w) + 0.12 * k * w * Math.sin(TAU * 2.2 * tt), lerp(rest0[1], face[1], w) + 0.1 * k * w * Math.sin(TAU * 2.2 * tt + 1)]; };
-  const s = BM.kneelTo(aP(1), 9, { k, x: px, y: py + dy, yaw: 35, expr: "calm", hand });
-  const sm2 = sm((u - 1.9) / 0.3);
+  const A = aP(1), { k, x: px, y: py } = PK, Y = 35, at = { x: px, y: py, k, yaw: Y };
+  const cough = Math.exp(-(((u - 0.25) / 0.06) ** 2)), lifted = sm((u - 0.6) / 0.3), part = sm((u - 1.4) / 0.4);
+  const s = { ...rest(A, u), at, yaw: Y, Y }, drop = 0.62 - 0.22 * part, bend = 25 - 8 * part + 6 * cough;
+  s.pose = { ...s.pose, root: [s.pose.root[0], s.pose.root[1] - drop, s.pose.root[2]], pitch: (s.pose.pitch ?? 0) + bend, cloth: { run: 0, kneel: 0, sit: 0 } };
   s.pose.expr = u < 1.1 ? "calm" : u < 1.9 ? "tender" : "smile";
-  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + (u > 1.0 && u < 1.9 ? -4 : 0) };
+  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 8 * cough + 14 * (1 - lifted) - 6 * part };
   s.pose.breath = u > 1.7 ? 0.5 + 0.5 * Math.sin(TAU * (u - 1.7) / 0.9) : (s.pose.breath ?? 0);
-  return s;
+  const J = solve({ ...s.pose, hands: {} }, A.P).J, kn = project(J.kneeR, at, Y), knee = [kn[0] + 0.02 * k, kn[1] - 0.12 * k];   // the right hand rests on the top of his right knee
+  return outElbow(A, hands(A, s, { R: () => knee }, u, { pose: "open", ramp: 0.2 }), "R");
 }, { seed: 3, amount: 0.6, pin: ["L", "R"] });
 function shot24(t, x) {
   const u = t - x.t0; KIT = x;
