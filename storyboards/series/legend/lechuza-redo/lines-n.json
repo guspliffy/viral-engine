@@ -1,0 +1,70 @@
+{
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, read 15 % faster"
+  }
+ },
+ "lines": [
+  [
+   "L108",
+   "N",
+   "Twelve knots, and she has to come down.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "Twelve knots, and she has to come down.",
+   "determined, tense"
+  ],
+  [
+   "L308",
+   "N",
+   "Twelve knots, and she has to come down.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "Take the wrong one, and she keeps you both.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "Take the wrong one, and she keeps you both.",
+   "warning, tense"
+  ],
+  [
+   "L312",
+   "N",
+   "Take the wrong one, and she keeps you both.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "Now she knows.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "Now she knows.",
+   "dark, slow"
+  ],
+  [
+   "L323",
+   "N",
+   "Now she knows.",
+   "warning"
+  ],
+  [
+   "L423",
+   "N",
+   "Now she knows.",
+   ""
+  ]
+ ]
+}
