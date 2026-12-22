@@ -34,6 +34,18 @@
    "style": "an old, dry, deep man, slow, polite, full voice, no rasp effect",
    "steps": 30,
    "cfg": 2.0
+  },
+  "D3": {
+   "ref": "engine/voice/targets/phoenix-ref.wav",
+   "style": "a real grown man, very deep low voice, slow, polite, normal speaking voice at full volume",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "D4": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a real grown man, very deep low voice, slow, polite, normal speaking voice at full volume",
+   "steps": 30,
+   "cfg": 2.0
   }
  },
  "lines": [
@@ -240,6 +252,66 @@
    "T",
    "You have to answer him!",
    "scared, urgent"
+  ],
+  [
+   "L501",
+   "D3",
+   "The name I carry is Kate. Kate. Kate.",
+   "calm and certain, a clear pause before each name"
+  ],
+  [
+   "L502",
+   "D3",
+   "Good evening. I am looking for Kate.",
+   "calm, polite, a little pleased"
+  ],
+  [
+   "L510",
+   "D3",
+   "Are you Kate?",
+   "friendly, almost kind, slow"
+  ],
+  [
+   "L512",
+   "D3",
+   "And you? Are you Kate?",
+   "friendly, almost kind, slow"
+  ],
+  [
+   "L601",
+   "D4",
+   "The name I carry is Kate. Kate. Kate.",
+   "calm and certain, a clear pause before each name"
+  ],
+  [
+   "L602",
+   "D4",
+   "Good evening. I am looking for Kate.",
+   "calm, polite, a little pleased"
+  ],
+  [
+   "L610",
+   "D4",
+   "Are you Kate?",
+   "friendly, almost kind, slow"
+  ],
+  [
+   "L612",
+   "D4",
+   "And you? Are you Kate?",
+   "friendly, almost kind, slow"
+  ],
+  [
+   "L519",
+   "G",
+   "Here I am. I am right here, and I am not afraid.",
+   "proud, clear, unafraid"
+  ],
+  [
+   "L619",
+   "G",
+   "Here I am. Kate.",
+   "proud, clear, unafraid"
   ]
  ]
 }
