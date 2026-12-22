@@ -44,6 +44,15 @@ export function lit(svg, o = {}) {
 const blot = (cx, cy, rx, ry, seed, col, op) => { const n = 14; let d = ""; for (let i = 0; i <= n; i++) { const a = (i % n) / n * 6.283, q = 1 + (hash(seed + (i % n) * 3.1) - 0.5) * 0.14; const p = [cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]; d += (i ? "L" : "M") + r1(p[0]) + "," + r1(p[1]); } return `<path d="${d}Z" fill="${col}" opacity="${op}"/>`; };
 const star = (x, y, r) => `<path d="M${[[0, -2.2], [0.36, -0.36], [1.8, 0], [0.36, 0.36], [0, 2.2], [-0.36, 0.36], [-1.8, 0], [-0.36, -0.36]].map(([a, b]) => `${r1(x + a * r)},${r1(y + b * r)}`).join("L")}Z" fill="${E.glint}"/>`;   // the nail's one glint, over the fingers
 const shell = (s, body) => { const z = s.push ?? 1, [px, py] = s.at ?? [540, 960]; return z === 1 && !s.dx ? body : `<g transform="translate(${r1(px * (1 - z) + (s.dx ?? 0))} ${r1(py * (1 - z) + (s.dy ?? 0))}) scale(${Math.round(z * 1e4) / 1e4})">${body}</g>`; };
+// a forearm drawn once more, elbow to wrist, over the person it reaches across (the upper arm stays where it is)
+const foreClip = (svg, A, Z, w) => { const an = Math.atan2(Z[1] - A[1], Z[0] - A[0]), id = KU.uid("f"), c = Math.cos(an), n = Math.sin(an), P = [[-0.25, 1], [-0.75, 0.75], [-1, 0], [-0.75, -0.75], [-0.25, -1]].map(([u, v]) => [A[0] + (c * u - n * v) * w, A[1] + (n * u + c * v) * w]).concat([[Z[0] + n * w, Z[1] - c * w], [Z[0] - n * w, Z[1] + c * w]]); return `<clipPath id="${id}"><path d="M${P.map((p) => p.map(r1).join(",")).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
+// Mama's nape round the nail: her hair is held aside there, a clear patch of skin that runs into the neck; a hint of grey where the iron goes in
+function bareNape(q, k, grey) {
+  const [x, y] = q.N.at.entry, P = (L) => L.map(([a, b]) => [x + a * k, y + b * k]), C = (L, z = true) => { const n = L.length, m = (i) => { const a = L[(i + n) % n], b = L[(i + 1 + n) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; let d = `M${m(-1).map(r1).join(",")}`; for (let i = 0; i < n; i++) d += `Q${L[i].map(r1).join(",")} ${m(i).map(r1).join(",")}`; return d + "Z"; };
+  const O = P([[0.05, -0.085], [-0.03, -0.105], [-0.1, -0.055], [-0.125, 0.02], [-0.1, 0.09], [-0.04, 0.115], [0.02, 0.125], [0.085, 0.03], [0.075, -0.035]]), id = KU.uid("n"), g = (r, c, op) => `<path d="${C(P(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283, v = r * (1 + 0.2 * (hash(i * 3.7 + 2) - 0.5)); return [Math.cos(a) * v, 0.012 + Math.sin(a) * v]; })))}" fill="${c}" opacity="${op}"/>`;
+  const hair = [[-0.06, -0.1, 0.01, -0.06], [-0.115, -0.035, -0.06, -0.012], [-0.125, 0.045, -0.07, 0.05]].map(([a, b, c, d]) => { const [p, m, e] = P([[a, b], [(a + c) / 2 - 0.006, (b + d) / 2 + 0.014], [c, d]]); return `<path d="M${p.map(r1)}Q${m.map(r1)} ${e.map(r1)}" fill="none" stroke="${M.hair}" stroke-width="${r1(0.007 * k)}" stroke-linecap="round"/>`; }).join("");
+  return `<clipPath id="${id}"><path d="${C(O)}"/></clipPath><path d="${C(O)}" fill="${mix(M.skin, M.skinS, 0.3)}"/><g clip-path="url(#${id})"><path d="${C(P([[-0.2, -0.2], [0.1, -0.2], [0.09, -0.06], [-0.03, -0.075], [-0.085, -0.02], [-0.09, 0.14], [-0.2, 0.14]]))}" fill="${M.skinS}" opacity=".6"/>${g(0.075, mix(M.skin, M.ghost, 0.35), 0.35 + 0.4 * grey)}${g(0.05, mix(M.skinS, M.ghost, 0.6), 0.45 + 0.4 * grey)}</g>${hair}`;
+}
 const wallShadow = (R, s, t) => { if (!s) return ""; const id = KU.uid("w"), { pose, cut, ...o } = s, c2 = cut ? KU.uid("w") : ""; return `<clipPath id="${id}"><path d="${R.wallClip}"/></clipPath><g clip-path="url(#${id})">${cut ? `<clipPath id="${c2}"><rect x="-200" y="-200" width="1500" height="${cut + 200}"/></clipPath><g clip-path="url(#${c2})">` : ""}${kunShadow(pose, { t, ...o })}${cut ? "</g>" : ""}</g>`; };
 
 // =====================================================================================================================================
@@ -59,7 +68,7 @@ export function lampTwo(s, t) {
   const back = lit(H2.back + b2.back + b2.front + H2.front, { ...L, amt: 1.15 }) + (b2.handsUnder ? b2.handsUnder : "");
   // the front one throws a soft edge of shade on the one behind
   const front = lit(H1.back + b1.back + b1.front + (s.handUnder ? b1.hands : "") + H1.front, L), nail = s.pose === "combing" && !s.hold?.show ? "" : N.svg, hands = b2.hands + (s.handUnder ? "" : b1.hands);
-  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + ground + back + front + nail + hands + (s.over ? s.over(q) : "") + R.front + R.light;
+  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + ground + back + front + nail + (s.foreNear ? foreClip(b2.parts.nearArm, b2.at.nearElbow, b2.at.handNear.wrist, 0.19 * k) : "") + hands + (s.over ? s.over(q) : "") + R.front + R.light;
   return { svg: shell(s, body), q, R };
 }
 
@@ -68,19 +77,21 @@ export function lampTwo(s, t) {
 // =====================================================================================================================================
 function couple(s, t) {   // Mama in front, the girl behind her on screen left, her hand on the neck
   const m0 = { pose: "bust", x: 640, y: 1150, k: 470, t, seed: 2, ...s.mama }, { pose: mp, ...ms } = m0, face = s.mh ?? {};
-  let b1 = mamaBody(mp === "reachBack" ? "bust" : mp, ms), H1 = kunHead({ ...b1.at.headAt, bodyYaw: 30, expr: "warm", t, seed: 2, hair: { mode: "side", len: 2.05 }, ...face, x: b1.at.headAt.x + (face.dx ?? 0) * ms.k, y: b1.at.headAt.y + (face.dy ?? 0) * ms.k });
+  const seat = s.seat ? { lap: true } : {}, knees = s.seat ? { knees: { split: true, ...s.knees } } : {};   // seat: both are whole people down to the mat (faceMama, overShoulder ask for it)
+  let b1 = mamaBody(mp === "reachBack" ? "bust" : mp, { ...ms, ...seat }), H1 = kunHead({ ...b1.at.headAt, bodyYaw: 30, expr: "warm", t, seed: 2, hair: { mode: "side", len: 2.05 }, ...face, x: b1.at.headAt.x + (face.dx ?? 0) * ms.k, y: b1.at.headAt.y + (face.dy ?? 0) * ms.k });
   const nape = s.nape ? s.nape(b1, H1) : [b1.at.nape[0], b1.at.nape[1]], N = neckHold(s.mode ?? "press", { nape, dy: 0, k: ms.k * (s.nailK ?? 0.74), t, bent: 1, rimV: -1.05, grey: ms.skinGrey, ...s.hold });
-  const g0 = { x: 250, y: 1010, k: 340, t, seed: 1, ...s.girl }, far = s.free ? s.girl?.far : { ...N.arm, l: [0.95, 0.9], ...s.arm }, b2 = girlBody("bust", { ...g0, ...(far ? { far } : {}) }), H2 = girlHead({ ...b2.at.headAt, expr: "puzzled", look: [0.8, 0.5], t, seed: 1, ...s.gh });
-  if (mp === "reachBack") b1 = mamaBody("reachBack", { ...ms, nape: [N.at.head[0], N.at.head[1]], wrist: b2.at.handFar?.wrist ? [b2.at.handFar.wrist[0] + (s.gripDx ?? 0), b2.at.handFar.wrist[1] + (s.gripDy ?? 0)] : undefined });
+  const g0 = { x: 250, y: 1010, k: 340, t, seed: 1, ...s.girl }, far = s.free ? s.girl?.far : { ...N.arm, l: [0.95, 0.9], ...(typeof s.arm === "function" ? s.arm(N.arm) : s.arm) }, b2 = girlBody("bust", { ...g0, ...knees, ...(far ? { far } : {}) }), H2 = girlHead({ ...b2.at.headAt, expr: "puzzled", look: [0.8, 0.5], t, seed: 1, ...s.gh });
+  if (mp === "reachBack") b1 = mamaBody("reachBack", { ...ms, ...seat, nape: [N.at.head[0], N.at.head[1]], wrist: b2.at.handFar?.wrist ? [b2.at.handFar.wrist[0] + (s.gripDx ?? 0), b2.at.handFar.wrist[1] + (s.gripDy ?? 0)] : undefined });
   return { b1, H1, b2, H2, N };
 }
 export function faceMama(s, t) {
-  const R = KR.room("FACE", t, { bare: false, over: s.cam ?? {}, ...s.room }), q = couple(s, t), { b1, H1, b2, H2, N } = q, L = { dir: 1, ...s.lit };
-  const girl = lit(H2.back + b2.back + b2.front + H2.front, { ...L, sh: 26 }), mama = lit(H1.back + b1.back + b1.front + (s.throat ? throat(q, s.mama?.k ?? 470, s.throat, t) : "") + H1.front, { ...L, sh: 44, ink: Math.max(6, Math.round((s.mama?.k ?? 470) * 0.018)) });
+  const R = KR.room("FACE", t, { bare: false, over: s.cam ?? {}, ...s.room }), q = couple({ seat: true, ...s }, t), { b1, H1, b2, H2, N } = q, L = { dir: 1, ...s.lit };
+  const g1 = { x: 250, y: 1010, k: 340, ...s.girl }, kn = s.knees?.at ?? [g1.x - 0.27 * g1.k, g1.y + 2.07 * g1.k], low = b2.parts.low ?? "", ground = low ? blot(kn[0] + 0.12 * g1.k, kn[1] - 0.03 * g1.k, 0.72 * g1.k, 0.1 * g1.k, 5, "#1c0c24", 0.5) : "";
+  const girl = lit(H2.back + b2.back + (s.girlTop ? "" : low) + (s.farBehind ? b2.parts.farHand : "") + b2.front + H2.front, { ...L, sh: 26 }), mama = lit(H1.back + b1.back + b1.front + (s.throat ? throat(q, s.mama?.k ?? 470, s.throat, t) : "") + H1.front, { ...L, sh: 44, ink: Math.max(6, Math.round((s.mama?.k ?? 470) * 0.018)) });
   const smoke = s.smoke && s.smoke.u > 0 && s.smoke.u < 1 ? KX.curl({ x: N.at.head[0], y: N.at.head[1] - 10, k: (s.mama?.k ?? 470) / 25.5 * 2.3, t, u: s.smoke.u }).svg : "";
   // a forearm that comes up in front of the hair: its upper arm stays under the locks
   let fore = ""; if (s.foreOver) { const { elbow: A, wrist: Z } = s.foreOver, w = 0.21 * s.mama.k, an = Math.atan2(Z[1] - A[1], Z[0] - A[0]), id = KU.uid("f"), P = [[-0.25, 1], [-0.75, 0.75], [-1, 0], [-0.75, -0.75], [-0.25, -1]].map(([u, v]) => [A[0] + Math.cos(an) * u * w - Math.sin(an) * v * w, A[1] + Math.sin(an) * u * w + Math.cos(an) * v * w]).concat([[Z[0] + Math.sin(an) * w, Z[1] - Math.cos(an) * w], [Z[0] - Math.sin(an) * w, Z[1] + Math.cos(an) * w]]); fore = `<clipPath id="${id}"><path d="M${P.map((p) => p.map(r1).join(",")).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${b1.parts.farArm}</g>`; }
-  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + (s.girlTop ? "" : girl) + b2.handsUnder + mama + fore + (s.noNail ? "" : N.svg) + (s.girlTop ? girl : "") + (s.free && !s.handTop ? "" : b2.hands + (s.handTop ? b2.parts.nearHand : "")) + b1.hands + smoke + (s.over ? s.over(q) : "") + R.front + R.light;
+  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + ground + (s.girlTop ? (low ? lit(low, { ...L, sh: 26 }) : "") : girl) + b2.handsUnder + mama + fore + (s.noNail ? "" : bareNape(q, s.mama?.k ?? 470, s.mama?.skinGrey ?? 0) + N.svg) + (s.girlTop ? girl : "") + (s.free && !s.handTop ? "" : (s.farBehind ? "" : b2.hands) + (s.handTop ? b2.parts.nearHand : "")) + b1.hands + smoke + (s.over ? s.over(q) : "") + R.front + R.light;
   return { svg: shell(s, body), q, R };
 }
 // the cry sits in her throat: skin that jumps 9 times a second, two small cords beside it
@@ -91,8 +102,8 @@ function throat(q, k, amp, t) {
 // shot 3: the girl's face; Mama only the back of her head and a cheek at the right edge; the wall straight behind for the shadow
 const CAM3 = KP.push("LAMP", 1.9, [470, 560]);
 export function overShoulder(s, t) {
-  const R = KR.room("LAMP", t, { over: CAM3, ...s.room }), q = couple(s, t), { b1, H1, b2, H2, N } = q;
-  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + lit(H2.back + b2.back + b2.front + H2.front, { dir: 1, sh: 40, ink: 9 }) + b2.handsUnder + lit(H1.back + b1.back + b1.front + H1.front, { dir: 1, sh: 60, amt: 1.5, ink: 10, rim: 0 }) + N.svg + b2.hands + R.front + R.light;
+  const R = KR.room("LAMP", t, { over: CAM3, ...s.room }), q = couple({ seat: true, ...s }, t), { b1, H1, b2, H2, N } = q;
+  const body = R.back + wallShadow(R, s.shadow, t) + R.floor + R.mid + lit(H2.back + b2.back + b2.parts.low + b2.front + H2.front, { dir: 1, sh: 40, ink: 9 }) + b2.handsUnder + lit(H1.back + b1.back + b1.front + H1.front, { dir: 1, sh: 60, amt: 1.5, ink: 10, rim: 0 }) + bareNape(q, s.mama?.k ?? 470, s.mama?.skinGrey ?? 0) + N.svg + b2.hands + R.front + R.light;
   return { svg: shell(s, body), q, R };
 }
 // shot 18: at the shelf, right after the walk: Mama bent forward under it, her face to us, the girl on tiptoe close behind her; the open tin and the cloth with its three loops beside them
@@ -143,6 +154,7 @@ const rl = (f, t) => ({ roll: f(t).roll ?? 0 });
 const WALLSH = { cut: 1060, hang: 0.8, alpha: 0.88, x: 772, y: 1236, h: 1160, dir: -1, seed: 3 };   // Mama's shadow in 1, 12, 13: it stands up from behind her and bends over the child. cut: its foot ends behind the table top (no blue square between the table legs)
 
 const FSH = { pose: "stand", x: 1150, y: 1430, h: 1290, dir: -1, hang: 1, alpha: 0.86, noHand: true, seed: 3 };   // the same standing shadow in the FACE view
+const letGo = (t) => 1 - seg(t, 11.9, 12.62);   // Mama's hand comes down from the girl's wrist across the cut 5 -> 6
 const S = {
   1(t, x) {
     const lean = 3 * go(t, 0.05, 1.25, 0.05), slide = go(t, 0.3, 0.55, 0.04), roll = (tt) => ({ roll: -11 - 1.2 * seg(tt, 0.36, 0.95) + 0.8 * slow(tt, 0.21) }), groll = (tt) => ({ x: 0.06 * go(tt, 0.05, 1.25), roll: -12 + 2.4 * go(tt, 0.1, 1.35) });
@@ -159,7 +171,7 @@ const S = {
   3(t, x) {
     const up = go(t, 5.68, 5.95), g = (tt) => ({ x: 0.03 * seg(tt, 5.7, 6.2), roll: -9 + 5 * go(tt, 5.78, 6.25) }), talk = tk0(x, "L03", t);
     return { fr: "overShoulder", push: 1 + 0.04 * seg(t, 4.5, 6.9), at: [420, 860], mode: "pinch", hold: { out: 0.95, bent: 1 }, nailK: 0.62,
-      mama: { x: 1056, y: 1530, k: 700, lean: 0.6 * slow(t, 0.2), skinGrey: 0.12 }, mh: { yaw: 82, roll: -6, bodyYaw: 60, expr: "warm", look: [1, 0], dx: 0.05, blink: 0 }, arm: { l: [0.86, 0.84] },
+      mama: { x: 1056, y: 1530, k: 700, lean: 0.6 * slow(t, 0.2), skinGrey: 0.12 }, mh: { yaw: 82, roll: -6, bodyYaw: 60, expr: "warm", look: [1, 0], dx: 0.05, blink: 0 }, arm: { ang: -26, l: [0.5, 0.38] },
       girl: { x: 432, y: 1240, k: 540, lean: 1 + 1.5 * seg(t, 5.6, 6.3), sh: 0.15 * seg(t, 5.7, 6.2) },
       gh: { yaw: tk(t, [[4.5, 30], [5.76, 30], [6.15, 24]]), ...rl(g, t), expr: "puzzled", look: [lerp(0.85, 0.7, up), lerp(0.55, -0.5, up)], talk, blink: blinks(t, 9, [[5.5, 6.2]]), past: pastOf(g, 475) },
       shadow: { pose: "close", x: 960, y: 1420, h: 1560, dir: -1, alpha: 0.88, hang: 0.7, u: seg(t, 5.0, 6.6), reach: [lerp(196, 92, seg(t, 5.0, 6.6)), lerp(560, 742, seg(t, 5.0, 6.6))], kid: { x: 176, y: 975, k: 400, alpha: 0.62 }, seed: 3 } };
@@ -168,22 +180,23 @@ const S = {
     const bk = seg(t, 7.2, 8.25), m = (tt) => ({ roll: -5 + 3 * seg(tt, 7.6, 8.6) + 0.8 * slow(tt, 0.2) }), bl = t > 8.35 && t < 8.95 ? Math.sin(Math.PI * clamp((t - 8.35) / 0.6)) ** 0.7 : 0;
     return { fr: "faceMama", push: 1 + 0.06 * seg(t, 6.9, 9.4), at: [640, 860], mode: "pinch", hold: { out: 0.5, bent: 1, glint: 0.7 },
       shadow: FSH, mama: { x: 632, y: 1128, k: 590, lean: 0.8 * slow(t, 0.17), skinGrey: 0.12 }, mh: { yaw: 16, ...rl(m, t), expr: ex(t, [[6.9, "warm"], [8.0, "eager", 0.9]]), look: [tk(t, [[6.9, 0.1], [7.7, 0.1], [8.1, -0.1]]), 0.05], eyeBlack: { L: bk, R: 0 }, blink: bl, past: pastOf(m, 590) },
-      girl: { x: 176, y: 960, k: 340, lean: 2 + 0.6 * slow(t, 0.26, 1) }, gh: { yaw: 40, roll: -8 + 1.2 * slow(t, 0.19), pitch: 6, expr: ex(t, [[6.9, "uneasy"], [8.6, "held", 0.4]]), look: [0.85, 0.7], blink: blinks(t, 5) } };
+      arm: { ang: -30, l: [0.5, 0.38] }, girl: { x: 176, y: 960, k: 340, lean: 2 + 0.6 * slow(t, 0.26, 1) }, gh: { yaw: 40, roll: -8 + 1.2 * slow(t, 0.19), pitch: 6, expr: ex(t, [[6.9, "uneasy"], [8.6, "held", 0.4]]), look: [0.85, 0.7], blink: blinks(t, 5) } };
   },
   5(t, x) {
-    const pain = t >= 10.55 && t < 10.86, un = go(t, 9.5, 10.45, 0), sn = seg(t, 11.1, 11.35), shake = t > 10.85 && t < 11.1 ? Math.sin((t - 10.85) * 38) * 0.03 * (1 - (t - 10.85) / 0.25) : 0;
+    const rel = letGo(t), pain = t >= 10.55 && t < 10.86, un = go(t, 9.5, 10.45, 0), sn = seg(t, 11.1, 11.35), shake = t > 10.85 && t < 11.1 ? Math.sin((t - 10.85) * 38) * 0.03 * (1 - (t - 10.85) / 0.25) : 0;
     const back = seg(t, 10.58, 10.84) * (1 - seg(t, 10.95, 11.2)), m = (tt) => ({ x: 0, roll: tk(tt, [[9.4, -3], [10.5, -5], [10.66, 3], [11.0, -2], [11.45, -9]]) });
     const kM = 420;
     return { fr: "faceMama", push: 1 + 0.035 * seg(t, 9.4, 12.2), at: [560, 900], mode: "pinch", hold: { out: 0.5, bent: 1, glint: 0.6 }, smoke: { u: t < 10.55 ? 0 : 0.25 + (t - 10.55) / 1.5 },
-      shadow: FSH, mama: { pose: "reachBack", x: 706, y: 1130, k: kM, u: un * (1 - 0.3 * back + shake), snatch: sn, lean: tk(t, [[10.5, 0], [10.66, -3], [11.1, 0], [12.2, 0.5]]), skinGrey: 0.12 }, gripDx: -8, gripDy: -6,
+      shadow: FSH, mama: { pose: "reachBack", x: 706, y: 1130, k: kM, u: un * (1 - 0.3 * back + shake) * rel, snatch: sn * (1 - seg(t, 11.86, 12.04)), lean: tk(t, [[10.5, 0], [10.66, -3], [11.1, 0], [12.2, 0.5]]), skinGrey: 0.12 }, gripDx: -8, gripDy: -6,
       mh: { yaw: tk(t, [[9.4, 18], [11.1, 18], [11.5, 4]]), ...rl(m, t), expr: ex(t, [[9.4, "warm"], [10.55, "pain", 0.08], [10.84, "eager", 0.2]]), look: [tk(t, [[9.4, 0.2], [9.7, -0.2], [10.6, 0], [11.0, 0], [11.15, -0.95]]), 0.05], turn: 0.25, talk: tk0(x, "L05", t), blink: pain ? 0.1 : blinks(t, 2, [[10.4, 11.5]]), past: pastOf(m, kM) },
-      girl: { x: 196, y: 930, k: 340, lean: tk(t, [[9.4, 1], [10.55, 1], [10.72, -3], [11.15, -1.5], [11.35, 1.5]]) }, gh: { yaw: 38, roll: tk(t, [[9.4, -7], [10.6, -7], [10.8, -12], [11.5, -6]]), expr: ex(t, [[9.4, "uneasy"], [10.62, "fear", 0.13], [11.3, "held", 0.2]]), look: [0.8, 0.55], blink: blinks(t, 5, [[10.4, 11.7]]) } };
+      arm: { ang: -16, l: [0.5, 0.38] }, girl: { x: 196, y: 930, k: 340, lean: tk(t, [[9.4, 1], [10.55, 1], [10.72, -3], [11.15, -1.5], [11.35, 1.5]]) }, gh: { yaw: 38, roll: tk(t, [[9.4, -7], [10.6, -7], [10.8, -12], [11.5, -6]]), expr: ex(t, [[9.4, "uneasy"], [10.62, "fear", 0.13], [11.3, "held", 0.2]]), look: [0.8, 0.55], blink: blinks(t, 5, [[10.4, 11.7]]) } };
   },
   6(t, x) {
-    const yaw = tk(t, [[12.34, 32], [12.72, -34]]), cry = seg(t, 12.8, 13.2), g = (tt) => ({ roll: tk(tt, [[12.34, -6], [12.72, 5], [13.6, 7]]) });
+    const yaw = tk(t, [[12.34, 32], [12.72, -34], [14.26, -34], [14.86, 34]]), cry = seg(t, 12.8, 13.2), off = seg(t, 14.12, 14.62), g = (tt) => ({ roll: tk(tt, [[12.34, -6], [12.72, 5], [13.6, 7], [14.26, 7], [14.86, -4]]) });   // the cry sends her eyes, then her head back to Mama; the hand leaves the nail; 7 goes on in the same turn
     return { fr: "faceMama", push: 1 + 0.035 * seg(t, 12.2, 14.6), at: [420, 860], mode: "pinch", hold: { out: 0.5, bent: 1, glint: 0.6 },
-      shadow: FSH, mama: { x: 720, y: 1150, k: 480, lean: 0.6 * slow(t, 0.18), skinGrey: 0.12 }, mh: { yaw: 14, roll: -4 + 1.5 * seg(t, 13.8, 14.3), expr: { name: "listening", my: 0.004 * Math.sin(t * 9 * 6.283) * (t > 12.8 ? 1 : 0) }, look: [tk(t, [[13.88, 0.25], [14.12, -0.95]]), 0.02], turn: 0.25, tremble: cry, blink: blinks(t, 2, [[13.6, 14.6]]) }, throat: cry,
-      girl: { x: 262, y: 980, k: 390, lean: 1, sh: 0.25 * seg(t, 12.7, 13.2), breath: 1 - seg(t, 12.6, 13) }, gh: { yaw, bodyYaw: 35, ...rl(g, t), expr: ex(t, [[12.2, "held"], [12.55, "wonder", 0.3], [13.9, "uneasy", 0.4]]), look: [tk(t, [[12.22, 0.7], [12.32, -0.9]]), -0.12], talk: tk0(x, "L06", t), blink: Math.max(blinks(t, 7), Math.sin(Math.PI * clamp((t - 12.42) / 0.22))), past: pastOf(g, 343) } };
+      arm: (a) => ({ ang: lerp(-16, 70, off), l: [0.5, 0.4], ...(off > 0 ? { grip: [lerp(a.grip[0], 384, off), lerp(a.grip[1], 1372, off) - 30 * Math.sin(Math.PI * off)], to: "relax", u: off } : {}) }),
+      shadow: FSH, mama: { pose: "reachBack", u: 0.96 * letGo(t), x: 720, y: 1150, k: 480, lean: 0.6 * slow(t, 0.18), skinGrey: 0.12 }, mh: { yaw: 14, roll: -4 + 1.5 * seg(t, 13.8, 14.3), expr: { name: "listening", my: 0.004 * Math.sin(t * 9 * 6.283) * (t > 12.8 ? 1 : 0) }, look: [tk(t, [[13.88, 0.25], [14.12, -0.95]]), 0.02], turn: 0.25, tremble: cry, blink: blinks(t, 2, [[13.6, 14.6]]) }, throat: cry,
+      girl: { x: 262, y: 980, k: 390, lean: 1, sh: 0.25 * seg(t, 12.7, 13.2), breath: 1 - seg(t, 12.6, 13) }, gh: { yaw, bodyYaw: 35, ...rl(g, t), expr: ex(t, [[12.2, "held"], [12.55, "wonder", 0.3], [13.9, "uneasy", 0.4]]), look: [tk(t, [[12.22, 0.7], [12.32, -0.9], [14.16, -0.9], [14.3, 0.7]]), -0.12], talk: tk0(x, "L06", t), blink: Math.max(blinks(t, 7), Math.sin(Math.PI * clamp((t - 12.42) / 0.22))), past: pastOf(g, 343) } };
   },
   7(t) {
     if (t < 16.4) {

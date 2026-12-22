@@ -6,7 +6,7 @@
 //      -> { svg, under, over, at: { wrist, tip (longest finger), index, thumb, grip } }   under = fingers that go BEHIND what is held, over = palm + thumb; svg = both
 //      Blend: { to: "pinch", u: 0.4 } = the pose on its way to another one: every joint moves, nothing pops. Any pair works, neighbours look best.
 //   handAt(pose, { grip: [x, y], ... }) = the same, but the pose's GRIP point (pinch point, thumb pad, fist hole) lands exactly on [x, y]; o.by = "index" | "thumb" | "tip" picks another point
-//   poses (HANDS): rest (on a lap) relax (hangs, ang 90 = down) open spread openFear flatWall point touch pinch pull thumbPress fist holdComb gripWrist close (on a back) flick
+//   poses (HANDS): rest (on a lap) relax (hangs, ang 90 = down) open spread openFear flatWall point touch pinch pull thumbPress thumbSide (the thumb pushes, fingers curled) fist holdComb gripWrist close (on a back) flick
 //   Each pose has a natural forearm direction (HANDS[p].arm, deg); arm() + a hand up to 60 deg off it still reads as a bent wrist.
 //   arm({ from: [x, y] shoulder, to: [x, y] wrist, bend: 1 | -1 (which side the elbow goes; fixed per shot), k, size, sleeve: "keb" | "blo" | "gown" | null, skin, w: scale, l: [upper, fore] hh, owner, far })
 //      elbow: [x, y] = place the elbow yourself (an arm that swings up).
@@ -106,6 +106,9 @@ const add = (name, o) => { A[name] = { order: ["P", "R", "M", "I", "T"], under: 
   add("thumbPress", { arm: -40, palm: [[-0.06, -0.1], [0.05, -0.3], [0.15, -0.49], [0.29, -0.58], [0.42, -0.49], [0.43, -0.29], [0.36, -0.08], [0.2, 0.04], [0.05, 0.09]], grip: [0.77, -0.2], order: ["P", "R", "M", "I", "T"], under: ["I", "M", "R", "P"],
     T: [[0.2, -0.16], [0.42, -0.15], [0.6, -0.23], [0.79, -0.24]], I: [[0.37, -0.4], [0.58, -0.51], [0.74, -0.5], [0.91, -0.43]], M: [[0.34, -0.47], [0.56, -0.62], [0.74, -0.63], [0.93, -0.56]], R: [[0.28, -0.51], [0.49, -0.71], [0.67, -0.75], [0.86, -0.7]], P: [[0.21, -0.5], [0.37, -0.74], [0.52, -0.82], [0.69, -0.81]], w: { T: [0.1, 0.066] } });
 }
+// thumbSide: the thumb pushes something from the side (a nail's head): pad flat on it, the four fingers curled under it, seen from the side
+add("thumbSide", { arm: -45, palm: [[-0.09, -0.07], [0.0, -0.22], [0.05, -0.38], [0.17, -0.47], [0.33, -0.45], [0.43, -0.29], [0.4, -0.06], [0.27, 0.07], [0.09, 0.11]], grip: [0.79, -0.46], order: ["P", "R", "M", "I", "T"],
+  I: [[0.3, -0.36], [0.46, -0.37], [0.54, -0.31], [0.51, -0.23]], M: [[0.31, -0.25], [0.47, -0.25], [0.55, -0.18], [0.51, -0.11]], R: [[0.3, -0.14], [0.44, -0.14], [0.51, -0.07], [0.47, -0.01]], P: [[0.25, -0.05], [0.38, -0.04], [0.44, 0.02], [0.4, 0.07]], T: [[0.14, -0.33], [0.36, -0.46], [0.56, -0.5], [0.76, -0.47]], w: { T: [0.098, 0.06], I: [0.064, 0.056], M: [0.065, 0.057], R: [0.062, 0.054], P: [0.054, 0.046] } });
 { const q = px(258, 1135, 160);
   add("holdComb", { arm: 8, palm: q([246, 1113], [272, 1117], [300, 1106], [326, 1102], [340, 1116], [330, 1144], [306, 1164], [276, 1167], [248, 1156]), grip: q([322, 1132])[0], order: ["T", "P", "R", "M", "I"],
     T: q([284, 1116], [312, 1102], [334, 1096], [350, 1088]), I: q([318, 1111], [342, 1112], [354, 1124], [354, 1138]), M: q([312, 1124], [334, 1127], [345, 1139], [344, 1152]), R: q([307, 1137], [326, 1141], [335, 1153], [332, 1165]), P: q([300, 1150], [317, 1156], [323, 1167], [317, 1176]), w: { T: [0.07, 0.048], I: [0.064, 0.056], M: [0.064, 0.056], R: [0.062, 0.054], P: [0.056, 0.048] } });
@@ -126,7 +129,7 @@ function poseOf(name, to, u) {
   for (const f of FN) { r[f] = a[f].map((p, i) => L2(p, b[f][i], u)); r.w[f] = L2(a.w[f], b.w[f], u); }
   return r;
 }
-const CURLED = new Set(["fist", "holdComb", "gripWrist", "pinch", "pull", "touch", "flick", "point", "thumbPress"]);   // bent fingers: the wrist-to-tip length says nothing about the hand's size
+const CURLED = new Set(["fist", "holdComb", "gripWrist", "pinch", "pull", "touch", "flick", "point", "thumbPress", "thumbSide"]);   // bent fingers: the wrist-to-tip length says nothing about the hand's size
 export function hand(name, o = {}) {
   const P = poseOf(name, o.to, clamp(o.u ?? 0)), Z = SIZE[o.size ?? "woman"], k = o.k ?? 200, S = Z.len * k * (o.scale ?? 1), side = o.side ?? 1, ang = o.ang ?? 0, sk = o.skin ?? skinOf(o.size === "ghost" ? 1 : 0), nails = o.nails ?? (o.size === "ghost" ? 1 : 0), det = o.detail ?? clamp((S - 150) / 200);
   const X = o.x ?? 0, Y = o.y ?? 0, cs = Math.cos(ang * D), sn = Math.sin(ang * D);
