@@ -168,7 +168,7 @@ ST[26] = (t, x) => {
   const L = SH.lin("stand", { head: [lx, ly], k: lk, t, lean: tk(s, [[0, 0], [0.9, 3], [d, 2]]), sh: 0.3 * n, near: { pose: "stop", mix: n, wrist: [lx + 0.72 * lk, ly + 0.8 * lk], ang: -78, ring: true }, paper: { arm: 1, body: 0 } }, { yaw: 12, expr: "no", paper: 0.5, from: "right", tears: 0.8, shake: clamp((s - 0.6) / 1), look: [-0.2, 0.3], blink: 0 });
   const nod = step(s, 0.35), n2 = step(s, me - 0.1);
   const m = MEI.bride("stand", { x: wx + 48, y: wy, k: wk, t, yaw: -20, pitch: 13 * nod + 5 * n2, roll: 5 * nod + 5 * n2, look: [-1, 1], stops: [x.t0 + 0.52, x.t0 + me + 0.07], left: { pose: "offer", to: [648, 1088] } });
-  return { fr: "two", two: { t, ...V.push(x.u), room: { dip: 0.25 }, behind: [{ svg: L.svg, dir: 1 }], front: [{ svg: m.svg, dir: -1, sh: 20, feet: [[m.at.foot[0], m.at.foot[1], 2.4 * wk]] }, { svg: J.svg, dir: 1, feet: [[jx + 60, 1838, 330]] }] } };
+  return { fr: "two", two: { t, ...V.push(x.u), room: { dip: 0 }, behind: [{ svg: L.svg, dir: 1 }], front: [{ svg: m.svg, dir: -1, sh: 20, feet: [[m.at.foot[0], m.at.foot[1], 2.4 * wk]] }, { svg: J.svg, dir: 1, feet: [[jx + 60, 1838, 330]] }] } };
 };
 // 27: her face crumples like a letter in a fist, stays, smooths out softer; one painted tear
 ST[27] = (t, x) => {
