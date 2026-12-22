@@ -6,3 +6,4 @@
 - Shot 25: her arm bent more than in shot 1; the grave half hidden by the coat.
 - Shot 1: moon shows faint straight tint edges (check at full size).
 - DONE early (director): shot 23 lamp mood, church + moon in the open door, sister's pointing arm, shot 19 skin lighter, caption breaks at sentence ends.
+- DONE: 13C snow closes without a dark wedge.
