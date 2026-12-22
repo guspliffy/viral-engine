@@ -164,9 +164,9 @@ ev("snort", 30.85, -23, 0.6, { file: SNORT, raw: true, fo: 0.2, lab: "horse snor
 [33.0, 33.9, 34.5].forEach((t, i) => ev("hs-knee-creak", t, -24, 0.8, { k: i, f: "lowpass=f=2600", fo: 0.35, lab: "cloth creak" }));
 ev("ks-cloth-rip", C.ropeGrab, -17, 0.5, { k: 0, fo: 0.15, lab: "stitches rip", nodip: 1 });
 // THE BELL 35.45, 36.6, 37.8: real church bell layered, the loudest thing in the film; cut with the world at 39.6
-C.bell.forEach((t, i) => ev("bell", t, -3, 39.6 - t, { file: BELL, raw: true, fo: 0.12, bus: "x", dip: 0.5, f: i ? "lowpass=f=1100" : "anull", lab: "BELL (huge bronze)" }));
-bd("bag-drag", 35.7, 38.2, -38, { f: "lowpass=f=1800", fi: 0.1, fo: 0.4, dip: 0.6, lab: "dragging snow" });
-ev("canvas-rip", 36.5, -17, 0.8, { k: 0, fo: 0.3, lab: "sleeve rips off" });
+C.bell.forEach((t, i) => ev("bell", t, -3, 39.6 - t, { file: BELL, raw: true, fo: 0.12, bus: "x", dip: 0.35, f: i ? "lowpass=f=700,lowpass=f=700" : "volume='if(gt(t,0.45),0.25,1)':eval=frame", lab: "BELL (huge bronze)" }));
+bd("bag-drag", 35.7, 38.2, -38, { f: "lowpass=f=1200", fi: 0.1, fo: 0.4, dip: 0.35, lab: "dragging snow" });
+ev("canvas-rip", 36.5, -23, 0.8, { k: 0, fo: 0.3, f: "lowpass=f=2500", lab: "sleeve rips off" });
 // 38.7-39.6 earth and clods, then sudden silence
 ev("golem-crumble", 38.7, -22, 0.9, { f: "lowpass=f=1800", fo: 0.4, lab: "earth closes" });
 [38.95, 39.2, 39.4].forEach((t, i) => ev("bone-clack-earth", t, -26, 0.25, { k: i * 2, f: "lowpass=f=1500", fo: 0.1, lab: "clods" }));
@@ -250,9 +250,9 @@ bd("hs-low-strings", 75.0, 78.9, -34, { k: 0, skip: 6, ramp: 0.04, pw: 1.4, fi: 
 bd("dr-strings", 76.5, 78.9, -38, { k: 1, skip: 10, ramp: 0.04, pw: 1.4, fi: 0.2, fo: 0.15, dip: 0.55, lab: "string climbing from very low" });
 bd("dr-strings", C.runOff, C.finger[0] + 0.9, -32, { k: 0, skip: 16, f: "highpass=f=180", fi: 0.3, fo: 0.35, lab: "strings with hope" });
 // 86.25: the theme full, slow and sweet, until the bell cuts it at 88.9
-THEME(86.25, C.bellEnd[0], -24, 0.8, { f: "aecho=0.7:0.4:70:0.18", fi: 0.15, fo: 0.03, dip: 0.6 });
-bd("cl-cello", 86.25, C.bellEnd[0], -33, { k: 0, skip: 3, fi: 0.4, fo: 0.03, dip: 0.6, lab: "full theme: cello under" });
-bd("dr-strings", 86.25, C.bellEnd[0], -36, { k: 1, skip: 14, fi: 0.5, fo: 0.03, dip: 0.6, lab: "full theme: strings under" });
+THEME(86.25, C.bellEnd[0], -24, 0.8, { f: "aecho=0.7:0.4:70:0.18", fi: 0.15, fo: 0.03, dip: 0.3 });
+bd("cl-cello", 86.25, C.bellEnd[0], -33, { k: 0, skip: 3, fi: 0.4, fo: 0.03, dip: 0.3, lab: "full theme: cello under" });
+bd("dr-strings", 86.25, C.bellEnd[0], -36, { k: 1, skip: 14, fi: 0.5, fo: 0.03, dip: 0.3, lab: "full theme: strings under" });
 // ================= RENDER =================
 const byFile = new Map(); EV.forEach((e, i) => { if (!byFile.has(e.file)) byFile.set(e.file, []); byFile.get(e.file).push(i); });
 const ins = [], fl = [], lab = {};
@@ -273,7 +273,7 @@ const graph = fl.join(";") + ";" +
   `[rc]volume='(1-${MUF})*${GATE}':eval=frame[rc2];[rd]lowpass=f=500,volume='${MUF}*${GATE}':eval=frame[rd2];[rc2][rd2]amix=inputs=2:normalize=0[r0];` +
   `[r0][sc]${DUCK}[r];` +
   `${busOf("x")}amix=inputs=${nb("x")}:normalize=0,apad=whole_dur=${DUR.toFixed(2)}[x];` +
-  `[r][x]amix=inputs=2:normalize=0,highpass=f=50,asplit=2[ronly][rx];[v][rx]amix=inputs=2:normalize=0,atrim=0:${BLACK},afade=t=out:st=${(BLACK - 0.005).toFixed(3)}:d=0.005,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out];` +
+  `[r][x]amix=inputs=2:normalize=0,highpass=f=50,highpass=f=50,asplit=2[ronly][rx];[v][rx]amix=inputs=2:normalize=0,atrim=0:${BLACK},afade=t=out:st=${(BLACK - 0.005).toFixed(3)}:d=0.005,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out];` +
   `[ronly]atrim=0:${BLACK},apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[rest]`;
 const pre = `${OUT}/premaster.wav`;
 ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", `${OUT}/premaster-novoice.wav`);
@@ -317,6 +317,7 @@ console.log(`after cut ${BLACK}-${DUR}: peak ${pkOf(x, BLACK + 0.01, DUR).toFixe
 { // sub-45 Hz rumble
   const lo = pcm(mixPath, ["-af", "lowpass=f=45"], 8000); console.log(`under 45 Hz: ${rmsOf(lo, 0, BLACK) > -60 ? "level " + rmsOf(lo, 0, BLACK).toFixed(1) + " dBFS (check)" : "cut (" + rmsOf(lo, 0, BLACK).toFixed(1) + " dBFS)"}`);
 }
+console.log("RMS per second:", Array.from({ length: 90 }, (_, i) => rmsOf(x, i, i + 1).toFixed(0)).join(" "));
 const eb = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", mixPath, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const sum = eb.slice(eb.lastIndexOf("Summary:"));
 console.log("loudness:", (sum.match(/I:\s+(-?[\d.]+) LUFS/) || [])[1], "LUFS; true peak:", (sum.match(/Peak:\s+(-?[\d.]+) dBFS/) || [])[1], "dBTP (limit -1.5)");

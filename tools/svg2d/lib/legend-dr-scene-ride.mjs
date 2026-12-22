@@ -74,7 +74,7 @@ function last(t, x) {
   const g0 = a.g, cry = clamp(Math.max(K(t, [[86.3, 0.55], [86.42, 1], [87.0, 1], [87.3, 0.35], [88.85, 0.3], [89.0, 1], [89.6, 0.7]]), 0)), reach = 0.02 * kk * Math.sin(t * 5.2);
   const tip0 = [a.handG.x + 0.11 * kk + reach, a.handG.y - 0.05 * kk + 0.03 * kk * Math.sin(t * 3.1)], tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), tip = [lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230, 0.45), lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230, 0.45)];   // the hand stays behind: her arm is pulled straight
   // her arm: stretched to the church, fingers open and close once; the strokes tear it back with her
-  const H = hug("coat", { body: deaconBody, t, drag, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 6 + 3 * K(t, [[87.2, 0], [87.7, 1]]) + 3 * tense,
+  const H = hug("coat", { body: deaconBody, t, drag, len: 0.82, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 6 + 3 * K(t, [[87.2, 0], [87.7, 1]]) + 3 * tense,
     armL: { tip, pose: "reach", to: "open", u: 0.5 + 0.5 * Math.sin(t * 4.4), ang: -34 } });
   const lag = drag > 0 ? (s) => ({ x: a.g.x - 260 * settle(s, hit[0], 0.33) * 0.35, y: a.g.y, roll: -11 * settle(s, hit[0], 0.33), yaw: 88 }) : undefined;
   const g = her({ at: { headAt: H.headG } }, { yaw: 88, t, wind: -0.9, look: [1, 0.1 + 0.1 * Math.sin(t * 2)], past: lag, talk: cry * 0.5, expr: exprKeys(t, [[0, "cry"], [87.25, { name: "fear", tear: 1, wet: 1 }, 0.3], [hit[0], "cry", 0.12]]), blink: blinkAt(t, 21) * (t > 87.3 ? 1 : 0) });
@@ -150,7 +150,7 @@ function pair(t, x) {
 }
 
 // ---------------------------------------------------------------- 5: UNDER   the horse itself gallops over the ice; below, his lantern
-export const UNDERH = { k: 176, rate: 0.62, x0: -430, t0: 11.6 };
+export const UNDERH = { k: 176, rate: 0.52, x0: -20, t0: 11.6 };
 const underT = (t) => 20 + (t - UNDERH.t0) * UNDERH.rate, underX = (t) => UNDERH.x0 + FX.SPEED * UNDERH.k * (underT(t) - 20);
 function under(t, x) {
   const a = V.UNDER.at, S = RIDE.ride("UNDER", t - x.t0, { hoof: [], fish: DP.ease((t - 12.4) / 1.6) }), T = underT(t), k = UNDERH.k, X = underX(t); let p = "", rings = "";

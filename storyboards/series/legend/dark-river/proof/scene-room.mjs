@@ -18,6 +18,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (cmd === "sheet") await grid(SHEET, 163, 7, "scene-room.jpg");
   if (cmd === "at") { const ts = a.split(",").map(Number); await grid(ts, +(c ?? 390), Math.min(ts.length, 3), "at.jpg"); }
   if (cmd === "strip") await grid(Array.from({ length: 10 }, (_, i) => +a + i / 12), 236, 5, `scene-room-strip-${c}.jpg`);
+  if (cmd === "fine") await grid(Array.from({ length: 15 }, (_, i) => +a + i / 30), 236, 5, `fine-${c}.jpg`);
   if (cmd === "key") await grid([51.95], 540, 1, "scene-room-key.jpg", `<img src="data:image/jpeg;base64,${fs.readFileSync("storyboards/series/legend/dark-river/design/ref/key-I6.jpg").toString("base64")}" style="position:absolute;left:543px;top:0;width:540px">`);
   await b.close();
 }
