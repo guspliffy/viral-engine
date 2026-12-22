@@ -1,0 +1,759 @@
+{
+ "_note": "The Sandman v2 (22 Dec 2026): real effects (sand, clock, beaks, marbles, sack, breath) + the horror cues; the lullaby itself is played from notes: storyboards/series/legend/sandman-v2/sound/lullaby.py. Used by sandman-mix.mjs.",
+ "sfx": [
+  {
+   "id": "s2-sand",
+   "kind": "oneshot",
+   "len": [
+    4,
+    9.5
+   ],
+   "duration": 11,
+   "tags": [
+    "sand",
+    "hiss",
+    "bed"
+   ],
+   "prompts": [
+    "a steady thin stream of fine dry sand running down onto linen cloth like in an hourglass, continuous soft hiss, close microphone, quiet room, realistic, no music, no voice",
+    "fine dry sand trickling without a break onto a feather quilt, continuous delicate granular hiss, very close, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3101,
+    3102
+   ],
+   "gain": 0.5,
+   "label": "fine dry sand pouring in a steady thin stream"
+  },
+  {
+   "id": "s2-sand-burst",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    1.6
+   ],
+   "duration": 9,
+   "tags": [
+    "sand",
+    "burst"
+   ],
+   "prompts": [
+    "a handful of fine dry sand thrown against cloth, one short hissing burst, then silence, close microphone, quiet room, realistic, no music, no voice",
+    "a short breath of sand blown over a bed sheet, one dry granular puff, silence after, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3111,
+    3112
+   ],
+   "gain": 0.5,
+   "label": "a handful of dry sand thrown on cloth"
+  },
+  {
+   "id": "s2-strike",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "clock",
+    "strike"
+   ],
+   "prompts": [
+    "one single deep low strike of a big old grandfather clock, heavy hammer on a coiled gong, long ringing decay in a wooden case, close microphone, quiet room, realistic, no music, no voice",
+    "a large antique longcase clock strikes one, dark low resonant gong with a hard hammer attack, long natural decay, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3121,
+    3122
+   ],
+   "gain": 0.5,
+   "label": "a big old grandfather clock striking once, low"
+  },
+  {
+   "id": "s2-wheel",
+   "kind": "oneshot",
+   "len": [
+    0.7,
+    2.2
+   ],
+   "duration": 9,
+   "tags": [
+    "clock",
+    "gears",
+    "ratchet"
+   ],
+   "prompts": [
+    "the hands of an old wooden wall clock turned quickly by hand through many hours, gear wheels clicking and ratcheting fast, wooden case, close microphone, quiet room, realistic, no music, no voice",
+    "old clockwork wheels dragged round fast by a finger, dry rapid metal ratchet clicks, brass gears, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3131,
+    3132
+   ],
+   "gain": 0.5,
+   "label": "clock gears being wound quickly by hand"
+  },
+  {
+   "id": "s2-spring",
+   "kind": "oneshot",
+   "len": [
+    0.25,
+    1.4
+   ],
+   "duration": 9,
+   "tags": [
+    "clock",
+    "spring"
+   ],
+   "prompts": [
+    "the hammer spring of an old wall clock creaks under tension, small tight metallic creak, close microphone, quiet room, realistic, no music, no voice",
+    "a coiled steel clock spring slowly bent and let go, thin metal creak and a small click, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3141,
+    3142
+   ],
+   "gain": 0.5,
+   "label": "an old clock spring creaking under tension"
+  },
+  {
+   "id": "s2-lid",
+   "kind": "split",
+   "len": [
+    0.12,
+    0.7
+   ],
+   "duration": 9,
+   "tags": [
+    "lantern",
+    "lid"
+   ],
+   "prompts": [
+    "a small old tin lantern door snapped shut, one short metal clack with a tiny squeak, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "small metal lid of an oil lantern closed once, thin tin clack, silence after, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3151,
+    3152
+   ],
+   "gain": 0.5,
+   "label": "a small tin lantern lid snapping shut"
+  },
+  {
+   "id": "s2-beak",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.35
+   ],
+   "duration": 9,
+   "tags": [
+    "beak",
+    "click",
+    "owl"
+   ],
+   "prompts": [
+    "an owl clapping its beak, single hard dry bill snaps, one at a time with silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a big hooked bird beak snapping shut, sharp hollow dry bony clicks, separated by silence, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3161,
+    3162
+   ],
+   "gain": 0.5,
+   "label": "an owl clicking its beak"
+  },
+  {
+   "id": "s2-larks",
+   "kind": "oneshot",
+   "len": [
+    3,
+    9.5
+   ],
+   "duration": 11,
+   "tags": [
+    "birds",
+    "lark"
+   ],
+   "prompts": [
+    "two skylarks singing high and bright, fast clear trills without pause, early morning, no wind, close microphone, quiet room, realistic, no music, no voice",
+    "a skylark sings continuously, bright liquid trilling birdsong, clear and close, countryside dawn, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3171,
+    3172
+   ],
+   "gain": 0.5,
+   "label": "skylarks singing"
+  },
+  {
+   "id": "s2-marble",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.6
+   ],
+   "duration": 9,
+   "tags": [
+    "marble",
+    "glass",
+    "clink"
+   ],
+   "prompts": [
+    "two glass marbles knocking together once, a small clear glassy clink, silence between the hits, close microphone, quiet room, realistic, no music, no voice",
+    "a single glass marble dropped onto other glass marbles in a cloth bag, one clear click, silence between, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3181,
+    3182
+   ],
+   "gain": 0.5,
+   "label": "two glass marbles clinking together"
+  },
+  {
+   "id": "s2-marbles",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 9,
+   "tags": [
+    "marble",
+    "glass",
+    "roll"
+   ],
+   "prompts": [
+    "a cloth sack full of glass marbles moved slowly, many marbles rolling and clinking softly against each other, close microphone, quiet room, realistic, no music, no voice",
+    "a hand stirring in a bag of glass marbles, soft dense glassy clicking and rolling, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3191,
+    3192
+   ],
+   "gain": 0.5,
+   "label": "many glass marbles rolling in a cloth bag"
+  },
+  {
+   "id": "s2-ring",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4
+   ],
+   "duration": 9,
+   "tags": [
+    "glass",
+    "ring"
+   ],
+   "prompts": [
+    "a very thin crystal glass touched lightly, a pure high glassy ring that slowly dies away, close microphone, quiet room, realistic, no music, no voice",
+    "a wet finger circles the rim of a small wine glass, a thin high pure singing tone, quiet, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3201,
+    3202
+   ],
+   "gain": 0.5,
+   "label": "a thin wine glass ringing"
+  },
+  {
+   "id": "s2-string",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.0
+   ],
+   "duration": 9,
+   "tags": [
+    "sack",
+    "string",
+    "cord"
+   ],
+   "prompts": [
+    "a drawstring pulled tight through the hem of a coarse linen sack, one quick rasping zip of cord on cloth, close microphone, quiet room, realistic, no music, no voice",
+    "a rough hemp cord yanked tight around a cloth bag, short dry fibre rasp and creak, silence between, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3211,
+    3212
+   ],
+   "gain": 0.5,
+   "label": "a cord pulled tight through coarse cloth"
+  },
+  {
+   "id": "s2-sack",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.4
+   ],
+   "duration": 9,
+   "tags": [
+    "sack",
+    "cloth"
+   ],
+   "prompts": [
+    "a heavy coarse linen sack grabbed and shaken once, thick cloth rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "hands moving slowly over a rough burlap sack, dry coarse fabric rubbing, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3221,
+    3222
+   ],
+   "gain": 0.5,
+   "label": "a coarse linen sack being handled"
+  },
+  {
+   "id": "s2-tear",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 9,
+   "tags": [
+    "cloth",
+    "tear"
+   ],
+   "prompts": [
+    "thick old linen cloth ripped apart with one violent pull, short harsh tearing sound, close microphone, quiet room, realistic, no music, no voice",
+    "a burlap sack tears open, one strong rip of coarse fabric, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3231,
+    3232
+   ],
+   "gain": 0.5,
+   "label": "thick linen cloth ripping"
+  },
+  {
+   "id": "s2-sheet",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.4
+   ],
+   "duration": 9,
+   "tags": [
+    "bed",
+    "sheet",
+    "cloth"
+   ],
+   "prompts": [
+    "a small hand sliding slowly over a linen bed sheet, soft fabric rub, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a thick feather quilt moved a little by a sleeping child, soft cotton rustle, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3241,
+    3242
+   ],
+   "gain": 0.5,
+   "label": "a hand sliding over a bed sheet"
+  },
+  {
+   "id": "s2-sleep",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    4
+   ],
+   "duration": 9,
+   "tags": [
+    "breath",
+    "sleep"
+   ],
+   "prompts": [
+    "a sleeping little girl breathing slowly and calmly through her nose, soft inhale and exhale, close microphone, quiet room, realistic, no music, no voice",
+    "slow quiet sleep breathing of a child, one breath at a time, soft air, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3251,
+    3252
+   ],
+   "gain": 0.5,
+   "label": "a child breathing slowly in sleep"
+  },
+  {
+   "id": "s2-scared",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.4
+   ],
+   "duration": 9,
+   "tags": [
+    "breath",
+    "fear"
+   ],
+   "prompts": [
+    "a frightened girl breathing as quietly as she can, one trembling inhale, then she holds her breath, close microphone, quiet room, realistic, no music, no voice",
+    "a small shaky breath in through the nose of a scared child who must not be heard, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3261,
+    3262
+   ],
+   "gain": 0.5,
+   "label": "a girl holding back a frightened breath"
+  },
+  {
+   "id": "s2-happy",
+   "kind": "split",
+   "len": [
+    0.2,
+    0.8
+   ],
+   "duration": 9,
+   "tags": [
+    "gasp",
+    "joy",
+    "child"
+   ],
+   "prompts": [
+    "a little boy gasps with delight, one short happy surprised inhale, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a small child draws in a quick joyful breath in surprise, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3271,
+    3272
+   ],
+   "gain": 0.5,
+   "label": "a little boy gasping with joy"
+  },
+  {
+   "id": "s2-neck",
+   "kind": "split",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 9,
+   "tags": [
+    "bones",
+    "crack",
+    "neck"
+   ],
+   "prompts": [
+    "old dry joints and neck bones cracking slowly one after another, brittle clicks, eerie, close microphone, quiet room, realistic, no music, no voice",
+    "a long dry neck turning, stiff vertebrae creak and crack slowly, horrible, very close, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3281,
+    3282
+   ],
+   "gain": 0.5,
+   "label": "dry joints cracking slowly"
+  },
+  {
+   "id": "s2-floor",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.4
+   ],
+   "duration": 9,
+   "tags": [
+    "floor",
+    "creak",
+    "step"
+   ],
+   "prompts": [
+    "an old wooden floorboard creaks under one very slow careful tiptoe step in a silent house, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a long quiet creak of a dry pine floorboard under a heavy person sneaking, one step at a time, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3291,
+    3292
+   ],
+   "gain": 0.5,
+   "label": "an old floorboard creaking under a careful step"
+  },
+  {
+   "id": "s2-birds",
+   "kind": "oneshot",
+   "len": [
+    4,
+    9.5
+   ],
+   "duration": 11,
+   "tags": [
+    "birds",
+    "morning",
+    "bed"
+   ],
+   "prompts": [
+    "blackbird, robin and finches singing in a garden in front of an old farmhouse in the early morning, natural, unhurried, close microphone, quiet room, realistic, no music, no voice",
+    "quiet real dawn chorus heard through an open window, blackbird phrases with pauses, sparrows, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3301,
+    3302
+   ],
+   "gain": 0.5,
+   "label": "garden birds singing in the early morning"
+  },
+  {
+   "id": "s2-cart",
+   "kind": "oneshot",
+   "len": [
+    3,
+    9.5
+   ],
+   "duration": 11,
+   "tags": [
+    "cart",
+    "horse",
+    "village"
+   ],
+   "prompts": [
+    "a horse drawn wooden cart rolling slowly over cobblestones far away in the village, heard through a window, close microphone, quiet room, realistic, no music, no voice",
+    "distant slow hooves and wooden wheels on a stone lane, early morning, soft, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3311,
+    3312
+   ],
+   "gain": 0.5,
+   "label": "a horse cart on cobblestones far away"
+  },
+  {
+   "id": "s2-skirt",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 9,
+   "tags": [
+    "skirt",
+    "cloth",
+    "mother"
+   ],
+   "prompts": [
+    "a woman in a long cotton skirt sits down softly on the edge of a bed, gentle fabric rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "the rustle of a long linen skirt and apron, one soft movement, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3321,
+    3322
+   ],
+   "gain": 0.5,
+   "label": "a long cotton skirt rustling as a woman sits down"
+  },
+  {
+   "id": "s2-roll",
+   "kind": "split",
+   "len": [
+    0.4,
+    1.8
+   ],
+   "duration": 9,
+   "tags": [
+    "marble",
+    "roll"
+   ],
+   "prompts": [
+    "one single glass marble rolling slowly over a wooden surface and stopping, small smooth glassy rumble, close microphone, quiet room, realistic, no music, no voice",
+    "a glass marble rolls a short way inside a cloth fold and clicks against another marble, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seeds": [
+    3331,
+    3332
+   ],
+   "gain": 0.5,
+   "label": "one glass marble rolling on wood"
+  }
+ ],
+ "music": [
+  {
+   "id": "s2-m-open",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Terrifying low strings with a scraped violin cluster, starts at full force at once, double basses and cellos bowed hard, violins scraped behind the bridge, something hangs over the bed Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Terrifying low strings with a scraped violin cluster, immediate sforzando orchestra hit, then grinding low cellos and a shivering dissonant violin cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3501,
+    3502
+   ],
+   "gain": 0.5,
+   "label": "Terrifying low strings with a scraped violin cluster"
+  },
+  {
+   "id": "s2-m-creep",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Slow low cellos sliding between notes, pianissimo double basses under it, long uneasy glissandi, a spider like creature bends over sleeping children, F minor Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Slow low cellos sliding between notes, one solo cello slides down slowly by a half step, again and again, over quiet bowed double basses, dread, very sparse Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3511,
+    3512
+   ],
+   "gain": 0.5,
+   "label": "Slow low cellos sliding between notes"
+  },
+  {
+   "id": "s2-m-rise",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Orchestral horror crescendo, string cluster rising, violins and violas glissando upwards in tremolo from nothing to unbearable, basses growl underneath Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Orchestral horror crescendo, string cluster rising, tremolo strings sul ponticello climb and climb in half steps, louder and louder, low brass swells in at the end Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3521,
+    3522
+   ],
+   "gain": 0.5,
+   "label": "Orchestral horror crescendo, string cluster rising"
+  },
+  {
+   "id": "s2-m-scrape",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Low scraped double bass strings, single slow grinding bow strokes with overpressure, dark wooden creaking tone, long gaps of silence between the strokes Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Low scraped double bass strings, a double bass bowed very slowly with heavy pressure, rattling dark groans, sparse, someone is searching in the dark Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3531,
+    3532
+   ],
+   "gain": 0.5,
+   "label": "Low scraped double bass strings"
+  },
+  {
+   "id": "s2-m-glass",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Bowed crotales and glass harmonica, a high shimmering glassy chord, cold and beautiful, a single scraped low cello string far underneath, wonder and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Bowed crotales and glass harmonica, glass harmonica plays slow high fragile tones, bowed vibraphone, one dark cello note below, magical and frightening Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3541,
+    3542
+   ],
+   "gain": 0.5,
+   "label": "Bowed crotales and glass harmonica"
+  },
+  {
+   "id": "s2-m-chord",
+   "bpm": 60,
+   "bars": 1.5,
+   "free": true,
+   "mood": "warm",
+   "prompts": [
+    "One bright warm major chord of the full orchestra, strings, harp and flute bloom at once in F major, sudden sunlight, joy, then it slowly dies away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "One bright warm major chord of the full orchestra, a sudden radiant F major chord on strings and celesta with a harp glissando, relief, rings out Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3551,
+    3552
+   ],
+   "gain": 0.5,
+   "label": "One bright warm major chord of the full orchestra"
+  },
+  {
+   "id": "s2-m-tug",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Violent orchestral horror attack, pounding timpani and bass drum, snarling low trombones, col legno strings struck hard, fast, brutal, a fight Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Violent orchestral horror attack, furious low brass stabs, hammering drums, strings struck with the wood of the bow, chaos, 150 BPM Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3561,
+    3562
+   ],
+   "gain": 0.5,
+   "label": "Violent orchestral horror attack"
+  },
+  {
+   "id": "s2-m-held",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "tension",
+   "prompts": [
+    "One single high violin note held very softly, a trembling thin violin harmonic, exposed, almost unbearable, nothing else, silence around it Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "One single high violin note held very softly, solo violin holds one very high quiet note without vibrato, icy, fragile, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3571,
+    3572
+   ],
+   "gain": 0.5,
+   "label": "One single high violin note held very softly"
+  },
+  {
+   "id": "s2-m-sink",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A solo cello sinks slowly down to its lowest string, one long descending glissando with double bass, sad and dark, something is carried away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "A solo cello sinks slowly down to its lowest string, low cello and double bass slide down slowly together and stop on the deepest note, grief and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3581,
+    3582
+   ],
+   "gain": 0.5,
+   "label": "A solo cello sinks slowly down to its lowest string"
+  },
+  {
+   "id": "s2-m-beak",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "horror",
+   "prompts": [
+    "Dissonant string cluster swelling with low growling double basses, starts with one wrong low cello note, cluster grows and grows, horrible, until it is cut off Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Dissonant string cluster swelling with low growling double basses, a sick low cello semitone, then violins, violas and brass pile up into a huge screaming cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3591,
+    3592
+   ],
+   "gain": 0.5,
+   "label": "Dissonant string cluster swelling with low growling double basses"
+  },
+  {
+   "id": "s2-m-lash",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "tension",
+   "prompts": [
+    "High violins whisper tremolo close to the bridge, icy and very quiet, insects like flutter, a cello slides underneath, fingertips on closed eyelids, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "High violins whisper tremolo close to the bridge, nervous pianissimo sul ponticello tremolo of violas and violins, thin cold dissonance, a low bass string plucked once Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seeds": [
+    3601,
+    3602
+   ],
+   "gain": 0.5,
+   "label": "High violins whisper tremolo close to the bridge"
+  }
+ ]
+}
