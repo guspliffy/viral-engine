@@ -35,10 +35,10 @@ intended S23 WRIST_BEND him.L  resting on the wheel, out of the framing of this 
 intended S24 WRIST_BEND sayona.R  the pointing hand is bent up at the wrist, elegant, looked at
 intended S26 HAND_IN_FACE girl.R  first frame: she is still below the bench edge with the doll at her chest
 # after the one fix pass (looked at in 8 and 12 fps strips)
-intended 8 ARM_POP sayona.glass.R she lifts the finger fast into the glass, the quick move is the gesture
-intended 8 HAND_POP sayona.glass.R same fast lift
-intended 8 HAND_EDGE sayona.glass.R the hand comes up from under the window edge
-intended 17 HAND_IN_FACE him.R his hand on the wheel is drawn behind the girl's head, she rises in front of it
-intended 30 HAND_IN_FACE wife.L her hand comes up from behind the girl, drawn behind her
-intended 30 HAND_POP wife.L the hand with the ring comes up
-intended 30 WRIST_BEND wife.L open palm held out flat with the ring on it
+intended S08 ARM_POP sayona.glass.R she lifts the finger fast into the glass, the quick move is the gesture
+intended S08 HAND_POP sayona.glass.R same fast lift
+intended S08 HAND_EDGE sayona.glass.R the hand comes up from under the window edge
+intended S17 HAND_IN_FACE him.R his hand on the wheel is drawn behind the girl's head, she rises in front of it
+intended S30 HAND_IN_FACE wife.L her hand comes up from behind the girl, drawn behind her
+intended S30 HAND_POP wife.L the hand with the ring comes up
+intended S30 WRIST_BEND wife.L open palm held out flat with the ring on it
