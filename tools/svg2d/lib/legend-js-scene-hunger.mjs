@@ -1,7 +1,7 @@
 // Jiangshi: THE HUNGER, shots 23-37, and the shared camera MOUTH (14, 36, 37). SC (Opus 5.6), 22 Dec 2026.
 // ============================== USAGE ==============================
 //   import * as SC from "./legend-js-scene-hunger.mjs";      the board does JS.resetIds() + JS.mood() first
-//   SC.draw(shot, t, x) -> svg body (set, people, breath, light).   HAS = the shots that stand.   x = the board's kit (kitAt).   SC.cloudsOf(shot, t, x) -> owners with a visible cloud ("girl" | "mom" | "dad").
+//   SC.draw(shot, t, x) -> svg body (set, people, breath, light).   HAS = the shots that stand.   x = the board's kit (kitAt).   SC.GAP = px of clear air her crown / his lowest point after a draw of 31.   SC.cloudsOf(shot, t, x) -> owners with a visible cloud ("girl" | "mom" | "dad").
 //   SC.mouth(st)        THE CAMERA MOUTH: she kneels left, the adult right, her hand over the adult's mouth. st = {
 //       t, adult: "mom" | "dad" (14), u 0..1 (her hand on the way to that mouth, 1 = on it), z (push, default 1; for 14: 1.25), at ([540, 1120], the push's middle), dx, dy,
 //       girlHead: { expr, talk, look, blink, tears, shake, yaw, pitch, roll ... }, girlSt (js-bodies st: sh, breath, twist ...), rim (on the hair)
@@ -22,6 +22,7 @@ import * as BR from "./folklore/cast/js-breath.mjs";
 import * as HD from "./folklore/cast/js-heads.mjs";
 import * as BD from "./folklore/cast/js-bodies.mjs";
 import { dad, jerk } from "./folklore/cast/js-dad.mjs";
+import * as SA from "./legend-js-scene-paper.mjs";   // POST, the camera of frame 0
 const { M, E, clamp, lerp } = JS, r1 = (v) => Math.round(v * 10) / 10, blinkAt = HD.blinkAt;
 
 // ---------- time
@@ -159,7 +160,7 @@ S[28] = (t, x) => {
   const G = who("girl", "bust", { head: [v.head[0] + tx - 95 + kick * 160 - 60 * seg(s, 1.35, 1.7), v.head[1] + 20 + ty + kick * 120], k: v.k, t, sh: s < 0.1 ? 1 : lerp(0.9, 0.25, seg(s, 1.5, 1.8)) , lean: kick * 24, breath: 1 - blow, light: -1 },
     { expr: ex(s, [[0, "terror"], [0.06, "brave", 0.08], [2.25, "idea", 0.2]]), hold: 1 - seg(s, 0.05, 0.12) + seg(s, 1.36, 1.46) * (1 - seg(s, 1.5, 1.56)), talk: Math.max(tk1, blow * 0.75), blink: 0, yaw: 24, dpitch: -10 * kick, look: [0.8, -0.2], tears: 0.55, strain: 1 });
   const mw = [0, 1, 2].map((n) => [w(n), w(n) + 0.3]), m = G.h.mouth;
-  return shell({ z: 1.0 + 0.05 * ease(x.u), at: [540, 1000] }, R.back + lit(G.svg, { dir: -1 }) + R.front + breath("girl", { t: s, x: m[0], y: m[1], dir: -12, size: 520, phase: 90, words: mw, seed: 3 }) + one1("girl", { x: m[0] - 30 * seg(s, 1.6, 2.4), y: m[1] + 120, dir: 4, u: (s - 1.56) / 2.1, size: 620, seed: 11 }) + one1("girl", { x: m[0], y: m[1], dir: -38, u: (s - 1.52) / 1.95, size: 860, seed: 6 }) + R.light);
+  return shell({ z: 1.0 + 0.05 * ease(x.u), at: [540, 1000] }, R.back + lit(G.svg, { dir: -1 }) + R.front + breath("girl", { t: s, x: m[0], y: m[1], dir: -12, size: 520, phase: 90, words: mw, seed: 3 }) + one1("girl", { x: m[0] - 30 * seg(s, 1.6, 2.4), y: m[1] + 120, dir: 4, u: (s - 1.56) / 2.1, size: 760, seed: 11 }) + one1("girl", { x: m[0], y: m[1], dir: -36, u: (s - 1.52) / 1.95, size: 1040, seed: 6 }) + R.light);
 };
 
 // =====================================================================================================================================
@@ -169,7 +170,7 @@ const BPL = [{ head: [890, 1052], k: 140, floor: 1222 }, { head: [850, 1080], k:
 S[30] = (t, x) => {
   const s = x.s, w = (n) => x.word("L22", n) - x.t0, only = w(4), arms = w(7), l = land(s, [0, 0.9, only]), p = BPL[l.i], R = JH.hall("BACK", t, { door: 0, candle: 0.1, jump: l.dark });
   const walk = tk(s, [[0, 0], [arms, 1]]), hit = seg(s, arms - 0.05, arms + 0.12), g = V("BACK", "girl"), ph = 2 * walk, rootX = 575, now = rootX - BD.walkRoot(ph, 0.56) * g.k, P = R.at("postR");
-  const G = who("girl", "walkBack", { head: [rootX, g.head[1] + 40], k: g.k, t, phase: ph, feel: 1, sh: 1, light: 1, far: { pose: "feel", grip: [lerp(now - 230, P[0] - 34, seg(s, arms - 0.7, arms)), lerp(1330, 1290, seg(s, arms - 0.7, arms)) + (1 - hit) * 16 * Math.sin(s * 9)], mix: seg(s, 0.1, 0.5) } },
+  const G = who("girl", "walkBack", { head: [rootX, g.head[1] + 40], k: g.k, t, phase: ph, feel: 1, sh: 1, light: 1, near: { pose: "feel", grip: [lerp(now - 235, P[0] - 62, seg(s, arms - 0.55, arms)), lerp(1370, 1310, seg(s, arms - 0.55, arms)) + (1 - hit) * 16 * Math.sin(s * 9)], mix: seg(s, 0.1, 0.5) } },
     { expr: ex(s, [[0, "terror"], [arms + 0.06, "idea", 0.2]]), hold: 1, strain: 0.4 + 0.4 * x.u, blink: s < arms ? undefined : 0, look: [1, 0.1], tears: 0.5 });
   const gasp = clamp((s - 0.2) / 0.42), d = dad("land", { t, ...p, head: [p.head[0], p.head[1] + l.dip * p.k], yaw: -24, pitch: 5, roll: -8, look: [-1, 0.2], cross: 0, jaw: l.i === 0 ? 0.7 + 0.7 * sniff(s, [[0.15, 0.6]]) : 1.1, throat: l.i === 0 ? gasp * 0.8 : 0.5, ribs: l.i === 0 ? 0.3 + 0.7 * gasp : 0.6, nostril: sniff(l.q, [[0.3, 0.3]]) });
   if (gasp < 1) LOG.push("girl");
@@ -178,10 +179,22 @@ S[30] = (t, x) => {
 };
 
 // =====================================================================================================================================
+// 31: POST. Frame 0 again, without the paper
+// =====================================================================================================================================
+S[31] = (t, x) => {
+  const s = x.s, hug = x.word("L23", 0) - x.t0, sn = sniff(s, [[0.3, 0.36], [1.55, 0.36]]), up = clamp((s - 0.1) / 1.1), r = SA.POST({ t, z: 1 + 0.03 * ease(x.u), c: [420, 900], hall: { door: 0, candle: 0.06, night: 0.7 },
+    dad: { state: "empty", yaw: -26, roll: -12, look: [-0.5, 0.9], cross: s > 1.3 ? 1 : 0, jaw: 1.05, nostril: sn, sniff: sn, breath: sn, throat: 0.35 + 0.4 * clamp((s - 0.9) / 0.4), torn: 1 },
+    girl: { sh: lerp(0.8, 0.1, seg(s, 0.15, 0.6)), breath: 0.4 }, girlHead: { expr: ex(s, [[0, "steady"], [0.2, "calm", 0.35]]), talk: x.talk("L23", t), look: [0.35, -1], tears: 0.35 + 0.25 * x.u, blink: s > hug - 0.22 && s < hug - 0.1 ? 1 : 0 },
+    air: (d, g) => { LOG.push("girl"); const a = g.h.corner ?? g.h.mouth, b = d.at.mouth, side = g.h.crown[0] + 172; return BR.thread({ from: a, via: [[side - 10, a[1] - 90], [side + 6, g.h.crown[1] + 20], [lerp(side, b[0], 0.4), g.h.crown[1] - 70]], to: [b[0] + 6, b[1] + 22], u: up, end: clamp((s - 1.75) / 0.9), thin: lerp(1.35, 0.8, x.u), w: 20, t, seed: 5 }); } });
+  GAP = r.gap; return r.svg;
+};
+export let GAP = 0;
+
+// =====================================================================================================================================
 // 32: SIDE. The hug, round the post
 // =====================================================================================================================================
 S[32] = (t, x) => {
-  const s = x.s, v = { head: [772, 690], k: 300 }, g = { head: [545 + 110 * seg(s, 0.7, 1.3), 1225], k: 215 }, sh = jerk(s, [[0, 0], [0.35, 1]], 3), gr = jerk(s, [[0, 0], [0.42, 5]], 3), R = JH.hall("SIDE", t, { door: 0, candle: 0.12, grips: gr }), k = tremble(s, 9 * sh * clamp(1 - (s - 0.42) / 0.16));
+  const s = x.s, v = { head: [772 - 96 * jerk(s, [[0, 0], [0.38, 1]], 3), 690], k: 300 }, g = { head: [545 + 110 * seg(s, 0.7, 1.3), 1225], k: 215 }, sh = jerk(s, [[0, 0], [0.35, 1]], 3), gr = jerk(s, [[0, 0], [0.42, 5]], 3), R = JH.hall("SIDE", t, { door: 0, candle: 0.12, grips: gr }), k = tremble(s, 9 * sh * clamp(1 - (s - 0.42) / 0.16));
   const u = clamp((s - 0.4) / 0.95), sn = sniff(s, [[1.15, 0.3], [1.55, 0.3]]);
   const d = dad("post", { ...v, view: "side", t, u: sh, jaw: 1.1, look: [-0.8, 0.6], yaw: -50, breath: sn, nostril: sn, neckTo: [v.head[0] - 60 * jerk(s, [[0, 0], [0.32, 1]], 3), v.head[1] + 14 * sh] });
   const G = who("girl", "drop", { ...g, t, u, light: 1 }, { expr: ex(s, [[0, "calm"], [0.4, "brave", 0.1]]), hold: s > 0.3 ? 1 : 0, blink: s > 0.42 && s < 0.7 ? 1 : 0, look: s < 0.4 ? [0.4, -1] : [0.6, -0.6] }), gs = lit(G.svg, { dir: 1 });
@@ -194,7 +207,7 @@ S[32] = (t, x) => {
 // =====================================================================================================================================
 S[33] = (t, x) => {
   const s = x.s, v = V("LOW"), pull = jerk(s, [[0, 0], [1.4, 1]], 3), sn = sniff(s, [[0.9, 0.34], [1.24, 0.24], [1.75, 0.3]]), R = JH.hall("LOW", t, { door: 0, candle: 0.12, grips: 5 });
-  const d = dad("post", { ...v, view: "low", t, free: pull, blink: jerk(s, [[0, 0.72], [0.9, 0.45], [1.4, 0]], 4), jaw: 0.75, nostril: sn, breath: sn, look: s < 1.4 ? [-0.3, 0.5] : [-0.9, 0.7], roll: -16 + 3 * jerk(s, [[0, 0], [1.4, 1]]) });
+  const d = dad("post", { ...v, view: "low", t, neckTo: [540 + 34 * pull, 772 - 12 * pull], free: pull, blink: jerk(s, [[0, 0.72], [0.9, 0.45], [1.4, 0]], 4), jaw: 0.75, nostril: sn, breath: sn, look: s < 1.4 ? [-0.3, 0.5] : [-0.9, 0.7], roll: -16 + 3 * jerk(s, [[0, 0], [1.4, 1]]) });
   const a = d.at.near?.tip ?? d.at.handL;
   return shell({ z: 1.08 + 0.05 * ease(x.u), at: [500, 900] }, R.back + d.back + R.mid + d.front + d.handsUnder + d.hands + JX.splinters({ x: a[0], y: a[1], k: 330, u: (s - 1.42) / 0.42, dir: -150, n: 6, seed: 4 }) + R.front + R.light);
 };
@@ -240,7 +253,7 @@ S[37] = (t, x) => {
   return mouth({ t, adult: "mom", u, z: 1 + 0.07 * (1 - ease(x.u)), at: [500, 1140],
     momHead: { expr: "soft", look: [-0.7, 0.4] }, girlHead: { expr: "begging", talk: x.talk("L26", t), shake: sk, look: [0.7, -0.6], tears: 0.7 + 0.3 * x.u },
     behind: { ...BEHIND, free: 2, loose: lo, yaw: jerk(s, [[0, -22], [2.55, -34]], 3), look: [-0.6, 0.8] },
-    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 210, period: 1.5, phase: 0.3, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 210, period: 1.5, phase: 1.08, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
 };
 
 export const HAS = Object.keys(S).map(Number);
