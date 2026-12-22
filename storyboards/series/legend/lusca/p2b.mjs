@@ -32,9 +32,10 @@ function along(P2, s) {
 // cord(id) = the same rope again, so that finger ends and thumb can lie behind it (a window round the hand only)
 function handOnRope(line, st, o) {
   const k = o.k, g = clamp(o.grip ?? 0), S = o.s ?? st.reduce((a, q) => a + q.p, 0) / 4, q = along(line, S), up = (p, n, h) => [p[0] + n[0] * h, p[1] + n[1] * h];
-  const tips = st.map((e) => { const a = along(line, e.p); return up(a.p, a.n, 0.02 * k + 0.13 * k * e.lift); }); { const a = along(line, S + 0.3 * k); tips.push(up(a.p, a.n, -0.13 * k)); }
-  const bend = st.reduce((a, e) => a + e.lift, 0) / 4, wrist = up(q.p, q.n, k * lerp(0.86 + 0.05 * bend, 0.78, g)), dir = Math.atan2(-q.n[1], -q.n[0]) * 180 / Math.PI, w = sm((g - 0.2) / 0.6);
-  const h = K.lusca({ root: o.root, rootDir: o.rootDir, via: o.via, k, t: o.t, seed: o.seed, owner: o.owner, touch: { id: "rope" }, target: q.p, wrist, dir, side: -1, state: g > 0 ? ["pads", "ankle", g] : "pads", tips, tipsW: 1, thumbW: 1, tipsBow: 0.8, curl: null, life: 0, lag: [0, 0], wristBend: 12,
+  const tips = st.map((e) => { const a = along(line, e.p); return up(a.p, a.n, 0.02 * k + 0.13 * k * e.lift); }); { const a = along(line, S + 0.1 * k); tips.push(up(a.p, a.n, -0.19 * k)); }
+  const bend = st.reduce((a, e) => a + e.lift, 0) / 4, wrist = up(q.p, q.n, k * lerp(0.82 + 0.05 * bend, 0.69, g)), dir = Math.atan2(-q.n[1], -q.n[0]) * 180 / Math.PI, w = sm((g - 0.2) / 0.6);
+  const PADS = { ...K.STATES.pads, tl: 2 };   // a longer thumb: its end has to show under the rope
+  const h = K.lusca({ root: o.root, rootDir: o.rootDir, via: o.via, k, t: o.t, seed: o.seed, owner: o.owner, touch: { id: "rope" }, target: q.p, wrist, dir, side: -1, state: g > 0 ? [PADS, "ankle", g] : PADS, tips, tipsW: 1, thumbW: 1, tipsBow: 0.8, curl: null, life: 0, lag: [0, 0], wristBend: 12,
     ...(w > 0 ? { wrap: { edge: up(q.p, q.n, -0.05 * k), f: [-q.n[0], -q.n[1]], w } } : {}) });
   const id = LU.uid("rw");
   return h.back + `<clipPath id="${id}"><circle cx="${f1(q.p[0])}" cy="${f1(q.p[1])}" r="${f1(0.44 * k)}"/></clipPath><g clip-path="url(#${id})">${o.cord}</g>` + h.front;
@@ -90,7 +91,7 @@ function shot17(t, x) {
 // Papa's eyes find the hand at 44.0 (u 1.1); the boy's eyes go down the rope, then to his own wrist (44.9, u 2.0); he presses back from it, chin in (u 0.9-1.7).
 const papa18 = live(P.papa, sit("papa", 35, { face: [284, 754], shake: 0.25, hands: "lap", look: (u) => lerp(0, 0.45, sm((u - 1.1) / 0.3)), fx: (st, u) => eyes(st, -0.6 * sm((u - 1.1) / 0.3)) }), 3, { amount: 0.15, idle: 0 });
 const boy18 = live(P.boy, sit("boy", -35, { face: [759, 914], shake: 0.25, hands: "lap", look: (u) => (u < 0.8 ? 0 : lerp(-0.2, -0.5, sm((u - 0.8) / 1.2))), fx: (st, u) => {
-  eyes(st, -0.9 * sm((u - 0.7) / 0.4)); const b = sm((u - 0.9) / 0.8); st.pose.pitch -= 11 * b; st.pose.head = { ...st.pose.head, nod: (st.pose.head.nod ?? 0) + 17 * b };
+  eyes(st, -0.9 * sm((u - 0.7) / 0.4)); const b = sm((u - 0.9) / 0.8); st.pose.pitch -= 18 * b; st.pose.head = { ...st.pose.head, nod: (st.pose.head.nod ?? 0) + 26 * b };
 } }), 7, { amount: 0.15, idle: 0 });
 function shot18(t, x) {
   const u = Math.max(0, t - x.t0), sag = 45;
@@ -102,7 +103,7 @@ function shot18(t, x) {
       let L1 = 0; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i]; if (b[0] >= 620) { L1 += len(a, b) * clamp((620 - a[0]) / (b[0] - a[0])); break; } L1 += len(a, b); }   // the leading pad ends at x 620
       const OFF = [0.27, 0.09, -0.09, -0.27].map((d) => d * k), end = L1 - OFF[0], from = 0.3 * k, on = Math.min(end - 24, L0 + 0.1 * k), mid = lerp(from, on, 0.55), n = 3;
       const ways = OFF.map((d) => [from + d, mid + d, on + d, ...Array.from({ length: n }, (_, j) => lerp(on, end, (j + 1) / n) + d)]), steps = Array.from({ length: 4 * (n + 2) }, (_, j) => [j % 4, j < 8 ? 0.02 + j * 0.085 : 0.7 + (j - 8) / 6]);
-      return { over: handOnRope(line, stepping(u, ways, steps, 0.24), { k, t: u, root: [-180, 380], rootDir: -6, via: [[380, 470], [540, 720]], seed: 9, owner: "lusca.walk", cord: ropeSvg(rp, "taut", t, { k: c.info.boy.at.k }) }) };
+      return { over: handOnRope(line, stepping(u, ways, steps, 0.24), { k, t: u, root: [-180, 380], rootDir: -6, via: [[360, 480], [500, 730]], seed: 9, owner: "lusca.walk", cord: ropeSvg(rp, "taut", t, { k: c.info.boy.at.k }) }) };
     },
   });
 }
@@ -111,10 +112,10 @@ function shot18(t, x) {
 const boy19 = live(P.boy, sit("boy", -35, { face: [645, 846], shake: 0.4, hands: "lap", look: (u) => lerp(0.2, -0.7, sm((u - 0.45) / 0.15)), fx: (st, u) => eyes(st, 0.8 * sm((u - 0.45) / 0.15)) }), 7, { amount: 0.1, idle: 0 });
 // the bench he sits on: the real thwart's back edge, its near edge brought under his shorts, a dark contact shadow where they meet the wood
 function bench(c) {
-  const M = LU.M, I = c.info.boy.at, a = c.bp([23, -40, 24]), b = c.bp([23, 40, 24]), sl = (b.y - a.y) / (b.x - a.x), k = I.k, y0 = (x) => a.y + (x - a.x) * sl, yF = I.y - 0.655 * k, y1 = (x) => yF + (x - 600) * 0.03, h = 0.15 * k, P4 = (l) => "M" + l.map((p) => f1(p[0]) + "," + f1(p[1])).join("L") + "Z", X0 = -40, X1 = 1120, cx = I.x + 0.30 * k;
+  const wood = LU.mix("#5a3a4e", "#a8683a", 0.45), dk = LU.mix("#5a3a4e", LU.INK, 0.2), I = c.info.boy.at, a = c.bp([23, -40, 24]), b = c.bp([23, 40, 24]), sl = (b.y - a.y) / (b.x - a.x), k = I.k, y0 = (x) => a.y + (x - a.x) * sl, yF = I.y - 0.655 * k, y1 = (x) => yF + (x - 600) * 0.03, h = 0.15 * k, P4 = (l) => "M" + l.map((p) => f1(p[0]) + "," + f1(p[1])).join("L") + "Z", X0 = -40, X1 = 1120, cx = I.x + 0.30 * k;
   const top = P4([[X0, y0(X0)], [X1, y0(X1)], [X1, y1(X1)], [X0, y1(X0)]]), face = P4([[X0, y1(X0)], [X1, y1(X1)], [X1, y1(X1) + h], [X0, y1(X0) + h]]), id = LU.uid("bn");
   const grain = [0.3, 0.58, 0.82].map((v) => `M${X0},${f1(lerp(y0(X0), y1(X0), v))}L${X1},${f1(lerp(y0(X1), y1(X1), v))}`).join("");
-  return `<path d="${P4([[X0, y1(X0) + h], [X1, y1(X1) + h], [X1, y1(X1) + 2.1 * h], [X0, y1(X0) + 2.1 * h]])}" fill="${LU.INK}" opacity=".32"/><path d="${top}" fill="${LU.mix(M.plankD, M.plankLit, 0.5)}" stroke="${LU.INK}" stroke-width="4"/><path d="${grain}" stroke="${LU.mix(M.plankD, LU.INK, 0.35)}" stroke-width="2.5" fill="none" opacity=".7"/><path d="${face}" fill="${LU.mix(M.plankD, LU.INK, 0.25)}" stroke="${LU.INK}" stroke-width="5"/><path d="M${X0},${f1(y1(X0) + 5)}L${X1},${f1(y1(X1) + 5)}" stroke="${M.plankLit}" stroke-width="5"/>`
+  return `<path d="${P4([[X0, y1(X0) + h], [X1, y1(X1) + h], [X1, y1(X1) + 2.1 * h], [X0, y1(X0) + 2.1 * h]])}" fill="${LU.INK}" opacity=".32"/><path d="${top}" fill="${wood}" stroke="${LU.INK}" stroke-width="4"/><path d="${grain}" stroke="${dk}" stroke-width="2.5" fill="none" opacity=".7"/><path d="${face}" fill="${dk}" stroke="${LU.INK}" stroke-width="5"/><path d="M${X0},${f1(y1(X0) + 5)}L${X1},${f1(y1(X1) + 5)}" stroke="${LU.mix(wood, "#ffd9a0", 0.25)}" stroke-width="5"/>`
     + `<clipPath id="${id}"><path d="${top}"/></clipPath><g clip-path="url(#${id})" fill="${LU.INK}"><ellipse cx="${f1(cx)}" cy="${f1(I.y - 0.74 * k)}" rx="${f1(0.86 * k)}" ry="${f1(0.19 * k)}" opacity=".35"/><ellipse cx="${f1(cx)}" cy="${f1(I.y - 0.74 * k)}" rx="${f1(0.74 * k)}" ry="${f1(0.12 * k)}" opacity=".55"/></g>`;
 }
 function shot19(t, x) {
@@ -125,7 +126,7 @@ function shot19(t, x) {
   return scene(x, t, { bubbles: false,
     boy: (c) => { CUR = c; return boy19(u); }, papa: null, rope: { mode: "slack", sag: 25 * (1 - pull), sway: 0, to: far },
     lusca: (c) => {
-      const b = c.ropePts[0]; line = lineOf(b); const L = plen(line), OFF = [0.24, 0.08, -0.08, -0.24].map((d) => d * k), end = L - 40 - 0.31 * k, s0 = end - 190, n = 2;   // 40 px of rope between the closed hand and his loop
+      const b = c.ropePts[0]; line = lineOf(b); const L = plen(line), OFF = [0.24, 0.08, -0.08, -0.24].map((d) => d * k), end = L - 40 - 0.60 * k, s0 = end - 190, n = 2;   // 40 px of rope between the closed hand and his loop
       const ways = OFF.map((d) => Array.from({ length: n + 1 }, (_, j) => lerp(s0, end, j / n) + d)), steps = Array.from({ length: 4 * n }, (_, j) => [j % 4, -0.08 + j * 0.075]);
       return { mid: bench(c), over: handOnRope(line, stepping(u, ways, steps, 0.2), { k, t: Math.min(u, 1), grip, root: [-200, 760], rootDir: 10, seed: 9, owner: "lusca.close", cord: cord(c) }) };
     },
