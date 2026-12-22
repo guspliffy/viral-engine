@@ -41,7 +41,7 @@ export const SHOTS = {
   float: (t = .3, x = {}) => TA.tala({ pose: "float", x: 560, y: 620, k: 300, t, head: { yaw: -8, expr: "tender" }, ...x }),
   stand: (t = .3, x = {}) => TA.tala({ pose: "stand", x: 540, y: 620, k: 330, t, petalsTorn: 1, head: { yaw: 0, pitch: -12, expr: "scream" }, ...x }),
   low: (t = .3, x = {}) => TA.tala({ pose: "low", x: 540, y: 830, k: 300, t, head: { yaw: 0, pitch: -5, expr: "calm" }, ...x }),
-  pair: (t = .3, x = {}) => TA.tala({ pose: "pair", x: 400, y: 400, k: 270, t, head: { yaw: 60, roll: 8, pitch: 6, expr: "love" }, ...x }),
+  pair: (t = .3, x = {}) => TA.tala({ pose: "pair", x: 400, y: 400, k: 270, t, head: { yaw: 52, roll: 8, pitch: 6, expr: "love" }, ...x }),
 };
 S.bodies = async () => { let b = "", i = 0; for (const [n, f] of Object.entries(SHOTS)) { const r = f(), x = (i % 4) * 300, y = Math.floor(i / 4) * 533; b += cell(x, y, 298, 530, r.svg, M.skyB) + txt(x + 6, y + 20, n + " " + kb(r.svg) + " miss " + Object.values(r.at.miss), 14); i++; } await save("bodies", 1200, 1066, b); };
 S.hands = async () => { let b = ""; TA.HANDS.forEach((n, i) => { b += cell((i % 4) * 300, Math.floor(i / 4) * 300, 298, 298, TA.talaHand(n, { x: 60, y: 190, k: 260, ang: -10, t: .3 }).svg, M.skyB, "0 0 300 300") + txt((i % 4) * 300 + 6, Math.floor(i / 4) * 300 + 18, n, 15); }); b += cell(900, 300, 298, 298, TA.talaHand("palmUp", { x: 100, y: 560, k: 800, ang: -8, t: .3 }).svg, M.skyB, "0 0 900 900"); await save("hands", 1200, 600, b); };
@@ -53,4 +53,24 @@ S.motion = async () => { let b = ""; const row = (j, h, n, f, lab, vb) => { for 
   row(726, 230, 10, (i, t) => { const T = TA.talaHead({ x: 540, y: 620, k: 700, yaw: 0, t, expr: "tears", tears: .7, hunger: e2(i / 3.5), throat: ez((i - 2) / 7), throatLook: [0, .2] }); return T.back + T.front; }, "26: the throat", "0 0 1080 2000");
   row(958, 240, 10, (i, t) => { const L = (v) => e2((v - .25) / .4), pa = (v) => ({ x: 540, y: 800 - 330 * .55 * L(v) }); return TA.tala({ pose: "stand", x: 540, y: 800, k: 330, t, loose: L(t), past: pa, petalsTorn: 1, head: { yaw: 0, pitch: -14 * L(t), expr: "scream", hunger: .5 + .5 * L(t) }, wings: { state: "spread", flap: .8 } }).svg; }, "20: tears loose"); await save("motion", 1200, 1200, b); };
 S.low1 = async () => { const a = SHOTS.low(), c = SHOTS.pair(), d = SHOTS.fold(); await save("low1", 1200, 900, cell(0, 0, 398, 700, a.svg, M.skyB, "140 500 800 1400") + cell(400, 0, 398, 700, c.svg, M.skyB, "0 120 700 1230") + cell(800, 0, 398, 700, d.svg, M.skyB)); };
-const [, , which = "all", md = "lamp"] = process.argv; for (const n of which === "all" ? Object.keys(S) : which.split(",")) { MN.resetIds(); MN.mood(md); await S[n](); }
+S.dbg = async () => { const o = { pose: "pair", x: 400, y: 400, k: 270, t: .3, head: { yaw: 52, roll: 8, pitch: 6, expr: "love" } }, vb = "0 60 860 956"; await save("dbg", 1200, 670, cell(0, 0, 598, 665, SHOTS.pair().svg, M.skyB, vb) + cell(600, 0, 598, 665, TA.tala({ ...o, wings: false }).svg, M.skyB, vb)); };
+S.moods = async () => { let b = "", i = 0; for (const m of ["deep", "grey", "pale", "sun"]) { MN.mood(m); b += cell(i * 300, 0, 298, 440, SHOTS.loom().svg, M.skyC, "0 0 1080 1590") + cell(i++ * 300, 442, 298, 260, SHOTS.pair().svg, M.skyC, "0 60 1000 870"); } await save("moods", 1200, 702, b); };
+// ---------- the director's sheets
+const REF = "/home/user/viral-engine/storyboards/series/legend/manananggal/design/ref/", jpg = (f) => "data:image/jpeg;base64," + fs.readFileSync(REF + f).toString("base64");
+const ref = (f, x, y, w, h, vb, iw, ih) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><image href="${jpg(f)}" width="${iw}" height="${ih}"/></svg>`;
+S["tala-wings"] = async () => { await S.wings(); fs.copyFileSync(OUT + "wings.png", OUT + "tala-wings.png"); };
+S["tala-heads"] = async () => {
+  let b = ""; const es = Object.keys(TH.TALA_EXPR), W0 = 1200 / es.length; es.forEach((e, i) => [0, 35, 84].forEach((yw, j) => { b += cell(i * W0, j * 160, W0 - 2, 158, head({ x: 95, y: 92, k: 140, yaw: i % 2 && j ? -yw : yw, expr: e, tears: ["happy", "hurt", "tears"].includes(e) ? .6 : 0, hair: { len: .5 } }), M.skyA, "0 0 190 250") + (j ? "" : txt(i * W0 + 4, 14, e, 13)); }));
+  for (let i = 0; i < 8; i++) b += cell(i * 150, 482, 148, 230, head({ x: 150, y: 165, k: 230, yaw: 14, pitch: 6, hunger: i / 7, expr: { from: "tender", to: "hungry", u: i / 7 }, drool: .6, hair: { len: .7 } }), M.skyA, "0 0 298 463") + txt(i * 150 + 5, 498, "hunger " + (i / 7).toFixed(2), 13);
+  [[30, 0, "calm", 0, 10], [28, .55, "hungry", 0, 250], [0, 1, "hungry", 1, 486]].forEach(([yaw, hunger, expr, throat, rx], i) => { b += ref("manananggal-sheet.jpg", i * 400, 714, 198, 300, `${rx} 1236 230 385`, 941, 1672) + cell(i * 400 + 200, 714, 198, 300, head({ x: 115, y: 122, k: 232, yaw, hunger, expr, throat, hair: { len: .8 } }), M.skyA, "0 0 230 385"); });
+  await save("tala-heads", 1200, 1014, b); };
+S["tala-bodies"] = async () => { let b = "", i = 0; for (const [n, f] of Object.entries(SHOTS)) { const r = f(), x = (i % 4) * 160, y = Math.floor(i / 4) * 290; b += cell(x, y, 158, 288, r.svg, M.skyB, n === "side" || n === "hug" ? "120 0 1080 1920" : undefined) + txt(x + 4, y + 14, n + " " + kb(r.svg), 12); i++; }
+  b += ref("key-I1.jpg", 642, 0, 278, 340, "0 0 941 1150", 941, 1672) + cell(922, 0, 278, 340, SHOTS.loom().svg, M.skyB, "0 0 1080 1320") + ref("key-I7.jpg", 642, 342, 278, 238, "0 60 780 668", 941, 1672) + cell(922, 342, 278, 238, SHOTS.pair().svg, M.skyB, "0 60 1000 856"); TA.HANDS.forEach((n, j) => { b += cell(j * 171, 582, 169, 169, TA.talaHand(n, { x: 50, y: 175, k: 260, ang: -8, t: .3 }).svg, M.skyB, "0 0 320 320") + txt(j * 171 + 4, 597, n, 12); }); await save("tala-bodies", 1200, 752, b); };
+S["tala-motion"] = async () => { await S.motion(); fs.copyFileSync(OUT + "motion.png", OUT + "tala-motion.png"); };
+// ---------- the proof board for limbgate / headcheck: every pose in motion, 2 s each
+export const TIMELINE = Object.keys(SHOTS).map((n, i) => ({ id: "S0" + (i + 1), at: i * 2, end: i * 2 + 2, name: n }));
+export const DURATION = TIMELINE.length * 2;
+export function draw(t) { MN.resetIds(); MN.mood("lamp"); const i = Math.max(0, Math.min(TIMELINE.length - 1, Math.floor(t / 2 + 1e-6))), n = TIMELINE[i].name, u = t - i * 2, e = Math.min(1, u / 1.2), z = e * e * (3 - 2 * e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">` + SHOTS[n](u, n === "stand" ? { loose: z } : { lean: 4 * z - 2, petals: { open: .3 * z } }).svg + "</svg>"; }
+if (process.argv[1]?.endsWith("mnn-tala-proof.mjs")) {
+const [, , which = "all", md = "lamp"] = process.argv; for (const n of which === "all" ? ["tala-wings", "tala-heads", "tala-bodies", "tala-motion"] : which.split(",")) { MN.resetIds(); MN.mood(md); await S[n](); }
+}
