@@ -227,7 +227,7 @@ export function hagHead(o = {}) {
   // ---- hair: straight wet strands; they slide over the skull toward the REAL floor and then hang
   const inv = (g) => { const p = rot([g[0], g[1]], -roll), x = p[0] * f, y = p[1], z = g[2], y1 = y * cp - z * sp, z1 = y * sp + z * cp; return [x * cy - z1 * sy, y1, x * sy + z1 * cy]; };
   const nrm = (q) => { const l = Math.hypot(...q) || 1; return q.map((w) => w / l); }, dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], g3 = inv([0, 1, 0]), SK = (n, l = 1.03) => [n[0] * .283 * l, -.115 + n[1] * .39 * l, -.085 + n[2] * .39 * l];
-  const N = o.strands ?? (lod ? 5 : 13), len = o.hair ?? 1, back = [], front = [], drops = [], past = o.past ?? (() => ({ x: o.x, y: o.y })), pp = [0, .08, .16, .25].map((d) => past(t - d)), nw = past(t);
+  const caps = { b: "", f: "" }, prev = {}; const N = o.strands ?? (lod ? 6 : 11), len = o.hair ?? 1, back = [], front = [], drops = [], past = o.past ?? (() => ({ x: o.x, y: o.y })), pp = [0, .08, .16, .25].map((d) => past(t - d)), nw = past(t);
   const lag = (u) => { const i = Math.min(2, Math.floor(u * 3)), w = u * 3 - i; return [lerp(pp[i].x, pp[i + 1].x, w) - nw.x, lerp(pp[i].y, pp[i + 1].y, w) - nw.y]; };
   const strand = (sd, i, stray) => {
     const h = (c) => hash(seed * 17 + i * 5.3 + (sd * f + 2) * 31 + c), q = stray ? h(1) * .2 : (i + .3 + .5 * h(1)) / N, pa = lerp(62 - 34 * sm(40, 80, a), -78, q) * D2R; if (!stray && h(9) < (o.bald ?? .06)) return;
@@ -236,17 +236,18 @@ export function hagHead(o = {}) {
     const lim = stray ? -.2 : .02 + .14 * h(3); let ue = 1; for (let u = 0; u <= 1; u += .1) if (dot(sl(u), g3) > lim) { let lo = Math.max(0, u - .1), hi = u; for (let j = 0; j < 9; j++) { const m = (lo + hi) / 2; if (dot(sl(m), g3) > lim) hi = m; else lo = m; } ue = hi; break; }
     ue = Math.max(ue, (.1 + .75 * h(3)) * sm(.05, .6, dot(n0, g3)));   // head down: the hair hangs from all over the scalp
     const over = [], zs = []; for (let j = 0; j <= 4; j++) { const p = P3(SK(sl(ue * j / 4), 1.035 + .03 * h(4))); over.push(S(p[0], p[1])); zs.push(p[2]); }
+    if (!stray) { const c = caps, pv = prev[sd]; if (pv) { const zz = (zs[2] + pv.zs[2]) / 2, dd = `M${pv.over.concat(over.slice().reverse()).map((p) => R1(p[0]) + "," + R1(p[1])).join("L")}Z`; if (zz > -.05) c.f += dd; else c.b += dd; } prev[sd] = { over, zs }; }
     const e = over[4], pr = over[3], dl = dist(e, pr) || 1, out = (e[0] - pr[0]) / dl, dwn = (e[1] - pr[1]) / dl, Ln = (stray ? .55 + .5 * h(5) : 1.0 + .95 * h(5)) * len * k * (lod ? .8 : 1);
     const hang = [.12, .4, .72, 1].map((u) => { const lg = lag(u), sw = Math.sin(t * 1.3 + i * .8 + u * 2.2) * .012 * u * k; return [e[0] + out * (stray ? .05 : .1) * k * (1 - Math.exp(-u * 9)) + sw + (h(6) - .5) * .13 * k * u + lg[0] * .8, e[1] + Ln * u + lg[1] * .4]; });
-    const w = (stray ? .02 : lerp(.034, .066, h(7)) * (lod ? 1.7 : 1)) * k, all = over.concat(hang), z = zs[4], ws = [[0, w * .08], [.16, w * .9], [.3, w], [.55, w * .62], [.8, w * .32], [1, w * .14]];
-    const item = { d: tube(all, ws, lod ? 5 : 9), z, col: h(8) < .1 ? M.hhairD : h(8) > .72 ? M.hhairL : M.hhair, hi: null };
+    const w = (stray ? .03 : lerp(.085, .15, h(7)) * (lod ? 1.35 : 1)) * k, all = over.concat(hang), z = zs[4], ws = stray ? [[0, w * .08], [.16, w * .9], [.3, w], [.55, w * .7], [.8, w * .4], [1, w * .14]] : [[0, w * .1], [.14, w * .9], [.3, w], [.55, w * .86], [.8, w * .5], [1, w * .1]];
+    const item = { stray, d: tube(all, ws, lod ? 5 : 9), z, col: h(8) < .16 ? M.hhair : M.hhairL, hi: null };
     if (z < -.02) { back.push(item); const nf = zs.filter((q2) => q2 > .02).length; if (nf > 2) front.push({ d: tube(over.slice(0, nf + 1 > 5 ? 5 : nf + 1), [[0, w * .08], [.6, w], [1, w * .9]], lod ? 3 : 5), z: -1, col: item.col }); } else front.push({ ...item, line: !lod && h(10) > .35 ? tube(all, [[0, 0], [.3, w * .16], [.8, w * .05], [1, 0]], 7) : null });
     if (h(11) < .5 + wet * .3) { const per = 2.2 + 2.4 * h(12), ph = (t / per + h(13)) % 1, end = hang[3], r = .0135 * k * Math.min(1, .35 + ph * 1.1), y = ph < .78 ? 0 : Math.pow((ph - .78) * per, 2) * 1.6 * k; if (y < 3 * k) (z < -.02 ? back : drops).push({ drop: 1, z, d: `M${R1(end[0])},${R1(end[1] - r * 2.2 + y)}q${R1(r * 1.1)},${R1(r * 2)} ${R1(r)},${R1(r * 2.9)}a${R1(r)},${R1(r)} 0 1 1 ${R1(-2 * r)},0q0,${R1(-r)} ${R1(r)},${R1(-r * 2.9)}Z` }); }
   };
   for (let i = N - 1; i >= 0; i--) for (const sd of [1, -1]) strand(sd, i, false);
-  if ((o.strays ?? 1) > 0) for (let i = 0; i < (lod ? 2 : 4); i++) strand((i % 2 ? -1 : 1) * f, i + 40, true);
-  const hw = Math.max(1.5, W * .5), dr = (list) => list.map((q) => q.drop ? both(q.d, hw * 1.2, M.hhairL) : both(q.d, hw * 1.9, q.col) + (q.line ? fill(q.line, M.hhairD) : "")).join("");
-  const hairF = dr(front) + dr(drops);
+  if ((o.strays ?? 1) > 0) for (let i = 0; i < 2; i++) strand((i % 2 ? -1 : 1) * f, i + 40, true);
+  const hw = Math.max(1.5, W * .5), dr = (list, cp = "") => { const m = list.filter((q) => !q.drop); return `<path d="${m.filter((q) => !q.stray).map((q) => q.d).join("")}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${W1(W * 2)}" stroke-linejoin="round"/>` + cp + m.map((q) => `<path d="${q.d}" fill="${q.col}" stroke="${q.stray ? M.hskinD : M.hhairD}" stroke-width="${W1(hw * .8)}"/>` + (q.line ? fill(q.line, M.hhairD) : "")).join("") + list.filter((q) => q.drop).map((q) => both(q.d, hw * 1.2, M.hhairL)).join(""); };
+  const cap = (d) => d ? `<path d="${d}" fill="${M.hhair}" stroke="${M.hhair}" stroke-width="${W1(W)}"/>` : "", hairF = dr(front, cap(caps.f)) + dr(drops);
   // ---- the bone comb over her LEFT ear, stuck in crooked long ago
   let comb = ""; let combBack = false; if (!lod && (o.comb ?? 1)) { const cn = nrm([.86 * f, -.4, -.34]); combBack = P3(cn)[2] < .1; const c = P3(SK(cn, 1.06)), B = (x, y) => { const p = rot([-x * f * .8, y * .8], 38 * f); return S(c[0] + p[0], c[1] + p[1]); }; const cb = curve([B(-.1, -.035), B(-.05, -.062), B(.05, -.062), B(.1, -.035), B(.098, -.005), B(-.098, -.005)], [0, 3, 4, 5]), tt = [-.085, -.055, -.02, .04, .08].map((x, i) => curve([B(x - .011, -.01), B(x + .011, -.01), B(x + .003, .07 - .03 * (i % 2))], [0, 1, 2])).join(""); comb = both(tt, W * 1.3, M.bone) + both(cb, W * 1.3, M.bone) + line(open([B(-.07, -.03), B(0, -.042), B(.07, -.03)]), W * .4, M.combD); }
   // ---- spit
@@ -254,7 +255,7 @@ export function hagHead(o = {}) {
   if (spit) spit = both(spit, Math.max(1, W * .3), E.tear, M.hskinD, .92);
   at.head = { x: o.x, y: o.y, k }; at.crown = C2[0]; at.chin = C2[12]; at.mouth = mid(Q(Up(Math.min(0, sPeak))), Q(Lo(Math.min(0, sPeak)))); at.mouthTop = Q(Up(Math.min(0, sPeak))); at.ear = Q([-.29, .01, -.07]); at.nape = S(lerp(0, -.2, sm(0, 60, a)), .14); at.eyeL ??= at.eyeR; at.eyeR ??= at.eyeL;
   if (o.log !== false) logHead({ owner: o.owner ?? "hag", head: c0, rot: roll, headH: k, headW: .75 * k, jaw: at.nape, neckTop: o.neckTop ?? at.nape, neckBase: o.neckBase ?? at.nape, k: 1, view: a < 60 ? "front" : "side", hidden: !o.neckBase, creature: true });
-  return { back: (combBack ? comb : "") + dr(back), front: `<g>${s}${hairF}${combBack ? "" : comb}${spit}</g>`, at };
+  return { back: (combBack ? comb : "") + dr(back, cap(caps.b)), front: `<g>${s}${hairF}${combBack ? "" : comb}${spit}</g>`, at };
 }
 
 // ---------- the neck: a bent stalk, vertebrae on the outside, two cords ----------
@@ -322,10 +323,10 @@ export function hagArm(o) {
   const base = Math.atan2(B[1] - A[1], B[0] - A[0]), al = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)), el = o.elbow ?? [A[0] + Math.cos(base + al * bend) * a * k, A[1] + Math.sin(base + al * bend) * a * k];
   const nrmv = (p, r, w) => { const l = dist(p, r) || 1; return [-(r[1] - p[1]) / l * w * k, (r[0] - p[0]) / l * w * k]; }, n1 = nrmv(A, el, .035 * bend), n2 = nrmv(el, B, .04 * bend), th = o.thin ?? 1;
   const up = [A, [mid(A, el)[0] + n1[0], mid(A, el)[1] + n1[1]], el], fo = [el, [mid(el, B, .4)[0] + n2[0], mid(el, B, .4)[1] + n2[1]], B], s1 = [[0, .175 * k * th], [.22, .135 * k * th], [.6, .094 * k * th], [1, .12 * k * th]], s2 = [[0, .12 * k * th], [.16, .15 * k * th], [.45, .115 * k * th], [.85, .078 * k * th], [1, (o.wristW ?? .078) * k * th]];
-  const dirU = Math.atan2(el[1] - A[1], el[0] - A[0]), tipE = [el[0] + Math.cos(dirU) * .035 * k, el[1] + Math.sin(dirU) * .035 * k], knob = blob(tipE, .088 * k * th, .07 * k * th, dirU / D2R, 5, 7), dU = tube(up, s1, 5, [-1, 1], [0, 1], 2), dF = knob + tube(fo.slice().reverse(), s2.map(([u, w]) => [1 - u, w]).reverse(), 7, [-1, 1], [0, 1], 1);
+  const dirU = Math.atan2(el[1] - A[1], el[0] - A[0]), tipE = [el[0] + Math.cos(dirU) * .035 * k, el[1] + Math.sin(dirU) * .035 * k], knob = blob(tipE, .07 * k * th, .06 * k * th, dirU / D2R, 5, 7), dU = tube(up, s1, 5, [-1, 1], [0, 1], 2), dF = knob + tube(fo.slice().reverse(), s2.map(([u, w]) => [1 - u, w]).reverse(), 7, [-1, 1], [0, 1], 1);
   const lo = B[0] < A[0] ? [-1, -.2] : [.2, 1], lw = Math.cos(dirU) < 0 ? [-1, -.2] : [.2, 1], sU = o.lod ? "" : fill(tube(up, s1, 5, lw, [.02, .98], 0, [.3, .3]), M.hskinS, .75);
   let sF = fill(tube(fo, s2, 6, lo, [.02, .98], 0, [.3, .2]), M.hskinS, .75);
-  if (!o.lod) sF += fill(tube(fo, s2, 6, lo.map((v) => -v * .55).sort((p, q) => p - q), [.1, .75], 0, [.4, .6]), M.hskinL, .5) + fill(blob(tipE, .04 * k, .03 * k, dirU / D2R, 6, 6), M.hskinL, .7) + line(open([spot(fo, .3), spot(fo, .6), spot(fo, .9)]), W * .5, mix(M.hskinS, M.hskinD, .4), .8);
+  if (!o.lod) sF += fill(tube(fo, s2, 6, lo.map((v) => -v * .55).sort((p, q) => p - q), [.1, .75], 0, [.4, .6]), M.hskinL, .5) + fill(blob(tipE, .04 * k, .03 * k, dirU / D2R, 6, 6), M.hskinL, .25) + line(open([spot(fo, .3), spot(fo, .6), spot(fo, .9)]), W * .5, mix(M.hskinS, M.hskinD, .4), .8);
   const upper = form(dU, M.hskin, k, W, light, A) + sU, fore = form(dF, M.hskin, k, W, light, A) + sF, s = form(dU + dF, M.hskin, k, W, light, A) + sU + sF;
   if (o.log !== false) logArm({ owner: o.owner ?? "hag.R", shoulder: A, elbow: el, wrist: B, k: 1, headH: k, headW: .75 * k, handLen: .95 * k, sleeveW: .17 * k, cuff: B, glove: B, side: true, creature: true });
   return { svg: s, upper, fore, at: { elbow: el, wrist: B, ang: Math.atan2(B[1] - el[1], B[0] - el[0]) / D2R } };

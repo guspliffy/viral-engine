@@ -30,7 +30,7 @@ const ss = (a, b, v) => smooth((v - a) / (b - a)), lw = (k) => clamp(0.0185 * k,
 const NEU = { bi: 0, bo: 0, by: 0, fur: 0, lid: 1, low: 0, sh: 0, sm: 0.005, op: 0, wd: 1, pu: 0, te: 0, cl: 0, ch: 0, bl: 0.35, brim: 0, tr: 0, puff: 0, pp: 1 };
 const X = (o) => ({ ...NEU, ...o });
 export const HIM_EXPR = {
-  neutral: X({}), bliss: X({ bi: 0.03, by: 0.012, lid: 1.04, low: 0.26, sm: 0.034, wd: 0.98, ch: 0.6, bl: 0.95, brim: 1, tr: 1 }),
+  neutral: X({}), bliss: X({ bi: 0.06, by: 0.05, bo: -.012, lid: 1.06, low: 0.3, sm: 0.055, op: 0.5, te: .9, wd: 1.12, ch: 0.9, bl: 0.95, brim: 1, tr: 1 }),
   sink: X({ bi: 0.038, by: 0.004, lid: 0.9, low: 0.34, sm: 0.044, wd: 1.05, ch: 0.9, bl: 1, brim: 1, tr: 0.7 }),
   talkLove: X({ bi: 0.03, by: 0.008, lid: 1, low: 0.18, sm: 0.032, op: 0.2, wd: 1, te: 0.8, ch: 0.5, bl: 0.75, brim: 0.8 }),
   sniffed: X({ bi: 0.026, by: 0.014, lid: 0.46, low: 0.1, sm: 0.02, op: 0.09, wd: 0.85, bl: 0.95, brim: 0.4 }),
@@ -50,8 +50,8 @@ export const HIM_EXPR = {
   recoil: X({ bi: 0.04, by: 0.045, lid: 1.4, sm: -0.02, op: 0.85, wd: 0.95, te: 1, bl: 0, pp: 0.6 }),
   run: X({ bi: 0.046, by: 0.006, fur: 0.7, lid: 1.24, sm: -0.016, op: 0.66, wd: 0.98, te: 1, bl: 0.3 }),
   scared: X({ bi: 0.058, by: 0.012, fur: 0.3, lid: 1.28, sm: -0.028, op: 0.3, wd: 1, te: 1, bl: 0, brim: 0.4, pp: 0.8 }),
-  down: X({ bi: 0.044, lid: 0.44, low: 0.05, sm: -0.018, wd: 0.82, bl: 0.35, brim: 0.6 }),
-  shame: X({ bi: 0.06, fur: 0.7, lid: 0.32, low: 0.12, sm: -0.03, op: 0.08, wd: 0.82, te: 0.3, bl: 0.6, brim: 1, tr: 0.8 }),
+  down: X({ bi: 0.085, by: 0.02, bo: -.03, lid: 0.66, low: 0.05, sm: -0.014, wd: 0.7, bl: 0.5, brim: 1 }),
+  shame: X({ bi: 0.095, by: 0.02, bo: -.04, fur: 0.25, lid: 0.55, low: 0.16, sm: -0.022, op: 0.12, wd: 0.82, te: 0.3, bl: 0.6, brim: 1, tr: 0.8 }),
   push: X({ bi: 0.03, by: -0.03, fur: 1, lid: 0.16, low: 0.3, sh: -0.2, sm: -0.018, op: 0.34, wd: 1.12, cl: 1, te: 1, bl: 0.7, brim: 1, tr: 1 }),
   scream: X({ bi: 0.056, by: -0.012, fur: 1, lid: 0.4, low: 0.32, sm: -0.02, op: 1.35, wd: 1.12, te: 1, bl: 0.7, brim: 1, tr: 1 }),
   old: X({ bi: 0.03, by: 0, lid: 0.78, low: 0.1, sm: 0.004, wd: 0.92, bl: 0.2 }),
@@ -183,7 +183,7 @@ export function himHead(o) {
     // fringe hair over the forehead
     const hid = uid("h"); front += `<clipPath id="${hid}"><path d="${hf}"/></clipPath><path d="${hf}" fill="${M.hair}"/><g clip-path="url(#${hid})">` + `<path d="${P([Hf[1], Hf[2], Hf[3], Hf[4], [Hf[4][0] - .02, -.46], [Hf[3][0] + .06, -.38], [Hf[2][0] + .055, -.22], [Hf[1][0] + .05, -.06]])}" fill="${M.sheen}" opacity=".55"/>` + [0, 1, 2, 3].map((i) => { const pt = Hf[13], b = [Hf[17], Hf[16], Hf[15], Hf[0]][i], q = [lerp(pt[0], b[0], .62), lerp(pt[1], b[1], .45) - .075 - .02 * i]; return strand([[pt[0] - .01, pt[1] - .02 - .02 * i], q, [b[0] - .025 - .012 * i, b[1] - .03]], .012, M.sheen, .7) + ""; }).join("") + [0, 1].map((i) => { const pt = Hf[13], b = [Hf[10], Hf[9]][i]; return strand([[pt[0] + .01, pt[1] - .02 - .02 * i], [lerp(pt[0], b[0], .7), lerp(pt[1], b[1], .4) - .055 - .02 * i], [b[0] + .02, b[1] - .02]], .011, M.sheen, .6); }).join("") + strand([Hf[13], [Hf[13][0] - .03, -.43], [Hf[4][0] + .01, -.52]], .014, M.hairS, 1) + (age > .5 ? strand([[Hf[13][0] - .02, Hf[13][1] - .03], [lerp(Hf[13][0], Hf[16][0], .6), -.32], [Hf[17][0] - .03, .0]], .02, M.robe, 1) + strand([[Hf[13][0] - .03, Hf[13][1] - .06], [lerp(Hf[13][0], Hf[16][0], .75), -.35], [Hf[0][0] - .04, .0]], .014, M.robe, .9) : "") + `</g>` + headInk(hf);
     front += (yaw <= 14 ? far : "") + near + (vine ? wreath(VINE(yaw).map(W)) : "");
-    if (cb) { const s = cb.side === "far" ? 1 : -1; if (s < 0) front += combAt(lnX - .005 + .02 * (1 - nv), -.045, 24 + 8 * nv); else front += combAt(lfX, -.045, -24); }
+    if (cb) { const s = cb.side === "far" ? 1 : -1; if (s < 0) front += combAt(lnX + .03 + .02 * (1 - nv), -.245, -20 + 8 * nv, .27); else front += combAt(lfX - .05, -.235, 20, .27); }
     Object.assign(at, { eyeL: T(W([xn, ey])), eyeR: T(W([xf, ey])), nose: T(W([nt, .18])), chin: T(F[8]), throat: T([MOX(yaw) * .4, .6]), ear: T(W([EAR(yaw), .1])), loop: T([lnX, .3]), brow: T(W([xn, -.1])) });
   } else if (yaw < 110) {   // ------------------------------------------------ profile
     const j = op, F = PROF.map(([a, b], i) => i === 13 ? [a - .075 * Math.min(1, j * 1.6), b + .02 * j, 1] : i >= 14 && i <= 21 ? [a - .03 * j * (i < 20 ? 1 : .4), b + .085 * j * (i < 20 ? 1 : .5)] : i === 12 || i === 11 ? [a, b - .008 * j] : [a, b]).map((p, i) => i >= 11 && i <= 15 && e.pu ? [p[0] + .02 * e.pu, p[1]] : p);
@@ -333,7 +333,7 @@ export function him(pose, st = {}) {
   let vee = ""; if (!rear) { const V = side ? [[-.14, .0], [.02, .16], [.25, .46], [.2, .1], [.11, -.02]] : [[cl[0], cl[1] - .02], [cx * .35 - .08, .24], [cx, cy], [cx + .1, .24], [cr[0], cr[1] - .02], [0, -.06]]; const dV = bp(V.map((p, i) => i === 2 ? [...p, 1] : p)); vee = `<path d="${dV}" fill="${M.skin}"/>` + (side ? "" : taperLine([[-.07, .12], [cx * .45 - .02, .17]].map(B), w * .5, { col: M.skinS }) + taperLine([[.12 + cx * .4, .11], [cx * .55 + .04, .17]].map(B), w * .5, { col: M.skinS })); }
   const collar = rear ? bandArt([[-.23, .0], [-.1, .075], [.1, .075], [.23, .0]], .05) : side ? bandArt([[-.18, -.03], [-.02, .14], [.27, .5]], .05) : bandArt([cr, [lerp(cr[0], cx, .45), .2], [cx, cy], [cx - .05, cy + .1]]) + bandArt([cl, [lerp(cl[0], cx, .4), .22], [cx, cy], [cx + .045, .8], [cx + .05, 1.14]]);
   // green comma beads on a cord
-  const bq = rear ? [[-.27, .02], [-.13, .15], [.13, .15], [.27, .02]] : side ? [[-.16, -.02], [.02, .26], [.3, .5]] : [[cl[0] - .02, .03], [lerp(cl[0], cx, .35) - .02, .3], [cx * .8, .47], [lerp(cr[0], cx, .3) + .03, .3], [cr[0] + .02, .03]], bC = sample(bq, 6), beads = taperLine(bC.map(B), .02 * k, { col: M.combD, a: 0, b: 0 }) + (side ? [.45, .72, .97] : rear ? [.14, .38, .62, .86] : [.2, .36, .5, .64, .8]).map((u, i, a) => { const p = B(bC[Math.round(u * (bC.length - 1))]), r = (i === (a.length - 1) / 2 ? .078 : .062) * k; return HA.comma(p[0], p[1] + r * .7, r, (i - (a.length - 1) / 2) * -14 * m + 3 * Math.sin(t * 1.5 + i), M.bead, { ink: w * .75, hole: M.beadD, lit: M.beadL }); }).join("");
+  const bq = rear ? [[-.27, .02], [-.13, .15], [.13, .15], [.27, .02]] : side ? [[-.16, -.02], [.02, .26], [.3, .5]] : [[cl[0] - .02, .03], [lerp(cl[0], cx, .35) - .02, .3], [cx * .8, .47], [lerp(cr[0], cx, .3) + .03, .3], [cr[0] + .02, .03]], bC = sample(bq, 6), beads = taperLine(bC.map(B), .02 * k, { col: M.combD, a: 0, b: 0 }) + (side ? [.45, .72, .97] : rear ? [] : [.2, .36, .5, .64, .8]).map((u, i, a) => { const p = B(bC[Math.round(u * (bC.length - 1))]), r = (i === (a.length - 1) / 2 ? .078 : .062) * k; return HA.comma(p[0], p[1] + r * .7, r, (i - (a.length - 1) / 2) * -14 * m + 3 * Math.sin(t * 1.5 + i), M.bead, { ink: w * .75, hole: M.beadD, lit: M.beadL }); }).join("");
 
   // ---- the arms: near = his right when he faces right (from behind too)
   const arms = { back: "", front: "", hands: "" };

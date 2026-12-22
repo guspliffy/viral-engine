@@ -18,7 +18,7 @@ const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 
 const SKINS = ["hskin", "hskinS", "hskinD", "hskinL", "hhair", "hhairD", "hhairL", "rag", "ragD", "straw", "strawD", "strawLit"];
 // draw with another tone: 0 as she is, 1 colder and darker, 2 brown and pale; dark 0..1 sinks it into the rock
 function toned(i, dark, f) { const old = {}, to = [null, M.rockD, M.warmRock][i % 3], q = [0, .26, .2][i % 3]; for (const c of SKINS) { old[c] = M[c]; let v = to ? mix(M[c], to, q) : M[c]; if (dark) v = mix(v, M.rockDD, dark); M[c] = v; } try { return f(); } finally { Object.assign(M, old); } }
-const who = (i, seed) => { const h = (c) => hash(seed * 9.1 + i * 13.7 + c); return { h, seed: seed * 10 + i, bald: [.05, .45, .2, .62, .1, .3][i % 6], jawAdd: i % 4 === 2 ? .34 : 0, roll: (h(1) - .5) * 26, hair: .6 + .6 * h(2) }; };
+const who = (i, seed) => { const h = (c) => hash(seed * 9.1 + i * 13.7 + c); return { h, seed: seed * 10 + i, bald: 0, jawAdd: i % 4 === 2 ? .34 : 0, roll: (h(1) - .5) * 26, hair: .6 + .6 * h(2) }; };
 const join = (f) => `<g>${f.back}${f.front}${f.hands}</g>`, info = (f) => ({ head: f.at.head, eyeL: f.at.eyeL, eyeR: f.at.eyeR, k: f.at.head.k, foot: f.at.foot });
 
 export function crowd(kind, st = {}) {
