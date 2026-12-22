@@ -109,7 +109,7 @@ function s25(t, x) {
   const R = handShot(t, x, {
     z: B2 ? 1.35 : 1, c: B2 ? [500, 1150] : [540, 1000], wu: lerp(0.3, 0.75, hit),
     face: { expr: { from: "mouthOpen", to: "waiting", u: 0.55 * ss(t, x.t0 + 0.3, x.t0 + 1.1) }, open: keys(t, [[x.t0, 0.85], [x.t0 + 0.3, 0.8], [x.t0 + 1.2, 0.3], [lo + 0.3, 0.3], [lo + 0.8, 0.62]]), look: [-0.8, keys(t, [[lo, 0.45], [lo + 0.3, 0.75]])], blink: Math.max(ss(t, dadW, dadW + 0.16) * (1 - ss(t, dadW + 0.26, dadW + 0.5)), 0.28 * hit), pitch: 8 + 3 * ss(t, dadW, dadW + 0.6), roll: -18 - 2 * ss(t, dadW + 0.1, dadW + 0.7) + ring(t, lo + 0.45, 0.8, 0.9, 2) },
-    glow: 0.18 + 0.72 * hit, josie: { near: B2 ? (g, k) => ({ grip: hold(g, k), pose: "onLid", top: true, ang: lerp(20, 128, out) }) : undefined, lean: 4 * ss(t, now - 0.1, now + 0.25) + 2 * drift(t, 3) }, jh: { expr: { from: "tender", to: "brave", u: ss(t, now - 0.3, now) }, look: [0.8, -0.7], talk: x.talk(L, t), dyaw: 0, pitch: -8 - 4 * ss(t, now - 0.1, now + 0.2) },
+    glow: 0.18 + 0.72 * hit, josie: { near: B2 ? (g, k) => ({ grip: hold(g, k), pose: "onLid", top: true, ang: lerp(20, 128, out) - 26 * gone }) : undefined, lean: 4 * ss(t, now - 0.1, now + 0.25) + 2 * drift(t, 3) }, jh: { expr: { from: "tender", to: "brave", u: ss(t, now - 0.3, now) }, look: [0.8, -0.7], talk: x.talk(L, t), dyaw: 0, pitch: -8 - 4 * ss(t, now - 0.1, now + 0.2) },
     lid: (b, k) => out > 0 && B2 ? { x: hold(gq, k)[0], y: hold(gq, k)[1], ang: -62 * out } : { x: b.at.lid.x, y: b.at.lid.y },
     steam: ([px, py], h, P, z) => { const m = h.mouth, e = h.eyeL, out = [-0.27 * 1180 * z, 0]; return lid < 0.02 ? "" : {
       behind: goldSteam({ from: [px, py + 8 * z], via: [[px + 40 * z, py - 170 * z], [px + 95 * z, py - 330 * z], [px + 50 * z, py - 520 * z], [px + 120 * z, py - 760 * z]], w: 40 * z, t, g: roll * 0.95, a: 0.7, n: 1, seed: 5 }),
@@ -135,7 +135,7 @@ function s26(t, x) {
       steam: ([px, py]) => goldSteam({ from: [px + 130, py + 16], via: [[px + 200, py - 110], [px + 320, py - 210], [px + 300, py - 380], [px + 390, py - 560]], w: 58, t, a: 0.7, n: 2, seed: 4 }) });
     return cam(R.svg, 1 + 0.035 * u, 420, 940);
   }
-  const [p0, p1] = c.pour, tip = ss(t, p0 - 0.05, p0 + 0.9), F = { face: [735, 1040], k: 1180, g: [262, 1110], jk: 230 };
+  const [p0, p1] = c.pour, tip = ss(t, p0 - 0.05, p0 + 0.96), F = { face: [735, 1040], k: 1180, g: [262, 1110], jk: 230 };
   let st = [0, 0];
   const R = handShot(t, x, { F, face: { expr: "childOpen", open: 0.85 + 0.05 * Math.sin(t * 5), yaw: -34, roll: -20, pitch: -8, look: [-0.8, 0.5], warm: 0.6, blink: 1 }, glow: 0.85, josie: { pour: 0.98 * tip, lean: 3 * tip }, jh: { expr: "tender", look: [0.9, lerp(0.3, 0.9, tip)], tear: 0.8, pitch: 2 + 12 * tip },
     steam: ([px, py], h, P) => { st = [P.lip.x, P.lip.y]; const m = h.mouth, pour = rng(t, p0 + 0.45, p1 + 0.3); return { front: WX.pourStream({ from: st, to: [m[0], m[1] + 26], u: pour, w: 34, t, steam: 0 }).svg + goldSteam({ from: [m[0] + 60, m[1] + 30], via: [[m[0] + 130, m[1] - 90], [m[0] + 90, m[1] - 230], [m[0] + 210, m[1] - 330], [m[0] + 190, m[1] - 520]], w: 40, t, g: 1 - (1 - rng(t, p0 + 0.4, p0 + 0.9)) ** 2, a: 0.7 * rng(t, p0 + 0.4, p0 + 0.7), n: 2, seed: 7 }) + goldSteam({ from: [px + 20, py + 10], via: [[px + 90, py - 110], [px + 60, py - 250], [px + 150, py - 400]], w: 40, t, a: 0.8 * (1 - 0.5 * tip), n: 2, seed: 4 }) }; } });
