@@ -78,7 +78,8 @@ export const SUBS = { on: true };
 
 // ---------------------------------------------------------------- kit
 const sm = ease;
-export const dripAt = (t) => { let l = null; for (const d of TIM.cues.drips) if (t >= d) l = d; return l === null ? null : t - l; };
+export const DRIP_FALL = 0.42;   // the drop leaves this long before its cue and LANDS on the cue (the sound sits on the cue)
+export const dripAt = (t) => { let l = null; for (const d of TIM.cues.drips) if (t >= d - DRIP_FALL) l = d - DRIP_FALL; return l === null ? null : t - l; };
 const moodFor = (s, t) => {
   const C = TIM.cues, m = SH[s.n].mood;
   if (s.n === "17a") return ["hearth", "moon", ease((t - C.lampOut) / 0.12)];

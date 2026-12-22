@@ -1,7 +1,7 @@
 # The Selkie's skin: the shot spec (director, 22 Dec 2026). Times come from timing.json (x.t0, x.t1, x.cues, x.word, LINE voEnd): write moves relative to THEM, never as bare numbers. Lengths in ( ) are 1x seconds.
 Story and lines: STORY.md (LOCKED). Views and head numbers: LIB/legend-sk-plan.mjs. "MUST" = what the shot is for.
 Rules for every shot: one slow camera move (push or drift 3-6 %, SP.cam on set + people together) unless HOLD. Eyes lead, head 3-4 f later, shoulders, arm, hand; one small overshoot. Nobody is ever still: breath, blinks, hair, cloth, flame; WATER MOVES IN EVERY SHOT that has any. A listener reacts within 6 f. The mouth takes x.talk(id, t) of the shot's own speaker only; Inga's story lines (I tells) never move her mouth.
-The skin drips only from x.drip(t): a drop leaves a whisker / flipper tip and lands within 0.45 s; between drips it only swells. No other falling drops.
+The skin drips only from x.drip(t): a drop leaves a whisker / flipper tip and lands at x.drip(t) = 0.42 s exactly (x.drip starts 0.42 s before the cue, the sound sits on the landing); between drips it only swells. No other falling drops.
 **The horror = a tender mother in a nightmare body.** Mom's touch, look and smile are loving in every frame; nobody snarls, nothing jumps at the camera. No blood, no wound. Inga is never in trouble in the water: no struggle, no bubbles from her, never a sinking child.
 
 ## STATE (read this first; a close-up's defaults are the state of its shot)
