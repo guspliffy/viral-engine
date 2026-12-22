@@ -8,7 +8,7 @@
 //   at(name) -> { x, y, k, s }: "ground" (middle of the frame, where the hooves stand) "moon" "window" "gable" "wall", or any [x, y, h] in cm.   cam   the camera.
 //   o: rainT (stillState(t, stops) of folklore/stillness.mjs, or a number)     moon 0..1 how far it is out of the clouds (default 1)     over  camera override
 //      tunnelAt { x, y, r }: from this point back to the left edge the beads are gone (the riders' size); burst [{ x, y, r, t0 }]: beads break there and fall; release { x, y, t0, v }: the rain comes back outward (all three as in stillness.rain)
-//      lamps [{ x, y, r, col, a }]: his head: beads near it turn green, a pool lies on the wet stones      drift px: clouds      n how many beads (default 66 SILL, 104 YARD)
+//      lamps [{ x, y, r, col, a }]: his head: beads near it turn green, a pool lies on the wet stones      drift px: clouds      n how many beads (default 66 SILL, 104 YARD; YARD 0 = none, the scene draws them)      wallTo cm: how far the wall and the stones run (default -720; a panning camera needs more)
 //   DY.nightBox(X, d, o)   the rainy night behind an opening (path d) for the cottage.     DY.kit(view, t, over)   the drawing tools both files share (not for scenes).
 // Deterministic. YARD 90-130 KB, SILL's outside 60 KB.
 import * as DU from "./legend-dul-look.mjs";
@@ -119,17 +119,17 @@ export function yard(view = "YARD", t = 0, o = {}) {
   const rp = X.pr([64, 125, 326]); hs += X.box([66, 112, 104, 146, 300, 372], { n: mix(M.wallst, M.night2, 0.15), w: M.wallstD, t: M.wallst, s: M.wallstD, e: M.wallstD, b: M.wallstD }, { grain: 2 }) + [72, 94].map((x) => X.box([x, x + 11, 118, 130, 380, 398], mix("#a8503e", M.night2, 0.35), { ink: 4 })).join("") + X.box([62, 116, 100, 150, 372, 380], { n: M.wallst, w: M.wallstD, t: M.wallst, s: M.wallstD, e: M.wallstD, b: M.wallstD });
   hs += fill(roof, mix(M.thatch, M.night2, 0.4)) + clip(roof, fill(X.pd([Rf(wx - 14, 60), Rf(440, 60), Rf(440, 126), Rf(wx - 14, 126)]), mix(M.thatch, M.moonDisc, 0.18), 0.4) + line(st, mix(M.thatchD, M.night, 0.2), 4, 0.9) + line(st2, mix(M.thatch, M.moonDisc, 0.3), 3, 0.7) + line(sc, mix(M.thatchD, M.night, 0.1), 5)) + ink(roof, 6.5, 12);
   let ev = ""; for (let u = wx - 11; u < 330; u += 4) ev += X.ld([u, -14, 229], [u + j(u, 1), -14.5, 219 + 4 * hash(u)]); hs += line(ev, mix(M.thatchD, M.thatch, 0.4), 6); void rp;
-  const wl = dryWall(X, 40, -720, 34, 92, 23), F = flags(X, -720, 560, -860, 0, { rh: 46, rw: 90 }), hid = DU.uid("h"), base = X.pr([0, 0, b])[1];
+  const wl = dryWall(X, 40, o.wallTo ?? -720, 34, 92, 23), F = flags(X, o.wallTo ?? -720, 560, -860, 0, { rh: 46, rw: 90 }), hid = DU.uid("h"), base = X.pr([0, 0, b])[1];
   s += `<g id="${hid}">${wl}${hs}</g>` + fill(`M-10,${r1(base - 6)}H1090V1930H-10Z`, mix(M.water, M.night, 0.35)) + F.svg;
   // everything upright lies on the wet stones once more
   let mb = ""; for (let i = 0; i < 9; i++) { const y = 1688 + i * 27, w = mr * Math.sqrt(Math.max(0.06, 1 - ((i - 4) / 4.7) ** 2)) * (0.9 + 0.2 * hash(i + 4)), cx = mx + 70 + Math.sin(t * 0.8 + i * 1.7) * 9, th = i % 3 === 1 ? 13 : 17; mb += `M${r1(cx - w)},${r1(y)}q${r1(w)},${-th} ${r1(2 * w)},0q${r1(-w)},${th} ${r1(-2 * w)},0Z`; }
   const gd = `M-10,${r1(base)}H1090V1930H-10Z`;
   s += clip(gd, `<use href="#${hid}" transform="translate(0,${r1(2 * base)}) scale(1,-1)" opacity=".42"/>` + `<rect x="-10" y="${r1(base)}" width="1100" height="700" fill="${M.water}" opacity=".34"/>` + fill(mb, M.moonDisc, 0.62 * (0.2 + 0.8 * (o.moon ?? 1))) + glow(wq[0], 2 * base - wq[1], 190, E.flame, 0.4) + ripples(X, base + 10, 1920, 34, 17, M.waterL, 0.42) + ripples(X, base + 20, 1920, 16, 57, mix(M.water, M.night, 0.5), 0.6)) + pool;
-  s += rain({ ...rn, box: [-10, -10, 1090, base], layer: "far" });
+  if (o.n !== 0) s += rain({ ...rn, box: [-10, -10, 1090, base], layer: "far" });
   const tf = fill(tuft(60, 1935, 200, 13, 3, sway) + tuft(1030, 1938, 180, 12, 23, sway), mix(M.leafD, M.night, 0.35)) + fill(tuft(10, 1935, 150, 9, 43, sway) + tuft(960, 1938, 110, 8, 63, sway), mix(M.leaf, M.night, 0.3));
   const names = { ground: null, moon: null, window: [161, 0, 168], gable: [40, 0, 100], wall: [-100, 40, 75] };
   const at = (nm) => { if (nm === "ground") return { x: 540, y: gy, s: X.sAt([0, -200, 0]), k: X.sAt([0, -200, 0]) * DP.HH }; if (nm === "moon") return { x: mx, y: my, r: mr }; const q = cam.project(Array.isArray(nm) ? nm : names[nm]); return { x: q.x, y: q.y, s: q.s, k: q.s * DP.HH }; };
   const mirror = (svg) => { const id = DU.uid("m"); return { id, svg: `<g id="${id}">${svg}</g>` }; };
   const reflect = (R0, yM = gy + 4) => `<g opacity=".62">${clip(`M-10,${r1(yM)}H1090V1930H-10Z`, `<use href="#${R0.id}" transform="translate(0,${r1(2 * yM)}) scale(1,-1)"/>`)}</g>` + clip(gd, ripples(X, yM + 6, 1920, 26, 97, mix(M.water, M.waterL, 0.25), 0.8));
-  return { back: s, mirror, reflect, front: rain({ ...rn, box, layer: "mid" }) + rain({ ...rn, box, layer: "near" }) + tf, light: glow(mx, my, 620, M.moonDisc, 0.16 * (o.moon ?? 1)) + glow(wq[0], wq[1], 230, E.flame, 0.42), at, cam, X, beads: () => beads({ ...rn, box }) };
+  return { back: s, mirror, reflect, front: (o.n === 0 ? "" : rain({ ...rn, box, layer: "mid" }) + rain({ ...rn, box, layer: "near" })) + tf, light: glow(mx, my, 620, M.moonDisc, 0.16 * (o.moon ?? 1)) + glow(wq[0], wq[1], 230, E.flame, 0.42), at, cam, X, beads: () => beads({ ...rn, box }) };
 }
