@@ -19,7 +19,8 @@ import * as LD from "../../../../tools/svg2d/lib/legend-dg-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
-export const HEAD = "";      // without it board-render writes the word "undefined" into the page: a black line on top of every frame
+// the page head: the caption font travels with the page (the farm's machines don't have it); without HEAD board-render writes "undefined" on top of the picture
+export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
 const DIR = "storyboards/series/legend/doppelganger";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
