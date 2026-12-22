@@ -16,7 +16,7 @@ const b13 = (t, x) => { const V = cam("WALL-OFF", t, x, { z: 1.03, from: 44.2, t
 const c13 = (t, x) => { const V = cam("SKIRT", t, x, { z: 1.04, at: [500, 900], from: 45.2 }), kl = at("klara", 60, 388, -30), ma = at("mama", 48, 360, -20), q = DW.place(V, kl), b = 1 - seg(t, 45.25, 8);
   return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [
     Ma(ma, "skirt", { st: { point: [q.x + 0.1 * q.k, q.y - 4.35 * q.k], sway: 0.5 * breath(t) }, head: head(t, { expr: "guard", look: (z) => track(z, [-0.6, 0.6], [46.1, [0.7, -0.2], 4]) }) }),
-    G(kl, "hideIn", { st: { x: q.x + (0.22 - 0.35 * b) * q.k, lean: 3 * (1 - b) }, head: { expr: "hide" } }, { z: 60 })] }); };
+    G(kl, "hideIn", { st: { x: q.x + (0.22 - 0.35 * b) * q.k, lean: 3 * (1 - b) }, head: { expr: "hide", yaw: 162, pitch: 12, roll: -8 } }, { z: 60 })] }); };
 D[13] = (t, x) => t < 44.2 ? a13(t, x) : t < 45.2 ? b13(t, x) : c13(t, x);
 
 export const shots = [{ shot: 12, draw: D[12] }, { shot: 13, draw: D[13] }];

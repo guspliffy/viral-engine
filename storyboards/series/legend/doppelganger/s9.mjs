@@ -14,7 +14,7 @@ D[20] = (t, x) => t < 70.75 ? a20(t, x) : b20(t, x);
 
 // ---------------------------------------------------------------- shot 21
 const a21 = (t, x) => { const V = cam("LETGO", t, x, { z: 1.04, at: [560, 800] }), pull = t < 74.7 ? 0.42 * lin(t, 73.05, 22) : 0.42 + 0.1 * lin(t, 75.0, 20);
-  return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: SH.letGoPair(V, t, { pull, open: 0,
+  return SC.scene(V, t, { die: x.die, door: 98, light: 0.3, wreath: false, cast: SH.letGoPair(V, t, { pull, open: 0,
     mama: { head: head(t, { expr: (q) => exprs(q, "guard", [73.1, "torn", 12]), look: (q) => track(q, [-0.3, 0.2], [73.4, [0.6, 0.5], 4], [74.85, [-0.9, 0], 4]), yaw: (q) => track(q, -20, [73.6, 10, 9], [74.95, -26, 9]), talk: (q) => x.talk("L21", q) }) },
     klara: { head: head(t, { expr: "fear", look: (q) => track(q, [0.6, -0.6], [73.8, [0.8, -0.8], 4], [75.2, [0.3, -0.9], 4]) }) } }) }); };
 const b21 = (t, x) => SC.scene(cam(punch("PAPA-FACE", 1.05, [540, 900], [580, 900]), t, x, { z: 1.03, from: 73.5, to: 74.7 }), t, { die: x.die, door: 98, wreath: false, cast: [ Pa(at("papa", 140, 288, 178), "shout", { st: { u: lin(t, 73.5, 9) }, head: head(t, { expr: "shout", talk: (q) => x.talk("L20", q), yaw: (q) => track(q, -10, [73.55, -34, 6, 0.08]) }) }) ] });

@@ -13,9 +13,10 @@ const a8 = (t, x) => { const o = x.cues.door_opens, u = clamp((t - 26.1) / 1.9),
     G(at("dg", -92, y, 78, -20), "run", { st: { phase: (t - 26.1) / 0.4, near: {}, }, head: head(t, { expr: (q) => exprs(q, "cry", [26.3, "hope", 8]), look: [0.8, -0.2], talk: (q) => x.talk("L06", q) }) }),
     Ma(at("mama", 40, 352, 180), "stand", { st: { }, head: { expr: "guard" } })] }); };
 const clamp = (v) => Math.max(0, Math.min(1, v));
+const seg8 = (t) => SH.seg(t, 27.8, 14);
 const b8 = (t, x) => { const u = clamp((t - 27.75) / 1.25), e = 1 - (1 - u) ** 2, bob = Math.abs(Math.sin((t - 27.75) * Math.PI / 0.4)) * (1 - e);
   return SC.scene(cam(punch("DOOR-FACE", 0.8, [540, 960], [540, 960]), t, x, { z: 1.03, from: 27.75 }), t, { die: x.die, door: 90, frost: 0.5, cast: [
-    G(at("dg", -120 + 86 * e, 346, 0, -8), "stand", (p) => ({ st: { turn: 0, y: p.y - 0.08 * p.k * bob, lean: 2 * Math.sin((t - 27.75) * Math.PI / 0.4) * (1 - e), near: { at: [p.x - 0.86 * p.k, p.y - 2.6 * p.k], pose: "open" }, far: { at: [p.x + 0.86 * p.k, p.y - 2.66 * p.k], pose: "open" } }, head: head(t, { yaw: 0, expr: (q) => exprs(q, "hope", [28.75, "cry", 9]), look: [0, -0.35], talk: (q) => x.talk("L06", q) }) }))] }); };
+    G(at("dg", -120 + 86 * e, 346, 0, -8), "stand", (p) => ({ st: { turn: 0, y: p.y - 0.08 * p.k * bob, lean: 2 * Math.sin((t - 27.75) * Math.PI / 0.4) * (1 - e), near: { at: [p.x - 0.12 * p.k, p.y - (2.55 + 0.25 * seg8(t)) * p.k], pose: "relax", ang: -20 }, far: { at: [p.x + 0.7 * p.k, p.y - 2.05 * p.k], pose: "relax", ang: 60 } }, head: head(t, { yaw: 0, expr: (q) => exprs(q, "hope", [28.75, "cry", 9]), look: [0, -0.35], talk: (q) => x.talk("L06", q) }) }))] }); };
 D[8] = (t, x) => t < 27.75 ? a8(t, x) : b8(t, x);
 
 export const shots = [{ shot: 7, draw: D[7] }, { shot: 8, draw: D[8] }];

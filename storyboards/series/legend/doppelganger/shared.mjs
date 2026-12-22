@@ -131,8 +131,8 @@ export function palmActor(V, o) {
   const col = (d, w) => LD.person(girlCol(d), w), side = (s, d, w) => ({ double: d, colours: s?.colours ?? col(d, w), ...s });
   const mk = (l, r) => palmMeet({ p: o.p, k: o.k, t: o.t, press: o.press, left: { ...side(o.left, 1, "out"), ...(l ? { colours: l } : {}) }, right: { ...side(o.right, 0, "in"), ...(r ? { colours: r } : {}) } });
   const put = (m) => m.parts.left.noHand + m.parts.right.noHand + (typeof o.mid === "function" ? o.mid(m) : o.mid ?? "") + m.parts.left.hand + m.parts.right.hand;
-  const cold = (d) => LD.person(girlCol(d), "out"), warm = (d) => MI.emberLit(girlCol(d));
-  let s; if (!o.lit) s = put(mk()); else { const u = o.lit.u, S = MI.swapLight({ x: o.p[0], y: o.p[1], w: o.lit.w ?? 460, h: o.lit.h ?? 1900 }, u); s = u <= 0.001 ? put(mk(cold(1), warm(0))) : u >= 0.999 ? put(mk(warm(1), cold(0))) : S.cut(put(mk(cold(1), cold(0))), put(mk(warm(1), warm(0)))) + S.rim; }
+  const cold = (d) => LD.person(girlCol(d), "out"), warm = (d) => MI.emberLit(girlCol(d), 0.14);
+  let s; if (!o.lit) s = put(mk()); else { const u = o.lit.u, S = MI.swapLight({ x: o.p[0], y: o.p[1], w: o.lit.w ?? 460, h: o.lit.h ?? 1900 }, u); s = u <= 0.001 ? put(mk(cold(1), warm(0))) : u >= 0.999 ? put(mk(warm(1), cold(0))) : S.cut(put(mk(cold(1), cold(0))), put(mk(warm(1), warm(0)))); }
   return { spot: { who: "klara", at: [1, V.C[1] - 84], h: V.C[2], yaw: 180 }, svg: s, shadow: false, mirror: false, z: 60 };
 }
 export function guardPair(t, o = {}) {

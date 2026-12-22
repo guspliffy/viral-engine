@@ -1,5 +1,6 @@
 // The Doppelgaenger, slice s8: shots 17, 18, 19. From SHOT-SPEC (22 Dec 2026). Pure functions of (t, x).
 import * as SH from "./shared.mjs";
+import * as OS from "../../../../tools/svg2d/lib/legend-dg-outside.mjs";
 import { girlBody, girlCol } from "../../../../tools/svg2d/lib/folklore/cast/dg-girl.mjs";
 import { holdHands } from "../../../../tools/svg2d/lib/folklore/cast/dg-parents.mjs";
 const { DW, LD, SC, lin, seg, track, exprs, head, breath, view, punch, cam, G, Pa, at } = SH;
@@ -9,7 +10,9 @@ const a17 = (t, x) => SC.scene(cam(punch("DOOR-FACE", 0.85, [540, 780], [540, 90
 const b17 = (t, x) => { const V0 = SH.view("YARD"), u = seg(t, 56.6, 60), V = cam({ ...V0, C: [64 - 30 * u, 352 + 16 * u, 128 + 22 * u], pitch: 8 + 3 * u }, t, x, { z: 1.03, from: 56.6, to: 58.55 });
   return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [ G(at("dg", -40, 340, 178, -8), "back", { st: { lean: 0.4 * breath(t), sway: track(t, 5, [56.6, 0, 20, 0.2]) }, head: head(t, { yaw: (q) => track(q, 170, [57.0, 186, 14], [57.9, 176, 14]), pitch: (q) => track(q, 0, [57.0, 12, 14]) }) })] }); };
 const c17 = (t, x) => { const V = cam("BOOTS", t, x, { z: 1.05, at: [540, 1200], from: 58.55 }), s = at("dg", -58, 352, 180, -20);
-  return SC.scene(V, t, { die: x.die, door: 98, wreath: false, cast: [ { spot: s, shadow: false, draw: (p) => { const b = girlBody("hover", { x: p.x, y: p.y, k: p.k, t, colours: LD.person(girlCol(1), "out"), double: 1, sway: breath(t) }); return b.back + b.front; } }] }); };
+  return SC.scene(V, t, { die: x.die, door: 98, out: { lit: 0.1 }, wreath: false, cast: [ { spot: s, shadow: false, draw: (p) => { const b = girlBody("hover", { x: p.x, y: p.y, k: p.k, t, colours: LD.person(girlCol(1), "out"), double: 1, sway: breath(t), lift: 0.24 }); return b.back + b.front; } }],
+    over: () => { const p = DW.place(V, s), y = p.y, M = LD.M, ridge = `<path d="M-10 ${LD.n(y + 34)}C160 ${LD.n(y - 6)} 330 ${LD.n(y + 6)} 540 ${LD.n(y)}S900 ${LD.n(y - 14)} 1090 ${LD.n(y + 26)}V1930H-10Z" fill="${M.snow}"/><path d="M-10 ${LD.n(y + 120)}C240 ${LD.n(y + 60)} 420 ${LD.n(y + 130)} 640 ${LD.n(y + 96)}S960 ${LD.n(y + 60)} 1090 ${LD.n(y + 104)}V1930H-10Z" fill="${M.snowS}" opacity=".6"/><path d="M150 ${LD.n(y + 8)}C330 ${LD.n(y + 2)} 760 ${LD.n(y - 4)} 930 ${LD.n(y + 4)}L1010 1930H70Z" fill="${LD.E.candle}" opacity=".5"/>`;      // the snow's surface: a clear gap of night between it and her soles, no shadow on it
+      return ridge + [[58.75, 0.02, 12, 50], [59.05, 0.1, 9, 44], [59.4, 0.05, 11, 40]].map(([t0, d, r, F], i) => { const u = lin(t, t0, F); return u <= 0 || u >= 1 ? "" : OS.flake([[p.x - 1.5 * p.k, p.y - (0.75 - d) * p.k], [p.x - 0.5 * p.k, p.y - (0.13 + d * 0.4) * p.k], [p.x + 0.4 * p.k, p.y - (0.1 + d * 0.4) * p.k], [p.x + 1.4 * p.k, p.y - 0.02 * p.k]], u, { r: r * 1.5, seed: i + 3 }); }).join(""); } }); };      // flakes drift through UNDER her soles
 D[17] = (t, x) => t < 56.6 ? a17(t, x) : t < 58.55 ? b17(t, x) : c17(t, x);
 
 // ---------------------------------------------------------------- shot 18
