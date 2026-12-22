@@ -15,6 +15,7 @@
 //   hair      strands from the crown and a broken gloss band
 // Detail follows size: k < 45 shapes only, k >= 70 folds and strands, k >= 110 lids, lips and finger lines.
 import { INK, n, D2R, lerp, lerp2, clamp, mix, uid, smoothD, line, ellipse, inkW, lineW, toScreen, headLocal, FINE, P2, eyesSvg } from "./draw.mjs";
+import { project } from "../../kit/skeleton.mjs";
 
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -36,7 +37,7 @@ export function form(d, pts, fill, shade, k, o = {}) {
   const m = Math.min(band * 0.62 * w, 0.24 * k), e = Math.min(0.08 * w, 0.028 * k);
   // the shade = what the same path, moved toward the light, no longer covers
   let s = `<path d="${FAR}${d}" fill="${shade}" fill-rule="evenodd" transform="translate(${n(G.L[0] * m)},${n(G.L[1] * m * 0.6)})"/>`;
-  if (G.a > 0 && e >= 0.8 && o.lit !== false) s += `<path d="${FAR}${d}" fill="${light(fill, 0.5)}" fill-rule="evenodd" opacity="${n(Math.min(0.9, G.a * 1.5))}" transform="translate(${n(-G.L[0] * e)},${n(-G.L[1] * e)})"/>`;
+  if (G.a > 0 && e >= 0.8 && (o.lit ?? 1) > 0.05) s += `<path d="${FAR}${d}" fill="${light(fill, 0.5)}" fill-rule="evenodd" opacity="${n(Math.min(0.9, G.a * 1.5) * (o.lit ?? 1))}" transform="translate(${n(-G.L[0] * e)},${n(-G.L[1] * e)})"/>`;
   return s;
 }
 export function shapeFine(d, pts, fill, shade, k, o = {}) {
@@ -81,7 +82,7 @@ export function foldsIn(hem, a, b, fill, shade, k, sw = 0, nf = Math.max(3, Math
 export function robeFolds(d, sk, fill, shade, k) { const T = sk.fine; return !T || k < 45 || Math.max(T.cloth.sit ?? 0, T.cloth.kneel ?? 0) > 0.8 ? "" : clip(d, foldsIn(sk.slice(3, 8), sk[0], sk[10], fill, shade, k, (T.cloth.swing ?? 0) * k)); }
 // a skirt / dress / robe: skirtPts() tags its points; the outline gets a waving hem (and a neck slope when it starts at the shoulders), then folds
 export function skirtFine(pts, fill, shade, k, o = {}) {
-  const T = pts.fine, B = T.B, low = clamp(Math.max(T.cloth.sit ?? 0, T.cloth.kneel ?? 0)), hem = pts.slice(3, 8), wl = pts[0], wr = pts[10], hw = Math.abs(hem[4][0] - hem[0][0]) / k;
+  const T = pts.fine, B = T.B, low = clamp(Math.max(T.cloth.sit ?? 0, T.cloth.kneel ?? 0, 0.75 * (T.cloth.tent ?? 0))), hem = pts.slice(3, 8), wl = pts[0], wr = pts[10], hw = Math.abs(hem[4][0] - hem[0][0]) / k;
   const nf = Math.max(3, Math.round(3 + hw * 1.6)), amp = 0.028 * k * (1 - 0.7 * low), H2 = [];
   for (let i = 0; i <= nf * 4; i++) { const u = i / (nf * 4), p = polyAt(hem, u); H2.push([p[0], p[1] + (i % 4 === 2 ? -amp : i % 4 === 0 ? amp * 0.5 : 0) * (i && i < nf * 4 ? 1 : 0.3)]); }
   const out = [pts[0], pts[1], pts[2], ...H2, pts[8], pts[9], pts[10]];
@@ -149,7 +150,7 @@ function limb(a, b, c, prof, u0 = 0, u1 = 2, round = 0.24) {
 const bendOf = (a, b, c) => { const p = Math.atan2(b[1] - a[1], b[0] - a[0]), q = Math.atan2(c[1] - b[1], c[0] - b[0]); return Math.atan2(Math.sin(q - p), Math.cos(q - p)) / D2R; };   // + = turns clockwise on screen
 // folds at a bend: three leaves fan out of the inner side of the joint
 function bendFolds(a, b, c, wpx, shade, k) {
-  const be = bendOf(a, b, c), f = clamp((Math.abs(be) - 12) / 50); if (f <= 0 || k < 45) return "";
+  const be = bendOf(a, b, c), f = clamp((Math.abs(be) - 12) / 50) * clamp(Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])) / wpx - 1); if (f <= 0 || k < 45) return "";
   const sd = Math.sign(be), ta = [(b[0] - a[0]), (b[1] - a[1])], tc = [(c[0] - b[0]), (c[1] - b[1])], ma = Math.hypot(...ta) || 1, mc = Math.hypot(...tc) || 1, bis = [ta[0] / ma - tc[0] / mc, ta[1] / ma - tc[1] / mc], mb = Math.hypot(...bis) || 1;
   const root = [b[0] - bis[0] / mb * wpx * 0.42, b[1] - bis[1] / mb * wpx * 0.42]; let p = "";
   for (const [v, l] of [[-0.75, 0.62], [0, 0.55], [0.75, 0.62]]) { const an = Math.atan2(bis[1], bis[0]) + v * sd, q = [root[0] + Math.cos(an) * wpx * l, root[1] + Math.sin(an) * wpx * l]; p += leaf(q, root, 0.16 * wpx * f) + " "; }
@@ -181,16 +182,17 @@ export function armFine(ctx, S, fit, far, h) {
   const ul = Math.hypot(el[0] - sh0[0], el[1] - sh0[1]) || 1, u = [(el[0] - sh0[0]) / ul, (el[1] - sh0[1]) / ul], ax = [(pv[0] - nk[0]), (pv[1] - nk[1])], al = Math.hypot(...ax) || 1;
   const down = clamp((u[0] * ax[0] + u[1] * ax[1]) / al, -1, 1), raise = clamp((Math.acos(down) / D2R - 25) / 60);
   // the joint sits a little inside the body, so the shoulder is a slope and not a knob
-  const sh = [sh0[0] + (nk[0] - sh0[0]) * 0.13 * (1 - as) + ax[0] / al * 0.09 * k, sh0[1] + ax[1] / al * 0.09 * k];
+  const sh = h.cap ? sh0 : [sh0[0] + (nk[0] - sh0[0]) * 0.13 * (1 - as) + ax[0] / al * 0.09 * k, sh0[1] + ax[1] / al * 0.09 * k];
   const inner = ((nk[0] + pv[0]) / 2 - sh[0]) * -u[1] + ((nk[1] + pv[1]) / 2 - sh[1]) * u[0] >= 0 ? "L" : "R";   // which side of the limb faces the trunk (L = (-t.y, t.x))
   const sl = fit.sleeve, dim = (x, xs) => (far ? mix(x, xs, 0.45) : x), skin = c.skin, C2 = far ? { ...c, skin: dim(c.skin, c.skinS) } : c;
-  const hand = handFine(h.m, el, wr, P.hand * k, C2, k, h.pose, h.thumb, h.dir);
+  const hand = h.none ? { ink: "", fill: "" } : handFine(h.m, el, wr, h.size ?? P.hand * k, C2, k, h.pose, h.thumb, h.dir);
   const bare = limb(sh, el, wr, [[0, aw * 1.0], [0.25, aw * 1.1], [0.95, aw * 0.8], [1.3, aw * 0.86], [2, aw * 0.56]], sl ? 0.3 : 0, 2.02);
+  const lit = clamp((112 - Math.abs(bendOf(sh, el, wr))) / 26);   // a tightly folded sleeve overlaps itself: its lit edge would show as a light wedge in the crook
   const paint = (lm, fill, shade, a0, a1, end, folds, parts) => {
     const pts = lm.closed(0.9, end), d = smoothD(pts, true, 0.4), N = lm.L.length, iA = Math.round(a0 * (N - 1)), iB = Math.round(a1 * (N - 1)), out = inner === "L" ? lm.R : lm.L, inn = inner === "L" ? lm.L : lm.R;
     const ink = [...out.slice(iA), ...(end ? [[lm.ax.at(-1).p[0] + lm.ax.at(-1).t[0] * lm.ax.at(-1).h * end, lm.ax.at(-1).p[1] + lm.ax.at(-1).t[1] * lm.ax.at(-1).h * end]] : []), ...inn.slice(iB).reverse()];
     const iw = n(2 * inkW(k));
-    const res = [(far || !a0 && !a1 ? `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${iw}" stroke-linejoin="round"/>` : `<path d="${smoothD(ink, false, 0.4)}" fill="none" stroke="${INK}" stroke-width="${iw}" stroke-linejoin="round" stroke-linecap="round"/>`), `<path d="${d}" fill="${fill}"/>` + clip(d, form(d, pts, fill, shade, k, { band: 0.5 }) + folds)];
+    const res = [(far || !a0 && !a1 ? `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${iw}" stroke-linejoin="round"/>` : `<path d="${smoothD(ink, false, 0.4)}" fill="none" stroke="${INK}" stroke-width="${iw}" stroke-linejoin="round" stroke-linecap="round"/>`), `<path d="${d}" fill="${fill}"/>` + clip(d, form(d, pts, fill, shade, k, { band: 0.5, lit }) + folds)];
     return parts ? res : res.join("");
   };
   // where the ink starts: the outer line at the shoulder's top, the inner one at the armpit; over the body in profile both start lower
@@ -208,7 +210,21 @@ export function armFine(ctx, S, fit, far, h) {
   }
   const mouthOf = [sv.L.at(-1), [e.p[0] + e.t[0] * e.h * 0.28, e.p[1] + e.t[1] * e.h * 0.28], sv.R.at(-1)];   // the cuff's opening: a dark lens the wrist comes out of
   const lens = `<path d="${smoothD([mouthOf[0], [e.p[0] + e.t[0] * e.h * 0.32, e.p[1] + e.t[1] * e.h * 0.32], mouthOf[2], [e.p[0] - e.t[0] * e.h * 0.1, e.p[1] - e.t[1] * e.h * 0.1]], true, 0.5)}" fill="${mix(shade, "#1a1040", 0.45)}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
-  return (to < 1.3 ? lens : "") + skinArm + paint(sv, fill, shade, ua / to, ub / to, 0.12, folds);
+  // the upper arm points at us: a round elbow under the sleeve instead of a cut end
+  const knob = h.cap || h.deep && ul < 0.7 * aw ? `<circle cx="${n(el[0])}" cy="${n(el[1])}" r="${n(0.6 * aw)}" fill="${fill}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}"/>` : "";
+  if (h.near && to > 1.3) return paint(sv, fill, shade, ua / to, ub / to, 0.12, folds) + hand.ink + hand.fill;   // the forearm points at the camera: the hand stands before its own sleeve
+  return knob + (to < 1.3 ? lens : "") + skinArm + paint(sv, fill, shade, ua / to, ub / to, 0.12, folds);
+}
+
+// the sole of a foot that is lifted toward the camera (a runner from behind, a kneeling person's feet): seen when the underside faces us
+export function soleFine(ctx, S, outline) {
+  const { R, P, c, k, at } = ctx, J = R.J, he = J["heel" + S], to = J["toe" + S], an = J["ankle" + S], sb = (a, b) => a.map((v, i) => v - b[i]), dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], un = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+  const fw = un(sb(to, he)), u0 = sb(an, he), up = un(sb(u0, fw.map((v) => v * dt(u0, fw)))), Y = R.Y * D2R, see = -dt(up, [-Math.sin(Y), 0, Math.cos(Y)]);
+  if (see < 0.12 || k < 24) return "";
+  const sd = [fw[1] * up[2] - fw[2] * up[1], fw[2] * up[0] - fw[0] * up[2], fw[0] * up[1] - fw[1] * up[0]], q = (a, b) => P2(project([0, 1, 2].map((i) => lerp(he[i], to[i], a) + sd[i] * b * P.foot), at, R.Y, J.pelvis));
+  const pts = [[0.02, 0], [0.04, 0.1], [0.2, 0.125], [0.45, 0.1], [0.72, 0.16], [0.9, 0.13], [0.98, 0], [0.9, -0.13], [0.72, -0.16], [0.45, -0.1], [0.2, -0.125], [0.04, -0.1]].map(([a, b]) => q(a, b)), bare = c.shoe === c.skin, col = bare ? mix(c.skinS, "#c8705a", 0.18) : mix(c.sole ?? mix(c.shoe, "#ffffff", 0.3), c.shoe, 0.35), d = smoothD(pts, true, 0.4);
+  const mark = bare ? ellipse(q(0.74, 0), 0.1 * P.foot * k * clamp(see + 0.2), 0.07 * P.foot * k * clamp(see + 0.2), mix(c.skin, "#e08a78", 0.25), { op: 0.7 }) : line([q(0.3, 0.12), q(0.3, -0.12)], mix(c.shoe, "#0b0710", 0.4), Math.max(1, 0.02 * k));
+  return clip(smoothD(outline, true, 0.3), `<path d="${d}" fill="${col}"/>` + clip(d, mark));
 }
 
 export function legFine(ctx, S, fit, far, bandOf) {

@@ -119,6 +119,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
   hand spot or a body slide by hand. Every person is drawn through `live()` (`stock/life.mjs`, 21 Dec 2026: head leads, moves
   settle, cloth trails, listeners react); a monster's back, neck or tentacle bends through its `chain()`.
+  Poses, running and two people together (hiding, kneeling, hugs, hand in hand) come from the pose library (`stock/ACTIONS.md`,
+  21 Dec 2026): look there before a slice makes a pose of its own; running is runTo / runPast / runDeep, never A.run.
 - Finish (21 Dec 2026, Jonny: more detail in characters, monsters and scenes): every new video makes its people with `fine: true`
   and gives them the shot's light (`fine: { light: { from, col, a } }`, `stock/fine.mjs`); every set goes through `dressSet(svg, look.M)`
   and `lightRoom()`, every person throws a `castShadow()`, air moves (`motes` / `embers` / `mist`), and the monster's hide comes from
