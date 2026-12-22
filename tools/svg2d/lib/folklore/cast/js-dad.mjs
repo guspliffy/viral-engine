@@ -25,7 +25,7 @@
 //     drink       27          = land, huge, arms out of the picture, jaw open over Mom; throat 0..1, ribs 0..1
 //     post        32          view "side": post: [x0, x1] screen. u 0..1 the arms snap shut round it. back = far arm | POST | front = body, near arm, neck, head | hands = the far hand's lobes round the post
 //                 33          view "low": cheek on the post, free 0..2 (one lobe, a second one lets go)
-//                 34-37       view "behind": back = body, neck, head | POST | hands = the hands on it.   loose 0..1 one arm lets go and hangs; snapTo + u = the head jerks to a yaw
+//                 34-37       view "behind": back = body, neck, head | POST | hands = the hands on it.   loose 0..1 one arm lets go and hangs (hang: { W, EL } = another place for its wrist and elbow, hh from the head); snapTo + u = the head jerks to a yaw
 //   liftHand({ to: [x, y], k, lift 0..1, state })  7B: arm + stiff mitten from the right edge; lift 0 = hanging below the picture, 1 = the hand at `to`.  -> { svg, at: { hand } }
 //
 //   dadHead(o) -> { back "", front, at }      o = { x, y, k, yaw (+ = SCREEN RIGHT, 0 front, 90 profile, 180 from behind, all drawn), pitch (+ down), roll (+ clockwise),
@@ -406,7 +406,7 @@ function post(c) {
     const px = st.post ?? [845, 944], pc = c.inv([(px[0] + px[1]) / 2, 0])[0], lo = clamp(st.loose ?? 0), B = bodyFront(c), y0 = lerp(-22, st.snapTo ?? -22, st.snapTo != null ? u : 0);
     if (!st.neckTo) c.st = { ...st, neckTo: [c.X - .2 * c.k * c.f, c.Y] };   // the face stands clear of the wood
     const h = headOf(c, { yaw: y0, pitch: 4, roll: 7 }), S1 = [-.68, 1.06], S2 = [.68, 1.06];
-    const on = [pc - .3, 1.42], fr = [-1.38, 1.5], W1 = wristOf(c, st.near, l2(on, fr, lo), S1), EL = l2([-.62, 1.9], [-1.12, 1.05], lo);
+    const on = [pc - .3, 1.42], fr = st.hang?.W ?? [-1.38, 1.5], W1 = wristOf(c, st.near, l2(on, fr, lo), S1), EL = l2([-.62, 1.9], st.hang?.EL ?? [-1.12, 1.05], lo);
     const near = arm(c, { S: c.T(S1), W: W1, EL: c.T(EL), ws: .25, wc: .21, clouds: [], patch: false, owner: "dad.near", side: -1, kind: "hold", kindTo: "reach", ku: lo, size: lerp(.85, 1, lo), ang: lerp(-8, 104, lo), seed: 1, pose: "flat" });
     const far = arm(c, { S: c.T(S2), W: wristOf(c, st.far, [pc + .4, .8], S2), EL: c.T([pc + .78, 1.3]), ws: .25, wc: .21, clouds: [], patch: true, patchAt: .4, owner: "dad.far", side: 1, kind: "hold", size: .85, raise: [clamp(st.free ?? 0), clamp((st.free ?? 0) - 1), 0], ang: 186, seed: 2, pose: "flat" });
     const nk = neck(c, c.T([0, .82]), h.at.neckTop, { back: 1, wB: .24, wT: .2, ice: false });

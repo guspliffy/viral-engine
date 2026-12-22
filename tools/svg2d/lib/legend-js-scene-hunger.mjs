@@ -67,6 +67,7 @@ export function mouth(st) {
 let LOG = [];   // who has a visible cloud in this frame (cloudsOf)
 const breath = (who, o) => { if (BR.puffs(o).length) LOG.push(who); return BR.breathing(o); };   // the rhythm
 const one1 = (who, o) => { if (o.u > 0 && o.u < 1) LOG.push(who); return BR.cloud(o); };             // a single cloud
+const flow = (who, o, round) => { const L = BR.puffs(o); if (L.length) LOG.push(who); return L.map((q) => BR.parts({ x: o.x, y: o.y, dir: (o.dir ?? -15) + (q.dir ?? 0), u: q.u, size: q.size, seed: q.seed, round })).join(""); };   // the rhythm, but the clouds part on a face
 const HEAD = { girl: HD.girlHead, mom: HD.momHead }, BODY = { girl: BD.girlBody, mom: BD.momBody };
 // one whole person -> { svg, under, hands, at, h }
 function who(name, pose, st, ho = {}) {
@@ -86,20 +87,22 @@ function over(st) {
   const gs = lit(G.svg, { dir: -1 }), hs = G.h;
   return shell({ at: [540, 1000], z: st.z }, R.back + d.back + (dy ? `<g transform="translate(0 ${r1(dy)})">${gs}</g>` : gs) + d.front + d.handsUnder + d.hands + (st.air?.({ mouth: [hs.mouth[0], hs.mouth[1] + dy], corner: hs.corner, d: d.at }) ?? "") + R.front + R.light);
 }
+// her last cloud, one and the same through 23 and 24: out of her mouth, through the gap between them, up past his face
+const lastCloud = (q) => one1("girl", { x: tk(q, [[0.05, 522], [0.45, 545], [1.5, 415], [2.1, 310], [3.5, 250]]), y: tk(q, [[0.05, 1290], [0.45, 1250], [1.5, 1010], [2.6, 700], [3.5, 480]]), dir: -70, u: (q - 0.05) / 3.6, size: 300, seed: 4 });
 const S = {};
 S[23] = (t, x) => {
   const s = x.s, sn = sniff(s, [[0.8, 0.34], [1.18, 0.3]]), up = jerk(s, [[0, 0], [0.2, 1]], 4), [tx, ty] = tremble(s, s > 0.9 ? 1.5 : 0);
   return over({ t, z: 1 + 0.03 * x.u,
-    dad: { neckTo: [lerp(735, 600, up), lerp(790, 575, up) + 10 * sn], yaw: lerp(-46, -20, up), pitch: lerp(6, 14, up), roll: lerp(-4, -12, up), open: jerk(s, [[0, 0], [0.3, 1]], 3), look: [-0.5, 0.9], cross: 0, nostril: sn, breath: sn, ribs: 0.4 + 0.6 * sn, jaw: 1.1 },
+    dad: { neckTo: [lerp(735, 600, up), lerp(790, 612, up) + 10 * sn], yaw: lerp(-46, -20, up), pitch: lerp(6, 14, up), roll: lerp(-4, -12, up), open: jerk(s, [[0, 0], [0.3, 1]], 3), look: [-0.5, 0.9], cross: 0, nostril: sn, breath: sn, ribs: 0.4 + 0.6 * sn, jaw: 1.1 },
     girlSt: { head: [430 + tx, 1240 + ty], breath: 0.3 }, girlHead: { expr: ex(s, [[0, "bliss"], [0.88, "wide", 0.12]]), blink: s < 0.88 ? 1 : 0, look: [0.3, s > 0.95 ? -1 : 0], tears: 0.3 },
-    air: (a) => breath("girl", { t: s, x: a.mouth[0], y: a.mouth[1], dir: 200, size: 210, phase: 0.05, to: 0.4, seed: 4 }) });
+    air: (a) => lastCloud(s) });
 };
 S[24] = (t, x) => {
-  const s = x.s, sl = tk(s, [[1.1, 0], [2.05, 1]]), up = jerk(s, [[0, 0], [0.62, 0.5], [1.12, 1]], 4), sn = sniff(s, [[0.3], [0.8], [1.35], [1.9]]), [tx, ty] = tremble(s, 2), u = clamp((s + 0.25) / 2.3);
-  return over({ t, z: 1.03 + 0.03 * x.u, dy: sl * sl * 520,
-    dad: { neckTo: [lerp(600, 640, up), lerp(575, 520, up)], yaw: lerp(-20, -34, up), pitch: lerp(14, -25, up), roll: -12, open: 1, look: [-0.6, lerp(0.8, -1, up)], cross: 0, nostril: sn, breath: sn, ribs: 0.4 + 0.6 * sn, jaw: 1.1 },
+  const s = x.s, sl = clamp((s - 1.1) / 1.05), up = jerk(s, [[0, 0], [0.62, 0.5], [1.12, 1]], 4), sn = sniff(s, [[0.3], [0.8], [1.35], [1.9]]), [tx, ty] = tremble(s, 2);
+  return over({ t, z: 1.03 + 0.03 * x.u, dy: ease(sl) * sl * 420,
+    dad: { neckTo: [lerp(600, 640, up), lerp(612, 535, up)], yaw: lerp(-20, -34, up), pitch: lerp(14, -25, up), roll: -12, open: 1, look: [-0.6, lerp(0.8, -1, up)], cross: 0, nostril: sn, breath: sn, ribs: 0.4 + 0.6 * sn, jaw: 1.1 },
     girlSt: { head: [430 + tx, 1240 + ty], slide: sl }, girlHead: { expr: s > 1 ? { from: "terror", to: "brave", u: seg(s, 1, 1.3) } : "terror", hold: 1, strain: 0.3 + 0.4 * x.u, blink: 0, look: [lerp(0.3, -0.2, sl), lerp(-1, 0.4, sl)], tears: 0.35 },
-    air: (a) => one1("girl", { x: 330 - 40 * u, y: lerp(1290, 640, u ** 0.85), dir: 255, u: 0.12 + 0.86 * u, size: 330, seed: 4 }) });
+    air: (a) => lastCloud(s + 1.5) });
 };
 
 // =====================================================================================================================================
@@ -107,16 +110,16 @@ S[24] = (t, x) => {
 // =====================================================================================================================================
 S[25] = (t, x) => {
   const s = x.s, br = x.word("L20", 7) - x.t0, R = JH.hall("BED", t, { door: 0, candle: 0.1 }), v = V("BED"), m = V("BED", "mom"), sn = sniff(s, [[br + 0.35, 0.4]]);
-  const o = { t: s, period: 1.62, phase: 0.05, seed: 7, size: 250 }, ex1 = BR.exhale(s, o), yaw = jerk(s, [[0, 180], [br, 92]], 4);
+  const o = { t: s, period: 1.5, phase: 0.75, seed: 7, size: 290 }, ex1 = BR.exhale(s, o), yaw = jerk(s, [[0, 180], [br, 92]], 4);
   const M1 = who("mom", "lie", { ...m, flip: true, t, breath: 1 - ex1 }, { expr: "asleep", blink: 1 });
-  const d = dad("backTurn", { ...v, t, light: 1, yaw, roll: jerk(s, [[0, 0], [1.0, 7], [br - 0.03, 0]], 3), jaw: 1.1, look: [0.8, 0.2], nostril: sn, breath: sn });
+  const d = dad("backTurn", { ...v, head: [225, 1000], t, light: -1, under: 0.4, yaw, roll: jerk(s, [[0, 0], [1.0, 7], [br - 0.03, 0]], 3), jaw: 1.1, look: [0.8, 0.2], nostril: sn, breath: sn });
   return shell({ z: 1 + 0.05 * ease(x.u), at: [820, 1080] }, R.back + lit(M1.svg, { dir: -1, w: 3 }) + R.mid + R.front + breath("mom", { ...o, x: M1.h.mouth[0], y: M1.h.mouth[1], dir: -110 }) + d.back + d.front + d.handsUnder + d.hands + R.light);
 };
 
 // =====================================================================================================================================
 // 26, 29: JUMP. We only ever see him landed
 // =====================================================================================================================================
-const PLACE = [{ head: [225, 1075], k: 132, floor: 1240 }, { head: [300, 1130], k: 205, floor: 1385 }, { head: [650, 850], k: 325, floor: 1300 }];
+const PLACE = [{ head: [212, 1062], k: 150, floor: 1246 }, { head: [292, 1120], k: 240, floor: 1420 }, { head: [650, 850], k: 325, floor: 1300 }];
 function jump(st) {
   const { t } = st, R = JH.hall("JUMP", t, { door: 0, candle: 0.12, jump: st.dark ?? 0, breath: st.mb ?? 0 }), m = V("JUMP", "mom"), d = dad("land", { t, ...st.dad });
   const Mo = who("mom", "lie", { ...m, t, breath: st.mb ?? 0 }, { expr: "asleep", blink: 1, pale: st.pale ?? 0 }), dh = st.dad;
@@ -153,20 +156,20 @@ S[27] = (t, x) => {
 S[28] = (t, x) => {
   const s = x.s, w = (n) => x.word("L21", n) - x.t0, v = V("SHOUT", "girl"), R = JH.hall("SHOUT", t, { door: 0, candle: 0.2 }), tk1 = x.talk("L21", t), blow = seg(s, 1.5, 1.62) * (1 - seg(s, 2.2, 2.45));
   const [tx, ty] = tremble(s, s < 0.1 ? 4 : 1), kick = 0.1 * Math.max(0, 1 - Math.abs(s - w(0) - 0.12) / 0.2) + 0.07 * Math.max(0, 1 - Math.abs(s - w(1) - 0.1) / 0.25) + 0.13 * blow;
-  const G = who("girl", "bust", { head: [v.head[0] + tx - 20 + kick * 160, v.head[1] + 20 + ty + kick * 120], k: v.k, t, sh: s < 0.1 ? 1 : lerp(0.9, 0.25, seg(s, 1.5, 1.8)) , lean: kick * 24, breath: 1 - blow, light: -1 },
+  const G = who("girl", "bust", { head: [v.head[0] + tx - 95 + kick * 160 - 60 * seg(s, 1.35, 1.7), v.head[1] + 20 + ty + kick * 120], k: v.k, t, sh: s < 0.1 ? 1 : lerp(0.9, 0.25, seg(s, 1.5, 1.8)) , lean: kick * 24, breath: 1 - blow, light: -1 },
     { expr: ex(s, [[0, "terror"], [0.06, "brave", 0.08], [2.25, "idea", 0.2]]), hold: 1 - seg(s, 0.05, 0.12) + seg(s, 1.36, 1.46) * (1 - seg(s, 1.5, 1.56)), talk: Math.max(tk1, blow * 0.75), blink: 0, yaw: 24, dpitch: -10 * kick, look: [0.8, -0.2], tears: 0.55, strain: 1 });
   const mw = [0, 1, 2].map((n) => [w(n), w(n) + 0.3]), m = G.h.mouth;
-  return shell({ z: 1.0 + 0.05 * ease(x.u), at: [540, 1000] }, R.back + lit(G.svg, { dir: -1 }) + R.front + breath("girl", { t: s, x: m[0], y: m[1], dir: -12, size: 520, phase: 90, words: mw, seed: 3 }) + one1("girl", { x: m[0], y: m[1], dir: -8, u: (s - 1.52) / 1.95, size: 900, seed: 6 }) + R.light);
+  return shell({ z: 1.0 + 0.05 * ease(x.u), at: [540, 1000] }, R.back + lit(G.svg, { dir: -1 }) + R.front + breath("girl", { t: s, x: m[0], y: m[1], dir: -12, size: 520, phase: 90, words: mw, seed: 3 }) + one1("girl", { x: m[0] - 30 * seg(s, 1.6, 2.4), y: m[1] + 120, dir: 4, u: (s - 1.56) / 2.1, size: 620, seed: 11 }) + one1("girl", { x: m[0], y: m[1], dir: -38, u: (s - 1.52) / 1.95, size: 860, seed: 6 }) + R.light);
 };
 
 // =====================================================================================================================================
 // 30: BACK. She walks backwards; her hand finds the post
 // =====================================================================================================================================
-const BPL = [{ head: [890, 1062], k: 128, floor: 1222 }, { head: [845, 1035], k: 192, floor: 1290 }, { head: [815, 985], k: 285, floor: 1345 }];
+const BPL = [{ head: [890, 1052], k: 140, floor: 1222 }, { head: [850, 1080], k: 215, floor: 1346 }, { head: [790, 1080], k: 340, floor: 1492, spread: 1.3 }];
 S[30] = (t, x) => {
   const s = x.s, w = (n) => x.word("L22", n) - x.t0, only = w(4), arms = w(7), l = land(s, [0, 0.9, only]), p = BPL[l.i], R = JH.hall("BACK", t, { door: 0, candle: 0.1, jump: l.dark });
-  const walk = tk(s, [[0, 0], [arms, 1]]), hit = seg(s, arms - 0.05, arms + 0.12), g = V("BACK", "girl"), ph = 2.4 * walk, rootX = 505 - 175 * walk, P = R.at("postR");
-  const G = who("girl", "walkBack", { head: [rootX, g.head[1] + 40], k: g.k, t, phase: ph, feel: 1, sh: 1, light: 1, far: { pose: "feel", grip: [lerp(rootX - 230, P[0] - 34, seg(s, arms - 0.7, arms)), lerp(1330, 1290, seg(s, arms - 0.7, arms)) + (1 - hit) * 16 * Math.sin(s * 9)], mix: seg(s, 0.1, 0.5) } },
+  const walk = tk(s, [[0, 0], [arms, 1]]), hit = seg(s, arms - 0.05, arms + 0.12), g = V("BACK", "girl"), ph = 2 * walk, rootX = 575, now = rootX - BD.walkRoot(ph, 0.56) * g.k, P = R.at("postR");
+  const G = who("girl", "walkBack", { head: [rootX, g.head[1] + 40], k: g.k, t, phase: ph, feel: 1, sh: 1, light: 1, far: { pose: "feel", grip: [lerp(now - 230, P[0] - 34, seg(s, arms - 0.7, arms)), lerp(1330, 1290, seg(s, arms - 0.7, arms)) + (1 - hit) * 16 * Math.sin(s * 9)], mix: seg(s, 0.1, 0.5) } },
     { expr: ex(s, [[0, "terror"], [arms + 0.06, "idea", 0.2]]), hold: 1, strain: 0.4 + 0.4 * x.u, blink: s < arms ? undefined : 0, look: [1, 0.1], tears: 0.5 });
   const gasp = clamp((s - 0.2) / 0.42), d = dad("land", { t, ...p, head: [p.head[0], p.head[1] + l.dip * p.k], yaw: -24, pitch: 5, roll: -8, look: [-1, 0.2], cross: 0, jaw: l.i === 0 ? 0.7 + 0.7 * sniff(s, [[0.15, 0.6]]) : 1.1, throat: l.i === 0 ? gasp * 0.8 : 0.5, ribs: l.i === 0 ? 0.3 + 0.7 * gasp : 0.6, nostril: sniff(l.q, [[0.3, 0.3]]) });
   if (gasp < 1) LOG.push("girl");
@@ -178,9 +181,9 @@ S[30] = (t, x) => {
 // 32: SIDE. The hug, round the post
 // =====================================================================================================================================
 S[32] = (t, x) => {
-  const s = x.s, v = V("SIDE"), g = V("SIDE", "girl"), sh = jerk(s, [[0, 0], [0.35, 1]], 3), gr = jerk(s, [[0, 0], [0.42, 5]], 3), R = JH.hall("SIDE", t, { door: 0, candle: 0.12, grips: gr }), k = tremble(s, 9 * sh * clamp(1 - (s - 0.42) / 0.16));
+  const s = x.s, v = { head: [772, 690], k: 300 }, g = { head: [545 + 110 * seg(s, 0.7, 1.3), 1225], k: 215 }, sh = jerk(s, [[0, 0], [0.35, 1]], 3), gr = jerk(s, [[0, 0], [0.42, 5]], 3), R = JH.hall("SIDE", t, { door: 0, candle: 0.12, grips: gr }), k = tremble(s, 9 * sh * clamp(1 - (s - 0.42) / 0.16));
   const u = clamp((s - 0.4) / 0.95), sn = sniff(s, [[1.15, 0.3], [1.55, 0.3]]);
-  const d = dad("post", { ...v, view: "side", t, u: sh, jaw: 1.1, look: [-0.8, 0.6], yaw: -50, breath: sn, nostril: sn, neckTo: [v.head[0] - 26 * jerk(s, [[0, 0], [0.32, 1]], 3), v.head[1] + 14 * sh] });
+  const d = dad("post", { ...v, view: "side", t, u: sh, jaw: 1.1, look: [-0.8, 0.6], yaw: -50, breath: sn, nostril: sn, neckTo: [v.head[0] - 60 * jerk(s, [[0, 0], [0.32, 1]], 3), v.head[1] + 14 * sh] });
   const G = who("girl", "drop", { ...g, t, u, light: 1 }, { expr: ex(s, [[0, "calm"], [0.4, "brave", 0.1]]), hold: s > 0.3 ? 1 : 0, blink: s > 0.42 && s < 0.7 ? 1 : 0, look: s < 0.4 ? [0.4, -1] : [0.6, -0.6] }), gs = lit(G.svg, { dir: 1 });
   const at = [R.at("grip1") ?? [380, 1040]][0];
   return shell({ z: 1 + 0.03 * ease(x.u), at: [470, 1050], dx: k[0], dy: k[1] }, R.back + R.shadowUnder(720, 1700, 420) + d.back + R.mid + (s < 0.5 ? gs : "") + d.front + d.handsUnder + d.hands + (s < 0.5 ? "" : gs) + JX.splinters({ x: at[0], y: at[1], k: 260, u: (s - 0.4) / 0.45, dir: 190, n: 9, seed: 5 }) + JX.splinters({ x: 470, y: 1090, k: 240, u: (s - 0.42) / 0.45, dir: -40, n: 6, seed: 8 }) + R.front + R.light);
@@ -193,7 +196,7 @@ S[33] = (t, x) => {
   const s = x.s, v = V("LOW"), pull = jerk(s, [[0, 0], [1.4, 1]], 3), sn = sniff(s, [[0.9, 0.34], [1.24, 0.24], [1.75, 0.3]]), R = JH.hall("LOW", t, { door: 0, candle: 0.12, grips: 5 });
   const d = dad("post", { ...v, view: "low", t, free: pull, blink: jerk(s, [[0, 0.72], [0.9, 0.45], [1.4, 0]], 4), jaw: 0.75, nostril: sn, breath: sn, look: s < 1.4 ? [-0.3, 0.5] : [-0.9, 0.7], roll: -16 + 3 * jerk(s, [[0, 0], [1.4, 1]]) });
   const a = d.at.near?.tip ?? d.at.handL;
-  return shell({ z: 1 + 0.05 * ease(x.u), at: [470, 850] }, R.back + d.back + R.mid + d.front + d.handsUnder + d.hands + JX.splinters({ x: a[0], y: a[1], k: 330, u: (s - 1.42) / 0.42, dir: -150, n: 6, seed: 4 }) + R.front + R.light);
+  return shell({ z: 1.08 + 0.05 * ease(x.u), at: [500, 900] }, R.back + d.back + R.mid + d.front + d.handsUnder + d.hands + JX.splinters({ x: a[0], y: a[1], k: 330, u: (s - 1.42) / 0.42, dir: -150, n: 6, seed: 4 }) + R.front + R.light);
 };
 
 // =====================================================================================================================================
@@ -214,7 +217,7 @@ S[34] = (t, x) => {
 S[35] = (t, x) => {
   const s = x.s, B = 0.5, sn = jerk(s, [[0, 0], [B, 1]], 3), op = seg(s, B + 0.42, B + 0.6);
   return arms({ t, u: 1, z: 1.03,
-    dad: { yaw: lerp(-40, 72, sn), pitch: lerp(-8, 0, sn), roll: lerp(7, 3, sn), look: [lerp(-0.8, 1, sn), 0], free: 2, jaw: 1 },
+    dad: { yaw: lerp(-40, 72, sn), pitch: lerp(-8, 0, sn), roll: lerp(7, 3, sn), light: sn > 0.5 ? 1 : undefined, neckTo: [lerp(750, 715, sn), 640], look: [lerp(-0.8, 1, sn), 0], free: 2, jaw: 1 },
     girlHead: { expr: op > 0 ? { from: "relief", to: "worry", u: op } : "relief", blink: 1 - op, look: [lerp(0, 0.9, seg(s, B + 0.65, B + 0.8)), -0.4 * op] }, girlSt: { sh: 0.1 },
     momHead: { pitch: lerp(56, 0, sn), yaw: lerp(-20, 72, sn), roll: lerp(-6, 3, sn), expr: "empty", blink: 0, look: [0.8 * sn, 0] },
     air: (a) => breath("girl", { t: s, x: a.girl.head.mouth[0], y: a.girl.head.mouth[1], dir: 205, size: 230, period: 2.4, phase: -0.35, seed: 5, to: 0.2 }) });
@@ -223,19 +226,21 @@ S[35] = (t, x) => {
 // =====================================================================================================================================
 // 36, 37: MOUTH = key-I7
 // =====================================================================================================================================
+const roundOf = (a) => [a.adultMouth[0] + 48, a.adultMouth[1] - 62, 118, 150];   // Mom's face stays free: her mouth makes no cloud, and one must see it
+const BEHIND = { head: [800, 585], k: 250, hang: { W: [-1.68, 1.12], EL: [-1.28, 0.98] } };
 S[36] = (t, x) => {
   const s = x.s, st = 1 - seg(s, 2.25, 2.6);
   return mouth({ t, adult: "mom", u: 0, z: 1.1 + 0.05 * ease(x.u), at: [470, 1180], stroke: st,
     momHead: { expr: ex(s, [[0, "soft"], [0.25, "tender", 0.3]]), talk: x.talk("L25", t), look: [-0.7, 0.4], nod: 0 }, girlHead: { expr: ex(s, [[0, "worry"], [1.25, "love", 0.3], [2.1, "begging", 0.3]]), look: [0.7, -0.6], tears: 0.55 + 0.3 * x.u },
-    behind: { free: 2, yaw: -22, look: [-0.6, 0.8] },
-    air: (a) => breath("girl", { t: s, x: a.girlMouth[0], y: a.girlMouth[1], dir: -35, size: 200, period: 1.35, phase: -0.2, seed: 3 }) });
+    behind: { ...BEHIND, free: 2, yaw: -22, look: [-0.6, 0.8] },
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 190, period: 1.35, phase: -0.2, seed: 3 }, roundOf(a)) });
 };
 S[37] = (t, x) => {
   const s = x.s, w = (n) => x.word("L26", n) - x.t0, dn = w(1), u = tk(s, [[dn - 0.28, 0], [dn + 0.02, 1]]), sk = clamp((s - dn - 0.1) / 0.95), lo = jerk(s, [[0, 0.82], [2.6, 1]], 3);
   return mouth({ t, adult: "mom", u, z: 1 + 0.07 * (1 - ease(x.u)), at: [500, 1140],
     momHead: { expr: "soft", look: [-0.7, 0.4] }, girlHead: { expr: "begging", talk: x.talk("L26", t), shake: sk, look: [0.7, -0.6], tears: 0.7 + 0.3 * x.u },
-    behind: { free: 2, loose: lo, yaw: jerk(s, [[0, -22], [2.55, -34]], 3), look: [-0.6, 0.8] },
-    air: (a) => breath("girl", { t: s, x: a.girlMouth[0], y: a.girlMouth[1], dir: -70, size: 210, period: 1.5, phase: 0.3, words: [[w(0), w(0) + 0.3]], seed: 5 }) });
+    behind: { ...BEHIND, free: 2, loose: lo, yaw: jerk(s, [[0, -22], [2.55, -34]], 3), look: [-0.6, 0.8] },
+    air: (a) => flow("girl", { t: s, x: a.girlMouth[0] + 8, y: a.girlMouth[1], dir: -78, size: 210, period: 1.5, phase: 0.3, words: [[w(0), w(0) + 0.3]], seed: 5 }, roundOf(a)) });
 };
 
 export const HAS = Object.keys(S).map(Number);
