@@ -203,6 +203,8 @@ function samPulls(v, t, jp) {
   for (const s of ["L", "R"]) st = reachTo(S, st, s, () => pxHH(tg[s], As), { t: 1e3, step: false, lean: 6, pose: "open" });
   return { svg: drawLayered(K.sam("snow", { side: 1 }), st.pose, { x: As.x + st.x * As.k, y: As.y, k: As.k, yaw: st.Y, on: "floor" }), foot: [As.x, As.y] };
 }
+// a plain contact shadow on the boards (the kit's cast shadow copies the whole figure: 250 KB a frame for two)
+const ground = (c, rx, ry) => `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(rx)}" ry="${f1(ry)}" fill="#0c0a20" opacity="0.38"/>`;
 function scene20b(v, t, x) {
   LB.mood("snow");
   const cs = x.TIM.cues, p = pairSide(v, Math.min(t, FREE), { open: cs.hand_opens[0], close: 1 - clamp((t - cs.hand_opens[0]) / 0.2), lean: 18, pull: 0.4, nod: 6, expr: { state: "fear" } });
@@ -219,7 +221,7 @@ function scene20b(v, t, x) {
   const slam = t >= cs.slam[1] ? t - cs.slam[1] : undefined;
   const set = K.set(v, t, { hall, out: { prints: "one", heap: 0.3 }, door: { open: open20(t), chain: "off", ...(slam != null ? { slam } : {}) }, heads: [boxOf(jp.head, 0.7 * jp.k), boxOf(bD.pts.head, 0.7 * kb)] });
   const breath = t > 52.3 ? BP.breath(mouth, 1, jp.k, t, { start: 52.32 * 30, strength: 0.6, owner: "june" }) : "";
-  return K.frame(v, t, { set, porch: [bD.svg, p.gSvg, p.front ?? ""], inside: [...(sam ? [sam] : []), { svg: jSvg, foot, post, nocast: t <= FREE }], la: 0.5, breath });
+  return K.frame(v, t, { set, porch: [bD.svg, p.gSvg, p.front ?? ""], inside: [...(sam ? [{ ...sam, nocast: true, pre: ground(sam.foot, 0.5 * jp.k, 0.1 * jp.k) }] : []), { svg: jSvg, foot, post, nocast: true, pre: t > FREE ? ground([foot[0] + 0.35 * jp.k, foot[1] + 0.03 * jp.k], 1.5 * jp.k, 0.16 * jp.k) : "" }], la: 0.5, breath });
 }
 function draw20(t, x) {
   const cut = x.cut?.[0] ?? 51.1;
@@ -272,12 +274,14 @@ function draw21(t, x) {
   const jP = BP.ptsOf(K.june("calm", { white: 1 }), sJ.pose, { ...Aj, yaw: sJ.Y }), sP = BP.ptsOf(K.sam("calm"), sS.pose, { ...As, yaw: sS.Y });
   const atS = { x: As.x, y: As.y, k: ks / KS }, one = { S: { pose: sS.pose, yaw: sS.Y, x: sS.x } };
   const sam = drawSib(K.june("calm", { white: 1, side: 1 }), K.sam("calm", { side: 1 }), { ...one, order: ["S"], over: [] }, atS), near = t > OFFER + 0.3 ? drawSib(K.june("calm", { white: 1, side: 1 }), K.sam("calm", { side: 1 }), { ...one, order: [], over: [{ who: "S", side: "R", from: "elbow" }] }, atS) : "";
+  // Sam's near forearm over her hand: the same drawing again through the limb's clip (a <use>, not a second copy)
+  const nearUse = near ? near.slice(0, near.indexOf("</clipPath>") + 11) + near.slice(near.indexOf("</clipPath>") + 11).match(/^<g [^>]*>/)[0] + '<use href="#sam21"/></g>' : "";
   const jun = drawLayered(K.june("calm", { white: 1, side: 1 }), sJ.pose, { x: Aj.x + sJ.x * kj, y: Aj.y, k: kj, yaw: sJ.Y, on: "floor" });
   if (DBG) console.error("s21", t.toFixed(2), "june head", jP.head.map(Math.round), "k", Math.round(kj), "sam", sP.head.map(Math.round), "hand", hand.map(Math.round), "shL", jP.sL.map(Math.round));
   x.face(jP.head[0], jP.head[1], kj * 0.5); x.face(sP.head[0], sP.head[1], ks * 0.5);
   const set = K.set(v, t, { hall: { ...hall, max: 0.5 }, door: { open: 0, bolt: 1, chain: "on" }, heads: [boxOf(jP.head, 0.7 * kj), boxOf(sP.head, 0.7 * ks)] });
   const mouth = [sP.head[0] + 0.32 * ks, sP.head[1] + 0.3 * ks], breath = t >= LIPS + 0.05 ? BP.breath(mouth, 0, ks, t, { start: (LIPS + 0.05) * 30, count: 1, strength: 0.7, owner: "sam" }) : "";
-  return K.frame(v, t, { set, inside: [{ svg: sam, foot: [As.x, As.y] }, { svg: jun, foot: [Aj.x, Aj.y], post: frostOf(jP, lerp(1, 0.75, sm((t - LIPS - 0.1) / 0.3))) + near }], la: 1, breath });
+  return K.frame(v, t, { set, inside: [{ svg: `<g id="sam21">${sam}</g>`, foot: [As.x, As.y], nocast: true }, { svg: jun, foot: [Aj.x, Aj.y], nocast: true, post: frostOf(jP, lerp(1, 0.75, sm((t - LIPS - 0.1) / 0.3))) + nearUse }], la: 1, breath });
 }
 
 export const shots = [{ shot: 19, draw: draw19 }, { shot: 20, draw: draw20 }, { shot: 21, draw: draw21 }];
