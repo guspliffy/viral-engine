@@ -35,7 +35,7 @@ const SHEETS = {
     DU.mood("room"); let s = img("crop-I1-faces.jpg", 0, 0, 560, 700, "0 225 290 362", 503);
     s += cell(565, 0, 560, 700, "ours, room", "kate", { k: 420, yaw: 85, expr: "shock", look: [.9, 0], hx: .465, hy: .375, light: { from: 1, a: .5, cold: .1 } });
     s += img("crop-I4-kids.jpg", 0, 705, 560, 560, "40 125 390 390", 838); DU.mood("cold"); const L = { from: 1, a: 1, cold: 1 };
-    s += `<svg x="565" y="705" width="560" height="560" viewBox="40 125 390 390"><rect width="900" height="900" fill="${M.floorD}"/>${person("kate", { x: 178, y: 269, k: 268, yaw: 38, expr: "shock", look: [.8, .15], light: L, t: 1 })}${person("tom", { x: 322, y: 376, k: 222, yaw: 35, expr: "scared", look: [.85, 0], light: L, t: 1 })}</svg>`;
+    s += `<svg x="565" y="705" width="560" height="560" viewBox="40 125 390 390"><rect width="900" height="900" fill="${M.floorD}"/>${person("tom", { x: 322, y: 376, k: 222, yaw: 35, expr: "scared", look: [.85, 0], light: L, t: 1 })}${person("kate", { x: 178, y: 269, k: 268, yaw: 38, expr: "shock", look: [.8, .15], light: L, t: 1 })}</svg>`;
     await sheet("key", 1130, 1270, s, out);
   },
   async kate(out) { const [s, W, y] = people("kate", (y) => { DU.mood("midnight"); let q = cell(0, y, 801, 800, "shot 36, k 470, his light at the eyes", "kate", { k: 470, yaw: 0, expr: "dread", hy: .42, light: { from: 1, a: .5, cold: 1, below: .82 }, mirror: 1 }); DU.mood("cold"); return q + cell(801, y, 801, 800, "shot 17, k 470, lie, his light", "kate", { k: 470, yaw: 28, expr: "lie", hy: .42, look: [.7, 0], light: { from: 1, a: 1, cold: 1 } }); }); await sheet("heads-kate", W, y + 800, s, out); },
@@ -52,7 +52,7 @@ const SHEETS = {
   },
 };
 // ---- the proof board for the gates ----
-export const TIMELINE = [{ name: "turn", t0: 0, t1: 3 }, { name: "talk", t0: 3, t1: 6 }], DURATION = 6;
+export const TIMELINE = [{ id: "turn", at: 0, end: 3 }, { id: "talk", at: 3, end: 6 }], DURATION = 6;
 export function draw(t) {
   DU.resetIds(); DU.mood("room"); const u = t % 3, Y = (q) => -50 + 230 * eio((q - .3) / 2.4), o = (x) => ({ x, y: 700, k: 300, t, yaw: Y(u), bodyYaw: 20, pitch: 6 * Math.sin(t), roll: 5 * Math.sin(t * 1.3), blink: blinkAt(t, 1), talk: t > 3 ? .5 + .5 * Math.sin(t * 20) : 0 });
   return `<rect width="1080" height="1920" fill="${M.wall}"/>` + person("kate", o(250)) + person("gran", o(620)) + person("tom", o(900));
