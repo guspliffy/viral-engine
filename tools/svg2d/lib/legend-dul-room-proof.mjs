@@ -1,6 +1,7 @@
 // The Dullahan: R1's PROOF of the cottage, the yard and the three frozen sounds. No people: plain ovals at the people's true size.
 // ============================== USAGE ==============================
 //   node tools/svg2d/lib/legend-dul-room-proof.mjs grey|views|I1|still|yard|one <VIEW> [mood] ['{json o}'] [t] [--out dir]     default out /mnt/project-files/videos/folklore-legend/dullahan/sheets (re-read ~10 s after writing)
+//   ... some VIEW:mood:{json o} [VIEW ...]  = bare rooms side by side (ov 1 = with ovals), "at" = t
 //   stand(view) -> ovals; grey(view) -> the plan as boxes; frame(view, mood, t, o) -> a whole 1080 x 1920 <svg>. Prints size (KB) and mean luminance of every tile.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
