@@ -1,4 +1,20 @@
 // The Red Envelope: THE LANTERN LANE and THE FAMILY'S DOOR (shots 1-10). R2 (Opus 5.6), 22 Dec 2026. Framings = legend-re-plan.mjs, colours = legend-re-look.mjs.
+// ============================== USAGE ==============================
+//   import * as RL from "./legend-re-lane.mjs";
+//   per frame: RE.resetIds(); RE.mood("lane" | "door" | "fire") FIRST; const L = RL.lane("SHRINE", t, { doors: 1, fire: 1 });
+//   draw order:  RE.defs() -> L.back -> props on their places, people -> L.front -> L.light (screen) -> RE.grade() RE.vignette() RE.grain()
+//     back  the whole set (sky, houses, stones, room, chair, benches)     front  only the sparks of o.fire (else "")     light  lamp / door / fire glow (screen blend; soft, may lie over people)
+//     at(name) -> [x, y] screen px, with .s = px per cm there; L.places lists the names (an unknown one throws):
+//        STREET lantern0..6 vp moon | WALKOFF lantern0..8 vp rim | CRACK crack eyes0 eyes1 eyes2 (top to bottom, they move)
+//        DOORS LANETWO SHRINE BOWL: door (middle of the opening) sill lintel stones ringL ringR (iron rings, move with the leaves) altar candleL candleR smoke portrait, and the places for C1's props, all = the point they STAND on:
+//        bowl (fire bowl) house (paper house; in BOWL it stands IN the bowl) shoes seat (front edge of the chair's seat; Mei sits here; not in BOWL)
+//     rimFrom { x, y, col, a }  where the light stands on screen, for the people's rim: STREET the moon (violet), door views the doorway (warm), with fire > .3 the bowl, WALKOFF from below / behind (warm)
+//   o: doors 0..1 (default 1; DOORS LANETWO SHRINE: 0 shut with a line of light, .3 ajar, 1 leaves flat against the room's sides; may overshoot only below 1)     crack 0..1 (CRACK; default 1 = open a hand, 0 shut)     fire 0..1 (default 0: glow + sparks from at("bowl"); the bowl and
+//      its flames are C1's)     chair false = no chair (default true)     side "right" | "left" (SHRINE: the bench of the fire bowl; the paper house and shoes stand on the other one)
+//   Views and moods: STREET CRACK WALKOFF = mood lane; DOORS SHRINE BOWL LANETWO = mood door (BOWL also mood fire). People and head sizes: RP.VIEWS. The chair stands inside the room in DOORS / LANETWO, on the threshold in SHRINE.
+//   WALKOFF draws the light of the door behind him on the stones ahead WITH his long shadow (it walks with t).    CRACK's eyes are the family (father, mother, grandmother): blinkAt(t, seed) uneven, the lowest one slides along the gap every 5.2 s, a tear runs on the mother.
+//   LANE_SET = the entry for the set bank (sets/bank/red-envelope.mjs). boxes(view) = the grey boxes. blinkAt is free to use for anybody.
+// t moves lanterns, reflections, cloth, flames, smoke, clouds, eyes. Pure function of (view, t, o): no random, no clock. 25-155 KB a view. No red, no signs, no writing. Proof: legend-re-lane-proof.mjs.
 import * as RE from "./legend-re-look.mjs";
 import * as RP from "./legend-re-plan.mjs";
 const { M, E, hash, mix, clamp, lerp } = RE;
@@ -83,7 +99,7 @@ function context(view, t, o) {
 const zside = (x) => (z0, z1, h0, h1) => [[x, h0, z0], [x, h0, z1], [x, h1, z1], [x, h1, z0]];
 function sky(X, o = {}) {
   const { t } = X, id = RE.uid("sk"), hy = X.c.vy, [mx, my, mr] = o.moon ?? [861, 361, 75];
-  let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.night}"/><stop offset=".45" stop-color="${mix(M.night, M.night2, 0.12)}"/><stop offset="1" stop-color="${mix(M.night, M.night2, 0.62)}"/></linearGradient><rect x="-130" y="-130" width="1340" height="${r1(hy + 190)}" fill="url(#${id})"/>`;
+  let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.night}"/><stop offset=".45" stop-color="${mix(M.night, M.night2, 0.26)}"/><stop offset="1" stop-color="${mix(M.night, M.night2, 0.9)}"/></linearGradient><rect x="-130" y="-130" width="1340" height="${r1(hy + 190)}" fill="url(#${id})"/>`;
   if (mr) { s += glow(mx, my, mr * 4.2, "#5d74d8", 0.5) + `<circle cx="${mx}" cy="${my}" r="${mr}" fill="${M.moonDisc}"/>`;
     const dk = mix(M.moonDisc, M.cloud, 0.24), dk2 = mix(M.moonDisc, M.cloud, 0.36);
     s += clip(`M${mx - mr},${my}a${mr},${mr} 0 1 0 ${2 * mr},0a${mr},${mr} 0 1 0 ${-2 * mr},0Z`, `<path d="M${mx - mr * 1.2},${my - mr * 1.2}h${mr * 2.4}v${mr * 2.4}h${-mr * 2.4}ZM${mx - mr * 1.14},${my - mr * .12}a${mr},${mr} 0 1 0 ${2 * mr},0a${mr},${mr} 0 1 0 ${-2 * mr},0Z" fill-rule="evenodd" fill="${dk}"/>` + [[-.42, -.34, .17], [.2, -.5, .1], [.36, .06, .2], [-.3, .3, .13], [.08, .5, .16], [-.02, -.06, .08], [-.66, .04, .09]].map(([a, b, r], i) => `<ellipse cx="${r1(mx + a * mr)}" cy="${r1(my + b * mr)}" rx="${r1(r * mr)}" ry="${r1(r * mr * .88)}" fill="${i % 2 ? dk : dk2}"/>`).join("")) + `<circle cx="${mx}" cy="${my}" r="${mr}" fill="none" stroke="${RE.INK}" stroke-width="3.5" opacity=".55"/>`; }
@@ -99,7 +115,7 @@ function paving(X, z0 = 84, z1 = 3000, xw = 330, o = {}) {      // joints = the 
       const d = pd([[x + g, 0, z + g + a(1) * .5], [x + w - g, 0, z + g + a(2) * .5], [x + w - g + a(3), 0, z + dz - g], [x + g + a(4), 0, z + dz - g]]);
       if (d) { const h = hash(id * 1.7); T[h < 0.45 ? 0 : h < 0.7 ? 1 : h < 0.88 ? 2 : 3] += d; if (h > 0.6 && z < 900) { const A = c.p(x + 5, 0, z + 5), B = c.p(x + w * (0.3 + 0.5 * hash(id)), 0, z + 5 + a(5)); lit += `M${r1(A[0])},${r1(A[1])}L${r1(B[0])},${r1(B[1])}`; } }
       x += w; q++; } z += dz; i++; }
-  const base = pd([[-900, 0, z0 - 20], [900, 0, z0 - 20], [2600, 0, 9000], [-2600, 0, 9000]]), S = o.col ?? M.stone, blue = o.blue ?? mix(M.night2, M.stone, 0.45);
+  const base = pd([[-900, 0, z0 - 20], [900, 0, z0 - 20], [2600, 0, 9000], [-2600, 0, 9000]]), S = o.col ?? mix(M.stone, "#7a70c8", 0.2), blue = o.blue ?? mix(M.night2, M.stone, 0.45);
   X.slab = RE.uid("sl"); const nm = (k, f) => (T[k] ? `<path id="${X.slab}${k}" d="${T[k]}" fill="${f}"/>` : ""), cid = X.slab + "c";
   X.onStones = (inner, blend) => (inner ? `<g clip-path="url(#${cid})"${blend ? ` style="mix-blend-mode:${blend}"` : ""}>${inner}</g>` : "");
   const defsC = `<clipPath id="${cid}">${T.map((d, k) => (d ? `<use href="#${X.slab}${k}"/>` : "")).join("")}</clipPath>`;
@@ -193,6 +209,8 @@ function street(X, o = {}) {
   s += paving(X) + farGate(X);
   const R = X.view === "WALKOFF" ? doorBehind(X) + wet(X) : wet(X); let li = "";
   const L = lanterns(X); li = L.li;
+  if (X.view === "STREET") { let w1 = "", b1 = ""; for (const [z0, z1, x0, x1] of [[128, 215, 34, 128], [330, 420, 30, 126], [470, 620, 20, 126]]) { w1 += pd([[x1, 0, z0], [x1, 0, z1], [x0, 0, z1 - 34], [x0, 0, z0 - 26]]); for (const u of [.25, .5, .75]) { const a = lerp(z0, z1, u); b1 += pd([[x1, 0, a - 2], [x1, 0, a + 2], [x0, 0, a - 27], [x0, 0, a - 32]]); } }      // the paper windows on the right lay their light on the stones
+    s += X.onStones(fill(w1, mix(M.stoneLit, M.lantern, 0.25), 0.72) + fill(b1, M.stone, 0.75)); }
   s += curbs(X) + R; for (const h of hs) s += houseFront(X, h) + houseSide(X, h) + eaveSide(X, h);
   return { s: s + L.s, li };
 }
@@ -311,9 +329,10 @@ function doorSet(X) {
   const [gx, gy] = c.p(0, 125, z), k = c.s(z); li += glow(gx, gy, 200 * k, "#ff9d3c", 0.34 * u * (1 + 0.04 * flick(t * 0.5)), 1.05);
   return { s, li };
 }
+const bowlSide = (X) => (X.o.side === "left" ? -1 : 1);
 function stool(X) {      // SHRINE: a low bench right for the fire bowl, one left for the paper house and the shoes
   const b = (w) => fill(box(-w + 5, 5, -w + 11, 60) + box(w - 11, 5, w - 5, 60), M.tableD) + line(box(-w + 5, 5, -w + 11, 60) + box(w - 11, 5, w - 5, 60), RE.INK, 1.2) + fill(`M${-w + 3},-6H${w - 3}L${w},0V6H${-w}V0Z`, M.table) + fill(box(-w, 0, w, 6), M.tableD) + line(`M${-w + 3},-6H${w - 3}L${w},0V6H${-w}V0ZM${-w},0H${w}`, RE.INK, 1.3);
-  return X.put(33, 58, 150, b(16)) + X.put(-31, 58, 150, b(18));
+  const q = bowlSide(X); return X.put(33 * q, 58, 150, b(16)) + X.put(-31 * q, 58, 150, b(18));
 }
 function bowlBench(X) {      // BOWL: the wood the fire bowl stands on
   const y = 1560, d = `M-130,${y}H1210V1660H-130Z`, e = box(-130, 1660, 1210, 2050); let g = ""; for (let i = 0; i < 7; i++) g += `M${r1(-60 + i * 170 + 60 * hash(i))},${r1(y + 14 + 74 * hash(i + 4))}h${r1(90 + 150 * hash(i + 8))}`;
@@ -331,7 +350,8 @@ export function blinkAt(t, seed) {      // 0 open .. 1 shut; uneven, seeded, a p
 function peep(P) {      // one face in the dark of the slit; (0,0) between the eyes, px
   const { x, y, k, skin, skinS, hair, hairL, brow, bl, look, tilt, old, seed, wide } = P, ink = RE.INK; let s = "";
   const face = "M-116,-70C-120,10 -108,96 -62,150C-30,184 30,184 62,150C108,96 120,10 116,-70C90,-150 -90,-150 -116,-70Z";
-  s += fill(face, skin) + clip(face, fill("M-130,-160H-52C-74,-40 -66,60 -34,190H-130Z", skinS) + fill("M-10,-8C-16,30 -20,52 -24,62C-12,74 12,74 20,64C10,60 6,34 8,-6Z", skinS, 0.85)) + line("M-22,64Q0,78 20,64", ink, 5) + line(face, ink, 7);
+  if (old) s += fill("M-50,110L-54,214C-90,226 -120,238 -150,262H150C120,238 90,226 54,214L50,110Z", skinS) + line("M-50,120L-54,214C-90,226 -120,238 -150,262M50,120L54,214C90,226 120,238 150,262", ink, 6);
+  s += fill(face, skin) + clip(face, fill("M-130,-160H-52C-74,-40 -66,60 -34,190H-130Z", skinS) + fill("M-10,-8C-16,30 -20,52 -24,62C-12,74 12,74 20,64C10,60 6,34 8,-6Z", skinS, 0.85)) + line("M-22,64Q0,78 20,64", ink, 5) + clip(face, line("M112,-70C116,10 104,94 60,147C40,165 20,172 0,174", mix(E.rim, skin, 0.25), 15)) + line(face, ink, 7);
   const hd = P.bun ? "M-126,30C-146,-104 -84,-150 0,-150C84,-150 146,-104 126,30C122,-20 104,-62 4,-104C-104,-62 -122,-20 -126,30Z" : "M-124,4C-140,-104 -84,-148 0,-148C84,-148 140,-104 124,4C120,-30 112,-60 92,-78C40,-96 -40,-96 -92,-78C-112,-60 -120,-30 -124,4Z"; s += fill(hd, hair) + line(P.bun ? "M-100,-70C-80,-106 -46,-126 -8,-130M100,-70C80,-106 46,-126 14,-130M-108,-30C-96,-66 -60,-92 -24,-104" : "M-92,-92C-60,-124 -20,-132 10,-132M-40,-108C-10,-120 40,-124 72,-108", hairL, 7) + line(hd, ink, 7);
   const lid = clamp(bl);
   for (const sg of [-1, 1]) { const ex = sg * 52, w = 37, up = 27 * wide * (1 - lid) - 9 * lid, dn = 13, alm = `M${-w},${sg < 0 ? 3 : 2}C${-w * .5},${r1(-up * 1.12)} ${w * .5},${r1(-up * 1.12)} ${w},2C${w * .5},${dn + 5} ${-w * .5},${dn + 5} ${-w},${sg < 0 ? 3 : 2}Z`, ix = look[0] * 12, iy = look[1] * 6 - 2;
@@ -341,7 +361,7 @@ function peep(P) {      // one face in the dark of the slit; (0,0) between the e
     s += line(lidLine, ink, 7.5) + line(`M${-w * .8},9Q0,${dn + 9} ${w * .8},9`, ink, 2.6) + line(`M${sg * (w - 1)},3l${sg * 9},-5`, ink, 5);
     if (old) s += line(`M${-w * .7},25Q0,36 ${w * .8},24M${sg * (w + 10)},4l${sg * 13},-6M${sg * (w + 10)},11l${sg * 14},4`, skinS, 4);
     s += `</g>` + `<path d="${RE.taper([[sg * 14, -47 - 5 * wide], [sg * 42, -54], [sg * 72, -47], [sg * 92, -32]], 15, 5, 3, seed)}" fill="${brow}"/>`; }
-  if (P.tear) { const u = P.tear, ty = 16 + 64 * u; s += fill(`M46,${r1(ty - 12)}C40,${r1(ty)} 40,${r1(ty + 9)} 47,${r1(ty + 9)}C54,${r1(ty + 9)} 54,${r1(ty)} 46,${r1(ty - 12)}Z`, E.tear, 0.9); }
+  if (P.tear) { const u = P.tear, ty = 16 + 64 * u; s += fill(`M46,${r1(ty - 12)}C40,${r1(ty)} 40,${r1(ty + 9)} 47,${r1(ty + 9)}C54,${r1(ty + 9)} 54,${r1(ty)} 46,${r1(ty - 12)}Z`, E.tear, 0.9 * Math.min(1, u * 7, (1 - u) * 6)); }
   return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(tilt)}) scale(${k})">${s}</g>`;
 }
 function crackSet(X) {
@@ -349,7 +369,7 @@ function crackSet(X) {
   // inside: a warm low light far behind them
   if (hw > 1) { const slit = box(L, 262, Rr, 2000); let g = fill(slit, mix(M.wallLit, E.flame, 0.35)) + fill(box(L, 262, L + hw * .5, 2000), mix(M.wallLit, M.wall, 0.4), 0.8); const by = (a, b, u2) => lerp(a, b, ease(u2));
     // the lowest one slides along the gap to see better, then back: slow, in two moves of a 5.2 s round
-    const q = ((t % 5.2) + 5.2) % 5.2, mv = q < 2.7 ? ease((q - 0.7) / 0.7) : 1 - ease((q - 3.4) / 0.8), br = (i) => Math.sin(t * 1.7 + i * 2) * 2.4, dark = (c, a) => mix(c, "#33204a", a); void by;
+    const q = ((t % 5.2) + 5.2) % 5.2, mv = q < 2.7 ? ease((q - 0.7) / 0.7) : 1 - ease((q - 3.4) / 0.8), br = (i) => Math.sin(t * 1.7 + i * 2) * 2.4, dark = (c, a) => mix(c, "#4a2f62", a); void by;
     const F = [
       { x: 566, y: 462 + br(0), k: .98, skin: dark(M.skin, .42), skinS: dark(M.skinS, .62), hair: dark(M.fhairS, .55), hairL: dark(M.fhair, .2), brow: dark(M.fhairS, .55), look: [-.1, .75], tilt: 2, seed: 4, wide: 1 },
       { x: 514, y: 688 + br(1), k: 1, skin: dark(M.skin, .34), skinS: dark(M.skinS, .56), hair: M.hair, hairL: M.sheen, brow: M.hair, look: [.05, .8], tilt: -3, bun: true, seed: 9, wide: 1.12, tear: clamp((t % 6) / 2.2) < 1 ? clamp((t % 6) / 2.2) : 0 },
@@ -378,7 +398,7 @@ function anchors(X) {
   if (view === "CRACK") { px("crack", 540, 760, 17); (X.eyes ?? []).forEach(([x, y], i) => px("eyes" + i, x, y, 17)); return P; }
   const u = clamp(o.doors ?? 1), a = u * 100 * Math.PI / 180; add("door", 0, 120, z); add("sill", 0, sill, z); add("lintel", 0, DOOR.h + DOOR.lintel / 2, z); add("stones", 0, 0, z * .62); add("portrait", 0, 206, zb); add("candleL", -78, 122, zb - 46); add("candleR", 78, 122, zb - 46); add("altar", 0, 92, zb - 46); add("smoke", 0, 140, zb - 46);
   for (const [nm, sg] of [["ringL", -1], ["ringR", 1]]) add(nm, sg * (DOOR.w - 52 * Math.cos(a)), 119, z + 5 + 52 * Math.sin(a));
-  if (view === "SHRINE") { add("seat", 0, 62, 154); add("bowl", 33, 64, 150); add("house", -36, 64, 150); add("shoes", -21, 63, 148); }
+  if (view === "SHRINE") { add("seat", 0, 62, 154); const q = bowlSide(X); add("bowl", 33 * q, 64, 150); add("house", -36 * q, 64, 150); add("shoes", -21 * q, 63, 148); }
   else if (view === "BOWL") { px("bowl", 540, 1610, 26); px("house", 540, 1330, 26); px("shoes", 210, 1610, 22); }
   else { add("seat", 0, sill + 48, z + 70); add("bowl", 40, sill, z + 60); add("house", -40, sill, z + 66); add("shoes", -26, sill, z + 52); }
   return P;
@@ -394,3 +414,11 @@ export function lane(view, t = 0, o = {}) {
   const rimFrom = view === "STREET" ? { x: 861, y: 361, col: E.laneRim, a: 0.9 } : view === "WALKOFF" ? { x: 540, y: 2200, col: E.rim, a: 1 } : view === "CRACK" ? { x: 540, y: 690, col: E.rim, a: 0.5 } : o.fire > 0.3 ? { x: A.bowl[0], y: A.bowl[1], col: E.halo, a: clamp(o.fire) } : { x: A.door[0], y: A.door[1], col: E.rim, a: clamp(o.doors ?? 1) };
   return { back, front, light, at, places: Object.keys(A), rimFrom };
 }
+const SPOT = ([x, y, k]) => [x, Math.round(y + 6 * k), k], LMOOD = { STREET: "lane", CRACK: "lane", WALKOFF: "lane" };
+export const LANE_SET = {
+  id: "red-envelope-lane", video: "red-envelope", country: "Taiwan", look: RE,
+  what: "an old Taiwanese lantern lane at night: violet timber houses with tiled eaves, moon-blue tile ends and lit lattice windows, amber paper lanterns on brackets that sway and stand on their heads in wet paving stones, a big cratered moon; and one family's open door: plank double doors with iron rings that open 0..1, a carved peony lintel under a white mourning cloth, behind it a warm room with an altar table (candles, fruit, incense smoke, folded paper flowers), an empty oval frame and a dark wood chair; a dark shop front with a door open a hand and three faces peeping out",
+  tags: ["exterior", "night", "lane", "street", "alley", "lantern", "moon", "doorway", "door", "altar", "shrine", "candle", "incense", "fire", "mourning", "eyes", "peeping", "wet stones", "taiwan", "china", "asia", "folklore", "horror"],
+  views: Object.fromEntries(VIEW_NAMES.map((v) => [v, { what: RP.VIEWS[v].what, people: Object.values(RP.VIEWS[v].people).map(SPOT) }])),
+  draw(view, t = 0, o = {}) { RE.resetIds(); RE.mood(o?.mood ?? LMOOD[view] ?? "door"); const L = lane(view, t, o ?? {}); return RE.defs() + L.back + L.front + L.light + RE.grade() + RE.vignette() + RE.grain(o?.seed ?? 7); },
+};
