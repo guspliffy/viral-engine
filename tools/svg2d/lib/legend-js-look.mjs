@@ -41,7 +41,7 @@ const DAD = { robe: "#2f3f74", robeD: "#1d2750", robeL: "#46589a", cloud: "#8c8c
 const PAP = { pap: "#fac43a", papS: "#cc8a2a", papL: "#ffe388", red: "#d23a28", redD: "#942422" };   // C1: the only strong yellow, the only red
 const AIR = { air: "#f2f7ff", airS: "#b6cdf0", airL: "#ffffff" };   // C1: the breath keeps its white in every mood
 //             night                       hush                        awake                       dead                        last
-const T_SET = [["#d6caf6", "#1e1a58", .06], ["#e4d2ec", "#2a1c50", .05], ["#ffead0", "#ffb060", .07], ["#b4bef8", "#1c2a7c", .1], ["#b8c4f8", "#20348a", .1]];
+const T_SET = [["#dccffa", "#1e1a58", .05], ["#e4d2ec", "#2a1c50", .05], ["#ffead0", "#ffb060", .07], ["#c0caff", "#1e2e86", .09], ["#c4cefc", "#223890", .09]];
 const SET_FIX = { door: { 2: "#2f8f94" }, doorD: { 2: "#1f6474" }, doorL: { 2: "#5ab4ae" }, dado: { 2: "#348a90" } };   // teal stays teal in the honey light (mood index -> colour)
 const T_SKY = [["#ffffff", "#ffffff", 0], ["#f0f0ff", "#ffffff", 0], ["#d8dcff", "#1c2050", .1], ["#e8f0ff", "#ffffff", 0], ["#f4f8ff", "#ffffff", 0]];
 const T_PEO = [["#f0e2f2", "#241c58", .05], ["#f8ecec", "#2a1c50", .03], ["#fff8ec", "#ffb868", .04], ["#d6daf6", "#1c2466", .09], ["#e4e8fa", "#24307c", .06]];
