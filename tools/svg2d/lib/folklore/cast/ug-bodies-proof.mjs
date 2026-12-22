@@ -31,7 +31,7 @@ export function cell(id, t, o = {}) {
   const kb = (b.back + b.front + b.handsUnder + b.hands).length / 1024; return { kb, b, svg: (x.before ?? "") + (x.rose ? rose(view) : "") + h.back + b.back + b.front + h.front + b.handsUnder + (x.mid ?? "") + b.hands };
 }
 // ---------- a board for the gates
-export const TIMELINE = CELLS.map(([id], i) => ({ id, t0: i * 2, t1: i * 2 + 2, start: i * 2, end: i * 2 + 2, dur: 2, scene: id })), DURATION = CELLS.length * 2;
+export const TIMELINE = CELLS.map(([id], i) => ({ id, at: i * 2, t0: i * 2, t1: i * 2 + 2, start: i * 2, end: i * 2 + 2, dur: 2, scene: id })), DURATION = CELLS.length * 2;
 export function draw(t) { UG.resetIds(); const i = Math.min(CELLS.length - 1, Math.floor(t / 2)); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${UG.defs()}${cell(CELLS[i][0], t - i * 2).svg}</svg>`; }
 // ---------- sheets
 const BG = { tender: "#1d4a66", cold: "#17405a", lamp: "#6a4a72", bed: "#46315c", lantern: "#4d2a45" };
@@ -41,7 +41,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [, , sheet = "tom", out = "."] = process.argv; UG.resetIds(); let s = "", W = 0, H = 0; const log = [], moodOf = (id) => CELLS.find((c) => c[0] === id)[6].mood ?? "cold";
   const put = (id, t, x, y, w, h, vb = [0, 0, 1080, 1920], o = {}) => { const c = cell(id, t, o); log.push(`${id} ${c.kb.toFixed(0)}`); s += frame(x, y, w, h, vb, c.svg, `${id} ${CELLS.find((q) => q[0] === id)[2]} ${o.label ?? ""}`, BG[o.mood ?? moodOf(id)]); };
   const [kind, list] = sheet.split("=");
-  if (kind === "tom" || kind === "nell" || kind === "set") { const L = list ? list.split(",") : CELLS.filter((c) => c[1] === kind).map((c) => c[0]), n = Math.min(L.length, list ? 4 : 7), w = list ? 300 : 170, h = Math.round(w * 16 / 9); L.forEach((id, i) => { const [q, tt] = id.split("@"); put(q, +(tt ?? 1.3), (i % n) * w, Math.floor(i / n) * h, w - 2, h - 2); }); W = n * w; H = Math.ceil(L.length / n) * h; }
+  if (kind === "tom" || kind === "nell" || kind === "set") { const L = list ? list.split(",") : CELLS.filter((c) => c[1] === kind).map((c) => c[0]), n = Math.min(L.length, list ? 4 : 7), w = list ? 300 : 170, h = Math.round(w * 16 / 9); L.forEach((id, i) => { const [q, tt] = id.split("@"); put(q, +(tt ?? 1.3), (i % n) * w, Math.floor(i / n) * h, w - 2, h - 2, undefined, process.env.UGST ? { st: JSON.parse(process.env.UGST) } : {}); }); W = n * w; H = Math.ceil(L.length / n) * h; }
   else if (kind === "pairs") { const L = [["T12", "N12"], ["N13", "T13"], ["T14", "N14"], ["T19", "N19"], ["T20", "N20"], ["T21", "N25"], ["T21", "N25h"]], w = 300, h = 533, tt = list ? +list : 1.3; L.forEach(([a, b], i) => { UG.mood("cold"); const c1 = b === "N25h" ? cell(a, 0.3) : cell(a, tt), c2 = b === "N25h" ? cell("N25", tt, { st: { near: { target: [440, 1150] } } }) : cell(b, tt); s += frame((i % 4) * w, Math.floor(i / 4) * h, w - 2, h - 2, [0, 0, 1080, 1920], c1.svg + c2.svg, `${a} + ${b}`, BG[moodOf(a)]); }); W = 1200; H = 2 * h; }
   else if (/^I[167]$/.test(kind)) { const [id, vb, o] = { I1: ["T1", [0, 440, 720, 1040], {}], I6: ["T22", [0, 420, 760, 960], {}], I7: ["N25", [590, 620, 490, 800], { mood: "lantern" }] }[kind]; W = 1200; H = Math.round(600 * vb[3] / vb[2]); put(id, 1.3, 0, 0, 598, H, vb, o);
     const kv = { I1: vb, I6: [(0 - 290) / 0.925 + 215, (420 - 690) / 0.925 + 695, 760 / 0.925, 960 / 0.925], I7: [535, 563, 445, 727] }[kind]; s += frame(602, 0, 598, H, kv, img(kind), "key"); }

@@ -93,10 +93,10 @@ function armOf(R, name, d, o = {}) {
   const ho = () => ({ x: W[0], y: W[1], k, ang, side, u: o.u ?? d.u, to: o.to ?? d.to2, ...(who === "tom" ? { clay: R.st.clay ?? 0 } : {}), light: R.lt, rim: R.st.rim ?? undefined, fdir: fd, stub: { len: 0.1 * k }, owner: null });
   for (let i = 0; i < 6; i++) {
     if (by !== "wrist") { const p = hand(pose, ho()).at, q = by === "lobes" ? l2(p.palm, p.tip, 0.5) : p[by] ?? p.palm; W = [tg[0] - (q[0] - p.wrist[0]), tg[1] - (q[1] - p.wrist[1])]; } else W = tg;
-    const d0 = dist(S, W) / k, a = LL[0] * (d.fix ? 1 : lerp(0.76, 1, ss(0.45, 1.55, d0))); r = ik(S, W, a * k, LL[1] * k, bend); r.a = a; if (d.elbow && (d.elMix ?? 1) > 0) { const m = d.elMix ?? 1; r.E = l2(r.E, R.T(d.elbow), m); r.W = l2(r.W, W, m); r.a = Math.min(a, dist(S, r.E) / k); r.miss *= 1 - m; }
+    const d0 = dist(S, W) / k, tq = d.taut ? clamp(d.taut * d0 / (LL[0] + LL[1]), 0.42, 1) : 1, a = LL[0] * tq * (d.fix || d.taut ? 1 : lerp(0.76, 1, ss(0.45, 1.55, d0))); r = ik(S, W, a * k, LL[1] * tq * k, bend); r.a = a; if (d.elbow && (d.elMix ?? 1) > 0) { const m = d.elMix ?? 1; r.E = l2(r.E, R.T(d.elbow), m); r.W = l2(r.W, W, m); r.a = Math.min(a, dist(S, r.E) / k); r.miss *= 1 - m; }
     fd = Math.atan2(r.W[1] - r.E[1], r.W[0] - r.E[0]) / D; if (nat) ang = i ? lerpA(ang, fd + (d.bent ?? 0) * F, 0.8) : fd + (d.bent ?? 0) * F;
   }
-  W = r.W; const El = r.E; hd = hand(pose, { ...ho(), x: W[0], y: W[1], owner: `${who}.${name}`, touch: o.touch ?? d.touch, holds: o.holds ?? d.holds, cover: o.cover ?? d.cover });
+  W = r.W; const El = r.E; hd = hand(pose, { ...ho(), x: W[0], y: W[1], owner: `${who}.${name}`, touch: o.touch ?? d.touch, holds: o.holds ?? d.holds, cover: o.cover ?? d.cover, big: true });
   // the sleeve
   const c = who === "tom" ? [M.shirt, M.shirtS] : [M.gown, M.gownS], g = d.w ?? (who === "tom" ? 1 : 0.88), crossE = (r.W[0] - S[0]) * (El[1] - S[1]) - (r.W[1] - S[1]) * (El[0] - S[0]), out = (d.elbow ? crossE : bend) > 0 ? 1 : -1, up = [0.17, 0.225, 0.22, 0.2, 0.18].map((v) => v * g), fo = [0.178, 0.188, 0.178, 0.155, 0.122].map((v) => v * g), bag = 0.03 * g;
   const flex = Math.abs(lerpA(0, (Math.atan2(W[1] - El[1], W[0] - El[0]) - Math.atan2(El[1] - S[1], El[0] - S[0])) / D, 1)), cr = ss(12, 70, flex), bg = bag * ss(6, 40, flex), pt = 0.1 * g * out * ss(10, 60, flex) * (1 - 0.85 * ss(80, 140, flex));
@@ -104,12 +104,13 @@ function armOf(R, name, d, o = {}) {
   const d1 = path(tubeOf(S, El, pick(up, [3, 4], bg * 0.6), k, 0.15 * g, [0.15 * g, pt], 0.02 * out)), d2 = path(tubeOf(El, end, pick(fo, [1, 2], bg), k, [0.15 * g, pt], 0, 0.012 * out));
   const Ud = [(El[0] - S[0]) / (dist(S, El) || 1), (El[1] - S[1]) / (dist(S, El) || 1)], up2 = (s, v) => [lerp(S[0], El[0], s) - Ud[1] * v * k * g * out, lerp(S[1], El[1], s) + Ud[0] * v * k * g * out], fo2 = (s, v) => [lerp(El[0], end[0], s) - uy * v * k * g * out, lerp(El[1], end[1], s) + ux * v * k * g * out];
   const fold = (P, w) => sliver(P, w * k * g, c[1]);
-  const crease = () => { const b = [ux - Ud[0], uy - Ud[1]], bl = Math.hypot(b[0], b[1]) || 1, half = Math.max(0.35, Math.cos(flex * D / 2)), q = Math.min(0.19 * g / half, 0.4 * g) * k, at = (v) => [El[0] + b[0] / bl * v, El[1] + b[1] / bl * v], I = at(q + 0.02 * k), J = at(Math.max(-0.02 * k, q - 0.24 * g * k)); return sliver([I, [(I[0] + J[0]) / 2 + (J[1] - I[1]) * 0.1, (I[1] + J[1]) / 2 - (J[0] - I[0]) * 0.1], J], 0.024 * k * cr, E.ink, 0.25); };
+  const crease = () => { const b = [ux - Ud[0], uy - Ud[1]], bl = Math.hypot(b[0], b[1]) || 1, half = Math.max(0.35, Math.cos(flex * D / 2)), q = Math.min(0.19 * g / half, 0.58 * g) * k, at = (v) => [El[0] + b[0] / bl * v, El[1] + b[1] / bl * v], I = at(q + 0.02 * k), J = at(Math.max(-0.02 * k, q - 0.24 * g * k)); return sliver([I, [(I[0] + J[0]) / 2 + (J[1] - I[1]) * 0.1, (I[1] + J[1]) / 2 - (J[0] - I[0]) * 0.1], J], 0.024 * k * cr, E.ink, 0.25); };
   let ins = fold([up2(0.12, -0.06), up2(0.45, -0.1), up2(0.86, -0.02)], 0.035) + fold([fo2(0.98, 0.05), fo2(0.72, 0.09), fo2(0.4, 0.05)], 0.035) + fold([fo2(0.98, -0.05), fo2(0.8, -0.06), fo2(0.6, -0.02)], 0.026);
   if (cr > 0.05) ins += fold([up2(0.93, -0.2), up2(0.9, -0.04), up2(0.78, 0.09)], 0.055 * cr) + fold([fo2(0.1, -0.2), fo2(0.12, -0.03), fo2(0.24, 0.1)], 0.05 * cr) + crease();
   if (d.band) { const [a, b] = d.band === true ? [0.32, 0.51] : d.band, v = [[a, 0.32], [a + 0.025, 0], [a, -0.32], [b, -0.32], [b + 0.025, 0], [b, 0.32]].map(([s, x], i) => up2(s, x)); ins += `<path d="${path(v.map((p, i) => i % 3 === 1 ? p : [...p, 1]))}" fill="${M.band}"/>` + sliver([up2(a + 0.05, -0.12), up2(a + 0.07, 0.02), up2(a + 0.05, 0.14)], 0.018 * k, mix(M.band, M.stoneL, 0.28)); }
-  let arm = limbShape(R, [d1, d2], c[0], c[1], ins, { sh: 0.045 });
+  const lid = {}; let arm = limbShape(R, [d1, d2], c[0], c[1], ins, { sh: 0.045, out: lid });
   if (d.seam) { const r0 = 0.235 * k * g, q = R.T(d.seamAt ?? d.S); arm += `<g clip-path="url(#${d.seam}c)"><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${f1(r0)}" fill="${c[0]}"/></g>`; }
+  if (d.flap) { const id = UG.uid("f"), L = d.flap.map((p) => R.T(p)), m = d.edgeN ?? L.length, q = path(L.slice(0, m), false); arm = `<clipPath id="${id}"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z${path(L)}"/></clipPath><g clip-path="url(#${id})">${arm}</g><g clip-path="url(#${lid.id}c)" fill="none"><path clip-path="url(#${id})" d="${q}" stroke="${c[1]}" stroke-width="${f1(0.09 * k)}"/><path d="${q}" stroke="${E.ink}" stroke-width="${f1(R.w * 1.15)}"/></g>`; }
   // cuff over the hand's root
   const cw = 0.135 * g, cl = 0.15 * g, cu = [[-cl, cw + 0.012], [-cl - 0.012, 0], [-cl, -cw - 0.012], [0.03, -cw], [0.045, 0], [0.03, cw]].map(([s, v], i) => [W[0] + ux * s * k - uy * v * k, W[1] + uy * s * k + ux * v * k, ...(i % 3 === 1 ? [] : [1])]), cuff = form(R, cu, c[0], c[1], "", { raw: true, sh: 0.03, w: 0.9, rim: 0 });
   logArm({ owner: `${who}.${name}`, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: 0.45 * k * g, cuff: W, glove: W, side: true, holding: !!(o.holds ?? d.holds), edge: d.edge, fore: r.a / LL[0], deep: r.a < LL[0] * 0.98 });
@@ -170,7 +171,7 @@ T_("lieGrave", (st) => {
 const K2 = K(510, 400, 175, -1);
 T_("lieCut", (st) => {
   const R = rig(st, [chestW(-70, 10, 60, st), rotW(-110, 90, 120, st.lean ?? 0)]), P = K2, g = 118, s = Math.sin(TAU * (st.stroke ?? 0) - Math.PI / 2) * 0.5 + 0.5, q = Math.cos(TAU * (st.stroke ?? 0) - Math.PI / 2);
-  const cl = [M.trou, M.trouD], leg = (nm, H, A, toe) => legOf(R, nm, H, A, { bend: 1, l: [1.42, 1.34], w: 0.98, toe, cloth: cl, planted: true });
+  const cl = [M.trou, M.trouD], leg = (nm, H, A, toe) => legOf(R, nm, H, A, { bend: 1, l: [1.42, 1.34], w: 0.98, toe, cloth: cl });
   const far = leg("legL", [-200, 40], [-464, 78], 74), nr = leg("legR", [-206, 62], [-474, 92], 78);
   const legs = far.svg + nr.svg + trou(R, [[-176, 14], [-206, 16], [-250, 34], [-276, 62], [-262, 96], [-220, 104], [-186, 98], [-170, 60]], "", {});
   const neck = neckOf(R, P([[560, 368], [600, 366], [625, 400], [620, 450], [590, 462], [560, 440]]), P([[590, 420], [625, 420], [625, 470], [560, 460]]));
@@ -231,12 +232,12 @@ function half34(R, st, o = {}) {
 const hips34 = (R) => trou(R, [[-60, 240], [-10, 250], [52, 236], [58, 290], [60, 360], [58, 480], [14, 480], [4, 330, 1], [-6, 480], [-62, 480], [-66, 350]], R.S([[4, 270], [2, 310], [4, 340]], 0.03, E.ink) + R.S([[-40, 280], [-44, 360], [-38, 460]], 0.05, M.trouD));
 T_("coatGive", (st) => {
   const u = ease(st.u ?? 1), R = rig(st, [chestW(-6, 130, 80, st), rotW(-6, 260, 200, (st.lean ?? 0) + 5 * u)]);
-  const near = armOf(R, "near", { S: [-54, 116], to: [lerp(70, 106, u), lerp(176, 96, over(u)) - 26 * Math.sin(Math.PI * u)], pose: "stroke", ang: lerp(-10, 14, u), side: 1, bend: 1, band: true, touch: { id: "rose", at: [0, 0] } }, st.near), far = armOf(R, "far", { S: [42, 108], to: [lerp(96, 158, u), lerp(164, 84, over(u)) - 30 * Math.sin(Math.PI * u)], pose: "stroke", ang: 10, side: 1, bend: 1, touch: { id: "rose", at: [0, 0] } }, st.far);
+  const near = armOf(R, "near", { S: [-54, 116], to: [lerp(70, 106, u), lerp(176, 96, over(u)) - 26 * Math.sin(Math.PI * u)], pose: "stroke", ang: lerp(-10, 14, u), side: 1, bend: 1, taut: 1.14, band: true, touch: { id: "rose", at: [0, 0] } }, st.near), far = armOf(R, "far", { S: [42, 108], to: [lerp(96, 158, u), lerp(164, 84, over(u)) - 30 * Math.sin(Math.PI * u)], pose: "stroke", ang: 10, side: 1, bend: 1, taut: 1.14, touch: { id: "rose", at: [0, 0] } }, st.far);
   return pack(R, { back: hips34(R), body: half34(R, st), near: { ...near, top: true }, far, farUnder: true, at: { headAt: headAt(R, st, { yaw: 52 }), neck: R.T([0, 70]), chest: R.T([15, 150]) }, ...{} });
 });
 T_("gate", (st) => {
   const u = over(st.u ?? 1), dn = ease(st.down ?? 0), R = rig(st, [chestW(-6, 130, 80, st), shiftW(7 * dn, 13 * dn, 30, 60), rotW(-6, 280, 200, (st.lean ?? 0) + 7 * Math.sin(Math.PI * clamp(st.u ?? 1)) + 3 * dn)]);
-  const near = armOf(R, "near", { S: [-54, 116], to: [lerp(52, 76, u), lerp(96, 106, u)], pose: "grip", by: "grip", ang: -6, side: 1, bend: 1, band: true, holds: "bolt" }, st.near), far = armOf(R, "far", { S: [42, 108], to: [lerp(74, 92, u), lerp(60, 56, u)], pose: "push", ang: -72, side: 1, bend: 1, touch: { id: "gate", at: [0, 0] } }, st.far);
+  const near = armOf(R, "near", { S: [-54, 116], to: [lerp(52, 76, u), lerp(96, 106, u)], pose: "grip", by: "grip", ang: -6, side: 1, bend: 1, band: true, holds: "bolt" }, st.near), far = armOf(R, "far", { S: [42, 108], to: [lerp(74, 92, u), lerp(60, 56, u)], pose: "push", ang: -66, side: 1, bend: 1, taut: 1.3, touch: { id: "gate", at: [0, 0] } }, st.far);
   return pack(R, { back: hips34(R), body: half34(R, st), near, far, at: { headAt: headAt(R, st, { yaw: 70, dp: 26 * dn, dr: 6 * dn }), neck: R.T([0, 70]), chest: R.T([15, 150]) } });
 });
 T_("lean", (st) => {
@@ -246,7 +247,7 @@ T_("lean", (st) => {
 });
 T_("supper", (st) => {
   const t = st.t ?? 0, l = st.laugh ?? 0, j = l * Math.abs(Math.sin(TAU * t / 0.44)) , R = rig(st, [chestW(-6, 120, 80, { ...st, sh: (st.sh ?? 0) + 0.25 * l + 0.35 * j }), rotW(-6, 230, 180, (st.lean ?? 0) + 4 - 9 * l)]), sp = over(st.spoon ?? 0), br = over(st.bread ?? 0);
-  const near = armOf(R, "near", { S: [-54, 116], to: l2([58, 134], [48, 48], sp), pose: "grip", by: "grip", ang: lerp(-8, -52, sp), side: 1, bend: 1, band: true, holds: "spoon" }, st.near), far = armOf(R, "far", { S: [42, 108], to: l2([92, 138], [150, 98], br), pose: "hold", by: "grip", ang: lerp(12, -14, br), side: 1, bend: 1, holds: "bread" }, st.far);
+  const near = armOf(R, "near", { S: [-54, 116], to: l2([58, 134], [48, 48], sp), pose: "grip", by: "grip", ang: lerp(-8, -52, sp), side: 1, bend: 1, band: true, holds: "spoon" }, st.near), far = armOf(R, "far", { S: [42, 108], to: l2([92, 138], [150, 98], br), pose: "hold", by: "grip", ang: lerp(12, -14, br), side: 1, bend: 1, taut: 1.16, holds: "bread" }, st.far);
   return pack(R, { body: half34(R, st), far, near, at: { headAt: headAt(R, st, { yaw: 58 }), neck: R.T([0, 70]), chest: R.T([15, 150]) } });
 });
 T_("sleeveSide", (st) => {
@@ -257,24 +258,24 @@ T_("sleeveSide", (st) => {
 });
 T_("sitGrave", (st) => {
   const u = st.u ?? 0, w = (1 - ss(0.2, 0.36, u)) * Math.sin(TAU * (st.t ?? 0) / 0.7) * 5, R = rig(st, [chestW(-50, 70, 60, st), rotW(-130, 130, 150, st.lean ?? 0)]);
-  const far = legOf(R, "legL", [-122, 112], [142, 108], { bend: -1, l: [1.45, 1.35], toe: -34, planted: true }), nr = legOf(R, "legR", [-132, 118], [122, 116], { bend: -1, l: [1.45, 1.35], toe: -34, planted: true });
+  const far = legOf(R, "legL", [-122, 112], [142, 108], { bend: -1, l: [1.45, 1.35], toe: -34 }), nr = legOf(R, "legR", [-132, 118], [122, 116], { bend: -1, l: [1.45, 1.35], toe: -34 });
   const neck = neckOf(R, [[-34, 8], [16, 24], [18, 62], [4, 78], [-26, 70], [-42, 40]], [[-20, 40], [16, 42], [16, 60], [-10, 62]]);
   const sh = shirt(R, [[-6, 60], [20, 66], [28, 96], [10, 126], [-40, 130], [-40, 70]], R.S([[16, 78], [14, 100], [-6, 118]], 0.03, M.shirtS));
   const body = vest(R, [[-30, 42], [-60, 42], [-100, 58], [-138, 88], [-160, 122], [-160, 146], [-110, 150], [-60, 140], [-12, 126], [10, 100], [8, 76], [-10, 58]], seamL(R, [[-40, 50], [-56, 84], [-50, 124]], 0.5) + R.S([[-150, 128], [-110, 116], [-70, 126]], 0.05, M.vestD) + R.S([[-140, 100], [-104, 74], [-64, 58]], 0.025, M.vestL) + button(R, 0, 100) + button(R, -10, 118)) + collar(R, [[-38, 36], [-22, 48], [2, 62], [20, 84, 1], [2, 92, 1], [-20, 74], [-40, 56]]) + collar(R, [[14, 52], [24, 60], [30, 82, 1], [18, 86, 1]]);
-  const near = armOf(R, "near", { S: [-52, 82], to: keys(u, [[0, [-4 + w, 6]], [0.24, [-4 + w, 8]], [0.45, [46, 34]], [0.72, [48, 32]], [1, [34, 108]]]), pose: u < 0.34 ? "wipe" : "rest", ang: keys(u, [[0, [-62, 0]], [0.24, [-62, 0]], [0.45, [-74, 0]], [0.72, [-66, 0]], [1, [48, 0]]])[0], side: 1, bend: 1, band: true, top: true }, st.near), farA = armOf(R, "far", { S: [6, 80], to: [52, 122], pose: "rest", ang: 20, bend: 1 }, st.far);
+  const near = armOf(R, "near", { S: [-52, 82], to: keys(u, [[0, [-4 + w, 6]], [0.24, [-4 + w, 8]], [0.45, [46, 34]], [0.72, [48, 32]], [1, [34, 108]]]), pose: u < 0.34 ? "wipe" : "rest", ang: keys(u, [[0, [-62, 0]], [0.24, [-62, 0]], [0.45, [-74, 0]], [0.72, [-66, 0]], [1, [12, 0]]])[0], side: 1, bend: 1, band: true, top: true, elbow: [-34 + 10 * u, 112] }, st.near), farA = armOf(R, "far", { S: [6, 80], to: [56, 118], pose: "rest", ang: 20, bend: 1, taut: 1.05 }, st.far);
   return pack(R, { back: far.svg, body: neck + sh + body + farA.arm + farA.under + farA.over + nr.svg, near, at: { headAt: headAt(R, st, { yaw: 20, dp: 10 * ss(0.6, 1, u) }), neck: R.T([-10, 60]), chest: R.T([0, 90]), finger: near.at.tip } });
 });
 T_("crawl", (st) => {
   const g = 155, ph = clamp(st.phase ?? 0, 0, 2), i = Math.min(1, Math.floor(ph)), u = ph - i, D0 = 42, step = (a, b) => -D0 * (i + ss(a, b, u)), X = -D0 * (i + ss(0.22, 0.68, u)), hv = Math.sin(Math.PI * ss(0.22, 0.68, u)), R = rig(st, [chestW(0, 85, 60, { breath: 2.2, ...st }), rotW(120, 150, 190, (st.lean ?? 0) + 4 * hv), shiftW(X, -5 * hv)]);
   const pl = (p) => { const q = R.f; return [st.x + p[0] * R.k / 100 * q, st.y + p[1] * R.k / 100]; }, lf = (a, b) => 16 * Math.sin(Math.PI * ss(a, b, u)), inv = (p) => { const a = pl(p); return a; };
-  const leg = (n, H, fx, a, b, toe) => { const L = R.T, R2 = { ...R, T: (p) => p.px ? p.px : L(p) }, foot = { px: pl([fx + step(a, b), 128 - lf(a, b)]) }; return legOf(R2, n, H, foot, { bend: -1, l: [1.5, 1.42], toe: toe - 14 * Math.sin(Math.PI * ss(a, b, u)), planted: lf(a, b) < 1 }); };
+  const leg = (n, H, fx, a, b, toe) => { const L = R.T, R2 = { ...R, T: (p) => p.px ? p.px : L(p) }, foot = { px: pl([fx + step(a, b), 128 - lf(a, b)]) }; return legOf(R2, n, H, foot, { bend: -1, l: [1.5, 1.42], toe: toe - 14 * Math.sin(Math.PI * ss(a, b, u))}); };
   const far = leg("legL", [172, 122], 428, 0.0, 0.2, -26), nr = leg("legR", [180, 132], 356, 0.72, 0.98, -8);
   const neck = neckOf(R, [[-34, 14], [8, 26], [30, 58], [32, 78], [4, 92], [-24, 72], [-38, 42]], [[-10, 42], [14, 38], [32, 62], [10, 66]]), hips = trou(R, [[140, 104], [176, 98], [204, 112], [208, 140], [190, 158], [150, 160], [132, 140]], "", { ink: 0 });
   const body = shirt(R, [[14, 66], [40, 72], [96, 92], [150, 108], [150, 130], [20, 130]], "", {}) + vest(R, [[-30, 58], [-36, 82], [-20, 108], [20, 132], [80, 152], [140, 160], [160, 158, 1], [168, 128], [160, 106, 1], [110, 98], [60, 88], [24, 80], [0, 66]], stitch(R, [[14, 86], [60, 98], [110, 108], [158, 116]]) + R.S([[0, 112], [60, 136], [130, 148]], 0.06, M.vestD) + seamL(R, [[-22, 70], [10, 96], [70, 122], [160, 140]], 0.45) + [40, 70, 100, 130].map((x) => button(R, x, 89 + (x - 40) * 0.16, 2.6)).join("")) + collar(R, [[-40, 44], [-22, 56], [6, 64], [34, 66, 1], [34, 82, 1], [4, 86], [-26, 78], [-42, 60]], [[-30, 58], [-4, 72], [22, 74]]);
   // near arm: the elbow is the prop, planted while he pushes
-  const back0 = step(0.72, 0.98), Ex = pl([-70 + back0, g - 24 - 0.6 * lf(0.72, 0.98)]), lift = ease(st.lift ?? 0), W = pl([12 + back0, g - 12 - 0.8 * lf(0.72, 0.98)]);
+  const back0 = step(0.72, 0.98), Ex = pl([-66 + back0, g - 50 - 0.6 * lf(0.72, 0.98)]), lift = ease(st.lift ?? 0), W = pl([12 + back0, g - 12 - 0.8 * lf(0.72, 0.98)]);
   let near; if (lift > 0) near = armOf(R, "near", { S: [-6, 84], px: l2(W, R.T([92, 10]), lift), pose: "shake", ang: lerp(10, -62, lift), side: 1, bend: 1, band: true }, st.near); else near = armOf(R, "near", { S: [-6, 84], px: W, by: "wrist", pose: "rest", ang: 8, side: 1, bend: 1, band: true, l: [Math.max(0.6, dist(R.T([-6, 84]), Ex) / R.k), Math.max(0.7, dist(Ex, W) / R.k)], fix: true }, st.near);
-  const farA = armOf(R, "far", { S: [16, 80], px: pl([64 + step(0.0, 0.2), g - 10 - 0.7 * lf(0, 0.2)]), by: "wrist", pose: "rest", ang: 12, side: 1, bend: 1 }, st.far);
+  const farA = armOf(R, "far", { S: [16, 80], px: pl([64 + step(0.0, 0.3), g - 10 - 0.7 * lf(0, 0.2)]), by: "wrist", pose: "rest", ang: 12, side: 1, bend: 1 }, st.far);
   return pack(R, { back: far.svg + farA.arm + farA.under + farA.over, body: nr.svg + hips + neck + body, near, at: { headAt: headAt(R, st, { yaw: 78, roll: -20 }), neck: R.T([-10, 60]), chest: R.T([40, 90]), heel: nr.ankle } });
 });
 // key-I7, from above, in his shirt
@@ -285,17 +286,17 @@ T_("bedTop", (st) => {
   const body = shirt(R, [[-36, 54], [-62, 68], [-88, 84], [-100, 116], [-102, 170], [-100, 230], [66, 230], [62, 170], [60, 120], [48, 88], [24, 62], [10, 100], [2, 112], [-12, 96]], shirtFolds(R, [[[[-60, 110], [-54, 150], [-62, 200]], 0.05], [[[36, 100], [30, 150], [38, 210]], 0.05], [[[-20, 130], [-26, 180], [-20, 220]], 0.035]]) + R.line([[1, 112], [4, 160], [2, 220]], 0.6) + R.line([[10, 128], [12, 170], [11, 220]], 0.35, M.shirtS), { out: o });
   const col = collar(R, P([[142, 690], [160, 700], [182, 740], [216, 790, 1], [176, 796, 1], [150, 752], [136, 716]]), P([[156, 716], [172, 748], [190, 778]])) + collar(R, P([[246, 700], [262, 708], [262, 748], [240, 800, 1], [218, 790, 1], [236, 748]]));
   const farA = shirt(R, [[-74, 82], [-98, 86], [-114, 112], [-120, 160], [-118, 240], [-72, 240], [-70, 180], [-72, 130]], shirtFolds(R, [[[[-104, 110], [-106, 150], [-100, 200]], 0.05]]));
-  const e = ease(u), arc = Math.sin(Math.PI * e), near = armOf(R, "near", { S: [50, 110], to: [lerp(75, 206, e), lerp(243, 204, e) - 20 * arc], pose: "hold", by: "grip", ang: lerp(70, 8, ss(0, 0.8, u)), side: -1, bend: -1, l: [lerp(0.62, 1.0, e), lerp(0.58, 0.8, e)], fix: true, top: true, holds: "hand", touch: { id: "rose", at: [0, 0] } }, st.near);
+  const e = ease(u), arc = Math.sin(Math.PI * e), near = armOf(R, "near", { S: [50, 110], to: [lerp(75, 206, e), lerp(243, 204, e) - 20 * arc], pose: "hold", by: "grip", ang: lerp(70, 8, ss(0, 0.8, u)), side: -1, bend: -1, taut: 1.05, top: true, holds: "hand", touch: { id: "rose", at: [0, 0] } }, st.near);
   return pack(R, { nearIs: "L", body: neck + body + farA + col, near, at: { headAt: headAt(R, st, { yaw: 14 }), neck: R.T([0, 70]), chest: R.T([0, 140]) } });
 });
 const K6 = K(215, 695, 400);
 T_("bedSit", (st) => {
   const c = clamp(st.clap ?? 1), R = rig(st, [chestW(0, 100, 80, st), rotW(10, 230, 180, st.lean ?? 0)]), P = K6, o = {};
   const neck = neckOf(R, [[-34, 14], [12, 22], [24, 58], [28, 90], [10, 120], [-10, 96], [-24, 74], [-36, 48]], [[-20, 40], [16, 40], [24, 62], [-4, 62]]);
-  const body = shirt(R, [[-34, 42], [-52, 50], [-62, 66], [-60, 110], [-54, 170], [-52, 250], [66, 250], [62, 190], [52, 130], [42, 92], [26, 66], [18, 88], [10, 104], [-8, 82]], shirtFolds(R, [[[[-34, 90], [-20, 140], [-30, 210]], 0.055], [[[36, 100], [36, 150], [46, 220]], 0.05], [[[-6, 130], [-10, 170], [-4, 230]], 0.035]]) + R.line([[10, 104], [18, 160], [18, 246]], 0.6) + R.line([[19, 116], [27, 165], [27, 246]], 0.35, M.shirtS), { out: o });
+  const body = shirt(R, [[-34, 42], [-50, 47], [-62, 60], [-60, 110], [-54, 170], [-52, 250], [66, 250], [62, 190], [52, 130], [42, 92], [26, 66], [18, 88], [10, 104], [-8, 82]], shirtFolds(R, [[[[-34, 90], [-20, 140], [-30, 210]], 0.055], [[[36, 100], [36, 150], [46, 220]], 0.05], [[[-6, 130], [-10, 170], [-4, 230]], 0.035]]) + R.line([[10, 104], [18, 160], [18, 246]], 0.6) + R.line([[19, 116], [27, 165], [27, 246]], 0.35, M.shirtS), { out: o });
   const col = collar(R, [[-37, 38], [-24, 44], [-6, 62], [9, 104, 1], [-10, 100, 1], [-26, 76], [-40, 56]], [[-28, 52], [-12, 72], [0, 92]]) + collar(R, [[18, 56], [28, 60], [34, 80], [24, 106, 1], [10, 104, 1], [20, 82]]);
   const farA = shirt(R, [[34, 72], [52, 86], [66, 124], [78, 180], [92, 250], [50, 250], [42, 180]], shirtFolds(R, [[[[56, 110], [60, 160], [74, 220]], 0.045]]));
-  const m = over(c), near = armOf(R, "near", { S: [-54, 86], to: l2([54, 190], [26, 34], m), pose: "clap", by: "lobes", ang: lerp(20, -60, m), elbow: [lerp(-8, -38, m), 162], elMix: m, side: 1, bend: 1, l: [1.15, 0.95], top: true, touch: { id: "tom", at: [0, 0] } }, { ...(st.near ?? {}), mix: (st.near?.mix ?? 1) * m });
+  const m = over(c), near = armOf(R, "near", { S: [-54, 80], to: l2([54, 190], [26, 34], m), pose: "clap", by: "lobes", ang: lerp(20, -60, m), elbow: [lerp(-8, -38, m), 162], elMix: m, side: 1, bend: 1, l: [1.15, 0.95], top: true, touch: { id: "tom", at: [0, 0] } }, { ...(st.near ?? {}), mix: (st.near?.mix ?? 1) * m });
   return pack(R, { body: neck + farA + body + col, near, at: { headAt: headAt(R, st, { yaw: 42 }), neck: R.T([0, 60]), chest: R.T([10, 140]) } });
 });
 T_("bedLie", (st) => {
@@ -339,7 +340,7 @@ N_("holdSleeve", (st) => {
   const w = ease(st.wipe ?? 0), tug = Math.sin(TAU * (st.t ?? 0) / 2.3) * 1.2, R = rig(st, [chestW(0, 120, 70, st), swayH(st), rotW(0, 330, 270, (st.lean ?? 0) - 3)], "nell"), o = {}, g = gownOf(R, o), P0 = [-70, 59];
   const far = armOf(R, "far", { S: [-44, 106], to: [P0[0] - 2 + tug, P0[1] - 6], pose: "fist", by: "grip", ang: 236, side: -1, bend: -1, elbow: [-58, 172], holds: "sleeve" }, st.far), nw = st.near?.target ? { ...st.near, mix: (st.near.mix ?? 1) * (1 - w) } : st.near;
   const rub = Math.sin(TAU * (st.t ?? 0) / 0.5) * 3 * ss(0.8, 1, w), base = [P0[0] + 14 + tug, P0[1] + 22], eye = [-4 + rub, 4], from = st.near?.target ? [((st.near.target[0] - st.x) / R.k * 100) * R.f, (st.near.target[1] - st.y) / R.k * 100] : base;
-  const near = armOf(R, "near", { S: [44, 108], to: l2(from, eye, w), pose: "fist", by: w > 0.5 ? "palm" : "grip", ang: lerp(188, 250, w), side: -1, bend: -1, holds: "sleeve", top: true, elbow: [66, 150], elMix: w }, st.near ? { ...st.near, target: undefined } : {});
+  const near = armOf(R, "near", { S: [44, 108], to: l2(from, eye, w), pose: "fist", by: w > 0.5 ? "palm" : "grip", ang: lerp(188, 250, w), side: -1, bend: -1, holds: "sleeve", top: true, elbow: [66, 150], elMix: w, ...(st.shawl === false ? {} : { flap: [[18, 92], [28, 128], [52, 146], [90, 150], [98, 90], [60, 50], [30, 60]], edgeN: 4 }) }, st.near ? { ...st.near, target: undefined } : {});
   return nPack(R, { back: nBoots(R, st), body: nNeck(R) + g, after: st.shawl === false ? "" : shawl34(R), near, far, at: nAt(R, st, { yaw: -34 }) });
 });
 N_("atGate", (st) => {
@@ -350,9 +351,9 @@ N_("atGate", (st) => {
 N_("walkOff", (st) => {
   const p = (st.phase ?? 0), a = Math.sin(Math.PI * p), R = rig(st, [([x, y]) => [x + a * 2.5, y - 2.5 * Math.abs(Math.cos(Math.PI * p))], ([x, y]) => [x + a * 5 * ss(180, 370, y), y]], "nell"), o = {};
   const g = gown(R, GOWN, gFold(R, [[[[-30, 200], [-40, 280], [-54, 370]], 0.07], [[[4, 210], [6, 290], [2, 372]], 0.06], [[[32, 200], [40, 280], [52, 370]], 0.07]]), { out: o });
-  const lg = [-26, 26].map((x, i) => { const s = Math.max(0, i ? a : -a), A = R.T([x, 424 - 26 * s]), c = skinOf(R), k = R.k; logLeg({ owner: `nell.leg${i ? "R" : "L"}`, fig: "nell", hip: R.T([x * 0.8, 220]), knee: R.T([x * 0.9, 322]), ankle: A, heel: [A[0], A[1] + 0.26 * k], toe: [A[0], A[1] + 0.2 * k], k: 1, headH: 0.9 * k, fwd: [0, 0], planted: s < 0.05 });
+  const lg = [-26, 26].map((x, i) => { const s = Math.max(0, i ? a : -a), A = R.T([x, 424 - 26 * s]), c = skinOf(R), k = R.k; logLeg({ owner: `nell.leg${i ? "R" : "L"}`, fig: "nell", hip: R.T([x * 0.8, 205]), knee: l2(R.T([x * 0.8, 205]), A, 0.52), ankle: A, heel: [A[0], A[1] + 0.26 * k], toe: [A[0] + 0.1 * k * Math.sign(x), A[1] + 0.26 * k], k: 1, headH: 0.9 * k, fwd: [0, 0], planted: s < 0.05 });
     return form(R, tubeOf([A[0], A[1] - 0.7 * k], A, [0.13, 0.12, 0.11], k, 0, 0), c[0], c[1], "", { raw: true }) + form(R, [[-0.17, -0.36], [0.17, -0.36], [0.17, -0.05], [0.19, 0.18], [0.17, 0.28, 1], [-0.17, 0.28, 1], [-0.19, 0.18], [-0.17, -0.05]].map(([u, v, q]) => [A[0] + u * k, A[1] + v * k * (1 - 0.15 * s), ...(q ? [1] : [])]), M.bootN, M.bootND, "", { raw: true }); }).join("");
-  const near = armOf(R, "near", { S: [44, 106], to: [60 + 3 * a, 276], pose: "ring", by: "grip", ang: 90, side: -1, bend: -1, holds: "lantern" }, st.near), far = armOf(R, "far", { S: [-44, 106], to: [-54 - 4 * a, 322], pose: "rest", ang: 94, side: 1, bend: 1, by: "tip" }, st.far), rg = near.at.grip;
+  const near = armOf(R, "near", { S: [44, 106], to: [60 + 3 * a, 276], pose: "ring", by: "grip", ang: 90, side: -1, bend: -1, taut: 1.07, holds: "lantern" }, st.near), far = armOf(R, "far", { S: [-44, 106], to: [-54 - 4 * a, 322], pose: "rest", ang: 94, side: 1, bend: 1, taut: 1.05, by: "tip" }, st.far), rg = near.at.grip;
   const sw = st.shawl === false ? "" : shawlOf(R, [[-24, 56], [-52, 74], [-72, 104], [-80, 150], [-46, 184], [0, 238], [46, 184], [80, 150], [72, 104], [52, 74], [24, 56], [0, 62]], [[-80, 148], [-46, 182], [0, 236], [46, 182], [80, 148]], R.S([[0, 80], [-6, 140], [0, 220]], 0.06, M.shawlD));
   return nPack(R, { nearIs: "R", back: lg, body: nNeck(R) + g, after: sw, near, far, at: { ...nAt(R, st, { yaw: 172 }), lantern: { x: rg[0], y: rg[1] } } });
 });
@@ -360,8 +361,8 @@ N_("dryEyes", (st) => {
   const s = Math.sin(TAU * (st.rub ?? 0)), R = rig(st, [chestW(0, 120, 70, st), swayH(st, 0.6), rotW(0, 330, 270, (st.lean ?? 0) - 5)], "nell"), k = R.k, tg = st.near?.target ?? [st.x - 1.05 * k * R.f, st.y - 0.84 * k], a = [tg[0] + (0.09 * s + 0.13) * k * R.f, tg[1] + 0.02 * k * Math.abs(s)], b = [a[0] - 0.24 * k * R.f, a[1] + 0.05 * k];
   // the gown is pulled up in front: under it an under-skirt, boots on tiptoe
   const petti = form(R, [[-52, 180], [50, 180], [64, 280], [66, 336, 1], [0, 344], [-62, 338, 1], [-60, 270]], M.gownS, mix(M.gownS, M.plasterD, 0.3), R.S([[-20, 220], [-24, 290], [-20, 340]], 0.05, mix(M.gownS, M.plasterD, 0.3)) + R.S([[20, 220], [26, 290], [22, 340]], 0.05, mix(M.gownS, M.plasterD, 0.3)));
-  const top = gown(R, [[-18, 62], [-44, 76], [-58, 98], [-58, 140], [-56, 190], [-60, 226], [-20, 244], [30, 262], [74, 330, 1], [72, 280], [60, 230], [54, 180], [58, 140], [60, 100], [46, 78], [20, 62], [4, 80]], gFold(R, [[[[-36, 200], [0, 190], [40, 210]], 0.05], [[[-44, 180], [0, 160], [44, 170]], 0.045], [[[30, 220], [50, 260], [66, 310]], 0.06]]) + R.S([[-12, 84], [0, 92], [16, 82]], 0.03, M.gownS));
-  const far = armOf(R, "far", { S: [-34, 104], px: b, pose: "fist", by: "grip", ang: 236, side: -1, bend: -1, holds: "hem" }, st.far), near = armOf(R, "near", { S: [8, 108], px: a, pose: "fist", by: "grip", ang: 224, side: -1, bend: -1, holds: "hem", top: true, touch: { id: "tom", at: tg } }, st.near ? { ...st.near, target: undefined } : {});
+  const o = {}, top = gown(R, [[-18, 62], [-44, 76], [-58, 98], [-58, 140], [-56, 190], [-60, 226], [-20, 244], [30, 262], [74, 330, 1], [72, 280], [60, 230], [54, 180], [58, 140], [60, 100], [46, 78], [20, 62], [4, 80]], gFold(R, [[[[-36, 200], [0, 190], [40, 210]], 0.05], [[[-44, 180], [0, 160], [44, 170]], 0.045], [[[30, 220], [50, 260], [66, 310]], 0.06]]) + R.S([[-12, 84], [0, 92], [16, 82]], 0.03, M.gownS), { out: o });
+  const far = armOf(R, "far", { S: [-34, 104], px: b, seam: o.id, pose: "fist", by: "grip", ang: 236, side: -1, bend: -1, holds: "hem" }, st.far), near = armOf(R, "near", { S: [8, 108], px: a, seam: o.id, pose: "fist", by: "grip", ang: 224, side: -1, bend: -1, holds: "hem", top: true, touch: { id: "tom", at: tg } }, st.near ? { ...st.near, target: undefined } : {});
   const U = R.T, F = R.f, wv = 0.02 * k * s, A = near.at.grip, B = far.at.grip, off = (p, x, y) => [p[0] + x * k * F, p[1] + y * k];
   const hem = [off(A, 0.1, 0.04), off(A, 0.06, -0.12), off(A, -0.06, -0.17), off(B, -0.02, -0.13), off(B, -0.12, 0), off(B, -0.09, 0.16), off(B, 0.14, 0.52), U([-104, 130]), U([-76, 200]), U([-58, 236]), U([-10, 246]), U([30, 246]), U([10, 204]), U([-34, 160]), U([-62, 104]), off(A, 0.02, 0.5)];
   const cl = form(R, hem, M.gown, M.gownS, sliver([off(A, 0.02, 0.1), off(A, -0.02, 0.5), U([-70, 130]), U([-30, 210])], 0.05 * k, M.gownS) + sliver([off(B, 0.02, 0.1), off(B, 0.08, 0.5), U([-88, 130]), U([-56, 210])], 0.045 * k, M.gownS) + sliver([off(l2(A, B, 0.5), 0, 0.1), off(l2(A, B, 0.5), 0.04, 0.4), U([-84, 100])], 0.035 * k, M.gownS), { raw: true });
@@ -369,7 +370,7 @@ N_("dryEyes", (st) => {
 });
 N_("supper", (st) => {
   const t = st.t ?? 0, l = st.laugh ?? 0, j = l * Math.abs(Math.sin(TAU * t / 0.4 + 0.6)), R = rig(st, [chestW(0, 115, 70, { ...st, sh: (st.sh ?? 0) + 0.3 * l + 0.4 * j }), rotW(0, 240, 190, (st.lean ?? 0) - 4 + 9 * l)], "nell"), o = {}, g = gownOf(R, o), sp = over(st.spoon ?? 0), br = over(st.bread ?? 0);
-  const near = armOf(R, "near", { S: [44, 106], to: l2([-36, 120], [-40, 40], sp), pose: "spoon", by: "grip", ang: lerp(196, 236, sp), side: -1, bend: -1, holds: "spoon" }, st.near), far = armOf(R, "far", { S: [-42, 106], to: l2([-72, 124], [-108, 88], br), pose: "rest", ang: lerp(170, 194, br), side: -1, bend: -1, holds: "bread" }, st.far);
+  const near = armOf(R, "near", { S: [44, 106], to: l2([-36, 120], [-40, 40], sp), pose: "spoon", by: "grip", ang: lerp(196, 236, sp), side: -1, bend: -1, holds: "spoon" }, st.near), far = armOf(R, "far", { S: [-42, 106], to: l2([-72, 124], [-108, 88], br), pose: "rest", ang: lerp(170, 194, br), side: -1, bend: -1, taut: 1.16, holds: "bread" }, st.far);
   return nPack(R, { body: nNeck(R) + g, near, far, farBack: true, after: st.shawl ? shawl34(R) : "", at: nAt(R, st, { yaw: -58 }) });
 });
 // key-I7: on her knees beside the bed, from above
@@ -379,7 +380,7 @@ N_("kneelTop", (st) => {
   const g = gown(R, P([[828, 960], [806, 1010], [772, 1072], [762, 1130], [782, 1186], [812, 1206], [850, 1206], [900, 1236], [922, 1212], [930, 1160], [966, 1100], [986, 1050], [984, 960]]), gFold(R, [[P([[900, 1010], [850, 1090], [820, 1196]]), 0.1], [P([[960, 1010], [930, 1080], [900, 1180]]), 0.09], [P([[800, 1050], [784, 1110], [800, 1170]]), 0.06]]) + R.line(P([[848, 1204], [838, 1140], [868, 1070]]), 0.7) + R.line(P([[776, 1180], [800, 1192], [900, 1222]]), 0.35, M.gownS));
   const neck = neckOf(R, P([[838, 760], [890, 770], [900, 820], [868, 850], [834, 826]]), P([[838, 780], [890, 800], [880, 830], [834, 812]]));
   const chest = gown(R, P([[822, 812], [850, 838], [890, 820], [930, 900], [930, 1000], [830, 1000], [812, 900]]), "", {}), far = armOf(R, "far", { S: P([[826, 850]])[0], to: [-34, 40], pose: "onMouth", by: "lobes", ang: -62, side: -1, bend: -1, w: 0.72, l: [0.92, 0.72], touch: { id: "nell", at: [0, 0] } }, st.far);
-  const near = armOf(R, "near", { S: P([[880, 890]])[0], to: [-98, 146], pose: "rest", ang: 164, side: 1, bend: -1, l: [1.05, 0.88], w: 0.82, touch: { id: "tom", at: [0, 0] } }, st.near);
+  const near = armOf(R, "near", { S: P([[880, 890]])[0], to: [-98, 146], pose: "rest", ang: 164, side: 1, bend: -1, l: [1.05, 0.88], taut: 1.08, w: 0.82, touch: { id: "tom", at: [0, 0] } }, st.near);
   const sw = st.shawl === false ? "" : shawlOf(R, P([[828, 808], [842, 842], [858, 852], [884, 822], [936, 846], [980, 900], [992, 960], [990, 1010], [950, 1012], [900, 990], [846, 952], [806, 928], [820, 880]]), P([[808, 926], [846, 952], [900, 990], [950, 1010], [990, 1006]]), R.S(P([[930, 860], [950, 920], [950, 990]]), 0.07, M.shawlD) + R.line(P([[858, 852], [850, 890], [826, 930]]), 0.6), { n: 14 });
   return nPack(R, { back: boots, body: g + neck + chest, near, far, after: sw, at: { headAt: headAt(R, st, { yaw: -60 }), neck: R.T([0, 60]), chest: R.T([10, 110]) } });
 });
@@ -388,6 +389,6 @@ N_("faceHand", (st) => {
   const neck = neckOf(R, [[-20, 14], [20, 14], [21, 52], [30, 72], [0, 92], [-30, 72], [-21, 52]], [[-22, 36], [22, 36], [22, 56], [0, 64], [-22, 56]]);
   const g = gown(R, [[-24, 62], [-50, 78], [-70, 104], [-70, 260], [70, 260], [70, 104], [50, 78], [24, 62], [14, 82], [0, 90], [-14, 82]], R.S([[-22, 74], [0, 100], [22, 74]], 0.03, M.gownS) + R.line([[0, 92], [1, 130], [0, 200]], 0.5) + gFold(R, [[[[-14, 110], [-18, 150], [-12, 220]], 0.04], [[[18, 108], [22, 150], [16, 220]], 0.04]]), { out: o });
   const sw = st.shawl === false ? "" : [-1, 1].map((m) => { const V = (L) => L.map(([x, y]) => [x * m, y]); return shawlOf(R, V([[26, 58], [54, 72], [78, 98], [90, 140], [92, 200], [60, 210], [26, 220], [12, 200], [30, 160], [34, 120], [28, 88]]), V([[92, 198], [60, 210], [26, 220], [12, 202]]), R.S(V([[60, 84], [62, 130], [70, 190]]), 0.06, M.shawlD), { rot: 24 * m, n: 8 }); }).join("");
-  const near = armOf(R, "near", { S: [54, 118], to: l2([30, 230], [3, 28], u), pose: "onMouth", by: "lobes", ang: lerp(-126, -122, u), side: 1, bend: -1, top: true, elbow: [lerp(66, 58, u), lerp(196, 176, u)], touch: { id: "nell", at: [0, 0] } }, { ...(st.near ?? {}), mix: (st.near?.mix ?? 1) * u });
+  const near = armOf(R, "near", { S: [54, 118], to: l2([30, 230], [3, 28], u), pose: "onMouth", by: "lobes", ang: lerp(-126, -122, u), side: 1, bend: -1, top: true, elbow: [lerp(66, 58, u), lerp(196, 176, u)], ...(st.shawl === false ? {} : { flap: [[33, 96], [38, 126], [60, 150], [96, 156], [110, 80], [60, 40], [32, 60]], edgeN: 4 }), touch: { id: "nell", at: [0, 0] } }, { ...(st.near ?? {}), mix: (st.near?.mix ?? 1) * u });
   return nPack(R, { body: neck + g + sw, near, at: { headAt: headAt(R, st, { yaw: 0, pitch: 10 }), neck: R.T([0, 66]), chest: R.T([0, 130]) } });
 });
