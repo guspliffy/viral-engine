@@ -1,4 +1,4 @@
-# The Jiangshi: post pack (draft, final with the delivery)
+# The Jiangshi: post pack
 - Title: Dad came home dead
 - Caption line 1: Dad came home dead. He was still Dad, until he said one last thing. The jiangshi, a legend from China.
 - Caption line 2: Which one are you, take the paper off or leave it on?
@@ -9,3 +9,4 @@
 - Never a dare to hold your breath, not in answers to comments either.
 - Not back to back with another parent or love-and-death film (Red Envelope, Dark River): two other videos between them.
 - YouTube Shorts and Instagram Reels: the same subtitled file.
+- Cover: cover/jiangshi-cover-9x16.jpg (Codex painted the title in).

@@ -14,8 +14,5 @@
 ## OPEN
 - Build order: picked, T2 runs. New voice ref js-walker into engine/voice/targets + refs.json (trial): T2.
 - Codex week 95 % on 22 Dec, resets 26 Dec 23:42 Berlin: no more pictures before; the cover comes in T2.
-## State of the build (T2), 20:45 Berlin
-- Branch jiangshi-video (pushed after every step), clip folder storyboards/series/legend/jiangshi. All parts, the father and the first full mix (sound/) are done; three composers code shots 1-10, 11-22, 23-37 (briefs/S0-scenes.md).
-- Cover is being painted on the PC: D:\viral engine\jiangshi\cover\, prompt in cover/. Post pack draft: POST-PACK.md.
-## Next steps
-One film check (own frame round, limbgate, framecheck, wordcheck, hookcheck, precheck), one fix pass, final mix, farm render, 1.08x, DELIVERY.md, clip PR, ledger row, one next-fix PR.
+## State of the build (T2): DELIVERED 22 Dec ~22:10 Berlin
+- final/jiangshi-1.08x.mp4, cover/jiangshi-cover-9x16.jpg, POST-PACK.md, DELIVERY.md. Clip PR waits "merge it", next-fix PR #550 waits "add them".
