@@ -1,0 +1,2 @@
+intended S08 ARM_RATIO papa.R  fix item 1: for 4 f (13.00-13.13) both hands start 25 px off the oar grips and close on them (forearm 0.69 vs limit 0.75 in frame 13.02 only)
+intended S08 ARM_RATIO papa.L  same item, same first frames

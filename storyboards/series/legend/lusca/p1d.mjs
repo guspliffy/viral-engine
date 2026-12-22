@@ -52,7 +52,7 @@ const boy9A = live(P.boy, boyFront({ yaw: 30, k: 188, face: [533, 717], look: lo
 const wide9 = (x) => ({ ...x, view: { ...x.view, o: { ...x.view.o, F: x.view.o.F * 0.9 } } });
 const bigFish = (Q, list, t) => fishOf(list, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t).sort((a, b) => a.X - b.X).map((q) => drawFish({ ...Q, P: (p) => Q.P([q.X + 1.8 * (p[0] - q.X), q.Y + 1.8 * (p[1] - q.Y), p[2]]) }, [q])).join("");
 const fish9 = (c) => { const sl = 7 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (c.x.row ?? 0))); return [[-96 + sl, -10, 12], [-84 + sl * 0.9, 6, -25], [-100 + sl * 1.05, 14, 40], [-88 + sl * 0.95, -2, 170]]; };
-const papa9B = papaRow({ yaw: (t) => 25, effort: 1, look: () => 0.2 }), boy9B = boyBack({ dx: -60 });
+const papa9B = papaRow({ yaw: (t) => 25, effort: 1, look: () => 0.2 }), boy9B = boyBack({ dx: -25, dy: 50 });
 const shot9 = (x, t) => {
   if (x.fr === "B") return scene(x, t, { boy: (c) => { CUR = c; return boy9B(t - x.t0); }, papa: (c) => { CUR = c; return papa9B(t - x.t0); } });
   const o = { boat: { fishList: null }, bucket: { at: [-125, -20], tip: 90, slide: 0, fish: 0 }, rope: { mode: "slack", to: [1300, 1900] }, papa: null };

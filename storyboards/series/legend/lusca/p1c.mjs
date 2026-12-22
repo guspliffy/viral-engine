@@ -11,13 +11,13 @@ const sm = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u);
 const expr = (st, e) => { st.pose.expr = { ...(typeof st.pose.expr === "object" ? st.pose.expr : { state: st.pose.expr }), ...e }; return st; };
 
 // Papa on the middle thwart, rowing (not wrapped in live: rowSeat carries its own swing)
-// o.reach: the hands start that many px off the grips and close on them in 4 f (the oars are drawn from the shot's first frame, at the catch)
+// o.reach: the hands start that many px off the grips (away from each other) and close on them in 4 f (the oars are drawn from the shot's first frame, at the catch)
 // o.rock: rib cage + shoulders rock with the stroke: 10 deg forward at the catch, 12 deg back at the end of the pull, forward again on the recovery; the head follows 2 f later
 const strokeS = (ph) => (ph < 0.42 ? sm(ph / 0.42) : 1 - sm((ph - 0.42) / 0.58));
 const pitchAt = (t) => { const ph = (((t - 13.1) / (40 / 30)) % 1 + 1) % 1; return 10 - 22 * strokeS(ph); };
 const papaRow = (yaw, effort, o = {}) => (u) => {
   const c = CUR, s = c.seat("mid", P.papa), g0 = c.grips(yaw);
-  const grips = o.reach ? () => { const d = o.reach * (1 - sm(u / (4 / 30))); return g0().map((q) => [q[0], q[1] + d]); } : g0;
+  const grips = o.reach ? () => { const d = o.reach * (1 - sm(u / (4 / 30))); return g0().map((q, i, a) => [q[0] + (a[1 - i][0] > q[0] ? -d : d), q[1]]); } : g0;
   const st = rowSeat(Ap, u, { k: s.k, yaw, seat: s.seat, floor: s.floor, T: 40 / 30, effort, row: [13.1 - c.x.t0, Infinity], grips, look: o.look, expr: o.state, blinks: o.blinks ?? [1.2, 4.7] });
   if (o.rock) { st.pose.pitch = pitchAt(c.t); st.pose.head = { ...st.pose.head, nod: -0.9 * pitchAt(c.t - 2 / 30) }; }
   if (o.talk) expr(st, { state: "talk", talk: c.x.talk(o.talk, c.t) });
