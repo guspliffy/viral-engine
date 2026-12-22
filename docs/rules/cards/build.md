@@ -30,6 +30,12 @@ writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.t
 items file per slice; a strip of `farm.mjs --preview` for stiff motion; ONE Sol batch for the film on the PC; the
 director's one 1200 px sheet per part. **Same turn:** the cover Codex job (prompt + 2-3 clean frames).
 
+**3b. Boards coded by two composers: check and fix in ONE run** (Teke Teke, 22 Dec 2026: 14 items, about $4 for both
+steps, target 23). The director looks at the whole film at 4 fps (`film.mjs`), writes max 10 items with the how into
+`fix/FRAME-CHECK.md` and triages the gates; ONE fresh `creative-director` (`stage: fix`) then looks at the fast moves
+at 12 fps, adds max 8 items (`fix/DESIGN-CHECK.md`), fixes both lists itself and proves the gates. The director looks
+at the changed parts once, then renders. Step 4 is only for boards with slice builders.
+
 **4. ONE fix pass:** the director decides every item's how and groups them by slice file; one fresh builder per file,
 one wave, each READs only its items file; the monster's: a fresh `creative-director` (`stage: fix`, medium). A fault
 in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board; slices get no fixer
