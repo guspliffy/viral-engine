@@ -243,7 +243,7 @@ STATE[12] = (t, x) => {
 };
 STATE[15] = (t, x) => {
   const [a, b] = x.cues.lick[1], lk = lin(a, b, t), c = [540, 832];
-  const hand = [keys(t, [[33.6, 742], [33.92, 640], [34.12, 566], [34.2, 580], [34.55, 742], [34.72, 736]]), keys(t, [[33.6, 1035], [33.92, 950], [34.12, 900], [34.2, 910], [34.55, 1022], [34.72, 1012]])];
+  const hand = [keys(t, [[33.6, 742], [33.92, 640], [34.12, 566], [34.2, 580], [34.68, 742], [34.85, 736]]), keys(t, [[33.6, 1035], [33.92, 950], [34.12, 900], [34.2, 910], [34.68, 1022], [34.85, 1012]])];
   return { fn: "neck", st: { t, z: lerp(1.2, 1.26, ss(33.6, 35.2, t)), at: [540, 850], him: { sweat: 1, head: { yaw: -30, expr: "crampSmile", look: [-0.2, 0.9] } }, her: { handR: hand, wet: 1, mouth: { open: keys(t, [[34.05, 0], [34.28, 0.34], [b, 0.3], [b + 0.12, 0.04]]), lick: lk > 0 && lk < 1 ? lk : undefined, wet: 0.7 * ss(a, b, t), smile: 0.35 * ss(b + 0.1, b + 0.3, t) } } } };
 };
 // ================================================================ BUST: her face (13A, 16, 17)
@@ -281,7 +281,7 @@ FR.empty = (s) => {
   const { t } = s, R = TR.room("EMPTY", t, { tub: false }), H = man("tiptoe", { x: s.x, y: 1236, k: 118, flip: true, t, near: { hand: "fist" }, rim: E.moonRim, light: 1, ...s.him }), g = H.at.handL, sp = TI.sprig({ x: g[0], y: g[1], k: 150, ang: -16, t });
   return cam(R.back + R.mid + contact(s.x, 1240, 70, 9, 0.45, 3) + H.back + H.front + sp.svg + H.hands + R.front + R.light, s.z, s.at);
 };
-STATE[22] = (t) => { const ph = keys(t, [[52.45, 0], [53.05, 0.6], [53.2, 0.6], [53.9, 1.25]]); return { fn: "empty", st: { t, x: 1200 - manRoot("tiptoe", ph) * 118, z: lerp(1, 1.045, ss(52.4, 54.6, t)), at: [560, 940], him: { phase: ph, sweat: 0, head: { yaw: -46, ...exprAt(t, [["dread"], ["shock", 53.95, 0.15]]), look: [-0.9, keys(t, [[53.4, 0.3], [53.6, -0.2]])] } } } }; };
+STATE[22] = (t) => { const ph = keys(t, [[52.42, 0], [53.08, 0.6], [53.18, 0.6], [53.98, 1.25]]); return { fn: "empty", st: { t, x: 1200 - manRoot("tiptoe", ph) * 118, z: lerp(1, 1.045, ss(52.4, 54.6, t)), at: [560, 940], him: { phase: ph, sweat: 0, head: { yaw: -46, ...exprAt(t, [["dread"], ["shock", 53.95, 0.15]]), look: [-0.9, keys(t, [[53.4, 0.3], [53.6, -0.2]])] } } } }; };
 // ================================================================ 23A: alone on the beam with the box
 const OY = 250;
 FR.beamAlone = (s) => {
