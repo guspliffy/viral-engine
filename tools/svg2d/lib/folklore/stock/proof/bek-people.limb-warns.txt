@@ -1,0 +1,5 @@
+# Black-Eyed siblings proof (K1, 21 Dec 2026). The fine finish's soft arm geometry measures the stock child arm at 1.89 head heights (limit 1.9); the plain finish (BEK_FINE=0) has no ARM_SHORT, and Sam gets the same number as June: it is fine.mjs, not the outfits.
+intended * ARM_SHORT * fine finish: the stock child arm is 1.89 head heights with fine's soft geometry (limit 1.9); the same for every fine child, plain finish has none
+# the embrace is the stock embrace (proof/embrace.limb-warns.txt): the 10 f wrap pops the elbow once, and from behind her near arm goes round his neck.
+intended june.emb180 CROSS * her near arm reaches across her chest to the back of his neck, seen from behind: the hug, as in proof/embrace.limb-warns.txt
+intended sam.emb180 CROSS * his near arm reaches across his chest to the back of the father's neck, seen from behind: the hug

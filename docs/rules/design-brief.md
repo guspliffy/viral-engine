@@ -83,10 +83,13 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
 - [ ] Every room tells who lives there: at least 3 story props per set (a toy, a photo, a cup, a calendar...).
 - [ ] Three named details out of love per sheet (written under the sheet).
 
-**Simple hands (Jonny 1 Dec, PR #409)** — the ONE exception to loving detail
+**Simple hands (Jonny 1 Dec, PR #409; again 22 Dec after the Kuntilanak)** — the ONE exception to loving detail
+- [ ] For EVERY figure: stock people, a video's own puppets, the monster, close-up inserts. A painted reference sheet's
+      detailed hands are never copied; ask Codex for simple mitten hands in the prompt.
 - [ ] Hands are one clean silhouette, a clear thumb, at most 3-4 short rounded finger lobes. No knuckle lines, nails,
       per-finger creases, fanned or thin separate fingers. Creature claws = a few simple tapered shapes on that silhouette.
 - [ ] Use `attachedArm` from tools/svg2d/lib/limbs.mjs (look 'simple', default after #409). Hands always attached.
+- [ ] A pinch or a point shows the thumb and ONE finger; the other fingers stay one shape.
 - [ ] The detail goes into what the hand DOES: a clear pose, solid contact on the prop.
 
 **Characters act (Jonny 30 Nov)**
@@ -105,7 +108,7 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
 "You are the creative head checking a design BEFORE it is built. Attached: the design sheets (characters,
 sets, props and light, and the characters placed in the sets), frame 0, the held moment, the frame 0 strip,
 the bar sheets (Tiger, Sandman, Baba Yaga), the design brief and the design guide. Judge like Jonny: is it
-appealing, realistic within its style, lovingly detailed, are hands simple and clean, do the characters look like they
+appealing, realistic within its style, lovingly detailed, are hands simple and clean (separate fingers, joints or nails = a fix item), do the characters look like they
 can act, is anything weird-looking? Compare against the bar: name where it is below it. Return a numbered fix list,
 each item: sheet/cell, what is wrong, the concrete fix (shape, colour, size, light), and the design guide section it
 breaks (for example A5.2) or NEW when the guide has no line for it. At most 15 items, most important first. Last
