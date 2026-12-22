@@ -14,6 +14,11 @@ const hb = (p, k) => [p[0] - 0.75 * k, p[1] - 0.75 * k, p[0] + 0.75 * k, p[1] + 
 const Jd = {}, Sd = {};
 const june = () => (Jd.p ??= K.june("lamp")), sam = () => (Sd.p ??= K.sam("lamp"));
 const jAct = () => (Jd.a ??= actor(june(), { dir: 1 }));
+const LH = (hs) => hs.map((q) => (Array.isArray(q) ? q : [q.x, q.y]));   // FIX X-1: doorway.mjs wants [x, y] arrays; the {x, y} points made NaN and the arms hung
+// the lib's kick chunks / slam dust are round dots; redraw them as small irregular flakes (local, the lib stays as it is)
+const hsh = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+const flake = (cx, cy, r, i, fill, stroke, op) => { const n = 6 + (i % 3), pts = []; for (let j = 0; j < n; j++) { const a = (j / n) * 6.2832 + i * 1.7, q = r * (0.55 + 0.75 * hsh(i * 7 + j)); pts.push((cx + q * Math.cos(a)).toFixed(1) + " " + (cy + q * 0.8 * Math.sin(a)).toFixed(1)); } return `<path d="M${pts.join("L")}Z" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1"` : ""}${op ? ` opacity="${op}"` : ""}/>`; };
+const rough = (S) => { let i = 0; S.D.front = S.D.front.replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([-\d.]+)" fill="([^"]*)"( stroke="([^"]*)" stroke-width="1")?( opacity="([^"]*)")?\/>/g, (m, cx, cy, r, fl, a, st, b, op) => (a || b ? flake(+cx, +cy, (st ? 0.5 : 0.45) * +r, i++, fl, st, op) : m)); return S; };
 const sig = (o, ks) => JSON.stringify(ks.map((k) => o[k]));
 
 // ------------------------------------------------------------------ SHOT 4: the palm on nothing
@@ -21,7 +26,7 @@ function draw4(t, x) {
   x.cap(420);
   const u = x.u, d = 2.3, e = sm(u / d);
   const v = BW.lerpView({ ...DS, C: [34, -36, 112], F: 1500, cx: 130, cy: 1000 }, { ...DS, C: [34, -36, 112], F: 1750, cx: 80, cy: 1020 }, e);
-  const aJ = K.put(v, "june", [31, 126], 180, 0, 70), aB = K.put(v, "boy", [-30, 150], 0, -8, -36), aG = K.put(v, "girl", [-44, 112], 0, -8, -52);
+  const aJ = K.put(v, "june", [31, 126], 180, 0, 70), aB = K.put(v, "boy", [-60, 146], 0, -8, -36), aG = K.put(v, "girl", [-28, 112], 0, -8, -52);
   LB.mood("lamp");
   // the children
   const wJ = x.word("L04", 5), turn = go(t, wJ, 10 / 30);
@@ -42,11 +47,11 @@ function draw4(t, x) {
   // door, june
   const set = K.set(v, t, { door: { open: BW.OPEN.chain, chain: "on", bolt: 0, jam: 0.35 }, heads: [hb(dB.pts.head, aB.k), hb(dG.pts.head, aG.k)] });
   const D = set.D, J = jAct();
-  const tm = u + 0.6, o = { at: { x: aJ.x, y: aJ.y, k: aJ.k }, yaw: aJ.yaw, hands: D.at.leafHands, pant: 0.6, expr: "fear", pulse: { period: 0.65, amp: 1, t0: 0.65, t1: wJ - x.t0 + 0.6 } };
+  const tm = u + 0.6, o = { at: { x: aJ.x, y: aJ.y, k: aJ.k }, yaw: aJ.yaw, hands: LH(D.at.leafHands), reach: 0.45, pant: 0.6, expr: "fear", pulse: { period: 0.65, amp: 1, t0: 0.65, t1: wJ - x.t0 + 0.6 } };
   const s = dw("pushDoor", J, tm, o);
   const jsvg = K.drawLayered(june(), s.pose, { x: aJ.x + s.x * aJ.k, y: aJ.y, k: aJ.k, yaw: s.yaw, on: "floor" });
   x.face(...dB.pts.head, 90); x.face(...dG.pts.head, 90); x.face(...s.pts.head, 90);
-  const br = t < 9.80 ? BP.breath(s.pts.mouth, -8, aJ.k, t, { start: -8, owner: "june" }) : "";
+  const br = t < 9.80 ? BP.breath(s.pts.mouth, 80, aJ.k, t, { start: -8, strength: 0.4, owner: "june" }) : "";
   return K.frame(v, t, { set, la: 0.5, porch: [dB.svg, dG.svg, fr], inside: [{ svg: jsvg, foot: [aJ.x, aJ.y] }], breath: br });
 }
 
