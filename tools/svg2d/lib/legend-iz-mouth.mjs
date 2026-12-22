@@ -10,7 +10,7 @@
 //   P.at(name) -> [x, y] px:  gapL gapR gap (left edge, right edge, middle of the opening at eye height) | push (where his shoulder meets the rock) | edge (the line where day begins, snakes stop here) | wedge | foot (ground line at the gap) | arch (apex) | crack (where the light starts)
 //   P.edgeOfLight = path d of that line. P.c = the closing number used.
 //   The marks are exported for the other two places of this set: sp, blobs, stipple, seam, rockFace, clipG, limb, blossoms, petalsIn, tuft.
-// Deterministic: t + numbers only. The rock is rigid: its cracks, moss and lichen move with it. 110-195 KB a view (SHUT.B with all cracks is the heaviest).
+// Deterministic: t + numbers only. The rock is rigid: its cracks, moss and lichen move with it. 110-190 KB a view (SHUT.B with all cracks is the heaviest).
 import * as IZ from "./legend-iz-look.mjs";
 const { M, E, hash, mix, clamp, lerp } = IZ;
 const D = Math.PI / 180, R = Math.round, r1 = (v) => Math.round(v * 10) / 10, j = (s, a = 1) => (hash(s) * 2 - 1) * a, smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -106,7 +106,7 @@ export const tremble = (t) => { const a = 0.5 * moving(t) + 1.5 * moving(t) * (0
 export function mouth(view, t, o = {}) {
   const V = LAY[view]; if (!V) throw new Error(`mouth: no view "${view}" (have ${Object.keys(LAY).join(", ")})`);
   const night = M.sky[1] < "4", c = clamp(o.closed ?? closed(t)), mv = o.closed != null ? 0 : moving(t), k = V.k, det = Math.min(k, 420) * 0.72 + 60, vs = view.length * 7 + V.x0, T = treeDefs();
-  const base = night ? mix(M.rock, M.rockLit, 0.12) : mix(M.rock, M.rockD, 0.12), cliffC = mix(M.rock, M.rockD, 0.42), inkW = clamp(k * 0.02, 5, 9);
+  const base = night ? mix(M.rock, M.rockLit, 0.12) : mix(mix(M.rock, M.rockD, 0.12), M.treeBarkD, 0.2), cliffC = mix(M.rock, M.rockD, 0.42), inkW = clamp(k * 0.02, 5, 9);
   const pr = (y) => { const f = (z) => { const q = z / (k * 0.62) + 50, i = Math.floor(q), v = q - i, w = clamp((v - 0.12) / 0.76); return k * 0.13 * (lerp(hash(i * 3.1 + vs), hash(i * 3.1 + 3.1 + vs), w) - 0.5); }; return V.x0 + f(y) - f(V.eye) - Math.max(0, y - V.eye) * 0.05; };
   const LEAN = 4, dx = V.w0 * (1 - c), sh = mv * Math.sin(t * 63) * 1.1, tf = `translate(${r1(dx + sh)} 0) rotate(${r1(-LEAN * (1 - c) * 10) / 10} ${V.x0} ${V.eye})`;
   const toScreen = (x, y) => { const a = -LEAN * (1 - c) * D, X = x - V.x0, Y = y - V.eye; return [V.x0 + X * Math.cos(a) - Y * Math.sin(a) + dx, V.eye + X * Math.sin(a) + Y * Math.cos(a)]; };
@@ -155,7 +155,7 @@ export function mouth(view, t, o = {}) {
   const mid = [V.x0 + rw * 0.46, clamp(V.eye, bx[1] + 100, 1500)], cr = o.cracks ?? 0; let ck = "", gk = "";
   if (cr > 0) { const reach = Math.hypot(rw, Math.min(rh, 1700)) * 0.62, gA = o.glow ?? 1, fl = 0.86 + 0.14 * Math.sin(t * 9 + 2) * Math.sin(t * 5.1), W = clamp(k * 0.026, 6, 13);
     const ray = (p, u, w) => { if (u <= 0) return ""; const d = `<path d="M${p.map((q) => `${R(q[0])},${R(q[1])}`).join("L")}" pathLength="100"${u < 1 ? ` stroke-dasharray="${r1(u * 100)} 200"` : ""}/>`; return [d, w, u]; };
-    const paintR = (L) => { const all = L.filter(Boolean), g = (col, m, a) => `<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${col}" opacity="${Math.round(a * 100) / 100}">${all.map(([d, w]) => d.replace("<path", `<path stroke-width="${r1(w * m)}"`)).join("")}</g>`; return g(E.snakeInk, 1.9, 1) + g(E.snakeDeep, 5.5, 0.2 * gA * fl) + g(E.snakeDeep, 3.2, 0.38 * gA * fl) + g(E.snake, 1.25, clamp(0.25 + gA) * fl) + g(E.snakeCore, 0.5, clamp(gA * 1.1 - 0.15) * fl); };
+    const paintR = (L) => { const all = L.filter(Boolean), g = (col, m, a) => `<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="${col}" opacity="${Math.round(a * 100) / 100}">${all.map(([d, w]) => d.replace("<path", `<path stroke-width="${r1(w * m)}"`)).join("")}</g>`; return g(E.snakeInk, 1.9, 1) + g(E.snakeDeep, 4.2, 0.42 * gA * fl) + g(E.snake, 1.25, clamp(0.25 + gA) * fl) + g(E.snakeCore, 0.5, clamp(gA * 1.1 - 0.15) * fl); };
     const L = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + j(i + vs, 0.34), p = [mid.slice()]; let A = a; const st = 11; for (let q = 0; q < st; q++) { const l = reach / st * (0.35 + 1.3 * hash(i * 13 + q)), z = A + j(i * 7 + q * 3.7, 0.95); p.push([p[q][0] + Math.cos(z) * l, p[q][1] + Math.sin(z) * l * 1.15]); } const u = clamp(cr / 0.7 * 1.15 - 0.15 * hash(i)); L.push(ray(p, u, W * (0.5 + 0.3 * hash(i + 5)))); L.push(ray(p, Math.min(u, 0.55), W * (0.85 + 0.4 * hash(i + 5))));
       for (const q of [2, 4, 7]) { const s = p[q], z = a + (q % 2 ? 1 : -1) * (0.8 + 0.4 * hash(i + q)), b = [s]; for (let e = 0; e < 5; e++) { const l = reach / 15 * (0.5 + hash(i + q * 5 + e)), zz = z + j(i * 11 + q * 3 + e, 0.9); b.push([b[e][0] + Math.cos(zz) * l, b[e][1] + Math.sin(zz) * l]); } L.push(ray(b, clamp((u - q / st) * 2.6), W * 0.55)); } }
     ck = paintR(L);
