@@ -31,14 +31,14 @@
   [
    "L01",
    "N",
-   "Count your mother's hands.",
-   "low, close, an order, slow"
+   "That's Mom's voice. That's not Mom's leg.",
+   "close, certain, the first sentence almost warm, a short pause, the second one lower and colder"
   ],
   [
    "L02",
-   "N",
-   "Now look at her foot.",
-   "lower, closer"
+   "T",
+   "Open wide, my love.",
+   "tender, feeding her little son, unhurried"
   ],
   [
    "L03",
@@ -215,46 +215,28 @@
    "loving, truly curious, unhurried"
   ],
   [
-   "L101",
+   "L201",
    "N",
-   "Count your mother's hands.",
-   "low, close, an order, slow"
+   "That's Mom's voice. That's not Mom's leg.",
+   "close, certain, the first sentence almost warm, a short pause, the second one lower and colder"
   ],
   [
-   "L104",
-   "K",
-   "Mama... why do you have three hands?",
-   "puzzled, curious, a little afraid"
+   "L301",
+   "N",
+   "That's Mom's voice. That's not Mom's leg.",
+   "close, certain, the first sentence almost warm, a short pause, the second one lower and colder"
   ],
   [
-   "L105",
+   "L202",
    "T",
-   "How many should I have?",
-   "loving, truly curious, unhurried"
+   "Open wide, my love.",
+   "tender, feeding her little son, unhurried"
   ],
   [
-   "L120",
-   "K",
-   "I know.",
-   "calm, sad"
-  ],
-  [
-   "L121",
-   "K",
-   "But she isn't angry.",
-   "simple, honest, close to tears"
-  ],
-  [
-   "L126",
-   "K",
-   "Cuatro!",
-   "shouting happily"
-  ],
-  [
-   "L130",
-   "M",
-   "Nilo! I'm not angry!",
-   "calling from far away, crying, full voice"
+   "L302",
+   "T",
+   "Open wide, my love.",
+   "tender, feeding her little son, unhurried"
   ]
  ]
 }
