@@ -1,0 +1,72 @@
+{
+ "voices": {
+  "J": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of eleven, clear bright voice at full volume, brave, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "S": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of six calling to his big sister, clear bright voice at full volume, lively",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real girl of six talking to someone in front of her, clear voice at full volume, friendly, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L24",
+   "J",
+   "Don't listen, Sam! It even sounds like you!",
+   "urgent warning, frightened, clear"
+  ],
+  [
+   "L24x",
+   "J",
+   "Don't listen, Sam. It even sounds like you.",
+   "upset, crying a little, clear and bright"
+  ],
+  [
+   "L25",
+   "S",
+   "June, please! Open the door!",
+   "crying loudly, begging, bright voice"
+  ],
+  [
+   "L25x",
+   "S",
+   "June! Please, open the door!",
+   "shouting, crying"
+  ],
+  [
+   "L26",
+   "J",
+   "They're gone, Sam. They're gone now.",
+   "happy and relieved, tired smile"
+  ],
+  [
+   "L08",
+   "G",
+   "Hello, June. We can see you.",
+   "sweet, singing a little, slow, cheerful"
+  ],
+  [
+   "L28",
+   "G",
+   "It's so cold out there.",
+   "slow, sweet, friendly"
+  ],
+  [
+   "L28x",
+   "G",
+   "It's... so cold.",
+   "slow, sweet, friendly, a smile"
+  ]
+ ]
+}
