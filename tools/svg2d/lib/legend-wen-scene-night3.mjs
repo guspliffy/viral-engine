@@ -84,10 +84,10 @@ function f19B(s) {
   const over = WP.push("STOVE", 1.42, [900, 829], [-20, 170]), R = WR.room("STOVE", s.t, { over, candles: STUMPS(s.lit), stove: s.stove, farLights: 0, pot: "stove", steam: 0.7, tin: "down" }), pt = R.at("stovePot"), rimY = pt.y - 15.5 * pt.s, rim = s.dark > 0.3 ? redRim() : null;
   const q = lit(0.4, () => kid("brother", "stove", { x: 205, y: 2400, k: 300, t: s.t, seed: 3, u: 0, lean: s.blean, near: { hide: true }, far: { grip: s.bhand, pose: "holdSpoon", ang: -30, top: true, bend: 1 } }, { expr: s.bexpr, look: s.blook, blink: s.bblink, dyaw: s.byaw, pitch: s.bpitch, talk: s.btalk, rim }));
   const j = lit(0.4, () => kid("josie", "stoveBust", { act: "drop", x: 470, y: 1105, k: 320, t: s.t, seed: 1, u: s.release, sleeve: 0.4, lean: s.lean, near: { grip: s.hand, ang: s.hang } }, { expr: s.jexpr, look: s.look, blink: s.blink, dyaw: s.yaw, pitch: s.pitch, talk: s.talk, rim }));
-  let fall = ""; for (const [a, c] of s.falls) { const h = c * c, y = a[1] + 18 + 560 * h; if (y - 50 < rimY + 30) fall += WX.candle({ x: a[0] + 6 * c, y, k: 13, ang: 30 * c, len: "stump", saucer: false, lit: 1 - c, t: s.t, seed: 2 }).svg; }
+  let fall = ""; for (const [a, c] of s.falls) { const h = c * c, y = a[1] - 4 + 560 * h; if (y - 50 < rimY + 30) fall += WX.candle({ x: a[0] + 6 * c, y, k: 13, ang: 30 * c, len: "stump", saucer: false, lit: 1 - c, t: s.t, seed: 2 }).svg; }
   const id = WL.uid("f"); if (fall) fall = `<clipPath id="${id}"><rect x="0" y="0" width="1080" height="${(rimY + 14).toFixed(1)}"/></clipPath><g clip-path="url(#${id})">${fall}</g>`;
-  const bc = at2(q.b.at.handR), bcan = s.bcandle ? WX.candle({ x: bc[0], y: bc[1] + 16, k: 12.5, len: "stump", saucer: false, lit: 1, t: s.t, seed: 3 }).svg : "", jc = at2(j.b.at.candle), jcan = s.inHand ? WX.candle({ x: jc[0], y: jc[1] + 18, k: 13, len: "stump", saucer: false, lit: 1, t: s.t, seed: s.no }).svg : "";
-  return cam(R.back + q.back + q.b.front + q.h.front + fall + j.back + j.b.front + j.h.front + bcan + q.b.hands + jcan + j.b.hands + R.light, s.u, 1.09, 1.13, [600, 760]);
+  const bc = at2(q.b.at.handR), bcan = s.bcandle ? WX.candle({ x: bc[0], y: bc[1] - 18, k: 12.5, len: "stump", saucer: false, lit: 1, t: s.t, seed: 3 }).svg : "", jc = at2(j.b.at.candle), jcan = s.inHand ? WX.candle({ x: jc[0], y: jc[1] - 4, k: 13, len: "stump", saucer: false, lit: 1, t: s.t, seed: s.no }).svg : "";
+  return cam(R.back + q.back + q.b.front + q.h.front + fall + j.back + j.b.front + j.h.front + jcan + j.b.hands + bcan + q.b.hands + R.light, s.u, 1.09, 1.13, [600, 760]);
 }
 
 // ================================================================ 20 the lid, and not a sound
@@ -101,7 +101,7 @@ function f20(s) {
 // ================================================================ 21 the window
 function f21(s) {
   const eye = windowEye({ x: 539, y: 807, w: 730, h: 870, lid: s.lid, look: s.look, smile: s.smile, t: s.t, ...(s.lid > 0.99 ? {} : {}) }), R = WR.room("WINDOW", s.t, { candles: { n: 0 }, stove: 1, farLights: 0, out: eye }), rim = redRim();
-  const j = lit(0.25, () => kid("josie", "backSmall", { x: 440 + s.jx, y: 2190 + s.jy, k: 165, t: s.t, lean: s.jl, sleeve: 0.4, rim }, { rim, droll: s.jr })), q = lit(0.25, () => kid("brother", "backSmall", { x: 613 + s.bx, y: 2190 + s.jy, k: 158, t: s.t, seed: 3, lean: s.bl, rim }, { rim, droll: s.br }));
+  const j = lit(0.42, () => kid("josie", "backSmall", { x: 440 + s.jx, y: 2190 + s.jy, k: 165, t: s.t, lean: s.jl, sleeve: 0.4, rim }, { rim, droll: s.jr })), q = lit(0.42, () => kid("brother", "backSmall", { x: 613 + s.bx, y: 2190 + s.jy, k: 158, t: s.t, seed: 3, lean: s.bl, rim }, { rim, droll: s.br }));
   return cam(R.back + R.mid + j.svg + q.svg + R.front + R.light, s.u, 1, 1.05, [540, 860]);
 }
 
@@ -137,11 +137,12 @@ function f29A(s) {
 function morningFrame(s) {
   const R = morningRoom(s.t, SH, { marks: { dad: 3, beam: true, josieToday: 1, josieNew: 0, old: false } });
   const j = kid("josie", "standPost", { x: s.jx, y: 2212, k: 239, sleeve: 1, tall: 1, t: s.t, seed: 1, breath: 0.4 }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw, pitch: s.jpitch, talk: 0 }), c = at2(j.b.at.crown);
-  const m0 = at2(R.at("today")), cutD = `M${m0[0] - 74},${m0[1] - 5}C${m0[0] - 40},${m0[1] - 13} ${m0[0]},${m0[1] - 9} ${m0[0] + 20},${m0[1] - 13}L${m0[0] + 17},${m0[1] + 6}C${m0[0] - 6},${m0[1] + 11} ${m0[0] - 40},${m0[1] + 7} ${m0[0] - 74},${m0[1] + 9}Z`, old = `<path d="${cutD}" fill="${M.cutNew}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/>`;
-  const top = [c[0] + 34, c[1] - 6], g = mixv(s.low, top, s.lay), ang = lerp(s.lowAng, 0, s.lay);
-  const d = dad("kneelMeasure", { x: s.dx, y: 2170, k: 300, light: 1, t: s.t, lean: s.dlean, far: { pose: "hold", grip: [g[0] - 6, g[1]], l: [0.8, 0.78], ang: lerp(s.lowAng + 6, -24, s.lay) } }, { expr: s.expr, look: s.look, blink: s.blink, talk: s.talk, dyaw: s.yaw, dpitch: s.pitch, droll: s.roll });
+  const m0 = at2(R.at("today")), cutD = `M${m0[0] - 88},${m0[1] - 7}C${m0[0] - 60},${m0[1] - 15} ${m0[0] - 20},${m0[1] - 10} ${m0[0] + 6},${m0[1] - 14}L${m0[0] + 3},${m0[1] + 9}C${m0[0] - 20},${m0[1] + 13} ${m0[0] - 56},${m0[1] + 8} ${m0[0] - 88},${m0[1] + 11}Z`, old = `<path d="${cutD}" fill="${M.cutNew}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  // 29B: the knife hangs low in his hand. 30: it comes down from just over her crown (the cut hides the way up), whole arm in front, left of her face
+  const top = [c[0] - 44, c[1] - 8], g = s.low ?? [top[0] - 26 * (1 - s.lay), top[1] - 96 * (1 - s.lay)], ang = s.low ? s.lowAng : -13 * (1 - s.lay);
+  const d = dad("kneelMeasure", { x: s.dx, y: 2170, k: 300, light: 1, t: s.t, lean: s.dlean, far: { pose: "hold", grip: [g[0] - 6, g[1]], l: s.low ? [0.5, 0.46] : [0.74, 0.74], top: true, ang: s.low ? s.lowAng + 8 : -20 } }, { expr: s.expr, look: s.look, blink: s.blink, talk: s.talk, dyaw: s.yaw, dpitch: s.pitch, droll: s.roll });
   const q = s.bro ? kid("brother", "laughPot", { x: s.bx, y: 2010, k: 205, t: s.t, seed: 3, u: s.lift }, { expr: "laughing", talk: s.btalk }, (b) => WX.pot({ ...b.at.pot }).svg).svg : "";
-  return R.back + R.mid + old + q + d.main + j.svg + WX.knife({ x: g[0], y: g[1], k: 9.6, ang, light: 1 }).svg + d.over + R.front + R.light;
+  return R.back + R.mid + old + q + d.main + j.svg + WX.knife({ x: g[0], y: g[1], k: 11, ang, light: 1 }).svg + d.over + R.front + R.light;
 }
 
 // ================================================================ 31 the question
@@ -151,7 +152,7 @@ function f31A(s) {
 }
 function f31B(s) {
   const over = WP.push("STOVE", 1.05, [540, 960], [40, 60]), R = WR.room("STOVE", s.t, { over, candles: { n: 0 }, farLights: 0, tin: "down" });
-  const q = kid("brother", "laughPot", { x: 740, y: 2190 + s.hop, k: 285, t: s.t, seed: 3, u: s.lift }, { expr: s.expr, blink: s.blink, talk: s.talk, look: s.look, dyaw: s.yaw }, (b) => WX.pot({ ...b.at.pot }).svg);
+  const q = kid("brother", "laughPot", { x: 740, y: 2190 + s.hop, k: 285, t: s.t, seed: 3, u: s.lift, raise: s.raise }, { expr: s.expr, blink: s.blink, talk: s.talk, look: s.look, dyaw: s.yaw }, (b) => WX.pot({ ...b.at.pot }).svg);
   const d = dad("bustBack", { x: 80, y: 1340, k: 490, light: 1, t: s.t, lean: s.lean }, { yaw: s.dyaw, dpitch: 0, expr: "controlledFear" });
   return cam(R.back + q.svg + d.main + d.over + R.light, s.u, 1, 1.04, [700, 960]);
 }
@@ -164,7 +165,7 @@ export function stateOf(n, t, x) {
     const heart = L("L19", 1), melt = L("L19", 7), once = L("L19", 9), fat = L("L19", 12), ice = L("L19", 5);
     const look = track(t, [0.1, 0], [[heart - 0.1, [-0.45, 0.45], 0.2], [heart + 0.75, [0.35, -0.02], 0.2], [melt - 0.1, [-0.4, 0.4], 0.2], [once - 0.1, [0.9, -0.1], 0.2], [fat - 0.35, [0.95, -0.3], 0.2]]);
     const yaw = track(t, 4, [[heart, -12, 0.45], [heart + 0.85, 9, 0.5], [melt, -10, 0.45], [once, 18, 0.5], [fat - 0.25, 26, 0.4]]);
-    if (f === "A") { const r = go(t, heart - 0.12, 0.42, 0.08); return { ...base, fist: [lerp(200, 214, r), lerp(1960, 1330, r) + 5 * wave(t, 3.4)], lean: 1.2 * wave(t, 3.7) + 1.4 * r, look, yaw, pitch: 2 + 2 * wave(t, 2.9), blink: Math.max(bb, 0), expr: "serious", talk: x.talk("L19", t) }; }
+    if (f === "A") { const r = go(t, heart - 0.2, 0.56, 0.08); return { ...base, fist: [lerp(200, 214, r), lerp(1850, 1330, r) + 5 * wave(t, 3.4)], lean: 1.2 * wave(t, 3.7) + 1.4 * r, look, yaw, pitch: 2 + 2 * wave(t, 2.9), blink: Math.max(bb, 0), expr: "serious", talk: x.talk("L19", t) }; }
     return { ...base, open: clamp((t - melt + 0.05) / 0.55), look, yaw, pitch: track(t, 0, [[once, -5, 0.5]]), lean: track(t, 1, [[melt, -1, 0.5], [once, 2.4, 0.6]]) + 0.6 * wave(t, 3.7), blink: bb, expr: { from: "serious", to: "idea", u: on(t, melt, 0.5) * 0.7 }, talk: x.talk("L19", t),
       jexpr: { from: "puzzled", to: "idea", u: on(t, fat - 0.5, 0.5) }, jlook: track(t, [-0.75, 0.15], [[once + 0.35, [0.85, -0.35], 0.2]]), jyaw: track(t, -64, [[once + 0.45, 14, 0.7]]), jpitch: track(t, 4, [[once + 0.45, -4, 0.6]]), jlean: 0.8 * wave(t, 4.1) + track(t, -1, [[once + 0.5, 2, 0.8]]), jblink: Math.max(jb, bump(t, once + 0.45)) };
   }
@@ -172,12 +173,12 @@ export function stateOf(n, t, x) {
   if (n === 19) {
     const C = c.candles, lit = C.map((a) => 1 - on(t, a - 0.02, 0.35));
     if (f === "A" || f === "C") { const i = f === "C" ? 4 : t < C[1] - 0.24 ? 0 : 1, a = C[i], d0 = a - 0.21, drop = (t - d0) / 0.35, landed = drop >= 1, first = i === 1 ? 1 : 0; return { ...base, lit, i, drop: clamp(drop), fat: 0.72 + 0.056 * (i + on(t, a + 0.3, 1)), wicks: i, melt: landed ? clamp((t - d0 - 0.35) / (i === 0 ? 0.35 : 0.6)) * (i === 0 ? 1 : 1) : undefined, hiss: on(t, a, 0.15) * (1 - on(t, a + 0.3, 0.7)) + first * 0 }; }
-    const a3 = C[2], a4 = C[3], over = [902, 790], r3 = [902, 800], take = [372, 1290];
-    const hand = track(t, [760, 960], [[a3 - 0.5, r3, 0.32, 0.03], [a3 + 0.02, take, 0.42, 0.03], [a4 - 0.4, r3, 0.32, 0.03], [a4 + 0.05, [720, 1010], 0.4, 0.05]]), rel = Math.max(on(t, a3 - 0.16, 0.1) * (1 - on(t, a3 + 0.12, 0.26)), on(t, a4 - 0.16, 0.1)), took = a3 + 0.42;
+    const a3 = C[2], a4 = C[3], over = [902, 790], r3 = [902, 800], take = [420, 1235];
+    const hand = track(t, [760, 960], [[a3 - 0.5, r3, 0.32, 0.03], [a3 + 0.02, take, 0.4, 0.03], [a4 - 0.44, r3, 0.38, 0.03], [a4 + 0.05, [720, 1010], 0.4, 0.05]]), rel = Math.max(on(t, a3 - 0.16, 0.1) * (1 - on(t, a3 + 0.12, 0.26)), on(t, a4 - 0.16, 0.1)), took = a3 + 0.4;
     const inHand = t < a3 - 0.1 || (t >= took && t < a4 - 0.1), falls = []; for (const a of [a3, a4]) { const v = (t - a + 0.1) / 0.22; if (v >= 0 && v < 1) falls.push([r3, v]); }
     return { ...base, lit, dark: 1 - lit.reduce((p, q) => p + q, 0) / 5, stove: 0.55 + 0.45 * on(t, a3, 1.2), hand, hang: lerp(-20, 14, clamp((hand[0] - 380) / 500)), release: 0.68 + 0.14 * rel, inHand, no: t < a3 ? 2 : 3, falls,
       look: track(t, [0.8, -0.3], [[a3 + 0.0, [-0.8, 0.55], 0.16], [a4 - 0.42, [0.85, -0.25], 0.16]]), yaw: track(t, 6, [[a3 + 0.08, -52, 0.36], [a4 - 0.36, 8, 0.36]]), pitch: track(t, 4, [[a3 + 0.08, 10, 0.36], [a4 - 0.36, 4, 0.36]]), lean: track(t, 4, [[a3 + 0.04, -2, 0.4], [a4 - 0.38, 5, 0.38]]), blink: Math.max(bump(t, a3 + 0.1), bump(t, a4 + 0.12)), jexpr: "serious", talk: 0,
-      bhand: track(t, [330, 1500], [[a3 - 0.35, [352, 1312], 0.4], [took + 0.02, [340, 1500], 0.45]]), bcandle: t < took, blean: 1.2 * wave(t, 3.7) + 1, bexpr: { from: "serious", to: "afraid", u: 0.35 + 0.3 * on(t, a4, 0.4) }, blook: track(t, [0.8, -0.35], [[a3 + 0.05, [0.7, 0.4], 0.18], [a4 - 0.35, [0.85, -0.35], 0.18]]), byaw: track(t, 26, [[a3 + 0.1, 34, 0.4], [a4 - 0.3, 28, 0.4]]), bpitch: track(t, -3, [[a3 + 0.1, 5, 0.4], [a4 - 0.3, -3, 0.4]]), bblink: bump(t, a3 + 0.55), btalk: x.talk("L21", t) };
+      bhand: track(t, [330, 1500], [[a3 - 0.35, [402, 1250], 0.4], [took + 0.02, [340, 1500], 0.45]]), bcandle: t < took, blean: 1.2 * wave(t, 3.7) + 1, bexpr: { from: "serious", to: "afraid", u: 0.35 + 0.3 * on(t, a4, 0.4) }, blook: track(t, [0.8, -0.35], [[a3 + 0.05, [0.7, 0.4], 0.18], [a4 - 0.35, [0.85, -0.35], 0.18]]), byaw: track(t, 26, [[a3 + 0.1, 34, 0.4], [a4 - 0.3, 28, 0.4]]), bpitch: track(t, -3, [[a3 + 0.1, 5, 0.4], [a4 - 0.3, -3, 0.4]]), bblink: bump(t, a3 + 0.55), btalk: x.talk("L21", t) };
   }
   if (n === 20) {
     const a = c.lid, P = [600 + 0.2 * 365, 1255 + 1.42 * 365], h = go(t, a + 0.32, 0.5, 0.05), pr = go(t, a - 0.14, 0.18, 0.05), kY = P[1] - 330 + 62 * pr, hold = on(t, a + 0.55, 0.4);
@@ -186,7 +187,7 @@ export function stateOf(n, t, x) {
   }
   if (n === 21) {
     const o = c.blink, h = L("L22", 0), l = L("L22", 3), b2 = l - 0.62, st = go(t, o + 0.12, 0.28, 0.2), bl = bump(t, b2, 9);
-    return { ...base, lid: on(t, o - 0.02, 0.34) * (1 - bl) * (1 - 0.08 * on(t, h, 0.5)), look: track(t, [0, 0.35], [[o + 0.42, [-0.3, 0.95], 0.35], [b2 + 0.3, [0.25, 0.95], 0.4], [l + 0.15, [-0.12, 0.95], 0.4]]), smile: 0.85 * on(t, h + 0.05, 0.55) + 0.15 * on(t, l, 0.4), jx: -10 * st, bx: -14 * st, jy: 16 * st + 1.2 * wave(t, 3.1), jl: 0.8 * wave(t, 4.2) - 2.4 * st, bl: -5 * st + 0.7 * wave(t, 3.6, 1), jr: 5 * st, br: -8 * st - 3 * on(t, h + 0.4, 0.5) };
+    return { ...base, lid: on(t, o - 0.02, 0.34) * (1 - bl) * (1 - 0.08 * on(t, h, 0.5)), look: track(t, [0, 0.35], [[o + 0.42, [-0.3, 0.55], 0.35], [b2 + 0.3, [0.3, 0.55], 0.4], [l + 0.15, [-0.25, 0.6], 0.4]]), smile: 0.85 * on(t, h + 0.05, 0.55) + 0.15 * on(t, l, 0.4), jx: -10 * st, bx: -14 * st, jy: 16 * st + 1.2 * wave(t, 3.1), jl: 0.8 * wave(t, 4.2) - 2.4 * st, bl: -5 * st + 0.7 * wave(t, 3.6, 1), jr: 5 * st, br: -8 * st - 3 * on(t, h + 0.4, 0.5) };
   }
   if (n === 22) {
     if (f === "A") { const d = c.doorBreak, k = clamp((t - d) / 0.5), sh = t < d ? 0 : Math.exp(-(t - d) * 9) * 16; return { ...base, broken: t < d ? 0 : 0.04 + 0.96 * (1 - (1 - k) ** 2.4), reach: clamp((t - c.armIn[0] + 0.04) / 0.82), palm: [800, 1580 - 20 * on(t, 71.1, 0.3)], snow: on(t, d, 0.12), shake: [sh * Math.sin((t - d) * 62), sh * Math.cos((t - d) * 51)].map((v) => (fu(t, x) > 0.02 ? v / Math.max(0.02, ez(fu(t, x))) : 0)) }; }
@@ -203,16 +204,16 @@ export function stateOf(n, t, x) {
   }
   if (n === 29 || n === 30) {
     const a = c.knife, s0 = L("L30", 0), bB = n === 30 && f === "B", sd = c.smileDies, die = clamp((t - sd[0]) / (sd[1] - sd[0]));
-    const lay = go(t, a - 0.42, 0.42, 0.04), low = [470 + 8 * wave(t, 3.3), 1400 + 6 * wave(t, 2.7)];
-    const s = { ...base, jx: 738, dx: 318, low, lowAng: -34, lay: clamp(lay, 0, 1.04), cut: on(t, a + 0.45, 0.5), dlean: 0.5 * wave(t, 3.7) + (n === 30 ? 1.5 * on(t, a - 0.4, 0.6) : 0), bro: n === 30 && !bB, bx: 118, lift: 0.5 + 0.5 * wave(t, 1.3) * 0.6 + 0.2, btalk: x.talk("L31", t),
-      jexpr: { from: "smallSmile", to: n === 30 ? "proud" : "relieved", u: on(t, a, 0.4) }, jlook: n === 29 ? track(t, [-0.8, 0.2], [[s0 + 1.0, [0.1, 0.1], 0.2]]) : [0.05, bB ? 0.15 : -0.15], jyaw: n === 29 ? track(t, -30, [[s0 + 1.05, -4, 0.5]]) : -4 + 2 * wave(t, 3.9), jpitch: n === 29 ? track(t, 4, [[s0 + 1.05, -3, 0.5]]) : -3, jblink: jb };
+    const lay = go(t, a - 0.4, 0.42, 0.03), low = n === 29 ? [592 + 7 * wave(t, 3.3), 1560 + 6 * wave(t, 2.7)] : null;
+    const s = { ...base, jx: 738, dx: 318, low, lowAng: 48 + 2 * wave(t, 3.1), lay: clamp(lay, 0, 1.04), cut: on(t, a + 0.45, 0.5), dlean: 0.5 * wave(t, 3.7) + (n === 30 ? 1.5 * on(t, a - 0.4, 0.6) : 0), bro: n === 30 && !bB, bx: 118, lift: 0.5 + 0.5 * wave(t, 1.3) * 0.6 + 0.2, btalk: x.talk("L31", t),
+      jexpr: { from: "smallSmile", to: n === 30 ? "tender" : "relieved", u: on(t, a, 0.4) }, jlook: n === 29 ? track(t, [-0.8, 0.2], [[s0 + 1.0, [0.1, 0.1], 0.2]]) : [0.05, bB ? 0.15 : -0.15], jyaw: n === 29 ? track(t, -30, [[s0 + 1.05, -4, 0.5]]) : -4 + 2 * wave(t, 3.9), jpitch: n === 29 ? track(t, 4, [[s0 + 1.05, -3, 0.5]]) : -3, jblink: jb };
     if (n === 29) return { ...s, expr: { from: "understands", to: "forcedSmile", u: on(t, x.f0 + 0.1, 0.55) }, look: track(t, [-0.75, -0.05], [[x.f0 + 0.02, [0.8, 0.0], 0.2], [s0 + 1.5, [0.75, -0.35], 0.2]]), yaw: track(t, -44, [[x.f0 + 0.05, 4, 0.5]]), pitch: track(t, 5, [[x.f0 + 0.1, 0, 0.5]]), roll: 0.8 * wave(t, 4.1), blink: bump(t, x.f0 + 0.12), talk: x.talk("L30", t) };
     if (!bB) return { ...s, expr: { from: "forcedSmile", to: "loving", u: on(t, x.f0, 0.6) }, look: track(t, [0.8, -0.4], []), yaw: 2, pitch: -4, roll: 0.8 * wave(t, 4.1), blink: 0, talk: 0 };
     return { ...s, expr: { name: "smileDies", u: die }, mark: 1, look: [lerp(0.8, 0.95, ez(die * 2)), lerp(-0.45, 0.05, on(t, sd[0] + 0.3, 0.3))], yaw: track(t, 2, [[sd[0] + 0.45, 9, 0.5]]), pitch: track(t, -4, [[sd[0] + 0.5, 3, 0.6]]), roll: 0.5 * wave(t, 4.1), blink: 0, talk: 0 };
   }
   if (n === 31) {
     if (f === "A") { const a = L("L32", 0); return { ...base, dy: 6 * wave(t, 3.4) + 8 * on(t, x.f0 + 0.1, 1), lean: 0.5 * wave(t, 4.4), expr: { from: "grief", to: "controlledFear", u: 0.35 + 0.65 * on(t, x.f0, 0.3) }, look: track(t, [0.35, 0.75], [[x.f0 + 0.03, [0.62, 0.3], 0.16]]), yaw: track(t, 2, [[x.f0 + 0.12, 7, 0.45], [a + 1.25, 4, 0.4]]), pitch: track(t, 7, [[x.f0 + 0.12, 1, 0.45]]) + 0.6 * wave(t, 2.9), talk: x.talk("L32", t) }; }
-    const a = L("L33", 0), all = L("L33", 4); return { ...base, lift: clamp((t - a + 0.12) / 0.5), hop: -14 * Math.sin(Math.PI * clamp((t - a) / 0.3)) - 9 * Math.sin(Math.PI * clamp((t - all) / 0.26)), expr: { from: "proud", to: "laughing", u: on(t, all + 0.12, 0.3) }, look: [-0.55, -0.1], yaw: -44 + 4 * wave(t, 1.7), blink: bb, talk: x.talk("L33", t), lean: 0.4 * wave(t, 3.9) - on(t, a + 0.1, 0.4), dyaw: track(t, 142, [[a + 0.02, 150, 0.4]]) };
+    const a = L("L33", 0), all = L("L33", 4); return { ...base, lift: clamp((t - a + 0.12) / 0.5), raise: go(t, a - 0.06, 0.42, 0.08), hop: -14 * Math.sin(Math.PI * clamp((t - a) / 0.3)) - 9 * Math.sin(Math.PI * clamp((t - all) / 0.26)), expr: { from: "proud", to: "laughing", u: on(t, all + 0.12, 0.3) }, look: [-0.55, -0.1], yaw: -44 + 4 * wave(t, 1.7), blink: bb, talk: x.talk("L33", t), lean: 0.4 * wave(t, 3.9) - on(t, a + 0.1, 0.4), dyaw: track(t, 142, [[a + 0.02, 150, 0.4]]) };
   }
   return base;
 }

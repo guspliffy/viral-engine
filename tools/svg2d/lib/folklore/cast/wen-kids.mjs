@@ -25,7 +25,7 @@
 //   BROTHER
 //     windowKneel floor 6: kneels, seen from the side, points right (near.grip = the light on the glass) | windowBust neck base 9 | tableBust neck base 11, 13: u pushes the bowl away (at.bowlHand), far.grip = her sleeve | armOut neck base 14
 //     blanket neck base 15 | stove floor 17: u 0 = fist held up, 1 = open hand | onArm neck base 20: both hands round her arm (near.grip / far.grip) | backSmall floor 21 | chestHeld floor 22B: at.chest for the ring, hands on his fingers
-//     doorTiny floor 24: k 24, simple | laughPot floor 30, 31B: holds the empty pot, u lifts it; at.pot
+//     doorTiny floor 24: k 24, simple | laughPot floor 30, 31B: holds the empty pot, u lifts it; at.pot (raise 0..1: holds it up under his chin, 31B)
 //   bedBlanket({ x0, x1, y, bottom, k, t, seed })  one plain wool blanket over both: y = its folded edge under their chins (about neck y - .25 k).
 //   Every u is LINEAR time 0..1, the body eases it. Cost with the head: Josie 45-57 KB, brother 30-41 KB. The proof (wen-kids-proof.mjs, kids-3) shows every pose with its props.
 // ===================================================================
@@ -238,7 +238,7 @@ function body(who, pose, st) {
     case "onArm": view = "q"; yaw = 40; roll = 14; lean += 7; near = G([.72, .66], null, { E: [-.02, .98], pose: "grabSleeve", ang: -10, top: 1 }); far = G([.76, .36], null, { E: [.44, .94], pose: "grabSleeve", ang: -24, bend: 1, side: 1, top: 1 }); break;
     case "chestHeld": base = fl; h = hemY; low = stand("front"); near = G([-.2, .76], null, { E: [-.86, .84], pose: "holdPot", ang: 6, top: 1 }); far = G([.2, .76], null, { E: [.86, .84], pose: "holdPot", ang: 174, bend: -1, side: -1, top: 1 }); pitch = -8; break;
     case "doorTiny": base = fl; h = hemY; low = stand("front"); near = A([-.58, 1.5], null, { E: [-.62, .88], pose: "rest", ang: 88 }); far = A([.58, 1.5], null, { E: [.62, .88], pose: "rest", ang: 92, bend: -1, side: -1 }); pitch = -14; break;
-    case "laughPot": { base = fl; h = hemY; low = stand("front"); yaw = 25; lean += -3 - 2 * u; pitch = -10; roll = -6; const y = lerp(1.28, .96, over(st.u ?? 0)); potAt([.04, y], 3 * Math.sin(t * 5.2) * (.4 + .6 * u)); near = G(potG([-.36, -.24]), null, { E: L2([-.96, .92], [-1.0, .74], u), pose: "holdPot", ang: lerp(6, -6, u), top: 1 }); far = G(potG([.36, -.24]), null, { E: L2([.96, .92], [1.0, .74], u), pose: "holdPot", ang: lerp(174, 186, u), bend: -1, side: -1, top: 1 }); break; }
+    case "laughPot": { base = fl; h = hemY; low = stand("front"); yaw = 25; lean += -3 - 2 * u; pitch = -10; roll = -6; const y = lerp(1.28, .96, over(st.u ?? 0)) - .2 * (st.raise ?? 0); potAt([.04, y], 3 * Math.sin(t * 5.2) * (.4 + .6 * u)); near = G(potG([-.36, -.24]), null, { E: L2([-.96, .92], [-1.0, .74], u), pose: "holdPot", ang: lerp(6, -6, u), top: 1 }); far = G(potG([.36, -.24]), null, { E: L2([.96, .92], [1.0, .74], u), pose: "holdPot", ang: lerp(174, 186, u), bend: -1, side: -1, top: 1 }); break; }
   }
   if (!jo && pose === "armOut") { near = A([-.6, 1.45], null, { E: [-.62, .86], pose: "rest", rel: 0 }); }
   if (pose === "blanket" && !jo) st = { ...st, flip: !st.flip };
