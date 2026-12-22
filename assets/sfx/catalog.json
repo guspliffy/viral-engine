@@ -9143,6 +9143,755 @@
     "crackle"
    ]
   },
+  "ai/iz-wetbreath": {
+   "family": "unsorted",
+   "says": "a held wet breath in jerks, very close (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-wetbreath/iz-wetbreath-01.wav",
+    "ai/iz-wetbreath/iz-wetbreath-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "wet",
+    "held"
+   ]
+  },
+  "ai/iz-nailskin": {
+   "family": "unsorted",
+   "says": "a long nail slowly stroking skin (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-nailskin/iz-nailskin-01.wav",
+    "ai/iz-nailskin/iz-nailskin-02.wav",
+    "ai/iz-nailskin/iz-nailskin-03.wav",
+    "ai/iz-nailskin/iz-nailskin-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "nail",
+    "skin",
+    "stroke"
+   ]
+  },
+  "ai/iz-clawclose": {
+   "family": "unsorted",
+   "says": "claws closing slowly on an ear (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-clawclose/iz-clawclose-01.wav",
+    "ai/iz-clawclose/iz-clawclose-02.wav",
+    "ai/iz-clawclose/iz-clawclose-03.wav",
+    "ai/iz-clawclose/iz-clawclose-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "claw",
+    "nail",
+    "close",
+    "ear"
+   ]
+  },
+  "ai/iz-noselaugh": {
+   "family": "unsorted",
+   "says": "laughter pressed through the nose (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-noselaugh/iz-noselaugh-01.wav",
+    "ai/iz-noselaugh/iz-noselaugh-02.wav",
+    "ai/iz-noselaugh/iz-noselaugh-03.wav",
+    "ai/iz-noselaugh/iz-noselaugh-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "nose",
+    "snort"
+   ]
+  },
+  "ai/iz-sniff": {
+   "family": "unsorted",
+   "says": "one short wet sniff (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-sniff/iz-sniff-01.wav",
+    "ai/iz-sniff/iz-sniff-02.wav",
+    "ai/iz-sniff/iz-sniff-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sniff",
+    "nose"
+   ]
+  },
+  "ai/iz-sleepbreath": {
+   "family": "unsorted",
+   "says": "sleepers breathing slowly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-sleepbreath/iz-sleepbreath-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sleep",
+    "breath",
+    "snore"
+   ]
+  },
+  "ai/iz-handrub": {
+   "family": "unsorted",
+   "says": "two hands rubbing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-handrub/iz-handrub-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rub",
+    "hands",
+    "skin"
+   ]
+  },
+  "ai/iz-ricepalm": {
+   "family": "unsorted",
+   "says": "rice laid in a palm (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-ricepalm/iz-ricepalm-01.wav",
+    "ai/iz-ricepalm/iz-ricepalm-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rice",
+    "grain",
+    "palm"
+   ]
+  },
+  "ai/iz-stickyfold": {
+   "family": "unsorted",
+   "says": "sticky rice pressed in fingers (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-stickyfold/iz-stickyfold-01.wav",
+    "ai/iz-stickyfold/iz-stickyfold-02.wav",
+    "ai/iz-stickyfold/iz-stickyfold-03.wav",
+    "ai/iz-stickyfold/iz-stickyfold-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "sticky",
+    "rice",
+    "fold",
+    "wet"
+   ]
+  },
+  "ai/iz-crawl": {
+   "family": "unsorted",
+   "says": "tiny dry crawling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-crawl/iz-crawl-01.wav",
+    "ai/iz-crawl/iz-crawl-02.wav",
+    "ai/iz-crawl/iz-crawl-03.wav",
+    "ai/iz-crawl/iz-crawl-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crawl",
+    "insects",
+    "dry"
+   ]
+  },
+  "ai/iz-jawclick": {
+   "family": "unsorted",
+   "says": "a jaw opening, soft wet click (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-jawclick/iz-jawclick-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "jaw",
+    "click",
+    "wet",
+    "mouth"
+   ]
+  },
+  "ai/iz-grainfall": {
+   "family": "unsorted",
+   "says": "rice falling on stone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-grainfall/iz-grainfall-01.wav",
+    "ai/iz-grainfall/iz-grainfall-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rice",
+    "fall",
+    "stone"
+   ]
+  },
+  "ai/iz-hairfinger": {
+   "family": "unsorted",
+   "says": "fingers in hair (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-hairfinger/iz-hairfinger-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "fingers",
+    "rustle"
+   ]
+  },
+  "ai/iz-combsnap": {
+   "family": "unsorted",
+   "says": "a comb tooth snapping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-combsnap/iz-combsnap-01.wav",
+    "ai/iz-combsnap/iz-combsnap-02.wav",
+    "ai/iz-combsnap/iz-combsnap-03.wav",
+    "ai/iz-combsnap/iz-combsnap-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "snap",
+    "comb",
+    "wood",
+    "tooth"
+   ]
+  },
+  "ai/iz-drool": {
+   "family": "unsorted",
+   "says": "drool (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-drool/iz-drool-01.wav",
+    "ai/iz-drool/iz-drool-02.wav",
+    "ai/iz-drool/iz-drool-03.wav",
+    "ai/iz-drool/iz-drool-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "drool",
+    "wet",
+    "saliva",
+    "mouth"
+   ]
+  },
+  "ai/iz-flame": {
+   "family": "unsorted",
+   "says": "a small flame catching (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-flame/iz-flame-01.wav",
+    "ai/iz-flame/iz-flame-02.wav",
+    "ai/iz-flame/iz-flame-03.wav",
+    "ai/iz-flame/iz-flame-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "flame",
+    "fire",
+    "catch",
+    "breath"
+   ]
+  },
+  "ai/iz-flamehiss": {
+   "family": "unsorted",
+   "says": "a flame pinched out, hiss (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-flamehiss/iz-flamehiss-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hiss",
+    "flame",
+    "pinch",
+    "fire"
+   ]
+  },
+  "ai/iz-scream": {
+   "family": "unsorted",
+   "says": "an inhuman scream, woman and animal and metal (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-scream/iz-scream-01.wav",
+    "ai/iz-scream/iz-scream-02.wav",
+    "ai/iz-scream/iz-scream-03.wav",
+    "ai/iz-scream/iz-scream-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "scream",
+    "monster",
+    "inhuman",
+    "metal"
+   ]
+  },
+  "ai/iz-claw-stone": {
+   "family": "unsorted",
+   "says": "claws scraping stone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-claw-stone/iz-claw-stone-01.wav",
+    "ai/iz-claw-stone/iz-claw-stone-02.wav",
+    "ai/iz-claw-stone/iz-claw-stone-03.wav",
+    "ai/iz-claw-stone/iz-claw-stone-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "claws",
+    "stone",
+    "scrape"
+   ]
+  },
+  "ai/iz-dust": {
+   "family": "unsorted",
+   "says": "dust falling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-dust/iz-dust-01.wav",
+    "ai/iz-dust/iz-dust-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "dust",
+    "fall",
+    "grit"
+   ]
+  },
+  "ai/iz-arcs": {
+   "family": "unsorted",
+   "says": "quiet electric crackle, real arcs (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-arcs/iz-arcs-01.wav",
+    "ai/iz-arcs/iz-arcs-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "electric",
+    "lightning",
+    "crackle",
+    "arc"
+   ]
+  },
+  "ai/iz-thunder-far": {
+   "family": "unsorted",
+   "says": "far thunder (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-thunder-far/iz-thunder-far-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thunder",
+    "far",
+    "rumble"
+   ]
+  },
+  "ai/iz-thunder-near": {
+   "family": "unsorted",
+   "says": "near thunder (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-thunder-near/iz-thunder-near-01.wav",
+    "ai/iz-thunder-near/iz-thunder-near-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thunder",
+    "near",
+    "crack",
+    "rumble"
+   ]
+  },
+  "ai/iz-handsfeet": {
+   "family": "unsorted",
+   "says": "hundreds of hands and feet on rock (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-handsfeet/iz-handsfeet-01.wav",
+    "ai/iz-handsfeet/iz-handsfeet-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crowd",
+    "crawl",
+    "rock",
+    "feet",
+    "hands"
+   ]
+  },
+  "ai/iz-hairrip": {
+   "family": "unsorted",
+   "says": "hair ripped (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-hairrip/iz-hairrip-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "rip",
+    "tear"
+   ]
+  },
+  "ai/iz-vine": {
+   "family": "unsorted",
+   "says": "a vine swelling (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-vine/iz-vine-01.wav",
+    "ai/iz-vine/iz-vine-02.wav",
+    "ai/iz-vine/iz-vine-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "vine",
+    "swell",
+    "creak",
+    "wet"
+   ]
+  },
+  "ai/iz-grapeburst": {
+   "family": "unsorted",
+   "says": "a grape bursting (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-grapeburst/iz-grapeburst-01.wav",
+    "ai/iz-grapeburst/iz-grapeburst-02.wav",
+    "ai/iz-grapeburst/iz-grapeburst-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "grape",
+    "burst",
+    "juice",
+    "wet"
+   ]
+  },
+  "ai/iz-smackslurp": {
+   "family": "unsorted",
+   "says": "smacking and slurping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-smackslurp/iz-smackslurp-01.wav",
+    "ai/iz-smackslurp/iz-smackslurp-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "slurp",
+    "eat",
+    "wet"
+   ]
+  },
+  "ai/iz-bodyfall": {
+   "family": "unsorted",
+   "says": "a body falling in grass (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-bodyfall/iz-bodyfall-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "fall",
+    "body",
+    "grass",
+    "thud"
+   ]
+  },
+  "ai/iz-strike": {
+   "family": "unsorted",
+   "says": "a lightning strike (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-strike/iz-strike-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lightning",
+    "strike",
+    "crack"
+   ]
+  },
+  "ai/iz-birds": {
+   "family": "unsorted",
+   "says": "birds, calm air (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-birds/iz-birds-01.wav",
+    "ai/iz-birds/iz-birds-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "birds",
+    "morning",
+    "chirp"
+   ]
+  },
+  "ai/iz-barestep": {
+   "family": "unsorted",
+   "says": "one bare step on stone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-barestep/iz-barestep-01.wav",
+    "ai/iz-barestep/iz-barestep-02.wav",
+    "ai/iz-barestep/iz-barestep-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "step",
+    "bare",
+    "foot",
+    "stone"
+   ]
+  },
+  "ai/iz-robe": {
+   "family": "unsorted",
+   "says": "a robe trailing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-robe/iz-robe-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "robe",
+    "cloth",
+    "trail",
+    "stone"
+   ]
+  },
+  "ai/iz-rockgrind": {
+   "family": "unsorted",
+   "says": "a huge rock grinding slowly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-rockgrind/iz-rockgrind-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "rock",
+    "grind",
+    "stone",
+    "heavy"
+   ]
+  },
+  "ai/iz-stonethud": {
+   "family": "unsorted",
+   "says": "last stone thud (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-stonethud/iz-stonethud-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "stone",
+    "thud",
+    "boom",
+    "heavy"
+   ]
+  },
+  "ai/iz-stonecrack": {
+   "family": "unsorted",
+   "says": "cracks running in stone (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-stonecrack/iz-stonecrack-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cracks",
+    "stone",
+    "crack",
+    "run"
+   ]
+  },
+  "ai/iz-newborn": {
+   "family": "unsorted",
+   "says": "a newborn's cry (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-newborn/iz-newborn-01.wav",
+    "ai/iz-newborn/iz-newborn-02.wav",
+    "ai/iz-newborn/iz-newborn-03.wav",
+    "ai/iz-newborn/iz-newborn-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "newborn",
+    "baby",
+    "cry"
+   ]
+  },
+  "ai/iz-nightwind": {
+   "family": "unsorted",
+   "says": "wind of the dark (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-nightwind/iz-nightwind-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "wind",
+    "night",
+    "dark"
+   ]
+  },
+  "ai/iz-woodtick": {
+   "family": "unsorted",
+   "says": "a wood tick (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-woodtick/iz-woodtick-01.wav",
+    "ai/iz-woodtick/iz-woodtick-02.wav",
+    "ai/iz-woodtick/iz-woodtick-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "wood",
+    "tick",
+    "floor",
+    "creak"
+   ]
+  },
+  "ai/iz-cricket": {
+   "family": "unsorted",
+   "says": "a single cricket (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-cricket/iz-cricket-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cricket",
+    "night",
+    "insect"
+   ]
+  },
+  "ai/iz-handlaid": {
+   "family": "unsorted",
+   "says": "hand laid in hand (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-handlaid/iz-handlaid-01.wav",
+    "ai/iz-handlaid/iz-handlaid-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hand",
+    "skin",
+    "touch",
+    "soft"
+   ]
+  },
+  "ai/iz-kiss": {
+   "family": "unsorted",
+   "says": "a kiss on a hand (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-kiss/iz-kiss-01.wav",
+    "ai/iz-kiss/iz-kiss-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "kiss",
+    "lips",
+    "wet",
+    "hand"
+   ]
+  },
+  "ai/iz-claw-tap": {
+   "family": "unsorted",
+   "says": "a nail tick (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-claw-tap/iz-claw-tap-01.wav",
+    "ai/iz-claw-tap/iz-claw-tap-02.wav",
+    "ai/iz-claw-tap/iz-claw-tap-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "nail",
+    "tap",
+    "tick",
+    "claw"
+   ]
+  },
+  "ai/iz-gasp": {
+   "family": "unsorted",
+   "says": "a gasp then held breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-gasp/iz-gasp-01.wav",
+    "ai/iz-gasp/iz-gasp-02.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "gasp",
+    "breath",
+    "fear"
+   ]
+  },
+  "ai/iz-breath-out": {
+   "family": "unsorted",
+   "says": "a breath blown out softly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-breath-out/iz-breath-out-01.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "exhale",
+    "soft"
+   ]
+  },
+  "ai/iz-knuckle": {
+   "family": "unsorted",
+   "says": "one knuckle cracking (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-knuckle/iz-knuckle-01.wav",
+    "ai/iz-knuckle/iz-knuckle-02.wav",
+    "ai/iz-knuckle/iz-knuckle-03.wav",
+    "ai/iz-knuckle/iz-knuckle-04.wav",
+    "ai/iz-knuckle/iz-knuckle-05.wav",
+    "ai/iz-knuckle/iz-knuckle-06.wav",
+    "ai/iz-knuckle/iz-knuckle-07.wav",
+    "ai/iz-knuckle/iz-knuckle-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "knuckle",
+    "crack",
+    "finger"
+   ]
+  },
+  "ai/iz-cloth": {
+   "family": "unsorted",
+   "says": "a sleeve moving (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/iz-cloth/iz-cloth-01.wav",
+    "ai/iz-cloth/iz-cloth-02.wav",
+    "ai/iz-cloth/iz-cloth-03.wav",
+    "ai/iz-cloth/iz-cloth-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "cloth",
+    "sleeve",
+    "rustle"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
