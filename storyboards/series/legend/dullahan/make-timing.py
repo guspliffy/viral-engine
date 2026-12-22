@@ -27,12 +27,13 @@ for i, who, text, tone in lines:
     # each voiced run keeps 40 ms before and 90 ms after; silence between runs is cut to the wanted gap
     parts, mp, t = [], [], 0.0
     for q, (p0, p1) in enumerate(seg):
-        c0 = max(0, p0 - 4) if q else max(0, p0 - 2); c1 = min(len(v), p1 + 9) if q < len(seg) - 1 else len(v)
+        pre, post = (9, 14) if i in ("L14", "L22") else (4, 9)   # these two had audible level at a cut edge
+        c0 = max(0, p0 - pre) if q else max(0, p0 - 2); c1 = min(len(v), p1 + post) if q < len(seg) - 1 else len(v)
         if q == len(seg) - 1: c1 = min(len(v), p1 + 22)
         x = a[c0*h:c1*h].astype(float); f = min(len(x), int(.008*r)); x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]
         mp.append((p0/100, p1/100, t + (p0 - c0)/100)); parts.append(x); t += len(x)/r
         if q < len(seg) - 1:
-            g = max(0.0, (GAP.get(i, [0.35]*9) + [0.35]*9)[q] - 0.13); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
+            g = max(0.0, (GAP.get(i, [0.35]*9) + [0.35]*9)[q] - (pre + post) / 100); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
     y = np.concatenate(parts).astype(np.int16); o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(ch); o.setsampwidth(2); o.setframerate(r); o.writeframes(y.tobytes()); o.close()
     ws = json.load(open(f"{SRC}/{i}.words.json")); voiced = [[round(n, 3), round(n + p1 - p0, 3)] for p0, p1, n in mp]
     # words: spread the take's words over the runs by the nearest run, then clamp into it
