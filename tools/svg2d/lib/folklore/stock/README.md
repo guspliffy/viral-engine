@@ -143,3 +143,11 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
+
+## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
+
+- Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).
+- Grandma `tt-gran.mjs`: kneel, rise, walk off, stand; six faces; a shadow on a paper door.
+- Scarf `tt-scarf.mjs`: a knitted scarf round one neck, round two, or handed across (`across`, u 0..1), swinging ends.
+- Half a body on its elbows `tt-half.mjs` (Teke Teke + ghost Hana): prop, crawl, front, sill, table, climb; `plant` times for the sound; claws that open one after the other (`grip`), a white hand of frost (`frostHand`), a plastic sheet (`sheet`: hang, flat, slide, drag), a rope of shoes (`shoes`).
+- Creature head `tt-teke.mjs`: any yaw, roll to 120, jaw to the collar bone, frozen grin.
