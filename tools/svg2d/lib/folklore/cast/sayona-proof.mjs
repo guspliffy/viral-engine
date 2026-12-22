@@ -1,4 +1,4 @@
-// Proof sheets of La Sayona (A1).   node tools/svg2d/lib/folklore/cast/sayona-proof.mjs <sheet> [outdir]     sheets: see SHEETS below
+// Proof sheets of La Sayona (A1).   node tools/svg2d/lib/folklore/cast/sayona-proof.mjs <sheet> [outdir]     sheets: heads bodies glass motion keys extras big try1 try2; checks = numbers only
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ import { sayGlass, roundRect } from "./sayona-glass.mjs";
 const { M, E } = SY, { sayHead } = S;
 const require = createRequire("/home/user/viral-engine/x.js"), { chromium } = require("playwright");
 const REF = "/home/user/viral-engine/storyboards/series/legend/sayona/design/ref/";
-const which = process.argv[2] ?? "heads", OUT = process.argv[3] ?? "/mnt/project-files/videos/folklore-legend/sayona/sheets";
+const which = process.argv[2] ?? "heads", OUT = process.argv[3] || "/mnt/project-files/videos/folklore-legend/sayona/sheets";
 const lab = (s, x, y, z = 16) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
 const bg = (w, h, c) => `<rect width="${w}" height="${h}" fill="${c ?? M.night}"/>`;
 const cell = (x, y, w, h, n, inner, c) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="0 0 ${w - 4} ${h - 4}">${bg(w, h, c)}${inner}${n === "" ? "" : lab(n, 6, 18)}</svg>`;
@@ -25,6 +25,23 @@ async function sheet(name, W, H, body, max = 1200) {
   execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "88", `${OUT}/${name}.jpg`]); console.log(`${OUT}/${name}.jpg`, W, H, Math.round(svg.length / 1024) + " KB svg");
 }
 export { sheet, cell, lab, bg, one, img, neck };
+// ---------- the gate board: every pose in motion.   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/sayona-proof.mjs   (headcheck.mjs the same)
+const V = SP.VIEWS, PP = (pose, v, st, hd) => { const b = S.sayBody(pose, { x: v.x, y: v.y, k: v.k, ...st }), q = sayHead({ ...b.at.headAt, yaw: v.yaw, ...hd, t: st.t, hair: { ...b.at.headAt.hair, ...hd.hair }, veil: { ...b.at.headAt.veil, ...hd.veil } }); return q.back + b.back + b.front + q.front + b.hands; };
+const HF = V.FRONT.heads.her;
+const SHOTS = [
+  ["S01", (t) => PP("sideL", V.BACK.heads.her, { flip: true, t }, { expr: "charmed" })],
+  ["S05", (t) => PP("front", HF, { t, lean: .3 * t }, { expr: "sweet", talk: t % 1 })],
+  ["S08", (t) => sayGlass("sideWindow", { rect: V.SIDE.glass, r: 90, teeth: 2, t, head: { x: 470, y: 850, k: 480, yaw: -60 + 30 * Math.min(2, t * 2) }, shh: Math.min(1, t * .7) }).svg],
+  ["S18", (t) => PP("over", V.OVER.heads.her, { benchY: 1610, t }, { teeth: 4, hair: { side: -1 } })],
+  ["S20", (t) => PP("front", HF, { t, armR: { pose: "touch", grip: [765, 1060], aim: -58, u: t * .9 }, lean: .6 }, { teeth: 4 })],
+  ["S23", (t) => PP("front", HF, { flip: true, t, armL: { pose: "touch", grip: [70, 1010], aim: -130, u: t } }, { yaw: -34, expr: "sad", teeth: 2 })],
+  ["S24", (t) => PP("front", HF, { t, armR: { pose: "point", grip: [625, 1190], aim: -58, u: t * .9 } }, { expr: "sweet" })],
+  ["S26", (t) => PP("jaw", V.JAW.heads.her, { flip: true, benchY: 1370, t }, { teeth: 5, true: 1, jaw: Math.min(1, t), yaw: -36 })],
+  ["S31", (t) => PP("table", V.KITCHEN.heads.her, { tableY: 1000, t }, { expr: "kitchen", shake: 0 })],
+];
+export const TIMELINE = SHOTS.map(([id], i) => ({ id, at: i * 2, end: i * 2 + 2, from: i * 2, to: i * 2 + 2 }));
+export const DURATION = SHOTS.length * 2;
+export function draw(t) { SY.resetIds(); SY.mood("amber"); const i = Math.min(SHOTS.length - 1, Math.floor(t / 2)); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${SHOTS[i][1](t - i * 2)}</svg>`; }
 const SHEETS = {
   async try1() {
     SY.mood("amber"); let s = ""; const w = 300, h = 400, k = 190, o = { x: 150, y: 140, k };
@@ -43,7 +60,7 @@ const SHEETS = {
     s += box(4, "0 180 1080 1420", key("key-I5.jpg"), "I5") + box(5, "0 180 1080 1420", night() + P("over", V.OVER.heads.her, { benchY: 1610 }, { teeth: 4, roll: -6, look: [-.5, .5], hair: { side: -1 } }, vin("M-10,1600 Q540,1560 1090,1600 V1920 H-10Z"), true), "over");
     SY.mood("black"); s += box(6, "350 400 730 960", key("key-I7.jpg"), "I7") + box(7, "0 130 1080 1420", night() + P("jaw", V.JAW.heads.her, { flip: true, benchY: 1370 }, { teeth: 5, true: 1, jaw: .75, look: [-.5, .5] }, vin("M-10,1370 Q540,1340 1090,1370 V1920 H-10Z"), true), "jaw .75");
     SY.mood("kitchen"); s += box(8, "160 230 860 1130", key("key-I9.jpg"), "I9") + box(9, "160 230 860 1130", night(M.wall) + P("table", V.KITCHEN.heads.her, { tableY: 1000 }, { expr: "kitchen", hair: { side: -1 }, look: [-.2, .2] }, `<rect y="990" width="1080" height="930" fill="${M.check}"/>`, true), "table");
-    SY.mood("relief"); s += box(10, "20 560 860 1130", night() + P("front", hf, { armR: { pose: "point", grip: [690, 1170], aim: -28 }, lean: .3 }, { expr: "sweet", look: [.9, .1] }), "point") + box(11, "-20 560 860 1130", night() + P("front", hf, { flip: true, armL: { pose: "touch", grip: [70, 1010], aim: -130 } }, { yaw: -34, expr: "sad", teeth: 2, look: [-.8, 0] }), "tap (flip)");
+    SY.mood("relief"); s += box(10, "20 560 860 1130", night() + P("front", hf, { armR: { pose: "point", grip: [625, 1190], aim: -58 }, lean: .3 }, { expr: "sweet", look: [.9, .1] }), "point") + box(11, "-20 560 860 1130", night() + P("front", hf, { flip: true, armL: { pose: "touch", grip: [70, 1010], aim: -130 } }, { yaw: -34, expr: "sad", teeth: 2, look: [-.8, 0] }), "tap (flip)");
     SY.mood("black"); s += box(12, "0 700 1080 800", night() + S.sayBody("train", { x: 700, y: 1100, k: 110, t: 1 }).front, "train") + box(13, "20 560 860 1130", night() + P("front", hf, { armR: { pose: "touch", grip: [765, 1060], aim: -58 }, lean: .6 }, { expr: "hungry", teeth: 4, look: [1, .1] }), "chin lift");
     await sheet("sayona-bodies", W * 4, H * 4, s, +(process.argv[4] ?? 1500));
   },
@@ -94,6 +111,22 @@ const SHEETS = {
     row("talk, blink, breath", 240, (t, i) => one({ x: 95, y: 90, k: 120, yaw: 28, t, expr: "sweet", talk: [0, .5, .9, .4, .1, .7, 1, .3, 0, .6, .2, 0, 0, 0][i], blink: [0, 0, 0, 0, 0, 0, 0, 0, .5, 1, .8, .2, 0, 0][i] }));
     SY.mood("black"); row("shot 9: the dress in the wind", 150, (t) => S.sayBody("train", { x: 175, y: 45, k: 32, t }).front);
     await sheet("sayona-motion", n * w, y, s, +(process.argv[4] ?? 1700));
+  },
+  // numbers only: weights, what jumps between two small steps, same input = same svg
+  async checks() {
+    SY.mood("amber"); const o = { x: 500, y: 700, k: 300, t: 1.2, shake: 0 }, kb = (s) => (s.length / 1024).toFixed(0) + " KB";
+    for (const [n, q] of [["lovely 30", { yaw: 30 }], ["lovely 0", { yaw: 0 }], ["bone 0, 5 teeth", { yaw: 0, true: 1, teeth: 5 }], ["jaw 1", { yaw: -36, true: 1, teeth: 5, jaw: 1 }], ["true .5", { yaw: 20, true: .5 }], ["back 140", { yaw: 140 }]]) { const h = sayHead({ ...o, ...q }), b = S.sayBody(q.jaw ? "jaw" : "front", { ...o }); console.log(n.padEnd(18), "head", kb(h.back + h.front), " with body", kb(h.back + h.front + b.front + b.hands)); }
+    const paths = (g) => [...g.matchAll(/ d="([^"]*)"/g)].map((m) => { const d = m[1]; let x = 0, y = 0; const pts = []; for (const c of d.matchAll(/([MCcLlaHhVvZz])([^MCcLlaHhVvZz]*)/g)) { const v = (c[2].match(/-?\d*\.?\d+/g) ?? []).map(Number); if (c[1] === "M") { [x, y] = v; pts.push([x, y]); } else if (c[1] === "c") for (let i = 0; i + 5 < v.length; i += 6) { x += v[i + 4]; y += v[i + 5]; pts.push([x, y]); } } return pts; });
+    const jump = (A, B) => { const a = paths(A), b = paths(B); if (a.length !== b.length) return [-1, `${a.length}->${b.length}`]; let m = 0, at = ""; a.forEach((p, i) => { if (p.length === b[i].length) p.forEach((v, j) => { const d = Math.hypot(v[0] - b[i][j][0], v[1] - b[i][j][1]); if (d > m) { m = d; at = `path ${i} pt ${j} (${v.map(Math.round)})`; } }); }); return [m, at]; };
+    for (const [n, f, a, b, st] of [["yaw", (v) => ({ yaw: v, hair: { side: 1 } }), -98, 98, 2], ["yaw bone", (v) => ({ yaw: v, true: 1, teeth: 2, hair: { side: 1 } }), -98, 98, 2], ["teeth bone", (v) => ({ true: 1, teeth: v }), 0, 5, .1], ["teeth lovely", (v) => ({ yaw: 30, teeth: v }), 0, 5, .1], ["jaw", (v) => ({ yaw: -36, true: 1, teeth: 5, jaw: v }), 0, 1, .04], ["true", (v) => ({ yaw: 20, true: v }), 0, 1, .05], ["talk", (v) => ({ yaw: 30, talk: v }), 0, 1, .1], ["blink", (v) => ({ yaw: 30, blink: v }), 0, 1, .15], ["time", (v) => ({ yaw: 30, t: v, shake: 1 }), 0, 6, .0333]]) {
+      let w = [0, ""], topo = []; for (let v = a; v + st <= b + 1e-6; v += st) { const g = (q) => { SY.resetIds(); const h = sayHead({ ...o, ...f(q) }); return h.back + h.front; }, r = jump(g(v), g(v + st)); if (r[0] < 0) topo.push(`${v.toFixed(2)} ${r[1]}`); else if (r[0] > w[0]) w = [r[0], `at ${v.toFixed(2)} ${r[1]}`]; } console.log(n.padEnd(12), `step ${st}: worst ${w[0].toFixed(1)} px ${w[1]}; parts come / go: ${topo.join(", ") || "-"}`); }
+    SY.resetIds(); const A = sayHead(o).front; SY.resetIds(); console.log("same input = same svg:", A === sayHead(o).front); const t0 = performance.now(); for (let i = 0; i < 20; i++) sayHead(o); console.log("ms per head", ((performance.now() - t0) / 20).toFixed(1));
+  },
+  async extras() {   // wind, rim, moods, the yaw 0 crossing
+    let s = ""; const w = 330, h = 560, c = (i, n, o, m = "amber", col) => { SY.mood(m); const b = S.sayBody("front", { x: 165, y: 130, k: 165, t: 1.4, ...o.st }); const q = sayHead({ t: 1.4, ...b.at.headAt, yaw: 30, ...o }); s += cell((i % 6) * w, Math.floor(i / 6) * h, w, h, n, q.back + b.back + b.front + q.front + b.hands, col); };
+    c(0, "wind .5", { wind: .5 }); c(1, "wind 1, right", { wind: 1, windDir: 1 }); c(2, "rim both kinds", { rim: { side: 1, col: E.rim } }, "threat"); c(3, "rim bone, moon", { rim: { side: -1, col: E.moonRim }, true: 1, teeth: 5 }, "black"); c(4, "relief, sad", { expr: "sad", teeth: 2 }, "relief"); c(5, "kitchen", { yaw: -10, expr: "kitchen", hair: { side: -1 } }, "kitchen", "#e9a34c");
+    c(6, "yaw -1", { yaw: -1, shake: 0 }); c(7, "yaw 1", { yaw: 1, shake: 0 }); c(8, "bone -1", { yaw: -1, true: 1, shake: 0 }); c(9, "bone 1", { yaw: 1, true: 1, shake: 0 }); c(10, "lean 1, pitch 15", { st: { lean: 1 }, pitch: 15 }); c(11, "pitch -12, roll 12", { pitch: -12, roll: 12 });
+    await sheet("sayona-extras", 6 * w, 2 * h, s, +(process.argv[4] ?? 1500));
   },
   // the keys beside ours, same size and pose
   async keys() {
