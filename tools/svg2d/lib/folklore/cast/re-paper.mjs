@@ -12,7 +12,7 @@
 //   turn(o)           a living person becoming paper: { living, paper (two svg strings of the SAME part in the same place), line: [[x, y], ...] where the front runs, border to border (longer is fine: the edge is masked by the drawing itself),
 //                       side (the PAPER side), t, k, seed, jump: 0..1 how far the 2-3 small folds run ahead of the front (0.6), p: optional 0..1 (<= 0 -> living only, >= 1 -> paper only) } -> svg.
 //        Move the front by moving `line`; the teeth travel with it. Draw both parts at full size, never scale them.
-//   ember(line, o)    the burning edge: unburnt | scorch | bright wobbling line | black char, ragged. o { side (what is still UNBURNT: the fire eats that way), t, k, seed, wide (1; the bright line is 0.06 hh), flames: 0..1 tongues of fire standing on it (0), sparks: how many (5), char: factor of the black band (1) }
+//   ember(line, o)    the burning edge: unburnt | scorch | bright wobbling line | black char, ragged. o { side (what is still UNBURNT: the fire eats that way), t, k, seed, wide (1; the bright line is 0.06 hh), flames: 0..1 tongues of fire standing on it (0), sparks: how many (5), span: [0, 1] the part of the line they leave from, char: factor of the black band (1) }
 //   burnAway(o)       { svg, line, side (what is LEFT), t, k, seed, wide, flames, sparks, char, keep: true = the burnt part stays as black paper instead of vanishing } -> svg cut at the line, with the ember on it, masked by the drawing itself
 //   scraps(t, o)      red paper ash. t = seconds since the first scrap. o { from: [x0, y0, x1, y1] (box they leave), n (14), seed, k, glow: 0..1 (burning edges), mode: "rise" (in the fire: up, then sway down) | "fall" (after), spread: s over which they start (1.2), floor: y where they come to rest, tone: "red" | "ash" }
 //   flame(x, y, h, o) one hand-cut tongue of fire { t, seed, lean }
@@ -80,7 +80,7 @@ const frame = (L, side) => { const a = L[0], b = L[L.length - 1], l = Math.hypot
 const resample = (L, step) => { let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); const m = clamp(Math.round(len / step), 2, 90); return Array.from({ length: m + 1 }, (_, i) => along(L, i / m)); };
 const shift = (L, N, f) => L.map((p, i) => { const v = f(i); return [p[0] + N[0] * v, p[1] + N[1] * v]; });
 const region = (L, { u, N }) => { const a = L[0], b = L[L.length - 1], A = [a[0] - u[0] * BIG, a[1] - u[1] * BIG], B = [b[0] + u[0] * BIG, b[1] + u[1] * BIG]; return poly([A, ...L, B, [B[0] + N[0] * BIG, B[1] + N[1] * BIG], [A[0] + N[0] * BIG, A[1] + N[1] * BIG]]); };
-const alphaMask = (id, uses) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2400" height="3400" style="mask-type:alpha">${uses.map((u) => `<use href="#${u}"/>`).join("")}</mask>`;
+const alphaMask = (id, uses) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-900" y="-600" width="3600" height="3600" style="mask-type:alpha">${uses.map((u) => `<use href="#${u}"/>`).join("")}</mask>`;
 
 export function turn(o) {
   if (o.p !== undefined && o.p <= 0) return o.living; if (o.p !== undefined && o.p >= 1) return o.paper;
@@ -113,13 +113,13 @@ function emberParts(line, o) {
   const hot = `<path d="${wv(W * 0.8, W * 0.55)}" fill="${E.halo}"/><path d="${wv(W * 0.52, W * 0.42)}" fill="${E.ember}"/><path d="${wv(W * 0.2, W * 0.22)}" fill="${E.emberCore}"/>`;
   let fl = "", sp = ""; const fa = o.flames ?? 0;
   if (fa > 0) for (let i = 1; i < L.length - 1; i += 2) { const h = 0.34 * k * fa * (0.45 + 0.9 * hash(seed + i * 3.3)) * (0.8 + 0.2 * Math.sin(t * 7 + i * 2)); fl += flame(L[i][0], L[i][1] + W * 0.4, h, { t: t + i, seed: seed + i }); }
-  for (let i = 0; i < (o.sparks ?? 5); i++) { const r = 0.7 + 0.5 * hash(seed + i * 3), q = t * r + hash(seed + i * 9), ph = q % 1, c = Math.floor(q), p = along(L, hash(seed + i * 5 + c * 2.3)), z = 0.022 * k * (1 - ph) * (0.8 + hash(seed + i)), x = p[0] + Math.sin(ph * 5 + i) * 0.1 * k + (hash(seed + i + c) - 0.5) * 0.3 * k * ph, y = p[1] - ph * 0.75 * k; if (z > 1) sp += `M${f1(x)},${f1(y - z * 1.5)}L${f1(x + z)},${f1(y)}L${f1(x)},${f1(y + z * 1.5)}L${f1(x - z)},${f1(y)}Z`; }
+  for (let i = 0; i < (o.sparks ?? 5); i++) { const r = 0.7 + 0.5 * hash(seed + i * 3), q = t * r + hash(seed + i * 9), ph = q % 1, c = Math.floor(q), p = along(L, lerp(...(o.span ?? [0, 1]), hash(seed + i * 5 + c * 2.3))), z = 0.022 * k * (1 - ph) * (0.8 + hash(seed + i)), x = p[0] + Math.sin(ph * 5 + i) * 0.1 * k + (hash(seed + i + c) - 0.5) * 0.3 * k * ph, y = p[1] - ph * 0.75 * k; if (z > 1) sp += `M${f1(x)},${f1(y - z * 1.5)}L${f1(x + z)},${f1(y)}L${f1(x)},${f1(y + z * 1.5)}L${f1(x - z)},${f1(y)}Z`; }
   return { F, L, W, cb, out, band, hot, fl, sp: sp ? `<path d="${sp}" fill="${E.ember}"/>` : "" };
 }
 export const ember = (line, o = {}) => { const p = emberParts(line, o); return `<g>${p.band}${p.fl}${p.hot}${p.sp}</g>`; };
 export function burnAway(o) {
   const p = emberParts(o.line, o), id = uid("b"), edge = o.keep ? null : region(shift(p.out, p.F.N, () => 0), p.F), burnt = o.keep ? `<path d="${region(p.L, { u: p.F.u, N: [-p.F.N[0], -p.F.N[1]] })}" fill="${E.char}" opacity=".86"/>` : "";
-  return `${edge ? `<clipPath id="${id}"><path d="${edge}"/></clipPath>` : ""}<g${edge ? ` clip-path="url(#${id})"` : ""}><g id="${id}g">${o.svg}</g></g>${alphaMask(id + "m", [id + "g"])}<g mask="url(#${id}m)">${burnt}${p.band}${p.hot}</g>${p.fl ? `<g mask="url(#${id}n)">${p.fl}</g><mask id="${id}n" maskUnits="userSpaceOnUse" x="-600" y="-600" width="2400" height="3400" style="mask-type:alpha">${[[0, 0], [-0.07, -0.1], [0.07, -0.1], [-0.03, -0.26], [0.03, -0.26]].map(([a, b]) => `<use href="#${id}g" x="${f1(a * (o.k ?? 300))}" y="${f1(b * (o.k ?? 300))}"/>`).join("")}</mask>` : ""}${p.sp}`;
+  return `${edge ? `<clipPath id="${id}"><path d="${edge}"/></clipPath>` : ""}<g${edge ? ` clip-path="url(#${id})"` : ""}><g id="${id}g">${o.svg}</g></g>${alphaMask(id + "m", [id + "g"])}<g mask="url(#${id}m)">${burnt}${p.band}${p.hot}</g>${p.fl ? `<g mask="url(#${id}n)">${p.fl}</g><mask id="${id}n" maskUnits="userSpaceOnUse" x="-900" y="-600" width="3600" height="3600" style="mask-type:alpha">${[[0, 0], [-0.07, -0.1], [0.07, -0.1], [-0.03, -0.26], [0.03, -0.26]].map(([a, b]) => `<use href="#${id}g" x="${f1(a * (o.k ?? 300))}" y="${f1(b * (o.k ?? 300))}"/>`).join("")}</mask>` : ""}${p.sp}`;
 }
 export function scraps(t, o = {}) {
   const [x0, y0, x1, y1] = o.from ?? [300, 900, 780, 1500], N = o.n ?? 14, seed = o.seed ?? 1, k = o.k ?? 300, g = o.glow ?? 0, up = (o.mode ?? "rise") === "rise", fl = o.floor ?? 1e6; let s = "";
