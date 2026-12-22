@@ -291,7 +291,7 @@ function wetFace(onFace, wet, k, t, seed, mode) {
 //   at = { neck, headAt { x, y, k, yaw, roll, bodyYaw }, shoulderL, shoulderR, handL, handR, elbowL, elbowR, salt (lean: where the salt runs out of the wrist) }
 //   kneelBed   MOM (4): front, down to the bed edge; handL strokes a head (default low left); the other arm goes down behind the edge
 //   behindBed  BED (6, 7): profile left, to be cut by the quilt. handR = the near hand (rest: on the quilt at SP quiltTop) ; lift 0..1 it goes to the mouth ; bend 0..1 she bends down to the kiss (headAt runs from heads.mom to heads.momKiss)
-//   lie        LULL (8): lying, arm over the girl (in `hands`: over the quilt); handR = where the hand lies.   hum 0..1 = small movement of chest and throat
+//   lie        LULL (8): lying, arm over the girl (in `hands`: over the quilt); handR = where the hand lies; shoulder [x, y] hh = where the arm comes out from under the sheet.   hum 0..1 = small movement of chest and throat
 //   door       DOORWIN (9a): whole figure from behind, 3.4 hh from head centre to the floor; forehead and handL on the wood, bare feet
 //   shadow     DADBED (10): one flat silhouette, walks to the left: phase = steps (1 = two steps), col, op. x, y = its head; the svg is in front, NO head to draw
 //   lean       CHEEK (11): from the right; her cracked arm comes across, handL on the cheek; at.salt
@@ -342,7 +342,7 @@ export function momBody(pose, st = {}) {
   }
   if (pose === "lie") {
     const hm = (st.hum ?? 1) * Math.sin(t * 4.2) * .006, tg = st.handR ?? [x + 1.2 * k, y + .72 * k];
-    const a = arm([.56, 1.0], tg, { id: "R", bend: 1, pose: st.poseR ?? "rest", side: 1, ang: st.angR, elbow: st.elbow ?? ((q) => [lerp(.56, q[0], .42), Math.max(q[1], 1) + .3])(back0(tg)), sl: .4 }), band = [[-.33, .76], [-.22, .87], [-.08, .93], [.03, .94], [.14, .93], [.27, .86], [.36, .74]];
+    const a = arm(st.shoulder ?? [.56, 1.0], tg, { id: "R", bend: 1, pose: st.poseR ?? "rest", side: 1, ang: st.angR, elbow: st.elbow ?? ((q) => [lerp(.56, q[0], .42), Math.max(q[1], 1) + .3])(back0(tg)), sl: .4 }), band = [[-.33, .76], [-.22, .87], [-.08, .93], [.03, .94], [.14, .93], [.27, .86], [.36, .74]];
     return out({ front: neck([[-.16, .26], [-.15, .55], [-.24, .67], [-.44, .77], [-.3, .98], [.03, 1.03], [.34, .96], [.46, .74], [.2, .65], [.15, .53], [.15, .26]].map(([a1, b1]) => [a1, b1 + (b1 > .4 && b1 < .7 ? hm : 0)]), .02) + formO([[-.34, .76, 1], [-.22, .87], [.03, .935], [.27, .86], [.37, .73, 1], [.54, .77], [.68, .92], [.72, 1.3], [.7, 1.9], [-.72, 1.9], [-.74, 1.3], [-.68, .95], [-.52, .8]], dr, folds([[[-.14, 1.0], [-.24, 1.25], [-.3, 1.6]], [[.1, 1.0], [.12, 1.3], [.06, 1.6]], [[.27, .94], [.34, 1.2], [.36, 1.5]]])) + string(.03, .925, band), hands: a.arm + a.sleeve + a.hand, at: { neck: T0([0, .7]), headAt: headAt(18, 8), shoulderL: T0([-.56, 1]), shoulderR: T0([.56, 1]), handL: T0([-.7, 1.8]), handR: a.at.grip, elbowR: a.elbow } });
   }
   if (pose === "lean") {
