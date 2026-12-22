@@ -145,7 +145,7 @@ export function blanket(u, { t = 0, W = 1080, H = 1920, cx = W / 2, light = .55,
     const cap = `<path d="${path([[...wr, 1], [wr[0] + side * 40, wr[1] - 330], [cx + side * 900, wr[1] - 420], [cx + side * 900, wr[1] + 700], [...tr[4], 0]])}" fill="${c.dark}" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}"/>`;
     return cap + s.svg + h.svg;
   };
-  const e = sm(.84, 1, u), shut = e > 0 ? `<path d="${path([[cx - 330 * e * fx, -30, 1], [cx + 330 * e * fx, -30, 1], [cx + 300 * e * fx, 500 * fy], [cx + 180 * e * fx, 1900 * fy], [cx - 180 * e * fx, 1900 * fy], [cx - 300 * e * fx, 500 * fy]])}" fill="${c.dark}"/>` : "";
+  const e = sm(.8, .97, u), yT = lerp(1250, -160, e) * fy, shut = e > 0 ? `<path d="${path([[cx - 330 * fx, yT - 90 * fy], [cx, yT + 130 * fy], [cx + 330 * fx, yT - 90 * fy], [cx + 300 * fx, yT + 500 * fy], [cx + 180 * fx, 1960 * fy], [cx - 180 * fx, 1960 * fy], [cx - 300 * fx, yT + 500 * fy]])}" fill="${c.dark}"/>` : "";   // the dark rises from below behind the pair, never a bar from the top
   return { back: shut + make(BL.back, -1, 0, 1) + make(BL.back, 1, .08, 2), front: u > .02 ? make(BL.front, 1, .28, 3) + make(BL.front, -1, .2, 4) : "" };
 }
 
