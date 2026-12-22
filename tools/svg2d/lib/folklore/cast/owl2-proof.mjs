@@ -25,11 +25,31 @@ export async function sheet(name, W, H, body, max = 1200) {
 const HD = (o) => { const h = O.owlHead({ rim: { side: -1, col: E.moonRim, a: 1 }, candle: { side: -1, a: 1 }, ...o }), k = o.k, [x, y] = h.at.neckTop, b = [x + .02 * k, y + .75 * k]; return O.neck({ from: b, to: h.at.neckTop, dirFrom: -90, dirTo: h.at.neckDir - 180, k, w0: .3, w1: .215, wring: .3 + (o.tip ?? 0) / 40 + Math.abs(o.yaw ?? 0) / 240, candle: { side: -1, a: 1 }, rim: { side: 1, a: .8 } }) + h.back + h.front; };
 const V = LP.VIEWS, MOON = { side: -1, col: E.moonRim, a: 1 }, CAN = { side: 1, col: E.rim, a: 1 };
 const KEYS = [["sill", V.WIN, "crop-I1-her.jpg", 674, 1100, { smile: 1 }, { rim2: CAN, candle: { side: -1, a: 1 } }], ["back", V.NEIGH, "crop-I8-her.jpg", 1000, 1015, { smile: 1, breath: .8, tip: 22 }, {}], ["front", V.FRONT, "crop-front.jpg", 699, 1100, { smile: .9 }, {}], ["hang", V.SHEETS, "key-I3.jpg", 675, 1200, { smile: .9 }, { swing: 6 }], ["corner", V.WALL, "key-I6.jpg", 675, 1200, { smile: .9, look: [.6, .4] }, {}], ["wallTop", V.WALLTOP, "crop-back.jpg", 606, 1100, {}, { rim2: CAN }], ["bust", V.BREATH, "key-I4.jpg", 675, 1200, { breath: 1 }, { chest: 1 }], ["shadow", V.WALL, null, 0, 0, {}, {}]];
+// ---------- the gate board: every pose in motion.   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/owl2-proof.mjs   (headcheck.mjs the same)
+const GATE = KEYS.map(([p, v, , , , hd, st]) => [p, (t) => O.owl(p, { ...v.heads.owl, t, ...st, chest: .5 - .5 * Math.cos(t * 2), swing: 4 }, p === "back" ? { yaw: 180 - 85 * t, tip: 13 * t, smile: 1 } : { ...hd, tip: 8 * t }).svg]);
+export const TIMELINE = GATE.map(([id], i) => ({ id, at: i * 2, end: i * 2 + 2, from: i * 2, to: i * 2 + 2 })), DURATION = GATE.length * 2;
+export function draw(t) { LZ.resetIds(); LZ.mood("threat"); const i = Math.min(GATE.length - 1, Math.floor(t / 2)); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LZ.defs()}<rect width="1080" height="1920" fill="${M.night}"/>${GATE[i][1](t - i * 2)}</svg>`; }
 const SHEETS = {
   async bodies() {
     LZ.mood("moon"); let s = ""; const w = 300, h = 533;
     for (const [i, [p, v, f, fw, fh, hd, st]] of KEYS.entries()) { const X = (i % 4) * 2 * w, Y = Math.floor(i / 4) * h, o = O.owl(p, { ...v.heads.owl, t: 1, ...st }, hd); console.log(p, Math.round(o.svg.length / 1024) + " KB"); s += cell(X, Y, w, h, p, o.svg, [1080, 1920], p === "shadow" ? M.sheet : M.night); if (f) { const q = Math.min((w - 4) / fw, (h - 4) / fh); s += img(f, X + w, Y, fw * q, fh * q); } }
     await sheet("owl-bodies", 2400, 1066, s, 1600);
+  },
+  async pair() {   // pair <dir> <pose>: one pose big beside its key
+    LZ.mood("moon"); const [p, v, f, fw, fh, hd, st] = KEYS.find((q) => q[0] === process.argv[4]), o = O.owl(p, { ...v.heads.owl, t: 1, ...st }, hd); writeFileSync(OUT + "/pair.svg", o.svg); const q = Math.min(600 / fw, 1066 / fh);
+    await sheet("pair", 1200, 1066, cell(0, 0, 604, 1070, p, o.svg, [1080, 1920], "#2a1b4e") + (f ? img(f, 604, 0, fw * q, fh * q) : ""));
+  },
+  async frame0() {
+    LZ.mood("candle"); const w = V.WIN.window, o = O.owl("sill", { ...V.WIN.heads.owl, t: 0, candle: { side: -1, a: 1 }, rim2: CAN }, { smile: 1 }), o2 = O.owl("sill", { ...V.WIN.heads.owl, t: 1.5, candle: { side: -1, a: 1 }, rim2: CAN, open: 1 }, { smile: 1.12, tip: 26 });
+    const set = (g) => `<rect width="1080" height="1920" fill="${M.wall}"/><rect x="${w.x0}" y="${w.y0}" width="${w.x1 - w.x0}" height="${w.y1 - w.y0}" fill="${M.night}"/><circle cx="880" cy="150" r="95" fill="${M.moonDisc}"/><rect x="190" y="1080" width="770" height="65" fill="${M.shutter}"/>${g}`;
+    console.log("frame 0:", Math.round(o.svg.length / 1024), "KB");
+    await sheet("owl-frame0", 1800, 1067, cell(0, 0, 600, 1067, "WIN, t 0", set(o.svg), [1080, 1920]) + cell(600, 0, 600, 1067, "tip 26, smile 1.12, open 1", set(o2.svg), [1080, 1920]) + img("key-I1.jpg", 1200, 0, 600));
+  },
+  async motion() {
+    LZ.mood("moon"); const ez = (u) => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); }, w = 240, h = 250; let s = "";
+    const rows = [["tip + smile", (u, t) => O.owl("sill", { ...V.WIN.heads.owl, t, rim2: CAN }, { smile: 1 + .12 * ez(u * 1.4 - .3), tip: 26 * ez(u) }), [900, 938, 120, 40]], ["turn 180 -> 10", (u, t) => O.owl("back", { ...V.NEIGH.heads.owl, t }, { yaw: 180 - 170 * ez(u), smile: 1, tip: 26 * ez(u) }), [900, 938, 80, 230]], ["breath (bust)", (u, t) => O.owl("bust", { ...V.BREATH.heads.owl, t, chest: ez(u) }, { breath: ez(u * 1.3 - .2) }), [1080, 1125, 0, 250]], ["cry on / off", (u, t) => O.owl("front", { ...V.FRONT.heads.owl, t }, { cry: ez(1 - Math.abs(2 * u - 1)) }), [700, 729, 220, 200]], ["hang: drop, smile", (u, t) => O.owl("hang", { ...V.SHEETS.heads.owl, t, drop: .14 * ez(u * 1.6), swing: (z) => (z > 0 ? 14 * Math.exp(-z * 1.5) * Math.sin(z * 6) : 0) }, { smile: ez(u * 2 - 1) }), [1000, 1042, 20, 180]]];
+    rows.forEach(([n, f, vb], j) => { for (let i = 0; i < 10; i++) { const u = i / 9; s += cell(i * w, j * h, w, h, i ? "" : n, f(u, i / 12).svg, vb, "#2a1b4e"); } });
+    await sheet("owl-motion", 2400, 1250, s, 1200);
   },
   async heads() {
     LZ.mood("candle"); let s = img("crop-heads.jpg", 0, 0, 1200); const k = 262, c = (i, y, n, o, w = 300) => { s += cell(i * w, y, w, 448, n, HD({ x: w / 2, y: 191, k, t: .5, ...o })); };
