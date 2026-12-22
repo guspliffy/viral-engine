@@ -7,7 +7,7 @@ const { DW, LD, SC, MI, DP, lin, seg, track, exprs, head, hits, view, punch, cam
 const D = {};
 // ---------------------------------------------------------------- shot 27
 const a27 = (t, x) => { const c = x.cues.candle_lit, V = cam("CANDLE-ON", t, x, { z: 1.03, to: 90.85 });
-  return SC.scene(V, t, { die: x.die, wreath: false, mirror: "off", room: { lamp: [150, 128, 105] }, cast: [ Pa(at("papa", 150, 120, 60), "light", { st: { candle: seg(t, c, 8), u: lin(t, 89.78, 10) * (1 - lin(t, 90.5, 9)), flame: 1 - seg(t, 90.47, 5) }, head: head(t, { expr: "reliefCry", look: (q) => track(q, [0, 0.8], [90.45, [0.8, 0.4], 5]) }) }) ] }); };
+  return SC.scene(V, t, { die: x.die, wreath: false, mirror: "off", room: { lamp: [150, 128, 105] }, cast: [ Pa(at("papa", 150, 120, 60), "light", { st: { candle: seg(t, c, 8), u: lin(t, 89.74, 13) * (1 - lin(t, 90.5, 9)), flame: 1 - seg(t, 90.47, 5) }, head: head(t, { expr: "reliefCry", look: (q) => track(q, [0, 0.8], [90.45, [0.8, 0.4], 5]) }) }) ] }); };
 const hugActor = (t, V, o, d = [-0.2, -0.13, 0.9]) => ({ spot: "mama28", shadow: false, draw: (p) => hug28({ x: p.x + d[0] * p.k, y: p.y + d[1] * p.k, k: p.k * d[2], t, ...o, colours: { mama: SH.mamaCol(), girl: LD.person(girlCol(1), "in") } }).svg });
 const b27 = (t, x) => { const V = cam(view("BENCH", { cy: 330 }), t, x, { z: 1.05, at: [540, 1000], from: 90.85 });
   return SC.scene(V, t, { die: x.die, wreath: false, mirror: "off", room: { lamp: [212, 40, 70] }, cast: [ hugActor(t, V, { rock: 1.6 * Math.sin((t - 90.8) * 2.6), rise: 0, turn: 0, squeeze: track(t, 0, [91.3, 1, 14], [92.2, 0.35, 16]), girl: { expr: { name: "calm", open: 0.1, low: 0.5 }, blink: 0, roll: track(t, -2, [91.35, 7, 16], [92.4, 4, 18]) }, mama: { talk: x.talk("L25", t) } }) ],

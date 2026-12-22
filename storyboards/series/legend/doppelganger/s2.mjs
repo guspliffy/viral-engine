@@ -6,7 +6,7 @@ const D = {};
 D[3] = (t, x) => {
   const p = [540, 960], c = x.cues.palm_lands, V = cam("PANE-PALM", t, x, { z: 1.03, at: p, drift: 0 });
   return SC.scene(V, t, { die: x.die, wreath: false, pane: { frost: 1, bar: false, clear: [[760, 1180]], melt: { y: 960, h: 300, u: lin(t, c, 14) } }, cast: [
-    SH.palmActor(V, { p, k: 760, t, press: seg(t, c, 5), left: { head: { expr: "wonder", look: [0.9, 0.3] } }, right: { up: 0.3 + 0.7 * lin(t, x.t0, 8), head: { expr: "softSmile", look: [-0.9, 0.3] } } })] });
+    SH.palmActor(V, { p, k: 760, t, press: seg(t, c, 5), left: { head: { expr: "wonder", look: [0.9, 0.3] } }, right: { up: 0.5 + 0.5 * lin(t, x.t0, 8), head: { expr: "softSmile", look: [-0.9, 0.3] } } })] });
 };
 
 // ---------------------------------------------------------------- shot 4

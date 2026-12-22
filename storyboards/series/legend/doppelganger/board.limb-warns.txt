@@ -7,10 +7,8 @@ intended S19 ARM_RATIO dg.*   hand raised before the chest, forearm toward the v
 intended * WRIST_BEND klara.L   spoon fist: the hand turns up from a forearm lying on the table, as in key I1
 intended S13 WRIST_BEND mama.*   hand laid round Klara's head, seen from its back
 intended * HAND_IN_FACE *   hand on hair / brow, or a hand far behind a head in the foreground: looked at
-intended S15 *_POP *   first frame of the mirror spin: the mirror's old pose is sampled over the cut
 intended S07 *_POP mama.*   she steps up to the pane from below the frame at the cut
 intended S08 LEG_POP dg.*   running legs at full stride, about 68 px
-intended S24 *_POP dg.*   the palm is pulled away from the glass line at once: the story's point
 intended S24 HAND_EDGE dg.*   the hand leaves the frame with her
 intended S25 HAND_EDGE papa.*   Papa's hand with the match comes in from the frame edge
 intended S18 HAND_EDGE mama.*   close-up of two hands, her sleeve enters at the edge
@@ -19,4 +17,5 @@ intended S02 *_POP klara.*   her hand leaves the table in one quick reach for th
 intended S03 *_POP klara.*   the same reach in close-up (head 760 px): the size makes the speed
 intended S19 ELBOW_UP klara.*   close-up of the hanging sleeve, shoulder off the frame
 intended S22 ARM_POP mama.*   she opens the shawl with a swing, 4 px over the limit
-intended S15 ELBOW_UP papa.*   the frame of the mirror spin, arms go up with it
+intended S01 HAND_EDGE *   close-up of the two faces, hands cross the lower frame edge with their sleeves
+intended S02 WRIST_BEND mama.*   her hand lies flat on the child's hair, the last frames of a held stroke

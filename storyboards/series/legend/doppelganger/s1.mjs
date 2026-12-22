@@ -5,7 +5,7 @@ const { DW, SC, lin, track, exprs, head, view, cam, G, Ma, Pa, at, tab, punch } 
 const D = {};
 // ---------------------------------------------------------------- shot 1
 D[1] = (t, x) => {
-  const m = x.cues.eyes_meet, cut = x.word("L01", "but") - 0.08, V = t < cut ? cam("PANE", t, x, { z: 1.03, at: [470, 1150], to: cut }) : cam(punch("PANE", 1.5, [470, 1130], [530, 1130]), t, x, { z: 1.05, at: [530, 1130], from: cut });      // "but I'm already inside": one cut closer (no hold over 2.5 s in the opening)
+  const m = x.cues.eyes_meet, cut = x.word("L01", "but") - 0.08, V = t < cut ? cam("PANE", t, x, { z: 1.03, at: [470, 1150], to: cut }) : cam(punch("PANE", 1.32, [470, 1130], [450, 1215]), t, x, { z: 1.05, at: [450, 1215], from: cut });      // "but I'm already inside": one cut closer (no hold over 2.5 s in the opening)
   return SC.scene(V, t, { die: x.die, wreath: { at: [47, 48, 80] }, pane: { clear: [[t < cut ? 860 : 700, 1600]] }, cast: SH.paneCast(t, x, {
     klara: { head: head(t, { expr: (q) => exprs(q, "calm", [m + 0.1, "wonder", 7]), look: (q) => track(q, [-0.1, 0.8], [m - 0.13, [-0.9, 0], 4]), pitch: (q) => track(q, 9, [m - 0.03, 0, 9, 0.06]) }), st: { lean: track(t, 1.5, [m + 0.05, -0.5, 14], [1.6, 1.2, 26]) } },
     dg: { head: head(t, { expr: (q) => exprs(q, "hope", [m + 0.2, "stunned", 8], [1.7, "wonder", 12]), look: (q) => track(q, [0.6, 0.35], [m, [0.9, 0], 4]) }), st: { lean: track(t, 0, [1.5, 1.4, 24]) } } }) });
