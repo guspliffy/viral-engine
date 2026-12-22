@@ -9,7 +9,7 @@
 //   o  drive 0..1 or keys [[t, v], ...] when the speed changes inside a shot (see legend-say-road.mjs); 0 = the car stands      shake = SP.shake(t, amp)
 //      bars 0..5 float = the counter's light: dial bars, spill on the dash, chrome warmth, R.light. A fraction flickers.
 //      mirrorTilt 0..1 (0 faces us, 1 turned up to the roof; between: the roof slides down over the glass, move the reflection by R.at("mirror").slide px)
-//      charm = swing of the maracas (default 1 = the road's small swing, 3 = wild, 0 = hangs still)     headlights 0..1 (.7)     moon false = no moon
+//      charm = swing of the maracas (default 1 = the road's small swing, 3 = wild, 0 = hangs still)     headlights 0..1 (.7)     moon false = no moon     track = off the road (see legend-say-road.mjs outside(): 20-28)
 //      fog 0..1 (FOG: the windscreen mists over from the edges; other windscreen views get a light mist)     wipe 0..1 (FOG: his sleeve clears an arc, left to right)
 //      doorOpen 0..1 (FRONT 28: her door stands open to the pale grass, glass.side is gone from .15 on)     herSeat (default true: FRONT draws the front bench, it shows when she is gone)     steam 0..1 (FRONT: from the bonnet)
 //      lid 0..1 ringIn 0..1 (ASH: 0 no ring, 0..1 it falls in, 1 it lies there; ringW = its width px, default 118)     toy false = without the small loved things
@@ -128,7 +128,7 @@ function bench(X, top, seams = [], o = {}) {
   s += I(T, 9, 3) + pipe(T, o.pipe ?? 15, 5); const lw = o.lit; if (lw && X.warm > 0.05) s += C(d, L(sp(low(9).filter(([x]) => x >= lw[0] && x <= lw[1])), E.amber, 6, 0.75 * X.warm)); X.pts.benchTop = { x: 540, y: r1(yAt(540)) }; return s;
 }
 const mist = (a, seed = 2) => { if (!(a > 0)) return ""; const c = mix(M.chromeL, M.night2, 0.35); return SY.patches([-60, 100, 1140, 1100], [c, mix(c, M.night2, 0.3)], seed, 6, 0.4 * a) + `<rect x="-90" y="-90" width="1260" height="2100" fill="${c}" opacity="${r2(0.45 * a)}"/>`; };
-const outV = (X, extra = {}) => ({ horizon: X.V.horizon, moon: X.V.moon, ...extra }), outO = (X, box, extra = {}) => ({ drive: X.o.drive ?? 1, headlights: X.o.headlights ?? 0.7, moon: X.o.moon, box, ...extra });
+const outV = (X, extra = {}) => ({ horizon: X.V.horizon, moon: X.V.moon, ...extra }), outO = (X, box, extra = {}) => ({ drive: X.o.drive ?? 1, headlights: X.o.headlights ?? 0.7, moon: X.o.moon, track: X.o.track, box, ...extra });
 // ================================================================= the views
 const VIEWS = {
   BACK(X) {

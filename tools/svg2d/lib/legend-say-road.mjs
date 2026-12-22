@@ -7,7 +7,7 @@
 //              glass.rear = closed points of the rear window; at: "dressFrom" (the gap of her door, right side), "rear" (+ k: px per hh for a skull that fills it), "tailL" "tailR" "roof" "moon" "wheelR".
 // ABOVE (19)   from above. u 0..1 = the car leaves the road and cuts its track; headlights 0..1; wind. The car stays near the middle, the field slides under it. at: "car" (+ ang), "track" (its start), "hood".
 // PEDAL (19)   u 0..1 = the pedal sinks under his shoe like into water; ripples run in t. at: "pedal", "shoe".
-//   SR.outside(V, t, o) = sky, moon, hills, road, grass alone (what the car's windows show): V = { horizon, moon, vx 540, E 1000 (px from horizon to the ground one unit away), half 1.85 (road half width, units), rise .3 }, o = { drive, dir 1 (looking ahead) | -1 (looking back), headlights, wind, box [x0, x1, y1] }.
+//   SR.outside(V, t, o) = sky, moon, hills, road, grass alone (what the car's windows show): V = { horizon, moon, vx 540, E 1000 (px from horizon to the ground one unit away), half 1.85 (road half width, units), rise .3 }, o = { drive, dir 1 (looking ahead) | -1 (looking back), headlights, wind, box [x0, x1, y1], track (off the road: half width of the pale track in the grass instead of the road, .6 behind the car, .04 = untouched grass ahead) }.
 //   SR.travel(t, drive) -> units travelled.   SR.moriche(x, y, h, seed, t) -> one palm.
 // Deterministic: seeds and t only. ROAD ~90 KB, ABOVE ~80 KB, PEDAL ~15 KB.
 import * as SY from "./legend-say-look.mjs";
@@ -42,18 +42,19 @@ export function sky(V, t, o = {}) {
 }
 // ================================================================= road + grass in perspective
 export function outside(V, t, o = {}) {
-  const hz = V.horizon, vx = V.vx ?? 540, En = V.E ?? 1000, half = V.half ?? 1.85, rise = V.rise ?? 0.42, dir = o.dir ?? 1, dist = travel(t, o.drive ?? 1), hl = clamp(o.headlights ?? 0.6) * (dir > 0 ? 1 : 0), wind = o.wind ?? 0.5, [x0, x1, y1] = o.box ?? [-40, 1120, 1960];
+  const hz = V.horizon, vx = V.vx ?? 540, En = V.E ?? 1000, off = o.track !== undefined, half = off ? o.track : V.half ?? 1.85, rise = V.rise ?? 0.42, dir = o.dir ?? 1, dist = travel(t, o.drive ?? 1), hl = clamp(o.headlights ?? 0.6) * (dir > 0 ? 1 : 0), wind = o.wind ?? 0.5, [x0, x1, y1] = o.box ?? [-40, 1120, 1960];
   let s = sky(V, t, o);
   const at = (X, z) => [vx + X * En / z, hz + En / z], zN = En / Math.max(30, y1 - hz), quad = (a, b, za, zb) => pathOf([at(a, za), at(b, za), at(b, zb), at(a, zb)]);
   s += F(`M-120,${r1(hz)}H1200V${r1(y1 + 40)}H-120Z`, mix(M.grassD, M.night, 0.25));
-  s += F(quad(-half, half, 90, zN), M.road) + F(quad(-half * 0.1, half, 90, zN), mix(M.road, M.night2, 0.35), 0.4) + F(quad(-half, -half + 0.07, 60, zN), M.roadL, 0.45) + F(quad(half - 0.07, half, 60, zN), M.roadL, 0.45);
+  if (off) s += F(quad(-half, half, 90, zN), mix(M.grass, M.grassL, 0.45)) + F(quad(-half * 0.82, -half * 0.36, 40, zN) + quad(half * 0.36, half * 0.82, 40, zN), mix(M.grassL, M.roadL, 0.35), 0.75);   // o.track: off the road, only the pale track she left
+  else s += F(quad(-half, half, 90, zN), M.road) + F(quad(-half * 0.1, half, 90, zN), mix(M.road, M.night2, 0.35), 0.4) + F(quad(-half, -half + 0.07, 60, zN), M.roadL, 0.45) + F(quad(half - 0.07, half, 60, zN), M.roadL, 0.45);
   if (hl > 0) s += F(pathOf([at(-half * 0.95, 16), at(half * 0.95, 16), at(half * 1.05, zN), at(-half * 1.05, zN)]), mix(M.roadL, E.amberL, 0.35), 0.15 * hl) + F(pathOf([at(-half * 0.6, 11), at(half * 0.6, 11), at(half * 0.8, zN), at(-half * 0.8, zN)]), mix(M.roadL, E.amberL, 0.35), 0.15 * hl);
   // tar seams and stones: short strokes that run with the centre line
   let dash = "", tar = "";
   const P = 3.2, ph = ((dist * dir) % P + P) % P;
   for (let i = -1; i < 14; i++) { const za = i * P + P - ph, zb = za + 1.35; if (zb < zN) continue; dash += quad(-0.075, 0.075, Math.min(zb, 60), Math.max(za, zN * 0.98)); }
   for (let w = Math.floor((dir > 0 ? dist : -dist) / 0.9), i = 0; i < 16; i++) { const z = (w + i + 1) * 0.9 - (dir > 0 ? dist : -dist) + 0.4 * hash(w + i); if (z < zN || z > 14) continue; const X = jj((w + i) * 3.7, half * 0.85), q = at(X, z), l = (0.1 + 0.25 * hash(w + i * 3)) * En / z; tar += `M${r1(q[0])},${r1(q[1])}h${r1(l)}`; }
-  s += L(tar, mix(M.road, M.night, 0.5), 3, 0.55) + F(dash, mix(M.roadL, E.white, 0.25 + 0.3 * hl));
+  if (!off) s += L(tar, mix(M.road, M.night, 0.5), 3, 0.55) + F(dash, mix(M.roadL, E.white, 0.25 + 0.3 * hl));
   // grass: rows across the plain, far to near; a row keeps its blades while it runs
   const sgn = dir > 0 ? 1 : -1, base = sgn > 0 ? dist : -dist, k0 = Math.floor(base / DZ), N = Math.ceil(FAR / DZ);
   s += F(`M-60,${r1(hz + 26)}` + Array.from({ length: 60 }, (_, i) => `L${-60 + i * 20.5},${r1(hz - 5 - (12 + 14 * hash(i * 3.1)) * (1 - 0.75 * Math.exp(-(((-60 + i * 20.5 - vx) / 90) ** 2))))}L${-50 + i * 20.5},${r1(hz + 4)}`).join("") + `V${r1(hz + 26)}Z`, mix(M.grassD, M.hill, 0.4));
