@@ -199,7 +199,7 @@ S[1] = (t, x) => {
   const s = x.s, roll = [[0.7, 3], [1.4, 7]], c = go(s, 0, 0.5, 0.05), fl = seg(s, 0.9, 1.35);
   return { fr: "street", z: lerp(1, 1.05, ease(s / x.d)), at: [640, 1010],
     mei: { stops: [0.504, ...stopsOf(roll)], roll: steps(s, -2, roll), left: { pose: "lay", to: [MEIS[0] + (202 - 345) / 300 * MEIS[2] - 16 * (1 - c), MEIS[1] + (862 - 315) / 300 * MEIS[2] - 40 * (1 - c)] } },
-    jh: { expr: { name: "lucky", open: 0.68, ly: 1.3 }, look: [-0.25, 1], droll: 1.5 * slow(t, 0.28), dpitch: 5 + 2 * seg(s, 0.8, 1.2) },
+    jh: { expr: { name: "lucky", open: 0.98, ly: 1.6, bi: 0.022, bo: -0.008, ms: 1.2 }, look: [-0.25, 1], droll: 1.5 * slow(t, 0.28), dpitch: 5 + 2 * seg(s, 0.8, 1.2) },
     env: { open: 0.06 + 0.3 * fl }, glint: s > 1.15 && s < 1.75 ? (s - 1.15) / 0.6 : null, ringUp: 0.8 + 0.5 * fl };
 };
 // 3: her hair. The lock hangs right under the notch it was cut from; he looks at the lock, she is above and behind his eyes
