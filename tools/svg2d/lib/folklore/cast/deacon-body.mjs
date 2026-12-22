@@ -160,9 +160,10 @@ export function deaconBody(pose, st) { const f = B[pose]; if (!f) throw new Erro
 
 // ---------- the inserts ----------
 // 2, 10B: hers warm underneath, his long pale ones close over them
-export function gripHands({ x, y, k, u = 1, t = 0, twitch = 0 }) {
-  const up = (1 - u) * .8, q = k * 1.5, hers = [[-.75, .24, -8, 1], [.75, .29, 188, -1]].map(([dx, dy, a, side], i) => DH.hand("grip", { x: x + dx * k + (i ? -1 : 1) * twitch * 5, y: y + dy * k - twitch * 7, ang: a, k: q, side, skin: "g" }).svg).join("");
-  const his = pale(() => { M.hollow = mix(M.hollow, M.dead, .5); M.dlip = mix(M.dlip, M.dead, .2); return [[-1.02, -.06, 5, 1], [1.02, -.01, 175, -1]].map(([dx, dy, a, side], i) => DH.hand("open", { x: x + dx * k, y: y + (dy - up + .006 * Math.sin(t * 2.2 + i)) * k, ang: a + side * (1 - u) * -14, k: q, side, skin: "d", to: "grip", u: clamp(u * 1.15 - .15), size: 1.08 }).svg).join(""); });
+export function gripHands({ x, y, k, u = 1, press = 0, t = 0, twitch = 0 }) {   // press = how far (hh) his hands still hang above hers
+  const up = (1 - u) * .8 + press, q = k * 1.5, hers = [[-.66, .1, -5, 1], [.64, .14, 185, -1]].map(([dx, dy, a, side], i) => DH.hand("hold", { x: x + dx * k + (i ? -1 : 1) * twitch * 5, y: y + dy * k - twitch * 7, ang: a, k: q, side, skin: "g", size: 1.2 }).svg).join("");
+  // his lie lower than hers and close round them: her knuckles stay to be seen under his thumbs
+  const his = pale(() => { M.hollow = mix(M.hollow, M.dead, .5); M.dlip = mix(M.dlip, M.dead, .2); return [[-1.0, .27, -3, 1], [1.0, .32, 183, -1]].map(([dx, dy, a, side], i) => DH.hand("open", { x: x + dx * k, y: y + (dy - up + .006 * Math.sin(t * 2.2 + i)) * k, ang: a + side * (1 - u) * -14, k: q, side, skin: "d", to: "clasp", u: clamp(u * 1.15 - .15), size: 1.06 }).svg).join(""); });
   return hers + his;
 }
 // 13C: a white fist locked in cloth
