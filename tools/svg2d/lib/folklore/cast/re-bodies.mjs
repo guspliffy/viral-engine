@@ -7,14 +7,15 @@
 //         k (px per hh), flip (true = faces screen left), lean deg (+ = forward), twist -1..1, sh 0..1 (shoulders up), breath (0 off, 1), t, seed, sway -1..1 (cloth lag), light 1 | -1 (lamp right | left), rim: colour | null,
 //         near, far = what each arm does (near = the arm closer to the camera): { pose (re-hands), grip: [x, y] | wrist: [x, y] (SCREEN), ang (screen deg; left out = natural), to2 + u (blend to another hand pose), bend, side, l,
 //                     ring: true, glint, top: true (the whole arm goes into b.hands: over the head or over a held thing), hide: true, mix: 0..1 (the way from the pose's rest arm to grip / wrist) }
+//                     One hand at the mouth: leave the other arm out (it hangs); two crossed forearms leave a stray patch of skin.
 //                     left out = the pose's rest arm. bend / side are the pose's own already: leave them.
 //         paper: { arm: 0..1, body: 0..1 }  Lin's near arm: 0..0.3 the ring lobe + hand, then the sleeve turns red up to the shoulder (arm: 1); body = red paper runs over the blouse from that shoulder. handPaper overrides.
 //   JUN   crouch (key-I1b; at.sheet = where the envelope sits; draw front, handsUnder, envelope, hands: the knee comes over it) | bust (chest up, 3/4) | standSide { bow 0..1, step phase: + walks right, - backs away } |
-//         kneel (key-I6; near arm = the ring, beg 0..1 opens the second hand, u 0..1 = the arm comes up) | led { phase } (from behind, walks right; far = the arm ahead, near hangs) | back (chest up from behind) |
+//         kneel (key-I6; near arm = the ring; head in profile: keep its yaw >= 72 or <= 45, between them a slice of the far eye shows; beg 0..1 opens the second hand, u 0..1 = the arm comes up) | led { phase } (from behind, walks right; far = the arm ahead, near hangs) | back (chest up from behind) |
 //         held { u 0..1 torn loose; far = the held wrist } | paperSit (key-I8, all paper; near = screen-right arm lies across the table)
 //   LIN   sitTable (bowl: at.bowl, both hands round it) | bust | stand (key-I6; near hand raised, far hangs) | shield (3/4, lamp in the raised near fist, at.near.grip) | throw { u 0..1 the lamp swing, release at 0.55 } | behind (key-I8)
 //   WHOLE PAIRS with heads, contact right -> { svg, at, headJ, headL }: every one takes { x, y, k, t, light, rim, jun: {head options}, lin: {head options}, junBody: {st}, linBody: {st} }; x, y = JUN'S HEAD CENTRE at rest, k = his px per hh
-//     duoHug { u 0..1 she throws her arms round him, sway deg } (14-16; key-I4 = RP.HUG.jun) | duoPropose { u 0..1 ring comes up, give 0..1 her hand goes from her mouth to him, gap px between them, woman: [x, y, k] = her head (RP.TWO) } (12) |
+//     duoHug { u 0..1 she throws her arms round him, sway deg } (14-16; key-I4 = RP.HUG.jun) | duoPropose { u 0..1 ring comes up, give 0..1 her hand goes from her mouth to him, the other hangs, gap px between them, woman: [x, y, k] = her head (RP.TWO) } (12) |
 //     duoBack { sway } (34) | duoLast { lay 0..1 her hand comes down on his, ember 0..1 the fire line on his hand } (35) | duoTear { u 0..1, mei: [x, y] the wrist's place while she holds it } (32; at.wrist = his held wrist)
 //   ease(u) smooth. walkRoot(phase) hh a walker has moved after `phase` steps (st.x / st.head stay where phase 0 stood).
 // Pure functions of (t, numbers).
@@ -67,7 +68,7 @@ function armOf(R, who, name, d, o = {}, st = {}) {
   if (!lin && p >= 0.999) r.arm += seam(r.elbow);
   return { ...r, over: d.noHand ? "" : r.over, under: d.noHand ? "" : r.under, top: c.top, elbow: r.elbow };
 }
-const pack = (R, bk, torso, far, near, at, o = {}) => ({ back: bk + (o.farBack ? far.arm : ""), front: torso + (o.farBack || far.top ? "" : far.arm) + (near.top ? "" : near.arm), handsUnder: far.under + near.under, hands: (o.pre ?? "") + (far.top ? far.arm : "") + far.over + (near.top ? near.arm : "") + near.over + (o.post ?? ""), at: { ...at, near: near.at, far: far.at, nearElbow: near.elbow, farElbow: far.elbow, miss: { near: near.miss, far: far.miss } }, parts: { near, far } });
+const pack = (R, bk, torso, far, near, at, o = {}) => ({ back: bk + (o.farBack ? far.arm : ""), front: torso + (o.farBack || far.top ? "" : far.arm) + (near.top ? "" : near.arm), handsUnder: far.under + near.under, hands: (o.pre ?? "") + (far.top ? far.arm : "") + far.over + (near.top ? near.arm : "") + near.over + (o.post ?? ""), at: { ...at, near: near.at, far: far.at, nearElbow: near.elbow, farElbow: far.elbow, miss: { near: near.miss, far: far.miss } }, parts: { near, far, torso } });
 const headAt = (R, p, o = {}) => { const q = R.T(p), r = R.rot([p[0], p[1] + R.U * 0.3]); return { x: q[0], y: q[1], k: R.k, yaw: (o.yaw ?? 25) * R.f, pitch: o.pitch ?? 0, roll: ((o.roll ?? 0) + r) * R.f }; };
 
 // ---------- red paper that runs over Lin's blouse from the near shoulder: u 0..1
@@ -162,7 +163,7 @@ const JUN = {
     s += collar(R, [[[94, 667, 1], [86, 683, 1], [112, 698], [143, 717, 1], [142, 702], [120, 688]], [[143, 690, 1], [140, 702], [143, 718, 1], [150, 704]]]);
     const nr = armOf(R, "jun", "near", { S: [100, 757], W: l2([188, 858], [289, 668], u), l: [0.8, 0.92], bend: 1, pose: "offerRing", side: 1, ring: true, fore: 0.85 }, st.near, st);
     const fr = armOf(R, "jun", "far", { S: [136, 778], W: l2([196, 862], [288, 752], beg), l: [0.56, 0.92], bend: 1, pose: "rest", to2: "palmUp", u: beg, side: 1, fore: 0.85 }, st.far, st);
-    return pack(R, "", lowShoe + farLeg + thighF + thighN + fr.arm + s, { ...fr, arm: "" }, nr, { headAt: headAt(R, hp, { yaw: 62, pitch: -18, roll: 0 }), neck: R.T([120, 690]), chest: R.T([110, 780]), knee: R0.T([245, 870]) });
+    return pack(R, "", lowShoe + farLeg + thighF + thighN + fr.arm + s, { ...fr, arm: "" }, nr, { headAt: headAt(R, hp, { yaw: 82, pitch: -18, roll: 0 }), neck: R.T([120, 690]), chest: R.T([110, 780]), knee: R0.T([245, 870]) });
   },
   // three quarters from behind, walking right, one arm drawn ahead (29)
   led(st) {
@@ -276,8 +277,8 @@ const base = (o) => ({ k: o.k, t: o.t ?? 0, light: o.light, rim: o.rim });
 
 // key-I4, typed in key px (U 160). She throws herself at him: u 0 a step away with open arms .. 1 closed
 export function duoHug(o) {
-  const U = 160, hp = [160, 605], u = clamp(o.u ?? 1), c = back(u), near = ease(u * 1.25), br = { ...base(o), seed: 1 }, away = (1 - c) * 62, sw = o.sway ?? 0;
-  const st = { ...br, x: o.x, y: o.y }, S = rotW(110, 1500, 900, sw), RJ = rig(U, hp, st, [chestW(110, 820, 130, st), rotW(100, 1100, 420, lerp(-3, 0, c)), S]), RL = rig(U, hp, st, [chestW(225, 900, 120, st), rotW(230, 1100, 420, lerp(3, 0, c)), ([x, y]) => [x + away, y], S]);
+  const U = 160, hp = [160, 605], u = clamp(o.u ?? 1), c = back(u), near = ease(u * 1.25), br = { ...base(o), seed: 1 }, away = (1 - c) * 62 + c * 24, down = 56, sw = o.sway ?? 0;
+  const st = { ...br, x: o.x, y: o.y }, S = rotW(110, 1500, 900, sw), RJ = rig(U, hp, st, [chestW(110, 820, 130, st), rotW(100, 1100, 420, lerp(-3, 0, c)), S]), RL = rig(U, hp, st, [chestW(225, 900, 120, st), rotW(230, 1100, 420, lerp(3, 0, c)), ([x, y]) => [x + away, y + down], S]);
   // him: trousers, vest, neck, collar
   let j = trou(RJ, [[42, 1080, 1], [38, 1300], [34, 1680, 1], [160, 1680, 1], [172, 1300], [170, 1080, 1]], RJ.line([[104, 1100], [102, 1300], [100, 1660]], RJ.w * 0.6, { col: M.trouD }) + RJ.flat([[150, 1090], [140, 1300], [140, 1680], [190, 1680], [190, 1090]], M.trouD, 0.8));
   j += cloth(RJ, [[73, 699, 1], [50, 738], [36, 790], [33, 850], [43, 920], [52, 985], [47, 1040], [32, 1083, 1], [84, 1100], [146, 1106, 1], [185, 1080], [205, 940], [204, 860], [192, 800], [168, 755], [130, 722]], RJ.flat([[170, 760], [160, 860], [150, 1000], [120, 1110], [230, 1110], [230, 780]], M.vestD, 0.85) + vline(RJ, [[60, 1000], [66, 1040], [62, 1090]], 0.6) + vline(RJ, [[108, 1040], [110, 1070], [106, 1100]], 0.5));
@@ -285,22 +286,22 @@ export function duoHug(o) {
   j += collar(RJ, [[[80, 675, 1], [72, 696, 1], [104, 710], [136, 744, 1], [142, 720], [112, 694]], [[142, 712, 1], [136, 744, 1], [154, 760], [164, 744, 1], [154, 722]]]);
   const hJ = headOf(HD.junHead, headAt(RJ, hp, { yaw: lerp(26, 32, c), pitch: 6, roll: lerp(10, 23, c) }), { expr: "bliss", ...o.jun }, br);
   // her: skirt, blouse from the side and behind, collar
-  const RS = rig(U, hp, { ...st, sway: (1 - c) * 1.2 - (o.lag ?? 0) }, [swayW(1090, 500, { ...st, sway: (1 - c) * 1.2 + (o.lag ?? 0) }), ([x, y]) => [x + away, y], S]);
+  const RS = rig(U, hp, { ...st, sway: (1 - c) * 1.2 - (o.lag ?? 0) }, [swayW(1090, 500, { ...st, sway: (1 - c) * 1.2 + (o.lag ?? 0) }), ([x, y]) => [x + away, y + down], S]);
   let l = skirtOf(RS, [[146, 1078, 1], [138, 1250], [128, 1640, 1], [230, 1656], [356, 1636, 1], [326, 1250], [290, 1062, 1]], [[[180, 1096], [172, 1300], [166, 1650]], [[205, 1098], [204, 1300], [206, 1650]], [[232, 1096], [240, 1300], [250, 1650]], [[256, 1090], [276, 1300], [298, 1650]], [[276, 1084], [302, 1300], [330, 1645]]]);
   l += neckOf(RL, [[212, 760], [216, 800], [224, 822], [262, 816], [262, 790], [256, 750]], [[210, 750], [214, 796], [240, 800], [264, 786], [262, 740]]);
   l += blouse(RL, [[222, 818, 1], [198, 834], [180, 876], [170, 930], [158, 1010], [145, 1094, 1], [196, 1100], [250, 1092], [293, 1070, 1], [278, 1030], [284, 960], [295, 895], [294, 852], [283, 828], [264, 811, 1]], fl(RL, [[212, 846, 14, 0], [252, 832, 12, 30], [237, 873, 12, 50], [262, 935, 12, 10], [190, 1040, 11, 0], [208, 1053, 12, 30], [247, 1060, 9, 50], [281, 1056, 9, 0], [172, 1084, 10, 20]]) + RL.flat([[178, 890], [196, 960], [180, 1040], [175, 1110], [130, 1110], [150, 960]], M.bloD, 0.85) + redOver(RL, o.linBody?.paper?.body ?? 0, 190, 290, 800, 1110) + RL.line([[200, 1046], [200, 1074], [201, 1100]], RL.w * 0.7, { a: 0.3, b: 0 }));
   l += form(RL, [[224, 797, 1], [221, 820, 1], [244, 818], [266, 813, 1], [263, 789, 1], [242, 796]], M.blo, M.bloD, piping(RL, [[224, 801], [243, 800], [263, 793]]), { w: RL.w * 0.85, sh: 0.02 });
   const hL = headOf(HD.linHead, headAt(RL, [lerp(214, 206, c), lerp(700, 724, c)], { yaw: lerp(-32, -28, c), pitch: 4, roll: lerp(-8, -24, c) }), { expr: "bliss", braid: { side: "front", shoulder: "right" }, ...o.lin }, br);
   // his arm round her back, her hand on his arm (the ring shows)
-  const aJ = armOf(RJ, "jun", "near", { S: [106, 786], W: [106, 1010] }, { l: [1.14, 0.88], bend: 1, side: 1, pose: "open", to2: "flat", u: near, wrist: l2(RJ.T([205, 1035]), RL.T([232, 985]), near), ang: lerp(20, -4, near), roll: 0.24, ...o.junBody?.near }, {});
-  const aL = armOf(RL, "lin", "near", { S: [222, 866], W: [128, 896] }, { l: [0.72, 0.68], fore: 0.7, bend: -1, side: 1, pose: "open", to2: "flat", u: near, wrist: l2(RL.T([120, 830]), RJ.T([134, 888]), near), ang: lerp(-160, -116, near), ring: o.ring ?? true, glint: o.glint, ...o.linBody?.near }, o.linBody ?? {});
+  const aJ = armOf(RJ, "jun", "near", { S: [106, 786], W: [106, 1010] }, { l: [1.14, 0.88], bend: 1, side: 1, pose: "open", to2: "flat", u: near, wrist: l2(RJ.T([205, 1035]), RL.T([212, 966]), near), ang: lerp(20, -4, near), roll: 0.24, ...o.junBody?.near }, {});
+  const aL = armOf(RL, "lin", "near", { S: [222, 866], W: [128, 896] }, { l: [0.72, 0.68], fore: 0.7, bend: -1, side: 1, pose: "open", to2: "flat", u: near, wrist: l2(RL.T([120, 800]), RJ.T([138, 900]), near), ang: lerp(-160, -116, near), ring: o.ring ?? true, glint: o.glint, ...o.linBody?.near }, o.linBody ?? {});
   const svg = hJ.back + hL.back + j + hJ.front + l + aJ.arm + aJ.under + aJ.over + hL.front + aL.arm + aL.under + aL.over;
   return { svg, at: { ring: aL.at?.ringBase, handL: aL.at, handJ: aJ.at }, headJ: hJ.at, headL: hL.at };
 }
 export function duoPropose(o) {
   const k = o.k, b0 = { ...base(o), seed: 1 }, g = ease(o.give ?? 0), bj = junBody("kneel", { ...b0, head: [o.x, o.y], u: o.u ?? 1, ...o.junBody }), kl = o.woman?.[2] ?? k, gap = o.gap ?? 2.35 * k;
   const lx = o.woman?.[0] ?? o.x + gap, ly = o.woman?.[1] ?? o.y + (1125 - 588) / 145 * k - 5.83 * kl, st = { ...b0, seed: 2.3, k: kl, flip: true, head: [lx, ly], lean: 6 * g, ...o.linBody }, r = bj.at.near.grip, f0 = linBody("bust", { ...st, head: [lx, ly], near: { hide: true }, far: { hide: true } }), m = [lx - 0.14 * kl, ly + 0.36 * kl];
-  const bl = linBody("stand", { ...st, near: { pose: "flat", to2: "rest", u: g, wrist: l2([m[0] + 0.24 * kl, m[1] + 0.36 * kl], [r[0] + 0.62 * kl, r[1] + 0.02 * kl], g), ang: lerp(-112, -178, g), side: -1, bend: 1, top: true, l: [lerp(0.44, 1.02, g), lerp(0.64, 0.8, g)], fore: lerp(0.55, 1, g) }, far: { pose: "flat", wrist: [m[0] + 0.02 * kl, m[1] + 0.42 * kl + g * 0.2 * kl], ang: lerp(-72, -60, g), side: 1, bend: -1, l: [0.46, 0.64], fore: 0.55 }, ...o.linBody });
+  const bl = linBody("stand", { ...st, near: { pose: "flat", to2: "rest", u: g, wrist: l2([m[0] + 0.24 * kl, m[1] + 0.36 * kl], [r[0] + 0.62 * kl, r[1] + 0.02 * kl], g), ang: lerp(-112, -178, g), side: -1, bend: 1, top: true, l: [lerp(0.44, 1.02, g), lerp(0.64, 0.8, g)], fore: lerp(0.55, 1, g) }, ...o.linBody });
   const hJ = headOf(HD.junHead, bj.at.headAt, { expr: "love", ...o.jun }, b0), hL = headOf(HD.linHead, { ...bl.at.headAt, pitch: 16 }, { expr: "joy", braid: { side: "front" }, ...o.lin }, b0); void f0;
   return { svg: person(bl, hL) + person(bj, hJ), at: { ring: r, lin: bl.at, jun: bj.at }, headJ: hJ.at, headL: hL.at };
 }
@@ -310,8 +311,8 @@ export function duoBack(o) {
   const kl = k * 0.95, h0 = T(0.5, -0.54), bl = linBody("bust", { ...b0, seed: 2, k: kl, flip: true, head: h0, near: { hide: true }, far: { hide: true }, ...o.linBody });
   const hJ = headOf(HD.junHead, bj.at.headAt, { expr: "empty", ...o.jun }, b0), hL = headOf(HD.linHead, { x: h0[0], y: h0[1], k: kl, yaw: -20, pitch: 8, roll: -15 + sw }, { expr: "relief", braid: { side: "back" }, ...o.lin }, b0);
   const A = (from, el, wr, pose, side, ang, owner) => { const a = arm({ from, to: wr, elbow: el, who: "lin", k: kl, light: o.light, owner, fore: 0.7, paper: 0, part: "fore" }), h = hand(pose, { x: wr[0], y: wr[1], who: "lin", k: kl, side, ang: ang + sw, fdir: a.dir, stub: a.stub, owner, light: o.light }); return { a: a.svg, h: h.svg, el, wr, at: h.at }; };
-  const a1 = A(T(0.55, 0.45), T(0.85, 1.16), T(0.17, 1.3), "flat", -1, 176, "lin.near"), a2 = A(T(-0.5, 0.4), T(-0.84, 0.96), T(-0.2, 0.72), "flat", 1, -18, "lin.far");   // the elbows look out behind his sleeves, the forearms lie on his back
-  return { svg: hJ.back + hL.back + bl.back + bl.front + hL.front + bj.back + bj.front + hJ.front + a2.a + a2.h + a1.a + a1.h, at: { hands: [a1.at, a2.at] }, headJ: hJ.at, headL: hL.at };
+  const a1 = A(T(0.55, 0.45), T(0.6, 1.14), T(0.06, 1.28), "flat", -1, 176, "lin.near"), a2 = A(T(-0.5, 0.4), T(-0.58, 0.94), T(-0.14, 0.72), "flat", 1, -18, "lin.far");   // each elbow is hidden behind his sleeve: her forearm comes out between his arm and his side
+  return { svg: hJ.back + hL.back + bl.back + bl.front + hL.front + bj.back + bj.parts.torso + hJ.front + a2.a + a2.h + a1.a + a1.h + bj.parts.far.arm + bj.parts.near.arm + bj.handsUnder + bj.hands, at: { hands: [a1.at, a2.at] }, headJ: hJ.at, headL: hL.at };
 }
 // key-I8: the last frame
 export function duoLast(o) {
