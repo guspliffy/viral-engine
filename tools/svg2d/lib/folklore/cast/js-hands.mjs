@@ -10,7 +10,7 @@
 //   POSES   rest (hangs, use ang 90) | flat (on a mouth, a back, a chest, a cheek) | point (one finger) | press (the finger bent down onto something) | pinch (thumb + one finger, holds a paper by its edge) | palmUp (offered) |
 //           fist | grip (round a handle that crosses it at 90 deg: bell, lantern ring) | push (both palms against a stool) | feel (open, thumb wide, searching) | thumb (cups a cheek, the thumb strokes: grip = the thumb's end) | clasp (round another hand)
 //   arm({ from: [x, y] shoulder, to: [x, y] wrist, k, who "girl" | "mom" | "walker", bend 1 | -1 (side of the elbow, FIXED per shot: 1 = clockwise of the line shoulder -> wrist), l: [upper, fore] hh, light, elbow: [x, y] (typed),
-//         size (sleeve width), root: true (the shoulder flows out of a torso of the same cloth: no ink over the shoulder, draw .pre UNDER the torso), part: "fore" (upper arm hidden), pat: deg (girl: how the sparrows sit on the sleeve; -80 = upright on a hanging arm, 0 = along it), owner })
+//         size (sleeve width), root: true (the shoulder flows out of a torso of the same cloth: no ink over the shoulder, draw .pre UNDER the torso; body: [x, y] = the chest, there the line starts at the armpit), part: "fore" (upper arm hidden), pat: deg (girl: how the sparrows sit on the sleeve; -80 = upright on a hanging arm, 0 = along it), owner })
 //      -> { svg, pre, wrist (softly clamped to the reach: put the hand HERE), elbow, dir (deg), stub, miss (px) }
 //   limb({ from, pose, grip: [x, y] | wrist: [x, y], ang, ...all of arm and hand }) -> { arm, pre, under, over, at, dir, elbow, miss }   arm + hand solved together. This is the one to use.
 //      left out ang = the pose's natural angle on this forearm. flexMax 60 = how far the wrist may bend. to2 + u = blend to another hand pose.
@@ -182,9 +182,10 @@ export function arm(o) {
     const m = [Math.cos(fdir) - Math.cos(udir), Math.sin(fdir) - Math.sin(udir)], l = Math.hypot(...m) || 1, z = clamp((turn - 28) / 40), I = (a, b) => [El[0] + m[0] / l * a * k + f[0] * b * k, El[1] + m[1] / l * a * k + f[1] * b * k];
     inside += taperLine([I(0.27, 0.0), I(0.12, 0.03), I(-0.06, 0.02)], w * 0.85 * z, { a: 0, b: 0.7 }) + taperLine([I(0.24, 0.12), I(0.1, 0.13), I(-0.02, 0.16)], w * 0.55 * z, { a: 0, b: 0.7, col: lineC });
   }
-  // the outline: side lines only where the shoulder flows out of a torso
-  const inner = bs > 0 ? 0 : 1, sideInk = (Sd, isIn) => ink(path(Sd.slice(isIn ? 1 : 0), false), w, { swell: 0 });
-  let s = root ? `<path d="${path([...L.slice(1, -1), [...L[N - 1], 1], lipA, [...R[N - 1], 1], ...R.slice(1, -1).reverse()], false)}" fill="none" ${IW}/>` : fore ? `<path d="${path([...L.slice(0, -1), [...L[N - 1], 1], lipA, [...R[N - 1], 1], ...R.slice(0, -1).reverse()], false)}" fill="none" ${IW}/>` : pre;
+  // the outline: closed when the arm stands alone; with root the side that meets the torso starts lower, at the armpit (o.body = the chest, screen px)
+  const start = (sg) => { if (!o.body) return 1 / (N - 1); const v = [o.body[0] - S[0], o.body[1] - S[1]], l = Math.hypot(...v) || 1; return (0.7 + 2.9 * clamp((-Math.sin(udir) * v[0] + Math.cos(udir) * v[1]) / l * sg * 1.3 + 0.15)) / (N - 1); };
+  const edge = (Sd, sg) => { const u = start(sg) * (N - 1), i = Math.floor(u); return [l2(Sd[i], Sd[i + 1], u - i), ...Sd.slice(i + 1, -1), [...Sd[N - 1], 1]]; };
+  let s = root ? `<path d="${path([...edge(L, -1), lipA, ...edge(R, 1).reverse()], false)}" fill="none" ${IW}/>` : fore ? `<path d="${path([...L.slice(0, -1), [...L[N - 1], 1], lipA, [...R[N - 1], 1], ...R.slice(0, -1).reverse()], false)}" fill="none" ${IW}/>` : pre;
   s += `<clipPath id="${id}"><path d="${out}"/></clipPath><path d="${out}" fill="${c.f}"/><g clip-path="url(#${id})">${inside}</g>`;
   // the open cuff: a dark slit the wrist comes out of
   const hc = wd(1) - slim, slit = path([[Cw[0] - n[0] * hc, Cw[1] - n[1] * hc], [Cw[0] - n[0] * hc * 0.55 - f[0] * 0.022 * k, Cw[1] - n[1] * hc * 0.55 - f[1] * 0.022 * k], [Cw[0] - f[0] * 0.034 * k, Cw[1] - f[1] * 0.034 * k], [Cw[0] + n[0] * hc * 0.55 - f[0] * 0.022 * k, Cw[1] + n[1] * hc * 0.55 - f[1] * 0.022 * k], [Cw[0] + n[0] * hc, Cw[1] + n[1] * hc], [Cw[0] + n[0] * hc * 0.5 + f[0] * 0.03 * k, Cw[1] + n[1] * hc * 0.5 + f[1] * 0.03 * k], lipA, [Cw[0] - n[0] * hc * 0.5 + f[0] * 0.03 * k, Cw[1] - n[1] * hc * 0.5 + f[1] * 0.03 * k]]);
