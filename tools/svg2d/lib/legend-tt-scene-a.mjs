@@ -21,15 +21,17 @@ const g = (tr, inner) => `<g transform="${tr}">${inner}</g>`;
 const bl = (from, to, u) => ({ from, to, u: clamp(u) });
 // lamp light on a face that is close: the skin of this one call goes warmer and lighter (notes 5), everything else keeps the night
 function lit(u, fn) { const K = ["skin", "skinS", "skinL"], keep = K.map((k) => M[k]); M.skin = mix(M.skin, "#f6c08e", u); M.skinS = mix(M.skinS, "#a05a62", u * 0.7); M.skinL = mix(M.skinL, "#ffe6b4", u); const r = fn(); K.forEach((k, i) => { M[k] = keep[i]; }); return r; }
+// everything drawn inside fn stands in the dim room: palette, never a css filter (a brightness filter blurred single frames of shot 15 in Chromium)
+function dimmed(u, fn, to = "#2a2c4c") { const K = Object.keys(M).filter((k) => /^#[0-9a-f]{6}$/i.test(M[k])), keep = K.map((k) => M[k]); for (const k of K) M[k] = mix(M[k], to, u); const r = fn(); K.forEach((k, i) => { M[k] = keep[i]; }); return r; }
 const breath = (h, k, t, seed, dir = 1, a = 1) => { const u = breathAt(t, seed); return u > 0 && u < 1 && a > 0 ? `<g opacity="${f1(a)}">${puff({ x: h.at.mouth[0] + dir * 0.02 * k, y: h.at.mouth[1] + 0.1 * k, k: k * 0.62, u, dir, seed })}</g>` : ""; };
 
 // ---------------------------------------------------------------- LOW (1): frame 0
 export function low(t, o = {}) {
   const v = V.LOW, k = v.heads.mika.k, S = OUT.station("LOW", t, { trampled: 0.6 }), rim = OUT.rimFrom("LOW"), f = TH.frame0(t), j = o.jerk ?? 0;
-  const G = girlsPair({ mika: { x: v.heads.mika.x + j, y: v.heads.mika.y - Math.abs(j) * 0.4, k, t, rim, sh: o.sh, shake: o.shake, ankle: [v.ankle.x, v.ankle.y] }, hana: { x: v.heads.hana.x + j, y: v.heads.hana.y - Math.abs(j) * 0.4, k, t, rim, sh: o.sh, shake: o.shake } });
+  const G = girlsPair({ mika: { x: v.heads.mika.x + j, y: v.heads.mika.y + (o.yank ?? 0), k, t, rim, sh: o.sh, shake: o.shake, ankle: [v.ankle.x, v.ankle.y] }, hana: { x: v.heads.hana.x + j, y: v.heads.hana.y - Math.abs(j) * 0.4, k, t, rim, sh: o.sh, shake: o.shake } });
   const [m, h] = lit(0.55, () => [mikaHead({ ...G.at.mika.headAt, yaw: 10, pitch: 18, roll: 7, look: [0.3, 1], expr: "terror", snow: 0.18, t, rim, ...o.mika }), hanaHead({ ...G.at.hana.headAt, yaw: -16, pitch: 16, roll: -6, look: [-0.3, 1], expr: "scared", snow: 0.15, t, rim, ...o.hana })]);
   const sc = scarf("two", { a: G.at.mika.neck, b: G.at.hana.neck, t });
-  return g(TP.cam(o.z ?? 1, [548, 1175]), S.back + S.mid + m.back + h.back + f.under + sc.back + G.back + G.front + sc.front + h.front + m.front + breath(m, k, t, 1, -1, o.puffM ?? 1) + breath(h, k, t + 1.6, 2, 1) + G.hands + f.over + S.front + S.light);
+  return g(TP.cam(o.z ?? 1, [548, 1175], [0, o.shk ?? 0]), S.back + S.mid + m.back + h.back + f.under + sc.back + G.back + G.front + sc.front + h.front + m.front + breath(m, k, t, 1, -1, o.puffM ?? 1) + breath(h, k, t + 1.6, 2, 1) + G.hands + f.over + S.front + S.light);
 }
 // ---------------------------------------------------------------- TRAIN (8)
 const TZ = 1.26, TC = [560, 930];
@@ -37,7 +39,7 @@ export function trainShot(s, o = {}) {
   const at = { x: 560, y: 1184, k: 118 };
   const behind = (slot) => {
     if (slot === 2) return scarfEnd(s, o);
-    const low = slot === 1, dy = low ? 150 : 0, k = at.k, tk = low ? "" : `<g style="filter:brightness(.6)">${TH.teke("prop", { x: at.x + 164, y: at.y + 4, k: 104, dir: -1, t: s, seed: 3, shoes: false, near: { wr: [1.2, -0.42], hand: "grip", ang: -6 } }, { yaw: -80, look: [-0.8, -0.4], hairLen: 0.8 }).svg}</g>`, st = { x: at.x + (low ? 10 : 0), y: at.y - 4.32 * k + dy, k, t: s, pull: low ? -1 : 0.6 * Math.sin(s * 9), lean: low ? -8 : 0 }, b = girlBody("hana", "hold", st), h = lit(0.7, () => hanaHead({ ...b.at.headAt, yaw: low ? -35 : -20, pitch: low ? -8 : 0, expr: "scared", look: [-0.6, 0], t: s })), sc = scarf("loop", { neck: b.at.neck, l: b.at.handL, r: b.at.handR, t: s });
+    const low = slot === 1, dy = low ? 150 : 0, k = at.k, tk = low ? "" : `<g>${dimmed(0.4, () => TH.teke("prop", { x: at.x + 164, y: at.y + 4, k: 104, dir: -1, t: s, seed: 3, shoes: false, near: { wr: [1.2, -0.42], hand: "grip", ang: -6 } }, { yaw: -80, look: [-0.8, -0.4], hairLen: 0.8 }).svg, "#0a0818")}</g>`, st = { x: at.x + (low ? 10 : 0), y: at.y - 4.32 * k + dy, k, t: s, pull: low ? -1 : 0.6 * Math.sin(s * 9), lean: low ? -8 : 0 }, b = girlBody("hana", "hold", st), h = lit(0.7, () => hanaHead({ ...b.at.headAt, yaw: low ? -35 : -20, pitch: low ? -8 : 0, expr: "scared", look: [-0.6, 0], t: s })), sc = scarf("loop", { neck: b.at.neck, l: b.at.handL, r: b.at.handR, t: s });
     const all = sc.back + h.back + b.back + b.front + sc.front + h.front + b.hands; return low ? `<svg x="0" y="0" width="1080" height="1150" viewBox="0 0 1080 1150">${all}</svg>` + drift(s, 1064, 1) : all + tk;
   };
   const S = OUT.train(s, { behind }), sh = o.shake ?? 0;
@@ -96,16 +98,16 @@ export function ankleClose(t, o = {}) {
 // ---------------------------------------------------------------- STEPS (7)
 export function steps(t, o = {}) {
   const v = V.STEPS.heads, S = OUT.station("STEPS", t, {}), rh = OUT.rimFrom("STEPS", "hana"), rm = OUT.rimFrom("STEPS", "mika"), k = v.hana.k, H = { x: v.hana.x, y: v.hana.y, k, t, pull: o.pull ?? 0, rim: rh }, ba = girlBody("hana", "hold", o.arms ? { ...H, ...o.arms } : H), b = lit(0.7, () => hanaHead({ ...ba.at.headAt, yaw: -24, expr: "hurt", look: [-0.7, 0.2], t, rim: rh, talk: o.call ?? 0, ...o.hana }));
-  const teke = TH.teke("prop", { x: v.hana.x + 236, y: v.hana.y + 4.34 * k, k: 150, dir: -1, t, seed: 3, shoes: false, near: { wr: [1.2, -0.42], hand: "grip", ang: -6 } }, { yaw: -80, look: [-0.8, -0.4], hairLen: 0.8 });
+  const teke = dimmed(0.38, () => TH.teke("prop", { x: v.hana.x + 236, y: v.hana.y + 4.34 * k, k: 150, dir: -1, t, seed: 3, shoes: false, near: { wr: [1.2, -0.42], hand: "grip", ang: -6 } }, { yaw: -80, look: [-0.8, -0.4], hairLen: 0.8 }), "#0a0818");
   let mk = "", mb = ""; const mq = o.mika; let nm = null;
   if (mq) { const st = { x: mq.x, y: mq.y, k: mq.k, phase: mq.phase ?? 0, t, lean: mq.lean, far: mq.far, rim: rm }, bm = girlBody("mika", mq.pose ?? "run", st), a = lit(0.6, () => mikaHead({ ...bm.at.headAt, yaw: -18, expr: "terror", look: [-0.3, 0.2], t, rim: rm, ...(mq.head ?? {}), roll: (bm.at.headAt.roll ?? 0) + (mq.roll ?? 0), past: mq.past })); nm = bm.at.neck; mb = a.back + bm.back + bm.front; mk = a.front + (mq.puff ? breath(a, mq.k, t, 1, -1, 1) : "") + bm.hands; }
   const loop = o.two && nm ? scarf("two", { a: nm, b: ba.at.neck, t }) : scarf("loop", { neck: ba.at.neck, l: o.l ?? ba.at.handL, r: ba.at.handR, t, drop: o.drop });
-  const hana = loop.back + b.back + ba.back + ba.front, tk = `<g style="filter:brightness(.62)">${teke.svg}</g>`;
+  const hana = loop.back + b.back + ba.back + ba.front, tk = teke.svg;
   const pic = o.behind ? S.back + S.mid + hana + mb + loop.front + b.front + mk + ba.hands + tk : S.back + S.mid + hana + loop.front + b.front + ba.hands + tk + mb + mk;
   return g(TP.cam(o.z ?? 1, o.pc ?? [720, 760], o.d ?? [0, 0]), pic + S.front + S.light);
 }
 // ---------------------------------------------------------------- EMPTY (9)
-const lying = (rk) => { const B = (x, y, a) => TH.shoe("boot", { x, y, k: 430, ang: 62 + rk + a, own: true }); return `<g style="filter:brightness(0)" opacity=".42" transform="translate(-8 46)">${B(-190, 0, -rk)}</g>` + B(-190, 0, 0); };      // on its side, seen from a little above: the drawing lies in the ground plane
+const lying = (rk) => { const B = (x, y, a) => TH.shoe("boot", { x, y, k: 430, ang: 62 + rk + a, own: true }); return `<g opacity=".42" transform="translate(-8 46)">${dimmed(1, () => B(-190, 0, -rk), "#000000")}</g>` + B(-190, 0, 0); };      // on its side, seen from a little above: the drawing lies in the ground plane
 export function empty(t, o = {}) {
   const S = OUT.station("EMPTY", t, { wind: 0 }), b = V.EMPTY.boot, n = 17; let d = "";
   for (let i = n; i >= 0; i--) for (const sd of [-1, 1]) { const q = OUT.trail(0.05 + (i + (sd > 0 ? 0.45 : 0)) / (n + 1) * 0.95, sd); if (q.s > 3) d += TH.dots({ path: [[q.x, q.y]], k: q.s * 5.4 }); }
@@ -132,7 +134,10 @@ export function run(s, o = {}) {
   const v = V.RUN.heads.mika, rim = OUT.rimFrom("RUN"), sx = o.scarfX ?? 0, inside = (w) => {      // it runs as if it still lay round a neck: Hana's own two wraps in front, low over the boards, the fringed end flying behind
     const hop = 18 * Math.abs(Math.sin(s * 22)), y = w.floorY - 118 - hop, P = []; for (let i = 0; i < 8; i++) { const q = i / 7; P.push([sx - 40 - 330 * q, y + 14 + 26 * q + hop * q - (6 + 24 * q) * Math.sin(s * 21 + q * 8)]); }
     const n = scarf("one", { neck: { x: sx, y, k: 250, ang: 38, yaw: 60 }, t: s, end: { none: true } });
-    return `<path d="M${f1(sx - 330)} ${f1(w.floorY - 6)}H${f1(sx + 70)}" stroke="${E.ink}" stroke-width="16" opacity=".3" stroke-linecap="round"/>` + n.back + cloth(P, { k: 330, w: 0.14, end: true }) + n.front; };
+    // it is HER: the dark crown, both plaits flying, her coat flat over the boards behind her and nothing after the belt
+    const kh = 236, hy = y - 0.52 * kh, hd = dimmed(0.3, () => hanaHead({ x: sx + 26, y: hy, k: kh, yaw: 68, pitch: -4, roll: 12 + 4 * Math.sin(s * 22), stage: HP, expr: "smile", look: [0.6, 0], t: s, plait: { front: [0, 0], lean: -0.7 } })), B2 = [[sx + 20, y + 10], [sx - 60, y - 44], [sx - 190, y - 40 + hop * 0.5], [sx - 300, y - 6], [sx - 304, y + 66], [sx - 170, y + 84], [sx - 10, y + 80]], pl = (a, b, dy) => { let r = ""; for (let i = 0; i < 7; i++) { const q = i / 6, X = sx - 34 - (a + b * q), Y2 = hy + dy + 12 * q + 15 * Math.sin(s * 21 + q * 5) * q; r = `<ellipse cx="${f1(X)}" cy="${f1(Y2)}" rx="25" ry="${f1(21 - 6 * q)}" transform="rotate(${i % 2 ? 22 : -22} ${f1(X)} ${f1(Y2)})" fill="${M.hair ?? "#231a38"}" stroke="${E.ink}" stroke-width="5"/>` + r; } return r; };
+    const body = `<path d="${TT.smoothPath(B2, true, 0.7)}" fill="${M.coatD}" stroke="${E.ink}" stroke-width="7"/><path d="M${f1(sx - 292)} ${f1(y - 10)}L${f1(sx - 296)} ${f1(y + 66)}" stroke="${M.belt}" stroke-width="20"/>`;
+    return `<path d="M${f1(sx - 330)} ${f1(w.floorY - 6)}H${f1(sx + 70)}" stroke="${E.ink}" stroke-width="16" opacity=".3" stroke-linecap="round"/>` + hd.back + dimmed(0.3, () => body + pl(40, 210, 20)) + n.back + cloth(P, { k: 330, w: 0.14, end: true }) + n.front + hd.front; };
   const S = OUT.school("RUN", s, { pan: 330 + SPD * s, inside }), ph = s * STEP, f = (q) => { const n = neckAt("mika", "runSide", { x: v.x, y: v.y, k: v.k, phase: q * STEP }); return { x: n.x, y: n.y - 0.62 * v.k }; };
   const B = girlBody("mika", "runSide", { x: v.x, y: v.y, k: v.k, phase: ph, t: s, rim }), m = mikaHead({ ...B.at.headAt, yaw: 70, expr: "uneasy", t: s, rim, past: f, ...o.mika });
   return g(TP.cam(o.z ?? 1, [540, 1100], o.d ?? [0, 0]), S.back + S.mid + m.back + B.back + B.front + m.front + breath(m, v.k, s * 2.2, 2, -1, 1) + B.hands + S.front + S.light);
@@ -140,7 +145,7 @@ export function run(s, o = {}) {
 // ================================================================ THE SHOTS: s = seconds since the cut
 const PL = (n) => TP.PLANTS[n] ?? [], KN = (n) => TP.KNOCKS[n] ?? [], knocks = (s, L) => { let v = 0; for (const q of L) { const d = s - q; if (d > -0.09 && d < 0.05) v = Math.max(v, d <= 0 ? Math.sin(Math.PI * clamp((d + 0.09) / 0.09)) : 0); } return v; };
 export const SHOTS = {
-  1: (s) => { const j = kick(s, 0.8, 11, 4.5, 8), up = e3(0.8, 0.95, s); return low(s, { z: 1 + 0.05 * e3(-0.6, 3.2, s), jerk: j, sh: 0.55 * up, shake: up, puffM: 1 - up, mika: { expr: { name: "terror", mo: 0.022 + 0.05 * up - 0.02 * e3(1.4, 2, s), mr: 0.6 }, look: [0.3, 1] }, hana: { look: [lerp(-0.45, 0.15, e3(1.95, 2.1, s)), 1], expr: { name: "scared", mo: 0.03 + 0.03 * e3(2.0, 2.15, s) } } }); },
+  1: (s) => { const j = kick(s, 0.8, -34, 4.2, 7), yank = s < 0.8 ? 0 : 30 * out3(0.8, 0.87, s) - 20 * e3(0.9, 1.15, s), up = e3(0.8, 0.88, s), g2 = kick(s, 1.78, 9, 5, 9); return low(s, { z: 1 + 0.05 * e3(-0.6, 3.2, s) + 0.035 * out3(0.8, 0.92, s) + 0.018 * out3(1.78, 1.9, s), shk: kick(s, 0.8, 13, 8, 9), yank, jerk: j + g2, sh: 0.8 * up, shake: up, puffM: 1 - up, mika: { expr: { name: "terror", mo: 0.022 + 0.115 * up - 0.05 * e3(1.3, 2, s), mr: 0.6 + 0.2 * up, open: 1.42 + 0.13 * up }, look: [0.3, 1] }, hana: { look: [lerp(-0.45, 0.15, e3(1.95, 2.1, s)), 1], expr: { name: "scared", mo: 0.03 + 0.03 * e3(2.0, 2.15, s) } } }); },
   2: (s) => { const e = out3(0.06, 0.2, s), h = e3(0.18, 0.42, s); return faceM(s + 2.7, { z: 1, tremble: 1.5 * e3(0.5, 0.8, s), breath: 1 - e3(0.4, 0.6, s), puff: 1 - e3(0.35, 0.6, s), sh: 0.35 * h, flake: (s - 0.55) / 1.2, flakeIn: (s - 0.35) / 0.22, mika: { pitch: 10 * h, yaw: lerp(14, 9, h), look: [lerp(0.35, 0.05, e), lerp(0.1, 1, e)], expr: { name: "terror", mo: 0.02 + 0.008 * Math.sin(s * 58) * e3(0.5, 0.8, s) } }, hana: { look: [-0.35, lerp(0.5, 0.95, out3(0.12, 0.28, s))], pitch: 6 * h } }); },
   3: (s, x) => { const yaw = lerp(lerp(-50, -24, out3(0.1, 0.24, s)), 0, out3(0.5, 0.66, s)), w = (x.word("L03", 3) ?? 5.93) - x.t0, ro = (q) => 15 * out3(w, w + 0.12, q) + 35 * e3(w + 0.2, w + 0.62, q) - 2.5 * kick(q, w + 0.62, 1, 3, 9); return faceT(s, { yaw, roll: ro, look: [lerp(-0.8, 0, out3(0.36, 0.44, s)), 0.2], tap: PL(3), fl1: s > 0.95, fl2: s > 1.42, z: 1 + 0.07 * e3(-0.5, 3, s) }); },
   4: (s, x) => { const L = x.LINE.L04, tk = L.abs[0][1] - x.t0, he = L.abs[1][1] - x.t0, sl = e3(0.15, 0.65, s), p = e3(tk - 0.27, tk + 0.25, s), bt = e3(he - 0.05, he + 0.1, s), hn = e3(he + 0.12, he + 0.26, s); return faceM(s + 4.57, { point: 0.94 * p, tremble: 0, breath: 0.3, sh: 0.35 * (1 - p), mika: { yaw: lerp(9, 14, p), pitch: lerp(10, 2, e3(0.45, 0.95, s)), look: [lerp(0.05, 1, sl), lerp(1, 0.1, sl)], expr: bt > 0 ? { from: "idea", to: "blurt", u: bt } : { from: "terror", to: "idea", u: e3(0.1, 0.45, s) }, talk: x.talk("L04", x.t0 + s) }, hana: { look: [lerp(-0.35, -0.75, hn), lerp(0.95, 0.35, hn)], pitch: 6 * (1 - hn), expr: { from: "scared", to: "puzzled", u: e3(he + 0.2, he + 0.45, s) } } }); },
@@ -161,7 +166,7 @@ export const SHOTS = {
   },
   11: (s) => cut(s, { d: [0, -90 * e3(0.35, 2.2, s)], sway: (q) => -3 + 4 * Math.sin(q * 3.3 - 0.5), mikaBody: { kick: e3(0.55, 0.85, s) - e3(1.7, 2.0, s) }, my: -5 * Math.abs(Math.sin(s * 9)) * e3(0.2, 0.6, s), mika: { expr: "laugh" } }),
   12: (s) => {
-    const K = KN(12), hk = knocks(s, K.slice(0, 4)), mk = knocks(s, K.slice(4)), cr = clamp((s - 1.0) / 1.1), own = e3(1.0, 1.15, s) - e3(1.8, 2.0, s), nod = 5 * hk;
+    const K = KN(12), hk = knocks(s, K.slice(0, 4)), mk = knocks(s, K.slice(4)), cr = clamp((s - 0.6) / 1.35), own = e3(1.0, 1.15, s) - e3(1.8, 2.0, s), nod = 5 * hk;
     return cut(s + 2.23, { z: 1.35, pc: [560, 890], d: [0, -20], mx: -52, sway: (q) => -3 + 3 * Math.sin(q * 3.3 - 0.5), hx: 602,
       hanaNear: { el: [0.12, -0.03 - 0.2 * hk], wr: [0.36, -0.42 - 0.17 * hk], hand: "fist", ang: -58 - 8 * hk }, mikaBody: { toes: 1, near: { grip: [486, 874 - 44 * mk], pose: "knock", side: 1, bend: 1, ang: -14 - 22 * mk } },
       mika: { yaw: 66, expr: { from: "laugh", to: "hopeful", u: e3(0.3, 0.55, s) - 0.9 * e3(1.75, 2.0, s) }, look: [lerp(0.75, 0.6, own), lerp(0.75, 0.15, e3(0.8, 1.0, s) - own)] }, mikaRoll: 3 * mk, hana: { yaw: -62, look: [-0.6, lerp(0.8, 0.15, e3(0.85, 1.0, s) - own)], expr: "kindSmile" }, creep: "", over: creep(cr, s) });
@@ -180,6 +185,6 @@ function creep(u, s) {
   const lo = v > 0 ? [lerp(632, 574, v), y + 8] : null, F = v > 0 ? [S1, K1, tip, lo, K2, S2] : [S1, tip, S2], cA = v > 0 ? K1 : S1, cB = v > 0 ? lo : S2, m = v > 0 ? 0.36 : 0.2, cr = [l(tip, cA, m), tip, l(tip, cB, v > 0 ? 0.5 : 0.16)];
   let d = `<path d="${P(F)}" fill="${M.sheet}"/>` + (v > 0 ? `<path d="${P([S1, K1, K2, S2])}" fill="${mix(M.sheet, M.sheetD, 0.55)}"/><path d="${P([K1, K2], "")}" stroke="${M.sheetL}" stroke-width="4" fill="none"/>` : "");
   d += `<path d="${P([l(S1, v > 0 ? K1 : tip, 0.05), l(S2, v > 0 ? K2 : tip, 0.5)], "")}M${l(S1, S2, 0.45).map(f1).join(" ")}L${(v > 0 ? l(K1, K2, 0.5) : l(tip, S1, 0.2)).map(f1).join(" ")}" stroke="${M.sheetL}" stroke-width="2.6" fill="none" opacity=".8"/><path d="${P(F, "")}" fill="none" stroke="${E.ink}" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${P(cr)}" fill="${mix(M.sheet, M.sheetL, 0.62)}" stroke="${E.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
-  return d + (e > 0.2 ? TH.eyelet(...l(tip, l(cA, cB, 0.5), 0.3), 7.5, 0.7) : "");
+  return g("translate(534 866) scale(1.05 1.46) translate(-534 -866)", d + (e > 0.2 ? TH.eyelet(...l(tip, l(cA, cB, 0.5), 0.3), 7.5, 0.7) : ""));
 }
 export function draw(shot, t, x) { const f = SHOTS[shot]; if (!f) return `<rect width="1080" height="1920" fill="${M.sky}"/>`; return f(t - x.t0, x); }

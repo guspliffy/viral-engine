@@ -276,8 +276,10 @@ export function frame0(t = 0, o = {}) {
   const fw = { x: lerp(V.openHand.x + 26, V.openHand.x, reach), y: lerp(V.openHand.y + 34, V.openHand.y, reach) + 3 * Math.sin(t * 1.7) * reach };
   const st = { x, y, k, t, seed: 4, tap: [.2], tapArm: "far", lean: (s) => 1.2 * sm((s - .55) / .3) - 1.6 * sm((s - 1.7) / .35), near: { sh: hh(V.shoulders[0]), el: hh(V.elbowNear), wr: hh(wr0), hand: false, big: 1 }, far: { sh: hh(V.shoulders[1]), el: hh(V.elbowFar), wr: hh(fw), hand: "gripOpen", ang: 193 + 6 * (1 - reach) + tw * .8, side: -1, size: .82, pawTo: "open", pawU: 1 - .55 * reach },
     headK: 1.1, sheet: { to: [V.sheetTo.x, V.sheetTo.y], floor: V.sheetTo.y - 26, fold: V.belt.x - 26, wide: 78, wide2: 62, skew: 1.1, snow: 1 }, spine: [[.08, -1.62], [.42, -2.02], [.92, -1.98], [1.24, -1.5], [(V.belt.x - x) / k, (V.belt.y - y) / k]], w: [.42, .46, .42, .27, .25] };
-  const roll = H0.roll + 5 * sm((t - .7) / .5) - 7 * sm((t - 1.78) / .3) + tw, look = [lerp(-.75, .35, sm((t - 1.72) / .12)), -.8];
-  const b = halfBody("teke", "prop34", st), hd = tekeHead({ x: H0.x + 3 * slam, y: H0.y - 8 * sm((t - .7) / .4), k: k * 1.1, yaw: H0.yaw, pitch: H0.pitch, roll, look, t, neckBase: b.at.neckRoot, hairLen: .74, floor: y, past: (s) => ({ x: H0.x, y: H0.y, roll: H0.roll + 5 * sm((s - .7) / .5) - 7 * sm((s - 1.78) / .3) + click(s, 4, 2.2) }) });
+  // the grab: her whole head snaps up and round to Mika in 4 frames and is dead still again; then, on the second hand, the same snap to Hana. t = 0 is untouched
+  const s1 = (s) => sm((s - .78) / .13), s2 = (s) => sm((s - 1.76) / .13), R0 = (s) => H0.roll + 5 * sm(s / .7) + 25 * s1(s) - 30 * s2(s), hx = -48 * s1(t) + 66 * s2(t), hy = -58 * s1(t) + 22 * s2(t);
+  const roll = R0(t) + tw * (1 - s1(t)), look = [lerp(-.75, .35, sm((t - 1.72) / .12)), -.8];
+  const b = halfBody("teke", "prop34", st), hd = tekeHead({ x: H0.x + hx + 6 * slam, y: H0.y + hy, k: k * (1.1 + .19 * s1(t)), yaw: H0.yaw - 10 * s1(t) + 20 * s2(t), pitch: H0.pitch, roll, look, t, neckBase: b.at.neckRoot, hairLen: .74, floor: y, past: (s) => ({ x: H0.x - 44 * s1(s) + 62 * s2(s), y: H0.y, roll: R0(s) }) });
   const nk = neckOf(b.at.neckRoot, hd.at.neckTop, k, { t, bow: .1 }), row = shoes({ from: V.shoes.from, to: V.shoes.to, k: V.shoes.k, k2: V.shoes.k2, n: 6, dark: .72, side: -1 });
   return { back: "", under: g.under, over: b.back + row + hd.back + b.front + nk + hd.front + b.hands + g.over, at: { ...b.at, head: hd.at, grip: g.at } };
 }
