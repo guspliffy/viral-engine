@@ -11,11 +11,7 @@ import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
 let ok = 0;
-const t = (name, f) => { try { f(); ok++; } catch (e) { t("--look: one cell per shot + limb, at the finding's middle, all kinds in the label, in film order", () => {
-  const C = lookCells([{ id: "S2", kind: "ARM_POP", owner: "girl.R#0", t0: 4, t1: 5 }, { id: "S2", kind: "HAND_POP", owner: "girl.R#1", t0: 4.6, t1: 5 }, { id: "S1", kind: "LEG_POP", owner: "m.L", t0: 1, t1: 1 }, { id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0 }]);
-  assert.deepEqual(C, [{ t: 1, label: "S1 m.L", kinds: ["LEG_POP"] }, { t: 4.5, label: "S2 girl.R", kinds: ["ARM_POP", "HAND_POP"] }]);
-});
-console.log(`limbgate-selftest: FAIL ${name}\n${e.message}`); process.exit(1); } };
+const t = (name, f) => { try { f(); ok++; } catch (e) { console.log(`limbgate-selftest: FAIL ${name}\n${e.message}`); process.exit(1); } };
 const kinds = (fs) => fs.map((f) => f.kind).sort();
 // a side-on leg (figure faces screen right, fwd = [1, 0]), head height 30 px: hip 100 px above the ankle
 const leg = (o = {}) => ({ owner: "a.L", hip: [0, 0], knee: [6, 50], ankle: [0, 100], heel: [-6, 108], toe: [24, 108], headH: 30, fwd: [1, 0], planted: true, ...o });
@@ -85,5 +81,9 @@ t("a bare shot id S5 matches the gates' S05 (and S05 still matches)", () => {
   const { rules } = parseWarns("intended S5 ARM_POP devil* burst by design here\nintended S12 LEG_POP * a framing cut here");
   const T = triage([{ id: "S05", kind: "ARM_POP", owner: "devil.R#0" }, { id: "S12", kind: "LEG_POP", owner: "girl.L#0" }, { id: "S15", kind: "ARM_POP", owner: "devil.R#0" }], rules);
   assert.equal(T.intended.length, 2); assert.equal(T.untriaged.length, 1); assert.equal(T.untriaged[0].id, "S15");
+});
+t("--look: one cell per shot + limb, at the finding's middle, all kinds in the label, in film order", () => {
+  const C = lookCells([{ id: "S2", kind: "ARM_POP", owner: "girl.R#0", t0: 4, t1: 5 }, { id: "S2", kind: "HAND_POP", owner: "girl.R#1", t0: 4.6, t1: 5 }, { id: "S1", kind: "LEG_POP", owner: "m.L", t0: 1, t1: 1 }, { id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0 }]);
+  assert.deepEqual(C, [{ t: 1, label: "S1 m.L", kinds: ["LEG_POP"] }, { t: 4.5, label: "S2 girl.R", kinds: ["ARM_POP", "HAND_POP"] }]);
 });
 console.log(`limbgate-selftest: ${ok} ok`);

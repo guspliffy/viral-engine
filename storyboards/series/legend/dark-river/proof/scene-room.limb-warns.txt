@@ -1,0 +1,8 @@
+# looked at in strips, SC 22 Dec 2026
+intended * ARM_SHORT sister.L a nine-year-old, arms 1.34 of her own head as in key-I6
+intended * ARM_SHORT sister.R a nine-year-old, arms 1.34 of her own head as in key-I6
+intended * HAND_SIZE sister.L small mitten fist of key-I6
+intended * HAND_SIZE sister.R small mitten fist of key-I6
+intended S20 HAND_POP gudrun.L one quick gesture from the wood to the torn sleeve and back, arc without a flip (strip 66.0)
+intended S23B ARM_POP sister.L first strides of the run, she is biggest there
+intended S23B LEG_POP sister.R first strides of the run, she is biggest there

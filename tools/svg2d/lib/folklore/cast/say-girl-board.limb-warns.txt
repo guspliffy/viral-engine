@@ -1,0 +1,8 @@
+# Triage of the girl's gate board (A3, 22 Dec 2026). Looked at in say-girl-bodies.jpg and say-girl-motion.jpg.
+intended * ARM_RATIO *  a bent arm pointing at the camera, elbow typed by hand from the key, so one half is foreshortened
+intended push ARM_SHORT *  both arms push away from us in three quarter view as in key I7
+intended ash ARM_SHORT *  the board's target is near her, the arm is fitted to it
+intended reach HAND_POP *  a quick grab at the phone, the whole move takes under one second
+intended shout HAND_POP *  a quick gesture from lap to pointing, no shape change
+intended climbB ARM_POP *  the arm swings up to the mirror fast, one smooth arc
+intended run LEG_POP *  running steps, two and a half a second

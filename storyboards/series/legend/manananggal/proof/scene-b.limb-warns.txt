@@ -1,0 +1,26 @@
+# shots 18-34, SB, 22 Dec 2026: every line looked at in the 12 fps strips
+intended S20 ARM_POP *  the salt burns her: both arms fly up in 6 frames, then the whole half tears itself loose upwards
+intended S20 HAND_POP *  the same start and the same flight
+intended S24 ARM_POP *  he lifts the anklet out of the ash from frame 0, the elbow leads
+intended S31 ARM_POP *  run and fall are key drawings held at 8 and 6 a second
+intended S31 HAND_POP *  the same key drawings
+intended S31 LEG_POP *  the same key drawings
+intended S31 HAND_IN_FACE *  blind: she covers her eyes against the sun
+intended S33 ARM_POP *  her hand flies up to her laughing mouth
+intended S33 HAND_POP *  the same move
+intended S33 HAND_EDGE *  the hand comes up from the ground at the picture's edge, 2 frames
+intended S33 WRIST_BEND *  key-I8: the hand lies flat on the ground under a straight arm
+intended S34 WRIST_BEND *  key-I8: the hand lies flat on the ground under a straight arm
+intended S33 LEG_POP *  the foot is in the middle of its step at the cut
+intended S19 HAND_IN_FACE *  one finger wipes his tear
+intended S23 WRIST_BEND *  her hand hangs from a lifted wrist before it opens, 2 frames
+intended S18 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S19 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S20 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S28 LEG_SHORT *  the legs start at the petal ring; the second pair is their shadow
+intended S29 LEG_SHORT *  the legs start at the petal ring (key-I7)
+intended S30 LEG_SHORT *  the legs start at the petal ring (key-I7)
+# headcheck S20 NECK_POP: intended, she tears herself loose and flies out of the picture
+# headcheck S25 NECK_POP: intended, she throws herself towards us
+# headcheck S30 NECK_POP: intended, the push downwards, 6 px a frame over the limit
+# headcheck S31 NECK_POP: intended, run and fall are key drawings held at 8 and 6 a second

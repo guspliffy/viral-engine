@@ -1,0 +1,5 @@
+intended I1 ARM_SHORT tala.L her arm comes at us, foreshortened and bent (pose loom, as in key-I1)
+intended I1 ARM_SHORT tala.R her arm comes at us, foreshortened and bent (pose loom, as in key-I1)
+intended I8 WRIST_BEND nanay.near her weight is on the flat hand, on all fours (key-I8)
+intended I7 LEG_SHORT mateo.L the legs start at the petal ring, the hip is hidden in it (key-I7)
+intended I7 LEG_SHORT mateo.R the legs start at the petal ring, the hip is hidden in it (key-I7)
