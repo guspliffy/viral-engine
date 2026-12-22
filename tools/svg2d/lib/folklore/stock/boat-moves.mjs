@@ -56,7 +56,7 @@
 //    o = { k 200, yaw A.dir x 35, seat, floor, jerks [0.5, 1.15] (s), gap k, tilt 12 (deg the rope falls toward the side it comes from), turn 0, expr "stern", look } -> { ..., after (fists), grips [near, far], rope { at, dir } , pull 0..1 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 import { stand, sitToStand, kneel as kitKneel } from "../../kit/moves.mjs";
-import { solve, torso, project, unproject, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
+import { solve, torso, project, unproject, footFrame, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
 import { reachTo } from "./hold.mjs";
 import { bridge } from "./actions.mjs";   // (pullArm's bridge from the rest stand)
 import { INK, shape, smoothD, line, uid } from "./draw.mjs";
@@ -455,9 +455,10 @@ export function kneelTo(A, t, o = {}) {
   p.feet = {}; p.legPoles = {};
   for (const S of ["L", "R"]) {
     const a = p0.feet[S], b = p1.feet[S], u = S === near ? st : ease((v - 0.5) / 0.35), m = len(sub(a.ball, b.ball)) > 0.04, lift = m ? (S === near ? 0.3 : 0.1) * Math.sin(Math.PI * u) : 0;
-    p.feet[S] = { ball: [lerp(a.ball[0], b.ball[0], u), lift, lerp(a.ball[2], b.ball[2], u)], pitch: lerp(a.pitch ?? 0, b.pitch ?? 0, S === near ? ease(v / 0.8) : u), planted: !(m && u > 0.001 && u < 0.999), flat: true, yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, u) };
+    p.feet[S] = { ball: [lerp(a.ball[0], b.ball[0], u), lift, lerp(a.ball[2], b.ball[2], u)], pitch: lerp(a.pitch ?? 0, b.pitch ?? 0, S === near ? ease(v / 0.8) : u), planted: S === near ? !m || u <= 0.001 : !(m && u > 0.001 && u < 0.999), flat: S !== near, yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, u) };
     const po = sub(J1["knee" + S], J1["hip" + S]), q = [sdOf(S) * 0.2, -0.4, 1]; p.legPoles[S] = S === near ? q.map((x, i) => lerp(x, i === 2 ? Math.max(po[2], 0.3) : po[i], dn)) : q;
   }
+  const lay = ease((v - 0.68) / 0.32); if (lay > 0) layFoot(P, p, near, J1["knee" + near], p1.feet[near], lay);   // the knee is down: the toes slide back until calf and instep lie along the sand
   p.contacts = v > 0.8 ? p1.contacts : {}; p.cloth = { run: 0, kneel: dn, sit: 0 }; p.sway = 0;
   exprWith(p, o.expr ?? "tender", val(o.look, t), blinkAt(t, o.blinks));
   faceChild(p, Y, o.head === false ? 0 : 1, o.turn, o.down);
@@ -468,6 +469,12 @@ export function kneelTo(A, t, o = {}) {
   goHand(A, p, side, o.hand(t), 1, { at, Y, bend: [-d * 0.5, 1], touch: { id: "give" } });
   const out = { pose: p, yaw: Y, x: 0, at, side, near, hand: o.hand(t), kneel: dn, knee: pxOf(at, Y, J["knee" + near]), hip: pxOf(at, Y, p.root) };
   return { ...out, forearm: forearm(A, out, side) };
+}
+// the rear leg of the kneel: from the tucked toes (w 0) to the calf and the instep lying back along the ground (w 1); knee = its spot on the ground
+const LIE = 145, LIE_Y = 0.2;   // foot pitch (180 = sole straight up), ankle height hh
+function layFoot(P, p, S, knee, from, w) {
+  const f = p.feet[S], b = from.ball, yk = knee[1] - LIE_Y, an = [knee[0], LIE_Y, knee[2] - Math.sqrt(Math.max(0, P.shin * P.shin - yk * yk))], o = footFrame({ ball: [0, 0, 0], pitch: LIE, planted: false, yaw: 0 }, P).ankle, to = sub(an, o);
+  p.feet[S] = { ...f, ball: [lerp(b[0], to[0], w), Math.max(0, lerp(b[1], to[1], w)), lerp(b[2], to[2], w)], pitch: lerp(f.pitch ?? 0, LIE, w), planted: false, flat: false };
 }
 // the last frame of the stock kneel's down part, its near side = the side our camera sees
 const KC = new Map();
