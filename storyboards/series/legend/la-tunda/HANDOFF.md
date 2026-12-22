@@ -1,3 +1,5 @@
+**STATUS 22 Dec 2026: delivered** (DELIVERY.md; only the Codex cover is open, waits for the PC).
+
 # HANDOFF: legend-la-tunda (La Tunda, "that's not Mom's leg"; Colombia and Ecuador, Pacific coast; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
