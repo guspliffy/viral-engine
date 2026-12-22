@@ -16,5 +16,5 @@ export const frame = (inner, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg"
 if (process.argv[1].endsWith("rose-body-proof.mjs")) {
   const [, , what, out = "."] = process.argv, st = JSON.parse(process.argv[4] ?? "{}"), hd = JSON.parse(process.argv[5] ?? "{}");
   UG.resetIds(); UG.mood(st.mood ?? MOOD[what] ?? "cold");
-  const p = person(what, st, hd); fs.writeFileSync(`${out}/${what}${st.tag ?? ""}.svg`, frame(p.svg)); console.log(what, p.bytes, "holes", p.body.holes.length);
+  const p = person(what, st, hd); fs.writeFileSync(`${out}/${what}${st.tag ?? ""}.svg`, frame(p.svg, { box: st.box, bg: st.bg }))/*BOX*/; console.log(what, p.bytes, "holes", p.body.holes.length);
 }
