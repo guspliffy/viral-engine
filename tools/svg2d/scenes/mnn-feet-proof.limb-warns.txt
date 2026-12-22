@@ -1,0 +1,3 @@
+intended * LEG_SHORT tala.*  the legs start at the petal ring (waist) and are drawn as short as the sheet and MP.VIEWS place them: ring to ground 2.3-2.5 hh, stylised, same in every key
+intended * LEG_SHORT mateo.*  key-I7: ring to ground 2.1-2.4 hh for his legs (plan numbers), stylised
+intended * NO_ARMS *  only feet and legs on this proof board

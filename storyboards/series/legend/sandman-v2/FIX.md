@@ -1,0 +1,14 @@
+# Fix list: ONE pass over the scenes (files: LIB/legend-sm-scene-a.mjs, legend-sm-scene-b.mjs; small helpers in the cast / sack files are allowed, defaults unchanged)
+Times = board time. The back of his skull (broken open) is already done.
+1. **7B (24.7-26.9) BLOCKING:** his one raised finger from behind reads as a MIDDLE FINGER. Make it a conductor's open hand: all four long fingers + thumb spread, palm toward the birds, a small beat with the wrist; never one single finger up in the film from behind. Check 9, 10, 14 for the same reading. Also his toes (limbgate FOOT_UP) and the arm pop at 25.2.
+2. **11 (38.2-39): Mina's raised hand and sleeve turn dark brown under his shadow** while the faces stay light: it looks like another person's hand. Let the shadow fall BEHIND the children (wall, headboard, pillow only), hand + sleeve keep their colour. Shadow = his head with the torn coat edge, clearly him.
+3. **9 (30-32.7):** his right arm is a rubber snake without an elbow. A long upper arm, ONE sharp elbow (high, spider-like), a straight forearm, hand on the clock hand.
+4. **4 (14.4-17.9):** 3.4 s almost still. Slow push toward the hand on Emil's eyes, Emil wriggles once under it and his mouth corner twitches; from ~16.2 his grey finger tips crawl down over the top edge of the headboard one after another (not over the captions' words: from the left and right).
+5. **10 (32.8-36.9):** 4 s on one framing: a slow push, the falling grain bigger and brighter with a tiny bounce, her smile stops visibly (18 f), brows. His thumb/finger comes in with a real wrist and forearm, thicker than now.
+6. **5 (18-20.3):** his fingers lie on the lids like a net: good. Give each a single tiny tap in turn (3 f each), so he is waiting, not a still.
+7. **22 (71.3-73.4):** his face must be IN the frame when he yanks the sack: whole head by the end, jaw snapping open beside her hand; on the right he is half cut off now.
+8. **27 (84.5-87.8):** the mother's shadow is muddy brown: cool violet-grey, a readable woman's head with a bun and a shoulder on pillow + headboard, faces keep their own colour.
+9. **31B end (99-101):** the two small owls open their beaks too (staggered 3-4 f) before the big one lunges.
+10. **17B, 18:** the gold folk ornament on the glass balls is nearly invisible: twice as strong on the front row.
+11. **24 (75.6-77.7):** he walks away: turn his head back over the shoulder toward us in the last 0.6 s (yaw, not spin), he has heard something.
+12. **Limb gate:** `node tools/svg2d/limbgate.mjs CLIP/board.mjs` must PASS at the end: fix real faults, write the meant ones into CLIP/board.limb-warns.txt ("intended <shot> <KIND> <owner> <why>"), delete lines that match nothing. His spider arms with unequal halves, finger tips on lids and folded hands under each other are meant.

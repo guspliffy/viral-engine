@@ -25,11 +25,11 @@ the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the boar
 wave. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths: `lib/mouthtime.mjs`.
 `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
-**3 + 4. ONE check pass and ONE fix pass, in one run.** The gates (`limbgate`, `headcheck`, `framecheck`, `armcheck`)
-run over the whole board. The director looks at the film at 4 fps (`film.mjs`), and ENLARGED (`--w 290`) at every shot
-with a limb finding or two people close together: trace each arm shoulder to fingertip, each foot to the ground.
-Only the director writes an `intended` line in `.limb-warns.txt`, after that look (Teke Teke: coders signed off
-floating boots and loose arms, Jonny saw them). Items with their how go into `fix/FRAME-CHECK.md`; one fresh
+**3 + 4. ONE check pass and ONE fix pass, in one run.** `svg2d/quickdraft.mjs` (motion) and the gates (`limbgate`,
+`headcheck`, `framecheck`, `armcheck`) run over the whole board. The director looks at the film at 4 fps
+(`film.mjs`), and ENLARGED (`--w 290`) at every shot with a limb finding or two people close together: trace each arm shoulder to fingertip, each foot to the ground.
+Only the director writes an `intended` line in `.limb-warns.txt`, after that look (Teke Teke: coders passed
+floating boots). Items with their how go into `fix/FRAME-CHECK.md`; one fresh
 `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. One look at
 the changed parts; a left-over is hidden or named on the draft card. **Same turn:** the cover Codex job.
 Slice builders only: `triage.mjs` writes one items file per slice, one fresh builder per file; a fault in 2+

@@ -9892,6 +9892,134 @@
     "rustle"
    ]
   },
+  "ai/tm-chew": {
+   "family": "unsorted",
+   "says": "one wet close-up chew of sticky rice with the mouth open (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-chew/tm-chew-01.wav",
+    "ai/tm-chew/tm-chew-02.wav",
+    "ai/tm-chew/tm-chew-03.wav",
+    "ai/tm-chew/tm-chew-04.wav",
+    "ai/tm-chew/tm-chew-05.wav",
+    "ai/tm-chew/tm-chew-06.wav",
+    "ai/tm-chew/tm-chew-07.wav",
+    "ai/tm-chew/tm-chew-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "chew",
+    "wet",
+    "mouth",
+    "eat"
+   ]
+  },
+  "ai/tm-lick": {
+   "family": "unsorted",
+   "says": "a big wet tongue licking lips once, slow (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-lick/tm-lick-01.wav",
+    "ai/tm-lick/tm-lick-02.wav",
+    "ai/tm-lick/tm-lick-03.wav",
+    "ai/tm-lick/tm-lick-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lick",
+    "tongue",
+    "wet",
+    "mouth"
+   ]
+  },
+  "ai/tm-smack": {
+   "family": "unsorted",
+   "says": "one wet smack of the lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-smack/tm-smack-01.wav",
+    "ai/tm-smack/tm-smack-02.wav",
+    "ai/tm-smack/tm-smack-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "lips",
+    "wet",
+    "mouth"
+   ]
+  },
+  "ai/tm-burp": {
+   "family": "unsorted",
+   "says": "one short deep human burp (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-burp/tm-burp-01.wav",
+    "ai/tm-burp/tm-burp-02.wav",
+    "ai/tm-burp/tm-burp-03.wav",
+    "ai/tm-burp/tm-burp-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "burp",
+    "belch",
+    "body",
+    "funny"
+   ]
+  },
+  "ai/tm-hairwood": {
+   "family": "unsorted",
+   "says": "long dry hair or rope dragged slowly over a wooden post (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-hairwood/tm-hairwood-01.wav",
+    "ai/tm-hairwood/tm-hairwood-02.wav",
+    "ai/tm-hairwood/tm-hairwood-03.wav",
+    "ai/tm-hairwood/tm-hairwood-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "wood",
+    "drag",
+    "rope"
+   ]
+  },
+  "ai/tm-shamisen": {
+   "family": "unsorted",
+   "says": "one single dry plucked shamisen note (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-shamisen/tm-shamisen-01.wav",
+    "ai/tm-shamisen/tm-shamisen-02.wav",
+    "ai/tm-shamisen/tm-shamisen-03.wav",
+    "ai/tm-shamisen/tm-shamisen-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shamisen",
+    "pluck",
+    "string"
+   ]
+  },
+  "ai/tm-crunch": {
+   "family": "unsorted",
+   "says": "big teeth cracking a thin wooden box (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/tm-crunch/tm-crunch-01.wav",
+    "ai/tm-crunch/tm-crunch-02.wav",
+    "ai/tm-crunch/tm-crunch-03.wav",
+    "ai/tm-crunch/tm-crunch-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crunch",
+    "wood",
+    "bite",
+    "crack"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
@@ -10023,6 +10151,373 @@
    ],
    "gain": 0.45,
    "anchor": "hit"
+  },
+  "ai/s2-sand-burst": {
+   "family": "unsorted",
+   "says": "a handful of dry sand thrown on cloth (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-sand-burst/s2-sand-burst-01.wav",
+    "ai/s2-sand-burst/s2-sand-burst-02.wav",
+    "ai/s2-sand-burst/s2-sand-burst-03.wav",
+    "ai/s2-sand-burst/s2-sand-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "burst"
+   ]
+  },
+  "ai/s2-strike": {
+   "family": "unsorted",
+   "says": "a big old grandfather clock striking once, low (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-strike/s2-strike-01.wav",
+    "ai/s2-strike/s2-strike-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "strike"
+   ]
+  },
+  "ai/s2-wheel": {
+   "family": "unsorted",
+   "says": "clock gears being wound quickly by hand (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-wheel/s2-wheel-01.wav",
+    "ai/s2-wheel/s2-wheel-02.wav",
+    "ai/s2-wheel/s2-wheel-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "gears",
+    "ratchet"
+   ]
+  },
+  "ai/s2-spring": {
+   "family": "unsorted",
+   "says": "an old clock spring creaking under tension (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-spring/s2-spring-01.wav",
+    "ai/s2-spring/s2-spring-02.wav",
+    "ai/s2-spring/s2-spring-03.wav",
+    "ai/s2-spring/s2-spring-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "spring"
+   ]
+  },
+  "ai/s2-lid": {
+   "family": "unsorted",
+   "says": "a small tin lantern lid snapping shut (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-lid/s2-lid-01.wav",
+    "ai/s2-lid/s2-lid-02.wav",
+    "ai/s2-lid/s2-lid-03.wav",
+    "ai/s2-lid/s2-lid-04.wav",
+    "ai/s2-lid/s2-lid-05.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lantern",
+    "lid"
+   ]
+  },
+  "ai/s2-beak": {
+   "family": "unsorted",
+   "says": "an owl clicking its beak (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-beak/s2-beak-01.wav",
+    "ai/s2-beak/s2-beak-02.wav",
+    "ai/s2-beak/s2-beak-03.wav",
+    "ai/s2-beak/s2-beak-04.wav",
+    "ai/s2-beak/s2-beak-05.wav",
+    "ai/s2-beak/s2-beak-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "beak",
+    "click",
+    "owl"
+   ]
+  },
+  "ai/s2-marble": {
+   "family": "unsorted",
+   "says": "two glass marbles clinking together (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-marble/s2-marble-01.wav",
+    "ai/s2-marble/s2-marble-02.wav",
+    "ai/s2-marble/s2-marble-03.wav",
+    "ai/s2-marble/s2-marble-04.wav",
+    "ai/s2-marble/s2-marble-05.wav",
+    "ai/s2-marble/s2-marble-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "glass",
+    "clink"
+   ]
+  },
+  "ai/s2-marbles": {
+   "family": "unsorted",
+   "says": "many glass marbles rolling in a cloth bag (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-marbles/s2-marbles-01.wav",
+    "ai/s2-marbles/s2-marbles-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "glass",
+    "roll"
+   ]
+  },
+  "ai/s2-ring": {
+   "family": "unsorted",
+   "says": "a thin wine glass ringing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-ring/s2-ring-01.wav",
+    "ai/s2-ring/s2-ring-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "ring"
+   ]
+  },
+  "ai/s2-string": {
+   "family": "unsorted",
+   "says": "a cord pulled tight through coarse cloth (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-string/s2-string-01.wav",
+    "ai/s2-string/s2-string-02.wav",
+    "ai/s2-string/s2-string-03.wav",
+    "ai/s2-string/s2-string-04.wav",
+    "ai/s2-string/s2-string-05.wav",
+    "ai/s2-string/s2-string-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "string",
+    "cord"
+   ]
+  },
+  "ai/s2-sack": {
+   "family": "unsorted",
+   "says": "a coarse linen sack being handled (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-sack/s2-sack-01.wav",
+    "ai/s2-sack/s2-sack-02.wav",
+    "ai/s2-sack/s2-sack-03.wav",
+    "ai/s2-sack/s2-sack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "cloth"
+   ]
+  },
+  "ai/s2-tear": {
+   "family": "unsorted",
+   "says": "thick linen cloth ripping (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-tear/s2-tear-01.wav",
+    "ai/s2-tear/s2-tear-02.wav",
+    "ai/s2-tear/s2-tear-03.wav",
+    "ai/s2-tear/s2-tear-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "tear"
+   ]
+  },
+  "ai/s2-sheet": {
+   "family": "unsorted",
+   "says": "a hand sliding over a bed sheet (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-sheet/s2-sheet-01.wav",
+    "ai/s2-sheet/s2-sheet-02.wav",
+    "ai/s2-sheet/s2-sheet-03.wav",
+    "ai/s2-sheet/s2-sheet-04.wav",
+    "ai/s2-sheet/s2-sheet-05.wav",
+    "ai/s2-sheet/s2-sheet-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bed",
+    "sheet",
+    "cloth"
+   ]
+  },
+  "ai/s2-scared": {
+   "family": "unsorted",
+   "says": "a girl holding back a frightened breath (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-scared/s2-scared-01.wav",
+    "ai/s2-scared/s2-scared-02.wav",
+    "ai/s2-scared/s2-scared-03.wav",
+    "ai/s2-scared/s2-scared-04.wav",
+    "ai/s2-scared/s2-scared-05.wav",
+    "ai/s2-scared/s2-scared-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "fear"
+   ]
+  },
+  "ai/s2-happy": {
+   "family": "unsorted",
+   "says": "a little boy gasping with joy (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-happy/s2-happy-01.wav",
+    "ai/s2-happy/s2-happy-02.wav",
+    "ai/s2-happy/s2-happy-03.wav",
+    "ai/s2-happy/s2-happy-04.wav",
+    "ai/s2-happy/s2-happy-05.wav",
+    "ai/s2-happy/s2-happy-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gasp",
+    "joy",
+    "child"
+   ]
+  },
+  "ai/s2-neck": {
+   "family": "unsorted",
+   "says": "dry joints cracking slowly (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-neck/s2-neck-01.wav",
+    "ai/s2-neck/s2-neck-02.wav",
+    "ai/s2-neck/s2-neck-03.wav",
+    "ai/s2-neck/s2-neck-04.wav",
+    "ai/s2-neck/s2-neck-05.wav",
+    "ai/s2-neck/s2-neck-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bones",
+    "crack",
+    "neck"
+   ]
+  },
+  "ai/s2-floor": {
+   "family": "unsorted",
+   "says": "an old floorboard creaking under a careful step (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-floor/s2-floor-01.wav",
+    "ai/s2-floor/s2-floor-02.wav",
+    "ai/s2-floor/s2-floor-03.wav",
+    "ai/s2-floor/s2-floor-04.wav",
+    "ai/s2-floor/s2-floor-05.wav",
+    "ai/s2-floor/s2-floor-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak",
+    "step"
+   ]
+  },
+  "ai/s2-skirt": {
+   "family": "unsorted",
+   "says": "a long cotton skirt rustling as a woman sits down (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-skirt/s2-skirt-01.wav",
+    "ai/s2-skirt/s2-skirt-02.wav",
+    "ai/s2-skirt/s2-skirt-03.wav",
+    "ai/s2-skirt/s2-skirt-04.wav",
+    "ai/s2-skirt/s2-skirt-05.wav",
+    "ai/s2-skirt/s2-skirt-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "skirt",
+    "cloth",
+    "mother"
+   ]
+  },
+  "ai/s2-roll": {
+   "family": "unsorted",
+   "says": "one glass marble rolling on wood (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-roll/s2-roll-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "roll"
+   ]
+  },
+  "ai/s2-sand": {
+   "family": "unsorted",
+   "says": "fine dry sand pouring in a steady thin stream (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-sand/s2-sand-01.wav",
+    "ai/s2-sand/s2-sand-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "hiss",
+    "bed"
+   ]
+  },
+  "ai/s2-larks": {
+   "family": "unsorted",
+   "says": "skylarks singing (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-larks/s2-larks-01.wav",
+    "ai/s2-larks/s2-larks-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "lark"
+   ]
+  },
+  "ai/s2-sleep": {
+   "family": "unsorted",
+   "says": "a child breathing slowly in sleep (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/s2-sleep/s2-sleep-01.wav",
+    "ai/s2-sleep/s2-sleep-02.wav",
+    "ai/s2-sleep/s2-sleep-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "sleep"
+   ]
   }
  }
 }
