@@ -79,6 +79,9 @@ function draw25(t, x) {
   return K.frame(v, t, { set, inside: ins, porch: [dB.svg], la: 1 });
 }
 
+// K.sil of a holdTight pair keeps two flat 4-point quads (876 x 405 px at k 150) that show as a dark box: cut every 5-segment path wider than 3 head heights
+const stripQuads = (svg) => svg.replace(/<path d="(M[^"]*)" fill="[^"]*"\/>/g, (m, d) => { const n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number), xs = n.filter((_, j) => j % 2 === 0); return /^M[^CQ]*L[^CQ]*L[^CQ]*L[^CQ]*Z$/.test(d) && Math.max(...xs) - Math.min(...xs) > 450 ? "" : m; });
+
 // ================================================================ SHOT 26
 function draw26(t, x) {
   x.cap(420);
@@ -88,12 +91,17 @@ function draw26(t, x) {
   const cue = x.TIM.cues, bolt = 1 - clamp((t - cue.bolt[2]) / (12 / 30)), cu = clamp((t - cue.chain[1]) / 1.4);
   const set = K.set(v, t, { hall, out: {}, door: { open: 0, bolt, chain: t < cue.chain[1] ? "on" : cu } });
   // June and Sam, holding on to each other: two soft shadows on the door (behind the camera), stepping back at 68.3
-  const back = sm((t - 68.3) / 0.5), sh = (cx, cy, s, a) => `<g opacity="${(a * 0.4).toFixed(2)}" fill="#0b0a1c"><ellipse cx="${cx}" cy="${cy}" rx="${70 * s}" ry="${88 * s}"/><path d="M${cx - 190 * s},${cy + 90 * s + 900}V${cy + 150 * s}Q${cx - 150 * s},${cy + 70 * s} ${cx},${cy + 80 * s}Q${cx + 150 * s},${cy + 70 * s} ${cx + 190 * s},${cy + 150 * s}V${cy + 90 * s + 900}Z"/></g>`;
-  const shadows = `<g style="mix-blend-mode:multiply">${sh(560 - 40 * back, 1030 + 60 * back, 1 - 0.2 * back, 1 - back)}${sh(790 - 20 * back, 1130 + 60 * back, 0.7 - 0.15 * back, 1 - back)}</g>`;
+  // the shadows are the REAL June and Sam (holdTight from behind, drawSib -> K.sil), soft (a .35); they step back at 68.3: smaller, lower, fading
+  const back = sm((t - 68.3) / 0.5), ss = sib("holdTight", actorOf("june", 1), actorOf("sam", 1), 1.2, { yaw: 180, hold: 3, seed: 2 });
+  const k0 = 150, at0 = { x: 0, y: 0, k: k0, on: "floor" }, hd = BP.ptsOf(K.june("lamp"), ss.J.pose, { x: at0.x + ss.J.x * k0, y: 0, k: k0, yaw: ss.J.yaw }).head;
+  const pair = drawSib(K.june("lamp"), K.sam("lamp"), ss, at0), sc = 1 - 0.2 * back, hx0 = 600 - 40 * back, hy0 = 1060 + 60 * back;
+  const shadows = `<g style="mix-blend-mode:multiply" opacity="${(0.35 * (1 - back)).toFixed(3)}"><g transform="translate(${hx0.toFixed(1)} ${hy0.toFixed(1)}) scale(${sc.toFixed(3)}) translate(${(-hd[0]).toFixed(1)} ${(-hd[1]).toFixed(1)})">${stripQuads(K.sil(pair, "#0b0a1c"))}</g></g>`;
   // the receiver, June let it fall: drops in from y 900 in 6 f, then swings on its cord
   const w = t - (x.t0 + 6 / 30), uu = Math.max(0, w), env = Math.exp(-0.7 * uu), cs = Math.cos(2 * Math.PI * 0.55 * uu);
   const drop = 1 - eo((t - x.t0) / (6 / 30)), shiv = 1.5 * x.talk("L20", t) * Math.sin(t * 95);
-  const hs = BP.handset(420 + 90 * env * cs + shiv, 1240 - 340 * drop, 30, -20 + 24 * env * cs, { cordTo: [300, -60], inner: true });
+  // ONE cord: the receiver hangs from its mouthpiece end (rot + 180: the port is up), the cord runs straight up out of the frame, nothing below the receiver
+  const hx = 420 + 90 * env * cs + shiv, hy = 1240 - 340 * drop, cordTo = [300, -60], port0 = [hx, hy - 11.6 * 0.9 * 30], cordLen = Math.hypot(cordTo[0] - port0[0], cordTo[1] - port0[1]) / 30 * 1.04;
+  const hs = BP.handset(hx, hy, 30, 160 + 24 * env * cs, { cordTo, cordLen, inner: true });
   return K.frame(v, t, { set, afterDoor: shadows, front: hs });
 }
 
