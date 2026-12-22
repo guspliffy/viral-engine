@@ -288,10 +288,10 @@ function frostHair(G, cap, u, seed) {   // rime along the edge of the hair: shor
   for (let i = 0; i <= N; i++) { const v = i / N, q = v * 8.2 - 4.1, m = Math.sin(Math.PI * v) ** .4, h = hash(seed + i * 5.1); out.push(at(q + (i % 2 ? (h - .5) * .16 : 0), (i % 2 ? .008 + .055 * h * h * (hash(i * 1.7 + seed) > .35 ? 1 : .3) : .004) * m * u)); if (i % 3 === 0) inn.push(at(q, -(.006 + .02 * hash(i * 2.9)) * m * u)); }
   return fillP(poly([...out, ...inn.reverse()]), M.frost, .92);
 }
-function snowOn(G, cap, u, seed) {   // soft lumps of snow on the crown + loose flakes, as in I1
-  const { P, k } = G, N = 7, L = []; for (let i = 0; i < N; i++) { const v = i / (N - 1), q = lerp(-1.75, 1.35, v), j = ((Math.floor(q) % 14) + 14) % 14, w = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], m = Math.sin(Math.PI * lerp(.14, .86, v)), r = (.04 + .035 * m + .018 * hash(seed + i * 2.7)) * (.35 + .65 * u); L.push([...P([lerp(a[0], b[0], w), lerp(a[1], b[1], w) - r * .12], -.05), r * k]); }
-  const lump = (g, dx, dy) => L.map(([x, y, r], i) => curve(blob(x + dx * r, y + dy * r, r * 1.3 * g, r * .82 * g, seed + i, .06, 8))).join(""), d = lump(1, 0, 0);
-  let s = `<path d="${d}" fill="${mix(M.snowS, E.ink, .55)}" stroke="${mix(M.snowS, E.ink, .55)}" stroke-width="${R1(.018 * k)}"/>` + fillP(d, M.snow) + fillP(lump(.68, -.06, -.16), M.snowL, .85);
+function snowOn(G, cap, u, seed) {   // ONE uneven crust of snow along the crown (a row of round lumps read as a pearl band: SA, 22 Dec) + loose flakes
+  const { P, k } = G, N = 15, A = [], B = [], C = [], e = .4 + .6 * u; for (let i = 0; i <= N; i++) { const v = i / N, q = lerp(-1.9, 1.5, v), j = ((Math.floor(q) % 14) + 14) % 14, w = q - Math.floor(q), a = cap[j], b = cap[(j + 1) % 14], x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w), m = Math.sin(Math.PI * v) ** .55 * e, h = hash(seed + i * 5.7), g = hash(seed * 3 + i * 2.3), at = (r) => P([x * (1 + r), y * (1 + r)], -.05); A.push(at((.012 + .075 * h * h) * m)); B.push(at(-(.01 + .15 * g * g) * m)); C.push(at(-(.004 + .06 * g * g) * m)); }
+  const d = curve([...A, ...[...B].reverse()]), d2 = curve([...A.slice(1, -1), ...[...C.slice(1, -1)].reverse()]);
+  let s = `<path d="${d}" fill="${M.snow}" stroke="${mix(M.snowS, E.ink, .6)}" stroke-width="${R1(.012 * k)}" stroke-linejoin="round"/>` + fillP(d2, M.snowL, .9);
   for (let i = 0; i < 11; i++) { if (hash(seed * 3 + i) > .3 + u) continue; const a = -Math.PI / 2 + (hash(seed + i * 7.1) - .5) * 2.7, r = .22 + .2 * hash(seed + i * 3.3), p = P([Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05], .1), q = (.011 + .012 * hash(i * 9.1)) * k * u; if (p[1] < G.F([0, -.1])[1] - .05 * k) s += fillP(curve(blob(...p, q, q, i, .15, 6)), M.snowL); }
   return s;
 }
