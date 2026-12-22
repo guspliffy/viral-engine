@@ -35,14 +35,14 @@ export function sky(V, t, o = {}) {
   }
   // thin clouds: long tapered slivers, slowly drifting
   let c1 = "", c2 = "";
-  for (let i = 0; i < 11; i++) { const y = hz * (0.12 + 0.8 * ((i * 0.618 + 0.1) % 1)), len = 120 + 260 * hash(i * 7 + 3), x = ((1080 + 700) * hash(i * 3 + 8) + (o.dir ?? 1) * t * (5 + 5 * hash(i))) % 1780 - 350, h = 5 + 8 * hash(i * 9); const d = `M${r1(x)},${r1(y)}q${r1(len * 0.3)},${r1(-h)} ${r1(len * 0.55)},${r1(-h * 0.5)}t${r1(len * 0.45)},${r1(-h * 0.1)}q${r1(-len * 0.2)},${r1(h * 0.9)} ${r1(-len * 0.45)},${r1(h * 0.7)}t${r1(-len * 0.55)},${r1(-h * 0.1)}Z`; if (i % 3) c1 += d; else c2 += d; }
-  s += F(c1, mix(M.cloud, M.night2, 0.25), 0.95) + F(c2, mix(M.cloud, M.moth, 0.3), 0.75);
+  for (let i = 0; i < 11; i++) { const y = hz * (0.12 + 0.8 * ((i * 0.618 + 0.1) % 1)), len = 120 + 260 * hash(i * 7 + 3), x = ((1080 + 700) * hash(i * 3 + 8) + (o.dir ?? 1) * t * (5 + 5 * hash(i))) % 1780 - 350, h = 8 + 10 * hash(i * 9); const d = `M${r1(x)},${r1(y)}q${r1(len * 0.3)},${r1(-h)} ${r1(len * 0.55)},${r1(-h * 0.5)}t${r1(len * 0.45)},${r1(-h * 0.1)}q${r1(-len * 0.2)},${r1(h * 0.9)} ${r1(-len * 0.45)},${r1(h * 0.7)}t${r1(-len * 0.55)},${r1(-h * 0.1)}Z`; if (i % 3) c1 += d; else c2 += d; }
+  s += F(c1, mix(M.cloud, M.moth, 0.2), 0.9) + F(c2, mix(M.cloud, M.moth, 0.38), 0.85);
   const hill = (amp, off, sd) => { const p = []; for (let i = 0; i <= 12; i++) p.push([-90 + i * 105, hz - off - amp * (0.25 + 0.75 * hash(sd + i * 1.9)) * (1 - 0.55 * Math.exp(-(((i - 6) / 2) ** 2)))]); return sp([...p, [1200, hz + 30], [-120, hz + 30]], true, 0.8); };
   return s + F(hill(46, 14, 5), mix(M.hill, M.night2, 0.45)) + F(hill(26, 6, 11), M.hill);
 }
 // ================================================================= road + grass in perspective
 export function outside(V, t, o = {}) {
-  const hz = V.horizon, vx = V.vx ?? 540, En = V.E ?? 1000, half = V.half ?? 1.85, rise = V.rise ?? 0.3, dir = o.dir ?? 1, dist = travel(t, o.drive ?? 1), hl = clamp(o.headlights ?? 0.6) * (dir > 0 ? 1 : 0), wind = o.wind ?? 0.5, [x0, x1, y1] = o.box ?? [-40, 1120, 1960];
+  const hz = V.horizon, vx = V.vx ?? 540, En = V.E ?? 1000, half = V.half ?? 1.85, rise = V.rise ?? 0.42, dir = o.dir ?? 1, dist = travel(t, o.drive ?? 1), hl = clamp(o.headlights ?? 0.6) * (dir > 0 ? 1 : 0), wind = o.wind ?? 0.5, [x0, x1, y1] = o.box ?? [-40, 1120, 1960];
   let s = sky(V, t, o);
   const at = (X, z) => [vx + X * En / z, hz + En / z], zN = En / Math.max(30, y1 - hz), quad = (a, b, za, zb) => pathOf([at(a, za), at(b, za), at(b, zb), at(a, zb)]);
   s += F(`M-120,${r1(hz)}H1200V${r1(y1 + 40)}H-120Z`, mix(M.grassD, M.night, 0.25));
@@ -60,14 +60,14 @@ export function outside(V, t, o = {}) {
   for (let i = N; i >= 1; i--) {
     const id = k0 + i, z = id * DZ - base, e = En / z; if (z < 1.2 || z > FAR) continue;
     const near = 1 - z / FAR, grow = clamp((FAR - z) / 2.5), yb = hz + e, H = e * (1 + rise) * grow; if (yb - H > y1 + 10) continue;
-    const step = Math.max(0.15, z * 0.0165), w = Math.max(2.4, e * 0.021); let a = "", b = "", g = "";
+    const step = Math.max(0.19, z * 0.021), w = Math.max(3, e * 0.034); let a = "", b = "", g = "";
     for (const m of [-1, 1]) for (let q = 0; q < 60; q++) {
       const sd = id * 31.7 + q * 2.3 + m * 7.7, X = m * (half + 0.12 + (q + 0.7 * hash(sd)) * step), x = vx + X * e; if (x < x0 - e * 0.35 || x > x1 + e * 0.35) { if ((x - vx) * m > 0 && Math.abs(x - vx) > 700) break; continue; }
       const hh = H * (q === 0 ? 0.55 : 0.68 + 0.42 * hash(sd + 1)), sway = wind * Math.sin(t * 1.7 + X * 0.9 + id * 0.55) * 0.13 + jj(sd + 2, 0.2) - m * 0.03, l = sway * hh;
       const d = `M${r1(x - w)},${r1(yb)}q${r1(l * 0.2)},${r1(-hh * 0.6)} ${r1(w + l)},${r1(-hh)}q${r1(-l * 0.55 + w * 0.5)},${r1(hh * 0.45)} ${r1(w - l)},${r1(hh)}Z`; const c = hash(sd + 3); if (c < 0.52) a += d; else if (c < 0.84) b += d; else g += d;
     }
     const lit = hl * Math.exp(-(((z - 6) / 4) ** 2)) * 0.3, T = (c) => mix(mix(c, M.hill, 0.42 * (1 - near)), E.amberL, lit * 0.5);
-    s += F(a, T(mix(M.grassD, M.grass, 0.25 + 0.2 * near))) + F(b, T(mix(M.grass, M.grassD, 0.15))) + F(g, T(mix(M.grass, M.grassL, 0.35 + 0.65 * near)));
+    s += F(a, T(mix(M.grassD, M.grass, 0.15 + 0.2 * near))) + F(b, T(mix(M.grass, M.grassL, 0.15))) + F(g, T(mix(M.grass, M.grassL, 0.6 + 0.4 * near)));
   }
   return s;
 }
@@ -141,8 +141,8 @@ function viewAbove(V, t, o) {
   if (X(230) > 0) { const rd = sp([...e0, ...e1.slice().reverse()], true, 0.8); s += F(rd, M.road) + L(sp(e0) + sp(e1), mix(M.roadL, M.grassD, 0.4), 12, 0.7); let ds = ""; for (let i = 0; i < 12; i++) { const wy = Math.floor((cy - 1100) / 210) * 210 + i * 210; ds += pathOf([[X(-8), Y(wy)], [X(8), Y(wy)], [X(8), Y(wy + 110)], [X(-8), Y(wy + 110)]]); } s += F(ds, M.roadL); }
   // the track: pale, flattened, closing with its age; bent blades along both edges
   const N = 40, u0 = 0.16, L1 = [], R1 = [], L2 = [], R2 = []; let bl = "", bd = "", flat = "";
-  if (u > u0) for (let i = 0; i <= N; i++) { const v = lerp(u0, u, i / N), p = PATHA(v), q0 = PATHA(Math.max(0, v - 0.01)), q1 = PATHA(Math.min(1, v + 0.01)), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, nx = -(q1[1] - q0[1]) / l, ny = (q1[0] - q0[0]) / l, age = clamp((u - v) / 0.75), idx = Math.round(v * 400), hw = w * 0.56 * (1 - 0.62 * age) * clamp((v - u0) * 14 + 0.2) + jj(idx, 5), x = X(p[0]), y = Y(p[1]);
-    L1.push([x + nx * hw, y + ny * hw]); R1.push([x - nx * hw, y - ny * hw]); L2.push([x + nx * hw * 0.55, y + ny * hw * 0.55]); R2.push([x - nx * hw * 0.62, y - ny * hw * 0.62]); }
+  if (u > u0) for (let i = 0; i <= N; i++) { const v = Math.min(u, u0 + i * 0.021), p = PATHA(v), q0 = PATHA(Math.max(0, v - 0.01)), q1 = PATHA(Math.min(1, v + 0.01)), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, nx = -(q1[1] - q0[1]) / l, ny = (q1[0] - q0[0]) / l, age = clamp((u - v) / 0.75), idx = v < u ? i : 99, hw = w * 0.56 * (1 - 0.62 * age) * clamp((v - u0) * 14 + 0.2) + (v < u ? jj(idx, 5) : 0), x = X(p[0]), y = Y(p[1]);
+    L1.push([x + nx * hw, y + ny * hw]); R1.push([x - nx * hw, y - ny * hw]); L2.push([x + nx * hw * 0.55, y + ny * hw * 0.55]); R2.push([x - nx * hw * 0.62, y - ny * hw * 0.62]); if (v >= u) break; }
   if (u > u0) { const tk = sp([...L1, ...R1.slice().reverse()], true, 0.8); s += L(tk, mix(M.grassD, M.night, 0.45), 26, 0.6) + F(tk, mix(M.grassL, M.roadL, 0.45)) + C(tk, L(sp(L2) + sp(R2), mix(M.grass, M.roadL, 0.25), w * 0.13, 0.85));
     const ST = 0.0085; for (let k = Math.ceil(u0 / ST); k * ST < u; k++) { const v = k * ST, p = PATHA(v), q1 = PATHA(Math.min(1, v + 0.01)), dx = q1[0] - p[0], dy = q1[1] - p[1], l = Math.hypot(dx, dy) || 1, tx = dx / l, ty = dy / l, age = clamp((u - v) / 0.75), hw = w * 0.56 * (1 - 0.62 * age) * clamp((v - u0) * 14 + 0.2); if (Y(p[1]) > 2050) continue;
       for (const m of [1, -1]) { const len = 40 + 34 * hash(k * 3 + m), out = lerp(0.95, -0.35, age * 1.1) + jj(k + m * 5, 0.25), bx = X(p[0]) - ty * m * hw, by = Y(p[1]) + tx * m * hw, ex = bx + (-ty * m * out + tx * -0.55) * len, ey = by + (tx * m * out + ty * -0.55) * len; const d = `M${r1(bx)},${r1(by)}Q${r1(bx - ty * m * out * len * 0.7)},${r1(by + tx * m * out * len * 0.7)} ${r1(ex)},${r1(ey)}`; if (k % 2) bl += d; else bd += d; }
