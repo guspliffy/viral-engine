@@ -28,12 +28,12 @@ function bell(x, y, r, ang) {
     + line([[-0.62 * r, 1.42 * r], [0, 1.6 * r], [0.62 * r, 1.42 * r]].map(T), r * 0.3) , { swell: 0 });
 }
 export function anklet({ x = 0, y = 0, w = 100, flat = 0.3, ang = 0, t = 0, swing = 0, gap = 0, lie = false, bells = 7 } = {}) {
-  const rx = w / 2, ry = Math.max(0.5, rx * flat), th = Math.max(2.5, w * 0.062), lw = Math.max(1.8, w * 0.024), S = T2(x, y, ang), g = gap * 52 * D;
+  const rx = w / 2, ry = Math.max(0.5, rx * flat), th = Math.max(3, w * (w < 110 ? 0.095 : 0.075)), lw = Math.max(1.8, w * 0.024), S = T2(x, y, ang), g = gap * 52 * D;
   const P = (a) => S([rx * Math.cos(a), ry * Math.sin(a)]);
   const arc = (a0, a1) => { const n = 12; let d = "M" + P(a0).map(f1).join(" "); const st = (a1 - a0) / n; for (let i = 0; i < n; i++) { const a = a0 + st * i, k = st / 3, p = (q, s) => S([rx * (Math.cos(q) - Math.sin(q) * s), ry * (Math.sin(q) + Math.cos(q) * s)]); d += "C" + [p(a, k), p(a + st, -k), P(a + st)].map((v) => v.map(f1).join(" ")).join(" "); } return d; };
   const band = (a0, a1, far) => { const id = MN.uid("a"); return `<g fill="none" stroke-linecap="round"><path id="${id}" d="${arc(a0, a1)}" stroke-width="${f1(th + lw * 2)}" stroke="${E.ink}"/></g>` + `<path d="${arc(a0, a1)}" fill="none" stroke="${far ? E.silverD : E.silver}" stroke-width="${f1(th)}" stroke-linecap="round"/>` + (far ? "" : `<path d="${arc(lerp(a0, a1, 0.52), lerp(a0, a1, 0.82))}" fill="none" stroke="${E.silverL}" stroke-width="${f1(th * 0.42)}" stroke-linecap="round"/>`); };
   const B = Array.from({ length: bells }, (_, i) => (i + 0.5) / bells * TAU).filter((a) => a > g + 0.06 && a < TAU - g - 0.06).map((a) => {
-    const [bx, by] = P(a), sn = Math.sin(a), own = Math.sin(t * 7 + a * 2.1) * swing * 0.35, an = lie ? Math.atan2(Math.sin(a) * 0.6, Math.cos(a)) / D - 90 : swing + own; return { sn, s: bell(bx, by + (lie ? 0 : th * 0.25), w * 0.072 * lerp(0.75, 1.06, (sn + 1) / 2), an) }; });
+    const [bx, by] = P(a), sn = Math.sin(a), own = Math.sin(t * 7 + a * 2.1) * swing * 0.35, an = lie ? Math.atan2(Math.sin(a) * 0.6, Math.cos(a)) / D - 90 : swing + own; return { sn, s: bell(bx, by + (lie ? 0 : th * 0.25), w * (w < 110 ? 0.1 : 0.084) * lerp(0.75, 1.06, (sn + 1) / 2), an) }; });
   const back = B.filter((b) => b.sn < 0).map((b) => b.s).join("") + band(Math.PI, TAU - g, true), front = band(g, Math.PI, false) + B.filter((b) => b.sn >= 0).map((b) => b.s).join("");
   return { back, front, svg: back + front, at: { grip: P(-Math.PI / 2), open: P(0) } };
 }
@@ -113,11 +113,11 @@ export function ashFall({ x = 540, y0 = 900, y1 = 1500, w = 300, a = 1, t = 0, s
 }
 // ---------- white smoke: columns of soft puffs that swell, curl over and thin out; one silhouette, two tones
 export function smoke({ x = 540, y = 1000, w = 300, h = 420, a = 1, t = 0, seed = 2, wind = 40 } = {}) {
-  if (a <= 0.01) return ""; const lo = [], mid = [], hi = [], N = 6, K = 8;
+  if (a <= 0.01) return ""; const lo = [], mid = [], hi = [], N = 6, K = 13;
   for (let i = 0; i < N; i++) { const h1 = hash(seed + i * 3.1), h2 = hash(seed + i * 5.9), big = 0.55 + 0.45 * h1, H = h * big * lerp(0.45, 1, a), x0 = x + ((i + 0.5) / N - 0.5) * w * 0.9;
-    for (let j = 0; j < K; j++) { const q = (t * (0.42 + 0.16 * h2) + j / K + h2) % 1, r = w * 0.085 * lerp(0.7, 1.15, h1) * lerp(0.5, 1, a) * Math.min(1, q * 7 + 0.35) * (1 + 0.7 * q) * (1 - q ** 3) ** 0.9; if (r < 1.5) continue;
-      const px = x0 + Math.sin(q * 5.5 + i * 2 + t * 0.6) * w * 0.12 * q + wind * q * q, py = y - H * (q ** 0.85) - r * 0.2, blob = (dx, dy, m) => path(Array.from({ length: 7 }, (_, z) => { const v = z / 7 * TAU + j, rr = r * m * (1 + 0.13 * Math.sin(z * 2.6 + j * 3 + i)); return [px + dx * r + Math.cos(v) * rr, py + dy * r + Math.sin(v) * rr]; }));
-      lo.push(blob(0.1, 0.16, 1.05)); mid.push(blob(0, 0, 0.92)); hi.push(blob(-0.22, -0.24, 0.55)); } }
+    for (let j = 0; j < K; j++) { const q = (t * (0.42 + 0.16 * h2) + j / K + h2) % 1, r = w * 0.1 * lerp(0.7, 1.15, h1) * lerp(0.5, 1, a) * Math.min(1, q * 7 + 0.35) * (1 + 0.75 * q) * (1 - q ** 1.7) ** 0.8; if (r < 1.5) continue;
+      const px = x0 + Math.sin(q * 5.5 + i * 2 + t * 0.6) * w * 0.2 * q + wind * q * q, py = y - H * (q ** 0.85) - r * 0.2, blob = (dx, dy, m) => { const a = r * m * (1 + 0.14 * Math.sin(j * 2.1 + i)), b = r * m, an = Math.round(j * 47 + i * 31) % 180, X = px + dx * r, Y = py + dy * r, c = Math.cos(an * D) * a, z = Math.sin(an * D) * a; return `M${f1(X - c)} ${f1(Y - z)}a${f1(a)} ${f1(b)} ${an} 1 0 ${f1(2 * c)} ${f1(2 * z)}a${f1(a)} ${f1(b)} ${an} 1 0 ${f1(-2 * c)} ${f1(-2 * z)}Z`; };
+      lo.push(blob(0.12, 0.18, 1.04)); mid.push(blob(-0.05, -0.04, 0.92)); hi.push(blob(-0.2, -0.12, 0.66)); } }
   return `<g opacity=".88"><path d="${lo.join("")}" fill="${mix(M.smoke, M.ashD, 0.42)}"/><path d="${mid.join("")}" fill="${M.smoke}"/><path d="${hi.join("")}" fill="${mix(M.smoke, "#ffffff", 0.6)}"/></g>`;
 }
 // ---------- the oil lamp of key-I1: brass foot with flowers, glass, a living flame

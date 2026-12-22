@@ -43,7 +43,7 @@ export function petals(o = {}) {
   const abv = clamp((el / D - 10) / 28), dry = ease(shrivel), g = Math.max(0.02, ease(grow)), lw = Math.max(3, 0.019 * w);
   const base = mix(M.petal, M.ashD, dry * 0.75), dark = mix(M.petalD, M.ashD, dry * 0.45), lit = mix(M.petalL, M.ash, dry * 0.8), wet = mix(M.petalL, "#f3dcec", 0.5 * (1 - dry));
   // rows: [count, radius, height, half width, phase, how far it leans to the middle]
-  const ROWS = bud ? [[8, 0.43, 0.46, 0.185, 0.5, 0.42], [6, 0.35, 0.68, 0.215, 0, 0.86]] : [[9, 0.43, lerp(0.41, 0.36, abv), 0.185, 0.5, lerp(0.1, 0.62, abv)], [8, 0.34, lerp(0.48, 0.34, abv), 0.16, 0, lerp(0.42, 0.95, abv)]];
+  const ROWS = bud ? [[8, 0.43, 0.46, 0.185, 0.5, 0.42], [6, 0.35, 0.68, 0.215, 0, 0.86]] : [[9, 0.43, lerp(0.335, 0.34, abv), 0.185, 0.5, lerp(0.1, 0.62, abv)], [8, 0.34, lerp(0.41, 0.34, abv), 0.16, 0, lerp(0.42, 0.95, abv)]];
   const L = [];
   ROWS.forEach(([N, R0, H0, W0, ph, lean], row) => {
     for (let i = 0; i < N; i++) {

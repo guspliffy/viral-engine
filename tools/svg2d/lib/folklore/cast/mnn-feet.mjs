@@ -7,9 +7,9 @@
 //          heel deg (heel up, the ball and toes stay down; - = toes up, heel stays), ang deg (whole foot, clockwise, about its middle), lift px (off the ground; the contact shadow stays and shrinks), press 0..1 (weight on it),
 //          shin: [x, y] where the leg goes in under its hem (default straight up 1.15 len), hem: true | false | 0..1.4 (length of cloth above the shin point, in len; default .9),
 //          toes: name | { name, u, t } | [big, second, third, fourth, little] curl each: -1 up .. 0 .. 1 curled right under;  free: true (toes may go below the sole: in the air, over a finger, over another foot), spread -0.5..1,
-//          wear: true | false (default: on for tala's L and yellow) , swing deg (its bells), dirt 0..1, scar: false, shadow: false, t, light -1 | 1 (side of the lamp) })
-//     -> { svg (everything), shadow, back, front, at: { ankle, heel, toe (longest tip), ball, instep, sole: [x, y], grip: [x, y] (under the toes: a finger goes here), gripAng, cuff: [x, y] middle of the hem, anklet, scar } }
-//   toeAct(name, u, t) -> five curls:  rest | curl (u) | curlRound (u: they close round his finger one after the other and hold; shot 4: draw the HAND first with its finger tip at at.grip, then the foot with free: true) |
+//          wear: true | false (default: on for tala's L and yellow) , swing deg (its bells), dirt 0..1, scar: false, toeLen (default 1; the shadow uses 1.4), shadow: false, t, light -1 | 1 (side of the lamp) })
+//     -> { svg (everything), shadow, back, front, at: { ankle, heel, toe (longest tip), ball, instep, sole: [x, y], grip: [x, y] (under the curled toes: the middle of his finger), gripAng (deg: the finger lies ACROSS the toes along this line, its tip out past the far toe or, turned by 180, past the near one), cuff: [x, y] middle of the hem, anklet, scar } }
+//   toeAct(name, u, t) -> five curls:  rest | curl (u) | curlRound (u: they close round his finger one after the other and hold; shot 4: draw the HAND first with its finger across at.grip along at.gripAng, then the foot with free: true) |
 //          flinch (u 0..1: up, clawed, slowly back) | feel (t: they grope one after the other) | wiggle (t) | spread (u)
 //   climb(u, { still "mateo" | "nanay", mover "tala" | "yellow", t, light, shadow }) -> { svg, back (still foot), front (mover), at: { still, mover (at of both) }, beats: { stop .4, find .47, lift .55, lands .72, shiver .8, rub .88 } }
 //          the ONE foot move of shots 13 and 34 in MP.FOOTMOVE's framing (ground 1330): u 0..1 over about 2.0-2.6 s; stays alive (breath, toes) with t after u = 1. Order: set ground, climb().svg, grass in front.
@@ -100,7 +100,7 @@ export function foot(o = {}) {
   const tn = typeof o.toes === "string" ? toeAct(o.toes, o.u ?? 1, t) : Array.isArray(o.toes) ? o.toes : o.toes ? toeAct(o.toes.name, o.toes.u ?? 1, o.toes.t ?? t) : toeAct("rest", 0, t);
   const flipFront = view === "front" && (ft === "R"), slots = [], tipAt = [];
   for (let i = 0; i < 5; i++) {
-    const id = bigFar ? i : 4 - i, [L0, r0] = T0[id], c = clamp(tn[id], -1.1, 1.15) + press * 0.03, root = v.root[i], pl = L0 * v.sc * (front ? 1 - 0.3 * Math.abs(c) : 1), fan = (spread * 9 + press * 3) * (i - 2) * -1;
+    const id = bigFar ? i : 4 - i, [L1, r0] = T0[id], L0 = L1 * (o.toeLen ?? 1), c = clamp(tn[id], -1.1, 1.15) + press * 0.03, root = v.root[i], pl = L0 * v.sc * (front ? 1 - 0.3 * Math.abs(c) : 1), fan = (spread * 9 + press * 3) * (i - 2) * -1;
     const base = v.dir[i] + fan * (view === "front" ? 1 : 0.8), a1 = (front ? base : base - (c > 0 ? c * 16 : c * 34) - Math.max(0, -hl) * 0) * D, a2 = front ? a1 : a1 - (c > 0 ? c * 92 : c * 26) * D;
     // the root moves with the foot, the toe itself stays flat on the ground when the heel is up
     const rr = R0(root), k = hl > 0 ? 1 : Math.cos(hl * D), J = [rr[0] + Math.cos(a1) * pl * 0.52 * k, rr[1] + Math.sin(a1) * pl * 0.52 + (hl < 0 ? hl * 0.0052 : 0)], Tq = [J[0] + Math.cos(a2) * pl * (c > 0 ? 0.48 - 0.06 * c : 0.48), J[1] + Math.sin(a2) * pl * 0.48];
@@ -141,7 +141,7 @@ export function foot(o = {}) {
   const hem = o.hem === false || sil ? null : shinHem(who, { at: S, ang: tiltA, half: W(1) + calf(1) * 0.5, len: len * (typeof o.hem === "number" ? o.hem : 0.9), sway: o.sway ?? 0, light, lw });
   const heelP = B(v.low[v.low.length - 4] ?? v.low[1]), tl = tipAt[broad ? 1 : 0], mid = slots[2].P;
   if (!o.nolog) logLeg({ owner: `${who === "yellow" ? "mateo" : who}.${ft}`, hip: null, knee: null, ankle: A, heel: heelP, toe: tl, k: 1, headH: len / 1.04, fwd: front ? [0, 0] : [face, 0], planted: lift < 4, edge: true });
-  return { shadow: sh, back: hem ? hem.back : "", front: s + (hem ? hem.front : ""), svg: sh + (hem ? hem.back : "") + s + (hem ? hem.front : ""), at: { ankle: A, heel: heelP, toe: tl, ball: B(v.ball), instep: B(v.up[2]), sole: [x, y - lift], grip: [(mid[0][0] + mid[2][0]) / 2, Math.max(mid[1][1], mid[2][1]) + slots[2].r[2] * 0.6], gripAng: f * 12, cuff: S, anklet: ax, scar: B(v.scar) } };
+  return { shadow: sh, back: hem ? hem.back : "", front: s + (hem ? hem.front : ""), svg: sh + (hem ? hem.back : "") + s + (hem ? hem.front : ""), at: { ankle: A, heel: heelP, toe: tl, ball: B(v.ball), instep: B(v.up[2]), sole: [x, y - lift], grip: [lerp(mid[1][0], mid[2][0], 0.75), lerp(mid[1][1], mid[2][1], 0.75)], gripAng: Math.atan2(slots[0].P[2][1] - slots[4].P[2][1], slots[0].P[2][0] - slots[4].P[2][0]) / D, cuff: S, anklet: ax, scar: B(v.scar) } };
 }
 
 // ---------- THE foot move of 13 and 34

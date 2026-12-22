@@ -25,7 +25,17 @@ async function sheet(name, W, H, body, max = 1200) {
 }
 const yard = (w = 1080, h = 1920, y = 1130) => rect(0, 0, w, h, M.under) + rect(0, y, w, h - y, M.ground) + `<path d="M0 ${y}H${w}V${y + 46}Q${w / 2} ${y + 90} 0 ${y + 30}Z" fill="${M.groundD}"/>`;
 const win = (body, X, Y, W, H, vb) => `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+const fps = (n, cols, w, h, vb, f) => { let s = ""; for (let i = 0; i < n; i++) s += win(f(i), (i % cols) * (w + 6), Math.floor(i / cols) * (h + 6), w, h, vb); return s; };
 const SHEETS = {
+  async climb() {   // 2.4 s at 12 fps, both casts, the last picture beside key-I8
+    let s = ""; ["lamp", "sun"].forEach((m, j) => { MN.mood(m); const A = j ? { still: "nanay", mover: "yellow" } : {}; s += `<g transform="translate(0 ${j * 690})">` + fps(29, 10, 194, 224, "80 460 1000 1154", (i) => { MN.resetIds(); const u = i / 28; return `<g>${(yard() + climb(u, { ...A, t: i / 12 }).svg).replaceAll("mn", `c${j}_${i}_`)}</g>` + `<text x="100" y="530" font-family="sans-serif" font-size="54" fill="#fff">${u.toFixed(2)}</text>`; }) + `</g>`; });
+    s += crop("key-I8", [330, 700, 345, 398], 1800, 460, 194) + crop("key-I8", [330, 700, 345, 398], 1800, 1150, 194); await sheet("feet-climb", 1994, 1376, s, 1200);
+  },
+  async ash() {
+    MN.mood("deep"); const s = fps(30, 10, 200, 300, "370 690 640 960", (i) => { MN.resetIds(); const a = i / 29; return (rect(0, 0, 1080, 1920, M.skyA) + rect(0, 1430, 1080, 490, M.ground) + legs({ ring: [690, 930], foot: [690, 1560], k: 270, t: i / 12, grey: Math.min(1, a / .25), ash: Math.max(0, (a - .22) / .78), petals: { salt: 1 } }).svg).replaceAll("mn", `c${i}_`); });
+    await sheet("feet-ash", 2054, 912, s, 1200);
+  },
+  async shadow() { MN.resetIds(); MN.mood("lamp"); let s = rect(0, 0, 1500, 800, M.ground) + legsShadow({ x: 520, y: 700, k: 330, t: .3 }) + rect(780, 0, 720, 800, M.wall) + legShadowWall({ x: 1150, y: 130, k: 280 }); await sheet("feet-shadow", 1500, 800, s, 900); },
   async legs() {
     MN.resetIds(); MN.mood("lamp"); let s = rect(0, 640, 2100, 230, M.groundD) + rect(0, 1390, 2100, 260, M.groundD) + crop("manananggal-sheet", [420, 460, 175, 425], 10, 20, 300) + crop("key-I7", [220, 725, 215, 395], 10, 880, 330); const A = (o, x, y, n, h = 520) => { const l = legs({ k: 215, ring: [x, y - h], foot: [x, y], t: 1, ...o }); s += l.svg + lab(n + " " + kb(l.svg), x - 130, y + 85); };
     A({}, 500, 720, "stand"); A({ face: 1, t: 3 }, 820, 720, "face 1"); A({ state: "feel", u: 1, t: .7 }, 1150, 720, "feel"); A({ state: "flinch", u: .14 }, 1470, 720, "flinch"); A({ grey: .55, petals: { salt: 1 } , smokeRim: .8 }, 1840, 720, "grey .55 smoke", 480);
@@ -36,9 +46,10 @@ const SHEETS = {
   async close() {
     MN.resetIds(); MN.mood("lamp"); let s = rect(0, 0, 2000, 1900, M.ground); const F = (o, n) => { const f = foot({ t: 1, hem: .35, ...o }); s += f.svg + lab(n + " " + kb(f.svg), o.x - 200, o.y + 70, 24); return f; };
     s += crop("key-I1", [330, 850, 160, 280], 10, 10, 330);
+    s += crop("key-I8", [345, 850, 260, 260], 1660, 1290, 330) + lab("key-I8", 1670, 1640); { const f = foot({ x: 1450, y: 1720, len: 290, view: "top34", toes: { name: "curlRound", u: 1 }, free: true, shin: [1530, 1440], hem: .25, t: 1 }), [gx, gy] = f.at.grip; s += f.shadow + `<g transform="translate(${gx} ${gy}) rotate(${f.at.gripAng + 180})"><path d="M200 -30Q60 -20 -62 -15Q-88 0 -62 15Q60 22 200 36Z" fill="${M.skin}" stroke="${E.ink}" stroke-width="7"/></g>` + f.back + f.front + lab("curlRound, finger at at.grip", 1300, 1790, 24); }
     F({ x: 620, y: 540, len: 400, view: "top34", shin: [760, 140], dirt: .4 }, "tala top34"); F({ x: 1130, y: 540, len: 400, view: "side", shin: [1270, 150] }, "tala side"); F({ x: 1700, y: 540, len: 400, view: "front", shin: [1700, 150] }, "tala front");
     F({ x: 330, y: 1130, len: 380, who: "nanay", view: "top34", shin: [440, 770] }, "nanay top34"); F({ x: 850, y: 1130, len: 380, who: "nanay", view: "side", face: 1, foot: "R", shin: [720, 780] }, "nanay side R"); F({ x: 1320, y: 1130, len: 380, who: "mateo", view: "side", foot: "R", shin: [1430, 780] }, "mateo side R"); F({ x: 1770, y: 1130, len: 380, who: "yellow", view: "top34", shin: [1850, 760] }, "yellow top34");
-    const T = [["curlRound", 1, 1], ["flinch", .1, 0], ["flinch", .3, 0], ["feel", 1, .5], ["spread", 1, 0], ["curl", 1, 0]]; T.forEach(([n, u, t], i) => F({ x: 190 + i * 325, y: 1720, len: 290, view: i % 2 ? "side" : "top34", toes: { name: n, u, t }, free: n === "curlRound", spread: n === "spread" ? 1 : 0, shin: [270 + i * 325, 1440], hem: .25, heel: n === "feel" ? 18 : 0 }, n + " " + u));
+    const T = [["flinch", .1, 0], ["flinch", .3, 0], ["feel", 1, .5], ["spread", 1, 0], ]; T.forEach(([n, u, t], i) => F({ x: 190 + i * 325, y: 1720, len: 290, view: i % 2 ? "side" : "top34", toes: { name: n, u, t }, free: n === "curlRound", spread: n === "spread" ? 1 : 0, shin: [270 + i * 325, 1440], hem: .25, heel: n === "feel" ? 18 : 0 }, n + " " + u));
     await sheet("feet-close", 2000, 1900, s);
   },
   async climb1() { MN.resetIds(); MN.mood("lamp"); let s = ""; [.3, .5, .64, .8].forEach((u, i) => { const c = climb(u); s += win(yard() + c.svg, (i % 2) * 560, (i >> 1) * 520, 550, 510, "100 560 980 900") + lab("u " + u + " " + kb(c.svg), (i % 2) * 560 + 10, (i >> 1) * 520 + 30); }); await sheet("climb1", 1120, 1040, s); },
@@ -61,4 +72,4 @@ const SHEETS = {
     s += lab("sack, empty sack, ash heap + fall, smoke", 20, 1470); await sheet("feet-props", 1500, 1500, s);
   },
 };
-if (which === "all") for (const k of ["petals", "close", "climb", "legs", "ash", "props", "shadow"]) await SHEETS[k](); else await SHEETS[which]();
+if (!process.argv[1]?.endsWith("mnn-feet-proof.mjs")) {} else if (which === "all") for (const k of ["petals", "close", "climb", "legs", "ash", "props", "shadow"]) await SHEETS[k](); else await SHEETS[which]();
