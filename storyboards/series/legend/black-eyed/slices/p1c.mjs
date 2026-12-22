@@ -32,7 +32,7 @@ function draw7(t, x) {
   const qJ0 = K.put(v, "june", [42, 60], 180), qJ = { ...qJ0, x: qJ0.x + 60 }, qG = K.put(v, "girl", [-70, -21], 40);
   // the move's own clock: June's hand lies ON his mouth at cue.clap_mouth (5 f after `at`)
   const at = c.clap_mouth[0] - 5 * FR - x.t0;
-  const P = pair(v, "clapMouth", t - x.t0, { at, hold: 3, talk: true, yaw: Math.abs(qJ.yaw) }, qJ, { at: { cape: { t, hold: "L" } } });
+  const P = pair(v, "clapMouth", t - x.t0, { at, hold: 3, talk: true, yaw: Math.abs(qJ.yaw) }, qJ, { at: { cape: { t, hold: "L" } }, fix: (s) => { if (s.S.pose.expr?.state === "talk") s.S.pose = { ...s.S.pose, expr: { state: "talk", talk: x.talk("L06", t) } }; } });   // Sam's mouth moves only on x.talk
   const hd = head(P, P.s), kJ = P.at.k;
   // the girl: dead still, tilt 14 deg at 18.55
   const gs = BE.tiltPair(t - 18.55, { who: "girl", yaw: qG.yaw });
@@ -120,7 +120,7 @@ function draw9(t, x) {
   const round = (s) => {
     const f = s.frames.J, fS = s.frames.S, near = "R", jn = f.sh(near), c = ["L", "R"].map((q) => fS.sh(q)), sh = Math.abs(c[0][0] - jn[0]) > Math.abs(c[1][0] - jn[0]) ? c[0] : c[1];
     const tgt = [sh[0] + (sh[0] > jn[0] ? -1 : 1) * 0.1 * fS.sc, sh[1] - 0.3 * fS.sc];
-    const two = [1, -1].map((sd) => armTo(f, near, tgt, sd, "sam")), mine = two[0].elbow[1] <= two[1].elbow[1] ? two[0] : two[1], cur = s.J.pose.hands[near], u = sm((s.t - 0.1) / 0.8);
+    const two = [1, -1].map((sd) => armTo(f, near, tgt, sd, "sam")), mine = two[0].elbow[1] <= two[1].elbow[1] ? two[0] : two[1], cur = s.J.pose.hands[near], u = 1;   // already round him when the shot opens (no ramp: the move's own ramp swings the elbow up past his head)
     const mix = (a, b) => a.map((e, i) => lerp(e, b[i], u));
     s.J.pose = { ...s.J.pose, hands: { ...s.J.pose.hands, [near]: { ...cur, ...mine, at: mix(cur.at, mine.at), elbow: mix(cur.elbow, mine.elbow) } } };
   };
@@ -128,8 +128,11 @@ function draw9(t, x) {
   const hd = head(P, P.s), kJ = P.at.k;
   if (t < 23.82) { x.face(hd.J[0], hd.J[1], kJ * 0.55); x.face(hd.S[0], hd.S[1], kJ * KS * 0.55); }
   const mJ = P.px(P.s.frames.J.mouth), mS = P.px(P.s.frames.S.mouth);
-  const br = BP.breath(mJ, 270, kJ, t, { start: 0, owner: "june" }) + BP.breath(mS, 270, kJ * KS, t, { start: 23, owner: "sam" });
-  return K.frame(v, t, { ...o, heads: [box(hd.J, kJ * 0.8), box(hd.S, kJ * 0.7)], inside: [{ svg: P.svg, foot: [P.at.x, P.at.y] }], breath: br });
+  // breath: starts AT the mouth, drawn BEHIND the pair (so it only shows once clear of the head), blown the way the face looks, small; never up over hair
+  const hy = heads(t - x.t0) ?? { j: 180, s: 180 };
+  const dirOf = (yaw, side) => { const a = yaw * Math.PI / 180, sx = Math.sin(a), cz = Math.cos(a), w = cz < -0.5 ? [side, -0.15] : cz > 0.5 ? [side * 0.6, 0.8] : [sx, -0.15]; return Math.atan2(w[1], w[0]) * 180 / Math.PI; };
+  const br = BP.breath(mJ, dirOf(hy.j, -1), kJ, t, { start: 0, owner: "june", strength: 0.6 }) + BP.breath(mS, dirOf(hy.s, 1), kJ * KS, t, { start: 23, owner: "sam", strength: 0.6 });
+  return K.frame(v, t, { ...o, heads: [box(hd.J, kJ * 0.8), box(hd.S, kJ * 0.7)], inside: [{ svg: P.svg, pre: br, foot: [P.at.x, P.at.y] }] });
 }
 
 export const shots = [{ shot: 7, draw: draw7 }, { shot: 8, draw: draw8 }, { shot: 9, draw: draw9 }];
