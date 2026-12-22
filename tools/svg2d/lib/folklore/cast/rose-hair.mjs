@@ -26,16 +26,16 @@ export function projector(o) {
 const surf = (th, y, up = 0) => { const f = y < 0 ? Math.sqrt(Math.max(.02, 1 - (y / SKULL.ay) ** 2)) : 1 - .05 * Math.min(1, y / .3), a = th * D2R; return [(SKULL.ax + up) * f * Math.sin(a), y, (SKULL.az + up) * f * Math.cos(a) + SKULL.z0]; };
 const partY = (Z) => -SKULL.ay * Math.sqrt(Math.max(.05, 1 - ((Z - SKULL.z0) / SKULL.az) ** 2)) * 1.0;
 //  one side, front to back: root Z on the parting, th at y -.33 / -.16 / .06, width, length factor, layer (0 under, 1 over)
-const LOCKS = [
-  { z: .315, th: [40, 70, 93], w: .135, l: 1, over: 1, q: 1 },
-  { z: .26, th: [58, 88, 108], w: .16, l: 1.06, over: 1, q: .84 },
-  { z: .15, th: [84, 108, 124], w: .17, l: .95, over: 1, q: .64 },
-  { z: .02, th: [108, 126, 140], w: .17, l: 1.04, over: 1, q: .44 },
-  { z: -.14, th: [134, 148, 156], w: .165, l: .97, over: 1, q: .26 },
-  { z: -.27, th: [160, 168, 173], w: .16, l: 1.05, over: 1, q: .08 },
-  { z: .2, th: [66, 92, 104], w: .22, l: .86, over: 0, q: .9 },
-  { z: 0, th: [100, 122, 130], w: .25, l: .9, over: 0, q: .54 },
-  { z: -.22, th: [142, 156, 162], w: .24, l: .88, over: 0, q: .18 },
+const LOCKS = [   // th = front view, tn = the same lock when its side is turned to us (key-I1: the hairline runs from the parting back over the temple to the ear)
+  { z: .13, th: [34, 57, 68], tn: [58, 90, 99], w: .14, l: 1, over: 1, q: 1 },
+  { z: .1, th: [52, 78, 92], tn: [76, 105, 114], w: .165, l: 1.06, over: 1, q: .84 },
+  { z: .04, th: [78, 101, 114], tn: [94, 123, 133], w: .175, l: .95, over: 1, q: .64 },
+  { z: -.05, th: [107, 126, 140], tn: [112, 137, 146], w: .175, l: 1.04, over: 1, q: .44 },
+  { z: -.17, th: [134, 148, 156], tn: [136, 152, 159], w: .165, l: .97, over: 1, q: .26 },
+  { z: -.27, th: [160, 168, 173], tn: [160, 168, 173], w: .16, l: 1.05, over: 1, q: .08 },
+  { z: .06, th: [62, 84, 92], tn: [84, 108, 116], w: .22, l: .86, over: 0, q: .9 },
+  { z: -.05, th: [100, 122, 130], tn: [106, 130, 138], w: .25, l: .9, over: 0, q: .54 },
+  { z: -.2, th: [142, 156, 162], tn: [142, 156, 162], w: .24, l: .88, over: 0, q: .18 },
 ];
 const FAN = { sun: [172, 270, 368], pillow: [150, 270, 390], lie: [-40, 18, 128] };
 const angOf = (fan, q) => q < 0 ? lerp(fan[1], fan[0], -q) : lerp(fan[1], fan[2], q);
@@ -47,11 +47,11 @@ function lockSvg(p, ws, c, k, lwv, seed, simple, dimF = 0) {   // one hand-cut l
   const sd = hash(seed) > .5 ? 1 : 0, W = (f, a = 0, b = N) => ws.slice(a, b).map((v, i, r) => v * f * Math.sin(Math.PI * (.08 + .84 * i / Math.max(1, r.length - 1))));
   const few = (q, z, col, op) => { const n = q.length, ix = q.map((_, i) => i).filter((i) => n < 6 || i < 4 || i === n - 1 || (i % 2 === 0 && i < n - 2)); return brush(ix.map((i) => q[i]), ix.map((i) => z[i]), col, op); };
   s += few(off(p, ws, sd ? .8 : .2).slice(1), W(.36, 1), c.dark);
-  if (simple) { if (hash(seed + 3) > .4) s += few(off(p, ws, sd ? .3 : .7).slice(1, -2), W(.1, 1, N - 2), c.light, .8); return s; }
+  if (simple) { if (hash(seed + 3) > .55) s += few(off(p, ws, sd ? .3 : .7).slice(1, -2), W(.1, 1, N - 2), c.light, .8); return s; }
   const a = 1 + Math.floor(hash(seed + 1) * 2), b = N - 1;
-  s += few(off(p, ws, lerp(.42, .58, hash(seed + 2))).slice(a + 1, b), W(.07, a + 1, b).map((v) => v + k * .0035), E.ink, .85);
-  s += few(off(p, ws, sd ? .2 : .8).slice(a, b - 1), W(.075, a, b - 1).map((v) => v + k * .002), c.light);
-  if (hash(seed + 5) > .35) s += few(off(p, ws, sd ? .36 : .64).slice(Math.min(a + 2, N - 5), b - 2), W(.04, Math.min(a + 2, N - 5), b - 2).map((v) => v + k * .002), c.light, .8);
+  if (hash(seed + 11) > .35) s += few(off(p, ws, lerp(.42, .58, hash(seed + 2))).slice(a + 1, b), W(.07, a + 1, b).map((v) => v + k * .0035), E.ink, .85);
+  s += few(off(p, ws, sd ? .2 : .8).slice(a, b - 1), W(.06, a, b - 1).map((v) => v + k * .002), c.light, .85);
+  if (hash(seed + 5) > .8) s += few(off(p, ws, sd ? .36 : .64).slice(Math.min(a + 2, N - 5), b - 2), W(.04, Math.min(a + 2, N - 5), b - 2).map((v) => v + k * .002), c.light, .8);
   return s;
 }
 export function clod([x, y], r, seed = 1, k = 300) {
@@ -65,35 +65,36 @@ export function leaf([x, y], len, ang, k = 300, dark = 0) {
 
 export function hair(mode = "hang", o = {}) {
   const k = o.k ?? 300, t = o.t ?? 0, seed = o.seed ?? 1, stage = o.stage ?? 2, yaw = ((((o.yaw ?? 0) + 540) % 360) + 360) % 360 - 180, simple = o.simple ?? (k < 230 ? 1 : 0), roll = o.roll ?? 0;
-  const len = o.len ?? (mode === "hang" || mode === "curtains" ? [1.1, 1.1, 3.6, 3.6][stage] : mode === "pillow" ? .62 : 1.0), P = projector({ ...o, k, yaw }), sway = o.sway ?? 1, lwv = clamp(k * .021, 2.2, 8), lie = mode === "lie" || mode === "sun" || mode === "pillow";
+  const len = o.len ?? (mode === "hang" || mode === "curtains" ? [1.1, 1.1, 3.6, 3.6][stage] : mode === "pillow" ? .62 : 1.0), P = projector({ ...o, k, yaw }), sway = o.sway ?? 1, lwv = clamp(k * .018, 2, 8), lie = mode === "lie" || mode === "sun" || mode === "pillow";
   const fan = o.fan ?? (mode === "lie" && yaw > 0 ? [52, 162, 220] : FAN[mode]), sideS = Math.sin(yaw * D2R), out = [], locks = [];
   const pastAt = (lag) => { if (!o.past) return null; const h = o.past(t - lag); return h ? { x: (h.x ?? o.x) - o.x, y: (h.y ?? o.y) - o.y, yaw: h.yaw ?? yaw, roll: h.roll ?? roll } : null; };
   const down = [-Math.sin(roll * D2R), Math.cos(roll * D2R)];   // the head's own "down" on screen
   for (const sd of [1, -1]) LOCKS.forEach((L, i) => {
-    const id = i * 2 + (sd > 0 ? 0 : 1), sN = seed * 13 + id * 7.3, far = clamp(sideS * sd, 0, 1), fwd = L.q > .6 ? 46 * far * ((L.q - .6) / .4) : 0;   // the far curtain shows in front of the far cheek
-    const ths = L.th.map((v, j) => sd * (v + J(sN + j) * 4 - fwd * [.5, .8, 1][j])), Zr = L.z + .02 * J(sN + 4);
-    const root = [sd * .012, partY(Zr) + (L.over ? 0 : .02), Zr], up = L.over ? .035 : .015, r0 = P(root), sk = [surf(ths[0] * .86, -.415, up * .5), surf(ths[0] * .5 + ths[1] * .5, -.27, up), surf(ths[1] * .75 + ths[2] * .25, -.09, up + .01), surf(ths[2], .1, up)], pr = sk.map(P), zM = pr[2][2] * .6 + pr[1][2] * .4;
-    let p = [r0, ...pr].map((q) => [q[0], q[1]]), W = [.05, .62, .95, 1.05, .98], w = L.w * k * (1 + .14 * J(sN + 6));
+    const id = i * 2 + (sd > 0 ? 0 : 1), sN = seed * 13 + id * 7.3, far = clamp(sideS * sd, 0, 1), near = clamp(-sideS * sd, 0, 1) ** 1.6, fwd = L.q > .6 ? 34 * far * ((L.q - .6) / .4) : 0, g0 = sd > 0 ? (o.gapL ?? 0) * clamp((L.q - .5) * 3) : 0, gone = g0 * (8 + 26 * near), push = g0 * (1 - near) * .1, lay = lie ? near * (L.q > .95 ? 2 : 9) : 0;   // the far curtain shows in front of the far cheek
+    const ths = L.th.map((v, j) => sd * (lerp(v, L.tn[j], near) + J(sN + j) * 4 - fwd * [.5, .8, 1][j] + gone * [.35, .8, 1][j] + lay * j)), Zr = L.z + .02 * J(sN + 4);
+    const root = [sd * .012, partY(Zr) + (L.over ? .012 : .03), Zr], up = L.over ? .035 : .015, r0 = P(root), sk = [surf(ths[0] * .86, -.415, up * .5), surf(ths[0] * .5 + ths[1] * .5, -.27, up + push * .5), surf(ths[1] * .75 + ths[2] * .25, -.09, up + .01 + push), surf(ths[2], .1, up + push)], pr = sk.map(P), zM = pr[2][2] * .6 + pr[1][2] * .4;
+    let p = [r0, ...pr].map((q) => [q[0], q[1]]), W = [.05, .62, .95, 1.05, .98], face1 = clamp(Math.abs(zM + .08) / .3), w = L.w * k * (1 + .14 * J(sN + 6) + g0 * .15) * lerp(.72, 1, face1);
     const inFront = zM > -.02;
     if (mode !== "none") {
-      const n = lie ? 5 : simple ? 5 : 6, l = len * L.l * (1 + .1 * J(sN + 8)) * k, e = p[4], q0 = [e[0] - p[3][0], e[1] - p[3][1]], ql = Math.hypot(...q0) || 1; let d = [q0[0] / ql, q0[1] / ql], c = e; const ph = sN;
+      const n = lie ? 5 : clamp(Math.round(len * (simple ? 2 : 2.6)) + 2, 4, simple ? 7 : 10), l = len * L.l * (1 + .1 * J(sN + 8)) * k, e = p[4], q0 = [e[0] - p[3][0], e[1] - p[3][1]], ql = Math.hypot(...q0) || 1; let d = [q0[0] / ql, q0[1] / ql], c = e; const ph = i * .55 + sd * .9 + J(sN) * .8;
       let tgt = lie ? (angOf(fan, L.q * sd) + J(sN + 9) * 9) * D2R : 0; const ta = Math.atan2(d[1], d[0]); if (lie) { while (tgt - ta > Math.PI) tgt -= 2 * Math.PI; while (tgt - ta < -Math.PI) tgt += 2 * Math.PI; }
+      if ((mode === "sun" || mode === "pillow") && !inFront) { const sx = Math.abs(sideS), cx = o.x + SKULL.z0 * sideS * k * Math.cos(roll * D2R); p = [.2, .42, .64, .84, 1].map((f, j) => { const a = tgt + .16 * Math.sin(ph + j), R = f * (Math.abs(Math.sin(a - roll * D2R)) * SKULL.ay + (1 - Math.abs(Math.sin(a - roll * D2R))) * lerp(SKULL.ax, SKULL.az, sx)) * k; return [cx + Math.cos(a) * R, o.y + Math.sin(a) * R]; }); W = [.5, .7, .9, 1.05, 1.1]; c = p[4]; w = L.w * k * 1.15; }
       for (let j = 1; j <= n; j++) {
         const u = j / n, sl = l / n;
-        if (lie) { const a = lerp(ta, tgt, Math.min(1, u * 1.7 + .12)) + Math.sin(ph + u * 5.2) * .42 * (mode === "pillow" ? .8 : 1) + sway * .02 * Math.sin(t * .9 + ph); c = [c[0] + Math.cos(a) * sl, c[1] + Math.sin(a) * sl]; }
+        if (lie) { const a = lerp((mode === "sun" || mode === "pillow") && !inFront ? tgt : ta, tgt, Math.min(1, u * 1.7 + .12)) + Math.sin(ph + u * 4.6) * .5 * (mode === "pillow" ? .8 : 1) + sway * .02 * Math.sin(t * .9 + ph); c = [c[0] + Math.cos(a) * sl, c[1] + Math.sin(a) * sl]; }
         else {
           const g = ss(0, .3 + .25 / Math.max(1, len), u), dx = lerp(lerp(d[0], down[0], .6), 0, g), dy = lerp(lerp(d[1], down[1], .6), 1, g);
-          c = [c[0] + dx * sl + Math.sin(ph + u * 4.6 * Math.max(1, len * .6)) * .075 * k * (.45 + .55 * u), c[1] + dy * sl];
+          c = [c[0] + dx * sl + Math.sin(ph + u * Math.min(3.9 * len * L.l, n * 1.35)) * .062 * k * (.6 + .4 * u), c[1] + dy * sl];
           if (mode === "curtains") { const op = o.open ?? 1; c[0] += sd * (L.q > .5 ? .05 : -.02) * op * k * Math.sin(Math.PI * Math.min(1, u * 1.3)); }
         }
         let z = [c[0], c[1]];
         if (!lie) { z[0] += sway * k * .035 * u * u * Math.sin(t * 1.05 + ph * .3 - u * 1.4) + (o.wind ?? 0) * k * u * u; const pa = pastAt(.05 + .25 * u); if (pa) { const g = Math.min(1, u * 1.15), dy2 = (((pa.yaw - yaw) % 360) + 540) % 360 - 180; z[0] += pa.x * g + Math.sin(clamp(dy2, -60, 60) * D2R) * Math.cos((ths[2] + yaw) * D2R) * .42 * k * g; z[1] += pa.y * g * .5; } }
-        p.push(z); W.push(lerp(.98, L.over ? .62 : .75, u) * (1 - u ** 5) + .02 + (j < n ? .14 * J(sN + j * 3) : 0));
+        p.push(z); W.push(lerp(1, L.over ? .5 : .7, u) * (1 - u ** 4) + .02 + (j < n ? .14 * J(sN + j * 3) : 0));
       }
     } else { p.push([p[4][0] + down[0] * k * .12, p[4][1] + down[1] * k * .12]); W.push(.1); }
     // the strand: her LEFT front lock is drawn once more, thinner, and slides over the cheek
     const dk = clamp(-zM * 1.1 + (L.over ? 0 : .55), 0, .8), c = { base: mix(M.rhair, M.rhairD, dk), dark: mix(M.rhairD, E.ink, .12 + dk * .45), light: mix(M.rhairL, M.rhairD, dk * .9) };
-    out.push({ z: zM + (L.over ? .16 : -.12) - Math.abs(L.q - .5) * .001, front: inFront, svg: lockSvg(p, W.map((v) => v * w), c, k, lwv, sN, simple || !L.over) + (o.simpleTips || simple || lie && hash(sN + 2) < .3 || mode === "none" ? "" : wisp(p, W, w, c, k, lwv, sN)) });
+    out.push({ z: zM + (L.over ? .16 : -.12) - Math.abs(L.q - .5) * .001, front: inFront, svg: lockSvg(p, W.map((v) => v * w), c, k, lwv * lerp(.55, 1, face1), sN, simple || !L.over || face1 < .4) + (o.simpleTips || simple || lie && hash(sN + 2) < .3 || mode === "none" ? "" : wisp(p, W, w, c, k, lwv, sN)) });
     locks.push({ i, sd, q: L.q * sd, p, z: zM, front: inFront, mid: p[5] ?? p[4], tip: p[p.length - 1], w });
   });
   out.sort((a, b) => a.z - b.z);
@@ -112,15 +113,16 @@ export function hair(mode = "hang", o = {}) {
   const pl = [.3, .15, 0, -.15, -.3].map((Z) => P([0, partY(Z) - .02, Z])); const vis = pl.filter((q) => q[2] > -.2); if (vis.length > 2) front += brush(vis, vis.map((_, i) => k * (i === 0 || i === vis.length - 1 ? .004 : .014)), E.ink);
   front += dF;
   let over = null, strandSvg = "";
-  if ((o.strand ?? 0) > 0) { const u = ss(0, 1, o.strand), th = [lerp(46, 20, u), lerp(82, 42, u), lerp(100, 46, u), lerp(104, 58, u), lerp(108, 78, u)], S = [[.012, partY(.3), .3], surf(th[0], -.33, .03), surf(th[1], -.12, .035), surf(th[2], .1, lerp(.03, -.01, u)), surf(th[3], .27, lerp(.02, -.05, u)), surf(th[4], .44, -.04)].map(P), g = S[5], T = lie ? (angOf(fan, .95)) * D2R : 90 * D2R, tl = Math.min(len, .8) * k, w2 = .115 * k;
-    if (S[2][2] > -.12) { const p = S.concat([[g[0] + Math.cos(T) * tl * .3 + .03 * k * Math.sin(t), g[1] + Math.sin(T) * tl * .3], [g[0] + Math.cos(T) * tl * .7, g[1] + Math.sin(T) * tl * .7]]); strandSvg = lockSvg(p, [.1, .8, 1.05, 1.15, 1, .8, .5, .04].map((v) => v * w2), { base: M.rhair, dark: M.rhairD, light: M.rhairL }, k, lwv, 5, simple); over = S[3]; } }
+  if ((o.strand ?? 0) > 0 && o.strandPts) { const S = o.strandPts, g = S[S.length - 1], T = (lie ? angOf(fan, .95) : 90) * D2R, tl = Math.min(len, .8) * k, w2 = .13 * k, p = S.concat([[g[0] + Math.cos(T) * tl * .3 + .02 * k * Math.sin(t) * sway, g[1] + Math.sin(T) * tl * .3], [g[0] + Math.cos(T) * tl * .7, g[1] + Math.sin(T) * tl * .7]]); strandSvg = lockSvg(p, [.15, .6, .85, 1.02, 1.08, .95, .7, .04].map((v) => v * w2), { base: M.rhair, dark: M.rhairD, light: M.rhairL }, k, lwv, 5, simple); over = S[3]; }   // the head gives the points: they ride on her cheek
   // ---- cold light on the outer edge
   let rim = ""; const rm = o.rim ? (typeof o.rim === "object" ? { a: 1, side: 1, ...o.rim } : { a: +o.rim || 1, side: 1 }) : null;
-  if (rm) { const rr = roll * D2R, base = rm.side > 0 ? -90 : -90, N = simple ? 3 : 5; for (let i = 0; i < N; i++) { const a0 = (base + rm.side * (-22 + i * 27 + J(i + 3) * 6)) * D2R, sp = rm.side * (.34 + .12 * hash(i)), p = [0, .33, .66, 1].map((u) => { const a = a0 + sp * u, prof = Math.abs(Math.sin(yaw * D2R)), rx = (SKULL.ax + .075) * (1 - prof) + (SKULL.az + .075) * prof, cx = SKULL.z0 * Math.sin(yaw * D2R), x = cx + Math.cos(a) * (rx + .012 * (i % 2)), y = Math.sin(a) * (SKULL.ay + .035); return [o.x + (x * Math.cos(rr) - y * Math.sin(rr)) * k, o.y + (x * Math.sin(rr) + y * Math.cos(rr)) * k]; }); rim += brush(p, [.003, .02, .017, .002].map((v) => v * k), rm.col ?? E.moonRim, rm.a); }
+  if (rm) { const rr = roll * D2R, base = rm.side > 0 ? -90 : -90, N = simple ? 3 : 5; for (let i = 0; i < N; i++) { const a0 = (base + rm.side * (-34 + i * 19 + J(i + 3) * 5)) * D2R, sp = rm.side * (.3 + .1 * hash(i)), p = [0, .33, .66, 1].map((u) => { const a = a0 + sp * u, prof = Math.abs(Math.sin(yaw * D2R)), rx = (SKULL.ax + .075) * (1 - prof) + (SKULL.az + .075) * prof, cx = SKULL.z0 * Math.sin(yaw * D2R), x = cx + Math.cos(a) * (rx + .012 * (i % 2)), y = Math.sin(a) * (SKULL.ay + .035); return [o.x + (x * Math.cos(rr) - y * Math.sin(rr)) * k, o.y + (x * Math.sin(rr) + y * Math.cos(rr)) * k]; }); rim += brush(p, [.003, .02, .017, .002].map((v) => v * k), rm.col ?? E.moonRim, rm.a); }
     const L = locks.filter((q) => q.i < 3 && q.sd * rm.side * Math.cos(yaw * D2R) > 0); for (const q of L.slice(0, 2)) if (!lie && mode !== "none") { const e = q.p.slice(3, -1).map((z) => [z[0] + rm.side * q.w * .46, z[1]]); rim += brush(e, e.map((_, i) => k * (i === 0 || i === e.length - 1 ? .002 : .012)), rm.col ?? E.moonRim, rm.a * .9); } }
   // the skull's own dark hair, behind the face
-  const pr2 = yaw * D2R, rx = Math.hypot((SKULL.ax + .02) * Math.cos(pr2), (SKULL.az + .02) * Math.sin(pr2)), cx = SKULL.z0 * Math.sin(pr2), rr = roll * D2R, bot = lie ? .3 : .36, CP = [[0, -.49], [.38, -.44], [.74, -.3], [.96, -.06], [.98, .16], [.72, bot], [0, bot + .05], [-.72, bot], [-.98, .16], [-.96, -.06], [-.74, -.3], [-.38, -.44]].map(([a, y]) => { const x = cx + a * rx; return [o.x + (x * Math.cos(rr) - y * Math.sin(rr)) * k, o.y + (x * Math.sin(rr) + y * Math.cos(rr)) * k]; });
-  const cap = `<path d="${smooth(CP)}" fill="${mix(M.rhairD, E.ink, .35)}" stroke="${E.ink}" stroke-width="${R1(lwv)}"/>`;
+  const pr2 = yaw * D2R, rx = Math.hypot((SKULL.ax + .02) * Math.cos(pr2), (SKULL.az + .02) * Math.sin(pr2)), cx = SKULL.z0 * Math.sin(pr2), rr = roll * D2R, bot = .3, CP = [[0, -.49], [.38, -.44], [.74, -.3], [.96, -.06], [.9, .12], [.5, bot], [0, bot + .05], [-.5, bot], [-.9, .12], [-.96, -.06], [-.74, -.3], [-.38, -.44]].map(([a, y]) => { const x = (a * Math.sin(pr2) > 0 ? cx + a * lerp(rx, .33, Math.abs(Math.sin(pr2)) ** 2) : cx + a * rx); return [o.x + (x * Math.cos(rr) - y * Math.sin(rr)) * k, o.y + (x * Math.sin(rr) + y * Math.cos(rr)) * k]; });
+  const cap = `<path d="${smooth(CP)}" fill="${mix(mix(M.rhairD, E.ink, .35), M.hole, clamp(o.gapL ?? 0))}" stroke="${E.ink}" stroke-width="${R1(lwv)}"/>`;
+  // the mass behind the neck: what is seen between the locks
+  if (!lie && mode !== "none") { const B = [0, 1, 2, 3, 4].map((i) => locks.filter((q) => q.i === 7 || q.i === 8 || q.i === 6).map((q) => q.p[Math.min(4 + i, q.p.length - 1)])), L0 = B.slice(0, 3).map((q) => q.reduce((a, b) => b[0] < a[0] ? b : a)), R0 = B.slice(0, 3).map((q) => q.reduce((a, b) => b[0] > a[0] ? b : a)); if (R0[0][0] - L0[0][0] > .2 * k) back = `<path d="${smooth([...L0, ...R0.slice().reverse()].map((q) => [q[0], q[1]]))}" fill="${mix(M.rhairD, E.ink, .55)}"/>` + back; }
   return { back, cap, front, strand: strandSvg, rim, at: { locks, over } };
 }
 function wisp(p, W, w, c, k, lwv, seed) {   // a thinner end that leaves the lock

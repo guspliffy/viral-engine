@@ -124,12 +124,12 @@ const flakeG = (o) => { const seed = o.seed ?? 1, t = o.t ?? 0, u = ss(0, 1, o.u
 export const flakeAt = (o) => flakeG(o).p;
 export function flake(o) {
   const { u, len, a, p } = flakeG(o), seed = o.seed ?? 1, k = o.k ?? 300, z = (o.size ?? .09 * k), R = ((o.ang ?? J(seed + 3) * 28) * u) * D2R - a * 1.4, c = Math.cos(R), s0 = Math.sin(R);
-  const n = 4 + (hash(seed + 8) > .8 ? 1 : 0), P = Array.from({ length: n }, (_, i) => { const q = (i + .5 + J(seed + i * 6.1) * .22) / n * Math.PI * 2 - Math.PI / 2, r = z * (.46 + .3 * hash(seed + i * 2.9)); return [Math.cos(q) * r * .86, Math.sin(q) * r]; });
+  const P = [[-.3, -.36], [.2, -.5], [.34, .3], [-.12, .5]].map(([x, y], i) => [(x + J(seed + i * 6.1) * .1) * z, (y + J(seed + i * 2.9) * .12) * z]);   // an uneven slab
   const at = ([x, y], dx = 0, dy = 0) => [p[0] + x * c - y * s0 + dx, p[1] + z * .45 * u + x * s0 + y * c + dy], th = z * .1, F = P.map((q) => at(q)), G = P.map((q) => at(q, th * .7, th)), w = lw(k) * .62; let s = "";
   if (len > 2) { const f = o.from, m = [(f[0] + p[0]) / 2 + J(seed + 1) * len * .13, (f[1] + p[1]) / 2], e = at([0, -z * .1]); s += rootPath([f, [lerp(f[0], m[0], .55) - J(seed + 1) * len * .05, lerp(f[1], m[1], .5)], m, [lerp(m[0], e[0], .5) + J(seed + 2) * len * .06, lerp(m[1], e[1], .55)], e], { k, w: .009, seed, branch: len > z ? 1 : 0 }); }
   s += fp(poly(F.concat([])), M.clayD) + fp(poly(G), M.clayD) + `<path d="${poly(G)}" fill="none" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>` + fp(poly(F), M.clay);
-  s += fp(poly([F[0], F[1], at([z * .02, z * .06])]), M.clayL, .9) + `<path d="${poly(F)}" fill="none" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
-  s += brushJ([F[2], at([z * .1, z * .1]), at([z * .02, -z * .06])], w * .7, E.ink);
+  const inn = [P[0], P[3]].map(([x, y]) => [x + z * .09, y + (y < 0 ? z * .03 : -z * .05)]); s += fp(poly([F[0], F[3], at(inn[1]), at(inn[0])]), M.clayL) + fp(poly([F[2], F[3], at([lerp(P[3][0], P[2][0], .5), lerp(P[3][1], P[2][1], .5) - z * .2])]), M.clayS, .8) + `<path d="${poly(F)}" fill="none" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
+  s += brushJ([[lerp(F[1][0], F[2][0], .2), lerp(F[1][1], F[2][1], .2)], at([z * .06, -z * .1]), at([z * .1, z * .1])], w * .55, E.ink);
   return s;
 }
 
