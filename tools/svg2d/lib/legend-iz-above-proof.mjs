@@ -9,6 +9,7 @@ import * as IP from "./legend-iz-plan.mjs";
 import * as IM from "./legend-iz-mouth.mjs";
 import * as IV from "./legend-iz-valley.mjs";
 import * as IU from "./legend-iz-under.mjs";
+import * as IL from "./legend-iz-light.mjs";
 import * as IH from "./legend-iz-home.mjs";
 let OWN = 0; const size = (P) => Object.values(P).flatMap((v) => (v && typeof v === "object" ? Object.values(v) : [v])).reduce((a, v) => a + (typeof v === "string" ? v.length : 0), 0);
 const V = IP.VIEWS, REF = fileURLToPath(new URL("../../../storyboards/series/legend/izanami/design/ref/", import.meta.url));
@@ -23,7 +24,8 @@ export function mouthFrame(view, t, o = {}, ovals = true) {
 export function valleyFrame(view, t, o = {}, ovals = true) { IZ.resetIds(); IZ.mood("valley"); const P = IV.valley(view, t, o); OWN = size(P); return IZ.defs() + P.back + (ovals && view === "VALLEY" ? head(V.VALLEY.him, HIM().map((c, i) => (i ? c : IZ.M.hair))) : "") + P.front + IZ.grade() + IZ.vignette() + IZ.grain(7); }
 export function homeFrame(view, t, o = {}, ovals = true) { IZ.resetIds(); IZ.mood(o.mood ?? (/OFFER|COMES/.test(view) ? "hflame" : "home")); const P = IH.home(view, t, o); OWN = size(P); const v = V[view.split(".")[0]]; let s = "";
   if (ovals) { if (view === "KISS") s = head(v.hag, HAG()) + head(v.him, HIM()) + blob(v.lips, 80, IZ.M.hskin); if (view === "TEETH.B") s = blob(v.hands, 230, IZ.M.skin); if (view === "TEETH.C" || view === "OFFER") s = head(v.him, HIM()) + (v.hand ? blob(v.hand, 70, IZ.M.skin) : ""); if (view === "COMES") s = blob([v.hands[0] - 170, v.hands[1]], 220, IZ.M.skin) + blob([v.hands[0] + 190, v.hands[1] - 40], 220, IZ.M.hskin); }
-  return IZ.defs() + P.back + s + P.front + P.light + IZ.grade() + IZ.vignette() + IZ.grain(7); }
+  const L = /OFFER|COMES/.test(view) ? IL.pool({ ...IP.poolAt(view), t }) : { floor: "", dark: "", screen: "" };
+  return IZ.defs() + P.back + L.floor + s + P.front + L.dark + L.screen + P.light + IZ.grade() + IZ.vignette() + IZ.grain(7); }
 export function caveFrame(view, t, o = {}, ovals = true) { IZ.resetIds(); IZ.mood("blue"); const U = IU.under(view, t, o), v = V.KISS; OWN = size(U); return IZ.defs() + U.back + U.mid + (ovals ? head(v.hag, HAG()) + head(v.him, HIM()) + blob(v.lips, 80, IZ.M.hskin) : "") + U.front + IZ.grade() + IZ.vignette() + IZ.grain(7); }
 export const frame = { cave: caveFrame, mouth: mouthFrame, valley: valleyFrame, home: homeFrame };
 const svgRoot = (b, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="${w}" height="${h}">${b}</svg>`;
