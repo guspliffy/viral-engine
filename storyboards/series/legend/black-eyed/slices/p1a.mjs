@@ -76,7 +76,7 @@ export const shots = [
   { shot: 3, draw: (t, x) => {
       const cuts = x.cut, part = t < cuts[0] ? "A" : t < cuts[1] ? "B" : "C", u = t - x.t0, tm = TM(t);
       let v, hb;
-      if (part === "A") { const p = smooth((t - x.t0) / (cuts[0] - x.t0)); v = { ...DS, C: [40, -36, 122], F: lerp(1900, 2040, p), cx: 235, cy: 880 }; hb = [box(402, 847, 170), box(976, 855, 170), box(967, 1183, 170)]; x.cap(420); }
+      if (part === "A") { const p = smooth((t - x.t0) / (cuts[0] - x.t0)); v = { ...DS, C: [40, -36, 122], F: lerp(2200, 2266, p), cx: 70, cy: 888 }; const sc = v.F / 1900, q = (a, b, r) => box(70 + (a - 235) * sc, 888 + (b - 880) * sc, r); hb = [q(402, 847, 200), q(976, 855, 190), q(967, 1183, 190)]; x.cap(420); }   // FIX X-1: a clearly closer view than shot 1 (June's head ~380 px, both faces whole)
       else if (part === "B") { const p = smooth((t - cuts[0]) / (cuts[1] - cuts[0])); v = { ...DS, C: [40, -36, 122], F: lerp(2600, 2680, p), cx: -180, cy: 880 }; hb = [box(48, 835, 220), box(834, 846, 230), box(821, 1294, 230)]; x.cap(300); }
       else { v = { C: [50, 8, 74], yaw: 118, pitch: 33, F: 1350, cx: 540, cy: 960, cut: ["north", "front"] }; hb = []; x.cap("none"); }
       const C = part === "C", KX = 40, KY = 126;
@@ -95,7 +95,7 @@ export const shots = [
         const wd = x.word("L03", 5), look = part === "A" ? { look: 0.7, lookY: 0.2 } : { look: 0.7 };
         jn = june(v, t, tm, A, { pant: 1, expr: { state: "fear", ...look } }, "pushDoor", H88, S.D.at.leafHands);
         const mouth = jn.s.pts.mouth;
-        br = part === "A" ? BP.breath(mouth, -4, A.k * 1.0, t, { start: Math.round(wd * 30), strength: 1.5, hold: 10, count: 1, owner: "june" })
+        br = part === "A" ? BP.breath(mouth, -4, A.k * 1.0, t, { start: Math.round(wd * 30), strength: 1.15, hold: 10, count: 1, owner: "june" })
           : BP.breath(mouth, -4, A.k * 1.0, t, { start: Math.round(6.6 * 30), count: 1, owner: "june" });
       }
       const bo = {}, go = {};
