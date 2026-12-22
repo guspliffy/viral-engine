@@ -12,7 +12,7 @@
 //           thumb and finger) | palmUp (offered / begging) | open | fist | fistGap (a finger's width open) | flat (lies on a back, a chest, a mouth) | clasp (round another hand: palm + lobes under, thumb over) |
 //           stop (raised palm, use ang -80) | grip (round a handle that crosses it at 90 deg) | lay (rests on another hand, lobes droop)
 //   arm({ from: [x, y] shoulder, to: [x, y] wrist, k, who "jun" | "lin", bend 1 | -1 (side of the elbow, FIXED per shot: 1 = clockwise of the line shoulder -> wrist), l: [upper, fore] hh, light,
-//         paper 0..1 (from the wrist up; Lin: the blue sleeve becomes Mei's red pleated one with a gold border; Jun: his own cream, creased), bell 0..1 (how wide her red sleeve hangs, default 1), sleeve: false = bare, owner })
+//         paper 0..1 (from the wrist up; Lin: the blue sleeve becomes Mei's red pleated one with a gold border; Jun: his own cream, creased), bell 0..1 (how wide her red sleeve hangs, default 1), sleeve: false = bare, front: true = the forearm points at the camera and lies over the sleeve (Jun), part: "fore" = forearm only (the rest is behind somebody), owner })
 //      -> { svg, wrist (softly clamped to the reach: put the hand HERE), elbow, dir (deg), stub, miss (px) }.  Shoulder end is open: draw the torso's armhole over or under it.
 //   limb({ from, pose, grip: [x, y] | wrist: [x, y], ang, ...all of arm and hand, handPaper, armPaper }) -> { arm, under, over, at, dir, elbow, miss }   arm + hand solved together. This is the one to use.
 //      left out ang = the pose's natural angle on this forearm. flexMax 55 = how far the wrist may bend.
@@ -125,7 +125,7 @@ export function hand(name, o = {}) {
   const nick = (a, b, len, W2) => {
     if (len <= 0.02) return ""; const m = C.A.length - 1, mid = (u) => { const i = Math.min(m - 1, Math.floor(u * m)), v = u * m - i, A1 = l2(C[a][i], C[a][i + 1], v), B1 = l2(C[b][i], C[b][i + 1], v); return [l2(A1, B1, HW[a](u) / (HW[a](u) + HW[b](u))), Math.hypot(A1[0] - B1[0], A1[1] - B1[1])]; };
     let u0 = 1; while (u0 > 0.3 && mid(u0)[1] > (HW[a](u0) + HW[b](u0)) * 0.98) u0 -= 0.04;
-    const mm = mid(1), m0 = mid(0.8), ml = Math.hypot(mm[0][0] - m0[0][0], mm[0][1] - m0[0][1]) || 1, ex = u0 >= 1 ? Math.sqrt(Math.max(0, (HW[a](1) + HW[b](1)) ** 2 / 4 - mm[1] ** 2 / 4)) + w * 0.4 : 0, st = u0 >= 1 ? [mm[0][0] + (mm[0][0] - m0[0][0]) / ml * ex, mm[0][1] + (mm[0][1] - m0[0][1]) / ml * ex] : mid(Math.min(1, u0 + 0.06))[0];
+    const mm = mid(1), m0 = mid(0.8), ml = Math.hypot(mm[0][0] - m0[0][0], mm[0][1] - m0[0][1]) || 1, ex = u0 >= 1 ? Math.sqrt(Math.max(0, (HW[a](1) + HW[b](1)) ** 2 / 4 - mm[1] ** 2 / 4)) + w * 0.4 : 0, st = u0 >= 1 ? [mm[0][0] + (mm[0][0] - m0[0][0]) / ml * ex, mm[0][1] + (mm[0][1] - m0[0][1]) / ml * ex] : mid(Math.min(1, u0 + 0.25))[0];
     const tot = Math.hypot(C[a][m][0] - C[a][0][0], C[a][m][1] - C[a][0][1]) || 1, u1 = Math.max(0.02, u0 - len * S / tot); return taperLine([st, mid((u0 + u1) / 2)[0], mid(u1)[0]], W2, { a: 0, b: 0.7 });
   };
   const nicks = (L) => ((has(L, "A") && has(L, "B") ? nick("A", "B", P.nick[0], w * 0.8) : "") + (has(L, "B") && has(L, "C") ? nick("B", "C", P.nick[1], w * 0.8) : ""));
@@ -138,7 +138,7 @@ export function hand(name, o = {}) {
       s += L.map((f) => inkOf(DD, f)).join("");
       if (!pap) {
         const id = RE.uid("h"), g = RE.uid("h"), sh = 0.042 * S;
-        s += `<clipPath id="${id}">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(st0)}"/>` : ""}</clipPath><g clip-path="url(#${id})"><path d="${poly([[X - 2 * S, Y - 2 * S], [X + 2 * S, Y - 2 * S], [X + 2 * S, Y + 2 * S], [X - 2 * S, Y + 2 * S]])}" fill="${sk.s}"/><g fill="${sk.f}" stroke="${sk.f}" stroke-width="${f1(w * 0.9)}" transform="translate(${f1(sh * lt * 0.7)} ${f1(-sh * 1.25)})">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(stubT(0.12 * k))}"/>` : ""}</g></g>`;
+        s += `<clipPath id="${id}">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(st0)}"/>` : ""}</clipPath>${wr ? `<path d="${path(st0)}" fill="${sk.f}"/>` : ""}<g clip-path="url(#${id})"><path d="${wr ? poly([[-sl + 4, -3 * S], [2.5 * S, -3 * S], [2.5 * S, 3 * S], [-sl + 4, 3 * S]].map(([a, b]) => [X + Math.cos(fdir) * a - Math.sin(fdir) * b, Y + Math.sin(fdir) * a + Math.cos(fdir) * b])) : poly([[X - 2 * S, Y - 2 * S], [X + 2 * S, Y - 2 * S], [X + 2 * S, Y + 2 * S], [X - 2 * S, Y + 2 * S]])}" fill="${sk.s}"/><g fill="${sk.f}" stroke="${sk.f}" stroke-width="${f1(w * 0.9)}" transform="translate(${f1(sh * lt * 0.7)} ${f1(-sh * 1.25)})">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(stubT(0.12 * k))}"/>` : ""}</g></g>`;
         s += nicks(L);
       } else {
         const wrP = wr ? `<path d="${poly(st0)}" fill="${pt.f}"/><path d="${poly([...st0.slice(5), q(into), q(-sl)])}" fill="${pt.s}"/>` : "";
@@ -194,8 +194,8 @@ export function blossom(x, y, r, ang = 0) {
 export const REACH = { jun: [1.2, 0.86], lin: [1.08, 0.8] };
 const WID = { jun: { U: [0.225, 0.215, 0.232, 0.225], S: [0.225, 0.225], F: [0.15, 0.142, 0.085] }, lin: { U: [0.195, 0.18, 0.172], S: [0.172, 0.168, 0.15], F: [0.12, 0.115, 0.076] } };
 export function arm(o) {
-  let a1 = (o.l ?? REACH[o.who ?? "jun"])[0] * o.k; const who = o.who ?? "jun", k = o.k, w = o.lw ?? lineW(k), slim = w * 0.45, q = o.size ?? 1, a2 = (o.l ?? REACH[who])[1] * k, S = o.from, lt = o.light ?? 1, p = clamp(o.paper ?? 0), bend = o.bend ?? 1; let W = o.to.slice(0, 2);
-  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const near1 = o.l ? 1 : lerp(0.56, 1, clamp((d / k - 0.35) / 0.95)); a1 *= near1;   // a hand close to its own shoulder: the upper arm points at us
+  let [a1, a2] = (o.l ?? REACH[o.who ?? "jun"]).map((v) => v * o.k); const who = o.who ?? "jun", k = o.k, w = o.lw ?? lineW(k), slim = w * 0.45, q = o.size ?? 1, S = o.from, lt = o.light ?? 1, p = clamp(o.paper ?? 0), bend = o.bend ?? 1; let W = o.to.slice(0, 2);
+  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const near1 = o.l ? 1 : lerp(0.4, 1, clamp((d / k - 0.25) / 1.05)); a1 *= near1; if (!o.l) a2 *= lerp(0.78, 1, clamp((d / k - 0.25) / 0.6));   // a hand close to its own shoulder: the upper arm points at us
   const max = (a1 + a2) * 0.997, soft = max * 0.95;
   if (d > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(d - soft) / (max - soft))); W = [S[0] + dx / d * e, S[1] + dy / d * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; d = e; }
   const nr = Math.max(d, Math.abs(a1 - a2) + 0.1 * k), an = Math.atan2(dy, dx) + bend * Math.acos(clamp((a1 * a1 + nr * nr - a2 * a2) / (2 * a1 * nr), -1, 1));
@@ -218,15 +218,19 @@ export function arm(o) {
       const r = o.roll ?? 0.2, Cw = [El[0] + f[0] * r * k, El[1] + f[1] * r * k], hb = 0.235 * k * q - slim, at = (a, b) => [Cw[0] + f[0] * a * k + n[0] * b * hb, Cw[1] + f[1] * a * k + n[1] * b * hb], bs = Math.sign(Math.sin(fdir - udir)) || 1, sl = [seg(S, El, V.U, { root: true }, -0.045 * bs0), seg(El, Cw, V.S, { root: true, tip: false })]; sl.big = true;
       const un = [Math.cos(udir), Math.sin(udir)], pn = [-un[1] * bs, un[0] * bs], U = (a, b) => [S[0] + un[0] * a * a1 + pn[0] * b * k, S[1] + un[1] * a * a1 + pn[1] * b * k];
       const folds = `<path d="${path([U(0.98, 0.24), U(0.78, 0.1), U(0.5, 0.02), U(0.72, 0.15), U(0.86, 0.26)])}" fill="${M.shirtD}"/>` + taperLine([U(0.96, 0.16), U(0.8, 0.02), U(0.62, -0.05)], w * 0.5, { a: 0, b: 0.7 }) + taperLine([U(0.88, -0.2), U(0.74, -0.1), U(0.62, -0.08)], w * 0.42, { a: 0, b: 0.7, col: M.shirtD });
+      if (o.front) {   // the forearm points at us: it lies over the sleeve, the roll sits behind the elbow
+        const c0 = [El[0] - un[0] * 0.1 * k, El[1] - un[1] * 0.1 * k], n2 = [-un[1], un[0]], b2 = (a, b) => [c0[0] + un[0] * a * k + n2[0] * b * hb * 1.06, c0[1] + un[1] * a * k + n2[1] * b * hb * 1.06];
+        return join([seg(S, El, V.U, { root: true }, -0.045 * bs0)], M.shirt, M.shirtD, folds) + join([[b2(-0.13, -0.92), b2(-0.17, -0.4), b2(-0.18, 0.1), b2(-0.16, 0.6), b2(-0.11, 0.98), b2(0.02, 1.08), b2(0.15, 1.0), b2(0.22, 0.5), b2(0.24, 0), b2(0.22, -0.5), b2(0.15, -1.0), b2(0.01, -1.06)]], M.shirt, M.shirtD, taperLine([b2(-0.04, 0.5), b2(-0.07, 0), b2(-0.04, -0.45)], w * 0.5, { col: M.shirtD })) + join([seg(l2(El, W, -0.02), W, [0.158, 0.148, 0.088], { root: true })], sk.f, sk.s);
+      }
       let z = bare() + join(sl, M.shirt, M.shirtD, folds) + (r > 0.1 ? crease(0.2) : "");
       const roll = [at(-0.09, -0.94), at(0.0, -1.06), at(0.085, -0.98), at(0.125, -0.5), at(0.13, 0.1), at(0.115, 0.7), at(0.075, 1.0), at(-0.02, 1.06), at(-0.1, 0.92), at(-0.07, 0.45), at(-0.055, 0), at(-0.07, -0.5)];
       z += `<path d="${path([at(0.1, -0.62), at(0.22, -0.5), at(0.2, 0.1), at(0.17, 0.62), at(0.08, 0.6)])}" fill="${sk.s}" opacity="0"/>`;
       return z + join([roll], M.shirt, M.shirtD, taperLine([at(0.1, -0.35), at(0.03, 0.0), at(0.02, 0.35)], w * 0.42, { a: 0.3, b: 0.4, col: M.shirtD }));
     }
-    const Cw = [W[0] - f[0] * 0.13 * k, W[1] - f[1] * 0.13 * k], L = [seg(S, El, V.U, { root: true }, -0.04 * bs0), seg(El, Cw, V.S, { root: true, tip: false }, -0.03 * bs0)], hc = V.S[2] * k * q - slim, bar = (a) => [[Cw[0] - f[0] * a * k - n[0] * hc * 1.1, Cw[1] - f[1] * a * k - n[1] * hc * 1.1], [Cw[0] - f[0] * (a - 0.02) * k, Cw[1] - f[1] * (a - 0.02) * k], [Cw[0] - f[0] * a * k + n[0] * hc * 1.1, Cw[1] - f[1] * a * k + n[1] * hc * 1.1]]; L.big = true;
+    const Cw = [W[0] - f[0] * 0.13 * k, W[1] - f[1] * 0.13 * k], L = [...(o.part === "fore" ? [] : [seg(S, El, V.U, { root: true }, -0.04 * bs0)]), seg(El, Cw, V.S, { root: true, tip: false }, -0.03 * bs0)], hc = V.S[2] * k * q - slim, bar = (a) => [[Cw[0] - f[0] * a * k - n[0] * hc * 1.1, Cw[1] - f[1] * a * k - n[1] * hc * 1.1], [Cw[0] - f[0] * (a - 0.02) * k, Cw[1] - f[1] * (a - 0.02) * k], [Cw[0] - f[0] * a * k + n[0] * hc * 1.1, Cw[1] - f[1] * a * k + n[1] * hc * 1.1]]; L.big = true;
     const fw = (A0, B0, u, v, r, g) => { const c = l2(A0, B0, u), a = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]); return blossom(c[0] - Math.sin(a) * v * k, c[1] + Math.cos(a) * v * k, r * k, a / D + g); };
-    const flowers = fw(S, El, 0.3, -0.06, 0.082, 10) + fw(S, El, 0.58, 0.09, 0.066, 40) + fw(S, El, 0.86, -0.05, 0.078, 70) + fw(El, Cw, 0.38, 0.06, 0.07, 20) + fw(El, Cw, 0.74, -0.055, 0.062, 50);
-    return bare() + join(L, M.blo, M.bloD, flowers + `<path d="${path(bar(0.045), false)}" fill="none" stroke="${M.bloPat}" stroke-width="${f1(0.026 * k)}"/>`) + crease(0.17);
+    const flowers = (o.part === "fore" ? "" : fw(S, El, 0.3, -0.06, 0.082, 10) + fw(S, El, 0.56, 0.09, 0.066, 40) + fw(S, El, 0.8, -0.08 * bs0, 0.072, 70)) + fw(El, Cw, 0.42, 0.05, 0.07, 20) + fw(El, Cw, 0.74, -0.055, 0.062, 50);
+    return bare() + join(L, M.blo, M.bloD, flowers + `<path d="${path(bar(0.045), false)}" fill="none" stroke="${M.bloPat}" stroke-width="${f1(0.026 * k)}"/>`) + (o.part === "fore" ? "" : crease(0.17));
   };
   // the arm as paper. Jun: his own shirt, straight cuts and creases. Lin: Mei's red pleated sleeve, wide mouth, gold border
   const tot = fl + a1, dist = p >= 0.999 ? tot : p * (tot + 0.35 * k) - 0.05 * k, onF = dist < fl, fc = onF ? l2(W, El, Math.max(0, dist) / fl) : l2(El, S, Math.min(1, (dist - fl) / a1));
@@ -247,13 +251,14 @@ export function arm(o) {
     const cl = (u, v, r) => { const c = l2(m(u), e(u), v), a = Math.atan2(g[1], g[0]) / D - 90; return `<g transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${f1(a)}) scale(${(r * k / 100).toFixed(3)})" fill="none" stroke="${M.gold}" stroke-width="15" stroke-linecap="round"><path d="M-80 30H70C105 30 105-15 70-15C70-55 20-65 5-35C-15-60-60-45-50-10C-90-15-105 30-80 30M-18 8C-22-14 14-18 14 4"/></g>`; };
     return z + (Up ? "" : zig) + cl(0.36, 0.4, 0.13 * Math.min(1, 0.6 + 0.4 * b)) + (b > 0.5 ? cl(0.72, 0.36, 0.11) : "");
   };
-  if (p <= 0.001) s = living(); else if (p >= 0.999) s = paper(); else {
+  const mid = () => (o.mid ? o.mid(El) : "");   // the torso's shoulder seam lies between the cloth sleeve and what turns to paper
+  if (p <= 0.001) s = living() + mid(); else if (p >= 0.999) s = paper(); else {
     // the front climbs from the wrist to the shoulder along the bent arm
     const c = fc, a = onF ? fdir : lerp(fdir, udir, clamp((dist - fl) / (0.15 * k))), ff = [Math.cos(a), Math.sin(a)], nn = [-ff[1], ff[0]];
     const Z = Array.from({ length: 11 }, (_, i) => { const y = (-0.55 + i * 0.11) * k, x = (i % 2 ? 1 : -1) * (0.022 + 0.03 * hash(i * 2.3 + 3)) * k; return [c[0] + ff[0] * x + nn[0] * y, c[1] + ff[1] * x + nn[1] * y]; });
     const wP = [W[0] + f[0] * 0.4 * k, W[1] + f[1] * 0.4 * k], far = 0.95 * k, side = (sg) => [[wP[0] + n[0] * sg * far, wP[1] + n[1] * sg * far], ...(onF ? [] : [[El[0] + (n[0] + nn[0]) * sg * far * 0.62, El[1] + (n[1] + nn[1]) * sg * far * 0.62]])], id = RE.uid("a");
     const hz = (who === "lin" ? 0.19 : 0.23) * k, Z2 = Z.filter((_, i) => Math.abs(-0.55 + i * 0.11) * k <= hz + 0.03 * k), zig = `<path d="${poly(Z2, false)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}" stroke-linejoin="round"/><path d="${poly(Z2, false)}" fill="none" stroke="${M.paperL}" stroke-width="${f1(w * 0.6)}" stroke-linejoin="round"/>`;
-    s = living() + (who === "lin" ? paper(zig) : `<clipPath id="${id}"><path d="${poly([...Z, ...side(1).reverse(), ...side(-1)])}"/></clipPath><g clip-path="url(#${id})">${paper()}</g>` + zig);
+    s = living() + mid() + (who === "lin" ? paper(zig) : `<clipPath id="${id}"><path d="${poly([...Z, ...side(1).reverse(), ...side(-1)])}"/></clipPath><g clip-path="url(#${id})">${paper()}</g>` + zig);
   }
   if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: V.U[0] * 2 * k, cuff: W, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * near1 });
   return { svg: s, wrist: W, elbow: El, dir: fdir / D, stub, miss: Math.hypot(W[0] - o.to[0], W[1] - o.to[1]) };
