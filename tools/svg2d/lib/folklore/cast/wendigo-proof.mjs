@@ -21,7 +21,7 @@ export const CELLS = {
   I3: ["candle", () => dad("lie", { x: 562, y: 555, k: 480, light: -1, t: 0 })],
   I6: ["moon", () => { const b = B.dadBody("giant", { x: 640, y: 1590, k: 434, light: -1, t: 0 }); return dad("giant", { x: 640, y: 1590, k: 434, light: -1, t: 0 }, { expr: "mouthOpen", open: .9 }, held(b.at.ring[0], b.at.ring[1], 58)) + `<rect x="560" y="1500" width="600" height="420" fill="${M.log}" stroke="${E.ink}" stroke-width="8"/>`; }],
   I7: ["morning", () => girl(820, 480, 240) + dad("kneelMeasure", { x: 375, y: 1556, k: 279, light: 1, t: 0 }, { expr: "loving", look: [.7, -.2] })],
-  measure: ["candle", () => beam(250) + girl(665, 1015, 230) + dad("measure", { x: 356, y: 760, k: 330, beamY: 250, flip: true, light: 1, t: 0 })],
+  measure: ["candle", () => beam(250) + girl(665, 1015, 230) + dad("measure", { x: 300, y: 760, k: 330, beamY: 250, flip: true, light: 1, t: 0, near: { grip: [650, 896] } })],
   lean: ["candle", () => { const g = [742, 1290], st = { x: 215, y: 690, k: 420, beamY: 60, flip: true, light: 1, near: { ring: true, grip: g, r: 62, ang: -8, wristAng: 160 } }; return dad("lean", st, { expr: "humming" }, girl(850, 980, 300) + `<path d="M742 1150L735 1480" stroke="${E.ink}" stroke-width="112" stroke-linecap="round"/><path d="M742 1150L735 1480" stroke="${M.swe}" stroke-width="98" stroke-linecap="round"/>`); }],
   lookBack: ["candle", () => table(1500) + dad("lookBack", { x: 818, y: 680, k: 260, light: 1 })],
   doorOut0: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .12 })], doorOut1: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .5 })], doorOut2: ["candle", () => doorBox() + dad("doorOut", { rect: door, k: 286, u: .74 })],
@@ -52,6 +52,11 @@ const STRIPS = {
   hug: ["morning", 8, (u) => dad("hug", { x: 380, y: 1500, k: 300, u }, { expr: "loving" }, girl(690, 900, 266))],
 };
 export function frame(name, u) { WL.resetIds(); const [m, , f] = STRIPS[name]; WL.mood(m); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${WL.defs()}<rect width="1080" height="1920" fill="${{ candle: M.logD, moon: M.sky, morning: M.plank, stove: M.logD }[m]}"/>${f(u)}</svg>`; }
+// the proof as a board for limbgate: one second per cell, then each strip over two seconds
+const IDS = Object.keys(CELLS).filter((q) => !["hands", "rings", "walkFar"].includes(q)), SN = Object.keys(STRIPS);
+export const W = 1080, H = 1920, FPS = 30, HEAD = "", DUR = IDS.length + SN.length * 2, LINES = [];
+export const TIMELINE = [...IDS.map((q, i) => ({ id: "S" + String(i + 1).padStart(2, "0"), at: i, end: i + 1 })), ...SN.map((q, i) => ({ id: "S" + String(IDS.length + i + 1).padStart(2, "0"), at: IDS.length + i * 2, end: IDS.length + i * 2 + 2 }))];
+export function draw(t) { return t < IDS.length ? cell(IDS[Math.floor(t)]) : frame(SN[Math.min(SN.length - 1, Math.floor((t - IDS.length) / 2))], ((t - IDS.length) % 2) / 2); }
 if (process.argv[1]?.endsWith("wendigo-proof.mjs")) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; }, out = arg("--out", "/tmp/wen-b"), what = process.argv[2] ?? "one", id = arg("--name", what); mkdirSync(out, { recursive: true });
   const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
