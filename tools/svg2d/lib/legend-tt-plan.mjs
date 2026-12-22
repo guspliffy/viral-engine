@@ -35,6 +35,11 @@ export const VIEWS = {
   CLIMB: { key: "crawl-head-on (pose) + monster sheet, Hana", shots: "31", capY: 330, what: "two framings: (a) from behind Mika's shoulder: Hana climbs over the table straight at us, elbow, chest, belt, then only the blue sheet dragging over the wood, tangerines rolling, shoulders above her head; (b) Mika pushes back to the wall, legs pulled out, Hana's arms come round, the scarf lies round them both", tableY: 1240, heads: { hana: { x: 560, y: 830, k: 430, yaw: 0 }, mika: { x: 400, y: 700, k: 330, yaw: 24 } } },
   WALL: { key: "I8", shots: "32", capY: 205, what: "the last picture = frame 0: the same two faces in the same places, one red scarf, below them a hand round the same ankle: Hana's hand on the frost; Mika sits at the wall, knees up, white socks; Hana beside her ends at her belt, the blue sheet flat on the mats with a tangerine on it", heads: { mika: { ...TWIN.mika, yaw: 22 }, hana: { ...TWIN.hana, yaw: -30 } }, ankle: TWIN.ankle, floorY: 1700, belt: { x: 830, y: 1330 } },
 };
-export const PLANTS = {}, KNOCKS = {};   // KNOCKS[shot] = [t, t, t, t] (three and one), same clock
+export const PLANTS = {
+  1: [0.2], 3: [2.08, 2.38], 15: [0.05, 0.19, 0.33, 0.47, 0.61, 0.75, 0.89, 1.03, 1.17, 1.31, 1.45, 1.59, 1.73, 1.87, 2.01],   // SA
+};
+export const KNOCKS = {
+  12: [0.15, 0.32, 0.49, 0.79, 1.1, 1.27, 1.44, 1.74],   // SA: Hana's elbow three and one, Mika's mitten the same back
+};   // KNOCKS[shot] = [t, t, t, t] (three and one), same clock
 export function cam(z = 1, [px, py] = [540, 960], [dx, dy] = [0, 0], rot = 0) { const r = (v) => Math.round(v * 1000) / 1000; return `translate(${r(px + dx)} ${r(py + dy)})${rot ? ` rotate(${r(rot)})` : ""} scale(${r(z)}) translate(${r(-px)} ${r(-py)})`; }
 export { clamp };

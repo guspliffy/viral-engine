@@ -98,7 +98,7 @@ function trunkMap(P, k, S, sg) {
   const at = (s, d) => { const q = clamp(s) * N, i = Math.min(N - 1, Math.floor(q)), u = q - i, c = l2(C[i], C[i + 1], u), v = l2(n[i], n[i + 1], u), w = lerp(W[i], W[i + 1], u), e = (s < 0 ? s : s > 1 ? s - 1 : 0) * 2.2, t = [C[Math.min(N, i + 1)][0] - C[Math.max(0, i - 1)][0], C[Math.min(N, i + 1)][1] - C[Math.max(0, i - 1)][1]], l = Math.hypot(...t) || 1; return S([c[0] + v[0] * w * d * flip * (up ? 1 : -1) * -1 + t[0] / l * e, c[1] + v[1] * w * d * flip * (up ? 1 : -1) * -1 + t[1] / l * e]); };
   return at;
 }
-function armOf(o) {      // { sh, el, wr } screen px; who, stage, k, lift, coat colours; -> { upper, fore, sleeve }
+export function armOf(o) {      // { sh, el, wr } screen px; who, stage, k, lift, coat colours; -> { upper, fore, sleeve }
   const { sh, el, wr, k, who, stage, dark = 0, side = 1 } = o, teke = who === "teke", K = skinOf(who, stage), w = lw(k), dk = (c) => dark ? mix(c, E.ink, dark) : c, thin = teke ? 1 : stage >= 3 ? 1.0 : 1.12;
   const U = sample([sh, l2(sh, el, .5).map((v, i) => v + o.bow * [-(el[1] - sh[1]), el[0] - sh[0]][i] / (dist(sh, el) || 1)), el], 6), F = sample([el, l2(el, wr, .5).map((v, i) => v + (i ? -.02 * k : 0)), wr], 5);
   const uw = teke ? (s) => k * (.075 + .085 * Math.exp(-((s / .11) ** 2)) + .035 * Math.exp(-(((1 - s) / .1) ** 2)) + .012 * Math.sin(s * Math.PI)) : (s) => k * thin * ((o.upv ? .1 : .115) + (o.upv ? .03 : .05) * Math.exp(-((s / .16) ** 2)) + .02 * Math.exp(-(((1 - s) / .12) ** 2)) - (stage >= 2 ? .03 * s : 0));
