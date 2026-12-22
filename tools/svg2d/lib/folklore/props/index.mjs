@@ -90,3 +90,7 @@ PROPS.push(
     tags: ["phone", "telephone", "wall", "dial", "cord", "usa", "1995", "hall"], keys: ["ring", "o"], size: { len: 60, w: 20 }, look: BKL, anchor: "centre",
     draw: (st = {}, o = {}) => BKP.shelf.phone(st, o), hold: (k, st = {}) => BKP.holdSpec(k, st) },
 );
+
+// The wife who never eats (Futakuchi-onna, Japan): farmhouse props (two-mouths.mjs, drawings in tools/svg2d/lib/legend-tm-props.mjs).
+import { TMX } from "./two-mouths.mjs";
+PROPS.push(...TMX);
