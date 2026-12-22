@@ -1,0 +1,23 @@
+# churchyard scenes (SB, 22 Dec 2026); every strip looked at, 12 fps
+intended S12 ARM_POP gudrun.L* she snatches at the bell rope, the hand falls back after the miss
+intended S12 HAND_POP gudrun.L* the same snatch
+intended S13A ARM_POP gudrun.L* the swinging bell rope carries her hand, close-up k 330
+intended S13A HAND_POP gudrun.L* the same swing, the hand never leaves the rope
+intended S13B ARM_POP gudrun.R* the seam rips: her arm springs free
+intended S15A ARM_POP sister.* she comes running, one sample before the stop
+intended S15A LEG_POP sister.* running step
+intended S15A ARM_SHORT sister.* a child, five heads tall (dr-sister.mjs)
+intended S15B ARM_SHORT sister.* a child, five heads tall (dr-sister.mjs)
+intended S15A HAND_SIZE sister.* mitten hand of the child, as key I6
+intended S15B HAND_SIZE sister.* mitten hand of the child, as key I6
+intended S21B ARM_POP gudrun.* her hands go down with the collapsing coat
+intended S21B HAND_POP gudrun.* her hands go down with the collapsing coat
+intended S21C ARM_POP gudrun.L* the arm shoots through the sleeve, 0.4 s
+intended S21C HAND_POP gudrun.* the arm shoots through the sleeve, then closes the coat
+intended S22 ARM_POP sister.R* the lamp follows the trail back to the coat
+intended S22 HAND_POP sister.R* the lamp follows the trail back to the coat
+intended S24 ARM_POP gudrun.L* "Don't ring it!": her hand flies up toward the church
+intended S24 HAND_POP gudrun.L* the same gesture
+intended S24 ARM_RATIO gudrun.L* the elbow comes toward us while the arm turns up, one sample
+intended S24 ARM_SHORT gudrun.L* foreshortened while the arm turns up, one sample
+intended S11 KNEE_BACK faxi.* a horse: hocks bend backwards
