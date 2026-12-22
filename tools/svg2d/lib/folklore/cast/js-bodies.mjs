@@ -203,8 +203,10 @@ const GIRL = {
   },
   drop(st) {   // 0-0.35 she sinks through her knees, 0.35-0.9 rolls to the left over her shoulder, 0.9-1 comes to rest in a crouch
     const u = clamp(st.u ?? 0), d = ease(u / 0.36), r = ss(0.26, 0.9, u), tk = ease(Math.sin(Math.PI * r) * 1.8), y = FLOOR.girl, c = [26, y - 112], go = -270 * ss(0.2, 1, u), air = r > 0 && r < 1 ? 1 : 0;
-    const post = [spin(c[0], c[1], r < 1 ? -360 * r : 0), ([x, z]) => [x + go, z + 4 * tk + (r < 1 ? 26 * Math.sin(TAU * r) ** 2 - 165 * Math.max(0, -Math.cos(TAU * r)) : 0)]], hx = -48 * d, hd = 118 * d - 4 * tk;
-    return whole("girl", st, { view: "side", hp: [lerp(6, 18, d) + 8 * tk, lerp(-61, -52, d) + 14 * tk], hip: [hx, hd], rot: 34 * d + 34 * tk, free: d > 0.05, post, head: { yaw: 80, pitch: 24 * d + 24 * tk, roll: 6 * d }, feet: [{ x: lerp(-14, -6, d) + 14 * tk, y: y - 24 * tk, pitch: 20 * tk, lift: air }, { x: lerp(14, 20, d) + 12 * tk, y: y - 3 - 26 * tk, pitch: 20 * tk, lift: air }],
+    const hx = -48 * d, hd = 118 * d - 4 * tk, rot = 34 * d + 34 * tk, hp = [lerp(6, 18, d) + 8 * tk, lerp(-61, -52, d) + 14 * tk], turn = spin(c[0], c[1], r < 1 ? -360 * r : 0), up = (q) => { const z = spin(0, 218, rot)(q); return [z[0] + hx, z[1] + hd]; };
+    // whatever is lowest while she turns (head, back, seat, feet) lies on the floor
+    const low = Math.max(...[[up(hp), 56], [up([-20, 60]), 34], [up([-10, 200]), 40], [[10, y - 24 * tk - 8], 8]].map(([q, w]) => turn(q)[1] + w)), post = [turn, ([x, z]) => [x + go, z + (air ? (y - low) * ss(0, 0.12, r) * (1 - ss(0.9, 1, r)) : 0)]];
+    return whole("girl", st, { view: "side", hp, hip: [hx, hd], rot, free: d > 0.05, post, head: { yaw: 80, pitch: 24 * d + 24 * tk, roll: 6 * d }, feet: [{ x: lerp(-14, -6, d) + 14 * tk, y: y - 24 * tk, pitch: 20 * tk, lift: air }, { x: lerp(14, 20, d) + 12 * tk, y: y - 3 - 26 * tk, pitch: 20 * tk, lift: air }],
       near: { W: l2(l2([2, 196], [70, 150], d), [66, 172], tk), bend: 1, pose: "rest", side: 1 }, far: { W: l2(l2([22, 190], [78, 146], d), [72, 168], tk), bend: 1, pose: "rest", side: 1 } });
   },
   // key-I7, typed in key px: on her knees, turned to the right, the near arm goes up to a mouth
