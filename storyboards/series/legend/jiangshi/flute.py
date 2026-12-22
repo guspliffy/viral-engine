@@ -193,7 +193,7 @@ def held_flute(tl, t0, dur, tb=None, a0=1.0, a1=0.15, tone0=0.0, tone1=3.2, rate
     if tb is not None:   # the note breaks: it falls into air, the tube still hisses at 2x the pitch
         h = hiss(n, 2 * hz(A4) * 1.5, 1.0, 1)
         he = np.interp(t, [tbk - 0.15, tbk + 0.05, tbk + 0.5, dur], [0, 1, 0.65, 0.0]) if hiss_from is None else np.interp(t, hiss_from[0], hiss_from[1])
-        y = y + h * he * hiss_lvl * np.abs(y).max() * 0.55 / max(np.abs(h).max(), 1e-9) * 3
+        y = y + h / max(np.abs(h).max(), 1e-9) * he * hiss_lvl * 2.0 * a1 * np.abs(y).max() / max(a0, 1e-3)    # breath as loud as the thin note was
     tl.put(t0, y * (1 - floor) + 0 * y)
 
 # ---------------------------------------------------------------- strings, brass, plucks (same real-recording engine)

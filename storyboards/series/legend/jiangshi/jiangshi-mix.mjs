@@ -109,11 +109,11 @@ const bell = (t, db, why, { far = 0, take = 0, len = 1.2 } = {}) => one("kr-iron
 const breathMom = (t, db, why, take = 2, stretch = 3.1, fo = 0.5, len = 3.1) => one("dr-breath", t, db, why, len, { take, pre: tempo(2.2 / stretch) + lpf(3000), fo, fi: 0.2 });   // her sleeping breath, one full breath = 3.1 s
 
 // ==== ROOMS (never digital silence)
-bed("cl-room", 0, DUR, -50, "room tone, always", { fi: 0.05, fo: 0.02 });
+bed("cl-room", 0, DUR, -55, "room tone, always", { fi: 0.05, fo: 0.02 });
 bed("winter-wind", 0, S(4, 0.15), -35, "snow wind through the open door", { pre: lpf(2500), fi: 0.05, fo: 0.02 });
 bed("winter-wind", Fr(4, "B"), S(6, 0.1), -37, "wind again, door still open", { pre: lpf(2500), take: 1, fi: 0.8, fo: 0.4 });
 bed("winter-wind", S(8), S(8, 2.0), -34, "wind at the open door as he leaves", { pre: lpf(2200), take: 1, fi: 0.3, fo: 0.03 });
-bed("torch-flame", S(5), DUR, -55, "the candle, the lamp dish", { pre: lpf(2800) + hpf(200), fi: 0.8, fo: 0.3 });
+bed("torch-flame", S(5), DUR, -58, "the candle, the lamp dish", { pre: lpf(2800) + hpf(200), fi: 0.8, fo: 0.3 });
 // ==== SHOTS 1-3: he sniffs the room for breath
 sniff(S(1, 0.02), -25, "nostrils open", 0); one("re-paper-rustle", S(1, 0.35), -26, "paper pulled to teeth", 0.5, { take: 0, fo: 0.2 });
 fold(S(1, 0.95), -28, "paper drops back", 1); sniff(S(1, 1.55), -27, "second sniff", 3, 0.78); one("re-paper-rustle", S(1, 1.62), -26, "paper pulled again", 0.5, { take: 3, fo: 0.2 });
