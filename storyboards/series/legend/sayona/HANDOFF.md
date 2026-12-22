@@ -48,4 +48,4 @@ garment `pyjamaStar`; woman hair `pinned`, garment `cardigan`; moves driveSit, r
 Father = gunslinger-ref (the Kishi's charming voice), girl = zoe-girl-C, mother = drude-woman-3-clean, La Sayona = legend-woman-ref, storyteller = reaper-ref. All 26 lines chosen, checked (words, brightness, clean ends); Jonny has not judged them by ear yet.
 
 ## Running
-- nothing
+- nothing. DELIVERED 22 Dec 2026 12:30 Berlin: final/sayona-1.08x.mp4 (84.5 s), cover/sayona-cover-9x16.jpg, DELIVERY.md in the clip folder. The clip PR waits for "merge it", PR 535 (word check) for "add them".

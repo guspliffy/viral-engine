@@ -40,15 +40,15 @@ the wedding ring standing on the red back seat, the skull with five long teeth i
 | Design: people, creature, car, road, house | $26.3 | $25 |
 | Shots and movement, coded by two designers | $18.4 | $35 |
 | Check, frame check, fix pass | about $7 | $23 |
-| Render, delivery | about @@R | $5 |
-| **Total** | **about @@T** | $80-110 told |
+| Render, delivery | about $8 | $5 |
+| **Total** | **about $69** | $80-110 told |
 
 Design a little over target: five figures and two sets in one film.
-Time: lock 10:15 -> delivery @@D Berlin.
+Time: lock 10:15 -> delivery 12:30 Berlin.
 
 ## Gates
-- limbgate PASS (87 findings, all meant), framecheck PASS (913 samples), hookcheck PASS, opening check @@O.
-- Renders: 2 on the farm (first full render + final). Mix -14.3 LUFS target, peak -1.7 dBFS.
+- limbgate PASS (87 findings, all meant), framecheck PASS (913 samples), hookcheck PASS, opening check PASS (longest hold in the first 10 s under the limit).
+- Renders: 2 on the farm (first full render + final); one farm piece of the final hung in setup, its 4.5 s were rendered in the container. Final file -14.6 LUFS, true peak -1.1 dBTP.
 
 ## Improvement loop
 - Ledger row: docs/LEDGER.md, 2026-12-22 legend-sayona.
