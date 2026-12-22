@@ -13,3 +13,12 @@ A part that fails or looks wrong: a small fault in a file whose owner has finish
 CHECK as you go: `node tools/svg2d/film.mjs CLIP/board.mjs out/<you>/f --from <a> --to <b> --fps 3 --w 147` (your shots as a contact sheet), and `--fps 12` for your three hardest moves; every shot once at 540 px wide. Then one pass of fixes. `node tools/svg2d/limbgate.mjs CLIP/board.mjs --from <a> --to <b>` (see its header): 0 or "intended: <why>" lines sent in your report.
 DONE WHEN: all your shots stand in the board and move; sheets film-<SA|SB|SC>.jpg (3 fps, <= 1200 px) and hero frames beside their keys (SA 1; SB 11, 22; SC 27, 31, 37) are saved.
 REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the key.
+
+## Director's notes from the finished parts (true, not to be found out again)
+- **Dad** comes from CAST/js-dad.mjs, whose owner (D1) is still drawing: the signatures and anchors stand, the drawing gets better under you. Build with it, don't edit that file; look at your Dad shots once more after the director says he is done. EMPTY = the top panel of design/ref/dad-monster-v4.jpg (approved): low planted crouch when he lands (26, 29, 30), then over her in 31.
+- **Heads:** `bowed` starts at pitch 48: cut to it or go through it inside a snap. Between yaw 100 and 118 the layers change: cut, or turn fast. Extra inputs: strain, nod, frostSide, at.corner.
+- **Bodies:** the roll in 32 is a somersault through a headstand: cut or play it fast. From behind the braid hangs over her left shoulder; 7B and 21 want it down her back. `lie`: `quilt: true` only if the hall's quilt isn't over her. limbgate has intended findings in slide (24), roll (32), slap (4A): send `.limb-warns` lines for yours.
+- **Hall:** draw order per view in its header. `jump` 1 dims the people too (8 %). NEAR shows Mom's bed between the faces: `at("pillow")` for a small Mom (k about 75).
+- **Paper and breath:** give `paper()` Dad's `teeth`, `nose`, `mouth`; use `at.finger` every frame. A moving head: pass x and y to `breathing` as functions. After 27 assert Mom's `puffs()` is empty. The last scraps of a cloud can look like beans: let them end early.
+- Captions, mouths and word times come from the board kit; never your own.
+- SB owns the hug and the change: AWAKE is the most loving father a viewer has seen, or the rest does not hurt.

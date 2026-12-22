@@ -1,13 +1,14 @@
-# Jiangshi: look notes for the build (Opus 5.6, 22 Dec 2026, STORY v2). Draft: final only after Jonny's look OK
-Pictures: dad-sheet-v2 (his look), key-I1-v2 (first frame), key-I7 (last frame). The first sheet was too tame, the first I1 is rejected and not kept.
+# Jiangshi: look notes for the build (Opus 5.6, 22 Dec 2026, STORY v2). FINAL: look OK 22 Dec 20:00 Berlin
+**Order when notes differ: `dad-monster-v4.png` top panel + its bullet list (EMPTY) > section SCARIER STILL > dad-sheet-v2 > the table below.**
+Pictures: dad-monster-v4 (EMPTY), dad-sheet-v2 (ASLEEP body, AWAKE head, robe), key-I1-v2 (first frame), key-I7 (last frame). The first sheet was too tame, the first I1 is rejected and not kept.
 No lettering anywhere: the paper carries painted red strokes and curls, never real or fake characters. No blood, no fangs, no long nails.
 
 ## 1. Dad (stock man `fine`, H 6.4, coded by Opus): one body, three states
 | state | shots | body | face |
 |---|---|---|---|
-| ASLEEP, paper on | 1-10 | stiff as a plank, arms straight out when he follows breath, straight down when the paper is flat | pale gold wax #d9bd7e / #a98a4f, frost on lashes, brows, hair; eyes shut; only the nostrils live |
+| ASLEEP, paper on | 1-10 | stiff as a plank, arms straight out when he follows breath, straight down when the paper is flat | pale gold wax #d9bd7e / #a98a4f, frost on lashes, brows, hair; lids shrunk to slits, milky white behind them, never napping; teeth bare; the nostrils live |
 | AWAKE, he is Dad | 11-20 | still stiff in elbows and knees, but the head is soft and quick, shoulders drop | the gold warms (#dcb282 / #b5875a), eyes open, warm brown; laugh lines. The only state with a smile |
-| EMPTY | 21-37 | stiff again, faster, the head leads by the nose | gold goes grey-green (#a9ad86 / #6d7558), eyes white with one black pinpoint, jaw dropped to the collar, long narrow teeth, the dark mouth pulls air in |
+| EMPTY | 21-37 | stiff again, faster, the head leads by the nose | gold goes grey-green (#a9ad86 / #6d7558), eyes white with one black pinpoint, laugh lines cracked open, jaw hanging loose to the breastbone, long narrow teeth, white glow in the throat |
 **Real danger (Jonny 22 Dec 19:04 on all monsters: "really dangerous and close to even disturbing").** Almost human, but wrong; no gore, no fangs, hands stay simple.
 - Always the same man, by four marks: thick straight brows, broad nose, widow's peak, two deep laugh lines. AWAKE has nothing frightening in it, that is what makes EMPTY hurt.
 - ASLEEP: cracked wax skin, sunk cheeks, dark sockets, dry lips drawn back from long narrow teeth; neck stretched forward like an animal on a scent, head lower than the shoulders, arms too long. When he sniffs, the paper shows the shape of the open mouth.
@@ -41,7 +42,14 @@ The sheet stays the base (robe, colours, hair, teeth, shoulder blades, the four 
 **How he moves (half of the fear):** quite still, then too fast, never in between: 1.0-1.5 s frozen, 3-4 frames of move, frozen again. The head arrives first and the body follows it. The head can turn further than a neck allows (shot 25, 29, 35: 150 degrees while the shoulders stay). When he smells, only the nostrils and the ribs move.
 **Light:** in 1-3 and 21-37 the candle is below him, half of the face black; the eyes and the teeth are the lightest things in the picture after her breath.
 **Must stay true:** at a glance on a phone he is still the man from shot 11 (brows, broad nose, widow's peak, laugh lines). Never funny: no wobble, no bouncing jaw, no tongue. The staging rule above still holds.
-**Gate in the build:** the father is coded only after Jonny's yes to the new sheet (T1 shows it and writes the result here).
+**The painted answer: `design/art/dad-monster-v4.png` (22 Dec 19:47 Berlin). EMPTY = its big TOP panel; it wins over dad-sheet-v2 and over the text above where they differ:**
+- Lower face: the two laugh lines have cracked open from the nose to the chin, the jaw hangs as a loose piece on dry wax strips; one tall black hole, never a grin; one row of teeth at the top, one on the hanging jaw; white glow deep in the throat (it grows while he drinks).
+- Half of the face black, half lit, hard edge down the nose; candle from below, ice-blue rim on hair, sleeves and frost; round lidless eyes, white with one black pinpoint. Robe torn open at the side over bars of ribs; icicles on the sleeves; patch on his left sleeve.
+- Hands from it: the big dark three-lobed silhouette, but plain: one shape, the lobes run out into dark points, NO separate nails, no knuckles, a few frost lines at the wrist only. AWAKE and ASLEEP keep the soft mitten hands of dad-sheet-v2; the points grow in shot 21.
+- Posture: this low, planted crouch = where he lands in 26, 29 and 30. In 31 he comes up over her into the frame 0 pose (long neck, straight arms), with this face.
+- NOT from it: the paper panel (there his eyes are closed: use white slits, teeth pressing through the paper, gold wax skin of dad-sheet-v2), the small dead head (too mild; it is only the first 0.4 s of shot 22, then the cracks run and the jaw drops), the walk on all fours with neat shoes.
+- `dad-monster-v3-google.jpg` = not used, only kept for its bony shoulders.
+**APPROVED: Jonny 22 Dec 20:00 Berlin, card cmsg_01YCKTvBCTSRKePBnonvhTQZBHYxD5mBWtZfVDEFvBRpVk: "Yes, build him like this". The father can be coded.**
 
 ## 2. Breath, the whole game (`breath(person, t, amount)`, shared piece)
 A white cloud, big and readable (180-260 px), soft hand-cut edge, 1.2 s life. **Every living mouth makes one in every shot, no dead mouth ever does.** From shot 27 on Mom makes none: a check per frame, not by eye. Holding = cheeks +18 %, shoulders up, no cloud.

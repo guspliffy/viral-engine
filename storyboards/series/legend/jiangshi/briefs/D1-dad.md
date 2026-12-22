@@ -14,3 +14,16 @@ MOVES: frozen 1.0-1.5 s, 3-4 frames of move, frozen; the head first, the body 3 
 Light: `light` from below (candle) with half of the face black and sockets dark, one cold rim; eyes and teeth the lightest things after her breath. Never blood, never a comic face: look at every head at 180 px and ask "would a stranger laugh?".
 DONE WHEN: sheets dad-heads.jpg (all states and expressions), dad-turn.jpg, dad-poses.jpg (each pose at its JP size, with ovals for the others), dad-keys.jpg (hang beside key-I1, post beside key-I7, heads beside the approved sheet, same size), dad-change.jpg (22 at 12 fps), dad-motion.jpg (snap, jerk, unhook, arms shut). limbgate on a small proof board 0 or "intended: <why>". A close head <= 120 KB, a whole figure <= 200 KB, small (k < 140) <= 60 KB.
 OUT OF SCOPE: girl, room, breath, shots.
+
+## THE APPROVED SHEET (Jonny, 22 Dec 20:00: "Yes, build him like this"): CLIP/design/ref/dad-monster-v4.jpg
+Read DESIGN.md section 1 "The painted answer". Where this block differs from the text above or from SHOT-SPEC, this block wins.
+- **EMPTY = its big TOP panel, match it:** the laugh lines have cracked open from the nose to the chin, the jaw is a loose piece hanging on dry wax strips; ONE tall black hole, NEVER a grin (a wide even grin looks comic); one row of long narrow teeth at the top, one on the hanging jaw; cold white glow deep in the throat (`throat` grows while he drinks); face split by a hard edge down the nose, one half black, the other lit from below by the candle; ice-blue rim on hair, shoulders, sleeves and frost; round lidless white eyes with one black pinpoint each; dark veins and dry cracks in the skin; robe torn open at the side over bars of ribs; icicles on sleeves and hem; the patch on HIS left sleeve, torn, threads hanging.
+- **EMPTY hands:** the big dark three-lobed silhouette of the panel, but plain: ONE shape whose lobes run out into dark points, NO separate nails, no knuckles, a few frost lines at the wrist only. AWAKE and ASLEEP keep the mitten hands of js-hands.mjs. `points` 0..1 grows the one into the other in shot 21 (this replaces `claw`).
+- **The low planted crouch of the panel is the landing pose** of 26, 29, 30 (`land`): head low in front between the raised shoulder horns, straight arms planted wide, coming AT us. Head at least 1.6 x hers whenever they share a picture. In 31 he rises over her into the frame 0 pose (`hang`) with THIS face.
+- **ASLEEP** = body, gold wax skin and paper of dad-sheet-v2, with milky white slits under shrunk lids (not closed eyes as in the panel lower middle), and the teeth pressing through the paper as in that panel.
+- NOT from the sheet: the small dead head at the bottom right (only the first 0.4 s of 22), the all-fours walk with neat shoes. key-I7's father is the old tame one: staging only.
+- AWAKE does not change by a line: dad-sheet-v2 and the head at the bottom, second from right.
+- Work the top panel first, at full size, beside the sheet. It is what Jonny said yes to.
+
+## So that three composers can start while you finish
+WITHIN YOUR FIRST 20 MINUTES commit js-dad.mjs with the complete exports, the final signatures, the USAGE header, every pose returning a rough but correctly placed figure with all `at` points. After that change only the drawing, never a signature or an anchor's meaning. Say so in the commit: "D1 API stands".
