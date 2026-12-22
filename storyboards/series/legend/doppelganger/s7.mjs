@@ -12,7 +12,7 @@ D[15] = (t, x) => { const V = cam("MIRROR", t, x, { z: 1.05, at: [520, 900], fro
   return SC.scene(V, t, { die: x.die, door: 80, snowIn: 0.2, wreath: false, mirror: { m: s.m, ...MI.GLASS15, zoom: 0.5, pan: [-8, 110], glare: s.glare, dz: -30 }, cast: [
     ...SH.familyPair(t, { pin: { klara: L(850, 2380, 290), mama: L(1070, 2400, 268) } }),
     { spot: "dg15", z: 95, draw: (p) => SC.girl({ ...p, ...L(150, 2440, 315) }, "back", { double: 1, st: { lean: track(t, 0, [50.3, 1.5, 20], [52.2, -1, 10]) } }) },
-    Pa("papa15", "holdMirror", { st: { corners: cor }, head: head(t, { expr: (q) => exprs(q, "urgent", [50.6, "shock", 14]), look: (q) => track(q, [0.3, 0.6], [50.7, [-0.8, 0.3], 5], [51.7, [0.6, 0.5], 5]), pitch: 6 }) })] }); };
+    Pa("papa15", "holdMirror", { st: { corners: cor }, head: head(t, { expr: (q) => exprs(q, "urgent", [50.6, "shock", 14]), look: (q) => track(q, [0.3, 0.6], [50.7, [-0.8, 0.3], 5], [51.7, [0.6, 0.5], 5]), pitch: 6 }) }, { mirror: false })] }); };
 
 // ---------------------------------------------------------------- shot 16
 const a16 = (t, x) => { const V = cam(punch("DOOR-FACE", 1.15, [540, 780], [600, 900]), t, x, { z: 1.05, at: [600, 900], to: 54.95 }), sl = [205, 1130];

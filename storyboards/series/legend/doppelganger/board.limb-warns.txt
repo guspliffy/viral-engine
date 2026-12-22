@@ -1,0 +1,19 @@
+# Doppelgaenger limb triage (build thread, 22 Dec 2026). Looked at in 5 fps strips of the whole film by the director.
+intended * ARM_RATIO mama.*   drawn foreshortened poses (table, stroke, hug, guard): forearm toward the viewer, puppets are typed off the key art
+intended * ARM_RATIO papa.*   drawn foreshortened poses (table, mirror, match): forearm toward the viewer, puppets typed off the key art
+intended * ARM_SHORT mama.*   foreshortened toward the viewer, 1.7-1.9 heads, reads right in the strips
+intended * ARM_SHORT papa.*   foreshortened toward the viewer, 1.7-1.9 heads, reads right in the strips
+intended S19 ARM_RATIO dg.*   hand raised before the chest, forearm toward the viewer
+intended * WRIST_BEND klara.L   spoon fist: the hand turns up from a forearm lying on the table, as in key I1
+intended S13 WRIST_BEND mama.*   hand laid round Klara's head, seen from its back
+intended * HAND_IN_FACE *   hand on hair / brow, or a hand far behind a head in the foreground: looked at
+intended S15 *_POP *   first frame of the mirror spin: the mirror's old pose is sampled over the cut
+intended S15 ARM_LONG papa.*   arms inside the glass during the spin, one frame, off the pane
+intended S15 ELBOW_UP papa.*   inside the glass during the spin
+intended S07 *_POP mama.*   she steps up to the pane from below the frame at the cut
+intended S08 LEG_POP dg.*   running legs at full stride, about 68 px
+intended S24 *_POP dg.*   the palm is pulled away from the glass line at once: the story's point
+intended S24 HAND_EDGE dg.*   the hand leaves the frame with her
+intended S25 HAND_EDGE papa.*   Papa's hand with the match comes in from the frame edge
+intended S18 HAND_EDGE mama.*   close-up of two hands, her sleeve enters at the edge
+intended S01 HAND_EDGE papa.*   Papa cut by the frame edge as in key I1
