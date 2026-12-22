@@ -20,8 +20,10 @@ import { SETS as KUNTILANAK } from "./kuntilanak.mjs";
 import { SETS as WENDIGO } from "./wendigo.mjs";
 import { SETS as REDENVELOPE } from "./red-envelope.mjs";
 import { SETS as DULLAHAN } from "./dullahan.mjs";
+import { SETS as TWOMOUTHS } from "./two-mouths.mjs";
+import { SETS as TMOUT } from "./two-mouths-out.mjs";
 
-export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON, ...JOROGUMO, ...LUSCA, ...DOPPEL, ...KUNTILANAK, ...REDENVELOPE, ...DULLAHAN, ...WENDIGO];
+export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON, ...JOROGUMO, ...LUSCA, ...DOPPEL, ...KUNTILANAK, ...REDENVELOPE, ...DULLAHAN, ...WENDIGO, ...TWOMOUTHS, ...TMOUT];
 
 export function byId(id) {
   const e = BANK.find((s) => s.id === id);
