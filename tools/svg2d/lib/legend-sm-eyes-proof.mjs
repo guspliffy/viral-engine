@@ -20,7 +20,12 @@ T.marble = () => bg() + [["brown", 1], ["blue"], ["green"], ["grey"]].map(([c, f
 T.sack = () => bg() + SK.sack({ x: 270, y: 330, k: 380, look: [0, 900], glows: 3 }).svg + SK.sack({ x: 790, y: 330, k: 380, ang: 14, string: 0.6, glows: 4, look: [1080, 0], t: 1 }).svg
   + SK.sack({ x: 270, y: 880, k: 380, open: 1, string: 1, glows: 3 }).svg + SK.sack({ x: 800, y: 900, k: 360, pull: [-0.34, -0.1], open: 0.5, string: 1, ang: 10, glows: 2 }).svg
   + SK.sack({ x: 150, y: 1640, k: 700, hole: { eye: "brown", u: 1, at: [0.1, 0], r: 0.186 }, glows: 0, rim: "left", swing: 4 }).svg + SK.sack({ x: 840, y: 1400, k: 260, hole: { u: 0.5 }, glows: 2 }).svg + SK.sack({ x: 840, y: 1740, k: 260, hole: { u: 1, blink: 0.7 }, glows: 2 }).svg;
+T.in1 = () => SK.sackInside({ t: 0.5 }).svg; T.in2 = () => SK.sackInside({ t: 1, light: 0.8, look: [380, 700], hero: { gone: { R: 0.55, L: 1 }, blue: "L" }, hand: { on: "L", u: 0.95, grab: 0 } }).svg; T.in3 = () => SK.sackInside({ t: 1.3, light: 0.8, look: [380, 900], hero: { gone: { R: 0.85, L: 1 } }, hand: { on: "L", u: 1, grab: 1 } }).svg; T.in4 = () => SK.sackInside({ t: 0.5, zoom: 3 }).svg;
+T.up = (o) => () => SK.lookUp({ t: 1, ...o }).svg;
+const UPS = [["open .35", { open: 0.35, hand: { y: 300 } }], ["down", {}], ["wiggle", { t: 1.4, hand: { wiggle: 1 }, clinkers: 1 }], ["grab .6, dark .6", { dark: 0.6, hand: { grab: 0.6, x: 640 } }], ["half black", { dark: 1, hand: { grab: 1, x: 760, y: 640 } }]];
 const what = argv[0] ?? "marble", JOBS = {
+  inside: () => sheet("inside", [T.in1, T.in2, T.in3, T.in4].map((f, i) => ({ mood: "sack", label: ["17A", "21A reach", "21A grab", "zoom 3"][i], f })), 4, 290),
+  up: () => sheet("up", [{ key: "key-I5", label: "key-I5" }, ...UPS.map(([label, o]) => ({ mood: "sack", label, f: T.up(o) }))], 3, 390),
   sack: () => sheet("sack", [{ mood: "cold", label: "cold", f: T.sack }, { mood: "sack", label: "marble", f: T.marble }], 2, 560),
   marble: () => sheet("marble", [{ mood: "cold", label: "cold", f: T.marble }, { mood: "sack", label: "sack", f: T.marble }], 2, 540),
 };

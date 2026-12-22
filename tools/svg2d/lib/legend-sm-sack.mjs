@@ -179,7 +179,7 @@ export function sack(o = {}) {
   for (const [a, b] of [[-0.33, 0.36], [-0.22, 0.4], [0.25, 0.08], [0.255, 0.15]]) s += line(poly(P([[a - 0.018, b + 0.02], [a + 0.018, b - 0.02]]), false), M.sackR, k * 0.006);
   // the eyes inside press round and warm against the cloth; the darker spot is where each one looks
   const at = { glows: [] };
-  for (let i = 0; i < n; i++) { const [a, b, q] = GL[i], c0 = L([a, b]); let dx = Math.sin(t * 0.7 + i * 2), dy = Math.cos(t * 0.6 + i); if (look) { const l = Math.hypot(look[0] - c0[0], look[1] - c0[1]) || 1; dx = (look[0] - c0[0]) / l; dy = (look[1] - c0[1]) / l; }
+  for (let i = 0; i < n; i++) { const [a, b, q] = GL[i], c0 = L([a, b]); if (hole && Math.hypot(a - (hole.at?.[0] ?? -0.04), b - (hole.at?.[1] ?? 0.06)) < (hole.r ?? 0.16) + q * 1.3) continue; let dx = Math.sin(t * 0.7 + i * 2), dy = Math.cos(t * 0.6 + i); if (look) { const l = Math.hypot(look[0] - c0[0], look[1] - c0[1]) || 1; dx = (look[0] - c0[0]) / l; dy = (look[1] - c0[1]) / l; }
     const c = [c0[0] + dx * k * 0.03, c0[1] + dy * k * 0.03], R = q * k * (0.86 + 0.03 * Math.sin(t * 2.1 + i * 1.7)); at.glows.push(c);
     s += circ(c[0], c[1], R * 1.95, E.halo, 0.14) + circ(c[0], c[1], R * 1.5, E.glow, 0.24) + circ(c[0], c[1], R * 1.08, E.sandD) + circ(c[0], c[1], R * 0.94, E.glow) + circ(c[0] + dx * R * 0.14, c[1] + dy * R * 0.14, R * 0.68, E.sandL) + circ(c[0] + dx * R * 0.36, c[1] + dy * R * 0.36, R * 0.33, M.sack, 0.85) + circ(c[0] + dx * R * 0.4, c[1] + dy * R * 0.4, R * 0.15, M.sackD);
     s += line(path([[c[0] - R * 1.2, c[1] + R * 0.5], [c[0] - R * 0.5, c[1] + R * 1.16], [c[0] + R * 0.5, c[1] + R * 1.14]], false), M.sackD, lw * 0.5, 0.8); }
@@ -190,7 +190,7 @@ export function sack(o = {}) {
     s += fill(path(P(O)), M.sackL) + line(path(P(O)), E.ink, lw * 0.5) + fill(hd, E.pupil) + e + `<g ${u}>`;
     if (U > 0.01) s += marble({ x: m[0] + sh * R + bl * R * 0.16, y: m[1] + R * (0.06 + sh * 0.1), r: R * 0.93, col: hole.eye ?? "brown", fleck: hole.fleck ?? true, glow: 0.8, look: [(1 - ease(U)) * 2.6 + bl * 2.6 + (hole.look?.[0] ?? 0) * (1 - bl), (hole.look?.[1] ?? 0) * (1 - bl)], wide: hole.wide ?? 0.85, t, seed: 5 });
     s += fill(path(P([[c[0] - q * 1.2, c[1] - q * 1.2], [c[0] + q * 1.2, c[1] - q * 1.2], [c[0] + q * 1.1, c[1] - q * 0.7], [c[0], c[1] - q * 0.72], [c[0] - q * 1.1, c[1] - q * 0.4]])), E.pupil, 0.4) + "</g>" + line(hd, E.ink, lw * 0.9);
-    let th = ""; for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + jit(seed + i, 0.2), l = 0.05 + 0.1 * hash(seed + i * 5), b = a + jit(i + 3, 0.5), sw = Math.sin(t * 2 + i) * 0.008; th += path(P([[c[0] + Math.cos(a) * q * 1.04, c[1] + Math.sin(a) * q], [c[0] + Math.cos(b) * (q - l * 0.5), c[1] + Math.sin(b) * (q - l * 0.5) + 0.012], [c[0] + Math.cos(b + 0.15) * (q - l) + sw, c[1] + Math.sin(b + 0.15) * (q - l) + 0.03]]), false); }
+    let th = ""; for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + jit(seed + i, 0.25), l = q * (0.12 + 0.42 * hash(seed + i * 5) ** 2), b = a + jit(i + 3, 0.5), sw = Math.sin(t * 2 + i) * 0.008; th += path(P([[c[0] + Math.cos(a) * q * 1.04, c[1] + Math.sin(a) * q], [c[0] + Math.cos(b) * (q - l * 0.5), c[1] + Math.sin(b) * (q - l * 0.5) + 0.012], [c[0] + Math.cos(b + 0.15) * (q - l) + sw, c[1] + Math.sin(b + 0.15) * (q - l) + 0.03]]), false); }
     s += line(th, E.ink, k * 0.013) + line(th, M.sackR, k * 0.007); }
   s += o.rim === "left" ? line(path(P(body.slice(1, 6).map(([a, b]) => [a + 0.012, b])), false), E.moonRim, lw * 0.6, 0.8) : o.rim === "right" ? line(path(P(body.slice(7, 12).map(([a, b]) => [a - 0.012, b])), false), E.moonRim, lw * 0.6, 0.8) : "";
   // the neck: a gathered frill over the rope (or the front lip of the open mouth)
@@ -207,4 +207,120 @@ export function sack(o = {}) {
   const kp = L(kn); if (string < 0.98) s += `<ellipse cx="${r1(kp[0])}" cy="${r1(kp[1])}" rx="${r1(k * 0.027)}" ry="${r1(k * 0.022)}" fill="${M.sackR}" stroke="${E.ink}" stroke-width="${r1(lw * 0.8)}"/>`;
   Object.assign(at, { neck: L([0, -0.5]), mouth: L([0, ty]), stringEnd: L(e1), base: L([0, 0.5]), gripTop: L([0, -0.6]), left: L([-0.5, 0.1]), right: L([0.5, 0.1]) });
   return { svg: back + s, back, front: s, at };
+}
+
+// ---------------------------------------------------------------- hands seen from inside (soft mittens, girl's; 1 = wrist .. finger tips)
+// kind "palm": the open palm from below (key-I5); "back": the back of the hand from above, closing round a ball. fold 0 = spread .. 1 = fist
+const HANDS = { palm: { palm: [[-0.2, -0.04], [-0.24, 0.14], [-0.27, 0.34], [-0.23, 0.5], [-0.05, 0.58], [0.15, 0.56], [0.26, 0.44], [0.27, 0.26], [0.22, 0.08], [0.19, -0.04]],
+  F: [[-0.19, 0.42, 128, 0.37, 0.076], [-0.1, 0.5, 106, 0.44, 0.081], [0.045, 0.5, 90, 0.46, 0.084], [0.16, 0.45, 72, 0.42, 0.082]], T: [0.17, 0.22, 26, 0.45, 0.09] } };
+export function girlHand(o = {}) {
+  const { x = 560, y = 760, k = 900, ang = 0, side = 1, fold = 0, wiggle = 0, t = 0, root = null, ball = null } = o, H = HANDS.palm, u = k * 0.6, G = ease(fold);
+  const L = ([a, b]) => { const p = rot([a * side, b], ang); return [x + p[0] * u, y + p[1] * u]; }, lw = clamp(k * 0.009, 3.5, 9), wv = (i) => wiggle * Math.sin(t * 9 - i * 0.75);
+  const finger = ([bx, by, an, l, w], i, th) => { const a0 = an + wv(i) * 9 + (th ? G * 62 : (90 - an) * G * 0.55), bend = wv(i + 1) * 14 + (th ? 24 * G : 0), ph = th ? G * 0.25 : G * 2.62 + Math.max(0, wv(i)) * 0.22, l1 = l * 0.45, l2 = l * 0.55 * Math.cos(ph) * (1 - G * 0.1), l1b = l1 * (1 - 0.42 * (th ? 0 : G));
+    const c = (q) => [Math.cos(q * D), Math.sin(q * D)], d1 = c(a0), d2 = c(a0 + bend), m = [bx + d1[0] * l1b, by + d1[1] * l1b], e = [m[0] + d2[0] * l2, m[1] + d2[1] * l2]; return { P: tubePts(sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m, e].map(L), 4), [w * u * 1.04, w * u, w * u * (1.02 + 0.1 * G), w * u * (0.93 + 0.14 * G)], { root: true }), tip: L(e), mid: L(m) }; };
+  const F = H.F.map((f, i) => finger(f, i)), T = finger(H.T, 4, true), palm = path(H.palm.map(L)), ds = F.map((f) => path(f.P)), td = path(T.P);
+  const S = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}" stroke-linejoin="round"/>`; let s = S(palm) + ds.map(S).join("") + S(td);
+  const [cd, cu] = clip(palm), all = palm + ds.join("") + td, [ad, au] = clip(all), sh = side > 0 ? 1 : -1;
+  // skin, one hard shadow on the side away from the moon, a pale rim on the moon side
+  const tone = (d, off) => { const [e, c] = clip(d); return fill(d, M.skinS) + e + `<g ${c}><path d="${d}" fill="${M.skin}" transform="translate(${r1(-off * sh)} ${r1(-off * 0.5)})"/></g>`; };
+  s += tone(palm, u * 0.05) + tone(td, u * 0.03);
+  ds.forEach((d, i) => { s += tone(d, u * 0.028); });
+  s += cd + `<g ${cu}>` + fill(path([[-0.2, 0.06], [-0.22, 0.3], [-0.16, 0.5], [0, 0.55], [0.16, 0.5], [0.2, 0.3], [0.17, 0.02]].map(L)), M.skin, 1 - G * 0.85) + fill(path([[-0.02, 0.34], [0.09, 0.27], [0.17, 0.32], [0.18, 0.42], [0.07, 0.47], [-0.03, 0.43]].map(L)), M.blush, 0.2 * (1 - G)) + "</g>";
+  if (ball && G > 0.05) s += marble({ ...ball, ...(ball.x === undefined ? { x: L([0, 0.52])[0], y: L([0, 0.52])[1] } : {}) });
+  if (G > 0.12) { const op = clamp((G - 0.12) / 0.3); s += `<g opacity="${Math.round(op * 100) / 100}">`; F.slice().reverse().forEach((f, i) => { const d = path(f.P); s += S(d).replace(r1(lw * 2), r1(lw * 1.4)) + tone(d, u * 0.028); }); s += inked(td, M.skin, lw * 0.9) + "</g>"; }
+  s += ad + `<g ${au}>` + line([...ds, palm].join(""), E.moonRim, lw * 0.9, 0) + "</g>";
+  // the wide white sleeve, gathered at the wrist
+  const w = L([0, 0]), R = root ?? [x + (x > 540 ? -10 : 40), y - k * 0.95], dx = w[0] - R[0], dy = w[1] - R[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, q = (a, b) => [R[0] + ux * a * l - uy * b * u, R[1] + uy * a * l + ux * b * u], j = Math.sin(t * 1.6) * 0.012;
+  const A = [q(-0.05, 0.2), q(0.3, 0.27 + j), q(0.62, 0.34 + j), q(0.88, 0.35), q(1.0, 0.31, 1), q(1.035, 0.2), q(1.05, 0), q(1.035, -0.2), q(1.0, -0.31, 1), q(0.88, -0.35), q(0.62, -0.33 + j), q(0.3, -0.26 + j), q(-0.05, -0.2)], sd = path(A), [se, su] = clip(sd);
+  let v = inked(sd, M.gown, lw * 2) + se + `<g ${su}>` + fill(path([q(-0.05, 0.4), q(1.1, 0.5), q(1.1, 0.12), q(0.9, 0.2), q(0.6, 0.12), q(0.3, 0.14), q(-0.05, 0.06)]), M.gownS) + fill(path([q(0.1, -0.19), q(0.5, -0.27), q(0.84, -0.29), q(0.6, -0.2), q(0.3, -0.15)]), M.gownL);
+  for (const [a, b, c, d, e2] of [[0.99, 0.18, 0.72, 0.17, 0.5], [0.99, 0.02, 0.76, 0.0, 0.46], [0.99, -0.14, 0.78, -0.13, 0.6], [0.3, 0.1, 0.45, 0.05, 0.6]]) v += fill(path(tubePts(sample([q(a, b), q(c, d), q(e2, d * 0.7)], 5), (z) => u * 0.014 * Math.sin(Math.PI * (0.25 + 0.75 * z)) + 0.6)), M.gownS) + line(path([q(a, b), q(c, d), q(e2, d * 0.7)], false), E.ink, lw * 0.45);
+  v += "</g>"; const cf = path([q(0.93, 0.325), q(0.955, 0.12), q(0.955, -0.12), q(0.93, -0.325)], false); v += line(cf, E.ink, lw * 0.8) + line(path([q(0.2, -0.24), q(0.62, -0.315), q(0.86, -0.335)], false), E.moonRim, lw * 0.6, 0.8);
+  return { svg: s + v, hand: s, sleeve: v, at: { wrist: w, tip: F[2].tip, palm: L([0, 0.42]), thumb: T.tip } };
+}
+
+// ---------------------------------------------------------------- inside the sack
+// a dark fold of cloth: top edge = hand-typed points, runs down past the frame
+function fold(P, o = {}) { const C = sample(P, 5), d = poly([...C, [C.at(-1)[0], H0 + 140], [C[0][0], H0 + 140]]), [e, u] = clip(d), dn = (v) => C.map(([a, b], i) => [a, b + v * (0.7 + 0.5 * hash((o.seed ?? 1) + Math.floor(i / 4)))]); const lw = o.lw ?? 6;
+  let s = inked(d, o.col, lw) + e + `<g ${u}>` + fill(poly([...dn(o.h ?? 60), [C.at(-1)[0], H0 + 200], [C[0][0], H0 + 200]]), o.shade) + (o.deco === "dots" ? dotRow(dn((o.h ?? 60) * 0.55), lw * 0.75, lw * 3.6, E.sandD, 0.8) : o.deco === "check" ? checkBand(dn((o.h ?? 60) * 0.34), lw * 4.2, M.sackL, 0.6) : o.deco === "flowers" ? dn((o.h ?? 60) * 0.6).filter((_, i) => i % 4 === 2).map((p) => flower(p[0], p[1], lw * 2.3)).join("") : "");
+  s += line(poly(C.map(([a, b]) => [a, b + lw * 1.1]), false), o.lit ?? M.sackL, lw * 0.7, 0.55); for (let i = 3; i < C.length - 2; i += 7) s += line(path([[C[i][0], C[i][1] + lw * 2], [C[i][0] + jit(i, 40), C[i][1] + (o.h ?? 60) * 0.9], [C[i][0] + jit(i + 1, 70), C[i][1] + (o.h ?? 60) * 2.1]], false), M.sackD, lw * 0.6, 0.8);
+  return s + "</g>"; }
+const COLS = ["blue", "green", "grey", "blue", "green", "brown", "blue", "grey", "green"];
+const toLook = (x, y, r, L, fall = 1.1) => { const dx = L[0] - x, dy = L[1] - y, l = Math.hypot(dx, dy) || 1, a = fall * clamp(l / 420, 0.12, 1); return [dx / l * a, dy / l * a]; };
+// rows: [y, r, xs, fold in front?]; far to near. The middle of the third depth belongs to the two brown ones.
+export function sackInside(o = {}) {
+  const { t = 0, zoom = 1, light = 0.3 } = o, look = o.look ?? [540, -300], hero = { colL: "brown", colR: "brown", x: 540, y: 1080, r: 170, gone: {}, ...(o.hero ?? {}) }, cd = mix(M.sackD, E.pupil, 0.35);
+  let b = `<rect x="-130" y="-130" width="1340" height="2180" fill="${cd}"/>`, f = "";
+  // hanging cloth above, light falling in
+  const hang = [[-140, 40, 330, 210], [150, -30, 470, 300], [420, -60, 380, 190], [650, -40, 520, 330], [930, 20, 360, 230]]; hang.forEach(([x, y, h, w], i) => { const d = path([[x, y - 160, 1], [x + w * 0.1, y + h * 0.5], [x + w * 0.42, y + h], [x + w * 0.8, y + h * 0.62], [x + w * 1.1, y - 160, 1]]); b += inked(d, i % 2 ? M.sackS : mix(M.sackS, M.sackD, 0.5), 5) + fill(path([[x + w * 0.5, y - 160, 1], [x + w * 0.46, y + h * 0.5], [x + w * 0.44, y + h * 0.94], [x + w * 0.8, y + h * 0.58], [x + w * 1.08, y - 160, 1]]), M.sackD, 0.75); });
+  if (light > 0) b += [[1, 0.1], [0.66, 0.12], [0.36, 0.14]].map(([q, op]) => fill(path([[540 - 210 * q, -140, 1], [540 - 560 * q, 1300, 1], [540, 1420], [540 + 560 * q, 1300, 1], [540 + 210 * q, -140, 1]]), E.moonRim, op * light * 1.6)).join("");
+  const put = (x, y, r, i, extra = {}) => marble({ x: x + Math.sin(t * 0.8 + i) * r * 0.02, y: y + Math.abs(Math.sin(t * 0.55 + i * 2)) * -r * 0.02, r, col: COLS[i % COLS.length], look: toLook(x, y, r, [look[0] + jit(i, 60), look[1] + jit(i + 5, 60)]), roll: jit(i * 3, 26), wide: 0.35 + 0.5 * hash(i * 7), glow: 0.55, t, seed: 20 + i, ...extra });
+  const row = (y, r, xs, k) => xs.map((x, i) => put(x, y + jit(k * 9 + i, r * 0.34), r * (0.88 + 0.24 * hash(k * 5 + i)), k * 11 + i)).join("");
+  const mist = (op) => `<rect x="-130" y="-130" width="1340" height="2180" fill="${cd}" opacity="${op}"/>`;
+  b += row(470, 26, [90, 210, 318, 432, 560, 668, 790, 905, 1010], 1) + fold([[-130, 480], [120, 500], [300, 484], [500, 512], [700, 488], [900, 506], [1210, 476]], { col: mix(M.sackS, cd, 0.5), shade: cd, h: 40, lw: 3.5, seed: 1 }) + mist(0.25);
+  b += row(610, 40, [40, 170, 300, 424, 610, 735, 860, 1000], 2) + fold([[-130, 610], [80, 646], [280, 618], [480, 652], [680, 622], [880, 652], [1210, 610]], { col: mix(M.sackS, cd, 0.3), shade: M.sackD, h: 54, lw: 4, seed: 2, deco: "dots" }) + mist(0.16);
+  b += row(775, 58, [70, 225, 395, 545, 700, 860, 1015], 3) + fold([[-130, 790], [100, 826], [330, 792], [540, 836], [760, 800], [960, 830], [1210, 780]], { col: M.sackS, shade: M.sackD, h: 70, lw: 5, seed: 3, deco: "check" }) + mist(0.08);
+  // the two side by side
+  const HX = [hero.x - hero.r * 1.06, hero.x + hero.r * 1.06], hr = hero.r; b += row(960, 74, [16, 1064], 4);
+  b += [0, 1].map((i) => { const g0 = clamp(hero.gone?.[i ? "R" : "L"] ?? 0); if (g0 >= 1) return ""; const g = ease(g0), sd = i ? 1 : -1, c = i ? hero.colR : hero.colL, X = HX[i] + sd * g * hr * 1.5, Y = hero.y + g * hr * 1.25 - Math.sin(g * Math.PI) * hr * 0.14; return marble({ x: X, y: Y, r: hr * (1 - g * 0.06), col: c, fleck: c === "brown", glow: 0.9, look: hero.look ?? toLook(HX[i], hero.y, hr, look, 0.95), roll: sd * g * 210 + sd * -4, wide: 0.75, t, seed: 3 + i }); }).join("");
+  if (hero.blue) b += marble({ x: HX[hero.blue === "R" ? 1 : 0], y: hero.y, r: hr, col: "blue", glow: 0.7, look: toLook(HX[0], hero.y, hr, look, 0.8), wide: 0.8, t, seed: 9 });
+  f += fold([[-130, 1180], [40, 1150], [200, 1218], [370, 1262], [540, 1206], [700, 1262], [880, 1214], [1040, 1140], [1210, 1180]], { col: mix(M.sack, M.sackS, 0.5), shade: M.sackS, h: 84, lw: 6, seed: 4, deco: "flowers" });
+  f += row(1400, 104, [95, 325, 560, 790, 1010], 5) + fold([[-130, 1460], [90, 1486], [320, 1440], [540, 1496], [790, 1446], [1000, 1490], [1210, 1440]], { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 90, lw: 6.5, seed: 5, deco: "dots" });
+  f += row(1610, 138, [30, 350, 700, 1040], 6) + fold([[-130, 1700], [100, 1722], [340, 1690], [540, 1728], [760, 1688], [980, 1722], [1210, 1680]], { col: M.sack, shade: M.sackS, h: 110, lw: 7.5, seed: 6, deco: "check" });
+  f += row(1850, 176, [190, 560, 930], 7);
+  // her hand from above: closes on the marble at hand.on ("L" | "R")
+  let hd = ""; if (o.hand) { const i = o.hand.on === "R" ? 1 : 0, X = o.hand.x ?? HX[i], Y = o.hand.y ?? hero.y, u = o.hand.u ?? 1, kk = o.hand.k ?? hr * 4.6; hd = girlHand({ x: X + (1 - u) * 120, y: Y - kk * 0.33 - (1 - u) * 620, k: kk, side: i ? -1 : 1, fold: (o.hand.grab ?? 0) * 0.78, wiggle: o.hand.wiggle ?? 0, t, root: [X + 150, -200], ball: (o.hand.grab ?? 0) > 0.05 ? { x: X, y: Y, r: hr * 0.92, col: o.hand.col ?? "blue", glow: 0.7, look: [0, -0.5], wide: 0.9, t, seed: 9 } : null }).svg; }
+  const z0 = o.zoomAt ?? [HX[0], hero.y], tr = zoom !== 1 ? `<g transform="${`translate(${r1(lerp(0, 540 - z0[0], clamp((zoom - 1) / 2)) + z0[0] * (1 - zoom))} ${r1(lerp(0, 960 - z0[1], clamp((zoom - 1) / 2)) + z0[1] * (1 - zoom))}) scale(${zoom.toFixed(4)})`}">` : "<g>";
+  return { svg: tr + b + hd + f + "</g>", back: tr + b + "</g>", front: tr + f + "</g>", at: { L: [HX[0], hero.y], R: [HX[1], hero.y] } };
+}
+
+// ---------------------------------------------------------------- looking up out of the sack (we ARE the eye)
+const OPEN = [[100, 105], [180, 28], [300, -22], [470, -14], [566, 48], [622, 112], [664, 210], [656, 320], [604, 400], [585, 470], [500, 522], [410, 530], [290, 512], [190, 486], [62, 446], [26, 380], [6, 300], [22, 200]].map(([a, b]) => [a * 1.598, b * 1.598]);
+const LOW = [[30, 735, 38, 1], [93, 770, 28, 2], [622, 722, 38, 0], [475, 730, 28, 0], [160, 805, 37, 0], [287, 815, 30, 1], [378, 785, 32, 1], [552, 770, 55, 0], [65, 838, 66, 3], [233, 848, 45, 1], [337, 852, 55, 5], [445, 805, 53, 5], [628, 825, 52, 1], [180, 915, 78, 2], [509, 885, 75, 0], [383, 922, 52, 1], [305, 965, 54, 8], [453, 960, 50, 0], [80, 1040, 113, 1], [322, 1115, 126, 0], [590, 1060, 118, 7]];
+export function lookUp(o = {}) {
+  const { t = 0, open = 1, dark = 0, clinkers = 0 } = o, hand = o.hand === null ? null : { x: 560, y: 760, k: 900, wiggle: 0, grab: 0, ang: 0, ...(o.hand ?? {}) }, br = Math.sin(t * 1.7), op = ease(open);
+  const cold = { ...SM.mood("cold") }; SM.mood("sack"); const c = cold;
+  const dx = Math.sin(t * 0.9) * 10, dy = br * 9, C0 = [540, 420];
+  // --- the room, seen steeply from below
+  let r = `<rect x="-130" y="-130" width="1340" height="1300" fill="${c.wallD}"/>`;
+  for (let i = 0; i < 9; i++) { const a = -160 + i * 165; r += fill(poly([[a, -140], [a + 150, -140], [lerp(a + 150, 540, 0.3), 1000], [lerp(a, 540, 0.3), 1000]]), i % 2 ? c.wall : mix(c.wall, c.wallD, 0.45)) + line(poly([[a, -140], [lerp(a, 540, 0.3), 1000]], false), E.ink, 4); }
+  const beam = (a, b, w0, w1, lit = 1) => { const dX = b[0] - a[0], dY = b[1] - a[1], l = Math.hypot(dX, dY), nx = -dY / l, ny = dX / l, P = [[a[0] + nx * w0, a[1] + ny * w0], [b[0] + nx * w1, b[1] + ny * w1], [b[0] - nx * w1, b[1] - ny * w1], [a[0] - nx * w0, a[1] - ny * w0]], s = 0.3; let q = inked(poly(P), c.beam, 9) + fill(poly([P[0], P[1], [b[0] + nx * w1 * s, b[1] + ny * w1 * s], [a[0] + nx * w0 * s, a[1] + ny * w0 * s]]), lit > 0 ? c.beamD : c.beamL) + fill(poly([P[3], P[2], [b[0] - nx * w1 * 0.72, b[1] - ny * w1 * 0.72], [a[0] - nx * w0 * 0.72, a[1] - ny * w0 * 0.72]]), lit > 0 ? c.beamL : c.beamD);
+    for (const v of [-0.35, 0, 0.14]) { const m = (z, e) => [lerp(a[0], b[0], z) + nx * lerp(w0, w1, z) * (v + e), lerp(a[1], b[1], z) + ny * lerp(w0, w1, z) * (v + e)]; q += line(path([m(0.04 + v * 0.1, 0), m(0.3, 0.06), m(0.55, -0.04), m(0.9 + v * 0.1, 0.03)], false), c.beamD, 4, 0.9); } return q; };
+  r += beam([-60, 330], [1140, 250], 46, 46) + beam([210, -160], [330, 1000], 52, 34) + beam([830, 1000], [1000, -160], 34, 52, -1) + beam([330, 300], [90, 640], 26, 26) ;
+  // window, up on the right: open wing, night, half moon (right half lit)
+  const wx = 560, wy = 40, F = [[wx, wy + 40], [wx + 300, wy], [wx + 268, wy + 330], [wx + 26, wy + 348]], fd = poly(F), [fe, fu] = clip(fd), mc = [wx + 158, wy + 165], R = 104;
+  r += inked(fd, c.sky2, 34) + line(fd, c.frame, 22) + fe + `<g ${fu}>` + fill(fd, c.sky) + fill(path([[wx - 20, wy + 260], [wx + 90, wy + 232], [wx + 210, wy + 262], [wx + 330, wy + 240], [wx + 330, wy + 400], [wx - 20, wy + 400]]), c.sky2) + circ(mc[0], mc[1], R * 1.35, c.sky2, 0.55) + circ(mc[0], mc[1], R, mix(c.sky, c.sky2, 0.6)) + `<path d="M${mc[0]} ${mc[1] - R}A${R} ${R} 0 0 1 ${mc[0]} ${mc[1] + R}Z" fill="${c.moonDisc}"/>` + circ(mc[0] + 46, mc[1] - 30, 12, c.moonS) + circ(mc[0] + 32, mc[1] + 34, 17, c.moonS) + circ(mc[0] + 72, mc[1] + 14, 8, c.moonS) + "</g>" + line(poly([[wx + 146, wy + 20], [wx + 146, wy + 340]], false), E.ink, 22) + line(poly([[wx + 146, wy + 20], [wx + 146, wy + 340]], false), c.frame, 12) + line(fd, E.ink, 4);
+  r += inked(poly([[wx + 306, wy - 6], [wx + 400, wy - 60], [wx + 372, wy + 400], [wx + 274, wy + 336]]), c.frame, 8) + inked(poly([[wx + 322, wy + 20], [wx + 384, wy - 14], [wx + 360, wy + 350], [wx + 292, wy + 314]]), c.sky2, 6) + line(poly([[wx + 306, wy + 170], [wx + 374, wy + 168]], false), c.frame, 11);
+  // the bed post and the painted bed rail, high over us on the left
+  r += inked(path([[-20, 470, 1], [150, 420], [330, 500, 1], [330, 760, 1], [-20, 760, 1]]), c.bed, 9) + fill(path([[-20, 500], [150, 452], [318, 524], [318, 548], [150, 482], [-20, 532]]), c.bedL) + fill(path([[176, 600], [150, 566], [118, 574], [120, 606], [176, 662], [232, 606], [234, 574], [202, 566]].map(([a, b]) => [a, b])), c.bedHeart) + [[-1, 0], [1, 0]].map(([s]) => fill(path(tubePts(sample([[176 + s * 66, 640], [176 + s * 96, 596], [176 + s * 86, 556]], 4), [5, 2])), c.bedPat) + circ(176 + s * 80, 566, 11, c.bedPat) + circ(176 + s * 104, 602, 9, c.leaf)).join("");
+  r += inked(path([[300, 760, 1], [312, 470], [296, 440], [304, 400], [392, 400], [400, 440], [384, 470], [396, 760, 1]]), c.bed, 9) + inked(path([[348, 268], [394, 284], [406, 330], [382, 376], [348, 392], [314, 376], [290, 330], [302, 284]]), c.bed, 9) + fill(path([[318, 300], [338, 284], [350, 292], [330, 318], [322, 350], [306, 334]]), c.bedL) + fill(path([[366, 470], [376, 480], [386, 750], [360, 750]]), c.bedD);
+  r += [[0.95, 0.09], [0.6, 0.11]].map(([q, a]) => fill(poly([[wx + 40, wy + 60], [wx + 270, wy + 40], [540 + 420 * q, 1150], [540 - 420 * q, 1150]]), c.moonDisc, a)).join("");
+  // --- the sack's own cloth round the ragged opening
+  const sy = Math.max(0.004, op) * (1 + br * 0.012), sx = lerp(0.72, 1, op) * (1 - br * 0.006), OP = OPEN.map(([a, b]) => [C0[0] + (a - C0[0]) * sx, C0[1] + (b - C0[1]) * sy]), S = sample([...OP, OP[0]], 5).slice(0, -1), J = S.map(([a, b], i) => { const l = Math.hypot(a - C0[0], b - C0[1]) || 1, q = (i % 2 ? 9 : -9) + jit(i * 3, 15); return [a + (a - C0[0]) / l * q, b + (b - C0[1]) / l * q * op]; });
+  const jd = poly(J), out = (q, e = 0) => S.map(([a, b], i) => [C0[0] + (a - C0[0]) * q + jit(i * 5, e), C0[1] + (b - C0[1]) * (op < 0.3 ? q + (0.3 - op) * 3 * (q - 1) : q) + jit(i * 7, e)]), box = "M-140 -140H1220V2060H-140Z";
+  let w = fill(box + jd, M.sackS).replace("<path ", '<path fill-rule="evenodd" ');
+  const ringD = (a, b) => `<path fill-rule="evenodd" d="${poly(out(a))}${poly(out(b))}" fill="@"/>`;
+  const [we, wu] = (() => { const id = SM.uid("c"); return [`<clipPath id="${id}"><path clip-rule="evenodd" d="${box}${jd}"/></clipPath>`, `clip-path="url(#${id})"`]; })();
+  w += we + `<g ${wu}>` + `<path fill-rule="evenodd" d="${poly(out(1.13, 12))}${jd}" fill="${M.sack}"/>`;
+  // folds running down into the sack, lighter ridges, darker valleys
+  const RD = [[0.02, 1], [0.1, 0], [0.2, 1], [0.28, 0], [0.36, 1], [0.43, 0], [0.5, 1], [0.58, 0], [0.655, 1], [0.73, 0], [0.8, 1], [0.87, 0], [0.94, 1]]; let v0 = "", v1 = "", vl = "";
+  for (const [q, z] of RD) { const p = S[Math.floor(q * S.length)], a = Math.atan2(p[1] - C0[1], p[0] - C0[0]), far = [p[0] + Math.cos(a) * 520, p[1] + Math.sin(a) * 520 + 160], md = [lerp(p[0], far[0], 0.45) + jit(q * 99, 40), lerp(p[1], far[1], 0.45) + 40], C = sample([p, md, far], 5); if (z) v0 += path(tubePts(C, [4, 34, 90], { tip: false })); else v1 += path(tubePts(C, [3, 24, 70], { tip: false })); vl += path([p, md, far], false); }
+  w += fill(v0, M.sackD, 0.8) + fill(v1, mix(M.sack, M.sackS, 0.35), 0.9) + line(vl, E.ink, 5, 0.85);
+  w += dotRow([[20, 560], [70, 700], [200, 830], [330, 890]], 8, 30, E.sandD) + dotRow([[600, 935], [780, 860], [950, 690], [1080, 560]], 8, 30, E.sandD) + dotRow([[640, 1000], [830, 920], [1010, 760], [1110, 650]], 7, 28, E.sandD) + checkBand([[-40, 770], [60, 850], [170, 950], [260, 1030]], 34, M.sackL, 0.6) + [[700, 958], [775, 915], [850, 856], [920, 790], [985, 715], [1045, 650]].map(([a, b]) => flower(a, b + 22, 21)).join("") + checkBand([[40, 150], [110, 60], [200, -10], [300, -70]], 26, M.sackL, 0.6) + dotRow([[880, 20], [980, 90], [1070, 190]], 7, 26, E.sandD);
+  w += "</g>" + line(jd, E.ink, 11) + line(jd, E.moonRim, 5);
+  let th = ""; for (let i = 0; i < 30; i++) { const p = J[Math.floor(hash(i * 3 + 1) * J.length)], a = Math.atan2(C0[1] - p[1], C0[0] - p[0]) + jit(i, 0.9), l = 24 + 60 * hash(i * 7); th += `M${r1(p[0])} ${r1(p[1])}q${r1(Math.cos(a) * l * 0.5)} ${r1((Math.sin(a) * l * 0.5 + 8) * op)} ${r1(Math.cos(a + 0.3) * l)} ${r1((Math.sin(a + 0.3) * l + 14 + Math.sin(t * 2 + i) * 4) * op)}`; } w += line(th, E.ink, 8) + line(th, E.moonRim, 3.5);
+  // --- the marbles along the lower edge, folds between them
+  const look = o.look ?? (hand ? [hand.x, hand.y + hand.k * 0.36] : [540, 300]), m = (i0, i1) => LOW.slice(i0, i1).map(([a, b, q, cc], j) => { const i = i0 + j, x = a * 1.598, y = b * 1.598 + 20, k = clinkers * Math.max(0, Math.sin(t * 13 + i * 2.1)) ** 3; return marble({ x: x + jit(i, 9) * k, y: y - k * 16, r: q * 1.598, col: COLS[cc], look: toLook(x, y, q, [look[0] + jit(i, 50), look[1] + jit(i + 3, 50)], 1.0), roll: jit(i * 5, 14) + k * jit(i + 2, 14), wide: 0.5 + 0.4 * hash(i * 3), glow: 0.5, t, seed: 40 + i }); }).join("");
+  const B = (P) => P.map(([a, b]) => [a * 1.598, b * 1.598 + 20]);
+  let f = fold(B([[-80, 700], [20, 700], [110, 742], [230, 772], [330, 790], [420, 742], [520, 700], [620, 672], [760, 640]]), { col: mix(M.sackS, M.sackD, 0.4), shade: M.sackD, h: 70, lw: 5, seed: 11 }) + m(0, 4)
+    + fold(B([[-80, 770], [60, 800], [170, 830], [270, 842], [380, 812], [470, 762], [560, 800], [660, 744], [760, 730]]), { col: M.sackS, shade: M.sackD, h: 80, lw: 6, seed: 12, deco: "dots" }) + m(4, 13)
+    + fold(B([[-80, 880], [30, 888], [120, 880], [230, 900], [330, 886], [440, 860], [560, 860], [680, 850], [760, 840]]), { col: mix(M.sack, M.sackS, 0.6), shade: M.sackS, h: 80, lw: 6.5, seed: 13 }) + m(13, 18)
+    + fold(B([[-80, 960], [40, 940], [170, 962], [260, 1010], [350, 984], [470, 996], [560, 930], [650, 905], [760, 900]]), { col: mix(M.sack, M.sackS, 0.3), shade: M.sackS, h: 100, lw: 7, seed: 14, deco: "check" }) + m(18, 21)
+    + fold(B([[-80, 1120], [60, 1140], [180, 1160], [300, 1212], [430, 1200], [540, 1150], [660, 1142], [760, 1120]]), { col: M.sack, shade: M.sackS, h: 90, lw: 8, seed: 15, deco: "dots" });
+  let hd = "", at = {}; if (hand) { const G = girlHand({ ...hand, fold: hand.grab, t, root: hand.root ?? [hand.x + 90, -170] }); hd = G.svg; at = G.at; }
+  let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${w}${f}${hd}</g>`;
+  // --- closing fingers: skin right in front of the left eye. At dark = 1 the edge stands exactly on the middle of the picture.
+  if (dark > 0) { const e = ease(dark), X = lerp(-120, 540, e), q = (1 - e) * 230, Pw = [[-140, -140, 1], [X - q * 0.2, -140, 1]]; for (let i = 0; i < 4; i++) { const y0 = -140 + i * 550, lag = q * [0.9, 0.1, 0, 0.6][i]; Pw.push([X - lag - q * 0.5 - 5 * e, y0 + 30], [X - lag + 4 * e, y0 + 170], [X - lag + 4 * e, y0 + 390], [X - lag - q * 0.5 - 5 * e, y0 + 520]); } Pw.push([-140, 2060, 1]); const d = path(Pw), id = SM.uid("g"), [ce, cu] = clip(d);
+    s += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(X - 120)}" y1="0" x2="${r1(X)}" y2="0"><stop offset="0" stop-color="#05030a"/><stop offset=".55" stop-color="${mix("#05030a", M.skinS, 0.35)}"/><stop offset="1" stop-color="${M.skinS}"/></linearGradient>` + fill(d, `url(#${id})`) + ce + `<g ${cu}>` + line(d, E.ink, 9) + "</g>"; }
+  if (open < 0.999) s += `<rect x="-130" y="-130" width="1340" height="2180" fill="#05030a" opacity="${r1((1 - ease(open * 1.4)) * 10) / 10}"/>`;
+  return { svg: s, at };
 }
