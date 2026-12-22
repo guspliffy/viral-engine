@@ -47,7 +47,7 @@ function hand({ L, body, digits, sk, sh = [-10, -14], between = {}, w = W, insid
   });
   return s + (between.end ?? "");
 }
-const log = (owner, wrist, tip) => logHand && logHand({ owner, wrist, tip, x: wrist[0], y: wrist[1] });
+const log = (owner, wrist, tip) => logHand({ owner, wrist, tip, pose: "open", arm: true, big: true });
 // a pinching hand, works toward +x: thumb + ONE finger, the others are one soft mass behind. pinch point = 1, 0. open 0..1 lets go
 function pinchHand(L, sk, { open = 0, arm = [], between, sh, thing = "" } = {}) {
   const q = open, mass = digit(L, [[0.4, 0.0], [0.58, 0.0], [0.7, 0.07], [0.68, 0.16]], [0.16, 0.12, 0.1]);
@@ -86,13 +86,14 @@ function paperFinger(L, d, p, t, tear, tu) {
   if (tear > 0) { // two pieces, hinged at the lower edge; the rip runs down from the upper edge
     const v = back_(tear, 1.1), J = Array.from({ length: 8 }, (_, i) => { const a = facet(d, tu + 0.05, -1.35), b = facet(d, tu, 1.35), q = i / 7; return [lerp(a[0], b[0], q) + (i % 2 ? 9 : -8) + jit(i * 3, 4), lerp(a[1], b[1], q)]; });
     const hinge = facet(d, tu, 0.9 * (L.flip ? -1 : 1)), far = dir, big = 900, dn = J[7][1] > J[0][1] ? 1 : -1, cutP = (sgn, o2 = 0) => PA.poly([...J.map(([x, y]) => [x + far[0] * o2 * sgn, y + far[1] * o2 * sgn]), [J[7][0] + far[0] * big * sgn, J[7][1] + far[1] * big * sgn + 300 * dn], [J[0][0] + far[0] * big * sgn, J[0][1] + far[1] * big * sgn - 300 * dn]]);
-    const a = RE.uid("t"), b = RE.uid("t"), full = PA.turn({ living: "", paper: paper(), line: m(0), side: cap(5, 0), k: 330, t: 0, seed: 3, jump: 0 }), idp = RE.uid("t"), fibre = (off) => line("M" + J.map(([x, y]) => `${r1(x + far[0] * off)} ${r1(y + far[1] * off)}`).join("L"), "#fffaf0", 15) + line("M" + J.map(([x, y], i) => `${r1(x + far[0] * off * 2.4)} ${r1(y + (i % 2 ? 3 : -3))}`).join("L"), M.paperS, 3), ca = RE.uid("t");
-    const ang = 21 * v * (far[0] < 0 ? -1 : 1), tr = `rotate(${r1(ang)} ${r1(hinge[0])} ${r1(hinge[1])}) translate(${r1(far[0] * 12 * v)} ${r1(far[1] * 12 * v)})`;
+    const a = RE.uid("t"), b = RE.uid("t"), full = PA.turn({ living: "", paper: paper(), line: m(0), side: cap(5, 0), k: 330, t: 0, seed: 3, jump: 0 }), idp = RE.uid("t"), fibre = (off) => line("M" + J.map(([x, y]) => `${r1(x + far[0] * off)} ${r1(y + far[1] * off)}`).join("L"), "#fffaf0", 9) + line("M" + J.map(([x, y], i) => `${r1(x + far[0] * off * 2.4)} ${r1(y + (i % 2 ? 3 : -3))}`).join("L"), M.paperS, 3), ca = RE.uid("t");
+    const ang = 34 * v * (far[0] < 0 ? -1 : 1), tr = `rotate(${r1(ang)} ${r1(hinge[0])} ${r1(hinge[1])}) translate(${r1(far[0] * 24 * v)} ${r1(far[1] * 24 * v)})`;
     s = `<clipPath id="${ca}"><path d="${PA.poly(poly)}"/></clipPath><clipPath id="${a}"><path d="${cutP(-1)}"/></clipPath><clipPath id="${b}"><path d="${cutP(1)}"/></clipPath>`;
-    s += `<g clip-path="url(#${a})"><g id="${idp}">${full}</g><g clip-path="url(#${ca})">${fibre(-6)}</g></g><g transform="${tr}"><g clip-path="url(#${b})"><use href="#${idp}"/><g clip-path="url(#${ca})">${fibre(6)}</g></g></g>`;
+    const cA = Math.cos(ang * D), sA = Math.sin(ang * D), mv = ([x, y]) => { const dx = x + far[0] * 24 * v - hinge[0], dy = y + far[1] * 24 * v - hinge[1]; return [hinge[0] + dx * cA - dy * sA, hinge[1] + dx * sA + dy * cA]; }, Ji = J.slice(1, 7);
+    s += fill(PA.poly([...Ji, ...Ji.map(mv).reverse()]), E.ink) + `<g clip-path="url(#${a})"><g id="${idp}">${full}</g><g clip-path="url(#${ca})">${fibre(-6)}</g></g><g transform="${tr}"><g clip-path="url(#${b})"><use href="#${idp}"/><g clip-path="url(#${ca})">${fibre(6)}</g></g></g>`;
     // little fibres that still hold across the gap
-    for (let i = 0; i < 4; i++) { const q = 0.3 + i * 0.19, z = [lerp(J[0][0], J[7][0], q), lerp(J[0][1], J[7][1], q)], c = Math.cos(ang * D), sn = Math.sin(ang * D), dx = z[0] + far[0] * 16 - hinge[0], dy = z[1] + far[1] * 16 - hinge[1]; s += line(`M${r1(z[0] - far[0] * 8)} ${r1(z[1])}Q${r1(z[0] + 4)} ${r1(z[1] + 14)} ${r1(hinge[0] + dx * c - dy * sn)} ${r1(hinge[1] + dx * sn + dy * c)}`, "#fffaf0", 3); }
-    return { s, hang: { tr, mv: (z) => { const c = Math.cos(ang * D), n1 = Math.sin(ang * D), dx = z[0] + far[0] * 12 * v - hinge[0], dy = z[1] + far[1] * 12 * v - hinge[1]; return [hinge[0] + dx * c - dy * n1, hinge[1] + dx * n1 + dy * c]; } } };
+    for (let i = 0; i < 2; i++) { const q = 0.5 + i * 0.2, z = [lerp(J[0][0], J[7][0], q), lerp(J[0][1], J[7][1], q)], c = Math.cos(ang * D), sn = Math.sin(ang * D), dx = z[0] + far[0] * 16 - hinge[0], dy = z[1] + far[1] * 16 - hinge[1]; s += line(`M${r1(z[0] - far[0] * 8)} ${r1(z[1])}Q${r1(z[0] + 4)} ${r1(z[1] + 14)} ${r1(hinge[0] + dx * c - dy * sn)} ${r1(hinge[1] + dx * sn + dy * c)}`, "#fffaf0", 3); }
+    return { s, hang: { tr, mv: (z) => { const c = Math.cos(ang * D), n1 = Math.sin(ang * D), dx = z[0] + far[0] * 24 * v - hinge[0], dy = z[1] + far[1] * 24 * v - hinge[1]; return [hinge[0] + dx * c - dy * n1, hinge[1] + dx * n1 + dy * c]; } } };
   }
   const u = lerp(1.12, -0.02, ease(p)), i = clamp(u); let ln = m(i); if (u > 1) ln = ln.map((z) => [z[0] + dir[0] * (u - 1) * 400, z[1] + dir[1] * (u - 1) * 400]);
   return { s: PA.turn({ living: "", paper: paper(), line: ln, side: cap(5, 0), k: 330, t, seed: 3, jump: p < 1 ? 0.7 : 0 }) };
@@ -290,11 +291,11 @@ export function burnBoth(o = {}) {
   const burn = (svg, x) => b <= 0.02 ? svg : PA.burnAway({ svg, line: front(x), side: [x + 120, Y - 900], t: t * (1 - aw * 0.6), k: 470, seed: 11, wide: lerp(1.25, 0.5, aw), flames: (0.35 + 0.5 * b) * (1 - aw), sparks: aw > 0.6 ? 2 : 7 });
   // Mei: white cloth arm on bamboo, glove, bangle
   const G = loc({ x: XM + jerk, y: Y + 88 + up, k: 330, ang: 88 }), gl = glove(G, { arm: false, sh: [-8, -12] }), cloth = form([[XM - 46 + jerk, 560, 1], [XM + 46 + jerk, 560, 1], [XM + 44 + jerk, Y + 95 + up, 1], [XM - 44 + jerk, Y + 95 + up, 1]], M.glove, { w: W, shade: M.gloveS, sh: [-14, 0], inside: [700, 860, 1010].map((y) => line(`M${XM - 60} ${y}h130`, M.crease, 3)).join("") });
-  const rm = redSleeve([XM, Y + up], [XM - 20, 300], 205, 150, {});
+  const rm = redSleeve([XM, Y + up], [XM - 30, -80], 205, 120, {});
   // Lin: folded paper hand with the ring, sleeve red below, still blue with blossoms above
   const HL = loc({ x: XL + jerk, y: Y + 88 + up, k: 400, ang: 92, flip: false }), rfd = digit(HL, RF, RFW), rc = rfd.C[Math.round(rfd.n * 0.42)], rc2 = rfd.C[Math.round(rfd.n * 0.42) + 1], ra = Math.atan2(rc2[1] - rc[1], rc2[0] - rc[0]) / D;
   const hl = paperHand(HL, []) + worn(rc, ra, 52, { yaw: 66 }).front, arm = PA.sheet([[XL - 52 + jerk, 560], [XL + 52 + jerk, 560], [XL + 52 + jerk, Y + 100 + up], [XL - 52 + jerk, Y + 100 + up]], { tone: "paper", creases: 3, k: 330, seed: 5 });
-  const rl = redSleeve([XL, Y + up], [XL + 20, 300], 205, 150, { flower: false }), bl = blueSleeve([XL, Y + up], [XL + 20, 300], 205, 150, { spots: 8 });
+  const rl = redSleeve([XL, Y + up], [XL + 30, -80], 205, 120, { flower: false }), bl = blueSleeve([XL, Y + up], [XL + 30, -80], 205, 120, { spots: 8 });
   const lin = PA.turn({ living: bl.back + bl.front, paper: rl.back + rl.front, line: [[XL - 330, 640], [XL - 120, 600], [XL + 60, 655], [XL + 330, 610]], side: [XL, 1000], k: 420, t: 0, seed: 9, jump: 0 });
   // the lamp in his fist, below the bride's hem; the flame stands out of the chimney and licks the cloth
   const lx = 118 - 330 * aw, ly = 1735 + 260 * aw, tl = -4 - 26 * aw, lamp = RX.oilLamp({ x: lx, y: ly, k: 500, t, tilt: tl, lit: 1, wind: -aw * 0.8, glow: 0.8 }), top = lamp.at.top, fh = 210 * (1 - 0.7 * aw) * (0.95 + 0.05 * Math.sin(t * 9));
@@ -315,7 +316,7 @@ export function ringSlides(o = {}) {
   // the living colour comes back from the arm and follows the ring to the tip
   const fr = u < 0.12 ? null : lerp(-0.75, 1.3, clamp((u - 0.12) / 0.32)), live = () => { const s = blueSleeve([lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], [1560, 680], 142, 190); return s.back + linHand(L, { arm: [linArm(L, el)], sh: [10, -16] }).svg + s.front; }, pap = () => { const s = redSleeve([lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], [1560, 680], 150, 190, { flower: false }); return s.back + paperHand(L, [linArm(L, el)]) + s.front; };
   const hnd = u >= 0.46 ? live() : fr === null ? pap() : PA.turn({ living: live(), paper: pap(), line: [[fr + 0.05, -0.75], [fr - 0.03, -0.3], [fr + 0.04, 0], [fr - 0.02, 0.35], [fr + 0.05, 0.75]].map(L.p), side: L.p([3, 0]), k: 420, t, seed: 6, jump: 0.5 });
-  const gl = glove(G, { spread: 1, between: onG ? { 1: R.front } : {} }), rs = redSleeve(G.p([-0.42, 0.02]), G.p([-1.5, 0.12]), 178, 150, { flower: false });
+  const gl = glove(G, { spread: 1, between: onG ? { 1: R.front } : {} }), rs = redSleeve(G.p([-0.27, 0.01]), G.p([-1.5, 0.12]), 178, 150, { flower: false });
   log("lin", wr, L.p([1, 0])); log("mei", G.p([0, 0]), G.p([1, 0]));
   return pic((onG ? R.back : "") + (onH ? R.back : "") + rs.back, hnd + (onH ? R.front : "") + gl.svg + rs.front + (!onH && !onG ? R.svg : ""), { ring: c, glove: gA.at(0.5).c }, o);
 }
@@ -325,9 +326,9 @@ export function cuffSpark(o = {}) {
   const t = o.t ?? 0, g = clamp(o.glow ?? 1), sk = SK.jun(), L = loc({ x: 690, y: 1190 + Math.sin(t * 2.1) * 5, k: 430, ang: 58 }), wr = L.p([0, 0]), el = [330, 640];
   const D5 = [digit(L, [[0.45, 0.14], [0.68, 0.17], [0.86, 0.12]], [0.09, 0.085, 0.066]), digit(L, [[0.48, 0.05], [0.75, 0.06], [0.97, 0.0]], [0.095, 0.09, 0.07]), digit(L, [[0.47, -0.07], [0.74, -0.06], [0.95, -0.12]], [0.095, 0.09, 0.07]), digit(L, [[0.14, -0.1], [0.33, -0.27], [0.55, -0.3]], [0.115, 0.095, 0.066])].map((d) => ({ ...d, n0: 0.5 }));
   const H = hand({ L, body: [L.P([[-0.05, -0.135], [0.14, -0.2], [0.36, -0.22], [0.53, -0.16], [0.56, 0.05], [0.5, 0.2], [0.3, 0.21], [0.12, 0.17], [-0.05, 0.135]]), limb(L.p([0.03, 0]), el, 60, 100, 116)], digits: D5, sk, sh: [-8, -16] });
-  const A = [lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], S = rolled(A, [60, 180], 172), z = [A[0] - 70, A[1] - 40], f = 0.5 + 0.5 * Math.sin(t * 5.1) * Math.sin(t * 3.3 + 1), bl = (r, seed) => path(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU, q = r * (0.8 + 0.4 * hash(seed + i)); return [z[0] + Math.cos(a) * q * 1.15, z[1] + Math.sin(a) * q]; }));
+  const A = [lerp(wr[0], el[0], 0.34), lerp(wr[1], el[1], 0.34)], S = rolled(A, [-150, -140], 172), z = [A[0] - 70, A[1] - 40], f = 0.5 + 0.5 * Math.sin(t * 5.1) * Math.sin(t * 3.3 + 1), bl = (r, seed) => path(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU, q = r * (0.8 + 0.4 * hash(seed + i)); return [z[0] + Math.cos(a) * q * 1.15, z[1] + Math.sin(a) * q]; }));
   const id = RE.uid("g"), glow = g > 0 ? `<radialGradient id="${id}"><stop offset="0" stop-color="${E.halo}" stop-opacity="${r1((0.6 + 0.3 * f) * g * 10) / 10}"/><stop offset="1" stop-color="${E.halo}" stop-opacity="0"/></radialGradient><circle cx="${r1(z[0])}" cy="${r1(z[1])}" r="230" fill="url(#${id})" style="mix-blend-mode:screen"/>` : "";
-  const spark = fill(bl(74, 3), M.shirtD) + fill(bl(58, 5), E.char) + (g > 0 ? line(bl(55, 5), mix(E.char, "#ff7a2a", g), 17) + line(bl(54, 5), mix(E.char, E.emberCore, g * (0.6 + 0.4 * f)), 7) : "") + RX.smoke({ x: z[0], y: z[1] - 20, k: 300, t, u: 0.35 }).svg;
+  const spark = fill(bl(64, 3), M.shirtD) + fill(bl(52, 5), E.char) + (g > 0 ? fill(bl(37 + 3 * f, 7), mix(E.char, "#f0581e", g)) + fill(bl(26 + 4 * f, 9), mix(E.char, E.ember, g)) + fill(bl(14 + 4 * f, 11), mix(E.char, E.emberCore, g)) : "") + RX.smoke({ x: z[0], y: z[1] - 20, k: 300, t, u: 0.35 }).svg;
   log("jun", wr, L.p([1, 0]));
   return pic("", H + S + glow + spark, { spark: z }, o);
 }

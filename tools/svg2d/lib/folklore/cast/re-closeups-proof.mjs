@@ -1,4 +1,4 @@
-// Proof sheets of the props, close-ups and parents (C1). node re-closeups-proof.mjs props|c1|c2|parents|motion <out.svg>   -> prints "w h"
+// Proof sheets of the props, close-ups and parents (C1). node re-closeups-proof.mjs props|c1|c2|c3|parents|motion|walk|phone <out.svg> [closeup,names]   -> prints "w h"
 import { writeFileSync } from "node:fs";
 import * as RE from "../../legend-re-look.mjs";
 import * as RC from "./re-closeups.mjs";
@@ -21,7 +21,7 @@ const board = (G, cols, z = 1 / 3.6) => { const w = 1080 * z, h = 1920 * z; W = 
 if (what === "parents") {
   W = 1200; H = 1200; const put = (w, p, o) => { const r = parent(w, p, { t: 1, ...o }); console.error(w, p, Math.round(r.svg.length / 1024) + " KB"); return r.svg; };
   RE.mood("door"); s += cell(0, 0, 600, 600, RE.M.houseLit, put("mother", "run", { x: 60, y: 575, k: 84, phase: 0.6, face: { expr: "joy", tears: 0.5 } }) + put("father", "run", { x: 270, y: 580, k: 86, phase: 1.2, face: { expr: "joy" } }));
-  s += cell(600, 0, 600, 600, RE.M.house, put("mother", "stand", { x: 720, y: 570, k: 84, face: { expr: "tender" } }) + put("father", "stand", { x: 880, y: 570, k: 84, flip: true, face: { expr: "still" } }) + put("mother", "burst", { x: 1050, y: 570, k: 84, face: { expr: "scream", talk: 1 } }));
+  s += cell(600, 0, 600, 600, RE.M.house, put("mother", "stand", { x: 720, y: 570, k: 84, face: { expr: "tender" } }) + put("father", "stand", { x: 880, y: 570, k: 84, flip: true, face: { expr: "still" } }) + put("mother", "burst", { x: 1030, y: 570, k: 84, face: { expr: "scream", talk: 1 } }));
   s += cell(0, 600, 400, 600, RE.M.houseLit, put("mother", "bust", { x: 230, y: 860, k: 170, flip: true, face: { expr: "tender" } })) + cell(400, 600, 400, 600, RE.M.houseLit, put("mother", "bust", { x: 600, y: 860, k: 170, flip: true, look: 1, face: { expr: "fallen" } }));
   s += cell(800, 600, 400, 300, RE.M.houseLit, put("mother", "bust", { x: 1040, y: 740, k: 110, flip: true, act: "arm", face: { expr: "hope" } }));
   s += cell(800, 900, 400, 300, RE.M.stone, (() => { const f = RX.fireBowl({ x: 1090, y: 1185, k: 100, t: 2 }), a = put("father", "crouch", { x: 930, y: 1185, k: 95, u: 0.5, face: { expr: "grief" } }); return f.back + a + f.front; })());
