@@ -35,3 +35,7 @@ intended S31 ARM_SHORT *  the mother's raised arm is bent (1.8 hh); Mei's paper 
 intended S31 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)
 intended S32 ARM_SHORT *  the mother's raised arm is bent (1.8 hh); Mei's paper arm is folded to his wrist
 intended S32 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)
+intended S14 ARM_SHORT jun.near* bent arm, hand on his neck
+intended S14 HAND_IN_FACE jun.near* hand lies on his neck under hair and jaw
+intended S09 ARM_POP jun* he walks out of the picture, the whole body moves
+intended S32 HAND_POP jun.far the hand is torn out of her glove, one fast jerk
