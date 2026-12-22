@@ -128,7 +128,7 @@ put(cry,fade(inn[:int(.75*SR)],.02,.2),C["lastBreath"],1.1,0); fx("dr-breath",C[
 sp=np.zeros(N)
 for k,q in L.items(): x=load(f"{VO}/{k}.wav",af="highpass=70"); put(vox,x*(.172/rms(x)),q["at"]); sp+=seg(q["at"]-.1,q["voEnd"]+.12,.07)
 sp=np.clip(sp,0,1); orch*=(.95-.72*sp); sfx*=(1-.6*sp); cryV=np.stack([c-.75*bp(c,900,3800) for c in cry])*.30; cry=cry*(1-sp)+cryV*sp
-for k in ("L01","L05","L08","L09","L11","L12","L18"): q=1-.38*seg(L[k]["at"]-.1,e(k)+.1,.08); orch*=q; sfx*=q; cry*=q
+for k in ("L01","L05","L08","L09","L11","L12","L18","L23"): q=1-.38*seg(L[k]["at"]-.1,e(k)+.1,.08); orch*=q; sfx*=q; cry*=q
 still=np.ones(N)                                                     # the real silences: score out
 for p,q in ((S["6"],S["6"]+1.5),(S["10d"]+1.95,S["11"]),(S["14b"]-.55,C["gasp"]),(C["lastBreath"]-.32,END)): still*=1-seg(p,q,.03)
 orch*=still

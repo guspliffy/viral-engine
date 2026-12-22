@@ -9,13 +9,19 @@ SEQ=[("m:start",.1),("L19",0),("m:face",.22),("L20",0),("m:slam",.22),("L21",0),
 ("L11",.3),("L12",.3),("m:which",1.3),("m:left",3.3),("m:right",1.8),("m:gasp",2.5),("m:arms",1.6),("m:foot",1.2),("m:free",1.6),("m:calm",3.5),("L13",.2),("L14",.4),("m:off",.45),("L15",.3),("m:ear2",1.9),
 ("m:breath",2.5),("m:threads",1.3),("m:over",1.9),("m:bar",.5),("L16",0),("m:laugh",1.2),("m:hear",2.1),("m:light",2.0),("L17",.12),("L18",.25),("m:turn",3.5),("m:latch",.75),("m:end",.4)]
 SPREAD={"L05":.3,"L09":.22}
+PIN={"L08":2.92,"L12":2.9}   # the narrator took these two over after the picture was timed: they keep the old length, so no cut moves
+LEAD={"L08":.6,"L12":.6}; SLOT={}   # s of picture before he speaks
+OVER={"L23":("over",.2)}   # spoken over a picture that already has its length: marker + s
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
 CAP={"L09":["Four...","seven...","eleven..."],"L08":["Twelve"],"L10":["Twelve."]}   # the speech tool writes digits
 L={}; M={}; SENT={}; t=0
-for k,g in SEQ:
+for k,g in SEQ+[(k,None) for k in OVER]:
+    keep=t
+    if g is None: t,g=M[OVER[k][0]]+OVER[k][1],0
     if k.startswith("m:"): M[k[2:]]=t; t+=g; continue
     t+=g; w=wave.open(f"{SRC}/{k}.wav"); SR,ch=w.getframerate(),w.getnchannels(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,ch).mean(1)/32768
     ws=json.load(open(f"{SRC}/{k}.words.json"))
+    if k in LEAD: SLOT[k]=t; keep=t; t+=LEAD[k]
     for i,c in enumerate(CAP.get(k,[])): ws[i][0]=c
     if k in("L04",): ws=[["Nico?",0,.62]]
     h=int(.02*SR); en=lambda y: np.sqrt((y[:len(y)//h*h].reshape(-1,h)**2).mean(1))
@@ -34,8 +40,9 @@ for k,g in SEQ:
         s=sum(1 for c in cuts if a>=c/SR-.12)*SPREAD.get(k,0); W.append([wd,round(t+a+s,3),round(t+b+s,3)])
     o=wave.open(f"{OUT}/{k}.wav","wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x,-1,1)*32767).astype(np.int16).tobytes()); o.close()
     e=np.nonzero(en(x)>.012)[0]; d=len(x)/SR
-    L[k]=dict(who=rows[k][1],text=rows[k][2],at=round(t,3),dur=round(d,3),voEnd=round(t+(int(e[-1])+1)*h/SR,3),words=W); t+=d
-END=M["end"]; a=lambda k:L[k]["at"]; z=lambda k:L[k]["voEnd"]; wd=lambda k,i:L[k]["words"][i][1]; F=lambda v: round(round(v*30)/30,4); S5=SENT["L05"]; S9=SENT["L09"]
+    L[k]=dict(who=rows[k][1],text=rows[k][2],at=round(t,3),dur=round(d,3),voEnd=round(t+(int(e[-1])+1)*h/SR,3),words=W); t=keep if k in OVER else keep+PIN[k] if k in PIN else t+d
+    if k in PIN and d+LEAD[k]>PIN[k]+.25: raise SystemExit(f"{k}: the take is {d:.2f} s, its slot {PIN[k]} s")
+END=M["end"]; a=lambda k:SLOT.get(k,L[k]["at"]); z=lambda k:L[k]["voEnd"]; wd=lambda k,i:L[k]["words"][i][1]; F=lambda v: round(round(v*30)/30,4); S5=SENT["L05"]; S9=SENT["L09"]
 CY=dict(WIN=965,GDOOR=260,GAP=330,TILES=330,CRADLE=260,LFACE=260,BOLT=260,EAR=1560,DEEP=300,HOME=230,SLIT=1600,SHEETS=1810,JUMP=230,SOCK=300,ROOF=1330,KNOT=260,CLAW=330,FLY1=1560,FLY2=1600,FLY3=230,CATCH=260,FRONT=190,LEFTW=1750,RIGHTW=260,FEATH=260,WALL=300,LCLOSE=1690,FAR=420,BREATH=1760,WALLTOP=1640,ACROSS=1600,OURS=1560,NEIGH=1640)
 #   shot, t0, mood, view
 S=[("1",0,"candle","WIN"),("2",a("L20")-.1,"candle","GDOOR"),("3a",M["slam"]+.02,"candle","WIN"),("3b",wd("L21",2)-.1,"candle","GAP"),("3c",wd("L21",7)-.08,"candle","TILES"),("4a",a("L04")-.1,"candle","CRADLE"),("4b",M["cry"]+.3,"candle","LFACE"),

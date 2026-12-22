@@ -1,5 +1,5 @@
 {
- "_about": "La Lechuza, new version, folklore recipe A, v3 (new hook, L03 is out; ids are not in order, the list is), 22 Dec 2026. Speakers: N narrator, G Grandma, L Luz (11), O La Lechuza (her own voice L11, Grandma's voice L13), W neighbour. VoxCPM2. No voice run before Jonny has picked the hook. Never write quiet, close, small or 'whisper' in a tone.",
+ "_about": "La Lechuza, new version, folklore recipe A, v3 (new hook, L03 is out; ids are not in order, the list is), 22 Dec 2026. Speakers: N narrator, G Grandma, L Luz (11), O La Lechuza (her own voice L11, Grandma's voice L13), W neighbour. VoxCPM2. No voice run before Jonny has picked the hook. Never write quiet, close, small or 'whisper' in a tone. 22 Dec 23:00 Berlin: the usual narrator tells L08, L12 and the new L23 (Jonny misses the narrator).",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -99,9 +99,9 @@
   ],
   [
    "L08",
-   "G",
+   "N",
    "Twelve knots, and she has to come down.",
-   "grim, determined"
+   ""
   ],
   [
    "L09",
@@ -123,9 +123,9 @@
   ],
   [
    "L12",
-   "G",
+   "N",
    "Take the wrong one, and she keeps you both.",
-   "afraid"
+   ""
   ],
   [
    "L13",
@@ -144,6 +144,12 @@
    "G",
    "Luz... that wasn't me.",
    "horrified"
+  ],
+  [
+   "L23",
+   "N",
+   "Now she knows.",
+   ""
   ],
   [
    "L16",

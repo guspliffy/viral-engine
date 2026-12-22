@@ -34,7 +34,7 @@ export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end 
 // mouth driver: word runs (gap >= 0.12 s closes), cosine flutter 0.55..1.0, 0.06 s ramp, 0 after voEnd (word times from timing.json win)
 const RAMP = 0.06;
 function talkAt(id, t) {
-  const ln = LINE[id]; if (!ln || t > ln.voEnd) return 0;
+  const ln = LINE[id]; if (!ln || ln.who === "N" || t > ln.voEnd) return 0;   // the narrator moves nobody's mouth
   const w = ln.abs, runs = [];
   for (const q of w) { const r = runs[runs.length - 1]; if (r && q[1] - r.e < 0.12) { r.e = q[2]; r.w.push(q); } else runs.push({ s: q[1], e: q[2], w: [q] }); }
   for (const r of runs) {

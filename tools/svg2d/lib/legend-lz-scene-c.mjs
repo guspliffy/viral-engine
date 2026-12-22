@@ -120,7 +120,7 @@ S["15c"] = (s, x) => {
 };
 S["16"] = (s, x) => {
   const y0 = V.WALL.heads.luz.y, sh = ease((s - 1.5) / 2.1), sink = (q) => -150 * (1 - out((q + 0.12) / 0.7)), lamp = { side: -1, col: E.rim, a: 0.8 };
-  const shadow = s < 1.45 ? "" : owl("shadow", { x: 600, y: lerp(1330, 560, sh), k: lerp(300, 330, sh), t: 0, col: M.owallD, a: lerp(0.35, 0.82, ease((s - 1.5) / 0.9)) }, { bristle: 1 }).svg;
+  const shadow = s < 1.45 ? "" : owl("shadow", { x: 600, y: lerp(1330, 560, sh), k: lerp(300, 330, sh), t: 0, col: mix(M.owallD, E.ink, 0.32), col2: mix(M.owallD, E.ink, 0.05), a: lerp(0.35, 0.9, ease((s - 1.5) / 0.9)) }, { bristle: 1 }).svg;
   return wall({ t: s, sheetEdge: 340, doorLight: 1, shadow, z: lerp(0.98, 1.04, ease(x.u)), px: [640, 1000],
     luz: { st: (q) => ({ ...V.WALL.heads.luz, y: y0 + sink(q), arms: q < 0.95 ? { from: "hug", to: "up", u: ease((q - 0.45) / 0.35) } : q < 1.95 ? { from: "up", to: "sock", u: ease((q - 1.0) / 0.5) } : { from: "sock", to: "hug", u: ease((q - 1.98) / 0.45) }, rim: lamp }),
       head: (q) => ({ expr: q < 1.9 ? { from: "relief", to: "tender", u: ease((q - 0.3) / 0.4) } : { from: "tender", to: "blessed", u: ease((q - 2.1) / 0.35) }, pitch: K(q, [[0.5, 0], [0.85, 12], [1.95, 12], [2.4, 3]]), roll: K(q, [[2.05, 5], [2.55, -9]]), ...(q < 1.95 ? { look: [-0.5, 0.8] } : {}) }) },
