@@ -39,8 +39,8 @@ the handing over of the scarf, the lifted quilt, the climb (after her belt comes
 | Design: monster, two girls, grandma, scarf, six places, tune, timing | $29.1 | $25 |
 | Shots and movement, coded by two designers, first mix | $10.8 | $35 |
 | Check, frame check, fix pass | about $4 | $23 |
-| Render, delivery | about $5 | $5 |
-| **Total** | **about $64** (build about $50) | $80-110 told |
+| Render, delivery | about $3 | $5 |
+| **Total** | **about $61** (build about $47) | $80-110 told |
 
 Design a little over: a half body that crawls, three stages of one girl and six places in one film.
 Time: OK 19:31 -> delivery about 21:25 Berlin.
