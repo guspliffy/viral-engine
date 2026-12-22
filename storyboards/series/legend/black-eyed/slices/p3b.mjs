@@ -34,15 +34,14 @@ function closetPair(v, t, x, jOpt, edit) {
   const at = { x: Aj.x + s.x * Aj.k, y: Aj.y, k: Aj.k, yaw: s.yaw, on: "floor" };
   const jSvg = drawLayered(K.june("dark"), s.pose, at);
   const sq = BE.closetStand(t - 74.0, { yaw: 165, dim: 1, hand: "L", grip, squeeze: [x.TIM.cues.squeeze[0] - 74.0] });
-  sq.st.snow = 0; sq.st.frost = 0;
+  sq.st.snow = 0; sq.st.frost = 0; sq.st.dimHand = 0.35;
   const G = BE.drawBek("girl", sq.st, { ...Ag });
   const hd = s.pts.head;
   x.face(hd[0], hd[1], Aj.k * 0.5);
   const set = K.set(v, t, { hall, door, out: { heap: 1 }, heads: [[hd[0] - Aj.k * 0.5, hd[1] - Aj.k * 0.5, hd[0] + Aj.k * 0.5, hd[1] + Aj.k * 0.5]] });
   const face = { x: hd[0], y: hd[1], rx: Aj.k * 0.42, ry: Aj.k * 0.5 };
   return K.closet(v, t, { set, hall, door, closet: { press: 1 }, la: 1,
-    inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], stripes: { at: Aj, a: 0.5, faces: [face] } }],
-    shape: { svg: G.svg, stripes: false } });
+    inside: [{ svg: jSvg, foot: [Aj.x, Aj.y], stripes: { at: Aj, a: 0.5, faces: [face] }, pre: (G.back ?? "") + (G.body ?? ""), post: G.front ?? "" }] });
 }
 
 // ================================================================ SHOT 29
