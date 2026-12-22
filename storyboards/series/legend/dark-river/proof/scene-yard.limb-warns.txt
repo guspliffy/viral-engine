@@ -5,7 +5,7 @@ intended S13A ARM_POP gudrun.L* the swinging bell rope carries her hand, close-u
 intended S13A HAND_POP gudrun.L* the same swing, the hand never leaves the rope
 intended S13B ARM_POP gudrun.R* the seam rips: her arm springs free
 intended S15A ARM_POP sister.* she comes running, one sample before the stop
-intended S15A LEG_POP sister.* running step
+intended S15A LEG_POP sister.* she is running, a full step
 intended S15A ARM_SHORT sister.* a child, five heads tall (dr-sister.mjs)
 intended S15B ARM_SHORT sister.* a child, five heads tall (dr-sister.mjs)
 intended S15A HAND_SIZE sister.* mitten hand of the child, as key I6
