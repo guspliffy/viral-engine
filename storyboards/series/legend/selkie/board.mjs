@@ -57,7 +57,8 @@ const SLICES = ["s1", "s2"], DRAW = {};
 for (const sl of SLICES) { if (!existsSync(`${DIR}/${sl}.mjs`)) continue; const m = await import(`./${sl}.mjs`); for (const s of m.shots) DRAW[s.shot] = s.draw; }
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
-export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
+import { INNER } from "./s1.mjs";
+export const TIMELINE = ALL.flatMap((s) => (INNER[s.n] ? [{ id: s.id, at: s.at, end: INNER[s.n] }, { id: s.id + "i", at: INNER[s.n], end: s.end }] : [{ id: s.id, at: s.at, end: s.end }]));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 const BLACK_AT = 1e9;
 
@@ -65,7 +66,7 @@ const BLACK_AT = 1e9;
 const CAPY = Object.fromEntries(TIM.shots.map((s) => [s.shot, s.capY]));   // the caption centre per shot, from make-timing.py
 const KEY = /skin|mom|selkie|seals|me\.|forgets|forget|crack|three|hundred|air|learn|window|pulled|eyes|nail|dripped|came|back|dad|place|deep|one|two/i;
 const OPT = { key: KEY, keyColor: "#8fe0ff", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 330 };
-const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
+const optAt = (n, t = 0) => (n === 4 && t >= INNER[4] - 1e-6 ? { ...OPT, y: 1680 } : CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { if (t >= BLACK_AT) return null; const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
@@ -104,10 +105,10 @@ function body(time) {
     : `<rect width="${W}" height="${H}" fill="${SK.M.stoneD}"/><text x="540" y="1000" fill="${SK.M.stoneL}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + SK.vignette();
   return { pic: `${head}${SK.defs()}${inner}`, shot: s.id, n: s.n };
 }
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n, time)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
-  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n).y); captionLine = q.ln.id; }
+  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n, time).y); captionLine = q.ln.id; }
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }
