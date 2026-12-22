@@ -2,8 +2,8 @@
 import { camera, outline, blob, curve, stroke, fill, clipTo, skin, inkOf, tuft, knee, ease, hash, rad, add, lerp, clamp, mix, n, D2R, INK, wrap } from "./kit.mjs";
 import { logLimb } from "./log.mjs";
 
-const EVE = "#1a1040";
-const shades = (c) => ({ c, s: mix(c, EVE, 0.34), l: mix(c, "#fff1d8", 0.26) });
+export const EVE = "#1a1040";
+export const shades = (c) => ({ c, s: mix(c, EVE, 0.34), l: mix(c, "#fff1d8", 0.26) });
 
 // ================================================================ BUILDS (cm)
 export const BUILD = {

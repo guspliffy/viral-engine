@@ -37,7 +37,7 @@ export function outline(V, nodes, o = {}) {
   const off = o.off, D = nodes.length > 2 ? dense(nodes, o.m ?? 4) : nodes.length === 2 ? [0, 0.5, 1].map((u) => nodes[0].map((v, i) => lerp(v, nodes[1][i], u))) : nodes;
   let L = D.map((q) => { const p = V.P(q), r = Math.max(0.05, q[3]), [a, b] = V.ell(r, Math.max(0.05, q[4] ?? r)); return off ? { x: p[0] + off.x * a, y: p[1] + off.y * b, a: a * off.r, b: b * off.r } : { x: p[0], y: p[1], a, b }; });
   const q = L.reduce((m, p) => m + p.b, 0) / L.reduce((m, p) => m + p.a, 0); L = L.map((p) => ({ x: p.x * q, y: p.y, r: (p.b + p.a * q) / 2 }));
-  for (let go = true; go && L.length > 1;) { go = false; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y); if (d <= Math.abs(a.r - b.r) * 1.04 + 0.4) { L.splice(a.r < b.r ? i : i + 1, 1); go = true; break; } } }
+  for (let go = true; go && L.length > 1;) { go = false; for (let i = 0; i < L.length - 1; i++) { const a = L[i], b = L[i + 1], d = Math.hypot(a.x - b.x, a.y - b.y); if (d <= Math.abs(a.r - b.r) * (o.nest ?? 1.04) + 0.4) { L.splice(a.r < b.r ? i : i + 1, 1); go = true; break; } } }
   const back = (p) => [p[0] / q, p[1]];
   if (L.length === 1) return Array.from({ length: 16 }, (_, i) => back([L[0].x + L[0].r * Math.cos(i * Math.PI / 8), L[0].y + L[0].r * Math.sin(i * Math.PI / 8)]));
   const A = [], B = []; let a0, a1, b0, b1;
@@ -56,6 +56,18 @@ export function blob(V, chains, c0, o = {}) {
   for (let i = 0; i < (o.soft ?? 2); i++) R = R.map((r, j) => (R[(j + M - 1) % M] + 2 * r + R[(j + 1) % M]) / 4);
   return R.map((r, i) => { const g = i / M * 2 * Math.PI; return [c[0] + r * Math.cos(g), c[1] + r * Math.sin(g)]; });
 }
+// a full body (birds): the outermost line round all sections seen from their middle. Never folds, also straight from the front. off as in outline()
+export function mass(V, nodes, o = {}) {
+  const off = o.off ?? { x: 0, y: 0, r: 1 }, C = dense(nodes, o.m ?? 4).map((q) => { const p = V.P(q), [a, b] = V.ell(Math.max(0.05, q[3]), Math.max(0.05, q[4] ?? q[3])); return [p[0] + off.x * a, p[1] + off.y * b, a * off.r, b * off.r]; });
+  const W = C.reduce((m, q) => m + q[3] ** 2, 0), cx = C.reduce((m, q) => m + q[0] * q[3] ** 2, 0) / W, cy = C.reduce((m, q) => m + q[1] * q[3] ** 2, 0) / W, M = o.rays ?? 64;
+  let R = Array.from({ length: M }, (_, i) => { const g = i / M * 2 * Math.PI, ux = Math.cos(g), uy = Math.sin(g); let best = 0.1; for (const [x0, y0, a, b] of C) { const x = x0 - cx, y = y0 - cy, A = (ux / a) ** 2 + (uy / b) ** 2, B = (ux * x) / (a * a) + (uy * y) / (b * b), Q = (x / a) ** 2 + (y / b) ** 2 - 1, D = B * B - A * Q; if (D >= 0) best = Math.max(best, (B + Math.sqrt(D)) / A); } return best; });
+  R = R.map((r, j) => (R[(j + M - 1) % M] + 2 * r + R[(j + 1) % M]) / 4); return R.map((r, i) => { const g = i / M * 2 * Math.PI; return [cx + r * Math.cos(g), cy + r * Math.sin(g)]; });
+}
+// the convex line round points, and one feather (root, tip, half width in cm; blunt 0..1)
+export function hull(pts) { const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = (Q) => { const h = []; for (const p of Q) { while (h.length > 1 && x(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...half(P), ...half(P.reverse())]; }
+// the same line with soft corners: evenly spaced points, averaged with their neighbours
+export function round(P, m = 22, it = 3) { const L = P.map((p, i) => Math.hypot(P[(i + 1) % P.length][0] - p[0], P[(i + 1) % P.length][1] - p[1])), S = L.reduce((a, b) => a + b, 0); let i = 0, r = 0, o = []; for (let j = 0; j < m; j++) { const d = j / m * S; while (r + L[i] < d) r += L[i++]; const u = (d - r) / (L[i] || 1), q = P[(i + 1) % P.length]; o.push([lerp(P[i][0], q[0], u), lerp(P[i][1], q[1], u)]); } while (it--) o = o.map((p, j) => { const a = o[(j + m - 1) % m], b = o[(j + 1) % m]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; }); return o; }
+export function vane(V, r, tip, w, blunt = 0.5) { const a = V.P(r), b = V.P(tip), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, W = w * V.k, q = (u, s, e = 0) => [a[0] + dx * u + ux * e * W - uy * s * W, a[1] + dy * u + uy * e * W + ux * s * W]; return [q(0, -0.6), q(0.6, -1), q(1, -lerp(0.35, 0.8, blunt), -0.35), q(1, 0, 0.35), q(1, lerp(0.35, 0.8, blunt), -0.35), q(0.6, 1), q(0, 0.6)]; }
 export const curve = (pts, t = 0.5) => smoothD(orient(pts), true, t);
 export const stroke = (pts, col, w, a = 1, smooth = true) => `<path d="${smooth && pts.length > 2 ? smoothD(pts, false, 0.5) : "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 1 ? ` opacity="${n(a * 100) / 100}"` : ""}/>`;
 export const fill = (d, col, a = 1) => `<path d="${d}" fill="${col}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>`;
