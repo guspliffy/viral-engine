@@ -1,4 +1,4 @@
-# The Red Envelope: post pack (DRAFT, the director checks it)
+# The Red Envelope: post pack
 
 ## Post pack (TikTok)
 - Title: Never pick up a red envelope

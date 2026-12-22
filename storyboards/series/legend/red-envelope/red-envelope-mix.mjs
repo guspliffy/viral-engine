@@ -2,7 +2,7 @@
 //   node storyboards/series/legend/red-envelope/red-envelope-mix.mjs [out/legend-red-envelope/mix.wav]
 // Every cue is typed as [shot, seconds after its start] or by a word of a line, so a new timing.json moves it along.
 // LEVELS ARE MEASURED, never guessed: sfx are set by their peak (dBFS), music and beds by their mean, voices by loudness.
-// Mei's sound = dry paper. Score = own recordings (engine/soundgen/recipes-red-envelope.json): erhu, bamboo flute, low strings,
+// Mei's sound = dry paper. Score = own recordings (engine/soundgen/recipes-red-envelope.json + -2.json): erhu, bamboo flute, low strings,
 // one temple drum; never a hum. No sounds from the old game library (assets/sfx/catalog.json is not even opened).
 import { readFileSync, mkdirSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -39,7 +39,7 @@ const add = (file, t0, chain) => { if (!file) return; ins.push("-i", file); cons
 // ---- voices: every line at the same loudness (mean of its voiced part), plus what the scene asks for. dB, extra filter
 const VOX = {
   N: [0.8, ""],                                                   // the storyteller, clearly in front
-  E: [0, "equalizer=f=250:t=q:w=1:g=1.5,aecho=0.9:0.5:26:0.12,"], // Mei: lips closed, a little room round her
+  E: [1.8, "equalizer=f=250:t=q:w=1:g=1.5,aecho=0.9:0.5:26:0.12,"], // Mei: lips closed, a little room round her
   L04: [1.0, ""], L20: [2.0, ""], L27: [2.0, ""], L28: [3.0, "equalizer=f=2800:t=q:w=1.2:g=2.5,"],   // L28 = the line that must be understood
 };
 for (const id of ORDER) {
@@ -50,8 +50,9 @@ for (const id of ORDER) {
 const NV = ins.length / 2;
 // ---- music: mean level in dBFS; it steps back under every line
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.06).toFixed(2)},${(l.end - a + 0.08).toFixed(2)})`);
+const UP = 3;   // the whole score 3 dB up: it has to carry the fear between the lines
 const M = (id, a, b, { db = -24, dip = 7, fi = 0.3, fo = 0.4, take = 0, skip = 0, pre = "" } = {}) => {
-  const file = find(id, take); if (!file) return; const len = b - a, L = dur(file), sp = speech(a, b), m = level(file, pre, skip, Math.min(len, L - skip)), g = lin(db - m.mean);
+  const file = find(id, take); if (!file) return; const len = b - a, L = dur(file), sp = speech(a, b), m = level(file, pre, skip, Math.min(len, L - skip)), g = lin(db + UP - m.mean);
   add(file, a, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}${pre}aloop=loop=-1:size=2e9,atrim=0:${len.toFixed(3)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, len - fo).toFixed(3)}:d=${fo},volume='${sp.length ? `if(gt(${sp.join("+")},0),${(g * lin(-dip)).toFixed(4)},${g.toFixed(4)})` : g.toFixed(4)}':eval=frame`);
   rows.push(["MUSIC " + id, `${a.toFixed(2)}-${b.toFixed(2)}`, `${db} dB${len > L - skip ? `  LOOPS (${(L - skip).toFixed(1)} s for ${len.toFixed(1)})` : ""}`]);
 };
@@ -65,10 +66,11 @@ const one = (id, t, db, len = 1.5, { take = 0, pre = "", fo = 0.25, skip = 0 } =
   add(file, t, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}atrim=0:${L.toFixed(3)},${pre}afade=t=out:st=${Math.max(0, L - fo).toFixed(3)}:d=${Math.min(fo, L).toFixed(3)},volume=${(db - m.peak).toFixed(2)}dB`); rows.push([id, t.toFixed(2), `${db}`]);
 };
 const drum = (t, db, pre = "") => one("re-temple-drum", t, db, 2.6, { fo: 1.0, pre });
-const rustle = (t, db, take = 0, len = 0.9) => one("re-paper-rustle", t, db, len, { take });
+// picked by a sound classifier (CLAP): sd-paper is the clearest dry paper rustle in the library, re-paper-fold / -slide 02 / -crumple the best of the new ones
+const RU = [[0, 0.02], [1, 0.05], [3, 0.03], [0, 1.4], [1, 1.0]], rustle = (t, db, take = 0, len = 0.75) => one("sd-paper", t, db, len, { take: RU[take % 5][0], skip: RU[take % 5][1], fo: Math.min(0.25, len * 0.4) });
 const fold = (t, db, take = 0) => one("re-paper-fold", t, db, 0.6, { take });
-const slide = (t, db, take = 0) => one("re-paper-slide", t, db, 1.1, { take });
-const tik = (t, db = -14, take = 0) => one("re-ring-tik", t, db, 0.5, { take });
+const slide = (t, db, take = 0) => one("re-paper-slide", t, db, 1.1, { take: 1, skip: [0, 0.12, 0.05][take % 3] });
+const tik = (t, db = -14, take = 0) => one("cg-iron-ting", t, db, 0.55, { take, pre: "highpass=f=1400,", fo: 0.4 });   // gold on gold: the small metal ring
 const heart = (a, b, step, db) => { for (let t = a, i = 0; t < b; t += step, i++) one("bus-heart", t, db, 0.6, { pre: "lowpass=f=220,", take: 0 }); };
 
 // ==== ROOMS
@@ -91,8 +93,8 @@ rustle(S(9, 0.9), -21, 2); one("wa-paper", S(9, 1.7), -20, 0.8);                
 rustle(S(10, 0.5), -21, 0); tik(F(10, "B", 0.45), -10, 0); drum(F(10, "B", 0.45), -11);         // she misses it; we see it
 [0.05, 0.6, 1.15].forEach((s, i) => F(10, "B", s) < E(10) && one("step-concrete", F(10, "B", s), -26, 0.35, { take: i }));
 // ==== PART B: home
-slide(S(11, 0.9), -13, 0); slide(S(11, 1.9), -13, 1);                                            // the corner under the door
-tik(S(12, 0.25), -18, 1);
+slide(S(11, 0.9), -13, 0); slide(S(11, 1.75), -15, 1);                                            // the corner under the door
+tik(S(12, 0.25), -21, 1);
 slide(F(13, "B", 0.05), -13, 2);
 fold(F(14, "B", 0.62), -17, 1);                                                                 // the crease on her finger
 one("vl-cloth-throw", S(15, 0.35), -26, 0.6, { take: 1 });
@@ -101,7 +103,7 @@ fold(S(17, 0.35), -17, 0); fold(S(17, 1.2), -16, 2);
 { const d = E(18) - S(18); for (let i = 0; i < 7; i++) fold(S(18, 0.1 + d * 0.86 * Math.pow(i / 6, 0.8)), -20 + i, i); }
 slide(W("L18", "she", -0.05), -12, 0);
 rustle(S(20, 0.1), -24, 1, 0.5);
-one("re-paper-tear", S(21, 0.8), -9, 0.7, { take: 0 });
+one("re-paper-tear", S(21, 0.8), -9, 0.7, { take: 1 });
 one("bs-fire", S(22, 0.25), -15, E(22) - S(22) - 0.3, { take: 2, fo: 0.5 }); one("re-paper-burn", S(22, 0.2), -15, E(22) - S(22) - 0.2, { fo: 0.5 });
 fold(S(23, 0.4), -20, 1); fold(S(23, 1.5), -20, 2);
 rustle(S(24, 0.15), -17, 2); fold(W("L22", "now", -0.05), -18, 0);
@@ -109,32 +111,72 @@ rustle(S(24, 0.15), -17, 2); fold(W("L22", "now", -0.05), -18, 0);
 heart(S(25, 0.1), E(25, -0.1), 0.78, -15);
 rustle(S(26, 0.2), -24, 0, 0.6);
 one("re-paper-crumple", S(27, W("L24", "nobody") - S(27)), -13, 1.6, { fo: 0.5 }); rustle(S(27, W("L24", "nobody") - S(27) + 1.3), -21, 1);
-tik(S(28, 0.05 + 0.78 * (F(28, "B") - S(28) - 0.12)), -11, 0);                                    // it settles on her glove
+tik(S(28, 0.05 + 0.78 * (F(28, "B") - S(28) - 0.12)), -15, 0);                                    // it settles on her glove
 { const d = E(29) - S(29); [0.12, 0.45, 0.78].forEach((u, i) => { slide(S(29, u * d), -15, i); fold(S(29, u * d + 0.13), -18, i + 1); }); }   // two rustles, not one: he is paper too
 drum(S(30, 0.05), -11); one("vl-cloth-throw", E(30, -0.32), -20, 0.5, { take: 3 });
 one("kr-door-burst", S(31), -10, 1.0, { fo: 0.4, take: 1 });
 one("sd-glass", S(32, 0.35), -13, 0.9, { fo: 0.4 }); drum(S(32, 0.35), -8);
 one("re-paper-burn", S(32, 0.4), -9, F(33, "B") - S(32, 0.4) + 0.2, { fo: 0.4 }); bed("house-fire", S(32, 0.35), F(33, "B", 0.15), -27, { fi: 0.15, fo: 0.3 });
 one("vl-cloth-throw", S(32, 1.05), -20, 0.6, { take: 5 });
-[[0.33, -9], [0.54, -13], [0.66, -16]].forEach(([s, d], i) => one("re-ring-tik", F(33, "B", s), d, 0.4, { take: i }));   // the three floor contacts of ringFall
-one("re-ring-floor", F(33, "B", 0.72), -15, 0.95, { fo: 0.35, skip: 0.4 });                         // spins, wobbles, lies
+one("re-ring-floor", F(33, "B", 0.28), -9, Math.min(2.0, E(33) - F(33, "B") - 0.3), { take: 0, fo: 0.4 });   // first contact at +0.33 as in the picture
 rustle(S(34, 0.35), -25, 2, 0.5);
 fold(S(35, 1.85), -15, 1);
 one("bs-fire", W("L30", "say", -0.3), -26, BLACK - W("L30", "say", -0.3), { take: 3, fo: 0.05 });
 rustle(BLACK - 0.42, -9, 0, 0.42);                                                              // the last sound = the first sound
 // ==== SCORE
-M("re-open", 0, S(4, 0.1), { db: -24, fi: 0.05, fo: 0.15 });
-M("re-joy", S(4), S(9, 0.2), { db: -25, fi: 0.1, fo: 1.6 });
-M("re-warn", S(9), S(11, 0.1), { db: -25, fi: 0.6, fo: 0.4 });
-M("re-warm", S(11), S(16, 0.1), { db: -24, fi: 0.4, fo: 0.25 });
-M("re-unfold", S(16), S(19), { db: -22, fi: 0.1, fo: 0.06 });                                   // tears off at "who is she"
-M("re-dread", S(22), S(24, 0.1), { db: -22, fi: 0.1, fo: 0.15 });
-M("re-warn", S(24, 0.2), S(26), { db: -31, fi: 0.8, fo: 0.4, skip: 2 });
-M("re-offer", S(26), S(28, 0.4), { db: -24, fi: 0.3, fo: 0.8 });
-M("re-warm", W("L25", "yes", 0.3), S(29, 0.3), { db: -25, fi: 0.3, fo: 0.5, skip: 3 });
-M("re-lead", S(29), S(32, 0.35), { db: -23, fi: 0.3, fo: 0.05 });
-M("re-fire", S(32, 0.35), F(33, "B", 0.08), { db: -20, fi: 0.03, fo: 0.12 });
-M("re-end", S(34), BLACK, { db: -26, fi: 0.6, fo: 0.02 });
+// ==== SECOND SOUND ROUND: Mei is bamboo and paper, so her joints creak before we see her; one stab per real shock
+const creak = (t, db = -17, take = 0, len = 0.9) => one("re-bamboo-creak", t, db, len, { take: [4, 5, 7, 0, 2][take % 5], fo: 0.2 });
+const snap = (t, db = -15, take = 0) => one("re-bamboo-snap", t, db, 0.45, { take, fo: 0.15 });
+const stab = (t, db, take = 0, len = 1.8) => one("re-h-stab", t, db, len, { take, skip: [1.38, 0.54][take], fo: Math.min(1.0, len * 0.6) });
+const gasp = (t, db, take = 0) => one("re-gasp", t, db, 0.9, { take: [1, 0, 7, 5][take % 4], fo: 0.2 });
+const crackle = (t, db, len, take = 0) => one("re-skin-crackle", t, db, len, { take, fo: 0.3 });
+bed("bs-wind", 0, S(11), -38, { fi: 0.05, fo: 0.3 });
+stab(0, -11, 0, 1.6); creak(1.5, -15, 0);                                                        // she leans over him
+creak(S(3, 0.35), -18, 1); snap(S(3, 1.75), -20, 0);
+
+drum(F(5, "B", -0.02), -8); creak(F(5, "B", 0.35), -15, 2);    // she sits in the doorway
+creak(F(6, "B", 1.5), -19, 3); creak(S(7, 0.45), -15, 1);                                        // the glove on his sleeve
+creak(S(9, 0.3), -22, 0); one("step-wood", S(9, 3.6), -24, 0.35, { take: 1 }); one("step-wood", S(9, 4.1), -24, 0.35, { take: 2 });
+stab(F(10, "B", 0.4), -13, 1, 1.4);                                                              // the ring in his fist
+one("bs-cups", S(11, 0.25), -24, 0.7); snap(S(11, 2.35), -17, 1);
+one("vl-cloth-throw", S(12, 0.05), -26, 0.5, { take: 4 }); creak(S(13, 1.95), -16, 2);
+creak(F(14, "A", 1.75), -20, 3); crackle(F(14, "B", 0.6), -14, 0.9);
+creak(S(15, 0.3), -17, 0, 1.2); creak(S(15, 1.35), -13, 2);                                      // right behind the hug
+one("re-paper-flutter", S(16, 0.02), -9, 2.4, { fo: 0.4 }); { const d = E(16) - S(16); [0.12, 0.36, 0.6, 0.76].forEach((u, i) => snap(S(16, u * d), -10 + i, i)); drum(S(16, 0.05), -9); drum(S(16, 0.45 * d), -8); }
+stab(S(16, 0.8 * (E(16) - S(16))), -6, 0, 1.5);                                                  // the face opens and looks down
+gasp(S(17, 0.02), -17, 0); crackle(S(17, 1.0), -18, 1.2, 1); crackle(S(18, 0.05), -17, 2.4, 0); snap(S(18, 1.3), -17, 2); snap(S(18, 2.0), -15, 3);
+gasp(S(19, 0.0), -22, 1); creak(S(19, 1.55), -13, 1);                                            // she turns her head to his ear
+stab(W("L19", "wife", 0.32), -9, 1, 1.4);
+gasp(S(21, 1.15), -17, 2); drum(S(21, 0.82), -14);
+gasp(S(22, 0.15), -18, 3);
+stab(S(23, 0.02), -14, 0, 1.0); crackle(S(23, 0.1), -19, 2.4, 1);
+creak(S(24, 1.85), -14, 3, 0.7); creak(S(25, 0.6), -18, 0); gasp(S(25, 0.85), -20, 1);
+crackle(S(27, 0.8), -20, 1.2, 0); creak(S(27, 2.75), -17, 2);
+crackle(F(28, "B", 0.05), -19, 1.2, 1); gasp(F(28, "B", 0.3), -15, 2);                           // Lin breathes again
+{ const d = E(29) - S(29); [0.06, 0.38, 0.7, 0.94].forEach((u, i) => { one("re-paper-steps", S(29, u * d), -13, 0.6, { take: i }); drum(S(29, u * d), -14); }); creak(S(29, 0.55 * d), -18, 1); }
+ drum(S(31), -8);
+stab(S(32, 0.35), -8, 1, 1.6); [0.7, 1.1, 1.5, 1.95].forEach((s, i) => snap(S(32, s), -12, i)); drum(S(32, 1.05), -9); drum(S(32, 1.75), -9);
+one("re-paper-flutter", F(33, "A", 0), -12, 0.9, { take: 1, fo: 0.4 });
+drum(S(35, 1.85), -10); creak(S(35, 0.75), -15, 3); snap(S(35, 3.1), -13, 0);
+crackle(S(35, 3.0), -13, BLACK - S(35, 3.0), 0); creak(BLACK - 1.1, -12, 2, 0.8);                // he is paper: her sound is his now
+
+// second round (Jonny, 22 Dec, on another film: "more soundeffects and more horrific music that supports the vibe of the video"):
+// the family's joy is a wedding tune that is out of tune; the same tune leads him away at the end. Silence stays at 19-21 and 33.
+M("re-h-open", 0, S(4, 0.05), { db: -21, fi: 0.02, fo: 0.12 });
+M("re-h-wedding", S(4), S(8, 0.6), { db: -22, fi: 0.05, fo: 1.8, take: 1 });
+M("re-h-warn", S(9), S(11, 0.1), { db: -21, fi: 0.5, fo: 0.3, skip: 7.6 });                      // peaks as we see the ring in his fist
+M("re-warm", S(11), S(15, 0.6), { db: -30, dip: 9, fi: 0.4, fo: 1.0 });                                  // their love song, small ...
+M("re-h-floor", S(11, 0.7), S(16, 0.05), { db: -25, dip: 10, fi: 1.2, fo: 0.15 });                       // ... and what slides in under it
+M("re-h-unfold", S(16), S(17, 0.15), { db: -15, fi: 0.05, fo: 0.35, skip: 10.4 });
+M("re-h-panic", S(17), S(19), { db: -21, fi: 0.2, fo: 0.04 });                                   // cut off at "who is she"
+M("re-h-panic", S(22), S(24, 0.05), { db: -20, fi: 0.05, fo: 0.1, skip: 4 });
+M("re-h-floor", S(24, 0.3), S(26), { db: -28, fi: 0.8, fo: 0.4, take: 1, skip: 7 });
+M("re-h-plead", S(26), S(28, 0.4), { db: -22, fi: 0.2, fo: 0.8 });
+M("re-warm", S(28, 0.4), S(29, 0.2), { db: -26, fi: 0.3, fo: 0.4, skip: 3 });
+M("re-h-procession", S(29), S(32, 0.35), { db: -19, fi: 0.1, fo: 0.05, take: 1, skip: 8.6 });
+M("re-h-fire", S(32, 0.35), F(33, "B", 0.08), { db: -15, fi: 0.02, fo: 0.1, skip: 6.9 });
+M("re-end", S(34, 0.2), S(35, 1.9), { db: -26, fi: 0.8, fo: 0.3, take: 1, skip: 8 });
+M("re-h-end", S(35, 1.75), BLACK, { db: -16, dip: 12, fi: 0.1, fo: 0.02, take: 1, skip: 0.5 });
 
 // ---- two buses: voices (gently compressed) and the rest, which ducks under them
 const k = ins.length / 2, pre = `${OUT}/premaster.wav`, rest = `${OUT}/premaster-novoice.wav`;

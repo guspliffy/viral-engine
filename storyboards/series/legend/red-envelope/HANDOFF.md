@@ -1,6 +1,7 @@
 # HANDOFF: legend-red-envelope (The Red Envelope, the paper bride; Taiwan; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
+**DELIVERED 22 Dec ~11:50 Berlin (91.9 s, ~$72): final/red-envelope-1.08x.mp4, DELIVERY.md, POST-PACK.md. Clip PR waits for "merge it".**
 **STATUS: LOCKED by Jonny 22 Dec 09:00 Berlin** (card cmsg_01YCKTvBCTSRKePBnonvhTQZChzNMVe1wGyihCgwsJFPnm: "Lock: hook 1, Jun is paper, look OK"). Story v2, hook H1, ending E1 and the look are LOCKED. Start the design wave now.
 
 ## Where
