@@ -75,8 +75,8 @@ function turn(t, x) {
 
 // ---------------------------------------------------------------- 17 SHELL
 function shell(t, x) {
-  const [a, b] = x.cues.shellIn, eye = x.cues.snakeEye, U = IU.under("SHELL", t, {}), q = K(t, [[a - .15, 0], [b, 1]]), gr = [lerp(520, 235, q), lerp(1800, 1550, q) + 5 * Math.sin(t * 2.3)];
-  const T = hisHand([-110, 2060], gr, 430, t, 112, { len: .56 }), wake = over(t, eye, .34), out = K(t, [[46.68, 0], [47.32, 1]]), rev = ss((t - a - .04) / 1.1);
+  const [a, b] = x.cues.shellIn, eye = x.cues.snakeEye, U = IU.under("SHELL", t, {}), q = K(t, [[a - .15, 0], [b, 1]]), gr = [lerp(520, 128, q), lerp(1800, 1590, q) + 5 * Math.sin(t * 2.3)];
+  const T = hisHand([-190, 2060], gr, 430, t, 112, { len: .56 }), wake = over(t, eye, .34), out = K(t, [[46.68, 0], [47.32, 1]]), rev = ss((t - a - .04) / 1.1);
   const st = { x: 560, y: 880, k: 780, t, light: fl([lerp(760, 300, q), 1480]), head: { yaw: K(t, [[44.9, 13], [45.9, -3]]), pitch: K(t, [[45.0, 6], [45.6, 0]]), roll: K(t, [[45, 0], [47.3, -2.5]]), expr: ex(t, [[0, "plead"], [45.25, "smile", .85]]), look: K(t, [[45.0, [.3, .5]], [45.35, [.3, .5]], [45.75, [-.5, .3]], [46.85, [-.5, .3]]]), blink: wink(t, 45.32, .3) } };
   const z = izanami("bust", { ...st, head: { ...st.head, snake: { wake, out } } });
   let dk = "";

@@ -9,3 +9,4 @@ intended * ELBOW_UP hag.*  spider elbows above her back
 intended S19 ARM_RATIO him.R  forearm raised with the flame, seen from behind
 intended S15 HAND_EDGE izanami.R  only her sleeve hangs at the picture's edge
 intended S24 HAND_IN_FACE hag.*  they fall on their faces between their hands
+intended S17 HAND_EDGE him.R  his hand carries the flame in from below, the cord is in the picture
