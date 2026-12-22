@@ -1,4 +1,6 @@
 # Folklore stock cast (coded people, Fable DESIGN 9 Dec 2026)
+
+**People who touch each other or things (hug, carry, give, sit at a table): use the movement base, `../base/README.md`.**
 Four bodies (child, woman, man, elder) drawn in code on folkFigure; a video makes new people by changing identity slots, never by redrawing.
 ```js
 import { makeStock, drawStock, SLOTS, resetIds } from "./folklore/stock/stock.mjs";

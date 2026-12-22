@@ -40,14 +40,14 @@ export function stool(o = {}) {
 const round = (at, T, M = Ry(0)) => T.map(([y, r]) => ({ c: add(at, mv(M, [0, y, 0])), a: mv(M, [r, 0, 0]), b: mv(M, [0, 0, r]) }));
 const eggs = (R, cam) => R.map((q) => { const c = cam.px(q.c), a = cam.dir(q.a), b = cam.dir(q.b), k = cam.k; return Array.from({ length: 34 }, (_, i) => { const t = Math.PI * 2 * i / 34; return [c[0] + (a[0] * Math.cos(t) + b[0] * Math.sin(t)) * k, c[1] + (a[1] * Math.cos(t) + b[1] * Math.sin(t)) * k]; }); });
 export function pot(o = {}) {   // handles stick out along the pot's own left and right
-  const at = o.at ?? [0, 0, 0], M = Ry(o.yaw ?? 0), r = o.r ?? 0.46, h = o.h ?? 0.62, c = o.colours ?? IRON, R = round(at, [[0, r * 0.8], [0.06, r * 0.94], [h * 0.4, r * 1.02], [h * 0.8, r], [h, r * 0.98]]);
+  const at = o.at ?? [0, 0, 0], M = Ry(o.yaw ?? 0), r = o.r ?? 0.46, h = o.h ?? 0.62, c = o.colours ?? IRON, R = round(at, [[0, r * 0.78], [0.02, r * 0.87], [0.055, r * 0.94], [0.11, r * 0.985], [h * 0.4, r * 1.02], [h * 0.8, r], [h, r * 0.98]]);
   const hy = h * 0.74, H = (S, q, up = 0) => add(at, mv(M, [(S === "L" ? 1 : -1) * (r * 0.98 + q), hy + up, 0]));
   return { id: o.id ?? "pot", above: o.above ?? "table", rings: R, z: (cam) => cam.z(add(at, [0, h / 2, 0])), grips: { L: H("L", 0.14), R: H("R", 0.14) }, r, h,
     svg(cam) {
       const w = lineW(cam.k), E = eggs(R, cam), in1 = eggs(round(at, [[h, r * 0.86]]), cam)[0], hd = (S) => { const f = mv(M, [0, 0, 0.15]), P = [add(H(S, -0.03), f), add(H(S, 0.13), mul(f, 0.95)), add(H(S, 0.17), mul(f, 0)), sub(H(S, 0.13), mul(f, 0.95)), sub(H(S, -0.03), f)].map((p) => cam.px(p).slice(0, 2)); return blob([path(tubePts(sample(P, 4), () => 0.045 * cam.k, { root: true }))], c, cam, "", { sh: 0.02, w: w * 0.85 }); };
       const z = (S) => cam.z(H(S, 0.1)) - cam.z(at), back = ["L", "R"].filter((S) => z(S) < -0.02).map(hd).join(""), front = ["L", "R"].filter((S) => z(S) >= -0.02).map(hd).join("");
       const shine = [0.2, 0.45, 0.7].map((v) => { const y = v * h, p = cam.px(add(at, [0, y, 0])); return [p[0] + r * 0.62 * cam.k * (cam.lt ?? 1), p[1]]; });
-      return back + blob(chainHulls(E), c, cam, taperLine(shine, 0.07 * cam.k, { col: c.l, a: 0.4, b: 0.4, op: 0.7 })) + `<path d="${poly(E[4])}" fill="${c.l}" stroke="${INK}" stroke-width="${f1(w * 0.8)}"/><path d="${poly(in1)}" fill="${o.fill ?? "#2a2238"}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>` + front;
+      return back + blob(chainHulls(E), c, cam, taperLine(shine, 0.07 * cam.k, { col: c.l, a: 0.4, b: 0.4, op: 0.7 })) + `<path d="${poly(E[6])}" fill="${c.l}" stroke="${INK}" stroke-width="${f1(w * 0.8)}"/><path d="${poly(in1)}" fill="${o.fill ?? "#2a2238"}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>` + front;
     } };
 }
 export function bowl(o = {}) {

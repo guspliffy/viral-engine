@@ -1,5 +1,5 @@
 // Self-test for tools/svg2d/armcheck.mjs: synthetic arms with known faults.  node tools/svg2d/armcheck-selftest.mjs
-import { judge, popJudge } from "./armcheck.mjs";
+import { judge, popJudge, frontal } from "./armcheck.mjs";
 const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
 const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
 const cases = [
@@ -22,5 +22,9 @@ for (const [a, want] of cases) { const got = kinds(a); if (got !== want) { bad++
 const pop = popJudge({ elbow: [0, 0], wrist: [0, 100], k: 1 }, { elbow: [0, 10], wrist: [90, 100], k: 1 }).map((f) => f.kind).join(" ");
 if (pop !== "ARM_POP") { bad++; console.error(`FAIL: popJudge got "${pop}"`); }
 if (popJudge({ elbow: [0, 0], wrist: [0, 0], k: 0.5 }, { elbow: [100, 0], wrist: [0, 100], k: 0.5 }).length) { bad++; console.error("FAIL: popJudge ignores k"); }
+// a figure seen from the front whose log says "side": still judged; a real profile (shoulders close together) is left alone
+const pair = (dx) => frontal([{ ...base, owner: "ma.L", side: true, midX: undefined, shoulder: [dx, 0], elbow: [-40, 140], wrist: [-60, 270] }, { ...base, owner: "ma.R", side: true, midX: undefined, shoulder: [-dx, 0], elbow: [-dx - 10, 140], wrist: [-dx - 20, 280] }]).map((a) => judge(a).map((f) => f.kind).join(" ")).join("|");
+if (pair(40) !== "CROSS|") { bad++; console.error(`FAIL: frontal pair got "${pair(40)}"`); }
+if (pair(12) !== "|") { bad++; console.error(`FAIL: profile pair got "${pair(12)}"`); }
 console.log(bad ? `armcheck selftest: ${bad} FAIL` : "armcheck selftest ok");
 process.exit(bad ? 1 : 0);

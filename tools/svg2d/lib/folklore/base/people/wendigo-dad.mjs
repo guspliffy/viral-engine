@@ -29,7 +29,7 @@ export function makeDad(o = {}) {
       const shade = `<path d="${S.patch((v) => 58 - 6 * v, 122, 0, n * 0.75, 6)}${S.patch(-122, (v) => -58 + 6 * v, 0, n * 0.75, 6)}" fill="${c.bar}" opacity=".22"/>`, but = S.line(Array.from({ length: 9 }, (_, i) => [0, lerp(0, iOf(5.02), i / 8)]));
       let btn = ""; for (const h of [3.95, 4.3, 4.65]) if (S.seen(5, iOf(h)) > 0.2) { const p = S.pt(6, iOf(h)); btn += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(0.032 * k)}" fill="${c.bar}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>`; }
       const strap = (f0, f1_, i0, i1) => { const d = S.patch((v) => lerp(f0, f1_, v) - 6.5, (v) => lerp(f0, f1_, v) + 6.5, i0, i1, 10); return d ? `<path d="${d}" fill="${c.brace}" stroke="${INK}" stroke-width="${f1(w * 0.8)}" stroke-linejoin="round"/>` : ""; };
-      const sh = iOf(5.17), mid = iOf(4.45), straps = strap(-29, -40, 0, sh) + strap(29, 40, 0, sh) + strap(180, 180, 0, mid) + strap(178, 128, mid, sh) + strap(182, 232, mid, sh) + strap(-178, -128, mid, sh);
+      const sh = iOf(5.17), mid = iOf(4.45), straps = strap(-29, -40, 0, sh) + strap(29, 40, 0, sh) + strap(180, 180, 0, mid) + strap(178, 141, mid, sh) + strap(182, 219, mid, sh) + strap(-178, -141, mid, sh);
       const body = blob(chainHulls(T.map((r) => ringPts(r, cam))), shirt, cam, plaid(S, c.bar, { nu: 11, nv: 9 }) + shade + (but ? taperLine(but, w * 0.6) : "") + btn + straps);
       const nk = neck(st, cam, skin, 0.185), col = collar(st, cam, T, n, S, shirt, skin, c, w), h = headArt(st, cam);
       // belt line: the shirt goes into the trousers

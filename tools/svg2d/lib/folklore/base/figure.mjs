@@ -122,7 +122,7 @@ export function reach(st, S, target, o = {}) {
 function foldedSleeve(q) {
   const { k, cam, a3, e3, w3, sh, el, wr, A, st, S, root, face, toward } = q, w = lineW(k), c = A.cloth(st), ws = A.widths, rE = (ws[1] + ws[2]) / 2, ins = (z) => (A.inside ? A.inside({ ...z, S, st, k, upper: true }) : "");
   const u2 = [el[0] - sh[0], el[1] - sh[1]], ul = Math.hypot(...u2) || 1, u = [u2[0] / ul, u2[1] / ul], f2 = [wr[0] - el[0], wr[1] - el[1]], fl = Math.hypot(...f2) || 1, f = [f2[0] / fl, f2[1] / fl];
-  const U = arm({ from: sh, to: el, elbow: [(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2], k, widths: [ws[0], lerp(ws[0], ws[1], 0.6), rE, rE], cloth: c, root, face, inside: ins, lt: cam.lt ?? 1, cuff: 0 });
+  const U = arm({ from: sh, to: el, elbow: [(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2], k, widths: [ws[0], lerp(ws[0], ws[1], 0.6), rE, rE], cloth: c, root, face, inside: ins, lt: cam.lt ?? 1, cuff: 0, behind: q.behind });
   const m = 7, C = Array.from({ length: m }, (_, i) => [lerp(el[0], wr[0], i / (m - 1)), lerp(el[1], wr[1], i / (m - 1))]), H = (s) => lerp(rE, ws[3], s) * k - w / 2, E = C.map((p, i) => Array.from({ length: 24 }, (_, j) => [p[0] + Math.cos(TAU * j / 24) * H(i / (m - 1)), p[1] + Math.sin(TAU * j / 24) * H(i / (m - 1))]));
   const fore = (lw) => blob(chainHulls([E[0], E[3], E[6]]), c, cam, A.foreInside ? A.foreInside({ C: [[el[0] - f[0] * rE * k, el[1] - f[1] * rE * k], ...C], H, S, st, k }) : "", { sh: 0.05, w: lw });
   // the cuff: a real ring round the wrist
@@ -141,9 +141,9 @@ function armArt(st, S, cam) {
   const s = solved(st), { J } = s, k = cam.k, A = st.P.arm, h = st.hands?.[S] ?? HAND0, a3 = J["shoulder" + S], e3 = J["elbow" + S], w3 = J["wrist" + S], sh = cam.px(a3), el = cam.px(e3), wr = cam.px(w3), sd = sdOf(S);
   // the sleeve starts inside the shoulder line and turns down over the shoulder
   const nk = cam.px(add(J.chest, mv(s.Ru, [sd * 0.12, 0.02, 0]))), root = [(nk[0] - sh[0]) * 0.42, (nk[1] - sh[1]) * 0.42];
-  const farArm = cam.z(a3) - cam.z(J.chest) < -0.2 * s.P.sw - 0.06, face = cam.rot(mv(s.Ru, [0, 0, 1])), rootV = farArm ? [root[0] * 1.8, root[1] * 1.8 + 0.12 * k] : Math.hypot(...root) > 0.03 * k ? root : [0, -0.04 * k], faceV = Math.abs(face[0]) > 0.35 && face[2] > -0.45 ? Math.sign(face[0]) : 0;
-  const u2 = [el[0] - sh[0], el[1] - sh[1]], f2 = [wr[0] - el[0], wr[1] - el[1]], fs = Math.hypot(...f2) / k / s.P.fa, bd = Math.acos(clamp((u2[0] * f2[0] + u2[1] * f2[1]) / ((Math.hypot(...u2) * Math.hypot(...f2)) || 1), -1, 1)) / D2R, fold = fs < 0.55 || bd > 100;
-  const slv = fold ? foldedSleeve({ k, cam, a3, e3, w3, sh: sh.slice(0, 2), el: el.slice(0, 2), wr: wr.slice(0, 2), A, st, S, root: rootV, face: faceV, toward: cam.z(w3) >= cam.z(a3) }) : arm({ from: sh.slice(0, 2), to: wr.slice(0, 2), elbow: el.slice(0, 2), k, widths: A.widths, cloth: A.cloth(st), root: rootV, face: faceV, inside: (q) => (A.inside ? A.inside({ ...q, S, st, k }) : ""), lt: cam.lt ?? 1, cuff: A.cuff });
+  const zs = cam.z(a3) - cam.z(J.chest), farArm = zs < -0.2 * s.P.sw - 0.06 || (zs < -0.05 && cam.z(e3) - cam.z(J.chest) < -0.4), face = cam.rot(mv(s.Ru, [0, 0, 1])), rootV = farArm ? [root[0] * 1.8, root[1] * 1.8 + 0.12 * k] : Math.hypot(...root) > 0.03 * k ? root : [0, -0.04 * k], faceV = Math.abs(face[0]) > 0.35 && face[2] > -0.45 ? Math.sign(face[0]) : 0;
+  const u2 = [el[0] - sh[0], el[1] - sh[1]], f2 = [wr[0] - el[0], wr[1] - el[1]], fs = Math.hypot(...f2) / k / s.P.fa, bd = Math.acos(clamp((u2[0] * f2[0] + u2[1] * f2[1]) / ((Math.hypot(...u2) * Math.hypot(...f2)) || 1), -1, 1)) / D2R, fold = fs < 0.55 || bd > 84;
+  const folded = () => foldedSleeve({ k, cam, a3, e3, w3, sh: sh.slice(0, 2), el: el.slice(0, 2), wr: wr.slice(0, 2), A, st, S, root: rootV, face: faceV, behind: farArm, toward: cam.z(w3) >= cam.z(a3) }), slv = fold ? folded() : arm({ from: sh.slice(0, 2), to: wr.slice(0, 2), elbow: el.slice(0, 2), k, widths: A.widths, cloth: A.cloth(st), root: rootV, face: faceV, behind: farArm, inside: (q) => (A.inside ? A.inside({ ...q, S, st, k }) : ""), lt: cam.lt ?? 1, cuff: A.cuff });
   const fore = unit(sub(w3, e3)), aim = h.aim ?? unit(add(mul(fore, 0.8), [0, -0.2, 0])), ad = cam.dir(aim), fd = cam.dir(fore), al = Math.hypot(...ad), fdir = Math.hypot(...fd) > 0.12 ? Math.atan2(fd[1], fd[0]) / D2R : slv.dir;
   let ang = al > 0.12 ? Math.atan2(ad[1], ad[0]) / D2R : fdir; const th = h.thumb ?? mv(s.Ru, [-sd * 0.35, 0, 1]), t2 = cam.dir(th), u = [Math.cos(ang * D2R), Math.sin(ang * D2R)], v = t2[0] * u[1] - t2[1] * u[0], side = h.side ?? (Math.abs(v) > 0.06 ? Math.sign(v) : sd);
   const bend = ((ang - fdir + 540) % 360) - 180;
@@ -152,9 +152,10 @@ function armArt(st, S, cam) {
   const own = `${st.P.id}.${S}`, prof = Math.abs(face[0]) > 0.62, fl = Math.hypot(...cam.dir(sub(e3, a3))) / s.P.ua;
   logArm({ owner: own, shoulder: sh.slice(0, 2), elbow: el.slice(0, 2), wrist: wr.slice(0, 2), k: 1, headH: k, headW: 0.8 * k, handLen: st.P.handLen * k, sleeveW: 2 * A.widths[0] * k, cuff: slv.wrist, glove: slv.wrist, side: prof, midX: cam.px(J.chest)[0], fore: Math.min(fl, Math.hypot(...fd)) > 0.96 ? 1 : 0.9, holding: !!h.touching && !!h.target });
   logHand({ owner: own, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: h.pose, headH: k, holds: h.holds, touch: h.touch, big: true });
+  const cutU = !fold && bd > 50 ? folded() : null, two = fold ? slv : cutU;   // the same arm in two whole pieces, for when it has to change sides at the elbow
   // centre line in 3-D: 0..1 shoulder - elbow, 1..2 forearm, 2..2.6 hand
   const line = []; for (let i = 0; i <= 10; i++) line.push({ v: i / 10, p: L3(a3, e3, i / 10) }); for (let i = 1; i <= 12; i++) line.push({ v: 1 + i / 12, p: L3(e3, w3, i / 12) }); for (let i = 1; i <= 5; i++) line.push({ v: 2 + i / 5, p: add(w3, mul(aim, st.P.handLen * i / 5)), hand: true });
-  return { S, st, farArm, svg: slv.handTop ? slv.svg + H.svg : H.svg + slv.svg, U: slv.U, F: slv.F && (slv.handTop ? slv.F + H.svg : H.svg + slv.F), line, bend, at: H.at, z: cam.z(w3) };
+  return { S, st, farArm, svg: slv.handTop ? slv.svg + H.svg : H.svg + slv.svg, U: slv.U ?? cutU?.U, F: two && (two.handTop ? two.F + H.svg : H.svg + two.F), line, bend, at: H.at, z: cam.z(w3) };
 }
 
 // ---------- which side of a body a point lies on
@@ -218,6 +219,7 @@ export function scene(people, solids = [], cam) {
         const dz = (i) => L.reduce((m, o) => { const d = o.depth(A.line[i].p); return Math.abs(d) < Math.abs(m) ? d : m; }, 9), one = (x, y) => { let sum = 0; for (let i = x; i < y; i++) sum += dz(i); for (let i = x; i < y; i++) F[i] = Math.sign(sum) || 1; };
         let cut = -1, far = 0.8; for (let i = a + 2; i < b - 1; i++) { const v = Math.min(...L.map((o) => o.rim(A.line[i].p))); if (v > far) { far = v; cut = i; } }   // round the edge of the body: there it may change sides
         if (cut > 0) { one(a, cut); one(cut, b); } else one(a, b);
+        for (let i = a; i < b; i++) if (Math.min(...L.map((o) => o.rim(A.line[i].p))) > 0.86) F[i] = 0;   // on the very edge both are right: the neighbours decide
         a = b; }
       pass.set(j, F);
     });
@@ -248,9 +250,8 @@ export function scene(people, solids = [], cam) {
     const { slot, range, n, A } = a, top = items.length, def = slot.slice(), cuts = def.flatMap((v, i) => (i && v !== def[i - 1] ? [i] : [])); if (cuts.length > 1 || (!cuts.length && a.near.every((q) => !q.length))) continue;
     const cost = (i, v) => { const r = range[i]; if (r && (v < r[0] || v > r[1])) return 1e6; let c = 0.03 * Math.abs(v - def[i]); for (const o of a.near[i]) { const w = o.b.slot[o.j]; if (v !== w && v > w !== o.up) c += 1; } return c; };
     const sum = Array.from({ length: top + 1 }, (_, v) => { const o = [0]; for (let i = 0; i < n; i++) o.push(o[i] + cost(i, v)); return o; }), best = (x, y) => { let bv = 0, bc = 1e18; sum.forEach((o, v) => { const c = o[y] - o[x]; if (c < bc - 1e-9) { bc = c; bv = v; } }); return [bc, bv]; };
-    if (!cuts.length) { slot.fill(best(0, n)[1]); continue; }
-    const e = A.line.findIndex((q) => q.v >= 1); let win = [1e18];
-    for (let c = 2; c < n - 1; c++) { const [c0, v0] = best(0, c), [c1, v1] = best(c, n), t = c0 + c1 + (A.U ? 0.15 * Math.abs(c - e) : 0.01 * Math.abs(c - cuts[0])); if (t < win[0]) win = [t, c, v0, v1]; }
+    const e = A.line.findIndex((q) => q.v >= 1), whole = best(0, n); let win = cuts.length ? [1e18] : [whole[0] - 1.5, n, whole[1], whole[1]];   // cutting an arm that could stay whole costs a little
+    for (let c = 2; c < n - 1; c++) { const [c0, v0] = best(0, c), [c1, v1] = best(c, n), t = c0 + c1 + (A.U ? 0.15 * Math.abs(c - e) : 0.01 * Math.abs(c - (cuts[0] ?? e))); if (t < win[0]) win = [t, c, v0, v1]; }
     slot.fill(win[2], 0, win[1]); slot.fill(win[3], win[1]);
   }
   for (const { st, S, A, n, slot } of arms) {
@@ -263,8 +264,9 @@ export function scene(people, solids = [], cam) {
       [A.U, A.F].forEach((svg, i) => { const L = A.line.filter((q) => (i ? q.v >= 1 : q.v <= 1)); slots[runs[i].v].push({ L: L.map((q) => cam.px(q.p)), who: `${st.P.id}.${S}`, P: L, z: cam.z(L[L.length >> 1].p), svg }); });
     } else {
       const id = uid("a"), W = 0.26 * cam.k, px = A.line.map((q) => cam.px(q.p)); slots[Math.min(...runs.map((r) => r.v))].unshift({ z: -99, svg: `<defs><g id="${id}">${A.svg}</g></defs>` });
-      for (const [ri, r] of runs.entries()) { const e0 = r.a === 0, e1 = r.b === n - 1, top = (q) => q && q.v < r.v && r.b - r.a > 2, i0 = Math.max(0, r.a - (top(runs[ri - 1]) ? 0 : 1)), pts = px.slice(i0, Math.min(n, r.b + (top(runs[ri + 1]) ? 1 : 2))), sh = []; for (let i = 1; i < pts.length; i++) { const w = r.a + i > 22 ? W * 1.5 : W; const u = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]], l = Math.hypot(...u) || 1, nx = -u[1] / l * w, ny = u[0] / l * w; sh.push(poly([[pts[i - 1][0] + nx, pts[i - 1][1] + ny], [pts[i][0] + nx, pts[i][1] + ny], [pts[i][0] - nx, pts[i][1] - ny], [pts[i - 1][0] - nx, pts[i - 1][1] - ny]])); const dE = (p) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), rr = Math.min(w, e1 ? 1e9 : dE(pts[pts.length - 1]), e0 ? 1e9 : dE(pts[0])); if (i < pts.length - 1 || e1) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[i][0] + Math.cos(TAU * q / 14) * rr, pts[i][1] + Math.sin(TAU * q / 14) * rr]))); }
+      for (const [ri, r] of runs.entries()) { const e0 = r.a === 0, e1 = r.b === n - 1, top = (q) => q && q.v < r.v && r.b - r.a > 2, i0 = Math.max(0, r.a - (top(runs[ri - 1]) ? 0 : 1)), pts = px.slice(i0, Math.min(n, r.b + (top(runs[ri + 1]) ? 1 : 2))), sh = []; for (let i = 1; i < pts.length; i++) { const w = r.a + i > 22 ? W * 1.5 : W; const u = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]], l = Math.hypot(...u) || 1, nx = -u[1] / l * w, ny = u[0] / l * w; sh.push(poly([[pts[i - 1][0] + nx, pts[i - 1][1] + ny], [pts[i][0] + nx, pts[i][1] + ny], [pts[i][0] - nx, pts[i][1] - ny], [pts[i - 1][0] - nx, pts[i - 1][1] - ny]])); const dE = (p) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), rr = Math.min(w, e1 || runs[ri + 1]?.v > r.v ? 1e9 : dE(pts[pts.length - 1]), e0 || runs[ri - 1]?.v > r.v ? 1e9 : dE(pts[0])); if (i < pts.length - 1 || e1 || runs[ri + 1]?.v > r.v) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[i][0] + Math.cos(TAU * q / 14) * rr, pts[i][1] + Math.sin(TAU * q / 14) * rr]))); }
         if (e1) { const a = A.at.wrist, b = A.at.tip; for (let i = 0; i <= 4; i++) sh.push(poly(Array.from({ length: 14 }, (_, q) => [lerp(a[0], b[0], i / 4) + Math.cos(TAU * q / 14) * W, lerp(a[1], b[1], i / 4) + Math.sin(TAU * q / 14) * W]))); }
+        if (runs[ri - 1]?.v > r.v) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[0][0] + Math.cos(TAU * q / 14) * W, pts[0][1] + Math.sin(TAU * q / 14) * W])));   // the lower piece reaches under the upper one: no gap on the outside of a bend
         if (e0) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[0][0] + Math.cos(TAU * q / 14) * W * 1.3, pts[0][1] + Math.sin(TAU * q / 14) * W * 1.3])));
         const c = uid("a"); slots[r.v].push({ L: px.slice(r.a, r.b + 1), who: `${st.P.id}.${S}`, P: A.line.slice(r.a, r.b + 1), z: cam.z(A.line[Math.round((r.a + r.b) / 2)].p), svg: `<clipPath id="${c}">${sh.map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>` }); }
     }
