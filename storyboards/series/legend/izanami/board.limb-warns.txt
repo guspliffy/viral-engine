@@ -31,3 +31,24 @@ intended S35 HAND_POP hag.R  her hand comes down out of the dark, smooth ease
 intended S35 HAND_EDGE hag.R  it comes from beyond the edge
 intended S35 WRIST_BEND hag.R  at 94.42 the elbow is still outside the picture
 intended S36 ARM_RATIO him.*  at 96.12 the hands are still under the lower edge
+# SC, out (20-23, 25, 28-34), looked at in strips at 12 fps
+intended S20 HAND_POP *  18 f run cycle toward the camera, the fists pump; the hags are the 14 f crawl
+intended S20 ARM_POP *  18 f run cycle toward the camera; the hags are the 14 f crawl
+intended S20 LEG_POP *  18 f run cycle; the hags are the 14 f crawl down the tunnel
+intended S20 ARM_RATIO him.*  forearms point at the camera
+intended S20 HAND_IN_FACE *  overlaps in depth: the hags are metres behind him
+intended S21 ARM_POP him.*  running, then he falls on his hands and tears loose at 58.1
+intended S21 HAND_POP him.*  running, then he falls on his hands
+intended S21 LEG_POP him.*  18 f run cycle up the steps
+intended S21 ARM_RATIO him.*  forearms point away from us
+intended S21 ARM_POP hag.R  she snatches his hair in 5 frames and rips the vine off
+intended S21 HAND_POP hag.R  she snatches his hair in 5 frames and rips the vine off
+intended S21 HAND_IN_FACE hag.R  her claw is in his hair, story
+intended S22 ARM_POP hag.*  the pile falls in on the grapes, fast
+intended S23 ARM_POP him.*  he dives out of the black
+intended S23 HAND_POP him.*  he dives out of the black
+intended S25 ARM_POP him.*  he throws himself at the rock from the frame edge
+intended S25 HAND_POP him.*  he throws himself at the rock from the frame edge
+intended S25 LEG_POP him.*  he runs in, then the kick
+intended S30 ARM_RATIO him.R  arm reaches away from us to the valley
+intended S33 WRIST_BEND him.L  only the hand and cuff that hold the comb, elbow under the frame
