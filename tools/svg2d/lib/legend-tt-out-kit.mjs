@@ -14,7 +14,7 @@ export const fill = (d, f, a) => (d ? `<path d="${d}" fill="${f}"${a != null && 
 export const line = (d, c, w, a, cap = "round") => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="${cap}" stroke-linejoin="round"${a != null && a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}/>` : "");
 export const clip = (d, inner, blend) => { if (!d || !inner) return ""; const id = TT.uid("o"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"${blend ? ` style="mix-blend-mode:${blend}"` : ""}>${inner}</g>`; };
 export const g = (inner, a) => (inner ? `<g${a != null && a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}>${inner}</g>` : "");
-export const ink = (d, w = 5, seed = 1, c = E.ink) => line(d, c, w) + `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w * 1.75)}" stroke-dasharray="${[0, 1, 2, 3].map((i) => r0(14 + hash(seed * 7 + i) * 70)).join(" ")}" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>`;
+export const ink = (d, w = 5, seed = 1, c = E.ink) => line(d, c, w) + `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w * 1.45)}" stroke-dasharray="${[0, 1, 2, 3].map((i) => r0(14 + hash(seed * 7 + i) * 70)).join(" ")}" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>`;
 export const cut = (pts, seed = 1, amp = 2.5, per = 90) => TT.wob(pts, seed, amp, per);
 export const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 // a hand-cut form: fill, inner (clipped), ink

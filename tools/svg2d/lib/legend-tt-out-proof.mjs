@@ -22,20 +22,21 @@ function girl(h, who, sole = 4.3, half = false) {      // coat to the knee, two 
   s += blob(half ? `M${X(-0.55)},${Y(1.3)}Q${X(-0.6)},${Y(0.7)} ${X(0)},${Y(0.55)}Q${X(0.6)},${Y(0.7)} ${X(0.5)},${Y(1.35)}Z` : `M${X(-0.72)},${Y(2.9)}Q${X(-0.62)},${Y(0.75)} ${X(0)},${Y(0.55)}Q${X(0.62)},${Y(0.75)} ${X(0.72)},${Y(2.9)}Z`, COL[who]);
   return s + limb([[X(-0.36), Y(0.66)], [X(0.36), Y(0.66)]], 0.24 * k, "#c8323a") + oval(h, who);
 }
-export function stand(view) {
+export function stand(view, only) {
   const V = TP.VIEWS[view], h = V.heads ?? {}; let s = "";
   if (view === "LOW") {
     s += girl(h.hana, "hana") + girl(h.mika, "mika"); const [a, b] = V.shoulders, e = V.elbowNear, e2 = V.elbowFar, k = V.ankle;
     s += blob(`M${V.sheetTo.x},${V.sheetTo.y - 60}L${V.belt.x - 60},${V.belt.y - 40}L${V.belt.x - 40},${V.belt.y + 130}L${V.sheetTo.x},${V.sheetTo.y + 120}Z`, "#2a66b4") + blob(`M${a.x},${a.y}Q${(a.x + b.x) / 2},${a.y - 170} ${b.x},${b.y}L${V.belt.x + 70},${V.belt.y}L${V.belt.x - 80},${V.belt.y + 60}Q${a.x + 60},${a.y + 330} ${a.x},${a.y}Z`, COL.teke)
       + limb([[b.x, b.y], [e2.x, e2.y], [V.openHand.x, V.openHand.y]], 60, "#8297ae") + oval(h.teke, "teke") + limb([[a.x, a.y], [e.x, e.y], [k.x, k.y]], 66, "#8297ae");
-  } else if (view === "OUT") { s += girl(h.hana, "hana", 4.3, true); for (const e of V.elbows) s += limb([[h.hana.x + (e.x > h.hana.x ? 130 : -130), 1010], [e.x, e.y], [h.hana.x, 1090]], 70, COL.hana); }
+  } else if (view === "OUT") { if (only !== "mika") s += girl(h.hana, "hana", 4.3, true); if (only !== "hana") for (const e of V.elbows) s += limb([[h.hana.x + (e.x > h.hana.x ? 130 : -130), 1010], [e.x, e.y], [h.hana.x, 1090]], 70, COL.hana); }
   else if (view === "CUT") {
-    const b = V.belt, e = V.sheetEnd; s += blob(`M${b.x - 62},${b.y}L${b.x + 66},${b.y}L${e.x + 92},${e.y - 104}L${e.x - 12},${e.y - 40}L${e.x - 60},${e.y - 6}Z`, "#2f73b8") + blob(`M${b.x - 85},${b.y + 10}L${b.x + 85},${b.y + 10}L${b.x + 70},740Q640,650 600,720Z`, COL.hana) + girl(h.mika, "mika", 4.27) + limb([[430, 760], [700, 780]], 74, COL.mika) + limb([[700, 760], [620, 872], [520, 800]], 66, COL.hana) + oval(h.hana, "hana");
+    const b = V.belt, e = V.sheetEnd; if (only !== "mika") s += blob(`M${b.x - 62},${b.y}L${b.x + 66},${b.y}L${e.x + 92},${e.y - 104}L${e.x - 12},${e.y - 40}L${e.x - 60},${e.y - 6}Z`, "#2f73b8") + blob(`M${b.x - 85},${b.y + 10}L${b.x + 85},${b.y + 10}L${b.x + 70},740Q640,650 600,720Z`, COL.hana) + oval(h.hana, "hana");
+    if (only !== "hana") s += girl({ ...h.mika, x: h.mika.x - 70 }, "mika", 4.27).replace(/<g transform.*$/, "") + limb([[400, 760], [690, 790]], 74, COL.mika) + limb([[700, 760], [620, 872], [520, 800]], 66, COL.hana) + oval(h.mika, "mika");
   } else if (view === "TRAIN" || view === "EMPTY" || view === "ANKLE") {
     if (view === "ANKLE") { const a = V.ankle, b = V.boot2, bt = (x, y, k) => limb([[x, -40], [x, y + 60]], 0.24 * k, "#2c2850") + blob(`M${x - 0.17 * k},${y + 0.08 * k}H${x + 0.17 * k}L${x + 0.18 * k},${y + 0.5 * k}H${x - 0.3 * k}Q${x - 0.3 * k},${y + 0.33 * k} ${x - 0.17 * k},${y + 0.3 * k}Z`, "#6c4240"); s += bt(b.x, b.y - 60, a.k * 0.94) + bt(a.x, a.y, a.k); }
     if (view === "EMPTY") { const b = V.boot; s += blob(`M${b.x - b.w / 2},${b.y - 70}H${b.x + b.w * 0.2}Q${b.x + b.w * 0.5},${b.y - 200} ${b.x + b.w / 2},${b.y + 30}L${b.x + b.w * 0.2},${b.y + 80}H${b.x - b.w / 2}Z`, "#6c4240"); }
   } else for (const who of Object.keys(h).sort((a, b) => h[a].k - h[b].k)) s += girl(h[who], who, view === "RUN" ? 4.3 : 4.3);
-  if (view === "OUT") s += girl(h.mika, "mika");
+  if (view === "OUT" && only !== "hana") s += girl(h.mika, "mika");
   return s;
 }
 // ---------------------------------------------------------------- grey boxes: the plan as flat shapes
@@ -52,9 +53,11 @@ export function grey(view) {
 const MOOD = (v) => (["OUT", "CUT", "HUG", "RUN"].includes(v) ? "morning" : "night");
 export function frame(view, t = 0.6, o = {}) {
   TT.resetIds(); TT.mood(MOOD(view));
-  const S = view === "TRAIN" ? OUT.train(t, o) : MOOD(view) === "night" ? OUT.station(view, t, o) : OUT.school(view, t, o), ppl = o.ovals === false ? "" : stand(view);
+  const S = view === "TRAIN" ? OUT.train(t, o) : MOOD(view) === "night" ? OUT.station(view, t, o) : OUT.school(view, t, o), ppl = o.ovals === false ? "" : stand(view), inn = o.ovals === false ? "" : view === "CUT" ? stand("CUT", "hana") : view === "OUT" ? stand("OUT", "hana") : "";
+  if (inn) return root(TT.defs() + S.back + inn + S.mid + stand(view, "mika") + S.front + S.light + TT.grade() + TT.vignette() + TT.grain(7));
   return root(TT.defs() + S.back + (S.mid ?? "") + ppl + (S.front ?? "") + (S.light ?? "") + TT.grade() + TT.vignette() + TT.grain(7));
 }
+const RUNO = (v) => (v === "RUN" ? { pan: 330, inside: (w) => { const y = w.floorY - 34, x = 700; return `<path d="M${x - 260},${y + 14}Q${x - 180},${y - 30} ${x - 90},${y + 4}T${x + 90},${y - 8}L${x + 90},${y + 34}Q${x},${y + 52} ${x - 90},${y + 40}T${x - 250},${y + 50}Z" fill="#c8323a" stroke="#140d20" stroke-width="5"/>`; } } : {});
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 export async function sheet(tiles, file, { cols = 4, tw = 290, crop = null } = {}) {
@@ -78,5 +81,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, v, t] = a, file = (n) => `${out}/${n}${tag ? "-" + tag : ""}.jpg`;
   if (cmd === "grey") await sheet(["LOW", "OUT", "CUT", "RUN"].map((x) => ({ label: x, svg: grey(x) })), file("tt-out-grey"));
   if (cmd === "station") await sheet(OUT.STATION_VIEWS.map((x) => ({ label: x, svg: frame(x) })).concat([{ label: "LOW, set alone, gust", svg: frame("LOW", 2.4, { ovals: false, wind: (q) => (q > 1.5 ? 0.8 : 0) }) }]), file("tt-station"));
+  if (cmd === "school" || cmd === "cut") await sheet((cmd === "cut" ? ["CUT"] : OUT.SCHOOL_VIEWS).map((x) => ({ label: x, svg: frame(x, 0.6, RUNO(x)) })).concat(cmd === "cut" ? [{ label: "CUT, set alone", svg: frame("CUT", 0.6, { ovals: false }) }] : [], [{ label: "key-I3-google (place only)", img: REF + "key-I3-google.jpg" }], cmd === "cut" ? [] : [{ label: "CUT, set alone", svg: frame("CUT", 1.4, { ovals: false }) }, { label: "OUT, set alone", svg: frame("OUT", 1.4, { ovals: false }) }, { label: "RUN, 0.6 s later", svg: frame("RUN", 1.2, { ...RUNO("RUN"), pan: 980 }) }]), file(cmd === "cut" ? "tt-cut" : "tt-school"), { cols: cmd === "cut" ? 3 : 4, tw: cmd === "cut" ? 390 : 290 });
   if (cmd === "one") await sheet(v.split(",").map((x) => ({ label: x, svg: frame(x, +(t ?? 0.6), { ovals: !a.includes("bare") }) })), file("one-" + v.replace(/,/g, "-")), { cols: v.split(",").length, tw: +opt("tw", 560) });
 }
