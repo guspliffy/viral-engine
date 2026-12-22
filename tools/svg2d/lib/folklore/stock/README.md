@@ -136,6 +136,12 @@ one video (other proportions and line). Use them for a warm, childlike family st
 | mirror, frost, wreath | `legend-dg-mirror.mjs`, `legend-dg-frost.mjs`, `legend-dg-wreath.mjs` | true reflection `dgMirror`, its back, a person behind the glass `behindGlass`; frost ferns; four candles that die one by one |
 | house | bank set `schwarzwald-stube`, props `dg-*` | `sets/bank/doppelganger.mjs`, `props/doppelganger.mjs` |
 
+### Dark River soft puppets (22 Dec 2026): close-up people, horse and coat, NOT stock slots
+Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../cast/dr-hands.mjs` (simple one-shape hands: hold, fist, reach, cup, clasp; palms cover the finger ends, so no scalloped outline).
+- People: `dr-heads.mjs` (Gudrun, the sister; every yaw), `dr-gudrun.mjs` (poses, coat on / off, torn sleeve), `dr-sister.mjs`; the hug from behind, both role orders: `dr-hug.mjs`; the red coat with its states: `dr-coat.mjs`.
+- Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
+- Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
+- Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
 ### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
 - people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
@@ -143,3 +149,18 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
+
+### Izanami soft puppets (22 Dec 2026): a hag, her crowd, a goddess and a husband, NOT stock slots
+Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three long lobes with claws). Every file has a USAGE header; working calls with everyone in one picture: `storyboards/series/legend/izanami/proof/check-states.mjs`.
+- hag `../cast/iz-hag.mjs`: `hag(pose, st)` (KISS, LOOM, SNIFF, GIVE, GAPE, GRAB, EAT, REACH, CROUCH, CRAWL, BOW, STAND), `hagHead` (jaw 0..1, white wet hair), `hagHand` (15 poses). Crowds (sleepers, eyes that open, a ring, a pour through a tunnel, a pile) `../cast/iz-hag-crowd.mjs`.
+- goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
+- husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
+- a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
+
+### Sandman soft puppets (22 Dec 2026): a long starved giant, two children in bed, owl children, NOT stock slots
+Every file has a USAGE header; everything in one film: `legend-sm-scene-a.mjs`, `legend-sm-scene-b.mjs`. Moods (night | gold | cold | sack | sun) in `../../legend-sm-look.mjs`.
+- giant `../cast/sandman.mjs` + coat `../cast/sandman-coat.mjs`: `sandHead` (jaw 0..1 = one tall black hole, back of the skull broken open, half in shadow), `sandBody(pose, st)` (ceiling, tiptoe, sit ...), `sandHand` (simple long hands), bare-vertebra neck, falling sand `sandStream`.
+- girl of 9, boy of 5, young mother `../cast/sm-heads.mjs` + `sm-bodies.mjs`: big close heads with lids, lashes and mouths that talk; bodies tucked under a quilt, sitting, mitten hands with a sleeve.
+- owl children in nightcaps `../cast/owl-children.mjs`: heads that turn 180 degrees, beaks that open; nest and window pictures `../../legend-sm-nest.mjs`.
+- glass eyes, a sack with glowing eyes, the inside of a sack, a look up out of it with a hand coming down: `../../legend-sm-sack.mjs`.
+- an arm that comes out from under a quilt: hand first, the sleeve joined from the first frame, the quilt's edge drawn over it, elbow on one side only.
