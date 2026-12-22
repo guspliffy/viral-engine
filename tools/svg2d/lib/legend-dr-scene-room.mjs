@@ -172,11 +172,11 @@ function ears(t, x) {
   const held = key(t, [[60.45, 1], [60.65, 0.08]]), hush = key(t, [[60.4, 0], [60.7, 1]]);
   const G = (q) => ({ x: wall + 0.43 * kg + kick(q, s1, -3), y: 838 + key(q, [[58.6, 10], [59, 0], [62.3, 0], [62.8, 14]]) + kick(q, s1, -6), lean: -9, headYaw: key(q, [[58.6, -14], [s1 + 0.12, -14], [s1 + 0.3, -20], [s3 + 0.1, -20], [s3 + 0.35, -27], [62.35, -27], [62.8, -16]]), headRoll: key(q, [[58.6, -6], [s3 + 0.1, -7], [s3 + 0.4, -10], [62.3, -10], [62.85, -5]]), sh: key(q, [[60.4, 0.15], [60.7, 0.7], [63.1, 0.55]]), sway: 0.15 });
   const S = (q) => ({ x: wall + 0.44 * ks + kick(q, s1, -3), y: 1300 + key(q, [[58.6, 8], [59, 0]]) + kick(q, s1 + 0.04, -6), lean: -3, headYaw: key(q, [[58.6, -10], [s2, -12], [s2 + 0.3, -20], [62.05, -20], [62.4, 26]]), headRoll: key(q, [[58.6, -9], [62.05, -11], [62.4, -13]]), sh: key(q, [[60.4, 0.1], [60.7, 0.6]]), flip: true });
-  const jump = (q, d) => [key(q, [[s1 + d, -0.15], [s1 + d + 0.07, -0.5], [s2 + d, -0.46], [s2 + d + 0.07, -0.78], [s3 + d, -0.72], [s3 + d + 0.07, -1]]), key(q, [[s1 + d, 0.2], [s1 + d + 0.07, 0.1], [s2 + d + 0.07, -0.05], [s3 + d, -0.05], [s3 + d + 0.07, -0.3]])];
+  const jump = (q, d) => [key(q, [[s1 + d, 0.4], [s1 + d + 0.07, -0.22], [s2 + d, -0.2], [s2 + d + 0.07, -0.64], [s3 + d, -0.62], [s3 + d + 0.07, -1.05]]), key(q, [[s1 + d, 0.3], [s1 + d + 0.07, 0.12], [s2 + d, 0.12], [s2 + d + 0.07, -0.08], [s3 + d, -0.08], [s3 + d + 0.07, -0.34]])];
   const lg = t < 62.2 ? jump(t, 0.03) : [key(t, [[62.2, -1], [62.32, -0.65]]), key(t, [[62.2, -0.3], [62.32, 1]])], ls = t < 61.95 ? jump(t, 0.07) : [key(t, [[61.95, -1], [62.05, 0.55]]), key(t, [[61.95, -0.3], [62.05, -1]])];
   const wide = (a) => ({ from: "listen", to: a, u: 0.7 * ease((t - s1) / 0.1) - 0.35 * ease((t - s1 - 0.4) / 0.3) + 0.5 * hush });
-  const g = gudrun("listen", (q) => ({ ...G(q), wall, breath: held, armR: { wrist: [wall + 6, 838 + 1.12 * kg] } }), t, kg, { expr: t < 62.2 ? wide("fear") : { from: "fear", to: "broken", u: 0.75 * ease((t - 62.25) / 0.4) }, look: lg, blink: t > 60.4 && t < 62.2 ? 0 : blinkAt(t, 3) });
-  const s = sister("listenDoor", (q) => ({ ...S(q), breath: held, target: [wall - 18, 1300 + 0.62 * ks] }), t, ks, { expr: wide("scared"), look: ls, blink: t > 60.4 && t < 62 ? 0 : blinkAt(t, 5) });
+  const g = gudrun("listen", (q) => ({ ...G(q), wall, breath: held, armR: { wrist: [wall - 92, 838 + 1.36 * kg], ang: -104 } }), t, kg, { expr: t < 62.2 ? wide("fear") : { from: "fear", to: "broken", u: 0.75 * ease((t - 62.25) / 0.4) }, look: lg, blink: t > 58.95 && t < 62.2 ? 0 : blinkAt(t, 3) });
+  const s = sister("listenDoor", (q) => ({ ...S(q), breath: held, target: [wall - 74, 1300 + 1.0 * ks] }), t, ks, { expr: wide("scared"), look: ls, blink: t > 58.95 && t < 62 ? 0 : blinkAt(t, 5) });
   return cam(key(t, [[58.6, 1.04], [63.1, 1.125]]), [420, 1060], [key(t, [[58.6, 440], [63.1, 470]]), 1050], r.back + r.mid + g.svg + s.svg + r.front + r.over);
 }
 
