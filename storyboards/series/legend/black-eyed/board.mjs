@@ -14,6 +14,7 @@ import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions
 import { makeTalk } from "../../../../tools/svg2d/lib/folklore/talk.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
+export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync(new URL("../../../../assets/fonts/Inter-Black.otf", import.meta.url)).toString("base64")}); }</style>`;   // the caption font (the farm has none), and no "undefined" line above the frame
 const DIR = "storyboards/series/legend/black-eyed", VO = existsSync("out/legend-black-eyed/vo") ? "out/legend-black-eyed/vo" : "/mnt/project-files/videos/folklore-legend/black-eyed/vo";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
