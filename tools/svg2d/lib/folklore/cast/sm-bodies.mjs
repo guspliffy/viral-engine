@@ -11,7 +11,7 @@
 //     sit       { reachL: [dx, dy], reachR (hh from the head centre; default = he feels the air by himself), feel 0..1 how much they grope, yaw }   sits up; the quilt covers him from 1.5 hh below the head
 //     lieReach  { side "R" (default) | "L", down 0..1 (arm goes down over the bed's edge), tug 0..1 (one pull) }      lies still; the arm leaves the picture at the bottom
 //     lean      { target: [x, y] (where the finger tips press: at = lashL / lashR of his head), u 0..1 (hand on the way -> there), pose "press" | "palmUp" | ..., ang, lean deg (default 24) }   Mina, from the right; the other arm props her
-//     turnUp    { u 0..1 (from the mother, up left, to Emil, down left) }     sits up; at.headAt turns with it
+//     turnUp    { u 0..1 (from the mother, up left, to Emil, down left) }     sits up; at.headAt turns with it. uAt: (t) => u gives headAt.past, so the plaits swing after her (arms are in b.front)
 //   kidHand(pose, { x, y (WRIST), k, ang (deg clockwise, 0 = fingers to screen right, 90 down, 180 left), side 1 | -1 (thumb: ang 0 -> up for 1; ang 180 -> up for -1; ang 90 -> screen right for 1), who, size, to + u (blend to
 //        another pose), wiggle 0..1 + t (lobes wave), sleeve: true | { len hh, dir deg } (a piece of white sleeve behind the wrist; big hand from above: { len: 3 }) }) -> { under, over, at: { palm, tip, grip, thumb, wrist } }
 //        under = what lies BEHIND a held thing, over = in front (sleeve is in over). Held marble: centre at.grip, r = .2 * at.S px (0.45 hand widths across).
@@ -163,8 +163,9 @@ export function kidBody(who, pose, st) {
     return { ...fin(B, headAt(st, B, { yaw: -34, pitch: 16, roll: -8 }), L), front: R.under + R.over + B.svg };
   }
   if (pose === "turnUp") {
-    const u = ease(st.u ?? 0), ov = Math.sin(clamp((st.u ?? 0) * 1.25 - .25) * Math.PI) * .06, B = bust(who, st, { yaw: lerp(-14, -26, u), lean: lerp(0, -5, u), slim: 1 }), L = kidArm({ who, k, from: B.T([-.38, .9]), to: at(-.6 - .1 * u, 1.98), bend: 1, l: [.58, .56], pose: "rest", side: -1, t, owner: who + ".L" }), R = kidArm({ who, k, from: B.T([.38, .9]), to: at(.62, 2.0), bend: -1, l: [.58, .56], pose: "rest", side: 1, t, owner: who + ".R" });
-    return fin(B, headAt(st, B, { yaw: lerp(-26, -42, u + ov), pitch: lerp(-14, 15, u + ov), roll: lerp(5, -7, u + ov), dx: -.06 * u, dy: .03 * u }), L, R);
+    const u = ease(st.u ?? 0), B = bust(who, st, { yaw: lerp(-14, -26, u), lean: lerp(0, -5, u), slim: 1 }), L = kidArm({ who, k, from: B.T([-.38, .9]), to: at(-.6 - .1 * u, 1.98), bend: 1, l: [.58, .56], pose: "rest", side: -1, t, owner: who + ".L" }), R = kidArm({ who, k, from: B.T([.38, .9]), to: at(.62, 2.0), bend: -1, l: [.58, .56], pose: "rest", side: 1, t, owner: who + ".R" });
+    const hd = (q) => { const v = ease(q), w = v + Math.sin(clamp(q * 1.25 - .25) * Math.PI) * .06; return headAt(st, B, { yaw: lerp(-26, -42, w), pitch: lerp(-14, 15, w), roll: lerp(5, -7, w), dx: -.06 * v, dy: .03 * v }); }, h = hd(st.u ?? 0); if (st.uAt) h.past = (tt) => hd(clamp(st.uAt(tt)));
+    return { ...fin(B, h, L, R), front: B.svg + L.under + L.over + R.under + R.over, handsUnder: "", hands: "" };
   }
   throw new Error(`sm-bodies: no pose "${pose}" (have tucked armOver sit lieReach lean turnUp; the pair: duoForeheads)`);
 }

@@ -49,7 +49,7 @@ S.motion = () => {
     { const u = i / 6, e = person("emil", B.kidBody("emil", "tucked", V("TWO", "emil", t)), { expr: "loud", talk: i < 5 ? .8 : 0, t }), m = person("mina", B.kidBody("mina", "armOver", { ...V("TWO", "mina", t), u }), { expr: "firm", t }); b += cell(i * W, Hh, W, Hh, 1080, 540, 1060, e.svg + m.svg + m.hands + quilt(1330)); }
     { SM.mood("gold"); const e = person("emil", B.kidBody("emil", "tucked", V("TWO", "emil", t)), { expr: "asleep", t }), m = person("mina", B.kidBody("mina", "armOver", { ...V("TWO", "mina", t), off: i / 8 }), { expr: "glad", talk: i < 4 ? .7 : 0, t }); b += cell(i * W, Hh * 2, W, Hh, 1080, 540, 1060, e.svg + m.svg + m.hands + quilt(1330)); }
     { SM.mood("cold"); const o = SM.clamp((i - 1) / 2), L = i < 4 ? [.1, -1] : i < 6 ? [-.2, 1] : [.5, -.1], ex = i < 6 ? { from: "quiet", to: "amazed", u: o } : { from: "amazed", to: "beam", u: SM.clamp((i - 5) / 3) }; b += cell(i * W, Hh * 3, W, Hh, 800, 540, 1010, one(H.emilHead({ ...V("EMIL", "emil", t), yaw: 14, expr: ex, lids: { L: 1, R: 1 - o }, flat: { L: 1, R: i ? 0 : 1 }, look: L }))); }
-    { SM.mood("sun"); const u = SM.clamp((i - 1) / 5), m = person("mina", B.kidBody("mina", "turnUp", { ...V("MORNING", "mina", t), u }), { expr: { from: "smile", to: "smileGoes", u: SM.clamp((i - 5) / 3) }, look: i < 2 ? [-.7, .5] : [-.45, .45], t }); b += cell(i * W, Hh * 4, W, Hh, 900, 640, 1120, m.svg + m.hands); } }
+    { SM.mood("sun"); const u = SM.clamp((i - 1) / 5), m = person("mina", B.kidBody("mina", "turnUp", { ...V("MORNING", "mina", t), u, uAt: (q) => SM.clamp((q * 12 - 1) / 5) }), { expr: { from: "smile", to: "smileGoes", u: SM.clamp((i - 5) / 3) }, look: i < 2 ? [-.7, .5] : [-.45, .45], t }); b += cell(i * W, Hh * 4, W, Hh, 900, 640, 1120, m.svg + m.hands); } }
   return doc(W * F, Hh * 5, b);
 };
 S.hands = () => {
@@ -60,4 +60,6 @@ S.hands = () => {
   { const p = person("mina", B.kidBody("mina", "lieReach", { x: 2200, y: 1130, k: 260, t: 1 }), { expr: "blank" }); b += p.svg + p.hands; }
   return doc(2520, 1900, b);
 };
+S.zoom = () => { SM.mood("night"); let b = ""; [[H.minaHead, "listen", 0], [H.minaHead, "listen", -14], [H.minaHead, "listen", -35], [H.emilHead, "joy", 0], [H.emilHead, "joy", 14], [H.emilHead, "joy", 30]].forEach(([f, e, y], i) => { b += one(f({ x: 350 + 700 * (i % 3), y: 340 + 640 * Math.floor(i / 3), k: 520, yaw: y, expr: e, t: 1, seed: 2, sand: i === 2 ? .8 : 0, plaits: { hide: "both" }, rim: i % 2 ? "left" : null, light: { from: [900, -200], a: i === 4 ? .8 : 0 } })); }); return doc(2100, 1280, b); };
+if (what === "logs") { globalThis.__ARMLOG = []; globalThis.__HANDLOG = []; globalThis.__HEADLOG = []; SM.resetIds(); S.views(); const ids = S.key().match(/id="[^"]+"/g); console.log("arms", __ARMLOG.length, "hands", __HANDLOG.length, "heads", __HEADLOG.length, "dup ids", ids.length - new Set(ids).size, [...new Set([...__ARMLOG, ...__HANDLOG, ...__HEADLOG].map((e) => e.owner))].join(" ")); process.exit(0); }
 SM.resetIds(); const svg = S[what](); fs.writeFileSync(out, svg); console.log(what, Math.round(svg.length / 1024) + " KB", svg.match(/NaN|undefined/g)?.length ?? 0, "bad");
