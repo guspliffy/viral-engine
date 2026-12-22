@@ -18,6 +18,9 @@
 //     ride:  chest = where her palm lies on his coat; chestF = the front edge of his chest, her far fingers come round it; rein = his near hand on the reins; dElbow; seat = his seat on the horse; tail = [corner, corner] of his coat tail
 //            His chest must stay solid paint from dBack to chestF at the height of `chest` (hers lies on it), and 0.3 hh above and below.
 //     coat:  hole { x, y, rx, ry, ang } = the empty arm hole his near arm comes out of; dWrist = his near wrist, dWristF = his far wrist (behind her); belt = her belt; cheek = where his cheek touches her back; handL = her stretched hand
+//     SCENES (SA, 22 Dec): hug(mode, { body: deaconBody }) draws HIM with any body function of the standIn contract. It must return, besides { back, front, hands, at }: "ride" arm (near arm + hand, over her far hand) and back (far arm);
+//            "heldBehind" arm (near sleeve out of the hole), hand (near hand), farHand (behind-her hand). Ride targets for both his arms (shot 9B: hands on hers, sprung open, closing):
+//            near / far: { target: [x, y] px, by: "wrist" | "grip", pose, to, u, ang, bend } instead of the reins. The gallop bounce is faxi.mjs bounce(), he 3 f after the horse, she 6 f: put the same t into both.
 //   standIn(pose, { x, y (HIS head centre), k (his), t, ...targets }) -> { back, front, hands, at }   plain dark coat, 7 hh tall, narrow, long arms and neck, no head. Poses and the anchors the real one must keep:
 //     ride        key-I1.   at.chest, chestF, rein, seat, tail
 //     frontRide   2         bust from the front; hands: [x, y] = where the four hands lie (default 1.43 hh below the head centre): his two hands (at.handL, handR) lie over hers
@@ -31,11 +34,13 @@ import * as DP from "../../legend-dr-plan.mjs";
 import * as DH from "./dr-hands.mjs";
 import * as DC from "./dr-coat.mjs";
 import { gudrunBody, tipBack } from "./dr-gudrun.mjs";
+import { bounce as horseBounce } from "./faxi.mjs";
 const { M, E, clamp, lerp } = DR, { form, line, ease, uni, tubePts, sample } = DH, { rig, chestW, leanW } = DC;
 const TAU = Math.PI * 2;
 export const CLOCK = 14 / 30;   // s per gallop stride
 export const bounce = (t, amp = 1, lag = 0) => { const p = (t - lag) / CLOCK; return { y: -amp * (0.055 * Math.sin(TAU * p) + 0.014 * Math.sin(TAU * p * 2 + 0.7)), x: amp * 0.014 * Math.sin(TAU * p + 1.2), rot: amp * 1.0 * Math.sin(TAU * p + 0.6), p: ((p % 1) + 1) % 1 }; };
 
+const rideArm = (R, S, to, base, o) => (o ? limbD(R, S, o.target ?? R.T(to), { ...base, ...o, px: true }) : limbD(R, S, to, base));
 const dark = (R, P, o = {}) => form(R.P(P), M.black, { k: R.k, w: R.w, shade: M.blackD, so: 0.9, sh: [-0.06, -0.04], ...o });
 const limbD = (R, S, to, o) => DH.limb(R.T(S), o.px ? to : R.T(to), { k: R.k, lw: R.w, sleeve: "black", skin: "d", ...o, owner: "deacon." + (o.who ?? "R") });
 const neckD = (R, P) => form(R.P(P), M.dead, { k: R.k, w: R.w, shade: M.deadS });
@@ -43,7 +48,7 @@ const SI = {
   ride(st) {   // key-I1 px
     const R = rig(st, [625, 405], 210, [chestW(580, 700, 130, 210, st), leanW(560, 960, 380, st.lean ?? 0), ...(st.warps ?? [])]), f = st.flap ?? 0;
     const tail = [[446, 880], [380, 930], [232, 1036 - 14 * f], [112, 1118 - 30 * f], [54, 1176 - 44 * f, 1], [146, 1216 - 34 * f], [246, 1276 - 20 * f], [328, 1326 - 8 * f, 1], [392, 1230], [440, 1120], [560, 1040], [706, 1000], [710, 900]], body = [[590, 552], [540, 566], [492, 596], [460, 648], [446, 722], [444, 806], [456, 900], [448, 960], [560, 1010], [706, 990], [712, 890], [716, 806], [706, 736], [694, 656], [672, 560]];
-    const col = [[582, 492], [572, 548], [580, 580], [630, 592], [680, 574], [674, 506], [628, 520]], near = limbD(R, [506, 652], [716, 862], { pose: "hold", bend: 1, side: 1, ang: -24, open: [0.2, 0.05], who: "R", holding: true }), far = limbD(R, [640, 700], [772, 846], { pose: "hold", bend: 1, side: 1, ang: -20, who: "L", l: [0.6, 0.62], holding: true });
+    const col = [[582, 492], [572, 548], [580, 580], [630, 592], [680, 574], [674, 506], [628, 520]], near = rideArm(R, [506, 652], [716, 862], { pose: "hold", bend: 1, side: 1, ang: -24, open: [0.2, 0.05], who: "R", holding: true }, st.near), far = rideArm(R, [640, 700], [772, 846], { pose: "hold", bend: 1, side: 1, ang: -20, who: "L", l: [0.6, 0.62], holding: true }, st.far);
     return { back: far.svg, front: dark(R, tail, { inside: line(R.P([[640, 900], [480, 1040], [330, 1180]]), R.w * 0.8) }) + dark(R, body) + dark(R, col), arm: near.svg, hands: "", at: { dNeck: R.T([628, 545]), dShN: R.T([506, 640]), dShF: R.T([672, 640]), dWaist: R.T([580, 880]), dBack: R.T([448, 740]), chest: R.T([592, 752]), chestF: R.T([708, 742]), rein: near.at.grip, dElbow: near.at.elbow, seat: R.T([560, 1000]), tail: [R.T(tail[4]), R.T(tail[7])], headAt: head(R, [625, 405], 88), miss: near.miss } };
   },
   frontRide(st) {
@@ -85,20 +90,20 @@ export const STANDINS = Object.keys(SI);
 export function standIn(pose, st) { const f = SI[pose]; if (!f) throw new Error(`dr-hug: no stand-in "${pose}" (have ${STANDINS.join(", ")})`); return f({ t: 0, seed: 5, breath: 0, ...st }); }
 
 export function hug(mode, st = {}) {
-  const t = st.t ?? 0, seed = st.seed ?? 1, V = DP.VIEWS[mode === "ride" ? "SIDE" : "LAST"].at, g = { ...V.g, ...(st.g ?? {}) }, d = { ...V.d, ...(st.d ?? {}) }, L = [], put = (slot, svg = "") => L.push({ slot, svg });
+  const t = st.t ?? 0, seed = st.seed ?? 1, V = DP.VIEWS[mode === "ride" ? "SIDE" : "LAST"].at, g = { ...V.g, ...(st.g ?? {}) }, d = { ...V.d, ...(st.d ?? {}) }, L = [], BD = st.body ?? standIn, put = (slot, svg = "") => L.push({ slot, svg });
   if (mode === "ride") {
-    const a = st.bounce ?? 1, bd = bounce(t, a), bg = bounce(t, a, 3 / 30), D0 = standIn("ride", { x: d.x + bd.x * d.k, y: d.y + bd.y * d.k, k: d.k, t, seed: 5, lean: bd.rot, flap: a * Math.sin(TAU * (t / CLOCK) - 1.4) * 0.8 }), ch = D0.at.chest, pat = (st.pat ?? 0) * 0.05 * d.k * Math.sin(t * 4.2);
+    const a = st.bounce ?? 1, hb = (late) => { const q = horseBounce(t, late), r = bounce(t, a, late); return { x: r.x, y: a * q.dy, rot: a * q.tilt * 0.7, p: r.p }; }, bd = hb(0.1), bg = hb(0.2), D0 = BD("ride", { near: st.near, far: st.far, open: st.open, x: d.x + bd.x * d.k, y: d.y + bd.y * d.k, k: d.k, t, seed: 5, lean: bd.rot + (st.leanD ?? 0), flap: a * Math.sin(TAU * (t / CLOCK) - 1.4) * 0.8 }), ch = D0.at.chest, pat = (st.pat ?? 0) * 0.05 * d.k * Math.sin(t * 4.2);
     const G = gudrunBody("rideBack", { x: g.x + bg.x * g.k, y: g.y + bg.y * g.k, k: g.k, t, seed, gust: st.gust ?? 0.6, lean: (st.lean ?? 0) + bg.rot * 1.3, breath: st.breath ?? 1, headRoll: st.headRoll ?? -9, armR: { grip: [ch[0] + pat, ch[1] + pat * 0.5], pose: "flat", ang: -7 } });
     // the far hand comes round the front edge of his chest: blue cuff behind it, the fingers on the cloth
     const cf = D0.at.chestF, k = g.k, wf = [cf[0] + 0.05 * k, cf[1] + 0.02 * k], fh = DH.hand("flat", { x: wf[0], y: wf[1], ang: 188, k, side: -1, skin: "g", owner: "gudrun.L", cover: "her far arm is behind him" }), cu = DH.arm([cf[0] - 0.75 * k, cf[1] + 0.16 * k], [cf[0] + 0.0 * k, cf[1] + 0.02 * k], { k, sleeve: "wool", l: [0.42, 0.42], bend: -1 });
     const bulge = form([[cf[0] - 0.2 * k, cf[1] - 0.12 * k], [cf[0] + 0.04 * k, cf[1] - 0.13 * k], [cf[0] + 0.125 * k, cf[1] - 0.02 * k], [cf[0] + 0.05 * k, cf[1] + 0.14 * k], [cf[0] - 0.2 * k, cf[1] + 0.15 * k]], M.dress, { k, shade: M.dressD });
-    put("gudrun.headBack"); put("gudrun.coatBack", G.parts.coatBack); put("gudrun.dress", G.parts.dress); put("deacon.headBack"); put("deacon.back", D0.back + bulge); put("deacon.body", D0.front); put("gudrun.farHand", fh.svg); put("deacon.nearArm", D0.arm); put("deacon.headFront"); put("gudrun.nearArm", G.parts.handR + G.parts.armR); put("gudrun.collar", G.parts.collar); put("gudrun.headFront");
+    put("gudrun.headBack"); put("gudrun.coatBack", G.parts.coatBack); put("gudrun.dress", G.parts.dress); put("deacon.headBack"); put("deacon.back", D0.back + bulge); put("deacon.body", D0.front); put("gudrun.farHand", fh.svg); put("deacon.nearArm", D0.arm ?? D0.hands ?? ""); put("deacon.headFront"); put("gudrun.nearArm", G.parts.handR + G.parts.armR); put("gudrun.collar", G.parts.collar); put("gudrun.headFront");
     const at = { ...D0.at, handN: G.at.handR, handF: fh.at, hold: [(ch[0] + fh.at.grip[0]) / 2, (ch[1] + fh.at.grip[1]) / 2], scaleD: d.k, clock: bd.p, gCoat: G.at.coat, gShR: G.at.shR, miss: G.at.missR, seatG: G.at.seat };
     return { layers: L, at, headG: { ...G.at.headAt, yaw: g.yaw }, headD: { ...D0.at.headAt, yaw: d.yaw } };
   }
   const u = clamp(st.drag ?? 0), W = u > 0 ? [tipBack(u)] : [], sq = st.squeeze ?? 0.5 + 0.5 * Math.sin(TAU * t / 3.6), deg = -32 * ease(u ** 1.2), G = gudrunBody("held", { ...g, x: g.x, y: g.y, t, seed, breath: st.breath ?? 1, warps: W, armL: st.armL ?? (u > 0 ? undefined : { tip: [V.handG.x + 0.12 * g.k, V.handG.y - 0.1 * g.k + 0.02 * g.k * Math.sin(t * 5)], pose: "reach" }) });
-  const c = DC.redCoat("shared", { ...g, t, seed, gust: st.gust ?? 0.4, len: st.len, warps: W }), D1 = standIn("heldBehind", { ...d, t, squeeze: sq, warps: W, rollDeg: deg });
-  put("gudrun.headBack"); put("gudrun.farArm", G.back); put("coat.back", c.back); put("deacon.headBack"); put("deacon.body", D1.front); put("deacon.headFront"); put("gudrun.dress", G.parts.torso); put("coat.panels", c.panels); put("coat.fur", c.nearFur); put("coat.lapel", c.lapel); put("gudrun.headFront"); put("deacon.farHand", D1.farHand); put("coat.hole", c.front); put("deacon.nearArm", D1.arm); put("deacon.nearHand", D1.hand);
+  const c = DC.redCoat("shared", { ...g, t, seed, gust: st.gust ?? 0.4, len: st.len, warps: W }), D1 = BD("heldBehind", { ...d, t, squeeze: sq, warps: W, rollDeg: deg });
+  put("gudrun.headBack"); put("gudrun.farArm", G.back); put("coat.back", c.back); put("deacon.headBack"); put("deacon.body", D1.front); put("deacon.headFront"); put("gudrun.dress", G.parts.torso); put("coat.panels", c.panels); put("coat.fur", c.nearFur); put("coat.lapel", c.lapel); put("gudrun.headFront"); put("deacon.farHand", D1.farHand ?? ""); put("coat.hole", c.front); put("deacon.nearArm", D1.arm ?? ""); put("deacon.nearHand", D1.hand ?? D1.hands ?? "");
   const hp = D1.at.handN.grip, hf = D1.at.handF.grip;
   return { layers: L, at: { ...D1.at, hole: c.at.hole, belt: c.at.belt, cheek: [D1.at.headAt.x + 0.4 * d.k, D1.at.headAt.y + 0.22 * d.k], handL: G.at.handL, hold: [(hp[0] + hf[0]) / 2, (hp[1] + hf[1]) / 2], scaleD: d.k, miss: D1.at.miss }, headG: { ...G.at.headAt, yaw: g.yaw }, headD: { ...D1.at.headAt, yaw: d.yaw, roll: D1.at.headAt.roll + (st.headRoll ?? 6) } };
 }
