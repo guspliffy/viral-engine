@@ -1,5 +1,7 @@
 # HANDOFF: legend-izanami (Izanami, "the wrong hand"; Japan, love; recipe A, all code)
 
+**DELIVERED 22 Dec 2026, see DELIVERY.md.**
+
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
 **STATUS: STORY LOCKED 22 Dec 2026 15:05 Berlin. LOOK OK 22 Dec 19:34 Berlin (pictures in design/codex/out/, corrections in design/DESIGN.md). Do NOT start a build: Jonny still picks the build order of the six legends.**
 
