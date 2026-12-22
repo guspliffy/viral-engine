@@ -80,8 +80,8 @@ for d in (.50,1.40,2.45): fx("re-temple-drum",S["8"]+d,.9,dur=1.1,o=.5)
 fx("winter-wind",S["9"]+.25,.10,dur=1.4,o=.2,i_=.4); fx("sack-thump",S["9"]+.18,.32,dur=.3,o=.1,p=-.1)
 # 10-14 the morning
 fx("sd-wind",S["10"],.10,dur=S["15"]-S["10"],o=.4,i_=.2); fx("birds-peck",S["10"]+.5,.10,dur=.5,p=.5); fx("wl-snowrun",S["10"]+.02,.4,dur=.55,o=.2,p=-.4); fx("bb-cloth",S["10"]+1.95,.4,dur=.8); fx("bb-cloth",S["11"]+.9,.25,dur=.6)
-plastic(S["11"]+.35,.7,.55,.35); plastic(S["11"]+1.45,.5,.45,.35); m("re-h-floor",S["11"]+.4,.34,dur=S["13"]-S["11"],o=.3,i_=1.0); plastic(S["12"]+.6,1.6,.6,.1)
-m("cw-eyes",e("L10"),.55,dur=S["14"]-e("L10")+.6,o=.5,i_=.25); fx("bb-cloth",S["14"]+.3,.25,dur=.7)
+plastic(S["11"]+.35,.7,.55,.35); plastic(S["11"]+1.45,.5,.45,.35); m("re-h-floor",S["11"]+.4,.34,dur=S["13"]-S["11"],o=.3,i_=1.0); plastic(S["12"]+.9,.6,.3,.35)
+m("cw-eyes",e("L10"),.55,dur=S["14"]-e("L10")+.6,o=.5,i_=.25)
 fx("chapel-bell",e("L13")-.65,.30,dur=1.9,o=.8,p=-.4); m("hk-climb",S["14"]+.3,.40,dur=E1["14"]-S["14"],o=.2,i_=.6)
 fx("wl-snowrun",S["15"]-.05,.8,dur=2.2,o=.12,i_=.03,p=-.1); fx("cl-breath",S["15"]+.2,.32,dur=.5); fx("cl-breath",S["15"]+1.1,.32,dur=.5); m("re-h-panic",S["15"]+.02,.60,dur=2.15,o=.03,i_=.3)
 # 16-19 the hall
