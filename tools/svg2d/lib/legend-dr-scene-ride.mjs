@@ -63,10 +63,10 @@ function side(t, x) {
   const S = RIDE.ride("SIDE", B ? t - x.f0 + 4 : q, {});
   // 9B: his hands lie closed over hers, his near elbow at his own ribs; the bell throws the hands open, then the forearms fly off; from 26.05 they come back and close over hers
   const jerk = B ? settle(t, 24.65, 0.16, 0.16) * (1 - 0.75 * DP.ease((t - 25.0) / 0.7)) : 0, shutU = B ? DP.ease((t - 26.05) / 0.3) : 0, opened = B ? settle(t, 24.63, 0.12, 0.1) * (1 - DP.ease((t - 26.12) / 0.24)) : 0;
-  const probe = hug("ride", { body: deaconBody, t, gust: 1 }), ch = probe.at.handN.grip, k = a.d.k, away = B ? clamp(settle(t, 24.7, 0.16, 0.12) * (1 - shutU), 0, 1.15) : 0, rib = [probe.at.dElbow[0] - 26 * jerk, probe.at.dElbow[1] + 6 * jerk];
+  const probe = hug("ride", { body: deaconBody, t, gust: 1 }), ch = probe.at.handN.grip, k = a.d.k, away = B ? clamp(settle(t, 24.7, 0.16, 0.12) * (1 - shutU), 0, 1.15) : 0, rib = [probe.at.dElbow[0] - 26 * jerk - 0.13 * k * (1 - away), probe.at.dElbow[1] + 6 * jerk - 0.1 * k * (1 - away)];
   const shiver = B ? Math.sin(t * 41) * 3 * clamp((t - 24.7) * 4) * clamp((26.1 - t) * 4) : 0;
   const near = B ? { target: [lerp(ch[0] + 0.02 * k, ch[0] + 0.62 * k, away), lerp(ch[1] - 0.02 * k, ch[1] - 0.3 * k, away) + shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-14, -48, clamp(opened)), bend: 1, elbow: rib, holding: false } : undefined;
-  const far = B ? { target: [lerp(ch[0] + 0.42 * k, ch[0] + 0.9 * k, away), lerp(ch[1] - 0.02 * k, ch[1] + 0.5 * k, away) - shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-10, -8, clamp(opened)), bend: 1, l: [0.6, 0.72], holding: false } : undefined;
+  const far = B ? { target: [lerp(ch[0] + 0.42 * k, ch[0] + 0.9 * k, away), lerp(ch[1] - 0.02 * k, ch[1] + 0.5 * k, away) - shiver], by: "grip", pose: "grip", to: "open", u: clamp(opened), ang: lerp(-10, -8, clamp(opened)), bend: 1, l: [lerp(0.36, 0.6, clamp(away)), lerp(0.4, 0.72, clamp(away))], holding: false } : undefined;
   const gst = { body: deaconBody, t, gust: 0.75 + 0.25 * Math.sin(t * 6.1), near, far, leanD: -5 * jerk, d: { x: a.d.x - 26 * jerk, y: a.d.y + 6 * jerk }, headRoll: B ? K(t, [[24.6, -9], [24.95, -3], [25.35, -3], [25.7, -8]]) : -9 + 1.2 * breathing(t) };
   const H = hug("ride", gst);
   const hx = FX.faxi("side", { x: a.withers.x - 46, y: a.withers.y + 8, k: a.g.k, t, rein: B ? undefined : H.at.rein });
@@ -254,7 +254,7 @@ function leap(t, x) {
   const hx = FX.faxi(air ? "leap" : "whole", { x: 584, y: 1038, k: 104, t, u: clamp(u), rein: null }), g = hx.at.g, d = hx.at.d, tilt = hx.at.tilt ?? 0, fly = air ? Math.sin(Math.PI * clamp((u - 0.2) / 0.55)) : 0;
   const HO = { body: deaconBody, t, bounce: 0, gust: 0.75 + 0.25 * fly, g: { x: g.x, y: g.y - 7 * fly, k: 104 }, d: { x: d.x, y: d.y, k: 110 }, lean: tilt * 0.6, leanD: tilt * 0.6 }, pr = hug("ride", HO).at, ch = pr.handN.grip;
   // his hands have closed over hers again: they lie on his chest through the whole jump
-  const H = hug("ride", { ...HO, near: { target: [ch[0] + 2, ch[1] - 2], by: "grip", pose: "grip", ang: -14 + tilt * 0.6, bend: 1, elbow: pr.dElbow, holding: false }, far: { target: [ch[0] + 46, ch[1] - 2], by: "grip", pose: "grip", ang: -10, bend: 1, l: [0.6, 0.72], holding: false } }); hisOverHers(H);
+  const H = hug("ride", { ...HO, near: { target: [ch[0] + 2, ch[1] - 2], by: "grip", pose: "grip", ang: -14 + tilt * 0.6, bend: 1, elbow: [pr.dElbow[0] - 14, pr.dElbow[1] - 11], holding: false }, far: { target: [ch[0] + 46, ch[1] - 2], by: "grip", pose: "grip", ang: -10, bend: 1, l: [0.36, 0.4], holding: false } }); hisOverHers(H);
   const G = her({ at: { headAt: H.headG } }, { yaw: 86, t, expr: exprKeys(t, [[0, "fear"], [26.86, "horror", 0.2]]), look: [0.6, 0.7 * (1 - fly)], past: (s) => { const q = clamp((s - l0) / (l1 - l0)), A = FX.leapArc(q); return { x: g.x, y: 800 + A.dy * 104, roll: A.tilt * 0.6, yaw: 86 }; } });
   const D = deaconHead({ ...H.headD, state: "bridegroom", expr: "tender", hat: 0, wind: 1, t, seed: 5 });
   const z = slow(t, x.t0, x.f1, 1.14, 1.23), foc = [500, 1120], st = (s) => `<g transform="${DP.push(SETZ, SETP)}">${s}</g>`;
