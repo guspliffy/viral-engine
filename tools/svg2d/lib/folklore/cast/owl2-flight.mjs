@@ -7,8 +7,8 @@
 //            jerk 0..1    LINEAR over 12 f from the knot + 0.12 s, then keep it at 1: the rope at her breast. Chest first, wings fold up, head last; ends `drop` px lower (90). Feathers burst off by themselves
 //            sheet 0..1   FLY2: the wet sheet slaps round the wing at screen right (5 f), in front
 //            spill 0..1   FLY3: the wings tear up and apart, the breast feathers open (LINEAR over 8 f, stays 1) }
-//     head = any field of owlHead (default FLY1 smile .8, FLY2 smile 1, FLY3 cry .55); null = no head
-//     FLY1  across the moon, wide, legs trailing      FLY2  low, straight at us, both feet open      FLY3  from below
+//     head = any field of owlHead (default FLY1 closed line, black open mouth with the jerk; FLY2 smile 1; FLY3 cry .55); null = no head.  Her head hangs before her breast, the neck comes down out of the hunched back
+//     FLY1  across the moon, legs trailing; the wings span 7 hh: the whole span with its fingers fits the frame at k 150 .. 160, at k 190 the tips run out      FLY2  low, straight at us, both feet open      FLY3  from below
 //     at = { head (owlHead's points), headAt, neck, breast (the rope pulls here), spill (the bundle starts here: draw it between back and front), clawL, clawR, wingL, wingR, dy }
 //   land: see owl2-wings.mjs (the coat that falls, 11)
 //   clawEdge({ x 560, y 1080 (the edge), k 880, grip 1, pull 0..1, t, dir 1 }) -> { back (three grooves in the plaster), front (leg, claw, crumbs), at: { claw, tips, gone } }     9b: the set, back, front.  pull LINEAR over 9 f from 0.15 s: grips, slips, is torn down and out; the grooves stay
@@ -16,32 +16,48 @@
 import * as LZ from "../../legend-lz-look.mjs";
 import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
 import { owlHead, neck } from "./owl2.mjs";
-import { brush, land, surf, placeG, blendG, rowsOn, outline, edgePts, slit, fill, sm } from "./owl2-wings.mjs";
+import { brush, land, surf, placeG, blendG, rowsOn, outline, edgePts, slit, fill, sm, pack } from "./owl2-wings.mjs";
 const { M, E, lerp, clamp, hash, mix } = LZ, D = Math.PI / 180;
 const j = (s, a = 1) => (hash(s) * 2 - 1) * a, stroke = (d, w, c = E.ink, f = "none") => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"/>`;
 export { land };
 
-// ---------- wings spread, seen from below. Screen right; hh from the point between the shoulders. Columns: body .. wing tip. Rows: the arm .. the feather tips
-const SPREAD = [[[.12, .02], [.72, -.12], [1.3, -.62], [1.86, -1.28], [2.72, -1.72]], [[.16, .5], [.8, .5], [1.5, .06], [2.12, -.66], [2.86, -1.5]], [[.2, 1.05], [.9, 1.3], [1.82, .9], [2.5, .08], [2.98, -1.2]], [[.26, 1.62], [1.0, 2.3], [2.0, 1.86], [2.8, .78], [3.02, -.8]]];
+// ---------- wings spread, seen from below. Screen right; hh from the point between the shoulders. G: columns body .. hand, rows the arm .. the feather tips.
+// T: the tips of the eight long outer feathers, the foremost first; each stands alone, sky between them
+const SPREAD = { G: [[[.12, .02], [.72, -.2], [1.28, -.82], [1.66, -1.3], [1.95, -1.68]], [[.16, .5], [.84, .38], [1.55, -.3], [2.02, -.95], [2.24, -1.58]], [[.2, 1.05], [.95, 1.15], [1.88, .46], [2.34, -.48], [2.48, -1.42]], [[.26, 1.62], [1.05, 2.05], [2.12, 1.4], [2.6, .05], [2.66, -1.2]]],
+  T: [[2.75, -2.6], [3.16, -2.26], [3.42, -1.77], [3.5, -1.2], [3.44, -.62], [3.27, -.04], [3.02, .52], [2.7, 1.04]] };
 // both wings thrown forward and up: the last moment before she is on you
-const LUNGE = [[[.2, .0], [.78, -.5], [1.24, -1.24], [1.72, -1.72], [2.5, -1.7]], [[.3, .5], [1.0, .16], [1.6, -.5], [2.14, -1.0], [2.7, -1.2]], [[.42, 1.1], [1.24, 1.02], [1.98, .4], [2.5, -.28], [2.84, -.62]], [[.56, 1.7], [1.5, 1.94], [2.34, 1.36], [2.86, .5], [2.98, 0]]];
+const LUNGE = { G: [[[.2, .0], [.68, -.5], [.92, -.95], [1.05, -1.2], [1.12, -1.4]], [[.3, .5], [.9, .1], [1.28, -.5], [1.38, -.9], [1.36, -1.4]], [[.42, 1.1], [1.15, .85], [1.62, .2], [1.68, -.5], [1.55, -1.35]], [[.56, 1.7], [1.35, 1.75], [1.95, 1.05], [2.0, 0], [1.75, -1.2]]],
+  T: [[1.22, -2.35], [1.6, -2.22], [1.93, -1.92], [2.14, -1.5], [2.28, -1.02], [2.34, -.5], [2.32, .02], [2.22, .54]] };
 // torn: the arm still up, the feathers blown apart
-const TORN = [[[.12, .02], [.7, -.3], [1.2, -.96], [1.6, -1.7], [2.2, -2.3]], [[.2, .48], [.9, .3], [1.56, -.34], [2.0, -1.16], [2.5, -2.02]], [[.34, 1.0], [1.12, 1.04], [2.0, .5], [2.48, -.48], [2.74, -1.6]], [[.5, 1.56], [1.34, 1.96], [2.44, 1.4], [2.96, .18], [2.96, -1.16]]];
-// a wing with a wet sheet round it: folded in, useless
-const CRUSHED = [[[.2, .0], [.7, -.42], [1.12, -.92], [1.56, -.86], [1.9, -.4]], [[.28, .5], [.8, .3], [1.24, -.1], [1.66, -.1], [1.92, .3]], [[.4, 1.1], [.94, 1.14], [1.4, .84], [1.74, .8], [1.92, 1.0]], [[.52, 1.7], [1.06, 1.96], [1.5, 1.84], [1.76, 1.72], [1.88, 1.7]]];
-const FR = [{ v: -.02, len: .24, n: 13, kind: "scale", tone: -.15, wide: 1.6 }, { v: .1, len: .26, n: 13, kind: (h) => h < .5 ? "plain" : "covert", tone: (u, v, h) => h < .4 ? .1 : -.25 }, { v: .24, len: .28, n: 14, tone: (u, v, h) => h < .4 ? .25 : -.1 }, { v: .38, len: .6, n: 17, kind: (h) => h < .09 ? "broken" : "primary", tone: (u, v, h) => h < .72 ? "gold" : -.1, wide: (u) => lerp(1.3, .92, u), jit: .17 }];
+const TORN = { G: [[[.12, .02], [.66, -.4], [1.0, -.95], [1.25, -1.3], [1.42, -1.6]], [[.2, .48], [.85, .15], [1.36, -.45], [1.62, -.95], [1.74, -1.5]], [[.34, 1.0], [1.05, .95], [1.8, .3], [2.05, -.5], [2.02, -1.35]], [[.5, 1.56], [1.3, 1.85], [2.2, 1.25], [2.38, .1], [2.2, -1.1]]],
+  T: [[1.7, -2.7], [2.3, -2.5], [2.6, -1.95], [2.98, -1.45], [2.96, -.72], [3.06, -.1], [2.74, .5], [2.62, 1.1]] };
+// a wing with a wet sheet on it: folded in, useless, its long feathers bent
+const CRUSHED = { G: [[[.2, .0], [.7, -.45], [1.02, -.95], [1.3, -1.05], [1.5, -.8]], [[.28, .5], [.8, .25], [1.2, -.2], [1.5, -.3], [1.7, -.2]], [[.4, 1.1], [.95, 1.05], [1.4, .75], [1.7, .6], [1.85, .5]], [[.52, 1.7], [1.05, 1.9], [1.5, 1.75], [1.8, 1.5], [1.95, 1.2]]],
+  T: [[2.0, -1.6], [2.22, -1.2], [2.36, -.72], [2.4, -.2], [2.36, .32], [2.24, .84], [2.06, 1.32], [1.84, 1.76]] };
+const blendW = (A, B, u) => ({ G: blendG(A.G, B.G, u), T: blendG([A.T], [B.T], u)[0] });
+const FR = [{ v: -.02, len: .24, n: 11, kind: "scale", tone: -.15, wide: 1.6 }, { v: .1, len: .26, n: 11, kind: (h) => h < .5 ? "plain" : "covert", tone: (u, v, h) => h < .4 ? .1 : -.25 }, { v: .24, len: .28, n: 12, tone: (u, v, h) => h < .4 ? .25 : -.1 }, { v: .38, len: .6, n: 10, u1: .74, kind: (h) => h < .09 ? "broken" : "primary", tone: (u, v, h) => h < .85 ? "gold" : -.1, wide: 1.28, jit: .13 }];
+// one long outer feather from below: pale, barred, narrow from the middle on, its end round. C = centre line, root first; w = half width px
+function pinion(C, w, seed, lw, rim) {
+  const P = sample(C, 5), N = P.length, prof = (s) => w * Math.min(1, .55 + s * 3) * (1 - .36 * sm(.4, .62, s)) * Math.sqrt(Math.max(.02, 1 - Math.max(0, (s - .87) / .13) ** 2)), T = tubePts(P, prof, { tip: false }), L = T.slice(0, N), R = T.slice(N).reverse(), at = (S, s, m = 1) => { const f = clamp(s) * (N - 1), i = Math.min(N - 2, Math.floor(f)), v = f - i; return [0, 1].map((q) => lerp(lerp(P[i][q], P[i + 1][q], v), lerp(S[i][q], S[i + 1][q], v), m)); };
+  const h0 = hash(seed, 3), base = mix(mix(M.gold, h0 < .4 ? M.goldD : M.feat, .16 + .16 * h0), M.down, .3), dk = mix(M.feat, M.featD, .2), nk = .5 + .3 * hash(seed, 7), O = [...L.filter((_, i) => i % 2 === 0 || i > N - 4), ...[...at(R, .985)].length ? [at(R, .985)] : [], ...R.filter((_, i) => (i % 2 === 0 || i > N - 4) && i < N - 1).reverse()];
+  let bars = ""; for (let i = 0; i < 4; i++) { const s = .36 + i * .145 + .035 * hash(seed + i, 2), d = .04 + .03 * hash(seed + i, 5); bars += path([...[[L, 1.05], [L, .4], [R, .3], [R, 1.05]].map(([S, m], q) => [...at(S, s + .012 * (hash(seed + i, q + 8) - .5) - (q === 1 || q === 2 ? .012 : 0), m), 1]), ...[[R, 1.05], [R, .25], [L, .45], [L, 1.05]].map(([S, m], q) => [...at(S, s + d + .016 * (hash(seed + i, q + 14) - .5), m), 1])]); }
+  const d = path(O), id = LZ.uid("p"), cut = [at(hash(seed, 9) < .5 ? L : R, nk, 1.2), at(hash(seed, 9) < .5 ? L : R, nk - .035, .3), at(hash(seed, 9) < .5 ? L : R, nk + .02, 1.2)];
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${base}"/><g clip-path="url(#${id})"><path d="${path([at(L, 0, 1.2), at(R, 0, 1.2), at(R, .25, 1.2), at(R, .2, .4), at(L, .27, .2), at(L, .19, 1.2)])}${bars}" fill="${dk}"/><path d="${path([at(R, .1, 1.1), at(R, .5, 1.1), at(R, .9, 1.1), at(R, .86, .62), at(R, .5, .58), at(R, .15, .6)])}" fill="${dk}" opacity=".3"/></g>` + stroke(d, lw) + fill(path(cut.map((p) => [...p, 1])), E.ink) + taperLine([at(L, 0, 0), at(L, .35, 0), at(L, .7, 0), at(L, .96, 0)], lw * 1.1, { a: .02, b: .5 }) + (rim ? taperLine([.2, .4, .6, .8, .94].map((s) => at(L, s, .96)), lw * 1.1, { col: E.moonRim }) : "");
+}
 // one point of a wing: beat (-1 down .. 1 up) turns it round the shoulder, the tips come later (flex, the speed of the beat -1..1)
-const flapG = (G, beat, flex) => G.map((r, a) => r.map((p) => { const v = a / (G.length - 1), d = p[0], an = -(beat * 26 * Math.min(1, d / 1.4) + flex * 16 * v * Math.min(1, d / 1.2)) * D, x = p[0] - .1, y = p[1]; return [.1 + x * Math.cos(an) - y * Math.sin(an), x * Math.sin(an) + y * Math.cos(an)]; }));
+const flapP = (p, v, beat, flex) => { const d = p[0], an = -(beat * 26 * Math.min(1, d / 1.4) + flex * 16 * v * Math.min(1, d / 1.2)) * D, x = p[0] - .1, y = p[1]; return [.1 + x * Math.cos(an) - y * Math.sin(an), x * Math.sin(an) + y * Math.cos(an)]; };
+const flapG = (G, beat, flex) => G.map((r, a) => r.map((p) => flapP(p, a / (G.length - 1), beat, flex)));
 // a steady beat: beat + flex for flight(), hz beats a second, fast down, slow up
 export const flap = (t, hz = 1, ph = 0) => { const c = ((t * hz + ph) % 1 + 1) % 1, q = c < .4 ? c / .4 * .5 : .5 + (c - .4) / .6 * .5, a = q * Math.PI * 2; return { beat: Math.cos(a), flex: Math.sin(a) * (c < .4 ? 1 : .6) }; };
 // the rope at her breast: u 0..1 over about 12 f. chest first, wings fold up over her, the head comes last
 const yank = (u) => { const f = (a, b) => { const q = clamp((u - a) / (b - a)); return q >= 1 ? 1 : 1 - Math.cos(q * Math.PI * 1.35) * (1 - q) ** 1.6 * 1; }; return { chest: u <= 0 ? 0 : f(0, .8), head: u <= .18 ? 0 : f(.18, 1), wing: u < .3 ? sm(0, .3, u) : 1 - sm(.32, 1, u), legs: Math.sin(Math.PI * clamp((u - .1) * 1.1)) }; };
 
-// ragged feathers that shut round the root of her neck
-const ruff = (br, P, k) => [...Array(9).keys()].sort((a, b) => Math.abs(b - 4) - Math.abs(a - 4)).map((i) => { const q = (i - 4) / 4; return br.put(i % 3 ? "plain" : "scale", 400 + i, -.2 - .3 * (1 - Math.abs(q)), P([q * .42, -.04 + .08 * (1 - q * q)]), P([q * .4, .2 + .08 * (1 - Math.abs(q)) + .08 * hash(i)]), k * .13); }).join("");
+// her hunched back above the shoulders: the neck comes out of it toward us and hangs down, the head before her breast
+const mantle = (br, P, k, lw) => stroke(path([[-.56, .22], [-.44, -.12], [-.16, -.36], [.14, -.4], [.42, -.18], [.56, .2], [0, .4]].map(P)), lw * 1.8, E.ink, mix(M.featD, M.feat, .35)) + [...Array(11).keys()].map((i) => { const q = (((i * 7) % 11) - 5) / 5, a = P([q * .4, -.3 + .3 * q * q]), h = hash(i, 6); return br.put(h < .5 ? "plain" : "covert", 420 + i, -.2 + .3 * h, a, P([q * .66, .12 + .24 * q * q + .1 * h]), k * .2); }).join("");
+const ruff = (br, P, k) => [...Array(8).keys()].sort((a, b) => Math.abs(b - 3.5) - Math.abs(a - 3.5)).map((i) => { const q = (i - 3.5) / 3.5; return br.put(i % 3 ? "plain" : "scale", 400 + i, -.1, P([.04 + q * .26, -.38 + .12 * q * q]), P([.04 + q * .4, -.17 + .16 * q * q + .05 * hash(i)]), k * .15); }).join("");
 // the starved breast from below: ribs, keel, socks' strings left out; pale down at the belly, dark feathers round it
 function trunk(br, P0, k, t) {
-  const F = br.F, P = (p) => P0([p[0] * 1.18, p[1]]), X = (L) => L.map((p) => [...P(p), ...(p[2] ? [1] : [])]); let s = "";
+  const F = br.F, P = (p) => P0([p[0] * 1.18, p[1] * 1.62]), X = (L) => L.map((p) => [...P(p), ...(p[2] ? [1] : [])]); let s = "";
   const O = [[-.34, .0], [-.42, .4], [-.36, .86], [-.27, 1.3], [-.1, 1.62], [.1, 1.62], [.27, 1.3], [.36, .86], [.42, .4], [.34, 0], [0, -.1]];
   s += stroke(path(X(O)), F.LW * 1.8, E.ink, mix(M.featD, M.neckD, .25));
   // rib bars, both sides, curved up to the keel
@@ -52,50 +68,71 @@ function trunk(br, P0, k, t) {
   for (let i = 0; i < 9; i++) { const q = (((i * 5) % 9) - 4) / 4, h = hash(i, 4); s += br.put(h < .3 ? "plain" : "tuft", 80 + i, h < .3 ? -.5 : -.15 - .6 * hash(i + 3), P([q * .22, .98 - .1 * Math.abs(q)]), P([q * .25 + j(i, .03), 1.72 - .42 * Math.abs(q) + .16 * h]), k * .1); }
   return s;
 }
-const tail = (br, P, k, sway) => [...Array(7).keys()].sort((a, b) => Math.abs(b - 3) - Math.abs(a - 3)).map((i) => br.put(i === 4 ? "broken" : "primary", 90 + i, -.4, P([(i - 3) * .06, .95]), P([(i - 3) * .2 + sway * .2, 2.25 - Math.abs(i - 3) * .12]), k * .24)).join("");
+const tail = (br, P, k, sway) => [...Array(7).keys()].sort((a, b) => Math.abs(b - 3) - Math.abs(a - 3)).map((i) => br.put(i === 4 ? "broken" : "primary", 90 + i, -.4, P([(i - 3) * .06, 1.5]), P([(i - 3) * .2 + sway * .2, 2.95 - Math.abs(i - 3) * .12]), k * .24)).join("");
 
-const VIEW = { FLY1: { x: 540, y: 620, k: 190, G: SPREAD, neck: 1.12, w: 1, head: { smile: .8 } }, FLY2: { x: 560, y: 700, k: 300, G: LUNGE, neck: .95, w: .92, head: { smile: 1 } }, FLY3: { x: 560, y: 560, k: 230, G: SPREAD, neck: 1.08, w: .86, head: { cry: .55 } } };
+const VIEW = { FLY1: { x: 540, y: 620, k: 190, G: SPREAD, neck: -.86, w: 1, h: 1, head: {} }, FLY2: { x: 560, y: 700, k: 300, G: LUNGE, neck: -.78, w: .92, h: 1, head: { smile: 1 } }, FLY3: { x: 560, y: 560, k: 230, G: SPREAD, neck: -.84, w: .74, h: .68, head: { cry: .55 } } };
 export function flight(pose = "FLY1", st = {}, head = {}) {
   const V = VIEW[pose]; if (!V) throw new Error(`flight: no pose "${pose}" (FLY1 FLY2 FLY3)`);
   const { x, y, k, t = 0, beat = 0, flex = -beat * .35, jerk = 0, drop = 90, sheet = 0, spill = 0, wind = .8, lean = 0 } = { ...V, ...st }, br = brush(k, t, { wind }), F = br.F, yk = yank(jerk);
   const hy = y + yk.head * drop, cy = y + V.neck * k + yk.chest * drop, sx = lean * .12 * k, C = [x + sx, cy], P = (p) => [C[0] + p[0] * k, C[1] + p[1] * k], low = pose === "FLY2"; let back = "", front = "";
-  const legs = (far) => { let s = ""; for (const sd of [-1, 1]) {
+  const legs = () => { let s = ""; for (const sd of [-1, 1]) {
     // FLY1 / FLY3 trail and dangle; FLY2 reaches for you, talons open
-    const kick = Math.sin(t * 5 + sd) * .05 * (pose === "FLY3" ? 2.4 : 1), lg = yk.legs * .22, hip = P([sd * .17, low ? .7 : 1.1]), foot = low ? P([sd * .82 + kick, 1.95 - lg]) : P([sd * .27 - .26 + kick, (sd < 0 ? 2.42 : 2.86) - lg * (sd < 0 ? 1.6 : 1)]), jt = low ? P([sd * .74, 1.2 - lg]) : P([sd * .3 - .1 + kick * .5, (sd < 0 ? 1.8 : 1.98) - lg * .8]), ck = k * (low ? 1.55 : 1.02);
+    const kick = Math.sin(t * 5 + sd) * .05 * (pose === "FLY3" ? 2.4 : 1), lg = yk.legs * .22, hip = P([sd * .2, low ? 1.2 : 1.55]), foot = low ? P([sd * .95 + kick, 2.72 - lg]) : P([sd * .27 - .22 + kick, (sd < 0 ? 2.72 : 3.14) - lg * (sd < 0 ? 1.6 : 1)]), jt = low ? P([sd * .84, 1.86 - lg]) : P([sd * .32 - .1 + kick * .5, (sd < 0 ? 2.14 : 2.34) - lg * .8]), ck = k * (low ? 1.55 : 1.02);
     const L = F.leg({ hip, joint: jt, foot, w: low ? 1.25 : 1, owner: sd < 0 ? "owl.L" : "owl.R", rim: sd < 0 ? 1 : 0 }), c = F.claw({ x: foot[0], y: foot[1], k: ck, side: sd < 0 ? 1 : -1, open: low ? .9 : .1, spread: low ? 1.05 : .72, grip: low ? 0 : .15 + .5 * yk.legs, rot: low ? sd * -8 : sd < 0 ? 14 : 6 }); at[sd < 0 ? "clawL" : "clawR"] = foot; s += L.svg + c.svg; } return s; };
   const at = {};
   back += tail(br, P, k, Math.sin(t * 3) * .3);
   for (const sd of [-1, 1]) {
-    const sh = sd > 0 && low ? sm(0, 1, sheet) : 0; let G = V.G; if (pose === "FLY3" && spill > 0) G = blendG(G, TORN, sm(0, .5, spill)); if (sh) G = blendG(G, CRUSHED, sh);
-    G = flapG(G, clamp(beat + yk.wing * 1.15, -1.3, 1.6), flex * (1 - sh) - yk.wing * .5).map((r) => r.map((p) => [p[0] * V.w, p[1]]));
-    const S = surf(placeG(G, C[0], C[1], k, sd)), tear = pose === "FLY3" ? sm(0, .6, spill) : 0, rim = sd < 0 ? 1 : 2;
-    back += stroke(path(outline(S, 0, .56)), F.LW * 1.7, E.ink, mix(M.featD, E.ink, .15)) + rowsOn(br, S, FR.map((r) => ({ ...r, jit: (r.jit ?? .1) + tear * .12, skip: tear * .14 })), { seed: sd < 0 ? 4 : 9, t, k, wind, dir: -1 });
+    const sh = sd > 0 && low ? sm(0, 1, sheet) : 0; let G = V.G; if (pose === "FLY3" && spill > 0) G = blendW(G, TORN, sm(0, .5, spill)); if (sh) G = blendW(G, CRUSHED, sh);
+    const bt = clamp(beat + yk.wing * 1.15, -1.3, 1.6), fx = flex * (1 - sh) - yk.wing * .5, put = (p) => [C[0] + p[0] * V.w * k * sd, C[1] + p[1] * V.h * k], S = surf(flapG(G.G, bt, fx).map((r) => r.map(put))), tear = pose === "FLY3" ? sm(0, .6, spill) : 0;
+    // the long outer feathers: the air bends their ends up, more on the way down
+    const tips = G.T.map((p) => put(flapP(p, 1.2, bt, fx)));
+    for (let i = 0; i < 8; i++) { if (tear > .4 && (i === 3 || i === 6) && sd > 0) continue; const a = S(lerp(.99, .6, i / 7), .12), b = tips[i], dx = b[0] - a[0], dy = b[1] - a[1], ny = Math.abs(dx), nx = -dy * Math.sign(dx || 1), q = .055 + .05 * clamp(.4 - fx) + .02 * hash(i, sd), fl = Math.sin(t * (7 + i) + i) * wind * .012 * k * 3;
+      back += pinion([a, [a[0] + dx * .35 + nx * q * .75, a[1] + dy * .35 + ny * q * .75], [a[0] + dx * .72 + nx * q, a[1] + dy * .72 + ny * q], [b[0], b[1] + fl]], k * (.172 - .004 * i), i * 3 + (sd < 0 ? 40 : 70), Math.max(2.4, F.LW * .9), i === 0); }
+    back += stroke(path(outline(S, 0, .5)), F.LW * 1.7, E.ink, mix(M.featD, E.ink, .15)) + rowsOn(br, S, FR.map((r) => ({ ...r, jit: (r.jit ?? .1) + tear * .12, skip: tear * .14 })), { seed: sd < 0 ? 4 : 9, t, k, wind, dir: -1 });
     // the arm: a bony dark ridge with the moon on it
     const arm = Array.from({ length: 15 }, (_, i) => S(i / 14, 0)), T = tubePts(arm, (s) => k * (.105 - .075 * s + .035 * Math.exp(-(((s - .52) / .1) ** 2))), { tip: true });
     back += stroke(path(T.filter((_, i) => i % 2 === 0 || i > 28)), F.LW * 1.3, E.ink, mix(M.feat, M.featD, .3)); for (let i = 13; i >= 1; i--) back += br.put("scale", 200 + i, .05, S((i - .6) / 14, -.035), S((i + .7) / 14, .07), k * .15);
     back += taperLine(Array.from({ length: 13 }, (_, i) => { const p = S(i / 12, 0), q = S(i / 12, .1), l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, h = k * (.09 - .06 * i / 12); return [p[0] + (p[0] - q[0]) / l * h, p[1] + (p[1] - q[1]) / l * h]; }), F.LW * 1.7, { col: E.moonRim, a: .15, b: .2 });
-    if (sh > 0) front += wet(S, C, k, sh, t, F.LW); at[sd < 0 ? "wingL" : "wingR"] = S(1, .3);
+    if (sh > 0) front += wet(S, tips[2], k, sh, t, F.LW, F); at[sd < 0 ? "wingL" : "wingR"] = tips[3];
   }
-  const body = trunk(br, P, k, t), hr = lean * 6 + (yk.chest - yk.head) * -9, H = owlHead({ x, y: hy, k, t, wind, roll: hr, ...V.head, ...head }), nt = H.at.neckTop, nk = neck({ from: P([0, .3]), to: nt, dirFrom: -90, dirTo: H.at.neckDir - 180, k, w0: .24, w1: .19, wring: .5 + .5 * (yk.chest - yk.head), rim: { side: -1, col: E.moonRim, a: 1 } }) + ruff(br, P, k);
-  if (low) back += body + nk + legs(); else back += legs() + body + nk;
+  const cry1 = pose === "FLY1" ? sm(.05, .35, jerk) * .7 : 0, hr = lean * 6 + (yk.chest - yk.head) * -9, H = owlHead({ rim: null, x, y: hy, k, t, wind, roll: hr, ...V.head, ...(cry1 ? { cry: cry1 } : {}), ...head });
+  const body = mantle(br, P, k, F.LW) + trunk(br, P, k, t), nk = neck({ from: P([.04, -.3]), to: [x + .02 * k, hy - .16 * k], dirFrom: 96, dirTo: 88, k, w0: .27, w1: .22, wring: .75, rim: { side: -1, col: E.moonRim, a: 1 } }) + ruff(br, P, k);
+  if (low) back += body + legs() + nk; else back += legs() + body + nk;
   // FLY3: the feathers over the breast open; the bundle falls out of the dark
-  const sp = P([.44, .74]); if (pose === "FLY3" && spill > 0) { const q = slit(br, sp, k * .3, k * .46, -14, sm(0, .45, spill), { len: k * .5, seed: 71, tone: () => -.1, n: 13, over: 3 }); back += q.back; at.over = q.front; }
-  Object.assign(at, { headAt: { x, y: hy, roll: hr, k, t }, neck: P([0, .05]), breast: P([0, .55]), spill: sp, dy: yk.chest * drop });
-  if (jerk > 0 && jerk < 1.0001) front += burst(br, P([0, .5]), jerk * .5, 13, k, 5);
+  const sp = P([.6, 1.16]); if (pose === "FLY3" && spill > 0) { const q = slit(br, sp, k * .3, k * .46, -14, sm(0, .45, spill), { len: k * .5, seed: 71, tone: () => -.1, n: 13, over: 3 }); back += q.back; at.over = q.front; }
+  Object.assign(at, { headAt: { x, y: hy, roll: hr, k, t }, neck: P([0, -.2]), breast: P([0, 1.3]), spill: sp, dy: yk.chest * drop });
+  if (jerk > 0 && jerk < 1.0001) front += burst(br, P([0, 1.25]), jerk * .5, 13, k, 5);
   at.head = H.at; const hd = head === null ? "" : (H.back ?? "") + H.front;
-  return { back: br.defs() + back + hd, front: at.over ? at.over + front : front, at };
+  return { back: pack(br.defs() + back + hd), front: pack((at.over ?? "") + front), at };
 }
-// a wet sheet slapped round the wing: hangs in heavy folds, a rope end whips
-function wet(S, C, k, u, t, lw) {
+// a wet sheet from the line, caught in two places: on the bend of the wing (A) and on a long feather (B). It hangs from those two points, pulled tight, its folds run
+// out of them; the rest whips behind; the snapped rope still goes through its hem
+function wet(S, tip, k, u, t, lw) {
   if (u < .03) return "";
-  const w = (i) => Math.sin(t * 7 - i * .9) * .035 * k, slap = (1 - u) * k, q = (a, b, i = 0) => { const p = S(a, lerp(.35, b, .35 + .65 * u)); return [p[0] + slap * .8 + (b > .8 ? w(i) : 0), p[1] - slap * .3 + (b > .8 ? w(i + 2) * .5 : 0)]; };
-  const cut = (p) => [...p, 1], O = [q(.12, -.07), q(.32, -.14), q(.56, -.15), q(.8, -.14), q(1.03, -.0), q(1.08, .3), cut(q(1.13, .66, 1)), q(1.0, .6, 2), q(.93, .78, 3), q(.86, .74, 3), cut(q(.8, 1.06, 4)), q(.72, .8, 5), q(.62, .84, 6), q(.55, .7, 6), q(.47, .9, 7), cut(q(.39, 1.3, 8)), q(.32, .86, 9), q(.25, .82, 10), q(.18, .56, 10), q(.1, .3, 11)];
-  // folds: from the arm down to each corner, dark on the side away from the moon
-  const f = (a, a2, b2, i, ww) => { const A = q(a, -.08), m = q((a + a2) / 2 + .03, b2 * .5, i), B = q(a2, b2 * .96, i); return fill(path([A, [m[0] + ww * k, m[1]], cut(B), [m[0] - ww * .5 * k, m[1] + .05 * k]]), M.sheetD, .92); };
-  const cord = [q(.12, -.02), q(.0, .2), [q(-.02, .5)[0] - .2 * k + w(3) * 3, q(0, .5)[1] + .3 * k]];
-  return `<g>` + stroke(path(O), lw * 2, E.ink, M.sheet) + fill(path([q(1.0, .0), q(1.08, .4), cut(q(1.11, .64, 1)), q(1.0, .57, 2), q(.92, .3)]), M.sheetD) + f(.2, .23, .8, 10, .06) + f(.3, .39, 1.28, 8, .11) + f(.46, .58, .76, 6, .07) + f(.62, .8, 1.04, 4, .13) + f(.82, .95, .72, 3, .07)
-    + fill(path([q(.34, -.1), q(.56, -.11), q(.78, -.1), q(.6, .02), q(.44, .0)]), M.sheetL, .9) + [[.26, .31, .8, 9], [.42, .48, .86, 7], [.55, .66, .8, 5], [.74, .9, .72, 3]].map(([a, b, v, i]) => taperLine([q(a, -.02), q((a + b) / 2 + .02, v * .5, i), q(b, v, i)], lw * .8)).join("")
-    + taperLine(cord, lw * 2.6, { a: .02 }) + taperLine(cord, lw * 1.3, { col: M.cord, a: .02 }) + `</g>`;
+  const A = S(.26, .0), r0 = S(.8, .1), B = [lerp(r0[0], tip[0], .3), lerp(r0[1], tip[1], .3)], up = [0, -.05 * k], fr = (p) => [A[0] + p[0] * (B[0] - A[0]) - p[1] * 0, lerp(A[1], B[1], clamp(p[0])) + p[1] * k * 1.2];
+  // points in the cloth's own frame: x 0 = A, 1 = B; y down in hh. Everything far from A and B comes later and flutters
+  const w = (i) => Math.sin(t * 8.5 - i * 1.1) * .03, Q = (px, py, i = 0) => { const far = clamp(py / 1.3), q = sm(far * .35, .55 + far * .45, u), z = fr([px + w(i) * far * 1.6, py + w(i + 2) * far]); return [z[0] + (1 - q) * (1.3 + far) * k, z[1] - (1 - q) * .5 * k]; }, c = (p) => [...p, 1];
+  const cloth = path([c(Q(0, -.09)), Q(.2, .03), Q(.5, .1), Q(.82, .02), c(Q(1.02, -.09)), Q(1.07, .16), Q(1.06, .5, 1), Q(1.17, .84, 2), c(Q(1.34, 1.16, 3)), Q(1.13, 1.02, 3), Q(1.0, 1.14, 4), Q(.86, 1.42, 5), Q(.72, 1.34, 5), Q(.6, 1.14, 6), Q(.44, 1.3, 7), c(Q(.26, 1.72, 8)), Q(.16, 1.42, 8), Q(.02, 1.3, 9), c(Q(-.16, 1.4, 10)), Q(-.06, .98, 10), Q(.02, .5, 11), Q(-.02, .16)]);
+  const wd = mix(M.sheetD, M.night, .34), md = M.sheetD, id = LZ.uid("w"), wedge = (o, a, b, col, op = 1) => fill(path([c(o), [lerp(o[0], a[0], .5) + (b[0] - a[0]) * .1, lerp(o[1], a[1], .5)], c(a), c(b), [lerp(o[0], b[0], .5) - (b[0] - a[0]) * .16, lerp(o[1], b[1], .5)]]), col, op), PA = Q(.0, -.05), PB = Q(1.02, -.05), ln = (L, m = 1) => taperLine(L, lw * m, { a: .03, b: .45 });
+  const ins = fill(cloth, M.sheet)
+    // the wing under the wet cloth: dark where it clings, its feathers print through
+    + fill(path([Q(.1, .0), Q(.45, .16), Q(.9, .06), Q(1.0, .3), Q(.78, .62), Q(.5, .5), Q(.3, .72), Q(.12, .42)]), mix(M.sheetD, M.feat, .38), .75) + [[.3, .16, .26, .66], [.44, .2, .46, .5], [.6, .18, .62, .52], [.76, .14, .78, .6]].map(([a, b, e, f]) => ln([Q(a, b), Q((a + e) / 2 + .03, (b + f) / 2), Q(e, f)], .7)).join("")
+    // folds out of A
+    + wedge(PA, Q(-.14, 1.36, 10), Q(-.02, 1.24, 9), md) + wedge(PA, Q(.1, 1.34, 9), Q(.24, 1.66, 8), wd) + wedge(PA, Q(.4, 1.3, 7), Q(.5, 1.18, 6), md) + wedge(PA, Q(.62, .4), Q(.7, .26), wd, .8) + wedge(PA, Q(.6, .13), Q(.56, .06), M.sheetL)
+    // folds out of B
+    + wedge(PB, Q(1.24, 1.08, 3), Q(1.12, .98, 3), wd) + wedge(PB, Q(1.0, 1.12, 4), Q(.88, 1.36, 5), md) + wedge(PB, Q(.76, 1.32, 5), Q(.68, 1.2, 6), wd) + wedge(PB, Q(.5, .84, 6), Q(.44, .62), md) + wedge(PB, Q(.44, .14), Q(.42, .22), wd, .8)
+    + wedge(PA, Q(.02, 1.26, 9), Q(.07, 1.28, 9), M.sheetL) + wedge(PB, Q(1.03, 1.08, 4), Q(1.08, 1.0, 4), M.sheetL)
+    // the turned-up wet hem
+    + fill(path([Q(.24, 1.72, 8), Q(.44, 1.27, 7), Q(.6, 1.1, 6), Q(.72, 1.3, 5), Q(.86, 1.39, 5), Q(1.0, 1.1, 4), Q(1.13, .98, 3), Q(1.36, 1.17, 3), Q(1.12, 1.08, 3), Q(.98, 1.24, 4), Q(.86, 1.5, 5), Q(.7, 1.42, 5), Q(.6, 1.2, 6), Q(.46, 1.38, 7)]), wd);
+  // pulled lines close to the two points
+  const pull = [[PA, .22, .4], [PA, .12, .72], [PA, .03, .7], [PB, .86, .34], [PB, .94, .66], [PB, 1.05, .6]].map(([o, a, b]) => ln([o, Q((o === PA ? 0 : 1) * .5 + a * .5 + .01, b * .52), Q(a, b)], .9)).join("");
+  // the rope: in through A, out at B, its torn end whips; four loose strands
+  const tw = (L) => stroke(path(L, false), lw * 3.6) + stroke(path(L, false), lw * 2.1, M.cord) + `<path d="${path(L, false)}" fill="none" stroke="${M.cordD}" stroke-width="${f1(lw * 2.1)}" stroke-dasharray="${f1(lw * .8)} ${f1(lw * 2.2)}"/>`, e = [B[0] + (.1 + w(5) * 4) * k * u, B[1] - (.62 + w(7) * 2) * k * u], e0 = [A[0] - (.3 + w(3) * 3) * k * u, A[1] - .52 * k * u];
+  const fray = (p, a0, s) => [-.7, -.25, .2, .65].map((a, i) => { const L = k * (.13 + .07 * hash(i + s)), a1 = a0 + a + w(i + s) * 5; return stroke(path([p, [p[0] + Math.cos(a1) * L * .5, p[1] + Math.sin(a1) * L * .5], [p[0] + Math.cos(a1 + a * .6) * L, p[1] + Math.sin(a1 + a * .6) * L]], false), lw * 1.9) + stroke(path([p, [p[0] + Math.cos(a1) * L * .5, p[1] + Math.sin(a1) * L * .5], [p[0] + Math.cos(a1 + a * .6) * L, p[1] + Math.sin(a1 + a * .6) * L]], false), lw * .9, M.cord); }).join("");
+  const ropes = fray(e, -1.3, 1) + tw([B, [B[0] + .16 * k, B[1] - .22 * k], [B[0] - .02 * k, B[1] - .42 * k], e]) + fray(e0, -2.1, 5) + tw([A, [A[0] - .2 * k, A[1] - .06 * k], [A[0] - .16 * k, A[1] - .3 * k], e0]);
+  // drops torn off the hem
+  let dr = ""; for (let i = 0; i < 6; i++) { const f = (t * 1.7 + hash(i, 3)) % 1, p = Q([.26, .86, 1.34, -.16, .5, 1.1][i], 1.4 + f * .5, i), h = k * .035 * (1 - f * .5); dr += stroke(path([[p[0], p[1] - h * 1.8, 1], [p[0] + h * .6, p[1] + h * .3], [p[0], p[1] + h], [p[0] - h * .6, p[1] + h * .3]]), lw * .6, E.ink, M.sheetL); }
+  return ropes + stroke(cloth, lw * 3) + `<clipPath id="${id}"><path d="${cloth}"/></clipPath><g clip-path="url(#${id})">${ins}</g>` + stroke(cloth, lw * 1.2) + pull + [PA, PB].map((p) => fill(path([[p[0] - .06 * k, p[1] - .02 * k], [p[0], p[1] - .07 * k], [p[0] + .07 * k, p[1] - .01 * k], [p[0] + .01 * k, p[1] + .06 * k]]), E.ink)).join("") + dr;
 }
 // feathers thrown off one point: s seconds after it
 function burst(br, [x, y], s, n, k, seed) {

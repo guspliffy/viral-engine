@@ -8,8 +8,8 @@
 //   the parts:
 //   coat({ x, y, k, t, bumpL, bumpR, openL, openR, wind .3 }) -> { back "", front, at }      11, 12a, 12c, 15c (FRONT)
 //     ORDER  owlBody("front", { wings: "none" }), neck, coat.front, owlHead (that is what owlCoat does). 90 .. 170 KB, whole creature + ~110
-//     bump = { size 0..1 (1), breath 0..1 (0; Nico: babyBreath(t), held breath: 0), stir 0..1 (a knee pushes from inside and wanders: ramp 0 -> 1 once over 0.6 .. 1 s) }. At rest both are the same drawing, mirrored
-//     openR 0..1   15c: the wing falls open (ramp 0 -> 1 in 6 .. 8 f, ease in): nothing inside but dark and her own foot, shut round nothing. The bump goes by itself
+//     bump = a crouched child under the wing, at LP FRONT bumpL / bumpR (hip height, 0.57 of the way out): { size 0..1 (1), breath 0..1 (0; Nico: babyBreath(t), held breath: 0), stir 0..1 (a small hand presses the feathers out from inside: ramp 0 -> 1 ONCE over 0.7 .. 1 s; 0 and 1 = nothing) }. Two of a kind, not mirror images; at rest only breath tells who is alive.  12c: LP.cam(1.3, ...) shows both + Luz's head
+//     openR 0..1   15c: the wing falls open (ramp 0 -> 1 in 6 .. 8 f, ease in): nothing inside but dark and her own foot, shut round nothing. The wing's edge passes over the bump, leave its size at 1
 //     openL 0..1   the wing parts, a torn hole where the bump was; give bumpL: { size: 0 } once he is out (cut or behind Luz)
 //     at = { bumpL, bumpR, jointL, jointR, edgeL [4 points down the front edge], edgeR, slitL, slitR (Luz's hands in the hole) }
 //   wrapped({ x, y, k, t, edgeY 1180, bumpL, bumpR }) -> { back (the feet on the edge), front, at }     8 (ROOF): back, front, then owlHead over it (cry). She sits, wings round herself, darker, joints over the head
@@ -22,10 +22,13 @@
 //   babyBreath(t) -> 0..1, one breath in 1.1 s
 //   For painters: brush(k, t, { barb, wind }) + surf(grid) + rowsOn(brush, surface, rows) = rows of A1's feathers on any bent surface; bent() one long bending feather; slit() a torn hole; shut any brush with brush.defs() once.
 import * as LZ from "../../legend-lz-look.mjs";
+import * as LP from "../../legend-lz-plan.mjs";
 import { path, sample, tubePts, taperLine, f1 } from "./kun-hands.mjs";
 import { kit } from "./owl2-feathers.mjs";
 import { owlHead, owlBody, neck } from "./owl2.mjs";
 const { M, E, lerp, clamp, hash, mix } = LZ;
+// file weight only: the round line ends stand once, on the group
+export const pack = (s) => s ? `<g stroke-linecap="round" stroke-linejoin="round">${s.replace(/ stroke-line(cap|join)="round"/g, "")}</g>` : s;
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 export const fill = (d, c, op = 1) => `<path d="${d}" fill="${c}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`;
 const j = (s, a = 1) => (hash(s) * 2 - 1) * a, D = Math.PI / 180;
@@ -34,13 +37,13 @@ const TONE = { lit: .45, mid: 0, dark: -.55, line: -1 };
 // ---------- the brush: A1's kit, a feather put from its root a to its tip b, w px wide. barb: fine barbs on top (the close views)
 export function brush(k, t = 0, o = {}) {
   const F = kit({ k, t, seed: o.seed ?? 1, rim: { side: -1, col: o.rimL ?? E.moonRim, a: 1 }, rim2: { side: 1, col: o.rimR ?? E.moonRim, a: 1 }, wind: o.wind ?? 1 }), bid = LZ.uid("b"), gid = LZ.uid("g"); let used = false, golds = 0;
-  const tat = () => [0, 1, 2].map((v) => `<g id="${gid}${v}"><path d="${["M-20 66L-9 60-12 70-3 73-9 80-17 78ZM8 50L19 45 19 58 12 60 3 57ZM3 84L12 79 9 88 4 92ZM-19 34L-12 31-8 40-19 44Z", "M-20 52L-6 49-9 57 2 60-7 68-19 66ZM7 70L18 64 15 77 5 80ZM-8 84L-2 80-3 89ZM6 34L19 30 19 40 10 43Z", "M-19 74L-10 69-4 77-12 86ZM4 58L10 52 19 54 18 66 9 68ZM-20 46L-10 42-12 50-3 53-12 57-20 55ZM9 82L14 78 10 88Z"][v]}" fill="${mix(M.feat, M.featD, .25)}"/><path d="M-3 4C-14 12-19 24-20 40L-11 33-7 44 1 36 7 45 12 35 20 40C19 24 13 12 3 4Z" fill="${mix(M.feat, M.featD, .4)}" opacity=".85"/></g>`).join("");
+  const tat = () => [0, 1, 2].map((v) => { const bar = (y, h, i) => `M-20 ${f1(y + j(v * 9 + i, 2))}L-7 ${f1(y - 2 + j(v * 9 + i + 40, 2.5))} 4 ${f1(y + 1)} 20 ${f1(y - 3 + j(v * 9 + i + 50, 2))} 20 ${f1(y + h - 2)} 6 ${f1(y + h + 1 + j(v * 9 + i + 60, 2))}-5 ${f1(y + h - 2)}-20 ${f1(y + h + 1)}Z`; return `<g id="${gid}${v}" fill="${mix(M.feat, M.featD, .15)}"><path d="${[36, 50, 64, 78].map((y, i) => bar(y + v * 2, 5.5 + 2 * hash(v + i), i)).join("")}"/><path d="M-3 4C-14 12-19 24-20 34L-11 28-7 38 1 31 7 40 12 30 20 35C19 24 13 12 3 4Z"/></g>`; }).join("");
   const barb = () => `<g id="${bid}" fill="none" stroke-linecap="round"><path d="${Array.from({ length: 13 }, (_, i) => { const y = 14 + i * 4.9 + j(i, 1.6), a = 9 + 9 * hash(i + 3), b = 9 + 9 * hash(i + 7), h = 6 + 5 * hash(i + 11); return `M${f1(2 + 6 * hash(i + 5))} ${f1(y)}Q${f1(a * .8)} ${f1(y + h * .5)} ${f1(a)} ${f1(y + h + 5)}M${f1(-2 - 6 * hash(i + 8))} ${f1(y + 2)}Q${f1(-b * .8)} ${f1(y + 2 + h * .5)} ${f1(-b)} ${f1(y + h + 7)}`; }).join("")}" stroke="${E.ink}" stroke-width=".6" opacity=".26"/><path d="${Array.from({ length: 5 }, (_, i) => { const y = 26 + i * 10 + j(i + 20, 3), a = 11 + 6 * hash(i + 33); return `M${f1(-a * .4)} ${f1(y)}Q${f1(-a * .85)} ${f1(y + 5)} ${f1(-a)} ${f1(y + 13)}`; }).join("")}" stroke="${M.featL}" stroke-width=".9" opacity=".45"/></g>`;
   return { F, put(kind, seed, tone, a, b, w, rim = 0) {
     const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) / D, gold = tone === "gold", tn = gold ? .2 : typeof tone === "string" ? TONE[tone] : tone;
     const kd = kind === "covert" && tn <= -.8 ? "plain" : kind; let s = F.feather(kd, { x: a[0], y: a[1], ang, len, w: Math.min(len * .42, w / 2), seed, tone: tn, rim });
     // seen from below, against the light: the long feathers are gold with dark tatters
-    if (gold) { golds = 1; const h = hash(seed, 5); s = s.replace(/color="[^"]*"/, `color="${mix(M.gold, h < .3 ? M.goldD : M.feat, .12 + .3 * h)}"`) + `<use href="#${gid}${Math.floor(h * 2.99)}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(Math.min(len * .42, w / 2) / 21 * 100) / 100 * (hash(seed, 8) < .5 ? -1 : 1)} ${Math.round(len) / 100})"/>`; }
+    if (gold) { golds = 1; const h = hash(seed, 5); s = s.replace(/color="[^"]*"/, `color="${mix(mix(M.gold, h < .3 ? M.goldD : M.feat, .1 + .25 * h), M.down, .24)}"`) + `<use href="#${gid}${Math.floor(h * 2.99)}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(Math.min(len * .42, w / 2) / 21 * 100) / 100 * (hash(seed, 8) < .5 ? -1 : 1)} ${Math.round(len) / 100})"/>`; }
     if (!o.barb || kind === "tuft" || kind === "broken") return s; used = true;
     return s + `<use href="#${bid}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(Math.min(len * .84, w) / (kind === "primary" || kind === "broken" ? 48 : 43) * 100) / 100} ${Math.round(len) / 100})"/>`;
   }, defs: () => F.defs() + (golds ? `<defs>${tat()}</defs>` : "") + (used ? `<defs>${barb()}</defs>` : "") };
@@ -56,8 +59,9 @@ export const blendG = (A, B, u) => A.map((r, a) => { const w = typeof u === "fun
 export const placeG = (G, x, y, k, sx = 1) => G.map((r) => r.map((p) => [x + p[0] * k * sx, y + p[1] * k]));
 // rows of feathers on a surface, the tip row first. rows: [{ v, len (share of v), n, kind: name | (hash) => name, tone: name | number | (u, v, hash, [x, y]) => , wide 1.5, jit, u0, u1, skip, rim0, rim1 (the first / last feather carries this rim) }]
 export function rowsOn(br, S, rows, o = {}) {
-  const { seed = 1, t = 0, wind = 0.3, k = 300 } = o; let s = "";
+  const { seed = 1, t = 0, wind = 0.3, k = 300 } = o; let s = "", mid = o.mid;   // mid: { u, y, svg } = drawn before the first row whose tips (at u) end above y: the upper rows run over it
   rows.map((r, ri) => [r, ri]).reverse().forEach(([r, ri]) => {
+    if (mid && S(mid.u, r.v + r.len)[1] < mid.y) { s += mid.svg; mid = null; }
     const n = r.n, u0 = r.u0 ?? 0, u1 = r.u1 ?? 1, sd = seed * 97 + ri * 13.7;
     for (let q = 0; q < n; q++) {
       const i = (o.dir ?? 1) > 0 ? n - 1 - q : q, hs = sd + i * 3.1, u = lerp(u0, u1, clamp((i + (ri % 2 ? .62 : .38) + j(hs, .13)) / n));
@@ -69,7 +73,7 @@ export function rowsOn(br, S, rows, o = {}) {
       s += br.put(kind, hs, typeof r.tone === "function" ? r.tone(u, v + L * .6, hash(hs + 3), b) : r.tone ?? "mid", a, b, w * (typeof r.wide === "function" ? r.wide(u) : r.wide ?? 1.5), i === 0 ? r.rim0 ?? 0 : i === n - 1 ? r.rim1 ?? 0 : 0);
     }
   });
-  return s;
+  return s + (mid ? mid.svg : "");
 }
 export const edgePts = (S, u, a = 0, b = 1, n = 12) => Array.from({ length: n + 1 }, (_, i) => S(u, lerp(a, b, i / n)));
 export const outline = (S, v0 = 0, v1 = 1) => [...edgePts(S, 0, v0, v1), ...Array.from({ length: 9 }, (_, i) => S((i + 1) / 10, v1)), ...edgePts(S, 1, v0, v1).reverse(), ...Array.from({ length: 9 }, (_, i) => S(1 - (i + 1) / 10, v0))];
@@ -108,57 +112,73 @@ export function slit(br, [cx, cy], rx, ry, ang, u, o = {}) {
   return { back, front };
 }
 
-// ---------- the hump of a curled baby: feathers run over it like meridians from its top, round the sides, tips under it
-// two forms: the round back, and the small head resting on it, to the outside
-const BACK = [[[-.2, -.2], [-.03, -.3], [.12, -.3], [.24, -.2]], [[-.35, -.04], [-.1, -.1], [.16, -.1], [.37, -.04]], [[-.39, .15], [-.13, .17], [.14, .16], [.39, .13]], [[-.26, .35], [-.09, .44], [.12, .43], [.28, .32]]];
-const HEAD = [[[-.24, -.43], [-.2, -.46], [-.14, -.46], [-.1, -.43]], [[-.36, -.31], [-.25, -.33], [-.1, -.33], [.01, -.31]], [[-.37, -.15], [-.25, -.13], [-.1, -.13], [.02, -.17]], [[-.29, -.05], [-.22, -.01], [-.12, -.01], [-.05, -.06]]];
+// ---------- a crouched child held under the wing: head on top, leaning inward, then back and seat as one longer lump. No drawing of its own on top:
+// the coat's long feathers run over it from above and are only pushed out. Columns: outer .. inner side; rows: the flat wing above, crown, head, nape, back, seat, under it
+const CHILD = [[[-.2, -.8], [-.07, -.82], [.07, -.82], [.2, -.8]], [[-.13, -.36], [-.045, -.395], [.045, -.395], [.13, -.36]], [[-.21, -.2], [-.07, -.2], [.07, -.2], [.21, -.2]], [[-.185, -.03], [-.07, -.03], [.06, -.03], [.15, -.03]], [[-.3, .13], [-.1, .13], [.09, .13], [.255, .12]], [[-.285, .27], [-.1, .28], [.1, .28], [.27, .26]], [[-.15, .37], [-.05, .4], [.06, .4], [.17, .365]]];
+const MITT = [[-.075, .07], [-.09, 0], [-.08, -.075], [-.045, -.1], [-.026, -.05], [-.008, -.112], [.026, -.112], [.036, -.048], [.062, -.085], [.09, -.05], [.082, .012], [.125, -.012], [.135, .03], [.085, .07], [0, .092]];
+// { under: the shadow it throws, svg: the lump, crown: [x, y] }   o = { tilt deg (the head leans inward), night, seed }
 export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
-  const s = b.size ?? 1, d0 = o.night ? .5 : 0, lw = br.F.LW; if (s < .04) return "";
-  // breath: the back lifts toward us and up, the head rides on it; stir 0..1: a knee pushes against the feathers from inside and wanders
-  const q = b.breath ?? 0, st = b.stir ?? 0, kx = .3 - .16 * st, ky = .26 - .2 * st, W = (hd) => (p) => { let X = p[0] * (1 + (hd ? .02 : .11) * q), Y = p[1] * (1 + (hd ? 0 : .07) * q) - (hd ? .072 : .058) * q; if (!hd && st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .022) * Math.sin(Math.PI * st); X += g * .085; Y += g * .03; } return [X * s, Y * s]; };
-  const G = (H, hd) => surf(placeG(H.map((r) => r.map(W(hd))), bx, by, k, sx)), S = G(BACK, false), H = G(HEAD, true), P = (x, y) => { const p = W(true)([x, y]); return [bx + p[0] * k * sx, by + p[1] * k]; };
-  const under = [...outline(S, 0, 1)].map((p) => [bx + (p[0] - bx) * 1.13, by + (p[1] - by) * 1.05 + k * .06]), row = (F, R, seed) => rowsOn(br, F, R.map((r) => ({ wide: 1.45, jit: .06, ...r })), { seed, t, wind: 0, k });
-  return fill(path(under), mix(M.featD, E.ink, .6), .8) + fill(path(outline(H, 0, 1).map((p) => [p[0] - sx * k * .03, p[1] + k * .02])), mix(M.featD, E.ink, .6), .8)
-    + stroke(path(outline(S, 0, .9)), lw * 1.6, E.ink, mix(M.feat, M.featD, .6)) + row(S, [{ v: -.03, len: .72, n: 5, tone: (u) => (u > .8 ? .1 : .85) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .3, len: .66, n: 7, tone: (u) => (u > .8 ? -.3 : .2) - d0 }], 7)
-    + fill(path([P(-.4, -.16), P(-.2, -.0), P(-.02, -.06), P(.05, -.22), P(.1, -.12), P(.0, .05), P(-.2, .1), P(-.39, .0)]), mix(M.featD, E.ink, .5), .6)   // the shadow the head throws on the back
-    + stroke(path(outline(H, 0, .92)), lw * 1.5, E.ink, mix(M.feat, M.featD, .5)) + row(H, [{ v: -.05, len: .74, n: 4, tone: (u) => (u > .75 ? .3 : 1) - d0, kind: "plain", wide: 1.5 }, { v: .3, len: .68, n: 5, tone: (u) => (u > .75 ? -.1 : .5) - d0 }], 9);
+  const sz = b.size ?? 1, d0 = o.night ? .45 : 0, lw = br.F.LW, tl = (o.tilt ?? 17) * D, ct = Math.cos(tl), sn = Math.sin(tl); if (sz < .04) return "";
+  // breath: the back swells to the outside and up, the head rides on it
+  const q = b.breath ?? 0, W = (p) => { const bk = sm(-.1, .15, p[1]), X = p[0] * (1 + .15 * q * bk), Y = p[1] * (1 + .06 * q * bk) - .055 * q * sm(-.8, -.36, p[1]); return [(X * ct - Y * sn) * sz, (X * sn + Y * ct) * sz]; };
+  const P = (x, y) => { const p = W([x, y]); return [bx + p[0] * k * sx, by + p[1] * k]; }, S = surf(CHILD.map((r) => r.map((p) => P(...p)))), O = outline(S, .15, 1), id = LZ.uid("c"), dk = mix(M.featD, E.ink, .55), cut = (L) => path(L.map((p) => P(...p)));
+  const under = [[-.31, .0], [-.36, .2], [-.27, .4], [-.06, .5], [.16, .48], [.31, .34], [.32, .14], [.2, .1], [-.1, .2]], c0 = [bx, by];
+  const lit = (u, hi, lo) => lerp(lo, hi, 1 - Math.abs(u - .42) * 1.3) - d0;
+  let s = fill(cut(under), dk, .85) + fill(path(O), mix(M.feat, M.featD, .55))
+    + rowsOn(br, S, [{ v: .0, len: .76, n: 4, tone: (u) => lit(u, .85, .3), kind: (h) => h < .5 ? "plain" : "covert" }, { v: .4, len: .6, n: 5, tone: (u) => lit(u, .5, -.1), kind: (h) => h < .25 ? "plain" : "covert" }].map((r) => ({ wide: 1.4, jit: .05, ...r })), { seed: o.seed ?? 7, t, wind: 0, k });
+  // what makes it a child: light on the head and on the back, the shadow in the neck and under the seat
+  s += `<clipPath id="${id}"><path d="${path(O)}"/></clipPath><g clip-path="url(#${id})">` + fill(cut([[-.18, -.23], [-.13, -.34], [.02, -.39], [.14, -.33], [.17, -.24], [.06, -.28], [-.06, -.25], [-.13, -.14]]), M.featL, .6) + fill(cut([[-.24, .1], [-.12, .04], [.06, .06], [.1, .15], [-.04, .2], [-.2, .2]]), M.featL, .42)
+    + fill(cut([[-.32, -.12], [-.2, -.08], [-.08, -.025], [.06, -.02], [.16, -.08], [.3, -.14], [.3, .02], [.14, .03], [.02, .055], [-.1, .045], [-.2, -.005], [-.32, .0]]), dk, .72) + fill(cut([[-.4, .16], [-.27, .27], [-.1, .33], [.08, .325], [.22, .25], [.34, .1], [.4, .5], [-.4, .5]]), dk, .42) + `</g>`
+    + taperLine([[-.05, -.405], [-.15, -.34], [-.215, -.2], [-.183, -.03], [-.3, .13], [-.285, .27], [-.15, .38], [0, .41]].map((p) => P(...p)), lw * 2, { a: .3, b: .3 }) + taperLine([[.04, -.405], [.15, -.34], [.215, -.2], [.15, -.03], [.257, .12], [.27, .26], [.17, .37], [.03, .41]].map((p) => P(...p)), lw * 1.7, { a: .3, b: .3 });
+  // stir: a small hand presses the feathers out from inside
+  const st = b.stir ?? 0, g = sm(0, .28, st) * (1 - sm(.72, 1, st)); if (g > .06) { const m = (dx, dy) => MITT.map((p) => [.07 + p[0] * g * 1.15 + dx, .08 + p[1] * g * 1.15 - .02 * st + dy]), ln = (x, y0, y1) => taperLine([P(.07 + x * g, .08 + y0 * g), P(.07 + x * g * 1.05, .08 + y1 * g)], lw * .7, { op: .75 });
+    s += fill(cut(m(-.012, .045)), dk, .85) + stroke(cut(m(0, 0)), lw * 1.1, E.ink, mix(M.feat, M.featL, .75 - d0)) + fill(cut(m(0, 0).map((p, i) => i > 2 && i < 11 ? p : [lerp(p[0], .07, .55), lerp(p[1], .05, .6)])), mix(M.featL, M.down, .22), o.night ? .35 : .6) + ln(-.045, -.07, .05) + ln(.01, -.08, .06) + ln(.058, -.05, .05); }
+  return s;
 }
+const crownOf = (c, k) => c[1] - k * .36;
 
 // ---------- 1. the coat. One shut wing (screen left; the right one is its mirror), hh from the head centre. Columns: outer edge .. front edge. Rows: joint .. tips
 const WING = [[[-.86, -.8], [-.74, -.98], [-.56, -1.03], [-.4, -.86]], [[-1.13, -.2], [-.86, -.25], [-.55, -.3], [-.24, -.2]], [[-1.29, .6], [-.9, .62], [-.45, .68], [-.09, .74]], [[-1.27, 1.42], [-.86, 1.5], [-.4, 1.52], [.1, 1.48]], [[-1.02, 2.12], [-.74, 2.32], [-.34, 2.36], [.08, 2.2]]];
-const OPEN = [[[-.88, -.8], [-.78, -.98], [-.6, -1.03], [-.42, -.86]], [[-1.22, -.2], [-1.04, -.25], [-.82, -.3], [-.46, -.2]], [[-1.46, .6], [-1.26, .62], [-1.02, .68], [-.72, .74]], [[-1.5, 1.42], [-1.28, 1.5], [-1.02, 1.52], [-.78, 1.48]], [[-1.36, 2.12], [-1.16, 2.32], [-.93, 2.36], [-.72, 2.2]]];
+// open: it hangs aside, turned on its edge; the front edge has passed over the place where the bump was
+const OPEN = [[[-.88, -.8], [-.78, -.98], [-.6, -1.03], [-.42, -.86]], [[-1.22, -.2], [-1.08, -.25], [-.9, -.3], [-.62, -.2]], [[-1.46, .6], [-1.32, .62], [-1.16, .68], [-.94, .74]], [[-1.54, 1.42], [-1.4, 1.5], [-1.26, 1.52], [-1.1, 1.48]], [[-1.42, 2.12], [-1.28, 2.32], [-1.14, 2.36], [-1.02, 2.2]]];
 // falling: the hem flies up and out behind her
-const FALL = [[[-.8, -.86], [-.7, -1.02], [-.54, -1.06], [-.38, -.9]], [[-1.0, -.3], [-.78, -.32], [-.52, -.34], [-.24, -.24]], [[-1.12, .34], [-.82, .4], [-.42, .46], [-.06, .5]], [[-1.36, .82], [-1.0, 1.0], [-.5, 1.1], [.06, 1.06]], [[-1.78, .98], [-1.34, 1.34], [-.72, 1.6], [.02, 1.56]]];
+const FALL = [[[-.8, -.86], [-.7, -1.02], [-.54, -1.06], [-.38, -.9]], [[-1.0, -.3], [-.78, -.32], [-.52, -.34], [-.24, -.24]], [[-1.12, .34], [-.82, .4], [-.42, .46], [-.06, .5]], [[-1.38, .94], [-1.02, 1.14], [-.5, 1.22], [.06, 1.14]], [[-1.8, 1.24], [-1.36, 1.62], [-.72, 1.84], [.02, 1.74]]];
 const WRAP = [[[-.74, -.55], [-.64, -.72], [-.48, -.76], [-.36, -.6]], [[-1.0, -.02], [-.8, -.05], [-.58, -.08], [-.36, -.1]], [[-1.1, .62], [-.8, .68], [-.42, .72], [-.02, .56]], [[-1.0, 1.24], [-.66, 1.36], [-.2, 1.38], [.3, 1.18]], [[-.72, 1.72], [-.42, 1.84], [-.04, 1.86], [.36, 1.7]]];
 const ROWS = [{ v: .05, len: .17, n: 6, kind: "scale", wide: 1.55 }, { v: .1, len: .24, n: 7, kind: (h) => h < .5 ? "plain" : "covert" }, { v: .19, len: .3, n: 8 }, { v: .31, len: .32, n: 9 }, { v: .43, len: .33, n: 9, kind: (h) => h < .08 ? "broken" : "covert" }, { v: .48, len: .42, n: 7, kind: (h) => h < .1 ? "broken" : "primary", wide: 1.4, jit: .08 }, { v: .52, len: .48, n: 8, kind: (h) => h < .1 ? "broken" : "primary", wide: 1.35, jit: .07 }];
 function shutWings(st, o) {
   const { x, y, k, t = 0, openL = 0, openR = 0, wind = .3 } = st, br = brush(k, t, { rimL: st.rim === null ? "none" : undefined }), F = br.F, P = (p) => [x + p[0] * k, y + p[1] * k], dn = o.night ? .4 : 0;
   let front = ""; const at = {};
   for (const side of [1, -1]) {   // the screen-right wing lies under the left one
-    const nm = side < 0 ? "L" : "R", e = side < 0 ? sm(0, 1, openL) * .5 : sm(0, 1, openR), S = surf(placeG(blendG(o.A, o.B, e), x, y, k, -side)), S0 = surf(placeG(o.A, x, y, k, -side)), bc = S(...o.hump), b0 = P([side * o.at[0], o.at[1]]), h0 = surf(placeG(o.rest ?? o.A, x, y, k, -side))(...o.hump), hc = [bc[0] + b0[0] - h0[0], bc[1] + b0[1] - h0[1]], rim = side < 0 ? 1 : 2;
+    const nm = side < 0 ? "L" : "R", e = side < 0 ? sm(0, 1, openL) * .4 : sm(0, 1, openR), S = surf(placeG(blendG(o.A, o.B, e), x, y, k, -side)), S0 = surf(placeG(o.A, x, y, k, -side)), rest = surf(placeG(o.rest ?? o.A, x, y, k, -side)), uv = o.hump, b0 = P(o.at[nm]), m0 = S0(...uv), h0 = rest(...uv), hc = [b0[0] + m0[0] - h0[0], b0[1] + m0[1] - h0[1]], rim = side < 0 ? 1 : 2, kb = k * o.hs * (side < 0 ? 1 : .96);
     if (e > .01) {   // behind the open wing: her inside, only dark
       front += fill(path(outline(S0, .3, .88)), mix(M.featD, E.ink, .5)) + rowsOn(br, S0, [{ v: .26, len: .5, n: 5, tone: -1.1 }, { v: .5, len: .5, n: 6, tone: -1.3, wide: 1.4 }].map((r) => ({ kind: "plain", ...r })), { seed: 21, t, wind, k });
-      if (side > 0) { const c = sm(.15, .85, openR), hole = [[.1, .42], [.42, .3], [.76, .56], [.88, 1.1], [.76, 1.62], [.42, 1.84], [.12, 1.6], [.02, 1.0]].map((p) => P([p[0] + (o.at[0] - .473), p[1]]));
+      if (side > 0) { const c = sm(.15, .85, openR), hole = [[.08, .5], [.34, .3], [.8, .5], [1.0, 1.05], [.96, 1.62], [.56, 1.9], [.16, 1.66], [.03, 1.05]].map(P);
         front += fill(path(hole), mix(M.featD, E.ink, .72));
         // what was the second bump: her own foot, shut round nothing
-        const f = [b0[0] - k * .03, b0[1] - k * (.16 + .1 * (1 - c))]; front += F.leg({ hip: [f[0] + k * .16, f[1] - k * .95], foot: f, joint: [f[0] + k * .2, f[1] - k * .42], w: 1.15, far: true, owner: "owl.R" }).svg + F.claw({ x: f[0], y: f[1] + k * .06, k: k * 1.25, side: -1, grip: 1, spread: .8, far: true, lr: 0 }).svg; }
+        const f = P([.52, 1.2 - .1 * (1 - c)]); front += F.leg({ hip: [f[0] + k * .16, f[1] - k * .95], foot: f, joint: [f[0] + k * .2, f[1] - k * .42], w: 1.15, far: true, owner: "owl.R" }).svg + F.claw({ x: f[0], y: f[1] + k * .06, k: k * 1.3, side: -1, grip: 1, spread: .8, far: true, lr: 0 }).svg;
+        for (let i = 0; i < 7; i++) { const a = P([.52 + i * .06, -.02 - .03 * (i % 3)]); front += br.put("plain", 150 + i, -1.15, a, [a[0] + (i - 3) * .02 * k, a[1] + k * (.5 + .16 * hash(i + 2))], k * .15); } }
     }
+    // the child lies under the upper rows. When the wing falls open it stays where it is and the wing's edge passes over it
+    let lump = bump(br, hc, kb, -side, { size: 1, ...(side < 0 ? st.bumpL : st.bumpR) }, t, { night: o.night, tilt: side < 0 ? 21 : 14, seed: side < 0 ? 7 : 12 });
+    if (lump && e > 0) { const id = LZ.uid("w"); lump = e > .985 ? "" : `<clipPath id="${id}"><path d="${path(outline(S, 0, 1))}"/></clipPath><g clip-path="url(#${id})">${lump}</g>`; }
     front += stroke(path(outline(S, 0, .9)), F.LW * 1.7, E.ink, mix(M.feat, M.featD, .35 + dn)) + taperLine(edgePts(S, .035, .0, .16, 6), F.LW * 1.1, { col: E.moonRim })
-      + rowsOn(br, S, ROWS.map((r) => ({ ...r, wide: r.wide ?? 1.42, jit: r.jit ?? .16, tone: (u, v, h) => (u > .86 || (v < .34 && u > .62) ? -1 : u > .66 ? -.6 : u < .45 && h < .45 ? .4 : 0) - dn })), { seed: 3, t, wind, k })
-      + [[.3, .3, .3, .042], [.6, .72, .24, .034]].map(([u, v, l, w], i) => { const a = S(u, v), b = S(u, v + .1); return o.night ? "" : F.bald(a[0], a[1], k * l * 1.15, k * w * 2, Math.atan2(b[1] - a[1], b[0] - a[0]) / D, 2 + i * 5); }).join("")
+      + rowsOn(br, S, ROWS.map((r) => ({ ...r, wide: r.wide ?? 1.42, jit: r.jit ?? .16, tone: (u, v, h) => (u > .84 || (v < .34 && u > .62) ? -1 : u > .7 ? -.75 : u < .45 && h < .45 ? .4 : 0) - dn })), { seed: 3, t, wind, k, mid: { u: uv[0], y: crownOf(hc, kb) + .07 * kb, svg: lump } })
+      + (o.night ? "" : (() => { const a = S(.3, .3), b = S(.3, .4); return F.bald(a[0], a[1], k * .345, k * .084, Math.atan2(b[1] - a[1], b[0] - a[0]) / D, 2); })())
       + shag(br, S, .05, .86, 20, k, 5, -dn, rim) + shag(br, S, .82, .97, 3, k * 1.2, 45, -dn, rim);
-    const b = { size: 1, ...(side < 0 ? st.bumpL : st.bumpR) }, gone = side < 0 ? 0 : sm(.06, .34, openR), hp = gone < 1 ? bump(br, hc, k * o.hs, -side, { ...b, size: b.size * (1 - .12 * gone) }, t, { night: o.night }) : "";
-    front += gone > 0 && hp ? `<g opacity="${f1(1 - gone)}">${hp}</g>` : hp;
-    if (side < 0 && openL > 0) { const q = slit(br, hc, k * .21, k * .34, 8, openL, { len: k * .44, n: 13, seed: 31, tone: () => -dn }); front += q.back + q.front; }
+    // the front edge of an opening wing: long dark feathers over the cut
+    if (e > 0) for (let i = 8; i >= 0; i--) { const v = .3 + i * .062; front += br.put("plain", 130 + i, -.8 - .2 * hash(i), S(.9, v), S(1.0 + .03 * hash(i), v + .17), k * .13); }
+    if (side < 0 && openL > 0) { const q = slit(br, hc, k * .21, k * .34, 14, openL, { len: k * .44, n: 13, seed: 31, tone: () => -dn }); front += q.back + q.front; }
     at["bump" + nm] = hc; at["joint" + nm] = S(.5, 0); at["edge" + nm] = [.3, .5, .7, .9].map((v) => S(1, v));
   }
   at.slitL = [at.bumpL[0] - k * .06, at.bumpL[1] - k * .02]; at.slitR = [at.bumpL[0] + k * .08, at.bumpL[1] + k * .1];
   return { back: "", front: br.defs() + front, at };
 }
-const COAT = { A: WING, B: OPEN, hump: [.6, .66], at: [.473, 1.216], hs: 1.14 };
+// the bumps sit where LP says, in hh from her head
+const FV = LP.VIEWS.FRONT, hhOf = (b) => [(b.x - FV.heads.owl.x) / FV.heads.owl.k, (b.y - FV.heads.owl.y) / FV.heads.owl.k];
+const COAT = { A: WING, B: OPEN, hump: [.42, .74], at: { L: hhOf(FV.bumpL), R: hhOf(FV.bumpR) }, hs: 1.2 };
 export const coat = (st = {}) => shutWings({ x: 570, y: 560, k: 370, ...st }, COAT);
 export function wrapped(st = {}) {
-  const s = { x: 590, y: 560, k: 330, edgeY: 1180, ...st }, W = shutWings(s, { A: WRAP, B: WRAP, hump: [.5, .62], at: [.42, 1.02], hs: .84, night: 1 }), F = kit({ k: s.k, t: s.t ?? 0, rim: { side: -1, col: E.moonRim, a: 1 } });
+  const s = { x: 590, y: 560, k: 330, edgeY: 1180, ...st }, W = shutWings(s, { A: WRAP, B: WRAP, hump: [.38, .7], at: { L: [-.64, 1.16], R: [.62, 1.08] }, hs: .96, night: 1 }), F = kit({ k: s.k, t: s.t ?? 0, rim: { side: -1, col: E.moonRim, a: 1 } });
   // the feet that hold the edge
   const c = [-1, 1].map((d) => F.claw({ x: s.x + d * .36 * s.k, y: s.edgeY - .06 * s.k, side: -d, grip: 1, spread: .95, rim: d < 0 ? 1 : 0 })); return { back: c.map((q) => q.svg).join("") + F.defs(), front: W.front, at: { ...W.at, tips: c.flatMap((q) => q.at.tips) } };
 }
@@ -173,7 +193,7 @@ export function owlCoat(st = {}, head = {}) {
   const roof = st.pose === "roof", v = roof ? { x: 590, y: 560, k: 330, yaw: -10 } : { x: 570, y: 560, k: 370, yaw: 0 }, s = { ...v, ...st }, W = roof ? wrapped(s) : s.fall !== undefined ? land(s.fall, s) : coat(s), dy = W.dy ?? 0, H = owlHead({ rim: { side: -1, col: E.moonRim, a: 1 }, x: s.x, y: s.y + dy, k: s.k, t: s.t ?? 0, yaw: s.yaw, ...head });
   let back = W.back, at = { ...W.at, head: H.at, dy };
   if (!roof) { const B = owlBody("front", { x: s.x, y: s.y + dy, k: s.k, t: s.t ?? 0, wings: "none", chest: 0, socks: s.socks, wind: s.wind }), nf = B.neckFrom; back = B.back + neck({ from: nf.from, dirFrom: nf.dirFrom, w0: nf.w0, w1: .205, to: H.at.neckTop, dirTo: H.at.neckDir - 180, k: s.k, wring: nf.wring, rim: { side: -1, col: E.moonRim, a: 1 } }) + B.front + (B.defs ?? ""); at = { ...B.at, ...at }; }
-  const front = W.front + (H.back ?? "") + H.front; return { svg: back + front, back, front, at };
+  const front = pack(W.front + (H.back ?? "") + H.front); back = pack(back); return { svg: back + front, back, front, at };
 }
 
 // ---------- 2. the gate: two wings very close, primaries crossing like fingers. u 0..1 shut, up 0..1 torn upward out of the frame
@@ -197,9 +217,9 @@ const TIPS = [[[-190, 720], [20, 800], [170, 900], [262, 1020]], [[-190, 900], [
 export function featherWall(view, st = {}) {
   const { t = 0 } = st;
   if (view === "FEATH") return feath(st);
-  const L = view === "LEFTW", k = st.k ?? (L ? 430 : 470), br = brush(k, t), S = surf(L ? LW : RW), B = L ? [760, 1240] : [330, 1150], hs = L ? 1.16 : 1.05, b = { size: 1, breath: 0, stir: 0, ...st.bump }, sx = L ? 1 : -1;
-  let back = stroke(path(outline(S)), br.F.LW * 1.8, E.ink, mix(M.feat, M.featD, .5)) + rowsOn(br, S, WR.map((r) => ({ wide: 1.5, jit: .12, ...r, tone: (u, v, h, p) => { const q = Math.hypot((p[0] - B[0]) / 260, (p[1] - B[1] - 200) / 170); return (u > .82 ? -.6 : u < .4 && h < .5 ? .35 : -.08) - (q < 1 ? .5 * (1 - q) + .2 : 0) - (L ? .75 * (1 - sm(170, 380, Math.hypot(p[0] - 700, (p[1] - 500) * .9))) : 0); } })), { seed: L ? 12 : 14, t, wind: st.wind ?? .25, k })
-    + shag(br, S, .04, .97, 22, k * 1.1, 50, 0, L ? 1 : 2) + [[.66, .3, 170, 24], [.42, .72, 130, 20]].map(([u, v, l, w], i) => { const a = S(u, v), c = S(u, v + .05); return br.F.bald(a[0], a[1], l, w * 1.6, Math.atan2(c[1] - a[1], c[0] - a[0]) / D, i * 4 + 3); }).join("") + bump(br, B, k * hs, sx, b, t), front = "";
+  const L = view === "LEFTW", k = st.k ?? (L ? 430 : 470), br = brush(k, t), S = surf(L ? LW : RW), B = L ? [760, 1240] : [330, 1150], hs = L ? 1.3 : 1.2, b = { size: 1, breath: 0, stir: 0, ...st.bump }, sx = L ? 1 : -1;
+  let back = stroke(path(outline(S)), br.F.LW * 1.8, E.ink, mix(M.feat, M.featD, .5)) + rowsOn(br, S, WR.map((r) => ({ wide: 1.5, jit: .12, ...r, tone: (u, v, h, p) => { const q = Math.hypot((p[0] - B[0]) / 260, (p[1] - B[1] - 200) / 170); return (u > .82 ? -.6 : u < .4 && h < .5 ? .35 : -.08) - (q < 1 ? .5 * (1 - q) + .2 : 0) - (L ? .75 * (1 - sm(170, 380, Math.hypot(p[0] - 700, (p[1] - 500) * .9))) : 0); } })), { seed: L ? 12 : 14, t, wind: st.wind ?? .25, k, mid: { u: .3, y: crownOf(B, k * hs) + .1 * k, svg: bump(br, B, k * hs, sx, b, t, { tilt: L ? 14 : 21, seed: L ? 12 : 7 }) } })
+    + shag(br, S, .04, .97, 22, k * 1.1, 50, 0, L ? 1 : 2) + [[.66, .3, 170, 24], [.42, .72, 130, 20]].map(([u, v, l, w], i) => { const a = S(u, v), c = S(u, v + .05); return br.F.bald(a[0], a[1], l, w * 1.6, Math.atan2(c[1] - a[1], c[0] - a[0]) / D, i * 4 + 3); }).join(""), front = "";
   const at = { bump: B, slitL: [402, 1190], slitR: [438, 1300], edge: [.3, .45, .6, .75, .9].map((v) => S(0, v)) };
   if (!L && st.arms > 0) { const q = slit(br, [392, 1240], 128, 190, 14, st.arms, { len: 270, n: 13, seed: 33, over: 4 }); back += q.back; front += q.front; }
   if (L && st.tips > 0) TIPS.forEach((C, i) => {
