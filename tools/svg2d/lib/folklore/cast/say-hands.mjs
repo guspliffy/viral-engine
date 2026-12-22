@@ -15,6 +15,8 @@
 //         size (default by sleeve), len: scale | [upper, fore] hh, w: width scale, far, owner, skin, elbow: [x, y], weave: "url(#id)" (a cloth pattern over the sleeve) })
 //     -> { svg, wrist (softly clamped to the reach: put the hand HERE), elbow, dir (deg), stub, cuff }     draw arm, then hand. The shoulder end is round and open: the body's armhole covers it.
 //   attach(pose, armOpts, handOpts) -> { svg, arm, hand } = both at once, the hand on the clamped wrist; handOpts.bent = deg off the forearm's own direction, when no aim is given.
+//   limb({ from, to (the GRIP point of the hand: rim, ring, mirror edge, child's back), pose, poseTo, u, aim | bent, side, bend, k, sleeve, size, owner, far, ring, skin, holds, touch, len, slack (0.12; .03 = a nearly straight arm that hangs), min (shortest drawn length, 0.62 of the arm), by: "wrist" })
+//     -> { arm (svg), hand (= hand()), a (= arm()), grip }     arm + hand solved together: the pose's grip point lands on `to`; an arm whose target comes close is drawn shorter (it points at the camera), smoothly. Use this for acting.
 //   Tools for say-him / say-wife (and whoever wants them): path, sample, tubePts, tube, ink, shape, taperLine, tr, f1
 // Pure functions, no state, no random.
 import * as SY from "../../legend-say-look.mjs";
@@ -149,7 +151,7 @@ export function arm(o) {
     let [cf, csh, cl] = COL[o.sleeve](); if (o.far) { cf = mix(cf, csh, 0.6); csh = mix(csh, E.ink, 0.18); cl = mix(cl, csh, 0.6); }
     const ws = SLEEVE[o.sleeve].map((v) => v * k * wd), hw = along(ws), wv = (d) => o.weave ? `<path d="${d}" fill="${o.weave}"/>` : "";
     if (o.sleeve === "shirt") {
-      s = union([foreT], w, sk.f, sk.s, off, `<path d="${tube([El, ln2(El, W, 0.42)], () => fw(0.2) * 1.1, { root: true })}" fill="${sk.s}" opacity="0.5"/>`);
+      s = union([foreT], w, sk.f, sk.s, off, `<path d="${tube([El, ln2(El, W, 0.24)], () => fw(0.2) * 1.1, { root: true })}" fill="${sk.s}" opacity="0.5"/>`);
       const c = [...upC, ...bow.slice(0, 3)], dU = tube(c, (v) => hw(v) - slim, { root: true });
       s += union([dU], w, cf, csh, off, wv(dU) + taperLine([ln2(S, El, 0.5), ln2(S, El, 0.72), ln2(S, El, 0.88)].map((p, i) => [p[0] + I[0] * ws[1] * (0.1 + i * 0.22), p[1] + I[1] * ws[1] * (0.1 + i * 0.22)]), w * 0.6, { col: mix(csh, E.ink, 0.4), a: 0.6 }));
       // the roll: a soft cuff round the elbow, turned a little into the forearm
@@ -172,4 +174,17 @@ export function arm(o) {
 export function attach(pose, ao, ho = {}) {
   const a = arm(ao), size = ho.size ?? ao.size ?? SZ[ao.sleeve] ?? "woman", h = hand(pose, { k: ao.k, size, far: ao.far, owner: ao.owner, fdir: a.dir, stub: a.stub, skin: ao.sleeve === "dress" && !ao.skin ? skinOf("sayona") : ao.skin, ...ho, x: a.wrist[0], y: a.wrist[1], ...(ho.aim === undefined && ho.ang === undefined ? { aim: a.dir + (ho.bent ?? 0) } : {}) });
   return { svg: a.svg + h.svg, arm: a, hand: h };
+}
+// arm + hand to one point; short distances = the arm is foreshortened, never folded into a hairpin
+export function limb(o) {
+  const size = o.size ?? SZ[o.sleeve] ?? "woman", k = o.k, R = REACH[size], full = R[0] + R[1], side = o.side ?? 1, pose = o.pose ?? "relax", base = { k, size, side, to: o.poseTo, u: o.u, scale: o.handScale };
+  let W = o.to.slice(0, 2), a = null, aim = o.aim;
+  for (let i = 0; i < 4; i++) {
+    const d = Math.hypot(W[0] - o.from[0], W[1] - o.from[1]) / k, tot = Math.min(full, Math.max((o.min ?? 0.62) * full, d * (1 + (o.slack ?? .12)) + 0.8 * (o.slack ?? .12) * full)), len = o.len ?? R.map((v) => v / full * tot);
+    a = arm({ ...o, to: W, size, len, owner: i === 3 ? o.owner : undefined, fore: tot / full, holding: !!o.holds }); if (i === 3) break;
+    if (o.aim === undefined) aim = a.dir + (o.bent ?? 0);
+    if (o.by !== "wrist") W = wristFor(pose, { ...base, aim, grip: o.to });
+  }
+  const h = hand(pose, { ...base, aim, x: a.wrist[0], y: a.wrist[1], far: o.far, ring: o.ring, owner: o.owner, fdir: a.dir, stub: a.stub, skin: o.skin ?? (o.sleeve === "dress" ? skinOf("sayona") : undefined), holds: o.holds, touch: o.touch, cover: o.cover, under: o.under });
+  return { arm: a.svg, hand: h, a, grip: h.at.grip };
 }
