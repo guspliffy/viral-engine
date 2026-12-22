@@ -1,0 +1,72 @@
+// Jiangshi (China, a dead father comes home for one night): THE LOOK. Director, 22 Dec 2026. Keys I1-v2 / I7 + the father's sheet are the truth; on folklore/look.mjs makeLook.
+// ============================== USAGE ==============================
+//   import * as JS from "./legend-js-look.mjs";   per frame: JS.resetIds(); JS.mood("dead") FIRST; ... room back, people, room front, light ...; one <svg viewBox="0 0 1080 1920"> with JS.defs();
+//   order: set back -> people + father -> set front -> breath -> light (screen) -> JS.grade() -> JS.vignette() -> JS.grain(seed)
+//   mood(a, b = a, u = 0)   "night" (1-8: violet-blue room, a small candle from below, cold snow light through the door) | "hush" (9-10: the same room, quieter, a little warmer) | "awake" (11-20: the warmest place of the film, honey candle) |
+//                           "dead" (21-33: blue has won, the candle is a stub, the shadows are black-violet but the figures stay readable) | "last" (34-37: snow blue, one weak lamp dish, almost tender). u 0..1 = the way from a to b. Returns M.
+//   M  colours after the last mood(), always the same object. Every colour comes from M or E; no hex anywhere else (missing one? add it to the table here, in your own group).
+//      room (R1 tunes): wall wallLit wallD (clay) dado dadoPat post postD postL beam beamD plank plankD floor floorLit floorD joint mat matD matPat table tableD tableLit coffin coffinD coffinL door doorD doorL iron
+//            window frost quilt quiltD quiltA quiltB quiltC pillow stool stoolD basket basketD jar jarD jarPat straw
+//      outside: night night2 snow snowD snowLit sky star tree roof
+//      people (H1 / B1 tune): skin skinS skinL blush lip white (eye) | hair hairS sheen | girl: jac jacD jacPat jacPatD trou trouD shoe thread (white mourning thread) | mom: blo bloD bloPat skirt skirtD band bandS (white mourning band) wax (the gold spot at her temple, 36-37) |
+//            walker: och ochD ochPat hatS hatSD whair whairS wskin wskinS
+//      father (D1 tunes): robe robeD robeL cloud cloudD trim trimD scale scaleL patch patchT lining | waxF waxS waxL (asleep) warmF warmS warmL (awake) deadF deadS deadL (empty) | gum tooth toothS maw frostF drip vein
+//      paper: pap papS papL red redD (the painted strokes)     breath: air airS airL
+//   E  constants: ink, flame, flameCore, halo, ember, emberCore, char, brass, brassD, brassL, iris, irisWarm (his eyes awake), deadEye (his eyes empty, a faint glow), pin (pinpoint), glint, tear, smoke, rim (warm edge), snowRim (cold edge), throat (stolen breath deep in his throat)
+//   ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact, hash, mix, mul, lerp, clamp, n, uid(prefix)   the painter's marks (folklore/look.mjs headers)
+// COLOUR RULE: the yellow paper is the only strong yellow, the red strokes on it the only red. Breath is the lightest thing in every picture; after it his eyes and teeth.
+// LINE RULE (the keys): one dark ink round every shape, 0.026 hh wide (7-9 px at k 300, min 3.5), swelling and thinning; inner lines half of that. Flat tones: base + one hard-edged shadow shape + few light strokes + fine paper grain. No gradients except lamp light.
+// Deterministic: hash seeds only; no random, no wall clock.
+import { makeLook, BASE_SRC, W, H, n, lerp, hash, mix } from "./folklore/look.mjs";
+import { PAL } from "./legend.mjs";
+const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
+export const INK = "#150f22";
+export const MOODS = { night: 0, hush: 1, awake: 2, dead: 3, last: 4 };
+const TH = [0.7, 0.5, 0.2, 0.9, 0.6];
+const GRADE = ["#fbf4fb", "#ffffff", "#ffffff", "#f0f0ff", "#f4f4ff"];
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hex = (a) => "#" + a.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
+export const mul = (a, b) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => v * q[i] / 255)); };
+//  base colours under a neutral lamp, by group; a mood = [multiply, toward, how much] per group
+const SET = { wall: "#7a668e", wallLit: "#c98a6c", wallD: "#463a6a", dado: "#2f7f8c", dadoPat: "#e0b25a", post: "#8a4a40", postD: "#552c36", postL: "#b8705a", beam: "#4a3a66", beamD: "#2c2450", plank: "#383060", plankD: "#241e48", floor: "#6a6a94", floorLit: "#a8826e", floorD: "#454474", joint: "#2c2a54",
+  mat: "#a8704e", matD: "#7a4a44", matPat: "#8a5a48", table: "#6a4250", tableD: "#43294a", tableLit: "#b87850", coffin: "#8a6250", coffinD: "#5a3c48", coffinL: "#b08a68", door: "#2c8492", doorD: "#1a5a74", doorL: "#4aa6a8", iron: "#2a2444", window: "#7ea6d8", frost: "#e8f2ff",
+  quilt: "#7a5a8a", quiltD: "#4c3a68", quiltA: "#b0705a", quiltB: "#4a7a94", quiltC: "#d0a868", pillow: "#c8b8b0", stool: "#8a5644", stoolD: "#56343e", basket: "#a8744c", basketD: "#6e4640", jar: "#8a6a5a", jarD: "#5a4250", jarPat: "#d0a070", straw: "#c8a060" };
+const SKY = { night: "#14205a", night2: "#2a4aa8", snow: "#8fb0f0", snowD: "#4a6cc4", snowLit: "#d4e4ff", sky: "#1c2e78", star: "#dfeaff", tree: "#232a62", roof: "#24326e" };
+const PEOPLE = { skin: "#f0bd90", skinS: "#cd8d6c", skinL: "#fcd3a8", blush: "#e4886c", lip: "#b05048", white: "#fbf5ea", hair: "#1b1428", hairS: "#100b1a", sheen: "#4a4476", jac: "#8e3f66", jacD: "#602a50", jacPat: "#ecb48a", jacPatD: "#c4806c", trou: "#363358", trouD: "#23203e", shoe: "#1e1a2e", thread: "#f4eee4",
+  blo: "#62779c", bloD: "#435478", bloPat: "#b4c4dc", skirt: "#33334f", skirtD: "#222138", band: "#f0e8e2", bandS: "#bcb2c0", wax: "#d6b560", och: "#b8803e", ochD: "#7c5232", ochPat: "#8f6a4c", hatS: "#d2a85c", hatSD: "#96703c", whair: "#cfc8d2", whairS: "#948ca4", wskin: "#d39a70", wskinS: "#a26a52" };
+const DAD = { robe: "#2f3f74", robeD: "#1d2750", robeL: "#46589a", cloud: "#8c8cc0", cloudD: "#5f62a0", trim: "#e0a03c", trimD: "#a06a2c", scale: "#5a62a4", scaleL: "#e0a03c", patch: "#8a8494", patchT: "#d8b070", lining: "#141a38", waxF: "#dcc084", waxS: "#a5844c", waxL: "#f2dea8", warmF: "#e8b482", warmS: "#c08258", warmL: "#f8d2a2",
+  deadF: "#b2b592", deadS: "#6f7760", deadL: "#d2d6b2", gum: "#3a2c36", tooth: "#ead9a8", toothS: "#b8985e", maw: "#120c16", frostF: "#e4f0ff", drip: "#bcd8f8", vein: "#5c6a88", pap: "#f2bb38", papS: "#c8862a", papL: "#ffdc78", red: "#c63a2a", redD: "#8e2424", air: "#f2f7ff", airS: "#b6cdf0", airL: "#ffffff" };
+//             night                       hush                        awake                       dead                        last
+const T_SET = [["#c4b8ea", "#1e1a58", .12], ["#dcc8e4", "#2a1c50", .08], ["#ffe6c4", "#ffb060", .05], ["#8f9ade", "#141a54", .2], ["#a8b4ee", "#1c2c74", .14]];
+const T_SKY = [["#ffffff", "#ffffff", 0], ["#f0f0ff", "#ffffff", 0], ["#d8dcff", "#1c2050", .1], ["#e8f0ff", "#ffffff", 0], ["#f4f8ff", "#ffffff", 0]];
+const T_PEO = [["#f0e2f2", "#241c58", .05], ["#f8ecec", "#2a1c50", .03], ["#fff8ec", "#ffb868", .04], ["#d6daf6", "#1c2466", .09], ["#e4e8fa", "#24307c", .06]];
+const T_DAD = [["#f4eaf2", "#241c58", .04], ["#f8f0ec", "#2a1c50", .02], ["#fff8ec", "#ffb868", .03], ["#dce2f6", "#1c2466", .05], ["#dee6fa", "#24307c", .06]];
+const TABLE = [];
+for (const [G, T] of [[SET, T_SET], [SKY, T_SKY], [PEOPLE, T_PEO], [DAD, T_DAD]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+export const E = { ink: INK, flame: "#ffc14e", flameCore: "#fff6cc", halo: "#ff9f3a", ember: "#ffb347", emberCore: "#fff1b0", char: "#1a0f16", brass: "#c98d35", brassD: "#7c4c25", brassL: "#f6cf78", iris: "#1b1020", irisWarm: "#5a3018", deadEye: "#eef6f2", pin: "#0c0810", glint: "#fffdf4", tear: "#e8f4ff", smoke: "#c0bcd4", rim: "#ffbe66", snowRim: "#9dbcff", throat: "#dff4ff", vig: "#0e0a24" };
+const src = { ...BASE_SRC };
+for (const [k, ...v] of TABLE) src[k] = [v[2], v[2], v[3]];
+src.vig = E.vig; src.ink = INK;
+const skyOf = (M) => [M.night, M.night, mix(M.night, M.night2, 0.4), mix(M.night, M.night2, 0.7), M.night2];
+const L = makeLook({ name: "jiangshi", src, sky: skyOf, vig: 0.14 });
+const TKEYS = new Set(TABLE.map((r) => r[0]));
+export const M = {}; let A = 0, B = 0, U = 0;
+const idx = (k) => { const i = typeof k === "number" ? k : MOODS[k]; if (i === undefined) throw new Error(`jiangshi look: no mood "${k}" (have ${Object.keys(MOODS).join(", ")})`); return i; };
+export const threat = () => lerp(TH[A], TH[B], U);
+export function mood(a = "night", b = a, u = 0) {
+  A = idx(a); B = idx(b); U = clamp(u);
+  L.mood(threat() * 0.7);
+  for (const [k, ...v] of TABLE) M[k] = mix(v[A], v[B], U);
+  for (const k of L.keys) if (!TKEYS.has(k)) M[k] = L.M[k];
+  M.vig = E.vig; M.ink = INK;
+  PAL.jiangshi = { sky: skyOf(M), fog: M.night2, fogC: M.night2, hills: [M.tree, M.night], pag: [M.tree, M.night], moon: false, stars: false };
+  return M;
+}
+mood();
+export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
+export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
+export { W, H, n, lerp, clamp, hash, mix };
+let UID = 0;
+export const resetIds = () => { UID = 0; };
+export const uid = (p = "") => `js${p}${UID++}`;
