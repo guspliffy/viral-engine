@@ -137,7 +137,7 @@ export function feedGroup(cm, o = {}) {
   // Nilo first: her hands go to HIS points
   const hairAt = cm.pt([200, 470]);
   const nilo = put("nilo", view, cm, { t, lookAt: hair > 0.5 ? hairAt : cm.pt([500, 720]), follow: 0.25, tilt: -14, ...no, head: { expr: "wonder", ...(no.head ?? {}) } }), H = nilo.at, up = (p, dx, dy) => [p[0] + dx * z, p[1] + dy * z];
-  const lips = H.mouth, gChin = up(H.chin, 34, lerp(150, 6, ez(chin))), gHair = up(H.curls, 0, 6), m = near, gSh = [lerp(cm.pt([560, 762])[0], lips[0] + 118 * z, m), lerp(cm.pt([560, 762])[1], lips[1] + 26 * z, m)];
+  const lips = H.mouth, gChin = up(H.chin, 34, lerp(150, 6, ez(chin))), gHair = up(H.curls, 22, 24), m = near, gSh = [lerp(cm.pt([560, 762])[0], lips[0] + 118 * z, m), lerp(cm.pt([560, 762])[1], lips[1] + 26 * z, m)];
   const arm = { 0: { grip: gChin }, 1: { grip: gSh, hand: o.shrimp === false ? { shrimp: undefined } : { shrimp: { feel: 0.55, k: 0.62 * cm.k(320), ang: 20, tuck: true, bite: o.bite ?? 0, t } } }, 2: { grip: gHair, out: hair, hand: { stroke: o.stroke ?? 0 } } }, st = to.st ?? {};
   for (const i in st.arm ?? {}) arm[i] = { ...arm[i], ...st.arm[i], hand: { ...arm[i]?.hand, ...(st.arm[i].hand ?? {}) } };
   const mama = put("tunda", view, cm, { t, lookAt: [(H.eyeL[0] + H.eyeR[0]) / 2, (H.eyeL[1] + H.eyeR[1]) / 2], follow: 0, ...to, st: { sway: o.sway ?? 0, turn: o.turn ?? 0, stir: o.stir ?? 0, floor: o.floor ?? (view === "HANDS" ? "boards" : "mud"), ...st, arm } });

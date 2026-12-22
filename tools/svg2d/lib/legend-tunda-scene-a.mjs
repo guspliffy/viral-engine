@@ -9,7 +9,7 @@ import { turnAt } from "./folklore/cast/tunda-leg.mjs";
 import { crab } from "./folklore/cast/tunda-family.mjs";
 const { C, E, lerp, clamp, mix } = TL, F = 1 / 30, D = Math.PI / 180, { sm, lin, pulse, track, drift } = SC;
 export const SHOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16];
-export const CAP_WISH = {};
+export const CAP_WISH = { 2: 1180, 3: 225, 5: 380, 8: 1180, 14: 330, 15: 230, 16: 380 };
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 const settle = (t, t0, a, f = 7) => (t < t0 ? 0 : a * Math.sin((t - t0) * 30 / f * Math.PI) * Math.exp(-(t - t0) * 30 / f * 0.9));          // one small give and back
 const SHOTF = {};
@@ -27,25 +27,26 @@ SHOTF[1] = (t, x) => {
 
 // ---------------------------------------------------------------- 2 the hand in his hair
 SHOTF[2] = (t, x) => {
-  const g0 = x.cues.glide, H = x.cues.hand_on_hair, gu = lin(t, g0, 21), cam = SC.glideCam(gu, { push: drift(clamp((t - g0 - 0.5) / (x.t1 - g0 - 0.5)), 1, 1.035), at: [330, 720] });
-  const out = lin(t, H - 14 * F, 14), oe = 1 - Math.pow(1 - out, 1.7), dip = settle(t, H, 5, 8), near = drift(clamp((t - g0 - 0.6) / 1.9), 0.18, 0.6);
+  const g0 = x.cues.glide, H = x.cues.hand_on_hair, gu = lin(t, g0, 21), e = gu * gu * (3 - 2 * gu), cam = SC.cam("UP", { push: gu < 1 ? Math.pow(1.85, 1 - e) : drift(clamp((t - g0 - 0.7) / (x.t1 - g0 - 0.7)), 1, 1.035), at: gu < 1 ? [870, 1450] : [330, 720], dx: 260 * (1 - e), dy: 170 * (1 - e) });      // starts tight on the same leg shot 1 ends on
+  const out = lin(t, H - 14 * F, 14), oe = 1 - Math.pow(1 - out, 1.25), dip = settle(t, H, 5, 8), near = drift(clamp((t - g0 - 0.6) / 1.9), 0.18, 0.6);
   const nil = { tilt: -14 + dip * 0.5, dy: dip * 0.8, lookAt: (q) => track(q, [470, 740], [H + 4 * F, [230, 380], 5, 0.06]), follow: 0.3, head: { expr: "wonder", talk: 0.22 * sm(t, x.word("L02", 0) + 0.2, 12) } };
-  const grp = SC.feedGroup(cam, { t, near, hair: oe, stroke: t < H ? 0 : 0.5 - 0.5 * Math.cos((t - H) * 30 / 34 * 2 * Math.PI), sway: SC.glideSway(gu) + 0.3 * settle(t, H, 1), nilo: nil, tunda: { head: { expr: "loving", talk: x.talk("L02", t) }, nod: 2 * pulse(t, H, 8, 8, 10) } });
+  const grp = SC.feedGroup(cam, { t, near, hair: oe, stroke: t < H ? 0 : 0.5 - 0.5 * Math.cos((t - H) * 30 / 34 * 2 * Math.PI), sway: SC.glideSway(gu) + 0.3 * settle(t, H, 1), nilo: nil, tunda: { blink: 0, head: { expr: "loving", talk: x.talk("L02", t) }, nod: 2 * pulse(t, H, 8, 8, 10) } });
   return SC.stage("UP", t, { cam, people: [grp] });
 };
 
 // ---------------------------------------------------------------- 3 the prints walk towards him
-const TRACK3 = [[716, 1150, 34, "foot", 194], [664, 1172, 38, "star", 194], [700, 1206, 46, "foot", 192], [630, 1236, 54, "star", 192]];
+const TRAIL3 = [[742, 1800, 226, "star", 2], [566, 1682, 198, "foot", -4], [716, 1570, 176, "star", 0], [566, 1486, 156, "foot", -3], [694, 1404, 140, "star", 4]];      // past his heels and up to her: foot, star, foot, star; each step towards us adds one
 SHOTF[3] = (t, x) => {
-  const [s1, s2] = x.cues.step3, cam = SC.cam("PRINTS", { push: drift(x.u, 1, 1.04), at: [600, 700] });
-  const st = (s) => sm(t, s - 11 * F, 11), a = st(s1), b = st(s2), adv = a + b, hop = 5 * Math.sin(Math.PI * lin(t, s1 - 11 * F, 11)) + 5 * Math.sin(Math.PI * lin(t, s2 - 11 * F, 11)), y = 1190 + 44 * adv, k = 126 + 9 * adv;
-  const roll = 1.6 * Math.sin(Math.PI * clamp(lin(t, s1 - 11 * F, 16))) - 1.6 * Math.sin(Math.PI * clamp(lin(t, s2 - 11 * F, 16)));
-  const her = SC.put("tunda", "PRINTS", cam, { t, at: { x: 640 - 10 * adv, y, k, head: [640 - 10 * adv + roll * 4, y - 6.1 * k + 46 - hop] }, st: { lean: roll * 0.8, sway: -roll * 0.5, stir: Math.max(pulse(t, s1, 2, 4, 14), pulse(t, s2, 2, 4, 14)) * 0.7 }, lookAt: [250, 980], tilt: track(t, 0, [s2 + 0.1, 9, 16]), head: { expr: "loving" } });
-  const nilo = SC.put("nilo", "PRINTS", cam, { t, pose: "back", at: { x: 262, y: 1830, k: 226, head: [262, 980] }, dx: 5 * Math.sin(t * 2.1), st: { walk: 0, lean: -1.5 * sm(t, s2, 10), sh: 0.3 * sm(t, s2, 8) }, lookAt: [600, 600] });
-  const hits = [[s1, 612, 1246], [s2, 598, 1290]], P = [...TRACK3];
-  const pr = `<g transform="${cam.g(1)}">${MG.prints(P, { squash: 0.42, seed: 3 })}</g>`;
-  const mud = hits.map(([h, X, Y], i) => { const u = lin(t, h, 16), [a, b] = her.at.tip ?? cam.pt([X, Y]); return u > 0 && u < 1 ? MG.splash({ x: a, y: b, u, k: 150, seed: i + 2 }) : ""; }).join("");
-  return SC.stage("PRINTS", t, { cam, set: { hide: ["prints"] }, under: pr, people: [her, mud, nilo] });
+  const [s1, s2] = x.cues.step3, cam = SC.cam("PRINTS", { push: drift(x.u, 1, 1.04), at: [600, 800] }), n = 13, st = (s) => sm(t, s - (n - 2) * F, n), h = (s) => Math.sin(Math.PI * lin(t, s - (n - 2) * F, n - 2));
+  const a = st(s1), b = st(s2), adv = a + b, X = 700 - 46 * adv, y = 1150 + 62 * adv, k = 116 + 12 * adv, up = 9 * (h(s1) + h(s2)), roll = 2.2 * (h(s1) - h(s2));
+  const at = (q) => { const X2 = 700 - 46 * q, y2 = 1150 + 62 * q, k2 = 116 + 12 * q; return { x: X2, y: y2, k: k2, head: [X2, y2 - 6.0 * k2 + 20] }; }, A = at(adv); A.head = [A.head[0] + roll * 4, A.head[1] - up * 0.7]; A.y -= up * 0.4;
+  const o = { pose: "stand", t, at: A, st: { lean: roll * 0.7, sway: -roll * 0.5, stir: 0.8 * Math.max(pulse(t, s1, 2, 4, 14), pulse(t, s2, 2, 4, 14)) } };
+  const her = SC.put("tunda", "PRINTS", cam, { ...o, lookAt: [250, 980], tilt: track(t, 0, [s2 + 0.1, 9, 16]), head: { expr: "loving" } });
+  const nilo = SC.put("nilo", "PRINTS", cam, { t, pose: "back", at: { x: 226, y: 1836, k: 212, head: [226, 1040] }, dx: 7 * pulse(t, s1, 4, 3, 8) - 12 * sm(t, s2, 6), st: { lean: -2 * sm(t, s2, 10), sh: 0.4 * sm(t, s2, 8) }, lookAt: [600, 700] });
+  const star = (q) => { const p = at(q); return [p.x + 0.92 * p.k, p.y - 0.12 * p.k, 0.94 * p.k, "star", 200]; }, foot = (q) => { const p = at(q); return [p.x - 0.62 * p.k, p.y - 0.3 * p.k, 0.94 * p.k, "foot", 202]; }, P = [...TRAIL3, star(0)];
+  if (t > s1 - 5 * F) P.push(foot(0.35)); if (t > s1) P.push(star(1)); if (t > s2 - 5 * F) P.push(foot(1.35)); if (t > s2) P.push(star(2));
+  const mud = [s1, s2].map((q, i) => { const u = lin(t, q, 16), c = her.at.tip; return u > 0 && u < 1 && c ? MG.splash({ x: c[0], y: c[1], u, k: 200, seed: i + 2 }) : ""; }).join("");
+  return SC.stage("PRINTS", t, { cam, set: { hide: ["prints"] }, under: `<g transform="${cam.g(1)}">${MG.prints(P, { squash: 0.46, seed: 3, fill: (i) => (P[i][3] === "star" ? 0.28 : 0.15) })}</g>`, people: [her, mud, nilo] });
 };
 
 // ---------------------------------------------------------------- 4 three hands round his face
@@ -54,9 +55,9 @@ SHOTF[4] = (t, x) => {
   const go = Math.min(t, st), stroke = 0.5 - 0.5 * Math.cos((go - x.t0) * 30 / 36 * 2 * Math.PI);
   const look = (q) => track(q, [980, 860], [x.t0 + 0.22, [760, 1500], 5, 0.06], [x.t0 + 0.72, [1040, 980], 5, 0.06], [W3 - 5 * F, [560, 120], 5, 0.08]);
   const nilo = SC.put("nilo", "NILO", cam, { t, lookAt: look, follow: 0.35, head: { expr: "wonder", talk: x.talk("L04", t) } }), H = nilo.at;
-  const chin = herArm({ from: cam.pt([1240, 1890]), elbow: cam.pt([1010, 1800]), k, hand: { pose: "cupChin", side: -1, grip: [H.chin[0] + 60 * z, H.chin[1] + 8 * z], bendMax: 60 } });
+  const chin = herArm({ from: cam.pt([1240, 1890]), elbow: cam.pt([1010, 1800]), k, hand: { pose: "cupChin", side: -1, grip: [H.chin[0] + 40 * z, H.chin[1] + 22 * z], bendMax: 60 } });
   const near = drift(x.u, 0, 1), sg = [H.mouth[0] + lerp(400, 372, near) * z, H.mouth[1] + 6 * z], shr = herArm({ from: cam.pt([1420, 1480]), elbow: cam.pt([1300, 1330]), k, hand: { pose: "offer", side: -1, grip: sg, holds: true, bendMax: 60 } });
-  const hair = herArm({ from: cam.pt([1300, 40]), elbow: cam.pt([1010, 160]), k, hand: { pose: "onHair", side: -1, grip: [H.curls[0] + 10 * z, H.curls[1] + 10 * z], stroke, bendMax: 60 } });
+  const hair = herArm({ from: cam.pt([1620, 520]), elbow: cam.pt([1230, 560]), k, hand: { pose: "onHair", side: -1, grip: [H.curls[0] + 40 * z, H.curls[1] + 44 * z], stroke, bendMax: 60 } });
   return SC.stage("NILO", t, { cam, people: [nilo], hands: held(chin) + held(shr, { k: 0.62 * k, side: -1, ang: 14, tuck: true, feel: 0.6, t }) + held(hair) });
 };
 
@@ -75,7 +76,7 @@ SHOTF[6] = (t, x) => {
   const near = lerp2(g(0.0, 1.8), g(0.74 - 0.5 * w, 0.84 + 0.3 * w), s * (1 - sm(t, e + 34 * F, 16)));
   const lookT = [g(1.2, 0.5), g(1.1, 1.3), [540, 1000]];
   return SC.stage("FOLD", t, { cam, people: [SC.put("tunda", "FOLD", cam, { t, lookAt: (q) => track(q, lookT[0], [f0 + 6 * F, lookT[1], 22], [e + 4 * F, g(0.4, 1.0), 12], [x.word("L06", "you"), cam.pt([540, 760]), 12]), follow: 0.7, tilt: track(t, 3, [e + 20 * F, -3, 26]),
-    st: { fold: fu, sway: rip * 1.4 + 0.25 * sw, shrug: 0.12 * Math.sin(Math.PI * fu), arm: { 0: { layer: "cross", to: undefined, grip: near, elbow: g(-1.02, 1.5 - 0.12 * s), hand: { pose: "rest", side: 1 } }, 2: { hand: { to: "relax", u: 0.999 * sm(t, f0, 12) } } } }, head: { expr: "loving" } })] });
+    st: { fold: fu, sway: rip * 1.4 + 0.25 * sw, shrug: 0.12 * Math.sin(Math.PI * fu), arm: { 0: { layer: "cross", to: undefined, grip: near, elbow: g(-1.02, 1.5 - 0.12 * s), hand: { pose: "rest", side: 1 } }, 2: { layer: 1 - fu * fu * (3 - 2 * fu) < 0.46 ? "under" : "cross", hand: { to: "relax", u: 0.999 * sm(t, f0, 12) } } } }, head: { expr: "loving" } })] });
 };
 
 // ---------------------------------------------------------------- 7 the broken whisk
@@ -100,42 +101,54 @@ SHOTF[8] = (t, x) => {
 
 // ---------------------------------------------------------------- 9 the way home fills
 SHOTF[9] = (t, x) => {
-  const u = x.u, dy = -110 * Math.sin(Math.PI * clamp(u / 0.94)), cam = SC.cam("LEAF", { push: drift(u, 1, 1.05), at: [560, 1100], dy }), fl = x.cues.fill, S = [];
-  const fill = (i) => clamp((t - fl[Math.floor(i / 3)] - (i % 3) * 5 * F) / 0.62) || 0;      // three prints per shrimp, nearest home first
-  const P = SC.setOf("LEAF", t, { cam }), pr = P.spots.prints;
-  const cu = clamp((t - fl[2] + 0.5) / 2.2), c0 = cam.pt([120, 1640]), c1 = cam.pt([560, 1470]), cx = lerp2(c0, c1, cu), wk = cu > 0 && cu < 1;
-  const under = MG.prints(pr.map((q, i) => [q.x, q.y, q.k, "child", [12, 6, 10, 2, 6, -2, 2, -4, -2][i]]), { fill, squash: 0.74, seed: 4 });
-  return SC.stage("LEAF", t, { cam, set: { hide: ["prints"] }, under, people: [P.spots.shrimp.map((p, i) => HD.shrimp({ x: p.x, y: p.y, k: p.k, side: i ? 1 : -1, ang: i ? 8 : -6, t: t + i }).svg).join(""), crab({ x: cx[0], y: cx[1], k: 92, t, seed: 5, walk: wk ? cu * 9 : 0, wave: pulse(t, x.t1 - 0.5, 5, 6, 8) }).svg] });
+  const u = x.u, dy = -110 * Math.sin(Math.PI * clamp(u / 0.94)), cam = SC.cam("LEAF", { push: drift(u, 1, 1.05), at: [560, 1100], dy }), fl = x.cues.fill;
+  const P9 = [[640, 640, 76], [548, 716, 88], [622, 806, 100], [492, 892, 114], [566, 1002, 130], [404, 1096, 146], [476, 1230, 166], [276, 1332, 184], [356, 1520, 206]], AN = [14, 8, 12, 4, 8, -2, 2, -5, -3];
+  const at = (i) => t - fl[Math.floor(i / 3)] - (i % 3) * 5 * F, u1 = (i) => clamp(at(i) / 0.5), S0 = SC.setOf("LEAF", t, { cam, set: { hide: ["prints"] } });      // three prints per shrimp, nearest home first
+  const pts = P9.map(([a, b, k]) => [...cam.pt([a, b]), cam.k(k)]), cu = clamp((t - fl[2] - 0.45) / (x.t1 - fl[2] - 0.45)), cx = lerp2(cam.pt([60, 1660]), cam.pt([470, 1480]), cu);
+  const under = pts.map(([a, b, k], i) => MG.footprint({ x: a, y: b, k, kind: "child", ang: AN[i], squash: 0.74, flip: i % 2, fill: clamp(at(i) / 0.6, 0, 1), seed: 4 + i }) + pool(a, b, k, SC.sm(t, t - at(i) + 0.22, 16), t, i, AN[i])).join("");
+  return SC.stage("LEAF", t, { cam, built: S0, under, people: [S0.spots.shrimp.map((p, i) => HD.shrimp({ x: p.x, y: p.y, k: p.k, side: i ? 1 : -1, ang: i ? 8 : -6, t: t + i }).svg).join(""), crab({ x: cx[0], y: cx[1], k: 96, t, seed: 5, walk: cu > 0 && cu < 1 ? cu * 7 : 0, wave: 0.25 }).svg] });
 };
+// a print that drowns: the water runs over its edge and the shape is gone
+function pool(x, y, k, u, t, i, ang) {
+  if (u <= 0.01) return ""; const M = TL.M, a = ang * D, bl = (rx, ry, dx = 0, dy = 0, sd = 0) => HD.path(Array.from({ length: 11 }, (_, j) => { const q = j / 11 * 2 * Math.PI, z = 1 + 0.2 * (TL.hash(i * 7 + j + sd) - 0.5) + 0.02 * Math.sin(t * 2 + j), p = Math.cos(q) * rx * z, r = Math.sin(q) * ry * z; return [x + dx + p * Math.cos(a) - r * Math.sin(a), y + dy + p * Math.sin(a) + r * Math.cos(a)]; }));
+  const rx = k * lerp(0.2, 0.37, u), ry = k * lerp(0.34, 0.44, u), g = Math.sin(t * 1.6 + i * 1.7);
+  return `<path d="${bl(rx, ry)}" fill="${mix(M.water, M.mudW, 0.2)}" stroke="${M.mudW}" stroke-width="${(k * 0.03).toFixed(1)}" opacity="${Math.min(1, u * 1.5).toFixed(2)}"/><path d="${bl(rx * 0.62, ry * 0.3, -k * 0.03 + g * 2, -ry * 0.4, 3)}" fill="${mix(M.waterS, M.puddle, 0.5)}" opacity="${(u * 0.9).toFixed(2)}"/><path d="${bl(rx * 0.45, ry * 0.1, k * 0.05 - g * 3, ry * 0.36, 5)}" fill="${M.waterL}" opacity="${(u * 0.95).toFixed(2)}"/>` + (u < 1 ? MG.mudRipple({ x, y, k: k * 0.75, t, u, squash: 0.74 }) : "");
+}
 
 // ---------------------------------------------------------------- 13 whose sandals
-const GROUPS = [{ at: 0.3, list: [[520, 1010, 96, 6, 235, -13], [604, 1000, 90, 5, 250, 12]] }, { at: 1.2, list: [[300, 980, 116, 2, 190, -12], [392, 962, 104, 7, 215, 13]] }];
+// the ones that hang nearest and knock together: [x, y of the string's top, sole px, kind, string px, tint, swing start deg]; the tiny pink one hangs in the middle of the first group
+const KNOCK = [{ at: 0.3, l: [[424, 590, 120, 2, 440, 0, 7], [552, 584, 146, 4, 468, 0, 0], [676, 588, 124, 7, 430, 1, -8]] }, { at: 1.2, l: [[812, 560, 138, 1, 330, 2, 8], [930, 540, 120, 3, 372, 0, -7]] }];
+const PINK = (s) => s.replaceAll(C.coral.f, "#ff5f9e").replaceAll(C.coral.h, "#ff9cc4").replaceAll(C.coral.s, "#d93a7c");
 SHOTF[13] = (t, x) => {
-  const cam = SC.cam("SANDALS", { push: drift(x.u, 1.3, 1.38), at: [560, 560], dx: drift(x.u, -30, 30) });
-  return SC.stage("SANDALS", t, { cam });
+  const cam = SC.cam("SANDALS", { push: drift(x.u, 1.3, 1.38), at: [560, 660], dx: drift(x.u, -30, 30), dy: -40 });
+  const one = ([X, y, k, kind, len, tint, a0], i, g) => { const q = t - x.t0 - g.at, w = 2 * Math.PI / 1.5, a = q < 0 ? a0 * Math.cos((q + 0) * w * 0.5 + 0) * (1 - 0) * Math.min(1, -q * 3.4) : (a0 || 5) * 0.55 * -Math.sin(q * w + (a0 ? 0 : 0.6)) * Math.exp(-q * 0.9) * (a0 < 0 ? -1 : 1) * -1 + 1.2 * Math.sin(t * 1.3 + X), [px, py] = cam.pt([X, y]), z = cam.k(1), s = MG.sandal({ x: px, y: py, k: k * z, kind, len: len * z, tint, swing: 0, t, seed: 3 + i, flip: i % 2 }); return `<g transform="rotate(${a.toFixed(2)} ${px.toFixed(1)} ${py.toFixed(1)})">${kind === 4 ? PINK(s) : s}</g>`; };
+  const tick = KNOCK.map((g) => { const u = lin(t, x.t0 + g.at, 8); if (u <= 0 || u >= 1) return ""; const m = g.l[1], [px, py] = cam.pt([(g.l[0][0] + m[0]) / 2, m[1] + m[4] + 60]); let d = ""; for (let i = 0; i < 5; i++) { const an = -2.6 + i * 0.52, r = 40 + 50 * u; d += `M${(px + Math.cos(an) * r).toFixed(1)},${(py + Math.sin(an) * r).toFixed(1)}l${(Math.cos(an) * 22 * (1 - u)).toFixed(1)},${(Math.sin(an) * 22 * (1 - u)).toFixed(1)}`; } return `<path d="${d}" stroke="${E.glint}" stroke-width="6" stroke-linecap="round" fill="none"/>`; }).join("");
+  const order = (g) => [...g.l].map((q, i) => [q, i]).sort((a, b) => (a[0][3] === 4) - (b[0][3] === 4)).map(([q, i]) => one(q, i, g)).join("");
+  return SC.stage("SANDALS", t, { cam, set: { sandals: 0.8 }, hands: order(KNOCK[1]) + order(KNOCK[0]) + tick });
 };
 
 // ---------------------------------------------------------------- 14, 15 the comb
-function combTool(g, ang, k) {                                                  // a small red comb, g = the hole of her fist, teeth to -y of its own axis
+function combTool(g, ang, k) {                                                  // a red comb, g = the hole of her fist (at its back end), teeth to +y of its own axis
   const T = ([u, v]) => { const a = ang * D; return [g[0] + (u * Math.cos(a) - v * Math.sin(a)) * k, g[1] + (u * Math.sin(a) + v * Math.cos(a)) * k]; }, c = TL.M.comb, w = Math.max(2.4, 0.016 * k + 1.6), P = (a) => HD.path(a.map((p) => [...T(p), ...(p[2] ? [1] : [])]));
-  let teeth = ""; for (let i = 0; i < 8; i++) { const u = -0.34 + i * 0.07; teeth += `M${T([u, 0.08]).map(Math.round)}L${T([u + 0.005, 0.27]).map(Math.round)}`; }
-  return `<path d="${teeth}" stroke="${E.ink}" stroke-width="${(0.045 * k + w).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${P([[-0.4, -0.05], [-0.38, -0.09], [0.2, -0.09], [0.42, -0.05], [0.42, 0.04], [0.2, 0.09], [-0.38, 0.12], [-0.4, 0.08]])}" fill="${c}" stroke="${E.ink}" stroke-width="${(w * 2).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"/><path d="${teeth}" stroke="${c}" stroke-width="${(0.045 * k - w * 0.4).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${P([[-0.36, -0.06], [0.2, -0.06], [0.2, -0.035], [-0.36, -0.03]])}" fill="${TL.M.combH}"/>`;
+  let teeth = ""; for (let i = 0; i < 9; i++) { const u = -0.78 + i * 0.075; teeth += `M${T([u, 0.06]).map(Math.round)}L${T([u + 0.005, 0.25 - 0.03 * (i % 2)]).map(Math.round)}`; }
+  return `<path d="${teeth}" stroke="${E.ink}" stroke-width="${(0.04 * k + w * 1.4).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${P([[-0.86, -0.02], [-0.82, -0.08], [-0.3, -0.12], [0.14, -0.07], [0.26, -0.04], [0.26, 0.04], [0.14, 0.07], [-0.14, 0.1], [-0.82, 0.12], [-0.86, 0.08]])}" fill="${c}" stroke="${E.ink}" stroke-width="${(w * 2).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"/><path d="${teeth}" stroke="${c}" stroke-width="${(0.042 * k).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${P([[-0.78, -0.045], [-0.3, -0.08], [0, -0.055], [-0.3, -0.045], [-0.78, -0.015]])}" fill="${TL.M.combH}"/>`;
 }
+const combHole = (hd, q) => { const a = lerp(-0.25, 0.62, q.d), r = 0.7 + 0.26 * q.lift, k = hd.k, v = [0.34, -r]; return { p: [hd.x + (v[0] * Math.cos(a) - v[1] * Math.sin(a)) * k, hd.y + (v[0] * Math.sin(a) + v[1] * Math.cos(a)) * k], ang: a / D }; };      // the comb follows the round of his head
 // comb stroke at t: { d: 0..1 along the curls, lift 0..1 }
 function combAt(t, cues) { let d = 0, lift = 1; for (const c of cues) { if (t < c - 10 * F) break; const q = (t - c) * 30; if (q < 0) { d = 0; lift = 1 - sm(t, c - 10 * F, 10); } else { d = sm(t, c, 26); lift = sm(t, c + 26 * F, 10); } } return { d, lift }; }
 export function comb(cam, t, x, o = {}) {
   const beats = o.beats ?? x.cues.comb, q = combAt(t, beats), z = cam.k(180) / 180, k = cam.k(200);
   const nilo = o.kids ?? SC.put("nilo", "COMB", cam, { t, ...(o.nilo ?? {}) }), H = nilo.nilo?.at ?? nilo.at, hd = (nilo.nilo?.body ?? nilo.body).at.headAt;
-  const a = lerp(-0.12, 0.6, q.d), r = 0.6 + 0.2 * q.lift, hole = [hd.x + Math.sin(a) * r * hd.k + 0.16 * hd.k, hd.y - Math.cos(a) * r * hd.k - 0.1 * hd.k];
-  const her = SC.put("tunda", "COMB", cam, { t, ...(o.tunda ?? {}), st: { ...(o.tunda?.st ?? {}), arm: { 0: { layer: "cross", grip: hole, hand: { pose: "holdComb", side: -1 } }, 1: { grip: [H.shoulderL?.[0] ?? hd.x - 70 * z, (H.shoulderL?.[1] ?? hd.y + 130 * z) - 2] }, ...(o.tunda?.st?.arm ?? {}) } } });
-  return { her, nilo, svgs: [{ ...her, svg: her.under }, nilo, combTool(hole, a / D * 0.8 + 8, k * 0.62), her.body.cross[0], her.hands] };
+  const { p: hole, ang } = combHole(hd, q);
+  const her = SC.put("tunda", "COMB", cam, { t, ...(o.tunda ?? {}), st: { ...(o.tunda?.st ?? {}), arm: { 0: { layer: "cross", grip: hole, hand: { pose: "holdComb", side: -1 } }, 1: { grip: [H.shoulderL[0] - (o.kids ? 30 : 24) * z, H.shoulderL[1] + (o.kids ? 34 : 60) * z] }, ...(o.tunda?.st?.arm ?? {}) } } });
+  return { her, nilo, svgs: [{ ...her, svg: her.under }, nilo, combTool(hole, ang, k * 0.86), her.body.cross[0], her.hands] };
 }
 SHOTF[14] = (t, x) => {
   const cam = SC.cam("COMB", { push: drift(x.u, 1, 1.045), at: [480, 900] }), run = lin(t, x.t0, 14), T1 = x.t0 + 14 * F, L13 = x.word("L13", 0), A = x.word("L14", 0), P = x.word("L14", 2);
   const c = comb(cam, t, x, { nilo: { lookAt: (q) => track(q, [420, 1150], [A + 0.2, [330, 1000], 8]), follow: 0.4, head: { expr: "chew", chew: (t / 0.9) % 1 } },
     tunda: { lookAt: (q) => track(q, [560, 960], [L13 + 0.35, [230, 880], 12]), follow: 0.7, tilt: track(t, 0, [P, -5, 18]), nod: track(t, 4, [L13 + 0.4, -6, 16]), head: { expr: "loving", talk: x.talk("L14", t) } } });
   let luz;
-  if (run < 1) luz = SC.put("luz", "COMB", cam, { t, pose: "runIn", dx: -470 * (1 - run), st: { view: "left", phase: 0.12 + (run - 1) * 14 * F / 0.64 }, lookAt: [600, 700], head: { expr: "outOfBreath" } });
+  if (run < 1) luz = SC.put("luz", "COMB", cam, { t, pose: "runIn", dx: -400 * (1 - run), st: { view: "left", phase: 0.12 + (run - 1) * 14 * F / 0.64 }, lookAt: [600, 700], head: { expr: "outOfBreath" } });
   else { const h = Math.exp(-(t - T1) * 1.1), br = 0.5 + 0.5 * Math.sin((t - T1) * 2 * Math.PI / 0.72); luz = SC.put("luz", "COMB", cam, { t, by: "feet", dx: 0, st: { recoil: 0.15 + 0.25 * sm(t, A, 14), lean: track(t, 8, [T1, 0, 9, 0.25]) + 1.2 * h * br, sh: 0.75 * h * br, sway: settle(t, T1, 6, 8) }, nod: 4 * h * br, lookAt: (q) => track(q, [640, 700], [P + 0.1, [560, 960], 6], [P + 0.55, [660, 680], 6]), head: { expr: { from: "outOfBreath", to: "wary", u: sm(t, A + 0.3, 14) }, talk: x.talk("L13", t) } }); }
   const sp = lin(t, T1 - 3 * F, 14), mud = sp > 0 && sp < 1 ? MG.splash({ x: cam.pt([250, 0])[0], y: cam.pt([0, 1690])[1], u: sp, k: 170, seed: 4 }) : "";
   return SC.stage("COMB", t, { cam, people: [...c.svgs, mud, luz] });
@@ -152,9 +165,9 @@ SHOTF[15] = (t, x) => {
 SHOTF[16] = (t, x) => {
   const cam = SC.cam("LUZ", { push: drift(x.u, 1, 1.045), at: [430, 880] }), a = x.t0, W = x.word("L17", 1), z = cam.k(1);
   const look = (q) => track(q, [900, 420], [a + 0.62, [900, 1700], 6], [W - 0.1, [880, 440], 6, 0.05]);
-  const luz = SC.put("luz", "LUZ", cam, { t, lookAt: look, follow: 0.06, st: { sh: 0.25 * pulse(t, W - 0.25, 8, 4, 12) }, head: { expr: { from: "wary", to: "clever", u: 0.55 * sm(t, W, 12) }, talk: x.talk("L17", t) } });
+  const luz = SC.put("luz", "LUZ", cam, { t, blink: pulse(t, a + 0.36, 2, 1, 3), lookAt: look, follow: 0.06, st: { sh: 0.25 * pulse(t, W - 0.25, 8, 4, 12) }, head: { expr: { from: "wary", to: "clever", u: 0.55 * sm(t, W, 12) }, talk: x.talk("L17", t) } });
   const nilo = SC.put("nilo", "LUZ", cam, { t, at: { x: 0, y: 0, k: 400, head: [1010, 1230] }, turn: 0, lookAt: [400, 900], follow: 0.2, head: { yaw: -20, expr: "dazed" } });
-  const q = combAt(t, [a - 0.3, a + 0.95, a + 2.4]), hd = nilo.body.at.headAt, an = lerp(-0.5, 0.25, q.d), r = 0.62 + 0.16 * q.lift, hole = [hd.x + Math.sin(an) * r * hd.k + 0.14 * hd.k, hd.y - Math.cos(an) * r * hd.k - 0.08 * hd.k], k = cam.k(444);
+  const q = combAt(t, [a - 0.3, a + 0.95, a + 2.4]), hd = nilo.body.at.headAt, { p: hole, ang: an } = combHole(hd, { ...q, d: q.d * 0.7 }), k = cam.k(444);
   const L = herArm({ from: cam.pt([1500, 420]), elbow: cam.pt([1330, 700]), k, hand: { pose: "holdComb", side: -1, grip: hole, bendMax: 60 } });
-  return SC.stage("LUZ", t, { cam, people: [nilo, L.arm + combTool(hole, an / D * 0.8 + 8, k * 0.62) + L.under + L.over, luz] });
+  return SC.stage("LUZ", t, { cam, people: [nilo, L.arm + combTool(hole, an, k * 0.86) + L.under + L.over, luz] });
 };
