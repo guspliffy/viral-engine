@@ -32,6 +32,7 @@ add("stroke", "lay", { arm: 8 }); add("pour", "grip", { arm: -6 }); add("cradle"
 // key-I8: the hand lies flat, seen from the side: a low back, the lobes run forward and end round on the ground
 add("ground", "flat", { arm: 80, palm: [[-0.08, -0.05], [0.02, -0.14], [0.2, -0.2], [0.42, -0.19], [0.58, -0.1], [0.6, 0.06], [0.44, 0.14], [0.18, 0.15], [-0.06, 0.12]], T: [[0.12, 0.04], [0.3, 0.12], [0.5, 0.15]], A: [[0.42, -0.1], [0.68, -0.08], [0.9, 0.05]], B: [[0.42, -0.02], [0.64, 0.02], [0.82, 0.1]], C: [[0.38, 0.05], [0.56, 0.09], [0.7, 0.14]], grip: [0.45, 0.2], nick: [0.3, 0.3], w: { T: [0.1, 0.08], A: [0.105, 0.088], B: [0.105, 0.088], C: [0.1, 0.084] } });
 add("push", "stop", { arm: 0 });
+for (const n of Object.keys(A)) if (n !== "ground") { const q = A[n].palm.map((p) => [...p]); q[0][1] = Math.min(q[0][1], -0.148); q[q.length - 1][1] = Math.max(q[q.length - 1][1], 0.148); A[n] = { ...A[n], palm: q }; }   // the palm's root is as wide as the wrist
 export const HANDS = A;
 export const SIZE = { mateo: 0.52, nanay: 0.49 };
 const FN = ["T", "A", "B", "C"], ALL = ["palm", ...FN], lp = (a, b, u) => a.map((p, i) => l2(p, b[i], u));
@@ -40,7 +41,7 @@ function poseOf(n, to, u = 0) {
   const o = u < 0.5 ? a : b, r = { under: o.under, top: o.top, nick: l2(a.nick, b.nick, u), arm: lerp(a.arm, b.arm, u), palm: lp(a.palm, b.palm, u), grip: l2(a.grip, b.grip, u), w: {} }; for (const f of FN) { r[f] = lp(a[f], b[f], u); r.w[f] = l2(a.w[f], b.w[f], u); } return r;
 }
 const place = (o) => { const S = SIZE[o.who ?? "mateo"] * (o.k ?? 200) * (o.size ?? 1), side = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), s = Math.sin(a), X = o.x ?? 0, Y = o.y ?? 0; return { S, side, T: (p) => { const x = p[0] * S, y = p[1] * S * side; return [X + x * c - y * s, Y + x * s + y * c]; } }; };
-const V = { mateo: { U: [0.235, 0.228, 0.24, 0.232], S: [0.23, 0.23], F: [0.152, 0.146, 0.088], l: [1.14, 0.9] }, nanay: { U: [0.225, 0.24, 0.268], F: [0.146, 0.146, 0.092], B: [0.155, 0.15, 0.142], l: [1.02, 0.84] } };
+const V = { mateo: { U: [0.235, 0.228, 0.24, 0.232], S: [0.23, 0.23], F: [0.152, 0.142, 0.083], l: [1.14, 0.9] }, nanay: { U: [0.225, 0.24, 0.268], F: [0.146, 0.142, 0.085], B: [0.155, 0.15, 0.142], l: [1.02, 0.84] } };
 export const REACH = { mateo: V.mateo.l, nanay: V.nanay.l };
 
 export function hand(name, o = {}) {
@@ -49,7 +50,8 @@ export function hand(name, o = {}) {
   const C = {}, HW = {}; for (const f of FN) { C[f] = sample(P[f].map(T), 4); const [a, b] = P.w[f].map((v) => v * S); HW[f] = (s) => Math.max(1, lerp(a, b, s) - slim); }
   const palm = P.palm.map(T), DD = { palm: path(palm) }; for (const f of FN) DD[f] = path(tubePts(C[f], HW[f]));
   // the last bit of the forearm belongs to the hand: wrist and arm are one outline in every layer order
-  const q = (d) => [X + Math.cos(fdir) * d, Y + Math.sin(fdir) * d], into = 0.05 * k, sl = stub.len, dd = [-sl, -sl * 0.66, -sl * 0.33, 0, into], st0 = tubePts(dd.map(q), (v) => stub.hw(Math.max(0, -dd[Math.round(v * 4)])), { tip: false });
+  const q = (d) => [X + Math.cos(fdir) * d, Y + Math.sin(fdir) * d], into = 0.05 * k, sl = stub.len, dd = [-sl, -sl * 0.66, -sl * 0.33, 0, into], st0 = tubePts(dd.map(q), (v) => stub.hw(Math.max(0, -dd[Math.round(v * 4)])), { tip: false }).map((p, i) => i % 5 === 0 || i % 5 === 4 ? [...p, 1] : p);
+  const stF = tubePts([-sl - 0.02 * k, ...dd.slice(1)].map(q), (v) => stub.hw(Math.max(0, -dd[Math.round(v * 4)])), { tip: false }).map((p, i) => i % 5 === 0 || i % 5 === 4 ? [...p, 1] : p);   // the fill starts a hair earlier than its ink
   const has = (L, f) => L.includes(f), un = P.under, base = (L) => ALL.filter((f) => L(f) && !has(P.top, f));
   const nick = (a, b, len) => {
     if (len <= 0.02) return ""; const m = C.A.length - 1, mid = (u) => { const i = Math.min(m - 1, Math.floor(u * m)), v = u * m - i, A1 = l2(C[a][i], C[a][i + 1], v), B1 = l2(C[b][i], C[b][i + 1], v); return [l2(A1, B1, HW[a](u) / (HW[a](u) + HW[b](u))), Math.hypot(A1[0] - B1[0], A1[1] - B1[1])]; };
@@ -63,7 +65,7 @@ export function hand(name, o = {}) {
       if (wr) s += `<path d="${path(st0.slice(0, 5), false)}M${path(st0.slice(5), false).slice(1)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linecap="butt"/>`;
       s += `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}</g>`;
       const id = uid("h"), sh = 0.044 * S, box = wr ? poly([[-sl + 4, -3 * S], [2.5 * S, -3 * S], [2.5 * S, 3 * S], [-sl + 4, 3 * S]].map(([a, b]) => [X + Math.cos(fdir) * a - Math.sin(fdir) * b, Y + Math.sin(fdir) * a + Math.cos(fdir) * b])) : poly([[X - 2 * S, Y - 2 * S], [X + 2 * S, Y - 2 * S], [X + 2 * S, Y + 2 * S], [X - 2 * S, Y + 2 * S]]);
-      s += `<clipPath id="${id}">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(st0)}"/>` : ""}</clipPath>${wr ? `<path d="${path(st0)}" fill="${sk.f}"/>` : ""}<g clip-path="url(#${id})"><path d="${box}" fill="${sk.s}"/><g fill="${sk.f}" stroke="${sk.f}" stroke-width="${f1(w * 0.9)}" transform="translate(${f1(sh * lt * 0.7)} ${f1(-sh * 1.25)})">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}</g>${wr ? `<path d="${path(st0)}" fill="${sk.f}"/>` : ""}</g>`;
+      s += `<clipPath id="${id}">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}${wr ? `<path d="${path(stF)}"/>` : ""}</clipPath>${wr ? `<path d="${path(stF)}" fill="${sk.f}"/>` : ""}<g clip-path="url(#${id})"><path d="${box}" fill="${sk.s}"/><g fill="${sk.f}" stroke="${sk.f}" stroke-width="${f1(w * 0.9)}" transform="translate(${f1(sh * lt * 0.7)} ${f1(-sh * 1.25)})">${L.map((f) => `<path d="${DD[f]}"/>`).join("")}</g>${wr ? `<path d="${path(stF)}" fill="${sk.f}"/>` : ""}</g>`;
       s += (has(L, "A") && has(L, "B") ? nick("A", "B", P.nick[0]) : "") + (has(L, "B") && has(L, "C") ? nick("B", "C", P.nick[1]) : "");
     }
     for (const f of top) { const cc = C[f].slice(1), iw = w * 0.95; s += `<path d="${path(tubePts(cc, (v) => HW[f](v) - 1.5 + (iw + 1.5) * clamp((v - 0.04) * 3)))}" fill="${E.ink}"/><path d="${DD[f]}" fill="${sk.f}"/>`; }   // a part that crosses the others: its own ink, thinning out at the root
@@ -100,7 +102,7 @@ export function arm(o) {
   let s = "";
   if (who === "mateo") {   // key-I1: a soft wide sleeve, a thick roll, the bare forearm comes out of it
     const Cw = [El[0] + f[0] * roll * k, El[1] + f[1] * roll * k], hb = 0.245 * k * q - slim, at = (a, b) => [Cw[0] + f[0] * a * k + n[0] * b * hb, Cw[1] + f[1] * a * k + n[1] * b * hb], z = 1 - cl;
-    const folds = `<path d="${path([U(0.98, 0.24), U(0.78, 0.1), U(0.46, 0.03), U(0.7, 0.16), U(0.86, 0.27)])}" fill="${M.shirtS}" opacity="${f1(z)}"/><path d="${path([U(0.2, -0.02), U(0.42, -0.08), U(0.62, -0.05), U(0.44, 0.0)])}" fill="${M.shirtS}" opacity="${f1(z * 0.8)}"/>` + taperLine([U(0.98, 0.15), U(0.82, 0.03), U(0.62, -0.03)], w * 0.5 * z, { a: 0, b: 0.7 }) + taperLine([U(0.9, -0.2), U(0.74, -0.11), U(0.6, -0.1)], w * 0.45 * z, { a: 0, b: 0.7, col: mix(M.shirtS, E.ink, 0.35) });
+    const folds = `<path d="${path([[...U(1.02, 0.26), 1], U(0.76, 0.12), [...U(0.4, 0.0), 1], U(0.66, 0.17), U(0.84, 0.27)])}" fill="${M.shirtS}" opacity="${f1(z)}"/><path d="${path([[...U(0.1, 0.0), 1], U(0.36, -0.1), [...U(0.72, -0.07), 1], U(0.4, 0.0)])}" fill="${M.shirtS}" opacity="${f1(z * 0.8)}"/>` + taperLine([U(0.98, 0.15), U(0.82, 0.03), U(0.62, -0.03)], w * 0.5 * z, { a: 0, b: 0.7 }) + taperLine([U(0.9, -0.2), U(0.74, -0.11), U(0.6, -0.1)], w * 0.45 * z, { a: 0, b: 0.7, col: mix(M.shirtS, E.ink, 0.35) });
     s = join([seg(El, W, v.F, { tip: true, root: true })], sk.f, sk.s, veins) + join([seg(S, El, v.U, { root: true }, -0.045 * bs), seg(El, Cw, v.S, { root: true, tip: false })], M.shirt, M.shirtS, folds, 1) + (roll > 0.1 ? crease(0.2) : "");
     s += join([[at(-0.1, -0.94), at(0.0, -1.07), at(0.09, -0.99), at(0.13, -0.5), at(0.138, 0.1), at(0.12, 0.7), at(0.08, 1.02), at(-0.02, 1.08), at(-0.11, 0.93), at(-0.07, 0.45), at(-0.055, 0), at(-0.07, -0.5)]], M.shirt, M.shirtS, taperLine([at(0.1, -0.5), at(0.03, -0.1), at(0.02, 0.3)], w * 0.45, { a: 0.3, b: 0.4, col: mix(M.shirtS, E.ink, 0.45) }) + taperLine([at(-0.03, 0.75), at(0.02, 0.35), at(0.0, -0.1)], w * 0.35, { a: 0.3, b: 0.5, col: M.shirtS }));
   } else {   // key-I8: a short wide indigo sleeve that ends above the elbow, a cream band, dots, one sprig; the elbow is bare
