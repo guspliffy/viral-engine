@@ -1,8 +1,10 @@
-# HANDOFF: legend-manananggal ("the cold feet"; Philippines; recipe A, all code) (FINAL 22 Dec 2026 20:16 Berlin)
-**STATUS: story v2 LOCKED by Jonny 22 Dec 2026 15:06 Berlin (hook 1, cold foot ending; card cmsg_01YCKTvBCTSRKePBnonvhTQZTiAhSAKVy67PY1YhWHy9Dm). NO BUILD YET: he chooses the build order of the six legends himself.** **LOOK OK by Jonny 22 Dec 2026 20:15 Berlin** (tapped "Look OK", card cmsg_01YCKTvBCTSRKePBnonvhTQZP5sR6QMkdzf8gsoQtKcuox; he saw design/look-board.jpg and the list of corrections).
-- Files: STORY.md (34 shots, 88 s with the real voices), lines.json (26 lines, N J M T; "Manananggal" is spoken ma-na-nang-GAL), HOOKS.md, design/DESIGN.md (section 5 = what the build corrects against the pictures), design/look-board.jpg, design/codex/v2/ (sheet, I1, I7, I8 painted). I3 was not repainted: shot from STORY.md + DESIGN.md. v1-tame/ = rejected look; only its key-I3.png still helps for the staging of the hug with the salt (shot 18).
-- Next: his word on the build order. Then ONE build thread starts from this file: read STORY.md, DESIGN.md (section 5 wins over the pictures), lines.json, vo/.
-- Must hold: the viewer knows whose legs (yellow = Mateo); no sun before the third crow; shots 13 and 34 are the same foot move; the kiss is the first major chord; no wound; the mother is never a villain; not posted back to back with Teke Teke (half a body too) or the wife who never eats.
-- **Codex pictures: done** 22 Dec 19:50 Berlin (gpt-6-luna low, one try each; week 95 % after). No more tries.
-- **Voices: done** (vo/Lxx.wav + words.json, vo/VOICES.md). STORY.md times are measured with them: 88 s. Throwaway branches for Jonny to delete: voices/manananggal-a, voices/manananggal-b.
-- **Open: nothing on story, voices or look.** He has not listened to the voices yet. Build guess $80-105 (one creature in two parts + Mateo's split, one new set).
+# HANDOFF: legend-manananggal ("the cold feet"; Philippines; recipe A, all code): BUILD thread
+**STATUS 22 Dec 2026 ~20:35 Berlin: design wave running.** Story + look LOCKED by Jonny (15:06, 20:15), build order "Both now" (20:16). Branch `manananggal-video` (pushed after every step).
+- Read: STORY.md, design/DESIGN.md (section 5 wins), SHOT-SPEC.md (state table!), briefs/. Clock: `python3 make-timing.py <raw vo> out/mn/vo` -> timing.json (102.3 s 1x = 94.7 s posted). Raw voices: project files vo/ (run `node tools/svg2d/wordcheck.mjs <copy> --fix` first).
+- Code: LIB/legend-mnn-look.mjs (light clock), legend-mnn-plan.mjs (views), board.mjs (wires s1, s2). Design wave (4 creative-directors, own files): D1 CAST/mnn-tala*.mjs + mnn-wings, D2 CAST/mnn-feet / legs / petals + LIB/legend-mnn-props, D3 CAST/mnn-heads / hands / bodies, D4 LIB/legend-mnn-yard.
+- Method = Kuntilanak / Sayona: designers code everything, then TWO composers (SA 1-17, SB 18-34) code the shots: LIB/legend-mnn-scene-a.mjs / -b.mjs + s1 / s2. One design check, one fix pass, one frame check BY CLAUDE (no Codex), farm render, 1.08x, delivery.
+- Rules of this build: no Codex or Sol frame check; Codex for the cover only (gpt-6-luna low; prompt cover/cover-prompt.md in the project files); no old PotatoBrawl sounds; Tala really dangerous; simple hands.
+- Must hold: whose legs (yellow = Mateo); no sun before the third crow; 13 and 34 the same foot move; the kiss = first major chord; no wound; the mother never a villain. Not posted back to back with Teke Teke or the wife who never eats.
+- Meter: start + layout $3.23 before the design wave.
+## Next
+1. Design check (one fresh creative-director, DESIGN-CHECK.md), blocking fixes. 2. Composers. 3. Song (kundiman, minor to major at the kiss) + mix. 4. Frame check + fix pass. 5. Farm, 1.08x, cover, DELIVERY.md, ledger, PR.
