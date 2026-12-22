@@ -4,7 +4,7 @@ const { SC, lin, seg, track, exprs, head, breath, view, punch, cam, G, Ma, at } 
 const D = {};
 // ---------------------------------------------------------------- shot 7
 D[7] = (t, x) => { const m = x.cues.mama_at_glass, V = cam("GLASS-NEAR", t, x, { z: 1.05, at: [540, 800] });
-  return SC.scene(V, t, { die: x.die, frost: 0.45, wreath: false, cast: [ Ma(at("mama", track(t, 56, [24.0, 26, 12, 0.05]), 122, 180), "glassFront", { st: { drop: true, u: lin(t, 25.05, 27), lean: breath(t) * 0.5 },
+  return SC.scene(V, t, { die: x.die, frost: 0.45, wreath: false, cast: [ Ma(at("mama", track(t, 56, [24.0, 26, 12, 0.05]), 122, 180), "glassFront", { st: { u: 0.1 * lin(t, 25.05, 25.8), lean: breath(t) * 0.5 },
     head: head(t, { expr: (q) => exprs(q, "loving", [m, "peer", 8], [m + 0.45, "dread", 16]), look: (q) => track(q, [-0.5, 0.2], [m, [0.3, 0.1], 5], [m + 0.35, [0, 0.12], 5], [25.35, [0.7, 0.4], 5]), roll: (q) => track(q, -4, [m + 0.3, 2, 14]) }) })] }); };
 
 // ---------------------------------------------------------------- shot 8

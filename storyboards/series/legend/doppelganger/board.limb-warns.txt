@@ -5,7 +5,6 @@ intended * ARM_SHORT mama.*   foreshortened toward the viewer, 1.7-1.9 heads, re
 intended * ARM_SHORT papa.*   foreshortened toward the viewer, 1.7-1.9 heads, reads right in the strips
 intended S19 ARM_RATIO dg.*   hand raised before the chest, forearm toward the viewer
 intended * WRIST_BEND klara.L   spoon fist: the hand turns up from a forearm lying on the table, as in key I1
-intended S13 WRIST_BEND mama.*   hand laid round Klara's head, seen from its back
 intended * HAND_IN_FACE *   hand on hair / brow, or a hand far behind a head in the foreground: looked at
 intended S07 *_POP mama.*   she steps up to the pane from below the frame at the cut
 intended S08 LEG_POP dg.*   running legs at full stride, about 68 px
@@ -13,12 +12,9 @@ intended S24 HAND_EDGE dg.*   the hand leaves the frame with her
 intended S25 HAND_EDGE papa.*   Papa's hand with the match comes in from the frame edge
 intended S18 HAND_EDGE mama.*   close-up of two hands, her sleeve enters at the edge
 intended S01 HAND_EDGE papa.*   Papa cut by the frame edge as in key I1
-intended S02 *_POP klara.*   her hand leaves the table in one quick reach for the pane, the cut follows the move
 intended S03 *_POP klara.*   the same reach in close-up (head 760 px): the size makes the speed
-intended S19 ELBOW_UP klara.*   close-up of the hanging sleeve, shoulder off the frame
 intended S22 ARM_POP mama.*   she opens the shawl with a swing, 4 px over the limit
 intended S01 HAND_EDGE *   close-up of the two faces, hands cross the lower frame edge with their sleeves
-intended S02 WRIST_BEND mama.*   her hand lies flat on the child's hair, the last frames of a held stroke
 intended S02 HAND_EDGE klara.*   close-up of her face, the spoon hand crosses the lower frame edge with its sleeve
 intended S02 ARM_RATIO klara.*   her forearm lies on the table toward the viewer (22 Dec fix round, looked at in stills at 5.4, 6.0, 6.8)
 intended S19 ARM_RATIO klara.*   the held arm: forearm toward the viewer, only her sleeve is in frame
