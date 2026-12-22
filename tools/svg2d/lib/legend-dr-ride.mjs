@@ -24,7 +24,7 @@
 // Deterministic (hash seeds only, no Math.random, no clock).
 import * as DR from "./legend-dr-look.mjs";
 import * as DP from "./legend-dr-plan.mjs";
-const { M, E, hash, lerp, clamp, mix, n, smoothPath, taper, wob } = DR;
+const { M, E, hash, lerp, clamp, mix, n, smoothPath, taper, wob, blades } = DR;
 const X0 = -60, X1 = 1140, Y0 = -60, Y1 = 1980;
 const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const wrap = (x, p) => ((x % p) + p) % p;
@@ -512,7 +512,61 @@ function GRIP(t, st) {
   }
   return frame({ back: b, ...snow3(t, st, 6, 80), over: `<g style="mix-blend-mode:screen">${over}</g>` });
 }
-const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK, SADDLE, UNDER, SMILE, FAR, LEAP, GRIP };
+// ---- WINDOW: outside the turf farmhouse at night: stacked turf, snow on the grass roof, a low plank frame with small panes, warm lamp light inside.
+// opening = DP.WINDOW.window (520 x 640 at 560,1000); the glass area is the clip of `mid` (the room) and the hole in the riders' shadow clip.
+function WINDOW(t, st) {
+  const V = DP.VIEWS.WINDOW.at, sd = SEEDS(st), Wn = V.window, ox0 = Wn.x - Wn.w / 2, ox1 = Wn.x + Wn.w / 2, oy0 = Wn.y - Wn.h / 2, oy1 = Wn.y + Wn.h / 2, FW = 40, T = t * (st.speed ?? 1);
+  const lampX = V.lamp.x, lampY = V.lamp.y, fl = 0.9 + 0.06 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 11.7 + 2) * Math.sin(t * 2.1), lampOn = clamp(st.lamp ?? 1);
+  const wallTop = 470, ground = 1470;
+  let b = sky(wallTop + 40, { low: mix(M.skyLow, M.sky2, 0.3) }) + clouds(t, { count: 5, y0: 40, y1: 330, seed: 91 + sd, speed: 12 }) + mountains(12 * T, wallTop + 30, 170, 29 + sd, { step: 170 });
+  // the grass roof with snow: a thick shaggy band with eaves
+  const roof = []; for (let x = X0; x <= X1 + 80; x += 50) roof.push([x, 330 + 14 * Math.sin(x * 0.012) + jit(sd + x, 9)]);
+  b += fill(P(roof, false, 0.5) + `L${X1 + 80},${wallTop + 40}L${X0},${wallTop + 40}Z`, M.turfD) + fill(P(roof.map(([x, y]) => [x, y + 26 + jit(x + 3, 7)]), false, 0.5) + `L${X1 + 80},${wallTop + 40}L${X0},${wallTop + 40}Z`, M.turf, 0.95);
+  b += blades(X0, X1, 372, 60, 140, 5 + sd, [M.turf, M.turfD, mix(M.turf, M.snow, 0.3)], 0.4);
+  b += drift(X0, X1, 296, 360, 55 + sd, { amp: 16, per: 90, cols: [M.snowS, M.snow, M.snowL] });
+  for (let i = 0; i < 20; i++) { const x = X0 + 1200 * (i + hash(sd + i)) / 20, hh = 20 + 50 * hash(sd + i + 3); b += line(`M${n(x)},${n(372)}q${n(jit(i, 6))},${n(hh * 0.6)} ${n(jit(i + 2, 4))},${n(hh)}`, 3 + 2 * hash(sd + i), M.turfD, 0.8); }
+  // the turf wall: one pattern of herringbone turf blocks, snow ledges and grass fringes
+  const pid = DR.uid("tp"), tw = 260, th = 116; let tile = `<rect width="${tw}" height="${th}" fill="${M.turfD}"/>`;
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) { const x = k * 90 + (r ? 45 : 0) - 10, y = r * 58 + 2, q = 100 + r * 9 + k; for (const xo of [0, 260]) if (x + xo < tw + 10) { tile += fill(P([[x + xo, y + 6], [x + xo + 40, y], [x + xo + 82, y + 4], [x + xo + 86, y + 30], [x + xo + 80, y + 54], [x + xo + 40, y + 52], [x + xo + 2, y + 54]], true, 0.35), M.turf) + fill(P([[x + xo + 4, y + 6], [x + xo + 40, y + 1], [x + xo + 80, y + 5], [x + xo + 74, y + 17], [x + xo + 40, y + 12], [x + xo + 8, y + 17]], true, 0.4), mix(M.turf, M.snowL, 0.22), 0.9); for (let d = 0; d < 6; d++) tile += line(`M${x + xo + 8 + 12 * d},${y + 30 + jit(q + d, 8)}l${8},${-10 - 6 * hash(q + d)}`, 2.2, d % 2 ? M.turfD : mix(M.turf, M.snowS, 0.4), 0.8); } }
+  b += `<defs><pattern id="${pid}" width="${tw}" height="${th}" patternUnits="userSpaceOnUse">${tile}</pattern></defs><rect x="${X0}" y="${wallTop}" width="${X1 - X0}" height="${ground - wallTop + 70}" fill="url(#${pid})"/>`;
+  for (let i = 0; i < 22; i++) { const x = lerp(X0, X1, hash(sd + i * 3)), y = lerp(wallTop + 20, ground - 30, hash(sd + i * 3 + 1)); b += fill(blob(x, y, 40 + 90 * hash(sd + i), 14 + 24 * hash(sd + i + 5), sd + i * 7, 0.25, 8), i % 3 ? M.turfD : mix(M.turf, M.snowS, 0.3), 0.32); }
+  for (let i = 0; i < 9; i++) { const y = wallTop + 58 * Math.round((i * 1.7 + 1) % 14), x = lerp(X0, X1, hash(sd + i + 60)); b += fill(P([[x, y + 2], [x + 60, y - 12], [x + 130, y - 8], [x + 170, y + 6], [x + 90, y + 10]], true, 0.45), M.snowL, 0.8) + fill(P([[x + 12, y + 4], [x + 70, y - 6], [x + 150, y], [x + 80, y + 8]]), M.snow, 0.6); }
+  b += `<rect x="${X0}" y="${wallTop - 6}" width="${X1 - X0}" height="14" fill="${M.turfD}" opacity=".7"/>`;
+  // snow ground in front of the wall
+  b += drift(X0, X1, ground, Y1 + 20, 66 + sd, { amp: 18, per: 100, cols: [M.snowS, M.snow, M.snowL] }) + drift(X0 - 200, X1, 1660, Y1 + 20, 67 + sd, { amp: 24, per: 160, cols: [M.snowS, M.snow, M.snowL] }) + fill(blob(0, 1760, 460, 60, 4, 0.2, 9), M.snowS, 0.7);
+  // MID: the room behind the glass (in the opening): back wall planks, a shelf with bowls + herbs, a bed edge, the lamp on its stand
+  const cid = DR.uid("wr"), open = rectD(ox0, oy0, ox1, oy1);
+  let mid = clipR(cid, open) + `<g clip-path="url(#${cid})">` + `<rect x="${ox0}" y="${oy0}" width="${Wn.w}" height="${Wn.h}" fill="${M.wallD}"/>`;
+  for (let x = ox0; x < ox1; x += 52) mid += fill(rectD(x + 2, oy0, x + 50, oy1), mix(M.wall, M.wallD, 0.4 + 0.3 * hash(sd + x)), 0.9) + line(`M${x},${oy0}V${oy1}`, 3, M.woodD, 0.8) + line(`M${x + 14 + 20 * hash(x)},${oy0 + 30}v${300 + 200 * hash(x + 3)}`, 1.8, M.wallL, 0.35);
+  mid += DR.patches([ox0, oy0, ox1, oy1], [M.wallD, M.wallL, M.woodD], 17, 5, 0.25);
+  mid += fill(rectD(ox0 + 300, oy0 + 130, ox1 + 4, oy0 + 150), M.wood) + line(rectD(ox0 + 300, oy0 + 130, ox1 + 4, oy0 + 150), 3.5) + line(`M${ox0 + 330},${oy0 + 130}v-4M${ox1 - 20},${oy0 + 130}v-4`, 3, E.ink);
+  for (const [bx, w] of [[ox0 + 350, 48], [ox0 + 412, 40], [ox0 + 468, 36]]) mid += fill(P([[bx - w / 2, oy0 + 130], [bx - w / 2 + 4, oy0 + 98], [bx + w / 2 - 4, oy0 + 98], [bx + w / 2, oy0 + 130]], true, 0.35), M.clay) + fill(pc([[bx - w / 2 + 4, oy0 + 124], [bx - w / 2 + 6, oy0 + 104], [bx - 2, oy0 + 104], [bx - 2, oy0 + 124]]), M.clayD, 0.5) + line(P([[bx - w / 2, oy0 + 130], [bx - w / 2 + 4, oy0 + 98], [bx + w / 2 - 4, oy0 + 98], [bx + w / 2, oy0 + 130]], true, 0.35), 3);
+  for (let k = 0; k < 4; k++) { const hx = ox0 + 60 + k * 36; mid += line(`M${hx},${oy0 + 20}V${oy0 + 70 + 14 * k}`, 2.4, M.woodD) + fill(P([[hx - 12, oy0 + 66 + 14 * k], [hx - 6, oy0 + 120 + 14 * k], [hx, oy0 + 138 + 14 * k], [hx + 7, oy0 + 118 + 14 * k], [hx + 12, oy0 + 66 + 14 * k]], true, 0.4), [M.herb, M.herbY, M.herbP, M.herb][k], 0.9); }
+  mid += fill(P([[ox0 - 10, oy1 - 150], [ox0 + 150, oy1 - 190], [ox0 + 230, oy1 - 130], [ox0 + 220, oy1 + 10], [ox0 - 10, oy1 + 10]], true, 0.3), M.rug) + fill(P([[ox0 - 10, oy1 - 110], [ox0 + 140, oy1 - 150], [ox0 + 190, oy1 - 110], [ox0 + 190, oy1 - 40], [ox0 - 10, oy1 - 40]], true, 0.3), mix(M.rug, M.linen, 0.25), 0.8) + line(`M${ox0 + 10},${oy1 - 90}l24,-8l24,8l24,-8l24,8l24,-8`, 3, M.rugPat, 0.8) + line(P([[ox0 - 10, oy1 - 150], [ox0 + 150, oy1 - 190], [ox0 + 230, oy1 - 130], [ox0 + 220, oy1 + 10]], false, 0.3), 4);
+  mid += fill(pc([[ox1 - 250, oy1 - 108], [ox1 + 4, oy1 - 108], [ox1 + 4, oy1 - 88], [ox1 - 250, oy1 - 88]]), M.wood) + fill(rectD(ox1 - 240, oy1 - 88, ox1 - 222, oy1 + 8), M.woodD) + fill(rectD(ox1 - 36, oy1 - 88, ox1 - 18, oy1 + 8), M.woodD) + line(pc([[ox1 - 250, oy1 - 108], [ox1 + 4, oy1 - 108], [ox1 + 4, oy1 - 88], [ox1 - 250, oy1 - 88]]), 3.5);
+  if (lampOn > 0.01 && st.lampBody !== false) { const bx = lampX, by = oy1 - 108; mid += fill(pc([[bx - 26, by], [bx + 26, by], [bx + 20, by - 14], [bx - 20, by - 14]]), M.iron) + fill(P([[bx - 22, by - 12], [bx - 30, by - 48], [bx - 14, by - 82], [bx + 14, by - 82], [bx + 30, by - 48], [bx + 22, by - 12]], true, 0.4), mix(M.win, M.deep, 0.0), 0.95) + fill(blob(bx, by - 46, 11 * fl, 23 * fl, 3, 0.1, 7), E.flameCore) + line(P([[bx - 22, by - 12], [bx - 30, by - 48], [bx - 14, by - 82], [bx + 14, by - 82], [bx + 30, by - 48], [bx + 22, by - 12]], true, 0.4), 3.4) + fill(pc([[bx - 16, by - 82], [bx + 16, by - 82], [bx + 8, by - 96], [bx - 8, by - 96]]), M.iron) + line(pc([[bx - 16, by - 82], [bx + 16, by - 82], [bx + 8, by - 96], [bx - 8, by - 96]]), 3); }
+  mid += `</g>`;
+  // FRONT: panes with glass glints, muntins, frame planks with grain + snow on the outer sill, frost in the corners, the riders' shadow (not over the glass)
+  let front = "";
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const x0 = ox0 + c * Wn.w / 2, y0 = oy0 + r * Wn.h / 3, w = Wn.w / 2, h = Wn.h / 3; front += fill(rectD(x0 + 6, y0 + 6, x0 + w - 6, y0 + h - 6), M.runL, 0.05) + fill(pc([[x0 + 22, y0 + h - 8], [x0 + 60, y0 + 8], [x0 + 82, y0 + 8], [x0 + 44, y0 + h - 8]]), E.white, 0.1 + 0.05 * Math.sin(t * 0.8 + r + c)) + fill(pc([[x0 + 100, y0 + h - 8], [x0 + 114, y0 + 8], [x0 + 122, y0 + 8], [x0 + 108, y0 + h - 8]]), E.white, 0.08); }
+  const mu = (x0, y0, x1, y1) => fill(rectD(x0, y0, x1, y1), M.wood) + fill(rectD(x0, y0, x0 + (x1 - x0) * 0.3 + 1, y1), M.woodL, 0.55) + line(rectD(x0, y0, x1, y1), 3.4, E.ink, 0.9);
+  front += mu(Wn.x - 7, oy0, Wn.x + 7, oy1) + mu(ox0, oy0 + Wn.h / 3 - 7, ox1, oy0 + Wn.h / 3 + 7) + mu(ox0, oy0 + 2 * Wn.h / 3 - 7, ox1, oy0 + 2 * Wn.h / 3 + 7);
+  const plank = (d, grain) => fill(d, M.wood) + `<g>` + DR.dabs(grain, 7, 14, [M.woodD, M.woodL], 70, 2.4, 0.5) + `</g>` + line(d, 4.4, E.ink);
+  const fr = [[ox0 - FW, oy0 - FW, ox1 + FW, oy0], [ox0 - FW, oy1, ox1 + FW, oy1 + FW + 6], [ox0 - FW, oy0, ox0, oy1], [ox1, oy0, ox1 + FW, oy1]];
+  for (const [x0, y0, x1, y1] of fr) front += plank(rectD(x0, y0, x1, y1), [x0, y0, x1, y1]) + fill(rectD(x0 + 2, y0 + 2, x1 - 2, y0 + (y1 - y0) * 0.3), M.woodL, 0.35);
+  front += fill(P([[ox0 - FW - 30, oy1 + FW + 4], [ox0 - 10, oy1 + FW - 14], [Wn.x, oy1 + FW - 20], [ox1 + 10, oy1 + FW - 14], [ox1 + FW + 30, oy1 + FW + 4], [Wn.x, oy1 + FW + 12]], true, 0.4), M.snowL) + fill(P([[ox0 - FW - 14, oy0 - FW], [ox0 + 80, oy0 - FW - 20], [Wn.x, oy0 - FW - 12], [ox1 - 60, oy0 - FW - 22], [ox1 + FW + 14, oy0 - FW]], true, 0.4), M.snowL, 0.95);
+  for (const [fx, fy, a] of [[ox0, oy1, -0.8], [ox1, oy1, -2.34], [ox0, oy0, 0.8], [ox1, oy0, 2.34], [ox0 + Wn.w / 2 - 7, oy1, -1.4], [Wn.x - Wn.w / 4, oy1, -1.9]]) { const r = fern(fx, fy, a, 130 + 40 * hash(fx + fy), 0, fx * 0.1, 1); front += line(r.w, 2.6, E.white, 0.8) + line(r.w, 6, M.runL, 0.22); }
+  // the riders' shadow slides over snow and wall, left to right (not over the glass)
+  const ru = clamp(st.riders ?? 0); if (ru > 0.001 && ru < 0.999) { const sid = DR.uid("sh"), sx = lerp(-760, 1840, ru), shape = st.shadow ?? `<path d="M-460,200 Q-470,40 -380,10 Q-330,-120 -250,-130 Q-210,-210 -170,-130 Q-120,-110 -90,-30 Q-40,-90 0,-80 Q30,-90 70,-60 Q120,-30 150,10 Q260,-20 330,40 Q420,-10 470,-70 Q500,-120 520,-60 Q530,20 480,80 Q430,200 400,260 L330,270 L340,160 L250,150 L220,270 L150,270 L140,150 L-50,150 L-60,270 L-140,270 L-150,150 L-260,150 L-300,270 L-380,270 L-400,160Z" fill="#000"/>`;
+    front += `<clipPath id="${sid}"><path clip-rule="evenodd" d="M${X0},${Y0}H${X1}V${Y1}H${X0}Z${open}"/></clipPath><g clip-path="url(#${sid})"><g transform="translate(${n(sx)},1300)" opacity=".62" style="mix-blend-mode:multiply" fill="${M.blackD}">${shape}</g></g>`; }
+  // OVER: the lamp's warm light on the girl's side of the glass + a spill over the snow below the window
+  let over = ""; const gid = DR.uid("lm"), g2 = DR.uid("lm"); const k = lampOn * fl;
+  over += `<defs>${radial(gid, lampX, lampY - 40, 330, [[0, E.flame, 0.5 * k], [0.3, E.flame, 0.26 * k], [0.65, M.halo, 0.08 * k], [1, M.halo, 0]])}${grad(g2, oy1 + FW, 1800, [[0, E.flame, 0.34 * k], [1, E.flame, 0]])}</defs>`;
+  over += `<g clip-path="url(#${cid})"><rect x="${ox0}" y="${oy0}" width="${Wn.w}" height="${Wn.h}" fill="url(#${gid})" style="mix-blend-mode:screen"/></g>`;
+  over += `<path d="${pc([[ox0 - FW, oy1 + FW], [ox1 + FW, oy1 + FW], [ox1 + 330, 1800], [ox0 - 330, 1800]])}" fill="url(#${g2})" style="mix-blend-mode:screen"/>`;
+  return frame({ back: b, mid, front, over });
+}
+const VIEWFN = { SIDE, FRONT, PAIR, HERFACE, NECK, SADDLE, UNDER, SMILE, FAR, LEAP, GRIP, WINDOW };
 export function ride(view, t = 0, st = {}) {
   const f = VIEWFN[view]; if (!f) throw new Error(`ride: no view "${view}" (have ${Object.keys(VIEWFN).join(", ")})`);
   const r = f(t, st), at = DP.VIEWS[view].at;

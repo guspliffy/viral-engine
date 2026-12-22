@@ -19,7 +19,7 @@ const [what = "views", ...rest] = process.argv.slice(2); const b = await chromiu
 const names = rest.length ? rest : Object.keys(TS);
 const sizes = {}; 
 if (what === "views") {
-  const cw = 225, ch = 400; let g = ""; names.forEach((nm, i) => { const svg = frameSvg(nm, TS[nm], {}, true); sizes[nm] = Math.round(svg.length / 1024); g += `<svg x="${(i % 4) * cw}" y="${Math.floor(i / 4) * ch}" width="${cw}" height="${ch}" viewBox="0 0 1080 1920">${svg}</svg>`; });
+  const cw = 225, ch = 400; let g = ""; names.forEach((nm, i) => { const svg = frameSvg(nm, TS[nm], {}, true).replace(/(id="|url\(#|href="#)(dr|k)/g, `$1c${i}$2`); sizes[nm] = Math.round(svg.length / 1024); g += `<svg x="${(i % 4) * cw}" y="${Math.floor(i / 4) * ch}" width="${cw}" height="${ch}" viewBox="0 0 1080 1920">${svg}</svg>`; });
   await shot(page, wrapSvg(g, 900, Math.ceil(names.length / 4) * 400).replace("<svg ", "<svg style='display:block' "), 900, Math.ceil(names.length / 4) * 400, `${OUT}/ride-views.jpg`); console.log(JSON.stringify(sizes), "KB");
 } else if (what === "one") {
   const nm = names[0], t = Number(names[1] ?? TS[nm] ?? 1) || TS[nm]; const svg = frameSvg(nm, t, {}, false); console.log(nm, Math.round(svg.length / 1024), "KB");
