@@ -1,6 +1,6 @@
 # The Wendigo: delivery, 22 Dec 2026
 
-WATCH: final/wendigo-1.08x.mp4 (102.2 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Sheet: sheets/final-sheet.jpg.
+WATCH AND POST: final/wendigo-1.08x-v2.mp4 (22 Dec evening, Jonny's notes; the first version was wendigo-1.08x.mp4) (102.2 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Sheet: sheets/final-sheet.jpg.
 Cover: cover/wendigo-cover-9x16.jpg (Codex painted it whole, title in the picture). Post pack: POST-PACK.md.
 All paths under /mnt/project-files/videos/folklore-legend/wendigo/.
 
@@ -51,3 +51,9 @@ mix -14.1 LUFS, -1.8 dBTP, every line at least 8 dB over music and effects.
 - New, reusable: CAST/wendigo.mjs + wen-dad-head.mjs (gaunt father in four sizes + human), wen-kids + heads (Josie, brother),
   the log cabin (12 views) and frozen lake, pots, tallow candles, bowls; assets/music/wendigo (55 real instrument notes).
 - The film's test: slow burn with growing music. Compare with the other four of 22 Dec at 3 s, 10 s and where viewers leave.
+
+## Version 2 (22 Dec, Jonny watched it: "sec 88 is quite glitchy the pod hold in second99 is glitchy aswell the rest is really good", and "Wendigo")
+- 87.6-89.4 s (28B): her arm goes round behind his neck, his other arm shows round her waist, his fist draws the wick down on to his own shirt in one slow pull.
+- 98.4-100 s (31B) and 93.5-95 s (30A): pose `laughPot` redrawn, the pot upright in front of the belly, one hand on each ear.
+- L03 and L18 read again with "Wendigo" (takes in vo/, the first reads in vo/old-windigo/), subtitles changed. No cut moved; a frame diff finds changes only in those five places.
+- Lesson: both were hands on a prop, passed on small stills. Look at every held prop once at full size, both hands and what they hold.
