@@ -58,7 +58,7 @@ const sym = (a, N) => { const o = a.slice(); for (let i = a.length; i < N; i++) 
 const BACKSKIN = sym([[0, -.2], [.1, -.18], [.18, -.1], [.2, -.03], [.21, .05], [.21, .12], [.2, .18], [.18, .22], [.15, .26], [.1, .3], [0, .33]], 20);
 const TSKIN = { y: [0, 33, 42, 90], T: [
   sym([[0, -.36], [.225, -.29], [.3, -.13], [.314, -.03], [.322, .06], [.322, .14], [.314, .215], [.294, .29], [.256, .365], [.17, .452], [0, .497]], 20),
-  [[.04, -.34], [.235, -.28], [.325, -.14], [.334, -.045], [.33, .045], [.342, .13], [.334, .205], [.312, .275], [.277, .35], [.212, .438], [.085, .498], [-.035, .488], [-.133, .445], [-.21, .378], [-.255, .295], [-.272, .2], [-.27, .1], [-.26, 0], [-.235, -.14], [-.14, -.32]],
+  [[.05, -.3], [.235, -.255], [.325, -.14], [.334, -.045], [.33, .045], [.342, .13], [.334, .205], [.312, .275], [.277, .35], [.212, .438], [.085, .498], [-.035, .488], [-.133, .445], [-.21, .378], [-.255, .295], [-.272, .2], [-.27, .1], [-.26, 0], [-.235, -.14], [-.14, -.32]],
   [[.1, -.31], [.235, -.24], [.305, -.1], [.278, .06], [.335, .225], [.278, .272], [.286, .318], [.262, .345], [.262, .388], [.212, .466], [.12, .506], [.035, .507], [-.035, .485], [-.103, .443], [-.153, .382], [-.185, .29], [-.2, .15], [-.19, 0], [-.15, -.15], [-.05, -.27]],
   [[.17, -.25], [.285, -.2], [.328, -.1], [.342, .015], [.412, .198], [.357, .248], [.37, .298], [.345, .333], [.352, .372], [.322, .458], [.235, .507], [.14, .49], [.06, .445], [0, .385], [-.035, .31], [-.05, .2], [-.045, .1], [-.02, 0], [.02, -.12], [.08, -.22]]] };
 const NSKIN = { y: [0, 30, 60, 90, 135, 180], T: [
@@ -75,7 +75,7 @@ const TF = [
   FK(0, [-.152, .054, .212], [.152, .054, .212], [[-.024, .212], [-.01, .225], [.01, .225], [.024, .212]], 1, [0, .335, .08, .08], [-.325, .12, .055, .095], [.325, .12, .055, .095], [.215, .215], [-.2, .2]),
   FK(16, [-.112, .052, .222], [.19, .052, .184], [[.074, .01], [.092, .13], [.092, .216], [.045, .228]], 1, [.045, .335, .085, .07], [-.318, .125, .06, .1], [.33, .11, .02, .06], [.225, .18], [-.18, .2]),
   FK(33, [-.02, .048, .202], [.246, .052, .104], [[.184, .085], [.208, .15], [.232, .216], [.176, .236]], 1, [.122, .34, .088, .046], [-.29, .14, .072, .102], [.3, .11, .01, .03], [.222, .08], [-.12, .2]),
-  FK(42, [.098, .042, .172], [.292, .06, .05], [[.27, .08], [.3, .16], [.33, .225], [.274, .27]], 0, [.196, .348, .09, .06], [-.25, .172, .085, .106], [.25, .11, .01, .03], [.236, .0], [-.02, .205]),
+  FK(42, [.098, .042, .172], [.335, .056, .05], [[.27, .08], [.3, .16], [.33, .225], [.274, .27]], 0, [.196, .348, .09, .06], [-.25, .172, .085, .106], [.25, .11, .01, .03], [.236, .0], [-.02, .205]),
   FK(90, [.226, .072, .15], [.34, .06, .0], [[.342, .08], [.37, .16], [.4, .198], [.36, .245]], 0, [.343, .334, .13, .0], [-.089, .131, .092, .125], [.2, .11, .01, .03], [.178, .0], [.13, .21])];
 const NF = [
   FK(0, [-.153, .075, .185], [.153, .075, .185], [[-.018, .204], [-.008, .214], [.008, .214], [.018, .204]], 1, [0, .33, .07, .07], [-.35, .155, .05, .085], [.35, .155, .05, .085], [.18, .18], [-.215, .225]),
@@ -145,7 +145,7 @@ const NCAP = { y: [0, 35, 60, 90, 135, 180], T: [
 const PART = .07;   // the parting sits a little to her left
 const NTOP = [[.37, -.12, -.06], [.31, -.3, 0], [.16, -.425, .1], [0, -.45, .13], [-.16, -.425, .1], [-.31, -.3, 0], [-.37, -.12, -.06]];
 const NLINE = [[-.325, .17, -.05, 1], [-.305, .06, .04], [-.285, -.05, .12], [-.23, -.17, .21], [-.12, -.28, .29], [PART, -.36, .32, 1], [.17, -.27, .27], [.25, -.16, .19], [.29, -.05, .12], [.305, .06, .04], [.325, .17, -.05, 1], ...NTOP];
-const NLOCKS = [[.07, [.06, -.35, .32], [-.03, -.262, .325], [-.13, -.205, .32]], [.055, [.02, -.33, .32], [-.045, -.23, .335], [-.075, -.16, .345]], [.075, [.08, -.35, .32], [.17, -.26, .3], [.215, -.165, .29]], [.045, [-.285, -.03, .11], [-.282, .08, .13], [-.25, .165, .18]], [.045, [.285, -.03, .11], [.282, .08, .13], [.25, .165, .18]]];
+const NLOCKS = [[.095, [.1, -.4, .29], [-.015, -.285, .33], [-.125, -.195, .325]], [.09, [.05, -.4, .29], [.155, -.285, .31], [.21, -.165, .29]], [.045, [-.325, -.1, .04], [-.298, .06, .1], [-.262, .17, .16]], [.045, [.325, -.1, .04], [.298, .06, .1], [.262, .17, .16]]];
 const mirS = (L) => L.concat(L.map(([w, ...p]) => [w, ...p.map(([a, b]) => [-a, b])]));
 const NINK = mirS([[.017, [22, 60], [56, 44], [92, 20], [122, -8], [146, -24]], [.014, [38, 34], [70, 22], [104, 2], [132, -16]], [.015, [20, 76], [92, 68], [134, 40], [156, 6]], [.012, [140, 76], [160, 46], [168, 14], [172, -12]]]);
 const NLIGHT = mirS([[.034, [30, 50], [62, 36], [92, 14], [110, -4]], [.026, [50, 74], [104, 60], [134, 30], [146, 4]], [.02, [120, 80], [152, 58], [164, 26]]]);
@@ -155,16 +155,16 @@ const NLIGHT = mirS([[.034, [30, 50], [62, 36], [92, 14], [110, -4]], [.026, [50
 const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .15, mw: 1, mr: 0, mx: 0, pk: 0, sq: 0, puff: 0, bl: .3, iris: 1, lx: 0, ly: 0, wet: 0, red: 0, lash: 0, skew: 0, gulp: 0 };
 export const TOM_EXPR = {
   calm: { bi: .006 }, weep: { open: 0, arc: -.75, bi: .028, bo: -.008, ms: -.6, mw: .8, wet: 1, red: .5, lash: 1, bl: .5 }, worried: { open: .96, bi: .032, bo: -.026, ms: -.5, mw: .75, wet: .5, red: .15, bl: .2 },
-  happy: { open: .8, low: .22, bi: .012, bo: .004, ms: 1.15, mw: 1.12, bl: .8 }, kiss: { open: .4, low: .12, arc: -.5, bi: .02, bo: .002, ms: .25, mw: .5, pk: 1, bl: .85 }, inLove: { open: .9, low: .16, bi: .024, bo: .004, ms: .95, mw: 1, wet: .7, ly: -.05, bl: .8 },
+  happy: { open: .8, low: .22, bi: .012, bo: .004, ms: 1.15, mw: 1.12, bl: .8 }, kiss: { open: 0, arc: -.55, lash: .4, bi: .02, bo: .002, ms: .25, mw: .5, pk: 1, bl: .85 }, inLove: { open: .9, low: .16, bi: .024, bo: .004, ms: .95, mw: 1, wet: .7, ly: -.05, bl: .8 },
   search: { open: 1.08, bi: .02, bo: .004, ms: -.1, mw: .72, skew: .7, bl: .15 }, sly: { open: .74, low: .2, bi: -.006, bo: .02, ms: .85, mx: .55, mw: .92, skew: 1, bl: .35 }, squeeze: { open: 0, low: 0, arc: .25, bi: -.03, bo: -.012, kn: .022, ms: .6, mx: .4, mw: .85, lash: 1, wet: .6, bl: .4, crow: 1 },
   blank: { open: 1.16, bi: .022, bo: .002, ba: .008, ms: -.12, mw: .72, mo: .012, iris: .86, bl: 0 }, ashamed: { open: .66, low: .08, bi: .042, bo: -.022, ms: -.45, mw: .75, ly: .75, lx: -.3, bl: .7 }, dry: { open: .2, low: .3, arc: .1, bi: -.012, bo: -.02, kn: .024, ms: -1, mw: .95, crow: 1, bl: .4 },
   onion: { open: .5, low: .34, bi: .05, bo: -.034, kn: .012, ms: -1.15, mw: 1, mo: .012, sq: .6, wet: 1.3, red: 1, lash: 1, bl: .9 }, fright: { open: 1.32, bi: .05, bo: .004, ba: .012, mo: .06, ms: -.35, mw: .72, mr: .5, iris: .76, bl: 0 }, spent: { open: .56, low: .06, bi: .028, bo: -.03, ms: -.35, mw: .82, mo: .014, wet: .8, red: .6, bl: .3 },
-  laugh: { open: 0, arc: 1, bi: .012, bo: .008, mo: .052, ms: 1.35, mw: 1.25, bl: .9 }, sleep: { open: 0, arc: -.6, ms: .1, mw: .8, bl: .2 }, hush: { open: 1.08, bi: .06, bo: -.022, ms: -.4, mw: .7, wet: .8, red: .2, iris: .88, bl: .2 },
+  laugh: { open: 0, arc: 1, bi: .012, bo: .008, mo: .052, ms: 1.35, mw: 1.25, bl: .9 }, sleep: { open: 0, arc: -.6, ms: .1, mw: .8, bl: .2 }, hush: { open: 1.08, bi: .046, bo: -.016, ms: -.4, mw: .7, wet: .8, red: .2, iris: .88, bl: .2 },
   no: { open: .72, low: .12, bi: .05, bo: -.03, ms: -.7, mw: .8, wet: 1, red: .3, bl: .3 }, clayLook: { open: .94, bi: .004, ms: .02, mw: .8, iris: .96, bl: 0 },
 };
 export const NELL_EXPR = {
   calm: { open: .94 }, brave: { open: 1.02, bi: -.016, bo: .006, kn: .006, ms: -.2, mw: .72, bl: .5 }, urgent: { open: 1.1, bi: .034, bo: -.012, ms: -.4, mw: .85, mo: .008, bl: .5 }, tearHeld: { open: .98, low: .14, bi: .056, bo: -.024, ms: -.85, mw: .72, wet: 1.4, red: .4, bl: .8 },
-  firm: { open: .84, low: .1, bi: -.034, bo: .004, kn: .014, ms: -.5, mw: .72, bl: .5 }, eatLaugh: { open: .0, arc: 1, bi: .016, bo: .008, ms: .8, mw: 1.35, mo: 0, puff: 1, bl: 1 }, dread: { open: 1.2, bi: .05, bo: -.01, ms: -.45, mw: .62, mo: .014, mr: .4, iris: .8, bl: .1 },
+  firm: { open: .84, low: .1, bi: -.034, bo: .004, kn: .014, ms: -.5, mw: .72, bl: .5 }, eatLaugh: { open: .0, arc: 1, bi: .016, bo: .008, ms: 1, mw: 1.4, mo: .026, puff: 1, bl: 1 }, dread: { open: 1.2, bi: .05, bo: -.01, ms: -.45, mw: .62, mo: .014, mr: .4, iris: .8, bl: .1 },
   crying: { open: 1.04, bi: .06, bo: -.022, ms: -.95, mw: .82, sq: .4, wet: 1, red: .7, bl: .8 }, frozen: { open: 1.24, bi: .034, bo: .006, ms: -.1, mw: .5, mo: .016, mr: .8, iris: .74, bl: 0 },
 };
 function expression(T, o) {
@@ -219,21 +219,20 @@ function face(G, C, X, o, col, shadow) {   // -> { svg, skP, at }
   const wsc = (w) => clamp(w / .17, .25, 1), chX = [f.ch, [lerp(-f.ch[0], .3, sm(0, 30, a)), f.ch[1]]];
   if (col.c < .95) chX.forEach((c, i) => { const v = (i ? 1 - sm(8, 34, a) : 1) * X.bl * (1 - col.c); if (v > .03) inn += fillP(curve(oval(...P(c, FZ), .1 * k * (i ? 1 - .5 * sm(0, 34, a) : 1), .058 * k, G.roll * D2R)), col.blush, .3 * v); });
   if (C.who === "nell") for (const [x, y] of [[-.05, .0], [-.015, .018], [.03, -.006], [.0, -.03]]) { const p = P([f.ch[0] + x + .01, f.ch[1] + y - .015], FZ); inn += fillP(curve(oval(...p, .0075 * k, .0065 * k)), mix(M.skinS, M.hairS, .5), .7); if (a < 26) { const q = P([-f.ch[0] - x + .02 * sm(0, 26, a), f.ch[1] + y - .015], FZ); inn += fillP(curve(oval(...q, .0075 * k * (1 - .5 * sm(0, 26, a)), .0065 * k)), mix(M.skinS, M.hairS, .5), .7 * (1 - sm(12, 26, a))); } }
-  if (col.c > .15) for (const [x, y, r] of [[-.62, .024, .012], [-.2, .034, .008], [.5, .026, .0105], [-1.3, .05, .007], [.95, .055, .006]]) { const p = P([f.m[0] + x * (x < 0 ? f.m[2] : Math.max(.03, f.m[3])), f.m[1] + y], FZ); inn += fillP(curve(oval(p[0], p[1], r * k * 1.3, r * k * .8, x * 2)), y < 0 ? M.dirtD : M.dirt, sm(.15, .7, col.c)); }
+  if (col.c > .15) for (const [x, y, r] of [[.1, .026, .019], [-.75, .036, .0085], [.8, .05, .0065]]) { const p = P([f.m[0] + x * (x < 0 ? f.m[2] : Math.max(.03, f.m[3])), f.m[1] + y], FZ); inn += fillP(curve(oval(p[0], p[1], r * k * 1.3, r * k * .8, x * 2)), y < 0 ? M.dirtD : M.dirt, sm(.15, .7, col.c)); }
   // eyes, brows
-  const eyes = [[f.n, -1, f.bw[0]], [f.f, 1, f.bw[1]]].map(([c, sd, bw]) => ({ c, sd, bw, on: c[2] > .066, pt: (u, v) => P([c[0] + sd * u * c[2], c[1] + v], FZ) }));
+  const eyes = [[f.n, -1, f.bw[0]], [f.f, 1, f.bw[1]]].map(([c, sd, bw]) => ({ c, sd, bw, on: c[2] > .053, pt: (u, v) => P([c[0] + sd * u * c[2], c[1] + v], FZ) }));
   at.near = P(f.n, FZ); at.far = P(f.f, FZ);
-  for (const e of eyes) if (e.on) { const v = sm(.066, .086, e.c[2]), q = eye(G, C, X, e, o, col, wsc(e.c[2]), at); ft += v < .98 ? `<g opacity="${Math.round(v * 100) / 100}">${q}</g>` : q; }
+  for (const e of eyes) if (e.on) { ft += eye(G, C, X, e, o, col, wsc(e.c[2]), at); }
   // nose: a short line that becomes the outline
   const no = f.no * (1 - 0); if (no > .03) ft += brush(f.nose.map((p) => P(p, .3)), [.003, .008, .0125, .004].map((v) => v * k), mix(E.ink, col.skinS, .1), Math.round(Math.min(1, no) * 100) / 100);
   if (nz > .1) { const c7 = P([sk[7][0] - .05, sk[7][1]], .2), li = (.32 + .4 * X.pk) * nz * (1 - .55 * (1 - prof)); inn += fillP(curve([P([lerp(sk[5][0], sk[6][0], .45), lerp(sk[5][1], sk[6][1], .55)], .12), P([sk[6][0] + .04, sk[6][1]], .12), P([sk[7][0] + .03, sk[7][1]], .12), c7], [0, 1, 2, 3]), col.lip, li) + fillP(curve([P([sk[7][0] + .03, sk[7][1]], .12), P([sk[8][0] + .04, sk[8][1]], .12), P([lerp(sk[8][0], sk[9][0], .3), lerp(sk[8][1], sk[9][1], .3)], .12), P([sk[8][0] - .035, sk[8][1] + .004], .2), c7], [0, 1, 2, 4]), col.lip, li * 1.15); }
   if (X.lash > .3 && a > 34 && C.who === "tom") { const q = eyes[0], p0 = q.pt(-.42, .02), p1 = q.pt(-.36, .075), p2 = q.pt(-.12, .125); ft += brush([p0, p1, p2], [.003, .01, .002].map((v) => v * k * sm(34, 60, a)), mix(E.ink, col.skinS, .2)); }   // the crease a crying cheek pushes up (key I1)
-  if (X.puff > .2) ft += brush([[-1.25, -.055], [-1.55, .0], [-1.4, .06]].map(([u, v]) => P([f.m[0] + u * f.m[2], f.m[1] + v], FZ)), [.002, .009, .002].map((v) => v * k * X.puff), mix(col.skinS, E.ink, .35));
   ft += mouth(G, C, X, f, mo, talk, col);
   at.mouth = P([f.m[0], f.m[1]], FZ); at.nose = skP[4]; at.chN = P(f.ch, FZ); at.chF = P(chX[1], .2);
   let svg = `<clipPath id="${id}"><path d="${d}"/></clipPath>`, behind = "";
   // the sliver of the far eye behind the bridge of the nose (key I6)
-  const sv = sm(35, 42, a) * (1 - sm(52, 66, a)); if (sv > .05 && C.who === "tom") {
+  const sv = sm(38, 42.5, a) * (1 - sm(52, 66, a)); if (sv > .05 && C.who === "tom") {
     const b = [sk[3][0] + .004, sk[3][1]], w = .034 * sv, S = [[b[0] - .02, b[1] - .12], [b[0] + w * .9, b[1] - .07], [b[0] + w * 1.05, b[1]], [b[0] + w * .75, b[1] + .05], [b[0] - .01, b[1] + .06]].map((p) => P(p, .12)), sd = curve(S, [0, 4]), i2 = uid("s"), shut = Math.max(clamp(o.blink ?? 0), 1 - clamp(X.open / .22)), eo = shut < .6;
     behind = fillP(sd, col.skin) + `<clipPath id="${i2}"><path d="${sd}"/></clipPath><g clip-path="url(#${i2})">` + (eo ? fillP(curve(oval(...P([b[0] + w * .6, b[1] - .006], .12), .03 * k, .042 * k)), col.white) + fillP(curve(oval(...P([b[0] + w * .85, b[1] - .004], .12), .017 * k, .032 * k)), col.iris) : "") + brush([P([b[0] - .01, b[1] - .05 + shut * .05], .12), P([b[0] + w * .6, b[1] - .052 + shut * .06], .12), P([b[0] + w * 1.4, b[1] - .035 + shut * .05], .12)], [.012, .018, .01].map((v) => v * k), E.ink) + `</g>` + line(curve(S, [], false), lw * .8);
     const v = -X.bi * .8; behind += brush([[b[0] - .005, b[1] - .16 + v], [b[0] + w * .6, b[1] - .135 + v], [b[0] + w * 1.0, b[1] - .1]].map((p) => P(p, .12)), [.024, .022, .004].map((q) => q * k), E.ink);
@@ -276,8 +275,8 @@ function eye(G, C, X, e, o, col, sq, at) {
   return r;
 }
 function brow(G, C, X, e, o) {
-  const { k, s } = G, B = clamp(o.blink ?? 0), up = (X.open > 1 ? (X.open - 1) * .06 : 0) - B * .006, sk = X.skew * (e.sd < 0 ? -.006 : .026), pf = 1 - .45 * sm(36, 80, G.a), bi = X.bi * pf, bo = X.bo * pf, sad = Math.max(0, bi - bo) * .16, li = .012 * sm(16, 42, G.a), D = [bo + li, bo * .75 + X.ba * .6 - sad * .3 + li, X.ba + (bi + bo) * .5 - sad * .6 + li, bi * .75 + X.ba * .5 - sad * .4 + li, bi + li], U = [.52, .27, 0, -.27, -.5];
-  return brush(U.map((u, i) => G.P([e.c[0] + e.sd * (u * e.bw - X.kn * i / 4), e.c[1] + C.brow[i] - D[i] - up - sk * (i < 4 ? 1 : .5)], .27)), [.1, .7, 1, .98, .34].map((v) => v * C.browW * k * (e.sd > 0 ? sm(.04, .12, e.bw) * .3 + .7 : 1)), (o.clay ?? 0) > 0 && C.who === "tom" ? mix(E.ink, M.clayD, .3 * o.clay) : E.ink);
+  const { k, s } = G, B = clamp(o.blink ?? 0), up = (X.open > 1 ? (X.open - 1) * .06 : 0) - B * .006, sk = X.skew * (e.sd < 0 ? -.006 : .026), pf = 1 - .45 * sm(36, 80, G.a), bi = X.bi * pf, bo = X.bo * pf, sad = Math.max(0, bi - bo) * .16, li = .012 * sm(16, 42, G.a) + .013 * sm(55, 85, G.a), D = [bo + li, bo * .75 + X.ba * .6 - sad * .3 + li, X.ba + (bi + bo) * .5 - sad * .6 + li, bi * .75 + X.ba * .5 - sad * .4 + li, bi + li], U = [.52, .27, 0, -.27, -.5];
+  return brush(U.map((u, i) => G.P([e.c[0] + e.sd * (u * e.bw - X.kn * i / 4), e.c[1] + C.brow[i] - D[i] - up - sk * (i < 4 ? 1 : .5)], .27)), [.1, .7, 1, .98, .34].map((v) => v * C.browW * k * (e.sd > 0 ? sm(.045, .1, e.bw) : 1)), (o.clay ?? 0) > 0 && C.who === "tom" ? mix(E.ink, M.clayD, .3 * o.clay) : E.ink);
 }
 function mouth(G, C, X, f, mo, talk, col) {
   const { k, lw, P } = G, [cx, cy, hn, hf] = f.m, wd = X.mw * lerp(1, .82, talk * (1 - X.mr)) * lerp(1, .78, X.mr * clamp(mo * 14)) * (1 - .3 * X.pk), F = ([u, y], up = 0) => P([cx + u * (u < 0 ? hn : hf) * wd, y], .28), N = 9, up = [], lo = [], ink = mix(E.ink, col.lip, .18);
@@ -310,7 +309,7 @@ function ear(G, C, c, col, far = 0) {
 }
 function finish(o, C, G, back, front, at, F) {
   at.neckTop = G.P([lerp(0, -.1, sm(0, 45, G.a)) * (1 - sm(100, 180, G.a)), .4], -.02);
-  logHead({ owner: o.owner ?? C.who, head: [o.x, o.y], rot: G.roll, headH: G.k, headW: .95 * G.k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: [at.neckTop[0], at.neckTop[1] + .4 * G.k], k: 1, view: G.a < 60 ? "front" : G.a < 110 ? "side" : "back", hidden: true });
+  logHead({ owner: o.owner ?? C.who, head: [o.x, o.y], rot: G.roll, headH: G.k, headW: .95 * G.k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: [at.neckTop[0] - Math.sin(G.roll * D2R * .5) * .4 * G.k, at.neckTop[1] + Math.cos(G.roll * D2R * .5) * .4 * G.k], k: 1, view: G.a < 60 ? "front" : G.a < 110 ? "side" : "back", hidden: true });
   const { crown, chin, mouth, eyeL, eyeR, earL, earR, cheekL, cheekR, neckTop, lash, noseTip, plaitTie } = at; return { back, front, at: { crown, chin, mouth, eyeL, eyeR, earL, earR, cheekL, cheekR, neckTop, lash, noseTip, plaitTie } };
 }
 
@@ -331,7 +330,7 @@ export function tomHead(o) {
   for (const it of SHADES) hf += fillP(curve(pts(it, .1), it.tips), col.hairS);
   // light strokes: short hand-made marks beside the swoop
   const strokes = [[[-.33, -.3], [-.27, -.335], [-.2, -.345]], [[.0, -.44], [.08, -.455], [.17, -.435]], [[-.36, -.13], [-.31, -.17], [-.25, -.19]]], st42 = [[[165, 300], [215, 265], [265, 250]], [[430, 168], [500, 170], [570, 172]], [[205, 385], [245, 355], [300, 345]]], st90 = [[[300, 460], [360, 475], [440, 465]], [[620, 210], [690, 215], [760, 260]], [[640, 420], [720, 425], [800, 435]]];
-  strokes.forEach((p, i) => { const q = keyed(HY, [p.map(warp), p, st42[i].map(f42), st90[i].map(f90)], hy).map((v) => HP(v, .05)); hf += brush(q, [.002, .017, .002].map((v) => v * k), col.hairL, .9); });
+  if (k > 230) strokes.forEach((p, i) => { const q = keyed(HY, [p.map(warp), p, st42[i].map(f42), st90[i].map(f90)], hy).map((v) => HP(v, .05)); hf += brush(q, [.002, .017, .002].map((v) => v * k), col.hairL, .9); });
   for (const [w, it] of LINES) { const p = pts(it, .1), n = p.length; hf += brush(p, p.map((_, i) => (i === 0 || i === n - 1 ? .15 : .75 + .35 * Math.sin(Math.PI * i / (n - 1))) * w * .0165 * k), E.ink); }
   FRONTLOCKS.forEach((it, i) => { hf += lock(it, .04, 11 + i); if (!i) hf += fillP(curve(pts(DEEP, .04), DEEP.tips), col.hairS); });
   const rf = R ? rimRun(F.skP, R, k, .011) : "";
