@@ -37,15 +37,15 @@ export function leftw({ t, tips = 0, luz, face = {}, z = 1, gust = 0 }) {
   const Y = YD.yard("LEFTW", t, { gust }), W = featherWall("LEFTW", { t, tips }), h = owlHead({ ...V.LEFTW.heads.owl, t, rim: RIM.moonL, ...face }), L = girl({ pose: "lean", ...luz }, t);
   return g(LP.cam(z, [600, 900]), Y.back + W.back + h.back + h.front + L.svg + W.front + Y.front + Y.light);
 }
-export function rightw({ t, arms = 0, luz, bump = {}, grandma = null, z = 1, dx = 0, gust = 0 }) {
-  const Y = YD.yard("RIGHTW", t, { gust }), W = featherWall("RIGHTW", { t, arms, bump }), L = girl(luz, t), G = grandma ? gma("tiny", { ...V.RIGHTW.heads.gma, t, view: "away", knots: 12, rim: RIM.moonR, ...grandma.st }, { blink: gmaBlink(t, 3), ...grandma.head }) : null;
-  return g(LP.cam(z, [480, 1050], [dx, 0]), Y.back + (G ? G.svg : "") + W.back + L.svg + W.front + Y.front + Y.light);
+export function rightw({ t, arms = 0, luz, bump = {}, grandma = null, z = 1, dx = 0, gust = 0, inside = false }) {      // inside: her arms go out in the dark of the hole (a mask along its middle)
+  const Y = YD.yard("RIGHTW", t, { gust }), W = featherWall("RIGHTW", { t, arms, bump }), L = girl(luz, t), id = LZ.uid("hole"), G = grandma ? gma("tiny", { ...V.RIGHTW.heads.gma, t, view: "away", knots: 12, rim: RIM.moonR, ...grandma.st }, { blink: gmaBlink(t, 3), ...grandma.head }) : null;
+  return g(LP.cam(z, [480, 1050], [dx, 0]), Y.back + (G ? G.svg : "") + W.back + (inside ? `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="385" x2="465" y1="0" y2="26"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1400" height="2200"><rect x="-100" y="-100" width="1400" height="2200" fill="url(#${id}g)"/></mask><g mask="url(#${id})">${L.svg}</g>` : L.svg) + W.front + Y.front + Y.light);
 }
 export function feath({ t, rise = 0, part = 0, luz = null, foot = null, z = 1, dy = 0 }) {
   const Y = YD.yard("FEATH", t), W = featherWall("FEATH", { t, rise, part }); let mid = "", top = "";
-  if (foot) {
-    const F = nico("foot", { x: V.FEATH.foot.x + (foot.dx ?? 0), y: foot.y, h: V.FEATH.foot.h, toes: foot.toes, rot: foot.rot ?? 0, t }); mid = F.svg;
-    if (foot.hand > 0) { const a = F.at.ankle, to = [lerp(1240, a[0] + 26, out(foot.hand)), lerp(a[1] + 330, a[1] + 74, out(foot.hand))], A = limb({ from: [1420, a[1] + 700], to, pose: "open", poseTo: "wheel", u: ease(foot.hand * 1.6 - 0.5), aim: 196, side: -1, bend: 1, k: 760, sleeve: "gown", size: "child", skin: skinOf("skin"), owner: "luz.R", holds: "foot" }); top = A.arm + A.hand.svg; }
+  if (foot && part > 0.45) {
+    const F = nico("foot", { x: V.FEATH.foot.x + (foot.dx ?? 0), y: foot.y, h: 430, toes: foot.toes, rot: foot.rot ?? 0, t }); mid = F.svg;
+    if (foot.hand > 0) { const a = F.at.ankle, to = [lerp(1240, a[0] + 26, out(foot.hand)), lerp(a[1] + 330, a[1] - 56, out(foot.hand))], A = limb({ from: [1420, a[1] + 700], to, pose: "open", poseTo: "wheel", u: ease(foot.hand * 1.6 - 0.5), aim: 196, side: -1, bend: 1, k: 590, sleeve: "gown", size: "child", skin: skinOf("skin"), owner: "luz.R", holds: "foot" }); top = A.arm + A.hand.svg; }
   }
   if (luz) top += girl(luz, t).svg;
   return g(LP.cam(z, [540, 980], [0, dy]), Y.back + W.back + mid + W.front + top + Y.front + Y.light);
@@ -56,7 +56,7 @@ export function wall({ t, luz, baby, owlSt = null, face = {}, grandma = null, sh
   return g(LP.cam(z, px, d), Y.back + (G ? G.svg : "") + (O ? O.back : "") + Y.mid + (O ? O.front : "") + L.back + L.front + N.svg + L.hands + Y.front + Y.light);
 }
 export function close({ t, luz, baby = {}, doorLight = 0.62, z = 1, d = [0, 0] }) {
-  const Y = YD.yard("LCLOSE", t, { doorLight }), L = girl({ pose: "cheek", ...luz }, t), N = nico("hairBig", { x: 285, y: 1450, k: V.LCLOSE.heads.nico.k, t, ...baby });
+  const Y = YD.yard("LCLOSE", t, { doorLight }), L = girl({ pose: "cheek", ...luz }, t), N = nico("hairBig", { x: 318, y: 1345, k: V.LCLOSE.heads.nico.k, t, ...baby });
   return g(LP.cam(z, [500, 900], d), Y.back + L.back + L.front + N.svg + L.hands + Y.mid + Y.front + Y.light);
 }
 export function far({ t, grandma, z = 1, doorLight }) {
@@ -73,14 +73,14 @@ export function wallTop({ t, st = {}, face = {}, fly = null, window = 0, z = 1, 
   return g(LP.cam(z, [590, 900]), Y.back + O + Y.front + Y.light + strays);
 }
 export function across({ t, lit = 0, chest = 0, shadow = "", tall = {}, z = 1 }) {
-  const N = LN.lane("ACROSS", t, { lit, shadow }), b = N.at("buttress"), k = 150, O = owl("wallTop", { x: b.x, y: b.y - 4.1 * k, k, t, chest, rim: { side: 1, col: E.moonRim, a: 0.9 }, ...tall }, { yaw: -150, ...(tall.head ?? {}) });
-  return g(LP.cam(z, [540, 930]), N.back + O.svg + N.front + N.light);
+  const N = LN.lane("ACROSS", t, { lit, shadow }), b = N.at("buttress"), k = 190, O = owl("wallTop", { x: 790, y: b.y - 3 * k - 16 * chest, k, t, chest, lift: chest, rim: { side: 1, col: E.moonRim, a: 0.9 }, ...tall }, { yaw: -150, ...(tall.head ?? {}) });
+  return g(LP.cam(z, [540, 930]), N.back + `<g style="filter:brightness(${LZ.n(lerp(0.42, 0.62, lit) * 100) / 100})">${O.svg}</g>` + N.front + N.light);
 }
-// NEIGH: 22b and 23 are one take, one slow push on her head (push 0..1 = z 1 .. 1.07)
+// NEIGH: 22b and 23 are one take, one slow push on her head (push 0..1 = z 1 .. 1.15)
 export function neigh({ t, face = {}, st = {}, chest = 0, latch = 0, crack = 0, hand = 0, rock = 0, push = 0 }) {
-  const probe = LN.lane("NEIGH", t, {}), lit = probe.at("lit"), la = probe.at("latch"), shadow = PR.neighbourShadow({ x0: lit.x0, x1: lit.x1, y0: lit.y0, y1: lit.y1, u: hand, latch: [la.x, la.y], rock, t }).svg;
+  const probe = LN.lane("NEIGH", t, {}), lit = probe.at("lit"), shadow = PR.neighbourShadow({ x0: lit.x0, x1: lit.x1, y0: lit.y0, y1: lit.y1, u: hand, latch: [lit.x0 + (lit.x1 - lit.x0) * 0.42, lit.y0 + (lit.y1 - lit.y0) * 0.1], rock, t }).svg;
   const p = V.NEIGH.heads.owl, N = LN.lane("NEIGH", t, { shadow, latch, crack }), O = owl("back", { ...p, t, chest, rim: RIM.moonR, rim2: { side: -1, col: E.rim, a: 0.9 }, ...st }, face);
-  return g(LP.cam(lerp(1, 1.07, push), [p.x, p.y]), N.back + O.svg + N.front + N.light);
+  return g(LP.cam(lerp(1, 1.15, push), [p.x, p.y]), N.back + O.svg + N.front + N.light);
 }
 
 // ---------------------------------------------------------------- the shots
@@ -88,35 +88,35 @@ const S = {};
 S["13"] = (s, x) => {
   const u = (q) => K(q, [[0, 0], [0.42, 1.06], [0.56, 1], [2.95, 1], [3.3, 0.45]]);
   return leftw({ t: s, z: lerp(1, 1.05, x.u), tips: clamp((s - 1.0) / 2.15), face: { pitch: 10, look: [-0.7, 0.9], smile: 0.95 * ease((s - 1.3) / 1.7) },
-    luz: { st: (q) => ({ ...V.LEFTW.heads.luz, u: u(q), rim: RIM.moonL, breath: 0.3 }), head: (q) => ({ expr: q > 2.2 ? { from: "listen", to: "wary", u: ease((q - 2.2) / 0.25) } : { from: "brave", to: "listen", u: ease((q - 0.3) / 0.25) }, look: [K(q, [[0.3, 0.9], [0.5, 0.2], [1.3, 0.2], [1.45, -0.5], [2.3, -0.5], [2.45, 0.6]]), K(q, [[0.4, 0], [0.6, -0.25], [2.3, -0.2], [2.45, 0.2]])] }) } });
+    luz: { st: (q) => ({ ...V.LEFTW.heads.luz, u: u(q), rim: RIM.moonL, breath: 0.3 }), head: (q) => ({ expr: q > 2.2 ? { from: "listen", to: "wary", u: ease((q - 2.2) / 0.25) } : { from: "wide", to: "listen", u: ease((q - 0.3) / 0.25) }, look: [K(q, [[0.3, 0.9], [0.5, 0.2], [1.3, 0.2], [1.45, -0.5], [2.3, -0.5], [2.45, 0.6]]), K(q, [[0.4, 0], [0.6, -0.25], [2.3, -0.2], [2.45, 0.2]])] }) } });
 };
 S["14a"] = (s, x) => rightw({ t: s, z: lerp(1, 1.04, x.u), bump: { breath: 0 }, dx: hit(s, 0.27, 6),
   luz: { pose: "lean", st: (q) => ({ ...V.RIGHTW.heads.luz, x: V.RIGHTW.heads.luz.x + 420 * (1 - out(q / 0.3)), flip: true, u: K(q, [[0.05, 0], [0.32, 1.05], [0.46, 1]]), rim: RIM.moonR, breath: q < 0.9 ? 1 : 0 }),
-    head: (q) => ({ expr: q >= 0.95 ? { from: "listen", to: "dread", u: ease((q - 0.95) / 0.25) } : { from: "brave", to: "listen", u: ease((q - 0.25) / 0.2) }, look: [K(q, [[0.3, -0.8], [0.5, -0.3], [0.95, -0.3], [1.1, 0.35]]), K(q, [[0.3, 0], [0.95, -0.1], [1.1, -0.35]])] }) } });
+    head: (q) => ({ expr: q >= 0.95 ? { from: "listen", to: "dread", u: ease((q - 0.95) / 0.25) } : { from: "wide", to: "listen", u: ease((q - 0.25) / 0.2) }, look: [K(q, [[0.3, -0.8], [0.5, -0.3], [0.95, -0.3], [1.1, 0.35]]), K(q, [[0.3, 0], [0.95, -0.1], [1.1, -0.35]])] }) } });
 S["14b"] = (s, x) => {
   const G = x.cues.gasp - x.t0, r = K(s, [[G, 0], [G + 0.17, 1], [G + 0.45, 0.12], [G + 0.75, 0.75], [G + 1.05, 0.2]]);
   return feath({ t: s, rise: r, z: lerp(1, 1.05, ease(x.u)),
-    luz: { pose: "lean", st: (q) => ({ x: 985, y: 880, k: 800, flip: true, u: 1, breath: q > G + 0.35 ? 1 : 0, rim: RIM.moonR }),
+    luz: { pose: "lean", st: (q) => ({ x: 1010, y: 900, k: 780, flip: true, u: 1, breath: q > G + 0.35 ? 1 : 0, rim: RIM.moonR }),
       head: (q) => ({ roll: -15, yaw: -22, expr: { from: "dread", to: "hope", u: ease((q - G - 0.12) / 0.3) }, look: [K(q, [[0.1, -0.2], [0.5, -0.75], [G + 0.1, -0.75], [G + 0.2, -0.95]]), K(q, [[0.1, -0.2], [0.5, 0.15], [G + 0.1, 0.15], [G + 0.2, 0.3]])], tear: K(q, [[G + 0.2, 0], [G + 0.85, 0.9]]), ...(q < G ? { blink: 0 } : {}) }) } });
 };
 S["15a"] = (s, x) => {
   const u = (q) => K(q, [[0.05, 0], [0.33, 0.8], [0.6, 0.8], [0.85, 1]]) + 0.03 * Math.sin(q * 19) * clamp((q - 0.85) * 5);
-  return rightw({ t: s, arms: out((s - 0.1) / 0.2), bump: { breath: babyBreath(s) }, z: lerp(1.02, 1.07, x.u), dx: hit(s, 0.33, 5) + hit(s, 0.85, 4),
-    luz: { pose: "armsIn", st: (q) => ({ ...V.RIGHTW.heads.luz, u: u(q), rim: RIM.moonR }), head: (q) => ({ expr: "brave", blink: ease((q - 0.1) / 0.12) }) },
+  return rightw({ t: s, inside: s > 0.2, arms: out((s - 0.1) / 0.2), bump: { breath: babyBreath(s) }, z: lerp(1.02, 1.07, x.u), dx: hit(s, 0.33, 5) + hit(s, 0.85, 4),
+    luz: { pose: "armsIn", st: (q) => ({ ...V.RIGHTW.heads.luz, y: lerp(930, 850, u(q)), u: u(q), armL: [lerp(450, -260, u(q)), lerp(1200, 1215, u(q))], armR: [lerp(480, -240, u(q)), lerp(1290, 1262, u(q))], rim: RIM.moonR }), head: (q) => ({ expr: "brave", blink: ease((q - 0.1) / 0.12) }) },
     grandma: { head: { expr: "away", yaw: lerp(20, 78, ease((s - 0.25) / 0.35)) } } });
 };
 S["15b"] = (s, x) => feath({ t: s, part: clamp((s - 0.05) / 0.22), rise: 0.3 * babyBreath(s), z: lerp(1, 1.04, x.u), dy: hit(s, 0.42, 4),
-  foot: { y: K(s, [[0.1, 760], [0.36, 1035], [0.46, 1000]]), toes: K(s, [[0.38, 0], [0.56, 1.0], [0.72, 0.55], [0.84, 0.9], [1.1, 0.6]]), rot: 5 * Math.sin((s - 0.4) * 9) * clamp((s - 0.4) * 4) * clamp(1.3 - s), hand: (s - 0.44) / 0.24 } });
+  foot: { y: K(s, [[0.16, 1000], [0.38, 1225], [0.48, 1180]]), toes: K(s, [[0.38, 0], [0.56, 1.0], [0.72, 0.55], [0.84, 0.9], [1.1, 0.6]]), rot: 5 * Math.sin((s - 0.4) * 9) * clamp((s - 0.4) * 4) * clamp(1.3 - s), hand: (s - 0.44) / 0.24 } });
 S["15c"] = (s, x) => {
-  const p = V.FRONT.heads.luz, u = (q) => clamp((q + 0.04) / 0.42), k = 165, X = 560, Yh = 1330;
-  return front({ t: s, cam: { z: lerp(1.25, 1.29, x.u), at: [540, 1650] }, ground: [240, 1790],
+  const p = V.FRONT.heads.luz, u = (q) => clamp((q + 0.04) / 0.42), k = 165, X = 610, Yh = 1330;
+  return front({ t: s, cam: { z: lerp(1.33, 1.37, x.u), at: [1060, 1640] }, ground: [330, 1790], gma: null,
     owl: { bumpL: { size: 0 }, openL: 1, openR: inn((s - 0.7) / 0.25), head: { smile: 0, pitch: 14, look: [K(s, [[0.78, -0.2], [0.86, 0.9], [1.2, 0.9], [1.27, 0]]), 0.9] } },
     luz: { pose: "out", blanket: false, k, dx: X - p.x, dy: Yh - p.y, st: (q) => ({ u: u(q), rim: RIM.moonR }), head: (q) => ({ expr: q < 0.45 ? "brave" : { from: "brave", to: "dread", u: ease((q - 0.45) / 0.25) }, look: [0.5 * ease((q - 0.85) / 0.1), -0.9 * ease((q - 0.5) / 0.1)] }),
       hold: (L) => nico("held", { x: L.at.headAt.x - 0.5 * k, y: L.at.headAt.y + 0.33 * k, k: 0.69 * k, t: s, sockOn: 0, cry: 1, rim: RIM.moonL }, { expr: "cry", talk: x.nicoCry * (0.6 + 0.4 * Math.sin(s * 11)) }).svg } });
 };
 S["16"] = (s, x) => {
   const y0 = V.WALL.heads.luz.y, sh = ease((s - 1.5) / 2.1), sink = (q) => -150 * (1 - out((q + 0.12) / 0.7)), lamp = { side: -1, col: E.rim, a: 0.8 };
-  const shadow = s < 1.45 ? "" : owl("shadow", { x: 600, y: lerp(1330, 560, sh), k: lerp(300, 330, sh), t: 0, a: lerp(0.35, 0.8, ease((s - 1.5) / 0.9)) }, {}).svg;
+  const shadow = s < 1.45 ? "" : owl("shadow", { x: 600, y: lerp(1330, 560, sh), k: lerp(300, 330, sh), t: 0, col: M.owallD, a: lerp(0.35, 0.82, ease((s - 1.5) / 0.9)) }, {}).svg;
   return wall({ t: s, sheetEdge: 340, doorLight: 1, shadow, z: lerp(0.98, 1.04, ease(x.u)), px: [640, 1000],
     luz: { st: (q) => ({ ...V.WALL.heads.luz, y: y0 + sink(q), arms: q < 0.95 ? { from: "hug", to: "up", u: ease((q - 0.45) / 0.35) } : q < 1.95 ? { from: "up", to: "sock", u: ease((q - 1.0) / 0.5) } : { from: "sock", to: "hug", u: ease((q - 1.98) / 0.45) }, rim: lamp }),
       head: (q) => ({ expr: q < 1.9 ? { from: "relief", to: "tender", u: ease((q - 0.3) / 0.4) } : { from: "tender", to: "blessed", u: ease((q - 2.1) / 0.35) }, pitch: K(q, [[0.5, 0], [0.85, 12], [1.95, 12], [2.4, 3]]), roll: K(q, [[2.05, 5], [2.55, -9]]), ...(q < 1.95 ? { look: [-0.5, 0.8] } : {}) }) },
@@ -143,10 +143,10 @@ S["19a"] = (s, x) => {
   const B = x.cues.breathIn - x.t0;
   return breath({ t: s, chest: x.chest, z: lerp(1, 1.06, ease(x.u)), st: { lift: 0.95 * ease((s - B - 0.12) / 0.75) }, face: { talk: 0.5 * (1 - ease(s / 0.14)), smile: 0, breath: ease((s - B - 0.3) / 0.8), bristle: ease((s - B - 0.42) / 0.8) } });
 };
-S["19b"] = (s, x) => knot({ t: s, cam: { z: lerp(1.66, 1.74, x.u), at: [540, 1330] }, gma: { pose: "unravel", st: () => ({ u: clamp((s - 0.08) / 1.1) }), head: () => ({ expr: "empty", pitch: 14, look: [0, 1] }) } });
+S["19b"] = (s, x) => knot({ t: s, cam: { z: lerp(1.66, 1.74, x.u), at: [540, 1330], d: [0, -170] }, gma: { pose: "unravel", st: () => ({ u: K(s, [[0.06, 0], [0.56, 0.45], [1.3, 1]], (v) => v) }), head: () => ({ expr: "empty", pitch: 14, look: [0, 1] }) } });
 S["19c"] = (s, x) => {
   const G = 1.2, f = (s - G) * 30, p = V.WALLTOP.heads.owl, fly = f >= 2 ? { on: f < 7, x: lerp(p.x, 760, inn((f - 2) / 5)), y: lerp(p.y + 60, -420, inn((f - 2) / 5)), k: lerp(p.k, p.k * 0.8, (f - 2) / 5), beat: lerp(1, -1, clamp((f - 2) / 3)), flex: 0.5, lean: 0.3 } : null;
-  return wallTop({ t: s, z: lerp(1, 1.04, x.u), window: ease((s - 0.55) / 0.15), gust: f < 2 ? 0 : Math.exp(-(f - 2) / 12), st: { y: p.y + (f > 0 ? 34 * clamp(f / 2) : 0) }, face: { yaw: K(s, [[0.35, 200], [0.6, 150]]), pitch: 16 }, fly,
+  return wallTop({ t: s, z: lerp(1.12, 1.18, x.u), window: ease((s - 0.55) / 0.15), gust: f < 2 ? 0 : Math.exp(-(f - 2) / 12), st: { y: p.y + (f > 0 ? 34 * clamp(f / 2) : 0) }, face: { yaw: K(s, [[0.35, 160], [0.62, 118]]), pitch: 14 }, fly,
     strays: f < 2 ? "" : strayFeathers(s, { at: G + 0.07, n: 5, from: [p.x, p.y + 260], power: 900, size: 90, fall: 210, seed: 7, life: 2 }) });
 };
 S["21b"] = (s, x) => {
@@ -157,6 +157,6 @@ S["22b"] = (s, x) => neigh({ t: s, chest: x.chest, push: 0.35 * x.u, hand: ease(
 S["23"] = (s, x) => {
   const a = x.cues.turnHead - x.t0, lb = x.cues.lastBreath - x.t0, la = x.cues.latch - x.t0, u = ease((s - a) / 1.0), br = s < lb ? 0 : x.chest;
   return neigh({ t: s, chest: x.chest, push: lerp(0.35, 1, ease((s - 0.1) / (la - 0.3))), hand: lerp(0.85, 1, ease((s - la + 0.5) / 0.5)), rock: 0, latch: ease((s - la) / 0.16), crack: ease((s - la - 0.2) / 0.4),
-    face: { yaw: lerp(210, 10, u), tip: 4, smile: ease((s - a - 0.2) / 0.5), bristle: 0.3 * u + 0.7 * br, breath: 0.25 * br } });
+    face: { yaw: lerp(210, 10, u), tip: 4, smile: ease((s - a - 0.2) / 0.5), bristle: 0.4 * u + 0.6 * br, breath: 0.3 * br } });
 };
 export const draw = (shot, t, x) => S[shot](t - x.t0, x);
