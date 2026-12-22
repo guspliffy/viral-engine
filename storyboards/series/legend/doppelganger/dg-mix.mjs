@@ -49,7 +49,7 @@ for (const id of ORDER) {
   const who = TJ.lines[id].who, src = `${VOD}/${id}.wav`, m = lufs(src), g = TARGET - m.i, lv = `volume=${g.toFixed(2)}dB`, out = `${FXD}/${id}.wav`;
   const lim = "alimiter=limit=0.89:level=disabled";
   if (who === "B") ff("-i", src, "-filter_complex", `[0:a]${lv},asplit[a][b];[b]rubberband=pitch=0.98,adelay=28,volume=-5dB[b2];[a][b2]amix=inputs=2:normalize=0,${lim}[o]`, "-map", "[o]", "-ar", "44100", "-ac", "1", out);
-  else if (who === "C") ff("-i", src, "-af", `${lv},volume=-1dB,aecho=0.9:0.8:70|140:0.16|0.08,${lim},apad=pad_dur=0.4`, "-ar", "44100", "-ac", "1", out);
+  else if (who === "C") ff("-i", src, "-af", `${lv},${lim}`, "-ar", "44100", "-ac", "1", out);
   else if (who === "F") ff("-i", src, "-af", `${lv},acompressor=threshold=-18dB:ratio=3:attack=5:release=80,${lim}`, "-ar", "44100", "-ac", "1", out);
   else ff("-i", src, "-af", `${lv},${lim}`, "-ar", "44100", "-ac", "1", out);
   for (let pass = 0; pass < 4; pass++) {   // roles lower the level (echo, compressor): bring each back to the target, limited
@@ -126,13 +126,11 @@ ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1"
 const m1 = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", pre, "-af", "loudnorm=I=-14:TP=-1.5:print_format=json", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const mj = JSON.parse(m1.slice(m1.lastIndexOf("{"), m1.lastIndexOf("}") + 1));
 const norm = `loudnorm=I=-14:TP=-1.5:measured_I=${mj.input_i}:measured_TP=${mj.input_tp}:measured_LRA=${mj.input_lra}:measured_thresh=${mj.input_thresh}:offset=${mj.target_offset}:linear=true`;
-let trim = 0;
-for (let pass = 0; pass < 3; pass++) {
-  ff("-i", pre, "-af", `${norm},volume=${trim}dB`, "-ar", "44100", "-ac", "1", mixPath);
-  const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", mixPath, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
-  const tp = parseFloat((e.slice(e.lastIndexOf("Summary:")).match(/Peak:\s+(-?[\d.]+) dBFS/) || [])[1]);
-  if (tp <= -1.55) break;
-  trim -= tp + 1.55;
+let trim = 0, gain = -14 - parseFloat(mj.input_i);      // straight gain + a true-peak limiter (loudnorm alone stopped at -15.1: the peaks held it down)
+for (let pass = 0; pass < 6; pass++) {
+  ff("-i", pre, "-af", `volume=${gain.toFixed(2)}dB,aresample=176400,alimiter=limit=0.83:attack=3:release=60:level=disabled,aresample=44100`, "-ar", "44100", "-ac", "1", mixPath);
+  const q = lufs(mixPath); trim = gain; if (Math.abs(q.i + 14) < 0.15) break;
+  gain += -14 - q.i;
 }
 console.log("mix", mixPath, `${dur(mixPath).toFixed(2)} s`, "inputs", k, missing.length ? "MISSING: " + missing.join(",") : "all sounds present", `(trim ${trim.toFixed(2)} dB)`);
 console.log("\nCUES (id | times | files)"); for (const r of cueRows) console.log(" ", r.join(" | "));

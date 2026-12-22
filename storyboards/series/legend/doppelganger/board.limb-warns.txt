@@ -19,3 +19,4 @@ intended S02 *_POP klara.*   her hand leaves the table in one quick reach for th
 intended S03 *_POP klara.*   the same reach in close-up (head 760 px): the size makes the speed
 intended S19 ELBOW_UP klara.*   close-up of the hanging sleeve, shoulder off the frame
 intended S22 ARM_POP mama.*   she opens the shawl with a swing, 4 px over the limit
+intended S15 ELBOW_UP papa.*   the frame of the mirror spin, arms go up with it
