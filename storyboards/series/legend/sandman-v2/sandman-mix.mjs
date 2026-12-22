@@ -171,7 +171,7 @@ floor(S(27, 0.1), -24, 1); one("s2-skirt", S(27, 0.35), -18, 0.8, { take: 3, fo:
 one("kr-church-bell", S(28, 0.75), -27, 2.9, { take: 2, fo: 1.6, pre: rate(0.5) }); one("kr-church-bell", S(29, 0.02), -26, 2.9, { take: 2, fo: 1.6, pre: rate(0.5) });   // far off: C and F, in tune with the lullaby
 one("s2-skirt", S(29, 0.15), -23, 1.0, { take: 1 }); sheet(S(29, 0.7), -26, 6);
 // ==== THE LAST PICTURE
-bed("s2-larks", S(31), F(31, "B", 0.5), -30, { fi: 0.05, fo: 0.04 }); bed("s2-larks", S(31, 0.2), F(31, "B", 0.45), -35, { take: 1, fi: 0.05, fo: 0.04 });   // they sing, and stop all at once
+bed("s2-larks", S(31), F(31, "B", 0.5), -25, { fi: 0.05, fo: 0.04 }); bed("s2-larks", S(31, 0.2), F(31, "B", 0.45), -31, { take: 1, fi: 0.05, fo: 0.04 });   // they sing, and stop all at once
 sand(F(31, "B", 0.5), DUR, -29, { fi: 1.0, fo: 0.01 });
 [0.7, 1.0, 1.25].forEach((s, i) => { neck(F(31, "B", s), -12 + i, [0, 6, 3][i], 0.45); one("s2-sheet", F(31, "B", s), -26, 0.4, { take: i }); });
 neck(F(31, "B", 1.75), -10, 4); neck(F(31, "B", 2.15), -9, 7); beak(F(31, "B", 1.72), -14, 2);
@@ -179,14 +179,14 @@ const CLICK = DUR - 0.17; beak(CLICK, -2, 0, 0.72); one("bone-clack-earth", CLIC
 
 // ==== SCORE. PH: small speakers play nothing under ~150 Hz, so the low strings are lifted where their bow scrapes
 const PH = "highpass=f=62,equalizer=f=900:t=q:w=0.45:g=6,";
-M("s2-m-open", 0, F(1, "B", 0.03), { db: -16, dip: 5, fi: 0.004, fo: 0.05, skip: 4.95, pre: PH });      // at full force from the first frame ...
-M("s2-m-rise", 0, F(1, "B", 0.03), { db: -23, dip: 6, fi: 0.004, fo: 0.05, skip: 9.7, pre: "highpass=f=400," }); // ... with a scraped cluster on top; stops dead: a mother speaks
-M("s2-m-creep", S(2, -0.05), S(4), { db: -21, dip: 5, fi: 0.4, fo: 0.6, skip: 1.2, pre: PH });
+M("s2-m-open", 0, F(1, "B", 0.03), { db: -16, dip: 6.5, fi: 0.004, fo: 0.05, skip: 4.95, pre: PH });      // at full force from the first frame ...
+M("s2-m-rise", 0, F(1, "B", 0.03), { db: -23, dip: 8, fi: 0.004, fo: 0.05, skip: 9.7, pre: "highpass=f=400," }); // ... with a scraped cluster on top; stops dead: a mother speaks
+M("s2-m-creep", S(2, -0.05), S(4), { db: -18, dip: 2.5, fi: 0.4, fo: 0.6, skip: 1.2, pre: PH });
 one("s2-m-open", F(3, "B", -0.02), -12, 1.7, { take: 1, skip: 4.8, fo: 0.9, pre: PH });                // the two hollows
-M("s2-m-creep", S(4, -0.2), S(5, 0.2), { db: -24, dip: 6, fi: 0.5, fo: 0.5, skip: 8.6, pre: PH });
+M("s2-m-creep", S(4, -0.2), S(5, 0.2), { db: -21, dip: 3, fi: 0.5, fo: 0.5, skip: 8.6, pre: PH });
 M("s2-m-lash", S(5), F(5, "B", 0.02), { db: -22, dip: 6, fi: 0.3, fo: 0.04, skip: 5.55 }); M("s2-m-rise", S(5, 0.3), F(5, "B", 0.02), { db: -22, dip: 6, fi: 0.5, fo: 0.03, skip: 5.4, pre: PH }); // up to the turn of his head, then only the clock
 // the false morning: one stem per fake, and under all of them the wrong low string. Cut dead when Emil sees him
-lul("pluck", -24, 4); lul("strings", -26, 6); lul("flute", -26, 6); lul("bells", -28, 5); lul("tutti", -15, 5, { b: STOP }); lul("wrong", -21, 4, { b: STOP, pre: "equalizer=f=420:t=q:w=0.8:g=5," });
+lul("pluck", -24, 4); lul("strings", -26, 6); lul("flute", -26, 6); lul("bells", -28, 5); lul("tutti", -15, 6.5, { b: STOP }); lul("wrong", -23, 4, { b: STOP, pre: "equalizer=f=420:t=q:w=0.8:g=5," });
 one("s2-m-tug", S(13, 0.0), -7, 1.0, { fo: 0.7, pre: PH });                                          // the light goes out
 M("s2-m-scrape", S(13, 0.3), W("L13", "dark", 0.36), { db: -22, dip: 6, fi: 0.4, fo: 0.04, skip: 1.6, pre: PH });
 one("s2-m-tug", W("L13", "dark", 0.37), -9, 0.9, { take: 1, fo: 0.6, pre: PH });                      // he spins round
@@ -199,7 +199,7 @@ M("s2-m-sink", S(24, -0.1), S(25, 0.4), { db: -18, dip: 5, fi: 0.1, fo: 0.6, ski
 const FACE = S(25, 2.9);                                                                             // the camera arrives at his mouth: the top of the rise
 M("s2-m-rise", S(25, 0.3), S(26), { db: -16, dip: 8, fi: 0.5, fo: 0.02, take: 1, skip: 7.2 - (FACE - S(25, 0.3)), pre: PH }); M("s2-m-beak", FACE - 0.1, S(26), { db: -15, dip: 5, fi: 0.1, fo: 0.02, take: 1, skip: 3.4, pre: PH });
 lul("real", -24, 5);
-lul("coda", -17, 4, { b: CLICK, fo: 0.01 }); M("s2-m-beak", F(31, "B", 0.6), CLICK, { db: -17, dip: 5, fi: 0.8, fo: 0.01, skip: 0.9, pre: PH }); M("s2-m-beak", F(31, "B", 0.6), CLICK, { db: -17, dip: 5, fi: 0.8, fo: 0.01, take: 1, skip: 1.2, pre: PH });
+lul("coda", -17, 4, { b: CLICK - 0.015, fo: 0.01 }); M("s2-m-beak", F(31, "B", 0.6), CLICK - 0.015, { db: -17, dip: 5, fi: 0.8, fo: 0.01, skip: 0.9, pre: PH }); M("s2-m-beak", F(31, "B", 0.6), CLICK - 0.015, { db: -17, dip: 5, fi: 0.8, fo: 0.01, take: 1, skip: 1.2, pre: PH });
 
 // ---- two buses: voices (gently compressed) and the rest, which ducks under them
 const k = ins.length / 2, pre = `${OUT}/premaster.wav`, rest = `${OUT}/premaster-novoice.wav`;
