@@ -72,7 +72,7 @@ function last(t, x) {
   const kk = a.g.k, drag = 0.35 * settle(t, hit[0], 0.33, 0.16) + 0.3 * DP.ease((t - hit[1] + 0.1) / 0.2), tense = K(t, [[hit[0], 0], [hit[0] + 0.2, 1], [hit[0] + 0.9, 0.75]]);
   const pull = clamp(drag * 2.6), Y = yard("LAST", t - x.t0, { pull, swing: t < hit[0] - 0.35 ? 0.12 * Math.sin((t - x.t0) * 4) : Math.sin((t - hit[0]) * TAU / 1.1 + Math.PI / 2) });
   const g0 = a.g, cry = clamp(Math.max(K(t, [[86.3, 0.55], [86.42, 1], [87.0, 1], [87.3, 0.35], [88.85, 0.3], [89.0, 1], [89.6, 0.7]]), 0)), reach = 0.02 * kk * Math.sin(t * 5.2);
-  const tip0 = [a.handG.x + 0.15 * kk + reach, a.handG.y - 0.05 * kk + 0.03 * kk * Math.sin(t * 3.1)], tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), tip = [lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230, 0.45), lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230, 0.45)];   // the hand stays behind: her arm is pulled straight
+  const tip0 = [a.handG.x + 0.11 * kk + reach, a.handG.y - 0.05 * kk + 0.03 * kk * Math.sin(t * 3.1)], tq = tipBack(clamp(drag))([(tip0[0] - a.g.x) * 230 / kk + 590, (tip0[1] - a.g.y) * 230 / kk + 437]), tip = [lerp(tip0[0], a.g.x + (tq[0] - 590) * kk / 230, 0.45), lerp(tip0[1], a.g.y + (tq[1] - 437) * kk / 230, 0.45)];   // the hand stays behind: her arm is pulled straight
   // her arm: stretched to the church, fingers open and close once; the strokes tear it back with her
   const H = hug("coat", { body: deaconBody, t, drag, gust: 0.55 + 0.35 * pull, squeeze: Math.max(0.35 + 0.35 * breathing(t), tense), headRoll: 6 + 3 * K(t, [[87.2, 0], [87.7, 1]]) + 3 * tense,
     armL: { tip, pose: "reach", to: "open", u: 0.5 + 0.5 * Math.sin(t * 4.4), ang: -34 } });
@@ -161,7 +161,7 @@ function under(t, x) {
   const dark = out > 0 ? `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${lx}" cy="${ly}" r="330"><stop offset="0" stop-color="${M.deepD}" stop-opacity="${f1(out * 0.9)}"/><stop offset=".34" stop-color="${M.deepD}" stop-opacity="${f1(out * 0.8)}"/><stop offset="1" stop-color="${M.deepD}" stop-opacity="0"/></radialGradient></defs><rect x="${lx - 330}" y="${ly - 330}" width="660" height="660" fill="url(#${id})"/>` : "";
   const wisp = t > 13.88 ? [0, 1, 2, 3].map((i) => { const s = clamp((t - 13.88 - i * 0.06) / 1.1); return s > 0 ? `<ellipse cx="${f1(lx + 14 * Math.sin(i * 2 + s * 6))}" cy="${f1(ly - 90 - 330 * s)}" rx="${7 + 3 * i}" ry="${6 + 3 * i}" fill="none" stroke="${M.runL}" stroke-width="3.5" opacity="${f1(1 - s)}"/>` : ""; }).join("") : "";
   const drum = [1, 2].length && X < 1500 ? 3 * Math.sin(T * TAU / FX.STRIDE * 2) : 0;
-  return cam(slow(t, 11.9, x.t1, 1, 1.17), [500, 1880], S.back + S.mid + p + rings + S.front + S.over + dark + wisp, 0, drum);
+  return cam(slow(t, 11.9, x.t1, 1, 1.28), [450, 1840], S.back + S.mid + p + rings + S.front + S.over + dark + wisp, 0, drum);
 }
 
 // ---------------------------------------------------------------- 6: HERFACE   the smile stays, the eyes understand
@@ -225,7 +225,7 @@ function leap(t, x) {
   const H = hug("ride", { body: deaconBody, t, bounce: 0, gust: 0.75 + 0.25 * fly, g: { x: g.x, y: g.y - 7 * fly, k: 104 }, d: { x: d.x, y: d.y, k: 110 }, lean: tilt * 0.6, leanD: tilt * 0.6 });
   const G = her({ at: { headAt: H.headG } }, { yaw: 86, t, expr: exprKeys(t, [[0, "fear"], [26.86, "horror", 0.2]]), look: [0.6, 0.7 * (1 - fly)], past: (s) => { const q = clamp((s - l0) / (l1 - l0)), A = FX.leapArc(q); return { x: g.x, y: 800 + A.dy * 104, roll: A.tilt * 0.6, yaw: 86 }; } });
   const D = deaconHead({ ...H.headD, state: "bridegroom", expr: "tender", hat: 0, wind: 1, t, seed: 5 });
-  const z = slow(t, x.t0, x.f1, 1.02, 1.09), foc = [570, 1080], st = (s) => `<g transform="${DP.push(SETZ, SETP)}">${s}</g>`;
+  const z = slow(t, x.t0, x.f1, 1.14, 1.23), foc = [500, 1120], st = (s) => `<g transform="${DP.push(SETZ, SETP)}">${s}</g>`;
   return cam(z, foc, st(S.back + S.mid) + hx.back + stack(H, { g: G, d: D }) + hx.front + st(S.front + S.over));
 }
 
@@ -251,7 +251,7 @@ function windowShot(t, x) {
   const a = V.WINDOW.at, [w0, w1] = x.cues.windowPass ?? [29.2, 30.3], ru = clamp((t - w0) / (w1 - w0)), sx = lerp(-760, 1840, ru), passing = Math.exp(-(((sx - 560) / 420) ** 2)), on = t > w0;
   const S = RIDE.ride("WINDOW", t - x.f0, { riders: ru, shadow: ridersShadow(t, 226), lampBody: false, lamp: 1 - 0.35 * passing });
   const lx = on ? clamp((sx - 560) / 620, -1, 1) : -0.1, lag = on ? clamp((lerp(-760, 1840, clamp((t - 0.13 - w0) / (w1 - w0))) - 560) / 620, -1, 1) : -0.1, girl = { ...a.s, x: 432, y: 1004 }, ring = [a.lamp.x - 26, a.lamp.y - 116];
-  const b = sisterBody("windowBust", { ...girl, t, handL: [ring[0] + 8, ring[1] + 2], handR: [ring[0] - 20, ring[1] + 16], sh: 0.35 * clamp((t - 29.5) * 3) });
+  const b = sisterBody("windowBust", { ...girl, t, handL: [ring[0] + 8, ring[1] + 2], handR: [ring[0] - 26, ring[1] + 22], angL: -24, angR: -14, sh: 0.35 * clamp((t - 29.5) * 3) });
   const h = sisterHead({ ...b.at.headAt, yaw: 30 * lag, pitch: 3, look: [lx, 0.1], t, seed: 5, expr: exprKeys(t, [[0, "calm"], [w0 + 0.1, "stare", 0.2], [29.85, { name: "stare", mo: 0.05, mw: 0.62, open: 1.3 }, 0.25]]), blink: t < w0 ? blinkAt(t, 3) : 0 });
   const L = PR.lamp(ring[0], ring[1], 104, { t, level: 1 - 0.35 * passing, swing: 0.5 * passing * Math.sin(t * 9) + 0.1 * Math.sin(t * 2) });
   const id = DR.uid("wg"), w = a.window, glass = `<clipPath id="${id}"><rect x="${w.x - w.w / 2}" y="${w.y - w.h / 2}" width="${w.w}" height="${w.h}"/></clipPath><g clip-path="url(#${id})">${h.back + b.back + b.front + h.front + L + b.hands}</g>`;

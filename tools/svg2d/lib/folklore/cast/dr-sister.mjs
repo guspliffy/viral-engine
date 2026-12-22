@@ -6,7 +6,7 @@
 //   x, y = HEAD CENTRE wanted (the plan's anchor), k = px per hh of HER head. She faces screen RIGHT; flip: true = left. Soles: y + 4.55 k (at.sole; lampLow 3.56). b = { back, front, hands, at }
 //   at = { headAt { x, y, k, roll, yaw, bodyYaw } (spread it), neck, chest, waist, shL, shR, elL, elR, handL, handR (grip points; HER own left / right), lamp { x, y } (= the lampHook: the lamp's ring hangs here; lamp poses only), hem [left, right], sole, miss (px a wished target was out of reach; keep < .1 k) }
 // st, all poses: x, y, k, t, seed, flip, lean deg (+ = forward), breath 0..1, sway -1..1 (hem + fringe swing; your own late clock), wind -1..1 (+ = cloth blows toward screen right), head roll: headRoll, sh 0..1 shoulders up, boots 0 | 1 (outside; default 0 = bare feet),
-//      handL / handR: [x, y] screen px override for any arm, target: [x, y] px where a pose takes one
+//      handL / handR: [x, y] screen px override for any arm (angL / angR deg = where that hand then points), target: [x, y] px where a pose takes one
 // POSES
 //   windowBust  (10C)  behind a sill, front, both hands on the lamp's ring: at.lamp. Cut it at y + 1.9 k with your window
 //   runLamp     (15A)  comes running and stops, lamp lifted: phase = steps (2.6 a second, whole number = a foot lands; move x by 1.34 k per step and the feet do not slide), stop 0..1 (linear, 14 f: she overshoots, the hem swings on). The plan's yaw is -50: pass flip: true
@@ -100,6 +100,7 @@ export function sisterBody(pose, st = {}) {
   // ---------- arms ----------
   const UP = .7, FO = .64; let behind = "", sleeves = "", top = "", hands = "", cloth = []; at.miss = 0;
   const arm = (d, side, own) => {
+    if (st[`ang${own}`] !== undefined) d = { ...d, ang: st[`ang${own}`] };
     const sh = B([side * (view === "front" ? .33 : side < 0 ? .34 : .29), d.top ? .84 : .95]), ov = st[`hand${own}`]; let g = add(d.g, d.off ?? [0, 0]);
     const loc = (p) => [(p[0] - st.x) / k / f, (p[1] - st.y) / k - bob]; if (ov) g = loc(ov); else if (d.target && st.target) g = add(add(loc(st.target), d.tOff ?? [0, 0]), d.off ?? [0, 0]);
     let ang = d.ang * D2R; const hs = side * (d.thumb ?? 1), go = gripAt(d.pose, d.ang, 1, 1); let w = add(g, go, -1), dd = dist(sh, w); const R = (UP + FO) * 1.06; if (dd > R) { const w2 = add(sh, [(w[0] - sh[0]) / dd, (w[1] - sh[1]) / dd], R); at.miss = Math.max(at.miss, (dd - R) * k); w = w2; dd = R; }
