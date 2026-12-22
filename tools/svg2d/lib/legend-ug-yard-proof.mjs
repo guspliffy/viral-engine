@@ -16,7 +16,7 @@ const oval = (b, p) => `<g opacity=".8" transform="rotate(${b.roll ?? 0} ${b.x} 
 let CELL = 0;
 export function frame(view, st = {}, ov = true) {
   UG.resetIds(); for (let i = 0, k = CELL++ * 3000; i < k; i++) UG.uid(); const t = st.t ?? 1.3; UG.mood(st.mood ?? (UP.VIEWS[view].mood.startsWith("tender") ? "tender" : "cold"));
-  const Y = yard(view, t, st), a = Y.at, P = (k, p = k[0]) => (ov && a[k]?.k ? oval(a[k], p) : ""); let who = P("t") + P("n"), r = view === "CUT" && st.closed ? "" : P("r"); if (view === "CUT" && st.closed) who = P("t15", "t") + P("r15", "r"); if (view === "LOW") r = P("r0", "r");
+  const Y = yard(view, t, st), a = Y.at, P = (k, p = k[0]) => (ov && st.ov !== 0 && a[k]?.k ? oval(a[k], p) : ""); let who = P("t") + P("n"), r = view === "CUT" && st.closed ? "" : P("r"); if (view === "CUT" && st.closed) who = P("t15", "t") + P("r15", "r"); if (view === "LOW") r = P("r0", "r");
   if (Y.sink) r = `<g clip-path="${Y.sink.clip}">${r}</g>`; const body = view === "GATE" ? Y.back + P("n") + Y.mid + P("t") + Y.front + Y.over : Y.back + r + (Y.mid ?? "") + who + Y.front + (Y.over ?? "");
   const tr = st.camY ? ` transform="translate(0 ${st.camY})"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${UG.defs()}<g${tr}>${body}</g>${UG.grade()}${UG.vignette()}${UG.grain(7)}</svg>`;
