@@ -16,7 +16,7 @@
 //   past: (t) => ({ x, y, roll, yaw }) = the same head at an earlier time: braid and loose strands lag behind it (5-8 f, one small overshoot). Leave out = a slow sway only.
 //   lin: braid: { side: "front" | "back", shoulder: "left" (default) | "right" (SCREEN side; keep it for a whole shot; key-I4 = "right"), len: 1 (tie at 1.1 hh), lean: hh the tip drifts to screen right, none: true }
 //     front = over the shoulder (in `front`, under the jaw); back = down her back (behind the body; from behind, yaw past 100, it lies over it)
-//   at = { crown, chin, mouth, eyeL, eyeR (screen left / right), ear (near), neckTop, braidTie } screen px
+//   at = { crown, chin, mouth, eyeL, eyeR (screen left / right), ear (the near one: changes sides at yaw 0), earL, earR, neckTop, braidTie } screen px
 //   POSES of the keys: see KEYS in re-heads-proof.mjs
 // ===================================================================
 import * as RE from "../../legend-re-look.mjs";
@@ -39,8 +39,8 @@ const YAWS = [0, 35, 60, 90, 135, 180];
 const sym = (a, N) => { const o = a.slice(); for (let i = a.length; i < N; i++) { const [x, y] = a[N - i]; o.push([-x, y]); } return o; };
 const BACKSKIN = sym([[0, -.2], [.1, -.18], [.18, -.1], [.2, -.03], [.21, .05], [.21, .12], [.2, .18], [.18, .22], [.15, .26], [.1, .3], [0, .33]], 20);
 const JSKIN = [
-  sym([[0, -.4], [.235, -.31], [.305, -.13], [.318, -.03], [.32, .06], [.316, .14], [.304, .21], [.284, .28], [.25, .35], [.172, .435], [0, .495]], 20),
-  [[.02, -.4], [.24, -.32], [.332, -.14], [.346, -.045], [.348, .05], [.342, .13], [.328, .2], [.304, .27], [.27, .34], [.21, .425], [.1, .49], [-.02, .482], [-.115, .435], [-.188, .365], [-.232, .285], [-.258, .2], [-.268, .1], [-.26, 0], [-.235, -.14], [-.14, -.32]],
+  sym([[0, -.4], [.235, -.31], [.305, -.13], [.318, -.03], [.32, .06], [.318, .14], [.31, .21], [.292, .28], [.26, .35], [.182, .435], [0, .493]], 20),
+  [[.02, -.4], [.24, -.32], [.332, -.14], [.346, -.045], [.348, .05], [.344, .13], [.334, .2], [.314, .27], [.284, .34], [.225, .425], [.105, .488], [-.025, .482], [-.128, .437], [-.205, .367], [-.248, .285], [-.268, .2], [-.268, .1], [-.26, 0], [-.235, -.14], [-.14, -.32]],
   [[.08, -.4], [.25, -.31], [.333, -.14], [.332, -.04], [.342, .06], [.345, .14], [.333, .2], [.32, .275], [.298, .345], [.25, .435], [.15, .5], [.05, .49], [-.02, .455], [-.08, .4], [-.125, .32], [-.15, .22], [-.155, .1], [-.14, 0], [-.1, -.14], [-.02, -.32]],
   [[.1, -.38], [.24, -.29], [.305, -.12], [.306, -.03], [.395, .155], [.348, .203], [.356, .262], [.33, .305], [.34, .35], [.31, .455], [.22, .505], [.12, .49], [.035, .45], [-.035, .4], [-.08, .32], [-.1, .22], [-.095, .1], [-.07, 0], [-.02, -.14], [.03, -.3]],
   [[.25, -.3], [.3, -.23], [.335, -.12], [.342, -.03], [.352, .06], [.354, .14], [.345, .21], [.328, .28], [.3, .35], [.25, .42], [.2, .435], [.17, .42], [.15, .38], [.14, .32], [.135, .25], [.135, .18], [.14, .1], [.15, 0], [.17, -.12], [.2, -.23]],
@@ -82,7 +82,7 @@ const JSHEEN = [[.05, [-112, 40], [-92, 58], [-52, 66], [-14, 56]], [.036, [-96,
 const LSHEEN = [[.07, [-16, 60], [-44, 52], [-72, 36], [-88, 16], [-93, -2]], [.04, [-42, 30], [-62, 20], [-76, 4], [-82, -12]], [.028, [-30, 80], [-78, 68], [-104, 46], [-110, 26]], [.07, [20, 60], [46, 52], [72, 36], [88, 16], [93, -2]], [.04, [44, 30], [63, 20], [76, 4], [82, -12]], [.028, [34, 80], [78, 68], [104, 46], [110, 26]], [.06, [-122, 58], [-134, 36], [-138, 12], [-140, -8]], [.06, [122, 58], [134, 36], [138, 12], [140, -8]], [.05, [-158, 50], [-164, 28], [-165, 4]], [.05, [158, 50], [164, 28], [165, 4]]];
 
 // ---------- the four people ----------
-const COMMON = { eye: [.152, .032], eyeW: .204, eyeH: .094, lift: .024, iris: .046, lash: .025, wing: .35, brow: [[.252, -.078], [.2, -.122], [.145, -.135], [.095, -.118], [.055, -.082]], browW: .029, ear: [.345, .1, -.105], earR: .108, mouth: .298, mouthW: .078, noseY: -.012, lipW: .0125, lipFill: 0 };
+const COMMON = { eye: [.152, .032], eyeW: .204, eyeH: .094, lift: .024, iris: .046, lash: .0235, wing: .12, brow: [[.252, -.074], [.202, -.106], [.148, -.117], [.096, -.105], [.052, -.077]], browW: .029, ear: [.345, .1, -.105], earR: .108, mouth: .298, mouthW: .078, noseY: -.012, lipW: .0125, lipFill: 0 };
 const JUN = { ...COMMON, who: "jun", skin: JSKIN, cap: JCAP, line: JLINE, sheen: JSHEEN };
 const LIN = { ...COMMON, who: "lin", skin: LSKIN, cap: LCAP, line: LLINE, sheen: LSHEEN, eyeW: .214, eyeH: .106, lift: .026, iris: .049, wing: .7, lash: .027, browW: .022, brow: [[.25, -.082], [.205, -.123], [.15, -.137], [.1, -.122], [.06, -.092]], ear: [.352, .175, -.1], earR: .102, mouthW: .074, lipW: .014, lipFill: 1 };
 const MOTHER = { ...LIN, who: "mother", skin: MSKIN, cap: MCAP, line: MLINE, eyeW: .196, eyeH: .09, lift: .012, iris: .045, wing: .4, lash: .025, ear: [.326, .125, -.09], browW: .02, age: 1, bun: true };
@@ -137,7 +137,7 @@ function geo(o, C) {
   const F = ([x, y], up = 0) => Q([x, y, surf(x, y) + up]);              // a signed point on the face
   return { k, yaw, s, a, roll, pitch, P, Q, Z, F, put, front: Math.max(0, cy), lw: Math.max(3.2, .024 * k), cy, sy };
 }
-const SKZ = [.15, .14, .1, .08, .07, .07, .08, .1, .13, .18, .22, .18, .13, .1, .05, .02, 0, 0, .05, .1];
+const SKZ = [.15, .14, .1, .08, .07, .07, .07, .08, .09, .1, .11, .1, .08, .06, .04, .02, 0, 0, .05, .1];
 
 function draw(o, C, paper) {
   const G = geo(o, C), { k, a, s, yaw, P, Q, Z, F, lw } = G, X = { ...expression(C.who, o.expr), shift: (o.paper ?? 0) > 0 && o.from !== "neck" ? (o.from === "left" ? 1 : -1) * .052 * sm(.15, .5, o.paper) : 0 }, seed = o.seed ?? 1, t = o.t ?? 0, at = {};
@@ -160,14 +160,14 @@ function draw(o, C, paper) {
     const E1 = [[-.5, -.6], [.0, -1.02], [.62, -.92], [1, -.35], [.86, .35], [.45, .95], [-.05, 1.12], [-.5, .75]].map(([u, v]) => p(u, v));
     return { z, svg: both(S(E1, []), skin, lw * .9) + brush([[.05, -.55], [.45, -.6], [.6, -.2], [.4, .2], [.12, .35]].map(([u, v]) => p(u, v)), [.003, .009, .011, .009, .002].map((v) => v * k), mix(M.skinS, E.ink, .45)) };
   };
-  const eN = ear(-s), eF = ear(s); at.ear = Q([-s * C.ear[0], C.ear[1], C.ear[2]]);
+  const eN = ear(-s), eF = ear(s); at.ear = Q([-s * C.ear[0], C.ear[1], C.ear[2]]); at.earL = Q([-C.ear[0], C.ear[1], C.ear[2]]); at.earR = Q(C.ear);
   let ears = a < 150 ? (a < 40 ? eF.svg : "") + eN.svg : "", earsB = a >= 150 ? eN.svg + eF.svg : "";
   // ---- the fringe (drawn over the face) ----
   let fr = "", lp = null; const tip = strandLag(o, k), LN = C.line.length - 7, lco = C.line.map((p, i) => p[3] ? i : -1).filter((i) => i >= 0), sk = keyed(C.skin, a).map((p) => [...p]);
   if (a < 150) {
     // a point that turns past the far edge of the face slides out into the hair behind it (never folds back over the eye)
     const edge = sk[2][0] + .045, ty = lerp(.0, -.17, sm(45, 88, a));
-    lp = C.line.map((p) => { const z = Z(p), v = Q(p[2] > .27 && a > 55 ? [p[0], lerp(p[1], Math.min(p[1], -.19), sm(55, 86, a)), p[2]] : p); if (p[3] && p[2] > .34) v[0] += tip; const far = p[0] * s > 0 ? sm(.17, .0, z) : a > 90 ? sm(.0, -.12, z) : 0; if (far <= 0) return v; const y0 = Math.min(p[1], ty), T = P([Math.max(edge - Math.max(0, -.2 - y0) * .55, .1), y0], .05); return [lerp(v[0], T[0], far), lerp(v[1], T[1], far)]; });
+    lp = C.line.map((p) => { const z = Z(p), v = Q(p[2] > .27 && a > 28 ? [p[0], lerp(p[1], Math.min(p[1], -.19), sm(28, 62, a)), p[2]] : p); if (p[3] && p[2] > .34) v[0] += tip; const far = p[0] * s > 0 ? sm(.17, .0, z) : a > 90 ? sm(.0, -.12, z) : 0; if (far <= 0) return v; const y0 = Math.min(p[1], ty), T = P([Math.max(edge - Math.max(0, -.2 - y0) * .55, .1), y0], .05); return [lerp(v[0], T[0], far), lerp(v[1], T[1], far)]; });
     fr = fillP(S(lp, lco), hair) + line(S(lp.slice(0, LN), lco, false), lw * .8);
   }
   // ---- the face ----
@@ -219,7 +219,7 @@ function eye(C, G, X, sd, B, o) {
   if (shut < .96) {
     const D = curve([...Up, ...Lo.slice(1, -1)], [0, 5]), id = uid("e");
     const lx = clamp((o.look?.[0] ?? 0) + X.lx * (o.look ? .35 : 1) * (C.who === "jun" && !o.look ? 1 : 1), -1, 1), ly = clamp((o.look?.[1] ?? 0) + X.ly * (o.look ? .4 : 1), -1, 1), ir = C.iris * X.iris;
-    const ic = F([sd * cx + lx * (w * .5 - ir * .8) * .8, cy - h * .1 + ly * h * .36 + (op < 1 ? (1 - op) * h * .18 : 0)]), sq = .5 + .5 * clamp(Math.hypot(pt(.25, 0)[0] - pt(-.25, 0)[0], pt(.25, 0)[1] - pt(-.25, 0)[1]) / (w * .5 * k));
+    const ic = F([sd * cx + lx * (w * .5 - ir * .8) * .8, cy - h * .1 + ly * h * .45 + (op < 1 ? (1 - op) * h * .18 : 0)]), sq = .5 + .5 * clamp(Math.hypot(pt(.25, 0)[0] - pt(-.25, 0)[0], pt(.25, 0)[1] - pt(-.25, 0)[1]) / (w * .5 * k));
     r += `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, M.white) + `<g clip-path="url(#${id})">` + fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => pt(u, lerp(base(u) + v * up * .7, meet(u), shut)))), [0, 5, 6, 11]), M.skinS, .5)
       + fillP(curve(oval(...ic, ir * k * sq, ir * k * 1.06)), E.iris) + fillP(curve(oval(ic[0] + ir * .32 * k * sq, ic[1] - ir * .36 * k, .0095 * k, .011 * k)), E.glint) + (X.wet > .1 ? fillP(curve(oval(ic[0] - ir * .3 * k * sq, ic[1] + ir * .5 * k, .009 * k * X.wet, .008 * k * X.wet)), E.glint, .85) : "") + `</g>`;
     r += brush(Lo, [.004, .0075, .008, .006, .003].map((v) => v * k), mix(E.ink, M.skinS, .15));
@@ -232,7 +232,7 @@ function eye(C, G, X, sd, B, o) {
 }
 function brow(C, G, X, sd, B) {
   const { k, F, s } = G, pv = sm(50, 88, G.a), up = (X.open > 1 ? (X.open - 1) * .07 : 0) - B * .008, sk = X.skew * (sd * s < 0 ? .026 : -.006), D = [X.bo, X.bo * .75 + X.ba * .6, X.ba + (X.bi + X.bo) * .5, X.bi * .75 + X.ba * .5, X.bi];
-  return brush(C.brow.map(([x, y], i) => F([sd * (x - X.kn * (i / 4)), y - D[i] - up - sk * (i < 4 ? 1 : .5)], .012 + pv * ((.285 - (x - .055) * .95) - surf(x, y)))), [.12, .7, 1, .95, .45].map((v) => v * C.browW * k), C.who === "father" ? M.fhairS : E.ink);
+  return brush(C.brow.map(([x, y], i) => F([sd * (x - X.kn * (i / 4)), y - D[i] - up - sk * (i < 4 ? 1 : .5)], .012 + pv * ((.3 - (x - .055) * 1.2) - surf(x, y)))), [.12, .7, 1, .95, .45].map((v) => v * C.browW * k), C.who === "father" ? M.fhairS : E.ink);
 }
 function nose(C, G) {
   const { k, Q, yaw, a } = G, q = clamp(yaw / 12, -1, 1), v = Math.abs(q), op = 1 - sm(62, 80, a), col = mix(M.skinS, E.ink, .72), y = C.noseY; let r = "";
@@ -241,7 +241,7 @@ function nose(C, G) {
   return r;
 }
 function mouth(C, G, X, mo, talk) {
-  const { k, lw, a, Q } = G, cy = C.mouth, pv = sm(48, 88, a), mc = X.shift ?? 0, F = ([x, y], up = 0) => Q([x + mc, y, surf(x + mc, y) + up + pv * (.045 - 13 * x * x)]), w = C.mouthW * X.mw * lerp(1, .84, talk * (1 - X.mr)) * lerp(1, .8, X.mr * clamp(mo * 14)), N = 9, up = [], lo = [], jd = mo * .25, ink = mix(E.ink, M.lip, .28);
+  const { k, lw, a, Q } = G, cy = C.mouth, pv = sm(48, 88, a), mc = X.shift ?? 0, F = ([x0, y], up = 0) => { const x = x0 * G.s > 0 ? x0 * (1 - pv) : x0; return Q([x + mc, y, surf(x + mc, y) + up + pv * (.07 - 15 * x * x)]); }, w = C.mouthW * X.mw * lerp(1, .84, talk * (1 - X.mr)) * lerp(1, .8, X.mr * clamp(mo * 14)), N = 9, up = [], lo = [], jd = mo * .25, ink = mix(E.ink, M.lip, .28);
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1) * 2 - 1, arc = 1 - u * u, side = 1 + X.mx * u * G.s, y = cy + X.ms * .021 * (arc * 1.5 - 1) * side, b = Math.sqrt(arc), o1 = lerp(b, Math.min(1, b * 1.35), X.sq);
     up.push([u * w, y - mo * o1 * lerp(.42, .55, X.mr) * (X.ms > .6 ? .35 : 1)]); lo.push([u * w * lerp(1, .97, X.sq), y + mo * o1 * (X.ms > .6 ? 1.25 : .95)]);
@@ -288,7 +288,7 @@ function paperFace(C, G, F, Q, Z, cr) {
 function paintedEye(C, G, sd) {
   const { k, F } = G, [cx, cy0] = C.eye, cy = cy0 + .012, w = .225, pt = (u, v) => F([sd * (cx + u * w), cy + v - .022 * u]);
   const U = [[-.54, .022], [-.32, -.026], [-.04, -.048], [.22, -.04], [.42, -.014], [.58, -.008]], L = [[.58, -.008], [.3, .026], [.0, .04], [-.28, .036], [-.54, .022]], Up = U.map((p) => pt(...p)), Lo = L.map((p) => pt(...p)), D = curve([...Up, ...Lo.slice(1, -1)], [0, 5]), id = uid("q"), q = pt(-.02, -.012), sq = clamp(Math.hypot(pt(.25, 0)[0] - pt(-.25, 0)[0], pt(.25, 0)[1] - pt(-.25, 0)[1]) / (w * .5 * k));
-  return `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, M.paperL) + `<g clip-path="url(#${id})">${fillP(curve(oval(...q, .05 * k * sq, .052 * k)), E.iris)}</g>` + brush(Lo, [.004, .008, .009, .008, .003].map((v) => v * k), E.ink) + brush(Up, [.12, .7, 1, 1, .7, .1].map((v) => v * .03 * k), E.ink)
+  return `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, M.paperL) + `<g clip-path="url(#${id})">${fillP(curve(oval(...q, .047 * k * sq, .049 * k)), E.iris)}</g>` + brush(Lo, [.004, .008, .009, .008, .003].map((v) => v * k), E.ink) + brush(Up, [.12, .7, 1, 1, .7, .1].map((v) => v * .026 * k), E.ink)
     + brush([[.55, -.105], [.3, -.16], [.02, -.178], [-.22, -.155], [-.42, -.112]].map(([u, v]) => F([sd * (cx + u * .22), cy + v + .012], .012)), [.06, .7, 1, .85, .2].map((v) => v * .019 * k), E.ink);
 }
 function paintedMouth(C, G) {
@@ -336,10 +336,11 @@ function head(o, C) {
 // the front stands on the middle of the face at p .5 (it follows the bow of the nose line), and leaves the head at 0 and 1; drawn by re-paper `turn`
 function joinPaper(A, B, G, p, from, o) {
   const { k, put, Q } = G, d = from === "left" ? -1 : 1, e = [], w = 1 - Math.abs(2 * p - 1), n = from === "neck", c = Math.cos(G.roll * D2R), sn = Math.sin(G.roll * D2R), loc = (m) => ((m[0] - o.x) * c + (m[1] - o.y) * sn) / k;
-  const xs = A.capP.map(loc), ear = loc(A.at.ear), x0 = Math.min(...xs, ear - .1) - .06, x1 = Math.max(...xs, ear + .1) + .06, a0 = d > 0 ? x1 : x0, a1 = d > 0 ? x0 : x1;   // the head's own edges, so p runs evenly over it
+  const xs = A.capP.map(loc), x0 = Math.min(...xs) - .05, x1 = Math.max(...xs) + .05, a0 = d > 0 ? x1 : x0, a1 = d > 0 ? x0 : x1;   // the head's own edges, so p runs evenly over it
   const mx = (y) => loc(Q([0, y, surf(0, y) + .02])) - d * .03, top = n ? .75 : .85, bot = n ? .75 : p > .5 && B.at.braidTie ? 2 : .85;
   for (let y = -top; y <= bot + .001; y += .12) { const m = mx(clamp(y, -.45, .5)); e.push(n ? put(y, lerp(.68, -.68, p) - .05 * Math.cos(y * 3)) : put((p < .5 ? lerp(a0, m, p * 2) : lerp(m, a1, p * 2 - 1)) + (.012 * Math.sin(y * 9 + 1) + .042 * (hash((o.seed ?? 1) + Math.round(y * 50) * 1.7) - .5)) * w, y)); }
-  const side = n ? put(0, 3) : put(d * 3, 0), front = turn({ living: A.front, paper: B.front, line: e, side, t: o.t ?? 0, k: k * .55, seed: o.seed ?? 1, jump: o.jump ?? .5 * w });
+  const side = n ? put(0, 3) : put(d * 3, 0), z = Math.max(1, 420 / k), up = (q) => [q[0] * z, q[1] * z], G2 = (v, q) => z === 1 ? v : `<g transform="scale(${q.toFixed(4)})">${v}</g>`;   // small heads: the edge is drawn on a bigger sheet, so its least line widths shrink with the head
+  const front = G2(turn({ living: G2(A.front, z), paper: G2(B.front, z), line: e.map(up), side: up(side), t: o.t ?? 0, k: k * .55 * z, seed: o.seed ?? 1, jump: o.jump ?? .5 * w }), 1 / z);
   return { back: p > .5 ? B.back : A.back, front };
 }
 export const junHead = (o) => head(o, JUN), linHead = (o) => head(o, LIN), motherHead = (o) => head(o, MOTHER), fatherHead = (o) => head(o, FATHER);
