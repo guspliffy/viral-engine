@@ -17,3 +17,12 @@ REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the k
 - PEOPLE (D3): move arms with `mix` (it swings round the shoulder); a straight wrist path folds the elbow. `allFours`: the ground is 2.4 hh under the head; place 33/34 by the ground, not by the plan's head numbers.
 - TALA (D1): `tala({ pose, x, y, k, head, arms, wings })`, x, y = head centre; hands go to things with `arms.to`. `side`, `hug`, `held`, `fingertip` meet Mateo for the first time in the design check: see CLIP/proof/pairs.mjs for the calls that work.
 - SMOKE was redrawn as rolling billows (same call).
+
+## After the design check (director; pictures: sheets/pairs-*.jpg)
+- START FROM CLIP/proof/pairs.mjs: its calls make key-I1, I7, I8, HUG and THROAT work. Read it whole. 13 and 34 both draw climb() inside its FEET34.
+- Her face: hunger 0 -> .36 in 8-10 f = the grin from ear to ear with the jaw SHUT; hold it 6-10 f; then the jaw goes down. Never run through it.
+- HUG (18, SB) is the weakest pair: he hugs with BOTH arms (one arm round her back shows, the other's hand comes round her side), her wings come round the two from behind at both sides (blanket() of mnn-wings is made for this), no loose strands across his face; lamp + warm pool beside the mother so SHE is the brightest thing.
+- THROAT (26, SB) is the second hero picture: the head big (k 800+), so the shoulders are mostly out of the picture or carry the butterfly sleeves (now they look like a white tube); the open mouth wider than now, as the third face of the Tala sheet (you may widen it in mnn-tala-head.mjs, hunger > .7, that file is SB's if needed; mnn-feet.mjs and mnn-bodies.mjs are SA's).
+- I7 / 29-30: she looks at him with love: `love`, yaw about 50-60, never the stern full profile.
+- The pale mood is more violet since the check (sky as key-I7).
+- LANES: SA owns mnn-bodies, mnn-hands, mnn-heads, mnn-feet, mnn-legs, legend-mnn-frame, legend-mnn-yard*; SB owns mnn-tala*, mnn-wings, mnn-petals, legend-mnn-props. A small fault in the other's file: SendMessage is not available, so write it into CLIP/fix/ASK-<SA|SB>.md; the owner reads that file twice (midway and before the report).
