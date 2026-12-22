@@ -198,3 +198,10 @@ Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()`
 - monster `../cast/mnn-tala.mjs` + `mnn-tala-head.mjs` (hunger 0..1 = lovely face, grin from ear to ear, jaw down, a thing in the throat) + `mnn-wings.mjs` (tattered wings: spread, fold, beat, `blanket()`, burn).
 - feet `../cast/mnn-feet.mjs` (big readable feet in 3 views, `climb()` = one foot climbs onto another), `mnn-legs.mjs` (legs without a body, turn to ash), `mnn-petals.mjs`.
 - props `../../legend-mnn-props.mjs`: anklet, salt bowl / sack / grains, ash heap, rolling smoke, oil lamp.
+
+### Two Mouths soft puppets (22 Dec 2026): a couple and a neighbour, NOT stock slots
+Same clean finish as the Kuntilanak film, with SIMPLE hands (one mitten shape + thumb, close-ups too). Every file has a USAGE header.
+- wife + creature `../cast/two-mouths.mjs`: `wife(pose, st)`, `wifeHead` (tied, loose or smooth hair), `crownMouth` (mouth on the crown: open, lick, bite, talk) and the hair kit: `strand` with the verbs hang / search / hold / press / slide / scoop, `wrap` (hair carries a box or tub), `pour`, `fan`. The hair kit works for any long-haired figure.
+- husband `../cast/tm-man.mjs`: `man(pose, st)` with 20+ poses (lies on a beam, wriggles, runs, hangs from a branch, sits at the hearth, sells from a back basket); `manHead`, `MAN_EXPR`. Neighbour `../cast/tm-granny.mjs`: `granny("pull" | "beside" | "folded", st)`.
+- colours and six moods `../../legend-tm-look.mjs`; props (money box, rice bowls, knife, pot, tub) `../../legend-tm-props.mjs`. Proofs `../cast/two-mouths-proof.mjs`, `../cast/tm-people-proof.mjs`.
+- mouth flaps: one opening per syllable, never faster than 0.17 s (3 flaps per 0.25 s made a big mouth's lips buzz at 30 fps).
