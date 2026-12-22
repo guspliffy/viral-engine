@@ -7,7 +7,7 @@
 //   SHOT[n](q, x) = the motion of shot n: q = seconds after x.t0; times of words come from x, never typed. Pure functions of (t, x).
 import * as TT from "./legend-tt-look.mjs"; import * as TP from "./legend-tt-plan.mjs"; import * as TH from "./legend-tt-home.mjs";
 import * as H from "./folklore/cast/tt-half.mjs"; import { mikaHead, hanaHead, blinkAt, girlBody, neckAt, feet } from "./folklore/cast/tt-girls.mjs"; import { granHead, granBody } from "./folklore/cast/tt-gran.mjs"; import { scarf, cloth } from "./folklore/cast/tt-scarf.mjs";
-import { quilt } from "./legend-tt-home-kit.mjs";
+import { quilt } from "./legend-tt-home-kit.mjs"; import * as TB from "./legend-tt-table.mjs";
 const { M, E, lerp, clamp, mix, hash } = TT, V = TP.VIEWS, D = Math.PI / 180;
 // ---------- time
 const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, ss = (a, b, t) => sm((t - a) / (b - a)), F = 1 / 30;
@@ -31,12 +31,13 @@ export function WALL(s) {
   const t = s.t, W = V.WALL, k = W.heads.mika.k, a = s.arrive ?? 1, S = TH.home("WALL", t, { paper: s.paper }), rimM = TH.rimFrom("WALL", 300), rimH = TH.rimFrom("WALL", 800), ax = (1 - a) * 560, px = ky(s.push ?? 0, [[0, 0], [1, 60]]);
   const m = girl("wall", { x: W.heads.mika.x + px, y: W.heads.mika.y + (s.push ?? 0) * 34, k, t, ankle: [W.ankle.x + px * .6, W.ankle.y], push: s.push ?? 0, shake: s.shake ?? .5, rim: rimM, breath: s.breath ?? 1, lean: s.leanM ?? 0 }, { yaw: 22, expr: "uneasy", blink: blinkAt(t, 1), ...s.mika });
   const B = { x: W.belt.x + ax, y: W.belt.y }, r = s.reach ?? 1, an = W.ankle, w1 = [an.x + 96, an.y - 46], w0 = [B.x - 160 - 60 * a, B.y + 160], w = s.reach === undefined ? w1 : [lerp(w0[0], w1[0], sm(r)), lerp(w0[1], w1[1], sm(r)) - Math.sin(Math.PI * clamp(r)) * 70], hh = (p) => [(p[0] - B.x) / k, (p[1] - B.y) / k];
-  const arm = s.arm ?? 1, fw = mv([-1.05, -.5], [-1.72, -1.62], sm(arm)), fe = mv([-.5, -.95], [-.62, -1.42], sm(arm));
-  const h = half("side", { x: B.x, y: B.y, k, t, stage: 3, rim: rimH, near: { hand: r > .985 ? false : "gripOpen", ang: 112 + 30 * (1 - r), wr: hh(w), sh: [-.62, -1.78], ...(s.near ?? {}) }, far: { el: fe, wr: fw }, sheet: { to: [1240 + ax, 1560], floor: 1500 }, lean: s.leanH ?? 0 }, { x: W.heads.hana.x + ax, y: W.heads.hana.y + (1 - a) * 90, yaw: -30, expr: "calmKind", ...s.hana });
+  const arm = s.arm ?? 1, fw = mv([.1, -.7], [-1.72, -1.62], sm(arm)), fe = mv([.16, -1.2], [-.62, -1.42], sm(arm));   // until it comes round her the far arm is behind her own back
+  const h = half("side", { x: B.x, y: B.y, k, t, stage: 3, rim: rimH, near: { hand: r > .985 ? false : "gripOpen", ang: 112 + 30 * (1 - r), wr: hh(w), sh: [-.6, -1.74], el: [-.84, -.66], ...(s.near ?? {}) }, far: { el: fe, wr: fw }, sheet: { to: [1240 + ax, 1560], floor: 1500 }, lean: s.leanH ?? 0 }, { x: W.heads.hana.x + ax, y: W.heads.hana.y + (1 - a) * 90, yaw: -30, expr: "calmKind", ...s.hana });
   const gr = r > .985 ? H.grip({ ...an, k }, { who: "hana", stage: 3, wrist: h.b.at.wristL, open: 1 - (s.shut ?? 1) }) : { under: "", over: "" };
   const o = s.sc ?? { state: "two" }, own = o.state === "through" ? scarf("one", { neck: m.neck, t, seed: 3, end: { len: .7, lean: .1, side: 1 } }) : null, sc = scarf(o.state, { a: o.state === "two" ? m.neck : h.neck, b: o.state === "two" ? h.neck : m.neck, t, seed: 1, frost: .3, u: o.u, sag: o.sag, hand: o.hand, endA: o.endA, endB: o.endB, past: s.past });
+  const li = TT.uid("wl"), low = s.near ? "" : `<clipPath id="${li}"><rect x="-400" y="${Math.round(h.neck.y + .68 * k)}" width="2400" height="1600"/></clipPath><g clip-path="url(#${li})" opacity=".999">${h.b.hands}</g>`;   // her near arm comes out from UNDER the scarf: whole below it, below the scarf again in front of Mika
   let sh = ""; if (s.shade) { const u = sm(s.shade), q = (d, v) => [lerp(-60, 700, d * u), 1350 + 330 * d * u + v * (150 + 90 * d * u)]; sh = soft([q(0, -.5), q(.5, -.42), q(.68, -.62), q(.78, -.3), q(.9, -.34), q(1, 0), q(.92, .36), q(.79, .3), q(.7, .66), q(.5, .5), q(0, .6)], S.at.paper.tint, .78 * Math.min(1, s.shade * 3), 1); }
-  return wrap(s, S.back + sh + h.b.back + sc.back + m.h.back + h.h.back + gr.under + m.b.back + m.b.front + h.b.front + h.nk + (own ? own.back + own.front : "") + sc.front + h.h.front + m.h.front + m.b.hands + H.frostHand({ ...an, x: an.x + px * .6, k, r: .13 }) + h.b.hands + gr.over + S.front + (s.extra ?? "") + S.light);
+  return wrap(s, S.back + sh + h.b.back + sc.back + m.h.back + h.h.back + gr.under + m.b.back + m.b.front + h.b.front + h.b.hands + h.nk + (own ? own.back + own.front : "") + sc.front + h.h.front + m.h.front + m.b.hands + H.frostHand({ ...an, x: an.x + px * .6, k, r: .13 }) + low + gr.over + S.front + (s.extra ?? "") + S.light);
 }
 
 // ============================== CLIMB a (31): over Mika's shoulder, Hana comes over the table at us
@@ -83,10 +84,10 @@ export function UNDER(s) {
   let far = "", mid = "", over = "";
   if (s.eyes) far += H.eyesInDark({ x: 866, y: 590, k: 300, t, ...s.eyes });
   if (s.hana) {
-    const o = s.hana, k = o.k ?? 490, x = o.x ?? 690, y = o.y ?? 915, gy = y + 1.0 * k, h = half("sill", { x, y: gy, k, t, stage: 2, headK: 1.32, rim: TH.rimFrom("UNDER", 700), lean: o.lean ?? 0 }, { yaw: -14, expr: "watch", dy: .2, ...o, x: undefined, y: undefined, k: undefined }), sc = scarf("one", { neck: h.neck, t, seed: 2, frost: .5, end: NONE });
-    // she lies on her belly: her back runs away behind her, then the belt, then only the sheet
-    const c = (u, v) => [x + (.2 + u) * k, gy + v * k], back = `<path d="${TT.smoothPath([c(-.2, -.75), c(.18, -.86), c(.5, -.82), c(.72, -.62), c(.74, -.36), c(.4, -.12), c(-.1, -.1)], true, .5)}" fill="${M.coatD}" stroke="${E.ink}" stroke-width="8"/>`, sh = H.sheet("flat", { from: c(.66, -.5), k, w: .22, to: c(1.6, -.42), floor: gy - .3 * k, wide: 62, wide2: 82, t }).svg, belt = `<path d="${path([c(.56, -.76), c(.67, -.73), c(.78, -.32), c(.66, -.27)])}" fill="${M.belt}" stroke="${E.ink}" stroke-width="7"/>`;
-    mid += soft([[x - 330, gy + 20], [x, gy - 30], [x + 380, gy + 10], [x + 300, gy + 60], [x, gy + 80], [x - 290, gy + 62]], E.ink, .42) + sh + back + belt + h.b.back + h.h.back + H.above(h.b.front, gy + 4) + h.nk + sc.back + sc.front + h.h.front + h.b.hands;
+    // she lies on her belly, chin on her folded arms (the pose of 29, legend-tt-table.mjs low): her back runs away behind her, then the belt, then only the sheet
+    const h = TB.hana("UNDER", { t, stage: 2, low: true, rise: 0, rim: TH.rimFrom("UNDER", 700) }, { yaw: -14, expr: "watch", ...s.hana }), k = h.s.k * 1.25, x = h.s.x, gy = h.s.eY + .16 * h.s.k, sc = scarf("one", { neck: { ...h.neck, y: h.y + .22 * h.s.k }, t, seed: 2, frost: .5, end: NONE });
+    const c = (u, v) => [x + (.2 + u) * k, gy + v * k], back = `<path d="${TT.smoothPath([c(-.5, -.62), c(-.1, -.8), c(.3, -.86), c(.62, -.72), c(.74, -.4), c(.4, -.12), c(-.4, -.1)], true, .5)}" fill="${M.coatD}" stroke="${E.ink}" stroke-width="7"/>`, sh = H.sheet("flat", { from: c(.66, -.5), k, w: .22, to: c(1.6, -.42), floor: gy - .3 * k, wide: 62, wide2: 82, t }).svg, belt = `<path d="${path([c(.52, -.8), c(.63, -.76), c(.77, -.36), c(.65, -.3)])}" fill="${M.belt}" stroke="${E.ink}" stroke-width="7"/>`;
+    mid += soft([[x - 270, gy + 4], [x, gy - 30], [x + 330, gy], [x + 290, gy + 40], [x, gy + 52], [x - 250, gy + 42]], E.ink, .42) + sh + back + belt + h.h.back + sc.back + H.above(h.b.front, gy - 40) + h.nk + sc.front + h.whole + h.h.front;
   }
   let grU = "", grO = ""; const fz = H.frostHand({ x: A.x, y: A.y - .02 * 640, k: 640, r: .15, u: 1 });
   if (s.teke) {
@@ -94,7 +95,9 @@ export function UNDER(s) {
     const veil = o.veil ?? .42; mid += T.back + T.front + `<path d="${path([[-60, 430], [1140, 430], [1140, 1290], [-60, 1290]])}" fill="#1a0a14" opacity="${veil}"/>` + T.head.back + T.neck + T.head.front; over += T.hands;
   }
   if (s.hold !== undefined && s.hold > 0) { const w = [A.x + 230, A.y - 40], q = H.grip({ x: A.x, y: A.y, k: 640 }, { who: "teke", k: 520, wrist: w, open: s.open ?? 1 - s.hold, log: { cover: "her arm runs out of the picture" } }), arm = s.teke ? "" : H.neckOf([A.x + 520, A.y - 130], q.at.wrist, 420, { who: "teke", w: .12 }); grU = arm + q.under; grO = q.over; if (s.slip) { const m = `translate(${Math.round(s.slip * 300)} ${Math.round(-s.slip * 260)}) `; grU = g(m, grU); grO = g(m, grO); } }
-  return wrap(s, S.back + (s.behind ?? "") + far + mid + (s.over ?? "") + over + fr.svg({ under: grU, on: fz + grO }) + fl.svg() + (s.front ?? "") + S.front + S.light);
+  // both legs run up out of the light BEHIND the table's front beam, no knee ends in the air
+  const cut = (body, d) => { const i = TT.uid("ub"); return `<clipPath id="${i}"><path d="${d}"/></clipPath><g clip-path="url(#${i})" opacity=".999">${body}</g>`; }, legs = (b) => cut(b, "M-400 130H1500V2200H-400Z"), beam = cut(S.back, "M96 78L1206 62V206L96 222Z");
+  return wrap(s, S.back + (s.behind ?? "") + far + mid + (s.over ?? "") + over + legs(fr.svg({ under: grU, on: fz + grO }) + fl.svg()) + beam + (s.front ?? "") + S.front + S.light);
 }
 
 // ============================== HALL (16): Grandma kneels left, Mika's bare foot in her hands, the blue shape in the glass
@@ -136,49 +139,44 @@ export function BOLTB(s) {
   const t = s.t, S = TH.home("BOLT", t, { frame: "b", gap: 1, lamp: .8 }), k = 640, y0 = V.BOLT.gap.y, L = foot(0, 262, 905 + (s.dy ?? 0), 0, { t, tw: s.tw ?? 0 }), R = foot(1, 530, 890 + (s.dy ?? 0), 0, { t: t + .7, tw: -(s.tw ?? 0) }), A = R.at, sh = H.sheet("slide", { from: [716, y0 - 4], k: 640, u: s.u ?? 0, len: 1.5, gap: 330, side: -1 }).svg;
   return wrap(s, S.back + sh + soft([[90, 1290], [360, 1240], [720, 1250], [800, 1340], [520, 1400], [200, 1410]], E.ink, .35) + R.svg({ on: H.frostHand({ x: A.x, y: A.y - 12, k: 640, r: .15 }) }) + L.svg() + S.front + S.light);
 }
-// ============================== ROOM (20, 22)
+// ============================== THE TABLE: 20, 22 ROOM | 23, 24 TWO | 26, 27 SHADOW | 29, 30 ALONE. Who sits how, all arms: legend-tt-table.mjs (read its header first; no arm is typed here)
 const K0 = { s: 1, t: 0 };
-// st: mika false | { x, y, act, actU, near, far, lift 0..1 (the quilt she pulls up), ...head } | hana false | { up 0..1, tap, ...head } | dots 0..1 | tail 0..1 (the last blue corner slips under the hem) | bulge | swing (lamp string)
+// one person at the table: what lies behind the board (back) and what lies on it (top); up = her quilt at the chest, o.drape = her scarf's end over the front edge
+const seated = (view, f, o = {}) => { const q = f.J && o.quilt !== undefined; return { back: f.back + (q ? f.b.front + TB.lap(view, f, o.quilt) + f.whole : f.body + TB.lap(view, f)), top: (o.drape ? TB.drape(view, f, { t: o.t, ...o.drape }) : "") + f.arms }; };
+// st: mika false | { st (body, table lib), quilt 0..1, ...head } | hana false | { st, grow 0..1 (the quilt swells up), fall 0..1 (it slides off her), ...head } | dots 0..1 | tail 0..1 (the last blue corner slips under the hem)
 export function ROOM(s) {
-  const t = s.t, W = V.ROOM, k = 330, S = TH.home("ROOM", t, { bulge: s.bulge ?? 0, cupU: .52, looseU: .66, heat: s.heat ?? 1 }); let bk = "", top = "", low = "", ppl = "";
+  const t = s.t, S = TH.home("ROOM", t, { bulge: 0, cupU: .5, bowlU: .5, looseU: .56, heat: s.heat ?? 1 }), rm = TH.rimFrom("ROOM", 200), rh = TH.rimFrom("ROOM", 800); let bk = "", top = "", low = "", fr = "";
   if (s.dots) { const P = [[372, 1886], [560, 1850], [452, 1770], [630, 1722], [534, 1652], [682, 1606], [612, 1548], [716, 1512]]; low += H.dots({ path: P, u: s.dots, k: 560, k2: 380, kind: "wet", dry: 0 }); }
-  if (s.tail > 0) bk += `<path d="${TT.smoothPath([[600, 1470], [640, 1500], [760, 1508], [880, 1500], [930, 1470]], true, .5)}" fill="${E.ink}" opacity=".5"/>` + H.sheet("slide", { from: [752, 1452], k: 420, u: s.tail, len: 1.0, gap: 150, side: -1 }).svg;
-  if (s.mika) { const o = s.mika, x = o.x ?? W.heads.mika.x, y = o.y ?? W.heads.mika.y, a = girl("table", { x, y, k, t, act: o.act, actU: o.actU, near: o.near, far: o.far, lean: o.lean, breath: o.breath ?? 1, sh: o.sh, rim: TH.rimFrom("ROOM", 200) }, { yaw: 42, expr: "uneasy", blink: blinkAt(t, 1), ...o, x: undefined, y: undefined, lean: undefined }), c = (u, v) => [x + u * k, y + v * k];
-    bk += a.h.back + a.b.back + a.b.front + `<path d="${TT.smoothPath([c(-.4, 1.86), c(-.62, 2.06), c(-.82, 2.36), c(-.6, 2.5), c(.1, 2.52), c(.72, 2.46), c(.74, 2.2), c(.42, 1.88)], true, .45)}" fill="#4b3757" stroke="${E.ink}" stroke-width="6"/><path d="${path([c(-.3, 2), c(-.5, 2.4)]).slice(0, -1)}M${c(0, 2).map(Math.round).join(" ")}L${c(-.05, 2.44).map(Math.round).join(" ")}M${c(.3, 2).map(Math.round).join(" ")}L${c(.4, 2.4).map(Math.round).join(" ")}" stroke="${E.ink}" stroke-width="3" fill="none"/>`;
-    const lf = o.lift ?? 0, qf = lf > .01 ? flap(x, y, k, lf) : ""; top += qf + a.h.front + a.b.hands; }
-  if (s.hana) { const o = s.hana, up = o.up ?? 1, dy = (1 - up) * 330, x = W.heads.hana.x - 22, y = W.heads.hana.y + .98 * k + dy, h = half("table", { x, y, k, t, stage: 2, tap: o.tap, tapArm: "near", lean: o.lean, rim: TH.rimFrom("ROOM", 800) }, { yaw: -42, expr: "smile", ...o }), sc = scarf("one", { neck: h.neck, t, seed: 2, frost: .5, end: { len: .5, lean: .3, side: 1 }, past: o.past }), cy = up < .999 ? 1100 : null; bk += h.b.back + h.h.back + H.above(h.b.front, 1120); top += H.above(h.nk + sc.back + sc.front + h.h.front + h.b.hands, cy); }
-  return wrap(s, S.back + bk + S.mid + low + top + (s.extra ?? "") + S.front + S.light);
+  if (s.tail > 0) low = `<path d="${TT.smoothPath([[600, 1470], [640, 1500], [760, 1508], [880, 1500], [930, 1470]], true, .5)}" fill="${E.ink}" opacity=".5"/>` + H.sheet("slide", { from: [752, 1452], k: 420, u: s.tail, len: 1.0, gap: 150, side: -1 }).svg + low;
+  if (s.mika) { const f = TB.mika("ROOM", { t, rim: rm, ...s.mika.st, quilt: s.mika.quilt }, s.mika), q = seated("ROOM", f, { quilt: s.mika.quilt }); bk += q.back; top += q.top; fr += f.h.front + f.over; }
+  if (s.hana) { const o = s.hana, fall = o.fall ?? 1, grow = o.grow ?? 1, z = TB.SEAT.ROOM.hana, M0 = fall < 1 ? TB.mantle("ROOM", z, grow, fall) : { hood: "", front: "" };
+    bk += M0.hood; if (fall > 0) { const f = TB.hana("ROOM", { t, stage: 2, rim: rh, ...o.st }, o), sc = scarf("one", { neck: f.neck, t, seed: 2, frost: .5, end: NONE }), q = seated("ROOM", f, { t, drape: fall > .55 && { len: lerp(-.3, .16, ss(.55, 1, fall)) } }); bk += sc.back + q.back + f.nk; top += q.top; fr += sc.front + f.h.front; } fr += M0.front; }
+  return wrap(s, S.back + bk + S.mid + low + top + fr + (s.extra ?? "") + S.front + S.light);
 }
-// the quilt she pulls up over her lap: from the table's left edge to her chest
-function flap(x, y, k, u) { const e = sm(u), T0 = [[x - .56 * k, y + lerp(2.1, 1.2, e) * k], [x - .1 * k, y + lerp(1.75, 1.02, e) * k], [x + .55 * k, y + lerp(1.42, 1.12, e) * k]], B = [[x - .72 * k, y + 2.36 * k], [x - .1 * k, y + 2.2 * k], [x + .62 * k, y + 1.62 * k]], q = (P, a) => a < .5 ? mv(P[0], P[1], a * 2) : mv(P[1], P[2], a * 2 - 1); return quilt(K0, (a, b) => { const p = mv(q(T0, a), q(B, a), b); return [p[0] + 7 * Math.sin(b * 6 + a * 5), p[1] - 26 * Math.sin(Math.PI * a) * (1 - b) + 5 * Math.sin(a * 19)]; }, 3, 2, { seed: 6, cells: [3, 6, 2, 13, 5, 3], shade: [[.3, .05, .4], [.75, .05, .4]], lit: [[.5, .06, .25]], w: 5.5 }); }
-// ============================== TWO (23, 24): over the table top. st: u, hand [x, y], sag (the scarf, state across) | give 0..1 (Hana's hand is on its end) | take 0..1 (Mika's hand is on it) | wipe
+// st: mika { st, ...head }, hana { st, ...head } | offer 0..1 + to [x, y] (she holds the scarf's end out) | both (the scarf lies round both, sag) | warm
 export function TWO(s) {
-  const t = s.t, k = 450, W = V.TWO.heads, S = TH.home("TWO", t, { bowlU: .5, cupU: .2, looseU: .66, lamp: 1, cup: false }), rm = TH.rimFrom("TWO", 200), rh = TH.rimFrom("TWO", 800), u = s.u ?? 0, sm0 = { x: W.mika.x, y: W.mika.y, k, t, breath: s.breath ?? 1, sh: s.sh, lean: s.leanM }, nk = neckAt("mika", "table", sm0);
-  const hx = W.hana.x, hy = W.hana.y + .98 * k, gv = s.give ?? 0, tk = s.take ?? 0, h0 = s.hand ?? [640, 1330];
-  const h1 = half("table", { x: hx, y: hy, k, t, stage: s.stage ?? 2, rim: rh, lean: s.leanH, near: gv > 0 ? { el: mv([-.66, 0], [-.6, 0], gv), wr: mv([-.27, -.3], [(h0[0] + 58 - hx) / k, (h0[1] - 6 - hy) / k], gv).map((v, i) => v + (i ? .13 * Math.sin(Math.PI * gv) : 0)), hand: "fist", pawTo: "flat", pawU: gv, ang: lerp(-34, -178, gv), side: gv > .5 ? -1 : 1 } : undefined }, { yaw: -40, expr: "open", ...s.hana });
-  const sc = scarf("across", { a: h1.neck, b: nk, u, hand: h0, sag: s.sag ?? .42, t, seed: 3, frost: .3, endA: { len: .5, side: 1 }, endB: { len: .5 } }), rest = { grip: [398, 1344], pose: "lay", side: -1, bend: -1, ang: 174, top: "fore", elbow: [572, 1392] };
-  const m = girl("table", { ...sm0, rim: rm, act: s.wipe ? "wipe" : "rest", actU: s.wipe ?? 0, near: s.wipe ? undefined : { grip: [206, 1348], pose: "lay", bend: -1, ang: -6, top: "fore", elbow: [34, 1376] }, far: tk > .01 ? { grip: mv(rest.grip, [350, 1176], tk), pose: "lay", to2: "holdFront", u: tk, side: -1, bend: -1, top: "fore", elbow: mv(rest.elbow, [486, 1392], tk), ang: lerp(176, 250, tk), flexMax: 80 } : rest }, { yaw: 40, expr: "uneasy", blink: blinkAt(t, 1), ...s.mika });
+  const t = s.t, S = TH.home("TWO", t, { bowlU: .5, looseU: .56, lamp: 1, cup: false }), of = s.both ? 0 : s.offer ?? 0;
+  const m = TB.mika("TWO", { t, rim: TH.rimFrom("TWO", 200), ...s.mika?.st }, s.mika), h = TB.hana("TWO", { t, stage: s.stage ?? 2, rim: TH.rimFrom("TWO", 800), offer: of, to: s.to, ...s.hana?.st }, s.hana);
+  const sc = s.both ? scarf("across", { a: h.neck, b: m.neck, u: 1, sag: s.sag ?? .3, t, seed: 3, frost: .3, endA: NONE, endB: NONE }) : scarf("one", { neck: h.neck, t, seed: 3, frost: .3, end: NONE }), M1 = seated("TWO", m, { t, drape: s.both && { x: .06 } }), H1 = seated("TWO", h, { t, drape: !s.both && of <= 0 && {} });
   const warm = s.warm ? `<rect x="-100" y="-100" width="1280" height="2120" fill="#ffb24e" opacity="${Math.round(s.warm * 100) / 100}" style="mix-blend-mode:soft-light"/>` : "";
-  return wrap(s, S.back + sc.back + m.h.back + h1.b.back + h1.h.back + m.b.back + m.b.front + H.above(h1.b.front, 1300) + S.mid + h1.nk + sc.front + h1.h.front + m.h.front + m.b.hands + h1.b.hands + warm + S.front + S.light);
+  return wrap(s, S.back + sc.back + M1.back + H1.back + S.mid + M1.top + H1.top + h.nk + (of > 0 ? TB.offerCloth("TWO", h, { t }) : "") + sc.front + (h.hold?.over ?? "") + h.h.front + m.h.front + m.over + warm + S.front + S.light);
 }
-// ============================== SHADOW (26, 27): st gran { x, raise, near } | mika, hana (heads) | tears (flying drops) 0..1
+// st: gran { x, raise, near } | mika, hana { st, ...head } | drops (flying tears)
 export function SHADOW(s) {
-  const t = s.t, W = V.SHADOW, k = W.heads.mika.k, kh = W.heads.hana.k, gr = s.gran ?? {}, S = TH.home("SHADOW", t, { paper: granBody("shadow", { x: gr.x ?? 250, y: 1330, k: 168, raise: gr.raise ?? 0, near: gr.near ?? .6, t: gr.t ?? t, a: 1 }).front, paperA: .78, bowlU: .72, cupU: .16 }), rm = TH.rimFrom("SHADOW", 500), hx = W.heads.hana.x, hy = W.heads.hana.y + .98 * kh;
-  const m0 = { x: W.heads.mika.x, y: W.heads.mika.y, k, t, breath: s.breath ?? 1, sh: s.sh, lean: s.lean }, m = girl("table", { ...m0, rim: rm, near: { grip: [330, 1512], pose: "lay", to2: "fist", u: s.fist ?? 0, bend: -1, ang: -4, top: "fore", elbow: [128, 1540] }, far: { grip: [622, 1506], pose: "lay", to2: "fist", u: s.fist ?? 0, side: -1, bend: -1, ang: 178, top: "fore", elbow: [838, 1532] } }, { yaw: 10, expr: "stare", ...s.mika });
-  const h = half("table", { x: hx, y: hy, k: kh, t, stage: s.stage ?? 2.3, rim: rm }, { yaw: -48, expr: "watch", ...s.hana }), sc = scarf("across", { a: h.neck, b: m.neck, u: 1, sag: .34, t, seed: 3, frost: .4, endA: NONE, endB: { len: .8 } });
-  return wrap(s, S.back + sc.back + m.h.back + h.b.back + h.h.back + m.b.back + m.b.front + H.above(h.b.front, 1440) + S.mid + h.nk + sc.front + h.h.front + m.h.front + h.b.hands + m.b.hands + (s.drops ?? "") + S.front + S.light);
+  const t = s.t, gr = s.gran ?? {}, S = TH.home("SHADOW", t, { paper: granBody("shadow", { x: gr.x ?? 250, y: 1330, k: 168, raise: gr.raise ?? 0, near: gr.near ?? .6, t: gr.t ?? t, a: 1 }).front, paperA: .78, bowl: false, cup: false }), rm = TH.rimFrom("SHADOW", 500);
+  const m = TB.mika("SHADOW", { t, rim: rm, ...s.mika?.st }, { yaw: 10, expr: "stare", ...s.mika }), h = TB.hana("SHADOW", { t, stage: s.stage ?? 2.3, rim: rm, ...s.hana?.st }, { yaw: -48, expr: "watch", ...s.hana }), sc = scarf("across", { a: h.neck, b: m.neck, u: 1, sag: .26, t, seed: 3, frost: .4, endA: NONE, endB: NONE }), M1 = seated("SHADOW", m, { t, drape: { x: .06 } }), H1 = seated("SHADOW", h);
+  return wrap(s, S.back + sc.back + H1.back + M1.back + S.mid + H1.top + M1.top + h.nk + sc.front + h.h.front + m.h.front + m.over + (s.drops ?? "") + S.front + S.light);
 }
-// ============================== ALONEM (29): Mika alone; st ball { x, y, ang } | wipe 0..1 | ALONEH (29 b, 30): Hana, chin on her hands; st tap [t ...] | rise 0..1 (her shoulders go up past her chin)
+// 29: st ball { x, y, ang } | mika { st { wipe }, ...head }.   ALONEH (29 b, 30): Hana, chin on her folded arms; st hana { st { tap, rise 0..1 }, ...head }
 export function ALONEM(s) {
-  const t = s.t, W = V.ALONE, k = W.heads.mika.k, S = TH.home("ALONE", t, { frame: "mika", bowlU: .84, cupU: .27 }), w = s.wipe ?? 0, m = girl("table", { x: W.heads.mika.x, y: W.heads.mika.y, k, t, act: "rest", sh: s.sh, lean: s.lean, rim: TH.rimFrom("ALONE", 300), near: { touch: { id: "mika" }, grip: mv([330, 1418], [416, 990], sm(w)), pose: "lay", to2: "fist", u: w, bend: -1, ang: lerp(-4, -62, sm(w)), top: "fore", elbow: mv([140, 1446], [262, 1452], sm(w)), flexMax: 80 }, far: { grip: s.far ?? [596, 1424], pose: "lay", side: -1, bend: -1, ang: 178, top: "fore", elbow: [796, 1450] } }, { yaw: 18, expr: "joycry", blink: blinkAt(t, 1), ...s.mika });
-  const sc = scarf("across", { a: { x: 1420, y: 1180, k }, b: m.neck, u: 1, sag: .3, t, seed: 3, endA: NONE, endB: { len: .72 } }), b = s.ball;
-  return wrap(s, S.back + sc.back + m.h.back + m.b.back + m.b.front + S.mid + sc.front + m.h.front + (b ? TH.tangerine({ x: b.x, y: b.y, k: 104, ang: b.ang, seed: 4, leaf: true }) : "") + m.b.hands + S.front + S.light);
+  const t = s.t, S = TH.home("ALONE", t, { frame: "mika", bowlU: .84, cup: false }), m = TB.mika("ALONEM", { t, rim: TH.rimFrom("ALONE", 300), ...s.mika?.st }, { yaw: 18, expr: "joycry", ...s.mika }), k = m.s.k, b = s.ball;
+  const sc = scarf("across", { a: { x: 1420, y: 1080, k }, b: m.neck, u: 1, sag: .3, t, seed: 3, endA: NONE, endB: NONE }), M1 = seated("ALONEM", m, { t, drape: { x: -.02 } });
+  return wrap(s, S.back + sc.back + M1.back + S.mid + (b ? TH.tangerine({ x: b.x, y: b.y, k: 104, ang: b.ang, seed: 4, leaf: true }) : "") + M1.top + sc.front + m.h.front + m.over + S.front + S.light);
 }
 export function ALONEH(s) {
-  const t = s.t, W = V.ALONE.heads.hana, k = W.k, r = s.rise ?? 0, S = TH.home("ALONE", t, { frame: "hana", bowlU: .2, looseU: s.looseU ?? .84 }), y = W.y + .98 * k, d = r * .3;
-  const h = half("table", { x: W.x, y, k, t, stage: 3, tap: s.tap, tapArm: s.tapArm, lean: s.lean, rim: TH.rimFrom("ALONE", 800), near: { sh: [-.42 - .05 * r, -.42 - d] }, far: { sh: [.42 + .05 * r, -.44 - d] } }, { yaw: -10, expr: "wait", ...s.hana });
-  const sc = scarf("across", { a: h.neck, b: { x: -420, y: 1300, k }, u: 1, sag: .3, t, seed: 3, frost: .8, endA: { len: .55, side: 1 }, endB: NONE });
-  return wrap(s, S.back + sc.back + h.b.back + h.h.back + H.above(h.b.front, 1400) + S.mid + h.nk + sc.front + h.h.front + h.b.hands + S.front + S.light);
+  const t = s.t, S = TH.home("ALONE", t, { frame: "hana", bowlU: .12, looseU: s.looseU ?? .84 }), h = TB.hana("ALONEH", { t, stage: 3, low: true, rim: TH.rimFrom("ALONE", 800), ...s.hana?.st }, { yaw: -10, expr: "wait", ...s.hana }), k = h.s.k, up = h.rise;
+  const sc = scarf("across", { a: { ...h.neck, y: h.y + lerp(.2, .56, up) * k }, b: { x: -420, y: 1300, k }, u: 1, sag: .3, t, seed: 3, frost: .8, endA: NONE, endB: NONE }), H1 = seated("ALONEH", h, { t });
+  return wrap(s, S.back + sc.back + H1.back + h.nk + S.mid + sc.front + H1.top + h.h.front + S.front + S.light);
 }
 // ============================== THE SHOTS (q = seconds after the shot's start)
 const SHOT = {}, at = (x, L, w) => (w === undefined ? x.LINE[L].at : x.word(L, w)) - x.t0, end = (x, L) => x.LINE[L].voEnd - x.t0;
@@ -208,9 +206,9 @@ SHOT[19] = (q, x, t) => {
   return BOLTB({ t, cam: [1 + .03 * p, [520, 1100]], u, tw: .14 * Math.sin(p * 5) });
 };
 SHOT[20] = (q, x, t) => {
-  const inn = ky(q, [[.62, 0], [.86, .36], [.92, .38], [1.14, .8], [1.3, 1]]), bob = Math.sin(clamp((q - .62) / .68) * Math.PI * 3) * 14 * (1 - ss(1.2, 1.4, q)), lf = ky(q, [[1.28, 0], [1.6, 1], [1.95, 1], [2.3, .55]]), sv = q > 1.4 && q < 2.05 ? Math.sin(q * 52) * 3.2 * (1 - ss(1.85, 2.05, q)) : 0;
-  const M0 = V.ROOM.heads.mika, mx = lerp(-230, M0.x, inn) + sv, my = M0.y + 40 * (1 - inn) + bob * -1;
-  return ROOM({ t, cam: [1 + .04 * x.u, [480, 1150]], dots: ky(q, [[0, .76], [.12, .88], [.36, .88], [.44, 1]]), tail: .8 * (1 - ss(.02, .42, q)), mika: q > .6 && { x: mx, y: my, act: "quilt", actU: lf, lift: lf, sh: .6 * ss(1.3, 1.5, q) * (1 - ss(1.95, 2.3, q)), lean: lerp(12, 3, inn), yaw: 42, pitch: ky(q, [[.6, 4], [1.2, 14], [1.95, 8], [2.4, 0]]), look: [.7, ky(q, [[.6, 0], [1.1, .7], [1.9, .3]])], expr: ex("uneasy", "relief", (q - 1.95) / .35), blink: q > 1.9 ? 0 : blinkAt(t, 1) } });
+  const inn = ky(q, [[.62, 0], [.86, .36], [.92, .38], [1.14, .8], [1.3, 1]]), bob = Math.sin(clamp((q - .62) / .68) * Math.PI * 3) * 14 * (1 - ss(1.2, 1.4, q)), lf = ky(q, [[.92, 0], [1.6, 1], [1.95, 1], [2.3, .9]]), sv = q > 1.4 && q < 2.05 ? Math.sin(q * 52) * 3.2 * (1 - ss(1.85, 2.05, q)) : 0;
+  const M0 = TB.SEAT.ROOM.mika;   // she comes along behind the table and kneels down behind it; then both arms pull the quilt up round her
+  return ROOM({ t, cam: [1 + .04 * x.u, [480, 1150]], dots: ky(q, [[0, .76], [.12, .88], [.36, .88], [.44, 1]]), tail: .8 * (1 - ss(.02, .42, q)), mika: q > .6 && { quilt: lf, st: { seat: { x: lerp(-230, M0.x, inn) + sv, y: M0.y - 46 * (1 - inn) - bob }, sh: .6 * ss(1.3, 1.5, q) * (1 - ss(1.95, 2.3, q)), lean: lerp(12, 3, inn) }, yaw: 42, pitch: ky(q, [[.6, 4], [1.2, 14], [1.95, 8], [2.4, 0]]), look: [.7, ky(q, [[.6, 0], [1.1, .7], [1.9, .3]])], expr: ex("uneasy", "relief", (q - 1.95) / .35), blink: q > 1.9 ? 0 : blinkAt(t, 1) } });
 };
 SHOT[21] = (q, x, t) => {
   const inn = ss(0, .3, q), set = kick(q, .3, .4, 3), wr = q > .4 && q < 1.2 ? Math.sin((q - .4) * 15) * ss(.4, .55, q) * (1 - ss(1, 1.2, q)) : 0, up = ss(.72, 1.0, q), hy = ss(.82, 1.12, q), fk = ss(1.2, 1.25, q) - ss(1.3, 1.38, q);
@@ -218,20 +216,22 @@ SHOT[21] = (q, x, t) => {
     hana: { yaw: lerp(-26, -8, hy), pitch: lerp(12, 0, hy), roll: lerp(-12, -7, hy), look: [lerp(-.75, 0, up), lerp(.8, .04, up)], expr: ex("watch", "kindSmile", (q - 1.05) / .3) }, eyes: { u: .5 * ss(1.3, 1.46, q) + .5 * ss(1.46, 1.7, q), grin: ss(1.8, 2.0, q), look: [-.3, .2] } });
 };
 SHOT[22] = (q, x, t) => {
-  const r = ky(q, [[.12, 0], [.3, .34], [.36, .36], [.58, 1]]), b = ky(q, [[.08, 0], [.26, 1], [.5, .8], [.95, .1]]), st = ss(.42, .6, q), Kn = TP.KNOCKS[22];
-  return ROOM({ t, cam: [1.15 + .03 * x.u, [400, 940], [30, 0]], bulge: b, hana: r > .02 && { up: r, tap: Kn, yaw: -42, look: [-.7, 0], expr: ex("smile", "cheerful", (q - at(x, "L18") + .1) / .2), talk: x.talk("L18", t), roll: -4 + 4 * ss(.6, .9, q), blink: 0 },
-    mika: { lean: lerp(3, -7, st), act: "quilt", actU: st, sh: st, blink: 0, pitch: lerp(4, -5, st), look: [ky(q, [[.3, 0], [.42, .8]]), 0], expr: ex("relief", "terror", (q - .38) / .07), yaw: 42 } });
+  // the quilt swells (0.1), slides off her crown, eyes, shoulders (0.3-0.58); her folded arms lie on the wood under it; the front elbow knocks on TP.KNOCKS[22]
+  const st = ss(.42, .6, q), Kn = TP.KNOCKS[22], grow = ky(q, [[.06, 0], [.2, .55], [.24, .56], [.36, 1]]), fall = ky(q, [[.32, 0], [.58, 1]]), r = ss(.2, .56, q), z = TB.SEAT.ROOM.hana;
+  return ROOM({ t, cam: [1.09 + .03 * x.u, [540, 940]], hana: { grow, fall, st: { tap: Kn.map((k) => k + x.t0), lean: 3 * (1 - ss(.45, .8, q)), seat: { y: z.y + 90 * (1 - r), eY: z.eY - 34 * (1 - ss(.36, .56, q)) } }, yaw: -42, look: [-.7, 0], expr: ex("smile", "cheerful", (q - at(x, "L18") + .1) / .2), talk: x.talk("L18", t), roll: -4 + 4 * ss(.6, .9, q), blink: 0 },
+    mika: { st: { lean: lerp(3, -9, st), sh: st, back: st, breath: 1 - .6 * st }, blink: 0, pitch: lerp(4, -5, st), look: [ky(q, [[.3, 0], [.42, .8]]), 0], expr: ex("relief", "terror", (q - .38) / .07), yaw: 42 } });
 };
 SHOT[23] = (q, x, t) => {
-  const e = end(x, "L20"), a = at(x, "L20"), scr = end(x, "L19"), gv = ss(e - .12, e + .26, q), tk = ss(e + .8, e + 1.06, q), u = ky(q, [[e + .36, 0], [e + .5, .3], [e + .98, 1]]), h0 = [ky(q, [[e - .12, 650], [e + .3, 462]]), ky(q, [[e - .12, 1180], [e + .08, 1084], [e + .3, 1124]])], back = ss(e + .56, e + .86, q);   // she lays the end on Mika's shoulder with one arm, the elbow stays on the table; only then Mika's hand comes up and holds it at her throat (and stays there into 24)
-  return TWO({ t, warm: .3 * ss(1.4, 3.2, q), cam: [1 + .06 * x.u, [540, 980]], u, hand: h0, give: gv * (1 - back), take: tk, sag: .4, sh: .4 * ss(.1, .4, q) * (1 - ss(e, e + .5, q)),
-    mika: { talk: x.talk("L19", t), tear: ss(.5, 2.4, q) * .95, pitch: ky(q, [[0, 0], [.35, 9], [scr, 9], [a + .2, 0]]), yaw: 38, look: [ky(q, [[0, .6], [.4, .3], [scr, .2], [a, .8]]), ky(q, [[0, 0], [.3, .7], [scr, .8], [a, .05], [e - .05, .05], [e + .1, .45], [e + .5, .1]])], expr: q < e + .3 ? ex("uneasy", HURT, (q - .1) / .35) : ex(HURT, "joycry", (q - e - .75) / .4) },
-    hana: { talk: x.talk("L20", t), yaw: ky(q, [[0, -40], [2.5, -34]]), look: [ky(q, [[0, -.8], [scr + .1, -.8], [scr + .3, -.3], [a - .1, -.8]]), ky(q, [[0, .05], [scr + .1, .05], [scr + .3, .7], [a - .1, .05]])], roll: ky(q, [[0, 0], [a, -4], [e, -4], [e + .4, 2]]), expr: q < e ? ex("open", "hurt", (q - scr - .1) / .35) : ex("hurt", "kindSmile", (q - e) / .3) } });
+  // (a) after "Me too." her closed hand holds the scarf's end out over the tangerines, Mika looks at it; (b) cut: it lies round both, she laughs and cries
+  const e = end(x, "L20"), a = at(x, "L20"), scr = end(x, "L19"), c = e + .7, b = q >= c, of = clamp((q - e + .14) / .5), to = [588, 1150 + 5 * Math.sin((q - e) * 5)];
+  return TWO({ t, warm: .3 * ss(1.4, 3.2, q), cam: b ? [1.27 + .03 * (q - c), [540, 1000], [0, 20]] : [1 + .05 * q / c, [540, 980]], both: b, offer: of, to, sag: .32,
+    mika: { st: { breath: 1, sh: .4 * ss(.1, .4, q) * (1 - ss(e, e + .5, q)) + (b ? .5 * Math.abs(Math.sin((q - c) * 11)) * .5 : 0), lean: b ? 5 : 3 }, talk: x.talk("L19", t), tear: ss(.5, 2.4, q) * .95, pitch: ky(q, [[0, 0], [.35, 9], [scr, 9], [a + .2, 0], [e, 0], [e + .25, 6]]) * (b ? .2 : 1), yaw: 38, look: b ? [.8, 0] : [ky(q, [[0, .6], [.4, .3], [scr, .2], [a, .8]]), ky(q, [[0, 0], [.3, .7], [scr, .8], [a, .05], [e - .05, .05], [e + .14, .75]])], expr: q < e + .3 ? ex("uneasy", HURT, (q - .1) / .35) : ex(HURT, "joycry", (q - e - .5) / .3) },
+    hana: { st: { lean: b ? -4 : 0 }, talk: x.talk("L20", t), yaw: ky(q, [[0, -40], [2.5, -34]]), look: [ky(q, [[0, -.8], [scr + .1, -.8], [scr + .3, -.3], [a - .1, -.8]]), ky(q, [[0, .05], [scr + .1, .05], [scr + .3, .7], [a - .1, .05]])], roll: ky(q, [[0, 0], [a, -4], [e, -4], [e + .4, 2]]), expr: q < e ? ex("open", "hurt", (q - scr - .1) / .35) : ex("hurt", "kindSmile", (q - e) / .3) } });
 };
 SHOT[24] = (q, x, t) => {
   const my = at(x, "L21"), feet_ = at(x, "L21", "feet?"), you = at(x, "L21", "You"), cut = at(x, "L21", "gave"), e = end(x, "L21"), big = q >= cut, cold = ss(.12, .3, q), jolt = kick(q, .34, .35, 6);
-  return TWO({ t, warm: .3 * (1 - ss(.15, .6, q)), cam: big ? [1.5 + .05 * (q - cut), [250, 800], [170, 60]] : [1.06 + .02 * q / cut, [540, 980]], u: 1, take: 1 - ss(.16, .4, q), sag: .4, breath: 1 - .8 * cold, sh: .6 * cold,
-    mika: { yaw: ky(q, [[0, 38], [.5, 34], [1, 40]]), pitch: ky(q, [[.3, 0], [.6, 12], [.95, 12], [1.15, 0]]), dy: jolt * .02, look: [ky(q, [[.2, .8], [.45, .3], [.8, .3], [.95, .85]]), ky(q, [[.2, 0], [.45, .9], [.8, .9], [.95, .05], [e + .1, .05], [e + .4, .6]])], blink: q > .1 && q < 1.3 ? 0 : big ? 0 : blinkAt(t, 1), tear: big ? ss(cut + .3, cut + 1.3, q) : 0, expr: big ? ex("stare", HURT, (q - you - .45) / .6) : ex("hopeful", "stare", (q - .1) / .25) },
+  return TWO({ t, warm: .3 * (1 - ss(.15, .6, q)), cam: big ? [1.62 + .05 * (q - cut), [262, 806], [228, 60]] : [1.05 + .02 * q / cut, [540, 980]], both: true, sag: .32,
+    mika: { st: { breath: 1 - .8 * cold, sh: .6 * cold }, yaw: ky(q, [[0, 38], [.5, 34], [1, 40]]), pitch: ky(q, [[.3, 0], [.6, 12], [.95, 12], [1.15, 0]]), dy: jolt * .02, look: [ky(q, [[.2, .8], [.45, .3], [.8, .3], [.95, .85]]), ky(q, [[.2, 0], [.45, .9], [.8, .9], [.95, .05], [e + .1, .05], [e + .4, .6]])], blink: q > .1 && q < 1.3 ? 0 : big ? 0 : blinkAt(t, 1), tear: big ? ss(cut + .3, cut + 1.3, q) : 0, expr: big ? ex("stare", HURT, (q - you - .45) / .6) : ex("hopeful", "stare", (q - .1) / .25) },
     hana: { talk: x.talk("L21", t), yaw: -40, pitch: ky(q, [[my - .3, 0], [my, 12], [feet_ + .3, 12], [you - .05, 0]]), look: [ky(q, [[my - .45, -.75], [my - .25, -.2], [you - .3, -.2], [you - .12, -.8]]), ky(q, [[my - .45, 0], [my - .25, .95], [you - .3, .95], [you - .12, 0]])], roll: ky(q, [[my, 0], [you, 5]]), expr: ex("open", "calmKind", (q - you + .2) / .3) } });
 };
 SHOT[25] = (q, x, t) => {
@@ -241,15 +241,15 @@ SHOT[25] = (q, x, t) => {
 };
 SHOT[26] = (q, x, t) => {
   const e = end(x, "L23"), s0 = e + .05, u = ss(s0, s0 + .5, q), fo = ss(s0 + .22, s0 + .5, q), bk = ss(s0 + .82, s0 + 1.05, q), a = at(x, "L24"), sd = -1;
-  return SHADOW({ t, cam: [1 + .05 * x.u, [470, 920]], breath: .25, sh: .7, gran: { x: lerp(60, 262, ss(0, .5, q)), raise: ss(.55, .9, q), near: .55 + .15 * ss(1.4, 2.2, q), t: 0 },
-    mika: { yaw: 10, look: [sd * u, .1 * u], blink: 0, tear: .5, expr: q < a - .12 ? ex("stare", "idea", (q - s0) / .5) : ex("idea", { name: "blurt", mo: .075 }, (q - a + .12) / .15), talk: x.talk("L24", t) },
+  return SHADOW({ t, cam: [1 + .05 * x.u, [500, 920]], gran: { x: lerp(60, 262, ss(0, .5, q)), raise: ss(.55, .9, q), near: .55 + .15 * ss(1.4, 2.2, q), t: 0 },
+    mika: { st: { breath: .25, sh: .7 }, yaw: 10, look: [sd * u, .1 * u], blink: 0, tear: .5, expr: q < a - .12 ? ex("stare", "idea", (q - s0) / .5) : ex("idea", { name: "blurt", mo: .075 }, (q - a + .12) / .15), talk: x.talk("L24", t) },
     hana: { yaw: -48, look: [ky(q, [[0, -.7], [s0 + .2, -.7], [s0 + .42, -1], [s0 + .85, -1], [s0 + 1.05, -.6]]), ky(q, [[0, 0], [s0 + .2, 0], [s0 + .42, -.35], [s0 + .85, -.35], [s0 + 1.05, .02]])], expr: ex("watch", "talkless", (q - s0 - .9) / .3) } });
 };
 SHOT[27] = (q, x, t) => {
   const last = x.LINE.L25.abs[4][1] - x.t0, sc = ss(last - .08, last + .1, q), e = end(x, "L25"), off = 1 - ss(e, e + .25, q), sk = 4 * sc * off, amp = (.25 + .75 * sc) * off, shake = (p) => Math.sin((p - .1) * 13) * 7 * (.25 + .75 * ss(last - .08, last + .1, p)) * (1 - ss(e, e + .25, p)) * ss(.1, .3, p);
-  let dr = ""; for (let i = 0; i < 9; i++) { const t0 = last + .05 + i * .075, u = (q - t0) / .42; if (u <= 0 || u >= 1) continue; const sd = i % 2 ? 1 : -1, x0 = 575 + sd * 215, y0 = 985, a = 150 + 170 * hash(i * 3.1), px = x0 + sd * a * u, py = y0 - (30 + 60 * hash(i * 5.7)) * u + 330 * u * u, r = 13 - 5 * u, an = Math.atan2(-60 + 660 * u, sd * a); dr += `<path transform="translate(${Math.round(px)} ${Math.round(py)}) rotate(${Math.round(an / D)})" d="M${-r * 1.9} 0Q${-r * .2} ${-r} ${r} 0Q${-r * .2} ${r} ${-r * 1.9} 0Z" fill="${E.tear}" stroke="${E.ink}" stroke-width="3"/>`; }
-  return SHADOW({ t, cam: [1.5 + .06 * x.u, [500, 800], [Math.sin(q * 71) * sk + 40, 190 + Math.cos(q * 83) * sk]], fist: ss(.05, .3, q), sh: .5 + .5 * amp, lean: 3 + 5 * sc * off, gran: { x: 262, raise: 1 - .25 * ss(last, last + .3, q), near: .7, t: 0 }, drops: dr,
-    mika: { yaw: 10 + shake(q), roll: shake(q - .05) * .4, pitch: lerp(9, -7, sc) + 9 * (1 - off), blink: 0, tear: .5 + .5 * ss(.3, 1.4, q), past: (p) => ({ x: 500, y: 910, yaw: 10 + shake(p - x.t0), roll: 0 }), expr: q < last - .08 ? ex({ name: "broken", open: 0, arc: .4 }, { name: "scream", mo: .055 }, (q - .1) / .25) : q < e ? ex({ name: "scream", mo: .055 }, "scream", (q - last + .08) / .15) : ex("scream", { name: "broken", open: 0, arc: .4 }, (q - e) / .3), talk: x.talk("L25", t) },
+  let dr = ""; for (let i = 0; i < 9; i++) { const t0 = last + .05 + i * .075, u = (q - t0) / .42; if (u <= 0 || u >= 1) continue; const sd = i % 2 ? 1 : -1, x0 = 452 + sd * 183, y0 = 932, a = 150 + 170 * hash(i * 3.1), px = x0 + sd * a * u, py = y0 - (30 + 60 * hash(i * 5.7)) * u + 330 * u * u, r = 13 - 5 * u, an = Math.atan2(-60 + 660 * u, sd * a); dr += `<path transform="translate(${Math.round(px)} ${Math.round(py)}) rotate(${Math.round(an / D)})" d="M${-r * 1.9} 0Q${-r * .2} ${-r} ${r} 0Q${-r * .2} ${r} ${-r * 1.9} 0Z" fill="${E.tear}" stroke="${E.ink}" stroke-width="3"/>`; }
+  return SHADOW({ t, cam: [1.55 + .06 * x.u, [390, 868], [Math.sin(q * 71) * sk + 172, 130 + Math.cos(q * 83) * sk]], gran: { x: 262, raise: 1 - .25 * ss(last, last + .3, q), near: .7, t: 0 }, drops: dr,
+    mika: { st: { fist: ss(.05, .3, q), sh: .5 + .5 * amp, lean: 3 + 5 * sc * off }, yaw: 10 + shake(q), roll: shake(q - .05) * .4, pitch: lerp(9, -7, sc) + 9 * (1 - off), blink: 0, tear: .5 + .5 * ss(.3, 1.4, q), past: (p) => ({ x: 390, y: 868, yaw: 10 + shake(p - x.t0), roll: 0 }), expr: q < last - .08 ? ex({ name: "broken", open: 0, arc: .4 }, { name: "scream", mo: .055 }, (q - .1) / .25) : q < e ? ex({ name: "scream", mo: .055 }, "scream", (q - last + .08) / .15) : ex("scream", { name: "broken", open: 0, arc: .4 }, (q - e) / .3), talk: x.talk("L25", t) },
     hana: { yaw: -48, look: [-.7, 0], expr: "talkless" } });
 };
 // the blue sheet flat on the mats, going away from us (28): d1(depth) -> [x, y, scale]; the torn end last
@@ -277,23 +277,24 @@ SHOT[28] = (q, x, t) => {
 };
 SHOT[29] = (q, x, t) => {
   const c = 1.9; if (q < c) {
-    const r = clamp((q - .58) / .62), d = 1 - (1 - r) ** 1.7, bx = lerp(1190, 716, d), by = 1440 + 12 * d, see = ss(1.12, 1.26, q), up = ss(1.52, 1.68, q), w = ky(q, [[0, 1], [.12, .9], [.26, 1], [.46, 1], [.98, 0]]);
-    return ALONEM({ t, cam: [1 + .03 * q / c, [500, 960]], wipe: w > .001 ? w : 0, sh: .35 * Math.abs(Math.sin(q * 9)) * (1 - ss(.9, 1.1, q)), ball: r > 0 && { x: bx, y: by, ang: TH.rollAng(bx - 716, 104) + 12 }, mika: { tear: [.9, .7], yaw: ky(q, [[1.1, 14], [1.4, 26], [1.56, 26], [1.8, 20]]), pitch: ky(q, [[0, 2], [.3, 7], [1.15, 5], [1.4, 15], [1.56, 15], [1.8, 0]]), look: [lerp(.1, .8, see) - .3 * up, lerp(.1, .95, see) * (1 - up)], expr: q < 1.5 ? ex("joycry", "wonder", (q - 1.14) / .25) : ex("wonder", "stare", (q - 1.6) / .2), blink: q > 1.1 ? 0 : blinkAt(t, 1) } });
+    const r = clamp((q - .58) / .62), d = 1 - (1 - r) ** 1.7, bx = lerp(1190, 846, d), by = 1432 + 12 * d, see = ss(1.12, 1.26, q), up = ss(1.52, 1.68, q), w = ky(q, [[0, 1], [.12, .9], [.26, 1], [.46, 1], [.98, 0]]);
+    return ALONEM({ t, cam: [1 + .03 * q / c, [500, 960]], ball: r > 0 && { x: bx, y: by, ang: TH.rollAng(bx - 846, 104) + 12 }, mika: { st: { wipe: w > .001 ? w : 0, sh: .35 * Math.abs(Math.sin(q * 9)) * (1 - ss(.9, 1.1, q)) }, tear: [.9, .7], yaw: ky(q, [[1.1, 14], [1.4, 26], [1.56, 26], [1.8, 20]]), pitch: ky(q, [[0, 2], [.3, 7], [1.15, 5], [1.4, 15], [1.56, 15], [1.8, 0]]), look: [lerp(.1, .8, see) - .3 * up, lerp(.1, .95, see) * (1 - up)], expr: q < 1.5 ? ex("joycry", "wonder", (q - 1.14) / .25) : ex("wonder", "stare", (q - 1.6) / .2), blink: q > 1.1 ? 0 : blinkAt(t, 1) } });
   }
-  return ALONEH({ t, cam: [1, [560, 940]], hana: { roll: 17, yaw: -10, look: [-.35, .02], expr: "wait" } });
+  return ALONEH({ t, cam: [1.1, [560, 1110], [0, -110]], hana: { st: { rise: 0 }, roll: 17, yaw: -10, look: [-.35, .02], expr: "wait" } });
 };
 SHOT[30] = (q, x, t) => {
   const e = end(x, "L26"), a = at(x, "L26"), Kn = TP.KNOCKS[30], r = ss(a - .3, a + .6, q) * .55 + ss(e + .1, e + .8, q) * .45;
-  return ALONEH({ t, cam: [1 + .08 * x.u, [560, 900]], tap: Kn, rise: r, hana: { roll: ky(q, [[0, 17], [a - .15, 17], [a + .25, 4], [e, 4], [e + .5, -5]]), yaw: -10, look: [ky(q, [[0, -.35], [a - .1, -.05]]), .02], expr: ex("wait", "playful", (q - a + .15) / .25), talk: x.talk("L26", t), dy: -.05 * r } });
+  return ALONEH({ t, cam: [1.1 + .08 * x.u, [560, 1110], [0, -110]], hana: { st: { rise: r, tap: Kn.map((k) => k + x.t0) }, roll: ky(q, [[0, 17], [a - .15, 17], [a + .25, 4], [e, 4], [e + .5, -5]]), yaw: -10, look: [ky(q, [[0, -.35], [a - .1, -.05]]), .02], expr: ex("wait", "playful", (q - a + .15) / .25), talk: x.talk("L26", t) } });
 };
 SHOT[31] = (q, x, t) => {
   const c = 2.4, cb = 1.3, P = TP.PLANTS[31]; if (q >= cb && q < c) return CLIMBB({ t, p: q - cb, hit: kick(q, P[2], .22, 7) }); if (q < c) {
-    const u = ky(q, [[0, .1], [.35, .24], [.62, .26], [.92, .38], [1.12, .4], [1.62, .72], [1.82, .73], [2.2, 1]]), r = [.42, .5, 1.0].map((a) => 330 * ss(a, a + .75, q) ** .8), hit = P.reduce((v, p) => v + kick(q, p, .22, 7), 0);
-    return CLIMBA({ t, cam: [1 + .05 * q / c, [430, 960], [0, hit * 5]], u, bulge: ky(q, [[0, .75], [.9, .55], [1.5, 0]]), drag: ss(1.5, 2.3, q), roll: r, fall: [.9, 1.02, 1.55].map((a) => clamp((q - a) / .5)), mk: ss(.9, 2.3, q), hana: { look: [.45, .15], expr: ex("playful", "calmKind", (q - .2) / .4), roll: 5 * Math.sin(q * 1.3) } });
+    // both elbows lie on the wood from the first frame (she sat there); each one is lifted and set down again on its beat: no arm hangs cut off at the edge
+    const u = ky(q, [[0, .385], [1.12, .4], [1.62, .72], [1.82, .73], [2.2, 1]]), r = [.42, .5, 1.0].map((a) => 330 * ss(a, a + .75, q) ** .8), hit = P.reduce((v, p) => v + kick(q, p, .22, 7), 0);
+    return CLIMBA({ t, cam: [1 + .05 * q / c, [430, 960], [0, hit * 5]], u, rise: 3.2 * (1 - ss(0, .9, q)), tap: [(q < .6 ? P[0] : P[1]) + x.t0], tapArm: q < .6 ? "near" : "far", bulge: ky(q, [[0, .75], [.9, .55], [1.5, 0]]), drag: ss(1.5, 2.3, q), roll: r, fall: [.9, 1.02, 1.55].map((a) => clamp((q - a) / .5)), mk: ss(.9, 2.3, q), hana: { look: [.45, .15], expr: ex("playful", "calmKind", (q - .2) / .4), roll: 5 * Math.sin(q * 1.3) } });
   }
   const p = q - c, a = ky(p, [[0, .3], [.55, .62], [.72, .63], [1.05, 1]]), push = 1 - ss(0, .5, p);
   // her hand is planted on the mat and she pulls herself up to it, twice; it never hangs in the air (G1)
-  const hop = ss(.52, .68, p), bx = V.WALL.belt.x + (1 - a) * 560, kw = V.WALL.heads.mika.k, wr = [(lerp(760, 622, hop) - bx) / kw, (1496 - 80 * Math.sin(Math.PI * hop) - V.WALL.belt.y) / kw], near = { hand: "plant", ang: 156, side: -1, wr, el: [(wr[0] - .62) / 2 - .3, (wr[1] - 1.78) / 2] };
+  const hop = ss(.52, .68, p), bx = V.WALL.belt.x + (1 - a) * 560, kw = V.WALL.heads.mika.k, wr = [(lerp(880, 778, hop) - bx) / kw, (1496 - 80 * Math.sin(Math.PI * hop) - V.WALL.belt.y) / kw], near = { hand: "plant", ang: 146, side: -1, wr, el: [(wr[0] - .62) / 2 - .26, (wr[1] - 1.78) / 2] };
   return WALL({ t, cam: [1 + .34 * ss(.3, 2.05, p), [520, 640]], push, arrive: a, arm: ss(.75, 1.35, p), reach: 0, near, sc: p < .95 ? { state: "across", u: 1, sag: lerp(.5, .1, a), endA: { side: 1 } } : { state: "through", u: ss(.95, 1.75, p) }, shake: 1, mika: { yaw: lerp(34, 22, ss(1.2, 1.7, p)), expr: "stare", look: [.9, .1], pitch: 0, blink: 0 }, hana: { yaw: -30, expr: "calmKind", look: [-.7, .1], roll: -6 + 6 * (1 - a) } });
 };
 SHOT[32] = (q, x, t) => {

@@ -32,3 +32,13 @@ A1-A4 done: she stands on the balls of both feet on a trodden heap (HEAP in lege
 - B7 shot 22: Hana comes up behind the table as a flat cut-out (straight cut at the table edge, a loose quilt cap beside her head). She rises out of the quilt: the quilt bulges and slides off her crown and shoulders, the table hides only what is behind it.
 - B8 scarf ends hang through the tabletop. They lie on it and fall over its front edge, or end on it.
 - B9 same bodies and arms in 26, 27, 29, 30, 31: whatever is wrong there in the same way gets the same fix.
+
+## Part B audit, shots 20-32 (22 Dec 2026; all fixed, staging now in LIB/legend-tt-table.mjs)
+- C1 (20) Mika knelt left of the table on a purple dome cut off from her body: she kneels BEHIND the table like in 22-29, both arms round the quilt, whole.
+- C2 (21) Hana's right arm was missing (three red scarf lumps in its place), a third hand under her forearms: she lies chin on her folded arms, the pose of 29.
+- C3 (21, 25, 28) Mika's leg ended as a round knee in the air before the heater: both legs run up behind the table's front beam.
+- C4 (31a, first 0.7 s) Hana's sleeves were cut off flat at the table edge, the right arm jumped in whole: both elbows stand on the wood from the first frame, each is lifted and set down on its beat.
+- C5 (31b) her far arm hung bare across the near elbow, the hand on nothing: it stays behind her back until it comes round Mika.
+- C6 (31b) her hand stood on Mika's sock: it is planted on the mat beside the foot.
+- C7 (31b, 32) her near arm began as a cap ON TOP of the scarf and its elbow covered Mika's hands: it comes out from under the scarf, elbow clear of the hands.
+- C8 (30) she spoke with the mouth on her fists: chin on the folded arms, she draws herself up to speak; the knock is the front elbow, same four times.

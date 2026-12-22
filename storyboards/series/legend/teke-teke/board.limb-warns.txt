@@ -21,14 +21,6 @@ intended S17 ARM_POP gran.near  63 px at k 560 (limit 60): the elbow goes out wh
 # headcheck (7 WARN, 0 FAIL, all meant):
 # HEAD_TILT teke in 1, 3, 7, 8: her neck hangs down from between the shoulders, that is the monster's design (the gate measures it from below)
 # NECK_POP mika in 7, 10: she sprints toward us / runs in from outside; smooth curve in the 12 fps strips
-# Teke Teke, shots 16-32 (SB, 22 Dec 2026)
-intended * ARM_RATIO teke.near  the monster's design: upper arms far too long, the forearm points at the camera (front view)
-intended * ARM_RATIO teke.far  the monster's design: upper arms far too long, the forearm points at the camera (front view)
-intended * ARM_RATIO hana.near  stage 3: she walks on her elbows, forearms foreshortened toward us
-intended * ARM_RATIO hana.far  stage 3: she walks on her elbows, forearms foreshortened toward us
-intended S31 ARM_POP hana.*  the heavy lunges of the climb: an elbow comes over the table edge and is planted
-intended * HAND_SIZE hana.*  loose fists under the chin (A1's table pose)
-intended S26 HAND_EDGE hana.far  half of her stands outside the picture on purpose
-intended S27 HAND_EDGE hana.far  half of her stands outside the picture on purpose
-intended * ARM_SHORT *  the puppet proportions of the key crop-girls, the same arm on everybody
+# Teke Teke, shots 20-32: all old lines deleted and earned again after Jonny's notes (22 Dec 2026): the table scene is staged new (legend-tt-table.mjs), strips at 5-15 fps looked at.
+intended S31 ARM_RATIO hana.*  stage 3 on her elbows, head-on: the bare forearms lie on the wood and point at us; both elbows stand on the wood in the strip
 intended S16 FOOT_BACK gran.*  she sits on her heels, the soles lie behind her

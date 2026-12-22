@@ -98,7 +98,7 @@ export function scarf(state, st = {}) {
     fr += strip(C, w * 1.02, k, { shade: 1, round: true }) + RA.low + RA.up;
     const endLen = lerp(0.42, 0.7, u), e2 = { len: endLen, lean: 0.1, ...(st.endB ?? {}) }, r = tail(st, () => hand, e2, k, -sd, seed + 5); at.tips.push(r.tip);
     if (g2 > 0.01) mine += strip(part(S(LOW.map(([x, y]) => [x * 0.92, y * 0.95])).reverse(), 0, g2), w * 1.05, k, { round: true, shade: 1 });
-    mine += r.svg; if (q > S7 * 4) mine += strip(part(way, S7 * 3.85, q), w, k, { round: true, shade: 1, phase: 0.07 });
+    if (!st.endB?.none) mine += r.svg; if (q > S7 * 4) mine += strip(part(way, S7 * 3.85, q), w, k, { round: true, shade: 1, phase: 0.07 });
     if (q > S7 * 1.4 && q < S7 * 3.7) { back += mine; mine = ""; }   // behind her head
     return { back, front: fr + mine, at };
   }

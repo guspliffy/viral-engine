@@ -4,7 +4,7 @@ import { TT, INK, E, K, mix, hash, lerp, clamp, r1, r2, j, P, S, R, fill, line, 
 // view -> [scale, dx, dy] of the wall; table: far / near edge [x0, x1, y], hem [x0, x1, y], z = how big its things are (1 = ROOM)
 export const WALLS = { ROOM: [1, 0, 0], TWO: [1.36, -193, -292], ALONE_mika: [1.58, 61, -431], ALONE_hana: [1.7, -790, -565], SHADOW: [1.39, -496, -37], CLIMB_a: [1.3, -480, -249] };
 export const TABLES = {
-  ROOM: { far: [286, 794, 1086], near: [206, 874, 1192], hem: [96, 984, 1476], z: 1 }, TWO: { far: [168, 912, 1246], near: [36, 1044, 1402], hem: [-130, 1210, 1850], z: 1.42 },
+  ROOM: { far: [140, 940, 1086], near: [48, 1032, 1192], hem: [-60, 1140, 1476], z: 1 }, TWO: { far: [116, 964, 1246], near: [-30, 1110, 1402], hem: [-180, 1260, 1850], z: 1.42 },
   ALONE_mika: { far: [-60, 1180, 1318], near: [-260, 1420, 1520], hem: [-420, 1580, 2150], z: 1.75 }, ALONE_hana: { far: [-80, 1160, 1322], near: [-300, 1400, 1530], hem: [-420, 1580, 2160], z: 1.8 },
   SHADOW: { far: [-60, 1240, 1412], near: [-240, 1460, 1600], hem: [-420, 1580, 2220], z: 1.75 }, CLIMB_a: { far: [150, 930, 1190], near: [-130, 1210, 1640], hem: [-260, 1340, 2120], z: 1.6 },
 };
