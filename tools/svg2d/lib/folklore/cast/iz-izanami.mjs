@@ -9,7 +9,7 @@
 //   kneelBack    rise (0 kneels, 1 stands), laugh (hands at her face, shoulders shake)                  13      x 540, y 1500, k 170
 //   turnedAway   veil (1 = sleeve before her face); armR.to = where her right WRIST is (behind her)     14A     x 800, y 640, k 330, armR: { to: [585, 1150], hand: "clasp" };   14B whole: true, x 620, y 1500, k 130
 //   sleeve       sink (0 the sleeve covers nose and mouth, 1 it has sunk out of the picture)            16      x 560, y 860, k 620, head yaw 22 (the broken half is dark by itself)
-//   bust         armR optional (key-I4: her hand comes up to the broken side: to [x - .52 k, y + .62 k], hand "cover")   17, 18B   x 560, y 880, k 780 / 640
+//   bust         armR optional (key-I4: her hand comes up to the broken side: to [x - .40 k, y + 1.12 k], hand "cover", ang -75)   17, 18B   x 560, y 880, k 780 / 640
 //   tall         stand (0 half height, 1 = 7.6 hh), open (arms, default stand), snakes 0..1, look: [x, y] (the eight turn to it), lift (hair under water, default stand)   19   x 560, y 1690, k 172
 //   walk         phase (1 = one step; cues.stepsHer), snakes: 0..1 (1 = all lie round her, 0 = all have gone home, head first, into her sleeves)     24   x 540, y 1500, k 130..200 (seen from above, 5.2 hh tall on screen)
 //   inGap        half a figure, only the lit half can be seen; clip it to the gap yourself              26      x 350, y 830, k 440, head yaw 20
@@ -25,7 +25,7 @@
 // ===================================================================
 import * as IZ from "../../legend-iz-look.mjs";
 import * as HA from "./iz-hands.mjs";
-import { logHead } from "../../limbs.mjs";
+import { logArm, logHand, logHead } from "../../limbs.mjs";
 import { snake, eight, snakePath, path, sample, brush, ruler, ss, r1 } from "./iz-snake.mjs";
 const { M, E, clamp, lerp, mix, hash, uid } = IZ, D2R = Math.PI / 180, TAU = Math.PI * 2;
 const lw = (k) => clamp(.0175 * k, 3.5, 12), op2 = (v) => Math.round(v * 100) / 100;
@@ -70,23 +70,24 @@ function mesh(Lp, Rp, sag = 0) {
 
 // ---------- hair: one fall = a mesh with split ends and broad sheen bands. warp(p, v) moves the tips
 function fall(Lp, Rp, o) {   // o: k, seed, ends, sheens [[u, v0, v1, w hh]], warp, base, tipV (how deep the ends are cut), inkw
-  const m = mesh(Lp, Rp), wp = o.warp ?? ((p) => p), P = (u, v) => wp(m.at(u, v), v), NV = 9, A = [], B = [], ends = o.ends ?? 5, S = o.seed ?? 1, cut = o.tipV ?? .16;
-  for (let i = 0; i <= NV; i++) { const v = i / NV * (1 - cut * .5); A.push(P(0, v)); B.push(P(1, v)); }
-  const tips = []; for (let i = 0; i < ends; i++) { const u0 = i / ends, u1 = (i + 1) / ends, um = lerp(u0, u1, .3 + .4 * hash(i, S)); tips.push([...P(um, 1 - cut * .45 * hash(i, S + 2)), 1]); if (i < ends - 1) tips.push([...P(u1, 1 - cut * (.8 + .5 * hash(i, S + 3))), 1]); }
+  const m = mesh(Lp, Rp), wp = o.warp ?? ((p) => p), P = (u, v) => wp(m.at(u, v), v), NV = 13, A = [], B = [], ends = o.ends ?? 5, S = o.seed ?? 1, cut = o.tipV ?? .16;
+  for (let i = 0; i <= NV; i++) { const v = (i / NV) ** 1.7 * (1 - cut * .7); A.push(P(0, v)); B.push(P(1, v)); }
+  const wt = Array.from({ length: ends }, (_, i) => .35 + hash(i, S + 6)), sm = wt.reduce((a, b) => a + b, 0), tips = []; let u0 = 0, pv = [0, 1 - cut * .7];   // locks of uneven width, each ends in a soft hook
+  for (let i = 0; i < ends; i++) { const u1 = u0 + wt[i] / sm, cu = (u0 + u1 < 1 ? -1 : 1) * .32 * (u1 - u0), tp = [lerp(u0, u1, .5) + cu * 1.5, 1 - cut * .7 * hash(i, S + 2) ** 1.5], nx = i < ends - 1 ? [u1, 1 - cut * (.95 + .8 * hash(i, S + 3))] : [1, 1 - cut * .7], md = (a, b) => P(clamp(lerp(a[0], b[0], .45) - cu * .5, -.05, 1.05), lerp(a[1], b[1], .55)); tips.push(md(pv, tp), [...P(tp[0], tp[1]), 1], md(nx, tp)); if (i < ends - 1) tips.push([...P(...nx), 1]); pv = nx; u0 = u1; }
   const d = path([...A, ...tips, ...B.reverse()]);
   let s = inked(d, o.base ?? M.hair, o.inkw ?? lw(o.k)), inn = "";
   for (const [u, v0, v1, w, c] of o.sheens ?? []) { const pts = Array.from({ length: 7 }, (_, i) => P(clamp(u + .02 * Math.sin(i * 1.3 + S)), lerp(v0, v1, i / 6))); inn += brush(pts, [0, .55, .95, 1, .85, .5, 0].map((q) => q * w * o.k), c ?? M.sheen); }
   return { svg: s + clip(d, inn), d, P };
 }
-const sheenSet = (n, seed, w = .034, v0 = .02, v1 = .95) => Array.from({ length: n }, (_, i) => { const h = hash(i, seed), a = lerp(v0, .3, h * h); return [(i + .25 + .5 * hash(i, seed + 1)) / n, a, Math.min(v1, a + .4 + .5 * hash(i, seed + 2)), w * (.5 + .85 * hash(i, seed + 3))]; });
+const sheenSet = (n, seed, w = .034, v0 = .02, v1 = .93) => Array.from({ length: n }, (_, i) => { const h = hash(i, seed), a = lerp(v0, .3, h * h); return [(i + .12 + .76 * hash(i, seed + 1)) / n, a, Math.min(v1, a + .3 + .6 * hash(i, seed + 2)), w * (.3 + 1.2 * hash(i, seed + 3) ** 1.6)]; });
 
 // ---------- the face. Units hh, origin = head centre, crown -.5, chin .507; drawn from the front, put on a slightly round face and turned
 const C0 = [[0, -.47], [.15, -.43], [.24, -.32], [.268, -.18], [.273, -.05], [.27, .08], [.252, .2], [.212, .32], [.142, .43], [.064, .494], [0, .507]];
 const CF = [[.09, -.47], [.2, -.42], [.268, -.31], [.29, -.17], [.28, -.045], [.29, .075], [.273, .19], [.245, .31], [.2, .42], [.15, .488], [.1, .507]];
 const CN = [[-.09, -.47], [.08, -.44], [.2, -.33], [.25, -.18], [.257, -.05], [.252, .08], [.225, .2], [.165, .325], [.065, .435], [-.04, .494], [-.1, .507]];   // near side, mirrored
 const SEAM = [[-.012, -.5], [-.012, -.40], [-.002, -.31], [-.016, -.22], [-.006, -.12], [-.02, -.04], [-.014, .05], [-.04, .12], [-.046, .175], [-.07, .2], [-.104, .245], [-.108, .295], [-.09, .345], [-.064, .39], [-.074, .45], [-.05, .53]];
-const HOLE = [[-.06, -.20], [-.10, -.238], [-.132, -.205], [-.172, -.232], [-.21, -.18], [-.25, -.17], [-.226, -.09], [-.245, -.02], [-.31, .0], [-.33, .15], [-.29, .30], [-.212, .268], [-.18, .33], [-.138, .285], [-.122, .215], [-.08, .178], [-.09, .11], [-.046, .055], [-.064, -.015], [-.036, -.07], [-.074, -.13]];
-const TERM = [[.012, -.52], [.01, -.40], [.016, -.28], [.004, -.14], [.002, -.05], [.012, .04], [.03, .12], [.032, .165], [.004, .198], [-.006, .25], [.002, .29], [-.008, .34], [.012, .40], [.004, .46], [.0, .56]];
+const HOLE = [[-.06, -.20], [-.10, -.238], [-.132, -.205], [-.172, -.232], [-.21, -.18], [-.25, -.17], [-.226, -.09], [-.255, -.03], [-.37, -.01], [-.38, .15], [-.35, .29], [-.262, .305], [-.212, .268], [-.18, .33], [-.138, .285], [-.122, .215], [-.08, .178], [-.09, .11], [-.046, .055], [-.064, -.015], [-.036, -.07], [-.074, -.13]];
+const TERM = [[.0, -.52], [-.004, -.40], [.0, -.28], [-.012, -.14], [-.018, -.05], [-.012, .04], [-.004, .12], [-.006, .165], [-.03, .198], [-.044, .25], [-.034, .29], [-.042, .34], [-.018, .40], [-.022, .46], [-.026, .56]];
 //  the pieces: shape (hh, own centre), where it hangs, turn deg, home in the hole
 const SH = [[[-.13, .03, 1], [-.07, -.09], [.05, -.13], [.15, -.115, 1], [.075, -.055], [.04, .015], [.045, .12, 1], [-.03, .055]], [[-.11, .09, 1], [-.04, -.05], [.12, -.1, 1], [.075, -.01], [.07, .09, 1], [-.02, .05]], [[-.075, .14, 1], [-.08, -.02], [.05, -.14, 1], [.045, -.05], [.09, -.01, 1], [-.0, .04]], [[-.05, -.12, 1], [.065, -.075, 1], [.05, .02], [.07, .13, 1], [-.03, .07], [-.065, -.02]]];
 const PIECES = [[0, -.52, -.45, 0, -.2, -.12], [1, -.30, -.50, 6, -.12, -.16], [2, -.60, -.13, 0, -.24, -.02], [3, -.55, .15, 0, -.24, .1], [3, -.60, .47, 24, -.2, .2], [1, -.485, .78, 60, -.14, .24], [2, -.43, -.21, 26, -.16, .02], [3, -.36, .37, -40, -.18, .16]];
@@ -94,7 +95,7 @@ const PIECES = [[0, -.52, -.45, 0, -.2, -.12], [1, -.30, -.50, 6, -.12, -.16], [
 export function izHead(o) {
   const { x, y, k, t = 0, seed = 1 } = o, yaw0 = (((o.yaw ?? 0) + 540) % 360) - 180, behind = Math.abs(yaw0) > 80, yaw = clamp(yaw0, -50, 50), yu = yaw / 45, pit = (o.pitch ?? 0) * D2R, roll = (o.roll ?? 0) * D2R, cr = Math.cos(roll), sr = Math.sin(roll), w = lw(k);
   const T = ([a, b]) => [x + (a * cr - b * sr) * k, y + (a * sr + b * cr) * k], TT = (A) => A.map((p) => (p[2] ? [...T(p), 1] : T(p)));
-  const A = yaw * .42 * D2R, PR = (p, z = 0) => { const th = Math.asin(clamp(p[0] / .3, -.985, .985)), xx = .3 * Math.sin(th + A) + z * Math.sin(yaw * D2R), dep = .26 * Math.cos(th + A) + z; return [xx, p[1] * (1 - .12 * Math.abs(Math.sin(pit))) + dep * Math.sin(pit) * .62, p[2]]; };
+  const A = yaw * .42 * D2R, PR = (p, z = 0) => { const pc = clamp(p[0], -.295, .295), th = Math.asin(pc / .3), xx = p[0] - pc + .3 * Math.sin(th + A) + z * Math.sin(yaw * D2R), dep = .26 * Math.cos(th + A) + z; return [xx, p[1] * (1 - .12 * Math.abs(Math.sin(pit))) + dep * Math.sin(pit) * .62, p[2]]; };
   const F = (A2, z = 0) => TT(A2.map((p) => PR(p, z))), D = (A2, closed = true, z = 0) => path(F(A2, z), closed), Fp = (p, z) => T(PR(p, z));
   const drop = Math.sin(pit) * .05;
   // hair falls straight down whatever the head does; the tips lag
@@ -106,7 +107,7 @@ export function izHead(o) {
   // hair point: the top turns with the head, below the chin it hangs plumb
   const Hh = (p) => { const u = ss(.1, .8, p[1]), a = T(p), b = [x + (p[0] - .35 * sr * 1) * k, y + p[1] * k]; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u), p[2]]; };
   const at = { head: { x, y, k }, crown: T([0, -.5]), chin: Fp([0, .507]), mouth: Fp([0, .29]), eyeL: Fp([.135, .012]), eyeR: Fp([-.135, .012]), eyeHole: Fp([-.16, .03]), ear: T([-.27 * (yaw < 0 ? -1 : 1), .06]), neck: [x - .1 * sr * k, y + .56 * k] };
-  logHead({ owner: "izanami", head: [x, y], rot: o.roll ?? 0, headH: 1, headW: .78, jaw: [x, y + .38 * k], neckTop: [x, y + .38 * k], neckBase: [x, y + .74 * k], k, view: behind ? "back" : "front", hidden: true });
+  logHead({ owner: "izanami", head: [x, y], rot: o.roll ?? 0, headH: k, headW: .78 * k, jaw: [x, y + .38 * k], neckTop: [x, y + .38 * k], neckBase: [x, y + .74 * k], k: 1, view: behind ? "back" : "front", hidden: true });
 
   if (behind) {   // ---- from behind: the fall of hair, a line of cheek and lashes
     const m = yaw0 < 0 ? -1 : 1, a = Math.abs(yaw0), c = 1 - ss(138, 166, a), X = (A2) => A2.map(([px, py, q]) => T([px * m, py + drop, q].slice(0, 2)).concat(q ? [1] : [])), e = exprOf(o.expr), up = -.012 * e.ck;
@@ -120,12 +121,13 @@ export function izHead(o) {
     }
     const R = [[.0, -.5], [.17, -.46], [lerp(.33, .262, c), lerp(-.36, -.35, c)], [lerp(.385, .235, c), -.12], [lerp(.40, .20, c), .1], [lerp(.42, .235, c), .4], [.46, .8], [.54, 1.4], [.62, 2.1], [.66, len]], Lf = [[0, -.5], [-.18, -.47], [-.33, -.36], [-.39, -.12], [-.41, .1], [-.43, .4], [-.48, .8], [-.56, 1.4], [-.64, 2.1], [-.68, len]];
     const W = hr.wide ?? ((yy) => 1), fit = (A2) => A2.map(([px, py]) => { const yy = py <= .8 ? py : lerp(.8, len, (py - .8) / (len - .8)); return Hh([px * m * (yy > .8 ? W(yy) : 1), py > .8 ? py * (len / A2[A2.length - 1][1]) : py]); });
-    const f = fall(m > 0 ? fit(Lf) : fit(R), m > 0 ? fit(R) : fit(Lf), { k, seed: seed + 3, ends: hr.ends ?? 9, tipV: hr.tipV ?? .1, sheens: sheenSet(11, seed + 9, .05 * (hr.sheen ?? 1), .04).map((q) => [q[0], q[1] + .03, q[2], q[3]]), warp: warp(m * .25, 1), inkw: w });
+    const f = fall(m > 0 ? fit(Lf) : fit(R), m > 0 ? fit(R) : fit(Lf), { k, seed: seed + 3, ends: hr.ends ?? 9, tipV: hr.tipV ?? .1, sheens: sheenSet(9, seed + 9, .075 * (hr.sheen ?? 1), .04).map((q) => [q[0], q[1] + .03, q[2], q[3]]), warp: warp(m * .25, 1), inkw: w });
     return { back: "", front: s + f.svg, at: { ...at, eyeL: X([[.26, 0]])[0].slice(0, 2), mouth: X([[.2, .28]])[0].slice(0, 2) }, hole: null };
   }
 
   const e = exprOf(o.expr), talk = clamp(o.talk ?? 0), bl = clamp(o.blink ?? izBlink(t, seed)), lk = o.look ?? [0, 0], half = o.dark === "half", br = half ? 0 : clamp(o.broken ?? 1), wet = clamp(o.wet ?? e.wet);
   const u = clamp(Math.abs(yu), 0, 1.12), right = yaw >= 0 ? LL(C0, CF, u) : LL(C0, CN, u), left = yaw >= 0 ? LL(C0, CN, u) : LL(C0, CF, u), adj = ([px, py]) => [px, py + drop * ss(-.4, .5, py) * (py > .3 ? 1.6 : 1)];
+  if (br > 0) left.forEach((p, i) => { left[i] = [p[0] + br * [0, 0, 0, .012, .042, .062, .062, .03, 0, 0, 0][i], p[1]]; });   // burst open at the cheek: the night goes on out to the hair
   const face = path(TT([...right.map(adj), ...mirX(left).reverse().slice(1, -1).map(adj)])), Rin = right.map(adj), Lin = mirX(left).map(adj);
   const lit = o.light?.from ? Math.sign(o.light.from[0] - x) || 1 : 1, flame = o.light?.kind === "flame", BL = mix(M.wskin, M.blush, .75), warmth = 1 - .7 * e.cool;
   // ---- skin and its two tones
@@ -134,9 +136,9 @@ export function izHead(o) {
     const edge = S > 0 ? Rin : Lin, sh = edge.slice(2, 9).map(([px, py], i) => [px - S * [.02, .034, .04, .036, .04, .05, .03][i], py]);
     s += fillP(path(TT([...edge.slice(1, 11).map(([px, py]) => [px + S * .06, py]), ...sh.reverse()])), M.wskinS, .55);
     s += fillP(D([[-.3, -.5], [.3, -.5], [.29, -.1], [.262, -.12], [.232, -.235], [.13, -.325], [0, -.365], [-.13, -.325], [-.232, -.235], [-.262, -.12], [-.29, -.1]]), M.wskinS, .6);   // the hair's shade on the forehead
-    s += fillP(D(flame ? [[-.1, .44], [-.02, .41], [.09, .425], [.17, .35], [.215, .24], [.24, .3], [.12, .47], [0, .5]] : [[.03, .43], [.08, .415], [.14, .36], [.12, .44], [.05, .475]]), M.wskinL, flame ? .75 : .5);
-    s += fillP(D([[.06, .115], [.115, .092], [.19, .085], [.235, .06], [.24, .1], [.19, .145], [.11, .15]]), M.wskinL, .55) + (br ? "" : fillP(D([[-.06, .115], [-.115, .092], [-.19, .085], [-.235, .06], [-.24, .1], [-.19, .145], [-.11, .15]]), M.wskinL, .5));
-    for (const q of br ? [1] : [1, -1]) s += fillP(D([[.095 * q, .15], [.15 * q, .112], [.215 * q, .118], [.235 * q, .165], [.2 * q, .215], [.13 * q, .212]]), BL, (.2 + .22 * e.ck) * warmth) + fillP(D([[.125 * q, .155], [.165 * q, .135], [.21 * q, .145], [.205 * q, .185], [.15 * q, .19]]), BL, (.16 + .25 * e.ck) * warmth);
+    s += fillP(D(flame ? [[-.1, .44], [-.02, .41], [.09, .425], [.17, .35], [.215, .24], [.24, .3], [.12, .47], [0, .5]] : [[.03, .43], [.08, .415], [.14, .36], [.12, .44], [.05, .475]]), M.wskinL, flame ? .5 : .4);
+    s += fillP(D([[.06, .115], [.115, .092], [.19, .085], [.235, .06], [.24, .1], [.19, .145], [.11, .15]]), M.wskinL, .3) + (br ? "" : fillP(D([[-.06, .115], [-.115, .092], [-.19, .085], [-.235, .06], [-.24, .1], [-.19, .145], [-.11, .15]]), M.wskinL, .3));
+    for (const q of br ? [1] : [1, -1]) s += fillP(D([[.095 * q, .15], [.15 * q, .112], [.215 * q, .118], [.235 * q, .165], [.2 * q, .215], [.13 * q, .212]]), BL, (.13 + .16 * e.ck) * warmth) + fillP(D([[.125 * q, .155], [.165 * q, .135], [.21 * q, .145], [.205 * q, .185], [.15 * q, .19]]), BL, (.10 + .17 * e.ck) * warmth);
     return s;
   };
   // ---- one eye. q = +1 her left
@@ -185,21 +187,21 @@ export function izHead(o) {
   // ---- the shell half
   let over = "", snk = { back: "", front: "" }; const hole = D(HOLE.map((p) => [p[0], p[1], 1]));
   if (br > 0) {
-    const jit = (i) => talk * .004 * Math.sin(t * 41 + i * 2.1), sd = D([...SEAM.map((p) => [...p, 1]), [-.297, .56, 1], [-.297, -.52, 1]]), wh = mix(M.shell, M.wskinL, .15);
-    let g = fillP(sd, M.shell) + fillP(D([[-.3, -.5], [0, -.5], [0, -.36], [-.06, -.335], [-.14, -.30], [-.2, -.24], [-.235, -.14], [-.25, -.02], [-.3, 0]]), M.shellD, .55) + fillP(D([[-.05, .1, 1], [-.02, -.02, 1], [-.03, .08, 1], [-.06, .165, 1], [-.1, .215, 1], [-.095, .185, 1]]), M.shellD, .6) + fillP(D([[-.22, .34], [-.15, .37], [-.08, .43], [-.07, .52], [-.2, .5]]), M.shellD, .6) + fillP(D([[-.16, -.275], [-.10, -.31], [-.04, -.32], [-.05, -.27], [-.11, -.262]]), wh, .9);
+    const jit = (i) => talk * .004 * Math.sin(t * 41 + i * 2.1), sd = D([...SEAM.map((p) => [...p, 1]), [-.45, .56, 1], [-.45, -.52, 1]]), shC = mix(M.shell, E.white, .4), wh = mix(M.shell, E.white, .8);
+    let g = fillP(sd, shC) + fillP(D([[-.3, -.5], [0, -.5], [0, -.36], [-.06, -.335], [-.14, -.30], [-.2, -.24], [-.235, -.14], [-.25, -.02], [-.3, 0]]), M.shellD, .55) + fillP(D([[-.05, .1, 1], [-.02, -.02, 1], [-.03, .08, 1], [-.06, .165, 1], [-.1, .215, 1], [-.095, .185, 1]]), M.shellD, .6) + fillP(D([[-.22, .34], [-.15, .37], [-.08, .43], [-.07, .52], [-.2, .5]]), M.shellD, .6) + fillP(D([[-.16, -.275], [-.10, -.31], [-.04, -.32], [-.05, -.27], [-.11, -.262]]), wh, .9);
     const cr1 = [[[-.10, -.238], [-.085, -.285], [-.115, -.315], [-.10, -.37], [-.12, -.44]], [[-.085, -.285], [-.052, -.30], [-.04, -.335]], [[-.172, -.232], [-.19, -.27], [-.175, -.30], [-.205, -.34]], [[-.036, -.07], [-.022, -.085], [-.008, -.08]], [[-.074, -.13], [-.05, -.15], [-.052, -.18], [-.018, -.2]], [[-.046, .055], [-.03, .075], [-.034, .10]], [[-.18, .33], [-.165, .365], [-.18, .40]], [[-.165, .365], [-.13, .385], [-.115, .43], [-.13, .47]], [[-.122, .215], [-.105, .235]], [[-.226, -.09], [-.25, -.10], [-.27, -.09]]];
     for (const [i, c] of cr1.entries()) g += brush(F(c.map((p) => [...p])), c.map((_, j) => w * (.62 - .5 * j / (c.length - 1)) * (i % 3 ? .8 : 1)), E.ink);
     g += brush(F(SEAM.map((p) => [p[0] - .006, p[1] + .004])), SEAM.map(() => w * .5), wh) + line(path(F(SEAM.map((p) => [...p, 1])), false), w * .55);
     // the hole: cut edge with a lit thickness, night, stars, the snake
     const cx = -.17, cy = .035, H2 = HOLE.map(([a, b]) => { const f = br; return [lerp(cx, a, f), lerp(cy, b, f), 1]; }), dh = D(H2), nt = D(H2.map(([a, b]) => [a + (a > -.2 ? -.017 : .004), b + (b < .05 ? .019 : -.010), 1]));
     g += inked(dh, wh, w * .9) + clip(dh, fillP(D(H2.map(([a, b]) => [a + .006, b - .012, 1])), M.shellD, .55));
-    let ng = fillP(nt, M.void); const deep = mix(M.void, E.snakeDeep, .22), deep2 = mix(M.void, E.snakeDeep, .4);
+    let ng = fillP(nt, M.void); const deep = mix(M.void, E.snakeDeep, .26), deep2 = mix(M.void, E.snakeDeep, .5);
     ng += clip(nt, fillP(D([[-.34, -.06], [-.24, -.12], [-.14, -.10], [-.08, -.02], [-.12, .02], [-.2, -.03], [-.27, .04], [-.33, .16]]), deep) + fillP(D([[-.32, .3], [-.27, .16], [-.18, .15], [-.1, .2], [-.13, .24], [-.2, .21], [-.25, .27]]), deep) + fillP(D([[-.28, .02], [-.21, -.05], [-.13, -.04], [-.17, -.015], [-.23, .02], [-.265, .08]]), deep2, .55)
-      + Array.from({ length: 13 }, (_, i) => { const px = -.29 + .23 * hash(i, 31), py = -.2 + .47 * hash(i, 37), z = (.0035 + .0055 * hash(i, 41) ** 2) * (.8 + .2 * Math.sin(t * (1.1 + hash(i, 5)) + i * 2)); return `<path d="M${[[0, -2.4], [.5, -.5], [2, 0], [.5, .5], [0, 2.4], [-.5, .5], [-2, 0], [-.5, -.5]].map(([a, b]) => Fp([px + a * z, py + b * z]).map(r1).join(",")).join("L")}Z" fill="${E.snakeCore}" opacity="${op2(.55 + .4 * hash(i, 43))}"/>`; }).join(""));
+      + Array.from({ length: 13 }, (_, i) => { const px = -.345 + .27 * ((i * .618 + .1) % 1), py = -.17 + .44 * (i + .5) / 13, z = (.0055 + .0075 * hash(i, 41) ** 2) * (.8 + .2 * Math.sin(t * (1.1 + hash(i, 5)) + i * 2)); return `<path d="M${[[0, -2.4], [.5, -.5], [2, 0], [.5, .5], [0, 2.4], [-.5, .5], [-2, 0], [-.5, -.5]].map(([a, b]) => Fp([px + a * z, py + b * z]).map(r1).join(",")).join("L")}Z" fill="${E.snakeCore}" opacity="${op2(.55 + .4 * hash(i, 43))}"/>`; }).join(""));
     if (o.snake !== null) {
-      const sn = o.snake ?? {}, sp = Array.from({ length: 19 }, (_, i) => { const q = i / 18, a = 2.2 + q * TAU * 1.62, rr = .022 + .088 * q; return [-.172 + rr * Math.cos(a) * .94, .045 + rr * Math.sin(a) * 1.22]; }), way = [...sp, [-.235, .06], [-.29, .085], [-.375, .055], [-.455, .115], [-.42, .22], [-.285, .285], [-.235, .375], [-.32, .47], [-.375, .58]];
+      const sn = o.snake ?? {}, sp = Array.from({ length: 19 }, (_, i) => { const q = i / 18, a = 3.9 + q * TAU * 1.36, rr = .034 + .092 * q; return [-.185 + rr * Math.cos(a) * .96, .05 + rr * Math.sin(a) * 1.18]; }), way = [...sp, [-.235, .06], [-.30, .085], [-.40, .06], [-.485, .125], [-.44, .235], [-.30, .30], [-.235, .395], [-.31, .50], [-.385, .60]];
       const pt = way.map((p, i) => (i < 20 ? Fp(p) : T(p))), rl = ruler(sample(pt, 7)), s0 = ruler(sample(pt.slice(0, 19), 7)).total, s1 = ruler(sample(pt.slice(0, 21), 7)).total, sH = lerp(s0, rl.total, ss(0, 1, clamp(sn.out ?? 0)));
-      snk = snake({ path: pt, at: sH, len: s0 * .98 + (rl.total - s0) * .12, tail: true, wAt: (q) => k * lerp(.030, .078, ss(s0 / rl.total * .9, 1, q)), w: k * .078, seg: .075 * k, wake: clamp(sn.wake ?? 0), eyes: clamp(sn.wake ?? 0), look: sn.look, t, seed: seed + 2, split: s1 / rl.total });
+      snk = snake({ path: pt, at: sH, len: s0 * .98 + (rl.total - s0) * .62, tail: true, wAt: (q) => k * lerp(.041, .080, ss(s0 / rl.total * .9, 1, q)), w: k * .078, seg: .058 * k, amp: .2, wake: clamp(sn.wake ?? 0), eyes: clamp(sn.wake ?? 0), look: sn.look, t, seed: seed + 2, split: s1 / rl.total });
       ng += clip(nt, snk.back); at.snake = snk.at.head;
     }
     g += ng + line(nt, w * .45, mix(E.ink, M.void, .5));
@@ -209,7 +211,7 @@ export function izHead(o) {
       const b = ss(0, 1, br), a = (r0 * b + 7 * Math.sin(t * .42 + i * 1.9 + seed) + talk * 2.2 * Math.sin(t * 33 + i)) * D2R, tw = .86 + .14 * Math.cos(t * .5 + i * 2.3), c = [lerp(hx, px, b) + .008 * Math.sin(t * .55 + i) + jit(i), lerp(hy, py, b) + .012 * Math.sin(t * .47 + i * 1.7) + jit(i + 9)], z = (i === 6 || i === 7 ? .62 : i === 5 ? .72 : .92) * lerp(.6, 1, b);
       const Q = ([p, q, cc], ox = 0, oy = 0) => [...T([c[0] + (p * tw * Math.cos(a) - q * Math.sin(a)) * z + ox, c[1] + (p * tw * Math.sin(a) + q * Math.cos(a)) * z + oy]), ...(cc ? [1] : [])], sh = SH[si], th = .013;
       const f = path(sh.map((p) => Q(p))), bk = path(sh.map((p) => Q(p, th * (1 + .4 * Math.sin(t * .5 + i)), th * 1.1)));
-      return inked(bk, M.shellD, w * .85) + inked(f, M.shell, w * .7) + clip(f, fillP(path(sh.map((p) => Q([p[0] + .06, p[1] + .045]))), M.shellD, .4)) + brush([Q([-.02, -.05]), Q([.0, -.01]), Q([-.012, .02])], [0, w * .38, 0], mix(M.shellD, E.ink, .35)) + line(path(sh.slice(0, 4).map((p) => Q(p, .004, .005)), false), w * .32, mix(M.shell, E.white, .6));
+      return inked(bk, M.shellD, w * .85) + inked(f, mix(M.shell, E.white, .4), w * .7) + clip(f, fillP(path(sh.map((p) => Q([p[0] + .06, p[1] + .045]))), M.shellD, .4)) + brush([Q([-.02, -.05]), Q([.0, -.01]), Q([-.012, .02])], [0, w * .38, 0], mix(M.shellD, E.ink, .35)) + line(path(sh.slice(0, 4).map((p) => Q(p, .004, .005)), false), w * .32, mix(M.shell, E.white, .6));
     }).join("");
   }
   if (o.tear > 0) {   // one tear: a wet track, then the drop
@@ -224,7 +226,7 @@ export function izHead(o) {
   const ext = (A2) => A2.map(([a, b], i) => (b > 1.1 ? Hh([a * (1 + .1 * Math.max(0, len - 2.7) * (b - 1.1) / 1.6), lerp(1.1, len, (b - 1.1) / 1.6)]) : Hh([a, b])));
   let hf = "";
   if (hr.front !== false) for (const S of [-1, 1]) {
-    const dk = half && S < 0, a = ext(inn2(S > 0 ? Rin : Lin, S)), b = ext(out2(S)), sh = sheenSet(6, seed + 20 + S, .036, .05).map((q) => [q[0], q[1], q[2], q[3], dk ? mix(M.hair, M.gapDark, .4) : undefined]);
+    const dk = half && S < 0, a = ext(inn2(S > 0 ? Rin : Lin, S)), b = ext(out2(S)), sh = sheenSet(5, seed + 20 + S, .038, .05).map((q) => [q[0], q[1], q[2], q[3], dk ? mix(M.hair, M.gapDark, .4) : undefined]);
     if (!dk) sh.push([.93, .03, .5, .03], [.12, .10, .62, .02]);
     const f = fall(S > 0 ? a : b, S > 0 ? b : a, { k, seed: seed + S, ends: 4, tipV: .12, sheens: S > 0 ? sh : sh.map((q) => [1 - q[0], ...q.slice(1)]), warp: warp(S * .8, S), base: dk ? M.gapDark : M.hair, inkw: w }); hf += f.svg;
     if (o.light?.kind === "blue" || o.light?.kind === "day") { if (S === -lit || o.light.kind === "day" && S === lit) hf += dk ? "" : line(path(b.slice(1, 11).map((p) => [p[0] - S * w * .9, p[1] + w * .3]), false), w * .38, o.light.kind === "day" ? E.rimDay : E.rimBlue, .8); }
@@ -232,7 +234,7 @@ export function izHead(o) {
   // loose strands: one across her left temple, two at the parting
   hf += brush([Hh(PR([.04, -.385])), Hh(PR([.12, -.30])), Hh(PR([.205, -.17])), Hh([Rin[4][0] - .022, -.03]), Hh([Rin[5][0] - .03 + .006 * Math.sin(t * 1.3), .12]), Hh([Rin[6][0] - .018 + .01 * Math.sin(t * 1.3 - .5), .235])], [.4, .7, .8, .7, .55, .1].map((v) => v * w * .8), M.hair);
   if (!half) hf += brush([Hh(PR([-.03, -.385])), Hh(PR([-.11, -.31])), Hh([Lin[3][0] + .035, -.17]), Hh([Lin[4][0] + .016, -.04])], [.3, .6, .6, 0].map((v) => v * w * .7), M.hair);
-  const bw = [[.30, -.38], [.40, -.05], [.50, .45], [.66, .95], [.80, 1.5], [.92, 2.1], [1.0, 2.7]], bl2 = bw.map(([a, b]) => Hh([-(a + .03 * yu), b > 1.1 ? lerp(1.1, len * 1.02, (b - 1.1) / 1.6) : b])), brr = bw.map(([a, b]) => Hh([a - .03 * yu, b > 1.1 ? lerp(1.1, len * 1.02, (b - 1.1) / 1.6) : b])), wd = 1 + .16 * Math.max(0, len - 2.7), widen = (A2) => A2.map((p, i) => [x + (p[0] - x) * lerp(1, wd, i / 6), p[1]]);
+  const bw = [[.17, -.44], [.40, -.05], [.50, .45], [.66, .95], [.80, 1.5], [.92, 2.1], [1.0, 2.7]], bl2 = bw.map(([a, b]) => Hh([-(a + .03 * yu), b > 1.1 ? lerp(1.1, len * 1.02, (b - 1.1) / 1.6) : b])), brr = bw.map(([a, b]) => Hh([a - .03 * yu, b > 1.1 ? lerp(1.1, len * 1.02, (b - 1.1) / 1.6) : b])), wd = 1 + .16 * Math.max(0, len - 2.7), widen = (A2) => A2.map((p, i) => [x + (p[0] - x) * lerp(1, wd, i / 6), p[1]]);
   const hb = fall(widen(bl2), widen(brr), { k, seed: seed + 7, ends: 8, tipV: .2, base: mix(M.hair, M.hairS, .6), sheens: [[.04, .12, .8, .04], [.1, .3, .95, .03], [.16, .45, .9, .025], [.85, .4, .92, .025], [.91, .28, .9, .035], [.965, .1, .78, .04]].map((q) => [...q, mix(M.sheen, M.hair, half && q[0] < .5 ? .9 : .25)]), warp: (p, v) => { const S = clamp((p[0] - x) / (k * .8), -1, 1); return warp(S, p[0] / k * 1.4)(p, v); }, inkw: w });
   return { back: hb.svg, front: s + hf + snk.front + over, at, hole: br > 0 ? hole : null };
 }
@@ -241,29 +243,38 @@ function tearDrop([a, b], r) { return `<path d="M${r1(a)},${r1(b - r * 1.7)}C${r
 // ===================================================================  THE ROBE: patterns with love, each mark one <use>
 function marks() {   // ids per figure and frame
   const c = uid("cm"), l = uid("lf"), g = uid("dm");
-  const defs = `<defs><g id="${c}">${HA.comma(0, 0, 50, 0, M.robePat)}</g><path id="${l}" d="M0,0C5,-22 24,-40 56,-44C54,-20 32,-2 0,0ZM0,0C-5,-22 -24,-40 -56,-44C-54,-20 -32,-2 0,0Z" fill="${M.robePat}"/><path id="${g}" d="M0,-50L34,0L0,50L-34,0ZM0,-24L15,0L0,24L-15,0Z" fill="${M.robePat}" fill-rule="evenodd"/></defs>`;
-  const row = (P, step, size, id, turn = 0) => { const rl = ruler(P); let s = ""; const n = Math.floor(rl.total / step); for (let i = 0; i < n; i++) { const p = rl.at((i + .5) * rl.total / n), a = Math.atan2(p[3], p[2]) / D2R + turn; s += `<use href="#${id}" transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${Math.round(a)}) scale(${Math.round(size / 50 * 1000) / 1000})"/>`; } return s; };
-  return { defs, commas: (P, step, size, turn = 90) => row(P, step, size, c, turn), leaves: (P, step, size, w) => line(path(P, false), w, M.robePat) + row(P, step, size, l, -90), diamonds: (P, step, size) => row(P, step, size, g, 90), dots: (P, step, r, col = M.robeGold) => `<path d="${path(P, false)}" fill="none" stroke="${col}" stroke-width="${r1(r * 2)}" stroke-linecap="round" stroke-dasharray="0 ${r1(step)}"/>` };
+  const defs = `<defs><g id="${c}">${HA.comma(0, 0, 50, 0, M.robePat)}</g><path id="${l}" d="M0,0C2,-26 16,-52 44,-66C50,-36 32,-8 0,0ZM0,0C-2,-26 -16,-52 -44,-66C-50,-36 -32,-8 0,0Z" fill="${M.robePat}"/><path id="${g}" d="M0,-50L34,0L0,50L-34,0ZM0,-24L15,0L0,24L-15,0Z" fill="${M.robePat}" fill-rule="evenodd"/></defs>`;
+  let cnt = 0; const row = (P, step, size, id, turn = 0, ph = .5) => { const rl = ruler(P); let s = ""; const n = Math.floor(rl.total / step); for (let i = 0; i < n; i++) { const p = rl.at((i + ph) * rl.total / n), a = Math.atan2(p[3], p[2]) / D2R + turn; s += `<use href="#${id}" transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${Math.round(a)}) scale(${Math.round(size / 50 * 1000) / 1000})"/>`; } return s; };
+  return { defs, commas: (P, step, size, turn = 90) => row(P, step, size, c, turn), leaves: (P, step, size, w) => line(path(P, false), w, M.robePat) + row(P, step, size, l, 90, .18 + .5 * (cnt++ % 2)), diamonds: (P, step, size) => row(P, step, size, g, 90), dots: (P, step, r, col = M.robeGold) => `<path d="${path(P, false)}" fill="none" stroke="${col}" stroke-width="${r1(r * 2)}" stroke-linecap="round" stroke-dasharray="0 ${r1(step)}"/>` };
 }
 // a wide sleeve that hangs from a stretched arm: S shoulder, L elbow, W wrist (px). Lining behind the hand, cloth over it
 function sleeve(m, { S, L, W, k, hang, sway = 0, wide = .8, seed = 1, sprig = true }) {
   const w = lw(k), dx = W[0] - L[0], dy = W[1] - L[1], l = Math.hypot(dx, dy) || 1, d = [dx / l, dy / l], out = Math.abs(dx) > .12 * k ? Math.sign(dx) : Math.sign(W[0] - S[0]) || 1, nrm = d[0] * out > 0 ? [d[1] * out, -d[0] * out] : [-out * .9, -.2], c = [lerp(L[0], W[0], .8), lerp(L[1], W[1], .8)];
   const a = [c[0] + nrm[0] * .15 * k, c[1] + nrm[1] * .15 * k], b = [a[0] + (sway - out * .05) * k, a[1] + hang * k], mid = [lerp(a[0], b[0], .5) + out * .075 * k + sway * .3 * k, lerp(a[1], b[1], .5)];
   const edge = [a, [lerp(a[0], mid[0], .55) + out * .02 * k, lerp(a[1], b[1], .22)], mid, [lerp(mid[0], b[0], .6) + out * .03 * k, lerp(a[1], b[1], .8)], b], inB = [b[0] - out * wide * k, b[1] - .10 * hang * k];
+  if (d[1] < -.6) {   // the forearm points up: the cuff has slid toward the elbow, the cloth hangs in front of it
+    const o = Math.sign(L[0] - (S[0] + st0(S, L)) || -1), C = [lerp(L[0], W[0], .60), lerp(L[1], W[1], .60)], A1 = [C[0] + o * .17 * k, C[1] + .05 * k], B1 = [C[0] - o * .18 * k, C[1] - .02 * k], h = hang * k, Y = L[1] + h * .78, bi = [B1[0] - o * .20 * k + sway * k, Y], bo = [L[0] + o * .34 * k + sway * k, Y - .1 * k];
+    const eg = [B1, [B1[0] - o * .05 * k, lerp(B1[1], Y, .3)], [B1[0] - o * .13 * k, lerp(B1[1], Y, .65)], bi], P = [[S[0] - o * .1 * k, S[1] - .16 * k, 1], [S[0] + o * .1 * k, S[1] + .1 * k], [...A1, 1], [C[0], C[1] + .07 * k], [...B1, 1], ...eg.slice(1, 3), [bi[0] + o * .03 * k, bi[1] - .03 * k], [bi[0] + o * .2 * k, bi[1] + .05 * k], [lerp(bi[0], bo[0], .7), Y + .02 * k], bo, [L[0] + o * .30 * k, lerp(L[1], Y, .4)], [L[0] + o * .20 * k, L[1] - .25 * k], [S[0] + o * .2 * k, S[1] + .35 * k]], cl = path(P), of = (q) => eg.map(([a, b], i) => [a + o * q * k, b + (i ? 0 : .1 * k) - (i === 3 ? .06 * k : 0)]);
+    const inn = fillP(path([[A1[0], A1[1] + .1 * k], [L[0] + o * .08 * k, L[1] + .1 * k], [L[0] + o * .12 * k, Y], [L[0] + o * .6 * k, Y], [L[0] + o * .5 * k, A1[1]]]), M.robeD, .55) + line(path(of(.035), false), w * .35, M.robePat) + m.dots(of(.075), .085 * k, .013 * k) + line(path(of(.12), false), w * .35, M.robePat) + m.commas(of(.225), .215 * k, .068 * k, 0) + line(path(of(.33), false), w * .35, M.robePat) + brush([[L[0], L[1] - .1 * k], [L[0] + o * .04 * k, L[1] + .3 * k], [L[0], L[1] + .7 * k]], [0, w * .6, 0], E.ink);
+    return { d: cl, lining: inked(path([A1, [C[0], C[1] - .09 * k], B1, [C[0], C[1] + .1 * k]]), M.robeD, w * .9), cloth: inked(cl, M.robe, w) + clip(cl, inn) + line(cl, w), cuff: C, cuffLow: bi, out: o };
+  }
   const Lt = [L[0] + nrm[0] * .19 * k, L[1] + nrm[1] * .17 * k], St = [S[0] - out * .06 * k, S[1] - .17 * k], up = [lerp(S[0], L[0], .5) + out * .06 * k, lerp(S[1], L[1], .5) - .19 * k], pit = [lerp(S[0], L[0], .25) - out * .22 * k, Math.max(S[1], lerp(S[1], L[1], .5)) + .42 * k], mb = [lerp(inB[0], pit[0], .45) + out * .04 * k, lerp(inB[1], pit[1], .5)];
   const P = [[...St, 1], up, Lt, [...a, 1], ...edge.slice(1, 4), [b[0] - out * .03 * k, b[1] - .05 * k], [b[0] - out * .16 * k, b[1] + .03 * k], [lerp(b[0], inB[0], .55), b[1] + .02 * k], [inB[0] + out * .06 * k, inB[1] + .02 * k], inB, mb, [...pit, 1]], cl = path(P);
   const off = (q) => edge.map(([px, py]) => [px - out * q * k, py]), Lf = (q) => off(q).map((p, i) => [p[0], p[1] - (i === 4 ? .08 * k : 0)]);
-  const lining = inked(path([[...a, 1], [a[0] - out * .3 * k, a[1] + .02 * k], [b[0] - out * .34 * k, b[1] - .12 * k], [b[0] - out * .05 * k, b[1] - .02 * k], ...edge.slice(1, 4).reverse().map(([px, py]) => [px + out * .055 * k, py])]), M.robeD, w * .9);
+  const ld = path([[...a, 1], [a[0] - out * .3 * k, a[1] + .02 * k], [b[0] - out * .34 * k, b[1] - .12 * k], [b[0] - out * .05 * k, b[1] - .02 * k], ...edge.slice(1, 4).reverse().map(([px, py]) => [px + out * .055 * k, py])]), lining = inked(ld, M.robeD, w * .9);
   let inn = fillP(path([mb, [lerp(mb[0], b[0], .35), mb[1]], [lerp(inB[0], b[0], .4), inB[1] + .3 * k], [inB[0] - out * .3 * k, inB[1] + .2 * k], [pit[0] - out * .3 * k, pit[1]]]), M.robeD, .55) + fillP(path([L, [L[0] + out * .10 * k, L[1] + hang * .3 * k], [L[0] - out * .02 * k, L[1] + hang * .62 * k], [L[0] - out * .12 * k, L[1] + hang * .3 * k]]), M.robeD, .45) + fillP(path([St, up, Lt, a, [a[0] - out * .1 * k, a[1] + .09 * k], [Lt[0], Lt[1] + .1 * k], [up[0], up[1] + .11 * k]]), M.robeL, .8);
   inn += line(path(off(.035), false), w * .35, M.robePat) + m.dots(Lf(.075), .085 * k, .013 * k) + line(path(off(.12), false), w * .35, M.robePat) + m.commas(Lf(.225), .215 * k, .068 * k, 90 - (out > 0 ? 90 : 90)) + line(path(off(.33), false), w * .35, M.robePat) + m.dots(Lf(.375), .085 * k, .013 * k) + (sprig && wide > .55 ? m.leaves(Lf(.53).slice(0, 5).reverse(), .19 * k, .085 * k, w * .3) : "");
   inn += brush([[L[0] - out * .04 * k, L[1] + .06 * k], [L[0] + out * .03 * k, L[1] + hang * .25 * k], [L[0] - out * .02 * k, L[1] + hang * .5 * k]], [0, w * .6, 0], E.ink) + brush([[pit[0] + out * .14 * k, pit[1] - .12 * k], [L[0] - out * .22 * k, L[1] + hang * .2 * k], [L[0] - out * .26 * k, L[1] + hang * .42 * k]], [0, w * .55, 0], E.ink);
-  return { lining, cloth: inked(cl, M.robe, w) + clip(cl, inn) + line(cl, w), cuff: [lerp(a[0], b[0], .3), lerp(a[1], b[1], .3)], cuffLow: [b[0] - out * .06 * k, lerp(a[1], b[1], .82)], out };
+  return { d: cl, ld, lining, cloth: inked(cl, M.robe, w) + clip(cl, inn) + line(cl, w), cuff: [lerp(a[0], b[0], .3), lerp(a[1], b[1], .3)], cuffLow: [b[0] - out * .06 * k, lerp(a[1], b[1], .82)], out };
 }
-const ARM = { L: 1, R: -1 };
+const st0 = (S, L) => (L[0] === S[0] ? 1 : 0), ARM = { L: 1, R: -1 }, cl2 = (a) => a.sil;
 function armOf(m, st, S, { shoulder, to, hand = "relax", bend, hang, sway = 0, wide, seed, o = {} }) {   // her arm S with its big sleeve; all px
-  const k = st.k, a = HA.limb(hand, { from: shoulder, to, k, size: "woman", sleeve: "bare", cord: S === "R", bend: bend ?? (S === "R" ? 1 : -1), side: o.side ?? 1, owner: `izanami.${S}`, fig: "izanami", light: st.light, creature: true, ...o, ...(o.to2 ? {} : {}) }), el = a.at.elbow ?? [lerp(shoulder[0], to[0], .5), lerp(shoulder[1], to[1], .5) + .3 * k], W = a.at.wrist ?? to;
+  const k = st.k, a = HA.limb(hand, { from: shoulder, to, k, size: "woman", sleeve: "bare", cord: S === "R", bend: bend ?? (S === "R" ? 1 : -1), side: o.side ?? 1, light: st.light, ...o }), el = a.at.elbow ?? [lerp(shoulder[0], to[0], .5), lerp(shoulder[1], to[1], .5) + .3 * k], W = a.at.wrist ?? to;
+  const len = Math.hypot(el[0] - shoulder[0], el[1] - shoulder[1]) + Math.hypot(W[0] - el[0], W[1] - el[1]);   // forearm and hand are ONE silhouette (iz-hands), the sleeve lies over the arm: no cuff gap can exist, so cuff = glove = the wrist
+  logArm({ owner: `izanami.${S}`, shoulder, elbow: el, wrist: W, k: 1, headH: k, headW: .78 * k, handLen: .55 * k, sleeveW: .3 * k, cuff: W, glove: W, side: true, fore: o.l ? len / (1.78 * k) : 1 });
+  logHand({ owner: `izanami.${S}`, wrist: a.at.wrist, tip: a.at.tip, grip: a.at.grip, pose: hand, headH: k, holds: o.holds, touch: o.touch, reach: o.reach, cover: o.cover });
   const s = sleeve(m, { S: shoulder, L: el, W, k, hang, sway, wide, seed });
-  return { svg: s.lining + a.svg + s.cloth, a, s, wrist: W, grip: a.at.grip ?? W };
+  return { svg: s.lining + a.svg + s.cloth, sil: [cl2(a), s.ld, s.d].filter(Boolean), a, s, wrist: W, grip: a.at.grip ?? W };
 }
 
 // ---- neck, collar, necklace (hh from the head centre)
@@ -275,7 +286,7 @@ function neckAndCollar(m, B, k, yu, e = {}) {
   const nkl = sample(B([[-.265, .76], [-.23, .94], [-.13, 1.12], [0, 1.185], [.13, 1.12], [.23, .94], [.265, .76]]), 6), rl = ruler(nkl); let bd = line(path(nkl.filter((_, i) => i % 3 === 0), false), w * .5, M.robeGold);
   for (let i = 0; i < 15; i++) { const p = rl.at(rl.total * (i + .5) / 15), rr = .019 * k; bd += `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(rr)}" ry="${r1(rr * .88)}" fill="${M.robeGold}" stroke="${E.ink}" stroke-width="${r1(w * .3)}"/>`; }
   for (let i = 0; i < 7; i++) { const p = rl.at(rl.total * (i + .5) / 7), z = (.052 + .016 * (1 - Math.abs(i - 3) / 3)) * k, cx = p[0] + p[3] * -z * .2, cy = p[1] + z * 1.05; bd += HA.comma(cx, cy, z, i < 3 ? 20 : -10, M.bead, { ink: w * .55 }) + `<path d="M${r1(cx - z * .5)},${r1(cy - z * .15)}Q${r1(cx - z * .42)},${r1(cy - z * .6)} ${r1(cx)},${r1(cy - z * .62)}" fill="none" stroke="${M.beadL}" stroke-width="${r1(z * .16)}" stroke-linecap="round"/><ellipse cx="${r1(cx + z * .05)}" cy="${r1(cy - z * .1)}" rx="${r1(z * .15)}" ry="${r1(z * .15)}" fill="${M.robeGold}"/>`; }
-  return { neck: nk + inner, collar: band(-1, 1.30, .06) + band(1, 1.62, -.19), beads: bd };
+  return { sil: [d, path(B([[-.30, .62], [.1, .62], [.1, 1.7], [-.24, 1.68], [-.20, 1.2]]))], neck: nk + inner, collar: band(-1, 1.30, .06) + band(1, 1.95, -.31), beads: bd };
 }
 function belt(B, k, y, hw, tail, sway = 0) {
   const w = lw(k), d = path(B([[-hw, y - .085, 1], [0, y - .06], [hw, y - .085, 1], [hw + .015, y + .075, 1], [0, y + .1], [-hw - .015, y + .075, 1]])), tl = (x0, x1, l, s) => path(B([[x0, y + .02, 1], [x0 - .01 + s * .5, y + l * .5], [x0 - .02 + s, y + l, 1], [x1 + .02 + s, y + l + .03, 1], [x1 + .01 + s * .5, y + l * .5], [x1, y + .02, 1]]));
@@ -304,7 +315,7 @@ export function izanami(pose, st) {
   if (pose === "slit") {
     const W = Math.max(0, st.width ?? 90) / 2, H = (st.h ?? .62 * k) / 2, HX = x - .136 * k - .02 * k, h = izHead({ yaw: 6, expr: "cold", ...base, dark: h0.dark ?? null, broken: 0, x: HX, y: y - .012 * k }); if (W < .5) return { back: "", front: "", hands: "", at: h.at };
     const P = [[0, -H, 1], [W * .8, -H * .55, 1], [W * .72, -H * .3, 1], [W, -H * .05, 1], [W * .86, H * .3, 1], [W * .55, H * .62, 1], [0, H, 1], [-W * .62, H * .6, 1], [-W * .92, H * .22, 1], [-W * .8, -H * .1, 1], [-W, -H * .36, 1], [-W * .5, -H * .7, 1]].map((p) => [x + p[0], y + p[1], 1]), d = path(P);
-    return { back: "", front: fillP(d, M.gapDark) + clip(d, h.back + h.front + fillP(path([[x - W, y - H], [x + W, y - H], [x + W, y - H * .42], [x, y - H * .36], [x - W, y - H * .5]]), M.gapDark, .85) + fillP(path([[x - W, y + H], [x + W, y + H], [x + W, y + H * .5], [x, y + H * .42], [x - W, y + H * .46]]), M.gapDark, .8)), hands: "", at: { ...h.at, eyeL: [x, y] } };
+    return { back: "", front: fillP(d, M.gapDark) + clip(d, h.back + h.front + fillP(path([[x - W, y - H], [x + W, y - H], [x + W, y - H * .68], [x, y - H * .60], [x - W, y - H * .66]]), M.gapDark) + fillP(path([[x - W, y + H], [x + W, y + H], [x + W, y + H * .62], [x, y + H * .68], [x - W, y + H * .60]]), M.gapDark)), hands: "", at: { ...h.at, eyeL: [x, y] } };
   }
 
   if (["bust", "sleeve", "inGap", "reachOut"].includes(pose)) {
@@ -317,7 +328,7 @@ export function izanami(pose, st) {
     const skOn = st.skirt !== false && y + 2.1 * k < 2000;
     // sleeves that hang at her sides
     const side = (S, dx = 0) => { const P = [[S * .50, .86, 1], [S * .69, 1.02], [S * .80, 1.4], [S * (.92 + dx), 2.0], [S * (1.06 + dx), 2.7], [S * (1.12 + dx), 3.35], [S * (.98 + dx), 3.46], [S * (.6 + dx), 3.42], [S * .46, 3.3], [S * .44, 2.5], [S * .47, 1.7], [S * .5, 1.2]], d = path(B(P)), ed = (q) => B([[S * (.80 - q * .7), 1.5], [S * (.92 + dx - q), 2.0], [S * (1.06 + dx - q), 2.7], [S * (1.10 + dx - q), 3.3]]); return { d, svg: inked(d, M.robe, w) + clip(d, fillP(path(B([[S * .42, 1.1], [S * .58, 1.3], [S * .6, 2.2], [S * .56, 3.5], [S * .3, 3.5]])), M.robeD, .6) + m.dots(ed(.06), .085 * k, .013 * k) + line(path(ed(.1), false), w * .35, M.robePat) + m.commas(ed(.2), .215 * k, .066 * k, 0) + line(path(ed(.3), false), w * .35, M.robePat) + m.dots(ed(.345), .085 * k, .013 * k)) + line(d, w) }; };
-    const sides = [], sil = [td]; let hands = "", at = {};
+    const sides = [], sil = [td, ...nc.sil]; let hands = "", at = {};
     const armR = st.armR ?? null, armL = st.armL ?? null, wantR = armR || pose === "reachOut", wantL = armL || pose === "sleeve";
     const sL = side(1), sR = side(-1); if (!wantL) { sides.push(sL.svg); } if (!wantR) { sides.push(sR.svg); sil.push(sR.d); }
     s += (skOn ? sk.svg : "") + sides.join("") + inked(td, M.robe, w) + clip(td, tin) + line(td, w) + nc.neck + nc.collar + belt(B, k, 2.05, .415, pose === "bust" || pose === "inGap" || pose === "reachOut" ? 1.7 : 0, .02 * Math.sin(t * .9)) + nc.beads;
@@ -331,10 +342,11 @@ export function izanami(pose, st) {
       at = { wristL: B([[.2 + dx, .5 + dy]])[0].slice(0, 2) };
     }
     if (wantR) {
-      const u = pose === "reachOut" ? clamp(st.out ?? 1) : 1, to = armR?.to ?? [x + .72 * k, y + 1.2 * k], from = [x - .18 * k, y + 1.55 * k], sh = B([[pose === "reachOut" ? -.40 : -.60, 1.06]])[0].slice(0, 2), W = pose === "reachOut" ? [lerp(from[0], to[0], u), lerp(from[1], to[1], u) + Math.sin(u * Math.PI) * -.10 * k] : to;
-      const { to: _a, hand, ...rest } = armR ?? {}, a = armOf(m, st, "R", { shoulder: sh, to: W, hand: hand ?? (pose === "reachOut" ? "offer" : "relax"), bend: rest.bend ?? (pose === "reachOut" ? 1 : -1), hang: pose === "reachOut" ? 1.55 : 1.9, sway: (pose === "reachOut" ? -.05 * Math.sin(u * Math.PI) : 0) + .012 * Math.sin(t * 1.2), wide: pose === "reachOut" ? .72 : .78, seed, o: rest });
+      const u = pose === "reachOut" ? clamp(st.out ?? 1) : 1, to = armR?.to ?? [x + .72 * k, y + 1.2 * k], from = [x - .36 * k, y + 1.5 * k], sh = B([[pose === "reachOut" ? -.40 : -.60, 1.06]])[0].slice(0, 2), W = pose === "reachOut" ? [lerp(from[0], to[0], u), lerp(from[1], to[1], u) + Math.sin(u * Math.PI) * -.10 * k] : to, far = Math.max(.72, Math.hypot(W[0] - sh[0], W[1] - sh[1]) / k), short = pose === "reachOut" ? { l: [Math.min(.94, far * .54), Math.min(.84, far * .52)] } : {};   // it comes toward us out of the gap: foreshortened, nearly straight
+      const { to: _a, hand, ...rest } = armR ?? {}, a = armOf(m, st, "R", { shoulder: sh, to: W, hand: hand ?? (pose === "reachOut" ? "offer" : "relax"), bend: rest.bend ?? (pose === "reachOut" ? 1 : 1), hang: pose === "reachOut" ? 1.55 : 1.9, sway: (pose === "reachOut" ? -.05 * Math.sin(u * Math.PI) : 0) + .012 * Math.sin(t * 1.2), wide: pose === "reachOut" ? .72 : .78, seed, o: { ...short, ...rest } });
       hands += a.svg; at = { ...at, wristR: a.wrist, gripR: a.grip };
-      if (pose === "reachOut") hands += fillP(path([[x - 3 * k, y + .5 * k, 1], [sh[0] + .06 * k, y + .6 * k, 1], [sh[0] + .22 * k, sh[1] + .3 * k], [sh[0] + .10 * k, sh[1] + .9 * k], [sh[0] + .2 * k, sh[1] + 1.7 * k], [sh[0] + .1 * k, sh[1] + 3.4 * k, 1], [x - 3 * k, sh[1] + 3.4 * k, 1]]), M.gapDark, 0);
+      if (pose === "reachOut") hands += darkBody(B, a.sil, [[.04, .2], [.03, .9], [.08, 1.2], [.0, 1.6], [.06, 2.0], [-.02, 2.6], [.02, 4.6]]);
+      if (false) hands += fillP(path([[x - 3 * k, y + .5 * k, 1], [sh[0] + .06 * k, y + .6 * k, 1], [sh[0] + .22 * k, sh[1] + .3 * k], [sh[0] + .10 * k, sh[1] + .9 * k], [sh[0] + .2 * k, sh[1] + 1.7 * k], [sh[0] + .1 * k, sh[1] + 3.4 * k, 1], [x - 3 * k, sh[1] + 3.4 * k, 1]]), M.gapDark, 0);
     }
     if (armL) { const { to, hand, ...rest } = armL, a = armOf(m, st, "L", { shoulder: B([[.60, 1.06]])[0].slice(0, 2), to, hand, hang: 1.9, seed: seed + 1, o: rest }); hands += a.svg; at = { ...at, wristL: a.wrist, gripL: a.grip }; }
     return { back: m.defs + h.back, front: s + h.front, hands, at: { ...pts(B, { shoulderL: [.6, 1.0], shoulderR: [-.6, 1.0], wristL: [.9, 2.8], wristR: [-.9, 2.8], gripL: [.9, 2.9], gripR: [-.9, 2.9], foot: [0, 7.1] }), ...h.at, ...at }, hole: h.hole };
@@ -342,14 +354,14 @@ export function izanami(pose, st) {
 
   if (pose === "turnedAway") {
     const whole = !!st.whole, H = 7.1, ox = x, oy = whole ? y - H * k : y, B = mk(ox, oy, st.lean ?? 0, H), veil = ss(0, 1, st.veil ?? 1);
-    const h = izHead({ yaw: 140, ...base, x: ox + (st.lean ?? 0) * k, y: oy, hair: { len: whole ? 5.6 : 3.4, wide: (q) => 1 - .1 * ss(1, 3, q), ...(h0.hair ?? {}) } });
+    const h = izHead({ yaw: 140, ...base, x: ox + (st.lean ?? 0) * k, y: oy, hair: { ends: 7, len: whole ? 5.6 : 4.6, wide: (q) => 1 - .1 * ss(1, 3, q), ...(h0.hair ?? {}) } });
     let s = "", back = m.defs;
     if (whole) { const sk = skirt(m, B, k, [[-.44, 1.95], [-.72, 3.0], [-1.25, 4.6], [-1.75, 5.9], [-2.5, 6.85]], [[.40, 1.95], [.56, 3.0], [.84, 4.6], [1.05, 5.9], [1.3, 6.95]], { panel: false, cols: [.1, .24, .38, .52, .66, .8, .92], sag: .16 }); s += sk.svg; }
     // the sleeve before her face: beyond the head, her left arm holds it up
-    const vy = lerp(.75, 0, veil), vP = [[.10, .72], [.16, .30], [.30, .02], [.47, -.16], [.62, -.10], [.74, .10], [.84, .5], [.90, 1.1], [.86, 1.9], [.70, 2.5], [.40, 2.3], [.2, 1.5]].map(([a, b], i) => [a, b + vy * (i < 9 ? 1 : .4) + .01 * Math.sin(t * 1.3 + i)]), vd = path(B(vP)), ve = (o) => B([[.30, .04], [.47, -.13], [.62, -.07], [.73, .12], [.82, .5], [.88, 1.1], [.84, 1.85]].map(([a, b], i) => [a - o * [.1, .2, .6, .9, 1, 1, 1][i], b + vy + o * [1.2, 1, .7, .3, .1, 0, 0][i]]));
-    back += inked(vd, M.robe, w) + clip(vd, fillP(path(B([[.05, .9], [.3, .2], [.5, .2], [.5, 1.2], [.5, 2.6], [.1, 2.6]])), M.robeD, .6) + line(path(ve(.045), false), w * .4, M.robePat) + m.dots(ve(.085), .085 * k, .014 * k) + line(path(ve(.13), false), w * .4, M.robePat) + m.commas(ve(.225), .2 * k, .062 * k, 0) + line(path(ve(.31), false), w * .4, M.robePat)) + line(vd, w);
+    const vy = lerp(.75, 0, veil), vP = [[.12, .9], [.12, .20], [.30, .02], [.52, -.07], [.74, -.10, 1], [.80, .25], [.83, .75], [.90, 1.35], [.93, 1.92], [.80, 2.12], [.5, 2.0], [.2, 1.5]].map(([a, b, c], i) => [a, b + vy * (i < 9 ? 1 : .4) + .008 * Math.sin(t * 1.3 + i * .6), c]), vd = path(B(vP)), ve = (o) => B([[.74, -.08], [.80, .25], [.83, .75], [.90, 1.35], [.93, 1.96]].map(([a, b], i) => [a - o, b + vy + (i ? 0 : o * .15)]));
+    back += inked(vd, M.robe, w) + clip(vd, fillP(path(B([[.05, .9], [.3, .2], [.5, .2], [.5, 1.2], [.5, 2.6], [.1, 2.6]])), M.robeD, .6) + line(path(ve(.045), false), w * .4, M.robePat) + m.dots(ve(.085), .085 * k, .014 * k) + line(path(ve(.13), false), w * .4, M.robePat) + m.commas(ve(.235), .21 * k, .066 * k, 0) + line(path(ve(.33), false), w * .4, M.robePat) + brush(B([[.36, .06], [.40, .55], [.36, 1.1]].map(([a, b]) => [a, b + vy])), [0, w * .7, 0], E.ink) + brush(B([[.46, .02], [.50, .4], [.49, .75]].map(([a, b]) => [a, b + vy])), [0, w * .5, 0], E.ink)) + line(vd, w);
     // her back, three-quarter
-    const P = [[-.12, .52, 1], [-.30, .74], [-.52, .88], [-.68, 1.08], [-.72, 1.5], [-.58, 2.0], [-.56, 2.6], [-.62, 3.4, 1], [.66, 3.4, 1], [.56, 2.6], [.52, 2.0], [.62, 1.5], [.66, 1.15], [.56, .92], [.34, .74], [.16, .50, 1]], up = whole ? P.map(([a, b, c]) => (b > 1.9 ? [a * .78, 1.98 + (b > 3 ? .08 : 0), c] : [a, b, c])) : P, d = path(B(up)), nd = path(B([[-.10, .3], [.13, .3], [.15, .55], [.26, .72], [-.24, .74], [-.12, .55]]));
+    const P = [[-.12, .52, 1], [-.30, .74], [-.52, .88], [-.68, 1.08], [-.72, 1.5], [-.58, 2.0], [-.56, 2.6], [-.68, 4.4, 1], [.72, 4.4, 1], [.56, 2.6], [.52, 2.0], [.62, 1.5], [.66, 1.15], [.56, .92], [.34, .74], [.16, .50, 1]], up = whole ? P.map(([a, b, c]) => (b > 1.9 ? [a * .78, 1.98 + (b > 3 ? .08 : 0), c] : [a, b, c])) : P, d = path(B(up)), nd = path(B([[-.10, .3], [.13, .3], [.15, .55], [.26, .72], [-.24, .74], [-.12, .55]]));
     s += inked(nd, M.wskin, w) + clip(nd, fillP(path(B([[-.2, .3], [.05, .3], [.04, .8], [-.3, .8]])), M.wskinS, .7)) + inked(d, M.robe, w) + clip(d, fillP(path(B([[-.8, .8], [-.5, 1.0], [-.45, 2], [-.5, 3.4], [-.8, 3.4]])), M.robeD, .6) + m.leaves(B([[.50, 3.3], [.42, 2.4], [.46, 1.5], [.44, .95]]), .2 * k, .08 * k, w * .3) + m.leaves(B([[-.52, 3.3], [-.46, 2.4], [-.52, 1.5], [-.44, 1.0]]), .2 * k, .08 * k, w * .3)) + line(d, w);
     if (whole) s += belt(B, k, 1.98, .44, 0); else s += belt(B, k, 2.05, .53, 0);
     const col = path(B([[-.15, .60, 1], [0, .66], [.19, .58, 1], [.27, .70, 1], [.02, .80], [-.22, .72, 1]])); s += inked(col, M.robeL, w * .8);
@@ -360,7 +372,7 @@ export function izanami(pose, st) {
 
   if (pose === "kneelBack") {
     const u = clamp(st.rise ?? 0), e = ss(0, 1, u), la = clamp(st.laugh ?? 0), H = lerp(3.55, 7.1, e), shk = la * (.022 * Math.sin(t * 27) * (.6 + .4 * Math.sin(t * 4.1)) + .012 * Math.sin(t * 9)), ox = x, oy = y - H * k + shk * k * .5, B0 = mk(ox, oy, (st.lean ?? 0) + .03 * Math.sin(u * Math.PI), H), B = (A) => B0(A.map((p) => (p[1] > .6 && p[1] < 2 ? [p[0], p[1] - Math.abs(shk) * 1.2, p[2]] : p)));
-    const h = izHead({ yaw: 180, expr: "joy", ...base, x: ox + ((st.lean ?? 0) + .03 * Math.sin(u * Math.PI)) * k, y: oy, hair: { len: H - lerp(.42, .5, e), ends: 11, tipV: lerp(.26, .12, e), wide: (q) => lerp(1 + 1.15 * ss(2.0, 3.3, q), 1 + .35 * ss(3, 6.6, q), e), ...(h0.hair ?? {}) } });
+    const h = izHead({ yaw: 180, expr: "joy", ...base, x: ox + ((st.lean ?? 0) + .03 * Math.sin(u * Math.PI)) * k, y: oy, hair: { len: H - lerp(.42, .5, e), ends: 9, tipV: lerp(.3, .14, e), wide: (q) => lerp(1 + 1.15 * ss(2.0, 3.3, q), 1 + .35 * ss(3, 6.6, q), e), ...(h0.hair ?? {}) } });
     const sk = skirt(m, B0, k, LL([[-.46, 1.75], [-.80, 2.2], [-1.35, 2.7], [-1.95, 3.1], [-2.75, 3.38]], [[-.42, 1.95], [-.62, 3.0], [-.98, 4.6], [-1.4, 5.9], [-1.95, 6.92]], e), LL([[.46, 1.75], [.80, 2.2], [1.35, 2.7], [1.95, 3.1], [2.75, 3.38]], [[.42, 1.95], [.62, 3.0], [.98, 4.6], [1.4, 5.9], [1.95, 6.92]], e), { panel: false, sag: lerp(.34, .2, e), cols: [.07, .17, .27, .38, .62, .73, .83, .93], step: .28, v0: .12 });
     const To = [[-.14, .6, 1], [-.34, .75], [-.54, .87], [-.66, 1.1], [-.58, 1.6], [-.46, 1.95, 1], [.46, 1.95, 1], [.58, 1.6], [.66, 1.1], [.54, .87], [.34, .75], [.14, .6, 1]], td = path(B(To));
     const sl = (S) => {   // the elbows stand out while the hands are at her face
@@ -374,13 +386,13 @@ export function izanami(pose, st) {
   if (pose === "tall" || pose === "walk") {
     const walk = pose === "walk", e = walk ? 1 : ss(0, 1, st.stand ?? 1), opn = walk ? 0 : clamp(st.open ?? e), H = walk ? 5.0 : lerp(3.7, 7.1, e), ph = st.phase ?? 0, stp = Math.sin(ph * Math.PI), bob = walk ? -.03 * Math.abs(Math.sin(ph * Math.PI)) : 0, swy = walk ? .035 * stp : 0, ox = x, oy = y - (H + bob) * k, B = mk(ox, oy, (st.lean ?? 0) + swy, H);
     const lift = st.lift ?? h0.hair?.lift ?? (walk ? 0 : .55 * e), hx = ox + ((st.lean ?? 0) + swy) * k;
-    const h = izHead({ yaw: 0, pitch: walk ? 4 : 0, expr: walk ? "cold" : "noble", ...base, x: hx, y: oy, hair: { len: walk ? 3.9 : lerp(3.0, 5.0, e), ...(h0.hair ?? {}), lift } }), yu = clamp((h0.yaw ?? 0) / 45, -1, 1), nc = neckAndCollar(m, B, k, yu);
+    const h = izHead({ yaw: 0, pitch: walk ? 4 : 0, expr: walk ? "cold" : "noble", ...base, x: hx, y: oy, hair: { len: walk ? 3.9 : lerp(3.0, 4.6, e), ...(h0.hair ?? {}), lift } }), yu = clamp((h0.yaw ?? 0) / 45, -1, 1), nc = neckAndCollar(m, B, k, yu);
     const kL = walk ? [[-.38, 1.72], [-.60, 2.4], [-.90, 3.3], [-1.12, 4.1], [-1.42, 4.84]] : LL([[-.42, 1.95], [-.9, 2.35], [-1.6, 2.8], [-2.1, 3.15], [-2.6, 3.52]], [[-.36, 1.95], [-.55, 2.9], [-.92, 4.4], [-1.4, 5.8], [-2.02, 6.95]], e), kR = mirX(kL), kn = walk ? .1 * stp : 0, sk = skirt(m, B, k, kL.map(([a, b], i) => [a + kn * i / 4 * (i === 4 ? 1.5 : 1), b - (walk && i === 4 ? .05 * Math.max(0, stp) : 0)]), kR.map(([a, b], i) => [a + kn * i / 4 * (i === 4 ? 1.5 : 1), b - (walk && i === 4 ? .05 * Math.max(0, -stp) : 0)]), { sag: walk ? .20 : .16, step: walk ? .26 : .3 });
     const To = [[-.16, .66, 1], [-.34, .765], [-.54, .87], [-.66, 1.03], [-.60, 1.45], [-.42, 1.98, 1], [.42, 1.98, 1], [.60, 1.45], [.66, 1.03], [.54, .87], [.34, .765], [.16, .66, 1]].map(([a, b, c]) => [a, walk && b > 1.2 ? b * .885 : b, c]), td = path(B(To)), by = walk ? 1.72 : 1.98;
     let s = "", back = "", hands = "";
     if (walk) {   // the train lies up the steps behind her, wider than she is
-      const tr = [[-.7, 2.6, 1], [-1.35, 2.75], [-2.0, 3.15], [-2.35, 3.75], [-2.15, 4.35], [-1.6, 4.72], [0, 4.8], [1.6, 4.72], [2.2, 4.3], [2.4, 3.65], [2.0, 3.05], [1.3, 2.7], [.7, 2.6, 1]].map(([a, b, c], i) => [a - swy * 2 + .03 * Math.sin(ph * Math.PI - .8 + i), b, c]), d = path(B(tr)), ed = (o) => B(tr.slice(1, 12).map(([a, b]) => [a * (1 - o * .5), b - (b > 3 ? o * (b - 2.6) * .5 : 0)]));
-      back += inked(d, mix(M.robe, M.robeD, .3), w) + clip(d, fillP(path(B([[-1.3, 2.6], [-1.2, 3.6], [-1.6, 4.9], [1.6, 4.9], [1.2, 3.6], [1.3, 2.6]])), M.robeD, .75) + line(path(ed(.10), false), w * .4, M.robeGold) + m.commas(ed(.24), .27 * k, .08 * k, 180) + line(path(ed(.40), false), w * .4, M.robePat) + m.dots(ed(.48), .1 * k, .015 * k)) + line(d, w);
+      const tr = [[-.6, 3.1, 1], [-1.05, 3.45], [-1.6, 3.78], [-2.05, 4.02], [-2.12, 4.28], [-1.75, 4.55], [0, 4.7], [1.6, 4.62], [2.25, 4.36], [2.5, 4.05], [1.9, 3.72], [1.1, 3.4], [.6, 3.1, 1]].map(([a, b, c], i) => [a - swy * 2 + .03 * Math.sin(ph * Math.PI - .8 + i), b, c]), d = path(B(tr)), ed = (o) => B(tr.slice(1, 12).map(([a, b]) => [a * (1 - o * .32), lerp(b, 4.15, o * .85)]));
+      back += inked(d, mix(M.robe, M.robeD, .3), w) + clip(d, fillP(path(B([[-.9, 3.0], [-1.25, 3.9], [-1.6, 4.9], [1.6, 4.9], [1.25, 3.9], [.9, 3.0]])), M.robeD, .75) + line(path(ed(.10), false), w * .4, M.robeGold) + m.commas(ed(.28), .25 * k, .062 * k, 180) + line(path(ed(.46), false), w * .4, M.robePat)) + line(d, w);
     }
     s += sk.svg + inked(td, M.robe, w) + clip(td, fillP(path(B([[-.7, .9], [-.48, 1.0], [-.36, 2], [-.7, 2]])), M.robeD, .5) + fillP(path(B([[.7, 1.1], [.5, 1.2], [.38, 2], [.7, 2]])), M.robeD, .4) + brush(B([[.12, 1.3], [.15, 1.5], [.10, 1.7]]), [0, w * .5, 0], E.ink)) + line(td, w) + nc.neck + nc.collar + belt(B, k, by, .42, walk ? 1.9 : lerp(1.0, 2.9, e), (walk ? .06 * Math.sin(ph * Math.PI - .7) : .02 * Math.sin(t * .8))) + nc.beads;
     const arms = {}, tips = {};
@@ -389,16 +401,22 @@ export function izanami(pose, st) {
       const a = armOf(m, st, S, { shoulder: sh, to: W, hand: hand ?? (walk ? "relax" : "open"), bend: q < 0 ? -1 : 1, hang: walk ? 1.75 : lerp(1.05, 2.9, Math.min(e, .4 + opn * .6)), sway: walk ? -.05 * Math.sin(ph * Math.PI - .9) : q * .05 * lift * Math.sin(t * .8 + q), wide: walk ? .62 : lerp(.5, .82, opn), seed: seed + q, o: { side: q, ...rest } });
       hands += a.svg; arms[S] = a; tips[`wrist${S}`] = a.wrist; tips[`grip${S}`] = a.grip; tips[`shoulder${S}`] = sh;
     }
-    const sn = clamp(st.snakes ?? 0), at = { ...h.at, ...tips, foot: [x, y] }; let sb = "", sf = "";
+    const sn = clamp(st.snakes ?? 0), at = { ...h.at, ...tips, foot: [x, y] }; let sb = "", sf = "", sh8 = "";
     if (walk && st.snakes !== undefined && sn > 0) {   // home: head first into the sleeves, one after the other
-      const paths = Array.from({ length: 8 }, (_, i) => { const q = i % 2 ? 1 : -1, a = arms[q < 0 ? "R" : "L"].s, j = i >> 1, c = j < 2 ? a.cuff : a.cuffLow, r0 = [[2.5, 3.3], [1.9, 4.9], [2.7, 4.3], [1.3, 5.35]][j]; return { path: [...B([[q * r0[0] * 1.35, r0[1] + .5], [q * r0[0], r0[1] + .1], [q * (r0[0] * .72 + .3), r0[1] - .35]]), [c[0] + q * .28 * k, c[1] + .42 * k], c], len: (1.7 + .5 * hash(i, 3)) * k, into: true, size: .8 + .4 * hash(i, 5) }; });
-      const E8 = eight({ paths, w: .15 * k, t, seed, wake: 1, out: (i) => { const u = clamp((1 - sn) * 1.55 - .55 * hash(i, 9)); return lerp(.42, 1, ss(0, 1, u)); } }); sf = E8.back + E8.front; at.heads = E8.at.heads;
+      const paths = Array.from({ length: 8 }, (_, i) => { const q = [-1, 1, 1, -1, 1, -1, 1, 1][i], a = arms[q < 0 ? "R" : "L"].s, c = i % 3 === 2 ? a.cuffLow : a.cuff, g = [[3.3, 4.5], [3.5, 3.9], [2.6, 5.5], [2.5, 5.45], [3.6, 4.9], [3.7, 5.2], [1.9, 5.9], [3.0, 3.4]][i], P0 = [[q * (g[0] + 1.6), g[1] + .22], [q * g[0], g[1]], [q * (g[0] * .72 + .30), g[1] + .06], [q * (g[0] * .38 + .85), g[1] - .16 - .1 * (g[1] - 4)]];   // flat over the ground first, then up into the sleeve
+        return { path: [...B(P0), [c[0] + q * .22 * k, lerp(c[1], y - .9 * k, .45)], c], len: (1.5 + .7 * hash(i, 3)) * k, into: true, size: .7 + .5 * hash(i, 5) }; });
+      const E8 = eight({ paths, w: .12 * k, amp: .42, t, seed, wake: 1, out: (i) => { const u = clamp((1 - sn) * 1.55 - .55 * hash(i, 9)); return lerp(.30 + .14 * hash(i, 21), 1, ss(0, 1, u)); } }); sf = E8.back + E8.front; at.heads = E8.at.heads;
     } else if (!walk && sn > 0) {
       const p8 = [[-1, "h", -1.02, -.62, .8], [-1, "c", -1.95, .10, 1.05], [-1, "c", -2.55, 1.15, 1.2], [-1, "l", -2.45, 2.75, 1], [1, "h", 1.10, -.50, .85], [1, "c", 1.90, .28, 1.15], [1, "c", 2.60, 1.35, 1], [1, "l", 2.35, 3.0, 1.1]];
       const E8 = p8.map(([q, src, a, b, size], i) => { const s2 = arms[q < 0 ? "R" : "L"].s, from = src === "h" ? B([[q * .62, 1.5]])[0] : src === "c" ? [s2.cuff[0] - q * (.05 + .2 * (i % 2)) * k, s2.cuff[1] + (i % 2) * .5 * k] : s2.cuffLow, to = B([[a * lerp(.8, 1, e), b]])[0], u = clamp(sn * 1.5 - .5 * hash(i, 13)); return { h: src === "h", s: snake({ path: snakePath.rise(from.slice(0, 2), to.slice(0, 2), { bow: .26 + .12 * hash(i, 2), seed: i * 3 + 1 }), out: ss(0, 1, u), w: .17 * k * size, wake: 1, look: st.look, t: t + i, seed: seed + i * 1.7 }) }; });
-      for (const q of E8) { if (q.h) sb += q.s.back + q.s.front; else sf += q.s.back + q.s.front; } at.heads = E8.map((q) => q.s.at.head);
+      for (const q of E8) { if (q.h) sh8 += q.s.back + q.s.front; else sf += q.s.back + q.s.front; } at.heads = E8.map((q) => q.s.at.head);
     }
-    return { back: m.defs + (walk ? back + h.back : h.back) + sb, front: s + h.front, hands: hands + sf, at };
+    if (!walk) {   // the long hair streams out behind the sleeves and lifts as if under water
+      const SR = [[1.05, 3.4, 1.5], [1.55, 4.4, 1.9], [2.0, 5.3, 2.15], [2.5, 5.9, 2.45], [1.3, 6.2, 1.35]];
+      for (const q of [-1, 1]) for (const [i, [bx, by, tx]] of SR.entries()) { const g = (v, a = 1) => { const px = lerp(.42, bx * lerp(.72, 1, e), ss(0, .75, v)) + (tx - bx) * v * v + lift * .75 * v * v * (1 + .25 * i / 4), py = Math.min(H - .25, lerp(.9, by, v) * lerp(.55, 1, e)) - lift * v ** 2.2 * (1.0 + .35 * i), wv = (.05 + .16 * lift) * v * Math.sin(t * .85 - v * 4.4 + i * 1.7 + q); return [q * px + wv, py + wv * .35 * a, 0].slice(0, 2); }, pt = B(Array.from({ length: 9 }, (_, j) => g(j / 8))), ws = [.3, .44, .50, .48, .42, .34, .25, .14, .01].map((v) => v * k * (1 - .1 * i));
+        sb += brush(pt, ws.map((v) => v + w * 1.7), E.ink) + brush(pt, ws, M.hair) + brush(pt.map(([a, b], j) => [a + q * ws[j] * .2, b]).slice(1), ws.slice(1).map((v, j) => (j ? v * .24 : 0)), M.sheen) + brush(pt.map(([a, b], j) => [a - q * ws[j] * .22, b]).slice(2, 8), ws.slice(2, 8).map((v, j) => (j && j < 5 ? v * .13 : 0)), M.sheen); }
+    }
+    return { back: m.defs + (walk ? back + h.back : h.back) + sb + sh8, front: s + h.front, hands: hands + sf, at };
   }
   throw new Error(`izanami: no pose "${pose}" (kneelBack turnedAway sleeve bust tall walk inGap reachOut slit)`);
 }
