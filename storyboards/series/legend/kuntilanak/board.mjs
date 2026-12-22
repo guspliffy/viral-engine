@@ -8,6 +8,8 @@ import * as KU from "../../../../tools/svg2d/lib/legend-kun-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
+// The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
+export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
 const DIR = "storyboards/series/legend/kuntilanak";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
