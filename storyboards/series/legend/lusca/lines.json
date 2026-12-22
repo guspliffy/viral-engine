@@ -6,13 +6,12 @@
    "style": "intrigued, mysterious storyteller, close, read 15 % faster"
   },
   "K": {
-   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
-   "style": "a boy of eight, clear and small, curious, then scared, not cute"
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a boy of eight, natural clear voice"
   },
   "F": {
-   "ref": "engine/voice/targets/dad-ref.wav",
-   "style": "a fisherman of about 35, warm and calm, then urgent, then tender",
-   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+   "ref": "engine/voice/targets/fisher-papa-ref.wav",
+   "style": "a fisherman, warm natural voice"
   }
  },
  "lines": [
