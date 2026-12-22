@@ -36,7 +36,8 @@ in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven 
 for it. No second check: what is still open is hidden by staging or cut, or named on the draft card. Paste the
 builders' LEARNED bullets into the findings file.
 
-**5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck clean; `node
+**5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; fixes after
+that run: `patch-render.mjs --run <id>` draws only the changed chunks; precheck clean; `node
 tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the named departures, the taste items.
 
 **6. Delivery** (the `clerk` does the chores from a checklist): the Codex cover with the title painted into the scene,
