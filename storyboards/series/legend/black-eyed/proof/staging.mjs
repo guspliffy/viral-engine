@@ -56,7 +56,7 @@ const F=[
 {id:"18e",v:{C:[176,124,120],yaw:181,F:1250},...wide,p:[J({at:[62,158],hd:190,yaw:null}),curl],out:heap(20)},
 {id:"19A",v:{C:[180,112,92],yaw:182,pitch:3,F:1800,cx:640},...wide,p:[J({at:[34,142],hd:195,yaw:null,...kn}),sit()]},
 {id:"19B",v:{C:[-4,-34,78],yaw:91,F:1650,cx:560,cut:["north","front"]},...wide,p:[J({at:[18,140],hd:190,yaw:null,...kn}),sit({yaw:-60})]},
-{id:"20A",v:{C:[150,188,30],yaw:186,F:1700,cx:440,cy:760},...wide,p:[J({at:[36,142],hd:195,yaw:null,...kn}),sit(),{who:"boy",at:[-31,168],hd:0}]},
+{id:"20A",v:{C:[150,188,30],yaw:186,pitch:-6,F:1700,cx:440,cy:760},...wide,p:[J({at:[36,142],hd:195,yaw:null,...kn}),sit(),{who:"boy",at:[-31,168],hd:0}]},
 {id:"20A2",v:{C:[150,188,30],yaw:186,pitch:-22,F:1700,cx:440,cy:1150},...wide,p:[J({at:[36,142],hd:195,yaw:null,...kn}),sit(),{who:"boy",at:[-31,168],hd:0,st:{tilt:10}}]},
 {id:"20B",v:{C:[-4,-34,78],yaw:91,F:1900,cx:330,cy:820,cut:["north","front"]},...wide,p:[J({at:[18,140],hd:190,yaw:null,...kn}),sit({yaw:-50,st:(A,BE)=>BE.letGo(2,{yaw:-50})}),{who:"boy",at:[-31,168],yaw:-50}]},
 {id:"20B2",v:{C:[22,-70,78],yaw:91,F:1050,cx:640,cut:["north","front"]},...wide,open:45,p:[J({at:[104,140],yaw:69,clip:A=>A.sit(),ct:1.6}),sit({yaw:-60}),{who:"boy",at:[-31,168],yaw:-60}]},

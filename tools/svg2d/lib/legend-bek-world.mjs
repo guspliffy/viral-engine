@@ -23,17 +23,17 @@ export function camera(v) {
     return out.map((p) => { const q = project(p); return [q.x, q.y]; }); };
   return { project, poly, depth, F, C, v };
 }
-export const HH = { june: 28, sam: 23, boy: 29.5, girl: 23.5 };
+export const HH = { june: 28, sam: 21.5, boy: 29.5, girl: 23.5 };
 export const PLAN = {
   X1: 700, Y1: 240, CEIL: 255, WALL_T: 12,
   DOOR: { y0: 104, y1: 196, h: 205, t: 4.5, hinge: 196, knobH: 98, boltH: 158, chainH: 126, trim: 11 },          // hinge = south edge, opens INWARD (east), free edge north, next to the window
   WINDOW: { y0: 24, y1: 78, h0: 85, h1: 185, cols: 2, rows: 3, trim: 9, sill: 8 },
   STEP: { x0: -14, x1: 0, h: 0 },                                                                              // THE LINE: nothing of the two children crosses x = 0 before shot 26
-  PORCH: { x0: -150, x1: -14, h: -8, y0: -40, y1: 340, posts: [[-146, 20], [-146, 285]], rail: 80 }, YARD: { h: -34, fenceX: -620, fenceH: 85, moon: { az: 192, el: 13 } },
+  PORCH: { x0: -150, x1: -14, h: -8, y0: -40, y1: 340, posts: [[-146, 20], [-146, 285], [-75, 330]], rail: 80 }, YARD: { h: -34, fenceX: -620, fenceH: 85, moon: { az: 192, el: 13 } },
   PHONE: { at: [140, 238, 140], w: 15, h: 34 }, LAMPS: { L1: { at: [78, 230, 178], kind: "wall" }, L2: { at: [310, 8, 178], kind: "wall" }, L3: { at: [560, 8, 178], kind: "wall" } },   // go out L1 -> L2 -> L3 (toward the closet camera)
   STAIRS: { x0: 250, run: 26, rise: 19, n: 11, y0: 158, y1: 240, dir: "up to the east" },
   CLOSET: { x: 700, y0: 24, y1: 136, h: 205, depth: 95, slatPitch: 9, rodH: 178 }, BACKDOOR: { wall: "north", x0: 595, x1: 675, h: 200, knobH: 98, knobX: 606 },
-  RUG: { c: [215, 118], rx: 92, ry: 58 }, SLED: [46, 232], BOOTS: [[26, 92], [30, 82], [34, 73]], HEIGHTS: "front door post, north side, h 60..142", DRAWING: [225, 238, 138], GLOVES: "shelf on the south wall x 95..185, h 100", HOOK: [262, 238, 168],
+  RUG: { c: [215, 118], rx: 92, ry: 58 }, SLED: [46, 232], BOOTS: [[20, 64], [24, 54], [28, 45]], HEIGHTS: "front door post, north side, h 60..142", DRAWING: [225, 238, 138], GLOVES: "shelf on the south wall x 95..185, h 100", HOOK: [262, 238, 168],
 };
 export const OPEN = { shut: 0, chain: 8.8, wide: 100 };
 export function leaf(open = 0) {

@@ -21,6 +21,7 @@
 //   at { stepLine { a, b } (px of x = 0, h 0, y 104 / 196), sill { a, b }, moon { x, y, r }, ground(x, y) -> { x, y, s, z } on the right ground height, pt([x, y, h]) }
 // door(view, t, o)     -> { behind, leaf, front, at }       plan cm, leaf from BW.leaf (hinge south (0, 196), opens INWARD, free edge north, 92 x 205 x 4.5)
 //   o.open deg (0)         BW.OPEN.chain 8.8 = ONE hand wide, chain tight; BW.OPEN.wide 100. Any value in between is fine (the leaf is BW.leaf).
+//   o.taut 0..1 (0)        chain "on": 0 = sags 5 cm at rest, 1 = pulled straight (a pull / push beat). Links are bright gold #f2b63c with light edge, outline 4 px.
 //   o.chain "on" (default) | "off" | u 0..1  "on" = clipped to the keeper: TIGHT at 8.8 deg, hangs in a curve when the leaf is closer, stretched if further. "off" = hanging from the leaf plate.
 //                          u = the slide leaves the keeper at u 0 and the chain falls and swings (damped, ~1.4 s of motion per u 1, the tail follows the base); it rests hanging from u 1 on. Also used for 26 (by itself).
 //                          Links (10) are drawn one by one, alternating face / edge on. The chain is fixed to the leaf (plate wrapped round the free edge at h 126) and hooks in a keeper on the north casing.
@@ -89,8 +90,8 @@ const gh = (x) => (x > -14 ? 0 : x > -150 ? -8 : x > -176 ? -21 : PL.YARD.h);
 
 // ============================================================ FALLING SNOW: 3 depth layers, ~70 flakes, always moving
 function flakes(layer, t, o) {
-  const N = [28, 24, 18][layer], spd = [60, 120, 215][layer], rad = [2.2, 3.8, 7][layer], wx = [30, 70, 150][layer], op = [0.7, 0.85, 0.96][layer], Hh = H + 300, Ww = W + 240, wind = o.wind ?? 0;
-  const faces = layer === 2 ? o.faces ?? [] : []; let s = "";
+  const N = [60, 44, 22][layer], spd = [60, 120, 215][layer], rad = [3.2, 6, 10][layer], wx = [30, 70, 150][layer], op = [0.7, 0.85, 0.96][layer], Hh = H + 300, Ww = W + 240, wind = o.wind ?? 0;
+  const faces = layer >= 1 ? o.faces ?? [] : [];   let s = "";   // MID and NEAR flakes skip the head boxes let s = "";
   for (let i = 0; i < N; i++) {
     const sd = layer * 1000 + i * 7.13, hx = hash(sd), hy = hash(sd + 1), hr = hash(sd + 2), hp = hash(sd + 3), sway = Math.sin(t * (0.9 + hp) + hp * 20) * [6, 14, 28][layer];
     const y = ((((hy * Hh + spd * (0.8 + 0.5 * hr) * t) % Hh) + Hh) % Hh) - 150, x = ((((hx * Ww + (wind * wx + [4, 8, 14][layer]) * t + sway) % Ww) + Ww) % Ww) - 120, r = rad * (0.75 + 0.55 * hr);
@@ -217,6 +218,9 @@ export function outside(view, t = 0, o = {}) {
     if (!on(pts)) continue;
     por += paint(pts, { id: uid("po"), fill: M.post, shade: M.porch, side: 1, off: 2.6 * s0 / 3, rim: mix(M.post, E.moon, 0.45), rimW: 1.1 * s0 / 3, cols: [M.porchT, mix(M.post, E.moon, 0.3)], np: 5, pa: 0.25, seed: px + py, ink: lw(s0, 0.9), ten: 0.08, extra: [[34, 40], [104, 112], [154, 218]].map(([a, b]) => { const u = R.P([px, py, a]), w = R.P([px, py, b]); return `<path d="M${f(u.x - 30 * s0 / 3)},${f(u.y)}H${f(u.x + 30 * s0 / 3)}M${f(w.x - 30 * s0 / 3)},${f(w.y)}H${f(w.x + 30 * s0 / 3)}" stroke="${M.porchL}" stroke-width="1.2" opacity=".7"/>`; }).join("") });
     for (const [h0, hw] of [[60, 1.7], [128, 1.5], [180, 1.9]]) { const a = R.P([px, py, h0 - 8]), b = R.P([px, py, h0]), c = R.P([px, py, h0 + 8]), w = hw * 1.5 * a.s; por += shp([[a.x, a.y], [b.x + w, b.y], [c.x, c.y], [b.x - w, b.y]], M.porchT, { amp: 0.3, w: 1.2, line: M.porchL }); }
+    // carved bracket at the post head: two quarter scrolls (34 cm long in all), porch wood, 4 px outline
+    { const bp = (u, h) => { const q = R.P([px + rv[0] * u, py + rv[1] * u, h]); return `${f(q.x)},${f(q.y)}`; };
+      for (const sg of [-1, 1]) por += `<path d="M${bp(sg * 2.6, 236)}L${bp(sg * 16, 236)}Q${bp(sg * 18.6, 235.6)} ${bp(sg * 17.4, 232.2)}Q${bp(sg * 16, 230.6)} ${bp(sg * 14.4, 231.8)}Q${bp(sg * 15.6, 233.2)} ${bp(sg * 14.2, 233.4)}Q${bp(sg * 3.8, 233)} ${bp(sg * 3.6, 219)}L${bp(sg * 2.6, 219)}Z" fill="${M.post}" stroke="${E.ink}" stroke-width="4" stroke-linejoin="round"/><path d="M${bp(sg * 4.4, 235)}L${bp(sg * 14, 235)}" stroke="${M.porchL}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`; }
     const top = R.P([px, py, 234]), tw = 7 * top.s; por += `<path d="M${f(top.x - tw)},${f(top.y + 2)}q${f(tw * 0.3)},${f(-tw * 0.9)} ${f(tw)},${f(-tw * 0.7)}q${f(tw * 0.7)},${f(-0.2 * tw)} ${f(tw)},${f(0.7 * tw)}z" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`;
   }
   // the doorstep: sill top, snow drift, THE LINE at x = 0
@@ -247,7 +251,7 @@ const gfn = (tau) => (tau <= 0 ? 0 : 1 - Math.exp(-2.4 * tau) * (Math.cos(6 * ta
 function chainNodes(Lf, jump, o, t) {
   const N = 10, e = (WID + 0.9) / WID, at = (L) => { const a = L.at(e, 2.25 + jump); return [a[0], a[1], 126]; }, A8 = at(BW.leaf(BW.OPEN.chain)), A = at(Lf), L0 = Math.hypot(A8[0] - KEEP[0], A8[1] - KEEP[1]);
   const dx = KEEP[0] - A[0], dy = KEEP[1] - A[1], dist = Math.hypot(dx, dy), d = dist > 0.3 ? [dx / dist, dy / dist] : [-1, 0], mode = o.chain ?? "on";
-  let nodes = []; const sag = dist >= L0 ? 0 : 0.5 * L0 * Math.sqrt(1 - (dist / L0) ** 2);
+  let nodes = []; const taut = clamp(o.taut ?? 0, 0, 1), sag = Math.max(dist >= L0 ? 0 : 0.5 * L0 * Math.sqrt(1 - (dist / L0) ** 2), 5 * (1 - taut));   // at rest it sags 5 cm; o.taut 1 = pulled straight
   for (let k = 0; k <= N; k++) { const u = k / N; nodes.push([A[0] + dx * u, A[1] + dy * u, 126 - 4 * sag * u * (1 - u)]); }
   if (mode === "on") return { nodes, A, free: false };
   const ang = [], len = []; for (let k = 0; k < N; k++) { const a = nodes[k], b = nodes[k + 1], hx = (b[0] - a[0]) * d[0] + (b[1] - a[1]) * d[1]; len.push(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); ang.push(Math.atan2(a[2] - b[2], hx)); }
@@ -255,13 +259,14 @@ function chainNodes(Lf, jump, o, t) {
   for (let k = 0; k < N; k++) { const w = mode === "off" ? 1 : gfn(tau - 0.02 * k), sway = mode === "off" || tau > 1.2 ? 0.02 * Math.sin(t * 2.6 + k * 0.4) : 0, th = ang[k] + (Math.PI / 2 - ang[k]) * w + sway, p = out[k]; out.push([p[0] + len[k] * Math.cos(th) * d[0], p[1] + len[k] * Math.cos(th) * d[1], p[2] - len[k] * Math.sin(th)]); }
   return { nodes: out, A, free: true };
 }
+const CH_GOLD = "#f2b63c", CH_EDGE = "#ffe08a";   // the chain is the picture's middle: bright gold links, light edge
 function chainSvg(R, nodes) {
   let s = ""; const pr = nodes.map((p) => R.P(p)); if (pr.some((q) => q.z < 16)) return "";
   for (let k = 0; k < nodes.length - 1; k++) {
-    const a = pr[k], b = pr[k + 1], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, l = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x) / D2R, face = k % 2 === 0, rx = Math.max(1.6, l * 0.64), ry = Math.max(face ? 1.1 : 0.5, l * (face ? 0.36 : 0.14)), w = clamp(l * 0.26, 1.1, 4.2);
-    s += `<g transform="rotate(${f(ang)} ${f(cx)} ${f(cy)})"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${E.ink}" stroke-width="${f(w + 1.8)}"/><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${M.brass}" stroke-width="${f(w)}"/>${face ? `<path d="M${f(cx - rx * 0.5)},${f(cy - ry)}h${f(rx * 0.7)}" stroke="${mix(M.brass, E.glint, 0.6)}" stroke-width="${f(Math.max(0.8, w * 0.3))}"/>` : ""}</g>`;
+    const a = pr[k], b = pr[k + 1], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, l = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x) / D2R, face = k % 2 === 0, rx = Math.max(1.6, l * 0.64), ry = Math.max(face ? 1.1 : 0.5, l * (face ? 0.36 : 0.14)), w = clamp(l * 0.39, 1.65, 6.3);   // links 1.5 x thicker
+    s += `<g transform="rotate(${f(ang)} ${f(cx)} ${f(cy)})"><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${E.ink}" stroke-width="${f(w + 4)}"/><ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${CH_GOLD}" stroke-width="${f(w)}"/>${face ? `<path d="M${f(cx - rx * 0.5)},${f(cy - ry)}h${f(rx * 0.7)}" stroke="${CH_EDGE}" stroke-width="${f(Math.max(1.2, w * 0.32))}" stroke-linecap="round"/>` : ""}</g>`;
   }
-  const e = pr[pr.length - 1]; s += `<circle cx="${f(e.x)}" cy="${f(e.y)}" r="${f(Math.max(2, e.s * 1.1))}" fill="${M.brass}" stroke="${E.ink}" stroke-width="1.4"/>`;
+  const e = pr[pr.length - 1]; s += `<circle cx="${f(e.x)}" cy="${f(e.y)}" r="${f(Math.max(2, e.s * 1.1))}" fill="${CH_GOLD}" stroke="${E.ink}" stroke-width="3"/>`;
   return s;
 }
 export function door(view, t = 0, o = {}) {
@@ -278,10 +283,13 @@ export function door(view, t = 0, o = {}) {
   if (C[1] < D.y1) rev([[-12, D.y1, 0], [0, D.y1, 0], [0, D.y1, D.h], [-12, D.y1, D.h]], outTint(M.trimT, 0.12));
   if (C[2] < D.h) rev([[-12, D.y0, D.h], [0, D.y0, D.h], [0, D.y1, D.h], [-12, D.y1, D.h]], outTint(M.trimT, 0.05));
   const tr = cas();
-  let nfront = box(R, [0, 2.2, D.y0 - D.trim, D.y0, 0, D.h], tr, { seed: 5 }); behind += box(R, [0, 2.2, D.y1, D.y1 + D.trim, 0, D.h], tr, { seed: 6 });
+  // cut "front" views: the north casing board is seen end-on as a thin green strip between the chain gap and the children; keep only the keeper's wood block (14 cm round the plate) and the board's line at .25
+  const cutF = (view.cut ?? []).includes("front"); let nfront = box(R, [0, 2.2, D.y0 - D.trim, D.y0, 0, D.h], tr, { seed: 5 });
+  if (cutF) nfront = `<g opacity=".25">${nfront}</g>` + box(R, [0, 2.2, D.y0 - 6, D.y0, 119, 133], tr, { seed: 5 });
+  behind += box(R, [0, 2.2, D.y1, D.y1 + D.trim, 0, D.h], tr, { seed: 6 });
   behind += box(R, [0, 2.2, D.y0 - D.trim, D.y1 + D.trim, D.h, D.h + 10.5], tr, { seed: 7 }) + box(R, [0, 3.4, D.y0 - D.trim - 1.2, D.y1 + D.trim + 1.2, D.h + 10.5, D.h + 13], { ...tr, px: inTint(M.trim, 0.14) }, { seed: 8 });
   [[D.y0 - D.trim - 1, D.y0 + 0.5], [D.y1 - 0.5, D.y1 + D.trim + 1]].forEach(([a, b], i) => { const bx = box(R, [0, 3, a, b, 0, 13], { ...tr, px: inTint(mix(M.trim, E.lamp, 0.12), 0.12) }, { seed: 9 }); if (i === 0) nfront += bx; else behind += bx; });
-  { const lumps = []; for (let i = 0; i < 9; i++) { const y = D.y0 - 10 + (WID + 20) * (i + 0.5) / 9, a = R.P([1.4, y - 5, D.h + 13]), b = R.P([1.4, y + 5, D.h + 13]), c2 = R.P([1.4, y, D.h + 13 + 3 + 2 * hash(i + 700)]); if (a.z > 20) lumps.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } behind += `<path d="${lumps.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
+  { const lumps = []; for (let i = 0; i < 9; i++) { const y = D.y0 - 10 + (WID + 20) * (i + 0.5) / 9, a = R.P([1.4, y - 5, D.h + 13]), b = R.P([1.4, y + 5, D.h + 13]), c2 = R.P([1.4, y, D.h + 13 + 3 + 2 * hash(i + 700)]); if (C[0] < 0 && a.z > 20) lumps.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } behind += `<path d="${lumps.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
   nfront += box(R, [KEEPB[0], KEEPB[1], KEEPB[2], KEEPB[3], 122.5, 129.5], { def: M.brass, px: mix(M.brass, E.glint, 0.2), pz: mix(M.brass, E.glint, 0.4), nx: M.brassT }, { seed: 12 });
   nfront += box(R, [2.2, 5.6, 100.4, 103.2, 156, 160], { def: M.brass, px: mix(M.brass, E.glint, 0.2), pz: mix(M.brass, E.glint, 0.4), nx: M.brassT }, { seed: 13 });
   // ---------------- the leaf
@@ -321,7 +329,7 @@ export function door(view, t = 0, o = {}) {
   if (hingeVis) edge([lps(0, 0, 0), lps(0, LT, 0), lps(0, LT, D.h), lps(0, 0, D.h)], M.doorT);
   if (C[2] > D.h) edge([lps(0, 0, D.h), lps(WID, 0, D.h), lps(WID, LT, D.h), lps(0, LT, D.h)], mix(M.door, E.snowGlow, 0.2));
   // snow lumps on the top edge
-  { const ds = []; for (let i = 0; i < 6; i++) { const u0 = 4 + 80 * i / 6, a = P(lps(u0, 2.2, D.h)), b = P(lps(u0 + 12, 2.2, D.h)), c2 = P(lps(u0 + 6, 2.2, D.h + 2.4 + 2 * hash(i + 720))); if (a.z > 20) ds.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } leaf += `<path d="${ds.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
+  { const ds = []; for (let i = 0; i < 6; i++) { const u0 = 4 + 80 * i / 6, a = P(lps(u0, 2.2, D.h)), b = P(lps(u0 + 12, 2.2, D.h)), c2 = P(lps(u0 + 6, 2.2, D.h + 2.4 + 2 * hash(i + 720))); if (C[0] < 0 && open >= 45 && a.z > 20) ds.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } leaf += `<path d="${ds.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
   // chain plate cap wrapped round the free edge (reads from both sides)
   { const cap = (pts) => { const q = Q(pts); if (on(q)) leaf += shp(q, M.brass, { amp: 0.15, w: 1.3 }); }; cap([lps(WID, 0, 120), lps(WID, LT, 120), lps(WID, LT, 132), lps(WID, 0, 132)]);
     if (face === "in") for (const [fc, vv] of [["in", LT + 0.1], ["out", -0.1]]) if (face === fc) { cap([lps(WID - 3.4, vv, 120), lps(WID, vv, 120), lps(WID, vv, 132), lps(WID - 3.4, vv, 132)]); for (const hh of [122.5, 129.5]) { const q = P(lps(WID - 1.7, vv, hh)); leaf += `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(Math.max(1, 0.45 * q.s))}" fill="${M.brassT}" stroke="${E.ink}" stroke-width=".8"/>`; } }
@@ -351,9 +359,9 @@ export function win(view, t = 0, o = {}) {
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
     const q = pq(c, r); if (!on(q)) continue; glass += shp(q, E.frost, { ink: 0, amp: 0, op: 0.08 });
     const [a, b, h0, h1] = pane(c, r), rf = (u0, u1, k) => Q([W3(lerp(a, b, u0), h0 + 2), W3(lerp(a, b, u1), h0 + 2), W3(lerp(a, b, u1 - 0.18), h1 - 2), W3(lerp(a, b, u0 - 0.18), h1 - 2)]); glass += shp(rf(0.62, 0.72), E.glint, { ink: 0, amp: 0.4, op: 0.14, seed: c + r }) + shp(rf(0.78, 0.82), E.glint, { ink: 0, amp: 0.3, op: 0.16, seed: c + r + 4 });
-    for (let k = 0; k < 4; k++) { const u = (k + 0.5) / 4 + (hash(r * 11 + c * 5 + k) - 0.5) * 0.12, p0 = P(W3(lerp(a, b, u), h0)), hgt = (2.2 + 3.2 * hash(r * 7 + c * 3 + k + 50)) * p0.s, wd = cw / 4 * 0.62 * p0.s * (0.8 + 0.4 * hash(k + r)); glass += `<path d="M${f(p0.x - wd)},${f(p0.y)}Q${f(p0.x - wd * 0.4)},${f(p0.y - hgt * 1.3)} ${f(p0.x)},${f(p0.y - hgt)}Q${f(p0.x + wd * 0.5)},${f(p0.y - hgt * 1.2)} ${f(p0.x + wd)},${f(p0.y)}Z" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
+    for (let k = 0; k < 4; k++) { const u = (k + 0.5) / 4 + (hash(r * 11 + c * 5 + k) - 0.5) * 0.12, p0 = P(W3(lerp(a, b, u), h0)), hgt = (r === 1 ? 0.01 : 1.2 + 1.2 * hash(r * 7 + c * 3 + k + 50)) * p0.s, wd = cw / 4 * 0.62 * p0.s * (0.8 + 0.4 * hash(k + r)); glass += `<path d="M${f(p0.x - wd)},${f(p0.y)}Q${f(p0.x - wd * 0.4)},${f(p0.y - hgt * 1.3)} ${f(p0.x)},${f(p0.y - hgt)}Q${f(p0.x + wd * 0.5)},${f(p0.y - hgt * 1.2)} ${f(p0.x + wd)},${f(p0.y)}Z" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
   }
-  if ((o.frost ?? 1) > 0.01) for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const [a, b, h0] = pane(c, r), p0 = P(W3(a, h0)), p1 = P(W3(b, h0)); if (p0.z < 20) continue; glass += frostHem([[p0.x, p0.y], [p1.x, p1.y]].sort((u, v) => u[0] - v[0]), clamp(o.frost ?? 1), { h: Math.abs(p1.x - p0.x) * 0.3, seed: r * 3 + c + 5, gap: 0.9, w: 0.8, op: 0.8 }); }
+  if ((o.frost ?? 1) > 0.01) for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const [a, b, h0] = pane(c, r), p0 = P(W3(a, h0)), p1 = P(W3(b, h0)); if (p0.z < 20 || r === 1) continue; glass += frostHem([[p0.x, p0.y], [p1.x, p1.y]].sort((u, v) => u[0] - v[0]), clamp(o.frost ?? 1), { h: Math.abs(p1.x - p0.x) * 0.3, seed: r * 3 + c + 5, gap: 0.9, w: 0.8, op: 0.8 }); }
   const pr = o.prints; if (pr && (pr.grow ?? 0) > 0.01) {
     const SPOT = [[0, 2, -1, 3, "L", -12, 1], [1, 2, 1, -1, "R", 10, 1], [0, 0, 0, 2, "R", 8, 1], [1, 0, -1, 0, "L", -8, 1], [0, 1, -8, 0, "L", 14, 0.75], [1, 1, 8, 2, "R", -12, 0.75]], N = clamp(Math.round(pr.n ?? 6), 1, 6), S0 = 7;
     for (let i = 0; i < N; i++) {
@@ -375,7 +383,7 @@ export function win(view, t = 0, o = {}) {
   frame += box(R, [0, 2.2, Y0 - TR, Y0, H0 - TR, H1 + TR], cols, { seed: 21 }) + box(R, [0, 2.2, Y1, Y1 + TR, H0 - TR, H1 + TR], cols, { seed: 22 });
   frame += box(R, [0, 2.2, Y0, Y1, H1, H1 + TR], cols, { seed: 23 }) + box(R, [0, 3.4, Y0 - TR - 1.2, Y1 + TR + 1.2, H1 + TR, H1 + TR + 2.6], { ...cols, px: T(M.trim, 0.14) }, { seed: 24 });
   frame += box(R, [0, 2.2, Y0 - TR, Y1 + TR, H0 - TR - 6, H0 - 3.2], cols, { seed: 25 }) + box(R, [0, WN.sill, Y0 - TR - 3, Y1 + TR + 3, H0 - 3.2, H0], { ...cols, pz: T(mix(M.trim, E.lamp, 0.1), 0.18), px: T(M.trim, 0.12) }, { seed: 26 });
-  { const ds = []; for (let i = 0; i < 7; i++) { const y = Y0 - TR - 2 + (Y1 - Y0 + 2 * TR + 4) * (i + 0.5) / 7, a = P([1.4, y - 4, H1 + TR + 2.6]), b = P([1.4, y + 4, H1 + TR + 2.6]), c2 = P([1.4, y, H1 + TR + 5.4 + 1.6 * hash(i + 910)]); if (a.z > 20) ds.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } frame += `<path d="${ds.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
+  { const ds = []; for (let i = 0; i < 7; i++) { const y = Y0 - TR - 2 + (Y1 - Y0 + 2 * TR + 4) * (i + 0.5) / 7, a = P([1.4, y - 4, H1 + TR + 2.6]), b = P([1.4, y + 4, H1 + TR + 2.6]), c2 = P([1.4, y, H1 + TR + 5.4 + 1.6 * hash(i + 910)]); if (C[0] < 0 && a.z > 20) ds.push(`M${f(a.x)},${f(a.y)}Q${f(c2.x)},${f(c2.y - 2)} ${f(b.x)},${f(b.y)}`); } frame += `<path d="${ds.join("")}" fill="${E.breath}" stroke="${M.snowS}" stroke-width="1"/>`; }
   const at = { glassPt: (y, h) => pt(R, W3(y, h)), panes: [0, 1, 2].flatMap((r) => [0, 1].map((c) => { const [a, b, h0, h1] = pane(c, r); return pt(R, W3((a + b) / 2, (h0 + h1) / 2)); })), sill: { a: pt(R, [WN.sill, Y0 - TR - 3, H0]), b: pt(R, [WN.sill, Y1 + TR + 3, H0]) }, open: [[Y0, H0], [Y1, H0], [Y1, H1], [Y0, H1]].map(([y, h]) => pt(R, [0, y, h])) };
   return { glass, frame, at };
 }
