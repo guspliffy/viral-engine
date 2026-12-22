@@ -53,6 +53,44 @@ Object.assign(SHEETS, {
     return grid(L, 7, w, h);
   },
 });
+const e01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));   // linear: the bodies ease it themselves
+const P = (who, pose, st, h) => B.person(who, pose, st, h).svg;
+// every move once, as the shots use it. cam = [x, y, w] a crop for the strip (h = w * 1.25)
+export const MOVES = [
+  { id: "slam", dur: 1.6, cam: [160, 700, 760], draw: (t) => P("kate", "slam", { x: 520, y: 1790, k: 200, t, u: e01(t, 0, 0.35), bolt: e01(t, 0.55, 0.8) - e01(t, 1.05, 1.3), door: { bolt: [700 + 24 * e01(t, 0.82, 0.95), 1050] } }, { bodyYaw: 180 }) },
+  { id: "push", dur: 1.6, cam: [120, 780, 820], draw: (t) => B.pushPair({ x: 380, y: 1790, k: 190, t, run: e01(t, 0, 0.55), push: e01(t, 0.55, 1.15), kh: { expr: "stubborn" } }).svg },
+  { id: "button", dur: 2.4, cam: [120, 460, 820], draw: (t) => P("gran", "button", { x: 530, y: 1790, k: 200, t, up: e01(t, 0, 0.35), buttoned: 3 + e01(t, 0.3, 0.7) + e01(t, 0.85, 1.2) + e01(t, 1.3, 1.65), smooth: e01(t, 1.75, 2.1) }, { expr: "resolve" }) },
+  { id: "cling", dur: 1.4, cam: [120, 660, 820], draw: (t) => B.clingPair({ x: 330, y: 1790, k: 200, t, bend: 0.35 + 0.65 * e01(t, 0, 0.6), chin: e01(t, 0.3, 0.95), kh: { expr: "pleading" }, gh: { expr: "tender" } }).svg },
+  { id: "grip", dur: 1.2, cam: [120, 520, 820], draw: (t) => P("gran", "gripWrist", { x: 430, y: 1790, k: 200, t, u: e01(t, 0.15, 0.45), at: [760 + 34 * Math.exp(-6 * Math.max(0, t - 0.45)) * Math.sin(Math.max(0, t - 0.45) * 22), 1030], dir: 6 }, { expr: "order", turn: 26 }) },
+  { id: "hug", dur: 2.2, cam: [120, 800, 820], draw: (t) => B.hugPair({ x: 400, y: 1790, k: 220, t, u: e01(t, 0, 1.4), lookUp: e01(t, 1.6, 2), kh: { expr: "relief" }, th: { expr: "relief" } }).svg },
+  { id: "door", dur: 1.2, draw: (t) => P("kate", "door", { x: 400, y: 1790, k: 250, t, lean: -6 * e01(t, 0, 0.6), candle: { flame: 1 - e01(t, 0.9, 1), bend: -0.5, smoke: e01(t, 0.95, 1.2), shake: 3 * Math.sin(t * 26) } }, { expr: "shock" }) },
+  { id: "ear", dur: 2, draw: (t) => B.earPair({ x: 620, y: 1000, k: 330, t, hush: e01(t, 1.4, 1.62), chest: e01(t, 0.8, 1.2) }).svg },
+  { id: "under", dur: 1.6, draw: (t) => B.underPair({ x: 260, y: 1700, k: 330, t, foot: 1 - e01(t, 0.5, 0.8), curl: 0.5 + 0.5 * Math.sin(t * 7), apart: e01(t, 1, 1.4) }).svg },
+  { id: "crawl", dur: 1.6, draw: (t) => P("tom", "crawl", { x: 330, y: 1700, k: 300, t, phase: 2 * e01(t, 0, 1.4) }) + P("kate", "crawl", { x: 560, y: 1790, k: 300, t: t + 0.3, seed: 2, phase: 2 * e01(t, 0.1, 1.5) }) },
+  { id: "run", dur: 1.4, draw: (t) => P("kate", "run", { x: 250, y: 1790, k: 220, t, phase: 3 * t / 1.4 }) },
+  { id: "tomRun", dur: 1.4, draw: (t) => P("tom", "run", { x: 250, y: 1700, k: 220, t, phase: 3 * t / 1.4, reach: e01(t, 0.9, 1.3) }) },
+  { id: "runBack", dur: 0.9, draw: (t) => P("tom", "runBack", { x: 540, y: 1700, k: 300, t, phase: t * 4 }) },
+  { id: "bed", dur: 1.2, draw: (t) => P("tom", "bed", { x: 480, y: 1400, k: 330, t, quilt: e01(t, 0.3, 0.8) }, { expr: "scared" }) },
+  { id: "wall", dur: 1.4, draw: (t) => P("kate", "wall", { x: 540, y: 1790, k: 300, t, press: e01(t, 0.4, 0.9) }, { expr: "terror" }) },
+  { id: "bust", dur: 1, draw: (t) => P("kate", "front", { x: 540, y: 1350, k: 470, t }, { expr: "dread" }) },
+  { id: "back", dur: 1, draw: (t) => P("kate", "backBust", { x: 340, y: 1450, k: 420, t }) + P("tom", "bust", { x: 800, y: 1450, k: 330, t }) },
+  { id: "chair", dur: 2.4, draw: (t) => P("gran", "chair", { x: 380, y: 1790, k: 250, t, cupDown: e01(t, 0.6, 1.2), rise: e01(t, 1.2, 1.9), cupAt: [780, 1560] }) },
+  { id: "stand", dur: 1.4, draw: (t) => P("gran", "stand", { x: 540, y: 1790, k: 250, t }, { expr: "resolve" }) },
+  { id: "sill", dur: 2, draw: (t) => P("gran", "sill", { x: 540, y: 1700, k: 210, t, step: e01(t, 1.3, 1.9) }, { expr: "farewell", yaw: 180 - 80 * e01(t, 0.2, 0.7) + 80 * e01(t, 1, 1.4) }) },
+  { id: "ride", dur: 1.4, draw: (t) => P("gran", "ride", { x: 480, y: 1100, k: 230, t, blow: 0.3 + 0.7 * e01(t, 0.2, 1) }, { expr: "proud" }) },
+];
+export const moveFrame = (m, t) => { DU.resetIds(); DU.mood(m.mood ?? "room"); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${DU.defs()}<rect width="1080" height="1920" fill="${DU.M.wall}"/><rect y="1600" width="1080" height="320" fill="${DU.M.floor}"/>${m.draw(t)}</svg>`; };
+SHEETS["bodies-motion"] = () => {   // 12 fps, 6 rows
+  DU.mood("room"); const cw = 260, ch = 300, N = 16; let s = "";
+  MOVES.filter((m) => m.cam).forEach((m, j) => { for (let i = 0; i < N; i++) { const t = Math.min(i / 12, m.dur) + (m.dur > 1.4 ? i / 12 * (m.dur / 1.34 - 1) : 0); s += `<svg x="${i * cw}" y="${j * ch}" width="${cw - 4}" height="${ch - 4}" viewBox="${m.cam[0]} ${m.cam[1]} ${m.cam[2]} ${m.cam[2] * 1.45}" preserveAspectRatio="xMidYMin slice"><rect width="1080" height="1920" fill="${M.wall}"/><rect y="1700" width="1080" height="320" fill="${M.floor}"/>${m.draw(Math.min(t, m.dur))}</svg>`; } });
+  return [N * cw, 6 * ch, s];
+};
+SHEETS.zoom = () => {   // pairs big, as in the shots
+  DU.mood("room"); const L = [], add = (lab, f, o, vb) => { const m = f({ t: 0.6, ...o }); console.log(lab, "miss", m.miss.toFixed(2)); L.push([lab, m.svg]); };
+  add("7", B.earPair, { x: 440, y: 560, k: 330, hush: 1, th: { expr: "scared" } }); add("22", B.clingPair, { x: 200, y: 1810, k: 330, kh: { expr: "pleading" }, gh: { expr: "tender" } }); add("22 swap", B.clingPair, { x: 200, y: 1810, k: 330, chin: 0, kh: { expr: "pleading", hair: { swap: true } }, gh: { expr: "tender" } }); add("33", B.hugPair, { x: 230, y: 1150, k: 330, lookUp: 1, kh: { expr: "smileFades" }, th: { expr: "realises" } });
+  add("10", B.pushPair, { x: 220, y: 1500, k: 300 }); add("3B", (o) => ({ svg: B.person("tom", "bed", { ...o, quilt: 0.8 }, { expr: "scared" }).svg, miss: 0 }), { x: 370, y: 900, k: 330 }); add("26 wall", (o) => ({ svg: B.person("kate", "wall", o, { expr: "terror" }).svg, miss: 0 }), { x: 400, y: 1700, k: 330 }); add("21", (o) => ({ svg: B.person("gran", "button", { ...o, buttoned: 4.6 }, { expr: "resolve" }).svg, miss: 0 }), { x: 400, y: 2120, k: 330 }); add("5B", (o) => ({ svg: B.person("kate", "slam", { ...o, bolt: 1 }).svg, miss: 0 }), { x: 370, y: 1750, k: 330 });
+  return grid(L, 4, 800, 1000);
+};
 export async function shoot(jobs) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch();
   for (const [svg, w, h, file, sc = 1] of jobs) { const p = await b.newPage({ viewport: { width: Math.ceil(w * sc), height: Math.ceil(h * sc) } }); await p.setContent(`<body style="margin:0"><style>svg{display:block}body>svg{width:${w * sc}px;height:${h * sc}px}</style>${svg}</body>`); await p.screenshot({ path: file, type: "jpeg", quality: 88 }); await p.close(); }
