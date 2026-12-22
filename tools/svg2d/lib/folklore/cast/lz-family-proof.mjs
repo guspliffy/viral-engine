@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as LZ from "../../legend-lz-look.mjs";
 import * as N from "./lz-nico.mjs";
 import * as GM from "./lz-gma.mjs";
+import * as PR from "../../legend-lz-props.mjs";
 const REF = "/home/user/viral-engine/storyboards/series/legend/lechuza-redo/design/ref/";
 const lab = (s, x, y, z = 20) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
 export async function sheet(name, W, Hh, body, o = {}) {
@@ -40,6 +41,17 @@ const SH = {
     let s = img("crop-I4-people.jpg", 0, 0, 420, 560) + GM.gma("rope", { x: 640, y: 130, k: 76, t: .3 }).svg + GM.gma("tiny", { x: 930, y: 130, k: 76, view: "front" }).svg + GM.gma("tiny", { x: 1130, y: 130, k: 76, view: "away" }).svg + GM.gma("tiny", { x: 1330, y: 130, k: 76, view: "back" }).svg;
     C.forEach(([p, st, h], i) => { const x = 190 + (i % 4) * 380, y = 720 + Math.floor(i / 4) * 440, k = 130, r = GM.gma(p, { x, y, k, t: .4, legs: false, ...st }, h); s += r.svg + lab(`${p} ${kb(r.svg)}`, x - 170, y + 330); });
     await sheet("gma", 1520, 2000, s, { bg: "#4a3c80" });
+  },
+  async props() {
+    LZ.resetIds(); LZ.mood("candle"); let s = img("crop-I1-people.jpg", 0, 0, 560, 480);
+    const c = PR.cradle({ x: 860, y: 270, w: 480, edge: true }), n = N.nico("reach", { x: 890, y: -30 + 0, k: 159 }); s += c.back + N.nico("reach", { x: 890, y: 270 - 300, k: 159 }).svg.replace(/^/, "") ; s = img("crop-I1-people.jpg", 0, 0, 560, 480);
+    const c2 = PR.cradle({ x: 860, y: 330, w: 480, edge: true }); s += c2.back + N.nico("reach", { x: 890, y: 30, k: 159 }).svg + c2.front; const c3 = PR.cradle({ x: 1330, y: 330, w: 400, rock: 9, blanket: "back" }); s += c3.svg + lab("cradle 4a rock 9 " + kb(c3.svg), 1200, 560);
+    s += PR.candle({ x: 120, y: 760, h: 170, t: .2 }).svg + PR.candle({ x: 260, y: 760, h: 170, t: .5, lean: 1 }).svg; [0, .5, 1].forEach((u, i) => { s += PR.basket({ x: 480 + i * 330, y: 760, w: 200, tip: u }).svg; });
+    s += PR.goldFeather({ x: 300, y: 920, w: 520, rot: -8, shadow: true }).svg + PR.goldFeather({ x: 640, y: 900, w: 90, rot: 40 }).svg + [[0, 0], [30, 1], [-50, -1]].map(([r2, f], i) => PR.sock({ x: 760 + i * 160, y: 920, h: 150, rot: r2, flop: f }).svg).join("");
+    [["bundle", 0], ["open", .3], ["open", .6], ["open", 1], ["back", 0]].forEach(([m, u], i) => { s += PR.blanket({ mode: m, u, x: 150 + i * 300, y: 1190, w: 210 }).svg + lab(m + " " + u, 60 + i * 300, 1340); }); s += PR.blanket({ mode: "trail", x: 1290, y: 860, w: 160, dir: .4 }).svg + PR.blanket({ mode: "ground", x: 1420, y: 1330, w: 200 }).svg;
+    [0, .3, .6, 1].forEach((l, i) => { s += PR.cord({ from: [40 + i * 380, 1420], to: [360 + i * 380, 1420], sag: .12, k: 180, knots: 12, r: 15, loose: l }).svg + lab("loose " + l, 60 + i * 380, 1540); }); s += PR.cord({ from: [60, 1620], to: [700, 1600], sag: .1, k: 330, knots: 4 }).svg;
+    s += `<rect x="900" y="1560" width="300" height="340" fill="${LZ.M.lit}"/>` + PR.neighbourShadow({ x0: 900, x1: 1200, y0: 1560, y1: 1900, u: 0 }).svg + `<rect x="1230" y="1560" width="300" height="340" fill="${LZ.M.lit}"/>` + PR.neighbourShadow({ x0: 1230, x1: 1530, y0: 1560, y1: 1900, u: 1 }).svg;
+    await sheet("lz-props", 1560, 1940, s);
   },
 };
 export { SH, lab, img, kb };
