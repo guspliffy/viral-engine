@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import * as SM from "../../legend-sm-look.mjs";
 import * as H from "./sm-heads.mjs";
+import * as B from "./sm-bodies.mjs";
+import * as SP from "../../legend-sm-plan.mjs";
 const [, , what = "heads", out = "out/K1/p.svg"] = process.argv, S = {};
 const doc = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${SM.defs()}<rect width="${w}" height="${h}" fill="#3a3560"/>${body}</svg>`;
 const lab = (x, y, s) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="26" fill="#fff" text-anchor="middle">${s}</text>`;
@@ -22,5 +24,29 @@ S.angles = () => {
   SM.mood("sun"); let b = ""; const C = 520;
   [[H.minaHead, "relief", -60], [H.minaHead, "smile", -48], [H.minaHead, "desperate", -35], [H.minaHead, "glad", 60], [H.emilHead, "peace", 60], [H.emilHead, "quiet", -60], [H.emilHead, "quiet", 160], [H.emilHead, "beam", 30], [H.motherHead, "warm", 35], [H.motherHead, "tender", 0], [H.motherHead, "tender", 48], [H.motherHead, "tired", -30]].forEach(([f, e, y], i) => { const x = C * (i % 4 + .5), yy = 330 + 620 * Math.floor(i / 4); b += one(f({ x, y: yy, k: 370, yaw: y, expr: e, pitch: i > 7 ? 12 : 0, t: 1, seed: 2, plaits: { len: .5 }, rim: "left", light: { from: [x + 400, yy - 200], a: i < 4 ? .7 : 0 } })) + lab(x, yy - 260, e + " " + y); });
   return doc(C * 4, 1900, b);
+};
+const FR = { mina: H.minaHead, emil: H.emilHead };
+const person = (who, b, h, over = "") => { const q = FR[who]({ ...b.at.headAt, seed: 2, t: 1, ...h }); return { svg: q.back + b.back + b.front + q.front, hands: b.handsUnder + over + b.hands, at: q.at }; };
+const V = (v, w, t = 1) => { const [x, y, k] = SP.VIEWS[v].people[w]; return { x, y, k, t }; };
+const quilt = (y) => { let r = `<path d="M-20 ${y + 40}Q300 ${y - 40} 540 ${y + 10}T1100 ${y}V1960H-20Z" fill="#7a2440" stroke="#120c24" stroke-width="9"/>`; return r; };
+const panel = (x, y, s, body, mood = "") => `<g transform="translate(${x} ${y}) scale(${s})"><svg width="1080" height="1920" viewBox="0 0 1080 1920">${body}</svg></g>`;
+S.views = () => {
+  const P = [];
+  SM.mood("night"); { const e = person("emil", B.kidBody("emil", "tucked", V("TWO", "emil")), { expr: "loud", sand: .7, talk: .5 }), m = person("mina", B.kidBody("mina", "armOver", { ...V("TWO", "mina"), u: 1 }), { expr: "firm", sand: 1 }); P.push(e.svg + m.svg + m.hands + quilt(1330)); }
+  { const e = person("emil", B.kidBody("emil", "tucked", V("TWO", "emil")), { expr: "asleep", sand: 1 }), m = person("mina", B.kidBody("mina", "armOver", { ...V("TWO", "mina"), u: 1, off: .35 }), { expr: "glad" }); P.push(e.svg + m.svg + m.hands + quilt(1330)); }
+  SM.mood("sun"); P.push(B.duoForeheads({ t: 1 }).svg + quilt(1560));
+  P.push(B.duoForeheads({ t: 1, emil: { expr: "peace", flat: { L: 1 } }, mina: { expr: "hope", lids: 1 }, hands: false }).svg + quilt(1450) + B.motherShadow({ x: 300, y: 900, k: 460, u: .8 }) + B.motherHand({ x: 700, y: 760, k: 480, u: .5 }).svg);
+  SM.mood("cold"); { const pe = V("PALM", "emil"), e = person("emil", B.kidBody("emil", "tucked", pe), { expr: "amazed", yaw: 12, lids: { L: 1, R: 0 }, flat: { L: 1, R: 0 } }); const h = B.kidHand("palmUp", { x: 960, y: 1080, k: 560, ang: 196, side: -1, sleeve: { len: 1, dir: 215 } }); const g = h.at.grip; P.push(e.svg + quilt(1480) + h.under + h.over + `<circle cx="${g[0]}" cy="${g[1]}" r="${.2 * h.at.S}" fill="${SM.M.blue}" stroke="#120c24" stroke-width="7"/>`); }
+  { const pe = { ...V("EMIL", "emil"), x: 430, y: 1130, k: 520 }, e = person("emil", B.kidBody("emil", "tucked", pe), { expr: "quiet", yaw: 14, flat: 1, roll: -8 }); const m = person("mina", B.kidBody("mina", "lean", { x: 800, y: 640, k: 430, t: 1, target: e.at.lashR }), { expr: "strain", lids: 1 }); P.push(m.svg + e.svg + quilt(1620) + m.hands); }
+  SM.mood("sun"); { const v = V("MORNING", "mother"), b = B.motherBody(v), h = H.motherHead({ ...b.at.headAt, expr: "warm", t: 1 }), m = person("mina", B.kidBody("mina", "turnUp", { ...V("MORNING", "mina"), u: 0 }), { expr: "smile" }), m2 = person("mina", B.kidBody("mina", "turnUp", { ...V("MORNING", "mina"), u: 1 }), { expr: "smileGoes", look: [-.5, .5] }), e = H.emilHead({ ...V("MORNING", "emil"), yaw: 150, roll: 6, t: 1 }); const mo = h.back + b.front + h.front + b.hands; P.push(mo + m.svg + m.hands + quilt(1750), mo + m2.svg + m2.hands + quilt(1600) + e.back + e.front); }
+  return doc(2160, 1920, P.map((p, i) => panel(540 * (i % 4), 960 * Math.floor(i / 4), .5, p)).join(""));
+};
+S.hands = () => {
+  SM.mood("night"); let b = ""; const C = 420;
+  Object.keys(B.HANDS).forEach((p, i) => { const x = C * (i % 6) + 120, y = 220 + 380 * Math.floor(i / 6), h = B.kidHand(p, { x, y, k: 400, ang: 0, t: .3, sleeve: { len: .35 } }), g = h.at.grip; b += h.under + (["tug", "hold", "press", "palmUp"].includes(p) && p !== "palmUp" ? `<circle cx="${g[0]}" cy="${g[1]}" r="26" fill="#4f8fd0"/>` : "") + h.over + (p === "palmUp" ? `<circle cx="${g[0]}" cy="${g[1]}" r="${.2 * h.at.S}" fill="#4f8fd0" stroke="#120c24" stroke-width="6"/>` : "") + lab(x + 90, y + 170, p); });
+  const h = B.kidHand("wiggle", { x: 420, y: 1250, k: 900, ang: 80, t: .5, sleeve: { len: .8, dir: 82 }, big: true }); b += h.under + h.over;
+  SM.mood("cold"); { const st = { x: 1150, y: 1130, k: 215, t: 1.4 }, p = person("emil", B.kidBody("emil", "sit", st), { expr: "puzzled", flat: 1 }); b += p.svg + p.hands; const q = person("emil", B.kidBody("emil", "sit", { ...st, x: 1750, t: 2.6 }), { expr: "puzzled", flat: 1 }); b += q.svg + q.hands; }
+  { const p = person("mina", B.kidBody("mina", "lieReach", { x: 2200, y: 1130, k: 260, t: 1 }), { expr: "blank" }); b += p.svg + p.hands; }
+  return doc(2520, 1900, b);
 };
 SM.resetIds(); const svg = S[what](); fs.writeFileSync(out, svg); console.log(what, Math.round(svg.length / 1024) + " KB", svg.match(/NaN|undefined/g)?.length ?? 0, "bad");
