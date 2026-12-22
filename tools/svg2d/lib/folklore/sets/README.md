@@ -65,6 +65,13 @@ Painted Skin draw options (candle / lantern / lamp / door / whisk / dawn ...) ar
 
 El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit" | "lie" | "empty", person })` hangs the room hammocks with any stock person (legend-silbon-hammock.mjs); the back wall takes `o.bones` (0..206) and `o.plate`. Options in bank/silbon.mjs.
 
+## red-envelope (give-back 22 Dec 2026)
+
+- **red-envelope-home** | one small poor room of a Taiwanese wooden house at night: plank walls, lattice window with moon, cabinet with narcissus, shelf, low table with oil lamp and two bowls, mat, door with a gap of moonlight. Moods calm / threat / fire / after. Views GAP TWO HUG LAMPSIDE FACE (+ window / door sides) MEICLOSE EXIT FLOOR BACK LAST, lib `legend-re-home.mjs`
+- **red-envelope-lane** | the lantern lane and the family's door at night (Taiwan): stone lane under paper lanterns, houses, shrine door with iron rings, fire-bowl bench, chair. Views STREET CRACK WALKOFF DOORS SHRINE BOWL LANETWO, lib `legend-re-lane.mjs`
+
+Options in bank/red-envelope.mjs and the two lib headers.
+
 ## Props and sounds
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.

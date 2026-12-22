@@ -1,0 +1,130 @@
+{
+ "_about": "The Lusca (Andros, Bahamas), 'the breathing sea', folklore recipe A, all code, v2 21 Dec 2026 (v1 + swipe review 1). Hook H1 starred (HOOKS.md). Speakers: N narrator, K the boy (drawn 8, voice of a teenager ~14: Jonny, 22 Dec), F his Papa (~35). VoxCPM2; narrator read 15 % faster. Say LUSS-ka. Never write the word 'whisper' in a tone (read-lines adds gain).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "K": {
+   "ref": "engine/voice/targets/fisher-son-ref.wav",
+   "style": "a fourteen year old boy, natural clear voice"
+  },
+  "F": {
+   "ref": "engine/voice/targets/fisher-papa-ref.wav",
+   "style": "a fisherman, warm natural voice"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "The Lusca doesn't bite. It just never lets go.",
+   "low, close, a small stop between the two sentences"
+  ],
+  [
+   "L02",
+   "K",
+   "Papa... the sea is breathing.",
+   "amazed, clear voice"
+  ],
+  [
+   "L03",
+   "F",
+   "The anchor!",
+   "shouted, sudden"
+  ],
+  [
+   "L04",
+   "N",
+   "When it breathes in, whatever it's holding goes down.",
+   "dark, steady, slower on the last two words"
+  ],
+  [
+   "L05",
+   "N",
+   "In the Bahamas, nobody fishes the blue holes at night. But they were hungry.",
+   "quiet, plain, a little grim on the second sentence"
+  ],
+  [
+   "L06",
+   "F",
+   "The first breath takes your anchor. The second takes your boat.",
+   "out of breath, rowing hard, frightened"
+  ],
+  [
+   "L07",
+   "K",
+   "And the third?",
+   "asking, a little afraid, clear voice"
+  ],
+  [
+   "L08",
+   "F",
+   "Nobody ever came home to tell us.",
+   "slow, very quiet"
+  ],
+  [
+   "L09",
+   "K",
+   "Papa... why aren't we moving?",
+   "worried"
+  ],
+  [
+   "L10",
+   "F",
+   "Three tugs means I'm right here. But if it takes me... you let go.",
+   "warm and calm first, then very serious"
+  ],
+  [
+   "L11",
+   "F",
+   "Don't move.",
+   "barely voiced, very close"
+  ],
+  [
+   "L12",
+   "F",
+   "Jump!",
+   "shouted"
+  ],
+  [
+   "L13",
+   "K",
+   "Papa! I can stand!",
+   "surprised, laughing with relief"
+  ],
+  [
+   "L14",
+   "F",
+   "It's got my foot!",
+   "a father in panic, shouting, gasping for air"
+  ],
+  [
+   "L15",
+   "K",
+   "Then I'll hold on to you!",
+   "brave, crying"
+  ],
+  [
+   "L16",
+   "F",
+   "Then it's holding you, too!",
+   "desperate, urgent, pleading loudly, voice cracking"
+  ],
+  [
+   "L17",
+   "K",
+   "No! Don't let go!",
+   "screamed, crying"
+  ],
+  [
+   "L18",
+   "K",
+   "Papa? Is that you?",
+   "hopeful, asking, clear voice"
+  ]
+ ],
+ "say": {
+  "L09": "Papa, why aren't we moving?"
+ }
+}
