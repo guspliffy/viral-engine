@@ -123,13 +123,15 @@ function wreath(G, o) {
 export function talaHead(o) {
   const G = geo(o), { k, a, s, yaw, P, Q, Z, F, FZ, sy, cy } = G, X = expression(o.expr), h = clamp(Math.max(o.hunger ?? 0, X.h)), talk = clamp(o.talk ?? 0), blink = clamp(o.blink ?? 0), t = o.t ?? 0, lt = o.light ?? 1, under = o.under ?? .6, lw = G.lw = Math.max(3.5, .02 * k), at = {}, HR = o.hair ?? {};
   const skin = M.tskin, skS = M.tskinS, skL = M.tskinL, L = lags(o, k), cap = keyed(CAP, a), pr = sm(45, 85, a);
+  // huge = the third face of the sheet, only over hunger .74 and only near the front (26)
+  const pr0 = 1 - sm(25, 50, a);
   // the jaw and the mouth, every number a smooth function of hunger
   // two steps: .06-.32 the GRIN (the lips part along the whole seam, the jaw stays shut), from .42 the jaw goes down
-  const grin = sm(.06, .32, h), wide = sm(.42, .95, h), drop = .058 * talk * (1 - h) + .088 * grin + .55 * clamp((h - .42) / .58) ** 1.3 + .05 * talk * h, lift = .012 * talk * (1 - h) + .016 * grin + .19 * sm(.45, 1, h), cn = lerp(.2 - .035 * talk + .012 * X.ms, .8 - .1 * wide, sm(.03, .3, h)), jaw = Math.max(0, drop - .076 * grin - .02 * talk * (1 - h)), nup = -.115 * sm(.45, 1, h), eup = -.05 * sm(.35, 1, h), gape = 1 + .1 * sm(.2, .8, h);
+  const grin = sm(.06, .32, h), wide = sm(.42, .95, h), huge = sm(.74, 1, h) * pr0, drop = .058 * talk * (1 - h) + .088 * grin + (.55 + .06 * huge) * clamp((h - .42) / .58) ** 1.3 + .05 * talk * h, lift = .012 * talk * (1 - h) + .016 * grin + .19 * sm(.45, 1, h), cn = lerp(.2 - .035 * talk + .012 * X.ms, .8 - .1 * wide + .16 * huge, sm(.03, .3, h)), jaw = Math.max(0, drop - .076 * grin - .02 * talk * (1 - h)), nup = -.115 * sm(.45, 1, h), eup = -.05 * sm(.35, 1, h), gape = 1 + .1 * sm(.2, .8, h);
   const seamP = (q) => { const p = at1(SEAM, q); p[1] -= X.ms * .016 * (1 - h) * sm(.05, .22, q) * (1 - sm(.3, .7, q)); return p; };
   const sk = keyed(SKIN, a), JW = [0, 0, 0, 0, 0, 0, .1, .4, .76, .96, 1, .95, .74, .42, .14, 0, 0, 0, 0, 0], BK = .3;
   sk.forEach((p, i) => { const w0 = JW[i], w = i >= 6 && i <= 8 ? lerp(w0, [0, .5, 1][i - 6], pr) : w0; let d = jaw * w; if (i === 8) d = lerp(d, drop * .92, pr); p[1] += d; p[0] -= BK * jaw * w * Math.abs(sy); if (i === 6) p[1] -= lift * .85 * pr; if (i === 4 || i === 5) p[1] += nup * pr * (i === 4 ? .8 : 1); if (i === 4) p[0] -= .035 * pr * sm(.5, 1, h);
-    if (i >= 7 && i <= 13 && i !== 10) p[0] += Math.sign(10 - i) * [.05, .07, .06, 0, .06, .07, .05][i - 7] * wide * (1 - pr); });
+    if (i >= 7 && i <= 13 && i !== 10) p[0] += Math.sign(10 - i) * ([.05, .07, .06, 0, .06, .07, .05][i - 7] + [.03, .075, .06, 0, .06, .075, .03][i - 7] * huge) * wide * (1 - pr); });
   if (pr > 0) { const nk = pr * sm(.04, .3, h) * .72; sk[7][0] = lerp(sk[7][0], .13, nk); sk[7][1] = lerp(sk[7][1], (sk[6][1] + sk[8][1]) / 2, pr); }
   const skP = sk.map((p, i) => P(p, SKZ[i])), dSkin = curve(skP, pr > .5 && h > .1 ? [4, 6, 8] : pr > .5 ? [4] : []), id = uid("f");
   const edgeX = Math.max(sk[4][0], sk[5][0], sk[6][0]) + .05, seen = (p, y) => { const v = Q(p), z = Z(p), far = p[0] * s > 0 ? sm(.06, -.03, z) : 0; if (far <= 0) return v; const T = P([edgeX, p[1]], .03); return [lerp(v[0], T[0], far), lerp(v[1], T[1], far)]; };
@@ -184,7 +186,7 @@ export function talaHead(o) {
   for (const sd of [-1, 1]) if (Z([sd * .024, .27, .36]) > .1 || (sd === -s && a > 50)) eyes += brush([N3(sd * .012, .278, .36), N3(sd * .027, .27, .35), N3(sd * .036, .254, .335)], [.003, .012 + .008 * h, .003].map((v) => v * k), E.ink);
   // ---- the mouth
   const n = 8, S1 = [], S2 = [], up = [], dn = [], sgn = []; const shape = (q) => 1 - Math.abs(q) ** 1.7, low = (q) => (1 - Math.abs(q) ** (2.3 - .5 * wide)) ** .92;
-  for (let i = -n; i <= n; i++) { const q = i / n, p = seamP(Math.abs(q) * cn), x = p[0] * Math.sign(q), u3 = [x * (1 - .0 * h), p[1] - lift * shape(q) - (h < .2 ? .004 * Math.cos(q * 9) * (1 - h * 5) : 0) * shape(q), p[2]], d3 = [x * (1 - .16 * h * low(q)), p[1] + drop * low(q), p[2] - BK * drop * low(q)]; S1.push(u3); S2.push(d3); up.push(seen(u3)); dn.push(seen(d3)); sgn.push(q); }
+  for (let i = -n; i <= n; i++) { const q = i / n, p = seamP(Math.abs(q) * cn), x = p[0] * Math.sign(q), u3 = [x * (1 - .0 * h), p[1] - lift * shape(q) - (h < .2 ? .004 * Math.cos(q * 9) * (1 - h * 5) : 0) * shape(q), p[2]], d3 = [x * (1 - .16 * h * low(q) * (1 - .9 * huge)), p[1] + drop * low(q), p[2] - BK * drop * low(q)]; S1.push(u3); S2.push(d3); up.push(seen(u3)); dn.push(seen(d3)); sgn.push(q); }
   const lipC = mix(M.gum, skin, .3 * (1 - h)), tk = (q, z) => (z ? .032 : .022) * (1 - Math.abs(q) ** 2.4) * X.lip * lerp(1, .55, h) + .012 * sm(.06, .3, h), off = (A, dir) => A.map((p, i) => seen([p[0], p[1] + dir * tk(sgn[i], dir > 0), p[2]]));
   let mth = ""; const ring = curve([...off(S1, -1), ...off(S2, 1).reverse()], [0, 2 * n, 2 * n + 1, 4 * n + 1]), hole = curve([...up, ...dn.slice().reverse()], [0, 2 * n, 2 * n + 1, 4 * n + 1]), sg = sm(.02, .42, h);
   // the seam: from the corner of the lips to the ear, a dark slit with raw edges
