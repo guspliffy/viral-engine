@@ -27,4 +27,11 @@ const JOB = {
     await shot("hands", W, y1 + 420, s, 0.75);
   },
 };
+JOB.leg = async () => {
+  const LG = await import("./tunda-leg.mjs"), full = (o, mood) => { TL.mood(mood); const M = TL.M, b = o.floor === "boards"; let g = b ? `<rect x="-160" y="-160" width="1400" height="2240" fill="${M.plank}"/>` + [0, 1, 2, 3, 4, 5, 6].map((i) => { const x = 540 + (i - 3) * 60, X = 540 + (i - 3) * 330; return `<path d="M${x} 0L${X} 1920" stroke="${M.plankD}" stroke-width="7"/>`; }).join("") : `<rect x="-160" y="-160" width="1400" height="2240" fill="${M.mud}"/><rect x="-160" y="-160" width="1400" height="420" fill="${M.waterS}"/>`; return g + LG.downView(o).svg; };
+  if (process.argv[4]) { TL.resetIds(); return shot("leg0", 1080, 1920, full({ t: 0, floor: process.argv[4] === "b" ? "boards" : "mud" }, process.argv[4] === "b" ? "wrong" : "sweet"), +process.argv[3]); }
+  TL.resetIds(); let s = `<g transform="scale(.5)">${full({ t: 0 }, "sweet")}</g>`; s = cell(0, 0, 540, 960, s) + cell(540, 0, 540, 960, `<g transform="scale(.5)">${full({ t: 0, floor: "boards" }, "wrong")}</g>`);
+  for (let i = 0; i < 12; i++) { const f = i * 2.5, q = LG.turnAt(f), c = i % 6, r = Math.floor(i / 6); s += cell(1080 + (c % 3) * 200, (r * 2 + Math.floor(c / 3)) * 240, 200, 240, `<g transform="translate(-140 -430) scale(.4)">${full({ t: f / 30, ...q }, "sweet")}</g>` + text(6, 20, "f " + f)); }
+  await shot("leg", 1680, 960, s, 0.7);
+};
 const J = process.argv[2]; if (!JOB[J]) { console.log("jobs:", Object.keys(JOB).join(" ")); process.exit(1); } await JOB[J]();
