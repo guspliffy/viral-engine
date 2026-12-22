@@ -67,7 +67,7 @@ stop=S["23"]-.25; m=lambda i,at,g,**k: fx(i,at,g,"music",**k)
 for i in range(0,40):                                       # tyres under everything until the car stands
     if i*4.8<stop: fx("hs-tyres",i*4.8,.14 if i*4.8<S["19"] else .10,dur=min(5.2,stop-i*4.8+.2),o=.4,i_=.4 if i else .02)
 # 1-3 the hook
-fx("tk-tik",L["L03"]["words"][4][1]+.1,.5); fx("coin-jar",C["ring"]+.42,.6,af="highpass=900",p=-.3); fx("tk-tik",C["ring"]+.72,.3,p=-.3)
+fx("tk-tik",L["L03"]["words"][4][1]+.1,.5); fx("coin-jar",S["2"]+.70,.6,af="highpass=900",p=-.3); fx("tk-tik",S["2"]+.86,.3,p=-.3)
 m("wl-note",C["lie1"]+.42,.55,dur=2.2,o=1.0)
 for n,(c,d) in enumerate(C["teeth"]): tooth(c,.85+.05*min(n,6),n) if d>0 else slide_up(c,.65)
 # 4-7
@@ -75,7 +75,7 @@ fx("bb-cloth",S["4"]+.05,.45,dur=1.1,p=.1); m("cl-high",S["4"]+.4,.22,dur=S["6"]
 squeak(C["turn"]+.3,.4); fx("bs-latch",C["turn"]+.62,.22,skip=.23,take=3); m("wl-note",C["teeth"][1][0],.6,dur=1.6,o=.9); fx("bus-heart",S["7"]+.1,.5,dur=1.0,o=.3)
 # 8-9 the skull says shh, the road
 m("hk-climb",S["8"]-.1,.62,skip=2,dur=S["9"]-S["8"]+.3,o=.4,i_=.5); m("ax-violin",S["8"]+.3,.28,dur=S["9"]-S["8"],o=.4,i_=.6)
-for d in (0,.13): fx("tk-tik",L["L07"]["words"][5][1]+.15+d,.42,p=-.2)
+for d in (0,.13): fx("tk-tik",S["8"]+2.14+d,.42,p=-.2)
 fx("storm-wind",S["9"]-.1,.42,dur=3.7,o=.4,i_=.2); fx("night-insects",S["9"],.13,dur=3.4,o=.4,i_=.2)
 for d in (.35,1.15,1.9,2.7): fx("vl-cloth-throw",S["9"]+d,.22,p=.45,af="asetrate=48000*0.8,aresample=48000")
 # 10-13 phone, fog

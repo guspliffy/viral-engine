@@ -10,11 +10,16 @@ SEQ=[("m:start",.35),("L03",0),("m:ask",.3),("L01",0),("m:ring",.45),("L02",0),(
 ("m:lid",1.5),("L23",.1),("m:door",1.3),("L24",.4),("m:kitchen",2.4),("m:pot",1.5),("L25",0),("m:no",1.6),("L26",.5),("m:end",1.0)]
 SPREAD={"L16":.5,"L19":.6,"L21":.55}
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
+# the speech tool stretches a line's first word over the pause: word starts set by hand from the loudness curve (last number = end)
+HAND={"L05":[.02,.26,.68],"L06":[0,.74,.98,1.48],"L11":[.02,.96,1.28,1.62],"L12":[0,.26,1.24,1.5,2.1],"L13":[.04,1.02,1.27,1.48,1.92],"L14":[0,.96,1.16,1.48,2.0],"L17":[0,.2,.44,.62,.98,1.28,1.4,1.66],"L18":[0,.48,.80,.96,1.11,1.24,1.36,1.74],
+"L22":[0,.25,.46,.66,.98],"L23":[0,.56,.82,1.14],"L24":[0,.36,.75,1.1,1.28,1.52],"L25":[0,1.08,1.34,1.47,1.6,1.82]}
 L={}; M={}; SENT={}; t=0
 for k,g in SEQ:
     if k.startswith("m:"): M[k[2:]]=t; t+=g; continue
     t+=g; w=wave.open(f"{SRC}/{k}.wav"); SR,ch=w.getframerate(),w.getnchannels(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,ch).mean(1)/32768
-    ws=json.load(open(f"{SRC}/{k}.words.json")); h=int(.02*SR); en=lambda y: np.sqrt((y[:len(y)//h*h].reshape(-1,h)**2).mean(1))
+    ws=json.load(open(f"{SRC}/{k}.words.json"));
+    if k in HAND: H=HAND[k]; assert len(H)==len(ws)+1,k; ws=[[w_[0],H[i],H[i+1]] for i,w_ in enumerate(ws)]
+    h=int(.02*SR); en=lambda y: np.sqrt((y[:len(y)//h*h].reshape(-1,h)**2).mean(1))
     x=x[:min(len(x),(int(np.nonzero(en(x)>.004)[0][-1])+1)*h+int(.08*SR))]; f=int(.006*SR); x=x.copy(); x[:f]*=np.linspace(0,1,f); x[-f:]*=np.linspace(1,0,f)
     cuts=[]
     if k in SPREAD:
