@@ -142,3 +142,10 @@ Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../
 - Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
 - Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
 - Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
+### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
+- people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
+- parents `../cast/re-parents.mjs`: motherBody / fatherBody, a couple of about 50, `parent(who, pose, st)` = body + head in one call.
+- paper `../cast/paper-bride.mjs` + `re-paper.mjs`: Mei, the life-size paper doll (fold, unfold, crumple, burn, glide; stops of 3 f shiver, never moves like a person), and the paper look: `sheet`, `pleat`, `turn` (paper creeps over living skin), `ember` / `burnAway`, `scraps`.
+- close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
+- props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).

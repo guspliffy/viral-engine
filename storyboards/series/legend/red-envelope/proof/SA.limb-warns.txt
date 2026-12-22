@@ -1,0 +1,22 @@
+# SA: limb findings of shots 1-10, looked at in 12 fps strips
+intended S01 ARM_SHORT mei* paper bride: wide sleeve hides the upper arm by design
+intended S01 CUFF_GAP mei* bangle and white glove shaft stand between cuff and hand
+intended S03 ARM_SHORT mei* paper bride: wide sleeve hides the upper arm by design
+intended S03 CUFF_GAP mei* bangle and white glove shaft stand between cuff and hand
+intended S05 ARM_SHORT mei* paper bride: wide sleeve hides the upper arm by design
+intended S05 CUFF_GAP mei* bangle and white glove shaft stand between cuff and hand
+intended S06 ARM_SHORT mei* paper bride: wide sleeve hides the upper arm by design
+intended S06 CUFF_GAP mei* bangle and white glove shaft stand between cuff and hand
+intended S07 ARM_SHORT mei* paper bride: wide sleeve hides the upper arm by design
+intended S07 CUFF_GAP mei* bangle and white glove shaft stand between cuff and hand
+intended S05 ARM_SHORT mother* rounder older body, bent soft arms drawn so
+intended S07 ARM_SHORT mother* rounder older body, bent soft arms drawn so
+intended S08 ARM_SHORT mother* rounder older body, bent soft arms drawn so
+intended S09 ARM_SHORT mother* rounder older body, bent soft arms drawn so
+intended S10 ARM_SHORT mother* rounder older body, bent soft arms drawn so
+intended S05 ARM_SHORT father* folded hands, forearms point toward us
+intended S06 ARM_SHORT father* crouching reach foreshortened toward the bowl
+intended S05 ARM_RATIO father* folded hands, forearms point toward us
+intended S05 ARM_RATIO mother* folded hands, forearms point toward us
+intended S04 HAND_POP jun.near fast grab as the mother takes his hands
+intended S04 LEG_POP father* he runs out, one quick step
