@@ -7,7 +7,7 @@
 //   drumBeat(t s since the first blow, { every 0.45 s, blows 4 }) -> { hit: [left, right] 0..1 (1 = the stick lies on the skin), on 0..1 (how much the skin still rings), n blows so far }; the RIGHT hand begins; 5 f down, 2 f on the skin, 9 f up
 //   bigDrum({ x, y (floor), k, on, n, t, h 2.55 hh, wide 1.24 }) -> { svg, at: { skin: { l, r }, top, foot } }: standing, hide top, rope lacing, wooden pegs; ring on the skin, quivering rope, little sparks of dust while `on`
 // abuelaBody   drum (above; without a drumAt she drums the air) · table (I8; laugh 0..1: shakes, hand before her mouth)
-// godfatherBody("stand", st)   arms hang; snout: dog().at.snout = he bows and his left (screen) hand closes round it: stand him 2.35 hh to the right of the dog, draw the dog between b.back and b.front;  bow 0..1 = how far
+// godfatherBody("stand", st)   arms hang; snout: dog().at.snout = he bows and his left (screen) hand closes round it: stand him 2.2 hh to the right of the dog, draw the dog between b.back and b.front;  bow 0..1 = how far
 // dog({ pose "stand" | "growl", growl 0..1 (blend), x, y (floor, under his belly), k (the PEOPLE's hh; he is 2.8 k high), t, seed, flip (faces left), look }) -> { svg, at: { snout, nose, crown, collar } }   growl: head low, ears back, hackles, lip creased, NO teeth
 // crab({ x, y (ground), k (width of his shell px: 60-220), wave 0..1 (the big claw goes up), walk (phase in steps: 0 = stands), t, seed, flip }) -> { svg, at: { claw, body } }   2-4 KB; breathes, blinks and looks about by itself
 // ===================================================================
@@ -83,7 +83,7 @@ function checks(R, c, sides, rows, colsN) { let s = ""; const [l, r] = sides, at
 const GOD = {
   // stand: arms hang; bow 0..1 = he bends to the dog; near: { grip } (screen-left hand), snout: dog().at.snout = that hand closes round it from above
   stand(st, c) {
-    const u = ease(st.bow ?? (st.snout ? 1 : 0)), R = rig(st, [0, 0], [leanW(0, -300, 200, (st.lean ?? 0) - 23 * u), ([x, y]) => [x - 10 * u * ss(-60, -290, y), y + 20 * u * ss(-60, -290, y)], chestW(0, -480, 90, st), swayW(-420, 200, st, 0.3)], [6.6, st.tall ?? 6.6]); R.c = c; const sk = c.skin, tr = c.trousers, sh = c.shirt;
+    const u = ease(st.bow ?? (st.snout ? 1 : 0)), R = rig(st, [0, 0], [leanW(0, -300, 200, (st.lean ?? 0) - 26 * u), ([x, y]) => [x - 10 * u * ss(-60, -290, y), y + 32 * u * ss(-60, -290, y)], chestW(0, -480, 90, st), swayW(-420, 200, st, 0.3)], [6.6, st.tall ?? 6.6]); R.c = c; const sk = c.skin, tr = c.trousers, sh = c.shirt;
     const nA = st.snout ? { grip: st.snout, pose: "holdHand", side: 1, bend: 1, fit: 1.04, bendMax: 60, ...st.near } : st.near, near = armOf(R, sk, "godfather", "L", { S: [-62, -512], W: [-84, -306], bend: 1, side: -1 }, nA, AW.godfather), far = armOf(R, sk, "godfather", "R", { S: [62, -512], W: u > 0.5 ? [64, -322] : [84, -306], bend: -1, side: 1 }, st.far, AW.godfather);
     const L = [[-1, 0], [1, 1]].map(([m, id]) => leg(R, sk, "godfather", [m * 30, -290], [m * 34, -160], [m * 37, -36], { v: m > 0 ? "side" : "front", size: 1.12, id, planted: true, pelvis: [0, -300], w: [30, 21, 20, 14] })).join("");
     const T = [[-54, -330, 1], [-60, -250], [-62, -170], [-60, -98, 1], [-36, -90], [-12, -96, 1], [-3, -200], [0, -262, 1], [4, -200], [14, -96, 1], [38, -90], [62, -98, 1], [64, -170], [61, -250], [54, -330, 1]];

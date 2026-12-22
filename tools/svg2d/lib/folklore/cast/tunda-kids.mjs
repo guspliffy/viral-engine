@@ -7,11 +7,11 @@
 // st (all poses)   x, y (floor point between the feet; BUST poses: base of the neck, 0.58 hh under the head centre) · k px per hh · t s · seed · flip (true = mirrored; the darned patch stays on his right) · lean deg (0; + = clockwise) · breath 0..1 (1) · sh 0..1 shoulders up
 //        sway (hh/33: hem and shirt lag, -6 .. 6, your own clock) · headYaw · tall hh (nilo 4.4, luz 4.9; view CLOSE / HANDS needs tall: 4.0 so that feet AND head sit where VIEWS puts them; constant per shot) · colours { nilo | luz (skin), shirt, patch, shorts, dress, dressDot }
 //        near / far: arm overrides (near = screen-LEFT arm as drawn, before flip; from behind and in profile: the one nearer to us)
-//        { grip: [x, y] px (the hand's grip point lands there) | at: [x, y] px (wrist), pose (tunda-hands), to + u (blend), ang, side 1 | -1, bend 1 | -1 (elbow side), fit 1.0 .. 1.25 (arm length = distance x fit: 1.03 nearly straight), elbow: [x, y] px, layer, hide, touch }
+//        { grip: [x, y] px (the hand's grip point lands there) | at: [x, y] px (wrist), pose (tunda-hands), to + u (blend), ang, side 1 | -1, bend 1 | -1 (elbow side), fit 1.07 .. 1.25 (arm length = distance x fit: 1.07 nearly straight; without it the arm keeps its length and folds), elbow: [x, y] px, layer, hide, touch }
 //        layer: "front" arm in front, hand over the head | "under" arm behind the sleeve, hand in `hands` | "back" all behind the body | "over" all in `hands`
 // niloBody(pose)   stand (I1; 3/4 to the right) · standSide (I4; front, looks left; near hand out) · bust (4, 7, 19; fist: true = the two whisk pieces, fistAt: [x, y] DU) · lean (24; pull 0..1, near = the arm she pulls) · back (I5, 25; phase in steps, walk 0..1) ·
 //        run (I7; phase 0..1 = a cycle of two steps, ~0.5 s; move him yourself) · table (I8; bust; up 0..1 = both fists up) · sitBetween (14-17; y = soles, at.seat = where he sits, 1.1 hh up; swing 0..1 his feet dangle)
-// luzBody(pose)    stand (I4; 3/4 right; recoil 0..1 = draws back, skirt sweeps; default .3) · bust (16, 18, 22) · whirl (18; bust; u 0..1 linear, ~24 f: right -> left, head first, shoulders 4 f later, cloth last) · pull (24; pull 0..1) · walkBack (25; phase in steps) ·
+// luzBody(pose)    stand (I4; 3/4 right; recoil 0..1 = draws back, skirt sweeps; default .3) · bust (16, 18, 22) · whirl (18; bust; u 0..1 linear, ~24 f: right -> left, head first, shoulders 4 f later, cloth last) · pull (24; pull 0..1; at 1 her head hangs 1 hh to the left of x) · walkBack (25; phase in steps) ·
 //        run (I7; phase = a cycle, ~0.62 s; wind -1..1 = the skirt flies left / right) · runIn (view: "back" 12 | "left" 14; phase = a cycle, ~0.64 s, "left" moves 1.8 hh per 0.32 s) · table (I8; bust; lookUp 0..1, board = y of the table under her neck, DU, -218) ·
 //        overShoulder (35; bust from behind, yaw 120) · back (23; from behind, near = the hand that reaches right)
 // CONTACTS   luz / nilo = st objects. All return { luz, nilo (bodies), at, svg(headL, headN) }:  const r = holdHands({..}); r.svg(luzHead({ ...r.luz.at.headAt, .. }), niloHead({ ...r.nilo.at.headAt, .. }))
@@ -79,7 +79,7 @@ export function rig(st, org = [0, 0], warps = [], tall = null) {
   const T = (p) => { const q = W(p); return [st.x + (q[0] - o2[0]) * s * f, st.y + (q[1] - o2[1]) * s, ...(p[2] ? [1] : [])]; }, P = (L) => L.map(T);
   const back = (z) => [(z[0] - st.x) / s / f + o2[0], (z[1] - st.y) / s + o2[1]];                     // screen -> DU, warps ignored
   const rot = (p) => { const a = W(p), b = W([p[0], p[1] - 4]); return Math.atan2(b[0] - a[0], a[1] - b[1]) / D; };
-  const line = (L, ww = 0.7, o = {}) => taperLine(P(L), w * ww, o), shade = (L, col, op = 1) => `<path d="${path(P(L))}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
+  const line = (L, ww = 0.7, o = {}) => k < 150 && o.col && ww < 0.65 ? "" : taperLine(P(L), w * ww, o), shade = (L, col, op = 1) => `<path d="${path(P(L))}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
   return { k, f, s, w, T, P, back, rot, line, shade, lt: 1, st, F: (L, c, ins, o = {}) => form(P(L), c, ins, { k, w, ...o }) };
 }
 export const leanW = (px, py, h, deg) => { const a0 = deg * D; return ([x, y]) => { const a = a0 * ss(0, 1, (py - y) / h); if (!a) return [x, y]; const dx = x - px, dy = y - py, c = Math.cos(a), s = Math.sin(a); return [px + dx * c - dy * s, py + dx * s + dy * c]; }; };
@@ -97,10 +97,12 @@ export const ARMW = { nilo: { l: [0.62, 0.58], up: [0.135, 0.138, 0.125], fo: [0
 export function armOf(R, sk, who, tag, d, o = {}, AW = ARMW[who]) {
   if (!d || d.hide || o.hide) return null;
   const k = R.k, f = R.f, m = { ...d, ...o }, S = o.S ?? R.T(d.S), own = o.at || o.grip, size = m.size ?? AW.size, side = (m.side ?? 1) * (o.sideAbs ? 1 : f), pose = m.pose ?? "relax", grip = o.grip ?? (o.at ? null : d.G ? R.T(d.G) : null);
-  const rch = o.fit && (grip ?? o.at), fz = rch ? clamp(Math.hypot(rch[0] - S[0], rch[1] - S[1]) / k * (o.fit === true ? 1.0 : o.fit) / (AW.l[0] + AW.l[1]), 0.62, 1) : 1, [l1, l2] = (m.l ?? AW.l).map((v) => v * k * fz), bend = (m.bend ?? 1) * f, H0 = { k, size, side, skin: sk, w: R.w, to: m.to, u: m.u, by: m.by, palm: m.palm ?? 0, scale: m.scale ?? (who === "nilo" ? 0.93 : 1), stroke: m.stroke };
+  let fz = 1, l1, l2; const bend = (m.bend ?? 1) * f, H0 = { k, size, side, skin: sk, w: R.w, to: m.to, u: m.u, by: m.by, palm: m.palm ?? 0, scale: m.scale ?? (who === "nilo" ? 0.93 : 1), stroke: m.stroke };
   let ang = m.ang === undefined || (own && o.ang === undefined && !d.fix) ? 0 : m.ang * (o.sideAbs ? 1 : f), free = m.ang === undefined || (own && o.ang === undefined && !d.fix), W, El, want, fd, ud; const bm = m.bendMax ?? 55;
   for (let i = 0; i < 6; i++) {
     want = grip ? wristFor(pose, { ...H0, ang, grip }) : o.at ?? R.T(m.W); W = want.slice(0, 2);
+    if (o.fit) fz = clamp(Math.hypot(W[0] - S[0], W[1] - S[1]) / k * Math.max(1.07, o.fit === true ? 1.07 : o.fit) / (AW.l[0] + AW.l[1]), 0.42, 1);   // a hand close to its own shoulder: the arm is seen shortened, not folded
+    [l1, l2] = (o.fit ? AW.l : m.l ?? AW.l).map((v) => v * k * fz);
     let dx = W[0] - S[0], dy = W[1] - S[1], L = Math.hypot(dx, dy) || 1; const max = (l1 + l2) * 0.995, soft = max * 0.94; if (L > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(L - soft) / (max - soft))); W = [S[0] + dx / L * e, S[1] + dy / L * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; L = e; }
     const n = Math.max(L, Math.abs(l1 - l2) + 0.12 * k), ca = clamp((l1 * l1 + n * n - l2 * l2) / (2 * l1 * n), -1, 1), a = Math.atan2(dy, dx) + bend * Math.acos(ca); El = o.elbow ?? (m.elbow && d.elbow && !own ? R.T(d.elbow) : [S[0] + Math.cos(a) * l1, S[1] + Math.sin(a) * l1]);
     fd = Math.atan2(W[1] - El[1], W[0] - El[0]); ud = Math.atan2(El[1] - S[1], El[0] - S[0]); if (i === 5) break;
@@ -109,7 +111,7 @@ export function armOf(R, sk, who, tag, d, o = {}, AW = ARMW[who]) {
   const prof = (ws, s) => { const N = ws.length - 1, i = Math.min(N - 1, Math.floor(s * N)), v = s * N - i; return Math.max(1, lerp(ws[i], ws[i + 1], v * v * (3 - 2 * v)) * k - R.w * 0.4); };
   const cut = 0.1 * k, Wc = [W[0] - Math.cos(fd) * cut, W[1] - Math.sin(fd) * cut], bend2 = Math.abs(((fd - ud) / D + 540) % 360 - 180), seg = (A, B, ws, op) => tubePts(Array.from({ length: 7 }, (_, i) => mid(A, B, i / 6)), (s) => prof(ws, s), op), U = path(seg(S, El, AW.up, { root: true })), Fo = path(seg(El, Wc, AW.fo, { root: true, tip: false })), g = TL.uid("a");
   const st = `fill="${INK}" stroke="${INK}" stroke-width="${f1(R.w * 2)}" stroke-linejoin="round"`, q = 0.045 * k, r = 0.014 * k, one = (i) => `<clipPath id="${g}${i}c"><use href="#${g}${i}"/></clipPath><use href="#${g}${i}" fill="${sk.s}"/><g clip-path="url(#${g}${i}c)"><use href="#${g}${i}" x="${f1(-q)}" y="${f1(-q * 0.5)}" fill="${sk.h}"/><use href="#${g}${i}" x="${f1(r - q)}" y="${f1(r * 0.8 - q * 0.5)}" fill="${sk.f}"/></g>`;
-  if (bend2 < 62) { const El2 = mid(El, mid(S, W), 0.25 * clamp(bend2 / 60)), all = [...AW.up.slice(0, 2), mix2(AW.up[2], AW.fo[0]), ...AW.fo.slice(1)], C1 = sample([S, mid(S, El2, 0.5), El2, mid(El2, Wc, 0.5), Wc], 4); const svg1 = form(tubePts(C1, (s) => prof(all, s * (1 - cut / (l1 + l2))), { root: true, tip: false }), sk, "", { k, w: R.w, q: 0.05, rim: 0.012, open: [[0, C1.length - 1], [C1.length, 2 * C1.length - 1]] }); const e1 = C1[C1.length - 1], e0 = C1[C1.length - 3]; fd = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]); return finish(svg1, (d) => prof(all, clamp(1 - d / (l1 + l2)))); }
+  if (bend2 < 62) { const El2 = mid(El, mid(S, W), 0.25 * clamp(bend2 / 60)), all = [...AW.up.slice(0, 2), mix2(AW.up[2], AW.fo[0]), ...AW.fo.slice(1)], C1 = sample([S, mid(S, El2, 0.5), El2, mid(El2, Wc, 0.5), Wc], k < 150 ? 2 : 4); const svg1 = form(tubePts(C1, (s) => prof(all, s * (1 - cut / (l1 + l2))), { root: true, tip: false }), sk, "", { k, w: R.w, q: 0.05, rim: 0.012, open: [[0, C1.length - 1], [C1.length, 2 * C1.length - 1]] }); const e1 = C1[C1.length - 1], e0 = C1[C1.length - 3]; fd = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]); return finish(svg1, (d) => prof(all, clamp(1 - d / (l1 + l2)))); }
   let svg = `<defs><path id="${g}u" d="${U}"/><path id="${g}f" d="${Fo}"/></defs><use href="#${g}u" ${st}/><use href="#${g}f" ${st}/>` + one("u") + one("f");
   if (bend2 > 35) { const n = [-Math.sin(fd), Math.cos(fd)], F = [Math.cos(fd), Math.sin(fd)], sg = Math.sign(Math.sin(fd - ud)) || 1, rr = AW.up[2] * k, t0 = Math.min(l2 * 0.8, rr / Math.tan(Math.max(0.15, (180 - bend2) / 2 * D))), e = (t, v) => [El[0] + F[0] * t + n[0] * sg * rr * v, El[1] + F[1] * t + n[1] * sg * rr * v]; svg += taperLine([e(t0, 0.98), e(t0 - 0.09 * k, 0.9), e(t0 - 0.17 * k, 0.62)], R.w * 0.9, { a: 0, b: 0.7 }); }
   return finish(svg);
@@ -128,7 +130,7 @@ export function teeSleeve(R, A, c, o = {}) {
   if (!A) return ""; const z = aFrame(R, A), L = (o.len ?? 52) / 52, w = o.wid ?? 1, u = o.up ?? 1, q = ([x, y, e]) => z([x > 0 ? x * L : x, y * u * w, e]);
   const pts = [[-9, 14], [-17, 2], [-12, -15], [4, -20.5], [28, -22.5], [53, -25, 1], [57, -9], [57, 8], [52, 25, 1], [30, 20], [12, 16.5]].map(q);
   const nk = o.nk && R.T(o.nk), g = nk ? [nk, mid(nk, q([-2, -19]), 0.55).map((v, i) => v + (i ? -0.03 * R.k * (A.S[1] > nk[1] ? 1 : 0) : 0)), q([-2, -19.6]), q([12, -21.4]), q([26, -22.4])] : null, joint = g ? `<path d="${path([...g, q([14, -6]), A.S.slice(0, 2)].map((p) => [p[0], p[1], 0]))}" fill="${c.f}"/>` : "";
-  return joint + form(pts, c, `<path d="${path([[60, -2], [36, 2], [14, 8], [10, 26], [60, 30]].map(q))}" fill="${c.s}" opacity=".42"/>`, { k: R.k, w: R.w, q: 0.03, open: [[4, 9]] }) + (g ? ink(path(g, false), R.w) : ink(path(pts.slice(1, 5), false), R.w)) + (o.hole === false ? "" : taperLine([[12, 16.5], [2, 15], [-6, 8]].map(q), R.w * 0.8, { a: 0.05, b: 0.7 })) + taperLine([[8, -12], [14, -5], [17, 4]].map(q), R.w * 0.55, { col: c.d, a: 0.5, b: 0.6 }) + taperLine([[50, 6], [40, 6.5], [30, 10]].map(q), R.w * 0.5, { col: c.d, a: 0.1, b: 0.8 });
+  return joint + form(pts, c, `<path d="${path([[60, -2], [36, 2], [14, 8], [10, 26], [60, 30]].map(q))}" fill="${c.s}" opacity=".42"/>`, { k: R.k, w: R.w, q: 0.03, open: [[4, 9]] }) + (g ? ink(path(g, false), R.w) : ink(path(pts.slice(1, 5), false), R.w)) + (o.hole === false ? "" : taperLine([[12, 16.5], [2, 15], [-6, 8]].map(q), R.w * 0.8, { a: 0.05, b: 0.7 })) + (R.k < 150 ? "" : taperLine([[8, -12], [14, -5], [17, 4]].map(q), R.w * 0.55, { col: c.d, a: 0.5, b: 0.6 }) + taperLine([[50, 6], [40, 6.5], [30, 10]].map(q), R.w * 0.5, { col: c.d, a: 0.1, b: 0.8 }));
 }
 // puff sleeve with its band, dots and gathers. o = { size, up }
 export function puffSleeve(R, A, c, dot, o = {}) {
@@ -154,7 +156,7 @@ const mixP = (a, b, u) => a.map((p, i) => mid(p, b[i], u));
 export function leg(R, sk, who, hip, knee, ankle, o = {}) {
   const fr = clamp(+(o.far ?? 0)), [wh, wk, wc, wa] = o.w ?? (who === "nilo" ? [17, 14.5, 14, 11] : [15, 12, 12.2, 9]), c = fr ? { f: mix(sk.f, sk.s, 0.55 * fr), s: mix(sk.s, sk.d, 0.5 * fr), d: sk.d, h: mix(sk.h, sk.f, fr) } : sk, a = (o.rot ?? 0) * D, sx = o.sx ?? 1, z = o.size ?? 1;
   const A = FOOT[o.v ?? "front"], B = o.to && o.u ? FOOT[o.to] : null, uu = clamp(o.u ?? 0), G = (g) => B ? mixP(A[g], B[g], uu) : A[g], ro = ([x, y]) => { x *= sx * z; y *= z; return R.T([ankle[0] + x * Math.cos(a) - y * Math.sin(a), ankle[1] + x * Math.sin(a) + y * Math.cos(a)]); }, ST = B ? A.st.map((s, i) => mixP(s, B.st[i], uu)) : A.st;
-  const Cn = sample([hip, mid(hip, knee, 0.55), knee, mid(knee, ankle, 0.5), ankle].map(R.T), 3), w = (s) => (s < 0.5 ? lerp(wh, wk, ease(s * 2)) : s < 0.72 ? lerp(wk, wc, ease((s - 0.5) / 0.22)) : lerp(wc, wa, ease((s - 0.72) / 0.28))) * R.s;
+  const Cn = sample([hip, mid(hip, knee, 0.55), knee, mid(knee, ankle, 0.5), ankle].map(R.T), R.k < 150 ? 2 : 3), w = (s) => (s < 0.5 ? lerp(wh, wk, ease(s * 2)) : s < 0.72 ? lerp(wk, wc, ease((s - 0.5) / 0.22)) : lerp(wc, wa, ease((s - 0.72) / 0.28))) * R.s;
   const pts = tubePts(Cn, w, { tip: false }), h = o.hem ?? 0, n = Cn.length;
   const shadow = h ? `<path d="${path(tubePts(Cn.slice(0, Math.max(3, Math.round(n * h))), (s) => w(s * h) + 4))}" fill="${c.s}" opacity=".8"/>` : "";
   let s = form(pts, c, shadow, { k: R.k, w: R.w, q: 0.06, open: [[0, n - 1], [n, 2 * n - 1]] });
@@ -308,9 +310,9 @@ const NILO = {
   },
 };
 // one leg running at us: phase -> knee, ankle (x = outwards), foot view, z (1 = close to us, -1 = behind)
-const RUNF = [[0, 24, -104, 6, -36, 1, 0], [0.14, 21, -98, 14, -30, 0.6, 0], [0.3, 20, -98, 24, -42, -0.1, 0.4], [0.46, 24, -106, 37, -90, -0.8, 1], [0.6, 26, -110, 38, -112, -1, 1], [0.76, 30, -122, 30, -88, 0, 0.45], [0.9, 31, -124, 15, -62, 0.9, 0]];   // phase, knee x y, ankle x y, z, hang
+const RUNF = [[0, 24, -104, 6, -36, 1, 0], [0.14, 21, -98, 14, -30, 0.6, 0], [0.3, 20, -98, 24, -42, -0.1, 0.4], [0.46, 24, -106, 37, -90, -0.8, 1], [0.6, 26, -110, 38, -112, -1, 1], [0.74, 29.5, -120, 31, -92, -0.1, 0.5], [0.84, 31, -124, 23, -73, 0.5, 0], [0.93, 31, -124, 15, -62, 0.9, 0]];   // phase, knee x y, ankle x y, z, hang
 function runFront(p, who) {
-  const [kx, ky, ax, ay, z, hg] = cyc(RUNF, p), q = ((p % 1) + 1) % 1, up = q > 0.76 ? ss(0.76, 0.92, q) : 1 - ss(0.03, 0.14, q), h = ease(hg), s = who === "luz" ? 1.1 : 1, e = who === "luz" ? 0.8 : 1;
+  const [kx, ky, ax, ay, z, hg] = cyc(RUNF, p), q = ((p % 1) + 1) % 1, up = q > 0.5 ? ss(0.845, 0.95, q) : 1 - ss(0.03, 0.14, q), h = ease(hg), s = who === "luz" ? 1.1 : 1, e = who === "luz" ? 0.8 : 1;
   return { k: [kx * e, ky * s], a: [ax * e, (ay + 34) * s - 34], z, ...(h > 0.001 ? { v: "front", to: "hang", u: h } : { v: "front", to: "up", u: up }) };
 }
 const sideArm = (x, s) => { const u = ease((s + 1) / 2), e = [lerp(-56, 24, u), lerp(-318, -294, u) + 10 * Math.sin(Math.PI * u)], w = [lerp(-34, 66, u), lerp(-262, -330, u) + 14 * Math.sin(Math.PI * u)]; return { elbow: [x + e[0], e[1]], W: [x + w[0], w[1]] }; };
@@ -395,7 +397,7 @@ const LUZ = {
       const R = rig(st, [0, 0], [leanW(0, -150, 200, (st.lean ?? 0) + 3 * Math.sin(a)), ([x, y]) => [x, y + 6 * Math.cos(2 * (a - 0.9)) * ss(-60, -170, y)], chestW(0, -340, 62, st)], [4.9, (st.tall ?? 4.9) - 0.1]); R.c = c;
       const K0 = [[0, 14, -112, 14, -58, 0], [0.16, 15, -106, 15, -40, 0], [0.34, 15, -100, 13, -32, 0.1], [0.5, 15, -92, 14, -84, 1], [0.64, 17, -96, 18, -104, 1], [0.8, 19, -112, 18, -84, 0.6], [0.92, 17, -116, 15, -66, 0.1]], one = (q, m, id) => { const [kx, ky, ax, ay, h] = cyc(K0, q); return { z: h, s: leg(R, sk, "luz", [m * 15, -180], [m * kx, ky], [m * ax, ay], { v: "heel", to: "kick", u: clamp(h), sx: m, hem: 0.5, id, fore: 0.7 }) }; }, L = [one(p, -1, 0), one(p + 0.5, 1, 1)].sort((x, y) => x.z - y.z);
       const H = [[-82, -138], [-56, -126], [-28, -120], [0, -120], [28, -120], [56, -126], [82, -138]].map(([x, y], i) => [x + 9 * Math.sin(a - 0.5), y + 7 * Math.sin(2 * a - i * 0.8) + 6 * Math.sin(a) * (x / 80)]), K = skirt(R, c.dress, c.dot, { waist: WAIST, left: [[-52, -268], [-68, -210]], right: [[52, -268], [68, -210]], hem: H, inside: [[-40, -122], [0, -116], [40, -122]], band: 0.86, folds: [[0.17], [0.36, 0.01, 0.8], [0.5], [0.66, 0.01, 0.75], [0.84]] });
-      const s = Math.sin(a), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[90, -306], [124, -264]], [[84, -300], [58, -328]]), side: m, pose: "fist", layer: "back" }, o), near = A(1, s, "R", st.near), far = A(-1, -s, "L", st.far);
+      const s = Math.sin(a), A = (m, z, tag, o) => armOf(R, sk, "luz", tag, { S: [m * 40, -360], ...rowArm(m, z, [[90, -306], [124, -264]], [[86, -302], [80, -258]]), side: m, pose: "fist", layer: "back" }, o), near = A(1, s, "R", st.near), far = A(-1, -s, "L", st.far);
       return pack(R, "luz", st, { legs: K.back + L.map((x) => x.s).join(""), body: K.front + bodiceBack(R) + belt(R), arms: [lay("far", far, puff(R, far, c, -1)), lay("near", near, puff(R, near, c, 1))], head: [2, -440], extra: { yaw: 180 } });
     }
     const R = rig(st, [0, 0], [leanW(0, -170, 200, (st.lean ?? 0) + 9), ([x, y]) => [x, y + 6 * Math.cos(2 * (a - 0.7)) * ss(-60, -170, y)], chestW(0, -340, 62, st)], [4.9, (st.tall ?? 4.9) - 0.12]); R.c = c;
@@ -446,7 +448,7 @@ export function holdFace({ luz, nilo, close = 1, luzPose = "walkBack", niloPose 
 }
 // 24: she drags him by one arm with both hands, her whole weight; he leans the other way. pull 0..1; t gives the small jerks. at = where the hands meet
 export function pullArm({ luz, nilo, pull = 1, at }) {
-  const l0 = quiet(() => luzBody("pull", { ...luz, pull })), n0 = quiet(() => niloBody("lean", { ...nilo, pull })), a = l0.at.T([20, -340]), b = n0.at.T([-37, -328]), P = at ?? [lerp(a[0], b[0], 0.56), lerp(a[1], b[1], 0.6) + 0.06 * luz.k], q = [P[0] + 0.24 * luz.k, P[1] + 0.03 * luz.k];
+  const l0 = quiet(() => luzBody("pull", { ...luz, pull })), n0 = quiet(() => niloBody("lean", { ...nilo, pull })), a = l0.at.T([20, -340]), b = n0.at.T([-37, -328]), P = at ?? [lerp(a[0], b[0], lerp(0.56, 0.455, pull)), lerp(a[1], b[1], 0.6) + 0.06 * luz.k], q = [P[0] + 0.24 * luz.k, P[1] + 0.03 * luz.k];
   const N = niloBody("lean", { ...nilo, pull, near: { pose: "held", grip: P, bend: 1, side: -1, fit: 1.03, ...nilo.near } }), L = luzBody("pull", { ...luz, pull, near: { pose: "holdHand", grip: P, bend: 1, side: 1, fit: 1.05, ...luz.near }, far: { pose: "wristGrip", grip: q, bend: 1, side: 1, fit: 1.05, ...luz.far } }), p = L.at.parts;
   return { luz: L, nilo: N, at: { meet: P }, svg: (h1 = HV, h2 = HV) => h1.back + L.back + L.front + h1.front + plain(N, h2) + p.far + p.near };
 }
