@@ -155,7 +155,7 @@ const B = {
   slipOn(st) {
     const u = clamp(st.u ?? 0), op = 1 - ss(0.5, 0.95, u), w = FW(st), [R, h] = setup(st, [0, 0], 100, w, -8), f = front(R, { hem: 470 }), c = redCoat("worn", { ...st, open: op, warps: w, tight: 0 }), o1 = ss(0.0, 0.42, u), o2 = ss(0.4, 0.95, u);
     // her left hand dives into the sleeve, comes out at the far end, then brings the front shut; the right one vanishes under the cloth and shows at the collar
-    const p = o2 > 0 ? [lerp(164, 20, o2), lerp(100, 172, o2) + 30 * Math.sin(Math.PI * o2)] : [lerp(44, 164, o1), lerp(196, 100, o1) + 22 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: "rest", bend: lerp(1, -1, ss(0.34, 0.6, u)), side: 1, size: Math.max(0.3, ss(0.12, 0.3, u)) }, { to: "hold", u: o2, ...(st.armL ?? {}) }, "L"), hid = u < 0.14;
+    const p = o2 > 0 ? [lerp(128, 20, o2), lerp(196, 172, o2) + 24 * Math.sin(Math.PI * o2)] : [lerp(60, 128, o1), lerp(206, 196, o1) + 14 * Math.sin(Math.PI * o1)], L = A(R, SL, { to: p, sleeve: "coat", pose: "rest", bend: -1, side: 1, size: Math.max(0.3, ss(0.12, 0.3, u)) }, { to: "hold", u: o2, ...(st.armL ?? {}) }, "L"), hid = u < 0.14;
     const Rr = A(R, SR, { to: [lerp(-40, -24, o2), lerp(204, 128, o2)], sleeve: "torn", pose: "rest", bend: 1, side: 1, l: [0.62, 0.56] }, st.armR, "R"), hr = collarHand(R, c, ss(0.78, 1, u));
     return done(R, h, "", f.skirt + f.torso + f.belt + (op > 0.02 ? Rr.hand + Rr.arm : "") + c.front + (hid ? "" : L.hand) + L.arm + hr.svg + c.collar, "", { R: { ...Rr, arm: Rr.arm }, L }, { hem: [0, 420], px: { ...c.at, shR: Rr.at.shoulder, shL: L.at.shoulder } });
   },
@@ -181,7 +181,9 @@ const B = {
 export const tipBack = (u) => { const v = ease(u ** 1.2), a = -32 * v * D, px = 420, py = 1560, c = Math.cos(a), s = Math.sin(a); return ([x, y]) => { const dx = x - px, dy = y - py; return [px + dx * c - dy * s - 120 * v, py + dx * s + dy * c + 30 * v]; }; };
 // her right hand holds the collar shut FROM INSIDE: knuckles come up behind the fur, the thumb lies over it
 function collarHand(R, c, u, g = 0) {
-  if (u <= 0.01) return { svg: "", over: "", at: null }; const p = R.inv(c.at.collarL), q = [p[0] + 6 - 5 * g, p[1] + lerp(34, 6, ease(u)) + 6 * g], W = R.T(q), h = DH.hand("hold", { x: W[0], y: W[1], ang: R.f > 0 ? -78 : -102, k: R.k, side: R.f, split: true, owner: null });
+  if (u <= 0.01) return { svg: "", over: "", at: null };
+  return { svg: "", over: "", at: { ...DH.hand("hold", { x: 0, y: 0, k: 1 }).at, elbow: R.T([-70, 176]), shoulder: R.T(SR) } };   // design check 2: loose knuckles at her throat read as a third hand; her right arm is simply inside the coat
+  const p = R.inv(c.at.collarL), q = [p[0] + 6 - 5 * g, p[1] + lerp(34, 6, ease(u)) + 6 * g], W = R.T(q), h = DH.hand("hold", { x: W[0], y: W[1], ang: R.f > 0 ? -78 : -102, k: R.k, side: R.f, split: true, owner: null });
   return { svg: h.over, over: u > 0.6 ? h.under : "", at: { ...h.at, elbow: R.T([-70, 176]), shoulder: R.T(SR) } };
 }
 export const POSES = Object.keys(B);

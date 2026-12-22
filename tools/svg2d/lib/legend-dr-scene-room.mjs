@@ -134,7 +134,7 @@ function bolt(t, x) {
   // her left hand leans flat on the planks above the bolt (so the bolt stays clear), comes down and strokes the torn red sleeve once (66.75 - 67.42), goes back to the wood
   const g0 = quiet(() => gudrunBody("hold", { ...G(t), k, t, seed: 3, armR: { grip: bar } })), aR = g0.at.handR, el = arr(aR.elbow), wr = arr(aR.wrist), gs = G(t);
   const strokeAt = mixP(el, wr, key(t, [[66.8, 0.16], [67.42, 0.62]])), up = late ? key(t, [[65.95, 0], [66.8, 1], [67.42, 1], [68.2, 0]]) : 0;
-  const onWood = [936 + (late ? 0 : key(t, [[57.6, 0], [57.74, 5]])), 912], q3 = (a, b, c) => a * 2 * (up - 0.5) * (up - 1) - b * 4 * up * (up - 1) + c * 2 * up * (up - 0.5), to = [q3(onWood[0], 915, strokeAt[0]), q3(onWood[1], 1235, strokeAt[1] - 0.1 * k)];
+  const onWood = [940 + (late ? 0 : key(t, [[57.6, 0], [57.74, 5]])), 1020], q3 = (a, b, c) => a * 2 * (up - 0.5) * (up - 1) - b * 4 * up * (up - 1) + c * 2 * up * (up - 0.5), to = [q3(onWood[0], 915, strokeAt[0]), q3(onWood[1], 1235, strokeAt[1] - 0.1 * k)];
   // the elbow hangs under the arm on the wood and sticks out to the right on the sleeve: it changes sides through a straight arm, so nothing flips
   const shL = arr(g0.at.shL), ang = lerp(-78, 168, up), wrL = [to[0] - 0.3 * k * Math.cos(ang * Math.PI / 180), to[1] - 0.3 * k * Math.sin(ang * Math.PI / 180)], dL = Math.hypot(wrL[0] - shL[0], wrL[1] - shL[1]) || 1, out = key(up, [[0, 0.3], [1, -0.34]]) * k;
   const elbow = [lerp(shL[0], wrL[0], 0.46) - (wrL[1] - shL[1]) / dL * out, lerp(shL[1], wrL[1], 0.46) + (wrL[0] - shL[0]) / dL * out], half = Math.max(0.42, Math.hypot(dL / 2, out) / k), armL = { grip: to, pose: "flat", ang, elbow, bendMax: 80, bend: out >= 0 ? 1 : -1, l: [half * 1.2, half * 1.2] };
@@ -156,7 +156,7 @@ function bolt(t, x) {
   const inner = r.back + shade + r.mid + her + s.svg + r.front + r.over;
   if (!late) return cam(key(t, [[56.8, 1.03], [58.6, 1.09]]), [600, 1010], [556, 1010], inner);
   // 20a on the sister, then one move up to Gudrun, then slowly closer to her face; at the lift it gives way to hand and bolt
-  const z = key(t, [[63.1, 1.13], [65.1, 1.17], [65.9, 1.14], [68.35, 1.24], [69.3, 1.1]]), wp = key(t, [[63.1, [226, 1130]], [65.12, [226, 1130]], [65.9, [570, 810]], [68.35, [590, 830]], [69.3, [540, 930]]]), sp = key(t, [[63.1, [322, 1080]], [65.12, [330, 1080]], [65.9, [520, 850]], [68.35, [500, 850]], [69.3, [500, 930]]]);
+  const z = key(t, [[63.1, 1.13], [65.1, 1.17], [65.9, 1.14], [68.35, 1.24], [69.3, 1.1]]), wp = key(t, [[63.1, [226, 1130]], [65.12, [226, 1130]], [65.9, [570, 810]], [68.35, [590, 830]], [69.3, [640, 930]]]), sp = key(t, [[63.1, [322, 1080]], [65.12, [330, 1080]], [65.9, [520, 850]], [68.35, [500, 850]], [69.3, [500, 930]]]);
   return cam(z, wp, sp, inner);
 }
 
@@ -198,7 +198,7 @@ function runOff(t, x) {
   const shade = `<path d="${smoothPath([[-0.7, 0], [0, -0.13], [1.3, -0.05], [1.5, 0.08], [0.2, 0.16]].map(([a, b]) => [sx + a * ks, feet + b * ks]), true, 0.5)}" fill="${DR.M.snowD}" opacity="0.7"/>`;
   // Gudrun alone, near us; the free hand goes after her and stays in the air
   const G = (q) => ({ x: 330 + key(q, [[T0, -14], [T0 + 0.5, 6], [83.6, 12]]), y: 800, lean: key(q, [[T0, 0], [T0 + 0.5, 5], [83.6, 6]]), headYaw: key(q, [[T0, 34], [T0 + 0.35, 58]]), headRoll: key(q, [[T0, 0], [T0 + 0.5, 4]]), sway: 0.3 * Math.sin(q * 2), hem: 4.8 });
-  const reach = key(t, [[T0 - 0.1, 0], [T0 + 0.62, 1]]), over = kick(t, T0 + 0.6, 10, 1.6, 4), g = gudrun("front", (q) => ({ ...G(q), tight: 0.95, armL: { tip: [lerp(520, 806, reach) + over, lerp(1400, 1046, reach) - 30 * Math.sin(Math.PI * reach) + 5 * Math.sin(t * 3.1)], pose: "rest", to: "reach", u: reach, l: [lerp(0.8, 0.66, reach), lerp(0.76, 0.62, reach)] } }), t, 232, { expr: { from: "strain", to: "fear", u: ease((t - T0) / 0.3) }, bodyYaw: 44, look: [0.95, 0.1], blink: t < 82.6 ? 0 : blinkAt(t, 3) }, false);
+  const reach = key(t, [[T0 - 0.55, 0], [T0 + 0.25, 1]]), over = kick(t, T0 + 0.6, 10, 1.6, 4), g = gudrun("front", (q) => ({ ...G(q), tight: 0.95, armL: { tip: [lerp(520, 806, reach) + over, lerp(1400, 1046, reach) - 30 * Math.sin(Math.PI * reach) + 5 * Math.sin(t * 3.1)], pose: "rest", to: "reach", u: reach, l: [lerp(0.8, 0.66, reach), lerp(0.76, 0.62, reach)] } }), t, 232, { expr: { from: "strain", to: "fear", u: ease((t - T0) / 0.3) }, bodyYaw: 44, look: [0.95, 0.1], blink: t < 82.6 ? 0 : blinkAt(t, 3) }, false);
   return cam(key(t, [[x.f0, 1.06], [x.f1, 1.12]]), [600, 1050], [540, 1040], r.back + `<clipPath id="${id}"><rect x="540" y="380" width="302" height="1262"/></clipPath><g clip-path="url(#${id})">${prints.join("")}${shade}${s.svg}</g>` + r.mid + pool(G(t).x + 6, 1905, 520) + g.svg + r.front + r.over);
 }
 
