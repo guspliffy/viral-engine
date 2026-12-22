@@ -164,8 +164,8 @@ function clockShot(t, S) {
 }
 const backs = (t, kq, tq) => { const k = person("kate", "backBust", { t, seed: 1, ...root("kate", "backBust", kq.k, false, kq.head), ...kq }, { bodyYaw: 180, ...kq.h }), b = person("tom", "runBack", { t, seed: 3, phase: 0, ...root("tom", "runBack", tq.k, false, tq.head), ...tq }, { bodyYaw: 180, ...tq.h }); return { k, b, svg: tq.first ? b.svg + k.svg : k.svg + b.svg }; };
 function shot6(t) {
-  const c = view("CLOCKW", 1.02, [540, 800], [540, 880]), u = ss(t, 12.8, 15.4) * 0.55 + lin(t, 12.8, 15.4) * 0.45, a = ss(t, 12.75, 13.1) * (1 - ss(t, 15.35, 15.65)), hd = lerp(16, -20, ss(t, 13.0, 15.2)), lt = { from: -1, col: E.coldRim, a: 0.55 * a + 0.25, cold: a };
-  return clockShot(t, { cam: c, room: { passing: { u, a } }, z: lerp(1, 1.05, ss(t, 12.7, 15.9)), about: [440, 760], people: () => backs(t, { k: 330, head: [330, 1600 + 10 * ss(t, 13, 13.4)], light: lt, h: { yaw: norm(180 - hd), pitch: -4, light: lt } }, { k: 320, head: [720 - 26 * ss(t, 13.4, 14.4), 1660 + 14 * ss(t, 13.1, 13.5)], light: lt, h: { yaw: norm(180 - hd * 1.2 + 6), pitch: -4, light: lt } }).svg });
+  const c = view("CLOCKW", 1.02, [540, 800], [540, 985]), u = ss(t, 12.8, 15.4) * 0.55 + lin(t, 12.8, 15.4) * 0.45, a = ss(t, 12.75, 13.1) * (1 - ss(t, 15.35, 15.65)), hd = lerp(16, -20, ss(t, 13.0, 15.2)), lt = { from: -1, col: E.coldRim, a: 0.55 * a + 0.25, cold: a };
+  return clockShot(t, { cam: c, room: { passing: { u, a } }, z: lerp(1, 1.05, ss(t, 12.7, 15.9)), about: [440, 860], people: () => backs(t, { k: 330, head: [330, 1665 + 10 * ss(t, 13, 13.4)], light: lt, h: { yaw: norm(180 - hd), pitch: -4, light: lt } }, { k: 320, head: [720 - 26 * ss(t, 13.4, 14.4), 1725 + 14 * ss(t, 13.1, 13.5)], light: lt, h: { yaw: norm(180 - hd * 1.2 + 6), pitch: -4, light: lt } }).svg });
 }
 function shot7(t, x) {
   const c = view("CLOCKW", 1.34, [600, 1240], [600, 960]), k = 392, w = warm(-1, 0.75), tk = x.talk("L06", t), tug = Math.sin(Math.PI * lin(t, 16.3, 16.6)) + Math.sin(Math.PI * lin(t, 16.9, 17.25)), hu = lin(t, 17.4, 17.6), want = ss(t, 16.75, 16.95) * (1 - ss(t, 17.35, 17.42));
@@ -214,14 +214,15 @@ function shot10(t, x) {
 
 // ================================================================ KWALL close
 function shot36(t, x) {
-  const c = view("KWALL", 1.95, [540, 900], [540, 930]), k = 486, b = lin(t, 86.6, 88.0), below = lerp(0.001, 1, b), on = ss(t, 86.55, 87.1), lt = { from: 1, a: 0.55 * on, cold: 1, below: on > 0 ? below : undefined }, near = ss(t, 86.9, 88.1);
+  const c = view("KWALL", 1.95, [540, 900], [540, 930]), k = 486, b = lin(t, 86.6, 88.0), below = lerp(0.001, 1, b), on = ss(t, 86.55, 87.1), lt = { from: 1, col: E.coldRim, a: 0.6 * on, cold: 1, below: on > 0 ? below : undefined }, near = ss(t, 86.9, 88.1);
   const look = key(t, [[86.4, [0.1, 0.0]], [86.65, [0.35, 0.75]], [87.2, [0.3, 0.45]], [87.8, [0.12, 0.1]], [88.1, [0, 0.02]], [89.3, [0, 0.02]]]), mo = ss(t, 88.45, 88.75);
   const C = DC.cottage("KWALL", t, { over: c.over, ...frozen(t), coatOnPeg: false, fire: 0.35, headLight: [] }), K = person("kate", "front", { ...root("kate", "front", k, false, [540, 945]), k, t, seed: 1, lean: -1.5 * near, breath: 1 - 0.8 * ss(t, 87.6, 88.1), chest: 0.8 * ss(t, 88.3, 88.7), light: lt }, { expr: { from: "listening", to: "dread", u: ss(t, 86.7, 87.5) }, yaw: 0, pitch: -3 * near, look, talk: 0.75 * mo, mirror: ss(t, 87.35, 88.0), light: lt, blink: t < 86.75 ? Math.max(0, 1 - Math.abs(t - 86.56) / 0.1) : 0 });
   const gid = DU.uid("sk"), dark = `<rect width="1080" height="1920" fill="#2c1c40" opacity=".74" style="mix-blend-mode:multiply"/>`, py = lerp(2100, 1500, eo(t, 86.5, 88.0));
-  return camG(C.back + C.mid + C.front + dark + soft(540, py, 900, E.glow, 0.34 * on) + K.svg + soft(540, py + 260, 760, E.glow, 0.2 * on) + `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#3c3468"/></linearGradient><rect y="1230" width="1080" height="800" fill="url(#${gid})" style="mix-blend-mode:multiply"/>`, lerp(1, 1.06, ss(t, 86.4, 88.9)), [540, 930]);
+  return camG(C.back + C.mid + C.front + dark + soft(540, py, 900, E.glow, 0.34 * on) + K.svg + soft(540, py + 260, 760, E.glow, 0.2 * on) + `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#3c3468"/></linearGradient><rect y="1230" width="1080" height="800" fill="url(#${gid})" style="mix-blend-mode:multiply"/>`, lerp(1, 1.13, ss(t, 86.4, 88.9)), [540, 940]);
 }
 
 const SHOTS = { 1: shot1, 2: shot2, 3: shot3, 4: shot4, 5: shot5, 6: shot6, 7: shot7, 8: shot8, 9: shot9, 10: shot10, 11: shot11, 12: shot12, "20A": shot20A, 23: shot23, 34: shot34, 35: shot35, 36: shot36 };
 const COLDS = new Set(["1", "2", "3", "4", "5", "12", "20A"]);
 export function draw(shot, t, x) { const f = SHOTS[shot]; if (!f) throw new Error(`scene-door: no shot ${shot} (have ${Object.keys(SHOTS).join(", ")})`); // a little of the room's own warm paint stays in his cold light (key-I1 is saturated), the board's mood is the base
-  if (COLDS.has(String(shot))) DU.mood("cold", "room", 0.55); else if (shot === 36) DU.mood("midnight", "cold", 0.4); return f(t, x); }
+  if (COLDS.has(String(shot))) DU.mood("cold", "room", 0.55); else if (shot === 36) DU.mood("midnight", "cold", 0.4);
+  return `<rect width="1080" height="1920" fill="${M.woodD}"/>` + f(t, x); }   // no white hair lines between the leaves
