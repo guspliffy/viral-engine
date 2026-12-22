@@ -24,6 +24,9 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
 
+## Animals (23 Dec 2026)
+- `animals/`: dog, cat, crow, owl, hen, rooster, chick, small birds, gull; `animal(kind, { look, script })`, every yaw, 33 looks, walk to flight. Table: `animals/ANIMALS.md`. Clip: `proof/animals-board.mjs`, check: `proof/animals-check.mjs`. Horse: `../cast/faxi.mjs`.
+
 ## Grown from videos (10 Dec 2026): pick by name, never copy video code
 - Slot values added by Kishi (#501): man head `fine`, hair `locks`, face `clean`, garment `pano`, palette `wine` (+ `trimBand()` export);
   woman keys `wrap` / `beads` / `skirtBand` / `bandMark` / `noTails`; child key `hemBand`; face keys `nose`, `blush` for deep skins.

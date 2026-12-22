@@ -11,6 +11,12 @@ export function animal(kind, o = {}) {
   const draw = (t, at = {}) => drawIt(A, play(t), { ...base, ...at });
   return { A, state: play, draw, svg: (t, at = {}) => { const a = { ...base, ...at }; return (a.shadow === false || a.flat ? "" : shadow(A, play(t), a)) + draw(t, at).svg; }, at: (t, at) => draw(t, at).at };
 }
+// far birds that cross the sky: flock({ kind, n, x, y, w, h, k, dir: 1 | -1, speed, col, seed }) -> svg(t). One flat colour, every bird with its own beat
+export function flock({ kind = "crow", look, n: N = 9, x = 540, y = 500, w = 700, h = 260, k = 1.6, dir = 1, speed = 1, col = "#1c1a30", seed = 1, glide } = {}) {
+  const r = (i, q) => { const v = Math.sin((i + 1) * 12.9898 + (seed * 7 + q) * 78.233) * 43758.5453; return v - Math.floor(v); }, v = BIRDS[kind].fly.speed * speed * 0.5;
+  const list = Array.from({ length: N }, (_, i) => { const z = 0.75 + 0.5 * r(i, 1); return animal(kind, { look, k: k * z, seed: seed * 31 + i, yaw: dir * (74 + 26 * r(i, 2)), x: x + (r(i, 3) - 0.5) * w, y: y + (r(i, 4) - 0.5) * h, still: true, script: [{ at: -r(i, 5) * 2, do: "fly", enter: true, exit: true, from: 0, dist: v * (0.9 + 0.2 * r(i, 6)) * 20, up: (r(i, 7) - 0.5) * 60, dur: 20, beat: 0.9 + 0.25 * r(i, 8), glide }] }); });
+  return (t) => list.map((b) => b.draw(t, { flat: col }).svg).join("");
+}
 export function shadow(A, s, a) {
   const k = a.k * A.size, yw = (a.yaw + s.root.h) * Math.PI / 180, y0 = a.yaw * Math.PI / 180, st = Math.sin(a.tilt * Math.PI / 180), fl = s.floor ?? 0, x = a.x + a.k * (s.root.x * Math.sin(y0) + s.root.z * Math.cos(y0)), y = a.y - a.k * fl + a.k * st * (s.root.x * Math.cos(y0) - s.root.z * Math.sin(y0));
   const h = Math.max(0, (s.root.y ?? 0) - fl) / A.size, up = A.bird ? (s.shade ?? 1) / (1 + h / (A.B.pose.stand.ch * 3)) : 1; if (up < 0.12) return "";   // a flying bird's shadow grows fainter and smaller
