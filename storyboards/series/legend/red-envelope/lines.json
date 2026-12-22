@@ -48,19 +48,19 @@
    "L03",
    "J",
    "Is that... hair?",
-   "puzzled, uneasy"
+   "puzzled, a little disgusted, clear normal voice"
   ],
   [
    "L04",
    "M",
    "She chose you!",
-   "overjoyed, crying with happiness, loud"
+   "overjoyed, crying with happiness, loud and clear"
   ],
   [
    "L05",
    "J",
-   "Who?",
-   "confused, startled"
+   "Who? Who chose me?",
+   "confused, startled, clear"
   ],
   [
    "L06",
@@ -107,8 +107,8 @@
   [
    "L13",
    "J",
-   "Marry me.",
-   "nervous, happy, full of love"
+   "Lin... marry me.",
+   "nervous, happy, full of love, clear normal voice"
   ],
   [
    "L14",
@@ -119,32 +119,32 @@
   [
    "L15",
    "J",
-   "I saved up.",
-   "a bit too quick, smiling, lying"
+   "I saved up for it.",
+   "a bit too quick, smiling, clear normal voice"
   ],
   [
    "L16",
    "L",
    "Jun... my finger.",
-   "puzzled, then frightened"
+   "puzzled, then frightened, clear"
   ],
   [
    "L17",
    "N",
    "When it reaches her heart, she's gone.",
-   "grim, urgent"
+   "grim, urgent, clear"
   ],
   [
    "L18",
    "L",
    "Jun... who is she?",
-   "shocked, hurt, clear"
+   "shocked, hurt, clear full voice, normal volume"
   ],
   [
    "L19",
    "E",
    "His wife.",
-   "calm, sweet, very sure"
+   "calm, sweet, very sure, full clear voice"
   ],
   [
    "L20",
@@ -168,7 +168,7 @@
    "L23",
    "J",
    "Mei... will you marry me?",
-   "broken, crying, giving up, sincere"
+   "crying, giving up, sincere, clear voice"
   ],
   [
    "L24",
@@ -179,8 +179,8 @@
   [
    "L25",
    "E",
-   "Yes.",
-   "happy, soft, clear"
+   "Yes. I will.",
+   "happy, sweet, full clear voice"
   ],
   [
    "L26",
@@ -204,13 +204,22 @@
    "L29",
    "L",
    "I've got you.",
-   "relieved, loving, warm"
+   "relieved, loving, warm, full clear voice"
   ],
   [
    "L30",
    "L",
    "Jun? Say something.",
-   "loving, then suddenly worried"
+   "loving, then suddenly worried, clear"
   ]
- ]
+ ],
+ "say": {
+  "L14": "Joon... where did you get this?",
+  "L16": "Joon... my finger!",
+  "L18": "Joon... who is she?",
+  "L21": "Joon, I can't feel my face.",
+  "L23": "May... will you marry me?",
+  "L30": "Joon? Say something.",
+  "L03": "Is that... hair?"
+ }
 }

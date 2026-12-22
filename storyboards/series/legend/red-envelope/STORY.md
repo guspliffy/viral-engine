@@ -29,16 +29,16 @@ answers "why don't they just burn her?" and prepares the last picture; his white
 | 2 | 2.2 | L02 N "Somebody left it there. And they're watching." | Very close: a gold ring falls out of the envelope into his palm, alone and big. His hand closes on it. Behind him, in a dark shop front, a door stands open a crack: three pairs of eyes. | gold tik; low strings | 5 | who? |
 | 3 | 4.8 | L03 J "Is that... hair?" | He lifts out a lock of black hair, tied with red thread, and rubs his wrist as if something had touched it. Beside his cheek the painted face; in her paper hair one lock is missing, exactly there. | rustle; string climbs | 5 | it's HERS |
 | 4 | 6.8 | L04 M "She chose you!" | The doors fly open, warm light: a mother and father run out, crying with joy, and take both his hands. Behind him nobody is there any more. | doors, drum | 5 | who chose? |
-| 5 | 8.6 | L05 J "Who?" L06 M "Our Mei. Twelve years dead, and never married." | **[I2]** They step aside. In the lit doorway on a chair sits the paper bride, one glove held out to him, the same smile. | rustle, then nothing | 5 | |
+| 5 | 8.6 | L05 J "Who? Who chose me?" L06 M "Our Mei. Twelve years dead, and never married." | **[I2]** They step aside. In the lit doorway on a chair sits the paper bride, one glove held out to him, the same smile. | rustle, then nothing | 5 | |
 | 6 | 12.4 | L07 M "Shoes, a house... what we burn, she gets." | The father lays small red paper shoes into a fire bowl beside her; a paper house curls up in the flames, sparks climb past her painted eyes. | fire | 4 | |
 | 7 | 15.2 | L08 M "Now she only needs a husband." | The mother close to him, tears and a real smile. Neither sees the white glove already lying on his sleeve. | rustle; pulse | 5 | get out! |
 | 8 | 17.4 | L09 J "I love someone. I'm saving for her ring." | Jun, pale and honest. The mother's smile goes out, gently. In his closed hand something gleams. | music thins | 4 | give it back |
 | 9 | 20.2 | L10 M "Then leave it all. Keep one thing of hers, and she'll come to take you with her." | She holds the envelope open. He drops the hair and the notes in, fast, bows and backs away. | low string | 5 | |
 | 10 | 25.0 | L11 N "He gave back the hair. And the money." | **[I3]** Two pictures: she looks into the envelope and her face falls. Then from behind, close: his fist opens a finger's width as he walks. The ring. | gold tik; drum | 5 | NO! |
 | 11 | 28.0 | L12 N "Lin had waited three years for a ring." | Home, one small warm room. Lin laughs up at him from the table, her finger bare round a bowl. In front, big: a red paper corner comes in under the door. | warm erhu; rustle | 5 | don't! |
-| 12 | 30.4 | L13 J "Marry me." | **[TALK 1]** Already on one knee, the ring held up to her. | | 5 | |
+| 12 | 30.4 | L13 J "Lin... marry me." | **[TALK 1]** Already on one knee, the ring held up to her. | | 5 | |
 | 13 | 32.0 | L14 L "Jun... where did you get this?" | Lin, happy tears, then a small doubt. Behind his back a flat red sleeve slides over the floor. | rustle | 5 | tell her! |
-| 14 | 34.4 | L15 J "I saved up." | He looks at the door. He smiles. He slides it on her finger, and a thin fold line runs across her skin. | small crackle | 5 | liar! |
+| 14 | 34.4 | L15 J "I saved up for it." | He looks at the door. He smiles. He slides it on her finger, and a thin fold line runs across her skin. | small crackle | 5 | liar! |
 | 15 | 36.6 | - | **calm beat:** she throws her arms round him, her face in his neck, eyes shut. | warm, one breath | 3 | turn round! |
 | 16 | 38.4 | - | **[I4]** Behind the two, the red sheet unfolds itself up to the ceiling: shoes, dress, gloves, and last of all the smiling face opens and looks down. | fold, fold, fold | 5 | |
 | 17 | 41.0 | L16 L "Jun... my finger." | Her hand at the lamp: the ring finger is white, creased paper. | dry crackle | 5 | |
@@ -52,7 +52,7 @@ answers "why don't they just burn her?" and prepares the last picture; his white
 | 25 | 59.0 | - | Lin's one living eye. She shakes her head. | heartbeat drum | 5 | |
 | 26 | 60.6 | L23 J "Mei... will you marry me?" | **[I6]** the same picture as shot 12, but the woman is paper. He kneels, crying. | one erhu note | 5 | |
 | 27 | 63.4 | L24 N "Twelve years. And nobody had ever asked." | The painted face crumples like a letter in a fist and smooths out again, and one painted tear runs. | crumple | 4 | poor Mei |
-| 28 | 66.2 | L25 E "Yes." | The ring slides off Lin by itself and onto the white glove. Behind them colour floods back into Lin; she breathes in. | warm chord | 4 | saved? |
+| 28 | 66.2 | L25 E "Yes. I will." | The ring slides off Lin by itself and onto the white glove. Behind them colour floods back into Lin; she breathes in. | warm chord | 4 | saved? |
 | 29 | 68.4 | L26 N "She kept her word. And he had given his." | Mei draws him to the door, step by step. Her wide sleeve covers their hands. He looks back at Lin. | two rustles, not one | 5 | no... |
 | 30 | 71.6 | L27 L "He's mine!" | Lin has the oil lamp in her raised fist. | drum | 5 | do it! |
 | 31 | 73.0 | L28 M "Don't burn her! He goes with her!" | **[TALK 2]** The door bursts open: the mother, out of breath, the open envelope in her hand. | the shout, clear, music under it | 5 | DON'T |

@@ -109,14 +109,15 @@ rustle(S(24, 0.15), -17, 2); fold(W("L22", "now", -0.05), -18, 0);
 heart(S(25, 0.1), E(25, -0.1), 0.78, -15);
 rustle(S(26, 0.2), -24, 0, 0.6);
 one("re-paper-crumple", S(27, W("L24", "nobody") - S(27)), -13, 1.6, { fo: 0.5 }); rustle(S(27, W("L24", "nobody") - S(27) + 1.3), -21, 1);
-tik(W("L25", "yes", 0.35), -11, 0);
+tik(S(28, 0.05 + 0.78 * (F(28, "B") - S(28) - 0.12)), -11, 0);                                    // it settles on her glove
 { const d = E(29) - S(29); [0.12, 0.45, 0.78].forEach((u, i) => { slide(S(29, u * d), -15, i); fold(S(29, u * d + 0.13), -18, i + 1); }); }   // two rustles, not one: he is paper too
 drum(S(30, 0.05), -11); one("vl-cloth-throw", E(30, -0.32), -20, 0.5, { take: 3 });
 one("kr-door-burst", S(31), -10, 1.0, { fo: 0.4, take: 1 });
 one("sd-glass", S(32, 0.35), -13, 0.9, { fo: 0.4 }); drum(S(32, 0.35), -8);
 one("re-paper-burn", S(32, 0.4), -9, F(33, "B") - S(32, 0.4) + 0.2, { fo: 0.4 }); bed("house-fire", S(32, 0.35), F(33, "B", 0.15), -27, { fi: 0.15, fo: 0.3 });
 one("vl-cloth-throw", S(32, 1.05), -20, 0.6, { take: 5 });
-one("re-ring-floor", F(33, "B", 0.12), -9, Math.max(0.8, E(33) - F(33, "B") - 0.1), { fo: 0.2 });
+[[0.33, -9], [0.54, -13], [0.66, -16]].forEach(([s, d], i) => one("re-ring-tik", F(33, "B", s), d, 0.4, { take: i }));   // the three floor contacts of ringFall
+one("re-ring-floor", F(33, "B", 0.72), -15, 0.95, { fo: 0.35, skip: 0.4 });                         // spins, wobbles, lies
 rustle(S(34, 0.35), -25, 2, 0.5);
 fold(S(35, 1.85), -15, 1);
 one("bs-fire", W("L30", "say", -0.3), -26, BLACK - W("L30", "say", -0.3), { take: 3, fo: 0.05 });
