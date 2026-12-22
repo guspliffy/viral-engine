@@ -109,14 +109,14 @@ const bell = (t, db, why, { far = 0, take = 0, len = 1.2 } = {}) => one("kr-iron
 const breathMom = (t, db, why, take = 2, stretch = 3.1, fo = 0.5, len = 3.1) => one("dr-breath", t, db, why, len, { take, pre: tempo(2.2 / stretch) + lpf(3000), fo, fi: 0.2 });   // her sleeping breath, one full breath = 3.1 s
 
 // ==== ROOMS (never digital silence)
-bed("cl-room", 0, DUR, -47, "room tone, always", { fi: 0.05, fo: 0.02 });
+bed("cl-room", 0, DUR, -50, "room tone, always", { fi: 0.05, fo: 0.02 });
 bed("winter-wind", 0, S(4, 0.15), -35, "snow wind through the open door", { pre: lpf(2500), fi: 0.05, fo: 0.02 });
 bed("winter-wind", Fr(4, "B"), S(6, 0.1), -37, "wind again, door still open", { pre: lpf(2500), take: 1, fi: 0.8, fo: 0.4 });
 bed("winter-wind", S(8), S(8, 2.0), -34, "wind at the open door as he leaves", { pre: lpf(2200), take: 1, fi: 0.3, fo: 0.03 });
-bed("torch-flame", S(5), DUR, -52, "the candle, the lamp dish", { pre: lpf(2800) + hpf(200), fi: 0.8, fo: 0.3 });
+bed("torch-flame", S(5), DUR, -55, "the candle, the lamp dish", { pre: lpf(2800) + hpf(200), fi: 0.8, fo: 0.3 });
 // ==== SHOTS 1-3: he sniffs the room for breath
-sniff(S(1, 0.02), -16, "nostrils open", 0); one("re-paper-rustle", S(1, 0.35), -26, "paper pulled to teeth", 0.5, { take: 0, fo: 0.2 });
-fold(S(1, 0.95), -28, "paper drops back", 1); sniff(S(1, 1.55), -19, "second sniff", 3, 0.78); one("re-paper-rustle", S(1, 1.62), -26, "paper pulled again", 0.5, { take: 3, fo: 0.2 });
+sniff(S(1, 0.02), -25, "nostrils open", 0); one("re-paper-rustle", S(1, 0.35), -26, "paper pulled to teeth", 0.5, { take: 0, fo: 0.2 });
+fold(S(1, 0.95), -28, "paper drops back", 1); sniff(S(1, 1.55), -27, "second sniff", 3, 0.78); one("re-paper-rustle", S(1, 1.62), -26, "paper pulled again", 0.5, { take: 3, fo: 0.2 });
 one("bb-breath", S(1, 0.5), -30, "her held breath", 1.0, { take: 1, pre: hpf(300), fo: 0.4 }); cloth(S(1, 1.75), -34, "Walker's hand creeps", 6);
 one("kr-iron-bell", S(1, 2.1), -40, "his glove brushes the bell", 0.3, { take: 5, pre: lpf(1500), fo: 0.15 });
 sniff(W("L02", "smells", -0.05), -13, "SNIFF on smells", 2, 0.78); sniff(W("L02", "smells", 0.22), -14, "nostrils double", 6, 0.74);
@@ -159,10 +159,10 @@ one("hs-paper-tap", S(10, 1.2), -26, "finger on the paper", 0.3, { take: 0, pre:
 fold(Fr(10, "B", 0.5), -21, "it presses, the corner almost sticks", 3); one("re-paper-tear", Fr(10, "B", 0.9), -11, "paper tears off (cut)", 0.7, { take: 0, fo: 0.2 });
 one("re-paper-flutter", Fr(10, "B", 1.2), -25, "paper drops away", 0.9, { fo: 0.4 });
 // ==== SHOT 11-15: he wakes; the tune; the paper in his hand
-one("yo-ice-creak", S(11, 0.04), -19, "ice crack: frost on his lashes", 0.7, { take: 4, fo: 0.3 }); one("cg-iron-ting", S(11, 0.16), -37, "a flake falls", 0.3, { take: 1, pre: hpf(4000), fo: 0.15 });
+one("yo-ice-creak", S(11, 0.04), -19, "ice crack: frost on his lashes", 0.22, { take: 4, fo: 0.1 }); one("cg-iron-ting", S(11, 0.13), -37, "a flake falls", 0.2, { take: 1, pre: hpf(4000), fo: 0.15 });
 breathOut(S(12, 0.02), -17, "her held breath bursts out", 2, 1.4); sob(S(12, 1.5), -31, "she laughs and cries", 1); cloth(W("L11", "cloud", 0.0), -35, "she sees it", 7);
-creak(S(13, 0.25), -26, "his stiff arm comes (elbow does not bend)", 1); rasp(S(13, 0.45), -26, "thumb wipes her tear", 0); cloth(W("L12", "tell", 0.0), -33, "he leans in", 1); gasp(W("L12", "tell", 0.4), -29, "her eyes go wide", 1);
-rasp(S(14, 0.15), -24, "her hand on his mouth", 2); one("bb-cloth", S(14, 0.6), -36, "she shakes her head", 0.8, { take: 1, fo: 0.3 });
+creak(S(13, 0.25), -26, "his stiff arm comes (elbow does not bend)", 1); rasp(S(13, 0.45), -26, "thumb wipes her tear", 0); cloth(W("L12", "tell", 0.0), -33, "he leans in", 1); one("re-gasp", W("L12", "tell", 0.2), -29, "her eyes go wide", 0.22, { take: 1, fo: 0.08 });
+one("dr-cloth-rasp", S(14, 0.03), -30, "her hand on his mouth", 0.07, { take: 2, fo: 0.03 }); one("bb-cloth", S(14, 0.6), -36, "she shakes her head", 0.8, { take: 1, fo: 0.3 });
 hug(S(15, 0.2), -32, "he takes her hand down", 3, 1.0); paper(S(15, 0.9), -27, "he holds the paper out", 0, 0.6); creak(W("L14", "hurt", -0.15), -27, "he looks over, afraid", 2); breathOut(S(15, 1.55), -39, "Mom's one cloud", 3, 0.9);
 // ==== SHOT 16-17: she burns the paper; the long night
 paper(W("L15", "No", 0.0), -20, "she pulls the paper out of his hand", 1, 0.5); one("ignite", W("L15", "home", 0.0), -15, "the paper catches", 0.3, { fo: 0.1 }); one("flare", W("L15", "home", 0.04), -17, "flame takes it", 0.6, { fo: 0.25 });
@@ -189,8 +189,8 @@ sniff(S(23, 0.8), -15, "SNIFF over her hair", 5, 0.78); one("low-breath", S(23, 
 creak(S(24, 0.55), -22, "nose follows the cloud: jerk 1", 1); sniff(S(24, 0.58), -22, "jerk 1 sniff", 2, 0.84); creak(S(24, 0.95), -22, "jerk 2", 7); sniff(S(24, 0.98), -21, "jerk 2 sniff", 6, 0.82);
 one("vl-sheet-slide", S(24, 1.1), -24, "she slides out, smooth", 1.5, { take: 0, pre: lpf(5000), fo: 0.6 }); one("bb-breath", S(24, 1.95), -35, "her shaky breath", 0.9, { take: 3, pre: hpf(300), fo: 0.3 });
 // ==== SHOT 25-27: he finds Mom's breath, jumps, drinks it
-breathMom(S(25, 0.05), -12, "Mom's breath, very loud and close", 2, 3.0, 0.5, 3.0); breathMom(S(26, -0.45), -13, "Mom's breath (the strings hold theirs)", 3, 3.0, 0.5, 3.0);
-neck(W("L20", "breathing", 0.0), -11, "the head turns to her breath", 0); one("re-temple-drum", W("L20", "breathing", 0.0), -13, "hit on the head turn", 2.2, { take: 0, fo: 0.9 }); groan(W("L20", "breathing", 0.05), -30, "long neck groans", 0, 0.8);
+breathMom(S(25, 0.05), -15, "Mom's breath, very loud and close", 2, 3.0, 0.5, 3.0); breathMom(S(26, -0.45), -16, "Mom's breath (the strings hold theirs)", 3, 3.0, 0.5, 3.0);
+neck(W("L20", "breathing", 0.0), -14, "the head turns to her breath", 0); one("re-temple-drum", W("L20", "breathing", 0.0), -13, "hit on the head turn", 2.2, { take: 0, fo: 0.9 }); groan(W("L20", "breathing", 0.05), -30, "long neck groans", 0, 0.8);
 [0, 0.65, 1.3].forEach((u, i) => { thud(S(26, u), -5 + i * 0.3, `LANDING ${i + 1}: one THUD`, i); one("re-temple-drum", S(26, u), -10 + i, `drum, landing ${i + 1}`, 2.4, { take: i + 1, fo: 1.0 }); rattle(S(26, u + 0.13), -25 + i, `stool/bowl rattles, landing ${i + 1}`, i); });
 hungry(S(27, 0.0), -10, 1.62, "HUNGRY BREATH IN (signature) 2: drinks her breath", 1);
 breathMom(S(27, 0.1), -17, "her last breath is drunk (thins, ends +1.4)", 2, 3.0, 0.7, 1.4);
@@ -206,8 +206,8 @@ thud(W("L22", "only", 0.0), -5, "LANDING on 'only'", 3); one("re-temple-drum", W
 one("knock", W("L22", "arms", -0.02), -27, "her hand finds the post", 0.4, { take: 2, pre: lpf(1500), fo: 0.15 });
 // ==== SHOT 31-33: the post, the hug of wood
 one("yo-breath", S(31, 0.3), -35, "her last thread of breath", 1.6, { take: 3, pre: hpf(2500), fo: 0.8, fi: 0.4 }); swallow(S(31, 0.55), -32, "she swallows, calm", 1);
-one("golem-door-split", S(32, 0.35), -3, "ARMS snap shut: wood splits", 1.3, { fo: 0.5 }); [0, 0.03, 0.07].forEach((u, i) => snap(S(32, 0.35 + u), -7, `splinter ${i + 1}`, i)); one("re-temple-drum", S(32, 0.35), -4, "hardest hit: drum", 2.6, { take: 1, fo: 1.0 });
-one("branch-snap", S(32, 0.45), -11, "fingers go into the wood", 0.4, { take: 0, fo: 0.1 }); one("vl-sheet-slide", S(32, 0.55), -24, "she drops out, rolls away left", 1.0, { take: 1, fo: 0.4 }); one("bone-sack-drop", S(32, 0.5), -14, "wood falls, dust", 0.8, { take: 1, pre: lpf(1500), fo: 0.4 });
+one("golem-door-split", S(32, 0.35), -3, "ARMS snap shut: wood splits", 0.4, { fo: 0.12 }); [0, 0.03, 0.07].forEach((u, i) => snap(S(32, 0.35 + u), -7, `splinter ${i + 1}`, i)); one("re-temple-drum", S(32, 0.35), -4, "hardest hit: drum", 0.4, { take: 1, fo: 0.15 });
+one("branch-snap", S(32, 0.45), -11, "fingers go into the wood", 0.4, { take: 0, fo: 0.1 }); one("vl-sheet-slide", S(32, 0.45), -24, "she drops out, rolls away left", 0.3, { take: 1, fo: 0.15 }); one("bone-sack-drop", S(32, 0.5), -14, "wood falls, dust", 0.3, { take: 1, pre: lpf(1500), fo: 0.15 });
 creak(S(33, 0.0), -24, "wood creaks under the broken bar", 4); groan(S(33, 0.3), -27, "post groans", 1, 1.4); one("bb-cloth", S(33, 0.6), -36, "her cheek on the post", 0.9, { take: 2, fo: 0.4 });
 sniff(S(33, 0.9), -21, "the nostrils go again", 4, 0.8); creak(S(33, 1.38), -19, "a finger works loose", 2); one("branch-snap", S(33, 1.4), -12, "finger lobe pulls out: splinter", 0.4, { take: 1, fo: 0.1 });
 // ==== SHOT 34-37: Mom's arms; the far bell; the same movement twice
@@ -221,7 +221,7 @@ rasp(W("L26", "don't", -0.05), -29, "her hand over Mom's mouth", 1); cloth(W("L2
 creak(S(37, 0.2), -27, "wood creak", 3); creak(S(37, 2.6), -16, "the long arm lets go of the post", 2); snap(S(37, 2.62), -12, "it hangs: one jerk", 1); groan(S(37, 2.65), -25, "wood settles", 0, 0.9);
 bell(DUR - 0.14, -11, "the far bell on the last frame (cuts the flute)", { far: 1, len: 1.0, take: 0 });
 // ==== SCORE (flute.py stems; mean dBFS before the dip; `dip` dB under every line)
-stem("held-1-3", -22, { why: "held A4 thins, shakes, breaks", dip: 6 }); stem("scratch-1-3", -29, { why: "violins scratch G#+A, rise", dip: 8 }); stem("bite-3", -17, { why: "low string bite on the drink" });
+stem("held-1-3", -22, { why: "held A4 thins, shakes, breaks", dip: 13 }); stem("scratch-1-3", -29, { why: "violins scratch G#+A, rise", dip: 13 }); stem("bite-3", -17, { why: "low string bite on the drink" });
 stem("tune-4", -27, { why: "four notes: I call this one Dad" }); stem("plucks-5-7", -25, { why: "low uneven plucks" }); stem("wrong-5", -23, { why: "wrong note: corner 1" }); stem("wrong-6", -23, { why: "wrong note: corner 2" });
 stem("cluster-7", -26, { why: "cluster grows toward the braid" }); stem("scrape-8", -23, { why: "bowed scrape, the paper swings" });
 stem("held-9-10", -26, { why: "held A4 again, cut at paper off" }); stem("climb-9-10", -27, { why: "cello climbs half steps" });
@@ -256,8 +256,8 @@ for (const id of ORDER) { const l = LINE[id]; out.push([id, l.spk, (rms(xm, l.at
 console.log("line: dB over music+sounds (1-4 kHz) / level:", out.map((o) => `${o[0]}${o[1]} ${o[2]}/${o[3]}`).join("  "));
 console.log("under 6 dB (G/S/narrator 7):", out.filter((o) => +o[2] < (o[1] === "G" || o[1] === "S" ? 7 : 6)).map((o) => `${o[0]}=${o[2]}`).join(" ") || "none");
 console.log("music vs voice (1-4 kHz), under 8 dB:", mg.filter((o) => +o[1] < 8).map((o) => `${o[0]}=${o[1]}`).join(" ") || "none", "| min", Math.min(...mg.map((o) => +o[1])).toFixed(1));
-const sil = [["11 start", S(11, 0.22), S(11, 0.68), S(10, 0.55)], ["14 +0.1", S(14, 0.16), W("L13", "Don't", -0.02), S(14, -0.9)], ["22 +0.5", S(22, 0.56), S(22, 0.88), S(22, -0.5)], ["32-33 hole", S(32, 0.9), S(33, -0.4), S(32, -0.3)]];
-console.log("named silences (rest bus, dB under the second before; >= 20):", sil.map(([n, a, b, c]) => `${n} ${(rms(fr, c, c + 1) - rms(fr, a, b)).toFixed(1)}`).join(" | "));
+const sil = [["11 start", S(11, 0.22), S(11, 0.68), S(11, -1.0)], ["14 +0.1", S(14, 0.16), W("L13", "Don't", -0.02), S(14, -1.0)], ["22 +0.5", S(22, 0.56), S(22, 0.88), S(22, -0.5)], ["32-33 hole", S(32, 0.95), S(33, -0.53), S(32, -0.3)]];
+console.log("named silences (music+sounds bus, dB under the second before; >= 20):", sil.map(([n, a, b, c]) => `${n} ${(rms(fr, c, c + 1) - rms(fr, a, b)).toFixed(1)} (with voices ${(rms(full, c, c + 1) - rms(full, a, b)).toFixed(1)})`).join(" | "));
 const per = []; for (let t = 0; t + 1 <= DUR + 0.01; t++) per.push(rms(full, t, t + 1).toFixed(0)); console.log("RMS per second (dBFS):", per.join(" "));
 writeFileSync(`${OUT}/mix-cues.txt`, rows.map((r) => `${r[0]}\t${r[1].toFixed(2)}\t${r[2]}\t${r[3]}`).join("\n"));
 if (TJ.draft?.length) console.log("DRAFT voices:", TJ.draft.join(" "));

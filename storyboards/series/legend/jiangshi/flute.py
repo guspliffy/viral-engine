@@ -325,7 +325,7 @@ def build(only=None):
         a0 = S(20); stop = S(22, 0.5); L = stop - a0 + 0.4; tl = TL(L); bends = [(S(21, 0.8), 0.5), (S(21, 1.0), 0.5), (S(21, 1.2), 0.5), (S(21, 1.45), 0.5)]
         bends = [(tb - a0, q) for tb, q in bends]
         phrase(tl, 0.0, TUNE[2], dyn="mf", tn=0.2, hold_last=None, bends=bends, vol=lambda t0_: (lambda tt: 1 - 0.05 * tt))
-        tl.cut(stop - a0, 0.012); breath_in(tl, stop - a0 + 0.01, 0.22, amp=0.35, fc=2600, seed=9, shape=(0.1, 0.5))     # it stops in the middle of a breath
+        breath_in(tl, stop - a0 - 0.3, 0.3, amp=0.3, fc=2600, seed=9, shape=(0.9, 0.9)); tl.cut(stop - a0, 0.008)     # the note gets breathy and is cut in the middle of a breath: then real silence
         write("tune-20", tl, a0, "tune bar 3 (E G A B), the only time beautiful; 4 cracks bend it a quarter tone each; stops mid breath at 22 +0.5")
     if want("strings-20"):
         a0 = S(20); L = S(21, 0.6) - a0; tl = TL(L); ch = [(38, CEa("mf"), 1.0), (50, CEa("mf"), 0.9), (57, CEa("mf"), 0.8), (62, VNa("mf"), 0.5), (69, VNa("mf"), 0.35)]
@@ -376,9 +376,9 @@ def build(only=None):
         d = 2.5; tl = TL(d); held_flute(tl, 0.0, d - 0.05, tb=d - 0.5, a0=0.2, a1=0.06, tone0=2.8, tone1=4.0, rate=(7.0, 11.0), depth=(0.25, 0.7), lev=(0.3, 0.6), dyn="pp", hiss_lvl=0.25); tl.cut(d - 0.02, 0.05); write("held-31", tl, S(31) - 0.0, "the held A4, almost gone")
     # ---- 32-35
     if want("hit-32"):
-        tl = TL(1.6); bow(tl, 0, TUB("ff"), 24, 1.3, amp=1.0, a=0.015, rel=0.8, tn=0.0); bow(tl, 0, BAa("ff"), 28, 1.2, amp=0.9, a=0.015, rel=0.7); bow(tl, 0, CEa("ff"), 36, 1.1, amp=0.7, a=0.015, rel=0.6, tn=0.2); tl.cut(0.55, 0.15); write("hit-32", tl, S(32, 0.35), "low brass + basses + cello under the hardest hit")
+        tl = TL(1.6); bow(tl, 0, TUB("ff"), 24, 1.3, amp=1.0, a=0.015, rel=0.8, tn=0.0); bow(tl, 0, BAa("ff"), 28, 1.2, amp=0.9, a=0.015, rel=0.7); bow(tl, 0, CEa("ff"), 36, 1.1, amp=0.7, a=0.015, rel=0.6, tn=0.2); tl.cut(0.4, 0.12); write("hit-32", tl, S(32, 0.35), "low brass + basses + cello under the hardest hit")
     if want("broken-33"):
-        a0 = S(33, 0.0) - 0.43; tl = TL(3.4); b = 1.1; t = 0.0
+        a0 = S(33, -0.5); tl = TL(3.4); b = 1.1; t = 0.0
         for k, (m, bb, d) in enumerate([(38, 1, 0.95), (40, 1, 0.8), (43, 1, 0.55)]):
             bow(tl, t, CEa("pp"), m, d, amp=0.9, a=0.3, rel=0.2, tn=1.5 + 0.5 * k, trem=1.0, depth=0.4 + 0.2 * k, rate=7 + 2 * k, wob=0.2 + 0.2 * k, st=lambda tt, k=k: -0.3 * k * tt, k=k); t += b if k < 2 else 0
         bow(tl, 2.0, CEa("pp"), 45, 0.7, amp=0.4, a=0.4, rel=0.3, tn=2.5, trem=1.0, depth=0.8, rate=13, wob=0.5, st=lambda tt: -2.5 * tt / 0.7)
