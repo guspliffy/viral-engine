@@ -326,7 +326,7 @@ export function burnBoth(o = {}) {
 //   her hand stays folded paper and the sleeve red to the end (the colour comes back in the next picture). Two hands that reach for each other: the ring leaves her finger tip, crosses the gap, goes over the glove's one raised finger
 export function ringSlides(o = {}) {
   const u = clamp(o.u ?? 0), t = o.t ?? 0, L = loc({ x: 985, y: 830 + Math.sin(t * 1.7) * 5, k: 500, ang: -27, flip: true }), el = [1370, 600], wr = L.p([0, 0]), h = linHand(L), tipH = h.at(1), ext = (q, d) => [q.c[0] + Math.cos(q.a * D) * d, q.c[1] + Math.sin(q.a * D) * d];
-  const G = loc({ x: 82, y: 1444 + Math.sin(Math.floor(t * 2) * 1.3) * 1.5, k: 440, ang: -36 }), gA = glove(G, { raise: true }), tipG = gA.at(1), s1 = ease(u / 0.42), s2 = lerp(clamp((u - 0.42) / 0.34), ease((u - 0.42) / 0.34), 0.4), s3 = ease((u - 0.76) / 0.24), FR0 = 46;
+  const G = loc({ x: 92, y: 1427 + Math.sin(Math.floor(t * 2) * 1.3) * 1.5, k: 440, ang: -36 }), gA = glove(G, { raise: true }), tipG = gA.at(1), s1 = ease(u / 0.42), s2 = lerp(clamp((u - 0.42) / 0.34), ease((u - 0.42) / 0.34), 0.4), s3 = ease((u - 0.76) / 0.24), FR0 = 46;
   const aH = tipH.a < 0 ? tipH.a + 360 : tipH.a, aG = 180 + tipG.a, run = (A, v) => { const q = A.at(Math.min(1, v)); return { c: v > 1 ? ext(q, (v - 1) / 0.18 * FR0) : q.c, a: q.a }; }; let c, a;
   if (u < 0.42) { const q = run(h, lerp(0.42, 1.18, s1)); c = q.c; a = q.a < 0 ? q.a + 360 : q.a; }
   else if (u < 0.76) { const A = ext(tipH, FR0), B = ext(tipG, FR0); c = [lerp(A[0], B[0], s2), lerp(A[1], B[1], s2) - 26 * Math.sin(Math.PI * s2)]; a = lerp(aH, aG, s2); }
