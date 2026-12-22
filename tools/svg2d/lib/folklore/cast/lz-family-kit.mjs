@@ -37,7 +37,7 @@ export function rope(P, w, o = {}) {   // P screen points, w thickness px: two-t
 }
 export function knotAt(x, y, deg, r, seed = 0, o = {}) {   // one fat knot: three wraps of the same cord
   const g = clamp(o.open ?? 0), R = r * (1 - .35 * g), T = (p) => { const q = rot([p[0] * R * 1.04, p[1] * R], [0, 0], deg); return [x + q[0], y + q[1], ...p.slice(2)]; }, w = o.lw ?? Math.max(2.6, r * .13), f = M.cord, s = M.cordD, m = hash(seed * 3.7) > .5 ? 1 : -1, P = [[-1, -.1], [-.82, -.72], [-.2, -1.02], [.5, -.92], [.98, -.4], [1.02, .25], [.66, .84], [0, 1.03], [-.66, .85], [-.98, .4]].map((p, i) => [p[0] * (1 + .07 * (hash(seed + i * 3) - .5)), p[1] * m]);
-  const L = (q, ww = 1) => taperLine(q.map((p) => T([p[0], p[1] * m])), w * ww, { col: E.ink, a: .06, b: .1 }), l = (q) => taperLine(q.map((p) => T([p[0], p[1] * m])), w * .55, { col: mix(s, E.ink, .4), a: .3, b: .3 });
+  const L = (q, ww = 1) => taperLine(q.map((p) => T([p[0], p[1] * m])), w * ww, { col: E.ink, a: .06, b: .1 }), l = (q) => line(path(q.map((p) => T([p[0], p[1] * m])), false), w * .4, mix(s, E.ink, .4));
   return shape(P.map(T), s, fillP(path(P.map((p) => { const q = T(p); return [q[0] - r * .2, q[1] - r * .17]; })), f) + L([[-1, -.2], [-.4, -.36], [.25, -.1], [.62, .46], [.6, 1]]) + L([[-.72, -.8], [0, -.5], [.6, -.36], [1.05, -.1]], .9) + L([[-.95, .5], [-.4, .3], [.1, .5], [.3, 1]], .9) + (r > 26 ? l([[-.6, -.02], [-.1, .1], [.2, .5]]) + l([[-.2, -.78], [.3, -.66], [.8, -.5]]) + l([[-.7, .6], [-.4, .56], [-.1, .76]]) : ""), w * 1.15);
 }
 export function cord(o = {}) {
@@ -52,4 +52,10 @@ export function cord(o = {}) {
   }
   for (let i = 0; i < N; i++) { const u = N === 1 ? (o.at1 ?? .5) : i / (N - 1), op = clamp((lo * 2.4 - i / Math.max(1, N) * 1) / .22), sl = (o.slip && (o.slipKnot ?? N - 1) === i ? o.slip * .25 * k : 0), p = A.at((o.pos ? o.pos[i] * A.T : lerp(s0, s1, u)) + sl); ks.push([p[0], p[1]]); if (op < .97) svg += knotAt(p[0], p[1], Math.atan2(p[3], p[2]) / D, r * (1 - op * .72), i + 1, { open: op, lw: o.lw }); }
   const e0 = A.at(0), e1 = A.at(A.T); return { svg, at: { from: e0.slice(0, 2), to: e1.slice(0, 2), knots: ks, mid: A.at(A.T / 2).slice(0, 2) }, along: A };
+}
+// the same outline used two to four times (ink, fill, clip, light) is written once: about a third lighter, the same picture
+export function lean(s) {
+  if (!s || s.length < 400) return s; const n = new Map(), re = /<path((?: id="[^"]*")?) d="([^"]{70,})"([^>]*)\/>/g; let m; while ((m = re.exec(s))) n.set(m[2], (n.get(m[2]) ?? 0) + 1);
+  const id = new Map(); let defs = ""; for (const [d, c] of n) if (c > 1) { const i = LZ.uid("d"); id.set(d, i); defs += `<path id="${i}" d="${d}"/>`; }
+  return defs ? `<defs>${defs}</defs>` + s.replace(re, (a, i, d, r) => id.has(d) ? `<use${i} href="#${id.get(d)}"${r}/>` : a) : s;
 }

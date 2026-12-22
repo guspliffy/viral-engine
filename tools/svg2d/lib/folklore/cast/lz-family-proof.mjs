@@ -42,6 +42,11 @@ const SH = {
     C.forEach(([p, st, h], i) => { const x = 190 + (i % 4) * 380, y = 720 + Math.floor(i / 4) * 440, k = 130, r = GM.gma(p, { x, y, k, t: .4, legs: false, ...st }, h); s += r.svg + lab(`${p} ${kb(r.svg)}`, x - 170, y + 330); });
     await sheet("gma", 1520, 2000, s, { bg: "#4a3c80" });
   },
+  async zoom() {
+    LZ.resetIds(); LZ.mood("candle"); const at = (x, y, z, g) => `<g transform="translate(${x} ${y}) scale(${z})">${g}</g>`;
+    const g1 = GM.gma("door", { x: 540, y: 900, k: 640, t: .4, rim: { side: 1, col: LZ.E.rim, a: .8 } }, { under: 1 }), g2 = GM.gma("clamp", { x: 700, y: 760, k: 370, t: .4 }, { talk: .8 }), g3 = N.nico("sitLaugh", { x: 510, y: 1395 - 700, k: 250, t: .4 }), g4 = GM.gma("ear", { x: 745, y: 800, k: 560, t: .3 }), g5 = N.nico("crawlFront", { x: 520, y: 700, k: 400, phase: .15 }); let s = at(0, 0, .62, g1.back + g1.front + PR.candle({ x: g1.at.handR[0], y: g1.at.handR[1], h: 330 }).svg + g1.hands) + at(680, 0, .62, g2.svg) + at(1250, -100, .75, g3.svg) + at(620, 1000 - 200, .5, g4.svg) + at(1180, 700, .75, g5.svg);
+    console.log(kb(g1.svg), kb(g2.svg), kb(g3.svg), kb(g4.svg), kb(g5.svg)); await sheet("zoom", 2000, 1500, s, { max: +(process.argv[4] ?? 1500) });
+  },
   async props() {
     LZ.resetIds(); LZ.mood("candle"); let s = img("crop-I1-people.jpg", 0, 0, 560, 480);
     const c = PR.cradle({ x: 860, y: 270, w: 480, edge: true }), n = N.nico("reach", { x: 890, y: -30 + 0, k: 159 }); s += c.back + N.nico("reach", { x: 890, y: 270 - 300, k: 159 }).svg.replace(/^/, "") ; s = img("crop-I1-people.jpg", 0, 0, 560, 480);

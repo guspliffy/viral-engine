@@ -1,7 +1,7 @@
 // La Lechuza (new version): GRANDMA, about 70 (task C, 22 Dec 2026). Soft puppet, typed off crop-I4-people (profile, shawl, cord) and key-I6.
 import * as LZ from "../../legend-lz-look.mjs";
 import { logHead, logLeg } from "../../limbs.mjs";
-import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, path, sample, tubePts, tube, ink, shape, taperLine, lw, f1, rope, cord, knotAt } from "./lz-family-kit.mjs";
+import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, path, sample, tubePts, tube, ink, shape, taperLine, lw, f1, rope, cord, knotAt, lean } from "./lz-family-kit.mjs";
 import { limb } from "./lz-hands.mjs";
 export { blinkAt, ease };
 const { M, E, clamp, lerp, mix, hash } = LZ;
@@ -126,7 +126,7 @@ export function gmaHead(o) {
   const bunFront = yaw > 100, G2 = (p) => T(p).slice(0, 2);
   Object.assign(at, { crown: G2([0, -.5]), chin: G2(SK[10]), mouth: G2([G(H.mouth)[0], .3 + dy]), ear: G2(G(H.ear)), neckTop: G2([lerp(0, -.05, pf) + bk * .05, .36]), bun: G2([bx, by]), cheek: G2([G(H.eyeN)[0] - .06, .2]) });
   logHead({ owner: "gma", head: [o.x, o.y], rot: roll, headH: k, headW: .72 * k, jaw: G2([0, .42]), neckTop: at.neckTop, neckBase: o.neckBase ?? G2([0, .74]), k: 1, view: yaw > 120 ? "back" : yaw > 60 ? "side" : "front", hidden: !!o.hidden });
-  return { back: bunFront ? "" : bun, front: (yaw < 90 ? farEar : "") + (yaw < 30 ? nearEar : "") + cap + (yaw < 170 ? f : "") + (yaw >= 90 ? farEar : "") + (yaw >= 30 ? nearEar : "") + (bunFront ? bun : ""), at };
+  return { back: lean(bunFront ? "" : bun), front: lean((yaw < 90 ? farEar : "") + (yaw < 30 ? nearEar : "") + cap + (yaw < 170 ? f : "") + (yaw >= 90 ? farEar : "") + (yaw >= 30 ? nearEar : "") + (bunFront ? bun : "")), at };
 }
 
 // ================================================= CLOTH
@@ -146,11 +146,11 @@ function shawl(a, b, k, o = {}) {
 }
 // the shawl over the upper arm: a soft tube that rides on it, its end cut and fringed
 function flap(Q, S, El, k, o = {}) {
-  const w = lwG(k), e = [lerp(S[0], El[0], o.len ?? .74), lerp(S[1], El[1], o.len ?? .74)], C = sample([Q, [lerp(Q[0], S[0], .6), lerp(Q[1], S[1], .6) - .035 * k], [S[0], S[1]], e], 4), pts = tubePts(C, (v) => k * lerp(.13, .235, sm(0, .6, v)), { tip: false }), n = C.length, L = pts.slice(0, n), R = pts.slice(n).reverse(), dx = e[0] - S[0], dy = e[1] - S[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, dn = [ux * .35, Math.max(.4, uy) * .9], pale = mix(M.shawlL, M.gskinL, .25);
+  const w = lwG(k), e = [lerp(S[0], El[0], o.len ?? .74), lerp(S[1], El[1], o.len ?? .74)], C = sample([Q, [lerp(Q[0], S[0], .6), lerp(Q[1], S[1], .6) - .035 * k], [S[0], S[1]], e], 4), pts = tubePts(C, (v) => k * lerp(.13, .222, sm(0, .6, v)), { tip: false }), n = C.length, L = pts.slice(0, n), R = pts.slice(n).reverse(), dx = e[0] - S[0], dy = e[1] - S[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, dn = [ux * .35, Math.max(.4, uy) * .9], pale = mix(M.shawlL, M.gskinL, .25);
   const at = (u, v) => { const i = clamp(v) * (n - 1), j = Math.min(n - 2, Math.floor(i)), z = i - j, a = [lerp(L[j][0], L[j + 1][0], z), lerp(L[j][1], L[j + 1][1], z)], b = [lerp(R[j][0], R[j + 1][0], z), lerp(R[j][1], R[j + 1][1], z)], bow = Math.sin(Math.PI * u) * .05 * k; return [lerp(a[0], b[0], u) + ux * bow, lerp(a[1], b[1], u) + uy * bow]; };
   let d = ""; for (let i = 0; i < 6; i++) { const p = at((i + .5) / 6, .97), ww = .021 * k, ln = .19 * k * (1 + .15 * hash(i * 2.2)), g = [dn[0] * ln + Math.sin((o.t ?? 0) * 2.2 + i) * .01 * k, dn[1] * ln], q = [-uy * ww, ux * ww]; d += path([[p[0] - q[0], p[1] - q[1], 1], [p[0] + q[0], p[1] + q[1], 1], [p[0] + q[0] + g[0], p[1] + q[1] + g[1], 1], [p[0] - q[0] * .8 + g[0], p[1] - q[1] * .8 + g[1], 1]]); }
   const cut = [0, .25, .5, .75, 1].map((u) => at(u, 1)), out = path([...L.map((p, i) => i === n - 1 ? [...p, 1] : p), ...cut.slice(1, 4), ...[...R].reverse().map((p, i) => i === 0 ? [...p, 1] : p)]), row = (v) => path([0, .25, .5, .75, 1].map((u) => at(u, v)), false); let fl = ""; for (let i = 0; i < 3; i++) { const c = at((i + .5) / 3, .82), r = .05 * k; for (let j = 0; j < 6; j++) { const g = j * TAU / 6 + i, a = [c[0] + Math.cos(g) * r, c[1] + Math.sin(g) * r]; fl += `M${f1(lerp(c[0], a[0], .25))} ${f1(lerp(c[1], a[1], .25))}L${f1(a[0])} ${f1(a[1])}`; } }
-  return `<path d="${d}" fill="${M.shawl}" stroke="${E.ink}" stroke-width="${f1(w * .8)}" stroke-linejoin="round"/>` + shape(out, M.shawl, fillP(path([...R.slice(3).map((p) => [p[0] + ux * 9, p[1] + uy * 9]), ...R.slice(3).map((p, i) => at(.66, (i + 3) / (n - 1))).reverse()]), M.shawlD, .4) + line(row(.7), Math.max(1.6, .011 * k), pale, .9) + line(row(.94), Math.max(1.6, .011 * k), pale, .9) + line(fl, Math.max(2, .026 * k), pale, .95), 0) + ink(path([...L.slice(4, n - 1), [...L[n - 1], 1], ...cut.slice(1, 4), [...R[n - 1], 1], ...R.slice(6, n - 1).reverse()], false), w, { swell: .16 });
+  return `<path d="${d}" fill="${M.shawl}" stroke="${E.ink}" stroke-width="${f1(w * .8)}" stroke-linejoin="round"/>` + shape(out, M.shawl, fillP(path([...R.slice(3).map((p) => [p[0] + ux * 9, p[1] + uy * 9]), ...R.slice(3).map((p, i) => at(.66, (i + 3) / (n - 1))).reverse()]), M.shawlD, .4) + line(row(.7), Math.max(1.6, .011 * k), pale, .9) + line(row(.94), Math.max(1.6, .011 * k), pale, .9) + line(fl, Math.max(2, .026 * k), pale, .95), 0) + (() => { const o1 = S[0] > Q[0], O = o1 ? L : R, I = o1 ? R : L, c2 = o1 ? cut : [...cut].reverse(), e9 = I.slice(9); return ink(path([...O.slice(0, n - 1), [...O[n - 1], 1], ...c2.slice(1, 4), [...I[n - 1], 1]], false), w, { swell: .16 }) + taperLine(e9, w * 1.1, { a: .5, b: 0 }); })();
 }
 const dressFold = (F, k, L, ww = .06, op = .8) => fold(L.map(F), k * ww, M.gdressD, op);
 function belt(F, k, y, hw, o = {}) {   // the cord round her waist, two turns and two ends
@@ -263,7 +263,7 @@ export function gmaBody(pose, st0 = {}) {
   const lim = (nm, from, o) => { let own = st[nm]; if (own === null) return null; if (Array.isArray(own)) own = { to: own }; const { hh, el, side: sd = 1, bend = 1, aim, u: u0, ...r } = o, base = F(hh).slice(0, 2), a = { ...r, ...(own ?? {}) }, to = own?.to ? (own.u === undefined ? own.to : L2(base, own.to, ease(own.u))) : base, am = own?.aim ?? aim; delete a.to; delete a.u; if (el && (!own?.to || (own.u !== undefined && own.u < 1)) && !a.elbow) { a.elbow = F(el).slice(0, 2); if (own?.to) a.elbow = L2(a.elbow, L2(from.slice(0, 2), own.to, .5).map((v, i) => v + (i ? .25 * k : 0)), ease(own.u)); } if (u0 !== undefined) a.u = u0; if (own?.poseU !== undefined) a.u = own.poseU;
     const R = limb({ from: from.slice(0, 2), k, sleeve: "gdress", size: "woman", owner: "gma", ...a, to, side: (own?.side ?? sd) * fl, bend: (own?.bend ?? bend) * fl, swing: 1, ...(am === undefined ? {} : { aim: own?.aim !== undefined ? am : fl > 0 ? am : 180 - am }) }); R.flap = own?.flap ?? r.flap; return R; };
   const r = POSES[pose]({ F, k, st, inv, limb: lim }), hp = F([st.hx ?? 0, 0]), ax = r.A, zx = r.Z, sd2 = fl > 0 ? [ax, zx] : [zx, ax];
-  return { back: r.back ?? "", front: r.front ?? "", hands: r.hands ?? "", at: { neck: F([0, .72]).slice(0, 2), headAt: { x: hp[0], y: hp[1], roll: ln * .35 * fl, k }, shoulderL: F([-.55 * fl, 1.06]).slice(0, 2), shoulderR: F([.55 * fl, 1.06]).slice(0, 2), handL: sd2[0]?.grip, handR: sd2[1]?.grip, waist: F([0, 2.16]).slice(0, 2), ...(r.more ?? {}) } };
+  return { back: lean(r.back ?? ""), front: lean(r.front ?? ""), hands: lean(r.hands ?? ""), at: { neck: F([0, .72]).slice(0, 2), headAt: { x: hp[0], y: hp[1], roll: ln * .35 * fl, k }, shoulderL: F([-.55 * fl, 1.06]).slice(0, 2), shoulderR: F([.55 * fl, 1.06]).slice(0, 2), handL: sd2[0]?.grip, handR: sd2[1]?.grip, waist: F([0, 2.16]).slice(0, 2), ...(r.more ?? {}) } };
 }
 export function gma(pose, st = {}, head = {}) {
   if (pose === "handIn") return handIn(st);

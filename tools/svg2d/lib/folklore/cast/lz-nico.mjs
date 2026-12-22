@@ -1,7 +1,7 @@
 // La Lechuza (new version): NICO, 10 months (task C, 22 Dec 2026). Soft puppet, typed off crop-I1-people, crop-I3-nico, crop-I6-people.
 import * as LZ from "../../legend-lz-look.mjs";
 import { logArm, logHand, logLeg, logHead } from "../../limbs.mjs";
-import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, path, sample, tubePts, tube, ink, shape, taperLine, f1 } from "./lz-family-kit.mjs";
+import { D, TAU, sm, ease, L2, rot, fillP, line, clipTo, rimOf, headT, keyAt, exprOf, blinkAt, fold, lag, lean, path, sample, tubePts, tube, ink, shape, taperLine, f1 } from "./lz-family-kit.mjs";
 export { blinkAt, ease };
 const { M, E, clamp, lerp, mix, hash } = LZ;
 const lwN = (k) => Math.max(3.4, 0.023 * k);
@@ -108,7 +108,7 @@ export function nicoHead(o) {
   }
   const G2 = (p) => T(p).slice(0, 2); Object.assign(at, { crown: G2([0, -.5]), chin: G2(SK[9]), mouth: G2([G(H.mouth)[0], .29 + dy]), ear: G2(G(H.ear)), neckTop: G2([lerp(0, -.05, pf), .42]), cheek: G2([G(H.chF)[0], .22]), cheekN: G2([G(H.chN)[0], .22]) });
   logHead({ owner: "nico", head: [o.x, o.y], rot: roll, headH: k, headW: k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: o.neckBase ?? G2([0, .52]), k: 1, view: yaw > 120 ? "back" : yaw > 60 ? "side" : "front", hidden: true });
-  return { back: "", front, at };
+  return { back: "", front: lean(front), at };
 }
 
 // ================================================= HANDS, ARMS, LEGS (hh; the caller's F puts them on screen)
@@ -134,7 +134,7 @@ function armN(F, k, o) {   // o: s shoulder, h hand target (wrist, hh), bend, si
   const skin = `<path d="${fore}" fill="${M.skin}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}"/>` + clipTo(fore, fillP(fore, M.skinS) + `<path d="${fore}" fill="${M.skin}" transform="translate(${f1(-.03 * k)} ${f1(-.03 * k)})"/>`);
   const crease = taperLine([-.8, 0, .8].map((v) => { const a = (fd + 90) * D; return [Wp[0] + Math.cos(a) * v * k * .07 - Math.cos(fd * D) * k * .035, Wp[1] + Math.sin(a) * v * k * .07 - Math.sin(fd * D) * k * .035]; }), w * .6, { col: mix(M.skinS, E.ink, .3), a: .3, b: .3 });
   const joint = `<path d="${tube([q, Wp, hd.at.grip].map((p) => p.slice(0, 2)), () => k * sc * .088, { root: true })}" fill="${M.skin}"/>`;
-  const sleeve = fillP(d, M.nshirt) + clipTo(d, fold([[cs[3][0], cs[3][1]], sh[1], sh[2]], k * .05, M.nshirtD, .8) + fillP(path([L[n - 1], mid, R[0], [R[1][0], R[1][1]], [mid[0] - Math.cos(fd * D) * k * .06, mid[1] - Math.sin(fd * D) * k * .06], L[n - 2]]), M.nshirtD, .45)) + ink(path([...L.slice(o.seam ?? 3, n - 1), [...L[n - 1], 1], mid, [...R[0], 1], ...R.slice(1, n - (o.seam ?? 3))], false), w, { swell: .16 });
+  const sleeve = fillP(d, M.nshirt) + clipTo(d, fold([[cs[3][0], cs[3][1]], sh[1], sh[2]], k * .05, M.nshirtD, .8) + fillP(path([L[n - 1], mid, R[0], [R[1][0], R[1][1]], [mid[0] - Math.cos(fd * D) * k * .06, mid[1] - Math.sin(fd * D) * k * .06], L[n - 2]]), M.nshirtD, .45)) + ink(path([L[n - 1], mid, R[0]], false), w, { swell: .16 }) + taperLine(L.slice((o.seam ?? 3) - 1), w * 1.12, { a: .45, b: 0 }) + taperLine(R.slice(0, n - (o.seam ?? 3) + 1), w * 1.12, { a: 0, b: .45 });
   if (o.name) { const p = (z) => z.slice(0, 2); logArm({ owner: "nico." + o.name, shoulder: p(C[0]), elbow: p(F(e)), wrist: p(Wp), k: 1, headH: k * .8, headW: k * .8, handLen: HL * k, sleeveW: .4 * k, cuff: p(Wp), glove: p(Wp), side: true, fore: o.fore ?? l }); logHand({ owner: "nico." + o.name, wrist: p(Wp), tip: hd.at.tip, grip: hd.at.grip, pose: "open", headH: k * .9, touch: o.touch, holds: o.holds, big: true, cover: o.cover }); }
   return { arm: skin + crease + sleeve, hand: hd.svg + joint, svg: skin + hd.svg + joint + crease + sleeve, at: hd.at };
 }
@@ -253,7 +253,7 @@ export function nicoBody(pose, st = {}) {
   const inv = (p) => { const q = [(p[0] - st.x) / k * fl, (p[1] - st.y) / k]; return ln ? rot(q, hip, -ln * clamp((hip[1] - q[1]) / hip[1])) : q; };
   const arm = (nm, o) => { const own = st[nm], a = { ...o }; a.side = (o.side ?? 1) * -fl * -1; if (own === null) return { arm: "", hand: "", svg: "", at: {} }; if (Array.isArray(own)) { a.h = inv(own); delete a.e; } else if (own) { Object.assign(a, own); if (own.to) { a.h = own.u === undefined ? inv(own.to) : L2(o.h, inv(own.to), ease(own.u)); if (own.u === undefined || own.u > .02) delete a.e; } } a.ang = (a.ang ?? 0) * fl; return armN(F, k, a); };
   const r = POSE[pose]({ F, k, t, st, arm, down: 0, reachU: st.reach ?? 0 }), h = r.head ?? {}, hp = F([h.x ?? 0, h.y ?? 0]);
-  return { back: r.back, front: r.front, hands: r.hands ?? "", at: { neck: F([0, .5]), headAt: { x: hp[0], y: hp[1], roll: ((ROLL0[pose] ?? 0) + (h.roll ?? 0) + ln) * fl, k }, shoulderL: F([-.4, .66]), shoulderR: F([.4, .66]), handL: (r.L ?? r.R)?.at?.grip, handR: (r.R ?? r.L)?.at?.grip, seat: F([0, 1.75]), ...(r.more ?? {}) } };
+  return { back: lean(r.back), front: lean(r.front), hands: lean(r.hands ?? ""), at: { neck: F([0, .5]), headAt: { x: hp[0], y: hp[1], roll: ((ROLL0[pose] ?? 0) + (h.roll ?? 0) + ln) * fl, k }, shoulderL: F([-.4, .66]), shoulderR: F([.4, .66]), handL: (r.L ?? r.R)?.at?.grip, handR: (r.R ?? r.L)?.at?.grip, seat: F([0, 1.75]), ...(r.more ?? {}) } };
 }
 export function nico(pose, st = {}, head = {}) {
   if (pose === "under") return { back: "", front: "", hands: "", svg: "", at: {} };
