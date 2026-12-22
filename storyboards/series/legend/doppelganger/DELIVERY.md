@@ -26,8 +26,20 @@ the far edge looked cut off, so he holds the girl's shoulder only) and his torso
 final farm run 50945294152; limb gate PASS (97 intended, 0 open), scale 0, frame 0, contact 0, sound 0, opening PASS. Warnings left: cut reach at 4 cuts (the
 people are staged anew on the other side of the cut).
 
+## Version 2 (22 Dec, after Jonny's notes)
+- "No voice of the narrator": the film was told in the girl's own voice. Now the usual folklore storyteller (N, reaper-ref) tells it in
+  nine lines; the girl only says her own words ("It isn't me.", "Now I have a reflection, too."). Rule for the next film: the storyteller
+  always tells it, also when the story is seen through a character's eyes.
+- "Old PotatoBrawl sounds, like 1:22": the sweet cartoon ending chord (warm-resolve, bb-resolve) and the game bank sounds (kenney put-down
+  and cloth, door-slam, screen-crack, hk-family, hg-sweet, pp-warm) are out; wood, shutters, ice, sheet and an Advent zither from the
+  horror / folklore banks instead. Rumble under 110 Hz cut, music lower under every line.
+- "Arms glitched": Papa's sleeves (looked like stumps), Mama's stroking arm and her raised hand at the window, the hands that let go,
+  the girl's elbows. limbgate PASS (98 findings, all looked at and intended).
+- "Is there a mirror in the first scene?": it is the house window. Shutter, curtain, snowy sill and window bars are in the first frame
+  now, and at 1.5 s the picture cuts to the whole window from outside: one girl in the snow, the same girl inside with Mama.
+
 ## What Claude can't judge
-The sound, above all the new girl's voice.
+The sound: the storyteller's lines, the girl's voice, the new effects.
 
 ## Post pack
 TITLE (TikTok text tool): Your double is already home

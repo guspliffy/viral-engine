@@ -1,5 +1,7 @@
 # The Doppelgänger: "not home yet" (folklore, recipe A, all code): the story shot by shot (v2, 21 Dec 2026)
 
+**22 Dec, Jonny:** the storyteller (N) tells it, not the girl; final wording in `lines.json`, changes in `DELIVERY.md` (Version 2).
+
 **Status: v2 LOCKED by Jonny 21 Dec 2026 22:53 Berlin (hook 1, mirror ending, look OK).** Legend picked by Jonny 21 Dec 22:04 Berlin (with the Codex OK).
 **Feeling sentence:** "I'm locked out in the snow, and I'm also sitting at my family's table."
 **Title line a stranger can picture:** a girl at the window sees herself at dinner.
