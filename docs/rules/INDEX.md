@@ -21,7 +21,7 @@ keeps a mesh between frames keys it on exact inputs.
 ```bash
 # Folklore + crime (svg2d boards; all tools: tools/svg2d/API.md)
 node tools/svg2d/armcheck.mjs <board> --lib <lib>; node tools/svg2d/precheck.mjs --scene <board> --video <mp4> --lib <lib>  # board built; each part + draft
-node tools/svg2d/farm.mjs <board.mjs> --name <video>; node tools/svg2d/speed.mjs <final-1x.mp4>  # full render on the GitHub farm (~10 min); posted 1.08x
+node tools/svg2d/farm.mjs <board.mjs> --name <video>; node tools/svg2d/speed.mjs <final-1x.mp4>  # full render on the GitHub farm (~10 min); posted 1.08x; fixes after it: patch-render.mjs --run <farm run id>
 python3 tools/lint-notes.py docs                               # rule docs: named paths exist, line caps (CI; `memory` too)
 # 3D potato clips: the commands are at the top of docs/archive/workflow-3d.md
 ```
