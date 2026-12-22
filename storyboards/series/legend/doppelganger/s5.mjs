@@ -18,7 +18,7 @@ const a10 = (t, x) => SC.scene(cam(punch("DOOR-OUT", 1.75, [660, 700], [640, 860
     G(DG, "back", { st: { lean: 0.5 * breath(t), sh: track(t, 0, [31.9, 0.4, 8]) } })] });
 const b10 = (t, x) => { const V = cam("BASKET", t, x, { z: 1.04, at: [420, 900], from: 33.6 });
   return SC.scene(V, t, { die: x.die, door: 98, shutter: 0.1, cast: [
-    G(at("dg", -108, 334, 120, -20), "plead", (p) => ({ st: { lean: track(t, 0, [33.75, 3, 10, 0.1]), far: { grip: track(t, [p.x + 0.5 * p.k, p.y - 2 * p.k], [33.7, [p.x + 1.42 * p.k, p.y - 2.35 * p.k], 11, 0.08], [34.8, [p.x + 1.46 * p.k, p.y - 2.28 * p.k], 6]) } },
+    G(at("dg", -108, 334, 120, -20), "plead", (p) => ({ flip: false, st: { lean: track(t, 0, [33.75, 3, 10, 0.1]), far: { elbow: track(t, [p.x + 0.6 * p.k, p.y - 2.6 * p.k], [33.7, [p.x + 0.8 * p.k, p.y - 2.88 * p.k], 14, 0.06]), grip: track(t, [p.x + 0.8 * p.k, p.y - 1.9 * p.k], [33.7, [p.x + 1.68 * p.k, p.y - 2.52 * p.k], 14, 0.08], [34.8, [p.x + 1.7 * p.k, p.y - 2.46 * p.k], 6]) } },
       head: head(t, { yaw: (q) => track(q, 46, [35.0, 62, 9]), look: (q) => track(q, [0.8, -0.2], [33.65, [0.5, 0.8], 4], [34.3, [0.9, -0.2], 4]), roll: (q) => track(q, 0, [34.2, 5, 10]), expr: "cry", talk: (q) => x.talk("L08", q) }) }))] }); };
 D[10] = (t, x) => t < 33.6 ? a10(t, x) : b10(t, x);
 

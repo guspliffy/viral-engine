@@ -38,6 +38,12 @@ people are staged anew on the other side of the cut).
 - "Is there a mirror in the first scene?": it is the house window. Shutter, curtain, snowy sill and window bars are in the first frame
   now, and at 1.5 s the picture cuts to the whole window from outside: one girl in the snow, the same girl inside with Mama.
 
+## Version 3 (22 Dec, Jonny: "second 20-22, 31-33 the arms look weird the rest is really good")
+- Shot 6 (0:20): her elbows bent inward and both arms crossed her chest. She now points with an open arm and holds Mama's skirt with the
+  other; Mama's arms stay under the shawl. Shot 10 (0:31): both arms came out of one shoulder (the body was mirrored by itself); one arm
+  from each shoulder now. limbgate PASS (96 intended).
+- For the next film: set `flip` and the elbows by hand when a front pose reaches sideways; limbgate does not see a crossed arm.
+
 ## What Claude can't judge
 The sound: the storyteller's lines, the girl's voice, the new effects.
 
