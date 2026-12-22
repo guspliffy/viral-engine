@@ -16,7 +16,7 @@
 // (heel, arch, ball, toes) seen from any yaw, never a wedge; hands are the simple mitten (Jonny's simple-hands rule).
 // Logs (so no rig is silent to the checks): logArm + logHand (armcheck, handcheck), logLeg (legcheck), logFoot when at.on names the
 // floor's surface id (contactcheck). The limb gate (tools/svg2d/limbgate.mjs) reads them before any full render.
-import { PROPS, propOf, solve, footFrame, ik2, project, unproject, mm, mv, Rx, Rz, add, sub, mul, len, unit, dist3, clamp, D2R } from "./kit/skeleton.mjs";
+import { lerp, PROPS, propOf, solve, footFrame, ik2, project, unproject, mm, mv, Rx, Rz, add, sub, mul, len, unit, dist3, clamp, D2R } from "./kit/skeleton.mjs";
 import { smooth } from "./oldcel.mjs";
 import { logArm, logHand, logLeg } from "./limbs.mjs";
 import { logFoot } from "./contacts.mjs";
@@ -105,6 +105,8 @@ function fkFoot(T, P, S, g, roll) {
 // the arm in SCREEN space (flat folklore drawing): the 3D solve says where the wrist goes and which side the elbow bends to; the arm
 // is then laid out at full bone length in the picture plane, so it never foreshortens into a stub (ARM_SHORT / ARM_RATIO on
 // Tokoloshe were 3D arms pointing at the camera, drawn flat). The elbow never rises over the shoulder while the wrist is below it.
+// pose.hands[S].deep = true (21 Dec 2026) skips this: the arm is drawn as it projects, shorter where it points at or away from the camera (running to or from
+// the camera, hands behind the back, a hug); 0..1 blends from the flat arm. stock.mjs then puts it in front of or behind the trunk by its depth.
 // soft (at.soft, set by the stock's fine finish, 21 Dec 2026): a nearly straight arm whose elbow crosses from one side to the other passes through straight
 // instead of jumping (the hard rule moved a hanging elbow 0.4 hh in one frame of every turn, at yaw ~22); a clearly bent arm keeps the hard rule.
 export function flatArm(S, E3, W, L1, L2, headH, soft = false) {
@@ -159,7 +161,7 @@ export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {
       }
       const proj = (p) => project(p, at, Y, J.pelvis), Pp = {};
       for (const key of Object.keys(J)) Pp[key] = proj(J[key]);
-      for (const S of ["L", "R"]) { const f = flatArm(Pp["shoulder" + S], Pp["elbow" + S], Pp["wrist" + S], P.ua * at.k, P.fa * at.k, at.k, at.soft); Pp["elbow" + S] = f.elbow; Pp["wrist" + S] = f.wrist; }
+      for (const S of ["L", "R"]) { const dp = +(ps.hands[S]?.deep ?? 0); if (dp >= 1) continue; const f = flatArm(Pp["shoulder" + S], Pp["elbow" + S], Pp["wrist" + S], P.ua * at.k, P.fa * at.k, at.k, at.soft); if (dp) for (const [q, v] of [["elbow" + S, f.elbow], ["wrist" + S, f.wrist]]) f[q] = v.map((x, i) => lerp(x, Pp[q][i], dp)); Pp["elbow" + S] = dp ? f["elbow" + S] : f.elbow; Pp["wrist" + S] = dp ? f["wrist" + S] : f.wrist; }
       const k = at.k, parts = [], cy = Math.cos(Y * D2R), sy = Math.sin(Y * D2R), rot = (at.rot ?? 0) * D2R;
       // fwd for legcheck: the screen direction the figure faces, as long as the legs' bend plane faces the camera (its normal, the
       // figure's x axis, along the view): 1 side-on, 0 front-on, whatever the body's pitch (lying, curled)
@@ -172,8 +174,8 @@ export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {
         const el = Pp["elbow" + S], wr = Pp["wrist" + S], shp = Pp["shoulder" + S], hand = handOutline(el, wr, P.hand * k, h.pose, (S === "L" ? 1 : -1) * (cy >= 0 ? 1 : -1));
         parts.push({ name: "arm" + S, side: S, depth: (shp[2] + el[2] + wr[2]) / 3, outline: tubeOutline([shp, el, wr], [armW * 1.05, armW * 0.8, armW * 0.6]) });
         parts.push({ name: "hand" + S, side: S, depth: wr[2] + 0.01, outline: hand.outline });
-        const ea = logArm({ owner: o, shoulder: P2(shp), elbow: P2(el), wrist: P2(wr), k: 1, headH: k, headW: 0.8 * k, handLen: P.hand * k, sleeveW: armW, cuff: P2(wr), glove: P2(wr), midX: Pp.neck[0], side: Math.abs(sy) >= 0.45, creature: isCreature, holding: h.pose === "grip" || h.pose === "hold" || h.pose === "pinch" || !!h.holds });
-        logHand({ owner: o, wrist: P2(wr), tip: hand.tip, grip: hand.grip, pose: h.pose ?? "open", headH: k, holds: h.holds, reach: h.reach, touch: h.touch });
+        const ea = logArm({ owner: o, shoulder: P2(shp), elbow: P2(el), wrist: P2(wr), k: 1, headH: k, headW: 0.8 * k, handLen: P.hand * k, sleeveW: armW, cuff: P2(wr), glove: P2(wr), midX: Pp.neck[0], side: Math.abs(sy) >= 0.45, creature: isCreature, holding: h.pose === "grip" || h.pose === "hold" || h.pose === "pinch" || !!h.holds, ...(h.deep ? { deep: true, fore: 0.5 } : {}) });
+        logHand({ owner: o, wrist: P2(wr), tip: hand.tip, grip: hand.grip, pose: h.pose ?? "open", headH: k, holds: h.holds, reach: h.reach, touch: h.touch === "self" ? { id: o } : h.touch });
         // leg + foot
         const hp = Pp["hip" + S], kn = Pp["knee" + S], an = Pp["ankle" + S], foreL = Math.min(fore("hip" + S, "knee" + S, P.thigh), fore("knee" + S, "ankle" + S, P.shin));
         parts.push({ name: "leg" + S, side: S, depth: (hp[2] + kn[2] + an[2]) / 3, outline: tubeOutline([hp, kn, an], [legW * 1.15, legW * 0.72, legW * 0.5]) });

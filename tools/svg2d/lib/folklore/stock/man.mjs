@@ -32,7 +32,7 @@
 //   the robe sleeve is now straight: 0.50 wide, hanging 0.35 below the wrist, no flare. pose.lag (hh, + = screen right) trails the beard and the robe sleeve hem (actions strike).
 // Colour keys (hex, or names mapped by drawStock o.map): skin, hair, top (shirt), bot (trousers), belt, shoe, hat, coat, vest, mouth;
 //   each X has XS = its shade (28 % toward #1a1040 when not given). Always: trousers, mid-shin boots, 1 fold tick per knee (k >= 70).
-import { INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, poly, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
+import { FINE, INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, poly, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 import { scallopCap, exprFix, clothTubes } from "./child.mjs";
 
@@ -306,7 +306,7 @@ function outfit(ctx) {
   const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS", ...(id.palette === "woodcutter" ? { soft: true } : {}) };   // woodcutter (Jorogumo X5): soft sleeve, the cap follows the shoulder slope
   if (g === "gown") return gown(ctx);
   if (g === "nightshirt") {   // Hand of Glory DESIGN 3.2: the knee coat closed in front, placket + 3 buttons, open V collar, bare shins and feet
-    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
+    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth, fill: [c.top, c.topS] });
     const wSit = clamp(ctx.pose.cloth?.sit ?? 0); if (wSit) for (let i = 3; i <= 7; i++) sk[i] = [sk[i][0], sk[i][1] + 0.13 * k * wSit];   // seated: the shirt hangs over the thighs (the stock sit hem left their under side bare)
     top += group([body(upper, c.top, c.topS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.top, shade: c.topS, band: 0.3 }], k);
     if (front) {
@@ -320,7 +320,7 @@ function outfit(ctx) {
   }
   if (g === "robe") {   // Painted Skin K1: ankle robe (hem 0.14 above the floor, the shoe tips show), wide soft sleeve ending in a flared cuff, sash + hip knot
     const Y = (R.Y ?? 0) * D2R, upper = tunicRows.slice(0, 6).concat([[2.02, 0.53, 0.3]]), sash = c.sash ?? c.belt, sashS = c.sashS ?? c.beltS ?? mix(sash, "#1a1040", 0.28);
-    const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.06, hemW: hwF + 0.34, floor: 0.14, sway: ctx.pose.sway ?? 0, cloth: ctx.pose.cloth }), skD = smoothD(sk, true, 0.2);
+    const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.06, hemW: hwF + 0.34, floor: 0.14, sway: ctx.pose.sway ?? 0, cloth: ctx.pose.cloth, fill: [c.top, c.topS] }), skD = smoothD(sk, true, 0.2);
     top += group([body(upper, c.top, c.topS, 0.02), { d: skD, pts: sk, fill: c.top, shade: c.topS, band: 0.3 }], k);
     if (front) {   // the closed front: neck opening (cross collar is a layer), the right-over-left overlap edge to the hem, 2 fold lines
       top += ln([[0.02, -0.17 * fwdF], [0.2, 0], [0.02, 0.17 * fwdF]], c.topS, 1.3);
@@ -343,14 +343,15 @@ function outfit(ctx) {
       if (ctx.fold[S]) continue;
       const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nv = [-u[1], u[0]];
       const at = (t, w) => [el[0] + (wr[0] - el[0]) * t + nv[0] * w * 0.5 * P.armW * k, el[1] + (wr[1] - el[1]) * t + nv[1] * w * 0.5 * P.armW * k];
-      const W = 0.5 / P.armW, tE = 1 + 0.35 / P.fa;
+      const W = 0.5 / P.armW, dp = ctx.deepArm?.[S] ?? 0, tE = 1 + (0.35 - 0.33 * dp) / P.fa;
       const lg = (ctx.pose.lag ?? 0) * k, pts = [at(0.6, -1.1), at(0.72, -W), at(tE - 0.08, -W), at(tE, -W), at(tE, W), at(tE - 0.08, W), at(0.72, W), at(0.6, 1.1)].map((q, i) => (i >= 2 && i <= 5 ? [q[0] + lg, q[1]] : q)), fl = shape(smoothD(pts, true, 0.08), pts, c.top, c.topS, k, { band: 0.3 }) + line([[at(tE - 0.1, -W)[0] + lg * 0.8, at(tE - 0.1, -W)[1]], [at(tE - 0.1, W)[0] + lg * 0.8, at(tE - 0.1, W)[1]]], c.topS, lineW(k) * 1.2);
+      if (dp > 0) { ctx.cuffs[S] = fl; continue; }
       flare[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += fl;
     }
-    return { legs: "none", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", soft: true, to: 0.6 }, top, skirt: flare.far, capsFar: "", capsMid: "", over: flare.near };
+    return { legs: FINE.on && !R.tent ? "trousers" : "none", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", soft: true, to: 0.6 }, top, skirt: flare.far, capsFar: "", capsMid: "", over: flare.near };
   }
   if (g === "coat") {
-    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
+    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth, fill: [c.coat, c.coatS] });
     top += group([body(upper, c.coat, c.coatS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.coat, shade: c.coatS, band: 0.3 }], k);
     if (front) {   // shirt V at the neck, lapels, the open front edge to the hem
       const v = [B.at(0, -0.17 * fwdF), B.at(0, 0.17 * fwdF), B.at(0.62, 0)];
@@ -363,7 +364,7 @@ function outfit(ctx) {
   }
   if (g === "pano") {   // Kishi DESIGN 1: tunic top, a knee wrap (the coat's skirt, closed) from the sash down, sash 0.14, trim bands, low shoes
     const Y = (R.Y ?? 0) * D2R, upper = tunicRows.slice(0, 6).concat([[2.02, 0.53, 0.3]]), trim = c.trim ?? c.belt, trimW = c.trimW ?? trim, wrap = c.wrap ?? c.bot, wrapS = c.wrapS ?? c.botS;
-    const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth }), skD = smoothD(sk, true, 0.2);
+    const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth, fill: [wrap, wrapS] }), skD = smoothD(sk, true, 0.2);
     top += group([body(upper, c.top, c.topS, 0.02), { d: skD, pts: sk, fill: wrap, shade: wrapS, band: 0.3 }], k);
     const cid = uid("w"), up = (q, d) => [q[0], q[1] - d * k];
     let onWrap = trimBand([3, 4, 5, 6, 7].map((i) => up(sk[i], 0.14)), 0.16, trimW, k, { seed: 3, dia: 0.08 });   // FABLE-CHECK item 8: wrap band 0.16, neck and cuffs 0.10, diamonds 0.08
@@ -389,6 +390,7 @@ function outfit(ctx) {
     for (const S of ["L", "R"]) {
       const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = lerp2(el, wr, 0.85 - 0.055 / P.fa);
       const d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, nx = -(wr[1] - el[1]) / d, ny = (wr[0] - el[0]) / d, hw2 = 0.5 * P.armW * k * 1.1 - 0.02 * k;
+      if (ctx.deepArm?.[S] > 0) { ctx.cuffs[S] = trimBand([[m[0] - nx * hw2, m[1] - ny * hw2], [m[0] + nx * hw2, m[1] + ny * hw2]], 0.1, trim, k, { seed: 5, dia: 0.08 }); continue; }
       cuff[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += trimBand([[m[0] - nx * hw2, m[1] - ny * hw2], [m[0] + nx * hw2, m[1] + ny * hw2]], 0.1, trim, k, { seed: 5, dia: 0.08 });
     }
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt: cuff.far, capsFar: "", capsMid: "", over: cuff.near };
@@ -605,7 +607,7 @@ function gown(ctx) {
   const X = (W, D, th) => W * Math.sin(th) * cY + D * Math.cos(th) * sY, vis = (th) => Math.cos(th) * cY - Math.sin(th) * sY;
   // ---- dress: the tunic torso with a straight waist + the skirt (skirtPts, hem 0.34 above the floor under each ankle: a stepping leg lifts its side)
   const rows = [[0, 0.2, 0.18], [0.08, 0.48, 0.26], [0.22, 0.7, 0.3], [0.55, 0.66, 0.32], [1.2, 0.64, 0.32], [1.78, 0.63, 0.32]], bp = B.rows(rows, 0.02);
-  const sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.63, wHip: 0.72, hemW: 0.85, floor: 0.34, sway: pose.sway ?? 0, cloth: { ...(pose.cloth ?? {}), kneel: 0 } });
+  const sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.63, wHip: 0.72, hemW: 0.85, floor: 0.34, sway: pose.sway ?? 0, cloth: { ...(pose.cloth ?? {}), kneel: 0 }, fill: [c.top, c.topS] });
   // the outline as 21 points (the 11 skirtPts + the midpoints). One knee down (Fable check 7) they blend, by the kneel weight, to ONE closed curve:
   // rear waist, seat, down over the rear calf and heel into a round lobe 0.15 past the rear foot, along the floor to 0.55 behind the front ankle, up
   // behind the raised shin to the hem at 50 % of it (the whole front boot and its shaft show), the tent's front edge up to the peak at the raised
