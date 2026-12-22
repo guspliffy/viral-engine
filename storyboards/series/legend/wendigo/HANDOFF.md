@@ -1,7 +1,7 @@
 # HANDOFF: legend-wendigo (The Wendigo; Ojibwe, Cree and other Algonquian peoples; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: LOCKED 22 Dec 2026 10:31 Berlin. Story v2, hook 1, ending "None", look. Build may start; no reader first (his choice).**
+**STATUS: DELIVERED 22 Dec 2026 (locked 10:31 Berlin). See DELIVERY.md; branch wendigo-video, the clip PR waits for "merge it".**
 
 ## Where
 - Thread: T1 story + look ("Write the Wendigo story"), 22 Dec 2026. No build branch yet; start `wendigo-video` from the latest `origin/main`. `voices/wendigo` is a throwaway voice branch, never merge it.
