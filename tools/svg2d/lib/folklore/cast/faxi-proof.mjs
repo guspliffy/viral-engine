@@ -21,3 +21,10 @@ if (what === "water") {
   console.log("water on him k250", KB({ length: kb })); let min = 99; for (let f = 0; f < 300; f++) { const P = coat(250, 0).paths; min = Math.min(min, WA.runMarks(P, null, { t: f / 30, k: 250, ground: 800 }).moving); } console.log("fewest moving marks, 4 streams, 10 s:", min);
   await shot(s.replace(/height="1190"/, 'height="1012"'), 1200, 1012, "water.jpg");
 }
+import * as FX from "./faxi.mjs"; import * as DP from "../../legend-dr-plan.mjs"; import { fileURLToPath } from "node:url";
+const KEY = "data:image/jpeg;base64," + readFileSync(fileURLToPath(new URL("../../../../../storyboards/series/legend/dark-river/design/ref/key-I1.jpg", import.meta.url))).toString("base64");
+if (what === "side") {   // the key's crop beside mine: same size
+  DR.resetIds(); DR.mood("tender"); const t0 = +(process.argv[4] ?? 0.36 * FX.STRIDE), h = FX.faxi("side", { x: 637, y: 938, k: 193, t: t0 + FX.STRIDE * 4 }); console.log("side", KB(h.svg), "back", KB(h.back), "front", KB(h.front));
+  const bg = `<rect width="1080" height="1920" fill="${M.sky2}"/><rect y="1400" width="1080" height="520" fill="${M.water}"/>`;
+  await shot(cell(0, 0, 1080, 1040, "0 880 1080 1040", `<image href="${KEY}" width="1080" height="1920"/>`) + cell(1090, 0, 1080, 1040, "0 880 1080 1040", bg + h.svg), 2170, 1040, "side.jpg", 0.553);
+}
