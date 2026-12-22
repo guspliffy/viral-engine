@@ -1,0 +1,138 @@
+{
+ "_about": "The Unquiet Grave (England, Child ballad 78), folklore recipe A, v2 22 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, R Rose the dead sweetheart (about 22), T Tom (about 24), K Nell his little sister (9). VoxCPM2. Voices are read only after Jonny's lock. Never write quiet, close, small or the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "R": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young English woman of about 22, normal speaking voice at full volume, tender and very tired",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "T": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "style": "a real young man of about 24 in love, normal speaking voice at full volume, sincere",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, natural pauses, brave",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L401",
+   "R",
+   "Stop crying. I can't sleep.",
+   "full clear voice, a tender tired plea, unhurried"
+  ],
+  [
+   "L403",
+   "N",
+   "Every tear Tom cries falls through the earth. And through Rose.",
+   "full deep voice, clear, slow turn on the last three words"
+  ],
+  [
+   "L404",
+   "T",
+   "Did that hurt?",
+   "full clear voice, worried and tender, unhurried"
+  ],
+  [
+   "L405",
+   "R",
+   "No, my love.",
+   "full clear voice, gentle, smiling"
+  ],
+  [
+   "L407",
+   "T",
+   "One kiss, Rose.",
+   "full clear voice, happy, pleading"
+  ],
+  [
+   "L422",
+   "T",
+   "I stopped crying! You can sleep now.",
+   "full clear voice, frightened, pleading"
+  ],
+  [
+   "L426",
+   "N",
+   "At last, they were both asleep.",
+   "full deep voice, calm, final"
+  ],
+  [
+   "L428",
+   "R",
+   "Stop crying, Nell.",
+   "full clear voice, tender, tired, unhurried"
+  ],
+  [
+   "L429",
+   "T",
+   "We can't sleep.",
+   "full clear voice, calm, tender, unhurried"
+  ],
+  [
+   "L501",
+   "R",
+   "Stop crying. I can't sleep.",
+   "full clear voice, a tender tired plea, unhurried"
+  ],
+  [
+   "L503",
+   "N",
+   "Every tear Tom cries falls through the earth. And through Rose.",
+   "full deep voice, clear, slow turn on the last three words"
+  ],
+  [
+   "L504",
+   "T",
+   "Did that hurt?",
+   "full clear voice, worried and tender, unhurried"
+  ],
+  [
+   "L505",
+   "R",
+   "No, my love.",
+   "full clear voice, gentle, smiling"
+  ],
+  [
+   "L507",
+   "T",
+   "One kiss, Rose.",
+   "full clear voice, happy, pleading"
+  ],
+  [
+   "L522",
+   "T",
+   "I stopped crying! You can sleep now.",
+   "full clear voice, frightened, pleading"
+  ],
+  [
+   "L526",
+   "N",
+   "At last, they were both asleep.",
+   "full deep voice, calm, final"
+  ],
+  [
+   "L528",
+   "R",
+   "Stop crying, Nell.",
+   "full clear voice, tender, tired, unhurried"
+  ],
+  [
+   "L529",
+   "T",
+   "We can't sleep.",
+   "full clear voice, calm, tender, unhurried"
+  ]
+ ],
+ "say": {}
+}
