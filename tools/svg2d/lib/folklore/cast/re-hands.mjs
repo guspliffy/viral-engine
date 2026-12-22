@@ -194,15 +194,16 @@ export function blossom(x, y, r, ang = 0) {
 export const REACH = { jun: [1.2, 0.86], lin: [1.08, 0.8] };
 const WID = { jun: { U: [0.225, 0.215, 0.232, 0.225], S: [0.225, 0.225], F: [0.15, 0.142, 0.085] }, lin: { U: [0.195, 0.18, 0.172], S: [0.172, 0.168, 0.15], F: [0.12, 0.115, 0.076] } };
 export function arm(o) {
-  const who = o.who ?? "jun", k = o.k, w = o.lw ?? lineW(k), slim = w * 0.45, q = o.size ?? 1, [a1, a2] = (o.l ?? REACH[who]).map((v) => v * k), S = o.from, lt = o.light ?? 1, p = clamp(o.paper ?? 0), bend = o.bend ?? 1; let W = o.to.slice(0, 2);
-  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const max = (a1 + a2) * 0.997, soft = max * 0.95;
+  let a1 = (o.l ?? REACH[o.who ?? "jun"])[0] * o.k; const who = o.who ?? "jun", k = o.k, w = o.lw ?? lineW(k), slim = w * 0.45, q = o.size ?? 1, a2 = (o.l ?? REACH[who])[1] * k, S = o.from, lt = o.light ?? 1, p = clamp(o.paper ?? 0), bend = o.bend ?? 1; let W = o.to.slice(0, 2);
+  let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const near1 = o.l ? 1 : lerp(0.56, 1, clamp((d / k - 0.35) / 0.95)); a1 *= near1;   // a hand close to its own shoulder: the upper arm points at us
+  const max = (a1 + a2) * 0.997, soft = max * 0.95;
   if (d > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(d - soft) / (max - soft))); W = [S[0] + dx / d * e, S[1] + dy / d * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; d = e; }
   const nr = Math.max(d, Math.abs(a1 - a2) + 0.1 * k), an = Math.atan2(dy, dx) + bend * Math.acos(clamp((a1 * a1 + nr * nr - a2 * a2) / (2 * a1 * nr), -1, 1));
   const El = o.elbow ?? [S[0] + Math.cos(an) * a1, S[1] + Math.sin(an) * a1], fdir = Math.atan2(W[1] - El[1], W[0] - El[0]), udir = Math.atan2(El[1] - S[1], El[0] - S[0]), fl = Math.hypot(W[0] - El[0], W[1] - El[1]) || 1, V = WID[who];
   const wid = (L) => (s) => { const n = L.length - 1, i = clamp(Math.floor(s * n), 0, n - 1), v = clamp(s * n - i); return Math.max(1, lerp(L[i], L[i + 1], v * v * (3 - 2 * v)) * k * q - slim); };
   const seg = (A0, B0, ws, op, bow = 0) => { const x = -(B0[1] - A0[1]) * bow, y = (B0[0] - A0[0]) * bow; return tubePts([0, 1, 2, 3, 4, 5, 6].map((i) => { const c = l2(A0, B0, i / 6), b = Math.sin(Math.PI * i / 6); return [c[0] + x * b, c[1] + y * b]; }), wid(ws), op); };
   const bs0 = Math.sign(Math.sin(fdir - udir)) || 1;
-  const stub = { len: 0.16 * k, hw: (d2) => wid(V.F)(clamp(1 - d2 / fl)) }, f = [Math.cos(fdir), Math.sin(fdir)], n = [-f[1], f[0]], sk = skin(), LW = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`;
+  const stub = { len: (who === "lin" && o.sleeve !== false ? 0.09 : clamp(fl / k - (o.roll ?? 0.2) - 0.16, 0.015, 0.16)) * k, hw: (d2) => wid(V.F)(clamp(1 - d2 / fl)) }, f = [Math.cos(fdir), Math.sin(fdir)], n = [-f[1], f[0]], sk = skin(), LW = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`;
   // two tubes that share a joint: one ink outline, one hard shadow on the lower side
   const join = (list, fill, shade, inside = "") => {
     const id = RE.uid("a"), ds = list.map((L) => `<path d="${typeof L === "string" ? L : path(L)}"/>`).join(""), sh = 0.022 * k * q;
@@ -229,7 +230,7 @@ export function arm(o) {
   };
   // the arm as paper. Jun: his own shirt, straight cuts and creases. Lin: Mei's red pleated sleeve, wide mouth, gold border
   const tot = fl + a1, dist = p >= 0.999 ? tot : p * (tot + 0.35 * k) - 0.05 * k, onF = dist < fl, fc = onF ? l2(W, El, Math.max(0, dist) / fl) : l2(El, S, Math.min(1, (dist - fl) / a1));
-  const paper = () => {
+  const paper = (zig = "") => {
     const pt = paperTone(), pd = who === "lin" && o.sleeve !== "own" ? Math.min(0.24 * k, Math.max(0.03 * k, dist)) / fl : 1, fa = tubePts([0, 1, 2, 3, 4, 5, 6].map((i) => l2(l2(W, El, pd), W, i / 6)), (u) => wid(V.F)(lerp(1 - pd, 1, u)), { tip: false }), pal = `<path d="${poly([fa[0], fa[3], fa[6], fa[7], fa[10], fa[13]])}" fill="${E.ink}" ${LW}/><path d="${poly([fa[0], fa[3], fa[6], fa[7], fa[10], fa[13]])}" fill="${pt.f}"/><path d="${poly([l2(W, El, pd), W, fa[7], fa[10], fa[13]])}" fill="${pt.s}"/>`;
     const facet = (A0, B0, ws, ro, c1, c2, c3) => { const t = seg(A0, B0, ws, { tip: true, root: ro }), P = [t[0], t[3], t[6], t[7], t[9], t[10], t[13], t[16], ...(ro ? [t[17], t[19]] : [])], c = [l2(A0, B0, 0.08), l2(A0, B0, 0.94)], u = l2(t[1], t[15], 0.28); return { P, svg: `<path d="${poly(P)}" fill="${c1}"/><path d="${poly([c[0], c[1], P[4], P[5], P[6], P[7]])}" fill="${c2}"/><path d="${poly([u, l2(P[2], P[5], 0.2), c[1], c[0]])}" fill="${c3}"/><path d="${poly(c, false)}" stroke="${M.crease}" stroke-width="${f1(w * 0.4)}" fill="none"/>` }; };
     if (who === "jun" || o.sleeve === "own") {
@@ -240,21 +241,21 @@ export function arm(o) {
     const top = [Cw[0] - n[0] * sg * h, Cw[1] - n[1] * sg * h], bot = [Cw[0] + n[0] * sg * h * 0.7 + g[0] * 0.52 * b * k - f[0] * 0.06 * k, Cw[1] + n[1] * sg * h * 0.7 + g[1] * 0.52 * b * k - f[1] * 0.06 * k], eT = [Er[0] - n[0] * sg * 0.18 * k * q, Er[1] - n[1] * sg * 0.18 * k * q], eB = [Er[0] + n[0] * sg * 0.19 * k * q + g[0] * 0.03 * b * k, Er[1] + n[1] * sg * 0.19 * k * q + g[1] * 0.03 * b * k];
     const N = 6, m = (u) => { const c = l2(top, bot, u); return [c[0] + f[0] * (0.05 * Math.sin(Math.PI * u)) * k, c[1] + f[1] * (0.05 * Math.sin(Math.PI * u)) * k]; }, e = (u) => l2(eT, eB, u), Up = onF ? null : facet(p >= 0.999 ? S : fc, El, V.U.map((v) => v * 1.05), p >= 0.999, M.red, M.redD, mix(M.red, M.redD, 0.4)), mouth = Array.from({ length: N + 1 }, (_, i) => m(i / N)), bell = [eT, ...mouth, eB, ...(onF ? [] : [[El[0] - f[0] * 0.17 * k, El[1] - f[1] * 0.17 * k]])];
     let z = `<g fill="${E.ink}" ${LW}>${Up ? `<path d="${poly(Up.P)}"/>` : ""}<path d="${poly(bell)}"/></g>`;
-    const hid = [m(0.02), [m(0.3)[0] + f[0] * 0.1 * k, m(0.3)[1] + f[1] * 0.1 * k], [m(0.75)[0] + f[0] * 0.09 * k, m(0.75)[1] + f[1] * 0.09 * k], m(0.98)]; z = `<path d="${poly(hid)}" fill="${M.redDD}" ${LW}/>` + pal + z + (Up ? Up.svg : "") + `<path d="${poly(bell)}" fill="${M.red}"/>`;
+    const hid = [m(0.02), [m(0.3)[0] + f[0] * 0.1 * k, m(0.3)[1] + f[1] * 0.1 * k], [m(0.75)[0] + f[0] * 0.09 * k, m(0.75)[1] + f[1] * 0.09 * k], m(0.98)]; z = `<path d="${poly(hid)}" fill="${M.redDD}" ${LW}/>` + pal + z + (Up ? Up.svg + zig : "") + `<path d="${poly(bell)}" fill="${M.red}"/>`;
     for (let i = 0; i < N; i++) if (i % 2) z += `<path d="${poly([e(i / N), m(i / N), m((i + 1) / N), e((i + 0.6) / N)])}" fill="${i > 2 ? M.redD : mix(M.red, M.redD, 0.6)}"/>`; else if (i === 0) z += `<path d="${poly([e(0), m(0), m(0.08)])}" fill="${M.redL}"/>`;
     const bd = (u0) => poly([...mouth.map((c, i) => l2(c, e(i / N), u0)), ...mouth.map((c, i) => l2(c, e(i / N), u0 + 0.12)).reverse()]); z += `<path d="${bd(0.03)}" fill="${M.gold}"/><path d="${poly(mouth.map((c, i) => l2(c, e(i / N), 0.15)), false)}" stroke="${M.redDD}" stroke-width="${f1(w * 0.45)}" fill="none"/>`;
     const cl = (u, v, r) => { const c = l2(m(u), e(u), v), a = Math.atan2(g[1], g[0]) / D - 90; return `<g transform="translate(${f1(c[0])} ${f1(c[1])}) rotate(${f1(a)}) scale(${(r * k / 100).toFixed(3)})" fill="none" stroke="${M.gold}" stroke-width="15" stroke-linecap="round"><path d="M-80 30H70C105 30 105-15 70-15C70-55 20-65 5-35C-15-60-60-45-50-10C-90-15-105 30-80 30M-18 8C-22-14 14-18 14 4"/></g>`; };
-    return z + cl(0.36, 0.4, 0.13 * Math.min(1, 0.6 + 0.4 * b)) + (b > 0.5 ? cl(0.72, 0.36, 0.11) : "");
+    return z + (Up ? "" : zig) + cl(0.36, 0.4, 0.13 * Math.min(1, 0.6 + 0.4 * b)) + (b > 0.5 ? cl(0.72, 0.36, 0.11) : "");
   };
   if (p <= 0.001) s = living(); else if (p >= 0.999) s = paper(); else {
     // the front climbs from the wrist to the shoulder along the bent arm
     const c = fc, a = onF ? fdir : lerp(fdir, udir, clamp((dist - fl) / (0.15 * k))), ff = [Math.cos(a), Math.sin(a)], nn = [-ff[1], ff[0]];
     const Z = Array.from({ length: 11 }, (_, i) => { const y = (-0.55 + i * 0.11) * k, x = (i % 2 ? 1 : -1) * (0.022 + 0.03 * hash(i * 2.3 + 3)) * k; return [c[0] + ff[0] * x + nn[0] * y, c[1] + ff[1] * x + nn[1] * y]; });
     const wP = [W[0] + f[0] * 0.4 * k, W[1] + f[1] * 0.4 * k], far = 0.95 * k, side = (sg) => [[wP[0] + n[0] * sg * far, wP[1] + n[1] * sg * far], ...(onF ? [] : [[El[0] + (n[0] + nn[0]) * sg * far * 0.62, El[1] + (n[1] + nn[1]) * sg * far * 0.62]])], id = RE.uid("a");
-    s = living() + (who === "lin" ? paper() : `<clipPath id="${id}"><path d="${poly([...Z, ...side(1).reverse(), ...side(-1)])}"/></clipPath><g clip-path="url(#${id})">${paper()}</g>`);
-    const hz = (who === "lin" ? 0.19 : 0.23) * k, Z2 = Z.filter((_, i) => Math.abs(-0.55 + i * 0.11) * k <= hz + 0.03 * k); s += `<path d="${poly(Z2, false)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}" stroke-linejoin="round"/><path d="${poly(Z2, false)}" fill="none" stroke="${M.paperL}" stroke-width="${f1(w * 0.6)}" stroke-linejoin="round"/>`;
+    const hz = (who === "lin" ? 0.19 : 0.23) * k, Z2 = Z.filter((_, i) => Math.abs(-0.55 + i * 0.11) * k <= hz + 0.03 * k), zig = `<path d="${poly(Z2, false)}" fill="none" stroke="${E.ink}" stroke-width="${f1(w * 1.6)}" stroke-linejoin="round"/><path d="${poly(Z2, false)}" fill="none" stroke="${M.paperL}" stroke-width="${f1(w * 0.6)}" stroke-linejoin="round"/>`;
+    s = living() + (who === "lin" ? paper(zig) : `<clipPath id="${id}"><path d="${poly([...Z, ...side(1).reverse(), ...side(-1)])}"/></clipPath><g clip-path="url(#${id})">${paper()}</g>` + zig);
   }
-  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: V.U[0] * 2 * k, cuff: W, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: o.fore ?? 1 });
+  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[who] * k, sleeveW: V.U[0] * 2 * k, cuff: W, glove: W, side: true, holding: !!o.holds, edge: o.edge, fore: (o.fore ?? 1) * near1 });
   return { svg: s, wrist: W, elbow: El, dir: fdir / D, stub, miss: Math.hypot(W[0] - o.to[0], W[1] - o.to[1]) };
 }
 // arm + hand solved together: the grip (or the wrist) lands where it is asked for
