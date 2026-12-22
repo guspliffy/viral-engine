@@ -1,199 +1,199 @@
 {
  "_about": "Throwaway test of designed voices (voice base, 22 Dec 2026)",
  "voices": {
-  "darkwoman-q1": {
-   "ref": "storyboards/voice-base/ref/darkwoman-q1.wav",
-   "style": "a real woman of about thirty-five, low velvety voice, amused, normal speaking voice at full volume, natural pauses",
+  "girl9-s2": {
+   "ref": "storyboards/voice-base/ref/girl9-s2.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, natural pauses",
    "steps": 30,
    "cfg": 2.0
   },
-  "father-q1": {
-   "ref": "storyboards/voice-base/ref/father-q1.wav",
-   "style": "a real father of about forty, warm and grounded, normal speaking voice at full volume, natural pauses",
+  "girl9-s3": {
+   "ref": "storyboards/voice-base/ref/girl9-s3.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, natural pauses",
    "steps": 30,
    "cfg": 2.0
   },
-  "grandma-q1": {
-   "ref": "storyboards/voice-base/ref/grandma-q1.wav",
-   "style": "a real woman of about seventy, strong clear voice, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "grandpa-q1": {
-   "ref": "storyboards/voice-base/ref/grandpa-q1.wav",
-   "style": "a real old man of about seventy, rough warm voice, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "monsterman-q1": {
-   "ref": "storyboards/voice-base/ref/monsterman-q1.wav",
-   "style": "a huge man with a very deep resonant chest voice, calm, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "hag-q1": {
-   "ref": "storyboards/voice-base/ref/hag-q1.wav",
-   "style": "a very old woman, low rough cracked voice, sly, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "boy6-r21": {
-   "ref": "storyboards/voice-base/ref/boy6-r21.wav",
-   "style": "a real little boy of six, normal speaking voice at full volume, natural pauses",
-   "steps": 30,
-   "cfg": 2.0
-  },
-  "girl6-q1": {
-   "ref": "storyboards/voice-base/ref/girl6-q1.wav",
+  "girl6-s2": {
+   "ref": "storyboards/voice-base/ref/girl6-s2.wav",
    "style": "a real girl of six, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "boy6-s2": {
+   "ref": "storyboards/voice-base/ref/boy6-s2.wav",
+   "style": "a real boy of nine, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "teengirl-q1": {
+   "ref": "storyboards/voice-base/ref/teengirl-q1.wav",
+   "style": "a real girl of sixteen, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "youngwoman-s2": {
+   "ref": "storyboards/voice-base/ref/youngwoman-s2.wav",
+   "style": "a real young woman of twenty-four, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "youngwoman-s1": {
+   "ref": "storyboards/voice-base/ref/youngwoman-s1.wav",
+   "style": "a real young woman of twenty-four, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "mother-s1": {
+   "ref": "storyboards/voice-base/ref/mother-s1.wav",
+   "style": "a real mother of about thirty-five, warm, normal speaking voice at full volume, natural pauses",
    "steps": 30,
    "cfg": 2.0
   }
  },
  "lines": [
   [
-   "L101",
-   "darkwoman-q1",
-   "Do you need your legs?",
-   "polite, friendly, as if offering tea"
+   "L201",
+   "girl9-s2",
+   "No. You only just got home.",
+   "stubborn, happy"
   ],
   [
-   "L102",
-   "darkwoman-q1",
-   "So... are you married?",
-   "playful, slow, a smile"
+   "L202",
+   "girl9-s2",
+   "Don't open it! That's not a baby!",
+   "screaming across a street"
   ],
   [
-   "L103",
-   "darkwoman-q1",
-   "Every night, one of you comes back to me.",
-   "calm, dangerous"
+   "L203",
+   "girl9-s2",
+   "Mama? How did you get here first?",
+   "out of breath, surprised"
   ],
   [
-   "L104",
-   "father-q1",
-   "Eat, little one. I'm not hungry.",
-   "loving, smiling, tired"
+   "L204",
+   "girl9-s3",
+   "No. You only just got home.",
+   "stubborn, happy"
   ],
   [
-   "L105",
-   "father-q1",
-   "Get in the house! Now! Don't look at it!",
-   "shouting, frightened"
+   "L205",
+   "girl9-s3",
+   "Don't open it! That's not a baby!",
+   "screaming across a street"
   ],
   [
-   "L106",
-   "father-q1",
-   "That's not your mother.",
-   "serious, afraid"
+   "L206",
+   "girl9-s3",
+   "Mama? How did you get here first?",
+   "out of breath, surprised"
   ],
   [
-   "L107",
-   "grandma-q1",
-   "That's not an owl.",
-   "stern, sure"
-  ],
-  [
-   "L108",
-   "grandma-q1",
-   "Close the window, child, and don't answer her.",
-   "urgent, stern"
-  ],
-  [
-   "L109",
-   "grandma-q1",
-   "I heard it once, when I was your age.",
-   "warm, remembering"
-  ],
-  [
-   "L110",
-   "grandpa-q1",
-   "Don't breathe. He can't see you.",
-   "a firm command"
-  ],
-  [
-   "L111",
-   "grandpa-q1",
-   "Awake, he has one last thing to say. After that, only the hunger's left.",
-   "slow, plain"
-  ],
-  [
-   "L112",
-   "grandpa-q1",
-   "Bury him at dawn. I'll be back.",
-   "short, serious"
-  ],
-  [
-   "L113",
-   "monsterman-q1",
-   "And you? Are you Kate?",
-   "friendly, slow"
-  ],
-  [
-   "L114",
-   "monsterman-q1",
-   "I promised I would come back for you.",
-   "calm, threatening"
-  ],
-  [
-   "L115",
-   "monsterman-q1",
-   "Give me what you owe me!",
-   "roaring, furious"
-  ],
-  [
-   "L116",
-   "hag-q1",
-   "Such a warm little hand.",
-   "greedy, pleased"
-  ],
-  [
-   "L117",
-   "hag-q1",
-   "Come closer, child. I won't bite.",
-   "sly, amused"
-  ],
-  [
-   "L118",
-   "hag-q1",
-   "You opened the door. You can't close it now!",
-   "triumphant, loud"
-  ],
-  [
-   "L119",
-   "boy6-r21",
-   "I thought the phone was broken.",
-   "scared"
-  ],
-  [
-   "L120",
-   "boy6-r21",
-   "That's not mine! Mine's still in there!",
-   "alarmed, loud"
-  ],
-  [
-   "L121",
-   "boy6-r21",
-   "Mina? I can see a hand.",
-   "astonished"
-  ],
-  [
-   "L122",
-   "girl6-q1",
+   "L207",
+   "girl6-s2",
    "He left me here. I can't feel my feet.",
    "sad, close to tears"
   ],
   [
-   "L123",
-   "girl6-q1",
+   "L208",
+   "girl6-s2",
    "Mama... why do you have three hands?",
    "puzzled, curious, a little afraid"
   ],
   [
-   "L124",
-   "girl6-q1",
+   "L209",
+   "girl6-s2",
    "She looked at me, and then she smiled!",
    "excited"
+  ],
+  [
+   "L210",
+   "boy6-s2",
+   "Josie got taller last night!",
+   "amazed"
+  ],
+  [
+   "L211",
+   "boy6-s2",
+   "June, don't! You saw her eyes!",
+   "desperate"
+  ],
+  [
+   "L212",
+   "boy6-s2",
+   "Dad's boat is back, but nobody's in it.",
+   "uneasy"
+  ],
+  [
+   "L213",
+   "teengirl-q1",
+   "Go ahead. I'll catch up.",
+   "cheerful"
+  ],
+  [
+   "L214",
+   "teengirl-q1",
+   "No. I need them. I need them!",
+   "desperate, loud"
+  ],
+  [
+   "L215",
+   "teengirl-q1",
+   "You won't tell anyone, will you?",
+   "nervous"
+  ],
+  [
+   "L216",
+   "youngwoman-s2",
+   "Stop crying. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L217",
+   "youngwoman-s2",
+   "Dear? Is that you?",
+   "sweet, calling through the house"
+  ],
+  [
+   "L218",
+   "youngwoman-s2",
+   "Jun, I can't feel my face!",
+   "terrified"
+  ],
+  [
+   "L219",
+   "youngwoman-s1",
+   "Stop crying. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L220",
+   "youngwoman-s1",
+   "Dear? Is that you?",
+   "sweet, calling through the house"
+  ],
+  [
+   "L221",
+   "youngwoman-s1",
+   "Jun, I can't feel my face!",
+   "terrified"
+  ],
+  [
+   "L222",
+   "mother-s1",
+   "You're home. You're home.",
+   "crying with relief, tender"
+  ],
+  [
+   "L223",
+   "mother-s1",
+   "Good morning. You can open your eyes now.",
+   "warm, loving, a little sing-song"
+  ],
+  [
+   "L224",
+   "mother-s1",
+   "I came back for you, my love.",
+   "overjoyed, loving"
   ]
  ]
 }
