@@ -126,7 +126,7 @@ export function scene(x, t, o = {}) {
     let s;
     if (mode === "cut") {
       const pp = spec.p ?? SEA.unproject(S, at.x, at.y, LP.sandH(...LP.PLACES.HOLD)).slice(0, 2), w = spec.w ?? kk * 0.7;
-      s = def + ctx.cut(lit, { p: pp, x0: at.x - w, x1: at.x + w, h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
+      s = def + ctx.cut(lit, { p: pp, x0: at.x - w, x1: at.x + w, ...(st.kneel != null ? { clip: [at.x - 2.6 * kk, at.x + 2.6 * kk] } : {}), h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
     else if (mode === "split") { s = def + lit; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
     else s = def + lit;

@@ -9,3 +9,4 @@
 | scene composers fixed on the new libs (F2a, F2b) | | $59.95 at 22:19 | fix batch 1 = $16.9 |
 | slices wave 1 (p1a Opus, p1b-p2b) | $35 | $69.24 at 22:47 | design total incl. check + fixes: ~$66 minus story/board core parts (see below) |
 | shared fixes at the start of the fix pass (check + first Sol pack before it) | $8 | $93.50 at 00:50 | slices wave 2 ended ~$86 |
+| fix pass, slices (Codex list in: 41 items) | $15 | $99.70 at 02:20 Berlin | shared fixes + voices + Codex pack = $6.2 |
