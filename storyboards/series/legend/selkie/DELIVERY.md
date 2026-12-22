@@ -22,11 +22,13 @@ the empty skin on the washing line between a nightgown and two socks, the title 
 - Film check by Claude at 4 pictures a second over the whole film (no Codex, Jonny 22 Dec): 7 points, all done: the skin's face when it comes back with
   eyes in it, Mom under water, the hide pouring out of the roof, two short moves, the hammer, the first drop.
 - Night colours: hair, gown, skin and hide had turned the same lavender; they keep their own colours now.
+- A second look at every arm, leg and hand the check had waved through as "meant" (after Jonny's note on Teke Teke): 18 shots repaired, among them
+  Dad falling through the bed (now flat on the floor beside it), a second arm at the tub, the hammer cut by the edge, closed fists on cheeks.
 - Captions break where a thought ends. Shot 4 got an inner cut (it stood 3.6 s in the first 10 s).
 
 ## Left over (named, not hidden)
 - 0:14 the skin's head slides out of the roof very fast and is hard to read for a fifth of a second.
-- 0:53 Inga's fists are at the edge of the hide, not clearly gripping it. 1:03-1:06 Dad hammers mostly with his back to us.
+- 0:54 Inga's left fist closes in front of the dark hide, so the grip is hard to see. 1:03-1:06 Dad hammers mostly with his back to us.
 - The tub seen from above is plainer than the painted picture.
 
 ## Stock
@@ -40,14 +42,14 @@ the empty skin on the washing line between a nightgown and two socks, the title 
 | Plan, clock, shot spec | in design | $4.6 |
 | Design: 3 people, the creature, cottage, sea, music | $25 | ~$32.6 |
 | Shots, coded by two designers | $35 | ~$13.5 |
-| Film check + the one fix pass | $23 | ~$5 |
-| Render, delivery | $5 | ~$2 |
-| **Build thread** | $88 | **about $58** |
-| **Total** | | **about $63** |
+| Film check + the one fix pass + the limb repairs | $23 | ~$9 |
+| Render, delivery | $5 | ~$4 |
+| **Build thread** | $88 | **about $64** |
+| **Total** | | **about $69** |
 
 Design over target: everything in the film is new (three people, one creature in five states, two sets).
-Time: build order 20:16 -> delivery ~22:25 Berlin, with 28 minutes of usage limit in between.
+Time: build order 20:16 -> delivery ~22:55 Berlin, with 28 minutes of usage limit in between.
 
 ## Gates
-- limbgate PASS (90 findings, all meant), framecheck PASS (984 samples), opening check PASS, length ok. -14.3 LUFS, true peak -1.7 dB.
-- 1 farm render (one piece failed on an upload, re-run; one piece rendered again here after the inner cut).
+- limbgate PASS (96 findings, each looked at again in the picture after the repairs), framecheck PASS (984 samples), opening check PASS, length ok. -14.3 LUFS, true peak -1.7 dB.
+- 2 farm renders (the second one for the repaired limbs).

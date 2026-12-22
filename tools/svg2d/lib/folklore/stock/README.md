@@ -147,3 +147,9 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 ## The Selkie's skin soft puppets (22 Dec 2026, `cast/`, usage in each header)
 - `sk-inga*.mjs` girl about 8, long gown, plaits (27 faces, 14 poses: in bed, pull, rim, under water, carried, from behind); `sk-mom.mjs` pale mother, long black hair wet / dry / floating, `dry` 0..1 cracks her skin; `sk-dad.mjs` red-bearded fisherman (reach, hammer, trip, asleep); `sk-hands.mjs` the shared simple mittens.
 - `selkie-*.mjs` the skin: empty hanging face, pouring hide, the worn body, the jaw that opens on Mom's face; `sk-seals.mjs` human-looking seal heads (turn, open mouth).
+### Izanami soft puppets (22 Dec 2026): a hag, her crowd, a goddess and a husband, NOT stock slots
+Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three long lobes with claws). Every file has a USAGE header; working calls with everyone in one picture: `storyboards/series/legend/izanami/proof/check-states.mjs`.
+- hag `../cast/iz-hag.mjs`: `hag(pose, st)` (KISS, LOOM, SNIFF, GIVE, GAPE, GRAB, EAT, REACH, CROUCH, CRAWL, BOW, STAND), `hagHead` (jaw 0..1, white wet hair), `hagHand` (15 poses). Crowds (sleepers, eyes that open, a ring, a pour through a tunnel, a pile) `../cast/iz-hag-crowd.mjs`.
+- goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
+- husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
+- a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
