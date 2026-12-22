@@ -15,7 +15,7 @@ const hd = (o) => { const h = I.ingaHead(o); return h.back + h.front; };
 if (what === "heads") {
   SK.resetIds(); SK.mood("lamp"); let s = "";
   [0, 16, 32, 55, 85, 130, 160, 180, -14, -50].forEach((yaw, i) => { s += hd({ x: 62 + i * 119, y: 90, k: 112 * 1, yaw, t: 1, seed: 3 }) + label(40 + i * 119, 22, yaw); });
-  Object.keys(I.INGA_EXPR).forEach((e, i) => { const x = 85 + (i % 9) * 128, y = 330 + Math.floor(i / 9) * 215; s += `<g transform="translate(${x} ${y}) scale(.55)">${hd({ x: 0, y: 0, k: 240, yaw: [32, 20, 40][i % 3], expr: e, t: 1.2, seed: 3 })}</g>` + label(x - 40, y - 85, e); });
+  Object.keys(I.INGA_EXPR).forEach((e, i) => { const x = 70 + (i % 9) * 132, y = 330 + Math.floor(i / 9) * 215; s += `<g transform="translate(${x} ${y}) scale(.55)">${hd({ x: 0, y: 0, k: 240, yaw: [32, 20, 40][i % 3], expr: e, t: 1.2, seed: 3 })}</g>` + label(x - 40, y - 85, e); });
   await put("inga-heads", 1200, 860, s);
 }
 if (what === "face") {
@@ -54,7 +54,7 @@ if (what === "motion") {   // 12 fps strips: eyes open, the lie, gasp out of the
   row(1, "lamp", (t) => ["pillow", { ...V.EYES.heads.inga, x: 300, y: 300, k: 330, head: { yaw: 14 + 14 * e(.2, .5, t) } }, { expr: { from: "caught", to: "lie", u: e(.1, .3, t) }, talk: t > .25 && t < .6 ? .5 + .5 * Math.sin(t * 40) : 0 }], "0 0 600 850", "lie");
   row(2, "hearth", (t) => ["rim", { ...V.RIM.heads.inga, rise: Math.min(1, t / .42), wet: 1 }, { expr: { from: "brave", to: "gasp", u: e(.25, .42, t) }, cheeks: 1 - e(.25, .38, t) }], "-60 640 820 1160", "gasp");
   row(3, "moon", (t) => ["pull", { ...V.PULL.heads.inga, pull: Math.min(1, t / .5) }, { expr: { from: "tearful", to: "decide", u: e(0, .15, t) } }], "-60 420 1080 1530", "pull");
-  row(4, "blue", (t) => ["carried", { ...V.GLIDE.heads.inga, lips: Math.min(1, t / .55) }, { expr: { from: "moved", to: "secret", u: e(.3, .6, t) } }], "420 700 620 870", "finger on lips");
+  row(4, "blue", (t) => ["carried", { ...V.GLIDE.heads.inga, lips: Math.min(1, t / .55) }, { expr: { from: "moved", to: "secret", u: e(.3, .6, t) } }], "400 700 620 870", "finger on lips"); SK.mood("moon"); s += `<svg x="${8 * W}" y="${3 * 190}" width="${W - 2}" height="188" viewBox="0 640 600 860" preserveAspectRatio="xMidYMid slice"><rect width="900" height="1900" fill="#2c3558"/>${fig("stand", { ...V.ROOM.heads.inga, up: 0, t: 1 }, { expr: "stare" })}</svg>`;
   await put("inga-motion", 1200, 950, s);
 }
 if (what === "big") { SK.resetIds(); SK.mood("moon"); let s = ""; const A = [["carried", { x: 110, y: 130, k: 190, lips: 1 }, { expr: "secret" }], ["pull", { x: 200, y: 330, k: 200, pull: .3 }, { expr: "tearful" }], ["sea", { x: 170, y: 150, k: 215, waterY: 440, wet: 1 }, { expr: "small" }], ["rimTop", { x: 220, y: 130, k: 200 }, { expr: "count" }], ["under", { x: 200, y: 130, k: 200, wet: 1 }, { expr: "brave", cheeks: 1 }], ["behind", { x: 200, y: 170, k: 210 }, {}]];

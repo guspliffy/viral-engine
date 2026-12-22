@@ -124,7 +124,7 @@ export const INGA_EXPR = {
   kissed: { open: 0, low: .3, bi: .01, bo: -.01, ms: .75, mw: .74, bl: .9 }, watch: { open: 1.12, low: -.02, bi: .012, bo: -.008, ba: .004, ms: -.12, mw: .6, iris: .97 },
   uneasy: { open: 1.05, bi: .022, bo: -.022, ba: .0, bk: .6, ms: -.45, mw: .66, press: .4, bl: .4 }, sad: { open: .8, low: .12, bi: .026, bo: -.032, ba: -.004, bk: .4, ms: -.75, mw: .7, ly: .15 },
   brave: { open: 1, low: .04, bi: -.024, bo: -.004, ba: -.012, bk: .6, ms: .15, mw: .7, press: .9 }, guilty: { open: .66, low: .05, ly: .6, lx: -.2, bi: .024, bo: -.028, bk: .4, ms: -.55, mw: .62, press: .6, bl: .8 },
-  count: { open: .6, ly: .55, bi: .006, bo: 0, ms: .2, mw: .58 }, amazed: { open: 1.26, low: -.06, bi: .034, bo: .026, ba: .04, mo: .066, mr: .9, mw: .56, ms: 0 },
+  count: { open: .42, low: .03, ly: .8, bi: .006, bo: 0, ms: .2, mw: .58 }, amazed: { open: 1.26, low: -.06, bi: .034, bo: .026, ba: .04, mo: .066, mr: .9, mw: .56, ms: 0 },
   gasp: { open: .74, low: .3, bi: .024, bo: .01, ba: .024, mo: .13, sq: .15, mw: 1.12, ms: 1, bl: 1 }, scared: { open: 1.27, low: -.1, bi: .042, bo: -.012, ba: .02, bk: .7, mo: .036, mw: .7, ms: -.75, iris: .85, bl: .2 },
   stare: { open: 1.36, low: -.13, bi: .036, bo: .016, ba: .034, bk: .3, mo: .052, mr: .85, mw: .46, ms: -.1, iris: .8, bl: .1 }, tearful: { open: .92, low: .14, bi: .036, bo: -.03, ba: .004, bk: .6, ms: -.75, mw: .68, press: .3, tear: .75, bl: .8 },
   decide: { open: .94, low: .08, bi: -.036, bo: .004, ba: -.016, bk: 1, ms: -.15, mw: .7, press: 1, tear: .22, bl: .65 }, hope: { open: 1.13, bi: .034, bo: -.004, ba: .02, bk: .2, mo: .02, mw: .72, ms: .55, bl: .75 },
