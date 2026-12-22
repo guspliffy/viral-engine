@@ -23,7 +23,7 @@ whole range through `limbgate` + `headcheck`; faults go in the fix batch above.
 **2. Board = the designers' own code.** Two Opus composers split the film by place: each codes its full pictures AND
 the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the board only wires them in; no slice
 wave. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths: `lib/mouthtime.mjs`.
-`svg2d/film.mjs` (`--at` = single frames): one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
+`svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
 **3. ONE check pass** over the whole board at once: `precheck`, `armcheck`, the limb and leg gates; the director
 writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes one
