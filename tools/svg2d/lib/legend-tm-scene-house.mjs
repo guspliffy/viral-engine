@@ -58,7 +58,7 @@ STATE[1] = (t, x) => {
   const out = ss(0.1, 0.34, t), ballP = (tt) => { const b = [[0, [392, 852]], [0.1, [470, 905]], [0.2, [474, 900]], [0.42, [372, 838]], [2.3, [378, 846]], [2.5, [420, 865]]], [a, c, u] = seg(tt, b), sw = ss(0.4, 0.8, tt); return [lerp(a[0], c[0], u) + sw * 9 * Math.sin(tt * 2.4), lerp(a[1], c[1], u) + sw * 11 * Math.sin(tt * 3.1 + 1)]; };
   const mouth = t < 0.1 ? { open: 1 - 0.95 * ease(t / 0.1) } : t < 2.3 ? { chew: beatPh(t), chewAmp: 0.62 } : { open: 0.03 + 0.7 * ss(2.3, 2.5, t) };
   return { fn: "beam", st: { t, z: lerp(1, 1.045, ss(0.4, 2.5, t)), at: [560, 985], mouth: { ...mouth, tilt: 3 * Math.sin(TAU * t) }, herHead: { expr: "calm", smile: 0 }, herLean: 0.8 * Math.sin(TAU * t),
-    him: { noseDrop: keys(t, [[0, 0.5], [1.2, 0.62], [2.4, 1]]), sweat: 2, head: { yaw: 0, pitch: 25, ...exprAt(t, [["dread"], ["shock", 0.3, 0.13], ["crossEyed", 1.0, 0.2]]), look: [0, keys(t, [[0, 0.75], [1.0, 0.7], [1.2, 1]])], blink: 0, dy: 0.012 * jolt(t, 0.3, 0.3) } }, room: { barrel: 0.9 },
+    him: { noseDrop: 0, sweat: 2, head: { yaw: 0, pitch: 25, ...exprAt(t, [["dread"], ["shock", 0.3, 0.13], ["crossEyed", 1.0, 0.2]]), look: [0, keys(t, [[0, 0.75], [1.0, 0.7], [1.2, 1]])], blink: 0, dy: 0.012 * jolt(t, 0.3, 0.3) } }, room: { barrel: 0.9 },
     strands: ({ w, k }) => {
       const q = w.at.roots, ball = ballP(t), bf = (tt) => { const b = ballP(tt); return Object.assign([[q[0][0] + 10, q[0][1]], [372, 1088], [272, 1030], [250, 925], [300, 838], [b[0] - 12, b[1] - 10]], { hold: true }); };
       const sc = (tt) => W.scoop({ root: [q[2][0] - 20, q[2][1] - 30], at: [905, 1385], k: 230, u: 0.5 - 0.4 * Math.cos(TAU * (tt - 0.15)) }), bx = 218 + 8 * Math.sin(t * 2), by = 1352 + 5 * Math.sin(t * 2.6);
@@ -67,12 +67,12 @@ STATE[1] = (t, x) => {
       return { behind: st((tt) => [[q[1][0] - 30, q[1][1] + 30], [700, 1010 + 12 * Math.sin(tt * 2.1)], [796, 930 + 14 * Math.sin(tt * 2.1)], [820 + 10 * Math.sin(tt * 1.7), 826], [764, 768 + 12 * Math.sin(tt * 2)], [704, 806 + 16 * Math.sin(tt * 2.3)]], t, 230, { seed: 4, w: 0.36 }) + st(sc, t, 230, { seed: 9, w: 0.36 }) + st(bowlS, t, 230, { seed: 12, w: 0.3 }) + TX.bowl({ x: bx, y: by, k: 10.2, tilt: 0.28, turn: 40 * Math.sin(t * 1.4) }).svg + curl([bx, by - 8], 230, t, 0.17) + st(bf, t, 230, { seed: 1, w: 0.34 }),
         over: TX.riceBall({ x: ball[0], y: ball[1], k: 13.2, bite, ang: -20 + 6 * Math.sin(t * 2.2) }).svg + curl([ball[0] - 24, ball[1] + 22], 170, t, 0.2, 5) };
     },
-    extra: ({ w }) => { let s = ""; const m = w.at.crownMouth.bite; for (let b = 0; b < 5; b++) for (let i = 0; i < 3; i++) { const q = t - b * 0.5 - 0.05 - i * 0.045; if (q < 0 || q > 0.75) continue; const vx = -70 - 130 * hash(b * 7 + i), vy = -260 - 120 * hash(b * 3 + i); s += G(TX.grains({ x: 0, y: 0, k: 15, n: 2, w: 1.4, seed: b * 5 + i }).svg ?? TX.grains({ x: 0, y: 0, k: 15, n: 2, w: 1.4, seed: b * 5 + i }), `translate(${r1(m[0] - 60 + vx * q)} ${r1(m[1] + vy * q + 1500 * q * q)}) rotate(${r1(q * 500)})`); } return s; } } };
+    extra: ({ w, H }) => { const g = keys(t, [[0, 0.45], [1.2, 0.55], [2.4, 1]]), tr = ss(1.2, 1.6, t) * Math.sin(t * 41) * 2.2, rr = lerp(12, 21, g), n0 = H.at.nose; let s = drip(n0.x + tr, n0.y + rr * 1.5, rr, 1.45 + 0.15 * g, tr); const m = w.at.crownMouth.bite; for (let b = 0; b < 5; b++) for (let i = 0; i < 3; i++) { const q = t - b * 0.5 - 0.05 - i * 0.045; if (q < 0 || q > 0.75) continue; const vx = -70 - 130 * hash(b * 7 + i), vy = -260 - 120 * hash(b * 3 + i); s += G(TX.grains({ x: 0, y: 0, k: 15, n: 2, w: 1.4, seed: b * 5 + i }).svg ?? TX.grains({ x: 0, y: 0, k: 15, n: 2, w: 1.4, seed: b * 5 + i }), `translate(${r1(m[0] - 60 + vx * q)} ${r1(m[1] + vy * q + 1500 * q * q)}) rotate(${r1(q * 500)})`); } return s; } } };
 };
 STATE[7] = (t) => {
-  const turn = 14.2, sink = 0.82 * ss(14.75, 15.35, t), scr = (t - 13) * 1.6;
+  const turn = 14.2, sink = 0.87 * ss(14.62, 15.05, t), scr = (t - 13) * 1.6;
   return { fn: "beam", st: { t, z: lerp(1, 1.035, ss(13, 15.5, t)), at: [640, 1000], room: { barrel: 0, tip: 1, scrape: t < 14 ? scr % 1 : 0.6 }, mouth: { open: keys(t, [[13, 0.12], [14.2, 0.1], [15.1, 0.72]]), tilt: -9 * ss(14.2, 14.9, t), smile: 0.5 * ss(14.4, 15, t) }, herHead: { expr: "calm" },
-    him: { sink, sweat: 2, head: { yaw: 0, pitch: 25, ...exprAt(t, [["relief"], ["dread", 13.5, 0.25], ["panic", 14.6, 0.2]]), look: [keys(t, [[13.2, 0], [13.45, 0.75], [14.35, 0.7], [14.6, 0]]), 0.85], blink: t < 13.2 ? undefined : 0 } },
+    him: { sink, sweat: 2, head: { yaw: 0, pitch: 25, ...exprAt(t, [["relief"], ["dread", 13.5, 0.25], ["panic", 14.5, 0.12]]), look: [keys(t, [[13.2, 0], [13.45, 0.75], [14.3, 0.7], [14.48, 0]]), 0.85], blink: t < 13.2 ? undefined : 0 } },
     strands: ({ R, w }) => {
       const q = w.at.roots, c = R.at("barrelRim"), tip = (tt) => [c.x + 62 * Math.cos(TAU * (tt - 13) * 1.6), c.y + 40 + 26 * Math.sin(TAU * (tt - 13) * 1.6)];
       const end = [[430, 716], [548, 762], [702, 752], [846, 702]], sway = (i, tt) => 9 * Math.sin(tt * 2.6 + i * 1.7);
@@ -84,11 +84,11 @@ STATE[7] = (t) => {
     } } };
 };
 // ================================================================ NOSE: his face over the beam (2A, 5, 6)
-const NX = 600, NY = 1166, NK = 560;
+const NX = 572, NY = 1166, NK = 560;
 FR.nose = (s) => {
-  const { t } = s, R = TR.room("NOSE", t, { ...s.room, ...(s.fish ? { fishSkip: 1 } : {}) }), f = R.at("fish"), F = s.fish ? TX.fish({ x: f.x + (s.fish.dx ?? 0), y: f.y + (s.fish.dy ?? 0), k: f.k * 1.0, ang: s.fish.ang ?? 0 }) : null, hand = s.fishHand && F ? { handR: [lerp(840, F.at.mid.x + 50, s.fishHand), lerp(1190, F.at.mid.y + 110, s.fishHand)], far: { hand: "flat" } } : {};
+  const { t } = s, R = TR.room("NOSE", t, { ...s.room, ...(s.fish ? { fishSkip: 1 } : {}) }), f = R.at("fish"), F = s.fish ? TX.fish({ x: f.x + 44 + (s.fish.dx ?? 0), y: f.y + (s.fish.dy ?? 0), k: f.k * 1.0, ang: s.fish.ang ?? 0 }) : null, hand = s.fishHand && F ? { handR: [lerp(840, F.at.mid.x + 50, s.fishHand), lerp(1190, F.at.mid.y + 110, s.fishHand)], far: { hand: "flat" } } : {};
   const H = man("beamLie", { x: NX, y: NY, k: NK, t, sink: 0.3, ...rimHim(-1), ...s.him, ...hand }), S = s.strands?.({ R, F, H }) ?? {};
-  let p = R.back + R.mid + H.back + R.beam + H.front + R.box + H.hands + (S.behindFish ?? "") + R.fish + (F && !s.fish.gone ? (S.back ?? "") + F.svg + (S.front ?? "") : "") + (S.over ?? "") + (s.extra?.({ R, H }) ?? "") + R.front + R.light;
+  let p = R.back + R.mid + H.back + R.beam + H.front + R.box + H.hands + G(R.fish, "translate(44 0)") + (F && !s.fish.gone ? (S.back ?? "") + F.svg + (S.front ?? "") : "") + (S.over ?? "") + (s.extra?.({ R, H }) ?? "") + R.front + R.light;
   return cam(p, s.z, s.at);
 };
 STATE["2A"] = (t) => {
@@ -99,20 +99,20 @@ STATE["2A"] = (t) => {
 const N5 = [-130, 1470];
 STATE[5] = (t) => {
   const sw = (tt) => ss(9.2, 9.6, tt) * Math.sin((tt - 9.2) * 2.7);
-  const f = (tt) => kp(tt, [[7.8, [N5, [-110, 1360], [-100, 1270], [-85, 1200], [-60, 1130]]], [8.18, [N5, [-70, 1180], [50, 930], [165, 800], [262, 818]]], [8.3, [N5, [-70, 1180], [50, 930], [165, 800], [256, 900]]], [8.52, [N5, [-70, 1170], [40, 900], [170, 770], [300, 800]]], [9.3, [N5, [-50, 1140], [90, 850], [310, 800], [488, 1010]]]]).map((p, i) => [p[0] + (i > 2 ? 14 * sw(tt) * (i - 2) : 0), p[1] + (i > 3 ? 18 * sw(tt + 0.4) : 0)]);
+  const f = (tt) => kp(tt, [[7.8, [N5, [-110, 1360], [-100, 1270], [-85, 1200], [-60, 1130]]], [8.18, [N5, [-70, 1180], [50, 930], [165, 800], [262, 818]]], [8.3, [N5, [-70, 1180], [50, 930], [165, 800], [256, 900]]], [8.52, [N5, [-70, 1170], [40, 900], [170, 770], [300, 800]]], [9.3, [N5, [-50, 1140], [90, 850], [310, 800], [500, 1006]]]]).map((p, i) => [p[0] + (i > 2 ? 14 * sw(tt) * (i - 2) : 0), p[1] + (i > 3 ? 18 * sw(tt + 0.4) : 0)]);
   const tip = f(t)[4];
   return { fn: "nose", st: { t, z: lerp(1, 1.03, ss(7.8, 9.3, t)), at: [500, 1000], him: { sweat: 3, head: { yaw: keys(t, [[7.9, 0], [8.2, -7], [9.3, -3]]), pitch: 22, ...exprAt(t, [["dread"], ["held", 8.45, 0.22]]), look: [clamp((tip[0] - 600) / 330, -1, 1), clamp((tip[1] - 850) / 300, -0.4, 0.9)], blink: 0, dx: -0.0 + 0.03 * ss(8.9, 9.25, t) } },
     strands: () => ({ over: contact(250, 1158, 190, 14, 0.2, 4) + st(f, t, 300, { w: 0.42, tip: 0.13, seed: 7 }) }) } };
 };
 STATE[6] = (t, x) => {
   const c = x.cues, pull = c.fishPull, g = t - pull, push = settle(t, 10.05, 10.6, 0.06) * (1 - ss(11.0, 11.4, t)), ang = 15 * settle(t, 10.12, 10.62, 0.08) + (t > 10.8 ? 3 * jolt(t, 10.8, 0.5) : 0), dy = g > 0 ? 260 * g + 5200 * g * g : -0 + 16 * ss(11.2, 11.4, t), gone = dy > 1500, back = ss(12.4, 12.75, t);
-  const f = (tt) => { const s6 = Math.sin((tt - 9.2) * 2.7) * (1 - ss(10.0, 10.3, tt)); return kp(tt, [[10.12, [N5, [-50, 1140], [90, 850], [310 + 14 * s6, 800], [488 + 28 * s6, 1010]]], [10.62, [N5, [40, 1290], [330, 1270], [590, 1230], [728, 1015]]], [10.8, [N5, [40, 1290], [330, 1270], [600, 1190], [772, 930]]]]); };
+  const f = (tt) => { const s6 = Math.sin((tt - 9.2) * 2.7) * (1 - ss(10.0, 10.3, tt)); return kp(tt, [[10.12, [N5, [-50, 1140], [90, 850], [310 + 14 * s6, 800], [500 + 28 * s6, 1006]]], [10.62, [N5, [30, 1400], [340, 1390], [660, 1310], [748, 1090]]], [10.8, [N5, [30, 1400], [340, 1390], [670, 1290], [800, 985]]]]); };
   return { fn: "nose", st: { t, z: 1, at: [600, 1000], fish: { ang: gone ? 0 : ang + (g > 0 ? 40 * g : 0), dy: g > 0 ? dy : 0, gone }, fishHand: t < 11.5 ? push : 0,
     him: { sweat: 2, sink: lerp(0.3, 0.17, back), head: { yaw: keys(t, [[10, -3], [10.35, 12], [11.45, 12], [11.8, 0]]), pitch: lerp(22, 26, back), roll: -4 * back, ...exprAt(t, [["held"], ["relief", 12.4, 0.25]]), look: [keys(t, [[10.0, -0.4], [10.14, 0.7], [11.4, 0.75], [11.6, 0], [12.4, 0]]), keys(t, [[10, 0.6], [10.2, 0.1], [11.4, 0.3], [11.6, 1], [12.4, 0.4]])], blink: t < 11.9 ? 0 : undefined } },
     strands: ({ F }) => {
       if (gone) return {};
       if (t < 10.85) return { over: st(f, t, 300, { w: 0.42, tip: 0.13, seed: 7 }) };
-      const m = F.at.mid, u = lin(10.85, 11.34, t), root = [N5[0] + 500 * ss(11.1, 11.6, t), N5[1] + (g > 0 ? dy * 0.9 : 60 * ss(11.15, 11.4, t))], wr = W.wrap({ root, box: { x: m.x, y: m.y, w: 380, h: 128, rot: -90 + ang }, k: 300, t, u, w: 0.34, turns: 1.5, pitch: 118, via: [root[0] + 380, root[1] - 190], ...(g > 0 ? {} : { from: f(10.85) }), seed: 7 });
+      const m = F.at.mid, u = lin(10.85, 11.34, t), root = [N5[0] + (g > 0 ? 0.25 * dy : 0), N5[1] + (g > 0 ? dy * 1.1 : 60 * ss(11.15, 11.4, t))], wr = W.wrap({ root, box: { x: m.x, y: m.y, w: 380, h: 128, rot: -90 + ang }, k: 300, t, u, w: 0.34, turns: 1.5, pitch: 118, via: [root[0] + 640, root[1] - 40], ...(g > 0 ? {} : { from: f(10.85) }), seed: 7 });
       return { back: wr.back, front: wr.front };
     } } };
 };
@@ -135,7 +135,7 @@ STATE[3] = (t, x) => {
 };
 // ================================================================ POST: a strand feels its way up (4)
 FR.post = (s) => {
-  const { t } = s, R = TR.room("POST", t, { box: false }), w = W.wife("far", { x: 300, y: 1962, k: 170, t, mouth: { w: 156, ...s.mouth } }), H = man("beamLie", { x: 706, y: 566, k: 152, t, ...rimHim(-1), ...s.him }), b = H.at.box, k = 170;
+  const { t } = s, R = TR.room("POST", t, { box: false }), w = W.wife("far", { x: 300, y: 1962, k: 170, t, mouth: { w: 186, ...s.mouth } }), H = man("beamLie", { x: 706, y: 566, k: 152, t, ...rimHim(-1), ...s.him }), b = H.at.box, k = 170;
   const box = TX.box({ x: 838, y: 572, k: 6.6, tilt: 0.1, turn: 26 }).svg, S = s.strands({ R, w });
   let p = R.back + R.mid + H.back + R.beam + H.front + box + H.hands + S.back + R.post + contact(300, 1950, 220, 26, 0.4, 2) + w.back + S.front + w.mid + w.front + w.hands + R.fish + R.front + R.light;
   return cam(p, s.z, s.at);
@@ -144,7 +144,7 @@ STATE[4] = (t) => {
   const pull = settle(t, 7.0, 7.3, 0.03), R0 = [300, 1500], side = 420;
   const f = (tt) => kp(tt, [[5.5, [R0, [232, 1370], [200, 1270], [236, 1190], [296, 1200]]], [5.8, [R0, [210, 1340], [210, 1180], [300, 1090], [388, 1120]]], [5.9, [R0, [210, 1340], [210, 1180], [310, 1085], [448, 1130]]], [6.12, [R0, [205, 1320], [205, 1130], [290, 1010], [380, 1010]]], [6.32, [R0, [205, 1320], [205, 1110], [300, 1000], [398, 1040]]], [6.4, [R0, [205, 1320], [205, 1110], [310, 990], [450, 1060]]], [6.62, [R0, [205, 1320], [205, 1120], [300, 1010], [410, 1100]]]]);
   const kk = 230, wu = lin(6.62, 7.72, t);
-  return { fn: "post", st: { t, z: lerp(1.0, 1.045, ss(5.5, 7.8, t)), at: [540, 900], mouth: { open: keys(t, [[5.5, 0.2], [6.2, 0.55], [7.8, 0.85]]), tilt: 6 * Math.sin((t - 5.5) * 1.8) }, him: { sink: lerp(0.0, 0.62, pull), sweat: 0, head: { yaw: keys(t, [[5.6, 0], [5.95, -14], [7, -10]]), pitch: 25, ...exprAt(t, [["dread"], ["shock", 5.95, 0.12], ["held", 6.95, 0.15]]), look: [-0.75, 0.9], blink: 0 } },
+  return { fn: "post", st: { t, z: lerp(1.0, 1.045, ss(5.5, 7.8, t)), at: [540, 900], mouth: { open: keys(t, [[5.5, 0.2], [6.2, 0.55], [7.8, 0.85]]), tilt: 6 * Math.sin((t - 5.5) * 1.8) }, him: { sink: lerp(0.0, 0.8, pull), sweat: 0, head: { yaw: keys(t, [[5.6, 0], [5.95, -14], [7, -10]]), pitch: 25, ...exprAt(t, [["dread"], ["shock", 5.95, 0.12], ["held", 6.95, 0.15]]), look: [-0.75, 0.9], blink: 0 } },
     strands: () => {
       if (t < 6.62) return { back: "", front: st(f, t, kk, { w: 0.4, tip: 0.13, seed: 3 }) };
       const wr = W.wrap({ root: R0, box: { x: 540, y: 965, w: 500, h: 206, rot: -90 }, k: kk, t, u: wu, w: 0.36, turns: 1.5, pitch: 230, via: [205, 1300], from: f(6.62), seed: 3 }); return { back: wr.back, front: wr.front };
@@ -164,15 +164,15 @@ STATE[8] = (t, x) => {
 // ================================================================ 10A: the door slides open by itself, she kneels in the light
 FR.doorway10 = (s) => {
   const { t } = s, z = 190 / 235, over = { F: TP.VIEWS.HEARTH.F * z, cx: 470 + (TP.VIEWS.HEARTH.cx - 650) * z, cy: 1010 + (TP.VIEWS.HEARTH.cy - 865) * z };
-  TM.mood("cosy"); const R = roomWith("HEARTH", { box: null }, t, { over, door: 0.3, knife: null }), w = W.wife("doorway", { x: 470, y: 1527, k: 190, t, hair: "tied", ...s.her });
+  TM.mood("cosy"); const R = roomWith("HEARTH", { box: null }, t, { over, door: 0.3, knife: null, pot: false }), w = W.wife("doorway", { x: 470, y: 1527, k: 190, t, hair: "tied", ...s.her });
   let inside = R.back + R.mid + contact(470, 1530, 230, 24, 0.45, 5) + all(w) + R.front + R.light;
   TM.mood("moon"); const O = TO.outside("DOOR10", t, { door: { his: s.door } }), b = O.at("opening").box, H = man("overShoulder", { t, ...s.him, rim: s.door > 0.1 ? E.rim : E.moonRim, light: -1 });
-  const p = O.back + (s.door > 0.005 ? clipBox([b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6], inside) : "") + O.mid + (s.door > 0.02 ? `<path d="M${r1(lerp(b[2], b[0], s.door))},${b[3]}L${b[2]},${b[3]}L1080,1990L${r1(lerp(b[2], b[0] - 160, s.door))},1990Z" fill="${E.halo}" opacity="${r1(28 * s.door) / 100}" style="mix-blend-mode:screen"/>` : "") + all(H) + O.front + O.light;
+  const p = O.back + (s.door > 0.005 ? clipBox([b[0] - 6, b[1] - 6, b[2] + 6, b[3] + 6], inside) : "") + O.mid + (s.door > 0.02 ? `<path d="M${r1(lerp(b[2], b[0], s.door))},${b[3]}L${b[2]},${b[3]}L1080,1990L${r1(lerp(b[2], b[0] - 160, s.door))},1990Z" fill="${E.halo}" opacity="${r1(16 * s.door) / 100}" style="mix-blend-mode:screen"/>` : "") + O.light + all(H) + O.front;
   TM.mood("cosy"); return cam(p, s.z, s.at);
 };
 STATE["10A"] = (t, x) => {
   const [a, b] = x.cues.doorOpen, u = settle(t, a, b, 0.02);
-  return { fn: "doorway10", st: { t, door: clamp(u), z: lerp(1, 1.05, ss(19.4, 21.3, t)), at: [470, 1050], him: { x: 866, y: 950, k: 335, dark: 0.35, lean: -2 * ss(19.35, 19.6, t), head: { yaw: 150 - 8 * ss(19.3, 19.6, t), dy: 0.02 * jolt(t, 19.35, 0.4) } },
+  return { fn: "doorway10", st: { t, door: clamp(u), z: lerp(1, 1.05, ss(19.4, 21.3, t)), at: [470, 1050], him: { x: 866, y: 950, k: 335, dark: 0.66, lean: -2 * ss(19.35, 19.6, t), head: { yaw: 150 - 8 * ss(19.3, 19.6, t), dy: 0.02 * jolt(t, 19.35, 0.4) } },
     her: { head: { expr: "sweet", smile: 0, yaw: 9, roll: 7 * settle(t, 20.35, 20.75), look: [0.4, 0], talk: x.talk("L06", t) }, bow: 0 } } };
 };
 // ================================================================ 10B: one bowl, the board as long as a man, the tub behind her
@@ -197,25 +197,25 @@ FR.hearth = (s) => {
 };
 STATE["11A"] = (t, x) => {
   const up = settle(t, 22.85, 23.3, 0.05), tw = 0.012 * Math.sin(t * 19);
-  return { fn: "hearth", st: { t, z: lerp(1.03, 1.075, ss(22.7, 25, t)), at: [440, 1000], room: { knife: chop(t), door: 0.5 }, stickAng: -24 + 3 * Math.sin(t * 5),
+  return { fn: "hearth", st: { t, z: lerp(1.0, 1.045, ss(22.7, 25, t)), at: [150, 1000], room: { knife: chop(t), door: 0.5 }, stickAng: -24 + 3 * Math.sin(t * 5),
     him: { sweat: 1, near: { to: [lerp(296, 300, up) + 245 * tw, lerp(1090, 1006, up)], hand: "pinch" }, head: { yaw: 40, roll: 2 + 3 * settle(t, 23.5, 23.8), expr: "crampSmile", look: [keys(t, [[22.8, 0.2], [22.95, 0.85]]), -0.05], talk: x.talk("L08", t) } }, her: { head: { expr: "sweet", smile: 0, roll: -4 * settle(t, 23.8, 24.3), look: [-0.7, 0] } } } };
 };
 STATE[14] = (t, x) => {
   const [a, b] = x.cues.wipe, r = settle(t, a - 0.42, a, 0.04), bk = ss(b, b + 0.4, t), on = r * (1 - bk), rub = 20 * Math.sin((t - a) * TAU * 1.25) * ss(a, a + 0.15, t) * (1 - ss(b - 0.1, b, t));
   const shut = ss(a - 0.05, a + 0.1, t);
-  return { fn: "hearth", st: { t, z: lerp(1.13, 1.18, ss(31.4, 33.6, t)), at: [420, 900], room: { door: 0.5 }, hx: 128 - 5 * on, wx: 700, wipe: [lerp(300, 10, r) + 120 * bk + rub, lerp(360, 16, r) + 130 * bk + 0.4 * rub],
+  return { fn: "hearth", st: { t, z: lerp(1.1, 1.15, ss(31.4, 33.6, t)), at: [190, 930], room: { door: 0.5 }, hx: 128 - 5 * on, wx: 712, wipe: [lerp(300, 48, r) + 120 * bk + rub, lerp(330, -50, r) + 150 * bk + 0.5 * rub],
     him: { sweat: 3 * (1 - 0.8 * ss(a + 0.2, b - 0.2, t)), near: { to: [318, 1080], hand: "pinch" }, head: { yaw: 40, roll: 1 + rub * 0.09, ...exprAt(t, [["crampSmile"], ["eyesShut", a - 0.06, 0.14], ["crampSmile", b + 0.1, 0.15]]), look: [0.9, -0.15], blink: shut && t < b ? 0 : undefined } },
     her: { lean: 7 * on, wet: ss(a + 0.35, b, t), mouth: { open: 0.4 * ss(a + 0.15, a + 0.5, t), smile: 0.4 }, head: { expr: "tender", smile: 0, look: [-0.7, -0.1], talk: x.talk("L11", t) } } } };
 };
 // 18A re-projects the room: wider than HEARTH
 FR.wide = (s) => {
-  const { t } = s, z = s.z, at = s.at, over = TP.push("HEARTH", z, at), R = TR.room("HEARTH", t, { ...s.room, over }), Q = (x, y) => [at[0] + (x - at[0]) * z, at[1] + (y - at[1]) * z];
+  const { t } = s, z = s.z, at = s.at, over0 = TP.push("HEARTH", z, at), over = { ...over0, cy: over0.cy + s.dy }, R = TR.room("HEARTH", t, { ...s.room, over }), Q = (x, y) => [at[0] + (x - at[0]) * z, at[1] + (y - at[1]) * z + s.dy];
   const [wx, wy] = Q(723, 1489), w = W.wife("hearth", { x: wx, y: wy, k: 235 * z, t, hair: "tied", ...s.her }), hk = 176, H = man("bowBack", { x: s.x0 + manRoot("bowBack", s.him.phase) * hk, y: s.y0, k: hk, t, ...rimHim(1), ...s.him }), b = TX.bowl({ x: (H.at.near[0] + H.at.far[0]) / 2 + 4, y: (H.at.near[1] + H.at.far[1]) / 2 + 4, k: 7.4, tilt: 0.22 });
   return R.back + R.mid + contact(H.at.foot[0] - 10, s.y0 + 2, 120, 15, 0.42, 4) + contact(wx, wy + 3, 220, 24, 0.45, 5) + H.back + H.front + b.svg + H.hands + all(w) + R.front + R.light;
 };
 STATE["18A"] = (t, x) => {
   const bow = keys(t, [[39.1, 0.18], [39.42, 0.15], [39.72, 1], [40.0, 0.62], [41.2, 0.72]]), ph = Math.max(0, t - 40.0) * 1.25 * ss(39.95, 40.3, t);
-  return { fn: "wide", st: { t, z: lerp(0.86, 0.83, ss(39.1, 41.2, t)), at: [600, 1340], room: { door: 0.0, knife: undefined }, x0: 415, y0: 1352, him: { bow, phase: ph, sweat: 2, head: { yaw: 40, ...exprAt(t, [["crampSmile"]]), look: [0.8, 0.35], talk: x.talk("L14", t) } }, her: { head: { expr: "tooWide", smile: 1, look: [-0.9, -0.35], roll: -3 }, mouth: { open: 0.12 + 0.08 * Math.sin(t * 2), smile: 0.6 } } } };
+  return { fn: "wide", st: { t, z: lerp(0.86, 0.83, ss(39.1, 41.2, t)), at: [600, 1340], room: { door: 0.0, knife: undefined }, dy: 120, x0: 415, y0: 1482, him: { bow, phase: ph, sweat: 2, head: { yaw: 40, ...exprAt(t, [["crampSmile"]]), look: [0.8, 0.35], talk: x.talk("L14", t) } }, her: { head: { expr: "tooWide", smile: 1, look: [-0.9, -0.35], roll: -3 }, mouth: { open: 0.12 + 0.08 * Math.sin(t * 2), smile: 0.6 } } } };
 };
 // ================================================================ 11B: his bare foot, a strand on the floor
 FR.foot = (s) => {
@@ -224,7 +224,7 @@ FR.foot = (s) => {
   return cam(p, s.z, s.at);
 };
 STATE["11B"] = (t, x) => {
-  const R0 = [935, 1330], f = (tt) => kp(tt, [[25.0, [R0, [1015, 1440], [990, 1545], [900, 1600], [815, 1604]]], [25.18, [R0, [1015, 1440], [990, 1545], [895, 1600], [805, 1604]]], [25.86, [R0, [1010, 1460], [930, 1580], [780, 1628], [628, 1622]]], [26.4, [R0, [1010, 1460], [930, 1580], [780, 1628], [628, 1622]]], [26.72, [R0, [1005, 1470], [900, 1590], [700, 1634], [512, 1606]]]]);
+  const R0 = [935, 1330], f = (tt) => kp(tt, [[25.0, [R0, [1015, 1440], [990, 1545], [900, 1600], [815, 1604]]], [25.18, [R0, [1015, 1440], [990, 1545], [895, 1600], [805, 1604]]], [25.86, [R0, [1010, 1460], [930, 1580], [760, 1632], [584, 1622]]], [26.4, [R0, [1010, 1460], [930, 1580], [760, 1632], [584, 1622]]], [26.72, [R0, [1005, 1470], [900, 1590], [700, 1634], [512, 1606]]]]);
   const freeze = t < 25.9 ? t : t < 26.35 ? 25.9 : 25.9 + (t - 26.35), lk = [[25.0, [0.8, 0]], [25.12, [0.1, 1]], [25.84, [0.1, 1]], [25.94, [0.9, -0.05]], [26.28, [0.9, -0.05]], [26.38, [0.1, 1]]], dn = keys(t, [[25.02, 0], [25.24, 1], [25.86, 1], [26.02, 0], [26.32, 0], [26.52, 1]]), [la, lb, lu] = seg(t, lk), tp = f(t);
   return { fn: "foot", st: { t, ts: freeze, strand: (tt) => f(tt), strandSh: contact((tp[2][0] + tp[4][0]) / 2, 1640, Math.abs(tp[2][0] - tp[4][0]) / 2 + 40, 16, 0.3, 8), z: lerp(1, 1.04, ss(25, 27, t)), at: [500, 1500], toe: settle(t, 26.76, 26.86, 0.2),
     him: { sweat: 2, head: { yaw: lerp(42, 30, dn), pitch: 16 * dn, roll: 5 * dn, ...exprAt(t, [["crampSmile"], ["held", 26.78, 0.1]]), look: [lerp(la[0], lb[0], lu), lerp(la[1], lb[1], lu)], blink: 0 } }, her: { head: { expr: "sweet", smile: 0, look: [-0.8, 0], talk: x.talk("L09", t), roll: 5 * settle(t, 25.2, 25.5) } } } };
@@ -239,7 +239,7 @@ STATE[12] = (t, x) => {
   const B = x.cues.burp, q = t - B, puff = q < 0 ? 0 : Math.sin(Math.PI * clamp(q / 0.33)), bl = (a) => { const d = (t - a) * 30; return d < 0 || d > 6 ? 0 : d < 2.5 ? d / 2.5 : 1 - (d - 2.5) / 3.5; };
   const wind = q > 0.03 && q < 0.5 ? [0, 1, 2].map((i) => { const u = clamp((q - 0.03 - i * 0.03) / 0.36), x0 = lerp(640, 800, u), y0 = 940 + i * 46 + 40 * u; return TX.line(TX.crv([[x0 - 90, y0 - 6], [x0 - 40, y0 + 6], [x0 + 20, y0 - 4], [x0 + 46, y0 + 6]]), M.smoke, 9, 0.75 * Math.sin(Math.PI * u)); }).join("") : "";
   return { fn: "neck", st: { t, z: 1.0 + 0.004 * jolt(t, B, 0.3), at: [540, 1000], wind, him: { sweat: 1, lean: -5 * Math.sin(Math.PI * clamp((q - 0.08) / 0.5)), head: { yaw: -30, expr: "neutral", ...exprAt(t, [["crampSmile"], ["held", B + 0.08, 0.1]]), look: [-0.7, -0.35], blink: bl(27.82) + bl(28.08) } },
-    her: { mouth: { open: 0, puff }, head: { roll: 0, dy: -0.01 * puff } }, wisps: (w) => { const c = w.at.crownMouth.centre; return [-2, -1, 0, 1, 2].map((i) => { const h = 0.12 + 0.34 * puff + 0.03 * Math.sin(t * 3 + i), a = i * 0.2; return st([[c[0] + i * 58, c[1] + 40], [c[0] + i * 74, c[1] - 0.35 * h * 470], [c[0] + i * 92 + 26 * Math.sign(i || 1), c[1] - h * 470], [c[0] + i * 104 + 74 * Math.sign(i || 1), c[1] - h * 400]], t, 300, { w: 0.13, tip: 0.02, seed: 30 + i, amp: 0.7, dim: true }); }).join(""); } } };
+    her: { mouth: { open: 0, puff }, head: { roll: 0, dy: -0.01 * puff } }, wisps: (w) => { const c = w.at.crownMouth.centre; return [-3, -2, -1, 0, 1, 2, 3].map((i) => { const h = (0.1 + 0.34 * puff * (0.7 + 0.5 * hash(i + 9)) + 0.02 * Math.sin(t * 3 + i)) * 470, x0 = c[0] + i * 44, sp = i * (16 + 18 * puff); return st([[x0, c[1] + 40], [x0 + sp * 0.2, c[1] - h * 0.35], [x0 + sp * 0.7 + 8 * Math.sin(t * 9 + i * 2) * puff, c[1] - h * 0.72], [x0 + sp * 1.5, c[1] - h]], t, 300, { w: 0.085, tip: 0.012, seed: 30 + i, amp: 0.5, dim: true }); }).join(""); } } };
 };
 STATE[15] = (t, x) => {
   const [a, b] = x.cues.lick[1], lk = lin(a, b, t), c = [540, 832];
@@ -283,14 +283,15 @@ FR.empty = (s) => {
 };
 STATE[22] = (t) => { const ph = keys(t, [[52.7, 0], [53.25, 0.5], [53.35, 0.5], [53.9, 1]]); return { fn: "empty", st: { t, x: 1098 - manRoot("tiptoe", ph) * 118, z: lerp(1, 1.045, ss(52.4, 54.6, t)), at: [560, 940], him: { phase: ph, sweat: 0, head: { yaw: -46, ...exprAt(t, [["dread"], ["shock", 53.95, 0.15]]), look: [-0.9, keys(t, [[53.4, 0.3], [53.6, -0.2]])] } } } }; };
 // ================================================================ 23A: alone on the beam with the box
+const OY = 250;
 FR.beamAlone = (s) => {
-  const { t } = s, R = roomWith("BEAM", { barrel: null, pot: null, box: { x: 206 } }, t, { tub: false, door: 0.9 }), H = man("beamLie", { x: 470, y: 457, k: 285, t, ...rimHim(-1), ...s.him }), sp = s.sprig(H, R), g = TI.sprig({ k: 235, t, ...sp });
+  const { t } = s, R = roomWith("BEAM", { barrel: null, pot: null, box: { x: 206 } }, t, { tub: false, door: 0.9, over: { cy: TP.VIEWS.BEAM.cy + OY } }), H = man("beamLie", { x: 470, y: 457 + OY, k: 285, t, ...rimHim(-1), ...s.him }), sp = s.sprig(H, R), g = TI.sprig({ k: 235, t, ...sp });
   return cam(R.back + R.mid + H.back + R.beam + H.front + R.box + (sp.under ? g.svg + H.hands : H.hands + g.svg) + R.fish + R.front + R.light, s.z, s.at);
 };
 STATE["23A"] = (t, x) => {
-  const L = x.cues.irisSlip, lay = ss(55.3, 55.6, t), q = t - L, to = [lerp(676, 640, lay), lerp(330, 438, lay)], reach = ss(55.7, 56.05, t), look = keys(t, [[54.7, 0.2], [54.85, 1], [55.1, 1], [55.22, 0.55], [55.6, 0.6], [55.74, 1]]);
-  return { fn: "beamAlone", st: { t, z: lerp(1.42, 1.48, ss(54.6, 56.2, t)), at: [560, 0], him: { sweat: 1, handR: [lerp(to[0], 716, reach), lerp(to[1], 420, reach)], far: { hand: t < 55.6 ? "fist" : "open" }, head: { yaw: lerp(8, 24, ss(54.75, 54.95, t)), pitch: 18, roll: 3, ...exprAt(t, [["dread"], ["shock", 54.8, 0.12], ["greedy", 55.68, 0.25]]), look: [look, keys(t, [[54.7, 0.2], [55.1, 0.1], [55.22, 0.4], [55.6, 0.5], [55.74, 0.1]])] } },
-    sprig: () => (t < 55.6 ? { x: to[0], y: to[1], ang: lerp(16, 82, lay), under: true } : { x: lerp(640, 612, ss(55.6, L, t)), y: 446 + (q > 0 ? 3400 * q * q + 60 * q : 0), ang: 82 + 26 * ss(55.62, L, t) + (q > 0 ? 260 * q : 0), under: true }) } };
+  const L = x.cues.irisSlip, lay = ss(55.3, 55.6, t), q = t - L, to = [lerp(676, 640, lay), lerp(330, 438, lay) + OY], reach = ss(55.7, 56.05, t), look = keys(t, [[54.7, 0.2], [54.85, 1], [55.1, 1], [55.22, 0.55], [55.6, 0.6], [55.74, 1]]);
+  return { fn: "beamAlone", st: { t, z: lerp(1.42, 1.48, ss(54.6, 56.2, t)), at: [560, 420], him: { sweat: 1, handR: [lerp(to[0], 716, reach), lerp(to[1], 420 + OY, reach)], far: { hand: t < 55.6 ? "fist" : "open" }, head: { yaw: lerp(8, 24, ss(54.75, 54.95, t)), pitch: 18, roll: 3, ...exprAt(t, [["dread"], ["shock", 54.8, 0.12], ["greedy", 55.68, 0.25]]), look: [look, keys(t, [[54.7, 0.2], [55.1, 0.1], [55.22, 0.4], [55.6, 0.5], [55.74, 0.1]])] } },
+    sprig: () => (t < 55.6 ? { x: to[0], y: to[1], ang: lerp(16, 82, lay), under: true } : { x: lerp(640, 612, ss(55.6, L, t)), y: 446 + OY + (q > 0 ? 3400 * q * q + 60 * q : 0), ang: 82 + 26 * ss(55.62, L, t) + (q > 0 ? 260 * q : 0), under: true }) } };
 };
 // ================================================================ DOWN: the tub right under him (23B, 24)
 FR.down = (s) => {
@@ -298,8 +299,8 @@ FR.down = (s) => {
 };
 const tubHair = (t, a = 1) => { let s = ""; for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + 0.18 * Math.sin(t * 1.7 + i), r = 150 + 40 * hash(i); s += st([[540 + Math.cos(q) * 40, 1118 + Math.sin(q) * 34], [540 + Math.cos(q + 0.7) * r * 0.6, 1118 + Math.sin(q + 0.7) * r * 0.5], [540 + Math.cos(q + 1.3) * r, 1118 + Math.sin(q + 1.3) * r * 0.86], [540 + Math.cos(q + 1.9) * r * 0.9, 1118 + Math.sin(q + 1.9) * r * 0.78]], t, 150, { w: 0.42, seed: 60 + i, dim: true, len: a }); } return s; };
 STATE["23B"] = (t, x) => {
-  const L = x.cues.irisLand, u = lin(56.16, L, t), z = 1 / lerp(0.2, 1, Math.pow(u, 0.85)), q = t - L, b = q > 0 ? Math.abs(Math.sin(q * 11)) * Math.exp(-q * 7) * 26 : 0, sp = TI.sprig({ x: lerp(700, 566, u), y: lerp(120, 1180, Math.pow(u, 1.15)) - b, k: 118 * z, ang: 60 + 250 * u + (q > 0 ? 10 * Math.exp(-q * 6) * Math.sin(q * 20) : 0), t, still: true }).svg;
-  return { fn: "down", st: { t, z: lerp(1, 1.06, ss(56.2, 57.3, t)), at: [540, 1110], inTub: () => st([[330, 1100], [380, 1190], [460, 1210], [520, 1150 + 8 * Math.sin(t * 2)]], t, 140, { w: 0.4, seed: 4, len: 0.35 + 0.65 * ss(56.85, 57.3, t), dim: true }) + (u >= 0.92 ? contact(560, 1186, 60, 14, 0.4, 3) + sp : ""), over: () => (u < 0.92 ? sp : "") } };
+  const L = x.cues.irisLand, u = lin(56.16, L, t), z = 1 / lerp(0.2, 1, Math.pow(u, 0.85)), q = t - L, b = q > 0 ? Math.abs(Math.sin(q * 11)) * Math.exp(-q * 7) * 26 : 0, sp = TI.sprig({ x: lerp(700, 566, u), y: lerp(120, 1180, Math.pow(u, 1.15)) - b, k: 165 * z, ang: 60 + 250 * u + (q > 0 ? 10 * Math.exp(-q * 6) * Math.sin(q * 20) : 0), t, still: true }).svg;
+  return { fn: "down", st: { t, z: lerp(1, 1.06, ss(56.2, 57.3, t)), at: [540, 1110], inTub: () => (u >= 0.92 ? contact(560, 1186, 80, 16, 0.4, 3) + sp : ""), over: () => (u < 0.92 ? sp : "") } };
 };
 STATE[24] = (t, x) => {
   const g = x.cues.grab, B = x.cues.tubBoom, f = Math.pow(lin(g + 0.12, B, t), 1.7), k = 300 / lerp(1, 3.5, Math.pow(f, 0.6)), X = 540 + 10 * Math.sin(t * 5), Y = lerp(640, 1118, Math.pow(f, 0.75)), rot = lerp(-6, 38, f), shut = Math.pow(lin(B - 0.02, B + 0.22, t), 1.4);
@@ -313,18 +314,18 @@ FR.hug = (s) => {
   const { t } = s, R = TR.room("NOSE", t, { wallHair: true, box: false }), wh = R.wallHair, top = 1128, k = 292;
   let th = `<rect x="-20" y="-20" width="1120" height="1200" fill="${M.hairS}"/>`; for (let i = 0; i < 15; i++) { const x0 = -60 + i * 86, sw = 26 * Math.sin(t * 1.9 + i * 0.9) * s.move; th += st([[x0 - 120, -80], [x0 - 60 + sw, 240], [x0 + 20 - sw, 560], [x0 + 60 + sw * 1.3, 880], [x0 + 40 - sw, 1220]], t, 300, { w: 0.42 + 0.16 * hash(i), tip: 0.34, seed: 20 + i, amp: 0.6 + s.move, dim: i % 3 === 1 }); }
   let bm = `<rect x="-20" y="${top - 30}" width="1120" height="480" fill="${M.hairS}"/>`; for (let i = 0; i < 6; i++) { const y = top + 26 + i * 68, sw = 15 * Math.sin(t * 2.1 + i * 1.3) * s.move; bm += st([[-120, y + 20], [160, y - 14 + sw], [460, y + 16 - sw], [760, y - 12 + sw], [1200, y + 14]], t, 280, { w: 0.36, tip: 0.36, seed: 40 + i, amp: 0.5 + s.move }); }
-  const H = man("hugBox", { x: 420, y: top + 12, k, t, ...rimHim(-1), ...s.him }), b = TX.box({ x: 420 + 0.93 * k + s.shake, y: top + 12 - 0.6 * k + Math.abs(s.shake) * 0.4, k: k / 24.2 * 1.25, tilt: 0.24, turn: 24, ang: s.shake * 0.5 });
+  const H = man("hugBox", { x: 420, y: top + 12, k, t, ...rimHim(-1), ...s.him }), b = TX.box({ x: 420 + 0.98 * k + s.shake, y: top + 12 - 0.58 * k + Math.abs(s.shake) * 0.4, k: k / 24.2 * 1.6, tilt: 0.24, turn: 24, ang: s.shake * 0.5 });
   const lower = R.mid + `<rect x="0" y="${top + 380}" width="1080" height="500" fill="${E.ink}" opacity=".35"/>`;
   return cam(lower + th + G(clipBox([-20, top + 340, 1100, 1960], R.back + R.mid + `<rect width="1080" height="1920" fill="${M.hairS}" opacity=".72"/>`), "translate(0 0)") + bm + TX.line(TX.crv([[-30, top - 4], [300, top - 12], [700, top - 2], [1110, top - 10]]), E.ink, 12) + contact(430, top + 14, 260, 22, 0.55, 4) + H.back + H.front + b.svg + H.hands + s.extra(b) + R.light, s.z, s.at);
 };
 STATE["23C"] = (t, x) => {
   const r = x.cues.rattle, on = ss(r[0] - 0.03, r[0] + 0.03, t) * (1 - ss(r[1] - 0.1, r[1], t));
-  return { fn: "hug", st: { t, move: lerp(0.35, 1.3, ss(57.3, 58.3, t)), shake: 6 * on * Math.sin((t - r[0]) * 46), z: lerp(1, 1.05, ss(57.3, 58.6, t)), at: [600, 950], him: { u: settle(t, 57.35, 57.72, 0.06), head: { yaw: 40, roll: 9 + 3 * Math.sin(t * 5) * ss(57.7, 57.9, t), ...exprAt(t, [["greedy"], ["relief", 57.55, 0.25]]) } }, extra: (b) => (on > 0.1 ? [0, 1, 2].map((i) => TX.line(TX.crv([[b.at.slot.x - 60 + i * 60, b.at.slot.y - 46], [b.at.slot.x - 68 + i * 68, b.at.slot.y - 78]]), M.coin, 8, on)).join("") : "") } };
+  return { fn: "hug", st: { t, move: lerp(0.35, 1.3, ss(57.3, 58.3, t)), shake: 6 * on * Math.sin((t - r[0]) * 46), z: lerp(1.17, 1.24, ss(57.3, 58.6, t)), at: [560, 760], him: { u: settle(t, 57.35, 57.72, 0.06), head: { yaw: 40, roll: 9 + 3 * Math.sin(t * 5) * ss(57.7, 57.9, t), ...exprAt(t, [["greedy"], ["relief", 57.55, 0.25]]) } }, extra: (b) => (on > 0.1 ? [0, 1, 2].map((i) => TX.line(TX.crv([[b.at.slot.x - 60 + i * 60, b.at.slot.y - 46], [b.at.slot.x - 68 + i * 68, b.at.slot.y - 78]]), M.coin, 8, on)).join("") : "") } };
 };
 // ================================================================ COIN: he counts (36, 37)
 FR.coin = (s) => {
   const { t } = s, R = TR.room("COIN", t, { fire: 0.85 }), H = man("coin", { x: 373, y: 1484, k: 330, t, ...rimHim(1), ...s.him }), kc = 330 / 24.2 * 1.35, lap = H.at.lap, c = H.at.far, S = s.strands?.({ H, c }) ?? {};
-  const hp = TX.heap({ x: lap[0] + 40, y: lap[1] + 18, k: kc, n: 11, w: 12 }), co = TX.coin({ x: c[0] + 10, y: c[1] - 20, k: kc * 1.15, tilt: 0.9, ang: s.coinAng ?? 0 }), fl = s.flying ? TX.coin({ k: kc * 1.1, tilt: 0.5, ...s.flying({ H, c, lap }) }).svg : "";
+  const hp = TX.heap({ x: lap[0] + 74, y: lap[1] - 4, k: kc, n: 17, w: 17 }), co = TX.coin({ x: c[0] + 10, y: c[1] - 20, k: kc * 1.15, tilt: 0.9, ang: s.coinAng ?? 0 }), fl = s.flying ? TX.coin({ k: kc * 1.1, tilt: 0.5, ...s.flying({ H, c, lap }) }).svg : "";
   return cam(R.back + R.mid + contact(390, 1490, 290, 32, 0.5, 4) + H.back + H.front + (S.behind ?? "") + hp.svg + (s.hold === false ? "" : co.svg) + fl + H.hands + (S.over ?? "") + R.front + R.light, s.z, s.at);
 };
 STATE[36] = (t, x) => {
@@ -343,16 +344,16 @@ STATE[37] = (t, x) => {
 };
 // ================================================================ LAST: frame 0 with the roles swapped (38)
 FR.last = (s) => {
-  const { t } = s, dy = 0, R = TR.room("BEAM", t, { last: true, leafOnFloor: true, tub: false, door: 0.55 }), H = man("kneelUp", { x: 276, y: 1802, k: 270, t, ...rimHim(1), ...s.him }), w = W.wife("beam", { x: 604, y: 496, k: 265, t, ...s.her }), lap = H.at.lap, c = H.at.far, kc = 270 / 24.2 * 1.35;
-  const S = (p, seed, wd = 0.36) => st((tt) => p.map((q, i) => [q[0] + 13 * i * Math.sin(tt * 1.9 + seed - i * 0.5) * 0.5, q[1]]), t, 235, { seed, w: wd, tip: 0.09 });
+  const { t } = s, oy = 62, R = TR.room("BEAM", t, { over: { cy: TP.VIEWS.BEAM.cy + oy }, last: true, leafOnFloor: true, tub: false, door: 0.55 }), H = man("kneelUp", { x: 276, y: 1802 + oy, k: 270, t, ...rimHim(1), ...s.him }), w = W.wife("beam", { x: 604, y: 496 + oy, k: 265, t, ...s.her }), lap = H.at.lap, c = H.at.far, kc = 270 / 24.2 * 1.35;
+  const S = (p, seed, wd = 0.36) => st((tt) => p.map((q, i) => [q[0] + 13 * i * Math.sin(tt * 1.9 + seed - i * 0.5) * 0.5, q[1] + oy]), t, 235, { seed, w: wd, tip: 0.09 });
   const cageB = S([[470, 520], [330, 760], [180, 1000], [150, 1260], [96, 1450]], 3) + S([[700, 520], [742, 800], [664, 1060], [706, 1300], [650, 1490]], 7), cageF = S([[560, 560], [560, 760], [596, 960], [560, 1130]], 9, 0.26);
-  const p = R.back + R.mid + contact(300, 1808, 250, 28, 0.5, 4) + w.back + cageB + H.back + H.front + TX.heap({ x: lap[0] + 34, y: lap[1] + 14, k: kc, n: 10, w: 12 }).svg + TX.coin({ x: c[0] + 8, y: c[1] - 16, k: kc * 1.15, tilt: 0.9 }).svg + H.hands + R.beam + (w.mid ?? "") + w.front + w.hands + R.fish + R.front + R.light;
+  const p = R.back + R.mid + contact(300, 1808 + oy, 250, 28, 0.5, 4) + w.back + cageB + H.back + H.front + TX.heap({ x: lap[0] + 60, y: lap[1] - 4, k: kc, n: 16, w: 16 }).svg + TX.coin({ x: c[0] + 8, y: c[1] - 16, k: kc * 1.15, tilt: 0.9 }).svg + H.hands + R.beam + (w.mid ?? "") + w.front + w.hands + R.fish + R.front + R.light;
   return cam(p, s.z, s.at);
 };
 STATE[38] = (t, x) => {
   const [a, b] = x.cues.lick[3], lk = lin(a, b, t), up = settle(t, 93.98, 94.45, 0.05);
   return { fn: "last", st: { t, z: lerp(1.0, 1.035, ss(93.8, 96, t)), at: [500, 700], him: { sweat: 1, head: { yaw: 38, roll: lerp(2, -28, up), pitch: lerp(6, -14, up), ...exprAt(t, [["held"], ["dread", 94.1, 0.3]]), look: [lerp(0.5, 0.3, up), lerp(0.6, -0.95, ss(93.86, 94.02, t))], blink: 0 } },
-    her: { mouth: { w: 235, open: keys(t, [[93.8, 0.16], [95.18, 0.16], [95.32, 0.4], [b, 0.4], [b + 0.12, 0.12]]), lick: lk > 0 && lk < 1 ? lk : undefined, smile: 0.4 }, head: { expr: "tender", smile: 0, look: [-0.55, 0.9], roll: 3 * Math.sin(t * 1.4), talk: x.talk("L28", t) } } } };
+    her: { mouth: { w: 285, open: keys(t, [[93.8, 0.16], [95.18, 0.16], [95.32, 0.4], [b, 0.4], [b + 0.12, 0.12]]), lick: lk > 0 && lk < 1 ? lk : undefined, smile: 0.4 }, head: { expr: "tender", smile: 0, look: [-0.55, 0.9], roll: 3 * Math.sin(t * 1.4), talk: x.talk("L28", t) } } } };
 };
 const keyOf = (shot, x) => (STATE[shot] ? shot : `${shot}${x.framing}`);
 export const SHOTS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 23, 24, 36, 37, 38];
