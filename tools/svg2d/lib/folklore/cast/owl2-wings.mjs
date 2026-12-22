@@ -11,14 +11,17 @@ const TONE = { lit: .45, mid: 0, dark: -.55, line: -1 };
 
 // ---------- the brush: A1's kit, a feather put from its root a to its tip b, w px wide. barb: fine barbs on top (the close views)
 export function brush(k, t = 0, o = {}) {
-  const F = kit({ k, t, seed: o.seed ?? 1, rim: { side: -1, col: o.rimL ?? E.moonRim, a: 1 }, rim2: { side: 1, col: o.rimR ?? E.moonRim, a: 1 }, wind: o.wind ?? 1 }), bid = LZ.uid("b"); let used = false;
-  const barb = () => `<g id="${bid}" fill="none" stroke-linecap="round"><path d="${Array.from({ length: 9 }, (_, i) => { const y = 24 + i * 7.6 + j(i, 1.5), a = 15 + 4 * hash(i + 3), b = 15 + 4 * hash(i + 7); return `M2 ${f1(y)}Q${f1(a * .6)} ${f1(y + 3)} ${f1(a)} ${f1(y + 9)}M-1 ${f1(y + 3)}Q${f1(-b * .6)} ${f1(y + 6)} ${f1(-b)} ${f1(y + 12)}`; }).join("")}" stroke="${E.ink}" stroke-width=".7" opacity=".34"/><path d="${Array.from({ length: 6 }, (_, i) => { const y = 30 + i * 10 + j(i + 20, 2), a = 13 + 6 * hash(i + 33); return `M${f1(-3)} ${f1(y)}Q${f1(-a * .6)} ${f1(y + 3)} ${f1(-a)} ${f1(y + 9)}`; }).join("")}" stroke="${M.featL}" stroke-width=".9" opacity=".5"/></g>`;
+  const F = kit({ k, t, seed: o.seed ?? 1, rim: { side: -1, col: o.rimL ?? E.moonRim, a: 1 }, rim2: { side: 1, col: o.rimR ?? E.moonRim, a: 1 }, wind: o.wind ?? 1 }), bid = LZ.uid("b"), gid = LZ.uid("g"); let used = false, golds = 0;
+  const tat = () => [0, 1, 2].map((v) => `<g id="${gid}${v}"><path d="${["M-20 66L-9 60-12 70-3 73-9 80-17 78ZM8 50L19 45 19 58 12 60 3 57ZM3 84L12 79 9 88 4 92ZM-19 34L-12 31-8 40-19 44Z", "M-20 52L-6 49-9 57 2 60-7 68-19 66ZM7 70L18 64 15 77 5 80ZM-8 84L-2 80-3 89ZM6 34L19 30 19 40 10 43Z", "M-19 74L-10 69-4 77-12 86ZM4 58L10 52 19 54 18 66 9 68ZM-20 46L-10 42-12 50-3 53-12 57-20 55ZM9 82L14 78 10 88Z"][v]}" fill="${mix(M.feat, M.featD, .25)}"/><path d="M-3 4C-14 12-19 24-20 40L-11 33-7 44 1 36 7 45 12 35 20 40C19 24 13 12 3 4Z" fill="${mix(M.feat, M.featD, .4)}" opacity=".85"/></g>`).join("");
+  const barb = () => `<g id="${bid}" fill="none" stroke-linecap="round"><path d="${Array.from({ length: 9 }, (_, i) => { const y = 22 + i * 6.6 + j(i, 1.5), a = 15 + 4 * hash(i + 3), b = 15 + 4 * hash(i + 7); return `M2 ${f1(y)}Q${f1(a * .6)} ${f1(y + 3)} ${f1(a)} ${f1(y + 9)}M-1 ${f1(y + 3)}Q${f1(-b * .6)} ${f1(y + 6)} ${f1(-b)} ${f1(y + 12)}`; }).join("")}" stroke="${E.ink}" stroke-width=".7" opacity=".34"/><path d="${Array.from({ length: 6 }, (_, i) => { const y = 28 + i * 8.5 + j(i + 20, 2), a = 13 + 6 * hash(i + 33); return `M${f1(-3)} ${f1(y)}Q${f1(-a * .6)} ${f1(y + 3)} ${f1(-a)} ${f1(y + 9)}`; }).join("")}" stroke="${M.featL}" stroke-width=".9" opacity=".5"/></g>`;
   return { F, put(kind, seed, tone, a, b, w, rim = 0) {
-    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) / D, tn = typeof tone === "string" ? TONE[tone] : tone;
-    const kd = kind === "covert" && tn <= -.8 ? "plain" : kind, s = F.feather(kd, { x: a[0], y: a[1], ang, len, w: Math.min(len * .42, w / 2), seed, tone: tn, rim });
-    if (!o.barb || kind === "tuft") return s; used = true;
-    return s + `<use href="#${bid}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(w / 42 * 100) / 100} ${Math.round(len) / 100})"/>`;
-  }, defs: () => F.defs() + (used ? `<defs>${barb()}</defs>` : "") };
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, ang = Math.atan2(dy, dx) / D, gold = tone === "gold", tn = gold ? .2 : typeof tone === "string" ? TONE[tone] : tone;
+    const kd = kind === "covert" && tn <= -.8 ? "plain" : kind; let s = F.feather(kd, { x: a[0], y: a[1], ang, len, w: Math.min(len * .42, w / 2), seed, tone: tn, rim });
+    // seen from below, against the light: the long feathers are gold with dark tatters
+    if (gold) { golds = 1; const h = hash(seed, 5); s = s.replace(/color="[^"]*"/, `color="${mix(M.gold, h < .3 ? M.goldD : M.feat, .12 + .3 * h)}"`) + `<use href="#${gid}${Math.floor(h * 2.99)}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(Math.min(len * .42, w / 2) / 21 * 100) / 100 * (hash(seed, 8) < .5 ? -1 : 1)} ${Math.round(len) / 100})"/>`; }
+    if (!o.barb || kind === "tuft" || kind === "broken") return s; used = true;
+    return s + `<use href="#${bid}" transform="translate(${f1(a[0])} ${f1(a[1])})rotate(${f1(ang - 90)})scale(${Math.round(Math.min(len * .84, w) / (kind === "primary" || kind === "broken" ? 48 : 43) * 100) / 100} ${Math.round(len) / 100})"/>`;
+  }, defs: () => F.defs() + (golds ? `<defs>${tat()}</defs>` : "") + (used ? `<defs>${barb()}</defs>` : "") };
 }
 
 // ---------- a surface: G[row][col] = [x, y]; u across (0..1), v along the feathers (0 root .. 1 tip). Smooth in both; posed by blending two grids.
@@ -54,7 +57,7 @@ const shag = (br, S, a, b, n, k, seed, tone, rim) => { let s = ""; for (let i = 
 
 // ---------- one long feather that bends (the tips that close like fingers): C = its centre line, root first; w = half width px
 export function bent(C, w, { seed = 1, tone = 0, lw = 6, rim = null, gold = 1 } = {}) {
-  const P = sample(C, 8), N = P.length, f = tone < 0 ? mix(M.feat, M.featD, -tone) : mix(M.feat, M.featL, tone * .8), prof = (s) => w * Math.min(1, .5 + s * 2.4) * Math.max(.03, 1 - Math.max(0, (s - .6) / .4) ** 2.1), T = tubePts(P, prof, { tip: false }), l = T.slice(0, N), r = T.slice(N).reverse();
+  const P = sample(C, 8), N = P.length, f = tone < 0 ? mix(M.feat, M.featD, -tone) : mix(M.feat, M.featL, tone * .8), prof = (s) => w * Math.min(1, .5 + s * 2.4) * Math.max(.02, 1 - Math.max(0, (s - .42) / .58) ** 1.55), T = tubePts(P, prof, { tip: false }), l = T.slice(0, N), r = T.slice(N).reverse();
   const nick = (S, sd, q) => S.map((p, i) => { const s = i / (N - 1), h = hash(sd + i); return s > .3 && s < .97 && h < .16 ? [lerp(p[0], P[i][0], .5), lerp(p[1], P[i][1], .5), 1] : p; }), L = nick(l, seed * 3.1, 0), R = nick(r, seed * 5.7, 1), d = path([...L, ...R.slice().reverse()]), at = (S, s, m) => { const i = clamp(Math.round(s * (N - 1)), 0, N - 1); return [lerp(P[i][0], S[i][0], m), lerp(P[i][1], S[i][1], m)]; };
   let g = "", x = ""; const blot = (S, s0, s1, m) => path([[...at(S, s0, .97), 1], at(S, lerp(s0, s1, .2), .4), [...at(S, lerp(s0, s1, .32), .12), 1], at(S, lerp(s0, s1, .6), m), at(S, lerp(s0, s1, .82), .3), [...at(S, s1, .97), 1], at(S, lerp(s0, s1, .5), .98)]);
   if (gold) for (let i = 0; i < 4; i++) { const s = .34 + i * .17 + .04 * hash(seed + i); g += fill(blot(i % 2 ? L : R, s, s + .13 + .05 * hash(seed + i + 9), .06), i % 3 ? mix(M.gold, M.feat, .1) : M.goldD) + (i > 1 ? fill(blot(i % 2 ? R : L, s + .05, s + .13, .3), M.goldD) : ""); }
@@ -76,21 +79,27 @@ export function slit(br, [cx, cy], rx, ry, ang, u, o = {}) {
   back = fill(path(ring(1.12, .05, seed + 60)), mix(M.featD, E.ink, .35)); let side = "";
   for (let i = 0; i < n; i++) { const sd = i % 2 ? 1 : -1, f = Math.floor(i / 2) / Math.max(1, Math.ceil(n / 2) - 1), a = lerp(1.35, -.95, f), A = sd > 0 ? a : Math.PI - a, p = at(A, .97), sp = lerp(.16, .62, q) * lerp(.55, 1, Math.sin(f * Math.PI)) + j(seed + i, .1), L = len * (.8 + .5 * hash(seed + i * 3)), an = Math.PI / 2 - sd * sp; side += br.put(hash(seed + i * 9) < .14 ? "broken" : "covert", seed + i * 1.7, tone(A), p, [p[0] + Math.cos(an) * L, p[1] + Math.sin(an) * L], len * .42); }
   back += side + fill(path(ring(1, .05, seed + 20)), mix(M.featD, M.downD, .28)) + fill(path(ring(.9, .08, seed + 30)), mix(M.featD, E.ink, .45)) + fill(path(ring(.74, .1, seed + 50)), E.ink);
-  // soft down inside, in torn wisps, not a row
-  const nd = o.down ?? 11; for (let i = 0; i < nd; i++) { const a = (i + j(seed + i, .8)) / nd * Math.PI * 2, p = at(a, 1.04), z = at(a, .7), l = len * (.2 + .3 * hash(seed + i + 4)), an = Math.atan2(z[1] - p[1], z[0] - p[0]) * .0 + Math.PI / 2 + (Math.cos(a) > 0 ? 1 : -1) * (.5 + .5 * hash(seed + i + 6)); back += br.put("tuft", seed + i, -.75 - .25 * hash(seed + i + 3), p, [p[0] + Math.cos(an) * l, p[1] + Math.sin(an) * l], l * .62); }
-  for (let i = 0; i < over; i++) { const f = over > 1 ? i / (over - 1) : .5, a = -Math.PI / 2 + lerp(-.8, .8, f), p = at(a, 1.3); front += br.put("covert", seed + 70 + i, tone(a), p, [p[0] + (f - .5) * len * (.3 + .5 * q), p[1] + len * (.95 + .2 * hash(seed + i)) * (1 - .22 * q)], len * .46); }
+  // soft dark down inside: thin plumes, a few pale wisps among them
+  for (let i = 0; i < 26; i++) { const a = (i + j(seed + i + 80, .5)) / 26 * Math.PI * 2, p = at(a, 1.06), z = at(a + j(seed + i, .25), .74 - .2 * hash(seed + i + 81)); back += br.put("scale", seed + i + 90, hash(seed + i + 82) < .4 ? -.5 : -1.1, p, [z[0], z[1] + len * .05], len * .13); }
+  const nd = o.down ?? 4; for (let i = 0; i < nd; i++) { const a = (i + j(seed + i, .8)) / nd * Math.PI * 2, p = at(a, 1.04), z = at(a, .7), l = len * (.2 + .3 * hash(seed + i + 4)), an = Math.atan2(z[1] - p[1], z[0] - p[0]) * .0 + Math.PI / 2 + (Math.cos(a) > 0 ? 1 : -1) * (.5 + .5 * hash(seed + i + 6)); back += br.put("tuft", seed + i, -.75 - .25 * hash(seed + i + 3), p, [p[0] + Math.cos(an) * l, p[1] + Math.sin(an) * l], l * .62); }
+  for (let i = 0; i < over; i++) { const f = over > 1 ? i / (over - 1) : .5, a = -Math.PI / 2 + lerp(-.85, .85, f), p = at(a, 1.5); front += br.put(hash(seed + i, 3) < .35 ? "plain" : "covert", seed + 70 + i, tone(a) - .1, [p[0], p[1] - len * .25], [p[0] + (f - .5) * len * (.3 + .7 * q) + j(seed + i, .06) * len, p[1] + len * (.95 + .35 * hash(seed + i)) * (1 - .25 * q)], len * .46); }
   return { back, front };
 }
 
 // ---------- the hump of a curled baby: feathers run over it like meridians from its top, round the sides, tips under it
-const HUMP = [[[-.11, -.33], [-.04, -.37], [.04, -.37], [.11, -.33]], [[-.33, -.15], [-.12, -.19], [.11, -.19], [.31, -.15]], [[-.37, .09], [-.14, .11], [.13, .11], [.35, .09]], [[-.27, .31], [-.1, .39], [.1, .39], [.26, .3]]];
+// (columns across, rows down: crown, head, nape, back, seat; it lies a little aslant, the head to the outside)
+const HUMP = [[[-.25, -.37], [-.18, -.42], [-.09, -.42], [-.02, -.38]], [[-.36, -.24], [-.21, -.28], [-.06, -.28], [.09, -.23]], [[-.35, -.05], [-.17, -.07], [.04, -.08], [.24, -.08]], [[-.38, .17], [-.13, .17], [.13, .15], [.37, .12]], [[-.24, .37], [-.08, .44], [.12, .43], [.28, .32]]];
 export function bump(br, [bx, by], k, sx, b, t = 0, o = {}) {
-  const s = b.size ?? 1, d0 = o.night ? .5 : 0; if (s < .04) return "";
-  // breath: the whole hump lifts toward us and up; stir 0..1: a knee pushes against the feathers from inside and wanders
-  const q = b.breath ?? 0, st = b.stir ?? 0, kx = -.2 + .36 * st, ky = .14 - .26 * st, W = (p) => { let X = p[0] * (1 + .06 * q), Y = p[1] * (1 + .05 * q) - .035 * q; if (st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .03) * Math.sin(Math.PI * st); X += g * (kx < 0 ? -.075 : .075); Y += g * -.04; } return [X * s, Y * s]; };
-  const S = surf(placeG(HUMP.map((r) => r.map(W)), bx, by, k, sx)), sh = outline(S, 0, 1).map((p) => [bx + (p[0] - bx) * 1.12, by + (p[1] - by) * 1.05 + k * .06]);
-  return fill(path(sh), mix(M.featD, E.ink, .6), .8) + stroke(path(outline(S, 0, .9)), br.F.LW * 1.6, E.ink, mix(M.feat, M.featD, .6))
-    + rowsOn(br, S, [{ v: -.03, len: .74, n: 5, tone: (u) => (u > .8 ? .15 : .95) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .28, len: .68, n: 6, tone: (u) => (u > .8 ? -.2 : .35) - d0 }].map((r) => ({ wide: 1.42, jit: .05, ...r })), { seed: 7, t, wind: 0, k });
+  const s = b.size ?? 1, d0 = o.night ? .5 : 0, lw = br.F.LW; if (s < .04) return "";
+  // breath: the back lifts toward us and up, the head rides on it; stir 0..1: a knee pushes against the feathers from inside and wanders
+  const q = b.breath ?? 0, st = b.stir ?? 0, kx = .3 - .16 * st, ky = .26 - .2 * st, W = (p) => { const bk = sm(-.3, .1, p[1]); let X = p[0] * (1 + .075 * q * bk), Y = p[1] * (1 + .05 * q * bk) - .042 * q; if (st > 0 && st < 1) { const dx = X - kx, dy = Y - ky, g = Math.exp(-(dx * dx + dy * dy) / .022) * Math.sin(Math.PI * st); X += g * .085; Y += g * .03; } return [X * s, Y * s]; };
+  const S = surf(placeG(HUMP.map((r) => r.map(W)), bx, by, k, sx)), sh = outline(S, 0, 1).map((p) => [bx + (p[0] - bx) * 1.13, by + (p[1] - by) * 1.05 + k * .06]), body = outline(S, .3, .93);
+  const row = (R, seed, u) => rowsOn(br, S, R.map((r) => ({ wide: 1.45, jit: .06, ...r })), { seed, t, wind: 0, k });
+  // nape: a hand-cut shadow under the head
+  const nape = path([S(-.02, .5), S(.3, .46), S(.66, .42), S(.98, .4), S(.8, .56), S(.4, .6), S(.08, .62)]);
+  return fill(path(sh), mix(M.featD, E.ink, .6), .8) + stroke(path(body), lw * 1.6, E.ink, mix(M.feat, M.featD, .6))
+    + row([{ v: .36, len: .52, n: 6, tone: (u) => (u > .8 ? .1 : .8) - d0, kind: (h) => h < .4 ? "plain" : "covert" }, { v: .52, len: .46, n: 7, tone: (u) => (u > .8 ? -.3 : .2) - d0 }], 7) + fill(nape, mix(M.featD, E.ink, .5), .55)
+    + stroke(path(outline(S, -.01, .4)), lw * 1.6, E.ink, mix(M.feat, M.featD, .5)) + row([{ v: -.04, len: .46, n: 4, tone: (u) => (u > .75 ? .2 : 1) - d0, kind: "plain", wide: 1.5 }, { v: .1, len: .42, n: 5, tone: (u) => (u > .75 ? -.1 : .5) - d0 }], 9);
 }
 
 // ---------- 1. the coat. One shut wing (screen left; the right one is its mirror), hh from the head centre. Columns: outer edge .. front edge. Rows: joint .. tips
@@ -104,7 +113,7 @@ function shutWings(st, o) {
   const { x, y, k, t = 0, openL = 0, openR = 0, wind = .3 } = st, br = brush(k, t, { rimL: st.rim === null ? "none" : undefined }), F = br.F, P = (p) => [x + p[0] * k, y + p[1] * k], dn = o.night ? .4 : 0;
   let front = ""; const at = {};
   for (const side of [1, -1]) {   // the screen-right wing lies under the left one
-    const nm = side < 0 ? "L" : "R", e = side < 0 ? sm(0, 1, openL) * .5 : sm(0, 1, openR), S = surf(placeG(blendG(o.A, o.B, e), x, y, k, -side)), S0 = surf(placeG(o.A, x, y, k, -side)), bc = S(...o.hump), b0 = P([side * o.at[0], o.at[1]]), h0 = S0(...o.hump), hc = [bc[0] + b0[0] - h0[0], bc[1] + b0[1] - h0[1]], rim = side < 0 ? 1 : 2;
+    const nm = side < 0 ? "L" : "R", e = side < 0 ? sm(0, 1, openL) * .5 : sm(0, 1, openR), S = surf(placeG(blendG(o.A, o.B, e), x, y, k, -side)), S0 = surf(placeG(o.A, x, y, k, -side)), bc = S(...o.hump), b0 = P([side * o.at[0], o.at[1]]), h0 = surf(placeG(o.rest ?? o.A, x, y, k, -side))(...o.hump), hc = [bc[0] + b0[0] - h0[0], bc[1] + b0[1] - h0[1]], rim = side < 0 ? 1 : 2;
     if (e > .01) {   // behind the open wing: her inside, only dark
       front += fill(path(outline(S0, .3, .88)), mix(M.featD, E.ink, .5)) + rowsOn(br, S0, [{ v: .26, len: .5, n: 5, tone: -1.1 }, { v: .5, len: .5, n: 6, tone: -1.3, wide: 1.4 }].map((r) => ({ kind: "plain", ...r })), { seed: 21, t, wind, k });
       if (side > 0) { const c = sm(.15, .85, openR), hole = [[.1, .42], [.42, .3], [.76, .56], [.88, 1.1], [.76, 1.62], [.42, 1.84], [.12, 1.6], [.02, 1.0]].map((p) => P([p[0] + (o.at[0] - .473), p[1]]));
@@ -130,17 +139,17 @@ export const wrapped = (st = {}) => shutWings({ x: 590, y: 560, k: 330, ...st },
 // 11: she comes down like a coat that falls. u 0..1 the fall (7 f, linear in time), settle 0..1 after it (10 f): the hem sinks last. dy = where head and body are now
 export function land(u = 1, st = {}) {
   const s = { x: 570, y: 560, k: 370, settle: u >= 1 ? 1 : 0, ...st }, dy = -(s.from ?? 1750) * (1 - Math.min(1, u) ** 1.6), q = sm(0, 1, s.settle), sq = Math.sin(Math.PI * clamp(s.settle * 1.6)) * .05;
-  const A = blendG(FALL, WING, (v) => u < 1 ? 0 : sm(v * .35, .65 + v * .35, s.settle)); return { ...shutWings({ ...s, y: s.y + dy + sq * s.k, wind: s.wind ?? lerp(1.6, .3, q) }, { ...COAT, A }), dy: dy + sq * s.k };
+  const A = blendG(FALL, WING, (v) => u < 1 ? 0 : sm(v * .35, .65 + v * .35, s.settle)); return { ...shutWings({ ...s, y: s.y + dy + sq * s.k, wind: s.wind ?? lerp(1.6, .3, q) }, { ...COAT, A, rest: WING }), dy: dy + sq * s.k };
 }
 
 // ---------- 2. the gate: two wings very close, primaries crossing like fingers. u 0..1 shut, up 0..1 torn upward out of the frame
 const GS = [[[-330, -420], [-300, 380], [-280, 1180], [-260, 2100]], [[-60, -300], [-20, 420], [0, 1260], [0, 2200]], [[300, -190], [350, 520], [380, 1380], [360, 2260]], [[640, -130], [720, 640], [740, 1530], [690, 2330]]];
-const GO = [[[-900, -200], [-880, 500], [-860, 1200], [-840, 1900]], [[-760, 160], [-720, 900], [-690, 1560], [-680, 2160]], [[-560, 640], [-470, 1350], [-430, 1960], [-470, 2460]], [[-320, 1180], [-210, 1860], [-180, 2360], [-260, 2780]]];
+const GO = [[[-800, -300], [-760, 400], [-740, 1150], [-720, 1900]], [[-620, 60], [-570, 780], [-540, 1500], [-540, 2160]], [[-400, 520], [-310, 1230], [-270, 1900], [-320, 2460]], [[-190, 1060], [-70, 1760], [-40, 2300], [-130, 2780]]];
 export function gate(u = 1, { up = 0, t = 0, k = 620 } = {}) {
   const br = brush(k, t, { barb: true }); let s = ""; if (up >= 1 || u <= 0) return "";
   for (const side of [1, -1]) {   // the left wing closes last and lies on top
     const uu = side < 0 ? clamp(u * 1.08 - .08) : clamp(u * 1.04), G0 = blendG(GO, GS, (v) => sm(v * .22, .74 + v * .26, uu)), U = (v) => sm(0, 1, up * (1.25 - .25 * v)), G = G0.map((r, a) => r.map((p) => { const v = a / 3; return [(side < 0 ? p[0] : 1080 - p[0]) + side * U(v) * 260 * (1 - v), p[1] - U(v) * 2900 + (side > 0 ? 90 : 0) + U(v) * v * 340]; })), S = surf(G);
-    s += stroke(path(outline(S, 0, .82)), 14, E.ink, mix(M.featD, E.ink, .3)) + rowsOn(br, S, [{ v: .0, len: .3, n: 9, tone: -.3 }, { v: .14, len: .32, n: 9, tone: (u, v, h) => h < .4 ? .3 : 0 }, { v: .3, len: .7, n: 13, kind: (h) => h < .1 ? "broken" : "primary", tone: (u, v, h) => h < .35 ? .35 : -.1, wide: 1.45 }], { seed: side < 0 ? 5 : 6, t, k, wind: .8, dir: 1 });
+    s += stroke(path(outline(S, 0, .82)), 14, E.ink, mix(M.featD, E.ink, .3)) + rowsOn(br, S, [{ v: .0, len: .3, n: 9, tone: -.3 }, { v: .14, len: .32, n: 9, tone: (u, v, h) => h < .4 ? .3 : 0 }, { v: .27, len: .5, n: 11, kind: "primary", tone: (u, v, h) => h < .4 ? .3 : -.3, wide: 1.4, jit: .12 }, { v: .32, len: .7, n: 13, kind: (h) => h < .12 ? "broken" : "primary", tone: (u, v, h) => h < .3 ? .3 : -.6 * h, wide: 1.45, jit: .2 }], { seed: side < 0 ? 5 : 6, t, k, wind: .8, dir: 1 });
   }
   return br.defs() + s;
 }
@@ -154,7 +163,7 @@ const TIPS = [[[-190, 720], [20, 800], [170, 900], [262, 1020]], [[-190, 900], [
 export function featherWall(view, st = {}) {
   const { t = 0 } = st;
   if (view === "FEATH") return feath(st);
-  const L = view === "LEFTW", k = st.k ?? (L ? 430 : 470), br = brush(k, t), S = surf(L ? LW : RW), B = L ? [760, 1240] : [330, 1150], hs = L ? 1.02 : .95, b = { size: 1, breath: 0, stir: 0, ...st.bump }, sx = L ? 1 : -1;
+  const L = view === "LEFTW", k = st.k ?? (L ? 430 : 470), br = brush(k, t), S = surf(L ? LW : RW), B = L ? [760, 1240] : [330, 1150], hs = L ? 1.16 : 1.05, b = { size: 1, breath: 0, stir: 0, ...st.bump }, sx = L ? 1 : -1;
   let back = stroke(path(outline(S)), br.F.LW * 1.8, E.ink, mix(M.feat, M.featD, .5)) + rowsOn(br, S, WR.map((r) => ({ wide: 1.5, jit: .12, ...r, tone: (u, v, h, p) => { const q = Math.hypot((p[0] - B[0]) / 260, (p[1] - B[1] - 200) / 170); return (u > .82 ? -.6 : u < .4 && h < .5 ? .35 : -.08) - (q < 1 ? .5 * (1 - q) + .2 : 0); } })), { seed: L ? 12 : 14, t, wind: st.wind ?? .25, k })
     + shag(br, S, .04, .97, 22, k * 1.1, 50, 0, L ? 1 : 2) + [[.66, .3, 170, 24], [.42, .72, 130, 20]].map(([u, v, l, w], i) => { const a = S(u, v), c = S(u, v + .05); return br.F.bald(a[0], a[1], l, w * 1.6, Math.atan2(c[1] - a[1], c[0] - a[0]) / D, i * 4 + 3); }).join("") + bump(br, B, k * hs, sx, b, t), front = "";
   const at = { bump: B, slitL: [402, 1190], slitR: [438, 1300], edge: [.3, .45, .6, .75, .9].map((v) => S(0, v)) };
@@ -168,13 +177,13 @@ export function featherWall(view, st = {}) {
 function feath({ t = 0, rise = 0, part = 0, k = 640, base = .55 } = {}) {
   const br = brush(k, t, { barb: true, wind: 0 }), C = [540, 960], Rr = 400, G = [0, .25, .5, .75, 1].map((v) => [0, .25, .5, .75, 1].map((u) => [lerp(-110, 1190, u) + 30 * Math.sin(v * 5), lerp(-420, 2200, v) + 60 * Math.sin(u * Math.PI)])), S0 = surf(G);
   const lift = (p) => { const row = clamp((p[1] - (C[1] - Rr)) / (Rr * 2)); return sm(row * .38, row * .38 + .62, rise); };
-  const warp = (p, tip) => { const dx = p[0] - C[0], dy = p[1] - C[1], r = Math.hypot(dx, dy * .92) / Rr, g = Math.exp(-((r / .95) ** 4)), l = lift(p), m = g * (.16 * base * 2 + .07 * l); return [p[0] + dx * m, p[1] + dy * m - g * (60 * base + (tip ? 40 : 22) * l)]; };
-  const S = (u, v) => warp(S0(u, v), false), tone = (u, v, h, p) => { const dx = (p[0] - C[0]) / Rr, dy = (p[1] - C[1]) / Rr, r = Math.hypot(dx, dy); if (r < 1.02) return lerp(.95, -.35, clamp((dy * .8 + dx * .25 + .85) / 1.7)) + .1 * h; return r < 1.55 && dy > .1 ? lerp(-1.15, -.3, (r - 1) / .55) : -.22 - .2 * h; };
-  const rows = Array.from({ length: 11 }, (_, i) => ({ v: -.05 + i * .088, len: .165, n: 6 + (i % 2), tone, wide: 1.4, jit: .08, kind: (h) => h < .06 ? "broken" : h < .16 ? "plain" : "covert" }));
-  let back = `<rect x="-60" y="-60" width="1200" height="2040" fill="${mix(M.featD, E.ink, .35)}"/>` + rowsOn(br, S, rows, { seed: 19, t, wind: 0, k, puff: (a, b, u, v, L) => { const w = warp(S0(u, v + L), true); b[1] += w[1] - S(u, v + L)[1]; } });
-  // the shadow under the hump: a hand-cut crescent
-  const cres = (y0, y1, x) => path([[C[0] - x, C[1] + y0 - 90], [C[0] - x * .62, C[1] + y0 + 40], [C[0], C[1] + y0 + 84], [C[0] + x * .62, C[1] + y0 + 40], [C[0] + x, C[1] + y0 - 90], [C[0] + x * .7, C[1] + y1 - 6], [C[0], C[1] + y1 + 70], [C[0] - x * .7, C[1] + y1 - 6]]);
-  back += fill(cres(330 - 12 * rise, 400, 380), mix(M.featD, E.ink, .5), .5);
-  let front = ""; if (part > 0) { const q = slit(br, [540, 985], 225, 300, 0, part, { len: 330, seed: 41, n: 13, over: 4, down: 26, tone: (a) => .45 - .5 * Math.max(0, Math.sin(a)) }); back += q.back; front = q.front; }
+  const warp = (p, tip) => { const dx = p[0] - C[0], dy = p[1] - C[1], r = Math.hypot(dx, dy * .92) / Rr, g = Math.exp(-((r / .95) ** 4)), l = lift(p), m = g * (.42 * base + .07 * l); return [p[0] + dx * m, p[1] + dy * m - g * (60 * base + (tip ? 40 : 22) * l)]; };
+  const S = (u, v) => warp(S0(u, v), false), tone = (u, v, h, p) => { const dx = (p[0] - C[0]) / Rr, dy = (p[1] - C[1]) / Rr, r = Math.hypot(dx, dy); if (r < 1.06) return lerp(1, -.1, clamp((dy * .8 + dx * .25 + .85) / 1.7)) + .1 * h; return r < 1.6 && dy > .1 ? lerp(-1.3, -.6, (r - 1.06) / .54) : -.5 - .25 * h; };
+  const rows = Array.from({ length: 9 }, (_, i) => ({ v: -.1 + i * .112, len: .235, n: 8 + (i % 2), tone, wide: 1.45, jit: .13, kind: (h) => h < .07 ? "broken" : h < .24 ? "plain" : "covert" }));
+  const puff = (a, b, u, v, L) => { const w = warp(S0(u, v + L), true); b[1] += w[1] - S(u, v + L)[1]; }, O = { seed: 19, t, wind: 0, k, puff };
+  // the shadow under the hump: a hand-cut crescent between the rows that run over it and the rows below
+  const y0 = C[1] + 250 - 16 * rise, cres = path([[C[0] - 430, y0 - 160], [C[0] + 430, y0 - 170], [C[0] + 400, y0 + 60], [C[0] + 230, y0 + 208], [C[0] - 10, y0 + 262 + 14 * rise], [C[0] - 250, y0 + 214], [C[0] - 410, y0 + 60]]);
+  let back = `<rect x="-60" y="-60" width="1200" height="2040" fill="${mix(M.featD, E.ink, .35)}"/>` + rowsOn(br, S, rows.slice(6), O) + fill(cres, mix(M.featD, E.ink, .7), .78) + rowsOn(br, S, rows.slice(0, 6), { ...O, seed: 23 });
+  let front = ""; if (part > 0) { const q = slit(br, [540, 985], 225, 300, 0, part, { len: 330, seed: 41, n: 13, over: 4, down: 5, tone: (a) => .45 - .5 * Math.max(0, Math.sin(a)) }); back += q.back; front = q.front; }
   return { back: br.defs() + back, front, at: { bump: C, hole: [540, 1000], slitL: [480, 900], slitR: [600, 900] } };
 }
