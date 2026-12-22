@@ -136,9 +136,9 @@ function expression(T, e, def) {
   if (e && typeof e === "object" && e.from !== undefined) { const a = one(e.from), b = one(e.to), u = clamp(e.u ?? 0), o = {}; for (const q of new Set([...Object.keys(a), ...Object.keys(b)])) if (typeof (a[q] ?? b[q]) === "number") o[q] = lerp(a[q] ?? 0, b[q] ?? 0, u); return o; }
   return one(e);
 }
-export function blinkAt(t, seed = 1) {   // one blink per 2.2-4.8 s slot, 7 f long, sometimes a double
+export function blinkAt(t, seed = 1) {   // one blink per 2.2-4.8 s slot, 7 f long, never two inside 0.8 s (a double read as an eye roll)
   const S = 3.4, i = Math.floor(t / S); let v = 0;
-  for (const j of [i - 1, i]) { const t0 = (j + 0.1 + 0.75 * hash(seed * 3.1 + j * 7.7)) * S; for (const q of hash(seed + j * 1.9) > 0.8 ? [0, 0.3] : [0]) { const u = (t - t0 - q) * 30; if (u > 0 && u < 8) v = Math.max(v, u < 3 ? sm(0, 3, u) : 1 - sm(3.6, 8, u)); } }
+  for (const j of [i - 1, i]) { const t0 = (j + 0.1 + 0.75 * hash(seed * 3.1 + j * 7.7)) * S; const u = (t - t0) * 30; if (u > 0 && u < 8) v = Math.max(v, u < 3 ? sm(0, 3, u) : 1 - sm(3.6, 8, u)); }
   return v;
 }
 // a hand-cut blob

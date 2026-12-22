@@ -481,7 +481,7 @@ export function neckClose(o) {
     s += [[-1, 0.2], [1, 1.1], [-1, 2.3]].map(([sd, q]) => taperLine([0, 1, 2, 3].map((j) => { const y = Y - 260 + j * 150; return [X + sd * (lerp(6, 96, op) * alm(y) + 8 * Math.sin(j * 2 + q)), y]; }), 6, { col: M.hair, a: 0.2, b: 0.6 })).join("");
   }
   // the nail and its shadow on the skin
-  const nk = kid ? 860 : 760, pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, ang = kid ? -100 : -111;
+  const nk = kid ? 860 : 760, pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, cc = o.c ?? 1, kick = mode === "comb" && cc > 0 ? 13 * Math.exp(-cc * 7) * Math.cos(cc * 34) - 5 * ease(cc / 0.15) : 0, ang = (kid ? -100 : -111) + kick;
   const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 13) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 10) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
   const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1 + 0.6 * (o.tip ?? 0), small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
   let shd = ""; if (!moving) shd = F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 6, Y + 12], [X + 60, Y + 38], [X + 120, Y + 58]], 30, { col: sk.s, op: 0.38, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
@@ -495,9 +495,14 @@ export function neckClose(o) {
   if (mode === "pinch" || mode === "pull") { const c = mode === "pinch" ? 1 - ease(u) : 0, h = handOn(mode === "pinch" ? "touch" : "pinch", { to: mode === "pinch" ? "pinch" : "pull", u: mode === "pinch" ? ease(u) : ease(u * 3), grip: [N.rim(-1.05)[0] + jx - 80 * c, N.rim(-1.05)[1] + jy + 34 * c], ang: 4 - 7 * (mode === "pull" ? jerk : 0) }); s += h.arm + h.under + nailS + h.over; }
   else if (mode === "press" || mode === "slip" || mode === "set") { const e = mode === "slip" ? ease(u) : 0, q = mode === "set" ? ease((u - 0.5) / 0.18) : 1, h = handOn(mode === "set" ? "pull" : "thumbPress", { to: "thumbPress", u: q, grip: [lerp(N.rim(-1.05)[0], N.top[0], q) + jx + 74 * e, lerp(N.rim(-1.05)[1], N.top[1], q) + jy + 60 * e], ang: 20 + 14 * e, under: [] }); s += (q > 0.5 ? nailS + h.arm + h.over : h.arm + nailS + h.over); }
   else if (mode === "comb") {   // the comb comes down through the hair; a tooth takes the small nail and tugs
-    const dn = ease(u / 0.6), tug = ease((u - 0.62) / 0.12) * (1 - 0.35 * ease((u - 0.8) / 0.2)), ck = 1180, U = ck / 262, a = -28 * D, px = 84.4, py = 58, tx = (px * Math.cos(a) - py * Math.sin(a)) * U, ty = (px * Math.sin(a) + py * Math.cos(a)) * U, gx = N.head[0] + 6 - tx + 10 * tug, gy = N.head[1] - 62 - ty - (1 - dn) * 420 + 20 * tug;
-    s = s.replace("@NAIL@", nailS) + comb(gx, gy, -28, ck); const h = handOn("holdComb", { grip: [gx, gy], ang: 14 }, "woman", 900); s += h.arm + h.under + h.over;
-    if (dn > 0.9) for (let i = 0; i < 4; i++) s += taperLine([[X - 90 + i * 54, 700], [N.head[0] - 30 + i * 22, N.head[1] - 40 + 10 * i], [X - 130 + i * 80, Y + 150 + 30 * i]], 10, { col: M.hair, b: 0.6 });
+    // c = s since the tooth hits the nail's head: it comes in moving, dips 9 px, bounces back 18 px, settles; the head sits between two teeth, so the nail lies over them from just before the hit
+    const ck = 1180, U = ck / 262, a = -28 * D, px = 79.7, py = 58, tx = (px * Math.cos(a) - py * Math.sin(a)) * U, ty = (px * Math.sin(a) + py * Math.cos(a)) * U, q = clamp(-cc / 0.64), KY = [[0, 0], [0.035, 9], [0.13, -18], [0.3, -2], [0.46, -7], [1, -4]];
+    let dy = -420 * (0.35 * q + 0.65 * q * q); if (cc > 0) for (let i = 1; i < KY.length; i++) if (cc >= KY[i - 1][0]) dy = lerp(KY[i - 1][1], KY[i][1], ease((cc - KY[i - 1][0]) / (KY[i][0] - KY[i - 1][0])));
+    const gx = X - 34 - tx + 10 * q, gy = Y - 118 + 46 - ty + dy, over = cc > -0.2;
+    s = s.replace("@NAIL@", over ? "" : nailS) + (over ? shd : "") + comb(gx, gy, -28, ck); const h = handOn("holdComb", { grip: [gx, gy], ang: 14 }, "woman", 900); s += h.arm + h.under + h.over;
+    // the hairs that hang from the teeth: slack until the hit, then pulled straight, with one short tremor
+    if (cc > -0.12) { const op = clamp((cc + 0.12) / 0.1), ta = ease(cc / 0.1), tw = 7 * Math.exp(-Math.max(0, cc) * 6) * Math.sin(cc * 60) * (cc > 0 ? 1 : 0); let L = ""; [[52, -150, 250], [61, -84, 320], [70.5, -26, 270], [89.3, 74, 330], [98.7, 130, 250], [108, 186, 190]].forEach(([tp, ex2, ey2], i) => { const A = [gx + (tp * Math.cos(a) - 50 * Math.sin(a)) * U, gy + (tp * Math.sin(a) + 50 * Math.cos(a)) * U], B = [X + ex2, Y + ey2], sl = (i % 2 ? 1 : -1) * 20 * (1 - ta) + tw; L += taperLine([A, [lerp(A[0], B[0], 0.35) + sl, lerp(A[1], B[1], 0.35)], [lerp(A[0], B[0], 0.7) - sl * 0.7, lerp(A[1], B[1], 0.7)], B], 9, { col: M.hair, a: 0.7, b: 0.6 }); }); s += op < 1 ? `<g opacity="${f1(op * 10) / 10}">${L}</g>` : L; }
+    if (over) s += N.svg + lip;
   } else s += nailS;
   return { svg: s, at: { nail: N.head, entry: [ex, ey], hand: tip } };
 }
