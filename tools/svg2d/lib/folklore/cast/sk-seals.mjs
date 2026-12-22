@@ -21,7 +21,7 @@ let PR = 10; const r1 = (v) => { const q = Math.round(v * PR) / PR; return q ===
 export function curve(p, closed = true, ten = 0.5) {
   const N = p.length; if (N < 2) return ""; let cx = r1(p[0][0]), cy = r1(p[0][1]), s = `M${cx} ${cy}c`; const g = (i) => (closed ? p[(i + N) % N] : p[clamp(i, 0, N - 1)]), q = ten / 3 * 1;
   for (let i = 0; i < (closed ? N : N - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), v = [b[0] + (c[0] - a[0]) * q, b[1] + (c[1] - a[1]) * q, c[0] - (d[0] - b[0]) * q, c[1] - (d[1] - b[1]) * q, c[0], c[1]].map((e, j) => r1(e - (j % 2 ? cy : cx))); s += (i ? " " : "") + v.join(" "); cx = r1(cx + v[4]); cy = r1(cy + v[5]); }
-  return s + (closed ? "z" : "");
+  return (s + (closed ? "z" : "")).replace(/ -/g, "-");
 }
 const P = (d, f, op = 1, ex = "") => (d && op > 0.01 ? `<path d="${d}" fill="${f}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}${ex}/>` : "");
 const S = (d, c, w, op = 1, ex = "") => (d && op > 0.01 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}${ex}/>` : "");
@@ -48,19 +48,19 @@ export const SEALS = [
   { name: "young thin", w: 0.92, bz: 0.85, cb: 1.1, ho: 0.95, ey: 1.12, old: 0.05, sn: 0.9, jw: 0.84, op: 0.036, tone: 0.18, weed: 3, tilt: 0.4, blot: 5 },
 ];
 // ---------------------------------------------------------------- the skull: level y -> half width w, front f, back b (from the axis), snout half width ws, snout front fs. The drawing at any yaw is its real outline.
-const LV = [[-0.5, 0.012, 0.01, 0.03, 0, 0], [-0.488, 0.115, 0.08, 0.125, 0, 0], [-0.455, 0.212, 0.155, 0.215, 0, 0], [-0.39, 0.29, 0.228, 0.29, 0, 0], [-0.29, 0.342, 0.284, 0.342, 0, 0], [-0.2, 0.36, 0.318, 0.362, 0, 0], [-0.145, 0.36, 0.336, 0.365, 0.03, 0.2], [-0.09, 0.346, 0.308, 0.364, 0.05, 0.32], [-0.03, 0.345, 0.292, 0.36, 0.066, 0.36], [0.035, 0.358, 0.292, 0.35, 0.09, 0.41],
+const LV = [[-0.5, 0.012, 0.01, 0.03, 0, 0], [-0.488, 0.088, 0.075, 0.115, 0, 0], [-0.455, 0.178, 0.15, 0.205, 0, 0], [-0.39, 0.266, 0.228, 0.29, 0, 0], [-0.29, 0.342, 0.284, 0.342, 0, 0], [-0.2, 0.36, 0.318, 0.362, 0, 0], [-0.145, 0.36, 0.336, 0.365, 0.03, 0.2], [-0.09, 0.346, 0.308, 0.364, 0.05, 0.32], [-0.03, 0.345, 0.292, 0.36, 0.066, 0.36], [0.035, 0.358, 0.292, 0.35, 0.09, 0.41],
   [0.09, 0.354, 0.288, 0.335, 0.122, 0.47], [0.14, 0.34, 0.28, 0.315, 0.158, 0.508], [0.2, 0.322, 0.272, 0.29, 0.19, 0.512], [0.26, 0.306, 0.262, 0.255, 0.196, 0.49], [0.31, 0.29, 0.252, 0.21, 0.186, 0.456], [0.37, 0.262, 0.242, 0.15, 0.162, 0.42], [0.42, 0.222, 0.228, 0.08, 0.132, 0.385], [0.465, 0.154, 0.22, 0, 0.09, 0.33], [0.492, 0.07, 0.205, -0.08, 0.04, 0.26], [0.5, 0.012, 0.18, -0.13, 0, 0]];
 function levels(v) {
   return LV.map(([y, w, f, b, ws, fs]) => { const g = (c, s) => Math.exp(-S2((y - c) / s)), low = sm((y - 0.16) / 0.2);
-    const W = w * v.w * (1 + 0.05 * (v.bz - 1) * g(-0.15, 0.06) + 0.12 * (v.cb - 1) * g(0.045, 0.06) - 0.06 * v.ho * g(0.2, 0.07)) * lerp(1, v.jw, low);
-    return [y, W, f + 0.05 * (v.bz - 1) * g(-0.145, 0.04), b, ws * lerp(1, v.jw, low * 0.6), fs * (y > -0.05 && fs ? lerp(1, v.sn, sm((y + 0.05) / 0.12)) : 1)]; });
+    const W = w * v.w * lerp(1.07, 1.2, sm((y - 0.24) / 0.16)) * (1 + 0.05 * (v.bz - 1) * g(-0.15, 0.06) + 0.12 * (v.cb - 1) * g(0.045, 0.06) - 0.06 * v.ho * g(0.2, 0.07)) * lerp(1, v.jw, low);
+    return [y, W, f + 0.05 * (v.bz - 1) * g(-0.145, 0.04), b, ws * 1.1 * lerp(1, v.jw, low * 0.6), fs * (y > -0.05 && fs ? lerp(1, v.sn, sm((y + 0.05) / 0.12)) : 1)]; });
 }
 const MOUTH = 0.272;
 function skull(v, o) {
   const T = levels(v), th = o.yaw * RAD, c = Math.cos(th), s = Math.sin(th), pi = (o.pitch ?? 0) * RAD, cp = Math.cos(pi), sp = Math.sin(pi), ro = (o.roll ?? 0) * RAD, cr = Math.cos(ro), sr = Math.sin(ro);
   const at = (y) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < y) i++; const u = clamp((y - T[i][0]) / (T[i + 1][0] - T[i][0])), e = lerp(u, sm(u), 0.35); return T[i].map((a, j) => lerp(a, T[i + 1][j], j ? e : u)); };
   const drop = v.op + (o.gape ?? 0) * 0.17, J = (y) => (y <= MOUTH ? y : y + drop * sm((y - MOUTH) / 0.05));
-  const pr = (x, y, z) => { const y1 = y * cp + z * sp, z1 = z * cp - y * sp, X = x * c + z1 * s; return [o.x + (X * cr - y1 * sr) * o.k, o.y + (X * sr + y1 * cr) * o.k]; };
+  const pr = (x0, y0, z0) => { const x = x0 * 1.05, z = z0 * 1.05, y = ((y0 < -0.16 ? -0.16 + (y0 + 0.16) * 0.86 : y0) - 0.024) * 1.05; const y1 = y * cp + z * sp, z1 = z * cp - y * sp, X = x * c + z1 * s; return [o.x + (X * cr - y1 * sr) * o.k, o.y + (X * sr + y1 * cr) * o.k]; };
   // outline of the skull / of the snout at level y, side sg: [x, z] in head space
   const limb = (L, sg) => { const [, w, f, b] = L, cz = (f - b) / 2, r = Math.max(0.008, (f + b) / 2), e = Math.hypot(w * c, r * s) || 1e-6; return { X: cz * s + sg * e, x: (sg * w * w * c) / e, z: cz + (sg * r * r * s) / e }; };
   const limbS = (L, sg) => { const [, , , , ws, fs] = L; if (ws <= 0 || fs <= 0) return null; const fwd = sg * s > 0, e = fwd ? Math.hypot(ws * c, fs * s) : ws * Math.max(0.0001, c); return fwd ? { X: sg * e, x: (sg * ws * ws * c) / e, z: (sg * fs * fs * s) / e } : { X: sg * ws * c, x: sg * ws, z: 0 }; };
@@ -88,27 +88,29 @@ export function ripples(x, y, rx, t = 0, seed = 1, o = {}) {
 }
 // ---------------------------------------------------------------- the head
 export function sealHead(o) {
-  const seed = o.seed ?? 0, id = ((Math.floor(seed) % 12) + 12) % 12, v = SEALS[id], k0 = o.k, k = 400, U = k0 / k, X0 = o.x, Y0 = o.y, t = o.t ?? 0, yaw = clamp(o.yaw ?? 0, -92, 92), gape = clamp(o.gape ?? 0), press = clamp(o.press ?? 0), ls = (o.ls ?? 1) / U, fine = k0 / (o.ls ?? 1) > 140, mid = k0 / (o.ls ?? 1) > 75, sd = 1000 + seed * 57.3;
+  const seed = o.seed ?? 0, id = ((Math.floor(seed) % 12) + 12) % 12, v = SEALS[id], k0 = o.k, k = k0 / (o.ls ?? 1) < 172 ? 200 : 400, U = k0 / k, X0 = o.x, Y0 = o.y, t = o.t ?? 0, yaw = clamp(o.yaw ?? 0, -92, 92), gape = clamp(o.gape ?? 0), press = clamp(o.press ?? 0), ls = (o.ls ?? 1) / U, fine = k0 / (o.ls ?? 1) > 172, mid = k0 / (o.ls ?? 1) > 75, low = k0 / (o.ls ?? 1) < 150, sd = 1000 + seed * 57.3;
   o = { ...o, x: 0, y: 0, k, wl: o.wl == null ? null : (o.wl - Y0) / U }; const pr0 = PR; PR = 1;
   const Q = skull(v, { x: o.x, y: o.y, k, yaw, pitch: o.pitch, roll: o.roll, gape }), { fp, gp, pr, edge, J, s, c } = Q, K = (n) => n * k, dk = clamp(o.dark ?? 0), wl = o.wl ?? o.y + K(0.92), lw = Math.max(3.4 * ls * clamp(k / ls / 90, 0.72, 1), K(0.019));
-  const far = M.deep, C = (h, a = 1) => mix(h, far, dk * 0.86 * a), base = v.tone < 0 ? mix(M.seal, M.sealD, -v.tone) : mix(M.seal, M.sealL, v.tone * 0.7);
-  const col = { b: C(base), d: C(mix(base, M.sealD, 0.62)), dd: C(mix(M.sealD, M.ink, 0.35)), l: C(mix(base, M.sealL, 0.55)), ll: C(mix(base, M.sealL, 0.92)), blot: C(mix(M.sealD, base, 0.18)), wet: mix(M.wet, far, dk * 0.25), ink: M.ink };
+  const far = M.deep, C = (h, a = 1) => mix(h, far, dk * 0.86 * a), base = mix(M.seal, M.sealL, 0.34 + v.tone * 0.7);
+  const col = { b: C(base), d: C(mix(base, M.sealD, 0.55)), dd: C(mix(M.sealD, M.ink, 0.35)), l: C(mix(base, M.throat, 0.42)), ll: C(mix(mix(base, M.sealL, 0.85), M.throat, 0.55)), blot: C(mix(M.sealD, base, 0.18)), wet: mix(M.wet, far, dk * 0.25), ink: M.ink };
   const lit = o.light ?? 0, one = (p) => [p[0], p[1]];
   // ---- outline
   const YS = [-0.5, -0.49, -0.462, -0.41, -0.33, -0.24, -0.165, -0.125, -0.08, -0.03, 0.03, 0.085, 0.135, 0.185, 0.235, MOUTH], open = clamp(Q.drop / 0.1), YL = [0.325, 0.37, 0.415, 0.455, 0.485, 0.5];
   const side = (sg) => { const a = YS.map((y) => { const e = edge(y, sg); return pr(e.x, y, e.z); }), nt = sg * s > 0 ? 0.055 * open * Math.abs(s) : 0; { const e = edge(MOUTH, sg, nt); a.push(pr(e.x, MOUTH + 0.012 + Q.drop * 0.1, e.z), pr(e.x, MOUTH + 0.012 + Q.drop * 0.72, e.z)); } YL.forEach((y) => { const e = edge(y, sg); a.push(pr(e.x, J(y), e.z)); }); return a; };
   const R = side(1), L = side(-1), outline = [...R, ...L.slice(1, -1).reverse()], dOut = curve(outline, true, 0.5), clip = SK.uid("sl"), clipN = SK.uid("sn");
   // ---- neck: longer and thinner than a seal's, two cords in it, shoulders just under the water
-  const by = yaw * 0.6 * RAD, nt = pr(0, 0.16, -0.02), nb = [o.x - Math.sin(by) * K(0.12) + K(0.02) * jit(sd + 1), wl], H = Math.max(K(0.2), wl - nt[1]), wN = 0.345 * v.w * lerp(0.95, 1.06, clamp((v.jw - 0.84) / 0.36)), bk = Math.abs(Math.sin(by)), sideW = (sg) => 0.45 + (sg * Math.sin(by) < 0 ? 0.32 * bk : -0.05 * bk);
+  const by = yaw * 0.6 * RAD, nt = pr(0, 0.16, -0.02), nb = [o.x - Math.sin(by) * K(0.12) + K(0.02) * jit(sd + 1), wl], H = Math.max(K(0.2), wl - nt[1]), wN = 0.4 * v.w * lerp(0.95, 1.06, clamp((v.jw - 0.84) / 0.36)), bk = Math.abs(Math.sin(by)), sideW = (sg) => 0.53 + (sg * Math.sin(by) < 0 ? 0.36 * bk : -0.05 * bk);
   const nk = (sg) => [[nt[0] + sg * K(wN * 0.98), nt[1] - K(0.05)], [lerp(nt[0], nb[0], 0.3) + sg * K(wN * 0.99), nt[1] + H * 0.3], [lerp(nt[0], nb[0], 0.62) + sg * K(lerp(wN, sideW(sg), 0.24)), nt[1] + H * 0.62], [nb[0] + sg * K(lerp(wN, sideW(sg), 0.62)), nt[1] + H * 0.86], [nb[0] + sg * K(sideW(sg)), wl + K(0.03)]];
-  const nR = nk(1), nL = nk(-1), cut = [0.8, 0.55, 0.28, 0, -0.28, -0.55, -0.8].map((u) => [nb[0] + K(u * 0.42) + (u > 0 ? (nR[4][0] - nb[0] - K(0.42)) * u : (nb[0] - nL[4][0] - K(0.42)) * u), wl + K(0.075) * (1 - u * u) + K(0.008) * Math.sin(u * 7 + t * 2.4 + sd)]);
+  const nR = nk(1), nL = nk(-1), cut = [0.8, 0.55, 0.28, 0, -0.28, -0.55, -0.8].map((u) => [nb[0] + K(u * 0.5) + (u > 0 ? (nR[4][0] - nb[0] - K(0.5)) * u : (nb[0] - nL[4][0] - K(0.5)) * u), wl + K(0.075) * (1 - u * u) + K(0.008) * Math.sin(u * 7 + t * 2.4 + sd)]);
   const dN = curve([...nR, ...cut, ...nL.slice().reverse()], true, 0.5), nx = (u, w) => { const i = clamp(w, 0, 0.999) * 4, j = Math.floor(i), f = i - j, a = nL[j], b = nL[j + 1], e = nR[j], g = nR[j + 1]; return [lerp(lerp(a[0], b[0], f), lerp(e[0], g[0], f), (u + 1) / 2), lerp(a[1], b[1], f)]; };
   const chin = pr(0, J(0.5), 0.24), sh = lit === 0 ? 0 : -lit;
   let nS = "";
-  nS += P(curve([nx(-1.2, 0), nx(1.2, 0), nx(1.05, 0.42), [chin[0] + K(0.13), chin[1] + K(0.075)], [chin[0], chin[1] + K(0.1)], [chin[0] - K(0.14), chin[1] + K(0.07)], nx(-1.05, 0.38)]), col.dd, 0.85);   // the jaw's shadow
+  const jawS = P(curve([nx(-1.2, 0), nx(1.2, 0), nx(1.05, 0.42), [chin[0] + K(0.13), chin[1] + K(0.075)], [chin[0], chin[1] + K(0.1)], [chin[0] - K(0.14), chin[1] + K(0.07)], nx(-1.05, 0.38)]), col.dd, 0.85);   // the jaw's shadow
   for (const sg of [-1, 1]) { const w = sh === 0 ? 0.3 : sg === sh ? 0.55 : 0.14; nS += P(curve([nx(sg * 1.1, 0.1), nx(sg * 1.1, 0.6), nx(sg * 1.1, 1), nx(sg * (1 - w * 0.8), 1), nx(sg * (1 - w * 1.1), 0.72), nx(sg * (1 - w * 0.7), 0.4)]), col.d, 0.9); }
+  nS += P(curve([nx(-0.42, 0.3), nx(0.42, 0.3), nx(0.5, 0.7), nx(0.42, 1), nx(-0.42, 1), nx(-0.5, 0.7)]), col.l, 0.75);
   const bl = (a, j) => { const q = nx(a[0], a[1]), rr = K(0.022 + 0.026 * hash(sd + j * 3.3)); return curve(Array.from({ length: 6 }, (_, i) => { const an = (i / 6) * TAU, z = rr * (0.75 + 0.5 * hash(sd + j * 11 + i)); return [q[0] + Math.cos(an) * z * 0.8, q[1] + Math.sin(an) * z * 1.25]; })); };
-  if (mid) nS += P(Array.from({ length: 5 + v.blot }, (_, j) => bl([jit(sd + j * 5.1, 0.85), 0.45 + 0.52 * hash(sd + j * 7.7)], j)).join(""), col.blot, 0.92);
+  if (mid) nS += P(Array.from({ length: low ? 7 : 5 + v.blot }, (_, j) => bl([jit(sd + j * 5.1, 0.85), 0.45 + 0.52 * hash(sd + j * 7.7)], j)).join(""), col.blot, 0.92);
+  nS += jawS;
   // the two cords of a human throat, the pit between them, a hint of collarbones at the water
   const tw = Math.sin(by) * 0.45, cords = [-1, 1].map((sg) => [nx(tw + sg * 0.5, 0.42), nx(tw + sg * 0.42, 0.6), nx(tw + sg * 0.27, 0.78), nx(tw * 0.6 + sg * 0.12, 0.95)]);
   nS += cords.map((q) => P(brush(q, K(0.034 + 0.016 * v.ho), 0.1, 0.3, 0.6), col.d, 0.95) + P(brush(q.map((p) => [p[0] - K(0.02), p[1]]), K(0.014), 0.05, 0.2, 0.55), col.l, 0.85)).join("");
@@ -116,7 +118,7 @@ export function sealHead(o) {
   if (v.old > 0.3) nS += S([0.5, 0.64].map((w, i) => curve([nx(-0.86, w - 0.05), nx(-0.3, w + 0.06), nx(0.35, w + 0.055 + i * 0.01), nx(0.88, w - 0.05)], false)).join(""), col.dd, lw * 0.4, 0.6 * v.old);
   if (fine) { let f = ""; for (let i = 0; i < 26; i++) { const q = nx(jit(sd + i * 1.9, 0.92), 0.35 + 0.62 * hash(sd + i * 2.7)), l = K(0.03 + 0.03 * hash(sd + i)); f += `M${r1(q[0])} ${r1(q[1])}l${r1(jit(sd + i * 3, l * 0.3))} ${r1(l)}`; } nS += S(f, col.d, lw * 0.3, 0.7); }
   // running water on the neck: long drips, one light point each
-  const drips = mid ? Array.from({ length: fine ? 4 : 2 }, (_, i) => { const u0 = jit(sd + i * 17, 0.75), c0 = t / (2.6 + hash(sd + i)) + hash(sd + i * 5), f = c0 - Math.floor(c0), q = nx(u0, 0.34 + 0.55 * f), l = K(0.1 + 0.08 * hash(sd + i * 9)), wd = K(0.012); return { d: brush([[q[0] + jit(sd + i, 2), q[1] - l], [q[0], q[1] - l * 0.4], [q[0], q[1]]], wd * 1.5, 0.05, 0.8, 0.85), p: q, a: Math.min(1, 5 * f, 5 * (1 - f)), r: wd }; }) : [];
+  const drips = mid && !low ? Array.from({ length: fine ? 4 : 2 }, (_, i) => { const u0 = jit(sd + i * 17, 0.75), c0 = t / (2.6 + hash(sd + i)) + hash(sd + i * 5), f = c0 - Math.floor(c0), q = nx(u0, 0.34 + 0.55 * f), l = K(0.1 + 0.08 * hash(sd + i * 9)), wd = K(0.012); return { d: brush([[q[0] + jit(sd + i, 2), q[1] - l], [q[0], q[1] - l * 0.4], [q[0], q[1]]], wd * 1.5, 0.05, 0.8, 0.85), p: q, a: Math.min(1, 5 * f, 5 * (1 - f)), r: wd }; }) : [];
   nS += drips.map((d) => P(d.d, col.wet, 0.7 * d.a) + (fine ? P(curve([[d.p[0] - d.r, d.p[1]], [d.p[0], d.p[1] + d.r * 1.5], [d.p[0] + d.r, d.p[1]], [d.p[0], d.p[1] - d.r]]), E.point, d.a) : "")).join("");
   const dripWet = P(brush(nR.slice(1).map((p) => [p[0] - lw * 0.9, p[1]]), lw * 1.1, 0.2, 0.1, 0.5) + brush(nL.slice(1).map((p) => [p[0] + lw * 0.9, p[1]]), lw * 1.1, 0.2, 0.1, 0.4), col.wet, lit ? 0.35 : 0.55);
   const neck = `<clipPath id="${clipN}"><path id="${clipN}p" d="${dN}"/></clipPath><use href="#${clipN}p" fill="${col.b}"/>` + `<g clip-path="url(#${clipN})">${nS}${dripWet}</g>` + S(curve(nR, false) + curve(nL, false), col.ink, lw) + S(curve(nR.slice(1, 4).map((p) => [p[0] + lw * 0.3, p[1]]), false), col.ink, lw * 1.5);
@@ -127,7 +129,7 @@ export function sealHead(o) {
   // forehead plane, cut in two by the frown
   h += P(curve([fp(-0.2, -0.36), fp(-0.07, -0.435), fp(0.09, -0.43), fp(0.21, -0.35), fp(0.2, -0.24), fp(0.1, -0.2), fp(0.02, -0.17), fp(-0.03, -0.17), fp(-0.12, -0.205), fp(-0.215, -0.25)]), col.l, 0.6);
   // blotches (all round the skull)
-  let b1 = ""; for (let j = 0; j < v.blot * 1.4 + 10; j++) { const a0 = jit(sd + j * 4.7, 165), y0 = lerp(-0.45, 0.2, hash(sd + j * 6.1)), ra = lerp(4, 10, hash(sd + j * 2.9)), ry = lerp(0.016, 0.045, hash(sd + j * 8.3)); if (Math.abs(a0) < 50 && y0 > -0.22) continue; const pts = Array.from({ length: 6 }, (_, i) => { const an = (i / 6) * TAU, z = 0.7 + 0.55 * hash(sd + j * 13 + i); return gp(a0 + Math.cos(an) * ra * z, clamp(y0 + Math.sin(an) * ry * z, -0.485, 0.4)); }); if (pts.some((p) => p.v > 0.01)) b1 += curve(pts); }
+  let b1 = ""; for (let j = 0; j < (low ? 11 : v.blot * 1.4 + 10); j++) { const a0 = jit(sd + j * 4.7, 165), y0 = lerp(-0.45, 0.2, hash(sd + j * 6.1)), ra = lerp(4, 10, hash(sd + j * 2.9)), ry = lerp(0.016, 0.045, hash(sd + j * 8.3)); if (Math.abs(a0) < 50 && y0 > -0.22) continue; const pts = Array.from({ length: 6 }, (_, i) => { const an = (i / 6) * TAU, z = 0.7 + 0.55 * hash(sd + j * 13 + i); return gp(a0 + Math.cos(an) * ra * z, clamp(y0 + Math.sin(an) * ry * z, -0.485, 0.4)); }); if (pts.some((p) => p.v > 0.01)) b1 += curve(pts); }
   h += P(b1, col.blot, 0.95);
   // ear: a small dark hole with a fold
   for (const sg of [-1, 1]) { const e = gp(sg * 96, -0.03); if (e.v > 0.02) h += P(curve([gp(sg * 92, -0.055), gp(sg * 100, -0.035), gp(sg * 99, 0.0), gp(sg * 93, 0.01)]), col.dd) + S(curve([gp(sg * 88, -0.07), gp(sg * 103, -0.05), gp(sg * 103, 0.01)], false), col.l, lw * 0.45, 0.8); }
@@ -141,18 +143,18 @@ export function sealHead(o) {
   // ---- eyes: far down under the brow
   const lx = clamp(o.look?.[0] ?? 0, -1, 1), ly = clamp(o.look?.[1] ?? 0, -1, 1), bc = t / (3.7 + 2.2 * hash(sd + 4)) + hash(sd + 5), bf = (bc - Math.floor(bc)) * (3.7 + 2.2 * hash(sd + 4)), auto = bf < 0.3 ? Math.sin((bf / 0.3) * Math.PI) : 0, blink = o.blink === false ? 0 : clamp(o.blink ?? auto), at = {};
   const eye = (sg) => {
-    const ex = sg * 0.166 * v.w, ey = -0.052, vz = Q.vis(ex, ey), ew = 0.082 * v.ey, up = 0.056 * v.ey * (1 - blink * 1.0) * (1 - 0.42 * cry), dn = 0.05 * v.ey * (1 - 0.15 * cry), tl = 0.016 * v.tilt; at[sg < 0 ? "eyeL" : "eyeR"] = fp(ex, ey); if (vz < -0.45) return "";
+    const ex = sg * 0.176 * v.w, ey = -0.052, vz = Q.vis(ex, ey), ew = 0.088 * v.ey, up = 0.062 * v.ey * (1 - blink * 1.0) * (1 - 0.42 * cry), dn = 0.056 * v.ey * (1 - 0.15 * cry), tl = 0.016 * v.tilt; at[sg < 0 ? "eyeL" : "eyeR"] = fp(ex, ey); if (vz < -0.45) return "";
     const p = (u, w) => fp(ex + sg * u, ey + w); let e = "";
     // socket (u: - = toward the nose)
     e += P(curve([p(-0.098, 0.015), p(-0.092, -0.052), p(-0.03, -0.092), p(0.055, -0.088), p(0.115, -0.045), p(0.122, 0.02), p(0.09, 0.072), p(0.02, 0.1), p(-0.055, 0.08)]), col.d, 1);
     e += P(curve([p(-0.09, 0.01), p(-0.085, -0.055), p(-0.02, -0.088), p(0.055, -0.08), p(0.103, -0.03), p(0.096, 0.03), p(0.04, 0.064), p(-0.045, 0.054)]), col.dd, 1);
     // the bag under it
-    e += P(brush([p(-0.075, 0.062), p(-0.02, 0.092), p(0.05, 0.086), p(0.098, 0.05)], K(0.02), 0.1, 0.1), col.l, 0.75) + (mid ? S(curve([p(-0.07, 0.078), p(-0.015, 0.112), p(0.055, 0.104)], false), col.dd, lw * 0.4, 0.4 + 0.6 * v.old) : "");
+    e += P(brush([p(-0.075, 0.062), p(-0.02, 0.092), p(0.05, 0.086), p(0.098, 0.05)], K(0.02), 0.1, 0.1), col.l, 0.75) + (!low ? S(curve([p(-0.07, 0.078), p(-0.015, 0.112), p(0.055, 0.104)], false), col.dd, lw * 0.4, 0.4 + 0.6 * v.old) : "");
     const top = [p(-ew, 0.012 - tl * 0.3), p(-ew * 0.55, -up * 0.72 + 0.01 * blink), p(0, -up + 0.02 * blink), p(ew * 0.6, -up * 0.66 + tl + 0.014 * blink), p(ew, 0.008 + tl)], bot = [p(ew * 0.55, dn * 0.78 + tl * 0.5), p(0, dn), p(-ew * 0.6, dn * 0.7)], dE = curve([...top, ...bot]), cid = SK.uid("se");
     if (blink < 0.86) {
-      const m = p(0, 0.002), a = p(0.05, 0.002), fx = clamp(Math.hypot(a[0] - m[0], a[1] - m[1]) / K(0.05), 0.12, 1), rI = K(0.066 * v.ey), cx = m[0] + lx * K(0.018) * fx, cy = m[1] + ly * K(0.014), el = (dx, dy, r, q = 1) => { const n = 9; return curve(Array.from({ length: n }, (_, i) => { const an = (i / n) * TAU + 0.3; return [cx + dx + Math.cos(an) * r * fx, cy + dy + Math.sin(an) * r * q]; })); };
+      const m = p(0, 0.002), a = p(0.05, 0.002), fx = clamp(Math.hypot(a[0] - m[0], a[1] - m[1]) / K(0.05), 0.12, 1), rI = K(0.075 * v.ey), cx = m[0] + lx * K(0.018) * fx, cy = m[1] + ly * K(0.014), el = (dx, dy, r, q = 1) => { const n = 9; return curve(Array.from({ length: n }, (_, i) => { const an = (i / n) * TAU + 0.3; return [cx + dx + Math.cos(an) * r * fx, cy + dy + Math.sin(an) * r * q]; })); };
       const milky = v.milk && sg > 0, ir = milky ? mix(M.sealL, M.wet, 0.3) : mix(E.iris, M.ink, 0.45);
-      e += `<clipPath id="${cid}"><path id="${cid}p" d="${dE}"/></clipPath><use href="#${cid}p" fill="${C(mix(E.eyeWhite, M.sealL, 0.55), 0.8)}"/>` + `<g clip-path="url(#${cid})">` + P(el(0, 0, rI), C(ir, 0.6)) + (milky ? P(el(0, 0, rI * 0.6), M.sealL, 0.7) : P(el(0, rI * 0.32, rI * 0.6, 0.72), E.irisL, 0.75 * (1 - dk)) + P(el(0, -rI * 0.02, rI * 0.6), M.ink)) + S(el(0, 0, rI), M.ink, lw * 0.5) + P(curve([p(-ew * 1.2, -0.06), p(ew * 1.2, -0.06), p(ew * 1.1, 0.0 + tl), p(0, -up * 0.5), p(-ew * 1.1, 0.002)]), M.ink, 0.55) + `</g>`;
+      e += `<clipPath id="${cid}"><path id="${cid}p" d="${dE}"/></clipPath><use href="#${cid}p" fill="${C(mix(E.eyeWhite, M.sealL, 0.55), 0.8)}"/>` + `<g clip-path="url(#${cid})">` + P(el(0, 0, rI), C(ir, 0.6)) + (milky ? P(el(0, 0, rI * 0.6), M.sealL, 0.7) : P(el(0, rI * 0.32, rI * 0.6, 0.72), E.irisL, 0.55 * (1 - dk)) + P(el(0, -rI * 0.02, rI * 0.6), M.ink)) + S(el(0, 0, rI), M.ink, lw * 0.5) + P(curve([p(-ew * 1.2, -0.06), p(ew * 1.2, -0.06), p(ew * 1.1, 0.0 + tl), p(0, -up * 0.5), p(-ew * 1.1, 0.002)]), M.ink, 0.55) + `</g>`;
       e += P(curve(Array.from({ length: 6 }, (_, i) => { const an = (i / 6) * TAU; return [cx - (lit || -1) * -rI * 0.3 * fx + Math.cos(an) * K(0.0125) * Math.max(0.5, fx), cy - rI * 0.22 + Math.sin(an) * K(0.0135)]; })), E.point, milky ? 0.7 : 1);
       e += P(brush([bot[2], bot[1], bot[0], top[4]], K(0.009), 0.2, 0.2), col.wet, 0.6);
     } else e += P(dE, col.d);
@@ -163,14 +165,14 @@ export function sealHead(o) {
     return e;
   };
   const near = s >= 0 ? -1 : 1; h += eye(-near) + eye(near);
-  if (mid) h += S(curve([fp(-0.022, -0.2), fp(-0.03, -0.155), fp(-0.024, -0.115)], false) + curve([fp(0.024, -0.195), fp(0.03, -0.15), fp(0.022, -0.112)], false), col.dd, lw * 0.5, 0.45 + 0.5 * Math.max(v.old, cry));
-  if (v.old > 0.45) h += S([-0.25, -0.292, -0.334].map((y, i) => curve([fp(-0.17 + i * 0.02, y + 0.012), fp(-0.07, y - 0.008), fp(0.03, y + 0.006), fp(0.16 - i * 0.015, y)], false)).join(""), col.d, lw * 0.5, v.old) + S([-1, 1].map((sg) => curve([fp(sg * 0.285, -0.04), fp(sg * 0.325, -0.052)], false) + curve([fp(sg * 0.287, -0.015), fp(sg * 0.328, -0.006)], false)).join(""), col.dd, lw * 0.4, v.old);
+  if (!low) h += S(curve([fp(-0.022, -0.2), fp(-0.03, -0.155), fp(-0.024, -0.115)], false) + curve([fp(0.024, -0.195), fp(0.03, -0.15), fp(0.022, -0.112)], false), col.dd, lw * 0.5, 0.45 + 0.5 * Math.max(v.old, cry));
+  if (v.old > 0.45 && !low) h += S([-0.25, -0.292, -0.334].map((y, i) => curve([fp(-0.17 + i * 0.02, y + 0.012), fp(-0.07, y - 0.008), fp(0.03, y + 0.006), fp(0.16 - i * 0.015, y)], false)).join(""), col.d, lw * 0.5, v.old) + S([-1, 1].map((sg) => curve([fp(sg * 0.285, -0.04), fp(sg * 0.325, -0.052)], false) + curve([fp(sg * 0.287, -0.015), fp(sg * 0.328, -0.006)], false)).join(""), col.dd, lw * 0.4, v.old);
   // ---- the muzzle, over the far eye
   const ny = [-0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.205, 0.255], fs2 = Math.sign(s) || 1, sg0 = near;
   if (Math.abs(s) > 0.12) { const a = ny.map((y) => { const e = Q.limbS(Q.at(y), fs2); return e ? pr(e.x, y, e.z) : fp(0, y); }), b = ny.map((y) => fp(sg0 * 0.02, y)).reverse(); h += P(curve([...a, ...b], true, 0.4), col.b, clamp((Math.abs(s) - 0.12) * 6)) + S(curve(a.slice(1, 7), false), M.ink, lw * 0.5, clamp((Math.abs(s) - 0.25) * 4) * clamp((0.95 - Math.abs(s)) * 6)); }
   // bridge of the nose: a human ridge, light on it, shade beside it
-  h += [-1, 1].map((sg) => P(curve([fp(sg * 0.05, -0.1), fp(sg * 0.045, -0.02), fp(sg * 0.066, 0.06), fp(sg * 0.082, 0.125), fp(sg * 0.055, 0.12), fp(sg * 0.036, 0.04), fp(sg * 0.028, -0.05)]), col.d, sg === (sh || near) ? 1 : 0.6)).join("");
-  h += P(brush([fp(0.0, -0.135), fp(-0.006, -0.06), fp(0.0, 0.02), fp(0.004, 0.09)], K(0.036), 0.3, 0.6, 0.6), col.ll, 0.9);
+  h += [-1, 1].map((sg) => P(curve([fp(sg * 0.05, -0.1), fp(sg * 0.045, -0.02), fp(sg * 0.066, 0.06), fp(sg * 0.082, 0.125), fp(sg * 0.055, 0.12), fp(sg * 0.036, 0.04), fp(sg * 0.028, -0.05)]), col.d, 0.575 - sg * 0.175 * clamp(s * 5, -1, 1))).join("");
+  h += P(brush([fp(0.0, -0.135), fp(-0.006, -0.06), fp(0.0, 0.02), fp(0.004, 0.09)], K(0.055), 0.35, 0.6, 0.6), col.ll, 0.6);
   // upper lip: two pads
   const pw = 1 + 0.3 * press;
   for (const sg of [-1, 1]) {
@@ -210,7 +212,7 @@ export function sealHead(o) {
   // wet: a broken light edge along the skull, strips on the brow
   const wet = (e, sg, a, b, w) => brush(e.slice(a, b).map((p) => [p[0] - sg * lw * 1.15, p[1] + (a < 3 ? lw * 0.9 : 0)]), w, 0.15, 0.1, 0.4), wR = lit <= 0 && lit !== 0 ? 0.35 : 1, wL = lit > 0 ? 0.35 : 1;
   h += P(wet(R, 1, 1, 6, lw * 1.7) + wet(R, 1, 6, 10, lw * 1), col.wet, 0.9 * wR) + P(wet(L, -1, 1, 5, lw * 1.7) + wet(L, -1, 5, 10, lw * 1.1), col.wet, 0.9 * wL);
-  if (mid) h += P(brush([gp(-22, -0.42), gp(-30, -0.36), gp(-33, -0.3)], K(0.014), 0.1, 0.1) + brush([gp(14, -0.44), gp(20, -0.4), gp(23, -0.35)], K(0.012), 0.1, 0.1) + (fine ? brush([gp(-8, -0.36), gp(-9, -0.32), gp(-8, -0.29)], K(0.009), 0.1, 0.1) : ""), col.wet, 0.8);
+  if (!low) h += P(brush([gp(-22, -0.42), gp(-30, -0.36), gp(-33, -0.3)], K(0.014), 0.1, 0.1) + brush([gp(14, -0.44), gp(20, -0.4), gp(23, -0.35)], K(0.012), 0.1, 0.1) + (fine ? brush([gp(-8, -0.36), gp(-9, -0.32), gp(-8, -0.29)], K(0.009), 0.1, 0.1) : ""), col.wet, 0.8);
   if (o.rim) { const e = o.rim.side > 0 ? R : L; h += P(brush(e.slice(1, 15).map((p) => [p[0] - o.rim.side * lw * 1.1, p[1]]), Math.max(4 * ls, lw * 1.5), 0.15, 0.05, 0.35), o.rim.col ?? col.wet, o.rim.a ?? 0.9); }
   const head = `<clipPath id="${clip}"><path id="${clip}p" d="${dOut}"/></clipPath><use href="#${clip}p" fill="${col.b}"/>` + `<g clip-path="url(#${clip})">${h}</g><use href="#${clip}p" fill="none" stroke="${col.ink}" stroke-width="${r1(lw)}"/>` + S(curve(R.slice(5), false) + curve(L.slice(9), false), col.ink, lw * 1.45);
   // whiskers: few, wire, wet
@@ -228,10 +230,10 @@ export function sealHead(o) {
   }
   const wid = we ? SK.uid("sw") : "", weed = we ? `<path id="${wid}" d="${we + weN}" fill="${C(M.weed)}" stroke="${M.ink}" stroke-width="${r1(lw * 0.9)}" style="paint-order:stroke"/>` + P(weL, C(M.weedL), 0.9) : "";
   // ---- the water round it
-  const rx = (nR[4][0] - nL[4][0]) / 2, cx = (nR[4][0] + nL[4][0]) / 2, rg = o.water === false ? { back: "", front: "" } : ripples(cx, wl + K(0.02), rx * 1.03, t, seed + 1, { w: Math.max(2 * ls, K(0.02)), n: mid ? 3 : 2 });
+  const rx = (nR[4][0] - nL[4][0]) / 2, cx = (nR[4][0] + nL[4][0]) / 2, rg = o.water === false ? { back: "", front: "" } : ripples(cx, wl + K(0.02), rx * 1.03, t, seed + 1, { w: Math.max(2 * ls, K(0.02)), n: low ? 2 : 3 });
   let refl = "", con = "";
   if (o.water !== false) {
-    refl = P([0, 1, 2, 3, 4, 5].map((i) => { const w = rx * (1.12 - i * 0.13) * (1 + 0.06 * Math.sin(t * 2 + i * 1.9 + sd)), y = wl + K(0.07 + i * 0.062), x = cx + K(0.03) * Math.sin(t * 1.6 - i * 1.1 + sd); return brush([[x - w, y - K(0.008)], [x - w * 0.4, y + K(0.012)], [x + w * 0.35, y + K(0.006)], [x + w, y - K(0.012)]], K(0.062 - i * 0.006), 0.05, 0.05, 0.5); }).join(""), C(mix(M.deep, M.sealD, 0.25)), 0.92);
+    refl = P((low ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5]).map((i) => { const w = rx * (1.12 - i * 0.13) * (1 + 0.06 * Math.sin(t * 2 + i * 1.9 + sd)), y = wl + K(0.07 + i * 0.062), x = cx + K(0.03) * Math.sin(t * 1.6 - i * 1.1 + sd); return brush([[x - w, y - K(0.008)], [x - w * 0.4, y + K(0.012)], [x + w * 0.35, y + K(0.006)], [x + w, y - K(0.012)]], K(0.062 - i * 0.006), 0.05, 0.05, 0.5); }).join(""), C(mix(M.deep, M.sealD, 0.25)), 0.92);
     const f = cut.slice(); con = P(brush([[nL[4][0] - K(0.02), wl + K(0.012)], ...f.slice().reverse(), [nR[4][0] + K(0.02), wl + K(0.012)]].map((p) => [p[0], p[1] + K(0.012)]), K(0.03), 0.2, 0.2), M.ink, 0.9) + P(brush(f.slice(1, 6).map((p) => [p[0] + K(0.02) * Math.sin(t + sd), p[1] + K(0.032)]), Math.max(2 * ls, K(0.014)), 0.05, 0.05, 0.35), M.waterL, 0.95);
   }
   // breath on the glass, the wet print of nose and lip
