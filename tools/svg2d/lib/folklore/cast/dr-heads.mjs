@@ -29,9 +29,9 @@ const R1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180, op2 = (v) => v <
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 
 // ---------- marks ----------
-// Catmull-Rom with real corners (from dg-heads)
+// Catmull-Rom with real corners (from dg-heads), relative numbers = 40 % lighter
 export function curve(pts, corners = [], closed = true) {
-  const N = pts.length, C = new Set(corners), at = (i) => pts[(i + N) % N]; let d = `M${R1(pts[0][0])},${R1(pts[0][1])}`;
+  const N = pts.length, C = new Set(corners), at = (i) => pts[(i + N) % N]; let cx = R1(pts[0][0]), cy = R1(pts[0][1]), d = `M${cx},${cy}`;
   const tan = (i, side) => {
     const open = !closed && (i === 0 || i === N - 1);
     if (C.has(i) || open) { const j = i + side, q = at(j), z = at(i), n2 = at(j + side), c = [(q[0] - z[0]) * side, (q[1] - z[1]) * side]; if (C.has((j + N) % N) || (!closed && (j <= 0 || j >= N - 1))) return c; const m = [(n2[0] - z[0]) / 2 * side, (n2[1] - z[1]) / 2 * side]; return [c[0] * 1.5 - m[0] * .5, c[1] * 1.5 - m[1] * .5]; }
@@ -40,7 +40,8 @@ export function curve(pts, corners = [], closed = true) {
   for (let i = 0; i < (closed ? N : N - 1); i++) {
     const p = at(i), q = at(i + 1), j = (i + 1) % N, a = tan(i, 1), b = tan(j, -1), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const cap = (v) => { const l = Math.hypot(v[0], v[1]) || 1, s = Math.min(1, L * 1.25 / l) / 3; return [v[0] * s, v[1] * s]; }, A = cap(a), B = cap(b);
-    d += `C${R1(p[0] + A[0])},${R1(p[1] + A[1])} ${R1(q[0] - B[0])},${R1(q[1] - B[1])} ${R1(q[0])},${R1(q[1])}`;
+    const l = [p[0] + A[0] - cx, p[1] + A[1] - cy, q[0] - B[0] - cx, q[1] - B[1] - cy, q[0] - cx, q[1] - cy].map(R1); cx = R1(cx + l[4]); cy = R1(cy + l[5]);
+    d += "c" + l.map((v, m) => { const z = String(v).replace(/^(-?)0\./, "$1."); return m && v >= 0 ? " " + z : z; }).join("");
   }
   return d + (closed ? "Z" : "");
 }
@@ -137,7 +138,7 @@ export const GUDRUN_EXPR = {
   broken: { open: .98, low: .14, bi: .076, ba: .02, bo: -.03, bk: .8, mo: .034, mw: .8, ms: -.62, iris: .95, wet: 1, tear: .5, trem: 1, bl: .55 }, listen: { open: 1.1, low: 0, bi: .02, ba: .012, bo: .004, bk: .2, mo: .014, mw: .66, ms: 0, lx: .4, bl: .4 },
   tearProfile: { open: 0, low: 0, bi: .026, ba: .004, bo: -.022, bk: .3, mo: .022, mw: .62, ms: -.3, tear: 1, bl: .5 }, torn: { open: .84, low: .2, bi: .046, ba: .01, bo: -.02, bk: .8, ms: -.2, mw: .86, press: 1, tear: 1, wet: .7, bl: .6 },
   closedSad: { open: 0, low: .05, bi: .052, ba: .01, bo: -.026, bk: .5, ms: -.1, mw: .72, tear: .35, bl: .45 }, horror: { open: 1.42, low: -.14, bi: .066, ba: .05, bo: .014, bk: .5, mo: .135, mw: .7, mr: 1, ms: 0, iris: .7, bl: .1 },
-  understand: { open: 1.32, low: -.08, bi: .056, ba: .036, bo: .004, bk: .4, mo: .034, mw: .6, mr: .3, ms: -.2, iris: .8, wet: .5, bl: .15 }, cry: { open: 1.28, low: -.08, bi: .07, ba: .034, bo: -.012, bk: .6, mo: .225, sq: .45, mw: .98, mr: .6, ms: 0, iris: .84, wet: .4, bl: .7 },
+  understand: { open: 1.32, low: -.08, bi: .056, ba: .036, bo: .004, bk: .4, mo: .034, mw: .6, mr: .3, ms: -.2, iris: .8, wet: .5, bl: .15 }, cry: { open: 1.28, low: -.08, bi: .07, ba: .034, bo: -.012, bk: .6, mo: .265, sq: .25, mw: .96, mr: .8, ms: 0, iris: .84, wet: .4, bl: .7 },
   softLit: { open: .94, low: .08, bi: .016, ba: .01, ms: .7, mw: .88, bl: .6 },
 };
 export const SISTER_EXPR = {
@@ -175,7 +176,7 @@ function head(o, G, who) {
   const wf = W * (1 - sm(100, 150, a)), blow = (p, d, m = 1) => d ? [p[0] + d[0] * wf * m, p[1] + d[1] * wf + Math.sin(t * 9 + p[1] * 5 + seed) * .03 * wf * Math.abs(d[0])] : p, hz = (p) => .22 * front * clamp((.1 - p[1]) * 3), PH = (p) => P(p, hz(p));
   const WN = { 4: [-.015, 0], 5: [-.035, 0], 6: [-.09, -.06], 7: [-.21, -.16], 8: [-.39, -.33], 9: [-.55, -.1] }, WC = { 7: [-.14, -.03], 8: [-.13, -.05], 9: [-.05, 0] };
   const cap = K("cap").map((p, i) => blow(p, WC[i])), capD = curve(cap.map((p, i) => P(p, i > 3 && i < 9 ? -.1 : .02)));
-  const nr = K("near").map((p, i) => blow(p, WN[i])), fr = K("far").map((p, i) => blow(p, a < 40 ? WN[i] : 0, -(1 - sm(5, 40, a)))), nD = curve(nr.map(PH), G.panC), fD = a < 108 ? curve(fr.map(PH), G.panC) : "";
+  const nr = K("near").map((p, i) => blow(p, WN[i])), back0 = sm(4, 20, a), WF = { 6: [0, -.02], 7: [-.05, -.07], 8: [-.13, -.13], 9: [-.02, -.07] }, fr = K("far").map((p, i) => blow(p, WN[i] ? [lerp(-WN[i][0], (WF[i] ?? [0, 0])[0], back0), lerp(WN[i][1], (WF[i] ?? [0, 0])[1], back0)] : 0)), nD = curve(nr.map(PH), G.panC), fD = a < 108 ? curve(fr.map(PH), G.panC) : "";
   // a strand runs from the parting to the tail between the two edges of a panel: v 0 = face edge, 1 = outer edge
   const strandPts = (q, v0, v1, u0 = 0, u1 = 1, N = 9, wav = .05) => { const A = [q[0], q[13], q[12], q[11], q[10], q[9], q[8]], B = [q[2], q[3], q[4], q[5], q[6], q[7], q[8]]; return Array.from({ length: N }, (_, j) => { const u = lerp(u0, u1, j / (N - 1)), x = u * 5.999, v = lerp(v0, v1, u) + (sis ? .02 : wav) * Math.sin(u * 6.6 + 3.4); return L2(cr3(A, x), cr3(B, x), v); }); };
   const lock = (q, a0, a1, b0, b1, u0, u1, col, op) => { const m0 = (a0 + b0) / 2, m1 = (a1 + b1) / 2, e0 = strandPts(q, a0, a1, u0, u1, 7), e1 = strandPts(q, b0, b1, u0, u1, 7), md = strandPts(q, m0, m1, u0, u1, 7), w = [.05, .6, .95, 1, .95, .6, .05]; return fillP(curve(e0.map((p, i) => L2(md[i], p, w[i])).concat(e1.map((p, i) => L2(md[i], p, w[i])).reverse()).map(PH), [0, 6, 7, 13]), col, op); };
@@ -190,7 +191,7 @@ function head(o, G, who) {
     return fillP(D, C.hair) + clip(D, lock(q, .84, .74, 1.1, 1.1, .1, .75, C.hairL, .5) + lock(q, .7, .5, .78, .62, .3, 1, C.hairD, .42)) + brush(e1.map(PH), [.3, .8, 1, 1, 1, 1, .95, .7].map((v) => v * lw), ink) + brush(e0.map(PH), [.1, .8, 1, 1, 1, 1, .9, .3].map((v) => v * li * 1.5), C.strand) + brush(strandPts(q, .88, .76, .22, .92).map(PH), (u) => li * 1.1 * Math.min(1, 4 * u, 4 * (1 - u)), C.strand); };
   // ---- ears ----
   const ear = (key, far) => {
-    const [ex, ey, es] = K(key); if (far ? a > 24 : a > 140) return ["", ""]; const r = G.earR * es, d = far ? -1 : 1, Ep = (l) => l.map(([x, y]) => P([ex + d * x * r, ey + y * r], -.04)); if (!far) at.ear = P([ex, ey], -.04);
+    const [ex, ey, es] = K(key); if (far ? a > 16 : a > 140) return ["", ""]; const r = G.earR * es, d = far ? -1 : 1, Ep = (l) => l.map(([x, y]) => P([ex + d * x * r, ey + y * r], -.04)); if (!far) at.ear = P([ex, ey], -.04);
     const D = curve(Ep([[.5, -.6], [.1, -1], [-.55, -.86], [-.92, -.2], [-.72, .5], [-.2, .98], [.42, .8], [.62, .2]])), flat = a > 20 ? Ep([[.35, .72], [.75, .55], [1.3, .3], [1.3, -.8], [.5, -.9], [.3, 0]]) : null;
     const svg = fillP(D, C.skin) + clip(D, fillP(curve(Ep([[.9, -1.1], [-.75, -1.1], [-.4, -.2], [.05, .1], [0, .6], [.35, 1], [1, .8]])), C.skinS, .5)) + line(D, lw * .85, ink) + (flat ? fillP(curve(flat), C.skin) : "") + (small ? "" : brush(Ep([[-.5, .15], [-.15, -.05], [.12, .22], [.05, .5]]), [.2, 1, .9, .1].map((v) => v * li * .8), mix(C.skinS, C.lip, .5)));
     // the hair that lies over the top of the ear
@@ -230,7 +231,7 @@ function head(o, G, who) {
     if (W > .1 && a < 120) loose += Lk([L2(nr[3], nr[4], .55), [nr[4][0] - .2 * W, nr[4][1] + .01 + w], [nr[4][0] - .37 * W, nr[4][1] + .09 + w * 2], [nr[4][0] - .47 * W, nr[4][1] + .24 + w * 3]].map((p, i) => i ? p : [p[0] + .06, p[1] + .05]), .05);
     const T = (p, d, w0) => W > .3 ? "" : brush([P(p, .1), P([p[0] + d[0] * .4 - .03 * W, p[1] + d[1] * .35], .1), P([p[0] + d[0] * .9 - .1 * W + w * .5, p[1] + d[1] * .7 - .03 * W], .1), P([p[0] + d[0] - .2 * W + w * 1.4, p[1] + d[1] * (1 - .5 * W)], .1)], [1, .9, .6, .1].map((v) => v * li * w0), C.strand);
     if (a < 100) loose += T(L2(nr[12], nr[11], .55), [.025, .13], .8) + T(L2(nr[11], nr[10], .3), [.012, .1], .65) + (a < 60 ? T(L2(fr[12], fr[11], .5), [-.02, .11], .7) : "") + (sis ? "" : T([nr[0][0] - .02, nr[0][1] + .01], [-.05, .055], .6)); }
-  return { C, G, X, P, K, k, a, s, yaw, t, seed, small, lw, li, wind, at, front: capS + face + (fD ? panel(fD, fr, LF) : "") + panel(nD, nr, LN) + earF + overF + earN + overN + loose, o };
+  return { C, G, X, P, K, k, a, s, yaw, t, seed, small, lw, li, wind, at, front: capS + face + (fD ? panel(fD, fr, LF) : "") + panel(nD, nr, LN) + (a > 6 && earF ? `<g opacity="${R1(1 - sm(6, 16, a))}">${earF}${overF}</g>` : earF + overF) + earN + overN + loose, o };
 }
 
 // ---------- eye: u -.5 = outer corner, +.5 = inner corner; v in hh ----------
@@ -340,7 +341,7 @@ function plaitPts(h, G, which) {
   const root = (p) => { const y = normYaw(p.yaw), s = y < 0 ? -1 : 1, a = Math.abs(y), r = keyed(far ? G.rootF : G.root, a), wr = keyed(far ? [[.7, .26], [-.1, .2], [-.46, .03], [-.46, .03], [-.3, .4], [-.21, .43]] : [[-.72, .25], [-.72, .25], [-.7, .24], [-.68, .24], [-.05, .43], [.21, .43]], a), q = L2(r, wr, W), c = Math.cos(p.roll * D2R), n = Math.sin(p.roll * D2R); return [p.x + (q[0] * s * c - q[1] * n) * k, p.y + (q[0] * s * n + q[1] * c) * k]; };
   const pts = [root(pose(0))];
   for (let i = 1; i < 5; i++) {
-    const d = i * .058, p = pose(d), p2 = pose(d + .1), yB = (q) => o.bodyYaw ?? q.yaw, put = (q) => { const y = normYaw(yB(q)), s = y < 0 ? -1 : 1, a = Math.abs(y), g = keyed(far ? G.hangF : G.hang, a)[i - 1], r = L2(root(q), root({ ...q, yaw: yB(q), roll: q.roll * .3 }), sm(0, 3, i)), dir = s * (far ? lerp(-1, 1, sm(8, 40, a)) : 1), S = STREAM[which][i - 1], F = FORTH[which][i - 1], side = 1 - sm(100, 160, a) * .7;
+    const d = i * .058, p = pose(d), p2 = pose(d + .1), yB = (q) => o.bodyYaw ?? q.yaw, put = (q) => { const y = normYaw(yB(q)), s = y < 0 ? -1 : 1, a = Math.abs(y), g = keyed(far ? G.hangF : G.hang, a)[i - 1], r = L2(root(q), root({ ...q, yaw: yB(q), roll: q.roll * .3 }), sm(0, 3, i)), dir = s * (far ? lerp(-1, 1, sm(4, 20, a)) : 1), S = STREAM[which][i - 1], F = FORTH[which][i - 1], side = 1 - sm(100, 160, a) * .7;
       const x = lerp(g[0] * s, W ? S[0] * dir * side : F[0] * s, w), yy = lerp(g[1], W ? S[1] + sm(100, 170, a) * .2 : F[1], w); return [r[0] + x * len * k, r[1] + yy * len * k]; };
     const A = put(p), B = past ? put(p2) : A, u = i / 4, sw = past ? .5 : 1, fl = w * Math.sin(t * 8.5 - i * 1.25 + seed + (far ? 1.9 : 0)) * .055 * u * k, idle = (1 - w) * sw * Math.sin(t * 1.55 - i * .45 + seed + (far ? .8 : 0)) * .022 * u * k;
     pts.push([A[0] + (A[0] - B[0]) * .45 + idle, A[1] + (A[1] - B[1]) * .3 + fl]);
