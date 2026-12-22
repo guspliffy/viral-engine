@@ -71,7 +71,7 @@ export const EXPR = {
   dread: { open: 1.3, low: -.08, bi: .07, bo: -.014, ms: -.62, mo: .03, mr: .2, mw: .72, iris: .78, wet: .5, bl: .6 },
   tender: { open: .56, low: .2, bi: .024, bo: -.012, ms: .8, mw: .86, bl: 1.25, ly: .35 },
   blessed: { open: .7, shut: 1, arc: .85, bi: .036, bo: -.012, ms: .68, mw: 1.1, wet: .8, bl: 1.3 },
-  knows: { open: 1.28, low: -.05, bi: .05, bo: .0, ms: -.18, mo: .012, mr: .4, mw: .56, lx: -.75, iris: .74, wet: .5, bl: .55 },
+  knows: { open: 1.28, low: -.05, bi: .05, bo: .0, ms: -.18, mo: .012, mr: .4, mw: .56, lx: .75, ly: -.3, iris: .74, wet: .5, bl: .55 },
   laugh: { open: .6, low: .5, shut: .72, arc: 1, bi: .03, bo: .012, ms: .86, mo: .132, mw: 1.42, my: -.03, bl: 1.35 },
   cold: { open: 1.12, low: .04, bi: .05, bo: -.018, ms: -.32, mo: .02, mr: .2, mw: .7, iris: .82, bl: .6 },
   scream: { open: 1.1, low: .2, bi: .05, bo: -.026, kn: .012, ms: -.3, mo: .262, mr: .34, mw: 1.18, my: -.02, iris: .86, wet: .7 },
