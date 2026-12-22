@@ -10,7 +10,7 @@ SEQ=[("m:start",.25),("L01",0),("m:holes",.45),("L02",0),("m:drop1",.8),("L03",0
 ("m:dry",.35),("L16",0),("m:up",2.0),("m:stand",.45),("L17",0),("m:look",1.05),("L18",0),("m:pour",3.1),("m:close",.4),("L19",0),("m:nose",.75),("L20",0),("m:sniff",2.0),("m:door",2.55),("m:nail",.45),("L21",0),
 ("m:nine",.5),("L22",0),("m:wake",2.35),("m:hood",.45),("L23",0),("m:wrist",.95),("m:glide",.35),("L24",0),("m:lips",1.15),("m:ring",.7),("L25",0),("m:deep",1.0),("L26",0),("m:small",.75),("m:over",.75),("L27",0),("m:breath",1.55),("m:moon",.45),("L28",0),("m:hold",.62)]
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
-HAND={"L12":[["Three",.0,.40],["hundred.",.52,1.16]],"L11":[["Three...",0,.46],["four...",1.38,1.78]],"L28":[["One...",0,.42],["two...",1.08,1.6],["three...",2.3,2.9]]}
+HAND={"L04":[["Inga",0,.309],["my",.309,.481],["love",.481,1.1],["have",1.98,2.16],["you",2.16,2.34],["seen",2.34,2.70],["my",2.70,2.92],["skin",2.92,3.32]],"L12":[["Three",.0,.40],["hundred.",.52,1.16]],"L11":[["Three...",0,.46],["four...",1.38,1.78]],"L28":[["One...",0,.42],["two...",1.08,1.6],["three...",2.3,2.9]]}
 L={}; M={}; t=0
 for k,g in SEQ:
     if k.startswith("m:"): M[k[2:]]=t; t+=g; continue
@@ -25,7 +25,7 @@ END=t; a=lambda k:L[k]["at"]; z=lambda k:L[k]["voEnd"]; F=lambda v: round(round(
 #   shot, t0, mood, view, capY          a shot number with a letter = a cut inside the story's shot
 S=[(1,0,"lamp","BED",1500),(2,z("L01")+.2,"lamp","HOLES",1530),(3,z("L02")+.25,"lamp","PILLOWFACE",1500),(4,a("L04")-.45,"lamp","MOM",1560),("5a",z("L04")+.2,"lamp","EYES",1500),("5b",z("L04")+1.1,"lamp","DADDARK",1500),
  (6,a("L05")-.35,"lamp","BED",1500),(7,M["taste"],"lamp","BED",1500),(8,a("L06")-.35,"lamp","LULL",1590),("9a",a("L07")-.4,"hearth","DOORWIN",330),("9b",L["L07"]["words"][8][1]-.12,"hearth","WINDOW",330),(10,a("L08")-.5,"hearth","DADBED",330),(11,a("L10")-.45,"hearth","CHEEK",330),
- ("12a",a("L11")-.45,"hearth","TUB",330),("12b",a("L12")-.3,"hearth","TUB",330),("13a",M["under"]+.12,"hearth","UNDER",330),("13b",M["burst"]-.12,"hearth","RIM",330),("14a",a("L15")-.45,"hearth","GLASS",330),("14b",M["answer"]-.05,"hearth","ANSWER",330),(15,a("L16")-.5,"hearth","TUB",330),(16,M["up"]+.15,"hearth","LOOKUP",1500),
+ ("12a",a("L11")-.45,"hearth","TUB",330),("12b",a("L12")-.3,"hearth","TUB",330),("13a",M["under"]+.12,"hearth","UNDER",330),("13b",M["burst"]-.12,"hearth","RIM",330),("14a",a("L15")-.45,"hearth","GLASS",330),("14b",M["answer"]-.05,"hearth","ANSWER",330),(15,a("L16")-.5,"hearth","TUB",215),(16,M["up"]+.15,"hearth","LOOKUP",1500),
  ("17a",a("L17")-.4,"hearth","ROOM",330),("17b",M["look"]+.1,"moon","PULL",330),("18a",z("L18")+.05,"moon","PULL",330),("18b",M["pour"]+1.35,"moon","RIM",330),(19,M["close"],"moon","FACE",330),(20,a("L20")-.45,"moon","NOSE",330),("21a",M["door"],"moon","ROOM",330),("21b",M["door"]+1.7,"moon","SURF",330),
  (22,a("L21")-.4,"blue","NAIL",330),(23,a("L22")-.45,"blue","BED",1500),(24,M["wake"],"blue","BED",1500),(25,M["hood"],"blue","BED",1500),("25b",M["wrist"]-.35,"blue","WRIST",1500),("26a",a("L24")-.4,"blue","GLIDE",330),(27,a("L25")-.55,"bay","RING",1620),(28,a("L26")-.75,"bay","DEEP",1620),(29,a("L27")-.7,"bay","HEAD",1620),(30,a("L28")-.45,"under","MOON",330)]
 shots=[dict(shot=s[0],t0=F(s[1]),t1=F(S[i+1][1] if i+1<len(S) else END),mood=s[2],view=s[3],capY=s[4]) for i,s in enumerate(S)]

@@ -17,7 +17,9 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// captions break where a sentence or a thought ends, never inside one (typed by hand)
+const BREAK = { L04: "Inga, my love.|Have you seen my skin?", L06: "Mom was a selkie.|Without that skin,|she could never go home.", L07: "Every night, the seals|came to get her.|But they were looking at me.", L10: "So I kept quiet.|And without the sea,|Mom began to crack.", L21: "But if she forgot me,|why did Dad nail the window shut?" };
+const capText = (text) => { const hand = Object.values(BREAK).find((b) => b.replaceAll("|", " ") === text); if (hand) return hand; const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
