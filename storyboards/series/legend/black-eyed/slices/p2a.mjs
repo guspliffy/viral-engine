@@ -103,26 +103,26 @@ export function s14(t, x) {
 const V15a = { ...DS, F: 1500, cx: 560, cy: 800 }, V15b = { ...DS, F: 1200, cx: 200, cy: 640 };
 export function s15(t, x) {
   const u = t - x.t0, p = sm((t - 35.9) / 1.2), push = sm((t - 37.1) / 1.0);
-  let v = lerpV(V15a, V15b, p); if (t > 37.1) v = { ...v, F: 1200 + 40 * push };
+  let v = lerpV(V15a, V15b, p); if (t > 37.1) v = { ...v, F: 1200 + 40 * push, yaw: v.yaw + 14 * sm((t - 37.2) / 0.9) };   // the arm is back in: the view drifts on to the girl so she stays whole
   LB.mood("lamp");
   const open = 8.8 * sm((t - 35.1) / 0.25), snap = t > 35.35 && t < 35.35 + 1 / 30 ? 9.1 : open;
   const set = K.set(v, t, { hall: { max: 0.3 }, out: { prints: "one", printN: 99 }, door: { open: snap, chain: "on", bolt: 0 } });
   const c = BW.camera(v), qJ = K.put(v, "june", [31, 126], 180, 0, 70);
   const pr = (p, h) => { const z = c.project([p[0], p[1], h]); return [z.x, z.y]; };
   const fe = set.D.at.freeEdge, cheek = [fe.bottom.x + (fe.top.x - fe.bottom.x) * (qJ.k * 0 + 0.66), fe.bottom.y + (fe.top.y - fe.bottom.y) * 0.66];
-  const o = { at: { x: qJ.x, y: qJ.y, k: qJ.k, yaw: 70 }, yaw: 70, fist: pr([-46, 122], 74), cheek, palm: [set.D.at.leafHands[0].x, set.D.at.leafHands[0].y] };
+  const o = { at: { x: qJ.x, y: qJ.y, k: qJ.k, yaw: 70 }, yaw: 70, expr: { state: "fear", look: 1 }, fist: pr([-46, 122], 74), cheek, palm: [set.D.at.leafHands[0].x, set.D.at.leafHands[0].y] };
   const m0 = dw("pushBlanket", AJ, 0, o), tm = t - (37.0 - m0.marks.drop);
-  const js = dw("pushBlanket", AJ, tm, o), fist = js.pts.fist ?? js.pts.handR;
+  const js0 = dw("pushBlanket", AJ, tm, o), js = { ...js0, pose: { ...js0.pose, head: { ...(js0.pose.head || {}), nod: (js0.pose.head?.nod ?? 0) + 26 } } }, fist = js.pts.fist ?? js.pts.handR;
   const heapC = pr(LAND, -8), landed = t >= 37.0 + 10 / 30;
   const bun = t < 37.0 ? BP.blanket("bundle", { ...js.pts }, t, { hand: "R", swing: 6 }) : null;
   const fall = t >= 37.0 && !landed ? BP.blanket("fall", { ...js.pts }, t, { p0: fist, p1: heapC, t0: 37.0 }) : null;
   const hp = landed ? BP.blanket("heap", { k: 23 * c.project([LAND[0], LAND[1], -8]).s, yaw: 0 }, t, { c: heapC, pitch: 12, snow: 0.3 * sm((t - 37.33) / 0.4) }) : null;
   const g = girl(v, 0);
   const bJ = js.pts;
-  x.face(bJ.head[0], bJ.head[1], 90); x.cap("none");
+  x.face(bJ.head[0], bJ.head[1], 90); x.cap(t < 36.4 ? 300 : "none");   // L11 runs on to 36.3 s: its line shows high, clear of her face
   const blk = (b) => (b ? [b.back, b.front] : ["", ""]);
   const jsvg = K.drawLayered(JUNE, js.pose, { x: qJ.x + js.x * qJ.k, y: qJ.y, k: qJ.k, yaw: js.yaw, on: "floor" });
-  return K.frame(v, t, { set, la: 0.5, porch: [g.svg, hp ? hp.back + hp.front : "", fall ? fall.back + fall.front : ""],
+  return K.frame(v, t, { set, la: 0.5, porch: [g.svg, hp ? hp.back + hp.front : ""], afterDoor: fall ? fall.back + fall.front : "",
     inside: [{ svg: jsvg, pre: blk(bun)[0], post: blk(bun)[1], foot: [qJ.x, qJ.y] }] });
 }
 export const shots = [{ shot: 13, draw: s13 }, { shot: 14, draw: s14 }, { shot: 15, draw: s15 }];
