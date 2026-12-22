@@ -180,7 +180,7 @@ const SHOTS = {
   },
   "21b"(t, x) { return surfShot({ t, u: lerp(.12, 1, x.u), dart: lerp(.33, 1, clamp((t - x.t0 + .02) / .56) ** 1.15), cam: [lerp(1, 1.03, x.u), [560, 1200]] }); },
   22(t, x) {
-    const a = x.t0, P0 = .38, b0 = a + .25 - .45 * P0, lk = s(a + 1.66, a + 1.82, t) * (1 - s(a + 2.5, a + 2.64, t)), n = (t - b0) / P0, b1 = a + 3 - .45 * P0, m = (t - b1) / P0, hits = [...[0, 1, 2, 3].map((q) => b0 + (q + .45) * P0), ...[0, 1, 2].map((q) => b1 + (q + .45) * P0)], jolt = hits.reduce((c, q) => c + (t >= q ? Math.exp(-(t - q) * 22) * Math.cos((t - q) * 60) : 0), 0);
+    const a = x.t0, P0 = .38, b0 = a + .25 - .45 * P0, lk = s(a + 1.66, a + 1.82, t) * (1 - s(a + 2.5, a + 2.64, t)), n = (t - b0) / P0, b1 = a + 2.95 - .45 * P0, m = (t - b1) / P0, hits = [...[0, 1, 2, 3].map((q) => b0 + (q + .45) * P0), ...[0, 1, 2].map((q) => b1 + (q + .45) * P0)], jolt = hits.reduce((c, q) => c + (t >= q ? Math.exp(-(t - q) * 22) * Math.cos((t - q) * 60) : 0), 0);
     const blow = n >= 0 && n < 4 ? dadBlow(n % 1) : m >= 0 ? dadBlow(m % 1) : 0, nb = s(a + 2.6, a + 2.82, t);
     return nailShot({ t, cam: [lerp(1, 1.05, x.u), [520, 1050]], boards: [1, .72 + .28 * s(b0, b0 + 1.5, t), 0, nb], blow, jolt, hits, look: lk, dadLook: [-.55, .55], dad: { blink: wink(a + 2.1, t, 9), expr: "haunted" }, handL: [432 + 2 * Math.sin(t * 31), 752 + 2 * Math.sin(t * 37)], inga: { head: { roll: 11 * over(a + .95, a + 1.5, t, .08), dx: 0 } } });
   },

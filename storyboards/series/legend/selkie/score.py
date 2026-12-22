@@ -361,7 +361,7 @@ def sounds():
     a = C["door"]; fx("the door breaks", "planks-3", a, -7, hit=True, sp=.8); fx("the planks", "golem-door-split", a, -9, k=0, skip=.18, len_=1.2, hit=True, pan=.2); fx("splinters", "planks-4", a + .06, -13, len_=1.4, pan=-.2, fo=.4); fx("a plank on stone", "planks-1", a + .42, -14, hit=True, pan=.4); fx("a plank on stone", "planks-2", a + .95, -16, hit=True, pan=-.4); fx("two wet bodies", "hide-slap-1", a + .3, -14, hit=True, sp=.6, pan=.3); fx("the tub tips", "tub-dump", a + .5, -9, hit=True, sp=.8, fo=.4); fx("the back shoots past", "tk-wet-slide", a + .7, -14, k=2, skip=1.4, len_=.6, sp=.8); fx("water runs over the flags", "water-gush", a + .55, -17, k=3, skip=.3, len_=1.1, fi=.05, fo=.1)
     s = S("21b"); fx("the surf closes over it", "surf", s - .1, -11, "dry", skip=1.15, len_=.95, fi=.05, fo=.42)
     # ---- 22 four blows, and again after he turned round
-    s = S(22) + .25; H = [s + .38 * i for i in range(4)]; H += [t for t in (S(22) + 3.0 + .38 * i for i in range(3)) if t < t1(22) - .1]; C["_hammer"] = H
+    s = S(22) + .25; H = [s + .38 * i for i in range(4)]; H += [t for t in (S(22) + 2.95 + .38 * i for i in range(3)) if t < t1(22) - .1]; C["_hammer"] = H
     for i, t in enumerate(H): fx("hammer", f"hammer-{i % 4 + 1}", t, -13 - (i > 3) * 3, "hammer", hit=True, sp=.9); fx("the nail", f"nail-{i % 2 + 1}", t, -20 - (i > 3) * 3, "hammer", hit=True, hp=600); fx("the board", "body-falls", t + .004, -21 - (i > 3) * 3, "hammer", hit=True, lp=600, len_=.2)
     fx("his breath", "bb-breath", s + 1.55, -29, k=1, len_=.8, lp=3500, pan=.2, fi=.05, fo=.2)
     # ---- 23-24 night, no wind: a small sea through the hole in the roof

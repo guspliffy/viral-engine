@@ -5,12 +5,12 @@ import sys, json, os, wave
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 # m:<name>,<pause> = a picture beat that starts here and lasts <pause>; L.. , gap = the voice starts gap seconds after the last thing
-SEQ=[("m:start",.25),("L01",0),("m:holes",.45),("L02",0),("m:drop1",.8),("L03",0),("m:mom",.75),("L04",0),("m:eyes",2.15),("m:lie",.35),("L05",0),("m:taste",3.75),("m:lull",.35),("L06",0),("m:win",.6),("L07",0),
+SEQ=[("m:start",.25),("L01",0),("m:holes",.45),("L02",0),("m:drop1",.8),("L03",0),("m:mom",1.15),("L04",0),("m:eyes",2.15),("m:lie",.35),("L05",0),("m:taste",3.75),("m:lull",.35),("L06",0),("m:win",.6),("L07",0),
 ("m:dad",.65),("L08",0),("m:pass",1.35),("L09",0),("m:crack",.55),("L10",0),("m:tub",.6),("L11",0),("m:stump",.55),("L12",0),("m:under",1.25),("m:burst",.3),("L13",0),("m:tilt",.45),("L14",0),("m:glass",.65),("L15",0),("m:cry",.25),("m:answer",1.75),
-("m:dry",.35),("L16",0),("m:up",2.0),("m:stand",.45),("L17",0),("m:look",1.05),("L18",0),("m:pour",3.1),("m:close",.4),("L19",0),("m:nose",.75),("L20",0),("m:sniff",2.0),("m:door",2.55),("m:nail",.45),("L21",0),
+("m:dry",.35),("L16",0),("m:still",.5),("m:up",2.0),("m:stand",.45),("L17",0),("m:look",1.05),("L18",0),("m:pour",3.1),("m:close",.4),("L19",0),("m:nose",.75),("L20",0),("m:sniff",2.0),("m:door",2.55),("m:nail",.45),("L21",0),
 ("m:nine",.5),("L22",0),("m:wake",2.35),("m:hood",.45),("L23",0),("m:wrist",.95),("m:glide",.35),("L24",0),("m:lips",1.15),("m:ring",.7),("L25",0),("m:deep",1.0),("L26",0),("m:small",.75),("m:over",.75),("L27",0),("m:breath",1.55),("m:moon",.45),("L28",0),("m:hold",.62)]
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
-HAND={"L04":[["Inga",0,.309],["my",.309,.481],["love",.481,1.1],["have",1.98,2.16],["you",2.16,2.34],["seen",2.34,2.70],["my",2.70,2.92],["skin",2.92,3.32]],"L12":[["Three",.0,.40],["hundred.",.52,1.16]],"L11":[["Three...",0,.46],["four...",1.38,1.78]],"L28":[["One...",0,.42],["two...",1.08,1.6],["three...",2.3,2.9]]}
+HAND={"L22":[["Nine",0,.40],["nights",.40,.70],["later,",.70,1.02],["something",1.5,1.95],["dripped",1.95,2.34],["on",2.34,2.45],["her.",2.45,2.6]],"L04":[["Inga",0,.309],["my",.309,.481],["love",.481,1.1],["have",1.98,2.16],["you",2.16,2.34],["seen",2.34,2.70],["my",2.70,2.92],["skin",2.92,3.32]],"L12":[["Three",.0,.40],["hundred.",.52,1.16]],"L11":[["Three...",0,.46],["four...",1.38,1.78]],"L28":[["One...",0,.42],["two...",1.08,1.6],["three...",2.3,2.9]]}
 L={}; M={}; t=0
 for k,g in SEQ:
     if k.startswith("m:"): M[k[2:]]=t; t+=g; continue
