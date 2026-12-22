@@ -462,7 +462,7 @@ function world(V, t, st, o = {}) {
     back += `<rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}" fill="${E.ink}"/>`;
     if (st.door > 0.003) {
       const id = DR.uid("dw");
-      back += `<clipPath id="${id}"><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}"/></clipPath><g clip-path="url(#${id})">${night(D.x0, D.y0, D.x1, fY, { horizon: 1180, moon: [880, 560, 58], lite: 1 }, seed + 200)}${snowfall(t, { n: 34, wind: wd, box: [D.x0, D.y0, D.x1, fY], seed: 5 })}</g>`;
+      back += `<clipPath id="${id}"><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${fY - D.y0}"/></clipPath><g clip-path="url(#${id})">${night(D.x0, D.y0, D.x1, fY, { horizon: 1180, moon: [690, 640, 58], church: [628, 1440, 170, 250], lite: 1 }, seed + 200)}${snowfall(t, { n: 34, wind: wd, box: [D.x0, D.y0, D.x1, fY], seed: 5 })}</g>`;
     }
     back += frame(V, seed + 20);
     back += hinge(slab(V, st, t, seed + 30));

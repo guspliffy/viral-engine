@@ -180,18 +180,18 @@ function ears(t, x) {
 const nightDoor = { door: 1, bolt: 0, gapLight: 0.7, wind: 0.6 };
 function tight(t, x) {
   const T0 = x.cues.tighten, bell = x.word("L25", 0), p1 = pulse(t, T0 - 0.05, 0.12, 0.4), p2 = pulse(t, T0 + 0.5, 0.12, 0.36), p3 = pulse(t, T0 + 0.95, 0.12, 0.34), p4 = pulse(t, 81.2, 0.2, 0.5), tug = Math.max(p1, p2, p3, 0.6 * p4), hold = 1 - ease((t - bell + 0.12) / 0.2);
-  const r = set("ROOM", t, { ...nightDoor, lamp: key(t, [[78.93, 0.8], [T0, 0.72], [81.9, 0.62]]) });
+  const r = set("ROOM", t, { ...nightDoor, lamp: key(t, [[78.93, 0.95], [T0, 0.9], [81.9, 0.85]]) });
   const tg = key(t, [[T0 - 0.02, 0.15], [T0 + 0.22, 0.5], [T0 + 0.6, 0.52], [T0 + 0.8, 0.74], [T0 + 1.05, 0.76], [T0 + 1.25, 0.95], [81.3, 0.95], [81.6, 1]]);
   const G = (q) => ({ x: 610 - 14 * hold * tug + kick(q, bell - 0.05, 12, 1.8), y: 745 + 6 * tug, headYaw: key(q, [[78.9, -10], [T0, -8], [80.5, -14], [80.75, -26], [81.3, -22], [81.6, -8]]), headRoll: key(q, [[78.9, 0], [T0 + 0.1, 5], [T0 + 0.6, -4], [T0 + 1, 5], [80.7, -4]]), sway: 0.6 * Math.sin(q * 5) * tug, hem: 4.7 });
   const g = gudrun("tug", (q) => ({ ...G(q), tight: tg, tug }), t, 195, { expr: t < bell + 0.1 ? { from: "fear", to: "strain", u: ease((t - T0 + 0.1) / 0.15) } : { from: "strain", to: "fear", u: ease((t - bell - 0.1) / 0.25) }, talk: x.talk("L24", t), look: [key(t, [[80.55, 0], [80.68, -0.9], [81.4, -0.8], [81.5, 0.7]]), key(t, [[T0, 0.8], [80.55, 0.7], [80.68, 0.6], [81.5, 0]])] }, false);
   // the sister hauls at the coat's side with both fists; at "The bell!" the fists open and the face lights up, one hand points out into the night
   const lit = ease((t - bell + 0.12) / 0.22), point = ease((t - x.word("L25", 2) + 0.05) / 0.28), S = (q) => ({ x: 318 - 16 * tug * hold + key(q, [[bell - 0.1, 0], [bell + 0.25, -10], [81.5, -10], [81.93, 24]]), y: 1032 + 7 * tug * hold - 12 * ease((q - bell + 0.1) / 0.18) + kick(q, bell + 0.05, -8), lean: key(q, [[bell - 0.12, -4], [bell + 0.2, 1], [81.4, 0], [81.93, 7]]), headYaw: key(q, [[78.9, 40], [bell - 0.05, 40], [bell + 0.2, 34], [81.3, 34], [81.55, 58]]), headRoll: key(q, [[bell - 0.1, 5], [bell + 0.2, -9], [81.4, -6]]), sway: 0.3 * Math.sin(q * 4), boots: 1 });   // boots: she has just been outside (22)
-  const s0 = S(t), ks = 154, grip = [G(t).x - 0.62 * 195, G(t).y + 1.95 * 195], tgt = mixP(grip, [s0.x + 0.6 * ks, s0.y + 1.15 * ks], lit), hp = mixP(tgt, [s0.x + 0.96 * ks, s0.y + 0.74 * ks], point);
+  const s0 = S(t), ks = 154, grip = [G(t).x - 0.62 * 195, G(t).y + 1.95 * 195], tgt = mixP(grip, [s0.x + 0.6 * ks, s0.y + 1.15 * ks], lit), hp = mixP(tgt, [s0.x + 1.12 * ks, s0.y + 0.36 * ks], point);
   const s = sister("pullCoat", (q) => ({ ...S(q), pull: 0.15 + 0.8 * hold * Math.max(0.35, tug), target: hp }), t, ks, { expr: { from: "strain", to: "hope", u: lit }, talk: x.talk("L25", t), look: [key(t, [[bell - 0.12, 0.8], [bell, 0.5], [81.25, 0.5], [81.35, 1]]), key(t, [[bell - 0.12, 0.3], [bell, -0.9], [81.25, -0.7], [81.35, -0.2]])] });
   return cam(key(t, [[78.93, 1.05], [81.93, 1.12]]), [560, 960], [560, 975], r.back + r.mid + pool(G(t).x + 6, 1690, 440) + pool(s0.x + 4, 1722, 250) + g.svg + s.svg + r.front + r.over);
 }
 function runOff(t, x) {
-  const T0 = x.cues.runOff, r = set("ROOM", t, { ...nightDoor, lamp: 0.62 }), u = clamp((t - x.f0) / (x.f1 - x.f0)), v = 1 - (1 - u) ** 1.7;
+  const T0 = x.cues.runOff, r = set("ROOM", t, { ...nightDoor, lamp: 0.85 }), u = clamp((t - x.f0) / (x.f1 - x.f0)), v = 1 - (1 - u) ** 1.7;
   // she gets smaller as 1 / distance; soles on the snow, which rises to its edge at y 1452
   const dist = 1 + 2.6 * v, ks = 146 / dist, feet = 1452 + 196 / dist, sx = lerp(640, 742, 1 - 1 / dist) + 14 * Math.sin(u * 5), S = () => ({ x: sx, y: feet - 4.5 * ks, phase: 0.3 + (t - x.f0) * 2.7, sway: 0.2, wind: -0.3, boots: 1 });
   const id = DR.uid("dw"), s = sister("runAway", S, t, ks, { yaw: 140, past: undefined }), prints = []; for (let i = 0; i < 9; i++) { const di = 1.05 + i * 0.3; if (di > dist - 0.05) break; prints.push(`<path d="M${f(lerp(640, 742, 1 - 1 / di) + (i % 2 ? 14 : -14) / di - 9 / di)},${f(1452 + 196 / di)} q${f(9 / di)},${f(-9 / di)} ${f(20 / di)},0 q${f(-9 / di)},${f(8 / di)} ${f(-20 / di)},0Z" fill="${DR.M.snowD}" opacity="0.8"/>`); }

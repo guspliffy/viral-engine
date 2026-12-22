@@ -5,3 +5,4 @@
 - Shot 13C 39.4-39.5: dark wedge under the closing snow (ground lib).
 - Shot 25: her arm bent more than in shot 1; the grave half hidden by the coat.
 - Shot 1: moon shows faint straight tint edges (check at full size).
+- DONE early (director): shot 23 lamp mood, church + moon in the open door, sister's pointing arm, shot 19 skin lighter, caption breaks at sentence ends.

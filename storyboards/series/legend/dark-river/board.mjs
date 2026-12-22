@@ -17,7 +17,8 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// groups of at most ~36 letters; a break sits at a sentence end when one is near, never one word before it
+const capText = (text) => { const ws = text.split(/\s+/), n = ws.length, best = [0], from = [0], len = (a, b) => ws.slice(a, b).join(" ").length; for (let e = 1; e <= n; e++) { best[e] = Infinity; for (let a = 0; a < e; a++) { const l = len(a, e); if (l > 40 && e - a > 1) continue; const end = /[.!?…]["”]?$/.test(ws[e - 1]) ? 0 : /[,;:]$/.test(ws[e - 1]) ? 60 : 260, c = best[a] + (l - 24) ** 2 + (l < 9 ? 200 : 0) + end + 150; if (c < best[e]) { best[e] = c; from[e] = a; } } } const out = []; for (let e = n; e > 0; e = from[e]) out.unshift(ws.slice(from[e], e).join(" ")); return out.join("|"); };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -103,4 +104,5 @@ export function probe(time) {
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }
+export const CAPS = () => Object.fromEntries(Object.entries(LINE).map(([k, l]) => [k, capText(l.text ?? "")]));
 export function draw(time) { const p = parts(time); return p.pic + (SUBS.on ? p.cap : "") + "</svg>"; }
