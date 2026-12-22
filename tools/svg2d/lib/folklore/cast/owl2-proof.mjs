@@ -51,6 +51,10 @@ const SHEETS = {
     rows.forEach(([n, f, vb], j) => { for (let i = 0; i < 10; i++) { const u = i / 9; s += cell(i * w, j * h, w, h, i ? "" : n, f(u, i / 12).svg, vb, "#2a1b4e"); } });
     await sheet("owl-motion", 2400, 1250, s, 1200);
   },
+  async turn() {   // the last picture's turn, big, 2 frames apart
+    LZ.mood("lane"); let s = ""; for (let i = 0; i < 12; i++) s += cell((i % 6) * 250, Math.floor(i / 6) * 260, 250, 260, `${165 - i * 14}`, O.owl("back", { ...V.NEIGH.heads.owl, t: 1 + i / 15 }, { yaw: 165 - i * 14, smile: 1, tip: 2 * i }).svg, [620, 645, 230, 260], "#2a1b4e");
+    await sheet("turn", 1500, 520, s, 1500);
+  },
   async heads() {
     LZ.mood("candle"); let s = img("crop-heads.jpg", 0, 0, 1200); const k = 262, c = (i, y, n, o, w = 300) => { s += cell(i * w, y, w, 448, n, HD({ x: w / 2, y: 191, k, t: .5, ...o })); };
     [["calm", {}], ["cry 1", { cry: 1 }], ["smile 1", { smile: 1 }], ["breath 1", { breath: 1 }]].forEach(([n, o], i) => c(i, 448, n, o));

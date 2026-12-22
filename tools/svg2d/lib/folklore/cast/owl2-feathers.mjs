@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { kit } from "./owl2-feathers.mjs";    every frame: LZ.resetIds(); LZ.mood(...) FIRST
 //   const F = kit({ k, t, seed, rim, rim2, wind });     ONE kit per creature / picture and frame: all its feathers share a few seeded shapes (<use>), about 100 bytes a feather
-//   svg = F.defs-carrying string: `${F.patch(...)}${F.row(...)}...${F.defs()}`   F.defs() ONCE, last (the shapes; without it nothing shows)
+//   svg = `${F.patch(...)}${F.row(...)}...${F.defs()}`      F.defs() ONCE per kit, last (it holds the shapes; without it nothing shows)
 //     k = px per hh of hers (ink, streaks and scales follow it; in a 3x close-up give 3x the k)    t s: wind in the loose feathers    wind 0..1.5 (1)
 //     flat = a colour: everything as one flat silhouette (shadow)    rim, rim2 = { side: -1 | 1 (screen), col, a }: a thin line along the outer feathers of that side (cyan E.moonRim, amber E.rim)
 //   A feather's root is (x, y); ang = where it points, deg on screen (0 right, 90 DOWN, 180 left). len, w (HALF width) px.
