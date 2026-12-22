@@ -1,4 +1,16 @@
-// The Dullahan: THE HORSE (work in progress)
+// The Dullahan: HIS HORSE and the ride away (D1, 22 Dec 2026). A copy of Faxi's rig (Dark River), 1.24 x bigger against his riders, longer legs, black with a blue rim, mane and tail like smoke, plain dark saddle, brown bridle.
+// ============================== USAGE ==============================
+//   import { dulHorse, rideOff, runX, hoofStrikes, GO, STRIDE, SPEED, GROUND } from "./folklore/cast/dullahan-horse.mjs";   DU.resetIds(); DU.mood("yard") first. Pure functions.
+//   x, y = the saddle where HE sits; hooves stand GROUND (4.17) hh under it. The horse reaches 3.4 hh behind it (tail in the gallop) and 5 hh before it, ears 2.4 hh above. k = px per hh of the people on it. flip = faces screen left.
+//   r = rideOff({ x, y, k, t, go, gran: (seat) => svg, head: {...dulHead overrides}, flip })  ->  { back (horse), gran, rider (body, head on his knee, arm), front (rein, mane, horse's head), svg (all in this order), at }
+//     gran gets seat = { x, y, k, lean }: K2's body: gran: (q) => { const b = granBody("ride", q); ... return svg; }. The mane blows over her chest, never over her face.
+//     view: "stand" = he waits, reins loose, mane hangs (30, behind Grandma; without gran). view "whole" (default) = 31.
+//   go = seconds since the horse begins to gather: < 0 stands, 0-.4 (12 f) haunches sink, front rises and goes, then the gallop (one stride = 14 f). 9 or left out = full gallop.
+//   runX(go) = hh he has run: x += runX(go) * k (or move the world back by it). hoofStrikes(go0, go1) -> [{ t (on the go clock), leg, x (hh from st.x at that moment) }] for splashes and the mix.
+//   h = dulHorse("stand" | "whole", { x, y, k, t, go, look, blink, rein: [x, y] | null (null = none, left out = loose on the neck) })  ->  { back, front, svg, at: { seat, gran, eye, muzzle, poll, withers, ring, tailRoot, hooves, ground (y), tilt } }
+//   Mirror on the wet stones: draw svg again in <g transform="translate(0 2*ground) scale(1 -1)"> with its own resetIds-free call.
+// Weight: horse 57 KB, rideOff without Grandma 180 KB at any k.
+// ===================================================================
 import * as DU from "../../legend-dul-look.mjs";
 import { logLeg } from "../../limbs.mjs";
 import { dulBody, dulHead, path, shape, fill, ink, taper, f1 } from "./dullahan.mjs";
@@ -43,7 +55,7 @@ function ik(a, b, l1, l2, side) { let dx = b[0] - a[0], dy = b[1] - a[1], d = Ma
 function leg(kind, far, foot, T, gy, st) {
   const fore = kind === "f", rx = fore ? 680 - (far ? 34 : 0) : 190 + (far ? 34 : 0), [dx, h, P0] = foot, P = P0 < 0 ? P0 * 0.74 : P0, F = [rx + dx, gy + (far ? -10 : 0) - h];
   const top = T(fore ? [676 + dx * 0.05 - (far ? 40 : 0), 1392] : [186 + (far ? 24 : 0), 1392]), root = T(fore ? [668 + dx * 0.26 - (far ? 34 : 0), 1462 - Math.abs(dx) * 0.03] : [rx + 58 * st + dx * 0.2, 1476]);
-  const J = fore ? ik(root, F, 230, 186, 1) : ik(root, F, 216, 216, -1), r = (42 - P) * D, c = Math.cos(r), s = Math.sin(r), H = (x, y) => [F[0] + x * c - y * s, F[1] + x * s + y * c], m = far ? 0.9 : 1;
+  const J = fore ? ik(root, F, 218, 176, 1) : ik(root, F, 216, 216, -1), r = (42 - P) * D, c = Math.cos(r), s = Math.sin(r), H = (x, y) => [F[0] + x * c - y * s, F[1] + x * s + y * c], m = far ? 0.9 : 1;
   const C = fore ? [[top, 62, 66], [root, 54, 58], [mid(root, J, 0.55), 39, 42], [J, 33, 38], [mid(J, F, 0.5), 25, 26], [F, 32, 29], [H(24, 32), 31, 30]] : [[top, 92, 92], [mid(top, root, 0.55), 96, 84], [root, 74, 68], [mid(root, J, 0.58), 45, 43], [J, 40, 32], [mid(J, F, 0.5), 27, 27], [F, 33, 30], [H(24, 32), 32, 30]];
   const off = (i, v) => { const a = C[Math.max(0, i - 1)][0], b = C[Math.min(C.length - 1, i + 1)][0], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = v < 0 ? C[i][1] : C[i][2]; return [C[i][0][0] + (b[1] - a[1]) / l * q * v * m, C[i][0][1] - (b[0] - a[0]) / l * q * v * m]; };
   const n = C.length; return { out: [...C.map((_, i) => off(i, 1)), ...C.map((_, i) => off(n - 1 - i, -1))], hoof: [H(-2, 30), H(30, 26), H(58, 32), H(78, 60), H(100, 90, 1), H(52, 93), H(4, 91), H(-5, 62)], off, n, J, F, root, H };
@@ -51,7 +63,7 @@ function leg(kind, far, foot, T, gy, st) {
 
 export function dulHorse(view, st) {
   if (view !== "stand" && view !== "whole") throw new Error(`dulHorse: no view "${view}" (have stand, whole)`);
-  const k = st.k, s = k / U, t = st.t ?? 0, go = view === "stand" ? -1 : st.go ?? 9, G0 = sm(0.02, GO, go), S0 = 1 - G0, w = Math.max(3.2, 0.03 * k), fl = st.flip ? -1 : 1, small = k < 90;
+  const k = st.k, s = k / U, t = st.t ?? 0, go = view === "stand" ? -1 : st.go ?? 9, G0 = sm(0.02, GO, go), S0 = 1 - G0, w = Math.max(Math.min(3.2, 0.045 * k), 0.026 * k), fl = st.flip ? -1 : 1, small = k < 90;
   // gather: haunches sink, front rises; then he lets go into the stride whose phase waits at PH0
   const pose = (T) => {
     const g = go - (t - T), a = sm(0.02, GO, g), b = 1 - a, p = PH0 + (g - GO) / STRIDE, q = Math.sin(Math.PI * clamp(g / GO)) * (g > 0 && g < GO ? 1 : 0);
@@ -61,10 +73,10 @@ export function dulHorse(view, st) {
   const now = pose(t), rot = ([x, y], [cx, cy], a) => { const c = Math.cos(a * D), q = Math.sin(a * D); return [cx + (x - cx) * c - (y - cy) * q, cy + (x - cx) * q + (y - cy) * c]; }, nw = (p) => sm(60, 330, ((p[0] - 640) - (p[1] - 1350)) * 0.7071);
   const TB = (p, q = now) => { const r = rot(p, [330, 1420], q.tilt); return [r[0], r[1] + q.dy * U]; }, TN = (p, q = now, m = nw(p)) => TB(m > 0 ? rot(p, [610, 1340], q.neck * m) : p, q), TH = (p, q = now) => TN(rot(p, [925, 1070], q.nod), q, 1);
   const S = ([x, y, c]) => [st.x + (x - OX) * s * fl, st.y + (y - OY) * s, ...(c ? [1] : [])], B = (p) => S(TB(p)), N = (p) => S(TN(p)), H = (p) => S(TH(p));
-  const L = {}; for (const id of ["ff", "hf", "fn", "hn"]) { const gal = track(id[0] === "f" ? FORE : HIND, now.p - LAND[id]), a = sm(id[0] === "f" ? 0.02 : 0.16, id[0] === "f" ? 0.32 : GO + 0.04, go), foot = STANDF[id].map((v, i) => lerp(v, gal[i], a)); L[id] = leg(id[0], id[1] === "f", foot, TB, GY, 1 - a);
+  const L = {}; for (const id of ["ff", "hf", "fn", "hn"]) { const c0 = frac(now.p - LAND[id]), gal = track(id[0] === "f" ? FORE : HIND, c0), a = sm(id[0] === "f" ? 0.02 : 0.16, id[0] === "f" ? 0.32 : GO + 0.04, go), foot = STANDF[id].map((v, i) => lerp(v, gal[i], a)); if (c0 < STANCE && a > 0.99) foot[0] = lerp(id[0] === "f" ? 172 : 165, id[0] === "f" ? -173 : -180, c0 / STANCE); L[id] = leg(id[0], id[1] === "f", foot, TB, GY, 1 - a);
     const g = L[id]; logLeg({ owner: `horse.${id}`, fig: "horse", creature: true, hip: S(g.root), knee: S(g.J), ankle: S(g.F), heel: S(g.H(6, 91)), toe: S(g.H(97, 90)), k: 1, headH: k, fwd: [fl, 0], planted: a < 0.02 || (go > GO && frac(now.p - LAND[id]) < STANCE) }); }
   const bodyD = path(BODY.map(N)), headD = path(HEAD.map(H)), rimC = M.horseL, HC = M.horse, farC = mix(M.horse, M.horseD, 0.65), hoofC = mix(M.horseD, M.stone, 0.62);
-  const edge = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2.5)}" stroke-linejoin="round"/>`, rim = (d, m = 1) => `<path d="${d}" fill="none" stroke="${rimC}" stroke-width="${f1(w * 1.25 * m)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const edge = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 3)}" stroke-linejoin="round"/>`, rim = (d, m = 1) => `<path d="${d}" fill="none" stroke="${rimC}" stroke-width="${f1(w * 1.8 * m)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // ---- hair like smoke: wide locks, long S waves that run to the tips, darker outside, a lighter breath inside
   const hair = (A, kind, amp) => A.map(([W0, P1, P0], i) => { const n = small ? 8 : 12, Q = [], root = kind === "tail" ? 0 : nw(P1[0]); for (let j = 0; j <= n; j++) { const v = j / n, T = t - 0.2 * v, q = v === 0 ? now : pose(T), a = spline(P0, v), b = spline(P1, v), f = sm(0.02, 1, go - 0.12 * v > 0 ? clamp((go - 0.1 * v) / 0.5) : 0), p = mid(a, b, f), e = spline(f > 0.5 ? P1 : P0, Math.min(1, v + 0.06)), z = spline(f > 0.5 ? P1 : P0, Math.max(0, v - 0.06)), l = Math.hypot(e[0] - z[0], e[1] - z[1]) || 1, c = kind === "fore" ? TH(p, q) : TN(p, q, root * (1 - 0.4 * v));
       const g = (lerp(9 * Math.sin(TAU * 0.33 * t - v * 2.6 + i * 0.7), 26 * Math.sin(TAU * (t / STRIDE * 0.86 - 1.05 * v) + i * 0.8) + 8 * Math.sin(TAU * 0.6 * t - v * 2 + i * 2.1), f)) * v ** 1.3 * amp; Q.push(S([c[0] - (e[1] - z[1]) / l * g, c[1] + (e[0] - z[0]) / l * g])); }
@@ -94,12 +106,12 @@ export function dulHorse(view, st) {
   let rein = ""; if (st.rein !== null) { const a = H([996, 1204]), b = st.rein ?? N([640, 1246]), sag = (st.rein ? 0.16 : 0.42) * k, c = [lerp(a[0], b[0], 0.45), lerp(a[1], b[1], 0.45) + sag], d = path([a, mid(a, c, 0.6), c, mid(c, b, 0.5), b], false); rein = ink(d, 13 * s + w * 1.2) + ink(d, 9 * s, M.bridle); }
   const front = rein + wisps(mane, 0.26) + bunch(mane) + head + bunch(fore) + earN;
   const pt = (p, late = 0) => { const r = S(TB(p, pose(t - late))); return { x: r[0], y: r[1] }; }, tl = pose(t - 0.08);
-  return { back, front, svg: back + front, at: { seat: { ...pt([300, 1284], 0.05), k, lean: tl.tilt * 0.7 * fl }, gran: { ...pt([474, 1276], 0.07), k, lean: tl.tilt * 0.6 * fl }, eye: H([992, 1064]), muzzle: H([1060, 1240]), poll: H([955, 990]), withers: B([590, 1240]), ring, tailRoot: B([160, 1285]), hooves: Object.fromEntries(Object.entries(L).map(([i, g]) => [i, S(g.H(50, 91))])), ground: S([0, GY])[1], tilt: now.tilt * fl } };
+  return { back, front, svg: back + front, at: { seat: { ...pt([300, 1284], 0.05), k, lean: tl.tilt * 0.7 * fl }, gran: { ...pt([522, 1262], 0.07), k, lean: tl.tilt * 0.6 * fl }, eye: H([992, 1064]), muzzle: H([1060, 1240]), poll: H([955, 990]), withers: B([590, 1240]), ring, tailRoot: B([160, 1285]), hooves: Object.fromEntries(Object.entries(L).map(([i, g]) => [i, S(g.H(50, 91))])), ground: S([0, GY])[1], tilt: now.tilt * fl } };
 }
 
 export function rideOff(st) {
-  const h = dulHorse(st.view ?? "whole", { ...st, rein: st.rein }), tail = st.tail ?? sm(0.1, 0.7, (st.view === "stand" ? -1 : st.go ?? 9)), r = dulBody("ride", { x: h.at.seat.x, y: h.at.seat.y, k: st.k, t: st.t, flip: st.flip, lean: h.at.seat.lean + tail * 5 * (st.flip ? -1 : 1) * 0, tail, seed: st.seed });
-  const gr = st.gran ? st.gran(h.at.gran) : "", hd = dulHead({ ...r.at.head, t: st.t, seed: st.seed ?? 1, wind: -(0.62 * tail) * (st.flip ? -1 : 1) * -1, ...(st.head ?? {}) });
+  const h = dulHorse(st.view ?? "whole", { ...st, rein: st.rein }), tail = st.tail ?? sm(0.1, 0.7, (st.view === "stand" ? -1 : st.go ?? 9)), r = dulBody("ride", { x: h.at.seat.x, y: h.at.seat.y, k: st.k, t: st.t, flip: st.flip, lean: h.at.seat.lean, tail, seed: st.seed });
+  const gr = st.gran ? st.gran(h.at.gran) : "", hd = dulHead({ ...r.at.head, t: st.t, seed: st.seed ?? 1, wind: 0.62 * tail * (st.flip ? -1 : 1), ...(st.head ?? {}) });
   const riders = r.back + r.front + r.arm.under + r.over + hd.back + hd.front + r.hands;
   return { back: h.back, gran: gr, rider: riders, front: h.front, svg: h.back + gr + riders + h.front, at: { ...h.at, head: hd.at, rider: r.at } };
 }

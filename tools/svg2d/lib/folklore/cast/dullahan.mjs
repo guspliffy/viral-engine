@@ -1,4 +1,30 @@
-// The Dullahan: THE RIDER (work in progress)
+// The Dullahan: THE RIDER: his head, the hair rope, the long arm, the hands, four bodies, the moves (D1, 22 Dec 2026). Typed off dul-sheet.png and key-I1 / I8.
+// ============================== USAGE ==============================
+//   import * as DR from "./folklore/cast/dullahan.mjs";   DU.resetIds(); DU.mood(...) first. Pure functions of (t, numbers), screen px, k = px per hh.
+//
+// HEAD   h = dulHead({ x, y (middle of the face), k, yaw, roll, pitch, grin, open, brow, eyes, dartGain, wide, glow, throb, t, seed, fist, past, wind, rest, knot })  ->  { back (glow, loose strands), front (face, hair, rope, knot), svg, at: { fist, chin, mouth, eyeL, eyeR, ear, crown } }
+//   the head is 1.35 k tall, ~1 k wide. yaw -60..60 (+ looks to screen right); from behind |yaw| 120..180 (180 = straight from behind, 142 = he looks to screen right and the end of the grin shows, -142 left). 62..118 does not exist: pass it in a cut.
+//   roll + = clockwise. pitch + looks down (-25..25). grin 1 ear to ear .. 0 shut (sheet head 5). open 0..0.5 = he talks (the jaw drops inside the grin), 1 = the call (sheet head 3). brow 0..1 = one ridge goes up (18).
+//   eyes "dart" (default; dartGain 1 racing .. 0 a slow heavy roll) | "still" (dead still at the camera, both round) | { L: [x, y], R: [x, y] } -1..1 (screen left / right eye). wide 0..1 = both eyes round (follows "still"; ramp it with eyesLock).
+//   glow 0..1.6, throb 0..1 (one heart beat). fist [x, y] = where the rope hangs from; left out = straight above him. past: (t) => ({ x, y, roll }) = the same head earlier: hair lags. wind -1..1: strands stream to screen left (+) / right (-).
+//   rest: true = he lies on something (25, 27): contact shadow, hair drapes; use roll 50..65 with the fist to the upper right (-50..-65 upper left), yaw 0..15. restShadow [dx, dy] moves the shadow.
+// HANG   g = hang(fist, t, { past: (t) => [x, y] of the fist, k, L = 1.44 k, idle 1 })  ->  { x, y, roll }: spread it into dulHead, with fist. 6-10 f behind the fist, one small overshoot. No `past` = only the slow idle swing.
+// ARM    a = dulArm({ from, to, k, sag 0.16, width 1 | [root, wrist] half widths in hh, hand "fist" | "feel" | "flat" | "grip" | null, wrinkles 0..1, bend, via, edge, press, handAng, fistRoll, owner })  ->  { under (sleeve), over (hand), svg (sleeve only), at: { shoulder, wrist, dir, grip | tip } }
+//   `to` = the hole of the fist (the rope) or the wrist (other hands). One bend at any length; sag = bow up in shares of the length (0 straight, 0.3 strong, negative = hangs). Arm nearly vertical: fix the side with bend 1 | -1. via [x, y] = a real elbow (ride only). edge: true when `from` lies off frame or behind the door edge.
+//   ORDER with the head: a.under, h.back, h.front, a.over. Grandma's hands in 28 / 29 go to at.wrist, drawn after a.over.
+//   dulFist({ x, y, k, side 1 | -1 (arm comes from screen right | left), ang }), dulHand(pose, { x, y (wrist), k, side, ang, press: [tips, thumb] 0..1 }) alone -> { over, at }; dulArm already draws them.
+// BODY   b = dulBody(view, { x, y, k, t, flip, lean deg, breath, chest 0..1 })  ->  { back, front, hands, at: { shoulderR (the holding arm), shoulderL, collar, handFree, seat } }.   ORDER: b.back, a.under, b.front, h.back, h.front, a.over, (the door's lower leaf), b.hands
+//   door        1, 2, 5, 12: x, y = the door's top edge under his free hand; collar 4 hh above, body runs 3.2 hh below: the lower leaf covers it. Holding arm goes to screen LEFT. lean = 0 is the key.
+//   overCollar  3, 4: x, y = the middle of the black ring; shoulders 4.6 hh wide, reaches 5.6 hh down; shrug 0..1, rim 0..1 (firelight on the shoulders). Draw a.under + head FIRST, then b.front over the shoulder.
+//   stand       20A: x, y = the middle of the coat at the hips; ring 3 hh above, hem 1.9 hh below. chest fills, buttons part, collar lifts. Holding arm on screen right (flip = left).
+//   ride        side view facing right; x, y = the saddle; tail 0..1 = coat tails fly. Also b.over (cape + collar), b.arm, at.knee, at.fist, at.head (spread into dulHead). rideOff() in dullahan-horse.mjs puts it together.
+// MOVES  t = seconds since the move began -> numbers (dx, dy in hh, the rest goes straight into dulHead):
+//   bendIn {dx (from the far side, 0 at .6 s), dy, lean} | swingLook {dx, dy, yaw} (from behind; keys: [[t, dx, yaw]]) | pullOut {u 0..1, wind, roll} ({ up: true } in 18) | lampWalk {u, dx, dy, yaw, near} | sinkUnder {dy (-2.6 = above the picture .. 0), roll} |
+//   chestFill {chest, lift, open, pitch, glow, shake -1..1} (call at 1.05 s: { call }) | feelWall {dx (grows), dy, press, ang} | listen {dartGain, roll, throb} ({ beats: cue times, t0 }) | throbAt(t, beats) | eyesLock {eyes, wide} ({ at }) | lunge {u, wind (times the way he flies: -m.wind to the left), open, shake} (stop at .45 s) | grinClose {grin, pitch, dy, dartGain, glow}
+//   dartEyes(t, seed, gain) -> { L, R }: 5-8 jumps a second and eye.
+// Weight at k 330: head 56 KB, arm 19, door 58, stand 63, overCollar 37, ride 62. ONE resetIds() per svg.
+// Proof: node tools/svg2d/lib/folklore/cast/dullahan-proof.mjs heads | i1 | body | arm | horse | motion | big | checks
+// ===================================================================
 import * as DU from "../../legend-dul-look.mjs";
 import { logArm, logHand, logHead, logLeg } from "../../limbs.mjs";
 const { M, E, hash, clamp, lerp, mix } = DU;
@@ -74,7 +100,7 @@ const rowAt = (R, y) => { let i = 0; while (i < ROWY.length - 2 && ROWY[i + 1] <
 
 export function dulHead(o) {
   const k = o.k, s = k / HU, t = o.t ?? 0, seed = o.seed ?? 1, yaw0 = ((((o.yaw ?? 0) + 180) % 360) + 360) % 360 - 180, back = Math.abs(yaw0) > 90, roll = o.roll ?? 0, pitch = clamp(o.pitch ?? 0, -30, 30), grin = clamp(o.grin ?? 1), open = clamp(o.open ?? 0), rest = !!o.rest, glow = o.glow ?? 1, throb = o.throb ?? 0;
-  const yaw = back ? clamp(Math.sign(yaw0) * (180 - Math.abs(yaw0)), -62, 62) : clamp(yaw0, -62, 62), sg = yaw < 0 ? -1 : 1, ya = Math.abs(yaw), ov = sm(0.55, 1, open), sh = sm(0.35, 1, 1 - grin), w = Math.max(3.2, 0.0212 * k), cr = Math.cos(roll * D), sr = Math.sin(roll * D);
+  const yaw = back ? clamp(Math.sign(yaw0) * (180 - Math.abs(yaw0)), -62, 62) : clamp(yaw0, -62, 62), sg = yaw < 0 ? -1 : 1, ya = Math.abs(yaw), ov = sm(0.55, 1, open), sh = sm(0.35, 1, 1 - grin), w = Math.max(Math.min(3.2, 0.05 * k), 0.0212 * k), cr = Math.cos(roll * D), sr = Math.sin(roll * D);
   const still = o.eyes === "still", wide = clamp(o.wide ?? (still ? 1 : 0)), brow = clamp(o.brow ?? 0), E0 = typeof o.eyes === "object" ? o.eyes : still ? { L: [0, 0], R: [0, 0] } : dartEyes(t, seed, o.dartGain ?? 1);
   // ---- the skull: half widths per row for this yaw, then everything on the face is wound round it
   const wf = ROWY.map((_, i) => lerp(FRONT[i], SHUT[i], sh) - (i > 6 && i < 11 ? 2.2 * ov : 0) - 1.6 * ov * (i === 6 ? 1 : 0));
@@ -141,8 +167,7 @@ export function dulHead(o) {
   const slit = (P, wd) => fill(path(P.map(F)), E.ink), nose = slit([[2.6, -8.5], [2.4, -2], [0.4, 5.4], [-1.4, 6], [-1.2, 0], [0.8, -7]]) + slit([[6, -8.5], [7.8, -7.5], [8.6, 0], [7.8, 6], [6, 5], [5.4, -2]]);
   const nw = w * 0.5, lines = (sd) => taper([[sd * 49, -13], [sd * 43, -9.5], [sd * 36, -4], [sd * 30, 2]].map(F), nw * 1.5, { a: 0.02, b: 0.6, op: grin }) + taper([[sd * 40, -16 + 3 * ov], [sd * 33, -12], [sd * 27, -6]].map(F), nw * 0.8, { a: 0.5, b: 0.6, col: mix(M.rskinS, E.ink, 0.45) });
   const extra = taper([[-3, -66], [6, -60], [1, -53], [-9, -48]].map(F), nw * 0.8, { col: mix(M.rskinS, E.ink, 0.35), a: 0.4, b: 0.7 }) + (ov > 0.02 ? taper([[-49, -13], [-36, -16], [-26, -8], [-22, 8]].map(F), nw, { op: ov }) + taper([[49, -13], [38, -16], [28, -8], [24, 6]].map(F), nw, { op: ov }) : "") + (sh > 0.02 ? taper([[-43, 0], [-33, 12], [-26, 28]].map(F), nw, { op: sh, a: 0.5, b: 0.6 }) + taper([[43, 0], [33, 12], [26, 28]].map(F), nw, { op: sh, a: 0.5, b: 0.6 }) + taper([[-3, 48], [1, 49], [5, 48]].map(F), nw, { op: sh * 0.5 }) : "");
-  const cheekIn = grin > 0.3 ? "" : "";
-  const face = shape(path(cont), M.rskin, skin + lines(-1) + lines(1) + extra + eL.svg + eR.svg + eR.ridge + nose + mouth + lip + cheekIn, w);
+  const face = shape(path(cont), M.rskin, skin + lines(-1) + lines(1) + extra + eL.svg + eR.svg + eR.ridge + nose + mouth + lip, w);
   // ---- hair
   const H = hairOf(o, { T, hx, py, s, k, t, seed, w, roll, rest });
   const at = { fist: H.fist, chin: T([(xl[12] + xr[12]) / 2, 69 + drop]), mouth: Mx(mid(up(0), lo(0))), eyeL: eL.at, eyeR: eR.at, ear: T([(yaw >= 0 ? xl : xr)[6], py(-13, 0.4)]), crown: T([2, -72]) };
@@ -164,11 +189,11 @@ function lagOf(o, k) {
   return (t) => { const q = Math.round(t * 1e4); if (!memo.has(q)) { const a = o.past(t - 0.05), b = o.past(t); memo.set(q, clamp((b.x - a.x) / 0.05 / k * 15 + ((b.roll ?? 0) - (a.roll ?? 0)) / 0.05 * 0.14, -70, 70)); } return memo.get(q); };
 }
 function hairOf(o, c) {
-  const { T, hx, py, s, k, t, seed, w, roll, rest, nape } = c, lag = lagOf(o, k), W = clamp(o.wind ?? 0, -1, 1) * 78, big = k > 150;
+  const { T, hx, py, s, k, t, seed, w, roll, rest, nape } = c, lag = lagOf(o, k), W = clamp(o.wind ?? 0, -1, 1) * 78, big = k > 150, cr0 = Math.cos(roll * D), sr0 = Math.sin(roll * D);
   const strand = ([hw, v0, ...P], i, bk) => {
     const C = sample(P, big ? 4 : 3).map(([x, y]) => T([hx(x, y), py(y, 0.4)])), n = C.length - 1, i0 = Math.round(n * v0), Q = C.slice(0, i0 + 1); let ang0 = 0, sd = i * 2.3 + seed;
-    const free = clamp(rest ? -roll * 0.72 : -roll, -150, 150);
-    for (let j = i0; j < n; j++) { const v = (j + 1 - i0) / (n - i0), dx = C[j + 1][0] - C[j][0], dy = C[j + 1][1] - C[j][1], a = (free * Math.min(1, v * 1.7) + (lag(t - 0.05 - 0.2 * v) + W * (0.8 + 0.2 * Math.sin(t * 19 - v * 5 + sd))) * Math.min(1, v * 1.5) + (3.5 + 3 * hash(sd)) * Math.sin(TAU * (0.31 + 0.09 * hash(sd + 1)) * t - v * 2.1 + sd) * v) * D, q = Q[Q.length - 1], cc = Math.cos(a), ss = Math.sin(a); Q.push([q[0] + dx * cc - dy * ss, q[1] + dx * ss + dy * cc]); ang0 = a; }
+    const tipX = P[P.length - 1][0] * cr0 - P[P.length - 1][1] * sr0, off = (a) => a * (tipX * a < 0 ? 1 : 0.28), free = clamp(rest ? -roll * 0.72 : -roll, -150, 150);
+    for (let j = i0; j < n; j++) { const v = (j + 1 - i0) / (n - i0), dx = C[j + 1][0] - C[j][0], dy = C[j + 1][1] - C[j][1], a = (free * Math.min(1, v * 1.7) + off(lag(t - 0.05 - 0.2 * v) + W * (0.8 + 0.2 * Math.sin(t * 19 - v * 5 + sd))) * Math.min(1, v * 1.5) + (3.5 + 3 * hash(sd)) * Math.sin(TAU * (0.31 + 0.09 * hash(sd + 1)) * t - v * 2.1 + sd) * v) * D, q = Q[Q.length - 1], cc = Math.cos(a), ss = Math.sin(a); Q.push([q[0] + dx * cc - dy * ss, q[1] + dx * ss + dy * cc]); ang0 = a; }
     const wd = (u) => hw * s * (hw > 5 ? 0.16 + 0.84 * sm(-0.04, 0.24, u) : 1) * (0.72 + 0.4 * Math.sin(Math.PI * Math.min(1, u * 1.3 + 0.12))) * (1 - sm(0.42, 1.03, u) * 0.93), at = rail(Q);
     const lineAt = (v, a, b, wl, col, op) => taper(Array.from({ length: 6 }, (_, j) => { const u = lerp(a, b, j / 5); return at(u, v * wd(u)); }), wl, { col, op, a: 0.35, b: 0.6, st: 2 });
     const iw = w * (hw > 4 ? 0.5 : 0.42); return fill(path(pointed(tubeP(Q, (u) => wd(u) + iw * (1 - 0.4 * u), false))), E.ink) + fill(path(pointed(tubeP(Q, wd, false))), bk ? mix(M.rope, M.ropeD, bk === 2 ? 0.25 + 0.12 * (i % 3) : 0.3) : M.rope) + (hw > 4 ? fill(path(tubeP(Array.from({ length: 9 }, (_, j) => at(j / 8, (i < 2 ? -0.62 : 0.62) * wd(j / 8))), (u) => wd(u) * 0.34)), mix(M.rope, M.ropeD, 0.5), 0.8) : "") + (hw > 4 ? lineAt(i < 2 ? 0.2 : -0.1, 0.08, 0.86, w * 0.42, E.ink, 1) + lineAt(i < 2 ? 0.62 : -0.6, 0.25, 0.8, w * 0.5, M.ropeL, 0.8) + (hw > 8 && big ? lineAt(-0.38, 0.3, 0.7, w * 0.3, mix(M.ropeD, E.ink, 0.35), 0.9) : "") : lineAt(0, 0.1, 0.7, w * 0.3, M.ropeL, 0.5));
@@ -212,9 +237,9 @@ const FIST = [[-22.5, 1], [-20.5, -9.5], [-13.5, -16], [-2, -17.5], [9, -15.5], 
 const skinPaint = (P, w) => { const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), W = x1 - x0, H = y1 - y0;
   return fill(path([[x0 - W * 0.1, y0 + H * 0.62], [x0 + W * 0.3, y0 + H * 0.8], [x0 + W * 0.66, y0 + H * 0.76], [x1 + W * 0.1, y0 + H * 0.5], [x1 + W * 0.1, y1 + H * 0.2], [x0 - W * 0.1, y1 + H * 0.2]]), M.rgloveD, 0.55) + grain([x0, y0, x1, y1], 12, 3, M.rgloveD, w * 0.8, 0.5); };
 export function dulFist(o) {
-  const s = o.k / HU * (o.scale ?? 1), sd = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), z = Math.sin(a), w = Math.max(3.2, 0.0225 * o.k), X = ([x, y, q]) => { const u = x * sd; return [o.x + (u * c - y * z) * s, o.y + (u * z + y * c) * s, ...(q ? [1] : [])]; };
+  const s = o.k / HU * (o.scale ?? 1), sd = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), z = Math.sin(a), w = Math.max(Math.min(3.2, 0.05 * o.k), 0.0225 * o.k), X = ([x, y, q]) => { const u = x * sd; return [o.x + (u * c - y * z) * s, o.y + (u * z + y * c) * s, ...(q ? [1] : [])]; };
   const P = FIST.map(X), over = shape(P, M.rglove, skinPaint(P, w), w) + taper([[4.4, -3], [8.6, 2], [8.8, 9], [5.4, 15.4]].map(X), w * 0.95, { a: 0.35, b: 0.02 }) + taper([[-14, -10], [-8, -13], [1, -13.6]].map(X), w * 0.7, { col: mix(M.rglove, E.glint, 0.5), op: 0.8 });
-  if (o.owner !== null) logHand({ owner: o.owner ?? "rider.R", wrist: X([20, 2]), tip: X([-20, 0]), grip: [o.x, o.y], pose: "fist", headH: 1.35 * o.k, holds: true, big: true });
+  if (o.owner !== null) logHand({ owner: o.owner ?? "rider.R", wrist: o.wrist ?? X([20, 2]), tip: X([-20, 0]), grip: [o.x, o.y], pose: "fist", headH: 1.35 * o.k, holds: true, big: true });
   return { under: "", over, svg: over, at: { grip: [o.x, o.y], wrist: X([19, 2]) } };
 }
 // the free hand. Typed with the forearm coming from screen right; side -1 mirrors, ang turns it. press [a, b] 0..1 = how hard finger tips and palm lie on the wall
@@ -224,7 +249,7 @@ const HANDS = {
   flat: [[0, -10], [-12, -17], [-28, -21], [-46, -21.5], [-60, -16], [-66, -5], [-63, 6], [-50, 12], [-36, 13.5], [-26, 15, 1], [-31, 25], [-34, 34], [-29, 39], [-21, 36], [-12, 24], [-3, 14], [1, 8]],
 };
 export function dulHand(pose, o) {
-  const s = o.k / HU * 0.86 * (o.scale ?? 1), sd = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), z = Math.sin(a), w = Math.max(3.2, 0.0212 * o.k), [p0, p1] = o.press ?? [0, 0], X = ([x, y, q]) => { const f = sm(-34, -76, x) * (y < 9 ? 1 : 0), th = y > 12 && x < -18 && pose !== "grip" ? 1 : 0, vx = x + 7 * f * p0 + 3 * th * p1, vy = y + (pose === "grip" ? 0 : -6 * f * (1 - p0) + 5 * f * p0 - 4 * th * (1 - p1)), u = vx * sd; return [o.x + (u * c - vy * z) * s, o.y + (u * z + vy * c) * s, ...(q ? [1] : [])]; };
+  const s = o.k / HU * 0.86 * (o.scale ?? 1), sd = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), z = Math.sin(a), w = Math.max(Math.min(3.2, 0.05 * o.k), 0.0212 * o.k), [p0, p1] = o.press ?? [0, 0], X = ([x, y, q]) => { const f = sm(-34, -76, x) * (y < 9 ? 1 : 0), th = y > 12 && x < -18 && pose !== "grip" ? 1 : 0, vx = x + 7 * f * p0 + 3 * th * p1, vy = y + (pose === "grip" ? 0 : -6 * f * (1 - p0) + 5 * f * p0 - 4 * th * (1 - p1)), u = vx * sd; return [o.x + (u * c - vy * z) * s, o.y + (u * z + vy * c) * s, ...(q ? [1] : [])]; };
   const H = HANDS[pose]; if (!H) throw new Error(`dulHand: no pose "${pose}" (have ${Object.keys(HANDS).join(", ")})`);
   const P = H.map(X), tip = X(pose === "grip" ? [-58, 16] : [-77, -5]), notch = pose === "grip" ? [] : pose === "feel" ? [[[-76, -9], [-66, -8.6]], [[-75.4, -2], [-65, -2.4]]] : [[[-64, -10], [-54, -9.6]], [[-65, 0], [-55, 0]]];
   const svg = shape(P, M.rglove, skinPaint(P, w) + taper([[-6, -8], [-26, -11.5], [-50, -11]].map(X), w * 0.8, { col: mix(M.rglove, E.glint, 0.45), op: 0.8 }), w) + notch.map(([q, r]) => taper([q, mid(q, r), r].map(X), w * 0.8, { a: 0.02, b: 0.6 })).join("") + (pose === "grip" ? taper([[-12, 14.5], [-15, 10], [-20, 8.6]].map(X), w * 0.9, { a: 0.02, b: 0.7 }) : taper([H[9], [H[9][0] + 6, H[9][1] - 3], [H[9][0] + 13, H[9][1] - 3]].map(X), w * 0.8, { a: 0.02, b: 0.7 }));
@@ -234,7 +259,7 @@ export function dulHand(pose, o) {
 
 // ==================== THE LONG ARM: one soft bend, however long ====================
 export function dulArm(o) {
-  const k = o.k, [ax, ay] = o.from, [bx, by] = o.to, L = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / L, dy = (by - ay) / L, sg = o.bend ?? (dx >= 0 ? 1 : -1), nx = dy * sg, ny = -dx * sg, sag = (o.sag ?? 0.16) * L, w = Math.max(3.2, 0.0212 * k), [w0, w1] = Array.isArray(o.width) ? o.width : [0.27 * (o.width ?? 1), 0.165 * (o.width ?? 1)], hnd = o.hand ?? "fist", back = hnd === "fist" ? 0.13 * k : 0;
+  const k = o.k, [ax, ay] = o.from, [bx, by] = o.to, L = Math.hypot(bx - ax, by - ay) || 1, dx = (bx - ax) / L, dy = (by - ay) / L, sg = o.bend ?? (dx >= 0 ? 1 : -1), nx = dy * sg, ny = -dx * sg, sag = (o.sag ?? 0.16) * L, w = Math.max(Math.min(3.2, 0.05 * k), 0.0212 * k), [w0, w1] = Array.isArray(o.width) ? o.width : [0.27 * (o.width ?? 1), 0.165 * (o.width ?? 1)], hnd = o.hand ?? "fist", back = hnd === "fist" ? 0.13 * k : 0;
   const c1 = o.via ? null : [ax + dx * L * 0.3 + nx * sag * 1.35, ay + dy * L * 0.3 + ny * sag * 1.35], c2 = o.via ? null : [bx - dx * L * 0.32 + nx * sag * 1.1, by - dy * L * 0.32 + ny * sag * 1.1];
   let C = o.via ? sample([[ax, ay], mid([ax, ay], o.via, 0.55), mid(mid([ax, ay], o.via, 0.92), mid(o.via, [bx, by], 0.08)), mid(o.via, [bx, by], 0.45), [bx, by]], 5) : Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = 1 - u; return [0, 1].map((q) => v ** 3 * o.from[q] + 3 * v * v * u * c1[q] + 3 * v * u * u * c2[q] + u ** 3 * o.to[q]); });
   // stop at the wrist, the fist sits on it
@@ -251,7 +276,7 @@ export function dulArm(o) {
   const svg = shape(S, M.rcoat, inn, w), e1 = at(1), e0 = at(0.96), dir = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) / D;
   if (o.owner !== null) logArm({ owner: o.owner ?? "rider.R", shoulder: o.from, elbow: o.via ?? at(0.5), wrist: e1, k: 1, headH: 1.35 * k, headW: k, handLen: 0.45 * k, sleeveW: 2 * hw(0), cuff: e1, glove: e1, side: true, creature: true, holding: hnd === "fist", edge: !!o.edge, fore: o.fore ?? 1 });
   // the hand grows out of the sleeve in the arm's own direction
-  const sd = Math.cos(dir * D) <= 0 ? 1 : -1, an = ((sd > 0 ? dir - 180 : dir) + 540) % 360 - 180, H = hnd === "fist" ? dulFist({ x: bx, y: by, k, side: sd, ang: clamp(an, -70, 70) * 0.55 + (o.fistRoll ?? 0), owner: o.owner }) : hnd ? dulHand(hnd, { x: e1[0], y: e1[1], k, side: sd, ang: an + (o.handAng ?? 0), press: o.press, owner: o.owner }) : { under: "", over: "", at: {} };
+  const sd = Math.cos(dir * D) <= 0 ? 1 : -1, an = ((sd > 0 ? dir - 180 : dir) + 540) % 360 - 180, H = hnd === "fist" ? dulFist({ x: bx, y: by, k, side: sd, ang: clamp(an, -70, 70) * 0.55 + (o.fistRoll ?? 0), wrist: e1, owner: o.owner }) : hnd ? dulHand(hnd, { x: e1[0], y: e1[1], k, side: sd, ang: an + (o.handAng ?? 0), press: o.press, owner: o.owner }) : { under: "", over: "", at: {} };
   return { svg, under: svg + H.under, over: H.over, at: { shoulder: o.from, wrist: e1, dir, ...H.at } };
 }
 
@@ -287,7 +312,7 @@ export function dulBody(view, st) {
 function frameOf(st, U, O, piv, topY) {
   const u = st.k / U, fl = st.flip ? -1 : 1, a = (st.lean ?? 0) * D, c = Math.cos(a), z = Math.sin(a), br = (st.breath ?? 0.5 + 0.5 * Math.sin(TAU * (st.t ?? 0) / 4.2)) * 0.022 * U;
   const X = ([x, y, q]) => { const f = clamp((piv[1] - y) / (piv[1] - topY)), dx = x - piv[0], dy = y - br * f - piv[1], m = clamp(f * 1.6), ca = lerp(1, c, m), za = z * m; return [st.x + (piv[0] - O[0] + dx * ca - dy * za) * u * fl, st.y + (piv[1] - O[1] + dx * za + dy * ca) * u, ...(q ? [1] : [])]; };
-  return { X, u, w: Math.max(3.2, 0.0235 * st.k) };
+  return { X, u, w: Math.max(Math.min(3.2, 0.05 * st.k), 0.0235 * st.k) };
 }
 const box4 = (P) => { const x = P.map((p) => p[0]), y = P.map((p) => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
 const cloth = (P, extra, w, col = M.rcoat) => shape(P, col, extra + grain(box4(P), 26, 5, M.rcoatL, w * 0.8, 0.22), w);
@@ -308,7 +333,7 @@ function DOORB(st) {
   const capeR = S([[556, 374], [596, 346], [636, 350], [668, 372], [688, 412], [696, 462], [670, 470], [636, 462], [594, 468], [582, 430], [568, 398]]), cr = cloth(capeR, fill(path(S([[600, 352], [640, 358], [668, 382], [684, 420], [676, 420], [660, 392], [636, 370], [604, 360]])), M.rcoatL, 0.85) + fill(path(S([[566, 396], [578, 398], [588, 436], [606, 456], [640, 456], [690, 460], [696, 474], [594, 474], [580, 440]])), M.rcoatL, 0.55) + wetOn((p) => S([p])[0], [[604, 388, 46, 10], [632, 376, 34, 9], [634, 408, 48, 12], [612, 364, 18, 6]], u), w);
   const capeL = S([[502, 384], [470, 384], [440, 388], [448, 416], [454, 446], [474, 476], [502, 492], [526, 490], [518, 444], [510, 404]]), cl = cloth(capeL, fill(path(S([[442, 390], [452, 392], [464, 440], [486, 472], [524, 482], [526, 492], [500, 494], [470, 478], [452, 446]])), M.rcoatL, 0.6) + wetOn((p) => S([p])[0], [[481, 424, 46, 10], [505, 454, 32, 9], [462, 400, 30, 8]], u), w);
   const col = collar((p) => S([p])[0], u, w, { c: [519, 327], rx: 63, ry: 31, tilt: -25, h: 24, lob: 27, open: 78, n: 8, lift: 12 * ch }), hd = dulHand("grip", { x: X([602, 662])[0], y: X([602, 662])[1], k: st.k * 1.28, side: st.flip ? -1 : 1, owner: "rider.L" });
-  logArm({ owner: "rider.L", shoulder: X([648, 420]), elbow: X([676, 578]), wrist: X([604, 664]), k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.5 * st.k, sleeveW: 0.5 * st.k, cuff: X([604, 664]), glove: X([604, 664]), side: true, creature: true });
+  logArm({ owner: "rider.L", shoulder: X([648, 420]), elbow: X([688, 566]), wrist: X([604, 664]), k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.5 * st.k, sleeveW: 0.5 * st.k, cuff: X([604, 664]), glove: X([604, 664]), side: true, creature: true });
   return { back, front: front0 + sleeve + cr + cl + col, hands: hd.svg, svg: back + front0 + sleeve + cr + cl + col + hd.svg, at: { shoulderR: X([486, 432]), shoulderL: X([648, 420]), collar: X([519, 327]), handFree: hd.at.wrist, seat: X([600, 700]) } };
 }
 
@@ -344,7 +369,7 @@ function STANDB(st) {
   const capeL = [[106, 72], [90, 74], [78, 90], [70, 114], [62, 142], [82, 136], [98, 126], [108, 110], [110, 90]].map(Y), cl = cloth(capeL, fill(path([[66, 134], [84, 128], [100, 114], [108, 100], [108, 112], [98, 128], [62, 144]].map(Y)), M.rcoatL, 0.6) + fill(path([[92, 76], [82, 90], [74, 114], [82, 100], [90, 84], [100, 76]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[85, 90, 18, 5], [96, 88, 26, 6], [80, 108, 20, 5]], u), w);
   const cr = cloth([[146, 72], [166, 68], [186, 70], [205, 72, 1], [196, 90], [180, 104], [162, 110], [150, 106], [146, 90]].map(Y), fill(path([[205, 72], [196, 90], [180, 104], [162, 110], [150, 106], [152, 100], [164, 102], [178, 96], [190, 84], [196, 74]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[162, 76, 20, 6], [174, 74, 16, 5], [156, 86, 16, 5]], u), w);
   const col = collar(Y, u, w, { c: [122.5, 45], rx: 29.5, ry: 9.4, tilt: 0, h: 13, lob: 14.5, open: 86, n: 8, lift: 4 * ch });
-  logArm({ owner: "rider.L", shoulder: Y([88, 90]), elbow: Y([78, 180]), wrist: A([[72, 250]])[0], k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.45 * st.k, sleeveW: 0.3 * st.k, cuff: A([[72, 250]])[0], glove: A([[72, 250]])[0], creature: true, side: true });
+  logArm({ owner: "rider.L", shoulder: Y([88, 90]), elbow: Y([78, 170]), wrist: A([[72, 250]])[0], k: 1, headH: 1.35 * st.k, headW: st.k, handLen: 0.45 * st.k, sleeveW: 0.3 * st.k, cuff: A([[72, 250]])[0], glove: A([[72, 250]])[0], creature: true, side: true });
   logHand({ owner: "rider.L", wrist: A([[72, 250]])[0], tip: A([[70, 291]])[0], pose: "rest", headH: 1.35 * st.k, big: true });
   return { back: back + arm + hand, front: panel + cl + cr + col, hands: "", svg: back + arm + hand + panel + cl + cr + col, at: { shoulderR: Y([172, 88]), shoulderL: Y([88, 90]), collar: Y([122.5, 45]), handFree: A([[72, 250]])[0], seat: X([128, 270]) } };
 }
@@ -361,13 +386,13 @@ function RIDEB(st) {
   const to = cloth(torso, wedge(Y, [[262, 372], [284, 340], [288, 420], [296, 488], [256, 492], [262, 440]], 0.9) + fill(path([[302, 320], [313, 334], [319, 372], [325, 412], [338, 448], [328, 446], [316, 414], [310, 372], [306, 336]].map(Y)), M.rcoatL, 0.7) + fill(path([[246, 440], [254, 446], [252, 484], [240, 480]].map(Y)), M.rcoatL, 0.4) + taper([[284, 326], [292, 370], [298, 420], [304, 480]].map(Y), w * 0.7, { a: 0, b: 0.4 }) + wetOn(Y, [[256, 430, 30, 6], [312, 440, 22, 5]], u), w) + [[295.5, 341.5], [309, 340], [300, 368], [313.5, 367], [304, 394], [317.5, 393], [307.5, 420], [321, 419]].map((p) => btn(Y, u, w, p, 3.5)).join("");
   const cape = cloth([[256, 322], [248, 336], [242, 360], [234, 386], [252, 380], [270, 366], [282, 346], [286, 324]].map(Y), fill(path([[238, 378], [254, 372], [270, 356], [282, 334], [284, 346], [270, 368], [250, 382], [232, 388]].map(Y)), M.rcoatL, 0.6) + fill(path([[258, 324], [250, 338], [245, 358], [254, 344], [264, 326]].map(Y)), M.rcoatL, 0.7) + wetOn(Y, [[262, 338, 18, 5], [254, 352, 18, 5]], u), w);
   const col = collar(Y, u, w, { c: [277, 298], rx: 27.5, ry: 8.6, tilt: 3, h: 12, lob: 13.5, open: 62, n: 8 });
-  const jog = 2.4 * tl * Math.sin(TAU * 2.14 * t - 0.8), H = Y([334, 437 + jog]), Fi = Y([325, 366 + jog * 0.7]), arm = dulArm({ from: Y([252, 346]), via: Y([240, 428]), to: Fi, k: st.k * 0.98, width: [0.185, 0.145], owner: "rider.R", fistRoll: 0 });
+  const jog = 2.4 * tl * Math.sin(TAU * 2.14 * t - 0.8), H = Y([345, 444 + jog]), Fi = Y([337, 372 + jog * 0.7]), arm = dulArm({ from: Y([252, 346]), via: Y([240, 428]), to: Fi, k: st.k * 0.98, width: [0.185, 0.145], owner: "rider.R", fistRoll: 0 });
   logLeg({ owner: "rider.L", fig: "rider", creature: true, hip: Y([286, 486]), knee: Y([380, 500]), ankle: X([354, 632]), heel: X([338, 650]), toe: X([394, 648]), k: 1, headH: 1.35 * st.k, fwd: [st.flip ? -1 : 1, 0], planted: false, pelvis: Y([275, 490]) });
   return { back: bt, front: sk + to, over: cape + col, arm, hands: arm.over, svg: bt + sk + to + arm.under + cape + col, at: { shoulderR: Y([252, 346]), shoulderL: Y([310, 340]), collar: Y([277, 298]), handFree: null, knee: Y([376, 496]), seat: X([268, 492]), fist: Fi, head: { x: H[0], y: H[1], k: st.k, roll: (st.flip ? -1 : 1) * (4 + 2.5 * tl * Math.sin(TAU * 2.14 * t - 1.4)), yaw: (st.flip ? -1 : 1) * 14, fist: Fi } } };
 }
 
 // ==================== THE MOVES: seconds since the move began in, numbers out ====================
-const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, over = (u, o = 0.09) => { u = clamp(u); return 1 - (1 - u) ** 3 * Math.cos(u * 5.2) - o * Math.sin(Math.PI * u) * u * 0; }, keyed = (K, t) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const a = K[i], b = K[i + 1] ?? a, u = ease((t - a[0]) / (b[0] - a[0] || 1)); return a.slice(1).map((v, j) => lerp(v, b[j + 1], u)); };
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, over = (u) => { u = clamp(u); return 1 - (1 - u) ** 3 * Math.cos(u * 5.2); }, keyed = (K, t) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] <= t) i++; const a = K[i], b = K[i + 1] ?? a, u = ease((t - a[0]) / (b[0] - a[0] || 1)); return a.slice(1).map((v, j) => lerp(v, b[j + 1], u)); };
 export const throbAt = (t, beats, soft = 0.34) => { let v = 0; for (const b of beats ?? []) { const d = t - (b.t ?? b); if (d >= -0.05 && d < soft + 0.3) v = Math.max(v, d < 0.06 ? ease((d + 0.05) / 0.11) : (1 - ease((d - 0.06) / soft)) + 0.5 * Math.exp(-(((d - 0.24) / 0.05) ** 2))); } return clamp(v); };
 export function bendIn(t, { dur = 0.6 } = {}) { const u = clamp(t / dur), e = 1 - (1 - u) ** 2.4; return { dx: 0.36 * (1 - e), dy: -0.03 * Math.sin(Math.PI * u), lean: 7 * (1 - e) - 1.2 * Math.sin(Math.PI * clamp((t - dur * 0.8) / 0.4)), open: 0 }; }
 export function swingLook(t, { keys = [[0, 0, 180], [0.4, -1.5, 142], [0.6, -1.5, 142], [1.1, 1.6, -142], [1.3, 1.6, -142], [1.7, 0, 180], [2.0, 0, 180], [2.6, 0.5, -160]] } = {}) { const [dx] = keyed(keys, t), w = (q) => ((q % 360) + 360) % 360, e = keyed(keys.map(([a, b, c]) => [a, w(c)]), t + 0.1)[0]; return { dx, yaw: e > 180 ? e - 360 : e, dy: 0.12 * Math.abs(dx) / 1.6 }; }
