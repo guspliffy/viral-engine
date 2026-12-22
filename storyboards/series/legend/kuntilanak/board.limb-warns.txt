@@ -43,3 +43,14 @@ intended S11 NECK_POP girl* the jumps at 27.9 and 30.0, another framing
 intended S22 NECK_POP kun* the whole ghost flies up to the beams
 intended S27 NECK_POP kun* she slides down into the picture, and swings up out of it at the end
 intended S28 NECK_POP kun* the drop from the beams, then she sinks and bends over the girl
+intended S05 ARM_POP mama.near her hand lets go and comes down in 0.8 s, eased, over the cut into 6
+intended S05 HAND_POP mama.near the same move
+intended S06 ARM_POP mama.near the same move, second half
+intended S06 HAND_POP mama.near the same move, second half
+intended S07 ARM_RATIO girl.far hidden behind her own body while she leans
+intended S13 ARM_POP girl.far she reaches back up to the nail that moves, 0.45 s, 87 px at its fastest
+intended S13 HAND_POP girl.far the same reach
+intended S07 HEAD_POP mama framing cut 7A to 7B at 16.4
+intended S07 NECK_POP mama framing cut 7A to 7B at 16.4
+intended S03 ARM_RATIO girl.far her forearm points past us to the nail, elbow outside the ribs, looks right on the strip
+intended S12 ARM_RATIO girl.far one frame, 0.72, the thumb comes over the nail

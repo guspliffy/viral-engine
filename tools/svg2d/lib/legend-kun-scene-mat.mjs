@@ -184,7 +184,7 @@ const S = {
   3(t, x) {
     const up = go(t, 5.68, 5.95), g = (tt) => ({ x: 0.03 * seg(tt, 5.7, 6.2), roll: -9 + 5 * go(tt, 5.78, 6.25) }), talk = tk0(x, "L03", t);
     return { fr: "overShoulder", push: 1 + 0.04 * seg(t, 4.5, 6.9), at: [420, 860], mode: "pinch", hold: { out: 0.95, bent: 1 }, nailK: 0.62,
-      mama: { x: 1056, y: 1530, k: 700, lean: 0.6 * slow(t, 0.2), skinGrey: 0.12 }, mh: { yaw: 82, roll: -6, bodyYaw: 60, expr: "warm", look: [1, 0], dx: 0.05, blink: 0 }, arm: { ang: -26, l: [0.5, 0.38], elbow: [500, 1556] },
+      mama: { x: 1056, y: 1530, k: 700, lean: 0.6 * slow(t, 0.2), skinGrey: 0.12 }, mh: { yaw: 82, roll: -6, bodyYaw: 60, expr: "warm", look: [1, 0], dx: 0.05, blink: 0 }, arm: { ang: -26, l: [0.5, 0.38], elbow: [488, 1520] },
       girl: { x: 432, y: 1240, k: 540, lean: 1 + 1.5 * seg(t, 5.6, 6.3), sh: 0.15 * seg(t, 5.7, 6.2) },
       gh: { yaw: tk(t, [[4.5, 30], [5.76, 30], [6.15, 24]]), ...rl(g, t), expr: "puzzled", look: [lerp(0.85, 0.7, up), lerp(0.55, -0.5, up)], talk, blink: blinks(t, 9, [[5.5, 6.2]]), past: pastOf(g, 475) },
       shadow: { pose: "close", x: 960, y: 1420, h: 1560, dir: -1, alpha: 0.88, hang: 0.7, u: seg(t, 5.0, 6.6), reach: [lerp(196, 92, seg(t, 5.0, 6.6)), lerp(560, 742, seg(t, 5.0, 6.6))], kid: { x: 176, y: 975, k: 400, alpha: 0.62 }, seed: 3 } };
@@ -225,7 +225,7 @@ const S = {
   12(t) {
     const st1 = seg(t, 34.72, 35.18), up = seg(t, 35.19, 35.3), st2 = seg(t, 35.31, 35.74), v = t < 35.19 ? st1 : t < 35.3 ? 1 - up : st2, off = Math.sin(Math.PI * clamp((t - 35.17) / 0.15)), drop = seg(t, 35.95, 36.5), lu = (t - 35.36) / 0.72, land = lu < 1;
     const bk = seg(t, 36.04, 36.6), H = [lerp(lerp(612, 650, v) - 46 * off, LAPCOMB[0], bk), lerp(lerp(1140, 1335, v), LAPCOMB[1], bk) - 26 * Math.sin(Math.PI * bk)];   // after the push the comb leaves the hair and goes home to her lap, where 13 picks it up
-    return { fr: "lampTwo", foreNear: true, push: 1 + 0.03 * seg(t, 34.6, 36.6), at: [592, 1000], mode: land ? "land" : "press", hold: { press: "thumbSide", arm: { ang: lerp(6, -16, ease(lu / 0.6)), elbow: [404, 1238] }, u: clamp(lu), out: t < 35.8 ? 0.5 : lerp(0.5, 0.1, seg(t, 35.8, 36.0)), bent: 1, tremble: 0.5 * seg(t, 35.75, 35.9) },
+    return { fr: "lampTwo", foreNear: true, push: 1 + 0.03 * seg(t, 34.6, 36.6), at: [592, 1000], mode: land ? "land" : "press", hold: { press: "thumbSide", arm: { ang: lerp(-10, -16, ease(lu / 0.6)), elbow: [404, 1238] }, u: clamp(lu), out: t < 35.8 ? 0.5 : lerp(0.5, 0.1, seg(t, 35.8, 36.0)), bent: 1, tremble: 0.5 * seg(t, 35.75, 35.9) },
       mama: { lean: -0.6 + 1.6 * drop, sh: 0.5 * (1 - drop), breath: 1 }, mh: { ...WARM, roll: -11 + 3 * drop, expr: ex(t, [[34.6, "blank"], [35.98, "warm", 0.5]]), look: [lerp(0.2, -0.2, drop), 0.15], turn: 0.25 * (t < 35.98 ? 1 : 0), blink: Math.max(blinks(t, 2), Math.sin(Math.PI * clamp((t - 36.02) / 0.5))) },
       girl: { lean: 1 + 1.5 * seg(t, 35.7, 35.95), near: { grip: H, pose: "holdComb", hold: "comb", ang: lerp(lerp(-26, 12, v), 8, bk), combAng: lerp(lerp(-34, 22, v), -78, bk), l: [lerp(0.86, 0.7, bk), lerp(0.8, 0.54, bk)], top: true } },
       gh: { ...GIRL1, roll: -10 + 2 * seg(t, 35.7, 35.95), expr: ex(t, [[34.6, "held"], [35.76, "strain", 0.14], [36.25, "held", 0.3]]), look: [0.85, tk(t, [[34.7, 0.1], [35.4, 0.45]])], blink: blinks(t, 5) },
