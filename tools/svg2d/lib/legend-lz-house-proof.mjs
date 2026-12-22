@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as LZ from "./legend-lz-look.mjs";
 import * as LP from "./legend-lz-plan.mjs";
+import * as SH from "./legend-lz-house.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/lechuza-redo/design/ref/";
 export const svgRoot = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -29,6 +30,13 @@ export function grey(view) {   // LP's anchors as boxes
   if (view === "BOLT") { s += B(-160, 300, 450, 1400, "#7a9a9a") + B(V.door.x0, V.door.top, 1090, V.floorY, "#556") + B(-9, V.floorY, 1089, 1929, "#a98") + mid({ x: V.bolt.x, y: V.bolt.y, w: 240 }, 60, "#544"); return svgRoot(s + stand(view, ["nico", "gma", "luz"], 0.8)); }
   return svgRoot(s + stand(view, null, 0.8) + top);
 }
+const MOOD = { HOME: "home", SLIT: "lane" };
+// the frame in the draw order of the usage header: out, owl, back ... ; props of C stand in as plain shapes
+export function frame(view, mood = MOOD[view] ?? "candle", t = 0.6, o = {}) {
+  LZ.resetIds(); LZ.mood(mood); const H = SH.room(view, t, o), P = o.ovals !== false, st = (w) => (P ? stand(view, w.filter((k) => LP.VIEWS[view].heads[k])) : ""), V = LP.VIEWS[view];
+  const prop = !P ? "" : (V.cradle ? mid(V.cradle, V.cradle.h ?? V.cradle.w * 0.8, LZ.M.cradle) : "") + (V.basket ? mid(V.basket, 130, LZ.M.basket) : "") + (V.feather ? mid(V.feather, 100, LZ.M.featG) : ""), owl = st(["owl"]);
+  return { H, svg: svgRoot(LZ.defs() + H.out + (view === "WIN" ? H.back + owl : owl + H.back) + H.mid + (view === "TILES" || view === "DEEP" ? st(["gma", "luz"]).replace(/^/, "") : "") + (view === "TILES" ? prop + st(["nico"]) : view === "DEEP" ? prop + st(["nico"]) : view === "CRADLE" ? st(["luz"]) + prop : view === "BOLT" ? st(["nico"]) + (H.door ?? "") + st(["gma", "luz"]) : prop + st(["gma", "nico", "luz"])) + H.front + H.light + LZ.grade() + LZ.vignette() + LZ.grain(3)) };
+}
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 async function sheet(tiles, file, { cols = 4, tw = 290, lab = 20 } = {}) {   // tiles [{ svg | img, label }]: each svg in its own page (ids never mix)
   const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch(), H = Math.round(tw * 1920 / 1080), shots = [];
@@ -47,4 +55,8 @@ async function sheet(tiles, file, { cols = 4, tw = 290, lab = 20 } = {}) {   // 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), cmd = a[0], opt = (k, d) => { const i = a.indexOf(k); return i > 0 ? a[i + 1] : d; }, OUT = opt("--out", "/mnt/project-files/videos/folklore-legend/lechuza-redo/sheets"), key = { img: REF + "key-I1.jpg", label: "key I1" };
   if (cmd === "grey") await sheet([{ svg: grey("WIN"), label: "WIN grey" }, key, ...["TILES", "DEEP", "BOLT"].map((v) => ({ svg: grey(v), label: v + " grey" }))], OUT + "/house-grey.jpg", { cols: 5, tw: 232 });
+  const tile = (v, label, o = {}, t = 0.6, m) => ({ label, svg: frame(v, m, t, o).svg }), N = { ovals: false }, ALL = ["WIN", "GDOOR", "GAP", "TILES", "CRADLE", "LFACE", "BOLT", "EAR", "DEEP", "HOME", "SLIT"];
+  if (cmd === "I1") await sheet([tile("WIN", "WIN"), key, tile("WIN", "set, open", N), tile("WIN", "leaves 0.6 / 0.42", { ...N, leafL: 0.6, leafR: 0.42 }), tile("WIN", "leaves 0.25 / 0.1", { ...N, leafL: 0.25, leafR: 0.1 }), tile("WIN", "shut, bolted, dust", { ...N, leafL: 0, leafR: 0, bolt: 1, dust: 0.3 })], OUT + "/house-I1.jpg", { cols: 6, tw: 194 });
+  if (cmd === "views" || cmd === "set") await sheet(ALL.map((v) => tile(v, v, cmd === "set" ? N : {})), OUT + `/house-${cmd}.jpg`, { cols: 6, tw: 192 });
+  if (cmd === "one") { const q = a.slice(1).filter((z) => z.includes("::")); await sheet(q.map((z) => { const [v, x] = z.split("::"), o = JSON.parse(x || "{}"); return tile(v, z.slice(0, 44), o, o.t ?? 0.6, o.mood); }), OUT + "/house-one.jpg", { cols: q.length, tw: +opt("--tw", Math.min(600, Math.floor(1190 / q.length))) }); }
 }

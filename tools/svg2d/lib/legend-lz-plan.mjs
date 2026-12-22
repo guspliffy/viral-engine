@@ -12,7 +12,7 @@ import { clamp } from "./folklore/look.mjs";
 export const VIEWS = {
   // ------------------------------------------------ INSIDE (LIB/legend-lz-house.mjs)
   WIN: { set: "in", key: "I1", shots: "1 (FRAME 0), 3a", what: "the children's room: the wide open window with her in it, turquoise leaves folded back left and right, the low cradle right, Luz from behind left with a candle, tile band, chillies left",
-    window: { x0: 215, x1: 935, y0: 40, y1: 1080 }, sill: { y0: 1080, y1: 1145 }, leafL: [90, 215], leafR: [935, 1072], tiles: { y0: 1290, y1: 1375 }, chili: { x: 46, y: 40 }, floorY: 1700, moon: { x: 880, y: 150, r: 95 }, cradle: { x: 765, y: 1640, w: 560, h: 420 }, candle: { x: 400, y: 1290 }, capY: 965,
+    window: { x0: 215, x1: 935, y0: 40, y1: 1080 }, sill: { y0: 1080, y1: 1145 }, leafL: [90, 215], leafR: [935, 1072], tiles: { y0: 1290, y1: 1375 }, chili: { x: 46, y: 40 }, floorY: 1700, moon: { x: 824, y: 152, r: 92 }, cradle: { x: 765, y: 1640, w: 560, h: 420 }, candle: { x: 400, y: 1290 }, capY: 965,
     heads: { owl: { x: 610, y: 430, k: 440, yaw: 8 }, luz: { x: 165, y: 1300, k: 330, yaw: 150 }, nico: { x: 800, y: 1290, k: 185, yaw: -15 } } },
   GDOOR: { set: "in", key: null, shots: "2", what: "Grandma very big in the doorway to the dark kitchen, lit from below by her candle", door: { x0: 120, x1: 960 }, candle: { x: 760, y: 1560 }, capY: 260, heads: { gma: { x: 540, y: 900, k: 640, yaw: 12 } } },
   GAP: { set: "in", key: null, shots: "3b", what: "the shut leaves very close; between them a gap of about 110 px, behind it a strip of her face: one round black eye, a corner of the smile; iron bolt below", gap: { x0: 485, x1: 600 }, bolt: { x: 540, y: 1430 }, capY: 330, heads: { owl: { x: 560, y: 900, k: 1150, yaw: 0 } } },
