@@ -1,0 +1,287 @@
+{
+ "_about": "The Sandman, new version (Germany; Hoffmann 1816), recipe A, 22 Dec 2026. N narrator, V the mother's voice (the Sandman borrows it; L26 = the same recording as L02), M Mina 9, E Emil 5. VoxCPM2, read only after Jonny's lock. Never write quiet, close, small or whisper in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "V": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young mother, normal speaking voice at full volume, warm, loving, a sunny morning",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, normal speaking voice at full volume, brave, protective",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of about five or six, normal speaking voice at full volume, trusting, clear",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "A": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real little boy of about five or six, normal speaking voice at full volume, trusting, clear",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Don't open your eyes. He takes them.",
+   "a warning, dark, steady, clear on the last three words"
+  ],
+  [
+   "L102",
+   "V",
+   "Good morning. You can open your eyes now.",
+   "warm, loving, a little sing-song"
+  ],
+  [
+   "L103",
+   "N",
+   "That isn't their mother. And the girl knows it.",
+   "dry, dark, short pause between"
+  ],
+  [
+   "L104",
+   "N",
+   "The German Sandman feeds eyes to his children. He gave them his own first.",
+   "slow turn on the second sentence"
+  ],
+  [
+   "L105",
+   "E",
+   "When is it morning?",
+   "sleepy, too loud"
+  ],
+  [
+   "L106",
+   "M",
+   "When the clock strikes seven. Eyes shut!",
+   "firm, afraid for him"
+  ],
+  [
+   "L107",
+   "N",
+   "He can only take them open.",
+   "steady warning"
+  ],
+  [
+   "L108",
+   "N",
+   "So he made it morning.",
+   "dark, almost amused"
+  ],
+  [
+   "L109",
+   "N",
+   "He even wiped the sand away.",
+   "tender, wrong"
+  ],
+  [
+   "L110",
+   "M",
+   "Five. Six.",
+   "counting happily, then a stop"
+  ],
+  [
+   "L111",
+   "M",
+   "Seven!",
+   "relieved, glad"
+  ],
+  [
+   "L112",
+   "E",
+   "Mama?",
+   "happy"
+  ],
+  [
+   "L113",
+   "E",
+   "Mina? Why is it still dark?",
+   "puzzled, trusting, not in pain"
+  ],
+  [
+   "L114",
+   "V",
+   "Now you, my darling.",
+   "just as warm as before"
+  ],
+  [
+   "L115",
+   "N",
+   "He only heard the clock he had broken. So she reached in.",
+   "tense"
+  ],
+  [
+   "L116",
+   "E",
+   "Mina? I can see a hand.",
+   "astonished"
+  ],
+  [
+   "L117",
+   "M",
+   "That's mine!",
+   "urgent, a first hope"
+  ],
+  [
+   "L118",
+   "E",
+   "It waved!",
+   "delighted"
+  ],
+  [
+   "L119",
+   "E",
+   "One side's dark!",
+   "excited"
+  ],
+  [
+   "L120",
+   "E",
+   "I can see you!",
+   "joy"
+  ],
+  [
+   "L121",
+   "M",
+   "Shut it!",
+   "sharp"
+  ],
+  [
+   "L122",
+   "E",
+   "That's not mine! Mine's still in there!",
+   "alarmed, loud"
+  ],
+  [
+   "L123",
+   "M",
+   "It has to be.",
+   "desperate"
+  ],
+  [
+   "L124",
+   "E",
+   "Mina, look! He's gone.",
+   "too cheerful"
+  ],
+  [
+   "L125",
+   "N",
+   "Then it got quiet.",
+   "calm"
+  ],
+  [
+   "L127",
+   "M",
+   "Don't, Emil.",
+   "low, tense"
+  ],
+  [
+   "L128",
+   "E",
+   "It's real. I can see the sun.",
+   "happy, sure"
+  ],
+  [
+   "L129",
+   "M",
+   "Emil. Your eyes are shut.",
+   "slowly frightened"
+  ],
+  [
+   "L130",
+   "E",
+   "I know.",
+   "calm"
+  ],
+  [
+   "L131",
+   "E",
+   "The birds are waking up.",
+   "curious, innocent"
+  ],
+  [
+   "L305",
+   "A",
+   "When is it morning?",
+   "sleepy, too loud"
+  ],
+  [
+   "L312",
+   "A",
+   "Mama?",
+   "happy"
+  ],
+  [
+   "L313",
+   "A",
+   "Mina? Why is it still dark?",
+   "puzzled, trusting, not in pain"
+  ],
+  [
+   "L316",
+   "A",
+   "Mina? I can see a hand.",
+   "astonished"
+  ],
+  [
+   "L318",
+   "A",
+   "It waved!",
+   "delighted"
+  ],
+  [
+   "L319",
+   "A",
+   "One side's dark!",
+   "excited"
+  ],
+  [
+   "L320",
+   "A",
+   "I can see you!",
+   "joy"
+  ],
+  [
+   "L322",
+   "A",
+   "That's not mine! Mine's still in there!",
+   "alarmed, loud"
+  ],
+  [
+   "L324",
+   "A",
+   "Mina, look! He's gone.",
+   "too cheerful"
+  ],
+  [
+   "L328",
+   "A",
+   "It's real. I can see the sun.",
+   "happy, sure"
+  ],
+  [
+   "L330",
+   "A",
+   "I know.",
+   "calm"
+  ],
+  [
+   "L331",
+   "A",
+   "The birds are waking up.",
+   "curious, innocent"
+  ]
+ ]
+}
