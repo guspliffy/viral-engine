@@ -19,7 +19,7 @@
 //     broken 0..1 (default 1; 0 = whole and lovely on both sides, 1 = burst open, pieces hang in the air),  dark: "half" (the broken half lies in black),  tear 0..1 (one tear rolls from the lid to the chin),  wet 0..1,
 //     snake: { wake 0..1, out 0..1 } (in the hole: 0, 0 asleep; wake opens its eyes; out: it comes out of the eye hole) | null,  hair: { len hh, lift 0..1, front: true },  past: (t) => ({ x, y, roll }) = the same head at an earlier time: the hair then lags }
 //     yaw: -50..50 is a face; beyond 110 (to 250) she is seen from behind, 130..150 with a line of cheek and lashes (mirrored for minus). Nothing between 50 and 110: cut.
-//   expr: calm joy plead smile fallen hurt noble tender ask left cold, or { name, ...overrides } or { from, to, u }.  smile -> fallen runs by itself in the right order over u: cheek, corner of the mouth, eye.
+//   expr: calm joy plead smile hope fallen hurt noble tender ask left cold, or { name, ...overrides } or { from, to, u }.  smile -> fallen runs by itself in the right order over u: cheek, corner of the mouth, eye.
 //   at = { head: { x, y, k }, crown, chin, mouth, eyeL, eyeR (HER left / right), eyeHole, ear, neck, shoulderL, shoulderR, wristL, wristR, gripL, gripR, foot, heads (the snakes) } screen px
 //   light = { kind, from: [x, y], a }: the lit side of the face follows `from` (left out = from her lovely side).
 // ===================================================================
@@ -39,13 +39,14 @@ const mirX = (A) => A.map((p) => [-p[0], ...p.slice(1)]);
 
 export const izBlink = (t, seed = 1) => { for (let i = 0, a = .9 + 2 * hash(seed, 1); i < 60; i++) { if (t < a - .1) return 0; if (t < a + .16) return t < a ? ss(a - .1, a, t) : 1 - ss(a + .03, a + .16, t); a += 2.1 + 2.6 * hash(seed + i, 7); } return 0; };
 
-// ---------- expressions: uo upper lid, ll lower lid up, bi / bo brow inner / outer (+ = down), bx brows drawn together, mw mouth half width, cr corners up, cx one corner more (her left), op mouth open, ck cheek + laugh line, wet, cool, ly eyes down
-const Z = { uo: .92, ll: .08, bi: 0, bo: 0, bx: 0, mw: .06, cr: .003, cx: 0, op: 0, ck: .25, wet: 0, cool: 0, ly: 0 };
+// ---------- expressions: uo upper lid, ll lower lid up, bi / bo brow inner / outer (+ = down), bx brows drawn together, mw mouth half width, cr corners up, cx one corner more (her left), op mouth open, ck cheek + laugh line, wet, cool, ly eyes down, gl a bigger light in the eye
+const Z = { uo: .92, ll: .08, bi: 0, bo: 0, bx: 0, mw: .06, cr: .003, cx: 0, op: 0, ck: .25, wet: 0, cool: 0, ly: 0, gl: 0 };
 export const EXPR = {
   calm: Z,
   joy: { ...Z, uo: .30, ll: .85, bi: -.026, bo: .004, mw: .088, cr: .03, op: .032, ck: 1, wet: 1 },
   plead: { ...Z, uo: 1, ll: .16, bi: -.032, bo: .010, bx: .006, mw: .054, cr: -.007, op: .008, ck: .1, wet: 1 },
   smile: { ...Z, uo: .86, ll: .4, bi: -.010, bo: -.002, mw: .078, cr: .020, cx: .005, ck: .9, wet: .3 },
+  hope: { ...Z, uo: .97, ll: .22, bi: -.034, bo: .008, bx: .004, mw: .060, cr: .013, cx: 0, op: .003, ck: .42, wet: 1, gl: 1 },   // the last hope: small soft mouth, inner brow up, a light in the wet eye
   fallen: { ...Z, uo: .97, ll: 0, bi: -.016, bo: .010, mw: .055, cr: -.011, op: .005, ck: 0, wet: .6 },
   hurt: { ...Z, uo: .8, ll: .3, bi: -.034, bo: .014, bx: .012, mw: .058, cr: -.017, op: .012, ck: 0, wet: 1 },
   noble: { ...Z, uo: .68, ll: .04, bi: .008, bo: -.010, mw: .054, cr: -.003, ck: 0, cool: 1 },
@@ -54,10 +55,10 @@ export const EXPR = {
   left: { ...Z, uo: .74, ll: .12, bi: -.026, bo: .012, mw: .054, cr: -.010, ck: 0, wet: 1, ly: .35 },
   cold: { ...Z, uo: .62, ll: .06, bi: .014, bo: -.006, bx: .004, mw: .052, cr: -.008, ck: 0, cool: 1 },
 };
-const STAGE = { ck: [0, .45], ll: [0, .5], cr: [.28, .78], cx: [.25, .6], mw: [.28, .8], op: [.5, .9], uo: [.55, 1], bi: [.5, 1], bo: [.5, 1], bx: [.5, 1], wet: [.5, 1] };
+const STAGE = { ck: [0, .45], ll: [0, .5], cr: [.28, .78], cx: [.25, .6], mw: [.28, .8], op: [.5, .9], uo: [.55, 1], bi: [.5, 1], bo: [.5, 1], bx: [.5, 1], wet: [.5, 1], gl: [.6, 1] };
 export function exprOf(e) {
   if (!e) return Z; if (typeof e === "string") { if (!EXPR[e]) throw new Error(`izanami: no expr "${e}" (${Object.keys(EXPR).join(", ")})`); return EXPR[e]; }
-  if (e.from) { const a = exprOf(e.from), b = exprOf(e.to), u = clamp(e.u ?? 1), st = /smile|joy|tender/.test(e.from.name ?? e.from), o = {}; for (const q in Z) { const s = st ? STAGE[q] ?? [0, 1] : /mw|cr|cx|op/.test(q) ? [.15, 1] : [0, .85]; o[q] = lerp(a[q], b[q], ss(s[0], s[1], u)); } return o; }
+  if (e.from) { const a = exprOf(e.from), b = exprOf(e.to), u = clamp(e.u ?? 1), st = /smile|joy|tender|hope/.test(e.from.name ?? e.from), o = {}; for (const q in Z) { const s = st ? STAGE[q] ?? [0, 1] : /mw|cr|cx|op/.test(q) ? [.15, 1] : [0, .85]; o[q] = lerp(a[q], b[q], ss(s[0], s[1], u)); } return o; }
   return { ...exprOf(e.name), ...e };
 }
 
@@ -151,7 +152,7 @@ export function izHead(o) {
     if (uo > .06) {
       const inn = fillP(D([[-.1, -.06], [.1, -.06], [.1, .0], [.05, -.022], [0, -.028], [-.05, -.008], [-.1, .02]].map(G)), mix(M.wskinS, E.ink, .12), .42)
         + fillP(I(.0445, .047), E.ink) + fillP(I(.039, .0415), E.iris) + fillP(D([[-.034, .004], [-.02, .014], [0, .018], [.02, .014], [.034, .004], [.024, .03], [0, .04], [-.024, .03]].map(([a, b]) => G([a + ix, b + iy]))), mix(E.iris, flame ? E.flame : M.wskin, .42), .75) + fillP(I(.020, .0215), E.pupil)
-        + fillP(I(.0115, .013, -.015 * q + (flame ? .004 : 0), -.017), E.glint) + fillP(I(.0055, .006, .017 * q, .019), E.glint, .85) + (wet > .1 ? brush(F(ll.map(([a, b]) => G([a * .86, b - .005]))), [0, .009, .012, .010, 0].map((v) => v * k * wet), E.tear, .9) : "");
+        + fillP(I(.0115 + .0055 * e.gl, .013 + .006 * e.gl, -.015 * q + (flame ? .004 : 0), -.017), E.glint) + fillP(I(.0055, .006, .017 * q, .019), E.glint, .85) + (wet > .1 ? brush(F(ll.map(([a, b]) => G([a * .86, b - .005]))), [0, .009, .012, .010, 0].map((v) => v * k * wet), E.tear, .9) : "");
       s += `<path d="${shape}" fill="${mix(E.white, M.wskin, .16)}"/>` + clip(shape, inn);
       s += brush(F(ll.slice(1).map(G)), [0, .35, .5, .3].map((v) => v * w), mix(M.wskinS, E.ink, .45));
     }
@@ -199,9 +200,9 @@ export function izHead(o) {
     ng += clip(nt, fillP(D([[-.34, -.06], [-.24, -.12], [-.14, -.10], [-.08, -.02], [-.12, .02], [-.2, -.03], [-.27, .04], [-.33, .16]]), deep) + fillP(D([[-.32, .3], [-.27, .16], [-.18, .15], [-.1, .2], [-.13, .24], [-.2, .21], [-.25, .27]]), deep) + fillP(D([[-.28, .02], [-.21, -.05], [-.13, -.04], [-.17, -.015], [-.23, .02], [-.265, .08]]), deep2, .55)
       + Array.from({ length: 13 }, (_, i) => { const px = -.345 + .27 * ((i * .618 + .1) % 1), py = -.17 + .44 * (i + .5) / 13, z = (.0055 + .0075 * hash(i, 41) ** 2) * (.8 + .2 * Math.sin(t * (1.1 + hash(i, 5)) + i * 2)); return `<path d="M${[[0, -2.4], [.5, -.5], [2, 0], [.5, .5], [0, 2.4], [-.5, .5], [-2, 0], [-.5, -.5]].map(([a, b]) => Fp([px + a * z, py + b * z]).map(r1).join(",")).join("L")}Z" fill="${E.snakeCore}" opacity="${op2(.55 + .4 * hash(i, 43))}"/>`; }).join(""));
     if (o.snake !== null) {
-      const sn = o.snake ?? {}, sp = Array.from({ length: 19 }, (_, i) => { const q = i / 18, a = 1.9 + q * TAU * 2.36, rr = .012 + .122 * q ** .8; return [-.205 + rr * Math.cos(a) * .98, .05 + rr * Math.sin(a) * 1.42]; }), way = [...sp, [-.235, .06], [-.30, .085], [-.40, .06], [-.485, .125], [-.44, .235], [-.30, .30], [-.235, .395], [-.31, .50], [-.385, .60]];
-      const pt = way.map((p, i) => (i < 20 ? Fp(p) : T(p))), rl = ruler(sample(pt, 7)), s0 = ruler(sample(pt.slice(0, 19), 7)).total, s1 = ruler(sample(pt.slice(0, 21), 7)).total, sH = lerp(s0, rl.total, ss(0, 1, clamp(sn.out ?? 0)));
-      snk = snake({ path: pt, at: sH, len: s0 * .98 + (rl.total - s0) * .62, tail: true, wAt: (q) => k * lerp(.041, .080, ss(s0 / rl.total * .9, 1, q)), w: k * .078, seg: .036 * k, amp: .12, wake: clamp(sn.wake ?? 0), eyes: clamp(sn.wake ?? 0), look: sn.look, t, seed: seed + 2, split: s1 / rl.total });
+      const sn = o.snake ?? {}, br2 = 1 + .045 * (1 - clamp(sn.wake ?? 0)) * Math.sin(t * 1.9), sp = Array.from({ length: 23 }, (_, i) => { const q = i / 22, a = 1.15 + q * (TAU * 2 - .1), rx = lerp(.108, .088, q), ry = lerp(.070, .058, q) * br2, tl = .22 * Math.sin(a * .5 + .6), X1 = rx * Math.cos(a), Y1 = ry * Math.sin(a); return [-.172 + .012 * Math.sin(a * .5 + 2) + X1 * Math.cos(tl) - Y1 * Math.sin(tl), .195 - .150 * q * br2 + X1 * Math.sin(tl) + Y1 * Math.cos(tl)]; }), way = [...sp, [-.150, .108], [-.250, .122], [-.335, .082], [-.41, .06], [-.485, .125], [-.44, .235], [-.30, .30], [-.235, .395], [-.31, .50], [-.385, .60]];
+      const pt = way.map((p, i) => (i < 25 ? Fp(p) : T(p))), rl = ruler(sample(pt, 7)), s0 = ruler(sample(pt.slice(0, 24), 7)).total, s1 = ruler(sample(pt.slice(0, 26), 7)).total, sH = lerp(s0, rl.total, ss(0, 1, clamp(sn.out ?? 0)));
+      snk = snake({ smooth: true, headK: 1.32 - .28 * ss(0, .5, clamp(sn.out ?? 0)), path: pt, at: sH, len: s0 * .98 + (rl.total - s0) * .62, tail: true, wAt: (q) => k * lerp(.056, .080, ss(s0 / rl.total * .9, 1, q)), w: k * .078, seg: .036 * k, amp: .12, wake: clamp(sn.wake ?? 0), eyes: clamp(sn.wake ?? 0), look: sn.look, t, seed: seed + 2, split: s1 / rl.total });
       ng += clip(nt, snk.back); at.snake = snk.at.head;
     }
     g += ng + line(nt, w * .45, mix(E.ink, M.void, .5));
