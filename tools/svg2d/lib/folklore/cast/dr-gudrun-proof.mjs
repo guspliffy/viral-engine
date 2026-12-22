@@ -5,6 +5,8 @@ import { execFileSync } from "node:child_process";
 import * as DR from "../../legend-dr-look.mjs";
 import * as DP from "../../legend-dr-plan.mjs";
 import * as DH from "./dr-hands.mjs";
+import { redCoat } from "./dr-coat.mjs";
+import * as G from "./dr-gudrun.mjs";
 const { M } = DR;
 const REF = new URL("../../../../../storyboards/series/legend/dark-river/design/ref/", import.meta.url).pathname;
 export const key = (n) => "data:image/jpeg;base64," + readFileSync(`${REF}key-${n}.jpg`).toString("base64");
@@ -21,6 +23,26 @@ export const SHEETS = {
     return grid(L, 7, w, h);
   },
 };
+const coatOne = (n, st) => { const c = redCoat(n, st); return (c.back ?? "") + (c.panels ?? "") + (c.nearFur ?? "") + (c.lapel ?? "") + (c.front ?? "") + (c.collar ?? ""); };
+SHEETS.coat = () => {
+  DR.mood("tender"); const L = [], w = 230, h = 250, t = [0, 0.21, 0.4], U = [0, 0.5, 1];
+  for (let i = 0; i < 3; i++) L.push([`flying t ${t[i]}`, coatOne("flying", { x: 165, y: 70, k: 48, t: t[i], gust: 0.3 + 0.35 * i })]);
+  for (const u of U) L.push([`band tear ${u}`, coatOne("band", { a: [55, 90], b: [195, 82], k: 70, t: u, tear: u })]);
+  for (const i of [0, 1, 2]) L.push([`drag t ${t[i]}`, coatOne("drag", { x: 40, y: 60, k: 55, ang: 25, t: t[i] })]);
+  for (const i of [0, 1, 2]) L.push([`overArm ${i}`, coatOne("overArm", { a: [170, 60], b: [90, 55], k: 85, t: i, sway: i - 1 })]);
+  for (const u of U) L.push([`lying sink ${u}`, coatOne("lying", { x: 112, y: 140, w: 180, sink: u })]);
+  for (const u of U) L.push([`lift u ${u}`, coatOne("lift", { a: [85, 40], b: [145, 40], k: 58, u, t: u })]);
+  for (const u of U) L.push([`worn tight ${u}`, coatOne("worn", { x: 113, y: 25, k: 46, tight: u, t: u })]);
+  for (const i of [0, 1, 2]) L.push([`shared t ${t[i]}`, coatOne("shared", { x: 135, y: 30, k: 40, t: t[i] })]);
+  for (const i of [0, 1, 2]) L.push([`hem t ${i}`, coatOne("hem", { x: 105, y: 110, w: 150, t: i })]);
+  return grid(L, 6, w, h);
+};
+const PO = [["rideBack", 45, { expr: "blissful", wind: 1 }], ["rideBust", 70, { expr: "laugh", wind: 1 }], ["faceBust", 80, { expr: "freeze", wind: 1 }], ["lifted", 38, { expr: "startle" }], ["pull", 60, { expr: "strain" }], ["fallBack", 38, { expr: "fear" }, { u: 0 }], ["fallBack", 38, { expr: "fear" }, { u: 0.45 }], ["fallBack", 38, { expr: "fear" }, { u: 1 }], ["ground", 60, { expr: "breathless" }], ["kneelSide", 60, { expr: "broken" }], ["bolt", 42, { expr: "strain" }], ["doorLean", 42, { expr: "tearProfile" }], ["listen", 60, { expr: "listen" }], ["hold", 60, { expr: "torn" }], ["crouchLift", 60, { expr: "softLit" }], ["slipOn", 55, { expr: "closedSad" }, { u: 0.1 }], ["slipOn", 55, { expr: "closedSad" }, { u: 0.42 }], ["slipOn", 55, { expr: "closedSad" }, { u: 0.7 }], ["slipOn", 55, { expr: "closedSad" }, { u: 1 }], ["tug", 55, { expr: "strain" }, { tight: 0.8, tug: 1 }], ["front", 55, { expr: "understand" }], ["held", 45, { expr: "cry", wind: -1 }], ["draggedBack", 40, { expr: "cry", wind: -1 }, { u: 0.8 }]];
+SHEETS["gudrun-poses"] = () => {
+  DR.mood("tender"); const w = 300, h = 300, z = 1.0, L = PO.map(([p, k, hd, st = {}]) => [p + (st.u !== undefined ? " " + st.u : ""), G.person(p, { x: ["rideBack", "rideBust", "faceBust"].includes(p) ? 190 : p === "lifted" ? 190 : p === "held" ? 130 : 148, y: p === "draggedBack" ? 60 : p.startsWith("ride") || p === "faceBust" ? 90 : 62, k, t: 0.4, ...st }, hd).svg]);
+  return grid(L, 4, w, h);
+};
+SHEETS.big = () => { DR.mood("tender"); const n = process.env.POSE ?? "rideBack", d = PO.filter((q) => q[0] === n), k = +(process.env.K ?? 230), L = d.map(([p, , hd, st = {}]) => [p, G.person(p, { x: 430, y: 210, k, t: 0.4, ...st }, hd).svg]); return grid(L, 1, 900, 1150); };
 export const page = ([w, h, body], bg = "#20285f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
 if (process.argv[1]?.endsWith("dr-gudrun-proof.mjs")) {
   const { chromium } = createRequire("/opt/node-tools/node_modules/playwright/")("/opt/node-tools/node_modules/playwright"), av = process.argv.slice(2), oi = av.indexOf("--out"), out = oi >= 0 ? av.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/dark-river/sheets"; mkdirSync(out, { recursive: true });

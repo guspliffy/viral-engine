@@ -120,13 +120,13 @@ function curlHand(o) {
   const { T, S, sk, w, k } = o, u = clamp(o.u ?? 1), id = DR.uid("g"), out = 46 * ease((u - 0.72) / 0.28), g = (i) => { const v = clamp((u - (i === 0 ? 0 : 0.32 + i * 0.1)) / (i === 0 ? 0.4 : 0.28)); return ease(v) + 0.07 * Math.sin(Math.PI * clamp((v - 0.55) / 0.45)); };
   const row = [[-15, 0], [-2, 1], [11, 2], [23, 3]], P = [], dk = []; let tip = T([0, 0]);
   row.forEach(([y, i]) => { const v = g(i); if (v < 0.02) return; const L = [44, 50, 45, 34][i] * v, lift = -13 * Math.sin(Math.PI * clamp(v)) , C = sample([[-34 + out, y * 0.8], [-6 + out, y - 2 + lift * 0.4], [out + L * 0.55, y - 1 + lift], [out + L, y + 6 * v + lift * 0.3]].map(T), 4), W0 = [10, 10, 9.6, 8.6][i] * o.slim * S; P.push(tubePts(C, (s) => W0 * lerp(1, 0.84, s))); if (i === 1 || i === 0) tip = C[C.length - 1];
-    if (o.dead) { const n = C.length; dk.push(`<path d="${path(tubePts(C.slice(n - 5), W0 * 1.4))}" fill="${sk.tip}" opacity="0.5"/><path d="${path(tubePts(C.slice(n - 3), W0 * 1.4))}" fill="${sk.tip}" opacity="0.75"/>`); } });
-  if (out > 1) P.push([[-34 - out, -17], [-30 + out, -20], [-4 + out, -24], [8 + out, -10], [8 + out, 16], [-6 + out, 28], [-30 + out, 22], [-34 - out, 17]].map(T));
+    if (o.dead) { const n = C.length; dk.push([tubePts(C.slice(n - 5 - (i % 2)), W0 * 1.35), tubePts(C.slice(n - 3), W0 * 1.35)]); } });
+  if (out > 1) P.push([[-36, -16], [-24 + out * 0.6, -19], [-4 + out, -24], [8 + out, -10], [8 + out, 16], [-6 + out, 28], [-24 + out * 0.6, 21], [-36, 16]].map(T));
   if (out > 8) { const v = (out - 8) / 38, C = sample([[-34 + out, -10], [-14 + out, -26 - 6 * v], [4 + out, -34 * v - 6]].map(T), 4); P.push(tubePts(C, (s) => lerp(12, 8.6, s) * S)); }
   if (!P.length) return { svg: "", under: "", over: "", at: { wrist: T([-40, 0]), tip, thumb: tip, grip: T([0, 0]) } };
   const a = T([-32, 0]), b = T([-3, 0]);
   const fade = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"><stop offset="0" stop-color="${M.blackD}"/><stop offset="1" stop-color="${M.blackD}" stop-opacity="0"/></linearGradient>`, R = [[-90, -70], [-2, -70], [-2, 70], [-90, 70]].map(T);
-  const over = `<defs>${fade}</defs>` + uni(P, sk.f, { k, w, shade: sk.s, so: 0.8, sh: [-0.018, -0.03], inside: dk.join("") + `<path d="M${R.map((p) => p.map(f1).join(" ")).join("L")}Z" fill="url(#${id})"/>` });
+  const over = `<defs>${fade}</defs>` + uni(P, sk.f, { k, w, shade: sk.s, so: 0.8, sh: [-0.018, -0.03], inside: (dk.length ? `<path d="${joined(dk.map((d) => d[0]))}" fill="${sk.tip}" opacity="0.42"/><path d="${joined(dk.map((d) => d[1]))}" fill="${sk.tip}" opacity="0.8"/>` : "") + `<path d="M${R.map((p) => p.map(f1).join(" ")).join("L")}Z" fill="url(#${id})"/>` });
   if (o.owner) logHand({ owner: o.owner, wrist: T([-40 + out, 0]), tip, grip: T([0, 0]), pose: "curl", headH: k, big: true, arm: true, cover: "the wrist is inside the coat's arm hole" });
   return { svg: over, under: "", over, at: { wrist: T([-40 + out, 0]), tip, thumb: tip, grip: T([0, 0]) } };
 }
