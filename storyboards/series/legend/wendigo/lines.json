@@ -1,0 +1,228 @@
+{
+ "_about": "The Wendigo (folklore, recipe A), v2 22 Dec 2026. N narrator, K Josie (10), B her brother (8), D Dad (38). Spoken WIN-dih-goh. VoxCPM2; narrator read 15 % faster. Very short lines got a word more, because they come out rushed. Never the word 'whisper', 'quiet' or 'small' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of ten, normal speaking voice at full volume, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "B": {
+   "ref": "engine/voice/targets/teo-ref.wav",
+   "style": "a real boy of eight, normal speaking voice at full volume, serious, natural",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a real father of about 38, normal speaking voice at full volume, warm and gentle",
+   "steps": 30,
+   "cfg": 2.0,
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "K",
+   "Dad gets taller every night.",
+   "uneasy, matter of fact"
+  ],
+  [
+   "L02",
+   "D",
+   "Eat, little one. I'm not hungry.",
+   "loving, smiling, tired"
+  ],
+  [
+   "L03",
+   "N",
+   "The Ojibwe have a word for that. Windigo.",
+   "dark, steady, clear on the last word"
+  ],
+  [
+   "L04",
+   "D",
+   "You're still so thin.",
+   "tender, a little sad"
+  ],
+  [
+   "L05",
+   "B",
+   "There were three lights across the lake. Now there are two.",
+   "puzzled, thinking"
+  ],
+  [
+   "L06",
+   "N",
+   "Snow up to the windows. Nobody could leave. Nobody but him.",
+   "steady, dark, building"
+  ],
+  [
+   "L07",
+   "B",
+   "And when they're all gone?",
+   "worried"
+  ],
+  [
+   "L08",
+   "K",
+   "Then there's only us.",
+   "flat, afraid"
+  ],
+  [
+   "L09",
+   "N",
+   "The next night, he brought meat.",
+   "dark, intrigued"
+  ],
+  [
+   "L10",
+   "B",
+   "Don't. That's how Dad started.",
+   "urgent, a clear warning"
+  ],
+  [
+   "L11",
+   "K",
+   "Dad? Where did you get it?",
+   "careful, hungry, afraid of the answer"
+  ],
+  [
+   "L12",
+   "N",
+   "One bean in four days.",
+   "grim, with pity"
+  ],
+  [
+   "L13",
+   "D",
+   "That's better, little one.",
+   "pleased, loving"
+  ],
+  [
+   "L14",
+   "D",
+   "And you're still so thin.",
+   "tender, a little sad"
+  ],
+  [
+   "L15",
+   "K",
+   "He's feeding us.",
+   "trying to believe it"
+  ],
+  [
+   "L16",
+   "B",
+   "He's fattening us.",
+   "certain, scared"
+  ],
+  [
+   "L17",
+   "K",
+   "He's still Dad.",
+   "stubborn, close to tears"
+  ],
+  [
+   "L18",
+   "N",
+   "A Windigo grows with every meal. So it's never full.",
+   "dark, steady"
+  ],
+  [
+   "L19",
+   "B",
+   "Its heart is ice. Mama melted one once. With hot fat.",
+   "very serious, remembering"
+  ],
+  [
+   "L20",
+   "K",
+   "Candles are fat.",
+   "sudden idea, clear"
+  ],
+  [
+   "L21",
+   "B",
+   "Is five enough?",
+   "anxious"
+  ],
+  [
+   "L22",
+   "D",
+   "Little ones? I'm home.",
+   "warm, loving, slow, happy to be home"
+  ],
+  [
+   "L23",
+   "D",
+   "No. Too thin.",
+   "gentle, disappointed"
+  ],
+  [
+   "L24",
+   "D",
+   "There. You're not thin anymore.",
+   "loving, pleased, slow"
+  ],
+  [
+   "L25",
+   "K",
+   "You gave us everything, Dad. Now you eat.",
+   "brave, crying, loud"
+  ],
+  [
+   "L26",
+   "D",
+   "I'm not hungry.",
+   "breaking, fighting himself, sad"
+  ],
+  [
+   "L27",
+   "K",
+   "Yes, you are.",
+   "loving, firm, crying"
+  ],
+  [
+   "L28",
+   "N",
+   "What fell into the snow was no bigger than a fist.",
+   "calm, amazed"
+  ],
+  [
+   "L29",
+   "D",
+   "Josie? You're freezing.",
+   "weak, confused, loving"
+  ],
+  [
+   "L30",
+   "D",
+   "Stand up straight.",
+   "warm, forcing a smile"
+  ],
+  [
+   "L31",
+   "B",
+   "Josie got taller last night!",
+   "laughing, proud of her"
+  ],
+  [
+   "L32",
+   "D",
+   "How many candles are left?",
+   "very controlled, frightened, slow"
+  ],
+  [
+   "L33",
+   "B",
+   "None. We used them all.",
+   "innocent, plain"
+  ]
+ ]
+}
