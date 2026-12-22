@@ -65,11 +65,11 @@ export function snowShed({ t, t0, from, n = 16, seed = 1, r = 9, floor = 2000, l
 
 // ================================================================ 8: the lake
 function s8(t, x) {
-  const st = x.cues.steps, n0 = 5;   // footfall i lands on print n0 + i: the row ends under his feet
+  const st = x.cues.steps, n0 = 4;   // footfall i lands on print n0 + i: the row ends under his feet
   const f = t < st[0] ? rng(t, st[0] - 0.6, st[0]) - 1 : st.reduce((v, a, i) => { const b = st[i + 1] ?? a + 0.6; return t >= a ? i + (t < b ? (t - a) / (b - a) : 1) : v; }, 0);   // steps done
   const all = WO.lake({ t, front: false, prints: { n: 12, night: 1 } }).at.prints, on = Math.max(0, Math.floor(f + 1e-6) + 1), L = WO.lake({ t, lights: [1, 1], prints: { n: n0 + on, night: 1 } });
   const P = (i) => all[clamp(Math.round(i), 0, all.length - 1)], mid = (i) => { const a = P(i), b = P(i + 1); return [(a.x + b.x) / 2, (a.y + b.y) / 2]; }, i = n0 - 1 + Math.floor(f), u = f - Math.floor(f), v = lerp(u, ease(u), 0.55), a = mid(i), b = mid(i + 1), q = [lerp(a[0], b[0], v), lerp(a[1], b[1], v)];
-  const h = 40 + (q[1] - 800) * 0.42, z = 1.02 + 0.05 * ease(x.u);
+  const h = 58 + (q[1] - 800) * 0.36, z = 1.02 + 0.05 * ease(x.u);
   const man = B.walkFar({ x: q[0], y: q[1] + 3, h, phase: f + 0.5 });
   const wind = WO.powder(t * 0.8, 0.8, { seed: 9, n: 46 });
   return cam(L.back + man + L.front + wind, z, 520, 930, 0, 0);
@@ -98,18 +98,18 @@ function handShot(t, x, { z = 1, c = [540, 1000], face = {}, body = {}, josie = 
   const d = dad("giantBust", { x: f[0] + 0.40 * k, y: f[1] + 0.24 * k, k, light: -1, t, far: { ring: true, cup: true, grip: g, r: 0.37 * jk, scale: 0.64 * jk / 210 / (k / 1180), ...hand }, ...body }, { x: f[0] + drift(t, 1, 6), y: f[1] + drift(t, 4, 6), glow, detail: 1, ...face });
   const j = warm(wu, () => kid("josie", "held", { x: g[0], y: g[1], k: jk, sleeve: 0.8, t, light: 1, sway: 0.4 * Math.sin(t * 1.7), ...josie, near: typeof josie.near === "function" ? josie.near(g, jk) : josie.near }, { blink: blinkAt(t, 5), ...jh }, potOnly({ in: "fat", ...pr }, lid && ((b) => lid(b, jk))))), P = WX.pot({ ...j.b.at.pot, in: "fat" }).at;
   const S = steam([P.mouth.x, P.mouth.y], d.h.at, P, z);
-  return { d, j, P, svg: WO.handNight({ t, pan }).back + d.main + potGlow(P.mouth.x, P.mouth.y, 430 * z, Math.min(1, glow * 1.1)) + inCup(d, (S.behind ?? "") + j.svg, g[1] + 2.35 * jk) + (S.front ?? (typeof S === "string" ? S : "")) };
+  return { d, j, P, svg: WO.handNight({ t, pan }).back + d.main + potGlow(P.mouth.x, P.mouth.y, 430 * z, Math.min(1, glow * 1.1)) + inCup(d, (S.behind ?? "") + j.svg, g[1] + 2.12 * jk) + (S.front ?? (typeof S === "string" ? S : "")) };
 }
 function s25(t, x) {
   const L = "L25", lo = x.cues.lidOff, dadW = x.word(L, 4), now = x.word(L, 5), B2 = x.framing === "B";
   const lid = ss(t, lo - 0.12, lo + 0.3), hit = ss(t, lo + 0.25, lo + 0.75), up = 0.06 * ss(t, now - 0.1, now + 0.25);
-  const out = ss(t, lo - 0.06, lo + 0.34), gone = ss(t, lo + 0.42, lo + 0.95); let gq = [0, 0];
+  const out = ss(t, lo - 0.14, lo + 0.52), gone = ss(t, lo + 0.6, lo + 1.14); let gq = [0, 0];
   const hold = (g, k) => { gq = g; const p = [lerp(0.2, -1.02, out), lerp(-0.96, -0.72, out) - 0.42 * Math.sin(Math.PI * out) + 1.0 * gone]; return [g[0] + p[0] * k, g[1] + p[1] * k]; };
   const g = rng(t, lo + 0.02, lo + 0.85), roll = 1 - (1 - g) ** 1.7;
   const R = handShot(t, x, {
-    z: B2 ? 1.2 : 1, c: B2 ? [420, 1130] : [540, 1000], wu: lerp(0.3, 0.75, hit),
+    z: B2 ? 1.35 : 1, c: B2 ? [500, 1150] : [540, 1000], wu: lerp(0.3, 0.75, hit),
     face: { expr: { from: "mouthOpen", to: "waiting", u: 0.55 * ss(t, x.t0 + 0.3, x.t0 + 1.1) }, open: keys(t, [[x.t0, 0.85], [x.t0 + 0.3, 0.8], [x.t0 + 1.2, 0.3], [lo + 0.3, 0.3], [lo + 0.8, 0.62]]), look: [-0.8, keys(t, [[lo, 0.45], [lo + 0.3, 0.75]])], blink: Math.max(ss(t, dadW, dadW + 0.16) * (1 - ss(t, dadW + 0.26, dadW + 0.5)), 0.28 * hit), pitch: 8 + 3 * ss(t, dadW, dadW + 0.6), roll: -18 - 2 * ss(t, dadW + 0.1, dadW + 0.7) + ring(t, lo + 0.45, 0.8, 0.9, 2) },
-    glow: 0.18 + 0.72 * hit, josie: { near: B2 ? (g, k) => ({ grip: hold(g, k), pose: "onLid", top: true, ang: lerp(20, 150, out) }) : undefined, lean: 4 * ss(t, now - 0.1, now + 0.25) + 2 * drift(t, 3) }, jh: { expr: { from: "tender", to: "brave", u: ss(t, now - 0.3, now) }, look: [0.8, -0.7], talk: x.talk(L, t), dyaw: 0, pitch: -8 - 4 * ss(t, now - 0.1, now + 0.2) },
+    glow: 0.18 + 0.72 * hit, josie: { near: B2 ? (g, k) => ({ grip: hold(g, k), pose: "onLid", top: true, ang: lerp(20, 128, out) }) : undefined, lean: 4 * ss(t, now - 0.1, now + 0.25) + 2 * drift(t, 3) }, jh: { expr: { from: "tender", to: "brave", u: ss(t, now - 0.3, now) }, look: [0.8, -0.7], talk: x.talk(L, t), dyaw: 0, pitch: -8 - 4 * ss(t, now - 0.1, now + 0.2) },
     lid: (b, k) => out > 0 && B2 ? { x: hold(gq, k)[0], y: hold(gq, k)[1], ang: -62 * out } : { x: b.at.lid.x, y: b.at.lid.y },
     steam: ([px, py], h, P, z) => { const m = h.mouth, e = h.eyeL, out = [-0.27 * 1180 * z, 0]; return lid < 0.02 ? "" : {
       behind: goldSteam({ from: [px, py + 8 * z], via: [[px + 40 * z, py - 170 * z], [px + 95 * z, py - 330 * z], [px + 50 * z, py - 520 * z], [px + 120 * z, py - 760 * z]], w: 40 * z, t, g: roll * 0.95, a: 0.7, n: 1, seed: 5 }),
@@ -120,7 +120,7 @@ function s25(t, x) {
 function s26(t, x) {
   const c = x.cues, u = ease((t - x.f0) / (x.f1 - x.f0));
   if (x.framing === "A") {
-    const L = "L26", tn = ss(t, x.t0 + 0.12, x.t0 + 0.66), lead = ss(t, x.t0 + 0.02, x.t0 + 0.3), melt = x.word(L, "not") ?? 83.8, warm = ss(t, melt - 0.1, melt + 0.35), back = ss(t, melt - 0.15, melt + 0.35);
+    const L = "L26", tn = ss(t, x.t0 + 0.1, x.t0 + 0.74), lead = ss(t, x.t0 + 0.02, x.t0 + 0.3), melt = x.word(L, "not") ?? 83.8, warm = ss(t, melt - 0.1, melt + 0.35), back = ss(t, melt - 0.15, melt + 0.35);
     const F = { face: [650, 1010], k: 1080, g: [140, 1600], jk: 300 };
     const R = handShot(t, x, { F, face: { expr: { from: "waiting", to: { name: "turnAway" }, u: tn * 0.7 * (1 - 0.65 * back) }, yaw: -34 + 82 * tn - 10 * back + ring(t, x.t0 + 0.62, 2, 1.1, 3), pitch: 8 + 5 * tn - 4 * back, roll: -18 + 24 * tn - 3 * back, look: [lerp(-0.8, 0.75, lead) - 1.35 * back, 0.55 - 0.1 * back], talk: x.talk(L, t), blink: Math.max(0.35 * tn * (1 - back), ss(t, melt - 0.42, melt - 0.24) * (1 - ss(t, melt - 0.1, melt + 0.12))), warm },
       glow: lerp(0.9, 0.55, tn), josie: {}, jh: { expr: "brave", look: [0.8, -0.8], pitch: -14, tear: 0.3 * u },
@@ -135,10 +135,10 @@ function s26(t, x) {
       steam: ([px, py]) => goldSteam({ from: [px + 130, py + 16], via: [[px + 200, py - 110], [px + 320, py - 210], [px + 300, py - 380], [px + 390, py - 560]], w: 58, t, a: 0.7, n: 2, seed: 4 }) });
     return cam(R.svg, 1 + 0.035 * u, 420, 940);
   }
-  const [p0, p1] = c.pour, tip = ss(t, p0 - 0.05, p0 + 0.45), F = { face: [735, 1040], k: 1180, g: [262, 1110], jk: 230 };
+  const [p0, p1] = c.pour, tip = ss(t, p0 - 0.05, p0 + 0.9), F = { face: [735, 1040], k: 1180, g: [262, 1110], jk: 230 };
   let st = [0, 0];
-  const R = handShot(t, x, { F, face: { expr: "childOpen", open: 0.85 + 0.05 * Math.sin(t * 5), yaw: -34, roll: -20, pitch: -8, look: [-0.8, 0.5], warm: 0.6, blink: 1 }, glow: 0.85, josie: { pour: 0.98 * tip, lean: 3 * tip }, jh: { expr: "tender", look: [0.7, 0.4], tear: 0.8, pitch: 2 + 8 * tip },
-    steam: ([px, py], h, P) => { st = [P.lip.x, P.lip.y]; const m = h.mouth, pour = rng(t, p0 + 0.25, p1 + 0.05); return { front: WX.pourStream({ from: st, to: [m[0], m[1] + 26], u: pour, w: 34, t, steam: 0 }).svg + goldSteam({ from: [m[0] + 60, m[1] + 30], via: [[m[0] + 130, m[1] - 90], [m[0] + 90, m[1] - 230], [m[0] + 210, m[1] - 330], [m[0] + 190, m[1] - 520]], w: 52, t, g: rng(t, p0 + 0.4, p0 + 1.3), a: 0.85, n: 2, seed: 7 }) }; } });
+  const R = handShot(t, x, { F, face: { expr: "childOpen", open: 0.85 + 0.05 * Math.sin(t * 5), yaw: -34, roll: -20, pitch: -8, look: [-0.8, 0.5], warm: 0.6, blink: 1 }, glow: 0.85, josie: { pour: 0.98 * tip, lean: 3 * tip }, jh: { expr: "tender", look: [0.9, lerp(0.3, 0.9, tip)], tear: 0.8, pitch: 2 + 12 * tip },
+    steam: ([px, py], h, P) => { st = [P.lip.x, P.lip.y]; const m = h.mouth, pour = rng(t, p0 + 0.45, p1 + 0.3); return { front: WX.pourStream({ from: st, to: [m[0], m[1] + 26], u: pour, w: 34, t, steam: 0 }).svg + goldSteam({ from: [m[0] + 60, m[1] + 30], via: [[m[0] + 130, m[1] - 90], [m[0] + 90, m[1] - 230], [m[0] + 210, m[1] - 330], [m[0] + 190, m[1] - 520]], w: 40, t, g: 1 - (1 - rng(t, p0 + 0.4, p0 + 0.9)) ** 2, a: 0.7 * rng(t, p0 + 0.4, p0 + 0.7), n: 2, seed: 7 }) + goldSteam({ from: [px + 20, py + 10], via: [[px + 90, py - 110], [px + 60, py - 250], [px + 150, py - 400]], w: 40, t, a: 0.8 * (1 - 0.5 * tip), n: 2, seed: 4 }) }; } });
   return cam(R.svg, 1.02 + 0.04 * u, 560, 1080);
 }
 
@@ -160,7 +160,7 @@ function s27(t, x) {
   const S = WO.snowField({ t, hor: 640, second: false }), f = S.at.hollow, veil = 1 - ss(t, x.f0 + 0.5, x.f1);
   const d = dad("hug", { x: 668, y: 1395, k: 78, g: 0, t, u: 0, light: -1 }, { expr: "dazed", look: [0, 1], pitch: 26, roll: 18 }), id = WL.uid("fg");
   const rk = ring(t, 89.55, 1, 1.35, 2.6), I = WX.iceHeart({ x: 470, y: 1630, k: 31, t, light: -1, rock: rk, steam: 0.75 });
-  const Pt = WX.pot({ x: 1165, y: 1700, k: 27, ang: -62, clean: true, light: -1 }).svg;
+  const Pt = WX.pot({ x: 1225, y: 1700, k: 27, ang: -62, clean: true, light: -1 }).svg;
   const fg = Pt + WO.drift([[-40, 1560], [140, 1585], [330, 1612], [520, 1622], [700, 1600], [880, 1560], [1120, 1540]], 1990, 5, -1, { k: 0.9 }) + `<ellipse cx="476" cy="1640" rx="196" ry="30" fill="${M.printD}" opacity=".75"/>` ;
   return cam(S.back + d.main + S.front + WO.avalanche({ u: av, t }) + fg + I.svg, 1 + 0.045 * ease(u), 480, 1500) + WO.powder(t, 0.45 + 0.55 * veil, { seed: 5, n: 90, v: 1.1 });
 }
@@ -170,12 +170,12 @@ function s28(t, x) {
   const c = x.cues, u = ease((t - x.f0) / (x.f1 - x.f0)), L = "L29";
   if (x.framing === "A") {
     const S = WO.snowField({ t }), f = S.at.hollow, hu = rng(t, c.hug - 0.45, c.hug + 0.4), sq = ring(t, c.hug + 0.35, 1, 0.9, 2.4), nm = x.word(L, 0);
-    const d = dad("hug", { x: f.x - 96, y: f.y + 60, k: 236, light: 1, t, u: hu, lean: 1.5 * sq }, { expr: { from: "dazed", to: "human", u: ss(t, nm - 0.3, nm + 0.2) }, look: [keys(t, [[nm - 0.5, -0.5], [nm - 0.2, 0.7]]), keys(t, [[nm - 0.5, 0.2], [nm - 0.2, -0.1]])], talk: x.talk(L, t), blink: dadBlink(t, 2) });
+    const d = dad("hug", { x: f.x - 96, y: f.y + 60, k: 236, light: 1, t, u: hu, lean: 1.5 * sq + 0.7 * Math.sin(t * 1.5 - 0.3) }, { expr: { from: "dazed", to: "human", u: ss(t, nm - 0.3, nm + 0.2) }, look: [keys(t, [[nm - 0.5, -0.5], [nm - 0.2, 0.7]]), keys(t, [[nm - 0.5, 0.2], [nm - 0.2, -0.1]])], talk: x.talk(L, t), blink: dadBlink(t, 2) });
     const n = d.b.at.neck, j = kid("josie", "hugged", { x: f.x + 214 + 5 * sq, y: f.y + 78, k: 187, sleeve: 0.8, t, flip: true, lean: 1.2 * Math.sin(t * 1.6), near: { grip: [n[0] - 60, n[1] + 84] }, far: { hide: true } }, { expr: "relieved", blink: blinkAt(t, 5) });
     return cam(S.back + d.body + d.under + j.svg + d.head + d.over + S.front, 1.02 + 0.045 * u, 540, 1000) + WO.powder(t, 0.35, { seed: 12, n: 40, v: 0.6 });
   }
-  const w0 = c.wick, S = WO.snowField({ t, hor: 760, second: false }), P = { x: 170, y: 2210, k: 430 }, b0 = B.dadBody("hug", { ...P, u: 1, t }), m = b0.at.mouth, up = ss(t, w0 - 0.35, w0 - 0.05), off = ss(t, w0 + 0.05, w0 + 0.6), g = [m[0] + 60 + 40 * off, m[1] + lerp(330, 48, up) + 70 * off];
-  const d = dad("hug", { ...P, light: 1, t, u: 1, near: { pose: "hold", grip: g, ang: -70, l: [0.8, 0.76] } }, { expr: { from: "human", to: "dazed", u: ss(t, w0, w0 + 0.4) }, look: [0.6, lerp(-0.1, 0.55, ss(t, w0 + 0.05, w0 + 0.35))], blink: dadBlink(t, 4), dpitch: 5 * off }), n = d.b.at.neck;
+  const w0 = c.wick, S = WO.snowField({ t, hor: 760, second: false }), P = { x: 170, y: 2262, k: 430 }, b0 = B.dadBody("hug", { ...P, u: 1, t }), m = b0.at.mouth, up = ss(t, w0 - 0.42, w0 + 0.02), off = ss(t, w0 + 0.05, w0 + 0.6), g = [m[0] + 60 + 40 * off, m[1] + lerp(230, 48, up) + 70 * off];
+  const d = dad("hug", { ...P, light: 1, t, u: 1, near: { pose: "hold", grip: g, ang: -70, l: [0.8, 0.76] } }, { expr: { from: "human", to: "dazed", u: ss(t, w0, w0 + 0.4) }, look: [0.6, lerp(-0.1, 0.55, ss(t, w0 + 0.05, w0 + 0.35))], blink: dadBlink(t, 4) * (1 - ss(t, w0 - 0.4, w0 - 0.25) * (1 - ss(t, w0 + 0.9, w0 + 1.05))), dpitch: 5 * off }), n = d.b.at.neck;
   const j = kid("josie", "hugged", { x: P.x + 548, y: P.y + 55, k: 341, sleeve: 1, t, flip: true, near: { grip: [n[0] - 108, n[1] + 150] }, far: { hide: true } }, { expr: "relieved" });
   const wick = WX.wick({ x: lerp(m[0] + 8, g[0] + 6, ss(t, w0 - 0.02, w0 + 0.1)), y: lerp(m[1] + 4, g[1] - 18, ss(t, w0 - 0.02, w0 + 0.1)), k: 16, ang: lerp(-20, -75, off) }).svg;
   return cam(S.back + d.body + d.under + j.svg + d.head + d.over + wick, 1 + 0.04 * u, 430, 900) + WO.powder(t, 0.3, { seed: 14, n: 40, v: 0.6 });
