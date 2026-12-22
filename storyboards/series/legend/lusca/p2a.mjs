@@ -39,29 +39,30 @@ const aim = (st, who) => { if (who === "boy") BOY = st; return st; };
 const TUG = [1.55, 1.95, 2.35], PULL = 2.95;
 const pulse = (u) => (u <= 0 ? 0 : u < 4 / 30 ? sm(u / (4 / 30)) : u < 10 / 30 ? 1 - sm((u - 4 / 30) / (6 / 30)) : 0);
 const tugs = (u) => TUG.reduce((s, t) => s + pulse(u - t), 0), answer = (u) => pulse(u - PULL);
-const FIST = { papa: [330, 930], boy: [750, 930] }, KB = 430;                                   // the fists' grip px at rest (330 px between the closed fists), px per head
+const FIST = { papa: [375, 930], boy: [705, 930] }, KB = 430;                                   // the fists' grip px at rest (330 px apart), px per head
 const KC = [540, 930], knotS = (c) => c.x.view.o.over.F / 2190, kpt = (c, p) => { const s = knotS(c); return [KC[0] + (p[0] - KC[0]) * s, KC[1] + (p[1] - KC[1]) * s]; };   // the slow push scales the insert about the rope
-const SH = { papa: [-1.62, -0.36], boy: [1.36, -0.24] };                                        // shoulder from the fist, in heads: the elbow hangs out of the frame, the forearm rises into it
+const SH = { papa: [-1.7, -0.36], boy: [1.42, -0.24] };                                        // shoulder from the fist, in heads: the elbow hangs out of the frame, the forearm rises into it
 function place14(c) {
-  if (c.x.fr === "A") return { papa: c.seatAt(P.papa, [...twoK.papa, 24], {}), boy: c.seatAt(P.boy, [...twoK.boy, 24], {}) };
+  if (c.x.fr === "A") return { papa: c.seatAt(P.papa, [10, -38, 24], {}), boy: c.seatAt(P.boy, [10, 38, 24], {}) };   // wider apart than in 15 and 16: boards between their feet
   const k = KB * knotS(c), one = (who, yaw, side) => {   // the seat that brings the shoulder to its px, out of the frame
     const s0 = c.seatAt(P[who], [...twoK[who], 24], { k }), A = who === "papa" ? Ap : Ab, h = s0.floor - s0.seat[1], g = kpt(c, FIST[who]), to = [g[0] + SH[who][0] * k, g[1] + SH[who][1] * k];
     const st = stiffSit(A, 0, { k, yaw, seat: s0.seat, floor: s0.floor, shake: 0, hands: "knees" }), q = lim(who, st, side).shoulder, seat = [s0.seat[0] + to[0] - q[0], s0.seat[1] + to[1] - q[1]];
     return { seat, k, floor: seat[1] + h };
   };
-  return { papa: one("papa", 35, "L"), boy: one("boy", -35, "R") };
+  return { papa: one("papa", 8, "L"), boy: one("boy", -8, "R") };
 }
-const papa14 = (fr) => live(P.papa, sitter("papa", { yaw: 35, expr: "tender", shake: 0, tweak: (st, u) => {
+const papa14 = (fr) => live(P.papa, sitter("papa", { yaw: fr === "A" ? 35 : 8, expr: "tender", shake: 0, tweak: (st, u) => {
   const c = CUR, boy = BOY, sp = c.x.talk("L10", c.t);
   expr(st, { state: "tender", talk: sp }); head(st, { nod: 14 * sm(ramp(u, 0.3, 0.55)) * (1 - sm(ramp(u, 0.9, 1.2))) });
   if (fr === "A") {   // both hands go to the boy's right wrist: the right under it, the left thumb on the knot
-    const w = boy ? lim("boy", boy, "R").wrist : [554, 1230], k = st.at.k;
+    const w = boy ? lim("boy", boy, "R").wrist : [554, 1230], k = st.at.k, f = st.pose.feet, d = 0.45 * Math.sign(f.R.ball[0] - f.L.ball[0]);
+    f.L.ball = [f.L.ball[0] + d, f.L.ball[1], f.L.ball[2]]; st.pose.legPoles.L = [st.pose.legPoles.L[0] + d, st.pose.legPoles.L[1], st.pose.legPoles.L[2]];   // his left foot stands by his right one, not between the boy's
     st = reach(Ap, st, "R", [w[0] + 0.05 * k, w[1] + 0.22 * k], u, 0.1, 1.95, { ramp: 0.35 });
     st = reach(Ap, st, "L", [w[0] - 0.05 * k, w[1] - 0.05 * k], u, 0.2, 1.95, { ramp: 0.35 });
   } else { const g = kpt(c, FIST.papa); st = reach(Ap, st, "L", () => [g[0] - 70 * tugs(u), g[1]], u, -9, 99, { pose: "hold" }); }
   return st;
 } }), { seed: 3, amount: fr === "A" ? 0.5 : 0, idle: fr === "A" ? 1 : 0 });
-const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: "wonder", shake: 0, tweak: (st, u) => {
+const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: fr === "A" ? -35 : -8, expr: "wonder", shake: 0, tweak: (st, u) => {
   head(st, { nod: -8 });   // looks up at him
   if (fr === "B") { const g = kpt(CUR, FIST.boy); st = reach(Ab, st, "R", () => [g[0] - 30 * tugs(u) + 60 * answer(u), g[1]], u, -9, 99, { pose: "hold" }); }
   return aim(st, "boy");
@@ -69,7 +70,7 @@ const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: "wonder", shak
 const L14 = { A: { papa: papa14("A"), boy: boy14("A") }, B: { papa: papa14("B"), boy: boy14("B") } };
 function shot14(t, x) {
   const u = t - x.t0, fr = x.fr || "A", B = fr === "B", Ls = L14[fr];
-  return scene(x, t, { rope: B ? false : { mode: "between", sag: 26 }, boat: B ? { coil: false } : undefined, zoom: B ? undefined : { s: 1.25, x: 540, y: 859, to: [540, 715] },
+  return scene(x, t, { rope: B ? false : { mode: "between", sag: 26 }, boat: B ? { coil: false, fish: false } : undefined, zoom: B ? undefined : { s: 1.25, x: 540, y: 859, to: [540, 715] },
     boy: (c) => { CUR = c; PL = place14(c); return (BOY = Ls.boy(u)); }, papa: (c) => { CUR = c; return Ls.papa(u); },
     lusca: !B ? undefined : (c) => {
       const pi = c.info.papa, bi = c.info.boy, k = pi.at.k, a = wristLoop(P.papa, pi.pose, pi.at, "L", { k }), b = wristLoop(P.boy, bi.pose, bi.at, "R", { k });
@@ -106,10 +107,11 @@ function shot15(t, x) {
     boy: (c) => { CUR = c; PL = place15(c); return Ls.boy(u); }, papa: (c) => { CUR = c; return Ls.papa(u); } });
 }
 
-// ============================================================================================================ SHOT 16  37.20-39.60  F-RING (zoom 1.5 as the composer's proof)
-// hands (board t): N1 37.90, S1 38.35, N2 38.80, S3 39.10, N4 39.10, S4 39.20, S2 39.30, N3 39.45. Heads: to N1 (left) 37.90, to S1 (right) 38.35, still 38.80; then shoulder to shoulder.
-const HANDS16 = [["L", 40, 37.9], ["R", 70, 38.35], ["L", 150, 38.8], ["R", 215, 39.1], ["L", 195, 39.1], ["R", 205, 39.2], ["R", 20, 39.3], ["L", 100, 39.45]];
-const knock = (t) => HANDS16.reduce((s, h) => s + (t > h[2] ? 3 * Math.exp(-(t - h[2]) / 0.12) * ramp(t, h[2], h[2] + 0.02) : 0), 0);
+// ============================================================================================================ SHOT 16  37.20-39.60  F-RING, a longer lens from farther back: the two are big AND the near rails stay in the picture
+// hands (board t): left 37.90, right 38.35, then the two on the near rails in the foreground 38.80 / 39.10, the rest by 39.45. Heads: left 37.90, right 38.35, still 38.80; then shoulder to shoulder.
+const HANDS16 = [["L", 92, 37.9, 215], ["R", 98, 38.35, 215], ["L", -178, 38.8, 280], ["R", -178, 39.1, 280], ["L", 150, 39.2, 200], ["R", 160, 39.3, 200], ["R", 45, 39.45, 230]];   // side, boat X, landing, hand px
+const CAM16 = { C: [-900, 0, 320], yaw: 0, pitch: 14.5, F: 8000, cx: 540, cy: 860 };
+const hit = (t) => HANDS16.reduce((s, h) => { const v = (t - h[2]) / 0.2; if (v > 0 && v < 1) { s.px += 3 * (1 - v); s.deg += (h[0] === "L" ? -1 : 1) * Math.cos(v * 9) * (1 - v); } return s; }, { px: 0, deg: 0 });   // each landing: 3 px and 1 deg of roll, gone in 6 f
 const gaze = (who, u) => { const Y = who === "papa" ? 35 : -35, L = -50, R = 50, a = 0.7, b = 1.15, d = 1.6;   // u of 37.90 / 38.35 / 38.80 are 0.70 / 1.15 / 1.60; 6 f turns
   const v = u < a ? Y : u < b ? lerp(Y, L, ramp(u, a, a + 0.2)) : u < d ? lerp(L, R, ramp(u, b, b + 0.2)) : lerp(R, Y, ramp(u, d, d + 0.25)); return v - Y; };
 const together = (u) => sm(ramp(u, 1.6, 2.0));                                              // 38.80-39.20: y -27 -> -23, 27 -> 21
@@ -124,11 +126,11 @@ const papa16 = live(P.papa, sitter("papa", { yaw: 35, expr: "held", shake: 0.15,
   return st;
 } }), { seed: 3, amount: 0.15, idle: 0 });
 const boy16 = live(P.boy, sitter("boy", { yaw: -35, expr: "held", shake: 0.15, tweak: (st, u) => { head(st, { yaw: gaze("boy", u), nod: 0 }); return aim(st, "boy"); } }), { seed: 7, amount: 0.15, idle: 0 });
-function shot16(t, x) {
-  const u = t - x.t0;
-  return scene(x, t, { zoom: { s: 1.5, x: 540, y: 1150, to: [540, 1100] }, shake: knock(t), bubbles: false,
+function shot16(t, x0) {
+  const u = t - x0.t0, h = hit(t), x = { ...x0, pose: { ...x0.pose, roll: x0.pose.roll + clamp(h.deg, -1, 1) }, view: { ...x0.view, o: { ...x0.view.o, over: { ...CAM16, F: CAM16.F * (1 + 0.03 * x0.p) } } } };
+  return scene(x, t, { shake: Math.min(3, h.px), bubbles: false, boat: { coil: false },
     boy: (c) => { CUR = c; PL = place16(c, u); return (BOY = boy16(u)); }, papa: (c) => { CUR = c; return papa16(u); },
-    lusca: (c) => c.rim(HANDS16.map(([side, X, tb], i) => ({ side, X, t0: tb - x.t0, seed: 3 + i }))) });
+    lusca: (c) => c.rim(HANDS16.map(([side, X, tb, w], i) => ({ side, X, t0: tb - x.t0, seed: 3 + i, k: w }))) });
 }
 
 export const shots = [{ shot: 14, draw: shot14 }, { shot: 15, draw: shot15 }, { shot: 16, draw: shot16 }].map((s) => ({ shot: s.shot, draw: (t, x) => s.draw(t, x) }));
