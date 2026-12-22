@@ -276,3 +276,141 @@ function floor(V, y0, seed, o = {}) {
   }
   return s;
 }
+// ---------------------------------------------------------------- the night outside (doorway, SPLIT)
+export function snowfall(t, o = {}) {
+  const { n: N = 70, wind = 0.3, box: B = [-60, -60, 1140, 1980], depth = null, seed = 1 } = o, [x0, y0, x1, y1] = B, w = x1 - x0, h = y1 - y0;
+  let s = "";
+  for (let i = 0; i < N; i++) {
+    const d = depth ?? i % 3, sz = [4.2, 7.5, 13][d] * (0.7 + 0.6 * hash(seed + i * 1.7)), sp = [34, 66, 118][d] * (0.85 + 0.3 * hash(seed + i * 2.9)), dr = wind * [26, 55, 105][d];
+    const x = x0 + ((((hash(seed + i * 3.1) * w + t * dr + Math.sin(t * 0.7 + i) * 7 * (d + 1)) % w) + w) % w), y = y0 + ((((hash(seed + i * 5.3 + 1) * h + t * sp) % h) + h) % h), r = sz / 2;
+    const fill = d === 0 ? mix(M.snowL, M.sky2, 0.4) : d === 1 ? M.snowL : E.white, a = [0.65, 0.88, 0.96][d];
+    s += `<path d="${smoothPath([[x - r, y], [x - r * 0.2, y - r * (0.9 + 0.2 * hash(seed + i)) ], [x + r, y - r * 0.1], [x + r * 0.3, y + r * 1.0]], true, 0.6)}" fill="${fill}" opacity="${a}"/>`;
+  }
+  return s;
+}
+// a drift: scalloped top edge made of soft bumps, filled down to yb; a lighter cap runs along the top edge
+function drift(x0, x1, yTop, yb, bump, amp, seed, fill, cap, shadow, w = W2) {
+  let edge = `M${f(x0)},${f(yTop)}`; const N = Math.ceil((x1 - x0) / bump); let x = x0;
+  for (let i = 0; i < N; i++) { const bw = bump * (0.75 + 0.5 * hash(seed + i)), nx = Math.min(x1, x + bw), up = amp * (0.6 + 0.8 * hash(seed + i * 3 + 1)), yy = yTop + amp * 0.6 * Math.sin(i * 0.9 + seed); edge += ` Q${f((x + nx) / 2)},${f(yy - up)} ${f(nx)},${f(yy + jt(seed + i * 7, amp * 0.2))}`; x = nx; }
+  const d = `${edge} L${f(x1)},${f(yb)} L${f(x0)},${f(yb)}Z`, id = DR.uid("dr");
+  const ex = `<path d="${d}" fill="${cap}"/><path d="${d}" fill="${fill}" transform="translate(0,${f(10 + amp * 0.5)})"/>` + patches([x0, yTop + 30, x1, yb], [shadow, cap], seed + 2, 4, 0.3) + dabs([x0, yTop + 30, x1, yb], Math.round((x1 - x0) / 70), seed + 4, [cap], 24, 3, 0.5) + dabs([x0, yTop + 40, x1, yb], Math.round((x1 - x0) / 90), seed + 6, [shadow], 30, 3.4, 0.45);
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${ex}</g>${inkd(edge, w, seed, mix(E.ink, M.snowD, 0.4))}`;
+}
+function twigs(x, y, h, seed) {
+  let g = "", d = "";
+  const rec = (px, py, ang, L, dep, sd) => { const nx = px + Math.sin(ang) * L, ny = py - Math.cos(ang) * L; d += `M${f(px)},${f(py)} L${f(nx)},${f(ny)}`; if (dep > 0) { rec(nx, ny, ang - 0.5 - 0.3 * hash(sd), L * 0.68, dep - 1, sd * 1.7 + 1); rec(nx, ny, ang + 0.45 + 0.3 * hash(sd + 3), L * 0.7, dep - 1, sd * 1.3 + 2); } };
+  rec(x, y, jt(seed, 0.12), h * 0.4, 3, seed + 1);
+  g += `<path d="${d}" fill="none" stroke="${tone(M.birch, E.ink, 0.5)}" stroke-width="3.4" stroke-linecap="round"/>`;
+  return g;
+}
+function church(x, yb, w, h, lit, seed) {
+  const s = w / 100, tar = M.tar, trim = M.trim, snowc = M.snowL;
+  let g = "";
+  const nave = smoothPath([[x - 46 * s, yb], [x - 46 * s, yb - h * 0.3], [x - 14 * s, yb - h * 0.3], [x - 14 * s, yb - h * 0.12], [x + 44 * s, yb - h * 0.12], [x + 44 * s, yb]], true, 0.06);
+  g += shp(nave, tar, patches([x - 46 * s, yb - h * 0.3, x + 44 * s, yb], [M.tarL, E.ink], seed + 1, 3, 0.3), W2, seed);
+  // tall tower and spire, steep roof over the nave
+  const tower = smoothPath([[x - 46 * s, yb - h * 0.28], [x - 36 * s, yb - h * 0.62], [x - 30 * s, yb - h * 0.62], [x - 28 * s, yb - h * 0.82], [x - 30 * s, yb - h * 0.92], [x - 30 * s, yb - h * 0.98], [x - 24 * s, yb - h * 0.98], [x - 22 * s, yb - h * 0.62], [x - 14 * s, yb - h * 0.3]], true, 0);
+  g += shp(smoothPath([[x - 47 * s, yb - h * 0.3], [x - 40 * s, yb - h * 0.66], [x - 22 * s, yb - h * 0.66], [x - 13 * s, yb - h * 0.3]], true, 0.04), tar, `<rect x="${f(x - 40 * s)}" y="${f(yb - h * 0.66)}" width="${f(8 * s)}" height="${f(h * 0.36)}" fill="${M.tarL}" opacity="0.5"/>`, W2, seed + 2);
+  g += shp(smoothPath([[x - 42 * s, yb - h * 0.66], [x - 31 * s, yb - h * 1.0], [x - 20 * s, yb - h * 0.66]], true, 0.02), tarL(), `<path d="M${f(x - 42 * s)},${f(yb - h * 0.66)} L${f(x - 31 * s)},${f(yb - h * 1.0)} L${f(x - 35 * s)},${f(yb - h * 0.66)}Z" fill="${snowc}" opacity="0.75"/>`, W2, seed + 3);
+  g += `<path d="M${f(x - 31 * s)},${f(yb - h * 1.0)} L${f(x - 31 * s)},${f(yb - h * 1.1)} M${f(x - 36 * s)},${f(yb - h * 1.06)} L${f(x - 26 * s)},${f(yb - h * 1.06)}" stroke="${E.ink}" stroke-width="${f(Math.max(3, 3 * s))}" stroke-linecap="round"/>`;
+  g += shp(smoothPath([[x - 15 * s, yb - h * 0.3], [x + 10 * s, yb - h * 0.48], [x + 46 * s, yb - h * 0.14], [x + 44 * s, yb - h * 0.1], [x + 6 * s, yb - h * 0.28], [x - 14 * s, yb - h * 0.12]], true, 0), tar, `<path d="M${f(x - 15 * s)},${f(yb - h * 0.3)} L${f(x + 10 * s)},${f(yb - h * 0.48)} L${f(x + 46 * s)},${f(yb - h * 0.14)} L${f(x + 46 * s)},${f(yb - h * 0.2)} L${f(x + 10 * s)},${f(yb - h * 0.54)} L${f(x - 15 * s)},${f(yb - h * 0.36)}Z" fill="${snowc}" opacity="0.85"/>`, W2, seed + 4);
+  g += `<path d="M${f(x - 36 * s)},${f(yb - h * 0.58)} q5,-6 10,0 v${f(h * 0.1)} h-10z" fill="${M.win}" opacity="${f(0.4 + 0.5 * lit)}" stroke="${E.ink}" stroke-width="2"/>`;
+  g += `<path d="M${f(x + 6 * s)},${f(yb - h * 0.2)} q5,-7 10,0 v${f(h * 0.12)} h-10z M${f(x + 26 * s)},${f(yb - h * 0.19)} q5,-7 10,0 v${f(h * 0.1)} h-10z" fill="${M.win}" opacity="${f(0.45 + 0.5 * lit)}" stroke="${E.ink}" stroke-width="2"/>`;
+  return g;
+  function tarL() { return mix(tar, M.tarL, 0.5); }
+}
+function moon(x, y, r, seed) {
+  let g = `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 1.55)}" fill="${M.halo}" opacity="0.16"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 1.28)}" fill="${M.halo}" opacity="0.2"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${M.moon}"/>`;
+  const id = DR.uid("mn");
+  g += `<clipPath id="${id}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/></clipPath><g clip-path="url(#${id})">`;
+  for (let i = 0; i < 9; i++) g += `<path d="${blob(x + jt(seed + i * 3, r * 0.72), y + jt(seed + i * 3 + 1, r * 0.72), r * (0.1 + 0.1 * hash(seed + i)), r * (0.07 + 0.07 * hash(seed + i + 9)), seed + i, 9, 0.22)}" fill="${M.moonD}" opacity="${f(0.55 + 0.3 * hash(seed + i + 4))}"/>`;
+  g += `<path d="M${f(x + r * 0.5)},${f(y - r)} A${f(r)},${f(r)} 0 0 1 ${f(x + r * 0.5)},${f(y + r)} A${f(r * 1.3)},${f(r * 1.3)} 0 0 0 ${f(x + r * 0.5)},${f(y - r)}Z" fill="${M.moonD}" opacity="0.35"/></g>`;
+  return g;
+}
+// night picture in a box: sky steps, clouds, moon, far snow, church. o = { moon: [x, y, r], church: [x, yb, w, h], horizon }
+function night(x0, y0, x1, y1, o, seed) {
+  const hz = o.horizon ?? y0 + (y1 - y0) * 0.55, w = x1 - x0;
+  let g = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(y1 - y0)}" fill="${M.sky}"/>`;
+  [[0.18, M.sky2, 0.5], [0.36, tone(M.sky2, M.skyLow, 0.4), 0.5], [0.52, M.skyLow, 0.55]].forEach(([u, c, a], k) => { const yy = lerp(y0, hz, u + 0.2); g += `<path d="${smoothPath([[x0 - 20, yy - 80], [x0 + w * 0.3, yy - 100 + jt(seed + k, 30)], [x0 + w * 0.7, yy - 70 + jt(seed + k + 4, 30)], [x1 + 20, yy - 90], [x1 + 20, hz + 80], [x0 - 20, hz + 80]], true, 0.3)}" fill="${c}" opacity="${a}"/>`; });
+  for (let i = 0; i < 5; i++) { const cx = x0 + w * (0.1 + 0.2 * i + jt(seed + i, 0.05)), cy = lerp(y0, hz, 0.15 + 0.6 * hash(seed + i + 5)), L = 120 + 120 * hash(seed + i + 9); g += `<path d="M${f(cx - L / 2)},${f(cy)} Q${f(cx)},${f(cy - 14)} ${f(cx + L / 2)},${f(cy - 3)} Q${f(cx)},${f(cy + 9)} ${f(cx - L / 2)},${f(cy)}Z" fill="${M.cloud}" opacity="0.7"/>`; }
+  if (o.moon) g += moon(o.moon[0], o.moon[1], o.moon[2], seed + 40);
+  // far hills / snow
+  g += drift(x0 - 20, x1 + 20, hz - 20, y1 + 20, 130, 26, seed + 60, M.mtnSnow, mix(M.mtnSnow, M.snowL, 0.3), M.mtn);
+  if (o.church) g += church(...o.church, 1, seed + 70);
+  g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.26, y1 + 20, 110, 24, seed + 80, M.snowS, M.snow, M.snowD);
+  g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.58, y1 + 20, 150, 30, seed + 90, M.snow, M.snowL, M.snowS);
+  g += drift(x0 - 20, x1 + 20, hz + (y1 - hz) * 0.86, y1 + 20, 190, 30, seed + 100, M.snowL, E.white, M.snow);
+  return g;
+}
+// ---------------------------------------------------------------- the door: slab (rest position), bolt, frame
+const DOOR = { x0: 540, x1: 1000, y0: 380, y1: 1620, F: [0, 0.204, 0.43, 0.674, 0.848, 1] };
+const gapEff = (st) => clamp(st.gapLight + (1 - st.lamp) * 0.8, 0, 1);
+const coldCol = (g) => mix(M.ice, mix(M.iceL, E.moonRim, 0.5), g);
+function slab(V, st, t, seed) {
+  const { x0, x1, y0, y1, F } = DOOR, w = x1 - x0; let g = "";
+  for (let i = 0; i < 5; i++) {
+    const a = x0 + F[i] * w, b = x0 + F[i + 1] * w;
+    if (b < V[0] - 40 || a > V[2] + 40) continue;
+    const sd = seed + i * 31, d = box(a + 1.5, y0, b - 1.5, y1, sd, 2.6, 110, 0.08), fill = [M.wood, tone(M.wood, M.woodL, 0.3), tone(M.wood, M.woodD, 0.25), M.wood, tone(M.wood, M.woodL, 0.18)][i], id = DR.uid("pk");
+    let ex = patches([a, y0, b, y1], [M.woodL, M.woodD, M.wallD], sd + 2, 4, 0.26) + grain(a, y0, b, y1, sd + 4, 11, M.woodD, 0.5, true, 340, 2.8) + grain(a, y0, b, y1, sd + 8, 5, M.woodL, 0.42, true, 280, 2.2);
+    ex += `<rect x="${f(a)}" y="${f(y0)}" width="10" height="${f(y1 - y0)}" fill="${M.woodL}" opacity="0.4"/><rect x="${f(b - 14)}" y="${f(y0)}" width="14" height="${f(y1 - y0)}" fill="${M.woodD}" opacity="0.5"/>`;
+    ex += knot(lerp(a, b, 0.3 + 0.4 * hash(sd)), lerp(y0, y1, 0.2 + 0.25 * hash(sd + 1)), 13, sd + 3) + knot(lerp(a, b, 0.3 + 0.4 * hash(sd + 5)), lerp(y0, y1, 0.62 + 0.25 * hash(sd + 6)), 11, sd + 7);
+    let cr = "", cx = lerp(a, b, 0.3 + 0.4 * hash(sd + 9)), cy = lerp(y0, y1, 0.3 + 0.3 * hash(sd + 10));
+    for (let j = 0; j < 7; j++) { cr += `${j ? "L" : "M"}${f(cx)},${f(cy)} `; cx += jt(sd + j * 3, 7); cy += 18 + 14 * hash(sd + j); }
+    ex += `<path d="${cr}" fill="none" stroke="${E.ink}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>`;
+    g += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${ex}</g>${inkd(d, W1, sd)}`;
+  }
+  // iron bands + hinge straps
+  [y0 + 150, y1 - 230].forEach((by, k) => {
+    const bh = 44, sd = seed + 700 + k * 9, d = box(x0 - 3, by, x1 + 3, by + bh, sd, 1.6, 100, 0.06);
+    g += shp(d, M.iron, `<rect x="${f(x0)}" y="${f(by)}" width="${f(w)}" height="6" fill="${M.ironL}" opacity="0.55"/><rect x="${f(x0)}" y="${f(by + bh - 9)}" width="${f(w)}" height="9" fill="${E.ink}" opacity="0.3"/>` + dabs([x0, by + 6, x1, by + bh - 8], 7, sd + 2, [M.ironL], 26, 2, 0.45), W1, sd);
+    const strap = smoothPath([[x1 + 3, by - 16], [x1 - 170, by - 8], [x1 - 238, by + bh * 0.5], [x1 - 170, by + bh + 8], [x1 + 3, by + bh + 16]], true, 0.1);
+    g += shp(strap, M.iron, `<rect x="${f(x1 - 240)}" y="${f(by - 14)}" width="250" height="7" fill="${M.ironL}" opacity="0.5"/>`, W1, sd + 5);
+    for (let i = 0; i < 5; i++) { const a = x0 + F[i] * w, b = x0 + F[i + 1] * w; if (b > V[0] - 20 && a < V[2] + 20) { g += rivet((a + b) / 2, by + bh / 2, 7, sd + i) + (i === 0 || i === 4 ? rivet(i === 0 ? a + 18 : b - 18, by + bh / 2, 6, sd + 20 + i) : ""); } }
+    g += rivet(x1 - 222, by + bh / 2, 7, sd + 30);
+  });
+  // a few nail heads in rows on the planks (the key's iron nail heads)
+  for (let i = 0; i < 5; i++) { const a = x0 + F[i] * w, b = x0 + F[i + 1] * w; [y0 + 40, y1 - 40, (y0 + y1) / 2].forEach((ny, k) => { g += rivet(a + 20 + (k % 2) * 6, ny, 5, seed + 900 + i * 3 + k) + rivet(b - 20, ny + 3, 5, seed + 950 + i * 3 + k); }); }
+  // the ragged gap between planks 3 and 4: cold light
+  const gx = x0 + F[3] * w, gy0 = 655, gy1 = 985, ge = gapEff(st), L = [], R = [];
+  for (let j = 0; j <= 11; j++) { const u = j / 11, hw = (4 + 27 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.55)); L.push([gx - hw + jt(seed + j * 5, 6), lerp(gy0, gy1, u) + jt(seed + j * 7, 4)]); R.push([gx + hw + jt(seed + j * 5 + 1, 6), lerp(gy0, gy1, u) + jt(seed + j * 7 + 2, 4)]); }
+  const gd = smoothPath([...L, ...R.reverse()], true, 0.05);
+  R.reverse();
+  g += `<path d="${gd}" fill="${E.ink}" opacity="0.9"/>`;
+  const inner = (k) => smoothPath([...L.map((p, i) => [lerp(p[0], gx, 1 - k), p[1]]), ...R.slice().reverse().map((p) => [lerp(p[0], gx, 1 - k), p[1]])], true, 0.05);
+  g += `<path d="${inner(0.86)}" fill="${mix(M.deep, coldCol(ge), 0.35 + 0.4 * ge)}"/><path d="${inner(0.58)}" fill="${coldCol(ge)}"/><path d="${inner(0.26)}" fill="${mix(coldCol(ge), E.white, 0.55 + 0.3 * ge)}"/>`;
+  g += inkd(gd, W1, seed + 77);
+  for (let j = 1; j < 11; j += 2) { const [lx, ly] = L[j], [rx, ry] = R[j], sd2 = seed + 300 + j; g += `<path d="M${f(lx)},${f(ly - 8)} l${f(12 + 6 * hash(sd2))},${f(8 + 3 * hash(sd2 + 1))} l${f(-12)},${f(10)}Z" fill="${M.woodL}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>` + `<path d="M${f(rx)},${f(ry - 6)} l${f(-12 - 6 * hash(sd2 + 2))},${f(9)} l${f(12)},${f(10)}Z" fill="${M.woodL}" stroke="${E.ink}" stroke-width="2" stroke-linejoin="round"/>`; }
+  return g;
+}
+function boltParts(st, t, seed) {
+  const sh = (1 - st.bolt) * 130 + st.tremble * Math.sin(t * 83) * 2.4, x0 = 530 + sh, x1 = 870 + sh, by = 1080, th = 27, sd = seed;
+  let bar = "", cl = "";
+  // shadow on the door
+  bar += `<path d="${box(x0 + 4, by - th + 12, x1 + 4, by + th + 14, sd, 2, 100, 0.1)}" fill="${E.ink}" opacity="0.35"/>`;
+  const d = smoothPath([[x0, by - th * 0.8], [x0 + 12, by - th], [x1 - 12, by - th], [x1, by - th * 0.8], [x1 + 3, by], [x1, by + th * 0.8], [x1 - 12, by + th], [x0 + 12, by + th], [x0, by + th * 0.8], [x0 - 3, by]], true, 0.18);
+  bar += shp(d, M.woodL, `<rect x="${f(x0)}" y="${f(by - th)}" width="${f(x1 - x0)}" height="10" fill="${E.white}" opacity="0.18"/><rect x="${f(x0)}" y="${f(by + th * 0.3)}" width="${f(x1 - x0)}" height="${f(th)}" fill="${M.woodD}" opacity="0.5"/>` + patches([x0, by - th, x1, by + th], [M.wallL, M.wood], sd + 2, 3, 0.3) + grain(x0 + 6, by - th + 4, x1 - 6, by + th - 4, sd + 4, 8, M.woodD, 0.6, false, 150, 2.4), W1 + 0.6, sd);
+  // end grain on the left tip
+  bar += `<path d="${blob(x0 + 2, by, 6, th * 0.8, sd + 6, 9, 0.1)}" fill="${M.woodD}" stroke="${E.ink}" stroke-width="2.4"/>`;
+  // knob (turned wooden handle)
+  const kx = x0 + 78, kd = smoothPath([[kx - 9, by - th + 2], [kx + 9, by - th + 2], [kx + 11, by - th - 18], [kx + 20, by - th - 32], [kx + 12, by - th - 50], [kx - 12, by - th - 50], [kx - 20, by - th - 32], [kx - 11, by - th - 18]], true, 0.4);
+  bar += shp(kd, M.woodL, `<rect x="${f(kx + 3)}" y="${f(by - th - 52)}" width="20" height="56" fill="${M.woodD}" opacity="0.5"/><path d="M${f(kx - 12)},${f(by - th - 40)} q-2,10 3,18" stroke="${E.white}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.4"/><path d="M${f(kx - 16)},${f(by - th - 20)} q16,5 32,0" stroke="${M.woodD}" stroke-width="3" fill="none" opacity="0.7"/>`, W1, sd + 9);
+  // two iron cleats fixed to the door, over the bar
+  [700, 820].forEach((cx, k) => {
+    const cd = smoothPath([[cx - 22, by - th - 28], [cx + 22, by - th - 28], [cx + 22, by + th + 28], [cx - 22, by + th + 28]], true, 0.08), top = smoothPath([[cx - 22, by - th - 28], [cx + 22, by - th - 28], [cx + 22, by - th + 4], [cx - 22, by - th + 4]], true, 0.06);
+    cl += shp(cd, M.iron, `<rect x="${f(cx - 22)}" y="${f(by - th - 28)}" width="44" height="7" fill="${M.ironL}" opacity="0.5"/><rect x="${f(cx + 6)}" y="${f(by - th - 28)}" width="16" height="${f(2 * th + 56)}" fill="${E.ink}" opacity="0.25"/>`, W1, sd + 30 + k) + rivet(cx, by - th - 14, 6, sd + 40 + k) + rivet(cx, by + th + 14, 6, sd + 50 + k);
+  });
+  return { bar, cl, knob: [kx, by - th - 25], x0, x1 };
+}
+function keeper(seed) {
+  const x = 494, y0 = 1018, y1 = 1142, d = box(x, y0, x + 70, y1, seed, 1.6, 70, 0.1);
+  return shp(d, M.wood, grain(x, y0, x + 70, y1, seed + 2, 4, M.woodD, 0.5, true, 100, 2) + `<rect x="${f(x + 40)}" y="${f(y0)}" width="30" height="${y1 - y0}" fill="${M.woodD}" opacity="0.4"/>`, W1, seed)
+    + shp(box(x + 16, 1046, x + 74, 1114, seed + 3, 1.4, 70, 0.06), M.iron, `<rect x="${f(x + 18)}" y="1046" width="56" height="6" fill="${M.ironL}" opacity="0.5"/><path d="${box(x + 40, 1066, x + 74, 1094, seed + 4, 1, 60, 0.06)}" fill="${E.ink}"/>`, W1, seed + 3) + rivet(x + 30, 1058, 5, seed + 5) + rivet(x + 30, 1102, 5, seed + 6);
+}
+function frame(V, seed) {
+  const { x0, x1, y0, y1 } = DOOR;
+  let g = beam([[x0 - 50, y0 - 54], [x1 + 52, y0 - 54], [x1 + 52, y0 + 4], [x0 - 50, y0 + 4]], seed, { n: 4, len: 240 });
+  g += beam([[x0 - 48, y0 - 50], [x0, y0 - 50], [x0, y1 + 20], [x0 - 48, y1 + 20]], seed + 5, { vert: true, n: 7, len: 320 });
+  g += beam([[x1, y0 - 50], [x1 + 50, y0 - 50], [x1 + 50, y1 + 20], [x1, y1 + 20]], seed + 9, { vert: true, n: 7, len: 320 });
+  return g;
+}
