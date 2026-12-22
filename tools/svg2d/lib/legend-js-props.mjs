@@ -23,7 +23,7 @@
 //   frostFlakes({ x, y, k, u, n = 4, spread = 0.3, seed })  cracks off lashes and falls | dust({ x, y, k, u, seed })  his landing, both sides of the feet (0.5 s, never white: it must not read as breath)
 //   splinters({ x, y, k, u, dir = 180, n = 7, seed })  out of the post (0.4 s) | ash({ x, y, k, t (s since the first), n = 12, seed, glow = 1 })  black flakes with a burning edge, rise and sway
 //   tongue(x, y, h, { t, seed, lean })  one tongue of fire.
-// Weight: paper 11-15 KB, sucked 27, burn 26, bell 5, lantern 5, stool 5.
+// Weight: paper 8-13 KB, sucked 25, burn 25, bell 5, lantern 5, stool 5.
 import * as JS from "./legend-js-look.mjs";
 const { M, E, hash, mix, clamp, lerp } = JS;
 
@@ -148,9 +148,9 @@ function stateOf(s, u, o) {
 // the painted strokes, in sheet units: S-curls, waves and drops. Ornament only, never a sign of writing.
 const spin = (cx, cy, r0, r1_, a0, a1, m = 12) => Array.from({ length: m }, (_, i) => { const a = lerp(a0, a1, i / (m - 1)) * D, r = lerp(r0, r1_, (i / (m - 1)) ** 0.85); return [cx + Math.cos(a) * r, cy - Math.sin(a) * r]; });
 const place = (P, cx, cy, h, m) => P.map(([x, y]) => [cx + x * h * m, cy + y * h]);
-// a cloud vine: two tight curls on one long stem, and a small tendril that rolls out on each side of it
-const vine = (cx, cy, h, b, m = 1) => { const U = spin(0.05, -0.33, 0.03, 0.17, -330, 205), W = [[-0.02, -0.04], [0.09, -0.12], [0.2, -0.12], ...spin(0.25, -0.05, 0.075, 0.018, 60, -330, 9)]; return [[place([...U, ...U.map(([x, y]) => [-x, -y]).reverse()], cx, cy, h, m), b], [place(W, cx, cy, h, m), b * 0.72], [place(W.map(([x, y]) => [-x, -y]), cx, cy, h, m), b * 0.72]]; };
-const PAINT = [...vine(0, 0.265, 0.47, 0.027), ...vine(0, 0.8, 0.34, 0.025, -1), [[[-0.1, 0.545], [-0.035, 0.555], [0.03, 0.541], [0.1, 0.55]], 0.018]];
+// the scroll of the father's sheet: two rolled curls on one long swinging stem (side tendrils or crossing strokes look like characters: never add any)
+const vine = (cx, cy, h, b, m = 1) => { const U = spin(0.03, -0.32, 0.035, 0.18, -330, 200, 14); return [[place([...U, ...U.map(([x, y]) => [-x, -y]).reverse()], cx, cy, h, m), b]]; };
+const PAINT = [...vine(0, 0.265, 0.45, 0.03), ...vine(0, 0.8, 0.36, 0.028)];
 const clipH = (P, f) => { const R = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = f(p), b = f(q); if (a >= 0) R.push(p); if (a >= 0 !== b >= 0) { const w = a / (a - b); R.push([lerp(p[0], q[0], w), lerp(p[1], q[1], w)]); } }); return R; };
 const dense = (P, st = 0.055) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length], m = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / st)); return Array.from({ length: m }, (_, j) => [lerp(p[0], q[0], j / m), lerp(p[1], q[1], j / m)]); });
 export function paper(o = {}) {

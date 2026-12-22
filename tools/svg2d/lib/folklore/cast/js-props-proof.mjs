@@ -1,4 +1,4 @@
-// Jiangshi: proof sheets of the breath, the yellow paper and the props (C1). USAGE: node js-props-proof.mjs <breath|paper|props|motion> out.svg   -> prints "w h KB"; then node SCRATCH/shot.cjs out.svg out.jpg w h
+// Jiangshi: proof sheets of the breath, the yellow paper and the props (C1). USAGE: node js-props-proof.mjs <breath|paper|props|motion|zoom|phone> out.svg   -> prints "w h KB"; then node SCRATCH/shot.cjs out.svg out.jpg w h
 import * as JS from "../../legend-js-look.mjs";
 import * as B from "./js-breath.mjs";
 import * as JX from "../../legend-js-props.mjs";
