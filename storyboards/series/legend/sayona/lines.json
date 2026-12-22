@@ -42,8 +42,8 @@
   [
    "L03",
    "N",
-   "Every lie makes La Sayona's teeth grow.",
-   "dark, clear, certain"
+   "Every lie makes her teeth grow.",
+   "dark, clear, certain, a hook line, starts at once"
   ],
   [
    "L04",
@@ -72,7 +72,7 @@
   [
    "L08",
    "N",
-   "In Venezuela, she hunts cheating husbands.",
+   "In Venezuela, La Sayona hunts cheating husbands.",
    "dark, steady"
   ],
   [
@@ -260,6 +260,42 @@
    "M",
    "So... who were you with?",
    "friendly, a little too careful, slow"
+  ],
+  [
+   "L703",
+   "N",
+   "Every lie makes her teeth grow.",
+   "dark, clear, certain, a hook line, starts at once"
+  ],
+  [
+   "L708",
+   "N",
+   "In Venezuela, La Sayona hunts cheating husbands.",
+   "dark, steady"
+  ],
+  [
+   "L803",
+   "N",
+   "Every lie makes her teeth grow.",
+   "dark, clear, certain, a hook line, starts at once"
+  ],
+  [
+   "L808",
+   "N",
+   "In Venezuela, La Sayona hunts cheating husbands.",
+   "dark, steady"
+  ],
+  [
+   "L903",
+   "N",
+   "Every lie makes her teeth grow.",
+   "dark, clear, certain, a hook line, starts at once"
+  ],
+  [
+   "L908",
+   "N",
+   "In Venezuela, La Sayona hunts cheating husbands.",
+   "dark, steady"
   ]
  ],
  "say": {
