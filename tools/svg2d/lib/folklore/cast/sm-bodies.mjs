@@ -7,8 +7,8 @@
 //   st always: x, y, k (HEAD CENTRE and px per hh, from SP.VIEWS), t, breath 0..1 (default 1; 0 = holds her breath), seed. L / R = SCREEN sides everywhere.
 //   poses
 //     tucked    { yaw }                              shoulders + collar on the pillow
-//     armOver   { target: [x, y] (point between Emil's eyes), u 0..1 (rest -> on his eyes), off 0..1 (on -> lifted -> back down), slack 0..1 (6: gone soft) }   Mina, hand comes from the right
-//     sit       { reachL: [dx, dy], reachR (hh from the head centre; default = he feels the air by himself), feel 0..1 how much they grope, yaw }   sits up; the quilt covers him from 1.5 hh below the head
+//     armOver   { target: [x, y] (point between Emil's eyes), u 0..1 (rest -> on his eyes), off 0..1 (on -> lifted -> back down), slack 0..1 (6: gone soft), sideRest { w: [dx, dy] hh, ang } (u 0 = the hand lies out by her own cheek, sleeve in sight) }   Mina, hand comes from the right
+//     sit       { reachL: [dx, dy], reachR (hh from the head centre; default = he feels the air by himself), feel 0..1 how much they grope, yaw, elbows -1 (toward the belly) | 1 (outward), armL [.5, .5] upper / forearm in hh }   sits up; the quilt covers him from 1.5 hh below the head
 //     lieReach  { side "R" (default) | "L", down 0..1 (arm goes down over the bed's edge), tug 0..1 (one pull) }      lies still; the arm leaves the picture at the bottom
 //     lean      { target: [x, y] (where the finger tips press: at = lashL / lashR of his head), u 0..1 (hand on the way -> there), pose "press" | "palmUp" | ..., ang, lean deg (default 24) }   Mina, from the right; the other arm props her
 //     turnUp    { u 0..1 (from the mother, up left, to Emil, down left) }     sits up; at.headAt turns with it. uAt: (t) => u gives headAt.past, so the plaits swing after her (arms are in b.front)
@@ -144,13 +144,13 @@ export function kidBody(who, pose, st) {
   if (pose === "tucked") { const B = bust(who, st); return fin(B, headAt(st, B, REST[who])); }
   if (pose === "armOver") {
     const B = bust(who, st), tg = st.target ?? [SP.VIEWS.TWO.people.emil[0] + 8, SP.VIEWS.TWO.people.emil[1] + 22], u = clamp(st.u ?? 1), off = clamp(st.off ?? 0), S = SIZE.mina * k * 1.12, on = [tg[0] + .5 * S, tg[1] + .1 * S], rest = at(-.36, 1.04);
-    const P1 = sample([rest, at(-.5, .72), [on[0] + .16 * k, on[1] - .06 * k], on], 8), P2 = sample([on, [on[0] + .06 * k, on[1] - .15 * k], [on[0] + .3 * k, on[1] - .06 * k], at(-.4, .62), rest], 8), e1 = ease(u), e2 = ease(off), w = off > 0 ? along(P2, e2) : along(P1, e1), sl = clamp(st.slack ?? 0);
-    const hu = off > 0 ? sm(0, .22, off) : 1 - sm(.7, 1, u), ang = (off > 0 ? lerp(186, 212, sm(0, .3, off)) : lerp(214, 186, sm(.4, 1, u))) - sl * 5, H = kidArm({ who, k, from: at(-.06, 1.42), elbow: at(-.18 + .05 * hu, 1.12), to: [w[0] + sl * .02 * k, w[1] + sl * .025 * k + B.br * .3 * k], pose: "cover", blend: ["lift", Math.max(hu, sl * .4)], ang, side: -1, size: 1.12, t, owner: who + ".L", fore: .7 });
+    const sr = st.sideRest, P1 = sr ? sample([at(...sr.w), l2(at(...sr.w), [on[0] + .2 * k, on[1] - .14 * k], .6), on], 8) : sample([rest, at(-.5, .72), [on[0] + .16 * k, on[1] - .06 * k], on], 8), P2 = sample([on, [on[0] + .06 * k, on[1] - .15 * k], [on[0] + .3 * k, on[1] - .06 * k], at(-.4, .62), rest], 8), e1 = ease(u), e2 = ease(off), w = off > 0 ? along(P2, e2) : along(P1, e1), sl = clamp(st.slack ?? 0);
+    const hu = off > 0 ? sm(0, .22, off) : 1 - sm(.7, 1, u), ang = (off > 0 ? lerp(186, 212, sm(0, .3, off)) : lerp(sr ? sr.ang : 214, 186, sr ? sm(.1, .9, u) : sm(.4, 1, u))) - sl * 5, H = kidArm({ who, k, from: at(-.06, 1.42), elbow: at(-.18 + .05 * hu, 1.12), to: [w[0] + sl * .02 * k, w[1] + sl * .025 * k + B.br * .3 * k], pose: "cover", blend: sr && u < .7 ? ["fist", 1 - sm(.1, .6, u)] : ["lift", Math.max(sr && off <= 0 ? 0 : hu, sl * .4)], ang, side: -1, size: 1.12, t, owner: who + ".L", fore: .7 });
     return fin(B, headAt(st, B, REST[who]), H);
   }
   if (pose === "sit") {
     const yaw = st.yaw ?? 14, B = bust(who, st, { yaw: yaw * .6, slim: 1 }), f = st.feel ?? 1, g = (a, p) => f * a * Math.sin(t * p[0] + p[1]), rl = st.reachL ?? [-1.2 + g(.08, [2.3, 0]) + g(.03, [6.1, 1]), .62 + g(.13, [1.7, 1.2])], rr = st.reachR ?? [1.16 + g(.08, [1.9, 2.1]), .74 + g(.12, [2.4, .3]) + g(.03, [5.7, 0])];
-    const L = kidArm({ who, k, from: B.T([-.46, .88]), to: at(...rl), bend: -1, l: [.5, .5], pose: "feel", side: -1, wiggle: .35 * f, t, owner: who + ".L" }), R = kidArm({ who, k, from: B.T([.46, .88]), to: at(...rr), bend: 1, l: [.5, .5], pose: "feel", side: 1, wiggle: .35 * f, t: t + .7, owner: who + ".R" });
+    const L = kidArm({ who, k, from: B.T([-.46, .88]), to: at(...rl), bend: st.elbows ?? -1, l: st.armL ?? [.5, .5], pose: "feel", side: -1, wiggle: .35 * f, t, owner: who + ".L" }), R = kidArm({ who, k, from: B.T([.46, .88]), to: at(...rr), bend: -(st.elbows ?? -1), l: st.armL ?? [.5, .5], pose: "feel", side: 1, wiggle: .35 * f, t: t + .7, owner: who + ".R" });
     return fin(B, headAt(st, B, { yaw, pitch: -4, roll: 3 * Math.sin(t * 1.3) }), L, R);
   }
   if (pose === "lieReach") {

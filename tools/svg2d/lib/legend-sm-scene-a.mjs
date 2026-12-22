@@ -114,7 +114,7 @@ export function earFrame(s) {
 // ---------- TWO: both faces. hand = { u, off, slack, press } Mina's hand on Emil's eyes
 export function twoFrame(s) {
   const { t = 0, view = "TWO", hand } = s, R = SR.room(view, { ...lampOf(s), quilt: { breath: breath(t), ...s.quilt } }), E0 = person("emil", { light: s.light, ...s.emil }, t, V[view].emil), c = midEyes(E0.at), pr = hand?.press ?? 0;
-  const M0 = person("mina", { light: s.light, ...(hand ? { pose: "armOver", target: [c[0] + (hand.dx ?? 0), c[1] + (hand.dy ?? 4) + 7 * pr], u: hand.u ?? 1, off: hand.off ?? 0, slack: hand.slack ?? 0 } : {}), ...s.mina }, t, V[view].mina), at = { emil: E0.at, mina: M0.at };
+  const M0 = person("mina", { light: s.light, ...(hand ? { pose: "armOver", target: [c[0] + (hand.dx ?? 0), c[1] + (hand.dy ?? 4) + 7 * pr], u: hand.u ?? 1, off: hand.off ?? 0, slack: hand.slack ?? 0, sideRest: hand.sideRest } : {}), ...s.mina }, t, V[view].mina), at = { emil: E0.at, mina: M0.at };
   return shell(s, R.back + R.mid + slot(s.under, at) + E0.svg + M0.svg + E0.hands + M0.hands + slot(s.mid, at) + R.front + slot(s.over, at) + R.light + slot(s.top, at));
 }
 
@@ -179,7 +179,7 @@ const SHOTS = {
     const up = w("L05", "morning?"), hu = go(s, 1.14, 1.42, 0.05), press = seg(s, w("L06", "shut!"), w("L06", "shut!") + 0.12) - 0.4 * seg(s, 4.95, 5.2), e5 = x.talk("L05", t), m6 = x.talk("L06", t), out = seg(s, 1.35, 2.35), inn = seg(s, 2.3, 5.9), eyes = w("L06", "Eyes"), wr = Math.sin((s - 2.35) * Math.PI * 4.2) * seg(s, 2.35, 2.45) * (1 - seg(s, 2.85, 3.05)), tw = pulse(s, 3.12, 0.34) + 0.8 * pulse(s, 4.15, 0.26);
     return twoFrame({ t, z: lerp(1.36, 1.1, out) + 0.2 * inn, pz: [lerp(250, 470, out), 1060], dx: lerp(60, 0, out) + 34 * inn, dy: 40 * out + 26 * inn, lamp: { at: [80, 480], a: 0.5, r: 620 }, light: { from: [60, 500], a: 0.25 },
       emil: { expr: tw > 0.02 ? { name: "quiet", ms: -0.05 + 1.5 * tw, mx: 1, mw: 0.6 + 0.25 * tw } : ex(s, [[0, "sleepy"], [0.28, "loud", 0.16], [1.45, "quiet", 0.2]]), talk: e5, yaw: lerp(8, 30, go(s, 0.02, 0.34)) - 13 * wr, pitch: 5 * press, x: 325 - 9 * wr, roll: tk(s, [[0, -4], [0.34, 3]]) + 7 * wr, lids: tk(s, [[up - 0.1, 1], [up + 0.1, 0.84], [up + 0.36, 0.74], [1.5, 0.74], [1.52, 1]]), look: [0.4, 0], sand: 1, tremble: 0.5 * seg(s, up - 0.35, up - 0.1) },
-      mina: { expr: ex(s, [[0, "listen"], [1.02, "firm", 0.16], [eyes, { name: "firm", squ: 0.7, kn: 0.035, bi: -0.045 }, 0.18]]), talk: m6, sand: 1, yaw: lerp(-20, -30, go(s, 1.0, 1.25)), roll: -3 * seg(s, 1.0, 1.25) - 2 * press, dpitch: 0, look: [-0.7, 0.2] }, hand: { u: hu, press },
+      mina: { expr: ex(s, [[0, "listen"], [1.02, "firm", 0.16], [eyes, { name: "firm", squ: 0.7, kn: 0.035, bi: -0.045 }, 0.18]]), talk: m6, sand: 1, yaw: lerp(-20, -30, go(s, 1.0, 1.25)), roll: -3 * seg(s, 1.0, 1.25) - 2 * press, dpitch: 0, look: [-0.7, 0.2] }, hand: { u: hu, press, sideRest: { w: [-0.31, 0.37], ang: 262 } },
       under: () => CRAWL(s) });
   },
   // 5A a tip on every lid, waiting; his head hears the clock. 5B the clock, he comes to it
@@ -216,7 +216,7 @@ const SHOTS = {
   9(t, x, s) {
     const go1 = x.strokes[0] - x.t0, h = lerp(9.1667, 7, ease(clamp((s - 0.16) / 0.9))), let1 = seg(s, go1 - 0.12, go1), off = go(s, go1 - 0.02, go1 + 0.3, 0.05), moon = seg(s, x.d - 0.75, x.d - 0.25), LT = { from: [130, 1620], a: 0.75 }, hold = 1 - let1;
     return clockFrame({ t, z: lerp(1, 1.05, ease(s / x.d)), pz: [430, 900], dx: 72, clockTime: h, clockShiver: Math.max(x.ring, 0.35 * pulse(s, 0.1, 1.0)), hammer: hold, shake: 5 * x.ring, moon, lamp: { at: [130, 1600], a: 1, r: 880 },
-      him: (at) => { const B = sandBody("smClock", { x: 185, y: 1290, k: 400, t, light: LT, rim: "right", sack: false, head: { yaw: 24, jaw: 0.14 + 0.1 * off, sand: 0, roll: lerp(6, 14, off) }, hands: { R: { pose: s < go1 ? "push" : "spread", at: [at.hourTip[0] + 90 * off, at.hourTip[1] + 96 * off], ang: 148 - 8 * off }, L: { pose: s < go1 ? "push" : "spread", at: [at.hammer[0] - 104 * off, at.hammer[1] + 16 * off], ang: 170 - 6 * off } } }); return B.back + B.mid + B.front; } });
+      him: (at) => { const B = sandBody("smClock", { x: 185, y: 1290, k: 400, t, light: LT, rim: "right", sack: false, head: { yaw: 24, jaw: 0.14 + 0.1 * off, sand: 0, roll: lerp(6, 14, off) }, hands: { R: { pose: s < go1 ? "push" : "spread", at: [at.hourTip[0] + 90 * off, at.hourTip[1] + 96 * off], ang: 148 - 26 * off }, L: { pose: s < go1 ? "push" : "spread", at: [at.hammer[0] - 104 * off, at.hammer[1] + 16 * off], ang: 170 - 6 * off } } }); return B.back + B.mid + B.front; } });
   },
   // 10 she counts, happy; one grain falls: she felt it
   10(t, x, s, w) {
@@ -261,7 +261,7 @@ const SHOTS = {
     const a = w("L13", 0), spin = clamp((s - c1 - 0.02) / 0.2), e13 = x.talk("L13", t), dead = seg(s, c1 + 0.1, c1 + 0.3), late = s >= c1, feel = 1 - 0.75 * dead;
     return sideFrame({ t, z: late ? lerp(1.12, 1.2, ease((s - c1) / (3.8 - c1))) : lerp(1, 1.05, ease(s / 1.6)), pz: late ? [440, 800] : [560, 1000], shake: 2.5 * x.ring, himBehind: true, clockTime: 7, clockShiver: x.ring, moon: 1, quilt: { lumpE: 0.7 },
       him: (at) => ({ pose: "smSit", light: { from: [60, 700], a: 0.14 }, x: 404 + 8 * ease(spin), y: 596 + 14 * ease(spin), base: [404, 596], sway: 0.7 * pulse(s, c1 + 0.04, 0.5), rim: "right", sack: (q) => SK.sack({ x: q.x, y: q.y - 20, k: q.r * 2.2, ang: q.rot, glows: 3, t, rim: "left", look: [600, 1200] }), hands: { L: { pose: "brace", at: at.room.postTop }, R: { pose: "brace", at: [896, 1092], ang: -4 } }, head: { yaw: 164 - 172 * go(spin, 0, 1, 0.05), jaw: 0.1 + 0.16 * dead, sandTo: 1230, roll: tk(s, [[c1 + 0.2, 0], [2.9, 0], [3.06, 15]]), sand: late ? 1 - seg(s, c1 + 0.1, c1 + 0.4) : 1 } }),
-      emil: { pose: "sit", x: 452, y: 1004, k: 225, flat: 1, sand: 0, expr: ex(s, [[0, "asleep"], [0.24, "puzzled", 0.2], [2.5, "quiet", 0.3]]), talk: e13, feel, yaw: tk(s, [[0.2, -14], [0.5, 22], [1.0, 22], [1.3, -4], [2.3, 4]]), roll: 3 * Math.sin(s * 2.4) * feel, reachL: [-0.5 + 0.1 * Math.sin(t * 2.3) * feel, 1.16 + 0.12 * Math.sin(t * 1.7) * feel], reachR: [0.58 + 0.12 * Math.sin(t * 1.9 + 2) * feel, 1.02 + 0.1 * Math.sin(t * 2.4) * feel] },
+      emil: { pose: "sit", x: 452, y: 1004, k: 225, flat: 1, sand: 0, expr: ex(s, [[0, "asleep"], [0.24, "puzzled", 0.2], [2.5, "quiet", 0.3]]), talk: e13, feel, yaw: tk(s, [[0.2, -14], [0.5, 22], [1.0, 22], [1.3, -4], [2.3, 4]]), roll: 3 * Math.sin(s * 2.4) * feel, elbows: 1, armL: [0.36, 0.34], reachL: [-0.5 + 0.1 * Math.sin(t * 2.3) * feel, 1.28 + 0.12 * Math.sin(t * 1.7) * feel], reachR: [0.66 + 0.12 * Math.sin(t * 1.9 + 2) * feel, 1.22 + 0.1 * Math.sin(t * 2.4) * feel] },
       mina: { expr: late ? "blank" : "afraid", sand: 0, tremble: late ? 0 : 0.6, breath: late ? 0 : 1 } });
   },
   // 15 "Now you, my darling."

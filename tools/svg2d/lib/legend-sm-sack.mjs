@@ -13,7 +13,7 @@
 //          hand: { on: "L" | "R", u 0..1 (comes down), grab 0..1 (closes on a ball), col = "blue", wiggle } }) -> { svg, back, front, at: { L, R, pupil } }     mood "sack". Another hand (K1's) goes between back and front.
 //       21A: hero { gone: { L: 1, R: u }, blue: "L" } while she reaches; from grab > .05 on leave `blue` out: the hand carries the ball.
 //   lookUp({ t, open 0..1 (0 = black, opens like a lid), hand: { x, y (wrist), k 900, ang, wiggle 0..1, grab 0..1 (fist), root: [x, y] } | null, dark 0..1 (fingers close; 1 = black up to exactly x 540), clinkers 0..1, look }) -> { svg, at: { wrist, tip, palm, thumb } }     mood "sack" (it sets it again itself).
-//       folk: () => ({ behind, over }): who looks in through the opening: svg behind the sack's rim, over = in front of the rim (fingers on it). Set your own SM.mood in it; "sack" is set again after.
+//       folk: () => ({ behind, over }): who looks in through the opening: svg behind the sack's rim, over = in front of the rim (fingers on it), top = over the hand too (her face over her own shoulder). Set your own SM.mood in it; "sack" is set again after.
 //       As proofed: open t/.45; hand y 60 -> 760 and k 640 -> 900 in 0.6 s, then wiggle 1. 19: grab 0 -> 1 in .45, dark in .5, hand to x 760, y 620.
 //   girlHand({ x, y, k, ang, side, fold, wiggle, t, root, pal }) -> { svg, hand, sleeve, at }   her palm from below, the one lookUp uses.
 //   Tools other files borrow: path, poly, sample, tubePts, line, fill, inked, clip, rot, circ, ease, ss, jit, dotRow, checkBand.
@@ -237,16 +237,16 @@ export function girlHand(o = {}) {
     const c = (q) => [Math.cos(q * D), Math.sin(q * D)], d1 = c(a0), d2 = c(a0 + bend), m = [bx + d1[0] * l1b, by + d1[1] * l1b], e = [m[0] + d2[0] * l2, m[1] + d2[1] * l2]; const back2 = l2 < 0, W2 = w * u * (1 + 0.1 * G), cp = tubePts([m, [lerp(m[0], e[0], 0.5), lerp(m[1], e[1], 0.5)], [e[0], e[1] + (back2 ? -0.004 : 0.004)]].map(L), [W2, W2 * 1.02, W2], { root: true });
     return { back: back2, lobe: cp, P: tubePts(back2 ? sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m].map(L), 4) : sample([[bx - d1[0] * 0.1, by - d1[1] * 0.1], [bx, by], m, e].map(L), 4), [w * u * 1.04, w * u, w * u * (1.02 + 0.1 * G), back2 ? W2 : w * u * (0.93 + 0.17 * G)], { root: true }), tip: L(e), mid: L(m) }; };
   const F = H.F.map((f, i) => finger(f, i)), T = finger(H.T, 4, true), palm = path(H.palm.map(L)), ds = F.map((f) => path(f.P)), td = path(T.P);
-  const S = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}" stroke-linejoin="round"/>`; let s = S(palm) + ds.map(S).join("") + S(td);
+  const S = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}" stroke-linejoin="round"/>`; const grip = ball && G > 0.02, BALL = grip ? { ...ball, ...(ball.x === undefined ? { x: L([0, 0.52])[0], y: L([0, 0.52])[1] } : {}) } : null; let s = (grip ? marble(BALL) : "") + S(palm) + ds.map(S).join("") + S(td);   // a held ball: first behind the open hand, then the palm rolls over it while the fingers stay in front
   const id2 = SM.uid("c"), [cd, cu] = clip(palm), all = palm + ds.join("") + td, [ad, au] = clip(all), sh = side > 0 ? 1 : -1;
   // skin, one hard shadow on the side away from the moon, a pale rim on the moon side
   const tone = (d, off) => { const [e, c] = clip(d); return fill(d, pal.skinS) + e + `<g ${c}><path d="${d}" fill="${pal.skin}" transform="translate(${r1(-off * sh)} ${r1(-off * 0.5)})"/></g>`; };
   s += tone(palm, u * 0.05) + tone(td, u * 0.03);
   ds.forEach((d, i) => { s += tone(d, u * 0.028); });
   s += cd + `<g ${cu}>` + fill(path([[-0.2, 0.06], [-0.22, 0.3], [-0.16, 0.5], [0, 0.55], [0.16, 0.5], [0.2, 0.3], [0.17, 0.02]].map(L)), pal.skin, 1 - G * 0.85) + "</g>";
-  if (ball && G > 0.05) s += marble({ ...ball, ...(ball.x === undefined ? { x: L([0, 0.52])[0], y: L([0, 0.52])[1] } : {}) });
-  const curled = F.filter((f) => f.back); if (curled.length) { const op = clamp((G - 0.58) / 0.16); s += `<g opacity="${Math.round(op * 100) / 100}">`; curled.slice().reverse().forEach((f) => { const d = path(f.lobe); s += inked(d, pal.skinS, lw * 1.5) + tone(d, u * 0.03); }); s += "</g>"; }
-  if (G > 0.3) s += `<g opacity="${r1(clamp((G - 0.3) / 0.3) * 10) / 10}">` + S(td) .replace(`stroke-width="${r1(lw * 2)}"`, `stroke-width="${r1(lw * 1.5)}"`) + tone(td, u * 0.03) + cd.replace(/id="[^"]+"/, `id="${id2}"`) + `<g clip-path="url(#${id2})">` + circ(...L([0.13, 0.2]), u * 0.105, pal.skin) + "</g></g>";
+  if (grip) { const v = ease(clamp((G - 0.2) / 0.5)); if (v > 0) { const cy = BALL.y + BALL.r * (1.05 - 2.4 * v), id = SM.uid("c"); s += `<clipPath id="${id}"><rect x="-300" y="${r1(cy)}" width="1700" height="2400"/></clipPath><g clip-path="url(#${id})">${marble({ ...BALL, glow: 0 })}</g>`; F.forEach((f, i) => { if (!f.back) s += S(ds[i]) + tone(ds[i], u * 0.028); }); } }
+  const curled = F.filter((f) => f.back); if (curled.length) { const op = 1; s += `<g opacity="${Math.round(op * 100) / 100}">`; curled.slice().reverse().forEach((f) => { const d = path(f.lobe); s += inked(d, pal.skinS, lw * 1.5) + tone(d, u * 0.03); }); s += "</g>"; }
+  if (G > 0.3) s += `<g>` + S(td) .replace(`stroke-width="${r1(lw * 2)}"`, `stroke-width="${r1(lw * 1.5)}"`) + tone(td, u * 0.03) + cd.replace(/id="[^"]+"/, `id="${id2}"`) + `<g clip-path="url(#${id2})">` + circ(...L([0.13, 0.2]), u * 0.105, pal.skin) + "</g></g>";
   s += ad + `<g ${au}>` + line([...ds, palm].join(""), E.moonRim, lw * 0.9, 0) + "</g>";
   // the wide white sleeve, gathered at the wrist
   const w = L([0, 0]), R = root ?? [x + (x > 540 ? -10 : 40), y - k * 0.95], dx = w[0] - R[0], dy = w[1] - R[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, q = (a, b) => [R[0] + ux * a * l - uy * b * u, R[1] + uy * a * l + ux * b * u], j = Math.sin(t * 1.6) * 0.012;
@@ -342,7 +342,7 @@ export function lookUp(o = {}) {
     + fold(B([[-80, 1120], [60, 1140], [180, 1160], [300, 1212], [430, 1200], [540, 1150], [660, 1142], [760, 1120]]), { col: M.sack, shade: M.sackS, h: 90, lw: 8, seed: 15, deco: "dots" });
   let hd = "", at = {}; if (hand) { const G = girlHand({ ...hand, pal, fold: hand.grab, t, root: hand.root ?? [lerp(hand.x, 330, 0.75), -170] }); hd = G.svg; at = G.at; }
   const fk = o.folk ? o.folk() : null; if (fk) SM.mood("sack");
-  let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${fk?.behind ?? ""}${w}${f}${fk?.over ?? ""}${hd}</g>`;
+  let s = `<g transform="translate(${r1(dx)} ${r1(dy)})">${r}${fk?.behind ?? ""}${w}${f}${fk?.over ?? ""}${hd}${fk?.top ?? ""}</g>`;
   // --- closing fingers: skin right in front of the left eye. At dark = 1 the edge stands exactly on the middle of the picture.
   if (dark > 0) { const e = ease(dark), X = lerp(-120, 540, e), q = (1 - e) * 230, Pw = [[-140, -140, 1], [X - q * 0.2, -140, 1]]; for (let i = 0; i < 4; i++) { const y0 = -140 + i * 550, lag = q * [0.9, 0.1, 0, 0.6][i]; Pw.push([X - lag - q * 0.5 - 5 * e, y0 + 30], [X - lag + 4 * e, y0 + 170], [X - lag + 4 * e, y0 + 390], [X - lag - q * 0.5 - 5 * e, y0 + 520]); } Pw.push([-140, 2060, 1]); const d = path(Pw), id = SM.uid("g"), [ce, cu] = clip(d);
     s += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(X - 120)}" y1="0" x2="${r1(X)}" y2="0"><stop offset="0" stop-color="#05030a"/><stop offset=".55" stop-color="${mix("#05030a", M.skinS, 0.35)}"/><stop offset="1" stop-color="${M.skinS}"/></linearGradient>` + fill(d, `url(#${id})`) + ce + `<g ${cu}>` + line(d, E.ink, 9) + "</g>"; }

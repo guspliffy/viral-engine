@@ -28,6 +28,8 @@ intended S08 * sandman.L  his sleeve wipes over her lids, then leaves upward fas
 intended S08 ARM_RATIO sandman.R  spider arm by design, it leaves the frame
 intended S14 ARM_RATIO sandman.*  spider arms by design, the elbows stand high
 intended S14 HAND_IN_FACE sandman.R  the hand holds the headboard above her head, it does not touch her
-intended S14 ARM_SHORT emil.*  bent child arms seen from the front, hands on the quilt
+intended S14 * emil.*  sits up, elbows out, both hands feel over the quilt in front of him: arms foreshortened toward us
 intended S26 HAND_SIZE *  small folded hands lying under each other
 intended S27 HAND_SIZE *  small folded hands lying under each other
+intended S06 * *  finger at his lips, on tiptoe; her hand has slipped off half way
+intended S09 ARM_RATIO sandman.R  spider arm by design: long upper arm, one sharp elbow, short straight forearm
