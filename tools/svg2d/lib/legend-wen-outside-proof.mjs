@@ -29,6 +29,31 @@ function props() {
   WL.mood("moon"); s += tile(300, 912, 1080, 640, 0.35, WX.steamBurst({ from: [250, 560], to: [640, 260], w: 520, u: 0.45 }).svg, "steamBurst .45", WL.M.sky) + tile(685, 912, 720, 640, 0.35, WX.pot({ x: 160, y: 300, k: 9, ang: 78, in: "fat", blanket: true }).svg + WX.pourStream({ from: [250, 250], to: [430, 600], u: 0.5 }).svg, "pour", WL.M.sky) + tile(945, 912, 720, 640, 0.35, WX.pot({ x: 360, y: 560, k: 16, lid: 1, blanket: true }).svg, "moon pot", WL.M.sky);
   return svgRoot(1200, 1136, s);
 }
+// ---- outside
+const wash = (b) => b + WL.grade() + WL.vignette() + WL.grain(3), refImg = (nm, X, Y, w, h) => `<image href="data:image/jpeg;base64,${readFileSync(REF + nm).toString("base64")}" x="${X}" y="${Y}" width="${w}" height="${h}"/>`;
+const full = (X, Y, z, name, md, fn) => { WL.mood(...[].concat(md)); return tile(X, Y, 1080, 1920, z, wash(fn()), name, WL.M.sky); };
+const grey = (d, a = 0.94) => `<path d="${d}" fill="#7f7f8c" stroke="#17102a" stroke-width="9" stroke-linejoin="round" opacity="${a}"/>`;
+const GIANT = grey("M640,1650C420,1660 360,1500 380,1200C390,980 480,930 600,950C560,800 600,560 700,480L880,420C1000,420 1060,560 1080,760L1080,1500L900,1660Z") + grey("M520,150C640,130 710,260 690,380C680,480 620,560 560,540C450,480 380,380 380,290C390,200 440,160 520,150Z") + grey("M600,960C500,1010 330,1100 270,1130C180,1040 60,900 60,780C70,640 180,560 230,620L330,800C370,900 330,1000 340,1040L560,860Z");
+const HAND = grey("M900,1130L800,1330C700,1330 520,1420 510,1470C510,1530 620,1530 700,1510C800,1510 880,1440 900,1370L960,1200Z"), MAN = grey("M440,1530C400,1300 470,1130 540,1120C610,1130 690,1300 650,1530Z");
+function outside() {
+  let s = ""; WL.resetIds(); const z = 0.2778, W = 300, H = 533;
+  const G = () => { const g = WO.giantNight(0); return g.back + GIANT + g.mid + HAND + g.front; }, F = () => { const g = WO.snowField({}); return g.back + MAN + g.front; };
+  s += full(0, 0, z, "lake 2 lights, night 1", "moon", () => WO.lake({ lights: [1, 1] }).svg) + full(W, 0, z, "1 light, night 2", "moon", () => WO.lake({ lights: [1, 0], prints: { night: 2 } }).svg) + full(2 * W, 0, z, "morning, 0 lights", "morning", () => WO.lake({}).svg) + full(3 * W, 0, z, "handNight", "moon", () => WO.handNight().svg);
+  s += refImg("key-I6.jpg", 0, H, W, H) + full(W, H, z, "giantNight + grey stand-in", "moon", G) + full(2 * W, H, z, "snowField night", "moon", F) + full(3 * W, H, z, "snowField morning", "morning", F);
+  return svgRoot(1200, 1066, s);
+}
+const VIEWS = { lake: () => WO.lake({ t: 1 }).svg, giant: () => { const g = WO.giantNight(0); return g.back + GIANT + g.mid + HAND + g.front; }, giantbare: () => WO.giantNight(0).svg, hand: () => WO.handNight().svg, field: () => { const g = WO.snowField({}); return g.back + MAN + g.front; }, aval: () => WO.snowField({}).svg + WO.avalanche({ u: 0.25 }) };
+function motion() {
+  let s = ""; WL.resetIds(); const F = 10, w = 119; const strip = (Y, cw, ch, name, md, bg, fn) => { WL.mood(md); const z = w / cw; for (let i = 0; i < F; i++) s += tile(i * 120, Y, cw, ch, z, fn(i / 12, i), i ? "" : name, WL.M[bg]); };
+  strip(0, 850, 640, "rings 12 fps", "candle", "table", (t) => WX.bowl({ x: 425, y: 480, k: 47.5, tilt: 0.3, growl: (t + 0.04) / 0.9, t, shadow: true }).svg);
+  strip(94, 1080, 1500, "steamBurst 25B", "moon", "sky", (t, i) => WX.steamBurst({ from: [300, 1250], to: [650, 560], w: 640, u: (i + 0.6) / 10.4, t: i / 8 }).svg);
+  strip(264, 1080, 1920, "avalanche (every 1/5 s)", "moon", "sky", (t, i) => WO.snowField({}).svg + WO.avalanche({ u: (i + 0.7) / 10.4 }));
+  strip(480, 720, 900, "pour 26C (every 1/7 s)", "moon", "sky", (t, i) => { const a = 78 * Math.min(1, (i + 2) / 3), p = WX.pot({ x: 160, y: 380, k: 11, ang: a, in: "fat", blanket: true, full: 0.8 - i * 0.05 }); return p.svg + WX.pourStream({ from: [p.at.lip.x, p.at.lip.y], to: [470, 840], u: (i - 0.5) / 9.2, t: i / 7, w: 30 }).svg; });
+  strip(632, 720, 720, "candleDrop 24 fps", "stove", "stove", (t, i) => { const P = { x: 360, y: 360, k: 22 }; return i < 8 ? WX.potTop({ ...P, wicks: 1, t: i / 24 }).svg + WX.candleDrop({ ...P, u: i / 7, i: 1 }).svg : WX.potTop({ ...P, wicks: 1, melt: (i - 7) / 3, t: i / 24 }).svg; });
+  strip(754, 1080, 900, "dust frame 0", "candle", "log", (t) => WO.dust(t * 2, { x0: 150, x1: 900, y: 60 }));
+  strip(856, 1080, 1100, "snowBlow", "candle", "log", (t) => WO.snowBlow(t, 1, { from: [40, 500] }));
+  return svgRoot(1200, 978, s);
+}
 async function shot(jobs, dir) {
   const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch(), p = await b.newPage(); mkdirSync(dir, { recursive: true });
   for (const [name, svg] of jobs) { const [w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number); await p.setViewportSize({ width: w, height: h }); await p.setContent(`<body style="margin:0;background:#000">${svg}`); await p.screenshot({ path: `${dir}/${name}.jpg`, type: "jpeg", quality: 88 }); }
@@ -38,5 +63,8 @@ export { props, shot, svgRoot, tile, sizes, kb };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), oi = a.indexOf("--out"), dir = oi >= 0 ? a.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/wendigo/sheets", what = a[0] ?? "props", tag = a[1] ?? "";
   if (what === "props") await shot([["props" + tag, props()]], dir);
+  if (what === "outside") await shot([["outside" + tag, outside()]], dir);
+  if (what === "motion") await shot([["outside-motion" + tag, motion()]], dir);
+  if (what === "one") { WL.resetIds(); await shot([[a[1] + "-" + (a[2] ?? "moon") + (a[3] ?? ""), svgRoot(620, 1102, full(0, 0, 0.574, a[1], a[2] ?? "moon", VIEWS[a[1]]))]], dir); }
   console.log("KB: " + sizes.join(" | "));
 }
