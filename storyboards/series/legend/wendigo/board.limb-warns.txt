@@ -26,3 +26,4 @@ intended S30 WRIST_BEND dad.L knife grip on her crown
 intended S30 HAND_IN_FACE dad.L the hand lies on her crown
 intended S30 HAND_EDGE brother.near cut by the picture edge
 intended S14 HAND_POP dad.R the sample spans the picture cut from the girl to the boy at 42.2 s
+intended S28 ARM_SHORT dad.L 28B: his arm is bent toward us, the fist with the wick at his chest; the elbow comes at the camera (Jonny's fix, 22 Dec evening)

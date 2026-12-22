@@ -65,7 +65,7 @@ const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
 const CAPY = { 1: 330 };   // { shot: y } where a face sits in the default band
-const KEY = /dad|taller|windigo|hungry|thin|lights|snow|nobody|meat|bean|feeding|fattening|full|ice|melted|fat|candles|enough|home|everything|fist|freezing|straight|none/i;
+const KEY = /dad|taller|wendigo|hungry|thin|lights|snow|nobody|meat|bean|feeding|fattening|full|ice|melted|fat|candles|enough|home|everything|fist|freezing|straight|none/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));

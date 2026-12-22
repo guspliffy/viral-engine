@@ -1,5 +1,5 @@
 {
- "_about": "The Wendigo (folklore, recipe A), v2 22 Dec 2026. N narrator, K Josie (10), B her brother (8), D Dad (38). Spoken WIN-dih-goh. VoxCPM2; narrator read 15 % faster. Very short lines got a word more, because they come out rushed. Never the word 'whisper', 'quiet' or 'small' in a tone.",
+ "_about": "The Wendigo (folklore, recipe A), v2 22 Dec 2026. N narrator, K Josie (10), B her brother (8), D Dad (38). Spoken WEN-dih-goh (Jonny, 22 Dec: same as the title). VoxCPM2; narrator read 15 % faster. Very short lines got a word more, because they come out rushed. Never the word 'whisper', 'quiet' or 'small' in a tone.",
  "voices": {
   "N": {
    "ref": "engine/voice/targets/reaper-ref.wav",
@@ -41,7 +41,7 @@
   [
    "L03",
    "N",
-   "The Ojibwe have a word for that. Windigo.",
+   "The Ojibwe have a word for that. Wendigo.",
    "dark, steady, clear on the last word"
   ],
   [
@@ -131,7 +131,7 @@
   [
    "L18",
    "N",
-   "A Windigo grows with every meal. So it's never full.",
+   "A Wendigo grows with every meal. So it's never full.",
    "dark, steady"
   ],
   [
