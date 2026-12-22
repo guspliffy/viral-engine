@@ -23,7 +23,7 @@
 // selkieBody(pose, st) -> { back, front, hands, at }      st = { t, jaw, face: { eyes, blink, look, .. }, mom, breath?, headAt? { x, y, roll, yaw }, + }
 //   "bed"   24, 25. back = the far arm (draw it BEFORE the bed), front = after the quilt. lower 0..1, a number or (t) => number: with a function the neck and arms come later than the head. handL = the wrist of the hand on the rail. The head rises a little as the jaw opens; jaw 0 = the pixels of frame 0
 //   "nose"  20. front, then the tub, then hands (its claws over the rim); hand [x, y] | null, base = where the neck leaves the water. Turn away: headAt.yaw -80 -> 40 and move x
-//   "dart"  21. u 0..1 along path [[x, y], ..] (tub -> door), k, len (hh): cover both ends with tub and door
+//   "dart"  21. u 0..1 along path [[x, y], ..] (tub -> door), k, len (hh), far = width at the end of the path (perspective): cover both ends with tub and door
 //   "glide" 26. back, THE GIRL at at.armIn (child [x, y] = the middle of her back), front (the near arm round her)
 //   "water" 28, 29. back, INGA, front (the arm; handL = the middle of the palm, hand { ang, pose, side }, elbow), then the sea from waterY down
 // bigHand({ x, y, k, ang (the wrist's direction), wr (half its thickness in hh), u 0..1, t }) -> { back, front, at }: back, HER WRIST, front
