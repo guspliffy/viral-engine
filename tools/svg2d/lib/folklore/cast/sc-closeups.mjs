@@ -9,7 +9,7 @@
 //   12   pullHands({ t, u, earth 1, chest true })      seen from above: his arms round the earthy cross, the lobes close one after the other, first his right hand (screen left), then the left.   at { cross, handL, handR }
 //   17B, 11, 16   chalkFist({ t, u (squeeze), crumb 0..1 (falls), who "girl", at: [x, y] (middle of the fist), k, from, lap, grey, light })      lap true (default at FEED) = her apron and skirt under it
 //   17A  spoonFeed({ t, u (0 bowl .. 1 his mouth), bowl, mouth, from (her shoulder), k })      her hand with the full spoon.   at { spoon }
-//   24B  fingersWalk({ t, u, ring })      the hand comes (0-.12), two lobes walk three steps through the flour, over the furrow: ends one in, one out. Leaves prints.   at { in, out }
+//   24B  fingersWalk({ t, u, ring })      the hand comes (0-.17), two lobes walk three steps through the flour, over the furrow: ends one in, one out. Leaves prints.   at { in, out }
 //   24C  feetUnder({ t, dy, mud 1, stir 0..1 })      his clean feet (trouser legs), hers in grey mud to the ankle (skirt hem). dy = the place's sink shift (legs run up to y -80).   at { his, hers }
 //   26   armLift({ t, u (out of the bowl), turn 0..1 (the cuff turns the wax to us), thumb 0..1 (his other thumb comes and stops a finger before it), bowl true })   at { wax, wrist }
 //   18B  stampFoot({ t, u })      comes down .3, squash, the mud jumps till 1      .splash = the mud in front of it (already in svg)
@@ -104,7 +104,7 @@ export function cuffScratch(o = {}) {      // 7B
   const c = cuff({ who: "boy", from: [-190, cy + 250], via: [180, cy + 96], to: h.at.wrist, k, wax: 1, scratched: sc, owner: "boy.R" }), w0 = c.at.wax;
   // three scrapes: slow push to the left, quick back
   const v = clamp((u - 0.18) / 0.7) * 3, n = Math.floor(Math.min(v, 2.999)), q = v - n, sw = u < 0.18 || u > 0.88 ? 0 : q < 0.7 ? ss(0, 0.7, q) : 1 - ss(0.7, 1, q), come = 1 - back(ss(0, 0.18, u), 0.8), go = ss(0.9, 1, u);
-  const tip = [w0[0] + 62 - 26 * n * 0.6 - 74 * sw + come * 330 + go * 90, w0[1] + 4 + 10 * sw + come * 360 + go * 80], H = arm("girl", "scratch", { grip: tip, by: "thumb", k: k * 0.88, ang: 214 + 5 * sw, side: 1, fdir: 226, light: o.light, owner: "girl.R" }, { from: [1250, 1960], via: [1010 + come * 60, 1640 + come * 80], owner: "girl.R" });
+  const tip = [w0[0] + 62 - 26 * n * 0.6 - 74 * sw + come * 240 + go * 90, w0[1] + 4 + 10 * sw + come * 250 + go * 80], H = arm("girl", "scratch", { grip: tip, by: "thumb", k: k * 0.88, ang: 214 + 5 * sw, side: 1, fdir: 226, light: o.light, owner: "girl.R" }, { from: [1250, 1960], via: [1010 + come * 60, 1640 + come * 80], owner: "girl.R" });
   return { svg: h.shadow + h.svg + c.svg + H.h.shadow + H.h.svg + H.c.svg, at: { wax: w0, thumb: H.h.at.thumb } };
 }
 export function postHand(o = {}) {      // 7C
@@ -133,8 +133,8 @@ export function spoonFeed(o = {}) {      // 17A
   return { svg: sp.svg + H.h.svg + H.c.svg, at: { spoon: q } };
 }
 export function fingersWalk(o = {}) {      // 24B: the lobes stand still on the ground while the hand goes over them
-  const u = clamp(o.u ?? 0), R = o.ring ?? V.FLOUR.ring, k = V.FLOUR.hand[2], S = 0.51 * k, come = 1 - ss(0, 0.12, u), v = clamp((u - 0.14) / 0.78) * 3, n = Math.floor(v), ph = n + ss(0, 1, v - n), st = 0.75 + ph / 2;      // each half round = one step
-  const half = Math.sin(0.36) * 0.64 * S, end = R.c[0] + 0.755 * R.rx, x = end - (3 - ph) * 2 * half * 0.93, gy = 0.66 * R.ry + R.c[1], bob = Math.abs(Math.sin(ph * 3.1416)) * 9, wr = [x, gy - S * 0.985 - bob - come * 420];
+  const u = clamp(o.u ?? 0), R = o.ring ?? V.FLOUR.ring, k = V.FLOUR.hand[2], S = 0.51 * k, come = 1 - ss(0, 0.17, u), v = clamp((u - 0.18) / 0.76) * 3, n = Math.floor(v), ph = n + ss(0, 1, v - n), st = 0.75 + ph / 2;      // each half round = one step
+  const half = Math.sin(0.36) * 0.64 * S, end = R.c[0] + 0.755 * R.rx, x = end - (3 - ph) * 2 * half * 0.93, gy = 0.66 * R.ry + R.c[1], bob = Math.abs(Math.sin(ph * 3.1416)) * 9, wr = [x, gy - S * 0.985 - bob - come * 260];
   const h = girlHand("walkFingers", { x: wr[0], y: wr[1], k, ang: 90, side: 1, step: st, fdir: 76, light: o.light, owner: "girl.R" }), c = cuff({ who: "girl", from: [x - 330, -230 - come * 300], via: [x - 105, wr[1] - 330], to: h.at.wrist, k, owner: "girl.R" });
   const pr = []; for (let i = 0; i <= Math.min(3, Math.floor(ph + 0.02)); i++) for (const s of i === 0 ? [-1, 1] : [1]) pr.push([end - (3 - i) * 2 * half * 0.93 + s * half * 0.98, gy + 10]);
   const dark = mix(M.flour, M.woodD, 0.42); let s = come > 0.02 ? "" : pr.map(([a, b], i) => fl(rel(blob(a, b + 3, 0.062 * k, 0.034 * k, 9, i, 0.1)), mix(M.flour, M.woodD, 0.2)) + fl(rel(blob(a, b, 0.047 * k, 0.024 * k, 9, i + 4, 0.1)), dark)).join("");
@@ -230,9 +230,9 @@ export function swap(o = {}) {
   const tug = 5 * (ss(0.3, 0.5, u) * 0.6 + ss(0.6, 0.8, u) * 0.4) - 5 * ss(0.86, 1, u), C = cross({ x: x + dirT * tug, y: y + breath(t) * 1.6, h, ang: dirT * 0.9 * ss(0.32, 0.6, u) * (1 - ss(0.8, 1, u)), wax: 0.8, worn: lerp(ag, at, u) / 3, light: lt });
   const one = (who, role) => {
     const L = who === "girl", s = L ? -1 : 1, age = role === "take" ? at : ag, F = L ? P.giverFrom : P.takerFrom; let b, off, pose, to, ut, m, gr, wax, land = 1;
-    if (role === "take") { const a = back(ss(0, 0.3, u), 0.35), q = (z) => ss(z, z + 0.1, u); off = (1 - a) * 640 + 26 * (1 - ss(0.27, 0.36, u)); b = lerp(0.175, 0.28, ss(0.62, 0.84, u)); pose = "reach"; to = "hold"; ut = { T: q(0.31), A: q(0.29), B: q(0.325), C: q(0.36), palm: q(0.3) }; m = (ut.A + ut.B + ut.C) / 3; gr = { grey: 0, greyTo: 1, greyU: ss(0.42, 0.78, u) }; land = clamp((u - 0.9) / 0.1); wax = o.wax === false || u < 0.9 ? 0 : 1; }
+    if (role === "take") { const a = back(ss(0, 0.3, u), 0.35), q = (z) => ss(z, z + 0.1, u); off = (1 - a) * 710 + 26 * (1 - ss(0.27, 0.36, u)); b = lerp(0.175, 0.28, ss(0.62, 0.84, u)); pose = "reach"; to = "hold"; ut = { T: q(0.31), A: q(0.29), B: q(0.325), C: q(0.36), palm: q(0.3) }; m = (ut.A + ut.B + ut.C) / 3; gr = { grey: 0, greyTo: 1, greyU: ss(0.42, 0.78, u) }; land = clamp((u - 0.9) / 0.1); wax = o.wax === false || u < 0.9 ? 0 : 1; }
     else { const q = (z) => ss(z, z + 0.08, u), a = ss(0.62, 0.95, u); off = a * a * 900; b = 0.28 + 0.05 * ss(0.4, 0.7, u); pose = "hold"; to = "reach"; ut = { A: q(0.48), B: q(0.52), C: q(0.56), T: q(0.57), palm: q(0.56) }; m = (ut.A + ut.B + ut.C) / 3; gr = { grey: 1, greyTo: 0, greyU: ss(0.44, 0.8, u) }; wax = o.wax === false ? 0 : 1; }
-    const g = C.at.on(0, b), low = off * 0.2, w = [g[0] + s * off, g[1] + low], late = role === "take" ? (1 - back(ss(0, 0.3, u - 0.04), 0.35)) * 640 : ss(0.62, 0.95, u - 0.04) ** 2 * 900;
+    const g = C.at.on(0, b), low = off * 0.2, w = [g[0] + s * off, g[1] + low], late = role === "take" ? (1 - back(ss(0, 0.3, u - 0.04), 0.35)) * 710 : ss(0.62, 0.95, u - 0.04) ** 2 * 900;
     const H = arm(who, pose, { to, u: m, ut, grip: w, k, age, ...gr, ang: L ? -3 : 183, side: L ? 1 : -1, fdir: L ? -11 : 191, light: lt, rim: o.rim, owner: who + ".R" }, { from: [F[0] + s * (120 + off), F[1] + low + 40], via: [g[0] + s * (0.86 * k + late), g[1] + 0.13 * k + late * 0.2], wax, land, owner: who + ".R" });
     return { ...H, wx: H.c.at.wax };
   };

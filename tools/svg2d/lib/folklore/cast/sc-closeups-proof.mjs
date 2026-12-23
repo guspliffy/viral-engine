@@ -36,7 +36,7 @@ export const PIC = {
   oldHands: ["night", "shroudS", 0.9, (u, t) => CU.oldHands({ u: Math.min(1, u / 0.7), stroke: (u - 0.72) / 0.28, t, greyHe: u - 0.6, pinkShe: u - 0.6 }).svg],
 };
 const NM = Object.keys(PIC), DUR = 1.5;
-export const TIMELINE = NM.map((id, i) => ({ id, t0: i * DUR, t1: (i + 1) * DUR })), HEAD = "";
+export const TIMELINE = NM.map((id, i) => ({ id, at: i * DUR, end: (i + 1) * DUR })), HEAD = "";
 const pic = (n, u, t = u * DUR) => { const [md, bg, , f] = PIC[n]; SC.mood(md); return `<rect x="-90" y="-90" width="1260" height="2100" fill="${M[bg]}"/>${f(u, t)}`; };
 export const draw = (t) => { SC.resetIds(); const i = Math.min(NM.length - 1, Math.floor(t / DUR + 1e-6)); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${pic(NM[i], Math.min(1, t / DUR - i))}</svg>`; };
 const sheet = (cells, n, W) => { let s = "", kb = []; const H = Math.round(W * 16 / 9); cells.forEach(([nm, u, lab], i) => { const a = pic(nm, u), x = (i % n) * W, y = Math.floor(i / n) * H; kb.push(`${nm} ${(a.length / 1000).toFixed(0)}`); s += `<svg x="${x}" y="${y}" width="${W - 4}" height="${H - 4}" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${a}</svg>${label(x + 6, y + 17, lab ?? nm, 14)}`; }); console.error("KB:", kb.join(" | ")); page(n * W, Math.ceil(cells.length / n) * H, s); };
