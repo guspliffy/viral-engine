@@ -183,7 +183,7 @@ export function swim(t, st = {}) {
   // he comes out of the black water: below the line he is cut, foam heaps round chest and arms; every stroke throws a splash where the hand goes in
   const T = 1.15, L = []; for (let i = 0; i < 15; i++) { const u = i / 14 * 2 - 1, r = (0.06 + 0.07 * hash(i * 3.1)) * k * (0.8 + 0.3 * Math.sin(t * 5 + i * 1.9)); L.push([540 + u * k * 0.98, wy + (1 - u * u) * k * 0.16 + 5 * Math.sin(t * 6 + i), r]); }
   sp += SEA.heaps(L, 0.95) + SEA.rings(t, [[540, wy + k * 0.1, k * 1.05, 0.22, 3]]);
-  for (const [sd, off] of [[1, 0.25], [-1, 0.75]]) for (let n = -1; n < 5; n++) { const h = (n + off) * T; if (t - h > 0 && t - h < 1.4) sp += (SEA.splash(t, { x: 540 + sd * k * 0.62, y: wy + k * 0.18, k: k * 0.55, t0: h, gold: 0, seed: n + 3 + off })); }
+  for (const [sd, off] of [[1, 0.25], [-1, 0.75]]) for (let n = -1; n < 5; n++) { const h = (n + off) * T; if (t - h > 0 && t - h < 1.4) sp += (SEA.splash(t, { x: 540 + sd * k * 0.62, y: wy + k * 0.18, k: k * 0.42, t0: h, gold: 0, seed: n + 3 + off })); }
   return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + w.back + s.mid + `<clipPath id="${id}"><path d="M-200 -200H1300V${n1(wy + k * 0.14)}H-200Z"/></clipPath><g clip-path="url(#${id})">${g}</g>` + sp) + G(`translate(0 ${st.bow ?? 0})`, G(b.bob, slim(b.back) + b.mid + b.front)) + s.front + scr(s.light + b.light);
 }
 // ================================================================== OLD (10a, 10c)
@@ -207,8 +207,11 @@ function snatch(e, t, P0) {
 }
 // ================================================================== HOLE (10b)
 export function hole(t, st = {}) {
-  const s = SEA.sea("FACE_N", t), n = near("HOLE", V.HOLE.heads.nami, { q: t, pull: 0.2, ladle: false, face: st.face, rim: RL }), r = ring({ kind: "old", ...V.HOLE.ring, t });
-  return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + s.mid + n.svg + r.svg + scr(s.light));
+  const s = SEA.sea("FACE_N", t), R = V.HOLE.ring, n = near("HOLE", V.HOLE.heads.nami, { q: t, pull: 0.2, ladle: false, face: st.face, rim: RL }), r = ring({ kind: "old", ...R, t }), sw = 5 * Math.sin(t * 1.9);
+  // Grandpa's fist holds it up by the handle, from the right below; behind her the dead wait
+  const A = [R.x + 300, R.y + 372], B = [960, 1960], u = Math.atan2(B[1] - A[1], B[0] - A[0]), q = (d, h) => [A[0] + Math.cos(u) * d - Math.sin(u) * h, A[1] + Math.sin(u) * d + Math.cos(u) * h], hd = [q(-70, -38), q(260, -36), q(700, -34, 1), q(700, 34), q(260, 36), q(-70, 38)], hp = path(hd);
+  const H1 = handAt("grip", { by: "grip", grip: q(330, 0), k: 560, ang: u / D + 90, fdir: u / D + 112, side: -1, who: "gran", t, fore: 0.9, light: [0.5, -0.8], rim: { side: 1, col: E.rimLamp, a: 0.8 }, owner: "gran.R", cover: "frame edge" }), stick = J(hd, M.old, 11) + inP(hp, F0([q(-80, 4), q(300, 8), q(720, 6), q(720, 50), q(-80, 50)], M.oldD) + LN([q(-60, -20), q(200, -18), q(640, -16)], 9, M.oldL)) + LN([q(120, -8), q(210, -4), q(300, -9)], 5, M.oldDD);
+  return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + `<g opacity=".7">${FD.crowd(t, { y: 1500, rows: 2, k: 190, turn: 1, palms: 0, seed: 6 }).back}</g>` + s.mid + n.svg + G(`translate(${n1(sw)} ${n1(sw * 0.6)})`, H1.under + stick + H1.over + r.svg) + scr(s.light + SEA.glow(1000, 500, 900, E.lamp, 0.22)));
 }
 // ================================================================== FLOOR (9b): his knee comes down, the plank breaks; the knee goes, the crack stays, one dark bead stands in it
 function floor9(q) {
@@ -236,7 +239,8 @@ const ACT = {
   // 2a he is up by 0.7 s; at 1.2 his pinpoints drop to the ladle; her breath stops, only her eye goes to him, then down to what he looks at, and the ladle comes in
   "2a": (q, x) => { const tr = q > 0.75 ? 1.6 * Math.sin(q * 41) * seg(q, 0.75, 1) : 0, lk = kf(q, [[0, [0.1, 0]], [0.16, [0.1, 0]], [0.3, [0.85, -0.05]], [1.3, [0.85, -0.1]], [1.45, [0.6, 0.8]], [1.8, [0.6, 0.8]], [1.92, [0.9, -0.1]], [3, [0.9, -0.1]]]);
     return faceD(q, { u: 1 - (1 - clamp((q + 0.24) / 0.92)) ** 2.4, dt: q < 0.7 ? q * 1.5 : 1.05 + (q - 0.7) * 1.1, pull: 0.3 - 0.25 * seg(q, 0.1, 0.4), back: seg(q, 0.18, 0.42) * 0.5 + 0.6 * seg(q, 1.3, 1.6), turn: 7 * seg(q, 0.3, 0.6), face: { expr: { mix: ["search", "afraid", seg(q, 0.1, 0.35)] }, blink: 0, look: lk }, cam: [...push(x.u, 1.08, 1.13, [620, 1080]), [tr, 0]] }); },
-  "2b": (q, x) => well(q, { fall: x.u }),
+  // 2b the camera already falls at the cut; at the end the black takes the picture from the middle
+  "2b": (q, x) => { const id = FY.uid("b"), u = seg(x.u, 0.62, 1), R = 120 + 1050 * u; return well(q, { fall: 0.04 + 0.96 * x.u }) + `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${V.WELL.eye.x}" cy="${V.WELL.eye.y}" r="${n1(R)}"><stop offset="0" stop-color="${M.hole}"/><stop offset=".45" stop-color="${M.hole}" stop-opacity=".94"/><stop offset="1" stop-color="${M.hole}" stop-opacity="0"/></radialGradient>` + (u > 0.01 ? `<circle cx="${V.WELL.eye.x}" cy="${V.WELL.eye.y}" r="${n1(R)}" fill="url(#${id})" opacity="${n2(Math.min(1, u * 3))}"/>` : ""); },
   // 3a the hands lie on the air, palms down; one of them (left, upper) goes for the ladle and stops dead. 3b on "They" all palms turn up in one frame, a finger's width from her
   "3a": (q, x) => { const go = seg(q, 0.35, 0.62) - 0.12 * seg(q, 0.62, 0.8), u = seg(q, 0.5, 0.78), lk = kf(q, [[0, [0.2, 0.1]], [0.28, [0.2, 0.1]], [0.42, [0.95, 0.1]], [1.15, [0.9, 0.2]], [1.35, [-0.4, 0.2]], [2, [-0.4, 0.2]]]);
     return above(q + 6.9, { ring: { reach: 0.4, cord: "full", turnUp: 0.0001, push: { 6: -14, 7: -44 + 50 * go } }, girl: { t: q + 6.9, pull: 0.85 + 0.15 * u, look: lk, yaw: 6 * seg(q, 0.4, 0.62) - 9 * seg(q, 1.2, 1.5), hx: -7 * u, roll: -3 * u, mouth: 0.4, blink: 0 }, cam: push(x.u, 1.16, 1.2, [538, 880]) }); },
@@ -255,7 +259,7 @@ const ACT = {
   // 7 hope; behind her his hand closes on "always came home"; half a second before the end every dead head turns to her in one move; her eyes know it first
   "7": (q, x) => { FY.mood("lamp", "sea", 0.72 * ez(q / 0.5)); const L = x.LINE.L07, h = L.voEnd - x.t0 - 0.5, c0 = x.word("L07", "always") - x.t0 - 0.1, u = (q - h) / 0.34, fz = seg(q, h + 0.12, h + 0.3);
     return rail(q + 2.97, { nami: 2.97 + q * (1 - 0.0), face: { expr: { mix: ["hope", "stops", fz] }, look: kf(q, [[0, [0.55, 0.1]], [0.8, [0.55, 0.05]], [1.0, [0.1, 0.45]], [h + 0.08, [0.1, 0.45]], [h + 0.2, [-0.95, 0]], [9, [-0.95, 0]]]), blink: hump(q, 0.86, 0.92, 0.93, 1.02) }, turn: kf(q, [[0, 8], [0.9, 8], [1.3, 2], [h + 0.3, 2], [h + 0.55, -9], [9, -9]]),
-      crowd: { turn: clamp(u) }, hand: { close: seg(q, c0, h + 0.05) }, cam: push(ez(q / (x.t1 - x.t0)), 1.28, 1.42, [290, 1260]) }); },
+      crowd: { turn: clamp(u), up: 1.7, gap: 1.05 }, hand: { close: seg(q, c0, h + 0.05) }, cam: push(ez(q / (x.t1 - x.t0)), 1.28, 1.42, [290, 1260]) }); },
   // 8 out of the fog straight at us, shouting; the palms he passes turn to him, nobody touches him
   "8": (q, x) => { const u = q / (x.t1 - x.t0), k = 150 * (330 / 150) ** (u ** 1.15), tk = x.talk("L08", x.t0 + q); return swim(q, { pass: 0.1 + 0.8 * u, k, y: lerp(980, 1130, u) + 7 * Math.sin(q / 1.15 * TAU * 2), face: { expr: "shout", talk: tk, look: [0, -0.1], blink: 0 }, bow: 150 + 90 * u, cam: push(u, 1, 1.05, [540, 900]) }); },
   // 9a he throws himself over the edge: water flies, the boat rocks, she shrinks back, then her head comes to him
@@ -268,7 +272,7 @@ const ACT = {
   "10a": (q, x) => { const h = x.word("L09", "bottom,") - x.t0 + 0.05, u = kf(q, [[0, 0.12], [0.55, 0.42], [h - 0.52, 0.5], [h - 0.2, 0.78], [h, HIT10], [h + 1, HIT10 + 1]]), j = q > h ? Math.exp(-(q - h) * 12) : 0;
     return old(q, { u, face: { expr: q < h - 0.4 ? { mix: ["urgent", "strain", 0.25] } : q < h + 0.1 ? "strain" : "urgent", talk: x.talk("L09", x.t0 + q), blink: q > h - 0.05 && q < h + 0.08 ? 1 : 0 }, burst: clamp((q - h) / 0.6), tip: 1.2 * j, cam: [...push(q / 2.2, 1.06, 1.14, [560, 1240]), [0, 14 * j]] }); },
   // 10b the ring of the old ladle before her face: afraid; her eyes go once round the splinters; she understands
-  "10b": (q, x) => { const un = seg(q, 0.62, 0.95), a = -2.4 + 5.6 * seg(q, 0.2, 0.75), r = hump(q, 0.12, 0.25, 0.7, 0.86); return hole(q, { face: { expr: { mix: ["afraid", "itsYou", 0.6 * un] }, look: [0.8 * r * Math.cos(a), 0.7 * r * Math.sin(a) - 0.05], blink: hump(q, 0.8, 0.85, 0.86, 0.93) }, cam: push(x.u, 1.02, 1.07, [540, 1000]) }); },
+  "10b": (q, x) => { const un = seg(q, 0.62, 0.95), a = -2.4 + 5.6 * seg(q, 0.2, 0.75), r = hump(q, 0.12, 0.25, 0.7, 0.86); return hole(q, { face: { expr: { mix: ["afraid", "itsYou", 0.6 * un] }, look: [0.8 * r * Math.cos(a), 0.7 * r * Math.sin(a) - 0.05], blink: hump(q, 0.8, 0.85, 0.86, 0.93) }, cam: [...push(x.u, 1.11, 1.15, [540, 1000]), [0, 135]] }); },
   // 10c he throws at 0.35
   "10c": (q, x) => { const R = 0.35; return old(q, { c: true, u: q < R ? q * 0.62 / R : 0.62 + (q - R) * 1.2, snatch: q - R, face: { expr: "shout", talk: 0.25 }, cam: push(q / 1.05, 1.2, 1.24, [900, 1010]).concat([[-60, 0]]) }); },
 };
