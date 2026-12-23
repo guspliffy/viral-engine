@@ -91,7 +91,8 @@ const DRAW = {
     const c = x.cues.coin1, jw = x.word("L02", 1), up = x.word("L02", 2), tip = c - .42 - .3;
     return face({ t, cam: { z: 1 + .04 * lin(t, x.t0, x.t1), at: [540, 900] },
       toy: { jaw: .2 * snap(t, jw, 5) - .06 * snap(t, c + .1, 5), coins: t < c - .42 ? 1 : 0, coinUp: t < up ? 0 : sm(t, up, up + .25), coinTip: lin(t, tip, tip + .3), glint: .35 + .65 * Math.max(sm(t, up + .2, up + .4) * (1 - sm(t, up + .8, up + 1.1)), sm(t, tip - .1, tip)), cheek: swing(t, x.t0, 9, 3) * .9 + swing(t, c - .4, 9, 3) * .6, look: [0, .3 + .7 * snap(t, tip + .2, 3)], spit: .25 },
-      drop: (it, b) => PR.coinDrop({ from: [540, 1190], bowl: b, slot: 0, t, t0: c - .42, dur: .42, settle: .68, shine: 1 }) });
+      drop: (it, b) => { const o = { from: [540, 1190], bowl: b, slot: 0, t, t0: c - .42, dur: .42, settle: .68, shine: .8 }, d = PR.coinDrop(o); if (t < c - .42 || t >= c) return d;      // it lets go nearly on its edge and turns: edge, face, edge, face, edge
+        const u = (t - c + .42) / .42; return { svg: "", over: TK.coin(d.x, d.y, b.w * PR.COIN_R, { turn: .44 + 2.02 * u, tilt: lerp(62, 100, u), shine: .3 + .6 * Math.abs(Math.cos((.44 + 2.02 * u) * Math.PI)) }) }; } });
   },
   3(t, x) {
     const K = x.cues.toks3, stop = x.t0 + 1.5, W = { points: [[150, 1010, 34], [300, 1240, 60], [470, 1480, 84], [560, 1592, 95]], t0: K[0] - .13, drop0: .13, first: K[1] - K[0], dur: stop - K[0] + .13, bounces: 3 }, m = PR.marbleRoll({ ...W, t });

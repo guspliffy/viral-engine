@@ -110,8 +110,8 @@ export function toyolHead(o = {}) {
 
   // ---------------- coins between the needles
   const nC = Math.round(o.coins ?? 0), cu = clamp(o.coinUp ?? 1), ct = clamp(o.coinTip ?? 0), r0 = .07 * k; at.coins = [];
-  for (let i = 0; i < nC; i++) { const xx = nC > 1 ? (i ? .068 : -.066) : -.002, p = P(xx, rimV + .068 - .13 * cu + sm(ct) * .06, lerp(.28, .4, ct)); at.coins.push({ x: p[0], y: p[1], r: r0 * (nC > 1 ? .9 : 1), turn: lerp(.16, .42, ct) + (i ? .03 : 0), tilt: (nC > 1 ? (i ? -9 : 11) : 12) + ct * 26, ang: 0 }); }
-  const coinS = at.coins.map((c) => TK.coin(c.x, c.y, c.r, { turn: c.turn, tilt: c.tilt, shine: lerp(.25, 1, glint) })).join("");
+  for (let i = 0; i < nC; i++) { const xx = nC > 1 ? (i ? .068 : -.066) : -.002, p = P(xx, rimV + .068 - .13 * cu + sm(ct) * .06, lerp(.28, .4, ct)); at.coins.push({ x: p[0], y: p[1], r: r0 * (nC > 1 ? .92 : 1.04), turn: lerp(nC > 1 ? (i ? .33 : .27) : .29, .44, ct), tilt: (nC > 1 ? (i ? -24 : 38) : 32) + ct * 30, ang: 0 }); }
+  const coinS = at.coins.map((c, i) => TK.coin(c.x, c.y, c.r, { turn: c.turn, tilt: c.tilt, shine: i ? .3 : lerp(.25, .9, glint) })).join("");
 
   // ---------------- put the mouth together
   const jin = both((c) => { const n = c < 0, Q = n ? [[.36, -.17], [.3, -.07], [.235, .03], [.19, .1]] : [[.33, .11], [.28, .13], [.23, .18], [.19, .26]], q = (i, d, g) => P(c * (Q[i][0] - d), gy(g), Q[i][1] + (n ? d * 1.1 : 0)); let s = "";

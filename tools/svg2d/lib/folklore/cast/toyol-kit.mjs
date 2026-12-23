@@ -269,21 +269,16 @@ export function ear(o = {}) {
   return union([d], { w: lw, f, s, rim, rimW: lw, lamp, lampW: lw * .8, lit: [-sd * W * .05, W * .06], inside: ins });
 }
 
-export function coin(x, y, r, o = {}) {
-  const t = (o.turn ?? 0) * Math.PI, c = Math.cos(t), s = Math.abs(Math.sin(t)), rx = Math.max(.03, Math.abs(c)) * r, th = .2 * r * s, sh = clamp(o.shine ?? .5), a = o.tilt ?? 0, lw = Math.max(2.2, Math.min(6, r * .075)), side = c >= 0 ? 1 : -1;
-  const el = (q, dx = 0) => path(Array.from({ length: 14 }, (_, i) => { const an = i / 14 * 6.2832, w = 1 + .012 * Math.sin(i * 2.4); return [dx + Math.cos(an) * rx * q * w, Math.sin(an) * r * q * w]; }));
-  const face = side * th / 2;
-  let g = "";
-  if (th > .4) { g += `<path d="${el(1, -face)}" fill="${M.silverD}" stroke="${E.ink}" stroke-width="${f1(lw * 2)}"/><path d="M${f1(-face)} ${f1(-r)}H${f1(face)}V${f1(r)}H${f1(-face)}Z" fill="${M.silverD}" stroke="${E.ink}" stroke-width="${f1(lw * 2)}"/><path d="${el(1, -face)}" fill="${M.silverD}"/><path d="M${f1(-face)} ${f1(-r)}H${f1(face)}V${f1(r)}H${f1(-face)}Z" fill="${M.silverD}"/>`;
-    for (let i = -6; i <= 6; i++) { const an = i / 7 * 1.5708, xx = -side * Math.cos(an) * rx, yy = Math.sin(an) * r; g += `<path d="M${f1(xx - face)} ${f1(yy)}h${f1(side * th * .9)}" stroke="${i % 2 ? M.silver : E.ink}" stroke-width="${f1(Math.max(1, r * .03))}"/>`; } }
-  const id = TY.uid("s");
-  g += `<path d="${el(1, face)}" fill="${M.silver}" stroke="${E.ink}" stroke-width="${f1(th > .4 ? lw * .7 : lw * 2)}"/>${th > .4 ? "" : `<path d="${el(1, face)}" fill="${M.silver}"/>`}<clipPath id="${id}"><path d="${el(1, face)}"/></clipPath><g clip-path="url(#${id})">`;
-  const q = (u, v) => `${f1(face + u * rx)} ${f1(v * r)}`;
-  g += `<path d="M${q(-1.1, 1)}L${q(-.2, 1.2)}L${q(1.2, .5)}L${q(1.1, -.4)}C${q(.7, .5)} ${q(0, .9)} ${q(-1.1, .7)}Z" fill="${M.silverD}" opacity=".6"/><path d="${el(.74, face)}" fill="${mix(M.silver, M.silverL, .15 + .3 * sh)}" stroke="${M.silverD}" stroke-width="${f1(Math.max(1.4, r * .05))}"/>`;
-  g += `<path d="M${q(-.62, .32)}L${q(.28, -.66)}L${q(.5, -.52)}L${q(-.4, .55)}Z" fill="${M.silverL}" opacity="${f1(.35 + .6 * sh)}"/><path d="M${q(-.15, .68)}L${q(.62, -.26)}L${q(.68, -.1)}L${q(.05, .7)}Z" fill="${M.silverL}" opacity="${f1(.25 + .5 * sh)}"/><path d="M${q(-.93, -.25)}Q${q(-.7, -.85)} ${q(-.05, -.95)}Q${q(-.6, -.7)} ${q(-.93, -.25)}Z" fill="${M.silverL}"/>`;
-  g += `<path d="M${q(.1, .3)}L${q(.4, .42)}M${q(-.5, -.1)}L${q(-.3, -.3)}" stroke="${M.silverD}" stroke-width="${f1(Math.max(1, r * .025))}"/></g>`;
-  let star = ""; if (sh > .55) { const l = r * (sh - .4) * 1.5, X = -rx * .55 + face, Y0 = -r * .7, p = (n, b) => Array.from({ length: 8 }, (_, i) => { const an = i / 8 * 6.2832 + .3, q2 = i % 2 ? n * .13 : (i % 4 ? b : n); return `${f1(X + Math.cos(an) * q2)} ${f1(Y0 + Math.sin(an) * q2)}`; }).join("L"); star = `<path d="M${p(l, l * .6)}Z" fill="${E.glint}"/>`; }
-  return `<g transform="translate(${f1(x)} ${f1(y)})${a ? ` rotate(${f1(a)})` : ""}">${g}${star}</g>`;
+export function coin(x, y, r, o = {}) {      // a flat worn disc: thin edge, one inner ring, dull silver, one short glint. The same coin as disk() of legend-toy-props.mjs in the bowl
+  const t = (o.turn ?? 0) * Math.PI, c = Math.cos(t), s = Math.abs(Math.sin(t)), rx = Math.max(.07, Math.abs(c)) * r, th = .15 * r * s, sh = clamp(o.shine ?? .5), a = o.tilt ?? 0, lw = Math.max(1.8, Math.min(5.5, r * .07)), side = c >= 0 ? 1 : -1, fx = side * th / 2, id = TY.uid("s");
+  const el = (q, dx) => path(Array.from({ length: 16 }, (_, i) => { const an = i / 16 * 6.2832, w = 1 + .016 * Math.sin(i * 2.4) + .01 * Math.cos(i * 5.1); return [dx + Math.cos(an) * rx * q * w, Math.sin(an) * r * q * w]; })), q = (u, v) => [fx + u * rx, v * r], P = (L) => path(L.map(([u, v]) => q(u, v)));
+  const f = mix(M.silver, M.silverD, .3), d2 = mix(M.silverD, E.ink, .22), out = `${el(1, -fx)}M${f1(-Math.abs(fx))} ${f1(-r)}H${f1(Math.abs(fx))}V${f1(r)}H${f1(-Math.abs(fx))}Z${el(1, fx)}`;
+  let g = `<path d="${out}" fill="${d2}" stroke="${E.ink}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"/><path d="${out}" fill="${d2}"/>`;
+  g += `<clipPath id="${id}"><path d="${el(1, fx)}"/></clipPath><path d="${el(1, fx)}" fill="${f}"/><g clip-path="url(#${id})"><path d="${P([[-.9, .5], [-.3, .72], [.36, .5], [.72, -.1], [.8, -.62], [1.2, -.3], [1.1, .9], [0, 1.2], [-.9, 1.1]])}" fill="${M.silverD}" opacity=".6"/>`;
+  if (Math.abs(c) > .2) g += `<path d="${el(.76, fx)}" fill="none" stroke="${d2}" stroke-width="${f1(lw * .8)}" opacity=".85"/><path d="${P([[-.5, .14], [-.34, -.3], [.06, -.52], [.2, -.42], [-.16, -.2], [-.3, .2]])}" fill="${mix(f, M.silverL, .5)}" opacity=".7"/>` + pen([[[q(.05, .3), q(.2, .2), q(.34, .22)], lw * .4], [[q(-.24, .46), q(-.1, .4), q(.02, .44)], lw * .36], [[q(.26, -.2), q(.38, -.08), q(.4, .06)], lw * .36]], d2);
+  g += `<path d="${P([[-.95, .16], [-.9, -.42], [-.5, -.86], [.02, -.98], [.36, -.9], [-.06, -.86], [-.5, -.66], [-.78, -.3]])}" fill="${mix(f, M.silverL, .55 + .35 * sh)}"/></g>`;
+  if (sh > .55) { const l = r * (sh - .3) * .85, X = -rx * .62 + fx, Y0 = -r * .66; g += `<path d="M${Array.from({ length: 8 }, (_, i) => { const an = i / 8 * 6.2832 + .3, q2 = i % 2 ? l * .14 : i % 4 ? l * .5 : l; return `${f1(X + Math.cos(an) * q2)} ${f1(Y0 + Math.sin(an) * q2)}`; }).join("L")}Z" fill="${E.glint}"/>`; }
+  return `<g transform="translate(${f1(x)} ${f1(y)})${a ? ` rotate(${f1(a)})` : ""}">${g}</g>`;
 }
 export function spit(x, y, len, w = 4, o = {}) {
   if (len < 3) return ""; const sw = o.sway ?? 0, P = [[x, y], [x + sw * .25, y + len * .35], [x + sw * .7, y + len * .75], [x + sw, y + len]], dr = (o.drop ?? 1) * w * 1.25;
