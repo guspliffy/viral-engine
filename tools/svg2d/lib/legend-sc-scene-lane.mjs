@@ -35,23 +35,27 @@ const wood = (o = {}) => (g) => PR.cross({ x: g.x, y: g.y, h: g.h, ang: g.ang, w
 const G = (tr, s) => `<g transform="${tr}">${s}</g>`;
 // the camera: never still (a slow hand, 3-5 px) on top of the push
 const cam = (t, o, s) => G(SP.cam({ ...o, d: [(o.d?.[0] ?? 0) + 4 * Math.sin(t * 0.8), (o.d?.[1] ?? 0) + 4 * Math.sin(t * 1.1 + 1)] }), s);
+// what nobody sees costs nothing: paths outside the picture, and paths wholly inside one of `hid` (rects [x0, y0, x1, y1] covered by a body) are left out. Only for strings without transforms
+function box(d) { const T = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [], a = [1e9, 1e9, -1e9, -1e9]; let i = 0, c = "", X = 0, Y = 0, sx = 0, sy = 0; const n = () => +T[i++], put = (p, q) => { if (p < a[0]) a[0] = p; if (q < a[1]) a[1] = q; if (p > a[2]) a[2] = p; if (q > a[3]) a[3] = q; };
+  while (i < T.length) { if (/^[a-zA-Z]$/.test(T[i])) c = T[i++]; const C = c.toUpperCase(), r = c !== C, ox = r ? X : 0, oy = r ? Y : 0; if (C === "Z") { X = sx; Y = sy; continue; } if (C === "H") { X = ox + n(); put(X, Y); continue; } if (C === "V") { Y = oy + n(); put(X, Y); continue; } if (C === "A") { i += 5; X = ox + n(); Y = oy + n(); put(X - 60, Y - 60); put(X + 60, Y + 60); continue; } const k = { M: 1, L: 1, T: 1, Q: 2, S: 2, C: 3 }[C]; if (!k) return null; for (let j = 0; j < k; j++) { const p = ox + n(), q = oy + n(); put(p, q); if (j === k - 1) { X = p; Y = q; } } if (C === "M") { sx = X; sy = Y; c = r ? "l" : "L"; } } return a; }
+function cull(svg, hid = []) { const dep = []; let bad = 0; return svg.replace(/<(\/?)(\w+)([^>]*?)(\/?)>/g, (m, cl, tg, at, self) => { if (cl) { if (dep.pop()) bad--; return m; } if (!self) { const b = tg !== "g" || /transform=/.test(at) ? 1 : 0; dep.push(b); bad += b; return m; } if (bad || tg !== "path" || / id=|transform=/.test(at)) return m; const d = / d="([^"]*)"/.exec(at)?.[1], b = d && box(d); if (!b) return m; const w = 6; return b[1] > 1990 || b[3] < -70 || b[2] < -70 || b[0] > 1150 || hid.some((h) => b[0] - w > h[0] && b[1] - w > h[1] && b[2] + w < h[2] && b[3] + w < h[3]) ? "" : m; }); }
 const flamesOf = (D, k = 1) => D.at.flames.map(([x, y]) => [x, y, k]);
 const lights = (D, t, L, warm, a = 0.62, r = 210) => L.front + boneLight(flamesOf(D), { t }) + (warm ? warmHands(warm, r, { t, a }) : "") + L.light;
 
 const P = {
   // ---------- 1  frame 0: the last step lands, the big face listens, two hands push him one step at us
   1(t, x) {
-    const F = V.FRONT, C = x.cues, stop = C.stopAll, wk = Math.min(1, 0.42 + (0.58 * t) / stop), p = ease(1.36, 1.8, t), hu = keys(t, [[0.98, 0], [1.34, 1]]);
-    const tl = keys(t, [[0.4, -14], [0.95, 12.5], [1.2, 10], [1.8, 9], [2.8, 4]]), near = ease(0.4, 1.05, t), br = DEAD.breath(t, { at: C.suck1 + 1.45 });
+    const F = V.FRONT, C = x.cues, stop = C.stopAll, wk = Math.min(1, 0.42 + (0.58 * t) / stop), p = ease(1.36, 1.8, t), hu = keys(t, [[0.88, 0], [1.34, 1]]);
+    const tl = keys(t, [[0.4, -14], [0.95, 12.5], [1.2, 10], [1.8, 9], [2.8, 4]]), near = ease(0.4, 1.05, t), br = { suck: keys(t, [[0, 0.95], [1.05, 0.8], [1.45, 0.1], [C.suck1 - 0.05, 0.1], [2.85, 1]]), blow: hump(1.3, 1.95, t) };      // one breath of all: the mouths stay open while it listens, blow out with the push, then suck in
     const boy = on("1", () => stage("carryCross", { a: person("boy"), cross: false, travel: false, last: 2, phase: (q) => Math.min(1, 0.42 + (0.58 * q) / 0.35), push: (q) => clamp((q - 1.36) / 0.44), step: 1, wide: 1.7, lift: 0.14, state: u({ grey: 1, mud: 0.2, ...rim("both") }) }, F.boy, { t0: 0.5, feetY: F.feetY, tilt: 0.34, hide: { R: true } })).draw(t), m = boy.at.boy, r0 = on("1r", () => ({}));
     if (!r0.L) { const q = on("1").draw(0.9).at.boy; r0.L = q.shoulderL; r0.R = q.shoulderR; }
     const dx = (m.shoulderL[0] - r0.L[0] + m.shoulderR[0] - r0.R[0]) / 2, dy = (m.shoulderL[1] - r0.L[1] + m.shoulderR[1] - r0.R[1]) / 2;
-    const L = lane("FRONT", t), D = DD.lane({ t, view: "FRONT", walk: wk, breath: br, big: { tilt: tl, x: 775 - 14 * near, y: 770 + 16 * near + 10 * p, yaw: -13 * near * (1 - ease(1.7, 2.4, t)) }, hands: { u: hu, L: [375 + dx, 1090 + dy + 10 * p], R: [650 + dx, 1090 + dy + 10 * p] } });
+    const L = lane("FRONT", t), D = DD.lane({ t, view: "FRONT", walk: wk, breath: br, big: { tilt: tl, x: 775 - 14 * near + 52 * p, y: 770 + 16 * near - 46 * p, yaw: -13 * near * (1 - ease(1.7, 2.4, t)) }, hands: { u: hu, L: [375 + dx, 1090 + dy + 10 * p], R: [650 + dx, 1090 + dy + 10 * p] } });
     // the fist: the last step makes it dip, the push brings it at us
     const dip = 15 * (1 - ease(0, stop, t)) * -1 + 15 * hump(stop - 0.05, stop + 0.32, t) + 10 * hump(1.36, 1.8, t), fist = [F.cross.fist[0] + 3 * Math.sin(t * 1.2), F.cross.fist[1] + dip + 26 * p];
-    const arm = CU.armUs({ who: "boy", shoulder: m.shoulderR, fist, h: F.cross.h * lerp(1, 1.16, p), lean: F.cross.lean + 1.6 * Math.sin(t * 1.3) - 3 * hump(1.36, 1.9, t), grey: 1, cuffWax: 0.3 }).svg;
+    const arm = CU.armUs({ who: "boy", shoulder: m.shoulderR, fist, h: F.cross.h * lerp(1, 1.16, p), lean: F.cross.lean + 1.6 * Math.sin(t * 1.3) - 5 * p - 2 * hump(1.36, 1.9, t), grey: 1, cuffWax: 0.3 }).svg;
     const him = G(SP.cam({ z: lerp(1, 1.055, p), at: [500, 1050], d: [0, 8 * p] }), boy.svg + CU.frontFeet({ at: m }).svg + D.front + arm);
-    return cam(t, { z: lerp(1.02, 1.045, t / x.t1) + 0.025 * p, at: [520, 1080], d: [0, 7 * hump(stop - 0.03, stop + 0.22, t)] }, L.back + D.back + L.mid + him + lights(D, t, L, [fist[0] + 30, fist[1] - 90]));
+    return cam(t, { z: lerp(1.02, 1.045, t / x.t1) + 0.02 * p + 0.03 * ease(1.8, 3.1, t), at: [520, 1080], d: [0, 7 * hump(stop - 0.03, stop + 0.22, t)] }, L.back + D.back + L.mid + him + lights(D, t, L, [fist[0] + 30, fist[1] - 90]));
   },
   // ---------- 2  it comes down past his ear, sucks the cloth in, one eye slides under it, blows; the wax drop falls on his cuff
   2(t, x) {
@@ -71,7 +75,7 @@ const P = {
     const D = DD.flow({ t, view: "SIDE", walk: wk, u: keys(t, [[x.t0 - 0.5, 0.2], [7.5, 1]]), breath: DEAD.breath(t, { at: 6.3 }), turn: { to: [S.girl[0], S.girl[1]], u: 0.85 } });
     const st = on("3b", () => stage("carryCross", { a: person("boy"), cross: wood(), travel: false, last: 2, phase: ph, state: u({ grey: 1, mud: 0.8, wax: 0.8, ...rim("left") }) }, S.boy, { t0: C.crossStop - x.t0 + 0.2, feetY: S.feetY, grip: [515, 1225] })), k = st.bend?.k ?? 1, px = 0.4 * 2.76 * S.boy[2] * lerp(1, k, 0.55), boy = st.draw(s), away = -(2 - ph(s)) * px, stop = C.crossStop;
     const girl = on("3g", () => { const B = (q) => q + x.t0; return stage("handsBehind", { a: person("girl"), swallow: 7.5 - x.t0, squeeze: (q) => 0.25 + 0.75 * ease(stop - 0.1, stop + 0.35, B(q)), shrink: (q) => 0.75 * ease(stop - 0.18, stop + 0.22, B(q)) - 0.2 * ease(7.3, 8, B(q)), state: (q) => ({ face: { expr: { from: "brave", to: "holdBreath", u: ease(stop - 0.2, stop + 0.15, B(q)) }, look: [keys(B(q), [[x.t0, -0.8], [stop, -0.75], [7.3, -0.75], [7.5, -0.85]]), keys(B(q), [[x.t0, -0.1], [stop - 0.05, -0.05], [stop + 0.2, 0.75], [7.25, 0.7], [7.5, -0.25]])], blink: hump(7.22, 7.38, B(q)) }, ...rim("left") }) }, S.girl, { feetY: S.feetY }); }).draw(s);
-    return cam(t, { z: lerp(1.02, 1.085, ease(x.t0 - 0.4, x.t1 + 0.4, t)), at: [600, 1080], d: [lerp(16, -6, (t - x.t0) / 2.2), 5 * hump(stop - 0.02, stop + 0.2, t)] }, L.back + D.back + chalkIn("SIDE") + L.mid + girl.svg + G(`translate(${r1(away)} 0)`, boy.svg) + D.front + L.front + boneLight(flamesOf(D), { t }) + L.light);
+    return cam(t, { z: lerp(1.02, 1.085, ease(x.t0 - 0.4, x.t1 + 0.4, t)), at: [430, 1060], d: [lerp(14, 0, (t - x.t0) / 2.2), 5 * hump(stop - 0.02, stop + 0.2, t)] }, L.back + D.back + chalkIn("SIDE") + L.mid + girl.svg + G(`translate(${r1(away)} 0)`, boy.svg) + D.front + L.front + boneLight(flamesOf(D), { t }) + L.light);
   },
   // ---------- 4  three noses sniff along the line; it speaks out of all of them; a drop falls, the chalk runs
   4(t, x) {
@@ -82,7 +86,7 @@ const P = {
     const [dx, dy] = S.dropAt, h0 = 1672, sw = ease(8.9, 9.32, t), f = clamp((t - 9.32) / (hit - 9.32)) ** 2, y = lerp(h0 + 12 * sw, dy - 14, f), z = t < hit ? sw : 0, tear = (X, Y, r, v) => `<path d="M${r1(X)} ${r1(Y - r * (1.5 + v))}C${r1(X + r * 0.35)} ${r1(Y - r * 0.7)} ${r1(X + r)} ${r1(Y - r * 0.2)} ${r1(X + r * 0.94)} ${r1(Y + r * 0.2)}C${r1(X + r * 0.8)} ${r1(Y + r * 1.06)} ${r1(X - r * 0.84)} ${r1(Y + r * 1.02)} ${r1(X - r * 0.96)} ${r1(Y + r * 0.16)}C${r1(X - r)} ${r1(Y - r * 0.3)} ${r1(X - r * 0.3)} ${r1(Y - r * 0.7)} ${r1(X)} ${r1(Y - r * (1.5 + v))}Z" fill="${SC.M.puddleLit}" stroke="${SC.E.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${r1(X - r * 0.45)} ${r1(Y - r * 0.2)}q${r1(-r * 0.12)} ${r1(r * 0.5)} ${r1(r * 0.2)} ${r1(r * 0.7)}" fill="none" stroke="${SC.E.white}" stroke-width="5" stroke-linecap="round"/>`;
     let drop = z > 0.05 ? tear(dx, y, 21 * z, 0.5 + 0.8 * f) : ""; const a = (t - hit) / 0.3; if (a > 0 && a < 1) for (const [vx, vy, r] of [[-95, -120, 8], [-45, -165, 10], [28, -150, 7], [80, -105, 9]]) drop += tear(dx + vx * a, dy + vy * a * (1 - a) * 2.2 - 10, r * (1 - 0.5 * a), 0);
     const run = 0.92 * out(hit, hit + 0.75, t), zc = lerp(1.03, 1.06, (t - 8.1) / 2) + 0.13 * ease(9.3, 9.85, t);
-    return cam(t, { z: zc, at: [520, 1460], d: [0, 0] }, L.back + chalkIn("SNIFF", { runs: [{ at: 0.3, u: run }] }) + D.back + L.mid + girl.svg + drop + L.front + L.light);
+    return cam(t, { z: zc, at: [520, 1460], d: [0, -84 * ease(9.6, 10.02, t)] }, L.back + chalkIn("SNIFF", { runs: [{ at: 0.3, u: run }] }) + D.back + L.mid + girl.svg + drop + L.front + L.light);
   },
   5: (t, x) => evening(t, x), 6: (t, x) => evening(t, x),
   // ---------- 9  A: his face, a little less of him with every step.  B: the empty place right behind him
@@ -118,8 +122,8 @@ const P = {
   30(t, x) {
     const C = x.cues, f = x.framing, L = lane("FRONT", t, { year: 60, season: "snow", snow: 1 }), O = V.FRONT.old, T0 = x.t0;
     if (f === "B") {
-      const D = DD.lane({ t, view: "FRONT", breath: DEAD.breath(t, { at: 93 }) }), h = ease(C.handOver[0] - 0.12, C.handOver[1], t), H = CU.oldHands({ t, u: h * 0.995, stroke: clamp((t - C.thumb + 0.12) / 0.7), pinkShe: 0.3 * ease(94.3, 95.2, t), greyHe: 0.3 * ease(94.35, 95.25, t) });
-      return cam(t, { z: lerp(1.02, 1.08, (t - x.f0) / 1.8), at: [540, 1120] }, G(SP.cam({ z: 1.35, at: [540, 820] }), L.back + D.back) + `<rect x="-60" y="-60" width="1200" height="2040" fill="${SC.M.sky}" opacity=".45"/>` + H.svg + L.front + warmHands([540, 1170], lerp(270, 350, h), { t, a: 0.5 + 0.3 * h }) + L.light);
+      const D = DD.lane({ t, view: "FRONT", breath: DEAD.breath(t, { at: 93 }) }), h = ease(C.handOver[0] - 0.12, C.handOver[1], t), H = CU.oldHands({ t, y: 985, h: 1190, u: h * 0.995, stroke: clamp((t - C.thumb + 0.12) / 0.7), pinkShe: 0.3 * ease(94.3, 95.2, t), greyHe: 0.3 * ease(94.35, 95.25, t) });
+      return cam(t, { z: lerp(1.02, 1.08, (t - x.f0) / 1.8), at: [540, 1180] }, G(SP.cam({ z: 1.35, at: [540, 820] }), L.back + D.back) + `<rect x="-60" y="-60" width="1200" height="2040" fill="${SC.M.sky}" opacity=".45"/>` + H.svg + L.front + warmHands([540, 1290], lerp(270, 350, h), { t, a: 0.5 + 0.3 * h }) + L.light);
     }
     const c = f === "C", B = (q) => q + T0, grip = c ? [548, 1590] : [548, 1320], gA = c ? [262, 1060, 395, 50] : O.girl, bA = c ? [822, 1015, 402, -50] : O.boy, all = ease(C.allTurn, C.allTurn + 0.13, t);
     const D = DD.lane({ t, view: "FRONT", breath: DEAD.breath(t, { at: 93, stop: c ? C.allTurn : undefined }), big: { x: O.bigFace[0], y: c ? 640 - 40 + 26 * all : O.bigFace[1], k: O.bigFace[2], tilt: c ? 8 * all : keys(t, [[T0, -7], [T0 + 1.9, 5]]) }, ...(c ? { turn: { to: [bA[0] + 60, bA[1] - 60], u: all } } : {}) });
@@ -127,7 +131,8 @@ const P = {
     const her = on("30g" + c, () => stage("oldGive", { a: person("oldgirl"), cross: wood({ worn: 1, wax: 0.3 }), state: (q) => ({ grey: c ? lerp(1, 0.3, wake(q)) : 1, wax: 0.6, snow: 0.8, ...(c ? { face: { expr: { name: "wake", u: wake(q) }, look: [0.55 * wake(q), -0.12 * wake(q)], blink: hump(96.42, 96.58, B(q)) } } : {}), ...rim("left") }) }, gA, { grip })).draw(t - T0);
     const him = on("30b" + c, () => stage("oldTake", { a: person("oldboy"), over: (q) => (c ? 1 : 0.62 * ease(92.85, 93.95, B(q))), state: (q) => ({ snow: 0.8, ...(c ? { grey: 0.5, greyWas: 0, greyU: 0.62 * ease(95.1, 96.9, B(q)) } : {}), face: { expr: "oldSmile", look: [-0.45, c ? 0.05 : keys(B(q), [[92.5, 0], [92.8, 0.55], [93.2, 0.5]])], blink: c ? hump(95.95, 96.12, B(q)) : hump(92.42, 92.58, B(q)) }, ...rim("right") }) }, bA, { grip })).draw(t - T0);
     const z = c ? lerp(1.02, 1.07, (t - x.f0) / 1.7) : lerp(1.02, 1.075, (t - x.f0) / 1.93);
-    return cam(t, { z, at: [545, c ? 1020 : 1100] }, L.back + D.back + L.mid + (c ? her.svg + him.svg : him.svg + her.svg) + lights(D, t, L, c ? [548, 1500] : grip, 0.8));
+    const hid = c ? [[-200, 1330, 330, 2200], [770, 1330, 1300, 2200], [150, 940, 350, 1190], [730, 880, 960, 1140]] : [[0, 1420, 290, 2200], [800, 1330, 1000, 2200], [225, 880, 390, 1040], [720, 860, 860, 1000]];      // under her and under him
+    return cam(t, { z, at: [545, c ? 1020 : 1100] }, cull(L.back, hid) + cull(D.back, hid) + L.mid + (c ? her.svg + him.svg : him.svg + her.svg) + lights(D, t, L, c ? [548, 1500] : grip, 0.8));
   },
 };
 
@@ -136,13 +141,13 @@ function evening(t, x) {
   const S = V.EVENING, C = x.cues, T0 = x.T[5], s = t - T0, B = (q) => q + T0, L = lane("EVENING", t), SW = 13.4, six = t >= x.T[6], gM = [560, 1215], gB = [585, 1255], hB = 1.5 * S.boy[2], cB = [gB[0] + Math.sin(0.052) * 0.28 * hB, gB[1] - Math.cos(0.052) * 0.28 * hB];
   // the one cross: its place glides from his grip to the brother's while both hands are on it
   const cross = (own) => (g) => { const w = ease(13.12, 13.62, B(g.t)), m = own === "man" ? [g.x, g.y] : [gM[0] + cB[0] - gB[0], gM[1] + cB[1] - gB[1]], q = own === "man" ? cB : [g.x, g.y]; return PR.cross({ x: lerp(m[0], q[0], w), y: lerp(m[1], q[1], w), h: g.h, ang: g.ang, wax: 0.7, t: g.t }).svg; };
-  const boy = on("5b", () => stage("takes", { a: person("boy", { shoes: true }), cross: cross("boy"), mine: 0.599, sack: true, last: 2, yes: 11.75 - T0, phase: (q) => Math.min(2, 0.72 + q / 0.72), reach: (q) => ease(C.reach, 13.2, B(q)), close: (q) => 0.6 * ease(13.12, SW, B(q)) + 0.4 * ease(SW, 13.66, B(q)), asleep: (q) => ease(C.heSleeps[0] + 0.25, C.heSleeps[1], B(q)),
+  const boy = on("5b", () => stage("takes", { a: person("boy", { shoes: true }), cross: cross("boy"), mine: 0.599, sack: true, last: 2, yes: 11.75 - T0, phase: (q) => Math.min(2, 0.98 + q / 0.8), reach: (q) => ease(C.reach, 13.2, B(q)), close: (q) => 0.6 * ease(13.12, SW, B(q)) + 0.4 * ease(SW, 13.66, B(q)), asleep: (q) => ease(C.heSleeps[0] + 0.25, C.heSleeps[1], B(q)),
     state: (q) => { const b = B(q), zz = ease(C.heSleeps[0], C.heSleeps[1], b); return { grey: 1, greyWas: 0, greyU: zz, face: { expr: zz > 0 ? { from: "kind", to: "asleep", u: ease(0.35, 1, zz) } : "kind", look: [keys(b, [[11.2, -0.7], [12.3, -0.7], [12.55, -0.85], [13.3, -0.8], [13.8, -0.5]]), keys(b, [[11.2, 0], [12.3, 0], [12.55, 0.6], [13.4, 0.55], [13.7, 0.05]])], ...(zz > 0.4 ? { blink: 0 } : {}) } }; } }, S.boy, { t0: 2.2, feetY: S.feetY, grip: gB })).draw(s);
-  const man = t > 16.35 ? { svg: "" } : on("5m", () => stage("offer", { a: person("man"), cross: cross("man"), turnBy: -146, open: (q) => 0.55 * ease(13.12, SW, B(q)) + 0.45 * ease(SW, 14.1, B(q)), look: (q) => ease(14.1, 14.62, B(q)), turn: (q) => ease(C.manRuns - 0.06, C.manRuns + 0.42, B(q)), run: (q) => Math.max(0, B(q) - C.manRuns - 0.12),
+  const man = t > 16.35 ? { svg: "" } : on("5m", () => stage("offer", { a: person("man"), cross: cross("man"), turnBy: -146, open: (q) => 0.55 * ease(13.12, SW, B(q)) + 0.45 * ease(SW, 14.1, B(q)), look: (q) => ease(14.1, 14.62, B(q)), turn: (q) => ease(C.manRuns - 0.06, C.manRuns + 0.42, B(q)), run: (q) => 0.78 * Math.max(0, B(q) - C.manRuns - 0.12),
     state: (q) => { const b = B(q), w = ease(C.manWakes[0], C.manWakes[1], b), look = [keys(b, [[13.7, 0], [14.3, 0.2], [14.72, 0.2], [14.84, 0.9]]), keys(b, [[13.7, 0.4], [14.3, 0.75], [14.72, 0.75], [14.84, -0.1]])]; return { grey: 0, greyWas: 1, greyU: w, mud: 0.3, wax: 0.3, face: w <= 0 ? { expr: "asleep" } : { expr: b < 14.76 ? { from: "asleep", to: "empty", u: ease(0.1, 0.8, w) } : { from: "empty", to: "fear", u: ease(14.76, 14.95, b) }, look, blink: hump(14.68, 14.82, b) } }; } }, S.man, { feetY: S.feetY, grip: gM })).draw(s);
   // the bare feet behind the gate: one step, all together
   const st = clamp((t - C.feetStep) / 0.36), n = ease(0, 1, st), feet = DD.feetRow({ x: S.feetRow.x, y: S.feetRow.y - 6 + 12 * n, h: 86 + 12 * n, step: st, parity: 0 });
-  const rise = six ? ease(C.clothRise[0], C.clothRise[1], t) : 0, D = rise > 0.02 ? DD.rise({ t, over: L.at("gate.topLine"), u: rise, breath: DEAD.breath(t, { at: 16.4 }) }) : null;
+  const rise = six ? ease(C.clothRise[0], C.clothRise[1], t) : 0, D = rise > 0.02 ? DD.rise({ t, over: L.at("gate.topLine"), u: rise, h: 370, k: 232, breath: DEAD.breath(t, { at: 16.4 }) }) : null;
   const o = !six ? (t < 12.36 ? { z: lerp(1.02, 1.07, (t - T0) / 2.3), at: [560, 1150] } : { z: lerp(1.3, 1.37, (t - 12.36) / 1.34), at: [590, 1170] }) : { z: 1.03 + 0.03 * (t - 13.7) / 3 + 0.12 * ease(15.3, 16.8, t), at: [lerp(540, 800, ease(14.6, 16, t)), 1040] };
   return cam(t, o, L.back + feet.back + L.mid + (D ? D.back : "") + boy.svg + man.svg + (D ? D.front : "") + L.front + L.light);
 }
