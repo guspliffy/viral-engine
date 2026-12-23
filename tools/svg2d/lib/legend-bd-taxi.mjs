@@ -299,15 +299,18 @@ const flashOn = (a) => (a > 0.01 ? `<g style="mix-blend-mode:screen">${F(po(box(
 const STREET = { FRONT_IN: [700, 1800], FACE: [700, 1800], OUT: [1330, 1930], SEAT: [-20, 1930], RACE_SEAT: [-20, 1930], PROFILE: [-20, 1930], MIRROR: [-20, 560], PHONE: [1000, 1930], REAR: [-20, 1930] };
 function lightOf(X) {
   const { view, o, t } = X, wm = o.warm ?? 0, w = X.V, b = STREET[view]; let s = X.o.old ? "" : street(X, b[0], b[1], 0.55 + 0.45 * (X.dr ?? 0));
-  if (o.beam) s += beamSvg(beamOf(view, o), t, o.beam);
+  if (o.beam) s += beamSvg(beamRaw(view, o), t, o.beam);
   const spill = (x, y, r, a) => `<g style="mix-blend-mode:screen">${F(oval(x, y, r, r * 0.9, 3, 14, 0.03), rad(x, y, r, [E.rimWarm, 0, 0.5 * a], [E.rimWarm, 0.5, 0.2 * a], [E.rimWarm, 1, 0]))}</g>`;
   if (wm) s += view === "SEAT" ? spill(w.lid.cx, w.lid.cy + 160, 620, 0.55 * wm) : view === "PHONE" ? spill(541, 1154, 760, 0.3 * wm) : view === "PROFILE" ? spill(1010, 1400, 720, 0.8 * wm) : view === "OUT" ? spill(780, 1560, 480, 0.8 * wm) : spill(view.startsWith("F") ? 640 : 500, 1700, 640, 0.7 * wm);
   if (o.flash) s += flashOn(o.flash);
   return s;
 }
 export function rimFrom(view, o = {}) { if ((o.beam ?? 0) > 0.5) return { side: -1, col: E.rimWarm, a: 0.9 * o.beam }; if (o.flash > 0.3) return { side: view === "PROFILE" ? 1 : -1, col: E.whiteLampL, a: o.flash }; if ((o.warm ?? 0) > 0.4) return { side: view === "PROFILE" ? 1 : -1, col: E.rimWarm, a: 0.55 + 0.35 * o.warm }; return { side: view === "REAR" || view === "PROFILE" ? -1 : -1, col: o.old ? E.rimWarm : E.rimIce, a: 0.7 }; }
-export function beamOf(view, o = {}) {
+// screen px (FACE is mapped by its zoom; add R.wrap for the shake)
+export function beamOf(view, o = {}) { const q = beamRaw(view, o); if (view !== "FACE") return q; const m = ([x, y]) => [r1(FACEZ.x + (x - FACEZ.px) * FACEZ.s), r1(FACEZ.y + (y - FACEZ.py) * FACEZ.s)]; return { ...q, from: q.from.map(m), a: m(q.a), b: m(q.b) }; }
+function beamRaw(view, o) {
   const I0 = BP.TWIN.eye, em = o.driver === false, q = { from: [[I0.x - 34, I0.y + 22], [I0.x + 36, I0.y - 14]], a: em ? [596, 950] : [640, 950], b: em ? [812, 930] : [884, 930], end: em ? 2.05 : 1.16, pool: em ? { x: 908, y: 1345, rx: 200, ry: 118, rot: 28 } : { x: 758, y: 936, rx: 118, ry: 58 } };
+  if (view === "FACE") { const l = BP.VIEWS.FACE.heads.lady, ex = FACEZ.px + (l.x - 0.28 * l.k - FACEZ.x) / FACEZ.s, ey = FACEZ.py + (l.y - 0.075 * l.k - FACEZ.y) / FACEZ.s; return { ...q, from: [[ex - 18, ey + 12], [ex + 19, ey - 8]], a: [662, 950], b: [850, 930] }; }
   if (view === "MIRROR") { const l = BP.VIEWS.MIRROR.heads.lady, e = { x: l.x - 158, y: l.y - 42 }; return { from: [[e.x - 48, e.y + 30], [e.x + 50, e.y - 20]], a: [470, 1500], b: [900, 1470], end: 1.3 }; }
   if (view === "OUT") { const l = BP.VIEWS.OUT.heads.lady, e = { x: l.x - 56, y: l.y - 14 }; return { from: [[e.x - 16, e.y + 10], [e.x + 18, e.y - 6]], a: [420, 900], b: [640, 940], end: 1.3 }; }
   return q;
