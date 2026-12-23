@@ -26,11 +26,14 @@ const G = (tr, s, x = "") => (s ? `<g transform="${tr}"${x}>${s}</g>` : "");
 const C = (d, inner, rule = "") => { if (!d || !inner) return ""; const id = BD.uid("c"); return `<clipPath id="${id}"><path d="${d}"${rule ? ` clip-rule="${rule}"` : ""}/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
 const scr = (s, a = 1) => (s && a > 0 ? `<g style="mix-blend-mode:screen"${a < 1 ? ` opacity="${r2(a)}"` : ""}>${s}</g>` : "");
 const mul = (s) => (s ? `<g style="mix-blend-mode:multiply">${s}</g>` : "");
-// points -> path. P = straight, S = smooth through the points; a point [x, y, 1] is a corner
-const P = (pts, closed = true) => "M" + pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + (closed ? "Z" : "");
+// points -> path, written in steps from point to point (half the size). P = straight, S = smooth through the points; a point [x, y, 1] is a corner. prec(n) = steps per px (10 = a tenth; 2 for big moving sets)
+let PR = 10; export const prec = (n = 10) => { const o = PR; PR = n; return o; };
+const rq = (v) => Math.round(v * PR), num = (i) => { const v = i / PR; return v === Math.round(v) ? `${v}` : v.toFixed(PR > 9 ? 1 : 2).replace(/0$/, "").replace(/^(-?)0\./, "$1."); };
+const cat = (l) => { let o = ""; for (const v of l) { const q = num(v); o += o && q[0] !== "-" ? ` ${q}` : q; } return o; };
+const P = (pts, closed = true) => { let x = rq(pts[0][0]), y = rq(pts[0][1]), d = `M${num(x)},${num(y)}`; if (pts.length > 1) d += "l"; for (let i = 1; i < pts.length; i++) { const u = rq(pts[i][0]), v = rq(pts[i][1]); d += (i > 1 ? " " : "") + cat([u - x, v - y]); x = u; y = v; } return d + (closed ? "Z" : ""); };
 function S(pts, closed = true, ten = 1) {
   const q = []; for (const p of pts) { q.push(p); if (p[2]) q.push(p); } const N = q.length, at = (i) => (closed ? q[(i + N) % N] : q[clamp(i, 0, N - 1)]);
-  let d = `M${r1(q[0][0])},${r1(q[0][1])}`; for (let i = 0; i < (closed ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2); if (b === c) continue; const u = b[2] ? 0 : ten / 6, v = c[2] ? 0 : ten / 6; d += `C${r1(b[0] + (c[0] - a[0]) * u)},${r1(b[1] + (c[1] - a[1]) * u)} ${r1(c[0] - (e[0] - b[0]) * v)},${r1(c[1] - (e[1] - b[1]) * v)} ${r1(c[0])},${r1(c[1])}`; }
+  let X = rq(q[0][0]), Y = rq(q[0][1]), d = `M${num(X)},${num(Y)}c`, f = 1; for (let i = 0; i < (closed ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2); if (b === c) continue; const u = b[2] ? 0 : ten / 6, v = c[2] ? 0 : ten / 6, x = rq(c[0]), y = rq(c[1]); d += (f ? "" : " ") + cat([rq(b[0] + (c[0] - a[0]) * u) - X, rq(b[1] + (c[1] - a[1]) * u) - Y, rq(c[0] - (e[0] - b[0]) * v) - X, rq(c[1] - (e[1] - b[1]) * v) - Y, x - X, y - Y]); X = x; Y = y; f = 0; }
   return d + (closed ? "Z" : "");
 }
 // one dark line that swells and thins
@@ -55,7 +58,7 @@ function root(pts, w0, w1, o = {}) {
   return s;
 }
 const rust = (x, y, r, seed = 1, a = 1) => { let dr = ""; for (let i = 0; i < 3; i++) dr += `M${r1(x + jj(seed + i, r * 0.8))},${r1(y + r * 0.2)}l${r1(jj(seed + i + 5, 3))},${r1(r * (0.5 + hash(seed + i * 3)))}`; let sp = ""; for (let i = 0; i < 4; i++) sp += blot(x + jj(seed * 2 + i, r * 1.7), y + jj(seed * 3 + i, r), r * 0.14 * (0.6 + hash(i + seed)), r * 0.1, seed + i, 0.3, 6); return F(blot(x, y, r * 1.25, r * 0.7, seed, 0.34), mix(M.car, M.rust, 0.42), 0.6 * a) + F(blot(x - r * 0.1, y + r * 0.08, r * 0.72, r * 0.38, seed + 4, 0.4), M.rust, 0.72 * a) + F(blot(x - r * 0.2, y + r * 0.12, r * 0.3, r * 0.16, seed + 8, 0.4, 7), mix(M.rust, INK, 0.45), 0.7 * a) + F(sp, M.rust, 0.7 * a) + L(dr, M.rust, r * 0.1, 0.45 * a); };
-export const K = { F, FE, L, G, C, P, S, I, scr, mul, oval, blot, form, soft, vgrad, dense, open: open_, root, rust, r1, r2, D, jj, sm };
+export const K = { prec, F, FE, L, G, C, P, S, I, scr, mul, oval, blot, form, soft, vgrad, dense, open: open_, root, rust, r1, r2, D, jj, sm };
 // ================================================================= light on the road
 export function lampBeam({ from, to, w = 200, a = 1, col = E.yellow, seed = 3, t = 0, rain = 0.6 } = {}) {
   if (!(a > 0.01)) return ""; const [x0, y0, r] = from, [x1, y1] = to, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l; let s = "";
