@@ -458,6 +458,24 @@
    "T",
    "There's my tailypo.",
    "tender"
+  ],
+  [
+   "L404",
+   "N",
+   "In Appalachia, they call it the Tailypo.",
+   "steady, clear on the name"
+  ],
+  [
+   "L427",
+   "A",
+   "Ow!",
+   "short, surprised, awake"
+  ],
+  [
+   "L401",
+   "N",
+   "That's not the dog.",
+   "low, close, calm"
   ]
  ],
  "say": {
@@ -468,6 +486,7 @@
   "L204": "In Appa-latch-uh, they call it the Taily-poe.",
   "L228": "There's my taily-poe.",
   "L303": "Taily-poe... Who's got my taily-poe?",
-  "L328": "There's my taily-poe."
+  "L328": "There's my taily-poe.",
+  "L404": "In Appalachia, they call it the Tailey Poe."
  }
 }
