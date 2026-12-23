@@ -6,7 +6,7 @@ All in /mnt/project-files/videos/folklore-legend/hoichi/. Times below are of the
 
 ## Yours to judge by ear (nobody has heard anything yet)
 - 75.8 s the string snaps, then NO sound at all until 88.6 s except two lines of the storyteller: he has lost everything he hears.
-- 51-54 s the two laughs (weakest sound by measure: Hoichi's laugh may sound drowsy). 63 s and 94.5 s the samurai's voice with water in the throat. 91 s "His ears are still out there." = weakest voice take, kept. 20.7 s gold tears open, a hundred people sit down in wet grass.
+- 51-54 s the two laughs (weakest sound by measure: Hoichi's laugh may sound drowsy). 63 s and 94.5 s the samurai's voice with water in the throat. 92 s "His ears are still out there." = weakest voice take, kept. 20.7 s gold tears open, a hundred people sit down in wet grass.
 
 ## Moments made for comments
 - 53.5 s "Then I'll do them last": whose fault is it? - 68-70 s the boy sees it and stays silent: right or wrong? - 102 s would you have answered?
@@ -20,7 +20,7 @@ All in /mnt/project-files/videos/folklore-legend/hoichi/. Times below are of the
 - All 3,351 finished frames compared with fresh small drawings: 0 half painted.
 
 ## Left over (named, not hidden)
-- 66 s: the crab hides the wrist it climbs over. - 95 s: two of the iron fingers behind the ear merge at the top. - 98 s: the boy crouches in one shot and stands in the next. - 101 s: the iron fingers fade over his sleeve for two frames. - Hoichi's and the samurai's hair is thinner than in the painted pictures.
+- 66 s: the crab hides the wrist it climbs over. - 95 s: two of the iron fingers behind the ear merge at the top. - 98 s: the boy crouches in one shot and stands in the next. - 102 s: the iron fingers fade over his sleeve for two frames. - Hoichi's and the samurai's hair is thinner than in the painted pictures.
 
 ## Cost (build thread incl. its helpers; the story thread was not measured)
 Total at the render: $86.8 (about 6 % of the week; limit was 4 % = $56, so OVER). No meter ran per phase, so the split is not measured. What was biggest by size: seven designers (two starts, the first cut off by the usage limit), three composers, two fix rounds with two helpers each.
