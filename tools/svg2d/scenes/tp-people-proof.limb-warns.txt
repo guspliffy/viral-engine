@@ -1,0 +1,53 @@
+# Proof board of Ada and Pa (Tailypo). Each pose runs its whole u in 0.7 s here; a scene plays it at its own speed and is judged on its own board.
+# arms that come toward us: the flat ratio is the foreshortening of a 3-D arm, both bones keep their length in the skeleton
+intended hugArm ARM_RATIO ada.L  the free arm lies toward us in her lap under the quilt
+intended frozen ARM_RATIO ada.*  both fists hold the quilt edge in front of her, forearms point at us
+intended behindPa ARM_RATIO ada.L  arm reaches forward into his braces, seen from behind
+intended tableSit ARM_RATIO ada.*  forearms lie on the table toward us, hands round the bowl
+intended eat ARM_RATIO ada.*  bowl and spoon are held toward us
+intended bowlUp ARM_RATIO ada.*  bowl is held out toward us and up
+intended lapBowl ARM_RATIO ada.*  bowl on her lap toward us, elbows at her sides
+intended stoolSmall ARM_RATIO ada.*  same bowl grip as lapBowl
+intended wool ARM_RATIO ada.*  one hand scratches, the other holds the blanket shut toward us
+intended teeth ARM_RATIO ada.*  hand comes toward us from the mouth with the hair
+intended hugDog ARM_RATIO ada.*  arms go round the dog, the far one runs away from us
+intended slideOff ARM_RATIO ada.L  far arm reaches to the dog's neck, a hair over the limit
+intended ow ARM_RATIO ada.L  arm props her up toward us under the quilt
+intended quiltUp ARM_RATIO ada.*  fists lift the quilt edge toward us
+intended guard ARM_RATIO pa.L  arm held back at a slant, a hair over the limit
+intended sack ARM_RATIO pa.R  holds the sack in front of him toward us
+intended bedsideSmile ARM_RATIO pa.R  hidden arm hangs behind Ada
+intended armsOut ARM_RATIO pa.*  forearms swing past us while the arms open
+intended dragged ARM_RATIO pa.L  he lies on his back, arm toward us on the floor
+intended hangOn ARM_RATIO pa.L  arm over his head, a hair over the limit
+intended kneelDogs ARM_RATIO pa.*  both forearms point at us, a hand on each dog
+intended doorway ARM_RATIO pa.R  hand comes forward onto the dog
+intended backs ARM_RATIO pa.R  arm goes round Ada, seen from behind
+intended holdListen ARM_RATIO pa.R  arm behind Ada, almost fully hidden
+intended slideOff ARM_SHORT ada.R  a child's arm bent round the dog's neck
+intended ow ARM_SHORT ada.R  hand flies to the sore place, elbow fully bent
+intended holdListen ARM_SHORT ada.*  her bent arms rest against Pa, a child's arm is short
+# hands on forearms that point at us: the flat angle says nothing there, the 3-D bend is held to 48 degrees in F.to
+intended tableSit WRIST_BEND ada.L  forearm points at us, hand round the bowl
+intended bowlUp WRIST_BEND ada.L  forearm points at us behind the bowl
+intended wool WRIST_BEND ada.L  forearm points at us, fist holds the blanket
+intended quiltUp WRIST_BEND ada.L  forearm points at us, fist on the quilt edge
+intended sack WRIST_BEND pa.R  fist over the top edge of the sack
+intended kneelDogs WRIST_BEND pa.R  forearm points at us, hand on the dog's neck
+intended holdListen WRIST_BEND pa.R  hand behind Ada, not seen
+# speed: whole pose in 0.7 s
+intended swing ARM_POP pa.*  an axe blow is fast, both elbows travel in one arc
+intended swing HAND_POP pa.R  same axe blow, hand stays on the haft
+intended swing CROSS pa.L  both hands on one haft, the far arm must cross
+intended guard *_POP pa.R  arm shoots out in front of the child
+intended bedsideSmile *_POP pa.L  hand rises to her blanket, played in a third of its real time here
+intended armsOut *_POP pa.*  the axe is torn away and the arms fly open, strip looked at in eight steps
+intended backs ARM_POP pa.R  arm goes round her, played in a third of its real time here
+intended dragged CROSS pa.L  he lies turned to us, the arm falls across
+intended handCollar HAND_EDGE pa.R  a big hand comes in from the frame edge, first frames only
+# legs: under the frame edge, under a skirt or dragged
+intended slideOff FOOT_UP ada.*  her feet are under the nightshirt and off frame
+intended guard FOOT_UP pa.L  boots are below the frame edge
+intended dragged FOOT_UP pa.R  heel scrapes the floor, toes point up on purpose
+intended dragged KNEE_BACK pa.L  he lies on his back, knee falls outward toward us
+intended backs FOOT_UP pa.L  they sit on the bed, feet not seen
