@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as TY from "./legend-toy-look.mjs";
 import * as TP from "./legend-toy-plan.mjs";
 import * as PR from "./legend-toy-props.mjs";
+import * as JT from "./legend-toy-jetty.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = new URL("../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
@@ -21,6 +22,11 @@ async function sheet(name, W, H, body, max = +(process.env.MAX ?? 1200)) {
 // a grey bed on C's camera, only to judge the blankets
 const bed = (view, who) => { const c = TP.camera(view), b = TP.ROOM[who === "mom" ? "bedMom" : "bedAdi"], q = (P, f) => { const z = c.poly(P); return z.length > 2 ? `<path d="M${z.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}Z" fill="${f}" stroke="${TY.E.ink}" stroke-width="5" stroke-linejoin="round"/>` : ""; }, [x0, x1] = b.x, [y0, y1] = b.y, h = b.h, inn = who === "mom" ? x0 : x1; return { back: q([[inn, y0, h], [inn, y1, h], [inn, y1, 8], [inn, y0, 8]], TY.M.sheetD) + q([[x0, y1, h], [x1, y1, h], [x1, y1, 8], [x0, y1, 8]], TY.M.woodD) + q([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], TY.M.sheet), pillow: PR.pillow(...(() => { const p = c.project([(x0 + x1) / 2 + (who === "mom" ? -5 : 5), y0 + 14, h + 6]); return [p.x, p.y, p.s * 60]; })(), { h: 100 }) }; };
 const SHEETS = {
+  async jetty() {
+    const w = 540, h = 960; let s = "", i = 0; const put = (svg, name) => { s += cell((i % 4) * w, 0, w, h, svg, name, [0, 0, 1080, 1920]); i++; };
+    TY.mood("sea"); put(JT.jetty({ t: 1, splash: 0.4 }).svg, "JETTY"); put(JT.deep({ t: 1, u: 0.5 }).svg, "DEEP"); put(JT.deep({ t: 2, u: 0.85, bubbles: 0, lastBubble: 0.6 }).svg, "DEEP, last bubble"); TY.mood("rain"); put(JT.porch({ t: 1 }).svg + '<path d="M0 0H330V1920H0ZM940 0H1080V1920H940Z" opacity=".75"/>', "porch (CRACK)");
+    await sheet("jetty", w * 4, h, s);
+  },
   async blankets() {
     TY.mood("lamp"); const w = 540, h = 960; let s = cell(0, 0, w, h, img("key-i7-mirrored.jpg", 0, 0, 1080), "key-i7", [0, 0, 1080, 1920]), i = 1;
     const put = (svg, name, bg = TY.M.wallD) => { s += cell((i % 4) * w, Math.floor(i / 4) * h, w, h, svg, name, [0, 0, 1080, 1920], bg); i++; }, rim = { side: -1, col: TY.E.rim, a: 0.9 };
