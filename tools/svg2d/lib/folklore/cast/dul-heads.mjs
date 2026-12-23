@@ -158,7 +158,7 @@ const TOM = {
 
 // ---------- expressions ----------
 // open upper lid | low lower lid pushed up | bi bo ba brow inner / outer / arch lift (+ up) | kn brows drawn together | mo mouth open | ms smile | mw width | mr round | my down | press lips | bl blush | tear | iris size | lx ly look added | pit pitch added | skew brow tilt
-const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, my: 0, press: 0, bl: .45, tear: 0, iris: 1, lx: 0, ly: 0, pit: 0, skew: 0 };
+export const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, my: 0, press: 0, bl: .45, tear: 0, iris: 1, lx: 0, ly: 0, pit: 0, skew: 0 };
 export const KATE_EXPR = {
   calm: {}, shock: { open: 1.2, low: -.1, bi: .042, bo: .012, ba: .006, mo: .066, mr: .9, mw: .72, ms: 0, iris: .88, bl: .3 },
   holdBreath: { open: 1.14, low: -.05, bi: .034, bo: -.004, ms: -.05, mw: .56, press: 1, iris: .9, bl: .7 }, uneasy: { open: 1.04, bi: .034, bo: -.018, ms: -.2, mw: .74, iris: .96 },
@@ -390,8 +390,8 @@ function braid(c, thin) {
   Object.assign(c.at, { braidRoot: root, braidTie: [e.x, e.y], braidTip: Q(.05 + wv * 5, 1.02) });
   return { g, back: !down && !near && by > 62 };
 }
-export function kateHead(o) { const h = head(o, KATE, "kate", KATE_EXPR), b = braid(h.ctx, false); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
-export function granHead(o) { const h = head(o, GRAN, "gran", GRAN_EXPR), b = braid(h.ctx, true); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
+export function kateHead(o) { const h = head(o, KATE, "kate", KATE_EXPR); if (o.hair?.none) return { back: "", front: h.body, at: h.at }; const b = braid(h.ctx, false); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
+export function granHead(o) { const h = head(o, GRAN, "gran", GRAN_EXPR); if (o.hair?.none) return { back: "", front: h.body, at: h.at }; const b = braid(h.ctx, true); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
 
 // ---------- Tom's hair: tufts out of the crown, a fringe over the forehead ----------
 export function tomHead(o) {

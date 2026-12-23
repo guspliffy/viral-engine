@@ -55,7 +55,7 @@ export const HIM = {
 };
 
 // ---------- expressions: open = upper lid, low = lower lid pushed up, bi / bm / bo = brow inner / middle / outer lift (+ up), mo = mouth open, ms = smile, mw = mouth width, mr = round, teeth = a grin, lx / ly = look added, sk = one corner higher, pit = head pitch added
-const B0 = { open: 1, low: 0, bi: 0, bm: 0, bo: 0, mo: 0, ms: .15, mw: 1, mr: 0, teeth: 0, sk: 0, lx: 0, ly: 0, iris: 1, fold: 0, tear: 0, pit: 0 };
+export const B0 = { open: 1, low: 0, bi: 0, bm: 0, bo: 0, mo: 0, ms: .15, mw: 1, mr: 0, teeth: 0, sk: 0, lx: 0, ly: 0, iris: 1, fold: 0, tear: 0, pit: 0 };
 export const HIM_EXPR = {
   calm: {}, charm: { open: .84, low: .2, bi: .004, bm: .012, ms: 1, mw: 1.06, sk: .3, fold: 1 }, lie: { open: .8, low: .12, bi: .022, bm: .012, bo: -.004, ms: .78, mw: 1.1, sk: -.35, fold: .8, lx: -.75, ly: .1 },
   sweat: { open: .98, low: .1, bi: .07, bm: .012, bo: -.034, ms: .52, mw: 1.1, teeth: 1, sk: -.25, fold: .4 }, startled: { open: 1.22, low: -.1, bi: .042, bm: .05, bo: .03, ms: -.05, mo: .035, mw: .62, mr: .5, iris: .88 },

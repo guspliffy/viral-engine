@@ -56,7 +56,7 @@ const H = {
   tuft: [[.03, -.44], [.13, -.43], [.2, -.42], [.16, -.44], [-.02, -.45]],
 };
 // eo eye open, arc: the lid's curve when shut (+ laughing up, - weeping down), wide iris, bi / bo brow inner / outer lift, mo mouth open, ms corners up, mw width, sq square mouth, low cheeks push the lower lid, tear
-const B0 = { eo: 1, arc: 1, wide: 1, bi: 0, bo: 0, mo: 0, ms: .5, mw: 1, sq: 0, low: 0, tear: 0, tng: 1 };
+export const B0 = { eo: 1, arc: 1, wide: 1, bi: 0, bo: 0, mo: 0, ms: .5, mw: 1, sq: 0, low: 0, tear: 0, tng: 1 };
 export const NICO_EXPR = {
   laugh: { eo: 0, mo: .19, ms: 1, mw: 1.2, low: 1, bi: .03, bo: .025 }, happy: { eo: 1, mo: .15, ms: .95, mw: 1.1, low: .35, bi: .02, bo: .02 }, smile: { mo: 0, ms: 1, mw: 1.05, low: .3, bi: .01 },
   curious: { eo: 1.08, wide: 1.06, mo: .035, ms: .2, mw: .5, bi: .035, bo: .02, tng: 0 }, quiet: { eo: 1.12, wide: 1.05, mo: 0, ms: -.12, mw: .55, bi: .02, bo: 0 },

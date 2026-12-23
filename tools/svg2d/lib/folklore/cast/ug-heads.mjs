@@ -152,7 +152,7 @@ const NLIGHT = mirS([[.034, [30, 50], [62, 36], [92, 14], [110, -4]], [.026, [50
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, arc = where shut lids meet (+1 a happy bow, -1 a resting one), bi / bo / ba = brow inner / outer / arch lift (+ up), kn = brows drawn together,
 //   mo = mouth open, ms = corners (+ smile, - down), mw = width, mr = roundness, mx = one-sided corner, pk = lips pointed for a kiss, sq = square crying mouth, puff = full cheeks, bl = blush, iris = size, lx / ly = its own look, wet = water line, red = cried rims, lash = wet lashes ----------
-const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .15, mw: 1, mr: 0, mx: 0, pk: 0, sq: 0, puff: 0, bl: .3, iris: 1, lx: 0, ly: 0, wet: 0, red: 0, lash: 0, skew: 0, gulp: 0 };
+export const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .15, mw: 1, mr: 0, mx: 0, pk: 0, sq: 0, puff: 0, bl: .3, iris: 1, lx: 0, ly: 0, wet: 0, red: 0, lash: 0, skew: 0, gulp: 0 };
 export const TOM_EXPR = {
   calm: { bi: .006 }, weep: { open: 0, arc: -.75, bi: .028, bo: -.008, ms: -.6, mw: .8, wet: 1, red: .5, lash: 1, bl: .5 }, worried: { open: .96, bi: .032, bo: -.026, ms: -.5, mw: .75, wet: .5, red: .15, bl: .2 },
   happy: { open: .8, low: .22, bi: .012, bo: .004, ms: 1.15, mw: 1.12, bl: .8 }, kiss: { open: 0, arc: -.55, lash: .4, bi: .02, bo: .002, ms: .25, mw: .5, pk: 1, bl: .85 }, inLove: { open: .9, low: .16, bi: .024, bo: .004, ms: .95, mw: 1, wet: .7, ly: -.05, bl: .8 },

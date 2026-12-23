@@ -129,7 +129,7 @@ const SIS = {
 // ---------- expressions ----------
 // open upper lid (1 = normal, 0 = shut) low = lower lid pushed up, bi / ba / bo = brow inner / middle / outer LIFT (hh, + up), bk = knit, mo = mouth open (hh), sq = open mouth wide below, mr = round, ms = corners up + / down -, mw = width, press = lips pressed,
 // teeth 0..1 upper row, clench 0..1 teeth shut, trem = trembling mouth, bl = blush, tear 0..1 running, wet 0..1 water standing on the lid, iris = size, lx ly = look added, skew = one brow up
-const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, bk: 0, mo: 0, sq: 0, mr: 0, ms: .4, mw: 1, press: 0, teeth: 0, clench: 0, trem: 0, bl: .5, tear: 0, wet: 0, iris: 1, lx: 0, ly: 0, skew: 0 };
+export const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, bk: 0, mo: 0, sq: 0, mr: 0, ms: .4, mw: 1, press: 0, teeth: 0, clench: 0, trem: 0, bl: .5, tear: 0, wet: 0, iris: 1, lx: 0, ly: 0, skew: 0 };
 export const GUDRUN_EXPR = {
   smile: { open: .9, low: .12, ba: .006, ms: 1, mw: 1.05, bl: .75 }, blissful: { open: .46, low: .28, bi: .01, ba: .014, bo: .004, ms: 1.15, mw: 1.12, bl: .9 }, laugh: { open: .3, low: .5, bi: .016, ba: .028, bo: .01, ms: 1.2, mw: 1.3, mo: .1, teeth: 1, bl: 1 },
   freeze: { open: 1.24, low: -.06, bi: .034, ba: .034, bo: .018, ms: 1.15, mw: 1.12, iris: .8, bl: .3 }, lie: { open: 1.12, low: .14, bi: .052, ba: .016, bo: -.02, bk: .7, ms: 1.0, mw: 1.08, iris: .84, wet: .8, trem: .6, bl: .25 },

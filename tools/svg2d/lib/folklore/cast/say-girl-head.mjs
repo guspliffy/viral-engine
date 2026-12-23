@@ -67,7 +67,7 @@ const K = {
 const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 1]) i++; const u = clamp((a - YAWS[i]) / (YAWS[i + 1] - YAWS[i])); const L = (p, q) => Array.isArray(p) ? p.map((v, j) => L(v, q[j])) : lerp(p, q, u); return L(T[i], T[i + 1]); };
 
 // ---------- expressions. open upper lid, low lower lid up, bi / bo / ba brow inner / outer / arch (+ up), kn brows together, ms corners up, mo mouth open, mr round, mw width, my down, press, bl blush, iris size, lx / ly look added, tear, wet
-const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: .15, mo: 0, mr: 0, mw: .8, my: 0, press: 0, bl: 1, iris: 1, lx: 0, ly: 0, tear: 0, wet: 0 };
+export const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: .15, mo: 0, mr: 0, mw: .8, my: 0, press: 0, bl: 1, iris: 1, lx: 0, ly: 0, tear: 0, wet: 0 };
 export const EXPR = {
   calm: {},
   hush: { open: 1.16, low: -.05, bi: .03, bo: .006, ms: -.1, mw: .42, press: 1, iris: .95 },
