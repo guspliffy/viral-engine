@@ -1,7 +1,7 @@
 // After you (Betobeto-san): THE STORM (28-36, open snow outside the village) and THE FALLING SNOW of every outdoor view. F (Opus), 23 Dec 2026. Truth: key-I7.
 // ============================== USAGE ==============================
 //   import * as ST from "./legend-bt-storm.mjs";   BT.resetIds(); BT.mood("storm") first. Screen px, pure in (t, numbers). t = board seconds.
-//   storm(view, t, { home 0..1 (CHASE: warm light from in front of him falls on the snow), open 0..1 (ROAR: 0 = white-out, 1 = open; default 1), cedar (s since a dark cedar showed up; it stays 0.3 s and goes), calm 0..1 (31b, 34b: the bands almost stand; one number per shot; they stop dead = pass a t that stands),
+//   storm(view, t, { home 0..1 (CHASE: warm light from in front of him falls on the snow), open 0..1 (ROAR: 0 = white-out, 1 = open; default 1), torn: true (ROAR: the white-out is torn snow with the night between: flakes, clods, streaks; it opens from claw: [x, y] first), cedar (s since a dark cedar showed up; it stays 0.3 s and goes), calm 0..1 (31b, 34b: the bands almost stand; one number per shot; they stop dead = pass a t that stands),
 //                    lamp { x, y, r, a, gy (ground y) } (WHIRL: the lantern's pool while it still burns), prints: svg (on the ground, under figures), power = 1 })
 //      -> { back (sky, far bands, drifts, ground, prints), mid (a band behind the figures' upper body, in front of the far drifts), front (bands and torn edges over the figures' feet and the picture's rims, never over heads), light (screen blend), at: { window (HIGH), post, vanish } }
 //      order: back, mid, figures, front, fall(.., "front"), light, BT.grade() ..      views: WHIRL BEHIND ASIDE HIGH FREE NEXT STAMP CHASE SHAKE ROAR
@@ -95,10 +95,30 @@ export function storm(view, t, o = {}) {
   back += runs(t, h1 + 10, 1900, 12, sp, 9, cW, 0.8) + (o.prints ?? "");
   const mq = { n: nn[1], c: [c[0], c[1] + 40], rx, R: [0.8, 1.35], arc: [-15, 195], w: 112, sp: sp * 1.15, sd: 21 }, midS = nn[1] ? bands(t, mq, mix(M.snowD, M.snow, 0.4), M.snowL, M.night2, 0.85) : "";
   let front = nn[2] ? bands(t, { n: nn[2], c: [c[0], g - 60], rx: rx * 1.15, R: [0.85, 1.35], arc: [20, 110], w: 120, flat: 0.42, sp: sp * 1.4, sd: 40 }, M.snow, cW, M.snowD, 0.9) : ""; front += runs(t, 1640, 1915, 5, sp * 1.7, 30, "#ffffff", 0.85) + rims(t, sp, 3, 0.62 + 0.38 * pw - 0.3 * clm);
-  if (view === "ROAR" && (o.open ?? 1) < 1) front += whiteout(t, clamp(o.open ?? 1), c);
+  if (view === "ROAR" && (o.open ?? 1) < 1) front += o.torn ? tornSnow(t, clamp(o.open ?? 1), c, o.claw) : whiteout(t, clamp(o.open ?? 1), c);
   const light = (hm > 0.01 ? glow(540, 2060, 1150, M.lit, 0.55 * hm, 0.8) : "") + (lp && (lp.a ?? 1) > 0.02 ? glow(lp.x, lp.y, lp.r * 1.5, M.lit, 0.45 * (lp.a ?? 1)) : "");
   return { back, mid: midS, front, light, at: { window: null, post: V.post ? V.post.slice(0, 2) : null, vanish: [c[0], hor] } };
 }
+// ROAR, torn: a wall of driven snow, never a flat white: dark night, torn rags in three blues and whites, hundreds of flakes, clods and ice splinters, all driven up and to the left out of the claw. open 0..1: every rag flies off on its own, those round the claw first
+function tornSnow(t, op, [cx, cy], cl = [cx - 330, cy + 480]) {
+  if (op > 0.985) return ""; const N1 = mix(M.night, M.ink, 0.25), cW = mix(M.snowL, "#ffffff", 0.6), T3 = [mix(M.snowDD, M.night2, 0.35), M.snowD, M.snow, M.snowL, cW], d = ["", "", "", "", ""], s0 = 0.12 + op;
+  const n1 = (v) => Math.round(v), rag = (x, y, a, L, W, sd) => { const c = Math.cos(a), s = Math.sin(a), n = 8, U = [], V = []; for (let i = 0; i <= n; i++) { const u = i / n, b = -0.13 * Math.sin(u * PI2) * L, w = W * (Math.sin(PI2 * u ** 0.7) * 0.5 + 0.02) * (0.7 + 0.6 * hash(sd + i * 3.3)), jag = i % 2 ? 1 : 0.62, X = (u - 0.5) * L; U.push([x + X * c - (b - w * jag) * s, y + X * s + (b - w * jag) * c]); V.push([x + X * c - (b + w * (1.5 - jag)) * s, y + X * s + (b + w * (1.5 - jag)) * c]); } return "M" + [...U, ...V.reverse()].map((p) => `${n1(p[0])} ${n1(p[1])}`).join("L") + "Z"; };
+  // the rags: long streaming tongues in a jittered grid, bent along the wind that whirls round the eye and turns fast; the night stays open between them
+  const ex = lerp(cl[0], cx, 0.5), ey = lerp(cl[1], cy, 0.5), tw = 0.9 * op;
+  for (let j = 0, i = 0; j < 14; j++) for (let q = 0; q < 8; q++, i++) { const h = (m) => hash(i * 2.31 + m * 7.7); if (h(9) < 0.14) continue; const bx = -260 + (q + 0.1 + 0.8 * h(1)) * 200, by = -240 + (j + 0.1 + 0.8 * h(2)) * 176, r0 = Math.hypot(bx - ex, by - ey), a0 = Math.atan2(by - ey, bx - ex), dc = Math.hypot(bx - cl[0], (by - cl[1]) * 0.8), go = clamp((op - 0.05 - Math.min(dc * 0.0005, r0 * 0.00055) - 0.12 * h(3)) / 0.32); if (go >= 1) continue;
+    const th = a0 + tw * (0.7 + 0.5 * h(5)) * 420 / (r0 + 260), r = r0 + go * go * 800 + op * 130 * h(4), a = th + 1.18 + 0.35 * (h(4) - 0.5), x = ex + Math.cos(th) * r, y = ey + Math.sin(th) * r, near = clamp(r0 / 420, 0.45, 1);
+    d[Math.min(4, Math.floor(h(6) * 5))] += rag(x, y, a, (420 + 420 * h(7)) * near * (1 - 0.3 * go), (46 + 86 * h(8) ** 1.6) * near * (1 - 0.8 * go), i * 1.7); }
+  // what is torn loose: clods, splinters of ice, flakes (they stay a little longer than the rags)
+  let fk = "", cd = "", cs = "", ic = "", icl = ""; const left = clamp((1 - op) * 3);
+  for (let i = 0; i < 330; i++) { const h = (m) => hash(i * 1.37 + m * 5.1), x0 = -60 + 1200 * h(1), y0 = -60 + 2040 * h(2), vx = x0 - cl[0] * 0.6 - cx * 0.4, vy = y0 - cl[1] * 0.6 - cy * 0.4, vl = Math.hypot(vx, vy) || 1, f = (0.4 + h(3)) * (op * 620 + s0 * 120), a = Math.atan2(vy, vx) + 0.75, x = x0 + Math.cos(a) * f, y = y0 + Math.sin(a) * f, z = (i < 46 ? 13 + 22 * h(4) : 3.5 + 7 * h(4)) * left; if (z < 1.2 || x < -60 || x > 1140 || y < -60 || y > 1980) continue;
+    if (i < 46 && i % 2) { const L = z * 4.6, c = Math.cos(a), s = Math.sin(a), w = z * 0.42, P = (u, v) => `${n1(x + u * c - v * s)} ${n1(y + u * s + v * c)}`; ic += `M${P(-L / 2, 0)}L${P(-L * 0.1, w)}L${P(L / 2, w * 0.1)}L${P(L * 0.05, -w)}Z`; icl += `M${P(-L / 2, 0)}L${P(L / 2, w * 0.1)}L${P(L * 0.05, -w)}Z`; }
+    else if (i < 46) { const c = Array.from({ length: 7 }, (_, k) => { const b = k / 7 * TAU, r = z * (0.75 + 0.5 * h(k + 9)); return [x + Math.cos(b) * r * 1.2, y + Math.sin(b) * r]; }); cd += "M" + c.map((p) => `${n1(p[0])} ${n1(p[1])}`).join("L") + "Z"; cs += "M" + c.map((p) => `${n1(lerp(x, p[0], 0.62) + z * 0.2)} ${n1(lerp(y, p[1], 0.55) + z * 0.36)}`).join("L") + "Z"; }
+    else { const c = Math.cos(a) * z * (1.4 + 2 * h(6)), s = Math.sin(a) * z * (1.4 + 2 * h(6)); fk += `M${n1(x - c)} ${n1(y - s)}l${n1(c - s * 0.35)} ${n1(s + c * 0.35)}l${n1(c + s * 0.35)} ${n1(s - c * 0.35)}l${n1(-c + s * 0.35)} ${n1(-s - c * 0.35)}Z`; } }
+  // the night behind it hides her; it tears open round the claw first, then up to the faces
+  const hr = Math.max(0, op - 0.07) * 2700, hole = hr > 8 ? "M" + Array.from({ length: 26 }, (_, i) => { const a = i / 26 * TAU + op * 1.4, r = hr * (i % 2 ? 0.72 : 1.12) * (0.85 + 0.3 * hash(i * 3.9)); return `${n1(cl[0] + 40 + Math.cos(a) * r)} ${n1(cl[1] - 40 + Math.sin(a) * r)}`; }).join("L") + "Z" : "";
+  return (op < 0.48 ? `<path d="M-90 -90H1170V2010H-90Z${hole}" fill="${N1}" fill-rule="evenodd" opacity="${f1(clamp((0.5 - op) / 0.3))}"/>` : "") + d.map((p, i) => (p ? F(p, T3[i]) : "")).join("") + F(ic, M.iceD ?? M.snowDD) + F(icl, M.iceLL ?? cW) + S(cd, M.ink, 3) + F(cd, cW) + F(cs, M.snowD) + F(fk, "#ffffff");
+}
+const PI2 = Math.PI;
 // ROAR: nothing but white, in three tones that turn; it opens from the eye outward like a wheel of flying snow: long curved tongues that draw back
 function whiteout(t, op, [cx, cy]) {
   const e = op * op * (3 - 2 * op); if (e > 0.985) return ""; const cW = mix(M.snowL, "#ffffff", 0.7), R0 = 1750 * e, R1 = 2100, R = "M-90 -90H1170V2010H-90Z", turn = t * 1.0;

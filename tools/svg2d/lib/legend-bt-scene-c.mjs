@@ -92,7 +92,7 @@ export function chase(st) {
 
 // ================================================================= 36 ROAR (key I7)
 export function roar(st) {
-  const { t, cam, mio: q, open = 1 } = st, S = SM.storm("ROAR", t, { open }), f = MI.mice("roar", at("ROAR", "mio", { roll: -10, t, ...q }));
+  const { t, cam, mio: q, open = 1 } = st, f = MI.mice("roar", at("ROAR", "mio", { roll: -10, t, ...q })), S = SM.storm("ROAR", t, { open, torn: true, claw: f.at.claw });
   const z = f.at.zoom, hole = f.at.hole, to = [z.c[0] + (hole[0] - z.c[0]) * z.z, z.c[1] + (hole[1] - z.c[1]) * z.z];
   return camera(cam, S.back + SM.fall(t, "ROAR", "back", { shot: 36 }) + S.mid + all(f) + PR.inhale(t, { x: to[0], y: to[1], r: 520, n: 30, k: st.suck ?? 0.9, side: -20, spread: 150, talk: q.talk ?? 0, size: 7 }) + S.front + SM.fall(t, "ROAR", "front", { shot: 36 }) + S.light);
 }
@@ -107,8 +107,8 @@ export function eyes(st) {
   return camera(cam, S.back + S.mid + m.svg + S.front + S.light);
 }
 // out there: a pale plain under a dark wood. She walks ON it, away from the window: the ground is seen from the height of her head, so the head stays on the horizon and the feet climb. LG(k) = the ground line under a girl of k px.
-const LG = (k) => 559 + 4.3 * k, LX = (k) => lerp(560, 508, (k - 54) / 71);
-export const lastK = (step, n) => 1 / lerp(1 / 125, 1 / 54, step / n);
+const LG = (k) => 575 + 4.52 * k, LX = (k) => lerp(556, 502, (k - 54) / 78);
+export const lastK = (step, n) => 1 / lerp(1 / 132, 1 / 54, step / n);
 // loose snow round one sunk boot: a low lip in front of it, a small shadow hollow behind; up 0..1 = the foot is in the air
 const sunk = (x, y, k) => { const n = (v) => v * k | 0; return fl(`M${n(-0.46) + (x | 0)} ${y | 0}q${n(0.08)} ${n(-0.2)} ${n(0.2)} ${n(-0.2)}q${n(0.05)} ${n(-0.1)} ${n(0.17)} ${n(-0.05)}q${n(0.09)} ${n(-0.07)} ${n(0.18)} ${n(0.02)}q${n(0.12)} ${n(-0.05)} ${n(0.17)} ${n(0.07)}q${n(0.12)} ${n(0.02)} ${n(0.2)} ${n(0.18)}q${n(-0.4)} ${n(0.14)} ${n(-0.92)} ${n(-0.02)}Z`, mix(M.snowL, "#ffffff", 0.25)) + fl(`M${n(-0.46) + (x | 0)} ${y | 0}q${n(0.3)} ${n(-0.11)} ${n(0.92)} ${n(0.02)}q${n(-0.4)} ${n(0.14)} ${n(-0.92)} ${n(-0.02)}Z`, M.snow); };
 export function last(st) {
@@ -117,7 +117,7 @@ export function last(st) {
   const plain = fl(pines(592, 23, 74, 3), mix(M.night, M.paperIN, 0.2)) + fl("M150 590Q300 574 470 584T760 578T930 586V1000H150Z", mix(M.snow, M.paperIN, 0.12)) + fl("M150 590Q300 574 470 584T760 578T930 586V594Q760 588 620 594T300 588T150 600Z", M.snowL) + fl("M150 672Q300 652 420 664T600 676Q480 690 360 684T150 690ZM930 726Q800 706 700 716T590 730Q720 744 930 742ZM150 806Q260 786 360 798T450 812Q330 826 150 822Z", mix(M.snowD, M.snow, 0.35)) + fl("M150 672Q300 652 420 664T600 676Q430 668 330 666T150 680ZM930 726Q800 706 700 716T590 730Q720 720 930 734Z", M.snowL, 0.8);
   // her prints: number j was made at step j and stays where it is
   let row = ""; const now = q.step, one = (j) => { const kj = lastK(j, steps); return { x: LX(kj) + (j % 2 ? 1 : -1) * 0.31 * kj, y: LG(kj), k: kj }; };
-  for (let j = -2; j <= Math.floor(now) - 1 + 1e-6; j++) { const g = one(j), w = 0.27 * g.k, h = w * 0.42; if (g.y > 1000) continue;
+  for (let j = -2; j <= Math.floor(now) - 1 + 1e-6; j++) { const g = one(j), w = 0.3 * g.k, h = w * 0.42; if (g.y > 1000) continue;
     row += fl(`M${g.x - w * 1.35 | 0} ${g.y | 0}q${w * 0.2 | 0} ${-h * 1.6 | 0} ${w * 1.35 | 0} ${-h * 1.6 | 0}q${w * 1.2 | 0} 0 ${w * 1.35 | 0} ${h * 1.6 | 0}q${-w * 0.2 | 0} ${h * 1.7 | 0} ${-w * 1.35 | 0} ${h * 1.7 | 0}q${-w * 1.2 | 0} 0 ${-w * 1.35 | 0} ${-h * 1.7 | 0}Z`, M.snowL) + fl(`M${g.x - w | 0} ${g.y | 0}q${w * 0.1 | 0} ${-h | 0} ${w | 0} ${-h | 0}q${w * 0.95 | 0} 0 ${w | 0} ${h | 0}q${-w * 0.15 | 0} ${h * 1.1 | 0} ${-w | 0} ${h * 1.1 | 0}q${-w * 0.95 | 0} 0 ${-w | 0} ${-h * 1.1 | 0}Z`, mix(M.snowDD, M.night, 0.45)) + fl(`M${g.x - w * 0.86 | 0} ${g.y + h * 0.42 | 0}q${w * 0.4 | 0} ${-h * 0.5 | 0} ${w * 0.9 | 0} ${-h * 0.45 | 0}q${w * 0.6 | 0} 0 ${w * 0.84 | 0} ${h * 0.4 | 0}q${-w * 0.4 | 0} ${h * 0.7 | 0} ${-w * 0.86 | 0} ${h * 0.7 | 0}q${-w * 0.7 | 0} 0 ${-w * 0.88 | 0} ${-h * 0.65 | 0}Z`, M.snowD); }
   const s = Math.sin(now * PI), G = f.at.feet, rims = [1, -1].map((sd) => { const u = Math.max(0, s * sd); return u > 0.3 ? "" : sunk(q.x + sd * 0.31 * k, G[1] + 0.02 * k + u * 0.1 * k, k * (1 - 0.6 * u)); }).join("");
   const shade = fl(`M${q.x - 0.62 * k | 0} ${G[1] | 0}q${0.5 * k | 0} ${-0.26 * k | 0} ${1.3 * k | 0} ${-0.06 * k | 0}q${0.7 * k | 0} ${0.1 * k | 0} ${1.5 * k | 0} ${0.32 * k | 0}q${-1.4 * k | 0} ${0.16 * k | 0} ${-2.8 * k | 0} ${-0.26 * k | 0}Z`, mix(M.snowDD, M.snowD, 0.4), 0.8);
@@ -213,8 +213,8 @@ const SHOT = {
     let marks = ""; for (let i = 0; i < 12; i++) { const z = 190 + 900 * ((i * 0.618 + hash(i) * 0.2 + (t - x.t0) * 0.62) % 1), X = (hash(i * 7.3) - 0.5) * 460, g = FP.ground("CHASE", X, z), w = 34 * g.s * (0.6 + 0.6 * hash(i * 2.9)), h = w * 0.16; marks += `M${g.x - w | 0} ${g.y | 0}q${w * 0.8 | 0} ${-h * 1.9 | 0} ${2 * w | 0} ${-h * 0.4 | 0}q${-w * 0.7 | 0} ${h * 2.1 | 0} ${-2 * w | 0} ${h * 0.4 | 0}Z`; }
     // his own small prints stay behind him
     const boots = Array.from({ length: 7 }, (_, i) => { const j = Math.floor(p) - i; if (j < 0) return ""; const z = 205 + (p - j) * 62, g = FP.ground("CHASE", (j % 2 ? 1 : -1) * 13, z); return FP.print({ kind: "boot", x: g.x, y: g.y, w: 24 * g.s, sq: g.sq, rot: 180, foot: j % 2 ? 1 : -1, press: 1, seed: j }); }).reverse().join("");
-    return chase({ t, home, prints: fl(marks, M.snowD, 0.55) + boots, cam: { z: 1.03 + 0.04 * near, at: [540, 1150], d: add(wind(t, 1.6), [0, -7 * Math.abs(Math.sin(p * PI))], ...L.map((c, i) => hits(t, [c], 5 + 1.6 * i))), rot: 0.7 * Math.sin(p * PI) },
-      mio: { phase: ph, k, y: 1500 - 3.268 * k, wind: -0.8 },
+    return chase({ t, home, prints: fl(marks, M.snowD, 0.55) + boots, cam: { z: 1.03 + 0.04 * near, at: [540, 1150], d: add(wind(t, 1.6), [0, -7 * Math.abs(Math.sin(p * PI))], ...L.map((c, i) => hits(t, [c], 6 + 1.3 * i, 0.36))), rot: 0.7 * Math.sin(p * PI) },
+      mio: { phase: ph, hits: [0.8, 1.1, 1.45, 1.85], k, y: 1500 - 3.268 * k, wind: -0.8 },
       person: { tt: t - s0, step, x: 540 + 26 * Math.sin((t - x.t0) * 3.1), k: lerp(276, 312, near), y: lerp(976, 940, near), expr: { from: "scared", to: "run", u: mv(t, L[1], 0.3) }, look: keys(t, [[x.t0 + 0.3, [0, 0.1]], [L[1] + 0.06, [-0.9, -0.2]], [L[1] + 0.34, [-0.9, -0.2]], [L[1] + 0.5, [0, -0.1]]]), lookBack: -0.42 * bump(t, L[1] - 0.06, 0.6), tears: 0.8, wind: -0.6, lamp: 0.75 * home, shiver: 0 },
       air: (a) => breaths(t, [a.mouth[0] + 34, a.mouth[1] + 16], 14, [0, 1, 2, 3].map((i) => [s0 + 0.02 + i * step * 2, 120]), 0.55) });
   },
@@ -284,7 +284,7 @@ const SHOT = {
   },
   // THE LAST PICTURE: she walks away, and his hand goes up to the bolt
   "40b": (t, x) => {
-    const b = x.cues.bolt, m = x.LINE.L37, s = t - x.t0, end = x.cues.black, u = clamp((t - x.t0) / (end - x.t0)), push = mv(t, b + 0.12, end - b - 0.1), steps = 5, step = 0.35 + steps * u;
+    const b = x.cues.bolt, m = x.LINE.L37, s = t - x.t0, end = x.cues.black, u = clamp((t - x.t0) / (end - x.t0)), push = mv(t, b + 0.12, end - b - 0.1), steps = 6, step = 0.35 + steps * u;
     // each step carries her on in one soft push, then the foot sinks in
     const i = Math.floor(step), v = step - i, go = i + 0.35 * v + 0.65 * eio(v), k = lastK(Math.min(go, steps + 0.35), steps + 0.35);
     return last({ t, steps: steps + 0.35, cam: { z: 1.02 + 0.05 * eio(u), at: [540, 860] }, room: { bolt: 1 - 0.1 * push, pale: 1, veil: 0.06 },
