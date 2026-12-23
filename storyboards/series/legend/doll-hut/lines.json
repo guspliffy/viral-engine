@@ -1,0 +1,183 @@
+{
+ "_about": "The doll in the hut / the Tuntschi (Alps), folklore recipe A, v2 (after the swipe review + stranger check), 23 Dec 2026. N = the usual storyteller, D = the doll, B = the boy (13), M = the master herdsman, F = the second herdsman. Voices from the voice base by name; F = dad-ref. LOCKED 23 Dec 12:15 Berlin.",
+ "say": {
+  "L03": "In the Alps, they call her the Toon-chee. Never feed her."
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "D": {
+   "cast": "hag"
+  },
+  "B": {
+   "cast": "teen-boy"
+  },
+  "M": {
+   "cast": "father"
+  },
+  "F": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a thin man of about 30, nervous, full clear voice",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "They fed the doll. It swallowed.",
+   "dark, plain first, a small stop, then the shock"
+  ],
+  [
+   "L02",
+   "D",
+   "More.",
+   "polite, pleased, her mouth full"
+  ],
+  [
+   "L03",
+   "N",
+   "In the Alps, they call her the Tuntschi. Never feed her.",
+   "a warning, dark, clear on the name"
+  ],
+  [
+   "L04",
+   "N",
+   "The herdsmen had built her as a joke.",
+   "dry, quick"
+  ],
+  [
+   "L05",
+   "B",
+   "She's hungry.",
+   "serious, a little sorry for her"
+  ],
+  [
+   "L06",
+   "N",
+   "She ate everything they had. But if they left the cows, the whole village would starve.",
+   "tense, matter of fact, a stop between the sentences"
+  ],
+  [
+   "L07",
+   "N",
+   "So they tore her apart.",
+   "hard"
+  ],
+  [
+   "L08",
+   "D",
+   "More.",
+   "exactly as L02"
+  ],
+  [
+   "L09",
+   "N",
+   "The boy sewed her arm back on.",
+   "warm"
+  ],
+  [
+   "L10",
+   "N",
+   "The men threw her into the gorge.",
+   "hard"
+  ],
+  [
+   "L11",
+   "D",
+   "More, Papa.",
+   "loving, polite, a little water in it"
+  ],
+  [
+   "L12",
+   "N",
+   "So they burned her.",
+   "hard, slow"
+  ],
+  [
+   "L13",
+   "N",
+   "That night, nobody knocked.",
+   "calm, almost relieved"
+  ],
+  [
+   "L14",
+   "F",
+   "There's nothing left! You ate it all!",
+   "shouting, close to tears"
+  ],
+  [
+   "L15",
+   "D",
+   "Then you eat.",
+   "kind, unhurried"
+  ],
+  [
+   "L16",
+   "N",
+   "From then on, she held the spoon. And on the spoon was straw.",
+   "slow, dark"
+  ],
+  [
+   "L17",
+   "N",
+   "Only the boy got bread. The men took it from him.",
+   "dry, a stop between the sentences"
+  ],
+  [
+   "L18",
+   "N",
+   "On the last day of summer, the cows could go home. So the three crept to the door.",
+   "low, tense, full voice"
+  ],
+  [
+   "L19",
+   "D",
+   "One of you stays.",
+   "friendly, certain"
+  ],
+  [
+   "L20",
+   "M",
+   "Take the boy!",
+   "at once, loud"
+  ],
+  [
+   "L21",
+   "F",
+   "He was always good to you!",
+   "fast, pleading"
+  ],
+  [
+   "L22",
+   "D",
+   "Then he goes.",
+   "after thinking about it, warm"
+  ],
+  [
+   "L23",
+   "D",
+   "You two stay.",
+   "the same warmth, slower"
+  ],
+  [
+   "L24",
+   "M",
+   "Boy! Come back! Boy!",
+   "screaming behind a door"
+  ],
+  [
+   "L25",
+   "N",
+   "He kept walking.",
+   "plain"
+  ],
+  [
+   "L26",
+   "N",
+   "Now she feeds them. They don't swallow.",
+   "exactly the rhythm of L01"
+  ]
+ ]
+}
