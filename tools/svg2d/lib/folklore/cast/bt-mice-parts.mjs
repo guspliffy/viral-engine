@@ -59,7 +59,7 @@ export function spikes(L, g, k, sd = 1) { let ink = "", a = "", b = "", h = ""; 
 // o = { x, y (= the bell), r (bell radius px), ang (deg the hand points: 180 = the arm comes from the right), side (1 | -1: thumb on the upper | lower side at ang 0), grip 0..1 or [thumb, 1, 2, 3], arm px, crack, wet, k }
 export function iceHand(o) {
   const r = o.r ?? 100, X = F(o.x, o.y, o.ang ?? 180, r, 1), sd = o.seed ?? 6, side = o.side ?? -1, S = (x, y) => X([x, y * side]), k = o.k ?? r * 2.6, W = Math.max(3.4, Math.min(9, r * 0.05)), g = Array.isArray(o.grip) ? o.grip : [0, 1, 2, 3].map((i) => clamp((o.grip ?? 1) * 1.45 - [0.45, 0.3, 0.15, 0][i])), cr = clamp(o.crack ?? 0), wet = clamp(o.wet ?? 0), loose = o.loose ?? 0;
-  const fac = (P, s2, a, more = {}) => I.facets(P, { fine: k > 220 ? 1 : 0, k, seed: sd + s2, at: X([0, 0]), ang: (o.ang ?? 180) + a, size: 0.27, ink: 0, gap: 0, white: 0.8, bevel: 0.011, ...more });
+  const fac = (P, s2, a, more = {}) => I.facets(P, { fine: k > 220 ? 1 : 0, k, seed: sd + s2, at: X([0, 0]), ang: (o.ang ?? 180) + a, size: 0.27 * (o.coarse ?? 1), ink: 0, gap: 0, white: 0.8, bevel: 0.011, ...more });
   const al = (o.arm ?? 3 * r) / r, palm = [[-1.5, -0.66], [-0.9, -0.92], [-0.1, -1.08], [0.6, -1.0], [0.98, -0.6], [1.06, 0.1], [0.95, 0.78], [0.45, 1.1], [-0.35, 1.06], [-1.0, 0.84], [-1.5, 0.62]].map((p) => S(p[0], p[1])), armP = [[-1.2, -0.7], [-1.9, -0.6 - 0.05], [-al * 0.7, -0.74], [-al, -0.7], [-al, 0.72], [-al * 0.7, 0.68], [-1.9, 0.56], [-1.2, 0.68]].map((p) => S(p[0], p[1]));
   const ink = (P, w = 2) => line(poly(P), W * w), sleeve = al > 1.6 ? { P: armP, svg: fac(armP, 3, 0, { gap: 0.12, deepW: 0.7 }) } : null;
   let back = (sleeve ? ink(armP) : "") + ink(palm) + (sleeve ? sleeve.svg : "") + fac(palm, 1, 0) + fillP(poly([S(-0.6, -0.5), S(0.2, -0.66), S(0.72, -0.3), S(0.7, 0.42), S(0.1, 0.72), S(-0.6, 0.5)]), M.iceDD, 0.42);
@@ -68,7 +68,7 @@ export function iceHand(o) {
   const bits = [];
   // a lobe folds over in depth: open = away from the wrist, closed = lies back over the bell
   const LOB = [[0.86, -0.66, 0.41, 1.0, -5], [1.0, 0.03, 0.42, 1.08, 0], [0.86, 0.7, 0.4, 0.96, 6]];
-  const round = (s, q, a, b) => Math.sqrt(Math.max(0, 1 - (s > b ? ((s - b) / (1.03 - b)) ** 2 : s < a ? q * ((a - s) / (a * 1.12)) ** 2 : 0))), tube = (C, w, len, s2, q) => I.iceTube(C.map((p) => S(p[0], p[1])), (s) => r * w * round(s, q, 0.16, 0.74), { k, seed: sd + s2, ink: 0, gap: 0, size: 0.24, chips: 0.02, step: 0.11, len: len * r / k, wRef: r * w / k, bevel: 0.012, white: 0.9, fine: k > 220 ? 1 : 0 });
+  const round = (s, q, a, b) => Math.sqrt(Math.max(0, 1 - (s > b ? ((s - b) / (1.03 - b)) ** 2 : s < a ? q * ((a - s) / (a * 1.12)) ** 2 : 0))), tube = (C, w, len, s2, q) => I.iceTube(C.map((p) => S(p[0], p[1])), (s) => r * w * round(s, q, 0.16, 0.74), { k, seed: sd + s2, ink: 0, gap: 0, size: 0.24 * (o.coarse ?? 1), chips: 0.02, step: 0.11, len: len * r / k, wRef: r * w / k, bevel: 0.012, white: 0.9, fine: k > 220 ? 1 : 0 });
   LOB.forEach(([bx, by, w, l, tilt], i) => {
     const q = clamp(g[i + 1]), f = ss(0.3, 0.6, q), a1 = lerp(18, 100, q) * D, a2 = lerp(30, 190, q) * D, n1 = l * 0.8, n2 = l * lerp(0.95, 1.5, q), tl = tilt * D * (1 - q), y1 = by * lerp(1.02, 1.0, q), p0 = [lerp(bx - 0.45, bx + 0.16, f), y1], p1 = [bx + 0.12 + Math.cos(a1) * n1 * 0.8, y1 + Math.sin(tl) * n1], p2 = [p1[0] + Math.cos(a2) * n2, p1[1] + Math.sin(tl) * n2 + 0.04 * q];
     const T = tube([p0, l2(p0, p1, 0.5), p1, l2(p1, p2, 0.5), p2], w * (1 + 0.1 * Math.sin(PI * q) + 0.05 * q), 2.3, 11 + i * 5, f); bits.push({ ...T, over: q > 0.45, i: i + 1, q });
@@ -78,7 +78,7 @@ export function iceHand(o) {
   const shine = (T) => wet < 0.02 ? "" : line([0.2, 0.62].map((s) => { const a = T.at(s), b = T.at(s + 0.2); return `M${R1(a.x + a.nx * r * 0.17)} ${R1(a.y + a.ny * r * 0.17)}L${R1(b.x + b.nx * r * 0.17)} ${R1(b.y + b.ny * r * 0.17)}`; }).join(""), r * 0.06, "#ffffff", 0.9 * wet);
   const one = (L) => L.map((T) => line(T.d, W * 2) + T.svg + crackOf(T, sd + T.i * 3) + shine(T)).join("");
   const under = back + one(bits.filter((q) => !q.over)), over = one(bits.filter((q) => q.over)); void loose;
-  const tipOf = (T) => { const p = T.at(1); return [p.x, p.y]; }; if (o.log !== false) logHand({ owner: o.owner ?? "mio.R", wrist: S(-1.5, 0), tip: S(1.2, 0), grip: S(0, 0), pose: (g[2] ?? 1) > 0.5 ? "fist" : "open", big: true, headH: o.headH ?? r * 4, arm: false });
+  const tipOf = (T) => { const p = T.at(1); return [p.x, p.y]; }; if (o.log !== false) logHand({ owner: o.owner ?? "mio.R", wrist: S(-1.5, 0), tip: S(1.2, 0), grip: S(0, 0), pose: (g[2] ?? 1) > 0.5 ? "fist" : "open", big: true, headH: o.headH ?? r * 4, arm: al > 1.6 });
   return { under, over, svg: under + over, at: { wrist: S(-1.5, 0), palm: S(0, 0), tips: bits.map(tipOf), low: S(0, 1.1 * (S(0, 1)[1] > S(0, -1)[1] ? 1 : -1)), armEnd: S(-al, 0) } };
 }
 // LUMP / FIST / GOES / LAST: the insert hand. mode "lump" (u = t: tears at it and shakes) | "fist" (u 0 open beside the bell .. 1 shut round it) | "open" (u 0 shut .. 1 open, lobe by lobe, wet, cracks first)

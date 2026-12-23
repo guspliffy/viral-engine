@@ -10,7 +10,7 @@
 //     "hooked"    BEHIND 29 34b: the arch of shot 1 of loose snow, scarf round it, her mask hangs beside his cheek. Draw Taro AFTER it. arch: { from, top } (default BP), swing 1 (0 = freezes, 34b), roll
 //     "tall"      ASIDE 30: whole, slim, bent, at the left edge. lift 0..1 (the head comes up); "no" = yaw 50 -> 38 -> 60; ground 1560
 //     "chase"     CHASE 33: phase 0..1 per TWO stamps: the left-hand foot lands at .5, the right-hand foot at 0 / 1 (stamp n of x.cues.stamps -> phase n / 2); back = the leg behind Taro, then Taro may stand between back and front; veil 0..1 snow over her; ground 1500; at.footL / footR = where the prints burst
-//     "roar"      ROAR 36: lunge 0..1 (0.5 s: 30 % closer, the claw 62 %, crystals shoot out of the shoulders); eyes 0..1 = her own crying eyes behind the mask (1 for 4 f, default 0 = black holes); talk = the snow in the hole; spikes 0..1; at.hole (the cold light, for PR.inhale), at.claw, at.fist (at lunge 0; at.zoom)
+//     "roar"      ROAR 36: lunge 0..1 (0.5 s: 30 % closer, the claw 50 %, crystals shoot out of the shoulders); eyes 0..1 = her own crying eyes behind the mask (1 for 4 f, default 0 = black holes); talk = the snow in the hole; spikes 0..1; at.hole (the cold light, for PR.inhale), at.claw, at.fist (at lunge 0; at.zoom)
 //     "door"      CUT 38: hooked over the door's edge. wood 583 (x of the wood on her side), fist: [x, y] (default on the wood), lay 0..1 (cheek comes to the wood), dripAt 0..1 (one drop falls from her fist to ground 1570; undefined = none), expr "smile", warm .85. Nothing of her head goes over the wood
 //     "goes"      GOES 39: from the door toward us. step 0.. (1 = one step), fist: [x, y] (BP fist), r (.2 k), open 0..1 (cracks, then lobe by lobe). Draw front, PR.bell({ x, y = at.fist, r: .16 k }), claws
 //     "awaySmall" LAST 40b: whole, from behind; step 0..; you shrink k and lift y; at.bell = where the bell hangs in her right hand (draw it between front and claws)
@@ -24,7 +24,7 @@
 //   MI.bellHand(mode, { x, y, r (= the bell's), u 0..1, t, .. }) -> { under, over, move: [dx, dy], at }     draw under, PR.bell at x + move[0], y + move[1], over.   ang = way the hand points (180: arm from the right; "open" default 0: from the left), side -1 | 1 (thumb), arm px
 //     "lump" 25b: shake 0..1 (give 0..1 = lets go, sinks)    "fist" 35a: u 0 beside it, 1 shut round it    "open" 39: u 0 shut (cracks first) .. 1 open, wet 0..1
 //   MI.iceBoot({ x, y (middle of the sole), w (heel to toe), dir 1 | -1, ang (+ = toe down), top: [x, y] (where the leg leaves the picture), shoot 0..1 (32: crystals up the leg), snow 1 }) -> { svg, at: { toe, heel, ankle } }
-//   Sizes (KB svg): faces 60-70, figures 150-230 (roar and goes are the big ones: keep the set light), growth 20-45, hands 55 / 110, boot 40-50.
+//   Sizes (KB svg): faces 60-70, figures 150-230 (thruBack 255 while she is flakes), growth 20-45, hands 55 / 110, boot 40-50.
 // ===================================================================
 export { scarf, scarfRound, scarfCloth } from "./bt-mice-scarf.mjs";
 export { snowFace } from "./bt-mice-face.mjs";
