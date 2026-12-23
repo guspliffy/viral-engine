@@ -52,7 +52,7 @@ const headOf = (draw, seed, extra = () => ({})) => (st, a) => { const cam = st._
 function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const r = d0(st, cam), g = lay(st, cam); return { ...r, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
 
 // ---------- straw boots: bands of plaited straw, a rope round the ankle
-const bootFoot = (w = 1, up = 0.6) => ({ w: 0.175 * w, h: 0.27 * w, ankle: 0.172 * w, shaft: 0.2 * w, up, col: () => C.boot, marks: ({ at, sole, cam, k }) => {
+const bootFoot = (w = 1, up = 0.6) => ({ w: 0.215 * w, h: 0.3 * w, ankle: 0.2 * w, shaft: 0.235 * w, up, col: () => C.boot, marks: ({ at, sole, cam, k }) => {
   const L = (F, u, dy = 0) => [-1.15, -0.6, 0, 0.6, 1.15].map((v, i) => { const p = cam.px(F(u, v)); return [p[0], p[1] + (dy + (i % 2 ? 0.014 : 0) + 0.02 * Math.cos(v * 1.4)) * k]; }), c = C.boot; let s = "";
   for (const u of [0.12, 0.34, 0.56, 0.78]) s += taperLine(L(at, u), 0.022 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.2) }) + taperLine(L(at, u, -0.035), 0.016 * k, { a: 0.2, b: 0.2, col: c.l });
   for (const u of [0.3, 0.62, 0.95]) s += taperLine(L(sole, u), 0.018 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.2) });
@@ -67,7 +67,7 @@ const dot = ([x, y], r) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(
 const cuffBand = (q, fore, c) => armBandArt(onArm(q, fore), q, 1.84, 2.03, c, true);
 
 // ================================================================== MIO, 11
-export const MIO_PROP = { H: 5.7, hip: 2.56, knee: 1.42, ankle: 0.24, shoulder: 4.08, neck: 4.34, head: 5.2, sw: 0.39, hw: 0.19, ua: 0.88, fa: 0.78, hand: 0.47, foot: 0.62, hunch: 0 };
+export const MIO_PROP = { H: 5.7, hip: 2.56, knee: 1.42, ankle: 0.24, shoulder: 4.08, neck: 4.34, head: 5.2, sw: 0.39, hw: 0.235, ua: 0.88, fa: 0.78, hand: 0.47, foot: 0.62, hunch: 0 };
 const PADDED = [[-0.06, 0.5, 0.42], [0.08, 0.53, 0.44], [0.26, 0.52, 0.43], [0.46, 0.51, 0.415], [0.66, 0.52, 0.4, 0.01], [0.86, 0.535, 0.385, 0.01], [1, 0.5, 0.33], [1.1, 0.42, 0.26, -0.01], [1.18, 0.29, 0.2, -0.01], [1.23, 0.19, 0.17]];
 export const BELL = { phi: 40, down: 0.34 };
 export function makeMio(o = {}) {
@@ -75,9 +75,9 @@ export function makeMio(o = {}) {
   const P = person({
     id: o.id ?? "mio", kind: "child", prop, handLen: 0.45, headSize: 1, skin: C.skin, hangOut: 0.27, neckR: 0.13, braid: true, rings: ringsFor(prop, PADDED, { n: 18 }), faces: feelings(B0, MIO_EXPR, "calm", {}, 0.9),
     top: { c: C.jacket, marks: (q) => shade(q.S, q.n, M.jacketD, 0.45) + quilt(q, q.S, [0.17, 0.34, 0.5, 0.67].map((v) => v * q.n), mixc(M.jacketD, INK, 0.05)) + blossoms(q.S, q.k, { rows: 5, cols: 9, r: 0.078, i0: q.n * 0.1, i1: q.n * 0.82, skip: (f) => Math.abs(((f + 540) % 360) - 180) < 9 }) + vline(q.S, 0, 0, q.n, mixc(M.jacketD, INK, 0.45), q.w * 0.7) + frogs(q, [0.16, 0.36, 0.56, 0.76]) + band(q, q.S, 0, q.n * 0.055, M.jacketD) + (st0(q).ice ? "" : "") },
-    leg: trousers(prop, { w: 0.5, d: 0.4, r: [0.31, 0.27, 0.215], hem: 0.86, up: 0.3 }), legC: C.trous, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.trousD),
+    leg: trousers(prop, { w: 0.54, d: 0.41, r: [0.325, 0.35, 0.2], hem: 0.66, up: 0.3 }), legC: C.trous, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.trousD),
     arm: { widths: [0.215, 0.225, 0.215, 0.2], cloth: () => C.jacket, cuff: 0, inside: (q) => sleeveBlossom(q) + cuffBand(q, false, M.jacketD), foreInside: (q) => sleeveBlossom(q, true) + cuffBand(q, true, M.jacketD) },
-    foot: bootFoot(1, 0.62), head: headOf(mioHead, 3),
+    foot: bootFoot(1, 0.5), head: headOf(mioHead, 3),
   });
   P.skin = () => C.mitt;
   return dressed(P, (st, cam) => {
@@ -94,16 +94,16 @@ const frogs = (q, L) => L.map((v) => { const i = v * q.n; if (q.S.seen(0, i) < 0
 const folds2 = (G, k, c) => `<path d="${[[-60, -30, 0.35], [25, 50, 0.55], [100, 130, 0.45], [-150, -120, 0.5]].map(([a, b, v]) => G.strip((x) => lerp(a, (a + b) / 2, x), (x) => lerp(b, (a + b) / 2, x), G.n * v, G.n * 0.97, 5, true)).join("")}" fill="${c}" opacity=".6"/>`;
 
 // ================================================================== TARO, 6
-export const TARO_PROP = { H: 4.9, hip: 2.0, knee: 1.12, ankle: 0.2, shoulder: 3.36, neck: 3.6, head: 4.4, sw: 0.37, hw: 0.19, ua: 0.72, fa: 0.64, hand: 0.44, foot: 0.52, hunch: 0 };
+export const TARO_PROP = { H: 4.9, hip: 2.0, knee: 1.12, ankle: 0.2, shoulder: 3.42, neck: 3.64, head: 4.4, sw: 0.37, hw: 0.225, ua: 0.72, fa: 0.64, hand: 0.44, foot: 0.52, hunch: 0 };
 const COAT = [[-0.2, 0.53, 0.45], [-0.04, 0.55, 0.46], [0.16, 0.54, 0.45], [0.38, 0.53, 0.43], [0.6, 0.53, 0.41, 0.01], [0.82, 0.53, 0.385, 0.01], [0.97, 0.49, 0.33], [1.09, 0.41, 0.27, -0.01], [1.18, 0.29, 0.21, -0.01], [1.23, 0.2, 0.17]];
 export function makeTaro(o = {}) {
   const prop = { ...TARO_PROP }, socks = !!o.socks;
   const P = person({
     id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 18 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
     top: { c: C.coat, marks: (q) => shade(q.S, q.n, M.coatD, 0.5) + quilt(q, q.S, [0.2, 0.38, 0.56, 0.74].map((v) => v * q.n), mixc(M.coatD, INK, 0.05)) + vline(q.S, 4, 0, q.n, mixc(M.coatD, INK, 0.4), q.w * 0.8) + pockets(q) + coatButtons(q) + band(q, q.S, 0, q.n * 0.05, M.coatD) },
-    leg: trousers(prop, { w: 0.48, d: 0.38, r: [0.28, 0.24, 0.2], hem: 0.88, up: 0.26 }), legC: C.pants, sock: !socks, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
+    leg: trousers(prop, { w: 0.53, d: 0.4, r: socks ? [0.3, 0.27, 0.22] : [0.3, 0.31, 0.19], hem: socks ? 0.9 : 0.7, up: 0.26 }), legC: C.pants, sock: !socks, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
     arm: { widths: [0.215, 0.22, 0.21, 0.2], cloth: () => C.coat, cuff: 0, inside: (q) => cuffBand(q, false, M.coatD), foreInside: (q) => cuffBand(q, true, M.coatD) },
-    foot: socks ? { w: 0.135, h: 0.18, ankle: 0.11, shaft: 0.115, up: 0.45, col: () => SOCK } : bootFoot(0.92, 0.5), head: headOf(taroHead, 5),
+    foot: socks ? { w: 0.135, h: 0.18, ankle: 0.11, shaft: 0.115, up: 0.45, col: () => SOCK } : bootFoot(0.92, 0.46), head: headOf(taroHead, 5),
   });
   P.skin = (st) => (st?.bare ?? socks ? C.skin : C.tmitt);
   return dressed(P, (st, cam) => puffCollar(st, cam));
@@ -126,14 +126,14 @@ function puffCollar(st, cam) {
 }
 
 // ================================================================== THE MAN, 40
-export const MAN_PROP = { H: 6.9, hip: 3.46, knee: 1.86, ankle: 0.27, shoulder: 5.32, neck: 5.54, head: 6.4, sw: 0.52, hw: 0.23, ua: 1.18, fa: 1.05, hand: 0.55, foot: 0.78, hunch: 5 };
+export const MAN_PROP = { H: 6.9, hip: 3.6, knee: 1.92, ankle: 0.27, shoulder: 5.56, neck: 5.74, head: 6.4, sw: 0.52, hw: 0.27, ua: 1.18, fa: 1.05, hand: 0.55, foot: 0.78, hunch: 5 };
 const ROBE = [[-0.42, 0.5, 0.42], [-0.22, 0.49, 0.41], [0.02, 0.46, 0.37], [0.2, 0.42, 0.33], [0.38, 0.42, 0.32], [0.62, 0.47, 0.35, 0.02], [0.84, 0.53, 0.36, 0.02], [0.98, 0.54, 0.33], [1.07, 0.45, 0.27, -0.02], [1.14, 0.31, 0.22, -0.02], [1.18, 0.22, 0.19, -0.02]];
 export function makeMan(o = {}) {
   const prop = { ...MAN_PROP };
   const P = person({
     id: o.id ?? "man", kind: "man", prop, handLen: 0.53, headSize: 1, skin: C.mskin, hangOut: 0.17, neckR: 0.15, braid: true, rings: ringsFor(prop, ROBE, { n: 18 }), faces: feelings(B0, MAN_EXPR, "calm", {}, 0.9),
     top: { c: C.robe, marks: (q) => shade(q.S, q.n, M.robeD, 0.5) + robeFolds(q) + wrapLine(q) + band(q, q.S, q.n * 0.31, q.n * 0.43, M.sash) + hline(q.S, q.n * 0.37, mixc(M.sash, "#ffffff", 0.18), q.w * 0.5) + band(q, q.S, 0, q.n * 0.04, M.robeD) },
-    leg: trousers(prop, { w: 0.42, d: 0.34, r: [0.27, 0.22, 0.18], hem: 0.88, up: 0.3 }), legC: C.dark, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.houseD),
+    leg: trousers(prop, { w: 0.46, d: 0.36, r: [0.29, 0.3, 0.19], hem: 0.66, up: 0.3 }), legC: C.dark, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.houseD),
     arm: { widths: [0.18, 0.19, 0.185, 0.21], cloth: () => C.robe, cuff: 0.07 },
     foot: bootFoot(1.05, 0.46), head: headOf(manHead, 8, (st) => ({ hat: st.hat ?? o.hat ?? true })),
   });
@@ -145,7 +145,7 @@ const wrapLine = (q) => { const L = (g) => q.S.line(Array.from({ length: 9 }, (_
 function strawCape(st, cam) {
   const s = solved(st), k = cam.k, P = s.P, t = st.t ?? 0, w = Math.max(3.5, 0.026 * k), X = mv(s.Ru, [1, 0, 0]), Z = mv(s.Ru, [0, 0, 1]), U = mv(s.Ru, [0, 1, 0]), down = unit(add(mul(U, -0.45), [0, -0.55, 0])), top = s.J.chest, fz = cam.z(Z), wind = st.wind ?? 0;
   // h = hh below the shoulder line, r = share of the full width
-  const at = (phi, h, out = 0) => { const f = phi * D2R, a = lerp(0.3, 0.8, ease((h + 0.26) / 0.62)) + 0.13 * clamp((h - 0.4) / 1.4) + out, b = lerp(0.26, 0.52, ease((h + 0.26) / 0.6)) + 0.14 * clamp((h - 0.4) / 1.4) + out; const c = h < 0 ? add(top, mul(U, -h)) : add(top, mul(down, h)); return add(c, add(mul(X, Math.sin(f) * a), mul(Z, Math.cos(f) * b - 0.03))); };
+  const at = (phi, h, out = 0) => { const f = phi * D2R, a = lerp(0.3, 0.83, ease((h + 0.26) / 0.42)) + 0.13 * clamp((h - 0.4) / 1.4) + out, b = lerp(0.26, 0.52, ease((h + 0.26) / 0.5)) + 0.14 * clamp((h - 0.4) / 1.4) + out; const c = h < 0 ? add(top, mul(U, -h)) : add(top, mul(down, h)); return add(c, add(mul(X, Math.sin(f) * a), mul(Z, Math.cos(f) * b - 0.03))); };
   const TIER = [[1.12, 0.95, 24, 0.05], [0.72, 0.86, 24, 0.035], [0.3, 0.8, 23, 0.02], [-0.22, 0.92, 22, 0.0]]; let s1 = "";
   const g = 19;   // half of the opening in front, deg
   TIER.forEach(([h0, ln, n, dn], ti) => {
@@ -225,7 +225,7 @@ const ACT = {
     goTo(st, S, grip(st, S, o, cam, { at: [0.0, -0.3, 0.88], aim: [0, 0.05, 1], palm: [-0.35, -0.7, -0.2], pose: "palm", pole: [0.5, -1, -0.2] }), (o.reachU ?? 1) * u * (1 - 0.62 * dn)); return st; },
   throwGrab(a, t, o, cam) {
     const T = T0(o, { hit: 0.25, look: 1.1 }), u = over(0, T.hit, t, 0.06), v = seg(T.look, T.look + 0.4, t), P = a.prop, f = 0.47 * P.foot, w = P.hw * 1.2, s1 = seg(0, T.hit, t), pull = 0.05 * Math.sin(t * 9) * (1 - v) * s1;
-    const st = body(a, t, o, { feet: { L: { ball: [w, 0.2 * hump(s1), f + 0.95 * s1], yaw: 6, planted: s1 >= 1 || s1 <= 0 }, R: { ball: [-w, 0, f - 0.1], yaw: -10, pitch: 24 * s1, planted: true } }, y: -0.16 * u, z: 0.62 * u + pull, pitch: 17 * u - 5 * v, bend: 11 * u + 3 * v, nod: -14 * u + 30 * v, shrug: 0.05 * u, shiver: v });
+    const st = body(a, t, o, { feet: { L: { ball: [w, 0.2 * hump(s1), f + 1.35 * s1 - 2.0], yaw: 6, planted: s1 >= 1 || s1 <= 0 }, R: { ball: [-w, 0, f - 1.7], yaw: -10, pitch: 24 * s1, planted: true } }, y: -0.16 * u, z: 0.95 * u - 2.0 + pull, pitch: 17 * u - 5 * v, bend: 11 * u + 3 * v, nod: -14 * u + 30 * v, shrug: 0.05 * u, shiver: v });
     for (const S of ["L", "R"]) goTo(st, S, grip(st, S, o, cam, { at: [-0.1, S === "L" ? 0.02 : -0.16, 0.9], aim: [-0.1, 0.12, 1], palm: [-0.4, -0.8, 0], pose: "hold", pole: [0.8, -0.8, -0.2] }, { full: 0.97 }), o.reachU ?? seg(0, T.hit, t), { via: F0(st, [sdOf(S) * 0.2, 0.1, 0.1]) }); return st; },
   tiptoe(a, t, o, cam) {
     const T = T0(o, { hops: [0.5, 1.7, 2.2], wipe: [0.95, 1.6] }), P = a.prop, D = 0.36; let air = 0, sq = 0; for (const h of T.hops) { const x = (t - h) / D; if (x > 0 && x < 1) air = 0.26 * 4 * x * (1 - x); sq += -0.13 * hump((t - h + 0.16) / 0.18) - 0.1 * hump((t - h - D) / 0.2); }
@@ -252,7 +252,7 @@ const ACT = {
     else if (pu > 0) for (const S of ["L", "R"]) { const b = S === "R" ? seg(T.slam + 0.1, T.clack - 0.02, t) : 0; let g = toward(st, S, { at: [0.12, -0.02, 0.74], aim: [0, 1, 0.3], palm: [0, 0, 1], pose: "palm", pole: [0.9, -0.8, -0.1] }); if (b > 0) { const h = grip(st, S, o, cam, { at: [0.05, 0.3 - 0.12 * seg(T.clack - 0.12, T.clack, t), 0.74], aim: [0, 0.9, 0.4], palm: [-0.4, 0, 1], pose: "fist", pole: [0.9, -0.8, -0.1] }); g = { ...h, p: add(mul(g.p, 1 - b), mul(h.p, b)), pose: b > 0.6 ? "fist" : "palm" }; } goTo(st, S, g, pu, { via: F0(st, [sdOf(S) * 0.2, 0.1, 0.1]) }); }
     else if (bk > 0) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.4, -0.76, -0.24], aim: [0.35, -1, -0.15], palm: [0, 0.1, -1], pose: "palm", pole: [1, 0, -0.4] }), bk); return st; },
   slideSit(a, t, o) {
-    const T = T0(o, { go: 0.2, sit: 1.5 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.6 + 0.4 * u * u, y0 = P.hip - 0.02, y1 = 0.37, y = lerp(y0, y1, e), L = P.thigh ?? (P.hip - P.knee) + (P.knee - P.ankle), zf = 0.47 * P.foot + 0.98 * e * Math.min(1, L / 1.8), w = P.hw * lerp(1.35, 1.15, e), sob = o.sob ?? 1, b = sob * (0.5 + 0.5 * Math.sin(t * lerp(9, 4.2, clamp(t / 4)))) * Math.exp(-t * 0.18), bump = hump((t - T.sit) / 0.3) * 0.05;
+    const T = T0(o, { go: 0.2, sit: 1.5 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.6 + 0.4 * u * u, y0 = P.hip - 0.02, y1 = 0.37, y = lerp(y0, y1, e), L = P.thigh ?? (P.hip - P.knee) + (P.knee - P.ankle), zf = 0.47 * P.foot + 0.56 * e * Math.min(1, L / 1.8), w = P.hw * lerp(1.35, 1.15, e), sob = o.sob ?? 1, b = sob * (0.5 + 0.5 * Math.sin(t * lerp(9, 4.2, clamp(t / 4)))) * Math.exp(-t * 0.18), bump = hump((t - T.sit) / 0.3) * 0.05;
     const st = standing(a, { t, seed: 2, pose: { root: [0, y - bump, 0], feet: { L: { ball: [w, 0, zf + 0.08 * ease(u)], yaw: 9, planted: true }, R: { ball: [-w, 0, zf - 0.04 * ease(u)], yaw: -7, planted: true } }, pitch: lerp(-2, -5, e), bend: lerp(3, 13, e) + 3 * b, legPole: [0.12, 0.6, 1], head: { nod: lerp(-6, 9, e) + 5 * b + (o.headPitch ?? 0), yaw: o.headYaw ?? 0, tilt: 2 * Math.sin(t * 0.8) + (o.headRoll ?? 0) }, breath: 1, breathAmp: 0.02, breathSh: 0.02 + 0.05 * b } });
     const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { if (g < 0.999) hang(st, S, { out: 0.08 * e, fwd: 0.06 + 0.42 * e * (1 - g * 0.5) }); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.17, 0.12])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.9, -0.5, 0.1] }; goTo(st, S, q, g, { via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
   handUp(a, t, o, cam) {
@@ -261,7 +261,7 @@ const ACT = {
   lift(a, t, o, cam) {
     const T = T0(o, { hands: 0.1, head: 0.9 }), h = seg(T.hands, T.hands + 0.6, t) * (1 - seg(T.head + 0.2, T.head + 1.2, t)), u = over(T.head, T.head + 0.8, t, 0.06), st = body(a, t, o, { y: -0.12, z: -0.15 * (1 - u * 0.5), pitch: lerp(16, 7, u), bend: lerp(30, 14, u), nod: lerp(26, -4, u), shrug: 0.02, hL: { fwd: 0.35, bend: 0.4 }, hR: { fwd: 0.35, bend: 0.4 } });
     for (const S of ["L", "R"]) goTo(st, S, grip(st, S, o, cam, { at: [-0.12, -0.5, 0.52], aim: [-0.45, 0.15, 0.85], palm: [0.1, 1, -0.35], pose: "relax", pole: [0.7, -1, -0.2] }), h); return st; },
-  bow(a, t, o) { const T = T0(o, { down: 0.5, up: 2 }), u = over(T.down, T.down + 0.75, t, 0.04) * (1 - seg(T.up, T.up + 0.95, t)), n = seg(T.down - 0.1, T.down + 0.5, t) * (1 - seg(T.up + 0.25, T.up + 1.15, t)); return body(a, t, o, { z: -0.4 * u, y: -0.02, pitch: 30 * u, bend: 8 + 28 * u, nod: 16 * n, shrug: 0.02, hL: { fwd: 0.1 + 0.42 * u }, hR: { fwd: 0.1 + 0.42 * u } }); },
+  bow(a, t, o) { const T = T0(o, { down: 0.5, up: 2 }), u = over(T.down, T.down + 0.75, t, 0.04) * (1 - seg(T.up, T.up + 0.95, t)), n = seg(T.down - 0.1, T.down + 0.5, t) * (1 - seg(T.up + 0.25, T.up + 1.15, t)); return body(a, t, o, { z: -0.2 * u, y: -0.02, pitch: 15 * u, bend: 6 + 26 * u, nod: 40 * n, shrug: 0.02, hL: { fwd: 0.1 + 0.42 * u }, hR: { fwd: 0.1 + 0.42 * u } }); },
 };
 const RUN = {}, WALK = {};
 const SPOT = { ROAD: 1, ASIDE: 1 };   // views whose head number is the bowed head: here the feet decide
