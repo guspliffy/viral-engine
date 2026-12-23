@@ -14,12 +14,12 @@ export function joint(a, b, l1, l2, side = 1) {
 }
 // ---- the long foot. a = ankle, ang = the way the toes point (deg), side = which side the sole lies on, curl 0..1 the toes grip / twitch
 export function foot(a, o) {
-  const k = o.k, L = k * .5 * (o.len ?? 1), w = k * .085 * (o.w ?? 1), sd = o.side ?? 1, lw = o.lw ?? TK.lwOf(k) * .8, tn = tones(o), rim = o.rim === undefined ? TK.RIM : o.rim, lamp = o.lamp === undefined ? TK.LAMP : o.lamp, cu = o.curl ?? 0;
+  const k = o.k, L = k * .52 * (o.len ?? 1), w = k * .08 * (o.w ?? 1), sd = o.side ?? 1, lw = o.lw ?? TK.lwOf(k) * .8, tn = tones(o), rim = o.rim === undefined ? TK.RIM : o.rim, lamp = o.lamp === undefined ? TK.LAMP : o.lamp, cu = o.curl ?? 0;
   const S = ([x, y]) => { const q = TK.rot([x * L, y * L * sd], o.ang ?? 0); return [a[0] + q[0], a[1] + q[1]]; };
-  const sole = path([[-.12, -.16], [.12, -.17], [.36, -.1], [.6, -.06], [.72, .06], [.6, .2], [.3, .17], [0, .24], [-.24, .25], [-.32, .1]].map(S));
-  const toes = [[.02, -.2, .9], [.07, -.02, 1], [.13, .17, .86]].map(([by, sp, l], i) => { const c = cu * (i === 1 ? 1 : .75), up = -.1 - c * .26; return { P: [[.5, by], [.5 + .22 * l, by + sp * .35 + up * .8], [.5 + (.44 - c * .1) * l, by + sp * .8 + .05 + c * .1]], hook: [[.5 + (.43 - c * .1) * l, by + sp * .8 + .04 + c * .1], [.5 + (.6 - c * .16) * l, by + sp + .02 + c * .1], [.5 + (.7 - c * .28) * l, by + sp + .16 + c * .16]] }; });
-  const hooks = toes.map((t) => `<path d="${path(tubePts(sample(t.hook.map(S), 4), (s) => w * .62 * Math.max(.07, (1 - s) ** .75), { root: true }))}" fill="${o.flat ?? mix(M.claw, NIGHT, (o.dark ?? 0) * .6)}" stroke="${o.flat ?? E.ink}" stroke-width="${f1(lw * .7)}"/>`).join("");
-  const ds = [sole, ...toes.map((t) => path(tubePts(sample(t.P.map(S), 4), (s) => w * lerp(1, .82, s))))];
+  const sole = path([[-.1, -.15], [.1, -.17], [.3, -.12], [.5, -.14], [.58, 0], [.5, .16], [.26, .1], [.02, .16], [-.2, .24], [-.31, .12], [-.24, -.04]].map(S));
+  const toes = [[-.09, -.2, .92], [.0, .0, 1], [.09, .2, .86]].map(([by, sp, l], i) => { const c = cu * (i === 1 ? 1 : .8), h = .1 + c * .16; return { P: [[.42, by], [.42 + .26 * l, by + sp * .6 - h], [.42 + (.52 - c * .14) * l, by + sp + .02 + c * .06]], hook: [[.42 + (.5 - c * .14) * l, by + sp + .0 + c * .06], [.42 + (.68 - c * .22) * l, by + sp * 1.15 - .01 + c * .06], [.42 + (.8 - c * .36) * l, by + sp * 1.2 + .16 + c * .12]] }; });
+  const hooks = toes.map((t) => `<path d="${path(tubePts(sample(t.hook.map(S), 4), (s) => w * .52 * Math.max(.07, (1 - s) ** .75), { root: true }))}" fill="${o.flat ?? mix(M.claw, NIGHT, (o.dark ?? 0) * .6)}" stroke="${o.flat ?? E.ink}" stroke-width="${f1(lw * .7)}"/>`).join("");
+  const ds = [sole, ...toes.map((t) => path(tubePts(sample(t.P.map(S), 4), (s) => w * (lerp(.8, .66, s) + .16 * Math.exp(-(((s - .5) / .2) ** 2))))))];
   if (o.flat) return hooks + union(ds, { flat: o.flat });
   const ins = `<path d="${path([[-.1, -.1], [.3, -.05], [.56, 0], [.3, .05], [0, .03]].map(S))}" fill="${tn.l}" opacity=".5"/>` + taperLine([[.1, -.06], [.32, .0], [.5, .02]].map(S), lw * .45) + taperLine([[-.02, .08], [.2, .09], [.42, .13]].map(S), lw * .42) + taperLine([[-.2, .02], [-.1, .1], [-.12, .2]].map(S), lw * .45);
   return hooks + union(ds, { w: lw, f: tn.f, s: tn.s, rim, rimW: lw * .8, lamp, lampW: lw * .7, lit: [0, L * .05], inside: ins });
@@ -52,19 +52,29 @@ function trunk(g, o) {
   const P = o.P.map(g.b), c = o.coins, cu = c && ((x, y) => { const u = g.dir * (x - g.X) / g.k, v = (y - g.Y) / g.k; return c(u, v); });
   return TK.hide(P, { ...g.p, lines: line(g, o.lines ?? []), lights: line(g, o.lights ?? []), shades: line(g, o.shades ?? []), spine: (o.spine ?? []).map(([x, y, r]) => [...g.b([x, y]), r * g.k]), crust: (o.crust ?? []).map(([x, y, r]) => [...g.b([x, y]), r * g.k]), cull: cu, flow: o.flow ? (x, y) => { const f = o.flow(g.dir * (x - g.X) / g.k, (y - g.Y) / g.k); return g.dir < 0 ? 180 - f : f; } : 90, coat: c ? g.p.coat : 0, coinR: .068 * g.k });
 }
+// where a near limb grows out of the body: a plate of hide and coins over its root, no ink of its own
+function plate(g, [x, y], r, seed) {
+  if (g.p.flat) return "";
+  const P = [[-1, -.1], [-.7, -.75], [0, -1], [.75, -.7], [1, .05], [.7, .75], [0, .95], [-.75, .7]].map(([u, v], i) => g.b([x + u * r * (1 + .12 * hash(seed, i)) * .8, y + v * r * .62]));
+  return `<g>${coinPatch(P, g, seed)}</g>`;
+}
+const coinPatch = (P, g, seed) => TK.coinSkin(P, { ...g.p, coat: .55 + .45 * g.p.coat, seed, coinR: .06 * g.k, r: .06 * g.k });
+// the torn batik strip round its loins + the red string of the jar: typed per pose as { cloth: outline, tail: outline, string: line }
+function loin(g, o, t) { if (!o || g.p.flat) return ""; const sw = .012 * Math.sin(t * 1.3); void sw; return (o.cloth ? TK.batik(o.cloth.map(g.b), g.k, { ...g.p, lines: line(g, o.lines ?? []) }) : "") + (o.string ? TK.string(o.string.map(g.b), g.k * .032, g.p) : ""); }
 const headOpts = (st, g, yaw, h = {}) => ({ x: g.X, y: g.Y, k: g.k, yaw: st.yaw ?? yaw * g.dir, pitch: st.pitch ?? 0, t: st.t ?? 1, seed: st.seed, rim: st.rim, lamp: st.lamp, coat: st.coat, dark: st.dark, flat: st.flat, look: st.look, jaw: st.jaw, ...(st.head ?? {}), ...h });
-const pack = (o, st, head) => { const H = st.head === false ? { back: "", front: "", at: {} } : headOf(head), h = o.hands; return { ...o, head: H.back + H.front, body: o.trunk + H.back + H.front, svg: o.behind + h.farUnder + o.trunk + H.back + H.front + h.farOver + o.front + h.under + h.over, at: { ...o.at, head: H.at } }; };
+const pack = (o, st, head) => { const H = st.head === false ? { back: "", front: "", at: {} } : headOf(head), h = o.hands; return { ...o, head: H.back + H.front, body: o.trunk + (o.mid ?? "") + H.back + H.front, svg: o.behind + h.farUnder + o.trunk + (o.mid ?? "") + H.back + H.front + h.farOver + o.front + h.under + h.over, at: { ...o.at, head: H.at } }; };
 
 // ================================================================ 1. from the side
 const SIDE = {
   foot: {
-    P: [[.1, -.16], [.3, -.36], [.44, -.64], [.62, -.86], [.86, -.93], [1.08, -.8], [1.22, -.52], [1.27, -.16], [1.24, .16], [1.12, .38], [.95, .42], [.84, .3], [.78, .1], [.66, .06], [.5, .16], [.34, .2], [.14, .16]],
-    spine: [[1.23, -.44, .05], [1.12, -.72, .055], [.95, -.9, .06], [.74, -.92, .06], [.55, -.8, .055], [.42, -.6, .045], [.31, -.42, .035]],
-    lines: [[[.42, -.02], [.56, -.2], [.62, -.42]], [[.55, .06], [.7, -.12], [.76, -.36]], [[.7, .02], [.84, -.14], [.89, -.34]], [[.84, .14], [.98, 0], [1.02, -.2]], [[.2, -.14], [.3, -.02], [.3, .1]], [[.9, .36], [1.02, .22], [1.18, .16]]],
-    lights: [[[.46, 0], [.6, -.18], [.66, -.36], [.7, -.3], [.62, -.1]], [[.62, .02], [.76, -.12], [.81, -.3], [.85, -.24], [.77, -.06]]], shades: [[[.78, .1], [.9, -.02], [1.1, .02], [1.26, .1], [1.2, .4], [.9, .44]]],
-    crust: [[1.1, -.2, .05], [.4, -.2, .035]], coins: (x, y) => clamp(1.15 - (y + .42) * 2.6), flow: (x) => lerp(150, 60, clamp((x - .4) / .8)),
-    hipN: [1.02, .14], kneeN: [.42, -1.22], ankN: [.86, .9], hipF: [.92, .02], kneeF: [1.08, -1.4], ankF: [1.18, 1.0], shN: [.66, -.34], shF: [.36, -.24],
-    armN: { to: [.42, .86], hand: "hold", ang: 180, tside: 1, bend: 1, up: [.72, 1.5] }, armF: { to: [.1, .8], hand: "hold", ang: 10, tside: -1, bend: -1, up: [.8, 1.55] }, footN: { ang: 150, side: -1 }, footF: { ang: 160, side: -1 }, yaw: -80, lift: [.16, .13],
+    P: [[0.09, -.16], [0.26, -.36], [0.38, -.64], [0.53, -.86], [0.74, -.93], [0.93, -.8], [1.05, -.52], [1.09, -.16], [1.07, .16], [0.96, .38], [0.82, .42], [0.72, .3], [0.67, .1], [0.57, .06], [0.43, .16], [0.29, .2], [0.12, .16]],
+    spine: [[1.06, -.44, .05], [0.96, -.72, .055], [0.82, -.9, .06], [0.64, -.92, .06], [0.47, -.8, .055], [0.36, -.6, .045], [0.27, -.42, .035]],
+    lines: [[[0.36, -.02], [0.48, -.2], [0.53, -.42]], [[0.47, .06], [0.6, -.12], [0.65, -.36]], [[0.6, .02], [0.72, -.14], [0.77, -.34]], [[0.72, .14], [0.84, 0], [0.88, -.2]], [[0.17, -.14], [0.26, -.02], [0.26, .1]], [[0.77, .36], [0.88, .22], [1.01, .16]]],
+    lights: [[[0.4, 0], [0.52, -.18], [0.57, -.36], [0.6, -.3], [0.53, -.1]], [[0.53, .02], [0.65, -.12], [0.7, -.3], [0.73, -.24], [0.66, -.06]]], shades: [[[0.67, .1], [0.77, -.02], [0.95, .02], [1.08, .1], [1.03, .4], [0.77, .44]]],
+    crust: [[0.95, -.2, .05], [0.34, -.2, .035]], coins: (x, y) => clamp(1.15 - (y + .42) * 2.6), flow: (x) => lerp(150, 60, clamp((x - .4) / .8)),
+    hipN: [.88, .14], kneeN: [.22, -1.36], ankN: [.99, .98], hipF: [.8, .02], kneeF: [1.0, -1.42], ankF: [1.06, 1.3], shN: [.58, -.34], shF: [.32, -.24],
+    armN: { to: [.42, .86], hand: "hold", ang: 180, tside: 1, bend: .3, up: [.72, 1.7] }, armF: { to: [.1, .8], hand: "hold", ang: 10, tside: -1, bend: -1, up: [.8, 1.55] }, footN: { ang: 104, side: -1 }, footF: { ang: 160, side: -1 }, yaw: -80, lift: [.16, .13],
+    loin: { cloth: [[.6, .14], [.76, .1], [.92, .0], [1.08, -.04], [1.1, .2], [1.02, .36], [1.05, .62, 1], [.98, .56, 1], [.96, .74, 1], [.88, .55, 1], [.84, .62, 1], [.78, .38], [.66, .32]], lines: [[[.66, .22], [.84, .2], [1.04, .08]], [[.9, .26], [.92, .4], [.95, .54]]], string: [[.16, -.2], [.25, -.06], [.25, .1], [.19, .19], [.2, .34], [.26, .46]] },
   },
   bent: {
     P: [[-.2, -.2], [-.1, -.42], [.14, -.68], [.42, -.9], [.74, -.98], [1.02, -.84], [1.2, -.54], [1.26, -.16], [1.18, .2], [1.02, .42], [.8, .4], [.66, .2], [.42, .28], [.1, .22]],
@@ -73,7 +83,8 @@ const SIDE = {
     lights: [[[.55, .08], [.7, -.1], [.75, -.3], [.79, -.24], [.71, -.02]], [[.72, .16], [.87, -.02], [.92, -.22], [.96, -.16], [.88, .06]]], shades: [[[.72, .24], [.9, .16], [1.1, .16], [1.24, .02], [1.2, .4], [.8, .46]]],
     crust: [[1.1, -.24, .05], [.3, -.36, .04]], coins: (x, y) => clamp(1.1 - (y + .4) * 2.4), flow: (x) => lerp(140, 60, clamp(x / 1.1)),
     hipN: [1.0, .16], kneeN: [1.34, -1.2], ankN: [1.28, 1.3], hipF: [.3, -.3], kneeF: [-.72, -1.2], ankF: [-1.02, 1.3], shN: [.78, -.26], shF: [-.24, -.2],
-    armN: { to: [.62, .92], hand: "hold", ang: 180, tside: 1, bend: 1, up: [.85, 1.35] }, armF: { to: [-.82, 1.12], hand: "flat", ang: 120, tside: 1, bend: -1, up: [.85, 1.45] }, footN: { ang: 60, side: 1 }, footF: { ang: 130, side: -1 }, yaw: -60, lift: [.14, .12],
+    armN: { to: [.62, .92], hand: "hold", ang: 180, tside: 1, bend: -.5, up: [.8, 1.5] }, armF: { to: [-.82, 1.12], hand: "flat", ang: 120, tside: 1, bend: -1, up: [.85, 1.45] }, footN: { ang: 60, side: 1 }, footF: { ang: 130, side: -1 }, yaw: -60, lift: [.14, .12],
+    loin: { cloth: [[.78, .24], [.94, .12], [1.12, .0], [1.25, -.08], [1.24, .14], [1.12, .36], [1.14, .66, 1], [1.06, .58, 1], [1.03, .82, 1], [.95, .6, 1], [.9, .68, 1], [.85, .44], [.78, .38]], lines: [[[.82, .32], [1, .22], [1.2, .02]], [[1, .32], [1.02, .48], [1.03, .62]]], string: [[-.02, -.4], [.24, -.16], [.44, .06], [.42, .26], [.46, .42], [.42, .56]] },
   },
 };
 export function toyolSide(st) {
@@ -90,6 +101,40 @@ export function toyolSide(st) {
   const L = (hip, knee, ank, d, o) => leg(g.b(hip), g.b(knee), g.q(ank), { ...p, out: 1, ...o, foot: { ...fA(d), curl: d.curl ?? st.toes ?? 0 } });
   const farLeg = L(A.hipF, kneeF, st.ankF ? [0, 0] : A.ankF, A.footF, { far: true, owner: "toy.legF", seed: 7 }), nearLeg = L(A.hipN, kneeN, ankN, footN, { w: wN, owner: "toy.legN", seed: 11 });
   const aN = tgt(st.armN, A.armN), aF = tgt(st.armF, A.armF), N = arm(g.b(A.shN), { ...aN, ...(st.armN?.ang === undefined ? mir(aN) : {}) }, { ...p, up: aN.up, bend: aN.bend, ang: aN.ang, tside: aN.tside, owner: "toy.armN", seed: 3, w: st.armN?.w ?? 1, size: st.armN?.size ?? 1 }), F = arm(g.b(A.shF), { ...aF, ...(st.armF?.ang === undefined ? mir(aF) : {}) }, { ...p, up: aF.up, bend: aF.bend, ang: aF.ang, tside: aF.tside, owner: "toy.armF", seed: 9, far: st.pose !== "bent", w: st.armF?.w ?? 1, size: st.armF?.size ?? 1 });
-  const body = trunk(g, A);
-  return pack({ behind: farLeg + F.arm + (nearBehind ? nearLeg : ""), trunk: body, front: (nearBehind ? "" : nearLeg) + N.arm, hands: { farUnder: F.hand.under, farOver: F.hand.over, under: N.hand.under, over: N.hand.over }, at: { handN: N.hand.at, handF: F.hand.at, elbowN: N.joint, elbowF: F.joint, kneeN: g.b(kneeN), kneeF: g.b(kneeF), hump: g.b([.8, -.95]) } }, st, headOpts(st, g, A.yaw));
+  const body = trunk(g, A) + loin(g, A.loin, st.t ?? 1);
+  return pack({ behind: farLeg + F.arm + (nearBehind ? nearLeg : ""), trunk: body, front: (nearBehind ? "" : nearLeg + plate(g, A.hipN, .2, 21)) + N.arm + plate(g, A.shN, .19, 23), hands: { farUnder: F.hand.under, farOver: F.hand.over, under: N.hand.under, over: N.hand.over }, at: { handN: N.hand.at, handF: F.hand.at, elbowN: N.joint, elbowF: F.joint, kneeN: g.b(kneeN), kneeF: g.b(kneeF), hump: g.b([.8, -.95]) } }, st, headOpts(st, g, A.yaw));
+}
+
+// ================================================================ 2. flat on its belly
+const BELLY = {
+  // from the front, the body a little turned: for FLOOR
+  front: {
+    P: [[-.42, .1], [-.5, -.12], [-.42, -.36], [-.2, -.62], [.12, -.82], [.5, -.88], [.84, -.7], [1.02, -.36], [1.0, .02], [.8, .26], [.4, .34], [-.1, .32]],
+    spine: [[.9, -.58, .055], [.72, -.8, .065], [.46, -.9, .07], [.2, -.86, .068], [-.02, -.74, .06], [-.2, -.58, .05]],
+    lines: [[[.5, .2], [.66, 0], [.7, -.22]], [[.7, .16], [.84, -.02], [.88, -.22]], [[-.36, -.2], [-.2, -.34], [0, -.38]], [[.5, -.1], [.6, -.24], [.58, -.44]]], lights: [[[.56, .16], [.7, -.04], [.74, -.2], [.79, -.14], [.72, .06]]], shades: [[[.3, .2], [.6, .22], [1, 0], [1, .3], [.3, .4]]],
+    crust: [[.9, -.3, .05], [-.3, -.26, .04]], coins: (x, y) => clamp(1.15 - (y + .3) * 2.2), flow: (x) => lerp(130, 70, clamp((x + .4) / 1.4)),
+    hipN: [.84, -.02], kneeN: [1.14, -1.14], ankN: [1.4, .2], hipF: [.0, -.3], kneeF: [-.98, -1.1], ankF: [-1.26, .2], footN: { ang: 70, side: -1 }, footF: { ang: 112, side: 1 },
+    sh: { L: [-.34, -.02], R: [.6, .02] }, rest: { L: { to: [-.62, .66], ang: 100, tside: -1 }, R: { to: [.92, .62], ang: 74, tside: 1 } }, bend: { L: 1, R: -1 }, up: [.92, 1.2], reachUp: [.9, 1.5], yaw: 0, near: "R",
+    loin: { cloth: [[.72, .1], [.9, -.1], [1.04, -.34], [1.05, -.02], [.98, .2], [1.12, .36, 1], [1.02, .37, 1], [1.0, .48, 1], [.86, .36], [.74, .3]], lines: [[[.76, .2], [.9, .08], [1.02, -.12]]], string: [[-.5, .14], [-.2, .3], [.2, .33], [.5, .24], [.56, .4], [.66, .5]] },
+  },
+  // from the side: for FLICK
+  side: {
+    P: [[-0.05, -.2], [0.06, -.42], [0.2, -.64], [0.4, -.8], [0.62, -.78], [0.82, -.58], [0.98, -.3], [1.08, .02], [1.08, .28], [0.96, .42], [0.65, .42], [0.29, .4], [0.07, .28]],
+    spine: [[1.02, -.2, .05], [0.89, -.48, .055], [0.73, -.7, .06], [0.55, -.83, .065], [0.36, -.8, .06], [0.2, -.66, .052], [0.09, -.48, .044]],
+    lines: [[[0.33, .26], [0.4, 0], [0.39, -.24]], [[0.46, .28], [0.55, .04], [0.53, -.22]], [[0.59, .28], [0.68, .06], [0.68, -.16]], [[0.1, -.3], [0.22, -.2], [0.32, -.24]]], lights: [[[0.37, .22], [0.44, .0], [0.43, -.2], [0.47, -.14], [0.48, .06]], [[0.5, .24], [0.58, .04], [0.58, -.16], [0.61, -.1], [0.62, .08]]], shades: [[[0.22, .28], [0.58, .3], [0.94, .24], [1.08, .1], [1.08, .45], [0.29, .45]]],
+    crust: [[0.84, -.1, .05], [0.26, -.36, .04]], coins: (x, y) => clamp(1.1 - (y + .3) * 2.4), flow: (x) => lerp(140, 50, clamp(x / 1.4)),
+    hipN: [.9, .1], kneeN: [.4, -1.3], ankN: [1.06, .5], hipF: [.7, -.1], kneeF: [.86, -1.44], ankF: [1.4, .3], footN: { ang: 160, side: -1 }, footF: { ang: 170, side: -1 },
+    sh: { L: [-.02, -.1], R: [.44, .0] }, rest: { L: { to: [-.62, .56], ang: 130, tside: 1 }, R: { to: [.34, .72], ang: 170, tside: 1 } }, bend: { L: 1, R: -.6 }, up: [.8, 1.4], reachUp: [.86, 1.5], yaw: -55, near: "R",
+    loin: { cloth: [[.74, .2], [.86, .02], [1.0, -.18], [1.1, .02], [1.08, .28], [1.12, .46, 1], [1.0, .44, 1], [.94, .54, 1], [.8, .42]], lines: [[[.8, .28], [.94, .14], [1.05, 0]]], string: [[.06, -.4], [.24, -.16], [.3, .1], [.22, .34], [.26, .5], [.36, .56]] },
+  },
+};
+export function toyolBelly(st) {
+  const A = BELLY[st.view ?? "front"]; if (!A) throw new Error(`toyolBelly: no view "${st.view}" (have front, side)`);
+  const g = ctx({ ...st, x: st.x ?? 560, y: st.y ?? 960 }), p = g.p, kn = st.knees ?? [0, 0], tw = Math.max(0, Math.sin(clamp(st.twitch ?? 0) * Math.PI * 2)), which = st.reach ? st.arm ?? "L" : null;
+  const fA = (d, c) => ({ ...d, ang: g.dir < 0 ? 180 - d.ang : d.ang, side: g.dir * d.side, len: 1.1, curl: c }), sd = (b) => b * g.dir;
+  const nearLeg = leg(g.b(A.hipN), g.b([A.kneeN[0], A.kneeN[1] - .13 * kn[0]]), g.q(A.ankN), { ...p, foot: fA(A.footN, .15 + .85 * tw), owner: "toy.legN", seed: 11 }), farLeg = leg(g.b(A.hipF), g.b([A.kneeF[0], A.kneeF[1] - .13 * kn[1]]), g.q(A.ankF), { ...p, far: st.view === "side", foot: fA(A.footF, .15 + .55 * tw), owner: "toy.legF", seed: 7 });
+  const one = (s) => { const r = A.rest[s], on = which === s, a = on ? 1 : 0, dst = on ? st.reach : g.q(r.to), sh = g.b(A.sh[s]), ang = on ? st.ang ?? clamp(Math.atan2(dst[1] - g.Y - .1 * g.k, (dst[0] - g.X)) / D, 40, 140) + (g.dir > 0 ? 8 : -8) : (g.dir < 0 ? 180 - r.ang : r.ang);
+    return arm(sh, { to: dst, hand: on ? st.hand ?? "push" : "flat", u: on ? st.u : undefined, poseTo: on ? st.poseTo : undefined }, { ...p, ang, tside: (on ? st.tside ?? 1 : r.tside) * g.dir, bend: sd(A.bend[s]), up: a ? A.reachUp : A.up, owner: "toy.arm" + s, seed: s === "L" ? 9 : 3 }); };
+  const L = one("L"), R = one("R"), body = trunk(g, A) + loin(g, A.loin, st.t ?? 1), side = st.view === "side";
+  return pack({ behind: farLeg + (side ? "" : nearLeg), trunk: body, mid: L.arm + plate(g, A.sh.L, .16, 25) + (side ? "" : R.arm + plate(g, A.sh.R, .18, 23)), front: side ? nearLeg + plate(g, A.hipN, .2, 21) + R.arm + plate(g, A.sh.R, .18, 23) : "", hands: { farUnder: "", farOver: "", under: L.hand.under + R.hand.under, over: L.hand.over + R.hand.over }, at: { handL: L.hand.at, handR: R.hand.at, chin: g.q([0, .5]), kneeN: g.b(A.kneeN), kneeF: g.b(A.kneeF) } }, st, headOpts(st, g, A.yaw));
 }

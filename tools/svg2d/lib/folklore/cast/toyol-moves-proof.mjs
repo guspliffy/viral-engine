@@ -20,6 +20,8 @@ async function sheet(name, W, H, body, max = +(process.env.MAX ?? 1200)) {
 const V = TP.VIEWS, kb = (s) => Math.round(s.length / 1024) + " KB";
 const bed = (o = {}) => { const M = TY.M; return `<path d="M90 1190H930V1420H90Z" fill="${M.woodD}"/><path d="M90 1180H930V1260H90Z" fill="${M.sheet}" stroke="${TY.INK}" stroke-width="5"/><path d="M150 1190C200 1110 420 1090 620 1120 700 1100 760 1130 800 1140L830 1095 850 1110 840 1180 600 1190Z" fill="${o.flat ?? M.q3}" stroke="${TY.INK}" stroke-width="5"/>`; };
 const S0 = (p, st = {}) => TM.toyolSide({ pose: p, ...(p === "foot" ? V.SIDE.toyFoot : V.SIDE.toyBent), t: 1, yaw: undefined, ...st });
+const B0 = (v, st = {}) => TM.toyolBelly({ view: v, ...(v === "side" ? V.FLICK.heads.toy : { x: 560, y: 1000, k: 350 }), yaw: undefined, t: 1, ...st });
+const inBed = (z, o) => z.behind + bed(o) + z.hands.farUnder + z.body + z.hands.farOver + z.front + z.hands.under + z.hands.over;
 const SHEETS = {
   async silhouettes() { // every pose as a black shape on moon blue
     TY.mood("moon"); const bg = TY.M.night2, F = { flat: "#07080c" }, W = 300, H = 533, L = SIL(F); let s = ""; L.forEach(([n, f], i) => { s += cell((i % 6) * W, Math.floor(i / 6) * H, W, H, f(), n, undefined, bg); }); await sheet("toy-silhouettes", 6 * W, Math.ceil(L.length / 6) * H, s); },
@@ -27,6 +29,7 @@ const SHEETS = {
 };
 const SIL = (F) => [
   ["side foot", () => S0("foot", F).svg], ["side foot knees up", () => S0("foot", { ...F, knees: [1, 1] }).svg], ["side bent", () => S0("bent", F).svg], ["bent step .4", () => S0("bent", { ...F, step: .4 }).svg], ["bent step 1", () => S0("bent", { ...F, step: 1, yaw: 0 }).svg], ["flip", () => S0("foot", { ...F, flip: true, x: 380 }).svg],
+  ["belly front", () => B0("front", F).svg], ["belly front, pushes", () => B0("front", { ...F, reach: [560, 1500] }).svg], ["belly side", () => B0("side", F).svg], ["belly side, catches", () => B0("side", { ...F, reach: [600, 1480] }).svg],
 ];
 void bed; void TK; void REF;
 if (process.argv[1]?.endsWith("toyol-moves-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS).filter((q) => q !== "zoom") : arg) await SHEETS[n]();
