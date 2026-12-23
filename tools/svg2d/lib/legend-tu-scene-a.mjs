@@ -10,7 +10,7 @@
 //     mid: { ... } | null       a PERSON in her seat (16: the boy): PP.person options + who (default "boy")
 //     fore: { ... } | null      the boy in front of us, back to us, low (11): PP.person options
 //     spoon: { x, y (grip), ang, len, load, bitten } | null | undefined (= in the master's near hand, tip in her mouth)     spoonOver: false = under the hands
-//     behind: (q) => svg   after the set;  over: (q) => svg   on top of everything but the light;  q = { R, D (doll's at), m, s, b, f (their at) } }
+//     extra: svg   right under her hands (a thing she holds);  behind: (q) => svg   after the set;  over: (q) => svg   on top of everything but the light;  q = { R, D (doll's at), m, s, b, f (their at) } }
 //   hearthFrame(st) -> svg.  st = { t, fire 0..1, set: {}, between: (R) => svg (she stands here: after the back flames), front: (R) => svg (people at the front edge), z, at, dx, dy }
 //   tk(t, [[time, value | [..]], ...]) eased track;  seg(t, a, b) eased 0..1;  go(t, a, b, over) with one small settle;  ex(t, [[time, expr], ...], dur) expression changes;  looseBits(...) seeded flying straw.
 // Pure functions of their numbers. No random, no clock.
@@ -37,7 +37,23 @@ const pulse = (t, a, d) => (t < a || t > a + d ? 0 : 1 - (t - a) / d);          
 const push = (s, body) => { const z = s.z ?? 1; return z === 1 && !s.dx && !s.dy ? body : `<g transform="${TP.push(z, s.at ?? [540, 960], s.dx ?? 0, s.dy ?? 0)}">${body}</g>`; };
 const hands = (a, b) => (b === null ? {} : { ...a, ...(b ?? {}), ...(a?.L || b?.L ? { L: b?.L === null ? undefined : { ...(a?.L ?? {}), ...(b?.L ?? {}) } } : {}), ...(a?.R || b?.R ? { R: b?.R === null ? undefined : { ...(a?.R ?? {}), ...(b?.R ?? {}) } } : {}) });
 const clean = (h) => Object.fromEntries(Object.entries(h).filter(([, v]) => v));
-const who = (w, base, o) => PP.person(w, { ...base, ...o, hands: clean(hands(base.hands, o.hands)) });
+
+// ---------------------------------------------------------------- shared small things
+const who = (w, base, o) => { const p = PP.person(w, { ...base, ...o, hands: clean(hands(base.hands, o.hands)) }); if (typeof process !== "undefined" && process.env.SA_MISS) for (const [k, v] of Object.entries(p.miss ?? {})) if (v > 12) console.error("MISS", w, k, Math.round(v)); return p; };
+const pth = (d, c, a = 1) => `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${f1(a * 10) / 10}"` : ""}/>`;
+const ln = (d, w, c, a = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 1 ? ` opacity="${f1(a * 10) / 10}"` : ""}/>`;
+const inkd = (d, c, w = 6) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`;
+const pt = (p) => `${f1(p[0])} ${f1(p[1])}`, poly = (l) => "M" + l.map(pt).join("L") + "Z";
+const clipTo = (d, body, rule = "") => { const id = uid("s"); return `<clipPath id="${id}"><path d="${d}"${rule ? ` clip-rule="${rule}"` : ""}/></clipPath><g clip-path="url(#${id})">${body}</g>`; };
+// the wooden spoon really IN her painted mouth: a small dark gap in the cloth, the tip goes under the upper lip. at = the head's at, k its size, g 0..1 how far the gap is pressed open
+function inMouth(at, k, sp, t, g = 1) {
+  const c = at.pr(0, -30), rx = 0.17 * k, ry = 0.085 * k * g + 2, up = [], lo = []; for (let i = 0; i <= 10; i++) { const u = i / 10 * 2 - 1, q = Math.sqrt(Math.max(0, 1 - u * u)), n = (rnd(i, 21) - 0.5) * 0.02 * k; up.push([c[0] + u * rx, c[1] - q * ry * 0.75 + n - 0.02 * k * u * u]); lo.push([c[0] + u * rx, c[1] + q * ry * 1.1 - n - 0.02 * k * u * u]); }
+  const hole = poly([...up, ...lo.slice().reverse()]), hide = poly([...up, [c[0] + rx + 0.3 * k, c[1] - 0.35 * k], [c[0] - rx * 0.6, c[1] - 0.35 * k]]);
+  let fr = ""; for (let i = 1; i < 10; i++) fr += `M${pt(up[i])}l${f1((rnd(i, 5) - 0.5) * 0.03 * k)} ${f1((0.02 + 0.03 * rnd(i, 6)) * k)}`;
+  return inkd(hole, E.mouth, 0.02 * k) + clipTo(`M-400 -400H1500V2400H-400Z${hide}`, TR.spoon({ t, ...sp }).svg, "evenodd") + ln(fr, 0.018 * k, INK) + ln(fr, 0.009 * k, M.sackL) + ln("M" + up.map(pt).join("L"), 0.03 * k, M.paint);
+}
+// spoon from the grip to a point its tip reaches: the grip lies 30 % from the handle's end
+const spoonTo = (g, tip) => ({ x: g[0], y: g[1], ang: Math.atan2(tip[1] - g[1], tip[0] - g[0]) / D2R, len: Math.hypot(tip[0] - g[0], tip[1] - g[1]) / 0.7 });
 
 // ---------------------------------------------------------------- flying straw: seeded stalks thrown from a point. a = age in seconds, each stalk lands or leaves the frame
 export function looseBits({ x, y, n = 40, a = 0, seed = 1, v = 900, g = 900, up = 0.4, dir = 0, spread = Math.PI, len = [40, 120], w = 7, drag = 1.6 } = {}) {
@@ -58,13 +74,13 @@ export function tableFrame(st = {}) {
   let D = null; const d0 = st.doll;
   if (d0 !== null && !st.mid) { const o = d0 ?? {}; D = doll({ stage: 1, x: 540, y: 650, k: 300, t, open: 0, light: { side: 1 }, ...o, body: { x: 540, y: 1000, h: 760, w: 178, ...o.body }, neck: { w: 60, ...o.neck }, L: o.L === null ? undefined : { at: [392, 1486], ang: 96, via: [[352, 1300]], ...o.L }, R: o.R === null ? undefined : { at: [690, 1486], ang: 84, via: [[728, 1300]], ...o.R } }); }
   // the spoon: grip in his hand, tip in her mouth
-  const mouth = D ? D.at.mouth : [540, 730], sp = st.spoon === undefined ? { x: mouth[0] - 150, y: mouth[1] + 78, ang: -27, len: 250 } : st.spoon;
+  const mouth = D ? D.at.mouth : [540, 730], sp = st.spoon === undefined ? spoonTo([368, 912], D ? D.at.pr(16, -10) : mouth) : st.spoon, inM = st.spoon === undefined && D && st.gap !== 0;
   const dollMan = (w) => (st.dolls ? { doll: true, strawCuffs: true, idle: 0, shake: 0, headArt: (a) => sackFace(a, { who: w, eyes: "paint", light: { side: 1 }, ...st.dollFace, ...st[w]?.face }) } : {});
-  const m = st.master === null ? null : who("master", { ...P("TABLE", "master"), t, yaw: 20, headYaw: 32, pitch: -7, roll: 3, lean: 5, expr: "laugh", shake: 0.7, table: v.tableBack, light, ...dollMan("master"), hands: { L: { at: sp ? [sp.x, sp.y] : [390, 850], z: 1.05, pose: "grip", aim: [1, -0.22, 0.1], swing: 40 }, R: { at: [470, 1130], z: 0.1, over: false, aim: [1, 0.35, 0] } } }, st.master ?? {});
-  const s = st.second === null ? null : who("second", { ...P("TABLE", "second"), t, yaw: -16, headYaw: -34, pitch: -4, roll: -5, lean: -6, expr: "laugh", shake: 0.7, table: v.tableBack, light, ...dollMan("second"), hands: { L: { at: [735, 1130], z: 0.95, pose: "relax", aim: [0.25, 1, 0.1], swing: 55 } } }, st.second ?? {});
+  const m = st.master === null ? null : who("master", { ...P("TABLE", "master"), t, yaw: 20, headYaw: 32, pitch: -7, roll: 3, lean: 5, expr: "laugh", shake: 0.7, table: v.tableBack, light, ...dollMan("master"), hands: { L: { at: sp ? [sp.x, sp.y] : [390, 850], z: 1.05, pose: "grip", aim: [0.8, -0.6, 0.1], swing: 35 }, R: { at: [470, 1130], z: 0.1, over: false, aim: [1, 0.35, 0] } } }, st.master ?? {});
+  const s = st.second === null ? null : who("second", { ...P("TABLE", "second"), t, yaw: -16, headYaw: -34, pitch: -4, roll: -5, lean: -6, expr: "laugh", shake: 0.7, table: v.tableBack, light, ...dollMan("second"), hands: { L: { at: [668, 1062], z: 0.9, pose: "relax", aim: [-0.75, 0.6, 0.2], pole: [0.5, 1, 0.5] } } }, st.second ?? {});
   const b = st.mid ? who(st.mid.who ?? "boy", { ...P("TABLE", "mid"), t, table: v.tableBack, light }, st.mid) : null, fo = st.fore ? who("boy", { x: 540, y: 1560, k: 330, t, yaw: 180, legs: false, light }, st.fore) : null;
-  const q = { R, D: D?.at, doll: D, m: m?.at, s: s?.at, b: b?.at, f: fo?.at, spoon: sp }, spoon = sp ? TR.spoon({ t, ...sp }).svg : "", things = typeof st.things === "function" ? st.things(R) : R.things;
-  const body = R.back + (st.behind?.(q) ?? "") + (m ? m.back + m.front : "") + (s ? s.back + s.front : "") + (b ? b.back + b.front : "") + (D ? D.back + D.body + D.arms + D.neck + D.head : "") + R.table + things + (D ? D.hands : "") + (b ? b.hands : "") + (st.spoonOver === false ? spoon : "") + (s ? s.hands : "") + (st.spoonOver === false ? "" : spoon) + (m ? m.hands : "") + (fo ? fo.back + fo.front + fo.hands : "") + (st.over?.(q) ?? "") + R.front + R.light;
+  const q = { R, D: D?.at, doll: D, m: m?.at, s: s?.at, b: b?.at, f: fo?.at, spoon: sp }, spoon = sp ? (inM ? inMouth(D.at, st.doll?.k ?? 300, sp, t, st.gap ?? 1) : TR.spoon({ t, ...sp }).svg) : "", things = typeof st.things === "function" ? st.things(R) : R.things;
+  const body = R.back + (st.behind?.(q) ?? "") + (m ? m.back + m.front : "") + (s ? s.back + s.front : "") + (b ? b.back + b.front : "") + (D ? D.back + D.body + D.arms + D.neck + D.head : "") + R.table + things + (st.extra ?? "") + (D ? D.hands : "") + (b ? b.hands : "") + (st.spoonOver === false ? spoon : "") + (s ? s.hands : "") + (st.spoonOver === false ? "" : spoon) + (m ? m.hands : "") + (fo ? fo.back + fo.front + fo.hands : "") + (st.over?.(q) ?? "") + R.front + R.light;
   return push(st, body);
 }
 export function hearthFrame(st = {}) {
@@ -74,6 +90,163 @@ export function hearthFrame(st = {}) {
 
 // ---------------------------------------------------------------- the shots
 const SHOT = {};
-SHOT[1] = (t, x) => tableFrame({ t });
+const wsec = (x, id, n) => x.word(id, n) - x.t0;          // a word's time inside the shot
+// 1: the thumbnail: the lump goes down
+SHOT[1] = (t, x) => {
+  const s = x.s, w2 = wsec(x, "L01", "swallowed.") - 0.08, l1 = s < 0.78 ? tk(s, [[0, 0.27], [0.12, 0.33], [0.44, 0.66], [0.78, 1.02]]) : null, l2 = s > w2 && s < w2 + 0.6 ? seg(s, w2, w2 + 0.6) : null, jolt = 6 * pulse(s, 0.74, 0.2) + 3 * pulse(s, w2 + 0.56, 0.16), sh = hz(s, 3.3), sh2 = hz(s, 3.3, -0.9);
+  return tableFrame({ t, z: tk(s, [[0, 1], [x.d, 1.055]]), at: [540, 900], gap: 1, shake: 0.35 * pulse(s, 0.74, 0.2),
+    doll: { x: 540 + 4 * sh, y: 650 + jolt + 2 * Math.abs(sh2), roll: 1.6 * sh2, wind: 11 * hz(s, 3.3, -1.5), body: { y: 1000 + jolt * 0.8 }, neck: { w: 62, lump: l1 ?? l2, lumpK: l1 !== null ? 1.45 : 0.85 } },
+    master: { headYaw: 32 + 2 * sh, pitch: -9 + 3 * sh2 }, second: { roll: -6 + 1.5 * sh2, pitch: -6 + 3 * sh } });
+};
+// 2: the only one who saw it
+SHOT[2] = (t, x) => {
+  const s = x.s, v = V.BOY, R = TH.hut("BOY", { t }), out = seg(s, 0.25, 0.8), o = { t, expr: "laugh", shake: 1, legs: false, pitch: -8 }, dy = 40 * seg(s, 0.35, 0.95), g = [800, 1190 + dy], sp = { x: g[0], y: g[1], ang: 212 + 10 * out, len: 330, load: "soup" };
+  const b = who("boy", { ...P("BOY", "boy"), t, table: v.tableBack, light: { from: [560, 620], col: E.lampPool, a: 0.14 }, a: 1, expr: "grinOut", out, look: [0, -0.1 - 0.15 * out], blink: 0, idle: 0.4, shake: 0.35 * (1 - out), hands: { R: { at: g, z: 1.1, pose: "grip", aim: [-0.7, -0.6, 0.1], swing: 30 } } }, {});
+  return push({ z: tk(s, [[0, 1], [x.d, 1.045]]), at: [540, 830] }, R.back + PP.shadowMan("master", { ...o, x: 175, y: 520 + 9 * hz(s, 3.3), k: 340, yaw: 84 }) + PP.shadowMan("second", { ...o, x: 905, y: 500 + 9 * hz(s, 3.3, 1.4), k: 340, yaw: -84 }) + b.back + b.front + R.table + R.things + TR.spoon({ t, ...sp }).svg + b.hands + R.front + R.light);
+};
+// 3: only the handle comes back
+SHOT[3] = (t, x) => {
+  const s = x.s, ck = 0.75, R = TH.hut("WALL", { t }), tug = (a) => tk(s, [[a, 0], [a + 0.12, 1], [a + 0.27, 0]]), pull = tug(0.1) + 1.25 * tug(0.4) + (s >= 0.66 && s < ck ? 1.3 * seg(s, 0.66, ck) : 0), off = s >= ck ? go(s, ck, ck + 0.2, 0.12) : 0, head = 15 * pull - (s >= ck ? 20 * Math.exp(-(s - ck) * 9) * Math.cos((s - ck) * 26) : 0), jolt = s >= ck ? 10 * pulse(s, ck, 0.12) : 0;
+  const D = doll({ stage: 1, x: 590 - head, y: 860 + head * 0.25, k: 740, t, roll: -2 - head * 0.12, open: 0, wind: -head, light: { side: 1 }, body: { x: 590, y: 1660, h: 700, w: 430 }, neck: { w: 150 }, L: null, R: null });
+  const tip0 = D.at.pr(14, -14), g = s < ck ? [250 - 26 * pull, 1330 + 14 * pull] : [lerp(224, 196, off), lerp(1344, 1372, off)], sp = s < ck ? spoonTo(g, tip0) : { x: g[0], y: g[1], ang: lerp(-42, -52, off), len: lerp(760, 820, off), bitten: true };
+  const m = who("master", { x: -400, y: 800, k: 560, t, yaw: 30, headYaw: 40, legs: false, light: { from: [900, 300], col: E.lampPool, a: 0.16 }, idle: 0.3, hands: { L: null, R: { at: g, z: 1.2, pose: "grip", aim: [0.8, -0.55, 0.1], swing: 20 } } }, {});
+  // the thread that hangs from her seam, two splinters
+  const c = D.at.pr(33, -14), sw = 16 * Math.sin(s * 5) * Math.exp(-s * 0.6) + head, thr = `M${pt(c)}C${f1(c[0] + 26)} ${f1(c[1] + 60)} ${f1(c[0] - 14 + sw)} ${f1(c[1] + 110)} ${f1(c[0] + 10 + sw * 1.6)} ${f1(c[1] + 190)}`, a = s - ck, chips = a > 0 ? [[-260, -520, 74, 900], [120, -640, 52, -700], [-420, -200, 40, 500]].map(([vx, vy, l, r], i) => TR.strawBit(tip0[0] - 40 + vx * a, tip0[1] + vy * a + 1100 * a * a, l, 40 * i + r * a, 15, i ? M.spoonL : M.spoon)).join("") : "";
+  const crumbs = a > 0 && a < 0.7 ? looseBits({ x: tip0[0] - 30, y: tip0[1], n: 12, a, seed: 4, v: 700, len: [10, 24], w: 8 }) : "";
+  return push({ z: tk(s, [[0, 1], [x.d, 1.04]]), at: [540, 1000], dx: jolt, dy: -jolt * 0.5 }, R.back + D.back + D.body + D.neck + D.head + ln(thr, 11, INK) + ln(thr, 5.5, M.seam) + (s < ck ? inMouth(D.at, 740, sp, t, 0.9 + 0.12 * pull) : TR.spoon({ t, ...sp }).svg) + m.back + m.front + m.hands + chips + crumbs + R.table + R.things + R.front + R.light);
+};
+// 4: her hand knocks by itself
+SHOT[4] = (t, x) => {
+  const s = x.s, v = V.BOWL, kn = x.knocks, K = kn.map((k) => k - x.t0), jump = 11 * x.knock, l3 = K[K.length - 1], R = TH.hut("BOWL", { t, things: false, shake: x.knock * 0.6 });
+  let lift = 0; for (const k of K) lift = Math.max(lift, s < k ? seg(s, k - 0.2, k - 0.07) * (1 - ((s > k - 0.07 ? (s - k + 0.07) / 0.07 : 0)) ** 2) : 0);
+  const up0 = seg(s, 0, 0.1) * 0.25, talk = x.talk("L02", t), lm = tk(s, [[l3 + 0.12, 0.98], [l3 + 0.5, 0.12]]), look = tk(s, [[l3 + 0.1, [0, 0]], [l3 + 0.42, [-0.75, -1.15]]]);
+  const bowl = [560, 1430 - jump], hy = 1448 - 92 * Math.max(lift, s < K[0] - 0.2 ? up0 * 0 : 0), hx = 812 + 10 * lift;
+  const D = doll({ stage: 1, x: 540, y: 690 + 3 * x.knock, k: 385, t, roll: -2 + 5 * seg(s, l3 + 0.1, l3 + 0.6), look, open: 0, light: { side: 1 }, body: { x: 540, y: 1015, h: 800, w: 235 }, neck: { w: 84, lump: s > l3 + 0.12 && s < l3 + 1.3 ? lm : null, lumpK: 0.8 }, L: { at: [300, 1560], ang: 90, via: [[310, 1300]], hk: 185 }, R: { at: [hx + 60, hy - 84], ang: 122, via: [[850, 1130], [930, 1250]], pose: "flat", hk: 185 } });
+  // the painted smile bulges once from inside with the word
+  const c = D.at.pr(0, -30), b = talk > 0 ? talk : 0, bulge = b > 0.02 ? `<ellipse cx="${f1(c[0])}" cy="${f1(c[1] - 6)}" rx="${f1(96 + 14 * b)}" ry="${f1(52 * b)}" fill="${M.sackL}" opacity=".55"/>` + ln(`M${f1(c[0] - 104)} ${f1(c[1] - 14)}Q${f1(c[0])} ${f1(c[1] + 62 * b + 14)} ${f1(c[0] + 104)} ${f1(c[1] - 14)}`, 15, M.paint) : "";
+  const pot = [235, 1255], q = 5 * x.knock * hz(s, 21);
+  return push({ z: tk(s, [[0, 1], [x.d, 1.04]]), at: [540, 1150], dy: 3 * x.knock }, R.back + D.back + D.body + D.armL + D.neck + D.head + bulge + R.table + TR.contact({ x: pot[0], y: 1468, w: 190, h: 34, a: 0.5 }) + TR.pot({ x: pot[0], y: pot[1] - jump * 0.4, r: 175, fill: 0.8, steam: 1, t }).svg + TR.contact({ x: 560, y: 1590, w: 200, h: 34, a: 0.5 }) + TR.spoon({ x: bowl[0] - 150 + q, y: bowl[1] - 78, ang: 48 + q, len: 300 }).svg + TR.bowl({ x: bowl[0], y: bowl[1], r: 205, fill: 0, rot: 1.4 * x.knock }).svg + D.armR + D.handR + R.front + R.light);
+};
+// 5: she drinks the pot, the smile rips
+SHOT[5] = (t, x) => {
+  const s = x.s, R = TH.hut("WALL", { t }), B = x.framing === "B", sb = t - x.f0, men = seg(s, 0.9, x.d - 0.4);
+  const man = (w, X, d) => { const p = who(w, { x: X + d * 170 * men, y: 860 - 30 * men, k: 235, t, yaw: d < 0 ? 60 : -60, expr: ex(s, [[0, "stopped"], [0.7, "afraid"], [1.6, "terror"]], 0.4), legs: false, look: [-d, -0.2], light: { from: [540, 700], col: E.lampPool, a: 0.1 } }, {}); return p.svg; };
+  if (!B) {
+    const beat = 0.42, gs = (s - 0.35) / beat, i = Math.floor(gs), u = gs - i, on = s > 0.35, gulp = on ? tk(u, [[0, 0], [0.9, 1]]) : null, open = 0.06 + (on ? 0.05 * clamp(gs) + 0.05 * tk(gs, [[1, 0], [1.25, 1]]) + 0.08 * tk(gs, [[2, 0], [2.25, 1]]) + 0.09 * tk(gs, [[3, 0], [3.25, 1]]) + 0.06 * tk(gs, [[4, 0], [4.25, 1]]) : 0), nod = on ? 6 * Math.sin(Math.PI * clamp(u * 2)) : 0;
+    const in0 = go(s, -0.1, 0.32, 0.05), pr = [452 - 4 * hz(s, 1.2), lerp(800, 690, in0)], tilt = lerp(20, 74, seg(s, 0, 0.4)) + 7 * seg(s, 1, 2.4) + 1.2 * hz(s, 2.4);
+    const pot = TR.pot({ x: pr[0], y: pr[1], r: 200, tilt, fill: 0.9 - 0.3 * s / 2.6, t, steam: 0.6 }), topE = [pot.at.earL, pot.at.earR].sort((a, b) => a[1] - b[1])[0];
+    const D = doll({ stage: 1, x: 560, y: 1115 + nod, k: 550, t, roll: 5, pitch: -14, open, squash: on ? 0.4 * Math.sin(Math.PI * clamp(u * 1.6)) : 0, light: { side: 1 }, look: [-0.2, 0.5], body: { x: 555, y: 1690, h: 700, w: 330 }, neck: { w: 112, lump: gulp, lumpK: 1.15 }, L: { at: [pr[0] - 215, pr[1] + 215], ang: -28, pose: "flat", via: [[110, 1480], [62, 1130]], w: 0.9 }, R: { at: [topE[0] + 120, topE[1] - 20], ang: 176, pose: "grip", via: [[1010, 1480], [1030, 1020], [850, 690]], w: 0.9 } });
+    const lip = pot.at.lipR ?? pot.at.rim, mo = D.at.pr(0, -30), fl = seg(s, 0.22, 0.4), w = 42 + 5 * hz(s, 5), end = [mo[0], lerp(lip[1], mo[1] + 6, fl)], jet = (k, c) => pth(`M${f1(lip[0] - w * 1.25 * k)} ${f1(lip[1] - 8)}C${f1(lip[0] - w * k + 20)} ${f1(lerp(lip[1], end[1], 0.4))} ${f1(end[0] - w * 0.85 * k + 6 * hz(s, 7))} ${f1(lerp(lip[1], end[1], 0.6))} ${f1(end[0] - w * 0.8 * k)} ${f1(end[1])}Q${f1(end[0])} ${f1(end[1] + 22 * k)} ${f1(end[0] + w * 0.8 * k)} ${f1(end[1])}C${f1(end[0] + w * 0.85 * k + 6 * hz(s, 7, 1))} ${f1(lerp(lip[1], end[1], 0.6))} ${f1(lip[0] + w * k + 24)} ${f1(lerp(lip[1], end[1], 0.4))} ${f1(lip[0] + w * 1.25 * k)} ${f1(lip[1] - 8)}Z`, c), soup = fl > 0 ? jet(1.22, INK) + jet(1, M.soup) + jet(0.35, M.cheeseL) : "";
+    let run = ""; if (on) for (const [k, l, sd] of [[-1, 120, 0], [1, 150, 2]]) { const a = D.at.pr(k * (20 + open * 20), -40), L = l * seg(s, 0.5 + sd * 0.15, 1.4 + sd * 0.2); run += `M${pt(a)}q${k * 12} ${f1(L * 0.5)} ${k * 6} ${f1(L)}`; }
+    let bits = ""; if (on) for (let j = 0; j < 9; j++) { const a = (s - 0.4 + j * 0.23) % 0.7, d = j % 2 ? 1 : -1; if (s - 0.4 < 0 || a > 0.6) continue; { const r = 9 + 9 * rnd(j, 6); bits += `<circle cx="${f1(mo[0] + d * (40 + 300 * a * (0.4 + rnd(j, 3))))}" cy="${f1(mo[1] - 260 * a * rnd(j, 4) + 900 * a * a)}" r="${f1(r)}" fill="${M.soup}" stroke="${INK}" stroke-width="5"/>`; } }
+    return push({ z: tk(s, [[0, 1.0], [2.67, 1.05]]), at: [540, 950] }, R.back + man("master", 120, -1) + man("second", 960, 1) + D.back + D.body + D.arms + D.neck + D.head + ln(run, 24, INK) + ln(run, 14, M.soup) + soup + bits + pot.svg + D.hands + R.front + R.light);
+  }
+  const j1 = go(sb, 0.02, 0.2, 0.1), j2 = go(sb, 0.3, 0.5, 0.12), open = 0.35 + 0.27 * j1 + 0.33 * j2, D = doll({ stage: 1, x: 540, y: 940, k: 760, t, roll: tk(sb, [[0.1, 2], [1.0, 13]]), open, light: { side: 1 }, look: [0.1, -0.15], wind: -14 * (j2 - j1), body: { x: 540, y: 1700, h: 700, w: 460 }, neck: { w: 160 }, L: null, R: null });
+  let th = ""; for (let i = 0; i < 10; i++) { const a = sb - (i % 2 ? 0.04 : 0.32) - 0.02 * i, c = D.at.pr(-45 + 10 * i, -34); if (a > 0 && a < 0.6) th += TR.strawBit(c[0] + (rnd(i) - 0.5) * 700 * a, c[1] - 500 * a * rnd(i, 2) + 1500 * a * a, 46, 900 * a * (rnd(i, 3) - 0.5) + i * 40, 7, M.sackL); }
+  const sm = [0, 1].map((i) => { const a = D.at.pr(i ? 34 : -34, -46); return `M${pt(a)}q${i ? 8 : -8} 60 ${i ? 4 : -4} ${100 + 40 * i}`; }).join("");
+  return push({ z: tk(sb, [[0, 1.0], [1.27, 1.06]]), at: [540, 1080], dx: 5 * (pulse(sb, 0.16, 0.12) - pulse(sb, 0.46, 0.12)) }, R.back + man("master", 120, -1) + man("second", 960, 1) + D.back + D.body + D.neck + D.head + ln(sm, 26, INK) + ln(sm, 15, M.soup) + th + R.front + R.light);
+};
+// 6: her spine is the fork's handle
+SHOT[6] = (t, x) => {
+  const s = x.s, R = TH.hut("WALL", { t }), u = tk(s, [[0.15, 0], [0.95, 0.42], [1.25, 0.45], [2.1, 1]]), jit = 2.5 * Math.sin(s * 47) * ((s > 0.3 && s < 0.95) || (s > 1.35 && s < 2.1) ? 1 : 0), hx = 560 - 45 * u;
+  const D = doll({ stage: 1, x: hx, y: 730 + 6 * u, k: 560, t, yaw: -52 * u, roll: -7 * u + jit * 0.12, open: 0.55, look: [-0.7 * seg(s, 0.05, 0.5), -0.1], wind: 10 * Math.sin(s * 2) - 24 * u, light: { side: 1 }, body: { x: 560, y: 1590, h: 760, w: 390 }, neck: { w: 128, open: 0.95, crack: 0.35 + 1.1 * u, via: [[hx + 46 * u + jit, 1230], [560 + 56 * u, 1400]] }, L: { at: [70, 2040], ang: 95, via: [[60, 1850]] }, R: { at: [1040, 2040], ang: 85, via: [[1060, 1850]] } });
+  // the cloth creases in a spiral while it turns
+  const N = D.at.neck; let cr = ""; for (let i = 0; i < 6; i++) { const a = N.at(0.12 + i * 0.15, -0.98), b = N.at(0.12 + i * 0.15 + 0.13 * u, -0.66), c = N.at(0.16 + i * 0.14, 0.98), d = N.at(0.16 + i * 0.14 - 0.12 * u, 0.68); cr += `M${pt(a)}Q${pt([(a[0] + b[0]) / 2, a[1] + 10])} ${pt(b)}M${pt(c)}Q${pt([(c[0] + d[0]) / 2, c[1] - 10])} ${pt(d)}`; }
+  let chips = ""; for (let i = 0; i < 6; i++) { const a = s - (i < 3 ? 0.6 : 1.7) - i * 0.05, c = N.at(0.45, 0); if (a > 0 && a < 0.8) chips += TR.strawBit(c[0] + (rnd(i, 1) - 0.5) * 500 * a, c[1] + 700 * a * a - 100 * a, 34, i * 50 + 600 * a, 9, i % 2 ? M.spoonL : M.spoon); }
+  return push({ z: tk(s, [[0, 1], [x.d, 1.07]]), at: [540, 1150] }, R.back + D.back + D.body + D.arms + D.neck + ln(cr, 7, M.sackD, 0.4 + 0.6 * u) + chips + D.head + D.hands + R.front + R.light);
+};
+// his bread: held out, spared, kept
+const chestBread = (D, u, k, a = 1) => {   // under the straw of her chest: u 0 lies on it .. 1 in it, a corner stays
+  const c = D.at.T.at(0.085, -0.12), x = c[0], y = c[1] + lerp(-0.1, 0.1, u) * k, b = TR.bread({ x, y, k: k / 340, ang: -58 }).svg; let l = []; for (let i = 0; i < 13; i++) l.push([x + (i - 6) * 0.055 * k, y + 0.24 * k - 0.2 * k * u * (0.75 + 0.4 * rnd(i, 4)), 0.42 * k * (0.8 + 0.4 * rnd(i, 5)), 90 + (i - 6) * 5 + 12 * (rnd(i, 6) - 0.5)]);
+  return b + (a > 0 ? looseStraw({ list: l, w: 0.026 * k }) : "");
+};
+SHOT[7] = (t, x) => {
+  const s = x.s, B = x.framing === "B", v = V.BREAD, R = TH.hut("BREAD", { t }), sn = wsec(x, "L05", "hungry.") + 0.15, ta = x.voEnd("L05") - x.t0 + 0.1, tb = x.f0 !== null && B ? x.f0 - x.t0 : 2.27, talk = x.talk("L05", t);
+  const come = seg(s, 0, sn - 0.06), snap = s < sn ? 0 : clamp((s - sn) / 0.066), back = go(s, sn + 0.45, sn + 0.95), tilt = go(s, tb - 0.35, tb + 0.35, 0.08), take = seg(s, tb + 0.05, tb + 0.5), carry = tk(s, [[tb + 0.55, 0], [tb + 1.05, 1]]), stuff = seg(s, tb + 1.02, tb + 1.5), shk = snap >= 1 ? 9 * Math.exp(-(s - sn - 0.066) * 8) * Math.cos((s - sn) * 40) : 0;
+  const hx = lerp(lerp(835, 790, come), 752, snap) + 50 * back + shk, hy = lerp(lerp(740, 815, come), 868, snap) - 55 * back, open = s < sn ? lerp(0.45, 0.85, come) : lerp(0.85, 0.12, snap) + 0.03 * back, yaw = -50 + 6 * back;
+  const g0 = [432 - 14 * snap * (1 - seg(s, sn + 0.2, sn + 0.8)), 1172 + 5 * hz(s, 1.4)], k = 470;
+  const base = { stage: 1, x: hx, y: hy, k, t, yaw, roll: -4 + lerp(0, -8, snap) + 5 * back - 10 * tilt, open, look: [-0.5, 0.25 - 0.1 * back], light: { side: -1 }, body: { x: 815, y: 1235, h: 760, w: 275, lean: 15 }, neck: { w: 92, via: [[lerp(hx + 60, 850, 0.5), 1165]] }, R: { at: [955, 1640], ang: 92, via: [[1015, 1420]] } };
+  const probe = doll({ ...base, L: null }), chest = probe.at.T.at(0.085, -0.12), hand = [lerp(lerp(560, 512, take), chest[0] - 95, carry) + 40 * stuff * 0.6, lerp(lerp(1520, 1235, take), chest[1] + 60, carry) - 10 * stuff], away = seg(s, tb + 1.5, tb + 1.7);
+  const D = doll({ ...base, L: { at: [hand[0] + 95 - 60 * carry - 40 * away, hand[1] + 62 + 55 * carry + 90 * away], ang: lerp(-150, -62, carry), pose: take > 0.7 && stuff < 0.9 ? "grip" : "flat", via: [[lerp(640, 600, carry), lerp(1500, 1560, carry)]], hk: 190 } });
+  const took = s > tb + 0.5, bp = took ? [lerp(500, chest[0] - 10, carry), lerp(1168, chest[1] - 0.1 * k, carry)] : [g0[0] + 74, g0[1] - 12], inn = carry >= 1, flinch = s > sn ? Math.exp(-(s - sn) * 3) : 0;
+  const b = who("boy", { ...P("BREAD", "boy"), x: 235 - 26 * flinch, t, yaw: 56, headYaw: 62, table: v.tableBack, light: { from: [560, 300], col: E.lampPool, a: 0.14 }, talk, look: [0.7, tk(s, [[tb, -0.25], [tb + 0.8, 0.25]])], blink: s > sn && s < sn + 0.12 ? 1 : 0, roll: -4 * flinch, expr: ex(s, [[0, "kind"], [sn, "afraid", 0.07], [sn + 0.7, "sorry", 0.4], [tb + 0.7, "kind", 0.5]]), hands: { R: { at: took ? [lerp(g0[0], 400, seg(s, tb + 0.55, tb + 1.1)), lerp(g0[1], 1290, seg(s, tb + 0.55, tb + 1.1))] : g0, z: 1.0, pose: "flat", palm: "up", aim: [1, -0.12, 0.1], swing: 14 }, L: { at: [150, 1500], z: 0.9, pose: "relax", aim: [1, 0.2, 0.2] } } }, {});
+  const shd = (w, X, d) => PP.shadowMan(w, { t, x: X, y: 560 + 8 * hz(s, 3.3, d) * (s < sn ? 1 : 0), k: 270, yaw: d > 0 ? 80 : -80, legs: false, expr: s < sn ? "laugh" : "stopped", shake: s < sn ? 1 : 0, pitch: s < sn ? -8 : 2 }), bread = inn ? "" : TR.bread({ x: bp[0], y: bp[1], k: 1.15, ang: lerp(-8, -58, carry) }).svg;
+  return push({ z: tk(s, [[0, 1], [x.d, 1.05]]), at: [500, 1050], dx: shk * 0.5 }, R.back + shd("master", 150, 1) + shd("second", 900, -1) + b.back + b.front + D.back + D.body + D.armR + (inn ? chestBread(D, stuff, k) : "") + D.neck + D.head + R.table + R.things + (took ? b.hands : "") + D.armL + (took ? bread + D.handL : D.handL + b.hands + bread) + R.front + R.light);
+};
+// 8: everything they had
+SHOT[8] = (t, x) => {
+  const s = x.s;
+  if (x.framing !== "B") {
+    const bt = [0.32, 0.86, 1.4], n = bt.filter((b) => s >= b).length; let ch = 0, up = 0; for (const b of bt) { ch = Math.max(ch, s < b ? seg(s, b - 0.24, b - 0.04) * (1 - clamp((s - b + 0.05) / 0.05)) : 0); up = Math.max(up, Math.exp(-(((s - b) / 0.12) ** 2))); }
+    const cy = 958 - 34 * up, c = [540, cy], rot = 3 * hz(s, 0.9), wheel = TR.cheeseWheel({ x: c[0], y: c[1], r: 175, side: true, bites: n, ang: rot, seed: 2 }).svg, chew = 0.5 + 0.5 * Math.sin(s * 19);
+    const pile = [[140, 1480, 1.3, 20, 0], [262, 1530, 1.5, -14, 1], [395, 1500, 1.3, 40, 2], [700, 1505, 1.4, -30, 3], [835, 1470, 1.4, 12, 1], [955, 1520, 1.6, -8, 0], [190, 1600, 1.6, 170, 3], [340, 1640, 1.7, 8, 2], [505, 1590, 1.7, -20, 0], [660, 1630, 1.7, 160, 1], [820, 1600, 1.7, 24, 2], [975, 1640, 1.6, -36, 3], [90, 1700, 1.7, -10, 1], [260, 1730, 1.8, 30, 0], [440, 1720, 1.7, 190, 3], [600, 1740, 1.8, -12, 2], [780, 1720, 1.8, 14, 0], [930, 1745, 1.7, 170, 1]], rinds = pile.map(([a, b, k, an, vv]) => TR.rind({ x: a, y: b, k, ang: an, v: vv }).svg).join("");
+    let crumbs = ""; bt.forEach((b, j) => { const a = s - b; if (a > 0 && a < 0.8) for (let i = 0; i < 9; i++) { const px = c[0] + (rnd(i, j) - 0.5) * (170 + 420 * a), py = 850 + 1500 * a * a * (0.6 + rnd(i, j + 5) * 0.6) - 160 * a, q = 7 + 11 * rnd(i, j + 9); if (py < 1480) crumbs += inkd(`M${f1(px - q)} ${f1(py)}l${f1(q)} ${f1(-q)}l${f1(q * 1.1)} ${f1(q * 0.8)}l${f1(-q * 0.9)} ${f1(q)}Z`, i % 2 ? M.cheeseL : M.cheese, 4.5); } });
+    return tableFrame({ t, room: 2, set: { lamp: 0.75 }, master: null, second: null, spoon: null, z: tk(s, [[0, 1.22], [1.87, 1.3]]), at: [540, 1010], things: () => rinds, doll: { y: 690, pitch: 6 * up, open: n || ch ? lerp(0.24, 0.72, ch) : 0.2, squash: n ? 0.35 * chew * (1 - ch) : 0, look: [0, -0.12], roll: 3 * hz(s, 0.5), light: { side: 1, rim: E.lampPool, rimSide: 1 }, body: { y: 1050 }, neck: { lump: n ? ((s - bt[n - 1]) / 0.5 < 1 ? (s - bt[n - 1]) / 0.5 : null) : null }, L: { at: [c[0] - 188, cy + 62], ang: -28, pose: "grip", via: [[300, 1360]] }, R: { at: [c[0] + 188, cy + 62], ang: 208, pose: "grip", via: [[780, 1360]] } },
+      extra: wheel + crumbs });
+  }
+  const sb = t - x.f0, R = TY.yard("GABLE", { t: 3 + t }), pt0 = go(sb, 0.55, 0.85), pl = seg(sb, 1.75, 2.1), L = { from: [540, 1100], col: E.lampPool, a: 0.25 };
+  const one = (w, o) => who(w, { ...P("GABLE", w), t, legs: false, light: L, rim: E.moonRim, ...o }, {});
+  const m = one("master", { x: 372, yaw: 24, headYaw: lerp(24, 44, pl), pitch: 8, expr: ex(sb, [[0, "afraid"], [1.7, "shout"], [2.4, "pressed"]]), look: [lerp(0.3, 0.8, pl), 0.7], hands: { R: { at: [lerp(520, 640, pl), lerp(1150, 1062 + 60 * seg(sb, 2.05, 2.5), pl)], z: 1.2, pose: "grip", aim: [1, 0.1, 0] } } }), q = one("second", { x: 712, y: 890, yaw: -22, headYaw: -16, pitch: 10, expr: "afraid", look: [-0.2, 0.8] });
+  const dn = 46 * seg(sb, 2.05, 2.5), b = one("boy", { y: 962 + dn, k: 176, yaw: 6, headYaw: 8 + 16 * pt0, pitch: 8, expr: ex(sb, [[0, "afraid"], [0.5, "sorry"], [2.0, "terror"]]), look: [0.3, 0.7], hands: { R: { at: [lerp(640, 742, pt0), lerp(1190, 1050, pt0) + 1.6 * dn], z: 1.0, pose: "point", aim: [0.7, 0.55, 0.3] } } });
+  return push({ z: tk(sb, [[0, 1.12], [3.33, 1.0]]), at: [540, 960] }, R.back + m.back + m.front + q.back + q.front + b.back + b.front + b.hands + m.hands + q.hands + R.front + R.light);
+};
+// 9: straw everywhere
+SHOT[9] = (t, x) => {
+  const s = x.s, tr = 0.75, R = TH.hut("ROOM", { t, stage: 1 }), heave = 0.5 + 0.5 * Math.sin(s * 11), a = s - tr, off = a > 0 ? 1 - Math.exp(-a * 3.4) : 0, jolt = 13 * pulse(s, tr, 0.14), pullL = 14 * heave * (a > 0 ? Math.exp(-a * 3) : 1), pullR = a > 0 ? 0 : 14 * heave + 16 * seg(s, 0.45, tr);
+  const hR = [768 + pullR + 78 * off, 1062 - 34 * Math.sin(Math.PI * clamp(off)) - 30 * off], hL = [300 - pullL - 22 * off, 1072], lx = 540 - 26 * off + 4 * hz(s, 5) * (1 - off);
+  const rollH = a > 0 ? 24 * Math.exp(-a * 1.5) * Math.cos(a * 7) - 10 * off : 12 * Math.sin(s * 9), sh = [lx + 120, 1022];
+  const D = doll({ stage: 1, x: lx + rollH * 2.2, y: 738 + Math.abs(rollH) * 0.8, k: 270, t, roll: rollH, open: 0.6, light: { side: 1, rim: E.moonRim, rimSide: -1 }, look: [0, -0.1], wind: -rollH * 1.6, body: { x: lx, y: 965, h: 640, w: 150, lean: 26 * hz(s, 1.7) }, neck: { w: 55, via: [[lx + rollH * 0.6, 905]] }, L: { at: [hL[0] + 34, hL[1]], ang: 180, via: [[400, 1030]], w: 1.05 }, R: a > 0 ? { from: [hR[0] - 212, hR[1] - 8 + 60 * off], at: [hR[0] - 4, hR[1] + 4], ang: -12 * off, via: [[hR[0] - 110, hR[1] + 24]], w: 1.05 } : { at: [hR[0] - 14, hR[1]], ang: 0, via: [[660, 1030]], w: 1.05 } });
+  const L = { from: [825, 395], col: E.lampPool, a: 0.2 };
+  const m = who("master", { ...P("ROOM", "master"), x: 200 - pullL - 16 * off, t, yaw: 44, headYaw: 58, lean: -13, expr: "shout", talk: 0.4 + 0.6 * heave, look: [0.7, 0.1], light: L, rim: E.moonRim, roll: -6, hands: { L: { at: [hL[0] + 22, hL[1] + 32], z: 0.8, pose: "grip", aim: [1, 0, 0] }, R: { at: [hL[0] + 74, hL[1] - 16], z: 0.6, pose: "grip", aim: [1, -0.1, 0], over: true } } }, {});
+  const q = who("second", { ...P("ROOM", "second"), x: 882 + pullR + 66 * off, y: 800 + 30 * off, t, yaw: -44, headYaw: -58, lean: 13 + 9 * off, expr: ex(s, [[0, "shout"], [tr + 0.12, "terror"]]), look: [-0.7, 0.1], light: L, rim: E.moonRim, roll: 6 + 6 * off, hands: { L: { at: [hR[0] - 66, hR[1] - 16], z: 0.6, pose: "grip", aim: [-1, -0.1, 0], over: true }, R: { at: [hR[0] - 14, hR[1] + 32], z: 0.8, pose: "grip", aim: [-1, 0, 0] } } }, {});
+  // the torn ends: loose stalks that stand out
+  const tuft = (p, dir, n, sd) => looseStraw({ list: Array.from({ length: n }, (_, i) => { const an = dir + (rnd(i, sd) - 0.5) * 110, l = 60 + 60 * rnd(i, sd + 1), z = an * D2R; return [p[0] + Math.cos(z) * l * 0.45, p[1] + (i / n - 0.5) * 70 + Math.sin(z) * l * 0.45, l, an]; }), w: 7 });
+  const fly = a > 0 ? looseBits({ x: 650, y: 1030, n: 70, a, seed: 3, v: 1250, g: 760, up: 0.45, len: [60, 150], w: 9 }) : looseBits({ x: 640, y: 1030, n: 8, a: s, seed: 9, v: 420, len: [40, 80], w: 7 }), big = a > 0 ? looseBits({ x: 640, y: 1040, n: 12, a: a * 1.15, seed: 21, v: 1500, g: 500, up: 0.35, len: [220, 330], w: 20 }) : "";
+  return push({ z: tk(s, [[0, 1.04], [tr, 1.07], [x.d, 1.1]]), at: [540, 950], dx: jolt * Math.cos(s * 60), dy: -jolt * 0.6 }, R.back + D.back + m.back + q.back + m.front + q.front + D.body + (a > 0 ? tuft(sh, 5, 12, 5) : "") + D.armL + D.handL + (a > 0 ? tuft([hR[0] - 212, hR[1] - 8 + 60 * off], 180, 12, 7) : "") + D.armR + D.handR + D.neck + D.head + R.table + R.things + m.hands + q.hands + fly + big + R.front + R.light);
+};
+// 10: every straw crawls to one spot
+SHOT[10] = (t, x) => {
+  const s = x.s;
+  if (x.framing === "A") {
+    const R = TH.hut("LOFT", { t }), hump = (X, Y, w, h, ph, c, cS) => { const br = 1 + 0.07 * Math.sin(s * 3.1 + ph), H = h * br, d = `M${X - w} ${Y}C${X - w * 0.95} ${f1(Y - H * 0.8)} ${X - w * 0.45} ${f1(Y - H)} ${X - w * 0.1} ${f1(Y - H)}C${X + w * 0.5} ${f1(Y - H * 1.05)} ${X + w * 0.9} ${f1(Y - H * 0.6)} ${X + w} ${Y}Z`; return inkd(d, c, 9) + clipTo(d, pth(`M${X - w} ${Y}C${X - w * 0.6} ${f1(Y - H * 0.5)} ${X + w * 0.2} ${f1(Y - H * 0.55)} ${X + w} ${f1(Y - H * 0.3)}V${Y}Z`, cS, 0.8) + ln([0, 1, 2].map((i) => `M${f1(X - w * 0.6 + i * w * 0.5)} ${f1(Y - H * 0.75)}q30 ${f1(H * 0.4)} 10 ${f1(H * 0.8)}`).join(""), 6, INK, 0.35)); };
+    const b = who("boy", { x: 540, y: 930, k: 520, t, yaw: 0, pitch: 16, roll: -6, legs: false, expr: ex(s, [[0, "calm"], [0.25, "afraid", 0.3]]), look: [0.1, 0.75], blink: s > 0.12 && s < 0.22 ? 1 : 0, bow: 30, light: { from: [540, 1700], col: E.moonRim, a: 0.4 }, rim: E.moonRim, hands: { L: { at: [215, 1262], z: 1.3, pose: "relax", aim: [0.35, 0.9, 0.2] }, R: { at: [865, 1262], z: 1.3, pose: "relax", aim: [-0.35, 0.9, 0.2] } } }, {});
+    const e = b.at, y0 = (e.eyeL[1] + e.eyeR[1]) / 2, stripe = pth(poly([[e.eyeL[0] - 190, y0 - 44 + 12], [e.eyeR[0] + 190, y0 - 52], [e.eyeR[0] + 190, y0 + 60], [e.eyeL[0] - 190, y0 + 76]]), E.moonRim, 0.34), headO = `M${f1(540 - 250)} 700H${540 + 250}V1200H${540 - 250}Z`;
+    return push({ z: tk(s, [[0, 1], [1, 1.06]]), at: [540, 950] }, R.back + hump(170, 985, 330, 260, 0, M.smock, M.smockS) + hump(930, 975, 330, 300, 1.7, M.vestS, M.dark) + b.back + b.front + clipTo(headO, stripe) + R.table + R.things + R.front + b.hands + R.light);
+  }
+  const sb = t - x.f0, R = TH.hut("TOP", { t }), c = [540, 1010], cl = go(sb, 1.55, 1.8, 0.08), gather = seg(sb, 0, 1.6);
+  // a stalk's way: jerks (go, stop, go), a wriggle while it goes
+  const st = []; for (let i = 0; i < 54; i++) { const an = rnd(i, 1) * Math.PI * 2, d0 = 330 + 820 * rnd(i, 2), beat = 0.17 + 0.09 * rnd(i, 3), ph = rnd(i, 4), q = sb / beat + ph, n = Math.floor(q), st1 = (n + ease((q - n) / 0.55) - ph) * beat, end = 1.25 + 0.75 * rnd(i, 5), u = clamp(st1 / end + 0.06), d = lerp(d0, 40 + 70 * rnd(i, 7), u ** 0.9), wr = Math.sin(d * 0.045 + i) * 0.22, A = an + wr * (1 - u), px = c[0] + 10 + Math.cos(A) * d * 0.72, py = c[1] + 90 + Math.sin(A) * d, mv = (q - n) < 0.55 && u < 1 ? Math.sin((q - n) / 0.55 * Math.PI) : 0; st.push([px, py, 74 + 62 * rnd(i, 6), A / D2R + 180 + 16 * mv * (i % 2 ? 1 : -1) + 20 * (rnd(i, 8) - 0.5), 0.5 * mv]); }
+  // the string of the cheese, dragged by one
+  const lead = [lerp(860, 640, ease(sb / 1.7)), lerp(330, 830, ease(sb / 1.7)) + 6 * hz(sb, 4)], rope = []; for (let i = 0; i <= 14; i++) { const u = i / 14; rope.push([lead[0] + 235 * u + (34 * Math.sin(u * 13 + 1)) * (1 - 0.3 * gather), lead[1] - 330 * u + 26 * Math.cos(u * 9)]); } const rd = "M" + rope.map(pt).join("L");
+  const string = ln(rd, 17, INK) + ln(rd, 10, M.cheeseL) + TR.strawBit(lead[0] - 30, lead[1] + 40, 130, 126 + 8 * hz(sb, 5), 11, M.strawL);
+  // the hand of straw
+  const W = lerp(0.35, 1, gather), pal = undefined, arm = strawTube({ pts: [[770, 1700], [690, 1460], [585, 1190]], w: [16 * W, 62 * W, 60 * W, 74 * W], k: 330, seed: 5, ties: gather > 0.7 ? [0.72] : [], light: -1, t, fringe: 1.2 }), fin = [[-150, -20, -20], [-92, -190, -6], [8, -235, 8], [104, -165, 22], [150, 10, 40]].map(([dx, dy], i) => { const b0 = [585 + (i - 2) * 24, 1165 - (i === 2 ? 14 : 0)], o1 = [c[0] + dx * 1.15, c[1] + dy * 0.45 + 40], o2 = [c[0] + dx * 1.5, c[1] + dy * 0.95 + 12 * hz(sb, 1.6, i)], k1 = [c[0] + dx * 0.92, c[1] + dy * 0.42 + 40], k2 = [c[0] + dx * 0.1, c[1] + dy * 0.36 - 10]; return strawTube({ pts: [b0, [lerp(o1[0], k1[0], cl), lerp(o1[1], k1[1], cl)], [lerp(o2[0], k2[0], cl), lerp(o2[1], k2[1], cl)]], w: [24 * W, 25 * W, 20 * W, 9 * W], k: 230, seed: 20 + i, ties: [], light: -1, t, fringe: 0.8, max: 60 }).svg; });
+  const mt = mitt({ x: 545, y: 1120, ang: -96 + 3 * hz(sb, 0.8), k: 235, pose: "flat", stage: 1, light: -1 }).svg;
+  return push({ z: tk(sb, [[0, 1], [2.2, 1.1]]), at: c }, R.back + looseStraw({ list: st.filter((_, i) => i % 3 !== 0), w: 9 }) + string + arm.svg + looseStraw({ list: st.filter((_, i) => i % 3 === 0), w: 10 }) + mt + fin.join("") + R.table + R.things + R.front + R.light);
+};
+// 11: she is back; her head is on the wrong way round
+SHOT[11] = (t, x) => {
+  const s = x.s, K = x.knocks.map((k) => k - x.t0), l3 = K[K.length - 1], tn = seg(s, l3 + 0.16, l3 + 0.5) * 0.42 + go(s, l3 + 0.66, l3 + 1.08, 0.05) * 0.58, talk = x.talk("L08", t); let lift = 0; for (const k of K) lift = Math.max(lift, s < k ? seg(s, k - 0.19, k - 0.06) * (1 - clamp((s - k + 0.06) / 0.06) ** 2) : 0);
+  const ln0 = seg(s, l3 + 0.5, l3 + 1.2), yaw = 180 * (1 - tn);
+  return tableFrame({ t, room: 1, shake: x.knock, z: tk(s, [[0, 1.0], [x.d, 1.05]]), at: [540, 760], spoon: null, dy: 3 * x.knock,
+    master: { x: 222 - 26 * ln0, yaw: 24, headYaw: 40, pitch: 0, roll: -4 - 5 * ln0, lean: -3 - 5 * ln0, shake: 0, expr: ex(s, [[0, "stopped"], [K[0], "afraid"], [l3 + 0.6, "terror"]]), look: [0.8, 0], hands: null },
+    second: { x: 860 + 24 * ln0, yaw: -24, headYaw: -40, pitch: 0, roll: 4 + 5 * ln0, lean: 3 + 6 * ln0, shake: 0, expr: ex(s, [[0, "stopped"], [K[0] + 0.05, "afraid"], [l3 + 0.65, "terror"]]), look: [-0.8, 0], hands: null },
+    doll: { stage: 2, y: 650 + 3 * x.knock, yaw, roll: -5 * Math.sin(Math.PI * tn) + 3, open: 0.3 * tn, talk, look: [0, -0.1], R: { at: [700, 1486 - 64 * lift], ang: 88, via: [[748, 1290 - 20 * lift]], w: 0.95 }, L: { ties: [0.3, 0.6] } },
+    fore: { y: 1590, k: 320, yaw: 180, headYaw: 172, pitch: 0, expr: "calm", hands: null } });
+};
+// 12: he sews, she watches
+SHOT[12] = (t, x) => {
+  const s = x.s, v = V.SEW, R = TH.hut("SEW", { t, stage: 2 }), low = seg(s, 0.7, 2.4), k = 480, L = { from: v.lamp, col: E.lampPool, a: 0.3 };
+  const D = doll({ stage: 2, x: 640 - 22 * low, y: 660 + 52 * low, k, t, yaw: -24, pitch: 10, roll: -11 - 5 * low, open: 0.32 + 0.22 * low, look: [-0.55, 0.75], light: { side: -1, rim: E.moonRim, rimSide: 1 }, wind: -8 * low, body: { x: 800, y: 1110, h: 900, w: 250 }, neck: { w: 86, via: [[735 - 10 * low, 1010]] }, L: null, R: { from: [900, 1290], at: [215, 1668], ang: 176, via: [[800, 1545], [520, 1650]], w: 1.05, stitches: 0.6, stitchU: 0.27, hk: 190, flip: true } });
+  const A = D.at.armR, du = A.du(0.085), u4 = 0.27 + 3 * du, h = A.du(0.05), a1 = A.at(u4 - h * 0.5, -0.5), b1 = A.at(u4 + h, 0.5), a2 = A.at(u4 + h, -0.5), b2 = A.at(u4 - h * 0.5, 0.5);
+  // the stitch: needle goes in, comes out, draws the long thread up, pulls twice
+  const up = tk(s, [[0.25, 0], [0.55, 0.06], [1.15, 1], [1.4, 0.86], [1.62, 1.04], [2.1, 1], [2.5, 0.55]]), n0 = a2, ndl = [lerp(n0[0] - 6, 545, up), lerp(n0[1] - 26, 1330, up)], c1 = seg(s, 0.25, 0.5), c2 = seg(s, 1.35, 1.65), sg = (a, b, u) => (u > 0.02 ? `M${pt(a)}L${pt([lerp(a[0], b[0], u), lerp(a[1], b[1], u)])}` : ""), cross = sg(a1, b1, c1) + sg(b2, a2, c2);
+  const sag = 70 * (1 - seg(s, 0.5, 1.2)) + 26 * Math.max(0, 1 - Math.abs(s - 1.42) / 0.2), th0 = c2 > 0.02 ? [lerp(b2[0], a2[0], c2), lerp(b2[1], a2[1], c2)] : b1, thr = `M${pt(th0)}Q${f1((th0[0] + ndl[0]) / 2)} ${f1((th0[1] + ndl[1]) / 2 + sag)} ${pt(ndl)}`, an = lerp(70, -62, seg(s, 0.45, 0.9)) * D2R, nd = [[ndl[0] - Math.cos(an) * 8, ndl[1] - Math.sin(an) * 8], [ndl[0] + Math.cos(an) * 74, ndl[1] + Math.sin(an) * 74]], needle = ln("M" + nd.map(pt).join("L"), 13, INK) + ln("M" + nd.map(pt).join("L"), 6, E.tineL);
+  const g = [ndl[0] + Math.cos(an) * 44, ndl[1] + Math.sin(an) * 44];
+  const b = who("boy", { ...P("SEW", "boy"), x: 338, y: 1078 + 5 * hz(s, 0.5), t, yaw: 38, headYaw: 52, pitch: 24, roll: 10, lean: 4, bow: 16, table: v.tableBack, light: L, rim: E.moonRim, expr: ex(s, [[0, "sorry"], [1.7, "kind", 0.5]]), look: [0.4, 0.9], hands: { L: { at: [470, 1610], z: 1.25, pose: "flat", palm: "down", aim: [0.9, 0.2, 0.1], swing: 12 }, R: { at: g, z: 1.35, pose: "grip", aim: [-0.35, 0.5, 0.2], swing: 45 } } }, {});
+  // a wisp of her straw touches his collar
+  const nk = b.at.neckTop, w = 14 * hz(s, 0.7), wisp = looseStraw({ list: [[nk[0] + 62 + w, nk[1] + 14, 210, 116 + w * 0.5], [nk[0] + 100 + w, nk[1] + 2, 180, 104], [nk[0] + 36 + w * 1.3, nk[1] - 6, 170, 128]], w: 8 });
+  return push({ z: tk(s, [[0, 1], [x.d, 1.05]]), at: [480, 1000] }, R.back + D.back + D.body + D.neck + (low > 0 ? "" : "") + b.back + b.front + wisp + D.head + R.table + R.things + D.armR + D.handR + ln(cross, 0.042 * k, INK) + ln(cross, 0.026 * k, M.red) + ln(thr, 12, INK) + ln(thr, 7, M.red) + needle + b.hands + R.front + R.light);
+};
 export const HAS = Object.keys(SHOT).map(Number);
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot](t, x); }
