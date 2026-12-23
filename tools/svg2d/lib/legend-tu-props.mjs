@@ -17,7 +17,8 @@ import * as TU from "./legend-tu-look.mjs";
 import { flame, smoke } from "./folklore/elements/fire.mjs";
 const { M, E, INK, mix, hash, lerp, clamp } = TU;
 // ---------------------------------------------------------------- pens
-export const rnd = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
+let DEC = 10; export const prec = (d) => { const o = DEC; DEC = d; return o; };      // coordinates to 1 / d px: whole px for big sets (prec(1)), back to prec(10) for things
+export const rnd = (v) => Math.round(v * DEC) / DEC, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const rel = (dx, dy) => (dx < 0 ? "" : " ") + dx + (dy < 0 ? "" : " ") + dy;
 export const P = (pts, close = true) => { let x = rnd(pts[0][0]), y = rnd(pts[0][1]), d = `M${x} ${y}l`; for (let i = 1; i < pts.length; i++) { const X = rnd(pts[i][0]), Y = rnd(pts[i][1]); d += rel(rnd(X - x), rnd(Y - y)); x = X; y = Y; } return d + (close ? "Z" : ""); };
 export const C = (pts, close = true, ten = 0.5) => { const N = pts.length, at = (i) => (close ? pts[(i + N) % N] : pts[clamp(i, 0, N - 1)]); let x = rnd(pts[0][0]), y = rnd(pts[0][1]), d = `M${x} ${y}c`;
