@@ -7,6 +7,9 @@ import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as TK from "./toyol-kit.mjs";
 import * as TF from "./toyol-fold.mjs";
+import * as TH from "../../legend-toy-house.mjs";
+import { mamaLying } from "./ty-mama.mjs";
+import * as FT from "./ty-feet.mjs";
 import * as TM from "./toyol-moves.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
@@ -27,7 +30,14 @@ const jar = ([mx, my, mw], w, h) => { const M = TY.M, y1 = my + h, e = (y, rx, r
 const FO = (u, st = {}) => { const m = [540, 1245, 250], z = TF.toyolFold({ dir: "out", u, mouth: m, k: 430, t: 1 + u * 2.8, ...st }); return z.behind + (st.flat ? "" : jar(m, 330, 375)) + z.inside + z.front; };
 const FI = (v, st = {}) => { const m = [540, 1325, 190], z = TF.toyolFold({ dir: "in", u: 1 - v, mouth: m, k: 330, x: 540, y: 780, floor: 1530, burn: TY.clamp(v * 8) * TY.clamp(1.3 - v), t: 1 + v * 1.1, ...st }); return z.behind + (st.flat ? "" : jar(m, 250, 290)) + z.inside + z.front; };
 const SHW = (g, st = {}) => { const M = TY.M; let w = `<rect width="1080" height="1920" fill="${M.wall}"/>`; for (let i = 0; i < 9; i++) w += `<path d="M${i * 130 + 20} 0V1560" stroke="${M.wallD}" stroke-width="8"/>`; return w + TM.toyolShadow({ x: 430, y: 1560, ceilingY: 420, slope: 14, grow: g, t: 1 + g * 2.4, ...st }).svg + `<path d="M-10 300L1090 ${420 + 660 * .25}V-10H-10Z" fill="${M.beamD}"/><path d="M60 1560H760V1760H60Z" fill="${M.q1}"/>`; };
+const room = (view, inner, o = {}, mid = "") => { const H = TH.room(view, 1, o); return H.out + H.back + inner + H.mid + mid + (H.front ?? "") + (H.light ?? ""); };
+const sideScene = (z, o = {}) => { const h = V.SIDE.heads.mom, m = mamaLying("side", { x: h.x, y: h.y, k: h.k, t: 1, state: o.state ?? 0, expr: o.expr, yaw: 0 }), f = FT.foot("side", { who: "mom", ...FT.SPOTS.side, dots: 1, t: 1 }), M = TY.M, b = m.at.blanket, x1 = 690; return room("SIDE", z.behind, {}, m.back + m.front + z.hands.farUnder + f.svg + z.hands.farOver + `<path d="M${b[0][0]} ${b[0][1]}C${b[1][0]} ${b[1][1] - 20} 560 1085 ${x1} 1110C${x1 + 14} 1140 ${x1 + 4} 1180 ${x1 - 10} 1205L${b[0][0]} 1210Z" fill="${M.q3}" stroke="${TY.INK}" stroke-width="5"/>` + z.body + z.front + z.hands.under + z.hands.over + m.hands); };
 const SHEETS = {
+  async rooms() { let s = "", i = 0; const W = 420, H = 747, put = (mood, n, f) => { TY.mood(mood); s += cell((i % 4) * W, Math.floor(i / 4) * H, W, H, f(), n); i++; };
+    put("lamp", "SIDE 5 foot", () => sideScene(S0("foot", { pitch: 20, jaw: .15 }))); put("moon", "SIDE 19 bent", () => sideScene(S0("bent", { pitch: 14 }), { expr: "asleep", state: 2 })); put("moon", "SIDE 19 step 1", () => sideScene(S0("bent", { step: 1, yaw: 0 }), { state: 2 }));
+    put("lamp", "JAR 6", () => { const m = TP.CAMS.JAR ? V.JAR.mouth : 0, z = TF.toyolFold({ dir: "out", u: .8, mouth: [...m, 230], k: 430, t: 3 }); return room("JAR", z.behind + jar([...m, 230], 330, 375) + z.inside + z.front); });
+    put("moon", "FLOOR 23", () => room("FLOOR", B0("front", { reach: [560, 1480], pitch: 16 }).svg)); put("moon", "FLICK 24", () => room("FLICK", B0("side", { reach: [600, 1500], pitch: 12 }).svg)); put("sun", "JARW 15", () => room("JARW", FI(.1))); put("cold", "WALL 13", () => room("WALL", TM.toyolShadow({ x: 430, y: 1560, ceilingY: 420, grow: 1, t: 3 }).svg));
+    await sheet("toy-rooms", 4 * W, 2 * H, s, +(process.env.MAX ?? 1500)); },
   async shadow() { TY.mood("cold"); let s = ""; const W = 260, H = 462; for (let i = 0; i < 7; i++) s += cell(i * W, 0, W, H, SHW(i / 6), "grow " + (i / 6).toFixed(2)); await sheet("toy-shadow", 7 * W, H, s); },
   async fold() { let s = ""; const W = 200, H = 356; TY.mood("lamp"); for (let i = 0; i < 12; i++) s += cell((i % 12) * W, 0, W, H, FO((i + 1) / 12), "out " + ((i + 1) / 12).toFixed(2)); TY.mood("sun"); for (let i = 0; i < 12; i++) s += cell(i * W, H, W, H, FI(i / 11.5), "in " + (1 - i / 11.5).toFixed(2)); await sheet("toy-fold", 12 * W, 2 * H, s, +(process.env.MAX ?? 1600)); },
   async silhouettes() { // every pose as a black shape on moon blue
