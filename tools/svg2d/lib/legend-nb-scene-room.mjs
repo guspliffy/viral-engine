@@ -35,7 +35,7 @@ const bump = (u) => (u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u));
 const ASHA = makeAsha(), ASHA1 = makeAsha({ ribbons: "L" }), RAVI = makeRavi(), MOM = makeMom({ bag: false });
 const MV = {
   brace: N.brace({ a: ASHA, on: true, follow: () => 0 }),
-  stand: MOVES.stand({ a: ASHA }), standR: MOVES.stand({ a: RAVI }), stand1: MOVES.stand({ a: ASHA1 }),
+  stand: MOVES.stand({ a: ASHA }), standR: MOVES.stand({ a: RAVI }), 
   liftA: N.liftBar({ a: ASHA, on: true, lift: () => 0 }), liftR: N.liftBar({ a: RAVI, on: true, lift: () => 0 }), thrown: N.throwOn({ a: ASHA1, hit: .15, from: 1.5, z: .62 }), tie: N.tie({ a: ASHA1, b: RAVI, ribbon: true, pull: .32, lay: .5 }), bed: N.tie({ a: ASHA, b: RAVI, ribbon: false }), peep: N.brace({ a: RAVI, on: true, follow: () => 0 }), sit: sitFloor({ a: RAVI, up: false }),
 };
 
@@ -74,7 +74,8 @@ function s22(x) {
   const held = seg(s, v + .25, v + .7), br = lerp(Math.sin(s * 5), 0.55 + 0.1 * Math.sin(s * 1.6), held), shake = 1.5 * Math.sin(s * 37) * (1 - .55 * held);
   return braceCam({ t, z: lerp(1.0, 1.06, x.u), at: [560, 960], room: { lamp: .65 * (1 - .4 * bump((s - 3.05) / .3) - .25 * bump((s - 3.5) / .22)) + flick(t), bar: 0 },
     asha: { mt: s, tr: shake, breath: br, hy: hd, nod: tk(s, [[0, -7], [v, -4], [v + .8, 0]]), tilt: hd * .3, lean: tk(s, [[0, 1], [.5, 3], [v + .5, 1]]),
-      face: { expr: ex(s, [[0, { name: "worried", bi: .02, kn: .01 }], [v + .15, { name: "listening", bi: .03 }, .4], [v + 2.6, { name: "hushFear", mo: 0, press: .6, open: 1.12 }, .5]]), look: [e, tk(s, [[0, 0], [v + .6, .05], [v + 1.7, .15], [v + 2.6, 0]])], talk: x.talk("L21", t), tear: clamp((s - v - 1.5) / 2.5) * .75, tearSide: "near", blink: s > v + .7 ? 0 : blinkAt(t, 3) } } });
+      face: { expr: ex(s, [[0, { name: "worried", bi: .02, kn: .01 }], [v + .15, { name: "listening", bi: .03 }, .4], [v + 2.6, { name: "hushFear", mo: 0, press: .6, open: 1.12 }, .5]]), look: [e, tk(s, [[0, 0], [v + .6, .05], [v + 1.7, .15], [v + 2.6, 0]])], talk: x.talk("L21", t), tear: clamp((s - v - 1.5) / 2.5) * .75, tearSide: "near", blink: s > v + .7 ? 0 : blinkAt(t, 3) } },
+    behind: (R) => { const a = R.at([1.132, .02, 1.53]), b = R.at([1.132, .02, 1.19]), g = bump((s - v - 1.3) / .75); return g > .02 ? `<path d="M${r1(a.x)},${r1(a.y)}L${r1(b.x)},${r1(b.y)}" stroke="${NB.INK}" stroke-width="11" opacity="${r1(g * 10) / 10}"/>` : ""; } });   // something passes the gap between the boards
 }
 // 25A: she works it out
 function s25A(x) {
@@ -93,15 +94,21 @@ function ravi25(x, s, g) {
 const TUG = N.tug({ a: ASHA, b: RAVI, shush: .72 });
 function s23A(x) {
   const s = x.s, t = x.t, R = NR.room("BRACE", t, { bar: 0, lamp: .57 + flick(t) }), f = TUG.at(s), [A, B] = f.people, [ax, ay, ak] = V.BRACE.people.asha;
+  pose(A, { head: { tilt: A.pose.head.tilt - 0 } });
   const c = cam(A, [ax + 290, ay - 10, ak * 1.02], TUG.view);
   return wrap({ z: lerp(1.0, 1.04, s / 1.37), at: [500, 1050] }, R.back + R.mid + R.front + paint([A, B], c) + R.light);
 }
 // 23B: white water round his toes
+const F23 = [];   // where his feet stand (from the camera of the set, once)
 function s23B(x) {
-  const s = x.s - (x.f0 - x.t0), t = x.t, u = lerp(.2, .8, 1 - (1 - clamp((s + .1) / 1.35)) ** 1.6), cl = go(s, .55, .8, .15), F = [[410, 1250], [690, 1262]], R = NR.room("FLOOR", t, { lamp: .6 + flick(t), water: u, toes: F.map(([a, b]) => [a, b + 20, 118, 62]) });
-  const st = MV.standR.at(s + .4).people[0], c = floorCam(R, [1.27, .46], 24); void cl;
-  return wrap({ z: lerp(1.08, 1.14, s / 1.23), at: [550, 1200], dy: 60 }, R.back + R.mid + R.front + paint(st, c, { sh: 14 }) + R.light);
+  const s = x.s - (x.f0 - x.t0), t = x.t, u = lerp(.3, .8, 1 - (1 - clamp((s + .1) / 1.35)) ** 1.6), cl = go(s, .5, .72, .2) * (1 - .4 * seg(s, .85, 1.1)), st = MV.standR.at(s + .4).people[0], at = [1.3, .5], yaw = 20;
+  const ft = st.pose.feet; pose(st, { root: add(st.pose.root, [0, .05 * cl, 0]), feet: { L: { ...ft.L, pitch: 20 * cl }, R: { ...ft.R, pitch: 26 * cl } } });
+  if (!F23.length) { const c = floorCam(NR.room("FLOOR", 0, {}), at, yaw), J = solved(MV.standR.at(.4).people[0]).J; for (const S of ["L", "R"]) { const p = c.px(J["ball" + S]); F23.push([p[0], p[1] - 6, .24 * c.k, .13 * c.k]); } NB.resetIds(); }
+  const R = NR.room("FLOOR", t, { lamp: .6 + flick(t), water: u, toes: F23 }), c = floorCam(R, at, yaw);
+  return wrap({ z: lerp(1.7, 1.8, s / 1.23), at: [F23[0][0] / 2 + F23[1][0] / 2, 1010], dx: 30, dy: 40 }, R.back + R.mid + R.front + paint(st, c, { sh: 14, over: "" }) + weldAnkles(st, c) + R.light);
 }
+// very close, the ink ring between shin and foot reads as an anklet: skin runs over it
+function weldAnkles(st, c) { const J = solved(st).J; return ["L", "R"].map((S) => { const a = c.px(J["ankle" + S]), b = c.px(J["knee" + S]), f = c.px(J["ball" + S]), q = (u, p, r) => [lerp(p[0], r[0], u), lerp(p[1], r[1], u)], A = q(.3, a, b), C = q(.22, a, f); return `<path d="M${r1(A[0])},${r1(A[1])}L${r1(a[0])},${r1(a[1])}L${r1(C[0])},${r1(C[1])}" stroke="${M.skin}" stroke-width="${r1(st.P.foot.ankle * 1.5 * c.k)}" stroke-linejoin="round" fill="none"/>`; }).join(""); }
 
 // =====================================================================================================================================
 // EYES: 24
@@ -133,7 +140,7 @@ function s25B(x) {
   const R = NR.room("BAR", t, { bar: l, barTilt: .5 * bump((s - .3) / .35), lamp: .45 + flick(t), water: lerp(.62, .85, seg(s, -1, 1.7)), rain: 1, hit: 0 }), st = MV.liftA.at(s + 1).people[0], c = floorCam(R, [1.27, .4], 168), L = R.at("barL"), Q = R.at("barR");
   const dip = .12 * bump((s - .02) / .42), rise = .06 * seg(s, .34, .6); st.face = { expr: "happyShut" }; pose(st, { root: add(st.pose.root, [0, -dip + rise, 0]), pitch: 5 + 3 * bump((s - .02) / .4), bend: -3 * l, head: { nod: -10 - 5 * l, yaw: 6 } });
   hold(st, "L", c, [L.x - 128, L.y + 30], { aim: [.12, .95, 0], palm: [0, .4, -1], dz: -.3, pole: [1, -.8, 0] }); hold(st, "R", c, [Q.x + 6, Q.y + 30], { aim: [-.12, .95, 0], palm: [0, .4, -1], dz: -.3, pole: [1, -.8, 0] });
-  return wrap({ z: lerp(1.12, 1.17, s / 1.7), at: [500, 1700], dy: -250 }, R.back + R.mid + R.front + paint(st, c, { sh: 10 }) + feetWet(st, c, t) + R.light);
+  return wrap({ z: lerp(1.03, 1.08, s / 1.7), at: [500, 1700], dy: -285 }, R.back + R.mid + R.front + paint(st, c, { sh: 10 }) + feetWet(st, c, t) + R.light);
 }
 // a thin milky skin of water over the soles, one ring that widens
 function feetWet(st, c, t) { const J = solved(st).J; let d = "", w = ""; for (const S of ["L", "R"]) { const h = c.px(J["heel" + S]), q = (t * .7 + (S === "L" ? 0 : .5)) % 1, k = c.k; w += `<ellipse cx="${r1(h[0])}" cy="${r1(h[1] + .02 * k)}" rx="${r1(.23 * k)}" ry="${r1(.055 * k)}"/>`; d += `<ellipse cx="${r1(h[0])}" cy="${r1(h[1] + .02 * k)}" rx="${r1((.28 + .3 * q) * k)}" ry="${r1((.075 + .08 * q) * k)}" opacity="${r1((1 - q) * 9) / 10}"/>`; } return `<g fill="${M.chalkW}" opacity=".82">${w}</g><g fill="none" stroke="${M.chalk}" stroke-width="4">${d}</g>`; }
@@ -146,7 +153,7 @@ function s16(x) {
   const s = x.s, t = x.t, hit = .15, l = .9 * (1 - seg(s, hit - .05, hit + .03)) + .06 * bump((s - hit - .03) / .14);
   const R = NR.room("ROOM", t, { bar: l, barTilt: l * .5, lamp: .9 + flick(t), hits: [t - s + hit] , wetSpray: 0 }), bar = R.at("bar"), A = MV.thrown.at(s + .0), st = A.people[0], c = floorCam(R, [1.18, .42], BODY);
   st.face = { expr: s < hit ? "hushFear" : { name: "shout", shut: 1 }, talk: x.talk("L16", t), blink: s < hit ? 0 : 1 };
-  pose(st, { head: { yaw: -58 * seg(s, .05, .2), nod: -4 + 7 * bump((s - hit) / .2), tilt: -10 } });
+  const sob = Math.sin((s - hit) * 9) * seg(s, hit + .1, hit + .3); pose(st, { pitch: 16 - 8 * seg(s, hit, hit + .2) + 1.5 * sob, bend: 9 + 2 * sob, side: -20 * (1 - seg(s, .05, hit + .05)), head: { yaw: -58 * seg(s, .05, .2), nod: -8 + 9 * bump((s - hit) / .2) - 4 * bump((s - .3) / .5), tilt: -10 } });
   const u = seg(s, .02, hit), bp = (q) => { const a = R.at("barL"), b = R.at("barR"); return [lerp(a.x, b.x, q), lerp(a.y, b.y, q) - 24]; }, X0 = c.px(solved(st).J.chest)[0];
   hold(st, "R", c, [lerp(X0 + 90, bp(1.0)[0], u), bp(1)[1]], { aim: [1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] }); hold(st, "L", c, [lerp(X0 - 40, bp(-.9)[0], u), bp(-.9)[1]], { aim: [-1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] });
   const RV = MV.sit.at(.3 + 2 * clamp(.35 + (s - .1) / .55)).people[0], rc = floorCam(R, [2.02, .95], 20);
@@ -158,7 +165,7 @@ function s16(x) {
 // 9A: she drags him backwards by the vest, eyes on the door; his arms still reach for it
 function s9A(x) {
   const s = x.s, t = x.t, R = NR.room("ROOM", t, { bar: 0, lamp: .95 + flick(t) }), c = floorCam(R, [1.12, 1.0], 0, { zoom: 1.3 }), yaw = 112, dir = mv(Ry(yaw), [0, 0, 1]), go1 = 1.0 * s + .08 * Math.sin(s * 13), T = .62;
-  const A = walker(ASHA1, .3 - s / T, { S: .62, t, yaw, pos: add([-.3, 0, .12], dir.map((v) => -v * go1)), pitch: -9 - 3 * Math.sin(s * 13), bend: 4, tw: .4, face: { expr: "hushFear", look: [.8, -.05], blink: 0 } }), B = walker(RAVI, .1 - s / (T * .8), { S: .5, t, yaw: yaw - 6, pos: add([.66, 0, .2], dir.map((v) => -v * go1)), pitch: 13 + 4 * Math.sin(s * 13), bend: 5, tw: .3, face: { expr: { name: "sad", mo: .05, open: 1.12 }, look: [.8, -.1], blink: blinkAt(t, 2) } });
+  const A = walker(ASHA, .3 - s / T, { S: .62, t, yaw, pos: add([-.3, 0, .12], dir.map((v) => -v * go1)), pitch: -9 - 3 * Math.sin(s * 13), bend: 4, tw: .4, face: { expr: "hushFear", look: [.8, -.05], blink: 0 } }), B = walker(RAVI, .1 - s / (T * .8), { S: .5, t, yaw: yaw - 6, pos: add([.66, 0, .2], dir.map((v) => -v * go1)), pitch: 13 + 4 * Math.sin(s * 13), bend: 5, tw: .3, face: { expr: { name: "sad", mo: .05, open: 1.12 }, look: [.8, -.1], blink: blinkAt(t, 2) } });
   pose(A, { head: { yaw: -22, nod: 0, tilt: -4 } }); pose(B, { head: { yaw: -26, nod: -8, tilt: 5 * Math.sin(s * 9) } });
   const p = (st, j) => c.px(solved(st).J[j]), sh = p(B, "chest"), k = c.k;
   hold(A, "R", c, [sh[0] - .3 * k, sh[1] + .02 * k], { aim: [.95, -.1, 0], palm: [.1, -.3, -1], pose: "grip", dz: .1, pole: [.6, -1, 0] }); hold(A, "L", c, [sh[0] - .22 * k, sh[1] + .42 * k], { aim: [.95, 0, 0], palm: [.1, -.3, -1], pose: "grip", dz: .05, pole: [.6, -1, 0] });
@@ -180,7 +187,7 @@ function s4(x) {
   const cb = cam(B, [lerp(rx - 80, rx + 55, sl), ry + 10 - hop, rk], 30), ca = cam(A, [ax + tk(s, [[0, 0], [.5, 22], [sw + .3, 6]]), ay + 6, ak], 32), b = (dx, dy) => { const q = cb.px(solved(B).J.shoulderR); return [q[0] + dx, q[1] + dy]; };
   const g = seg(s, .1, .34), m = seg(s, .34, .62), h0 = b(40, 10), hx = [lerp(h0[0], 545, m), lerp(h0[1], 1290 + 20 * Math.sin(s * 9), m)];
   hold(A, "R", ca, [hx[0] - 40 * m, hx[1] - 60 * bump(g) + 20], { aim: [.96, lerp(-.1, .3, m), 0], palm: [.1, -.6, -.7], pose: "palm", dz: .3, pole: [.8, -1, .2] });
-  const ch = cb.px(solved(B).J.chest), wv = 22 * Math.sin(s * 9); hold(B, "L", cb, [ch[0] + 285, ch[1] - 30 - wv], { aim: [.55, .8, 0], palm: [.6, 0, -.7], dz: .5, pole: [.5, -1, 0] }); hold(B, "R", cb, [ch[0] + 190, ch[1] + 120 + wv * .6], { aim: [.8, .5, 0], palm: [.6, 0, -.7], dz: .6, pole: [.7, -1, 0] });
+  const ch = cb.px(solved(B).J.chest), wv = 22 * Math.sin(s * 9); hold(B, "L", cb, [ch[0] + 235, ch[1] - 20 - wv], { aim: [.55, .8, 0], palm: [.6, 0, -.7], dz: .5, pole: [.5, -1, 0] }); hold(B, "R", cb, [ch[0] + 190, ch[1] + 120 + wv * .6], { aim: [.8, .5, 0], palm: [.6, 0, -.7], dz: .6, pole: [.7, -1, 0] });
   return wrap({ z: lerp(1.02, 1.08, ease(x.u)), at: [600, 1050] }, R.back + R.mid + R.front + paint(A, ca) + paint(B, cb) + R.light);
 }
 
@@ -197,11 +204,11 @@ function s11(x) {
   pose(A, { head: { ...A.pose.head, tilt: 4 + 4 * k1 } }); pose(B, { head: { ...B.pose.head, tilt: -6 - 7 * nose + 3 * Math.sin(s * 20) * nose } });
   const ca = cam(A, pa, 0), cb = cam(B, [pr[0], pr[1] - 10, pr[2]], 0), kids = paint(A, ca, { ink: 5 }) + paint(B, cb, { ink: 5 });
   // Mom: her kiss lies on their foreheads
-  if (!KISS) { const m0 = N.bedKiss({ a: MOM }), st = m0.at(0).people[0], c = cam(st, [mx, my, mk], m0.view), w = (p, z) => onScreen(c, p, z), zs = c.z(solved(st).J.pelvis); const h1 = w([pa[0] - 14, pa[1] - 66], zs + .55), h2 = w([pr[0] - 24, pr[1] - 66], zs + .75); KISS = { c, m: N.bedKiss({ a: MOM, h1, h2, walk: [w([470, 1520], zs + 1.3), w([pr[0] - 16, pr[1] + 36], zs + 1.15)] }) }; }
+  if (!KISS) { const m0 = N.bedKiss({ a: MOM }), st = m0.at(0).people[0], c = cam(st, [mx, my, mk], m0.view), w = (p, z) => onScreen(c, p, z), zs = c.z(solved(st).J.pelvis); const h1 = w([pa[0] - 14, pa[1] - 66], zs + .55), h2 = w([pr[0] - 24, pr[1] - 66], zs + .75); KISS = { c, m: N.bedKiss({ a: MOM, h1, h2, walk: [w([470, 1520], zs + 1.3), w([pr[0] - 14, pr[1] - 6], zs + 1.15)] }) }; }
   const st = KISS.m.at(mt).people[0], mom = paint(st, KISS.c); st.face = { ...st.face, talk: x.talk("L11", t) };
   // the window: nobody sees it
   const from = W(4) - .1, on = seg(s, from, from + .5), [wx, wy, wk] = V.BED.people.witch, beat = (W(15) - W(4)) / 6, ph = (s - W(4)) / beat, tap = s < W(4) ? 0 : Math.max(0, 1 - Math.abs((ph % 1) - .5) * 3.2) ** 1.5, q = [[0, .21, 1.15], [0, .91, 1.15], [0, .91, 1.95], [0, .21, 1.95]].map((v) => R.at(v)), id = NB.uid("w");
-  const w = on > 0 ? witch("window", { x: wx + 58, y: wy - 20 + 60 * (1 - on), k: 200, t, points: { on, size: 2.4, look: [-.6, .8] } }) : null, hd = on > 0 ? witch("window", { x: wx, y: wy, k: 330, t, points: { on: 0 }, fing: { ang: -98 - 9 * tap, len: .8 }, tip: [wx - 62 + 16 * tap, lerp(960, 566, on) - 26 * tap] }) : null;
+  const w = on > 0 ? witch("window", { x: wx + 84, y: wy - 20 + 60 * (1 - on), k: 200, t, points: { on, size: 2.4, look: [-.6, .8] } }) : null, hd = on > 0 ? witch("window", { x: wx, y: wy, k: 330, t, points: { on: 0 }, fing: { ang: -98 - 9 * tap, len: .8 }, tip: [wx - 62 + 16 * tap, lerp(960, 566, on) - 26 * tap] }) : null;
   const iron = [1, 2, 3, 4, 5].map((i) => { const u = lerp(.21, .91, i / 6), a = R.at([-.05, u, 1.12]), b = R.at([-.05, u, 1.98]); return `M${r1(a.x)},${r1(a.y)}L${r1(b.x)},${r1(b.y)}`; }).join("");
   const win = w ? `<clipPath id="${id}"><path d="M${q.map((p) => `${r1(p.x)},${r1(p.y)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${w.back}${w.front}<path d="${iron}" stroke="${NB.INK}" stroke-width="17" fill="none"/><path d="${iron}" stroke="${M.winBar}" stroke-width="10" fill="none"/>${hd.handsUnder}${hd.hands}</g>` : "";
   return wrap({ z: lerp(1.0, 1.05, ease(x.u)), at: [620, 960] }, R.back + win + R.mid + kids + R.front + paint(st, KISS.c) + R.light);
@@ -221,8 +228,8 @@ function s13A(x) {
   A.face = { expr: "asleep", blink: 1 }; pose(A, { head: { yaw: 10, tilt: 12, nod: 4 }, breath: Math.sin(s * 1.7), breathAmp: .03 });
   const st = MV.peep.at(s + .5).people[0], c = floorCam(R, [1.36, .3], -118), kh = R.at("keyhole"); st.face = { expr: { name: "hope", mo: .02 }, look: [-.6, 0], blink: blinkAt(t, 3) };
   const tip = 12 * bump((s - W(0)) / .5) - 12 * bump((s - W(4)) / .5) + 5 * Math.sin(s * 3); pose(st, { pitch: 8, bend: 6, head: { yaw: 8, nod: 4, tilt: tip } });
-  const h = c.px(solved(st).J.head); c.x += kh.x + 96 - h[0]; c.y += kh.y + 62 - h[1]; hold(st, "L", c, [kh.x + 4, kh.y + 156], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: -.1, pole: [.7, -1, 0] }); hold(st, "R", c, [kh.x + 86, kh.y + 186], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: 0, pole: [.7, -1, 0] });
-  return wrap({ z: lerp(1.0, 1.06, s / 1.57), at: [600, 1100], dy: -100 }, R.back + paint(st, c, { dir: -1, col: "#a8d4ff" }) + R.mid + paint(A, ca) + R.front + NX.ribbonEmpty({ x: rib.x + 120, y: rib.y - 118, k: 330 }).svg + R.light);
+  const h = c.px(solved(st).J.head); c.x += kh.x + 96 - h[0]; c.y += kh.y + 14 - h[1]; hold(st, "L", c, [kh.x + 2, kh.y + 112], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: -.1, pole: [.7, -1, 0] }); hold(st, "R", c, [kh.x + 78, kh.y + 150], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: 0, pole: [.7, -1, 0] });
+  return wrap({ z: lerp(1.0, 1.06, s / 1.57), at: [600, 1100], dy: -100 }, R.back + `<g id="nbm13">${R.mid}</g>` + paint(st, c, { dir: -1, col: E.pointG }) + `<clipPath id="nbq13"><rect x="-200" y="1150" width="1500" height="1400"/></clipPath><g clip-path="url(#nbq13)"><use href="#nbm13"/></g>` + paint(A, ca) + R.front + NX.ribbonEmpty({ x: rib.x + 120, y: rib.y - 118, k: 330 }).svg + R.light);
 }
 
 // 21: blows on the door in the rain; he runs, she catches him round the chest
