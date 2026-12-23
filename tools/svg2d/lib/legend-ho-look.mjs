@@ -139,6 +139,8 @@ const TABLE = [
   ["silk", "#c02c3c", "#d43c34", "#b83044", "#d43830", "#c85858", "#a82c40"],
   ["silkD", "#6c1428", "#802024", "#641a30", "#7c1c22", "#8c3438", "#5a1830"],
   ["silkL", "#ec6458", "#fc7848", "#e0685c", "#fc7448", "#e89488", "#cc6058"],
+  ["mkA", "#ff0000", "#00ff00", "#000000", "#000000", "#0000ff", "#000000"],   // not a colour: how much night / eve / morn is in the mood now (r, g, b), for the places
+  ["mkB", "#000000", "#000000", "#00ff00", "#0000ff", "#000000", "#ff0000"],   // the same: rain / grave / room
 ];
 export const E = { ink: INK, flame: "#ffb040", flameCore: "#fff4c8", flameEdge: "#ff7a28", halo: "#ff9a3c", ear: "#f09a62", earD: "#b8543c", earL: "#ffcf96", earGlow: "#ff8a3c", glass: "#cfe6ee", glassLine: "#f4fcff", glassGlow: "#9fdcf0", mark: "#0c0a14", imag: "#c8a050", imagD: "#7c6438", cold: "#e8fbff",
   deep: "#050910", deepLit: "#4c8c9c", wave: "#1f5c8c", waveD: "#143a64", waveL: "#5ca4c4", waveFoam: "#f4ecd4", scroll: "#e4cc94", fire: "#e0582c", water: "#a8dce8", tear: "#dff6ff", white: "#f8f4ec", cloudEye: "#dfe8e8", cloudEyeD: "#a8bcc4", iris: "#4a2c24", pupil: "#140c14", glint: "#fffdf6", rimSea: "#6fe0c4", rimMoon: "#bcd8f0", rimWarm: "#ffc074", bubble: "#c4eef0", vig: "#071420" };
