@@ -32,7 +32,7 @@ const { M, E, lerp, clamp, mix, uid } = TY, D = Math.PI / 180, L2 = (a, b, u) =>
 const ownIds = (svg) => { const m = {}; return svg.replace(/(id="|#)(lz\w+)/g, (_, a, b) => a + (m[b] ??= uid("h"))); };     // the hands' helper counts its ids elsewhere
 
 // ---------- cloth: the rose blouse with its small white flowers = ONE pattern per call; the batik = one more
-function blouse(k, rot = 0, [ox, oy] = [0, 0]) {
+export function blouse(k, rot = 0, [ox, oy] = [0, 0]) {
   const id = uid("b"), w = .5 * k, f = (x, y, r, a0) => { let d = ""; for (let i = 0; i < 5; i++) { const a = a0 + i * Math.PI * .4, c = Math.cos(a), s = Math.sin(a), q = (u, v) => `${R1(x + (c * u - s * v) * r)} ${R1(y + (s * u + c * v) * r)}`; d += `M${q(.18, 0)}C${q(.5, -.5)} ${q(1.05, -.42)} ${q(1.02, 0)}C${q(1.05, .42)} ${q(.5, .5)} ${q(.18, 0)}Z`; } return d; };
   const g = [[.15, .14, .07, .3], [.38, .38, .062, 1.1], [.4, .08, .03, 0], [.1, .37, .028, .8]].map(([x, y, r, a]) => f(x * k, y * k, r * k, a)).join("");
   return { def: `<pattern id="${id}" width="${R1(w)}" height="${R1(w)}" patternUnits="userSpaceOnUse" patternTransform="translate(${R1(ox)} ${R1(oy)}) rotate(${R1(rot)})"><path d="${g}" fill="${M.blouseF}"/><path d="M${R1(.15 * k)} ${R1(.14 * k)}h.1M${R1(.38 * k)} ${R1(.38 * k)}h.1" stroke="${M.blouseD}" stroke-width="${R1(.028 * k)}" stroke-linecap="round"/></pattern>`, fill: `url(#${id})` };
@@ -41,11 +41,11 @@ export function batik(k, rot = 0, [ox, oy] = [0, 0]) {     // diagonal bands: in
   const id = uid("s"), w = .62 * k, h = .44 * k, q = (v) => R1(v * k);
   return { def: `<pattern id="${id}" width="${R1(w)}" height="${R1(h)}" patternUnits="userSpaceOnUse" patternTransform="translate(${R1(ox)} ${R1(oy)}) rotate(${R1(rot)})"><rect width="100%" height="100%" fill="${M.sarong}"/><rect width="${q(.26)}" height="100%" fill="${M.sarongB}"/><path d="M${q(.005)} 0V${q(.5)}M${q(.265)} 0V${q(.5)}M${q(.3)} 0V${q(.5)}M${q(.585)} 0V${q(.5)}" stroke="${M.sarongL}" stroke-width="${q(.018)}"/><path d="M${q(.13)} ${q(.05)}l${q(.045)} ${q(.06)}l${q(-.045)} ${q(.06)}l${q(-.045)} ${q(-.06)}ZM${q(.13)} ${q(.27)}l${q(.045)} ${q(.06)}l${q(-.045)} ${q(.06)}l${q(-.045)} ${q(-.06)}ZM${q(.35)} ${q(.18)}q${q(.02)} ${q(-.11)} ${q(.18)} ${q(-.13)}q${q(-.02)} ${q(.12)} ${q(-.18)} ${q(.13)}ZM${q(.35)} ${q(.4)}q${q(.02)} ${q(-.11)} ${q(.18)} ${q(-.13)}q${q(-.02)} ${q(.12)} ${q(-.18)} ${q(.13)}Z" fill="${M.sarongL}" opacity=".85"/></pattern>`, fill: `url(#${id})` };
 }
-const cloth = (P, C, base, inside = "", w = 0, inkP2 = null) => { const d = typeof P === "string" ? P : path(P); return fillP(d, base) + (C ? fillP(d, C.fill) : "") + clipped(d, inside) + (w ? inkP(inkP2 ? path(inkP2, false) : d, w) : ""); };
+export const cloth = (P, C, base, inside = "", w = 0, inkP2 = null) => { const d = typeof P === "string" ? P : path(P); return fillP(d, base) + (C ? fillP(d, C.fill) : "") + clipped(d, inside) + (w ? inkP(inkP2 ? path(inkP2, false) : d, w) : ""); };
 
 // an arm in her sleeve: shoulder -> elbow -> wrist (px). Upper arm and forearm are two soft tubes in ONE outline; a crease shows where the elbow is folded. The hand of the cast sits on the wrist.
 // body: [x, y] = the middle of the trunk: the sleeve grows out of the shoulder there (no ring of ink)
-function arm(S, El, Wr, k, o) {
+export function arm(S, El, Wr, k, o) {
   const w0 = o.w0 ?? .185, lw = LW(k), dir = Math.atan2(Wr[1] - El[1], Wr[0] - El[0]) / D, bow = (a, b, h) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return [(a[0] + b[0]) / 2 - dy * h, (a[1] + b[1]) / 2 + dx * h]; };
   const cr = (El[0] - S[0]) * (Wr[1] - El[1]) - (El[1] - S[1]) * (Wr[0] - El[0]) > 0 ? 1 : -1, CU = sample([S, bow(S, El, -.035 * cr), El], 5), CF = sample([El, bow(El, Wr, -.03 * cr), Wr], 5), n = CU.length, nf = CF.length;
   const TU = tubePts(CU, (v) => k * lerp(w0, .166, v), { root: true }), TF = tubePts(CF, (v) => k * lerp(.166, .15, v), { tip: false, root: true }), LU = TU.slice(0, n), RU = TU.slice(n + 3, 2 * n + 3).reverse(), LF = TF.slice(0, nf), RF = TF.slice(nf, 2 * nf).reverse(), dU = path(TU), sq = TF.map((p, i) => (i === nf - 1 || i === nf ? [p[0], p[1], 1] : p)), dF = path(sq), F = blouse(k, dir, S);
@@ -61,7 +61,7 @@ function arm(S, El, Wr, k, o) {
   const hs = ownIds(hd.svg), bare = o.bare ? ownIds(LZH.hand(o.pose, { ...H, x: Wr[0], y: Wr[1], fdir: null }).svg) : ""; return { svg: hs + s, sleeve: s, handSvg: bare || hs, hand: hd };
 }
 // the open neck: skin, two bands that cross low
-function collar(P, k, SK, [l, m, r], [nl, nr], lw) {
+export function collar(P, k, SK, [l, m, r], [nl, nr], lw) {
   const d = path([P(...nl, 1), P(...l), P(...m, 1), P(...r), P(...nr, 1)]), w = .075 * k;
   return fillP(d, SK.f) + clipped(d, fillP(path([P(...nl), P((nl[0] + m[0]) / 2, nl[1] + .1), P((nr[0] + m[0]) / 2, nr[1] + .12), P(...nr), P(nr[0], nr[1] - .4), P(nl[0], nl[1] - .4)]), SK.s, .6)) + [[nl, l, m], [nr, r, m]].map((L, i) => { const Q = sample(L.map((p) => P(...p)), 5); return brush(Q, Q.map(() => w + lw * 1.7)) + brush(Q, Q.map(() => w), M.blouseL) + stroke(Q.map((p) => [p[0] + .012 * k, p[1] + .02 * k]), .012 * k, M.blouseD, .8); }).join("");
 }

@@ -17,9 +17,9 @@ import * as JT from "./legend-toy-jetty.mjs";
 import * as TK from "./folklore/cast/toyol-kit.mjs";
 import { toyolFace } from "./folklore/cast/toyol.mjs";
 import { foot, spot, SPOTS } from "./folklore/cast/ty-feet.mjs";
-import { mamaSkin, blinkAt as momBlink } from "./folklore/cast/ty-mama-head.mjs";
-import { mamaLying, mamaSit, MAMA_MOVES } from "./folklore/cast/ty-mama.mjs";
-import { adi, adiAt, adiHead, limb, bag, ADI_MOVES, blinkAt as adiBlink } from "./folklore/cast/ty-adi.mjs";
+import { mamaHead, mamaSkin, blinkAt as momBlink } from "./folklore/cast/ty-mama-head.mjs";
+import { mamaLying, mamaSit, MAMA_MOVES, blouse as momBlouse, batik, collar as momCollar, cloth as momCloth, arm as momArm } from "./folklore/cast/ty-mama.mjs";
+import { adi, adiAt, adiHead, limb, bag, checks, ADI_MOVES, blinkAt as adiBlink } from "./folklore/cast/ty-adi.mjs";
 import { path, sample, tubePts, LW, fillP, inkP, stroke, brush, clipped, rimIn } from "./folklore/cast/ty-adi-head.mjs";
 import * as LZ from "./legend-lz-look.mjs";
 import * as LZH from "./folklore/cast/lz-hands.mjs";
@@ -149,6 +149,43 @@ export function jetty(st = {}) {
   const js = st.jar ? c.px(st.jar) : null, j = js ? PR.jar(js[0], js[1], st.jarW ?? 165, { lid: 1, string: 1, stone: 1, tilt: st.tilt ?? 0, shadow: 0, t, rim }).svg : "", so = js ? [{ id: "jar", z: (q) => q.z(st.jar), svg: () => j, sign: (p, q) => { const s = q.px(p); return Math.hypot((s[0] - js[0]) / 90, (s[1] - js[1]) / 110) < 1 ? (q.z(p) > q.z(st.jar) - .05 ? 1 : -1) : 0; }, inside: () => 0 }] : [];
   return cam(st, Y.back + scene(f.people, so, c).svg + Y.front);
 }
+// 25a, the second half: suddenly close, cheek at cheek. Soft puppets (the base has no such hug): he comes from the left with his side and back to us and hangs round her neck, his hands lie behind her nape; both her arms hold his back.
+// st: t, s = seconds since the cut (he lands, swings out within 0.4 s, then they rock left and right and laugh), cam, view = the camera of the sea behind them
+export function hugClose(st = {}) {
+  const t = st.t ?? 0, s = Math.max(0, st.s ?? 1), Y = JT.jetty({ t, splash: st.splash ?? null }), rim = { side: -1, col: E.sunRim, a: .9 }, rimR = { side: 1, col: E.sunRim, a: .7 };
+  const land = Math.exp(-s * 6.5) * Math.cos(s * 10.5), RK = (q) => Math.sin(q * 5.4 - .5) * eio((q + .1) / .35), rock = 2.5 * RK(s), late = RK(s - .13), joy = Math.sin(t * 27) * (.6 + .4 * Math.sin(t * 6.1)), sq = eio(s / .4) * .5 * (1 + Math.sin(s * 5.4 - 1.6));
+  const K = 392, mx = 690 + 16 * land, my = 800 + 7 * land + 2.4 * joy, k = 350, ax = 414 - 62 * land + 5 * sq, ay = 934 + 30 * land - 2.4 * joy;
+  const m = (a, b, c) => [mx + a * K, my + b * K, ...(c ? [1] : [])], a = (u, v, c) => [ax + (u + .06 * land * v) * k, ay + v * k, ...(c ? [1] : [])], P = (F, L) => L.map((q) => F(...q)), SK = mamaSkin(.7), lm = LW(K), la = LW(k);
+  const past = (q) => { const d = q - t, z = Math.max(0, s + d), l = Math.exp(-z * 6.5) * Math.cos(z * 10.5); return { x: 414 - 62 * l, y: 934 + 30 * l, yaw: 24, roll: 11 - 3 * RK(z) }; };
+  const HM = mamaHead({ x: mx, y: my, k: K, yaw: -23, pitch: -3, roll: -9 - 2.4 * late, expr: { name: "laugh" }, talk: .3 + .3 * joy, state: .7, t, seed: 4, look: [-.4, .1], rim: rimR, owner: "mom" });
+  const HA = adiHead({ x: ax, y: ay, k, yaw: 24, pitch: -4, roll: 11 - 3 * late, expr: "laugh", talk: .3 - .3 * joy, blink: Math.max(eio((s - .28) / .16) * (1 - eio((s - .82) / .18))), look: [.3, .05], t, seed: 8, past, rim });
+  // her: collar and blouse three-quarter to the left, the batik below it
+  const F = momBlouse(K, -3, m(0, .8)), B = batik(K, 14, m(0, 2.5)), nk = HM.at.neckTop, neck = path([[nk[0] - .15 * K, nk[1] - .1 * K, 1], [nk[0] - .15 * K, nk[1] + .12 * K], [nk[0] - .22 * K, nk[1] + .4 * K, 1], [nk[0] + .24 * K, nk[1] + .4 * K, 1], [nk[0] + .15 * K, nk[1] + .12 * K], [nk[0] + .15 * K, nk[1] - .1 * K, 1]]);
+  let her = F.def + B.def + momCloth(P(m, [[-.55, 2.3, 1], [-.62, 2.7], [-.66, 3.4, 1], [.72, 3.4, 1], [.66, 2.7], [.56, 2.3, 1]]), B, M.sarong, fillP(path(P(m, [[.3, 2.2], [.42, 2.8], [.4, 3.5], [.9, 3.5], [.9, 2.2]])), M.sarongD, .55), lm);
+  her += fillP(neck, SK.f) + clipped(neck, fillP(path([[nk[0] - .3 * K, nk[1] - .2 * K], [nk[0] + .3 * K, nk[1] - .2 * K], [nk[0] + .3 * K, nk[1] + .12 * K], [nk[0], nk[1] + .22 * K], [nk[0] - .3 * K, nk[1] + .1 * K]]), SK.s, .7)) + inkP(neck, lm);
+  her += momCloth(P(m, [[-.17, .57], [-.38, .67], [-.55, .8], [-.6, 1.05], [-.5, 1.6], [-.58, 2.5, 1], [.64, 2.5, 1], [.56, 2.0], [.5, 1.62], [.56, 1.3], [.64, 1.02], [.57, .8], [.39, .67], [.18, .56], [-.06, .74]]), F, M.blouse, fillP(path(P(m, [[.36, .6], [.42, 1.1], [.3, 1.6], [.38, 2.6], [1, 2.6], [1, .6]])), M.blouseD, .5) + fillP(path(P(m, [[-.7, .9], [-.2, 1.0], [-.12, 1.5], [-.2, 2.6], [-.8, 2.6]])), M.blouseD, .5) + stroke(P(m, [[.26, 1.62], [.36, 1.75], [.46, 1.78]]), .02 * K, M.blouseD) + stroke(P(m, [[.1, 2.0], [.24, 2.12], [.42, 2.14]]), .02 * K, M.blouseD) + rimIn(P(m, [[-.17, .57], [-.6, 1.05], [-.58, 2.5], [.64, 2.5], [.5, 1.62], [.64, 1.02], [.57, .8], [.39, .67], [.18, .56]]), rimR), lm);
+  her += momCollar(m, K, SK, [[-.2, .84], [-.08, 1.1], [.1, .84]], [[-.18, .59], [.16, .58]], lm);
+  // his arm goes up over her shoulder and round her nape: the hand is behind her, her low bun lies over the wrist
+  const Sh = a(.02, .82), W = [mx + .33 * K, my + .37 * K], El = [lerp(Sh[0], W[0], .5) + 8, Math.max(Sh[1], W[1]) + (.13 + .05 * land) * k], C = sample([Sh, [lerp(Sh[0], El[0], .5), lerp(Sh[1], El[1], .5) + .05 * k], El, [lerp(El[0], W[0], .5) + .04 * k, lerp(El[1], W[1], .5) + .07 * k], W], 5), T = tubePts(C, (v) => k * lerp(.128, .095, v), { root: true, tip: false }), ad = path(T), n = C.length;
+  const round = fillP(ad, M.skin) + clipped(ad, fillP(path([...C.map((q) => [q[0] + .01 * k, q[1] + .045 * k]), ...C.map((q) => [q[0] + .05 * k, q[1] + .3 * k]).reverse()]), M.skinS, .75) + stroke(C.slice(3, -3).map((q) => [q[0], q[1] - .06 * k]), .035 * k, M.skinL, .8)) + inkP(ad, la) + stroke([[El[0] - .06 * k, El[1] - .03 * k], [El[0] + .0 * k, El[1] - .055 * k], [El[0] + .05 * k, El[1] - .05 * k]], la * .8, mix(M.skinS, E.ink, .5));
+  const lies = brush(C.slice(5), C.slice(5).map((_, i, q) => .3 * k * Math.sin(Math.PI * clamp((i + 1.5) / q.length, .1, .9))), M.blouseD, .55);
+  logArm({ owner: "adi.R", shoulder: Sh, elbow: C[Math.round(n * .52)], wrist: W, headH: k, headW: .84 * k, handLen: .5 * k, side: true, holding: true, edge: true });
+  // him from the side and a little from behind: neck, vest with its armhole, the checked cloth
+  const V = P(a, [[-.36, .6, 1], [-.22, .57, 1], [-.13, .72], [.12, .86, 1], [.27, 1.1], [.27, 1.55], [.24, 2.02, 1], [-.1, 2.08], [-.44, 2.0, 1], [-.5, 1.6], [-.56, 1.2], [-.52, .84]]), vd = path(V), qk = checks(...a(-.4, 2), k, -4), q0 = P(a, [[-.44, 1.92, 1], [-.52, 2.3], [-.6, 3.4, 1], [.42, 3.4, 1], [.34, 2.4], [.25, 1.94, 1], [-.1, 2.0]]), qd = path(q0), nkA = P(a, [[-.2, .3, 1], [-.2, .5], [-.4, .7], [-.4, 1.0, 1], [.2, 1.0, 1], [.12, .78], [.06, .56], [.08, .3, 1]]), nd = path(nkA), ik = mix(M.vestD, E.ink, .6);
+  let him = fillP(nd, M.skin) + clipped(nd, fillP(path(P(a, [[-.3, .3], [.2, .3], [.1, .6], [-.1, .66], [-.24, .52]])), M.skinS, .7)) + inkP(nd, la);
+  him += qk.def + fillP(qd, M.check) + `<path d="${qd}" fill="url(#${qk.id})"/>` + clipped(qd, fillP(path(P(a, [[-.7, 1.9], [-.34, 1.94], [-.3, 2.6], [-.36, 3.5], [-.8, 3.5]])), mix(M.checkD, E.ink, .35), .5) + stroke(P(a, [[.1, 2.06], [.0, 2.5], [.02, 3.1]]), la, mix(M.checkD, E.ink, .6)) + rimIn(q0, rim)) + inkP(qd, la);
+  him += fillP(vd, M.vest) + clipped(vd, fillP(path(P(a, [[.02, .9], [.04, 1.3], [-.04, 1.7], [0, 2.2], [.5, 2.2], [.5, .8]])), M.vestD, .6) + fillP(path(P(a, [[-.6, .9], [-.46, .94], [-.42, 1.4], [-.4, 2.1], [-.6, 2.1]])), M.vestL, .6) + [[[-.36, 1.62], [-.2, 1.72], [0, 1.74]], [[-.42, 1.84], [-.24, 1.9], [-.04, 1.89]], [[.22, 1.2], [.1, 1.3], [-.02, 1.3]]].map((q) => stroke(P(a, q), la * .7, ik)).join("") + rimIn(V, rim)) + inkP(vd, la);
+  const hole = path(P(a, [[-.16, .64], [.02, .66], [.16, .8], [.16, 1.0], [.02, 1.1], [-.13, 1.02], [-.2, .84]])); him += fillP(hole, M.skin) + clipped(hole, stroke(P(a, [[-.16, .9], [-.06, 1.06], [.1, 1.04]]), .06 * k, M.skinS, .8)) + inkP(hole, la * .8);
+  const cord = sample(P(a, [[-.27, .585], [-.2, .53], [-.08, .56], [.04, .66]]), 4); him += brush(cord, cord.map(() => .022 * k + la * .8)) + brush(cord, cord.map(() => .022 * k), M.cord);
+  // the arm grows out of the shoulder: no ring of ink there
+  const joint = fillP(path(P(a, [[-.13, .74], [-.02, .69], [.1, .72], [.15, .82], [.14, .93], [.04, .99], [-.1, .94]])), M.skin);
+  // her arms: three soft fingers of the far hand come round his back, the near arm lies across him, the hand flat on his back
+  const pat = 5 * Math.sin(t * 9) * eio((s - .5) / .3), FG = P(a, [[-.72, 1.02, 1], [-.5, .98], [-.35, .985], [-.3, 1.03], [-.345, 1.075], [-.29, 1.085], [-.265, 1.135], [-.315, 1.175], [-.3, 1.19], [-.3, 1.245], [-.37, 1.27], [-.52, 1.265], [-.72, 1.28, 1]].map(([u, v, c]) => [u, v - .13, ...(c ? [c] : [])])), fg = path(FG), back = path([...P(a, [[-.36, .6, 1], [-.22, .57, 1], [.6, .57, 1], [.6, 2, 1]]), ...V.slice(-4)]), bid = uid("c");
+  const far = `<clipPath id="${bid}"><path d="${back}"/></clipPath><g clip-path="url(#${bid})">` + fillP(path(FG.map(([x, y]) => [x + .02 * k, y + .045 * k])), M.vestD, .7) + fillP(fg, SK.f) + clipped(fg, fillP(path(P(a, [[-.8, 1.07], [-.4, 1.085], [-.25, 1.07], [-.25, 1.3], [-.8, 1.3]])), SK.s, .7)) + inkP(fg, lm) + stroke(P(a, [[-.345, 0.945], [-.42, 0.95], [-.48, 0.955]]), lm * .7, mix(SK.s, E.ink, .5)) + stroke(P(a, [[-.315, 1.045], [-.4, 1.05], [-.46, 1.05]]), lm * .7, mix(SK.s, E.ink, .5)) + "</g>";
+  const nS = m(.5, .98), nW = [a(.2, 1.42)[0], a(.22, 1.5)[1] + pat], nE = [nS[0] - .16 * K, nS[1] + .78 * K], near = momArm(nS, nE, nW, K, { state: .7, pose: "open", side: -1, aim: 184, name: "L", fore: 1, w0: .2, shade: "R", body: m(0, 1.5) });
+  const rot = `rotate(${R1(rock + 1.4 * land)} 560 2050)`;
+  return `<g transform="${TP.cam(st.view?.z ?? 1.74, st.view?.at ?? [520, 720], st.view?.d ?? [0, 0], 0)}">${Y.back}${Y.front}</g>` + cam(st, `<g transform="${rot}">${her}${lies}${him}${far}${round}${joint}${HM.back}${HM.front}${near.svg}${HA.back}${HA.front}</g>`);
+}
 export const deep = (st = {}) => cam(st, JT.deep({ t: st.t ?? 0, u: st.u ?? .5, bubbles: st.bubbles ?? 1, lastBubble: st.lastBubble ?? 0 }).svg);
 // ---------------------------------------------------------------- 27 CRACK
 export function crack(st = {}) {
@@ -239,6 +276,7 @@ const S = {
       floor: { shake: mv(t, L.at, .15) * (1 - mv(t, L.voEnd, .2)), tired: mv(t, on - .1, .4) }, mom: { talk: x.talk("L14", t), look: [-.8, .1] }, adi: { expr: t < on ? "brave" : "worried", ...(t > on ? { look: [.9, -.1] } : {}) } });
   },
   "25a"(t, x) {
+    const tc = x.cues.hug - .1; if (t >= tc) return hugClose({ t, s: t - tc, splash: x.cues.splash, cam: { z: lerp(1.2, 1.25, clamp((t - tc) / (x.t1 - tc))), at: [545, 860] } });   // the cut ON the hug
     const sp = x.cues.splash, u = clamp((t - x.t0) / (sp - x.t0)), h = x.cues.hug, hg = back(t, h - .4, .98, .02), tn = mv(t, h - .5, .1), J = [lerp(1.2, 1.72, u), 1.42 + .5 * u - .92 * u * u, 0];
     return jetty({ t, cam: push(x, 1.13, 1.2, [520, 720]), splash: t > sp ? sp : null, jar: t < sp ? J : null, tilt: 30 * u, q: { push: 1 - mv(t, sp - .05, .4), hug: Math.min(1, hg), jar: [1.2, 1.42, 0], rock0: h, lookM: V3([.8, .7], [-.3, .2], tn), lookA: V3([.8, .7], [.3, -.1], tn),
       faceM: { expr: { from: "calmEyesOpen", to: "laugh", u: mv(t, h - .42, .3) } }, faceA: { expr: { from: "holdBreath", to: "laugh", u: mv(t, h - .5, .25) } } } });
