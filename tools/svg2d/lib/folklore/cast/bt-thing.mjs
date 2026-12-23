@@ -6,13 +6,13 @@
 //   swing 1, shed 1 (amount of both), show 0..1 (0 nothing; .3-.6 = you can't see it: snow caps, icicles, claw tips, broken lines; .6-1 the rest lands in flakes; 1 full), gust 0..1 (streams off to the right, 1 = gone),
 //   lit 0..1 + lamp [x, y] (amber through the ice, from that point; it stays black in the holes). Heads also: yaw, roll, eyes 0..1 + look [-1..1, -1..1] (the OLD WOMAN rolls her eyes up; eyesMan, eyesGirl), crack 0..1, talk 0..1 (only the flakes
 //   in the hole tremble, never a lip), breathFrom [x, y] (Mio's mouth: her breath is drawn into the hole), inhale 0 = off.
-//   "hook"      HOOK. + open 0..1 (claw), near px (closer to her: head and claw), claw { x, y } (where her cheek ends; default BP). Claw in T.claws. Moves: 1: open 0 -> 1 in 0.4-1.3 s. 3: gust 0 -> 1 in 0.35 s, then show 0 -> .5 (caps, claws), -> 1, near: 40.
+//   "hook"      HOOK, key I1. + open 0..1 (the big claw from the left: 0 curled round her cheek = FRAME 0, 1 spread wide round her head), near px (closer to her: head and claw), tipX 455 (where its tips end; her face begins at 480), tipY 0 (whole claw up / down). Its arm comes over from behind the masks (T.back) and once more over the set (T.claws); the second, smaller hand waits still at the right edge. Moves: 1: open 0 -> 1 in 0.4-1.3 s. 3: gust 0 -> 1 in 0.35 s, then show 0 -> .5 (caps, claws), -> 1, near: 40.
 //   "ear"       EARF. + lean 0..1 (from outside the frame to behind her ear)          "masks"  MASKS. + down 0..1 (comes down from above). Shot 5c: lit 0, eyes 0 -> 1 on "home"; shot 7: lit .9, lamp = BP lantern, talk.
 //   "rise"      RISE. + lift 0..1 (the arm takes the lantern from the snow to over the eaves; the light goes up through legs, chest, neck by itself). Hang the lantern's stick at at.lamp (the fist); at.lampFor = the lantern's middle that lights it. Fist in T.claws.
 //   "walkAway"  from behind. view "LONG" (default) | "FRONTH", side 1 | -1 (head hangs right | left of the body), phase (0..1 = two steps, leave out = stands), ground (y of the snow), lampAt [x, y] (fist that carries the lantern), k 60-250. at.lamp, at.feet, at.hollow.
 //   "far"       CORNER. x, y = THE LIGHT, k 34 (hh of the shape), side -1 | 1, a 0..1, phase.
 //   "cape"      GRAB. grips [[x, y], [x, y]] (her mittens; default BP hands), drain 0..1 (the ice leaves the straw from the grips on). at.grips.
-//   "break"     BREAK. u 0..1 (turns round, over her right side: 0 back, 1 over us; give it 0.4 s), crack 0..1, fall 0..1 (1.15 s long: man, woman, girl, skull, neck, body; the heap comes to rest in T.front). After fall 1 draw heap() alone, same place, no pop.
+//   "break"     BREAK. u 0..1 (turns round, over her right side: 0 back, 1 over us; give it 0.4 s; its own snow whips round it and hides the change at u .25-.43), crack 0..1, fall 0..1 (1.15 s long: man, woman, girl, skull, neck, body; the heap comes to rest in T.front). After fall 1 draw heap() alone, same place, no pop.
 //   heap(o) -> svg   x, y (ground), w, u 0..1 (comes together; 1), t (steam), steam 1 | 0, lit + lamp.
 //   stickClaw(o) -> { under, frost, claws, at }   STICK: u 0..1 (comes in from the right to .22, then lobe after lobe round the wood), frost 0..1 (runs along the stick to x = frostTo), x, y (the grip), k, lit. Draw: under, the stick, frost, her mitten, claws.
 //   stepClaw(o) -> { claws, at }   STEP: x, y = where the middle tip is (keep it 25 px behind her heel, 4 f late), open, k, t.
@@ -24,7 +24,7 @@ import * as BP from "../../legend-bt-plan.mjs";
 import { facets, iceTube, shell, icicles, rowOfIcicles, snowCap, hole, inhale, mask, claw, arm, straw, strands, burst, landed, item, shard, chip, inkOf, clipTo, lineW, poly, frame, h2, lerp, clamp, ease, num, D, TAU } from "./bt-ice.mjs";
 import { path, sample } from "./kun-hands.mjs";
 import { cheekClaw } from "./bt-mice-claw.mjs";
-import { logHead, logLeg } from "../../limbs.mjs";
+import { logArm, logHead, logLeg } from "../../limbs.mjs";
 const { M, E, mix } = BT;
 const pth = (d, f, op = 1) => d ? `<path d="${d}" fill="${f}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>` : "";
 const strk = (d, c, w, op = 1) => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${num(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>` : "";
@@ -141,6 +141,7 @@ function leftArm(B, W, st, k, K, s1) {
   const U = [q(330, -640, 1), q(190, -668, 0.9), q(70, -610, 0.7), q(-14, -480, 0.5), q(-50, -320, 0.3), q(-52, -170, 0.1)], up = iceTube(U, (s) => k * (0.2 - 0.05 * s + 0.012 * Math.sin(s * 17)), { k, seed: 27, len: 1.35, gap: 0.3, ink: 0, size: 0.19, chips: 0.1, inside: sunk(...q(20, -560), 0.2 * k, -30), ...lit });
   const fo = iceTube([q(-66, -250), q(-56, -150), q(-24, -70), q(6, 0), q(26, 34)], (s) => k * (0.142 - 0.036 * s + 0.01 * Math.sin(s * 13)), { k, seed: 29, len: 0.55, gap: 0.24, ink: 0, size: 0.17, chips: 0.1, ...lit });
   const svg = shell([up, fo], { k }); B.both(icicles(rowOfIcicles([q(90, -540), q(160, -590), q(250, -560)], { n: 5, len: [0.06 * k, 0.26 * k], seed: 17 }), { k: k * 0.9, warm: st.lit })); B.ice(svg, up.outline, k, 15); B.both(snowCap([q(-70, -560, 0.6), q(10, -690, 0.7), q(120, -764, 0.8), q(240, -770, 0.9), q(330, -740, 1)], { k, h: 0.15 * k, over: 0.08 * k, seed: 19 }));
+  logArm({ owner: "thing.L", shoulder: U[2], elbow: U[5], wrist: W, k: 1, headH: k, sleeveW: 0.3 * k, side: true, edge: true });
   // once more in front of the set, but never over a mask
   return { fore: (man) => clipTo(`M-200 ${num(W[1] - 300 * K)}H1300V2100H-200z`, clipTo(`M-400 -400H1500V2400H-400z${poly(man)}`, svg + strands([{ x: q(-20, -186)[0], y: q(-20, -186)[1], len: 0.24 * k, n: 6, fan: 50, w: 0.12 * k, ang: 80 }], { k, seed: 23 }), "evenodd")), foO: fo.outline };
 }
@@ -152,14 +153,14 @@ function hook(o) {
   const nk = neck(B, [pt(1190, 830), pt(1060, 610), [pt(925, 430)[0] + s1 * 0.3, pt(925, 430)[1]], [pt(775, 372)[0] + s1 * 0.7, pt(775, 372)[1]], [lerp(pt(640, 400)[0], pre[0], 0.6), lerp(pt(640, 400)[1], pre[1], 0.6)], tip], (s) => k * lerp(0.225, 0.13, ease(s * 1.1)), { k, lit: st.lit, lamp: st.lamp, len: 2.0, gap: 0.3, icicles: 11, inside: item("leaf", { x: pt(905, 425)[0], y: pt(905, 425)[1], ang: 24, k: k * 0.62 }) });
   B.both(snowCap([pt(1000, 690), pt(1090, 610), pt(1200, 590)], { k, h: 0.12 * k, seed: 11 }));
   // its other arm: over from behind the masks, down the left edge, into the claw at her cheek
-  const LA = leftArm(B, [st0.tipX - 224 * 1.7 * K, 1200 + (st0.tipY ?? 0)], st, k, K, s1);
+  const tx = st0.tipX + near * 0.25, LA = leftArm(B, [tx - 224 * 1.7 * K, 1200 + (st0.tipY ?? 0)], st, k, K, s1);
   const at = head(B, { ...st, breathFrom: st.breathFrom });
   // the second hand: from the right, a finger's width from her cheek
   const op = st.open ?? 0.15, sway = s1 * 0.4, wr = [1052 - near * 0.4 + sway, 1010], a = arm({ from: [wr[0] + 0.5 * k, wr[1] - 0.5 * k], to: [wr[0] + 0.02 * k, wr[1]], bend: -1, k, w: 0.125, gap: 0.3, seed: 15, claw: null, warm: st.lit, from2: st.lamp, owner: "thing.R", edge: true }), cr = cheekClaw({ x: wr[0], y: wr[1], side: -1, s: 1.2 * K, ang: -34, k: k * 0.8, open: 0.12, t: t * 0.6, seed: 31, warm: st.lit, from: st.lamp, owner: "thing.R" });
-  C.f += a.svg + cr.svg; C.hull(...a.outlines, ...cr.outlines); C.a += icicles(cr.at.tips.map((q, i) => ({ x: q[0] + 0.12 * k, y: q[1] - 0.17 * k, len: 0.2 * k, w: 0.026 * k, ang: 34 })), { k });
+  C.f += a.svg + cr.svg; C.hull(...a.outlines, ...cr.outlines); C.a += cr.ice;
   // the claw: key-I1, from the left edge, curls round her cheek, tips a finger's width off her face
-  const cs = 1.7 * K, wb = [st0.tipX - 224 * cs + sway, 1200 + (st0.tipY ?? 0)], cl = cheekClaw({ x: wb[0], y: wb[1], s: cs, k, open: op, t, seed: 8, warm: st.lit, from: st.lamp, owner: "thing.L" });
-  C.f += LA.fore(at.man.outline) + cl.svg; C.hull(LA.foO, ...cl.outlines); C.a += icicles(cl.at.tips.map((q, i) => ({ x: q[0] - 0.22 * k, y: q[1] - 0.1 * k, len: 0.24 * k, w: 0.03 * k, ang: -66 })), { k });
+  const cs = 1.7 * K, wb = [tx - 224 * cs + sway, 1200 + (st0.tipY ?? 0)], cl = cheekClaw({ x: wb[0], y: wb[1], s: cs, k, open: op, t, seed: 8, warm: st.lit, from: st.lamp, owner: "thing.L" });
+  C.f += LA.fore(at.man.outline) + cl.svg; C.hull(LA.foO, ...cl.outlines); C.a += cl.ice;
   const caps = [...nk.top, ...at.cap]; return pack(st, B, null, C, [0, 200, 1080, 1500], { ...at, tips: cl.at.tips, wrist: wb }, shed(caps.filter((q) => q[0] > st.x + 0.2 * k), st, k) + at.inhale);
 }
 function ear(o) {
@@ -265,7 +266,7 @@ function dropper(T, k, ground) { // piece i starts at t0, falls, turns, is gone 
 }
 function brk(o) {
   const st0 = start(o, "BREAK"), u = clamp(st0.u ?? 1), fl = clamp(st0.fall ?? 0), T = fl * 1.15, gy = st0.ground ?? V.BREAK.ground, t = st0.t;
-  if (u < 0.34) { const b = behind({ ...st0, x: 330, y: 770, k: 270, side: -1, ground: gy, off: 0.8, roll: -6 * ease(u / 0.34), lampAt: undefined, phase: undefined }); return { ...b, front: flung(u, st0, gy) }; }
+  if (u < 0.34) { const b = behind({ ...st0, x: 330, y: 770, k: 270, side: -1, ground: gy, off: 0.8, roll: -6 * ease(u / 0.34), lampAt: undefined, phase: undefined }); return { ...b, front: flung(u, st0, gy) + swirl(u, gy) }; }
   const v = ease((u - 0.34) / 0.66), k = lerp(330, st0.k, v), st = wob({ ...st0, swing: (st0.swing ?? 1) * v, k, x: lerp(190, st0.x, v) + 50 * Math.sin(v * Math.PI) * (v > 0.5 ? 1 : 0.4), y: lerp(650, st0.y, v) - 60 * Math.sin(v * Math.PI), yaw: lerp(-62, st0.yaw, v), roll: 9 * (1 - v) }), L = layer(), F = layer(), kb = 300, G = body(lerp(640, 600, v), gy, kb, {}), dr = dropper(T, k, gy), g = (tr, svg) => tr === null ? "" : tr ? `<g transform="${tr}">${svg}</g>` : svg;
   // the body behind, small: it leans over us
   if (T < 0.62) { const B = layer(), q = { ...st, k: kb, crack: 0 }; const aL = arm({ from: G(-0.52, -2.55), to: G(-1.02, -1.15), bend: 1, k: kb, w: 0.13, seed: 43, claw: { open: 0.8, spread: 0.6 }, warm: st.lit, from2: st.lamp, owner: "thing.L", fine: 0, snow: 0 }), aR = arm({ from: G(0.55, -2.55), to: G(1.08, -1.25), bend: -1, k: kb, w: 0.13, seed: 44, claw: { open: 0.8, spread: 0.6 }, warm: st.lit, from2: st.lamp, owner: "thing.R", fine: 0, snow: 0, inside: item("mitten", { x: G(0.68, -2.1)[0], y: G(0.68, -2.1)[1], ang: 14, k: 0.6 * kb }) });
@@ -278,9 +279,20 @@ function brk(o) {
   if (T > 0) { const M0 = layer(), M1 = layer(); at = head(M0, { ...hd, masks: [] }); head(M1, { ...hd, masks: ["man", "woman", "girl"], only: true, fallOf: (kind, c) => dr(O[kind][0], O[kind][1], c, O[kind][2]) }); H.f = g(tr, M0.f) + M1.f; } else { at = head(H, hd); }
   L.f += H.f; L.a += H.a; if (T > 0) L.f = clipTo(`M-400 -400H1500V${num(gy + 10)}H-400z`, L.f);
   // the ground: white burst, then the heap comes to rest in it
-  const low = (q) => clipTo(`M-400 -400H1500V${num(gy + 34)}H-400z`, q); let fr = u < 1 ? flung(u, st0, gy) : ""; if (T > 0.3) { fr += heap({ x: V.BREAK.heap.x, y: gy, w: V.BREAK.heap.w, u: (T - 0.4) / 0.72, t, seed: 3 }); for (let i = 0; i < 3; i++) fr += low(burst(T - 0.38 - 0.12 * i, { x: [470, 640, 540][i], y: gy - 60, r: 300, k: 420, seed: 5 + i, cone: 170, n: 9 })); }
+  const low = (q) => clipTo(`M-400 -400H1500V${num(gy + 34)}H-400z`, q); let fr = u < 1 ? flung(u, st0, gy) + swirl(u, gy) : ""; if (T > 0.3) { fr += heap({ x: V.BREAK.heap.x, y: gy, w: V.BREAK.heap.w, u: (T - 0.4) / 0.72, t, seed: 3 }); for (let i = 0; i < 3; i++) fr += low(burst(T - 0.38 - 0.12 * i, { x: [470, 640, 540][i], y: gy - 60, r: 300, k: 420, seed: 5 + i, cone: 170, n: 9 })); }
   if (T > 0 && T < 0.5) fr = burst(T * 0.8, { x: st.x - 60, y: st.y, r: 230, k: k * 0.7, seed: 11, n: 12, g: 2300 }) + fr;
   const r = pack(st, L, null, null, [0, 0, 1080, gy], at, T > 0 ? "" : shed(at.cap, st, k) + at.inhale); r.front += fr; return r;
+}
+// the turn throws its whole coat of snow off: bands of it whip round the figure from the left, close (u .25-.43: the back becomes the front behind them) and fly out on the right
+function swirl(u, gy) {
+  if (u < 0.05 || u > 0.86) return ""; const top = mix(M.snowL, "#ffffff", 0.7), sh = mix(M.snow, M.iceL, 0.5), N = 9; let fl = "";
+  const O = Array.from({ length: N }, (_, j) => j).sort((p, q) => h2(p, 61) - h2(q, 61)), parts = [];
+  for (const j of O) { const h = h2(j, 62), R = lerp(690, 600, j / 8), yc = lerp(330, gy - 70, j / 8) - 40, lag = 0.07 * h, z1 = lerp(-1.55, 1.55, ease((u - 0.05 - lag * 0.5) / 0.17)), z0 = lerp(-1.55, 1.6, ease((u - 0.43 - lag) / 0.3)); if (z1 - z0 < 0.12) continue;
+    const n = 15, U = [], Lw = [], Md = [], sp = (z1 - z0) / 3.1, tilt = 0.09 * (h - 0.5), pt = (z, v) => { const g = clamp((z - z0) / (z1 - z0)), th = 158 * Math.min(1, 0.25 + 1.1 * sp) * Math.min(1, Math.max(0, Math.sin(Math.PI * clamp(0.02 + g * 0.96))) ** 0.42 * 1.04), x = Math.sin(z) * R; return [520 + x, yc + Math.cos(z) * R * 0.15 + x * tilt + v * th]; };
+    for (let i = 0; i <= n; i++) { const z = lerp(z0, z1, i / n), w = 0.16 * (h2(j, i, 7) - 0.35); U.push([...pt(z, -0.86 - (i % 3 === 1 ? 0.24 : 0) - w * 0.6), i % 3 === 1 ? 1 : 0]); Lw.push([...pt(z + 0.03, 0.86 + (i % 2 ? 0.3 : 0) + w), i % 2]); Md.push(pt(z, 0.34 + 0.22 * Math.sin(i * 1.3 + j + u * 20))); }
+    const d = path([...U, ...Lw.slice().reverse()]); let st = "", s2 = ""; for (let q = 0; q < 6; q++) { const c = lerp(z0, z1, ((h2(j, q, 11) + u * 2.6) % 1) * 0.9), v = lerp(-0.7, 0.6, h2(j, q, 12)), l = 0.16 + 0.3 * h2(j, q, 13); const P = [0, 0.5, 1].map((e) => pt(Math.min(z1, c + l * e), v)); if (q % 2) st += path(P, false); else s2 += path(P, false); }
+    parts.push([d, path([...Md, ...Lw.slice().reverse()]), st, s2]); for (let q = 0; q < 9; q++) { const lead = q % 2 ? z1 + 0.1 + 0.4 * h2(j, q, 14) : z0 - 0.06 - 0.3 * h2(j, q, 14), p = pt(clamp(lead, -1.6, 1.6), 0), r = 6 + 17 * h2(j, q, 15) ** 2, y = p[1] + 230 * (h2(j, q, 16) - 0.5), x = p[0] + 90 * (h2(j, q, 17) - 0.5); if (z1 > 1.5 && q % 2 || z0 < -1.5 && !(q % 2)) continue; fl += path(Array.from({ length: 5 }, (_, m) => [x + Math.cos(m * 1.257 + q) * r * 1.3, y + Math.sin(m * 1.257 + q) * r * 0.8])); } }
+  return parts.map(([d, m, st, s2]) => strk(d, E.ink, 7) + pth(d, top) + pth(m, sh, 0.8) + strk(st, "#ffffff", 9) + strk(s2, mix(M.snowD, M.iceD, 0.4), 4, 0.55)).join("") + strk(fl, E.ink, 5) + pth(fl, "#ffffff");
 }
 // snow flung off in the turn: arcs round the body
 function flung(u, st, gy) { const e = Math.sin(Math.PI * clamp(u / 0.95)) ** 0.8; if (e < 0.03) return ""; let a = "", b = "", f = ""; for (let i = 0; i < 9; i++) { const y = lerp(420, gy - 120, h2(i, 21)), r = lerp(300, 620, h2(i, 22)), a0 = -2.6 + u * 5.2 + h2(i, 23) * 1.6, sp = 0.9 * e, C = Array.from({ length: 6 }, (_, q) => { const z = a0 - sp * q / 5; return [540 + Math.sin(z) * r, y + Math.cos(z) * r * 0.2]; }), w = 26 * e * (0.5 + h2(i, 24)); const up = C.map(([x, y2], q) => [x, y2 - w * Math.sin(Math.PI * (q + 0.4) / 5.8)]); const d = path([...up, ...C.slice().reverse()]); if (i % 3) a += d; else b += d; for (let q = 0; q < 6; q++) { const p = C[q], z = 5 + 9 * h2(i, q, 3); f += poly([[p[0] - z, p[1] - 30 * h2(i, q)], [p[0], p[1] - z - 30 * h2(i, q)], [p[0] + z, p[1] - 30 * h2(i, q)], [p[0], p[1] + z - 30 * h2(i, q)]]); } } return pth(a, "#ffffff", 0.85 * e) + pth(b, mix(M.snowL, M.iceL, 0.4), 0.8 * e) + pth(f, "#ffffff", e); }
@@ -328,6 +340,8 @@ export function stepClaw(o = {}) {
 export function palmWall(o = {}) {
   const h = V.PALM.hand, t = o.t ?? 0, slap = clamp(o.slap ?? 1), sl = o.slide ?? 0, li = clamp(o.light ?? 0.5), on = Math.sin(Math.PI * li) ** 0.7, lx = lerp(-100, 1180, li), ly = 1240, k = h.h, X = h.x, Y = h.y + 34 * sl + (1 - slap) * 26, bg = mix(M.gap, M.iceDD, 0.35), C = [mix(bg, M.iceW, 0.3 * on), mix(bg, M.iceW, 0.62 * on), mix(M.iceW, M.iceWL, 0.35), M.iceWL]; let s = `<rect x="-60" y="-60" width="1200" height="2040" fill="${bg}"/>`;
   if (on > 0.03) s += [1100, 760, 440, 210].map((r, i) => pth(poly(Array.from({ length: 13 }, (_, e) => { const a = e / 13 * TAU, z = r * (0.88 + 0.24 * h2(i, e)); return [lx + Math.cos(a) * z, ly + Math.sin(a) * z * 1.15]; })), i < 2 ? C[i] : mix(bg, C[i], on))).join("");
+  // somebody, not only a hand: two eye hollows and an open mouth, very faint, over the fingers
+  if (on > 0.03) { const ey = [548, 372], F0 = (L) => path(L.map(([a, b]) => [ey[0] + a * 3.1 + 20 * sl, ey[1] + b * 3.1])), dk = mix(bg, M.iceDD, 0.25); s += pth(F0([[-62, -34], [-34, -70], [6, -80], [44, -66], [66, -26], [64, 40], [44, 96], [0, 120], [-44, 96], [-64, 40]]), mix(M.skinL, M.iceL, 0.6), 0.13 * on) + pth(F0([[-50, -8], [-36, -20], [-16, -16], [-8, -2], [-16, 12], [-36, 14], [-48, 4]]) + F0([[10, -2], [18, -16], [38, -20], [52, -8], [50, 4], [38, 14], [18, 12]]), dk, 0.42 * on) + pth(F0([[-2, 4], [3, 4], [9, 30], [0, 36], [-9, 31]]), dk, 0.2 * on); }
   // the hand: skin, pale and flat where it touches; five soft fingers (a print, the one exception)
   const F = frame(X, Y, -7 + 3 * sl, k * 1.6), P = (L) => path(L.map((p) => F(p[0], p[1]))), palm = [[-0.17, 0.1], [-0.2, -0.04], [-0.14, -0.12], [0, -0.14], [0.14, -0.11], [0.19, 0.0], [0.17, 0.16], [0.1, 0.27], [-0.02, 0.3], [-0.12, 0.24]], FG = [[[-0.14, 0.12], [-0.27, 0.03], [-0.35, -0.08], 0.068], [[-0.115, -0.08], [-0.15, -0.23], [-0.18, -0.35], 0.074], [[0.02, -0.1], [0.03, -0.29], [0.035, -0.43], 0.078], [[0.13, -0.06], [0.175, -0.21], [0.205, -0.32], 0.07]].map((f, i) => { const d = (0.02 + 0.012 * i) * sl; return f.map((p) => Array.isArray(p) ? [p[0], p[1] + d * (p[1] < -0.12 ? 1 : 0)] : p); });
   const skin = mix(M.skinL, M.iceL, 0.5), edge = mix(M.skinS, M.iceDD, 0.45), pale = mix(M.skinL, "#ffffff", 0.4), far0 = mix(bg, edge, 0.55), T = (w) => FG.map((f) => { const c = sample(f.slice(0, 3).map((p) => F(p[0], p[1])), 5); return strk(path(c.filter((_, i) => i % 3 === 0 || i === c.length - 1), false), "@", f[3] * 3.2 * k * w); }).join("");
