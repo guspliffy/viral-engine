@@ -243,7 +243,7 @@ q = C["take30"]; fx("leather", q, -6, .1, .65, what="the hand closes"); fx("pat3
 # 31 to 33 the bowls
 q = C["slip"]; cloth(S["31"] + .28, .3, -9, -.2, "cloth4"); coin(q + .02, -4, 1, .1, ring=.5); cloth(q + .4, .25, -11, 0, "cloth5"); cloth(C["smooth"], .3, -7, 0, "cloth5", .9); cloth(C["smooth"] + .42, .28, -9, 0, "cloth4", .9)
 t = S["32a"]; fx("bed3", t + .08, -9, -.3); fx("clay3", t + .2, -9, .3, 1.1); fx("woman", t + .1, -10, .3, 1.1); fx("boy", t + .15, -11, -.3, 1.1, n=.4, fo=.15); fx("bowls", t + .5, -15, .1, .9)
-for q, s, p in ((C["hers32"], 0, .3), (C["his32"], 1, -.3)): cloth(q - .2, .35, -7, p, "cloth2"); coin(q, 5, s, p, ring=1.1); cloth(q + .3, .4, -12, p, "cloth1", 1.2)
+for q, s, p in ((C["hers32"] + .1, 0, .3), (C["his32"], 1, -.3)): cloth(q - .2, .35, -7, p, "cloth2"); coin(q, 5, s, p, ring=1.1); cloth(q + .3, .4, -12, p, "cloth1", 1.2)
 t = C["his32"] + 1.; fx("calm", t, -19, -.3, 1.3, al=False); fx("clay2", S["33"] + .3, -12, .3, 1.1); fx("clay2", C["away33"] + .1, -13, -.3, 1.2); cloth(C["away33"], .3, -13, .3, "cloth5"); fx("gulp", z("L27") + .1, -14, .3, 1.2)
 # 34 frame 0 again: the same drop
 drop(S["34"] + .03, 4); a, b = C["pull34"]; fx("wet2", S["34"] + 1.1, -11, 0, .7); joint(S["34"] + .34, -12, -.4)

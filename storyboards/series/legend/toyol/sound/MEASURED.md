@@ -168,9 +168,9 @@ Loudness -14.0 LUFS, true peak -1.8 dBTP, 112.30 s. 964 effect layers at 452 mom
 
 **31** 96.37 bed insects2 to 98.9 -31; 96.37 bed insects to 98.9 -22; 96.37 bed cricket to 98.9 -22; 96.65 cloth -9; 96.87 tick1 -17; 97.06 tick2 -21; 97.25 COIN -6; 97.25 silver -4; 97.38 silver2 -13; 97.63 cloth -11; 98.21 cloth -7; 98.63 cloth -9
 
-**32a** 98.90 bed wash to 106.2 -16; 98.90 bed hens to 106.2 -27; 98.98 bed3 -9; 99.00 woman -10; 99.05 boy -11; 99.10 clay3 -9; 99.40 bowls -15; 100.08 cloth -7
+**32a** 98.90 bed wash to 106.2 -16; 98.90 bed hens to 106.2 -27; 98.98 bed3 -9; 99.00 woman -10; 99.05 boy -11; 99.10 clay3 -9; 99.40 bowls -15
 
-**32b** 100.28 COIN 3; 100.28 silver 5; 100.41 silver2 -4; 100.58 cloth -12; 101.51 cloth -7; 101.71 COIN 3; 101.72 silver 5; 101.84 silver2 -4; 102.01 cloth -12; 102.71 calm -19
+**32b** 100.18 cloth -7; 100.38 COIN 3; 100.38 silver 5; 100.51 silver2 -4; 100.68 cloth -12; 101.51 cloth -7; 101.71 COIN 3; 101.72 silver 5; 101.84 silver2 -4; 102.01 cloth -12; 102.71 calm -19
 
 **33** 103.80 clay2 -12; 105.28 gulp -14; 105.48 cloth -13; 105.58 clay2 -13
 
@@ -178,4 +178,4 @@ Loudness -14.0 LUFS, true peak -1.8 dBTP, 112.30 s. 964 effect layers at 452 mom
 
 ## The sounds that tell the story: dB over score and beds in their first 80 ms, over 200 Hz
 
-0.03 THE DROP +30; 4.27 COIN +11; 5.11 TOK +10; 5.39 TOK +7; 5.59 TOK +10; 5.71 TOK +12; 6.47 TOK +7; 13.89 BIG joint +12; 14.37 BIG joint +9; 14.90 BIG joint +0; 15.38 BIG joint -2; 23.98 COIN +7; 24.26 COIN +3; 24.54 COIN +4; 37.73 BIG joint +9; 38.69 COIN +10; 39.13 COIN +150; 39.57 COIN +157; 40.01 COIN +157; 41.82 COIN +168; 42.78 BIG joint +2; 43.45 BIG joint -3; 43.84 BIG joint -4; 44.38 LID +7; 46.94 STONE DOWN +5; 53.15 ONE CLICK +160; 55.84 THE HEAD TURNS +5; 64.33 BIG joint +0; 65.85 TOK +168; 66.12 TOK +165; 66.28 TOK +25; 66.36 TOK +13; 70.62 TOK +8; 70.74 TOK +7; 70.83 TOK +5; 71.14 TOK +5; 71.26 TOK +8; 71.35 TOK +5; 71.61 TOK +9; 71.73 TOK +10; 71.82 TOK +4; 74.19 BIG joint +8; 75.25 BIG joint +3; 76.92 SPLASH +10; 80.07 ONE BLUB +122; 85.27 TOK +8; 85.57 TOK +17; 85.70 TOK +23; 88.31 TOK +24; 88.86 THE DROP +28; 96.21 THE DROP +23; 97.25 COIN +11; 100.28 COIN +30; 101.71 COIN +20; 106.20 THE DROP +22; 108.99 BIG joint +8; 109.42 BIG joint +1; 109.65 THE DROP +5; 111.43 COIN +14; 111.68 COIN +13
+0.03 THE DROP +30; 4.27 COIN +11; 5.11 TOK +10; 5.39 TOK +7; 5.59 TOK +10; 5.71 TOK +12; 6.47 TOK +7; 13.89 BIG joint +12; 14.37 BIG joint +9; 14.90 BIG joint +0; 15.38 BIG joint -2; 23.98 COIN +7; 24.26 COIN +3; 24.54 COIN +4; 37.73 BIG joint +9; 38.69 COIN +10; 39.13 COIN +150; 39.57 COIN +157; 40.01 COIN +157; 41.82 COIN +168; 42.78 BIG joint +2; 43.45 BIG joint -3; 43.84 BIG joint -4; 44.38 LID +7; 46.94 STONE DOWN +5; 53.15 ONE CLICK +160; 55.84 THE HEAD TURNS +5; 64.33 BIG joint +0; 65.85 TOK +168; 66.12 TOK +165; 66.28 TOK +25; 66.36 TOK +13; 70.62 TOK +8; 70.74 TOK +7; 70.83 TOK +5; 71.14 TOK +5; 71.26 TOK +8; 71.35 TOK +5; 71.61 TOK +9; 71.73 TOK +10; 71.82 TOK +4; 74.19 BIG joint +8; 75.25 BIG joint +3; 76.92 SPLASH +10; 80.07 ONE BLUB +122; 85.27 TOK +8; 85.57 TOK +17; 85.70 TOK +23; 88.31 TOK +24; 88.86 THE DROP +28; 96.21 THE DROP +23; 97.25 COIN +11; 100.38 COIN +30; 101.71 COIN +20; 106.20 THE DROP +22; 108.99 BIG joint +8; 109.42 BIG joint +1; 109.65 THE DROP +5; 111.43 COIN +14; 111.68 COIN +13
