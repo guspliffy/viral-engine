@@ -20,7 +20,7 @@ export const CAMS = {
   MORN: { C: [30, 400, 125], yaw: 0, pitch: 0, F: 1800, cx: 540, cy: 900 }, HAND: { C: [125, 460, 60], yaw: -90, pitch: 0, F: 1500, cx: 540, cy: 900 }, TABLE: { C: [220, 430, 85], yaw: 180, pitch: 0, F: 1500, cx: 540, cy: 792 },
   HANDS: { C: [90, 235, 90], yaw: 0, pitch: 0, F: 1500, cx: 540, cy: 900 }, WALL: { C: [442, 219.5, 130], yaw: 180, pitch: 0, F: 1470, cx: 346, cy: 1172, eave: 350, ridge: 430 }, FOOT: { C: [195, 410, 62], yaw: -90, pitch: 0, F: 1290, cx: 540, cy: 720 },
   JARW: { C: [125, 353, 45], yaw: -90, pitch: 0, F: 2600, cx: 540, cy: 1241 }, EYES: { C: [46, 196, 118], yaw: -90, pitch: 70, F: 1360, cx: 540, cy: 960 }, FLICK: { C: [164, 572.4, 50], yaw: -90, pitch: 0, F: 1500, cx: 540, cy: 1065 },
-  PILLOW: { C: [62, 250, 74], yaw: -90, pitch: 12, F: 1400, cx: 540, cy: 960 }, EDGE: { C: [18, 440, 114], yaw: -58, pitch: 0, F: 1300, cx: 540, cy: 395 }, CLOTH: { C: [120, 430, 62], yaw: 180, pitch: 28, F: 1500, cx: 540, cy: 960 }, BOWLS: { C: [106, 430, 104], yaw: 180, pitch: 66, F: 1250, cx: 540, cy: 960 },
+  PILLOW: { C: [62, 250, 74], yaw: -90, pitch: 12, F: 1400, cx: 540, cy: 960 }, EDGE: { C: [18, 440, 114], yaw: -69, pitch: 0, F: 1300, cx: 540, cy: 395 }, CLOTH: { C: [120, 430, 62], yaw: 180, pitch: 28, F: 1500, cx: 540, cy: 960 }, BOWLS: { C: [106, 430, 104], yaw: 180, pitch: 66, F: 1250, cx: 540, cy: 960 },
 };
 export const camera = (view, over = {}) => { const v = CAMS[view]; if (!v) throw new Error(`toy plan: no camera "${view}" (have ${Object.keys(CAMS).join(", ")})`); return cam3({ ...v, ...over }); };
 export const VIEWS = {

@@ -1,0 +1,34 @@
+// Proof sheets of the Toyol from the front (A1).   node tools/svg2d/lib/folklore/cast/toyol-proof.mjs <hands | heads | front | motion | all | zoom> [--out dir]
+import { createRequire } from "node:module";
+import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import * as TY from "../../legend-toy-look.mjs";
+import * as TP from "../../legend-toy-plan.mjs";
+import * as TK from "./toyol-kit.mjs";
+import * as T from "./toyol.mjs";
+const require = createRequire("/home/user/viral-engine/x.js"), REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
+const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
+const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
+const img = (f, x, y, w) => `<image href="file://${REF}${f}" x="${x}" y="${y}" width="${w}"/>`;
+const cell = (x, y, w, h, inner, name = "", vb = null, bg = TY.M.wallD) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb ? vb.join(" ") : `0 0 ${w - 4} ${h - 4}`}" preserveAspectRatio="xMidYMid slice"><rect x="-9999" y="-9999" width="29999" height="29999" fill="${bg}"/>${inner}</svg>` + (name ? lab(name, x + 7, y + 20) : "");
+async function sheet(name, W, H, body, max = +(process.env.MAX ?? 1200)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${TY.defs()}<rect width="${W}" height="${H}" fill="#14131a"/>${body}</svg>`;
+  mkdirSync(OUT, { recursive: true }); const dir = mkdtempSync(`${tmpdir()}/toy-`), html = dir + "/p.html"; writeFileSync(html, `<body style="margin:0">${svg}</body>`);
+  const { chromium } = require("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file://" + html); await p.screenshot({ path: dir + "/p.png" }); await b.close();
+  execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "88", `${OUT}/${name}.jpg`]); rmSync(dir, { recursive: true }); console.log(`${OUT}/${name}.jpg`, W, H, Math.round(svg.length / 1024) + " KB svg");
+}
+const SHEETS = {
+  async hands() {
+    TY.mood("lamp"); let s = cell(0, 0, 400, 330, img("crop-hands.jpg", 0, 0, 540), "crop-hands (its size, not its fingers)", [0, 0, 540, 390]), i = 1; const N = 5, w = 300, h = 330;
+    s = cell(0, 0, 400, h, img("crop-hands.jpg", 0, 0, 540), "crop-hands (size only)", [0, 0, 540, 390]);
+    const foot = `<path d="M150 20C140 100 120 140 60 150 30 160 30 190 70 196 130 200 190 190 200 150L230 20Z" fill="${TY.M.skin}" stroke="${TY.E.ink}" stroke-width="5"/>`;
+    const L = [["open", { ang: 0 }], ["hold", { ang: 0, foot: 1 }], ["rest", { ang: 0 }], ["poke", { ang: 60, side: 1 }], ["push", { ang: 0 }], ["lift", { ang: -20 }], ["flat", { ang: 60 }], ["fist", {}], ["count0", { ang: -90 }], ["count1", { ang: -90 }], ["count2", { ang: -90 }], ["count3", { ang: -90 }], ["count4", { ang: -90 }], ["count2 u .5", { ang: -90, u: .5 }]];
+    L.forEach(([p, o], j) => { const c = j + 1, a = (o.ang ?? 0), q = TK.rot([-105, 0], a), z = TK.claw(p.split(" ")[0], { k: 430, x: 148 + q[0], y: 165 + q[1], ...o }); s += cell(100 + (c % N) * w - (c % N === 0 ? 100 : 0) + (c % N ? 0 : 0), Math.floor(c / N) * h, w, h, z.under + (o.foot ? `<g transform="translate(20 -20)">${foot}</g>` : "") + z.over, p); });
+    // an arm: elbow through its range
+    [[.9, "bend 1"], [0, "bend 0"], [-.9, "bend -1"]].forEach(([b, nm], j) => { const r = TK.reach({ from: [60, 60], to: [340, 420], pose: "open", bend: b, k: 260, ang: 20, coat: .8 }); s += cell(j * 320, 3 * h, 320, 400, r.arm + r.hand.svg, nm, [0, 0, 450, 560]); });
+    s += cell(960, 3 * h, 320, 400, TK.ear({ x: 110, y: 20, k: 330, side: -1, t: 1 }) + TK.ear({ x: 200, y: 20, k: 330, side: 1, t: 1 }), "ear") + cell(1280, 3 * h, 320, 400, [0, .2, .42, .5, .7, 1].map((t, j) => TK.coin(70 + (j % 3) * 90, 90 + Math.floor(j / 3) * 110, 42, { turn: t, shine: j / 5, tilt: 14 })).join("") + TK.spit(40, 220, 130, 5) + TK.string([[90, 330], [160, 290], [220, 340], [300, 300]], 14), "coin, spit, string");
+    await sheet("toy-hands", 1600, 3 * h + 400, s);
+  },
+};
+if (process.argv[1]?.endsWith("toyol-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
