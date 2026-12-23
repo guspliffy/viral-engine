@@ -1,14 +1,14 @@
 // The Tailypo's TAIL and the HAIR in the soup (A2, 23 Dec 2026). Truth: key-I8. Also the coat painter the whole bodies use (coat, tubeP, hairs).
 // ============================== USAGE ==============================
 //   import * as TT from "./tailypo-tail.mjs";      call TP.mood() first; every colour comes from TP.M
-//   tail(points | o)  -> { svg, shadow, at: { root, tip, mid, near(x, y) -> [x, y, s] } }     shadow = draw it before the tail, on the floor or cloth it lies on
-//      o.mode "feel"  (6a, 6b) alive like an arm out of the gap: { root: [x, y], l: length px, w: half width px (0.062 l), out 0..1 (how much of it is out), to: [x, y] (the spot on the boards the tip feels at),
-//                      pat 0..1 (tip lifted off the boards and down again: drive it with |sin|), curl 0..1 (tip rolls up, round a crumb at `to`), aim deg (direction it leaves the gap, -90 = up), spring 0..1 (the jump after the axe) }
-//      o.mode "cut"   (6b end, 6c) lies on the boards, cut end away from us, only fur: { x, y (its middle), l, w, curl 0..1 (the tip rolls in, slowly), ang deg, t }
+//   tail(points | o)  -> { svg, shadow, at: { line (the centre points), root, tip, mid, near(x, y) -> [x, y, s] } }     shadow = draw it before the tail, on the floor or cloth it lies on
+//      o.mode "feel"  (6a, 6b) alive like an arm out of the gap: { root: [x, y], l: length px, w: half width px (0.062 l), out 0..1 (how much of it is out), ang [deg ...] directions root -> tip (-90 up, 0 right; FEEL = the poses,
+//                      lagged([[time, pose], ...], t, lag) moves through them with the tip late), wave deg (runs root -> tip all the time, 7), floor y (where its shadow lies; left out = none), dark -1 | 1 (which side is in shadow) }
+//      o.mode "cut"   (6b end, 6c) lies on the boards, only fur: { x, y (its middle), l, w, curl 0..1 (the tip rolls in) or curlAt(s) (the same per place s 0 root .. 1 tip: lets the tip lag), ang deg (0 = flat), t }
 //      o.mode "strip" (26, 28a, 29) the same tail, younger: softer, shinier: { pts: [[x, y] ... root (under the cloth) -> tip], w, tight 0..1 (wavy -> pulled straight), tipLift 0..1 (the last fifth rises and falls: thump), wag deg, t }
 //                      w = its half width with the fur; the last quarter thins to a point. The root is a round end in fur: lay the first 70 px under a lip of cloth. Points from PL work as they are (UNDER.tail; PINCH.path runs tip -> root: pass it reversed).
 //      common: young 0..1 (strip: 1), light: { c: [dx, dy] towards the cold light, w: [dx, dy] towards the fire, ca, wa 0..1 }, seed
-//   feelAt(t, { t0, blow, crumb: [x, y], pats: [[x, y] ...] })  -> the o of "feel" for shot 6b: out of the gap, pats, finds the crumb, curls round it. After t = blow draw mode "cut" with cutAt(t - blow).
+//   feelAt(t, { t0, blow, root, l })  -> the o of "feel" for shot 6b: out of the gap, rears up, pats twice, finds the crumb (put it where the tip is), curls round it. After t = blow draw mode "cut" with cutAt(t - blow).
 //   hair(o)  one long black hair with a bright rim: hangs: { x, y, l, t, amp px (swing), w (3.2) } | pulled: { x, y, to: [x, y], sag px } | grows: change l. shine 0..1 = where light runs along it (null = none), back: "#.." a pale line round it when it must read on dark
 //   -- the painter, for tailypo-body.mjs --
 //   coat(P, o)  P = closed control points [x, y, amp px (fur length), flow 1 | -1 (clumps lean along the point order or against)]: fur silhouette in cel tones with ink, shadow side, lit plane, thin rims
@@ -75,30 +75,35 @@ export function coat(P, o = {}) {
 // ---------- centre lines
 const lenOf = (P) => { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return l; };
 export function resample(P, n) { const T = lenOf(P), out = []; let i = 1, acc = 0; for (let j = 0; j <= n; j++) { const want = T * j / n; for (;;) { const s = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc + s >= want - 1e-6 || i === P.length - 1) { const u = s ? clamp((want - acc) / s) : 0; out.push([lerp(P[i - 1][0], P[i][0], u), lerp(P[i - 1][1], P[i][1], u)]); break; } acc += s; i++; } } return out; }
-// walk on from a point: angle a0 (deg), curvature k0 -> k1 (deg over the whole walk)
-const walk = (p, a0, l, n, k0, k1) => { const out = []; let [x, y] = p, a = a0; for (let i = 1; i <= n; i++) { a += lerp(k0, k1, i / n) / n; x += Math.cos(a * D) * l / n; y += Math.sin(a * D) * l / n * (.82); out.push([x, y]); } return out; };
-// from the gap in an arch to a spot on the boards, always the same length
-function archPts({ root, l, out = 1, to, pat = 0, curl = 0, aim = -90, spring = 0 }) {
-  const L = Math.max(20, l * out), tipL = L * .3, B = L - tipL, side = to[0] >= root[0] ? 1 : -1, tx = lerp(root[0] + side * L * .1, to[0], ease(out * 1.15)), ty = lerp(root[1] - L * .55, to[1], ease(out * 1.3 - .3)) - pat * L * .13 - spring * L * .3;
-  const bz = (h) => { const p1 = [root[0] + Math.cos(aim * D) * h, root[1] + Math.sin(aim * D) * h], p2 = [tx - side * h * .62, ty - h * .8]; return Array.from({ length: 19 }, (_, i) => { const u = i / 18, v = 1 - u; return [0, 1].map((q) => v * v * v * root[q] + 3 * v * v * u * p1[q] + 3 * v * u * u * p2[q] + u * u * u * [tx, ty][q]); }); };
-  let a = 0, b = L * 1.6; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (lenOf(bz(m)) < B) a = m; else b = m; }
-  const body = bz(a), n = body.length, an = Math.atan2(body[n - 1][1] - body[n - 2][1], body[n - 1][0] - body[n - 2][0]) / D, flat = side > 0 ? 0 : 180, turn = side > 0 ? 1 : -1;
-  let da = ((flat - an + 540) % 360) - 180; const start = an + da * .35 * (1 - pat * .5);
-  return resample([...body, ...walk(body[n - 1], start, tipL, 14, (da * 1.2) * (1 - pat * .6) - turn * curl * 160, -turn * (20 + 560 * curl) - turn * pat * 40)], 26);
-}
-const profile = (s, young) => (.74 + .32 * Math.sin(Math.min(1, s * 1.5 + .12) * Math.PI * .62)) * (s < .5 ? 1 : 1 - .9 * Math.pow((s - .5) / .5, 1.7));
-function paint(C, w, o) {
-  const N = C.length - 1, y = o.young ?? 0, seed = o.seed ?? 4, H = [], Hd = [], Hs = [], amp = w * lerp(.82, .74, y);
-  const T = C.map(([x, yy], i) => { const s = i / N, cw = w * profile(s, y) * (o.cut ? clamp(.55 + s * 9, 0, 1) : 1); const a = C[Math.max(0, i - 2)], b = C[Math.min(N, i + 2)], q = unit([x - a[0], yy - a[1] + 1e-6]), r = unit([b[0] - x, b[1] - yy + 1e-6]), calm = i < 2 || i > N - 2 ? 1 : 1 - .72 * clamp((1 - (q[0] * r[0] + q[1] * r[1])) * 2.2); return [x, yy, cw, amp * (1.1 - .6 * s) * calm, amp * (1.05 - .6 * s) * calm]; });
-  const lt = { ...LIGHT, ...o.light }, dirs = T.map((p, i) => unit([T[Math.min(N, i + 1)][0] - T[Math.max(0, i - 1)][0], T[Math.min(N, i + 1)][1] - T[Math.max(0, i - 1)][1]]));
-  for (let j = 0; j < 58; j++) { const s = .03 + .9 * ((j * .618) % 1), v = 1.55 * (hash(seed + j, 5) - .5), i = Math.min(N - 1, Math.floor(s * N)), u = s * N - i, a = T[i], b = T[i + 1], cw = lerp(a[2], b[2], u), [tx, ty] = dirs[i], nx = ty, ny = -tx, L = w * (.8 + .9 * hash(seed + j, 9)) * (1 - .4 * s), x = lerp(a[0], b[0], u) + nx * cw * v, yy = lerp(a[1], b[1], u) + ny * cw * v;
-    const q = nx * v * lt.c[0] + ny * v * lt.c[1], h = [x, yy, (tx + nx * v * .34) * L, (ty + ny * v * .34) * L, w * (.06 + .07 * hash(j, 2)), .1 * Math.sign(v || 1)]; (q > .2 ? (j % 3 ? H : Hs) : j % 4 === 1 ? H : Hd).push(h); }
-  const lit = y > 0 ? mix(M.furL, M.skinBL, .55 * y) : M.furL;
-  const inner = hairs(H, lit) + hairs(Hd, M.furD) + hairs(Hs, y ? mix(lit, lt.cc ?? M.rimC, .3) : lt.cc ?? M.rimC, y ? 1 : .4 * lt.ca) + (o.stripe ?? "");
-  const cap = o.cut ? "round" : "open", P = tubeP(T, { tip: "round", root: cap }); if (o.cut) { P[0][2] = P[P.length - 1][2] = amp * 1.5; P[0][3] = -1; P[P.length - 1][3] = 1; }
-  const over = o.cut ? hairs([0, 1, 2, 3, 4, 5, 6].map((j) => { const v = (j - 3) / 3.2, [tx, ty] = dirs[0], a = T[1]; return [a[0] + ty * a[2] * v * .8 + tx * w * .3, a[1] - tx * a[2] * v * .8 + ty * w * .3, -tx * w * (.95 + .5 * hash(j, 7)) + ty * v * w * .3, -ty * w * (.95 + .5 * hash(j, 7)) - tx * v * w * .3, w * .62, .08]; }), M.furD) : "";
-  const c = coat(P, { k: w * 5, every: 5, vary: 2.3, lay: .4, seed, light: o.light, sh: [w * .36, w * .22], hi: [w * 1.35, w * .85], cols: { lit: mix(M.fur, lit, .6) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.075, .085, y), rim: o.rim ?? 1 });
-  return { svg: over + c.svg, T };
+// the living tail is posed by DIRECTIONS (deg, screen: -90 up, 0 right, 90 down), root -> tip, any number of knots: a soft line of constant length that cannot break. sq < 1 = it lies on the floor (heights shrink)
+const NL = 56, cat = (K, s) => { const n = K.length - 1, q = clamp(s) * n, i = Math.min(n - 1, Math.floor(q)), u = q - i, g = (j) => K[clamp(j, 0, n)], [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
+const relax = (P, k) => { for (let q = 0; q < k; q++) P = P.map((p, i) => i && i < P.length - 1 ? [(P[i - 1][0] + 2 * p[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p); return P; };
+function alongAng(root, l, ang, sq = 1) { const P = [[...root]], m = 160; let [x, y] = root; for (let i = 1; i <= m; i++) { const a = cat(ang, (i - .5) / m) * D; x += Math.cos(a) * l / m; y += Math.sin(a) * l / m * sq; P.push([x, y]); } return resample(relax(resample(P, NL), 10), NL); }
+// a wave that runs from the root to the tip (deg at s), bigger toward the tip
+const running = (t, s, deg = 7, hz = .9) => deg * (.25 + s) * Math.sin(6.283 * (hz * t - s * .95));
+// its painter: root 1.3 x as wide as the middle, the last quarter thins to a point, uneven clumps that lean to the tip on both edges, shadow side with its own ragged edge, hairs, a cold and a warm rim that follow the light
+function paintLive(C, w, o) {
+  const N = C.length - 1, seed = o.seed ?? 4, lt = { ...LIGHT, ...o.light }, iw = Math.max(2.8, w * .075), rk = o.rim ?? 1;
+  const wd = (s) => w * .84 * (1.3 - .3 * ease(s / .45)) * (s < .74 ? 1 : Math.pow(clamp((1 - s) / .26), .74)) * (o.cut ? Math.pow(clamp((s + .02) / .17), .55) : 1);
+  const dir = C.map((p, i) => unit([C[Math.min(N, i + 1)][0] - C[Math.max(0, i - 1)][0], C[Math.min(N, i + 1)][1] - C[Math.max(0, i - 1)][1]]));
+  const at = (s, v) => { const q = clamp(s) * N, i = Math.min(N - 1, Math.floor(q)), f = q - i, t = unit([lerp(dir[i][0], dir[i + 1][0], f), lerp(dir[i][1], dir[i + 1][1], f)]), h = wd(s) * v; return { p: [lerp(C[i][0], C[i + 1][0], f) + t[1] * h, lerp(C[i][1], C[i + 1][1], f) - t[0] * h], t }; };
+  const z = (p) => `${f1(p[0])} ${f1(p[1])}`, NC = 19;
+  // the clumps hang on s, never on the screen: nothing crawls. sd 1 = left of the way to the tip
+  const clumps = (v, sd, amp, off) => Array.from({ length: NC }, (_, j) => { const jt = (i) => (i + off + .5 * (hash(seed * 3 + i, 31 + sd) - .5)) / (NC + off) * .965, s0 = j ? jt(j) : 0, s1 = jt(j + 1), h = hash(seed * 7 + j, 3 + sd), a = at(s0, v), b = at(s1, v), A = w * amp * (h < .22 ? .22 : .34 + .34 * h) * clamp((1.05 - s1) * 3.2, .3, 1), n = [b.t[1] * sd, -b.t[0] * sd], m = at((s0 + s1) / 2, v).p;
+    return { s: s1, n, a: a.p, b: b.p, f: [m[0] + n[0] * A * .4, m[1] + n[1] * A * .4], T: [b.p[0] + b.t[0] * A * 1.15 + n[0] * A * .5, b.p[1] + b.t[1] * A * 1.15 + n[1] * A * .5], g: [b.p[0] + b.t[0] * A * .35, b.p[1] + b.t[1] * A * .35] }; });
+  const fwd = (L) => L.map((c) => `L${z(c.a)}Q${z(c.f)} ${z(c.T)}Q${z(c.g)} ${z(c.b)}`).join(""), bwd = (L) => L.slice().reverse().map((c) => `L${z(c.b)}Q${z(c.g)} ${z(c.T)}Q${z(c.f)} ${z(c.a)}`).join("");
+  const A = clumps(1, 1, 1, .3), B = clumps(-1, -1, 1, .75), tp = at(1, 0), tip = [tp.p[0] + tp.t[0] * w * .32, tp.p[1] + tp.t[1] * w * .32];
+  // which side lies in the shadow: decided by the first two thirds, so that it never flips when the tip rolls
+  const q = o.dark ?? -1, sh = (s0) => { const L = clumps(q * .34, -q, .9, .5).filter((c) => c.s > s0), back = []; for (let i = 0; i <= 14; i++) back.push(at(lerp(1, s0, i / 14), q * 1.9).p); return `M${z(at(s0, q * .34).p)}` + fwd(L) + `L${z(tip)}` + back.map((p) => `L${z(p)}`).join("") + "Z"; };
+  const H = [], Hd = [], Hc = []; for (let j = 0; j < 34; j++) { const s = .03 + .82 * ((j * .618 + .2) % 1), v = -q * (.86 - 1.5 * hash(seed + j, 5)), a = at(s, v), l = w * (.6 + .7 * hash(seed + j, 9)) * (1 - .4 * s), n = [a.t[1] * v, -a.t[0] * v], c = -q * v; (c > .45 && j % 3 === 0 ? Hc : j % 3 === 1 ? Hd : H).push([s, ...a.p, (a.t[0] + n[0] * .2) * l, (a.t[1] + n[1] * .2) * l, Math.max(1.6, w * (.045 + .04 * hash(j, 2))), .08 * Math.sign(v)]); }
+  const hs = (L, s0, c, op) => hairs(L.filter((h) => h[0] > s0).map((h) => h.slice(1)), c, op), cool = lt.cc ?? M.rimC, warm = lt.wc ?? M.rimW;
+  const rims = (s0) => { let rc = "", rw = ""; for (const [L, sd] of [[A, 1], [B, -1]]) L.forEach((c, j) => { if (c.s <= s0 + .02) return; for (const [Lt, who, am] of [[unit(lt.c), 0, lt.ca], [unit(lt.w), 1, lt.wa]]) { const g = c.n[0] * Lt[0] + c.n[1] * Lt[1], h = hash(seed * 5 + (j >> 1), 61 + who + sd * 3), W = w * .085 * rk * am * clamp((g - .15) * 1.8) * clamp((h - .2) * 2.4) * (1 - .4 * c.s); if (W < .5) continue; const e = iw * .45, d = (p, k) => [p[0] - c.n[0] * k, p[1] - c.n[1] * k], T = [lerp(c.b[0], c.T[0], .6), lerp(c.b[1], c.T[1], .6)], r = `M${z(d(c.a, e))}Q${z(d(c.f, e))} ${z(d(T, e * .4))}Q${z(d(c.f, e + W * 1.9))} ${z(d(c.a, e + W * .5))}Z`; if (who) rw += r; else rc += r; } }); return (rc ? `<path d="${rc}" fill="${cool}"/>` : "") + (rw ? `<path d="${rw}" fill="${warm}"/>` : ""); };
+  const body = mix(M.fur, M.furL, .3), deep = mix(M.furD, M.fur, .3), lit = mix(M.furL, M.skinBL, .3);
+  // s0 > 0 = only the piece from s0 on, open where it starts: laid over the rest, so a rolled tip really lies ON the tail
+  const piece = (s0) => { const s1 = Math.max(0, s0 - .1), a = A.filter((c) => c.s > s0), b = B.filter((c) => c.s > s0), r = at(0, 0), nose = o.cut ? `L${z([r.p[0] - r.t[0] * w * .16, r.p[1] - r.t[1] * w * .16])}` : "", id = TP.uid("c"), d = "M" + fwd(a).slice(1) + `L${z(tip)}` + bwd(b);
+    return `<defs><path id="${id}" d="${d}${s0 ? "" : nose}Z"/><clipPath id="${id}k"><use href="#${id}"/></clipPath></defs><use href="#${id}" fill="${body}"/><g clip-path="url(#${id}k)"><path d="${sh(s1)}" fill="${deep}"/>${hs(Hd, s1, deep)}${hs(H, s1, lit)}${hs(Hc, s1, cool, .5 * lt.ca)}</g><path d="${d}${s0 || !o.cut ? "" : nose + "Z"}" fill="none" stroke="${M.furD}" stroke-width="${f1(iw)}" stroke-linejoin="round" stroke-linecap="round"/>${rims(s0)}`; };
+  const r = at(0, 0), back = o.cut ? hairs([0, 1, 2, 3, 4].map((j) => { const v = (j - 2) / 2.2, a = at(.03, v * .7), l = w * (.55 + .4 * hash(j, 7)) * (1 - .3 * Math.abs(v)); return [...a.p, (-r.t[0] + r.t[1] * v * .3) * l, (-r.t[1] - r.t[0] * v * .3) * l, w * .42, .1 * Math.sign(v)]; }), M.furD) : "";
+  return { svg: back + piece(0) + (o.over ? piece(o.over) : ""), T: C.map((p, i) => [...p, wd(i / N)]) };
 }
 // the strip: soft, shaggy, alive or not. Clumps lean to the tip on both edges, a second brown-black tone with its own ragged edge, a few fine hairs; both ends run out in fur
 const soft = (P, n, max) => { let S = resample(P, n); for (let q = 0; q < 60; q++) { let worst = 0; for (let i = 1; i < n; i++) { const a = Math.atan2(S[i][1] - S[i - 1][1], S[i][0] - S[i - 1][0]), b = Math.atan2(S[i + 1][1] - S[i][1], S[i + 1][0] - S[i][0]); worst = Math.max(worst, Math.abs(((b - a) / D + 540) % 360 - 180)); } if (worst < max) break; S = resample(S.map((p, i) => i && i < n ? [(S[i - 1][0] + 2 * p[0] + S[i + 1][0]) / 4, (S[i - 1][1] + 2 * p[1] + S[i + 1][1]) / 4] : p), n); } return S; };
@@ -122,11 +127,10 @@ function paintStrip(C, w, o) {
 export function tail(o) {
   if (Array.isArray(o)) o = { mode: "strip", pts: o };
   const l = o.l ?? 900, t = o.t ?? 0; let C, w = o.w ?? l * .062, sh = "", po = { seed: o.seed, light: o.light, rim: o.rim };
-  if (o.mode === "feel") C = archPts({ ...o, l });
+  if (o.mode === "feel") { const L = Math.max(24, l * (o.out ?? 1)), K = o.ang ?? FEEL.rear; C = alongAng(o.root, L, Array.from({ length: 25 }, (_, i) => cat(K, i / 24) + running(t, i / 24, o.wave ?? 7))); w *= lerp(.72, 1, ease((o.out ?? 1) * 1.4)); po.over = .52; po.dark = o.dark ?? -1; }
   else if (o.mode === "cut") {
-    const cu = o.curl ?? 0, br = Math.sin(t * 2.1) * 3, half = [], a0 = (o.ang ?? -8) + 180, P = [[0, 0]]; let x = 0, y = 0, a = 34 + br; const n = 26;
-    for (let i = 1; i <= n; i++) { const s = i / n; a += (-7.2 + 5 * Math.sin(s * 7 + .6)) * (1 - .3 * cu) + (s > .5 ? (17 + 5 * s) * cu * ease((s - .45) * 2.4) : 0); x += Math.cos(a * D) * l / n; y += Math.sin(a * D) * l / n * .55; P.push([x, y]); }
-    const [cs, sn] = [Math.cos((o.ang ?? -4) * D), Math.sin((o.ang ?? -4) * D)], mx = P[9][0], my = P[9][1]; C = P.map(([q, r]) => [o.x + (q - mx) * cs - (r - my) * sn, o.y + (q - mx) * sn + (r - my) * cs]); po.cut = true;
+    const cu = o.curl ?? 0, K = Array.from({ length: 25 }, (_, i) => { const s = i / 24, c = clamp(o.curlAt ? o.curlAt(s) : cu, -.3, 1.2); return cat(LIE, s) + (cat(ROLL, s) - cat(LIE, s)) * c + running(t, s, 3, .7) + (o.ang ?? 0); });
+    const P = alongAng([0, 0], l, K, .66), m = P[Math.round(NL * .36)]; C = P.map(([a, b]) => [o.x + a - m[0], o.y + b - m[1]]); po.cut = true; po.over = .5; po.dark = -1;
   } else {
     const n = 44, pts = o.pts, S = soft(sample(pts, 8), n, 10), A = S[0], Z = S[n], L = lenOf(S), tg = clamp(o.tight ?? 0), nx = -(Z[1] - A[1]), ny = Z[0] - A[0], nl = Math.hypot(nx, ny) || 1; l || 0;
     w = o.w ?? L * .075; const lift = clamp(o.tipLift ?? 0);
@@ -134,21 +138,32 @@ export function tail(o) {
     const i0 = 32, wag = (o.wag ?? 0) * D; if (lift || wag) for (let i = i0; i <= n; i++) { const p = C[i0 - 1], q = (i - i0 + 1) / (n - i0 + 1), r = wag * q, dx = C[i][0] - p[0], dy = C[i][1] - p[1]; C[i] = [p[0] + dx * Math.cos(r) - dy * Math.sin(r), p[1] + dx * Math.sin(r) + dy * Math.cos(r) - lift * w * 2.6 * q * q]; }
     po.young = o.young ?? 1; w *= 1 - .06 * tg;
   }
-  const { svg, T } = (o.mode ?? "strip") === "strip" && o.pts ? paintStrip(C, w, po) : paint(C, w, po), g = o.mode === "cut" ? w * .55 : w * .4;
+  const { svg, T } = (o.mode ?? "strip") === "strip" && o.pts ? paintStrip(C, w, po) : paintLive(C, w, po), g = o.mode === "cut" ? w * .55 : w * .4;
   // the shadow it throws: flat, hard edged, under the parts that lie
   const base = o.mode === "strip" || o.mode === "cut" ? T.map(([x, y, q], i) => [x + g * .7, y + g + (o.tipLift && i > 31 ? o.tipLift * w * 1.3 * ((i - 31) / 13) : 0), q * .96]) : null;
   if (base) { const P = spline(tubeP(base, { tip: "round" }).map((p) => p.slice(0, 2)), 2, true); sh = `<path d="M${P.map((p) => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="${E.vig}" opacity=".42"/>`; }
-  else if (o.mode === "feel") { const Z = T.filter((p, i) => i > 15); const fy = o.to[1] + w * .8; sh = Z.map(([x, y, q], i) => i % 2 ? "" : `<ellipse cx="${f1(x + w * .3)}" cy="${f1(fy)}" rx="${f1(q * 1.6)}" ry="${f1(q * .4)}" fill="${E.vig}" opacity="${f1(.4 * clamp(1 - (fy - y) / (w * 7)) + .04)}"/>`).join(""); }
-  const at = { root: C[0], tip: C[C.length - 1], mid: C[C.length >> 1], near: (x, y) => { let b = [0, 0, 0], bd = 1e9; C.forEach((p, i) => { const q = Math.hypot(p[0] - x, p[1] - y); if (q < bd) { bd = q; b = [p[0], p[1], i / (C.length - 1)]; } }); return b; } };
+  else if (o.mode === "feel" && o.floor != null) { const n = T.length - 1, a = T[Math.round(n * .7)], b = T[n], up = Math.max(0, o.floor - Math.max(a[1], b[1], T[Math.round(n * .85)][1])), op = .44 * clamp(1 - up / (w * 4.5)), y = o.floor + w * .5, x0 = Math.min(a[0], b[0]) - w * .3, x1 = Math.max(a[0], b[0]) + w * .5, h = w * .34; if (op > .02) sh = `<path d="M${f1(x0)} ${f1(y)}C${f1(lerp(x0, x1, .2))} ${f1(y - h)} ${f1(lerp(x0, x1, .7))} ${f1(y - h * 1.1)} ${f1(x1)} ${f1(y - h * .1)}C${f1(lerp(x0, x1, .75))} ${f1(y + h)} ${f1(lerp(x0, x1, .3))} ${f1(y + h * 1.2)} ${f1(x0)} ${f1(y)}Z" fill="${E.vig}" opacity="${op.toFixed(2)}"/>`; }
+  const at = { line: C, root: C[0], tip: C[C.length - 1], mid: C[C.length >> 1], near: (x, y) => { let b = [0, 0, 0], bd = 1e9; C.forEach((p, i) => { const q = Math.hypot(p[0] - x, p[1] - y); if (q < bd) { bd = q; b = [p[0], p[1], i / (C.length - 1)]; } }); return b; } };
   return { svg: `<g data-part="tail">${svg}</g>`, shadow: sh, at };
 }
+// poses of the living tail out of the gap, directions root -> tip
+export const FEEL = {
+  peek: [-96, -100, -98, -92, -84, -70], rear: [-112, -112, -92, -58, -18, 34],
+  pat1: [-128, -112, -66, -4, 52, 14], up1: [-120, -110, -74, -26, -2, -40], pat2: [-116, -100, -56, 2, 50, 6], up2: [-112, -100, -64, -20, 6, -30],
+  find: [-104, -88, -40, 18, 66, 70], curl: [-102, -84, -30, 40, 124, 236],
+  high: [-108, -122, -98, -52, 8, 62], sniffL: [-100, -116, -106, -76, -40, -4],
+};
+const LIE = [16, 4, -14, -20, -4, 20], ROLL = [16, 2, -22, -62, -160, -300];
+const poseAt = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = ease((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i - 1][1].map((v, j) => lerp(v, K[i][1][j], u)); } return K[K.length - 1][1]; };
+// K = [[time, pose], ...]; lag = how much later the tip does it than the root (s)
+export const lagged = (K, t, lag = .16) => Array.from({ length: 25 }, (_, i) => cat(poseAt(K, t - lag * i / 24), i / 24));
 export function feelAt(t, o) {
-  const { t0 = 0, blow = 2, root, l = 900, crumb = [root[0] + 330, root[1] - 40] } = o, u = (t - t0) / (blow - t0), P = o.pats ?? [[crumb[0] - 250, crumb[1] + 60], [crumb[0] - 40, crumb[1] + 90], crumb];
-  const m = clamp(u * 1.0, 0, 1), a = ramp(m, .36, .46), b = ramp(m, .58, .68), to = [0, 1].map((q) => lerp(lerp(P[0][q], P[1][q], a), P[2][q], b)), hop = (c, w) => { const q = (m - c) / w; return q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; };
-  return { mode: "feel", root, l, to: [to[0] + 6 * Math.sin(t * 5.1), to[1]], out: ramp(m, -.05, .3) * .94 + .06 * m, pat: Math.max(hop(.26, .07), hop(.35, .12), hop(.49, .06), hop(.57, .12), .1 * (1 - ramp(m, .2, .3))), curl: ramp(m, .72, .95), aim: -96 + 10 * Math.sin(t * 2.6), ...o.add };
+  const { t0 = 0, blow = 2, root, l = 760 } = o, m = (t - t0) / (blow - t0), F = FEEL;
+  return { mode: "feel", root, l, t, out: lerp(.3, 1, ramp(m, .04, .4)), ang: lagged([[.02, F.peek], [.22, F.rear], [.36, F.pat1], [.46, F.up1], [.57, F.pat2], [.66, F.up2], [.78, F.find], [.98, F.curl]], m, .09), ...o.add };
 }
 // after the axe: springs loose, whips over once, then lies and curls: the o of "cut" (x, y = where it comes to lie)
-export function cutAt(q, { x, y, l = 900, ...r }) { const j = clamp(q / .34), hop = Math.sin(j * Math.PI) * (1 - .2 * j), w = Math.exp(-q * 4) * Math.sin(q * 26); return { mode: "cut", x: x - 90 * (1 - ease(j)), y: y - hop * l * .16, l, ang: -4 + 16 * w, curl: clamp(.1 + .55 * Math.exp(-q * 5) * Math.abs(Math.cos(q * 13)) + .62 * (ramp(q, .55, 1.15) - .7 * ramp(q, 1.2, 1.5) + .7 * ramp(q, 1.6, 2.2))), t: q, ...r }; }
+export const curlAfter = (q) => .1 + .5 * Math.exp(-q * 5) * Math.abs(Math.cos(q * 13)) + .5 * ramp(q, .5, 1.1);
+export function cutAt(q, { x, y, l = 900, ...r }) { const j = clamp(q / .34), hop = Math.sin(j * Math.PI) * (1 - .2 * j), w = Math.exp(-q * 4) * Math.sin(q * 26); return { mode: "cut", x: x - 90 * (1 - ease(j)), y: y - hop * l * .16, l, ang: 16 * w, curl: 0, curlAt: (s) => curlAfter(Math.max(0, q - .1 * s)), t: q, ...r }; }
 
 export function hair(o) {
   const { x, y, t = 0, w = 3.2 } = o; let P;
