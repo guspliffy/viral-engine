@@ -51,7 +51,7 @@ export const VIEWS = {
 };
 export const WATER = { 1: 0, 6: 0, 9: 0, 11: 0, 12: 0.1, 13: [0.1, 0.25], 14: 0.5, 15: 0.55, 17: 0.65, 21: 0.75, 22: 0.75, 24: 0.75, 25: 0.75, 26: [0.75, 0.15] };
 export const LANTERNS = { 1: 1, 8: 1, 14: 0.6, 24: 0.35, 25: 0.6, 26: [0.6, 1.3, 3.2] };
-export const KNOCKS = { 6: [1.55, 1.95, 2.35], 18: [0.85, 1.25, 1.65], 30: [0.9, 1.45, 2.1] };   // 30: from under the water, the third one is the CRACK: nothing in the picture may mark it
-export const SCOOPS = { 11: [0.5, 1.7, 2.9], 24: [0.3, 1.2, 2.1, 3.0, 3.9], 26: [0.2, 0.8] };
+export const KNOCKS = { 6: [1.65, 2.05, 2.45], 18: [0.85, 1.25, 1.65], 30: [0.9, 1.45, 2.1] };   // 30: from under the water, the third one is the CRACK: nothing in the picture may mark it
+export const SCOOPS = { 11: [0.5, 1.7, 2.9], 14: [0.45], 24: [0.3, 1.2, 2.1, 3.0], 25: [0.12], 26: [0.2, 1.1] };   // 14 = 14b, 25 = 25b, 26 = 26a (seconds after THAT inner cut)
 export function cam(z = 1, [px, py] = [540, 960], [dx, dy] = [0, 0], rot = 0) { const r = (v) => Math.round(v * 1e5) / 1e5; return `translate(${r(px + dx)} ${r(py + dy)})${rot ? ` rotate(${r(rot)})` : ""} scale(${r(z)}) translate(${r(-px)} ${r(-py)})`; }
 export { clamp };
