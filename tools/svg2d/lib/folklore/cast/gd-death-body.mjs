@@ -210,7 +210,9 @@ const POSE = {
       { candles: [[0.2, 44, 6], [0.62, 50, -6]], on: [[640, 470], [760, 500], [900, 600]], seed: 17 },
       { rope: [[[880, 640], [1000, 860], 120, 17], [[690, 700], [905, 930], 150, 15], [[120, 860], [330, 900], 130, 15]], seed: 2 },
       { stumps: [[872, 905, 98], [870, 1070, 84, "woman"], [775, 660, 84, "soldier"], [222, 868, 96, "bride"], [312, 1030, 94, "granny"]], seed: 5 },
-      { neck: [[850, 560], [765, 500], [680, 525], [600, 570]], w: [0.36, 0.42, 0.36, 0.3, 0.28], seed: 8, dark: 0.8, tongues: [[0.1, 0.5, 0.05, 0.05], [0.22, 0.7, 0.045, 0.03], [0.34, 0.34, 0.036], [0.46, 0.56, 0.05, 0.02], [0.6, 0.26, 0.034]] },
+      // neck and collar: his coat goes up to the jaw, dark wicks all the way (no pale neck beside the face: F1)
+      { layer: 1, a: [[520, 430], [690, 415], [880, 470]], b: [[540, 800], [690, 830], [850, 850]], n: 19, w: 42, seed: 90, lit: (u) => 0.2 + 0.35 * u, bow: 0.04, mid: 0.2 },
+      { layer: 1, a: [[560, 470], [670, 500], [790, 480]], b: [[590, 690], [690, 730], [790, 700]], n: 12, w: 40, seed: 101, lit: (u) => 0.1 + 0.5 * u, bow: 0.08, mid: 0.1 },
       { head: 1, z: "front" },
       { layer: 1, z: "front", a: [[720, 440], [800, 400], [905, 460]], b: [[760, 700], [860, 760], [960, 640]], n: 13, w: 38, seed: 71, lit: () => 0.8, rim: 0.7, bow: 0.05 },
       { melt: 1, z: "front", a: [[545, 384], [655, 362], [790, 388], [930, 474]], b: [[600, 560], [730, 690], [850, 770], [975, 640]], n: 11, seed: 73, fr: 0.27 },
@@ -354,18 +356,18 @@ const POSE = {
     ], { sink: [640, 400, 36], short: 0.66, head: { _own: ["pitch", "roll"], y: A.y + 34 * bw, yaw: A.yaw, pitch: A.pitch + 20 * bw, roll: A.roll - 5 * bw, jaw: 0.2, want: lerp(0.6, 0.15, bw) } });
   },
   shadow(st) {
-    // his own outline lying on the bed, crown towards us (he stands in the door): coat, hump with candles, the long head with its crown of wicks, eye holes and torn mouth let the light through, one long arm whose lobes reach for the feet. Written flat in px, T lays it down (fall)
+    // his own outline lying on the bed, crown towards us (he stands in the door): coat, hump with candles, the long head with three small flames on its crown, one long arm whose lobes reach for the feet. Written flat in px, T lays it down (fall)
     const A = V.FEET.at.d, u = ease(st.fall ?? 1), t = st.t ?? 0, s = (st.k ?? A.k) / A.k, sw = 7 * Math.sin(t * 0.6), T = (p) => [(st.x ?? A.x) + (p[0] - A.x + sw * clamp((p[1] - 960) / 700)) * s, (st.y ?? A.y) + (960 + (p[1] - 960) * u - A.y) * s];
     const coat = [[530, 958], [524, 1110], [500, 1230], [390, 1300], [318, 1390], [330, 1462], [430, 1510], [570, 1528], [710, 1510], [812, 1460], [838, 1390], [800, 1290], [730, 1190], [700, 1080], [692, 958]], arc = [[322, 1420], [352, 1476], [430, 1508], [570, 1526], [710, 1508], [790, 1474], [830, 1420]];
     const drop = (x, y, w, h, fl) => cw([[x - w / 2, y], [x, y - w * 0.4], [x + w / 2, y], [x + w * 0.32, y + h * 0.5], [x + fl, y + h], [x - w * 0.32, y + h * 0.5]]);
     const cd = [[0.05, 46, 22], [0.17, 62, 24], [0.29, 40, 20], [0.68, 66, 24], [0.8, 48, 22], [0.93, 58, 22]].map(([v, h, w]) => { const a = at(arc, v), x = (v - 0.5) * 0.7, W = (q, z) => [a[0] + x * z + q, a[1] + z - x * q], e = W(0, h + 12); return [cw([W(-w * 0.8, -12), W(-w * 0.5, h * 0.35), W(-w * 0.5, h), W(w * 0.5, h), W(w * 0.5, h * 0.35), W(w * 0.8, -12)]), drop(e[0], e[1], w * 0.55, 30, x * 30 + 2 * Math.sin(t * 6 + v * 20))]; }).flat();
-    const c0 = [492, 1690], ro = 9 * D2R, R = (x, y) => [c0[0] + x * Math.cos(ro) - y * Math.sin(ro), c0[1] + x * Math.sin(ro) + y * Math.cos(ro)], neckS = tube([[590, 1450], [560, 1520], [515, 1590]], [150, 96, 90]);
-    const hd = [[-30, -196], [30, -198], [56, -150], [76, -80], [96, -10], [92, 60], [108, 96], [98, 122], [40, 112], [-30, 120], [-88, 108], [-106, 84], [-92, 40], [-98, -20], [-74, -90], [-54, -150]].map((q) => R(...q)), wk = [[-78, -18, 50], [-40, -8, 66], [2, 5, 56], [42, 10, 70], [80, 24, 48]];
-    const wicks = wk.flatMap(([x, l, h], i) => { const e = R(x + l, 112 + h); return [tube(curve([R(x, 96), R(x + l * 0.2 + 7 * (i % 2 ? 1 : -1), 112 + h * 0.5), e], 5), [14, 11, 9], 1), drop(e[0], e[1] + 12, 15, 32, 2 * Math.sin(t * 7 + i * 2))]; });
-    const holes = [[[-20, -176], [16, -178], [34, -120], [30, -62], [6, -44], [-22, -60], [-36, -118]], [[-62, 14], [-44, -6], [-20, 10], [-24, 36], [-46, 44], [-62, 32]], [[22, 30], [42, 8], [66, 26], [62, 52], [42, 60], [24, 50]]].map((q) => q.map((v) => R(...v)));
+    const c0 = [492, 1690], ro = 9 * D2R, R = (x, y) => [c0[0] + x * Math.cos(ro) - y * Math.sin(ro), c0[1] + x * Math.sin(ro) + y * Math.cos(ro)], neckS = tube([[590, 1450], [560, 1520], [515, 1590]], [150, 110, 100]);
+    const hd = [[-30, -196], [30, -198], [56, -150], [76, -80], [92, -10], [94, 50], [104, 92], [62, 104], [2, 100], [-56, 104], [-104, 88], [-94, 40], [-94, -20], [-74, -90], [-54, -150]].map((q) => R(...q));
+    const wicks = [[-66, 40], [-4, 54], [58, 44]].flatMap(([x, h], i) => { const l = x * 0.12, e = R(x + l, 104); const fl = -7 + 3 * Math.sin(t * 7 + i * 2), H1 = h * 1.6; return [tube([R(x, 80), R(x + l * 0.5, 94), e], [20, 16, 14], 1), cw([[-6, -4], [-17, H1 * 0.26], [-12, H1 * 0.56], [fl, H1], [9, H1 * 0.56], [16, H1 * 0.26], [6, -4]].map((p) => [e[0] + p[0], e[1] - 2 + p[1]]))]; });
     const H = handGeo({ x: 952, y: 1276, ang: -120, k: 330, pose: "over", side: -1, t }), arm = tube(curve([[780, 1420], [890, 1494], [992, 1462], [1000, 1360], [952, 1276]], 12), [104, 76, 66, 58, 44]);
-    const pa = (L) => L.map((q) => smooth(cw(q.map(T)))).join(""), id = uid("sh");
-    return { back: "", front: `<mask id="${id}" maskUnits="userSpaceOnUse" x="-80" y="800" width="1240" height="1300"><path d="${pa([coat, neckS, hd, ...cd, ...wicks, arm, H.palm, H.T.p, ...H.L.map((l) => l.p)])}" fill="#fff"/><path d="${pa(holes)}" fill="#000"/></mask><path d="M-80 800H1160V2100H-80Z" mask="url(#${id})" fill="${mix(M.nightHi, E.ink, 0.3)}" opacity="${f(0.8 * Math.min(1, u * 3))}" style="mix-blend-mode:multiply"/>`, hands: "", smoke: "", light: "", at: { tipR: T(H.tip), stumps: [] } };
+    const pa = (L) => L.map((q) => smooth(cw(q.map(T)))).join("");
+    // one flat clear shape: no eyes, no inner marks; the quilt shows through
+    return { back: "", front: `<path d="${pa([coat, neckS, hd, ...cd, ...wicks, arm, H.palm, H.T.p, ...H.L.map((l) => l.p)])}" fill="${mix(M.nightHi, E.ink, 0.3)}" opacity="${f(0.6 * Math.min(1, u * 3))}" style="mix-blend-mode:multiply"/>`, hands: "", smoke: "", light: "", at: { tipR: T(H.tip), stumps: [] } };
   },
   cave(st) {
     const A = V.CAVEWIDE.at.d, u = clamp(st.unfold ?? 1), a = seg(u, 0, 0.65), b = seg(u, 0.05, 0.85), c = seg(u, 0.15, 1), w = seg(st.bow ?? 0, 0, 1), sp = seg(u, 0.2, 1);
