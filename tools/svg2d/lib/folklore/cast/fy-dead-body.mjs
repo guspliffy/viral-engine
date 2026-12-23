@@ -47,6 +47,14 @@ export function arm(o) {
   const deg = fd / D; if (o.owner) logArm({ owner: o.owner, shoulder: A, elbow: El, wrist: W, k: 1, headH: k, headW: k * 0.54, handLen: 0.68 * k, sleeveW: 0.4 * k, midX: o.midX, side: o.midX === undefined, creature: true, ...(o.log ?? {}) });
   return { svg: s + v, wrist: W, elbow: El, dir: deg, miss };
 }
+// which side the elbow goes: chosen ONCE from the resting place of the hand (never flips while it moves): the side on which the wrist bends less, then the lower one
+export function elbowSide(from, to, k, len, ang) {
+  const L1 = 1.3 * k * len, L2 = 1.25 * k * len, dx = to[0] - from[0], dy = to[1] - from[1], d = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + 0.35 * k * len, (L1 + L2) * 0.992), ca = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+  const cost = (b) => { const a = Math.atan2(dy, dx) + ca * b, e = [from[0] + Math.cos(a) * L1, from[1] + Math.sin(a) * L1], f = Math.atan2(to[1] - e[1], to[0] - e[0]) / D; return Math.abs(wrap(ang - f)) - (e[1] - from[1]) / k * 14; };
+  return cost(1) <= cost(-1) ? 1 : -1;
+}
+const wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+export const flex = (ang, fdir, max = 66) => fdir + clamp(wrap(ang - fdir), -max, max);     // a wrist never bends further than this
 export function patchAt(p, [u, n], r, col, seed, w) {
   const c = col === 2 ? M.robeP : col === 1 ? mix(M.robeP, M.robe, 0.45) : mix(M.robeL, M.robeP, 0.4), P = [[-1, -0.8], [0.1, -0.95], [0.95, -0.75], [1.05, 0.2], [0.8, 0.9], [-0.2, 0.8], [-0.95, 0.95], [-0.85, 0.1]].map(([a, b], i) => { const j = 0.86 + 0.28 * hash(seed + i); return [p[0] + (u[0] * a + n[0] * b) * r * j, p[1] + (u[1] * a + n[1] * b) * r * j, 1]; });
   return `<path d="${pathS(P)}" fill="${c}" stroke="${E.ink}" stroke-width="${f1(w * 0.8)}"/><path d="${pathS(P.map((q) => l2(q, p, 0.2)))}" fill="none" stroke="${M.stitch}" stroke-width="${f1(r * 0.1)}" stroke-dasharray="${f1(r * 0.28)} ${f1(r * 0.24)}"/>`;
@@ -131,8 +139,8 @@ export function deadBust(o = {}) {
   if (o.owner && !far) logHead({ owner: o.owner, head: [o.x ?? 540, o.y ?? 960], rot: o.roll ?? 0, headH: k * hs, headW: k * hs * 0.54, jaw: nt, neckTop: nt, neckBase: base, k: 1, view: bk ? "back" : "front", hidden: false });
   // ---- arms
   let front = ""; const at = { ...H.at, base, shL: S(-58, 0.33), shR: S(58, 0.33), hole: bk ? null : F(0, 1.12), G, arms: [] };
-  for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend, out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
-    const h = hand(m.pose ?? "ask", { x: A.wrist[0], y: A.wrist[1], k: (m.hk ?? k), ang: m.ang ?? A.dir, side: m.thumb ?? 1, who: "dead", u: m.u, to: m.to2, turn: m.turn, cord: m.cord, fdir: A.dir, t, light, far, seed: seed + i, lw: m.lw, rim: m.rim, plain: m.plain, water: m.water, owner: o.owner && !far ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, holds: m.holds, touch: m.touch });
+  for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend ?? (m.rest && m.ang !== undefined ? elbowSide(from, m.rest, k * (m.scale ?? 1), rl, m.restAng ?? m.ang) : undefined), out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
+    const h = hand(m.pose ?? "ask", { x: A.wrist[0], y: A.wrist[1], k: (m.hk ?? k), ang: flex(m.ang ?? A.dir, A.dir, m.flex), side: m.thumb ?? 1, who: "dead", u: m.u, to: m.to2, turn: m.turn, cord: m.cord, fdir: A.dir, t, light, far, seed: seed + i, lw: m.lw, rim: m.rim, plain: m.plain, water: m.water, owner: o.owner && !far ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, holds: m.holds, touch: m.touch });
     const sv = lite && o.tight !== false ? tight(A.svg + h.svg) : A.svg + h.svg; at.hands = (at.hands ?? "") + h.svg; if (m.behind) s = sv + s; else front += sv; at.arms.push({ ...A, svg: undefined, hand: h.at }); }
   if (lite && o.tight !== false) s = tight(s);
   return { back: s, front, at };

@@ -4,7 +4,7 @@ import * as FP from "../../legend-fy-plan.mjs";
 import { path, tubePts, f1, hand, ease } from "./fy-hands.mjs";
 import { ladle } from "./fy-ladle.mjs";
 import { deadHead, pens, pathS, shells } from "./fy-dead-head.mjs";
-import { deadBust, arm, tight } from "./fy-dead-body.mjs";
+import { deadBust, arm, tight, flex } from "./fy-dead-body.mjs";
 const { M, E, hash, clamp, lerp, mix } = FY, D = Math.PI / 180;
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const SWAY = 4.2;
@@ -50,7 +50,7 @@ export function ring(t = 0, st = {}) {
     const arms = (m.arms ?? []).map(([n, side]) => { const q = ringHand(n, st), p = [q.p[0] + sw * 0.35 * (1 - g), q.p[1]], tu = st.turnUp, isC = FP.RING[n].cord, cd = isC && cord !== "none" ? (cord === "half" ? { half: true } : { half: false }) : undefined; at.hands[n] = p;
       const pose = g > 0 ? { pose: tu === undefined ? "askTop" : "turn", turn: tu, to2: "rim", u: g } : tu !== undefined ? { pose: "turn", turn: turn10(tu) } : { pose: "askTop" };
       const lx = [Math.cos(q.ang * D), Math.sin(q.ang * D)]; shadow += `<path d="${pathS(tubePts([-0.7, -0.35, 0, 0.3, 0.62].map((d) => [p[0] + lx[0] * d * q.k + 10 * (1 - g), p[1] + lx[1] * d * q.k + 34 * (1 - g * 0.7)]), (u) => q.k * (0.11 + 0.1 * u), { tip: true }))}"/>`;
-      return { side, to: p, rest: ringHand(n, { reach: 0.4 }).p, hk: q.k, ang: q.ang, thumb: p[0] < 538 ? 1 : -1, cord: cd, name: `h${n}`, slack: n % 6 === 5 ? 0.2 : 0.36, cut: 0.22, patch: n % 4 === 1 ? 2 : undefined, ...pose }; });
+      return { side, to: p, rest: ringHand(n, { reach: 0.4 }).p, hk: q.k, ang: q.ang, thumb: p[0] < 538 ? 1 : -1, cord: cd, name: `h${n}`, slack: n % 6 === 5 ? 0.2 : 0.36, bend: n === 3 ? 1 : n === 9 ? -1 : undefined, cut: 0.22, patch: n % 4 === 1 ? 2 : undefined, ...pose }; });
     const b = deadBust({ ...h, k: m.k, base: m.base ? [m.base[0] + sw * 0.8, m.base[1]] : undefined, t, jaw: jaw * (0.9 + 0.2 * hash(i + 3)), look: lookAt(h, look), light: [lv[0] / ll, lv[1] / ll], shells: sy, arms, rim: !row2 && i % 9 !== 8 && (i % 4 < 2) ? { side: m.x < 538 ? 1 : -1, col: E.rimLamp, a: 0.85 } : undefined, owner: row2 ? undefined : `dead${i}`, wl: row2 ? 1.5 : m.view === "back" ? 1.9 : 1.62, rings: row2 ? false : true });
     behind += b.back; front += b.front; };
   { // second row: three drawings, two of them mirrored on the other side (all alike)
@@ -92,21 +92,23 @@ export function wall(t = 0, st = {}) {
 
 // ================= shot 11: they scoop with a ladle that holds nothing =================
 export function scoopMove(t, dips = FP.SCOOPS[11]) { // -> { lift 0..1, tip 0..1, dip 0..1 }  slow, serious, always the same
-  let r = { lift: 0.25, tip: 0, dip: 0 }; dips.forEach((d, i) => { const u = t - d, end = (dips[i + 1] ?? d + 1.2) - d; if (u >= -0.25 && u < end) { const up = ease((u - 0.08) / 0.42) * (1 - ease((u - (end - 0.42)) / 0.4)), dn = u < 0 ? ease((u + 0.25) / 0.25) : 1 - ease(u / 0.3); r = { lift: u < 0 ? 0.12 * (1 - ease((u + 0.25) / 0.25)) : up, tip: ease((u - 0.42) / 0.26) * (1 - ease((u - (end - 0.36)) / 0.3)), dip: dn }; } }); return r; }
+  let r = { lift: 0.25 * (1 - ease(t / Math.max(0.1, dips[0] - 0.25))), tip: 0, dip: 0 };
+  dips.forEach((d, i) => { const u = t - d, e = (dips[i + 1] ?? d + 1.2) - d; if (u >= -0.25 && u < e - 0.25) r = u < 0 ? { lift: 0, tip: 0, dip: ease((u + 0.25) / 0.25) } : { lift: ease((u - 0.02) / 0.5) * (1 - ease((u - (e - 0.62)) / 0.37)), tip: ease((u - 0.3) / 0.26) * (1 - ease((u - (e - 0.58)) / 0.3)), dip: 1 - ease(u / 0.26) }; }); return r; }
 export function scoopers(t = 0, st = {}) {
   const V = FP.VIEWS.SCOOP, m = scoopMove(t, st.dips), rail = st.y ?? V.rail.y, sy = shells(), sw = sway(t, 8), br = Math.sin(t * Math.PI * 2 / SWAY), K = st.k ?? 236, LK = st.lk ?? V.ladle.k;
-  const cup = l2([V.ladle.dip[0], V.ladle.dip[1] + 40 * m.dip], V.ladle.high, m.lift), tilt = lerp(28, 86, Math.max(m.tip, m.lift * 0.55)), ang = 168 + 16 * m.tip + 4 * m.lift, len = 0.92 * LK, a = ang * D, H = [Math.cos(a), Math.sin(a)], grip = [cup[0] - H[0] * (len + 0.25 * LK), cup[1] - H[1] * (len + 0.25 * LK) + 0.12 * LK * (1 - m.tip)];
+  const cup = l2([V.ladle.dip[0], V.ladle.dip[1] + 40 * m.dip], V.ladle.high, m.lift * 0.86), tilt = lerp(28, 86, Math.max(m.tip, m.lift * 0.55)), ang = 168 + 16 * m.tip + 4 * m.lift, len = 0.92 * LK, a = ang * D, H = [Math.cos(a), Math.sin(a)], grip = [cup[0] - H[0] * (len + 0.25 * LK), cup[1] - H[1] * (len + 0.25 * LK) + 0.12 * LK * (1 - m.tip)];
   const L = ladle("oldBroken", { x: grip[0], y: grip[1], k: LK, ang, side: -1, tilt, t });
   let back = sy.defs, arms = "", over = ""; const at = { cup: L.at.cup, move: m, heads: [] };
   const men = [[128, 0, -1], [330, 3, -1], [540, 4, 0], [742, 5, 1], [946, 2, 1], [226, 1, -1], [648, 0, 1]], P = (u) => [lerp(L.at.grip[0], L.at.cup[0], u), lerp(L.at.grip[1], L.at.cup[1], u)];
-  const holds = [[0, "rim", -1, 200], [1, "rim", -1, 150], [2, "bottom", 0, 0], [3, 0.52, 1, 96], [4, 0.1, 1, 100], [5, "rim2", -1, 0], [6, 0.36, 1, 96], [4, -0.12, 1, 96]];
+  const holds = [[0, "L", 0.02, -6], [5, "L", -0.13, 14], [1, "low", -0.17, -52], [3, "low", 0.2, -128], [6, 0.6], [6, 0.44], [4, 0.28], [4, 0.13]];
   const order = [2, 5, 6, 0, 1, 3, 4], hs = {}; const R = L.at.rim ?? [L.at.cup, L.at.cup], lf = R[0][0] < R[1][0] ? R[0] : R[1];
-  for (const [i, where] of holds) { let g, ang1, pose = "grip"; const y1 = men[i][0]; if (where === "bottom") { g = [L.at.cup[0] + 0.03 * LK, L.at.cup[1] + 0.4 * LK]; ang1 = -90; pose = "ask"; } else if (where === "rim") { g = [lf[0] - 6, lf[1] + (i ? 0.2 : 0.05) * LK]; ang1 = i ? -22 : -4; pose = "rim"; } else if (where === "rim2") { g = [lf[0] + 0.05 * LK, lf[1] - 0.12 * LK]; ang1 = 18; pose = "rim"; } else { g = P(where); ang1 = ang - 90 + (where < 0.2 ? 0 : 180); } (hs[i] ??= []).push({ g, ang: ang1, pose }); }
+  const sT = Math.sin(tilt * D);
+  for (const [i, w, u, a1] of holds) (hs[i] ??= []).push(w === "L" ? { g: [lf[0] - 6, lf[1] + u * LK], ang: a1, pose: "rim", root: -1, bend: 1 } : w === "low" ? { g: [L.at.cup[0] + u * LK, L.at.cup[1] + 0.2 * LK * sT + 0.02 * LK], ang: a1, pose: "rim", root: u < 0 ? -1 : 1, bend: u < 0 ? 1 : -1 } : { g: P(w), ang: ang - 90 + 180 + (w < 0.2 ? 180 : 180), pose: "grip", root: 1, bend: 1 });
   for (const i of order) { const [x, v] = men[i], second = i > 4, yy = rail - K * (i === 2 ? 2.08 : second ? 1.72 : 1.32) - 14 * m.lift + 3 * br, dx = L.at.cup[0] - x; at.heads[i] = [x, yy];
     const b = deadBust({ x: x + sw, y: yy, k: K * (second ? 0.88 : 1), v, seed: 20 + i, t, yaw: clamp(dx / 7, -46, 46), pitch: lerp(12, -16, m.lift) + (i === 2 ? 4 : 0), roll: clamp(dx / 60, -7, 7) + 1.2 * br, look: lookAt({ x, y: yy, k: K }, L.at.cup), jaw: 0.5 + 0.25 * m.lift, neck: i === 2 ? 0.9 : 0.5, shells: sy, wl: 1.1, belt: false, rings: false, idle: false, light: [0.1, -0.9], rim: st.rim, owner: `dead${i}` }); back += b.back;
-    for (const [j, h] of (hs[i] ?? []).entries()) { const s = j ? -1 : h.g[0] >= x ? 1 : -1, hk = K * 1.12, z = hand(h.pose, { x: 0, y: 0, k: hk, ang: h.ang, side: s }), off = h.pose === "ask" ? z.at.palm : z.at.grip, w = [h.g[0] - off[0], h.g[1] - off[1]], lf1 = h.pose === "rim", from = lf1 ? (i === 1 ? b.at.shL : b.at.shR) : s > 0 ? b.at.shR : b.at.shL, A = arm({ from, to: w, k: K, t, v, seed: 40 + i + j, len: 0.96, cut: 0.2, out: lf1 ? [-3, 0.3] : [s, 0.4], light: [0.1, -0.9], owner: `dead${i}.${j}` }), hh = hand(h.pose, { x: A.wrist[0], y: A.wrist[1], k: hk, ang: h.ang, side: s, fdir: A.dir, t, seed: i, owner: `dead${i}.${j}`, holds: true }); arms += tight(A.svg) + hh.under; over += hh.over; } }
-  const cid = FY.uid("c"); arms = `<clipPath id="${cid}"><rect x="-200" y="-200" width="1500" height="${rail + 200}"/></clipPath><g clip-path="url(#${cid})">${arms}</g>`;   // they stand behind the edge
-  return { back, hands: arms + L.back + L.front + over, at };
+    for (const [j, h] of (hs[i] ?? []).entries()) { const s = h.root < 0 ? 1 : -1, hk = K * 1.12, z = hand(h.pose, { x: 0, y: 0, k: hk, ang: h.ang, side: s }), off = h.pose === "ask" ? z.at.palm : z.at.grip, w = [h.g[0] - off[0], h.g[1] - off[1]], from = h.root > 0 ? b.at.shR : b.at.shL, A = arm({ from, to: w, k: K, t, v, seed: 40 + i + j, len: 0.96, cut: 0.2, bend: h.bend, light: [0.1, -0.9], owner: `dead${i}.${j}` }), hh = hand(h.pose, { x: A.wrist[0], y: A.wrist[1], k: hk, ang: flex(h.ang, A.dir), side: s, fdir: A.dir, t, seed: i, owner: `dead${i}.${j}`, holds: true }); arms += tight(A.svg) + hh.under; over += hh.over; } }
+  const cid = FY.uid("c"); const all = arms + L.back + L.front + over;   // they stand behind the edge: what dips is hidden by it
+  return { back, hands: `<clipPath id="${cid}"><rect x="-200" y="-200" width="1500" height="${rail + 200}"/></clipPath><g clip-path="url(#${cid})">${all}</g>`, at };
 }
 
 // ================= shot 2a: the face that comes up =================
