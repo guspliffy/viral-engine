@@ -36,3 +36,27 @@ function beads(q, c, prop) {
     s += big ? `<path d="M${f1(p[0] - x)} ${f1(p[1])}A${f1(x)} ${f1(r)} 0 1 1 ${f1(p[0] + x)} ${f1(p[1])}Q${f1(p[0] + x * 1.1)} ${f1(p[1] + r * 1.9)} ${f1(p[0] - x * 0.7)} ${f1(p[1] + r * 2.4)}Q${f1(p[0] + x * 0.1)} ${f1(p[1] + r * 1.4)} ${f1(p[0] - x * 0.3)} ${f1(p[1] + r * 0.95)}Q${f1(p[0] - x)} ${f1(p[1] + r * 0.8)} ${f1(p[0] - x)} ${f1(p[1])}Z" fill="${c.bead}" ${W}/><circle cx="${f1(p[0] - x * 0.25)}" cy="${f1(p[1] - r * 0.25)}" r="${f1(r * 0.28)}" fill="${c.beadL}"/>` : `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(x)}" ry="${f1(r)}" fill="${c.beadD}" ${W}/>`; }
   return s;
 }
+
+// ---------- IZANAMI ALIVE: whole and lovely, as he remembers her (white robe with grape twigs, red sash, green beads, hair down to her knees). Never the goddess of below.   makeIzanami({ id, colours, beads: false })
+import * as RE from "../../../legend-re-look.mjs";
+import { headWith, B0 as W0, LIN_EXPR } from "../../cast/re-heads.mjs";
+import { looseHang, looseHair, inColours, feelings, shade, shadeLow, folds, hline, scatter, colour } from "../garments.mjs";
+import { MAMA_PROP } from "./kuntilanak.mjs";
+const izFace = headWith({ who: "lin", eyeW: 0.2, eyeH: 0.092, lift: 0.024, wing: 0.55, iris: 0.044, browW: 0.0165, brow: [[0.246, -0.098], [0.203, -0.134], [0.15, -0.145], [0.1, -0.133], [0.058, -0.108]], mouthW: 0.064, lipW: 0.017 });
+export function makeIzanami(o = {}) {
+  const c = { robe: "#f8f0e0", robeD: "#c4b4bc", pat: "#8a6cb0", gold: "#cc9c50", sash: "#cc3c34", sashD: "#842630", bead: "#2c9468", beadD: "#1c5c4c", beadL: "#90e0b4", cord: "#e0302c", hair: "#241a3a", hairD: "#130d22", hairL: "#4e4a88", ...(o.colours ?? {}) }, ro = colour(c.robe, c.robeD), sa = colour(c.sash, c.sashD), prop = { ...MAMA_PROP, H: 6.4, head: 5.86 }, SKW = { f: "#fbd8b4", s: "#dcaa88", l: "#fff0d8" }, CALM = { open: 0.94, ms: 0.5, mw: 0.92, bl: 0.45 };
+  const twig = (X, f, a, b, k, n = 4, l = 0.12) => sprig((u) => { const p = f + 4 * Math.sin(u * 3), i = lerp(a, b, u); return X.seen(p, i) > 0.2 && !X.folded(p, i) ? X.pt(p, i) : null; }, { n, l: l * k, c: c.pat });
+  const L = (g, side, z) => ({ ...looseHang(g, { len: z.len, side }), root: z.root, back: z.back, backPhi: z.backPhi, phi: z.phi ?? [50, 40] });
+  return person({
+    id: o.id ?? "izanami", kind: "woman", braid: true, prop, handLen: 0.52, headSize: 1.02, skin: SKW, colours: c, hangOut: 0.21, neckR: 0.118, rings: ringsFor(prop, SHAPE.woman, { w: 1.02 }), waist: prop.hip + 0.42, skirtLen: 3.3,
+    hang: [L(-1, "back", { len: 3.1, root: [-0.24, -0.1, -0.2], back: [-0.14, -0.16, -0.32], backPhi: -164 }), L(1, "back", { len: 3.1, root: [0.24, -0.1, -0.2], back: [0.14, -0.16, -0.32], backPhi: 164 })], hair: looseHair({ f: c.hair, d: c.hairD, l: c.hairL }, { n: 5, lw: 0.17, w0: 0.11, w1: 0.21, taper: 0.45 }),
+    faces: feelings(W0, LIN_EXPR, CALM, {}, 0.86),
+    top: { c: ro, marks: (q) => shade(q.S, q.n, c.robeD, 0.4) + [38, -38, 150, -150].map((f) => twig(q.S, f, q.n * 0.14, q.n * 0.7, q.k)).join("") + vNeck(q, { h0: prop.shoulder - 0.56, w: 34, skin: SKW, band: 13, c: "#fffaf0", dots: c.gold }), over: o.beads === false ? null : (q) => beads(q, c, prop) },
+    belt: { c: sa, low: -0.08, high: 0.1, wide: 1.06 },
+    skirt: { rings: skirtOf([[0, 0.4, 0.33], [0.12, 0.48, 0.4], [0.36, 0.57, 0.49], [0.7, 0.69, 0.61], [1, 0.84, 0.76]]), c: ro, marks: (q) => { const { Q, m, k, w } = q; return shadeLow(Q, m, c.robeD, 0.3) + folds(Q, m, c.robeD, undefined, 0.45, 0.05) + [-62, 64, 118, -118, 180, 26, -28].map((f) => twig(Q, f, m * 0.76, m * 0.2, k, 5, 0.13)).join("") + hline(Q, m * 0.82, c.gold, w * 0.55) + hline(Q, m * 0.95, c.gold, w * 0.55) + scatter(Q, k, { rows: 1, cols: 22, r: 0.04, i0: m * 0.885 }, "dot", c.pat) + [[-7, 3, 0.62], [6, 15, 0.52]].map(([a, b, e]) => { const d = Q.patch(a, b, 0, m * e, 10); return d ? `<path d="${d}" fill="${c.sash}" stroke="${INK}" stroke-width="${f1(w * 0.8)}" stroke-linejoin="round"/>` : ""; }).join(""); } },
+    collar: (q) => ({ front: throat(q, { w: 34, up: 0.09, skin: SKW }) }),
+    arm: { widths: [0.205, 0.225, 0.265, 0.33], cloth: () => ro, cuff: 0.16, ...sleeveArt((A, q) => sprig((u) => A(lerp(0.9, 0.25, u), 0)?.p ?? null, { n: 3, l: 0.12 * q.k, c: c.pat }) + sprig((u) => A(lerp(1.72, 1.1, u), 0)?.p ?? null, { n: 3, l: 0.125 * q.k, c: c.pat }) + [-0.75, -0.45, -0.15, 0.15, 0.45, 0.75].map((v) => A(1.9, v)).filter(Boolean).map((r) => `<circle cx="${f1(r.p[0])}" cy="${f1(r.p[1])}" r="${f1(0.02 * q.k)}" fill="${c.gold}"/>`).join("")) },
+    foot: { w: 0.135, h: 0.18, ankle: 0.105, shaft: 0.105, up: 0.42, toes: true, col: () => ({ f: SKW.f, d: SKW.s }) },
+    head: (st, a) => { RE.mood("door"); return inColours(RE, { skin: SKW.f, skinS: SKW.s, skinL: SKW.l, hair: c.hair, hairS: c.hairD, sheen: c.hairL }, () => izFace({ ...a, restLids: 1, expr: CALM, ...(st.face ?? {}), braid: { none: true }, t: st.t ?? 0, seed: 5, blink: st.face?.blink ?? 0 })); },
+  });
+}

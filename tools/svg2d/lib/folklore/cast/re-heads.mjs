@@ -224,7 +224,7 @@ const strandLag = (o, k) => { if (!o.past) return Math.sin((o.t ?? 0) * 1.9 + (o
 // ---------- living features ----------
 function eye(C, G, X, sd, B, o) {
   const { k, F, s } = G, [cx, cy] = C.eye, w = C.eyeW, h = C.eyeH, op = X.open, up = h * .6 * op, lo = h * .4 * (1 - X.low) * clamp(op * 3), shut = Math.max(B, 1 - clamp(op / .22));
-  const pt = (u, v) => F([sd * (cx + u * w), cy + v]), base = (u) => -C.lift * u * 1.4;   // u -.5 inner .. .5 outer
+  const pt = (u, v) => F([sd * (cx + u * w), cy + v]), rest = shut * (o.restLids ?? 0), base = (u) => (-C.lift * (1 - rest) + .03 * rest) * u * 1.4;   // u -.5 inner .. .5 outer; restLids 1 = shut lids hang down at the outer end (tired, sad), never like an angry frown
   const bow = lerp(X.arc, -.35, B * (1 - clamp(1 - op / .22))), meet = (u) => base(u) + (bow > 0 ? .012 : .022) * 1 - bow * h * .36 * (1 - 4 * u * u) + (bow > 0 ? bow * .008 : 0);
   const U = [[-.5, .04], [-.34, -.62], [-.08, -1], [.2, -.92], [.38, -.5], [.5, -.02]], L = [[.5, -.02], [.3, .66], [.02, 1], [-.28, .8], [-.5, .04]];
   const Up = U.map(([u, v]) => pt(u, lerp(base(u) + v * up, meet(u), shut))), Lo = L.map(([u, v]) => pt(u, lerp(base(u) + v * lo, meet(u) + .001, shut)));
@@ -238,7 +238,7 @@ function eye(C, G, X, sd, B, o) {
     r += brush(Lo, [.004, .0075, .008, .006, .003].map((v) => v * k), mix(E.ink, M.skinS, .15));
     if (X.wet > .1) r += brush([Lo[1], Lo[2], Lo[3]].map(([x, y]) => [x, y - .004 * k]), [.001, .008, .001].map((v) => v * k * X.wet), E.tear, .9);
   }
-  const W = C.lash * k * lerp(1, .82, shut), wg = C.wing * (1 - .5 * shut * (bow > 0 ? 1 : 0)), e5 = U[5], y5 = lerp(base(.5) + e5[1] * up, meet(.5), shut), wing = bow > 0 && shut > .5 ? .012 : -.02 * wg;
+  const W = C.lash * k * lerp(1, .82, shut), wg = C.wing * (1 - .5 * shut * (bow > 0 ? 1 : 0)) * (1 - rest), e5 = U[5], y5 = lerp(base(.5) + e5[1] * up, meet(.5), shut), wing = bow > 0 && shut > .5 ? .012 : -.02 * wg;
   r += brush([...Up.slice(0, 5), pt(.5, y5), pt(.5 + .1 * wg, y5 + wing)], [.15, .7, 1, 1.05, .95, .7, .08].map((v) => v * W), E.ink);
   if (op > .5 && shut < .6 && C.who !== "jun") r += brush(U.slice(1).map(([u, v]) => pt(u, base(u) + v * up - .026)), [.0, .006, .007, .005, .001].map((v) => v * k * (1 - shut)), mix(M.skinS, E.ink, .35));   // lid crease
   return r;
@@ -366,4 +366,5 @@ function joinPaper(A, B, G, p, from, o) {
     + fillP(poly([...T, ...sh((i) => -(.012 + .014 * (S[i][2] - .5))).map((q) => [q[0], q[1] + .008 * k]).reverse()]), E.ink, .34) + fillP(poly([...T, ...sh((i) => fib * (.6 + .9 * (S[i][2] - .5))).reverse()]), M.paperL) + `<path d="${op(T)}" fill="none" stroke="${E.ink}" stroke-width="${R1(li)}" stroke-linejoin="round"/>` + flaps + `</g>`;
   return { back: p > .5 ? B.back : A.back, front };
 }
+export const headWith = (own) => { const C = { ...LIN, ...own }; return (o) => head(o, C); };   // the same turnable woman's head with her own numbers (movement base: the wife who never eats, Izanami)
 export const junHead = (o) => head(o, JUN), linHead = (o) => head(o, LIN), motherHead = (o) => head(o, MOTHER), fatherHead = (o) => head(o, FATHER);

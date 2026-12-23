@@ -46,7 +46,7 @@ export function makeSelkieMom(o = {}) {
   const c = { dress: "#eee0ba", dressD: "#b39d8e", hair: "#251b38", hairD: "#120c20", hairL: "#4c3e68", ...(o.colours ?? {}) }, cl = colour(c.dress, c.dressD), prop = { ...MAMA_PROP }, SK = skinFrom(SK_, DAY, "mskin");
   return person({
     id: o.id ?? "selkiemom", kind: "woman", braid: true, prop, handLen: 0.53, headSize: 1, skin: SK, colours: c, hangOut: 0.18, neckR: 0.125, rings: ringsFor(prop, SHAPE.woman), waist: prop.hip + 0.42, skirtLen: 2.9, onePiece: true,
-    hang: [-1, 1].map((g) => looseHang(g, { len: 2.1, side: o.hair ?? "back", phi: [50, 40] })).map((h, i) => ({ ...h, back: [(i ? 1 : -1) * 0.14, -0.16, -0.3], backPhi: (i ? 1 : -1) * 164 })), hair: looseHair({ f: c.hair, d: c.hairD, l: c.hairL }, { n: 5, lw: 0.16, w0: 0.17, w1: 0.19 }),
+    hang: [-1, 1].map((g) => looseHang(g, { len: 2.1, side: o.hair ?? "back", phi: [50, 40] })).map((h, i) => ({ ...h, back: [(i ? 1 : -1) * 0.14, -0.16, -0.3], backPhi: (i ? 1 : -1) * 164 })), hair: looseHair({ f: c.hair, d: c.hairD, l: c.hairL }, { n: 5, lw: 0.16, w0: 0.1, w1: 0.19 }),
     faces: feelings(M0, MOM_EXPR, { open: 0.96, ms: 0.6, mw: 1.05, bl: 0.5 }, {}, 0.9),
     top: { c: cl, marks: (q) => shade(q.S, q.n, c.dressD, 0.4) },
     skirt: { rings: skirtOf([[0, 0.4, 0.32], [0.14, 0.48, 0.4], [0.4, 0.55, 0.47], [0.7, 0.62, 0.54], [1, 0.7, 0.62]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.dressD, 0.3) + folds(q.Q, q.m, c.dressD, [-150, 150, 74, -76, 44, -48, 12, -14], 0.5, 0.05) },

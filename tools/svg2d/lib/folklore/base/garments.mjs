@@ -33,6 +33,7 @@ export const MOTIF = {
   spark: ([x, y], r, sx) => { const a = r * sx, u = 0.2; return polyOf([[x, y - r], [x + a * u, y - r * u], [x + a, y], [x + a * u, y + r * u], [x, y + r], [x - a * u, y + r * u], [x - a, y], [x - a * u, y - r * u]]); },
   star: ([x, y], r, sx) => polyOf(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * 0.45 : r; return [x + Math.cos(a) * q * sx, y + Math.sin(a) * q]; })),
   blossom: ([x, y], r, sx) => Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 5; return ell([x + Math.cos(a) * r * 0.58 * sx, y + Math.sin(a) * r * 0.58], r * 0.4 * sx, r * 0.4); }).join(""),
+  blossom4: ([x, y], r, sx) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => ell([x + u * r * 0.52 * sx, y + v * r * 0.52], r * 0.4 * sx, r * 0.4, 7)).join(""),
   vee: ([x, y], r, sx) => polyOf([[x - r * 0.75 * sx, y - r], [x, y + r * 0.45], [x + r * 0.75 * sx, y - r], [x + r * 0.5 * sx, y - r], [x, y + r * 0.05], [x - r * 0.5 * sx, y - r]]),
   bird: ([x, y], r, sx) => { const X = (u, v) => [x + u * r * sx, y + v * r]; return `M${P2(X(-1, 0.2))}Q${P2(X(-0.4, -0.1))} ${P2(X(-0.5, -0.9))}Q${P2(X(0.1, -0.6))} ${P2(X(0.25, -0.05))}Q${P2(X(0.5, -0.4))} ${P2(X(1, -0.2))}Q${P2(X(0.6, 0.55))} ${P2(X(-0.05, 0.5))}Q${P2(X(-0.5, 0.75))} ${P2(X(-1.05, 0.7))}L${P2(X(-0.6, 0.35))}Z`; },
   leaf: ([x, y], r, sx) => [-0.85, 0, 0.85].map((a) => { const c = Math.cos(a - Math.PI / 2), d = Math.sin(a - Math.PI / 2), l = a ? r : r * 1.25, X = (u, v) => [x + (c * u - d * v) * l * sx, y + r * 0.45 + (d * u + c * v) * l]; return `M${P2(X(0.08, 0))}Q${P2(X(0.6, 0.42))} ${P2(X(1.25, 0))}Q${P2(X(0.6, -0.42))} ${P2(X(0.08, 0))}Z`; }).join(""),
@@ -121,6 +122,10 @@ export const colour = (f, d, l) => ({ f, d, l: l ?? f });
 // two plaits, one over each shoulder; one plait on the left or right shoulder
 export const twoPlaits = (o = {}) => [-1, 1].map((g) => ({ root: [g * (o.x ?? 0.36), o.y ?? -0.25, -0.02], back: [g * 0.28, -0.3, -0.2], backPhi: g * 148, len: o.len ?? 1.0, r: o.r ?? 0.09, side: "front", phi: [50, 36] }));
 export const onePlait = (g = -1, o = {}) => ({ root: [g * 0.33, o.y ?? -0.2, -0.13], back: [0, -0.34, -0.26], len: o.len ?? 1.25, r: o.r ?? 0.1, side: o.side ?? "front", ...(o.phi ? { phi: o.phi } : {}) });
+// a film head drawn in somebody else's colours: over = the keys of that look's palette, put back afterwards
+export const inColours = (LOOK, over, fn) => { const M = LOOK.M ?? LOOK.C, old = {}; for (const k in over) { old[k] = M[k]; M[k] = over[k]; } try { return fn(); } finally { Object.assign(M, old); } };
+// sandals: foot.marks (straps over the bare foot), together with foot.sole
+export const straps = (c, L = [0.42, 0.72]) => ({ sole, cam, k }) => L.map((u) => { const P = [-1.25, -0.8, 0, 0.8, 1.25].map((v) => { const p = sole(u, v), q = cam.px([p[0], p[1] + (Math.abs(v) > 1 ? -0.06 : Math.abs(v) > 0.5 ? 0.0 : 0.05), p[2]]); return q.slice(0, 2); }); const d = `M${P.map(P2).join("L")}`; return `<path d="${d}" stroke="${INK}" stroke-width="${f1(0.075 * k)}" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="${f1(0.047 * k)}" fill="none" stroke-linejoin="round"/>`; }).join("");
 export const plaitArt = (f, d, l, tie) => ({ f, d, l, tie: { f: tie, d: mixc(tie, INK, 0.4), l: mixc(tie, "#ffffff", 0.35) } });
 export const SHAPES = {
   boy: [[0.14, 0.4, 0.3], [0.3, 0.4, 0.3], [0.5, 0.41, 0.305], [0.68, 0.43, 0.31, 0.01], [0.86, 0.465, 0.31, 0.01], [1, 0.46, 0.28], [1.116, 0.4, 0.22, -0.01], [1.196, 0.27, 0.18, -0.01], [1.246, 0.18, 0.16]],
