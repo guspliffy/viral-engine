@@ -285,7 +285,7 @@ const ACT = {
     return rail(q + 6, { nami: 9 + q, turn: 24, shrink: sh, face: { expr: { mix: ["stops", "hope", seg(q, 0.6, 0.85)] }, blink: 0, look: [0.8, -0.1] }, gran: u, crowd: { rows: 2, palms: 0.5, up: 1.1, gap: 1.3 }, boat: { tip: 3.4 * rk, heave: 14 * rk }, over: w, behind: bk, cam: push(q, 1.16, 1.2, [560, 1240]) }); },
   "9b": (q, x) => floor9(q),
   // 10a pulls the old ladle out while he talks, lifts it, one blow on "bottom,": the bottom flies out
-  "10a": (q, x) => { const h = x.word("L09", "bottom,") - x.t0 + 0.05, u = kf(q, [[0, 0.12], [0.55, 0.42], [h - 0.52, 0.5], [h - 0.2, 0.78], [h, HIT10], [h + 1, HIT10 + 1]]), j = q > h ? Math.exp(-(q - h) * 12) : 0;
+  "10a": (q, x) => { const h = x.word("L09", "bottom,") - x.t0 - 0.03, u = kf(q, [[0, 0.12], [0.55, 0.42], [h - 0.52, 0.5], [h - 0.2, 0.78], [h, HIT10], [h + 1, HIT10 + 1]]), j = q > h ? Math.exp(-(q - h) * 12) : 0;
     return old(q, { u, face: { expr: q < h - 0.4 ? { mix: ["urgent", "strain", 0.25] } : q < h + 0.1 ? "strain" : "urgent", talk: x.talk("L09", x.t0 + q), blink: q > h - 0.05 && q < h + 0.08 ? 1 : 0 }, burst: clamp((q - h) / 0.6), tip: 1.2 * j, cam: [...push(q / 2.2, 1.06, 1.14, [560, 1240]), [0, 14 * j]] }); },
   // 10b the ring of the old ladle before her face: afraid; her eyes go once round the splinters; she understands
   "10b": (q, x) => { const un = seg(q, 0.62, 0.95), a = -2.4 + 5.6 * seg(q, 0.2, 0.75), r = hump(q, 0.12, 0.25, 0.7, 0.86); return hole(q, { face: { expr: { mix: ["afraid", "itsYou", 0.6 * un] }, look: [0.8 * r * Math.cos(a), 0.7 * r * Math.sin(a) - 0.05], blink: hump(q, 0.8, 0.85, 0.86, 0.93) }, cam: [...push(x.u, 1.11, 1.15, [540, 1000]), [0, 135]] }); },
