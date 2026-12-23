@@ -37,7 +37,7 @@ export function arm(from, h, o) {
   const J = h.elbowAt ?? joint(from, wr, l1 * k, l2 * k, (o.bend ?? 1) * (h.bend ?? 1));
   return { ...TK.reach({ crust: 1, coins: 5, bow: [.02, .03], ...o, up: undefined, from, to: h.to, pose, elbow: J, ang: hand.ang, side: hand.side, size: hand.size, u: hand.u, poseTo: h.poseTo }) };
 }
-export const headOf = (o) => (T.toyolHead ? T.toyolHead(o) : (() => { const k = o.k, ya = Math.abs(o.yaw ?? 0) / 90, s = Math.sign(o.yaw || 1), P = [[-.5 + .1 * ya, 0], [-.42, -.22], [-.1, -.3], [.3, -.26], [.5 + .12 * ya, -.05], [.46 + .1 * ya, .18], [.1, .27], [-.4, .2]].map(([x, y]) => [o.x + s * x * k, o.y + y * k]); return { back: "", front: `<path d="${path(P)}" fill="${o.flat ?? "#3d352c"}" stroke="${o.flat ?? E.ink}" stroke-width="5"/>` + (o.flat ? "" : `<circle cx="${o.x}" cy="${o.y - 5}" r="7" fill="${E.red}"/>`) + TK.ear({ x: o.x + s * .3 * k, y: o.y - .05 * k, k: k * .8, side: 1, t: o.t ?? 0, flat: o.flat }), at: {} }; })());
+export const headOf = (o) => T.toyolHead(o);
 
 // ================================================================ shared: the place of a pose. Typed facing LEFT, 1 = k, 0,0 = the head; q() puts it on the screen; d() moves it with the body (never the head)
 const ctx = (st) => {

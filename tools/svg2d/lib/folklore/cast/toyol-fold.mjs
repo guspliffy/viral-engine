@@ -12,15 +12,15 @@ function clips([mx, my, mw]) {
   return { defs: `<clipPath id="${a}"><path d="M-3000-5000H4000V${f1(my)}${hole}H-3000Z"/></clipPath><clipPath id="${b}"><path d="M-3000-5000H4000V5000H${f1(mx + h)}V${f1(my)}${hole}V5000H-3000Z"/></clipPath>`, inside: (s) => (s ? `<g clip-path="url(#${a})">${s}</g>` : ""), over: (s) => (s ? `<g clip-path="url(#${b})">${s}</g>` : "") };
 }
 // a bone that slides through the hole: from the joint J through the mouth point Q, its true length
-const through = (J, Q, l) => { const d = Math.hypot(Q[0] - J[0], Q[1] - J[1]) || 1; return [J[0] + (Q[0] - J[0]) / d * l, J[1] + (Q[1] - J[1]) / d * l]; };
+const through = (J, Q, l) => { if (J[1] > Q[1] - 8) return [J[0], J[1] + l]; const d = Math.hypot(Q[0] - J[0], Q[1] - J[1]) || 1; return [J[0] + (Q[0] - J[0]) / d * l, J[1] + (Q[1] - J[1]) / d * l]; };
 // the trunk as a sack: profile = [[y, half width] ...] top to bottom (k units), carried by (cx, cy); near the mouth it is drawn together like cloth in a ring. The coins sit on the sack, never on the screen: no hopping.
 function sack(prof, cx, cy, st, o = {}) {
   const [mx, my, mw] = st.mouth, k = st.k, pull = o.pull ?? 0, G = (Y) => mw * .46 + Math.max(0, my - Y) * lerp(3, .95, pull), sq = (a, b) => { const e = .16 * k, h = clamp(.5 + .5 * (b - a) / e); return lerp(b, a, h) - e * h * (1 - h) * .5; };
   const N = prof.length, prf = (u) => { const q = clamp(u) * (N - 1), i = Math.min(N - 2, Math.floor(q)), f = q - i; return mixP(prof[i], prof[i + 1], f); };
   const at = (u, s) => { const [y, w] = prf(u), Y = cy + y * k, hw = pull > 0 ? lerp(w * k, sq(w * k, G(Y)), clamp(pull * 2)) : w * k, c = lerp(cx, mx, pull * clamp(1 - (my - Y) / (1.4 * k))); return [c + s * hw, Y]; };
   const S = 11, L = [], R = []; for (let i = 0; i <= S; i++) { L.push(at(i / S, -1)); R.push(at(i / S, 1)); }
-  const top = at(0, 0), P = [[top[0], top[1] - .02 * k], ...R, ...L.reverse()];
-  let ins = "", lw = TK.lwOf(k); const T = TK.tones(st);
+  const top = at(0, 0), bot = at(1, 0), P = [[top[0], top[1] - .02 * k], ...R, [bot[0], bot[1] + .06 * k], ...L.reverse()];
+  const defs = TK.coinDefs(); let ins = "", lw = TK.lwOf(k); const T = TK.tones(st);
   if (!st.flat) {
     for (const [s, a, b] of [[-.62, .5, 1], [-.3, .56, 1], [.02, .48, 1], [.34, .58, 1], [.66, .52, 1]]) ins += taperLine([at(a, s), at((a + b) / 2, s * .92), at(b, s * .8)], lw * (.4 + .35 * pull));   // the folds run into the hole
     for (const s of [-.45, .2, .5]) ins += `<path d="${path([at(.5, s), at(.7, s + .09), at(.95, s + .05), at(.72, s - .04)])}" fill="${T.l}" opacity=".45"/>`;
@@ -28,10 +28,10 @@ function sack(prof, cx, cy, st, o = {}) {
     C.reverse().forEach(([s, u, a, b]) => { const p = at(u, s), e = Math.sqrt(Math.max(.1, 1 - s * s)); ins += TK.grown(p[0], p[1], k * .06 * (.88 + .3 * a), { ang: s * 62, sx: .5 + .5 * e, sy: .86, v: Math.floor(b * 3.99) }); });
     for (let i = 5; i >= 0; i--) { const p = at(.015 + i * .085, 0), r = k * (.05 + .006 * i); ins += `<path d="${path([[p[0] - r * .8, p[1] + r], [p[0] - r * .6, p[1] - r * .3], [p[0], p[1] - r], [p[0] + r * .6, p[1] - r * .3], [p[0] + r * .8, p[1] + r]])}" fill="${T.s}" stroke="${E.ink}" stroke-width="${f1(lw * .6)}"/><path d="${path([[p[0] - r * .4, p[1] + r * .2], [p[0] - r * .3, p[1] - r * .4], [p[0], p[1] - r * .7], [p[0] + r * .2, p[1] - r * .2]])}" fill="${T.l}"/>`; }
   }
-  return { svg: TK.coinDefs() + TK.hide(P, { k, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, inside: ins, seed: 4 }), at };
+  return { svg: defs + TK.hide(P, { k, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, inside: ins, seed: 4 }), at };
 }
-const HUMP = [[-.92, .1], [-.84, .36], [-.66, .54], [-.42, .64], [-.14, .66], [.14, .58], [.42, .46], [.72, .36], [1.0, .28]];      // the crouch: hump behind the head, thin chest below it
-const SACK = [[-.72, .12], [-.62, .36], [-.44, .52], [-.2, .58], [.06, .54], [.34, .44], [.62, .32], [.9, .24], [1.3, .2]];          // the hump closed over the head like a hood
+const HUMP = [[-.92, .1], [-.85, .36], [-.68, .54], [-.44, .64], [-.18, .66], [.06, .6], [.24, .48], [.37, .3], [.42, .1]];      // the crouch: the hump behind the head
+const SACK = [[-.74, .12], [-.64, .36], [-.46, .53], [-.22, .6], [.06, .56], [.38, .44], [.74, .3], [1.12, .22], [1.75, .18]];          // the hump closed over the head like a hood, its end in the hole
 // ---- limbs of the fold. all = [root, joint, end] screen px
 const bone = (P, w, st, o) => { const k = st.k, W = o.arm ? [.2, .2, .112] : [.24, .23, .115]; (o.arm ? logArm({ owner: o.owner, shoulder: P[0], elbow: P[1], wrist: P[2], headH: k, headW: k, side: true, creature: true, glove: P[2] }) : logLeg({ owner: o.owner, fig: "toy", hip: P[0], knee: P[1], ankle: P[2], heel: P[2], toe: P[2], headH: k, creature: true, edge: true, planted: false })); return TK.limb(P, W.map((q) => q * k * w), { k, coat: st.coat ?? .8, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, crust: 1, coins: 3, bow: [.03, -.04], ...o }); };
 const leaf = (st, x, y, side, up, len, o = {}) => (len < .06 ? "" : TK.ear({ x, y, k: st.k, side, up: 1, ceil: up, len: len * .8, unfold: 1, w: lerp(.4, 1, clamp(len * 1.4)), t: st.t ?? 1, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, ...o }));
@@ -76,25 +76,28 @@ function into(st) {
   const S = sack(prof, X, cy, ST, { pull: win(v, .24, .5) });
   // legs: the feet let go, step over the rim, the knees fall in after them
   const legOf = (s, a, seed, owner) => {
-    const w = clamp((v - a) / .42), lift = win(w, 0, .45), fall = win(w, .4, 1), kj = keys(w, [[0, [1.0, -1.05]], [.18, [1.04, -1.22], "snap"], [.42, [.78, -1.3]], [1, [.05, (my - Y) / k + .35]]]), J = q(s * kj[0], kj[1] - .1 * jerk), fA = q(s * .98, (fl - Y) / k), into = through(J, hole(s * .8), 2.6 * k), lf = Math.min(1, lift), arc = [mx + s * .62 * k, my - .42 * k], A = lf < .5 ? mixP(fA, arc, lf * 2) : mixP(arc, into, sm(lf * 2 - 1)), hip = mixP([S.at(.4, s * .5)[0], S.at(.4, s * .5)[1]], through(J, hole(s * .1), 1.5 * k), win(w, .5, .8));
-    if (fall >= 1) return ""; const b = bone([hip, J, A], 1, ST, { out: s, seed, owner }), f = lf < .85 ? foot(A, { k, ang: lerp(s > 0 ? 62 : 118, 90, lf), side: -s, curl: lf, len: 1.1, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat }) : ""; return f + b.svg;
+    const w = clamp((v - a) / .42), lift = win(w, 0, .45), fall = win(w, .4, 1), kj = keys(w, [[0, [1.0, -1.05]], [.18, [1.04, -1.22], "snap"], [.42, [.78, -1.3]], [1, [.05, (my - Y) / k + .35]]]), J = q(s * kj[0], kj[1] - .1 * jerk), fA = q(s * .98, (fl - Y) / k), into = through(J, hole(s * .8), 2.6 * k), lf = lift, A = keys(lf, [[0, fA], [.45, [mx + s * .74 * k, my - .5 * k]], [.72, [hole(s)[0], my - .62 * k]], [1, into]]), hip = mixP([S.at(.4, s * .5)[0], S.at(.4, s * .5)[1]], through(J, hole(s * .1), 1.5 * k), win(w, .5, .8));
+    if (fall >= 1) return ""; const cut = lf < .45 ? C.over : C.inside, b = bone([hip, J, A], 1, ST, { out: s, seed, owner }), f = lf < .85 ? foot(A, { k, ang: lerp(s > 0 ? 62 : 118, 90, lf), side: -s, curl: lf, len: 1.1, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat }) : ""; return cut(f + b.svg);
   };
   back += legOf(-1, .24, 7, "toy.legL") + legOf(1, .3, 11, "toy.legR");
   // arms: from the rim into the hole, the elbows after them
   const armOf = (s, a, seed, owner) => {
     const w = clamp((v - a) / .3); if (w >= 1) return ["", ""]; const sh = mixP(S.at(.5, s * .8), through(q(s * .5, .3), hole(s * .2), 1.2 * k), win(w, .5, .8)), g0 = [mx + s * mw * .56, my + .02 * k], pose = "rest", ang = s > 0 ? 118 : 62, wr0 = TK.wristFor(pose, { k, ang, side: -s, grip: g0 }), J0 = joint(S.at(.5, s * .8), wr0, .9 * k, 1.35 * k, -s);
-    const J1 = q(s * .62, -.62), J2 = [hole(s * .5)[0], my + .35 * k], J = w < .4 ? mixP(J0, J1, snap(w, 0, .4)) : mixP(J1, J2, win(w, .4, 1)), wr = mixP(wr0, through(J, hole(s * .5), 1.35 * k), win(w, .12, .45)), b = bone([sh, J, wr], 1, ST, { arm: true, out: s, seed, owner }), h = TK.claw(pose, { x: wr[0], y: wr[1], k, ang: lerp(ang, 90, win(w, .1, .4)), side: -s, to: "fist", u: win(w, .05, .35), fdir: b.at.dir, armDrawn: true, owner, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, holds: "jar" });
-    return w < .12 ? [b.svg, h.svg] : [b.svg + h.svg, ""];
+    const J = keys(w, [[0, J0], [.4, q(s * .95, -.5), "snap"], [.72, q(s * .5, .72)], [1, [hole(s * .5)[0], my + .35 * k]]]), wr = mixP(wr0, through(J, hole(s * .5), 1.35 * k), win(w, .12, .45)), b = bone([sh, J, wr], 1, ST, { arm: true, out: s, seed, owner }), h = TK.claw(pose, { x: wr[0], y: wr[1], k, ang: lerp(ang, 90, win(w, .1, .4)), side: -s, to: "fist", u: win(w, .05, .35), fdir: b.at.dir, armDrawn: true, owner, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, holds: "jar" });
+    return w < .3 ? ["", C.over(b.svg + h.svg)] : [C.inside(b.svg + h.svg), ""];
   };
   const AL = armOf(-1, .1, 9, "toy.armL"), AR = armOf(1, .16, 3, "toy.armR");
   // the head is nailed to the air until the hood closes over it: it only sinks into the dark, dead level
-  const hy = Y + win(v, .3, .52) * .3 * k, hd = Math.max(st.dark ?? 0, win(v, .26, .42)), H0 = hood < .98 && st.head !== false ? headOf({ x: X, y: hy, k, yaw: 0, pitch: lerp(st.pitch ?? 14, 25, hood), t: st.t ?? 1, dark: hd, flat: st.flat, rim: ST.rim, lamp: st.lamp, look: [0, .6], coat: st.coat, ...(st.head ?? {}) }) : null, hs = H0 ? H0.back + H0.front : "";
-  // ears: they trail after everything, the tips last
-  const ev = win(v, .36, .5), ed = win(v, .8, 1), ty = S.at(0, 0)[1], ears = ev > 0 && v < 1 ? [-1, 1].map((s) => { const y = Math.min(ty + .1 * k, my + .1 * k) + ed * 1.0 * k * (s > 0 ? 1 : .9); return leaf(ST, X + s * lerp(.22 * k, mw * .2, down), y, s, y - .85 * k * ev, ev * .95); }).join("") : "";
-  // hood 0: hump behind the head; 1: over it. The sack itself carries the change, so nothing pops: the head goes dark in it first
-  const sack1 = S.svg; ins += hood < .5 ? back + ears + sack1 + hs + AL[0] + AR[0] : back + ears + (hs && hd < 1 ? hs : "") + sack1 + AL[0] + AR[0];
+  const hy = Y + win(v, .3, .52) * .3 * k, hd = Math.max(st.dark ?? 0, win(v, .26, .42)), H0 = hood < 1 && st.head !== false ? headOf({ x: X, y: hy, k, yaw: 0, pitch: lerp(st.pitch ?? 14, 25, hood), t: st.t ?? 1, dark: hd, flat: st.flat, rim: ST.rim, lamp: st.lamp, look: [0, .6], coat: st.coat, ear: false, ...(st.head ?? {}) }) : null;
+  // the ears hang, are thrown up when it goes down, trail after everything, the tips last
+  const ev = win(v, .3, .5), ed = win(v, .8, 1), ty = Math.min(S.at(0, 0)[1] + .1 * k, my + .1 * k) + ed * k, ears = v < 1 ? [-1, 1].map((s) => { const x = lerp(X + s * .41 * k, X + s * lerp(.22 * k, mw * .2, down), ev), y = lerp(Y - .13 * k, ty + (s < 0 ? .1 * k * ed : 0), ev); return TK.ear({ x, y, k, side: s, up: ev, ceil: y - .85 * k, len: lerp(1.0, .76, ev), t: st.t ?? 1, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat }); }).join("") : "";
+  // the hood: the hump's own skin comes down over the brow, over the eyes, over the chin
+  const id = TY.uid("fh"), ey = lerp(Y - .42 * k, Y + 1.1 * k, win(v, .27, .45)), hw = .9 * k, edge = [[X - hw, ey + .1 * k], [X - .4 * k, ey - .02 * k], [X, ey - .09 * k], [X + .4 * k, ey - .02 * k], [X + hw, ey + .1 * k]];
+  let mid = `<g id="${id}">${S.svg}</g>`;
+  if (H0) mid += H0.back + H0.front + (v > .27 ? `<clipPath id="${id}c"><path d="${path(edge, false)}V-3000H${f1(X - hw)}Z"/></clipPath><use href="#${id}" clip-path="url(#${id}c)"/>` + (st.flat ? "" : (() => { const w = (x) => { for (let i = 0; i <= 20; i++) { const p = S.at(i / 20, 1); if (p[1] >= ey) return p[0] - X; } return 0; }, r = w() * .97; return r > 5 ? taperLine([[X - r, ey + .06 * k], [X - r * .5, ey - .03 * k], [X, ey - .09 * k], [X + r * .5, ey - .03 * k], [X + r, ey + .06 * k]], TK.lwOf(k) * 1.2) : ""; })()) : "");
+  ins += back + C.inside(ears + mid) + AL[0] + AR[0];
   front += AL[1] + AR[1];
-  return { behind: "", inside: C.defs + C.over(ins) + C.inside(loose(st, v, X, Y)), front: front + (burn > 0 && !st.flat ? smoke(st, S.at, burn, v) : "") };
+  return { behind: "", inside: C.defs + ins + C.inside(loose(st, v, X, Y)), front: front + (burn > 0 && !st.flat ? smoke(st, S.at, burn, v) : "") };
 }
 export const CLICKS_IN = [.04, .14, .2, .28, .36, .44, .52, .6, .7, .82, .93];
 // small coins jump off and are swallowed too
