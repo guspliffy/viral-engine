@@ -9,7 +9,7 @@
 //   BEHIND AN EDGE   const c = FD.crowd(t, st) -> { back, front, at }        6, 7, 9a, 12, 15b, 16-19, 28, 33: draw c.back, then your rail / water over its lower end (front is "" unless over: true)
 //        st { y (the edge, px), x0, x1, rows 1..4, k (px per head, first row), gap 1.14 (heads apart), up 1.05 (how high the heads stand over the edge, in heads), turn 0..1 + at [x, y] (from "each looks somewhere else" to "all look there"),
 //             palms 0..1 (hands come up open), fists 0..1 (hands come up closed; with palms 1: the open hands close), both: true (two hands each), over: true (hands in c.front, over the rail), jaw, sway px, rim { side, col, a }, light [x, y], without [i], n, seed, below }
-//   SWIM   FD.wall(t, { pass 0..1 (where the swimmer is: 0 far, 1 at us; the palms he passes turn to him), vp [540, 690], rim }) -> { back }        Grandpa after it; the lane x 330..750 stays free
+//   SWIM   FD.wall(t, { pass 0..1 (where the swimmer is: 0 far, 1 at us; the palms he passes turn to him), vp [540, 690], rim }) -> { back }        Grandpa after it; the free lane is 240 px to each side of the middle where a man is as big as he (k 260), 165 at k 155
 //   SCOOP  const c = FD.scoopers(t, { dips = FP.SCOOPS[11], y = the edge, k, lk }) -> { back, hands, at: { cup, move } }        11: sea · c.back · c.hands (arms + the old ladle + fingers, cut off at the edge) · your rail.  FD.scoopMove(t) -> { lift, tip, dip }
 //        At tip 1 a face looks through the ladle.
 //   FACE_D FD.faceUp(t, u, { waterY, rim, light }) -> { back, at }        2a: rises 0-1.15 s (u overrides), water runs out of caves and mouth until 2.0, pinpoints drop to the ladle 1.55, the head tips too far 1.95-2.85. Put your rail (y 1470) over it.
