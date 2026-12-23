@@ -22,6 +22,14 @@ export function frame(view, mood = "night", o = {}, t = 0) {
   const cid = BD.uid("k"), gl = R.glass.mirror ?? R.glass.lid, lady = S.lady && gl ? `<clipPath id="${cid}"><path d="${SX.po(gl)}"/></clipPath><g clip-path="url(#${cid})">${S.lady}</g>` : "";
   return root(BD.defs() + `<rect width="1080" height="1920" fill="${BD.INK}"/>` + R.back + lady + R.mid + R.wrap(S.people) + R.front + R.light + BD.grade() + BD.vignette() + BD.grain(3));
 }
+export function propSheet(n) {
+  BD.resetIds(); BD.mood(n === 4 ? "past" : n === 2 ? "hope" : "night"); const M = BD.M; let s = "";
+  if (n === 1) s = SX.mirrorTowel(0.5, { since: 0.5 }) + SX.mic(250, 1000, -20, { lit: 1, cordTo: [420, 1240], k: 1.4 }) + SX.fan(780, 980, 130, 0.33) + SX.coinTray(760, 1420, 420) + SX.domeLamp(270, 1520, 300, 1) + SX.crochet([80, 1700], [1000, 1690], 90);
+  if (n === 2) { const V = BP.VIEWS.SEAT, q = SX.cakeBig(V.box, V.lid); s = SX.G("translate(0 -620)", q.back + q.mid + SX.crown(q.crown.x, q.crown.y, q.crown.w)) + SX.crown(300, 1180, 380) + SX.cakeSmall(780, 1240, 380, { belt: true }) + SX.drawing(300, 1560, 440, -4) + SX.phoneOff(860, 1560, 210, 420, 4); }
+  if (n === 3) s = SX.shoes(280, 130, 250) + SX.jasmine(760, 100, 560, 4, 2.4) + SX.garland([[80, 800], [540, 860], [1000, 800]], 0, 2.4) + SX.T(SX.rp(SX.box(90, 1000, 990, 1800), 60), M.seat) + SX.vinyl(SX.rp(SX.box(90, 1000, 990, 1800), 90), [90, 1000, 990, 1800], { seed: 4, extra: SX.seams([[270, 262], [450, 446], [630, 634], [810, 818]], 1060, 1780) }) + SX.dent(520, 1420, 210, 170, 1, 3) + SX.film([90, 1000, 990, 1800], { seed: 5, tape: [800, 1700, 150, -8] });
+  if (n === 4) s = SX.bagAndBlanket(560, 620, 760, { slide: -0.4 }) + SX.bagAndBlanket(560, 1500, 760, { slide: 0.9, t: 1 });
+  return root(BD.defs() + `<rect width="1080" height="1920" fill="${M.roofL}"/>` + SX.wrapDefs(SX.texDefs() + s) + BD.grain(3));
+}
 let PAGE = null, BROWSER = null;
 export async function shot(svg, w = 360, h = 640, type = "png") { if (!BROWSER) { const { chromium } = createRequire(import.meta.url)("playwright"); BROWSER = await chromium.launch(); } PAGE ??= await BROWSER.newPage(); await PAGE.setViewportSize({ width: w, height: h }); await PAGE.setContent(`<body style="margin:0;background:#222">${svg.replace(/<svg ([^>]*)width="\d+" height="\d+"/, `<svg $1width="${w}" height="${h}"`)}</body>`); return PAGE.screenshot({ type, ...(type === "jpeg" ? { quality: 88 } : {}) }); }
 export async function lum(png) { await PAGE.setContent("<canvas id=c></canvas>"); return PAGE.evaluate(async (b) => { const i = new Image(); i.src = "data:image/png;base64," + b; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; let s = 0, k = 0; for (let j = 0; j < d.length; j += 4) { const l = d[j] * 0.299 + d[j + 1] * 0.587 + d[j + 2] * 0.114; s += l; if (l < 40) k++; } return [Math.round(s / (d.length / 4) / 2.55), Math.round((k / (d.length / 4)) * 100)]; }, png.toString("base64")); }
@@ -36,6 +44,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const T = (view, mood = "night", o = {}, t = 0.4, label) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, o, t) }), key = (k) => ({ label: k, img: REF + k + ".jpg" }), cmd = a.shift();
   const S = {
     grey: () => [[key("key-I1-v2"), T("FRONT_IN"), key("key-I5-v1"), T("PHONE", "hope", { mirror: "towel" }), T("REAR"), T("PROFILE")], 6, 190],
+    props: () => [[1, 2, 3, 4].map((n) => ({ label: "props " + n, svg: propSheet(n) })), 4, 294],
     some: () => [a.map((q) => { const m = q.match(/^(\w+):?(\w*):?(\{.*\})?:?([\d.]*)$/); return T(m[1], m[2] || "night", m[3] ? JSON.parse(m[3]) : {}, +(m[4] || 0.4), q); }), cols, tw],
     ...(BT.SHEETS?.(T, key, SX, root) ?? {}),
   }[cmd]?.(); if (!S) throw new Error("which sheet?");
