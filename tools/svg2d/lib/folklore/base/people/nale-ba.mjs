@@ -102,7 +102,7 @@ export function makeAsha(o = {}) {
     id, kind: "child", braid: true, prop, handLen: 0.44, headSize: 0.98, skin: SK, hangOut: 0.25, neckR: 0.112, rings: ringsFor(prop, shape, { n: 15 }), waist: prop.hip + 0.46, skirtLen: 1.78, nb: "asha",
     hang: twoPlaits({ len: 1.36, r: 0.104, x: 0.35, y: -0.24 }).map((h, i) => ({ ...h, back: [(i ? 1 : -1) * 0.27, -0.27, -0.2], backPhi: (i ? 1 : -1) * 143 })),
     hair: (st, cam, i) => { const own = i === 0 ? "R" : "L", red = ribbons === "both" || ribbons === own, c = { f: M.hair, d: M.hairS, l: M.sheen, tie: red ? { f: M.ribbon, d: M.ribbonD, l: mixc(M.ribbon, "#ffffff", 0.3) } : { f: M.hairS, d: M.hairS, l: M.sheen } }, b = braidArt(st, cam, c, i); if (!red) return b;
-      const B = st.swing.braid[i], n = B.length - 1, x = 0.7 * n, j = Math.floor(x), p3 = B[j].map((v, q) => lerp(v, B[j + 1][q], x - j)), p = cam.px(p3), sw = clamp((cam.px(B[n])[0] - cam.px(B[n - 2])[0]) / cam.k, -0.2, 0.2), z = b.front.length >= b.back.length ? "front" : "back"; return { ...b, [z]: b[z] + bow(p, 0, cam.k * 0.74, c.tie, i, sw) }; },
+      const B = st.swing.braid[i], n = B.length - 1, x = 0.7 * n, j = Math.floor(x), p3 = B[j].map((v, q) => lerp(v, B[j + 1][q], x - j)), p = cam.px(p3), sw = clamp((cam.px(B[n])[0] - cam.px(B[n - 2])[0]) / cam.k, -0.2, 0.2), z = b.front.includes(c.tie.f) ? "front" : "back"; return { ...b, [z]: b[z] + bow(p, 0, cam.k * 0.74, c.tie, i, sw) }; },
     faces: feelings(B0, ASHA_EXPR, "calm", { relief: [{ open: 0.8 }, { ...ASHA_EXPR.happyShut }] }),
     top: { c: DR, marks: (q) => {
       const { S, n, w } = q, ln = dark(M.dressD, 0.3); let s = shade(S, n, M.dressD, 0.55) + twill(q, S, n * 0.05, n * 0.9, M.dressL, 46, 0.35);
