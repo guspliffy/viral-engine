@@ -19,8 +19,8 @@
 import * as BT from "./legend-bt-look.mjs";
 import * as JS from "./legend-js-look.mjs";
 import * as JB from "./folklore/cast/js-breath.mjs";
-import { curve, glow } from "./folklore/elements/core.mjs";
-import { path, shape, taperLine, tube, sample } from "./folklore/cast/kun-hands.mjs";
+import { glow } from "./folklore/elements/core.mjs";
+import { tube, sample } from "./folklore/cast/kun-hands.mjs";
 import * as I from "./folklore/cast/bt-ice.mjs";
 import { animal } from "./folklore/stock/animals/index.mjs";
 const { M, E, hash, lerp, clamp, mix, uid } = BT;
@@ -31,7 +31,15 @@ export const F = (d, f, a = 1) => (a > 0.01 && d ? `<path d="${d}" fill="${f}"${
 export const S = (d, c, w, a = 1) => (a > 0.01 && d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : "");
 export const clipTo = (d, inside) => { const id = uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inside}</g>`; };
 export const poly = (P, close = true) => "M" + P.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + (close ? "Z" : "");
-export const cv = (P, close = true) => curve(P, close, 0.17);
+const r01 = (v) => Math.round(v * 10) / 10, g01 = (v) => { const q = r01(v); return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
+// a smooth line through hand-typed points, written small (relative, rounded pen)
+export function cv(P, close = true) {
+  const N = P.length, q = (i) => P[close ? (i + N) % N : clamp(i, 0, N - 1)], k = 0.17; let x = r01(P[0][0]), y = r01(P[0][1]), d = `M${x} ${y}`;
+  for (let i = 0; i < (close ? N : N - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2), X = r01(c[0]), Y = r01(c[1]); d += "c" + [b[0] + (c[0] - a[0]) * k - x, b[1] + (c[1] - a[1]) * k - y, c[0] - (e[0] - b[0]) * k - x, c[1] - (e[1] - b[1]) * k - y, X - x, Y - y].map(g01).join(" ").replace(/ -/g, "-"); x = X; y = Y; }
+  return d + (close ? "Z" : "");
+}
+// a painted form: fill, what lies in it, one ink line that swells at the lower right
+export function shape(P, fill, inside = "", w = 0) { const d = typeof P === "string" ? P : cv(P), id = uid("s"), dq = `<path id="${id}" d="${d}"/>`; return `<defs>${dq}</defs><use href="#${id}" fill="${fill}"/>` + (inside ? `<clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)">${inside}</g>` : "") + (w > 0 ? `<g fill="none" stroke="${M.ink}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"><use href="#${id}"/>${w >= 3 ? `<use href="#${id}" x="${f1(w * 0.22)}" y="${f1(w * 0.22)}"/>` : ""}</g>` : ""); }
 export const G = (tr, s) => `<g transform="${tr}">${s}</g>`;
 export const ringOut = (s) => (s < 0 ? 0 : Math.exp(-2.6 * s) * (1 - ss(0.9, 1.3, s)));
 export const swingOut = (s, amp = 16, hz = 1.35) => (s < 0 ? 0 : amp * Math.exp(-1.1 * s) * Math.sin(s * hz * TAU));
