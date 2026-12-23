@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { death, deathHand, wallArms } from "./folklore/cast/gd-death-body.mjs";      GD.resetIds() + GD.mood(...) first in every frame.
 //   const D = death(pose, { ...GP.VIEWS.<VIEW>.at.d, t, seed, <the pose's own numbers> })  -> { back, front, smoke, light, hands, at }   HEAD INCLUDED (D1's deathHead)
-//     draw order:  room back -> D.back (coat, far arm) -> D.front (neck, head) -> the person / bed / cradle -> D.hands (the arm that reaches over them) -> D.smoke -> D.light (screen)
+//     draw order:  room.back -> D.back (coat, far arm) + D.front (neck, head) -> room.doorFront (posts, lintel) -> room.mid -> the person / bed / cradle -> room.front -> D.hands (the arm that reaches over them) -> D.smoke -> D.light (screen) -> room.over.   The proof's REAL table shows every pose that way: copy it.
 //     x, y, k = HEAD CENTRE and px per hh, exactly the plan's anchor; the whole body hangs on it (move x, y or k and everything follows). Other head options go through: yaw pitch roll jaw want look talk wind shade rim lit.
 //     every pose: t (s, required), seed, flow 0..1 (the hem melts forward and sets), sway -1..1 (coat and ropes swing: give the speed of the move, 4-6 f late), frost 0..1 (on the reaching hand), dx, dy (px, shifts the reaching hand)
 //     at: { headAt {x,y,k}, handL, handR (wrists), tipL, tipR (middle lobe), grip, hem, stumps: [{x,y,k}] }  L / R = SCREEN left / right.
@@ -18,11 +18,11 @@
 //   shadow     FEET      only his tall shadow (21): fall 0..1 = how far it has fallen over the bed; draw .front with the room's light
 //   cave       CAVEWIDE  unfold (bent double -> straight as a church; the coat spreads and sets), bow (head bends down to the little man)
 //   offer      CAVETWO   lift 0..1 (the hand rises with the candle). Draw the candle at at.grip BETWEEN D.back/D.front and D.hands
-//   top        TOP       arm 0..1 (1 = over her feet), turn deg (his head follows the bed)
+//   top        TOP       all of him is in .hands (over the bed); arm 0..1 (1 = over her feet), turn deg (his head follows the bed)
 //   deathHand(pose, { x, y (WRIST), ang (deg, where the lobes point: 0 right, 90 down), k (his hh), side 1 | -1 (thumb on the other flank), t, frost, arm: [[x,y]...] (px from the wrist back to where the arm leaves the frame; default a straight forearm 1.6 k) })
 //     poses: over, curl, point, shield, rim, stroke, shoulder, knock, close, hold; mix them: to: "<pose>", u: 0..1.  -> { back, front, at: { wrist, tip, grip, tips } }; hold: back = the thumb, front = arm + hand: draw the held thing between them
-//   wallArms({ t, u 0..1 (drops -> runs -> sets -> two arms -> hands), stretch 0..1, snap 0..1, frost, drop [0,0] (px the hands have travelled with the bed while stretching) }) -> { back (cracks, wet wall), front (arms + hands), at }
-// Pure functions of (t, numbers). He never breathes, blinks or steps. Budget: door, cave <= 260 KB with head; the others <= 160 KB.
+//   wallArms({ t, u 0..1 (drops -> runs -> sets -> two arms -> hands), stretch 0..1, snap 0..1, frost, drop [0,0] (px the hands have travelled with the bed while stretching) }) -> { back (cracks, wet wall), front (arms + hands: draw AFTER the bed), at }
+// Pure functions of (t, numbers). He never breathes, blinks or steps. Weight with head: door 247, cave 226, over 182, cradle 155 (jstump 165), the others under 160 KB. GD_GREY=1 = a grey head, for quick tests.
 import * as GD from "../../legend-gd-look.mjs"; import * as GP from "../../legend-gd-plan.mjs"; import { logArm, logHand } from "../../limbs.mjs";
 const HD = globalThis.process?.env?.GD_GREY ? null : await import("./gd-death-head.mjs").catch((e) => { if (e.code !== "ERR_MODULE_NOT_FOUND") throw e; return null; });
 const { M, E, hash, mix, lerp, clamp, uid } = GD, D2R = Math.PI / 180, V = GP.VIEWS;
@@ -53,7 +53,7 @@ const drip = (x, y, len, w, fl = 1) => cw([[x - 1.25 * w * fl, y - 0.5 * w / fl]
 const life = (seed, t) => { const T = 6.5 + 5 * hash(seed), ph = (((t / T + hash(seed + 3)) % 1) + 1) % 1; return { g: 0.45 + 0.55 * (ph < 0.72 ? ease(ph / 0.72) : 1 - ease((ph - 0.72) / 0.28)), fall: ph > 0.72 && (ph - 0.72) * T < 0.6 ? (ph - 0.72) * T : null }; };
 const falling = (x, y, w, s, k) => { const r = w * 0.5 * (1 - (s / 0.6) ** 3), yy = y + 2.6 * k * s * s; return r < 0.6 ? "" : `<path d="M${P([x, yy - 2.4 * r])}Q${P([x + 1.3 * r, yy + r])} ${P([x, yy + r])}Q${P([x - 1.3 * r, yy + r])} ${P([x, yy - 2.4 * r])}Z" fill="${M.wax}" stroke="${E.ink}" stroke-width="3"/>`; };
 // ---------- FROST on a hand or a wrist: ferns that creep up from the touch (the bed's frost is W's)
-const fern = (x, y, a, l, seed) => { let d = `M${P([x, y])}`, px = x, py = y, an = a; const m = 7; for (let j = 1; j <= m; j++) { an += (hash(seed + j) - 0.5) * 0.5; const st = l / m; px += Math.cos(an) * st; py += Math.sin(an) * st; d += `L${P([px, py])}`; const q0 = l * 0.42 * Math.sin(Math.PI * (0.15 + 0.85 * (1 - j / m))); for (const g of [-1, 1]) { const q = q0 * (0.25 + 1.1 * hash(seed + j * 3 + g)); if (q < 4 || hash(seed + j * 5 + g) < 0.18) continue; const b = an + g * 0.95, c = [Math.cos(b) * q, Math.sin(b) * q]; d += `l${P(c)}M${P([px, py])}`; if (q > 0.2 * l && j % 2) { const e = [px + c[0] * 0.5, py + c[1] * 0.5]; d += `m${P([c[0] * 0.5, c[1] * 0.5])}l${P([Math.cos(an) * q * 0.4, Math.sin(an) * q * 0.4])}M${P([px, py])}`; } } } return d; };
+const fern = (x, y, a, l, seed) => { let d = `M${P([x, y])}`, px = x, py = y, an = a; const m = 10; for (let j = 1; j <= m; j++) { an += (hash(seed + j) - 0.5) * 0.4; const st = l / m; px += Math.cos(an) * st; py += Math.sin(an) * st; d += `L${P([px, py])}`; const q0 = l * 0.42 * Math.sin(Math.PI * (0.15 + 0.85 * (1 - j / m))); for (const g of [-1, 1]) { const q = q0 * (0.5 + 0.8 * hash(seed + j * 3 + g)); if (q < 3) continue; const b = an + g * 0.95, c = [Math.cos(b) * q, Math.sin(b) * q]; d += `l${P(c)}M${P([px, py])}`; if (q > 0.2 * l && j % 2) { const e = [px + c[0] * 0.5, py + c[1] * 0.5]; d += `m${P([c[0] * 0.5, c[1] * 0.5])}l${P([Math.cos(an) * q * 0.4, Math.sin(an) * q * 0.4])}M${P([px, py])}`; } } } return d; };
 // ---------- THE HAND. Local units: 1 = wrist to the middle tip when open; x forward, y across (thumb on -y). lobe = [bx, by, angle, length, bend (deg, spread along it), w0, w1]
 const HL = 0.66;   // hand length in hh
 const HP = {
@@ -95,7 +95,7 @@ function limb(o) {
   for (let i = 0; i < (o.runs ?? 5); i++) { const u = 0.12 + 0.8 * (i + hash(seed + i * 11)) / (o.runs ?? 5), q = -0.1 - 0.6 * hash(seed + i * 13), p = off(u, q), l = (0.06 + 0.1 * hash(seed + i * 17)) * k, w = 0.014 * k; inner += poly(smooth([[p[0] - w * 0.6, p[1]], [p[0] - w * 0.5, p[1] + l * 0.6], [p[0] - w, p[1] + l], [p[0], p[1] + l + w], [p[0] + w, p[1] + l], [p[0] + w * 0.5, p[1] + l * 0.6], [p[0] + w * 0.6, p[1]]]), i % 2 ? M.waxD : M.waxL, ` opacity="${i % 2 ? 0.75 : 0.9}"`); }
   const eu = o.elbow ?? 0.5; inner += rings(o.pts, ws, [eu - 0.05, eu, eu + 0.055], k, seed);
   if (H) inner += handMarks(H, k, o.h.lit ?? -1);
-  let ice = ""; if (H && o.frost) { const fr = clamp(o.frost), b = o.h.ang + 180, sd = o.h.side ?? 1; let d = ""; for (const [x, y, da, l] of [[0.2, 0.1, -10, 0.38], [0.16, -0.06, 10, 0.46], [0.3, -0.12, 156, 0.2], [0.32, 0.06, 190, 0.24]]) d += fern(...H.W(x, y), (b + da * sd) * D2R, l * k * fr, seed + l * 90); inner += line(d, E.frostL, 0.0042 * k, ' stroke-opacity=".9"'); ice = line(fern(...H.W(0.06, -0.085), (b + 32 * sd) * D2R, 0.1 * k * fr, seed + 5) + fern(...H.W(0.02, 0.08), (b - 30 * sd) * D2R, 0.09 * k * fr, seed + 6), E.frost, 0.0045 * k); }
+  let ice = ""; if (H && o.frost) { const fr = clamp(o.frost), b = o.h.ang + 180, sd = o.h.side ?? 1; let d = ""; for (const [x, y, da, l] of [[0.2, 0.1, -10, 0.38], [0.16, -0.06, 10, 0.46], [0.3, -0.12, 156, 0.2], [0.32, 0.06, 190, 0.24]]) d += fern(...H.W(x, y), (b + da * sd) * D2R, l * k * fr, seed + l * 90); inner += line(d, E.frostL, 0.0036 * k, ' stroke-opacity=".92"'); ice = line(fern(...H.W(0.06, -0.085), (b + 32 * sd) * D2R, 0.1 * k * fr, seed + 5) + fern(...H.W(0.02, 0.08), (b - 30 * sd) * D2R, 0.09 * k * fr, seed + 6), E.frost, 0.0045 * k); }
   let s = wax(parts, { k, ...o.paint, inner }), top = "";
   if (H && o.split) top = wax([H.T.p], { k, ...o.paint });
   if (o.owner) { const e = Math.round(eu * 14); logArm({ owner: o.owner, shoulder: C[0], elbow: C[e], wrist: W0, k: 1, headH: k, headW: 0.7 * k, handLen: HL * k, sleeveW: ws[0], cuff: W0, glove: W0, side: true, creature: true, edge: o.edge, fore: o.fore ?? 0.8, deep: true, holding: !!o.holds, under: o.under }); if (H) logHand({ owner: o.owner, wrist: W0, tip: H.tip, grip: H.grip, pose: typeof o.h.pose === "string" ? o.h.pose : "over", headH: k, big: true, creature: true, holds: o.holds, touch: o.touch, reach: o.reach }); }
@@ -343,7 +343,7 @@ const POSE = {
       { melt: 1, a: [[358, 660], [430, 472], [600, 369], [760, 403], [856, 608]], b: [[310, 830], [430, 770], [600, 600], [790, 750], [880, 800]], n: 10, seed: 64, fr: 0.24 },
       { stumps: [[455, 620, 72], [560, 900, 66, "bride"], [735, 870, 62, "youth"]], seed: 5 },
       { head: 1, z: "front" },
-      { limb: [[770, 580], [875, 520], [945, 590], [890, 700]], who: "R", z: "hands", seed: 67, reach: 1, frost: 0.8, w: seven, elbow: 0.5, h: { pose: "over", to: "close", u: cl, ang: lerp(114, 104, e), side: 1, size: lerp(1, 1.12, e) }, aim: L2([775, 905], [765, 1075], e) },
+      { limb: [[770, 580], [875, 520], [945, 590], [890, 700]], who: "R", z: "hands", seed: 67, reach: 1, frost: 0.8, w: seven, elbow: 0.5, h: { pose: "over", to: "close", u: cl, ang: lerp(114, 104, e), side: 1, size: lerp(1, 1.34, e) }, aim: L2([775, 905], [788, 1092], e) },
       { layer: 1, z: "hands", a: [[700, 420], [780, 425], [870, 520]], b: [[740, 660], [820, 700], [920, 630]], n: 13, w: 26, seed: 80, lit: () => 0.75, rim: 0.7 },
     ], { sink: [640, 400, 36], short: 0.66, head: { _own: ["pitch", "roll"], y: A.y + 34 * bw, yaw: A.yaw, pitch: A.pitch + 20 * bw, roll: A.roll - 5 * bw, jaw: 0.2, want: lerp(0.6, 0.15, bw) } });
   },
@@ -395,7 +395,7 @@ const POSE = {
   },
   top(st) {
     const A = V.TOP.at.d, u = ease(st.arm ?? 1), turn = (st.turn ?? 0) * D2R, HC = [540, 1520];
-    return figure(A, st, [
+    const F = figure(A, st, [
       { mass: [[300, 1700], [360, 1580], [470, 1540], [620, 1540], [730, 1590], [790, 1710], [800, 1980], [280, 1980]] },
       { hem: [[270, 1880], [540, 1960], [810, 1880]], dir: [0, 1], n: 8, seed: 5 },
       { layer: 1, a: [[470, 1690], [540, 1720], [610, 1690]], b: [[230, 1900], [540, 2060], [850, 1900]], n: 26, w: 24, seed: 82, lit: (v) => 0.6 - 0.2 * v, rim: 0.3 },
@@ -405,7 +405,7 @@ const POSE = {
       { raw: ({ wv, k, s, t }) => [[540, 1650, 26], [536, 1700, 30], [545, 1752, 27], [538, 1806, 24], [544, 1858, 20]].map(([x, y, r], i) => { const p = wv([x, y]), R = r * s, rg = (q, n, sd) => Array.from({ length: n }, (_, j) => { const a = j / n * 6.283, rr = q * (1 + 0.14 * (hash(sd + j) - 0.5) * 2); return [p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr]; }); return wax([rg(R * 1.35, 9, i)], { k, lw: 3.4, sh: [-3, -3] }) + poly(smooth(rg(R * 0.86, 8, i + 9)), M.waxL) + poly(smooth(rg(R * 0.6, 8, i + 19)), M.waxS) + `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R * 0.3 + 1.2 * Math.sin(t * 8 + i * 2))}" fill="${E.ember}"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R * 0.14)}" fill="${E.emberCore}"/>`; }).join("") },
       { stumps: [[400, 1770, 50], [690, 1760, 50, "bride"]], seed: 5 },
       { raw: (c) => crownTop(c, HC, turn, st) },
-    ], { noHead: true });
+    ], { noHead: true }); return { ...F, back: "", hands: F.back };
   },
 };
 // his head from straight above: the broken rim, the pool of wax, the crooked wicks, brow, nose and jaw reaching out in front
