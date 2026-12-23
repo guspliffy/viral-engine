@@ -14,3 +14,14 @@ A part that looks wrong: a small fault in a file whose owner has finished = fix 
 CHECK as you go: `node tools/svg2d/film.mjs CLIP/board.mjs out/<you>/f --from <a> --to <b> --fps 3 --w 147` (contact sheet), `--fps 12` for your three hardest moves; every shot once at 540 px wide. Then one pass of fixes. `node tools/svg2d/limbgate.mjs CLIP/board.mjs --from <a> --to <b>`: 0, or each finding named in your report with what you saw enlarged (only the director writes `intended`).
 DONE WHEN: all your shots stand in the board and move; sheets film-<SA|SB|SC>.jpg (3 fps, <= 1200 px) and hero frames beside their keys (SA 1, 17; SB 11, 22; SC 27, 28) are saved. Time target 60 minutes.
 REPORT <= 180 words: per shot OK / weak (why), KB max, limb findings, what is still below the key.
+
+## Director's notes after the second design wave (16:45 UTC): true, not to be found out again
+- The witch in the real set: sheets/witch-in-set-1.jpg (shots 1, 2, 3) and -2.jpg (5, 17, 6). This is the level; the skull heads are right.
+- **Shots 1, 14, 17: both words must be READ.** Her veil covers the C of COME and the T of TOMORROW: move her 60 to 110 px left / up or turn her head so that every letter of both words is free, with a finger's breadth of air. (In 2 her head may hide the first letters only until +0.4; hold = all free.)
+- **Shot 2:** a roll near -90 makes the face a dog's muzzle. Keep the roll within -50, yaw toward us, the mouth a hanging hole.
+- 17: move `st.tip` up from `up` .45 (proof 17). 7: the finger hangs down, wristR / elbowR are new. 27: her left arm ends in a stump that Asha must cover completely: check it in every frame, or leave that arm out.
+- W3 is improving right now, same signatures: the finger's look (joints, skin edge), shot 2's head, 27's body, the torn mask edge at kind .45. Don't edit the witch files.
+- People: catchBack returns `at.chest`, `at.shoulder`. 21 to 25 stand (SB): match their Asha size and light.
+- LANE: our lamp window is cut by the right edge (x > 960): drift toward it, not a push past it. window at (1091, 1417).
+- Sound is laid on SHOT-SPEC's times (out/legend-nale-ba/mix.log): keep them.
+- basecheck / limbgate pass an arm whose joints are NaN (it is simply not drawn): look at the picture too.
