@@ -16,6 +16,6 @@ const grid = (name, cells, cols, w = 292) => { const h = Math.round(w * 16 / 9),
 if (process.argv[1]?.endsWith("legend-nb-room-proof.mjs")) {
   NB.resetIds();
   if (what.startsWith("one:")) { const [, v, js, sc] = what.split("|")[0].split(":").length > 3 ? what.match(/^one:(\w+):(.*):([\d.]+)$/) ? [null, ...what.match(/^one:(\w+):(.*):([\d.]+)$/).slice(1)] : [null, "ROOM"] : what.split(":").concat([]).slice(0); void sc; const J = JOBS.find((q) => q[0] === v), o = js ? JSON.parse(what.slice(5 + v.length)) : {}, f = frame(v, o.mood ?? J[1], { ...J[2], ...o }, o.ov ? J[3] : [], o.t ?? 1); console.log(v, f.kb, "KB"); shot("one", wrap(1080, 1920, NB.defs() + f.svg), 1080, 1920, o.sc ?? 0.5); }
-  if (what === "views" || what === "grey") grid(what === "grey" ? "room-grey" : "room-views", JOBS.map(([v, m, o, w]) => { const f = frame(v, m, o, w); console.log(v, m, f.kb, "KB"); return [f.svg, `${v} ${m}`]; }), 4);
+  if (what === "views" || what === "grey") grid(what === "grey" ? "room-grey" : "room-views", JOBS.map(([v, m, o, w]) => { const f = frame(v, m, o, w); console.log(v, m, f.kb, "KB"); if (process.argv[4]) f.svg = frame(v, m, o, []).svg; return [f.svg, `${v} ${m}`]; }), 4);
   if (what === "keys") { const f = frame("HUG", "warm", { open: 1 }, ["witch", "asha", "ravi"]); grid("room-keys", [[f.svg, "HUG"], [keyImg("key-i7-v2.jpg"), ""]], 2, 590); }
 }

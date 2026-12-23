@@ -20,8 +20,10 @@ const D = Math.PI / 180, j = (s, a = 1) => (hash(s) * 2 - 1) * a, pt = (p) => `$
 export const fill = (d, c, a = 1) => (d && a > 0.004 ? `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : "");
 export const line = (d, c, w, a = 1) => (d && a > 0.004 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : "");
 export const clipTo = (d, s) => { if (!d || !s) return ""; const id = NB.uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
-export const poly = (p, close = true) => "M" + p.map(pt).join("L") + (close ? "Z" : "");
-export const smooth = (p, close = true, ten = 0.5) => NB.compact ? NB.smoothPath(p, close, ten) : NB.smoothPath(p, close, ten);
+export const poly = (p, close = true) => { let x = r1(p[0][0]), y = r1(p[0][1]), d = `M${x},${y}l`; for (let i = 1; i < p.length; i++) { const a = r1(p[i][0]), b = r1(p[i][1]); d += `${i > 1 ? " " : ""}${r1(a - x)},${r1(b - y)}`; x = a; y = b; } return d + (close ? "z" : ""); };
+export const smooth = (p, close = true, ten = 0.5) => {      // Catmull-Rom as relative curves, one decimal
+  const N = p.length; if (N < 3) return poly(p, close); const P = (i) => (close ? p[(i + N) % N] : p[Math.max(0, Math.min(N - 1, i))]), k = ten / 3; let x = r1(p[0][0]), y = r1(p[0][1]), d = `M${x},${y}c`; const last = close ? N : N - 1;
+  for (let i = 0; i < last; i++) { const a = P(i - 1), b = P(i), c = P(i + 1), e = P(i + 2), q = [b[0] + (c[0] - a[0]) * k, b[1] + (c[1] - a[1]) * k, c[0] - (e[0] - b[0]) * k, c[1] - (e[1] - b[1]) * k, c[0], c[1]]; d += (i ? " " : "") + q.map((v, n) => r1(v - (n % 2 ? y : x))).join(","); x = r1(c[0]); y = r1(c[1]); } return d + (close ? "z" : ""); };
 // ink that swells and thins: one path + a dashed thicker copy
 export const inkLine = (d, w, seed = 1, col = INK) => { if (!d) return ""; const id = NB.uid("i"), da = Array.from({ length: 6 }, (_, i) => r1(w * (6 + 22 * hash(seed * 7 + i)))).join(" "); return `<g fill="none" stroke="${col}" stroke-linejoin="round" stroke-linecap="round"><path id="${id}" d="${d}" stroke-width="${r1(w)}"/><use href="#${id}" stroke-width="${r1(w * 1.5)}" stroke-dasharray="${da}"/></g>`; };
 export const inkW = (k) => clamp(k * 0.026, 3.5, 10);
