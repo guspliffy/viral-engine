@@ -28,9 +28,11 @@ const T = {
     console.log("ring hand max", (max / 1024).toFixed(2), "KB, close max", (bm / 1024).toFixed(2), "KB"); await shot(name, W, 1720, s, 0.7);
   },
   async ladles(name) {
-    FY.resetIds(); FY.mood("lamp"); let s = `<rect width="1600" height="1300" fill="#5b5248"/><image href="${img("cast-sheet.jpg")}" x="0" y="0" width="1600" height="1067" clip-path="inset(810px 0 0 0)" transform="translate(0 -800)"/>`, y = 0;
-    ["good", "old", "goodBroken", "oldBroken"].forEach((kd, j) => [[0], [30], [88], [-35]].forEach(([tilt], i) => { const x = 60 + i * 400, yy = 470 + j * 210, l = FL.ladle(kd, { x: x + 60, y: yy, k: 280, ang: -12, tilt, fill: kd === "good" ? 0.8 : 0, t: 1 }); s += l.svg; if (!j) console.log("ladle", kb(l.svg)); }));
-    await shot(name, 1600, 1300, s, 0.7);
+    FY.resetIds(); FY.mood("lamp"); let s = `<rect width="1600" height="1500" fill="#46525a"/><svg x="0" y="0" width="1000" height="150" viewBox="0 640 1248 187"><image href="${img("cast-sheet.jpg")}" width="1248" height="832"/></svg>`;
+    ["good", "old", "goodBroken", "oldBroken"].forEach((kd, j) => { [0, 28, 60, -30].forEach((tilt, i) => { const x = 110 + i * 390, yy = 330 + j * 200, l = FL.ladle(kd, { x, y: yy, k: 250, ang: -12, tilt, fill: j < 2 && i < 3 ? 0.9 : 0, t: 1 }); s += l.svg; if (j % 3 === 0 && i === 1) console.log("ladle", kb(l.svg)); }); const m = FL.ladle(kd, { x: 1060 + j * 135, y: 90, k: 80, ang: -20, tilt: 35, t: 1 }); s += m.svg; });
+    ["good", "old"].forEach((kd, i) => { const r = FL.ring({ kind: kd, x: 220 + i * 420, y: 1290, r: 195, rIn: 143, t: 1 }); s += r.svg; console.log("ring", kb(r.svg)); });
+    s += FL.pour(1, { from: [960, 1110], to: [900, 1480], w: 70, u: 1 }) + FL.pour(1.2, { from: [1100, 1110], to: [1040, 1480], w: 60, u: 1.4 }) + FL.burst(0.12, { x: 1300, y: 1120, k: 220, ang: 100 }) + FL.burst(0.4, { x: 1450, y: 1080, k: 220, ang: 100 });
+    await shot(name, 1600, 1500, s, 0.72);
   },
 };
 const [, , what, name = what] = process.argv; await T[what](name);
