@@ -37,11 +37,11 @@ export function point(o) {
 }
 export function wave(o) {
   return gesture(o, { id: "wave", dur: 4.6, go: 1.0, back: 1.1, seed: 4, body: (t, on, sd) => ({ side: -sd * 2 * on, head: { tilt: sd * 4 * on, nod: -2 * on } }),
-    hands: ({ X, J, S1, sd, t, s, on }) => { const w = Math.sin((t - 1.1) * 8.5) * soft(1.0, 1.4, t) * on, g = (12 + 17 * w) * D2; return { [S1]: { r: { p: add(J["shoulder" + S1], X([sd * (0.62 + 0.2 * w) * s, (0.62 - 0.04 * Math.abs(w)) * s, 0.5 * s])), aim: X([sd * Math.sin(g), Math.cos(g), 0.08]), palm: X([-sd * 0.1, 0, 1]), pose: "palm", pole: [0.9, -1, 0] }, via: [sd * 0.35, 0, 0.45], aimVia: [0, 0, 0.8] } }; } });
+    hands: ({ X, J, S1, sd, t, s, on }) => { const w = Math.sin((t - 1.1) * 8.5) * soft(1.0, 1.4, t) * on, g = (12 + 24 * w) * D2; return { [S1]: { r: { p: add(J["shoulder" + S1], X([sd * (0.68 + 0.27 * w) * s, (0.62 - 0.04 * Math.abs(w)) * s, 0.5 * s])), aim: X([sd * Math.sin(g), Math.cos(g), 0.08]), palm: X([-sd * 0.1, 0, 1]), pose: "palm", pole: [0.9, -1, 0] }, via: [sd * 0.35, 0, 0.45], aimVia: [0, 0, 0.8] } }; } });
 }
 export function call(o) {
-  return gesture(o, { id: "call", slow: 1.45, dur: 6, go: 1.0, back: 1.1, seed: 6, body: (t, on) => { const c = shout(t); return { bend: (3 + 5 * c) * on, pitch: 2 * c * on, head: { nod: (-7 - 5 * c) * on, yaw: 12 * Math.sin(t * 0.9) * on }, br: 0.6 * c }; }, face: (t, on) => { const f = act(o.a, "scream", t, 0.62 * shout(t) * on); return { expr: f.expr }; },
-    hands: ({ Hp, H }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S); return [S, { r: { p: Hp([g * 0.33, -0.25, 0.5]), aim: H([-g * 0.12, 0.85, 0.5]), palm: H([-g, 0.05, 0.1]), pose: "chest", pole: [1, -0.8, 0.1] }, via: [g * 0.3, 0, 0.3], aimVia: [0, 0, 0.6] }]; })) });
+  return gesture(o, { id: "call", slow: 1.45, dur: 6, go: 1.0, back: 1.1, seed: 6, body: (t, on) => { const c = shout(t); return { bend: (3 + 5 * c) * on, pitch: 2 * c * on, head: { nod: (-7 - 5 * c) * on, yaw: 6 * Math.sin(t * 0.9) * on }, br: 0.6 * c }; }, face: (t, on) => { const f = act(o.a, "scream", t, 0.62 * shout(t) * on); return { expr: f.expr }; },
+    hands: ({ Hp, H }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S); return [S, { r: { p: Hp([g * 0.41, -0.27, 0.48]), aim: H([-g * 0.12, 0.85, 0.5]), palm: H([-g, 0.05, 0.1]), pose: "chest", pole: [1, -0.8, 0.1] }, via: [g * 0.3, 0, 0.3], aimVia: [0, 0, 0.6] }]; })) });
 }
 const shout = (t) => hump((t - 1.3) / 1.0) ** 0.6 + hump((t - 2.9) / 1.2) ** 0.6;
 export function hush(o) {
@@ -67,7 +67,7 @@ export function pray(o) {
 }
 export function cold(o) {
   return gesture(o, { id: "cold", dur: 5.8, go: 1.15, back: 1.25, seed: 12, body: (t, on) => ({ root: [0.008 * Math.sin(t * 34) * on, o.a.prop.hip - 0.014 - 0.05 * on, -0.03 * on], bend: 8 * on, pitch: 2 * on, breathSh: 0.09 * on + 0.02 * Math.sin(t * 3) * on, breath: 1, breathAmp: 0.02, head: { nod: 7 * on, tilt: 1.3 * Math.sin(t * 31) * on, yaw: 8 * Math.sin(t * 1.3) * on } }), face: (t, on) => ({ ...act(o.a, "fear", t, 0.3 * on), look: [0, 0.2 * on] }),
-    hands: ({ J, U, P, t, s, on, child }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S), top = S === "R", sm = smallArm(P), rub = 0.07 * Math.sin((t - 1.5) * 7 + (top ? 0 : Math.PI)) * soft(1.4, 1.9, t) * on, sh = J["shoulder" + OTHER[S]]; return [S, { r: { p: add(sh, U([0, ((top ? -0.72 - 0.2 * sm : -0.35 + 0.12 * sm) * s) + rub, (top ? 0.8 : 0.47) * (child ? 0.84 : 1)])), aim: U([-g * 0.82, 0.55, -0.15]), palm: U([g * 0.25, 0, -1]), pose: "chest", pole: [0.5, -1, -0.2] }, free: true, via: [g * 0.25, 0, 0.4], aimVia: [0, 0, 0.7] }]; })) });
+    hands: ({ J, U, P, t, s, on, child }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S), top = S === "R", sm = smallArm(P), rub = 0.07 * Math.sin((t - 1.5) * 7 + (top ? 0 : Math.PI)) * soft(1.4, 1.9, t) * on, sh = J["shoulder" + OTHER[S]]; return [S, { r: { p: add(sh, U([0, ((top ? -0.72 - 0.2 * sm : -0.35 + 0.12 * sm) * s) + rub, (top ? 0.8 : 0.47) * (child ? (top ? 0.89 : 0.82) : 1)])), aim: U([-g * 0.82, 0.55, -0.15]), palm: U([g * 0.25, 0, -1]), pose: "chest", pole: [0.5, -1, -0.2] }, free: true, via: [g * 0.25, 0, 0.4], aimVia: [0, 0, 0.7] }]; })) });
 }
 // ---------- walk backward: the same step, played the other way round
 export function backAway(o) {
