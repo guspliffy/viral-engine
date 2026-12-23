@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v7, 22 Dec 2026)
+# Building paper: folklore channel (v7, 23 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -40,7 +40,7 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - Image ladder: 8-10 signature images (hooking or touching) with one moment worth sending; the strongest 2-3 in the
   first 10 s, one just before every point viewers could get bored. A title line a stranger can picture.
 - Ending: fast, on the payoff, inside the same story, a bit unexpected; no turn to another time or place, no "you"
-  moment, no epilogue.
+  moment, no epilogue. Someone who doesn't know the story can say what it means (`docs/templates/STRANGER-CHECK.md`).
 - Lock: a fresh reviewer (not the writer) runs the swipe-risk pass on this section (`docs/templates/SWIPE-REVIEW.md`);
   Jonny locks the story; a logic fix after the lock goes to him as a question with a default.
   The reviewer also lists the 3-5 questions the opening makes a viewer ask and the second each is answered; seconds
