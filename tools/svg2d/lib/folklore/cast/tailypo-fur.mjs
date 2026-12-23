@@ -6,14 +6,14 @@
 //        o = { k, dir: 1 | -1 (the fur lies along the order of the points, or against it), n clumps per stretch (2; long stretches of a big shape 3-4), seed, open: true (not closed), out: 1 | -1 (which side is outside; found by itself when closed) }
 //        The clumps hang on the points, not on the length: a shape that bends keeps its fur, nothing pops. Same point count + seed in every frame of a move.
 //   F.form(E | d, o) -> svg       THE way to paint every part: flat black, what lies inside it (clipped), a thin light line along the edges that face the light, the ink.
-//        o = { k, fill (M.fur), inner: svg | (id) => svg, rimC: w (ice-blue from the left / top; hh, 1 = the normal .02; 0 = none), rimW: w (orange from the right / below), dirC [-.8, -.6], dirW [.9, .3] (where that light comes FROM), ink: w (1 = the normal line; 0 none), inkD: path (only this part gets ink, for open joints) }
+//        o = { k, fill (M.fur), inner: svg | (id) => svg, rimC: w (ice-blue from the left / top; hh, 1 = the normal .02; 0 = none), rimW: w (orange from the right / below), dirC [-.8, -.6], dirW [.9, .3] (where that light comes FROM), ink: w (1 = the normal line; 0 none), inkD: path (only this part gets ink, for open joints), dash: 0 (the light line has no gaps) }
 //   F.rim(points, side 1 | -1, col, w px, o { k, seed, gap .3, n })     a free thin broken light line along a curve (cheek, shoulder blade, one rib)
 //   F.tufts(A, B, o)              clumps INSIDE a form: A, B = its two edges, both curves from the ROOT end to the TIP end ([[x, y], ...]); o = { k, n 14, seed, size .1 hh, q: [q0, q1] (from A = 0 to B = 1), s: [s0, s1], light .5 (share in the lighter tone), col }
 //   F.needle(x, y, ang, len px, k)       a pine needle pair caught in the fur            F.bald(points, k, o { seed, hole })   a bare skin patch where bone pushes through, ragged edge
 //   F.ribs(o)                     { top: curve, bot: curve (where the ribs start at the back and end at the belly, both from the CHEST end to the HIP end), n 9, k, bow .3 (they bulge toward the chest: share of their length, signed), rim: 1 | -1 | 0 (light on the chest / hip side), col (M.rimC), seed, s0, s1, light } black hollows between, a lighter bone, a broken light line
 //   F.spine(points, o)            a row of bumps, each with a comb of stiff fur, along a curve from the NECK to the TAIL: { k, n 10, h .13 (height hh), side: 1 | -1 (which side of the walking direction they stand up), seed, rimC, rimW, lean .5, s0, s1 }; the foot is open: draw it BEFORE the body's own form, or over it with sink .5
 //   F.limb(S, [J1, J2, ..., end], [w0, w1, ..., wEnd] hh (HALF widths at S, each joint, the end), o) -> { svg, dir (deg, of the last piece: = hand ang), end, edges: { A, B }, P }     a long thin fur limb through ANY number of elbows, each with a high sharp bone
-//        o = { k, seed, fur .06, elbow 1 (how far the bone sticks out), root: "open" (default: no ink across S; its body goes over or under it) | "round", inkFrom (0..1: how much of the first piece near S stays without ink), rimC, rimW, far: true (behind: darker, no needles), bald true, needles 2, tufts, owner: "it.L" (logs the arm), headH, leg: true, log: {...} }
+//        o = { k, seed, fur .06, elbow 1 (how far the bone sticks out), root: "open" (default: no ink across S; its body goes over or under it) | "round", inkFrom (0..1: how much of the first piece near S stays without ink), rimC, rimW, far: true (behind: darker, no needles), bald true, needles 2, tufts, n (clumps per stretch, 2), dash, owner: "it.L" (logs the arm), headH, leg: true, log: {...} }
 //        first joint pieces are the muscles: a limb with 4 elbows: limb(S, [e1, e2, e3, e4, wrist], [.13, .1, .095, .09, .085, .07], {...})
 //   F.hand(o) -> { svg, under, over, at: { wrist, tips [t, 1, 2, 3], palm, grip, dir } }     broad black palm, thumb + three lobes, one hooked bone claw on each. SIMPLE by order: no knuckles.
 //        o = { x, y (WRIST), ang (deg, where the hand works toward; 0 = screen right, 90 = down), k, side: 1 | -1 (1 = the thumb is on the screen-UP side when ang = 0; -1 mirrored), pose, to, u (blend: pose -> to), grip 0..1 (closes the pose grip), spread 1, view: "back" (fur, default) | "palm" (bare pads) | "side", curl 0..1 (adds to every finger), f: { 1: {ang, curl, len}, ... } (single fingers, added), claw 1 (claw length), far, rimC, rimW, seed, owner, w (wrist half width hh .075) }
@@ -87,8 +87,8 @@ export function form(e, o = {}) {
   const wc = rimC ? (RIMW * rimC * k + q) : 0, ww = rimW ? (RIMW * rimW * k + q) : 0, dash = (w, seedA) => `fill="none" stroke="${fill}" stroke-width="${f1(w * 2.3)}" stroke-dasharray="${[0.1, 0.8, 0.05, 0.55, 0.2, 1.1, 0.04, 0.7].map((v) => f1(v * k)).join(" ")}" stroke-dashoffset="${f1(seedA * k)}"`;
   if (ww && wc) {   // warm along the right / lower edges, cold along the left / upper ones
     const c2 = TP.uid("c"); s = `<clipPath id="${c2}"><use href="#${id}" x="${f1(-dirW[0] * ww)}" y="${f1(-dirW[1] * ww)}"/></clipPath>` + s;
-    s += use(0, 0, `fill="${M.rimW}"`) + `<g clip-path="url(#${c2})">` + use(0, 0, `fill="${M.rimC}"`) + use(-dirC[0] * wc, -dirC[1] * wc, `fill="${fill}"`) + `</g>` + use(0, 0, dash(Math.max(ww, wc), 0.13));
-  } else if (ww || wc) { const w = ww || wc, dd = ww ? dirW : dirC; s += use(0, 0, `fill="${ww ? M.rimW : M.rimC}"`) + use(-dd[0] * w, -dd[1] * w, `fill="${fill}"`) + use(0, 0, dash(w, 0.4)); }
+    s += use(0, 0, `fill="${M.rimW}"`) + `<g clip-path="url(#${c2})">` + use(0, 0, `fill="${M.rimC}"`) + use(-dirC[0] * wc, -dirC[1] * wc, `fill="${fill}"`) + `</g>` + (o.dash === 0 ? "" : use(0, 0, dash(Math.max(ww, wc), 0.13)));
+  } else if (ww || wc) { const w = ww || wc, dd = ww ? dirW : dirC; s += use(0, 0, `fill="${ww ? M.rimW : M.rimC}"`) + use(-dd[0] * w, -dd[1] * w, `fill="${fill}"`) + (o.dash === 0 ? "" : use(0, 0, dash(w, 0.4))); }
   else s += use(0, 0, `fill="${fill}"`);
   s += inner + (o.rootP ? fillP(poly(o.rootP), fill) : "") + "</g>";
   if (ink) { const w = Math.max(2.2, INKW * k * ink); s += o.inkD ? st(o.inkD, w, E.ink) : use(0, 0, `fill="none" stroke="${E.ink}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"`); }
@@ -170,7 +170,7 @@ export function limb(S, J, W, o = {}) {
   const rootP = root === "round" ? [off(...S, g[0], -w(0) * 0.8, w(0) * 0.6), off(...S, g[0], -w(0) * 0.8, -w(0) * 0.6)].map((p) => [...p, fur, 0]) : [];
   const P = [...A.map((p) => [p[0], p[1], p[2], p[3], 1]), [...endP, 0, 0, 1], ...[...B].reverse().map((p) => [p[0], p[1], p[2], p[3], -1]), ...rootP];
   // the direction field belongs to the stretch AFTER a point: on the way back the fur lies against the order
-  const e = furEdge(P, { k, seed, n: 2 });
+  const e = furEdge(P, { k, seed, n: o.n ?? 2 });
   const EA = A.map((p) => [p[0], p[1]]), EB = B.map((p) => [p[0], p[1]]), shade = far ? 1 : 0;
   let inn = "";
   if (!far) {
@@ -183,7 +183,7 @@ export function limb(S, J, W, o = {}) {
     inn += tufts(EA, EB, { k, n: o.tufts ?? 7 * (N - 1), seed: seed + 3, size: Math.min(0.13, W[0] * 0.95), light: 0.62, s: [root === "open" ? 0.08 : 0.02, 0.97] });
     for (const x of el) if (x.am > 0.2 && o.bald !== false) { const q = off(...x.p, x.bis + 90 * x.s, -0.075 * k), r = 0.052 * k * Math.min(1, x.am * 1.8) * Math.min(1.3, W[x.i + 1] / 0.08); inn += bald([0, 60, 115, 180, 240, 300].map((a, j) => off(q[0], q[1], x.bis + a, r * [1.5, 1.05, 0.8, 1.35, 0.85, 1][j] * (0.9 + 0.3 * h1(seed, j + x.i)))), k, { seed: seed + x.i }); }
   }
-  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: shade ? M.furD : M.fur, inner: inn, dirC: o.dirC, dirW: o.dirW, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
+  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: shade ? M.furD : M.fur, inner: inn, dirC: o.dirC, dirW: o.dirW, dash: o.dash, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
   if (!far) for (let i = 0; i < needles; i++) { const u = 0.2 + 0.6 * h1(seed, i + 200), p = along(EA, u), r = along(EB, u); s += needle(lerp(p[0], r[0], 0.4), lerp(p[1], r[1], 0.4), p[2] + 150 + 60 * h1(seed, i + 210), (0.1 + 0.06 * h1(seed, i + 220)) * k, k); }
   if (o.owner) { const mid = C[Math.max(1, Math.floor((N - 1) / 2))], u = (p) => [p[0] / k, p[1] / k], q = { owner: o.owner, k, headH: o.headH ?? 1, creature: true, deep: true, side: true, ...(o.log ?? {}) }; if (o.leg) logLeg({ ...q, hip: u(S), knee: u(C[1]), ankle: u(C[N - 1]), heel: u(C[N - 1]), toe: u(off(...C[N - 1], last, 0.3 * k)), fwd: [0, 0] }); else logArm({ ...q, shoulder: u(N > 3 ? C[N - 3] : S), elbow: u(N > 2 ? C[N - 2] : [lerp(S[0], C[1][0], 0.5), lerp(S[1], C[1][1], 0.5)]), wrist: u(C[N - 1]), handLen: 0.6, sleeveW: 2 * W[0], cuff: u(C[N - 1]), glove: u(C[N - 1]) }); }
   return { svg: s, dir: last, end: C[N - 1], edges: { A: EA, B: EB }, P, elbows: el.map((x) => x.p) };
@@ -237,7 +237,7 @@ export function hand(o) {
     else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + tufts(TP2([[-0.1, -0.06], [0.06, -0.09 * pw], [0.2 * pl, -0.11 * pw]]), TP2([[-0.1, 0.06], [0.06, 0.1 * pw], [0.2 * pl, 0.11 * pw]]), { k, n: 9, seed: seed + 2, size: 0.07, light: 0.7 });
     return s;
   };
-  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: far ? M.furD : M.fur, rimC, rimW, dirC: o.dirC, dirW: o.dirW, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
+  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: far ? M.furD : M.fur, rimC, rimW, dirC: o.dirC, dirW: o.dirW, dash: o.dash, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
   let under = "", over = "";
   if (split) { const tb = [...lobe(Fs.T)], e = furEdge(TP2([[0.02, -0.02, 0], [0.04, -0.1 * pw, 0], ...mark(cut(tb, 2)), [0.2 * pl, -0.1, 0], [0.2 * pl, 0.0, 0]]), { k, n: 1 }); under = cs(["T"]) + F2(e, "", undefined); over = cs([1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1)); }
   else over = cs(["T", 1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1));

@@ -30,9 +30,21 @@ const SHEETS = {
     s += cell(1100, 1110, 500, 390, F.hand({ x: 100, y: 180, ang: 0, k: 460, pose: "flat", view: "palm", rimW: 1 }).svg, "palm");
     await sheet("it-kit", 1600, 1500, s, 1400);
   },
+  async big() {   // the head's hard cases, large
+    TP.mood("fire"); let s = ""; const L = [[{ yaw: 15, pitch: -3, roll: 7 }, "sheet"], [{ gape: 1, k: 250, y: 220 }, "gape 1"], [{ gape: 0.5, k: 290, yaw: 4, y: 250 }, "gape .5"], [{ smile: 1 }, "smile"], [{ talk: 0.8, yaw: -6, pitch: 14 }, "talk"], [{ yaw: -70 }, "-70"], [{ yaw: 180 }, "180"], [{ yaw: -62, pitch: 10, talk: 1 }, "-62"]];
+    L.forEach(([o, n], i) => { s += cell((i % 4) * 450, Math.floor(i / 4) * 600, 450, 600, IT.itHead({ x: 225, y: 340, k: 330, ...o }).svg, n); }); await sheet("it-big", 1800, 1200, s, 1200);
+  },
+  async busts() {   // every pose in its view's own numbers, on the bare frame
+    const Q = [["behind", {}, {}], ["arm", { view: "ADA" }], ["arm", { view: "ARM" }], ["two", {}, { look: [-0.3, 0.9], talk: 0.6 }], ["face", {}, { gape: 0.5 }], ["face", { view: "RIM" }, { look: [-1, 0] }], ["face", { view: "SMILE" }, { smile: 1 }], ["caught", {}, {}, "haft"], ["hangOver", {}, { sniff: 1 }], ["bend", {}, { talk: 0.6 }], ["bend", { view: "TAKE" }, {}], ["bend", { view: "SMELL" }, { sniff: 1 }], ["behindPa", {}], ["flank", {}], ["pointClaw", {}], ["fingers", {}], ["walkHand", {}], ["elbows", {}], ["lick", { u: 0.3 }, {}, "bowl"], ["crack", { u: 0 }], ["headTurn", { u: 1 }], ["under", {}, {}, "tail"]];
+    const W = 270, H = 480; let s = "", big = [0, ""];
+    for (const [i, [p, st, hd, prop]] of Q.entries()) { TP.mood(["arm", "two", "caught", "behind", "face"].includes(p) ? "fire" : "last"); const z = IT.it(p, st, hd), v = st.view ? PL.VIEWS[st.view] : null, kb = z.svg.length / 1024; if (kb > big[0]) big = [kb, p]; void v;
+      const pr = prop === "haft" ? `<path d="M430 1010L800 720" stroke="#a8743e" stroke-width="44"/>` : prop === "tail" ? `<path d="M720 640Q890 700 850 950T770 1240" stroke="#241f30" stroke-width="80" fill="none"/>` : prop === "bowl" ? `<ellipse cx="540" cy="1130" rx="280" ry="90" fill="#693e2e"/>` : "";
+      s += cell((i % 8) * W, Math.floor(i / 8) * H, W, H, z.back + pr + z.front + z.hands, `${p} ${st.view ?? ""} ${Math.round(kb)}K`, [0, 0, 1080, 1920], p === "under" ? TP.M.gap : p === "behind" || p === "caught" ? "#6a4030" : "#3a3048"); }
+    console.log("largest", big[1], Math.round(big[0]) + " KB"); await sheet("it-busts", 8 * W, 3 * H, s, 1800);
+  },
   async heads() {
     TP.mood("fire"); let s = ""; const W = 1800, r = (o) => IT.itHead({ x: 150, y: 185, k: 200, ...o }).svg;
-    s += cell(0, 0, 560, 620, img("creature-ref.jpg", 0, 0, 728), "ref", [280, 590, 450, 500]) + cell(560, 0, 560, 620, IT.itHead({ x: 476, y: 973, k: 324, yaw: 16, pitch: 4, roll: 7 }).svg, "ours", [280, 590, 450, 500]) + cell(1120, 0, 330, 400, img("key-I1.jpg", 0, 0, 756), "I1", [300, 210, 252, 306]) + cell(1450, 0, 330, 400, IT.itHead({ x: 426, y: 440, k: 245 }).svg, "ours", [300, 210, 252, 306]);
+    s += cell(0, 0, 560, 620, img("creature-ref.jpg", 0, 0, 728), "ref", [270, 600, 480, 530]) + cell(560, 0, 560, 620, IT.itHead({ x: 480, y: 965, k: 320, yaw: 15, pitch: -3, roll: 7 }).svg, "ours", [270, 600, 480, 530]) + cell(1120, 0, 330, 400, img("key-I1.jpg", 0, 0, 756), "I1", [300, 215, 285, 346]) + cell(1450, 0, 330, 400, IT.itHead({ x: 426, y: 440, k: 238 }).svg, "ours", [300, 215, 285, 346]);
     [[1120, { gape: 1, y: 130, k: 120, x: 105 }, "gape"], [1340, { talk: 1, x: 105, y: 130, k: 130 }, "talk 1"], [1560, { smile: 1, x: 105, y: 130, k: 130 }, "smile"]].forEach(([x, o, n]) => { s += cell(x, 400, 220, 220, r(o), n); });
     const L = [-80, -60, -40, -20, 20, 40, 60, 80, 100, 120, 150, 180].map((y) => [{ yaw: y }, "yaw " + y]).concat([[{ pitch: -20 }, "pitch -20"], [{ pitch: 30 }, "pitch 30"], [{ yaw: -62, pitch: 10, talk: 0.6 }, "-62 p10 talk"], [{ yaw: -30, roll: 78, sniff: 1 }, "-30 roll 78 sniff"], [{ yaw: -70, gape: 1, k: 160, y: 150 }, "-70 gape"], [{ yaw: 30, gape: 0.5, k: 170, y: 165 }, "30 gape .5"], [{ yaw: 0, smile: 0.5, look: [0.9, 0.5] }, "smile .5 look"], [{ ears: -1, tongue: 0.8, talk: 1, yaw: 12, pitch: 20 }, "ears -1, tongue"], [{ ears: 1, look: [-1, 0] }, "ears 1"], [{ roll: 90 }, "roll 90"], [{ yaw: -110, pitch: 10 }, "-110"], [{ yaw: 8, dark: 1 }, "dark"]]);
     L.forEach(([o, n], i) => { s += cell((i % 6) * 300, 625 + Math.floor(i / 6) * 330, 300, 330, r(o), n); });
