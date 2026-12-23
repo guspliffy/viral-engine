@@ -137,7 +137,7 @@ const DRAW = {
   34(t, x) {      // his foot fills the lower left of the close picture; the camera falls back: two feet, two drops, under the jaw. Both feet are frame 0's drawing, sole to us
     const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(1.9, 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(415, 540, p), lerp(1130, 960, p)], hold = sm(t, each, each + .12), A = { x: 378, y: 1368, len: 318 }, mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), O = { x: 702 + mx, y: 1368, len: 330 };      // hers stays out of the close picture until the camera falls back
     return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1]] },
-      toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .4 + .09 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [A.x - 20, A.y + 104], hand: "hold", turn: 20, elbow: .5, len: 1.5, holds: true }, armR: { to: [O.x + 20, O.y + 104], hand: "hold", turn: 160, elbow: .5, len: 1.5, holds: true } },
+      toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .4 + .09 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [A.x - 20, A.y + 104], hand: "hold", turn: 20, elbow: .5, len: 1.5, holds: true }, armR: { to: [O.x + 20, O.y + 104], hand: "hold", turn: 160 - mx * .1, elbow: .5, len: 1.5, holds: true } },
       footAt: { ...O, from: [955 + mx, 1310] }, footAdiAt: { ...A, from: [125, 1310] }, lamp: { y: 1800 }, bowl: { y: 1735 }, foot: { drop: 1, state: 1, glow: 1 }, footAdi: { drop: 1, glow: 1 }, mom: { x: 958, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
   },
 };
