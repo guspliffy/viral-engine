@@ -13,6 +13,7 @@
 // ===================================================================
 import { logHead } from "../../limbs.mjs";
 import { M, E, D, PI, R1, ss, h2, hash, clamp, lerp, mix, uid, lw, l2, poly, path, sample, fillP, line, inkP, clipped, brush, star } from "./bt-mice-kit.mjs";
+import { bob } from "./bt-mice-hair.mjs";
 
 // ---------- the relief. Front coordinates in hh: x (+ = screen right at yaw 0), y (crown -.5, chin .5)
 const tab = (T) => (v) => { let i = 0; while (i < T.length - 2 && v > T[i + 1][0]) i++; const [a, p] = T[i], [b, q] = T[i + 1], u = clamp((v - a) / (b - a)); const m = (j) => { const A = T[Math.max(0, j - 1)], B = T[Math.min(T.length - 1, j + 1)]; return (B[1] - A[1]) / (B[0] - A[0]); }; const h = b - a, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p + (u3 - 2 * u2 + u) * h * m(i) + (3 * u2 - 2 * u3) * q + (u3 - u2) * h * m(i + 1); };
@@ -64,47 +65,6 @@ function plate(S, dz = 0, grow = 0) {
   const w = (A) => A.map((p) => p[2] ? [p[0], p[1], 1] : [p[0], p[1]]); return [...w(R), ...w(L).reverse()];
 }
 
-// ---------- hair: clumps on the shell, frozen together
-const FRI = [[-57, 0.035], [-45, -0.035], [-33, -0.07], [-21, -0.025], [-9, -0.075], [3, -0.045], [15, -0.085], [27, -0.03], [39, -0.065], [51, -0.01]];
-const CL = [...FRI.map(([s, tip], i) => ({ s, tip, hw: 8.4 + 1.6 * hash(i * 3.1), fr: 1 })), ...Array.from({ length: 19 }, (_, i) => ({ s: 66 + i * 12.67, tip: (i === 0 || i === 18 ? 0.4 : 0.425) + 0.055 * h2(i * 5.7 + 2), hw: 9.4 + 1.8 * hash(i * 2.3), fr: 0 }))];
-function hairOf(S, o, k, detail) {
-  const items = []; const sw = clamp(o.sway ?? 0, -1, 1), t = o.t ?? 0;
-  CL.forEach((c, i) => {
-    const s0 = c.s * D, v0 = -0.47, len = c.tip - v0, bend = (0.05 * h2(i * 9.1)), Z = S.shell(s0, lerp(v0, c.tip, 0.6))[2];
-    const f = c.fr ? 1.0 : 1.02 + 0.02 * hash(i), lift = (v) => f + (c.fr ? 0.0 : 0.05 * ss(0.2, 0.45, v) * h2(i * 1.7));
-    const row = (u, e) => { const v = v0 + len * u, w = c.hw * D * (u < 0.12 ? 2.4 : u > 0.72 ? Math.max(0, 1 - ss(0.72, 1, u)) * (c.fr ? 0.92 : 1) : 1), q = S.shell(s0 + bend * u + e * w, v, lift(v)); return [q[0] + sw * k * 0.05 * u * u * (c.fr ? 0.5 : 1), q[1]]; };
-    const us = [0, 0.3, 0.55, 0.78, 0.9], tip = row(1, 0), pts = [...us.map((u) => row(u, -1)), [...tip, 1], ...us.slice().reverse().map((u) => row(u, 1))];
-    items.push({ Z, i, c, row, d: path(pts), tip });
-  });
-  const vis = items.filter((q) => q.Z > -0.06).sort((a, b) => a.Z - b.Z); let s = "", edge = lw(k);
-  const mass = vis.map((q) => q.d).join("");
-  s += `<path d="${mass}" fill="${M.hair}" stroke="${E.ink}" stroke-width="${R1(edge * 0.9)}" stroke-linejoin="round"/>`;
-  let part = "", sheen = "", sheen2 = "", ice = "", iceL = "", frost = "";
-  for (const q of vis) { const { row, c, i } = q, on = ss(-0.02, 0.12, q.Z);
-    part += path([row(0.18, 0.9), row(0.5, 0.94), row(0.76, 0.86)], false);
-    if (detail > 0.4) { const a = 0.3 + 0.07 * h2(i), b = 0.5 + 0.06 * h2(i * 3); if (c.fr || i % 2 === 0) sheen += path([row(a, -0.5), row((a + b) / 2, -0.3), row(b, -0.5), row((a + b) / 2, -0.62)]); sheen2 += path([row(a + 0.02, 0.35), row(b - 0.04, 0.3)], false); }
-    // the frozen tip: clear ice round the last third, a white edge
-    const u0 = c.fr ? 0.76 : 0.82, m = [row(u0, -1), row(0.9, -0.95), [...q.tip, 1], row(0.9, 0.95), row(u0, 1), row(u0 + 0.05, 0.3), row(u0 - 0.03, -0.2)]; if (on > 0.3) { ice += path(m); const z = [q.tip[0], q.tip[1] + k * (0.018 + 0.03 * hash(i * 7))]; ice += poly([row(0.94, -1), z, row(0.94, 1)]); iceL += path([row(u0 + 0.04, -0.55), row(0.93, -0.5), q.tip], false); }
-    if (detail > 0.6 && on > 0.3) for (let j = 0; j < 3; j++) { const u = 0.35 + 0.6 * hash(i * 3 + j), e = h2(i + j * 5) * 0.7, p = row(u, e); frost += star(p[0], p[1], k * (0.004 + 0.006 * hash(i * j + 1))); } }
-  s += line(part, Math.max(1, k * 0.006), M.hairS) + fillP(sheen, M.sheen, 0.9) + line(sheen2, Math.max(1, k * 0.007), mix(M.sheen, M.iceD, 0.35), 0.8) + fillP(ice, mix(M.iceD, M.hair, 0.25), 0.88) + line(ice, Math.max(1, edge * 0.3), M.iceL, 0.6) + line(iceL, Math.max(1.2, k * 0.008), M.iceLL, 0.95) + fillP(frost, M.iceLL, 0.9);
-  return s;
-}
-function shellBack(S, k) {   // the whole bob from outside: silhouette of the shell, ragged lower edge
-  const ys = [-0.505, -0.47, -0.4, -0.29, -0.14, 0.02, 0.18, 0.33, 0.4], L = [], R = [], N = 48;
-  for (const y of ys) { let lo, hi; for (let i = 0; i < N; i++) { const q = S.shell(i / N * 2 * PI, y); if (!lo || q[0] < lo[0]) lo = q; if (!hi || q[0] > hi[0]) hi = q; } L.push([lo[0], lo[1]]); R.push([hi[0], hi[1]]); }
-  const low = []; for (let i = 1; i < 12; i++) low.push([...l2(R[8], L[8], i / 12), 1].map((v, j) => j === 1 ? v + (i % 2 ? 0.045 : 0.0) * k * (0.6 + hash(i * 3.3)) : v)); return [...R, ...low, ...L.reverse()];
-}
-function snowOnHair(S, k, amt, seed, sway) {
-  if (amt < 0.03) return ""; const N = 26, up = [], lo = [], lo2 = [], vis = [];
-  // visible half of the shell: azimuths that face us
-  for (let i = 0; i <= N; i++) { const a = lerp(-92, 92, i / N) * D - S.yawR, v = -0.4 + 0.1 * amt + 0.05 * Math.sin(a * 3 + seed) + 0.04 * Math.sin(a * 7.3 + seed * 2) + 0.03 * h2(Math.round(a * 4) + seed) * 0; const e = Math.sin(PI * i / N) ** 0.4, q = S.shell(a, lerp(-0.4, v, e), 1.03), r = S.shell(a, lerp(-0.4, v, e) - 0.035 - 0.02 * Math.sin(a * 5 + 1), 1.04); lo.push([q[0], q[1]]); lo2.push([r[0], r[1]]); }
-  const a = lo[0], b = lo[N], top = S.shell(0, -0.5, 1), h = k * (0.045 + 0.045 * amt), T = [[-0.98, 0.35], [-0.8, 0.02], [-0.5, -0.2], [-0.2, -0.27], [0.12, -0.3], [0.42, -0.21], [0.72, -0.06], [0.95, 0.3]];
-  const c = l2(a, b, 0.5), hx = [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2], cr = Math.hypot(top[0] - c[0], top[1] - c[1]) || 1, un = [(top[0] - c[0]) / cr, (top[1] - c[1]) / cr];
-  for (const [u, v] of T) { const y = Math.sqrt(Math.max(0, 1 - u * u)) * (cr + h * 0.75) + h2(u * 13 + seed) * 0.012 * k; up.push([c[0] + hx[0] * u * 1.03 + un[0] * y, c[1] + hx[1] * u * 1.03 + un[1] * y]); }
-  const d = path([...up, ...lo.slice().reverse()]), id = uid("c");
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + fillP(d, M.snowL) + `<g clip-path="url(#${id})">` + fillP(path([...lo2, ...lo.slice().reverse().map((p) => [p[0], p[1] + 0.03 * k])]), M.snow) + fillP(path(sample(lo2.map((p, i) => [p[0], p[1] + (i % 5 === 2 ? 0.018 : 0.034) * k]), 1).concat(lo.slice().reverse().map((p) => [p[0], p[1] + 0.03 * k]))), M.snowD, 0.8) + [0, 1, 2, 3, 4].map((i) => brush([l2(up[1 + i], lo[4 + i * 4], 0.3), l2(up[1 + i], lo[6 + i * 4], 0.42)], k * 0.012, M.snow, 0.7)).join("") + "</g>" + inkP(d, lw(k) * 0.8);
-}
-
 // ---------- the mask itself
 export function snowFace(o) {
   const k = o.k, e = exprOf(o.expr), t = o.t ?? 0, sd = o.seed ?? 1, S = space(o), W = lw(k), detail = k > 330 ? 1 : k > 170 ? 0.7 : 0.35; S.cr0 = Math.cos((o.roll ?? 0) * D); S.sr0 = Math.sin((o.roll ?? 0) * D); S.yawR = (o.yaw ?? 0) * D;
@@ -112,7 +72,7 @@ export function snowFace(o) {
   const at = { crown: S.P(0, -0.5, 0).slice(0, 2), chin: S.P(0, 0.5, 0.2).slice(0, 2), mouth: F(0, 0.36), eyeL: F(-0.165, 0.065), eyeR: F(0.165, 0.065), cheekL: F(-0.24, 0.2), cheekR: F(0.24, 0.2), neckTop: S.P(0, 0.42, -0.06).slice(0, 2) };
   logHead?.({ owner: o.owner ?? "mio", x: o.x, y: o.y, r: k / 2, headH: k, yaw: o.yaw ?? 0 });
   let back = "", front = "";
-  if (hasHair) { const d = path(shellBack(S, k)); back += fillP(d, M.hairS) + inkP(d, W); }
+  const HB = hasHair ? bob(S, o, k, detail) : null; if (HB) back += HB.back;
   if (yawA < 118) {
     const C = plate(S), d = path(C), dk = plate(S, -0.02, 0.09), dark = path(dk), id = uid("m");
     const mk = mix(M.mask, M.iceW, warm * 0.25), mkL = mix(M.maskL, M.iceWL, warm * 0.35), mkD = mix(M.maskD, M.iceD, 0.15), mkDD = M.maskDD;
@@ -168,9 +128,8 @@ export function snowFace(o) {
         if (detail > 0.3) for (const [x, dy] of [[0.06, 0.016], [0.082, 0.014], [0.1, 0.01]]) w += brush([eye(x, lidY(x)), eye(x + 0.014, lidY(x) + (up > 0.7 ? 0.018 : -0.012)), eye(x + 0.026, lidY(x) + (up > 0.7 ? dy + 0.012 : -dy - 0.012))], W * 0.5, E.ink);
         v += eyesOn < 1 ? `<g opacity="${R1(eyesOn * 100) / 100}">${w}</g>` : w; }
       if (eyesOn < 0.98) { const p = F(fx, fy, -0.12); v += `<g opacity="${R1((1 - eyesOn) * 100) / 100}">${fillP(star(p[0] + (o.look?.[0] ?? 0) * 0.03 * k, p[1], k * 0.016), E.cold)}</g>`; }
-      s += clipped(hd, v) + `<path d="${hd}" fill="none" stroke="${mkDD}" stroke-width="${R1(W * 1.5)}"/>` + `<path d="${path(FL(H.slice(5).concat([H[0]]).map(([x, y]) => [x, y + 0.009])), false)}" fill="none" stroke="${M.iceLL}" stroke-width="${R1(W * 0.6)}" stroke-linecap="round"/>` + line(hd, W * 0.6)
+      s += clipped(hd, v) + `<path d="${hd}" fill="none" stroke="${mkDD}" stroke-width="${R1(W * 0.9)}"/>` + `<path d="${path(FL(H.slice(5).concat([H[0]]).map(([x, y]) => [x, y + 0.009])), false)}" fill="none" stroke="${M.iceLL}" stroke-width="${R1(W * 0.6)}" stroke-linecap="round"/>` + line(hd, W * 0.6)
         + brush(FL([[fx - 0.07 * c, fy - 0.068], [fx, fy - 0.092], [fx + 0.074 * c, fy - 0.07]]), W * 0.45, mkDD, 0.9);
-      if (detail > 0.6) { let r = ""; for (let i = 0; i < 5; i++) { const x = fx + lerp(-0.075, 0.075, i / 4), p = F(x, fy + 0.062 - 0.02 * Math.abs(i - 2) * 0.5), z = k * (0.012 + 0.02 * hash(i + c * 3 + sd)); r += `M${R1(p[0] - k * 0.007)} ${R1(p[1])}l${R1(k * 0.007)} ${R1(z)}l${R1(k * 0.007)} ${R1(-z)}Z`; } s += fillP(r, M.iceLL, 0.95); }
       // brow: her own dark brow, frozen: hairs in one taper, white frost on top
       const bi = [fx - 0.093 * c + e.kn * -c, fy - 0.112 - e.bi], bo = [fx + 0.115 * c, fy - 0.086 - e.bo], bm = [fx + 0.02 * c, (bi[1] + bo[1]) / 2 - 0.024 + 0.25 * (e.bi < 0 ? -0.02 : 0)], BR = FL([bi, l2(bi, bm, 0.55).map((q2, i) => q2 - (i ? 0.004 : 0)), bm, bo]);
       s += brush(BR, W * 3.1, M.hair, 1, 0.3) + brush(BR.map((p) => [p[0], p[1] - W * 0.95]), W * 1.1, M.iceLL, 0.9);
@@ -190,8 +149,7 @@ export function snowFace(o) {
     if ((o.drip ?? 0) > 0.01) { const p = F(-0.1, 0.468), y = p[1] + 0.1 * k + ss(0.35, 1, o.drip) ** 2 * k * 1.1; s += fillP(path([[p[0], y - 0.03 * k], [p[0] + 0.013 * k, y], [p[0], y + 0.013 * k], [p[0] - 0.013 * k, y]]), E.tear); }
     front += s;
   }
-  if (hasHair) front += hairOf(S, o, k, detail) + snowOnHair(S, k, clamp(o.snow ?? 1), sd, o.sway ?? 0);
-  if (o.rim && (o.rim.a ?? 1) > 0.02 && hasHair) { const C = shellBack(S, k), n = 9, R = C.slice(1, n), L = C.slice(C.length - n, C.length - 1); front += brush((o.rim.side > 0 ? R : L).map((p) => [p[0] - o.rim.side * 0.012 * k, p[1]]), Math.max(4, k * 0.016), o.rim.col ?? E.moonRim, o.rim.a ?? 1); }
+  if (HB) front += HB.front;
   if ((o.cloud ?? 0) > 0.01) { const c = clamp(o.cloud), p = at.mouth, dir = (o.yaw ?? 0) < 0 ? -1 : 1, fo = c < 0.3 ? ss(0, 0.3, c) : 1 - ss(0.62, 1, c), X = p[0] + dir * k * (0.05 + 0.34 * c), Y = p[1] + k * (0.02 - 0.12 * c), r = k * (0.05 + 0.19 * ss(0, 1, c)); const puff = (f, sx, sy, s0) => path(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 2 * PI, q = r * f * (1 + 0.2 * Math.sin(a * 3 + s0 + c * 1.5) + 0.08 * h2(i + s0)); return [X + sx * r + Math.cos(a) * q * 1.35, Y + sy * r + Math.sin(a) * q * 0.72]; })); front += `<g opacity="${R1(fo * 100) / 100}">${fillP(puff(1, 0, 0, 1), mix(E.breath, M.iceWL, 0.35), 0.5)}${fillP(puff(0.66, 0.25 * dir, -0.1, 4), mix(E.white, M.iceWL, 0.3), 0.55)}${brush([p, [p[0] + dir * k * 0.06, p[1] + 0.004 * k], [X - dir * r * 0.5, Y]], k * 0.05, mix(E.white, M.iceWL, 0.3), 0.45)}</g>`; }
   return { back, front, at };
 }
