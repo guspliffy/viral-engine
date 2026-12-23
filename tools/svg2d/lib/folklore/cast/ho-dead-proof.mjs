@@ -1,7 +1,7 @@
 // Hoichi A4: proof sheets of the dead, the battle, the gold lines, the ears.  node ho-dead-proof.mjs heads|court|hands|battle|imagined|ears|motion|checks [out dir]
 // As a board for the gates:  node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/ho-dead-proof.mjs   (exports TIMELINE + draw)
 import { createRequire } from "node:module"; import { readFileSync, writeFileSync, mkdirSync } from "node:fs"; import { dirname, join } from "node:path"; import { fileURLToPath } from "node:url";
-import * as HO from "../../legend-ho-look.mjs"; import * as HP from "../../legend-ho-plan.mjs"; import * as D from "./ho-dead.mjs";
+import * as HO from "../../legend-ho-look.mjs"; import * as HP from "../../legend-ho-plan.mjs"; import * as D from "./ho-dead.mjs"; import { battle, sink } from "./ho-battle.mjs"; import { imagined } from "./ho-imagined.mjs"; import { ear, earsOnSilk, glowInHands } from "./ho-ears.mjs";
 const here = dirname(fileURLToPath(import.meta.url)), REF = join(here, "../../../../../storyboards/series/legend/hoichi/design/ref"), [, , what, OUT = "/tmp/ho-A4"] = process.argv, V = HP.VIEWS;
 const img = (f, x, y, w, h, box) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${box ?? "0 0 768 1376"}" preserveAspectRatio="xMidYMid slice"><image width="768" height="1376" preserveAspectRatio="none" href="data:image/jpeg;base64,${readFileSync(join(REF, f)).toString("base64")}"/></svg>`;
 const lab = (s) => `<text x="8" y="22" font-family="sans-serif" font-size="17" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
@@ -30,6 +30,30 @@ const J = {
     let s = "", i = 0; for (const [p, c] of [["lie", 0], ["lie", 1], ["reach", 0], ["reach", 1], ["grab", 0], ["grab", 1], ["rest", .5]]) { s += cell(i % 4 * 300, Math.floor(i / 4) * 300, 300, 300, `${p} close ${c}`, () => (p === "lie" ? `<rect x="110" y="120" width="190" height="180" fill="${HO.M.ochre}"/>` : p === "grab" ? `<rect x="185" y="0" width="60" height="300" fill="${HO.M.ochre}"/>` : "") + all(D.deadHand(p, { x: 110, y: 150, k: 170, close: c, t: 1, ang: p === "lie" ? 12 : -6, from: [-40, 60], seed: 3 }))); i++; }
     s += cell(0, 600, 800, 600, "lie, k 400 on his sleeve (12)", () => `<path d="M250 200Q500 130 800 220V600H200Z" fill="${HO.M.ochre}" stroke="${HO.E.ink}" stroke-width="7"/>` + all(D.deadHand("lie", { x: 300, y: 270, k: 300, close: .3, t: 1, ang: 16, from: [-100, 80], seed: 5 }))) + cell(800, 600, 400, 711, "grasp (16)", () => { const g = D.grasp({ t: 1.3, hem: [760, 1330] }); return ground(500) + g.back + dummy(660, 900, 185) + g.front; }, "0 0 1080 1920");
     await sheet("dead-hands", 1200, 1311, s, 1200);
+  },
+  async battle() {
+    let s = ""; const full = (i, n, fn) => { s += cell(i % 4 * 400, Math.floor(i / 4) * 711, 400, 711, n, fn, "0 0 1080 1920"); };
+    [[.25, .3], [.5, .6], [.75, .9], [1, 2.2]].forEach(([r, t], i) => full(i, `song rise ${r}`, () => { const b = battle(t, { rise: r }); console.log("song", r, kb(b.behind + b.over)); return ground() + b.behind + dummy(540, 1240, 170) + b.over; }));
+    [.05, .4, .68, 1].forEach((u, i) => full(4 + i, `drown sink ${u}`, () => { const t = .3 + u * 1.7, b = battle(t, { view: "drown" }), k = sink({ u, t }); return ground() + b.behind + k.back + k.front + dummy(800, 860, 420) + b.over; }));
+    await sheet("battle", 1600, 1422, s, 1600);
+  },
+  async imagined() {
+    let s = ""; const full = (i, n, fn) => { s += cell(i % 4 * 400, Math.floor(i / 4) * 711, 400, 711, n, fn, "0 0 1080 1920"); }, he = () => dummy(540, 1230, 120), c = () => { const q = D.court("rows", { t: 1, u: .5 }); return q.back + q.front; };
+    full(0, "draw .35", () => imagined(.5, { draw: .35 }).svg + he()); full(1, "draw 1", () => { const m = imagined(1.5, { draw: 1 }).svg; console.log("hall", kb(m)); return m + he(); }); full(2, "pass (A2)", () => imagined(1, { scene: "pass", pass: .5 }).svg + dummy(430, 980, 400));
+    [.12, .35, .6, .85].forEach((u, i) => full(3 + i, "tear " + u, () => { const m = imagined(2 + u, { tear: u }).svg; if (i === 2) console.log("tear", kb(m)); return ground() + c() + m + he(); }));
+    await sheet("imagined", 1600, 1422, s, 1600);
+  },
+  async ears() {
+    let s = `<svg x="0" y="0" width="560" height="560" viewBox="290 480 270 270"><image width="756" height="1344" href="data:image/jpeg;base64,${readFileSync(join(REF, "key-I7-google-v4.jpg")).toString("base64")}"/></svg>`;
+    const V1 = V.EAR, V2 = V.STONE; s += cell(560, 0, 340, 560, "L 460", () => { const e = ear("L", { x: 168, y: 278, size: 460, t: 1 }); console.log("ear", kb(e.over)); return e.under + e.over; }) + cell(900, 0, 340, 560, "R 460", () => { const e = ear("R", { x: 168, y: 278, size: 460, t: 1, glow: .4 }); return e.under + e.over; }) + cell(1240, 0, 360, 560, "in his hands (29)", () => { const g = glowInHands({ x: 178, y: 280, r: 90, t: 1 }); return g.under + D.both("M40 330q60-90 130-60q20 60-20 110zM320 320q-60-80-120-50q-20 60 10 120z", 5, HO.M.rust) + g.over; });
+    s += cell(0, 560, 800, 800, "35", () => { const e = earsOnSilk({ ears: [V1.ear, V1.ear2], stoneTop: V1.stoneTop, t: 1 }); console.log("silk", kb(e.under + e.over)); return ground() + stone(820, V1.stoneTop - 30, 800, 700, HO.M.stone) + e.under + e.over; }, "400 860 680 680") + cell(800, 560, 800, 800, "34", () => { const e = earsOnSilk({ ears: V2.ears, stoneTop: V2.stoneTop, t: 1 }), c = D.court("stone", { t: 1 }); return ground() + c.back + stone(545, 1100, 900, 800, HO.M.stone) + e.under + e.over; }, "165 640 760 760");
+    await sheet("ears", 1600, 1360, s, 1600);
+  },
+  async motion() {
+    let s = ""; const w = 150, row = (r, n, h, vb, fn) => { for (let i = 0; i < 12; i++) s += cell(i * w, r * 270, w, 270, i ? "" : n, () => fn(i / 12), vb); };
+    row(0, "8 sit", 270, "300 380 480 860", (t) => ground() + (({ back, front }) => back + front)(D.court("rows", { t: t * 1.6, start: 0 }))); row(1, "15 heads", 270, "560 480 480 860", (t) => ground() + (({ back }) => back)(D.court("hush", { t: t * 2.2, start: .1, every: .05 }))); row(2, "12 bow", 270, "-20 500 480 860", (t) => ground() + (({ back }) => back)(D.court("bow", { t: t * 2, start: .1 })));
+    row(3, "10 battle", 270, "0 0 1080 1920", (t) => { const b = battle(t * 2.4, { rise: D.sm(0, 1.1, t * 2.4) }); return ground() + b.behind + dummy(540, 1240, 170) + b.over; }); row(4, "11 sink", 270, "60 360 700 1250", (t) => { const b = battle(t * 2, { view: "drown" }), k = sink({ u: t * 1.1, t: t * 2 }); return ground() + b.behind + k.back + k.front + b.over; });
+    await sheet("dead-motion", 1800, 1350, s, 1800);
   },
 };
 export const TIMELINE = [["S08", 0, 2.4], ["S09", 2.4, 5], ["S12", 5, 7.6], ["S15", 7.6, 10], ["S16", 10, 12], ["S34", 12, 14]].map(([id, t0, t1]) => ({ id, t0, t1, start: t0, end: t1 })); export const DUR = 14, FPS = 30;
