@@ -133,15 +133,15 @@ function shot13(t, x) {
 function alone(S) {
   const q = V.ALONE, b = boy("lantern", { x: S.boy[0], y: S.boy[1], k: S.boy[2], yaw: S.yaw, t: S.t, move: "stand", carry: "front", swing: S.swing ?? 1, breath: 2, wet: 1, head: S.head, light: { kind: "lamp", from: S.lampFrom ?? q.lantern, a: 1 } }), l = b.at.light ?? q.lantern;
   const G = HG.graves("ALONE.A", S.t, { rain: 0.7, lantern: { x: l[0], y: l[1], r: S.r ?? 620, k: 1 + 0.07 * Math.sin(S.t * 11) } }), h = hoichi("play", { ...P3(q.hoichi), t: S.t, strength: 0.7, wet: 1, head: { expr: "play", ...(S.ho ?? {}) }, light: { from: l } }), g = q.faceBlink;
-  const f = S.face ? D.deadHead("warrior", { x: g[0], y: g[1], k: 186 * S.face, yaw: -14, pitch: 6, roll: -9, t: S.t, seed: 9, open: 1, wide: 1.3, cry: 1, blink: 0, look: [-0.5, 0.2], light: { kind: "lamp", from: [l[0], l[1] - 60] }, lod: 2 }) : null;
+  const f = S.face ? D.deadHead("warrior", { x: g[0] + 14, y: g[1] - 34, k: 214 * S.face, yaw: -14, pitch: 6, roll: -9, t: S.t, seed: 9, open: 1, wide: 1.3, cry: 1, blink: 0, look: [-0.5, 0.2], light: { kind: "lamp", from: [l[0], l[1] - 60] }, lod: 2 }) : null;
   const bub = S.after ? bubbles(g[0], g[1] + 30, S.t, { n: 7, seed: 5, k: 150, rise: 1 }) : "";
-  return { svg: G.back + (f ? warm([g[0] - 60, g[1] + 20], 340, 0.5) : "") + HG.sorted(G, [{ y: 1300, svg: f ? both(f) + warm([g[0] - 40, g[1] + 10], 230, 0.42, HO.E.flameCore) : bub }, { y: q.hoichi[1] + 2.9 * q.hoichi[2], svg: h.svg }]) + (S.find ? warm([q.hoichi[0] - 20, q.hoichi[1] + 90], 330, 0.3 * S.find) : "") + b.svg + warm(l, 420, 0.2) + G.front + G.light, l };
+  return { svg: G.back + (f ? warm([g[0] - 60, g[1] + 20], 340, 0.28) : "") + HG.sorted(G, [{ y: 1300, svg: f ? both(f) + warm([g[0] - 50, g[1] - 10], 240, 0.2, HO.E.flameCore) : bub }, { y: q.hoichi[1] + 2.9 * q.hoichi[2], svg: h.svg }]) + (S.find ? warm([q.hoichi[0] - 20, q.hoichi[1] + 90], 330, 0.3 * S.find) : "") + b.svg + warm(l, 420, 0.2) + G.front + G.light, l };
 }
 function shot14(t, x) {
   const s = t - x.t0, a = t - x.f0, C = x.cues, tk = x.talk("L14", t);
   if (x.framing === "A") return shot({ z: lerp(1.16, 1.3, sm(-0.1, 1.5, s)), at: [560, 1010], d: [0, 20] }, alone({ t, find: sm(0.1, 0.6, s), boy: [keys(s, [[0, 70], [0.7, 190]]), V.ALONE.boy[1] + 10 * Math.abs(Math.sin(s * 5)) * (1 - sm(0.4, 0.8, s)), V.ALONE.boy[2]], yaw: keys(s, [[0, 176], [0.65, 153]]), r: lerp(380, 640, sm(0, 0.6, s)), swing: 2.2, head: { pitch: -4 - 3 * tk, yaw: 160 }, ho: { yaw: keys(s, [[0.25, 0], [0.75, -26]]), pitch: keys(s, [[0.2, 6], [0.8, -4]]), expr: { from: "play", to: "proud", u: sm(0.4, 0.9, s) } } }).svg);
   const [b0, b1] = C.blink, on = t >= b0 - 1e-6 && t < b1 - 1e-6, end = x.t1;
-  return shot({ z: 1.32 + 0.05 * sm(0, 1, a), at: [850, 980], d: [-128, 0], roll: 0.7 * Math.sin(a * 6) }, alone({ t, boy: [470, 1345, 290], yaw: keys(t, [[x.f0 - 0.05, 160], [b0 - 0.02, 118], [b1 + 0.16, 116], [end, 158]]), r: 600, swing: 2.4, head: { yaw: keys(t, [[x.f0, 158], [b0 + 0.05, 122], [b1 + 0.1, 120], [end, 118]]), pitch: -2 }, face: on ? 1 + 0.07 * (t - b0) / (b1 - b0) : 0, after: t >= b1 && t < b1 + 0.6, ho: { yaw: -20 } }).svg);
+  return shot({ z: 1.32 + 0.05 * sm(0, 1, a), at: [850, 980], d: [-128, 0], roll: 0.7 * Math.sin(a * 6) }, alone({ t, boy: [450, 1262, 290], yaw: keys(t, [[x.f0 - 0.06, 184], [b0 - 0.01, 116], [b1 + 0.14, 114], [end + 0.05, 178]]), r: 470, swing: 2.4, head: { yaw: keys(t, [[x.f0, 158], [b0 + 0.05, 122], [b1 + 0.1, 120], [end, 118]]), pitch: -2 }, face: on ? 1 + 0.07 * (t - b0) / (b1 - b0) : 0, after: t >= b1 && t < b1 + 0.6, ho: { yaw: -20 } }).svg);
 }
 
 // ---------------------------------------------------------------- 15: hush
@@ -153,14 +153,14 @@ function hushFace(S) {
 const DRUMS = [0.0, 0.5, 0.93, 1.2];
 function hushCrowd(S) {
   const B = V.HUSH.B, b = boy("lantern", { ...P3(B.boy), t: S.t, move: "stand", swing: 2.4, wet: 1, breath: S.breath ?? 2, head: S.head, light: { kind: "lamp", from: B.lantern, a: 1 } }), l = b.at.light ?? B.lantern, G = HG.graves("HUSH.B", S.t, { rain: 0.7, lantern: { x: l[0], y: l[1], r: 620, k: 1 + 0.08 * Math.sin(S.t * 12) } });
-  const nth = (i) => (i === 21 ? 0 : i === 19 || i === 14 ? 1 : i >= 18 || i % 4 === 2 ? 2 : 3), starts = Array.from({ length: 30 }, (_, i) => S.start + DRUMS[nth(i)] - 0.25 * 0.5 + 0.02 * (i % 5)), c = D.court("hush", { t: S.t, starts, dark: -0.26, light: { kind: "lamp", from: l } });
+  const nth = (i) => (i === 22 ? 0 : i === 19 || i === 14 ? 1 : i >= 18 || i % 3 === 2 ? 2 : 3), starts = Array.from({ length: 30 }, (_, i) => S.start + DRUMS[nth(i)] - 0.25 * 0.5 + 0.02 * (i % 5)), c = D.court("hush", { t: S.t, starts, dark: -0.36, light: { kind: "lamp", from: l } });
   return G.back + mids(G) + both(c) + veil(0.04) + b.svg + warm(l, 480, 0.2) + G.front + G.light;
 }
 function shot15(t, x) {
   const s = t - x.t0, a = t - x.f0, tk = x.talk("L15", t);
-  if (x.framing === "A") return shot({ z: lerp(1.02, 1.09, s / 0.7), at: [540, 960] }, hushFace({ t, u: lerp(0.6, 0.98, sm(-0.2, 0.34, s)), head: { expr: "proud", talk: 0.5 * tk, roll: keys(s, [[0, -2], [0.65, 4]]), pitch: keys(s, [[0, -5], [0.5, -1]]), yaw: keys(s, [[0, 4], [0.6, 0]]) } }));
+  if (x.framing === "A") return shot({ z: lerp(1.02, 1.09, s / 0.7), at: [540, 960] }, hushFace({ t, u: lerp(0.84, 0.98, sm(-0.1, 0.3, s)), head: { expr: "proud", talk: 0.5 * tk, roll: keys(s, [[0, -2], [0.65, 4]]), pitch: keys(s, [[0, -5], [0.5, -1]]), yaw: keys(s, [[0, 4], [0.6, 0]]) } }));
   const e = x.cues.turnHeads[0];
-  return shot({ z: lerp(1, 1.1, sm(-0.2, 1.8, a)), at: [500, 960] }, hushCrowd({ t, start: e, head: { expr: "scared", look: [keys(t, [[e + 0.3, -1.1], [e + 0.75, -0.9], [e + 0.92, 0.5], [e + 1.7, 0.75]]), 0], yaw: keys(t, [[e, -2], [e + 1.1, 0], [e + 1.7, 14]]), pitch: keys(t, [[e, 2], [e + 0.8, -2]]) } }));
+  return shot({ z: lerp(1, 1.1, sm(-0.2, 1.8, a)), at: [500, 960] }, hushCrowd({ t, start: e, head: { expr: "scared", ...(t > e + 0.6 ? { blink: 0 } : {}), look: [keys(t, [[e + 0.3, -1.1], [e + 0.75, -0.9], [e + 0.92, 0.5], [e + 1.7, 0.75]]), 0], yaw: keys(t, [[e, -2], [e + 1.1, 0], [e + 1.7, 14]]), pitch: keys(t, [[e, 2], [e + 0.8, -2]]) } }));
 }
 
 // ---------------------------------------------------------------- 16: run
@@ -171,7 +171,7 @@ function drag(S) {
 }
 function shot16(t, x) {
   const s = t - x.t0, fall = sm(0.3, 0.66, s) * (1 - sm(0.72, 1.15, s));   // the hem is caught: he is held back, nearly falls
-  return shot({ z: lerp(1.03, 1.1, s / 1.3), at: [540, 1080], roll: 1.3 * Math.sin(s * 10.1) - 1.5 * fall, d: [14 * fall, 9 * Math.sin(s * 20.2)] }, drag({ t, s, lean: 17 + 7 * fall, grab: sm(0.05, 0.5, s), out: lerp(0.45, 1, out3(-0.05, 0.5, s)), getsAt: x.t0 + 0.42, head: { yaw: 30 + 34 * sm(0.1, 0.75, s), roll: 7 + 5 * fall, expr: "listen" } }));
+  return shot({ z: lerp(1.14, 1.24, s / 1.3), at: [530, 1290], roll: 1.3 * Math.sin(s * 10.1) - 1.5 * fall, d: [14 * fall, 9 * Math.sin(s * 20.2)] }, drag({ t, s, lean: 17 + 7 * fall, grab: sm(0.05, 0.5, s), out: lerp(0.45, 1, out3(-0.05, 0.5, s)), getsAt: x.t0 + 0.42, head: { yaw: 30 + 34 * sm(0.1, 0.75, s), roll: 7 + 5 * fall, expr: "listen" } }));
 }
 
 // ---------------------------------------------------------------- 34, 35: the ears on the stone
