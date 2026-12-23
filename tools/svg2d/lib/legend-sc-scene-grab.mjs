@@ -179,11 +179,11 @@ function S22B(t, x) {      // her face over her own fist: it opens, one lobe aft
 }
 
 // ================================================================ 23  THE HUG
-function S23A(t, x) {
 // for the seat: no feet of his own (CU.frontFeet are his feet), arms a little shorter, as we look down on them
 const sitter = () => (cast.sitter ??= (() => { const P = person("boy", false, { feet: { none: true } }); return { ...P, prop: { ...P.prop, ua: 0.9, fa: 0.8 } }; })());
 // bare toes for the side view: four round lobes, lighter than the mud on the foot
 const toesOf = (m) => ({ lobes: true, lobeC: () => { const s = SC.skinOf(0); return { f: SC.mix(s.f, M.mudLit, m), d: SC.mix(s.s, M.mud, m) }; } });
+function S23A(t, x) {
   const c = x.cues, [a, b] = c.sitUp, w = x.word("L20", 1) ?? 65.1, L = lane("HUG.A", t, { mist: 0.25 });
   const q = on("23A", () => stage("sitUpLane", { a: sitter(), prop: -5, knee: true, u: (v) => clamp(0.12 + 0.88 * ease(a - 0.02, b, v) + 0.0 * v), look: keys([[w - 0.12, 0], [w + 0.3, 1], [66.0, 1], [66.25, 0.55]]), state: (v) => ({ grey: 0, mud: 0.8, face: { talk: x.talk("L20", v), blink: Math.max(blinkAt(v, 6), Math.sin(Math.PI * lin(b - 0.05, b + 0.13, v)), Math.sin(Math.PI * lin(b + 0.36, b + 0.5, v))), look: [0.3 * (1 - ease(w - 0.1, w + 0.2, v)), 0.7 * ease(w - 0.15, w + 0.12, v)] }, ...rim("right", "rimDawn") }) }, [520, 800, 322, -12], { t0: 65.6 })).draw(t);
   // his bare feet, big before us; the toes try whether they are his
