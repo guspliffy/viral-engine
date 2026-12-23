@@ -476,6 +476,12 @@
    "N",
    "That's not the dog.",
    "low, close, calm"
+  ],
+  [
+   "L504",
+   "N",
+   "In Appalachia, they call it the Tailypo.",
+   "steady, clear on the name"
   ]
  ],
  "say": {
@@ -487,6 +493,7 @@
   "L228": "There's my taily-poe.",
   "L303": "Taily-poe... Who's got my taily-poe?",
   "L328": "There's my taily-poe.",
-  "L404": "In Appalachia, they call it the Tailey Poe."
+  "L404": "In Appalachia, they call it the Tailey Poe.",
+  "L504": "In Appalachia, they call it the Taily Poe."
  }
 }
