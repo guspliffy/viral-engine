@@ -125,8 +125,8 @@ function side(st) {
   const mir = (d) => (g.dir < 0 ? { ang: 180 - d.ang, tside: -(d.tside ?? 1), bend: -(d.bend ?? 1) } : {});
   let kneeN = [A.kneeN[0], A.kneeN[1] - A.lift[0] * kn[0]], kneeF = [A.kneeF[0], A.kneeF[1] - A.lift[1] * kn[1]], ankN = A.ankN, wN = 1, footN = A.footN, nearBehind = false;
   if (st.pose === "bent") { // one knee comes over the bed toward us: up behind the bed, over it, down on our side; it grows because it comes nearer
-    const over = [[1.28, 1.3], [1.24, .7], [1.02, .46], [.9, 1.1], [.86, 1.86]], kk = [[1.34, -1.2], [1.42, -1.28], [1.36, -1.1], [1.24, -.78], [1.16, -.56]], c = s * 4, i = Math.min(3, Math.floor(c)), f = sm(c - i);
-    if (s > 0) { ankN = mixP(over[i], over[i + 1], f); kneeN = add(mixP(kk[i], kk[i + 1], f), [0, -A.lift[0] * kn[0]]); wN = 1 + .32 * sm(s); footN = { ang: lerp(60, 118, sm(s * 1.4 - .3)), side: 1, curl: .5 * Math.sin(Math.PI * s) }; }
+    const over = [[1.28, 1.3], [1.24, .7], [1.02, .46], [.9, 1.1], [.86, 1.86]], kk = [[1.34, -1.2], [1.42, -1.28], [1.36, -1.1], [1.24, -.78], [1.16, -.56]], C = sample(over, 8), cum = C.reduce((L, p, i) => (L.push(i ? L[i - 1] + Math.hypot(p[0] - C[i - 1][0], p[1] - C[i - 1][1]) : 0), L), []), want = s * cum.at(-1), j = Math.max(0, Math.min(C.length - 2, cum.findIndex((l) => l > want) - 1 < 0 ? (s >= 1 ? C.length - 2 : 0) : cum.findIndex((l) => l > want) - 1)), f = clamp((want - cum[j]) / (cum[j + 1] - cum[j] || 1)), on = (K) => mixP(K[j], K[j + 1], f);      // one even pace along the way, so the foot never jumps
+    if (s > 0) { ankN = on(C); kneeN = add(on(sample(kk, 8)), [0, -A.lift[0] * kn[0]]); wN = 1 + .32 * sm(s); footN = { ang: lerp(60, 118, sm(s * 1.4 - .3)), side: 1, curl: .5 * Math.sin(Math.PI * s) }; }
     nearBehind = s < .3;
   }
   const reachU = sm((s - .45) / .4);   // and the long hand after it: over the edge of the bed
