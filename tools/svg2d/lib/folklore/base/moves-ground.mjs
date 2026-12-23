@@ -35,9 +35,22 @@ export function fromKit(person, pose, o = {}) {
 // a hand that lies on its own thigh, or on the skirt over it: v = how far down the thigh (0 hip .. 1 knee)
 export function onThigh(st, S, v = 0.62, o = {}) {
   const { J } = solved(st), sd = sdOf(S), hp = J["hip" + S], d = sub(J["knee" + S], hp), ax = unit(d), up = mv(Ry(st.yaw), [sd * (o.side ?? 0.25), 0.7, 0.75]), n = unit(sub(up, mul(ax, dot(up, ax)))), base = add(hp, mul(d, v)), hl = st.P.handLen;
-  let a = 0, b = 1; for (let i = 0; i < 9; i++) { const m = (a + b) / 2, p = add(base, mul(n, m)); if (Math.max(...[-0.5, 0, 0.4].map((q) => inLower(st, add(p, mul(ax, q * hl))))) > 0.02) a = m; else b = m; }
-  return { p: add(base, mul(n, b + 0.02)), aim: ax, palm: mul(n, -1), pose: "relax", swing: o.swing ?? 30 };
+  const deep = (m) => Math.max(...[-0.5, 0, 0.4].map((q) => inLower(st, add(add(base, mul(n, m)), mul(ax, q * hl))))); let b = o.lift ?? 0.1; if (o.lift === undefined) { while (b < 1 && deep(b) > 0.02) b += 0.1; let a = b - 0.1; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (deep(m) > 0.02) a = m; else b = m; } }   // the first place from the thigh outward that is free: with folded legs there can be a second one, and the hand must not jump to it
+  return { lift: b, p: add(base, mul(n, b + 0.02)), aim: ax, palm: mul(n, -1), pose: "relax", swing: o.swing ?? 30 };
 }
+// on the way down and up again a hand must not dip into a wide skirt or a long coat: it moves outward and forward until it is free
+const outward = (st, S) => mv(Ry(st.yaw), unit([sdOf(S) * 0.75, 0.15, 0.65]));
+// how far each hand has to move out of the cloth right now
+const pushOf = (st) => { const J = solved(st).J, hl = st.P.handLen; return Object.fromEntries(["L", "R"].map((S) => { const h = st.hands?.[S]; if (!h?.aim || h.pose === "palm") return [S, 0];
+  const w = J["wrist" + S], e = sub(J["elbow" + S], w), out = outward(st, S), pts = [...[0.05, 0.5, 0.95].map((v) => add(w, mul(h.aim, v * hl))), add(w, mul(e, 0.3)), add(w, mul(e, 0.6))], deep = (k) => Math.max(...pts.map((v) => inLower(st, add(v, mul(out, k))))), d0 = deep(0); if (d0 <= 0.05) return [S, 0];
+  let b = 0.08; while (b < 0.6 && deep(b) > 0.03) b += 0.08; let a = b - 0.08; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (deep(m) > 0.03) a = m; else b = m; } return [S, b * clamp((d0 - 0.05) / 0.05)]; })); };
+// now(k) = the push at k / 15 s: the hands follow the mean of the moments around, so they glide out and in and never jump
+export function freeHands(st, now) {
+  const x = st.t * 15; for (const S of ["L", "R"]) { let b = 0; for (let k = Math.ceil(x - 3); k <= x + 3; k++) b += (1 - Math.abs(k - x) / 3) / 3 * now(k)[S]; const q = st.pose.hands?.[S], h = st.hands?.[S]; if (b < 1e-3 || !q) continue;
+    b = Math.min(0.6, b * 1.45); const d = mul(outward(st, S), b), f = mv(Ry(-st.yaw), d); st.pose = { ...st.pose, hands: { ...st.pose.hands, [S]: { ...q, at: add(q.at, f), elbow: add(q.elbow, mul(f, 1.5)) } } }; h.target = h.target && add(h.target, d); }
+  st._s = null; return st;
+}
+freeHands.push = pushOf;
 // the kit lets the pelvis drop the moment a leg would be too short, which gives a small kick: here its height is the mean of the frames around it
 const lower = (q, d) => ({ ...q, root: add(q.root, d), hands: Object.fromEntries(Object.entries(q.hands).map(([S, h]) => [S, { ...h, at: add(h.at, d), elbow: add(h.elbow, d) }])) });   // the arms hang on the body: they go with it
 const calm = (f, t, dip = 0.02) => { const q = f(t), n = 4; let y = 0, z = 0; for (let i = -n; i <= n; i++) { const r = f(t + i * 0.025).root; y += r[1]; z += r[2]; } return lower(q, [0, y / (2 * n + 1) - dip - q.root[1], z / (2 * n + 1) - q.root[2]]); };
@@ -81,9 +94,12 @@ export function run(o) {
 export function kneel(o) {
   const a = o.a, P = a.prop, down = a.kind === "child" ? 1.45 : 1.75, stay = o.stay ?? 1.4, up = o.up === false ? 0 : down, dur = 0.3 + down + stay + up + (up ? 0.3 : 0), knees = o.one ? "one" : "both";
   const t1 = 0.3 + down + stay;
-  return { id: "kneel", fast: true, dur, at(t) {
-    const v = t < t1 ? clamp((t - 0.3) / down) : 1 - clamp((t - t1) / down), q = kitKneel(v * down, { t0: 0, dur: down, knees, near: o.near }, P), st = fromKit(a, { ...q, hands: {} }, { t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 4, o.face) }), u = soft(0.02, o.one ? 0.7 : 0.5, v);
-    for (const S of ["L", "R"]) if (u > 0) { const h = hanging(st, S); if (o.one && S === (o.near ?? "R")) continue; const r = onThigh(st, S, o.one ? 0.7 : 0.62, o.one ? { swing: 45 } : {});   // on one knee the hand of the kneeling leg just hangs
+  const vOf = (t) => (t < t1 ? clamp((t - 0.3) / down) : 1 - clamp((t - t1) / down)), build = (t) => fromKit(a, { ...kitKneel(vOf(t) * down, { t0: 0, dur: down, knees, near: o.near }, P), hands: {} }, { t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 4, o.face) });
+  // how high the hands lie over the thigh changes in steps where the cloth folds: they follow the mean of the moments around, so they never jump
+  const on = (st, S, lift) => onThigh(st, S, o.one ? 0.7 : 0.62, { ...(o.one ? { swing: 45 } : {}), lift }), seen = new Map(), liftAt = (k, S) => { const id = `${k}${S}`; if (!seen.has(id)) seen.set(id, on(build(k / 15), S).lift); return seen.get(id); }, lift = (t, S) => { let m = 0; for (let k = Math.ceil(t * 15 - 3); k <= t * 15 + 3; k++) m += (1 - Math.abs(k - t * 15) / 3) / 3 * liftAt(k, S); return m; };
+  return { id: "kneel", after: freeHands, fast: true, dur, at(t) {
+    const v = vOf(t), st = build(t), u = soft(0.02, o.one ? 0.7 : 0.5, v);
+    for (const S of ["L", "R"]) if (u > 0) { const h = hanging(st, S); if (o.one && S === (o.near ?? "R")) continue; const r = within(st, S, on(st, S, lift(t, S)));   // on one knee the hand of the kneeling leg just hangs
       if (u < 1) blendReach(st, S, h, r, u, { arc: 0, via: mv(Ry(st.yaw), [sdOf(S) * 0.16, 0, 0.05]) }); else reach(st, S, r.p, r); }
     return { people: [st], solids: [], track: track(st) };
   } };
@@ -102,13 +118,13 @@ export function stairs(o) {
 // ---------- 11  a fall forward onto knees and hands
 export function fall(o) {
   const a = o.a, P = a.prop, dur = 3.2;
-  return { id: "fall", fast: true, dur, at(t) { const st = fromKit(a, headOf(kitFall(t, { t0: 0.4, dur: 2 }, P)), { out: 0.07, t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 7, o.face) }); return { people: [st], solids: [], track: track(st) }; } };
+  return { id: "fall", after: freeHands, fast: true, dur, at(t) { const st = fromKit(a, headOf(kitFall(t, { t0: 0.4, dur: 2 }, P)), { out: 0.07, t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 7, o.face) }); return { people: [st], solids: [], track: track(st) }; } };
 }
 // ---------- 12  crouch down and hide: hands on the knees, or over the head
 const feetFlat = (P, x, z, o = {}) => Object.fromEntries(["L", "R"].map((S) => [S, { ball: [sdOf(S) * x, 0, z + 0.47 * P.foot], planted: true, yaw: sdOf(S) * (o.yaw ?? 10), pitch: o.pitch ?? 0 }]));
 export function crouch(o) {
   const a = o.a, P = a.prop, L = P.thigh + P.shin, child = a.kind === "child", down = o.down ?? 1.3, stay = o.stay ?? 2.4, up = o.up === false ? 0 : 1.4, dur = 0.3 + down + stay + up + (up ? 0.3 : 0), t1 = 0.3 + down + stay;
-  return { id: "crouch", fast: true, dur, at(t) {
+  return { id: "crouch", after: (o.hands ?? "knees") === "knees" ? freeHands : null, fast: true, dur, at(t) {
     const u = t < t1 ? soft(0.3, 0.3 + down, t) : 1 - soft(t1, t1 + (up || 1), t), look = Math.sin(clamp((t - 0.3 - down) / stay) * TAU) * (o.look ?? 1), br = Math.sin(t * 3), hd = o.hands ?? "knees", lean = (hd === "head" ? 52 : 38) * u;
     const root = [0, lerp(P.hip - 0.014, P.ankle + L * 0.36, u), -0.2 * L * Math.sin(Math.PI * u) * 0.4 - 0.13 * L * u];
     const st = standing(a, { t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 8, { look: [0.7 * look * u, 0], ...o.face }), pose: { root, feet: feetFlat(P, P.hw * 1.35, 0, { pitch: 26 * soft(0.45, 1, u), yaw: 12 }), pitch: lean * 0.55, bend: lean * 0.55, legPole: [0.35, 0, 1], head: { nod: (hd === "head" ? 8 : -26) * u, yaw: 26 * look * u }, breath: br, breathAmp: 0.02 + 0.015 * u } });

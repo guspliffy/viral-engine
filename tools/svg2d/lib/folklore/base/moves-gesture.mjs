@@ -10,7 +10,7 @@
 import { add, sub, mul, mv, Ry, lerp, clamp } from "../../kit/skeleton.mjs";
 import { reach, solved, within } from "./figure.mjs";
 import { standing } from "./stand.mjs";
-import { blinkAt, soft, hanging, blendReach } from "./moves.mjs";
+import { blinkAt, soft, hanging, blendReach, smallArm } from "./moves.mjs";
 import { walker, kneelTall } from "./moves-pair.mjs";
 import { place, hump } from "./moves-things.mjs";
 import { faceAt } from "./faces.mjs";
@@ -58,7 +58,7 @@ export function ears(o) {
 }
 export function shield(o) {
   return gesture(o, { id: "shield", slow: 1.35, dur: 4.8, go: 0.65, back: 1.1, seed: 10, body: (t, on, sd) => ({ root: [0, o.a.prop.hip - 0.014 - 0.04 * on, -0.1 * on], pitch: -4 * on, bend: 1 * on, twist: sd * 6 * on, head: { nod: 7 * on, yaw: sd * 16 * on, tilt: -sd * 4 * on } }), face: (t, on) => ({ ...act(o.a, "fear", t, 0.5 * on), look: [0, 0], blink: 0.55 * on }),
-    hands: ({ Hp, H, S1, sd, t }) => ({ [S1]: { r: { p: Hp([-sd * 0.02, 0.2 + 0.01 * Math.sin(t * 3), 0.86]), aim: H([-sd * 0.86, 0.5, 0]), palm: H([0, 0.1, 1]), pose: "palm", pole: [0.9, -0.7, 0.3] }, via: [sd * 0.3, 0, 0.35], aimVia: [0, 0, 0.7] } }) });
+    hands: ({ Hp, H, S1, sd, t }) => ({ [S1]: { r: { p: Hp([-sd * 0.02, 0.2 + 0.01 * Math.sin(t * 3), 0.86]), aim: H([-sd * 0.86, 0.5, 0]), palm: H([0, 0.1, 1]), pose: "palm", pole: [0.9, -0.7, 0.3] }, free: true, via: [sd * 0.3, 0, 0.35], aimVia: [0, 0, 0.7] } }) });
 }
 export function pray(o) {
   const G = gesture({ ...o }, { id: "pray", dur: 5.6, go: 1.1, back: 1.2, seed: 11, body: (t, on) => ({ ...(o.kneel ? kneelTall(o.a.prop, 6, 1.35) : {}), bend: 5 * on, head: { nod: 17 * on }, br: Math.sin(t * 1.5) }), face: (t, on) => ({ blink: Math.max(blinkAt(t, 11), on) }),
@@ -67,7 +67,7 @@ export function pray(o) {
 }
 export function cold(o) {
   return gesture(o, { id: "cold", dur: 5.8, go: 1.15, back: 1.25, seed: 12, body: (t, on) => ({ root: [0.008 * Math.sin(t * 34) * on, o.a.prop.hip - 0.014 - 0.05 * on, -0.03 * on], bend: 8 * on, pitch: 2 * on, breathSh: 0.09 * on + 0.02 * Math.sin(t * 3) * on, breath: 1, breathAmp: 0.02, head: { nod: 7 * on, tilt: 1.3 * Math.sin(t * 31) * on, yaw: 8 * Math.sin(t * 1.3) * on } }), face: (t, on) => ({ ...act(o.a, "fear", t, 0.3 * on), look: [0, 0.2 * on] }),
-    hands: ({ J, U, P, t, s, on, child }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S), top = S === "R", rub = 0.07 * Math.sin((t - 1.5) * 7 + (top ? 0 : Math.PI)) * soft(1.4, 1.9, t) * on, sh = J["shoulder" + OTHER[S]]; return [S, { r: { p: add(sh, U([0, ((top ? -0.72 : -0.35) * s) + rub, (top ? 0.78 : 0.42) * (child ? 0.84 : 1)])), aim: U([-g * 0.82, 0.55, -0.15]), palm: U([g * 0.25, 0, -1]), pose: "chest", pole: [0.5, -1, -0.2] }, free: true, via: [g * 0.25, 0, 0.4], aimVia: [0, 0, 0.7] }]; })) });
+    hands: ({ J, U, P, t, s, on, child }) => Object.fromEntries(SIDES.map((S) => { const g = sdOf(S), top = S === "R", sm = smallArm(P), rub = 0.07 * Math.sin((t - 1.5) * 7 + (top ? 0 : Math.PI)) * soft(1.4, 1.9, t) * on, sh = J["shoulder" + OTHER[S]]; return [S, { r: { p: add(sh, U([0, ((top ? -0.72 - 0.2 * sm : -0.35 + 0.12 * sm) * s) + rub, (top ? 0.8 : 0.47) * (child ? 0.84 : 1)])), aim: U([-g * 0.82, 0.55, -0.15]), palm: U([g * 0.25, 0, -1]), pose: "chest", pole: [0.5, -1, -0.2] }, free: true, via: [g * 0.25, 0, 0.4], aimVia: [0, 0, 0.7] }]; })) });
 }
 // ---------- walk backward: the same step, played the other way round
 export function backAway(o) {

@@ -15,7 +15,7 @@ import { reach, solved, surf, within, cross } from "./figure.mjs";
 import { standing, fits, seatOf } from "./stand.mjs";
 import { table, pot, bed, door as doorOf, blanket as blanketOf } from "./solids.mjs";
 import { lantern as lanternOf, sheet, pen, ladle, broom as broomOf, shovel as shovelOf, heap, clod, ladder as ladderOf } from "./things.mjs";
-import { soft, hanging, blendReach, steps } from "./moves.mjs";
+import { soft, hanging, blendReach, steps, smallArm } from "./moves.mjs";
 import { onThigh } from "./moves-ground.mjs";
 import { place, grab, inHand, go, face, hump, seated, restArm } from "./moves-things.mjs";
 import { faceAt } from "./faces.mjs";
@@ -77,7 +77,7 @@ export function write(o) {
 export function stir(o) {
   const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), w = OTHER[S], ty = o.ty ?? (child ? fits(a, 2.1) : 2.62), R = child ? 0.4 : 0.52, h = child ? 0.44 : 0.6, T0 = 1.7, dur = o.dur ?? 4 * T0;
   return { id: "stir", dur, at(t) {
-    const { yaw, X, C } = place(o), z = a.rings[2].d + 0.4 + R - (child ? 0 : 0.08), f = TAU * t / T0, x0 = sd * (child ? 0.0 : 0.05), c = C([0, 0, z + 0.45]), T = table({ at: [c[0], c[2]], y: ty, size: [3, 1.8], yaw, colours: o.wood }), K = pot({ at: C([x0, ty, z]), yaw, r: R, h, fill: o.fill ?? "#a8482e", colours: o.colours });
+    const { yaw, X, C } = place(o), z = a.rings[2].d + 0.4 + R - (child ? 0.15 * smallArm(P) : 0.08), f = TAU * t / T0, x0 = sd * (child ? 0.0 : 0.05), c = C([0, 0, z + 0.45]), T = table({ at: [c[0], c[2]], y: ty, size: [3, 1.8], yaw, colours: o.wood }), K = pot({ at: C([x0, ty, z]), yaw, r: R, h, fill: o.fill ?? "#a8482e", colours: o.colours });
     const st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.45, face: face(t, 6, { look: [0, 0.5], ...o.face }), pose: { root: [0.02 * Math.sin(f), P.hip - 0.02, 0], pitch: 4, bend: 5, twist: sd * 2 * Math.sin(f), head: { nod: 13, yaw: -sd * 2 }, breath: Math.sin(t * 1.8), breathAmp: 0.022 } });
     const e = add(K.at ?? C([x0, ty, z]), [0, h, 0]), tip = add(e, X([0.46 * R * Math.cos(f), 0, 0.46 * R * Math.sin(f)])), ax = X(unit([-sd * (0.3 + 0.1 * Math.cos(f) * sd), -1, 0.18 + 0.12 * Math.sin(f)])), l = child ? 0.62 : 0.8, gp = sub(tip, mul(ax, l)), M = ladle({ grip: gp, axis: ax, l });
     const G = grab(S, gp, X([-sd * 0.55, -0.1, 1]), sub([0, 0, 0], ax), { swing: 36 }); reach(st, S, G.p, G);
@@ -102,7 +102,7 @@ export function sweep(o) {
 export function dig(o) {
   const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), so = -sd, q = child ? P.H / 6.1 : P.H / 6.5, T0 = 3.4, n = o.cycles ?? 2, dur = n * T0, Lt = 4.1 * q, l = Lt - 0.78;
   // [time, top of the handle, the way it points, hip down, lean, turned to the side of the throw]
-  const K = [[0, [0.35, 4.1, 0.8], [-0.12, -0.95, 0.3], 0.06, 7, 0], [0.13, [0.35, 4.3, 0.78], [-0.12, -0.95, 0.3], 0.02, 4, 0], [0.24, [0.32, 3.8, 1.0], [-0.1, -0.96, 0.26], 0.3, 20, 0], [0.38, [0.45, 3.75, 0.85], [-0.14, -0.92, 0.36], 0.4, 21, 0], [0.54, [0.55, 3.75, 0.8], [-0.3, -0.5, 0.82], 0.08, 7, 6], [0.67, [0.72, 3.75, 0.72], [-0.86, -0.3, 0.44], 0.02, 3, 30], [0.76, [0.72, 3.7, 0.74], [-0.84, -0.36, 0.44], 0.03, 3, 28], [1, [0.35, 4.1, 0.8], [-0.12, -0.95, 0.3], 0.06, 7, 0]];
+  const K = [[0, [0.35, 4.1, 0.8], [-0.12, -0.95, 0.3], 0.06, 7, 0], [0.13, [0.35, 4.3, 0.78], [-0.12, -0.95, 0.3], 0.02, 4, 0], [0.24, [0.32, 3.8, 1.0], [-0.1, -0.96, 0.26], 0.3, 20, 0], [0.38, [0.45, 3.75, 0.85], [-0.14, -0.92, 0.36], 0.4, 21, 0], [0.54, [0.5, 3.75, 0.62], [-0.3, -0.5, 0.82], 0.08, 7, 6], [0.67, [0.72, 3.75, 0.72], [-0.86, -0.3, 0.44], 0.02, 3, 30], [0.76, [0.72, 3.7, 0.74], [-0.84, -0.36, 0.44], 0.03, 3, 28], [1, [0.35, 4.1, 0.8], [-0.12, -0.95, 0.3], 0.06, 7, 0]];
   const key = (v) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < v) i++; const u = soft(0, 1, (v - K[i][0]) / (K[i + 1][0] - K[i][0])), A = K[i], B = K[i + 1]; return [L3(A[1], B[1], u), unit(L3(A[2], B[2], u)), lerp(A[3], B[3], u), lerp(A[4], B[4], u), lerp(A[5], B[5], u)]; };
   return { id: "dig", fast: true, dur, at(t) {
     const { yaw, X, C } = place(o), v = (t % T0) / T0, [h, d, dn, lean, tw] = key(v), F = (p) => C([sd * p[0] * q, p[1] * q, p[2] * q]);
@@ -177,7 +177,7 @@ export function bench(o) {
       return standing(P, { t, yaw, pos: C([x, 0, 0]), face: face(t, seed, f), pose: { root: [q.dx ?? 0, hipY, 0], pitch: 3, bend: 4 + (q.bend ?? 0), side: q.side ?? 0, twist: q.twist ?? 0, feet: { L: ft(p.hw * 1.35), R: ft(-p.hw * 1.35) }, legPole: [0.25, 0.9, 0.6], breath: Math.sin(t * 1.8 + seed), breathAmp: 0.02, head: q.head } }); };
     // b sits on a's left; a's left arm goes behind b's back to the far shoulder
     const A = sit(a, -dx, 3, { look: [0.3 * up, 0.25 * up], ...o.face }, { side: -1.5 * rest, twist: 4 * up, head: { yaw: 14 * up, nod: 7 * up, tilt: -5 * rest } }), B = sit(b, dx, 8, { look: [0, 0.3], ...(rest > 0.6 ? { blink: soft(3.2, 3.6, t) * (1 - soft(5.4, 5.7, t)) } : {}), ...o.faceB }, { dx: -0.1 * rest, side: 5 * rest, bend: 2 * rest, head: { tilt: 13 * rest, nod: 6 * rest, yaw: -8 * rest } });
-    const g = surf(B, pb.shoulder - 0.06, 122, 0.3), r = within(A, S, { p: add(g.p, [0, 0.05 * rub, 0]), aim: unit(add(X([0.25, -0.75, 0.6]), [0, 0, 0])), palm: mul(g.n, -1), pose: "chest", pole: [0.8, 0.1, -0.7] }), low = within(A, S, { p: C([-dx + pa.sw * 1.05, seat + 0.1, -0.5]), aim: X([0.55, -0.1, -0.35]), palm: [0, -1, 0], pose: "palm", pole: [0.35, 0.1, -1] }, 0.97), u1 = soft(0.35, 2.4, t);
+    const g = surf(B, pb.shoulder - 0.06 + 0.12 * smallArm(pb), 122 + 34 * smallArm(pb), 0.3), r = within(A, S, { p: add(g.p, [0, 0.05 * rub, 0]), aim: unit(add(X([0.25, -0.75, 0.6]), [0, 0, 0])), palm: mul(g.n, -1), pose: "chest", pole: [0.8, 0.1, -0.7] }), low = within(A, S, { p: C([-dx + pa.sw * 1.05, seat + 0.1, -0.5]), aim: X([0.55, -0.1, -0.35]), palm: [0, -1, 0], pose: "palm", pole: [0.35, 0.1, -1] }, 0.97), u1 = soft(0.35, 2.4, t);
     go(A, S, low, r, u1, { arc: 0, via: X([0, 0, -0.35]) });
     const k = onThigh(A, "R", 0.66, { side: 0.1, swing: 24 }); reach(A, "R", k.p, k); const B0 = sit(b, dx, 8, {}, {}); for (const Q of SIDES) { const m = onThigh(B0, Q, 0.62, { side: 0.1, swing: 24 }); reach(B, Q, add(m.p, X([-0.08 * rest, 0, 0.08])), m); }
     const bt = table({ id: "bench", at: [C([0, 0, -0.05])[0], C([0, 0, -0.05])[2]], y: seat, size: [2 * dx + 2.6, 1.25], yaw, colours: o.colours }), on = { id: "bench", y: seat, front: X([0, 0, 1]), edge: C([0, seat, 0.57]) }; A.on = on; B.on = on;

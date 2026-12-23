@@ -14,7 +14,7 @@ import { reach, solved, within, cross } from "./figure.mjs";
 import { standing, fits, seatOf } from "./stand.mjs";
 import { table, stool, bowl, bed, blanket as blanketOf, door as doorOf } from "./solids.mjs";
 import { cup, spoon, candleIn, candle as candleStand, lantern as lanternOf, match as matchOf, box, comb as combOf, knife, loaf } from "./things.mjs";
-import { blinkAt, soft, hanging, blendReach, elbowOn, steps } from "./moves.mjs";
+import { blinkAt, soft, hanging, blendReach, elbowOn, steps, smallArm } from "./moves.mjs";
 import { walker } from "./moves-pair.mjs";
 const TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), OTHER = { L: "R", R: "L" };
 export const face = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f }), hump = (u) => Math.sin(Math.PI * clamp(u));
@@ -56,7 +56,7 @@ export function eat(o) {
   return { id: "eat", dur, at(t) {
     const { X } = place(o), v = (t % T0) / T0, up = soft(0.2, 0.5, v) * (1 - soft(0.68, 0.98, v)), at = soft(0.42, 0.52, v) * (1 - soft(0.6, 0.72, v)), dip = hump((v < 0.5 ? v + 1 - 0.92 : v - 0.92) / 0.24) * (up < 0.05 ? 1 : 0), chew = v < 0.5 ? 0 : Math.sin((v - 0.68) * TAU * 4) * soft(0.68, 0.74, v) * (1 - soft(0.92, 1, v));
     const Q = seated(o, t, { lean: 15 + 5 * at, nod: 12 - 7 * at + 1.2 * chew, seed: 5, face: { look: [0, 0.5 * (1 - up)], talk: undefined } }), { st, T, ty, child } = Q, P = o.a.prop, B = bowl({ at: Q.at(0, child ? 0.36 : 0.46), r: child ? 0.33 : 0.38, h: 0.27, colours: o.colours });
-    const l = child ? 0.4 : 0.45, a0 = unit([-sd * 0.62, -0.62, 0.3]), a1 = unit([-sd * 0.8, 0.02, -0.6]), ax = X(unit(L3(a0, a1, up))), t0 = add(B.rimAt(0, 0), X([sd * 0.05, 0.05 - 0.05 * dip, -0.34])), tip = add(L3(t0, sub(mouthOf(st, 0.05), X([0, 0.02, 0])), up), X([sd * 0.05 * hump(up), 0.05 * hump(up), 0.12 * hump(up)])), K = spoon({ grip: sub(tip, mul(ax, l)), axis: ax, l, full: up > 0.02 && v < 0.6, up: X([0, 1, 0]), food: "#c8512e" });
+    const l = child ? 0.4 - 0.12 * smallArm(P) : 0.45, a0 = unit([-sd * 0.62, -0.62, 0.3]), a1 = unit([-sd * 0.8, 0.02, -0.6]), ax = X(unit(L3(a0, a1, up))), t0 = add(B.rimAt(0, 0), X([sd * 0.05, 0.05 - 0.05 * dip, -0.34])), tip = add(L3(t0, sub(mouthOf(st, 0.05), X([0, 0.02, 0])), up), X([sd * 0.05 * hump(up), 0.05 * hump(up), 0.12 * hump(up)])), K = spoon({ grip: sub(tip, mul(ax, l)), axis: ax, l, full: up > 0.02 && v < 0.6, up: X([0, 1, 0]), food: "#c8512e" });
     const G = grab(S, sub(tip, mul(ax, l)), add(ax, X([0, 0.05, 0.12])), X([0, 1, -0.15]), { pose: "button", swing: lerp(30, 48, up) }); reach(st, S, G.p, G);
     const rim = B.rimAt((o.yaw ?? 0) + so * 105), H = { p: rim, aim: X([-so * 0.35, -0.1, 1]), palm: X([-so, 0.3, 0]), pose: "hold", swing: 26 }; reach(st, OTHER[S], H.p, H); void P; void ty;
     return { people: [st], solids: [Q.Q, T, B, inHand(K, st, S)] };
@@ -107,12 +107,12 @@ export function match(o) {
 }
 // ---------- comb the hair
 export function comb(o) {
-  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), n = o.strokes ?? 3, T0 = child ? 2 : 2.2, t0 = child ? 1.5 : 1.8, dur = t0 + n * T0 + 2, h = a.headSize ?? 1;
+  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), n = o.strokes ?? 3, T0 = child ? 2 : 2.2, t0 = child ? 1.5 : 1.8, dur = t0 + n * T0 + 2.3, h = a.headSize ?? 1;
   return { id: "comb", dur, at(t) {
     const { yaw, X, C } = place(o), inn = soft(0.1, t0, t), out = soft(t0 + n * T0, dur - 0.1, t), on = inn * (1 - out), v = clamp((t - t0) / T0, 0, n) % 1, k = t >= t0 && t < t0 + n * T0 ? v : 0, down = k < 0.62 ? soft(0, 0.62, k) : 1 - soft(0.62, 1, k), off = k > 0.62 ? hump((k - 0.62) / 0.38) : 0;
     const st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.3, face: face(t, 7, o.face), pose: { head: { tilt: sd * (7 * on + 2 * down * on), yaw: -sd * 10 * on, nod: 3 * on }, side: -sd * 1.5 * on, breath: Math.sin(t * 1.8), breathAmp: 0.022 } });
     // the comb stands upright in the fist, its teeth go through the hair from the temple to the back of the head
-    const s = solved(st), Hd = (q) => mv(s.Rh, q), f = lerp(60, 138, down) * Math.PI / 180, rs = Math.sin(f), rc = Math.cos(f), at = (d) => Hd([sd * rs * (0.5 * h + d), lerp(0.02, -0.12, down) * h, rc * (0.54 * h + d)]), p = add(s.J.head, at(0.17 + 0.22 * off)), up = Hd(unit([-sd * 0.12, 1, 0.12])), back = Hd(unit([sd * rc * 0.75 - sd * rs * 0.55, 0, -rs * 0.75 - rc * 0.55]));
+    const s = solved(st), Hd = (q) => mv(s.Rh, q), f = lerp(60, 138 - 16 * smallArm(P), down) * Math.PI / 180, rs = Math.sin(f), rc = Math.cos(f), at = (d) => Hd([sd * rs * (0.5 * h + d), lerp(0.02, -0.12, down) * h, rc * (0.54 * h + d)]), p = add(s.J.head, at(0.17 + 0.22 * off)), up = Hd(unit([-sd * 0.12, 1, 0.12])), back = Hd(unit([sd * rc * 0.75 - sd * rs * 0.55, 0, -rs * 0.75 - rc * 0.55]));
     const G = grab(S, p, add(up, back), sub(up, back), { pose: "button", pole: [1, -0.75, 0.25] }), h0 = hanging(st, S), far = X([sd * 0.42, 0, 0.36]);
     if (inn < 1) go(st, S, h0, G, inn, { arc: 0, via: far }); else if (out > 0) go(st, S, G, h0, out, { arc: 0, via: far }); else reach(st, S, G.p, G);
     // on its way the comb turns with the hand

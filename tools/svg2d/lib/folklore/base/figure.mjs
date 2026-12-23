@@ -236,7 +236,7 @@ export function scene(people, all0 = [], cam) {
     if (dot(sub(pe, q.edge), q.front) > 0.1) return [{ z: zs - 1e-3, L: () => L }];   // still on the feet in front of it
     const whole = { id: `${st.P.id}.behind`, svg: L[i].svg }; L[i] = { ...L[i], svg: `<clipPath id="${id}"><path d="M${f1(p[0] - far)} ${f1(p[1])}L${f1(p[0])} ${f1(p[1])}L${f1(r[0])} ${f1(r[1])}L${f1(r[0] + far)} ${f1(r[1])}V${f1(A[1] - far)}H${f1(p[0] - far)}Z"/></clipPath><g clip-path="url(#${id})">${L[i].svg}</g>` + taperLine([[p[0] - hw, p[1]], p, r, [r[0] + hw, r[1]]].filter((v, q, V) => !q || Math.hypot(v[0] - V[q - 1][0], v[1] - V[q - 1][1]) > 1).map((v) => v.slice(0, 2)), lineW(cam.k), { a: 0.05, b: 0.05 }) };
     return [{ z: zs - 1e-3, L: () => [whole] }, { z: Math.max(z, zs + 1e-3), L: () => L }]; };
-  const groups = [...people.flatMap(on), ...solids.map((q) => ({ z: Math.max(q.z(cam), ...solids.filter((o) => o.id === q.above).map((o) => o.z(cam) + 1e-3 + 1e-5 * (q.z(cam) + 50))), L: () => [{ id: q.id, svg: q.svg(cam), solid: q.rings ? ringSolid(q.id, null, q.rings, cam, { gap: q.gap ?? 0.1 }) : { id: q.id, sign: (p) => q.sign(p, cam), inside: q.inside } }] }))].sort((a, b) => a.z - b.z);
+  const groups = [...people.flatMap(on), ...solids.map((q) => ({ z: Math.max(q.z(cam), ...solids.filter((o) => o.id === q.above).map((o) => o.z(cam) + 1e-3 + 1e-5 * (q.z(cam) + 50))), L: () => [{ id: q.id, long: q.long, svg: q.svg(cam), solid: q.rings ? ringSolid(q.id, null, q.rings, cam, { gap: q.gap ?? 0.1 }) : { id: q.id, sign: (p) => q.sign(p, cam), inside: q.inside } }] }))].sort((a, b) => a.z - b.z);
   for (const g of groups) items.push(...g.L().map((q) => ({ ...q, gz: g.z })));
   const slots = items.map(() => []); slots.push([]);
   const signOf = (it, p, bias, far) => { if (it.multi) { let s = 0; for (const m of it.multi) { const v = m.sign(p, bias, undefined, far); if (v) s = s === 1 || v === 1 ? 1 : v; } return s; } return it.solid ? it.solid.sign(p, bias, undefined, far) : 0; }, insOf = (it, p) => (it.multi ? Math.max(...it.multi.map((m) => m.inside(p))) : it.solid?.inside(p) ?? 0);
@@ -270,6 +270,7 @@ export function scene(people, all0 = [], cam) {
       });
       if (braid > lo && braid < hi) { hi = braid; any = true; } if (!any) return;
       if (lo >= hi && items[lo].own && items[lo].own === items[hi].own && /\.(lower|torso)$/.test(items[hi].id) && /\.(lower|torso)$/.test(items[lo].id)) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the part that lies on top decides
+      if (lo >= hi && items[lo].long && items[hi].own === st && /\.(lower|torso)$/.test(items[hi].id) && (q.v < 1.8 || Math.min(...(items[hi].multi ?? [items[hi].solid]).map((o) => o.rim(q.p))) > 0.8)) { slot[i] = q.v < 1.8 ? [hi, hi] : [lo + 1, lo + 1]; return; }   // the far hand on a long handle that slants past the body: the sleeve goes behind the body, the hand closes round the wood
       if (lo >= hi) { notes.push({ kind: "LAYER", who: `${st.P.id}.${S}`, text: `at ${q.v.toFixed(2)} in front of ${items[lo].id} but behind ${items[hi].id}`, v: 1 }); slot[i] = [lo + 1, lo + 1]; } else slot[i] = [lo + 1, hi];
     });
     // as few pieces as possible: neighbours share one place in the pile as long as all of them allow it; inside the allowed range the depth decides

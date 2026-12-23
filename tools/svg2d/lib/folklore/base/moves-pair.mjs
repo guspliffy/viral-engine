@@ -9,7 +9,7 @@
 import { add, sub, mul, unit, mv, Ry, lerp, clamp } from "../../kit/skeleton.mjs";
 import { reach, solved, surf, within, inLower } from "./figure.mjs";
 import { standing, hang } from "./stand.mjs";
-import { blinkAt, soft, hanging, blendReach, steps } from "./moves.mjs";
+import { blinkAt, soft, hanging, blendReach, steps, smallArm } from "./moves.mjs";
 import { walkPose } from "./moves-ground.mjs";
 const TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), W = (st, v) => mv(Ry(st.yaw), v), L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 const face = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f }), legOf = (P) => P.hip - P.ankle;
@@ -42,7 +42,7 @@ export function kneelTall(P, th = 8, wide = 1.5) {   // upright on both knees: {
   return { root, feet, legPoles };
 }
 export function hugKneel(o) {
-  const dur = 5.6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, K = kneelTall(pa), ty = o.gap ?? 1 - 1.1 * Math.max(0, 1.36 - pb.ua - pb.fa);
+  const dur = 5.6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, K = kneelTall(pa), low = smallArm(pb) > 0.35, ty = o.gap ?? 1 - 1.1 * Math.max(0, 1.36 - pb.ua - pb.fa);
   return { id: "hugKneel", fast: true, dur, at(t) {
     const yaw = o.yaw ?? 90, C = place(o, yaw), wk = clamp((t - 0.3) / 1.35), open = soft(0, 0.9, t), close = soft(1.4, 2.35, t), rest = soft(2.1, 3.1, t), past = soft(0.5, 1.45, t), br = Math.sin(t * 1.8), pat = Math.sin(clamp((t - 3) / 2.2) * Math.PI * 4) * soft(3, 3.4, t) * (1 - soft(4.8, 5.2, t)), sd0 = o.cheek ?? 1;
     const lean = 4 + 4 * open + 7 * close, a = standing(A, { t, yaw, pos: C([0, 0, 0]), face: face(t, 3, { look: [0, 0], ...(rest > 0.5 ? { blink: 1 } : {}), ...o.face }), pose: { ...K, root: add(K.root, [-sd0 * 0.1 * past, 0, 0.03 * close]), pitch: lean * 0.55, bend: lean * 0.5, side: -sd0 * (3 * past + 3 * rest), head: { nod: 2 * open - 2 * rest, tilt: -sd0 * (4 * past + 4 * rest), yaw: -sd0 * 24 * soft(0.8, 1.5, t) }, breath: br, breathAmp: 0.022 } });
@@ -50,12 +50,12 @@ export function hugKneel(o) {
     b.pose = { ...b.pose, root: [-sd0 * 0.18, pb.hip - 0.014 - 0.03 * Math.abs(Math.sin(wk * Math.PI * 3)), s.z], feet: Object.fromEntries(Object.entries(s.feet).map(([k, v]) => [k, { ...v, ball: add(v.ball, [-sd0 * 0.18, 0, 0]) }])), pitch: 8 * Math.sin(Math.PI * wk) + 5 * rest, bend: 5 * rest, side: -sd0 * (4 * past + 3 * rest), head: { nod: lerp(0, 4, rest), tilt: -sd0 * (5 * past + 5 * rest), yaw: -sd0 * 40 * soft(0.8, 1.5, t) }, breath: Math.sin(t * 2.2 + 1), breathAmp: 0.02 }; b._s = null;
     const shA = solved(a).J;
     for (const S of ["L", "R"]) {
-      const sd = sdOf(S), X = (v) => W(a, v), Y = (v) => W(b, v), hi = S === (o.high ?? "L"), h0 = hanging(a, S), op = { p: add(shA["shoulder" + S], X([sd * 0.8, -0.85, 1.05])), aim: X([sd * 0.2, 0.05, 1]), palm: X([-sd, 0.25, 0]), pose: "palm", swing: 30 };
-      const g = surf(b, hi ? pb.shoulder - 0.28 : pb.hip + 0.72, 180 + sd * (hi ? 30 : 24), 0.1), cl = { p: add(g.p, [0, hi ? 0.05 * pat : 0, 0]), aim: X([-sd, hi ? 0.05 : -0.05, 0.12]), palm: mul(g.n, -1), pose: "chest", swing: hi ? 50 : 40 };
+      const sd = sdOf(S), X = (v) => W(a, v), Y = (v) => W(b, v), hi = S === (o.high ?? "L"), h0 = hanging(a, S), op = { p: add(shA["shoulder" + S], X(low ? [sd * 0.95, -0.6, 1.05] : [sd * 0.8, -0.85, 1.05])), aim: X([sd * 0.2, 0.05, 1]), palm: X([-sd, 0.25, 0]), pose: "palm", swing: 30 };
+      const g = surf(b, low ? pb.shoulder - (hi ? 0 : 0.4) : hi ? pb.shoulder - 0.28 : pb.hip + 0.72, 180 + sd * (hi ? 30 : 24), 0.1), cl = { p: add(g.p, [0, hi ? 0.05 * pat : 0, 0]), aim: X([-sd, hi ? 0.05 : -0.05, 0.12]), palm: mul(g.n, -1), pose: "chest", ...(low ? { pole: [1, -0.2, -0.2] } : { swing: hi ? 50 : 40 }) };
       if (close <= 0) blendReach(a, S, h0, op, open, { arc: 0.05 }); else if (close < 1) blendReach(a, S, op, cl, close, { arc: 0, via: X([sd * 0.34, 0, 0.12]) }); else reach(a, S, cl.p, cl);
-      const k0 = hanging(b, S, { fwd: 0.06 + 0.3 * Math.sin(wk * Math.PI * 3) * sd * Math.sin(Math.PI * wk) }), kop = within(b, S, { p: add(shA.neck, Y([sd * 0.56, 0.05, -0.35])), aim: Y([sd * 0.1, 0.12, 1]), palm: Y([-sd, 0, 0]), pose: "palm", pole: [0.9, -0.3, -0.2] });
-      const kg = surf(a, pa.shoulder + 0.14, -sd * (sd === sd0 ? 122 : 145), 0.2), kcl = { p: kg.p, aim: Y([-sd * 0.75, -0.25, 0.7]), palm: mul(kg.n, -1), pose: "chest", pole: [0.95, 0.25, 0] }, kopen = soft(0.35, 1.4, t);
-      if (close <= 0) blendReach(b, S, k0, kop, kopen, { arc: 0.04 }); else if (close < 1) blendReach(b, S, kop, kcl, close, { arc: 0.12, via: Y([sd * 0.16, 0, 0]) }); else reach(b, S, kcl.p, kcl);
+      const k0 = hanging(b, S, { fwd: 0.06 + 0.3 * Math.sin(wk * Math.PI * 3) * sd * Math.sin(Math.PI * wk) }), kop = within(b, S, { p: add(shA.neck, Y(low ? [sd * 0.5, -0.7, -0.2] : [sd * 0.56, 0.05, -0.35])), aim: Y([sd * 0.1, 0.12, 1]), palm: Y([-sd, 0, 0]), pose: "palm", pole: [0.9, -0.3, -0.2] });
+      const kg = low ? surf(a, pa.shoulder - 0.7, -sd * 105, 0.13) : surf(a, pa.shoulder + 0.14, -sd * (sd === sd0 ? 122 : 145), 0.2), kcl = within(b, S, { p: kg.p, aim: Y(low ? [-sd * 0.8, 0.1, 0.55] : [-sd * 0.75, -0.25, 0.7]), palm: mul(kg.n, -1), pose: "chest", pole: low ? [0.95, -0.35, -0.1] : [0.95, 0.25, 0] }), kopen = soft(0.35, 1.4, t);
+      if (close <= 0) blendReach(b, S, k0, kop, kopen, { arc: 0.04 }); else if (close < 1) blendReach(b, S, kop, kcl, close, { arc: 0.12, via: Y(low ? [sd * 0.1, 0, 0.5] : [sd * 0.16, 0, 0]) }); else reach(b, S, kcl.p, kcl);
     }
     return { people: [a, b], solids: [] };
   } };
@@ -101,20 +101,20 @@ export function carry(o) {
     // under the child's seat: the arm of that side; the other hand on the back
     const U = q > 0 ? "L" : "R", V = q > 0 ? "R" : "L", J = solved(b).J, seat = outOf(b, add(J.pelvis, [0, -0.36, 0]), w([q * 0.12, 0, 1]), 0.13), back = surf(b, pb.hip + 0.98, 180 - q * 24, 0.1);
     reach(a, U, seat.p, { aim: w([-q, 0.04, 0.12]), palm: mul(seat.n, -1), pose: "chest", pole: [1, -0.35, 0.1] }); { const r = within(a, V, { p: back.p, aim: w([q, 0.35, 0.3]), palm: mul(back.n, -1), pose: "chest", pole: [0.9, -0.5, 0] }); reach(a, V, r.p, r); }
-    for (const S of ["L", "R"]) { const sd = sdOf(S), g = surf(a, pa.shoulder + 0.04, -sd * 145, 0.2), r = within(b, S, { p: g.p, aim: W(b, [-sd * 0.6, -0.3, 0.75]), palm: mul(g.n, -1), pose: "chest", pole: [0.9, 0.55, 0] }); reach(b, S, r.p, r); }
+    for (const S of ["L", "R"]) { const sd = sdOf(S), g = surf(a, pa.shoulder + 0.04 + 0.14 * smallArm(pb), -sd * (145 - 30 * smallArm(pb)), 0.2 + 0.14 * smallArm(pb)), r = within(b, S, { p: g.p, aim: W(b, [-sd * 0.6, -0.3, 0.75]), palm: mul(g.n, -1), pose: "chest", pole: [0.9, 0.55, 0] }); reach(b, S, r.p, r); }
     return { people: [a, b], solids: [], track: C([0, 0, z]) };
   } };
 }
 // ---------- pulled along by the wrist
 export function pull(o) {
-  const A = o.a, B = o.b, pa = A.prop, pb = B.prop, Tb = 0.8, Ta = 1.25, v = o.speed ?? 0.62 * legOf(pa) / Ta * 1.25, dur = (o.cycles ?? 3) * Ta, S = o.hand ?? "R", Q = S === "R" ? "L" : "R", gap = o.gap ?? (pa.ua + pa.fa + pb.ua + pb.fa) * 0.72;
+  const A = o.a, B = o.b, pa = A.prop, pb = B.prop, Tb = 0.8, Ta = 1.25, v = o.speed ?? 0.62 * legOf(pa) / Ta * 1.25, dur = (o.cycles ?? 3) * Ta, S = o.hand ?? "R", Q = S === "R" ? "L" : "R", gap = o.gap ?? (pa.ua + pa.fa + pb.ua + pb.fa) * (0.72 + 0.05 * smallArm(pb));
   return { id: "pull", fast: true, dur, at(t) {
     const yaw = o.yaw ?? 90, C = place(o, yaw), tug = Math.sin(TAU * t / Ta), z = v * (t - dur / 2), sd = sdOf(S), zb = z - gap, X = (q) => mv(Ry(yaw), q);
     const a = walker(A, t / Ta, { S: v * Ta, t, yaw, pos: C([0, 0, z]), pitch: 7 + 2 * tug, bend: 6, twist: sd * -16, tw: 0.4, turn: sd * -14, face: face(t, 3, o.face), shift: [0, -0.05, 0.05] }), b = walker(B, t / Tb + 0.2, { S: v * Tb, t, yaw, pos: C([sd * (pa.sw * 0.5 + 0.1) * 0.6, 0, zb]), pitch: -13 - 3 * tug, bend: -2, twist: sdOf(Q) * -14, tw: 0.3, nod: 6, face: face(t, 6, o.faceB), shift: [0, -0.06, -0.12 + 0.05 * tug] });
     const sa = solved(a).J["shoulder" + S], sb = solved(b).J["shoulder" + Q], d = sub(sb, sa), p = add(sa, mul(d, (pa.ua + pa.fa) / (pa.ua + pa.fa + pb.ua + pb.fa))), g = add(p, [0, -0.12, 0]), dir = unit(d);
     const rb = within(b, Q, { p: add(g, mul(dir, -0.2)), aim: add(mul(dir, -1), [0, 0.15, 0]), palm: [0, -1, 0], pose: "relax", pole: [0.2, -0.9, -0.2] }, 0.97); reach(b, Q, rb.p, rb);
     const wb = solved(b).J["wrist" + Q], ra = within(a, S, { p: wb, aim: unit(add(dir, [0, -0.15, 0])), palm: X([-sd * 0.8, -0.4, 0]), pose: "grip", pole: [0.5, -0.8, 0] }, 0.99); reach(a, S, ra.p, ra);
-    { const f = hanging(b, S, { fwd: 0.25 + 0.1 * tug, out: 0.32, bend: 0.5 }); void f; }
+    { const f = hanging(b, S, { fwd: 0.25 + 0.1 * tug, out: 0.24, bend: 0.5 }); void f; }
     return { people: [a, b], solids: [], track: C([0, 0, z - gap / 2]) };
   } };
 }

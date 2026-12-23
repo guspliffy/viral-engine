@@ -61,9 +61,11 @@ function tracker(m, i) {
 }
 export function swinging(m, o = {}) {
   const T = [], at0 = (t) => { const f = m.at(t); for (const st of f.people) if (o.braid) st.braidSide = o.braid; return f; }, raw = { at: at0 };
+  const hung = (st, i, t) => { if (st.P.hang || st.P.skirt) { st.swing = (T[i] ??= tracker(raw, i))(t, st.P); if (st.hairFor) st.swing.braid = st.P.bedHair ? null : lying(st); } return st; }, seen = new Map();
+  const push = (i) => (k) => { const id = `${i}/${k}`; if (!seen.has(id)) seen.set(id, m.after.push(hung(at0(k / 15).people[i], i, k / 15))); return seen.get(id); };
   return { ...m, at(t) {
     const f = at0(t);
-    f.people.forEach((st, i) => { st.past = (q) => m.at(q).people[i]; if (st.P.hang || st.P.skirt) { st.swing = (T[i] ??= tracker(raw, i))(t, st.P); if (st.hairFor) st.swing.braid = st.P.bedHair ? null : lying(st); } });
+    f.people.forEach((st, i) => { st.past = (q) => m.at(q).people[i]; hung(st, i, t); m.after?.(st, push(i)); });   // after: what has to look at the cloth where it hangs now
     return f;
   } };
 }
