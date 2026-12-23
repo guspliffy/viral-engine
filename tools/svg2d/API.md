@@ -181,6 +181,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 - apiindex.mjs: node tools/svg2d/apiindex.mjs --write regenerate tools/svg2d/API.md (commit it; --check fails when it is stale)
 - armcheck.mjs: node tools/svg2d/armcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
+- basecheck.mjs: node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]
 - board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
@@ -188,6 +189,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--force "<why>"]
 - film.mjs: node tools/svg2d/film.mjs <board.mjs> <out prefix> [--fps 3] [--from 0] [--to DUR] [--w 147] [--cols 8] [--rows 4] [--part 0/1] [--at 0.02,36.6] [--c…
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
+- framematch.mjs: node tools/svg2d/framematch.mjs <board.mjs> <video.mp4> [--every 3] [--speed 1] [--w 90] [--part 0/1] [--limit 26]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
