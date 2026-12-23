@@ -7,7 +7,7 @@
 //   SHAKE: BP.road(t, drive) is already in every layer, in R.glass and in R.at(). People: place them at R.at() points, or draw them at the plan's numbers and wrap: R.wrap(svg). Never both. A camera (BP.cam) wraps ALL layers together.
 //   views: FRONT_IN (1, 11, 12, 20, 31) FACE (2 = FRONT_IN 1.85 x, same lines) OUT (4, 7, 18) SEAT (5) PROFILE (6, 16) MIRROR (9, 10, 24) PHONE (13-17, 30: draw A3's phone between back and front) REAR (19) RACE_SEAT (23b, mood past)
 //   o  drive 0..1 (0 = stands: no shake, street lamps stand still)   track = metres driven (default t * drive * 8: pass it when drive changes inside a shot)
-//      mirror "open" | "towel" | "empty"     towelU 0..1 (flies on, linear, 0.6 s, starts at towelFrom [x, y]; left out = it hangs)  towelSince (seconds since it landed: swings out)  towelOff 0..1 (pulled down, 0.5 s, to towelTo [x, y]); with mirror "towel"
+//      mirror "open" | "towel" | "empty"     towelU 0..1 (flies on, linear, 0.6 s, starts at towelFrom [x, y]; left out = it hangs)  towelSince (seconds since it landed: swings out)  towelOff 0..1 (pulled down, 0.5 s, to towelTo [x, y]), towelTone "#hex" = its brightest colour; with mirror "towel"
 //      steer deg     driver false (31: the belt hangs, the beam lies on the seat; nothing else moves)     cake false     crown false (SEAT)
 //      pressSeat 0..1 (somebody leans there: FRONT_IN, PROFILE, REAR)     door 0..1 (REAR: linear in, the back door on our left; the inside lamp comes on with it)     lamp 0..1 (inside lamp)     slide -1..1, slideLag (RACE_SEAT: the bend)
 //      wipe = a BP.WIPE() result; wipeStop = second: the wipers stop at the next middle of a stroke, drops gather     phone false (OUT: no phone in the holder)     fanOn 0..1
@@ -163,7 +163,7 @@ PAINT.FRONT_IN = (X) => {
   X.pts = { wheel: { ...W.wheel }, handL: W.hands[0], handR: W.hands[1], eye: W.eye, belt: { x: 1050, y: 1000 }, mirror: { x: 540, y: 478 }, mirrorHand: { x: 836, y: 668 }, headrest: { x: 756, y: 1030 }, cake: { x: 122, y: 1800, w: 226 }, seat: { x: 760, y: 1400 }, dent: { x: 246, y: 1330 }, lamp: { x: 540, y: 762 }, dash: { x: 560, y: 1790 } };
 };
 PAINT.FACE = PAINT.FRONT_IN;
-const towelOn = (X, b) => { const o = X.o; if (o.mirror !== "towel") return ""; return SX.mirrorTowel(X.t, { ...(b ? { box: b } : {}), u: o.towelU, since: o.towelSince, off: o.towelOff, from: o.towelFrom, to: o.towelTo }); };
+const towelOn = (X, b) => { const o = X.o; if (o.mirror !== "towel") return ""; return SX.mirrorTowel(X.t, { ...(b ? { box: b } : {}), u: o.towelU, since: o.towelSince, off: o.towelOff, from: o.towelFrom, to: o.towelTo, tone: o.towelTone }); };
 // ================================================================= the windscreen from inside: drops, the wiped fans, the wipers, a sheen. The world comes from A5 (R.stand = a dim stand-in)
 // o { piv [[x, y], ...], len, g0, g1 (degrees: lying .. standing), k, seed }
 function standIn(X, y0, y1, hor) {

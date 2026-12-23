@@ -97,7 +97,7 @@ S["26"] = (t, x) => { const d = x.word("L26", "done"), q = [1.5 * Math.sin(t * 5
 // 27: he shuts his eyes, turns with shut eyes, opens them: afraid, then soft
 S["27"] = (t, x) => {
   const c = x.cues, w = x.word("L27", "turns"), s0 = c.shutEyes, o0 = c.openEyes, yaw = -38 * er(t, w - 0.25, o0 - 0.1) - 2.5 * pulse(t, o0 - 0.12, 1.4, 4), tu = er(t, w - 0.3, o0), tr = Math.sin(t * 19) * 0.5 * (1 - er(t, s0, s0 + 0.4));
-  return K.turn({ t, light: [lerp(60, 720, tu), lerp(820, 940, tu), 0.34 + 0.2 * tu], cam: push(t, x, 1.0, 1.06, [540, 880]),
+  return K.turn({ t, light: [lerp(60, 720, tu), lerp(820, 940, tu), 0.34 + 0.2 * tu], cam: push(t, x, 1.045, 1.09, [540, 880]),
     him: { expr: expr(t, [[0, "torn"], [s0, "shutCalm", 0.32], [o0, "afraid", 0.16], [o0 + 0.26, "open", 0.25]]), headYaw: yaw, headPitch: 5 * er(t, s0, s0 + 0.5) - 6 * er(t, w - 0.1, o0 + 0.1), headRoll: -3 * Math.sin(Math.PI * tu) + tr * 0.4, tear: 0.1 + 0.75 * er(t, s0 + 0.2, x.t1), look: [-0.35 * er(t, o0, o0 + 0.2), 0.1], breath: 1.4, shrug: 0.5 * (1 - er(t, s0, s0 + 0.9)), rim: E.rimWarm, blink: 0 } });
 };
 
@@ -116,7 +116,7 @@ S["29"] = (t, x) => { const c = x.cues, s0 = c.backDoorShut, u = ramp(t, s0 - 0.
 // 30: the phone wakes up. The girl, nose almost on the camera, looks past us
 S["30"] = (t, x) => {
   const c = x.cues, s = t - c.awake, lit = s < 0 ? 0.04 : [0.5, 0.2, 0.9, 0.6][Math.floor(s * 20)] ?? 1, b = x.word("L29", "back?"), wh = x.word("L29", "Why"), n = er(t, c.awake + 0.05, c.awake + 0.75), sd = er(t, wh - 0.15, wh + 0.1), tilt = er(t, x.word("L29", "in"), b + 0.25), sm = er(t, x.t1 - 0.42, x.t1 - 0.12);
-  return K.phone({ t, mood: ["hope", "night", 0.35], world: { near: 1, creep: 0.8, flash: 0 }, phone: { lit, girl: { k: 242 * lerp(1.1, 1.36, n), y: lerp(870, 925, n), pose: "lean", u: 0.35 + 0.65 * n, near: 0.35 + 0.6 * n, expr: expr(t, [[0, "puzzled"], [x.t1 - 0.45, "happy", 0.5]]), talk: x.talk("L29", t), look: [0.75 * sd - 0.1 * sm, -0.05], yaw: 10 * sd, pitch: -2, roll: 9 * tilt + 1.5 * Math.sin(t * 1.9), blink: blinkAt(t, 5) } }, cam: push(t, x, 1.0, 1.045, [541, 900]) });
+  return K.phone({ t, mood: ["hope", "night", 0.35], world: { near: 1, creep: 0.8, flash: 0 }, phone: { lit, girl: { k: 242 * lerp(1.1, 1.36, n), y: lerp(870, 925, n), pose: "lean", u: 0.35 + 0.65 * n, near: 0.35 + 0.6 * n, expr: expr(t, [[0, "puzzled"], [x.t1 - 0.45, "happy", 0.5]]), talk: x.talk("L29", t), look: [0.75 * sd - 0.1 * sm, -0.05], yaw: 10 * sd, pitch: -2, roll: 9 * tilt + 1.5 * Math.sin(t * 1.9), blink: blinkAt(t, 5) } }, cam: push(t, x, 1.32, 1.36, [541, 1700]) });
 };
 
 // 31 = frame 0. His seat is free. In the mirror two. Her eye goes out in 0.25 s (twice as fast as it came on), so 0.3 s of the dark pair is left before the black
