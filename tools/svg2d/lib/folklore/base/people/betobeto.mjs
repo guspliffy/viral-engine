@@ -116,7 +116,7 @@ const COAT = [[-0.2, 0.53, 0.45], [-0.04, 0.55, 0.46], [0.16, 0.54, 0.45], [0.38
 export function makeTaro(o = {}) {
   const prop = { ...TARO_PROP }, socks = !!o.socks;
   const P = person({
-    id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 11 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
+    id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1.2, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 11 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
     top: { c: C.coat, marks: (q) => shade(q.S, q.n, M.coatD, 0.5) + quilt(q, q.S, [0.2, 0.38, 0.56, 0.74].map((v) => v * q.n), mixc(M.coatD, INK, 0.05)) + vline(q.S, 4, 0, q.n, mixc(M.coatD, INK, 0.4), q.w * 0.8) + pockets(q) + coatButtons(q) + band(q, q.S, 0, q.n * 0.05, M.coatD) },
     leg: trousers(prop, { w: 0.53, d: 0.4, r: socks ? [0.3, 0.27, 0.22] : [0.3, 0.31, 0.19], hem: socks ? 0.9 : 0.7, up: 0.26 }), legC: C.pants, sock: !socks, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
     arm: { widths: [0.215, 0.22, 0.21, 0.2], cloth: () => C.coat, cuff: 0, inside: (q) => cuffBand(q, false, M.coatD), foreInside: (q) => cuffBand(q, true, M.coatD) },

@@ -10,7 +10,7 @@ const hull = (P) => { const Q = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]
 const thin = (P, d) => P.filter((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > d; });
 export function bob(S, o, k, detail) {
   const sw = clamp(o.sway ?? 0, -1, 1), W = lw(k), sd = o.seed ?? 1, hair = mix(M.hair, "#17152a", 0.55), dark = mix(M.hairS, "#0c0b1a", 0.5), sheen = mix(M.sheen, M.iceD, 0.25), V = [-0.5, -0.42, -0.3, -0.12, 0.08, 0.26];
-  const only = o.hair === "mask", L = LOCKS.filter((c) => !only || c.fr || c.i === 10).map((c0) => { const c = only ? { ...c0, tip: c0.tip - (c0.fr ? 0.05 + 0.05 * hash(c0.i * 4.1) : -0.12), lean: c0.lean * 2.6 } : c0;
+  const only = o.hair === "mask", L = LOCKS.filter((c) => !only || c.fr || c.i === 10).map((c0) => { const c = only ? { ...c0, tip: c0.tip + (c0.fr ? -0.1 + 0.3 * hash(c0.i * 4.1) ** 2 : 0.12), lean: c0.lean * 4.5 } : c0;
     const v0 = -0.505, len = c.tip - v0, a = c.s * D, flare = c.fr ? 0 : 0.05, zz = S.shell(a, lerp(v0, c.tip, 0.7))[2];
     const pt = (u, e) => { const v = v0 + len * u, w = c.hw * D * (1.06 - 0.3 * ss(0.68, 1, u)), q = S.shell(a + e * w + c.lean * D * 0.35 * u * u, v + (u > 0.9 ? 0.012 * e * Math.sign(c.lean) : 0), 1 + flare * ss(0.4, 1, u) * (0.6 + 0.7 * hash(c.i * 1.7)) + (c.fr ? 0.012 : 0)); return [q[0] + sw * k * 0.055 * u * u * (c.fr ? 0.5 : 1), q[1], q[2]]; };
     const us = c.fr ? [0, 0.16, 0.36, 0.6, 0.82] : [0, 0.1, 0.24, 0.45, 0.68, 0.86], x2 = (p) => [p[0], p[1]], P = [...us.map((u) => x2(pt(u, -1))), [...x2(pt(1, -0.9)), 1], [...x2(pt(1.012, 0.75)), 1], ...us.slice().reverse().map((u) => x2(pt(u, 1)))];

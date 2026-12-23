@@ -43,14 +43,14 @@ export const EX = {
   decide: { up: 0.2, low: 0.12, bi: -0.042, bo: 0.012, kn: 0.026, m: "part", lx: 0, ly: -0.05, iris: 0.96, wet: 0.8 },
   ohno: { up: 0.1, low: 0.04, bi: 0.056, bo: -0.01, kn: 0.012, m: "part", lx: 0, ly: 0.3, iris: 0.95, wet: 1 },
   smile: { up: 1, low: 0.12, bi: 0.024, bo: -0.014, kn: 0, m: "smile", lx: 0, ly: 0, iris: 1, wet: 0.6, arc: 1 },
-  roar: { up: 0.02, low: 0, bi: 0.062, bo: 0.0, kn: 0.02, m: "roar", lx: 0, ly: 0, iris: 0.78, wet: 1 },
+  roar: { up: 0.02, low: 0, bi: 0.09, bo: -0.05, kn: 0.02, m: "roar", lx: 0, ly: 0, iris: 0.78, wet: 1 },
 };
 // mouth families: hole (closed curve, front coordinates) ; ten points, the same count in each so roar etc. could blend
 const MOUTH = {
   cry: [[-0.088, 0.372], [-0.05, 0.322], [-0.014, 0.312], [0.016, 0.314], [0.052, 0.321], [0.086, 0.37], [0.066, 0.4], [0.03, 0.411], [-0.03, 0.412], [-0.068, 0.402]],
   part: [[-0.066, 0.36], [-0.036, 0.342], [-0.012, 0.336], [0.012, 0.337], [0.038, 0.343], [0.064, 0.358], [0.042, 0.369], [0.016, 0.375], [-0.018, 0.375], [-0.044, 0.37]],
   smile: [[-0.1, 0.322], [-0.058, 0.347], [-0.018, 0.3555], [0.016, 0.3555], [0.058, 0.346], [0.102, 0.32], [0.06, 0.3545], [0.018, 0.3645], [-0.018, 0.3645], [-0.06, 0.355]],
-  roar: [[-0.135, 0.37], [-0.1, 0.285], [-0.03, 0.255], [0.03, 0.257], [0.1, 0.28], [0.13, 0.365], [0.112, 0.435], [0.05, 0.466], [-0.05, 0.467], [-0.112, 0.437]],
+  roar: [[-0.118, 0.4], [-0.088, 0.29], [-0.03, 0.235], [0.03, 0.237], [0.09, 0.285], [0.122, 0.395], [0.088, 0.462], [0.035, 0.484], [-0.035, 0.485], [-0.086, 0.464]],
 };
 const MIXE = (a, b, u) => { const r = {}; for (const q of ["up", "low", "bi", "bo", "kn", "lx", "ly", "iris", "wet"]) r[q] = lerp(a[q], b[q], u); r.arc = lerp(a.arc ?? 0, b.arc ?? 0, u); r.mouth = MOUTH[a.m].map((p, i) => l2(p, MOUTH[b.m][i], a.m === b.m ? 0 : u)); r.line = lerp(a.m === "smile" ? 1 : 0, b.m === "smile" ? 1 : 0, u); return r; };
 const exprOf = (e) => { const n = (q) => { if (!EX[q]) throw new Error(`bt-mice: no expr "${q}" (have ${Object.keys(EX).join(", ")})`); return EX[q]; }; return typeof e === "object" ? MIXE(n(e.from), n(e.to), clamp(e.u)) : MIXE(n(e ?? "plead"), n(e ?? "plead"), 0); };
@@ -127,7 +127,7 @@ export function snowFace(o) {
         w += fillP(path([...lid, eye(0.13, -0.12), eye(-0.13, -0.12)], true), skinC) + fillP(path([...xs.map((x) => eye(x, lerp(-0.085, lidY(x), 0.45))), eye(0.13, -0.12), eye(-0.13, -0.12)]), skinCs, 0.7) + fillP(path([...lwL, eye(0.13, 0.12), eye(-0.13, 0.12)]), skinC) + brush(lid, W * lerp(1.5, 2.3, ss(0.6, 1, up)), E.ink, 1, 0.9);
         if (detail > 0.3) for (const [x, dy] of [[0.06, 0.016], [0.082, 0.014], [0.1, 0.01]]) w += brush([eye(x, lidY(x)), eye(x + 0.014, lidY(x) + (up > 0.7 ? 0.018 : -0.012)), eye(x + 0.026, lidY(x) + (up > 0.7 ? dy + 0.012 : -dy - 0.012))], W * 0.5, E.ink);
         v += eyesOn < 1 ? `<g opacity="${R1(eyesOn * 100) / 100}">${w}</g>` : w; }
-      if (eyesOn < 0.98) { const p = F(fx, fy, -0.12); v += `<g opacity="${R1((1 - eyesOn) * 100) / 100}">${fillP(star(p[0] + (o.look?.[0] ?? 0) * 0.03 * k, p[1], k * 0.016), E.cold)}</g>`; }
+      if (eyesOn < 0.98) { const p = F(fx, fy, -0.12); v += `<g opacity="${R1((1 - eyesOn) * 100) / 100}">${fillP(star(p[0] + (o.look?.[0] ?? 0) * 0.03 * k, p[1], k * 0.007), E.cold)}</g>`; }
       s += clipped(hd, v) + `<path d="${hd}" fill="none" stroke="${mkDD}" stroke-width="${R1(W * 0.9)}"/>` + `<path d="${path(FL(H.slice(5).concat([H[0]]).map(([x, y]) => [x, y + 0.009])), false)}" fill="none" stroke="${M.iceLL}" stroke-width="${R1(W * 0.6)}" stroke-linecap="round"/>` + line(hd, W * 0.6)
         + brush(FL([[fx - 0.07 * c, fy - 0.068], [fx, fy - 0.092], [fx + 0.074 * c, fy - 0.07]]), W * 0.45, mkDD, 0.9);
       // brow: her own dark brow, frozen: hairs in one taper, white frost on top

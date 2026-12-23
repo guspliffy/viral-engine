@@ -37,13 +37,13 @@ export function boots(o) {
   const k = o.k, dir = o.dir ?? 1; let s = "";
   if (o.mode === "above") return above(o);
   if (o.mode === "slide") {
-    const u = clamp(o.u ?? 0), ds = o.dist ?? 1.5 * k, sk = o.sink ?? 0.18 * k, a = ease(u / 0.55), b = ease((u - 0.45) / 0.55), pose = (v, x0, y0) => ({ x: o.x + x0 - ds * v, y: o.y + y0 + sk * ease((v - 0.7) / 0.3) - 0.2 * k * hump(v), p: -6 * hump(v) }), F = pose(b, 0.42 * k, -0.16 * k), N = pose(a, 0, 0), hip = [o.x + 0.2 * k - ds * (a + b) / 2, o.y - 2.1 * k];
+    const u = clamp(o.u ?? 0), ds = o.dist ?? 1.5 * k, sk = o.sink ?? 0.18 * k, a = ease(u / 0.55), b = ease((u - 0.45) / 0.55), pose = (v, x0, y0) => ({ x: o.x + x0 - ds * v, y: o.y + y0 + sk * ease((v - 0.7) / 0.3) - 0.2 * k * hump(v), p: -6 * hump(v) }), F = pose(b, 0.42 * k, -0.16 * k), N = pose(a, 0, 0), hip = [o.x + 0.2 * k - ds * (a + b) / 2, o.y - 4.2 * k];
     for (const [q, dk] of [[F, 0.4], [N, 0]]) { const T = frame(q.x, q.y, k, q.p, -0.94); s += trouser(T, k, [lerp(q.x, hip[0], 0.6), hip[1]], { dark: dk }) + sideBoot(T, k, { dark: dk, snow: o.snow }); }
     return { svg: s, at: { L: [N.x, N.y], R: [F.x, F.y], heelL: [N.x + 0.4 * k, N.y], hemL: [N.x, N.y - 1.1 * k], hemR: [F.x, F.y - 1.1 * k] } };
   }
   const st = o.stride ?? 1.35 * k, ph = o.phase ?? 0, set = ease(o.settle ?? 0), at = { travel: ph * st }, bob = 0.03 * k * Math.cos(ph * 2 * Math.PI), out = {};
   for (const [S, off] of [["R", 0], ["L", 0.5]]) { const c = (((ph / 2 + off) % 1) + 1) % 1, q = legAt(c, st), back = q.x < 0, X = back ? lerp(q.x, st * 0.5 - (S === "R" ? 0.16 : 0.1) * k, set) : q.x, y = back ? q.y * k + 0.2 * k * hump(set) : q.y * k, p = back ? q.p * (1 - set) : q.p; out[S] = { x: o.x + dir * X, y: o.y - y, p }; }
-  for (const [S, dk] of [["R", 0.42], ["L", 0]]) { const q = out[S], gy = S === "R" ? -0.07 * k : 0, a = q.p * dir, T0 = frame(0, 0, k, a, dir), pv = T0([0.28, 0]), T = frame(q.x + dir * 0.28 * k * (q.p > 0 ? 1 : 0) - (q.p > 0 ? pv[0] : 0) + (q.p < 0 ? -dir * 0.3 * k - T0([-0.3, 0])[0] : 0), q.y + gy - (q.p > 0 ? pv[1] : 0) + (q.p < 0 ? -T0([-0.3, 0])[1] : 0), k, a, dir), to = [lerp(q.x, o.x + dir * st * 0.12, 0.62), o.y - 2.15 * k + bob]; s += trouser(T, k, to, { dark: dk }) + sideBoot(T, k, { dark: dk, snow: o.snow }); at[S] = [q.x, q.y + gy]; at["hem" + S] = T([-0.12, -1.05]); }
+  for (const [S, dk] of [["R", 0.42], ["L", 0]]) { const q = out[S], gy = S === "R" ? -0.07 * k : 0, a = q.p * dir, T0 = frame(0, 0, k, a, dir), pv = T0([0.28, 0]), T = frame(q.x + dir * 0.28 * k * (q.p > 0 ? 1 : 0) - (q.p > 0 ? pv[0] : 0) + (q.p < 0 ? -dir * 0.3 * k - T0([-0.3, 0])[0] : 0), q.y + gy - (q.p > 0 ? pv[1] : 0) + (q.p < 0 ? -T0([-0.3, 0])[1] : 0), k, a, dir), to = [lerp(q.x, o.x + dir * st * 0.12, 0.62), o.y - 4.2 * k + bob]; s += trouser(T, k, to, { dark: dk }) + sideBoot(T, k, { dark: dk, snow: o.snow }); at[S] = [q.x, q.y + gy]; at["hem" + S] = T([-0.12, -1.05]); }
   return { svg: s, at };
 }
 // from above: toes up, round straw toes, the trouser leg comes toward us
