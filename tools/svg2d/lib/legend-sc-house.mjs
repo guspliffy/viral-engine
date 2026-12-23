@@ -33,9 +33,9 @@ import * as SP from "./legend-sc-plan.mjs";
 import * as K from "./legend-sc-house-kit.mjs";
 import { fire } from "./folklore/elements/fire.mjs";
 import { motes } from "./folklore/finish.mjs";
-import { bedroom as BR, bedLight, BED_VIEWS } from "./legend-sc-house-bed.mjs";
+import { bedroom as BR, bedLight, bedHouseLight, BED_VIEWS } from "./legend-sc-house-bed.mjs";
 const { M, E, hash, mix, clamp, lerp } = SC;
-const { f0, jt, ss, poly, sm, fill, line, inkd, clipTo, cel, quad, rc, ell, blob, glow, dusk, ramp } = K;
+const { f0, jt, ss, poly, sm, fill, line, inkd, clipTo, cel, quad, rc, ell, blob, glow, dusk, ramp, outside, ceiling, wallShade, softRoom, SUN } = K;
 export const SIZE_MAX = 190;
 export const bedroom = BR;
 const DEF = { TABLE: "morning", CUFF: "morning", POST: "morning", SOUPB: "morning", SOUPI: "gold", FEED: "drained", FLOUR: "gold", UNDER: "gold", ARM: "gold", DOOR: "ember" };
@@ -45,28 +45,11 @@ export function moodOf(view, o = {}) {
   const l = o.light ?? DEF[view]; return l === "gold" ? ["gold", "drained", o.drain ?? 0] : l === "morning" ? ["morning"] : l === "drained" ? ["morning", "drained", 0.7] : ["candle"];
 }
 export const bodyLight = (view, o = {}) => (BED_VIEWS.includes(view) ? bedLight(view, o) : { TABLE: { x: 615, y: 590, col: M.skyLow, a: 0.5 }, DOOR: { x: 90, y: 1050, col: E.cHalo, a: 0.7 } }[view] ?? { x: 900, y: 300, col: M.skyLow, a: 0.5 });
-const GOLD = () => E.cHalo, SUN = () => mix(E.cFlame, E.cFlameCore, 0.45), COOLD = () => mix("#ffffff", E.vig, 0.72);
+const GOLD = () => E.cHalo, COOLD = () => mix("#ffffff", E.vig, 0.72);
 const strength = (kind, o) => ({ sun: kind === "gold" ? 1 - (o.drain ?? 0) : 0, day: kind === "morning" ? 1 : kind === "drained" ? 0.6 : 0, fire: o.fire ?? (kind === "gold" ? 0.62 * (1 - 0.85 * (o.drain ?? 0)) : { morning: 0.3, drained: 0.1, ember: 0.22, candle: 0.2 }[kind] ?? 0.2), dust: (o.dust ?? 1) });
 
 // ================================================================ parts of the kitchen
 // outside through an opening: sky, hill, (night: the lane's wall and a chestnut)
-function outside(x0, y0, x1, y1, t, o = {}) {
-  const w = x1 - x0, h = y1 - y0, X = (u) => x0 + u * w, Y = (v) => y0 + v * h; let s = `<path d="${poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])}" fill="${M.skyLow}"/>`;
-  if (o.night) {
-    const blue = mix(M.sky, E.irisB, 0), hi = mix(M.skyLow, E.halo, 0.3), wl = mix(M.stone, hi, 0.45), wd = mix(E.vig, M.skyLow, 0.5);
-    s = fill(poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), mix(blue, hi, 0.5)) + fill(blob(X(0.35), Y(0.42), w * 0.62, h * 0.2, 5), hi, 0.75) + fill(blob(X(0.3), Y(0.45), w * 0.38, h * 0.1, 8), mix(hi, E.rim, 0.25), 0.55);
-    for (let i = 0; i < 9; i++) s += `<path d="M${f0(X(hash(i * 3.1)))},${f0(Y(0.34 * hash(i * 5.7)))}h.1" stroke="${E.rim}" stroke-width="${3 + (i % 3)}" stroke-linecap="round" opacity="${0.5 + 0.1 * Math.round(4 * hash(Math.floor(t * 2) + i))}"/>`;
-    s += fill(sm([[X(-0.1), Y(0.62)], [X(0.2), Y(0.52)], [X(0.5), Y(0.58)], [X(0.8), Y(0.5)], [X(1.1), Y(0.56)], [X(1.1), Y(1)], [X(-0.1), Y(1)]], true, 0.4), wd);
-    const lf = (cx, cy, r, sd) => { const sway = Math.sin(t * 0.9 + sd) * 4, L = blob(cx + sway, cy, r, r * 0.78, sd, 0.2, 15); let b = ""; for (let i = 0; i < 12; i++) { const a = hash(sd + i) * 6.3, q = r * (0.3 + 0.62 * hash(sd + i * 3)); b += `M${f0(cx + sway + Math.cos(a) * q)},${f0(cy + Math.sin(a) * q * 0.78)}l${f0(r * 0.16)},${f0(-r * 0.09)}l${f0(r * 0.02)},${f0(r * 0.17)}z`; } return fill(L, mix(E.vig, M.leafD, 0.4)) + fill(b, mix(M.leafD, hi, 0.45), 0.8) + inkd(L, 4, sd); };
-    const tr = sm([[X(0.8), Y(0.78)], [X(0.84), Y(0.55)], [X(0.76), Y(0.36)], [X(0.7), Y(0.22)], [X(0.76), Y(0.2)], [X(0.84), Y(0.3)], [X(0.9), Y(0.16)], [X(0.96), Y(0.18)], [X(0.95), Y(0.4)], [X(0.98), Y(0.6)], [X(1.04), Y(0.8)]], true, 0.5);
-    s += cel(tr, mix(E.vig, M.bark, 0.45), { lit: mix(M.bark, hi, 0.6), sh: E.vig, dx: 12, dy: 0, l: 5, w: 5 }) + lf(X(0.66), Y(0.12), w * 0.27, 3) + lf(X(0.98), Y(0.08), w * 0.3, 7) + lf(X(0.42), Y(0.02), w * 0.2, 11);
-    s += K.granite([X(-0.1), Y(0.66), X(1.1), Y(0.83)], 23, { s: 0.42, k: 0.7 }) + fill(poly([[X(-0.1), Y(0.66)], [X(1.1), Y(0.66)], [X(1.1), Y(0.83)], [X(-0.1), Y(0.83)]]), mix(M.sky, hi, 0.35), 0.5) + line(sm([[X(-0.1), Y(0.655)], [X(0.25), Y(0.665)], [X(0.55), Y(0.65)], [X(1.1), Y(0.665)]], false), mix(M.moss, hi, 0.4), 13) + line(sm([[X(-0.1), Y(0.648)], [X(0.25), Y(0.658)], [X(0.55), Y(0.643)], [X(1.1), Y(0.658)]], false), mix(hi, E.rim, 0.4), 3.5);
-    s += fill(poly([[X(-0.1), Y(0.83)], [X(1.1), Y(0.83)], [X(1.1), Y(1.02)], [X(-0.1), Y(1.02)]]), mix(M.mudD, hi, 0.28)) + fill(sm([[X(0.05), Y(0.9)], [X(0.4), Y(0.87)], [X(0.62), Y(0.9)], [X(0.35), Y(0.93)]]), mix(hi, E.rim, 0.25), 0.8) + line(`M${f0(X(0.1))},${f0(Y(0.96))}q${f0(w * 0.4)},-12 ${f0(w * 0.8)},4`, E.vig, 6, 0.6);
-    return s;
-  }
-  s += fill(poly([[x0, y0], [x1, y0], [x1, Y(0.42)], [x0, Y(0.5)]]), M.sky) + fill(blob(X(0.7), Y(0.28), w * 0.4, h * 0.1, 4), M.cloud, 0.9) + fill(sm([[X(-0.1), Y(0.66)], [X(0.3), Y(0.54)], [X(0.7), Y(0.62)], [X(1.1), Y(0.52)], [X(1.1), Y(1.1)], [X(-0.1), Y(1.1)]], true, 0.4), M.hill) + fill(sm([[X(-0.1), Y(0.8)], [X(0.4), Y(0.74)], [X(1.1), Y(0.86)], [X(1.1), Y(1.1)], [X(-0.1), Y(1.1)]], true, 0.4), M.hillD);
-  return s;
-}
 // the small window over the sink stone, deep in the wall
 function smallWindow(x0, y0, x1, y1, t) {
   const g = 26, o = rc(x0 - g, y0 - g, x1 + g, y1 + g * 1.1, 4, 3, 80), cx = (x0 + x1) / 2, cy = lerp(y0, y1, 0.5), wd = (a, b, c, d, s) => cel(rc(a, b, c, d, s, 1.5, 60), M.wood, { sh: M.woodD, lit: M.woodLit, dx: 3, dy: 3, l: 3, w: 4, seed: s });
@@ -108,17 +91,7 @@ function tableTop(o) {
 const crumbs = (x, y, w, n, seed, c = M.bread) => line(Array.from({ length: n }, (_, i) => `M${f0(x + jt(seed + i, w))},${f0(y + jt(seed + i * 3, w * 0.22))}l${f0(2 + 4 * hash(i))},1`).join(""), c, 6) + line(Array.from({ length: f0(n / 2) }, (_, i) => `M${f0(x + jt(seed + i * 5, w))},${f0(y + jt(seed + i * 7, w * 0.22))}h.1`).join(""), mix(c, M.flour, 0.5), 5);
 function flourBoard(x, y, w, ring = 1) { const h = w * 0.3, d = quad([[x - w * 0.42, y - h / 2], [x + w * 0.42, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], 4, 2, 90); return cel(d, M.woodLit, { sh: M.wood, dx: 4, dy: 9, w: 5, l: 3, inner: fill(blob(x, y - 2, w * 0.4, h * 0.38, 6, 0.12, 17), M.flour) + fill(blob(x + 12, y + 8, w * 0.3, h * 0.2, 8, 0.12, 15), mix(M.flour, M.plasterD, 0.35), 0.45) + line(ell(x, y, w * 0.25, h * 0.24, 3, 0.03), mix(M.wood, M.flour, 0.25), 8, ring) + line(ell(x, y - 4, w * 0.265, h * 0.255, 4, 0.03), M.linenL, 3, 0.8 * ring) }) + line(Array.from({ length: 12 }, (_, i) => `M${f0(x + jt(i * 3, w * 0.6))},${f0(y + h * 0.62 + jt(i, 12))}h.1`).join(""), M.flour, 6, 0.9); }
 // ceiling: dark boards, joists coming at us, one big chestnut beam across at y
-function ceiling(y, seed = 1, o = {}) { const v = [540, y + 260], d = poly([[-90, -90], [1170, -90], [1170, y], [-90, y]]), P = (x) => { const u = (x - v[0]); return [v[0] + u * 2.6, -90]; }; let s = fill(d, mix(M.woodD, E.ink, 0.35)), l = ""; for (let i = -6; i <= 6; i++) { const x = 540 + i * 105, a = P(x); l += `M${f0(x)},${y}L${f0(a[0])},${a[1]}`; } s += line(l, E.ink, 5, 0.8) + line(l, M.woodD, 3, 0.7).replace("<path", '<path transform="translate(8 0)"');
-  for (const x of o.joists ?? [150, 520, 890]) { const a = P(x - 34), b = P(x + 34); s += K.plank([[a[0], a[1]], [x - 34, y], [x + 34, y], [b[0], b[1]]], seed + x, { c: mix(M.wood, M.woodD, 0.5), dx: 14, dy: 0, w: 6, knot: false }); }
-  return s + K.plank([[-95, y - 8], [1175, y - 14], [1175, y + 66], [-95, y + 72]], seed + 3, { c: mix(M.wood, M.woodD, 0.28), dy: 22, w: 7.5, n: 22 }); }
-const wallShade = (k, o = {}) => dusk(o.x ?? 600, o.y ?? 860, o.r0 ?? 380, o.r1 ?? 1180, { morning: mix(M.graniteD, E.vig, 0.15), drained: mix(M.graniteD, E.vig, 0.1), gold: mix(M.woodD, M.wood, 0.35), ember: mix(E.vig, M.woodD, 0.12), candle: E.vig }[k] ?? E.vig, o.k ?? 0.85, 1.25);
 // a soft, dark room behind a big face or hand: big quiet shapes, no ink
-function softRoom(y, t, S, o = {}) { const w = mix(M.plaster, M.plasterD, 0.55), d = o.dark ?? 0.42, q = (c, u = d) => mix(c, E.vig, u); let s = fill(poly([[-90, -90], [1170, -90], [1170, y + 40], [-90, y + 40]]), q(w));
-  s += fill(sm([[-90, 470], [120, 520], [230, 720], [180, 950], [260, y + 40], [-90, y + 40]], true, 0.4), q(M.granite, d + 0.16)) + fill(rc(-60, 760, 120, 860, 3) + rc(-90, 880, 190, 990, 4) + rc(-50, 1010, 170, 1110, 5), q(M.graniteLit, d + 0.12), 0.55) + fill(sm([[1170, 420], [1010, 520], [960, 800], [1020, 1020], [980, y + 40], [1170, y + 40]], true, 0.4), q(M.granite, d + 0.14)) + fill(rc(1000, 640, 1170, 750, 6) + rc(1030, 770, 1170, 880, 7) + rc(1000, 1030, 1170, 1140, 8), q(M.graniteLit, d + 0.12), 0.5);
-  s += fill(poly([[-90, -90], [1170, -90], [1170, 300], [-90, 330]]), q(M.woodD, d + 0.15)) + fill(rc(-90, 300, 1170, 400, 9, 5, 200), q(M.wood, d + 0.1)) + fill(poly([[-90, 306], [1170, 300], [1170, 318], [-90, 326]]), q(M.woodLit, d + 0.1), 0.6);
-  if (o.win) { const [a, b, c, e] = o.win; s += fill(rc(a - 24, b - 24, c + 24, e + 24, 2), q(M.graniteLit, d - 0.12)) + fill(rc(a, b, c, e, 3), mix(M.skyLow, E.vig, 0.1 + d * 0.3)) + fill(rc(a, (b + e) / 2 - 9, c, (b + e) / 2 + 9, 4) + rc((a + c) / 2 - 8, b, (a + c) / 2 + 8, e, 5), q(M.woodD)) + glow((a + c) / 2, (b + e) / 2, 420, mix(M.skyLow, SUN(), S.sun), 0.3 + 0.35 * S.sun); }
-  if (o.fire !== false) s += glow(-20, 1010, 420, E.cHalo, 0.7 * S.fire + 0.05, 1.1);
-  return s; }
 
 // ================================================================ the views
 const KV = {
@@ -266,6 +239,7 @@ const TAU = Math.PI * 2, grainAlong = K.grainAlong, grainAlong9 = (x0, x1, y0, y
 
 // ================================================================ light over everything
 export function houseLight(kind, o = {}) {
+  if (BED_VIEWS.includes(o.view)) return bedHouseLight(kind, o);
   const { t = 0, view = "TABLE", dust = 1, a = 1 } = o, S = strength(kind, o); let s = "";
   if (kind === "gold" && S.sun > 0.01) {
     const B = { TABLE: [[[1170, 380], [1170, 640], [120, 1560], [-40, 1330]], [[1170, 760], [1170, 900], [420, 1660], [240, 1560]]], UNDER: [], FLOUR: [[[1170, 40], [1170, 420], [-90, 1420], [-90, 960]]], SOUPI: [[[240, 440], [340, 470], [260, 1700], [-60, 1700]]], ARM: [[[780, 430], [920, 460], [420, 1800], [60, 1800]]] }[view] ?? [[[1170, 300], [1170, 620], [-90, 1500], [-90, 1160]]];
