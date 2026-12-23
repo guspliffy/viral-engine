@@ -8,9 +8,9 @@ export function draw(shot, t, x) { if (!S[shot]) throw new Error(`scene-b: no sh
 const push = (t, x, z0, z1, p, d = [0, 0]) => { const u = (t - x.t0) / (x.t1 - x.t0); return [lerp(z0, z1, u), p, [d[0] * u, d[1] * u], 0]; };
 // lightning: a hard first stroke, a gap, a second one, then it dies away
 const flash = (t, t0) => { const u = t - t0; return u < 0 ? 0 : u < 0.1 ? 1 : u < 0.19 ? 0.35 : u < 0.36 ? 0.95 : 0.95 * Math.exp(-(u - 0.36) * 3.2); };
-// SHOT 1 AND SHOT 31 ARE ONE PICTURE: the same push, per second
-export const FRONT_PUSH = { z0: 1, z1: 1.04, at: [600, 800], dur: 2.2333 };
-const frontCam = (u) => [lerp(FRONT_PUSH.z0, FRONT_PUSH.z1, u / FRONT_PUSH.dur), FRONT_PUSH.at, [0, 0], 0];
+// SHOT 1 AND SHOT 31 ARE ONE PICTURE: the push of shot 1 (legend-bd-scene-a.mjs "1") second for second; 31 runs on after shot 1's end, ever slower, so the mirror's right edge stays in the picture
+export const FRONT_PUSH = { z0: 1.002, z1: 1.042, at: [420, 900], dur: 2.2333 };
+const frontCam = (s) => { const { z0, z1, at, dur } = FRONT_PUSH, v = (z1 - z0) / dur, r = s - dur; return [r <= 0 ? z0 + v * s : z1 + 0.024 * (1 - Math.exp(-r * v / 0.024)), at, [0, 0], 0]; };
 
 // 18: lightning, the tree wide as a house. He brakes on "tree": the nose dips, the roots that hang over the road swing against the glass
 S["18"] = (t, x) => {
@@ -24,23 +24,24 @@ S["18"] = (t, x) => {
 // 19: behind him the dent rises, creaking, THEN the door swings open by itself. One step in the water, nobody
 S["19"] = (t, x) => {
   const c = x.cues, u0 = c.seatUp, d0 = c.backDoor, st = clamp((t - u0) / 0.95), step = (Math.floor(st * 5) + ez(clamp((st * 5 % 1) * 1.9))) / 5, press = 1 - (st >= 1 ? 1 : step) - 0.06 * pulse(t, u0 + 0.98, 3, 5), shiver = 0.09 * Math.max(0, pulse(t, d0 + 0.62, 5, 5)), door = ramp(t, d0, d0 + 0.85), jolt = pulse(t, d0 + 0.8, 3.2, 6);
-  const sp = t - (d0 + 1.02);
-  return K.rear({ t, press: clamp(press + shiver), door, over: "", cam: [lerp(1.02, 1.17, ramp(t, x.t0, x.t1)), [-40, 1180], [2.4 * jolt, 3 * jolt], 0], taxi: { lamp: door > 0 ? 0.2 + 0.8 * ez(ramp(t, d0 + 0.1, d0 + 0.3)) * (hash(Math.floor(t * 15)) > 0.25 || t > d0 + 0.5 ? 1 : 0.35) : 0 },
-    him: { breath: 0.15, sweat: 1, headYaw: 0, headPitch: 1.5 * er(t, u0 + 0.1, u0 + 0.5) - 2 * er(t, d0 + 0.05, d0 + 0.2), shrug: 0.25 * er(t, u0, u0 + 0.4) + 0.5 * er(t, d0 + 0.02, d0 + 0.14), look: [-0.1 * er(t, d0, d0 + 0.2), 0] } }) + (sp > 0 && sp < 0.75 ? stepInWater(64, 1498, sp) : "");
+  const sp = t - (d0 + 0.62), to = er(t, d0 - 0.1, d0 + 0.75);      // the step is heard and seen as soon as the door is open; the camera drifts to it
+  return K.rear({ t, press: clamp(press + shiver), door, over: sp > 0 && sp < 0.75 ? stepInWater(72, 1470, sp) : "", cam: [lerp(1.02, 1.07, ramp(t, x.t0, d0)) + 0.09 * to, [-60, 1180], [46 * to + 2.4 * jolt, 3 * jolt], 0], taxi: { lamp: door > 0 ? 0.2 + 0.8 * ez(ramp(t, d0 + 0.1, d0 + 0.3)) * (hash(Math.floor(t * 15)) > 0.25 || t > d0 + 0.5 ? 1 : 0.35) : 0 },
+    him: { breath: 0.15, sweat: 1, headYaw: 0, headPitch: 1.5 * er(t, u0 + 0.1, u0 + 0.5) - 2 * er(t, d0 + 0.05, d0 + 0.2), shrug: 0.25 * er(t, u0, u0 + 0.4) + 0.5 * er(t, d0 + 0.02, d0 + 0.14), look: [-0.1 * er(t, d0, d0 + 0.2), 0] } });
 };
 // a foot nobody sees comes down in the water: a crown of drops, a ring that runs out
 function stepInWater(x, y, s) {
-  const u = s / 0.7; let d = ""; for (let i = 0; i < 11; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 10)), v = 190 + 130 * hash(i * 3), px = x + Math.cos(a) * v * s * 0.72, py = y + Math.sin(a) * v * s * 1.5 + 620 * s * s, r = (3.6 + 4.6 * hash(i)) * (1 - 0.5 * u); if (py > y + 14) continue; d += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="${r1(r * 0.75)}" ry="${r1(r * 1.35)}"/>`; }
-  const ring = (k, w, a) => `<ellipse cx="${x}" cy="${y}" rx="${r1((14 + 92 * u) * k)}" ry="${r1((5 + 30 * u) * k)}" fill="none" stroke="${E.drop}" stroke-width="${r1(w * (1 - u))}" opacity="${r1(10 * a * (1 - u)) / 10}"/>`;
+  const u = s / 0.7; let d = ""; for (let i = 0; i < 11; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 10)), v = 300 + 190 * hash(i * 3), px = x + Math.cos(a) * v * s * 0.72, py = y + Math.sin(a) * v * s * 1.5 + 620 * s * s, r = (5 + 6.5 * hash(i)) * (1 - 0.5 * u); if (py > y + 14) continue; d += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="${r1(r * 0.75)}" ry="${r1(r * 1.35)}"/>`; }
+  const ring = (k, w, a) => `<ellipse cx="${x}" cy="${y}" rx="${r1((20 + 120 * u) * k)}" ry="${r1((7 + 40 * u) * k)}" fill="none" stroke="${E.drop}" stroke-width="${r1(w * (1 - u))}" opacity="${r1(10 * a * (1 - u)) / 10}"/>`;
   return `<clipPath id="stepw"><path d="M-20 460H168V1660H-20Z"/></clipPath><g clip-path="url(#stepw)">${ring(1, 9, 1)}${ring(0.55, 6, 0.9)}<g fill="${E.drop}" stroke="${E.ink}" stroke-width="1.6">${d}</g></g>`;
 }
 
 // 20: the warmest picture in the taxi. He pulls the towel off: only the back seat. A beat. He laughs, wipes his eyes. The three dents are still there
 S["20"] = (t, x) => {
   const c = x.cues, p0 = c.towelOff - 0.42, pl = ramp(t, p0, p0 + 1.3), e0 = x.word("L18", "empty.") + 0.12, eu = ramp(t, e0, e0 + 1.75), la = er(t, c.towelOff + 1.2, c.towelOff + 1.7), ha = la * (0.35 + 0.65 * (1 - er(t, x.t1 - 0.7, x.t1))), shake = ha * Math.abs(Math.sin((t - x.t0) * 11.5)), lamp = er(t, x.t0 + 0.12, x.t0 + 0.3);
+  const away = (u) => (u <= 0 || u >= 1 ? 0 : er(u, 0.01, 0.045) * (1 - er(u, 0.93, 0.97)));      // the arm goes up: the cloth is pulled flat, the dents come back when the hand is on the wheel again
   const free = pl > 0 && pl < 1 ? { do: "pull", u: pl, fly: false } : eu > 0 && eu < 1 ? { do: "eyes", u: eu } : undefined, up = er(t, x.t0 + 0.1, x.t0 + 0.35);
-  return K.frontIn({ t, mood: "hope", drive: 0, mirror: pl > 0.83 ? "empty" : "towel", pull: ramp(pl, 0.37, 0.82), pressed: 0.62, taxi: { lamp: 0.95 * lamp, warm: 0.45 + 0.35 * lamp, towelSince: 9 }, cam: push(t, x, 1.045, 1.0, [560, 620]),
-    him: { free, dashAt: [330, 2060], expr: expr(t, [[0, "dread"], [c.towelOff + 0.25, "eyesUp", 0.25], [c.towelOff + 0.95, "relief", 0.35], [c.towelOff + 1.35, "laughCry", 0.4]]), talk: x.talk("L19", t), sweat: 0.6, tear: 0.5 * er(t, e0 - 0.3, e0 + 0.6) * (1 - er(t, e0 + 0.9, e0 + 1.1)), headPitch: -9 * up * (1 - la) + 7 * er(t, e0, e0 + 0.4) * (1 - er(t, e0 + 1.3, e0 + 1.8)) + 2.5 * shake, headRoll: -4 * la * Math.sin((t - x.t0) * 2.3) , headYaw: -9 * er(t, p0 + 0.1, p0 + 0.45) * (1 - er(t, p0 + 0.9, p0 + 1.3)), shrug: 0.45 * (1 - er(t, c.towelOff + 0.7, c.towelOff + 1.3)) + 0.3 * shake, lean: 0.12 * la, blink: la > 0.3 ? 0 : blinkAt(t, 3) } });
+  return K.frontIn({ t, mood: "hope", drive: 0, mirror: pl > 0.83 ? "empty" : "towel", pull: ramp(pl, 0.29, 0.7), pressed: 0.7 * (1 - away(pl)) * (1 - away(eu)), taxi: { lamp: 0.95 * lamp, warm: 0.45 + 0.35 * lamp, towelSince: 9 }, cam: push(t, x, 1.045, 1.0, [560, 620]),
+    him: { free, mirror: { x0: 20, x1: 1000, y0: 262, y1: 738 }, dashAt: [330, 2060], expr: expr(t, [[0, "dread"], [c.towelOff + 0.25, "eyesUp", 0.25], [c.towelOff + 0.95, "relief", 0.35], [c.towelOff + 1.35, "laughCry", 0.4]]), talk: x.talk("L19", t), sweat: 0.6, tear: 0.5 * er(t, e0 - 0.3, e0 + 0.6) * (1 - er(t, e0 + 0.9, e0 + 1.1)), headPitch: -9 * up * (1 - la) + 7 * er(t, e0, e0 + 0.4) * (1 - er(t, e0 + 1.3, e0 + 1.8)) + 2.5 * shake, headRoll: -4 * la * Math.sin((t - x.t0) * 2.3) , headYaw: -9 * er(t, p0 + 0.1, p0 + 0.45) * (1 - er(t, p0 + 0.9, p0 + 1.3)), shrug: 0.45 * (1 - er(t, c.towelOff + 0.7, c.towelOff + 1.3)) + 0.3 * shake, lean: 0.12 * la, blink: la > 0.3 ? 0 : blinkAt(t, 3) } });
 };
 
 // 21: the white lamp dies; a beat; then the metal round it folds inward by itself, four jerks. Behind the glass he starts up; his door opens
@@ -48,7 +49,7 @@ S["21"] = (t, x) => {
   const c = x.cues, out = c.lampOut, u = t - out, lr = t < out - 0.62 ? 1 : t >= out ? 0 : [1, 0.25, 0.9, 0.1, 0.7, 1, 0.3, 0.8][Math.min(7, Math.floor((t - out + 0.62) / 0.0775))], jerk = c.dents.reduce((a, d, i) => a + pulse(t, d, 5.5, 7) * [1, 0.8, 1.1, 0.7][i], 0), d0 = c.dents[0], dr = ramp(t, c.dents[3] + 0.12, x.t1 - 0.02);
   const seen = er(t, out + 0.1, out + 0.3), up = er(t, d0 + 0.05, d0 + 0.22) - 0.12 * pulse(t, d0 + 0.22, 2.5, 5);
   return K.nose({ t, world: { way: 0, rain: 0.32, car: { right: u >= 0 ? "dead" : "white", lightR: lr, lightL: 1, dent: ramp(t, c.dentFrom, c.dentTo), driverDoor: ez(dr), inside: 0.75 + 0.25 * ez(dr), bounce: 7 * jerk, roll: 0.35 * jerk, wipe: BP.WIPE(t).a } },
-    cam: [1 + 0.05 * ramp(t, x.t0, x.t1) + 0.17 * er(t, out - 0.25, d0 + 1.1), [900, 1200], [3 * jerk, 5 * jerk], 0],
+    cam: [1 + 0.05 * ramp(t, x.t0, x.t1) + 0.075 * er(t, out - 0.25, d0 + 1.1), [905, 1200], [3 * jerk, 5 * jerk], 0],
     him: { towel: "none", expr: expr(t, [[0, "dadSmile"], [out - 0.45, "smileDies", 0.25], [out + 0.12, "puzzled", 0.25], [d0 + 0.04, "brake", 0.12], [c.dents[2], "dread", 0.3]]), headPitch: lerp(-2, 9, seen), headYaw: 7 * seen, look: [0.35 * seen, 0.5 * seen], lean: 0.5 * seen, shrug: 0.7 * up } });
 };
 
@@ -112,6 +113,6 @@ S["30"] = (t, x) => {
   return K.phone({ t, mood: ["hope", "night", 0.35], world: { near: 1, creep: 0.8, flash: 0 }, phone: { lit, girl: { k: 242 * lerp(1.1, 1.36, n), y: lerp(870, 925, n), pose: "lean", u: 0.35 + 0.65 * n, near: 0.35 + 0.6 * n, expr: expr(t, [[0, "puzzled"], [x.t1 - 0.45, "happy", 0.5]]), talk: x.talk("L29", t), look: [0.75 * sd - 0.1 * sm, -0.05], yaw: 10 * sd, pitch: -2, roll: 9 * tilt + 1.5 * Math.sin(t * 1.9), blink: blinkAt(t, 5) } }, cam: push(t, x, 1.0, 1.045, [541, 900]) });
 };
 
-// 31 = frame 0. His seat is free. In the mirror two
-S["31"] = (t, x) => { const s = t - x.t0; return K.frontIn({ t: s, mood: "night", drive: 0, driver: false, who: "both", light: LD.flicker(t, x.cues.lastOff, { off: true }), cam: frontCam(s), two: { y: 470 } }); };
+// 31 = frame 0. His seat is free. In the mirror two. Her eye goes out in 0.25 s (twice as fast as it came on), so 0.3 s of the dark pair is left before the black
+S["31"] = (t, x) => { const s = t - x.t0; return K.frontIn({ t: s, mood: "night", drive: 0, driver: false, who: "both", light: LD.flicker(t < x.cues.lastOff ? 0 : (t - x.cues.lastOff) * 2, 0, { off: true }), cam: frontCam(s), two: { y: 470 } }); };
 void M; void BD;

@@ -1,0 +1,9 @@
+# part B, shots 18-31 (composer SB, 23 Dec 2026): each looked at enlarged with film.mjs --crop, 23 Dec
+intended S20 ARM_RATIO driver.*  the forearms come toward the camera to the wheel, the towel and his eyes: upper arm foreshortened; crops 61.45-65.6 clean
+intended S22 ARM_RATIO driver.*  hand on the dent, elbow toward us; crops 70.6 and 73.5 clean
+intended S24 ARM_RATIO woman.*  she is 20 px high at the end of the road, arm lifted toward the mirror; crops 82.2 and 84.0 clean
+intended S26 ARM_RATIO girl.*  the frozen picture on the phone, 150 px wide, blocky on purpose
+intended S26 HAND_EDGE lady.in  root fingers feel in from the picture's edge: that is the shot
+intended S28 ARM_RATIO driver.*  forearm comes up from the lower edge, upper arm hangs behind the shoulder; 12 fps strip and crops 95.36-97.6 clean
+intended S30 ARM_RATIO girl.*  she holds the phone herself, both arms toward the camera and under the quilt; crops 99.4 and 101.9 clean
+intended S31 WRIST_BEND lady.R  her root hand comes from behind him and lies back on his shoulder; crop 102.15-105.75 clean
