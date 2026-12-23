@@ -58,8 +58,8 @@ export function waistband(low, high, c, cam, w) {
   return `<clipPath id="${id}"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z${chainHulls([H, H.map((p) => [p[0] + up[0], p[1] + up[1]])])[0]}"/></clipPath><g clip-path="url(#${id})">${body}</g>` + (rim.length > 2 ? taperLine(rim, w, { a: 0.15, b: 0.15 }) : "");
 }
 export const ringPts = (R, cam, m = 34) => { const c = cam.px(R.c), a = cam.dir(R.a), b = cam.dir(R.b), k = cam.k; return Array.from({ length: m }, (_, i) => { const t = Math.PI * 2 * i / m, x = Math.cos(t), y = Math.sin(t); return [c[0] + (a[0] * x + b[0] * y) * k, c[1] + (a[1] * x + b[1] * y) * k]; }); };
-export function neck(st, cam, skin, r) {
-  const { J, Ru, Rh } = solved(st), a = add(J.neck, mv(Ru, [0, -0.16, 0])), b = add(J.head, mv(Rh, [0, -0.28, -0.06])), R = (c, q) => ({ c, a: mv(Ru, [q, 0, 0]), b: mv(Ru, [0, 0, q]) }), E = [R(a, r * 1.04), R(L3(a, b, 0.4), r), R(b, r)].map((x) => ringPts(x, cam, 20));
+export function neck(st, cam, skin, r, low = -0.16) {   // low = how far it reaches down; an open collar shows it, so it ends higher there
+  const { J, Ru, Rh } = solved(st), a = add(J.neck, mv(Ru, [0, low, 0])), b = add(J.head, mv(Rh, [0, -0.28, -0.06])), R = (c, q) => ({ c, a: mv(Ru, [q, 0, 0]), b: mv(Ru, [0, 0, q]) }), E = [R(a, r * 1.04), R(L3(a, b, 0.4), r), R(b, r)].map((x) => ringPts(x, cam, 20));
   return blob(chainHulls(E), { f: mixc(skin.f, skin.s, 0.45), d: skin.s }, cam, "", { sh: 0.05 });
 }
 // the film head sits on the head joint: turn, nod and tilt come from the skeleton

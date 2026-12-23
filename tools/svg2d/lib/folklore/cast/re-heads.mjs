@@ -92,7 +92,7 @@ const FATHER = { ...COMMON, who: "father", skin: FSKIN, cap: JCAP, line: FLINE, 
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, arc = where shut lids meet (+1 a happy bow, -1 a resting one), bi / bo / ba = brow inner / outer / arch lift (+ up), kn = brows drawn together,
 //   mo = mouth open, ms = corners (+ smile, - down), mw = width, mr = roundness, mx = one-sided corner, tk = how far talk opens the mouth, jw = jaw pushed forward, sq = square crying mouth, bl = blush, iris = size, lx / ly = its own look, line = age lines ----------
-const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, mx: 0, sq: 0, bl: .35, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, jw: 0 };
+export const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, mx: 0, sq: 0, bl: .35, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, jw: 0 };
 export const JUN_EXPR = {
   calm: {}, lucky: { open: .84, low: 0, ms: 1, mw: 1.05, bi: .004, ly: .85, bl: .6 }, puzzled: { bi: .02, bo: -.012, ms: -.25, mw: .7, mx: .5, skew: 1 }, uneasy: { open: 1.04, bi: .042, bo: -.022, ms: -.45, mw: .72, iris: .94 },
   startled: { open: 1.3, bi: .036, bo: .026, ba: .012, mo: .055, mw: .56, mr: .9, ms: 0, iris: .82, bl: .1 }, honest: { open: .98, bi: .024, bo: -.008, ms: .2, mw: .85, bl: .4 },

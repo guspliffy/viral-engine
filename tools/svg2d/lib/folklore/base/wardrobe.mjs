@@ -5,6 +5,7 @@
 //   q = { st, cam, s, J, k, w, T, S (torso marks: phi, ring), n, iOf(h), K, Q (skirt marks), m }
 //            bareLegs: true (leg in the skin's colours under a short skirt)
 //            sock: true (the foot's sock lies over the shin), shorts: { c, from, to, skin, wide } (cloth over the thigh, 0..1 along the leg; the skin starts at `skin`)
+//            seamArt(q, X): what runs on over the hidden waist of a one-piece (a button line, the shade); X = marks from the skirt's 4th ring (0) up to the bodice's 3rd (X.n)
 //   pieces: ringsFor(prop, shape), grow(list, s), SHAPE.man | woman | child, roundCollar, standCollar, vNeck, onArm, sprig, diamonds, loose (long open hair)
 import { propOf, lerp, clamp, add, sub, mul, mv, unit, len, D2R } from "../../kit/skeleton.mjs";
 import { smoothRings, torsoRings, solved, skinOfRings, chainHulls, blob, footSvg, legRings } from "./figure.mjs";
@@ -41,16 +42,17 @@ export function person(spec) {
     // upper body
     const body = blob([...chainHulls(T.map((r) => ringPts(r, cam))), ...(P.top.extra?.(q) ?? [])], P.top.c, cam, P.top.marks?.(q) ?? "") + (P.onePiece ? seam(q) : "") + (P.top.over?.(q) ?? "") + fore.map(legArt).join("");
     const B = P.belt, belt = B ? waistband({ c: add(T[0].c, mv(s.Rl, [0, B.low ?? -0.06, 0])), a: mul(T[0].a, B.wide ?? 1.07), b: mul(T[0].b, B.wide ?? 1.07) }, { c: add(T[0].c, mv(s.Rl, [0, B.high ?? 0.07, 0])), a: mul(T[0].a, B.wide ?? 1.05), b: mul(T[0].b, B.wide ?? 1.05) }, B.c, cam, w * 0.9) + (towards(s, cam) ? "" : B.art?.(q) ?? "") : "";
-    const nk = neck(st, cam, spec.skin, P.neckR), co = P.collar?.(q) ?? {}, h = headArt(st, cam), hair = [].concat(P.hang ?? []).map((_, i) => (st.swing?.braid ? P.hair(st, cam, i) : { back: "", front: "" }));
+    const co = P.collar?.(q) ?? {}, nk = neck(st, cam, spec.skin, P.neckR, co.open ? 0.02 : undefined), h = headArt(st, cam), hair = [].concat(P.hang ?? []).map((_, i) => (st.swing?.braid ? P.hair(st, cam, i) : { back: "", front: "" }));
     const away = !K && cam.z(mv(s.Ru, [0, 1, 0])) < -0.5, lap = !K && Math.min(cam.z(J.kneeL), cam.z(J.kneeR)) - cam.z(J.pelvis) > 0.45, bk = co.back ?? "", fr = co.front ?? "";
     return { lower, ...(L ? { lowerSets: P.lowerSets(st) } : { lowerRings: K }), lowerOver: !P.splitLegs && (lap || away), torso: away ? nk + bk + fr + belt + body : bk + (co.open ? body + nk : nk + body) + belt + fr, headBack: h.back + hair.map((x) => x.back).join(""), headFront: (P.hairUnder ? hair.map((x) => x.front).join("") + h.front : P.hairOver ? h.front + hair.map((x) => x.front).join("") : hair.map((x) => x.front).join("") + h.front), at: h.at };
   };
   return P;
 }
 // a dress or a coat in one piece: the ink between skirt and bodice is covered by cloth, the outline stays
-function seam({ T, K, cam, k, P }) {
+function seam(q) {
+  const { T, K, cam, k, P } = q;
   const thin = (r, v) => ({ ...r, a: mul(r.a, v), b: mul(r.b, v) }), L = [K[3], K[2], K[1], K[0], T[0], T[1], T[2]], id = uid("s"), D = chainHulls(L.map((r) => ringPts(thin(r, 0.965), cam))).join(""), c = P.top.c;
-  return `<clipPath id="${id}"><path d="${D}"/></clipPath><g clip-path="url(#${id})"><path d="${D}" fill="${mixc(c.f, c.d, 0.62)}"/><path d="${chainHulls(L.map((r) => ringPts(thin(r, 0.985), cam))).join("")}" transform="translate(${f1(0.055 * k * (cam.lt ?? 1))} 0)" fill="${c.f}"/></g>`;
+  return `<clipPath id="${id}"><path d="${D}"/></clipPath><g clip-path="url(#${id})"><path d="${D}" fill="${mixc(c.f, c.d, 0.62)}"/><path d="${chainHulls(L.map((r) => ringPts(thin(r, 0.985), cam))).join("")}" transform="translate(${f1(0.055 * k * (cam.lt ?? 1))} 0)" fill="${c.f}"/>${P.seamArt ? P.seamArt(q, skinOfRings(L, cam)) : ""}</g>`;
 }
 
 // ---------- collars
@@ -63,7 +65,7 @@ export function standCollar(q, c, o = {}) {   // a stiff one that stands up, ope
   const side = (a, b) => { const d = G.patch(a, b, 0, 1, 2); return d ? blob([d], c, cam, "", { sh: 0.03, w: w * 0.85 }) : ""; }, E = [lo, hi].map((r) => ringPts(r, cam)), front = cam.z(mv(s.Ru, [0, 0, 1])) > -0.2;
   return { back: blob(chainHulls(E), { f: mixc(c.d, INK, 0.25), d: mixc(c.d, INK, 0.4) }, cam, "", { sh: 0.02, w: w * 0.85 }), front: (front ? side(g, 180) + side(-180, -g) : side(g, 360 - g)) };
 }
-export const shirtCollar = (q, shirt, skin) => shirtCollarOf(q.st, q.cam, q.T, q.n, q.S, shirt, skin, null, q.w);
+export const shirtCollar = (q, shirt, skin, z = 1) => shirtCollarOf(q.st, q.cam, q.T, q.n, q.S, shirt, skin, null, q.w, z);   // z = size (a child about 0.75)
 // the open throat: skin in a V down to height h0, its edge a band { c, w deg, dots }; all of it lies on the body
 export function vNeck(q, o) {
   const { S, n, iOf, w, k } = q, i0 = iOf(o.h0), W = o.w ?? 34, e = (v) => W * Math.pow(v, o.pow ?? 0.8), b = o.band ?? 0, skin = mixc(o.skin.f, o.skin.s, 0.3); let s = "";

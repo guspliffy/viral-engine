@@ -35,7 +35,7 @@ export function makeDad(o = {}) {
       const strap = (f0, f1_, i0, i1) => { const d = S.patch((v) => lerp(f0, f1_, v) - 6.5, (v) => lerp(f0, f1_, v) + 6.5, i0, i1, 10); return d ? `<path d="${d}" fill="${c.brace}" stroke="${INK}" stroke-width="${f1(w * 0.8)}" stroke-linejoin="round"/>` : ""; };
       const sh = iOf(5.17), mid = iOf(4.45), straps = strap(-29, -40, 0, sh) + strap(29, 40, 0, sh) + strap(180, 180, 0, mid) + strap(178, 141, mid, sh) + strap(182, 219, mid, sh) + strap(-178, -141, mid, sh);
       const body = blob(chainHulls(T.map((r) => ringPts(r, cam))), shirt, cam, plaid(S, c.bar, { nu: 11, nv: 9 }) + shade + (but ? taperLine(but, w * 0.6) : "") + btn + straps);
-      const nk = neck(st, cam, skin, 0.185), col = collar(st, cam, T, n, S, shirt, skin, c, w), h = headArt(st, cam);
+      const col = collar(st, cam, T, n, S, shirt, skin, c, w), nk = neck(st, cam, skin, 0.185, col.open ? 0.02 : undefined), h = headArt(st, cam);
       // belt line: the shirt goes into the trousers
       const wr = [{ c: add(T[0].c, mv(s.Rl, [0, -0.05, 0])), a: mul(T[0].a, 1.08), b: mul(T[0].b, 1.08) }, { c: add(T[0].c, mv(s.Rl, [0, 0.05, 0])), a: mul(T[0].a, 1.06), b: mul(T[0].b, 1.06) }], belt = waistband(wr[0], wr[1], tr, cam, w * 0.9);
       return { lower: LL[ord[0]].svg + LL[ord[1]].svg, lowerSets: [LL.L.R, LL.R.R], lowerOver: lap || away, torso: away ? nk + col.back + col.front + belt + body : col.back + (col.open ? body + nk : nk + body) + belt + col.front, headBack: h.back, headFront: h.front, at: h.at };
@@ -47,9 +47,9 @@ export function makeDad(o = {}) {
   }
 }
 // a shirt collar: a band round the neck, two points in front, the open throat between them
-export function collar(st, cam, T, n, S, shirt, skin, c, w) {
-  const s = solved(st), P = (x, y, z) => cam.px(add(T[n].c, mv(s.Ru, [x, y, z]))), fr = cam.rot(mv(s.Ru, [0, 0, 1])), front = fr[2] + 0.9 * cam.z(mv(s.Ru, [0, 1, 0])) * Math.abs(fr[1]) > -0.25, poly = (L, cor = 1) => path(L.map((p) => [p[0], p[1], cor]));
-  const band = [{ c: add(T[n].c, mv(s.Ru, [0, -0.1, -0.02])), a: mv(s.Ru, [0.36, 0, 0]), b: mv(s.Ru, [0, 0, 0.29]) }, { c: add(T[n].c, mv(s.Ru, [0, 0.07, -0.05])), a: mv(s.Ru, [0.265, 0, 0]), b: mv(s.Ru, [0, 0, 0.23]) }], ring = blob(chainHulls(band.map((r) => ringPts(r, cam))), { f: mixc(shirt.f, shirt.d, 0.25), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 });
+export function collar(st, cam, T, n, S, shirt, skin, c, w, z0 = 1) {
+  const s = solved(st), P = (x, y, z) => cam.px(add(T[n].c, mv(s.Ru, [x * z0, y * z0, z * z0]))), fr = cam.rot(mv(s.Ru, [0, 0, 1])), front = fr[2] + 0.9 * cam.z(mv(s.Ru, [0, 1, 0])) * Math.abs(fr[1]) > -0.25, poly = (L, cor = 1) => path(L.map((p) => [p[0], p[1], cor]));
+  const band = [{ c: add(T[n].c, mv(s.Ru, [0, -0.1, -0.02])), a: mv(s.Ru, [0.36 * z0, 0, 0]), b: mv(s.Ru, [0, 0, 0.29 * z0]) }, { c: add(T[n].c, mv(s.Ru, [0, 0.07, -0.05])), a: mv(s.Ru, [0.265 * z0, 0, 0]), b: mv(s.Ru, [0, 0, 0.23 * z0]) }], ring = blob(chainHulls(band.map((r) => ringPts(r, cam))), { f: mixc(shirt.f, shirt.d, 0.25), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 });
   if (!front) return { back: "", front: ring };
   const v = `<path d="${poly(Math.abs(fr[0]) > 0.82 ? [P(-0.24, 0.05, 0.05), P(0.24, 0.05, 0.05), P(0.17, -0.1, 0.27), P(0, -0.42, 0.42), P(-0.17, -0.1, 0.27)] : [P(-0.26, 0.04, -0.03), P(-0.2, 0.1, 0.17), P(0, 0.1, 0.25), P(0.2, 0.1, 0.17), P(0.26, 0.04, -0.03), P(0.17, -0.1, 0.27), P(0, -0.42, 0.42), P(-0.17, -0.1, 0.27)])}" fill="${mixc(skin.f, skin.s, 0.3)}" />`;
   const flap = (q) => [q, blob([poly([P(q * 0.27, 0.08, -0.04), P(q * 0.2, 0.0, 0.2), P(q * 0.03, -0.38, 0.4), P(q * 0.24, -0.46, 0.43), P(q * 0.4, -0.16, 0.24), P(q * 0.37, -0.02, -0.02)])], { f: mixc(shirt.f, shirt.d, 0.15), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 })];

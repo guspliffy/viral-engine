@@ -61,7 +61,7 @@ const H = {
   ear: [[-.315, .05, .5], [-.235, .06, .95], [-.02, .06, 1.1], [.2, .07, .95], [.375, .05, .4]], earF: [[.315, .05, .5], [.2, .05, .3], [.3, .05, 0], [-.3, .05, .02], [-.375, .05, .4]],
 };
 // eo eye open, low lower lid up, bi / bm / bo brow inner / middle / outer lift, fr frown lines, mo mouth open, ms corners up (- down), mw width, mr round, teeth clenched, lx / ly look added, ir iris size, fold the lines beside the mouth, tear
-const B0 = { eo: .92, low: 0, bi: 0, bm: 0, bo: 0, fr: 0, mo: 0, ms: -.12, mw: 1, mr: 0, teeth: 0, lx: 0, ly: 0, ir: 1, fold: .7, tear: 0, arc: -1 };
+export const B0 = { eo: .92, low: 0, bi: 0, bm: 0, bo: 0, fr: 0, mo: 0, ms: -.12, mw: 1, mr: 0, teeth: 0, lx: 0, ly: 0, ir: 1, fold: .7, tear: 0, arc: -1 };
 export const GMA_EXPR = {
   calm: {}, knowing: { eo: .86, bi: -.008, bm: .004, ms: -.3 }, narrowed: { eo: .58, low: .25, bi: -.026, bm: -.012, fr: .7, ms: -.4, mw: .95 }, command: { eo: .98, bi: -.034, bm: -.004, bo: .012, fr: 1, ms: -.35 }, whisper: { eo: .7, low: .1, bi: -.012, fr: .5, ms: -.1, mw: .85 },
   grim: { eo: .74, low: .15, bi: -.032, bm: -.01, fr: 1, ms: -.65, mw: .95, fold: 1 }, strain: { eo: .42, low: .35, bi: -.04, bm: -.012, fr: 1, ms: -.5, mw: 1.12, teeth: 1, mo: .045, fold: 1 }, afraid: { eo: 1.28, low: -.05, bi: .042, bm: .02, bo: -.012, fr: .4, mo: .03, ms: -.4, mw: .82, ir: .86 },
