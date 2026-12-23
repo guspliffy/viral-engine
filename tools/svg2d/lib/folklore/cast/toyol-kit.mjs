@@ -216,7 +216,7 @@ export function claw(pose, o = {}) {
   const B = lobes(bk, false) || { d: [], H: "", fl: "", cuticle: "" };
   const under = B.H + union([...bodies, ...B.d], { ...opt, inside: ins }) + weld + B.fl + B.cuticle + lobes(fr, true), over = lobes(ov, true);
   const at = { wrist: [X, Y], palm: S([.3, 0]), grip: S(Q.grip), tips: Q.F.map((f) => S(f[2])), hooks: Q.F.map((f) => S([f[2][0] + f[4][0], f[2][1] + f[4][1]])), thumb: S(Q.T[2]) };
-  logHand({ owner: o.owner ?? "toy", wrist: at.wrist, tip: at.tips[1], grip: at.grip, pose, headH: k, big: true, arm: !!o.armDrawn, cover: o.cover, holds: o.holds, touch: o.touch });
+  if (o.log !== false) logHand({ owner: o.owner ?? "toy", wrist: at.wrist, tip: at.tips[1], grip: at.grip, pose, headH: k, big: true, arm: !!o.armDrawn, cover: o.cover, holds: o.holds, touch: o.touch });
   return { svg: under + over, under, over, at };
 }
 export function wristFor(pose, o) { const g = poseOf(pose, o).grip, l = handLen(o.k ?? 430, o.size ?? 1), q = rot([g[0] * l, g[1] * (o.side ?? 1) * l], o.ang ?? 0); return [o.grip[0] - q[0], o.grip[1] - q[1]]; }
