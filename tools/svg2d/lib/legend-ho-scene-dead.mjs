@@ -166,8 +166,9 @@ function shot15(t, x) {
 }
 
 // ---------------------------------------------------------------- 16: run
+const RUNLUTE = { place: { c: [0, -0.8, -0.46], ax: [-0.62, -0.78, 0] } };   // 16: neck down on his back; with the neck up the pegs swing past his mouth when he stumbles
 function drag(S) {
-  const q = V.DRAG, G = HG.graves("DRAG", S.t, { rain: 0.7, travel: 600 * S.s, footprints: 1 }), f = TG.drag({ ...P3(q.hoichi), x: q.hoichi[0] - 26 * S.pull, y: q.hoichi[1] + 26 * S.pull, t: S.s + 0.2, lean: S.lean, boyAt: q.boy, hoichi: { head: S.head } }), hem = [lerp(930, 766, S.grab), lerp(1500, 1335, S.grab)];
+  const q = V.DRAG, G = HG.graves("DRAG", S.t, { rain: 0.7, travel: 510 * S.s, footprints: 1 }), f = TG.drag({ ...P3(q.hoichi), x: q.hoichi[0] - 26 * S.pull, y: q.hoichi[1] + 26 * S.pull, t: 0.85 * S.s + 0.2, lean: S.lean, lute: RUNLUTE, boyAt: q.boy, hoichi: { head: S.head } }), hem = [lerp(930, 766, S.grab), lerp(1500, 1335, S.grab)];
   const g = D.grasp({ t: S.t, u: S.out, points: [[930, 1130, 1130, 1010, 170], [900, 1330, 1120, 1420, 185], [560, 1560, 700, 1800, 175], [760, 1480, 940, 1740, 200], [300, 1600, 400, 1820, 160]], hem, gets: 3, getsAt: S.getsAt });
   return G.back + HG.sorted(G, [{ y: 1500, svg: g.back }, { y: q.feetY, svg: `<g transform="translate(44 0) rotate(${HO.lerp(-5, -11, S.pull).toFixed(2)} ${q.hoichi[0]} ${q.feetY})">${f.svg}</g>` }]) + g.front + G.front + G.light;
 }

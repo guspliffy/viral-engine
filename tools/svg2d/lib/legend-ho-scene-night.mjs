@@ -38,7 +38,7 @@ function seen(t, s) {
 }
 // 2, 27. his face, very big. s = { slide null | [x, y, ang] (2: the flat glove BEHIND his glass head), one, two (27: the way of the two gloves: 0 away, .3 there, .55 closed, .6 has the ear, 1 gone with it), lift (shoulders up: .15 = 14 px), press 0..1 (lips white, the chin trembles), expr, look, sweat, tear, twitch, swallow, breath, glow, cam }
 // the glove comes flat, fingers together, the BACK of the hand to us (slow at first), lies over the ear like a hand that takes a shell, bends, goes away with it; warm light leaks out between the fingers
-const way = (u) => { const p = R(u, 0, 0.3), e = ease(p ** 1.45), c = ease(R(u, 0.3, 0.55)), g = ease(R(u, 0.65, 1)); return { here: u > 0 && u < 1, close: 0.04 + 0.38 * c + 0.1 * g, face: lerp(4, 26, c), spread: lerp(5, 3, c), out: 640 * (1 - e) + 700 * g, dn: 210 * (1 - e) + 230 * g, turn: 16 * (1 - e) + 12 * g, has: u >= 0.6, off: lerp(118, 52, c), warm: ease(R(u, 0.4, 0.62)) }; };
+const way = (u) => { const p = R(u, 0, 0.3), e = ease(p ** 1.15), c = ease(R(u, 0.3, 0.55)), g = ease(R(u, 0.65, 1)); return { here: u > 0 && u < 1, close: 0.04 + 0.38 * c + 0.1 * g, face: lerp(4, 26, c), spread: lerp(5, 3, c), out: 470 * (1 - e) + 610 * g, dn: 210 * (1 - e) + 230 * g, turn: 16 * (1 - e) + 12 * g, has: u >= 0.6, off: lerp(118, 52, c), warm: ease(R(u, 0.4, 0.62)) }; };
 const SHUT = (t, a) => ({ lid: 0.02, eh: 1.08, mc: -0.18 - 0.1 * a * Math.sin(t * 37), mw: 0.92 - 0.03 * a, press: 1, bi: 0.95, by: 0.05, wr: 0.8, low: 0.4 + 0.12 * a * Math.sin(t * 43) });   // shutTight with a mouth that trembles
 function face(t, s) {
   const one = s.one ?? 0, two = s.two ?? 0, a = way(one), b = way(two);
@@ -189,7 +189,7 @@ const SHOT = {
     return luteTop(t, { tremble: br ? 0 : 0.15 + 0.85 * ease(R(t, x.t0 - 0.1, s - 0.05)), snap: u, still: br ? s : t, dust: br ? R(t, s, s + 0.5) : 0, drop: 0.12 + 0.75 * R(t, d0, d1 + 0.05), cam: { z: z + (br ? 0.02 * Math.exp(-(t - s) * 14) : 0), at: [540, 1080] } });
   },
   29(t, x) {   // he walks away from us: the same man, smaller, his head sinks toward the line of the eyes
-    const [a] = x.cues.walkOut, u = Math.max(-0.1, t - a), k = 212 / (1 + 0.47 * u), ph = u / 1.5 + 0.1, foot = 862 + 5.38 * k;   // he goes: 212 -> 109 px a head, over the threshold (y 1560) at 1.35 s, a heavy step every 0.75 s
+    const [a] = x.cues.walkOut, u = Math.max(-0.1, t - a), k = 212 / (1 + 0.47 * u), ph = u / 1.5 + 0.28, foot = 862 + 5.38 * k;   // he goes: 212 -> 109 px a head, over the threshold (y 1560) at 1.35 s, a heavy step every 0.75 s
     return boyBack(t, { sam: [744 + 5 * u + 7 * Math.sin(ph * TAU), foot - 7.1 * k + 6 * Math.cos(ph * 2 * TAU), k], phase: ph, glow: 0.95 + 0.05 * Math.sin(t * 2.1), crabs: 60 * Math.max(0, u), blink: t > x.t0 + 1.1 && t < x.t0 + 1.35 ? Math.sin(Math.PI * R(t, x.t0 + 1.1, x.t0 + 1.35)) : 0, look: [K(t, [[x.t0 + 0.3, 0], [x.t0 + 0.75, 0.6], [x.t0 + 1.5, 0.1]]), 0.1], cam: { z: K(t, [[x.t0 - 0.4, 1], [x.t1 + 0.4, 1.07]]), at: [560, 960] } });
   },
 };
