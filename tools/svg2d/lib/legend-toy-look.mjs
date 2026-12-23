@@ -61,6 +61,7 @@ const TKEYS = new Set(TABLE.map((r) => r[0]));
 export const M = {}; let A = 0, B = 0, U = 0;
 const idx = (k) => { const i = typeof k === "number" ? k : MOODS[k]; if (i === undefined) throw new Error(`toyol look: no mood "${k}" (have ${NAMES.join(", ")})`); return i; };
 export const threat = () => lerp(TH[A], TH[B], U);
+export const moodNow = () => [NAMES[A], NAMES[B], U];      // the two moods of this frame and the way between them (the house reads its light from it)
 export function mood(a = "lamp", b = a, u = 0) {
   A = idx(a); B = idx(b); U = clamp(u);
   L.mood(threat() * 0.7);

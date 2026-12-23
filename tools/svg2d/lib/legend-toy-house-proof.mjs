@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as TY from "./legend-toy-look.mjs";
 import * as TP from "./legend-toy-plan.mjs";
+import * as TH from "./legend-toy-house.mjs";
 const f = (v) => Math.round(v * 10) / 10, REF = fileURLToPath(new URL("../../../storyboards/series/legend/toyol/design/ref/", import.meta.url));
 export const svgRoot = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
 const VS = Object.keys(TP.CAMS);
@@ -38,6 +39,13 @@ export function grey(view) {
   for (let i = 1; i < 6; i++) s += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".3" fill="none"/>`;
   return svgRoot(s);
 }
+// one finished frame of the room; ov = with the ovals
+export function frame(view, mood = "lamp", o = {}, t = 1, ov = true) {
+  TY.resetIds(); const m = mood.split(">"); TY.mood(m[0], m[1] ?? m[0], +(m[2] ?? 0)); const H = TH.room(view, t, o);
+  const tb = ["TABLE", "CLOTH", "BOWLS"].includes(view) ? (() => { const c = H.cam, r = TP.ROOM.table, h = r.h, q = c.poly([[r.x[0], r.y[0], h], [r.x[1], r.y[0], h], [r.x[1], r.y[1], h], [r.x[0], r.y[1], h]]), p = c.poly([[r.x[1], r.y[0], h], [r.x[1], r.y[1], h], [r.x[1], r.y[1], h - 5], [r.x[1], r.y[0], h - 5]]); return [[p, TY.M.woodD], [q, TY.M.wood]].map(([k, col]) => (k.length > 2 ? `<path d="M${k.map((v) => v.map(f)).join("L")}Z" fill="${col}" stroke="#0f0e14" stroke-width="5"/>` : "")).join(""); })() : "";
+  return svgRoot(TY.defs() + H.out + H.back + H.mid + tb + (ov ? stand(view, { a: 0.82 }) : "") + H.front + H.light + TY.grade() + TY.vignette() + TY.grain(3));
+}
+const kb = (view, o = {}) => { TY.resetIds(); const H = TH.room(view, 1, o); return Math.round((H.out + H.back + H.mid + H.front + H.light).length / 1024); };
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 export async function sheet(tiles, file, { cols = 4, tw = 290, lab = 20 } = {}) {
@@ -59,4 +67,10 @@ export async function sheet(tiles, file, { cols = 4, tw = 290, lab = 20 } = {}) 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), cmd = a[0], oi = a.indexOf("--out"), OUT = oi > 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
   if (cmd === "grey") await sheet([{ svg: grey("BED"), label: "BED" }, { img: REF + "key-i7-mirrored.jpg", label: "key i7" }, ...VS.slice(1).map((v) => ({ svg: grey(v), label: v }))], OUT + "/house-grey.jpg", { cols: 7, tw: 164 });
+  const M4 = { MORN: "morning", TABLE: "soft", HANDS: "cold", WALL: "cold", FOOT: "cold", JARW: "sun", EYES: "moon", FLICK: "moon", CRACK: "rain", PILLOW: "moon", EDGE: "moon", CLOTH: "moon", BOWLS: "soft", TENT: "moon", NECK: "moon" };
+  const T = (view, mood = M4[view] ?? "lamp", o = {}, ov = true, t = 1) => ({ svg: frame(view, mood, o, t, ov), label: `${view} ${mood} ${kb(view, o)}K` });
+  if (cmd === "BED") await sheet([T("BED", "lamp", {}, false), { img: REF + "key-i7-mirrored.jpg", label: "key i7" }, T("BED"), T("BED", "cold"), T("BED", "sun", { sunLine: 1, sunAt: [600, 620] }), T("BED", "moon")], OUT + "/house-BED.jpg", { cols: 3, tw: 390 });
+  if (cmd === "views") await sheet(["FACE", "FLOOR", "MAMA", "SIDE", "JAR", "MORN", "HAND", "TABLE", "HANDS", "WALL", "FOOT", "JARW", "EYES", "FLICK", "CRACK", "PILLOW", "EDGE", "CLOTH", "BOWLS", "TENT", "NECK"].map((v) => T(v, undefined, v === "JARW" ? { sunLine: 1, sunAt: [560, 700] } : {})).concat([T("TABLE", "rain"), T("SIDE", "moon"), T("FLOOR", "moon")]), OUT + "/house-views.jpg", { cols: 8, tw: 143 });
+  if (cmd === "light") await sheet([0, 1, 2, 3, 4, 5].map((i) => ({ svg: frame("JARW", "sun", { sunLine: Math.min(1, 0.4 + i * 0.2), sunAt: [860 - i * 75, 1330 - i * 130] }, 1 + i * 0.25), label: `sun blade ${i}` })).concat([0, 1, 2, 3, 4, 5].map((i) => ({ svg: frame("BED", `cold>sun>${i / 5}`, { dawn: i / 5, lamp: 0.62 * (1 - i / 5) }, 1 + i * 0.5, false), label: `dawn ${i / 5}` }))), OUT + "/house-light.jpg", { cols: 6, tw: 194 });
+  if (cmd === "some") await sheet(a.slice(1, oi > 0 ? oi : undefined).map((q) => { const [v, m, j, ov] = q.split(";"); return T(v, m || undefined, j ? JSON.parse(j) : {}, ov !== "0"); }), OUT + "/house-some.jpg", { cols: 4, tw: 296 });
 }
