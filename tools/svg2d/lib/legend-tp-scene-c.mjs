@@ -196,7 +196,7 @@ const SHOTS = {
     return smell({ t, sniff: sn, itX: -34 * seg(s, 0, 0.25) - 12 * sn, roll: 12 * snap(lin(s, 0.68, 0.82)), close: c, shut: s < 1.02 ? 1 : 1 - seg(s, 1.02, 1.12), expr: "dread", shake: 2 + 3 * c, paDx: 16 * g, paDy: -14 * g, cam: push(x, 1.02, 1.08, [560, 960]) });
   },
   "21a": (t, x) => {   // three pulls: fast, dead still, fast; her words fall into the stillness
-    const s = t - x.t0, L = LS(x, "L21"), pulls = [0.04, 0.88, 2.0], d = 0.62, ph = pulls.reduce((v, a) => v + lin(s, a, a + d) * 0.9999, 0), n = pulls.filter((a) => s >= a).length, phase = n ? n - 1 + lin(s, pulls[n - 1], pulls[n - 1] + d) * 0.9999 : 0, up = over(s, 0.3, 0.45, 0.06), j = pulls.map((a) => shakeAt(t, x.t0 + a + 0.05, 7, 0.24)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]]);
+    const s = t - x.t0, L = LS(x, "L21"), pulls = [0.04, 0.88, 2.0], d = 0.62, ph = pulls.reduce((v, a) => v + lin(s, a, a + d) * 0.9999, 0), n = pulls.filter((a) => s >= a).length, phase = n ? n - 1 + lin(s, pulls[n - 1], pulls[n - 1] + d) * 0.9999 : 0, up = 1, j = pulls.map((a) => shakeAt(t, x.t0 + a + 0.05, 7, 0.24)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]]);
     return drag({ t, phase, scr: s * 1.5 + ph * 1.5, paLook: s > 1.4 ? [-0.9, -0.7] : [0.7, -0.4], expr: s > 1.4 ? { from: "beg", to: "horror", u: seg(s, 1.4, 1.55) } : "beg",
       ada: { up, blink: s < 0.9 ? 0 : undefined, u: seg(t, L(0) - 0.1, L(0) + 0.08), sway: 1.5 * S(s * 4.6) * (1 - 0.55 * seg(s, 1.2, 1.7)), talk: x.talk("L21", t), expr: s < 1.1 ? "terror" : "shout" }, cam: plus(push(x, 1.01, 1.07, [1080, 960]), j) });
   },
