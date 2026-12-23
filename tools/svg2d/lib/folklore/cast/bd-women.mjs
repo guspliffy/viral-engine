@@ -57,14 +57,14 @@ export const WOMAN_PROP = { ...grow(MAMA_PROP, .93), H: 5.85, hip: 2.95, knee: 1
 export function makeWoman(o = {}) { return midLocks(womanSpec(o)); }
 function womanSpec(o) {
   const c = colour(M.dress, M.dressS, M.dressL), SK = { f: M.yskin, s: M.yskinS, l: M.yskinL }, prop = { ...WOMAN_PROP }, wetC = mix(M.dress, "#7f979c", .5), ln = mixc(c.d, E.ink, .42), nk = prop.shoulder - .06, CH = { f: M.yskin, s: mix(M.yskin, M.yskinS, .35), l: M.yskinL };
-  const patch = (X, f, i, rf, ri, seed) => { if (X.seen(f, i) < .1) return ""; const P = Array.from({ length: 9 }, (_, j) => { const a = j / 9 * Math.PI * 2, r = .75 + .5 * hash(seed + j * 3.7); return X.pt(f + Math.cos(a) * rf * r, clamp(i + Math.sin(a) * ri * r, 0, X.n)); }); return `<path d="${curve(P)}" fill="${wetC}" opacity=".5"/>`; };
+  const patch = (X, f, i, rf, ri, seed) => { if (X.seen(f, i) < .1) return ""; const P = Array.from({ length: 9 }, (_, j) => { const a = j / 9 * Math.PI * 2, r = .75 + .5 * hash(seed + j * 3.7); return X.pt(f + Math.cos(a) * rf * r, clamp(i + Math.sin(a) * ri * r, 0, X.n)); }); return `<path d="${curve(P)}" fill="${wetC}" opacity=".4"/>`; }, side = (X, a, n0, n1, op) => { const d = X.patch((v) => a + 9 * Math.sin(v * 9 + 1) * (1 - v * .4) - 6 * v, 96, n0, n1, 12); return d ? `<path d="${d}" fill="${c.d}" opacity="${op}"/>` : ""; };
   const crease = (X, L, z, w) => { const p = X.line(L.map(([f, v]) => [f, v * X.n]), .1); return p ? taperLine(p, w * z, { col: ln, a: .15, b: .6 }) : ""; };
   return person({
     id: o.id ?? "woman", kind: "woman", prop, handLen: .43, headSize: 1, skin: SK, hangOut: .16, neckR: .135, rings: ringsFor(prop, SHAPE.woman, { w: .98 }), waist: prop.hip + .36, skirtLen: 1.86, onePiece: true,
-    top: { c, marks: (q) => shade(q.S, q.n, c.d, .45) + patch(q.S, -8, q.n * .62, 26, q.n * .1, 3) + patch(q.S, 34, q.n * .3, 15, q.n * .12, 8) + (q.st.wetArt === false ? "" : "")
+    top: { c, marks: (q) => shade(q.S, q.n, c.d, .45) + side(q.S, 50, 0, q.n * .8, .34) + patch(q.S, -8, q.n * .62, 26, q.n * .1, 3) + patch(q.S, 34, q.n * .3, 15, q.n * .12, 8)
       + crease(q.S, [[-34, .74], [-16, .66], [4, .69]], .8, q.w) + crease(q.S, [[30, .72], [12, .58], [2, .55]], .7, q.w) + crease(q.S, [[-52, .5], [-36, .3], [-30, .14]], .7, q.w) + crease(q.S, [[48, .46], [36, .26], [33, .12]], .7, q.w) + crease(q.S, [[-8, .3], [-4, .16], [-5, .06]], .6, q.w)
       + scoop(q, nk - .13, CH) },
-    skirt: { rings: skirtOf([[0, .375, .305], [.1, .42, .35], [.35, .5, .43], [.7, .58, .5], [1, .65, .56]]), c, marks: (q) => shadeLow(q.Q, q.m, c.d, .42) + folds(q.Q, q.m, c.d, [-140, 140, 62, -68, 24, -30], .5, .12) + patch(q.Q, -12, q.m * .55, 16, q.m * .13, 12) + patch(q.Q, 40, q.m * .78, 13, q.m * .12, 17)
+    skirt: { rings: skirtOf([[0, .375, .305], [.1, .42, .35], [.35, .5, .43], [.7, .58, .5], [1, .65, .56]]), c, marks: (q) => shadeLow(q.Q, q.m, c.d, .42) + side(q.Q, 47, 0, q.m, .4) + folds(q.Q, q.m, c.d, [-140, 140, 62, -68, 24, -30, 2], .5, .12) + patch(q.Q, -12, q.m * .55, 16, q.m * .13, 12) + patch(q.Q, 40, q.m * .78, 13, q.m * .12, 17)
       + [-58, -36, -14, 9, 31, 54].map((f, i) => crease(q.Q, [[f, .03], [f * 1.05, .12], [f * 1.1 + 2, .2 + .16 * hash(i + 2)]], .62, q.w)).join("") + [[-24, .4], [16, .36], [46, .45]].map(([f, v]) => crease(q.Q, [[f, .97], [f * .97, .75], [f * .9, v]], .72, q.w)).join("") + hline(q.Q, q.m * .955, mixc(c.d, E.ink, .15), q.w * .4) },
     seamArt: (q, X) => shadeLow(X, X.n, c.d, .42) + (() => { const L = X.line([-88, -60, -30, 0, 30, 60, 88].map((f, i) => [X.at(3).mid + f, X.n * .52 + (i % 2 ? .06 : -.04)]), -.2); return L ? taperLine(L, q.w * .75, { a: 0, b: 0, col: ln }) : ""; })() + [-50, -26, -6, 18, 42].map((f, i) => crease(X, [[f, .5], [f * .98, .78], [f * .94, .98]], .5 + .1 * (i % 2), q.w)).join(""),
     collar: (q) => ({ front: underJaw(q, SK, CH), open: true }),
@@ -118,10 +118,10 @@ export function girlBody(pose, o0 = {}) {
   const st = { P, pos: [0, 0, 0], yaw: o.bodyYaw ?? 0, t, pose: { root: [0, .3 - .03 * sink, 0], feet: { L: { ball: [-.3, .13, .62], yaw: -70 }, R: { ball: [.3, .1, .8], yaw: 70 } }, hands: {}, legPole: [1.4, .35, .5], pitch: 3 + 14 * lean + 3 * sink, bend: 4 + 10 * lean + 13 * sink, side: -2.5 * up * (1 - sink), breath: br * (1 - .5 * sink), breathAmp: .02 } };
   const W = (x, y, z) => { const h = solved(st).J.head; return [h[0] + x, h[1] + y, h[2] + z]; };   // hh from the head: x to screen right, y up
   // screen left: flat on the blanket beside her, takes her weight
-  const bl = { p: W(-.96, -1.6, .16), aim: [-.5, -.8, .3], palm: [.25, -.6, -.8], pose: "relax", pole: [.7, -.2, -.5] };
+  const bl = { p: W(-.96, -1.6, .16), aim: [-.5, -.8, .3], palm: [.25, -.6, -.8], pose: "relax", pole: [.35, -1, -.4] };
   if (lean > 0) { const ph = { p: W(-1.16, -1.3, .62), aim: [-.75, -.1, .7], palm: [1, 0, .4], pose: "hold", pole: [.4, -1, 0] }; blendReach(st, "R", bl, within(st, "R", ph), lean, { arc: 0, via: [-.1, 0, .2], aimVia: [-.3, .1, .8] }); } else { const q = within(st, "R", bl); reach(st, "R", q.p, q); }
   // screen right: in her lap, or up and waving
-  const lap = within(st, "L", { p: W(.44, -1.78, .34), aim: [-.45, -.85, .3], palm: [-.2, -.4, -1], pose: "relax", pole: [.8, -.3, -.4] });
+  const lap = within(st, "L", { p: W(.44, -1.78, .34), aim: [-.45, -.85, .3], palm: [-.2, -.4, -1], pose: "relax", pole: [.5, 0, -.75] });
   if (up > 0) { const on = sm(.55, 1, up), w = Math.sin(t * 11.5) * on, g = (14 + 17 * w) * Math.PI / 180, wv = within(st, "L", { p: W(.82 + .06 * w, -.52 - .015 * Math.abs(w), .3), aim: [Math.sin(g), Math.cos(g), .1], palm: [-.1, 0, 1], pose: "palm", pole: [1, -.8, .1] }); blendReach(st, "L", lap, wv, up, { arc: 0, via: [.28, 0, .25], aimVia: [.2, .2, .9] }); } else reach(st, "L", lap.p, lap);
   const pitch = (o.pitch ?? 0) + 7 * sink, roll = (o.roll ?? 0) + 3 * up * (1 - sink) + 1.2 * Math.sin(t * .9) + 5 * lean, S = stage(st, { ...o, y: o.y + .1 * o.k * sink + .012 * o.k * br, pitch, roll }, "girl");
   return { svg: S.svg, back: "", front: S.svg, at: S.at, notes: S.R.notes, cam: S.cam };
@@ -156,7 +156,7 @@ export function womanBody(pose, o0 = {}) {
   } else {
     const st = standing(P, { t, yaw: o.bodyYaw ?? -24, pose: { root: [0, p.hip - .12, 0], side: 6, bend: -6, twist: -10, feet: { L: { ball: [.42, 0, .1], yaw: 24 }, R: { ball: [-.42, .02, .5], yaw: -12 } }, breath: 1, breathAmp: .02 } }), w = W(st);
     const a = within(st, "R", { p: w(-.02, .2, .82), aim: [.85, .5, .1], palm: [0, -.1, 1], pose: "palm", pole: [.9, .1, .3] }), b = within(st, "L", { p: w(.95, -.75, .7), aim: [.6, .6, .5], palm: [0, .1, 1], pose: "palm", pole: [.8, -.7, 0] }); reach(st, "R", a.p, a); reach(st, "L", b.p, b); st.hands.R.touch = { id: "woman" };
-    P.head = (s0, q) => { const h = womanHead({ ...q, ...s0.headO, yaw: -34, pitch: -4, roll: 9, blink: 1, leaf: 0, wet: 0, t }); keep.woman = h.at; return { ...h, front: h.front + flung(s0.headO, k) }; };
+    P.head = (s0, q) => { const h = womanHead({ ...q, ...s0.headO, yaw: -34, pitch: -4, roll: 9, blink: 1, leaf: 0, wet: 0, t }); keep.woman = h.at; keep.locks = ""; return { ...h, front: h.front + flung(s0.headO, k) }; };
     S = stage(st, { ...o, lt: o.lt ?? 1 }, "woman");
   }
   void extra; const svg = S.svg + over; return { svg, back: "", front: svg, at: S.at, notes: S.R.notes, cam: S.cam };
