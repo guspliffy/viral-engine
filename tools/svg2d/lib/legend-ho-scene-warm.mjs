@@ -119,11 +119,13 @@ function awake(t, s) {
 }
 // 36, 37: drops burst on the bare arm
 function splash(t, a, b, k, amount) { if (amount <= 0) return ""; let g = ""; for (let i = 0; i < 9; i++) { const T0 = 0.34, q = t / T0 + i * 0.37, c = Math.floor(q), u = q - c, w = HO.hash(i * 5.3 + c * 2.7), x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w) - 0.1 * k; if (u < 0.35) { const v = u / 0.35; g += `<path d="M${n1(x + 3)} ${n1(y - (1 - v) * 150 - 46)}L${n1(x)} ${n1(y - (1 - v) * 150)}" stroke="${E.water}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`; } else { const v = (u - 0.35) / 0.65, r = (0.05 + 0.1 * v) * k; for (const d of [-1, -0.25, 0.7]) g += `<circle cx="${n1(x + d * r * 1.25)}" cy="${n1(y - r * (1.1 - Math.abs(d) * 0.5) * 4 * v * (1 - v) * 1.4)}" r="${n1(4.6 * (1 - 0.6 * v))}" fill="${E.water}" opacity="${n1((1 - v) * 10) / 10}"/>`; } } return `<g opacity="${amount}">${g}</g>`; }
-// the last signs run off the arm: black threads that grow, let go and fall
-function threads(t, a, b, k, wash) { let g = ""; for (let i = 0; i < 9; i++) { const u = clamp(wash * 1.55 - 0.62 * HO.hash(i * 4.7 + 1)); if (u <= 0.02 || u >= 1) continue; const w = 0.12 + 0.8 * (i + 0.5) / 9, x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w) + 0.1 * k, top = y + 2.1 * k * Math.max(0, u - 0.45) ** 2, l = k * (0.06 + 0.6 * Math.min(u, 0.6)), wv = (v) => 0.018 * k * Math.sin(v * 5 + i * 2 + t * 2.4), r = 0.02 * k * (1 - 0.45 * u), P = [0, 0.3, 0.6, 0.85, 1].map((v) => [x + wv(v), top + l * v, r * [0.25, 0.55, 0.7, 1, 0.7][[0, 0.3, 0.6, 0.85, 1].indexOf(v)]]); g += `<path d="M${P.map((p) => `${n1(p[0] - p[2])} ${n1(p[1])}`).join("L")}Q${n1(P[4][0])} ${n1(P[4][1] + 2 * r)} ${n1(P[4][0] + P[4][2])} ${n1(P[4][1])}L${P.slice(0, 4).reverse().map((p) => `${n1(p[0] + p[2])} ${n1(p[1])}`).join("L")}Z" fill="${E.mark}" stroke="${E.mark}" stroke-width="2" stroke-linejoin="round" opacity="${n1(10 * Math.min(1, 3 * (1 - u))) / 10}"/>`; } return g; }
+// the last signs run off the arm: a few long black threads that grow out of the marks, let go and drip; a wet light on each, so they are seen against the night
+function threads(t, a, b, k, wash) { let g = ""; for (let i = 0; i < 5; i++) { const c = wash * 1.75 - 0.17 * [1, 3, 0, 4, 2][i], u = c > 1 ? c - 1 + 0.35 : c; if (u <= 0.02 || u >= 1) continue; const w = 0.4 + 0.72 * (i + 0.5) / 5, x = lerp(a[0], b[0], w), y = lerp(a[1], b[1], w) + 0.085 * k, top = y + 1.3 * k * Math.max(0, u - 0.5) ** 2, l = k * 0.86 * Math.min(u, 0.62), wv = (v) => 0.016 * k * Math.sin(v * 5 + i * 2 + t * 2.4) * v, r = 0.031 * k * (1 - 0.35 * u), Q = [[0, u < 0.5 ? 1.5 : 0.3], [0.12, 0.8], [0.4, 0.55], [0.75, 0.6], [0.9, 1.15], [1, 0.8]].map(([v, q]) => [x + wv(v), top + l * v, r * q]), op = n1(10 * Math.min(1, 2.6 * (1 - u))) / 10;
+  const z = Q.at(-1), d = `M${Q.map((p) => `${n1(p[0] - p[2])} ${n1(p[1])}`).join("L")}Q${n1(z[0])} ${n1(z[1] + 2.4 * r)} ${n1(z[0] + z[2])} ${n1(z[1])}L${Q.slice(0, -1).reverse().map((p) => `${n1(p[0] + p[2])} ${n1(p[1])}`).join("L")}Z`, dr = ((t * 1.7 + i * 0.43) % 1), dy = z[1] + 0.06 * k + 0.32 * k * dr * dr;
+  g += `<g opacity="${op}"><path d="${d}" fill="${E.mark}" stroke="${E.mark}" stroke-width="3" stroke-linejoin="round"/><path d="M${n1(Q[2][0] - Q[2][2] * 0.4)} ${n1(Q[2][1])}L${n1(Q[4][0] - Q[4][2] * 0.4)} ${n1(Q[4][1])}" stroke="${E.water}" stroke-width="3" stroke-linecap="round" opacity=".55"/><ellipse cx="${n1(z[0])}" cy="${n1(dy)}" rx="${n1(0.02 * k)}" ry="${n1(0.032 * k)}" fill="${E.mark}" opacity="${n1((1 - dr) * 10) / 10}"/></g>`; } return g; }
 function begA(t, s) {
-  const A = V.BEG.A, f = T.beg({ ...P3(A.hoichi), yaw: 40, t, tug: s.tug, boyAt: [700, 1080], rainArm: [1.64, 0.46, 0.6], hoichi: { washOff: s.wash, head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch } }, boy: { head: { talk: s.shout } } }), h = f.at.hoichi;
-  return onPorch("BEG.A", t, {}, none, () => f.svg + threads(t, h.elbowR, h.wristR, 250, s.wash) + splash(t, h.elbowR, h.wristR, 250, 1));
+  const f = T.holdBack({ x: 360, y: 660, k: 360, t, tug: s.tug, low: 0.82, boyAt: [590, 1300], hoichi: { washOff: s.wash, head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch, blink: 0 } }, boy: { head: { talk: s.shout } } }), h = f.at.hoichi;
+  return onPorch("BEG.A", t, {}, none, () => glowAt(lerp(h.elbowL[0], h.wristL[0], 0.8), h.wristL[1] + 40, 400, 0.6, HO.mix(E.water, E.deep, 0.25)) + f.svg + threads(t, h.elbowL, h.wristL, 330, s.wash) + splash(t, h.elbowL, h.gripL, 330, 1));
 }
 function begB(t, s) {
   const B = V.BEG.B, f = T.beg({ ...P3(B.hoichi), t, tug: s.tug, stroke: s.stroke, off: s.off, boyAt: [760, 1150], hoichi: { sleeve: "long", head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch } }, boy: { head: s.boyHead ?? {} } });
@@ -223,7 +225,7 @@ const S = {
   },
   36(t, x) {
     const C = x.cues, [m0, m1] = C.marksRun, mum = clamp(0.45 + 0.75 * Math.sin(t * 9.1) * Math.sin(t * 3.1 + 0.6));
-    const s = { tug: 0.95, wash: lin(m0 - 0.25, m1 + 0.1, t), expr: { from: "listen", to: "smile", u: 0.3 + 0.5 * ss(x.t0, x.t1, t) }, yaw: 4 + 3 * Math.sin(t * 0.9), pitch: -5, shout: mum };
+    const s = { tug: 0.95, wash: lin(m0 - 0.25, m1 + 0.1, t), expr: { from: "listen", to: "smile", u: 0.6 + 0.4 * ss(x.t0, x.t1, t) }, yaw: 4 + 3 * Math.sin(t * 0.9), pitch: -5, shout: mum };
     return cam({ z: lerp(1, 1.055, x.u), at: [560, 900] }, begA(t, s));
   },
   37(t, x) {
