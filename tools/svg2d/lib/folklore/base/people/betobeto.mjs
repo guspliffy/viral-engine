@@ -3,7 +3,7 @@
 //   import { person3, boots, mitten, makeMio, makeTaro, makeMan } from "./folklore/base/people/betobeto.mjs";      BT.resetIds(); BT.mood(..) first: every colour is read from BT.M at the moment of drawing
 //   person3(who, move, t, view, o) -> { svg, at }       one person in one shot. who "mio" | "taro" | "man"; t = seconds since the move began; view = a name of BP.VIEWS (head x, y, k, yaw come from there) or { x, y, k, yaw }
 //     PLACE   o.x o.y o.k o.yaw win over the view (animate them: running toward us = k grows). x, y = the head centre of the UPRIGHT person; a bow, a hop, a fall move away from there by themselves.
-//             o.ground px: the feet stand on this line (wins over y). o.tilt .06 = how far we look down
+//             o.ground px: the feet stand on this line (wins over y). Taro in WINDOW, OPEN, SHOUT, THROUGH, BOLT, LAST stands on the floor of the view by himself: give no k, no y. o.tilt .06 = how far we look down
 //     FACE    o.expr (names in bt-heads.mjs, or { from, to, u }), o.look [lx, ly], o.talk, o.blink (left out = seeded blinks), o.tears, o.frost, o.snow, o.lamp (lantern light from below), o.rim { side, col, a }, o.headYaw / headPitch / headRoll (deg, added)
 //     HANDS   o.grips { L: [x, y], R: [x, y] } px on the screen: that hand (L, R = THEIR left, right) goes there, as far as the arm is long (at.miss tells the px that are left). o.reachU 0..1 how far on the way (default: the move's own clock)
 //             o.held { R: (grip [x, y], ang) => svg } a thing drawn directly UNDER that hand, thumb on top (lantern stick, horse)
@@ -11,7 +11,7 @@
 //     o.T     { name: seconds } the clock of a move, see below.  o.seed      o.H 1920 = the picture's height (legs wholly below it are not drawn)
 //   at = { head, mouth, eyeL, eyeR, crown, chin, neck, shoulders {L, R}, elbows {L, R}, mitts {L, R} (the grips), wrists {L, R}, belt (middle of the hem in front), bell (where the red cord ends: hang the bell here), back [hem L, hem R, shoulder R, shoulder L]
 //          (jacket from behind, for ice), arms { L, R: [shoulder, elbow, wrist, grip] }, feet {L, R} (soles), scarf (collar middle), miss {L, R}, ground, k }      screen px
-//   MOVES   every person: stand (weight shifts, breath; o.shiver 0..1) | stiff (shoulders up, both hands on the lantern's stick) | hug (fists at the chest, shiver) | run (o.step .3 s per step, o.lean, o.lantern true = the R arm holds it out in front, o.lookBack 0..1, o.stumble 0..1) | walk (o.step .46)
+//   MOVES   every person: stand (weight shifts, breath; o.shiver 0..1) | stiff (shoulders up, both hands on the lantern's stick) | hug (fists at the chest, shiver) | run (o.step .3 s per step, o.lean, o.lantern true = the R arm holds it out in front, o.lookBack 0..1, o.stumble 0..1) | walk (o.step .46; o.lantern true = carries it low in front, stand too)
 //   mio     bowOut  T { down: .1, up: null } bows, one arm (o.hand "R") held out: go ahead; o.aside hh = first steps sideways (T.aside 0, + = to their left)        lookUp  T { at: .1 }
 //           armOut  T { out: .3, sink: 2.6 } an arm (o.hand "L") held out over a fence, then sinks          throwGrab  T { hit: .25, look: 1.1 } throws herself forward, both arms at o.grips, then looks down at them
 //   taro    tiptoe  T { hops: [..], wipe: [t0, t1] } at a window, on his toes, one hand wipes, the other one up on the sill (at.mitts.L: the horse)      search  T { wait: .3 } looks left, right, through her
@@ -19,7 +19,8 @@
 //           bolt    T { slam: .75, clack: 1.25 } falls in, throws himself against the door (grips), draws the bolt, back against it, screams       slideSit T { go: .2, sit: 1.5 } slides down a wall and sits, arms round his knees; o.wall px = where the wood is
 //           handUp  T { up: .5, touch: 1.1, push: 1.5 } from behind, one hand up to the bolt (grips.R)
 //   man     lift    T { hands: .1, head: .9 } bent, looks at his own hands, lifts his head      bow T { down: .5, up: 2 } deep, the hat covers the face
-//   boots(o) -> { svg, at: { L, R (sole middles), hemL, hemR } }   Mio's two straw boots + trouser hems. o = { mode "side" (walk by o.phase in steps: whole = both stand; o.planted true) | "above" | "slide" (o.u 0..1 sideways), x, y (sole of the body's middle), k = boot length px, t, dir 1 | -1, snow 0..1 }
+//   boots(o) -> { svg, at: { L, R (sole middles), hemL, hemR, bell [x, y], bellR, belt, mitts } }   Mio from the scarf down on two big close boots: her walking body, jacket hem, the bell on its cord (o.bell false: hang your own at at.bell; o.body false: boots + trousers alone).
+//          o.held (grip, ang) => svg: she carries the lantern on its stick in front of her (shots 2, 5b): (g) => { const l = PR.lantern({ x: g[0] + 90, y: g[1] + 210, r: 105, t, stick: { hand: g } }); return l.back + l.front; }     o = { mode "side" (walk by o.phase in steps: whole = both stand; o.planted true) | "above" | "slide" (o.u 0..1 sideways), x, y (sole of the body's middle), k = boot length px, t, dir 1 | -1, snow 0..1 }
 //   mitten(o) -> { back, front, at }   one big mitten on a stick (STICK, k 520): x, y = the grip, k = px per mitten length, ang of the stick, open 0..1, side 1 | -1 (thumb), frost 0..1; draw back, the stick, front
 //   people: makeMio({ id, scarf: false }), makeTaro({ socks }), makeMan({ cape: false, hat: false }) work with every move of MOVES and scene().
 // ===================================================================
@@ -27,6 +28,8 @@ import * as BT from "../../../legend-bt-look.mjs";
 import * as BP from "../../../legend-bt-plan.mjs";
 import { mioHead, taroHead, manHead, MIO_EXPR, TARO_EXPR, MAN_EXPR, B0, blinkAt } from "../../cast/bt-heads.mjs";
 import { scarf } from "../../cast/bt-mice-scarf.mjs";
+import { boots as closeBoots, mitten } from "../../cast/bt-people-close.mjs";
+import { bell as brassBell } from "../../../legend-bt-props.mjs";
 import { person, ringsFor, onArm, armBandArt, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
 import { shade, vline, feelings, trousers } from "../garments.mjs";
 import { path as soft } from "../../cast/kun-hands.mjs";
@@ -105,22 +108,22 @@ export function makeMio(o = {}) {
 }
 const st0 = (q) => q.st;
 function scarfAt(st, cam) { const s = solved(st), b = cam.rot(mv(s.Ru, [0, 0, 1])), u = cam.dir(mv(s.Ru, [0, 1, 0])), p = cam.px(add(s.J.neck, mv(s.Ru, [0, 0.2, 0.02]))); return { x: p[0], y: p[1], k: cam.k, yaw: Math.atan2(b[0], b[2]) / D2R, ang: Math.atan2(u[0], -u[1]) / D2R * (Math.hypot(...u) > 0.4 ? 1 : 0) }; }
-const bellAt = (st) => { const a = surf(st, st.P.rings[1].h, BELL.phi, 0.02), t = st.swayBell ?? 0; return { a: a.p, b: add(a.p, add([0, -BELL.down, 0], mv(Ry(st.yaw ?? 0), [0.1 * t, 0, 0.06]))), n: a.n }; };
+const bellAt = (st) => { const a = surf(st, st.P.rings[1].h, st.bellPhi ?? BELL.phi, 0.02), t = st.swayBell ?? 0; return { a: a.p, b: add(a.p, add([0, -BELL.down, 0], mv(Ry(st.yaw ?? 0), [0.1 * t, 0, 0.06]))), n: a.n }; };
 const cord = (st, cam) => { const q = bellAt(st); if (cam.z(q.n) < -0.05) return {}; const a = cam.px(q.a), b = cam.px(q.b), k = cam.k, L = [a, [lerp(a[0], b[0], 0.4) + 0.015 * k, lerp(a[1], b[1], 0.5)], b].map((p) => p.slice(0, 2)); return { front: taperLine(L, 0.075 * k, { a: 0, b: 0 }) + taperLine(L, 0.045 * k, { a: 0, b: 0, col: M.cord }) + `<path d="${dot(a, 0.05 * k)}" fill="${M.cord}" stroke="${INK}" stroke-width="${f1(0.016 * k)}"/>` }; };
 const frogs = (q, L) => L.map((v) => { const i = v * q.n; if (q.S.seen(0, i) < 0.25) return ""; const a = q.S.pt(-7, i), b = q.S.pt(7, i), w = q.w * 0.9; return `<path d="M${P1(a)}L${P1(b)}" stroke="${INK}" stroke-width="${f1(w * 1.9)}" stroke-linecap="round"/><path d="M${P1(a)}L${P1(b)}" stroke="${M.cord}" stroke-width="${f1(w)}" stroke-linecap="round"/><path d="${dot(b, w * 0.95)}" fill="${M.jacketL}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>`; }).join("");
 const folds2 = (G, k, c) => `<path d="${[[-60, -30, 0.35], [25, 50, 0.55], [100, 130, 0.45], [-150, -120, 0.5]].map(([a, b, v]) => G.strip((x) => lerp(a, (a + b) / 2, x), (x) => lerp(b, (a + b) / 2, x), G.n * v, G.n * 0.97, 5, true)).join("")}" fill="${c}" opacity=".6"/>`;
 
 // ================================================================== TARO, 6
-export const TARO_PROP = { H: 4.9, hip: 2.0, knee: 1.12, ankle: 0.2, shoulder: 3.42, neck: 3.64, head: 4.4, sw: 0.37, hw: 0.225, ua: 0.72, fa: 0.64, hand: 0.44, foot: 0.52, hunch: 0 };
-const COAT = [[-0.2, 0.53, 0.45], [-0.04, 0.55, 0.46], [0.16, 0.54, 0.45], [0.38, 0.53, 0.43], [0.6, 0.53, 0.41, 0.01], [0.82, 0.53, 0.385, 0.01], [0.97, 0.49, 0.33], [1.09, 0.41, 0.27, -0.01], [1.18, 0.29, 0.21, -0.01], [1.23, 0.2, 0.17]];
+export const TARO_PROP = { H: 4.6, hip: 1.78, knee: 1.0, ankle: 0.2, shoulder: 3.05, neck: 3.26, head: 3.99, sw: 0.4, hw: 0.25, ua: 0.68, fa: 0.6, hand: 0.42, foot: 0.52, hunch: 0 };
+const COAT = [[-0.16, 0.63, 0.51], [-0.02, 0.645, 0.525], [0.16, 0.63, 0.52], [0.38, 0.61, 0.5], [0.6, 0.595, 0.47, 0.01], [0.82, 0.58, 0.43, 0.01], [0.97, 0.535, 0.37], [1.09, 0.45, 0.3, -0.01], [1.18, 0.32, 0.23, -0.01], [1.23, 0.21, 0.18]];
 export function makeTaro(o = {}) {
   const prop = { ...TARO_PROP }, socks = !!o.socks;
   const P = person({
     id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1.2, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 11 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
     top: { c: C.coat, marks: (q) => shade(q.S, q.n, M.coatD, 0.5) + quilt(q, q.S, [0.2, 0.38, 0.56, 0.74].map((v) => v * q.n), mixc(M.coatD, INK, 0.05)) + vline(q.S, 4, 0, q.n, mixc(M.coatD, INK, 0.4), q.w * 0.8) + pockets(q) + coatButtons(q) + band(q, q.S, 0, q.n * 0.05, M.coatD) },
-    leg: trousers(prop, { w: 0.53, d: 0.4, r: socks ? [0.3, 0.27, 0.22] : [0.3, 0.31, 0.19], hem: socks ? 0.9 : 0.7, up: 0.26 }), legC: C.pants, sock: !socks, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
-    arm: { widths: [0.215, 0.22, 0.21, 0.2], cloth: () => C.coat, cuff: 0, inside: (q) => cuffBand(q, false, M.coatD), foreInside: (q) => cuffBand(q, true, M.coatD) },
-    foot: socks ? { w: 0.135, h: 0.18, ankle: 0.11, shaft: 0.115, up: 0.45, col: () => SOCK } : bootFoot(0.92, 0.46), head: headOf(taroHead, 5),
+    leg: trousers(prop, { w: 0.58, d: 0.45, r: socks ? [0.33, 0.3, 0.25] : [0.33, 0.33, 0.24], hem: socks ? 0.88 : 0.78, up: 0.24 }), legC: C.pants, sock: false, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
+    arm: { widths: [0.24, 0.245, 0.235, 0.215], cloth: () => C.coat, cuff: 0, inside: (q) => cuffBand(q, false, M.coatD), foreInside: (q) => cuffBand(q, true, M.coatD) },
+    foot: socks ? { w: 0.135, h: 0.18, ankle: 0.11, shaft: 0.115, up: 0.45, col: () => SOCK } : bootFoot(0.98, 0.32), head: headOf(taroHead, 5),
   });
   P.skin = (st) => (st?.bare ?? socks ? C.skin : C.tmitt);
   return dressed(P, (st, cam) => puffCollar(st, cam));
@@ -129,13 +132,13 @@ const SOCK = { get f() { return mixc(M.snowL, M.wallIL, 0.35); }, get d() { retu
 const pockets = (q) => [-1, 1].map((g) => { const S = q.S, i0 = q.n * 0.14, i1 = q.n * 0.33, L = (f, i) => [g * f, i]; if (S.seen(g * 36, q.n * 0.25) < 0.2) return ""; const pts = [L(20, i1), L(54, i1), L(54, i0), L(37, i0 - q.n * 0.01), L(20, i0)].map(([f, i]) => S.pt(f, i)); return `<path d="${poly(pts)}" fill="${M.coatD}" opacity=".45"/>` + taperLine([...pts, pts[0]], q.w * 0.55, { a: 0, b: 0, col: mixc(M.coatD, INK, 0.45) }) + taperLine([pts[0], pts[1]].map((p) => [p[0], p[1] + 0.05 * q.k]), q.w * 0.45, { a: 0, b: 0, col: mixc(M.coatD, INK, 0.3) }); }).join("");
 const coatButtons = (q) => [0.16, 0.4, 0.62, 0.84].map((v) => { const i = v * q.n, f = 13; if (q.S.seen(f, i) < 0.2) return ""; const p = q.S.pt(f, i); return `<path d="${dot(p, 0.042 * q.k)}" fill="${M.woodD}" stroke="${INK}" stroke-width="${f1(q.w * 0.5)}"/>`; }).join("");
 function patch(G, k, w, a) {   // one patch on each knee, sewn on with big stitches
-  const L = a === "L", f0 = L ? -34 : -46, f1b = L ? 44 : 32, i0 = G.n * (L ? 0.55 : 0.52), i1 = G.n * (L ? 0.75 : 0.72), D = G.patch(f0, f1b, i0, i1, 5, 12); if (!D) return ""; const c = L ? M.patchA : M.patchB; let st = "";
+  const L = a === "L", f0 = L ? -20 : -38, f1b = L ? 38 : 20, i0 = G.n * (L ? 0.55 : 0.52), i1 = G.n * (L ? 0.7 : 0.67), D = G.patch(f0, f1b, i0, i1, 5, 12); if (!D) return ""; const c = L ? M.patchA : M.patchB; let st = "";
   for (const [f, i, df, di] of [[-24, 0.15, 0, 1], [0, 0.12, 0, 1], [22, 0.15, 0, 1], [-24, 0.85, 0, 1], [0, 0.88, 0, 1], [22, 0.85, 0, 1]]) { const g = f + (L ? 5 : -7), z = lerp(i0, i1, i); if (G.seen(g, z) < 0.25) continue; void df; void di; const p = G.pt(g, z - G.n * 0.018), r = G.pt(g, z + G.n * 0.018); st += `M${P1(p)}L${P1(r)}`; }
   return `<path d="${D}" fill="${c}" stroke="${INK}" stroke-width="${f1(w * 0.75)}" stroke-linejoin="round"/><path d="${st}" stroke="${mixc(c, "#ffffff", 0.45)}" stroke-width="${f1(w * 0.55)}" stroke-linecap="round"/>`;
 }
 // the high soft collar: a padded ring that stands round the chin, open in front
 function puffCollar(st, cam) {
-  const s = solved(st), n = st.P.rings.length - 1, T = torsoRings(st)[n], k = cam.k, R = (h, a, b, z = 0) => ({ c: add(T.c, mv(s.Ru, [0, h, z])), a: mv(s.Ru, [a, 0, 0]), b: mv(s.Ru, [0, 0, b]) }), rows = [R(-0.2, 0.36, 0.32), R(-0.08, 0.41, 0.37, 0.01), R(0.08, 0.41, 0.375, 0.02), R(0.2, 0.385, 0.36, 0.03), R(0.27, 0.35, 0.33, 0.035)], G = skinOfRings(rows, cam), c = C.coat, w = Math.max(3.5, 0.026 * k), fr = cam.z(mv(s.Ru, [0, 0, 1]));
+  const s = solved(st), n = st.P.rings.length - 1, T = torsoRings(st)[n], k = cam.k, R = (h, a, b, z = 0) => ({ c: add(T.c, mv(s.Ru, [0, h, z])), a: mv(s.Ru, [a, 0, 0]), b: mv(s.Ru, [0, 0, b]) }), rows = [R(-0.2, 0.42, 0.36), R(-0.09, 0.48, 0.42, 0.01), R(0.05, 0.49, 0.43, 0.02), R(0.17, 0.465, 0.415, 0.02), R(0.25, 0.42, 0.385, 0.02)], G = skinOfRings(rows, cam), c = C.coat, w = Math.max(3.5, 0.026 * k), fr = cam.z(mv(s.Ru, [0, 0, 1]));
   const back = blob([G.patch((v) => -180, () => 180, 0, 4, 6)].filter(Boolean), { f: mixc(c.d, INK, 0.2), d: mixc(c.d, INK, 0.4) }, cam, "", { w }), g = (v) => 4 + 16 * v * v;
   const half = (a, b) => { const d = G.patch(a, b, 0, 4, 8, 3); return d ? blob([d], c, cam, [-120, -60, -30, 34, 66, 120, 160].map((f) => vline(G, (v) => f, 0.6, 3.5, mixc(M.coatD, INK, 0.1), w * 0.5, { a: 0.5, b: 0.5 })).join("") + hline(G, 3.35, M.coatL, w * 0.55), { w, sh: 0.05 }) : ""; };
   const front = fr > -0.35 ? half((v) => -180, (v) => -g(v)) + half(g, () => 180) : half(() => 14, () => 346); void P1;
@@ -217,8 +220,11 @@ const grip = (st, S, o, cam, def, q = {}) => (o.grips?.[S] ? atPx(st, S, o.grips
 function shuffle(P, yawAt, t, w) { const T = 0.26, feet = {}; for (const [S, ph] of [["L", 0], ["R", 0.5]]) { const x = t / T + ph, i = Math.floor(x), u = x - i, m = clamp((u - 0.45) / 0.55), y = lerp(yawAt((i - ph) * T), yawAt((i + 1 - ph) * T), ease(m)), now = yawAt(t), d = y - now, far = Math.abs(yawAt((i + 1 - ph) * T) - yawAt((i - ph) * T)), b = mv(Ry(d), [sdOf(S) * w, 0, 0.47 * P.foot]); feet[S] = { ball: [b[0], 0.16 * hump(m) * clamp(far / 40), b[2]], yaw: d + sdOf(S) * 8, planted: m <= 0 || far < 1 }; } return feet; }
 const T0 = (o, d) => ({ ...d, ...(o.T ?? {}) });
 
+// the right arm in front, low: the lantern on its short stick (stand, walk with o.lantern)
+const carry = (st, w = 0) => reach(st, "R", toward(st, "R", { at: [-0.04, -0.3 + 0.02 * w, 0.8] }).p, { aim: F0(st, [0.12, 0.1, 1]), palm: F0(st, [0.2, -1, 0]), pose: "fist", swing: 25 }), carried = (st, o) => { if (o.lantern) carry(st); return st; };
+
 const ACT = {
-  stand(a, t, o) { const s = Math.sin(t / 5.6 * TAU + (o.seed ?? 0)), q = Math.tanh(2 * s); return body(a, t, o, { x: 0.05 * q, roll: 2.2 * q, side: -1.6 * q, twist: 1.8 * q, hyaw: 3 * q, tilt: 1.6 * q, nod: 1.5, hL: { fwd: 0.08 + 0.03 * q }, hR: { fwd: 0.08 - 0.03 * q } }); },
+  stand(a, t, o) { const s = Math.sin(t / 5.6 * TAU + (o.seed ?? 0)), q = Math.tanh(2 * s); return carried(body(a, t, o, { x: 0.05 * q, roll: 2.2 * q, side: -1.6 * q, twist: 1.8 * q, hyaw: 3 * q, tilt: 1.6 * q, nod: 1.5, hL: { fwd: 0.08 + 0.03 * q }, hR: { fwd: 0.08 - 0.03 * q } }), o); },
   stiff(a, t, o, cam) {
     const st = body(a, t, o, { shrug: 0.07, pitch: -1.5, bend: 3, nod: 3, hyaw: -2, shiver: o.shiver ?? 0.5, br: 0.6 * Math.sin(t * 3.4) }), u = o.reachU ?? 1;
     goTo(st, "R", grip(st, "R", o, cam, { at: [-0.16, -0.62, 0.52], aim: [-0.75, 0.25, 0.6], palm: [-0.3, -0.75, 0.3], pose: "fist", pole: [0.7, -0.8, -0.2] }), u); goTo(st, "L", grip(st, "L", o, cam, { at: [-0.02, -0.6, 0.5], aim: [-0.75, 0.25, 0.6], palm: [-0.3, -0.75, 0.3], pose: "fist", pole: [0.7, -0.8, -0.2] }), u); return st; },
@@ -230,7 +236,7 @@ const ACT = {
     if (o.lantern) { reach(st, "R", toward(st, "R", { at: [-0.06, -0.06 + 0.03 * Math.sin(ph * TAU), 0.86] }).p, { aim: F0(st, [0.12, 0.15, 1]), palm: F0(st, [0.2, -1, 0]), pose: "fist", swing: 30 }); }
     for (const S of ["L", "R"]) if (o.grips?.[S]) { const g = atPx(st, S, o.grips[S], cam, { pose: "fist" }); goTo(st, S, g, o.reachU ?? 1); }
     return st; },
-  walk(a, t, o) { const R = (WALK[a.id] ??= baseWalk({ a, dist: 60 })), cyc = a.kind === "child" ? 0.92 : 1.08, st = R.at(cyc * 2 + ((t / (o.step ?? 0.46) + (o.phase ?? 0)) * cyc / 2) % cyc).people[0], ph = t / (o.step ?? 0.46); st.pos = [0, 0, 0]; st.t = t; st._s = null; st.swayBell = Math.sin(ph * Math.PI) * 0.7; const h = st.pose.head; st.pose = { ...st.pose, head: { yaw: h.yaw + (o.headYaw ?? 0), nod: h.nod + (o.headPitch ?? 0), tilt: o.headRoll ?? 0 } }; return st; },
+  walk(a, t, o) { const R = (WALK[a.id] ??= baseWalk({ a, dist: 60 })), cyc = a.kind === "child" ? 0.92 : 1.08, st = R.at(cyc * 2 + ((t / (o.step ?? 0.46) + (o.phase ?? 0)) * cyc / 2) % cyc).people[0], ph = t / (o.step ?? 0.46); st.pos = [0, 0, 0]; st.t = t; st._s = null; st.swayBell = Math.sin(ph * Math.PI) * 0.7; const h = st.pose.head; st.pose = { ...st.pose, head: { yaw: h.yaw + (o.headYaw ?? 0), nod: h.nod + (o.headPitch ?? 0), tilt: o.headRoll ?? 0 } }; if (o.lantern) carry(st, Math.sin(ph * TAU)); return st; },
   bowOut(a, t, o, cam) {
     const T = T0(o, { aside: 0, down: 0.1, up: null }), S = o.hand ?? "R", O = S === "R" ? "L" : "R", d = o.aside ?? 0, sA = seg(T.aside, T.aside + 0.3, t), sB = seg(T.aside + 0.28, T.aside + 0.62, t), P = a.prop, w = P.hw * 1.35, f = P.foot * 0.47;
     const u = over(T.down, T.down + 0.55, t, 0.05) * (T.up == null ? 1 : 1 - seg(T.up, T.up + 0.7, t)), arm = seg(T.down + 0.08, T.down + 0.62, t) * (T.up == null ? 1 : 1 - seg(T.up - 0.1, T.up + 0.5, t));
@@ -248,7 +254,7 @@ const ACT = {
     for (const S of ["L", "R"]) goTo(st, S, grip(st, S, o, cam, { at: [-0.1, S === "L" ? 0.02 : -0.16, 0.9], aim: [-0.1, 0.12, 1], palm: [-0.4, -0.8, 0], pose: "hold", pole: [0.8, -0.8, -0.2] }, { full: 0.97 }), o.reachU ?? seg(0, T.hit, t), { via: F0(st, [sdOf(S) * 0.2, 0.1, 0.1]) }); return st; },
   tiptoe(a, t, o, cam) {
     const T = T0(o, { hops: [0.5, 1.7, 2.2], wipe: [0.95, 1.6] }), P = a.prop, D = 0.36; let air = 0, sq = 0; for (const h of T.hops) { const x = (t - h) / D; if (x > 0 && x < 1) air = 0.26 * 4 * x * (1 - x); sq += -0.13 * hump((t - h + 0.16) / 0.18) - 0.1 * hump((t - h - D) / 0.2); }
-    const st = body(a, t, o, { tip: air > 0 ? 38 : 30, air: air || undefined, y: sq, pitch: 3, bend: 2, nod: -7, hyaw: 4 * Math.sin(t * 0.9), w: P.hw * 1.15 }), ws = seg(T.wipe[0] - 0.36, T.wipe[0], t) * (1 - seg(T.wipe[1], T.wipe[1] + 0.42, t)), z = (t - T.wipe[0]) * 13, wx = 0.17 * Math.sin(z) * ws, wy = 0.1 * Math.cos(z) * ws, k = cam.k;
+    const st = body(a, t, o, { tip: air > 0 ? 38 : 32, air: air || undefined, y: sq, side: 6 * seg(T.wipe[0] - 0.36, T.wipe[0], t) * (1 - seg(T.wipe[1], T.wipe[1] + 0.42, t)), pitch: 3, bend: 2, nod: -7, hyaw: 4 * Math.sin(t * 0.9), w: P.hw * 1.15 }), ws = seg(T.wipe[0] - 0.36, T.wipe[0], t) * (1 - seg(T.wipe[1], T.wipe[1] + 0.42, t)), z = (t - T.wipe[0]) * 13, wx = 0.17 * Math.sin(z) * ws, wy = 0.1 * Math.cos(z) * ws, k = cam.k;
     const R = o.grips?.R ? { ...o, grips: { ...o.grips, R: [o.grips.R[0] + wx * k, o.grips.R[1] + wy * k] } } : o;
     goTo(st, "R", grip(st, "R", R, cam, { at: [0.05 + wx, 0.3 + wy, 0.72], aim: [0, 1, 0.25], palm: [0, 0.1, 1], pose: "palm", pole: [0.9, -0.7, -0.1] }), 0.0001 + ws * 0.9998); goTo(st, "L", grip(st, "L", o, cam, { at: [0.06, 0.02, 0.8], aim: [-0.1, 0.5, 0.8], palm: [-0.5, -0.8, 0.2], pose: "fist", pole: [0.9, -0.8, 0] }), o.reachU ?? 1); return st; },
   search(a, t, o, cam) {
@@ -260,22 +266,23 @@ const ACT = {
     const G = [[0.12, -0.25, 0.62], [-0.05, -0.22, 0.5]]; for (const S of ["L", "R"]) goTo(st, S, grip(st, S, o, cam, { at: S === "R" ? G[0] : G[1], aim: [-0.35, 0.85, 0.35], palm: [-0.1, 0.1, 1], pose: "relax", pole: [0.8, -1, -0.1] }), seg(T.go + (S === "R" ? 0 : 0.08), T.go + 0.42, t)); return st; },
   shout(a, t, o) {
     const T = T0(o, { on: 0.1 }), u = over(T.on, T.on + 0.2, t, 0.1), v = 0.75 + 0.25 * (o.talk ?? 0.5), st = body(a, t, o, { w: a.prop.hw * 1.9, y: -0.07 * u, z: 0.02 * u, pitch: 8 * u * v, bend: 9 * u * v, nod: -13 * u * v, shrug: 0.05 * u, br: Math.sin(t * 23) * 0.5 * u, tilt: 1.6 * Math.sin(t * 27) * u });
-    for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.3, -0.82, -0.22], aim: [0.2, -1, -0.05], palm: [-1, 0, 0.1], pose: "fist", pole: [0.9, 0, -0.6] }), u >= 1 ? 1 : u, { via: F0(st, [sdOf(S) * 0.15, 0, 0]) }); return st; },
+    for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.14, -0.9, 0.08], aim: [0.12, -1, 0.1], palm: [-1, 0, 0.1], pose: "fist", pole: [0.9, 0, -0.6] }), u >= 1 ? 1 : u, { via: F0(st, [sdOf(S) * 0.15, 0, 0]) }); return st; },
   whirl(a, t, o, cam) {
     const T = T0(o, { go: 0, stop: 2 }), n = 360 * (o.turns ?? 1.5), y = (tt) => -n * (1 - (() => { const u = clamp((tt - T.go) / (T.stop - T.go)); return u - 0.9 * Math.sin(TAU * u * 2) / (TAU * 2) * (1 - u * 0.5); })()), v = clamp((y(t + 0.03) - y(t - 0.03)) / 0.06 / 400), out = 0.2 * v;
     const st = body(a, t, o, { yaw: y(t), feet: shuffle(a.prop, y, t, a.prop.hw * 1.4), hyaw: 26 * v, pitch: 4, y: -0.05 - 0.03 * v, nod: 0, bend: 5, x: 0.05 * Math.sin(t * 3), hL: { out: 0.1 + out, fwd: 0.18, bend: 0.8 }, hR: { out: 0.1 + out, fwd: 0.2, bend: 0.8 } }); void cam; return st; },
   bolt(a, t, o, cam) {
     const T = T0(o, { slam: 0.75, clack: 1.25 }), P = a.prop, y = (tt) => 180 * seg(0.2, T.slam - 0.12, tt) + 180 * seg(T.clack + 0.12, T.clack + 0.55, tt), yaw = y(t), fallIn = 1 - seg(0, 0.32, t), sl = hump((t - T.slam + 0.12) / 0.34), pu = seg(T.slam - 0.3, T.slam - 0.04, t) * (1 - seg(T.clack + 0.1, T.clack + 0.4, t)), bk = seg(T.clack + 0.4, T.clack + 0.75, t);
-    const st = body(a, t, o, { yaw, feet: shuffle(P, y, t, P.hw * 1.5), y: -0.18 * fallIn - 0.07 * sl - 0.08 * bk, z: 0.5 * fallIn + 0.2 * pu + 0.12 * sl - 0.14 * bk, pitch: 26 * fallIn + 9 * pu + 6 * sl - 7 * bk, bend: 14 * fallIn + 6 * pu + 6 * bk, nod: -14 * fallIn + 6 * pu - 14 * bk, shrug: 0.07 * bk, shiver: bk, br: Math.sin(t * 9) });
+    const rb = seg(T.slam + 0.08, T.clack - 0.12, t) * (1 - seg(T.clack + 0.04, T.clack + 0.22, t)), ff = shuffle(P, y, t, P.hw * 1.5); if (rb > 0) for (const S of ["L", "R"]) ff[S] = { ...ff[S], pitch: 30 * rb };   // up on his toes: the bolt is high for a six-year-old
+    const st = body(a, t, o, { yaw, feet: ff, tip: 30 * rb, side: 5 * rb, y: -0.18 * fallIn - 0.07 * sl - 0.08 * bk, z: 0.5 * fallIn + 0.2 * pu + 0.12 * sl - 0.14 * bk, pitch: 26 * fallIn + 9 * pu + 6 * sl - 7 * bk, bend: 14 * fallIn + 6 * pu + 6 * bk, nod: -14 * fallIn + 6 * pu - 14 * bk, shrug: 0.07 * bk, shiver: bk, br: Math.sin(t * 9) });
     if (fallIn > 0.02) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.35, -0.15, 0.7], aim: [0.2, 0.4, 1], palm: [0, -0.6, 0.8], pose: "palm", pole: [0.9, -0.8, 0] }), fallIn);
     else if (pu > 0) for (const S of ["L", "R"]) { const b = S === "R" ? seg(T.slam + 0.1, T.clack - 0.02, t) : 0; let g = toward(st, S, { at: [0.12, -0.02, 0.74], aim: [0, 1, 0.3], palm: [0, 0, 1], pose: "palm", pole: [0.9, -0.8, -0.1] }); if (b > 0) { const h = grip(st, S, o, cam, { at: [0.05, 0.3 - 0.12 * seg(T.clack - 0.12, T.clack, t), 0.74], aim: [0, 0.9, 0.4], palm: [-0.4, 0, 1], pose: "fist", pole: [0.9, -0.8, -0.1] }); g = { ...h, p: add(mul(g.p, 1 - b), mul(h.p, b)), pose: b > 0.6 ? "fist" : "palm" }; } goTo(st, S, g, pu, { via: F0(st, [sdOf(S) * 0.2, 0.1, 0.1]) }); }
-    else if (bk > 0) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.4, -0.76, -0.24], aim: [0.35, -1, -0.15], palm: [0, 0.1, -1], pose: "palm", pole: [1, 0, -0.4] }), bk); return st; },
+    else if (bk > 0) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.2, -0.88, -0.06], aim: [0.2, -1, -0.05], palm: [0, 0.1, -1], pose: "palm", pole: [1, 0, -0.4] }), bk); return st; },
   slideSit(a, t, o) {
     const T = T0(o, { go: 0.2, sit: 1.5 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.6 + 0.4 * u * u, y0 = P.hip - 0.09, y1 = 0.37, y = lerp(y0, y1, e), L = P.thigh ?? (P.hip - P.knee) + (P.knee - P.ankle), zf = 0.47 * P.foot + 0.44 * Math.min(1, L / 1.8), w = P.hw * 1.3, sob = o.sob ?? 1, b = sob * (0.5 + 0.5 * Math.sin(t * lerp(9, 4.2, clamp(t / 4)))) * Math.exp(-t * 0.18), bump = hump((t - T.sit) / 0.3) * 0.05;
     const st = standing(a, { t, seed: 2, pose: { root: [0, y - bump, 0], feet: { L: { ball: [w, 0, zf + 0.05], yaw: 9, planted: true }, R: { ball: [-w, 0, zf - 0.02], yaw: -7, planted: true } }, pitch: lerp(-2, -5, e), bend: lerp(3, 13, e) + 3 * b, legPole: [0.12, 0.6, 1], head: { nod: lerp(-6, 9, e) + 5 * b + (o.headPitch ?? 0), yaw: o.headYaw ?? 0, tilt: 2 * Math.sin(t * 0.8) + (o.headRoll ?? 0) }, breath: 1, breathAmp: 0.02, breathSh: 0.02 + 0.05 * b } });
-    st.sit = e > 0.45; const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { const hg = { out: 0.08 * e, fwd: 0.06 + 0.42 * e }; if (g < 0.999) hang(st, S, hg); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.33, 0.13])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.5, -1, -0.1] }; goTo(st, S, q, g, { h: hg, via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
+    st.sit = e > 0.45; const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { const hg = { out: 0.08 * e, fwd: 0.06 + 0.42 * e }; if (g < 0.999) hang(st, S, hg); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.12, 0.16])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.5, -1, -0.1] }; goTo(st, S, q, g, { h: hg, via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
   handUp(a, t, o, cam) {
-    const T = T0(o, { up: 0.5, touch: 1.1, push: 1.5 }), u = seg(T.up, T.touch, t), p = seg(T.push, T.push + 0.5, t), st = body(a, t, o, { tip: 16 * u, pitch: 3 * u, bend: 2 * u, nod: -8 * u, hyaw: 6 * (1 - u), shrug: 0.03 }), g = o.grips?.R ? { ...o, grips: { R: [o.grips.R[0] + (o.pushPx ?? 0.12 * cam.k) * p, o.grips.R[1]] } } : o;
+    const T = T0(o, { up: 0.5, touch: 1.1, push: 1.5 }), u = seg(T.up, T.touch, t), p = seg(T.push, T.push + 0.5, t), st = body(a, t, o, { tip: 27 * u, side: 4 * u, pitch: 3 * u, bend: 2 * u, nod: -8 * u, hyaw: 6 * (1 - u), shrug: 0.03 }), g = o.grips?.R ? { ...o, grips: { R: [o.grips.R[0] + (o.pushPx ?? 0.12 * cam.k) * p, o.grips.R[1]] } } : o;
     goTo(st, "R", grip(st, "R", g, cam, { at: [-0.05 + 0.1 * p, 0.36, 0.78], aim: [-0.15, 0.95, 0.35], palm: [-0.2, 0, 1], pose: "relax", pole: [0.9, -0.7, -0.1] }), u); if (o.grips?.L) goTo(st, "L", atPx(st, "L", o.grips.L, cam, { pose: "palm" }), o.reachU ?? 1); return st; },
   lift(a, t, o, cam) {
     const T = T0(o, { hands: 0.1, head: 0.9 }), h = seg(T.hands, T.hands + 0.6, t) * (1 - seg(T.head + 0.2, T.head + 1.2, t)), u = over(T.head, T.head + 0.8, t, 0.06), st = body(a, t, o, { y: -0.12, z: -0.15 * (1 - u * 0.5), pitch: lerp(16, 7, u), bend: lerp(30, 14, u), nod: lerp(26, -4, u), shrug: 0.02, hL: { fwd: 0.35, bend: 0.4 }, hR: { fwd: 0.35, bend: 0.4 } });
@@ -285,13 +292,15 @@ const ACT = {
 const RUN = {}, WALK = {};
 const SPOT = { ROAD: 1, ASIDE: 1 };   // views whose head number is the bowed head: here the feet decide
 
+// Taro's whole figures: the line his soles stand on. Without o.ground / o.y his feet are ON it; without o.k he is as big as it takes to keep the view's head height too
+const FLOOR = { WINDOW: 2005, OPEN: 1930, BOLT: 2248, LAST: 2378, THROUGH: 1640, SHOUT: 1870 };
 export function stateOf(who, move, t, view, o = {}) {   // -> { st, cam } before drawing
-  const V = typeof view === "string" ? BP.VIEWS[view] : view, H = typeof view === "string" ? V?.heads?.[who] : view; if (!V) throw new Error(`betobeto: no view "${view}"`); const a = figure(who, o), P = a.prop, h = H ?? {}, k = (o.k ?? h.k) / a.headSize, tilt = o.tilt ?? 0.06; if (!k) throw new Error(`betobeto: view "${view}" has no head for ${who}: give o.x, o.y, o.k`);
+  const V = typeof view === "string" ? BP.VIEWS[view] : view, H = typeof view === "string" ? V?.heads?.[who] : view; if (!V) throw new Error(`betobeto: no view "${view}"`); const a = figure(who, o), P = a.prop, h = H ?? {}, fl = who === "taro" && o.y === undefined && o.ground === undefined ? FLOOR[view] : undefined, k = (o.k ?? (fl ? (fl - h.y) * a.headSize / P.head : h.k)) / a.headSize, tilt = o.tilt ?? 0.06; if (!k) throw new Error(`betobeto: view "${view}" has no head for ${who}: give o.x, o.y, o.k`);
   if (!ACT[move]) throw new Error(`betobeto: no move "${move}" (have ${Object.keys(ACT).join(", ")})`);
-  const ground = o.ground ?? (o.y === undefined && (SPOT[view] || (view === "CUT" && move === "slideSit")) ? V.ground ?? V.floor : undefined);
+  const ground = o.ground ?? (o.y === undefined && (SPOT[view] || (view === "CUT" && move === "slideSit")) ? V.ground ?? V.floor : fl);
   const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt, floorY: (o.H ?? 1920) + 10 }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
   if (o.wall !== undefined) { const s = make(t), sd = Math.sin(cam.yaw * D2R) >= 0 ? -1 : 1, q = torsoRings(s), e = q.map((r) => cam.px(r.c)[0] + sd * Math.hypot(cam.dir(r.a)[0], cam.dir(r.b)[0]) * k); cam.x += o.wall - (sd > 0 ? Math.max(...e) : Math.min(...e)); }
-  const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare;
+  const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare; if (o.bellPhi !== undefined) st.bellPhi = o.bellPhi; if (o.swayBell !== undefined) st.swayBell = o.swayBell;
   st.face = { expr: o.expr ?? st.face?.expr ?? "calm", ...(o.look ? { look: o.look } : {}), talk: o.talk ?? 0, blink: o.blink ?? blinkAt(t, { mio: 1, taro: 2, man: 4 }[who] + (o.seed ?? 0)) };
   return { st, cam };
 }
@@ -310,4 +319,13 @@ export function person3(who, move, t, view, o = {}) {
 export const asMove = (who, move, dur, o = {}) => { const a = figure(who, o), cam = camera({ x: 0, y: 0, k: 200, yaw: 0, tilt: 0.06 }); return { id: `${who} ${move}`, move: { dur, fast: true, at: (t) => { const st = ACT[move](a, t, o, cam); st.t = t; return { people: [st], solids: [] }; } } }; };
 
 // ================================================================== BOOTS AND MITTEN, close
-export { boots, mitten } from "../../cast/bt-people-close.mjs";
+export { mitten };
+// the close boots with the girl who walks in them: her own jacket, sleeves and scarf over the trouser tops, the brass bell on its cord at the hem
+export function boots(o) {
+  const b = closeBoots(o); if (o.mode === "above" || o.body === false) return b;
+  const side = o.mode === "slide", k = o.k * 1.3, dir = side ? -1 : o.dir ?? 1, x = b.at.hip[0], ph = o.phase ?? 0, t = o.t ?? 0, st = 1 - ease(o.settle ?? 0), y = o.y + (side ? 0.1 * k * hump(o.u ?? 0) * 0.6 : 0.02 * k * Math.cos(ph * TAU));
+  const sw = o.swing ?? (side ? 1.6 * hump(((o.u ?? 0) - 0.15) / 0.85) : 1.3 * st * Math.sin((ph - 0.3) * Math.PI));   // the bell lags behind her step
+  const P = person3("mio", side || st < 0.02 ? "stand" : "walk", side || st < 0.02 ? t : ph * 0.46, { x, y: 0, k, yaw: dir * (o.yaw ?? 58) }, { ground: y, H: y - 3.3 * k, step: 0.46, swayBell: sw, bellPhi: dir > 0 ? -12 : BELL.phi, lantern: !!o.held, held: o.held ? { R: o.held } : undefined, ...(o.person ?? {}) });
+  const c = P.at.bell, r = 0.14 * k, z = [c[0], c[1] + r * 0.8], bl = o.bell === false ? "" : brassBell({ x: z[0], y: z[1], from: c, r, t, swing: -6 * sw, cord: false }).svg;
+  return { svg: b.svg + P.svg + bl, at: { ...b.at, bell: z, bellR: r, belt: P.at.belt, mitts: P.at.mitts } };
+}

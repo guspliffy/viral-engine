@@ -58,9 +58,9 @@ const FEAT = {   // eyes cx cy w h profile; nose 4 points; mouth cx cy half widt
 const mapT = (T, f) => T.map((row, i) => row.map((p, j) => f(p, j, i)));
 // Taro: round cheeks that sit low, a short chin, everything in the face smaller and lower
 const cheek = (y, c, w) => Math.exp(-(((y - c) / w) ** 2));
-const TARO_FACE = mapT(MIO_FACE, ([x, y], j, i) => { const mid = [0, 0.085, 0.15, 0.2, 0.2, 0.2, 0][i], f = 1 + 0.115 * cheek(y, 0.26, 0.13) + 0.02, nose = i === 3 && j === 5 ? -0.016 : i === 2 && j === 5 ? -0.012 : 0; return [mid + (x - mid) * f + nose, y]; });
+const TARO_FACE = mapT(MIO_FACE, ([x, y], j, i) => { const mid = [0, 0.085, 0.15, 0.2, 0.2, 0.2, 0][i], f = 1 + 0.125 * cheek(y, 0.27, 0.13) + 0.085 * cheek(y, 0.42, 0.075) + 0.025, nose = i === 3 && j === 5 ? -0.016 : i === 2 && j === 5 ? -0.012 : 0; return [mid + (x - mid) * f + nose, y]; });
 const TARO_FEAT = { ...FEAT, eyeN: mapT(FEAT.eyeN.map((r) => [r]), ([x, y, w, h, p]) => [x * (x < 0 ? 1.06 : 1), y + 0.004, w * 0.9, h * 0.96, p]).map((r) => r[0]), eyeF: mapT(FEAT.eyeF.map((r) => [r]), ([x, y, w, h, p]) => [x * 1.05, y + 0.004, w * 0.9, h * 0.96, p]).map((r) => r[0]),
-  mouth: FEAT.mouth.map(([x, y, a, b]) => [x, y - 0.006, a * 1.02, b * 1.02]), ear: [[-0.4, 0.09, 1.5], [-0.365, 0.105, 1.6], [-0.225, 0.115, 1.62], [-0.06, 0.11, 1.6], [0.1, 0.11, 1.6], [0.24, 0.11, 1.55], [0.415, 0.1, 1.5]], earF: [[0.4, 0.09, 1.5], [0.385, 0.085, 1.15], [0.33, 0.1, 0.55], [0.2, 0.12, 0.4], [0.1, 0.12, 0.4], [-0.3, 0.1, 1.1], [-0.415, 0.1, 1.5]] };
+  mouth: FEAT.mouth.map(([x, y, a, b]) => [x, y - 0.006, a * 1.02, b * 1.02]), ear: [[-0.405, 0.12, 1.26], [-0.37, 0.13, 1.34], [-0.225, 0.135, 1.36], [-0.06, 0.13, 1.36], [0.1, 0.13, 1.34], [0.24, 0.13, 1.3], [0.415, 0.12, 1.26]], earF: [[0.405, 0.12, 1.26], [0.39, 0.115, 0.98], [0.33, 0.12, 0.5], [0.2, 0.13, 0.36], [0.1, 0.13, 0.36], [-0.3, 0.12, 0.95], [-0.415, 0.12, 1.26]] };
 // the man: narrow, cheekbones, hollow cheeks, a long chin, a real nose
 const MAN_FACE = mapT(MIO_FACE, ([x, y], j, i) => { const mid = [0, 0.085, 0.15, 0.2, 0.2, 0.2, 0][i], f = 0.93 + 0.055 * cheek(y, 0.12, 0.07) - 0.085 * cheek(y, 0.29, 0.07) + 0.05 * cheek(y, 0.45, 0.05), d = i >= 1 && i <= 4; let nx = mid + (x - mid) * f, ny = y; if (d && j === 5) { nx += [0, 0.0, 0.045, 0.06, 0][i]; ny += 0.035; } if (d && j === 4) nx += [0, -0.006, 0.0, 0.012, 0][i]; if (d && j === 6) ny += 0.022; if (d && (j === 3)) nx += 0.012; return [nx, ny]; });
 const MAN_FEAT = { ...FEAT, eyeN: FEAT.eyeN.map(([x, y, w, h, p]) => [x * (x < 0 ? 0.93 : 1), y - 0.035, w * 0.86, h * 0.76, p]), eyeF: FEAT.eyeF.map(([x, y, w, h, p]) => [x * 0.955, y - 0.035, w * 0.86, h * 0.76, p]),
@@ -70,7 +70,7 @@ const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 
 
 // ---------- expressions. open upper lid, low lower lid up, shut 0..1 + arc (1 smiling, -1 hanging), bi / bo / ba brow inner / outer / arch (+ up), kn brows together, ms corners up, mo mouth open, mr round, mw width, my down, press, tee teeth together, bl blush, iris size, lx / ly own look, wet, sq mouth pulled square, gap teeth show
 export const B0 = { open: 1, low: 0, shut: 0, arc: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: 0.1, mo: 0, mr: 0, mw: 0.8, my: 0, press: 0, tee: 0, bl: 1, iris: 1, lx: 0, ly: 0, wet: 0, sq: 0, bag: 0, teeth: 0 };
-const FRIGHT = { open: 1.27, low: -0.1, bi: 0.05, bo: -0.012, ba: 0.004, kn: 0.006, ms: -0.3, mo: 0.044, mr: 0.25, mw: 0.72, iris: 0.84, lx: -0.78, ly: 0.02, bl: 0.95, wet: 0.35 };   // shot 1 = shot 29: the same numbers for brother and sister
+const FRIGHT = { open: 1.27, low: -0.1, bi: 0.065, bo: -0.012, ba: 0.004, kn: 0.006, ms: -0.3, mo: 0.044, mr: 0.25, mw: 0.72, iris: 0.84, lx: -0.78, ly: 0.02, bl: 0.95, wet: 0.35 };   // shot 1 = shot 29: the same numbers for brother and sister
 export const MIO_EXPR = {
   calm: {}, stiff: FRIGHT,
   search: { open: 1.2, low: -0.05, bi: 0.036, bo: 0.004, ms: -0.2, mo: 0.026, mr: 0.4, mw: 0.62, iris: 0.86, lx: 0.5, wet: 0.2 },
@@ -281,12 +281,12 @@ function snowClumps(F, L, amount, pt) {
 
 // ================================================================== MIO
 const lockSet = () => {   // typed: fringe with small gaps, a lock before each ear, hair tucked behind it, an uneven hem
-  const L = []; for (const [phi, w, hem, cut, tip] of [[-47, 9.5, -0.07, 0.02, 0.7], [-32, 10, -0.115, -0.014, 0.8], [-17, 9.5, -0.098, 0.018, 0.66], [-2, 10, -0.122, -0.01, 0.82], [13, 9.5, -0.096, 0.014, 0.66], [28, 10, -0.118, -0.016, 0.8], [44, 10, -0.066, -0.026, 0.66]]) L.push({ g: "fringe", phi, w, hem, cut, tip, tp: 0.86, n: 7, flare: 0 });
+  const L = []; for (const [phi, w, hem, cut, tip] of [[-47, 9.5, -0.115, 0.02, 0.7], [-32, 10, -0.16, -0.014, 0.8], [-17, 9.5, -0.143, 0.018, 0.66], [-2, 10, -0.167, -0.01, 0.82], [13, 9.5, -0.141, 0.014, 0.66], [28, 10, -0.163, -0.016, 0.8], [44, 10, -0.111, -0.026, 0.66]]) L.push({ g: "fringe", phi, w, hem, cut, tip, tp: 0.86, n: 7, flare: 0 });
   for (const [phi, w, hem, tip, flare] of [[-66, 7.5, 0.4, 0.5, 0.05], [-77, 10, 0.44, 0.55, 0.12], [65, 7.5, 0.41, 0.5, 0.05], [76, 10, 0.435, 0.55, 0.12]]) L.push({ g: "side", phi, w, hem, tip, flare, curl: phi < 0 ? 5 : -5, tp: 0.78, n: 9 });
   for (const [phi, w, hem, tip, flare, curl] of [[-94, 15, 0.465, 0.6, 0.19, 6], [-114, 16, 0.45, 0.72, 0.15, 3], [-136, 16, 0.462, 0.66, 0.1, -2], [-157, 16, 0.445, 0.74, 0.06, 2], [-178, 16, 0.458, 0.68, 0.04, 0], [159, 16, 0.44, 0.74, 0.06, -3], [138, 16, 0.462, 0.66, 0.1, 2], [116, 16, 0.448, 0.72, 0.15, -3], [95, 15, 0.468, 0.6, 0.19, -6]]) L.push({ g: "back", phi, w, hem, tip, flare, curl, tp: 0.86, n: 9 });
   return L;
 };
-const MIO_LOCKS = lockSet(), TUFT = [[-0.05, 0.02, 0.2, 0.13, 0.03], [0.02, 0.0, 0.155, 0.2, 0.045], [-0.02, 0.01, 0.1, -0.075, 0.03]];   // root x, z; how high, how far over, width
+const MIO_LOCKS = lockSet(), TUFT = [[-0.05, 0.02, 0.11, 0.1, 0.018], [0.02, 0.0, 0.085, 0.14, 0.027], [-0.02, 0.01, 0.055, -0.06, 0.018]];   // root x, z; how high, how far over, width
 const MIO_SNOW = [[-38, 0.36, 0.1, 0.5], [30, 0.44, 0.055, 0.7], [-8, 0.24, 0.1, 0.42], [70, 0.5, 0.06, 0.7], [-88, 0.52, 0.065, 0.7], [150, 0.36, 0.1, 0.5], [-150, 0.4, 0.09, 0.55], [105, 0.32, 0.09, 0.5], [-20, 0.6, 0.032, 0.8], [180, 0.55, 0.06, 0.6], [48, 0.68, 0.03, 0.9], [-64, 0.72, 0.034, 0.9], [120, 0.66, 0.045, 0.8], [-120, 0.7, 0.04, 0.8]];
 const hairCol = () => ({ f: M.hair, d: M.hairS, l: M.sheen });
 export function mioHead(o = {}) {
@@ -299,7 +299,7 @@ export function mioHead(o = {}) {
   const mass = thin(hull(ring.filter(([, , q]) => q.d < 0.06 || a > 120).map(([, , q]) => [q[0], q[1]])), 0.04 * k), massD = path(mass), capP = thin(hull(ring.filter(([, v]) => v < 0.45).map(([, , q]) => [q[0], q[1]])), 0.035 * k), capD = path(capP);
   const all = bits.flatMap((l) => l.C.map((p) => [p[0], p[1]])).concat(mass);
   const tuft = TUFT.map(([x, z, h, ov, w], i) => { const r = F.P3([x, -0.47, z - 0.05]), wob = 0.015 * Math.sin(t * 2.3 + i * 2), q = (u, dx, dy) => { const p = F.scr(0, 0), m = F.scr(dx + sway[0] * 0.9 * u * u + wob * u, dy); return [r[0] + m[0] - p[0], r[1] + m[1] - p[1]]; }, sx = Math.cos(F.yaw * D) * 0.75 + 0.25; return [[r[0], r[1] + 0.02 * k], q(0.4, ov * 0.18 * sx, -h * 0.55), q(0.75, ov * 0.55 * sx, -h * 0.95), q(1, ov * sx, -h * 0.98)].map((p) => p.slice(0, 2)).concat([w]); });
-  const tuftA = tuft.map((p) => brush(p.slice(0, 4), [1, 0.85, 0.5, 0.06].map((v) => (v * p[4] + 0.022) * k), hc.d)).join("") + tuft.map((p) => brush(p.slice(0, 4), [1, 0.85, 0.5, 0.05].map((v) => v * p[4] * k), hc.f)).join("");
+  const tuftA = tuft.map((p) => brush(p.slice(0, 4), [1, 0.85, 0.5, 0].map((v) => (v * p[4] + 0.022 * Math.min(1, v * 2)) * k), hc.d)).join("") + tuft.map((p) => brush(p.slice(0, 4), [1, 0.85, 0.5, 0].map((v) => v * p[4] * k), hc.f)).join("");
   const showFace = a < 150, snow = o.snow ? snowClumps(F, MIO_SNOW, clamp(o.snow), (phi, v) => { const q = F.P3(hairPt(HR, phi, v, 0.36, 0.1, 0.01)); return q; }) : "";
   const back1 = inkP(massD, F.lw * 1.3, hc.d) + fillP(massD, hc.f) + (a < 120 ? locksSvg(F, back, hc, { seed }) : "");
   const front = (showFace ? (a < 40 ? A.ears.f : "") + A.skin + A.fe : (a < 168 ? A.skin : "")) + locksSvg(F, near, hc, { seed, sheen: 1 }) + (a < 122 ? A.ears.n : "") + inkP(capD, F.lw * 0.6, hc.d) + fillP(capD, hc.f) + tuftA + locksSvg(F, fr, hc, { seed: seed + 2, sheen: 1 }) + rimOf(F, all, o.rim, 0.36) + snow;
@@ -318,7 +318,7 @@ function skullD(F, R, low = 0.24) { const P = []; for (let p = -180; p < 180; p 
 function scalpD(F, R, H, up = -0.6) { const y0 = F.yaw, A = []; for (let i = 0; i <= 26; i++) { const f = -y0 - 96 + 192 * i / 26, q = F.P3(onSkull(R, f, hlAt(H, f), 0.004)); A.push([q[0], q[1]]); } const l = A[0], r = A[A.length - 1], c = [F.scr(-0.62, up), F.scr(0.62, up)], L = F.scr(-0.62, 0.1), Q = F.scr(0.62, 0.1); void l; void r; return "M" + [...A, Q, c[1], c[0], L].map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L") + "Z"; }
 export function taroHead(o = {}) {
   const F = frameOf(o), { k, a } = F, X = expression(TARO_EXPR, o.expr, "taro"), t = o.t ?? 0, seed = o.seed ?? 5, col = { f: M.skin, s: M.skinS, l: M.skinL }, frost = clamp(o.frost ?? 0);
-  const C = { id: "taro", X, face: TARO_FACE, feat: TARO_FEAT, col, child: true, lash: 0.3, lid: 0.92, bz: 1, by: -0.004, browW: 1.15, gap: true, redEar: true, bl: 0.5 };
+  const C = { id: "taro", X, face: TARO_FACE, feat: TARO_FEAT, col, child: true, lash: 0.3, lid: 0.92, bz: 1, by: -0.004, browW: 1.15, gap: true, redEar: true, bl: 0.62 };
   const A = faceArt(F, { ...o, frost }, C), sd = skullD(F, SK), sc = scalpD(F, SK, HAIRLINE), g = lagOf(F, o);
   // the skull: skin, the shaved cap with its stubble, light from above
   const dots = []; if (k > 110) for (let i = 0; i < 130; i++) { const f = -180 + 360 * hash(i * 1.7), y = lerp(-0.47, 0.22, hash(i * 2.9 + 4)); if (y > hlAt(HAIRLINE, f) - 0.02) continue; const q = F.P3(onSkull(SK, f, y)); if (q.d > 0.06) dots.push(`M${R1(q[0])} ${R1(q[1])}l${R1((hash(i) - 0.5) * 0.008 * k)} ${R1(0.012 * k)}`); }
