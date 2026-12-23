@@ -61,6 +61,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJun`, `makeLin`, `makeLinMother` | `red-envelope.mjs` | young man in a vest, young woman, her mother |
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
+| `makeAda`, `makeTailypoPa` | `tailypo.mjs` | girl of eight in a long cream nightshirt (`wool` = grey blanket), bearded father in red and black plaid (film poses: `cast/tp-people.mjs`) |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
