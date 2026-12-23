@@ -90,7 +90,7 @@ export function mirror(s) {
 export function headrest(r) { const b = [r.x0, r.y - 14, r.x1, r.y + 330], p = SX.rp(SX.box(...b), 70); return SX.T(p, M.seat, "", 8) + SX.vinyl(p, b, { seed: 7, extra: "" }) + SX.film(b, { seed: 3 }); }
 // PHONE (13, 14a, 15a, 15c, 17a, 17c).  phone = fields of phone(); small.him / small.womanOpts; small.pt = the second at which the small picture's people stand still (frozen)
 export function phone(s) {
-  open(s.mood ?? "hope"); const W = OUT.outside("OUT_ROAD", s.t, { rain: 0.4, tree: 0, lite: true, ...s.world }), R = BT.inside("PHONE", s.t, { drive: s.drive ?? 1, mirror: "towel", warm: s.phone?.lit ?? 1, ...s.taxi }), sml = s.phone?.small ?? {};
+  open(s.mood ?? "hope"); const W = OUT.outside("OUT_ROAD", s.t, { rain: 0.12, tree: 0, lite: true, ...s.world }), R = BT.inside("PHONE", s.t, { drive: s.drive ?? 1, mirror: "towel", warm: s.phone?.lit ?? 1, ...s.taxi }), sml = s.phone?.small ?? {};
   const p = PH.phone(s.t, { state: "call", ...s.phone, small: { driver: himSmall(sml.pt ?? s.t, sml.him), ...sml } });
   return shot(s, W.back + W.mid + W.light + R.back + R.mid + R.wrap(p.back + p.front) + R.front + R.wrap(p.spill) + R.light);
 }
