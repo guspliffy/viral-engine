@@ -10,10 +10,11 @@ import * as BD from "../../legend-bd-look.mjs";
 const { M, E, lerp, clamp, hash, mix } = BD;
 const f1 = (v) => { const s = (Math.round(v * 10) / 10).toString(); return s.startsWith("0.") ? s.slice(1) : s.startsWith("-0.") ? "-" + s.slice(2) : s; };
 const jn = (a) => { let s = ""; for (const v of a) { const q = f1(v); s += s && q[0] !== "-" ? " " + q : q; } return s; };
+const H = (v) => Math.abs(v) >= 12 ? Math.round(v) : v;          // a handle that far out may be off by half a px: nobody sees it, it saves a tenth
 export const cr = (P, closed = true, ten = .5) => {
   const N = P.length; if (N < 2) return ""; const at = (i) => closed ? P[(i + N) % N] : P[clamp(i, 0, N - 1)], r = (v) => Math.round(v * 10) / 10; let cx = r(P[0][0]), cy = r(P[0][1]), s = `M${jn([cx, cy])}c`; const m = closed ? N : N - 1; let first = true;
   // the tangent runs straight through every point, so after the first curve the short "s" says the same with a third fewer numbers
-  for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), ex = r(c[0]), ey = r(c[1]), v = [c[0] - (d[0] - b[0]) * ten / 3 - cx, c[1] - (d[1] - b[1]) * ten / 3 - cy, ex - cx, ey - cy], q = jn(first ? [b[0] + (c[0] - a[0]) * ten / 3 - cx, b[1] + (c[1] - a[1]) * ten / 3 - cy, ...v] : v); if (i === 1) s += "s"; s += i > 1 && q[0] !== "-" ? " " + q : q; first = false; cx = ex; cy = ey; }
+  for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), ex = r(c[0]), ey = r(c[1]), v = [H(c[0] - (d[0] - b[0]) * ten / 3 - cx), H(c[1] - (d[1] - b[1]) * ten / 3 - cy), ex - cx, ey - cy], q = jn(first ? [b[0] + (c[0] - a[0]) * ten / 3 - cx, b[1] + (c[1] - a[1]) * ten / 3 - cy, ...v] : v); if (i === 1) s += "s"; s += i > 1 && q[0] !== "-" ? " " + q : q; first = false; cx = ex; cy = ey; }
   return s + (closed ? "z" : "");
 };
 export const poly = (P, closed = true) => { let cx = 0, cy = 0, s = ""; const r = (v) => Math.round(v * 10) / 10; P.forEach((p, i) => { const x = r(p[0]), y = r(p[1]); s += (i ? "l" : "M") + jn([x - cx, y - cy]); cx = x; cy = y; }); return s + (closed ? "z" : ""); };
