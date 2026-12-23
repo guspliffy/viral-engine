@@ -152,7 +152,7 @@ function letGo(q) {
   const B = standing(b, { t, yaw: yB, pos: V3([-1.12, 0, .1], [-.5, 0, .02], h), face: { blink: adiBlink(t, 8), look: lookA, ...faceA }, pose: { root: V3(Kb.root, [0, pb.hip - .36 + hop, .0], up), feet: feetB, legPoles: Kb.legPoles, pitch: lerp(20, 9, h), bend: lerp(14, 6, h), side: -5 * h + rk, head: { nod: lerp(4, -2, h), yaw: lerp(0, -44, h), tilt: -9 * h }, breath: Math.sin(t * 2.3 + 1), breathAmp: .02 } });
   for (const S of ["L", "R"]) {
     const sd = SDS[S], J = solved(A).J["shoulder" + S], W = (st, v) => rotV(Ry(st.yaw), v);
-    const on = within(A, S, { p: add(jar, [-.3, .12 - .1 * sd, .3 * -sd]), aim: unit([1, .1, .1 * sd]), palm: unit([.6, 0, .6 * sd]), pose: "palm", pole: [.7, -.7, .1] }), rest = within(A, S, { p: add(J, [.4 + .12 * sd, -1.36, .4]), aim: W(A, [-sd * .1, -.1, 1]), palm: W(A, [0, -1, .2]), pose: "relax", pole: [.7, -.7, -.1] }), g = surf(B, pb.shoulder - (S === "R" ? .62 : .3), S === "R" ? 165 : -150, .1), cl = within(A, S, { p: g.p, aim: unit(S === "R" ? [-1, .05, .25] : [-1, .1, -.1]), palm: mul(g.n, -1), pose: "chest", pole: [.8, -.5, .1] });
+    const on = within(A, S, { p: add(jar, [-.3, .12 - .1 * sd, .3 * -sd]), aim: S === "L" ? unit([.3, -.9, .25]) : unit([1, .3, .15]), palm: S === "L" ? unit([.9, .3, 0]) : [.2, 0, 1], pose: "palm", pole: S === "L" ? [.3, -.2, -.9] : [.7, -.7, .1] }), rest = within(A, S, { p: add(J, [.4 + .12 * sd, -1.36, .4]), aim: W(A, [-sd * .1, -.1, 1]), palm: W(A, [0, -1, .2]), pose: "relax", pole: [.7, -.7, -.1] }), g = surf(B, pb.shoulder - (S === "R" ? .62 : .3), S === "R" ? 165 : -150, .1), cl = within(A, S, { p: g.p, aim: unit(S === "R" ? [-1, .05, .25] : [-1, .1, -.1]), palm: mul(g.n, -1), pose: "chest", pole: [.8, -.5, .1] });
     if (h <= 0) blendReach(A, S, rest, on, ps, { arc: .02 }); else if (h < 1) blendReach(A, S, ps > 0 ? on : rest, cl, eio(h), { arc: 0, via: S === "R" ? [-.15, -.55, -.75] : [.25, 0, .35] }); else reach(A, S, cl.p, cl);
     const Jb = solved(B).J["shoulder" + S], r0 = within(B, S, { p: add(Jb, W(B, [sd * .12, -.92, .5])), aim: W(B, [0, -.3, 1]), palm: W(B, [0, -1, 0]), pose: "relax", pole: [.7, -.6, -.2] }), k = surf(A, pa.shoulder + (S === "R" ? -.12 : .02), S === "R" ? 18 : 150, .13), r1 = within(B, S, { p: k.p, aim: unit(S === "R" ? [1, .15, .2] : [1, .1, -.3]), palm: mul(k.n, -1), pose: "chest", pole: [.9, -.1, .2] });
     if (h <= 0) reach(B, S, r0.p, r0); else if (h < 1) blendReach(B, S, r0, r1, eio(h), { arc: .16, via: W(B, [sd * .2, 0, .15]) }); else reach(B, S, r1.p, r1);
@@ -198,7 +198,7 @@ export function hugClose(st = {}) {
   // her arms: three soft fingers of the far hand come round his back, the near arm lies across him, the hand flat on his back
   const pat = 5 * Math.sin(t * 9) * eio((s - .5) / .3), FG = P(a, [[-.72, 1.02, 1], [-.5, .98], [-.35, .985], [-.3, 1.03], [-.345, 1.075], [-.29, 1.085], [-.265, 1.135], [-.315, 1.175], [-.3, 1.19], [-.3, 1.245], [-.37, 1.27], [-.52, 1.265], [-.72, 1.28, 1]].map(([u, v, c]) => [u, v - .13, ...(c ? [c] : [])])), fg = path(FG), back = path([...P(a, [[-.36, .6, 1], [-.22, .57, 1], [.6, .57, 1], [.6, 2, 1]]), ...V.slice(-4)]), bid = uid("c");
   const far = `<clipPath id="${bid}"><path d="${back}"/></clipPath><g clip-path="url(#${bid})">` + fillP(path(FG.map(([x, y]) => [x + .02 * k, y + .045 * k])), M.vestD, .7) + fillP(fg, SK.f) + clipped(fg, fillP(path(P(a, [[-.8, 1.07], [-.4, 1.085], [-.25, 1.07], [-.25, 1.3], [-.8, 1.3]])), SK.s, .7)) + inkP(fg, lm) + stroke(P(a, [[-.345, 0.945], [-.42, 0.95], [-.48, 0.955]]), lm * .7, mix(SK.s, E.ink, .5)) + stroke(P(a, [[-.315, 1.045], [-.4, 1.05], [-.46, 1.05]]), lm * .7, mix(SK.s, E.ink, .5)) + "</g>";
-  const nS = m(.5, .98), nW = [a(.2, 1.42)[0], a(.22, 1.5)[1] + pat], nE = [nS[0] - .16 * K, nS[1] + .78 * K], near = momArm(nS, nE, nW, K, { state: .7, pose: "open", side: -1, aim: 184, name: "L", fore: 1, w0: .2, shade: "R", body: m(0, 1.5) });
+  const nS = m(.5, .98), nW = [a(.2, 1.42)[0], a(.22, 1.5)[1] + pat], nE = [nS[0] - .16 * K, nS[1] + .78 * K], near = momArm(nS, nE, nW, K, { state: .7, pose: "open", side: -1, aim: 184, name: "L", fore: .84, w0: .2, shade: "R", body: m(0, 1.5) });
   const rot = `rotate(${R1(rock + 1.4 * land)} 560 2050)`;
   return `<g transform="${TP.cam(st.view?.z ?? 1.74, st.view?.at ?? [520, 720], st.view?.d ?? [0, 0], 0)}">${Y.back}${Y.front}</g>` + cam(st, `<g transform="${rot}">${her}${lies}${him}${far}${round}${joint}${HM.back}${HM.front}${near.svg}${HA.back}${HA.front}</g>`);
 }
@@ -297,7 +297,7 @@ const S = {
   },
   16(t, x) {
     const [w0, w1] = x.cues.wind, on = x.cues.stoneOn, L = x.LINE.L14, w = clamp((t - w0) / (w1 - w0 - .38)), pl = mv(t, w1 - .46, .24) * (1 - mv(t, w1 - .2, .3)), dn = mv(t, w1 - .2, .44), st = t < w1 + .2 ? null : lin(t, w1 + .2, on - w1 - .2) ** 1.15, pr = t < on - .03 ? 0 : 1.25 * mv(t, on - .03, .1) - .55 * mv(t, on + .08, .22) - .15 * mv(t, on + .5, .5);
-    return jarw({ t, cam: push(x, 1.2, 1.26, [690, 1500]), pull: t < w1 - .16 ? 1 : 0, string: Math.max(.001, .92 * w + .08 * Math.max(pl, mv(t, w1 - .24, .1))), wind: { wind: 3 * w, pull: pl, down: dn, stone: st, press: pr }, stone: st === null ? 0 : st,
+    return jarw({ t, cam: push(x, 1.2, 1.26, [690, 1500]), pull: t < w1 - .16 ? 1 : 0, string: Math.max(.001, .92 * w + .08 * Math.max(pl, mv(t, w1 - .24, .1))), wind: { wind: 3 * w, pull: pl, down: dn, downL: mv(t, w1 - .34, .58), stone: st, press: pr }, stone: st === null ? 0 : st,
       floor: { shake: mv(t, L.at, .15) * (1 - mv(t, L.voEnd, .2)), tired: mv(t, on - .1, .4) }, mom: { talk: x.talk("L14", t), look: [-.8, .1] }, adi: { expr: t < on ? "brave" : "worried", ...(t > on ? { look: [.9, -.1] } : {}) } });
   },
   "25a"(t, x) {
@@ -308,7 +308,7 @@ const S = {
   },
   "25b"(t, x) { const lb = x.cues.lastBubble; return deep({ t, u: lerp(.12, .8, x.u), bubbles: 1 - lin(t, x.t0 + .1, .65), lastBubble: lin(t, lb, (x.t1 - lb) * 1.15), cam: push(x, 1, 1.04) }); },
   27(t, x) {
-    const [a, b] = x.cues.scrape, c = x.cues.cough27, li = mv(t, b, .35) * (1 - mv(t, b + .75, .3)), L = x.LINE.L22;
+    const [a, b] = x.cues.scrape, c = x.cues.cough27, li = mv(t, b, .42) * (1 - mv(t, b + .62, .42)), L = x.LINE.L22;
     return crack({ t, cam: push(x, 1, 1.05, [600, 950]), q: { t, scrape: 1 - mv(t, b - .05, .2), lick: li, cough: mv(t, c - .2, .26), jolt: bump(t, c + .02, .2) + .85 * bump(t, c + .3, .22) }, inPot: li > .08 || t > c - .1 ? 0 : 1, adi: { expr: { from: "worried", to: "sadEyesFull", u: mv(t, L.at + .1, .7) }, look: [.8, .25] } });
   },
   30(t, x) {
@@ -322,7 +322,7 @@ const S = {
   },
   "32b"(t, x) {
     const h = x.cues.hers32, g = x.cues.his32, off = (at, s0) => { const cx = s0 < 0 ? 312 : 768, v = mv(t, at + .62, .6); return [lerp(cx + s0 * 238, cx + s0 * 290, v), lerp(693, -430, v)]; };
-    return bowls({ t, cam: push(x, 1, 1.05, [540, 1010]), mom: { u: .5 * eio((t - h + .13) / .5) + .5 * lin(t, h - .05, .72), to: off(h, 1), hand: .9 + .1 * eio((t - h + .3) / .2), shine: bump(t, h + .35, .6) }, adi: { u: lin(t, g - .22, .68), to: off(g, -1), hand: mv(t, g - .85, .42), shine: bump(t, g + .25, .6) } });
+    return bowls({ t, cam: push(x, 1, 1.05, [540, 1010]), mom: { u: .5 * eio((t - h + .13) / .5) + .5 * lin(t, h - .05, .72), to: off(h, 1), hand: .9 + .1 * eio((t - h + .3) / .2), shine: bump(t, h + .35, .6) }, adi: { u: lin(t, g - .24, .92), to: off(g, -1), hand: mv(t, g - 1.0, .62), shine: bump(t, g + .25, .6) } });
   },
 };
 // a small lump of rice between his fingers

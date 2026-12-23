@@ -26,7 +26,7 @@
 //   mv.cam = the camera whose heads land on TP.VIEWS (k = px per hh). q = plain numbers, no clock but t: people breathe and blink with it. face, faceB = head options of a (Mama) and b (Adi). f.at(cam) -> px of the pose's points
 //     lift       (MORN 7)  q { t, up 0..1 (from her chest to high over her), turn 0..1 (a quarter with him), kick }       his arms fly
 //     warmHands  (HANDS 12) q { t, rub 0..1 (strength), blow 0..1 (he bends down and blows), look 0..1 (he looks up at her) }     f.at -> hands
-//     wind       (JARW 16) { a: adi } q { t, wind 0..3 (turns of the string round the lid), pull 0..1 (pulls it tight, leans back), down 0..1 (lets go, bends to the stone on the floor), stone null | 0..1 (0 on the floor .. 1 on the lid), press 0..1 (its weight: stone, hands and shoulders sink a little into the lid) }     f.at -> string (his hand), stone [x, y] middle of the stone
+//     wind       (JARW 16) { a: adi } q { t, wind 0..3 (turns of the string round the lid), pull 0..1 (pulls it tight, leans back), down 0..1 (lets go, bends to the stone on the floor), downL (the same for his left hand alone: it may leave the lid sooner), stone null | 0..1 (0 on the floor .. 1 on the lid), press 0..1 (its weight: stone, hands and shoulders sink a little into the lid) }     f.at -> string (his hand), stone [x, y] middle of the stone
 //     hugKneel   (JETTY 25) = MOVES.hugKneel with the pair's numbers; q { t } 0..5.6 (falls round her neck at 1.4-2.4)
 //   Pure functions of their numbers: no state, no random, no clock.
 // ===================================================================
@@ -47,7 +47,7 @@ const L2 = (a, b, u) => a.map((v, i) => Array.isArray(v) ? L2(v, b[i], u) : lerp
 
 // ---------- hands and arms: the simple mitten of lz-hands.mjs in his skin, thinner; ids of ours
 const ours = (s) => { const m = {}; return s ? s.replace(/\blz([a-z]*)(\d+)/g, (q) => (m[q] ??= uid("h"))).replaceAll(LZ.E.ink, E.ink) : ""; };
-const skin = () => ({ f: M.skin, s: M.skinS, l: M.skinL }), HS = .8, ARM = [.8, .74];
+const skin = () => ({ f: M.skin, s: M.skinS, l: M.skinL }), HS = .88, ARM = [.8, .74];
 export function limb({ from, to, k, pose = "relax", poseTo, u = 0, aim, bent = 0, side = 1, bend = 1, len = ARM, slack = .1, min = .56, w = .7, hs = HS, owner = "adi", far, elbow, holds, touch, by, edge, under }) {
   const hw = LW(k), full = len[0] + len[1], base = { k, size: "child", side, to: poseTo, u, scale: hs, skin: skin(), lw: hw }; let W = to.slice(0, 2), a = null, am = aim;
   for (let i = 0; i < 4; i++) {
@@ -161,7 +161,7 @@ const POSES = {
     const R = rig(st), b = R.br, u = ease(st.u ?? 1), tr = clamp(st.tear ?? 0), snap = sm(0, .22, tr), tip = sm(.12, .6, tr), h = headOf(R, st, head, [0, 0], { yaw: 0, pitch: 8, expr: "frightened" }), k = R.k;
     const K = [lerp(0, .03, tip), 1.1 - b + .1 * tip + .04 * u], ang = 52 * tip + 3 * Math.sin(R.t * 2) * (1 - u), B = bag({ x: R.T(K)[0], y: R.T(K)[1], k: k, ang, open: tip, rim: st.rim });
     const down = limb({ from: R.T([-.385, .83]), to: R.T([-.47, 2.42]), elbow: R.T([-.5, 1.52]), k, pose: "relax", aim: 92, side: -1, owner: "adi.R" });
-    const el = [lerp(.52, .6, u), lerp(1.52, 1.4, u)], a = limb({ from: R.T([.385, .83]), to: R.T([lerp(.46, K[0] + .03 - .1 * tip, u), lerp(2.38, K[1] + .2, u)]), elbow: R.T(el), k, pose: "open", poseTo: "fist", u: sm(.75, 1, u), aim: lerp(92, 196, u), side: -1, owner: "adi.L", holds: u > .95, hs: .84 });
+    const el = [lerp(.52, .6, u), lerp(1.52, 1.4, u)], a = limb({ from: R.T([.385, .83]), to: R.T([lerp(.46, K[0] + .03 - .1 * tip, u), lerp(2.38, K[1] + .2, u)]), elbow: R.T(el), k, pose: "open", poseTo: "fist", u: sm(.75, 1, u), aim: lerp(92, 196, u), side: -1, owner: "adi.L", holds: u > .95, hs: .9 });
     // the string: whole, or snapped on his right side: the short end whips up to the neck, the long one hangs from the bag
     const N1 = [-.098, .5], N2 = [.098, .5], wh = Math.sin(tr * 16) * (1 - tr), left = tr < .02 ? cord(R.P([N1, [-.137, .62], [-.09, .84], K]), k) : cord(R.P([N1, [-.137, .62], [-.17 - .1 * wh, lerp(.8, .74, snap)], [-.21 - .16 * snap - .05 * wh, lerp(.9, .8, snap) - .06 * wh]]), k) + cord(R.P([K, [K[0] - .1, K[1] - .12 + .04 * wh], [K[0] - .22 - .05 * snap, K[1] - .06 + .1 * snap], [K[0] - .3 - .06 * snap, K[1] + .1 * snap + .05 * wh]]), k);
     const right = cord(R.P([N2, [.137, .62], [.11 + .02 * tip, .84], K]), k);
@@ -262,14 +262,14 @@ export const ADI_MOVES = {
     const pa = a.prop, K = kneelTall(pa, 52), J = [.98, .5], R = .56;   // the jar stands before him to his left; lid at hh LID over the floor
     return { id: "wind", dur: 4, fast: true, cam: { x: 334, y: 1612, k: 210, yaw: 0, tilt: .12 }, lid: 1.42, at(q = {}) {
       if (typeof q === "number") q = q < 2.2 ? { t: q, wind: 3 * ease(q / 1.8), pull: ease((q - 1.7) / .35) } : { t: q, wind: 3, pull: 1 - ease((q - 2.2) / .4), down: ease((q - 2.2) / .7), stone: clamp((q - 2.95) / 1.05) };
-      const { t = 0, wind = 0, pull = 0, stone = null, press = 0 } = q, yaw = 38, lid = 1.42, st = clamp(q.down ?? (stone === null ? 0 : 1)), su = st ? ease(stone ?? 0) : 0, ph = wind * TAU, low = st * (1 - ease(su * 2.2)), br = Math.sin(t * 1.9);
+      const { t = 0, wind = 0, pull = 0, stone = null, press = 0 } = q, yaw = 38, lid = 1.42, st = clamp(q.down ?? (stone === null ? 0 : 1)), sL = clamp(q.downL ?? st), sR = st, su = st ? ease(stone ?? 0) : 0, ph = wind * TAU, low = st * (1 - ease(su * 2.2)), br = Math.sin(t * 1.9);
       const A = standing(a, { t, yaw, pos: [.24, 0, -.08], face: look3(face, { look: [.5, .6], blink: blinkAt(t, 8) }), pose: { ...K, pitch: 14 - 18 * pull + 14 * low + 7 * press, bend: 13 - 10 * pull + 10 * low + 6 * press, twist: -14 * low, head: { nod: 10 + 6 * low, yaw: 6, tilt: 3 * Math.sin(ph) * (1 - st) }, breath: br, breathAmp: .02 } });
       // the hand with the string runs round the neck of the jar (behind it the string is passed on: the hand stays on his side of it), the other one holds the lid
       const w = [J[0] - .42 + R * .42 * Math.cos(ph + 2.4), lid - .08 + .05 * Math.sin(ph), J[1] + .2 + R * .42 * Math.sin(ph + 2.4)], tight = add([J[0] - .95, lid + .22, J[1] + .35], [0, 0, 0]), sp = L3([.1, .52, 1.05], [J[0], lid + .3, J[1]], su), S0 = add(sp, [0, .55 * Math.sin(Math.PI * su) - .07 * press, 0]);
       const X = (v) => go3(yaw, v), put = (S, r) => { const z = within(A, S, r); reach(A, S, z.p, z); return z.p; }; let rope = w;
       const rec = { L: [{ p: L3([J[0] + .26, lid + .1, J[1] - .1], [J[0] + .12, lid + .1, J[1] + .1], pull), aim: X([.1, -.15, 1]), palm: [0, -1, 0], pose: "cover", pole: [.8, -.6, -.2] }, { p: add(S0, [.3, -.08, .1]), aim: unit([-.2, -.3, .8]), palm: unit([-1, .3, 0]), pose: "hold", pole: [.7, -.6, -.2] }],
         R: [{ p: L3(w, tight, pull), aim: X([.35, -.1, 1]), palm: X([.3, -1, 0]), pose: "grip", pole: [.8, -.6, -.2] }, { p: add(S0, [-.33, -.08, .06]), aim: unit([.3, -.3, .8]), palm: unit([1, .3, 0]), pose: "hold", pole: [.7, -.6, -.2] }] };
-      for (const S of sides) { const [r0, r1] = rec[S]; if (st <= 0) { const p = put(S, r0); if (S === "R") rope = p; } else if (st >= 1) put(S, r1); else blendReach(A, S, within(A, S, r0), within(A, S, r1), st, { arc: 0, via: X([SD[S] * .12, 0, .1]) }); }
+      for (const S of sides) { const [r0, r1] = rec[S], st = S === "L" ? sL : sR; if (st <= 0) { const p = put(S, r0); if (S === "R") rope = p; } else if (st >= 1) put(S, r1); else blendReach(A, S, within(A, S, r0), within(A, S, r1), st, { arc: 0, via: X([SD[S] * .12, 0, .1]) }); }
       return { people: [A], solids: [], at: (cam) => ({ string: cam.px(rope).slice(0, 2), stone: cam.px(S0).slice(0, 2), lid: cam.px([J[0], lid, J[1]]).slice(0, 2), foot: cam.px([J[0], 0, J[1]]).slice(0, 2) }) };
     } };
   },
