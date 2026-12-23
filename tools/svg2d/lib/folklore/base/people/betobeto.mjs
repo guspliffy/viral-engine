@@ -28,9 +28,11 @@ import * as BP from "../../../legend-bt-plan.mjs";
 import { mioHead, taroHead, manHead, MIO_EXPR, TARO_EXPR, MAN_EXPR, B0, blinkAt } from "../../cast/bt-heads.mjs";
 import { scarf } from "../../cast/bt-mice-scarf.mjs";
 import { person, ringsFor, onArm, armBandArt, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
-import { shade, vline, hline, band, scatter, feelings, trousers } from "../garments.mjs";
-import { solved, surf, torsoRings, reach, scene, camera, skinOfRings, blob } from "../figure.mjs";
+import { shade, vline, feelings, trousers } from "../garments.mjs";
+import { path as soft } from "../../cast/kun-hands.mjs";
+import { solved, surf, torsoRings, reach, scene, camera, skinOfRings, blob, legRings, footSvg, chainHulls } from "../figure.mjs";
 import { HANDS, uid } from "../limbs.mjs";
+import { ringPts } from "./kate.mjs";
 import { standing, hang, footAt } from "../stand.mjs";
 import { blendReach, hanging } from "../moves.mjs";
 import { run as baseRun, walk as baseWalk, onThigh } from "../moves-ground.mjs";
@@ -42,6 +44,12 @@ const live = (f, d = f + "D", l = f + "L") => ({ get f() { return M[f]; }, get d
 const C = { skin: live("skin", "skinS"), mskin: live("mskin", "mskinS"), jacket: live("jacket"), trous: live("trous"), boot: live("boot"), mitt: live("mitt"), coat: live("coat"), pants: live("pants"), tmitt: live("tmitt"), robe: live("robe"), dark: live("beard", "houseD"), sash: live("sash", "potD"), straw: live("straw") };
 const P1 = (p) => `${f1(p[0])} ${f1(p[1])}`, poly = (L) => `M${L.map(P1).join("L")}Z`;
 
+// light marks: a line round the body, a band, a set of lines in one path (the base's tapered lines cost ten times as much)
+const lines = (L, w, c, op = 1) => (L.length ? `<path d="${L.map((P) => soft(P, false)).join("")}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ""}/>` : "");
+const round = (X, i, n = 8) => Array.from({ length: n + 1 }, (_, j) => X.pt(X.at(i).mid - 88 + j * 176 / n, i));
+const hline = (X, i, c, w) => lines([round(X, i)], w, c);
+const band = (q, X, i0, i1, c) => { const a = round(X, i0), b = round(X, i1); return `<path d="${poly([...a, ...b.slice().reverse()])}" fill="${c}"/>` + lines([a, b], q.w * 0.6, INK); };
+
 // ---------- the head from the skeleton, with the true pitch (a bow goes to 70)
 function headAt(st, cam) {
   const s = solved(st), f = cam.rot(mv(s.Rh, [0, 0, 1])), r = cam.rot(mv(s.Rh, [1, 0, 0])), b = cam.rot(mv(s.Ru, [0, 0, 1])), p = cam.px(s.J.head), flat = Math.hypot(f[0], f[2]), yaw = flat < 0.12 ? Math.atan2(b[0], b[2]) / D2R : Math.atan2(f[0], f[2]) / D2R, cp = Math.max(0.2, flat);
@@ -49,20 +57,29 @@ function headAt(st, cam) {
 }
 const headOf = (draw, seed, extra = () => ({})) => (st, a) => { const cam = st._cam, q = cam ? headAt(st, cam) : a, past = st.past && cam ? (tt) => headAt(st.past(tt), cam) : undefined; const h = draw({ ...q, expr: "calm", ...(st.face ?? {}), tears: st.wet ?? 0, t: st.t ?? 0, seed, blink: st.face?.blink ?? 0, rim: st.rim, lamp: st.lamp, frost: st.frost, snow: st.snow, wind: st.wind, past, ...extra(st) }); st._head = { ...q, at: h.at }; return h; };
 // what lies over the shoulders (scarf, collar, straw cape) goes with the head's layer: over the sleeves, under the chin
-function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const r = d0(st, cam), g = lay(st, cam); return { ...r, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
+function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const r = d0(st, cam), g = lay(st, cam), away = cam.z(mv(solved(st).Ru, [0, 1, 0])) < -0.5; return { ...r, lower: cam.px(solved(st).J.pelvis)[1] - 0.6 * cam.k > (cam.floorY ?? 1e9) ? "" : legsOf(P, st, cam), lowerOver: !!st.sit || away, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
+
+// the two legs with fewer rings than the base draws (a fifth of the svg): the farther one first
+function legsOf(P, st, cam) {
+  const { J } = solved(st), k = cam.k, w = Math.max(3.5, 0.026 * k), z = (a) => cam.z(J["knee" + a]) + cam.z(J["ankle" + a]) + cam.z(J["hip" + a]);
+  return ["L", "R"].sort((a, b) => z(a) - z(b)).map((a) => { const R = legRings(st, a), n = R.length - 1, few = Array.from({ length: 9 }, (_, i) => R[Math.round(n * i / 8)]), G = skinOfRings(R, cam), foot = footSvg(st, a, cam); return (P.sock ? "" : foot) + blob(chainHulls(few.map((r) => ringPts(r, cam, 18))), P.legC, cam, P.legMarks?.({ G, a, k, w, st, cam }) ?? "") + (P.sock ? foot : ""); }).join("");
+}
 
 // ---------- straw boots: bands of plaited straw, a rope round the ankle
 const bootFoot = (w = 1, up = 0.6) => ({ w: 0.215 * w, h: 0.3 * w, ankle: 0.2 * w, shaft: 0.235 * w, up, col: () => C.boot, marks: ({ at, sole, cam, k }) => {
+  const A = [], B = [];
   const L = (F, u, dy = 0) => [-1.15, -0.6, 0, 0.6, 1.15].map((v, i) => { const p = cam.px(F(u, v)); return [p[0], p[1] + (dy + (i % 2 ? 0.014 : 0) + 0.02 * Math.cos(v * 1.4)) * k]; }), c = C.boot; let s = "";
-  for (const u of [0.12, 0.34, 0.56, 0.78]) s += taperLine(L(at, u), 0.022 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.2) }) + taperLine(L(at, u, -0.035), 0.016 * k, { a: 0.2, b: 0.2, col: c.l });
-  for (const u of [0.3, 0.62, 0.95]) s += taperLine(L(sole, u), 0.018 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.2) });
-  const rim = L(at, 0.97), rp = L(at, 0.02); s += taperLine(rim, 0.075 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.25) }) + taperLine(rim, 0.05 * k, { a: 0, b: 0, col: c.l }) + taperLine(rp, 0.06 * k, { a: 0, b: 0, col: mixc(c.d, INK, 0.35) }) + taperLine(rp, 0.034 * k, { a: 0, b: 0, col: M.rope }); return s; } });
+  for (const u of [0.12, 0.34, 0.56, 0.78]) { A.push(L(at, u)); B.push(L(at, u, -0.035)); }
+  for (const u of [0.3, 0.62, 0.95]) A.push(L(sole, u)); s += lines(A, 0.021 * k, mixc(c.d, INK, 0.2)) + lines(B, 0.014 * k, c.l);
+  const rim = L(at, 0.97), rp = L(at, 0.02); return s + lines([rim], 0.078 * k, mixc(c.d, INK, 0.25)) + lines([rim], 0.05 * k, c.l) + lines([rp], 0.062 * k, mixc(c.d, INK, 0.35)) + lines([rp], 0.034 * k, M.rope); } });
 
 // ---------- marks on cloth
-const quilt = (q, X, L, c) => L.map((i) => hline(X, i, c, q.w * 0.42)).join("");
-const blossoms = (X, k, o) => scatter(X, k, o, "blossom", M.blossom, M.jacketD);
+const quilt = (q, X, L, c) => lines(L.map((i) => round(X, i)), q.w * 0.42, c);
+// blossoms: five round petals each, all of them in one path of dots (a stroke of no length with round ends)
+const petals = (P, r) => { let d = "", m = ""; for (const [x, y, sx, a] of P) { for (let j = 0; j < 5; j++) { const z = a + j * TAU / 5; d += `M${f1(x + Math.cos(z) * r * 0.6 * sx)} ${f1(y + Math.sin(z) * r * 0.6)}h0`; } m += `M${f1(x)} ${f1(y)}h0`; } return P.length ? `<path d="${d}" stroke="${M.blossom}" stroke-width="${f1(r * 0.86)}" stroke-linecap="round"/><path d="${m}" stroke="${M.jacketD}" stroke-width="${f1(r * 0.6)}" stroke-linecap="round"/>` : ""; };
+const blossoms = (X, k, o) => { const P = []; for (let i = 0; i < o.rows; i++) for (let j = 0; j < o.cols; j++) { const f = -180 + 360 * (j + (i % 2) / 2) / o.cols, y = lerp(o.i0, o.i1, i / (o.rows - 1)), v = X.seen(f, y); if (v < 0.2 || o.skip(f)) continue; P.push([...X.pt(f, y), Math.max(0.45, v), i + j * 1.3]); } return petals(P, o.r * k); };
 const SL = [[0.42, -0.35], [0.8, 0.5], [1.12, -0.4], [1.5, 0.35]];
-const sleeveBlossom = (q, fore) => { const A = onArm(q, fore); let d = "", m = ""; SL.forEach(([a, v], i) => { const r = A(a, v); if (!r) return; const R = 0.075 * q.k; for (let j = 0; j < 5; j++) { const z = i + j * TAU / 5; d += dot([r.p[0] + Math.cos(z) * R * 0.58, r.p[1] + Math.sin(z) * R * 0.58], R * 0.42); } m += dot(r.p, R * 0.3); }); return `<path d="${d}" fill="${M.blossom}"/><path d="${m}" fill="${M.jacketD}"/>`; };
+const sleeveBlossom = (q, fore) => { const A = onArm(q, fore); return petals(SL.map(([a, v], i) => { const p = A(a, v); return p && [...p.p, 1, i]; }).filter(Boolean), 0.078 * q.k); };
 const dot = ([x, y], r) => `M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0Z`;
 const cuffBand = (q, fore, c) => armBandArt(onArm(q, fore), q, 1.84, 2.03, c, true);
 
@@ -73,7 +90,7 @@ export const BELL = { phi: 40, down: 0.34 };
 export function makeMio(o = {}) {
   const prop = { ...MIO_PROP };
   const P = person({
-    id: o.id ?? "mio", kind: "child", prop, handLen: 0.45, headSize: 1, skin: C.skin, hangOut: 0.27, neckR: 0.13, braid: true, rings: ringsFor(prop, PADDED, { n: 18 }), faces: feelings(B0, MIO_EXPR, "calm", {}, 0.9),
+    id: o.id ?? "mio", kind: "child", prop, handLen: 0.45, headSize: 1, skin: C.skin, hangOut: 0.27, neckR: 0.13, braid: true, rings: ringsFor(prop, PADDED, { n: 11 }), faces: feelings(B0, MIO_EXPR, "calm", {}, 0.9),
     top: { c: C.jacket, marks: (q) => shade(q.S, q.n, M.jacketD, 0.45) + quilt(q, q.S, [0.17, 0.34, 0.5, 0.67].map((v) => v * q.n), mixc(M.jacketD, INK, 0.05)) + blossoms(q.S, q.k, { rows: 5, cols: 9, r: 0.078, i0: q.n * 0.1, i1: q.n * 0.82, skip: (f) => Math.abs(((f + 540) % 360) - 180) < 9 }) + vline(q.S, 0, 0, q.n, mixc(M.jacketD, INK, 0.45), q.w * 0.7) + frogs(q, [0.16, 0.36, 0.56, 0.76]) + band(q, q.S, 0, q.n * 0.055, M.jacketD) + (st0(q).ice ? "" : "") },
     leg: trousers(prop, { w: 0.54, d: 0.41, r: [0.325, 0.35, 0.2], hem: 0.66, up: 0.3 }), legC: C.trous, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.trousD),
     arm: { widths: [0.215, 0.225, 0.215, 0.2], cloth: () => C.jacket, cuff: 0, inside: (q) => sleeveBlossom(q) + cuffBand(q, false, M.jacketD), foreInside: (q) => sleeveBlossom(q, true) + cuffBand(q, true, M.jacketD) },
@@ -99,7 +116,7 @@ const COAT = [[-0.2, 0.53, 0.45], [-0.04, 0.55, 0.46], [0.16, 0.54, 0.45], [0.38
 export function makeTaro(o = {}) {
   const prop = { ...TARO_PROP }, socks = !!o.socks;
   const P = person({
-    id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 18 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
+    id: o.id ?? "taro", kind: "child", prop, handLen: 0.42, headSize: 1, skin: C.skin, hangOut: 0.29, neckR: 0.13, braid: true, rings: ringsFor(prop, COAT, { n: 11 }), faces: feelings(B0, TARO_EXPR, "calm", {}, 0.95),
     top: { c: C.coat, marks: (q) => shade(q.S, q.n, M.coatD, 0.5) + quilt(q, q.S, [0.2, 0.38, 0.56, 0.74].map((v) => v * q.n), mixc(M.coatD, INK, 0.05)) + vline(q.S, 4, 0, q.n, mixc(M.coatD, INK, 0.4), q.w * 0.8) + pockets(q) + coatButtons(q) + band(q, q.S, 0, q.n * 0.05, M.coatD) },
     leg: trousers(prop, { w: 0.53, d: 0.4, r: socks ? [0.3, 0.27, 0.22] : [0.3, 0.31, 0.19], hem: socks ? 0.9 : 0.7, up: 0.26 }), legC: C.pants, sock: !socks, legMarks: ({ G, k, w, a }) => folds2(G, k, M.pantsD) + patch(G, k, w, a),
     arm: { widths: [0.215, 0.22, 0.21, 0.2], cloth: () => C.coat, cuff: 0, inside: (q) => cuffBand(q, false, M.coatD), foreInside: (q) => cuffBand(q, true, M.coatD) },
@@ -131,7 +148,7 @@ const ROBE = [[-0.42, 0.5, 0.42], [-0.22, 0.49, 0.41], [0.02, 0.46, 0.37], [0.2,
 export function makeMan(o = {}) {
   const prop = { ...MAN_PROP };
   const P = person({
-    id: o.id ?? "man", kind: "man", prop, handLen: 0.53, headSize: 1, skin: C.mskin, hangOut: 0.17, neckR: 0.15, braid: true, rings: ringsFor(prop, ROBE, { n: 18 }), faces: feelings(B0, MAN_EXPR, "calm", {}, 0.9),
+    id: o.id ?? "man", kind: "man", prop, handLen: 0.53, headSize: 1, skin: C.mskin, hangOut: 0.17, neckR: 0.15, braid: true, rings: ringsFor(prop, ROBE, { n: 11 }), faces: feelings(B0, MAN_EXPR, "calm", {}, 0.9),
     top: { c: C.robe, marks: (q) => shade(q.S, q.n, M.robeD, 0.5) + robeFolds(q) + wrapLine(q) + band(q, q.S, q.n * 0.31, q.n * 0.43, M.sash) + hline(q.S, q.n * 0.37, mixc(M.sash, "#ffffff", 0.18), q.w * 0.5) + band(q, q.S, 0, q.n * 0.04, M.robeD) },
     leg: trousers(prop, { w: 0.46, d: 0.36, r: [0.29, 0.3, 0.19], hem: 0.66, up: 0.3 }), legC: C.dark, sock: true, legMarks: ({ G, k }) => folds2(G, k, M.houseD),
     arm: { widths: [0.18, 0.19, 0.185, 0.21], cloth: () => C.robe, cuff: 0.07 },
@@ -254,7 +271,7 @@ const ACT = {
   slideSit(a, t, o) {
     const T = T0(o, { go: 0.2, sit: 1.5 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.6 + 0.4 * u * u, y0 = P.hip - 0.02, y1 = 0.37, y = lerp(y0, y1, e), L = P.thigh ?? (P.hip - P.knee) + (P.knee - P.ankle), zf = 0.47 * P.foot + 0.56 * e * Math.min(1, L / 1.8), w = P.hw * lerp(1.35, 1.15, e), sob = o.sob ?? 1, b = sob * (0.5 + 0.5 * Math.sin(t * lerp(9, 4.2, clamp(t / 4)))) * Math.exp(-t * 0.18), bump = hump((t - T.sit) / 0.3) * 0.05;
     const st = standing(a, { t, seed: 2, pose: { root: [0, y - bump, 0], feet: { L: { ball: [w, 0, zf + 0.08 * ease(u)], yaw: 9, planted: true }, R: { ball: [-w, 0, zf - 0.04 * ease(u)], yaw: -7, planted: true } }, pitch: lerp(-2, -5, e), bend: lerp(3, 13, e) + 3 * b, legPole: [0.12, 0.6, 1], head: { nod: lerp(-6, 9, e) + 5 * b + (o.headPitch ?? 0), yaw: o.headYaw ?? 0, tilt: 2 * Math.sin(t * 0.8) + (o.headRoll ?? 0) }, breath: 1, breathAmp: 0.02, breathSh: 0.02 + 0.05 * b } });
-    const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { if (g < 0.999) hang(st, S, { out: 0.08 * e, fwd: 0.06 + 0.42 * e * (1 - g * 0.5) }); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.17, 0.12])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.9, -0.5, 0.1] }; goTo(st, S, q, g, { via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
+    st.sit = e > 0.45; const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { if (g < 0.999) hang(st, S, { out: 0.08 * e, fwd: 0.06 + 0.42 * e * (1 - g * 0.5) }); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.17, 0.12])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.9, -0.5, 0.1] }; goTo(st, S, q, g, { via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
   handUp(a, t, o, cam) {
     const T = T0(o, { up: 0.5, touch: 1.1, push: 1.5 }), u = seg(T.up, T.touch, t), p = seg(T.push, T.push + 0.5, t), st = body(a, t, o, { tip: 16 * u, pitch: 3 * u, bend: 2 * u, nod: -8 * u, hyaw: 6 * (1 - u), shrug: 0.03 }), g = o.grips?.R ? { ...o, grips: { R: [o.grips.R[0] + (o.pushPx ?? 0.12 * cam.k) * p, o.grips.R[1]] } } : o;
     goTo(st, "R", grip(st, "R", g, cam, { at: [-0.05 + 0.1 * p, 0.36, 0.78], aim: [-0.15, 0.95, 0.35], palm: [-0.2, 0, 1], pose: "relax", pole: [0.9, -0.7, -0.1] }), u); if (o.grips?.L) goTo(st, "L", atPx(st, "L", o.grips.L, cam, { pose: "palm" }), o.reachU ?? 1); return st; },
@@ -270,16 +287,22 @@ export function stateOf(who, move, t, view, o = {}) {   // -> { st, cam } before
   const V = typeof view === "string" ? BP.VIEWS[view] : view, H = typeof view === "string" ? V?.heads?.[who] : view; if (!V) throw new Error(`betobeto: no view "${view}"`); const a = figure(who, o), P = a.prop, h = H ?? {}, k = (o.k ?? h.k) / a.headSize, tilt = o.tilt ?? 0.06; if (!k) throw new Error(`betobeto: view "${view}" has no head for ${who}: give o.x, o.y, o.k`);
   if (!ACT[move]) throw new Error(`betobeto: no move "${move}" (have ${Object.keys(ACT).join(", ")})`);
   const ground = o.ground ?? (o.y === undefined && (SPOT[view] || (view === "CUT" && move === "slideSit")) ? V.ground ?? V.floor : undefined);
-  const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
+  const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt, floorY: 1930 }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
   if (o.wall !== undefined) { const s = make(t), sd = Math.sin(cam.yaw * D2R) >= 0 ? -1 : 1, q = torsoRings(s), e = q.map((r) => cam.px(r.c)[0] + sd * Math.hypot(cam.dir(r.a)[0], cam.dir(r.b)[0]) * k); cam.x += o.wall - (sd > 0 ? Math.max(...e) : Math.min(...e)); }
   const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare;
   st.face = { expr: o.expr ?? st.face?.expr ?? "calm", ...(o.look ? { look: o.look } : {}), talk: o.talk ?? 0, blink: o.blink ?? blinkAt(t, { mio: 1, taro: 2, man: 4 }[who] + (o.seed ?? 0)) };
   return { st, cam };
 }
+// the same picture, lighter: a soft form (hulls of the base, all wound the same way) becomes ONE path that its clip re-uses; long polylines go relative
+const n1 = (v) => { const q = Math.round(v) / 10; return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
+function lighter(svg) {
+  svg = svg.replace(/<clipPath id="(\w+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, P) => `<defs><path id="${id}" d="${[...P.matchAll(/ d="([^"]*)"/g)].map((q) => q[1]).join("")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`);
+  return svg.replace(/ d="((?:M-?[\d.]+ -?[\d.]+(?:L-?[\d.]+ -?[\d.]+)+Z?)+)"/g, (m, d) => ` d="${d.replace(/M([^MZ]+)(Z?)/g, (q, body, z) => { const N = body.split("L").map((p) => p.split(" ").map((v) => Math.round(+v * 10))); let [x, y] = N[0], o = `M${n1(x)} ${n1(y)}l`, first = true; for (const [a, b] of N.slice(1)) { const dx = a - x, dy = b - y; if (!dx && !dy) continue; const X = n1(dx), Y = n1(dy); o += (first || X[0] === "-" ? "" : " ") + X + (Y[0] === "-" ? "" : " ") + Y; first = false; x = a; y = b; } return o + (first ? "0 0" : "") + z; })}"`);
+}
 export function person3(who, move, t, view, o = {}) {
   const { st, cam } = stateOf(who, move, t, view, o), id = st.P.id, held = Object.entries(o.held ?? {}).filter(([, f]) => f).map(([S, f]) => { const g = st.hands[S].target, p = cam.px(g), d = cam.dir(st.hands[S].aim); return { id: "held" + S, by: `${id}.${S}`, ends: [[g, g]], z: () => cam.z(g), svg: () => f(p.slice(0, 2), Math.atan2(d[1], d[0]) / D2R) }; });
   const f = plainScene([st], held, cam), { J } = solved(st), px = (p) => cam.px(p).slice(0, 2), LR = (fn) => ({ L: fn("L"), R: fn("R") }), h = st._head, hem = st.P.rings[0].h, b = px(bellAt(st).b), sc = scarfAt(st, cam), G = LR((S) => px(st.hands[S].target));
-  return { svg: f.svg, notes: f.notes, at: { head: [h.x, h.y], ...h.at, neck: h.at.neckTop, shoulders: LR((S) => px(J["shoulder" + S])), elbows: LR((S) => px(J["elbow" + S])), wrists: LR((S) => px(J["wrist" + S])), mitts: G, belt: px(surf(st, hem, 0).p), bell: b, back: [[150, hem], [-150, hem], [-150, st.P.prop.shoulder], [150, st.P.prop.shoulder]].map(([f0, y]) => px(surf(st, y, f0).p)), arms: LR((S) => [px(J["shoulder" + S]), px(J["elbow" + S]), px(J["wrist" + S]), G[S]]), feet: LR((S) => px(J["ball" + S])), scarf: [sc.x, sc.y], scarfEnds: st._scarf, miss: LR((S) => (o.grips?.[S] ? Math.round(Math.hypot(G[S][0] - o.grips[S][0], G[S][1] - o.grips[S][1])) : 0)), ground: cam.y, k: cam.k } };
+  return { svg: lighter(f.svg), notes: f.notes, at: { head: [h.x, h.y], ...h.at, neck: h.at.neckTop, shoulders: LR((S) => px(J["shoulder" + S])), elbows: LR((S) => px(J["elbow" + S])), wrists: LR((S) => px(J["wrist" + S])), mitts: G, belt: px(surf(st, hem, 0).p), bell: b, back: [[150, hem], [-150, hem], [-150, st.P.prop.shoulder], [150, st.P.prop.shoulder]].map(([f0, y]) => px(surf(st, y, f0).p)), arms: LR((S) => [px(J["shoulder" + S]), px(J["elbow" + S]), px(J["wrist" + S]), G[S]]), feet: LR((S) => px(J["ball" + S])), scarf: [sc.x, sc.y], scarfEnds: st._scarf, miss: LR((S) => (o.grips?.[S] ? Math.round(Math.hypot(G[S][0] - o.grips[S][0], G[S][1] - o.grips[S][1])) : 0)), ground: cam.y, k: cam.k } };
 }
 // for basecheck: the same moves as { id, dur, fast, at(t) }
 export const asMove = (who, move, dur, o = {}) => { const a = figure(who, o), cam = camera({ x: 0, y: 0, k: 200, yaw: 0, tilt: 0.06 }); return { id: `${who} ${move}`, dur, fast: true, at: (t) => { const st = ACT[move](a, t, o, cam); st.t = t; return { people: [st], solids: [] }; } }; };
