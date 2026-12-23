@@ -47,9 +47,9 @@ export function deal(t, { cam, set, drop = 1, back = 1, talk = 0, paLook = [0.6,
 // 9b: pan 0 (hounds) .. 1000 (Calico) .. 2000 (Ada); tap 0..1; come 0..1 the claw comes into the picture
 export function point(t, { cam, set, pan = 0, tap = 0, come = 1, s = t, adaLook = [0.6, -0.1], drift = 0 } = {}) {
   const R = CB.set("POINT", { t, pan, crack: 170, ...set }), c = V.POINT.claw, k = c.k * 1.4; let b = "";
-  const dr = R.at.door; if (pan < 900) b += DG.noses({ x: dr.x1 - 85 - 2, y: 860, w: 166, h: 1000, k: 13, t, scared: 1 });
-  if (pan > 150 && pan < 1900) b += DG.calico({ act: "nose", scared: 1, t, x: 1330 - pan, y: 1560, k: 12.5, yaw: 28 }).svg;
-  if (pan > 1050) { const h = V.POINT.heads.ada, a = PP.ada("stoolSmall", { t, head: { x: h.x - pan, y: h.y, k: h.k }, look: adaLook, bowl: { x: h.x - pan, y: h.y + 1.5 * h.k, w: 260 } }), B = PR.bowl({ ...a.at.bowl, tilt: 0.34, fill: 0, wet: true }); b += flat(h.x - pan + 30, 1690, 230, 34) + a.back + B.svg + a.front + a.hands; } void dr; void s;
+  const dr = R.at.door; if (pan < 560) b += DG.noses({ x: dr.x1 - 85 - 2, y: 860, w: 166, h: 1000, k: 13, t, scared: 1 });
+  if (pan > 0.5 && pan < 1690) b += DG.calico({ act: "nose", scared: 1, t, x: 1330 - pan, y: 1560, k: 12.5, yaw: 28 }).svg;
+  if (pan > 1170) { const h = V.POINT.heads.ada, a = PP.ada("stoolSmall", { t, head: { x: h.x - pan, y: h.y, k: h.k }, look: adaLook, bowl: { x: h.x - pan, y: h.y + 1.5 * h.k, w: 260 } }), B = PR.bowl({ ...a.at.bowl, tilt: 0.34, fill: 0, wet: true }); b += flat(h.x - pan + 30, 1690, 230, 34) + a.back + B.svg + a.front + a.hands; } void dr; void s;
   const i = IT.it("pointClaw", { t, tap, at: [606 + 40 * clamp((pan - 1000) / 1000) + (1 - come) * 600 + drift, 1190 + (1 - come) * 420] });
   return frame(cam, R, R.back + R.glow + R.mid + b + R.front + i.front);
 }
@@ -155,12 +155,12 @@ export function down(t, { cam, set, u = 0, s = 0, wagAt = 0.7, pa = {} } = {}) {
 }
 // 17: take 0..1 his hand closes on the collar
 export function hug(t, { cam, set, s = 0, talk = 0, take = 0, shake = 0, ada = {}, dog = {} } = {}) {
-  const v = V.HUGDOG, R = CB.set("HUGDOG", { t, ...set }), d = v.dogs.calico, D = DG.calico({ act: "hug", t: s, x: d.x, y: d.y, k: d.k, yaw: d.yaw, ...dog }), c = D.at.collar, a = PP.ada("hugDog", { t, talk, neck: { x: c[0] - 10, y: c[1] + 70, r: 150 }, ...ada }), h = take > 0 ? PP.pa("handCollar", { t, u: mv(take, 0.45, 0.55), x: lerp(1230, c[0] + 62, eio(take)), y: lerp(1010, c[1] + 12, eio(take)), shake }) : { hands: "" };
+  const v = V.HUGDOG, R = CB.set("HUGDOG", { t, ...set }), d = v.dogs.calico, D = DG.calico({ act: "hug", t: s, x: d.x, y: d.y, k: d.k, yaw: d.yaw, ...dog }), c = D.at.collar, a = PP.ada("hugDog", { t, talk, neck: { x: c[0] - 10, y: c[1] + 70, r: 150 }, ...ada }), h = take > 0 ? PP.pa("handCollar", { t, u: mv(take, 0.45, 0.55), x: lerp(1230, c[0] + 62, eio(take)), y: lerp(1010, c[1] + 40, eio(take)), shake }) : { hands: "" };
   return frame(cam, R, R.back + R.glow + R.mid + a.back + D.back + a.hands + D.front + h.hands + R.front);
 }
 // 18a: s = seconds (the tugs), x0 = where the dog starts, u 0..1 her arms, lean 0..1 his weight
 export function pull(t, { cam, set, s = 0, tugs = [0.2, 0.8, 1.35], x0 = 270, step = 8, reachX = 600, u = 0, lean = 0, talk = 0, tear = 0, pa = {}, ada = {} } = {}) {
-  const R = CB.set("PULL", { t, ...set }), d = V.PULL.dogs.calico, D = DG.calico({ act: "pulled", t: s, tugs, step, x: x0, y: 2050, k: 11.6, yaw: 62 }), c = D.at.collar, p = PP.pa("pullDog", { t, u: lean, talk, tear, collar: [c[0] + 6, c[1] - 10], ...pa }), a = PP.ada("slideOff", { t, u, hold: [[Math.min(c[0] - 110, reachX), c[1] + 6 - 190 * mv(u, 0.7, 0.3)], [Math.min(c[0] - 120, reachX - 10), c[1] + 92 - 190 * mv(u, 0.7, 0.3)]], ...ada });
+  const R = CB.set("PULL", { t, ...set }), d = V.PULL.dogs.calico, D = DG.calico({ act: "pulled", t: s, tugs, step, x: x0, y: 2050, k: 11.6, yaw: 62 }), c = D.at.collar, p = PP.pa("pullDog", { t, u: lean, talk, tear, collar: [c[0] + 6, c[1] - 10], ...pa }), a = PP.ada("slideOff", { t, u, hold: [[Math.min(c[0] - 110, reachX - 150 * mv(u, 0.7, 0.3)), c[1] + 6 - 190 * mv(u, 0.7, 0.3)], [Math.min(c[0] - 120, reachX - 10 - 190 * mv(u, 0.7, 0.3)), c[1] + 92 - 190 * mv(u, 0.7, 0.3)]], ...ada });
   return frame(cam, R, R.back + R.glow + R.mid + p.back + a.back + D.svg + p.hands + a.hands + R.front);
 }
 // 18b: door 1 open .. 0 shut; s = seconds of the dog

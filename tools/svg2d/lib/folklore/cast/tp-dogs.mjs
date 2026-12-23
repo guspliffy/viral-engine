@@ -222,7 +222,7 @@ export const calico = (o = {}) => dog("calico", o);
 export const hound = (i, o = {}) => dog(`hound${i === 2 ? 2 : 1}`, o);
 export function noses(o = {}) {
   const { x = 420, y = 960, w = 150, h = 900, k = 9, t = 0 } = o, id = TP.uid("nz"), one = (i, dy, yaw) => { const a = hound(i, { act: "nose", t, x: 0, y: 0, k, yaw, seed: i, shadow: false, light: o.light, tilt: 4 }), n0 = a.at.nose; return { a, dx: x + (i === 1 ? -w * 0.02 : w * 0.06) - n0[0], dy: y + dy - n0[1] }; };
-  const A = one(1, 0, 24), B = one(2, 17 * k, -22), sway = Math.sin(t * 2.3) * k * 0.5; const g = (q, s) => `<g transform="translate(${n(q.dx + s)} ${n(q.dy)})">${q.a.svg}</g>`;
+  const A = one(1, 0, 24), B = one(2, 17 * k, -22), sway = Math.sin(t * 2.3) * k * 0.5; const head = (a) => { const use = new Set([...a.front.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])), d = (a.back.match(/<defs>.*?<\/defs>/s)?.[0] ?? "").replace(/<path id="([^"]+)" d="[^"]*"\/>/g, (m, q) => (use.has(q) ? m : "")); return d + a.front; };   /* only the heads fit the crack: half the size */ const g = (q, s) => `<g transform="translate(${n(q.dx + s)} ${n(q.dy)})">${head(q.a)}</g>`;
   return `<clipPath id="${id}"><rect x="${n(x - w / 2)}" y="${n(y - h / 2)}" width="${n(w)}" height="${n(h)}"/></clipPath><g clip-path="url(#${id})">${g(A, sway)}${g(B, -sway * 0.8)}</g>`;
 }
 export const DOG_ACTS = Object.keys(ACTS);
