@@ -46,11 +46,11 @@ export function deal(t, { cam, set, drop = 1, back = 1, talk = 0, paLook = [0.6,
 }
 // 9b: pan 0 (hounds) .. 1000 (Calico) .. 2000 (Ada); tap 0..1; come 0..1 the claw comes into the picture
 export function point(t, { cam, set, pan = 0, tap = 0, come = 1, s = t, adaLook = [0.6, -0.1], drift = 0 } = {}) {
-  const R = CB.set("POINT", { t, pan, ...set }), c = V.POINT.claw, k = c.k * 1.4; let b = "";
-  const dr = R.at.door; if (pan < 900) b += DG.noses({ x: 372 - pan, y: 1010, w: 108, h: 900, k: 8.6, t, scared: 1 });
-  if (pan > 150 && pan < 1900) b += DG.calico({ act: "nose", scared: 1, t, x: 1400 - pan, y: 1500, k: 9.4, yaw: 28 }).svg;
+  const R = CB.set("POINT", { t, pan, crack: 170, ...set }), c = V.POINT.claw, k = c.k * 1.4; let b = "";
+  const dr = R.at.door; if (pan < 900) b += DG.noses({ x: dr.x1 - 85 - 2, y: 860, w: 166, h: 1000, k: 13, t, scared: 1 });
+  if (pan > 150 && pan < 1900) b += DG.calico({ act: "nose", scared: 1, t, x: 1330 - pan, y: 1560, k: 12.5, yaw: 28 }).svg;
   if (pan > 1050) { const h = V.POINT.heads.ada, a = PP.ada("stoolSmall", { t, head: { x: h.x - pan, y: h.y, k: h.k }, look: adaLook, bowl: { x: h.x - pan, y: h.y + 1.5 * h.k, w: 260 } }), B = PR.bowl({ ...a.at.bowl, tilt: 0.34, fill: 0, wet: true }); b += flat(h.x - pan + 30, 1690, 230, 34) + a.back + B.svg + a.front + a.hands; } void dr; void s;
-  const i = IT.it("pointClaw", { t, tap, at: [c.x - 0.52 * k + (1 - come) * 620 + drift, c.y - 0.26 * k + (1 - come) * 420] });
+  const i = IT.it("pointClaw", { t, tap, at: [606 + 40 * clamp((pan - 1000) / 1000) + (1 - come) * 600 + drift, 1190 + (1 - come) * 420] });
   return frame(cam, R, R.back + R.glow + R.mid + b + R.front + i.front);
 }
 // 10a, 10c: pa = state of his face; it = its eye
@@ -72,7 +72,7 @@ export function pour(t, { cam, set, u = 0, stump = 0 } = {}) {
 }
 // 11b: s = seconds since the shot began, tightAt, slackAt
 export function ropeOut(t, { cam, set, s = 0, tightAt = 1.7, slackAt = 2.3 } = {}) {
-  const R = CB.set("ROPE", { t, ...set }), r = V.ROPE.rope, o = PR.ropeAct(s, { from: r.from, to: r.to, tightAt, slackAt, ground: 1420, postW: 78 });
+  const R = CB.set("ROPE", { t, ...set }), r = V.ROPE.rope, fall = mv(s, slackAt, 0.32), o = PR.ropeAct(s, { from: r.from, to: [860, lerp(1090, 1235, fall)], tightAt, slackAt, ground: 1470, postW: 78, w: 25 });
   return frame(cam, R, R.back + R.glow + R.mid + o.svg + R.front);
 }
 // 12a: dx = how far the trunk still has to go, push 0..1 his effort, tip deg, puffs [[seconds since, x]]
@@ -86,15 +86,28 @@ export function wool(t, { cam, set, ada = {}, pa = {} } = {}) {
   const R = CB.set("WOOL", { t, bulge: [], ...set }), p = PP.pa("bedsideSmile", { t, ...pa }), a = PP.ada("wool", { t, ...ada });
   return frame(cam, R, R.back + R.glow + R.mid + p.back + a.all + p.hands + R.front);
 }
-// 13a: tx = trunk x, u 0..1 the arm, reach 0..1; hand = numbers for her sleeping hand
-export function elbows(t, { cam, set, tx = 250, u = 1, reach = 0, hand = {}, scrape = 0, dq = [] } = {}) {
-  const v = V.ELBOWS, R = CB.set("ELBOWS", { t, ...set }), tr = PR.trunk({ x: tx, y: v.trunk.y - 20, w: v.trunk.w, h: v.trunk.h, lit: -1, tip: 0.5 * scrape }), a = u > 0 ? IT.it("elbows", { t, u, reach }) : { front: "" };
-  const h = PP.ada("handAlone", { t, x: v.hand.x, y: v.hand.y + 14, k: 300, ang: 98, side: 1, hand: "relax", to: "rest", u: 0.4, from: [900, 1040], ...hand });
-  return frame(cam, R, R.back + R.glow + flat(tx + 10, v.trunk.y + 146, 300, 26, 0.5) + tr.svg + dq.map(([q, x]) => (q > 0 && q < 1.1 ? PR.dust(q, { x, y: v.trunk.y + 138, w: 240, kind: "floor", dir: -1, n: 14, seed: 9 }) : "")).join("") + R.mid + a.front + R.front + h.hands);
+// 13a: the arm that does not end. out 0..1 the hand comes over the lip, e1 e2 e3 0..1 = the first, second, third elbow comes up out of the floor, creep 0..1 the claws open toward her hand
+//      A carpenter's rule: the hand stays where it is, the elbows go up behind it; two bones and a hand in front are solved by ik, the piece still under the boards points down the hole.
+export function ruler({ out = 1, e1 = 1, e2 = 1, e3 = 1, creep = 1, k = 300 } = {}) {
+  const H = [540, 1420], l5 = 300, l4 = 380, l3 = 592, to = (p, q, l) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) / d * l, p[1] + (q[1] - p[1]) / d * l]; }, D = PI / 180;
+  let W = keys(out, [[0, [548, 1330]], [0.6, [566, 1010], "out"], [1, [616, 1088], "in"]]), ang = keys(out, [[0, -88], [0.6, -70], [1, 34, "in"]]);
+  W = L2(W, [640, 1050], e2); W[1] -= 46 * Math.sin(PI * e2); W = L2(W, [730, 890], e3); W[1] -= 50 * Math.sin(PI * e3); W = L2(W, [744, 932], creep); ang = lerp(lerp(lerp(ang, 74, e2), 62, e3), 54, creep);
+  const g = lerp(138, 250, e1) * D, rr = l5 * (1 - 0.42 * Math.sin(PI * e1)), up = [W[0] + Math.cos(g) * rr, W[1] + Math.sin(g) * rr];   // the forearm turns round the planted hand, away from us first (shorter), then up
+  let P4, P3, P2, P1; if (e2 <= 0) { P4 = e1 <= 0 ? to(W, H, l5) : up; P3 = to(P4, H, l4); P2 = to(P3, [540, 2400], l3); P1 = to(P2, [540, 2600], 520); }
+  else { const g3 = lerp(-88, -62, e3) * D, b2 = L2([540, 1235], [320, 900], e3); P3 = e3 > 0 ? [b2[0] + Math.cos(g3) * l3, b2[1] + Math.sin(g3) * l3] : [lerp(540, 540 + Math.cos(g3) * l3, e2), lerp(1231, 1235 + Math.sin(g3) * l3, e2)]; P2 = e3 > 0 ? b2 : to(P3, [540, 2400], l3); P1 = to(P2, [546, 1430 + (1 - e3) * 900], 520);
+    const dx = W[0] - P3[0], dy = W[1] - P3[1], d = clamp(Math.hypot(dx, dy), Math.abs(l4 - l5) + 6, l4 + l5 - 4), a = (d * d + l4 * l4 - l5 * l5) / (2 * d), h = Math.sqrt(Math.max(0, l4 * l4 - a * a)), q = Math.hypot(dx, dy) || 1, sol = [P3[0] + dx / q * a + dy / q * h, P3[1] + dy / q * a - dx / q * h]; P4 = L2(up, sol, eio(e2 / 0.12)); }
+  const L = IT.LIGHT, rims = { rimC: L.ca, rimW: L.wa, dirC: L.c, dirW: L.w, dash: 0 }, l = F.limb(P1, [P2, P3, P4, W], [0.125, 0.112, 0.102, 0.094, 0.075], { k, ...rims, seed: 97, owner: "it.R", ink: 0.85, n: 2, elbow: 1.1 }), h = F.hand({ x: W[0], y: W[1], ang, k: k * 1.04, pose: "rest", to: "hang", u: e2, spread: 1.05 + 0.4 * creep, side: -1, ...rims, owner: "it.R", ink: 0.85, w: 0.075 });
+  const c1 = uid(), c2 = uid(), lip = 1236; return `<clipPath id="${c1}"><path d="M-300 -500H1400V${lip}H700Q540 ${lip + 26} 330 ${lip - 6}H-300Z"/></clipPath><clipPath id="${c2}"><path d="M-300 -500H1400V2400H700V${lip}Q540 ${lip + 26} 330 ${lip - 6}V2400H-300Z"/></clipPath>` + (out > 0 ? `<g clip-path="url(#${c2})">${h.svg}</g><g clip-path="url(#${c1})">${l.svg}</g>` : "");
+}
+// tx = trunk x, arm = ruler's numbers, hand = numbers for her sleeping hand
+export function elbows(t, { cam, set, tx = 250, arm = {}, hand = {}, scrape = 0, dq = [] } = {}) {
+  const v = V.ELBOWS, R = CB.set("ELBOWS", { t, ...set }), tr = PR.trunk({ x: tx, y: v.trunk.y - 20, w: v.trunk.w, h: v.trunk.h, lit: -1, tip: 0.5 * scrape });
+  const h = PP.ada("handAlone", { t, x: v.hand.x, y: v.hand.y + 14, k: 320, ang: 100, side: 1, hand: "relax", to: "rest", u: 0.4, from: [1090, 900], ...hand });
+  return frame(cam, R, R.back + R.glow + flat(tx + 10, v.trunk.y + 146, 300, 26, 0.5) + tr.svg + dq.map(([q, x]) => (q > 0 && q < 1.1 ? PR.dust(q, { x, y: v.trunk.y + 138, w: 240, kind: "floor", dir: -1, n: 14, seed: 9 }) : "")).join("") + R.mid + h.hands + ruler(arm) + R.front);
 }
 // 13b: u fingers down one by one, lift, away; her hand hangs from the quilt
 export function fingers(t, { cam, set, u = 1, lift = 0, away = 0, hand = {} } = {}) {
-  const v = V.FINGERS, R = CB.set("FINGERS", { t, ...set }), h = PP.ada("handAlone", { t, x: v.hand.x, y: v.hand.y, k: v.hand.k, ang: 92 - 3 * lift, side: 1, hand: "relax", to: "rest", u: 0.4, from: [600, 380], ...hand }), i = IT.it("fingers", { t, u, lift, away });
+  const v = V.FINGERS, R = CB.set("FINGERS", { t, ...set }), h = PP.ada("handAlone", { t, x: v.hand.x, y: v.hand.y, k: v.hand.k, ang: 92 - 3 * lift, side: 1, hand: "relax", to: "rest", u: 0.4, from: [690, -420], ...hand }), i = IT.it("fingers", { t, u, lift, away });
   return frame(cam, R, R.back + R.glow + R.mid + h.hands + i.hands + R.front);
 }
 // 13c: hx = its claw tips on the table, phase = steps, grab 0..1, rot = the bowl turns, down px
@@ -120,24 +133,24 @@ export function collar(t, { cam, set, s = 0 } = {}) {
 }
 // 15b: u the hair comes, look / yaw of hers, away = his eyes go
 export function teeth(t, { cam, set, u = 1, ada = {}, away = 0, sway = 0 } = {}) {
-  const R = CB.set("TEETH", { t, ...set }), p = PP.pa("away", { t, u: away }), k = V.TEETH.heads.ada.k, H = V.TEETH.heads.ada, a = PP.ada("teeth", { t, u, to: [H.x - 0.52 * k, H.y + 0.9 * k], ...ada }), [m, h] = a.at.hair;
-  const end = [h[0] - 6, h[1] - 8], hr = u > 0.03 ? TT.hair({ x: m[0], y: m[1], to: end, sag: 10 + 30 * (1 - u), w: 5.5, shine: (t * 0.8) % 1, back: M.skinL }).svg ?? TT.hair({ x: m[0], y: m[1], to: end, sag: 14, w: 5.5, shine: 0.5, back: M.skinL }) : "";
-  const tail = u > 0.4 ? TT.hair({ x: end[0] - 14, y: end[1] + 40, l: 260 * (u - 0.4) / 0.6, t, amp: 14 + sway, w: 5, shine: 0.4 }) : "";
+  const R = CB.set("TEETH", { t, ...set }), p = PP.pa("away", { t, u: away }), k = V.TEETH.heads.ada.k, H = V.TEETH.heads.ada, a = PP.ada("teeth", { t, u, to: [H.x - 0.4 * k, H.y + 1.1 * k], ...ada }), [m, h] = a.at.hair;
+  const end = [h[0] - 6, h[1] - 8], hr = u > 0.03 ? TT.hair({ x: m[0], y: m[1], to: end, sag: 10 + 30 * (1 - u), w: 9, shine: null }).svg ?? TT.hair({ x: m[0], y: m[1], to: end, sag: 14, w: 9, shine: null }) : "";
+  const tail = u > 0.4 ? TT.hair({ x: end[0] - 14, y: end[1] + 40, l: 330 * (u - 0.4) / 0.6, t, amp: 14 + sway, w: 8, shine: null }) : "";
   return frame(cam, R, R.back + R.glow + R.mid + p.all + a.back + (a.front ?? "") + hr + (tail.svg ?? tail) + a.hands + R.front);
 }
 // 15c: s = seconds, stepAt; pat 0..1 the hand is up
 export function wont(t, { cam, set, s = 0, stepAt = 1, pat = 0, hand = {} } = {}) {
-  const R = CB.set("WONT", { t, ...set }), d = V.WONT.dogs.calico, c = DG.calico({ act: "wont", t: s, stepAt, ...d }), v = V.WONT.pat, h = PP.ada("handAlone", { t, x: v.x, y: v.y + 24 - 62 * pat, k: 560, ang: -118 - 9 * pat, side: 1, hand: "relax", to: "palm", u: 0.35, from: [1010, 2080], ...hand });
-  return frame(cam, R, R.back + R.glow + R.mid + c.svg + R.front + flat(v.x - 20, v.y + 40, 130 - 30 * pat, 26, 0.38 - 0.16 * pat) + h.hands);
+  const R = CB.set("WONT", { t, ...set }), d = V.WONT.dogs.calico, c = DG.calico({ act: "wont", t: s, stepAt, ...d }), v = V.WONT.pat, h = PP.ada("handAlone", { t, x: v.x, y: v.y + 84 - 60 * pat, k: 560, ang: -112 - 7 * pat, side: -1, hand: "rest", to: "cover", u: 0.5, from: [1010, 2080], ...hand });
+  return frame(cam, R, R.back + R.glow + R.mid + c.svg + R.front + flat(v.x - 20, v.y + 130, 130 - 30 * pat, 26, 0.38 - 0.16 * pat) + h.hands);
 }
 // 16a: u 0 (one above the other) .. 1 upright, knock 0..1, jolt px
 export function crack(t, { cam, set, u = 0, knock = 0, jolt = 0, it = {} } = {}) {
-  const R = CB.set("CRACK", { t, ...set }), i = IT.it("crack", { t, u, knock }, it);
+  const w = 104, R = CB.set("CRACK", { t, crack: w, ...set }), i = IT.it("crack", { t, u, knock, crack: { x: 597 - w / 2, w } }, it);
   return frame({ ...cam, d: [(cam?.d?.[0] ?? 0) + jolt, (cam?.d?.[1] ?? 0) + jolt * 0.4] }, R, R.back + R.glow + i.back + R.mid + i.front + R.front);
 }
 // 16b
 export function down(t, { cam, set, u = 0, s = 0, wagAt = 0.7, pa = {} } = {}) {
-  const R = CB.set("DOWN", { t, ...set }), p = PP.pa("lookDown", { t, u, ...pa }), d = V.DOWN.dogs.calico, c = DG.calico({ act: "lookUp", t: s, wagAt, ...d });
+  const R = CB.set("DOWN", { t, ...set }), p = PP.pa("lookDown", { t, u, ...pa }), d = V.DOWN.dogs.calico, c = DG.calico({ act: "lookUp", t: s, wagAt, ...d, x: 500, y: 2210, k: 15 });
   return frame(cam, R, R.back + R.glow + R.mid + p.all + c.svg + R.front);
 }
 // 17: take 0..1 his hand closes on the collar
@@ -146,15 +159,18 @@ export function hug(t, { cam, set, s = 0, talk = 0, take = 0, shake = 0, ada = {
   return frame(cam, R, R.back + R.glow + R.mid + a.back + D.back + a.hands + D.front + h.hands + R.front);
 }
 // 18a: s = seconds (the tugs), x0 = where the dog starts, u 0..1 her arms, lean 0..1 his weight
-export function pull(t, { cam, set, s = 0, tugs = [0.2, 0.8, 1.35], x0 = 440, step = 6, u = 0, lean = 0, talk = 0, tear = 0, pa = {}, ada = {} } = {}) {
-  const R = CB.set("PULL", { t, ...set }), d = V.PULL.dogs.calico, D = DG.calico({ act: "pulled", t: s, tugs, step, x: x0, y: d.y, k: d.k, yaw: d.yaw }), c = D.at.collar, p = PP.pa("pullDog", { t, u: lean, talk, tear, collar: [c[0] + 6, c[1] - 10], ...pa }), a = PP.ada("slideOff", { t, u, hold: [[c[0] - 120, c[1] + 6], [c[0] - 130, c[1] + 96]], ...ada });
-  return frame(cam, R, R.back + R.glow + R.mid + flat(860, 1716, 240, 30, 0.35) + flat(230, 1716, 230, 30, 0.35) + p.back + a.back + D.svg + p.hands + a.hands + R.front);
+export function pull(t, { cam, set, s = 0, tugs = [0.2, 0.8, 1.35], x0 = 270, step = 8, reachX = 600, u = 0, lean = 0, talk = 0, tear = 0, pa = {}, ada = {} } = {}) {
+  const R = CB.set("PULL", { t, ...set }), d = V.PULL.dogs.calico, D = DG.calico({ act: "pulled", t: s, tugs, step, x: x0, y: 2050, k: 11.6, yaw: 62 }), c = D.at.collar, p = PP.pa("pullDog", { t, u: lean, talk, tear, collar: [c[0] + 6, c[1] - 10], ...pa }), a = PP.ada("slideOff", { t, u, hold: [[Math.min(c[0] - 110, reachX), c[1] + 6 - 190 * mv(u, 0.7, 0.3)], [Math.min(c[0] - 120, reachX - 10), c[1] + 92 - 190 * mv(u, 0.7, 0.3)]], ...ada });
+  return frame(cam, R, R.back + R.glow + R.mid + p.back + a.back + D.svg + p.hands + a.hands + R.front);
 }
 // 18b: door 1 open .. 0 shut; s = seconds of the dog
 export function lookBack(t, { cam, set, s = 0, door = 1, lookAt = 0.4, hand = 1 } = {}) {
   const R = CB.set("LOOKBACK", { t, door, ...set }), d = V.LOOKBACK.dogs.calico, D = DG.calico({ act: "lookBack", t: s, lookAt, collar: false, ...d });
-  return frame(cam, R, R.back + R.glow + (door > 0.02 ? D.svg : "") + R.mid + R.front);
+  return frame(cam, R, R.back + R.glow + (door > 0.02 ? D.svg : "") + R.mid + (hand > 0 && door > 0.02 ? shutHand(t, R, door, hand) : "") + R.front);
 }
+
+// his hand on the free edge of the leaf, the red collar over the wrist
+function shutHand(t, R, door, a) { const [x, y] = R.at.door.edge, h = PP.pa("handCollar", { t, x: x - 40 + (1 - a) * 260, y: y + 40 + (1 - a) * 700, k: 330, ang: -62, side: 1, hand: "palm", to: "cover", u: 0.5, from: [x + 330 + (1 - a) * 260, 2050 + (1 - a) * 500] }), C = PR.collar({ mode: "held", x: x + 16 + (1 - a) * 260, y: y + 150 + (1 - a) * 700, r: 92, n: 3, swing: 9 * Math.sin(t * 6) }); const id = uid(), cy = y + 150 + 100 + (1 - a) * 700; return C.svg + h.hands + `<clipPath id="${id}"><path d="M-300 ${cy}H1400V2600H-300Z"/></clipPath><g clip-path="url(#${id})">${C.svg}</g>`; }
 
 // ================================================================ THE SHOTS
 const DRAW = {
@@ -163,26 +179,26 @@ const DRAW = {
   "10a": (t, x, s) => { const w = s < 0.7 ? 0 : keys(s, [[0.7, 0.036], [0.86, 0.085], [1.02, 0.03], [1.2, 0.07], [1.36, 0.022], [1.62, 0.05], [2.1, 0.028]]);
     return paMouth(t, { cam: { z: 1 + 0.05 * x.u, at: [500, 850] }, expr: s < 0.7 ? { from: "ashamed", to: "aboutToSpeak", u: mv(s, 0.12, 0.42) } : { name: "aboutToSpeak", mo: w, mw: 0.84 + 0.12 * Math.sin(s * 9) }, look: keys(s, [[0, [0.35, 0.3]], [0.16, [0.7, -0.2]], [1.3, [0.7, -0.2]], [1.44, [-0.25, 0.05]]]), pa: { breath: 1.6, dy: -12 * mv(s, 0.15, 0.6), head: { yaw: 14 + 5 * mv(s, 0.22, 0.4) - 9 * mv(s, 1.5, 0.5), pitch: -3 * mv(s, 0.2, 0.4) } } }); },
   "10b": (t, x, s) => lap(t, { cam: { z: 1 + 0.035 * x.u, at: [520, 900] }, up: over(s, 0.12, 0.34, 0.05) }),
-  "10c": (t, x, s) => paMouth(t, { cam: { z: 1.05 + 0.02 * x.u, at: [500, 850] }, expr: { from: { name: "aboutToSpeak", mo: 0.028 }, to: "decide", u: mv(s, 0.12, 0.26) }, look: keys(s, [[0.34, [-0.25, 0.05]], [0.5, [-0.1, 0.95]]]), pa: { breath: 0.7, dy: -12 + 22 * mv(s, 0.3, 0.45), head: { yaw: 10 - 4 * mv(s, 0.42, 0.4), pitch: 13 * mv(s, 0.42, 0.4) } } }),
+  "10c": (t, x, s) => paMouth(t, { cam: { z: 1.05 + 0.02 * x.u, at: [500, 850] }, expr: { from: { name: "aboutToSpeak", mo: 0.028 }, to: { name: "decide", open: 0.46, ly: 0.5 }, u: mv(s, 0.12, 0.26) + 0 }, look: keys(s, [[0.34, [-0.25, 0.05]], [0.5, [-0.1, 0.95]]]), pa: { breath: 0.7, dy: -12 + 22 * mv(s, 0.3, 0.45), head: { yaw: 10 - 4 * mv(s, 0.42, 0.4), pitch: 19 * mv(s, 0.42, 0.4) } } }),
   "11a": (t, x, s) => pour(t, { u: keys(s, [[0, 0.02], [0.12, 0.05], [0.55, 0.42, "in"], [0.85, 0.64, "lin"], [1.38, 0.99, "lin"]]), cam: { z: 1 + 0.05 * x.u, at: [560, 1430] } }),
-  "11b": (t, x, s) => { const tg = x.cues.ropeTight - x.t0; return ropeOut(t, { s, tightAt: tg, slackAt: tg + 0.6, cam: { z: 1.03 + 0.03 * mv(s, 0, tg), at: [500, 1150], d: [kick(s, tg, 7, 0.35), 0] } }); },
-  "12a": (t, x, s) => trunkShove(t, { dx: keys(s, [[0.12, 330], [0.24, 322], [0.52, 160, "out"], [0.8, 160], [1.18, 0, "out"]]), push: Math.max(bump(s, 0.05, 0.62), bump(s, 0.76, 0.62)), tip: kick(s, 1.18, 1.1, 0.3, 9) - 1.2 * bump(s, 0.1, 0.4) - 1.2 * bump(s, 0.78, 0.4), puffs: [[s - 0.3, 190, -1], [s - 1.08, 60, -1], [s - 1.18, 600, 1]], cam: { z: 1 + 0.04 * x.u, at: [420, 1200], d: [kick(s, 1.18, 6), 0] } }),
+  "11b": (t, x, s) => { const tg = x.cues.ropeTight - x.t0; return ropeOut(t, { s, tightAt: tg, slackAt: tg + 0.6, cam: { z: 1.2 + 0.05 * mv(s, 0, tg), at: [520, 1330], d: [kick(s, tg, 7, 0.35), 0] } }); },
+  "12a": (t, x, s) => trunkShove(t, { dx: keys(s, [[0.12, 215], [0.24, 210], [0.52, 110, "out"], [0.8, 110], [1.18, 0, "out"]]), push: Math.max(bump(s, 0.05, 0.62), bump(s, 0.76, 0.62)), tip: kick(s, 1.18, 1.1, 0.3, 9) - 1.2 * bump(s, 0.1, 0.4) - 1.2 * bump(s, 0.78, 0.4), puffs: [[s - 0.3, 190, -1], [s - 1.08, 60, -1], [s - 1.18, 600, 1]], cam: { z: 1 + 0.04 * x.u, at: [900, 1200], d: [kick(s, 1.18, 6), 0] } }),
   "12b": (t, x, s) => { const l2 = x.LINE.L12.at - x.t0, e2 = x.LINE.L12.voEnd - x.t0, off = e2 + 0.02; return wool(t, { cam: { z: 1 + 0.04 * x.u, at: [500, 950] },
-    ada: { talk: x.talk("L11", t), scratch: 1 - 0.85 * mv(s, l2 + 0.1, 0.5), expr: { from: "cross", to: "awake", u: 0.7 * mv(s, l2 + 0.2, 0.4) }, look: keys(s, [[0, [-0.4, 0.5]], [0.18, [-0.4, 0.5]], [0.3, [0.8, -0.45]], [off - 0.1, [0.8, -0.45]], [off + 0.05, [-0.7, 0.25]]]), head: { yaw: 20 + 14 * mv(s, 0.24, 0.3) - 40 * mv(s, off, 0.32), pitch: 5 * mv(s, off, 0.32) } },
-    pa: { talk: x.talk("L12", t), u: over(s, l2 - 0.45, 0.6, 0.04), hand: [560, 1330 - 26 * bump(s, l2 + 0.25, 0.6)], look: keys(s, [[0, [-0.8, 0.3]], [0.2, [-0.75, 0.55]], [off + 0.12, [-0.75, 0.55]], [off + 0.3, [-0.2, 0.95]]]), expr: { from: "warmTired", to: "ashamed", u: mv(s, off + 0.06, 0.34) } } }); },
-  "13a": (t, x, s) => { const j = Math.floor(s / 0.1) * 0.1, u = clamp(s / 0.8), sl = u < 1 ? lerp(eio(u), eio(clamp(j / 0.8)), 0.35) : 1; return elbows(t, { tx: lerp(560, 250, sl), scrape: u > 0 && u < 1 ? Math.sin(s * 70) : 0, dq: [[s - 0.1, 330], [s - 0.5, 200]], u: keys(s, [[0.62, 0.0], [0.86, 0.13, "out"], [0.95, 0.14], [1.2, 0.36, "out"], [1.28, 0.37], [1.56, 0.6, "out"], [1.62, 0.61], [1.92, 0.84, "out"], [1.97, 0.85], [2.3, 1, "out"]]), reach: mv(s, 2.1, 0.25), cam: { z: 1 + 0.05 * x.u, at: [700, 1200], d: [u < 1 ? 2.5 * Math.sin(s * 58) : 0, 0] } }); },
+    ada: { talk: x.talk("L11", t), dx: 5 * Math.sin(s * 19) * (1 - mv(s, l2 + 0.1, 0.5)), side: 2.5 * Math.sin(s * 19 + 0.6) * (1 - mv(s, l2 + 0.1, 0.5)), scratch: 1 - 0.85 * mv(s, l2 + 0.1, 0.5), expr: { from: "cross", to: "awake", u: 0.7 * mv(s, l2 + 0.2, 0.4) }, look: keys(s, [[0, [-0.4, 0.5]], [0.18, [-0.4, 0.5]], [0.3, [0.8, -0.45]], [off - 0.1, [0.8, -0.45]], [off + 0.05, [-0.7, 0.25]]]), head: { yaw: 20 + 14 * mv(s, 0.24, 0.3) - 40 * mv(s, off, 0.32), pitch: 5 * mv(s, off, 0.32) } },
+    pa: { talk: x.talk("L12", t), u: over(s, l2 - 0.45, 0.6, 0.04), hand: [560, 1330 - 26 * bump(s, l2 + 0.25, 0.6)], look: keys(s, [[0, [-0.8, 0.3]], [0.2, [-0.75, 0.4]], [off + 0.12, [-0.75, 0.4]], [off + 0.3, [-0.2, 0.95]]]), expr: { from: { name: "warmTired", open: 0.86, ms: 1.05, low: 0.2 }, to: "ashamed", u: mv(s, off + 0.06, 0.34) } } }); },
+  "13a": (t, x, s) => { const j = Math.floor(s / 0.1) * 0.1, u = clamp(s / 0.8), sl = u < 1 ? lerp(eio(u), eio(clamp(j / 0.8)), 0.35) : 1; return elbows(t, { tx: lerp(560, 250, sl), scrape: u > 0 && u < 1 ? Math.sin(s * 70) : 0, dq: [[s - 0.1, 330], [s - 0.5, 200]], arm: { out: clamp((s - 0.62) / 0.3), e1: dead(s, 1.0, 0.2), e2: dead(s, 1.28, 0.26), e3: dead(s, 1.64, 0.3), creep: dead(s, 2.02, 0.24) }, cam: { z: 1.13 + 0.16 * mv(s, 0, 2.4), at: [690, 880], d: [u < 1 ? 2.5 * Math.sin(s * 58) : 0, 0] } }); },
   "13b": (t, x, s) => fingers(t, { u: keys(s, [[0, 0.12], [0.1, 0.25, "in"], [0.18, 0.26], [0.28, 0.5, "in"], [0.36, 0.51], [0.46, 0.75, "in"], [0.52, 0.76], [0.62, 1, "in"]]), lift: keys(s, [[0.68, 0], [0.82, 1], [0.92, 1], [1.02, 0]]), away: dead(s, 1.7, 0.42), cam: { z: 1.02 + 0.045 * mv(s, 0, 1.1), at: [560, 960] } }),
   "13c": (t, x, s) => bowl2(t, { hx: keys(s, [[0, 1010], [0.12, 930], [0.16, 930], [0.26, 850], [0.3, 850], [0.42, 740]]), phase: s < 0.42 ? s / 0.14 : 3, grab: mv(s, 0.4, 0.12), rot: keys(s, [[0.5, 0], [0.56, 7], [0.64, -5], [0.68, 3]]), side: 26 * bump(s, 0.5, 0.2), down: keys(s, [[0.66, 0], [0.71, -34], [0.95, 1050, "in"]]), cam: { z: 1.02 + 0.03 * x.u, at: [560, 1080] } }),
   "14a": (t, x, s) => lick(t, { u: 0.02 + 0.96 * keys(s, [[0, 0], [0.2, 0.06], [1.45, 1]]), it: { look: [0.1, 0.8] }, cam: { z: 1 + 0.05 * x.u, at: [540, 900] } }),
-  "14b": (t, x, s) => rim(t, { look: keys(s, [[0.38, [-0.85, 0]], [0.45, [0.85, 0]], [0.86, [0.85, 0]], [0.93, [-0.85, 0]]]), sink: 40 + 300 * dead(s, 0.3, 0.2), talk: x.talk("L14", t), cam: { z: 1 + 0.05 * x.u, at: [540, 830] } }),
-  "15a": (t, x, s) => collar(t, { s: s - 0.02, cam: { z: 1.02 + 0.05 * x.u, at: [540, 1250], d: [0, kick(s, 1.14, 6, 0.2)] } }),
+  "14b": (t, x, s) => rim(t, { look: keys(s, [[0.38, [-0.85, 0]], [0.45, [0.85, 0]], [0.86, [0.85, 0]], [0.93, [-0.85, 0]]]), sink: -345 + 320 * dead(s, 0.3, 0.2), talk: x.talk("L14", t), cam: { z: 1 + 0.05 * x.u, at: [540, 830] } }),
+  "15a": (t, x, s) => collar(t, { s: s - 0.02, cam: { z: 1.26 + 0.07 * x.u, at: [600, 1290], d: [0, kick(s, 1.14, 6, 0.2)] } }),
   "15b": (t, x, s) => teeth(t, { u: keys(s, [[0.18, 0], [0.32, 0.1], [1.1, 1]]), away: mv(s, 1.72, 0.5), sway: 20 * bump(s, 1.0, 0.8), ada: { expr: s < 0.35 ? { from: "feel", to: "discover", u: mv(s, 0.12, 0.2) } : { name: "discover", mo: lerp(0.035, 0.02, mv(s, 1.0, 0.2)), teeth: 1 }, look: keys(s, [[0, [0.1, 0.6]], [0.2, [-0.35, 0.8]], [1.22, [-0.55, 0.75]], [1.32, [-1, 0.1]], [1.6, [-1, 0.1]], [1.72, [1, -0.45]]]), head: { yaw: -5 * mv(s, 0.3, 0.7) - 17 * mv(s, 1.3, 0.24) + 44 * mv(s, 1.68, 0.28), pitch: 5 * mv(s, 0.3, 0.6) - 8 * mv(s, 1.3, 0.24) } }, cam: { z: 1 + 0.045 * x.u, at: [430, 1000] } }),
-  "15c": (t, x, s) => wont(t, { s, stepAt: 1.05, pat: bump(s, 0.02, 0.26) + bump(s, 0.32, 0.26) + bump(s, 0.62, 0.26) + 0.35 * mv(s, 1.2, 0.2), cam: { z: 1.02 + 0.03 * x.u, at: [560, 1200] } }),
+  "15c": (t, x, s) => wont(t, { s, stepAt: 1.05, pat: bump(s, 0.02, 0.26) + bump(s, 0.32, 0.26) + bump(s, 0.62, 0.26) + 0.35 * mv(s, 1.2, 0.2), cam: { z: 1.17 + 0.035 * x.u, at: [600, 1800] } }),
   "16a": (t, x, s) => { const L = x.LINE.L16.at - x.t0, kn = [0.1, 0.5]; return crack(t, { u: dead(s, L - 0.34, 0.3), knock: Math.max(...kn.map((k) => bump(s, k - 0.12, 0.17))), jolt: kn.reduce((a, k) => a + kick(s, k, 9, 0.24, 12), 0), it: { talk: x.talk("L16", t) }, cam: { z: 1.02 + 0.05 * x.u, at: [560, 950] } }); },
   "16b": (t, x, s) => down(t, { s, u: mv(s, 0.08, 0.6), wagAt: 0.62, cam: { z: 1 + 0.035 * x.u, at: [540, 1000], d: [0, -24 * mv(s, 0.2, 0.8)] } }),
   "17": (t, x, s) => { const tk = x.word("L17", 2) - x.t0; return hug(t, { s, talk: x.talk("L17", t), take: clamp((s - tk + 0.25) / 0.6), shake: 3 * mv(s, tk + 0.35, 0.2), ada: { tear: mv(s, 0.2, 0.8), look: keys(s, [[tk - 0.2, [0.6, -0.8]], [tk - 0.05, [0.95, 0.1]], [tk + 0.5, [0.95, 0.1]], [tk + 0.65, [0.6, -0.85]]]), shake: 1.5, head: { yaw: 18 + 6 * Math.sin(s * 3), roll: -3 * bump(s, 0.15, 0.5) - 3 * bump(s, tk, 0.5) } }, cam: { z: 1 + 0.045 * x.u, at: [480, 1000] } }); },
-  "18a": (t, x, s) => pull(t, { s, u: keys(s, [[0.2, 0], [0.5, 0.3], [0.8, 0.34], [1.05, 0.62], [1.35, 0.7], [1.62, 1]]), lean: keys(s, [[0.1, 0], [0.4, 0.5], [0.75, 0.42], [1.05, 0.85], [1.32, 0.75], [1.6, 1]]), talk: x.talk("L18", t), tear: mv(s, 0.5, 0.9), cam: { z: 1 + 0.03 * x.u, at: [520, 1200] } }),
-  "18b": (t, x, s) => { const e = x.t1 - x.t0; return lookBack(t, { s, lookAt: 0.28, door: 1 - keys(s, [[0.85, 0], [1.1, 0.06], [e - 0.4, 1, "lin"]]), cam: { z: 1.01 + 0.035 * mv(s, 0, 1.6), at: [540, 1200], d: [kick(s, e - 0.4, 6, 0.22), 0] } }); },
+  "18a": (t, x, s) => { const g = Math.max(...[0.2, 0.8, 1.35].map((q) => bump(s, q, 0.5))); return pull(t, { s, u: keys(s, [[0.2, 0], [0.5, 0.3], [0.8, 0.34], [1.05, 0.62], [1.35, 0.7], [1.62, 1]]), lean: keys(s, [[0.1, 0], [0.4, 0.5], [0.75, 0.42], [1.05, 0.85], [1.32, 0.75], [1.6, 1]]), talk: x.talk("L18", t), tear: mv(s, 0.5, 0.9), pa: { dx: 26 * g - 14, side: 5 * g, shake: 2 }, ada: { dx: -10 + 34 * mv(s, 0.2, 0.3) + 30 * mv(s, 0.8, 0.26) - 26 * mv(s, 1.5, 0.3), expr: { from: "plead", to: "lost", u: mv(s, 1.4, 0.25) }, look: [0.9, lerp(0.2, -0.5, mv(s, 1.45, 0.25))], drag: [-0.12 * g, 0] }, cam: { z: 1 + 0.03 * x.u, at: [520, 1200] } }); },
+  "18b": (t, x, s) => { const e = x.t1 - x.t0; return lookBack(t, { s, lookAt: 0.28, hand: over(s, 0.55, 0.35, 0.02) * (s < 0.55 ? 0 : 1), door: 1 - keys(s, [[0.85, 0], [1.1, 0.06], [e - 0.4, 1, "lin"]]), cam: { z: 1.01 + 0.035 * mv(s, 0, 1.6), at: [540, 1200], d: [kick(s, e - 0.4, 6, 0.22), 0] } }); },
 };
 export const shotIds = Object.keys(DRAW);
 export function draw(shot, t, x) { return DRAW[shot](t, x, t - x.t0); }
