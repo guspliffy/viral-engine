@@ -154,7 +154,7 @@ export function stage(o, build, main = 0) {
 }
 // head of a person of the base, from its own painter: keeps the points, logs the head
 export const headFor = (fn, id) => (st, a) => { const s = solved(st), f = st.face ?? {}, h = fn({ ...a, ...f, t: st.t ?? 0, light: st.light, owner: id, neckBase: null }); st._head = h.at; void s; return h; };
-export function faceOf(o, def, seed) { const h = o.head ?? {}; return { expr: h.expr ?? o.expr ?? def, u: h.u ?? o.eu ?? o.u, look: o.look ?? h.look ?? [0, 0], talk: o.talk ?? 0, blink: o.blink ?? blinkAt(o.t ?? 0, (o.seed ?? 0) + seed), tears: o.tears, wet: o.wet, stain: o.stain }; }
+export function faceOf(o, def, seed) { const h = o.head ?? {}; return { expr: h.expr ?? o.expr ?? def, u: h.u ?? o.eu ?? o.u, look: o.look ?? h.look ?? [0, 0], talk: o.talk ?? h.talk ?? 0, blink: o.blink ?? h.blink ?? blinkAt(o.t ?? 0, (o.seed ?? 0) + seed), tears: o.tears, wet: o.wet, stain: o.stain }; }
 // head turn: o.head.yaw is the way the face looks on the screen (like yaw), pitch + = down, roll + = clockwise
 export const headTurn = (o, yaw, own = {}) => { const h = o.head ?? {}, dy = h.yaw === undefined ? 0 : ((h.yaw - yaw + 540) % 360) - 180, bk = Math.abs(yaw) > 90 ? -1 : 1; return { yaw: clamp((own.yaw ?? 0) + dy, -78, 78), nod: (own.nod ?? 0) + (h.pitch ?? 0), tilt: (own.tilt ?? 0) + (h.roll ?? 0) * bk }; };
 
