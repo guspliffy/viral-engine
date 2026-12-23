@@ -79,12 +79,12 @@ export function grab(st) {
   const f = m.at.shoulders, sho = growth([[f.R[0] - 0.2 * k, f.R[1] - 0.12 * k], [f.R[0] + 0.12 * k, f.R[1] - 0.18 * k], [f.R[0] + 0.16 * k, f.R[1] + 0.25 * k], [f.R[0] - 0.22 * k, f.R[1] + 0.3 * k]], st.iceS ?? 0.25, { k, seed: 4, from: [f.R[0] - 0.2 * k, f.R[1]], to: [f.R[0] + 0.2 * k, f.R[1]] });
   return outside("GRAB", st, {}, T.back + m.svg + (st.shoulderIce === false ? "" : sho) + arm("L", st.iceL ?? 0) + arm("R", st.iceR ?? 0) + T.front + T.claws);
 }
-// ================================================================= BRK (19a, 19b)   thing { u, crack, fall } | null, heap 0..1 | null, man { at, T, expr, .. } | null, lamp { x, y, lie, ang, roll }, white 0..1, puffs [{...PR.puff}]
+// ================================================================= BRK (19a, 19b)   thing { u, crack, fall } | null, heap 0..1 | null, man { at, T, expr, .. } | null, lamp { x, y, lie, ang, roll }, lampUnder (its whirling snow covers it), white 0..1, puffs [{...PR.puff}]
 export function brk(st) {
   const T = st.thing ? TH.thing("break", { t: st.t, u: 1, crack: 0, fall: 0, ...st.thing }) : null, { at = 0, ...mo } = st.man ?? {};
   const m = st.man ? person3("man", "lift", at, "BREAK", { y: 800, ground: 1620, rim: { side: 1, col: E.rim, a: 0.9 }, ...mo }) : null, L = st.lamp ? PR.lantern({ r: 62, t: st.t, ...st.lamp }) : null;
-  const heap = st.heap ? TH.heap({ x: 540, y: 1600, w: 860, t: st.t, u: st.heap, lit: 0.5, lamp: L ? [L.light.x, L.light.y] : undefined }) : "", pf = (st.puffs ?? []).map((q) => PR.puff({ x: m.at.mouth[0] + (q.dx ?? 0), y: m.at.mouth[1] + (q.dy ?? 0), ...q })).join("");
-  return outside("BREAK", { ...st, over: (st.over ?? "") + whiteout(st.white ?? 0) }, { lamp: L ? { x: L.light.x, y: L.light.y, a: 1 } : undefined }, heap + (T ? T.back : "") + (m ? m.svg : "") + pf + (T ? T.front + T.claws : "") + (L ? L.back + L.front : ""));
+  const lp = L ? L.back + L.front : "", heap = st.heap ? TH.heap({ x: 540, y: 1600, w: 860, t: st.t, u: st.heap, lit: 0.5, lamp: L ? [L.light.x, L.light.y] : undefined }) : "", pf = (st.puffs ?? []).map((q) => PR.puff({ x: m.at.mouth[0] + (q.dx ?? 0), y: m.at.mouth[1] + (q.dy ?? 0), ...q })).join("");
+  return outside("BREAK", { ...st, over: (st.over ?? "") + whiteout(st.white ?? 0) }, { lamp: L ? { x: L.light.x, y: L.light.y, a: 1 } : undefined }, heap + (T ? T.back : "") + (m ? m.svg : "") + pf + (st.lampUnder ? lp : "") + (T ? T.front + T.claws : "") + (st.lampUnder ? "" : lp));
 }
 // ================================================================= MANF (20)   man { at, T, expr, look, talk, tears, .. }, puffs
 export function manf(st) {
@@ -171,7 +171,7 @@ const SHOT = {
   },
   "19a": (t, x) => {
     const T0 = x.cues.turn, C = x.cues.crack, F0 = x.cues.fall, u = clamp((t - T0) / 0.4), l = clamp((t - T0 - 0.12) / 0.42), cr = clamp((t - C) / 0.34), white = 0.9 * clamp((t - x.t1 + 0.16) / 0.16) ** 2;
-    return brk({ t, thing: { u: eio(u), crack: cr * (2 - cr), fall: clamp((t - F0) / 1.15), hits: [T0 + 0.4] }, lamp: lampFall(l), white,
+    return brk({ t, thing: { u: eio(u), crack: cr * (2 - cr), fall: clamp((t - F0) / 1.15), hits: [T0 + 0.4] }, lamp: lampFall(l), lampUnder: eio(u) > 0.17 && eio(u) < 0.62, white,
       cam: { z: lerp(1.0, 1.07, eio(u)) + 0.05 * clamp((t - T0 - 0.4) / 2) + 0.03 * mv(t, C, 0.12), at: [500, 760], d: [kick(t, T0 + 0.38, 9, 0.35) + kick(t, C, 6, 0.25) + kick(t, F0 + 0.35, 6, 0.3), kick(t, T0 + 0.38, 12, 0.35) + kick(t, F0 + 0.35, 10, 0.3)] } });
   },
   "19b": (t, x) => {
@@ -187,9 +187,9 @@ const SHOT = {
       puffs: BR.map((c, i) => ({ u: clamp((t - c) / 1.1), size: 250, dir: 14 - 5 * i, dx: 190, dy: 70, op: 0.8, seed: 4 + i })).filter((p) => p.u > 0 && p.u < 1), cam: push(x, 1, 1.07, [540, 900], [0, -8]) });
   },
   "21": (t, x) => {
-    const R0 = x.t0 + 0.42, s = t - R0, q = clamp((t - x.t0) / 2.15), z = 1 / (0.42 + 2.9 * q ** 1.15), k = clamp(z, 0, 9) * 116, vp = V.HOOKL.vanish, gy = 880 + (k / 78) * 250, u = 1 - q;
+    const R0 = x.t0 + 0.42, s = t - R0, q = clamp((t - x.t0) / 2.15), k = 188 / (1 + 3.1 * q ** 1.15), vp = V.HOOKL.vanish, gy = 880 + 6 * k, u = 1 - q;   // the street's own perspective: eye height 880 a little under his hat
     const wob = 26 * Math.sin(s * 3.1) * u;
-    return hookl({ t, swing: 19 * Math.exp(-0.75 * (t - x.t0)) * Math.cos((t - x.t0) * 2 * PI * 0.72), man: { at: s, step: 0.29, stumble: 1, k, x: vp.x - 30 * u + wob, y: undefined, ground: gy, lean: 6 }, cam: push(x, 1, 1.05, [430, 880], [-8, 0]) });
+    return hookl({ t, swing: 19 * Math.exp(-0.75 * (t - x.t0)) * Math.cos((t - x.t0) * 2 * PI * 0.72), man: { at: s, step: 0.29, stumble: 1, k, x: vp.x + 0.16 * k + wob, y: undefined, ground: gy, lean: 6 }, cam: push(x, 1, 1.05, [430, 880], [-8, 0]) });
   },
   "22": (t, x) => {
     const a = x.cues.hands, up = keys(t, [[a - 0.02, 760], [a + 0.5, -16, "out"], [a + 0.72, 0], [x.t1, -10]]), fu = clamp((t - a - 0.55) / 0.95), blow = mv(t, a + 0.9, 0.7);
@@ -211,7 +211,7 @@ const SHOT = {
     const a = x.t0, go = a - 0.06, b = mv(t, go, 0.55);
     return open({ t, open: 1, swing: 3 * Math.sin(t * 1.1), taro: { move: "stumble", at: t - go + 0.1, T: { go: 0.1 }, x: 690 + 62 * b, grips: { L: [932, 1192] }, expr: "scared", look: [-0.6 + 0.12 * Math.sin(t * 9), -0.05], headYaw: keys(t, [[go, 0], [go + 0.3, 16], [x.t1, 9]]), rim: { side: 1, col: E.rim, a: 0.7 } },
       mio: { yaw: keys(t, [[a, 150], [a + 0.75, 146], [x.t1, 164]]), dx: 26 + 26 * mv(t, a, 0.6) - 40 * mv(t, a + 0.9, 0.7), dy: 6 * Math.sin(t * 1.5) + 16 * mv(t, a + 0.9, 0.7), pitch: 16 * mv(t, a + 0.95, 0.6), roll: 5 - 5 * mv(t, a + 0.9, 0.6) },
-      puffs: [0.35, 1.0].map((c, i) => ({ u: clamp((t - a - c) / 0.75), size: 100, dir: 10, dx: 96, dy: 30, op: 0.85, seed: 11 + i })).filter((p) => p.u > 0 && p.u < 1), cam: push(x, 1.03, 1.08, [660, 960], [-12, 0]) });
+      puffs: [0.35, 1.0].map((c, i) => ({ u: clamp((t - a - c) / 0.75), size: 96, dir: -28, dx: 104, dy: -14, op: 0.85, seed: 11 + i })).filter((p) => p.u > 0 && p.u < 1), cam: push(x, 1.03, 1.08, [660, 960], [-12, 0]) });
   },
   "25b": (t, x) => {
     const c = x.cues.lump, a = x.t0, u = t < x.t1 - 0.42 ? mv(t, a + 0.02, c - a - 0.08) : 1 - 0.75 * mv(t, x.t1 - 0.42, 0.42), sh = keys(t, [[a, 0], [c - 0.06, 0], [c, 1], [x.t1 - 0.46, 0.9], [x.t1 - 0.36, 0]]);
