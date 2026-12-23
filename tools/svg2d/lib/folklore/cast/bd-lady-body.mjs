@@ -94,9 +94,10 @@ export function rootHand(kind = "creepIn", o = {}) {
     log("give", a, el, w, off(w, dir, L), k);
     const arm_ = tie([...hairs, core, ...fine], {}), over = tie([palm[0]], {}) + tie(fine.slice(0, 4), {}) + tie(palm.slice(1), { shadow: [k * .008, k * .02, .3] }); return { svg: arm_ + over, arm: arm_, hand: over, at: { tip: off(w, dir, L), wrist: w, elbow: el } };
   }
-  // 26: three root fingers feel in from the picture's edge, one after the other, the middle one first; then the heel of the hand
-  const S = o.right ? -1 : 1, L = [], l = k * 1.05; let tip = [x, y]; [0, -1, 1].forEach((i, j) => { const v = clamp(u * 1.35 - j * .17), a = i * 13, b = [x - S * k * .22, y + i * k * .15], len = l * [1, .82, .86][j], p = [b, [b[0] + S * len * .36, b[1] + (i * .05 - .05) * k], [b[0] + S * len * .72, b[1] + (i * .12 - .02) * k], [b[0] + S * len * 1.06, b[1] + (i * .15 + .16) * k]]; const q = feel(p, t, j + 740, k * .02); if (v <= .02) return; const s = strand(q, { w0: k * .15, w1: k * .02, pow: 1, g: lerp(.17, 1, v * v * (3 - 2 * v)), n: 13, seed: j + 740, knots: 1, ik: k * .013, grain: 2, tone: "hand" }); L.push(s); if (!j) tip = s.tip; const C = spl(q); [[.6, -1], [.74, 1], [.86, -1]].forEach(([c, sg], m) => { const gg = clamp((v - c) / (1 - c) * 1.2); if (gg < .05) return; const h = C.at(C.L * c); L.push(strand([h, [h[0] + S * k * .07, h[1] + sg * k * .05], [h[0] + S * k * .16, h[1] + sg * k * .05 + k * .05]], { w0: k * .03, w1: k * .005, g: gg, n: 6, seed: m + j * 5 + 760, ik: k * .008, hi: false })); }); });
-  const pv = clamp((e - .55) / .45); if (pv > 0) L.unshift(strand([[x - S * k * .4, y], [x - S * k * .1, y + k * .01], [x + S * k * .1 * pv, y], [x + S * k * .24 * pv, y + k * .01]], { tone: "hand", w0: k * .4, w1: k * .26, n: 6, seed: 780, knots: 0, ik: k * .013, cap: 1 }));
-  if (L.length) log("in", [x - S * k * 1.4, y + k * .2], [x - S * k * .8, y + k * .1], [x - S * k * .2, y], tip, k);
+  // 26: ONE hand feels in from the picture's edge: a dark wrist, the back of the hand, a thumb, three long hooked fingers with hair roots; one thin yellow edge on the lit side
+  if (u <= .01) return { svg: "", at: { tip: [x, y] } };
+  const S = o.right ? -1 : 1, len = k * .74, w = [x + S * k * lerp(-.95, -.09, e), y + k * .05 * Math.sin(t * 1.7) * e], ang = lerp(-14, -4, e) + 2.5 * Math.sin(t * 2.3), from = [w[0] - S * k * .7, w[1] + k * .26], rim = { side: -1, w: k * .01, a: .95, col: E.yellow }, d = S > 0 ? ang : 180 - ang;
+  const L = arm([from, lerp2(from, w, .5, 0, k * .03), w], k * .24, k * .15, { t, seed: 740, tone: "barkD", twigs: 2, rim }).concat(hand(w, d, len, { side: S, bend: S * lerp(6, 25, clamp(u * 1.5 - .5)), spread: 1.15, t, seed: 747, tone: "bark", from, rim: { ...rim, at: -1 } })), tip = off(w, d + S * 30, len);
+  log("in", [from[0] - S * k * .8, from[1] + k * .2], from, w, tip, k);
   return { svg: tie(L, { shadow: [k * .015, k * .04, .4] }), at: { tip } };
 }

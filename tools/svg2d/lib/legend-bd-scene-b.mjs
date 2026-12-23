@@ -25,9 +25,11 @@ S["18"] = (t, x) => {
 S["19"] = (t, x) => {
   const c = x.cues, u0 = c.seatUp, d0 = c.backDoor, st = clamp((t - u0) / 0.95), step = (Math.floor(st * 5) + ez(clamp((st * 5 % 1) * 1.9))) / 5, press = 1 - (st >= 1 ? 1 : step) - 0.06 * pulse(t, u0 + 0.98, 3, 5), shiver = 0.09 * Math.max(0, pulse(t, d0 + 0.62, 5, 5)), door = ramp(t, d0, d0 + 0.85), jolt = pulse(t, d0 + 0.8, 3.2, 6);
   const sp = t - (d0 + 0.62), to = er(t, d0 - 0.1, d0 + 0.75);      // the step is heard and seen as soon as the door is open; the camera drifts to it
-  return K.rear({ t, press: clamp(press + shiver), door, over: sp > 0 && sp < 0.75 ? stepInWater(72, 1470, sp) : "", cam: [lerp(1.02, 1.07, ramp(t, x.t0, d0)) + 0.09 * to, [-60, 1180], [46 * to + 2.4 * jolt, 3 * jolt], 0], taxi: { lamp: door > 0 ? 0.2 + 0.8 * ez(ramp(t, d0 + 0.1, d0 + 0.3)) * (hash(Math.floor(t * 15)) > 0.25 || t > d0 + 0.5 ? 1 : 0.35) : 0 },
+  return K.rear({ t, press: clamp(press + shiver), door, over: nightIn(ramp(door, 0.45, 1)) + (sp > 0 && sp < 0.75 ? stepInWater(72, 1470, sp) : ""), cam: [lerp(1.02, 1.06, ramp(t, x.t0, d0)) + 0.34 * to, [lerp(-60, 0, to), lerp(1180, 1150, to)], [58 * to + 2.4 * jolt, 3 * jolt], 0], taxi: { lamp: door > 0 ? 0.2 + 0.8 * ez(ramp(t, d0 + 0.1, d0 + 0.3)) * (hash(Math.floor(t * 15)) > 0.25 || t > d0 + 0.5 ? 1 : 0.35) : 0 },
     him: { breath: 0.15, sweat: 1, headYaw: 0, headPitch: 1.5 * er(t, u0 + 0.1, u0 + 0.5) - 2 * er(t, d0 + 0.05, d0 + 0.2), shrug: 0.25 * er(t, u0, u0 + 0.4) + 0.5 * er(t, d0 + 0.02, d0 + 0.14), look: [-0.1 * er(t, d0, d0 + 0.2), 0] } });
 };
+// outside the open door the night is black: the lamp in the roof does not reach out there
+const nightIn = (a) => (a <= 0 ? "" : `<linearGradient id="nightg" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="860"><stop offset="0" stop-color="${E.ink}" stop-opacity="0"/><stop offset="1" stop-color="${E.ink}" stop-opacity="${r1(10 * 0.6 * a) / 10}"/></linearGradient><path d="M-90 600H164L167 1500L120 1560H-90Z" fill="url(#nightg)"/>`);
 // a foot nobody sees comes down in the water: a crown of drops, a ring that runs out
 function stepInWater(x, y, s) {
   const u = s / 0.7; let d = ""; for (let i = 0; i < 11; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 10)), v = 300 + 190 * hash(i * 3), px = x + Math.cos(a) * v * s * 0.72, py = y + Math.sin(a) * v * s * 1.5 + 620 * s * s, r = (5 + 6.5 * hash(i)) * (1 - 0.5 * u); if (py > y + 14) continue; d += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="${r1(r * 0.75)}" ry="${r1(r * 1.35)}"/>`; }

@@ -106,11 +106,9 @@ export function reveal(s) {
 // POV (26).  u 0..1 = root fingers creep in; shake [dx, dy] = what the engine does to the loose things in the car
 export function pov(s) {
   open(s.mood ?? OUT.MOOD.POV); const W = OUT.outside("POV", s.t, { ...s.world }), c = W.at("cake"), f = W.at("phone"), q = s.shake ?? [0, 0], p = PH.phone(s.t, { state: "frozen", frozenAt: 0, girl: { pose: "wave", u: 1, expr: "sad" }, small: null });
-  const F = LD.rootHand("creepIn", { ...V.POV.fingers, x: -105, k: 420, u: s.u ?? 1, t: s.t }).svg;
-  return shot(s, W.back + SX.cakeSmall(c.x + q[0], c.y + q[1], c.w, { warm: 1 }) + G(`translate(${r1(f.x - q[0])} ${r1(f.y + q[1] * 0.6)}) scale(${f.s}) translate(-541 -1154)`, p.back + p.front) + W.mid + W.front + (F ? rimmed(F, E.yellow) : "") + W.light);
+  const F = LD.rootHand("creepIn", { ...V.POV.fingers, k: 420, u: s.u ?? 1, t: s.t }).svg;
+  return shot(s, W.back + SX.cakeSmall(c.x + q[0], c.y + q[1], c.w, { warm: 1 }) + G(`translate(${r1(f.x - q[0])} ${r1(f.y + q[1] * 0.6)}) scale(${f.s}) translate(-541 -1154)`, p.back + p.front) + W.mid + W.front + F + W.light);
 }
-// a warm edge behind something dark: the same drawing in one flat colour, shifted toward the light and drawn under it
-export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
 // lamps from below on a figure: the same drawing as a mask, a hard warm light in two steps that ends at `y1` (upper edge). The body stays solid, ink and black hair stay black
 export function lampLit(svg, { x, y0, y1, w, col = E.yellowL, a = 0.7 }) { const m = BD.uid("lm"), g = BD.uid("lg"), flat = svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#([0-9a-fA-F]{6})"/g, (_, p, c) => `${p}="${parseInt(c.slice(0, 2), 16) + parseInt(c.slice(2, 4), 16) < 130 ? "#000" : "#fff"}"`); return `${svg}<mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">${flat}</mask><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(y1)}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset=".55" stop-color="${col}" stop-opacity="${r2(a * 0.62)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><g mask="url(#${m})" style="mix-blend-mode:screen"><rect x="${r1(x - w)}" y="${r1(y1)}" width="${r1(2 * w)}" height="${r1(y0 - y1)}" fill="url(#${g})"/></g>`; }
 // TURN (27): his face, very big.  him, light = [x, y, a] the yellow light that wanders over it
