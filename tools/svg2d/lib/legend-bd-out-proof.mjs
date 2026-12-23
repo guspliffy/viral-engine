@@ -26,3 +26,10 @@ if (cmd === "grey") {
   const nose = bg(N.groundY) + greyFront(N, 540, 940, N.groundY) + oval(N.heads.driver) + B(N.mirror.x - N.mirror.w / 2, N.mirror.y - 22, N.mirror.x + N.mirror.w / 2, N.mirror.y + 22, "#223");
   await sheet("out-grey", [{ svg: shoe }, { img: REF + "/key-I7-v1.jpg" }, { svg: nose }], { cw: 390 });
 }
+const CAR = await import("./legend-bd-car.mjs"), OUT_ = await import("./legend-bd-out.mjs");
+const fin = (s, seed = 1) => BD.defs() + s + BD.grade() + BD.vignette() + BD.grain(seed);
+const begin = (m) => { BD.resetIds(); BD.mood(m); };
+if (cmd === "front") {
+  const c = (o, m = "road") => { begin(m); const T = CAR.taxiFront({ t: 1.2, y: 1500, w: 940, ...o }), hd = T.at("head"); const s = `<rect width="1080" height="1920" fill="${M.sky2}"/><rect y="1300" width="1080" height="700" fill="${M.road}"/>` + T.back + T.clip(oval({ x: hd[0], y: hd[1], k: T.k })) + T.front + T.light; console.log("front KB", Math.round(s.length / 1024)); return { svg: fin(s) }; };
+  await sheet("front-" + (process.argv[3] ?? "a"), [c({ right: "white" }), c({ right: "dead", dent: 1, driverDoor: 1 })], { cw: 590, y: 600, h: 960, copy: false });
+}
