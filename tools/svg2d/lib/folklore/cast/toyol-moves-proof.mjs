@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as TK from "./toyol-kit.mjs";
+import * as TF from "./toyol-fold.mjs";
 import * as TM from "./toyol-moves.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
@@ -22,7 +23,11 @@ const bed = (o = {}) => { const M = TY.M; return `<path d="M90 1190H930V1420H90Z
 const S0 = (p, st = {}) => TM.toyolSide({ pose: p, ...(p === "foot" ? V.SIDE.toyFoot : V.SIDE.toyBent), t: 1, yaw: undefined, ...st });
 const B0 = (v, st = {}) => TM.toyolBelly({ view: v, ...(v === "side" ? V.FLICK.heads.toy : { x: 560, y: 1000, k: 350 }), yaw: undefined, t: 1, ...st });
 const inBed = (z, o) => z.behind + bed(o) + z.hands.farUnder + z.body + z.hands.farOver + z.front + z.hands.under + z.hands.over;
+const jar = ([mx, my, mw], w, h) => { const M = TY.M, y1 = my + h, e = (y, rx, ry, f) => `<ellipse cx="${mx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${TY.INK}" stroke-width="5"/>`; return `<path d="M${mx - mw * .6} ${my}C${mx - mw * .6} ${my + 40} ${mx - w / 2} ${my + 60} ${mx - w / 2} ${my + h * .45}C${mx - w / 2} ${y1 - 40} ${mx - w * .3} ${y1} ${mx} ${y1}S${mx + w / 2} ${y1 - 40} ${mx + w / 2} ${my + h * .45}C${mx + w / 2} ${my + 60} ${mx + mw * .6} ${my + 40} ${mx + mw * .6} ${my}Z" fill="${M.jar}" stroke="${TY.INK}" stroke-width="6"/>` + e(my, mw * .6, mw * .18, M.jarL) + e(my, mw * .5, mw * .15, "#0a0708"); };
+const FO = (u, st = {}) => { const m = [540, 1245, 250], z = TF.toyolFold({ dir: "out", u, mouth: m, k: 430, t: 1 + u * 2.8, ...st }); return z.behind + (st.flat ? "" : jar(m, 330, 375)) + z.inside + z.front; };
+const FI = (v, st = {}) => { const m = [540, 1325, 190], z = TF.toyolFold({ dir: "in", u: 1 - v, mouth: m, k: 330, x: 540, y: 780, floor: 1530, burn: TY.clamp(v * 8) * TY.clamp(1.3 - v), t: 1 + v * 1.1, ...st }); return z.behind + (st.flat ? "" : jar(m, 250, 290)) + z.inside + z.front; };
 const SHEETS = {
+  async fold() { let s = ""; const W = 200, H = 356; TY.mood("lamp"); for (let i = 0; i < 12; i++) s += cell((i % 12) * W, 0, W, H, FO((i + 1) / 12), "out " + ((i + 1) / 12).toFixed(2)); TY.mood("sun"); for (let i = 0; i < 12; i++) s += cell(i * W, H, W, H, FI(i / 11.5), "in " + (1 - i / 11.5).toFixed(2)); await sheet("toy-fold", 12 * W, 2 * H, s, +(process.env.MAX ?? 1600)); },
   async silhouettes() { // every pose as a black shape on moon blue
     TY.mood("moon"); const bg = TY.M.night2, F = { flat: "#07080c" }, W = 300, H = 533, L = SIL(F); let s = ""; L.forEach(([n, f], i) => { s += cell((i % 6) * W, Math.floor(i / 6) * H, W, H, f(), n, undefined, bg); }); await sheet("toy-silhouettes", 6 * W, Math.ceil(L.length / 6) * H, s); },
   async zoom() { let s = "", i = 0; const L = process.env.ZOOM.split("|"), vb = process.env.VB ? process.env.VB.split(",").map(Number) : [0, 0, 1080, 1920], w = +(process.env.CW ?? 500), h = Math.round(w * vb[3] / vb[2]); for (const q of L) { const [mood, code] = q.split("~"); TY.mood(mood); const r = eval(code), z = typeof r === "string" ? r : r.svg; console.log(kb(z)); s += cell(i++ * w, 0, w, h, z, "", vb); } await sheet("zoom", w * L.length, h, s, 1500); },

@@ -37,7 +37,7 @@ export function arm(from, h, o) {
   const J = h.elbowAt ?? joint(from, wr, l1 * k, l2 * k, (o.bend ?? 1) * (h.bend ?? 1));
   return { ...TK.reach({ crust: 1, coins: 5, bow: [.02, .03], ...o, up: undefined, from, to: h.to, pose, elbow: J, ang: hand.ang, side: hand.side, size: hand.size, u: hand.u, poseTo: h.poseTo }) };
 }
-const headOf = (o) => (T.toyolHead ? T.toyolHead(o) : (() => { const k = o.k, ya = Math.abs(o.yaw ?? 0) / 90, s = Math.sign(o.yaw || 1), P = [[-.5 + .1 * ya, 0], [-.42, -.22], [-.1, -.3], [.3, -.26], [.5 + .12 * ya, -.05], [.46 + .1 * ya, .18], [.1, .27], [-.4, .2]].map(([x, y]) => [o.x + s * x * k, o.y + y * k]); return { back: "", front: `<path d="${path(P)}" fill="${o.flat ?? "#3d352c"}" stroke="${o.flat ?? E.ink}" stroke-width="5"/>` + (o.flat ? "" : `<circle cx="${o.x}" cy="${o.y - 5}" r="7" fill="${E.red}"/>`) + TK.ear({ x: o.x + s * .3 * k, y: o.y - .05 * k, k: k * .8, side: 1, t: o.t ?? 0, flat: o.flat }), at: {} }; })());
+export const headOf = (o) => (T.toyolHead ? T.toyolHead(o) : (() => { const k = o.k, ya = Math.abs(o.yaw ?? 0) / 90, s = Math.sign(o.yaw || 1), P = [[-.5 + .1 * ya, 0], [-.42, -.22], [-.1, -.3], [.3, -.26], [.5 + .12 * ya, -.05], [.46 + .1 * ya, .18], [.1, .27], [-.4, .2]].map(([x, y]) => [o.x + s * x * k, o.y + y * k]); return { back: "", front: `<path d="${path(P)}" fill="${o.flat ?? "#3d352c"}" stroke="${o.flat ?? E.ink}" stroke-width="5"/>` + (o.flat ? "" : `<circle cx="${o.x}" cy="${o.y - 5}" r="7" fill="${E.red}"/>`) + TK.ear({ x: o.x + s * .3 * k, y: o.y - .05 * k, k: k * .8, side: 1, t: o.t ?? 0, flat: o.flat }), at: {} }; })());
 
 // ================================================================ shared: the place of a pose. Typed facing LEFT, 1 = k, 0,0 = the head; q() puts it on the screen; d() moves it with the body (never the head)
 const ctx = (st) => {
@@ -53,7 +53,7 @@ function trunk(g, o) {
   return TK.hide(P, { ...g.p, lines: line(g, o.lines ?? []), lights: line(g, o.lights ?? []), shades: line(g, o.shades ?? []), spine: (o.spine ?? []).map(([x, y, r]) => [...g.b([x, y]), r * g.k]), crust: (o.crust ?? []).map(([x, y, r]) => [...g.b([x, y]), r * g.k]), cull: cu, flow: o.flow ? (x, y) => { const f = o.flow(g.dir * (x - g.X) / g.k, (y - g.Y) / g.k); return g.dir < 0 ? 180 - f : f; } : 90, coat: c ? g.p.coat : 0, coinR: .068 * g.k });
 }
 // where a near limb grows out of the body: a plate of hide and coins over its root, no ink of its own
-function plate(g, [x, y], r, seed) {
+export function plate(g, [x, y], r, seed) {
   if (g.p.flat) return "";
   const P = [[-1, -.1], [-.7, -.75], [0, -1], [.75, -.7], [1, .05], [.7, .75], [0, .95], [-.75, .7]].map(([u, v], i) => g.b([x + u * r * (1 + .12 * hash(seed, i)) * .8, y + v * r * .62]));
   return `<g>${coinPatch(P, g, seed)}</g>`;
@@ -61,7 +61,7 @@ function plate(g, [x, y], r, seed) {
 const coinPatch = (P, g, seed) => TK.coinSkin(P, { ...g.p, coat: .55 + .45 * g.p.coat, seed, coinR: .06 * g.k, r: .06 * g.k });
 // the torn batik strip round its loins + the red string of the jar: typed per pose as { cloth: outline, tail: outline, string: line }
 function loin(g, o, t) { if (!o || g.p.flat) return ""; const sw = .012 * Math.sin(t * 1.3); void sw; return (o.cloth ? TK.batik(o.cloth.map(g.b), g.k, { ...g.p, lines: line(g, o.lines ?? []) }) : "") + (o.string ? TK.string(o.string.map(g.b), g.k * .032, g.p) : ""); }
-const headOpts = (st, g, yaw, h = {}) => ({ x: g.X, y: g.Y, k: g.k, yaw: st.yaw ?? yaw * g.dir, pitch: st.pitch ?? 0, t: st.t ?? 1, seed: st.seed, rim: st.rim, lamp: st.lamp, coat: st.coat, dark: st.dark, flat: st.flat, look: st.look, jaw: st.jaw, ...(st.head ?? {}), ...h });
+export const headOpts = (st, g, yaw, h = {}) => ({ x: g.X, y: g.Y, k: g.k, yaw: st.yaw ?? yaw * g.dir, pitch: st.pitch ?? 0, t: st.t ?? 1, seed: st.seed, rim: st.rim, lamp: st.lamp, coat: st.coat, dark: st.dark, flat: st.flat, look: st.look, jaw: st.jaw, ...(st.head ?? {}), ...h });
 const pack = (o, st, head) => { const H = st.head === false ? { back: "", front: "", at: {} } : headOf(head), h = o.hands; return { ...o, head: H.back + H.front, body: o.trunk + (o.mid ?? "") + H.back + H.front, svg: o.behind + h.farUnder + o.trunk + (o.mid ?? "") + H.back + H.front + h.farOver + o.front + h.under + h.over, at: { ...o.at, head: H.at } }; };
 
 // ================================================================ 1. from the side
