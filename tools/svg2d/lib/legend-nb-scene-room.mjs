@@ -165,14 +165,14 @@ function s25B(x) {
 const BODY = 116, HIT16 = .134;   // she comes from the left and throws her whole weight on it: 4 frames, then the lean holds (30 degrees, heels up, both forearms on the wood)
 let T16 = null;
 function throw16() {   // a move of its own, so that the braids hang from the head she really has
-  if (T16) return T16; const R0 = NR.room("ROOM", 0, { bar: 0 }), c = floorCam(R0, [1.23, .5], BODY), a = R0.at("barL"), b = R0.at("barR"), P = ASHA1.prop, B = R0.at("bar"), topY = (x) => lerp(a.y, b.y, (x - a.x) / (b.x - a.x)) - B.s * .062; NB.resetIds();
+  if (T16) return T16; const R0 = NR.room("ROOM", 0, { bar: 0 }), c = floorCam(R0, [1.21, .5], BODY), a = R0.at("barL"), b = R0.at("barR"), P = ASHA1.prop, B = R0.at("bar"), topY = (x) => lerp(a.y, b.y, (x - a.x) / (b.x - a.x)) - B.s * .062; NB.resetIds();
   const m = swinging({ id: "throw16", at(t) {
     const run = Math.min(1, t / HIT16), u = run <= 0 ? run * .8 : run * run * (1.8 - .8 * run), v = clamp(u), slam = seg(t, HIT16 - .05, HIT16 + .01), af = t - HIT16, thud = bump(af / .2), sob = Math.sin(af * 9) * seg(af, .15, .4), far = lerp(-1.75, 0, u);
-    const st = standing(ASHA1, { t, pos: mv(Ry(-BODY), [far, 0, 0]), pose: { root: [0, P.hip + lerp(.1, .02, v) - .05 * thud + .02 * sob, .02 * sob], pitch: lerp(2, 21, v) + 2 * thud, bend: lerp(-4, 9, v) + 1.6 * sob, legPole: [.1, 0, 1], breath: Math.sin(t * 6), breathAmp: .02,
+    const st = standing(ASHA1, { t, pos: mv(Ry(-BODY), [far, 0, 0]), pose: { root: [0, P.hip + lerp(.1, .16, v) - .05 * thud + .02 * sob, .02 * sob], pitch: lerp(2, 21, v) + 2 * thud, bend: lerp(-4, 9, v) + 1.6 * sob, legPole: [.1, 0, 1], breath: Math.sin(t * 6), breathAmp: .02,
       feet: { L: { ball: [.2, lerp(.25, 0, v), lerp(-.1, -.72, v)], yaw: 8, planted: false, pitch: lerp(10, 40, v) }, R: { ball: [-.2, .0, lerp(-.9, -1.02, v)], yaw: -8, planted: false, pitch: lerp(30, 46, v) } },
       head: { yaw: lerp(-20, -36, v), nod: lerp(-4, -20, v) + 13 * thud + 2 * sob, tilt: -5 * v } } });
     const W = (S, dx, dy) => { const s0 = c.px(solved(st).J["shoulder" + S]), x = s0[0] + dx * c.k; return [x, lerp(s0[1] - .5 * c.k, topY(x) + dy, slam)]; };
-    hold(st, "L", c, W("L", 1.5, -7), { aim: [1, .02 + .5 * (1 - slam), 0], palm: [0, -1, -.2], pose: "fist", side: 1, dz: .0, pole: [.2, 1, .1] }); hold(st, "R", c, W("R", 1.02, 3), { aim: [1, .02 + .6 * (1 - slam), 0], palm: [0, -1, -.2], pose: "fist", side: 1, dz: .1, pole: [.2, 1, .1] });
+    hold(st, "L", c, W("L", 1.34, -.07 * c.k), { aim: [1, .02 + .5 * (1 - slam), 0], palm: [0, -1, -.2], pose: "onBar", side: 1, dz: .0, pole: [.2, 1, .1] }); hold(st, "R", c, W("R", 1.3, .07 * c.k), { aim: [1, .02 + .6 * (1 - slam), 0], palm: [0, -1, -.2], pose: "onBar", side: 1, dz: .1, pole: [.2, 1, .1] });
     return { people: [st], solids: [], at: {} };
   } });
   return (T16 = { m, c });
