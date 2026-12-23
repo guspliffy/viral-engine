@@ -14,6 +14,7 @@ import { standing, hang, footAt } from "./stand.mjs";
 import { table, stool, pot, bowl } from "./solids.mjs";
 import { PAIR } from "./moves-pair.mjs";   // hand in hand, kneeling hug, hug of two grown-ups, hand on shoulder or cheek, carry a child, pull along
 import { GROUND } from "./moves-ground.mjs";   // walk, run, kneel, crawl, stairs, fall: their options stand there
+import { THINGS } from "./moves-things.mjs";   // cup, spoon, candle, lantern, match, comb, bread knife, door, blanket
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ease((t - a) / (b - a)), soft = (a, b, t) => { const u = clamp((t - a) / (b - a)); return u * u * u * (u * (6 * u - 15) + 10); };
 const L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), sdOf = (S) => (S === "L" ? 1 : -1), W = (st, v) => mv(Ry(st.yaw), v);
 export const blinkAt = (t, seed = 1) => { const p = 3.1 + (seed * 0.73) % 1.4, u = ((t + seed * 1.37) % p); return u < 0.18 ? Math.sin(Math.PI * u / 0.18) : 0; };
@@ -21,7 +22,7 @@ const faceOf = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ..
 
 // the arm on its way between two reaches: the grip travels on a soft arc, the hand turns with it
 export function blendReach(st, S, A, B, u, o = {}) {
-  const lift = (o.arc ?? 0.12) * Math.sin(Math.PI * u), v = (q) => unit(L3(A[q] ?? [0, 0, 1], B[q] ?? [0, 0, 1], u));
+  const lift = (o.arc ?? 0.12) * Math.sin(Math.PI * u), v = (q) => unit(add(L3(A[q] ?? [0, 0, 1], B[q] ?? [0, 0, 1], u), q === "aim" && o.aimVia ? mul(o.aimVia, Math.sin(Math.PI * u)) : [0, 0, 0]));   // aimVia: the way the fingers point half way, needed where they turn right round
   return reach(st, S, add(L3(A.p, B.p, u), add([0, lift, 0], mul(o.via ?? [0, 0, 0], Math.sin(Math.PI * u)))), { pose: A.pose ?? "relax", to: B.pose ?? "relax", u: soft(o.p0 ?? 0.35, o.p1 ?? 0.95, u), aim: v("aim"), palm: v("palm"), swing: lerp(A.swing ?? 25, B.swing ?? 25, u), mix: A.pole || B.pole ? [A, B, u] : null, touching: u >= 0.995 && B.touching !== false });
 }
 // where a hanging hand is right now, as the start of a reach
@@ -131,5 +132,5 @@ export function hug(o) {
     return { people: [a, b], solids: [] };
   } };
 }
-export const MOVES = { stand, pot: takePot, give: giveTake, table: sitTable, hug, ...GROUND, ...PAIR };
+export const MOVES = { stand, pot: takePot, give: giveTake, table: sitTable, hug, ...GROUND, ...PAIR, ...THINGS };
 void len; void D2R; void footAt;

@@ -25,7 +25,7 @@ export function makeKate(o = {}) {
       const s = solved(st), { J } = s, k = cam.k, w = lineW(k), T = torsoRings(st), S = skinOfRings(T, cam), n = S.n, K = skirtRings(st, this.skirt), Q = skinOfRings(K, cam), m = Q.n;
       // skirt, apron, band, bow
       const folds = [-150, -115, 115, 150, 78, -78].map((f) => Q.patch((v) => f + 1 - 5 * v, (v) => f + 2 + 7 * v, m * 0.2, m, 6)).join("");
-      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = !lap && Q.seen(0, m * 0.4) < -0.56 ? "" : Q.patch(-62, 62, lap ? m * 0.16 : 0, m * 0.8, 8, lap ? 18.6 : 30);
+      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = (lap ? cam.z(mv(s.Rl, [0, 0, 1])) < -0.35 : Q.seen(0, m * 0.4) < -0.56) ? "" : Q.patch(-62, 62, lap ? m * 0.16 : 0, m * 0.8, 8, lap ? 18.6 : 30);
       let sprig = "", dots = ""; for (let i = 0; ap && i < 10; i++) { const f = -56 + i * 112 / 9, y = m * 0.755; if (Q.seen(f, y) < 0.2) continue; const p = Q.pt(f, y), q = Q.pt(f + 4.2, y - 0.26), r = Q.pt(f - 4.2, y - 0.26), u = Q.pt(f, y - 0.42), e = Q.pt(f + 5.6, m * 0.7); for (const z of [q, r, u]) sprig += `M${f1(p[0])} ${f1(p[1])}L${f1(z[0])} ${f1(z[1])}`; dots += `M${f1(u[0])} ${f1(u[1] - 0.045 * k)}h.1M${f1(e[0])} ${f1(e[1] - 0.02 * k)}h.1`; }
       const inner = `<path d="${folds}" fill="${c.dressD}" opacity=".6"/>` + (ap ? `<path d="${ap}" fill="${c.apron}" stroke="${INK}" stroke-width="${f1(w * 0.9)}" stroke-linejoin="round"/><path d="${Q.patch((v) => 26 + 4 * v, (v) => 32 + 14 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".5"/><path d="${Q.patch((v) => -24 - 4 * v, (v) => -19 + 2 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".4"/>` : "") + `<path d="${sprig}" stroke="${c.sprig}" stroke-width="${f1(0.034 * k)}" stroke-linecap="round" fill="none"/><path d="${dots}" stroke="${c.sprig}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>`
         ;
@@ -58,5 +58,5 @@ export function headArt(st, cam) {
   const roll = Math.atan2(up[0], up[1]) * D, pitch = clamp(Math.asin(clamp(-f[1], -1, 1)) * D * (Math.abs(yaw) > 60 ? 0.35 : 0.8), -20, 28);
   const prof = clamp((Math.abs(yaw) - 30) / 50) * (Math.abs(yaw) > 120 ? 0 : 1);   // seen from the side a nod is a turn in the picture
   const hy = Math.abs(yaw) > 96 && Math.abs(yaw) < 120 ? Math.sign(yaw) * (Math.abs(yaw) < 108 ? 96 : 120) : yaw;
-  return st.P.head(st, { x: p[0], y: p[1], k: cam.k * st.P.headSize, yaw: hy, roll: lerp(clamp(roll, -40, 40), roll, prof), pitch: pitch * (1 - 0.6 * prof), bodyYaw: Math.atan2(body[0], body[2]) * D });
+  return st.P.head(st.hairFor ? { ...st, hair: st.hairFor(cam) } : st, { x: p[0], y: p[1], k: cam.k * st.P.headSize, yaw: hy, roll: lerp(clamp(roll, -40, 40), roll, prof), pitch: pitch * (1 - 0.6 * prof), bodyYaw: Math.atan2(body[0], body[2]) * D });
 }

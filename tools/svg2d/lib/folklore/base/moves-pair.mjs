@@ -18,7 +18,7 @@ const place = (o, yaw) => (v) => add([o.x ?? 0, 0, o.z ?? 0], mv(Ry(yaw), v));
 const outOf = (st, c, dir, gap = 0.1) => { const n = unit(dir); let q = 0; while (q < 1.6 && inLower(st, add(c, mul(n, q))) > 0) q += 0.03; return { p: add(c, mul(n, q + gap)), n }; };
 
 // one instant of somebody who walks (phase ph) along the move's own forward line
-function walker(person, ph, o) {
+export function walker(person, ph, o) {
   const q = walkPose(person, ph, { stride: o.S / legOf(person.prop) }), st = standing(person, { t: o.t, yaw: o.yaw, pos: o.pos, face: o.face, pose: { root: add(q.root, o.shift ?? [0, 0, 0]), feet: q.feet, roll: q.roll, pitch: q.pitch + (o.pitch ?? 0), bend: q.bend + (o.bend ?? 0), twist: q.twist * (o.tw ?? 1) + (o.twist ?? 0), side: o.side ?? 0, legPole: [0.1, -0.3, 1], head: { yaw: -q.twist * 0.8 * (o.tw ?? 1) - (o.twist ?? 0) + (o.turn ?? 0), nod: 1 + 1.2 * Math.cos(TAU * 2 * ph) + (o.nod ?? 0), tilt: o.tilt ?? 0 }, breath: Math.sin(o.t * 2.2), breathAmp: 0.02 } });
   const P = person.prop, l = P.ua + P.fa; for (const S of ["L", "R"]) { const s = -sdOf(S) * Math.cos(TAU * (ph - 0.05)); hang(st, S, { fwd: l * (0.09 + 0.25 * s), bend: 0.25 + 0.55 * clamp(s), out: 0.02 }); }
   st.sway = Math.cos(TAU * ph); return st;
