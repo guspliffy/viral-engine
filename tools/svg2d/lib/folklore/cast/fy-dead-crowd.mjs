@@ -59,3 +59,63 @@ export function ring(t = 0, st = {}) {
   const cid = FY.uid("c"), hull = [0.02, 0.12, 0.3, 0.5, 0.7, 0.88, 0.98].map((u) => 480 + 1062 * u); front = `<clipPath id="${cid}"><path d="${path([[538, 474], ...hull.map((y) => [538 + boatHalf(y), y]), [538, 1546], ...hull.reverse().map((y) => [538 - boatHalf(y), y])])}"/></clipPath><g clip-path="url(#${cid})" fill="${M.hole}" opacity=".3">${shadow}</g>` + front;
   return { behind, front, at };
 }
+
+// ================= the crowd behind an edge (RAIL, SCOOP, HEAR, PALMS, SHORE) =================
+export function crowd(t = 0, st = {}) {
+  const y = st.y ?? 1180, x0 = st.x0 ?? 0, x1 = st.x1 ?? 1080, rows = st.rows ?? 3, K = st.k ?? 200, turn = turn10(st.turn ?? 0), to = st.at ?? [540, y - K * 2], palms = ease(st.palms ?? 0), fists = ease(st.fists ?? 0), sw = sway(t, st.sway ?? 8), br = Math.sin(t * Math.PI * 2 / SWAY), seed = st.seed ?? 1, sy = shells(), skip = new Set(st.without ?? []), rim = st.rim, jaw = st.jaw ?? 0.66, up = st.up ?? 1.05;
+  let back = sy.defs, front = ""; const at = { heads: [], hands: [] };
+  // where a man looks: his own way (0) or all of them at one point (1)
+  const face = (x, yy, k, s) => { const own = (hash(s * 3.1 + 7) - 0.5) * 110, op = -14 + 16 * hash(s * 1.7 + 2), dx = to[0] - x, dy = to[1] - yy, ty = clamp(Math.atan2(dx, (st.depth ?? 2.2) * k) / D, -62, 62), tp = clamp(Math.atan2(dy, (st.depth ?? 2.2) * k + Math.abs(dx)) / D, -34, 16); return { yaw: lerp(own, ty, turn), pitch: lerp(op, tp, turn), look: [lerp((hash(s) - 0.5) * 1.2, clamp(dx / (3 * k), -0.6, 0.6), turn), lerp(-0.1, clamp(dy / (3 * k), -0.6, 0.6), turn)] }; };
+  for (let r = rows - 1; r >= 1; r--) { // the rows in the fog: three drawings a row, their heads turn too
+    const k = K * (1 - 0.17 * r), far = Math.min(2, r), step = k * 1.18, n = Math.ceil((x1 - x0) / step) + 1, yy = y - K * up - r * K * 0.46, off = (r % 2 ? 0.5 : 0) * step, cls = [0, 1, 2].map((c) => { const xc = lerp(x0, x1, (c + 0.5) / 3), f = face(xc, yy, k, seed * 7 + r * 5 + c); return sym({ k, v: [0, 2, 3, 1][(c + r) % 4], far, jaw, t, tilt: 0, neck: 0.5, wl: 1.35, roll: 1.2 * br, ...f }); });
+    back += `<defs>${cls.map((q) => q.def).join("")}</defs>`; for (let i = 0; i < n; i++) { const h = hash(seed * 13 + r * 31 + i), x = x0 + off + i * step + (h - 0.5) * 0.24 * step; back += useAt(cls[clamp(Math.floor((x - x0) / (x1 - x0) * 3), 0, 2)], x + sw * (1 - 0.2 * r), yy + (hash(h * 77) - 0.5) * 0.3 * k, 0.94 + 0.12 * h); }
+    back += fogBand(t, y - K * 0.55 - r * K * 0.42, K * 0.34, 0.3, r * 3 + seed, x0 - 60, x1 + 60); }
+  const step = K * (st.gap ?? 1.34), n = st.n ?? Math.max(1, Math.round((x1 - x0) / step)), list = Array.from({ length: n }, (_, i) => i).sort((a, b) => Math.abs(b - (n - 1) / 2) - Math.abs(a - (n - 1) / 2));
+  for (const i of list) { if (skip.has(i)) continue; const h = hash(seed * 5 + i * 3), x = lerp(x0, x1, (i + 0.5) / n) + (h - 0.5) * 0.16 * K + sw, yy = y - K * (up + 0.02 + 0.2 * hash(seed + i * 7)), v = (i * 2 + seed) % 6, f = face(x, yy, K, seed * 3 + i), arms = []; at.heads[i] = [x, yy];
+    if ((st.palms ?? 0) > 0 || (st.fists ?? 0) > 0) for (const s of st.both ? [-1, 1] : [i % 2 ? -1 : 1]) { const hx = x + s * K * 0.62, lowY = y + K * 0.75, hiY = y - K * (0.16 + 0.12 * hash(i + seed)), p = [hx + s * 0.1 * K * palms, lerp(lowY, hiY, Math.max(palms, fists)) + br * 3], id = `${i}${s < 0 ? "L" : "R"}`; at.hands.push({ id, p });
+      arms.push({ side: s, to: p, rest: [hx, hiY], slack: 0.7, pose: palms > 0 && fists > 0 ? "ask" : fists > 0 ? "fist" : "ask", ...(palms > 0 && fists > 0 ? { to2: "fist", u: fists } : {}), ang: -90 + s * 8, thumb: s, hk: K * 1.02, cut: 0.2, name: s < 0 ? "L" : "R" }); }
+    const b = deadBust({ x, y: yy, k: K, v, seed: seed + i, t, jaw: jaw * (0.88 + 0.24 * h), roll: (h - 0.5) * 6 * (1 - turn) + 1.2 * br, tilt: 0, neck: 0.5, shells: sy, light: st.light, rim, wl: Math.max(0.5, (y + (st.below ?? 60) - yy) / K - 0.95), belt: false, rings: false, arms, owner: st.owner === false ? undefined : `dead${i}`, net: i % 4 === 1 ? (i % 2 ? 1 : -1) : 0, float: false, ...f });
+    back += b.back; if (st.over) front += b.front; else back += b.front; }
+  return { back, front, at };
+}
+
+// ================= the wall (SWIM): two files in perspective, palms turn to the swimmer as he passes =================
+export function wall(t = 0, st = {}) {
+  const [vx, vy] = st.vp ?? [540, 690], pass = st.pass ?? 0.5, sy = shells(), sw = sway(t, 8), N = 7; let far = "", near = sy.defs; const at = { heads: [] }, open = (z) => turn10((pass - z + 0.16) / 0.22);   // z 0 = far away, 1 = at us
+  const S2 = [sym({ k: 100, v: 0, far: 2, yaw: 30, jaw: 0.6, t, wl: 1.5 }), sym({ k: 100, v: 2, far: 1, yaw: 34, jaw: 0.66, t, wl: 1.5 })]; far += `<defs>${S2.map((q) => q.def).join("")}</defs>`;
+  for (let i = 0; i < N; i++) { const z = i / (N - 1), q = 1 / (1 + (1 - z) * 4.2), k = 262 * q, w = 520 * q ** 0.8 + 8, y = lerp(vy, 1000, q) - 0.35 * k;
+    for (const s of [-1, 1]) { const x = vx + s * w + sw * q; at.heads.push([x, y, k]); if (i < 4) { for (const j of [1, 0]) far += useAt(S2[i < 2 ? 0 : 1], x + s * j * k * 1.1, y - j * k * 0.1, k / 100, s > 0); const u = open(z); if (u > 0.02 && i > 1) far += tight(hand("open", { x: x - s * k * 0.85, y: y + k * (1.9 - 0.5 * u), k: k * 1.05, ang: -90, side: -s, far: i < 3 ? 2 : 1, plain: true }).svg); continue; }
+      const u = open(z), to = [x - s * k * 0.95, y + k * lerp(1.95, 1.35, u) + Math.sin(t * Math.PI * 2 / SWAY) * 3], b = deadBust({ x, y, k, v: (i + (s > 0 ? 3 : 0)) % 6, seed: i * 2 + s, t, yaw: -s * lerp(44, 34, u), pitch: -4, jaw: 0.66, roll: -s * 3, look: [-s * 0.6, 0.3 * u], shells: sy, wl: 1.7, light: [-s * 0.4, -0.8], rim: st.rim ? { ...st.rim, side: -s } : undefined, owner: `dead${i * 2 + (s > 0 ? 1 : 0)}`, patches: [[s * 0.5, 0.7, 2]], arms: [{ side: -s, to, rest: [x - s * k * 0.95, y + k * 1.35], slack: 0.6, pose: "turn", turn: u, ang: -84 - s * 8, thumb: -s, hk: k, cut: 0.2, name: "in" }] });
+      if (st.behindMe || i < N - 1) near += b.back + b.front; else near += b.back + b.front; } }
+  return { back: far + fogBand(t, vy + 150, 70, 0.34, 4) + near, at };
+}
+
+// ================= shot 11: they scoop with a ladle that holds nothing =================
+export function scoopMove(t, dips = FP.SCOOPS[11]) { // -> { lift 0..1, tip 0..1, dip 0..1 }  slow, serious, always the same
+  let r = { lift: 0.25, tip: 0, dip: 0 }; dips.forEach((d, i) => { const u = t - d, end = (dips[i + 1] ?? d + 1.2) - d; if (u >= -0.25 && u < end) { const up = ease((u - 0.08) / 0.42) * (1 - ease((u - (end - 0.42)) / 0.4)), dn = u < 0 ? ease((u + 0.25) / 0.25) : 1 - ease(u / 0.3); r = { lift: u < 0 ? 0.12 * (1 - ease((u + 0.25) / 0.25)) : up, tip: ease((u - 0.42) / 0.26) * (1 - ease((u - (end - 0.36)) / 0.3)), dip: dn }; } }); return r; }
+export function scoopers(t = 0, st = {}) {
+  const V = FP.VIEWS.SCOOP, m = scoopMove(t, st.dips), rail = st.y ?? V.rail.y, sy = shells(), sw = sway(t, 8), br = Math.sin(t * Math.PI * 2 / SWAY), K = st.k ?? 236, LK = st.lk ?? V.ladle.k;
+  const cup = l2([V.ladle.dip[0], V.ladle.dip[1] + 40 * m.dip], V.ladle.high, m.lift), tilt = lerp(28, 86, Math.max(m.tip, m.lift * 0.55)), ang = 168 + 16 * m.tip + 4 * m.lift, len = 0.92 * LK, a = ang * D, H = [Math.cos(a), Math.sin(a)], grip = [cup[0] - H[0] * (len + 0.25 * LK), cup[1] - H[1] * (len + 0.25 * LK) + 0.12 * LK * (1 - m.tip)];
+  const L = ladle("oldBroken", { x: grip[0], y: grip[1], k: LK, ang, side: -1, tilt, t });
+  let back = sy.defs, arms = "", over = ""; const at = { cup: L.at.cup, move: m, heads: [] };
+  const men = [[128, 0, -1], [330, 3, -1], [540, 4, 0], [742, 5, 1], [946, 2, 1], [226, 1, -1], [648, 0, 1]], P = (u) => [lerp(L.at.grip[0], L.at.cup[0], u), lerp(L.at.grip[1], L.at.cup[1], u)];
+  const holds = [[0, "rim", -1, 200], [1, "rim", -1, 150], [2, "bottom", 0, 0], [3, 0.52, 1, 96], [4, 0.1, 1, 100], [5, "rim2", -1, 0], [6, 0.36, 1, 96], [3, -0.12, 1, 96]];
+  const order = [5, 6, 0, 1, 2, 3, 4], hs = {}; const R = L.at.rim ?? [L.at.cup, L.at.cup], lf = R[0][0] < R[1][0] ? R[0] : R[1];
+  for (const [i, where] of holds) { let g, ang1, pose = "grip"; const y1 = men[i][0]; if (where === "bottom") { g = [L.at.cup[0] - 0.02 * LK, L.at.cup[1] + 0.27 * LK]; ang1 = -90; pose = "ask"; } else if (where === "rim") { g = [lf[0] - 6, lf[1] + (i ? 0.16 : 0.04) * LK]; ang1 = i ? -8 : 4; pose = "rim"; } else if (where === "rim2") { g = [L.at.cup[0] - 0.16 * LK, L.at.cup[1] - 0.2 * LK * Math.sin(tilt * D)]; ang1 = 80; pose = "rim"; } else { g = P(where); ang1 = ang - 90 + (where < 0.2 ? 0 : 180); } (hs[i] ??= []).push({ g, ang: ang1, pose }); }
+  for (const i of order) { const [x, v] = men[i], second = i > 4, yy = rail - K * (second ? 1.72 : 1.32) - 14 * m.lift + 3 * br, dx = L.at.cup[0] - x; at.heads[i] = [x, yy];
+    const b = deadBust({ x: x + sw, y: yy, k: K * (second ? 0.88 : 1), v, seed: 20 + i, t, yaw: clamp(dx / 7, -46, 46), pitch: lerp(12, -16, m.lift) + (i === 2 ? 4 : 0), roll: clamp(dx / 60, -7, 7) + 1.2 * br, look: lookAt({ x, y: yy, k: K }, L.at.cup), jaw: 0.5 + 0.25 * m.lift, neck: 0.5, shells: sy, wl: 1.1, belt: false, rings: false, idle: false, light: [0.1, -0.9], rim: st.rim, owner: `dead${i}` }); back += b.back;
+    for (const [j, h] of (hs[i] ?? []).entries()) { const s = j ? -1 : h.g[0] >= x ? 1 : -1, hk = K * 1.12, z = hand(h.pose, { x: 0, y: 0, k: hk, ang: h.ang, side: s }), off = h.pose === "ask" ? z.at.palm : z.at.grip, w = [h.g[0] - off[0], h.g[1] - off[1]], from = s > 0 ? b.at.shR : b.at.shL, A = arm({ from, to: w, k: K, t, v, seed: 40 + i + j, len: 0.96, cut: 0.2, out: [s, 0.4], light: [0.1, -0.9], owner: `dead${i}.${j}` }), hh = hand(h.pose, { x: A.wrist[0], y: A.wrist[1], k: hk, ang: h.ang, side: s, fdir: A.dir, t, seed: i, owner: `dead${i}.${j}`, holds: true }); arms += tight(A.svg) + hh.under; over += hh.over; } }
+  return { back, hands: arms + L.back + L.front + over, at };
+}
+
+// ================= shot 2a: the face that comes up =================
+export function faceUp(t = 0, u, o = {}) {
+  const V = FP.VIEWS.FACE_D, d = V.heads.dead, r = u ?? 1 - (1 - clamp(t / 1.15)) ** 3, sink = (1 - r) * 1080, wy = o.waterY ?? V.rail.y - 40, down = turn10((t - 1.55) / 0.3), tip = turn10((t - 1.95) / 0.9), run = clamp(1 - (t - 1.1) / 0.9), sw = sway(t, 5);
+  const x = d.x + sw, y = d.y + sink, L = V.ladle, own = [-0.5, -0.1], tl = lookAt({ x, y, k: d.k * 0.5, roll: -17 * tip }, [L.x, L.y]), look = l2(own, [clamp(tl[0] * 1.1, -1, 1), clamp(tl[1] * 1.25, -1, 1)], down);
+  const b = deadBust({ x, y, k: d.k, v: 0, seed: 1, t, yaw: d.yaw - 6 * tip, pitch: -5 + 9 * tip, roll: 2 - 19 * tip, jaw: 0.82 + 0.16 * r - 0.04 * tip, look, wl: Math.max(0.3, (wy - y) / d.k - 0.72), neck: 0.46, neckBend: 0.06 * tip, belt: false, rings: false, idle: true, light: o.light ?? [-0.7, -0.6], rim: o.rim ?? { side: -1, col: E.rimLamp, a: 0.85 }, owner: "dead0", net: 1, float: false, hs: 1 });
+  const id = FY.uid("w"), z = pens(), hk = d.k, wv = (i, h) => Math.sin(h * 6 - t * 11 + i * 2.1) * 0.012 * hk, col = [mix(M.glint, M.seaL, 0.35), M.glint, M.foam];
+  if (run > 0) for (const [i, p0, w0] of [[0, b.at.eyeL, 0.06], [1, b.at.eyeR, 0.06], [2, b.at.mouth, 0.13], [3, b.at.crown, 0.05]]) { const a0 = [p0[0], p0[1] + (i === 3 ? 0.05 : i === 2 ? 0.1 : 0.05) * hk], ln = (i === 2 ? 0.85 : 0.5) * hk; for (let j = 0; j < 3; j++) z.line([0, 0.25, 0.5, 0.75, 1].map((h) => [a0[0] + (j - 1) * w0 * hk * 0.4 + wv(i + j, h) * (0.3 + h), a0[1] + ln * h * (0.75 + 0.25 * run)]), w0 * hk * run * [1, 0.35, 0.2][j], col[j], { a: 0.1, b: 0.3, op: j ? 1 : 0.85 }); }
+  // the water round him: rings, foam where he breaks through
+  const q = pens(true); for (let i = 0; i < 4; i++) { const v = ((t / SWAY * 2 + i / 4) % 1), R = 1 + 0.5 * v, op = Math.sin(Math.PI * v); q.line([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((s) => [x + s * 0.72 * hk * R, wy - 6 + Math.sqrt(1.02 - s * s) * 44 * R]), 3 + 7 * op, i % 2 ? M.seaL : mix(M.glint, M.seaL, 0.4)); } const sp = clamp(1 - Math.abs(t - 0.35) / 0.55); if (sp > 0) for (let i = 0; i < 14; i++) { const h = hash(i * 3 + 1), a = (i / 13 - 0.5) * 2.4, rr = (0.45 + 0.35 * h) * hk, p = [x + Math.sin(a) * rr, wy - Math.cos(a) * rr * (0.3 + 0.5 * h) * sp]; q.fill([[p[0] - 6, p[1]], [p[0], p[1] - 13 * sp - 2], [p[0] + 6, p[1]], [p[0], p[1] + 7]], i % 3 ? M.foam : M.glint); }
+  return { back: `<clipPath id="${id}"><rect x="-200" y="-400" width="1500" height="${f1(wy + 400)}"/></clipPath><g clip-path="url(#${id})">${b.back}${z.svg()}</g>${q.svg()}`, front: "", at: b.at };
+}
