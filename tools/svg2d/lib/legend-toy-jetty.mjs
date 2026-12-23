@@ -1,4 +1,13 @@
-//@@HEADER@@
+// One drop, one coin (the Toyol): OUTSIDE, once each (D, 23 Dec 2026): JETTY (25a), DEEP (25b), the cooking porch in the rain (27, seen through CRACK's gap). Waves, rain, drops, splash from folklore/elements.
+// ============================== USAGE ==============================
+//   import * as JT from "./legend-toy-jetty.mjs";    TY.resetIds(); TY.mood("sea") for jetty + deep, TY.mood("rain") for the porch. 1080x1920 px, everything moves with t.
+//   jetty({ t, splash: second the jar goes in (null = not yet), into: [905, 1262], sun: [392, 560], palms: 0, splashK 62 }) -> { back, front, at: { into, end: [540, 1180], sun, horizon 652 } }
+//       order: back, mother + son (kneel on the deck about y 1380-1450), front (the two near posts). deckAt(a 0..1 across, v 0..1 from the far end to us) -> [x, y] a point on the boards. The jar before the splash: PR.jar(.., { lid: 1, string: 1, stone: 1 }) or sinkingJar(..).svg
+//       ripples(x, y, seconds since, k) = the rings alone.
+//   deep({ t, u 0..1 the way down, bubbles 0..1 the many, lastBubble 0..1, jar: { x, y, tilt, w } to place it yourself }) -> { back, jar, front, svg, at: { jar, lid, lastBubble: [x, y] } }
+//       25b: u .2 -> .85 over 1.5 s, bubbles 1 -> 0 by .8 s, a beat of nothing, then lastBubble 0 -> 1 (to .35 it swells out from under the lid, then lets go and rises).
+//       sinkingJar(x, y, w, { t, tilt, lastBubble, bubbles }) -> { svg, at } = jar + stone tied on + trailing red string.   sinkAt(u, t) = its way.   bubble(x, y, r, t)
+//   porch({ t, rain .8, ember .12 }) -> { back (sea, rail, wet boards, corner post), stove (stove + empty pot, middle 690, rim about y 1265), front (thatch edge, drips, near rain), at: { pot, inside, floor } }     order: back, Mama (squats behind it), stove, her hands, front, then the dark door edges of the scene.
 import * as TY from "./legend-toy-look.mjs";
 import * as PR from "./legend-toy-props.mjs";
 import { sea, splash } from "./folklore/elements/water.mjs";
@@ -50,7 +59,7 @@ export function jetty(o = {}) {
       + [0, 1, 2].map((q) => { const yy = y - H * 0.42 + q * 11 * k; return lineP(`M${f1(X - ww * 0.5)} ${f1(yy)}q${f1(ww * 0.5)} ${f1(12 * k)} ${f1(ww)} ${f1(1)}`, E.ink, 13 * k) + lineP(`M${f1(X - ww * 0.5)} ${f1(yy)}q${f1(ww * 0.5)} ${f1(12 * k)} ${f1(ww)} ${f1(1)}`, q === 1 ? M.thatch : mix(M.thatch, M.jettyL, 0.5), 8 * k); }).join("");
     return { low, top }; };
   const PS = [[0, 0.02, 120, 40], [1, 0.02, 128, 40], [0, 0.26, 120, 44], [1, 0.26, 112, 44], [0, 0.62, 124, 50], [1, 0.62, 118, 50]].map((p, i) => post(...p, i));
-  let deck = "", n = 13, vs = R(n, (u) => u ** 1.55); const L0 = deckAt(0, 0), R0 = deckAt(1, 0);
+  let deck = "", n = 12, vs = R(n, (u) => u ** 1.55); const L0 = deckAt(0, 0), R0 = deckAt(1, 0);
   deck += fillP(path([[L0[0] + 10, L0[1] + 20], [R0[0] - 10, R0[1] + 20], [1040, 1500], [1240, 1980], [-160, 1980], [40, 1500]].map((p) => [...p, 1])), mix(M.seaD, E.ink, 0.6));
   deck += shape([[L0[0] + 4, L0[1] - 1, 1], [R0[0] - 4, R0[1] - 1, 1], [R0[0] - 8, R0[1] + 22, 1], [L0[0] + 8, L0[1] + 22, 1]], M.jettyD, "", 4);
   for (let i = 0; i < n; i++) {
