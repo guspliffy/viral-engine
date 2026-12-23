@@ -7,6 +7,10 @@ import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as H from "./ty-mama-head.mjs";
 import * as F from "./ty-feet.mjs";
+import { camera, scene } from "../base/figure.mjs";
+import { MOVES } from "../base/moves.mjs";
+import { makeMama } from "../base/people/toyol.mjs";
+import { makeEmil } from "../base/people/sandman.mjs";
 const REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const { M, E, lerp, clamp } = TY;
@@ -31,6 +35,14 @@ const SHEETS = {
     const Ex = Object.keys(H.MAMA_EXPR), w2 = 265; Ex.forEach((e, i) => { s += cell((i % 7) * w2, 1340 + Math.floor(i / 7) * 300, w2, 300, bust({ x: 130, y: 135, k: 215, yaw: [16, -20, -26][i % 3], expr: e, state: ["weak", "firm"].includes(e) ? 2 : ["kindLie", "scrape", "cough", "secret"].includes(e) ? 1 : 0 }), e, null, teal); });
     s += cell(1240, 0, 310, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 215, yaw: -18, expr: "calmEyesOpen", lying: true }), "lying, from above") + cell(1550, 0, 305, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 130, y: 180, k: 200, yaw: 90, roll: -90, expr: "calmEyesOpen", lying: true }), "lying, profile") + cell(1240, 380, 310, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 200, yaw: 42, roll: 18, expr: "shutTight", lying: true, press: 1, state: 1 }), "lying, shutTight") + cell(1550, 380, 305, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 200, yaw: 20, roll: 12, expr: "asleep", lying: true }), "lying, asleep");
     await sheet("mama-heads", 1855, 1340 + 300 * Math.ceil(Ex.length / 7), s, +(process.env.MAX ?? 1200));
+  },
+  async bodies() {
+    TY.mood("soft"); const mom = makeMama(), kid = makeEmil({ id: "adi" }), w = 260, h = 440; let s = "", i = 0;
+    const put = (name, mv, t, yaw, state = 0, k = 58, y = 405, tilt = .1, x = 0, face) => { const f = mv.at(t); mom.state = state; if (face) for (const p of f.people) if (p.P === mom) p.face = { ...p.face, ...face }; s += cell((i % 8) * w, Math.floor(i / 8) * h, w, h, scene(f.people, f.solids, camera({ x: 128 + x, y, k, yaw, tilt })).svg, name, null, teal); i++; };
+    const st = MOVES.stand({ a: mom }); for (const [n, y, q] of [["stand 0", 0, 0], ["30, pale", 30, 1], ["-35, grey", -35, 2], ["85", 85, 0], ["-120", -120, 0], ["180", 180, 0]]) put(n, st, 1, y, q);
+    const lift = MOVES.carry({ a: mom, b: kid }), sitT = MOVES.table({ a: mom, sit: "chin" }), both = MOVES.bothHands({ a: mom, b: kid }), fl = MOVES.sitFloor({ a: mom }), kn = MOVES.kneel({ a: mom }), hk = MOVES.hugKneel({ a: mom, b: kid }), sq = MOVES.crouch({ a: mom }), stir = MOVES.stir({ a: mom });
+    put("carry (7)", lift, 2.5, 20, 0, 58, 405, .1, 0, { expr: "laugh" }); put("carry, turned", lift, 2.5, -40); put("table, chin (10)", sitT, 3, 10, 1, 78, 430, .1, 0, { expr: "laugh" }); put("table (26)", sitT, 3, -25, 1, 78, 430, .1, 0, { expr: "kindLie" }); put("both hands (12)", both, 3.4, 60, 2); put("sit on the floor (16)", fl, 3, 30, 2, 78); put("sit, -50", fl, 3, -50, 2, 78); put("kneel (25)", kn, 2, 25, 1, 72); put("hug kneel (25)", hk, 3.5, 35, 1, 66); put("hug kneel, other side", hk, 3.5, -60, 1, 66); put("squat (27)", sq, 2.2, 40, 1, 78, 405, .1, 0, { expr: "scrape" }); put("stir", stir, 2.5, 30, 1);
+    await sheet("mama-bodies", 8 * w, Math.ceil(i / 8) * h, s, +(process.env.MAX ?? 1200));
   },
   async feet() {
     TY.mood("lamp"); const B = TP.VIEWS.BED, sp = F.spot, bed = `<rect x="-900" y="1300" width="4000" height="900" fill="${M.sheetD}"/>`, X = (view, o) => F.foot(view, { t: 1, ...o }).svg, q = (x, y, r) => `<path d="M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}" stroke="#0ff" stroke-width="2"/>`;
