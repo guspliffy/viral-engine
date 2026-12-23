@@ -155,7 +155,7 @@ export function padoor(st = {}) {
 export function pinch(st = {}) {
   const t = st.t ?? 0, u = st.pull ?? 0, g = st.come ?? 1, d = [-95 * u, 75 * u], B = st.bulge ?? 0, h = { x: 590, y: 380, k: 470, roll: 10 }, R = CB.set("PINCH", { t, dent: [h.x, h.y], bulge: [[830 - 80 * B, 960 + 70 * B, 150, 100, 0.8]] });
   const T0 = V.PINCH.path.map((p, i) => [p[0] + d[0] * (1 - i / 3), p[1] + d[1] * (1 - i / 3)]).reverse(), T = TT.tail({ mode: "strip", pts: T0, w: 50, t, tight: st.tight ?? 0 }), tip = T.at.tip;
-  const a = PP.ada("hugArm", { t, head: { ...h, ...(st.adaHead ?? {}) }, expr: st.adaExpr ?? "sleepSmile", arm: [[930, 640], [830, 900]] }), p = PP.pa("pinch", { t, x: V.PINCH.tip.x - 260 * (1 - g), y: V.PINCH.tip.y + 330 * (1 - g), pull: d });
+  const a = PP.ada("hugArm", { t, join: 666, head: { ...h, ...(st.adaHead ?? {}) }, expr: st.adaExpr ?? "sleepSmile", arm: [[930, 640], [830, 900]] }), p = PP.pa("pinch", { t, x: V.PINCH.tip.x - 260 * (1 - g), y: V.PINCH.tip.y + 330 * (1 - g), pull: d });
   void tip; return shot(st, R.back + R.glow + R.mid + a.back + R.front + p.back + fold(R, T.shadow + T.svg) + a.front + a.hands + p.hands + R.vig);
 }
 // 28b   u 0..1 (jerks up), look, jerk px
@@ -168,7 +168,7 @@ export function ow(st = {}) {
 export function under(st = {}) {
   const t = st.t ?? 0, v = V.UNDER, l = st.lift ?? 1, th = st.thump ?? 0, R = CB.set("UNDER", { t, shot: 29, lift: l }), a = PP.ada("quiltUp", { t, u: l, look: st.adaLook ?? [0.5, 0.85], head: st.adaHead, expr: st.expr ?? "puzzled", blink: st.blink });
   const P = v.tail.map((p, i) => [p[0] + [0, 0, 6, 0, 26][i] * th, p[1] - [0, 0, 6, 0, 40][i] * th]), T = TT.tail({ mode: "strip", pts: P, w: v.tailW, t }), i = IT.it("under", { t, u: st.claw ?? 1, open: st.open ?? 1, hold: [v.claw.x, v.claw.y + 330 * (1 - ease((st.claw ?? 1) / 0.3))] }, { look: st.itLook ?? [0.35, -0.5], talk: st.talk ?? 0 });
-  return shot(st, R.back + R.glow + R.mid + a.back + R.front + i.back + T.shadow + T.svg + (R.at.tailLip || "") + a.front + a.hands + (i.hands || "") + R.vig);
+  return shot(st, R.back + R.glow + R.mid + a.back + R.front + i.back + clipTo("M744 300H1400V2300H-300V648H744Z", T.shadow + T.svg) + (R.at.tailLip || "") + a.front + a.hands + (i.hands || "") + R.vig);
 }
 // 26    SA's bed(st): FRAME 0's camera, empty headboard, the strip under her hand
 export const bedGold = (st = {}) => A.bed({ shot: 26, t: st.t ?? 0, cam: PL.cam(...(st.cam ?? [1])), strip: { tipLift: st.tipLift ?? 0 }, ada: { talk: st.talk ?? 0, pat: st.pat ?? 0, ...(st.ada ?? {}) } }) + motes(st.t ?? 0, { n: 14 });
