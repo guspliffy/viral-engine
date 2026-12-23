@@ -1,7 +1,7 @@
 // Movement base: THE ONE HAND, THE ONE SLEEVE and the pen (23 Dec 2026). Every person of the base uses these; a fix here holds for every later video.
 // Shapes: the simple hands of The Dullahan (one rounded mitten + one clear thumb), taken over unchanged so the approved look stays.
 //   hand(pose, { x, y (WRIST px), ang, side 1 | -1, k px per hh, len (hand length in hh), skin: { f, s, l }, fdir (forearm direction, deg), to, u, held, w }) -> { svg, under, over, at: { wrist, tip, thumb, grip } }
-//   poses: rest relax hold palm fist cover chest pointUp grip chin button; blend with { to, u }
+//   poses: rest relax hold palm fist cover chest pointUp grip chin button onBar onBarT (palm down on a rail, never blended); blend with { to, u }
 //   gripOf(pose, { to, u }) -> [x, y] of the grip point in hand lengths (x along the fingers)
 //   arm({ from, elbow, to (screen px), k, widths (4 half widths in hh), cloth: { f, d, l }, root: [dx, dy], inside(q) -> svg clipped to the sleeve, q = { C centre line, H half width }, cuff }) -> { svg, wrist, elbow, dir }
 // Pure functions: no random, no clock. resetIds() once per frame (figure.mjs does it).
