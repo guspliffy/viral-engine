@@ -15,7 +15,6 @@ intended S10 ARM_SHORT witch.L spider arms over the ridge are her look; Asha arm
 intended S10 ARM_SHORT asha.L spider arms over the ridge are her look; Asha arms hang
 intended S10 ELBOW_UP witch.R spider arms over the ridge are her look; Asha arms hang
 intended S11 ARM_SHORT mom.R Mom strokes and kisses both heads, meant touch
-intended S11 ARM_RATIO mom.R Mom strokes and kisses both heads, meant touch
 intended S11 ARM_POP witch.R Mom strokes and kisses both heads, meant touch
 intended S11 ARM_RATIO mom.L Mom strokes and kisses both heads, meant touch
 intended S12 ARM_RATIO mom.L tiny Mom walks; ribbon tie, arms bent toward us
@@ -96,3 +95,4 @@ intended S26 FOOT_UP asha.L she runs into the arms, back to us; feet out of fram
 intended S26 FOOT_UP asha.R she runs into the arms, back to us; feet out of frame or from behind
 intended S27 FOOT_UP asha.L forearms go forward round the witch, feet out of frame
 intended S27 FOOT_UP asha.R forearms go forward round the witch, feet out of frame
+intended S11 ARM_POP mom.R Mom strokes and kisses both heads, seen at 11 fps after the slower kiss

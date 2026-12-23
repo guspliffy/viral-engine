@@ -222,7 +222,7 @@ function s4(x) {
 let KISS = null;
 function s11(x) {
   const s = x.s, t = x.t, W = (n) => x.word("L11", n) - x.t0, R = NR.room("BED", t, { window: "black", lamp: 1 + flick(t) }), [mx, my, mk] = V.BED.people.mom, pa = V.BED.people.asha, pr = V.BED.people.ravi;
-  const mt = pw(s, [[0, .3], [W(0), .5], [W(3) + .1, 1.2], [W(4), 1.6], [W(7) + .15, 2.85], [W(8), 3.05], [W(9), 3.4], [W(11) + .1, 3.85], [W(12), 4.1], [W(15), 4.7], [x.d, 5.5]]);
+  const mt = pw(s, [[0, .3], [W(0), .5], [W(3) + .1, 1.2], [W(4), 1.6], [W(7) + .02, 2.75], [W(10), 3.4], [W(11) + .12, 3.8], [W(12) + .18, 4.15], [W(15), 4.7], [x.d, 5.5]]);
   // the children: heads on the pillows, the quilt over them
   const K = MV.bed.at(s + 1), [A, B] = K.people, nose = seg(s, W(7) - .1, W(7) + .1) * (1 - seg(s, W(9), W(9) + .3)), k1 = seg(mt, .6, .8) * (1 - seg(mt, 1.2, 1.5)), k2 = seg(mt, 3.3, 3.5) * (1 - seg(mt, 3.9, 4.2)), end = seg(s, W(14), W(14) + .6);
   A.face = { expr: { from: { name: "calm", ms: .6 }, to: "happyShut", u: Math.max(k1, end) }, look: [-.5, -.5], blink: blinkAt(t, 1) }; B.face = { expr: { from: { from: "hope", to: "giggle", u: nose }, to: { name: "asleep", ms: .5 }, u: Math.max(k2, end) }, look: [lerp(-.5, .1, seg(s, W(4), W(6))), lerp(-.5, .5, seg(s, W(4), W(6)))], blink: blinkAt(t, 5) };
