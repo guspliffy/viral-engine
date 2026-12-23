@@ -8,6 +8,7 @@ import * as SH from "./legend-fy-shore.mjs";
 import * as FD from "./folklore/cast/fy-dead.mjs";
 import { father, arm, bailPhase } from "./folklore/cast/fy-father.mjs";
 import { ladleAt, ring as ladleRing } from "./folklore/cast/fy-ladle.mjs";
+import { hand, sleeveEnd } from "./folklore/cast/fy-hands.mjs";
 import { field, cordOnLadle } from "./folklore/cast/fy-inserts.mjs";
 import { FM, aimCam, spot, kf, soft } from "./folklore/cast/fy-moves.mjs";
 import { makeNami } from "./folklore/base/people/fy-nami.mjs";
@@ -43,18 +44,21 @@ export function slim(svg, st = 0.5) {
   s = s.replace(/<path((?: [\w:-]+="[^"]*")*?) d="([^"]*)"((?: [\w:-]+="[^"]*")*)\/>/g, (m, a, d, b) => (ids.has(d) && !/ id=/.test(a + b) ? `<use href="#${ids.get(d)}"${a}${b}/>` : m));
   return (defs ? `<defs>${defs}</defs>` : "") + s;
 }
+let MD = ["lamp"]; const mood = (...a) => { MD = a; FY.mood(...a); }, inLamp = (f) => { FY.mood("lamp"); const r = f(); FY.mood(...MD); return r; }; // a throw is always lamp light, whatever the shot's mood
 const once = {}, make = (id, f) => (once[id] ??= f());
 
 // ================================================================ her at the oar as in key-I6: the shaft runs from her left shoulder down across her to the blade over the port side
 const OARCOL = { get f() { return M.wood; }, get d() { return M.woodD; }, get l() { return M.woodL; } };
-export function rowAcross(t, o = {}) { // o { T, look, turn, expr }
-  const P = NAMI.prop, T = o.T ?? 1.1, a = TAU * t / T, z = Math.sin(a), q = Math.cos(a), y0 = P.shoulder, c2 = (d, A) => unit(sub(d, mul(A, dot(d, A))));
-  const st = standing(NAMI, { t, yaw: 0, pos: [0, 0, 0], stance: P.hw * 1.9, pose: { root: [0.05 * q, P.hip - 0.1 - 0.04 * z * z, 0.06 * z], pitch: 5 + 6 * z, bend: 6 + 6 * z, twist: -7 * z, side: -3 * q, head: { nod: 2 - 4 * z, yaw: (o.turn ?? 24) + 5 * z, tilt: 3 * q }, legPole: [0.25, -0.1, 1], breath: Math.sin(a), breathAmp: 0.03 }, face: { expr: o.expr ?? "strength", look: o.look ?? [0.6, 0.15], blink: blinkNow(t, 3), talk: 0 } });
-  const A = unit([-0.8, -0.5 - 0.07 * z, 0.26 + 0.1 * q]), G1 = [-0.36 + 0.1 * z, y0 - 0.84 + 0.07 * q, 0.6 + 0.07 * z], G2 = sub(G1, mul(A, 0.78)), S = solved(st).J;
-  const r = within(st, "R", { p: G1, aim: c2(sub(G1, add(S.shoulderR, [-0.1, 0.1, 0])), A), palm: [0.05, -0.47, -0.73], pose: "grip", pole: [0.8, -0.6, -0.3] }), l = within(st, "L", { p: G2, aim: c2([-0.35, 0.79, 0.51], A), palm: [-0.49, 0.31, -0.81], pose: "grip", pole: [0.45, -1, -0.5] }); reach(st, "R", r.p, r); reach(st, "L", l.p, l);
-  const oar = { ...rod({ id: "oar", grip: G1, axis: A, colours: OARCOL, prof: [[-1.25, 0.045], [-1.2, 0.058], [0, 0.05], [0.9, 0.056], [1.15, 0.08], [1.4, 0.15], [2.1, 0.17], [2.2, 0.12]] }), long: true }, sg = oar.sign; oar.sign = (p, cam) => ([G1, G2].some((e) => Math.hypot(...sub(p, e)) < 0.34) ? 1 : sg(p, cam)); st.t = t; st.wet = 0.5; st.wind = [0.06 * z, 0];
-  return { people: [st], solids: [oar], at: { blade: add(G1, mul(A, 1.8)) } };
+export function rowAcross(t, o = {}) { // o { T, look, turn, expr, m: 1 = the blade over her right side (24: screen left) | -1 over her left side (25c, 26c), yaw, flat: how flat the shaft lies }
+  const P = NAMI.prop, T = o.T ?? 1.1, m = o.m ?? 1, a = TAU * t / T, z = Math.sin(a), q = Math.cos(a), y0 = P.shoulder, c2 = (d, A) => unit(sub(d, mul(A, dot(d, A)))), X = (v) => [v[0] * m, v[1], v[2]], lo = m > 0 ? "R" : "L", hi = m > 0 ? "L" : "R", f = o.flat ?? 0;
+  const st = standing(NAMI, { t, yaw: 0, pos: [0, 0, 0], stance: P.hw * 1.9, pose: { root: [0.05 * q * m, P.hip - 0.1 - 0.04 * z * z, 0.06 * z], pitch: 5 + 6 * z, bend: 6 + 6 * z, twist: -7 * z * m, side: -3 * q * m, head: { nod: 2 - 4 * z, yaw: (o.turn ?? 24) + 5 * z * m, tilt: 3 * q * m }, legPole: [0.25, -0.1, 1], breath: Math.sin(a), breathAmp: 0.03 }, face: { expr: o.expr ?? "strength", look: o.look ?? [0.6, 0.15], blink: blinkNow(t, 3), talk: 0 } });
+  const A = unit(X([-0.8, -0.5 - 0.07 * z + 0.12 * f, 0.26 + 0.1 * q])), G1 = X([-0.36 + 0.1 * z, y0 - 0.84 + 0.07 * q, 0.6 + 0.07 * z]), G2 = sub(G1, mul(A, 0.78)), S = solved(st).J;
+  const r = within(st, lo, { p: G1, aim: c2(sub(G1, add(S["shoulder" + lo], X([-0.1, 0.1, 0]))), A), palm: X([0.05, -0.47, -0.73]), pose: "grip", pole: [0.8, -0.6, -0.3] }), l = within(st, hi, { p: G2, aim: c2(X([-0.35, 0.79, 0.51]), A), palm: X([-0.49, 0.31, -0.81]), pose: "grip", pole: [0.45, -1, -0.5] }); reach(st, lo, r.p, r); reach(st, hi, l.p, l);
+  const oar = { ...rod({ id: "oar", grip: G1, axis: A, colours: OARCOL, prof: [[-1.25, 0.045], [-1.2, 0.058], [0, 0.05], [1.3, 0.056], [1.6, 0.08], [1.85, 0.15], [2.6, 0.17], [2.7, 0.12]] }), long: true }, sg = oar.sign; oar.sign = (p, cam) => ([G1, G2].some((e) => Math.hypot(...sub(p, e)) < 0.34) ? 1 : sg(p, cam)); st.t = t; st.wet = 0.5; st.wind = [0.06 * z, 0];
+  return { people: [st], solids: [oar], at: { blade: add(G1, mul(A, 2.2)) } };
 }
+// she stands in the water, but the shaft leaves the boat over the rail: beyond x0 the oar is dry
+function wetRow(b, svg, w, x0, side) { const id = FY.uid("o"), c = FY.uid("k"), u = `<use href="#${id}"/>`; return `<defs><g id="${id}">${svg}</g></defs>${b.wet(u, w)}<clipPath id="${c}"><path d="${side > 0 ? `M${x0} -100H1300V2000H${x0}Z` : `M-200 -100H${x0}V2000H-200Z`}"/></clipPath><g clip-path="url(#${c})">${u}</g>`; }
 // ================================================================ ABOVE, the climax (24)
 const SCOOP24 = [[0, 0.3, 0.36, 176, 124, 26, 0], [0.12, 0.3, 0.44, 174, 134, 36, 0.6], [0.27, 0.42, 0.22, 194, 196, 34, 1], [0.41, 0.2, 0.05, 210, 258, 12, 0.95], [0.52, 0.02, 0.02, 212, 296, -30, 0.1], [0.66, 0.06, 0.06, 204, 262, -12, 0], [0.84, 0.32, 0.2, 190, 188, 15, 0]];
 const ARM24 = (t, dips) => ({ hand: [772, 738], from: [1165, 1290], k: 300, u: bailPhase(t, dips), keys: SCOOP24 });
@@ -62,7 +66,7 @@ export function above(t, s) { // s { water, press, grab, n, dips, face, granFace
   const A6 = V.ABOVE.i6, sea = SEA.sea("ABOVE", t, { lanterns: s.lanterns, press: s.press }), b = BO.boat("ABOVE", t, { water: s.water, press: s.press, crack: 1, leak: 0.6, oar: false }), r = FD.ring(t, { grab: s.grab, press: 16, cord: "none", without: [5], look: [790, 700], near: 0 });
   const cN = make("cn24", () => aimCam({ at: (q) => rowAcross(q) }, 0, { ...A6.nami, yaw: 22 }, { tilt: 0.3 })), fN = rowAcross(t);
   const mG = make("g24", () => FM.plank({ a: GRAN, face: { look: [0.5, -0.55] } })), cG = make("cg24", () => aimCam(mG, 0.7, { ...A6.gran, yaw: 8 }, { tilt: 0.3 })), fG = mG.at(t + 0.7); for (const p of [...fN.people, ...fG.people]) p.rim = lampRim(1, 0.8);
-  const nami = b.wet((scene(fN.people, fN.solids, cN).svg), { x: A6.nami.x, hw: 118, y: 872 }), gran = b.wet((scene(fG.people, fG.solids, cG).svg), { x: A6.gran.x, hw: 165, y: 1285 });
+  const nami = wetRow(b, scene(fN.people, fN.solids, cN).svg, { x: A6.nami.x, hw: 118, y: 872 }, 392, -1), gran = b.wet((scene(fG.people, fG.solids, cG).svg), { x: A6.gran.x, hw: 165, y: 1285 });
   const a = arm(t, { ...ARM24(t, s.dips), n: s.n, pull: s.pull ?? 0.6 });
   let back = "", front = ""; for (const d of s.dips) { const u = (t - d - 0.33) / 0.9; if (u <= 0 || u >= 1.25) continue; const f = arm(d + 0.36, ARM24(d + 0.36, s.dips)).at.cup, q = SEA.arc(t, { from: [f[0] - 30, f[1] + 10], via: [560, 335], to: [212, 640], u, w: 150, seed: 1 + Math.round(d * 10) }); back += q.back; front += q.front; }
   const body = sea.back + r.behind + sea.mid + G(b.bob, b.back + b.mid) + back + front + G(b.bob, nami + gran + b.front) + r.front + a.svg + sea.front + scr(sea.light + b.light);
@@ -73,21 +77,28 @@ export function three(part, t, s) { // s { water, z }
   const h = V.THREE.heads, sea = SEA.sea("THREE", t, { lanterns: s.lanterns ?? 0.6 }), st = part === "c", b = BO.boat("THREE", t, { part: st ? "c" : "a", water: s.water, crack: 1, leak: part === "a" ? 1 : 0.4, oar: false }); let ppl = "", over = "";
   const crowd = FD.crowd(t, { y: 1330, rows: 2, k: 150, turn: 1, at: [540, 1000], palms: 0, seed: 4, rim: iceRim(1, 0.5) });
   if (part === "a") { const m = make("g25", () => FM.plank({ a: GRAN, push: 1, face: { expr: "strain" } })), c = make("cg25", () => aimCam(m, 0.5, h.gran)), f = m.at(t); ppl = b.wet(scene(f.people, f.solids, c).svg, { x: 540, hw: 230 }); }
-  if (part === "b") { const u = bailPhase(t, s.dips), a = arm(t, { hand: [650, 900], from: [1120, 1380], k: 400, u, n: 3 }); over = a.svg; for (const d of s.dips) { const v = (t - d - 0.3) / 0.7; if (v > 0 && v < 1.25) { const q = SEA.arc(t, { from: [760, 560], via: [430, 480], to: [70, 1050], u: v, w: 130, seed: 5 }); over = q.back + over + q.front; } } }
-  if (part === "c") { const m = make("n25", () => FM.row({ a: NAMI, T: 0.9 })), c = make("cn25", () => aimCam(m, 0, { ...h.nami, yaw: 10 })), f = m.at(t); ppl = b.wet(scene(f.people, f.solids, c).svg, { x: 540, hw: 230 }); }
+  if (part === "b") { const u = bailPhase(t, s.dips), a = arm(t, { hand: [640, 960], from: [1130, 1560], k: 400, u, n: 2, keys: SCOOP24 }); over = a.svg; for (const d of s.dips) { const v = (t - d - 0.3) / 0.7; if (v > 0 && v < 1.25) { const q = SEA.arc(t, { from: [730, 600], via: [420, 520], to: [70, 1080], u: v, w: 140, seed: 5 }); over = q.back + over + q.front; } } }
+  if (part === "c") { const R = { m: -1, T: 0.95, turn: 0, look: [0, 0], flat: 0.2 }, c = make("cn25", () => aimCam({ at: (q) => rowAcross(q, R) }, 0, h.nami)), f = rowAcross(t, R); ppl = wetRow(b, scene(f.people, f.solids, c).svg, { x: 540, hw: 230 }, 850, 1); }
   return G(FP.cam(1 + s.z, [540, 960]), sea.back + crowd.back + sea.mid + G(b.bob, b.back + b.mid + ppl + b.front) + over + sea.front + scr(sea.light + b.light));
 }
 // ================================================================ FATHER (26a, 28a)
-export function dad(t, s) { // s { pose, u, n, rise, lift, look, z, crowd, warm, soft, sorrow, dips }
-  const sea = SEA.sea("FACE_N", t, { lanterns: 0, lamp: s.warm }), cr = s.crowd > 0 ? FD.crowd(t, { y: 1500, rows: 3, k: 190, up: 1.05 * s.crowd, turn: 1, at: [520, 1300], palms: s.palms ?? 0, both: true, jaw: 0.6, seed: 6, rim: iceRim(1, 0.5) }).back : "";
-  const f = father(s.pose, { t, x: 520, y: 820, k: 420, u: s.u, n: s.n, rise: s.rise, lift: s.lift, look: s.look, pull: s.pull ?? 0.7, sorrow: s.sorrow ?? 0.6, soft: s.soft ?? 0.3, roll: s.roll, yaw: s.yaw, rim: { side: -1, col: mix(E.rimIce, E.rimLamp, s.warm), a: 0.9 } });
-  let over = ""; for (const d of s.dips ?? []) { const v = (t - d - 0.26) / 0.7; if (v > 0 && v < 1.25) over += SEA.arc(t, { from: [930, 900], via: [560, 620], to: [30, 1300], u: v, w: 130, seed: 3 }).front; }
-  return G(FP.cam(s.z, [520, 860]), sea.back + G(`translate(0 ${((1 - s.crowd) * 260).toFixed(1)})`, cr) + sea.mid + f.svg + over + sea.front + scr(sea.light));
+// the hundred hands that come up behind him: three rows out of the dark, all in one slow move
+function hundred(t, u, x0) {
+  let defs = "", s = ""; const sw = FD.sway(t, 8), R = [[850, 104, 2, 92, 0.3], [985, 138, 1, 122, 0.15], [1150, 178, 0, 168, 0]];
+  R.forEach(([y, k, far, step, late], r) => { const ids = [["ask", -96, 1], ["reach", -78, 1], ["open", -92, -1]].map(([p, a, sd], i) => { const id = FY.uid("h"), h = hand(p, { x: 0, y: 0, k, ang: a, side: sd, who: "dead", t: t + i, fore: 0.5, far, plain: far > 0, wet: far ? 0 : 1, seed: 3 + i }), sl = far > 1 ? { back: "", front: "" } : sleeveEnd({ x: 0, y: 0.5 * k, k, ang: -90, t, seed: 4 + i, len: 1.6, w: 0.17, flare: 1.4 }); defs += `<g id="${id}">${far > 1 ? `<path d="M${-0.1 * k} ${0.3 * k}H${0.1 * k}L${0.16 * k} ${2.4 * k}H${-0.16 * k}Z" fill="${M.far2D}"/>` : `<path d="M${-0.13 * k} ${0.55 * k}H${0.13 * k}L${0.24 * k} ${3 * k}H${-0.24 * k}Z" fill="${far ? M.far1D : M.robeD}"/>`}${sl.back}${h.svg}${sl.front}</g>`; return id; });
+    const v = soft(late, late + 0.75, u), n = Math.ceil(1200 / step) + 1; for (let i = 0; i < n; i++) { const g = hash(r * 31 + i * 3.7), x = -50 + (r % 2) * step * 0.5 + i * step + (g - 0.5) * step * 0.3 + sw * (0.6 + 0.2 * r), up = (hash(i * 7.3 + r) - 0.5) * k * 0.9 + (1 - v) * 900; s += `<use href="#${ids[Math.floor(g * 2.99)]}" transform="translate(${x.toFixed(1)} ${(y + up).toFixed(1)}) rotate(${((g - 0.5) * 16 + (x - x0) * -0.012 + sw * 0.15).toFixed(1)})"/>`; } });
+  return `<defs>${defs}</defs>${s}`;
+}
+export function dad(t, s) { // s { pose, u, n, rise, lift, look, z, crowd 0..1 (they rise behind him), cy, palms, warm, soft, sorrow, dips }
+  const h = V.FATHER.heads.father, sea = SEA.sea("FACE_N", t, { lanterns: 0, lamp: s.warm }), cr = s.crowd > 0 ? FD.crowd(t, { y: s.cy ?? 1440, rows: 3, k: 190, up: 1.05, turn: 1, at: [h.x + 40, 1100], palms: s.palms ?? 0, both: true, jaw: 0.6, seed: 6, rim: iceRim(1, 0.5), without: s.without }).back : "";
+  const f = father(s.pose, { t, x: h.x, y: h.y, k: h.k, u: s.u, n: s.n, rise: s.rise, lift: s.lift, look: s.look, pull: s.pull ?? 0.7, sorrow: s.sorrow ?? 0.6, soft: s.soft ?? 0.3, roll: s.roll, yaw: s.yaw, rim: { side: -1, col: mix(E.rimIce, E.rimLamp, s.warm), a: 0.9 } });
+  let over = ""; for (const d of s.dips ?? []) { const v = (t - d - 0.27) / 0.8; if (v > 0 && v < 1.25) over += inLamp(() => SEA.arc(t, { from: [h.x + 440, h.y + 40], via: [h.x + 30, 520], to: [-10, 1180], u: v, w: 150, seed: 3 }).front); }
+  return G(FP.cam(s.z, [h.x, 1000], s.drift), sea.back + G(`translate(0 ${((1 - s.crowd) * 420).toFixed(1)})`, cr) + sea.mid + (s.hundred > 0 ? hundred(t, s.hundred, h.x) : "") + over + f.svg + sea.front + scr(sea.light));
 }
 // ================================================================ ROW (26c)
 export function row(t, s) {
-  const h = V.ROW.heads.nami, sea = SEA.sea("ROW", t, { lanterns: 1.3 }), b = BO.boat("ROW", t, { water: s.water, oar: false, crack: 1 }), m = make("n26", () => FM.row({ a: NAMI, T: 0.8, face: { expr: "strength" } })), c = make("cn26", () => aimCam(m, 0, h)), f = m.at(t);
-  return G(FP.cam(s.z, [500, 800]), sea.back + sea.mid + G(b.bob, b.back + b.mid + b.wet(scene(f.people, f.solids, c).svg, { x: h.x, hw: 150 }) + b.front) + sea.front + scr(sea.light + b.light));
+  const h = V.ROW.heads.nami, sea = SEA.sea("ROW", t, { lanterns: 1.3 }), b = BO.boat("ROW", t, { water: s.water, oar: false, crack: 1 }), R = { m: -1, T: 0.85, turn: 14, look: [0.2, -0.1], flat: 0.1 }, c = make("cn26", () => aimCam({ at: (q) => rowAcross(q, R) }, 0, { ...h, yaw: 14 })), f = rowAcross(t, R); f.people[0].rim = lampRim(1);
+  return G(FP.cam(s.z, [500, 800]), sea.back + sea.mid + G(b.bob, b.back + b.mid + wetRow(b, scene(f.people, f.solids, c).svg, { x: h.x, hw: 150, y: s.line }, 745, 1) + b.front) + sea.front + scr(sea.light + b.light));
 }
 // ================================================================ SHORE (27, 29)
 const RUN = 1.05, SEAY = 1440;
@@ -142,15 +153,15 @@ const D = {
   "25a": (e) => three("a", e, { water: 0.72, z: pushHit(e) }),
   "25b": (e) => three("b", e, { water: 0.7, z: pushHit(e), dips: [-0.45, FP.SCOOPS[25][0]] }),
   "25c": (e) => three("c", e, { water: 0.68, z: pushHit(e) }),
-  "26a": (e, T) => dad(e, { pose: "bail", u: bailPhase(e, FP.SCOOPS[26]), dips: [-0.5, ...FP.SCOOPS[26]], n: lerp(4, 9, soft(0.2, 1.7, e)), rise: 1, look: [-0.3, 0.1], z: 1 + 0.05 * e / T, crowd: 1, warm: 0.25 }),
+  "26a": (e, T) => { mood("lamp", "sea", 0.7); return dad(e, { pose: "bail", u: bailPhase(e, FP.SCOOPS[26]), dips: [-0.5, ...FP.SCOOPS[26]], n: lerp(4, 9, soft(0.2, 1.7, e)), rise: 1, look: [-0.2, 0.12], z: 1 + 0.03 * e / T, crowd: 1, warm: 0.4 }); },
   "26b": (e, T, x) => { const L = x.cues.lights3, i = L.filter((q) => x.t0 + e >= q - 1e-6).length - 1, s = SEA.sea("LIGHTS", e, { lanterns: FP.LANTERNS[26][Math.max(0, i)] }); return G(FP.cam(1 + 0.03 * (e % 0.3667)), s.back + s.mid + s.front + scr(s.light)); },
-  "26c": (e, T) => row(e, { water: lerp(0.72, 0.15, soft(0, T, e)), z: 1 + 0.04 * e / T }),
+  "26c": (e, T) => { mood("lamp", "sea", 0.55 * (1 - soft(0.1, 1.0, e))); return row(e, { water: lerp(0.72, 0.15, soft(0, T, e)), line: lerp(1275, 1545, soft(0, T, e)), z: 1 + 0.04 * e / T }); },
   27: (e, T, x) => { const go = e + 0.42, st = soft(1.3, 2.9, e); return beach(e, { warm: 1, nt: go, gap: lerp(lerp(120, 66, soft(0.9, 2.1, e)), 48, soft(2.3, 3.2, e)), up: soft(0.25, 1.05, e), pose: "kneel", z: 1 + 0.06 * e / T, face: { talk: x.talk("L23", e + x.t0), expr: "hope", ...(e > 1.2 ? { blink: 0 } : {}) }, soft: 0.5 + 0.4 * st }).svg; },
-  "28a": (e, T) => { const w = 1 - soft(0.1, 1.0, e); FY.mood("lamp", "sea", 1 - w); return dad(e, { pose: "front", n: lerp(4, 14, soft(0.1, 1.1, e)), rise: 1, lift: soft(0.3, 0.7, e), look: [-0.2, 0.05], z: 1 + 0.03 * e / T, crowd: soft(0, 0.9, e), palms: 0, warm: w }); },
-  "28b": (e, T, x) => { const i = Math.min(2, Math.floor(e / (T / 3))); FY.mood("lamp", "sea", 0.4); const S = SH.boats(i, e); return G(FP.cam(1 + 0.05 * (e % (T / 3)) / (T / 3)), S.back + S.mid + S.front + scr(S.light)); },
+  "28a": (e, T) => { const w = 1 - soft(0.1, 1.0, e); mood("lamp", "sea", 1 - w); return dad(e, { pose: "front", n: lerp(4, 14, soft(0.1, 1.1, e)), rise: 1, lift: soft(0.3, 0.7, e), look: [-0.2, 0.12], z: 1 + 0.03 * e / T, crowd: soft(-0.2, 0.6, e), cy: 1330, hundred: clamp((e - 0.02) / 1.15), warm: w }); },
+  "28b": (e, T, x) => { const i = Math.min(2, Math.floor(e / (T / 3))); mood("lamp", "sea", 0.4); const S = SH.boats(i, e); return G(FP.cam(1 + 0.05 * (e % (T / 3)) / (T / 3)), S.back + S.mid + S.front + scr(S.light)); },
   "28c": (e, T) => granFace(e, { z: 1 + 0.04 * e / T }),
-  29: (e, T) => { FY.mood("lamp", "sea", 0.6); const fall = e < 0.72 ? 0 : (e - 0.72) / 0.52; return beach(e, { warm: 0.15, nt: 3.78 + e, gap: 48, pose: "takeback", u: clamp(e / 0.75), fall, n: 5, splashAt: 1.1, sea: e < 1.0 ? undefined : lerp(0.1, 1, (e - 1.0) / 1.1), noDad: fall > 1.6, z: 1.06, face: { expr: { mix: ["hope", "cry", soft(0.35, 1.1, e)] }, tears0: 1, tears: soft(0.3, 1.0, e) } }).svg; },
-  30: (e, T) => { const l = 1 - soft(1.2, 2.4, e); FY.mood("lamp", "dark", 1 - l); return listen(e, { lamp: l, out: Math.max(0, e - 2.4), ring: e / 7, z: 1 + 0.03 * e / T }); },
+  29: (e, T) => { mood("lamp", "sea", 0.6); const fall = e < 0.72 ? 0 : (e - 0.72) / 0.52; return beach(e, { warm: 0.15, nt: 3.78 + e, gap: 48, pose: "takeback", u: clamp(e / 0.75), fall, n: 5, splashAt: 1.1, sea: e < 1.0 ? undefined : lerp(0.1, 1, (e - 1.0) / 1.1), noDad: fall > 1.6, z: 1.06, face: { expr: { mix: ["hope", "cry", soft(0.35, 1.1, e)] }, tears0: 1, tears: soft(0.3, 1.0, e) } }).svg; },
+  30: (e, T) => { const l = 1 - soft(1.2, 2.4, e); mood("lamp", "dark", 1 - l); return listen(e, { lamp: l, out: Math.max(0, e - 2.4), ring: e / 7, z: 1 + 0.03 * e / T }); },
   "31a": (e, T) => findIt(e, { u: clamp(e / 1.35), z: 1 + 0.03 * e / T }),
   "31b": (e, T) => hole(e, { dx: 0, dy: lerp(900, 0, soft(0, 0.45, e)), z: 1 + 0.03 * e / T, face: { expr: "dawn" } }),
   32: (e, T) => G(FP.cam(1 + 0.04 * e / T), cordOnLadle(e).svg),
@@ -158,4 +169,4 @@ const D = {
   34: (e, T) => last(e, { z: 1.0 + 0.02 * e / T, push: 0, wave: 0 }),
   35: (e, T) => last(2.667 + e, { z: 1.02, push: soft(0.3, T - 0.5, e), wave: clamp((e - 1.8) / 1.6), clear: { x: 540, w: 0 } }),
 };
-export function draw(shot, t, x) { resetIds(); const e = t - x.t0; return slim(D[shot](e, x.t1 - x.t0, x)); }
+export function draw(shot, t, x) { resetIds(); MD = [x.mood]; const e = t - x.t0; return slim(D[shot](e, x.t1 - x.t0, x)); }
