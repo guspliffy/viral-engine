@@ -114,7 +114,7 @@ export function witchHead(o = {}) {
   const v = { ...DEF, ...Object.fromEntries(Object.entries(o).filter(([, q]) => q !== undefined)) }, { x: X0, y: Y0, k, t, seed } = v, pn = { on: 1, size: 1, look: [0, 0], ...(v.points ?? {}) }, small = v.lod ?? k < 190, w = inkW(k);
   const yaw = ((v.yaw + 540) % 360) - 180, fs = yaw < 0 ? -1 : 1, cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(v.pitch * D), sp = Math.sin(v.pitch * D), cr = Math.cos(v.roll * D), sr = Math.sin(v.roll * D), behind = Math.abs(yaw) > 112;
   const T = (p) => [X0 + (p[0] * cr - p[1] * sr) * k, Y0 + (p[0] * sr + p[1] * cr) * k], P3 = (x, y, z) => { const y2 = y * cp + z * sp, z2 = z * cp - y * sp; return [x * cy + z2 * sy, y2, z2 * cy - x * sy]; };   // hh -> screen
-  const kd = v.slip > 0 ? 0 : clamp(v.kind), mo = clamp(v.mouth, 0, 1.3), talk = clamp(v.talk, 0, 1.2);
+  const kd = v.slip > 0 ? 0 : clamp(v.kind), mo = clamp(v.mouth, 0, 1.3) * (v.slip > 0 ? sm(.02, .5, v.slip) : 1), talk = clamp(v.talk, 0, 1.2);
   // how far the pulled cloth has come: everything below `front` is her mother's face, everything above still the skull
   const front = kd < .45 ? lerp(.64, .115, kd / .45) : lerp(.115, -.62, (kd - .45) / .55), q = (s) => kd <= 0 ? 0 : kd >= 1 ? 1 : sm(front - .1, front + .06, s);
   const make = (Q, opt = {}) => {   // Q(s) 0 skull .. 1 kind
@@ -165,15 +165,16 @@ export function witchHead(o = {}) {
     const mid = k < 340, N = small ? 9 : mid ? 14 : 21; let fD = "", fL = "", fK = "", inn = "", innL = "";
     for (let i = 0; i < N; i++) {
       const a = (i + .5 * h2(seed, i)) / N * 6.283, up = Math.sin(a) < 0, sd = Math.abs(Math.cos(a)), len = (.5 + 1.15 * h2(seed + 3, i)) * (1 + .5 * su) * (.75 + .55 * sd), r1 = 1.12 + len * .75, r2 = 1.12 + len * (up ? 1.0 : .55);
-      const bend = jit(seed + 5, i, .12), pts = [RM(a, .78, .8), RM(a + bend * .3, 1.02), RM(a + bend, lerp(1.02, r1, .5), lerp(1.02, r2, .5)), RM(a + bend * 1.6 + (Math.cos(a) > 0 ? -1 : 1) * (up ? .12 : -.05), r1, r2)];
-      (i % 3 === 1 ? (x) => (fL += x) : i % 3 ? (x) => (fD += x) : (x) => (fK += x))(tl(dense(pts, false, 3), K(i % 3 === 1 ? .022 : i % 3 ? .024 : .011) * (.7 + .6 * h2(seed + 7, i)), K(.012)));
+      const bend = jit(seed + 5, i, .2) + (Math.cos(a) > 0 ? -1 : 1) * (up ? .1 : -.1), pts = [RM(a, .78, .8), RM(a + bend * .3, 1.02), RM(a + bend, lerp(1.02, r1, .5), lerp(1.02, r2, .5)), RM(a + bend * 1.6 + (Math.cos(a) > 0 ? -1 : 1) * (up ? .12 : -.05), r1, r2)];
+      (i % 3 === 1 ? (x) => (fL += x) : i % 3 ? (x) => (fD += x) : (x) => (fK += x))(tl(dense(pts, false, 3), K(i % 3 === 1 ? .022 : i % 3 ? .026 : .013) * (.7 + .6 * h2(seed + 7, i)), K(i % 3 ? .012 : .003)));
       if (!mid || (!small && i % 2)) { const g = tl([RM(a + .02, 1.03), RM(a + bend * .2, .88 - .06 * h2(seed, i + 4)), RM(a - bend * .3, .72 - .16 * h2(seed + 9, i) - .14 * su, .78 - .16 * h2(seed + 9, i) - .1 * su)], K(.026), K(.034)); if (i % 3) inn += g; else innL += g; }
     }
-    s += fillD(path(loop(1.3, 1.24, .06, 16, seed + 41)), C.s) + fillD(fD, C.ss) + fillD(fL, C.l, .9) + fillD(path(loop(1.1, 1.08, .05, 18, seed + 42)), C.ss) + fillD(path(loop(1, 1, .045, 22, seed + 43)), C.so) + fillD(inn, C.ss) + fillD(innL, C.s) + fillD(fK, E.ink);
-    if (!small || k > 100) { let th = "", thL = "", nT = small ? 4 : k < 330 ? 5 : 7; const vis = sm(.12, .5, open);
-      for (let i = 0; i < nT; i++) { const u = (i + .5 + jit(seed + 13, i, .3)) / nT, xa = lerp(-.8, .8, u), xb = xa * .72 + jit(seed + 14, i, .34), ya = -Math.sqrt(1 - xa * xa) * .98, yb = Math.sqrt(Math.max(.1, 1 - xb * xb)) * (h2(seed + 15, i) > .8 ? .35 : .97), bow = jit(seed + 16, i, .16) - xa * (.12 + .25 * su); const pt = (n) => { const yy = lerp(ya, yb, n), xx = lerp(xa, xb, n) + bow * Math.sin(n * 3.14); return A.at(xx * hw + .012 * lit, mc + yy * mh); };
-        const P = [0, .12, .3, .5, .7, .88, 1].map(pt), wt = [.048, .021, .008, .0055, .008, .022, .05].map((q) => K(q * (.55 + .75 * h2(seed + 17, i)) * Math.max(.35, vis))); const Aa = [], Bb = []; P.forEach((p, n) => { Aa.push([p[0] - wt[n] / 2, p[1]]); Bb.push([p[0] + wt[n] / 2, p[1]]); }); th += path([...Aa, ...Bb.reverse()]); thL += tl(P.slice(1, 5).map((p, n) => [p[0] - wt[n + 1] * .2, p[1]]), K(.005)); }
-      s += `<path d="${th}" fill="${mix(M.thread, C.l, .45)}" stroke="${E.ink}" stroke-width="${f1(w * .22)}"/>` + fillD(thL, C.l); }
+    s += fillD(path(loop(1.3, 1.24, .06, 16, seed + 41)), C.s) + fillD(fD, C.ss) + fillD(fL, C.l, .9) + fillD(path(loop(1.1, 1.08, .05, 18, seed + 42)), C.ss) + fillD(path(loop(1, 1, .045, 22, seed + 43)), C.so) + fillD(inn, C.ss) + fillD(innL, C.s) + fillD(fK, mix(C.ss, E.ink, .65));
+    if (!small || k > 100) { let th = "", thL = "", thK = "", nT = small ? 3 : k < 330 ? 4 : 6; const vis = sm(.12, .5, open);
+      for (let i = 0; i < nT; i++) { const u = (i + .5 + jit(seed + 13, i, .22)) / nT, xa = lerp(-.86, .86, u), xb = xa * .8 + jit(seed + 14, i, .24), ya = -Math.sqrt(1 - xa * xa) * .98, yb = Math.sqrt(Math.max(.1, 1 - xb * xb)) * (h2(seed + 15, i) > .8 ? .35 : .97), bow = jit(seed + 16, i, .16) - xa * (.02 + .16 * su); const pt = (n) => { const yy = lerp(ya, yb, n), xx = lerp(xa, xb, n) + bow * Math.sin(n * 3.14); return A.at(xx * hw + .012 * lit, mc + yy * mh); };
+        const P = [-.1, .02, .12, .28, .5, .72, .88, .98, 1.1].map(pt), f0 = .7 + .7 * h2(seed + 17, i), f2 = .7 + .7 * h2(seed + 18, i), wt = [.06, .042, .019, .0085, .0055, .0085, .02, .044, .062].map((q, n) => K(q * (n < 4 ? f0 : n > 4 ? f2 : 1) * Math.max(.35, vis))), Aa = P.map((p, n) => [p[0] - wt[n] / 2, p[1]]), Bb = P.map((p, n) => [p[0] + wt[n] / 2, p[1]]);
+        th += path([...Aa, ...[...Bb].reverse()]); thK += tl(dense(Aa.slice(1, 8), false, 2), w * .42) + tl(dense(Bb.slice(1, 8), false, 2), w * .42); thL += tl(P.slice(1, 7).map((p, n) => [p[0] - wt[n + 1] * .22, p[1]]), K(.006)); }
+      s += fillD(th, mix(M.thread, C.base, .55)) + fillD(thK, E.ink) + fillD(thL, C.l); }
     s += fillD(tl(dense([.35, .8, 1.3, 1.8, 2.3, 2.8].map((a) => RM(a, 1.12, 1.13)), false, 2), K(.02)), C.l);   // the lower rim catches the light
     // long folds: from the bones into the mouth, sagging bags under the sockets, the brow, the chin
     let lf = "", lt = ""; const F = (a, wm, w0, w1) => { lf += line(A, a, wm, w0, w1); }, FL = (a, wm) => { lt += line(A, a, wm); };
@@ -227,12 +228,12 @@ export function witchHead(o = {}) {
   }
 
   // ---------- the hood
-  const hd = clamp(v.hood), HR0 = [[0, -.385, .43], [.13, -.375, .41], [.245, -.31, .355], [.325, -.19, .28], [.365, -.03, .225], [.37, .14, .19], [.348, .3, .14], [.31, .47, .08]], HR1 = [[0, -.29, .58], [.15, -.285, .56], [.29, -.22, .49], [.39, -.08, .4], [.44, .1, .32], [.455, .28, .26], [.44, .44, .2], [.4, .6, .14]];
+  const hd = clamp(v.hood), HR0 = [[0, -.385, .43], [.13, -.375, .41], [.245, -.31, .355], [.312, -.19, .28], [.345, -.03, .225], [.35, .14, .19], [.33, .31, .14], [.29, .49, .08]], HR1 = [[0, -.29, .58], [.15, -.285, .56], [.29, -.22, .49], [.39, -.08, .4], [.44, .1, .32], [.455, .28, .26], [.44, .44, .2], [.4, .6, .14]];
   const rimP = HR0.map((p, i) => p.map((c, j) => lerp(c, HR1[i][j], hd) - (j === 2 ? .15 * sm(.75, 1, Math.abs(sy)) * sm(0, 3, i) : 0))), bw = lerp(.085, .095, hd);
   const half = (m, off) => rimP.map(([x, y, z], i) => { const u = i / (rimP.length - 1); return T(P3(m * (x + off * lerp(.15, .95, sm(0, .5, u))), y - off * lerp(1, .05, sm(0, .6, u)), z - off * .45)); });
   const R0 = half(1, 0), L0 = half(-1, 0), R1 = half(1, bw), L1 = half(-1, bw), rimIn = [...L0].reverse().concat(R0.slice(1)), rimOut = [...L1].reverse().concat(R1.slice(1));
   // silhouette of the hood = hull of the head's shell and the rim
-  const shell = [], rr = [.455 + .02 * hd, .5 + .03 * hd, .5], cc = [0, -.075 - .015 * hd, -.1];
+  const shell = [], rr = [.432 + .043 * hd, .485 + .045 * hd, .49], cc = [0, -.075 - .015 * hd, -.1];
   for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, dx = Math.cos(a), dy = Math.sin(a), nx = dx * cy, nz0 = dx * sy, ny = dy * cp, nz = nz0 * cp + dy * sp, l = Math.hypot(nx * rr[0], ny * rr[1], nz * rr[2]) || 1; const p = P3(cc[0] + nx * rr[0] ** 2 / l, cc[1] + (ny - nz0 * sp * 0) * rr[1] ** 2 / l, cc[2] + nz * rr[2] ** 2 / l); if (p[1] < .44) shell.push(T(p)); }
   const HU = hull([...shell, ...rimOut]), hu = resample(HU, small ? 22 : 34);
   const pat = v.pat ?? silkPat(k, seed), sharedPat = !!v.pat;
@@ -276,19 +277,19 @@ export function witchHead(o = {}) {
     // hair on the brow, parted, wet
     const hl = [-.36, -.28, -.2, -.13, -.06, 0, .06, .13, .2, .28, .36], HB = [S.at(-.45, -.55)]; hl.forEach((x, i) => { HB.push(S.at(x, -.345 + Math.abs(x) * .5 + (i % 2 ? .012 : -.004))); }); HB.push(S.at(.45, -.5), S.at(0, -.5));
     let st = "", sth = ""; const nS = small ? 3 : 7, far = fs; const lock = (Q, w0, wm, seed2) => { const q = dense(Q, false, 3); st += tl(q, K(wm), K(w0), 0); sth += tl(q.slice(1, -3).map((p) => [p[0] - K(wm * .16), p[1]]), K(wm * .2)); };
-    for (let i = 0; i < nS; i++) { const m = i % 3 === 2 ? far : -far, x = m * (.06 + .2 * h2(seed + 80, i)), w1 = jit(seed + 86, i, .03), e = m * (.27 + .06 * h2(seed + 82, i)), le = lerp(-.12, .2, h2(seed + 83, i)); if (m === far && i > 3 || m !== far && kd > .5) continue; lock([S.at(x, -.36 + Math.abs(x) * .4), S.at(lerp(x, e, .35) + w1, lerp(-.33, le, .22)), S.at(lerp(x, e, .8) - w1 * .6, lerp(-.33, le, .55)), S.at(e + w1 * .4, le)], .03, .013 + .012 * h2(seed + 85, i)); }
+    for (let i = 0; i < nS; i++) { const m = i % 3 === 2 ? far : -far, x = m * (.06 + .2 * h2(seed + 80, i)), w1 = jit(seed + 86, i, .03), e = m * (.27 + .06 * h2(seed + 82, i)), le = lerp(-.12, .2, h2(seed + 83, i)); if (m === far && i > 3 || m !== far && (kd > .5 || v.slip > 0)) continue; lock([S.at(x, -.36 + Math.abs(x) * .4), S.at(lerp(x, e, .35) + w1, lerp(-.33, le, .22)), S.at(lerp(x, e, .8) - w1 * .6, lerp(-.33, le, .55)), S.at(e + w1 * .4, le)], .03, .013 + .012 * h2(seed + 85, i)); }
     for (const m of [-1, 1]) for (let i = 0; i < (small ? 1 : m === far ? 2 : 4); i++) { const a = S.at(m * (.3 + .012 * i), -.27 + i * .04), b = S.at(m * (.33 + .02 * i), -.1 + .07 * i), c = S.at(m * (.345 + .015 * i), .1 + .06 * i), l = K(.22 + .5 * h2(seed + m, i)), jx = jit(seed + m, i, K(.05)); lock([a, b, c, [c[0] + jx * .4 + K(.015) * m, c[1] + l * .5], [c[0] + jx + v.trail[0] * .3, c[1] + l]], .03, .05 - .009 * i); }
     const FI = uid("f");
     fr += `<defs><path id="${FI}" d="${faceD}"/><clipPath id="${FI}c"><use href="#${FI}"/></clipPath></defs><use href="#${FI}" fill="${C.base}"/><g clip-path="url(#${FI}c)">${face}${fillD(cast, hd > .3 ? C.so : C.ss, hd > .3 ? sm(.3, .7, hd) * .97 : .8)}${hd > .3 && hd < 1 ? fillD(cast, C.ss, (1 - sm(.3, .7, hd)) * .8) : ""}</g><use href="#${FI}" fill="none" stroke="${E.ink}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`;
-    if (v.slip > 0) fr += splitMask({ ...v, u: v.slip, S: make(() => 1), mother, T, K });
+    if (v.slip > 0) { fr += points; points = ""; fr += splitMask({ ...v, u: v.slip, S: make(() => 1), mother, T, K, dots: pn.on > 0 && v.slip < .15 ? (P) => `<g opacity="${f1((1 - v.slip / .15) * 10) / 10}">${P.map((p) => pts(p, .72)).join("")}</g>` : null }); }
     fr += fillD(path(HB), M.whairS) + fillD(st, M.whair) + fillD(sth, M.whairL) + points;
     // water runs off the chin
     if (v.drip > 0 && v.slip < .05) { let wd = ""; const ps = [[-.1, .47], [-.045, .5], [.03, .505], [.09, .47], [.17, .4], [-.2, .35]]; ps.slice(0, small ? 3 : 6).forEach(([x, s], i) => { const p = S.at(x, s); wd += drip(p[0], p[1] - K(.012), K((.1 + .26 * h2(seed + 95, i)) * v.drip), K(.013 + .008 * h2(seed + 96, i)), t, seed + 97 + i); });
-      if (k > 230) { const m = -fs, L1 = [[[-.06, -.35], [-.1, -.25], [-.19, -.13], [-.275, .0], [-.262, .15], [-.19, .3], [-.13, .43]], [[-.19, -.13], [-.1, -.105], [-.045, -.15]], [[.11, -.31], [.065, -.2], [.05, -.06], [.075, .06], [.115, .1]], [[-.262, .15], [-.18, .2], [-.15, .31]], [[.08, .3], [.1, .38], [.06, .46]]]; fr += fillD(L1.map((a, i) => line(S, a.map(([x, s]) => [x * -m, s]), .0085, .002, .006)).join(""), M.dripL, .42); }
+      if (k > 230 && hd < .3) { const m = -fs, L1 = [[[-.06, -.35], [-.1, -.25], [-.19, -.13], [-.275, .0], [-.262, .15], [-.19, .3], [-.13, .43]], [[-.19, -.13], [-.1, -.105], [-.045, -.15]], [[.11, -.31], [.065, -.2], [.05, -.06], [.075, .06], [.115, .1]], [[-.262, .15], [-.18, .2], [-.15, .31]], [[.08, .3], [.1, .38], [.06, .46]]]; fr += fillD(L1.map((a, i) => line(S, a.map(([x, s]) => [x * -m, s]), .0085, .002, .006)).join(""), M.dripL, .42); }
       if (!small) { let rn = ""; for (let i = 0; i < 4; i++) { const p = S.at(...[[-.14, .1], [.24, .07], [-.05, -.24], [.05, .36]][i]); rn += run(p, K(.1 + .1 * h2(seed + 98, i)), K(.012), seed + i); } fr += fillD(rn, M.dripL, .5); } fr += water(wd, k); }
     // ---- hood front: the shell with the face cut out of it
     const face2 = (P, m) => m === far ? P.map((p, i) => { const s = [-.4, -.36, -.28, -.17, -.02, .14, .3, .46][i], h = S.horizon(clamp(s, -.5, .5)), q0 = T([(m > 0 ? h.r[0] : h.l[0]) + m * .02, h[m > 0 ? "r" : "l"][1]]), a = rot([p[0] - X0, p[1] - Y0], -v.roll), b = rot([q0[0] - X0, q0[1] - Y0], -v.roll); return i > 2 && b[0] * m > a[0] * m ? q0 : p; }) : P;
-    const LL = face2(L0, -1), RR = face2(R0, 1), dn = rot([0, K(1.1)], v.roll), open = [...LL].reverse().concat(RR.slice(1)), cut = [[LL[7][0] + dn[0], LL[7][1] + dn[1], 1], ...open, [RR[7][0] + dn[0], RR[7][1] + dn[1], 1]];
+    const LL = face2(L0, -1), RR = face2(R0, 1), dn = rot([0, K(1.1)], v.roll), open = [...LL].reverse().concat(RR.slice(1)).map((p, i, A) => i === 0 || i === A.length - 1 ? [p[0], p[1], 1] : p), cut = [[LL[7][0] + dn[0], LL[7][1] + dn[1], 1], ...open, [RR[7][0] + dn[0], RR[7][1] + dn[1], 1]];
     fr += hoodCloth(inside, path(cut));
   } else fr += hoodCloth(inside, "");
   // G(u, v) on the hood: u along the rim (0 = her near side, bottom .. .5 top .. 1 far side), v 0 at the rim .. 1 at the silhouette: long folds run along the rim
@@ -324,7 +325,8 @@ export function splitMask(o) {
   const P = P0.map(wp), hi = 8 + 13, id = uid("m"), sx = 1 - .1 * e, sy = 1 - .22 * e;
   const f = [], g = []; for (let i = 0; i < 9; i++) { const v = (i + .5) / 9, a = wp(S.at(lerp(-.3, .3, v), -.36)), b = wp(S.at(lerp(-.22, .24, v), -.2 + .12 * h2(seed + 5, i))); (i % 2 ? f : g).push(tl([a, l2(a, b, .5), b], K(.03 * e + .004), K(.03 * e))); }
   const drag = []; for (const m of [-1, 1]) for (let i = 0; i < 3; i++) { const a = S.at(m * (.3 - .05 * i), -.3 + i * .05), b = wp(S.at(m * (.27 - .06 * i), -.33)); drag.push(tl([a, [lerp(a[0], b[0], .5) - m * K(.02), lerp(a[1], b[1], .55)], b], K(.02 * sm(.02, .2, u) * (1 - .6 * u)), K(.03), K(.03))); }
-  return fillD(drag.join(""), M.cloS) + `<g>${form(P, { fill: M.clo, w: inkW(k), extra: `<g transform="translate(${f1(c[0] * (1 - sx))} ${f1(c[1] * (1 - sy) + dn[1] + K(.03 * e))}) scale(${f1(sx * 100) / 100} ${f1(sy * 100) / 100})">${mother(S)}</g>` + fillD(f.join(""), M.cloSS) + fillD(g.join(""), M.cloL) })}</g>` + water([0, 1, 2, 3].map((i) => { const p = P[Math.min(P.length - 1, Math.round(hi - 4 + i * 2.4))]; return drip(p[0], p[1], K(.2), K(.017), o.t, seed + i * 5); }).join(""), k);
+  const eyes = o.dots ? o.dots([[-.215, -.185], [.118, .172]].filter(([x, l]) => S.seen(x, l) > .45).map(([x, l]) => { const q = S.at(x, l); return [c[0] + (q[0] - c[0]) * sx, c[1] + (q[1] - c[1]) * sy + dn[1] + K(.03 * e)]; })) : "";
+  return fillD(drag.join(""), M.cloS) + `<g>${form(P, { fill: M.clo, w: inkW(k), extra: `<g transform="translate(${f1(c[0] * (1 - sx))} ${f1(c[1] * (1 - sy) + dn[1] + K(.03 * e))}) scale(${f1(sx * 100) / 100} ${f1(sy * 100) / 100})">${mother(S)}</g>` + fillD(f.join(""), M.cloSS) + fillD(g.join(""), M.cloL) })}</g>${eyes}` + water([0, 1, 2, 3].map((i) => { const p = P[Math.min(P.length - 1, Math.round(hi - 4 + i * 2.4))]; return drip(p[0], p[1], K(.2), K(.017), o.t, seed + i * 5); }).join(""), k);
 }
 
 // ================================================================ THE FINGER, her hands, bangles
