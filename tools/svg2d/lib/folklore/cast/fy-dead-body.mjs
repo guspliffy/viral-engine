@@ -73,7 +73,7 @@ export function deadBust(o = {}) {
   let s = own ? sy.defs : "";
   // ---- waterline rings, moving outward
   if (o.rings !== false && !far) { let d = ""; const n = 3; for (let i = 0; i < n; i++) { const u = ((t / 4.2 * 2 + i / n) % 1), R = 1 + 0.42 * u, op = Math.sin(Math.PI * u); if (op < 0.06) continue; const L = [-1, -0.8, -0.45, 0, 0.45, 0.8, 1].map((x) => G.out(x * 0.74 * R, wl + 0.02 + Math.sqrt(1 - x * x * 0.96) * 0.2 * R - 0.04)); const z = pens(true); z.line(L, k * 0.022 * op + 1, i % 2 ? M.seaL : mix(M.glint, M.seaL, 0.45), { a: 0.3, b: 0.3 }); d += z.svg(); } s += d; }
-  s += H.back;
+  if (!bk) s += H.back;
   // ---- arms that hang into the water (nobody is without arms)
   { const used = new Set((o.arms ?? []).map((m) => m.root ?? m.side)), z = pens(lite); for (const m of [-1, 1]) if (!used.has(m) && o.idle !== false) { const A1 = [[0.36, 0.14], [0.55, 0.2], [0.665, 0.4], [0.72, 0.75], [0.735, 1.1], [0.72, wl - 0.02], [0.6, wl + 0.06], [0.45, wl], [0.42, 0.8]].map(([x, y]) => G.out(m * x * (0.55 + 0.45 * Math.cos(turn * D)) + 0.27 * Math.sin(turn * D) * 0.2, y)); s += inkP((lite ? pathS : path)(A1), r.f, w, ik); const B1 = [[0.6, 0.45], [0.7, 0.75], [0.715, 1.1], [0.7, wl], [0.5, wl], [0.56, 1.1], [0.63, 0.8]].map(([x, y]) => G.out(m * x * (0.55 + 0.45 * Math.cos(turn * D)), y)); if (m === sh || far) z.fill(B1, r.d); else { z.fill(B1.slice(3).concat([B1[2], G.out(m * 0.6, 0.95)]), r.d); z.line([[0.6, 0.35], [0.665, 0.6], [0.69, 0.9]].map(([x, y]) => G.out(m * x * (0.55 + 0.45 * Math.cos(turn * D)), y)), k * 0.035, r.l, { st: 1 }); } } s += z.svg(); }
   // ---- robe
@@ -127,7 +127,7 @@ export function deadBust(o = {}) {
     for (const Ed of [Lf, Rt]) N1.line(Ed.slice(0, 8), w * 1.3, ik, { a: 0, b: 0.3, st: 1 }); s += N1.svg();
     if (!far && (o.neckRope ?? v !== 1)) { let q = ""; for (const u of (v % 2 ? [0.5, 0.58, 0.66] : [0.5, 0.58])) { const a1 = at(u, -1.16), b1 = at(u + (u === 0.58 ? 0.13 : 0.08), 1.16), m = at(u + 0.13, 0), d = path([a1, m, b1], false); q += `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${f1(k * 0.05 + w)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.drope}" stroke-width="${f1(k * 0.05)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.dropeD}" stroke-width="${f1(k * 0.05)}" stroke-dasharray="${f1(k * 0.012)} ${f1(k * 0.03)}"/>`; } s += q; } }
   if (o.rim && !far) { const q = pens(lite), m = o.rim.side * G.dir[0] >= 0 ? 1 : -1; q.line([0.12, 0.25, 0.45, 0.8, 1.2].map((y) => { const p = S(m * 90, y); return [p[0] - G.dir[0] * m * w * 0.9, p[1] - G.dir[1] * m * w * 0.9]; }), Math.max(3, k * 0.018), o.rim.col, { op: o.rim.a ?? 0.85, st: 1 }); s += q.svg(); }
-  s += H.front;
+  s += (bk ? H.back : "") + H.front;
   // ---- arms
   let front = ""; const at = { ...H.at, base, shL: S(-58, 0.33), shR: S(58, 0.33), hole: bk ? null : F(0, 1.12), G, arms: [] };
   for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend, out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
