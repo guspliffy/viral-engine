@@ -3,8 +3,8 @@
 //   import { strand, tie, spl, cr, band } from "./folklore/cast/bd-lady-roots.mjs";     screen px everywhere, deterministic
 //   strand(pts, o) -> layers of ONE root through the points (root first, tip last); draw several with tie([...]) : all inks, then all woods, then all lights = they grow into each other without inner lines
 //     o  w0, w1 px at root and tip (default w0 * .22); g 0..1 how far it has grown along pts (constant topology, the tip always thin); n samples (8); seed; knots (2) thick places; pow (1 = even taper)
-//        tone: near mid far cur curFar pale | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines
-//   tie(list, { shadow: [dx, dy, a] }) -> svg       spl(pts) -> { L, at(s px) }       cr(pts, closed, ten) -> short path d       band(pts, widths) -> closed points
+//        tone: near mid far (gap) cur curFar (curtain) bark barkD (trunk, arms) hand pale (28) | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines
+//   lay(list, { shadow }) -> svg: the same, but one over the other with ink between them      tie(list, { shadow: [dx, dy, a] }) -> svg       spl(pts) -> { L, at(s px) }       cr(pts, closed, ten) -> short path d       band(pts, widths) -> closed points
 // ===================================================================
 import * as BD from "../../legend-bd-look.mjs";
 const { M, E, lerp, clamp, hash, mix } = BD;
@@ -23,8 +23,10 @@ export function spl(P, per = 5) {
 }
 const norms = (S) => S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
 export const band = (S, a, b, N = norms(S)) => S.map((p, i) => [p[0] + N[i][0] * a[i], p[1] + N[i][1] * a[i]]).concat(S.map((p, i) => [p[0] + N[i][0] * b[i], p[1] + N[i][1] * b[i]]).reverse());
+const gr = (c, u = .22) => mix(mix(c, M.trunkS, u), M.chromeS, .16);          // by night her wood is grey-brown, not orange
 export const TONE = {
-  near: () => [E.ink, M.rootS, M.root, M.rootL], mid: () => [E.ink, mix(M.rootS, M.gap, .35), mix(M.root, M.gap, .32), mix(M.rootL, M.root, .6)], far: () => [M.gap, mix(M.rootS, M.gap, .62), mix(M.rootS, M.gap, .3), null],
+  bark: () => [E.ink, gr(mix(M.trunkS, M.rootS, .5), .1), gr(mix(M.trunk, M.root, .4), .05), gr(mix(M.trunkL, M.rootL, .3), .05)], barkD: () => [E.ink, mix(gr(M.trunkS), M.gap, .45), gr(mix(M.trunk, M.trunkS, .6)), gr(mix(M.trunkL, M.trunk, .5))], hand: () => [E.ink, gr(M.rootS, .1), gr(M.root, .12), gr(M.rootL, .16)],
+  near: () => [E.ink, gr(M.rootS), gr(M.root), gr(M.rootL)], mid: () => [E.ink, mix(gr(M.rootS), M.gap, .4), mix(gr(M.root), M.gap, .4), mix(gr(M.rootL), M.rootS, .5)], far: () => [M.gap, mix(M.rootS, M.gap, .62), mix(M.rootS, M.gap, .3), null],
   cur: () => [E.ink, M.curS, M.cur, M.curL], curFar: () => [E.ink, mix(M.curS, M.gap, .5), mix(M.cur, M.curS, .55), null], pale: () => [E.ink, M.root, M.rootL, mix(M.rootL, M.maskL, .5)],
 };
 export function strand(P, o = {}) {
@@ -51,6 +53,8 @@ export function tie(list, o = {}) {
   const rm = list.filter((q) => q.rim); if (rm.length) s += `<path d="${rm.map((q) => q.rim).join("")}" fill="${rm[0].rc}" opacity="${rm[0].ra}"/>`;
   return s;
 }
+// every root for itself, one over the other: the ink stays between them (curtain, trunk, bark, the net in the gap)
+export const lay = (list, o = {}) => list.map((s) => tie([s], o)).join("");
 // a root that feels about: its tip slides sideways, slowly, more toward the end (amp px); tr = quick small tremble (talk)
 export const feel = (P, t, seed, amp, tr = 0) => { const N = P.length, a = P[0], b = P[N - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; return P.map((p, i) => { const s = i / (N - 1), d = s ** 1.6 * amp * (Math.sin(t * (.5 + .4 * hash(seed)) + seed * 2.1 - s * 1.7) + tr * Math.sin(t * (17 + 6 * hash(seed + 4)) + seed - s * 3)); return [p[0] + nx * d, p[1] + ny * d]; }); };
 // how far a creeping root has grown at time t: pushes on, hesitates, pushes on; never faster than about sp of its length per second

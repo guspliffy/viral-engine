@@ -3,26 +3,26 @@
 //   arm(pts, w0, w1, o) -> list of strands: a core with two roots wound round it and small rootlets
 // ONE silhouette, a clear thumb, three long tapered root fingers that split into hairs. No knuckles, nails, joints.
 import * as BD from "../../legend-bd-look.mjs";
-import { strand, tie, cr, poly, spl, feel, creepAt } from "./bd-lady-roots.mjs";
+import { strand, tie, lay, cr, poly, spl, feel, creepAt } from "./bd-lady-roots.mjs";
 import { ladyHead } from "./bd-lady.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
 const { M, E, clamp, lerp, hash, mix, uid } = BD, D = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
 const off = (p, a, l) => [p[0] + Math.cos(a * D) * l, p[1] + Math.sin(a * D) * l];
 export function hand(w, ang, len, o = {}) {
-  const { side = 1, bend = 10, spread = 1, g = 1, t = 0, seed = 1, tone = "near", rim, thumb = 1, lod = 1 } = o, L = [], st = { tone, ik: Math.max(1.8, len * .017), seed, L: [-.6, -.8] }, c = off(w, ang, len * .2), e = off(w, ang + bend * .2, len * .4);
-  L.push(strand([off(w, ang, -len * .12), w, c, e], { ...st, w0: len * .24, w1: len * .36, n: 7, knots: 0, cap: 1, seed, rim, grain: lod > 1 ? 2 : 0 }));
+  const { side = 1, bend = 10, spread = 1, g = 1, t = 0, seed = 1, tone = "hand", rim, thumb = 1, lod = 1 } = o, L = [], st = { tone, ik: Math.max(1.8, len * .017), seed, L: [-.6, -.8] }, c = off(w, ang, len * .2), e = off(w, ang + bend * .2, len * .4);
+  L.push(strand([off(w, ang, -len * .14), w, c, e], { ...st, w0: len * .22, w1: len * .4, n: 7, knots: 0, cap: 1, seed, rim, grain: lod > 1 ? 2 : 0 }));
   [-1, 0, 1].forEach((i) => {
-    const b = off(off(w, ang + bend * .2, len * .34), ang + 90, i * len * .115 * -side), l = len * [.66, .74, .6][i + 1] * g, a = ang - i * 9 * spread * side + bend * .3, p = [b, off(b, a, l * .3), off(off(b, a, l * .3), a + bend * .7, l * .34), off(off(off(b, a, l * .3), a + bend * .7, l * .34), a + bend * 1.7, l * .4)], q = feel(p, t, seed + i * 3, len * .012);
-    L.push(strand(q, { ...st, w0: len * .15, w1: len * .022, pow: 1.1, n: 10, knots: 1, seed: seed + i + 5, rim: rim && i === (rim.at ?? 0) ? rim : null }));
-    const C = spl(q); [[.72, -1, .22], [.84, 1, .17]].slice(0, lod > 0 ? 2 : 1).forEach(([s, sg, z], j) => { const h = C.at(C.L * s), d = off([0, 0], a + bend * 1.5 + sg * 24, 1), gg = creepAt(t, seed + i * 5 + j * 3, .5, 1, .25); L.push(strand([h, [h[0] + d[0] * len * z * .5, h[1] + d[1] * len * z * .5], off([h[0] + d[0] * len * z * .5, h[1] + d[1] * len * z * .5], a + bend * 2.2 + sg * 8, len * z * .6)], { ...st, w0: len * .035, w1: len * .008, g: gg, n: 5, knots: 0, hi: false, ik: st.ik * .7, seed: seed + i * 7 + j })); });
+    const b = off(off(w, ang + bend * .2, len * (.35 - .03 * Math.abs(i))), ang + 90, i * len * .14 * -side), l = len * [.7, .78, .62][i + 1] * g, a = ang - i * 17 * spread * side - bend * .2, b1 = off(b, a, l * .32), b2 = off(b1, a + bend * .9 + i * 9 * spread * side, l * .34), p = [b, b1, b2, off(b2, a + bend * 2 + i * 14 * spread * side, l * .4)], q = feel(p, t, seed + i * 3, len * .012);
+    L.push(strand(q, { ...st, w0: len * .165, w1: len * .016, pow: .9, n: 11, knots: 0, seed: seed + i + 5, rim: rim && i === (rim.at ?? 0) ? rim : null }));
+    const C = spl(q), a2 = a + bend * 1.6 + i * 10 * spread * side; [[.7, -1, .24], [.84, 1, .17]].slice(0, lod > 0 ? 2 : 1).forEach(([s, sg, z], j) => { const h = C.at(C.L * s), m = off(h, a2 + sg * 26, len * z * .5); L.push(strand([h, m, off(m, a2 + bend * .6 + sg * 6, len * z * .6)], { ...st, w0: len * .035, w1: len * .008, g: creepAt(t, seed + i * 5 + j * 3, .5, 1, .25), n: 5, knots: 0, hi: false, ik: st.ik * .7, seed: seed + i * 7 + j })); });
   });
-  if (thumb) { const b = off(off(w, ang, len * .12), ang - 90 * side, len * .08), a = ang - 52 * side; L.push(strand(feel([b, off(b, a, len * .2), off(off(b, a, len * .2), a + 26 * side, len * .24)], t, seed + 31, len * .01), { ...st, w0: len * .17, w1: len * .045, n: 7, knots: 0, seed: seed + 30 })); }
+  if (thumb) { const b = off(off(w, ang, len * .1), ang - 90 * side, len * .09), a = ang - 58 * side, m = off(b, a, len * .24); L.push(strand(feel([b, m, off(m, a + 40 * side, len * .27)], t, seed + 31, len * .01), { ...st, w0: len * .19, w1: len * .03, pow: .9, n: 8, knots: 0, seed: seed + 30 })); }
   return L;
 }
 export function arm(pts, w0, w1, o = {}) {
-  const { t = 0, seed = 1, tone = "near", rim, lod = 1, n = 14, twigs = 4 } = o, C = spl(pts, 8), ik = Math.max(2, w0 * .045), L = [], N = 9, S = Array.from({ length: N }, (_, i) => C.at(C.L * i / (N - 1))), nr = S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+  const { t = 0, seed = 1, tone = "bark", rim, lod = 1, n = 14, twigs = 4 } = o, C = spl(pts, 8), ik = Math.max(2, w0 * .045), L = [], N = 9, S = Array.from({ length: N }, (_, i) => C.at(C.L * i / (N - 1))), nr = S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
   L.push(strand(pts, { w0, w1, n, seed, knots: 4, ik, tone, rim, grain: lod > 0 ? 3 : 1, cap: 1 }));
-  [0, 1, 2].slice(0, lod > 0 ? 3 : 2).forEach((j) => { const p = S.map((v, i) => { const s = i / (N - 1), a = Math.sin(s * 5.4 + j * 2.1 + seed) * lerp(w0, w1, s) * .42; return [v[0] + nr[i][0] * a, v[1] + nr[i][1] * a]; }); L.push(strand(p, { w0: w0 * [.36, .3, .24][j], w1: w1 * .3, n: 13, seed: seed + j * 5 + 1, knots: 3, ik: ik * .8, tone: j === 1 ? "mid" : tone, grain: lod > 1 ? 1 : 0 })); });
+  [0, 1, 2].slice(0, lod > 0 ? 3 : 2).forEach((j) => { const p = S.map((v, i) => { const s = i / (N - 1), a = Math.sin(s * 5.4 + j * 2.1 + seed) * lerp(w0, w1, s) * .42; return [v[0] + nr[i][0] * a, v[1] + nr[i][1] * a]; }); L.push(strand(p, { w0: w0 * [.36, .3, .24][j], w1: w1 * .3, n: 13, seed: seed + j * 5 + 1, knots: 3, ik: ik * .8, tone: j === 1 && tone === "bark" ? "barkD" : tone, grain: lod > 1 ? 1 : 0 })); });
   for (let i = 0; i < (lod > 0 ? twigs : 1); i++) { const s = .16 + .7 * hash(seed + i * 3.3), v = C.at(C.L * s), w = C.at(C.L * Math.min(1, s + .08)), a = Math.atan2(w[1] - v[1], w[0] - v[0]) / D, sg = i % 2 ? 1 : -1, l = w0 * (1.1 + .9 * hash(seed + i)); L.unshift(strand(feel([v, off(v, a + sg * 50, l * .5), off(off(v, a + sg * 50, l * .5), lerp(a + sg * 30, 90, .5), l * .6)], t, seed + i + 60, w0 * .06), { w0: w0 * .15, w1: w0 * .02, g: creepAt(t, seed + i * 2, .6, 1, .2), n: 6, seed: seed + i + 50, ik: ik * .7, tone, hi: false })); }
   return L;
 }
@@ -36,8 +36,11 @@ export function scrap(x, y, w, o = {}) {
 // shoulders of bark and root under the curtain, and what hangs below them
 function bark(x, y, k, o = {}) {
   const { t = 0, lod = 1, low = 1.4, cull } = o, L = [], vis = (P) => !cull || P.some(([a, b]) => a > cull.x0 - 40 && a < cull.x1 + 40 && b > cull.y0 - 40 && b < cull.y1 + 40), put = (P, s) => { if (vis(P)) L.push(strand(P, s)); }, q = (a, b) => [x + a * k, y + b * k];
-  for (const S of [-1, 1]) for (let i = 0; i < (lod > 0 ? 6 : 4); i++) { const a = .16 + i * .12; put([q(S * .08 * i, -.02 + .05 * i), q(S * (a + .1), .2 + .04 * i), q(S * (a + .22), .56 + .03 * i), q(S * (a + .1), 1), q(S * a * .9, low)], { w0: k * .17, w1: k * .06, n: 12, seed: i + S * 9 + 500, knots: 4, ik: k * .009, tone: i % 2 ? "mid" : i > 3 ? "near" : "far", grain: lod > 0 ? 3 : 1, rim: i === (lod > 0 ? 5 : 3) ? { side: S, w: k * .012, a: .8 } : null }); }
-  return tie(L);
+  for (const S of [-1, 1]) {
+    for (let i = 0; i < (lod > 0 ? 9 : 5); i++) { const a = .1 + i * (lod > 0 ? .085 : .15), h = (v) => hash(i * 3.1 + S * 7 + v), e = low + .5 * h(1); put([q(S * .07 * i, -.02 + .03 * i), q(S * (a + .1), .22 + .03 * i), q(S * (a + .2 + .06 * h(2)), .6), q(S * (a + .1 * h(3)), 1), q(S * (a * .8 + .14 * h(4)), e)], { w0: k * (.12 + .07 * h(5)), w1: k * .012, pow: 1.3, n: 13, seed: i + S * 9 + 500, knots: 4, ik: k * .007, tone: i % 3 === 1 ? "barkD" : "cur", grain: lod > 0 ? 2 : 0, rim: i === (lod > 0 ? 8 : 4) ? { side: S, w: k * .01, a: .6 } : null }); }
+    for (let i = 0; i < (lod > 0 ? 7 : 3); i++) { const h = (v) => hash(i * 5.3 + S * 3 + v), a = .06 + .1 * i; put(feel([q(S * a, .55 + .2 * h(1)), q(S * (a + .1 * h(2)), .9), q(S * (a - .06 + .1 * h(3)), 1.25), q(S * (a + .12 * h(4)), 1.5 + .4 * h(5))], t, i + 520, k * .012), { w0: k * (.03 + .03 * h(6)), w1: k * .005, g: creepAt(t, i + S + 520, .84, 1, .15), n: 10, seed: i + S * 5 + 520, knots: 3, ik: k * .006, tone: i % 2 ? "cur" : "barkD" }); }
+  }
+  return lay(L);
 }
 export function ladyBody(pose = "seat", st = {}) {
   const { x = 540, y = 480, k = 400, t = 0, cull } = st, near = st.near ?? 0, lod = Math.max(k < 260 ? 0 : k <= 620 ? 1 : 2, near > .66 ? 2 : near > .33 ? 1 : 0), headAt = { x, y, k, t }, edge = st.edge ?? y + k * .46, rest = st.rest ?? { x0: x - k * .45, x1: x + k * .45, y: y + k * .62 }, rimOf = (S, w = .012) => ({ side: S, w: k * w, a: .85 });
@@ -66,7 +69,7 @@ export function ladyBody(pose = "seat", st = {}) {
     at[S < 0 ? "handL" : "handR"] = tip; log(S < 0 ? "L" : "R", sh, el, w, tip, k);
     if (S > 0) sleeve = scrap(sh[0] + k * .1, sh[1] + k * .1, k * .3, { rot: -28, t, seed: 3 });
   });
-  return { back: "", front: bk + tie(A, { shadow: [k * .008, k * .02, .4] }) + sleeve + (st.dress === false ? "" : scrap(x - k * .16, y + k * 1.12, k * .36, { rot: 8, t })), hands: tie(Hn, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
+  return { back: "", front: bk + lay(A, { shadow: [k * .006, k * .014, .35] }) + sleeve + (st.dress === false ? "" : scrap(x - k * .16, y + k * 1.12, k * .36, { rot: 8, t })), hands: tie(Hn, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
 }
 const lerp2 = (a, b, u, dx = 0, dy = 0) => [lerp(a[0], b[0], u) + dx, lerp(a[1], b[1], u) + dy];
 export function rootHand(kind = "creepIn", o = {}) {

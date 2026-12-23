@@ -9,7 +9,7 @@
 //     look [lx, ly] -1..1: ONLY the lidless eye follows; near 0..1 how much fine detail (default from k: k < 260 small, > 620 all); cull: { x0, y0, x1, y1 } = roots wholly outside are left out (ladyGlass sets it); trunk: false = no trunk above her; creep = seconds of the growing roots (default t); flip: true = the direct view, headlight on OUR RIGHT
 //     at = { crown, chin, mouth, eyeL, eyeR, earL, earR, neckTop, lamp: { x, y, r }, eye: { x, y, r } }
 //   ladyEye({ x, y, r, light, t, near: 1, k }) -> svg      the headlight alone (shot 10: r 300..700)
-//   ladyBeam({ from: [x, y], to: [x, y], w0, w1, a, light, t }) -> svg
+//   ladyBeam({ from: [x, y], to: [x, y], w0, w1, a, light, t, rain: 9 (streaks), end: .12 (how strong it still is at `to`) }) -> svg
 //   ladyBody(pose, { x, y, k, t, ... }) -> { back, front, hands, arm, at: { headAt, handL, handR } }
 //     seat    bent over the back seat, both root hands on the lower inside of the glass: st.edge = y px of that lower edge, handL / handR [x, y] (fingertips)
 //     behind  right behind his headrest: three root fingers of each hand over its top edge: st.rest = { x0, x1, y }
@@ -20,7 +20,7 @@
 // ===================================================================
 import * as BD from "../../legend-bd-look.mjs";
 import * as F from "./bd-lady-face.mjs";
-import { strand, tie, cr, poly, feel, creepAt } from "./bd-lady-roots.mjs";
+import { strand, tie, lay, cr, poly, feel, creepAt } from "./bd-lady-roots.mjs";
 import { chain } from "../stock/life.mjs";
 import { logHead } from "../../limbs.mjs";
 export { ladyBody, rootHand } from "./bd-lady-body.mjs";
@@ -28,10 +28,10 @@ const { M, E, clamp, lerp, hash, mix, uid } = BD, R1 = (v) => Math.round(v * 10)
 const PAT = [[0, 1], [.05, .15], [.12, .85], [.17, .1], [.3, .65], [.36, .2], [.46, 1]];
 export function flicker(t, t0 = 0, o = {}) { const u = t - t0; if (o.off) return u < 0 ? 1 : u >= .5 ? 0 : flicker(.5 - u, 0); if (u < 0) return 0; let v = 1; for (const [a, b] of PAT) if (u >= a) v = b; return v; }
 // the beam: hand-cut, three tones, a soft outer edge of light and a hot heart; rain falls through it
-export function ladyBeam({ from, to, w0 = 40, w1 = 300, a = .3, light = 1, t = 0, rain = 9 }) {
+export function ladyBeam({ from, to, w0 = 40, w1 = 300, a = .3, light = 1, t = 0, rain = 9, end = .12 }) {
   if (light <= 0) return ""; const dx = to[0] - from[0], dy = to[1] - from[1], l = Math.hypot(dx, dy) || 1, d = [dx / l, dy / l], p = [-d[1], d[0]], at = (s, v) => [from[0] + dx * s + p[0] * v * lerp(w0, w1, s) / 2, from[1] + dy * s + p[1] * v * lerp(w0, w1, s) / 2];
   const cone = (v0, v1, e, sd) => cr([at(0, v0 * .9), at(.33, v0 * (1 + .03 * hash(sd))), at(.7, v0 * (1 - .02 * hash(sd + 1))), at(e, v0), at(e + .035, lerp(v0, v1, .3)), at(e + .03, lerp(v0, v1, .7)), at(e, v1), at(.7, v1 * (1 - .03 * hash(sd + 2))), at(.33, v1 * (1 + .03 * hash(sd + 3))), at(0, v1 * .9)], true, .5), A = a * light, op = (v) => Math.round(v * 100) / 100;
-  let s = `<g style="mix-blend-mode:screen"><path d="${cone(-1, 1, 1, 1)}" fill="${mix(E.yellowD, E.yellow, .5)}" opacity="${op(A * .75)}"/><path d="${cone(-.74, .7, .97, 5)}" fill="${E.yellow}" opacity="${op(A * .55)}"/><path d="${cone(-.36, .3, .9, 9)}" fill="${E.yellowL}" opacity="${op(A * .42)}"/></g>`, r = "";
+  const gid = uid("bm"); let s = `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${R1(from[0])}" y1="${R1(from[1])}" x2="${R1(to[0])}" y2="${R1(to[1])}"><stop offset="0" stop-color="${E.yellowL}"/><stop offset=".25" stop-color="${E.yellow}" stop-opacity=".9"/><stop offset=".7" stop-color="${E.yellow}" stop-opacity=".6"/><stop offset="1" stop-color="${E.yellow}" stop-opacity="${end}"/></linearGradient><g style="mix-blend-mode:screen"><path d="${cone(-1, 1, 1, 1)}" fill="url(#${gid})" opacity="${op(A * .8)}"/><path d="${cone(-.74, .7, .97, 5)}" fill="url(#${gid})" opacity="${op(A * .45)}"/><path d="${cone(-.36, .3, .9, 9)}" fill="url(#${gid})" opacity="${op(A * .35)}"/></g>`, r = "";
   for (let i = 0; i < rain; i++) { const c = 1.6 + hash(i * 3) * 1.2, u = (t * c + hash(i * 7.3)) % 1, q = at(.12 + .82 * hash(i * 5.1), -.8 + 1.6 * u), L = Math.max(10, w1 * .06) * (.6 + .8 * hash(i + 2)); r += `M${R1(q[0])},${R1(q[1])}l${R1(-L * .28)},${R1(L)}`; }
   return s + (r ? `<path d="${r}" stroke="${E.yellowL}" stroke-width="${R1(Math.max(1.4, w1 * .006))}" stroke-linecap="round" opacity="${op(.55 * light)}" fill="none"/>` : "");
 }
@@ -43,32 +43,34 @@ function curtain(pj, o) {
   const H = (px, py, len, z, sd, sway = 1.6) => hang(px, py, len, t, sd, sway).map(([x, y]) => pj.Ad(x, y, z)), put = (L, P, s) => { if (seen(P)) L.push(strand(P, s)); }, dk = (px) => (dark === 2 || (dark === 1 && px > 381) || (dark === -1 && px < 381));
   const nb = lod > 0 ? 20 : 10, L = o.len ?? 1;
   for (let i = 0; i < nb; i++) { const x = lerp(118, 644, (i + .5) / nb) + 14 * (hash(i * 3) - .5), e = Math.abs(x - 381) / 263, y = 232 + 150 * e * e, len = (lerp(620, 820, hash(i * 5.3)) - 90 * e) * L; put(back, H(x, y, len, -.22, i + 200, 1.2), { w0: u(30 + 16 * hash(i)), w1: u(5), g: creepAt(t, i + 200, .93, 1, .12), n: lod > 1 ? 12 : 9, seed: i + 200, knots: 3, ik: u(2.4), tone: "curFar", L: pj.light, hi: false }); }
+  // they leave the trunk above, cross each other over the crown and then hang: a root that ends left may start right
   for (const S of [-1, 1]) {
     const n = lod > 0 ? 13 : 7;
     for (let i = 0; i < n; i++) {
-      const v = (i + .5) / n, px = 381 + S * (lerp(268, 166, v) + 10 * (hash(i * 7 + S) - .5)), y = lerp(372, 262, Math.sin(v * 1.57)), fat = i % 3 === 1, w = fat ? 21 + 8 * hash(i + S) : 9 + 7 * hash(i * 2 + S), len = (fat ? 610 : 430 + 260 * hash(i * 3.7 + S)) * L * (i === 0 ? .72 : 1), z = -.12 + .1 * v, sd = i + (S > 0 ? 300 : 340), P = H(px, y, len, z, sd, fat ? 1 : 2.1), rim = i < 3 || (i < 6 && fat);
-      put(side, P, { w0: u(w), w1: u(1.6), pow: .8, g: creepAt(t, sd, .86, 1, .16), n: lod > 1 ? 15 : lod > 0 ? 11 : 7, seed: sd, knots: fat ? 5 : 3, ik: u(2.1), tone: fat && i > 2 ? "mid" : "cur", L: pj.light, grain: fat && lod > 1 ? 2 : 0, rim: rim ? { side: S * pj.f, w: u(3.6), a: .8 } : dk(px) && i > n - 3 ? { side: -S * pj.f, w: u(1.8), a: .8 } : null });
-      if (lod > 0 && i % 2 === 0) { const a = P[2], sg = hash(sd) > .5 ? 1 : -1; put(side, [a, [a[0] + u(sg * 16), a[1] + u(46) * (down ? -1 : 1) * -1], [a[0] + u(sg * 14), a[1] + u(120)]].map((q, j) => j ? pj.warp ? q : q : q), { w0: u(w * .5), w1: u(1), n: 7, seed: sd + 9, ik: u(1.7), tone: "cur", hi: false, L: pj.light }); }
+      const v = (i + .5) / n, sd = i + (S > 0 ? 300 : 340), px = 381 + S * (lerp(292, 192, v) + 14 * (hash(i * 7 + S) - .5)), fat = i % 3 === 1, w = fat ? 24 + 10 * hash(i + S) : 9 + 9 * hash(i * 2 + S), len = (fat ? 560 : 330 + 330 * hash(i * 3.7 + S)) * L * (i === 0 ? .66 : 1), z = -.14 + .12 * v, y1 = lerp(430, 330, v) + 30 * hash(sd), cross = hash(sd * 2.3) > .6 ? -1 : 1, x0 = 430 + S * cross * (14 + 60 * hash(sd * 1.3)), top = 96 + 60 * hash(sd * 4.1), h = hang(px, y1, len, t, sd, fat ? 1 : 2.1);
+      const up = [[x0, top], [lerp(x0, px, .42) + 12 * (hash(sd + 1) - .5), lerp(top, y1, .3)], [lerp(x0, px, .84), lerp(top, y1, .6)]], P = up.concat(h).map(([x, y]) => pj.Ad(x, y, z)), rim = i < 2 || i === 4;
+      put(side, P, { w0: u(w * 1.15), w1: u(1.6), pow: .9, g: creepAt(t, sd, .88, 1, .14), n: lod > 1 ? 20 : lod > 0 ? 15 : 9, seed: sd, knots: fat ? 6 : 4, ik: u(2.1), tone: fat ? "barkD" : i % 4 === 2 ? "barkD" : "cur", L: pj.light, grain: fat && lod > 0 ? 2 : 0, rim: rim ? { side: S * pj.f, w: u(3), a: .55 } : null });
+      if (lod > 0 && i % 2 === 0) { const a = h[1], sg = hash(sd) > .5 ? 1 : -1, l = 90 + 70 * hash(sd + 3); put(side, [a, [a[0] + sg * 13, a[1] + l * .3], [a[0] + sg * 17, a[1] + l * .65], [a[0] + sg * 12, a[1] + l]].map(([x, y]) => pj.Ad(x, y, z)), { w0: u(w * .45), w1: u(1), g: creepAt(t, sd + 7, .7, 1, .18), n: 7, seed: sd + 9, ik: u(1.7), tone: "cur", hi: false, L: pj.light }); }
     }
   }
-  // the knot of old wood on the crown
-  const K = [[[446, 120], [340, 192], [262, 236], [196, 312], [150, 402], [132, 520], [140, 640]], [[430, 120], [512, 196], [584, 280], [618, 392], [630, 520], [616, 650]], [[300, 176], [366, 232], [452, 244], [530, 300], [572, 380], [590, 470]], [[478, 150], [408, 226], [322, 258], [258, 306], [226, 372], [204, 440], [184, 520]], [[352, 150], [420, 200], [520, 236], [566, 300]], [[236, 262], [300, 292], [366, 296], [430, 280], [500, 292]], [[388, 150], [350, 214], [372, 262], [344, 306], [352, 344]], [[430, 170], [408, 236], [424, 276], [402, 316], [410, 356]]];
-  K.slice(0, lod > 0 ? 8 : 6).forEach((p, i) => { const P = p.map(([x, y]) => pj.Ad(x, y, i < 2 ? -.02 : .14)); put(fringe, P, { w0: u([50, 46, 34, 36, 30, 24, 17, 16][i]), w1: u([13, 13, 8, 7, 12, 10, 4, 4][i]), n: lod > 1 ? 16 : 12, seed: i + 400, knots: 5, ik: u(2.6), tone: i % 3 === 2 ? "mid" : i < 2 ? "mid" : "cur", grain: lod > 1 ? 4 : lod > 0 && i < 4 ? 2 : 0, L: pj.light, rim: i < 2 ? { side: (i ? 1 : -1) * pj.f, w: u(4.4), a: .85 } : null }); });
+  // old roots knit over the crown, crosswise: no parting
+  const K = [[[520, 130], [408, 196], [300, 236], [236, 300], [202, 372], [184, 450]], [[330, 150], [430, 214], [520, 262], [560, 330], [578, 420]], [[226, 296], [296, 290], [352, 262], [420, 276], [486, 268], [560, 312]], [[400, 120], [352, 190], [376, 246], [342, 296], [350, 340]], [[470, 130], [430, 200], [452, 256], [414, 296], [416, 346]], [[270, 226], [330, 250], [400, 232], [470, 246], [540, 230]]];
+  K.slice(0, lod > 0 ? 6 : 4).forEach((p, i) => { const P = p.map(([x, y]) => pj.Ad(x, y, .12)); put(fringe, P, { w0: u([40, 36, 22, 24, 20, 15][i]), w1: u([9, 9, 11, 4, 4, 7][i]), n: lod > 1 ? 16 : 12, seed: i + 400, knots: 5, ik: u(2.6), tone: i % 2 ? "bark" : "barkD", grain: lod > 1 ? 4 : lod > 0 && i < 3 ? 2 : 0, L: pj.light }); });
   // roots that came down over the wood and hold it
   const G = [[[286, 270], [262, 326], [254, 386], [226, 438], [204, 500]], [[262, 326], [268, 384], [276, 440]], [[336, 296], [306, 352], [316, 402], [300, 446]], [[462, 280], [474, 332], [472, 372], [486, 410]], [[500, 292], [520, 352], [544, 412], [560, 500], [556, 590], [566, 690]], [[520, 352], [510, 392], [522, 426]]];
-  G.forEach((p, i) => put(fringe, feel(p.map(([x, y]) => pj.Ad(x, y, F.zf(F.T(x, y)[0]) + .05)), t, i + 440, u(2)), { w0: u([17, 9, 11, 13, 19, 8][i]), w1: u([4, 1.6, 1.8, 2, 4, 1.6][i]), g: creepAt(t, i + 440, .88, 1, .2), n: 10, seed: i + 440, knots: 3, ik: u(2.1), tone: i % 2 ? "cur" : "mid", L: pj.light, grain: lod > 1 ? 2 : 0 }));
+  G.forEach((p, i) => put(fringe, feel(p.map(([x, y]) => pj.Ad(x, y, F.zf(F.T(x, y)[0]) + .05)), t, i + 440, u(2)), { w0: u([17, 9, 11, 13, 19, 8][i]), w1: u([4, 1.6, 1.8, 2, 4, 1.6][i]), g: creepAt(t, i + 440, .88, 1, .2), n: 10, seed: i + 440, knots: 3, ik: u(2.1), tone: i % 2 ? "cur" : "barkD", L: pj.light, grain: lod > 1 ? 2 : 0 }));
   // the true small things: drops that hang at a tip, one dead leaf caught in the roots
   let small = ""; if (lod > 0) { for (const i of [2, 5, 9]) { const q = side[i]; if (!q) continue; const [x, y] = q.tip, r = u(5); small += `<path d="${cr([[x, y - r * 1.6], [x + r * .8, y + r * .5], [x, y + r * 1.4], [x - r * .8, y + r * .5]])}" fill="${E.drop}" stroke="${E.ink}" stroke-width="${R1(u(1.4))}"/>`; }
     const lf = (a, b) => pj.Ad(590 + a * .82 + b * .4, 560 + b - a * .3, .02), O = [[0, -34], [15, -14], [17, 8], [7, 26], [0, 46], [-8, 24], [-16, 6], [-13, -16]].map(([a, b]) => lf(a, b)); small += `<path d="${cr(O)}" fill="${M.leaf}" stroke="${E.ink}" stroke-width="${R1(u(3))}"/><path d="${cr([[0, -34], [15, -14], [17, 8], [7, 26], [0, 46], [3, 10]].map(([a, b]) => lf(a, b)))}" fill="${M.leafS}"/><path d="${cr([[0, -30], [2, 5], [0, 42]].map(([a, b]) => lf(a, b)), false)}${cr([[1, -8], [10, -14]].map(([a, b]) => lf(a, b)), false)}${cr([[1, 6], [-10, 0]].map(([a, b]) => lf(a, b)), false)}" fill="none" stroke="${E.ink}" stroke-width="${R1(u(1.4))}"/>`; }
   const mass = cr([[250, 236], [320, 200], [440, 196], [530, 230], [600, 310], [628, 460], [634, 700], [600, 900], [520, 960], [380, 980], [240, 950], [158, 890], [130, 700], [134, 470], [170, 320]].map(([x, y]) => pj.Ad(x, y * (y > 700 ? lerp(1, L, .7) : 1), -.2)));
-  return { back: `<path d="${mass}" fill="${mix(M.curS, M.gap, .45)}"/>` + tie(back), side: tie(side, { shadow: [u(4), u(5), .4] }) + small, fringe: tie(fringe, { shadow: [u(3), u(8), .45] }) };
+  return { back: `<path d="${mass}" fill="${mix(M.curS, M.gap, .45)}"/>` + lay(back), side: lay(side) + small, fringe: lay(fringe, { shadow: [u(3), u(7), .4] }) };
 }
 // the neck: a twisted trunk that comes from above, behind her
 function trunk(pj, o) {
   const { t, lod, cull } = o, u = (v) => v * pj.k4, T = [[[330, -260], [420, -120], [470, 0], [380, 90], [300, 160], [226, 262]], [[560, -260], [470, -120], [380, 0], [420, 110], [500, 180], [570, 290]], [[420, -260], [540, -130], [540, 0], [450, 80], [380, 160], [330, 260]], [[480, -260], [380, -130], [360, -10], [470, 90], [560, 190], [612, 330]], [[600, -260], [560, -120], [500, 0], [520, 100], [470, 200], [420, 280]]];
   const P = T.map((p) => p.map(([x, y]) => pj.Ad(x, y, -.16))); if (cull && !P.some((p) => p.some(([x, y]) => x > cull.x0 && x < cull.x1 && y > cull.y0 - u(20) && y < cull.y1 + u(20)))) return "";
-  const side = [[[330, 60], [230, 20], [130, 40], [60, 10], [-40, 40]], [[540, 40], [640, 70], [730, 30], [820, 50]]].map((p, i) => strand(feel(p.map(([x, y]) => pj.Ad(x, y, -.2)), t, i + 480, u(6)), { w0: u(38), w1: u(8), n: 12, seed: i + 480, knots: 4, ik: u(2.6), tone: "mid", L: pj.light, rim: { side: -1, w: u(3), a: .4 } }));
-  return tie(side) + tie(P.map((p, i) => strand(p, { w0: u(74), w1: u(48), n: lod > 0 ? 16 : 10, seed: i + 460, knots: 5, ik: u(3), tone: i % 2 ? "mid" : "near", grain: lod > 0 ? 4 : 1, L: pj.light, rim: i === 0 || i === 3 ? { side: (i ? 1 : -1) * pj.f, w: u(5), a: .75 } : null })));
+  const side = [[[330, 60], [230, 20], [130, 40], [60, 10], [-40, 40]], [[540, 40], [640, 70], [730, 30], [820, 50]]].map((p, i) => strand(feel(p.map(([x, y]) => pj.Ad(x, y, -.2)), t, i + 480, u(6)), { w0: u(38), w1: u(8), n: 12, seed: i + 480, knots: 4, ik: u(2.6), tone: "barkD", L: pj.light, rim: { side: -1, w: u(3), a: .4 } }));
+  return lay(side) + lay(P.map((p, i) => strand(p, { w0: u(74), w1: u(48), n: lod > 0 ? 16 : 10, seed: i + 460, knots: 5, ik: u(3), tone: i % 2 ? "barkD" : "bark", grain: lod > 0 ? 4 : 1, L: pj.light, rim: i === 0 || i === 3 ? { side: (i ? 1 : -1) * pj.f, w: u(5), a: .75 } : null })));
 }
 export function ladyHead(o = {}) {
   const { k = 400, roll = 0, light = 1, look = [0, 0], flip, talk = 0, t = 0, cull } = o, near = o.near ?? 0, lod = Math.max(k < 260 ? 0 : k <= 620 ? 1 : 2, near > .66 ? 2 : near > .33 ? 1 : 0), tc = o.creep ?? t, f = flip ? -1 : 1;
