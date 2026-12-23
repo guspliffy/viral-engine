@@ -4,7 +4,7 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 **STATUS: STORY + LOOK LOCKED 23 Dec 2026, 12:50 Berlin. Build not started.**
 
 ## Where
-- DELIVERED 23 Dec 2026 (film; cover repaint open). Branch `godfather-death-video`. Read DELIVERY.md.
+- DELIVERED 23 Dec 2026 (film + cover). Branch `godfather-death-video`. Read DELIVERY.md.
 - Pictures go: Jonny 12:15 Berlin "you can create the images in with gemini the chatgpt si close to hit the weekly limit" -> paint with Google's Antigravity tool on his PC (how: memory `codex-image-gen-2026-11-09.md`), also the cover, unless he says otherwise. Weekly Google limit after the last picture: 38.9 % left.
 - Cost so far: T1 about $8.3 at 12:52 Berlin (get_session cost_usd), a little more for the voice picks.
 
@@ -48,7 +48,7 @@ Godfather Death = Grimm no. 44. Grimm turns the PERSON; the BED is turned in the
 
 ## OPEN (every item has an owner)
 - Voices: DONE 13:20 Berlin, `vo/` + `vo/VOICES.md` (shots 6 and 7 need about 1 s more). Nobody has listened yet.
-- Cover: cover-1.png on the PC (D:\viral engine\godfather-death\cover), one repaint asked (longer jaw).
+- Cover: project files `videos/folklore-legend/godfather-death/cover/godfather-death-cover-9x16.jpg` (cover-2 by Google's tool; jaw lengthened, one fingertip lifted).
 - Key pictures I1, I4, I5 show the old, too tame Death: use framing only. Owner T2.
 - Frame check: Claude does it itself, no Codex/Sol round (on trial since 22 Dec). TikTok AI label stays off. Delivery at 1.08x.
 
