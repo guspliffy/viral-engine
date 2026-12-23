@@ -5,7 +5,7 @@ KIT = every recording, once: name: (source, start, length). A number = FSD50K / 
 fx(name, t, db): the loudest first moment falls on t; db 0 = -20 dB (its loudest 40 ms, over 150 Hz), the voices stand at about +5. Nothing here is synthetic, no hum, no whoosh."""
 import sys, json, os, subprocess
 import numpy as np
-from scipy.signal import fftconvolve
+from scipy.signal import butter, fftconvolve, sosfiltfilt
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); sys.dont_write_bytecode = True
 from score import render, cuts, joints6, joints15, joints24, bp, lp, hp, read, SR
 ROOT = os.path.abspath(f"{D}/../../../.."); VO = f"{ROOT}/out/ty/vo"; REAL = f"{ROOT}/assets/sfx/real"
@@ -30,7 +30,7 @@ KIT = {
  # people
  "inhale": (394732,.25,1.6), "exhale": (398944,.05,1.6), "calm": (409864,0,1.2), "scared": (434549,.2,3.8), "panic": ("breath-scared-02",.02,7.9), "gasp": ("gasp-03",0,.55), "slow": ("breath-slow-02",0,1.0), "slow2": ("breath-slow-02",2.6,1.1), "sniff": ("sniff-real-01",3.0,.5), "cough": (240373,.1,1.1), "cough2": (426271,1.0,1.4), "boy": (434108,.25,1.1), "boy2": (434108,2.4,1.2), "woman": (433921,.5,.65), "woman2": (433921,1.35,.75), "chew": (390801,1.45,.5), "chew2": (390801,2.98,.4), "chew3": (390801,3.82,.5), "sigh": (427722,.9,1.2),
  # places
- "insects": (222640,.5,13.5), "cricket": ("crickets-one-01",0,14.9), "rain": (333509,2,20), "rainout": ("rain-leaves-01",0,11.9), "wind": ("wind-window-01",0,4.3), "whistle": ("wind-whistle-02",0,5.2), "cock": (371881,.86,1.7), "cock2": (371881,9.05,1.6), "hens": ("hens-01",0,7.9), "gulls": ("gulls-01",0,9.9)}
+ "insects": (162438,1.1,13.4), "insects2": (222640,.5,13.5), "cricket": ("crickets-one-01",0,14.9), "rain": (333509,2,20), "rainout": ("rain-leaves-01",0,11.9), "wind": ("wind-window-01",0,4.3), "whistle": ("wind-whistle-02",0,5.2), "cock": (371881,.86,1.7), "cock2": (371881,9.05,1.6), "hens": ("hens-01",0,7.9), "gulls": ("gulls-01",0,9.9)}
 def src(k):
     s, a, n = KIT[k]
     return (f"{D}/sound/fx/{k}.ogg", 0, n) if isinstance(s, int) else (f"{REAL}/{s[:-3]}/{s}.ogg", a, n)
@@ -67,6 +67,7 @@ def fx(k, t, db=0., p=0., r=1., n=None, fi=.003, fo=.04, low=None, hi=None, al=T
 def bed(k, p, q, db, fi=.3, fo=.3, low=None, hi=None, sk=0., pan=0., r=1.):
     x = raw(k)[0]; x = x / (np.sqrt(np.mean(hp(x, 150) ** 2)) + 1e-9) * .1; f = int(.35 * SR); x = x[int(sk * SR):] if len(x) - sk * SR > SR else x; n = int((q - p) * SR); y = x
     while len(y) < n: y = np.concatenate([y[:-f], y[-f:] * np.linspace(1, 0, f) ** .5 + x[:f] * np.linspace(0, 1, f) ** .5, x[f:]])
+    if k == "insects": bed("insects2", p, q, db - 9, fi, fo, low, hi, sk, -pan, r)                                  # one far chorus under the single voices
     y = y[:n].copy(); a, b = int(fi * SR), int(fo * SR); y[:a] *= np.linspace(0, 1, a); y[-b:] *= np.linspace(1, 0, b)
     if low: y = lp(y, low, 2)
     if hi: y = hp(y, hi)
@@ -99,7 +100,7 @@ def claws(ts, db=0., p=0., r=.8):
     for i, t in enumerate(ts): fx(f"claw{i % 4 + 1}", t, db, p, r); fx("board", t, db - 9, p, 2.)
 
 # beds: insects outside, the sea far under the floor, wood that ticks. They stop when IT looks.
-INS = dict(hi=1800); SEA = dict(low=1500)
+INS = dict(hi=2100); SEA = dict(low=1500)
 bed("insects", 0, C["look3"], -19, .02, .03, **INS); bed("cricket", 0, C["look3"], -20, .02, .03, pan=.5); bed("wash", 0, C["hush"], -19, .02, .02, **SEA)
 bed("insects", S["5"], S["6"], -22, .3, .1, sk=3, **INS); bed("wash", S["5"], S["6"], -19, .1, .1, sk=5, **SEA); bed("insects", S["6"], C["out0"], -23, .1, .5, sk=6, **INS)
 for s, e, k in (("8", "9", 1), ("9", "10", 5)): bed("insects", S[s], S[e], -21, .06, .04, sk=k, **INS); bed("cricket", S[s], S[e], -22, .06, .04, sk=k, pan=-.4)
@@ -111,7 +112,7 @@ for s, e, k in (("7a", "8", 3), ("10", "11", 8), ("15", "17a", 1), ("32a", "34",
 bed("hens", S["7a"], S["8"], -25, .1, .06, sk=1, low=3000, pan=-.6); bed("hens", S["32a"], S["34"], -27, .2, .06, sk=3, low=2600, pan=-.6); bed("gulls", S["10"], S["11"], -26, .1, .05, low=3500, pan=.6)
 bed("wind", S["12"], S["13"] + .15, -7, .1, .3); bed("whistle", S["12"] + .3, S["13"], -14, .4, .1, pan=.3)
 bed("waves", S["25a"], S["25b"], -9, .05, .05); bed("gulls", S["25a"], S["25b"], -19, .05, .05, sk=1, pan=.5); bed("bubbles", S["25b"], C["lastBubble"], -10, .03, .01, low=1800, r=.8); bed("waves", S["25b"], C["lastBubble"], -10, .03, .01, low=380)
-bed("rain", S["26"], S["28"], -9, .05, .05); bed("rainout", S["26"], S["27"], -20, .05, .05); bed("rainout", S["27"], S["28"], -13, .04, .05, sk=5)
+bed("rain", S["26"], S["28"], -5, .05, .05); bed("rainout", S["26"], S["27"], -16, .05, .05); bed("rainout", S["27"], S["28"], -9, .04, .05, sk=5)
 for t, p in ((2.9, .6), (S["5"] + .1, -.6), (S["8"] + .7, .5), (S["11"] + 1.45, -.5), (S["19"] + .35, .6), (S["28"] + .1, -.5), (S["31"] + .5, .5), (S["34"] + 1.25, .6)): fx("tick1", t, -17, p, .8); fx("tick2", t + .19, -21, p, .7)
 
 # 1-3 the drop, the jaw, one coin; the marble; IT has seen him
@@ -121,8 +122,8 @@ t = S["2"]; throat(t + .08, -8, 2); throat(t + .42, -14, 1); fx("j7", w("L02", 1
 for i, (q, d) in enumerate(((w("L02", 2) + .02, -9), (w("L02", 3) + .02, -8), (z("L02") - .10, -7))): fx(f"needle{i + 1}", q, d, .05, .92, room=.2, what="coin on a needle")
 coin(C["coin1"], 5, 0, spin=True)
 k = C["toks3"]; stop3 = S["3"] + 1.5; cloth(S["3"], .12, -14, -.6, "cloth4")
-for q, d in zip(k, (3, 1, -2, -5)): tok(q, d, -.4)
-roll(k[3], stop3, -3, 1.35, .55, (-.3, .1)); tok(stop3, -12, .1); joint(k[1] + .03, -3, .1, big=False); fx("neck", k[1] + .02, -6, .1, .8); throat(k[1] + .16, -9, 2, .1)
+for q, d in zip(k, (6, 5, 2, -1)): tok(q, d, -.4)
+roll(k[3], stop3, -3, 1.35, .55, (-.3, .1)); tok(stop3, -7, .1); joint(k[1] + .03, -3, .1, big=False); fx("neck", k[1] + .02, -6, .1, .8); throat(k[1] + .16, -9, 2, .1)
 throat(C["look3"] + .04, -2, 3); fx("j9", C["look3"], -8, 0, .8); fx("wet3", C["look3"] + .4, -10); fx("gasp", C["look3"] + .32, -13, -.6, 1.3)
 # 4 nothing but her breath   5 she lets it
 fx("sigh", z("L04") + .05, -15, 0, 1.1, n=.5, fo=.25, al=False, what="Mama's breath")
@@ -183,12 +184,12 @@ q = C["stoneOn"]; fx("stone2", q, 0, 0, .75, n=.22, fo=.1); fx("clay", q, 4, 0, 
 a, b = C["shake"]; q = C["quiet"]
 for i, (u, d) in enumerate(((a + .02, -3), (a + .5, 1), (a + .72, 3), (b - .15, 5))): fx("clay", u, d, 0, .75 - .03 * i, what="the jar jumps"); fx("thump", u, d - 1, 0, .8); fx("stone2", u + .03, d - 7, 0, .8, n=.15); fx("jarcoins", u + .02, d - 6, 0, .7, bus="coin")
 fx("rock", a + .04, -9, 0, 1.05, n=.3, fo=.05); fx("rock", a + .5, -3, 0, 1.3, n=q - a - .5, fo=.004, what="rattles harder"); fx("wallet", a + .5, -3, 0, .8, n=q - a - .5, fo=.004, al=False, bus="coin"); joint(a + .3, -9); joint(a + .86, -5)
-fx("exhale", C["breatheOut"], -10, 0, 1.15, n=.75, fo=.35, al=False, room=.03, what="he breathes out")
+fx("exhale", C["breatheOut"], -7, 0, 1.15, n=.75, fo=.35, al=False, room=.03, what="he breathes out")
 # 18 one click
 q = C["click18"]; fx("j6", q, 0, .55, .85, n=.09, fo=.03, room=.02, what="ONE CLICK"); fx("on4", q + .004, -5, .55, .62, n=.06, fo=.03, low=4000, bus="coin", room=.02)
 # 19 like a mother
 a, b = C["footDown"]; fx("bed2", S["19"] + .05, -9, .2, .8); joint(S["19"] + .16, -8, .3); fx("pat3", a + .95, -9, .2, .8); cloth(a + 1.0, b - a - .95, -6, .1, "cloth6"); fx("cloth4", b - .3, -10, .1, .8, n=.35); fx("pat2", C["pat"], 0, .1, .9, what="pat"); fx("cloth3", C["pat"] + .02, -8, .1); throat(C["pat"] + .17, -10, 1, .1)
-q = C["headTurn"]; joint(q, 1, .1, .82); fx("neck", q + .01, 0, .1, .75, what="THE HEAD TURNS"); fx("slide", q + .05, -9, .1, .7, n=.35, fo=.2, al=False, bus="coin"); throat(w("L16", 7) + .35, -3, 3, .1)
+q = C["headTurn"]; joint(q, 4, .1, .82); fx("neck", q + .01, 3, .1, .75, what="THE HEAD TURNS"); fx("slide", q + .05, -9, .1, .7, n=.35, fo=.2, al=False, bus="coin"); throat(w("L16", 7) + .35, -3, 3, .1)
 for i, u in enumerate((.12, .3, .52, .76, .98)): joint(C["step19"] + .84 * u, -4 + i, .4, .85)
 fx("bed2", C["step19"] + .5, -3, .3, .65); claws((C["step19"] + .62, C["step19"] + .69), -5, .5)
 # 20 his breath
@@ -216,8 +217,8 @@ fx("scared", S["24a"], -8, -.5, 1.3, n=1.9, fo=.1, al=False, what="Adi's breath"
 for i, q in enumerate(C["flicks"]):
     fx("nail1", q - .01, 0, -.4, .9, what="flick"); fx("glass1", q, 0, -.4, .75); tok(q + .12, 0, -.2); tok(q + .24, 2, .1); fx("claw1", q + .2, -3, .2, .8); tok(q + .33, -3, .1, .85); fx(sp[i], q + .72, -3, .1, .7, room=.5, what="far below: water"); fx("plop", q + .725, -5, .1, .6, room=.5); fx("glass3", q - .2, -9, -.5, .9)
 fx("bed3", S["24a"] + .1, -10, -.4); joint(C["flicks"][0] + .3, -5, .5); joint(C["flicks"][1] + .3, -4, .5)
-a, b = C["lastRoll"]; e = a + (b - a) * .74; roll(a, e, 3, 1.0, .16, (-.6, .15), 3400, .2)
-for i, q in enumerate((e + .1, e + .34, b - .04)): fx("glass3", q, -7 - i, .2, .6, what="it rocks on the edge"); fx("board", q, -8 - i, .2, 1.8)
+a, b = C["lastRoll"]; e = a + (b - a) * .74; roll(a, e, 0, 1.0, .16, (-.6, .15), 3400, .2)
+for i, q in enumerate((e + .1, e + .34, b - .04)): fx("glass3", q, -4 - i, .2, .6, what="it rocks on the edge"); fx("board", q, -4 - i, .2, 1.8)
 h = C["sun24"]; fx("hiss", h, 1, .3, .85); joint(h, 2, .4, .8, big=True); fx("slide2", h, -3, .3, .9, n=.5, bus="coin"); fx("cock2", C["rooster2"], 1, .3, what="rooster")
 for i, q in enumerate(joints24(TM)): joint(q, -2 + .2 * i, (-.3, .3)[i % 2], .9 + .02 * i, big=i == 8)
 q = C["fold24"][1]; fx("slide", q - .75, -4, 0, .85, bus="coin"); fx("squelch", q - .1, -3, 0, .8); fx("clay", q, 0, .3, .75); fx("clay2", q + .16, -7, .3, .75); fx("exhale", z("L19") + .16, -8, -.4, 1.15, n=.8, fo=.3, al=False, what="let go"); fx("glass3", q + .42, -13, .5, .6)
@@ -255,33 +256,47 @@ coin(END - .47, 3, 0, -.1, ring=1.2); coin(END - .22, 5, -1, .1, ring=1.2)
 st = render(TM); G = dict(lute=1.15, reb=1.35, str=.95, perc=.9, gong=1.1); music = sum(G[k] * v for k, v in st.items())
 rr = np.random.RandomState(3); n = int(.4 * SR); ir = rr.randn(2, n) * np.exp(-np.arange(n) / SR * 15); ir = np.stack([bp(q, 250, 5000) for q in ir]); ir /= np.sqrt((ir ** 2).sum(1))[:, None]
 B["sfx"] += np.stack([fftconvolve(wet[c], ir[c])[:N] for c in (0, 1)])
+B["sfx"] *= dB(2); B["coin"] *= dB(1)                                          # a little too near
 rms = lambda x: float(np.sqrt(np.mean(x[np.abs(x) > .01] ** 2))) if np.any(np.abs(x) > .01) else 1.
-sp = np.zeros(N)
+sp = np.zeros(N); CH = {}                                          # CH = the pieces of a line between its pauses: only those are ducked
+for k, q in L.items():
+    W = q["words"]; br = [j for j in range(1, len(W)) if W[j][1] - W[j - 1][2] > .25]; CH[k] = [(W[a][1], (W[b - 1][2] + .04) if b < len(W) else q["voEnd"]) for a, b in zip([0] + br, br + [len(W)])]
 for k, q in L.items():
     x = hp(read(f"{VO}/{k}.wav"), 75); a = int(.01 * SR); x[:a] *= np.linspace(0, 1, a); x *= .185 / rms(x)
     if k in ("L10", "L20"): s = bp(x, 5000, 10000); e = np.sqrt(np.convolve(s ** 2, np.ones(480) / 480, "same")); th = .35 * np.sqrt(np.convolve(x ** 2, np.ones(4800) / 4800, "same")) + .012; x = x - s * (1 - np.minimum(1, th / (e + 1e-9)) ** .6)      # de-esser: only what sticks out over 5 kHz
     i = int(q["at"] * SR); m = min(len(x), N - i); B["vox"][:, i:i + m] += x[:m]
     if k == "L28": n2 = int(.7 * SR); r2 = rr.randn(2, n2) * np.exp(-np.arange(n2) / SR * 8); r2 = np.stack([bp(y, 300, 4500) for y in r2]); r2 /= np.sqrt((r2 ** 2).sum(1))[:, None]; m2 = min(m + n2 - 1, N - i); B["vox"][:, i:i + m2] += .16 * np.stack([fftconvolve(x[:m], y) for y in r2])[:, :m2]
-    for a0, b0 in ([(q["at"], w(k, next(j for j in range(1, len(q["words"])) if q["words"][j][1] - q["words"][j - 1][2] > .25) ) - .3)] if any(q["words"][j][1] - q["words"][j - 1][2] > .25 for j in range(1, len(q["words"]))) else []) + [(q["at"], q["voEnd"])]: sp = np.maximum(sp, seg(a0 - .06, b0 + .06, .06, .12))
+    for a0, b0 in CH[k]: sp = np.maximum(sp, seg(a0 - .06, b0 + .06, .06, .12))
 # the score stops dead (score.cuts), the beds and the room with it
 gate = np.ones(N)
 for name, p, q in cuts(TM): gate *= 1 - seg(p, q, .012, .012)
-music *= gate; fg = np.ones(N)
+RIDE = {"1": 1, "5": 2, "6": -1, "7a": -7, "7b": -3, "10": -3, "13": 1.5, "15": 1.5, "19": 3, "21": 1, "25a": -4, "25b": -3, "26": -3, "27": -4, "29": 3, "30": 1, "33": -4, "34": 2}      # dB: the happy tune never louder than the fear
+ride = np.zeros(N)
+for k, d in RIDE.items(): ride += d * seg(S[k], E1[k], .02)
+music *= gate * dB(ride); fg = np.ones(N)
 for p, q in ((C["hush"], z("L04") + .02), (C["coin5"] + .13, S["15"]), (C["quiet"], C["breatheOut"] - .02), (C["tear"], C["tok22"] - .03), (C["lastBubble"] - .02, C["lastBubble"])): fg *= 1 - seg(p, q, .035, .01)
 for k in ("sfx", "coin", "bed"): B[k] *= fg
 # under a voice: the score gives up the middle, then every line is measured and what still covers it goes down
 lev = lambda x, p, q: 20 * np.log10(np.sqrt(np.mean(x[..., int(p * SR):int(q * SR)] ** 2)) + 1e-9); M = lambda x: np.stack([bp(c, 300, 4000) for c in x])
-music = music * (1 - .45 * sp) - .55 * sp * M(music); B["bed"] *= 1 - .5 * sp; B["sfx"] *= 1 - .3 * sp; B["coin"] *= 1 - .15 * sp
+MID = butter(2, [260, 4600], 'band', fs=SR, output='sos'); mid = sosfiltfilt(MID, music); low = music - mid; mid *= 1 - .72 * sp; low *= 1 - .35 * sp      # its middle gives way, its floor stays; B["bed"] *= 1 - .5 * sp; B["sfx"] *= 1 - .3 * sp; B["coin"] *= 1 - .15 * sp
 mv = M(B["vox"]); WANT = 9.5; duck = {}
-for k, q in L.items():
-    p, e = q["at"], q["voEnd"]; g = [0., 0.]
+for k, p, e in [(k, a, b) for k, c in CH.items() for a, b in c]:
+    g = [0., 0.]
     for _ in range(40):
-        r = dB(g[0]) * music[:, int(p * SR):int(e * SR)] + dB(g[1]) * (B["sfx"] + B["coin"] + B["bed"])[:, int(p * SR):int(e * SR)]; r = M(r)
+        r = dB(g[0]) * mid[:, int(p * SR):int(e * SR)] + dB(g[1]) * (B["sfx"] + B["coin"] + B["bed"])[:, int(p * SR):int(e * SR)]; r = M(r)
         if 20 * np.log10(np.sqrt(np.mean(mv[:, int(p * SR):int(e * SR)] ** 2)) / (np.sqrt(np.mean(r ** 2)) + 1e-9)) >= WANT: break
         if g[0] > -12: g[0] -= 1
-        if g[0] <= -4 or lev(M(music[:, int(p * SR):int(e * SR)]), 0, 99) < lev(M((B["sfx"] + B["coin"] + B["bed"])[:, int(p * SR):int(e * SR)]), 0, 99): g[1] -= .75
-    duck[k] = g; s = seg(p - .08, e + .08, .08, .1); music *= 1 + (dB(g[0]) - 1) * s
+        if g[0] <= -4 or lev(M(mid[:, int(p * SR):int(e * SR)]), 0, 99) < lev(M((B["sfx"] + B["coin"] + B["bed"])[:, int(p * SR):int(e * SR)]), 0, 99): g[1] -= .75
+    duck[k] = [min(x, y) for x, y in zip(duck.get(k, g), g)]; s = seg(p - .08, e + .08, .08, .1); mid *= 1 + (dB(g[0]) - 1) * s; low *= 1 + (dB(g[0] * .4) - 1) * s
     for b in ("sfx", "coin", "bed"): B[b] *= 1 + (dB(g[1]) - 1) * s
+music = low + mid
+# and word by word: where a crack or a coin still sits on a spoken syllable it gives way, at most 8 dB
+sc = np.zeros(N); mr = M(music + B["sfx"] + B["coin"] + B["bed"])
+for q in L.values():
+    W = [(a, lev(mv, a, a + .1), lev(mr, a, a + .1)) for a in np.arange(q["at"], q["voEnd"] - .1, .05)]; top = max(x[1] for x in W)
+    for a, v, r in W:
+        if v > top - 14 and v - r < 7: sc = np.maximum(sc, min(8., 7 - v + r) * seg(a - .03, a + .13, .03, .05))
+for x in (music, B["sfx"], B["coin"], B["bed"]): x *= dB(-sc)
 rest = music + B["sfx"] + B["coin"] + B["bed"]; mix = rest + B["vox"]; f = int(.003 * SR); i = int(END * SR)
 for x in (mix, music, rest): x[:, i:] = 0; x[:, i - f:i] *= np.linspace(1, 0, f)
 # ================================================================ master: -14 LUFS, true peak under -1 dB
@@ -297,15 +312,18 @@ def master(x, out, want=-14.0):
 I, P = master(mix, OUT); master(music, os.path.join(os.path.dirname(OUT), "score-only.wav"), -16.)
 # ================================================================ the tables
 fin = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", OUT, "-f", "f32le", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float); mr = M(rest)
-def worst(q):                                                     # the weakest 150 ms in which he speaks
-    p = [(lev(mv, a, a + .15), lev(mr, a, a + .15), a) for a in np.arange(q["at"], q["voEnd"] - .15, .05)]; top = max(x[0] for x in p); return min((a - b, t) for a, b, t in p if a > top - 12)
-marg = {k: (lev(mv, q["at"], q["voEnd"]) - lev(mr, q["at"], q["voEnd"]), *worst(q)) for k, q in L.items()}
+def worst(k):                                                     # the weakest 150 ms in which he speaks
+    p = [(lev(mv, a, a + .15), lev(mr, a, a + .15), a) for a0, b0 in CH[k] for a in np.arange(a0, b0 - .1, .05)]; top = max(x[0] for x in p); return min((a - b, t) for a, b, t in p if a > top - 12)
+marg = {k: (min(lev(mv, a, b) - lev(mr, a, b) for a, b in CH[k]), *worst(k)) for k in L}
 sil = [("4 hush", C["hush"], L["L04"]["at"]), ("14 after the fifth coin", C["coin5"] + .13, S["15"]), ("17 quiet", C["quiet"], C["breatheOut"]), ("18 after the click", C["click18"] + .03, S["19"]), ("22 tear", C["tear"], C["tok22"] - .02)]
 def fell(p, q): a = max(lev(fin, p - .12 + d, p - .08 + d) for d in np.arange(0, .1, .02)); return a, lev(fin, p + .08, min(q, p + .16)), lev(fin, p + .08, q)
 S5 = [(n, p, q, *fell(p, q)) for n, p, q in sil]; LOG += [(t, f"score: {k} {n}".strip(), "") for t, k, n in render.log]; LOG.sort(key=lambda x: x[0]); sfxn = [x for x in LOG if not str(x[1]).startswith("score")]
 json.dump(LOG, open(OUT.rsplit(".", 1)[0] + "-cues.json", "w"))
 o = [f"# Measured (written by toyol-mix.py, do not edit)\n\nLoudness {I:.1f} LUFS, true peak {P:.1f} dBTP, {fin.shape[1] / SR:.2f} s. {len(sfxn)} effect layers at {len({round(x[0], 1) for x in sfxn})} moments, {len(render.log)} notes.\n", "## Silences (dB RMS)\n| where | from | to | before | after 80 ms | fall | whole gap |\n|---|---|---|---|---|---|---|"] + [f"| {n} | {p:.2f} | {q:.2f} | {a:.0f} | {b:.0f} | {a - b:.0f} | {c:.0f} |" for n, p, q, a, b, c in S5]
-o += ["\n## Voice over everything else, 300 to 4000 Hz (dB)\n| line | whole line | weakest 150 ms | at | score / effects taken down |\n|---|---|---|---|---|"] + [f"| {k} | {a:.1f} | {b:.1f} | {t:.2f} | {duck[k][0]:.0f} / {duck[k][1]:.1f} |" for k, (a, b, t) in marg.items()]
+o += ["\n## Voice over everything else, 300 to 4000 Hz (dB)\n| line | its weakest phrase | weakest 150 ms | at | score / effects taken down |\n|---|---|---|---|---|"] + [f"| {k} | {a:.1f} | {b:.1f} | {t:.2f} | {duck[k][0]:.0f} / {duck[k][1]:.1f} |" for k, (a, b, t) in marg.items()]
 names = dict(voice=B["vox"], score=music, coins=B["coin"], effects=B["sfx"], beds=B["bed"], mix=fin); o += ["\n## RMS per shot (dB)\n| shot | from | " + " | ".join(names) + " |\n|" + "---|" * 8] + [f"| {s['shot']} | {s['t0']:.2f} | " + " | ".join(f"{max(-99, lev(x, s['t0'], min(s['t1'], END))):.0f}" for x in names.values()) + " |" for s in TM["shots"]]
 o += ["\n## Cues (time, sound, dB)\n"] + ["; ".join(f"{t:.2f} {n} {d}" for t, n, d in sfxn if s["t0"] <= t < s["t1"]) .join((f"**{s['shot']}** ", "\n")) for s in TM["shots"]]
-open(f"{D}/sound/MEASURED.md", "w").write("\n".join(o) + "\n"); print("\n".join(o[:1] + [x for x in o if x.startswith("|")]))
+key = sorted({(t, n) for t, n, d in sfxn if any(c.isupper() for c in str(n)[:4]) and str(n)[:3].isupper()}); fxs = B["sfx"] + B["coin"]; oth = music + B["bed"]
+o += ["## The sounds that tell the story: dB over score and beds in their first 80 ms, over 200 Hz\n", "; ".join(f"{t:.2f} {n} {lev(np.stack([hp(c, 200) for c in fxs[:, int(max(0, t - .3) * SR):int((t + .08) * SR)]])[:, -int(.08 * SR):], 0, 9) - lev(np.stack([hp(c, 200) for c in oth[:, int(max(0, t - .3) * SR):int((t + .08) * SR)]])[:, -int(.08 * SR):], 0, 9):+.0f}" for t, n in key)]
+open(f"{D}/sound/MEASURED.md", "w").write("\n".join(o) + "\n"); print("\n".join(o[:1] + [x for x in o if x.startswith("|")] + o[-1:]))
+if os.environ.get("STEMS"): np.savez(os.environ["STEMS"], music=music.astype(np.float32), sfx=B["sfx"].astype(np.float32), coin=B["coin"].astype(np.float32), bed=B["bed"].astype(np.float32), vox=B["vox"].astype(np.float32), fin=fin.astype(np.float32), mix=mix.astype(np.float32))
