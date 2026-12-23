@@ -32,7 +32,7 @@ const fold = (R, s) => { const id = TP.uid("f"); return `<clipPath id="${id}"><p
 export function nails(st = {}) {
   const t = st.t ?? 0, R = CB.set("NAILS", { t, fire: st.fire ?? 0.8 }), sw = st.swing ?? [0, 0, 0], r = V.NAILS.r;
   const c = [0, 1, 2].map((i) => PR.collar({ mode: "hang", x: R.at.nails[i][0], y: R.at.nails[i][1], r, n: i + 1, swing: sw[i], nail: true }));
-  return shot(st, R.back + R.glow + R.mid + glow(640, 900, 1100, 1000, 1) + glow(760, 860, 620, 560, 0.7) + c.map((q, i) => `<g opacity=".4" transform="translate(-34 26)">${ghost(q.svg)}</g>`).join("") + c.map((q) => q.svg).join("") + R.front);
+  return shot(st, R.back + R.glow + R.mid + glow(640, 900, 1100, 1000, 1) + glow(760, 860, 620, 560, 0.7) + glow(500, 1330, 620, 330, 0.75) + c.map((q, i) => `<g opacity=".4" transform="translate(-34 26)">${ghost(q.svg)}</g>`).join("") + c.map((q) => q.svg).join("") + R.front);
 }
 const ghost = (svg) => svg.replace(/<(radial|linear)Gradient[\s\S]*?<\/\1Gradient>/g, "").replace(/<clipPath[^>]*>[\s\S]*?<\/clipPath>/g, "").replace(/ (id|clip-path|opacity)="[^"]*"/g, "").replace(/<use [^>]*\/>/g, "").replace(/ (fill|stroke)="(?!none)[^"]*"/g, ' $1="#0d0818"');
 // 19b   itY (its head), tip, clawsU, bow (the head bends under the roof), stump | hug 0..1, paYaw, adaYaw
@@ -43,7 +43,7 @@ export function footend(st = {}) {
 }
 // 20a   grab 0..1 (hand arrives), lift, let 0..1 (the axe falls behind it), arms 0..1 (Pa spreads his), talk, look
 export function take(st = {}) {
-  const t = st.t ?? 0, R = CB.set("TAKE", { t }), u = st.arms ?? 0, pa = PP.pa("armsOut", { t, u, talk: st.talk ?? 0, expr: st.expr ?? "dread", head: st.paHead, look: st.paLook, dx: st.paDx ?? 0 });
+  const t = st.t ?? 0, R = CB.set("TAKE", { t }), u = st.arms ?? 0, pa = PP.pa("armsOut", { t, u, talk: st.talk ?? 0, expr: st.expr ?? "dread", head: st.paHead, look: st.paLook, dx: st.paDx ?? 0, blink: st.blink });
   const p0 = PP.pa("armsOut", { t, u: 0, dx: st.paDx ?? 0 }), hf = p0.at.haft, H = V.TAKE.heads.pa.k * 2.05, g = st.grab ?? 0, lf = st.lift ?? 0, let0 = st.let ?? 0, a0 = PR.axe({ x: hf.mid[0], y: hf.mid[1], l: H, rot: hf.rot, by: "gripB" });
   const T0 = a0.at.gripA, T = [T0[0] + (1 - g) * 420, T0[1] - (1 - g) * 160], it = IT.it("bend", { t, view: "TAKE", drop: 1, take: T, lift: lf, x: st.itX, y: st.itY }, { yaw: st.itYaw ?? -52, pitch: 12, roll: st.itRoll ?? 0, look: st.itLook ?? [0, 0] });
   const G = it.at.grip ?? T, ax = let0 > 0 ? PR.axe({ x: G[0] + 210 * let0, y: G[1] + 1150 * let0 * let0 - 90 * S(PI * Math.min(1, let0 * 1.6)), l: H, rot: hf.rot + 24 + 190 * let0, by: "gripA" }) : lf > 0 ? PR.axe({ x: G[0], y: G[1], l: H, rot: hf.rot + 24 * ease(lf), by: "gripA" }) : a0;
@@ -164,13 +164,13 @@ const LS = (x, id) => (n) => x.word(id, n);
 const SHOTS = {
   "19a": (t, x) => { const s = t - x.t0; return nails({ t, swing: [1.2 * S(s * 3 + 1), 1.4 * S(s * 2.7), 30 * Math.exp(-s * 0.8) * Math.cos(s * 5.6)], cam: push(x, 1.03, 1.08, [810, 900], [-30, 0]) }); },
   "19b": (t, x) => {
-    const s = t - x.t0, tock = x.t0 + 2.75, y = kf(s, [[0, 1455], [0.35, 1440], [0.75, 1235], [1.05, 1225], [1.6, 860], [1.85, 850], [2.45, 520], [3.4, 505]]), k = seg(s, 2.2, 2.6);
-    return footend({ t, itY: y, tip: kf(s, [[0.6, 0], [1.1, 3], [1.5, -3], [2.15, -2], [2.7, 7.5], [2.8, 4], [3.4, 3.4]]), clawsU: lin(t, tock - 0.13, tock), bow: 16 * k, earBend: 0.7 * k, look: [0, lerp(0.2, 0.65, seg(s, 0.8, 2.4))], hug: ease(s / 1.6),
+    const s = t - x.t0, tock = x.t0 + 2.75, y = kf(s, [[0, 1400], [0.35, 1385], [0.75, 1235], [1.05, 1225], [1.6, 860], [1.85, 850], [2.45, 470], [3.4, 450]]), k = seg(s, 2.2, 2.6);
+    return footend({ t, itY: y, tip: kf(s, [[0.6, 0], [1.1, 3], [1.5, -3], [2.15, -2], [2.7, 7.5], [2.8, 4], [3.4, 3.4]]), clawsU: lin(t, tock - 0.13, tock), bow: 16 * k, earBend: 0.7 * k, look: [0, lerp(0.2, 0.65, seg(s, 0.8, 2.4))], hug: 0.72 + 0.28 * ease(s / 1.2),
       pa: { head: { pitch: -10 * seg(s, 0.7, 2.4) } }, ada: { head: { pitch: -14 * seg(s, 0.6, 2.3), yaw: 188 - 6 * seg(s, 0.5, 1.4) } }, shake: 1.5 + 2 * seg(s, 1.4, 2.4), cam: plus(push(x, 1.05, 1.01, [540, 1300], [0, 18]), shakeAt(t, tock, 5, 0.2)) });
   },
   "20a": (t, x) => {
     const s = t - x.t0, arms = x.LINE.L20.at - 0.12, u = seg(t, arms, arms + 0.42) + 0.03 * Math.exp(-Math.max(0, t - arms - 0.42) * 6) * S(Math.max(0, t - arms - 0.42) * 15);
-    return take({ t, paDx: -70 * (1 - over(s, 0, 0.28)), grab: snap(lin(s, 0.18, 0.42)), lift: lin(s, 0.52, 0.86), let: lin(s, 1.0, 1.5), arms: u, talk: x.talk("L20", t), expr: s < 0.5 ? "dread" : { from: "dread", to: "offer", u: seg(t, arms - 0.2, arms + 0.2) }, itYaw: -52, itRoll: -9 * snap(lin(t, x.LINE.L20.at + 0.55, x.LINE.L20.at + 0.72)),
+    return take({ t, blink: s > 0.25 && s < 1.5 ? 0 : undefined, paDx: -70 * (1 - over(s, 0, 0.28)), grab: snap(lin(s, 0.18, 0.42)), lift: lin(s, 0.52, 0.86), let: lin(s, 1.0, 1.5), arms: u, talk: x.talk("L20", t), expr: s < 0.5 ? "dread" : { from: "dread", to: "offer", u: seg(t, arms - 0.2, arms + 0.2) }, itYaw: -52, itRoll: -9 * snap(lin(t, x.LINE.L20.at + 0.55, x.LINE.L20.at + 0.72)),
       paLook: [lerp(0.6, 0.7, seg(s, 0.4, 0.6)), lerp(-0.7, -0.5, seg(s, 0.9, 1.3))], itLook: s < 0.95 ? [-0.2, 0.7] : [-0.5, 0.25], cam: push(x, 1.02, 1.08, [470, 800]) });
   },
   "20b": (t, x) => {
@@ -187,7 +187,7 @@ const SHOTS = {
   "22a": (t, x) => { const s = t - x.t0, u = 0.42 + 0.58 * lin(s, 0.02, 0.02 + 4 / 30); return jump({ t, u, cam: plus([1 + 0.14 * lin(s, 0.16, 0.45) + 1.5 * inn(s, 0.43, 0.63), [560, 900]], u >= 1 ? shakeAt(t, x.t0 + 0.22, 9, 0.4) : [0, 0]) }); },
   "22b": (t, x) => { const s = t - x.t0, w = S(s * 6.5) * Math.exp(-s * 0.5), k = x.talk("L22", t); return above({ t, since: s + 0.03, swing: -4 + 11 * w, pull: clamp(0.35 + 0.35 * S(s * 6.5 + 0.6)), talk: k, paDx: 24 * w, paDy: 18 * Math.abs(w), adaLook: [0.7, -0.8], itY: 10 * seg(s, 0.2, 1.5), look: [-0.3, 0.6], shake: 3, cam: plus(push(x, 1.05, 1.01, [520, 900]), shakeAt(t, x.t0, 15, 0.3)) }); },
   "23a": (t, x) => { const s = t - x.t0, hits = [x.cues.stump + 0.95, x.cues.stump + 1.3]; return back({ t, yaw: lerp(62, 120, snap(lin(s, 0.3, 0.52))), look: s < 0.62 ? [0, 0.2] : [0.7, 0.2], wag: TB.beat(t, hits), cam: plus([1.02 + 0.3 * seg(s, 0.4, 1.25) + 0.03 * lin(s, 1.25, 1.7), [900, 960], [-60 * seg(s, 0.4, 1.25), 0]], hits.map((q) => shakeAt(t, q, 3, 0.12)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]])) }); },
-  "23b": (t, x) => smile({ t, talk: x.talk("L23", t), smile: ease(lin(t, x.cues.smile - 0.3, x.cues.smile + 0.5)), cam: push(x, 1.0, 1.07, [540, 960]) }),
+  "23b": (t, x) => smile({ t, talk: x.talk("L23", t), smile: ease(lin(t, x.cues.smile - 0.3, x.cues.smile + 0.5)), cam: push(x, 1.13, 1.2, [540, 900], [0, 10]).map((c, i) => i === 2 ? [c[0], c[1] + 105] : c) }),
   "24a": (t, x) => gone({ t, u: kf(t - x.t0, [[0, 0.06], [0.32, 0.4], [0.42, 0.42], [0.72, 0.8], [0.84, 0.86], [1.0, 1]]), cam: push(x, 1.02, 1.06, [560, 1200]) }),
   "24b": (t, x) => { const s = t - x.t0, br = S(PI * lin(s, 1.1, 1.75)); return hold({ t, fire: 0.2 + 0.16 * seg(s, 0.5, 1.3), breath: 0.25 + 1.4 * br, dy: 9 * seg(s, 1.15, 1.6), embers: true, u: 1, cam: push(x, 1.02, 1.07, [520, 900]) }); },
   "25a": (t, x) => { const s = t - x.t0; return morning({ t: s, paHead: { yaw: kf(s, [[0, -16], [0.5, -20], [0.85, 18], [1.6, 22], [2.0, -6], [3, -4]]), roll: 6 * S(s * 2.6), pitch: -4 + 5 * S(s * 3.4) }, paLook: kf(s, [[0.4, 0], [0.7, 1], [1.7, 1], [1.95, 0]]) > 0.5 ? [0.5, 0.2] : [-0.3, 0.2], paDx: 8 * S(s * 4.2), paDy: 7 * S(s * 6), cam: push(x, 1.05, 1.0, [540, 900]) }); },
