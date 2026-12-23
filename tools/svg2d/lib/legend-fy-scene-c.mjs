@@ -12,24 +12,60 @@ import { field, cordOnLadle } from "./folklore/cast/fy-inserts.mjs";
 import { FM, aimCam, spot, kf, soft } from "./folklore/cast/fy-moves.mjs";
 import { makeNami } from "./folklore/base/people/fy-nami.mjs";
 import { makeGran } from "./folklore/base/people/fy-gran.mjs";
-import { scene, camera, resetIds } from "./folklore/base/figure.mjs";
+import { scene, camera, resetIds, reach, within, solved } from "./folklore/base/figure.mjs";
+import { standing } from "./folklore/base/stand.mjs";
+import { rod } from "./folklore/base/things.mjs";
+import { blinkNow } from "./folklore/cast/fy-nami.mjs";
+import { add, sub, mul, unit, dot } from "./kit/skeleton.mjs";
 const { M, E, lerp, clamp, mix, hash } = FY, V = FP.VIEWS, TAU = Math.PI * 2;
 const NAMI = makeNami(), GRAN = makeGran();
 const G = (tr, s) => (tr && s ? `<g transform="${tr}">${s}</g>` : s), scr = (s) => (s ? `<g style="mix-blend-mode:screen">${s}</g>` : ""), op = (a, s) => (a >= 0.995 ? s : a <= 0.005 ? "" : `<g opacity="${a.toFixed(3)}">${s}</g>`);
 const lampRim = (side, a = 0.9) => ({ side, col: E.rimLamp, a }), iceRim = (side, a = 0.7) => ({ side, col: E.rimIce, a });
 const pushHit = (e) => 0.02 * (1 - soft(0, 0.133, e)); // the 2 % hit on a hard cut, 4 frames
+// file weight only: every path of a frame on half pixels in relative steps, the rounding error is carried along the path (never more than a quarter pixel beside the drawing); a long outline that is used twice (ink, then fill) is written once
+const NARG = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 }, num = (v) => { const r = String(v); return r.startsWith("0.") ? r.slice(1) : r.startsWith("-0.") ? "-" + r.slice(2) : r; };
+export function slim(svg, st = 0.5) {
+  const R = (v) => Math.round(v / st) * st + 0, seen = new Map();
+  let s = svg.replace(/ d="([^"]*)"/g, (m0, d) => {
+    let out = "", last = "", cur = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0; // x, y true pen, X, Y the pen as it is written
+    const put = (L) => { for (const v of L) { const q = num(v); out += last === "" || q[0] === "-" || (q[0] === "." && last.includes(".")) ? q : " " + q; last = q; } };
+    for (const [, c, body] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+      const l = c.toLowerCase(), n = NARG[l], rel = c === l, a = (body.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number); if (n === undefined || l === "a" || (n && a.length % n)) return m0;
+      if (!n) { out += "z"; cur = "z"; last = ""; x = sx; y = sy; X = SX; Y = SY; continue; }
+      const first = out === ""; if (first && (l !== "m" || a.length > 2)) return m0; if (l !== cur || l === "m") { out += first ? "M" : l; last = ""; cur = l; }
+      for (let i = 0; i < a.length; i += n) { const g = a.slice(i, i + n), o = [], bx = rel ? x : 0, by = rel ? y : 0;
+        if (l === "h") { x = bx + g[0]; o.push(R(x - X)); X += o[0]; } else if (l === "v") { y = by + g[0]; o.push(R(y - Y)); Y += o[0]; }
+        else { for (let j = 0; j < n; j += 2) o.push(R(bx + g[j] - X), R(by + g[j + 1] - Y)); x = bx + g[n - 2]; y = by + g[n - 1]; X += o[n - 2]; Y += o[n - 1]; if (l === "m" && i === 0) { sx = x; sy = y; SX = X; SY = Y; } }
+        put(o); if (l === "m") cur = first ? "M" : "l"; } }
+    if (out.length > 80) seen.set(out, (seen.get(out) ?? 0) + 1);
+    return ` d="${out}"`; });
+  const ids = new Map(); let k = 0, defs = ""; for (const [d, n] of seen) if (n > 1) { ids.set(d, `sl${k}`); defs += `<path id="sl${k++}" d="${d}"/>`; }
+  s = s.replace(/<path((?: [\w:-]+="[^"]*")*?) d="([^"]*)"((?: [\w:-]+="[^"]*")*)\/>/g, (m, a, d, b) => (ids.has(d) && !/ id=/.test(a + b) ? `<use href="#${ids.get(d)}"${a}${b}/>` : m));
+  return (defs ? `<defs>${defs}</defs>` : "") + s;
+}
 const once = {}, make = (id, f) => (once[id] ??= f());
 
+// ================================================================ her at the oar as in key-I6: the shaft runs from her left shoulder down across her to the blade over the port side
+const OARCOL = { get f() { return M.wood; }, get d() { return M.woodD; }, get l() { return M.woodL; } };
+export function rowAcross(t, o = {}) { // o { T, look, turn, expr }
+  const P = NAMI.prop, T = o.T ?? 1.1, a = TAU * t / T, z = Math.sin(a), q = Math.cos(a), y0 = P.shoulder, c2 = (d, A) => unit(sub(d, mul(A, dot(d, A))));
+  const st = standing(NAMI, { t, yaw: 0, pos: [0, 0, 0], stance: P.hw * 1.9, pose: { root: [0.05 * q, P.hip - 0.1 - 0.04 * z * z, 0.06 * z], pitch: 5 + 6 * z, bend: 6 + 6 * z, twist: -7 * z, side: -3 * q, head: { nod: 2 - 4 * z, yaw: (o.turn ?? 24) + 5 * z, tilt: 3 * q }, legPole: [0.25, -0.1, 1], breath: Math.sin(a), breathAmp: 0.03 }, face: { expr: o.expr ?? "strength", look: o.look ?? [0.6, 0.15], blink: blinkNow(t, 3), talk: 0 } });
+  const A = unit([-0.8, -0.5 - 0.07 * z, 0.26 + 0.1 * q]), G1 = [-0.36 + 0.1 * z, y0 - 0.84 + 0.07 * q, 0.6 + 0.07 * z], G2 = sub(G1, mul(A, 0.78)), S = solved(st).J;
+  const r = within(st, "R", { p: G1, aim: c2(sub(G1, add(S.shoulderR, [-0.1, 0.1, 0])), A), palm: [0.05, -0.47, -0.73], pose: "grip", pole: [0.8, -0.6, -0.3] }), l = within(st, "L", { p: G2, aim: c2([-0.35, 0.79, 0.51], A), palm: [-0.49, 0.31, -0.81], pose: "grip", pole: [0.45, -1, -0.5] }); reach(st, "R", r.p, r); reach(st, "L", l.p, l);
+  const oar = { ...rod({ id: "oar", grip: G1, axis: A, colours: OARCOL, prof: [[-1.25, 0.045], [-1.2, 0.058], [0, 0.05], [0.9, 0.056], [1.15, 0.08], [1.4, 0.15], [2.1, 0.17], [2.2, 0.12]] }), long: true }, sg = oar.sign; oar.sign = (p, cam) => ([G1, G2].some((e) => Math.hypot(...sub(p, e)) < 0.34) ? 1 : sg(p, cam)); st.t = t; st.wet = 0.5; st.wind = [0.06 * z, 0];
+  return { people: [st], solids: [oar], at: { blade: add(G1, mul(A, 1.8)) } };
+}
 // ================================================================ ABOVE, the climax (24)
-const SCOOP24 = [[0, 0.17, 0.33, 178, 126, 26, 0], [0.12, 0.13, 0.46, 176, 138, 36, 0.6], [0.27, 0.32, 0.22, 194, 196, 34, 1], [0.41, 0.17, 0.03, 210, 258, 12, 0.95], [0.52, 0, 0, 212, 296, -30, 0.1], [0.66, 0.04, 0.06, 204, 262, -12, 0], [0.84, 0.22, 0.2, 190, 188, 15, 0]];
+const SCOOP24 = [[0, 0.3, 0.36, 176, 124, 26, 0], [0.12, 0.3, 0.44, 174, 134, 36, 0.6], [0.27, 0.42, 0.22, 194, 196, 34, 1], [0.41, 0.2, 0.05, 210, 258, 12, 0.95], [0.52, 0.02, 0.02, 212, 296, -30, 0.1], [0.66, 0.06, 0.06, 204, 262, -12, 0], [0.84, 0.32, 0.2, 190, 188, 15, 0]];
+const ARM24 = (t, dips) => ({ hand: [772, 738], from: [1165, 1290], k: 300, u: bailPhase(t, dips), keys: SCOOP24 });
 export function above(t, s) { // s { water, press, grab, n, dips, face, granFace, rock, z, at, drift, lanterns, rowT }
   const A6 = V.ABOVE.i6, sea = SEA.sea("ABOVE", t, { lanterns: s.lanterns, press: s.press }), b = BO.boat("ABOVE", t, { water: s.water, press: s.press, crack: 1, leak: 0.6, oar: false }), r = FD.ring(t, { grab: s.grab, press: 16, cord: "none", without: [5], look: [790, 700], near: 0 });
-  const mN = make("n24", () => FM.row({ a: NAMI, T: 1.05, face: (q) => ({ look: [0.55, 0.12] }) })), cN = make("cn24", () => aimCam(mN, 0.2, { ...A6.nami, yaw: 20 }, { tilt: 0.3 })), fN = mN.at(t + 0.2);
-  const mG = make("g24", () => FM.plank({ a: GRAN })), cG = make("cg24", () => aimCam(mG, 0.7, { ...A6.gran, yaw: 8 }, { tilt: 0.3 })), fG = mG.at(t + 0.7);
-  const nami = b.wet(scene(fN.people, fN.solids, cN).svg, { x: A6.nami.x, hw: 118, y: 858 }), gran = b.wet(scene(fG.people, fG.solids, cG).svg, { x: A6.gran.x, hw: 165, y: 1210 });
-  const a = arm(t, { hand: [790, 700], k: 330, u: bailPhase(t, s.dips), n: s.n, pull: s.pull ?? 0.6, keys: SCOOP24 });
-  let back = "", front = ""; for (const d of s.dips) { const u = (t - d - 0.3) / 0.78; if (u <= 0 || u >= 1.25) continue; const q = SEA.arc(t, { from: [862, 470], via: [560, 268], to: [262, 590], u, w: 150, seed: 1 + Math.round(d * 10) }); back += q.back; front += q.front; }
-  const body = sea.back + r.behind + sea.mid + G(b.bob, b.back + b.mid + nami + gran + b.front) + r.front + back + a.svg + front + sea.front + scr(sea.light + b.light);
+  const cN = make("cn24", () => aimCam({ at: (q) => rowAcross(q) }, 0, { ...A6.nami, yaw: 22 }, { tilt: 0.3 })), fN = rowAcross(t);
+  const mG = make("g24", () => FM.plank({ a: GRAN, face: { look: [0.5, -0.55] } })), cG = make("cg24", () => aimCam(mG, 0.7, { ...A6.gran, yaw: 8 }, { tilt: 0.3 })), fG = mG.at(t + 0.7); for (const p of [...fN.people, ...fG.people]) p.rim = lampRim(1, 0.8);
+  const nami = b.wet((scene(fN.people, fN.solids, cN).svg), { x: A6.nami.x, hw: 118, y: 872 }), gran = b.wet((scene(fG.people, fG.solids, cG).svg), { x: A6.gran.x, hw: 165, y: 1285 });
+  const a = arm(t, { ...ARM24(t, s.dips), n: s.n, pull: s.pull ?? 0.6 });
+  let back = "", front = ""; for (const d of s.dips) { const u = (t - d - 0.33) / 0.9; if (u <= 0 || u >= 1.25) continue; const f = arm(d + 0.36, ARM24(d + 0.36, s.dips)).at.cup, q = SEA.arc(t, { from: [f[0] - 30, f[1] + 10], via: [560, 335], to: [212, 640], u, w: 150, seed: 1 + Math.round(d * 10) }); back += q.back; front += q.front; }
+  const body = sea.back + r.behind + sea.mid + G(b.bob, b.back + b.mid) + back + front + G(b.bob, nami + gran + b.front) + r.front + a.svg + sea.front + scr(sea.light + b.light);
   return { svg: G(FP.cam(s.z, s.at, s.drift, s.rock), body), at: a.at };
 }
 // ================================================================ THREE: one framing, three places (25)
@@ -95,7 +131,7 @@ export function last(t, s) {
 
 // ================================================================ THE MOTION, shot by shot. e = seconds since this shot began, T = its length
 const D = {
-  24: (e, T, x) => above(e, { water: 0.75, press: 1, grab: 1, lanterns: 0.35, n: 3, dips: [-0.6, ...FP.SCOOPS[24]], z: 1.02 + 0.035 * e / T, at: [540, 800], rock: 0.8 * Math.sin(e * TAU / 2.6) }).svg,
+  24: (e, T, x) => above(e, { water: 0.75, press: 0.7, grab: 1, lanterns: 0.35, n: 2, dips: [-0.6, ...FP.SCOOPS[24]], z: 1.02 + 0.035 * e / T, at: [540, 800], rock: 0.8 * Math.sin(e * TAU / 2.6) }).svg,
   "25a": (e) => three("a", e, { water: 0.72, z: pushHit(e) }),
   "25b": (e) => three("b", e, { water: 0.7, z: pushHit(e), dips: [-0.45, FP.SCOOPS[25][0]] }),
   "25c": (e) => three("c", e, { water: 0.68, z: pushHit(e) }),
@@ -115,4 +151,4 @@ const D = {
   34: (e, T) => last(e, { z: 1.0 + 0.02 * e / T, push: 0, wave: 0 }),
   35: (e, T) => last(2.667 + e, { z: 1.02, push: soft(0.3, T - 0.5, e), wave: clamp((e - 1.8) / 1.6), clear: { x: 540, w: 0 } }),
 };
-export function draw(shot, t, x) { resetIds(); const e = t - x.t0; return D[shot](e, x.t1 - x.t0, x); }
+export function draw(shot, t, x) { resetIds(); const e = t - x.t0; return slim(D[shot](e, x.t1 - x.t0, x)); }
