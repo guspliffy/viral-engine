@@ -86,18 +86,18 @@ function archPts({ root, l, out = 1, to, pat = 0, curl = 0, aim = -90, spring = 
   let da = ((flat - an + 540) % 360) - 180; const start = an + da * .35 * (1 - pat * .5);
   return resample([...body, ...walk(body[n - 1], start, tipL, 14, (da * 1.2) * (1 - pat * .6) - turn * curl * 160, -turn * (20 + 560 * curl) - turn * pat * 40)], 26);
 }
-const profile = (s, young) => (.74 + .32 * Math.sin(Math.min(1, s * 1.5 + .12) * Math.PI * .62)) * (s < .62 ? 1 : 1 - .86 * Math.pow((s - .62) / .38, 1.55));
+const profile = (s, young) => (.74 + .32 * Math.sin(Math.min(1, s * 1.5 + .12) * Math.PI * .62)) * (s < .5 ? 1 : 1 - .9 * Math.pow((s - .5) / .5, 1.7));
 function paint(C, w, o) {
-  const N = C.length - 1, y = o.young ?? 0, seed = o.seed ?? 4, H = [], Hd = [], Hs = [], amp = w * lerp(.7, .55, y);
-  const T = C.map(([x, yy], i) => { const s = i / N, cw = w * profile(s, y) * (o.cut ? clamp(.55 + s * 9, 0, 1) : 1); return [x, yy, cw, amp * (1.1 - .45 * s), amp * (1.05 - .4 * s)]; });
+  const N = C.length - 1, y = o.young ?? 0, seed = o.seed ?? 4, H = [], Hd = [], Hs = [], amp = w * lerp(.82, .74, y);
+  const T = C.map(([x, yy], i) => { const s = i / N, cw = w * profile(s, y) * (o.cut ? clamp(.55 + s * 9, 0, 1) : 1); const a = C[Math.max(0, i - 2)], b = C[Math.min(N, i + 2)], q = unit([x - a[0], yy - a[1] + 1e-6]), r = unit([b[0] - x, b[1] - yy + 1e-6]), calm = i < 2 || i > N - 2 ? 1 : 1 - .72 * clamp((1 - (q[0] * r[0] + q[1] * r[1])) * 2.2); return [x, yy, cw, amp * (1.1 - .6 * s) * calm, amp * (1.05 - .6 * s) * calm]; });
   const lt = { ...LIGHT, ...o.light }, dirs = T.map((p, i) => unit([T[Math.min(N, i + 1)][0] - T[Math.max(0, i - 1)][0], T[Math.min(N, i + 1)][1] - T[Math.max(0, i - 1)][1]]));
-  for (let j = 0; j < 58; j++) { const s = .03 + .9 * ((j * .618) % 1), v = 1.55 * (hash(seed + j, 5) - .5), i = Math.min(N - 1, Math.floor(s * N)), u = s * N - i, a = T[i], b = T[i + 1], cw = lerp(a[2], b[2], u), [tx, ty] = dirs[i], nx = ty, ny = -tx, L = w * (.6 + .7 * hash(seed + j, 9)) * (1 - .4 * s), x = lerp(a[0], b[0], u) + nx * cw * v, yy = lerp(a[1], b[1], u) + ny * cw * v;
-    const q = nx * v * lt.c[0] + ny * v * lt.c[1], h = [x, yy, (tx + nx * v * .34) * L, (ty + ny * v * .34) * L, w * (.05 + .06 * hash(j, 2)), .1 * Math.sign(v || 1)]; (q > .2 ? (j % 3 ? H : Hs) : j % 4 === 1 ? H : Hd).push(h); }
+  for (let j = 0; j < 58; j++) { const s = .03 + .9 * ((j * .618) % 1), v = 1.55 * (hash(seed + j, 5) - .5), i = Math.min(N - 1, Math.floor(s * N)), u = s * N - i, a = T[i], b = T[i + 1], cw = lerp(a[2], b[2], u), [tx, ty] = dirs[i], nx = ty, ny = -tx, L = w * (.8 + .9 * hash(seed + j, 9)) * (1 - .4 * s), x = lerp(a[0], b[0], u) + nx * cw * v, yy = lerp(a[1], b[1], u) + ny * cw * v;
+    const q = nx * v * lt.c[0] + ny * v * lt.c[1], h = [x, yy, (tx + nx * v * .34) * L, (ty + ny * v * .34) * L, w * (.06 + .07 * hash(j, 2)), .1 * Math.sign(v || 1)]; (q > .2 ? (j % 3 ? H : Hs) : j % 4 === 1 ? H : Hd).push(h); }
   const lit = y > 0 ? mix(M.furL, M.skinBL, .55 * y) : M.furL;
   const inner = hairs(H, lit) + hairs(Hd, M.furD) + hairs(Hs, y ? mix(lit, lt.cc ?? M.rimC, .3) : lt.cc ?? M.rimC, y ? 1 : .4 * lt.ca) + (o.stripe ?? "");
   const cap = o.cut ? "round" : "open", P = tubeP(T, { tip: "round", root: cap }); if (o.cut) { P[0][2] = P[P.length - 1][2] = amp * 1.5; P[0][3] = -1; P[P.length - 1][3] = 1; }
-  const over = o.cut ? hairs([0, 1, 2, 3, 4, 5, 6].map((j) => { const v = (j - 3) / 3.2, [tx, ty] = dirs[0], a = T[1]; return [a[0] + ty * a[2] * v, a[1] - tx * a[2] * v, -tx * w * (1.05 + .5 * hash(j, 7)) + ty * v * w * .4, -ty * w * (1.05 + .5 * hash(j, 7)) - tx * v * w * .4, w * .34, .08]; }), M.furD) : "";
-  const c = coat(P, { k: w * 5, every: 2, seed, light: o.light, sh: [w * .36, w * .22], hi: [w * 1.35, w * .85], cols: { lit: mix(M.fur, lit, .6) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.075, .085, y), rim: o.rim ?? 1 });
+  const over = o.cut ? hairs([0, 1, 2, 3, 4, 5, 6].map((j) => { const v = (j - 3) / 3.2, [tx, ty] = dirs[0], a = T[1]; return [a[0] + ty * a[2] * v * .8 + tx * w * .3, a[1] - tx * a[2] * v * .8 + ty * w * .3, -tx * w * (.95 + .5 * hash(j, 7)) + ty * v * w * .3, -ty * w * (.95 + .5 * hash(j, 7)) - tx * v * w * .3, w * .62, .08]; }), M.furD) : "";
+  const c = coat(P, { k: w * 5, every: 5, vary: 2.3, lay: .4, seed, light: o.light, sh: [w * .36, w * .22], hi: [w * 1.35, w * .85], cols: { lit: mix(M.fur, lit, .6) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.075, .085, y), rim: o.rim ?? 1 });
   return { svg: over + c.svg, T };
 }
 export function tail(o) {

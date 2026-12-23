@@ -1,0 +1,18 @@
+# Triage of proof/bodies.mjs (A2). Looked at in it-bodies.jpg and it-moves.jpg (12 fps).
+intended * ELBOW_UP * spider arms: the elbows stand high above the back by design (DESIGN.md)
+intended rise ARM_POP * joint after joint it unfolds, then the hand catches it 3 f too late: that jerk is the shot
+intended rise HAND_POP it.R the too-late grab at the beam takes 3 frames by design
+intended footend ARM_POP * it unfolds 2.7 m high, then the claw drops on the footboard with a tock
+intended footend HAND_POP it.R the claw drops on the footboard in a third of a second
+intended pour ARM_POP * tar runs fast: the whole body goes 670 px in one second
+intended pour HAND_POP * the hands run ahead with the body, whole crossing in one second
+intended gone ARM_POP * the arm lets go of the board and drops into the gap
+intended gone HAND_POP * the last claw lets go and is gone in 3 frames
+intended gone HAND_IN_FACE it.L the claws hang on the lip in front of the sinking head, nearer to us
+intended drag ARM_POP it.R the planted hand comes after the body too late, then snaps to its new place
+intended drag HAND_POP it.R the planted hand comes after the body too late, then snaps to its new place
+intended drag HAND_EDGE it.R the view PL.DRAG puts its head at x 800, so the far hand works at the picture edge
+intended jump * * five frames from small to the full picture, by the shot spec 22a
+intended over CROSS it.R seen from above: the claw stands beside Ada's head, under its own chest
+# headcheck (it has no triage file): HEAD_TILT, all shots: intended: the head hangs forward and down from a neck that comes from above or behind, never upright on it.
+#   NECK_POP / HEAD_POP rise, footend, pour, gone, jump: intended: unfolding, tar and the 5-frame jump move the whole body that fast; the head stays on its neck (no NECK_GAP, NECK_LONG or NECK_SHORT).

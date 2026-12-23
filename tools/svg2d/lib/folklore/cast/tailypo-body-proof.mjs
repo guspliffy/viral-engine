@@ -28,7 +28,7 @@ const SHEETS = {
     for (const q of [.6, 1.5]) put(`cut q ${q}`, TT.tail(TT.cutAt(q, { x: 600, y: 1240 })), TP.M.wallD, undefined, floor(380));
     TP.mood("gold"); const q = `<rect y="0" width="1080" height="1920" fill="${TP.M.q2}"/><rect x="540" y="0" width="540" height="960" fill="${TP.M.q3}"/><rect x="0" y="960" width="540" height="960" fill="${TP.M.q1}"/>`;
     s += cell((n % 6) * W, Math.floor(n / 6) * H, W, H, img("key-I8.jpg", 0, 0, 1080), "I8", [540, 620, 540, 960]); n++;
-    put("strip UNDER", TT.tail({ pts: V.UNDER.tail, w: 78 }), TP.M.bed, [540, 620, 540, 960], q);
+    put("strip UNDER", TT.tail({ pts: V.UNDER.tail, w: 66 }), TP.M.bed, [540, 620, 540, 960], q);
     const pp = [...V.PINCH.path].reverse(); put("PINCH loose", TT.tail({ pts: pp, w: 62 }), undefined, undefined, q); put("PINCH tight", TT.tail({ pts: pp, w: 62, tight: 1 }), undefined, undefined, q);
     const st = [[760, 1390], [705, 1470], [620, 1500], [540, 1470]]; put("BED strip tip up", TT.tail({ pts: st, tipLift: 1 }), undefined, [380, 1200, 500, 889], q);
     TP.mood("eve"); const h = TT.hair({ x: 520, y: 700, l: 620, t: .3, w: 6, shine: .4 }), h2 = TT.hair({ x: 700, y: 700, to: [900, 900], sag: 40, w: 6, rest: 500 }); put("hair", { svg: h.svg + h2.svg }, TP.M.wall);
@@ -46,7 +46,7 @@ const SHEETS = {
     TP.mood("last"); const fb = `<rect x="60" y="${V.FOOTEND.footboard.y}" width="960" height="900" fill="${TP.M.bed}"/>`; put("stand front", TB.body("stand", it(V.FOOTEND, { view: "front", claws: [860, V.FOOTEND.footboard.y] }), {}), "last", "", fb);
     TP.mood("fire"); for (const u of [.06, .3, .5, .8]) put(`pour ${u}`, TB.body("pour", { ...V.POUR, u }, {}), "fire", floor(560) + gapD(V.POUR.gap), "", TP.M.wallD);
     TP.mood("last"); for (const u of [.1, .55, .9]) put(`gone ${u}`, TB.body("pour", { ...V.GONE, u, back: true }, {}), "last", floor(560) + gapD(V.GONE.gap), "", TP.M.wallD);
-    for (const phase of [0, .55]) put(`drag ${phase}`, TB.body("drag", it(V.DRAG, { gap: { ...V.DRAG.gap, w: 440, h: 130 }, fist: [560, 1290], phase }), {}), "last", floor(620) + gapD(V.DRAG.gap, 440, 130), "", TP.M.wallD);
+    for (const phase of [.25]) put(`drag ${phase}`, TB.body("drag", it(V.DRAG, { gap: { ...V.DRAG.gap, w: 440, h: 130 }, fist: [560, 1290], phase }), {}), "last", floor(620) + gapD(V.DRAG.gap, 440, 130), "", TP.M.wallD);
     for (const u of [.4, 1]) put(`jump ${u}`, TB.body("jump", it(V.JUMP, { u }), {}), "last");
     put("over", TB.body("over", it(V.ABOVE, { claws: V.ABOVE.claws }), {}), "last", `<ellipse cx="520" cy="930" rx="150" ry="180" fill="${TP.M.skin}"/>`, "", TP.M.pillowD);
     put("lookBack", TB.body("lookBack", it(V.BACK, { stumpAt: [860, 960] }), { yaw: 120 }), "last");
