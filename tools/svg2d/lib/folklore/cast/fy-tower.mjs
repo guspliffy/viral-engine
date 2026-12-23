@@ -8,7 +8,7 @@
 // How it is made: one man is typed point by point off crop-tower (crop px, origin = where he stands) and cut into overlapping symbols; the tower places them from the lowest man up, each one on the shoulders below him.
 import * as FY from "../../legend-fy-look.mjs";
 import * as FP from "../../legend-fy-plan.mjs";
-import { hand, path, poly, sample, tubePts, taperLine, f1, l2, ease, wristHW } from "./fy-hands.mjs";
+import { hand, path, poly, sample, tubePts, taperLine, f1, l2, ease } from "./fy-hands.mjs";
 import { deadHead, shells, shell } from "./fy-dead-head.mjs";
 const { M, E, hash, clamp, lerp, mix } = FY, D = Math.PI / 180, TAU = Math.PI * 2;
 export const SWAY = (t) => Math.sin(t / 4.2 * TAU);   // the ONE rhythm of the dead
@@ -87,8 +87,8 @@ function armParts(t, far) {
   let sl = S([[-0.2, -0.3], [0.15, -0.24], [0.5, -0.2], [0.86, -0.25, 1], [0.84, 0.05], [0.88, 0.3], [0.97, 0.54 + z, 1], [0.86, 0.49 + z, 1], [0.8, 0.6 + z, 1], [0.7, 0.52 + z, 1], [0.42, 0.55], [0.12, 0.58], [-0.15, 0.42]], robe);
   if (!far) { sl += P0(path([[0.1, 0.55], [0.28, 0.22], [0.6, 0.18], [0.84, 0.12], [0.88, 0.3], [0.95, 0.5 + z], [0.86, 0.46 + z], [0.8, 0.56 + z], [0.7, 0.49 + z], [0.42, 0.52]].map(W)), robeD) + L([[0.0, -0.25], [0.3, -0.19], [0.56, -0.16], [0.81, -0.2]], 4, mix(robeL, M.glint, 0.4)) + L([[0.75, -0.14], [0.76, 0.1], [0.81, 0.4]], 2.3, robeL, ' stroke-dasharray="7 5"') + L([[0.02, -0.05], [0.22, 0.12], [0.3, 0.34]], 2.2, INK) + L([[0.34, -0.1], [0.46, 0.06], [0.5, 0.2]], 2, INK) + P0(path([[0.36, 0.34], [0.58, 0.31], [0.66, 0.41], [0.55, 0.49], [0.38, 0.47]].map(W)), C("robeP"));
     for (let i = 0; i < 3; i++) { const x = [0.42, 0.72, 0.93][i] * U, y = [55, 53, 54][i], q = Math.sin(t * 2.6 + i * 2) * 2, l = [22, 34, 17][i]; sl += `<path d="M${x - 3} ${y}q${f1(2 + q)} ${l / 2} ${f1(2 + q)} ${l}q2 ${-l / 2} 3 ${-l}Z" fill="${M.glint}" opacity=".75"/>`; } }
-  const hw = wristHW("dead") * U * 0.98, fa = tubePts([[-10, 0], [35, 1], [75, 0], [U * L2, 0]], (u) => lerp(14.5, hw, u), { tip: false, root: true }), hd = hand("open", { x: U * L2, y: 0, k: U * 0.98, ang: 8, side: -1, fdir: 0, t, plain: true, wet: 0, fore: 0.04, lw: w, far: 0, tone: { f: sk, s: skS, d: mix(skS, sk, 0.15), l: C("dskinL"), i: INK }, light: [0.2, 1] });
-  const fore = P0(path(fa), sk, ` stroke="${INK}" stroke-width="${f1(w * 2)}" paint-order="stroke"`) + (far ? "" : P0(path([[-8, 13], [30, 14], [70, 10], [108, 8], [108, 3], [70, 4], [30, 5], [-8, 4]]), skS) + LN([[20, -3], [55, -2], [88, -3]], 1.6, skS)) + hd.svg;
+  const hd = hand("open", { x: U * L2, y: 0, k: U * 0.98, ang: 8, side: -1, fdir: 0, t, plain: true, wet: 0, fore: 0.04, lw: w, far: 0, tone: { f: sk, s: skS, d: mix(skS, sk, 0.15), l: C("dskinL"), i: INK }, light: [0.2, 1] }), fa = tubePts([[-10, 0], [35, 1], [75, 0], [U * L2, 0]], (u) => lerp(14.5, hd.at.hw - 0.8, u), { tip: false, root: true });
+  const fore = P0(path(fa), sk, ` stroke="${INK}" stroke-width="${f1(w * 2)}" paint-order="stroke"`) + (far ? "" : P0(path([[-8, 13], [30, 14], [70, 10], [109, 8], [90, 5], [70, 4], [30, 5], [-8, 4]]), skS) + LN([[20, -3], [55, -2], [88, -3]], 1.6, skS)) + hd.svg;
   return { back, sl, fore };
 }
 const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
@@ -158,7 +158,7 @@ function wellMan(t, v, sy) {
   const U2 = 240, W = (p) => p[2] ? [p[0] * U2, p[1] * U2, 1] : [p[0] * U2, p[1] * U2], T2 = (a) => { const r = []; for (let i = 0; i < a.length; i += 2) r.push(W([a[i], a[i + 1]])); return r; }, P = (a) => path(T2(a)), w = 5.2, S = (a, f) => P0(P(a), f, ` stroke="${E.ink}" stroke-width="${f1(w * 2)}" paint-order="stroke" stroke-linejoin="round"`), F = (a, f, x) => P0(P(a), f, x), L = (a, ww, c, x) => LN(T2(a), ww, c, x), h1 = (i) => hash(v * 9.7 + i * 2.3);
   const robe = mix(M.robe, M.robeL, 0.12), sk = mix(M.dskin, M.dskinL, 0.2), tr = mix(robe, M.far1D, 0.55), dash = ' stroke-dasharray="14 10"', z = (i) => Math.sin(t * 3 + i * 1.4 + v) * 0.012;
   // legs and feet, far below him
-  let b = [-1, 1].map((q) => S([q * 0.16, 1.3, q * 0.23, 1.3, q * 0.25, 1.4, q * 0.245, 1.475, q * 0.205, 1.5, q * 0.16, 1.48, q * 0.14, 1.4], mix(sk, M.dskinS, 0.7)) + L([q * 0.19, 1.44, q * 0.19, 1.49], 3, E.ink) + L([q * 0.22, 1.43, q * 0.222, 1.485], 3, E.ink) + S([q * 0.02, 1.02, q * 0.27, 1.0, q * 0.3, 1.16, q * 0.27, 1.36, q * 0.23, 1.32, q * 0.19, 1.37, q * 0.14, 1.33, q * 0.12, 1.2], mix(tr, M.deep, 0.25)) + F([q * 0.02, 1.04, q * 0.14, 1.06, q * 0.19, 1.2, q * 0.19, 1.36, q * 0.14, 1.32, q * 0.12, 1.2], mix(tr, M.deep, 0.55))).join("");
+  let b = [-1, 1].map((q) => S([q * 0.16, 1.3, q * 0.23, 1.3, q * 0.25, 1.4, q * 0.245, 1.475, q * 0.205, 1.5, q * 0.16, 1.48, q * 0.14, 1.4], mix(sk, M.dskinS, 0.7)) + L([q * 0.19, 1.44, q * 0.19, 1.49], 2, M.dskinD) + L([q * 0.22, 1.43, q * 0.222, 1.485], 2, M.dskinD) + S([q * 0.02, 1.02, q * 0.27, 1.0, q * 0.3, 1.16, q * 0.27, 1.36, q * 0.23, 1.32, q * 0.19, 1.37, q * 0.14, 1.33, q * 0.12, 1.2], mix(tr, M.deep, 0.25)) + F([q * 0.02, 1.04, q * 0.14, 1.06, q * 0.19, 1.2, q * 0.19, 1.36, q * 0.14, 1.32, q * 0.12, 1.2], mix(tr, M.deep, 0.55))).join("");
   // the open jacket from above, the chest in it
   b += S([-0.5, 0.52, -0.2, 0.44, 0.2, 0.44, 0.5, 0.52, 0.46, 0.8, 0.42, 1.12, 0.3, 1.1, 0.1, 1.14, -0.12, 1.1, -0.3, 1.15, -0.42, 1.1, -0.46, 0.8], M.robeD) + S([-0.2, 0.42, 0.2, 0.42, 0.29, 0.6, 0.28, 0.85, 0.22, 1.06, 0, 1.1, -0.22, 1.06, -0.28, 0.85, -0.29, 0.6], sk) + F([-0.29, 0.56, -0.12, 0.6, -0.1, 0.78, -0.17, 0.9, -0.14, 1.06, -0.22, 1.05, -0.28, 0.85], M.dskinS) + F([0.29, 0.56, 0.1, 0.62, 0.09, 0.78, 0.17, 0.9, 0.14, 1.06, 0.22, 1.05, 0.28, 0.85], M.dskinD);
   for (let i = 0; i < 5; i++) { const y = 0.585 + i * 0.05, d = 0.21 + 0.012 * i; for (const q of [-1, 1]) b += P0(path(tubePts(T2([q * 0.02, y - 0.012, q * d * 0.55, y - 0.022, q * d, y + 0.02 + 0.006 * i]), (u) => U2 * (0.015 - 0.005 * u))), q < 0 ? sk : mix(sk, M.dskinS, 0.35)); }
@@ -178,9 +178,9 @@ function wellArm(t) {
   const U2 = 240, W = (p) => p[2] ? [p[0] * U2, p[1] * U2, 1] : [p[0] * U2, p[1] * U2], w = 5.2, S = (P, f) => P0(path(P.map(W)), f, ` stroke="${E.ink}" stroke-width="${f1(w * 2)}" paint-order="stroke" stroke-linejoin="round"`), robe = mix(M.robe, M.robeL, 0.12), sk = mix(M.dskin, M.dskinL, 0.2), L = (P, ww, c, x) => LN(P.map(W), ww, c, x);
   let s = S([[0.2, -0.27], [0.36, -0.36], [0.5, -0.34], [0.54, -0.16], [0.44, -0.08], [0.24, -0.1]], mix(M.robeD, M.hole, 0.4));
   const wr = [0.52, -0.92], C = [[0.3, -0.15], [0.42, -0.38], [0.49, -0.65], wr].map(W);
-  s += P0(path(tubePts(C, (u) => lerp(15, 27, u), { tip: false, root: true })), sk, ` stroke="${E.ink}" stroke-width="${f1(w * 2)}" paint-order="stroke"`) + P0(path(tubePts(C.map(([x, y], i) => [x + 9 + i * 0.6, y + 2]), (u) => lerp(5, 9, u), { tip: false })), M.dskinS) + L([[0.42, -0.45], [0.475, -0.65], [0.5, -0.8]], 2.6, M.dskinS);
-  s += S([[-0.12, -0.06], [0.02, -0.17], [0.18, -0.3], [0.27, -0.24, 1], [0.32, -0.17], [0.42, -0.14], [0.53, -0.18, 1], [0.5, -0.06, 1], [0.55, 0.0, 1], [0.42, 0.08], [0.24, 0.2], [0.05, 0.26], [-0.08, 0.2]], robe) + P0(path([[0.04, 0.22], [0.16, 0.08], [0.33, 0.0], [0.5, -0.1], [0.53, -0.01], [0.42, 0.06], [0.24, 0.18]].map(W)), M.robeD) + L([[-0.04, -0.07], [0.08, -0.16], [0.2, -0.26]], 7, mix(M.robeL, M.glint, 0.4)) + L([[0.24, -0.18], [0.32, -0.1], [0.45, -0.09]], 4, M.robeL, ' stroke-dasharray="14 10"') + L([[0.06, -0.04], [0.16, 0.02], [0.2, 0.12]], 3.6, E.ink);
   const h = hand("ask", { x: wr[0] * U2, y: wr[1] * U2, k: U2 * 1.12, ang: -84, side: -1, fdir: -82, t, wet: 0.6, fore: 0.05, lw: w, light: [-0.3, -0.9], tone: { f: sk, s: mix(M.dskinS, M.dskin, 0.25), d: mix(M.dskinS, sk, 0.15), l: M.dskinL } });
+  s += P0(path(tubePts(C, (u) => lerp(15, h.at.hw - 1.6, u), { tip: false, root: true })), sk, ` stroke="${E.ink}" stroke-width="${f1(w * 2)}" paint-order="stroke"`) + P0(path(tubePts(C.map(([x, y], i) => [x + [8, 10, 12, 19][i], y + 2]), (u) => u > 0.9 ? 1 : lerp(6, 8, u), { tip: false })), M.dskinS) + L([[0.42, -0.45], [0.475, -0.65], [0.5, -0.8]], 2.6, M.dskinS);
+  s += S([[-0.12, -0.06], [0.02, -0.17], [0.18, -0.3], [0.27, -0.24, 1], [0.32, -0.17], [0.42, -0.14], [0.53, -0.18, 1], [0.5, -0.06, 1], [0.55, 0.0, 1], [0.42, 0.08], [0.24, 0.2], [0.05, 0.26], [-0.08, 0.2]], robe) + P0(path([[0.04, 0.22], [0.16, 0.08], [0.33, 0.0], [0.5, -0.1], [0.53, -0.01], [0.42, 0.06], [0.24, 0.18]].map(W)), M.robeD) + L([[-0.04, -0.07], [0.08, -0.16], [0.2, -0.26]], 7, mix(M.robeL, M.glint, 0.4)) + L([[0.24, -0.18], [0.32, -0.1], [0.45, -0.09]], 4, M.robeL, ' stroke-dasharray="14 10"') + L([[0.06, -0.04], [0.16, 0.02], [0.2, 0.12]], 3.6, E.ink);
   return s + h.svg;
 }
 export function well(t, st = {}) {
@@ -198,12 +198,12 @@ export function well(t, st = {}) {
       m += use(g + "b" + v, o) + arm(-1) + arm(1); hd += use(g + "h" + v, mul(o, RT(0, 0, SWAY(t - 0.2) * 2.4, 1.06))); }
     s += m + faces; faces = hd;
     // the water between two layers: every layer below is a step bluer and darker
-    if (i > 0 && R < 1100) s += rect(M.fog2, ` opacity="${f1(clamp(0.3 * clamp((1100 - R) / 500)) * 100) / 100}"`);
+    if (i > 0 && R < 1100) s += rect(M.fog2, ` opacity="${f1(clamp(0.38 * clamp((1000 - R) / 500)) * 100) / 100}"`);
     if (i === i0 + 4) s += motes(t, eye, fall, 14, 5, 0.7);
     if (i === i0) s += faces;
   }
   s += `<radialGradient id="${b}" gradientUnits="userSpaceOnUse" cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="330"><stop offset="0" stop-color="${M.hole}"/><stop offset=".1" stop-color="${M.hole}" stop-opacity=".95"/><stop offset=".45" stop-color="${M.deep}" stop-opacity=".5"/><stop offset="1" stop-color="${M.deep}" stop-opacity="0"/></radialGradient>${rect(`url(#${b})`)}`;
-  if (lamp > 0) s += `<radialGradient id="${c}" gradientUnits="userSpaceOnUse" cx="${V.x + 60}" cy="${V.y - 60}" r="1050"><stop offset=".42" stop-color="${E.lamp}" stop-opacity="0"/><stop offset=".72" stop-color="${E.lamp}" stop-opacity="${f1(lamp * 14 * clamp(1 - fall * 0.7)) / 100}"/><stop offset="1" stop-color="${E.lamp}" stop-opacity="${f1(lamp * 26 * clamp(1 - fall * 0.7)) / 100}"/></radialGradient>${rect(`url(#${c})`, ' style="mix-blend-mode:screen"')}`;
+  if (lamp > 0) s += `<radialGradient id="${c}" gradientUnits="userSpaceOnUse" cx="${V.x + 60}" cy="${V.y - 60}" r="1050"><stop offset=".42" stop-color="${E.lamp}" stop-opacity="0"/><stop offset=".72" stop-color="${E.shoreLamp}" stop-opacity="${f1(lamp * 34 * clamp(1 - fall * 0.7)) / 100}"/><stop offset="1" stop-color="${E.shoreLamp}" stop-opacity="${f1(lamp * 60 * clamp(1 - fall * 0.7)) / 100}"/></radialGradient>${rect(`url(#${c})`, ' style="mix-blend-mode:overlay"')}`;
   return s + motes(t, eye, fall, 26, 9, 1.5);
 }
 // bubbles and silt that come up past us out of the middle

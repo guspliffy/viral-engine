@@ -20,6 +20,7 @@ const A = {
   async tower(v) { FY.resetIds(); const a = frame("under", () => TW.tower(1.2, {})), b = frame("under", () => TW.tower(3.4, { bend: bendF(1) })); console.log("tower", kb(a.s), kb(b.s));
     await shot("tower-" + v, 3 * 1088, 1920, grid([a.all, b.all], 2) + `<image href="${img("crop-tower.jpg")}" x="2176" y="0" width="1080" height="1395"/>`, +process.argv[4] || 1200); },
   async well(v) { const c = [[0.4, 0], [1.2, 0.35], [2, 0.75]].map(([t, fall]) => { FY.resetIds(); const a = frame("under", () => TW.well(t, { fall })); console.log("well", kb(a.s)); return a.all; }); await shot("well-" + v, 3 * 1088, 1920, grid(c, 3), 1700); },
+  async wone(v) { FY.resetIds(); const a = frame('under', () => TW.well(0.4, { fall: +(process.argv[4] ?? 0) })); await shot('wone-' + v, 1080, 1920, a.all, 1920); },
   async one(v) { FY.resetIds(); const a = frame("under", () => TW.tower(1.2, {})); await shot("one-" + v, 1080, 1920, a.all, 1900); },
 };
 await A[process.argv[2]](process.argv[3] ?? "a");
