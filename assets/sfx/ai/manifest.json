@@ -35826,6 +35826,445 @@
    "license": "free for any use (theremin.music.uiowa.edu)",
    "replaces": null,
    "note": "17 exact notes C2-C5: write a tune instead of generating one"
+  },
+  {
+   "id": "sc-bell",
+   "kind": "sfx",
+   "files": [
+    "sc-bell/sc-bell-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "bell",
+    "church",
+    "toll"
+   ],
+   "durationSec": 12.0,
+   "prompt": [
+    "one single stroke of a small old church bell, close, long clean ring, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-bell/sc-bell-01.ogg",
+     "sec": 12.0,
+     "source": "https://freesound.org/s/57070/",
+     "by": "dADDoiT",
+     "title": "sorana bells_uno_casa.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-scream",
+   "kind": "sfx",
+   "files": [
+    "sc-scream/sc-scream-01.ogg",
+    "sc-scream/sc-scream-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "scream",
+    "girl",
+    "horror"
+   ],
+   "durationSec": 5.44,
+   "prompt": [
+    "a young girl screaming in terror, several screams one after the other, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-scream/sc-scream-01.ogg",
+     "sec": 6.09,
+     "source": "https://freesound.org/s/139087/",
+     "by": "arjanvanhoorn0181",
+     "title": "Young Girl Screaming (2)"
+    },
+    {
+     "file": "sc-scream/sc-scream-02.ogg",
+     "sec": 4.8,
+     "source": "https://freesound.org/s/139086/",
+     "by": "arjanvanhoorn0181",
+     "title": "Young Girl Screaming (1) .MP3"
+    }
+   ]
+  },
+  {
+   "id": "sc-laugh",
+   "kind": "sfx",
+   "files": [
+    "sc-laugh/sc-laugh-01.ogg",
+    "sc-laugh/sc-laugh-02.ogg",
+    "sc-laugh/sc-laugh-03.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "child",
+    "warm"
+   ],
+   "durationSec": 4.82,
+   "prompt": [
+    "a child laughing for real"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-laugh/sc-laugh-01.ogg",
+     "sec": 5.0,
+     "source": "https://freesound.org/s/428504/",
+     "by": "Santiaro99",
+     "title": "25-Risa niño.wav"
+    },
+    {
+     "file": "sc-laugh/sc-laugh-02.ogg",
+     "sec": 8.58,
+     "source": "https://freesound.org/s/434108/",
+     "by": "thenudo",
+     "title": "8 year old boy laughing mix"
+    },
+    {
+     "file": "sc-laugh/sc-laugh-03.ogg",
+     "sec": 0.88,
+     "source": "https://freesound.org/s/427718/",
+     "by": "lemigoga",
+     "title": "01. Risita niña.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-glass-squeak",
+   "kind": "sfx",
+   "files": [
+    "sc-glass-squeak/sc-glass-squeak-01.ogg",
+    "sc-glass-squeak/sc-glass-squeak-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "squeak",
+    "skin"
+   ],
+   "durationSec": 3.25,
+   "prompt": [
+    "wet skin squeaking slowly down a pane of glass, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-glass-squeak/sc-glass-squeak-01.ogg",
+     "sec": 3.2,
+     "source": "https://freesound.org/s/148949/",
+     "by": "Adam_N",
+     "title": "Squeak_window_1.wav"
+    },
+    {
+     "file": "sc-glass-squeak/sc-glass-squeak-02.ogg",
+     "sec": 3.3,
+     "source": "https://freesound.org/s/148948/",
+     "by": "Adam_N",
+     "title": "Squeak_window_2.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-window-break",
+   "kind": "sfx",
+   "files": [
+    "sc-window-break/sc-window-break-01.ogg",
+    "sc-window-break/sc-window-break-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "break",
+    "window"
+   ],
+   "durationSec": 4.48,
+   "prompt": [
+    "a window pane broken in, big, falling glass, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-window-break/sc-window-break-01.ogg",
+     "sec": 3.96,
+     "source": "https://freesound.org/s/173601/",
+     "by": "gevaroy",
+     "title": "021.wav"
+    },
+    {
+     "file": "sc-window-break/sc-window-break-02.ogg",
+     "sec": 5.0,
+     "source": "https://freesound.org/s/173608/",
+     "by": "gevaroy",
+     "title": "015.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-shovel",
+   "kind": "sfx",
+   "files": [
+    "sc-shovel/sc-shovel-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shovel",
+    "earth"
+   ],
+   "durationSec": 0.75,
+   "prompt": [
+    "a shovel pushed into loose gritty stuff and tipped out, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-shovel/sc-shovel-01.ogg",
+     "sec": 0.75,
+     "source": "https://freesound.org/s/386145/",
+     "by": "ldezem",
+     "title": "Forge - Adding coal shortest"
+    }
+   ]
+  },
+  {
+   "id": "sc-snow-step",
+   "kind": "sfx",
+   "files": [
+    "sc-snow-step/sc-snow-step-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "snow",
+    "steps"
+   ],
+   "durationSec": 6.6,
+   "prompt": [
+    "slow steps in dry crunchy snow, foley"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-snow-step/sc-snow-step-01.ogg",
+     "sec": 6.6,
+     "source": "https://freesound.org/s/187381/",
+     "by": "jamesrodavidson",
+     "title": "Foley Snow Footsteps .wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-scared",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-scared/sc-breath-scared-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "scared"
+   ],
+   "durationSec": 9.0,
+   "prompt": [
+    "frightened shaky breathing, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-scared/sc-breath-scared-01.ogg",
+     "sec": 9.0,
+     "source": "https://freesound.org/s/434548/",
+     "by": "TheCurlyOne",
+     "title": "Scared Breathing 2.flac"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-in",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-in/sc-breath-in-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "inhale"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "one long breath in, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-in/sc-breath-in-01.ogg",
+     "sec": 2.0,
+     "source": "https://freesound.org/s/394732/",
+     "by": "inseedee",
+     "title": "inhale"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-out",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-out/sc-breath-out-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "exhale"
+   ],
+   "durationSec": 1.4,
+   "prompt": [
+    "one soft breath out, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-out/sc-breath-out-01.ogg",
+     "sec": 1.4,
+     "source": "https://freesound.org/s/398944/",
+     "by": "carroll27",
+     "title": "151920_carroll27_exhale_mono.aif"
+    }
+   ]
+  },
+  {
+   "id": "sc-barefeet",
+   "kind": "sfx",
+   "files": [
+    "sc-barefeet/sc-barefeet-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "steps",
+    "barefoot"
+   ],
+   "durationSec": 12.0,
+   "prompt": [
+    "dirty bare feet slapping on a hard floor, quick steps, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-barefeet/sc-barefeet-01.ogg",
+     "sec": 12.0,
+     "source": "https://freesound.org/s/272541/",
+     "by": "sturmankin",
+     "title": "lino_00c_dirtybarefeet_run.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-thump-soil",
+   "kind": "sfx",
+   "files": [
+    "sc-thump-soil/sc-thump-soil-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thump",
+    "earth",
+    "stamp"
+   ],
+   "durationSec": 6.0,
+   "prompt": [
+    "a dull thump on bare soil, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-thump-soil/sc-thump-soil-01.ogg",
+     "sec": 6.0,
+     "source": "https://freesound.org/s/386007/",
+     "by": "kessir",
+     "title": "Rabbit Thump on Soil"
+    }
+   ]
+  },
+  {
+   "id": "sc-fizz",
+   "kind": "sfx",
+   "files": [
+    "sc-fizz/sc-fizz-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "fizz",
+    "chalk",
+    "hiss"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "fizzing carbonated water, small dense bubbles, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-fizz/sc-fizz-01.ogg",
+     "sec": 8.0,
+     "source": "https://freesound.org/s/386438/",
+     "by": "giddster",
+     "title": "Water, carbonated, pouring into glass"
+    }
+   ]
+  },
+  {
+   "id": "sc-metal-screech",
+   "kind": "sfx",
+   "files": [
+    "sc-metal-screech/sc-metal-screech-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "metal",
+    "screech"
+   ],
+   "durationSec": 9.0,
+   "prompt": [
+    "long thin screeching metal on stone, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-metal-screech/sc-metal-screech-01.ogg",
+     "sec": 9.0,
+     "source": "https://freesound.org/s/392055/",
+     "by": "Alexbuk",
+     "title": "METAL SFX & FOLEY, Long light Screeching metal scrapes on stone.wav"
+    }
+   ]
   }
  ]
 }
