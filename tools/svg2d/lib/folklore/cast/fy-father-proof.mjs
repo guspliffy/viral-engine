@@ -4,6 +4,7 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import * as FY from "../../legend-fy-look.mjs";
 import * as FP from "../../legend-fy-plan.mjs";
 import * as TW from "./fy-tower.mjs";
+import * as FA from "./fy-father.mjs";
 const ROOT = "/home/user/viral-engine/", OUT = ROOT + "out/fy-T/", REF = ROOT + "storyboards/series/legend/ladle/design/ref/", { M, E } = FY;
 const kb = (s) => (s.length / 1024).toFixed(0) + " KB", img = (f) => `data:image/jpeg;base64,${readFileSync(REF + f).toString("base64")}`;
 const lab = (x, y, s, z = 26) => `<text x="${x}" y="${y}" font-family="Arial" font-size="${z}" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">${s}</text>`;
@@ -21,6 +22,9 @@ const A = {
     await shot("tower-" + v, 3 * 1088, 1920, grid([a.all, b.all], 2) + `<image href="${img("crop-tower.jpg")}" x="2176" y="0" width="1080" height="1395"/>`, +process.argv[4] || 1200); },
   async well(v) { const c = [[0.4, 0], [1.2, 0.35], [2, 0.75]].map(([t, fall]) => { FY.resetIds(); const a = frame("under", () => TW.well(t, { fall })); console.log("well", kb(a.s)); return a.all; }); await shot("well-" + v, 3 * 1088, 1920, grid(c, 3), 1700); },
   async wone(v) { FY.resetIds(); const a = frame('under', () => TW.well(0.4, { fall: +(process.argv[4] ?? 0) })); await shot('wone-' + v, 1080, 1920, a.all, 1920); },
+  async heads(v) { FY.resetIds(); FY.mood("lamp"); let s = `<rect width="1900" height="1320" fill="#1c3038"/>`; const L = [[0, 0, 0, 0.4, 0], [-30, 0, 0, 0.4, 0], [35, 0, 0, 0.4, 0], [-62, 0, 0, 0.7, 0], [75, 0, 0, 0.4, 0], [125, 0, 0, 0.4, 0], [-8, -28, 0, 0.4, 0], [-10, 20, 0, 0.4, 0], [0, 0, 14, 1, 0], [-20, 0, -8, 0, 1]];
+    L.forEach(([yaw, pitch, roll, sorrow, soft], i) => { const h = FA.fatherHead({ x: 190 + (i % 5) * 380, y: 300 + Math.floor(i / 5) * 560, k: 370, yaw, pitch, roll, sorrow, soft, t: 1 }); s += h.back + h.front + lab(60 + (i % 5) * 380, 610 + Math.floor(i / 5) * 560, [yaw, pitch, roll, sorrow, soft].join(" "), 20); if (!i) console.log("head", kb(h.back + h.front)); });
+    s += `<image href="${img("crop-father.jpg")}" x="0" y="1160" width="230" height="450"/>`; await shot("heads-" + v, 1900, 1180, s, 1600); },
   async one(v) { FY.resetIds(); const a = frame("under", () => TW.tower(1.2, {})); await shot("one-" + v, 1080, 1920, a.all, 1900); },
 };
 await A[process.argv[2]](process.argv[3] ?? "a");
