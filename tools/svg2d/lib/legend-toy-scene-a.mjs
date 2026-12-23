@@ -133,11 +133,11 @@ const DRAW = {
     return foot({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [540, 1050] }, room: { dawn: .55 * sm(t, C.fifth, x.t1), lamp: lerp(.5, .2, sm(t, C.fifth, x.t1)) }, foot: { state: 2, dots: 4 + snap(t, C.fifth, 4) }, bowl: { coins: 4 }, drops: [{ from: [780, 300], slot: 4, t0: C.coin5 - .42, dur: .42, settle: .6, shine: 1 }],
       hands: [{ from: [-160, 1500], to: [lerp(480, -300, go2), lerp(1330, 1500, go2)], pose: "hold", ang: 0, bend: -.5 }, (f) => ({ from: [1210, 150], to: [lerp(f.at.toes[4][0] + 6, 1290, go), lerp(f.at.toes[4][1] - 12, 560, go)], pose: "poke", ang: 135, bend: 1, side: -1 })] });
   },
-  34(t, x) {
-    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(2.05, 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(434, 540, p), lerp(1072, 960, p)], mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), hold = sm(t, each, each + .12);
+  34(t, x) {      // his foot fills the lower left of the close picture; the camera falls back: two feet, two drops, under the jaw. Both feet are frame 0's drawing, sole to us
+    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(1.9, 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(415, 540, p), lerp(1130, 960, p)], hold = sm(t, each, each + .12), A = { x: 378, y: 1368, len: 318 }, O = { x: 702, y: 1368, len: 330 };
     return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1]] },
-      toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .4 + .09 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [FA.x - 12, FA.y + 40], hand: "hold", turn: 24, elbow: .08, len: 1.3, holds: true }, armR: { to: [FM.x + 20 + mx, FM.y + 55], hand: "hold", turn: 144, elbow: .08, len: 1.3, holds: true } },
-      footAt: { x: FM.x + mx, from: [945 + mx, 1296] }, footAdiAt: { from: [135, 1296] }, foot: { drop: 1, state: 1 }, footAdi: { drop: 1 }, mom: { x: 958, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
+      toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .4 + .09 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [A.x - 20, A.y + 104], hand: "hold", turn: 6, elbow: .5, len: 1.5, holds: true }, armR: { to: [O.x + 20, O.y + 104], hand: "hold", turn: 174, elbow: .5, len: 1.5, holds: true } },
+      footAt: { ...O, from: [955, 1310] }, footAdiAt: { ...A, from: [125, 1310] }, lamp: { y: 1800 }, bowl: { y: 1735 }, foot: { drop: 1, state: 1, glow: 1 }, footAdi: { drop: 1, glow: 1 }, mom: { x: 958, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
   },
 };
 export const draw = (shot, t, x) => { const f = DRAW[shot]; if (!f) throw new Error(`scene a: no shot "${shot}"`); return f(t, x); };
