@@ -36805,7 +36805,6 @@
    "id": "ho-sitgrass",
    "kind": "sfx",
    "files": [
-    "ho-sitgrass/ho-sitgrass-01.wav",
     "ho-sitgrass/ho-sitgrass-02.wav",
     "ho-sitgrass/ho-sitgrass-03.wav",
     "ho-sitgrass/ho-sitgrass-04.wav"
@@ -36833,17 +36832,6 @@
    "loudnessLUFS": -27.5,
    "replaces": null,
    "takes": [
-    {
-     "file": "ho-sitgrass/ho-sitgrass-01.wav",
-     "take": "p0-s926",
-     "prompt": "a large silent crowd in heavy wet clothes sits down together in wet grass, soft mass of thuds and squelching cloth, no music, no speech",
-     "seed": 926,
-     "startSec": 0.0,
-     "durationSec": 3.0,
-     "clap": -0.242,
-     "snrDb": 82.6,
-     "loudnessLUFS": -27.6
-    },
     {
      "file": "ho-sitgrass/ho-sitgrass-02.wav",
      "take": "p1-s925",

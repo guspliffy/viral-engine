@@ -343,7 +343,7 @@ def snd(k, t, db=0.0, ev=None, rate=1.0, lp=None, hp=None, pan=0.0, rm=.12, fi=.
     if at == "on": x = x[max(0, on - 90):]; on = min(on, 90)
     if at == "hit": on = int(np.argmax(e))
     if to: x = x[:max(200, int((to - t) * SR) + on)]
-    if lp or hp: x = filt(x, hp, lp, 2)
+    x = filt(x, hp or 35, lp, 2)   # generated files carry rumble below the ear that would eat the loudness
     if env: x = x * np.interp(np.arange(len(x)) / SR, *env)
     i, o = min(int(fi * SR), len(x) // 2), min(int(fo * SR), len(x) // 2); x[:i] *= np.linspace(0, 1, i); x[len(x) - o:] *= np.linspace(1, 0, o)
     x = (x * .0708 / loud(x) * dbl(db)).astype(np.float32); t1 = t - on / SR
@@ -379,7 +379,7 @@ def glove(t, db=-8.0, k=0, pan=0.0, **q): snd(f"ai/ho-glove-0{1 + k % NGLO}", t,
 cnt = lambda i: len(glob.glob(f"{AI}/{i}/*.wav")); NARM, NGLO, NCRB, NSTP, NARR, NBRU = (max(1, cnt(i)) for i in ("ho-armor", "ho-glove", "ho-crab", "ho-ironstep", "ho-arrow", "ho-brush"))
 LAF, BLAF = max(1, cnt("ho-laugh")), max(1, cnt("ho-boylaugh"))
 heart = lambda t, db=-6.0: snd("ai/heartbeat-01", t, db, rate=.95, lp=320, rm=0, log="heart")
-wetbreath = lambda t, db=-9.0, k=0, pan=0.0, **q: snd(f"ai/ho-drownbreath-0{1 + k % max(1, cnt('ho-drownbreath'))}", t, db, pan=pan, **{"fi": .15, "fo": .3, "rm": .15, "log": "breath-through-water", **q})
+wetbreath = lambda t, db=-9.0, k=0, pan=0.0, **q: snd(f"ai/ho-drownbreath-0{1 + k % max(1, cnt('ho-drownbreath'))}", t, db, pan=pan, **{"fi": .15, "fo": .3, "rm": .15, "hp": 90, "log": "breath-through-water", **q})
 sip = lambda t, d=.32, db=-15.0, **q: snd("real/breath-scared-02", t, db, (1.53, d), 1.15, None, 500, .05, .05, .05, .12, log="his-small-breath", **q)
 
 # 1-4: the porch at night. No crickets when he is near; only water, iron, a held breath
@@ -404,10 +404,10 @@ snd("ai/iz-cloth-04", c("collar"), -9, log="collar"); snd("ai/iz-cloth-03", c("c
 # 7: iron steps, bare feet, the prints fill with black water, crabs
 bed("real/waves-calm-01", S(7), S(8), -31, .1, .1, 900); bed("real/wind-grass-01", S(7), S(8), -33, .1, .1, 2500, 200)
 for i, t in enumerate(STEP):
-    snd(f"ai/ho-ironstep-0{1 + i % NSTP}", t, -2, pan=-.15, rm=.25, to=t + .85, log="iron-step"); snd("real/metal-clank-01", t + .06, -12, ((.64, .2), (2.28, .24), (3.34, .24), (4.4, .24))[i], .66, 4200, None, -.2, .2, log="iron-clank"); armor(t + .42, -14, i, -.2)
+    snd(f"ai/ho-ironstep-0{(1, 2, 8, 6)[i]}", t, -2, pan=-.15, rm=.25, to=t + .85, log="iron-step"); snd("real/metal-clank-01", t + .06, -12, ((.64, .2), (2.28, .24), (3.34, .24), (4.4, .24))[i], .66, 4200, None, -.2, .2, log="iron-clank"); armor(t + .42, -14, i, -.2)
     for j, o in enumerate((.2, .62)): snd(f"ai/gh-wetstep-0{1 + (2 * i + j) % 5}", t + o, -13, pan=.3, log="bare-foot-wet")
     snd("ai/lt-mud-fill-01", t + .5, -12, ((.9, .3), (1.44, .3), (2.1, .4), (2.6, .5))[i], 1.1, pan=-.1, log="footprint-fills")
-    if i in (1, 3): snd(f"ai/ho-crab-0{1 + i % NCRB}", t + .28, -14, pan=(-.7, -.2), to=t + .8, log="crab-run")
+    if i in (1, 3): snd(f"ai/ho-crab-0{1 + i % NCRB}", t + .28, -14, hp=200, pan=(-.7, -.2), to=t + .8, log="crab-run")
 snd("ai/iz-cloth-04", S(7, .3), -16, log="sleeve")
 # 8: silk, in a slow rhythm. After the tear the SAME rhythm is weed on wet stone
 SILK = [.35, .80, 1.55, 2.00, 2.75, 3.20]
@@ -417,7 +417,7 @@ for o in (.55, 1.32): snd("real/hand-pat-02", S(8, o), -16, rate=.8, rm=.4, log=
 snd("real/paper-rip-03", T8, 3, (.55, .70), .85, pan=(-.3, .3), rm=.1, log="gold-tears"); snd("real/paper-rip-01", T8 + .12, -4, (.1, .8), .8, pan=(.4, -.5), log="gold-tears"); snd("real/splash-small-01", T8 + .05, -5, rate=.8, log="water-behind-it")
 bed("real/waves-calm-02", T8, S(10), -20, .02, .1, 5000); bed("real/waves-stones-01", T8, S(10), -27, .1, .1, 6000)
 for i, o in enumerate((0, .45, 1.2, 1.65)): snd(f"ai/tk-wet-slide-0{(1, 3, 4)[i % 3]}", T8 + .22 + o, -9, (.8 + .5 * i, .55), .9, pan=(-.6, .6, -.2, .3)[i % 4], rm=.15, fi=.05, fo=.2, log="weed-on-stone")
-snd("ai/ho-sitgrass-01", c("sit"), 0, pan=0, fo=.3, log="hundred-sit-down")
+for n, o, d, ev, p in ((3, .30, -7, None, 0), (4, .55, -9, (1.1, 1.3), -.4), (2, .80, -9, (1.3, 1.3), .4)): snd(f"ai/ho-sitgrass-0{n}", c("sit", 0, o), d, ev, hp=110, pan=p, fi=.08, fo=.35, at="hit", log="hundred-sit-down")
 for i in range(9): snd(f"real/steps-mud-0{1 + i % 2}", c("sit", 0, .05 + .1 * i), -9 + jit(2), ((.0, .25), (.94, .3), (3.87, .35), (4.97, .4))[i % 4] if i % 2 == 0 else (.44, .35), .75 + .3 * rnd(), pan=jit(.9), log="body-sits-in-wet-grass"); snd("ai/iz-cloth-02", c("sit", 0, .02 + .1 * i), -15, (.25 * i, .3), .8, 3000, None, jit(.8), log="wet-cloth")
 # 9: the peg, the faces closer, hair in water
 snd("ai/ho-peg-01", c("tune"), -10, pan=.15, to=c("tune", 0, .85), log="peg-creak"); snd("ai/re-bamboo-creak-02", c("tune", 1, .1), -13, pan=.15, log="peg-creak"); snd("ai/iz-cloth-03", S(9, .1), -17, log="sleeve")
@@ -425,7 +425,7 @@ for i, o in enumerate((0, .62, 1.3, 1.9)): snd("ai/lt-hair-01", c("lean", 0, o),
 for i in range(3): snd("real/breath-slow-01", c("lean", 0, .1 + .6 * i), -17, (3.2 - i * .6, 1.6), .8 + .1 * i, 2200, None, (-.7, .7, 0)[i], .2, .3, .5, log="the-dead-breathe")
 # 10-11: waves, oars, arrows; the warrior goes under
 bed("real/waves-storm-01", S(10), S(11), -13, .02, .06, 7000); bed("real/waves-storm-02", S(11), S(12), -22, .05, .3, 2500)
-for i, t in enumerate((S(10, .35), S(10, .8), S(10, 1.0), S(10, 1.55), S(10, 1.72), S(10, 2.2), S(10, 2.32), S(10, 2.62))): snd(f"ai/ho-arrow-0{1 + i % NARR}", t, -4 + jit(2), pan=(-.7, .5, -.2, .7, -.5, .1, .6, -.6)[i], log="arrow-hits-ship")
+for i, t in enumerate((S(10, .35), S(10, .8), S(10, 1.0), S(10, 1.55), S(10, 1.72), S(10, 2.2), S(10, 2.32), S(10, 2.62))): snd(f"ai/ho-arrow-0{(1, 2, 5, 6, 4)[i % 5]}", t, -4 + jit(2), hp=110, pan=(-.7, .5, -.2, .7, -.5, .1, .6, -.6)[i], log="arrow-hits-ship")
 for i, o in enumerate((.1, .95, 1.8, 2.45)): snd("real/house-creak-01", S(10, o), -7, ((.56, .34), (4.17, .31), (1.14, .5), (5.41, .5))[i], .75, pan=(-.4, .4)[i % 2], log="oar-creak"); snd("real/splash-small-01", S(10, o + .25), -6, rate=.8, pan=(-.4, .4)[i % 2], log="oar-in-water")
 snd("real/waves-hull-01", S(10, .02), -2, rate=.9, log="wave-on-hull"); snd("real/waves-hull-01", S(10, 1.45), -2, rate=1.05, pan=.3, log="wave-on-hull"); snd("real/cloth-flap-01", S(10, .5), -9, (.6, 1.8), hp=120, pan=-.4, log="flags")
 snd("real/splash-big-01", c("sinkMan"), -1, rate=.8, log="warrior-goes-under"); snd("real/drown-struggle-01", c("sinkMan", 0, .25), -10, (.85, 1.0), .8, 1200, log="hand-in-the-wave"); snd("real/bubbles-01", c("sinkMan", 0, .5), -9, (1.9, 1.2), .8, 1500, fi=.05, fo=.5, log="last-air"); armor(c("headLow"), -7, 8, .35); drip(S(11, 1.75), -9, .3, wood=False)
@@ -459,18 +459,18 @@ snd("real/cloth-wring-01", c("wipe", 1, .05), -15, (3.2, .4), .9, log="wet-cloth
 NC = Z; bed("real/crickets-01", S(18), NC, -27, .3, .012, None, 2000)
 k, t = 0, D0 + .155
 while t < c("tickle") - .3:
-    if k % 8 not in (3, 7) and not S(19) - .05 < t < c("brushAt") - .1: snd(f"ai/ho-brush-0{1 + k % NBRU}", t, (-10, -13)[k % 2] + (2 if c("chest") < t < c("chest", 1) else 0), rate=(1.0, 1.15)[k % 2], pan=(-.45, .4)[k % 2], rm=.05, to=t + (.5 if c("chest") < t < c("chest", 1) else .28), log="brush-on-skin")
+    if k % 8 not in (3, 7) and not S(19) - .05 < t < c("brushAt") - .1: snd(f"ai/ho-brush-0{1 + k % NBRU}", hp=250, t=t, db=(-10, -13)[k % 2] + (2 if c("chest") < t < c("chest", 1) else 0), rate=(1.0, 1.15)[k % 2], pan=(-.45, .4)[k % 2], rm=.05, to=t + (.5 if c("chest") < t < c("chest", 1) else .28), log="brush-on-skin")
     t += .31; k += 1
 snd("ai/iz-cloth-03", S(18, .9), -18, pan=.4, log="sleeve"); snd("ai/vl-drip-05", F(18, "B", .1), -17, rate=1.2, pan=.4, log="ink-bowl"); snd("ai/s2-happy-05", c("chest", 1, .05), -13, pan=.4, log="boy-gapes")
-snd("ai/iz-cloth-02", S(19, .35), -20, (.3, .6), lp=2500, pan=.7, rm=.4, log="priest-ties-his-bag"); snd("ai/ho-brush-01", c("tickle"), -8, pan=.2, log="brush-on-the-ear"); snd("ai/iz-cloth-04", c("tickle", 0, .05), -11, log="he-jumps")
-a19 = VE("L19", .02); snd("ai/ho-laugh-01", c("tickle", 0, .04), -3, (0, .9), rm=.06, to=W("L19", 0) - .01, fo=.05, log="hoichi-laughs"); snd("ai/ho-laugh-01", a19, -3, rm=.06, to=W("L20", 0) - .01, fo=.05, log="hoichi-laughs"); snd("ai/ho-boylaugh-01", c("tickle", 0, .12), -6, pan=.4, rm=.06, to=W("L19", 0) + .1, fo=.1, log="boy-laughs"); snd("ai/ho-boylaugh-01", a19 + .05, -5, pan=.4, rm=.06, to=W("L20", 0) - .01, fo=.05, log="boy-laughs")
-snd("ai/ho-laugh-02" if LAF > 1 else "ai/ho-laugh-01", VE("L20", .02), -6, rm=.06, to=S(21, .1), fo=.2, log="hoichi-laughs"); snd("ai/iz-cloth-03", c("wave"), -12, pan=.4, log="he-waves-it-off")
-for i, o in enumerate((0, .3, .62, .9)): snd(f"ai/ho-brush-0{1 + i % NBRU}", c("cheek", 0, o), -8, pan=.15, rm=.05, to=c("cheek", 0, o + .3), log="brush-on-cheek")
+snd("ai/iz-cloth-02", S(19, .35), -20, (.3, .6), lp=2500, pan=.7, rm=.4, log="priest-ties-his-bag"); snd("ai/ho-brush-01", c("tickle"), -8, hp=250, pan=.2, log="brush-on-the-ear"); snd("ai/iz-cloth-04", c("tickle", 0, .05), -11, log="he-jumps")
+a19 = VE("L19", .02); snd("ai/ho-laugh-01", c("tickle", 0, .04), -3, (0, .9), .78, rm=.06, to=W("L19", 0) - .01, fo=.05, log="hoichi-laughs"); snd("ai/ho-laugh-01", a19, -3, rate=.78, rm=.06, to=W("L20", 0) - .01, fo=.05, log="hoichi-laughs"); snd("ai/ho-boylaugh-01", c("tickle", 0, .12), -6, pan=.4, rm=.06, to=W("L19", 0) + .1, fo=.1, log="boy-laughs"); snd("ai/ho-boylaugh-01", a19 + .05, -5, pan=.4, rm=.06, to=W("L20", 0) - .01, fo=.05, log="boy-laughs")
+snd("ai/ho-laugh-02" if LAF > 1 else "ai/ho-laugh-01", VE("L20", .02), -6, rate=.78, rm=.06, to=S(21, .1), fo=.2, log="hoichi-laughs"); snd("ai/iz-cloth-03", c("wave"), -12, pan=.4, log="he-waves-it-off")
+for i, o in enumerate((0, .3, .62, .9)): snd(f"ai/ho-brush-0{1 + i % NBRU}", c("cheek", 0, o), -8, hp=250, pan=.15, rm=.05, to=c("cheek", 0, o + .3), log="brush-on-cheek")
 for i in range(4): snd("real/steps-gravel-01", S(21, .05 + .3 * i), -17, (2.6 + .5 * i, .3), lp=4500, pan=.7, rm=.35, log="man-runs-to-the-gate")
 snd("ai/iz-cloth-04", c("jumpUp"), -10, pan=.1, log="boy-jumps-up"); snd("real/floorboards-02", c("jumpUp", 0, .03), -13, (1.22, .2), log="board")
 for i in range(7): snd("real/barefoot-run-01", c("jumpUp", 0, .2 + .27 * i), -7 - 2.2 * i, ((.0, .14), (.62, .1), (.94, .1), (1.25, .1), (1.86, .13), (2.17, .1), (2.78, .1))[i], pan=.1 * i, rm=.1 + .06 * i, log="bare-feet-run-off")
 snd("ai/wooden-gate-01", c("gateShut", 0, -.42), -10, (.3, .4), .85, pan=.35, rm=.3, log="gate-creaks"); snd("real/door-slam-real-02", c("gateShut"), -1, rate=.85, pan=.35, rm=.35, log="gate-shuts"); snd("ai/bs-latch-01", c("gateShut", 0, .16), -9, pan=.35, rm=.3, log="gate-latch")
-for i, o in enumerate((.42, .75, 1.1)): snd("real/steps-gravel-01", c("gateShut", 0, o), -21, (.3 + .5 * i, .3), lp=2500, pan=.5, rm=.5, log="they-walk-away")
+for i, o in enumerate((.34, .60, .84)): snd("real/steps-gravel-01", c("gateShut", 0, o), -21, (.3 + .5 * i, .3), lp=2500, pan=.5, rm=.5, log="they-walk-away")
 bed("real/wind-grass-01", NC, S(22), -42, .2, .1, 1200, 200)
 # 22: the drop, the brush, the run
 bed("real/wind-grass-01", S(22), S(23), -30, .05, .05, 3000, 300); ft = ((.0, .14), (.31, .16), (.67, .1), (.98, .2), (1.32, .1), (1.65, .14))
@@ -485,7 +485,7 @@ bed("real/wind-grass-01", S(23), S(28), -35, .1, .3, 2200, 200); TD = c("snap", 
 snd("ai/wooden-gate-02", S(23, .05), -17, (.3, .7), .8, 2500, None, .4, .6, log="gate-far"); snd("ai/ho-ironstep-01", c("samThere"), -12, lp=1800, pan=.3, rm=.7, log="iron-step-far"); armor(c("samThere", 0, .15), -15, 0, .3, rm=.7, lp=2200); snd("ai/s2-scared-02", S(23, .3), -13, to=S(23, .58), log="his-breath-stops"); snd("ai/torch-flame-01", S(23, .5), -20, (0, .9), fi=.1, fo=.3, pan=-.4, log="lamp-flame-bends") if os.path.exists(f"{AI}/torch-flame/torch-flame-01.wav") else 0
 snd("ai/ho-ironstep-02" if NSTP > 1 else "ai/ho-ironstep-01", S(24, .04), 0, rm=.15, log="iron-step-on-the-porch"); snd("real/floorboards-02", S(24, .1), -5, (1.22, .3), .7, log="boards-under-him"); armor(S(24, .32), -6, 1, .1); snd("ai/iz-drool-04", c("waterStop", 0, -.4), -12, rate=.8, pan=.2, log="water-in-his-mouth")
 n = c("waterStop") - S(24, .15); snd("real/stream-02", S(24, .15), -8, (3.0, n + .1), .85, 3500, 150, (.3, 0), .1, .25, .09, env=([0, n * .6, n], [.4, 1, 1.1]), at="raw", log="black-water-over-boards"); snd("ai/hr-drip-drain-07", c("waterStop", 0, .03), -10, rate=.8, log="water-stops")
-for i, (o, d) in enumerate(((.0, .42), (.72, .30), (1.06, .16))): snd(f"ai/ho-crab-0{1 + i % NCRB}", c("crab", 0, o), -4, pan=(-.4 + .3 * i, -.1 + .3 * i), rm=.04, to=c("crab", 0, o + d), log="crab-on-his-hand")
+for i, (o, d) in enumerate(((.0, .42), (.72, .30), (1.06, .16))): snd(f"ai/ho-crab-0{1 + i % NCRB}", c("crab", 0, o), -4, hp=200, pan=(-.4 + .3 * i, -.1 + .3 * i), rm=.04, to=c("crab", 0, o + d), log="crab-on-his-hand")
 snd("real/flesh-squelch-02", c("crab", 0, .55), -15, rate=1.4, log="crab-opens-its-mouth"); wetbreath(F(24, "B", .1), -14, 0, 0, to=S(25))
 for i, o in enumerate((.05, .27)): snd("real/barefoot-run-03", S(25, o), -7, ft[i], 1.2, rm=.2, log="the-boy-stops")
 BP = [(.35, "1"), (.72, "4"), (1.12, "5")]
@@ -497,7 +497,7 @@ armor(S(26, .08), -6, 2, (.3, 0)); snd("real/leather-rub-01", S(26, .15), -13, (
 snd("ai/iz-handrub-01", c("handsUp"), -17, (.4, .5), .8, 5000, log="his-hands-start-up")
 glove(c("earOne", 0, .05), -3, 0, .55, rate=.8, rm=.04, to=c("earOne", 1, .1)); snd("real/leather-rub-01", c("earOne", 0, .15), -12, (.37, .3), .8, pan=.55, rm=0, log="glove-closes-gently"); snd("ai/iz-stickyfold-03", c("earOneAway"), -13, rate=.6, lp=2000, pan=.6, rm=0, log="taken")
 glove(c("earTwo", 0, .03), -3, 1, -.55, rate=.85, rm=.04, to=c("earTwo", 1, .12)); snd("real/leather-rub-01", c("earTwo", 0, .1), -12, (.84, .25), .8, pan=-.55, rm=0, log="glove-closes-gently"); snd("ai/iz-stickyfold-03", c("earTwoAway"), -13, rate=.62, lp=2000, pan=-.6, rm=0, log="taken")
-npg = max(1, cnt("ho-peg")); PEG = [(S(27, .35), .7), (S(27, 1.2), .6), (S(27, 1.9), .55), (S(27, 2.5), .5), (S(28, -.15), .5), (S(28, .28), .27)]
+npg = min(2, cnt("ho-peg")); PEG = [(S(27, .35), .7), (S(27, 1.2), .6), (S(27, 1.9), .55), (S(27, 2.5), .5), (S(28, -.15), .5), (S(28, .28), .27)]
 for i, (t, d) in enumerate(PEG): snd(f"ai/ho-peg-0{1 + i % npg}", t, -13 + 1.6 * i, rate=.9 + .09 * i, pan=.05, rm=.05, fi=.03, to=min(t + d, SNAP - .005), log="peg-creaks-tighter")
 for t in (S(28, .12), S(28, .30), S(28, .44)): snd("ai/re-bamboo-creak-04", t, -10, rate=1.3, to=SNAP - .004, log="wood-creaks")
 snd("ai/ho-snap-01", SNAP, 9, rm=0, fi=.0003, to=QUIET, log="SNAP"); snd("ai/re-bamboo-snap-02", SNAP, 5, rm=0, fi=.0003, log="SNAP"); snd("real/stick-snap-02", SNAP, 4, (.2, .3), .8, rm=0, fi=.0003, log="SNAP"); snd("ai/hs-biwa-scrape-01", SNAP + .002, 5, (.0, .3), .8, rm=0, fi=.0003, log="SNAP-string-whips"); snd("real/thump-wood-02", SNAP, 5, rate=.8, rm=0, fi=.0003, log="SNAP-lute-body")
@@ -535,7 +535,7 @@ flush(); mus = MIXED[:, :NS]; tm = np.arange(NS) / SR
 sfx = (BUS["sfx"] + room(BUS["sroom"], .7, 200, 4500, .012, 7))[:, :NS]; vw = WETV[:, :NS]
 hush = np.where((tm >= QUIET - .04) & (tm < BACK - .06), np.clip((QUIET - tm) / .04, 0, 1), 1).astype(np.float32); hush *= np.clip((END - tm) / .012, 0, 1).astype(np.float32); mus *= hush; sfx *= hush; vw = vw * hush
 # music level: a curve by scene (dB), so that the tune is big where it leads and small where it waits
-LV = [(0, 0), (S(5), 0), (S(5) + .01, 3), (S(7), 3), (S(7) + .01, 1), (S(8), 4), (T8, 4), (T8 + .01, 3), (S(9), 1), (S(10) - .01, 1), (S(10), 3.5), (S(11), 3.5), (S(11) + .03, 3), (S(12), 2), (S(13), 1), (S(13) + .02, 4), (z15, 3), (S(16) - .01, 2), (S(16), -4), (S(17), -4), (S(17) + .05, 2), (S(18), 1), (S(23), 1), (S(23) + .05, 3), (S(27), 3), (S(27) + .05, 2), (SNAP, 4), (BACK, 1), (S(34), 2), (S(36), 3), (END, 5)]
+LV = [(0, 0), (S(5), 0), (S(5) + .01, 3), (S(7), 3), (S(7) + .01, 1), (S(8), 4), (T8, 4), (T8 + .01, 3), (S(9), 4), (S(10) - .01, 4), (S(10), 3.5), (S(11), 3.5), (S(11) + .03, 3), (S(12), 2), (S(13), 1), (S(13) + .02, 4), (z15, 3), (S(16) - .01, 2), (S(16), -4), (S(17), -4), (S(17) + .05, 2), (S(18), 1), (S(23), 1), (S(23) + .05, 3), (S(27), 3), (S(27) + .05, 1), (SNAP - .02, 0), (SNAP, 0), (BACK, 1), (S(34), 2), (S(36), 3), (END, 5)]
 mus *= dbl(np.interp(tm, *zip(*LV))).astype(np.float32) * dbl(float(os.environ.get("MUS_DB", 0))); sfx = sfx * dbl(float(os.environ.get("SFX_DB", 5)))
 voice = np.zeros((2, NS), np.float32)
 for i in ORDER: k, y, n = VOX[i]; m = min(y.shape[1], NS - k); voice[:, k:k + m] += y[:, :m]
@@ -544,10 +544,11 @@ rest = mus + sfx + vw; mid = BAND(rest); out_ = rest - mid; vb = BAND(voice); MA
 depth = {i: 0.0 for i in ORDER}; ms = lambda x, a, b: float((x[:, a:b] ** 2).mean()) + 1e-13
 def smooth(d, w): cs = np.concatenate([[0], np.cumsum(np.pad(d, w, mode="edge").astype(np.float64))]); return (cs[2 * w:2 * w + NS] - cs[:NS]) / (2 * w)
 STP = lambda x: 10 * np.log10(np.maximum(smooth((x ** 2).mean(0), int(.09 * SR)), 1e-13)); vst, rst = STP(vb), STP(mid)
+LEAD = {"L08", "L10", "L13", "L30", "L31", "L33", "L34", "L35"}   # lines that ride on the tune: the music breathes less under them
 def duck(sc):   # only where the rest really stands in the way of a word, and only as deep as needed there; + a little for the whole line until the rule holds
     d = np.zeros(NS)
     for i in ORDER:
-        a, b = max(0, int((LN[i]["at"] - .05) * SR)), int((LN[i]["voEnd"] + .06) * SR); lv = 10 * np.log10(ms(vb, int(LN[i]["at"] * SR), int(LN[i]["voEnd"] * SR))); need = rst[a:b] - np.maximum(vst[a:b], lv - 5) + MARGIN + depth[i]; d[a:b] = np.maximum(d[a:b], np.maximum(need, 0))
+        a, b = max(0, int((LN[i]["at"] - .05) * SR)), int((LN[i]["voEnd"] + .06) * SR); lv = 10 * np.log10(ms(vb, int(LN[i]["at"] * SR), int(LN[i]["voEnd"] * SR))); need = rst[a:b] - np.maximum(vst[a:b], lv - (1.5 if i in LEAD else 5)) + MARGIN + depth[i]; d[a:b] = np.maximum(d[a:b], np.maximum(need, 0))
     h = int(.06 * SR); q = d[:NS // 64 * 64].reshape(-1, 64).max(1); k = h // 64; q = np.max([np.roll(q, j) for j in range(-k, k + 1, 4)], axis=0); d = np.append(np.repeat(q, 64), np.zeros(NS - NS // 64 * 64)); return dbl(-smooth(d, int(.07 * SR)) * sc).astype(np.float32)
 MR = {}
 for it in range(9):   # the speech band goes down as far as the words need it, the lows and highs only a third as far: the drums and the air stay
