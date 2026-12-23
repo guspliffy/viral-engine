@@ -104,7 +104,7 @@ const F23 = [];   // where his feet stand (from the camera of the set, once)
 function s23B(x) {
   const s = x.s - (x.f0 - x.t0), t = x.t, u = lerp(.3, .8, 1 - (1 - clamp((s + .1) / 1.35)) ** 1.6), cl = go(s, .5, .72, .2) * (1 - .4 * seg(s, .85, 1.1)), st = MV.standR.at(s + .4).people[0], at = [1.3, .5], yaw = 20;
   const ft = st.pose.feet; pose(st, { root: add(st.pose.root, [0, .05 * cl, 0]), feet: { L: { ...ft.L, pitch: 20 * cl }, R: { ...ft.R, pitch: 26 * cl } } });
-  if (!F23.length) { const c = floorCam(NR.room("FLOOR", 0, {}), at, yaw), J = solved(MV.standR.at(.4).people[0]).J; for (const S of ["L", "R"]) { const p = c.px(J["ball" + S]); F23.push([p[0], p[1] - 6, .24 * c.k, .13 * c.k]); } NB.resetIds(); }
+  if (!F23.length) { const c = floorCam(NR.room("FLOOR", 0, {}), at, yaw), J = solved(MV.standR.at(.4).people[0]).J; for (const S of ["L", "R"]) { const p = c.px(J["ball" + S]); F23.push([p[0], p[1] - 16, .155 * c.k, .085 * c.k]); } NB.resetIds(); }
   const R = NR.room("FLOOR", t, { lamp: .6 + flick(t), water: u, toes: F23 }), c = floorCam(R, at, yaw);
   return wrap({ z: lerp(1.7, 1.8, s / 1.23), at: [F23[0][0] / 2 + F23[1][0] / 2, 1010], dx: 30, dy: 40 }, R.back + R.mid + R.front + paint(st, c, { sh: 14, over: "" }) + weldAnkles(st, c) + R.water.over + R.light);
 }
