@@ -49,7 +49,7 @@ Mouths take x.talk(id, t) of the shot's own speaker only. No blood, no wound. Cl
 **19b** (3.4) FOOTEND. Pa and Ada from behind, close, his arm round her. Behind the footboard: two ear tips, eyes, then the whole thin body slowly up (all of the shot), past the beams' light, the head bends down under the roof; it tips, one claw catches the footboard: tock. MUST: nothing left to give.
 **20a** (2.9) TAKE. He steps in front of her with the axe up; it takes it out of his hands with two claws like a spoon from a child and lets it fall behind itself. L20: he spreads his arms. MUST: he lies for her.
 **20b** (1.6) SMELL. It sniffs at his mouth, twice; head tips 12 deg: it believes him. The claws close round his chest, one, two, three. MUST: oh no.
-**21a** (3.4) DRAG. It slides backwards to the gap, low, fast, stops, fast; Pa on his back, heels scrape, hands grab at boards, the quilt comes along. Behind, Ada gets up on the bed, sways. L21 "He's lying! It wasn't rabbit." from there. MUST: he is going under.
+**21a** (3.4) DRAG. (Ada stands far back on the bed, k 135, feet on the quilt; the face comes big in 21b.) It slides backwards to the gap, low, fast, stops, fast; Pa on his back, heels scrape, hands grab at boards, the quilt comes along. Behind, Ada gets up on the bed, sways. L21 "He's lying! It wasn't rabbit." from there. MUST: he is going under.
 **21b** (0.8) SHOUT. "It was me!" The whole small body. 
 **21c** (1.4) HEAD. On x.cues.me everything stands still. The back of its head; it turns, 180 deg, in 0.7 s in three small clicks, body doesn't move; the eyes find her. MUST: much too far.
 **22a** (0.6) JUMP. Out of stillness: 5 f, the picture is full of it, mouth straight down, tall black hole.
