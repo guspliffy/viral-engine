@@ -38,7 +38,8 @@ const ROWS = [["throw on the jar", "sun", [40, 860, 720, 1000], throwIt], ["flic
 // ---------- the board for limbgate and headcheck: every pose over its whole range, 2.4 s each
 const seg = (t) => Math.min(1, t / 2), G0 = [["inBed", blinkIt], ["turned", (t) => adiAt("turned", t, () => HE("BED")).svg], ["sideSleep", (t) => adiAt("sideSleep", t, () => HE("WALL")).svg], ["face", (t) => adiAt("face", t, () => HE("EYES")).svg], ["jarThrow", throwIt], ["flick", flickIt], ["relief", backIt], ["chest", tearIt], ["reach", reachIt], ["slip", (t) => adi("slip", { u: seg(t) }).svg], ["crackEye", (t) => adiAt("crackEye", t, () => HE("CRACK")).svg]];
 let KID, MOM; const pairOf = (n, o = {}) => { KID ??= makeAdi(); MOM ??= makeMama(); const m = ADI_MOVES[n](n === "wind" ? { a: KID } : { a: MOM, b: KID, ...o }); return (t) => scene(m.at(t).people, [], camera(m.cam)).svg; };
-for (const n of ["lift", "warmHands", "wind", "hugKneel"]) G0.push([n, (t) => (G0[n] ??= pairOf(n))(t)]);
+for (const n of ["lift", "warmHands", "hugKneel"]) G0.push([n, (t) => (G0[n] ??= pairOf(n))(t)]);
+G0.push(["wind", (t) => (G0.wind ??= pairOf("wind"))(Math.min(4, t / 2.4 * 4))]);
 export const TIMELINE = G0.map(([id], i) => ({ id, at: i * 2.4, end: i * 2.4 + 2.4 })), DUR = G0.length * 2.4;
 export function draw(t) { TY.resetIds(); resetIds(); TY.mood("moon"); const i = Math.min(G0.length - 1, Math.floor(t / 2.4)); return `<svg viewBox="0 0 1080 1920">${TY.defs()}${G0[i][1](t - i * 2.4)}</svg>`; }
 const SHEETS = {
@@ -107,6 +108,8 @@ const SHEETS = {
     put("7 start", "morning", "MORN", lift, { t: 0, up: 0, turn: 0 }); put("7 up, .4", "morning", "MORN", lift, { t: .8, up: 1, turn: .4 }); put("7 turned", "morning", "MORN", lift, { t: 1.6, up: 1, turn: 1 });
     put("12 rubs", "cold", "HANDS", warm, { t: 1, rub: 1 }, 2); put("12 blows", "cold", "HANDS", blow, { t: 2, rub: 0, blow: 1 }, 2); put("12 looks up", "cold", "HANDS", warm, { t: 3, rub: 0, look: 1 }, 2);
     put("25 runs", "sea", "JETTY", hug, 1.2, 1); put("25 falls", "sea", "JETTY", hug, 1.9, 1); put("25 holds", "sea", "JETTY", hug, 3.4, 1);
+    const wd = ADI_MOVES.wind({ a: kid, face: { expr: "brave" } }), jr = (f, c) => { const a = f.at(c); return `<g opacity=".75">${jarOf({ x: a.lid[0], y: a.lid[1], w: 250, h: 290 })}</g>`; }, stn = (f, c) => { const a = f.at(c); return jr(f, c) + `<ellipse cx="${a.stone[0]}" cy="${a.stone[1]}" rx="80" ry="52" fill="${TY.M.stone}" stroke="#0f0e14" stroke-width="6" opacity=".85"/>`; };
+    put("16 winds (jar = stand-in, see-through)", "sun", "JARW", wd, { t: 1, wind: .6 }, 2, { extra: jr }); await 0; void stn;
     await sheet("pair", 1800, 1280, s, +(process.env.MAX ?? 1200));
   },
   async base() {
