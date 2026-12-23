@@ -35,7 +35,7 @@ export function frame(view, t, o = {}) {
     else if (view === "RAIL") { dead = crowd(900, 6, 150); const q = o.hug ? FP.VIEWS.RAIL.hug : h; ppl = b.wet(GR(q.gran, { b: 3.4 }), { x: q.gran.x, hw: 190 }) + b.wet(HD(q.nami, { b: 3.2 }), { x: q.nami.x, hw: 190 }); }
     else if (view === "WAIT") ppl = b.wet(HD(h.nami, { b: 2.4 }), { x: 540, hw: 165 }); else if (view === "THREE") { dead = crowd(930, 6, 110); if (o.part !== "c") ppl = b.wet((o.part === "b" ? HD : GR)(o.part === "b" ? h.nami : h.gran, { b: 2.9 }), { x: 540, hw: 215 }); }
     else if (view === "SWIM") ppl = GR({ ...h.gran, k: 220 }, { b: 1.2 }); else if (view === "OVER") { ppl = HD(h.nami, { b: 2.4 }); fr = HND(760, 1190, -160, 2.4); } else if (view === "FACE_D") { dead = DD(h.dead, { b: 2 }); ppl = HD(h.nami, { b: 2.4 }); } else if (view === "PALMS") { dead = crowd(900, 7, 120) + HND(600, 1060, -90, 1.6); ppl = b.wet(GR(h.gran, { b: 3 }), { x: 850, hw: 190 }); } else if (view === "SCOOP") dead = crowd(1000, 6, 170); else if (h.nami || h.gran || h.father) ppl = (h.gran ? b.wet(GR(h.gran, { b: 3 }), { x: h.gran.x, hw: h.gran.k * 0.64 }) : "") + (h.nami ? b.wet(HD(h.nami, { b: view === "ROW" ? 3.6 : 2.6 }), { x: h.nami.x, hw: h.nami.k * 0.64 }) : ""); }
-  const svg = s.back + (view === "SWIM" ? s.mid + ppl : dead + s.mid) + g(b.back + (view === "OLD" ? ppl + b.mid : b.mid + (view === "SWIM" ? "" : ppl)) + b.front + fr) + extra + s.front + scr(s.light + b.light);
+  const wa = o.wall ? SEA.wall(t, { u: o.wall }) : { back: "", front: "" }; extra += wa.front; const svg = s.back + wa.back + (view === "SWIM" ? s.mid + ppl : dead + s.mid) + g(b.back + (view === "OLD" ? ppl + b.mid : b.mid + (view === "SWIM" ? "" : ppl)) + b.front + fr) + extra + s.front + scr(s.light + b.light);
   return { label: `${o.label ?? view} boat ${kb(b.back, b.mid, b.front, b.light)} sea ${kb(s.back, s.mid, s.front, s.light)}KB`, svg: fin(svg) };
 }
 const h0 = +arg("--h", 500), lights = (z, t = T0) => { start(); const s = SEA.sea("LIGHTS", t, { lanterns: z }); return { label: `LIGHTS ${z} ${kb(s.back, s.mid, s.light)}KB`, svg: fin(s.back + s.mid + s.front + scr(s.light)) }; };
@@ -53,8 +53,8 @@ if (cmd === "mix") { const L = JSON.parse(arg("--l")); await sheet("mix", L.map(
 if (cmd === "motion") { const L = [], F = 1 / 12, row = (n, f) => { for (let i = 0; i < n; i++) L.push(f(i, i * F)); }, n = 10;
   row(n, (i, e) => frame("FLOOR", T0 + e, { crack: clamp(e / 0.13), bead: clamp((e - 0.25) / 0.2), run: clamp((e - 0.45) / 0.35), label: `break ${i}` }));
   row(n, (i, e) => frame("FLOOR", T0 + e, { crack: 1, water: 0.2, film: 1.6, jet: clamp(e / 0.35), label: `jet ${i}` }));
-  row(n, (i, e) => frame("WAIT", T0 + e, { water: 0.75, label: `wall ${i}`, extra: (b, t) => { const w = SEA.wall(t, { u: 0.12 + e * 1.45 }); return w.back + w.front; } }));
+  row(n, (i, e) => frame("WAIT", T0 + e, { water: 0.75, label: `wall ${i}`, wall: 0.12 + e * 1.45 }));
   row(n, (i, e) => frame("ABOVE", T0 + e, { water: 0.75, press: clamp(0.3 + e), i6: 1, oar: { u: e }, lanterns: 0.35, label: `arc ${i}`, extra: (b, t) => SEA.arc(t, { from: [868, 520], via: [600, 262], to: [290, 540], u: 0.08 + e * 1.3 }).svg }));
   row(n, (i, e) => frame("RAIL", T0 + e * 3, { open: 1, hug: 1, crack: 1, water: 0.02 + 0.055 * i, label: `rise ${(0.02 + 0.055 * i).toFixed(2)}` }));
-  await sheet("fy-boat-motion", L, n, +arg("--h", 300), { luma: false }); }
+  await sheet("fy-boat-motion", L.map((c) => ({ ...c, label: c.label.split(" boat")[0] })), n, +arg("--h", 300), { luma: false }); }
 if (cmd === "lights") await sheet("fy-lights", [0.35, 0.6, 1.3, 3.2].map((z) => lights(z)), 4, h0);

@@ -1,4 +1,21 @@
-// USAGE-HEADER
+// The ladle (Funayurei): THE SEA at night, fog, the shore's lanterns, big water. Designer B, 23 Dec 2026. The scene writers use ONLY this header (and the one of legend-fy-boat.mjs).
+// ============================== USAGE ==============================
+//   import * as SEA from "./legend-fy-sea.mjs";      FY.resetIds(); FY.mood("lamp") first. t = seconds. All px at 1080x1920. Pure functions of (t, numbers).
+//   const s = SEA.sea(view, t, o)  -> { back, mid, front, light, wl(x), at: { horizon } }       views: ABOVE FACE_D FACE_N OVER RAIL SWIM OLD SCOOP THREE HEAR PALMS WAIT LIGHTS ROW  (any FACE of a person over water: FACE_N)
+//        ORDER: s.back · the dead outside the boat · s.mid (thin fog over them) · <g transform=b.bob> boat + people </g> · big water · s.front · <g style="mix-blend-mode:screen"> s.light + b.light </g>
+//        SWIM: Grandpa comes AFTER s.mid (the lane between the fog stays clear).   WAIT with the wall: s.back + wall.back + boat + Nami + wall.front.
+//        o { lanterns: size of the shore's lanterns (FP.LANTERNS; ABOVE: 0 = none, > 0 = top right as in key I6; 0 elsewhere = no shore), fog 0..1, lamp 0..1 (its gold on the water; 0 in shot 30), swell 1 (0 = mirror), horizon px, shore { x, x0, x1 },
+//            bodies [[x, y, half width, squash .24, seed]] (rings round everybody who stands in the sea), frontFog y (one near bank; off by default: never over a face), WAIT: ring [x, y, t0] (one ring runs out over the mirror), still: false (it wakes) }
+//   LIGHTS (26b): sea("LIGHTS", t, { lanterns: 0.6 | 1.3 | 3.2 }): the same place three times; at 3.2 the drum tower and people who dance.
+//   shoreLights(t, { y, size, x, x0, x1, a }) -> { back, water, glow }   back over your sky, water over your sea, glow into the screen layer.
+//   fog(t, { depth 0 far | 1 | 2 near, y, h, a, seed })        rings(t, [[x, y, hw, squash, seed]], { n 3, a, period 3.6 })        drip(t, [[x, y, floor y, every s, r]])
+//   splash(t, { x, y, k (px size, 100 = a fist), t0 (second of the hit), gold 0..1 }) 1.5 s: crown, heaps, rings          surface(hy, yb, t, o) the bare water;  goldOn(t, { x, w, a, y0, y1 }) broken lamplight
+//   wall(t, { u, y 1240 (its foot), top 300 }) -> { back, front }   22a. u 0 .. .45 stands up BEHIND her and the ladle (back) | .52 .. 1 falls over the lens (front; covers all at .95-1.05: cut or change the set there) | 1 .. 1.4 runs off. About 0.7 s for u 0..1.
+//   arc(t, { from (the cup), via (the top of the bow), to (where it lands), u, w 104 }) -> { back (the splash where it lands), front, svg }   14b, 24, 25, 26. u 0 leaves the cup · .62 the head lands · 1 the tail is in · 1.25 gone; 0.75 s a throw. ABOVE: from [868, 520] via [600, 262] to [290, 540].
+//   jet(t, { x, y (the crack), k 620, u 0..1 pressure, lean, gold }) -> { front }   13b; floorView calls it itself (o.jet).        sheetFall(t, A, B, { u }) a smooth sheet from a line of points to another.
+//   HELPERS shared with the boat: P S curve brush mark lens-like marks, disc, clipG, glow (screen circle), heaps (foam), flicker (the flame: everything the lamp lights breathes with it).
+//   Cost: a view 33-62 KB svg; ABOVE 50; wall 40-70; arc 20; jet 50.
+// ====================================================================
 import * as FY from "./legend-fy-look.mjs";
 import * as FP from "./legend-fy-plan.mjs";
 const { M, E, lerp, clamp, hash, mix } = FY;
@@ -16,7 +33,7 @@ export const disc = (x, y, rx, ry = rx) => `M${r1(x - rx)} ${r1(y)}a${r1(rx)} ${
 export const clipG = (d, body) => { const id = FY.uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${body}</g>`; };
 export const sampler = (pts) => (u) => { const N = pts.length - 1, f = clamp(u) * N, i = Math.min(N - 1, Math.floor(f)), v = f - i, g = (j) => pts[clamp(j, 0, N)], c = (m) => { const a = g(i - 1)[m], b = g(i)[m], d = g(i + 1)[m], e = g(i + 2)[m]; return b + 0.5 * v * (d - a + v * (2 * a - 5 * b + 4 * d - e + v * (3 * (b - d) + e - a))); }; return [c(0), c(1)]; };
 // a brush stroke along points: thin at both ends, fat (w) in the middle
-export const brush = (pts, w, k = 0.17) => { const N = pts.length, A = [], B = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = (w / 2) * Math.sin(Math.PI * (0.04 + 0.92 * i / (N - 1))); A.push([pts[i][0] - dy / l * h, pts[i][1] + dx / l * h]); B.push([pts[i][0] + dy / l * h, pts[i][1] - dx / l * h]); } return curve([...A, ...B.reverse()], true, k); };
+export const brush = (pts, w, k = 0.17) => { const N = pts.length, A = [], B = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = (w / 2) * Math.sin(Math.PI * (0.04 + 0.92 * i / (N - 1))); A.push([pts[i][0] - dy / l * h, pts[i][1] + dx / l * h]); B.push([pts[i][0] + dy / l * h, pts[i][1] - dx / l * h]); } return `${curve(A, false, k)}L${curve(B.reverse(), false, k).slice(1)}Z`; };
 // one ripple mark: L long, w thick, bent by a (the water of this film = groups of two or three bent marks inside each other)
 export const mark = (x, y, L, w, a = 0) => `M${r1(x - L / 2)} ${r1(y)}q${r1(L / 2)} ${r1(-a * 2 - w)} ${r1(L)} 0q${r1(-L / 2)} ${r1(-a * 2 + w)} ${r1(-L)} 0z`;
 const LG = (stops, x1, y1, x2, y2) => { const id = FY.uid("g"); return [`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${r2(a)}"` : ""}/>`).join("")}</linearGradient>`, `url(#${id})`]; };
@@ -55,7 +72,7 @@ export function fog(t, o = {}) {
 export function shoreLights(t, o = {}) {
   const y = o.y ?? 640, k = o.size ?? 1, x0 = o.x0 ?? -60, x1 = o.x1 ?? 1140, cx = o.x ?? 620, a = o.a ?? 1, seed = o.seed ?? 4, rr = 12 * k, sp = Math.max(30, 62 * k), hL = 58 * k; if (a < 0.01) return { back: "", water: "", glow: "" };
   const land = []; for (let x = x0 - 40; x <= x1 + 40; x += 90) { const s = clamp((x - x0) / 160) * (o.open ? 1 : 1); land.push([x, y - (16 + 30 * noise(x / 190, seed) + 12 * noise(x / 60, seed + 2)) * k * lerp(o.fade ? 0 : 1, 1, s) - 2]); }
-  let s = P(curve(land) + `L${x1 + 60} ${r1(y + 3)}H${x0 - 60}Z`, M.far), roofs = "", win = "", posts = "", rope = "", halo = "", b0 = "", b1 = "", rib = "", cap = "", refl = "", reflL = "", core = "";
+  let s = (k > 0.9 ? glow(cx, y - 20 * k, 560 * Math.sqrt(k), E.shoreLamp, 0.26 * Math.min(1.7, k), 0.46) : "") + P(curve(land) + `L${x1 + 60} ${r1(y + 3)}H${x0 - 60}Z`, M.far), roofs = "", win = "", posts = "", rope = "", halo = "", b0 = "", b1 = "", rib = "", cap = "", refl = "", reflL = "", core = "";
   const at = (x) => Math.min(...land.map((p) => (Math.abs(p[0] - x) < 91 ? p[1] : 1e6)), y);
   for (let i = 0; i < 9; i++) { const x = cx + (i - 4) * 150 * k + jit(seed + i, 40 * k), w = (54 + 30 * hash(seed + i * 3)) * k, h = (30 + 14 * hash(seed + i * 5)) * k, yb = at(x) + 8 * k; if (x < x0 || x > x1 || Math.abs(x - cx) < 60 * k) continue; roofs += `M${r1(x - w * 0.72)} ${r1(yb - h * 0.7)}q${r1(w * 0.42)} ${r1(-h * 0.2)} ${r1(w * 0.5)} ${r1(-h * 0.95)}h${r1(w * 0.44)}q${r1(w * 0.08)} ${r1(h * 0.75)} ${r1(w * 0.5)} ${r1(h * 0.95)}l${r1(-w * 0.2)} ${r1(h * 0.1)}v${r1(h)}h${r1(-w * 1.04)}v${r1(-h)}z`; if (k > 0.8) win += `M${r1(x - w * 0.2)} ${r1(yb - h * 0.45)}h${r1(w * 0.3)}v${r1(h * 0.4)}h${r1(-w * 0.3)}z`; }
   // the drum tower in the middle, strings to both sides
@@ -69,7 +86,7 @@ export function shoreLights(t, o = {}) {
   if (k > 0.8) { for (let i = 0; i < 16; i++) { const x = cx + jit(seed + i * 7, 330 * k), h = (17 + 7 * hash(i + seed)) * k, yb = Math.min(y - 3, at(x) + 6 * k), b = Math.abs(Math.sin(t * 1.6 + i * 0.9)) * 2 * k, up = Math.sin(t * 1.6 + i * 0.9) > 0 ? 1 : -1; core += disc(x, yb - h - b, h * 0.19, h * 0.21) + `M${r1(x - h * 0.24)} ${r1(yb)}q${r1(-h * 0.04)} ${r1(-h * 0.7)} ${r1(h * 0.24)} ${r1(-h * 0.84 - b)}q${r1(h * 0.28)} ${r1(h * 0.14)} ${r1(h * 0.24)} ${r1(h * 0.84 + b)}z` + `M${r1(x)} ${r1(yb - h * 0.72 - b)}l${r1(up * h * 0.42)} ${r1(-h * 0.36)}l${r1(h * 0.08)} ${r1(h * 0.1)}l${r1(-up * h * 0.4)} ${r1(h * 0.44)}z`; } s += P(core, mix(M.far, E.shoreLamp, 0.12)); }
   s += P(halo, E.shoreLamp, 0.2) + P(b0, E.shoreLamp) + P(b1, E.shoreLampL) + S(rib, mix(E.shoreLamp, M.woodD, 0.5), Math.max(1.2, rr * 0.07), 0.7) + P(cap, M.far);
   const wrap = (z) => (a < 0.995 ? `<g opacity="${r2(a)}">${z}</g>` : z);
-  return { back: wrap(s), water: wrap(P(refl, E.shoreLamp, 0.7) + P(reflL, E.shoreLampL, 0.85)), glow: k > 0.5 ? glow(cx, y - 40 * k, 420 * Math.sqrt(k) + 120, E.shoreLamp, 0.2 * a * Math.min(1.4, k), 0.42) : "" };
+  return { back: wrap(s), water: wrap(P(refl, E.shoreLamp, 0.7) + P(reflL, E.shoreLampL, 0.85)), glow: k > 0.5 ? glow(cx, y - 30 * k, 420 * Math.sqrt(k) + 160, E.shoreLamp, 0.2 * a * Math.min(1.9, k), 0.5) : "" };
 }
 // ---------------------------------------------------------------- the open sea with a horizon
 // hy horizon, yb bottom, o { seed, swell 1 (0 = mirror), n, gold: [x, half width, strength, y0], far, near }
@@ -122,7 +139,7 @@ export function sea(view, t, o = {}) {
     for (let i = 0; i < 8; i++) { const c = t / 15 + i / 8, u = c - Math.floor(c), y = hy + 1150 * u ** 1.7, L = 620 + 700 * hash(i + Math.floor(c) * 3), x = 540 + jit(i * 5 + Math.floor(c), 330) + 20 * Math.sin(t * 0.3 + i), e = Math.sin(Math.PI * u) ** 0.6; d += mark(x, y, L, 60 * u * e + 4, 5 * Math.sin(t * 0.5 + i)); l += mark(x + 90, y - (22 * u + 3) * e, L * 0.46, (1.4 + 3 * u) * e, 3); }
     back += P(d, mix(M.deep, "#000000", 0.35), 0.6) + P(l, M.seaL, 0.55) + goldOn(t * 0.45, { x: g[0], w: g[1] * 0.75, a: g[2], y0: 1000, y1: 1600, n: 20, seed: 3, sq: 0.7 }); if (o.ring) { const [x, y, t0, k = 210] = o.ring, e = t - t0; if (e > 0) { let r = ""; for (let i = 0; i < 3; i++) { const u = clamp((e - i * 0.42) / 3.4); if (u > 0 && u < 1) { const R = k * (0.1 + 1.5 * u ** 0.75); r += brush(Array.from({ length: 13 }, (_, j) => [x + Math.cos(j / 12 * Math.PI) * R, y + Math.sin(j / 12 * Math.PI) * R * 0.22]), 6 * (1 - u) + 1) + brush(Array.from({ length: 9 }, (_, j) => [x + Math.cos((1.1 + j / 10) * Math.PI) * R, y + Math.sin((1.1 + j / 10) * Math.PI) * R * 0.22]), 4 * (1 - u) + 1); } } back += P(r, M.glint, 0.8); } } }
   else { const q = surface(hy, 1960, t, { seed: view.length + hy / 100, gold: g, n: o.n ?? V.n, swell: o.swell ?? 1 }); w = q.wl; back += (sh?.back ?? "") + q.svg + (sh?.water ?? ""); }
-  back += foga ? fog(t, { depth: 0, y: hy - 20, h: 150, a: (sh ? 0.26 : 0.5) * foga, seed: 3 + hy }) : "";
+  back += foga ? fog(t, { depth: 0, y: hy - 20, h: 150, a: (sh ? 0.26 * clamp(2.2 - (o.lanterns ?? 1)) : 0.5) * foga, seed: 3 + hy }) : "";
   if (o.bodies) back += rings(t, o.bodies);
   let mid = foga ? fog(t, { depth: 1, y: hy + (sh ? 190 : 110), h: 170, a: (sh ? 0.26 : 0.4) * foga, seed: 21 }) : "", front = foga && o.frontFog ? fog(t, { depth: 2, y: o.frontFog ?? hy + 830, h: 190, a: 0.24 * foga, seed: 33 }) : "";
   if (V.corridor && foga) { let A = "", B = ""; // the fog stands on both sides and leaves a lane: long flat tongues that reach in from the edges, slowly, each at its own pace
