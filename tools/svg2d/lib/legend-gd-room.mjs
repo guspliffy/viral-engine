@@ -31,6 +31,7 @@
 //   For Death's gold edge: the lamp hangs at at.light. Blend modes live inside the layers: transforms round them are fine, opacity / filter / clip round one layer alone is not.
 // Pure function of (view, t, st). Everything moves a little by itself (flame, lamp, herbs, mist, cloud, curtain, stars, her breath under the quilt).
 import * as GD from "./legend-gd-look.mjs";
+import { setDawn } from "./legend-gd-room-kit.mjs";
 import { DRAW1 } from "./legend-gd-room-views1.mjs";
 import { DRAW2 } from "./legend-gd-room-views2.mjs";
 import { DRAW3 } from "./legend-gd-room-top.mjs";
@@ -44,6 +45,6 @@ const NUM = ["lamp", "door", "bed", "gap", "bang", "cold", "mound", "past"];
 export function room(view, t = 0, o = {}) {
   if (!DRAW[view]) throw new Error(`gd room: no view "${view}" (have ${VIEWS().join(", ")})`);
   const dn = dawnNow(), st = { lamp: dn > 0.5 ? 0 : 1, door: 1, dawn: dn, past: 0, rock: 0, bed: 0, gap: 0, bang: 0, cold: 0, mound: 0, deg: 0, turn: 0, ...o }; for (const k of NUM) { if (!Number.isFinite(+st[k])) throw new Error(`gd room ${view}: st.${k} is not a number`); st[k] = GD.clamp(+st[k]); }
-  const r = DRAW[view](t, st), pack = (s) => (s ? GD.compact(s, { id: GD.uid("c") }) : "");
+  setDawn(GD.clamp(st.dawn)); const r = DRAW[view](t, st), pack = (s) => (s ? GD.compact(s, { id: GD.uid("c") }) : "");
   return { back: pack(r.back), doorFront: pack(r.doorFront), mid: pack(r.mid), front: pack(r.front), over: pack(r.over), at: r.at };
 }
