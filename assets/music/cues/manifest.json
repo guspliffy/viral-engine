@@ -1,7 +1,7 @@
 {
  "source": {
-  "name": "Own cues (code) on VSCO 2 Community Edition instruments",
-  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "name": "Own cues (code) on VSCO 2 Community Edition and Versilian Community Sample Library instruments",
+  "url": "https://github.com/sgossner/VSCO-2-CE https://github.com/sgossner/VCSL",
   "license": "instruments CC0 1.0; notes are our own",
   "generated": "tools/sound/horror-cues.py"
  },
@@ -389,6 +389,398 @@
    "loopable": false,
    "files": [
     "aftermath.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "zither-merry",
+   "kind": "music",
+   "mood": "warm",
+   "moods": [
+    "warm",
+    "uneasy"
+   ],
+   "says": "a merry mountain waltz on a plucked zither, a little too merry",
+   "durationSec": 9.37,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "zither-merry.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "zither-broken",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "the same waltz on one string, slow and out of tune; it stops before the last note",
+   "durationSec": 10.88,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "zither-broken.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "porch",
+   "kind": "music",
+   "mood": "warm",
+   "moods": [
+    "warm",
+    "grief"
+   ],
+   "says": "a slow mountain tune on a banjo-like strumstick, somebody on a porch at night",
+   "durationSec": 11.55,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "porch.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "porch-wrong",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "one low banjo-like string, plucked at uneven times, basses move under it",
+   "durationSec": 9.98,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "porch-wrong.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "woods-run",
+   "kind": "music",
+   "mood": "chase",
+   "moods": [
+    "chase"
+   ],
+   "says": "fast banjo-like picking with drums and hammering cellos: run through the woods; loops",
+   "durationSec": 9.6,
+   "hit": 0,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "woods-run.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "string-tight",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "one lute string tuned tighter and tighter, faster, until the cut: put the snap and the silence there",
+   "durationSec": 8.0,
+   "hit": 7.95,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "string-tight.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "lute-battle",
+   "kind": "music",
+   "mood": "chase",
+   "moods": [
+    "chase",
+    "shock"
+   ],
+   "says": "a battle on lute-like strings: fast tremolo, falling runs and giant drums",
+   "durationSec": 9.96,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "lute-battle.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "lute-alone",
+   "kind": "music",
+   "mood": "grief",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "a lone lute-like instrument far from any house, long pauses, one string bends",
+   "durationSec": 12.97,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "lute-alone.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "cradle-chimes",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "warm"
+   ],
+   "says": "a small lullaby on hand chimes that gets slower and leaves out its last note",
+   "durationSec": 10.99,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "cradle-chimes.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "organ-creep",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "a church organ steps down through wrong chords, the bass pipes come in last",
+   "durationSec": 10.98,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "organ-creep.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "organ-hit",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock"
+   ],
+   "says": "the whole church organ and a giant drum fall on one wrong chord",
+   "durationSec": 3.56,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "organ-hit.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "piano-wrong",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "an old upright piano plays a children's tune, each time one more note is wrong",
+   "durationSec": 11.0,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "piano-wrong.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "piano-low",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock"
+   ],
+   "says": "the lowest strings of an old piano hit with the flat hand, with a gong",
+   "durationSec": 4.76,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "piano-low.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "glass-choir",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy"
+   ],
+   "says": "wine glasses sing against each other, one slides out of tune, then another",
+   "durationSec": 10.95,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "glass-choir.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "bow-ice",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "grief"
+   ],
+   "says": "two bowed zithers, high and icy, that rub against each other and part again",
+   "durationSec": 10.98,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "bow-ice.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "knocks-three",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "wooden knocks in threes that come nearer; the last three are cut before the third",
+   "durationSec": 6.6,
+   "hit": 5.4,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "knocks-three.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "bells-wrong",
+   "kind": "music",
+   "mood": "grief",
+   "moods": [
+    "grief",
+    "shock"
+   ],
+   "says": "a deep bell tolls four times, each time a wrong bell answers closer behind it",
+   "durationSec": 9.97,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "bells-wrong.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "harp-fall",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock",
+    "body"
+   ],
+   "says": "all strings of a harp fall down at once, broken and out of tune",
+   "durationSec": 3.02,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "harp-fall.ogg"
    ],
    "tags": [
     "cue",

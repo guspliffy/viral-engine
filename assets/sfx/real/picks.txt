@@ -131,3 +131,118 @@ piano-string-hit|odd|shock|7|a bass string inside a grand piano hit by hand|1487
 wood-voice|odd|closer body|4|a daxophone, a bowed wooden tongue that growls and moans like a creature|133123 132751 132794 133285 133541 133198
 bass-ghost|odd|uneasy|10|glassy harmonics on a double bass|47429
 gong-low|odd|shock uneasy|14|a big low gong|155460 112507
+# second batch, 23 Dec 2026 (for Tailypo, Godfather Death, the doll in the hut, Hoichi and the gaps)
+dog-bark-close|creature|shock closer|4|a dog barking angrily, close|328729 328728
+dog-bark-far|creature|place uneasy|10|a dog barking far away in the hills|54545
+dog-whine|creature|grief uneasy|5|a dog whining|118969 118967 118966 208031
+dog-howl|creature|grief uneasy|8|a dog howling, alone|155310 155315
+dog-pant|creature|warm closer|6|a dog panting fast, close|221496
+dog-sniff|creature|closer|5|a dog sniffing right at the microphone|353107 118965
+dog-tug|creature|closer shock|6|a dog growling and pulling at something|256646
+dog-drink|creature|closer warm|8|a dog lapping water|180941
+lion-growl|creature|closer shock|6|a lion growling low|223978 69571
+beast-throat|creature|closer shock|4|a deep throaty growl of a big creature (a voice, lowered)|389617
+hiss-mouth|creature|closer|3|a hissing breath through teeth|343927 160350 343928
+cat-yowl|creature|uneasy|5|a cat yowling at night|406613 268649
+goat|creature|uneasy place|4|a goat bleating|188182 253871
+sheep|creature|place|5|sheep bleating|362283 28326 428103
+hens|creature|place warm|8|hens clucking on a farm|197103 232495
+rooster-real|creature|warm place|4|a rooster crowing|385820 411424
+gulls|creature|place|10|seagulls screaming|331685 73497
+cuckoo-sad|creature|place uneasy|8|a cuckoo with a plaintive falling call|152325
+birds-bush|creature|uneasy place|10|a swarm of birds chattering in a bush|427369
+birds-takeoff|creature|shock closer|3|pigeons taking off, beating wings|120107
+wasp|creature|closer shock|6|a wasp buzzing around the ear|398486 398487
+mosquito|creature|uneasy|8|a mosquito close to the ear|188708
+undead-voice|voice|closer body|5|a rattling undead groan from a human throat|193759
+laugh-evil|voice|closer shock|6|a man's dirty, rough, evil laugh|368798 134720
+laugh-old-man|voice|uneasy warm|6|an old man laughing at nothing|148915
+laugh-men-loud|voice|warm uneasy|8|a man laughing long and loud|401214 119459 203719
+scream-class|voice|shock chase|6|a whole class of children screaming|328813
+whisper-ghost|voice|uneasy closer|8|ghostly whispering|316797
+baby-laugh|voice|warm uneasy|5|a small baby laughing|60606 371302 416702
+girl-laa|voice|uneasy|5|a girl sings one long note|213259
+breath-panic|breath|chase closer|8|panicked breathing, struggling for air|317478 434548
+breath-heavy|breath|closer|6|heavy breathing, close|430712 422342
+whimper-woman|breath|shock grief|4|a woman whimpers and gasps|318078
+sigh-man|breath|grief warm|4|a man's long breath out|389998 146769 425681
+snore-man|breath|place uneasy|8|a man snoring|419783 234867
+cough-sick|breath|uneasy body|5|a sick man coughing|146873 393733
+steps-snow-real|steps|closer chase|8|steps in deep snow|422630 231852 382275 379207 420552
+steps-dry-grass|steps|chase closer|8|steps in crunchy dry grass|319206
+steps-ice|steps|closer|8|steps on broken ice|405632
+horse-walk|steps|place chase|8|a horse and a carriage pass by|388391
+run-dirt|steps|chase|5|running over a dirt field|210866
+run-gravel|steps|chase|6|running on gravel|174936
+run-hall|steps|chase|5|someone runs down a corridor|277715
+nails-table|scrape|closer uneasy|5|fingernails drumming on a table|406661 406662 406658
+taps-wood|scrape|uneasy closer|5|something taps on wood|217391 250139
+rasp-metal|metal|body uneasy|4|a saw rasping on metal|223051
+knock-three|door|uneasy closer|4|three soft, polite knocks on a door|351144
+knock-again|door|closer shock|5|someone knocks on a door again and again|407191 135428 419089
+door-slam-hall|door|shock|6|a heavy door slams in an echoing hall|232895
+door-heavy|door|uneasy closer|8|a heavy old wooden door squeaks open|232897 402464 275471
+lock-turn|door|closer|6|a key turns in a house door lock|422262 128178
+keys-jingle|metal|closer uneasy|4|a bunch of keys jingles|390324 68139 182713 137252
+metal-clank|metal|closer|6|pieces of metal clank and tinkle, good for armour|59317
+anvil|metal|place shock|5|a hammer on an anvil|363169
+coin-wood|metal|uneasy|4|a coin dropped on a wooden table, spins out|334937 213984 369702
+chair-drag|house|closer shock|4|a wooden chair scraped over a wooden floor|188204
+chair-moan|house|uneasy|6|a rusted chair that moans|175410
+glass-drag|glass|uneasy|6|glasses dragged over a table|206153
+cups-clank|house|place|3|tea cups clank together|389432
+spoon-cup|house|place closer|3|a spoon dropped into a cup|186347
+knife-board|house|closer place|8|a knife peeling and chopping on a board|360649
+wood-crack|wood|shock|3|thick wood cracks|351422 400653
+thump-wood|fall|shock|2|a dull thump on a block of wood|380642 380643
+thump-three|fall|shock closer|5|three dull thumps on the floor|264879
+hammer-nail|wood|closer|6|nails driven into wood, for a coffin or a door|394891 337815 337816
+stone-crush|earth|shock body|6|stones crushed and ground|164747
+gong-stones|odd|uneasy|8|stones rattling inside a gong|185825
+ice-crack-real|ice|shock closer|4|ice cracking|262632 262634 177214
+neck-snap|body|shock body|3|a neck snapped, wet cracks|134025
+eat-slime|body|body closer|6|something slimy eaten, close|413645
+gulp|body|body closer|6|big gulps, someone drinks fast|383734 369293
+splat|body|body shock|2|something wet splats down|361030
+hand-pat|body|closer|1|a hand pats skin|349897 349896 349893
+hands-rub-real|body|closer uneasy|5|dry hands rubbed together|411533 382658
+drip-bowl|water|uneasy|8|drops falling into a bowl of water|108456 34267 433887
+drip-ceiling|water|uneasy place|10|water dripping from the ceiling to the floor|371830 427602
+water-plop|water|shock|2|one thing falls into water|272392
+bucket-splash|water|shock|3|a bucket of water emptied|417752
+cloth-wring|water|body place|8|a wet cloth squeezed out over a bucket|280243
+drown-struggle|water|shock body|8|a head struggling under water|406672 406671 406666
+stream|water|place|15|a small stream|43152 321593
+waves-calm|water|place grief|15|quiet waves on the shore at night|400660 376796 317658
+waves-hull|water|place uneasy|12|waves slapping against a boat|224011
+boil-thick|fire|body place|8|a thick sauce bubbling in a pot|351275 353111 426355
+sizzle|fire|shock body|5|water thrown on hot iron|405754
+match-candle|fire|uneasy|5|a match struck, a candle lit|370362
+fire-big|fire|place chase|15|a big fire burning|234856 368684
+coals|fire|place warm|12|coal burning in an old tiled stove|147252
+rain-canvas|weather|place|15|rain on canvas, from inside a tent|117625 348024
+rain-leaves|weather|place|12|heavy rain in a bush|86344
+rain-attic|weather|place|12|rain on the roof, heard from the attic|333509
+hail|weather|place shock|10|hail on a roof|232288
+wind-gust|weather|uneasy shock|5|a gust of wind|344887
+wind-whistle|weather|uneasy place|10|wind whistling through a passage|218386 422864
+wind-grass|weather|place|10|scratchy wind in dry bushes|380941
+bell-hand|bell|shock uneasy|4|an old hand bell|200318
+bell-kyoto|bell|uneasy place|8|the calling bell of a temple in Kyoto|131348
+bell-alarm|bell|shock place|10|small church bells rung hard, close|405029
+bells-church|bell|place|12|church bells ringing|252789 393782
+singing-bowl|bell|uneasy|10|a singing bowl struck once|415136 170669
+clock-old|bell|uneasy place|12|an antique clock ticks heavily|265577 331704
+music-box-notes|odd|uneasy|5|single notes of a music box|157263
+paper-rip|paper|uneasy shock|5|paper ripped slowly|154449 401604 424817
+paper-crumple|paper|uneasy|4|paper crumpled|152992
+writing|paper|uneasy closer|8|a pencil scratching on paper|394117 425664
+chalk|paper|uneasy|8|chalk on a blackboard|432642 231453
+rope-cut|cloth|closer shock|8|a rope sawn through until it breaks|349847
+shotgun|blade|shock|4|a shot, field recording|386758 275151
+violin-scrape|odd|uneasy shock|4|a violin played rough and ugly|119505 119506
+guitar-scream|odd|uneasy shock|10|guitar strings scraped with a can until they scream|415378 415379
+piano-inside|odd|shock|5|a chord hit on the strings inside a piano|127164
+olive-fiddle|odd|uneasy|8|a primitive fiddle made of olive sticks|402622
+ratchet|odd|uneasy closer|3|a wooden ratchet turned|333610 333613
+rattle-seeds|odd|uneasy|4|a rattle shaken|391544
