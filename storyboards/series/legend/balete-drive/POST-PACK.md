@@ -8,3 +8,4 @@
 - Playlist: Folklore. Slot: 11:00-15:00 Berlin (evening in the Philippines).
 - Not next to La Sayona (car at night, woman in the back) or the Manananggal (also Philippines): two other videos between them.
 - YouTube Shorts and Instagram Reels: the same subtitled file, on another day than TikTok.
+- Cover: cover/only-in-the-mirror-cover-9x16.jpg.

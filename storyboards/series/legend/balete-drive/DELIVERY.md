@@ -1,7 +1,7 @@
 # Only in the mirror (the White Lady of Balete Drive, Manila): delivery, 24 Dec 2026, about 00:15 Berlin
 
 WATCH: final/only-in-the-mirror-1.08x.mp4 (1080x1920, 30 fps, subtitled, posted speed 1.08x, 98.9 s, -14.3 LUFS, peak -1.7 dBFS). Post pack: POST-PACK.md.
-Cover: painted by Google's tool on Jonny's PC (D:\viral engine\balete-drive\google\cover-v1.png); it waits for one "Allow" so it can be fetched and judged. A second idea (side window) failed twice, Google's server was full.
+Cover: cover/only-in-the-mirror-cover-9x16.jpg (painted whole by Google's tool, one try: the taxi's fogged rear window, the title wiped in from the inside, her two eyes behind the letters; nothing lettered afterwards).
 
 ## What changed between the story and the film
 - 7: the film cuts closer on her name, so no picture in the opening stands longer than 2.5 s.

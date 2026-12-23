@@ -25,5 +25,5 @@ Rain and wipers are the beat; the wipers stop when only the eye is left (10). Lo
 Seen from outside: a wet taxi rear window at night, the title wiped into the fogged glass with a finger from the INSIDE, and through the wiped letters one yellow headlight eye looks out.
 
 ## DELIVERED 24 Dec 2026, about 00:15 Berlin (DELIVERY.md, POST-PACK.md)
-Open: Jonny's look and ear, the cover (one Allow on his PC, then fetch D:\viral engine\balete-drive\google\cover-v1.png), his "merge it".
+Open: Jonny's look and ear, his "merge it".
 Branches to delete by hand: voices/balete-a, -b, -c, -d, render/balete-drive-33c14c45f.
