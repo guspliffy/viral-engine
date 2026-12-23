@@ -1,0 +1,80 @@
+{
+ "_about": "The ladle (Funayurei, Japan), folklore recipe A, 23 Dec 2026. N the usual storyteller, C Nami (about 11), G her grandpa. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "girl"
+  },
+  "G": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {
+  "L208": "Nah-mee! Not the ladle!",
+  "L308": "Nah-mee! Not the ladle!"
+ },
+ "lines": [
+  [
+   "L204",
+   "N",
+   "Her father never came home from the sea. Tonight she went out to find him.",
+   "warmer, sad"
+  ],
+  [
+   "L208",
+   "G",
+   "Nami! Not the ladle!",
+   "shouts in fear, bright, open, loud and clear"
+  ],
+  [
+   "L218",
+   "N",
+   "She gives it to him.",
+   "slow, every word clear, a small pause before \"to him\", heavy"
+  ],
+  [
+   "L222",
+   "N",
+   "They pull at him, and he doesn't stop.",
+   "tense"
+  ],
+  [
+   "L228",
+   "N",
+   "Now she will never know which.",
+   "slow, full clear voice, sad, close and firm, ends calmly"
+  ],
+  [
+   "L304",
+   "N",
+   "Her father never came home from the sea. Tonight she went out to find him.",
+   "warmer, sad"
+  ],
+  [
+   "L308",
+   "G",
+   "Nami! Not the ladle!",
+   "shouts in fear, bright, open, loud and clear"
+  ],
+  [
+   "L318",
+   "N",
+   "She gives it to him.",
+   "slow, every word clear, a small pause before \"to him\", heavy"
+  ],
+  [
+   "L322",
+   "N",
+   "They pull at him, and he doesn't stop.",
+   "tense"
+  ],
+  [
+   "L328",
+   "N",
+   "Now she will never know which.",
+   "slow, full clear voice, sad, close and firm, ends calmly"
+  ]
+ ]
+}
