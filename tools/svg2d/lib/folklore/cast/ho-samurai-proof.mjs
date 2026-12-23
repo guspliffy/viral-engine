@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { writeFileSync, mkdirSync, readFileSync, copyFileSync } from "node:fs";
 import * as HO from "../../legend-ho-look.mjs";
 import { crab, crabWalk } from "./ho-crab.mjs";
+import { samurai, SAM_SEEN } from "./ho-samurai.mjs";
 import { samHead } from "./ho-samurai-head.mjs";
 import { glove, print, carry } from "./ho-glove.mjs";
 const OUT = process.env.HO_OUT ?? "/tmp/ho-A1"; mkdirSync(OUT, { recursive: true });
@@ -43,6 +44,21 @@ Object.assign(SHEETS, {
     [[0, 0, 40], [-20, 22, 48], [12, 10, 58], [30, 0, -35], [-55, 28, 24], [10, -20, 0], [0, 40, 0]].forEach(([y, p, r], i) => H(170 + i * 300, 1130, 230, { yaw: y, pitch: p, roll: r }));
     ["listen", "found", "speak", "sad", "tender"].forEach((e, i) => H(190 + i * 350, 1600, 290, { expr: e, yaw: [-15, 10, 0, 20, -10][i], talk: e === "speak" ? 1 : 0 }, e)); H(1880, 1480, 62, {}, "k 62"); H(2010, 1480, 62, { yaw: 40 }, ""); H(1920, 1730, 135, { yaw: -40, pitch: 25, roll: 30 }, "k 135");
     await shoot(s, 2100, 2000, "heads", .57);
+  },
+});
+const doll = (x, y, k) => { const E = HO.E; return `<g fill="${E.glass}" fill-opacity=".28" stroke="${E.glassLine}" stroke-width="5"><path d="M${x - k * .3} ${y + k * .45}C${x - k * 1.2} ${y + k * .7} ${x - k * 1.3} ${y + k * 2} ${x - k * 1.2} ${y + k * 2.4}L${x + k * 1.2} ${y + k * 2.4}C${x + k * 1.3} ${y + k * 2} ${x + k * 1.2} ${y + k * .7} ${x + k * .3} ${y + k * .45}Z"/><ellipse cx="${x}" cy="${y}" rx="${k * .36}" ry="${k * .5}"/></g>` + ear(x - k * .38, y + 20, k * .3, -1) + ear(x + k * .38, y + 20, k * .3, 1); };
+const scene = (o, x, y, sc, mid = "") => `<g transform="translate(${x} ${y}) scale(${sc})">${o.back}${o.front}${o.handsUnder}${mid}${o.handsOver}</g>`;
+Object.assign(SHEETS, {
+  async seen() {
+    const M = start(); let s = bg(2160, 1920, M, "treeD") + `<rect width="1080" height="1920" fill="${M.sea}"/><circle cx="771" cy="886" r="64" fill="${M.moon}"/>`; const g = samurai("SEEN", { ...SAM_SEEN, t: 1.1, floorY: 1521, log: false }); s += g.back + g.front + doll(540, 985, 253) + g.hands + img("key-I1-google-v4.jpg", 1080, 0, 1080, 1920) + label(20, 1900, "SEEN " + KB(g.svg));
+    await shoot(s, 2160, 1920, "seen", .555);
+  },
+  async poses() {
+    const M = start("grave"); let s = bg(3240, 3000, M, "skyLow"); const P = (i, j, p, st, l) => { const id = HO.uid("cl"), g = samurai(p, { t: 1.4, log: false, ...st }); s += `<clipPath id="${id}"><rect x="${i * 648}" y="${j * 1000}" width="640" height="990"/></clipPath><g clip-path="url(#${id})"><rect x="${i * 648}" y="${j * 1000}" width="640" height="990" fill="${M.sea}"/>${scene(g, i * 648, j * 1000, .58, st.around ? ear(st.around[0], st.around[1], 440) : "")}</g>` + label(i * 648 + 10, j * 1000 + 975, `${p} ${l ?? ""} ${KB(g.svg)}`); return g; };
+    P(0, 0, "STAND", { x: 540, y: 330, k: 190, yaw: 0 }, "front"); P(1, 0, "STAND", { x: 780, y: 560, k: 250, yaw: -28 }, "5"); P(2, 0, "STAND", { x: 640, y: 480, k: 300, yaw: -14, low: 1, head: { pitch: 30 } }, "24A"); P(3, 0, "WALK", { x: 690, y: 400, k: 153, floorY: 1490, armL: { to: [505, 1030] } }, "7"); P(4, 0, "AWAY", { x: 540, y: 400, k: 170 }, "29");
+    P(0, 1, "BEND", { x: 500, y: 800, k: 135, floorY: 1230 }, "25A"); P(1, 1, "BEND", { x: 650, y: 740, k: 400, floorY: 1900 }, "26"); P(2, 1, "BUST_SIDE", { x: 700, y: 760, k: 420, lower: 0 }, "11"); P(3, 1, "BUST_SIDE", { x: 700, y: 760, k: 420, lower: 1 }, "11 lower"); P(4, 1, "KNEEL", { x: 420, y: 760, k: 540, around: [760, 1130, 220] }, "35");
+    P(0, 2, "STAND", { x: 540, y: 760, k: 62, yaw: -5 }, "23"); P(1, 2, "STAND", { x: 960, y: 520, k: 380, yaw: -28 }, "6"); P(2, 2, "BEND", { x: 500, y: 800, k: 135, floorY: 1230, deep: 0 }, "deep 0"); P(3, 2, "WALK", { x: 690, y: 400, k: 153, floorY: 1490, phase: .3 }, ".3"); P(4, 2, "STAND", { x: 540, y: 620, k: 440, yaw: 30, head: { expr: "speak", talk: 1 } }, "bust 30");
+    await shoot(s, 3240, 3000, "poses", .4);
   },
 });
 const [, , which, dest] = process.argv; if (which && process.argv[1].endsWith("ho-samurai-proof.mjs")) { await SHEETS[which](); if (dest) copyFileSync(`${OUT}/${which}.jpg`, dest); }
