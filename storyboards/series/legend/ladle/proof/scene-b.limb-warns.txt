@@ -2,31 +2,56 @@
 intended S11 ARM_POP * one quick scoop: hands and ladle travel 400 px up and down together in 0.4 s (designer D's strip + mine)
 intended S11 HAND_POP * the same scoop; his hand and the two that press it under go down in one movement
 intended S11 WRIST_BEND dead43.R the hand lies down over his wrist, comes in from outside the picture
-intended S12 ARM_POP nami the hug closes in 0.6 s (SHOT-SPEC: closed by 0.5), one movement
+intended S12 ARM_POP nami.L the hug closes in 0.6 s (SHOT-SPEC: closed by 0.5), one movement
+intended S12 ARM_POP nami.R the hug closes in 0.6 s (SHOT-SPEC: closed by 0.5), one movement
 intended S12 HAND_POP * the same closing
 intended S12 HAND_SNAP * the hands open flat while they arrive on the back, looked at frame by frame
-intended S12 LEG_POP nami she is pulled a step towards him
-intended S12 ARM_RATIO nami foreshortened: the arms go round him, away from us
-intended S12 FOOT_UP gran he kneels, toes under him
+intended S12 LEG_POP nami.L she is pulled a step towards him
+intended S12 LEG_POP nami.R she is pulled a step towards him
+intended S12 ARM_RATIO nami.L foreshortened: the arms go round him, away from us
+intended S12 ARM_RATIO nami.R foreshortened: the arms go round him, away from us
+intended S12 FOOT_UP gran.L he kneels, toes under him
+intended S12 FOOT_UP gran.R he kneels, toes under him
 intended S12 HAND_IN_FACE nami.L the head is one of the crowd's far behind her
 intended S12 WRIST_BEND gran.L his palm lies on her back, the forearm comes round her
-intended S14a ARM_SHORT gran the arms go back to the planks, away from us (designer P's pose)
+intended S14a ARM_SHORT gran.L the arms go back to the planks, away from us (designer P's pose)
+intended S14a ARM_SHORT gran.R the arms go back to the planks, away from us (designer P's pose)
 intended S14a HAND_POP gran.L he throws himself against the plank: the push is on the first frames
-intended S14b * nami one scoop in 1.2 s, dip to throw, both hands on the handle all the way
+intended S14b * nami.L one scoop in 1.2 s, dip to throw, both hands on the handle all the way
+intended S14b * nami.R one scoop in 1.2 s, dip to throw, both hands on the handle all the way
 intended S15a ARM_RATIO nami.R foreshortened upper arm, both hands on the handle over her shoulder
 intended S15b ARM_RATIO nami.R the same pose
 intended S15a HAND_IN_FACE nami.L the head is one of the crowd's behind the ladle
-intended S15b HAND_IN_FACE nami.L the same
+intended S15b HAND_IN_FACE nami.L the same pose as the line above, looked at in its own frame
 intended S15a WRIST_BEND nami.L the second hand holds the handle from behind, only its lobes are seen
-intended S15b WRIST_BEND nami.L the same
-intended S15b ARM_POP dead all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
-intended S15b HAND_POP dead the same move
+intended S15b WRIST_BEND nami.L the same pose as the line above, looked at in its own frame
+intended S15b ARM_POP dead0.L all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead0.R all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead1.L all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead1.R all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead2.L all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead2.R all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead3.L all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b ARM_POP dead3.R all the dead open their hands in ONE frame move (0.34 s, SHOT-SPEC)
+intended S15b HAND_POP dead0.L the same move
+intended S15b HAND_POP dead0.R the same move
+intended S15b HAND_POP dead1.L the same move
+intended S15b HAND_POP dead1.R the same move
+intended S15b HAND_POP dead2.L the same move
+intended S15b HAND_POP dead2.R the same move
+intended S15b HAND_POP dead3.L the same move
+intended S15b HAND_POP dead3.R the same move
 intended S17 ARM_RATIO gran.R the forearm comes out of the water towards us, foreshortened
-intended S17 ARM_SHORT gran.R the same
+intended S17 ARM_SHORT gran.R the same pose as the line above, looked at in its own frame
 intended S18 HAND_POP father.R his fist swings from the open palm down to the wood in 0.4 s, one curve
-intended S19a ARM_SHORT gran his arms go back to the plank under water, below the picture
-intended S19c ARM_SHORT gran the same
-intended S21 WRIST_BEND nami the flat hands lie on the water (86 deg, designer P's pose), under the line
-intended S22a WRIST_BEND nami the same
-intended S22b HAND_IN_FACE nami she covers her head with both hands
+intended S19a ARM_SHORT gran.L his arms go back to the plank under water, below the picture
+intended S19a ARM_SHORT gran.R his arms go back to the plank under water, below the picture
+intended S19c ARM_SHORT gran.L the same pose as the line above, looked at in its own frame
+intended S19c ARM_SHORT gran.R the same pose as the line above, looked at in its own frame
+intended S21 WRIST_BEND nami.L the flat hands lie on the water (86 deg, designer P's pose), under the line
+intended S21 WRIST_BEND nami.R the flat hands lie on the water (86 deg, designer P's pose), under the line
+intended S22a WRIST_BEND nami.L the same pose as the line above, looked at in its own frame
+intended S22a WRIST_BEND nami.R the same pose as the line above, looked at in its own frame
+intended S22b HAND_IN_FACE nami.L she covers her head with both hands
+intended S22b HAND_IN_FACE nami.R she covers her head with both hands
 # headcheck: HEAD_TILT dead3 dead7 S22b: men at the stern, heads thrown back over their shoulders as in key-I1 / key-I6 (designer D's note)

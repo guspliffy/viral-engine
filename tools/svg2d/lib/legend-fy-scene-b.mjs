@@ -29,18 +29,20 @@ const people = (m, cam, t, o = {}) => { const f = m.at(t); return { f, svg: scen
 // the rim lies BEHIND the figure (a shifted silhouette in the light's colour), so the drawing itself stays crisp
 export function rimAll(svg, o = {}) {
   const id = FY.uid("rm"), a = FY.uid("rf"), w = (o.w ?? 5) * (o.side ?? 1);
-  return `<defs><g id="${a}">${lean(svg, o.bottom)}</g></defs><filter id="${id}" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feFlood flood-color="${o.col ?? E.rimLamp}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#${id})" opacity="${o.a ?? 0.9}"><use href="#${a}" x="${w}" y="${-Math.abs(w) * 0.6}"/></g><use href="#${a}"/>`;
+  return `<defs><g id="${a}">${lean(svg, o.bottom, o.coarse)}</g></defs><filter id="${id}" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feFlood flood-color="${o.col ?? E.rimLamp}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#${id})" opacity="${o.a ?? 0.9}"><use href="#${a}" x="${w}" y="${-Math.abs(w) * 0.6}"/></g><use href="#${a}"/>`;
 }
 // the base's outlines are long absolute polylines: written as short steps of half a pixel they weigh a fifth less; the pen's real place is carried along, nothing drifts
 const hf = (v) => { const q = Math.round(v * 2) / 2; return q === 0 ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
-export function lean(svg, bottom = 1960) {   // what lies wholly under `bottom` (out of the picture, or deep in black water) is not written at all
+export function lean(svg, bottom = 1960, coarse = false) {   // what lies wholly under `bottom` (out of the picture, or deep in black water) is not written at all
   return svg.replace(/ d="([^"]*)"/g, (_, d) => {
     let out = "", x = 0, y = 0, sx = 0, sy = 0, ok = true, top = 1e9; const seg = d.match(/[a-zA-Z][^a-zA-Z]*/g) ?? [];
+    let rx = 0, ry = 0;   // the place the drawing means; x, y = the place the rounded pen is
     for (const g of seg) { const c = g[0], a = (g.slice(1).match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
       if (!ok || !"MLcQZ".includes(c)) { ok = false; out += g; continue; }
       if (c === "M" && a.length === 2) { [x, y] = a; sx = x; sy = y; top = Math.min(top, y); out += g; } else if (c === "Z") { x = sx; y = sy; out += "Z"; }
       else if (c === "L") { let r = ""; for (let i = 0; i + 1 < a.length; i += 2) { const dx = hf(a[i] - x), dy = hf(a[i + 1] - y); if (dx === "0" && dy === "0") continue; r += (r && dx[0] !== "-" ? " " : "") + dx + (dy[0] === "-" ? "" : " ") + dy; x += +dx; y += +dy; top = Math.min(top, y); } if (r) out += "l" + r; }
-      else if (c === "c") { for (let i = 0; i + 5 < a.length; i += 6) { x += a[i + 4]; y += a[i + 5]; top = Math.min(top, y); } out += g; } else if (c === "Q") { x = a[a.length - 2]; y = a[a.length - 1]; top = Math.min(top, y); out += g; } else { ok = false; out += g; } }
+      else if (c === "c" && coarse) { let r = ""; for (let i = 0; i + 5 < a.length; i += 6) { const q = [0, 1, 2, 3, 4, 5].map((j) => hf(a[i + j] + (j % 2 ? ry - y : rx - x))); r += q.map((v) => (v[0] === "-" ? v : " " + v)).join(""); rx += a[i + 4]; ry += a[i + 5]; x += +q[4]; y += +q[5]; top = Math.min(top, y); } out += "c" + r.trimStart(); continue; }
+      else if (c === "c") { for (let i = 0; i + 5 < a.length; i += 6) { x += a[i + 4]; y += a[i + 5]; top = Math.min(top, y); } out += g; } else if (c === "Q") { x = a[a.length - 2]; y = a[a.length - 1]; top = Math.min(top, y); out += g; } else { ok = false; out += g; } if (c === "L") { rx = a[a.length - 2]; ry = a[a.length - 1]; } else { rx = x; ry = y; } }
     return ok && top > bottom ? ` d=""` : ` d="${out}"`; }).replace(/([ml])(-?[\d.]+ ?-?[\d.]+)l/g, "$1$2 l".replace(" l", "l"));
 }
 const push = (z, at, u, d = [0, 0], rot = 0) => FP.cam(1 + (z - 1) * u, at, d.map((v) => v * u), rot);
@@ -163,9 +165,9 @@ export function wait(t, st = {}) {   // st { ring, wall u, up 0..1 (the ladle), 
 // ================================================================ 22b ABOVE: from now on they take
 const COVER = () => once("cover", () => { const m = FM.waistDeep({ a: nami, wet: 1, cover: 0.42 }); return { m, cam: aimCam(m, 0, { x: 538, y: 830, k: 225, yaw: 0 }, { tilt: 0.42 }) }; });
 export function above(t, st = {}) {
-  const s = SEA.sea("ABOVE", t, { lanterns: 0, press: st.press }), b = BO.boat("ABOVE", t, { water: 0.75, press: st.press ?? 0, oar: false, things: false }), r = FD.ring(t, { cord: "none", near: 0, reach: 0.6, grab: st.grab ?? 0, press: 10 + 12 * (st.press ?? 0), without: [8] }), q = COVER(), dn = 10 * (st.press ?? 0);
+  const s = SEA.sea("ABOVE", t, { lanterns: 0, press: st.press }), b = BO.boat("ABOVE", t, { water: 0.75, press: st.press ?? 0, oar: false, things: false }), r = FD.ring(t, { cord: "none", near: 0, reach: 0.3, grab: st.grab ?? 0, press: 10 + 12 * (st.press ?? 0), without: [8] }), q = COVER(), dn = 10 * (st.press ?? 0);
   const w = st.wall > 0 ? SEA.wall(t, { u: st.wall }).front : "";
-  return G(st.cam, s.back + r.behind + s.mid + G(`${b.bob} translate(0 ${r1(dn)})`, b.back + b.mid + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, bottom: 1170 }), { x: 538, hw: 140, y: 1090 }) + b.front) + r.front + s.front + scr(s.light + b.light + SEA.glow(560, 880, 360, E.lamp, 0.34))) + w;
+  return G(st.cam, lean(s.back, 1960, true) + r.behind + s.mid + G(`${b.bob} translate(0 ${r1(dn)})`, lean(b.back + b.mid, 1960, true) + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, bottom: 1170, coarse: true }), { x: 538, hw: 140, y: 1090 }) + b.front) + r.front + s.front + scr(s.light + b.light + SEA.glow(600, 860, 330, E.lamp, 0.2))) + w;
 }
 // ================================================================ the shots
 const hit4 = (t, x) => FP.cam(1 + 0.02 * out3(t / 0.133) + 0.02 * x.u, [540, 1000]);   // 14: the small push on every cut
@@ -186,7 +188,7 @@ const S = {
   "15b": (t, x) => { const q = x.T["15b"] - x.T["15a"], f = clamp((t - 0.06) / 0.36); return hear(t + q, { h: t + q, pour: 1, gold: 0.5, turn: (t - 0.55) / 0.34, palms: (t - 0.55) / 0.5, old: t < 0.5 ? { x: 405 - 90 * f, y: 640 + 640 * f * f, ang: 158 - 46 * f, hit: q + 0.33 } : { x: 860, y: 2400, ang: 90, hit: q + 0.36 }, cam: FP.cam(1.04 - 0.03 * sm(t / 0.5), [600, 900]) }); },
   "15c": (t, x) => G(FP.cam(1.02 + 0.05 * x.u, [540, 480]), tower(t, { bend: (q) => clamp((q - 0.15) / 1.0) })),
   // 16: his hand comes up palm down, water running, the red cord; hers comes up beside it with the same cord
-  "16": (t, x) => palms(t, { ph: 0, his: { x: 720, y: 1130, up: out3((t - 0.08) / 0.95), turn: 0, water: 0.9 }, nami: { x: 206, y: 1322 + 420 * (1 - out3((t - 0.4) / 0.7)) }, cam: FP.cam(1.13 + 0.06 * x.u, [540, 800]) }),
+  "16": (t, x) => palms(t, { ph: 0, his: { x: 720, y: 1130, up: out3((t - 0.08) / 0.95), turn: 0, water: 0.9 }, nami: { x: 172, y: 1352 + 420 * (1 - out3((t - 0.4) / 0.7)) }, cam: FP.cam(1.13 + 0.06 * x.u, [540, 800]) }),
   // 17: it turns over: palm up, empty, like all the others
   "17": (t, x) => { const on = x.word("L16", "only") - x.t0; return palms(t, { ph: 2.43, gap: [300, 1000], his: { x: 528, y: 1090, turn: seg(t, on - 0.1, on + 0.95), settle: seg(t, on + 0.9, on + 1.35), water: 0.55 }, nami: { x: 112 - 330 * seg(t, on + 0.25, on + 0.85), y: 1390 + 330 * seg(t, on + 0.25, on + 0.85), ang: 14 * seg(t, on + 0.2, on + 0.5) }, gran: true, cam: FP.cam(1.08 + 0.05 * x.u, [540, 850]) }); },
   "18": (t, x) => { const kn = FP.KNOCKS[18], m = knockMove(t, kn); return palms(t, { ph: 5.33, hold: kn[0], his: { x: 600, y: 1130, turn: 1, settle: 1, close: seg(t, 0.05, 0.5), over: seg(t, 0.32, kn[0] - 0.1), lift: m.lift, water: 0.4 }, hit: m.hit, cam: FP.cam(1.13 + 0.08 * x.u, [560, 900]) }); },
