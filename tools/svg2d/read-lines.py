@@ -1,6 +1,7 @@
 """Read an episode's lines with VoxCPM2 (legend channel, 26 Nov 2026), checked by Whisper, then tempo x1.15.
   engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py <lines.json> <out_dir> [ids...]
 -> <out_dir>/<id>.wav (44.1 kHz mono, -16 LUFS, plus the voice's "gain_db": the legend kid takes +3.5, Jonny 26 Nov "the kids voice could be louder" in 3 videos; a line whose style or tone says "whisper" gets +8 dB unless its voice sets gain_db, Jonny 29 Nov "the whisper needs to be 150% louder") + <id>.words.json [[word, start, end], ...] (after the tempo change)
+A voice picked from the voice base is {"cast": "girl"} (names in engine/voice/cast.json; README "The voice base").
 A line may have a spoken spelling in the spec's "say" map (the subtitle keeps the written words).
 A voice may set "pitch" (semitones, rubberband) for a younger read of the same voice, and "af" (an ffmpeg filter
 chain run before the tempo, e.g. a brightening EQ). Every take is measured by qa/voicebright.py: MUFFLED = fix first.

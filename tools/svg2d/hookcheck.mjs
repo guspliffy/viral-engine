@@ -28,7 +28,7 @@ import { POSTED_SPEED } from "./posted-speed.mjs";
 
 // Voice refs (Jonny, 2 Dec 2026: legend-kid-ref came back in Bloody Mary after he had rejected it twice): every "ref" a
 // lines.json names (any depth: "voices": {"K": {"ref": "engine/voice/targets/x.wav"}}, "targets/x.wav", absolute paths)
-// is looked up by file name in engine/voice/refs.json. rejected = FAIL VOICE (exit 1), trial or not listed = NOTE VOICE.
+// is looked up by file name in engine/voice/refs.json. "cast": "<name>" = a voice of engine/voice/cast.json. rejected = FAIL VOICE (exit 1), trial or not listed = NOTE VOICE.
 export function voiceRefs(d, out = new Set()) {
   if (Array.isArray(d)) for (const x of d) voiceRefs(x, out);
   else if (d && typeof d === "object") for (const [k, v] of Object.entries(d)) { if (k === "ref" && typeof v === "string" && /\.wav$/i.test(v)) out.add(basename(v)); else voiceRefs(v, out); }
@@ -36,7 +36,9 @@ export function voiceRefs(d, out = new Set()) {
 }
 export function checkVoices(d, refsPath = join(dirname(fileURLToPath(import.meta.url)), "../../engine/voice/refs.json")) {
   const reg = existsSync(refsPath) ? JSON.parse(readFileSync(refsPath, "utf8")) : {}, out = [];
-  for (const f of [...voiceRefs(d)].sort()) {
+  const castPath = join(dirname(refsPath), "cast.json"), cast = existsSync(castPath) ? JSON.parse(readFileSync(castPath, "utf8")) : {}, refs = voiceRefs(d);
+  for (const v of Object.values(d?.voices ?? {})) if (v?.cast) { if (cast[v.cast]?.ref) refs.add(basename(cast[v.cast].ref)); else out.push({ fail: true, msg: `FAIL VOICE no voice "${v.cast}" in engine/voice/cast.json` }); }
+  for (const f of [...refs].sort()) {
     const e = reg[f];
     if (!e || f === "_about") out.push({ fail: false, msg: `NOTE VOICE ${f} not in engine/voice/refs.json: add it with Jonny's verdict` });
     else if (e.status === "rejected") out.push({ fail: true, msg: `FAIL VOICE ${f}: ${e.note}` });

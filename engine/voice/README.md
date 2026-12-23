@@ -47,6 +47,24 @@ lengthen a nasal by repeating it and a hiss by slowing it down.
 Claude can't hear audio. `tts.py` measures loudness and clipping, and speech recognition (Whisper) understood every
 test line, but how a voice sounds is Jonny's call.
 
+## The voice base (folklore, 23 Dec 2026)
+
+`cast.json` holds the natural voices every new film picks from: narrator, girl, little-girl, boy, little-boy, teen-girl,
+teen-boy, young-woman, woman, mother, mother-2 (+ mother-2-loud), dark-woman, father, grandma, grandpa, deep-monster, hag.
+
+- Use: `"voices": {"K": {"cast": "girl"}}` in `lines.json`. Don't design a new voice when one here fits the age.
+- Why child and female voices sounded weird: a style text in front of the line makes VoxCPM2 re-invent the voice, far too
+  high (girl: ref 298 Hz, lines up to 408-456 Hz). Voices with a `ref_text` are read as a CONTINUATION of the ref instead:
+  the same line went from 3.3 to 4.3 natural (UTMOS), a shout from 1.9 to 3.7. The tone text has no effect there: write the
+  feeling into the words and the punctuation, and read 2-3 takes (L101, L201, L301).
+- Pick the take by `qa/voicenatural.py --ref <ref>` (WEAK or HIGH = another take). `read-lines.py` still prints MUFFLED: brighten that one
+  take (`treble=g=6:f=2600`), not the voice; only girl and teen-girl are dull on most lines and carry the `af` already.
+- New voice: write a description for Qwen3-TTS VoiceDesign (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`, pip `qwen-tts`, CPU,
+  ~4 s per second of speech, `max_new_tokens=230` or it can run on for minutes), 7-10 s of everyday speech, "not squeaky, not
+  a cartoon" for children. Keep it when natural is 3.8+ and the pitch fits the age (child 260-340 Hz, woman 180-250, man
+  90-150). Save as `targets/vb-<name>.wav` with its exact words in `cast.json` and a line in `refs.json`.
+- Always invented voices, never a recording of a real person.
+
 ## Licenses
 
 | Part | License | Commercial videos |
@@ -57,6 +75,7 @@ test line, but how a voice sounds is Jonny's call.
 | Rubber Band (pitch, inside ffmpeg) | GPL v2 | same |
 | VoxCPM2 code and weights (openbmb) | Apache 2.0 | yes |
 | Chatterbox VC (Resemble AI) | MIT | yes |
+| Qwen3-TTS VoiceDesign code and weights (voice base refs) | Apache 2.0 | yes |
 
 Kokoro has no German voices (English, Spanish, French, Italian, Portuguese, Hindi, Japanese, Chinese).
 Ruled out: XTTS v2, F5-TTS and OmniVoice (VoiceStudio's default; non-commercial weights).
