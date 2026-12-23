@@ -66,7 +66,7 @@ const GREY = []; for (const sd of [-1, 1]) for (let i = 0; i < 13; i++) { const 
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, arc = where shut lids meet (+1 happy bow, -1 resting), ti = upper lid falls to the outer end (sad), bi / bo / ba = brow inner / outer / arch (+ up), kn = drawn together,
 //   mo = mouth open, ms = corners (+ smile, - down), mw = width, mr = round, mx = one-sided, sq = square crying mouth, tk = how far talk opens, te = upper teeth, iris = size, lx / ly = its own look, wr = forehead lines, cf = crow's feet, nl = folds nose to mouth, bag = bags, wet = eyes swim, pr = lips pressed
-export const B0 = { open: .84, low: .04, arc: -.5, ti: .35, bi: .012, bo: -.012, ba: 0, kn: 0, mo: 0, ms: -.22, mw: 1, mr: 0, mx: 0, sq: 0, tk: 1, te: 0, iris: 1, lx: 0, ly: 0, wr: .3, cf: .35, nl: .6, bag: .8, wet: 0, pr: 0, sk: 0 };
+export const B0 = { open: .84, low: .04, arc: -.5, ti: .35, bi: .012, bo: -.012, ba: 0, kn: 0, mo: 0, ms: -.22, mw: 1, mr: 0, mx: 0, sq: 0, tk: 1, te: 0, iris: 1, lx: 0, ly: 0, wr: .3, cf: .35, nl: .6, bag: .8, wet: 0, pr: 0, sk: 0, sq2: 0 };
 export const DRIVER_EXPR = {
   calm: {},
   eyesUp: { open: 1.12, low: -.02, ti: .5, bi: .046, bo: -.022, ms: -.95, ly: -.95, lx: -.12, wr: 1, nl: 1, bag: 1 },
@@ -76,7 +76,7 @@ export const DRIVER_EXPR = {
   relief: { open: .42, low: .16, ti: .4, bi: .034, bo: -.016, ms: .12, mw: .66, mo: .036, mr: .8, wr: .6, nl: .5, cf: .7 },
   dadSmile: { open: .72, low: .24, ti: .3, bi: .036, bo: -.012, ms: 1.05, mw: 1.2, mo: .016, te: 1, wr: .7, cf: 1, nl: 1, bag: .9 },
   smileDies: { open: 1.2, low: .02, ti: .25, bi: .05, bo: -.006, ms: .1, mw: 1.02, mo: .026, te: .5, iris: .8, wr: .9, cf: .3, nl: .9 },
-  shutTight: { open: 0, low: .3, arc: -.15, ti: .2, bi: .03, bo: -.034, kn: .02, ms: -1.1, mw: .95, pr: 1, wr: .9, cf: 1, nl: 1, bag: .7 },
+  shutTight: { open: 0, low: .3, arc: .5, ti: .2, bi: -.026, bo: -.03, kn: .034, sq2: 1, ms: -1.25, mw: .95, pr: 1, wr: .9, cf: 1, nl: 1, bag: .7 },
   brake: { open: 1.44, low: -.1, ti: 0, bi: .044, bo: .016, ms: -.5, mw: 1.0, mo: .085, mr: .5, sq: .4, te: .6, iris: .72, wr: 1, nl: 1 },
   laughCry: { open: .3, low: .5, arc: .75, ti: .2, bi: .062, bo: -.022, ms: 1.35, mw: 1.32, mo: .072, te: 1, wr: 1, cf: 1, nl: 1.1, bag: .8, wet: 1 },
   puzzled: { open: .98, ti: .2, bi: .012, bo: -.004, kn: .014, ms: -.3, mw: .8, mx: .35, sk: 1, wr: .5, nl: .6 },
@@ -165,7 +165,7 @@ export function driverHead(o) {
     const id = uid("f"), sh = -lit; let inn = "", wash = "";
     f += `<path d="${d}" fill="${C.skin}"/><clipPath id="${id}"><path d="${d}"/></clipPath>`;
     // three hand-cut tones: lit forehead and cheek, middle, the shadow side with an uneven inner edge
-    { const L = lit, lx = (x, y) => { const p = [L * x, y]; return F(p); }; if (Z([L * .16, 0, .28]) > -.02) inn += fillP(curve([lx(.27, -.24), lx(.12, -.29), lx(.0, -.27), lx(-.03, -.17), lx(.06, -.12), lx(.16, -.14), lx(.25, -.07)], [0, 3]), C.skinL, .6) + fillP(curve([lx(.262, .06), lx(.215, .1), lx(.155, .115), lx(.12, .15), lx(.135, .2), lx(.19, .228), lx(.24, .2), lx(.268, .13)]), C.skinL, .42); }
+    { const L = lit, lx = (x, y) => { const p = [L * x, y]; return F(p); }; if (Z([L * .16, 0, .28]) > -.02) inn += fillP(curve([lx(.27, -.24), lx(.12, -.29), lx(.0, -.27), lx(-.03, -.17), lx(.06, -.12), lx(.16, -.14), lx(.25, -.07)], [0, 3]), C.skinL, .6) + fillP(curve([lx(.262, .06), lx(.215, .1), lx(.155, .115), lx(.12, .15), lx(.135, .2), lx(.19, .228), lx(.24, .2), lx(.268, .13)]), C.skinL, .28); }
     { const far = sh === s, idx = far ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : [19, 18, 17, 16, 15, 14, 13, 12, 11, 10], out = idx.map((i) => skP[i]), dep = far ? [.03, .035, .05, .035, .045, .062, .075, .088, .085, .03] : [.04, .05, .06, .085, .1, .12, .125, .11, .09, .03], g = far ? lerp(1, .55, near) : lerp(1, 1.25, near), into = idx.map((i, j) => P([sk[i][0] - (far ? 1 : -1) * dep[j] * g * (far && a > 70 ? .4 : 1), sk[i][1] - [0, 0, 0, .01, .012, .018, .026, .034, .04, .055][j]], SKZ[i])).reverse(); inn += fillP(curve(out.concat(into), [0, 9, 10, 19]), C.skinS, .62); inn += fillP(curve(out.concat(idx.map((i, j) => P([sk[i][0] - (far ? 1 : -1) * dep[j] * .42 * g, sk[i][1] - .012], SKZ[i])).reverse()), [0, 9, 10, 19]), mix(C.skinS, E.ink, .25), .5); }
     { const e = lp.slice(0, LN); inn += fillP(curve([...e.map(([x, y], i) => [x + px(.006), y + px(.034 + .014 * hash(i * 2.3))]), ...lp.slice(LN)], LCO), C.skinS, .5); }   // the fringe throws a shadow
     // beard shadow and stubble
@@ -223,6 +223,7 @@ function eye(G, C, X, sd, bl, o) {
     r += `</g>` + B(Lo, [.004, .0085, .0095, .0075, .003], C.line);
   }
   const W = lerp(.019, .0165, shut), e5 = Up[5]; r += B([Up[0], Up[1], Up[2], Up[3], Up[4], e5, [e5[0] + (e5[0] - Up[4][0]) * .3, e5[1] + (e5[1] - Up[4][1]) * .25]], [.2, .7, 1, 1.05, 1, .7, .08].map((v) => v * W), C.ink);
+  if (X.sq2) for (const [u0, v0, u1, v1, u2, v2] of [[-.62, -.012, -.8, -.03, -.92, -.05], [-.6, .012, -.78, .018, -.9, .03], [.62, -.02, .8, -.045, .96, -.066], [.64, .004, .84, .004, 1.02, .002], [.6, .026, .78, .044, .94, .06]]) r += B([pt(u0, v0 + .018), pt(u1, v1 + .018), pt(u2, v2 + .018)], [.003, .009 * X.sq2, .001], C.line);
   // the heavy lid: a second fold over the eye, lashes only when he fills the picture
   const cre = U.map(([u, v]) => pt(u * 1.02, lerp(base(u) + v * up * (v < 0 ? lid(u) : 1), base(u) - Math.abs(v) * h * .22, shut) - .02 - .006 * (1 - shut))); r += B(cre.slice(0, 6), [.001, .006, .0085, .0085, .006, .001], C.line, .9);
   if (big > .05) { const src = shut > .5 ? Up : Up; for (const [i, u] of [[2, .1], [3, 0], [3, .55], [4, 0], [4, .5]]) { const p = [lerp(src[i][0], src[i + 1][0], u), lerp(src[i][1], src[i + 1][1], u)], dir = sd * (.35 + i * .12); r += B([p, [p[0] + px(.012 * dir), p[1] + px(lerp(-.012, .012, shut))], [p[0] + px(.026 * dir), p[1] + px(lerp(-.018, .02, shut))]], [.006, .0045, .001], C.ink, big); } }
@@ -252,7 +253,7 @@ function nose(G, C, X, sh) {
     r += B([n(-.03, .218, .375), n(-.012, .232, .395), n(.012, .232, .395), n(.03, .218, .375)], [.003, .012, .012, .003], C.ink, op);
   }
   for (const sd of [-1, 1]) { const v = sd === s ? 1 - sm(28, 52, a) : 1; if (v < .05) continue; const z = pr * .02;
-    r += B([n(sd * .068, .125, .33), n(sd * (wing + .004), .165, .322 + z), n(sd * wing, .208, .33 + z), n(sd * .062, .216, .352 + z)], [.002, .008, .0105, .003], C.ink, v);
+    r += B([n(sd * .068, .125, .33), n(sd * (wing + .004), .165, .322 + z), n(sd * wing, .208, .33 + z), n(sd * .062, .216, .352 + z)], [.002, .0065, .0085, .002], C.ink, v);
     r += fillP(curve([n(sd * .028, .214, .385), n(sd * .046, .2, .378), n(sd * .066, .21, .352), n(sd * .048, .221, .365)]), mix(C.ink, C.lip, .2), v);
     r += B([n(sd * .052, .125, .345), n(sd * .058, .14, .345), n(sd * .056, .155, .35)], [.001, .005, .001], C.line, v * .7); }
   // bridge line on the dark side, from the inner corner of the eye
@@ -295,7 +296,7 @@ function dabsOn(G, C, o) { const { F, Z, k } = G; if (k < 170) return ""; let a 
 function drop(p, r, C, k) { const d = curve([[p[0], p[1] - r * 2.3], [p[0] + r * .92, p[1] + r * .1], [p[0], p[1] + r * 1.1], [p[0] - r * .92, p[1] + r * .1]], [0]); return `<path d="${d}" fill="${E.tear}" stroke="${mix(C.skinS, E.ink, .45)}" stroke-width="${R1(Math.max(1, .0065 * k))}"/>` + brush([[p[0] - r * .35, p[1] - r * .5], [p[0] - r * .45, p[1] + r * .1], [p[0] - r * .2, p[1] + r * .55]], [.2, r * .32, .2], "#ffffff"); }
 function tear(G, C, sd, u, t) {
   const { k, F } = G, y0 = .05, x0 = .125, run = sm(.15, 1, u) * .27, r = .021 * k * sm(0, .25, u), e = [sd * (x0 + run * .2), y0 + run], top = y0 + run * .3 * sm(.5, 1, u), p = F(e, .006); let s = "";
-  if (run > .02) { const L = [F([sd * (x0 + .01), top], .004), F([sd * (x0 + run * .16), lerp(top, e[1], .5)], .006), p]; s += brush(L, [.008, .017, .026].map((v) => v * k), mix(C.skinS, E.ink, .2), .7) + brush(L, [.004, .011, .019].map((v) => v * k), E.tear, .92); } void t;
+  if (run > .02) { const L = [F([sd * (x0 + .01), top], .004), F([sd * (x0 + run * .16), lerp(top, e[1], .5)], .006), p]; s += brush(L, [.006, .013, .022].map((v) => v * k), mix(C.skinS, E.ink, .15), .45) + brush(L, [.003, .008, .015].map((v) => v * k), E.tear, .72); } void t;
   return s + drop(p, r, C, k);
 }
 const SW = [[-.2, -.16, 1, .1], [.2, -.235, .95, .2], [-.235, .15, .9, .35], [.215, .14, .85, .3], [-.06, -.255, .6, .6], [.252, -.03, .7, .5], [.09, .4, .55, .8], [-.13, .34, .55, .7]];
