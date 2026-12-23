@@ -57,19 +57,6 @@ Z.tiny = (st) => {
   hang(p, "L", { fwd: 0.22, bend: 0.5, out: 0.08 }); hang(p, "R", { fwd: 0.12, bend: 0.3, out: 0.08 });
   const cam = shoot(p, { ...st, cam: st.yaw === undefined || st.yaw === 40 ? 140 : st.yaw }), r = scene([p], [], cam); return out({ body: "", arms: r.svg, notes: r.notes }, p, cam);
 };
-// 25: reaches for the tall candle, takes it with both hands, turns away with it. candle = [x, y] px of the point between his hands (default GP CAVETWO); held(p, k) -> svg draws it under his hands; to = where the head is after the turn (default GP j1)
-Z.takes = (st) => {
-  const V = GP.VIEWS.CAVETWO.at, tk = over(st.take ?? 0), tn = ease(st.turn ?? 0), P = jakobP(true, st.frost ?? 0), t = st.t, J1 = st.to ?? V.j1, x = lerp(st.x, J1.x, tn), y = lerp(st.y, J1.y, tn) - 0.03 * st.k * Math.sin(Math.PI * tn), k = lerp(st.k, J1.k, tn), yaw = lerp(46, -34, ss(0.12, 1, tn)), hy = lerp(46, -30, ss(0, 0.8, tn));
-  const lean = 7 * tk * (1 - tn), p = base(st, P, { root: [0, P.prop.hip - 0.02, 0], feet: { L: foot(0.28, 0.3), R: foot(-0.28, 0.3) }, legPole: [0.1, -0.3, 1], pitch: lean * 0.5, bend: lean * 0.6, twist: 10 * tk * (1 - tn), head: { nod: -8 + 14 * tn, yaw: 0 }, breath: Math.sin(t * 1.8), breathAmp: 0.022 }, 0);
-  p.headFix = () => ({ yaw: (st.yaw !== undefined && tn === 0 ? st.yaw : hy), pitch: lerp(st.pitch ?? -8, 12, tn), roll: lerp(0, -5, tn) + 2 * tk * (1 - tn) });
-  const cam = shoot(p, { x, y, k, cam: yaw, tilt: 0.08 }), ca = st.candle ?? [V.candle.x, V.candle.y], J = solved(p).J, hug = mul([0, 0, 1], 1);
-  const free = add(J.chest, [0, -1.05, 1.0]), S0 = unpx(cam, ca, cam.z(add(J.chest, [0, 0, 0.75]))), g = L3(S0, add(J.chest, [0.02, -0.92, 0.92]), tn); void hug; void free;
-  for (const S of ["L", "R"]) { const sd = S === "L" ? 1 : -1, h = (hang(p, S), p.hands[S].target), dn = S === "L" ? -0.3 : 0.12, to = add(g, [sd * 0.05, -dn - 0.1, 0]), q0 = L3(add(h, [0, 0, 0.1]), to, tk); q0[1] += 0.12 * Math.sin(Math.PI * tk);
-    const w = within(p, S, { p: q0, aim: L3([sd * 0.02, -1, 0.2], [-sd * 0.62, 0.05, 0.8], ease(clamp(tk * 1.6))), palm: L3([-sd, 0, 0], [-sd * 0.75, 0, -0.35], tk), pose: "relax" }); reach(p, S, w.p, { ...w, pose: "relax", to: "grip", u: ease(clamp(tk * 1.4 - 0.4)), swing: 30, touching: tk > 0.95 }); }
-  const mid = () => cam.px(L3(solved(p).J.wristL, solved(p).J.wristR, 0.5)), cp = tk >= 1 || tn > 0 ? cam.px(g).slice(0, 2) : ca;
-  const thing = st.held ? [{ id: "candle", by: "jakob.L", z: () => 0, svg: () => st.held(cp, k), ends: [[g, g]] }] : []; void mid;
-  const r = scene([p], thing, cam); return out({ body: "", arms: r.svg, notes: r.notes }, p, cam, { candle: cp, head: null });
-};
 // 18: from kneeling (hands on the quilt) to lying on his side, head on her feet at the wall, both arms round them. The room's quilt covers him from the hips; x, y = GP j0 (u 0) -> to = GP j1 (u 1)
 Z.lieDown = (st) => {
   const V = GP.VIEWS.SIDEBED.at, u = clamp(st.u ?? 0), a = ss(0, 0.45, u), b = ss(0.3, 0.92, u), se = ss(0.8, 1, u) - ss(0.92, 1.0, u) * 0, P = jakobP(true), T1 = st.to ?? V.j1, x = lerp(st.x, T1.x, ease(clamp(u * 1.05))), y = lerp(st.y, T1.y, ss(0.05, 0.9, u)) + 0.05 * st.k * Math.sin(Math.PI * ss(0.82, 1, u)), k = st.k, t = st.t;

@@ -134,7 +134,9 @@ function short(d, tol) {
   const SP = d.split(/(?=M)/); for (const s of SP) {
     const N = (z) => (z.match(/-?\d*\.?\d+/g) ?? []).map(Number), z = /Z/.test(s); let X = 0, Y = 0;
     if (!/C/.test(s)) { const v = N(s); let P = []; for (let i = 0; i + 1 < v.length; i += 2) P.push([v[i], v[i + 1]]); if (P.length > 6) P = thin(P, tol); X = Math.round(P[0][0] * 10); Y = Math.round(P[0][1] * 10); o += "M" + join([X, Y]); const L = []; for (const p of P.slice(1)) { const x = Math.round(p[0] * 10), y = Math.round(p[1] * 10); L.push(x - X, y - Y); X = x; Y = y; } if (L.length) o += "l" + join(L); }
-    else for (const m of s.matchAll(/([MLC])([^MLCZ]*)/g)) { const v = N(m[2]).map((q) => Math.round(q * 10)); if (m[1] === "M") { X = v[0]; Y = v[1]; o += "M" + join([X, Y]); continue; } const n = m[1] === "C" ? 6 : 2; for (let i = 0; i < v.length; i += n) { const q = v.slice(i, i + n).map((e, j) => e - (j % 2 ? Y : X)); X = v[i + n - 2]; Y = v[i + n - 1]; o += (n === 6 ? "c" : "l") + join(q); } }
+    else { const e = [[...s.matchAll(/([MLC])([^MLCZ]*)/g)]].flat(), E0 = [], all = e.flatMap((m) => { const v = N(m[2]), n = m[1] === "C" ? 6 : 2; for (let i = 0; i < v.length; i += n) E0.push([v[i + n - 2], v[i + n - 1]]); return []; }); void all;
+      let L0 = 0; for (let i = 1; i < E0.length; i++) L0 += Math.hypot(E0[i][0] - E0[i - 1][0], E0[i][1] - E0[i - 1][1]); if (E0.length > 24 && L0 / E0.length < 7 * tol / 0.25 * 0.5) { o += short("M" + E0.map((p) => p.join(" ")).join("L"), tol) + (z ? "Z" : ""); continue; }
+      for (const m of s.matchAll(/([MLC])([^MLCZ]*)/g)) { const v = N(m[2]).map((q) => Math.round(q * 10)); if (m[1] === "M") { X = v[0]; Y = v[1]; o += "M" + join([X, Y]); continue; } const n = m[1] === "C" ? 6 : 2; for (let i = 0; i < v.length; i += n) { const q = v.slice(i, i + n).map((e, j) => e - (j % 2 ? Y : X)); X = v[i + n - 2]; Y = v[i + n - 1]; o += (n === 6 ? "c" : "l") + join(q); } } }
     if (z) o += "Z";
   }
   return o;

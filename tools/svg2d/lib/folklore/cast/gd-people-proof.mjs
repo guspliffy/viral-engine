@@ -19,10 +19,13 @@ export const CELLS = {
   J24: ["jakob", "bust", V.JCAVE.at.j, () => ({ wear: "night", frost: 1, expr: "happyTears", streak: 1 }), { mood: "cave" }],
   J26: ["jakob", "bust", V.JCAVE.at.j, () => ({ wear: "night", over: true, expr: "tender", pitch: 10 }), { mood: "cave" }],
   J27: ["jakob", "puts", { x: 560, y: 1050, k: 340 }, (t) => ({ u: c1(t / 0.7), rest: c1((t - 1) / 0.5) }), { mood: "cave", candle: 1 }],
+  J3: ["jakob", "top", {}, (t) => ({ deg: 90 * c1(t / 2), strain: c1(t / 0.3), expr: "strain" }), { mood: "lamp", back: (t) => `<g transform="rotate(${90 * c1(t / 2)} 540 930)">${box(340, 500, 400, 860, M.bed)}</g>` }],
+  J19: ["jakob", "topCard", { ...V.TOPCARD.at.j, k: 162 }, () => ({ expr: "hope", streak: 1 }), { mood: "hope", back: () => box(270, 450, 540, 1180, M.linen), mid: () => box(290, 870, 500, 340, M.qgreen) }],
+  P15: ["pair", 15, V.BEDSIDE.at.a, () => ({}), { mood: "cold" }], P17: ["pair", 17, V.BEDSIDE.at.a, () => ({}), { mood: "cold" }],
   J10A: ["jakob", "shove", V.FOOT.at.j, (t) => ({ u: c1(t / 0.8), expr: "strain", streak: 1 }), { mood: "cold", back: () => box(290, 1030, 640, 400, M.bed) }],
   J18: ["jakob", "lieDown", V.SIDEBED.at.j0, (t) => ({ u: c1(t / 2), wear: "night", expr: "relief", streak: 1 }), { mood: "hope", front: () => quilt(1330, 1250) }],
   J23: ["jakob", "tiny", V.CAVEWIDE.at.j, () => ({ frost: 1, wear: "night", streak: 1 }), { mood: "cave" }],
-  J25: ["jakob", "takes", V.CAVETWO.at.j, (t) => ({ wear: "night", take: c1(t / 0.6), turn: c1((t - 1.2) / 0.8), frost: 1 - c1((t - 0.6) / 0.8), expr: "tender", held: ([x, y]) => `<rect x="${x - 34}" y="${y - 260}" width="68" height="420" rx="8" fill="${E.flameCore}" stroke="${E.ink}" stroke-width="7"/>` }), { mood: "cave" }],
+  J25: ["jakob", "takes", V.CAVETWO.at.j, (t) => ({ wear: "night", take: c1(t / 0.6), turn: c1((t - 1.2) / 0.8), frost: 1 - c1((t - 0.6) / 0.8), expr: "tender" }), { mood: "cave", candle: 2 }],
   A1: ["anna", "pillowLow", V.DOORLOW.at.a, () => ({ expr: "still" }), { mood: "lamp", mid: () => `<path d="M300 1330Q600 1240 830 1330L1160 1560V900H100Z" fill="${M.qblue}" opacity=".5"/>` }],
   A2: ["anna", "pillowFront", V.HEADJ.at.a, () => ({ expr: "afraid" }), { mood: "lamp", back: () => box(160, 1100, 760, 500, M.linen), front: () => quilt(1790) }],
   A3: ["anna", "top", { ...V.TOPCARD.at.a, k: 162 }, () => ({ rot: 180, expr: "smile" }), { mood: "hope", mid: () => box(270, 700, 540, 560, M.qblue) }],
@@ -38,10 +41,12 @@ export const CELLS = {
   C17: ["baby", "held", V.BEDSIDE.at.b, (t) => ({ reach: c1(t / 0.6), expr: "delight" }), { mood: "cold" }],
 };
 export function cell(id, t, more = {}) {
-  const [who, pose, a, f, x] = CELLS[id]; GD.mood(x.mood ?? "lamp"); const st = { ...a, t, ...f(t), ...more }, b = P[who](pose, st);
-  const cd = x.candle ? `<rect x="${b.at.candle[0] - 65}" y="${b.at.candle[1] - 340}" width="130" height="660" fill="${E.flameCore}" stroke="${E.ink}" stroke-width="7"/>` : "";
+  const [who, pose, a, f, x] = CELLS[id]; GD.mood(x.mood ?? "lamp");
+  if (who === "pair") { const j = P.jakob("edge", { ...V.BEDSIDE.at.j, t, streak: 1, expr: "noAnswer", tug: 0.5 }), c = pose === 17 ? P.baby("held", { ...V.BEDSIDE.at.b, t, expr: "delight", air: [V.BEDSIDE.at.air.x, V.BEDSIDE.at.air.y] }) : null, an = P.anna("sit", { ...a, t, expr: "wary", tug: 0.5, ...(c ? { baby: true, seat: c.at.seat, back: c.at.back } : { sleeve: j.at.sleeve, sleeveDir: j.at.sleeveDir }) });
+    return { b: an, kb: 0, svg: an.back + an.front + quilt(1430) + j.back + j.front + j.hands + (c ? c.back + c.front + c.hands : "") + an.hands }; } const st = { ...a, t, ...f(t), ...more }, b = P[who](pose, st);
+  const cd = x.candle === 2 ? `<rect x="${b.at.candle[0] - 34}" y="${b.at.candle[1] - 260}" width="68" height="420" rx="8" fill="${E.flameCore}" stroke="${E.ink}" stroke-width="7"/>` : x.candle ? `<rect x="${b.at.candle[0] - 65}" y="${b.at.candle[1] - 340}" width="130" height="660" fill="${E.flameCore}" stroke="${E.ink}" stroke-width="7"/>` : "";
   if (x.held) { const c = P.baby("held", { ...V.BEDSIDE.at.b, t, expr: "delight" }), b2 = P.anna("sit", { ...st, seat: c.at.seat, back: c.at.back }); return { b: b2, kb: (b2.back + b2.front + b2.hands).length / 1024, svg: b2.back + b2.front + x.mid() + c.back + c.front + c.hands + b2.hands }; }
-  return { b, kb: (b.back + b.front + b.hands).length / 1024, svg: (x.back?.() ?? "") + b.back + (cd ? cd + b.front : b.front) + (x.mid?.() ?? "") + b.hands + (x.front?.() ?? "") };
+  return { b, kb: (b.back + b.front + b.hands).length / 1024, svg: (x.back?.(t) ?? "") + b.back + (cd && x.candle === 1 ? cd + b.front : b.front + cd) + (x.mid?.() ?? "") + b.hands + (x.front?.() ?? "") };
 }
 const BG = { lamp: "#8a6878", cold: "#565a80", hope: "#94687a", blue: "#48709a", cave: "#5a3850", dawn: "#a890a0", past: "#8a6a44" };
 const frame = (x, y, w, h, vb, svg, label, bg) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${bg}"/>${svg}</svg><text x="${x + 5}" y="${y + 16}" font-family="sans-serif" font-size="14" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${label}</text>`;
