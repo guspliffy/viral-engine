@@ -3,7 +3,7 @@
 //   import { samurai, SAM_SEEN, samStep } from "./folklore/cast/ho-samurai.mjs";      HO.resetIds(); HO.mood(..) first in every frame.
 //   samurai(pose, st) -> { back, front, hands, handsUnder, handsOver, svg, at }      draw: back, front, (the other person), hands. hands = handsUnder + handsOver: a hand or an ear that lies IN his glove goes between the two.
 //   st = { x, y = HEAD CENTRE IN EVERY POSE (the numbers of HP.VIEWS[..].sam), k, t, seed: 1, yaw (body; left out = the pose's own), lean: deg, breath: 0..1 (left out = he does not breathe, only the sea moves him), low: 0..1 (camera from below, 24A), floorY (his feet stand there, drops land there), legs: false (his skirt hides them anyway),
-//      head: { yaw, pitch, roll, expr (name | { from, to, u }), jaw, look, talk, blink, dx, dy (px: the head moves, the body stays) } (left out = the pose's own), past: (t) => [x, y] (his head's path: hair lags),
+//      head: { yaw, pitch, roll, expr (name | { from, to, u }), jaw, look, talk, blink, dx, dy (px: the head moves, the body stays), size: 1 (24A, 23: his head comes at us, 1.3 = that much bigger than the body's) } (left out = the pose's own), past: (t) => [x, y] (his head's path: hair lags),
 //      armR / armL: { to: [x, y] (the glove's grip lands there), hand: glove pose, u, toPose, close, ang, side, elbow: [x, y], size: 1, glow } | null, crabs: false | { off: [0, 3] } (eight seats, 0..7; one can leave), drips: true, bubbles: true, light }
 //   poses (own fields):
 //      SEEN   (1)        bent out of the top left in one piece, back + shoulder plate, his glove at the left; reach: 0..1 (glove (330, 940) -> (405, 1010) at the view's size), turn: 0..1 (head turns left -> right, roll 52 -> 43). samurai("SEEN", { ...SAM_SEEN, t, reach, turn }); leave st.head's yaw / roll out, or set them yourself. No other glove.
@@ -211,7 +211,7 @@ function body(pose, st, cf) {
   return { nape, back: bk + behind, front: s, near: near + cr, under, over, at: { ...at, neck: nk, hip: [hipP[0], hipP[1]], belt: xy(P3(0, .1)), footL: foots.L, footR: foots.R, foot: foots.L ? mid(foots.L, foots.R) : null }, backV, farD, nk, ring: [0, 60, 120, 180, 240, 300].map((a) => xy(P3(a, be > 55 ? 1 : .95))) };
 }
 function whole(pose, st, cf, hd) {
-  const h = st.head ?? {}, B = body(pose, st, cf), H = samHead({ expr: "search", ...hd, ...h, x: st.x + (h.dx ?? 0) + (cf.hx ?? 0), y: st.y + (h.dy ?? 0) + (cf.hy ?? 0), k: st.k, t: st.t ?? 0, seed: st.seed ?? 1, floorY: st.floorY ?? B.at.footL?.[1], past: st.past, light: st.light, drips: st.drips, bubbles: st.bubbles, log: st.log, neckBase: B.nk });
+  const h = st.head ?? {}, B = body(pose, st, cf), H = samHead({ expr: "search", ...hd, ...h, x: st.x + (h.dx ?? 0) + (cf.hx ?? 0), y: st.y + (h.dy ?? 0) + (cf.hy ?? 0), k: st.k * (h.size ?? 1), t: st.t ?? 0, seed: st.seed ?? 1, floorY: st.floorY ?? B.at.footL?.[1], past: st.past, light: st.light, drips: st.drips, bubbles: st.bubbles, log: st.log, neckBase: B.nk });
   const f = (q) => B.front + q + B.near + H.front, c0 = [H.at.head.x, H.at.head.y], st2 = F(crv(hull([...B.ring, H.at.neck, mid(H.at.earL, c0, .35), mid(H.at.earR, c0, .35)])), M.hairWD), np = B.nape ? B.nape(c0) : "";
   return ended(st, H, { back: H.back + B.back + st2, front: f(np), under: B.under, over: B.over, at: { ...B.at, ...(cf.at ?? {}) } });
 }

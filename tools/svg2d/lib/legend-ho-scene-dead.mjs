@@ -14,6 +14,7 @@ import { hoichi } from "./folklore/cast/ho-hoichi.mjs";
 import { boy } from "./folklore/cast/ho-boy.mjs";
 import * as TG from "./folklore/cast/ho-together.mjs";
 import { samurai, samStep } from "./folklore/cast/ho-samurai.mjs";
+import { glove } from "./folklore/cast/ho-glove.mjs";
 import { crab, crabWalk, bubbles } from "./folklore/cast/ho-crab.mjs";
 import * as D from "./folklore/cast/ho-dead.mjs";
 import { battle, sink } from "./folklore/cast/ho-battle.mjs";
@@ -33,12 +34,13 @@ const warm = ([x, y], r, a, c = HO.E.earGlow) => { const id = HO.uid("wm"); retu
 const mids = (G) => G.mid.map((m) => m.svg).join("");
 
 // ---------------------------------------------------------------- 7: the walk through the fog
+const LOWLUTE = { place: { c: [-0.05, -0.5, -0.44], ax: [0.5, -0.86, 0] } };   // 7A: it hangs with the neck down behind him, nothing near the face
 const FOG_H = [330, 1030, 128, 62];
 function fog(S) {   // S: t, tr (px walked), z, at [x, y] -> to [x, y] (the plan's point `at` stands at `to`), hold 0..1 (the glove comes down and closes round his hand), sam: { head }, head (Hoichi's)
   const q = V.FOG, { t, z = 1, at = [540, 960], to = at } = S, m = (p) => [to[0] + (p[0] - at[0]) * z, to[1] + (p[1] - at[1]) * z], P = HW.path("FOG", t, { travel: S.tr }), W = (s) => `<g transform="translate(${to[0]} ${to[1]}) scale(${z}) translate(${-at[0]} ${-at[1]})">${s}</g>`;
   const H = [q.hands[0], q.hands[1]], c = S.hold ?? 1, g = m([H[0] + 8 * (1 - c), H[1] - 62 * (1 - c)]), sa = m(q.sam), ho = m(FOG_H);
   const s = samurai("WALK", { x: sa[0], y: sa[1], k: q.sam[2] * z, yaw: q.sam[3], t, floorY: m([0, q.feetY])[1], armL: { to: g, hand: "lead", close: lerp(0.08, 0.72, c) }, ...(S.sam ?? {}) });
-  const h = hoichi("walk", { x: ho[0], y: ho[1], k: FOG_H[2] * z, yaw: S.hoYaw ?? FOG_H[3], t, phase: S.tr / 385 + 0.12, lead: "R", armR: { to: c >= 1 ? s.at.gripL ?? g : m([H[0], H[1] + 10 * (1 - c)]) }, head: { pitch: -10, expr: "run", ...(S.head ?? {}) } });
+  const h = hoichi("walk", { x: ho[0], y: ho[1], k: FOG_H[2] * z, yaw: S.hoYaw ?? FOG_H[3], t, phase: S.tr / 385 + 0.12, lead: "R", lute: S.lute ?? true, armR: { to: c >= 1 ? s.at.gripL ?? g : m([H[0], H[1] + 10 * (1 - c)]) }, head: { pitch: -10, expr: "run", ...(S.head ?? {}) } });
   // they run after the two, stop, run again: over the ground they are as fast as the walkers
   const cr = [[70, 1700, 30, 3], [250, 1756, 24, 5], [-20, 1622, 17, 8], [420, 1700, 19, 11], [150, 1640, 14, 14]].map(([x, y, r, sd]) => { const w = crabWalk(t, { seed: sd, speed: 4.4 * 22 / r }), mean = 0.55, X = x + 46 * Math.sin(t * 1.1 + sd) + (w.going - mean) * 46, p = m([X, y]); return p[1] > 1980 ? "" : crab({ x: p[0], y: p[1], r: r * z, rot: 5 * Math.sin(t * 9 + sd) * w.going, walk: t * 3.1 * w.going + sd, claws: 0.35 + 0.4 * (1 - w.going), mouth: 0.75, t, seed: sd }).svg; }).join("");
   return W(P.back) + veil(HP.VEIL.FOG) + W(P.mid) + s.back + s.front + s.handsUnder + h.svg + s.handsOver + cr + W(P.front + P.light);
@@ -46,7 +48,7 @@ function fog(S) {   // S: t, tr (px walked), z, at [x, y] -> to [x, y] (the plan
 function shot7(t, x) {
   const s = t - x.t0, cut = (x.word("L07", 5) ?? x.t0 + 1.9) - 0.06, tr = samStep(V.FOG.sam[2]) * s;
   if (t < cut) { const u = clamp(s / (cut - x.t0));   // the iron hand takes his: hand, trusting face, a wall of armour
-    return shot({ z: lerp(1, 1.06, sm(0, 1, u)), at: [430, 1060] }, fog({ t, tr, z: 2.2, at: [505, 1190], to: [610, 1160], hold: sm(0, 0.62, s), hoYaw: 44, sam: { crabs: { off: [1, 2, 5, 7] } }, head: { pitch: keys(s, [[0, -3], [0.5, -4], [1.3, -13]]), roll: keys(s, [[0.3, 0], [1.2, -4]]), expr: { from: "listen", to: "proud", u: sm(0.3, 0.9, s) } } })); }
+    return shot({ z: lerp(1, 1.06, sm(0, 1, u)), at: [430, 1060] }, fog({ t, tr, z: 2.2, at: [505, 1190], to: [610, 1160], hold: sm(0, 0.62, s), hoYaw: 44, lute: LOWLUTE, sam: { crabs: { off: [1, 2, 5, 7] } }, head: { pitch: keys(s, [[0, -3], [0.5, -4], [1.3, -13]]), roll: keys(s, [[0.3, 0], [1.2, -4]]), expr: { from: "listen", to: "proud", u: sm(0.3, 0.9, s) } } })); }
   const a = t - cut;   // the truth: who leads him. The drowned head turns out of the walk and shows us its face
   return shot({ z: lerp(1.07, 1.17, sm(-0.3, 2.1, a)), at: [560, 960], d: [lerp(4, -12, a / 2), 34] }, fog({ t, tr, z: 1, hold: 1, sam: { crabs: { off: [2, 5] }, head: { yaw: keys(a, [[0, 74], [0.35, 72], [1.5, 34]]), pitch: keys(a, [[0, 12], [1.5, 17]]), roll: keys(a, [[0.3, 4], [1.5, 11]]), expr: "search" } }, head: { pitch: -12 - 3 * Math.sin(a * 2) } }));
 }
@@ -70,12 +72,12 @@ function shot8(t, x) {
 // ---------------------------------------------------------------- 9: they come closer while he tunes
 const RING = [[95, 690, 98, 34, "warrior"], [255, 640, 92, 26, "old"], [835, 640, 94, -26, "servant"], [990, 695, 98, -34, "lady"], [150, 905, 142, 40, "helmet"], [950, 890, 145, -42, "oarsman"], [45, 1210, 178, 62, "lady"], [1040, 1190, 182, -64, "old"], [205, 1500, 190, 142, "oarsman"], [905, 1510, 190, -146, "warrior"]];   // the court's own ring without the two nobody sees behind the high stone
 function ring(S) {
-  const G = HG.graves("TUNE.A", S.t, {}), c = D.court("ring", { t: S.t, list: RING, closer: S.closer, turn: S.turn, cry: 0.35 }), h = hoichi("tune", { ...P3(V.TUNE.A.hoichi), t: S.t, u: 1, head: S.head });
+  const G = HG.graves("TUNE.A", S.t, {}), c = D.court("ring", { t: S.t, list: RING, closer: S.closer, push: S.push, turn: S.turn, cry: 0.35 }), h = hoichi("tune", { ...P3(V.TUNE.A.hoichi), t: S.t, u: 1, head: S.head });
   return G.back + veil(HP.VEIL["TUNE.A"]) + HG.sorted(G, [{ y: 1545, svg: c.back }, { y: 1600, svg: h.svg }]) + c.front + G.front + G.light;
 }
 function shot9(t, x) {
-  const s = t - x.t0, L = x.cues.lean, shove = [0, 0.75, 1.5, 2.15].reduce((v, a, i) => v + [0.3, 0.27, 0.25, 0.18][i] * settle(a, a + 0.34, t - L[0] + (i ? 0 : 0.5), 0.1), 0), b = x.word("L09", "battle") ?? x.t0 + 1.8;   // each pluck, one shove
-  return shot({ z: lerp(1, 1.1, s / 2.9), at: [540, 1000], d: [0, 6 * Math.sin(s)] }, ring({ t, closer: clamp(0.02 + shove), turn: clamp((t - b + 0.05) / 0.8), head: { expr: { from: "listen", to: "proud", u: sm(b, b + 0.5, t) }, yaw: keys(s, [[0, 0], [0.7, 7], [1.5, -4], [2.4, 3]]), roll: keys(s, [[0, 5], [0.9, 9], [1.8, 2], [2.6, 6]]) } }));
+  const s = t - x.t0, L = x.cues.lean[0], shove = [0, 0.62, 1.3, 1.9].reduce((v, a, i) => v + [0.3, 0.3, 0.3, 0.1][i] * settle(a - 0.04, a + 0.24, t - L, 0.12), 0), b = x.word("L09", "battle") ?? x.t0 + 1.8;   // three clear shoves on the notes the music leans into (score.py: lean + 0, .62, 1.3), a last small one on the fourth
+  return shot({ z: lerp(1, 1.08, s / 2.9), at: [540, 1000], d: [0, 6 * Math.sin(s)] }, ring({ t, closer: clamp(0.02 + shove), push: shove, turn: clamp((t - b + 0.05) / 0.8), head: { expr: { from: "listen", to: "proud", u: sm(b, b + 0.5, t) }, yaw: keys(s, [[0, 0], [0.7, 7], [1.5, -4], [2.4, 3]]), roll: keys(s, [[0, 5], [0.9, 9], [1.8, 2], [2.6, 6]]) } }));
 }
 
 // ---------------------------------------------------------------- 10: the painted sea
@@ -149,11 +151,11 @@ function hushFace(S) {
   const l = [180 + 20 * Math.sin(S.t * 2.2), 1300], G = HG.graves("HUSH.A", S.t, { rain: 0.7, lantern: { x: l[0], y: l[1], r: 640, k: 1 + 0.08 * Math.sin(S.t * 12) } }), h = hoichi("hush", { ...P3(V.HUSH.A.hoichi), t: S.t, u: S.u, wet: 1, head: S.head, light: { from: l } });
   return G.back + mids(G) + h.svg + warm(l, 700, 0.14) + G.front + G.light;
 }
-// head after head, on the four low drums of the music (score.py: turnHeads + .04 / .54 / .97 / 1.32): one, two, a handful, all of them. Numbers = places in the court's list (0-9 far, 10-17 middle, 18.. near)
+// head after head, on the four low drums of the music (score.py: turnHeads + .04 / .54 / .97 / 1.32): five, twelve, half of them, all; the moment a head has come round its two eyes catch the lantern. Numbers = places in the court's list (0-9 far, 10-17 middle, 18.. near)
 const DRUMS = [0.0, 0.5, 0.93, 1.2];
 function hushCrowd(S) {
   const B = V.HUSH.B, b = boy("lantern", { ...P3(B.boy), t: S.t, move: "stand", swing: 2.4, wet: 1, breath: S.breath ?? 2, head: S.head, light: { kind: "lamp", from: B.lantern, a: 1 } }), l = b.at.light ?? B.lantern, G = HG.graves("HUSH.B", S.t, { rain: 0.7, lantern: { x: l[0], y: l[1], r: 620, k: 1 + 0.08 * Math.sin(S.t * 12) } });
-  const nth = (i) => (i === 22 ? 0 : i === 19 || i === 14 ? 1 : i >= 18 || i % 3 === 2 ? 2 : 3), starts = Array.from({ length: 30 }, (_, i) => S.start + DRUMS[nth(i)] - 0.25 * 0.5 + 0.02 * (i % 5)), c = D.court("hush", { t: S.t, starts, dark: -0.36, light: { kind: "lamp", from: l } });
+  const NTH = { 22: 0, 14: 0, 19: 0, 11: 0, 16: 0, 18: 1, 21: 1, 12: 1, 15: 1, 3: 1, 7: 1, 20: 1 }, nth = (i) => NTH[i] ?? (i >= 18 || i % 3 === 2 ? 2 : 3), starts = Array.from({ length: 30 }, (_, i) => S.start + DRUMS[nth(i)] - 0.25 * 0.5 + 0.02 * (i % 5)), c = D.court("hush", { t: S.t, starts, glint: 1, dark: -0.36, light: { kind: "lamp", from: l } });
   return G.back + mids(G) + both(c) + veil(0.04) + b.svg + warm(l, 480, 0.2) + G.front + G.light;
 }
 function shot15(t, x) {
@@ -165,33 +167,36 @@ function shot15(t, x) {
 
 // ---------------------------------------------------------------- 16: run
 function drag(S) {
-  const q = V.DRAG, G = HG.graves("DRAG", S.t, { rain: 0.7, travel: 600 * S.s, footprints: 1 }), f = TG.drag({ ...P3(q.hoichi), t: S.s + 0.2, lean: S.lean, boyAt: q.boy, hoichi: { head: S.head } }), hem = [lerp(930, 766, S.grab), lerp(1500, 1335, S.grab)];
+  const q = V.DRAG, G = HG.graves("DRAG", S.t, { rain: 0.7, travel: 600 * S.s, footprints: 1 }), f = TG.drag({ ...P3(q.hoichi), x: q.hoichi[0] - 26 * S.pull, y: q.hoichi[1] + 26 * S.pull, t: S.s + 0.2, lean: S.lean, boyAt: q.boy, hoichi: { head: S.head } }), hem = [lerp(930, 766, S.grab), lerp(1500, 1335, S.grab)];
   const g = D.grasp({ t: S.t, u: S.out, points: [[930, 1130, 1130, 1010, 170], [900, 1330, 1120, 1420, 185], [560, 1560, 700, 1800, 175], [760, 1480, 940, 1740, 200], [300, 1600, 400, 1820, 160]], hem, gets: 3, getsAt: S.getsAt });
-  return G.back + HG.sorted(G, [{ y: 1500, svg: g.back }, { y: q.feetY, svg: f.svg }]) + g.front + G.front + G.light;
+  return G.back + HG.sorted(G, [{ y: 1500, svg: g.back }, { y: q.feetY, svg: `<g transform="translate(44 0) rotate(${HO.lerp(-5, -11, S.pull).toFixed(2)} ${q.hoichi[0]} ${q.feetY})">${f.svg}</g>` }]) + g.front + G.front + G.light;
 }
 function shot16(t, x) {
-  const s = t - x.t0, fall = sm(0.3, 0.66, s) * (1 - sm(0.72, 1.15, s));   // the hem is caught: he is held back, nearly falls
-  return shot({ z: lerp(1.14, 1.24, s / 1.3), at: [530, 1290], roll: 1.3 * Math.sin(s * 10.1) - 1.5 * fall, d: [14 * fall, 9 * Math.sin(s * 20.2)] }, drag({ t, s, lean: 17 + 7 * fall, grab: sm(0.05, 0.5, s), out: lerp(0.45, 1, out3(-0.05, 0.5, s)), getsAt: x.t0 + 0.42, head: { yaw: 30 + 34 * sm(0.1, 0.75, s), roll: 7 + 5 * fall, expr: "listen" } }));
+  const s = t - x.t0, fall = sm(0.3, 0.66, s) * (1 - sm(0.72, 1.15, s)), pull = [0.04, 0.44, 0.86].reduce((v, a) => v + sm(a, a + 0.1, s) * (1 - sm(a + 0.12, a + 0.36, s)), 0);   // three pulls: each throws him forward, he stumbles and catches himself; at the second the hem is caught
+  return shot({ z: lerp(1.14, 1.24, s / 1.3), at: [530, 1290], roll: 1.3 * Math.sin(s * 10.1) - 1.5 * fall, d: [14 * fall, 9 * Math.sin(s * 20.2)] }, drag({ t, s, pull, lean: 26 + 16 * pull, grab: sm(0.05, 0.5, s), out: lerp(0.45, 1, out3(-0.05, 0.5, s)), getsAt: x.t0 + 0.42, head: { yaw: 46 + 26 * sm(0.05, 0.5, s), roll: 6 + 9 * pull, pitch: -12 * pull, expr: "listen" } }));
 }
 
 // ---------------------------------------------------------------- 34, 35: the ears on the stone
 function stone(S) {
-  const q = V.STONE, G = HG.graves("STONE", S.t, { glow: 1.2 * S.glow }), c = D.court("stone", { t: S.t, light: { kind: "lamp", from: [552, 960] } }), e = earsOnSilk({ ears: q.ears, stoneTop: q.stoneTop, t: S.t, glow: S.glow });
+  const q = V.STONE, G = HG.graves("STONE", S.t, { glow: 1.2 * S.glow }), c = D.court("stone", { t: S.t, breathe: 0.12, every: 2.6, light: { kind: "lamp", from: [552, 960] } }), e = earsOnSilk({ ears: q.ears, stoneTop: q.stoneTop, t: S.t, glow: S.glow });
   return G.back + veil(HP.VEIL.STONE) + both(c) + warm([552, 960], 760, 0.26 * S.glow) + mids(G) + e.under + e.over + G.front + G.light;
 }
 function shot34(t, x) {
   const s = t - x.t0, w = x.word("L31", "ears") ?? x.t0 + 1.1;
-  return shot({ z: lerp(1.08, 1.19, sm(-0.8, 3.2, s)), at: [552, 1000], d: [0, 84] }, stone({ t, glow: 1.02 + 0.13 * Math.sin(s * Math.PI * 2 / 1.85 - 0.6) + 0.22 * sm(w - 0.12, w + 0.1, t) * (1 - sm(w + 0.2, w + 0.9, t)) }));
+  return shot({ z: 1.06 * lerp(1, 1.1, sm(-0.5, 3.1, s)), at: [552, 1000], d: [0, 84] }, stone({ t, glow: 1.02 + 0.13 * Math.sin(s * Math.PI * 2 / 1.85 - 0.6) + 0.22 * sm(w - 0.12, w + 0.1, t) * (1 - sm(w + 0.2, w + 0.9, t)) }));
 }
+// he has turned the face to us (yaw 35: both eyes, the long black mouth right over the ear); ONE hand comes from behind the stone at the right and bends round the ear, air between
+const EAR = { sam: [376, 772, 820], ear: [716, 1176, 420], ear2: [858, 1296, 215], wrist: [1050, 1140] };
 function ear(S) {
-  const q = V.EAR, G = HG.graves("EAR", S.t, { glow: S.glow }), c = D.court("ear", { t: S.t, light: { kind: "lamp", from: q.ear } });
-  const s = samurai("KNEEL", { ...P3(q.sam), t: S.t, sink: S.sink, around: q.glove, curl: { close: S.close, ang: -52, size: 1.3, spread: 18, from: [430, 1480] }, light: { kind: "lamp", from: q.ear, a: 0.9 * S.glow }, crabs: { off: [1, 2, 4, 5, 6, 7] }, head: { pitch: q.sam[4] + S.nod, roll: q.sam[5], expr: "speak", talk: S.talk, jaw: 0.86 + 0.12 * S.talk, gape: 1.35, look: S.look } });
-  const e = earsOnSilk({ ears: [[q.ear[0] + S.shake, q.ear[1], q.ear[2]], q.ear2], stoneTop: q.stoneTop, t: S.t, tremble: S.tremble, glow: S.glow });
-  return G.back + veil(HP.VEIL.EAR) + both(c) + s.back + s.cuff + s.front + warm([q.ear[0], q.ear[1] - 40], 720, 0.26 * S.glow) + e.light + s.handsUnder + s.handsOver + mids(G) + e.silk + e.over + G.front + G.light;
+  const q = V.EAR, G = HG.graves("EAR", S.t, { glow: S.glow }), c = D.court("ear", { t: S.t, light: { kind: "lamp", from: EAR.ear } });
+  const s = samurai("KNEEL", { x: EAR.sam[0], y: EAR.sam[1], k: EAR.sam[2], yaw: 47, t: S.t, sink: S.sink, light: { kind: "lamp", from: [EAR.ear[0] - 60, EAR.ear[1] + 90], a: S.glow }, crabs: { off: [1, 2, 4, 5, 6, 7] }, head: { yaw: 35, pitch: 7 + S.nod, roll: -9, expr: "speak", talk: S.talk, jaw: 0.84 + 0.12 * S.talk, gape: 1.3, look: S.look } });
+  const up = 1 - S.hand, g = glove("curl", { x: EAR.wrist[0] + 60 * up, y: EAR.wrist[1] + 620 * up, ang: -112 - 4 * S.close, side: 1, k: 610, face: 60, close: 0.14 + 0.1 * S.close, curl: lerp(-22, -13, S.close), spread: 40 - 3 * S.close, from: [1190 + 60 * up, 1640 + 620 * up], glow: 0.55 * S.glow, t: S.t, drip: false, owner: "samurai.L" });
+  const e = earsOnSilk({ ears: [[EAR.ear[0] + S.shake, EAR.ear[1], EAR.ear[2]], EAR.ear2], stoneTop: q.stoneTop, t: S.t, tremble: S.tremble, glow: S.glow });
+  return G.back + veil(HP.VEIL.EAR) + both(c) + s.back + s.front + warm([EAR.ear[0], EAR.ear[1] - 40], 720, 0.26 * S.glow) + e.light + g.svg + warm([EAR.ear[0] + 40, EAR.ear[1] - 60], 400, 0.2 * S.glow) + mids(G) + e.silk + e.over + G.front + G.light;
 }
 function shot35(t, x) {
   const s = t - x.t0, k = x.cues.kneel[0], tk = x.talk("L32", t), hit = [0, 1, 2, 3].reduce((v, i) => { const w = x.word("L32", i); return w === null || t < w ? v : Math.max(v, Math.min(1, (t - w) / 0.06) * Math.exp(-(t - w - 0.06) * 4.2)); }, 0);   // every word is a push of air: the glow jumps and shivers out
-  return shot({ z: lerp(1, 1.07, sm(0, 2.5, s)), at: [735, 1080] }, ear({ t, sink: lerp(0.5, 1, sm(-0.35, 1.0, t - k)), close: lerp(0.05, 0.3, sm(0.5, 1.6, s)), talk: tk, nod: 2.5 * hit, tremble: clamp(0.12 + hit), glow: 0.95 + 0.34 * hit * (1 + 0.35 * Math.sin(t * 47)), shake: 2.4 * hit * Math.sin(t * 60), look: [0.6, 0.5 - 0.3 * hit] }));
+  return shot({ z: lerp(1, 1.07, sm(0, 2.5, s)), at: [640, 1000] }, ear({ t, sink: lerp(0.5, 1, sm(-0.35, 1.0, t - k)), hand: sm(0.1, 1.05, s), close: sm(0.7, 2.3, s), talk: tk, nod: 2.5 * hit, tremble: clamp(0.12 + hit), glow: 0.95 + 0.34 * hit * (1 + 0.35 * Math.sin(t * 47)), shake: 2.4 * hit * Math.sin(t * 60), look: [0.6, 0.6 - 0.3 * hit] }));
 }
 
 const DRAW = { 7: shot7, 8: shot8, 9: shot9, 10: shot10, 11: shot11, 12: shot12, 13: shot13, 14: shot14, 15: shot15, 16: shot16, 34: shot34, 35: shot35 };

@@ -14,7 +14,8 @@ import { lute } from "./folklore/cast/ho-lute.mjs";
 import { boy } from "./folklore/cast/ho-boy.mjs";
 import { samurai, SAM_SEEN } from "./folklore/cast/ho-samurai.mjs";
 import { glove } from "./folklore/cast/ho-glove.mjs";
-import { crab, crabWalk } from "./folklore/cast/ho-crab.mjs";
+import { crab, crabWalk, crv } from "./folklore/cast/ho-crab.mjs";
+import { glass, CODE, markPath } from "./folklore/cast/ho-glass.mjs";
 export const SHOTS = [1, 2, 3, 4, 23, 24, 25, 26, 27, 28, 29];
 const V = HP.VIEWS, { clamp, lerp, E, M } = HO, f1 = (v) => Math.round(v * 10) / 10, TAU = Math.PI * 2;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, out = (u) => 1 - (1 - clamp(u)) ** 3, R = (t, a, b) => clamp((t - a) / (b - a));
@@ -35,17 +36,21 @@ function seen(t, s) {
   const h = hoichi("kneel", { ...P3(V.SEEN.hoichi), t, tilt: 0.2, ...GLASS, breathAt: s.breath, ears: { glow: s.glow }, head: { expr: s.eyes ?? "held", look: s.hisLook } });
   return shot(s.cam, stage("SEEN", t, {}, null, () => both(S) + LUTE(t).svg + h.svg + S.hands));
 }
-// 2, 27. his face, very big. s = { slide null | [x, y, ang] (2: the flat glove BEHIND his glass head), one, two (27: the way of the two gloves: 0 away, .3 there, .55 closed, .65 lifts, 1 gone with the ear), hands 0..1 (his own hands start up), expr, look, sweat, tear, twitch, swallow, breath, glow, cam }
-const way = (u) => ({ here: u > 0 && u < 1, close: lerp(0.05, 0.45, ease(R(u, 0.3, 0.55))) + 0.3 * ease(R(u, 0.66, 0.9)), out: 560 * (1 - ease(R(u, 0, 0.3))) + 640 * ease(R(u, 0.65, 1)), dn: 60 * (1 - ease(R(u, 0, 0.3))) + 150 * ease(R(u, 0.65, 1)), has: u >= 0.65, off: lerp(178, 112, ease(R(u, 0.3, 0.55))) - 78 * ease(R(u, 0.65, 0.8)) });
+// 2, 27. his face, very big. s = { slide null | [x, y, ang] (2: the flat glove BEHIND his glass head), one, two (27: the way of the two gloves: 0 away, .3 there, .55 closed, .6 has the ear, 1 gone with it), lift (shoulders up: .15 = 14 px), press 0..1 (lips white, the chin trembles), expr, look, sweat, tear, twitch, swallow, breath, glow, cam }
+// the glove comes flat, fingers together, the BACK of the hand to us (slow at first), lies over the ear like a hand that takes a shell, bends, goes away with it; warm light leaks out between the fingers
+const way = (u) => { const p = R(u, 0, 0.3), e = ease(p ** 1.45), c = ease(R(u, 0.3, 0.55)), g = ease(R(u, 0.65, 1)); return { here: u > 0 && u < 1, close: 0.04 + 0.38 * c + 0.1 * g, face: lerp(4, 26, c), spread: lerp(5, 3, c), out: 640 * (1 - e) + 700 * g, dn: 210 * (1 - e) + 230 * g, turn: 16 * (1 - e) + 12 * g, has: u >= 0.6, off: lerp(118, 52, c), warm: ease(R(u, 0.4, 0.62)) }; };
+const SHUT = (t, a) => ({ lid: 0.02, eh: 1.08, mc: -0.18 - 0.1 * a * Math.sin(t * 37), mw: 0.92 - 0.03 * a, press: 1, bi: 0.95, by: 0.05, wr: 0.8, low: 0.4 + 0.12 * a * Math.sin(t * 43) });   // shutTight with a mouth that trembles
 function face(t, s) {
-  const one = s.one ?? 0, two = s.two ?? 0, a = way(one), b = way(two), pose = s.hands > 0 ? "handsUp" : "kneel";
-  const H = (ears) => hoichi(pose, { ...P3(V.FACE.hoichi), t, u: s.hands, breathAt: s.breath, swallow: s.swallow, ...GLASS, ears: { glow: s.glow ?? 1, twitch: s.twitch ?? 0, ...ears }, head: { expr: s.expr ?? "held", look: s.look, sweat: s.sweat, tear: s.tear, oneTear: true, blink: s.blink, pitch: s.pitch ?? 0, roll: s.roll ?? 0 } });
+  const one = s.one ?? 0, two = s.two ?? 0, a = way(one), b = way(two);
+  const H = (ears) => hoichi("kneel", { ...P3(V.FACE.hoichi), t, jump: s.lift ?? 0, breathAt: s.breath, swallow: s.swallow, ...GLASS, ears: { glow: s.glow ?? 1, twitch: s.twitch ?? 0, ...ears }, head: { expr: s.expr ?? "held", look: s.look, sweat: s.sweat, tear: s.tear, oneTear: true, blink: s.blink, pitch: s.pitch ?? 0, roll: s.roll ?? 0 } });
   const h = H({ L: a.has ? 0 : 1, R: b.has ? 0 : 1 });
-  const hand = (w, e, d) => { if (!w.here) return { under: "", over: "" }; const p = [e[0] + d * (w.off + w.out), e[1] + w.dn], g = glove("cup", { gripAt: p, ang: d > 0 ? 205 : -25, side: -d, k: 430, close: w.close, glow: 0.7, t, from: [p[0] + d * 400, p[1] + 260], owner: d > 0 ? "samurai.L" : "samurai.R" }), q = w.has ? `<g transform="translate(${f1(d * w.out)} ${f1(w.dn)})">${H(d > 0 ? { L: 1, R: 0 } : { L: 0, R: 1 }).ears}</g>` : ""; return { under: g.under + q, over: g.over }; };
+  const hand = (w, e, d) => { if (!w.here) return ""; const p = [e[0] + d * (w.off + w.out), e[1] + 16 + w.dn], ang = 8 + w.turn, g = glove("cup", { gripAt: p, ang: d > 0 ? 180 + ang : -ang, side: d, k: 400, close: w.close, face: w.face, spread: w.spread, glow: 0.45 * w.warm, t, from: [p[0] + d * 430, p[1] + 330], owner: d > 0 ? "samurai.L" : "samurai.R" }), x = d * (w.out + 0.5 * (w.off - 52)), q = w.has ? `<g transform="translate(${f1(x)} ${f1(w.dn)})">${H(d > 0 ? { L: 1, R: 0 } : { L: 0, R: 1 }).ears}</g>` : ""; return q + leak([e[0] + x, e[1] + w.dn], 250, w.warm) + g.svg; };
   let behind = ""; if (s.slide) { const [x, y, ang] = s.slide; behind = glove("slideBehind", { gripAt: [x, y], ang, k: 400, side: 1, t, from: [x + 1050, y + 250], owner: "samurai.L" }).svg; }
-  const A = hand(a, h.at.earL, 1), B = hand(b, h.at.earR, -1);
-  return shot(s.cam, stage("FACE", t, {}, null, () => behind + A.under + B.under + h.svg + A.over + B.over));
+  const pr = s.press ?? 0, [mx, my] = h.at.mouth, [cx, cy] = h.at.chin, j = pr * 2.6 * Math.sin(t * 41), q = pr * 2.2 * Math.sin(t * 33 + 1);
+  const lip = pr > 0.02 ? `<g fill="none" stroke="${E.white}" stroke-linecap="round" opacity="${f1(pr * 10) / 10}"><path d="M${f1(mx - 50)},${f1(my + 3 + q)}Q${f1(mx - 26)},${f1(my - 7)} ${f1(mx)},${f1(my + j * 0.5)}T${f1(mx + 50)},${f1(my + 3 - q)}" stroke-width="7.5"/><path d="M${f1(mx - 27)},${f1(lerp(my, cy, 0.5) + j)}q27,${f1(-12 + q)} 54,0M${f1(mx - 17)},${f1(lerp(my, cy, 0.66) + j * 1.3)}q17,${f1(8 - q)} 34,0" stroke-width="5" opacity=".6"/></g>` : ""; void cx;
+  return shot(s.cam, stage("FACE", t, {}, null, () => behind + h.svg + lip + hand(a, h.at.earL, 1) + hand(b, h.at.earR, -1)));
 }
+const leak = (p, r, a, c = E.earGlow) => { if (!(a > 0.01)) return ""; const id = HO.uid("lk"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${f1(a * 75) / 100}"/><stop offset=".45" stop-color="${c}" stop-opacity="${f1(a * 28) / 100}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 // 3. what HE sees. The camera moves inside the wet dark edge. s = { ears 0..1, roll, swim, glow, cam }
 function empty(t, s) {
   const P = PO.porch("EMPTY", t, {}), h = s.ears > 0 ? hoichi("kneel", { ...P3(V.SEEN.hoichi), t, tilt: 0.2, breathAt: 0, ...GLASS, ears: { glow: s.glow ?? 1 }, head: { expr: "held" } }) : null;
@@ -59,19 +64,27 @@ function beside(t, s, at) {
 }
 // 23. s = { bank 0..1, there, talk, lean, breath, chin (deg), expr, twitch, cam }
 function far(t, s) {
-  const S = s.there ? samurai("STAND", { ...P3(V.FAR.sam), t, floorY: V.FAR.samFloor, head: { pitch: 14, expr: "speak", talk: s.talk, jaw: 0.52 + 0.3 * s.talk } }) : null, h = hoichi("kneel", { ...P3(V.FAR.hoichi), t, breathAt: s.breath, ...GLASS, ears: { glow: s.glow ?? 0.8, twitch: s.twitch }, head: { expr: s.expr, pitch: s.chin, look: s.look, blink: s.blink } });
-  return shot(s.cam, stage("FAR", t, { lean: s.lean, bank: s.bank }, () => (S ? `<g style="filter:brightness(${f1(s.dark * 100) / 100}) saturate(.7)">${both(S) + S.hands}</g>` + cold(S.at.light, 34, t) : ""), () => h.svg));
+  const S = s.there ? samurai("STAND", { x: 792, y: 648, k: 128, yaw: -9, t, floorY: 1556, light: { kind: "lamp", from: [420, 300], a: 0.001 }, head: { size: 1.6, yaw: -12, pitch: 3, roll: 5, expr: "speak", talk: s.talk, jaw: 0.56 + 0.3 * s.talk } }) : null, h = hoichi("kneel", { ...P3(V.FAR.hoichi), t, breathAt: s.breath, ...GLASS, ears: { glow: s.glow ?? 0.8, twitch: s.twitch }, head: { expr: s.expr, pitch: s.chin, look: s.look, blink: s.blink } });
+  // the fog he came with stays behind him, pale in the moon: his helmet, hair and face stand black and white against it
+  const fog = (id) => `<radialGradient id="${id}"><stop offset="0" stop-color="${M.moon}" stop-opacity=".8"/><stop offset=".5" stop-color="${M.moon}" stop-opacity=".46"/><stop offset="1" stop-color="${M.moon}" stop-opacity="0"/></radialGradient>` + [[770, 600, 330, 300], [700 + 14 * Math.sin(t), 780, 300, 210], [880 - 12 * Math.sin(t * 0.8), 960, 290, 330], [760, 1280, 330, 150]].map(([x, y, rx, ry], i) => `<ellipse cx="${f1(x)}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" opacity="${[1, 0.55, 0.5, 0.4][i]}"/>`).join("");
+  return shot(s.cam, stage("FAR", t, { lean: s.lean, bank: s.bank }, () => (S ? fog(HO.uid("fg")) + both(S) + S.hands + leak([S.at.head.x - 26, S.at.head.y + 10], 170, 0.3, E.cold) + cold(S.at.light, 30, t) : ""), () => h.svg));
 }
 const cold = (p, r, t) => { if (!p) return ""; const id = HO.uid("cl"), a = 0.8 + 0.2 * Math.sin(t * 2.3); return `<radialGradient id="${id}"><stop offset="0" stop-color="${E.cold}" stop-opacity="${f1(a * 100) / 100}"/><stop offset=".25" stop-color="${E.cold}" stop-opacity=".45"/><stop offset="1" stop-color="${E.cold}" stop-opacity="0"/></radialGradient><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 // 24A. s = { water 0..1, pitch, roll, talk, jaw, dy, expr, cam }
 function loom(t, s) {
-  const A = V.LOOM.A, S = samurai("STAND", { ...P3(A.sam), low: 1, t, floorY: 1500, legs: false, bubbles: false, armR: { to: [128 + 4 * Math.sin(t * 0.9), 1330 + 5 * Math.sin(t * 0.7)], ang: 96 }, crabs: { off: [1, 2, 3, 4, 5, 6, 7] }, head: { pitch: s.pitch, roll: s.roll, expr: "speak", talk: s.talk, jaw: s.jaw, dy: s.dy, dx: s.dx } }), h = hoichi("kneel", { ...P3(A.hoichi), t, breathAt: 0.35, ...GLASS, ears: { glow: 1 }, head: { expr: s.expr } });
+  const A = V.LOOM.A, S = samurai("STAND", { x: 560, y: 650, k: 300, yaw: -14, lean: 34, low: 0.6, t, floorY: 1560, legs: false, bubbles: false, armR: { to: [120 + 4 * Math.sin(t * 0.9), 1330 + 5 * Math.sin(t * 0.7)], ang: 96 }, crabs: { off: [0, 1, 2, 3, 4, 5, 6, 7] }, head: { size: 1.5, yaw: -13, pitch: s.pitch, roll: s.roll, expr: "speak", talk: s.talk, jaw: s.jaw, dy: s.dy, dx: s.dx } }), h = hoichi("kneel", { ...P3(A.hoichi), t, breathAt: 0.35, ...GLASS, ears: { glow: 1 }, head: { expr: s.expr } });
   return shot(s.cam, stage("LOOM.A", t, { water: { u: s.water, stop: [545, 1772] } }, () => both(S) + S.hands, () => h.svg));
 }
-// 24B. s = { over 0..1 (the crab's way over the hand), step, mouth, claws, cam }
+// 24B. his glass mitten on his glass knee, seen from the front and a little above. s = { over 0..1 (the crab's way over the back of the hand), step, mouth, claws, cam }
+const KNEE = { thigh: [[250, -90, 1], [196, 420], [118, 860], [84, 1220], [140, 1520], [300, 1690], [500, 1712], [716, 1640], [842, 1420], [858, 1120], [824, 760], [776, 380], [742, -90, 1]], other: [[960, -90, 1], [952, 420], [918, 860], [904, 1180], [962, 1470], [1130, 1640], [1300, 1660], [1300, -90, 1]],
+  arm: [[372, -90, 1], [362, 200], [352, 520], [380, 640], [596, 640], [616, 520], [604, 200], [598, -90, 1]], thumb: [[590, 660], [690, 760], [764, 890], [800, 1030], [782, 1112], [716, 1122], [650, 1050], [580, 930]],
+  hand: [[372, 520], [296, 640], [250, 820], [238, 1020], [246, 1200], [276, 1296], [330, 1322], [388, 1284], [402, 1190, 1], [414, 1310], [468, 1356], [528, 1318], [546, 1194, 1], [560, 1290], [614, 1312], [664, 1262], [680, 1130], [678, 900], [650, 700], [610, 520], [560, 484], [430, 484]],
+  marks: [[0, 480, 90, 96], [6, 474, 300, 92], [11, 330, 960, 104], [3, 510, 1000, 104], [8, 320, 1150, 84], [9, 474, 1160, 78], [14, 610, 1130, 78], [5, 716, 1000, 72], [7, 176, 1080, 96], [2, 210, 1420, 104], [9, 420, 1480, 116], [13, 640, 1460, 108], [5, 772, 1260, 88], [1, 236, 640, 84], [10, 706, 560, 84], [4, 480, 1620, 84], [12, 1010, 700, 96], [0, 1000, 1080, 100], [3, 1024, 1380, 96]] };
 function crabHand(t, s) {
-  const B = V.LOOM.B, h = hoichi("kneel", { x: B.hand[0], y: B.hand[1], anchor: "gripR", k: 760, yaw: 0, t, breathAt: 0.35, ...GLASS, head: { expr: "held" } }), c = crab({ x: lerp(-190, 1270, s.over), y: B.hand[1] - 60 - 60 * Math.sin(Math.PI * s.over), r: B.crabR, rot: lerp(-24, 24, s.over), t, seed: 3, walk: s.step, mouth: s.mouth, claws: s.claws });
-  return shot(s.cam, stage("LOOM.B", t, {}, null, () => h.svg + c.svg));
+  const form = (P, f, w = 13) => `<path id="${HO.uid("h")}" d="${crv(P)}" fill="${f}" stroke="${CODE.ink}" stroke-width="${w}" stroke-linejoin="round"/>`, line = (d, w, c = CODE.soft) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`, mk = (a, b) => `<path d="${KNEE.marks.slice(a, b).map(([i, x, y, z], n) => markPath(i, (u, v) => [x + u * z, y + v * z], z, { seed: i + n })).join("")}" fill="${CODE.mark}"/>`;
+  const g = glass(form(KNEE.other, CODE.fill) + form(KNEE.thigh, CODE.fill) + line("M156,1400Q230,1570 450,1590Q670,1580 780,1420", 8) + mk(8, 19) + form(KNEE.arm, CODE.fill2) + form(KNEE.thumb, CODE.fill2) + form(KNEE.hand, CODE.fill2) + `<path d="M368,440L604,440L640,640L330,640Z" fill="${CODE.fill2}"/>` + line("M366,560Q480,600 604,556", 7) + mk(0, 8), { k: 420 });
+  const hump = Math.sin(Math.PI * clamp(s.over)), c = crab({ x: lerp(-220, 1210, s.over), y: 960 - 250 * hump, r: 158, rot: lerp(-34, 34, clamp(s.over)), t, seed: 3, walk: s.step, mouth: s.mouth, claws: s.claws }), sh = `<ellipse cx="${f1(lerp(-220, 1210, s.over))}" cy="${f1(960 - 250 * hump + 118)}" rx="180" ry="38" fill="${E.deep}" opacity=".34"/>`;
+  return shot(s.cam, stage("LOOM.B", t, { water: { u: 1, stop: [870, 760], y0: 60, wid: 900, lw: 7, rough: 0.8, flat: 5 } }, null, () => g + sh + c.svg));
 }
 const PANT = { mo: 0.085, mw: 11, up: 0.2, jaw: 0.45, mr: 0.9, tongue: 0.4, open: 1.02, bi: 0.03, by: 0.004, mc: -0.015, blush: 1 };   // out of breath: no smile
 // 25A. past the boy: the porch as a small lit stage. s = { hop (px), lean, deep, turn, cam }
@@ -112,7 +125,7 @@ function luteTop(t, s) {
   let d = ""; if (s.dust > 0 && s.dust < 1) for (let i = 0; i < 16; i++) { const a = HO.hash(i * 7.7) * TAU, v = out(s.dust), r = (60 + 190 * HO.hash(i * 3.3)) * v, [bx, by] = L.at.snap ?? L.at.bridge; d += `<ellipse cx="${f1(bx + Math.cos(a) * r)}" cy="${f1(by + Math.sin(a) * r * 0.8 - 40 * v)}" rx="${f1(3 + 5 * HO.hash(i))}" ry="${f1(3 + 4 * HO.hash(i * 2))}" fill="${M.luteL}" opacity="${f1((1 - s.dust) * 8) / 10}"/>`; }
   return shot(s.cam, stage("LUTE", s.still ?? t, { drop: s.drop }, null, () => L.svg + d));
 }
-// 29. s = { sam: [x, y, k], glow, cam, crabs (px gone) }
+// 29. s = { phase, sam: [x, y, k], glow, cam, crabs (px gone) }
 function boyBack(t, s) {
   const B = V.BOY.B, S = samurai("AWAY", { x: s.sam[0], y: s.sam[1], k: s.sam[2], yaw: 150, t, phase: s.phase, glow: s.glow }), b = boy("hold", { ...P3(B.boy), t, u: 1, shake: 1, head: { expr: "sob", blink: s.blink, look: s.look, pitch: 2 }, tears: 1 });
   const cr = [[590, 1800, 34, 3], [820, 1735, 25, 5], [985, 1850, 40, 8]].map(([x, y, r, sd], i) => { const w = crabWalk(t + sd, { seed: sd, speed: 1.5 }); return crab({ x: x + s.crabs * (i % 2 ? 0.5 : 0.8), y: y - s.crabs * 0.7, r: r * (1 - s.crabs / 900), rot: 24, walk: w.walk + s.crabs / 40, t, seed: sd }).svg; }).join("");
@@ -142,11 +155,11 @@ const SHOT = {
   },
   23(t, x) {
     const s = x.cues.samThere, u = R(t, s - 0.43, s + 0.47), v = x.word("L23", 0);
-    return far(t, { bank: clamp(u, 0.02, 0.999) * (u < 1 ? 1 : 0), there: u >= 0.5, dark: 0.64, talk: x.talk("L23", t), lean: -0.85 * ease(R(t, s - 0.1, s + 0.5)) - 0.1 * Math.sin(t * 5) * R(t, s, s + 0.4), breath: K(t, [[x.t0 - 0.5, -0.3], [s + 0.12, 0.6]]), chin: K(t, [[s + 0.02, 1], [s + 0.32, -5]]), expr: { from: "calm", to: "shutTight", u: 0.7 * R(t, s + 0.05, s + 0.45) }, look: [K(t, [[s + 0.1, 0], [s + 0.4, 0.55]]), -0.15], twitch: Math.max(0, bump(t, v + 0.15, 0.13) - 0.02), glow: 0.75 + 0.25 * R(t, v, v + 0.3), blink: 0, cam: { z: K(t, [[x.t0 - 0.5, 1], [x.t1 + 0.4, 1.1]]), at: [760, 860] } });
+    return far(t, { bank: clamp(u, 0.02, 0.999) * (u < 1 ? 1 : 0), there: u >= 0.5, talk: x.talk("L23", t), lean: -0.85 * ease(R(t, s - 0.1, s + 0.5)) - 0.1 * Math.sin(t * 5) * R(t, s, s + 0.4), breath: K(t, [[x.t0 - 0.5, -0.3], [s + 0.12, 0.6]]), chin: K(t, [[s + 0.02, 1], [s + 0.32, -5]]), expr: { from: "calm", to: "shutTight", u: 0.7 * R(t, s + 0.05, s + 0.45) }, look: [K(t, [[s + 0.1, 0], [s + 0.4, 0.55]]), -0.15], twitch: Math.max(0, bump(t, v + 0.15, 0.13) - 0.02), glow: 0.75 + 0.25 * R(t, v, v + 0.3), blink: 0, cam: { z: K(t, [[x.t0 - 0.5, 1], [x.t1 + 0.4, 1.1]]), at: [760, 860] } });
   },
   24(t, x) {
     const c = x.cues, v = x.word("L24", 0), tk = x.talk("L24", t);
-    if (x.framing === "A") return loom(t, { water: 0.08 + 0.92 * ease(R(t, x.t0 - 0.3, c.waterStop)), pitch: K(t, [[x.t0 - 0.3, 18], [v + 0.1, 33]]), roll: K(t, [[x.t0 - 0.2, -3], [v + 0.2, 9]]), talk: tk, jaw: 0.56 + 0.4 * tk, dy: K(t, [[x.t0 - 0.3, -26], [v + 0.1, 0]]) + 2 * tk * Math.sin(t * 40), dx: K(t, [[x.t0 - 0.3, 10], [v + 0.1, -8]]), expr: { from: "held", to: "shutTight", u: 0.4 + 0.6 * R(t, v, v + 0.3) }, cam: { z: K(t, [[x.t0 - 0.4, 1.01], [x.f1 + 0.4, 1.1]]), at: [500, 900] } });
+    if (x.framing === "A") return loom(t, { water: 0.08 + 0.92 * ease(R(t, x.t0 - 0.3, c.waterStop)), pitch: K(t, [[x.t0 - 0.3, 6], [v + 0.1, 19]]), roll: K(t, [[x.t0 - 0.2, -4], [v + 0.2, 9]]), talk: tk, jaw: 0.56 + 0.4 * tk, dy: K(t, [[x.t0 - 0.3, -60], [v + 0.1, 14]]) + 2 * tk * Math.sin(t * 40), dx: K(t, [[x.t0 - 0.3, 10], [v + 0.1, -8]]), expr: { from: "held", to: "shutTight", u: 0.4 + 0.6 * R(t, v, v + 0.3) }, cam: { z: K(t, [[x.t0 - 0.4, 1.0], [x.f1 + 0.4, 1.07]]), at: [500, 500] } });
     const [a, b] = c.crab, over = K(t, [[a - 0.35, 0.06], [a + 0.48, 0.475]]) + K(t, [[a + 0.86, 0], [b + 0.25, 0.4]]);
     return crabHand(t, { over, step: over * 10, mouth: 0.1 + 0.9 * K(t, [[a + 0.46, 0], [a + 0.62, 1], [a + 0.84, 1], [a + 0.98, 0.1]]), claws: 0.35 + 0.55 * bump(t, a + 0.72, 0.2), cam: { z: K(t, [[x.f0 - 0.3, 1.02], [x.t1 + 0.3, 1.1]]), at: [540, 1040] } });
   },
@@ -168,16 +181,16 @@ const SHOT = {
   27(t, x) {
     const c = x.cues, [h0, h1] = c.handsUp, [a, b] = c.earOne, [a2, b2] = c.earTwo;
     const one = t < b ? lerp(0, 0.3, R(t, h0 + 0.02, a)) + 0.25 * R(t, a, b) : 0.55 + 0.1 * R(t, b, c.earOneAway - 0.02) + 0.35 * R(t, c.earOneAway - 0.02, c.earOneAway + 0.95), two = t < b2 ? lerp(0, 0.3, R(t, b - 0.1, a2)) + 0.25 * R(t, a2, b2) : 0.55 + 0.1 * R(t, b2, c.earTwoAway - 0.05) + 0.35 * R(t, c.earTwoAway - 0.05, c.earTwoAway + 1);
-    const hands = K(t, [[h0 - 0.05, 0], [a, 0.74], [a + 0.25, 0.73], [b2, 0.56], [x.t1 + 0.4, 0.53]]);
-    return face(t, { one, two, hands, expr: { from: "held", to: "shutTight", u: R(t, x.t0 + 0.05, h0 + 0.3) }, look: [K(t, [[h1, 0], [a + 0.2, 0.7], [b + 0.3, 0.5], [a2 + 0.2, -0.6]]), 0], tear: ease(R(t, c.tearRuns[0], c.tearRuns[1])), breath: K(t, [[x.t0, 0.1], [h0 + 0.2, 0.8]]), roll: K(t, [[a - 0.1, 0], [b, -2.5], [c.earOneAway + 0.2, -1], [a2, 0], [b2, 2.5], [x.t1, 1.5]]) + 0.25 * Math.sin(t * 31) * R(t, h1, a), pitch: K(t, [[x.t0, 0], [x.t1, 3]]), blink: 0, glow: 0.85 + 0.15 * R(t, h0, a), cam: { z: K(t, [[x.t0 - 0.5, 1.03], [x.t1 + 0.4, 1.13]]), at: [540, 1000] } });
+    const up = K(t, [[h0 - 0.08, 0], [h0 + 0.28, 1], [x.t1 + 0.3, 0.8]]), hit = bump(t, b - 0.05, 0.16) + bump(t, b2 - 0.05, 0.16);   // the shoulders go up and stay up; every grip goes through him
+    return face(t, { one, two, lift: 0.15 * up + 0.05 * hit, press: 0.9 * ease(R(t, h0 - 0.05, h0 + 0.4)), swallow: t < b ? R(t, h0 + 0.12, h0 + 0.62) : R(t, c.earOneAway + 0.02, c.earOneAway + 0.5), expr: { from: "held", to: SHUT(t, up), u: R(t, x.t0 + 0.05, h0 + 0.3) }, look: [K(t, [[h1, 0], [a + 0.2, 0.7], [b + 0.3, 0.5], [a2 + 0.2, -0.6]]), 0], tear: ease(R(t, c.tearRuns[0], c.tearRuns[1])), breath: K(t, [[x.t0, 0.1], [h0 + 0.2, 0.8]]), roll: K(t, [[a - 0.1, 0], [b, -2.5], [c.earOneAway + 0.2, -1], [a2, 0], [b2, 2.5], [x.t1, 1.5]]) + 0.25 * Math.sin(t * 31) * up, pitch: K(t, [[x.t0, 0], [x.t1, 3]]), blink: 0, glow: 0.85 + 0.15 * R(t, h0, a), cam: { z: K(t, [[x.t0 - 0.5, 1.03], [x.t1 + 0.4, 1.13]]), at: [540, 1000] } });
   },
   28(t, x) {
     const s = x.cues.snap, [d0, d1] = x.cues.dropCreeps, br = t >= s - 1e-6, u = br ? 0.05 + 0.95 * out(R(t, s, s + 0.5)) : 0, z = K(Math.min(t, s), [[x.t0 - 0.2, 1], [s + 0.2, 1.06]]);
     return luteTop(t, { tremble: br ? 0 : 0.15 + 0.85 * ease(R(t, x.t0 - 0.1, s - 0.05)), snap: u, still: br ? s : t, dust: br ? R(t, s, s + 0.5) : 0, drop: 0.12 + 0.75 * R(t, d0, d1 + 0.05), cam: { z: z + (br ? 0.02 * Math.exp(-(t - s) * 14) : 0), at: [540, 1080] } });
   },
   29(t, x) {   // he walks away from us: the same man, smaller, his head sinks toward the line of the eyes
-    const [a] = x.cues.walkOut, u = t - a, B = V.BOY.B.sam, q = 1 / (1 + 0.14 * Math.max(-0.2, u)), k = B[2] * 1.1 * q, vy = 1080;
-    return boyBack(t, { sam: [B[0] - 4 + 8 * u + 5 * Math.sin((t / 2.667) * TAU), vy - (vy - 604) * q + 5 * Math.cos((t / 1.333) * TAU), k], phase: t / 2.667, glow: 0.85 + 0.15 * Math.sin(t * 2.1), crabs: 60 * Math.max(0, u), blink: t > x.t0 + 1.1 && t < x.t0 + 1.35 ? Math.sin(Math.PI * R(t, x.t0 + 1.1, x.t0 + 1.35)) : 0, look: [K(t, [[x.t0 + 0.3, 0], [x.t0 + 0.75, 0.6], [x.t0 + 1.5, 0.1]]), 0.1], cam: { z: K(t, [[x.t0 - 0.4, 1], [x.t1 + 0.4, 1.07]]), at: [560, 960] } });
+    const [a] = x.cues.walkOut, u = Math.max(-0.1, t - a), k = 212 / (1 + 0.47 * u), ph = u / 1.5 + 0.1, foot = 862 + 5.38 * k;   // he goes: 212 -> 109 px a head, over the threshold (y 1560) at 1.35 s, a heavy step every 0.75 s
+    return boyBack(t, { sam: [744 + 5 * u + 7 * Math.sin(ph * TAU), foot - 7.1 * k + 6 * Math.cos(ph * 2 * TAU), k], phase: ph, glow: 0.95 + 0.05 * Math.sin(t * 2.1), crabs: 60 * Math.max(0, u), blink: t > x.t0 + 1.1 && t < x.t0 + 1.35 ? Math.sin(Math.PI * R(t, x.t0 + 1.1, x.t0 + 1.35)) : 0, look: [K(t, [[x.t0 + 0.3, 0], [x.t0 + 0.75, 0.6], [x.t0 + 1.5, 0.1]]), 0.1], cam: { z: K(t, [[x.t0 - 0.4, 1], [x.t1 + 0.4, 1.07]]), at: [560, 960] } });
   },
 };
 export function draw(n, t, x) { resetIds(); const f = SHOT[n]; if (!f) throw new Error(`ho night: no shot ${n}`); return f(t, x); }
