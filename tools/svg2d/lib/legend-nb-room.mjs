@@ -3,13 +3,13 @@
 //   import * as NR from "./legend-nb-room.mjs";
 //   per frame: NB.resetIds(); NB.mood("night" | "gold" | "rain" | "warm") FIRST; const R = NR.room("ROOM", t, { bar: 0, lamp: 1 });
 //   draw order: R.back -> R.mid -> people (hands on the bar) -> R.front -> R.light -> (the board: grade, vignette, grain).   Push / drift: wrap set AND people in one <g transform="${NP.push(...)}">.
-//     back  walls, roof, floor, window, door + bar, furniture, lamp shade      mid  the lamp and what lies on the floor before the wall, always behind the people      front  what stands before the people (TIE: the sheet over them; else hooks, spray, dust)      light  flame glow, lightning, dust in the light (screen)
+//     back  walls, roof, floor, window, door + bar, furniture, lamp shade      mid  the lamp and what lies on the floor before the wall, always behind the people      front  what stands before the people (TIE, BED: the quilt over their bodies; else hooks, spray, dust)      light  flame glow, lightning, dust in the light (screen)
 //   views  KIDS ROOM BED TIE BAR BRACE FLOOR EYES HUG
 //   o: bar 0..1.2 (0 down in the iron hooks, 1 lifted clear, 1.2 off; null = not there)      barTilt -1..1 (its free LEFT end higher)
 //      hit 0..1 (a blow: leaf + bar jump, dust, spray through the cracks) or hits: [t0, t1, ...] = the seconds of the blows in the same clock as t (then jump, dust and spray run by themselves; preferred)      wetSpray 0..1 (default 1 in mood rain)
 //      open 0..1 (the leaf swings INWARD, hinge right; 1 = wide, the storm lane outside)      outside: svg drawn in the lane, cut by the door opening (27: NR.umbrella({ view: "lying", x: 945, y: 1190, k: 105, wet: 1 }).back)
 //      lamp 1..0 (flame and room get smaller; 21-25: 0.8 0.65 0.55 0.45 0.35)      rain 0..1 (outside, default 1 in mood rain / warm)      flash 0..1 (lightning)      window "black" | "gold" (default by mood)
-//      water 0..1 (white water under the door; its u)      toes: [[x, y, rx, ry], ...] screen ovals the water runs round      sheet 0..1 (BED: how high the bed sheet is pulled; TIE: 1)      low 0..1 (TIE, 13A: the bed sinks 330 px so that the door shows behind it)      bare: true = no furniture
+//      water 0..1 (white water under the door; its u)      toes: [[x, y, rx, ry], ...] screen ovals the water runs round      sheet 0..1 (BED: how high the patchwork quilt is pulled, default 1; the same in TIE; other views: 0 = folded back)      low 0..1 (TIE, 13A: the bed sinks 480 px so that the door and Ravi at the keyhole show behind it; pillowA / pillowR / ribbon move with it)      bare: true = no furniture
 //   R.at(name) -> { x, y, s } (s = px per metre there): "flame" "barL" "barR" (where hands grip) "bar" (middle) "hookL" "hookR" "doorL" "doorR" (edges at bar height) "crack" (free edge of the leaf) "keyhole" "sill" (middle of the threshold) "step" (outside) "window" "bars" (middle of the iron bars)
 //        "pillowA" "pillowR" (Asha's, Ravi's head on the pillow) "ribbon" (middle of the bed before them) "bedEdge" (where Mom sits) "slate" "mat" "pot" "lintel" "corner" or any [x, y, h] in metres (x along the door wall from the left corner, y into the room, h up).
 //   R.doorClip  path d of the door opening.   R.lampAt { x, y, k }  the lamp's place on (or off) the screen and its strength: for the rim light of the people.
@@ -17,7 +17,7 @@
 //        -> { back (hooks behind + shadow), svg (the wood), front (the hook's lip), at: { a, b, gripL, gripR, mid, hookL, hookR, under (its lower edge in the middle) } }      grips lie ON the wood and move with lift
 //   whiteWater({ u, from: [[x, y], [x, y]], floor: y1, spread = 0.6, toes, t, seed, joints })  the milk-white water: from = the foot of the door left, right; it grows down the picture to y1 at u = 1; spread = how much wider it is there (0.6 = 1.6 times the door) -> { svg, edge(x) -> y }
 //   umbrella, ribbon, ribbonEmpty, bag, chalk, shadowUnder: legend-nb-props.mjs, handed on from here.
-// The room: x 0..3.4 along the door wall, y 0..3 toward the fourth wall, h 0..2.6. Left wall: barred window, low cot under it. Door wall: kite, plates, slate, school bags, DOOR x 0.98-1.74 (hinge right), lamp shelf, calendar, pot. Fourth wall (EYES only): Mom's second sari on a string, tin trunk.
+// The room: x 0..3.4 along the door wall, y 0..3 toward the fourth wall, h 0..2.6. Left wall: barred window, thin mattress on a woven mat under it (a floor bed, 0.11 high: Ravi may stand on it in HUG). Door wall: kite, plates, slate, school bags, DOOR x 0.98-1.74 (hinge right), lamp shelf, calendar, pot. Fourth wall (EYES only): Mom's second sari on a string, tin trunk.
 // t only moves flame, rain, dust, drops. No random, no clock.
 import * as NB from "./legend-nb-look.mjs";
 import * as NP from "./legend-nb-plan.mjs";
