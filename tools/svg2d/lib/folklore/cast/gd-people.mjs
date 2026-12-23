@@ -7,7 +7,7 @@
 //   at  head (points of the head), headAt, handL, handR ({ wrist, palm, tip, thumb, grip }), neck, chest + what a pose names below.      All numbers 0..1 start at rest and may run on one straight ramp: the easing is inside.
 //   LAYERS with R = room(view): "std" = R.back, R.mid, person.back + front, R.front (quilt), person.hands, R.over. Where a pose needs another order it says so.
 // JAKOB
-//   pullHead 2     pull 0..1 (hauls, sinks, turns red by expr); board [dx, dy] px shifts the hands with the headboard.   R.back, back + front, R.mid (headboard), hands, Anna, R.front
+//   pullHead 2     pull 0..1 (0 = elbows high, wide eyes; 1 = his whole weight hangs back to the left); expr "strain" goes from fear to strain with pull by itself. board [dx, dy, deg] = how the headboard rides (deg round 540, 1500, like the bed).   R.back, back + front, R.mid (headboard), hands, Anna, R.front
 //   top 3          deg = the bed's turn (GP.TOP), strain 0..1; leave x, y out: he walks with the bed's end (topAt(deg) -> { x, y }); hands lie on the headboard. All in front: over the bed
 //   bedsideStare 6 u 0..1 the hand comes up.   std
 //   bust 8/9A 14 24B   breath (1 calm, 2.5 out of breath), chest 0..1 hand on the breast, sh 0..1 shoulders up.   over the room; at.shoulderR / shoulderL for Death's hand
@@ -44,10 +44,12 @@ const own = (s) => { if (!s) return s; const q = GD.uid("m"); return s.replace(/
 const HK = ["expr", "look", "talk", "blink", "t", "seed", "frost", "rosy", "streak", "view", "up", "tears", "tearSide", "fill", "redEyes", "wet", "sweat", "melt", "beard", "plait", "pillow", "pillowSide", "shake", "lit", "past"];
 function build(who, P, pose, st0) {
   const st = { t: 0, seed: { jakob: 2, anna: 5, boy: 3, baby: 7 }[who], ...st0 }; if (!P[pose] && !(who === "jakob" && Z[pose])) throw new Error(`gd-people: ${who} has no pose "${pose}" (have ${Object.keys(P).join(", ")})`);
-  const faceOf = (at, more = {}) => { const o = { ...at, ...more, blink: blinkAt(st.t, st.seed) }; for (const q of HK) if (st[q] !== undefined) o[q] = st[q]; return o; }; let HA = {};
+  const faceOf = (at, more = {}) => { const o = { ...at, ...more, blink: blinkAt(st.t, st.seed) }; for (const q of HK) if (st[q] !== undefined) o[q] = st[q]; return o; };
+  const tuned = (e, T) => { if (!T || !e) return e; if (typeof e === "object" && e.from !== undefined) return { ...e, from: tuned(e.from, T), to: tuned(e.to, T) }; const nm = typeof e === "string" ? e : e.name; return T[nm] ? { name: nm, ...T[nm], ...(typeof e === "object" ? e : {}) } : e; };      // a pose may sharpen an expression (the numbers a caller writes still win)
+  let HA = {};
   if (who === "jakob" && Z[pose]) { HEAD.draw = (_, a) => { const q = heads.jakob(faceOf({ x: a.x, y: a.y, k: a.k, yaw: a.yaw, pitch: a.pitch, roll: a.roll })); HA = q.at; return q; }; resetBase(); const b = Z[pose](st); return { back: "", front: squeeze(own(b.arms), 0.6), hands: "", at: { ...b.at, head: HA }, miss: b.miss, notes: b.notes }; }
   const b = P[pose](st); let h = { back: "", front: "", at: {} };
-  if (b.at.headAt) { const o = faceOf(b.at.headAt, b.head); h = b.headSvg ?? heads[who](o); }
+  if (b.at.headAt) { const o = faceOf(b.at.headAt, b.head); o.expr = tuned(o.expr, b.tune); h = b.headSvg ?? heads[who](o); }
   if (b.headHands) return { back: "", front: squeeze(b.body), hands: squeeze(h.back + b.handsFirst + h.front + b.hands), at: { ...b.at, head: h.at }, miss: b.miss };
   return { back: squeeze(h.back + (b.back ?? "")), front: squeeze((b.body ?? "") + (b.headUnder ? "" : h.front) + (b.arms ?? "") + (b.headUnder ? h.front : "")), hands: squeeze(b.hands ?? ""), at: { ...b.at, head: h.at }, miss: b.miss };
 }

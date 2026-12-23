@@ -3,7 +3,7 @@ import * as GD from "../../legend-gd-look.mjs";
 import * as GP from "../../legend-gd-plan.mjs";
 import { M, E, D, TAU, clamp, lerp, mix, f1, ease, ss, over, l2, dist, keys, rotW, shiftW, chestW, rig, sliver, form, limbShape, tubeOf, path, armOf, legOf, bootAt, headAt, neckOf, vest, shirt, nshirt, trou, seamL, stitch, button, collar, mir, folds, night, clothOf, skinOf, hand, swing } from "./gd-people-kit.mjs";
 export const J = {};
-const BR = [E.brass, E.brassL];
+const BR = [E.brass, E.brassL], SZ = 0.58;
 const sg = (L, m) => mir(L, m), NF = () => mix(M.nshirt, M.nshirtS, 0.72);
 
 // ---------- clothes
@@ -55,16 +55,22 @@ const sideNeck = (R) => neckOf(R, [[-27, 10], [12, 22], [15, 58], [19, 80], [-6,
 // ---------- close poses
 // 2: behind the headboard
 J.pullHead = (st) => {
-  const p = ease(st.pull ?? 0), hv = Math.sin(Math.PI * clamp(st.pull ?? 0)), R = rig({ ...st, sh: (st.sh ?? 0) + 0.8 * p }, [chestW(0, 90, 70, { ...st, breath: st.breath ?? 1.4 }), rotW(0, 260, 200, (st.lean ?? 0) - 15 * p), shiftW(-10 * p, 10 * hv, 160, 90)]);
+  const u = clamp(st.pull ?? 0), p = ease(u), hv = Math.sin(Math.PI * u), trm = p * Math.sin((st.t ?? 0) * 31) * 0.7, z = 1 - 0.07 * p, st1 = { ...st, sh: (st.sh ?? 0) + 0.9 * p };
+  const R = rig(st1, [chestW(0, 90, 70, { ...st1, breath: st.breath ?? 1.4 }), ([x, y]) => [x * z, 260 + (y - 260) * z], rotW(0, 260, 200, (st.lean ?? 0) - 18 * p + trm), shiftW(-8 * p, 5 * hv - 9 * p, 160, 90)]);
   const neck = neckOf(R, [[-28, 12], [28, 12], [30, 40], [42, 58], [20, 92], [0, 108], [-20, 92], [-42, 58], [-30, 40]], [[-32, 34], [32, 34], [32, 50], [0, 62], [-32, 50]]);
   const sh = shirt(R, [[-32, 46], [-14, 78], [0, 100], [14, 78], [32, 46], [60, 60], [70, 240], [-70, 240], [-60, 60]], R.S([[-8, 104], [-12, 140], [-6, 190]], 0.03, M.shirtS) + R.line([[0, 98], [1, 140], [0, 200]], 0.6));
   const half = (m) => vest(R, sg([[36, 46], [58, 48], [80, 58], [90, 80], [84, 130], [82, 250], [-2, 250, 1], [-2, 170, 1], [16, 128], [30, 86]], m), R.S(sg([[70, 74], [62, 120], [66, 200]], m), 0.055, M.vestD) + R.S(sg([[80, 78], [76, 120], [72, 170]], m), 0.018, M.vestL));
   const lap = (m) => form(R, sg([[37, 47], [48, 50], [48, 78, 1], [40, 82, 1], [42, 92, 1], [20, 134], [-1, 172, 1], [14, 126], [29, 84]], m), mix(M.vest, M.vestL, 0.45), M.vestD, "", { sh: 0.03, w: 0.8 });
   const col = (m) => collar(R, sg([[24, 38], [35, 40], [42, 54], [36, 84, 1], [9, 104, 1], [10, 88], [20, 66]], m), sg([[33, 52], [28, 74], [15, 92]], m));
-  const at = (m) => [st.x + (m * 62) * st.k / 100 + (st.board?.[0] ?? 0), st.y + 88 * st.k / 100 + (st.board?.[1] ?? 0)];
-  const arm = (m, nm, o) => armOf(R, nm, { S: [76 * m, 68], px: at(m), pose: "rest", by: "palm", ang: 90 + m * 12, side: -m, bend: -m, elbow: [m * lerp(126, m > 0 ? 124 : 128, p), lerp(68, m > 0 ? 74 : 62, p)], touch: { id: "headboard", at: [0, 0] }, holds: "headboard", w: 1.02 }, o);
-  const r = arm(-1, "R", st.R), l = arm(1, "L", st.L);
-  return { body: neck + sh + half(-1) + half(1) + lap(-1) + lap(1) + col(-1) + col(1), arms: r.arm + l.arm, hands: r.under + r.over + l.under + l.over, at: { headAt: headAt(R, st, { yaw: 4, pitch: 6, dr: -5 * p }), handR: r.at, handL: l.at, neck: R.T([0, 50]), chest: R.T([0, 110]) }, miss: [r.miss, l.miss] };
+  // hands on the board's edge: they ride with it (board = [dx, dy, turn in deg round 540, 1500]); elbows wide and high over the edge at rest; hauling, the screen-right arm rolls over its hand and pulls out long, the other one stays bent
+  const k = st.k, bd = st.board ?? [0, 0], ro = (bd[2] ?? 0) * D, ride = ([x, y]) => { const X = x - 540, Y = y - 1500; return [540 + X * Math.cos(ro) - Y * Math.sin(ro) + bd[0], 1500 + X * Math.sin(ro) + Y * Math.cos(ro) + (bd[1] ?? 0)]; }, Q = (x, y) => [st.x + x * k / 100, st.y + y * k / 100];
+  const arc = (a, b, c) => { const q = 1 - p; return [0, 1].map((i) => q * q * a[i] + 2 * q * p * b[i] + p * p * c[i]); }, hL = ride(Q(68, 88)), hR = ride(Q(-62, 88)), S1 = R.T([lerp(74, 66, p), 66]);
+  const arm = (nm, m, o, d) => armOf(R, nm, { pose: "rest", by: "palm", side: -m, bend: -m, touch: { id: "headboard", at: [0, 0] }, holds: "headboard", w: 0.92, ...d }, o);
+  const palm = 0.34 * SZ * k, armTo = (nm, m, o, h, ang, E0) => { const W = [h[0] - palm * Math.cos(ang * D), h[1] - palm * Math.sin(ang * D)], e = E0(W), l = dist(e, W) || 1, n = Math.max(l, lerp(0.44, 0.35, p) * k), El = l2(W, e, n / l); return arm(nm, m, o, { S: [m * lerp(74, m > 0 ? 66 : 74, p), 66], px: h, ang, elPx: El, midRoll: clamp(1 - 0.29 * k / n, 0.1, 0.42) }); };      // the bare forearm never gets shorter than a hand is wide
+  const l = armTo("L", 1, st.L, hL, lerp(138, 50, p), (W) => arc([hL[0] + 0.42 * k, hL[1] - 0.45 * k], [hL[0] + 0.12 * k, hL[1] - 1 * k], l2(S1, W, 0.4).map((v, i) => v - (i ? 0.07 * k : 0))));
+  const r = armTo("R", -1, st.R, hR, lerp(42, 24, p), () => l2([hR[0] - 0.42 * k, hR[1] - 0.45 * k], [hR[0] - 0.66 * k, hR[1] - 0.14 * k], p));
+  return { body: neck + sh + half(-1) + half(1) + lap(-1) + lap(1) + col(-1) + col(1), arms: r.arm + l.arm, hands: r.under + r.over + l.under + l.over, tune: { strain: { open: lerp(1.16, 0.7, p), low: lerp(0.04, 0.32, p), bi: lerp(0.042, 0.012, p), bo: lerp(0.004, -0.032, p), kn: lerp(0.006, 0.024, p), ms: lerp(-0.5, -1.25, p), mw: lerp(0.85, 1.5, p), mo: lerp(0.016, 0.034, p), iris: lerp(0.84, 0.92, p), crow: p, press: 0, bl: lerp(0, 0.9, p) } },
+    at: { headAt: { ...headAt(R, st, { yaw: 4, pitch: 6, dr: -1 * p }), k: k * z }, handR: r.at, handL: l.at, neck: R.T([0, 50]), chest: R.T([0, 110]) }, miss: [r.miss, l.miss] };
 };
 // 6: beside the bed, stares. u = the far hand comes up, open
 J.bedsideStare = (st) => {
