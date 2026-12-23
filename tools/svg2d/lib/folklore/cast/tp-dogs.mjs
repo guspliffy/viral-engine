@@ -10,12 +10,12 @@
 //      "nose"    9b     sniffs, head stretched forward; scared: 1 = ears flat, head down (Calico in 9b)            see also noses()
 //      "wont"    15c    stands, ears flat, stares at us, low growl; stepAt 1.0 = one step back
 //      "lookUp"  16b    from behind, looks up over its shoulder; upAt 0.2, wagAt 0.7 = one wag
-//      "hug"     17     sits, held round the neck, trembles, eyes up; lean deg (into her)
+//      "hug"     17     (use x 580, y 1770: the collar then lies at PL's collar point 660, 1130) sits, held round the neck, trembles, eyes up; lean deg (into her)
 //      "pulled"  18a    four feet braced, pulled to the side it faces by the collar; tugs [s, ...] = each slides it `step` cm (8); struggle 0..1
 //      "lookBack" 18b   stands in the door from behind; lookAt 0.5 = head comes round to us, ears up
 //      "jump" | "lick" | "wag"   25a    jumps up (beat 0.9 s; reach 0..1), licks a face above it, dances and wags
 //      "stop"    25b    runs in, stops dead at stopAt 0.55, sniffs, pawAt 0.95 paw up, tailAt 1.05 tail goes down. x, y, k = where it STOPS; far 170 cm it comes from
-//      "pa"      27     stands (sit: true sits) under a hand; growlAt 1.9 = lips up a little, eyes to the bed
+//      "pa"      27     stands (sit: true sits) under a hand (lay it on at.crown, about 427, 1030; PL says 380, 1120); growlAt 1.9 = lips up a little, eyes to the bed
 //      "stand"          still, breathing. every act: mod(pose, state) to change numbers by hand, headYaw / headUp (deg, added)
 //   DG.noses({ x, y (middle of the crack, height of the upper nose), w (crack), h, k 9, t, scared }) -> svg: the two hounds' noses pushed through a door crack, already clipped to it (door and light are yours)
 // ===================================================================
@@ -135,7 +135,7 @@ function face(X, tone, cal) {
   if (g > 0.1) for (const z of [1, -1]) if (Nn([0.5, 0.5, z * 0.7])[2] > 0) o += [[13.4, 0.2, 1.4, 12.4, -1, 2.7], [11.8, 0.7, 1.4, 10.8, -0.9, 2.9], [10.2, 1.2, 1.3, 9.2, -0.5, 3]].map((q) => stroke([f([q[0], q[1], q[2] * 0.4 * z]), f([(q[0] + q[3]) / 2 + 0.5, (q[1] + q[4]) / 2 + 0.3, (q[2] + q[5]) / 2 * z]), f([q[3], q[4], q[5] * z])], mix(cal ? M.dogWD : tone.muzzle, E.ink, 0.45), w * 0.6, 0.85 * g)).join("");
   for (const z of [1, -1]) {
     const seen = Nn([0.25, -0.1, z * 0.9])[2] > 0.02; if (!seen) continue;
-    const sm = p.smile ?? 0, fr = clamp(nz[2] * 1.3 - 0.35) * (1 - sm), open = jaw > 0.15, LP = [[15.6, -3.2, 0.3], [13.4, -4.2, 2.1], [10.6, -4.7 - 0.5 * fr, 3], [7.8, -4.9 + 0.7 * sm - 1.5 * fr, 3.7 - 0.5 * fr], [5.2, -4.5 + 2 * sm - 2.6 * fr, 4.6 - 0.9 * fr]], lift = [0.7, 2, 1.6, 1.2, 0.4], line = LP.map(([x, y, q], i) => [x, y + lift[i] * g, q * z]);
+    const sm = p.smile ?? 0, fr = clamp(nz[2] * 1.3 - 0.35) * (1 - sm) * lerp(0.32, 1, g), open = jaw > 0.15, LP = [[15.6, -3.2, 0.3], [13.4, -4.2, 2.1], [10.6, -4.7 - 0.5 * fr, 3], [7.8, -4.9 + 0.7 * sm - 1.5 * fr, 3.7 - 0.5 * fr], [5.2, -4.5 + 2 * sm - 2.6 * fr, 4.6 - 0.9 * fr]], lift = [0.7, 2, 1.6, 1.2, 0.4], line = LP.map(([x, y, q], i) => [x, y + lift[i] * g, q * z]);
     if (g > 0.12 || open) { const at = (L, x, m) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] > x) i++; const u = clamp((L[i][0] - x) / (L[i][0] - L[i + 1][0]), -0.6, 1); return lerp(L[i][m], L[i + 1][m], u); };
       const low = LP.map(([x, y, q], i) => { const a = [x, y - [0.1, 0.5, 0.6, 0.6, 0][i] * g, q * z * 0.97], b = jr([[14.4, 12.8, 10.4, 7.8, 5.2][i], [-3.5, -3.5, -3.6, -3.8, -4.3][i], q * z * 0.8]); return open && b[1] < a[1] ? b : a; }), d = curve([...line, ...low.slice().reverse()].map(f), 0.4), gum = mix(M.gum, M.lip, 0.45), ivory = mix(M.tooth, E.white, 0.55);
       const tooth = (x, y, l, r, L, tr = (v) => v) => { const pt = (dx, dy) => f(tr([x + dx, y + dy, at(L, x + dx, 2) * z])), a = pt(r, 0), b = pt(-r, 0), t = pt(-r * 0.25, l), m1 = pt(r * 0.7, l * 0.55), m2 = pt(-r * 0.75, l * 0.45); return `<path d="M${a.map(n).join(" ")}Q${m1.map(n).join(" ")} ${t.map(n).join(" ")}Q${m2.map(n).join(" ")} ${b.map(n).join(" ")}Z" fill="${ivory}" stroke="${E.ink}" stroke-width="${n(w * 0.4)}" stroke-linejoin="round"/>`; }, abs = LP.map(([x, y, q]) => [x, y, q]);

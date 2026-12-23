@@ -46,14 +46,14 @@ const SHEETS = {
 // the dogs in their views' own numbers (a floor line where the set has one)
 const V = PL.VIEWS, D = (v, w = "calico") => V[v].dogs[w], fl = (hz, sky = "wallD") => `<rect x="-200" y="-200" width="1500" height="2400" fill="${M[sky]}"/><rect x="-200" y="${hz}" width="1500" height="1600" fill="${M.floor}"/>`;
 const ACTS = [
-  ["1 growl", "fire", () => fl(750, "night") + DG.calico({ act: "growl", t: 0.6, ...D("BED"), k: 6 }).svg, [0, 380, 430, 480]],
+  ["1 growl", "fire", () => fl(750, "night") + DG.calico({ act: "growl", t: 0.6, ...D("BED"), k: 6 }).svg, [0, 340, 470, 520]],
   ["2 growl far", "fire", () => fl(560, "night") + DG.calico({ act: "growl", t: 0.32, bark: [0.25], ...D("ADA") }).svg, [0, 330, 270, 320]],
   ["9b noses", "fire", () => fl(1500) + DG.noses({ x: 420, y: 900, w: 190, h: 900, k: 9, t: 0.4 }), [120, 600, 600, 700]],
   ["9b Calico scared", "fire", () => fl(1100) + DG.calico({ act: "nose", scared: 1, t: 0.5, x: 420, y: 1300, k: 9, yaw: 30 }).svg, [60, 640, 760, 760]],
   ["15c won't", "grey", () => fl(700) + DG.calico({ act: "wont", t: 0.5, ...D("WONT") }).svg, [140, 480, 860, 900]],
   ["16b look up", "blue", () => fl(1500) + DG.calico({ act: "lookUp", t: 0.8, ...D("DOWN") }).svg, [0, 960, 860, 860]],
-  ["17 hug", "blue", () => fl(700) + DG.calico({ act: "hug", t: 0.7, ...D("HUGDOG") }).svg, [140, 760, 860, 900]],
-  ["18a pulled", "blue", () => fl(760) + DG.calico({ act: "pulled", t: 0.35, ...D("PULL") }).svg, [140, 960, 860, 760]],
+  ["17 hug", "blue", () => { const d = DG.calico({ act: "hug", t: 0.7, ...D("HUGDOG"), x: 580, y: 1770 }), c = d.at.collar, arm = (e, y) => `<path d="M${c[0] - 330} ${c[1] + 40}Q${c[0] - 120} ${c[1] + y + 40} ${c[0] + e} ${c[1] + y}" fill="none" stroke="${TP.E.ink}" stroke-width="104" stroke-linecap="round"/><path d="M${c[0] - 330} ${c[1] + 40}Q${c[0] - 120} ${c[1] + y + 40} ${c[0] + e} ${c[1] + y}" fill="none" stroke="${M.gown}" stroke-width="90" stroke-linecap="round"/>`; return fl(700) + arm(150, -40) + d.back + arm(90, 150) + d.front; }, [60, 820, 1000, 1000]],
+  ["18a pulled", "blue", () => fl(760) + DG.calico({ act: "pulled", t: 0.35, ...D("PULL") }).svg, [160, 960, 900, 760]],
   ["18b look back", "blue", () => fl(840, "night2") + DG.calico({ act: "lookBack", t: 1.4, ...D("LOOKBACK") }).svg, [140, 860, 760, 760]],
   ["25a joy", "gold", () => { const g = V.MORNING.dogs, L = { from: 1, col: M.cold }; return fl(860, "night") + DG.hound(1, { act: "jump", t: 0.4, collar: false, light: L, ...g.h1 }).svg + DG.hound(2, { act: "lick", t: 0.12, collar: false, light: L, ...g.h2 }).svg + DG.calico({ act: "wag", t: 0.3, collar: false, light: L, ...g.calico }).svg; }, [0, 640, 1080, 1020]],
   ["25b sill", "gold", () => fl(700, "night") + DG.calico({ act: "stop", t: 1.5, collar: false, ...D("SILL") }).svg, [60, 380, 960, 1100]],
