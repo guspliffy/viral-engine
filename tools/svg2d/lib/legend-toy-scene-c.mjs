@@ -20,6 +20,7 @@ import { mamaLying } from "./folklore/cast/ty-mama.mjs";
 import { mamaSkin } from "./folklore/cast/ty-mama-head.mjs";
 import { adiAt, adi } from "./folklore/cast/ty-adi.mjs";
 import * as LZH from "./folklore/cast/lz-hands.mjs";
+import * as CF from "./legend-toy-scene-c-figs.mjs";
 import { logArm } from "./limbs.mjs";
 const { M, E, lerp, clamp, mix, hash } = TY, V = TP.VIEWS, { path, sample, tubePts } = PR;
 // ---------------------------------------------------------------- time
@@ -51,9 +52,9 @@ function mamaArm({ from, to, pose = "relax", poseTo, u = 0, k = 300, side = 1, a
 }
 
 // ================================================================ 6. the jar opens (view JAR)
-export function jarOut({ t = 0, cam, string = 1, lid = 1, pull = [760, 1200], handR = null, handL = null, free = null, loose = false, out = 0, lamp = 1, shake = 0 } = {}) {
+export function jarOut({ t = 0, cam, string = 1, lid = 1, pull = [760, 1200], handR = null, handL = null, free = null, loose = false, out = 0, face = 0, lamp = 1, shake = 0 } = {}) {
   const H = TH.room("JAR", t, { lamp }), J = V.JAR.jar, j = PR.jar(J.x, J.y, J.w, { h: J.h, mode: "whip", string: free || loose ? null : string, lid, pull, t, shake, lit: -1, rim: { side: -1, col: E.rim, a: .8 } }), at = H.at("lamp"), L = PR.lamp(at.x, at.y, V.JAR.lamp.h, { flame: 1, t });
-  const z = out > 0 ? toyolFold({ dir: "out", u: out, mouth: [j.mouth[0], j.mouth[1], 230], k: 430, t, coat: .5, floor: 1660, rim: moonRim(.7, 1), lamp: { side: -1, a: .85 } }) : { behind: "", inside: "", front: "" };
+  const z = out > 0 ? CF.jarRise({ u: out, face, mouth: [j.mouth[0], j.mouth[1], 230], k: 430, t, floor: 1660, rim: moonRim(.7, 1), lamp: { side: -1, a: .85 } }) : { behind: "", inside: "", front: "" };
   return wrap(cam, H.out + H.back + H.mid + L.back + L.front + z.behind + j.back + j.front + z.inside + z.front + (free ? PR.redString(free, J.w * .038, { frayB: 1 }) : "") + (handL ? mamaArm(handL).svg : "") + (handR ? mamaArm(handR).svg : "") + H.front + H.light);
 }
 
@@ -135,7 +136,9 @@ const SHOTS = {
     // when the last turn is off, the loose end swings down and hangs from her fingers
     const u2 = S(t, c.stringOff + .1, c.stringOff + .34), sw = Math.sin((t - c.stringOff) * 11) * Math.exp(-(t - c.stringOff) * 2.2) * 40, end = L2([hr[0] + (J.x - hr[0]) * 1.1, 1294], [hr[0] - 60 + sw, hr[1] + 330], u2), free = t >= c.stringOff + .1 && back < .99 ? Array.from({ length: 11 }, (_, i) => { const v = i / 10; return [lerp(hr[0], end[0], v), lerp(hr[1], end[1], v) + Math.sin(v * 9 - 9) * J.w * .17 * v * .7 * (1 - .7 * u2)]; }) : null;
     const z = lerp(lerp(1.62, 1.54, lin(t, x.t0, o0)), 1, S(t, o0 + .2, o0 + 1.9)), w = S(t, o0 + .1, o0 + 1.9);
-    return jarOut({ t, cam: [z * (1 + .02 * lin(t, o0 + 1.6, x.t1)), [lerp(560, 540, w), lerp(1330, 1480, w)], [lerp(-20, 0, w), lerp(-60, 0, w)]], string: 1 - Math.max(.001, sm(pulled) * .55 + .45 * off), free, loose: t >= c.stringOff + .1, lid: 1 - S(t, c.stringOff + .02, c.stringOff + .34), pull: hr, out,
+    // and then the camera goes to the face
+    const push = S(t, o0 + 2.2, x.t1 + .12), face = S(t, o0 + 2.12, o0 + 2.52), cam = push > 0 ? [lerp(1, 1.42, push), [540, 690], [0, lerp(0, 150, push)]] : [z, [lerp(560, 540, w), lerp(1330, 1480, w)], [lerp(-20, 0, w), lerp(-60, 0, w)]];
+    return jarOut({ t, face, cam, string: 1 - Math.max(.001, sm(pulled) * .55 + .45 * off), free, loose: t >= c.stringOff + .1, lid: 1 - S(t, c.stringOff + .02, c.stringOff + .34), pull: hr, out,
       shake: .16 * (1 - S(t, o0, o0 + .2)) * S(t, o0 - .22, o0), handR: back < .99 ? { from: [1085 + 300 * back, 1640], to: hr, pose: "pinch", aim: lerp(196, 214, off), side: -1, bend: -1, k: 285, name: "R", holds: "string", rim: { side: -1, col: E.rim, a: .9 } } : null, handL: back < .99 ? { from: [40 - 300 * back, 1700], to: hl, pose: "grip", poseTo: "open", u: back, aim: -24, side: 1, bend: 1, k: 285, name: "L", rim: { side: -1, col: E.rim, a: .9 } } : null });
   },
   "15"(t, x) {
