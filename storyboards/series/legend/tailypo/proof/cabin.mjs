@@ -1,4 +1,4 @@
-// Proof sheets of the cabin (C1).   node storyboards/series/legend/tailypo/proof/cabin.mjs <views | BED | RISE | UNDER | moods | motion | sizes | one VIEW[:shot] ...> [--out dir]
+// Proof sheets of the cabin (C1).   node storyboards/series/legend/tailypo/proof/cabin.mjs <views | BED | RISE | UNDER | moods | motion | one VIEW[:shot] ...> [--out dir]
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,6 +28,7 @@ const S = {
   async RISE() { await sheet("cabin-RISE", 1000, 889, cell(0, 0, 500, key("key-I9.jpg"), "key I9") + cell(500, 0, 500, frame("RISE").svg, "RISE")); },
   async UNDER() { await sheet("cabin-UNDER", 1000, 889, cell(0, 0, 500, key("key-I8.jpg"), "key I8") + cell(500, 0, 500, frame("UNDER").svg, "UNDER")); },
   async moods() { let s = ""; Object.keys(TP.MOODS).forEach((m, i) => { const sh = [1, 6, 13, 16, 19, 12, 26][i]; s += cell(i * 300, 0, 300, frame("BED", { mood: m, shot: sh }).svg, `${m} (${sh})`); }); await sheet("cabin-moods", 2100, 533, s, 2100); },
+  async motion() { let s = ""; [["POINT", { pan: 0 }], ["POINT", { pan: 1000 }], ["POINT", { pan: 2000 }], ["LOOKBACK", { door: 0.6 }], ["LOOKBACK", { door: 0.25 }], ["LOOKBACK", { door: 0 }], ["UNDER", { lift: 0 }], ["UNDER", { lift: 0.5 }], ["PINCH", { bulge: [[760, 1150, 190, 150, 70]] }], ["BED", { t: 1.3 }], ["BED", { t: 1.5 }], ["BED", { t: 1.7 }], ["ADA", {}], ["MORNING", {}]].forEach(([v, o], i) => { s += cell((i % 7) * 300, Math.floor(i / 7) * 534, 300, frame(v, o).svg, v + " " + JSON.stringify(o)); }); await sheet("cabin-motion", 2100, 1068, s, 2100); },
   async views(list = Object.keys(PL.VIEWS), name = "cabin-views", w = 276, n = 9, max = 2484, dummies = 0) { let s = ""; list.forEach((q, i) => { const [v, shot] = q.split(":"); s += cell((i % n) * w, Math.floor(i / n) * (w * 16 / 9 + 2), w, frame(v, { dummies, ...(shot ? { shot } : {}) }).svg, q + " " + (shot ?? CB.shotOf(v))); }); const m = Math.min(n, list.length); await sheet(name, m * w, Math.ceil(Math.ceil(list.length / n) * (w * 16 / 9 + 2)), s, max); },
 };
 if (process.argv[1].endsWith("cabin.mjs")) { if (S[arg[0]]) await S[arg[0]](); else await S.views(arg, "cabin-look", 400, 5, 1500, 1); }

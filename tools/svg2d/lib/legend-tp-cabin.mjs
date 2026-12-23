@@ -2,19 +2,22 @@
 // ============================== USAGE ==============================
 //   import * as CB from "./legend-tp-cabin.mjs";
 //   per frame: TP.resetIds(); TP.mood("fire") FIRST; const R = CB.set("BED", { t });      t in seconds: fire, snow, smoke, dust move by themselves
-//   DRAW ORDER, every view:   R.back -> what stands BEHIND mid (creature in BED) -> R.mid -> people / creature / dogs / props -> R.front -> what lies ON it (its arm, the tail, hands) -> R.light -> TP.grade() TP.vignette() TP.grain()
-//     back   room: walls, roof, door, window, hearth, floor, gap; RISE GAP-views: the whole bed too        mid   headboard, pillow, mattress (BED TWO ADA OW ABOVE UNDER) | the door LEAF (LOOKBACK PADOOR: it shuts over the dog)
-//     front  turned-back sheet + quilt over the body (BED TWO ADA OW ABOVE UNDER) | footboard (RISE FOOTEND) | the bed's near side (ELBOWS HOLD WOOL)       light  glow, cold, dark corners, sun, dust. "" when a view has none
+//   DRAW ORDER, every view:   R.back -> what stands BEHIND mid (creature in BED, FOOTEND) -> R.mid -> people / creature / dogs / props -> R.front -> what lies ON it (its arm, the tail, hands) -> R.light -> TP.grade() TP.vignette() TP.grain()
+//     back   room: walls, roof, door, window, hearth, floor, gap; the whole bed where someone is in front of it (RISE, ARM, and the bed's long side in WOOL ELBOWS TAKE DRAG HOLD, its foot in POUR GONE)
+//     mid    headboard, pillow, mattress (BED ADA TWO OW ABOVE PINCH SHOUT) | footboard + quilt (FOOTEND) | the door LEAF (LOOKBACK: it shuts over the dog)
+//     front  turned-back sheet + quilt over the body (BED ADA TWO OW ABOVE PINCH UNDER; UNDER also the rail and the black below) | near footboard (RISE) | the quilt we look over (WONT JUMP)       light  glow, cold, dark corners, sun, dust
+//     THE STRIP / TAIL comes out from under the turned-back sheet: draw it after front, clipped with <clipPath><path d="${R.at.foldClip}"/></clipPath> (BED ADA TWO OW ABOVE PINCH). UNDER: it comes over R.at.topEdge (points of the quilt's far edge)
 //   camera: wrap everything except grade / vignette / grain in one <g transform="${PL.cam(...)}">. Painted 60 px past every edge.
 //   st, all optional (defaults = PL.STATE of the view's shot; a view used in another shot: shot: 26 sets the defaults of that shot; easing is YOURS):
 //     t, shot | fire 0..1 (also keys [[s, v], ...]) | door 0..1 leaf open | crack px (slit of a shut door) | drift 0..1 snow up the window | wood 8 5 2 0 logs left | collars 0..3 on the nails (small ones, only in wides; NAILS: hang C2's on at.nails)
-//     bulge [[x, y, rx, ry, h], ...] what lies under the quilt (BED ADA OW TWO ABOVE UNDER PINCH; screen px, h = how high; [] = flat)      dent [x, y] the head on the pillow      lift 0..1 UNDER: quilt raised to her hands (default 1)
-//     drawer: the creature comes out of the gap: clip it with <clipPath><path d="${R.at.gapClip}"/></clipPath>, so the near lip of the boards covers it           pan 0..2000 POINT: only what is on the picture is drawn; translate the group by -pan yourself
+//     bulge [[x, y, rx, ry, h], ...] what lies under the quilt (BED ADA OW TWO ABOVE PINCH WOOL; screen px, h = how high; [] = flat)      dent [x, y] the head on the pillow      lift 0..1 UNDER: quilt raised to her hands (default 1)
+//     drawer: the creature comes out of the gap: clip it with <clipPath><path d="${R.at.gapClip}"/></clipPath>, so the near lip of the boards covers it           pan 0..2000 POINT: the set comes ALREADY panned (floor with parallax); shift your dogs and Ada by -pan yourself
 //   R.at (screen px): fire {x, y} hearth light | cold {x, y} door or window light | nails [[x, y] x3] | door { hole (path), x0, x1, y0, y1, edge [x, y] free edge of the leaf at hand height, latch } | window { x, y, hole }
-//        gap { x, y, w, h, hole (path) }, gapClip | headboard { y, x0, x1 } | pillow | fold y | quilt(u, v) -> [x, y] on the cloth (u 0..1 left to right, v 0..1 from the fold down) | floor(x, z) | footboard { y } | light = fire's k 0..1 now (body light, rims)
+//        gap { x, y, w, h, hole (path) }, gapClip | headboard { y, x0, x1 } | pillow | fold y, foldClip | bed { y } | beam (RISE: the points its ears bend at) | black, bedEdge(x), topEdge (UNDER) | quilt(u, v) -> [x, y] on the cloth (u 0..1 left to right, v 0..1 from the fold down) | floor(x, z) | footboard { y } | light = fire's k 0..1 now (body light, rims)
 //   R.rim = { fire: -1 | 1 | 0, cold: -1 | 1 | 0 } on which screen side each light stands (people's and creature's rims)
+//   CB.moodOf(shot) CB.shotOf(view) CB.stateOf(shot) -> the mood and state each shot has by default. Hearth and window things are drawn here: C2's pot, trunk, table, collars on NAILS go on top.
 //   Single parts (they carry their own defs; x, y, k = px per metre): logs(rect, o) boards(o) roof(o) window(o) door(o) hearth(o) gap(o) quilt(o) pillow(o) headboard(o) herbs lamp rack drawing pan firewood shelf
-// THE ROOM in metres (WALLS): every view draws the SAME walls at its own px per metre (s): BACK door 0-0.95, nails 1.12-1.47, Ada's drawing below them, window 1.65-2.45, herbs. RIGHT the hearth, mantel, firewood, pan of snow, lamp. FRONT (seen from the headboard) empty rifle rack, shelf, coats, snowshoes.
+// THE ROOM in metres (WALLS): every view draws the SAME walls at its own px per metre (s): BACK door 0-0.95, nails 1.12-1.47, Ada's drawing below them, window 1.65-2.45, herbs, over the door the empty rifle rack. RIGHT the hearth, mantel, firewood, pan of snow, lamp. FRONT (seen from the headboard) shelf, coats, snowshoes.
 // OUT OF LOVE: Ada's charcoal drawing on a log (she, Pa, three dogs), a carved wooden dog and her blue cup on the mantel, the lamp has no oil, the rifle rack is empty, the firewood gets less every night, snow melts in the pan.
 // No random, no clock. Proof: storyboards/series/legend/tailypo/proof/cabin.mjs
 import * as TP from "./legend-tp-look.mjs";
@@ -83,7 +86,7 @@ function logsRaw(q, o = {}) {
     const G = Math.round((W / hh) * (o.grain ?? 0.78) * (1 - 0.5 * C.soft)); gr += grainD((u, v) => at(u, (i + v) / N), G, seed + i * 3.1, Math.min(0.5, (2.6 * hh) / W));
     const K = (W / hh) * 0.13; for (let j = 0; j < Math.ceil(K); j++) if (h2(seed + i, j + 60) < K / Math.ceil(K)) { const p = at((j + 0.15 + 0.7 * h2(seed + i * 1.7, j + 70)) / Math.ceil(K), (i + 0.36 + 0.24 * h2(seed + i, j + 80)) / N); if (on(p[0], p[1], p[0], p[1])) kn += knot(p[0], p[1], hh * (0.13 + 0.09 * h2(i + seed, j)), J(i, j) * 0.1, dk); }
     if (h2(seed + 9, i) < 0.6) { const u = 0.08 + 0.7 * h2(seed + 8, i), p = at(u, (i + 0.45) / N); crack += poly([p, [p[0] + hh * 0.9, p[1] + hh * 0.03 * J(i)], [p[0] + hh * 1.9, p[1] - hh * 0.05], [p[0] + hh * 0.9, p[1] + hh * 0.09]]); }
-    for (let j = 0; j < nu * 1.6; j++) if (h2(seed + i * 5, j + 90) < 0.3) { const p = at((j + 0.5) / nu / 1.6, (i + 1 - 0.01) / N), w = hh * (0.09 + 0.14 * h2(j, i)); moss += blob([[p[0] - w, p[1] + hh * 0.03], [p[0] - w * 0.4, p[1] - hh * 0.075], [p[0] + w * 0.3, p[1] - hh * 0.05], [p[0] + w, p[1] + hh * 0.02], [p[0], p[1] + hh * 0.07]]); }
+    for (let j = 0; j < nu * 1.6; j++) if (h2(seed + i * 5, j + 90) < 0.3) { const p = at((j + 0.5) / nu / 1.6, (i + 1 - 0.01) / N), w = hh * (0.09 + 0.14 * h2(j, i)); if (on(p[0], p[1], p[0], p[1])) moss += blob([[p[0] - w, p[1] + hh * 0.03], [p[0] - w * 0.4, p[1] - hh * 0.075], [p[0] + w * 0.3, p[1] - hh * 0.05], [p[0] + w, p[1] + hh * 0.02], [p[0], p[1] + hh * 0.07]]); }
   }
   const face = poly([tl, tr, br, bl]);
   body = fill(face, lit(name)) + fill(tones[0], dk, 0.2) + fill(tones[1], M[name + "L"], 0.13) + fill(shade, dk, 0.38) + fill(top, fade(M[name + "L"], 0.62));
@@ -169,7 +172,7 @@ function windowRaw({ x0, x1, y0, y1, drift = 0.25, s, seed = 4, sill = 1, snow, 
   return { svg: v, hole };
 }
 // the door. leaf = the part that moves (inwards, hinge left)
-function doorRaw({ x0, x1, y0, y1, open = 0, crack = 0, hz, vx = 540, seed = 2, post = null, dens, lintel = 1, snow, side: sd2 = 1 }) {
+function doorRaw({ x0, x1, y0, y1, open = 0, crack = 0, hz, vx = 540, seed = 2, post = null, dens, lintel = 1, snow, heap = 1, side: sd2 = 1 }) {
   const w = x1 - x0, h = y1 - y0, s = w / 0.95, fr = s * 0.13, hole = box(x0, y0, x1, y1), dk = dark("door"); let back = "", leaf = "";
   if (open > 0.005 || crack > 0) { const a = open > 0.005 ? x0 : x1 - crack - 6; back += clip(box(a, y0, x1, y1), outside([open > 0.005 ? x0 : x1 - Math.max(crack * 3, s * 0.5), y0, x1, y1], { s, post: open > 0.005 ? post ?? x0 + w * 0.2 : null, seed, dens, snow })); }
   // the thickness of the wall in the opening + threshold
@@ -191,7 +194,7 @@ function doorRaw({ x0, x1, y0, y1, open = 0, crack = 0, hz, vx = 540, seed = 2, 
     const la = P(0.86, 0.5), lb = P(1, 0.5), d = poly([P(0.7, 0.492), P(1.02, 0.492), P(1.02, 0.51), P(0.7, 0.51)]), dd = path([P(0.82, 0.47), P(0.9, 0.47), P(0.91, 0.545), P(0.86, 0.56), P(0.81, 0.545)]); void lb; leaf += fill(dd, M.iron) + ink(dd, 0.55) + fill(d, M.iron) + line(poly([P(0.71, 0.496), P(1, 0.496)], false), M.ironL, C.lw * 0.35, 0.8) + ink(d, 0.55) + fill(el(la[0], la[1] + s * 0.05, s * 0.016, s * 0.02), M.ironL);
     leaf += ink(face, 0.9); if (open > 0.03) { const e = poly([P(1, 0), P(1, 1), [P(1, 1)[0] + s * 0.03, P(1, 1)[1]], [P(1, 0)[0] + s * 0.03, P(1, 0)[1]]]); if (open < 0.8) leaf += fill(e, mix(M.doorL, M.cold, 0.35)) + ink(e, 0.6); }
     else if (crack > 0) leaf += line(`M${pt(P(1, 0))}L${pt(P(1, 1))}`, M.cold, C.lw * 0.7, 0.9);
-    if (snow !== 0 && open < 0.01) { const q = P(0, 1); leaf += fill(path([[x1 - s * 0.34, y1 + 2, 1], [x1 - s * 0.2, y1 - s * 0.018], [x1 - s * 0.05, y1 - s * 0.04], [x1 + 4, y1 + 2, 1]]), M.snowL, 0.9); void q; }
+    if (heap && open < 0.01) { const q = P(0, 1); leaf += fill(path([[x1 - s * 0.34, y1 + 2, 1], [x1 - s * 0.2, y1 - s * 0.018], [x1 - s * 0.05, y1 - s * 0.04], [x1 + 4, y1 + 2, 1]]), M.snowL, 0.9); void q; }
   }
   void sd2; return { back, frame, leaf, hole, edge: P(1, 0.5), latch: P(0.9, 0.5), svg: back + frame + leaf };
 }
@@ -320,8 +323,8 @@ function bedSideRaw({ xa, xb, ya, yb = ya, s, post = 0, under = 1, top = 0.34, v
   const drop = s * 0.34, rail = s * 0.5, fl = s * 0.62, up = s * top, X = (x) => vx + (x - vx) * 0.86; let v = "";
   if (under) v += fill(poly([[xa, ya + drop], [xb, yb + drop], [xb, yb + fl], [xa, ya + fl]]), E.ink, 0.82);
   v += timber([xa, ya + (drop + rail) / 2], [xb, yb + (drop + rail) / 2], rail - drop + s * 0.06, { name: "bed", seed: 5 });
-  const N = nu ?? Math.max(3, Math.round(Math.abs(xb - xa) / (s * 0.2))), wob = range(N + 1).map((i) => [lerp(xa, xb, i / N), lerp(ya, yb, i / N) + drop * (0.98 + 0.06 * J(seed, i))]);
-  if (up > 4) v += quiltRaw({ map: between([[X(xa), ya - up], [X(xb), yb - up]], [[xa, ya], [xb, yb]]), nu: N, nv: Math.max(1, Math.round(up / (s * 0.11))), seed, bulge, edge: 0, motif }).svg;
+  const N = nu ?? Math.max(3, Math.round(Math.abs(xb - xa) / (s * 0.29))), wob = range(N + 1).map((i) => [lerp(xa, xb, i / N), lerp(ya, yb, i / N) + drop * (0.98 + 0.06 * J(seed, i))]);
+  if (up > 4) v += quiltRaw({ map: between([[X(xa), ya - up], [X(xb), yb - up]], [[xa, ya], [xb, yb]]), nu: N, nv: Math.max(1, Math.round(up / (s * 0.17))), seed, bulge, edge: 0, motif }).svg;
   v += quiltRaw({ map: between([[xa, ya], [xb, yb]], wob), nu: N, nv: 2, seed: seed + 0.4, hem: s * 0.03, v0: 9, folds: range(Math.round(N / 2)).map((i) => { const x = lerp(xa, xb, (i + 0.6) / (N / 2)); return [[x, ya + 6], [x + s * 0.02, ya + drop * 0.4], [x - s * 0.012, ya + drop * 0.8]]; }), motif }).svg;
   if (post) { const px = post < 0 ? xa : xb; v += postRaw(px, (post < 0 ? ya : yb) - s * 0.36, (post < 0 ? ya : yb) + fl, s * 0.1, 6); }
   return v;
@@ -345,7 +348,7 @@ const smallCollar = (x, y, k, n) => { const r = k * 0.075, d = path([[x, y], [x 
 // ================================================================ the room by views
 const MN = Object.keys(TP.MOODS), byMood = (T) => { const [a, b, u] = TP.moodNow(); return lerp(T[MN.indexOf(a)], T[MN.indexOf(b)], u); };
 //                 fire  eve  embers blue last  grey gold
-const AMB = [0.13, 0.17, 0.12, 0.3, 0.07, 0.5, 0.5], KEY = [1, 0.92, 0.8, 0.75, 0.75, 0.75, 1], COLD = [0, 0, 0.08, 0.85, 0.05, 1, 1];     // COLD: 0 = the hearth is the main light, 1 = window / door
+const AMB = [0.13, 0.17, 0.12, 0.3, 0.07, 0.5, 0.24], KEY = [1, 0.92, 0.8, 0.75, 0.75, 0.75, 0.86], COLD = [0, 0, 0.08, 0.85, 0.05, 1, 1];     // COLD: 0 = the hearth is the main light, 1 = window / door
 // st by shot (PL.STATE)
 const DEF = [[5, { fire: 1, door: 1, wood: 8, collars: 0, drift: 0.12 }], [6, { fire: 0.8, door: 0, wood: 8, collars: 0, drift: 0.2 }], [11, { fire: 1, door: 0, wood: 5, collars: 0, drift: 0.25 }], [12, { fire: 0.15, door: 0, wood: 5, collars: 1, drift: 0.52 }], [14, { fire: 0.35, door: 0, wood: 4, collars: 1, drift: 0.56 }], [15, { fire: 0.12, door: 0, wood: 2, collars: 2, drift: 0.66 }], [18, { fire: 0.12, door: 0, wood: 2, collars: 2, drift: 0.74 }], [24, { fire: 0.22, door: 0, wood: 0, collars: 3, drift: 0.82 }], [99, { fire: 0.1, door: 1, wood: 0, collars: 3, drift: 0.16 }]];
 const OWNST = { "15a": { fire: 0.35, collars: 1 }, "9b": { crack: 90 }, "11b": { door: 1 }, "16a": { crack: 74 }, "16b": { crack: 60 }, "18b": { door: 1 } };
@@ -359,21 +362,20 @@ function room(o, st, at) {
   const { s, x, y, hz, vx = 540, roof = null, beams = [], left = -60, right = 1140, seed = 1, floorW = s * 0.42 } = o, X = (m) => x + m * s, Y = (m) => y - m * s, top = roof ?? Math.min(-60, Y(2.7)); let v = "";
   const yW = y > 1990 ? 1990 : y, L = 0.212 * s, n = Math.max(2, Math.ceil((y - top) / L));
   v += logsRaw([[left, y - n * L], [right, y - n * L], [right, y], [left, y]], { n, seed, grain: o.grain }); void yW;
-  if (o.cornerR) { v += logsRaw([[o.cornerR, y - n * L], [o.cornerR + 900, y - n * L - (o.slant ?? 60) * 3], [o.cornerR + 900, y + (o.slant ?? 60) * 3], [o.cornerR, y]], { n, seed: seed + 5, grain: 0.6 }) + `<rect x="${o.cornerR - 90}" y="${f1(top)}" width="1300" height="${f1(y - top)}" fill="${side(E.ink, 0, 0.34, o.cornerR - 90, o.cornerR)}"/>` + cornerRaw(o.cornerR, y - n * L, y, L, seed); }
-  if (o.cornerL) { v += logsRaw([[o.cornerL - 900, y - n * L - (o.slant ?? 60) * 3], [o.cornerL, y - n * L], [o.cornerL, y], [o.cornerL - 900, y + (o.slant ?? 60) * 3]], { n, seed: seed + 6, grain: 0.6 }) + `<rect x="${o.cornerL - 1200}" y="${f1(top)}" width="1290" height="${f1(y - top)}" fill="${side(E.ink, 0.34, 0, o.cornerL, o.cornerL + 90)}"/>` + cornerRaw(o.cornerL, y - n * L, y, L, seed + 2); }
+  if (o.cornerR) { v += logsRaw([[o.cornerR, y - n * L], [o.cornerR + 900, y - n * L - (o.slant ?? 60) * 3], [o.cornerR + 900, y + (o.slant ?? 60) * 3], [o.cornerR, y]], { n, seed: seed + 5, grain: o.grain ?? 0.6 }) + `<rect x="${o.cornerR - 90}" y="${f1(top)}" width="1300" height="${f1(y - top)}" fill="${side(E.ink, 0, 0.34, o.cornerR - 90, o.cornerR)}"/>` + cornerRaw(o.cornerR, y - n * L, y, L, seed); }
+  if (o.cornerL) { v += logsRaw([[o.cornerL - 900, y - n * L - (o.slant ?? 60) * 3], [o.cornerL, y - n * L], [o.cornerL, y], [o.cornerL - 900, y + (o.slant ?? 60) * 3]], { n, seed: seed + 6, grain: o.grain ?? 0.6 }) + `<rect x="${o.cornerL - 1200}" y="${f1(top)}" width="1290" height="${f1(y - top)}" fill="${side(E.ink, 0.34, 0, o.cornerL, o.cornerL + 90)}"/>` + cornerRaw(o.cornerL, y - n * L, y, L, seed + 2); }
   if (roof !== null) v += roofRaw({ y: roof, vx, hz, beams, w: s * 0.2, hb: s * 0.12, tie: o.tie });
   if (y < 1960) v += boardsRaw({ y0: y, hz, vx, w: o.boardW ?? Math.min(420, floorW * ((1980 - hz) / Math.max(60, y - hz)) * 0.36), seed: seed + 2, dust: 1 - C.soft, sh: o.pan ? (o.pan * (1980 - hz)) / (y - hz) : 0 });
   if (o.win) { const w = Array.isArray(o.win) ? o.win : [X(1.65), Y(1.70), X(2.45), Y(0.84)], W2 = windowRaw({ x0: w[0], y0: w[1], x1: w[2], y1: w[3], s, drift: st.drift, seed: 4 }); v += W2.svg; at.window = { x: (w[0] + w[2]) / 2, y: (w[1] + w[3]) / 2, hole: W2.hole }; }
   for (const [kind, a, b, k, e] of o.things ?? []) { const fn = { herbs: herbsRaw, lamp: lampRaw, rack: rackRaw, drawing: drawingRaw, shelf: shelfRaw, coats: coatsRaw, shoes: snowshoeRaw }[kind]; if (on(a - (k ?? s), b - (k ?? s), a + (k ?? s), b + (k ?? s))) v += fn({ x: a, y: b, k: k ?? s, ...(e ?? {}) }); }
   if (o.nails !== 0 && (o.nails || o.door)) { const nl = o.nails ?? [[X(1.12), Y(1.7)], [X(1.29), Y(1.7)], [X(1.46), Y(1.7)]]; at.nails = nl; nl.forEach(([a, b], i) => { if (!on(a, b, a, b)) return; v += nailRaw(a, b, s); if (o.collars !== 0 && i < st.collars) v += smallCollar(a, b, s, i + 1); }); }
-  if (o.door) { const d = Array.isArray(o.door) ? o.door : [X(0), Y(1.82), X(0.95), Y(0)], R = doorRaw({ x0: d[0], y0: d[1], x1: d[2], y1: d[3], open: st.door, crack: st.crack ?? 0, hz, vx, post: o.post, dens: o.dens }); v += R.back + R.frame; if (!o.leafMid) v += R.leaf; at.leaf = R.leaf; at.door = { hole: R.hole, x0: d[0], y0: d[1], x1: d[2], y1: d[3], edge: R.edge, latch: R.latch }; }
+  if (o.door) { const d = Array.isArray(o.door) ? o.door : [X(0), Y(1.82), X(0.95), Y(0)], R = doorRaw({ x0: d[0], y0: d[1], x1: d[2], y1: d[3], open: st.door, crack: st.crack ?? 0, hz, vx, post: o.post, dens: o.dens, heap: o.leafMid ? 0 : 1 }); v += R.back + R.frame; if (!o.leafMid) v += R.leaf; at.leaf = R.leaf; at.door = { hole: R.hole, x0: d[0], y0: d[1], x1: d[2], y1: d[3], edge: R.edge, latch: R.latch }; }
   if (o.hearth) { const h = o.hearth, H = hearthRaw({ power: st.fire, wood: st.wood, ...h }); v += h.skew ? `<g transform="matrix(1 ${h.skew} 0 1 0 ${f1(-h.skew * h.x)})">${H.svg}</g>` : H.svg; at.fire = { x: H.light.x, y: H.light.y }; at.light = H.k; }
   if (o.gap) { const G = gapRaw({ hz, vx, ...o.gap }); v += G.svg; at.gap = { ...o.gap, hole: G.hole }; at.gapClip = G.clip; }
   if (C.soft) v += `<rect x="-60" y="-60" width="1200" height="2040" fill="${mix(M.wallD, M.wall, 0.4)}" opacity="${r2(C.soft * 0.2)}"/>`;
   return v;
 }
 const FOLD = { top: [[-70, 1425], [0, 1405], [70, 1362], [290, 1322], [545, 1312], [860, 1332], [1030, 1380], [1150, 1430]], bot: [[-70, 1482], [0, 1470], [280, 1428], [545, 1414], [800, 1418], [1080, 1450], [1150, 1464]] };
-const inFront = { fold: FOLD };
 // a bed that fills the lower half: pillow, sheet, quilt, all from one place (TWO, ADA, OW, SHOUT and BED share it). z = zoom about BED's numbers
 function bedFront({ dx = 0, dy = 0, z = 1, bulge, nv = 4, st }) {
   const y1 = 1330 + (1995 - 1330 - dy) / z, T = ([x, y]) => [540 + (x - 540) * z + dx, 1330 + (y - 1330) * z + dy], top = FOLD.top.map(T), bot = FOLD.bot.map(T), Q = quiltRaw({ map: between(bot, [T([-250, y1]), T([540, y1 + 8]), T([1330, y1])], 1.12), nu: 8, nv, bulge: st.bulge ?? bulge.map(([a, b, c, d, e]) => [...T([a, b]), c * z, d * z, e * z]), folds: [[[300, 1470], [250, 1600], [262, 1760]], [[800, 1480], [850, 1620], [838, 1790]], [[620, 1700], [600, 1800], [630, 1930]]].map((f) => f.map(T)) });
@@ -382,22 +384,22 @@ function bedFront({ dx = 0, dy = 0, z = 1, bulge, nv = 4, st }) {
 const mattress = (T = (p) => p) => { const d = path([[130, 1205], [540, 1185], [950, 1205], [1000, 1250], [1050, 1335], [1130, 1470], [540, 1500], [-50, 1470], [30, 1335], [80, 1250]].map(T)); return fill(d, lit("sheet", 1.15)) + clip(d, fill(path([[60, 1210], [200, 1220], [175, 1300], [260, 1400], [-60, 1480]].map(T)), M.sheetD, 0.5) + [[[60, 1330], [130, 1300], [210, 1330]], [[40, 1380], [140, 1355], [260, 1370]], [[1010, 1320], [940, 1300], [880, 1330]], [[1050, 1390], [960, 1350], [870, 1372]]].map((q) => wedge(q.map(T), C.lw * 0.9, M.sheetD)).join("")) + ink(d, 1); };
 
 // a view of one wall, by metres. BW back wall (x = left edge of the door), HW hearth wall (x = middle of the fire), FW front wall
-const BW = (s, x, y, o = {}) => ({ s, x, y, door: 1, win: 1, cold: [x + s * 0.47, y - s], fire: [1350, y - s * 0.3], ...o, things: [["rack", x + s * 0.06, y - s * 2.12, s], ["drawing", x + s * 1.06, y - s * 0.62, s], ["herbs", x + s * 2.62, y - s * 2.1, s], ["lamp", x + s * 1.56, y - s * 2.3, s], ...(o.things ?? [])] });
+const BW = (s, x, y, o = {}) => ({ s, x, y, door: 1, win: 1, cold: [x + s * 0.47, y - s], fire: [1350, y - s * 0.3], ...o, things: o.only ?? [["rack", x + s * 0.06, y - s * 2.12, s], ["drawing", x + s * 1.06, y - s * 0.62, s], ["herbs", x + s * 2.62, y - s * 2.1, s], ["lamp", x + s * 1.56, y - s * 2.3, s], ...(o.things ?? [])] });
 const HW = (s, x, y, o = {}) => ({ s, x, y, fire: [x, y - s * 0.25], cold: [-260, y - s * 1.2], seed: 3, ...o, hearth: { x, y, s, ...(o.h ?? {}) }, things: [["lamp", x - s * 1.02, y - s * 1.95, s], ["herbs", x + s * 0.92, y - s * 1.98, s], ["shoes", x + s * 1.75, y - s * 1.3, s], ["shelf", x - s * 2.1, y - s * 1.35, s], ...(o.things ?? [])] });
 const FW = (s, x, y, o = {}) => ({ s, x, y, fire: [-200, y], cold: [540, -300], seed: 6, ...o, things: [["shelf", x, y - s * 1.5, s], ["coats", x + s * 1.18, y - s * 1.66, s], ["shoes", x + s * 2.35, y - s * 1.3, s], ["lamp", x + s * 2.85, y - s * 1.95, s], ...(o.things ?? [])] });
 const bedded = (bf, B, P) => ({ mid: (st, at) => { at.headboard = { y: B.yTop, x0: B.x0, x1: B.x1 }; at.pillow = { x: P.x, y: P.y }; const T = ([x, y]) => [540 + (x - 540) * (bf.z ?? 1) + (bf.dx ?? 0), 1330 + (y - 1330) * (bf.z ?? 1) + (bf.dy ?? 0)]; return boardRaw(B) + mattress(T) + pillowRaw({ ...P, dent: st.dent ?? P.dent }); }, front: (st, at) => { const q = bedFront({ st, bulge: [[540, 1610, 230, 300, 46]], ...bf }); at.quilt = q.at; at.foldClip = q.clip; at.fold = q.T([540, 1330])[1]; return q.svg; } });
 const cloth = (a, b, nu, nv, st, o = {}) => quiltRaw({ map: between(a, b, 1.15), nu, nv, seed: 6, bulge: st.bulge ?? [], ...o });
 const GP = (x, y, w, h) => ({ x, y, w, h });
 const MORE = {
-  ADA: (st) => ({ ...BW(250, -20, 800, { hz: 500, roof: 120, beams: [250, 640], soft: 0.25, post: 30, fire: [1240, 760], lw: 6 }), ...bedded({ z: 1.25, dy: 250, nv: 2 }, { x0: -60, x1: 1140, yTop: 700, yPost: 690, yBase: 1330, pw: 96 }, { x: 470, y: 1030, w: 1010, h: 800, dent: [440, 990] }) }),
+  ADA: (st) => ({ ...BW(250, -20, 800, { hz: 500, roof: 120, beams: [250, 640], soft: 0.25, post: 30, fire: [1240, 760], lw: 6 }), ...bedded({ z: 1.25, dy: 250, nv: 2 }, { x0: -60, x1: 1140, yTop: 800, yPost: 800, yBase: 1360, pw: 96 }, { x: 500, y: 1130, w: 960, h: 640, dent: [450, 1080] }) }),
   TWO: () => ({ ...BW(380, -250, 1060, { soft: 0.2, hz: 700, fire: [1250, 900], lw: 6, things: [["herbs", 860, 230, 380]] }), ...bedded({ z: 1.12, dy: 350, nv: 2 }, { x0: -30, x1: 1110, yTop: 1010, yPost: 1010, yBase: 1590, pw: 90 }, { x: 450, y: 1420, w: 860, h: 500, dent: [430, 1380] }) }),
-  OW: () => ({ ...BW(300, -170, 830, { hz: 520, roof: 90, beams: [200, 700], soft: 0.25, post: -100, fire: [1300, 700], cold: [540, 480], lw: 6 }), ...bedded({ z: 1.25, dy: 280, nv: 2 }, { x0: -60, x1: 1140, yTop: 730, yPost: 720, yBase: 1330, pw: 96 }, { x: 540, y: 1060, w: 1010, h: 800, dent: [540, 1010] }) }),
+  OW: () => ({ ...BW(300, -170, 830, { hz: 520, roof: 90, beams: [200, 700], soft: 0.25, post: -100, fire: [1300, 700], cold: [540, 480], lw: 6 }), ...bedded({ z: 1.25, dy: 280, nv: 2 }, { x0: -60, x1: 1140, yTop: 760, yPost: 750, yBase: 1360, pw: 96 }, { x: 540, y: 1120, w: 960, h: 680, dent: [540, 1010] }) }),
   ABOVE: () => ({ ...BW(420, -900, 380, { hz: -300, door: 0, win: 0, soft: 0.2, fire: [1300, 1000], cold: [-200, 500], lw: 6 }), ...bedded({ z: 1.15, dy: -90, nv: 5 }, { x0: -40, x1: 1120, yTop: 250, yPost: 200, yBase: 900, pw: 90 }, { x: 525, y: 880, w: 900, h: 560, dent: [520, 930] }) }),
   SHOUT: () => ({ ...BW(400, -420, 1700, { hz: 1500, door: 0, roof: 520, beams: [180, 560, 930], fire: [1240, 1300], cold: [390, 1100], soft: 0.15 }), mid: (st, at) => { at.headboard = { y: 1390, x0: 40, x1: 1040 }; return boardRaw({ x0: 20, x1: 1060, yTop: 1390, yPost: 1370, yBase: 1990, pw: 84 }) + pillowRaw({ x: 540, y: 1790, w: 640, h: 300 }); } }),
   ARM: () => ({ ...HW(420, 800, 560, { hz: 300, soft: 0.35, fire: [900, 480], lw: 6 }), after: (st, at) => { const q = cloth([[-90, 640], [540, 610], [1170, 560]], [[-320, 2000], [540, 2010], [1400, 2000]], 6, 5, st, { folds: [[[300, 700], [270, 860], [320, 1030]], [[860, 720], [900, 900], [860, 1100]]] }); at.quilt = q.at; return boardRaw({ x0: -80, x1: 1160, yTop: 480, yPost: 380, yBase: 660, pw: 90, seed: 9 }) + q.svg; } }),
   STUMP: () => ({ ...HW(500, 180, 1330, { hz: 900, soft: 0.35, lw: 6, h: { pan: 0 } }), after: () => timber([1010, -90], [1010, 2000], 300, { name: "bed", seed: 4 }) + fill(box(856, -60, 890, 1990), M.bedL, 0.35) + postRaw(866, 420, 1990, 104, 6) }),
-  MOUTH: () => ({ ...BW(520, -1240, 2350, { hz: 1500, door: 0, roof: 560, beams: [120, 560, 1000], soft: 0.3, fire: [1300, 1300], cold: [-150, 900], lw: 6, things: [["herbs", 860, 640, 460]] }) }),
-  CATCH: () => ({ ...BW(330, -40, 1590, { hz: 1500, door: 0, roof: 520, beams: [230, 560, 880], cornerL: 150, cornerR: 905, slant: -80, win: [300, 800, 580, 1060], fire: [1080, 1450], cold: [440, 930], things: [["rack", -999, 0, 1]], boardW: 300 }), after: (st, at) => { const H = hearthRaw({ x: 1090, y: 1600, s: 420, power: st.fire, wood: st.wood, woodAt: [560, 1905], fx: -0.1, pan: -0.45, chim: 0.42 }); at.fire = { x: H.light.x, y: H.light.y }; at.light = H.k; return boardRaw({ x0: 100, x1: 470, yTop: 1170, yPost: 1180, yBase: 1480, pw: 44 }) + bedSideRaw({ xa: 130, xb: 800, ya: 1440, s: 330, post: 1, top: 0.24 }) + H.svg; } }),
+  MOUTH: () => ({ ...BW(520, -1240, 2350, { hz: 1500, door: 0, roof: 560, beams: [120, 560, 1000], soft: 0.3, fire: [1300, 1300], cold: [-150, 900], lw: 6}) }),
+  CATCH: () => ({ ...BW(330, -40, 1590, { hz: 1500, door: 0, roof: 520, beams: [230, 560, 880], cornerL: 150, cornerR: 905, slant: -80, win: [300, 800, 580, 1060], fire: [1080, 1450], cold: [440, 930], only: [["herbs", 640, 760, 300], ["lamp", 215, 700, 330]], boardW: 300, grain: 0.15 }), after: (st, at) => { const H = hearthRaw({ x: 1090, y: 1600, s: 420, power: st.fire, wood: st.wood, woodAt: [10, 1880], fx: -0.1, pan: -0.45, chim: 0.42 }); at.fire = { x: H.light.x, y: H.light.y }; at.light = H.k; return boardRaw({ x0: 100, x1: 470, yTop: 1170, yPost: 1180, yBase: 1480, pw: 44 }) + bedSideRaw({ xa: 130, xb: 800, ya: 1440, s: 330, post: 1, top: 0.24 }) + H.svg; } }),
   TABLE: () => ({ ...HW(290, 520, 1010, { roof: 250, beams: [180, 540, 900], gap: GP(500, 1190, 330, 84) }) }),
   GAPT: () => ({ ...HW(400, 230, 640, { gap: GP(470, 1330, 560, 170), lw: 6 }) }),
   TAIL: () => ({ ...HW(470, 860, 590, { gap: GP(980, 800, 330, 80), lw: 6 }) }),
@@ -425,7 +427,7 @@ const MORE = {
   HUGDOG: () => ({ ...BW(340, 50, 1010, { cornerR: 1050, cold: [760, 600] }) }),
   PULL: () => ({ ...BW(360, 640, 1080, { cornerL: 575, cold: [810, 700], fire: [-250, 900] }) }),
   LOOKBACK: () => ({ ...BW(737, 190, 1560, { win: 0, door: [190, 330, 890, 1560], post: 330, leafMid: 1, cold: [540, 900], lw: 6 }) }),
-  NAILS: () => ({ ...BW(1500, -1400, 2700, { hz: 900, door: 0, win: 0, collars: 0, nails: PL.VIEWS.NAILS.nails, fire: [1250, 1500], cold: [-150, 500], lw: 7, things: [["drawing", 250, 1480, 1300]] }) }),
+  NAILS: () => ({ ...BW(1500, -1400, 2700, { hz: 900, door: 0, win: 0, collars: 0, nails: PL.VIEWS.NAILS.nails, fire: [1040, 1300], cold: [-150, 500], lw: 7, grain: 3, only: [["drawing", 210, 1480, 1300]] }) }),
   FOOTEND: () => ({ ...FW(330, 50, 1010, { roof: 160, beams: [220, 560, 900], fire: [-120, 1000] }), mid: (st, at) => { at.footboard = { y: 1130 }; const q = cloth([[140, 1350], [540, 1340], [940, 1350]], [[-240, 2010], [540, 2015], [1320, 2010]], 6, 4, st); at.quilt = q.at; return boardRaw({ x0: 90, x1: 990, yTop: 1130, yPost: 1085, yBase: 1420, pw: 76, seed: 9 }) + q.svg; } }),
   TAKE: () => ({ ...HW(400, 930, 1230, {}), after: (st, at) => { at.bed = { y: 1330 }; return bedSideRaw({ xa: -90, xb: 640, ya: 1390, s: 470, post: 1, top: 0.4 }); } }),
   SMELL: () => ({ ...HW(620, 570, 1560, { soft: 0.4, hz: 1000, lw: 6 }) }),
@@ -497,34 +499,34 @@ function under(o, st, at) {
   // the quilt: she lifts its near corner
   const tp = [[lerp(330, 398, lift), lerp(738, 648, lift)], [lerp(430, 470, lift), lerp(724, 616, lift)], [lerp(560, 590, lift), lerp(716, 604, lift)], [700, lerp(712, 650, lift)], [800, 652], [930, 690], [1160, 722]], bt = [[196, 822], [330, 852], [470, 878], [620, 918], [800, 948], [980, 990], [1160, 1026]];
   const Q = quiltRaw({ map: between(tp, bt), nu: 7, nv: 3, seed: 4, motif: 0.3, hem: 17, bulge: st.bulge ?? [[770, 760, 170, 110, 26], [520, 790, 90, 80, 12]], folds: [[[430, 660], [410, 720], [372, 790]], [[590, 625], [610, 700], [590, 770]], [[476, 640], [488, 700], [470, 760]]] }); at.quilt = Q.at;
-  const z = 1 - lift, band = linen([[604, 582 + 128 * z], [470, 594 + 126 * z], [392 - 40 * z, 636 + 96 * z], [322 - 10 * z, 706 + 34 * z], [216, 766], [112, 812], [84, 934]], [[612, 616 + 112 * z], [486, 632 + 104 * z], [432 - 40 * z, 676 + 84 * z], [378 - 10 * z, 752 + 24 * z], [300, 812], [212, 852], [190, 958]], { seed: 2, n: 8 });
+  const z = 1 - lift, band = linen([[604, 582 + 128 * z], [470, 594 + 126 * z], [392 - 40 * z, 636 + 96 * z], [322 - 10 * z, 706 + 34 * z], [216, 766], [116, 806], [92, 884]], [[612, 616 + 112 * z], [486, 632 + 104 * z], [432 - 40 * z, 676 + 84 * z], [378 - 10 * z, 752 + 24 * z], [300, 812], [214, 846], [196, 912]], { seed: 2, n: 8 });
   const front = fill(rail, lit("bed", 1.05)) + clip(rail, fill(rib(railT, railT.map(([a, c]) => [a, c + 26])), E.ink, 0.28) + fill(rib(edge.map(([a, c]) => [a, c - 22]), edge), dark("bed"), 0.4) + line(grainD(G, 34, 7, 0.22), dark("bed"), 2, 0.65)) + knot(250, yE(250) - 44, 12, 0.18, dark("bed")) + ink(rail, 1.1) + Q.svg + band;
   const black = fill(blackD, M.gap) + clip(blackD, fill(rib(edge.map(([a, c]) => [a, c - 6]), edge.map(([a, c]) => [a, c + 20])), E.ink, 0.6) + line(range(8).map((i) => { const x = -40 + i * 160, y = 1870 - 0 * i; return `M${x} 1990L${f1(lerp(540, x, 0.72))} ${y}`; }).join(""), M.floorD, 3, 0.3)) + line(path(edge, false), M.bedL, C.lw * 0.5, 0.7);
   at.black = blackD; at.fold = 640; at.topEdge = tp; at.bedEdge = yE; return { back: v, mid, front: black + front };
 }
 
 // ================================================================ set(view, st)
-let LAST = null;
 export function set(view, st = {}) {
   const shot = String(st.shot ?? shotOf(view)), S = { ...stateOf(shot), t: 0, ...st, shot }, o = { hz: PL.VIEWS[view].hz ?? 760, ...(VW[view] ?? VW.BED)(S) }; S.fire = clamp(keyed(S.fire, S.t, 1)); S.crack = S.crack ?? 0; if (o.tune) Object.assign(S, o.tune);
   const br = flicker(S.t, 8), ck = byMood(COLD), k0 = byMood(KEY), fp = o.fire ?? [1300, 900], cp = o.cold ?? [-200, 500], at = { fire: { x: fp[0], y: fp[1] }, cold: { x: cp[0], y: cp[1] }, light: S.fire * br };
   C = ctx({ L: { x: lerp(fp[0], cp[0], ck), y: lerp(fp[1], cp[1], ck), r: (o.r ?? 1080) * lerp(1, 1.3, ck), k: k0 * lerp(0.9 + 0.12 * br, 1, ck), amb: byMood(AMB) }, lw: o.lw ?? 5, soft: o.soft ?? 0, t: S.t });
   let back = "", mid = "", front = "";
   try { if (o.custom) ({ back, mid = "", front = "" } = o.custom(o, S, at)); else { back = room(o, S, at); if (o.after) back += o.after(S, at); if (o.mid) mid = o.mid(S, at); if (o.leafMid) mid = at.leaf + mid; if (o.front) front = o.front(S, at); } back = `<defs>${C.defs}</defs>${back}`; } finally { C = null; }
-  delete at.leaf; const f0 = at.fire, c0 = at.cold; LAST = { o, S, at, br };
+  delete at.leaf; const f0 = at.fire, c0 = at.cold;
   return { back, mid, front, light: lightOver(o, S, at, br), at, rim: { fire: S.fire < 0.03 ? 0 : f0.x > 540 ? 1 : -1, cold: c0.x > 540 ? 1 : -1 } };
 }
 // ================================================================ light over everything
 export function light(view, st = {}) { return set(view, st).light; }
 //            fire  eve  embers blue last grey gold
-const WARM = [0.27, 0.26, 0.3, 0.12, 0.3, 0.08, 0.05], BLUE = [0.26, 0.12, 0.12, 0.4, 0.12, 0.22, 0.24], CORN = [0.52, 0.44, 0.62, 0.52, 0.74, 0.22, 0.2];
+const WARM = [0.27, 0.26, 0.3, 0.12, 0.3, 0.08, 0.05], BLUE = [0.26, 0.12, 0.12, 0.4, 0.12, 0.22, 0.15], CORN = [0.52, 0.44, 0.62, 0.52, 0.74, 0.22, 0.32];
 function lightOver(o, S, at, br) {
   C = ctx({ t: S.t }); try {
     const k = clamp(S.fire * 1.2 + 0.25) * br, F = at.fire, K = at.cold, corn = byMood(CORN) * (o.dark ?? 1), ck = byMood(COLD), mx = lerp(F.x, K.x, ck), my = lerp(F.y, K.y, ck), R = (x, y, r, c, a) => (a > 0.02 ? `<rect x="-60" y="-60" width="1200" height="2040" fill="${fade(c, r2(a), Math.round(x), Math.round(y), r)}"/>` : "");
     const cx = clamp(mx, 160, 920) * 0.45 + 540 * 0.55, cy = clamp(my, 400, 1500) * 0.4 + 960 * 0.6, id = TP.uid("v"); C.defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(cx)}" cy="${f1(cy)}" r="1250"><stop offset=".32" stop-color="${E.vig}" stop-opacity="0"/><stop offset=".62" stop-color="${E.vig}" stop-opacity="${r2(corn * 0.42)}"/><stop offset="1" stop-color="${E.vig}" stop-opacity="${r2(corn)}"/></radialGradient>`;
     let v = `<rect x="-60" y="-60" width="1200" height="2040" fill="url(#${id})"/>`, s = R(F.x, F.y, o.glowR ?? 900, M.lit, byMood(WARM) * k) + R(K.x, K.y, o.coldR ?? 760, M.cold, byMood(BLUE) * (o.coldK ?? 1));
     const gold = (() => { const [a, b, u] = TP.moodNow(); return lerp(a === "gold", b === "gold", u); })();
-    if (gold > 0.05 && o.sun !== 0) { const [sx, sy, w, dir] = o.sun ?? [K.x, K.y, 300, K.x < 540 ? 1 : -1]; for (let i = 0; i < 3; i++) { const a = sx - w / 2 + (i * w) / 2.6, L = 1500, dx = dir * L * (0.62 + 0.05 * i); s += `<path d="${poly([[a, sy - w * 0.5], [a + w * 0.26, sy - w * 0.5], [a + w * 0.5 + dx, sy + L], [a - w * 0.05 + dx, sy + L]])}" fill="${down(M.lit, r2(0.17 * gold), 0, Math.round(sy - w * 0.5), Math.round(sy + L * 0.8))}"/>`; } s += motes(S.t, { box: [120, 260, 980, 1500], n: 16, a: 0.45 * gold, seed: 3 }); }
+    if (gold > 0.05 && o.sun !== 0) { const [sx, sy, w, dir] = o.sun ?? [K.x, K.y, 300, K.x < 540 ? 1 : -1]; for (let i = 0; i < 3; i++) { const a = sx - w / 2 + (i * w) / 2.6, L = 1500, dx = dir * L * (0.62 + 0.05 * i); s += `<path d="${poly([[a, sy - w * 0.5], [a + w * 0.26, sy - w * 0.5], [a + w * 0.5 + dx, sy + L], [a - w * 0.05 + dx, sy + L]])}" fill="${defOnce("sun", (q) => `<linearGradient id="${q}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f1(sy - w * 0.5)}" y2="${f1(sy + L * 0.8)}"><stop offset="0" stop-color="${M.lit}" stop-opacity="0"/><stop offset=".3" stop-color="${M.lit}" stop-opacity="${r2(0.18 * gold)}"/><stop offset="1" stop-color="${M.lit}" stop-opacity="0"/></linearGradient>`)}"/>`; } }
+    if (ck > 0.5) s += motes(S.t, { box: [120, 260, 980, 1500], n: 14, a: lerp(0.2, 0.45, gold), seed: 3, col: M.cold });
     if (at.black) { C.defs += `<clipPath id="${id}c"><path d="M-60 -60H1140V${f1(at.bedEdge(1140))}L-60 ${f1(at.bedEdge(-60))}Z"/></clipPath>`; return `<defs>${C.defs}</defs><g clip-path="url(#${id}c)">${v}<g style="mix-blend-mode:screen">${s}</g></g>`; }
     return `<defs>${C.defs}</defs>${v}<g style="mix-blend-mode:screen">${s}</g>`;
   } finally { C = null; }
