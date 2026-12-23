@@ -164,7 +164,7 @@ const HEADKEYS = new Set("yaw pitch roll kind suck mouth talk smile round slip h
 export const POSES = {
   read(c, st) {
     const dn = clamp(st.down ?? 0), B = bent(c, st, READ), H = headOf(c, st, { yaw: 25 + 41 * dn, pitch: 12 - 4 * dn, roll: 15 + 9 * dn, mouth: 1.1, dark: .45, light: 1, veil: 0 }), tip = st.tip ?? [c.x + .5 * c.k, c.y + 1.56 * c.k], fg = st.fing ?? {};
-    const A = fingerArm(c, { S: B.at.shoulder, tip, ang: fg.ang ?? -20 - 17 * dn, len: fg.len ?? .94, bend: 1, side: 1, dust: fg.dust, drops: fg.drops, fbend: fg.bend });
+    const A = fingerArm(c, { S: B.at.shoulder, tip, ang: fg.ang ?? -20 + 17 * dn, len: fg.len ?? .94, bend: 1, side: 1, dust: fg.dust, drops: fg.drops, fbend: fg.bend });
     return { back: B.under + B.neck + H.back + B.cowl + B.body, front: B.gar + H.front, handsUnder: A.arm + sleeve(c, B.at.shoulder, A.EL), hands: A.over, at: { ...B.at, ...H.at, ...B.at, tip, wristR: A.W, elbowR: A.EL } };
   },
   lean2(c, st) {
@@ -273,7 +273,7 @@ export const POSES = {
   },
   edge(c, st) {
     const k = c.k, sd = st.side ?? 1, u = clamp(st.u ?? 0), sl = u * u * 1.35 * k * sd, X = (p) => [c.x + p[0] * k * sd + sl, c.y + p[1] * k], fg = st.fing ?? {}, tip0 = st.tip && u <= 0 ? st.tip : X([-.98, .06]), id = uid("e");
-    const lobes = [[.2, .3], [.35, .28], [.49, .22]].map(([y, l], i) => { const T = tube([X([.3, y - .03]), X([.05, y - .02]), X([-l * .7, y]), X([-l, y + .02])], [.075, .078, .074, .06].map((v) => v * k)), P = [...T.poly(0, 1, 6)]; P.splice(7, 0, X([-l - .06, y + .02])); return skinForm(c, P, 1, { in: [[path([T.at(0, .1 * -sd), T.at(1, .2 * -sd), T.at(1.1, 1.4 * -sd), T.at(0, 1.4 * -sd)]), M.wskinS]] }); }).join(""), F = finger({ tip: tip0, base: X([.1, 0]), k, bend: sd, drops: fg.drops ?? 1, dust: fg.dust ?? 0, t: c.t, seed: c.seed });
+    const lobes = [[.2, .3], [.35, .28], [.49, .22]].map(([y, l], i) => { const T = tube([X([.3, y - .03]), X([.05, y - .02]), X([-l * .7, y]), X([-l, y + .02])], [.075, .078, .074, .06].map((v) => v * k)), P = [...T.poly(0, 1, 6)]; P.splice(7, 0, X([-l - .06, y + .02])); return skinForm(c, P, 1, { in: [[path([T.at(0, .1 * -sd), T.at(1, .2 * -sd), T.at(1.1, 1.4 * -sd), T.at(0, 1.4 * -sd)]), M.wskinS]] }); }).join(""), F = finger({ tip: tip0, base: X([.1, 0]), k, bend: -sd, drops: fg.drops ?? 1, dust: fg.dust ?? 0, t: c.t, seed: c.seed });
     logHand({ owner: "witch.R", wrist: X([.35, .2]), tip: tip0, grip: X([0, .2]), pose: "hold", headH: k, big: true, cover: "the door's edge" });
     return { back: `<clipPath id="${id}"><path d="${sd > 0 ? `M-900-900H${f1(c.x)}V3000H-900Z` : `M${f1(c.x)}-900H2100V3000H${f1(c.x)}Z`}"/></clipPath>`, front: "", handsUnder: "", hands: u >= 1 ? "" : `<g clip-path="url(#${id})">${lobes}${F}</g>`, at: { tip: tip0, wristR: X([.35, .2]) } };
   },
