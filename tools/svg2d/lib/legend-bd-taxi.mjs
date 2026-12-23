@@ -281,7 +281,7 @@ PAINT.REAR = (X) => {
   // near: passenger seat, his seat
   s += seatBack([[-260, 1590], [110, 1572], [230, 1640], [268, 1980], [-260, 1980]], [0, 60, 80, 0, 0], [[70, 90]], [1680, 1980], { seed: 69, k: 1.3, tone: 0.25, lines: 2 }) + seatBack([[620, 1420], [820, 1370], [1300, 1370], [1300, 1980], [540, 1980], [560, 1560]], [80, 60, 0, 0, 0, 60], [[720, 700]], [1480, 1980], { seed: 70, k: 1.3, tone: 0.3, lines: 2, side: -1 }) + F(po(box(-60, 1500, 1140, 1980)), lin(0, 1520, 0, 1920, [BD.INK, 0, 0], [BD.INK, 1, 0.55]));
   X.back = s; X.pts = { dent: V.dent, door: { x: 60, y: 1100 }, lamp: { x: 430, y: 180 }, headrest: { x: 960, y: 780 } };
-  if (lamp > 0.02) X.light += `<g style="mix-blend-mode:screen">${F(oval(430, 700, 620, 760, 4), rad(430, 220, 1000, [E.rimWarm, 0, 0.42 * lamp], [E.rimWarm, 0.6, 0.12 * lamp], [E.rimWarm, 1, 0]))}</g>`;
+  if (lamp > 0.02) X.light += `<g style="mix-blend-mode:screen">${F(po(box(-60, -60, 1140, 1980)), rad(430, 220, 1050, [E.rimWarm, 0, 0.42 * lamp], [E.rimWarm, 0.6, 0.12 * lamp], [E.rimWarm, 1, 0]))}</g>`;
 };
 // ================================================================= THE CALL
 export function inside(view, t = 0, o = {}) { if (!GREY[view]) throw new Error(`bd taxi: no view "${view}" (have ${VIEWS.join(", ")})`); const X = ctx(view, t, o); SX.takeDefs(); X.defs += SX.texDefs(); (PAINT[view] ?? GREY[view])(X); if (PAINT[view]) X.light += lightOf(X); X.defs += SX.takeDefs(); return finish(X); }
