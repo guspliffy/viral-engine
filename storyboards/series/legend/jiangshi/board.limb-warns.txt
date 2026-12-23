@@ -1,0 +1,24 @@
+intended S14 ARM_POP girl.near her hand flies to his mouth in 4 frames
+intended S14 HAND_POP girl.near her hand flies to his mouth in 4 frames
+intended S15 ARM_POP girl.near he takes her hand down fast at the start
+intended S15 ARM_POP dad.far he takes her hand down fast at the start
+intended S16 ARM_POP girl.near she snatches the paper on "No"
+intended S16 HAND_POP girl.near she snatches the paper on "No"
+intended S16 WRIST_BEND dad.far forearm is hidden behind the girl
+intended S17 WRIST_BEND dad.far forearm is hidden behind the girl
+intended S17 ARM_POP dad.far the finger goes to his lips in 4 frames
+intended S17 HAND_POP dad.far the finger goes to his lips in 4 frames
+intended S13 HAND_POP dad.near his hand goes from her shoulder to her cheek
+intended S21 HAND_EDGE dad.far the hidden arm of the body behind her
+intended S10 HAND_EDGE girl.near her hand stays beside his face, sleeve leaves the frame
+# S13 dad.far / S16-17 lines above from SB; below: SC and the director's frame round (22 Dec, looked at 12 fps strips)
+intended S25 HAND_IN_FACE mom.near Mom lies far behind him, no touch
+intended S26 * dad.* planted crouch: elbows above the shoulders is the pose of the approved sheet
+intended S27 * dad.* same crouch, arms run out of the frame
+intended S29 * dad.* he rises out of the crouch
+intended S30 * dad.* planted crouch, elbows above the shoulders
+intended S30 * girl.near she feels behind her for the post
+intended S32 * girl.* she drops out of the frame and comes up rolled away
+intended S34 * mom.* Mom's arms close round her in the first 4 frames
+intended S36 HAND_POP mom.far Mom's hand leaves her cheek
+intended S37 * dad.near the loose arm hangs behind Mom, it only crosses her outline
