@@ -17,7 +17,7 @@ const { hash, mix } = HO, ss = (a, b, v) => smooth((v - a) / (b - a)), TAU = Mat
 
 // ---------- the solid. Tables over v (-0.5 crown .. 0.5 chin): half width, front, back, where the cross-section is widest
 export const HOICHI_HEAD = {
-  w: [[-0.5, 0], [-0.485, 0.09], [-0.45, 0.165], [-0.39, 0.235], [-0.3, 0.298], [-0.2, 0.334], [-0.1, 0.349], [0, 0.35], [0.1, 0.338], [0.2, 0.312], [0.3, 0.262], [0.38, 0.2], [0.44, 0.142], [0.48, 0.088], [0.5, 0.03]],
+  w: [[-0.5, 0], [-0.485, 0.1], [-0.45, 0.18], [-0.39, 0.248], [-0.3, 0.305], [-0.2, 0.336], [-0.1, 0.347], [0, 0.347], [0.1, 0.342], [0.2, 0.327], [0.29, 0.298], [0.37, 0.25], [0.43, 0.193], [0.472, 0.13], [0.493, 0.07], [0.5, 0.03]],
   f: [[-0.5, 0.0], [-0.485, 0.1], [-0.45, 0.18], [-0.39, 0.26], [-0.3, 0.325], [-0.2, 0.36], [-0.1, 0.376], [-0.03, 0.36], [0.05, 0.352], [0.15, 0.362], [0.26, 0.375], [0.3, 0.388], [0.325, 0.372], [0.35, 0.382], [0.385, 0.352], [0.43, 0.356], [0.47, 0.325], [0.5, 0.25]],
   b: [[-0.5, 0.0], [-0.485, 0.13], [-0.45, 0.22], [-0.39, 0.31], [-0.3, 0.385], [-0.2, 0.43], [-0.1, 0.445], [0, 0.435], [0.1, 0.4], [0.2, 0.335], [0.28, 0.24], [0.34, 0.13], [0.39, 0.03], [0.44, -0.06], [0.48, -0.14], [0.5, -0.2]],
   m: [[-0.5, 0], [0, 0], [0.2, 0.03], [0.35, 0.09], [0.45, 0.16], [0.5, 0.22]],
@@ -46,7 +46,7 @@ export function geo(H, o) {
   const i0 = raw.reduce((q, p, i) => (p[1] < raw[q][1] ? i : q), 0), ro = [...raw.slice(i0), ...raw.slice(0, i0 + 1)], h = RAYS >> 1, out = [...rdp(ro.slice(0, h + 1), 0.0022 * k).slice(0, -1), ...rdp(ro.slice(h), 0.0022 * k).slice(0, -1)];
   // a region of the head bounded by a curve [phi, v]; toward = a point of the head inside the region: the part behind the horizon is closed outside the outline
   const region = (curve, toward) => { const V = curve.map(([a, v]) => ({ p: ph(a, v), on: see(a, v) > 0.0 })), n = V.length; if (V.every((q) => q.on)) return path(V.map((q) => q.p.slice(0, 2))); if (!V.some((q) => q.on)) return ""; const s = V.findIndex((q, i) => q.on && !V[(i + n - 1) % n].on), L = []; for (let i = 0; i < n; i++) { const q = V[(s + i) % n]; if (!q.on) break; L.push(q.p.slice(0, 2)); } if (L.length < 2) return "";
-    const far = 1.4 * k, an = (p) => Math.atan2(p[1] - c[1], p[0] - c[0]), a = an(L.at(-1)), b = an(L[0]), tw = px(toward), m = an(tw); let d = ((b - a) % TAU + TAU) % TAU; const dm = ((m - a) % TAU + TAU) % TAU; if (dm > d) d -= TAU; const arc = Array.from({ length: 9 }, (_, i) => { const t = a + d * i / 8; return [c[0] + Math.cos(t) * far, c[1] + Math.sin(t) * far, 1]; }); const l0 = L.map((p, i) => (i && i < L.length - 1 ? p : [...p, 1])); return path([...l0, ...arc]); };
+    const far = 1.4 * k, short = toward === null, an = (p) => Math.atan2(p[1] - c[1], p[0] - c[0]), a = an(L.at(-1)), b = an(L[0]), m = short ? 0 : an(px(toward)); let d = ((b - a) % TAU + TAU) % TAU; const dm = ((m - a) % TAU + TAU) % TAU; if (short ? d > Math.PI : dm > d) d -= TAU; const arc = Array.from({ length: 9 }, (_, i) => { const t = a + d * i / 8; return [c[0] + Math.cos(t) * far, c[1] + Math.sin(t) * far, 1]; }); const l0 = L.map((p, i) => (i && i < L.length - 1 ? p : [...p, 1])); return path([...l0, ...arc]); };
   return { k, R, px, pt, ph, see, out, d: path(out), c, region, solid: H };
 }
 
@@ -73,7 +73,7 @@ export const blinkOf = (t, seed = 0) => { const p = 3.7, i = Math.floor(t / p), 
 const HEAD_MARKS = (() => { const L = [], row = (v, F, sz, u0) => F.forEach((f, i) => L.push({ f, v: v + 0.012 * Math.sin(f), s: sz, u: u0 + i * 0.004 }));
   row(-0.425, [-62, -22, 22, 62], 0.085, 0.84); row(-0.33, [-74, -45, -15, 15, 45, 74], 0.1, 0.85); row(-0.225, [-66, -43, -21, 0, 21, 43, 66], 0.112, 0.86); row(-0.36, [110, 145, 180, 215, 250], 0.1, 0.87); row(-0.22, [106, 134, 162, 190, 218, 246], 0.11, 0.875); row(-0.08, [118, 146, 174, 202, 230], 0.11, 0.88); row(0.07, [128, 155, 182, 209, 236], 0.105, 0.885);
   for (const [f, v, s] of [[-40, 0.115, 0.085], [-60, 0.13, 0.085], [-47, 0.205, 0.085], [-29, 0.235, 0.075], [-58, 0.265, 0.075], [-38, 0.33, 0.07], [-72, 0.05, 0.075]]) { L.push({ f, v, s, u: 0.89 }); L.push({ f: -f, v, s, u: 0.89, cheek: true }); }
-  L.push({ f: 0, v: 0.405, s: 0.075, u: 0.895 }); L.push({ f: 0, v: -0.105, s: 0.06, u: 0.87 }); L.forEach((q, i) => { q.i = (i * 5 + 2) % 16; q.w = clamp(0.35 + 0.0 * i); }); const C = L.filter((q) => q.cheek); C.forEach((q, i) => { q.cu = i / C.length; }); return L; })();
+  L.push({ f: 0, v: 0.405, s: 0.075, u: 0.895 }); L.push({ f: 0, v: -0.105, s: 0.06, u: 0.87 }); L.forEach((q, i) => { q.s *= 1.16; q.i = (i * 5 + 2) % 16; q.w = clamp(0.35 + 0.0 * i); }); const C = L.filter((q) => q.cheek); C.forEach((q, i) => { q.cu = i / C.length; }); return L; })();
 
 export function hoichiHead(o = {}) {
   const { M, E } = HO, k = o.k ?? 200, t = o.t ?? 0, seed = o.seed ?? 1, write = o.write ?? 0, wc = o.writeCheek ?? (write >= 0.999 ? 1 : 0), g = geo(SOLID, { ...o, x: o.x ?? 540, y: o.y ?? 900, k }), at = { ...points(g, o), k, yaw: o.yaw ?? 0, pitch: o.pitch ?? 0, roll: o.roll ?? 0 };
@@ -86,8 +86,8 @@ export function hoichiHead(o = {}) {
   const G = growing(discsOf(g, write, wc), k), a = parts(false), b = parts(true); return { back: "", front: `${G.defs}<g${G.skin}>${nk(false)}${a.back}${a.front}</g>` + glass(nk(true) + b.back + b.front, { k, region: G.glass }) + ears, ears, at };
 }
 const discsOf = (g, write, wc) => HEAD_MARKS.flatMap((q) => { const v = q.cheek ? clamp(wc * 1.15 - q.cu, 0, 0.15) / 0.15 : clamp((write - q.u) / 0.012); if (v <= 0 || g.see(q.f, q.v) < -0.1) return []; const p = g.ph(q.f, q.v); return [[p[0], p[1], (q.cheek ? 0.17 : 0.24) * g.k * (0.4 + 0.6 * v)]]; });
-const neckArt = (g, gl) => { const { M, E } = HO, k = g.k, a = g.px([0, -0.2, -0.08]), b = [lerp(a[0], g.c[0], 0.3), g.c[1] + 0.82 * k], ink = gl ? CODE.ink : E.ink, d = path([[a[0] - 0.17 * k, a[1], 1], [b[0] - 0.165 * k, lerp(a[1], b[1], 0.6)], [b[0] - 0.27 * k, b[1], 1], [b[0] + 0.27 * k, b[1], 1], [b[0] + 0.165 * k, lerp(a[1], b[1], 0.6)], [a[0] + 0.17 * k, a[1], 1]]); return `<path d="${d}" fill="${gl ? CODE.fill : mix(M.skin, M.skinS, 0.4)}" stroke="${ink}" stroke-width="${f1(lw(k, gl))}"/>`; };
-const lw = (k, gl) => (gl ? Math.max(2.6, 0.0165 * k) : Math.max(3.5, 0.0215 * k));
+const neckArt = (g, gl) => { const { M, E } = HO, k = g.k, a = g.px([0, -0.2, -0.08]), b = [lerp(a[0], g.c[0], 0.3), g.c[1] + 0.82 * k], ink = gl ? CODE.ink : E.ink, d = path([[a[0] - 0.17 * k, a[1], 1], [b[0] - 0.165 * k, lerp(a[1], b[1], 0.6)], [b[0] - 0.27 * k, b[1], 1], [b[0] + 0.27 * k, b[1], 1], [b[0] + 0.165 * k, lerp(a[1], b[1], 0.6)], [a[0] + 0.17 * k, a[1], 1]]); return `<path d="${d}" fill="${gl ? CODE.fill : mix(M.skin, M.skinS, 0.32)}" stroke="${ink}" stroke-width="${f1(lw(k, gl))}"/>`; };
+const lw = (k, gl) => (gl ? Math.max(2.6, 0.0145 * k) : Math.max(3.5, 0.0215 * k));
 function points(g, o) {
   const P = (x, v) => g.pt(x, v).slice(0, 2), ear = (sd) => g.px(earPt(sd, 0.55, 0.08, o)).slice(0, 2), q = (f, v) => g.ph(f, v).slice(0, 2);
   return { head: g.c.slice(0, 2), crown: g.px([0, 0.5, 0]).slice(0, 2), chin: g.px([0, -0.5, 0.25]).slice(0, 2), mouth: P(0, 0.325), nose: P(0, 0.21), eyeL: P(0.165, 0.02), eyeR: P(-0.165, 0.02), browL: P(0.165, -0.1), browR: P(-0.165, -0.1), earL: ear(1), earR: ear(-1), nape: g.px([0, -0.3, -0.12]).slice(0, 2), templeL: q(64, -0.08), templeR: q(-64, -0.08), jawL: q(62, 0.33), jawR: q(-62, 0.33) };
@@ -95,11 +95,11 @@ function points(g, o) {
 
 // ---------- the ears: a shell on a hinge at the side of the head. e 0 (root) .. 1 (rim), v as on the head
 const farOut = (sd, yaw) => 24 * ss(8, 38, -Math.abs(yaw) > -90 ? sd * yaw : 0);   // the far ear stands out a little more, so it never vanishes in the three-quarter view
-export const earPt = (sd, e, v, o = {}) => { const tw = o.ears?.twitch ? 7 * o.ears.twitch * Math.sin((o.t ?? 0) * 26) : 0, A = (54 + farOut(sd, o.yaw ?? 0) + tw) * D2R, l = 0.185 * e; return [sd * (0.336 + l * Math.sin(A)), -v, -0.015 - l * Math.cos(A) - 0.03 * (1 - e)]; };
+export const earPt = (sd, e, v, o = {}) => { const tw = o.ears?.twitch ? 7 * o.ears.twitch * Math.sin((o.t ?? 0) * 26) : 0, A = (54 + farOut(sd, o.yaw ?? 0) + tw) * D2R, l = 0.17 * e; return [sd * (0.336 + l * Math.sin(A)), -v, -0.015 - l * Math.cos(A) - 0.03 * (1 - e)]; };
 const EAR = [[-0.05, -0.015], [0.18, -0.062], [0.52, -0.088], [0.84, -0.066], [1.02, 0.0], [1.0, 0.07], [0.86, 0.13], [0.66, 0.178], [0.5, 0.228], [0.28, 0.246], [0.06, 0.216], [-0.05, 0.16]];
 const RIM = [[0.1, 0.03], [0.2, -0.018], [0.5, -0.046], [0.76, -0.028], [0.86, 0.02], [0.82, 0.076], [0.7, 0.122]], FOLD = [[0.3, -0.004], [0.52, 0.004], [0.62, 0.048], [0.52, 0.104], [0.36, 0.142], [0.3, 0.176]], SHELL = [[0.16, 0.044], [0.34, 0.026], [0.5, 0.052], [0.46, 0.098], [0.3, 0.13], [0.14, 0.128]], LOBE = [[0.22, 0.196], [0.4, 0.206], [0.5, 0.19]];
 function earOne(g, sd, o) {   // -> { svg, near (0..1: lies on top of the head), z }
-  const { M, E } = HO, k = g.k, w = lw(k, false) * 0.94, P = (L) => L.map(([e, v]) => g.px(earPt(sd, e, v, o)).slice(0, 2)), warm = clamp(o.warm ?? 0), glow = clamp(o.ears?.glow ?? 0), sh = o.wet ? 0.12 : 0, f = mix(mix(M.skin, M.skinS, 0.12 + sh), E.ear, warm), d = mix(M.skinS, E.earD, warm), l = mix(M.skinL, E.earL, warm), blush = mix(mix(M.skin, M.blush, 0.55), mix(E.ear, E.earD, 0.45), warm);
+  const { M, E } = HO, k = g.k, w = lw(k, false) * 0.86, P = (L) => L.map(([e, v]) => g.px(earPt(sd, e, v, o)).slice(0, 2)), warm = clamp(o.warm ?? 0), glow = clamp(o.ears?.glow ?? 0), sh = o.wet ? 0.12 : 0, f = mix(mix(M.skin, M.skinS, 0.12 + sh), E.ear, warm), d = mix(M.skinS, E.earD, warm), l = mix(M.skinL, E.earL, warm), blush = mix(mix(M.skin, M.blush, 0.55), mix(E.ear, E.earD, 0.45), warm);
   const A = (54 + farOut(sd, o.yaw ?? 0)) * D2R, nz = mv(g.R, [sd * Math.cos(A), 0, Math.sin(A)])[2], out = P(EAR), D = path(out), id = HO.uid("e"), col = E.ink;
   let s = `<path d="${path([...out.slice(1, -1)], false)}" fill="${col}" stroke="${col}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" stroke-linecap="round"/><clipPath id="${id}"><path d="${D}"/></clipPath><path d="${D}" fill="${f}"/><g clip-path="url(#${id})">`;
   if (nz > 0.02) {   // we look into the shell
@@ -120,7 +120,7 @@ const drop = ([x, y], r) => `<path d="M${f1(x)} ${f1(y - r)}q${f1(r * 0.7)} ${f1
 
 // ---------- one drawing of the head. gl = in the code colours of the glass
 function draw(g, o, gl) {
-  const { M, E } = HO, { k, t, seed } = o, e = numbers(o.expr ?? "calm", o.eu ?? o.expr?.u ?? 0), C = gl ? { ink: CODE.ink, skin: CODE.fill, skinS: CODE.fill2, skinL: CODE.soft, blush: null, scalp: CODE.fill2, scalpD: CODE.fill2, brow: CODE.lite, lip: CODE.lite, eye: "#003c00", eyeD: CODE.fill2, dark: "#002400", mark: CODE.mark, cloth: CODE.cloth, clothD: CODE.fill2, line: CODE.lite } : { ink: E.ink, skin: M.skin, skinS: M.skinS, skinL: M.skinL, blush: M.blush, scalp: M.scalp, scalpD: M.scalpD, brow: mix(M.scalpD, E.ink, 0.66), lip: M.lip, eye: E.cloudEye, eyeD: E.cloudEyeD, dark: E.pupil, mark: E.mark, cloth: M.cloth, clothD: M.clothD, line: mix(M.skinS, E.ink, 0.45) };
+  const { M, E } = HO, { k, t, seed } = o, e = numbers(o.expr ?? "calm", o.eu ?? o.expr?.u ?? 0), C = gl ? { ink: CODE.ink, skin: CODE.fill, skinS: CODE.fill2, skinL: CODE.soft, blush: null, scalp: CODE.fill2, scalpD: CODE.fill2, brow: CODE.lite, lip: CODE.lite, eye: "#780000", eyeD: CODE.fill2, dark: "#002400", mark: CODE.mark, cloth: CODE.cloth, clothD: CODE.fill2, line: CODE.lite } : { ink: E.ink, skin: M.skin, skinS: M.skinS, skinL: M.skinL, blush: M.blush, scalp: M.scalp, scalpD: M.scalpD, brow: mix(M.scalpD, E.ink, 0.66), lip: M.lip, eye: E.cloudEye, eyeD: E.cloudEyeD, dark: E.pupil, mark: E.mark, cloth: M.cloth, clothD: M.clothD, line: mix(M.skinS, E.ink, 0.45) };
   const w = lw(k, gl), T = (P, wd, q = {}) => taperBase(P, wd, { a: 0.3, b: 0.3, col: C.ink, ...q }), P = (x, v, up) => g.pt(x, v, up).slice(0, 2), id = HO.uid("h"), clip = HO.uid("hc"), face = g.R[2][2], band = !!o.bandage, lt = o.light?.from ? Math.sign(o.light.from[0] - g.c[0]) || 1 : 1, yaw = Math.atan2(g.R[0][2], g.R[2][2]) / D2R, ay = Math.abs(yaw), wet = clamp(o.wet ?? 0);
   let s = "", back = "";
   // skin and scalp
@@ -135,7 +135,7 @@ function draw(g, o, gl) {
   if (gl) { const L = (Q, wd, col = CODE.ink) => T(Q.map(([f, v]) => g.ph(f, v).slice(0, 2)), wd, { col, a: 0.5, b: 0.5 }), f0 = yaw * 0.7; inn += L([[f0 - 44, -0.3], [f0 - 38, -0.36], [f0 - 27, -0.41]], 0.03 * k) + L([[f0 + 52, -0.24], [f0 + 56, -0.16], [f0 + 57, -0.09]], 0.017 * k, CODE.lite); }
   // the bandage: everything but the face
   if (band) {
-    const OP = [[0, -0.178], [18, -0.182], [36, -0.17], [50, -0.12], [58, -0.02], [59, 0.1], [55, 0.22], [46, 0.32], [34, 0.41], [18, 0.482], [0, 0.505]], op = [...OP, ...OP.slice(1, -1).reverse().map(([a, v]) => [-a, v])], fd = g.region(op, [0, 0, 0.36]), fc = HO.uid("hb"), cl = (Q, wd, col, a = 0.2, b = 0.2) => { const L = Q.filter(([f, v]) => g.see(f, v) > 0.02).map(([f, v]) => g.ph(f, v).slice(0, 2)); return L.length > 2 ? T(L, wd, { col, a, b }) : ""; }, arc = (f0, f1v, v0, v1, n = 11, bow = 0) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return [lerp(f0, f1v, u), lerp(v0, v1, u) + bow * Math.sin(Math.PI * u)]; }), dk = gl ? CODE.lite : mix(M.clothD, E.ink, 0.35);
+    const OP = [[0, -0.2], [18, -0.204], [36, -0.196], [52, -0.16], [63, -0.08], [66, 0.06], [66, 0.2], [66, 0.32], [64, 0.42], [40, 0.499], [0, 0.505]], op = [...OP, ...OP.slice(1, -1).reverse().map(([a, v]) => [-a, v])], fd = g.region(op, null), fc = HO.uid("hb"), cl = (Q, wd, col, a = 0.2, b = 0.2) => { const L = Q.filter(([f, v]) => g.see(f, v) > 0.02).map(([f, v]) => g.ph(f, v).slice(0, 2)); return L.length > 2 ? T(L, wd, { col, a, b }) : ""; }, arc = (f0, f1v, v0, v1, n = 11, bow = 0) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return [lerp(f0, f1v, u), lerp(v0, v1, u) + bow * Math.sin(Math.PI * u)]; }), dk = gl ? CODE.lite : mix(M.clothD, E.ink, 0.35);
     let b = `<use href="#${id}" fill="${C.cloth}"/>`; if (!gl) b += `<path d="M-3000-3000H4000V5000H-3000Z${g.d}" transform="translate(${f1(0.1 * k * lt)} ${f1(-0.05 * k)})" fill-rule="evenodd" fill="${C.clothD}" opacity=".75"/>`;
     const WR = [arc(-110, 110, -0.245, -0.235, 15, -0.02), arc(-120, 120, -0.33, -0.29, 15, -0.012), arc(-130, 118, -0.38, -0.4, 15, -0.03), arc(62, 104, -0.1, 0.02, 7), arc(-62, -104, -0.1, 0.0, 7), arc(68, 76, -0.03, 0.34, 8, 0), arc(-68, -76, -0.05, 0.34, 8, 0), arc(82, 88, 0.03, 0.31, 7), arc(-84, -90, 0.03, 0.3, 7), arc(110, 250, -0.1, -0.13, 11, 0.03), arc(105, 255, -0.25, -0.22, 11, 0.02), arc(100, 260, 0.06, 0.03, 11, 0.04), arc(100, 260, 0.2, 0.19, 11, 0.03)];
     b += WR.map((L, i) => cl(L, w * (0.62 - 0.03 * (i % 3)), dk, i % 2 ? 0.1 : 0.35, 0.3)).join("") + (gl ? "" : WR.map((L) => cl(L.map(([f, v]) => [f, v + 0.018]), 0.02 * k, M.clothD, 0.4, 0.4)).join(""));
@@ -160,7 +160,7 @@ function faceArt(g, q, gl) {
   // eyes: clouded, without a gaze
   for (const sd of [1, -1]) {
     const v = vis(sd * 0.165, 0.02); if (v < 0.1) continue; const ed = clamp(v * 3 - 0.2);
-    const lid0 = clamp(e.lid + (1 - e.lid) * bl, -0.3, 1), arch = lerp(-0.6, e.arch, e.lid > 0.9 ? 1 : clamp(e.lid)), V0 = 0.016, X = (a, b) => P(sd * (0.166 + a), V0 - b), U = [[-0.09, -0.012], [-0.062, 0.022], [-0.018, 0.044], [0.03, 0.044], [0.07, 0.024], [0.094, -0.004]], Lw = [[-0.09, -0.012], [-0.058, -0.027], [-0.018, -0.038], [0.03, -0.038], [0.068, -0.024], [0.094, -0.004]];
+    const lid0 = clamp(e.lid + (1 - e.lid) * bl, -0.3, 1), arch = lerp(-0.6, e.arch, e.lid > 0.9 ? 1 : clamp(e.lid)), V0 = 0.016, X = (a, b) => P(sd * (0.166 + a), V0 - b), U = [[-0.088, -0.012], [-0.062, 0.027], [-0.018, 0.053], [0.03, 0.054], [0.071, 0.03], [0.096, -0.002]], Lw = [[-0.088, -0.012], [-0.058, -0.03], [-0.018, -0.043], [0.03, -0.043], [0.069, -0.027], [0.096, -0.002]];
     const shut = (a) => (arch > 0 ? 0.034 * arch * (1 - (a / 0.095) ** 2) - 0.012 : 0.026 * arch * (1 - (a / 0.095) ** 2) - 0.004), up = U.map(([a, b], i) => [a, lerp(b * e.eh, lid0 > 0.6 ? lerp(Lw[i][1], shut(a), ss(0.6, 1, lid0)) : Lw[i][1], lid0 < 0 ? lid0 * 0.4 : lid0)]), lo = Lw.map(([a, b]) => [a, lerp(b * (e.eh > 1 ? 1.05 : 1), shut(a), ss(0.6, 1, lid0))]);
     const UP = up.map(([a, b]) => X(a, b)), LO = lo.map(([a, b]) => X(a, b));
     if (lid0 < 0.97) {
@@ -170,7 +170,7 @@ function faceArt(g, q, gl) {
     } else s += T([...UP, X(0.106, up.at(-1)[1] + (arch > 0 ? -0.01 : 0.002))], w * (gl ? 0.75 : 1.05), { a: 0.35, b: 0.35 }) + (arch > 0 ? T([[0.1, 0.012], [0.128, 0.022]].map(([a, b]) => X(a, b)), w * 0.42, { col: C.line }) + T([[-0.05, -0.036], [0.0, -0.042], [0.05, -0.034]].map(([a, b]) => X(a, b)), w * 0.4, { col: C.line, a: 0.5, b: 0.5 }) : "");
     if (e.low > 0.05) s += T([[-0.06, -0.058], [0.0, -0.07], [0.06, -0.054]].map(([a, b]) => X(a, b)), w * 0.42, { col: C.line, op: e.low, a: 0.5, b: 0.5 });
     // brow
-    const as = sd > 0 ? e.asym : 0, B = [[-0.098, 0.082 + 0.05 * e.bi], [-0.045, 0.118 + 0.022 * e.bi], [0.012, 0.133 + 0.004 * e.bi], [0.07, 0.116 + 0.018 * e.bo], [0.108, 0.088 + 0.03 * e.bo]].map(([a, b]) => X(a, b + 0.034 * e.by + 0.022 * as)); s += T(B, (gl ? 0.02 : 0.031) * k, { col: C.brow, a: 0.3, b: 0.75 }); void ed;
+    const as = sd > 0 ? e.asym : 0, B = [[-0.098, 0.082 + 0.05 * e.bi], [-0.045, 0.118 + 0.022 * e.bi], [0.012, 0.133 + 0.004 * e.bi], [0.07, 0.116 + 0.018 * e.bo], [0.108, 0.088 + 0.03 * e.bo]].map(([a, b]) => X(a, b + 0.034 * e.by + 0.022 * as)); s += T(B, (gl ? 0.026 : 0.043) * k, { col: C.brow, a: 0.25, b: 0.7 }); void ed;
   }
   if (e.wr > 0.15) for (const x of [-0.028, 0.028]) if (ay < 60) s += T([P(x, -0.12), P(x * 0.8, -0.085), P(x * 1.1, -0.055)], w * 0.42 * e.wr + 0.5, { col: C.line, a: 0.5, b: 0.5 });
   // nose: its ridge shows as the head turns, the wing and the shadow under the tip always
@@ -178,11 +178,11 @@ function faceArt(g, q, gl) {
     const sd = Math.sign(yaw) || 1, rw = ss(4, 26, ay) * (1 - ss(66, 84, ay)), wing = P(-sd * 0.052, 0.21, 0.0), N = SOLID.nz, R = (v) => g.px([sd * 0.012, -v, N(v)]).slice(0, 2);
     if (!gl) s += `<path d="${path([R(0.03), R(0.12), R(0.2), P(-0.05, 0.226), P(-0.044 * 1, 0.16), P(-0.02, 0.08)].map((p) => p))}" fill="${C.skinS}" opacity="${(0.34 * (1 - 0.4 * rw)).toFixed(2)}"/><path d="${path([[-0.016, 0.1], [0.012, 0.1], [0.016, 0.17], [0.0, 0.19], [-0.014, 0.17]].map(([x, v]) => P(x, v, 0.004)))}" fill="${C.skinL}" opacity=".7"/>`;
     if (rw > 0.05) s += T([0.0, 0.06, 0.12, 0.17, 0.2].map(R).concat([R(0.225), P(sd * -0.008, 0.24)]), w * 0.78 * rw, { a: 0.6, b: 0.25 });
-    s += T([P(-0.054, 0.204), P(-0.042, 0.232), P(-0.014, 0.238), P(0.0, 0.244), P(0.014, 0.238), P(0.042, 0.232), P(0.054, 0.204)].filter((_, i) => rw < 0.55 || (sd > 0 ? i < 5 : i > 1)), w * 0.72, { a: 0.3, b: 0.3 }); void wing;
+    s += T([P(-0.054, 0.204), P(-0.042, 0.232), P(-0.014, 0.238), P(0.0, 0.244), P(0.014, 0.238), P(0.042, 0.232), P(0.054, 0.204)].filter((_, i) => rw < 0.55 || (sd > 0 ? i < 5 : i > 1)), w * 0.9, { a: 0.3, b: 0.3 }); void wing;
   } else { const sd = Math.sign(yaw); s += T([P(-sd * 0.05, 0.19), P(-sd * 0.062, 0.222), P(-sd * 0.03, 0.236)], w * 0.6, { a: 0.4, b: 0.4 }); }
   // mouth
   if (ay < 100) {
-    const op = clamp(Math.max(e.o, (q.talk ?? 0) * 0.62 * (0.78 + 0.22 * Math.sin(t * 17)) + e.o * 0.4)), wide = 0.082 * e.mw * (1 - 0.16 * clamp(op - e.o)), V = 0.326 - 0.01 * e.mc * op, lift = e.mc * 0.034, xs = [-1, -0.72, -0.36, 0, 0.36, 0.72, 1], top = xs.map((x) => P(x * wide, V - lift * x * x - 0.012 * op * (1 - x * x) + 0.004 * Math.cos(x * 5) * (1 - e.mc * 0.6)));
+    const op = clamp(Math.max(e.o, (q.talk ?? 0) * 0.62 * (0.78 + 0.22 * Math.sin(t * 17)) + e.o * 0.4)), wide = 0.104 * e.mw * (1 - 0.16 * clamp(op - e.o)), V = 0.326 - 0.01 * e.mc * op, lift = e.mc * 0.034, xs = [-1, -0.72, -0.36, 0, 0.36, 0.72, 1], top = xs.map((x) => P(x * wide, V - lift * x * x - 0.012 * op * (1 - x * x) + 0.004 * Math.cos(x * 5) * (1 - e.mc * 0.6)));
     if (op > 0.03) {
       const deep = (0.022 + 0.125 * op) * (1 + 0.12 * (e.tee ? 1 : 0)), bot = xs.map((x) => P(x * wide * 0.97, V - lift * x * x + deep * (1 - Math.abs(x) ** 2.4) ** 0.75)), d = path([[...top[0], 1], ...top.slice(1, -1), [...top.at(-1), 1], ...bot.slice(1, -1).reverse()]), id = HO.uid("mo");
       s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.dark}"/><g clip-path="url(#${id})">` + (gl ? "" : `<path d="${path([[-0.8, 0.9], [0, 0.55], [0.8, 0.9], [0, 1.6]].map(([x, y]) => P(x * wide * 0.8, V + deep * y)))}" fill="${M.lip}"/>` + (op > 0.26 ? `<path d="${path([...top.map((p) => [p[0], p[1] - 3]), ...xs.slice().reverse().map((x) => P(x * wide, V - lift * x * x + (0.016 + 0.022 * op) * (1 - x * x) ** 0.5))])}" fill="${E.white}"/>` : "")) + `</g><path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${f1(w * 0.72)}" stroke-linejoin="round"/>`;
@@ -190,7 +190,7 @@ function faceArt(g, q, gl) {
     } else {
       if (e.press > 0.05 && !gl) s += T(top.map((p) => [p[0], p[1] + 0.004 * k]), 0.05 * k * e.press, { col: mix(M.skinL, E.white, 0.35 * e.press), a: 0.25, b: 0.25 });
       else if (!gl) s += `<path d="${path([...top.slice(1, -1), P(0.036, V + 0.03), P(0, V + 0.036), P(-0.036, V + 0.03)])}" fill="${C.lip}" opacity=".32"/>`;
-      s += T(top, w * (0.88 + 0.12 * e.press), { a: 0.22, b: 0.22 }) + T([P(-0.03, V + 0.05), P(0, V + 0.056), P(0.03, V + 0.05)], w * 0.5, { col: gl ? CODE.lite : C.line, a: 0.5, b: 0.5 });
+      s += T(top, w * (1.0 + 0.12 * e.press), { a: 0.22, b: 0.22 }) + T([P(-0.03, V + 0.05), P(0, V + 0.056), P(0.03, V + 0.05)], w * 0.5, { col: gl ? CODE.lite : C.line, a: 0.5, b: 0.5 });
     }
     for (const sd of [-1, 1]) if (vis(sd * 0.1, 0.32) > 0.2) { const x = sd * wide, y = V - lift; if (e.mc > 0.3) s += T([P(x + sd * 0.004, y - 0.014), P(x + sd * 0.016, y + 0.002), P(x + sd * 0.008, y + 0.018)], w * 0.5 * clamp(e.mc), { col: C.line, a: 0.4, b: 0.5 }); if (e.cr > 0.1) s += T([P(sd * 0.082, 0.212), P(sd * 0.125, 0.25), P(sd * (0.142 + 0.02 * e.mw), 0.31)], w * 0.45 * e.cr, { col: C.line, a: 0.5, b: 0.6 }); if (e.mc < -0.05) s += T([P(x, y), P(x + sd * 0.012, y + 0.014)], w * 0.5, { col: C.line, b: 0.6 }); }
   }
@@ -201,6 +201,6 @@ function faceArt(g, q, gl) {
 }
 function tears(g, o, gl) {
   const u = clamp(o.tear ?? 0); if (u < 0.01) return ""; const { E } = HO, k = g.k; let s = ""; const run = (sd, d0) => { const v = clamp(u * 1.25 - d0); if (v <= 0) return; if (mv(g.R, SOLID.nrm(sd * 28, 0.1))[2] < 0.1) return; const y1 = lerp(0.05, 0.46, v), L = Array.from({ length: 6 }, (_, i) => { const y = lerp(0.045, y1, i / 5); return g.pt(sd * (0.178 + 0.022 * Math.sin((y - 0.05) * 7) - (y > 0.3 ? (y - 0.3) * 0.35 : 0)), y).slice(0, 2); }), e = L.at(-1);
-    s += gl ? taperBase(L, 0.03 * k, { col: CODE.lite, a: 0.3, b: 0.05 }) + `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(0.021 * k)}" fill="${CODE.ink}"/>` : taperBase(L, 0.034 * k, { col: mix(E.tear, HO.M.skinS, 0.35), a: 0.3, b: 0.05, op: 0.9 }) + taperBase(L, 0.02 * k, { col: E.tear, a: 0.3, b: 0.05 }) + drop([e[0], e[1] - 0.01 * k], 0.031 * k); };
+    s += gl ? taperBase(L, 0.02 * k, { col: CODE.lite, a: 0.3, b: 0.05 }) + `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(0.021 * k)}" fill="${CODE.ink}"/>` : taperBase(L, 0.034 * k, { col: mix(E.tear, HO.M.skinS, 0.35), a: 0.3, b: 0.05, op: 0.9 }) + taperBase(L, 0.02 * k, { col: E.tear, a: 0.3, b: 0.05 }) + drop([e[0], e[1] - 0.01 * k], 0.031 * k); };
   run(1, 0); run(-1, o.oneTear ? 9 : 0.22); return s;
 }
