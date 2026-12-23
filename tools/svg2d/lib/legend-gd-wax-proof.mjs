@@ -19,3 +19,11 @@ if (which === "candles") {
   [0.05, 0.15, 0.27, 0.4, 0.52, 0.64, 0.8, 0.95].forEach((o, i) => { b += cell(270 * i, 1210, 266, 590, 0.62, `<rect width="600" height="1000" fill="${M.rockDeep}"/><rect y="760" width="600" height="400" fill="${M.rock}"/>` + (() => { const c = WX.candle3({ which: "stump", x: 215, y: 780, out: o, t: i * 0.2 }); return c.svg + c.glow; })()) + cell(270 * i, 1810, 266, 590, 0.62, `<rect width="600" height="1000" fill="${M.rockDeep}"/><rect y="760" width="600" height="400" fill="${M.rock}"/>` + (() => { const c = WX.caveCandle({ x: 215, y: 780, h: 230, w: 90, out: o, t: i * 0.2, seed: 9, age: 0.8 }); return c.svg + c.glow; })()); });
   sheet("candles3", 2160, 2400, b);
 }
+if (which === "floor") {
+  GD.mood("cold"); const F = GP.VIEWS.FLOOR.at, fl = (() => { let s = `<rect width="1080" height="1920" fill="${M.floor}"/><rect width="1080" height="560" fill="${M.plasterD}"/>`; for (let i = -7; i <= 7; i++) s += `<path d="M${540 + i * 60},560L${540 + i * 260},1920" stroke="${M.floorD}" stroke-width="7"/>`; return s + `<path d="M40,0H140V720H50Z" fill="${M.bed}" stroke="${M.ink}" stroke-width="8"/><path d="M700,520H1000L960,660H740Z" fill="${M.cradle}" stroke="${M.ink}" stroke-width="7"/>`; })(); void F;
+  const C = [[0.3], [0.5], [0.62], [1], [1, 0.25], [1, 0.5], [1, 0.75], [1, 1], [0, 0, 0.12], [0, 0, 0.35], [0, 0, 0.65], [0, 0, 1]]; let b = `<rect width="2400" height="2400" fill="#111"/>`;
+  C.forEach(([f, m = 0, u], i) => { const s = u === undefined ? WX.waxHands({ fall: f, melt: m, t: 1.2 + i * 0.4 }) : WX.puddle({ u, t: i * 0.7 }); if (i % 4 === 0) console.log(i, (s.length / 1024).toFixed(1) + " KB"); b += cell((i % 4) * 600, Math.floor(i / 4) * 800, 594, 794, 0.55, fl + s, [0, 330]); }); sheet("wax-floor", 2400, 2400, b);
+}
+if (which === "flow") {
+  GD.mood("cold"); let b = `<rect width="2400" height="1000" fill="${M.plaster}"/>`; [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.95, 1].forEach((u, i) => { b += cell(i * 300, 0, 298, 1000, 1, WX.drop({ x: 60, y0: 120, y1: 420, u, w: 17 }) + WX.runWax([[190, 60], [170, 260], [215, 480], [180, 800]], { w: 34, u }) + WX.runWax([[60, 560], [90, 860]], { w: 22, u, col: "candle", seed: 4 }), [0, 0]); }); sheet("flow", 2400, 1000, b);
+}
