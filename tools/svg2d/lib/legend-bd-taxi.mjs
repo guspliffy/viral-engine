@@ -306,7 +306,7 @@ function street(X, y0, y1, a = 1) {      // color-dodge: what is black stays bla
   return s && `<g style="mix-blend-mode:color-dodge">${s}</g>`;
 }
 const flashOn = (a) => (a > 0.01 ? `<g style="mix-blend-mode:screen">${F(po(box(-60, -60, 1140, 1980)), lin(0, 0, 0, 1920, [E.rimIce, 0, 0.3 * a], [E.whiteLamp, 0.45, 0.5 * a], [E.rimIce, 1, 0.1 * a]))}</g>` : "");
-const STREET = { FRONT_IN: [700, 1800], FACE: [700, 1800], OUT: [1330, 1930], SEAT: [-20, 1930], RACE_SEAT: [-20, 1930], PROFILE: [-20, 1930], MIRROR: [-20, 560], PHONE: [1000, 1930], REAR: [-20, 1930] };
+const STREET = { FRONT_IN: [-20, 1930], FACE: [-20, 1930], OUT: [1330, 1930], SEAT: [-20, 1930], RACE_SEAT: [-20, 1930], PROFILE: [-20, 1930], MIRROR: [-20, 560], PHONE: [1000, 1930], REAR: [-20, 1930] };
 function lightOf(X) {
   const { view, o, t } = X, wm = o.warm ?? 0, w = X.V, b = STREET[view]; let s = X.o.old || view === "RACE_SEAT" ? "" : street(X, b[0], b[1], 0.55 + 0.45 * (X.dr ?? 0));
   if (o.beam) s += beamSvg(beamRaw(view, o), t, o.beam);
