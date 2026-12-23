@@ -65,7 +65,7 @@ export function head(o) {
 
 const Z0 = 0.52, Z1 = -0.46;
 // press the head into the cloth from behind. lift: how far it stands out (k); z: depth of its middle (default: the cloth where it is); slope: how steep the cloth falls away from it (a tent, not a hood); warp: screen x -> head x (a wall that squashes it)
-export function pressInto(C, h, { lift = 0.1, z, slope = 2.3, r = 0.07, grow = 0.05, sr = 0.2, warp, reach = 1, drape = 1 } = {}) {
+export function pressInto(C, h, { lift = 0.1, z, slope = 2.3, r = 0.07, grow = 0.05, sr = 0.2, warp, reach = 1, drape = 1, flat = h.o.flat ?? 0 } = {}) {
   const { k, x: hx, y: hy, cr, sr: srr, press } = h; if (press < 0.01) { h.z0 = -1e4; return h; }
   const c = C.c, z0 = (z ?? C.at(hx, hy)[0]) + (lift - 0.62 * (1 - press)) * k, zr = r * k, { sdf, bump, toO } = h, dir = toO(0, 0, -1), own = (h.idx = (C.nh = (C.nh ?? 0) + 1)); h.z0 = z0;
   const RX = 1.05 * k * (0.6 + 0.4 * reach), i0 = Math.max(0, Math.floor(((warp ? C.x0 : hx - RX) - C.x0) / c)), i1 = Math.min(C.nx - 1, Math.ceil(((warp ? C.x1 : hx + RX) - C.x0) / c)), j0 = Math.max(0, Math.floor((hy - RX - C.y0) / c)), j1 = Math.min(C.ny - 1, Math.ceil((hy + RX * 1.1 - C.y0) / c)), w = i1 - i0 + 1, n = j1 - j0 + 1; if (w < 2 || n < 2) return h;
@@ -77,10 +77,10 @@ export function pressInto(C, h, { lift = 0.1, z, slope = 2.3, r = 0.07, grow = 0
   for (const sgn of [1, -1]) for (let jj = 0; jj < n; jj++) { const j = sgn > 0 ? jj : n - 1 - jj; for (let ii = 0; ii < w; ii++) { const i = sgn > 0 ? ii : w - 1 - ii, o = j * w + i; for (const [di, dj, L] of NB) { const a = i + di * sgn, b = j + dj * sgn; if (a < 0 || b < 0 || a >= w || b >= n) continue; const q = b * w + a, v = T[q] - L * u * slope; if (v > T[o]) T[o] = v; const dd = D[q] + L * u; if (dd < D[o]) D[o] = dd; } } }
   const pp = 0.62 * (1 - press), f1 = 3.5 + 1.5 * h.hash(33), f2 = h.hash(34) * 6, reachD = 0.75 * reach;
   for (let j = 0; j < n; j++) for (let i = 0; i < w; i++) { const l = j * w + i, md = D[l]; if (md > 1.1 || (T[l] < -8)) continue; const o = (j + j0) * C.nx + i + i0, x = C.x0 + (i + i0) * c, y = C.y0 + (j + j0) * c, ux = ((warp ? warp(x) : x) - hx) / k, uy = (y - hy) / k; let v;
-    if (md === 0) { v = PT[l] > -9 ? H[l] : smax(H[l], T[l], 0.012); C.ks[o] = k / 300; }
+    if (md === 0) { v = PT[l] > -9 ? H[l] : smax(H[l], T[l], 0.012); C.ks[o] = k / 300; if (flat > 0 && PT[l] < -8) { const lv = 0.36 - 0.13 * flat, a = v; v = smin(v, lv, 0.05); C.wet[o] = Math.max(C.wet[o], clamp((a - lv + 0.012) / 0.05) * 0.9 * flat * press); } }
     else { const an = Math.atan2(uy, ux), dn = 0.55 + (0.45 * uy) / (Math.hypot(ux, uy) + 0.01); C.ks[o] = lerp(C.ks[o], (k / 300) * 0.65, sm(0.42, 0, md)); v = T[l] + (slope - 0.75) * Math.max(0, md - 0.07 - 0.05 * (1 - dn)) - 0.35 * md * md * (1.6 - dn);
       if (drape) v += drape * 0.1 * sm(0, 0.12, md) * sm(reachD, 0.2, md) * (0.35 + dn) * (Math.pow(Math.abs(Math.sin(an * f1 + f2 + 1.5 * vn(an * 1.4 + 9, md * 4, h.sd))), 0.8) - 0.6) * (0.2 + 1.3 * vn(an * 2 + 30, 2, h.sd + 8)); }
-    const zf = z0 + v * k; if (zf > C.z[o]) { C.own[o] = md === 0 ? own : 0; C.pit[o] = PT[l]; } C.z[o] = smax(C.z[o], zf, zr); C.s[o] = smax(C.s[o], (grow - pp - md) * k, sr * k); }
+    const zf = z0 + v * k; if (PT[l] > 0 && press > 0.6) { C.z[o] = Math.min(C.z[o], zf); C.pit[o] = PT[l]; C.own[o] = own; C.s[o] = smax(C.s[o], grow * k, sr * k); continue; } if (zf > C.z[o]) { C.own[o] = md === 0 ? own : 0; C.pit[o] = PT[l]; } C.z[o] = smax(C.z[o], zf, zr); C.s[o] = smax(C.s[o], (grow - pp - md) * k, sr * k); }
   C.deco.push({ under: true, svg: (c, P) => stains(c, h, P) }, { svg: (c, P) => marks(c, h, P) });
   if (h.o.owner !== null) { const V = (x, y, z) => scr(h, h.toV(x, y, z)); logHead({ owner: h.o.owner ?? "dead", head: [hx, hy], rot: h.o.roll ?? 0, headH: k, headW: 0.6 * k, jaw: V(0, 0.3, -0.05), neckTop: V(0, 0.2, -0.05), neckBase: V(0, 0.55, -0.1), hidden: true, creature: true }); }
   return h;
