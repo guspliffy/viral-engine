@@ -168,7 +168,7 @@ const SHOT = {
     const A = x.cues.aside, say = x.LINE.L29.at, s = t - x.t0, li = mv(t, say + 0.12, 0.45), no = keys(t, [[say + 0.3, 52], [say + 0.52, 34], [say + 0.76, 64], [say + 0.98, 46]]);
     return aside({ t, cam: { z: 1.03 + 0.04 * eio(x.u), at: [520, 1200], d: add(wind(t, 1.2), hits(t, [A + 0.28], 2)) },
       person: { tt: t, T: { aside: A, down: A + 0.42 }, aside: 0.6, x: V.ASIDE.heads.taro.x - 40, grips: { R: [845, 1262] }, shiver: 1.5, expr: { from: "wide", to: "polite", u: mv(t, A + 0.35, 0.3) }, talk: x.talk("L29", t), look: [0.4, 0.8], wind: 0.6, tears: 0.6, reachU: 1 },
-      mio: { lift: li, yaw: no, look: [0.75, lerp(0.8, 0.4, li)], wind: 0.6, blink: bump(t, x.t0 + 0.5, 0.2), expr: "worried", tears: 0.6 },
+      mio: { lift: li, yaw: no, look: [0.75, lerp(0.8, 0.4, li)], wind: 0.27 + 0.1 * Math.sin(t * 2.6) + 0.05 * Math.sin(t * 6.1 + 1), blink: bump(t, x.t0 + 0.5, 0.2), expr: "worried", tears: 0.6, sway: 0.5 },
       air: (a) => breaths(t, a.mouth, 25, [[say + 0.1, 120], [say + 0.62, 80]], 0.75), over: FP.burst((t - A - 0.28) / 0.7, { x: 560, y: 1585, w: 150, sq: 0.3, seed: 3 }) });
   },
   // she sees the warm window over the whirling snow: from him to it
@@ -271,10 +271,10 @@ const SHOT = {
   },
   // she goes. The wet hand cracks and opens by itself, and the bell swings, once
   39: (t, x) => {
-    const w1 = x.t0 + 0.22, w2 = x.t0 + 0.77, cr = w2 + 0.0, fc = x.cues.fistCrack, b = x.cues.lastBell, step = keys(t, [[x.t0 - 0.2, 0], [w1, 1], [w2, 2]]), g = mv(t, x.t0 - 0.35, w2 - x.t0 + 0.4), op = keys(t, [[cr, 0], [cr + 0.22, 0.24], [fc - 0.18, 0.24], [b - 0.12, 1]]), sees = mv(t, b + 0.1, 0.28), k = lerp(376, 424, g), X = lerp(560, 430, g), Y = lerp(822, 800, g), s = t - b;
+    const w1 = x.t0 + 0.22, w2 = x.t0 + 0.77, cr = w2 + 0.0, fc = x.cues.fistCrack, b = x.cues.lastBell, step = keys(t, [[x.t0 - 0.24, 0, "lin"], [w1, 1, "lin"], [w2, 2, "lin"]]), g = (Math.floor(step) + eio(step % 1)) / 2, op = keys(t, [[cr, 0], [cr + 0.22, 0.24], [fc - 0.18, 0.24], [b - 0.12, 1]]), sees = mv(t, b + 0.1, 0.28), k = lerp(366, 444, g), X = lerp(590, 446, g), Y = lerp(850, 804, g) + 9 * (bump(t, w1, 0.2) + bump(t, w2, 0.24)), s = t - b;
     const F = [X + 0.19 * k, Y + 1.26 * k];
     return goes({ t, cam: { z: 1.02 + 0.1 * mv(t, w2, 1.6) + 0.04 * mv(t, b, 0.8), at: [500, 1290], d: hits(t, [w1, w2], 3.5) },
-      mio: { x: X, y: Y, k, step, yaw: keys(t, [[x.t0, 46], [w2, 14]]), bodyYaw: keys(t, [[x.t0 + 0.05, 30], [w2 + 0.1, 8]]), fist: F, open: op, pitch: 7 + 9 * sees, expr: { from: "long", to: "ohno", u: mv(t, b + 0.16, 0.2) }, look: keys(t, [[w1, [0.1, 0.1]], [cr + 0.15, [0, 0.2]], [cr + 0.3, [0.35, 0.95]], [b + 0.1, [0.35, 0.95]]]), blink: bump(t, w1 + 0.1, 0.2) + bump(t, b + 0.5, 0.18), tears: 0.9, warm: 0.35 * (1 - g), from: [725, 1000], wind: 0.08 },
+      mio: { x: X, y: Y, k, step, bob: 0.085, yaw: keys(t, [[x.t0, 46], [w2, 14]]), bodyYaw: keys(t, [[x.t0 + 0.05, 30], [w2 + 0.1, 8]]), fist: F, open: op, pitch: 7 + 9 * sees, expr: { from: "long", to: "ohno", u: mv(t, b + 0.16, 0.2) }, look: keys(t, [[w1, [0.1, 0.1]], [cr + 0.15, [0, 0.2]], [cr + 0.3, [0.35, 0.95]], [b + 0.1, [0.35, 0.95]]]), blink: bump(t, w1 + 0.1, 0.2) + bump(t, b + 0.5, 0.18), tears: 0.9, warm: 0.35 * (1 - g), from: [725, 1000], wind: 0.08 },
       bell: { swing: s > 0 ? PR.swingOut(s, 24) : 0, ring: s > 0 ? PR.ringOut(s) : 0, wet: mv(t, w2, 0.5), dy: 0.16 * k * mv(t, fc + 0.05, 0.4) } });
   },
   // he knows that bell
