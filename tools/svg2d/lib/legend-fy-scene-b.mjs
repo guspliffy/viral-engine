@@ -169,11 +169,11 @@ export function wait(t, st = {}) {   // st { ring, wall u, up 0..1 (the ladle), 
   return G(st.cam, s.back + w.back + G(b.bob, b.back + b.mid + nm + b.front) + s.mid + up + w.front + s.front + `<g opacity="${r1(1 - clamp((wu - 0.55) / 0.45))}">${scr(s.light + b.light + SEA.glow(610, 890, 300, E.lamp, 0.4) + SEA.glow(540, 1560, 900, E.rimIce, 0.2, 0.5) + SEA.glow(400, 420, 800, E.rimIce, 0.1, 0.7) + SEA.goldOn(t, { x: 862, w: 90, a: 0.5, y0: 1300, y1: 1800 }))}</g>`);
 }
 // ================================================================ 22b ABOVE: from now on they take
-const COVER = () => once("cover", () => { const m = FM.waistDeep({ a: nami, wet: 1, cover: 0.42 }); return { m, cam: aimCam(m, 0, { x: 538, y: 830, k: 225, yaw: 0 }, { tilt: 0.42 }) }; });
+const COVER = () => once("cover", () => { const g = 0.438, m = FM.waistDeep({ a: nami, wet: 1, cover: g + 0.26, cross: true, turn: 0, face: (t) => (t < g + 0.3 ? { expr: { name: "afraid", open: 1.42, mo: 0.06 }, blink: 0, look: [t < g + 0.04 ? 0 : -0.75, t < g + 0.04 ? -0.15 : 0.1] } : { expr: "drenched", blink: t > g + 0.42 ? 1 : 0 }) }); return { m, cam: aimCam(m, 0, { x: 530, y: 640, k: 176, yaw: 0 }, { tilt: 0.3 }) }; });
 export function above(t, st = {}) {
   const s = SEA.sea("ABOVE", t, { lanterns: 0, press: st.press }), b = BO.boat("ABOVE", t, { water: 0.75, press: st.press ?? 0, oar: false, things: false }), r = FD.ring(t, { cord: "none", near: 0, reach: 0.3, grab: st.grab ?? 0, press: 10 + 12 * (st.press ?? 0), without: [8] }), q = COVER(), dn = 10 * (st.press ?? 0);
   const w = st.wall > 0 ? SEA.wall(t, { u: st.wall }).front : "";
-  return G(st.cam, lean(s.back, 1960, true) + r.behind + s.mid + G(`${b.bob} translate(0 ${r1(dn)})`, lean(b.back + b.mid, 1960, true) + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, bottom: 1170, coarse: true }), { x: 538, hw: 140, y: 1090 }) + b.front) + r.front + s.front + scr(s.light + b.light + SEA.glow(600, 860, 330, E.lamp, 0.2))) + w;
+  return G(st.cam, lean(s.back, 1960, true) + r.behind + s.mid + G(`${b.bob} translate(0 ${r1(dn)})`, lean(b.back + b.mid, 1960, true) + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, w: 4, bottom: 1010, coarse: true }), { x: 532, hw: 122, y: 948 }) + b.front) + r.front + s.front + scr(s.light + b.light)) + w;
 }
 // ================================================================ the shots
 const hit4 = (t, x) => FP.cam(1 + 0.02 * out3(t / 0.133) + 0.02 * x.u, [540, 1000]);   // 14: the small push on every cut
