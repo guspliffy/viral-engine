@@ -38,9 +38,9 @@ export function frame(view, t, o = {}) {
   const svg = s.back + (view === "SWIM" ? s.mid + ppl : dead + s.mid) + g(b.back + (view === "OLD" ? ppl + b.mid : b.mid + (view === "SWIM" ? "" : ppl)) + b.front + fr) + extra + s.front + scr(s.light + b.light);
   return { label: `${o.label ?? view} boat ${kb(b.back, b.mid, b.front, b.light)} sea ${kb(s.back, s.mid, s.front, s.light)}KB`, svg: fin(svg) };
 }
-const h0 = +arg("--h", 500);
+const h0 = +arg("--h", 500), lights = (z, t = T0) => { start(); const s = SEA.sea("LIGHTS", t, { lanterns: z }); return { label: `LIGHTS ${z} ${kb(s.back, s.mid, s.light)}KB`, svg: fin(s.back + s.mid + s.front + scr(s.light)) }; };
 if (cmd === "grey") await sheet("fy-boat-grey", [frame("ABOVE", T0, { oar: "in" }), frame("RAIL", T0), frame("THREE", T0, { part: "a", water: 0.5 }), frame("WAIT", T0, { water: 0.75 })], 4, +arg("--h", 520));
-if (cmd === "boat") await sheet("fy-boat", pick(["ABOVE", "RAIL", "FACE_D", "OVER", "SWIM", "OLD", "SCOOP", "THREE", "HEAR", "PALMS", "WAIT", "ROW", "FLOOR"]).map((v) => frame(v, T0, { empty: A.includes("--empty"), ...({ THREE: { water: 0.5, part: "a", leak: 1, crack: 1 }, HEAR: { water: 0.55 }, PALMS: { water: 0.65 }, ROW: { water: 0.5, oar: { u: 0.2 } }, WAIT: { water: 0.75 } }[v] ?? {}) })), +arg("--cols", 7), h0);
+if (cmd === "boat") await sheet("fy-boat", pick(["ABOVE", "RAIL", "FACE_D", "OVER", "SWIM", "OLD", "SCOOP", "THREE", "HEAR", "PALMS", "WAIT", "ROW", "FLOOR", "LIGHTS"]).map((v) => v === "LIGHTS" ? lights(1.3) : frame(v, T0, { empty: A.includes("--empty"), ...({ THREE: { water: 0.5, part: "a", leak: 1, crack: 1 }, HEAR: { water: 0.55 }, PALMS: { water: 0.65 }, ROW: { water: 0.3, oar: { u: 0.2 } }, WAIT: { water: 0.75 } }[v] ?? {}) })), +arg("--cols", 7), h0);
 if (cmd === "keys") await sheet("fy-boat-keys", [frame("ABOVE", T0, { oar: "in" }), { label: "key-I1", src: uriJ(`${REF}key-I1.jpg`) }, frame("ABOVE", T0, { water: 0.75, press: 1, i6: 1, oar: { u: 0.1 }, lanterns: 0.35, extra: (b, t) => SEA.arc(t, { from: [868, 520], via: [600, 262], to: [290, 540], u: 0.55 }).svg }), { label: "key-I6", src: uriJ(`${REF}key-I6.jpg`) }], 4, +arg("--h", 900));
 if (cmd === "one") await sheet(`one-${arg("--view", "ABOVE")}`, [frame(arg("--view", "ABOVE"), T0, { empty: A.includes("--empty"), ...JSON.parse(arg("--o", "{}")) })], 1, +arg("--h", 1100));
 if (cmd === "water") await sheet("fy-water", [...[0, 0.1, 0.25, 0.5, 0.75].map((w) => frame("RAIL", T0 + w, { open: 1, hug: 1, water: w, crack: 1, label: `RAIL open ${w}` })), ...[0, 0.1, 0.25, 0.5, 0.75].map((w) => frame("THREE", T0 + w, { part: "a", water: w, crack: 1, leak: 1, label: `THREE ${w}` }))], 5, h0);
@@ -48,3 +48,13 @@ if (cmd === "water") await sheet("fy-water", [...[0, 0.1, 0.25, 0.5, 0.75].map((
 if (cmd === "floor") await sheet("fy-floor", [{ crack: 0.3, label: "9b .3" }, { crack: 1, label: "9b 1" }, { crack: 1, bead: 1, label: "bead" }, { crack: 1, bead: 1, run: 0.8, label: "run" }, { film: 0.35, label: "13a film .35" }, { film: 0.75, label: "film .75" }, { crack: 1, jet: 0.35, water: 0.1, label: "jet .35" }, { crack: 1, jet: 1, film: 1.6, label: "jet 1" }].map((o, i) => frame("FLOOR", T0 + i * 0.3, o)), 4, h0);
 
 if (cmd === "mix") { const L = JSON.parse(arg("--l")); await sheet("mix", L.map(([v, o]) => frame(v, T0 + (o.dt ?? 0), { empty: A.includes("--empty"), ...o })), +arg("--cols", 4), h0); }
+
+// ---- 12 fps strips
+if (cmd === "motion") { const L = [], F = 1 / 12, row = (n, f) => { for (let i = 0; i < n; i++) L.push(f(i, i * F)); }, n = 10;
+  row(n, (i, e) => frame("FLOOR", T0 + e, { crack: clamp(e / 0.13), bead: clamp((e - 0.25) / 0.2), run: clamp((e - 0.45) / 0.35), label: `break ${i}` }));
+  row(n, (i, e) => frame("FLOOR", T0 + e, { crack: 1, water: 0.2, film: 1.6, jet: clamp(e / 0.35), label: `jet ${i}` }));
+  row(n, (i, e) => frame("WAIT", T0 + e, { water: 0.75, label: `wall ${i}`, extra: (b, t) => { const w = SEA.wall(t, { u: 0.12 + e * 1.45 }); return w.back + w.front; } }));
+  row(n, (i, e) => frame("ABOVE", T0 + e, { water: 0.75, press: clamp(0.3 + e), i6: 1, oar: { u: e }, lanterns: 0.35, label: `arc ${i}`, extra: (b, t) => SEA.arc(t, { from: [868, 520], via: [600, 262], to: [290, 540], u: 0.08 + e * 1.3 }).svg }));
+  row(n, (i, e) => frame("RAIL", T0 + e * 3, { open: 1, hug: 1, crack: 1, water: 0.02 + 0.055 * i, label: `rise ${(0.02 + 0.055 * i).toFixed(2)}` }));
+  await sheet("fy-boat-motion", L, n, +arg("--h", 300), { luma: false }); }
+if (cmd === "lights") await sheet("fy-lights", [0.35, 0.6, 1.3, 3.2].map((z) => lights(z)), 4, h0);
