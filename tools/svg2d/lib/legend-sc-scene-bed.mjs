@@ -76,7 +76,8 @@ function windowShot(t, x) {
 
 // ================================================================ 14  the burst, the flood, the last hand's width of the circle
 const CUT14 = [39.2, 40.34];
-const drawn = (t, C) => key(t, [[C.burst + 0.2, 0.3], [CUT14[1], 0.8], [C.close - 0.02, 1], [C.close + 1, 1]]);
+// she never turns her back to us: at the first frame .46 is drawn already (her stage is anchored with .3, at second 0)
+const drawn = (t, C) => key(t, [[C.burst + 0.2, 0.46], [CUT14[1], 0.8], [C.close - 0.02, 1], [C.close + 1, 1]]);
 function burst(t, x) {      // A: 12 frames. The leader comes through the bars at us
   const C = x.cues, u = U(C.burst, C.burst + 0.42, t), P = pane(t, C, u > 0 ? { burst: Math.max(0.01, 0.92 * u), out: 0.42 + 0.58 * u } : {}), v = into(0, 0.8, u), k = jolt(t, C.burst, 26, 70, 7);
   const big = u > 0 ? DD.bigFace({ t, x: 500 + 40 * v, y: lerp(830, 930, v), k: lerp(690, 1750, v), yaw: -4, roll: lerp(0, -9, v), pitch: -6, kind: 1, seed: 3, suck: 1, blow: 0, from: [520, 1180], press: 1 }).back : "";
@@ -88,7 +89,7 @@ function flood(t, x) {
   // he comes up out of the bed like a plank, asleep, and walks to them
   const up = ease(C.standUp[0] + 0.12, C.standUp[1] - 0.1, t), over = 5 * Math.sin(Math.PI * U(C.standUp[1] - 0.15, C.standUp[1] + 0.25, t)), go = ease(C.standUp[1], x.t1 + 0.3, t);
   const boy = on("PRb", () => stage("carryCross", { a: person("boy"), both: true, travel: false, cross: wood({ earth: 0.6 }), phase: (s) => Math.max(0, (s - C.standUp[1]) / 0.5), state: () => ({ grey: 1, ...rim("right") }) }, [185, 790, 188, 62], { feetY: 1560 })).draw(t);
-  const girl = on("PRg", () => stage("drawCircle", { a: person("girl"), u: (s) => drawn(s, C), from: -150, state: (s) => ({ mud: 0.1, face: { expr: s > C.close ? "fear" : "strain", look: s > C.close + 0.05 ? [-0.2, -0.9] : [0.1, 0.8], blink: 0 }, ...rim("both") }) }, S.girl)).draw(t);
+  const girl = on("PRg", () => stage("drawCircle", { a: person("girl"), u: (s) => (s < 1 ? 0.3 : drawn(s, C)), from: -150, state: (s) => ({ mud: 0.1, face: { expr: s > C.close ? "fear" : "strain", look: s > C.close + 0.05 ? [-0.2, -0.9] : [0.1, 0.8], blink: 0 }, ...rim("both") }) }, S.girl)).draw(t);
   const k = jolt(t, CUT14[0] - 0.1, 14) + jolt(t, C.clothArrives, 16), z = close ? key(t, [[CUT14[1], [1.54, 735, 1375]], [x.t1 + 0.2, [1.68, 760, 1400]]]) : key(t, [[CUT14[0], [1.0, 560, 1000]], [CUT14[1] + 0.2, [1.1, 600, 1150]]]);
   return frame({ z: z[0], at: [z[1], z[2]], d: [k + (close ? 540 - z[1] : 0), k * 0.5 + (close ? 960 - z[2] : 0)] }, R.back + D.back + R.front + (close ? "" : put(about(185, 1560, 1 - 0.06 * go, -82 * (1 - up) + over, 60 * go, -34 * go - 240 * (1 - up)), boy.svg)) + chalkLine({ ...S.circle, u: dr, a0: 30, dir: -1, wet: false }) + girl.svg + R.fore + R.light);
 }
@@ -120,12 +121,12 @@ function pastThem(t, x) {      // C: over the bowed heads of the dead: the door,
 function eyes(t, x) {
   const C = x.cues, S = V.EYES, [gx, gy, k, yaw] = S.girl, R = SH.bedroom("EYES", t), c = ease(C.eyesCross[0] - 0.05, C.eyesCross[0] + 0.12, t), go = U(C.eyesCross[0], C.eyesCross[1] + 0.35, t), dec = ease(C.decide - 0.05, C.decide + 0.28, t), br = 4 * Math.sin((t - x.t0) * 2.4);
   const look = key(t, [[x.t0, [-0.72, 0.95]], [C.eyesCross[0] - 0.02, [-0.72, 0.95]], [C.eyesCross[0] + 0.12, [0.25, -0.05]], [C.eyesCross[1], [0.95, -0.12]], [C.decide - 0.08, [0.95, -0.12]], [C.decide + 0.1, [0.1, 0.02]], [99, [0.1, 0.02]]]);
-  const o = { x: gx, y: gy + br * 0.6 + 14 * dec, k, yaw: yaw + 15 * ease(C.eyesCross[0] + 0.08, C.eyesCross[1] + 0.1, t), pitch: lerp(5, 0, c) + 5 * dec, roll: -2 + 2 * dec, seed: 2, t, look, expr: dec > 0 ? { from: "worried", to: "decide", u: dec } : { from: "fear", to: "worried", u: ease(x.t0, C.eyesCross[0], t) }, blink: Math.sin(Math.PI * U(C.decide - 0.14, C.decide + 0.06, t)), rim: { col: "rim", side: "left" } };
+  const o = { x: gx, y: gy + br * 0.6 + 14 * dec, k, yaw: yaw + 15 * ease(C.eyesCross[0] + 0.08, C.eyesCross[1] + 0.1, t), pitch: lerp(5, 0, c) + 5 * dec, roll: -2 + 2 * dec, seed: 2, t, look, expr: dec > 0 ? { from: "worried", to: "decide", u: dec } : { from: "fear", to: "worried", u: ease(x.t0, C.eyesCross[0], t) }, blink: Math.sin(Math.PI * U(C.decide - 0.14, C.decide + 0.06, t)), rim: { col: "rim", side: "left" },
+    // the cross in both eyes: a small light shape that goes across and away. The head draws it INSIDE the eye opening (under the lid), here it is cut to the iris too
+    reflect: ({ x: ix, y: iy, rx, ry }) => { if (go <= 0 || go >= 1) return ""; const id = SC.uid("ir"), s = ry * lerp(0.92, 0.55, go), cx = ix + rx * lerp(-0.62, 0.62, go), cy = iy - 2 + 2 * Math.sin(go * 19), a = Math.min(1, go * 8, (1 - go) * 6); return `<clipPath id="${id}"><ellipse cx="${f1(ix)}" cy="${f1(iy)}" rx="${f1(rx)}" ry="${f1(ry)}"/></clipPath><g clip-path="url(#${id})" opacity="${f1(a)}"><path transform="translate(${f1(cx)} ${f1(cy)}) rotate(9) scale(${f1(s * 10) / 10})" d="M-.13 -.85L.12 -.88L.14 -.4L.56 -.42L.55 -.13L.13 -.12L.12 .9L-.13 .88L-.12 -.12L-.56 -.1L-.55 -.39L-.13 -.4Z" fill="${E.flameCore}" stroke="${E.halo}" stroke-width=".12"/></g>`; } };
   const h = HEADS.girl(o), body = on("EYb", () => stage("stand", { a: person("girl", { head: false }), state: () => rim("left") }, S.girl, { hide: { L: true, R: true } })).draw(0).svg;
-  // the cross in both eyes: a small light shape that goes across and away
-  let ref = ""; if (go > 0 && go < 1) for (const n of ["irisL", "irisR"]) { const i = h.at[n]; if (!i) continue; const id = SC.uid("ir"), s = i[3] * lerp(1.05, 0.55, go), cx = i[0] + i[2] * lerp(-0.75, 0.8, go), cy = i[1] - 2 + 2 * Math.sin(go * 19), a = Math.min(1, go * 8, (1 - go) * 6); ref += `<clipPath id="${id}"><ellipse cx="${f1(i[0])}" cy="${f1(i[1])}" rx="${f1(i[2])}" ry="${f1(i[3])}"/></clipPath><g clip-path="url(#${id})" opacity="${f1(a)}"><path transform="translate(${f1(cx)} ${f1(cy)}) rotate(9) scale(${f1(s * 10) / 10})" d="M-.13 -.85L.12 -.88L.14 -.4L.56 -.42L.55 -.13L.13 -.12L.12 .9L-.13 .88L-.12 -.12L-.56 -.1L-.55 -.39L-.13 -.4Z" fill="${E.flameCore}" stroke="${E.halo}" stroke-width=".12"/></g>`; }
   const fist = CU.chalkFist({ t, u: dec, at: [250, 1590 - 70 * dec + br], k: 620, lap: false, ang: -62, from: [-60, 2260], via: [40, 2010] }).svg, z = key(t, [[x.t0, [1.02, 500, 1080]], [C.eyesCross[0], [1.12, 510, 1040]], [x.t1 + 0.1, [1.5, 530, 1010]]]);
-  return frame({ z: z[0], at: [z[1], z[2]] }, R.back + h.back + body + h.front + ref + fist + R.light);
+  return frame({ z: z[0], at: [z[1], z[2]] }, R.back + h.back + body + h.front + fist + R.light);
 }
 
 export function draw(shot, t, x) {

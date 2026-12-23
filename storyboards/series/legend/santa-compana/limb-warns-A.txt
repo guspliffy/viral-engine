@@ -1,0 +1,63 @@
+# Santa Compana, fixer A (23 Dec 2026): limb and head findings of S01-S09, S11-S19, S21, S24-S29. Every one was looked at in the picture (film.mjs, 12 fps strips or the frame of the finding).
+# ---- arms
+intended S03 ARM_RATIO girl.L   hands behind her back, forearm runs away from us (foreshortened), reads right at 7.0
+intended S04 ARM_RATIO girl.L   hands behind her back, the arm is outside the picture
+intended S05 ARM_RATIO boy.R    he reaches at the cross, upper arm to us, forearm foreshortened, elbow under the linen
+intended S06 ARM_RATIO boy.R    the same arm holds the cross on, elbow bent, reads right at 15.2 and 16.7
+intended S06 ARM_RATIO man.R    he turns away to run, the arm swings through the depth
+intended S06 ARM_POP man.R      he spins and runs off in fright, a fast move, no jump in the 12 fps strip
+intended S06 HAND_POP man.R     the same spin of the frightened man, continuous in the strip
+intended S06 LEG_POP man.R      first running step of the frightened man, continuous in the strip
+intended S07 ARM_RATIO boy.L    his left arm lies in his lap behind the table, only the shoulder is seen
+intended S07 ARM_RATIO girl.R   her right hand lies in her lap under the shawl, table edge in front
+intended S07 WRIST_BEND girl.R  the same hand, hidden behind the table edge
+intended S08 ARM_RATIO boy.*    both hands under the table, only the shoulders are in the picture
+intended S11 ARM_RATIO girl.R   her right hand rests in her lap, forearm toward us, reads right at 32.0
+intended S14 ARM_RATIO boy.*    both arms round the cross on his chest, forearms across the body
+intended S14 ARM_* girl.*       she crawls round and draws at speed, arms straight down toward us (seen from above), 12 fps strip looked at
+intended S14 HAND_IN_FACE boy.L he stands behind her, his hand on the cross only passes over her hair in the picture
+intended S14 HAND_* girl.*      the drawing hand and the hand she leans on go round with the turn, continuous in the strip
+intended S14 WRIST_BEND girl.L  she leans on that flat hand, the wrist is bent as in any hand on a floor
+intended S15 ARM_RATIO girl.*   hands behind her back, in 15B above the picture, in 15C behind her body
+intended S15 ARM_RATIO boy.*    both arms round the cross on his chest, forearms across the body
+intended S15 WRIST_BEND boy.R   the hand hugs the cross to his chest, half a degree over the limit
+intended S17 ARM_RATIO boy.L    his left arm hangs in his lap behind the table
+intended S18 ARM_SHORT girl.*   she leans on both arms, seen from above, so they are foreshortened; 12 fps strip looked at
+intended S19 ARM_RATIO boy.R    the fist with the cross comes toward us, forearm foreshortened
+intended S19 ARM_POP girl.L     her hand comes up from below the frame edge, fast at first, continuous
+intended S24 ARM_RATIO boy.*    24A both hands lift the bowl to his mouth, forearms toward us; 24C his arms are behind the table
+intended S24 ARM_RATIO girl.R   her right hand (the wax) stays under the table until 26, on purpose
+intended S24 WRIST_BEND girl.R  the same hidden right hand under the table
+intended S24 HAND_IN_FACE boy.* he drinks: both hands hold the bowl before his mouth
+intended S24 HAND_POP girl.R    two fingers walk quickly through the flour in 24B, a step and no jump
+intended S25 ARM_RATIO girl.*   her arms are under the table, only the shoulders are in the picture
+intended S25 ARM_RATIO boy.L    his arm is behind the table, only the shoulder is in the picture
+intended S25 HAND_IN_FACE boy.R his hand is under the table edge, her head in the bowl only lies before it in the picture
+intended S26 ARM_POP *          he pulls her arm out of the bowl with a jerk, both hands go up together
+intended S26 HAND_POP *         the same jerk: her hand and his hand round her wrist go up together
+intended S27 ARM_RATIO boy.R    he stands with his back to us, the arm swings away in his step
+intended S29 ARM_POP *          hard swap of the hands on the bell: one hand off, the next one on (six swaps, sixty years)
+intended S29 HAND_POP *         the same hard swap of the hands on the bell
+intended S29 HAND_SNAP *        the same hard swap of the hands on the bell
+intended S21 HAND_IN_FACE boy.L his free hand hangs before the cloth in the picture, a dead face lies behind it
+# ---- legs and feet
+intended S09 LEG_POP boy.*      his walk in 9A, a close picture of his face: the feet are far below the frame
+intended S13 FOOT_UP girl.*     seen from behind at the window, her feet are below the frame
+intended S14 FOOT_UP girl.*     she kneels on her toes, the feet are bent under her and stick out behind the skirt
+intended S14 LEG_POP girl.*     she turns on her knees with the line, the feet swing round behind her
+intended S18 FOOT_UP girl.*     she kneels on her toes, the feet are bent under her and stick out behind the skirt
+intended S18 LEG_POP girl.*     she turns on her knees with the line, the feet swing round behind her
+intended S19 FOOT_UP girl.L     over her shoulder: her feet are below the frame
+intended S21 FOOT_UP boy.*      he kneels behind the cloth at the right edge, his feet are not in the picture
+intended S21 FOOT_UP girl.L     the small base leg is clipped away, the big foot of the close-up is drawn instead
+intended S27 FOOT_UP boy.*      seen from behind at eye height, the foot foreshortened; hidden by the table edge at 78.8
+# ---- heads (headcheck)
+intended * NECK_GAP dead        the dead are one wet cloth and have no necks, that is the design
+intended S14 NECK_POP dead      the leader bursts through the window at us, 12 frames, meant as a hit
+intended S21 NECK_POP dead      all the heads whip round to her at once on the cue turnAll
+intended S06 NECK_POP man       he turns and runs out of the picture, continuous in the strip
+intended S08 NECK_POP boy       his head sinks into the soup, 0.85 s, continuous
+intended S09 NECK_POP boy       hard cut inside the shot, 9A close to 9B medium at 26.2
+intended S14 NECK_POP girl      hard cuts inside the shot at 39.2 and 40.34, and her fast turn on her knees
+intended S18 NECK_POP girl      she turns with the chalk, two sweeps in 1.6 s, face to us in every frame of the strip
+intended S25 NECK_POP girl      her head sinks into the soup like his in 8, continuous

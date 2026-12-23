@@ -103,7 +103,7 @@ const P = {
   },
   // ---------- 28  frame 0 the other way round. Everything stands still; only his hand comes, and then, very slowly, the big face turns its head to it
   28(t, x) {
-    const F = V.FRONT, C = x.cues, s = t - x.t0, L = lane("FRONT", t, { stops: [[x.t0 - 1, x.t1 + 1]] }), tl = keys(t, [[84.25, -14], [x.t1 + 0.1, 9]]);
+    const F = V.FRONT, C = x.cues, s = t - x.t0, L = lane("FRONT", t, { stops: [[x.t0 - 1, x.t1 + 1]], skip: [{ x: 540, y: 1090, rx: 720, ry: 600 }, { x: 490, y: 1600, rx: 200, ry: 300 }, { x: 930, y: 1640, rx: 300, ry: 240 }] }), tl = keys(t, [[84.25, -14], [x.t1 + 0.1, 9]]);
     const D = DD.lane({ t, view: "FRONT", stop: x.t0, breath: { suck: 0.7, blow: 0 }, empty: { at: [330, 990], h: 262, u: 1 }, hands: { u: 1 }, big: { tilt: tl, y: 770 + 14 * ease(84.25, x.t1, t) } });
     const girl = on("28", () => stage("carryCross", { a: person("girl"), cross: false, travel: false, last: 1, phase: u(1), step: 0.9, wide: 1.6, state: u({ grey: 1, mud: 0.2, ...rim("both") }) }, F.girl28, { feetY: F.feetY28, tilt: 0.34, hide: { R: true } })).draw(s), m = girl.at.girl;
     const arm = CU.armUs({ who: "girl", shoulder: m.shoulderR, fist: [F.cross.fist[0], F.cross.fist[1] + 2 * Math.sin(t * 1.3)], h: F.cross.h, lean: F.cross.lean + 0.8 * Math.sin(t * 1.1), grey: 1, cuffWax: 0.9 }).svg, r = keys(t, [[C.handIn[0], 0], [C.handIn[1], 1]]);

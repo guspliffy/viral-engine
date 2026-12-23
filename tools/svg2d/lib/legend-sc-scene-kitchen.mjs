@@ -9,7 +9,7 @@ import * as SP from "./legend-sc-plan.mjs";
 import * as SH from "./legend-sc-house.mjs";
 import * as PR from "./legend-sc-props.mjs";
 import * as CU from "./folklore/cast/sc-closeups.mjs";
-import { handAt, cuff } from "./folklore/cast/sc-hands.mjs";
+import { handAt, cuff, form, rel, stroke } from "./folklore/cast/sc-hands.mjs";
 import { HEADS, blinkAt, soupSink } from "./folklore/cast/sc-heads.mjs";
 import { SC_PEOPLE } from "./folklore/base/people/santa-compana.mjs";
 import { stage } from "./folklore/base/people/santa-compana-moves.mjs";
@@ -33,6 +33,8 @@ const RAW = { table: sitTable, eat }, acted = (base, f, T0) => (o) => { const m 
 const sit = (T0, base, f, o, anchor, q = {}) => { const s = stage(acted(base, f, T0), o, anchor, { bare: true, ...q, t0: (q.t0 ?? T0) - T0 + 2 }); return { cam: s.cam, draw: (t) => s.draw(t - T0 + 2) }; };
 // the mud of the lane under somebody's feet
 const lane = (x, y, k) => [[-10, 6, 176, 34], [96, 26, 60, 12], [-150, 30, 44, 9]].map(([a, b, rx, ry], i) => { let d = ""; for (let j = 0; j < 12; j++) { const z = j / 12 * 6.283, v = 0.84 + 0.3 * hash(i * 13 + j * 3.7); d += `${j ? "L" : "M"}${R1(x + k * (a + Math.cos(z) * rx * v))} ${R1(y + k * (b + Math.sin(z) * ry * v))}`; } return `<path d="${d}Z" fill="${mix(M.mudD, M.graniteD, 0.2)}" stroke="${E.ink}" stroke-width="${5 - i}" stroke-linejoin="round"/>`; }).join("") + `<path d="M${x - 90 * k} ${y - 6}q70 -14 150 -4" fill="none" stroke="${mix(M.mud, M.graniteLit, 0.35)}" stroke-width="6" stroke-linecap="round"/>`;
+// his BARE feet under the table: big enough to read, five short toes, wet lane mud to the ankle, lighter than the floor (the clue of 7 and 17)
+const clueFeet = (at, grey) => { const a = { ...at, footR: [at.footR[0] - 10, at.footR[1]], footL: [at.footL[0] + 12, at.footL[1]] }, mudCol = { f: mix(M.mudLit, M.clayL, 0.5), d: mix(M.mudLit, M.clayD, 0.55), l: mix(M.clayL, M.linenL, 0.45) }; return CU.frontFeet({ at: a, k: 212, hem: false, mud: 0.5, mudCol, grey }).svg; }, NOFEET = { feet: { w: 0.03, h: 0.04, ankle: 0.03, shaft: 0.04 } };
 const spoonOnly = (t, f) => f.solids.slice(3);      // of the base move "eat" only the spoon: the table and the bowls are the house's
 
 // ================================================================ 7  every morning: wax on his sleeve, one more line
@@ -42,9 +44,9 @@ function shot7(t, x) {
     const u = lin(x.f0, x.f1, t), R = SH.kitchen("TABLE", t, { lines: 10 }), S = V.TABLE, T0 = x.t0;
     // the spoon starts, forgets half way where it wanted to go, sinks a little
     const v = (q) => 2.6 * (3 + lerp(0.27, 0.395, ease(T0 - 0.4, T0 + 0.55, q)) - 0.05 * ease(T0 + 0.75, T0 + 1.6, q));
-    const boy = on("7b", () => { return sit(T0, (o) => { const m = eat(o); return { ...m, at: (q) => m.at(v(q - 2 + T0)) }; }, (q) => ({ t: q, grey: 0.75, wax: 1, mud: 0.55, face: { expr: "sleepSmile", look: [0.25, -0.15], blink: ease(T0 + 0.95, T0 + 1.15, q) * (1 - ease(T0 + 1.2, T0 + 1.45, q)) }, head: { nod: 3 + 4 * ease(T0 + 0.5, T0 + 1.5, q), tilt: -5 * ease(T0 + 0.2, T0 + 1.3, q), yaw: 6 * ease(T0, T0 + 1.2, q) } }), { a: person("boy") }, S.boy, { feetY: 1790, solids: spoonOnly }); }).draw(t);
+    const boy = on("7b", () => { return sit(T0, (o) => { const m = eat(o); return { ...m, at: (q) => m.at(v(q - 2 + T0)) }; }, (q) => ({ t: q, grey: 0.75, wax: 1, mud: 0.55, face: { expr: "sleepSmile", look: [0.25, -0.15], blink: ease(T0 + 0.95, T0 + 1.15, q) * (1 - ease(T0 + 1.2, T0 + 1.45, q)) }, head: { nod: 3 + 4 * ease(T0 + 0.5, T0 + 1.5, q), tilt: -5 * ease(T0 + 0.2, T0 + 1.3, q), yaw: 6 * ease(T0, T0 + 1.2, q) } }), { a: person("boy", false, NOFEET) }, S.boy, { feetY: 1790, solids: spoonOnly }); }).draw(t);
     const girl = on("7g", () => sit(T0, "table", (q) => ({ face: { expr: "worried", look: [-0.8, lerp(-0.05, 0.75, ease(T0 + 0.72, T0 + 0.86, q))] }, head: { nod: 9 * ease(T0 + 0.8, T0 + 1.15, q), yaw: -4 * ease(T0 + 0.8, T0 + 1.2, q) } }), { a: person("girl"), sit: "talk" }, S.girl)).draw(t);
-    return g({ z: lerp(1, 1.055, u), at: [430, 1000] }, R.back + lane(400, 1836, 1.1) + boy.svg + girl.svg + R.table + R.front + R.light);
+    return g({ z: lerp(1, 1.055, u), at: [430, 1000] }, R.back + lane(400, 1836, 1.1) + boy.svg + clueFeet(boy.at.boy, 0.75) + girl.svg + R.table + R.front + R.light);
   }
   if (x.framing === "B") {
     const R = SH.kitchen("CUFF", t), a = c.waxOff[0], b = c.waxOff[1], u = t < a ? lerp(0.05, 0.18, ease(x.f0, a, t)) : t < b ? lerp(0.18, 0.9, lin(a, b, t)) : lerp(0.9, 1, lin(b, x.f1, t));
@@ -80,13 +82,13 @@ function shot17(t, x) {
   const c = x.cues;
   if (x.framing === "A") {
     const u = lin(x.f0, x.f1, t), T0 = x.t0, S = V.TABLE, R = SH.kitchen("TABLE", t, { lines: 11, light: "drained", soup: [0.8, 0.5] }), [sa, sb] = c.spoon, tryU = (q) => hump(T0 + 0.02, T0 + 0.5, q) * 0.8, at = (q) => ease(sa + 0.1, sb - 0.1, q);
-    const boy = on("17b", () => sit(T0, "table", (q) => ({ grey: 0.95, thin: 1, mud: 0.55, hide: { R: true }, face: { expr: { from: "nod", to: "empty", u: 0.35 * at(q) }, look: [0, 0.6] }, head: { nod: 15 + 3 * Math.sin(q * 1.9) - 5 * tryU(q) - 5 * at(q), tilt: -9 + 3 * at(q), yaw: 6 } }), { a: person("boy"), sit: "talk" }, S.boy, { feetY: 1790, hide: { R: true } })).draw(t);
+    const boy = on("17b", () => sit(T0, "table", (q) => ({ grey: 0.95, thin: 1, mud: 0.55, hide: { R: true }, face: { expr: { from: "nod", to: "empty", u: 0.35 * at(q) }, look: [0, 0.6] }, head: { nod: 15 + 3 * Math.sin(q * 1.9) - 5 * tryU(q) - 5 * at(q), tilt: -9 + 3 * at(q), yaw: 6 } }), { a: person("boy", false, NOFEET), sit: "talk" }, S.boy, { feetY: 1790, hide: { R: true } })).draw(t);
     const girl = on("17g", () => sit(T0, "table", (q) => ({ hide: { R: true }, face: { expr: { from: "worried", to: "decide", u: ease(sb - 0.1, sb + 0.2, q) }, look: [-0.8, 0.15] }, head: { nod: 2, tilt: 4 * at(q) } }), { a: person("girl"), sit: "talk" }, S.girl, { hide: { R: true } })).draw(t);
     // his own hand on the wood: the fingers pull at the spoon, it tips up a little and falls back
     const li = 26 * tryU(t) + 2.5 * tryU(t) * Math.sin(t * 60), wr = [238, 1426 - li * 0.35], sh = boy.at.boy.shoulderR, ha = handAt("boy", "rest", { grip: [wr[0] + 66, wr[1] + 8 - li * 0.3], k: 310, ang: 6, fdir: 22, side: -1, grey: 0.95, owner: "boy.R" });
     const arm = cuff({ who: "boy", from: [sh[0] + 4, sh[1] + 14], via: [sh[0] - 118, 1362], to: ha.at.wrist, k: 310, cap: true, wax: 1, waxAt: [0.45, 0], owner: "boy.R" }), sp = PR.spoon({ x: wr[0] + 84, y: 1452 - li * 0.6, w: 190, ang: 4 - li * 0.6 });
     const mo = boy.at.boy.mouth, F = CU.spoonFeed({ t, u: lin(sa, sb - 0.1, t), bowl: [470, 1350], mouth: [mo[0] + 20, mo[1] + 8], from: [girl.at.girl.shoulderR[0], girl.at.girl.shoulderR[1] + 85], k: 285 });
-    return g({ z: lerp(1.03, 1.1, u), at: [470, 1050] }, R.back + lane(400, 1836, 1.1) + boy.svg + girl.svg + R.table + sp.svg + ha.svg + arm.svg + F.svg + R.front + R.light);
+    return g({ z: lerp(1.03, 1.1, u), at: [470, 1050] }, R.back + lane(400, 1836, 1.1) + boy.svg + clueFeet(boy.at.boy, 0.95) + girl.svg + R.table + sp.svg + ha.svg + arm.svg + F.svg + R.front + R.light);
   }
   const R = SH.kitchen("FEED", t), k = c.grip, u = over(k - 0.12, k + 0.1, t, 1.6), F = CU.chalkFist({ t, u, crumb: lin(k + 0.05, k + 0.75, t) });
   return g({ z: lerp(1.02, 1.12, ease(x.f0, x.f1, t)), at: [540, 1080], d: [0, -20] }, R.back + shift(0, Math.sin(t * 1.9) * 3, F.svg) + R.front + R.light);
@@ -120,8 +122,11 @@ function shot24(t, x) {
     const boy = on("24b", () => { const ref = {}, q = sit(T0, feast, () => ({ mud: 0 }), { a: person("boy"), ref, tower: [174, 1136] }, S.boy, { t0: T0 + 1.75, solids: (_, f) => f.solids }); ref.cam = q.cam; return q; }).draw(t);
     const lo = (q) => ease(T0 + 1.28, T0 + 1.42, q), girl = on("24g", () => sit(T0, "table", (q) => { const h = Math.abs(Math.sin((q - T0) * 9.5)); return { grey: 0.1, mud: 0.9, hide: { L: true }, face: { expr: "laugh", look: [-0.7, 0.8 * lo(q)] }, head: { nod: -3 * h * (1 - lo(q)) + 9 * lo(q), tilt: -3 + 2 * h } }; }, { a: person("girl"), sit: "talk" }, S.girl, { hide: { L: true } })).draw(t);
     // her LEFT hand goes to the ring in the flour: the next picture starts there. The right one stays under the table
-    const sh = girl.at.girl.shoulderL, u = over(T0 + 1.0, T0 + 1.5, t, 0.6), tip = L2([930, 1356], [812, 1424], u), H = handAt("girl", "walkFingers", { grip: tip, by: "tip", k: 285, ang: 142, side: -1, step: 0.2, fdir: 160, grey: 0.1, owner: "girl.L" }), A = cuff({ who: "girl", from: [sh[0] + 6, sh[1] + 34], via: [sh[0] + 62, 1262], to: H.at.wrist, k: 285, cap: true, owner: "girl.L" });
-    return g({ z: lerp(1.1, 1.16, ease(T0, x.f1, t)), at: [500, 700] }, R.back + girl.svg + boy.svg + R.table + H.svg + A.svg + R.front + R.light);
+    // The arm comes out from UNDER the shawl: shoulder and elbow lie under a flap of it, the forearm lies on the table toward us, the hand turns in to the flour
+    const u = over(T0 + 1.0, T0 + 1.5, t, 0.6), tip = L2([846, 1458], [790, 1418], u), H = handAt("girl", "walkFingers", { grip: tip, by: "tip", k: 285, ang: lerp(176, 168, u), side: -1, step: 0.2, fdir: 116, grey: 0.1, owner: "girl.L" }), A = cuff({ who: "girl", from: [926, 1236], via: [948, 1312], to: H.at.wrist, k: 285, wide: 2.1, cap: true, owner: "girl.L" });
+    const dy = girl.at.girl.shoulderL[1] - 1202, P = (L) => L.map(([a, b, c]) => (c ? [a, b + dy, c] : [a, b + dy])), side = P([[906, 1172], [942, 1190], [974, 1222], [996, 1264], [1008, 1300, 1], [972, 1318], [926, 1320], [884, 1306, 1], [880, 1274], [886, 1240]]), w = 8.5, hem = [[996, 1303], [968, 1314], [938, 1318], [906, 1312]];
+    const flap = hem.map(([a, b], i) => stroke([[a, b - 6], [a - 3, b + 12], [a - 1, b + 27]].map(([p, q]) => [p, q + dy]), 19, { a: 0, b: 0 }) + stroke([[a, b - 6], [a - 3, b + 12], [a - 1, b + 25]].map(([p, q]) => [p, q + dy]), 9, { col: i % 2 ? M.shawlD : M.shawl, a: 0, b: 0 })).join("") + form(rel([...side, [882, 1200 + dy]]), M.shawl, M.shawlD, w, { mv: [-9, -5], open: rel(side, false), inside: stroke(P([[884, 1284], [924, 1298], [968, 1295], [1004, 1278]]), 5, { col: M.shawlD, a: 0, b: 0 }) + [[930, 1222], [960, 1262], [914, 1262]].map(([a, b]) => `<path d="M${a} ${R1(b + dy + 12)}v-24m0 14q-10 -2 -11 -14m11 14q10 -2 11 -14" fill="none" stroke="${M.shawlL}" stroke-width="5" stroke-linecap="round"/>`).join("") });
+    return g({ z: lerp(1.1, 1.16, ease(T0, x.f1, t)), at: [500, 700] }, R.back + girl.svg + boy.svg + R.table + H.svg + A.svg + flap + R.front + R.light);
   }
   if (x.framing === "B") {
     const R = SH.kitchen("FLOUR", t), [a, b] = c.flourStep, u = t < a ? lerp(0.02, 0.18, ease(x.f0 - 0.08, a, t)) : lerp(0.18, 0.95, lin(a, b, t)), F = CU.fingersWalk({ t, u });

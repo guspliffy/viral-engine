@@ -82,10 +82,11 @@ function S10B(t, x) {
 }
 
 // ================================================================ 18  THE CIRCLE
+// the far half is drawn already; she does the NEAR half in two sweeps, always facing us: left to right (the ring closes), back again (it gets thick). NEAR = how far round to each side (deg, 0 = toward us)
 function S18A(t, x) {
-  const [a, b] = x.cues.circle, C = V.CIRCLE.A.circle, tilt = C.ry / C.rx, r = 1.5, k = 262, turn = keys([[a - 0.35, 0.5], [b, 1.72], [b + 1, 1.72]]), from = 131;
-  const q = on("18A", () => { const o = { a: person("girl"), u: turn, from, r, state: (v) => ({ mud: 0.12, face: { expr: "brave", look: [0.1, 0.7], blink: blinkAt(v, 3) } }) }, mk = (A) => stage("drawCircle", o, A, { tilt, t0: b }), A = [600, 760, k, 0], p = mk(A).cam.px([0, 0, 0]); return mk([A[0] + C.c[0] - p[0], A[1] + C.c[1] - p[1], k, 0]); }), g = q.draw(t), v = turn(t), R = r * q.cam.k;
-  const L = lane("CIRCLE.A", t, {}), ch = chalkLine({ ...chalkIn("CIRCLE.A", {}, true), rx: R, ry: R * tilt, a0: 90 - from, dir: -1, u: Math.min(1, v), double: clamp(v - 1) });
+  const [a, b] = x.cues.circle, C = V.CIRCLE.A.circle, tilt = C.ry / C.rx, r = 1.5, k = 262, NEAR = 60, s1 = keys([[a - 0.16, 0], [a + 0.72, 1]]), s2 = keys([[a + 0.78, 0], [b, 1]]), turn = (v) => ((s1(v) - s2(v)) * 2 * NEAR) / 360;
+  const q = on("18A", () => { const o = { a: person("girl"), u: turn, from: -NEAR, r, state: (v) => ({ mud: 0.12, face: { expr: { from: "brave", to: "decide", u: s2(v) }, look: [0.1, 0.7], blink: v < a + 0.3 ? 0 : blinkAt(v, 3) } }) }, mk = (A) => stage("drawCircle", o, A, { tilt, t0: b }), A = [600, 760, k, 0], p = mk(A).cam.px([0, 0, 0]); return mk([A[0] + C.c[0] - p[0], A[1] + C.c[1] - p[1], k, 0]); }), g = q.draw(t), R = r * q.cam.k, near = (2 * NEAR) / 360;
+  const L = lane("CIRCLE.A", t, {}), G = { ...chalkIn("CIRCLE.A", {}, true), rx: R, ry: R * tilt, a0: 90 - NEAR }, ch = chalkLine({ ...G, dir: -1, u: Math.min(1, 1 - near + near * s1(t)), double: 1 - near }) + (s2(t) > 0.01 ? chalkLine({ ...G, dir: 1, u: near * s2(t), thick: (G.thick ?? 40) * 1.45, seed: 53, wet: false }) : "");
   return cam({ z: 1.0 + 0.06 * ease(x.f0, x.f1, t), at: [540, 1240], roll: lerp(-1.6, 0.6, ease(x.f0, x.f1, t)) }, L.back + ch + L.mid + g.svg + L.front + L.light);
 }
 // the first of them, far back in the bend: one low pale cloth under four small flames
