@@ -11,7 +11,7 @@ const tubeOf = (C, w, o) => I.iceTube(C, w, { fine: 0, ...o });   // the slabs a
 const pts = (st) => (x, y, c) => c ? [st.x + x * st.k, st.y + y * st.k, 1] : [st.x + x * st.k, st.y + y * st.k];
 const pl = (Q, L) => L.map((p) => Q(...p)), breathe = (t, hz = 0.27) => Math.sin(t * 2 * PI * hz);
 const wrap = (y) => ((((y + 180) % 360) + 360) % 360) - 180;
-const face = (st, more) => snowFace({ x: st.x, y: st.y, k: st.k, t: st.t, yaw: st.yaw, pitch: st.pitch, roll: st.roll, expr: st.expr ?? "worried", look: st.look, talk: st.talk, blink: st.blink, seed: st.seed, sway: st.sway, tears: st.tears, rim: st.rim, warm: st.warm, from: st.from, drip: st.drip, eyes: st.eyes, snow: st.snow, ...more });
+const face = (st, more) => snowFace({ x: st.x, y: st.y, k: st.k, t: st.t, yaw: st.yaw, pitch: st.pitch, roll: st.roll, expr: st.expr ?? "worried", look: st.look, talk: st.talk, blink: st.blink, seed: st.seed, sway: st.sway, tears: st.tears, rim: st.rim, warm: st.warm, from: st.from, drip: st.drip, eyes: st.eyes, snow: st.snow, cloud: st.cloud, drop: st.drop, skin: st.skin, ...more });
 const rimOn = (P, st, w = 0.018) => st.rim && (st.rim.a ?? 1) > 0.02 ? brush(P, Math.max(4, w * st.k), st.rim.col ?? E.moonRim, st.rim.a ?? 1) : "";
 const crumbs = (L, t, k, sd) => { let d = ""; L.forEach(([x, y], i) => { for (let j = 0; j < 3; j++) { const u = (t * (0.55 + 0.3 * hash(i + j * 3 + sd)) + hash(i * 3 + j * 7 + sd)) % 1, r = k * 0.012 * (0.6 + hash(i * j + 2)) * (1 - u * 0.6); d += `M${R1(x + h2(i + j) * 0.05 * k + u * u * 0.1 * k - r)} ${R1(y + u * u * k * 0.9)}l${R1(r)} ${R1(-r)}l${R1(r)} ${R1(r)}l${R1(-r)} ${R1(r)}Z`; } }); return fillP(d, "#ffffff", 0.95); };
 const cap = (L, k, h, sd, o = {}) => I.snowCap(L, { k, h: h * k, seed: sd, n: L.length * 3, ...o });
@@ -57,7 +57,7 @@ function wetHair(F, k, t, sway) {
 const POSES = {
   // OPEN, HIGH: over her shoulder, from behind; what she looks at shines through her
   shoulder(st) {
-    const s2 = { ...st, bodyYaw: st.bodyYaw ?? lerp(180 * Math.sign(st.yaw || 1), st.yaw, 0.4) }, b = body(s2), f = face(st), q = neckScarf(s2);
+    const s2 = { ...st, bodyYaw: st.bodyYaw ?? lerp(180 * Math.sign(st.yaw || 1), st.yaw, 0.4) }, b = body(s2, { holes: st.holes }), f = face(st), q = neckScarf(s2);
     return { back: "", front: `<g opacity="${st.solid ?? 0.9}">${q.back}${b.svg}</g>` + f.back + q.front + `<g opacity="0.96">${f.front}</g>` + crumbs([b.B(-0.8, 1.2), b.B(0.8, 1.2)], st.t ?? 0, st.k, 3), claws: "", at: { ...f.at, shoulderL: b.B(-0.72, 0.76), shoulderR: b.B(0.72, 0.76), scarfEnd: q.at.end2 } };
   },
   // THROUGH: the whole back; burst 0..1 (he runs through: .5 = only flakes); st.yaw 180 -> ~20 turns her round to us
