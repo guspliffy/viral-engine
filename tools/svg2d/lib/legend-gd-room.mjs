@@ -1,6 +1,7 @@
 import * as GD from "./legend-gd-look.mjs";
 import { DRAW1 } from "./legend-gd-room-views1.mjs";
-const DRAW = { ...DRAW1 };
+import { DRAW2 } from "./legend-gd-room-views2.mjs";
+const DRAW = { ...DRAW1, ...DRAW2 };
 export const VIEWS = () => Object.keys(DRAW);
 export function room(view, t = 0, o = {}) {
   const st = { lamp: 1, door: 1, dawn: 0, past: 0, rock: 0, ...o }, r = DRAW[view](t, st), pack = (s) => (s ? GD.compact(s, { id: GD.uid("c") }) : "");
