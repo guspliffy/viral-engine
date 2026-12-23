@@ -46,3 +46,5 @@ if (cmd === "one") await sheet(`one-${arg("--view", "ABOVE")}`, [frame(arg("--vi
 if (cmd === "water") await sheet("fy-water", [...[0, 0.1, 0.25, 0.5, 0.75].map((w) => frame("RAIL", T0 + w, { open: 1, hug: 1, water: w, crack: 1, label: `RAIL open ${w}` })), ...[0, 0.1, 0.25, 0.5, 0.75].map((w) => frame("THREE", T0 + w, { part: "a", water: w, crack: 1, leak: 1, label: `THREE ${w}` }))], 5, h0);
 
 if (cmd === "floor") await sheet("fy-floor", [{ crack: 0.3, label: "9b .3" }, { crack: 1, label: "9b 1" }, { crack: 1, bead: 1, label: "bead" }, { crack: 1, bead: 1, run: 0.8, label: "run" }, { film: 0.35, label: "13a film .35" }, { film: 0.75, label: "film .75" }, { crack: 1, jet: 0.35, water: 0.1, label: "jet .35" }, { crack: 1, jet: 1, film: 1.6, label: "jet 1" }].map((o, i) => frame("FLOOR", T0 + i * 0.3, o)), 4, h0);
+
+if (cmd === "mix") { const L = JSON.parse(arg("--l")); await sheet("mix", L.map(([v, o]) => frame(v, T0 + (o.dt ?? 0), { empty: A.includes("--empty"), ...o })), +arg("--cols", 4), h0); }
