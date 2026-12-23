@@ -147,7 +147,7 @@ export function hole(t, s) {
 }
 // ================================================================ HOLD (33)
 export function holdIt(t, s) {
-  const S = SH.shore("HOLD", t, {}), m = make("ch", () => FM.cheek({ a: NAMI, b: GRAN, stop: s.stop, faceB: (q) => ({ talk: s.talk(q), tears0: 0.6 }) })), c = make("cch", () => aimCam(m, 1, V.HOLD.heads.nami)), f = m.at(t);
+  const S = SH.shore("HOLD", t, {}), m = make("ch", () => FM.cheek({ a: NAMI, b: GRAN, stop: s.stop, hold: { phi: 30, h: -0.03, up: 0.07, out: 0.25, aim: [-0.7, -0.6, 0.3], pole: [-1, -0.5, 0.4] }, faceB: (q) => ({ talk: s.talk(q), tears0: 0.6 }) })), c = make("cch", () => aimCam(m, 1, V.HOLD.heads.nami)), f = m.at(t);
   return G(FP.cam(s.z, s.at, s.drift), S.back + S.mid + scene(f.people, f.solids, c).svg + S.front + scr(S.light));
 }
 // ================================================================ LAST (34, 35)
