@@ -59,7 +59,7 @@ function used(ids) {   // which folklore videos name each id
 async function build() {
   const lib = new Map(), banned = [], put = (id, o) => lib.has(id) || lib.set(id, o);
   for (const [dir, kind] of [["assets/sfx/real", "sfx"], ["assets/music/cues", "music"], ["assets/sfx/ai", "sfx"], ["assets/music/ai", "music"]])
-    for (const s of json(`${dir}/manifest.json`).sounds) if (s.files?.length) put(s.id, { id: s.id, kind, event: s.event || "music", moods: s.moods, says: s.says && s.moods ? s.says : String([s.prompt].flat()[0] || "").replace(/,? (no|without) [^,.]*/g, "").slice(0, 110),
+    for (const s of json(`${dir}/manifest.json`).sounds) if ((s.files ??= s.takes?.map((t) => t.file))?.length) put(s.id, { id: s.id, kind, event: s.event || "music", moods: s.moods, says: s.says && s.moods ? s.says : String([s.prompt].flat()[0] || "").replace(/,? (no|without) [^,.]*/g, "").slice(0, 110),
       from: dir.split("/").pop(), marks: s.takes?.length && s.hit === undefined ? null : s.hit, files: s.files.map((f) => `${dir}/${f}`) });
   const cat = json("assets/sfx/catalog.json").sounds;
   for (const [id, c] of Object.entries(cat)) if (!lib.has(id) && c.files?.some((f) => f.startsWith("kenney/"))) banned.push(id);
