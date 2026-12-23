@@ -108,12 +108,28 @@ export function table(st = {}) {
 export function hands(st = {}) {
   const t = st.t ?? 0, H = TH.room("HANDS", t, { ...st.house }), m = move("warm", () => ADI_MOVES.warmHands({ a: mom(2), b: kid() })); mom(2); kid();
   const f = m.at({ t, rub: 1, ...st.q }), [a, b] = f.people; a.face = { ...a.face, expr: "weak", ...st.mom }; b.face = { ...b.face, expr: "worried", ...st.adi }; a.rim = { side: 1, col: E.moonRim, a: .8 }; b.rim = { side: -1, col: E.moonRim, a: .8 };
-  const c = H.at("crack"), e = st.eyes ?? 0; return cam(st, H.out + H.back + (e > 0 ? crackEyes(c.x, c.y + (st.eyeDy ?? 0), e, st.glint ?? 0, t) : "") + H.mid + scene(f.people, f.solids, camera({ ...m.cam, t })).svg + H.front + H.light);
+  const c = H.at("crack"); return cam(st, H.out + H.back + crackHole(c.x + 4, c.y + (st.eyeDy ?? 0), st.eyes ?? 0, st.glint ?? 0, t) + H.mid + scene(f.people, f.solids, camera({ ...m.cam, t })).svg + H.front + H.light);
 }
-// what listens in the crack: ONE red point, ONE silver glint, nothing else
-function crackEyes(x, y, a, g, t) {
-  x += 2; const o = (r, s) => path(PR.oval(0, 0, r, r * .96, s, .05, 9)), st = (r, q) => `M${-r} 0L${-r * q} ${-r * q}L0 ${-r * 1.25}L${r * q} ${-r * q}L${r} 0L${r * q} ${r * q}L0 ${r * 1.25}L${-r * q} ${r * q}Z`;
-  return `<g transform="translate(${R1(x)} ${R1(y)})"><g transform="translate(-4 -12) scale(${R1(a * 10) / 10} 1)"><path d="${o(20, 3)}" fill="${mix(E.red, E.black, .62)}"/><path d="${o(13, 4)}" fill="${E.red}"/><path d="${o(4.4, 5)}" transform="translate(-2 -3)" fill="${E.redGlow}"/></g>` + (g > 0 ? `<g transform="translate(3 30)"><path d="${o(9, 6)}" fill="${M.silverD}" opacity="${R1(g * 10) / 10}"/><path d="${st(27 * g, .18)}" fill="${E.glint}"/></g>` : "") + "</g>";
+// the crack itself, wide and torn: broken board edges, behind them deep dark, the rim of the open jar just to be seen, and over it what listens: the red point and the silver glint SIDE BY SIDE, needles below.
+// a 0..1 = its lids open (nothing is to be seen before), g 0..1 (a bit over 1) = the glint; the head behind the boards leans by `tilt` deg
+const CRL = [[4, -238], [-3, -186], [-9, -134], [-19, -164, 1], [-27, -98], [-33, -50], [-45, -92, 1], [-54, -14], [-56, 38], [-52, 86], [-47, 132, 1], [-37, 98], [-29, 150], [-24, 190, 1], [-13, 160], [-5, 206], [2, 234]], CRR = [[9, -234], [13, -196], [20, -214, 1], [27, -146], [32, -100], [47, -136, 1], [53, -56], [59, 8], [56, 62], [50, 118, 1], [41, 84], [35, 136], [30, 180, 1], [20, 148], [13, 198], [6, 230]];
+function crackHole(x, y, a, g, t, tilt = -7) {
+  const T = (L, f = 1, d = 0) => L.map(([u, v, c]) => [x + u * f + d, y + v, ...(c ? [c] : [])]), hole = path([...T(CRL), ...T(CRR).reverse()]), o = (r, s, q = .96) => path(PR.oval(0, 0, r, r * q, s, .05, 9)), stub = (r, q) => `M${-r} 0L${-r * q} ${-r * q}L0 ${-r * 1.25}L${r * q} ${-r * q}L${r} 0L${r * q} ${r * q}L0 ${r * 1.25}L${-r * q} ${r * q}Z`, sm2 = (v) => Math.round(v * 100) / 100, OA = (v) => (v < .995 ? ` opacity="${sm2(v)}"` : "");
+  // the torn wood: a pale broken face on both edges, splinters, the board's own dark round it
+  let s = fillP(path([...T(CRL, 1.32, -7), ...T(CRR, 1.3, 9).reverse()]), M.wallD, .9) + fillP(path([...T(CRL, 1.16, -7), ...T(CRL).reverse()]), mix(M.wallL, M.moonL ?? M.wallL, .25)) + fillP(path([...T(CRR, 1.12, 6), ...T(CRR).reverse()]), M.wallL, .75);
+  s += [[-68, -70, 22], [-74, 60, 30], [-48, 150, 18], [70, -90, -20], [76, 40, -24], [52, 128, -18]].map(([u, v, l]) => stroke([[x + u, y + v], [x + u + l * .5, y + v + 4], [x + u + l, y + v - 3]], 5, M.wallD)).join("");
+  const deep = mix(M.night, E.black, .8), brown = mix(M.jar ?? M.wood, E.black, .72);
+  let i = fillP(path([[x - 90, y - 240, 1], [x + 90, y - 240, 1], [x + 90, y + 240, 1], [x - 90, y + 240, 1]]), E.black) + fillP(path([[x - 16, y - 200], [x + 34, y - 160], [x + 46, y - 60], [x + 10, y - 20], [x - 30, y - 80]]), deep, .7);
+  // the open mouth of the jar: its far lip, black inside, the near lip a little lighter, the belly below
+  i += fillP(path([[x - 100, y + 100], [x - 60, y + 86], [x + 60, y + 86], [x + 100, y + 100], [x + 100, y + 250, 1], [x - 100, y + 250, 1]]), mix(brown, E.black, .35)) + stroke([[x - 100, y + 98], [x - 50, y + 82], [x, y + 78], [x + 50, y + 82], [x + 100, y + 98]], 7, mix(brown, E.moonRim, .16)) + fillP(path([[x - 96, y + 104], [x - 40, y + 90], [x + 40, y + 90], [x + 96, y + 104], [x + 44, y + 120], [x - 44, y + 120]]), E.black) + stroke([[x - 100, y + 104], [x - 50, y + 122], [x, y + 127], [x + 50, y + 122], [x + 100, y + 104]], 10, mix(brown, E.moonRim, .3)) + stroke([[x - 40, y + 146], [x - 34, y + 176], [x - 22, y + 204]], 7, mix(brown, E.moonRim, .18));
+  if (a > .01) {
+    const lid = sm2(eio(a)), lid2 = sm2(eio(a * 1.3 - .3)), up = eio(a * 1.6 - .6);
+    let h = `<g${OA(up)}>` + fillP(path([[-60, -30], [-34, -62], [4, -56], [38, -64], [62, -30], [58, 20], [34, 56], [2, 66], [-32, 56], [-58, 20]]), mix(M.night, E.black, .72)) + fillP(path([[-58, -40], [-40, -28], [-8, -14], [6, -16], [40, -30], [60, -42], [40, -8], [10, 14], [-6, 14], [-40, -6]]), E.black, .8);
+    for (const [u, l, b] of [[-37, 20, -3], [-26, 44, 3], [-13, 27, -3], [-3, 33, 2], [9, 22, 2], [18, 52, -4], [31, 26, 3], [40, 18, -2]]) h += fillP(path([[u - 4, 37, 1], [u + 4, 36, 1], [u + 2 + b, 38 + l * .55], [u + b, 38 + l, 1], [u - 2.5 + b, 38 + l * .55]]), mix(M.silverD, E.black, .55));
+    h += "</g>" + `<g transform="translate(-25 0) scale(1 ${lid})"><path d="${o(23, 3)}" fill="${mix(E.red, E.black, .86)}"/><path d="${o(17, 9)}" fill="${E.black}"/><path d="${o(11.5, 4)}" fill="${E.red}"/><path d="${o(5.5, 5)}" transform="translate(-1 -1)" fill="${E.redGlow}"/></g>` + `<g transform="translate(26 -1) scale(1 ${lid2})"><path d="${o(21, 6)}" fill="${mix(M.silverD, E.black, .72)}"/><path d="${o(14, 7)}" fill="${mix(M.silverD, E.black, .25)}"/></g>` + (g > .02 ? `<path transform="translate(26 -3)" d="${stub(sm2(29 * g), .15)}" fill="${E.glint}"/>` : "");
+    i += `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${tilt})">${h}</g>`;
+  }
+  return s + clipped(hole, i + stroke(T(CRL).slice(2, -2).map((p) => [p[0] + 7, p[1]]), 9, E.black, .6)) + inkP(hole, 6);
 }
 // ---------------------------------------------------------------- 16 JARW: "No more."
 const jarSolid = (id, x, y, w, h, svg, wz, foot3) => ({ id, z: (c) => c.z(foot3), svg: () => svg, sign: (p, c) => { const s = c.px(p); return Math.abs(s[0] - x) < w * .56 && s[1] > y && s[1] < y + h ? (c.z(p) > c.z(foot3) + wz ? 1 : -1) : 0; }, inside: () => 0 });
@@ -267,8 +283,8 @@ const S = {
   },
   12(t, x) {
     const L = x.LINE.L11, too = x.word("L11", 5), e = x.cues.crackEyes, s = t - x.t0, lk = mv(t, L.at - .16, .4);
-    return hands({ t: s + 1, cam: push(x, 1.1, 1.16, [545, 1000]), q: { rub: keys(t, [[x.t0, 1], [x.t0 + .1, 0], [L.at + .2, 0], [L.at + .5, .55], [e, .55], [e + .3, 0]]), blow: mv(t, x.t0 + .05, .22) * (1 - mv(t, L.at - .2, .3)), look: lk },
-      adi: { expr: { from: { name: "breatheOut", open: .4 }, to: "worried", u: mv(t, L.at - .2, .25) }, talk: x.talk("L11", t), look: [.7, lerp(.6, -.65, mv(t, L.at - .25, .1))] }, mom: { expr: { from: "weak", to: "kindLie", u: mv(t, too - .1, .4) }, look: [-.7, .3] }, eyes: mv(t, e - .02, .12), glint: back(t, e + .1, .3, .3) });
+    return hands({ t: s + 1, cam: push(x, 1.1, 1.16, [545, 1000]), q: { rub: keys(t, [[x.t0, 1], [x.t0 + .1, 0], [L.at + .2, 0], [L.at + .5, .55], [e - .4, .55], [e - .06, 0]]), blow: mv(t, x.t0 + .05, .22) * (1 - mv(t, L.at - .2, .3)), look: lk },
+      adi: { expr: { from: { name: "breatheOut", open: .4 }, to: "worried", u: mv(t, L.at - .2, .25) }, talk: x.talk("L11", t), look: [.7, lerp(.6, -.65, mv(t, L.at - .25, .1))] }, mom: { expr: { from: "weak", to: "kindLie", u: mv(t, too - .1, .4) }, look: [-.7, .3] }, eyes: lin(t, e - .02, .3), glint: (.82 + .06 * Math.sin(t * 5)) * back(t, e + .2, .32, .35) });
   },
   16(t, x) {
     const [w0, w1] = x.cues.wind, on = x.cues.stoneOn, L = x.LINE.L14, w = clamp((t - w0) / (w1 - w0 - .38)), pl = mv(t, w1 - .4, .2) * (1 - mv(t, w1 - .14, .14)), dn = mv(t, w1 - .12, .34), st = t < w1 + .2 ? null : lin(t, w1 + .2, on - w1 - .2);
