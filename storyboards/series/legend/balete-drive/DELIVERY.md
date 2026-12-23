@@ -41,6 +41,6 @@ Design is over target: seven new things to draw, and the usage limit stopped all
 Time: build go 13:59, delivery about 00:15 Berlin; about 4 h 15 of it worked, the rest was two usage-limit pauses.
 
 ## Improvement loop
-- Ledger row: docs/LEDGER.md, 2026-12-24 legend-balete-drive.
+- Clip PR: #578. Ledger row: docs/LEDGER.md, 2026-12-24 legend-balete-drive.
 - On test: one check + fix run, only the director calls a limb finding meant (#546/#556). Verdict: works. The coder had passed a loose forearm in two shots, the enlarged look caught it before the render.
-- Next fix offered: a farm machine that hangs in its set-up is stopped after 6 minutes and tries again (own small PR, waits for "add them").
+- Next fix offered: a farm machine that hangs in its set-up is stopped after 6 minutes and tries again (PR #579, waits for "add them").
