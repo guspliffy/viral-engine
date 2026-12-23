@@ -41,13 +41,13 @@ function s17(t, x) { GD.mood("cold"); const s = x.s, a = V.BEDSIDE.at, god = x.w
   const C = baby("held", { ...a.b, t, reach: Math.min(1, reach) + wave, air: [a.air.x + 14 * Math.sin(t * 5), a.air.y - 18 - 22 * Math.max(0, Math.sin(t * 7))], expr: mixE("calm", "delight", S(s, 0.6, 1)) });
   const A = anna("sit", { ...a.a, t, expr: "pressed", baby: true, seat: C.at.seat, back: C.at.back, talk: x.talk("L13", t), yaw: a.a.yaw - 5 * S(s, 0, 0.5) + 6 * S(s, 1.6, 2.2), pitch: (a.a.pitch ?? 0) + 5 * S(s, 1.7, 2.1) - 4 * S(s, 2.5, 3), look: [-0.35, -0.25 + 0.5 * S(s, 1.65, 1.8) * (1 - S(s, 2.35, 2.5))] });
   const J = jakob("edge", { ...a.j, t, streak: 1, expr: mixE("tired", "noAnswer", S(s, god + 0.1, god + 0.6)), yaw: a.j.yaw + 16 * hd, pitch: 9 * hd + 3 * back, look: [0.35 + 0.6 * eyes, -0.1 + 0.15 * eyes] });
-  return cam(1 + 0.05 * S(s, -0.4, 4.8), [720, 1040], -10 * S(s, 0, 4.4), 0, R.back + R.mid + bf(A) + R.front + quiltFrost(R, 1, t) + bf(C) + A.hands + (C.hands ?? "") + all(J) + R.over); }
+  const q = S(s, 1.8, 4.3); return see(1.02 + 0.02 * S(s, -0.4, 2.4) + 0.05 * q, mid([540, 1000], [622, 1010], q), [540, 1000], R.back + R.mid + bf(A) + R.front + quiltFrost(R, 1, t) + bf(C) + A.hands + (C.hands ?? "") + all(J) + R.over); }
 
 // ================================================================ 18 he lies down head to foot
 function s18(t, x) { GD.mood("hope"); const s = x.s, a = V.SIDEBED.at, u = K(s, [[-0.1, 0.02], [0.5, 0.2], [2.15, 1]]), R = GR.room("SIDEBED", t, { mound: S(s, 1.45, 2.55) });
   const J = jakob("lieDown", { ...a.j0, t, u, to: a.j1, wear: "night", streak: 1, expr: mixE("tired", "relief", S(s, 1.8, 2.3)) });
   const A = anna("propped", { ...a.a, t, expr: mixE("puzzled", "smile", 0.6 * S(s, 2.4, 3)), pitch: (a.a.pitch ?? 0) + 5 * S(s, 0.7, 1.9), look: [0.4, -0.35 + 0.5 * S(s, 0.6, 1.7)] });
-  return cam(1.06 + 0.1 * S(s, 0, 3.6), [560, 1180], 0, 20 * S(s, 0.4, 2.4), R.back + bf(J) + R.mid + bf(A) + R.front + quiltFrost(R, 0.5, t, { size: 70 }) + J.hands + A.hands + R.over); }
+  return cam(1.1 + 0.06 * S(s, 0, 3.6), [560, 1180], 0, -148 + 12 * S(s, 0.4, 2.4), R.back + bf(J) + R.mid + bf(A) + R.front + quiltFrost(R, 0.5, t, { size: 70 }) + J.hands + A.hands + R.over); }
 
 // ================================================================ 19 the playing card
 function s19(t, x) { GD.mood("hope"); const s = x.s, w = x.word("L15", "Nowhere") - x.t0, q = O(s, w - 0.1, w + 1.35, 0.03), a = V.TOPCARD.at, R = GR.room("TOPCARD", t, { turn: 8 * q });
@@ -115,7 +115,7 @@ function s24(t, x) { const s = x.fs, a = V.LEDGE.at, f1 = xy(a.finger), f2 = xy(
   if (x.framing === "A") { const tw = x.word("L20", "tall") - x.f0, u = O(s, 0.45, tw + 0.12, 0.025), p = [lerp(f1[0] + 560, f1[0], u), lerp(f1[1] - 620, f1[1], u) + 5 * Math.sin(t * 1.3)];
     return cam(1 + 0.05 * S(s, -0.3, 2.6), [560, 1000], 0, 0, ledge(t, { finger: p, tall: { lean: 0.28 * S(s, 0.9, tw + 0.1) }, stump: {}, little: {} })); }
   const he = x.word("L20", "hers.") - x.f0, at = 0.72 + 0.28 * S(s, -0.25, 0.32), dip = K(s, [[he - 0.12, 0], [he + 0.12, 1], [he + 0.55, 0.75]]), p = [lerp(f1[0], f2[0], at), lerp(f1[1], f2[1], at) + 40 * dip];
-  const q = S(s, -0.2, 1.7); return see(1.08 + 0.22 * q, mid([540, 1100], [400, 1200], q), mid([540, 1100], [470, 1120], q), ledge(t, { finger: p, stump: { power: 0.55 - 0.2 * dip, lean: -0.3 * dip } })); }
+  const q = S(s, -0.2, 1.7); return see(1.08 + 0.22 * q, mid([540, 1100], [400, 1200], q), mid([540, 1100], [470, 1175], q), ledge(t, { finger: p, stump: { power: 0.55 - 0.2 * dip, lean: -0.3 * dip } })); }
 
 // ================================================================ 25 he takes it: the frost melts off him
 function s25(t, x) { GD.mood("cave"); const s = x.s, a = V.CAVETWO.at, C = CV.cave("CAVETWO", t, {}), bk = x.word("L21", "back.") - x.t0, take = clamp((s - (bk - 0.05)) / 0.85), melt = 1 - S(s, bk + 0.55, bk + 1.55), turn = clamp((s - 2.75) / 0.95), hold = S(s, bk + 0.5, bk + 0.75);
@@ -134,9 +134,9 @@ function s26(t, x) { const s = x.fs, a = V.LEDGE.at;
   const q = S(s, -0.3, 3.93); return see(lerp(1.08, 1.42, q), mid([540, 960], [760, 1250], q), mid([540, 960], [560, 1080], q), ledge(t, { tall: null, little: { lean }, shield: { dx: 26 * (1 - near) - 10 * S(s, co, co + 0.9), dy: -14 * (1 - near) + 5 * Math.sin(t * 0.9), da: 4 * (1 - near) } })); }
 
 // ================================================================ 27 he gives it back
-function s27(t, x) { const s = x.s, gone = S(s, 0, 0.62), u = K(s, [[-0.12, 0.05], [0.95, 1]]), rest = clamp((s - 1.05) / 0.4), away = clamp((s - 1.72) / 0.5);
+function s27(t, x) { const s = x.s, gone = S(s, 0, 0.62), u = K(s, [[-0.12, 0.05], [0.95, 1]]), rest = clamp((s - 0.98) / 0.78), away = clamp((s - 1.95) / 0.55);
   const q = S(s, -0.05, 0.85), e = S(s, 1.35, 2.75);   // starts where 26B stands, draws back as the tall candle comes home, ends on the stump
-  return see(lerp(1.42, 1.05, q) + 0.14 * e, mid(mid([760, 1250], [540, 960], q), [400, 1150], e), mid(mid([560, 1080], [540, 960], q), [440, 1110], e), ledge(t, { puts: { u, rest, away, frost: S(s, 1.3, 1.75) }, stump: { out: clamp((s - 1.55) / 0.95) }, little: { lean: 0.74 * (1 - S(s, 0.1, 0.7)) }, shield: gone < 1 ? { dx: -10 + 520 * gone, dy: 5 * Math.sin(t * 0.9) - 60 * gone } : null })); }
+  return see(lerp(1.42, 1.05, q) + 0.14 * e, mid(mid([760, 1250], [540, 960], q), [400, 1150], e), mid(mid([560, 1080], [540, 960], q), [440, 1110], e), ledge(t, { puts: { u, rest, away, frost: S(s, 1.5, 1.92) }, stump: { out: clamp((s - 1.6) / 0.95) }, little: { lean: 0.74 * (1 - S(s, 0.1, 0.7)) }, shield: gone < 1 ? { dx: -10 + 520 * gone, dy: 5 * Math.sin(t * 0.9) - 60 * gone } : null })); }
 
 // ================================================================ 28 a new stump on his coat
 const s28 = (t, x) => { GD.mood("cave"); return cam(1.02 + 0.4 * S(x.s, 0.2, 2.4) + 0.02 * S(x.s, 1.6, 3), [550, 1060], 0, -40 * S(x.s, 0.3, 2.4), DH.coatClose({ t, smoke: clamp(0.12 + x.s / 1.25), reveal: clamp((x.s - 0.7) / 1.15) })); };
