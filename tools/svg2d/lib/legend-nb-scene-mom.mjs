@@ -98,14 +98,14 @@ function s18(x) {
 // =====================================================================================================================================
 const W19 = N.umbrellaWalk({ a: MOM, turn: 1.2, stay: 1.0 }), WAVE = MOVES.wave ? MOVES.wave({ a: RAVI, stay: true }) : MV.standR;
 function s19(x) {
-  const s = x.s, t = x.t, bolt = s > 2.5 && s < 2.7 ? (s < 2.57 ? 1 : s < 2.6 ? .35 : .85) : 0, gust = .35 + .65 * bump((s - 1.1) / 1.1), S = LN.lane("DUSK", t, { open: .3, wind: gust, bolt: bolt * .7, marks: 0 });
+  const s = x.s, t = x.t, bolt = s > 2.5 && s < 2.7 ? (s < 2.57 ? 1 : s < 2.6 ? .35 : .85) : 0, gust = .35 + .65 * bump((s - 1.1) / 1.1), S = LN.lane("DUSK", t, { open: .3, wind: gust, bolt: bolt * .35, marks: 0 });
   const f = W19.at(s), st = f.people[0], f0 = W19.at(1.6), [mx, my, k] = V.DUSK.people.mom, c = cam(f0.people[0], [mx - 105, my + 50, k * .87], -128); st.face = { ...st.face, expr: ex(s, [[0, "hurry"], [1.2, "smileBack", .35], [2.2, "hurry", .4]]), talk: x.talk("L18", t), light: 1 };
   const g = c.px(f.at.grip), g2 = c.px(add(f.at.grip, f.at.shaft)), ang = Math.atan2(g2[0] - g[0], g[1] - g2[1]) * 57.3, U = NX.umbrella({ x: g[0], y: g[1], k: 145, ang: clamp(ang, -40, 40) * .5 + 6 * gust, view: "side", wind: gust, t });
   const um = held("umb", MOM, "R", [f.at.grip, add(f.at.grip, f.at.shaft)], () => U.svg);
   const [ax, ay, ak] = V.DUSK.people.asha, [rx, ry, rk] = V.DUSK.people.ravi, A = MV.stand.at(s + 1).people[0], B = WAVE.at(s + .5).people[0], ca = cam(MV.stand.at(1).people[0], [ax, ay, ak], -32), cb = cam(MV.standR.at(1).people[0], [rx, ry, rk], -28);
   A.face = { expr: "worried", look: [-.8, 0], blink: blinkAt(t, 3), light: 1 }; B.face = { expr: "hope", look: [-.8, 0], blink: blinkAt(t, 5), light: 1 };
   // for these frames something bent stands on their own roof, black against the lit sky
-  let far = ""; if (bolt > .5) { const id = NB.uid("k"), w = witch("read", { x: 800, y: 545, k: 80, t, tip: [880, 640], points: { on: 0 }, flip: false }), p = w.at; far = `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values=".2 0 0 0 .03 0 .2 0 0 .02 0 0 .24 0 .08 0 0 0 1 0"/></filter><g filter="url(#${id})">${w.back + w.front + w.handsUnder + w.hands}</g>` + [p.hole1, p.hole2].map((q) => (q ? `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="5" fill="${E.point}"/>` : "")).join(""); }
+  let far = ""; if (bolt > .5) { const id = NB.uid("k"), w = witch("read", { x: 812, y: 468, k: 80, t, tip: [905, 585], points: { on: 0 }, flip: false }), p = w.at; far = `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values=".2 0 0 0 .03 0 .2 0 0 .02 0 0 .24 0 .08 0 0 0 1 0"/></filter><g filter="url(#${id})">${w.back + w.front + w.handsUnder + w.hands}</g>` + [p.hole1, p.hole2].map((q) => (q ? `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="5" fill="${E.point}"/>` : "")).join(""); }
   return wrap({ z: lerp(1, 1.045, x.u), at: [560, 1050] }, S.back + far + contact(A, ca) + contact(B, cb) + paint(A, ca, { dir: 1, sh: 6 }) + paint(B, cb, { dir: 1, sh: 6 }) + S.mid + contact(st, c) + U.back + paint(st, c, { solids: [um], dir: -1, sh: 15, col: mix(M.sky2, "#ffffff", .35), amt: .4 }) + U.front + S.front + S.light);
 }
 
@@ -142,23 +142,26 @@ function sheet(t, a, seed = 1) { let d = "", e = ""; for (let i = 0; i < 54; i++
 // =====================================================================================================================================
 const HG = { run: N.runIn({ a: ASHA, from: 3, time: .95 }), hug: N.hugBack({ a: ASHA }), fear: N.horror({ a: RAVI, at: 2.45 }) };
 const warmLit = (svg, k, o) => lit(svg, { dir: -1, sh: .05 * k, ink: Math.max(3, .02 * k), w: Math.max(2.4, .012 * k), ...o });
-function ravi27(R, s, t, f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
+function ravi27(f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
+// the lamp falls full on her: her rotten yellow is Mom's clean yellow at first sight
+const lampOn = (svg) => { const id = NB.uid("y"); return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values="1.22 .1 0 0 .02 .27 .92 0 0 .01 .06 0 .8 0 0 0 0 0 1 0"/></filter><g filter="url(#${id})">${svg}</g>`; };
 function s26(x) {
-  const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: .6 * bump((s - .02) / .3) });
-  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.08 * wk, wy + .82 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: lerp(.45, 1, seg(s, .05, .5)) - .25 * seg(s, 1.1, 1.7), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
+  const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: 0 });
+  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.08 * wk, wy + .82 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58) - .6 * seg(s, .95, 1.5), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
   const U = NX.umbrella({ x: grip[0], y: grip[1], k: 118, ang: -14, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
-  const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 690, g), lerp(1120, 1040, g), lerp(300, 212, g)], 172);
+  const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 752, g), lerp(1120, 1046, g), lerp(300, 212, g)], 172);
   st.face = { ...st.face, talk: x.talk("L24", t) };
   const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
-  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [720, 900] }, R.back + `<clipPath id="${id}"><path d="${R.doorClip}"/></clipPath><g clip-path="url(#${id})">${U.back}</g>` + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + NX.shadowUnder(wx, 1545, 360) + warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk) + U.front + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
+  return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><clipPath id="${id}"><path d="${R.doorClip}"/></clipPath><g clip-path="url(#${id}b)"><g clip-path="url(#${id})">${U.back}</g>${NX.shadowUnder(wx, 1545, 360)}${lampOn(warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk))}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
 }
 function s27(x) {
   const s = x.s, t = x.t, dn = -46 * (1 - seg(s, 0, .34)) + 3 * Math.sin(s * 1.9), [wx, wy, wk] = V.HUG.people.witch, [ax, ay, ak] = V.HUG.people.asha;
   const um = NX.umbrella({ view: "lying", x: 945, y: 1190 - 26 * bump(s / .22), k: 105, wet: 1, ang: 10 * Math.exp(-s * 5) * Math.sin(s * 16), t }), R = NR.room("HUG", t, { open: 1, bar: null, lamp: .7, rain: 1, outside: um.back + um.svg + um.front });
+  const rv = HG.fear.at(s); rv.people[0].face = { ...rv.people[0].face, expr: ex(s, [[0, "serious"], [1.15, { name: "startled", mo: .02 }, .3], [2.36, "horror", .15]]), look: [tk(s, [[0, .8], [1.1, .8], [1.3, .9]]), tk(s, [[0, -.1], [1.1, -.1], [1.3, .15]])], light: -1 };
   const f = HG.hug.at(s + .5), st = f.people[0], c = cam(HG.hug.at(3).people[0], [ax, ay, ak], 172); c.y += dn * .8; st.face = { ...st.face, light: -1 };
-  const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 6, bk[1] + 40], tip = [sp[5][0] - 4, sp[5][1] - 8];
+  const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 10, bk[1] + 96], tip = [sp[5][0] - 2, sp[5][1] - 84];
   const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.72, 1, .5]]), talk: x.talk("L25", t), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
-  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [600, 1080] }, R.back + R.mid + ravi27(R, s, t, HG.fear.at(s)) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder + w.hands, wk, { sh: 7 }) + R.front + R.light);
+  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [600, 1080] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
 }
 
 const DRAW = { 10: s10, "12A": s12A, 18: s18, 19: s19, 20: s20, 26: s26, 27: s27, 28: s28 };
