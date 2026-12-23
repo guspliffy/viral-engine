@@ -205,7 +205,7 @@ export function breath(t, o = {}) {
   air(); const pk = o.pull ? clamp(o.pullK ?? 1) : 0; let s = "";
   for (const p of JB.puffs({ ...o, t })) { const x = typeof o.x === "function" ? o.x(p.born) : o.x, y = typeof o.y === "function" ? o.y(p.born) : o.y, dir = (o.dir ?? -15) + (p.dir ?? 0);
     s += JB.cloud({ x, y, dir, u: p.u, size: p.size, seed: p.seed, op: (o.op ?? 1) * (1 - 0.35 * pk * ss(0.35, 0.8, p.u)) });
-    if (pk > 0.02) for (let i = 0; i < 16; i++) { const b = 0.28 + 0.4 * hash(p.seed + i * 1.7), v = (p.u - b) / 0.32; if (v <= 0 || v >= 1) continue; const a = dir * D, q = p.size * (0.35 + 0.65 * hash(p.seed + i * 3.1)), z = p.size * 0.5 * (hash(p.seed + i * 4.7) - 0.6), A = [x + Math.cos(a) * q - Math.sin(a) * z, y + Math.sin(a) * q + Math.cos(a) * z - p.size * 0.12]; s += flake(A, o.pull, v * v, p.seed + i, (3 + 4 * hash(i * 2.3)) * pk, 0.32); } }
+    if (pk > 0.02) for (let i = 0; i < 30; i++) { const b = 0.22 + 0.46 * hash(p.seed + i * 1.7), v = (p.u - b) / 0.32; if (v <= 0 || v >= 1) continue; const a = dir * D, q = p.size * (0.35 + 0.65 * hash(p.seed + i * 3.1)), z = p.size * 0.5 * (hash(p.seed + i * 4.7) - 0.6), A = [x + Math.cos(a) * q - Math.sin(a) * z, y + Math.sin(a) * q + Math.cos(a) * z - p.size * 0.12]; s += flake(A, o.pull, v * v, p.seed + i, p.size * (0.016 + 0.02 * hash(i * 2.3)) * pk, 0.32); } }
   return s;
 }
 // one flake on its curved way from A into H: short tail, smaller toward the end

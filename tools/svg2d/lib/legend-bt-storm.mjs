@@ -5,7 +5,7 @@
 //                    lamp { x, y, r, a, gy (ground y) } (WHIRL: the lantern's pool while it still burns), prints: svg (on the ground, under figures), power = 1 })
 //      -> { back (sky, far bands, drifts, ground, prints), mid (a band behind the figures' upper body, in front of the far drifts), front (bands and torn edges over the figures' feet and the picture's rims, never over heads), light (screen blend), at: { window (HIGH), post, vanish } }
 //      order: back, mid, figures, front, fall(.., "front"), light, BT.grade() ..      views: WHIRL BEHIND ASIDE HIGH FREE NEXT STAMP CHASE SHAKE ROAR
-//   fall(t, view, layer "back" | "front", { shot (number or "31b": its wind and strength come from the table WIND), skip: [{ x, y, rx, ry }] (faces: default = the heads of BP.VIEWS[view]), lamps: [{ x, y, r, col, k }], wind, power (override), stops, seed, box }) -> svg
+//   fall(t, view, layer "back" | "front", { shot (number or "31b": its wind and strength come from the table WIND), skip: [{ x, y, rx, ry }] (faces: default = the heads of BP.VIEWS[view]), lamps: [{ x, y, r, col, k }], ground: [y0, y1] (it also blows along the ground there), wind, power (override), stops, seed, box }) -> svg
 //      falling snow for EVERY outdoor view: "back" between set and people, "front" over them. Without shot = the first shot of that view.
 //   windAt(shot) -> number (also for scarves, hair, icicles, smoke): 0.2 street, 0 at 6, 0.1 at 15 and 38, 0.9 from 28.   gust(s) -> 0..1.. for shot 3: s = seconds in the shot; fall(.., { shot: 3, gustT0 }) already blows.
 import * as BT from "./legend-bt-look.mjs";
@@ -24,7 +24,7 @@ export const gust = (s) => ss(0, 0.1, s) * (1 - ss(0.3, 0.7, s));
 export function fall(t, view, layer = "back", o = {}) {
   const shot = o.shot ?? FIRST[view] ?? 1, [w, p] = rowOf(shot), H = Object.values(BP.VIEWS[view]?.heads ?? {}), g0 = o.gustT0;
   const wind = o.wind ?? (g0 != null ? [[g0, w], [g0 + 0.1, 1], [g0 + 0.32, 0.8], [g0 + 0.75, w]] : w);
-  return snow(t, { layer, wind, power: o.power ?? p, seed: o.seed ?? 3 + (parseInt(shot) || 0), stops: o.stops, box: o.box, skip: o.skip ?? H.map((h) => ({ x: h.x, y: h.y, rx: h.k * 0.42, ry: h.k * 0.5 })), scene: { dark: M.night, light: M.snowL, lamps: o.lamps ?? [] } });
+  return snow(t, { layer, wind, power: o.power ?? p, seed: o.seed ?? 3 + (parseInt(shot) || 0), stops: o.stops, box: o.box, ground: o.ground, skip: o.skip ?? H.map((h) => ({ x: h.x, y: h.y, rx: h.k * 0.42, ry: h.k * 0.5 })), scene: { dark: M.night, light: M.snowL, lamps: o.lamps ?? [] } });
 }
 // ================================================================ THE OPEN SNOW
 // per view: hor = the far edge of the plain, g = where the near ground begins, c = the eye the bands turn round, rx = how wide, n = far / mid / front bands, post, cedar x, dark 0..1 (sky behind pale ice), still = how far the ground is out of the picture

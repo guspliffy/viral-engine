@@ -3,8 +3,8 @@
 //   import * as FP from "./legend-bt-prints.mjs";   BT.resetIds() + BT.mood(..) first. Screen px, pure functions. Prints lie ON the ground: draw them right after the set's ground (street({ prints: svg }) or set.back), under every figure.
 //   print({ kind "huge" | "boot", x, y (middle of the print on the ground), w (its LENGTH in px as if it lay sideways to us), sq (how flat the ground is seen: 0.2 low from the side, 0.35 down a street, 1 straight from above),
 //           rot (which way the foot points: 0 = away from us, up the picture; 90 = screen right; 180 = at us), foot 1 | -1 (right | left), press 0..1 (sinks in: rim rises, floor goes down, crumbs roll in; stops anywhere),
-//           puff 0..1 (its burst of snow over its life; 0 and 1 = none), tremble 0..1 + t (the edge shivers), crumb 0..1 (one crumb rolls down into it), lamp { x, y, r, a = 1 } (the lantern: warm walls and rims), full 0..1 (blown shut again), seed, op }) -> svg
-//   hit(s, { half }) -> { press, puff, shake px, tremble, crumb }    s = seconds since the step: slams in within 0.1 s, bursts, edges slide back; half: 0.5 = it stops HALF PRESSED and trembles (shot 2). Spread it: print({ ...FP.hit(s), ... }), camera + shake.
+//           puff 0..1 (its burst of snow over its life; 0 and 1 = none) + puffK (its size), tremble 0..1 + t (the edge shivers), crumb 0..1 (one crumb rolls down into it), lamp { x, y, r, a = 1 } (the lantern: warm walls and rims), full 0..1 (blown shut again), seed, op }) -> svg
+//   hit(s, { half }) -> { press, puff, puffK, shake px, tremble, crumb }    s = seconds since the step: slams in within 0.1 s, bursts, edges slide back; half: 0.5 = it stops HALF PRESSED and trembles (shot 2). Spread it: print({ ...FP.hit(s), ... }), camera + shake.
 //   row(view, n, { from = 0 (first index drawn), last: {..} (options of the newest print, usually FP.hit(s)), lamp, kind, t, puffs = true, step cm, off cm, lane cm (shifts the row sideways), near cm, toward (CHASE: they come at us), full, op }) -> svg
 //        views LONG AFTER ROW HOOK FRONTH CHASE CORNER STEP FENCE BREAK HOOKL THROUGH ROAD: the n prints of one row in the perspective of that view; print 0 = nearest to us (CHASE: farthest). n may be 4.4: the fifth is 0.4 pressed. ROW: the ONE row of shot 15 (n = 16).
 //   spot(view, i, o) -> { x, y, w, sq, rot, foot, s (px per cm there) }   where print i lies: put a boot, a leg, a lantern pool there.     ground(view, X cm, Z cm) -> { x, y, s, sq }
@@ -24,12 +24,12 @@ const FOOT = {
 };
 const DEEP = { huge: 0.17, boot: 0.2 };
 const warmth = (o, x, y) => (o.lamp ? clamp(1 - Math.hypot(x - o.lamp.x, (y - o.lamp.y) * 1.3) / o.lamp.r) * (o.lamp.a ?? 1) : 0);
-export function hit(s, o = {}) { if (s <= 0) return { press: 0, puff: 0, shake: 0, tremble: 0, crumb: 0 }; const h = o.half; return { press: h ? h * (1 - (1 - ss(0, 0.12, s)) ** 2) : 1.06 * ss(0, 0.1, s) - 0.06 * ss(0.12, 0.45, s), puff: h ? clamp(s / 0.5) * 0.999 : clamp(s / 0.62), shake: (h ? 1.5 : 3) * Math.exp(-9 * s) * Math.cos(s * 95), tremble: h ? ss(0.05, 0.2, s) * (0.4 + 0.6 * Math.exp(-0.8 * s)) : 0, crumb: h ? ss(0.35, 0.95, s) : 0 }; }
+export function hit(s, o = {}) { if (s <= 0) return { press: 0, puff: 0, shake: 0, tremble: 0, crumb: 0 }; const h = o.half; return { press: h ? h * (1 - (1 - ss(0, 0.12, s)) ** 2) : 1.06 * ss(0, 0.1, s) - 0.06 * ss(0.12, 0.45, s), puff: h ? clamp(s / 0.5) * 0.999 : clamp(s / 0.62), shake: (h ? 1.5 : 3) * Math.exp(-9 * s) * Math.cos(s * 95), tremble: h ? ss(0.05, 0.2, s) * (0.4 + 0.6 * Math.exp(-0.8 * s)) : 0, crumb: h ? ss(0.35, 0.95, s) : 0, puffK: h ? 0.55 : 1 }; }
 
 // ---------------------------------------------------------------- one print
 // light: a print is read by its light, not by its line. (lx, ly) = where the light comes from on the screen; the outside of the mound facing it and the wall of the hole across from it are lit.
 export function print(o = {}) {
-  const { kind = "huge", x = 540, y = 1400, w = 300, sq = 0.4, rot = 0, foot = 1, seed = 1, t = 0 } = o, p = clamp(o.press ?? 1, 0, 1.08) * (1 - 0.8 * clamp(o.full ?? 0)); if (p <= 0.004) return burst(o.puff ?? 0, { x, y, w, sq, seed });
+  const { kind = "huge", x = 540, y = 1400, w = 300, sq = 0.4, rot = 0, foot = 1, seed = 1, t = 0 } = o, p = clamp(o.press ?? 1, 0, 1.08) * (1 - 0.8 * clamp(o.full ?? 0)); if (p <= 0.004) return burst(o.puff ?? 0, { x, y, w, sq, seed, k: o.puffK ?? 1 });
   const cr = Math.cos(rot * D), sr = Math.sin(rot * D), up = Math.sqrt(1 - sq * sq), tq = (o.tremble ?? 0) * 0.006, W = (a, b, d = 0) => { const X = a * foot * cr + b * sr, Z = b * cr - a * foot * sr; return [x + X * w, y - Z * w * sq + d * w * up]; };
   const boot = kind === "boot", px = w * Math.max(sq, 0.35), near = px > 90, mid = px > 30, warm = warmth(o, x, y), T = (a, b) => (warm > 0.02 ? mix(a, b, warm * 0.8) : a), q1 = Math.min(1, p * 1.7);
   const la = warm > 0.25 ? Math.atan2((o.lamp.y - y) * 0.9 - w * 0.2, o.lamp.x - x) : (o.moon ?? 225) * D, lx = Math.cos(la), ly = Math.sin(la);
@@ -63,7 +63,7 @@ export function print(o = {}) {
   if (near) s += crumbs(o, W, O, { p, rh, dep, cT: cW, cM, cS, line, lw, seed, w });
   if (!boot && mid) s += needles(W, O, { p, rh, lw, seed, near, line });
   if (near && warm < 0.5) { let st = ""; for (let i = 0; i < 6; i++) { const a = hash(seed * 2 + i * 3.7) * TAU, c = [x + Math.cos(a) * w * 0.3 * (1 + 0.5 * hash(i)), 0], pz = W(Math.cos(a) * 0.27, Math.sin(a) * 0.56, -rh), r = lw * (0.9 + 1.1 * hash(i * 5 + seed)); st += `M${f1(pz[0] - r)} ${f1(pz[1])}h${f1(2 * r)}M${f1(pz[0])} ${f1(pz[1] - r)}v${f1(2 * r)}`; } s += S(st, "#ffffff", lw * 0.45, 0.9 * q1); }
-  if (o.puff > 0 && o.puff < 1) s += burst(o.puff, { x, y, w, sq, seed, warm });
+  if (o.puff > 0 && o.puff < 1) s += burst(o.puff, { x, y, w, sq, seed, warm, k: o.puffK ?? 1 });
   return o.op != null && o.op < 1 ? `<g opacity="${o.op}">${s}</g>` : s;
 }
 const clod = (c, r, sd, col, sh, line, lw) => { const P = Array.from({ length: 7 }, (_, i) => { const a = i / 7 * TAU, q = r * (0.75 + 0.5 * hash(sd + i * 1.9)); return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q * 0.82]; }); return F(cv(P), col) + F(cv(P.map(([a, b]) => [lerp(a, c[0] + r * 0.35, 0.45), lerp(b, c[1] + r * 0.45, 0.45)])), sh) + S(cv(P), line, lw); };
