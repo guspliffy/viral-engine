@@ -27,7 +27,7 @@ export function makeDad(o = {}) {
       const leg = (q) => { const R = legRings(st, q), G = skinOfRings(R, cam), cr = G.line(Array.from({ length: 6 }, (_, i) => [q === "L" ? 12 : -12, 2.2 + i * 0.5])); return { R, svg: footSvg(st, q, cam) + blob(chainHulls(R.map((r) => ringPts(r, cam))), tr, cam, cr ? taperLine(cr, w * 0.6, { col: mixc(c.trousersD, INK, 0.5) }) : "") }; };
       const zl = (q) => (cam.z(J["knee" + q]) + cam.z(J["ankle" + q]) + cam.z(J["hip" + q])) / 3, ord = ["L", "R"].sort((a, b) => zl(a) - zl(b)), LL = { L: leg("L"), R: leg("R") };
       const away = cam.z(mv(s.Ru, [0, 1, 0])) < -0.5;   // bent or crawling away from us: seat and back lie over belt and collar
-      const lap = Math.min(cam.z(J.kneeL), cam.z(J.kneeR)) - cam.z(J.pelvis) > 0.45;
+      const lap = Math.min(cam.z(J.kneeL), cam.z(J.kneeR)) - cam.z(J.pelvis) > (st.on ? 0.15 : 0.45);
       // shirt: checks, button line, braces over it, collar
       const iOf = (h) => { let i = 0; const R = st.P.rings; while (i < n - 1 && R[i + 1].h < h) i++; return i + clamp((h - R[i].h) / (R[i + 1].h - R[i].h)); };
       const shade = `<path d="${S.patch((v) => 58 - 6 * v, 122, 0, n * 0.75, 6)}${S.patch(-122, (v) => -58 + 6 * v, 0, n * 0.75, 6)}" fill="${c.bar}" opacity=".22"/>`, but = S.line(Array.from({ length: 9 }, (_, i) => [0, lerp(0, iOf(5.02), i / 8)]));

@@ -11,7 +11,7 @@
 //   bench   { a, b }                  sit side by side; a lays an arm round b's shoulders, b leans on a
 // o.x, o.z, o.yaw place the move; o.face / o.faceB = head options; o.colours goes to the main thing.
 import { add, sub, mul, dot, unit, mv, Ry, lerp, clamp } from "../../kit/skeleton.mjs";
-import { reach, solved, surf, within, cross } from "./figure.mjs";
+import { reach, solved, surf, within, cross, inLower } from "./figure.mjs";
 import { standing, fits, seatOf } from "./stand.mjs";
 import { table, pot, bed, door as doorOf, blanket as blanketOf } from "./solids.mjs";
 import { lantern as lanternOf, sheet, pen, ladle, broom as broomOf, shovel as shovelOf, heap, clod, ladder as ladderOf } from "./things.mjs";
@@ -144,17 +144,20 @@ export function wake(o) {
 }
 // ---------- hide behind somebody
 export function behind(o) {
-  const { a, b } = o, pa = a.prop, pb = b.prop, S = o.side ?? "L", sd = sdOf(S), w = OTHER[S], dur = o.dur ?? 6, child = b.kind === "child";
-  return { id: "behind", fast: true, dur, at(t) {
-    const { yaw, X, C } = place(o), out = 0.5 - 0.5 * Math.cos(TAU * t / dur), sh = Math.sin(t * 27) * 0.006, bz = -(a.rings[3].d + b.rings[3].d + 0.52), bx = sd * (pa.sw + pb.sw) * 0.62;
+  let away = null;   // how far somebody stays back from a wide skirt in front of them, found once
+  const { a, b } = o, pa = a.prop, pb = b.prop, S = o.side ?? "L", sd = sdOf(S), w = OTHER[S], dur = o.dur ?? 6, child = b.kind === "child", M = { id: "behind", fast: true, dur, at(t, probe) {
+    if (!probe && away == null) away = Math.max(...[0, 0.25, 0.5, 0.75].map((v) => { const w = M.at(v * dur, true); let d = 0; while (d < 0.6 && Math.max(...w.tips.map((p) => inLower(w.people[0], add(p, mv(Ry(o.yaw ?? 0), [0, 0, -d]))))) > 0.05) d += 0.04; return d; }));
+    const back = probe ? 0 : away;
+    const { yaw, X, C } = place(o), out = 0.5 - 0.5 * Math.cos(TAU * t / dur), sh = Math.sin(t * 27) * 0.006, bz = -(a.rings[3].d + b.rings[3].d + 0.52 + back), bx = sd * (pa.sw + pb.sw) * 0.62;
     const A = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: pa.hw * 1.6, face: { ...act(a, "fear", t, 0.35), look: [0, 0], ...o.face }, pose: { root: [0, pa.hip - 0.03, 0], twist: sd * 5, head: { nod: 1, yaw: -sd * 5 }, breath: Math.sin(t * 2.6), breathAmp: 0.026 } });
     const B = standing(b, { t: t + 0.7, yaw: yaw + sd * 6, pos: C([bx, 0, bz]), face: { ...act(b, "fear", t + 0.7, 0.9), ...o.faceB }, pose: { root: [sd * (0.1 + 0.12 * out) + sh, pb.hip - 0.05, 0.02], pitch: 4, bend: 5, side: sd * (3 + 7 * out), head: { tilt: sd * (4 + 8 * out), yaw: -sd * 8, nod: -3 }, breath: Math.sin(t * 5), breathAmp: 0.022, breathSh: 0.05 } });
     // both hands hold on to the clothes in front of them
-    const h = Math.min(pb.shoulder - (child ? 0.05 : 0.35), pa.shoulder - 0.4), g1 = surf(A, h, sd * 188, 0.22), g2 = surf(A, h - 0.2, sd * 146, 0.22); for (const [Q, g] of [[w, g1], [S, g2]]) { const e = sdOf(Q), r = within(B, Q, { p: add(g.p, [0, 0.01 * Math.sin(t * 5), 0]), aim: X([-e * 0.35, 0.35, 0.9]), palm: mul(g.n, -1), pose: "fist", swing: 34 }); reach(B, Q, r.p, r); }
+    const all = [], h = Math.min(pb.shoulder - (child ? 0.05 : 0.35), pa.shoulder - 0.4), g1 = surf(A, h, sd * 188, 0.22), g2 = surf(A, h - 0.2, sd * 146, 0.22); for (const [Q, g] of [[w, g1], [S, g2]]) { const e = sdOf(Q), ax = unit([-e * 0.35, 0.35, 0.9]), tips = [0, 0.5, 0.9].map((v) => add(g.p, X(mul(ax, v * b.handLen)))); all.push(...tips); const r = within(B, Q, { p: add(g.p, X([0, 0.01 * Math.sin(t * 5), -back])), aim: X(ax), palm: mul(g.n, -1), pose: "fist", swing: 34 }); reach(B, Q, r.p, r); }
     // the arm that is held back in front of the one behind: hand open, palm backward
     const J = solved(A).J, l = pa.ua + pa.fa, r = within(A, S, { p: add(J["shoulder" + S], X([sd * 0.34 * l, -0.93 * l + 0.02 * Math.sin(t * 2), -0.04 * l])), aim: X([sd * 0.55, -0.85, -0.1]), palm: X([0, 0, -1]), pose: "palm", pole: [0.5, 0, -0.9] }); reach(A, S, r.p, r);
-    return { people: [A, B], solids: [] };
+    return { people: [A, B], solids: [], ...(probe ? { tips: all } : {}) };
   } };
+  return M;
 }
 // ---------- take each other's hands
 export function bothHands(o) {
@@ -170,16 +173,16 @@ export function bothHands(o) {
 }
 // ---------- side by side on a bench
 export function bench(o) {
-  const { a, b } = o, pa = a.prop, pb = b.prop, seat = o.seat ?? 1.62, dur = 6.4, S = "L", dx = (pa.sw + pb.sw) * 0.5 + 0.42;
+  const { a, b } = o, pa = a.prop, pb = b.prop, seat = o.seat ?? 1.62, dur = 6.4, S = "L", dx = (pa.sw + pb.sw) * 0.5 + 0.42, lifts = {}, lap = (st, Q, v) => { const k = `${st.P.id}${Q}`; lifts[k] ??= onThigh(st, Q, v, { side: 0.1, swing: 24 }).lift; return onThigh(st, Q, v, { side: 0.1, swing: 24, lift: lifts[k] }); };   // the cloth over a thigh is measured once: the hand lies still on it
   return { id: "bench", dur, at(t) {
     const { yaw, X, C } = place(o), up = soft(0.3, 2.5, t), rest = soft(2.0, 3.2, t), rub = Math.sin(clamp((t - 3) / 3) * TAU * 2) * soft(3, 3.4, t) * (1 - soft(5.6, 6.1, t));
     const sit = (P, x, seed, f, q) => { const p = P.prop, child = P.kind === "child", hipY = seat + (child ? 0.26 : 0.33), knZ = p.hip - p.knee, low = child || hipY > p.knee + 0.55, ank = low ? Math.max(0, hipY - (p.knee - p.ankle) * 0.93 - p.ankle) : 0, ft = (e) => (low ? { ball: [e, ank, knZ * 0.98 + 0.22 * p.foot + 0.03 * Math.sin(t * 1.3 + e * 9)], planted: false, pitch: 16 } : { ball: [e, 0, knZ * 1.02 + 0.47 * p.foot], planted: true, yaw: Math.sign(e) * 8 });
       return standing(P, { t, yaw, pos: C([x, 0, 0]), face: face(t, seed, f), pose: { root: [q.dx ?? 0, hipY, 0], pitch: 3, bend: 4 + (q.bend ?? 0), side: q.side ?? 0, twist: q.twist ?? 0, feet: { L: ft(p.hw * 1.35), R: ft(-p.hw * 1.35) }, legPole: [0.25, 0.9, 0.6], breath: Math.sin(t * 1.8 + seed), breathAmp: 0.02, head: q.head } }); };
     // b sits on a's left; a's left arm goes behind b's back to the far shoulder
     const A = sit(a, -dx, 3, { look: [0.3 * up, 0.25 * up], ...o.face }, { side: -1.5 * rest, twist: 4 * up, head: { yaw: 14 * up, nod: 7 * up, tilt: -5 * rest } }), B = sit(b, dx, 8, { look: [0, 0.3], ...(rest > 0.6 ? { blink: soft(3.2, 3.6, t) * (1 - soft(5.4, 5.7, t)) } : {}), ...o.faceB }, { dx: -0.1 * rest, side: 5 * rest, bend: 2 * rest, head: { tilt: 13 * rest, nod: 6 * rest, yaw: -8 * rest } });
-    const g = surf(B, pb.shoulder - 0.06 + 0.12 * smallArm(pb), 122 + 34 * smallArm(pb), 0.3), r = within(A, S, { p: add(g.p, [0, 0.05 * rub, 0]), aim: unit(add(X([0.25, -0.75, 0.6]), [0, 0, 0])), palm: mul(g.n, -1), pose: "chest", pole: [0.8, 0.1, -0.7] }), low = within(A, S, { p: C([-dx + pa.sw * 1.05, seat + 0.1, -0.5]), aim: X([0.55, -0.1, -0.35]), palm: [0, -1, 0], pose: "palm", pole: [0.35, 0.1, -1] }, 0.97), u1 = soft(0.35, 2.4, t);
-    go(A, S, low, r, u1, { arc: 0, via: X([0, 0, -0.35]) });
-    const k = onThigh(A, "R", 0.66, { side: 0.1, swing: 24 }); reach(A, "R", k.p, k); const B0 = sit(b, dx, 8, {}, {}); for (const Q of SIDES) { const m = onThigh(B0, Q, 0.62, { side: 0.1, swing: 24 }); reach(B, Q, add(m.p, X([-0.08 * rest, 0, 0.08])), m); }
+    const g = surf(B, pb.shoulder - 0.06 + 0.12 * smallArm(pb), 122 + 34 * smallArm(pb), 0.44 - 0.08 * smallArm(pb)), r = within(A, S, { p: add(g.p, [0, 0.05 * rub, 0]), aim: unit(add(X([0.25, -0.75, 0.6]), [0, 0, 0])), palm: mul(g.n, -1), pose: "chest", pole: [0.8, 0.1, -0.7] }), low = within(A, S, { p: C([-dx + pa.sw * 1.05, seat + 0.1, -0.5]), aim: X([0.55, -0.1, -0.35]), palm: [0, -1, 0], pose: "palm", pole: [0.35, 0.1, -1] }, 0.97), u1 = soft(0.35, 2.4, t);
+    go(A, S, low, r, u1, { arc: 0, via: X([0, 0, -0.35]) }); A.hands[S].back = true;   // this arm comes from behind the own shoulder
+    const k = lap(A, "R", 0.66); reach(A, "R", k.p, k); const B0 = sit(b, dx, 8, {}, {}); for (const Q of SIDES) { const m = lap(B0, Q, 0.62); reach(B, Q, add(m.p, X([-0.08 * rest, 0, 0.08])), m); }
     const bt = table({ id: "bench", at: [C([0, 0, -0.05])[0], C([0, 0, -0.05])[2]], y: seat, size: [2 * dx + 2.6, 1.25], yaw, colours: o.colours }), on = { id: "bench", y: seat, front: X([0, 0, 1]), edge: C([0, seat, 0.57]) }; A.on = on; B.on = on;
     return { people: [A, B], solids: [bt] };
   } };

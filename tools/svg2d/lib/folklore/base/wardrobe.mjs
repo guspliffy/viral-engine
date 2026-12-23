@@ -43,7 +43,7 @@ export function person(spec) {
     const body = blob([...chainHulls(T.map((r) => ringPts(r, cam))), ...(P.top.extra?.(q) ?? [])], P.top.c, cam, P.top.marks?.(q) ?? "") + (P.onePiece ? seam(q) : "") + (P.top.over?.(q) ?? "") + fore.map(legArt).join("");
     const B = P.belt, belt = B ? waistband({ c: add(T[0].c, mv(s.Rl, [0, B.low ?? -0.06, 0])), a: mul(T[0].a, B.wide ?? 1.07), b: mul(T[0].b, B.wide ?? 1.07) }, { c: add(T[0].c, mv(s.Rl, [0, B.high ?? 0.07, 0])), a: mul(T[0].a, B.wide ?? 1.05), b: mul(T[0].b, B.wide ?? 1.05) }, B.c, cam, w * 0.9) + (towards(s, cam) ? "" : B.art?.(q) ?? "") : "";
     const co = P.collar?.(q) ?? {}, nk = neck(st, cam, spec.skin, P.neckR, co.open ? 0.02 : undefined), h = headArt(st, cam), hair = [].concat(P.hang ?? []).map((_, i) => (st.swing?.braid ? P.hair(st, cam, i) : { back: "", front: "" }));
-    const away = !K && cam.z(mv(s.Ru, [0, 1, 0])) < -0.5, lap = !K && Math.min(cam.z(J.kneeL), cam.z(J.kneeR)) - cam.z(J.pelvis) > 0.45, bk = co.back ?? "", fr = co.front ?? "";
+    const away = !K && cam.z(mv(s.Ru, [0, 1, 0])) < -0.5, lap = !K && Math.min(cam.z(J.kneeL), cam.z(J.kneeR)) - cam.z(J.pelvis) > (st.on ? 0.15 : 0.45), bk = co.back ?? "", fr = co.front ?? "";
     return { lower, ...(L ? { lowerSets: P.lowerSets(st) } : { lowerRings: K }), lowerOver: !P.splitLegs && (lap || away), torso: away ? nk + bk + fr + belt + body : bk + (co.open ? body + nk : nk + body) + belt + fr, headBack: h.back + hair.map((x) => x.back).join(""), hairMid: hair.map((x) => x.mid ?? "").join(""), headFront: (P.hairUnder ? hair.map((x) => x.front).join("") + h.front : P.hairOver ? h.front + hair.map((x) => x.front).join("") : hair.map((x) => x.front).join("") + h.front), at: h.at };
   };
   return P;
