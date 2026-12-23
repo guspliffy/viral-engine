@@ -13,7 +13,7 @@ import * as FP from "./legend-bt-prints.mjs";
 import * as TH from "./folklore/cast/bt-thing.mjs";
 import * as MI from "./folklore/cast/bt-mice.mjs";
 import * as PP from "./folklore/base/people/betobeto.mjs";
-const { clamp, lerp } = BT, V = BP.VIEWS, B4 = 4 / 30;                    // a blink: the thing is 4 frames late
+const TAU = Math.PI * 2, { clamp, lerp } = BT, V = BP.VIEWS, B4 = 4 / 30;                    // a blink: the thing is 4 frames late
 export const shotIds = ["1", "2", "3", "4", "5a", "5b", "5c", "6", "7", "8", "9a", "9b", "10", "11", "13a", "13b", "14a", "14b", "15", "16"];
 const STEP_LONG = [27.93, 28.53, 29.13, 29.73, 30.33], STEP_CORNER = [32.38, 32.98];
 // ---------------------------------------------------------------- motion helpers
@@ -27,6 +27,10 @@ const mixE = (t, a, b, from, to) => { const u = ss(a, b, t); return u <= 0 ? fro
 const wrap = (cam, L) => `<g transform="${BP.cam(...(cam ?? []))}">${L.filter(Boolean).join("")}</g>`;
 const mio = (move, t, view, o) => PP.person3("mio", move, t, view, o);
 const puffs = (t, L, o) => L.map(([t0, d, s], i) => { const u = (t - t0) / d; return u > 0 && u < 1 ? PR.puff({ x: o.x, y: o.y, dir: o.dir ?? 0, u, size: s, seed: 3 + i, op: o.op }) : ""; }).join("");
+
+// the ice on her back, the same crystals in 14b, 16, 17 and 18: u 0 (nothing) .. 1; ICE_BACK = as far as it comes in 14b (the scarf)
+export const ICE_BACK = 0.86;
+export const backIce = (u) => (u > 0 ? (b) => (b ? MI.growth(b.outline, u, { k: b.k, from: b.from, to: b.to, span: b.span, seed: 4, size: 0.16 }) : "") : undefined);
 
 // ================================================================== HOOK: shots 1, 3
 export function hook(o) {
@@ -77,7 +81,7 @@ export function road(o) {
 }
 // ================================================================== STICK: shot 8
 export function stick(o) {
-  const t = o.t, y = V.STICK.stick.y, S = ST.street("KNOWS", t, { lod: 0, wind: 0.1 }), dy = o.dip ?? 0, c = TH.stickClaw({ u: o.u, frost: o.frost, frostTo: 440, x: 760, y, k: 560, t, lit: 0.5 }), mt = PP.mitten({ x: 380 + (o.mx ?? 0), y: y + (o.my ?? 0) - dy, k: 520, open: o.open ?? 0, frost: o.rime ?? 0, tremble: o.tremble ?? 0, t });
+  const t = o.t, y = V.STICK.stick.y, S = ST.street("KNOWS", t, { lod: 0, wind: 0.1 }), dy = o.dip ?? 0, c = TH.stickClaw({ u: o.u, frost: o.frost, frostTo: 440, x: 760, y, k: 560, t, lit: 0.5 }), mt = PP.mitten({ x: 380 + (o.mx ?? 0), y: y + (o.my ?? 0) - dy, k: 520, flat: 1, open: o.open ?? 0, frost: o.rime ?? 0, tremble: o.tremble ?? 0, t });
   const ln = PR.lantern({ x: 620, y: 1330, r: 230, t, swing: o.swing ?? 0, stick: [[120, y], [960, y]] });
   return wrap(o.cam, [S.back, SM.fall(t, "STICK", "back", { shot: 7, skip: [] }), `<g transform="translate(0 ${BT.n(dy)})">`, c.under, mt.back, ln.back, c.frost, mt.front, c.claws, ln.front, "</g>", S.light, SM.fall(t, "STICK", "front", { shot: 7, skip: [] })]);
 }
@@ -119,13 +123,14 @@ export function above(o) {
   for (let n = n0 - 2; n <= n0 + 3; n++) P += Y(n) > -400 && Y(n) < 2300 ? FP.above({ x: X(n), y: Y(n), k: K, foot: n % 2 ? -1 : 1, seed: 3 + n * 1.3, t }) : "";
   for (const n of [n0 - 1, n0]) { const u = clamp((tau - n - 1.12) / 0.88), e = ss(0, 1, u), h = Math.sin(Math.PI * u); feetAt[n % 2 ? "L" : "R"] = { x: X(n) + (n % 2 ? -1 : 1) * 16 * h, y: Y(lerp(n, n + 2, e)) + 20, lift: h, ang: (n % 2 ? -1 : 1) * 4 * h }; }
   let bu = ""; for (const n of [n0 - 1, n0]) { const s = (tau - n) * 0.36; if (s > 0 && s < 0.5) bu += FP.burst(s / 0.5, { x: X(n), y: Y(n) + 10, w: 230, sq: 0.95, seed: 5 + n, k: 0.35 }); }
-  const S = ST.street("ABOVE", t, { run: tau * St, prints: P }), b = PP.boots({ mode: "above", k: kb, x: 540, feet: feetAt, t });
-  return wrap(o.cam, [S.back, S.mid, bu, b.svg, S.front, SM.fall(t, "ABOVE", "front", { shot: 14 }), S.light]);
+  const sway = Math.cos(tau * Math.PI), hx = 540 + 15 * sway, hy = 1235 + 12 * Math.cos(tau * TAU), kh = 316; for (const [S, g] of [["L", -1], ["R", 1]]) if (feetAt[S]) feetAt[S].knee = [hx + g * 52, Math.max(feetAt[S].y + 150, hy + 170)];
+  const S = ST.street("ABOVE", t, { run: tau * St, prints: P }), b = PP.boots({ mode: "above", k: kb, x: 540, feet: feetAt, t }), her = PP.girlAbove({ x: hx, y: hy, k: kh, ph: tau, roll: 2.5 * sway, t });
+  return wrap(o.cam, [S.back, S.mid, bu, b.svg, her, S.front, SM.fall(t, "ABOVE", "front", { shot: 14 }), S.light]);
 }
-// ================================================================== BACK: shot 14b. ice 0..1 of MI.growth (.5 = at the scarf's end)
+// ================================================================== BACK: shot 14b. ice 0..1 of backIce (ICE_BACK = at the scarf)
 export function back(o) {
-  const t = o.t, S = ST.street("BACK", t, { run: o.cm * 11, win: 0.4 }), m = mio("run", o.tm, "BACK", { step: 0.36 }), b = m.at.back, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  return wrap(o.cam, [S.back, SM.fall(t, "BACK", "back", { shot: 14 }), S.mid, m.svg, o.ice > 0 ? MI.growth(b, o.ice, { k: 380, from: mid(b[0], b[1]), to: mid(b[2], b[3]), seed: 4 }) : "", S.front, SM.fall(t, "BACK", "front", { shot: 14 }), S.light]);
+  const t = o.t, S = ST.street("BACK", t, { run: o.cm * 11, win: 0.4 }), m = mio("run", o.tm, "BACK", { step: 0.36, onTorso: backIce(o.ice) });
+  return wrap(o.cam, [S.back, SM.fall(t, "BACK", "back", { shot: 14 }), S.mid, m.svg, S.front, SM.fall(t, "BACK", "front", { shot: 14 }), S.light]);
 }
 // ================================================================== ROW: shot 15
 export function row(o) {
@@ -134,9 +139,8 @@ export function row(o) {
 }
 // ================================================================== FENCE: shot 16
 export function fence(o) {
-  const t = o.t, S = ST.street("FENCE", t, { wind: 0.15 }), d = PR.dog(t, { x: 205, y: 1590, k: 1.34, rail: 968, ...(o.dog ?? {}) }), m = mio("armOut", o.tm, "FENCE", { snow: 0.7, ...(o.mio ?? {}) });
-  const b = m.at.back, sh = m.at.shoulders, strip = [[sh.R[0] - 30, sh.R[1] + 20], [sh.R[0] + 40, sh.R[1] - 30], [sh.L[0] + 46, sh.L[1] - 24], [sh.L[0] + 58, sh.L[1] + 60], [sh.R[0] + 20, sh.R[1] + 70]]; void b;
-  return wrap(o.cam, [S.back, SM.fall(t, "FENCE", "back", { shot: 16 }), d.back, S.mid, d.front, m.svg, o.ice ? MI.growth(strip, o.ice, { k: 235, from: strip[3], to: strip[0], seed: 6, size: 0.12, op: 0.7 }) : "", S.front, SM.fall(t, "FENCE", "front", { shot: 16 }), S.light]);
+  const t = o.t, S = ST.street("FENCE", t, { wind: 0.15 }), d = PR.dog(t, { x: 205, y: 1590, k: 1.34, rail: 968, ...(o.dog ?? {}) }), m = mio("armOut", o.tm, "FENCE", { snow: 0.7, onTorso: backIce(o.ice), ...(o.mio ?? {}) });
+  return wrap(o.cam, [S.back, SM.fall(t, "FENCE", "back", { shot: 16 }), d.back, S.mid, d.front, m.svg, S.front, SM.fall(t, "FENCE", "front", { shot: 16 }), S.light]);
 }
 
 // ================================================================== THE SHOTS
@@ -171,7 +175,7 @@ const SHOT = {
   "6": (t, x) => { const w = x.word("L06", "After"); return road({ t, tm: t - x.cues.bow - 0.05, swing: 4 * Math.exp(-1.8 * (t - x.t0)) * Math.sin((t - x.t0) * 7), mio: { talk: x.talk("L06", t), shiver: 0.4, blink: blinks(t, [x.t0 + 0.34]) }, puffs: [[w - 0.02, 1.0, 95], [w + 0.27, 1.0, 110]], cam: [1 + 0.035 * ss(x.t0 - 0.2, x.t1 + 0.2, t), [420, 1100], [0, 0]] }); },
   "7": (t, x) => { const h = x.cues.headDown, s = t - h; return masks({ t, shot: 7, lit: 0.9, down: over(h - 0.28, h + 0.5, t, 0.035), hits: [h + 0.3], talk: x.talk("L07", t), lampSwing: 5 * Math.exp(-1.1 * Math.max(0, s - 0.2)) * Math.sin(Math.max(0, s - 0.2) * 5), drops: [[812, 1730, x.t0 + 1.35], [770, 1660, x.t0 + 2.4]], cam: [1 + 0.045 * ss(x.t0 + 0.4, x.t1 + 0.2, t), [540, 1040], [0, shake(t, h + 0.42, 2)]] }); },
   "8": (t, x) => { const c = x.cues.claws, L = x.cues.letgo, s = t - L, dip = 24 * over(L + 0.02, L + 0.24, t, 0.25);
-    return stick({ t, u: 0.22 * ss(x.t0 - 0.1, c, t) + 0.78 * clamp((t - c) / 0.6), frost: ss(c + 0.62, L - 0.02, t), rime: 0.3 * ss(L - 0.24, L + 0.1, t), open: 0.62 * over(L - 0.02, L + 0.2, t, 0.06), tremble: ss(c, c + 0.4, t) * 1.2, mx: -760 * ss(L + 0.08, L + 0.46, t) ** 1.3, my: 460 * ss(L + 0.08, L + 0.46, t), dip, swing: 1.8 * Math.sin(t * 2.1) + (s > 0 ? 8 * Math.exp(-1.6 * s) * Math.sin(s * 7.5) : 0),
+    return stick({ t, u: 0.22 * ss(x.t0 - 0.1, c, t) + 0.78 * clamp((t - c) / 0.6), frost: ss(c + 0.62, L - 0.02, t), rime: 0.3 * ss(L - 0.24, L + 0.1, t), open: clamp((t - L + 0.02) / 0.2), tremble: ss(c, c + 0.4, t) * 1.2, mx: -640 * clamp((t - L - 0.17) / 0.33) ** 1.7, my: 1180 * clamp((t - L - 0.17) / 0.33) ** 1.9, dip, swing: 1.8 * Math.sin(t * 2.1) + (s > 0 ? 8 * Math.exp(-1.6 * s) * Math.sin(s * 7.5) : 0),
       cam: [1 + 0.05 * ss(x.t0, x.t1, t), [600, 960], [0, shake(t, [c, c + 0.16, c + 0.31, c + 0.47], 1.2)]] }); },
   "9a": (t, x) => { const u = keys(t, [[x.t0 + 0.02, 0], [x.t0 + 0.92, 1]]); return rise({ t, lift: u, tm: t - x.t0 + 0.05, hits: [x.t0], talk: x.talk("L09", t), swing: 9 * Math.sin((t - x.t0) * 6.2) * (0.3 + 0.7 * (1 - u)), cam: [1.04 - 0.03 * u + 0.1 * Math.sin(Math.PI * ss(0, 1, u)), [540, 960], [-162 * Math.sin(Math.PI * ss(0, 1, u)), lerp(-26, 24, u)]] }); },
   "9b": (t, x) => { const p = x.cues.palm, s = t - p; return palm({ t, slap: clamp((s + 0.09) / 0.13), slide: ss(0.22, 0.85, s), light: lerp(0.12, 0.98, clamp((t - x.t0) / (x.t1 - x.t0 - 0.02))), cam: [1.02 + 0.04 * ss(0, 0.9, s), [540, 980], [0, shake(t, p, 4)]] }); },
@@ -186,11 +190,11 @@ const SHOT = {
     return knows({ t, lamp: 0.55 * (1 - ss(0, 1.1, s)), puffs: [[x.t0 + 0.15, 1.5, 200], [sd - 0.05, 1.3, 230]], mio: { expr: t < sd ? "mustNot" : mixE(t, sd, sd + 0.2, "mustNot", "run"), look: [keys(t, [[x.t0 + 0.25, 0.12], [x.t0 + 0.5, -0.25], [g + 0.1, -0.2], [g + 0.32, 0.05]]), keys(t, [[x.t0 + 0.3, -0.15], [x.t0 + 0.55, 0.9], [g + 0.1, 0.85], [g + 0.3, -0.12]])], blink: blinks(t, [x.t0 + 0.42, g + 0.18]), headPitch: keys(t, [[x.t0 + 0.4, 0], [x.t0 + 0.85, 12], [g + 0.2, 12], [g + 0.55, -1], [sd + 0.05, -1], [sd + 0.25, 7]]), headRoll: keys(t, [[x.t0 + 0.4, 0], [x.t0 + 1, -3], [g + 0.5, 0]]), shiver: 0.5 }, cam: [1.01 + 0.06 * ss(x.t0, x.t1, t), [540, 920], [0, 0]] }); },
   "13b": (t, x) => { const b = x.cues.runBells[0], tm = t - b, cm = 291 * (t - x.t0); return after({ t, tm, cm, lk: 64, light: [lerp(372, 330, clamp((t - x.t0) / 1.4)), 936], phase: (t - 40.47) / 1.24 + 0.5, puffs: [[x.t0 - 0.1, 0.55, 80], [x.t0 + 0.62, 0.55, 80]], cam: [1 + 0.04 * ss(x.t0, x.t1, t), [540, 1000], [0, shake(t, x.cues.runBells, 1.5)]] }); },
   "14a": (t, x) => { const b = x.cues.runBells, tau = 4 + (t - b[4]) / 0.36; return above({ t, tau, cam: [1.01 + 0.03 * ss(x.t0, x.t1, t), [540, 900], [0, shake(t, b, 2)]] }); },
-  "14b": (t, x) => { const tm = t - x.cues.runBells[0]; return back({ t, tm, cm: 291 * (t - x.t0), ice: 0.5 * ss(x.t0 + 0.05, x.t1 - 0.05, t) ** 0.8, cam: [1.02 + 0.05 * ss(x.t0, x.t1, t), [540, 1300], [0, shake(t, x.cues.runBells, 1.5)]] }); },
+  "14b": (t, x) => { const tm = t - x.cues.runBells[0]; return back({ t, tm, cm: 291 * (t - x.t0), ice: ICE_BACK * clamp((t - x.t0 - 0.1) / (x.t1 - x.t0 - 0.2)) ** 0.66, cam: [1.02 + 0.05 * ss(x.t0, x.t1, t), [540, 1300], [0, shake(t, x.cues.runBells, 1.5)]] }); },
   "15": (t, x) => { const o1 = x.word("L15", "one"); return row({ t, moon: ss(x.t0 - 0.1, x.t0 + 0.9, t), mio: { headYaw: keys(t, [[x.t0, -8], [x.t0 + 0.55, -35], [o1, -35], [o1 + 0.5, -29]]), headPitch: keys(t, [[o1 - 0.05, 0], [o1 + 0.5, 11]]), headRoll: keys(t, [[o1, 0], [o1 + 0.6, 3]]) }, cam: [1.01 + 0.03 * ss(x.t0, x.t1, t), [430, 900], [lerp(6, -6, clamp((t - x.t0) / 3)), 0]] }); },
   "16": (t, x) => { const j = x.cues.dogJump, lv = x.word("L16", "her."), tn = x.word("L16", "Tonight,"), bk = x.cues.dogBark, out1 = x.t0 + 0.5;
     const happy = ss(j, j + 0.22, t) * (1 - ss(lv - 0.25, lv, t)), scared = keys(t, [[lv - 0.25, 0], [lv, 0.2], [tn + 0.05, 0.2], [tn + 0.28, 0.45], [bk - 0.2, 0.45], [bk + 0.05, 0.62]]), bark = keys(t, [[bk - 0.3, 0], [bk - 0.12, 0.45], [bk + 0.02, 1], [bk + 1.15, 1], [bk + 1.5, 0.72]]);
-    return fence({ t, ice: 0.25, tm: t - x.t0, dog: { happy, scared, bark, x: keys(t, [[tn + 0.1, 205], [bk - 0.1, 150], [bk + 0.04, 178]]) }, mio: { T: { out: out1 - x.t0, sink: bk + 0.35 - x.t0 }, expr: t < bk ? mixE(t, tn + 0.15, tn + 0.45, "smileDog", "puzzled") : mixE(t, bk + 0.3, bk + 0.7, "puzzled", "dread"), look: [keys(t, [[bk + 0.6, -0.8], [bk + 0.9, -0.3], [bk + 1.3, -0.7]]), keys(t, [[bk + 0.3, 0.1], [bk + 0.9, 0.5]])], blink: blinks(t, [x.t0 + 0.9, tn + 0.1, bk + 0.05]), headYaw: keys(t, [[bk, 0], [bk + 0.15, 7], [bk + 0.8, 3]]), headPitch: keys(t, [[tn, 0], [bk + 0.5, 1], [bk + 1.2, 8]]) },
+    return fence({ t, ice: ICE_BACK, tm: t - x.t0, dog: { happy, scared, bark, x: keys(t, [[tn + 0.1, 205], [bk - 0.1, 150], [bk + 0.04, 178]]) }, mio: { T: { out: out1 - x.t0, sink: bk + 0.35 - x.t0 }, expr: t < bk ? mixE(t, tn + 0.15, tn + 0.45, "smileDog", "puzzled") : mixE(t, bk + 0.3, bk + 0.7, "puzzled", "dread"), look: [keys(t, [[tn + 0.1, -0.35], [tn + 0.4, -0.8], [bk + 0.6, -0.8], [bk + 0.9, -0.3], [bk + 1.3, -0.7]]), keys(t, [[bk + 0.3, 0.1], [bk + 0.9, 0.5]])], blink: blinks(t, [x.t0 + 0.9, tn + 0.1, bk + 0.05]), headYaw: keys(t, [[bk, 0], [bk + 0.15, 7], [bk + 0.8, 3]]), headPitch: keys(t, [[tn, 0], [bk + 0.5, 1], [bk + 1.2, 8]]) },
       cam: [1.1 + 0.05 * ss(x.t0, x.t1, t), [560, 1150], [0, shake(t, [bk, bk + 0.4, bk + 0.82], 1.6)]] }); },
 };
 export function draw(shot, t, x) { const f = SHOT[shot]; if (!f) throw new Error(`scene-a: no shot ${shot}`); return f(t, x); }

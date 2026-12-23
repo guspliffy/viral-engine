@@ -84,7 +84,7 @@ export const MIO_EXPR = {
   mustNot: { open: 1.02, low: 0.1, bi: 0.05, bo: -0.018, kn: 0.016, ms: -0.7, mw: 0.78, press: 0.6, wet: 0.85, ly: 0.25, iris: 0.94 },
   run: { open: 1.08, low: 0.1, bi: 0.002, bo: 0.004, kn: 0.016, ms: -0.3, mo: 0.085, mr: 0.3, mw: 0.92, iris: 0.9, wet: 0.3, bl: 1.25 },
   puzzled: { open: 1.06, low: 0.04, bi: 0.03, bo: 0.006, kn: 0.01, ms: -0.25, mw: 0.6, mo: 0.01, lx: 0.3, ly: 0.2 },
-  smileDog: { open: 0.84, low: 0.3, bi: 0.024, bo: 0.004, ms: 1.0, mo: 0.05, mw: 1.12, bl: 1.3 },
+  smileDog: { open: 1.02, low: 0.1, bi: 0.04, bo: 0.022, ms: 1.0, mo: 0.075, mw: 1.15, bl: 1.5 },
   shout: { open: 1.16, low: 0.12, bi: -0.05, bo: 0.024, kn: 0.03, ms: -0.12, mo: 0.215, mr: 0.4, mw: 1.16, my: -0.02, iris: 0.84, bl: 1.2, wet: 0.5, teeth: 1 },
   shock: { open: 1.45, low: -0.18, bi: 0.064, bo: 0.014, ms: -0.1, mo: 0.06, mr: 1, mw: 0.5, iris: 0.72, wet: 0.4, bl: 0.6 },
 };

@@ -7,6 +7,7 @@
 //     FACE    o.expr (names in bt-heads.mjs, or { from, to, u }), o.look [lx, ly], o.talk, o.blink (left out = seeded blinks), o.tears, o.frost, o.snow, o.lamp (lantern light from below), o.rim { side, col, a }, o.headYaw / headPitch / headRoll (deg, added)
 //     HANDS   o.grips { L: [x, y], R: [x, y] } px on the screen: that hand (L, R = THEIR left, right) goes there, as far as the arm is long (at.miss tells the px that are left). o.reachU 0..1 how far on the way (default: the move's own clock)
 //             o.held { R: (grip [x, y], ang) => svg } a thing drawn directly UNDER that hand, thumb on top (lantern stick, horse)
+//     o.onTorso(back { outline, from, to, span, k } | null) => svg: lies on the jacket's back, under scarf and sleeves (creeping ice)
 //     CLOTH   o.wind -1..1, o.scarf { ...options of scarf(), or false }, o.hat false (the man), o.indoors true (Taro: socks, bare simple hands)
 //     o.T     { name: seconds } the clock of a move, see below.  o.seed      o.H 1920 = the picture's height (legs wholly below it are not drawn)
 //   at = { head, mouth, eyeL, eyeR, crown, chin, neck, shoulders {L, R}, elbows {L, R}, mitts {L, R} (the grips), wrists {L, R}, belt (middle of the hem in front), bell (where the red cord ends: hang the bell here), back [hem L, hem R, shoulder R, shoulder L]
@@ -28,7 +29,7 @@ import * as BT from "../../../legend-bt-look.mjs";
 import * as BP from "../../../legend-bt-plan.mjs";
 import { mioHead, taroHead, manHead, MIO_EXPR, TARO_EXPR, MAN_EXPR, B0, blinkAt } from "../../cast/bt-heads.mjs";
 import { scarf } from "../../cast/bt-mice-scarf.mjs";
-import { boots as closeBoots, mitten } from "../../cast/bt-people-close.mjs";
+import { boots as closeBoots, mitten, girlAbove } from "../../cast/bt-people-close.mjs";
 import { bell as brassBell } from "../../../legend-bt-props.mjs";
 import { person, ringsFor, onArm, armBandArt, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
 import { shade, vline, feelings, trousers } from "../garments.mjs";
@@ -60,8 +61,13 @@ function headAt(st, cam) {
 }
 const headOf = (draw, seed, extra = () => ({})) => (st, a) => { const cam = st._cam, q = cam ? headAt(st, cam) : a, past = st.past && cam ? (tt) => headAt(st.past(tt), cam) : undefined; const h = draw({ ...q, expr: "calm", ...(st.face ?? {}), tears: st.wet ?? 0, t: st.t ?? 0, seed, blink: st.face?.blink ?? 0, rim: st.rim, lamp: st.lamp, frost: st.frost, snow: st.snow, wind: st.wind, past, ...extra(st) }); st._head = { ...q, at: h.at }; return h; };
 // what lies over the shoulders (scarf, collar, straw cape) goes with the head's layer: over the sleeves, under the chin
-function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const log = globalThis.__LEGLOG; globalThis.__LEGLOG = null; const r = d0(st, cam); globalThis.__LEGLOG = log; const g = lay(st, cam), away = cam.z(mv(solved(st).Ru, [0, 1, 0])) < -0.5; return { ...r, lower: cam.px(solved(st).J.pelvis)[1] - 0.6 * cam.k > (cam.floorY ?? 1e9) ? "" : legsOf(P, st, cam), lowerOver: !!st.sit || away, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
+function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const log = globalThis.__LEGLOG; globalThis.__LEGLOG = null; const r = d0(st, cam); globalThis.__LEGLOG = log; const g = lay(st, cam), away = cam.z(mv(solved(st).Ru, [0, 1, 0])) < -0.5; return { ...r, lower: cam.px(solved(st).J.pelvis)[1] - 0.6 * cam.k > (cam.floorY ?? 1e9) ? "" : legsOf(P, st, cam), lowerOver: !!st.sit || away, headBack: r.headBack, torso: (g.back ?? "") + r.torso + (st.onTorso ? st.onTorso(backSkin(st, cam)) : ""), headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
 
+// her back as it is seen now (o.onTorso): { outline, from (middle of the hem), to (middle at the shoulders), span px }: what lies on the jacket, under scarf and sleeves
+function backSkin(st, cam) {
+  const h0 = st.P.rings[0].h, h1 = st.P.prop.shoulder - 0.06, L = [], R = []; for (let j = 0; j <= 6; j++) { const y = lerp(h0, h1, j / 6), row = []; for (let f = 100; f <= 260; f += 8) { const q = surf(st, y, f), p = cam.px(q.p); if (cam.z(q.n) > 0.02) row.push(p.slice(0, 2)); } if (row.length < 2) continue; row.sort((a, b) => a[0] - b[0]); L.push(row[0]); R.push(row.at(-1)); }
+  if (L.length < 2) return null; const m = (i) => [(L[i][0] + R[i][0]) / 2, (L[i][1] + R[i][1]) / 2]; return { outline: [...L, ...R.slice().reverse()], from: m(0), to: m(L.length - 1), span: Math.max(...L.map((p, i) => R[i][0] - p[0])) / 2 * 1.06, k: cam.k };
+}
 // the two legs with fewer rings than the base draws (a fifth of the svg): the farther one first
 function legsOf(P, st, cam) {
   const { J } = solved(st), k = cam.k, w = Math.max(3.5, 0.026 * k), z = (a) => cam.z(J["knee" + a]) + cam.z(J["ankle" + a]) + cam.z(J["hip" + a]);
@@ -315,7 +321,7 @@ export function stateOf(who, move, t, view, o = {}) {   // -> { st, cam } before
   const ground = o.ground ?? (o.y === undefined && (SPOT[view] || (view === "CUT" && move === "slideSit")) ? V.ground ?? V.floor : fl);
   const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt, floorY: (o.H ?? 1920) + 10 }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
   if (o.wall !== undefined) { const s = make(t), sd = Math.sin(cam.yaw * D2R) >= 0 ? -1 : 1, q = torsoRings(s), e = q.map((r) => cam.px(r.c)[0] + sd * Math.hypot(cam.dir(r.a)[0], cam.dir(r.b)[0]) * k); cam.x += o.wall - (sd > 0 ? Math.max(...e) : Math.min(...e)); }
-  const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare; if (o.bellPhi !== undefined) st.bellPhi = o.bellPhi; if (o.swayBell !== undefined) st.swayBell = o.swayBell;
+  const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.onTorso = o.onTorso; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare; if (o.bellPhi !== undefined) st.bellPhi = o.bellPhi; if (o.swayBell !== undefined) st.swayBell = o.swayBell;
   st.face = { expr: o.expr ?? st.face?.expr ?? "calm", ...(o.look ? { look: o.look } : {}), talk: o.talk ?? 0, blink: o.blink ?? blinkAt(t, { mio: 1, taro: 2, man: 4 }[who] + (o.seed ?? 0)) };
   return { st, cam };
 }
@@ -334,7 +340,7 @@ export function person3(who, move, t, view, o = {}) {
 export const asMove = (who, move, dur, o = {}) => { const a = figure(who, o), cam = camera({ x: 0, y: 0, k: 200, yaw: 0, tilt: 0.06 }); return { id: `${who} ${move}`, move: { dur, fast: true, at: (t) => { const st = ACT[move](a, t, o, cam); st.t = t; return { people: [st], solids: [] }; } } }; };
 
 // ================================================================== BOOTS AND MITTEN, close
-export { mitten };
+export { mitten, girlAbove };
 // the close boots with the girl who walks in them: her own jacket, sleeves and scarf over the trouser tops, the brass bell on its cord at the hem
 export function boots(o) {
   const b = closeBoots(o); if (o.mode === "above" || o.body === false) return b;
