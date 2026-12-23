@@ -128,10 +128,10 @@ export function phone(t0, o = {}) {
   const bz = ring * (st === "ring" ? 1 : .6), on = (t0 * 1.02) % 1 < .62 ? 1 : 0, j = bz * on, tr = j > .01 ? ` transform="translate(${r1(Math.sin(t0 * 83) * 4.2 * j)} ${r1(Math.cos(t0 * 97) * 1.6 * j)}) rotate(${r2(Math.sin(t0 * 71) * .28 * j)} 541 1600)"` : ""; let arcs = "";
   if (j > .01) for (const g of [-1, 1]) for (const n of [0, 1]) { const x = (g < 0 ? B.x0 : B.x1) + g * (44 + n * 32 + 6 * Math.sin(t0 * 40 + n)), y = 760, l = 48 + n * 30; arcs += brush([[x, y - l], [x + g * 16, y], [x, y + l]], [.5, 8, .5], M.lampW, j * (n ? .5 : .85)); }
   // the light that falls out of it onto dash, jaws, wheel
-  const warm = st === "frozen" ? mix(M.wall, "#7f9a90", .6) : M.wall, a = lit * (st === "frozen" ? .16 : .42) * (.97 + .03 * Math.sin(t0 * 2.3)), [g1, u1] = rad(541, 1130, 640, [0, warm, r2(a * .8)], [.46, warm, r2(a * .62)], [.7, warm, r2(a * .24)], [1, warm, 0]);
+  const warm = st === "frozen" ? mix(M.wall, "#7f9a90", .6) : mix(M.wall, "#f08a3c", .4), a = lit * (st === "frozen" ? .14 : .32) * (.97 + .03 * Math.sin(t0 * 2.3)), [g1, u1] = rad(541, 1130, 640, [0, warm, r2(a * .8)], [.46, warm, r2(a * .62)], [.7, warm, r2(a * .24)], [1, warm, 0]);
   // the screen's light catches the inner lips of jaws and feet
   const lip = lit < .05 ? "" : [-1, 1].map((g) => { const x = g < 0 ? B.x0 + 14 : B.x1 - 14; return brush([[x, 1176], [x + g, 1290], [x, 1392]], [.5, 5, .5], warm, .75 * lit); }).join("") + [419, 663].map((x) => brush([[x - 24, 1712], [x, 1710], [x + 24, 1712]], [.5, 4.5, .5], warm, .7 * lit)).join("");
-  return { back: `<g${tr}>${H.back + s}</g>` + arcs, front: `<g${tr}>${H.front}${lip}</g>`, spill: a > .02 ? `<g style="mix-blend-mode:screen">${g1}<path fill-rule="evenodd" d="M-60 300H1140V1980H-60Z${cs}" fill="${u1}"/></g>` : "", at };
+  return { back: `<g${tr}>${H.back + s}</g>` + arcs, front: `<g${tr}>${H.front}${lip}</g>`, spill: a > .02 ? `<g style="mix-blend-mode:screen">${g1}<path fill-rule="evenodd" d="M-60 300H1140V1980H-60Z${cs}M${B.x0 - 50} 1146V1424H${B.x0 - 7}V1146ZM${B.x1 + 7} 1146V1424H${B.x1 + 50}V1146Z" fill="${u1}"/></g>` : "", at };
 }
 // glass: two slanting bands of the night, a thumb smear
 function glare(t, lit) { const x = 6 * Math.sin(t * .7), a = lerp(.13, .06, lit); return F(P([[640 + x, 598], [742 + x, 598], [430 + x, 1716], [300 + x, 1716]]), M.plastic, a) + F(P([[770 + x, 598], [792 + x, 598], [500 + x, 1716], [470 + x, 1716]]), M.plastic, a) + F(oval(708, 1702, 40, 16, 8, 5, .3), M.plastic, .07); }

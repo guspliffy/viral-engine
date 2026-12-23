@@ -9,6 +9,7 @@
 //     girl only:  crown 0..1 (paper crown, 1 = on; default 1), near 0..1 (30: nose almost on the camera, wide angle)
 //     woman only: tears 0..1 (default from expr), wet 0..1 (drops on the skin, default .8), leaf 0..1 (default 1), long 0..1 (length of the front locks, default 1), rim: colour | false (light edge on the hair, default E.rimIce)
 //     past: (t) => ({ x, y, roll, yaw }) = the same head earlier: hair and crown lag behind it (without: slow sway only)
+//     woman, split: true = the long front locks come apart as `locks` (they lie over the dress but under a lifted hand)
 //   at = { crown, chin, mouth, nose, eyeL, eyeR (screen left / right), earL, earR, neckTop } screen px
 // The woman never smiles, is never angry; blink her as a living person (only the mask never blinks).
 // ===================================================================
@@ -92,7 +93,7 @@ function eye(G, C, X, sd, blink, o) {
   }
   const W = C.lash * k * lerp(1, .8, shut), wg = C.wing;
   r += brush([...Up, pt(1 + .12 * wg, lerp(up(1), up(1) - .02 * wg, 1))], [.12, .7, 1, 1.05, 1.05, .95, .6, .1].map((v) => v * W), E.ink);
-  if (C.lashes && !full_) for (const [u, l] of [[.72, .03], [.93, .034]]) { const a = pt(u, up(u) - .004), b = pt(u + .16, up(u) - l * (1 - shut)); r += brush([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .003 * k], b], [.013 * k, .009 * k, .3], E.ink); }
+  if (C.lashes && !full_) for (const [u, l] of [[.9, .026]]) { const a = pt(u, up(u) - .004), b = pt(u + .16, up(u) - l * (1 - shut)); r += brush([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .003 * k], b], [.013 * k, .009 * k, .3], E.ink); }
   if (C.crease && shut < .7) r += brush([-.8, -.4, .1, .6, .95].map((u) => pt(u, up(u) - C.crease * (1 - .45 * Math.abs(u)))), [.001, .006, .0075, .006, .001].map((v) => v * k * (1 - shut)), mix(C.skS(), E.ink, .4));
   if (C.bag) r += brush([-.55, 0, .55].map((u) => pt(u, C.eyeD + .026 - .014 * u * u)), [.3, .0062 * k, .3], mix(C.skS(), E.ink, .22), .8);
   return r;
@@ -158,7 +159,7 @@ function face(G, C, X, o, hairShade) {
 }
 
 // ================= THE GIRL
-const GIRL = { skin: G_SKIN, sk: () => M.gskin, skS: () => M.gskinS, skL: () => M.gskinL, lipC: () => mix(M.gskinS, "#b04a40", .5), lit: -1, eye: [.176, .092], eyeW: .165, eyeU: .072, eyeD: .062, pw: 2.5, tilt: .004, iris: .0475, irH: 1.24, lash: .024, wing: .5, lashes: 1, brow: [[.268, -.02], [.225, -.048], [.17, -.06], [.12, -.055], [.084, -.042]], browP: [.15, .75, 1, .9, .35], browW: .024,
+const GIRL = { skin: G_SKIN, sk: () => M.gskin, skS: () => M.gskinS, skL: () => M.gskinL, lipC: () => mix(M.gskinS, "#b04a40", .5), lit: -1, eye: [.176, .092], eyeW: .165, eyeU: .072, eyeD: .062, pw: 2.5, tilt: .004, iris: .0475, irH: 1.24, lash: .024, wing: .5, lashes: 1, brow: [[.268, -.012], [.225, -.04], [.17, -.052], [.12, -.047], [.084, -.034]], browP: [.15, .75, 1, .9, .35], browW: .024,
   ear: [.372, .165], earR: .088, noseY: .218, noseW: .014, mouth: .315, mouthW: .122, lipW: .014, talk: .045, blush: [.232, .222, .075, .052], blushA: .62 };
 const capLine = (G, T, sway = 0) => { const u = Math.min(G.u, 1.3), far = mixL(T[0], T[2], u), nr = mixL(T[1].map(([x, y]) => [-x, y]), T[3], u), w = (L) => L.map(([x, y]) => { const v = clamp((y + .1) / .6); return G.P([x + G.s * sway * v * v, y], y < -.1 ? -.03 : 0); }); return { far: w(far), near: w(nr) }; };
 export function girlHead(o) {
@@ -172,7 +173,7 @@ export function girlHead(o) {
   back += `</g>` + inkP(bd, lw * 1.05);
   // ---- fringe and temple locks: signed points on the hair ball
   const z = (x) => .3 * Math.sqrt(Math.max(.02, 1 - (x / .46) ** 2)), B = (x, y, dz = 0) => Q([x, y, z(x) + dz]), fl = sway * .25;
-  const cut = [[-.352, .02], [-.338, -.03], [-.25, -.055], [-.182, -.072], [-.166, -.19], [-.15, -.082], [-.112, -.088], [-.1, -.23], [-.076, -.086], [.02, -.084], [.064, -.088], [.088, -.21], [.106, -.086], [.19, -.074], [.208, -.165], [.222, -.066], [.31, -.036], [.352, .02]];
+  const cut = [[-.352, .01], [-.338, -.055], [-.25, -.086], [-.182, -.102], [-.166, -.21], [-.15, -.11], [-.112, -.114], [-.1, -.245], [-.076, -.112], [.02, -.11], [.064, -.114], [.088, -.23], [.106, -.112], [.19, -.103], [.208, -.19], [.222, -.095], [.31, -.062], [.352, .01]];
   const temple = (sd) => [[.352, .02, .02], [.349, .1, .0], [.345, .17, -.005], [.352, .245, -.01], [.366, .17, -.03], [.385, .06, -.05], [.41, -.08, -.1]].map(([x, y, q]) => { const p = Q([sd * x, y, .12 + q]); return [p[0] + (sway + fl) * k * clamp(y * 3) * .7, p[1]]; });
   const fr = cut.map(([x, y]) => { const p = B(x, y); return [p[0] + fl * k, p[1]]; }), tl = temple(-1), tr = temple(1);
   const bottom = [...tl.slice(0, 6).reverse(), ...fr.slice(1, -1), ...tr.slice(0, 6)], nb = bottom.length, hood = [...[4, 3, 2, 1].map((i) => R[i]), R[0], ...[1, 2, 3, 4].map((i) => L[i])];
@@ -232,7 +233,7 @@ export function womanHead(o) {
   let dr = ""; const drop = (p, zz) => { dr += `<path d="${curve([[p[0], p[1] - zz * 2.2], [p[0] + zz, p[1]], [p[0], p[1] + zz * 1.1], [p[0] - zz, p[1]]], [0])}" fill="${mix(M.yskinL, E.drop, .6)}" stroke="${mix(M.yskinS, E.ink, .1)}" stroke-width="${R1(Math.max(.7, .004 * k))}"/>` + fillP(curve(oval(p[0] - zz * .3, p[1], zz * .22, zz * .4)), E.white, .9); };
   if (wet > .1) { [[-.075, -.16, 2.9, .0], [.215, .23, 3.7, 1.3], [-.2, .3, 4.3, 2.2]].forEach(([x, y, per, ph], i) => { const v = ((t + ph) / per) % 1, run = sm(.55, 1, v), zz = .0115 * k * wet * sm(0, .12, v) * (1 - sm(.93, 1, v)); if (zz > .5) drop(FF([x, y + run * (i ? .1 : .055)], .01), zz); }); }
   const lf = (o.leaf ?? 1) > .01 ? leaf(G, B, wet) : "";
-  finish(o, G, F.at, "woman"); return { back, front: front + F.svg + tears(G, WOMAN, o.tears ?? X.tears) + h + F.brows + dr + strands + lf, at: F.at };
+  finish(o, G, F.at, "woman"); return { back, ...(o.split ? { locks: front } : {}), front: (o.split ? "" : front) + F.svg + tears(G, WOMAN, o.tears ?? X.tears) + h + F.brows + dr + strands + lf, at: F.at };
 }
 function leaf(G, B, wet) {
   const { k, lw } = G, a = B(.175, -.395, .045), b = B(.285, -.2, .05), dx = b[0] - a[0], dy = b[1] - a[1], P = (u, v) => [a[0] + dx * u - dy * v, a[1] + dy * u + dx * v], d = curve([P(0, 0), P(.22, -.19), P(.55, -.24), P(.85, -.1), P(1.04, .02), P(.82, .16), P(.5, .27), P(.2, .19)], [0, 4]), id = uid("l");
