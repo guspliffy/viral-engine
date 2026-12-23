@@ -10,7 +10,7 @@ import * as BO from "./legend-fy-boat.mjs";
 import * as SEA from "./legend-fy-sea.mjs";
 import * as FD from "./folklore/cast/fy-dead.mjs";
 import { tower } from "./folklore/cast/fy-tower.mjs";
-import { FM, aimCam, spot } from "./folklore/cast/fy-moves.mjs";
+import { FM, aimCam, spot, ladleIn } from "./folklore/cast/fy-moves.mjs";
 import { hand, handAt, cord, knockMove, sleeveEnd, path, tubePts, taperLine, lineW, drop } from "./folklore/cast/fy-hands.mjs";
 import { ladle, ladleAt, pour } from "./folklore/cast/fy-ladle.mjs";
 import * as IN from "./folklore/cast/fy-inserts.mjs";
@@ -80,11 +80,11 @@ export function three(part, t, st = {}) {
   return G(st.cam, s.back + dead + s.mid + sea2 + G(b.bob, b.back + b.mid + ppl + b.front) + over + s.front + scr(s.light + b.light));
 }
 // ================================================================ 15 HEAR
-const HOLD = () => once("hold", () => { const m = FM.holdUp({ a: nami, up: 0.8, turn: 2.75, wet: 0.4, face: { blink: 0 } }); return { m, cam: aimCam(m, 1.5, { x: 400, y: 1130, k: 420, yaw: 20 }) }; });
+const HOLD = () => once("hold", () => { const m0 = FM.holdUp({ a: nami, up: 0.8, turn: 2.75, wet: 0.4, face: { blink: 0 } }), m = { ...m0, at(t) { const f = m0.at(t), a = f.solids[0].at, u = seg(t, 0.4, 0.85); f.solids = [ladleIn({ kind: "good", grip: f.at.grip, more: [f.at.grip.map((v, i) => v + a.ax[i] * 0.3)], axis: a.ax, up: a.up.map((v, i) => lerp(v, [0.86, 0.42, 0.5][i], u)), len: 0.66, fill: 1, t })]; return f; } }; return { m, cam: aimCam(m, 1.5, { x: 400, y: 1130, k: 420, yaw: 20 }) }; });
 export function hear(t, st = {}) {   // st { h (the move's clock), pour 0..1, turn, palms, old: { x, y, ang, u 0..1 falling } }
-  const s = SEA.sea("HEAR", t, {}), b = BO.boat("HEAR", t, { water: 0.55 }), q = HOLD(), f = people(q.m, q.cam, st.h), c = FD.crowd(t, { y: 1500, rows: 3, k: 250, turn: st.turn ?? 0, palms: st.palms ?? 0, both: true, at: [420, 1130], seed: 2 }), cup = spot(q.cam, f.f.at.cup), lip = [cup[0] + 104, cup[1] + 6];
+  const s = SEA.sea("HEAR", t, {}), b = BO.boat("HEAR", t, { water: 0.55 }), q = HOLD(), f = people(q.m, q.cam, st.h), c = FD.crowd(t, { y: 1500, rows: 3, k: 250, turn: st.turn ?? 0, palms: st.palms ?? 0, both: true, at: [420, 1130], seed: 2 }), sc = f.f.solids[0].screen(q.cam).at, cup = sc.cup, lip = [sc.lip[0], sc.lip[1] - 4];
   let po = ""; const pu = st.pour ?? 0;
-  if (pu > 0) { po = pour(t, { from: lip, to: [lip[0] + 74, 1640], u: Math.min(1, pu), w: 74, arc: 26, seed: 3 });
+  if (pu > 0) { po = pour(t, { from: lip, to: [lip[0] + 74, 1640], u: Math.min(1, pu), w: 88, arc: 26, seed: 3 });
     for (let i = 0; i < 18; i++) { const v = (t * (0.9 + 0.3 * hash(i * 3)) + hash(i * 7)) % 1, x = lip[0] + 20 + (hash(i * 5) - 0.3) * 190 * (0.3 + v), y = lip[1] + 40 + 760 * v * v, r = (6 + 9 * hash(i * 11)) * Math.min(1, v * 6), sp = Math.abs(Math.cos(t * 9 + i * 2)); if (y > 1600 || v > pu * 1.5) continue; po += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(r * (0.35 + 0.65 * sp))}" ry="${r1(r)}" fill="${M.spray}" stroke="${mix(M.spray, E.ink, 0.6)}" stroke-width="2.5"/><ellipse cx="${r1(x - r * 0.2)}" cy="${r1(y - r * 0.25)}" rx="${r1(r * 0.3 * (0.35 + 0.65 * sp))}" ry="${r1(r * 0.4)}" fill="${M.sprayL}"/>`; } }
   let old = ""; if (st.old) { const o = st.old, id = FY.uid("o"); old = `<clipPath id="${id}"><rect x="-60" y="-60" width="1200" height="${1240 + 60}"/></clipPath><g clip-path="url(#${id})">${ladle("oldBroken", { x: o.x, y: o.y, k: 430, ang: o.ang, tilt: 50, t, side: -1, len: 0.55, rim: { side: 1, col: E.rimIce, a: 1 } }).svg}</g>` + SEA.splash(t, { x: 140, y: 1240, k: 150, t0: o.hit }); }
   return G(st.cam, s.back + c.back + s.mid + old + G(b.bob, b.back + b.mid + SEA.glow(cup[0], cup[1], 420, E.lamp, st.gold ?? 0.5) + b.wet(rimAll(f.svg, { side: 1 }), { x: 400, hw: 220 }) + b.front) + po + s.front + scr(s.light + b.light));
@@ -123,7 +123,7 @@ function herHand(t, n) {   // Nami's hand beside his: the back of the hand, reac
   const c = sleeveEnd({ x: h.at.wrist[0] - Math.cos(a) * 0.36 * k, y: h.at.wrist[1] - Math.sin(a) * 0.36 * k, k, ang: h.at.dir, who: "nami", t, len: 1.6, w: 0.15, flare: 1.7 }); return c.back + h.svg + c.front;
 }
 // Grandpa at the plank: he can't leave it, his right arm goes out to them as far as it reaches
-const REACH = () => once("reach", () => { const m0 = FM.plank({ a: gran, push: 0.35, face: () => ({ expr: "urgent", talk: talk("L16"), look: [-0.7, 0.05] }) }), m = { ...m0, at(t) { const f = m0.at(t), st = f.people[0], J = solved(st).J, u = seg(t, 0.75, 1.35), tr = 0.012 * Math.sin(t * 17); reach(st, "R", add(J.shoulderR, [-1.32 * u - 0.1, 0.18 * u + tr - 0.3 * (1 - u), 0.55]), { aim: [-0.9, 0.2, 0.3], palm: [0.1, -0.5, 1], pose: "palm", pole: [0.6, -0.8, 0] }); return f; } }; return { m, cam: aimCam(m0, 0, { x: 850, y: 1235, k: 350, yaw: -26 }) }; });
+const REACH = () => once("reach", () => { const m0 = FM.plank({ a: gran, push: 0.35, face: () => ({ expr: "urgent", talk: talk("L16"), look: [-0.7, 0.05] }) }), m = { ...m0, at(t) { const f = m0.at(t), st = f.people[0], J = solved(st).J, u = lerp(0.42, 1, seg(t, 0.75, 1.35)), tr = 0.012 * Math.sin(t * 17); reach(st, "R", add(J.shoulderR, [-1.32 * u - 0.1, 0.18 * u + tr - 0.3 * (1 - u), 0.55]), { aim: [-0.9, 0.2, 0.3], palm: [0.1, -0.5, 1], pose: "palm", pole: [0.6, -0.8, 0] }); return f; } }; return { m, cam: aimCam(m0, 0, { x: 872, y: 1235, k: 350, yaw: -26 }) }; });
 export function palms(t, st = {}) {
   const s = SEA.sea("PALMS", t, {}), b = BO.boat("PALMS", t, { water: st.water ?? 0.65, things: false }), a = askers(t, st), h = st.his ? hisHand(t, st.his) : null; let g = "", hit = "";
   if (st.gran) { const q = REACH(); g = b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1 }), { x: 860, hw: 215, y: 1600 }); }
@@ -173,7 +173,7 @@ const S = {
   // 11: tip, and not a drop; his hand is pressed under in the crush
   "11": (t, x) => scoop(t, { up: out3((t - 0.1) / 0.8), press: seg(t, 1.15, 1.5), sink: seg(t, 1.4, 2.3) ** 1.3, cam: FP.cam(1.24 + 0.05 * x.u, [560, 800]) }),
   // 12: he pulls her in; the water comes, nobody looks
-  "12": (t, x) => hug(t, { h: 0.55 + 1.85 * out3((t + 0.06) / 0.62) + 0.6 * t, water: 0.115 * seg(t, 0.55, 2.2), cam: push(1.05, [560, 900], x.u) }),
+  "12": (t, x) => hug(t, { h: 0.9 + 1.5 * (1 - (1 - clamp(t / 0.62)) ** 2) + 0.6 * t, water: 0.115 * seg(t, 0.55, 2.2), cam: push(1.05, [560, 900], x.u) }),
   // 13a: the water finds the gaps, then her toes; one foot jumps up from it
   "13a": (t, x) => { X.curl = seg(t, 0.74, 0.86); X.step = bump(t, 0.8, 0.42); return floor(t, { boat: { crack: 0, film: 0.02 + 0.52 * clamp(t / 0.8) + 0.5 * clamp((t - 0.8) / 0.65) }, on: feet(t), cam: push(1.05, [560, 1250], x.u) }); },
   "13b": (t, x) => { const j = x.word("L12", "broke") - x.t0 + 0.08, pr = seg(t, j + 0.45, j + 0.8), bu = seg(t, j + 1.05, j + 1.3), sh = pr * 7 * Math.sin(t * 41), k = 600;
@@ -188,7 +188,7 @@ const S = {
   // 16: his hand comes up palm down, water running, the red cord; hers comes up beside it with the same cord
   "16": (t, x) => palms(t, { ph: 0, his: { x: 720, y: 1130, up: out3((t - 0.08) / 0.95), turn: 0, water: 0.9 }, nami: { x: 206, y: 1322 + 420 * (1 - out3((t - 0.4) / 0.7)) }, cam: FP.cam(1.13 + 0.06 * x.u, [540, 800]) }),
   // 17: it turns over: palm up, empty, like all the others
-  "17": (t, x) => { const on = x.word("L16", "only") - x.t0; return palms(t, { ph: 2.43, gap: [300, 1000], his: { x: 470, y: 1090, turn: seg(t, on - 0.1, on + 0.95), settle: seg(t, on + 0.9, on + 1.35), water: 0.55 }, nami: { x: 112 - 330 * seg(t, on + 0.25, on + 0.85), y: 1390 + 330 * seg(t, on + 0.25, on + 0.85), ang: 14 * seg(t, on + 0.2, on + 0.5) }, gran: true, cam: FP.cam(1.08 + 0.05 * x.u, [540, 850]) }); },
+  "17": (t, x) => { const on = x.word("L16", "only") - x.t0; return palms(t, { ph: 2.43, gap: [300, 1000], his: { x: 528, y: 1090, turn: seg(t, on - 0.1, on + 0.95), settle: seg(t, on + 0.9, on + 1.35), water: 0.55 }, nami: { x: 112 - 330 * seg(t, on + 0.25, on + 0.85), y: 1390 + 330 * seg(t, on + 0.25, on + 0.85), ang: 14 * seg(t, on + 0.2, on + 0.5) }, gran: true, cam: FP.cam(1.08 + 0.05 * x.u, [540, 850]) }); },
   "18": (t, x) => { const kn = FP.KNOCKS[18], m = knockMove(t, kn); return palms(t, { ph: 5.33, hold: kn[0], his: { x: 600, y: 1130, turn: 1, settle: 1, close: seg(t, 0.05, 0.5), over: seg(t, 0.32, kn[0] - 0.1), lift: m.lift, water: 0.4 }, hit: m.hit, cam: FP.cam(1.13 + 0.08 * x.u, [560, 900]) }); },
   // 19a: "They all heard you knock."
   "19a": (t, x) => { X.expr = { mix: ["urgent", "fault", 0.25 + 0.4 * x.u] }; X.look = [-0.35 + 0.2 * Math.sin(t * 2), 0.15]; X.tears = 0.6; return faceG(t, { ph: 0.4, cam: push(1.04, [540, 960], x.u) }); },
