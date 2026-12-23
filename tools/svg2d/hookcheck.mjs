@@ -57,6 +57,7 @@ export function checkVoices(d, refsPath = join(dirname(fileURLToPath(import.meta
 //   SPELLING  two spellings of one name, one letter apart, in lines and _about  = WARN
 //   NAMES     every name with its spoken spelling from the "say" map            = the list to read aloud
 const NARRATOR_REF = "reaper-ref.wav";
+const castRef = (name) => { try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../engine/voice/cast.json"), "utf8"))[name]?.ref; } catch { return ""; } };
 const PLAIN = new Set("a an the i you he she it we they his her my your their and but so then".split(" "));
 const wordsOf = (s) => s.match(/[\p{L}][\p{L}'’-]*/gu) || [];
 const bare = (w) => w.replace(/['’]s?$/u, "");
@@ -76,7 +77,7 @@ function namesIn(text, known = new Set()) {
 export function readThrough(d, { folklore = false } = {}) {
   const lines = (Array.isArray(d) ? d : d.lines).filter(Array.isArray), say = d.say || {}, out = [];
   if (folklore) {
-    const n = lines.filter((l) => l[1] === "N").length, ref = basename(d.voices?.N?.ref || "");
+    const n = lines.filter((l) => l[1] === "N").length, v = d.voices?.N, ref = basename(v?.ref || castRef(v?.cast) || "");
     if (!n) out.push({ fail: true, msg: `FAIL NARRATOR no line of role N: the usual narrator (${NARRATOR_REF}) tells every folklore story, also from a character's side` });
     else if (ref !== NARRATOR_REF) out.push({ fail: true, msg: `FAIL NARRATOR role N reads with ${ref || "no ref"}, not the usual ${NARRATOR_REF}` });
     else out.push({ fail: false, msg: `narrator: ${n} of ${lines.length} lines` });
