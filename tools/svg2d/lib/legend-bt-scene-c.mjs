@@ -205,13 +205,13 @@ const SHOT = {
     return chase({ t, home, prints: fl(marks, M.snowD, 0.55) + boots, cam: { z: 1.03 + 0.04 * near, at: [540, 1150], d: add(wind(t, 1.6), [0, -7 * Math.abs(Math.sin(p * PI))], ...L.map((c, i) => hits(t, [c], 5 + 1.6 * i))), rot: 0.7 * Math.sin(p * PI) },
       mio: { phase: ph, k, y: 1500 - 3.268 * k, wind: -0.8 },
       person: { tt: t - s0, step, x: 540 + 26 * Math.sin((t - x.t0) * 3.1), k: lerp(276, 312, near), y: lerp(976, 940, near), expr: { from: "scared", to: "run", u: mv(t, L[1], 0.3) }, look: keys(t, [[x.t0 + 0.3, [0, 0.1]], [L[1] + 0.06, [-0.9, -0.2]], [L[1] + 0.34, [-0.9, -0.2]], [L[1] + 0.5, [0, -0.1]]]), lookBack: -0.42 * bump(t, L[1] - 0.06, 0.6), tears: 0.8, wind: -0.6, lamp: 0.75 * home, shiver: 0 },
-      air: (a) => breaths(t, a.mouth, -28, [0, 1, 2, 3].map((i) => [s0 + 0.02 + i * step * 2, 150]), 0.62) });
+      air: (a) => breaths(t, [a.mouth[0] + 34, a.mouth[1] + 16], 14, [0, 1, 2, 3].map((i) => [s0 + 0.02 + i * step * 2, 120]), 0.55) });
   },
   // the lump splits: brass. It rings, once, and everything else stops
   "34a": (t, x) => {
     const r = x.cues.ring, s = t - r, cr = keys(t, [[x.t0, 0.12], [x.t0 + 0.14, 0.5], [r - 0.06, 1]]);
     let ray = ""; if (s > 0 && s < 0.6) for (const [i, a] of [-164, -142, -38, -16, 14, 166].entries()) { const u = s / 0.6, c = Math.cos(a * D), q = Math.sin(a * D), r0 = 240 + 200 * u, r1 = r0 + 120 * (1 - u) * (i % 2 ? 0.7 : 1); ray += `M${540 + c * r0 | 0} ${1010 + q * r0 | 0}L${540 + c * r1 | 0} ${1010 + q * r1 | 0}`; }
-    return belt({ t, frozen: 1, wind: 0.06, sway: 10 * Math.exp(-(t - x.t0) * 4) * Math.cos((t - x.t0) * 22), bell: { ice: 1, crack: cr, halves: s <= 0 ? 0 : clamp(s / 0.44), ring: s > 0 ? PR.ringOut(s) : 0, swing: s > 0 ? PR.swingOut(s, 17) : 3 * kick(t, x.t0, 1, 0.3) }, snow: "SHAKE", shot: "31b",
+    return belt({ t, frozen: 1, wind: 0.06, sway: 10 * Math.exp(-(t - x.t0) * 4) * Math.cos((t - x.t0) * 22), bell: { ice: 1, crack: cr, halves: clamp((s + 0.12) / 0.42), ring: s > 0 ? PR.ringOut(s) : 0, swing: s > 0 ? PR.swingOut(s, 17) : 3 * kick(t, x.t0, 1, 0.3) }, snow: "SHAKE", shot: "31b",
       over: ray ? `<path d="${ray}" stroke="${M.brassL}" stroke-width="9" stroke-linecap="round" fill="none" opacity="${(1 - s / 0.6).toFixed(2)}"/>` : "", cam: { z: 1.03 + 0.07 * eio(x.u), at: [540, 1010], d: add(hits(t, [r], 4), hits(t, [x.t0 - 0.05], 5)) } });
   },
   // Mio? He knows that bell. Behind him the snow stands still
@@ -258,7 +258,7 @@ const SHOT = {
   },
   // she goes. The wet hand cracks and opens by itself, and the bell swings, once
   39: (t, x) => {
-    const w1 = x.t0 + 0.22, w2 = x.t0 + 0.77, cr = w2 + 0.0, fc = x.cues.fistCrack, b = x.cues.lastBell, step = keys(t, [[x.t0 - 0.2, 0], [w1, 1], [w2, 2]]), g = mv(t, x.t0 - 0.35, w2 - x.t0 + 0.4), op = keys(t, [[cr, 0], [cr + 0.22, 0.24], [fc - 0.18, 0.24], [b - 0.12, 1]]), sees = mv(t, b + 0.1, 0.28), k = lerp(330, 420, g), X = lerp(560, 430, g), Y = lerp(842, 800, g), s = t - b;
+    const w1 = x.t0 + 0.22, w2 = x.t0 + 0.77, cr = w2 + 0.0, fc = x.cues.fistCrack, b = x.cues.lastBell, step = keys(t, [[x.t0 - 0.2, 0], [w1, 1], [w2, 2]]), g = mv(t, x.t0 - 0.35, w2 - x.t0 + 0.4), op = keys(t, [[cr, 0], [cr + 0.22, 0.24], [fc - 0.18, 0.24], [b - 0.12, 1]]), sees = mv(t, b + 0.1, 0.28), k = lerp(376, 424, g), X = lerp(560, 430, g), Y = lerp(822, 800, g), s = t - b;
     const F = [X + 0.19 * k, Y + 1.26 * k];
     return goes({ t, cam: { z: 1.02 + 0.1 * mv(t, w2, 1.6) + 0.04 * mv(t, b, 0.8), at: [500, 1290], d: hits(t, [w1, w2], 3.5) },
       mio: { x: X, y: Y, k, step, yaw: keys(t, [[x.t0, 46], [w2, 14]]), bodyYaw: keys(t, [[x.t0 + 0.05, 30], [w2 + 0.1, 8]]), fist: F, open: op, pitch: 7 + 9 * sees, expr: { from: "long", to: "ohno", u: mv(t, b + 0.16, 0.2) }, look: keys(t, [[w1, [0.1, 0.1]], [cr + 0.15, [0, 0.2]], [cr + 0.3, [0.35, 0.95]], [b + 0.1, [0.35, 0.95]]]), blink: bump(t, w1 + 0.1, 0.2) + bump(t, b + 0.5, 0.18), tears: 0.9, warm: 0.35 * (1 - g), from: [725, 1000], wind: 0.08 },
