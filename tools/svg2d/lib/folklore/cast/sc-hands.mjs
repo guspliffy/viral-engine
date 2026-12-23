@@ -11,7 +11,7 @@
 //      -> { under, over, svg, shadow, at: { wrist, palm, tip, thumb, grip, lobes: [A, B, C] } }
 //      ORDER: under (what lies BEHIND the held thing) -> the thing -> over (in front of it). svg = both. grip = where the held thing crosses.
 //   POSES  hold (THE fist round the wood, the wood crosses it at 90 deg: lobes in front, thumb out on the far side) · holdUs (the same, straight at us: the wrist lies behind the fist) · reach (open, toward a thing) · close (half shut)
-//          open (palm up, waiting) · fist (chalk stands in it: draw the chalk FIRST, whole hand over it) · draw (chalk like a crayon between thumb and lobe) · scratch (the thumb works, lobes folded) · spoon · walkFingers (two lobes = legs) · flat · lift (round a wrist) · rest (hangs, asleep)
+//          open (palm up, waiting) · fist (chalk stands in it: draw the chalk FIRST, whole hand over it) · draw (chalk like a crayon between thumb and lobe) · scratch (the thumb works, lobes folded) · spoon · walkFingers (two lobes = legs) · flat · lift (round a wrist) · clasp (OVER another hand; to: "clasp2" strokes with the thumb) · rest (hangs, asleep)
 //          reach -> close -> hold is one movement: { pose: "reach", to: "hold", u }.
 //   handAt(who "boy" | "girl", pose, { grip: [x, y], by: "grip" | "tip" | "thumb" | "palm", ...the same })     the same hand, that point lands exactly there; at.wrist = where the arm has to go
 //   cuff({ who, from, via, to (WRIST), k, age, wax 0..1 (size of the drop 1 = .13 k across), waxAt: [along 0..1 of the cuff, across -1..1 (-1 upper edge, 0 faces us)], land, scratched (see waxDrop), wet 0..1, grey: -, lower 1 | -1, owner, log })
@@ -52,8 +52,8 @@ const HP = [[-0.08, -0.13], [0.1, -0.215], [0.27, -0.275], [0.45, -0.265], [0.55
 const UP = [[-0.1, -0.12], [0.06, -0.27], [0.27, -0.315], [0.47, -0.26], [0.56, 0], [0.48, 0.27], [0.28, 0.33], [0.05, 0.27], [-0.09, 0.1]];
 const PW = { T: [0.118, 0.088], A: [0.112, 0.092], B: [0.116, 0.096], C: [0.108, 0.086] }, P = {};
 const add = (n, o) => { P[n] = { palm: PP, under: [], top: [], nick: [0.15, 0.15], grip: [0.45, 0], ...o, w: { ...PW, ...(o.w ?? {}) } }; };
-add("hold", { palm: HP, T: [[0.12, -0.13], [0.42, -0.36], [0.83, -0.33]], A: [[0.28, -0.165], [0.52, -0.175], [0.68, -0.155]], B: [[0.28, 0.0], [0.53, 0.005], [0.71, 0.012]], C: [[0.26, 0.16], [0.48, 0.175], [0.64, 0.172]], grip: [0.47, 0], under: ["T"], nick: [0.3, 0.28], w: { T: [0.112, 0.09], A: [0.1, 0.092], B: [0.1, 0.094], C: [0.098, 0.088] } });
-add("holdUs", { palm: UP, T: [[0.14, -0.13], [0.44, -0.4], [0.87, -0.36]], A: [[0.24, -0.2], [0.52, -0.205], [0.69, -0.18]], B: [[0.24, 0.0], [0.54, 0.0], [0.73, 0.012]], C: [[0.22, 0.2], [0.49, 0.215], [0.66, 0.205]], grip: [0.46, 0], under: ["T"], nick: [0.36, 0.34], w: { T: [0.118, 0.096], A: [0.112, 0.104], B: [0.112, 0.106], C: [0.11, 0.1] } });
+add("hold", { palm: HP, T: [[0.12, -0.13], [0.42, -0.35], [0.76, -0.42]], A: [[0.28, -0.165], [0.52, -0.175], [0.68, -0.155]], B: [[0.28, 0.0], [0.53, 0.005], [0.71, 0.012]], C: [[0.26, 0.16], [0.48, 0.175], [0.64, 0.172]], grip: [0.47, 0], under: ["T"], nick: [0.3, 0.28], w: { T: [0.12, 0.1], A: [0.104, 0.094], B: [0.1, 0.094], C: [0.098, 0.088] } });
+add("holdUs", { palm: UP, T: [[0.14, -0.13], [0.46, -0.37], [0.78, -0.47]], A: [[0.24, -0.2], [0.52, -0.205], [0.69, -0.18]], B: [[0.24, 0.0], [0.54, 0.0], [0.73, 0.012]], C: [[0.22, 0.2], [0.49, 0.215], [0.66, 0.205]], grip: [0.46, 0], under: ["T"], nick: [0.36, 0.34], w: { T: [0.13, 0.11], A: [0.118, 0.106], B: [0.122, 0.11], C: [0.116, 0.102] } });
 add("reach", { T: [[0.14, -0.1], [0.37, -0.31], [0.62, -0.41]], A: [[0.31, -0.108], [0.66, -0.165], [0.89, -0.13]], B: [[0.4, 0.01], [0.7, 0], [0.92, 0.04]], C: [[0.31, 0.112], [0.62, 0.155], [0.8, 0.19]], grip: [0.62, -0.02], under: ["T"], nick: [0.1, 0.1] });
 add("close", { palm: HP, T: [[0.13, -0.12], [0.41, -0.36], [0.76, -0.4]], A: [[0.3, -0.14], [0.6, -0.2], [0.82, -0.135]], B: [[0.34, 0.005], [0.62, 0], [0.84, 0.05]], C: [[0.29, 0.14], [0.56, 0.18], [0.74, 0.2]], grip: [0.54, 0], under: ["T"], nick: [0.18, 0.18] });
 add("open", { palm: [[-0.08, -0.13], [0.12, -0.22], [0.32, -0.25], [0.5, -0.21], [0.57, 0], [0.52, 0.2], [0.34, 0.235], [0.14, 0.2], [-0.08, 0.13]], T: [[0.15, -0.09], [0.33, -0.3], [0.46, -0.47]], A: [[0.31, -0.108], [0.67, -0.2], [0.87, -0.27]], B: [[0.4, 0.01], [0.71, -0.02], [0.94, -0.045]], C: [[0.31, 0.112], [0.64, 0.155], [0.83, 0.16]], grip: [0.42, -0.02], nick: [0.06, 0.06], inner: true });
@@ -65,13 +65,17 @@ add("walkFingers", { palm: [[-0.08, -0.13], [0.12, -0.23], [0.3, -0.255], [0.45,
 add("flat", { T: [[0.15, -0.09], [0.35, -0.26], [0.53, -0.33]], A: [[0.31, -0.108], [0.67, -0.135], [0.87, -0.13]], B: [[0.4, 0.01], [0.7, 0], [0.91, 0]], C: [[0.31, 0.112], [0.62, 0.14], [0.79, 0.145]], grip: [0.5, 0] });
 add("lift", { palm: HP, T: [[0.13, -0.13], [0.5, -0.35], [0.9, -0.3]], A: [[0.28, -0.165], [0.6, -0.175], [0.83, -0.14]], B: [[0.3, 0.0], [0.63, 0.005], [0.87, 0.03]], C: [[0.27, 0.16], [0.56, 0.175], [0.77, 0.185]], grip: [0.55, 0], under: ["T"], nick: [0.26, 0.24], w: { A: [0.104, 0.092], B: [0.106, 0.096] } });
 add("rest", { T: [[0.14, -0.08], [0.34, -0.21], [0.55, -0.2]], A: [[0.31, -0.108], [0.66, -0.085], [0.86, 0.02]], B: [[0.4, 0.02], [0.66, 0.05], [0.83, 0.15]], C: [[0.31, 0.112], [0.58, 0.165], [0.7, 0.25]], grip: [0.6, 0.1] });
+// clasp: a hand closes OVER another hand round the wood: the lobes go over her fingers, the thumb lies on top and can stroke (to: "clasp2")
+const CL = { palm: HP, A: [[0.28, -0.165], [0.58, -0.185], [0.8, -0.14]], B: [[0.3, 0.0], [0.61, 0.0], [0.84, 0.03]], C: [[0.27, 0.16], [0.55, 0.175], [0.75, 0.19]], grip: [0.52, 0], top: ["T"], nick: [0.3, 0.28], w: { T: [0.12, 0.096], A: [0.106, 0.096], B: [0.108, 0.098], C: [0.104, 0.092] } };
+add("clasp", { ...CL, T: [[0.13, -0.15], [0.35, -0.31], [0.62, -0.31]] });
+add("clasp2", { ...CL, T: [[0.13, -0.15], [0.36, -0.25], [0.66, -0.17]] });
 P.holdFront = P.holdUs; P.holdSide = P.hold;
 export const POSES = P;
 const FN = ["T", "A", "B", "C"], lp = (a, b, u) => a.map((p, i) => l2(p, b[i], u));
 function poseOf(n, o) {
   const a = P[n]; if (!a) throw new Error(`sc-hands: no pose "${n}" (have ${Object.keys(P).join(", ")})`); let r = a;
   if (o.to) { const b = P[o.to]; if (!b) throw new Error(`sc-hands: no pose "${o.to}"`); const u = clamp(o.u ?? 0), q = (f) => clamp(o.ut?.[f] ?? u);
-    if (u > 0 || o.ut) { r = { ...(u < 0.5 ? a : b), nick: l2(a.nick, b.nick, u), palm: lp(a.palm, b.palm, q("palm")), grip: l2(a.grip, b.grip, u), w: {} }; for (const f of FN) { r[f] = lp(a[f], b[f], q(f)); r.w[f] = l2(a.w[f], b.w[f], q(f)); } } }
+    if (u > 0 || o.ut) { r = { ...(u < 0.5 ? a : b), nick: l2(a.nick, b.nick, u), palm: lp(a.palm, b.palm, q("palm")), grip: l2(a.grip, b.grip, u), inner: ss(0.35, 0.9, (a.inner ? 1 - u : 0) + (b.inner ? u : 0)), w: {} }; for (const f of FN) { r[f] = lp(a[f], b[f], q(f)); r.w[f] = l2(a.w[f], b.w[f], q(f)); } } }
   if (n === "walkFingers") { const s = (o.step ?? 0) * 2 * Math.PI, leg = (f, ph) => { const [q] = r[f], sw = Math.sin(s + ph), up = Math.max(0, Math.cos(s + ph)) * 0.16, an = -sw * 0.36; return [q, [q[0] + Math.cos(an * 0.55) * (0.34 - up * 0.3), q[1] + Math.sin(an * 0.55) * 0.34 - up * 0.45], [q[0] + Math.cos(an) * 0.64 - up, q[1] + Math.sin(an) * 0.64]]; }; r = { ...r, A: leg("A", 0), B: leg("B", Math.PI) }; }
   return r;
 }
@@ -88,15 +92,15 @@ function hand(who, name, o = {}) {
   const seam = (a, b, len) => {       // the cut between two lobes: from the notch where they part into the palm, thinning out
     if (len <= 0.02) return ""; const m = C.A.length - 1, mid = (u) => { const i = Math.min(m - 1, Math.floor(u * m)), v = u * m - i, p = l2(C[a][i], C[a][i + 1], v), r = l2(C[b][i], C[b][i + 1], v); return l2(p, r, HW[a](u) / (HW[a](u) + HW[b](u))); };
     const e = mid(1), e0 = mid(0.8), at = (u) => u <= 1 ? mid(u) : [e[0] + (e[0] - e0[0]) * (u - 1) * 5, e[1] + (e[1] - e0[1]) * (u - 1) * 5], gap = (u) => Math.min(near(a, at(u)), near(b, at(u)));
-    let u0 = 0.3; while (u0 < 1.4 && gap(u0) < w * 0.25) u0 += 0.02;
-    const tot = Math.hypot(e[0] - C[a][0][0], e[1] - C[a][0][1]) || 1, u1 = Math.max(0.02, Math.min(u0 - 0.1, 0.55) - len * S / tot);
+    let u0 = 1.4; while (u0 > 0.3 && gap(u0) > w * 0.25) u0 -= 0.02;      // from outside in: small holes further in lie under the cut
+    const tot = Math.hypot(e[0] - C[a][0][0], e[1] - C[a][0][1]) || 1, u1 = Math.max(0.02, Math.min(u0 - 0.1, 0.62) - len * S / tot);
     return stroke([at(u0 + 0.02), at(lerp(u0, u1, 0.35)), at(lerp(u0, u1, 0.7)), at(u1)], w * 1.05, { a: 0, b: 0.9 });
   };
   const flip = lt * side >= 0 ? 1 : -1;
   // the front of the other colour: a hand-cut edge across the hand, from beyond the tips to beyond the stub
   const front = (dd) => { const x = lerp(1.06, -0.12 - sl / S - 0.12, gu) + dd, R = (y) => 0.05 * Math.sin(y * 13 + 1.2) + 0.035 * Math.sin(y * 29 + 4), L = []; for (let i = 0; i <= 8; i++) { const y = -0.75 + i * 0.1875; L.push(T([x + R(y), y])); } return rel([[...T([1.6, -0.75]), 1], ...L, [...T([1.6, 0.75]), 1]]); };
   const marks = (sk) => {       // what lies on the back of the hand: age, light
-    let s = ""; if (Q.inner) { s += `<path d="${rel([[0.04, -0.12], [0.2, -0.2], [0.34, -0.13], [0.33, 0], [0.2, 0.06], [0.06, 0.02]].map(T))}" fill="${sk.b}"/><path d="${rel([[0.42, -0.13], [0.55, -0.1], [0.55, 0.12], [0.4, 0.16], [0.36, 0.02]].map(T))}" fill="${sk.b}"/>` + stroke([[0.24, -0.16], [0.35, -0.05], [0.33, 0.1]].map(T), w * 0.7, { col: sk.d, a: 0.3, b: 0.6 }); }
+    let s = ""; const inn = clamp(typeof Q.inner === "number" ? Q.inner : Q.inner ? 1 : 0); if (inn > 0.02) { s += `<g opacity="${inn.toFixed(2)}"><path d="${rel([[0.04, -0.12], [0.2, -0.2], [0.34, -0.13], [0.33, 0], [0.2, 0.06], [0.06, 0.02]].map(T))}" fill="${sk.b}"/><path d="${rel([[0.42, -0.13], [0.55, -0.1], [0.55, 0.12], [0.4, 0.16], [0.36, 0.02]].map(T))}" fill="${sk.b}"/>` + stroke([[0.24, -0.16], [0.35, -0.05], [0.33, 0.1]].map(T), w * 0.7, { col: sk.d, a: 0.3, b: 0.6 }) + "</g>"; }
     if (age >= 2) s += [[0.14, -0.1, 1], [0.27, -0.16, 0.7], [0.21, 0.02, 1.15], [0.36, -0.04, 0.75], [0.1, 0.09, 0.8], [0.31, 0.14, 0.9]].slice(0, age === 2 ? 6 : 4).map(([a, b, r], i) => { const c = T([a, b * flip]), R = 0.024 * S * r; return `<path d="${rel([0, 1, 2, 3, 4].map((j) => { const z = j * 1.2566 + i, v = R * (0.75 + 0.5 * hash(i * 7 + j * 3.1)); return [c[0] + Math.cos(z) * v * 1.3, c[1] + Math.sin(z) * v]; }))}" fill="${mix(sk.s, M.dfootD, 0.45)}" opacity=".75"/>`; }).join("");
     if (age === 3) s += [[[0.02, -0.05], [0.1, -0.075], [0.2, -0.06]], [[0.05, 0.03], [0.14, 0.015], [0.25, 0.035]], [[0.03, 0.1], [0.11, 0.105], [0.19, 0.125]]].map((L) => stroke(L.map(T), w * 0.6, { col: sk.d, a: 0.4, b: 0.6 })).join("");
     return s;

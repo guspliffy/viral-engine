@@ -37,16 +37,18 @@ export function waxDrop(o) {
   const N = 12, crown = 0.2 * Math.sin(3.14 * clamp(land / 0.4)) * (land < 0.4 ? 1 : 0), R = Array.from({ length: N }, (_, i) => { const a = i / N * 6.283, v = 0.93 + 0.13 * hash(i * 3.3 + 2) - 0.05 * (i % 2) + crown * (i % 2 ? 1 : -0.6); return [Math.cos(a) * v, Math.sin(a) * v * 0.86]; });
   // three runs of different length, each with a thick round end
   const run = (X0, len, h) => { const L = len * set; return tube(sample([[X0, 0.35], [X0 + 0.03, 0.7 + L * 0.5], [X0 - 0.01, 0.78 + L]], 4), (u) => h * (u < 0.55 ? 1.1 - 0.5 * u : lerp(0.82, 1.24, (u - 0.55) / 0.45))); };
-  const parts = [R, run(-0.36, 0.62, 0.2), run(0.14, 0.2, 0.2), run(0.52, 0.38, 0.17)], ccw = (P) => { let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; }); return s < 0 ? P.slice().reverse() : P; }, dOf = (f) => parts.map((P) => rel(ccw(P).map(f))).join("");
+  const parts = [R, run(-0.2, 0.78, 0.23), run(0.5, 0.24, 0.17)], ccw = (P) => { let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; }); return s < 0 ? P.slice().reverse() : P; }, dOf = (f) => parts.map((P) => rel(ccw(P).map(f))).join("");
   const id = SC.uid("x"), use = `<use href="#${id}"/>`, sh = [r * 0.1 * lt, -r * 0.13], edge = mix(M.waxD, M.wax, 0.2), dark = mix(M.waxD, M.crossD, 0.32);
   let s = "", inside = `<use href="#${id}" fill="${edge}"/><use href="#${id}" x="${f1(sh[0])}" y="${f1(sh[1])}" fill="${M.wax}"/>`;
+  inside += fl(rel(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283, v = 0.6 + 0.08 * hash(i * 4.1 + 7); return T([Math.cos(a) * v + 0.06 * lt, Math.sin(a) * v * 0.62 - 0.2]); })), mix(M.wax, M.waxL, 0.7));      // the thick middle
   // an older layer under the new one: its hard edge crosses the drop off centre
   inside += stroke([[-0.98, 0.1], [-0.55, 0.36], [-0.02, 0.33], [0.4, 0.52], [0.95, 0.24]].map(T), w * 0.85, { col: dark, a: 0.2, b: 0.35, op: 0.85 }) + stroke([[-0.86, 0.02], [-0.5, 0.25], [0, 0.22], [0.38, 0.4]].map(T), w * 0.7, { col: M.waxL, a: 0.3, b: 0.4 });
-  inside += stroke([[-0.4, 0.85], [-0.38, 1.0 + 0.3 * set]].map(T), w * 0.8, { col: M.waxL, a: 0.3, b: 0.3 });
+  inside += stroke([[-0.24, 0.75], [-0.23, 0.95 + 0.42 * set]].map(T), w * 0.8, { col: M.waxL, a: 0.3, b: 0.3 });
   const gl = 0.55 * lt; inside += fl(rel([[gl - 0.34, -0.5], [gl - 0.05, -0.56], [gl + 0.17, -0.36], [gl + 0.16, -0.24], [gl - 0.04, -0.4], [gl - 0.3, -0.4]].map(T)), M.waxL) + fl(rel(blob(0, 0, 0.055, 0.055, 6, 2, 0.1).map(([a, b]) => T([a + gl + 0.2, b - 0.1]))), M.waxL);
   s += `<defs><path id="${id}" d="${dOf(T)}"/></defs>`;
   const whole = `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.9)}" stroke-linejoin="round">${use}<use href="#${id}" y="${f1(w * 0.5)}"/></g><clipPath id="${id}c">${use}</clipPath><g clip-path="url(#${id}c)">${inside}</g>`, cast = `<use href="#${id}" x="${f1(-r * 0.1 * lt)}" y="${f1(r * 0.17)}" fill="${E.ink}" opacity=".3"/>`;
-  if (sc <= 0) s += cast + whole;
+  const spat = [[1.22, 0.42, 0.1], [-1.16, -0.52, 0.075], [1.06, 0.84, 0.06]].map(([a, b, q], i) => { const u = ss(0.1, 0.35, land), P = rel(blob(...T([lerp(0.6, a, u), lerp(0, b, u)]), q * r * u + 0.1, q * r * 0.85 * u + 0.1, 6, i * 5, 0.25)); return u > 0.05 ? ln(P, w * 1.5) + fl(P, M.wax) : ""; }).join("");
+  if (sc <= 0) s += cast + spat + whole;
   else {      // the nail lifts it off from the right: a jagged edge runs through, flakes jump, a pale stain stays in the cloth
     s += `<use href="#${id}" fill="${M.waxD}" opacity=".32"/>`; const cx = lerp(1.25, -1.35, sc), J = Array.from({ length: 8 }, (_, i) => [cx + (i % 2 ? 0.13 : -0.1) + 0.1 * hash(i * 9.1), -1.3 + i * 0.52]);
     if (sc < 0.97) s += `<clipPath id="${id}j"><path d="${poly([T([-2, -1.4]), ...J.map(T), T([-2, 2.6])])}"/></clipPath><g clip-path="url(#${id}j)">${cast}${whole}${ln(poly(J.map(T), false), w * 2.6)}${ln(poly(J.map(([a, b]) => T([a - 0.1, b])), false), w * 1.5, M.waxL)}</g>`;

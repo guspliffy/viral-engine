@@ -5,10 +5,44 @@ import { pathToFileURL } from "node:url";
 import * as SC from "../../legend-sc-look.mjs";
 import * as PR from "../../legend-sc-props.mjs";
 import { boyHand, girlHand, handAt, cuff, POSES, crossK } from "./sc-hands.mjs";
+import * as CU from "./sc-closeups.mjs";
+import { VIEWS as V } from "../../legend-sc-plan.mjs";
+import { chalkLine } from "../../legend-sc-lane.mjs";
 const [, , what = "props", out = "/tmp/x.svg"] = process.argv, { M, E } = SC, main = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 const page = (w, h, s) => { fs.writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${SC.defs()}<rect width="${w}" height="${h}" fill="#20242e"/>${s}</svg>`); console.log(w, h); };
 const label = (x, y, t, z = 16) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${t}</text>`;
+// every close-up: [mood, ground, what lies there anyway (a stand-in), the picture at u, main moment]
+const ln = (o) => chalkLine(o), face = (x, y, k, g) => { const c = SC.skinOf(g); return `<ellipse cx="${x}" cy="${y}" rx="${k * 0.36}" ry="${k * 0.5}" fill="${c.f}" stroke="${E.ink}" stroke-width="12"/>`; }, floor = (y, c) => `<rect x="-90" y="${y}" width="1260" height="2100" fill="${M[c]}"/>`;
+const wood = (x) => `<rect x="${x}" y="-80" width="330" height="2100" fill="${M.wood}" stroke="${E.ink}" stroke-width="10"/>` + Array.from({ length: 10 }, (_, i) => `<path d="M${V.POST.lines.x} ${V.POST.lines.y0 + i * V.POST.lines.dy}h200" stroke="${M.chalk}" stroke-width="17"/>`).join("");
+export const PIC = {
+  cuffScratch: ["morning", "wood", 0.5, (u, t) => CU.cuffScratch({ u, t }).svg],
+  postHand: ["morning", "granite", 0.75, (u, t) => { const L = V.POST.lines; return wood(400) + `<path d="M${L.x} ${L.y0 + 10 * L.dy}h${200 * Math.min(1, u / 0.8)}" stroke="${M.chalk}" stroke-width="17"/>` + CU.postHand({ u: Math.min(1, u / 0.8), away: (u - 0.8) / 0.2, t }).svg; }],
+  soup8: ["morning", "graniteD", 0.75, (u, t) => { const m = CU.soupMove(u), b = CU.soupBowl({ who: "boy", ...m, t }), [x, y, k] = V.SOUPB.face; return b.back + face(x, y + m.sink * V.SOUPB.sink, k, 1) + b.front; }],
+  soup25: ["gold", "wood", 1, (u, t) => { const m = CU.soupMove(u), b = CU.soupBowl({ who: "girl", ...m, t }), [x, y, k] = V.SOUPI.face; return b.back + face(x, y + m.sink * V.SOUPI.sink, k, 1) + b.front; }],
+  pullHands: ["candle", "blanketD", 0.45, (u, t) => CU.pullHands({ u, t }).svg],
+  chalkFist: ["drained", "woodD", 0.6, (u, t) => CU.chalkFist({ u: Math.min(1, u * 2), crumb: u, t }).svg],
+  spoonFeed: ["morning", "graniteD", 0.6, (u, t) => floor(1330, "wood") + CU.spoonFeed({ u, t }).svg],
+  fingersWalk: ["gold", "wood", 1, (u, t) => PR.flourBoard({ ring: 1 }).svg + CU.fingersWalk({ u, t }).svg],
+  feetUnder: ["gold", "graniteD", 0.5, (u, t) => floor(1330, "stone") + CU.feetUnder({ t, stir: u }).svg + floor(-1700, "wood")],
+  armLift: ["drained", "wood", 0.9, (u, t) => CU.armLift({ u: Math.min(1, u / 0.45), turn: (u - 0.4) / 0.25, thumb: (u - 0.7) / 0.3, t }).svg],
+  stampFoot: ["night", "sky", 0.55, (u, t) => floor(1000, "mudD") + CU.stampFoot({ u, t }).svg + ln({ through: [[-80, 1500], [540, 1560], [1160, 1500]], thick: 50 })],
+  grab: ["night", "sky", 0.76, (u, t) => floor(1330, "mudD") + ln({ through: [V.GRAB.line.from, V.GRAB.line.through, V.GRAB.line.to], thick: 44 }) + CU.grabFoot({ t, press: 0.3 + 0.7 * u, hem: true }).svg + CU.grabHand({ u, t }).svg],
+  heelFoot: ["night", "sky", 1, (u, t) => floor(700, "mudD") + ln({ through: [[930, 700], [960, 1300], [900, 1980]], thick: 60 }) + CU.heelFoot({ gap: 230 - 180 * u, ridge: 0.2 + 0.8 * u, tremble: 0.3 + 0.7 * u, t }).svg],
+  emptyHand: ["dawn", "grassD", 1, (u, t) => CU.emptyHand({ u, t, k: 800, at: [560, 1080], grey: 0.6, greyU: u }).svg],
+  reachIn: ["night", "mudD", 1, (u, t) => PR.cross({ x: 585, y: 1290, h: 640, ang: 8, near: 0.6, wax: 1 }).svg + CU.reachIn({ u, t }).svg],
+  swap: ["night", "shroudS", 0.5, (u, t) => CU.swap({ u, t }).svg],
+  swapBack: ["night", "shroudS", 0.62, (u, t) => CU.swap({ u, t, from: "boy", age: 1, ageTo: 2 }).svg],
+  swapOld: ["night", "shroudS", 1, (u, t) => CU.swap({ u, t, from: "boy", age: 3 }).svg],
+  oldHands: ["night", "shroudS", 0.9, (u, t) => CU.oldHands({ u: Math.min(1, u / 0.7), stroke: (u - 0.72) / 0.28, t, greyHe: u - 0.6, pinkShe: u - 0.6 }).svg],
+};
+const NM = Object.keys(PIC), DUR = 1.5;
+export const TIMELINE = NM.map((id, i) => ({ id, t0: i * DUR, t1: (i + 1) * DUR })), HEAD = "";
+const pic = (n, u, t = u * DUR) => { const [md, bg, , f] = PIC[n]; SC.mood(md); return `<rect x="-90" y="-90" width="1260" height="2100" fill="${M[bg]}"/>${f(u, t)}`; };
+export const draw = (t) => { SC.resetIds(); const i = Math.min(NM.length - 1, Math.floor(t / DUR + 1e-6)); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${pic(NM[i], Math.min(1, t / DUR - i))}</svg>`; };
+const sheet = (cells, n, W) => { let s = "", kb = []; const H = Math.round(W * 16 / 9); cells.forEach(([nm, u, lab], i) => { const a = pic(nm, u), x = (i % n) * W, y = Math.floor(i / n) * H; kb.push(`${nm} ${(a.length / 1000).toFixed(0)}`); s += `<svg x="${x}" y="${y}" width="${W - 4}" height="${H - 4}" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">${a}</svg>${label(x + 6, y + 17, lab ?? nm, 14)}`; }); console.error("KB:", kb.join(" | ")); page(n * W, Math.ceil(cells.length / n) * H, s); };
 const S = {
+  closeups1() { sheet(NM.slice(0, 10).map((n) => [n, PIC[n][2]]), 5, 240); }, closeups2() { sheet(NM.slice(10).map((n) => [n, PIC[n][2]]), 5, 240); },
+  motion() { const c = []; for (const [n, a, b] of [["swap", 0, 1], ["grab", 0.1, 1], ["heelFoot", 0, 1], ["armLift", 0, 1]]) for (let i = 0; i < 10; i++) { const u = a + (b - a) * i / 9; c.push([n, u, `${n} ${u.toFixed(2)}`]); } sheet(c, 10, 120); },
   props() {
     let s = "", big = []; const box = (x, y, w, h, md, bg, n, f) => { SC.mood(md); const a = f(); big.push(`${n} ${(a.length / 1000).toFixed(1)}`); s += `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="0 0 ${w - 4} ${h - 4}"><rect width="${w}" height="${h}" fill="${M[bg]}"/>${a}</svg>${label(x + 6, y + 18, n)}`; };
     const key = (f, x, y, w, h, vb) => { s += `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><image href="data:image/jpeg;base64,${fs.readFileSync(new URL("../../../../../storyboards/series/legend/santa-compana/design/ref/" + f, import.meta.url)).toString("base64")}" width="756" height="1344"/></svg>`; };
@@ -31,4 +65,4 @@ const S = {
     page(W * 7, H * (r0 + 2), s);
   },
 };
-if (main) { SC.resetIds(); SC.mood("night"); S[what](); }
+if (main) { SC.resetIds(); SC.mood("night"); if (what.startsWith("one:")) { const [n, u] = what.slice(4).split(","); page(1080, 1920, pic(n, +(u ?? PIC[n][2]))); } else S[what](); }
