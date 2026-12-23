@@ -21,24 +21,41 @@ svg += scene(f.people, f.solids, cam).svg;
 | `moves-pair.mjs` | `handInHand`, `hugKneel`, `hugAdults`, `touch` (shoulder, cheek), `carry`, `pull` |
 | `moves-things.mjs` | `drink`, `eat`, `candle`, `lantern`, `match`, `comb`, `cut`, `door`, `blanket` |
 | `moves-feel.mjs` | `feel` (`mood`: fear, cry, scream, lie, relief; face, hands and shoulders on one clock), `turn` (turns round on the spot) |
+| `moves-baby.mjs` | for a baby who cannot stand: `baby` (`does`: clap, reach, cry, look), `babyCrawl`, `babyHeld` (on a grown-up's arm; `walk`, `cry`, `side`) |
 | `faces.mjs` | `faceAt(person, mood, t, on)` = the same acting face for any other move (give it to `o.face`), `tears()` |
 | `swing.mjs`, `braid.mjs` | braid and skirt with weight. Every move of `MOVES` has it already; `o.braid: "back"` lays the braid down the back for a whole move |
 | `solids.mjs` | table, stool, pot, bowl, stairs, bed, door, blanket: things with a real volume that hands can touch |
 | `things.mjs` | small things for one hand: cup, spoon, candle, lantern, match, comb, knife; `flame()` |
 | `skirt.mjs` | a skirt that follows the knees |
-| `people/` | one file per person; colours are options |
+| `wardrobe.mjs` | `person(spec)`: a new person from numbers. Body shapes, dress, coat, shirt, trousers, skirt, shawl, belt, collars, V-neck, short sleeves, patterns, long loose hair |
+| `people/` | one file per film; colours and small parts are options (see below) |
 | `cases.mjs` | the list `basecheck.mjs` runs: every new move and person gets a line here |
 
 **Check:** `node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]` looks at a move from 12 sides: THROUGH (arm inside a body), LAYER (no right place in the pile), MISS (hand does not reach), SLIDE (planted foot moves), FLOOR, POP (joint jumps). It must be clean. It does not see drawing faults (a cut sleeve, a notch), so also look at strips at full size, at 15 pictures a second where arms cross.
 
-**Boards with all moves:** `tools/svg2d/scenes/movement-base-board.mjs` (first five) and `movement-base-board-2.mjs` (the rest); `showreel.mjs` turns a list of shots into such a board.
+**Boards with all moves:** `tools/svg2d/scenes/movement-base-board.mjs` (first five) `movement-base-board-2.mjs` (the rest), `-3` (feelings), `-4` (the eight people of 23 Dec); `showreel.mjs` turns a list of shots into such a board.
 
 **Two people and a child:** heads pass side by side, faces turned away from each other; never nose to nose.
 
-**A new person:** copy the nearest file in `people/`, change proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
+## Who is there
+| Person | File | Good for |
+|---|---|---|
+| `makeKate`, `makeLittleTom`, `makeGran` | `kate.mjs`, `dullahan.mjs` | girl of ten, boy of six in a nightshirt, grandmother (`wear: "coat"` or `"shawl"`) |
+| `makeDad` | `wendigo-dad.mjs` | father in a plaid shirt |
+| `makeTom`, `makeNell` | `grave.mjs` | young man in a waistcoat, girl with a shawl |
+| `makeGirl`, `makeMama` | `kuntilanak.mjs` | girl of nine and mother in blouse and sarong |
+| `makeHusband` | `izanami.mjs` | man in an embroidered tunic (`vine`, `comb`, `beads` can go) |
+| `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
+
+For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
+
+**A new person:** write a spec for `person()` in `wardrobe.mjs` (copy the nearest file in `people/`): proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
 
 ## When you add a person
-- Hair that hangs: give `hang: { root, back, len, r, side }` (Kate's file shows it) and draw it with `braidArt`; it knows for each piece whether it lies in front of the body, so nothing pops when the camera walks round. Never draw hanging hair in 2D inside the head.
+- Heads come from the films' own head files. Look at the head from 8 sides first; a film often never drew the back (Tom has his in `grave.mjs`), and a thing worn on one side (comb) must stay on that side when the head turns.
+- Hair that hangs: give `hang: { root, back, len, r, side }`, or a list of two for two plaits (`kuntilanak.mjs`; thick loose hair: `loose()`), and draw it with `braidArt`; it knows for each piece whether it lies in front of the body, so nothing pops when the camera walks round. Never draw hanging hair in 2D inside the head.
+- A short sleeve or the end of a shawl: `arm.over`. A skirt that ends above the shins needs legs under it: `leg` with `bareLegs: true`. An open neck: `vNeck` + `throat`.
+- Tables and stools fit themselves to the person (`fits`, `seatOf` in `stand.mjs`).
 - Skirts, robes: `skirt` rings; the hem trails, twists and billows by itself. Loose locks: the head gets `past()` and lags behind.
 - `faces`: the five moods, two states each (the face, its strongest moment). Look at them large, from 0, 40 and 85 degrees, before you go on.
 
