@@ -52,7 +52,7 @@ const SHEETS = {
   "kitchen-light": [[J("TABLE", {}), J("TABLE", { light: "drained" }), J("TABLE", { light: "gold", tower: 6, flour: true }), J("TABLE", { light: "gold", drain: 0.5, tower: 6, flour: true }), J("TABLE", { light: "gold", drain: 1, tower: 6, flour: true })], 236, 5],
   "bedroom-views": [["BED", J("PULL", { u: 0.45 }), J("PULL", { u: 1 }), J("WINDOW", { bend: 0.8, cracks: 0.7, tracks: 1 }), "key-I2-v2.jpg", "POUR", "GLASSAIR", "EYES"], 294, 4],
   "bedroom-window": [[J("WINDOW", { bend: 0, tracks: 0.5 }), J("WINDOW", { bend: 0.6, tracks: 1, cracks: 0.3 }), J("WINDOW", { bend: 1, tracks: 1, cracks: 1 }), J("WINDOW", { burst: 0.12 }), J("WINDOW", { burst: 0.4 }), J("WINDOW", { burst: 0.8 })], 196, 6],
-  earth: [[0.08, 0.3, 0.6, 1].map((e) => J("BED", { earth: e, t: 1 + e })), 296, 4],
+  earth: [[0.12, 0.35, 0.65, 1].map((e) => J("BED", { earth: e, t: 1 + e })), 296, 4],
 };
 if (process.argv[1]?.endsWith("legend-sc-house-proof.mjs")) {
   const [, , cmd, out, ...r] = process.argv;
