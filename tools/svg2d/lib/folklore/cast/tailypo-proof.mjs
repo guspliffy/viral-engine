@@ -47,6 +47,11 @@ const SHEETS = {
     for (const [i, [p, st, hd, pr]] of Q.entries()) { TP.mood("fire"); const z = IT.it(p, st, hd); s += cell((i % 4) * 450, Math.floor(i / 4) * 800, 450, 800, (p === "walkHand" ? `<rect y="1160" width="1080" height="800" fill="${TP.M.table}"/>` : "") + z.back + (pr === 1 ? `<path d="M430 1010L800 720" stroke="#a8743e" stroke-width="44"/>` : pr === 2 ? `<path d="M200 1100L900 1300" stroke="#a8743e" stroke-width="40"/>` : "") + z.front + z.hands, p, [0, 0, 1080, 1920], "#54404a"); }
     await sheet("it-big2", 1800, 1600, s, 1300);
   },
+  async motion() {   // 12 fps strips: the changes that must run clean
+    const S = [["behind", 12, (i) => [{}, { look: [0, 0.9 * (1 - Math.min(1, Math.max(0, (i - 3) / 4)))] }], [330, 380, 560, 500]], ["headTurn", 12, (i) => [{ u: i / 11 }, {}], [80, 180, 920, 900]], ["elbows", 12, (i) => [{ u: (i + 1) / 12 }, {}], [80, 330, 960, 960]], ["fingers", 12, (i) => [{ u: Math.min(1, i / 7), lift: i > 7 ? 1 : 0, away: Math.max(0, (i - 9) / 2) }, {}], [80, 700, 960, 1000]], ["under", 12, (i) => [{ u: i / 11, open: Math.min(1, i / 2) }, {}], [150, 830, 880, 1000]], ["face", 12, (i) => [{ view: "SMILE" }, { smile: i / 11 }], [140, 460, 800, 900]], ["walkHand", 12, (i) => [{ phase: i / 6, x: 900 - i * 34, grab: i > 9 ? (i - 9) / 2 : 0 }, {}], [280, 480, 800, 760]], ["crack", 12, (i) => [{ u: i / 11, knock: i % 4 === 1 ? 1 : 0 }, {}], [260, 680, 600, 800]]];
+    TP.mood("fire"); let s = ""; const w = 200, h = 210; S.forEach(([p, n, f, vb], r) => { for (let i = 0; i < n; i++) { const [st, hd] = f(i), z = IT.it(p, { t: i / 12, ...st }, hd); s += cell(i * w, r * h, w, h, z.back + z.front + z.hands, i ? "" : p, vb, p === "under" ? TP.M.gap : "#4a3a44"); } });
+    await sheet("it-motion", 12 * w, S.length * h, s, 1800);
+  },
   async frame0() {
     TP.mood("fire"); const z = IT.it("behind", {}, {}), b = PL.VIEWS.BED.headboard;
     const set = `<rect x="${PL.VIEWS.BED.door.x0}" y="264" width="286" height="548" fill="${TP.M.night2}"/>`, board = `<path d="M${b.x0} 1257V${b.yTop + 40}Q543 ${b.yTop - 30} ${b.x1} ${b.yTop + 40}V1257Z" fill="${TP.M.bed}" stroke="${TP.E.ink}" stroke-width="7"/><rect x="250" y="1005" width="590" height="310" rx="60" fill="${TP.M.pillow}"/><path d="M0 1330H1080V1920H0Z" fill="${TP.M.q4}"/><ellipse cx="550" cy="1086" rx="120" ry="140" fill="${TP.M.skin}"/>`;
