@@ -34,11 +34,11 @@ const PEOPLE = { skin: "#eda37c", skinS: "#c0745a", skinL: "#ffc8a0", blush: "#e
 const DOLL = { sack: "#dcb588", sackS: "#a87c58", sackD: "#6e4c3c", sackL: "#f2d6ac", seam: "#6a4430", cheek: "#d8503e", cheekS: "#a83a36", paint: "#241618", straw: "#e6b658", strawS: "#b88238", strawD: "#7c5228", strawL: "#fce08e", wetS: "#5f4a30", wetD: "#33281f", wetL: "#8c744a", weed: "#4f7c48", char: "#3a3034", charS: "#231c22", charD: "#120e14", charL: "#6a5c5e",
   plait: "#eebc4a", plaitS: "#b47e2c", plaitL: "#ffe48c", bow: "#e8b23c", apron: "#5f8ab4", apronS: "#3c5f88", apronL: "#a8c6dc", red: "#d8342e", twine: "#c09a64", twineS: "#7c5c3a", mitt: "#e0c094", mittS: "#a88460", mittL: "#f6deb4" };
 //             lamp                  moon                     fire                     ember                    dawn                     sun
-const T_SET = [["#ffffff", "#ffb858", .07], ["#7d86d8", "#1f2f86", .3], ["#ffc49c", "#b8381c", .16], ["#666fae", "#18204e", .34], ["#8c9ad6", "#26407e", .28], ["#fff6e2", "#ffe8b8", .16]];
-const T_THI = [["#ffffff", "#ffc468", .05], ["#a8acec", "#2a3a8c", .16], ["#ffd2a4", "#c04a1c", .12], ["#8a92cc", "#1c2658", .2], ["#aeb6e8", "#2c4688", .16], ["#ffffff", "#ffffff", 0]];
+const T_SET = [["#ffffff", "#ffb858", .07], ["#7d86d8", "#1f2f86", .3], ["#ffc49c", "#b8381c", .16], ["#8690d0", "#26346e", .26], ["#a4b0e6", "#3454a0", .24], ["#fff6e2", "#ffe8b8", .16]];
+const T_THI = [["#ffffff", "#ffc468", .05], ["#a8acec", "#2a3a8c", .16], ["#ffd2a4", "#c04a1c", .12], ["#a4acdc", "#28366e", .16], ["#c0c8f0", "#34509a", .14], ["#ffffff", "#ffffff", 0]];
 const T_OUT = [["#ffffff", "#ffffff", 0], ["#ffffff", "#ffffff", 0], ["#ffffff", "#ffffff", 0], ["#c0c8ee", "#141c50", .1], ["#e8dcf4", "#f8b890", .16], ["#ffffff", "#ffffff", 0]];
-const T_PEO = [["#fff8ee", "#ffb050", .05], ["#c8ccf6", "#2a3a92", .1], ["#ffdcb4", "#d0501c", .1], ["#a8b2e2", "#1e2a66", .14], ["#c2caf0", "#2c4690", .1], ["#ffffff", "#fff0cc", .05]];
-const T_DOL = [["#fffaf0", "#ffb850", .04], ["#c0c4f2", "#26348c", .1], ["#ffd8ac", "#d8501c", .1], ["#a4a8d0", "#1c2450", .12], ["#b8bee6", "#283c80", .1], ["#ffffff", "#ffffff", 0]];
+const T_PEO = [["#fff8ee", "#ffb050", .05], ["#c8ccf6", "#2a3a92", .1], ["#ffdcb4", "#d0501c", .1], ["#c0c8ec", "#2a3a7c", .1], ["#ccd4f4", "#34529c", .08], ["#ffffff", "#fff0cc", .05]];
+const T_DOL = [["#fffaf0", "#ffb850", .04], ["#c0c4f2", "#26348c", .1], ["#ffd8ac", "#d8501c", .1], ["#ccd0ec", "#28346c", .07], ["#d4daf4", "#30488c", .06], ["#ffffff", "#ffffff", 0]];
 const TABLE = [];
 for (const [G, T] of [[SET, T_SET], [THING, T_THI], [OUT, T_OUT], [COW, T_OUT], [PEOPLE, T_PEO], [DOLL, T_DOL]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
 // the sky is not one night: bright in the morning
