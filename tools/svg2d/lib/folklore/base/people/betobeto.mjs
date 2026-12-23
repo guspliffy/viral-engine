@@ -8,7 +8,7 @@
 //     HANDS   o.grips { L: [x, y], R: [x, y] } px on the screen: that hand (L, R = THEIR left, right) goes there, as far as the arm is long (at.miss tells the px that are left). o.reachU 0..1 how far on the way (default: the move's own clock)
 //             o.held { R: (grip [x, y], ang) => svg } a thing drawn directly UNDER that hand, thumb on top (lantern stick, horse)
 //     CLOTH   o.wind -1..1, o.scarf { ...options of scarf(), or false }, o.hat false (the man), o.indoors true (Taro: socks, bare simple hands)
-//     o.T     { name: seconds } the clock of a move, see below.  o.seed
+//     o.T     { name: seconds } the clock of a move, see below.  o.seed      o.H 1920 = the picture's height (legs wholly below it are not drawn)
 //   at = { head, mouth, eyeL, eyeR, crown, chin, neck, shoulders {L, R}, elbows {L, R}, mitts {L, R} (the grips), wrists {L, R}, belt (middle of the hem in front), bell (where the red cord ends: hang the bell here), back [hem L, hem R, shoulder R, shoulder L]
 //          (jacket from behind, for ice), arms { L, R: [shoulder, elbow, wrist, grip] }, feet {L, R} (soles), scarf (collar middle), miss {L, R}, ground, k }      screen px
 //   MOVES   every person: stand (weight shifts, breath; o.shiver 0..1) | stiff (shoulders up, both hands on the lantern's stick) | hug (fists at the chest, shiver) | run (o.step .3 s per step, o.lean, o.lantern true = the R arm holds it out in front, o.lookBack 0..1, o.stumble 0..1) | walk (o.step .46)
@@ -30,7 +30,7 @@ import { scarf } from "../../cast/bt-mice-scarf.mjs";
 import { person, ringsFor, onArm, armBandArt, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
 import { shade, vline, feelings, trousers } from "../garments.mjs";
 import { path as soft } from "../../cast/kun-hands.mjs";
-import { solved, surf, torsoRings, reach, scene, camera, skinOfRings, blob, legRings, footSvg, chainHulls } from "../figure.mjs";
+import { solved, surf, torsoRings, reach, within, scene, camera, skinOfRings, blob, legRings, footSvg, chainHulls } from "../figure.mjs";
 import { HANDS, uid } from "../limbs.mjs";
 import { ringPts } from "./kate.mjs";
 import { standing, hang, footAt } from "../stand.mjs";
@@ -57,7 +57,7 @@ function headAt(st, cam) {
 }
 const headOf = (draw, seed, extra = () => ({})) => (st, a) => { const cam = st._cam, q = cam ? headAt(st, cam) : a, past = st.past && cam ? (tt) => headAt(st.past(tt), cam) : undefined; const h = draw({ ...q, expr: "calm", ...(st.face ?? {}), tears: st.wet ?? 0, t: st.t ?? 0, seed, blink: st.face?.blink ?? 0, rim: st.rim, lamp: st.lamp, frost: st.frost, snow: st.snow, wind: st.wind, past, ...extra(st) }); st._head = { ...q, at: h.at }; return h; };
 // what lies over the shoulders (scarf, collar, straw cape) goes with the head's layer: over the sleeves, under the chin
-function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const r = d0(st, cam), g = lay(st, cam), away = cam.z(mv(solved(st).Ru, [0, 1, 0])) < -0.5; return { ...r, lower: cam.px(solved(st).J.pelvis)[1] - 0.6 * cam.k > (cam.floorY ?? 1e9) ? "" : legsOf(P, st, cam), lowerOver: !!st.sit || away, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
+function dressed(P, lay) { const d0 = P.draw; P.draw = (st, cam) => { st._cam = cam; const log = globalThis.__LEGLOG; globalThis.__LEGLOG = null; const r = d0(st, cam); globalThis.__LEGLOG = log; const g = lay(st, cam), away = cam.z(mv(solved(st).Ru, [0, 1, 0])) < -0.5; return { ...r, lower: cam.px(solved(st).J.pelvis)[1] - 0.6 * cam.k > (cam.floorY ?? 1e9) ? "" : legsOf(P, st, cam), lowerOver: !!st.sit || away, headBack: r.headBack, torso: (g.back ?? "") + r.torso, headFront: (g.front ?? "") + r.headFront + (g.top ?? "") }; }; return P; }
 
 // the two legs with fewer rings than the base draws (a fifth of the svg): the farther one first
 function legsOf(P, st, cam) {
@@ -210,7 +210,8 @@ function atPx(st, S, px, cam, q = {}) {
   return { p, aim: unit(aim), palm: F0(st, unit([sdOf(S) * (q.palm?.[0] ?? -0.6), q.palm?.[1] ?? -0.5, q.palm?.[2] ?? 0.4])), pose: q.pose ?? "hold", swing: q.swing ?? 30, ...(q.pole ? { pole: q.pole } : {}) };
 }
 // from where the arm hangs to B, u 0..1
-const goTo = (st, S, B, u, o = {}) => { if (u <= 1e-3) return st; if (u >= 0.999) return reach(st, S, B.p, B); return blendReach(st, S, o.from ?? hanging(st, S, o.h ?? st._hang?.[S]), B, u, { arc: 0.05, p0: 0, p1: 0.7, via: F0(st, [sdOf(S) * 0.12, 0, 0.12]), ...o }); };
+const goTo = (st, S, B0, u, o = {}) => { if (u <= 1e-3) return st; const B = within(st, S, B0, 0.975);   // never quite straight: the elbow stays calm
+   if (u >= 0.999) return reach(st, S, B.p, B); return blendReach(st, S, o.from ?? hanging(st, S, o.h ?? st._hang?.[S]), B, u, { arc: 0.05, p0: 0, p1: 0.7, via: F0(st, [sdOf(S) * 0.12, 0, 0.12]), ...o }); };
 const grip = (st, S, o, cam, def, q = {}) => (o.grips?.[S] ? atPx(st, S, o.grips[S], cam, { pose: def.pose, aim: def.aim, palm: def.palm, pole: def.pole, ...q }) : toward(st, S, def));
 // small steps on the spot while the body turns: each foot stands, then turns after it
 function shuffle(P, yawAt, t, w) { const T = 0.26, feet = {}; for (const [S, ph] of [["L", 0], ["R", 0.5]]) { const x = t / T + ph, i = Math.floor(x), u = x - i, m = clamp((u - 0.45) / 0.55), y = lerp(yawAt((i - ph) * T), yawAt((i + 1 - ph) * T), ease(m)), now = yawAt(t), d = y - now, far = Math.abs(yawAt((i + 1 - ph) * T) - yawAt((i - ph) * T)), b = mv(Ry(d), [sdOf(S) * w, 0, 0.47 * P.foot]); feet[S] = { ball: [b[0], 0.16 * hump(m) * clamp(far / 40), b[2]], yaw: d + sdOf(S) * 8, planted: m <= 0 || far < 1 }; } return feet; }
@@ -235,7 +236,7 @@ const ACT = {
     const u = over(T.down, T.down + 0.55, t, 0.05) * (T.up == null ? 1 : 1 - seg(T.up, T.up + 0.7, t)), arm = seg(T.down + 0.08, T.down + 0.62, t) * (T.up == null ? 1 : 1 - seg(T.up - 0.1, T.up + 0.5, t));
     const first = d >= 0 ? "L" : "R", feet = d ? { [first]: { ball: [sdOf(first) * w + d * sA, 0.18 * hump(sA), f], yaw: sdOf(first) * 10, planted: sA <= 0 || sA >= 1 }, [first === "L" ? "R" : "L"]: { ball: [-sdOf(first) * w + d * sB, 0.16 * hump(sB), f], yaw: -sdOf(first) * 10, planted: sB <= 0 || sB >= 1 } } : undefined;
     const st = body(a, t, o, { feet, x: d * (sA + sB) / 2, y: -0.05 * hump(sA) - 0.03 * u, z: -0.3 * u, pitch: 34 * u, bend: 26 * u, nod: 10 * u, shrug: 0.03 * u, hL: { fwd: 0.06 + 0.3 * u }, hR: { fwd: 0.06 + 0.3 * u } });
-    const th = onThigh(st, O, a.id === "taro" ? 0.62 : 0.74); goTo(st, O, th, seg(T.down, T.down + 0.5, t) * (T.up == null ? 1 : 1 - seg(T.up, T.up + 0.6, t)), { via: F0(st, [sdOf(O) * 0.1, 0, 0.25]) });
+    const th = { ...onThigh(st, O, a.id === "taro" ? 0.62 : 0.74), pole: [0.75, -0.2, -0.6] }; goTo(st, O, th, seg(T.down, T.down + 0.5, t) * (T.up == null ? 1 : 1 - seg(T.up, T.up + 0.6, t)), { via: F0(st, [sdOf(O) * 0.1, 0, 0.25]) });
     goTo(st, S, grip(st, S, o, cam, { at: [0.12, -0.2, 0.92], aim: [0.1, 0.02, 1], palm: [0.25, 1, -0.15], pose: "palm", pole: [0.5, -1, -0.1] }), arm); return st; },
   lookUp(a, t, o) { const T = T0(o, { at: 0.1 }), u = over(T.at, T.at + 0.45, t, 0.08), v = seg(T.at + 0.05, T.at + 0.6, t); return body(a, t, o, { z: -0.08 * v, pitch: -4 * v, bend: -9 * v, nod: -30 * u, shrug: 0.05 * v, hL: { out: 0.05 * v, fwd: 0.02 }, hR: { out: 0.05 * v, fwd: 0.02 } }); },
   armOut(a, t, o, cam) {
@@ -288,7 +289,7 @@ export function stateOf(who, move, t, view, o = {}) {   // -> { st, cam } before
   const V = typeof view === "string" ? BP.VIEWS[view] : view, H = typeof view === "string" ? V?.heads?.[who] : view; if (!V) throw new Error(`betobeto: no view "${view}"`); const a = figure(who, o), P = a.prop, h = H ?? {}, k = (o.k ?? h.k) / a.headSize, tilt = o.tilt ?? 0.06; if (!k) throw new Error(`betobeto: view "${view}" has no head for ${who}: give o.x, o.y, o.k`);
   if (!ACT[move]) throw new Error(`betobeto: no move "${move}" (have ${Object.keys(ACT).join(", ")})`);
   const ground = o.ground ?? (o.y === undefined && (SPOT[view] || (view === "CUT" && move === "slideSit")) ? V.ground ?? V.floor : undefined);
-  const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt, floorY: 1930 }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
+  const cam = camera({ x: o.x ?? h.x, y: ground ?? (o.y ?? h.y) + P.head * k, k, yaw: o.yaw ?? h.yaw ?? 0, tilt, floorY: (o.H ?? 1920) + 10 }), make = (tt) => { const O = { ...o }; if (tt !== t) O.grips = o.grips; const s = ACT[move](a, tt, O, cam); s.t = tt; return s; };
   if (o.wall !== undefined) { const s = make(t), sd = Math.sin(cam.yaw * D2R) >= 0 ? -1 : 1, q = torsoRings(s), e = q.map((r) => cam.px(r.c)[0] + sd * Math.hypot(cam.dir(r.a)[0], cam.dir(r.b)[0]) * k); cam.x += o.wall - (sd > 0 ? Math.max(...e) : Math.min(...e)); }
   const st = make(t); st.past = make; st.wind = o.wind; st.scarf = o.scarf; st.hat = o.hat; st.wet = o.tears; st.frost = o.frost; st.snow = o.snow; st.lamp = o.lamp; st.rim = o.rim; if (o.bare !== undefined) st.bare = o.bare;
   st.face = { expr: o.expr ?? st.face?.expr ?? "calm", ...(o.look ? { look: o.look } : {}), talk: o.talk ?? 0, blink: o.blink ?? blinkAt(t, { mio: 1, taro: 2, man: 4 }[who] + (o.seed ?? 0)) };
