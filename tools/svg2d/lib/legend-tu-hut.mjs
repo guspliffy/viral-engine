@@ -115,9 +115,11 @@ export function tableTop(X, y0, y1, h, o = {}) { const xb0 = o.xb0 ?? -140, xb1 
 export const panes = (q, a, col = E.moonRim) => { if (a < 0.01) return ""; const f = face(q); let d = ""; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) d += f.rect(i / 2 + 0.04, j / 2 + 0.05, (i + 1) / 2 - 0.04, (j + 1) / 2 - 0.05); return fill(d, col, a, "screen"); };
 // the light that lies over everybody: lamp = far corners sink, a small halo; moon ray; fire breath from a point
 export function lightLayer(X, o = {}) { let s = ""; const box = quad(-160, -160, 1240, 2080), cw = cold();
-  if (X.lampA > 0.01 && o.lamp !== 0) { const [x, y] = X.lampAt, r = X.poolR * 2.1, v = mix("#ffffff", mix(M.dark, M.sky, 0.5 * cw), lerp(0.44, 0.5, cw) * X.lampA), [d, u] = grad("r", [x, y + (o.dy ?? 260), r, r * 1.15], [[0, "#ffffff"], [0.42, "#ffffff"], [0.72, mix("#ffffff", v, 0.62)], [1, v]]); s += d + fill(box, u, 1, "multiply") + (o.halo === 0 ? "" : TR.lampHalo(x, y, o.hr ?? 300, 0.75 * X.lampA * X.fl)); }
+  if (X.lampA > 0.01 && o.lamp !== 0) { const [x, y] = X.lampAt, r = X.poolR * 2.1, v = mix("#ffffff", mix(M.dark, M.sky, 0.5 * cw), lerp(0.62, 0.5, cw) * X.lampA), [d, u] = grad("r", [x, y + (o.dy ?? 260), r, r * 1.15], [[0, "#ffffff"], [0.42, "#ffffff"], [0.72, mix("#ffffff", v, 0.62)], [1, v]]); s += d + fill(box, u, 1, "multiply") + (o.halo === 0 ? "" : TR.lampHalo(x, y, o.hr ?? 300, 0.55 * X.lampA * X.fl)); }
   if (o.fireAt && X.fire > 0.02) { const [x, y, r] = o.fireAt, [d, u] = grad("r", [x, y, r], [[0, E.glow, 0.5], [0.4, E.glow, 0.2], [1, E.glow, 0]]); s += d + fill(oval(x, y, r), u, X.fire * X.fl * (o.fa ?? 1), "screen"); }
   if (o.ray && X.moon > 0.02) s += fill(o.ray, E.moonRim, 0.085 * X.moon, "screen"); if (o.sunRay && X.sun > 0.02) s += o.sunRay; return s + (o.more ?? ""); }
+// the room sinks into the dark away from (x, y): lies on R.back only, never on people
+export const gloom = (x, y, r, a = 0.7) => { const c = mix("#ffffff", mix(M.dark, INK, 0.3), 0.9), [d, u] = grad("r", [x, y, r], [[0, "#ffffff"], [0.3, "#ffffff"], [0.65, mix("#ffffff", c, 0.55)], [1, c]]); return d + fill(quad(-160, -160, 1240, 2080), u, a, "multiply"); };
 export const rafters = (list, o) => list.map((b, i) => beam(...b.slice(0, 6), { seed: 80 + i * 7, ...o, ...(b[6] ?? {}) })).join("");
 // the default things: jump = a knock lifts them, each a little differently
 const hop = (X, i) => -X.shake * (4 + 4 * hash(i * 3 + 1));
