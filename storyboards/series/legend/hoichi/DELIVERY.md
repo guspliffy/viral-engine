@@ -1,7 +1,7 @@
 # Hoichi without ears ("He can only see your ears."): delivery, 24 Dec 2026
 
 WATCH: `final/hoichi-1.08x.mp4` (103.4 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Contact sheet: `sheets/final-sheet.jpg`. Post pack: `POST-PACK.md`.
-Cover: NOT painted yet, Jonny's PC was off. The prompt is ready: `cover/cover-prompt.md` (a lute with two human ears for sound holes, title cut into the wood, the iron glove from the dark).
+Cover: `cover/hoichi-cover-9x16.jpg` (1080x1920; as painted 756x1344: `cover-google-3.jpg`). Painted by Google's tool, title cut into the lute, no lettering added. Third of three versions. Small flaws: five strings on four pegs, four iron fingers and a thumb instead of three.
 All in /mnt/project-files/videos/folklore-legend/hoichi/. Times below are of the posted file.
 
 ## Yours to judge by ear (nobody has heard anything yet)
