@@ -13,7 +13,7 @@
 //      fireflies 0..1 (default 1 in the evening), outAt: [t0, t1]  they go out one by one between these two moments, pass: { x, y, u 0..1 }  one more flies past BEHIND this point (18: through his glass chest)
 //      bank 0..1   a thick bank of fog slides past the gate; at 0.5 it hides it (23: put the samurai in from 0.5 on)      fog 0..1 low mist in the garden        drop 0..1  LUTE: a drop creeps toward the lute      props: false = no small things
 //   underWater(svg, t, { roll = 0, edge = 1, swim = 1 }) -> svg     what the samurai sees (3): the picture swims, wet dark edge, a faint net of light. Give it everything of the frame that he sees; the ears go in there too. Uses one displacement filter: for shot 3 only.
-// Push and drift: HP.cam() round place and people together; every view is drawn 60 px over the edges. Deterministic: (t, o) only. 40-170 KB a view.
+// Push and drift: HP.cam() round place and people together; every view is drawn 60 px over the edges. Deterministic: (t, o) only. 25-190 KB a view.
 import * as HO from "./legend-ho-look.mjs";
 import * as HP from "./legend-ho-plan.mjs";
 import * as K from "./legend-ho-temple-kit.mjs";
@@ -40,7 +40,7 @@ export const LAY = {
   "PAINT.B": { ...SD, vx: 480, vy: 640, h: 0.77, f: 3000, end: 6.4, edge: 0.75, gate: [905, 930, 140], moon: [640, 470, 120], lan: [960, 1180], reeds: [770, 1130, 0.9] },
   "TICKLE.A": { ...SD, vx: 520, vy: 700, h: 0.8, f: 2600, end: 6.6, edge: 0.7, gate: [905, 992, 180], moon: [640, 470, 88], lan: [1060, 1230], reeds: [780, 1100, 0.7] },
   "TICKLE.B": { ...SD, vx: 520, vy: 700, h: 0.776, f: 3000, end: 6.6, edge: 0.7, gate: [830, 1010, 165], moon: [700, 420, 104], lan: [1010, 1300], reeds: [1050, 1300, 1.1] },
-  "CALLED.B": { ...SD, vx: 470, vy: 860, h: 0.84, f: 1800, end: 6.4, edge: 1.0, gate: [800, 1048, 118], moon: [860, 510, 66], lan: [925, 1190], reeds: [1050, 1240, 0.9], lamp: [270, 1690, 0.9] },
+  "CALLED.B": { ...SD, vx: 470, vy: 860, h: 0.84, f: 1800, end: 6.4, edge: 1.0, pine: 385, gate: [800, 1048, 118], moon: [860, 510, 66], lan: [925, 1190], reeds: [1050, 1240, 0.9], lamp: [270, 1690, 0.9] },
   "SIDE.B": { ...SD, vx: 400, vy: 900, h: 0.888, f: 1900, end: 5.6, edge: 1.0, gate: [890, 1090, 112], moon: [935, 470, 78], lan: [985, 1290], reeds: [1060, 1330, 1], lamp: [130, 1790, 1] },
   "MORN.A": { ...SD, vx: 520, vy: 760, h: 0.777, f: 2000, end: 6.2, edge: 0.95, gate: [795, 950, 105], moon: [870, 440, 80], lan: [935, 1120], reeds: [1040, 1160, 0.9] },
   "MORN.A2": { ...SD, vx: 520, vy: 720, h: 0.77, f: 2700, end: 6.4, edge: 0.8, gate: [865, 985, 140], moon: [880, 390, 96], lan: [985, 1230], reeds: [1050, 1260, 1.1] },
@@ -137,13 +137,13 @@ function garden(L, t, q, o, rec) {
     for (const [x, v, w] of [[812, 0.62, 74], [742, 0.76, 104], [900, 0.86, 128], [640, 0.94, 150]]) g += stepStone(x, gy + gh * v, w * s, w * 0.27 * s, x, lw * 0.9);
   } else {
     const c = cam3(L), ex = (y) => L.vx + ((L.edge + 0.45) * (y - L.vy)) / (L.h + 0.6);
-    g += B(1110, 0.2, 300, 250, 23) + B(gx + gm * 1.9, 0.08, 200, 120, 31) + B(gx - gm * 2.0, 0.06, 260, 130, 3) + B(L.vx - 40, 0.07, 280, 170, 11) + (q.night + q.rain + q.morn + q.eve > 0 ? pine(gx + (gx > 780 ? -2.35 : 2.35) * gm, gy + gh * 0.1, 330 * s, 4, t, { lw, side: lit }) : "");
+    g += B(1110, 0.2, 300, 250, 23) + B(gx + gm * 1.9, 0.08, 200, 120, 31) + B(gx - gm * 2.0, 0.06, 260, 130, 3) + B(L.vx - 40, 0.07, 280, 170, 11) + (q.night + q.rain + q.morn + q.eve > 0 ? pine(L.pine ?? gx + (gx > 780 ? -2.35 : 2.35) * gm, gy + gh * 0.1, 330 * s, 4, t, { lw, side: lit }) : "");
     const py = lerp(gy, L.lan[1], 0.55); rec.pond = [ex(py) + 160 * s, py]; g += pond(ex(py) + 190 * s, py, 190 * s, 24 * s, t, { seed: 4, lw, moonX: q.morn > 0.5 ? null : ex(py) + 150 * s, moonA: 0.8 - 0.4 * q.rain }) + rock(ex(py) + 60 * s, py + 14 * s, 110 * s, 44 * s, 5, { lw, side: lit });
     g += lantern(L.lan[0], L.lan[1], mL(L.lan[1]), { lw: lw * 1.05, side: lit, lit: 0.9 * q.eve }) + reeds(L.reeds[0], L.reeds[1], L.reeds[2] * 0.95, t, 3, { lw: lw * 0.8, n: 20 }) + B(1120, 0.9, 260, 150, 53) + flowers(1120, gy + gh * 0.9, 260 * s, 150 * s, 5);
     for (let i = 0; i < 4; i++) { const Z = 5.6 - i * 0.8, p = c(L.edge + 0.52 + 0.1 * j(i * 3), -0.6, Z); g += stepStone(p[0], p[1], (L.f * 0.42) / Z, ((L.f * 0.42) / Z) * 0.32, i + 9, lw * 0.9); }
   }
   rec.gate = [gx, gy - 1.35 * gm]; rec.gateFoot = [gx, gy]; rec.moon = L.moon?.slice(0, 2); rec.lantern = L.lan;
-  if (o.rain > 0.02) rec.late = (rec.late ?? "") + clipG(open(L), RAIN(t, { layer: "back", ground: [gy, Math.min(1900, y1)], power: 0.5 * o.rain, wind: -0.12, scene: sceneOf(), seed: 3 }));
+  if (o.rain > 0.02) rec.late = (rec.late ?? "") + clipG(open(L), RAIN(t, { layer: "back", ground: [gy, Math.min(1900, y1)], power: 0.42 * o.rain, wind: -0.12, scene: sceneOf(), seed: 3 }));
   const fg = o.fog ?? 0.35 * q.night + 0.25 * q.rain + 0.3 * q.morn + 0.12 * q.eve; if (fg > 0.02) for (let i = 0; i < 4; i++) { const x = 540 + 520 * j(i * 4.4) + 60 * Math.sin(t * 0.22 + i * 2), y = gy + gh * (0.04 + 0.1 * i); g += glow(x, y, (420 + 90 * i) * s, mix(M.skyLow, M.moon, 0.5), 0.42 * fg, 0.13, { plain: true }); }
   rec.late = (rec.late ?? "") + flies(L, t, o, gy, gh);
   return g;
@@ -159,14 +159,14 @@ function flies(L, t, o, gy, gh) {
 }
 // water that falls off the roof in ropes: list [x, y0, y1, w]
 function ropes(t, list, p, lw = 3) {
-  let a = "", b = "", c = ""; list.forEach(([x, y0, y1, w], i) => { const n = clamp(Math.round((y1 - y0) / (w * 14)), 5, 9), l = [], r = [], sw = 5 * Math.sin(t * 1.7 + i * 2.1), ph = i * 3.7; let k = 0; for (; k <= n; k++) { const u = k / n, y = lerp(y0, y1, u), f = 0.5 + 0.5 * Math.sin(y * (0.05 / Math.sqrt(w / 6)) - t * 21 + ph), ww = w * (0.28 + 0.75 * f * (0.5 + 0.5 * Math.sin(y * 0.013 - t * 7 + ph * 2))) * p * (1 - 0.35 * u), xx = x + sw * u * u + w * 0.35 * Math.sin(y * 0.03 - t * 12 + ph); l.push([xx - ww, y]); r.unshift([xx + ww, y]); }
-    a += sp([...l, ...r], true, 0.8); b += sp(l.map(([q, y]) => [q + w * 0.55, y]).filter((_, z) => z % 7 < 5)); for (let z = 0; z < 6; z++) { const u = (t * 2.6 + hash(i * 5 + z)) % 1, an = -Math.PI * (0.12 + 0.76 * hash(i * 9 + z)), rr = w * 5.5 * u; c += `M${R(x + sw + Math.cos(an) * rr)},${R(y1 + Math.sin(an) * rr * 0.9 + w * 5 * u * u)}l${r1(Math.cos(an) * w * 0.9 * (1 - u) + 0.1)},${r1(Math.sin(an) * w * 0.9 * (1 - u))}`; } });
+  let a = "", b = "", c = ""; list.forEach(([x, y0, y1, w], i) => { const n = clamp(Math.round((y1 - y0) / (w * 16)), 5, 8), l = [], r = [], sw = 5 * Math.sin(t * 1.7 + i * 2.1), ph = i * 3.7; let k = 0; for (; k <= n; k++) { const u = k / n, y = lerp(y0, y1, u), f = 0.5 + 0.5 * Math.sin(y * (0.05 / Math.sqrt(w / 6)) - t * 21 + ph), ww = w * (0.28 + 0.75 * f * (0.5 + 0.5 * Math.sin(y * 0.013 - t * 7 + ph * 2))) * p * (1 - 0.35 * u), xx = x + sw * u * u + w * 0.35 * Math.sin(y * 0.03 - t * 12 + ph); l.push([xx - ww, y]); r.unshift([xx + ww, y]); }
+    a += sp([...l, ...r], true, 0.8); b += sp(l.map(([q, y]) => [q + w * 0.55, y]).filter((_, z) => z % 7 < 5)); for (let z = 0; z < 4; z++) { const u = (t * 2.6 + hash(i * 5 + z)) % 1, an = -Math.PI * (0.12 + 0.76 * hash(i * 9 + z)), rr = w * 5.5 * u; c += `M${R(x + sw + Math.cos(an) * rr)},${R(y1 + Math.sin(an) * rr * 0.9 + w * 5 * u * u)}l${r1(Math.cos(an) * w * 0.9 * (1 - u) + 0.1)},${r1(Math.sin(an) * w * 0.9 * (1 - u))}`; } });
   return S(a, E.ink, lw * 0.7, 0.4 * p) + F(a, mix(E.water, M.wet, 0.35), 0.82 * p) + S(b, E.tear, lw, 0.95 * p) + S(c, E.tear, lw * 1.1, 0.8 * p);
 }
 // black water over the boards. y0 = where it comes from; it runs to `stop` and piles up there as at a pane
 function blackWater(t, { u, stop, y0, wid = 430, lw = 5, rough = 1, flat = 2.1 }) {
   if (!(u > 0.01)) return ""; const e = 1 - (1 - clamp(u)) ** 2.2, yF = lerp(y0 + 14, stop[1], e), N = 25, fr = []; for (let i = 0; i <= N; i++) { const q = (i / N) * 2 - 1, fin = 0.8 + rough * (0.13 * Math.sin(q * 7 + 1) + 0.07 * Math.sin(q * 12 + 2.4)), env = Math.max(0, 1 - Math.abs(q) ** flat), z = Math.min(1, env * (Math.abs(q) < 0.2 ? 1.1 : fin * 1.02)); fr.push([stop[0] + q * wid * (0.75 + 0.25 * e) * (1 + 0.12 * (1 - z)), y0 + (yF - y0) * z + 2.5 * Math.sin(t * 2.4 + i)]); }
-  const top = [[stop[0] + wid * 1.25, y0 - 4], [stop[0] - wid * 1.25, y0 - 4]], line = sp(fr), d = line + `L${top.map((p) => p.map(R).join()).join("L")}Z`, up = (k) => sp(fr.map(([x, y]) => [x, y - k])); let st = "", s2 = ""; for (let i = 0; i < 18; i++) { const v = hash(i * 3.1), y = lerp(y0, yF, v), x = stop[0] + wid * 0.8 * j(i * 5.7) * (1 - 0.5 * v) + 12 * Math.sin(t * 1.3 + i), w = 24 + 70 * hash(i * 7), q = `M${R(x - w)},${R(y)}Q${R(x)},${r1(y - 4 - 3 * v)} ${R(x + w)},${R(y)}Q${R(x)},${r1(y + 4)} ${R(x - w)},${R(y)}Z`; i % 3 ? (st += q) : (s2 += q); }
+  const top = [[stop[0] + wid * 1.25, y0 - 4], [stop[0] - wid * 1.25, y0 - 4]], line = sp(fr), d = line + `L${top.map((p) => p.map(R).join()).join("L")}Z`, up = (k) => sp(fr.map(([x, y]) => [x, y - k])); let st = "", s2 = ""; for (let i = 0; i < 12; i++) { const v = hash(i * 3.1), y = lerp(y0, yF, v), x = stop[0] + wid * 0.8 * j(i * 5.7) * (1 - 0.5 * v) + 12 * Math.sin(t * 1.3 + i), w = 24 + 70 * hash(i * 7), q = `M${R(x - w)},${R(y)}Q${R(x)},${r1(y - 4 - 3 * v)} ${R(x + w)},${R(y)}Q${R(x)},${r1(y + 4)} ${R(x - w)},${R(y)}Z`; i % 3 ? (st += q) : (s2 += q); }
   return F(sp(fr.map(([x, y]) => [x + 4, y + 12])) + `L${top.map((p) => p.map(R).join()).join("L")}Z`, E.ink, 0.45) + F(d, E.deep) + clipG(d, F(st, E.deepLit, 0.5) + F(s2, M.moon, 0.32) + S(up(13), E.deepLit, 13, 0.55) + S(up(9), E.water, 4, 0.9) + S(up(22), M.moon, 2.4, 0.35)) + S(line, E.ink, lw);
 }
 const footprint = (x, y, s, sq, rot) => { const q = (a, b) => { const c = Math.cos(rot), z = Math.sin(rot); return [x + (a * c - b * z) * s, y + (a * z + b * c) * s * sq]; }; return [sp([[-20, -52], [0, -62], [21, -50], [24, -14], [15, 12], [-14, 12], [-23, -12]].map(([a, b]) => q(a, b)), true), sp([[-14, 24], [0, 20], [15, 24], [17, 46], [0, 58], [-16, 46]].map(([a, b]) => q(a, b)), true)]; };
@@ -194,7 +194,7 @@ function out(L, t, q, o, rec) {
   back += ev + fl; if (L.beamFront) mid += fr; else back += fr; rec.beam = [540, b1];
   if (o.water) back += blackWater(t, { y0: L.fy + 12, ...o.water });
   if (o.footprints) { const n = 7; back += prints(Array.from({ length: n }, (_, i) => { const v = 0.08 + i * 0.1, y = lerp(L.fy, 1960, v), k = (y - L.vy) / 914; return [lerp(690, 610, i / n) + (i % 2 ? 48 : -48) * k, y, 1.15 * k, 0.42, Math.PI + 0.1]; }), o.footprints); }
-  if (o.bank > 0 && o.bank < 1) mid += fogBank(L, t, o.bank);
+  if (o.bank > 0 && o.bank < 1) mid = clipG(open(L), fogBank(L, t, o.bank)) + mid;
   return { back, mid };
 }
 function fogBank(L, t, u) { const [gx, gy, gm] = L.gate, w = gm * 3.2, x = gx + (0.5 - u) * w * 2.3, a = sm(u / 0.2) * sm((1 - u) / 0.2), c = mix(mix(M.skyLow, M.wet, 0.55), M.moon, 0.36); let g = ""; for (let i = 0; i < 22; i++) g += glow(x + w * (i % 2 ? 0.44 : 0.16) * j(i * 3.3) + 16 * Math.sin(t * 0.8 + i), gy - gm * (0.13 * i - 0.05), w * (0.34 + 0.2 * hash(i * 1.9)), c, 0.95 * a * (1 - 0.012 * i), 0.36 + 0.16 * hash(i * 4), { plain: true }); return g; }
@@ -206,7 +206,7 @@ function sideV(L, t, q, o, rec) {
   const fc = poly([c(wl, 0, e), c(ed, 0, e), c(ed, 0, ZN), c(wl, 0, ZN)]), la = 0.32 * q.night + 0.62 * q.eve + 0.5 * q.morn + 0.16 * q.rain; let li = ""; for (let i = 0; i < 4; i++) { const Z = e - 0.35 - i * 1.25; li += poly([c(ed, 0, Z), c(ed, 0, Z - 0.95), c(ed - 0.95, 0, Z - 0.95 - 0.35), c(ed - 0.95, 0, Z - 0.35)]); }
   let wa = ""; if (q.morn < 0.5) for (let i = 0; i < 5; i++) { const Z = e - 0.1 - i * 0.98; wa += poly([c(wl, 0, Z), c(wl, 0, Z - 0.8), c(wl + 0.42, 0, Z - 0.9), c(wl + 0.42, 0, Z - 0.1)]); }
   fl += clipG(fc, F(li, M.floorLit, la) + F(wa, mix(M.lampWin, M.floorLit, 0.35), 0.4 * dk + 0.25 * q.eve) + F(poly([c(wl, 0, e), c(wl + 0.12, 0, e), c(wl + 0.12, 0, ZN), c(wl, 0, ZN)]), M.floorD, 0.6));
-  if (q.rain > 0.02 || o.rain > 0.02) { let w = "", w2 = ""; for (let i = 0; i < 11; i++) { const Z = 1.6 + (e - 1.7) * hash(i * 3.7), p = c(ed - 0.05 - 0.22 * hash(i * 5), 0, Z), k = f / Z; w += blob(p[0], p[1], 0.17 * k, 0.035 * k, i, 9, 0.2); w2 += `M${R(p[0] - 0.1 * k)},${R(p[1] - 0.01 * k)}q${R(0.08 * k)},${R(-0.015 * k)} ${R(0.17 * k)},0`; } fl += clipG(fc, F(w, M.wetD, 0.8) + S(w2, E.water, 3, 0.7)) + rings(t, Array.from({ length: 12 }, (_, i) => { const Z = 1.7 + (e - 1.8) * hash(i * 2.9), p = c(ed - 0.04 - 0.3 * hash(i * 4.1), 0, Z); return { x: p[0], y: p[1], t0: -2 * hash(i), every: 0.5 + 0.5 * hash(i * 3), k: 0.9 / Z }; }), { scene: sceneOf() }); }
+  if (q.rain > 0.02 || o.rain > 0.02) { let w = "", w2 = ""; for (let i = 0; i < 11; i++) { const Z = 1.6 + (e - 1.7) * hash(i * 3.7), p = c(ed - 0.05 - 0.22 * hash(i * 5), 0, Z), k = f / Z; w += blob(p[0], p[1], 0.17 * k, 0.035 * k, i, 9, 0.2); w2 += `M${R(p[0] - 0.1 * k)},${R(p[1] - 0.01 * k)}q${R(0.08 * k)},${R(-0.015 * k)} ${R(0.17 * k)},0`; } fl += clipG(fc, F(w, M.wetD, 0.8) + S(w2, E.water, 3, 0.7)) + rings(t, Array.from({ length: 8 }, (_, i) => { const Z = 1.7 + (e - 1.8) * hash(i * 2.9), p = c(ed - 0.04 - 0.3 * hash(i * 4.1), 0, Z); return { x: p[0], y: p[1], t0: -2 * hash(i), every: 0.5 + 0.5 * hash(i * 3), k: 0.9 / Z }; }), { scene: sceneOf() }); }
   back += fl; rec.edge = c(ed, 0, 2.6);
   // the house wall: paper doors, a rail, plaster, the corner post
   const DH = 1.86, dw = 0.98; let hw = F(QZ(wl, 0, C, ZN, e), M.wood) + F(QZ(wl, DH + 0.1, C, ZN, e), M.wall) + F(QZ(wl, C - 0.3, C, ZN, e), M.wallD, 0.8); const lit = 0.9 * q.night + 0.95 * q.rain + 0.55 * q.eve + 0.02 * q.morn; let k = 0;
@@ -226,7 +226,7 @@ function sideV(L, t, q, o, rec) {
     const [sx, sy, ss] = rec.sandals; back += `<g transform="translate(${R(sx)} ${R(sy)}) scale(1 0.42) translate(${R(-sx)} ${R(-sy)})">${PROPS.sandals(sx, sy, ss * 0.8)}</g>` + PROPS.bowl(...rec.bowl.slice(0, 2), rec.bowl[2] * 1.05) + PROPS.top(...rec.top.slice(0, 2), rec.top[2] * 0.9) + PROPS.bell(rec.bell[0], rec.bell[1], rec.bell[2] * 1.05, t) + PROPS.persimmons(rec.persimmons[0], rec.persimmons[1], rec.persimmons[2] * 0.8, t, 2, 4); }
   if (o.water) back += blackWater(t, { y0, ...o.water });
   if (o.footprints) back += prints(Array.from({ length: 8 }, (_, i) => { const Z = e - 0.5 - i * 0.42, p = c(0.25 + (i % 2 ? 0.12 : -0.12), 0, Z), k = f / Z / 500; return [p[0], p[1], k, 0.34, Math.PI]; }), o.footprints);
-  return { back, mid: o.bank > 0 && o.bank < 1 ? fogBank(L, t, o.bank) : "" };
+  return { back, mid: o.bank > 0 && o.bank < 1 ? clipG(open(L), fogBank(L, t, o.bank)) : "" };
 }
 // ================================================================ STAGE: the porch from the gate, small, lit, like a stage
 function stage(L, t, q, o, rec) {
@@ -309,6 +309,7 @@ function draw(view, t, o) {
   if (o.drips?.length) front += DRIPS(t, { from: o.drips, floor: o.floor ?? 1700, every: 0.9, scene: sceneOf(), seed: 5 });
   // the light of the hour over everything
   if (L.kind !== "BOARDS") { const dk = 0.42 * q.night + 0.5 * q.rain; if (q.rain > 0.02) back += F(ALL, mix(M.tile, M.stone, 0.45), 0.5 * q.rain).replace("/>", ` style="mix-blend-mode:multiply"/>`); if (q.eve > 0.02) back += wash([0, -60], [0, 1980], [[0, M.wood, 0.85 * q.eve], [0.4, M.woodLit, 0.75 * q.eve], [0.7, M.wood, 0.42 * q.eve], [1, M.woodD, 0.55 * q.eve]], ALL, "multiply"); if (dk > 0.02) back += wash([0, -60], [0, 620], [[0, M.beamD, dk * 1.4], [1, M.beamD, 0]], ALL, "multiply"); if (q.eve > 0.02 && L.moon) air += glow(L.moon[0], L.moon[1], 760, M.moon, 0.3 * q.eve); if (q.morn > 0.02) air += glow(L.moon?.[0] ?? 700, 600, 1100, E.white, 0.32 * q.morn); }
+  if (L.kind === "SIDE" && q.night > 0.02) back += F(ALL, M.floorD, 0.3 * q.night).replace("/>", ' style="mix-blend-mode:multiply"/>');
   back += late; rec.floor ??= [540, 1700]; rec.beam ??= [540, 160];
   return { back, mid, front, air, light, lay: L, at: (n) => { if (!rec[n]) throw new Error(`ho porch ${view}: no anchor "${n}" (have ${Object.keys(rec).filter((k) => rec[k]).join(", ")})`); return rec[n].slice(0, 2); } };
 }
