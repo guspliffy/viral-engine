@@ -110,7 +110,7 @@ const FS = [.1, .27, .345, .375, .4, .355, .35, .37, .375, .365, .375, .3], FK =
 const tab = (T, s) => { if (s <= LV[0]) return T[0]; let i = 0; while (i < LV.length - 2 && s > LV[i + 1]) i++; const u = clamp((s - LV[i]) / (LV[i + 1] - LV[i])), a = T[Math.max(0, i - 1)], b = T[i], c = T[i + 1], d = T[Math.min(T.length - 1, i + 2)]; return b + .5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); };
 const NOSE = (s) => s < -.1 || s > .175 ? 0 : s < .11 ? .125 * sm(-.12, .115, s) ** 1.25 : .125 * (1 - sm(.11, .172, s));
 
-const DEF = { x: 540, y: 960, k: 300, yaw: 35, pitch: 0, roll: 0, kind: 0, suck: 0, mouth: 1, talk: 0, round: 0, smile: .6, slip: 0, hood: 0, dark: .55, light: 1, holes: null, drip: 1, t: 0, seed: 1, veil: 0, veilSide: -1, fall: null, hair: 1, trail: [0, 0], lod: null, rim: [-.35, -1], log: true };
+const DEF = { x: 540, y: 960, k: 300, yaw: 35, pitch: 0, roll: 0, kind: 0, suck: 0, mouth: 1, talk: 0, round: 0, smile: .6, slip: 0, hood: 0, dark: .55, light: 1, holes: null, drip: 1, t: 0, seed: 1, veil: 0, veilSide: -1, fall: null, hair: 1, trail: [0, 0], tired: 0, lod: null, rim: [-.35, -1], log: true };
 export function witchHead(o = {}) {
   const v = { ...DEF, ...Object.fromEntries(Object.entries(o).filter(([, q]) => q !== undefined)) }, { x: X0, y: Y0, k, t, seed } = v, pn = { on: 1, size: 1, look: [0, 0], ...(v.points ?? {}) }, small = v.lod ?? k < 190, w = inkW(k);
   const yaw = ((v.yaw + 540) % 360) - 180, fs = yaw < 0 ? -1 : 1, cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(v.pitch * D), sp = Math.sin(v.pitch * D), cr = Math.cos(v.roll * D), sr = Math.sin(v.roll * D), behind = Math.abs(yaw) > 112;
@@ -119,7 +119,7 @@ export function witchHead(o = {}) {
   // how far the pulled cloth has come: everything below `front` is her mother's face, everything above still the skull
   const front = kd < .45 ? lerp(.64, .115, kd / .45) : lerp(.115, -.62, (kd - .45) / .55), q = (s) => kd <= 0 ? 0 : kd >= 1 ? 1 : sm(front - .1, front + .06, s);
   const make = (Q, old = false) => {   // Q(s) 0 skull .. 1 kind
-    const WA = old ? WS : NS, WB = old ? WK : NK, drop = lerp((old ? .165 : .24) * mo, .055 * talk, Q(.42)), J = (s) => s < .15 ? s : .15 + (s - .15) * (.35 + drop) / .35, W = (s) => { const kk = Q(s); return lerp(tab(WA, s) * (1 - (old ? .06 : .1) * mo * sm(.2, .4, s)), tab(WB, s), kk); }, Fz = (s) => lerp(tab(FS, s), tab(FK, s), Q(s));
+    const WA = old ? WS : NS, WB = old ? WK : NK, drop = lerp((old ? .165 : .24) * mo, .055 * talk, Q(.42)), J = (s) => s < .15 ? s : .15 + (s - .15) * (.35 + drop + (old ? 0 : .05 * clamp(v.tired))) / .35, W = (s) => { const kk = Q(s); return (old ? 1 : 1 - clamp(v.tired) * (.09 + .1 * sm(.1, .34, s))) * lerp(tab(WA, s) * (1 - (old ? .06 : .1) * mo * sm(.2, .4, s)), tab(WB, s), kk); }, Fz = (s) => lerp(tab(FS, s), tab(FK, s), Q(s));
     const z0 = (x, s) => { const ww = Math.max(.02, W(s)), u = Math.min(1, Math.abs(x) / ww), ns = lerp(.32, 1, Q(s)) * NOSE(s); const zb = -.03 + .25 * sm(.2, .52, s); return zb + (Fz(s) - zb) * (1 - u ** 2.3) ** .55 + ns * Math.exp(-((x / .052) ** 2)); };
     const hz = new Map(), horizon = (s) => { const key = Math.round(s * 80); if (hz.has(key)) return hz.get(key); const ww = W(s); let best = [-9, 0, 0], worst = [9, 0, 0]; for (let i = 0; i <= 28; i++) { const x = lerp(-ww, ww, i / 28), p = P3(x, J(s), z0(x, s)); if (p[0] > best[0]) best = [p[0], p[1], x]; if (p[0] < worst[0]) worst = [p[0], p[1], x]; } const r = { r: best, l: worst }; hz.set(key, r); return r; };
     const at = (x, s, dz = 0) => { const h = horizon(s), ww = W(s); let xx = clamp(x, -ww, ww); if (sy > 0) xx = Math.min(xx, h.r[2]); else xx = Math.max(xx, h.l[2]); return T(P3(xx + (x - xx) * .15, J(s), z0(xx, s) + dz)); };
@@ -131,7 +131,7 @@ export function witchHead(o = {}) {
   const K = (n) => n * k;
   const line = (A, a, wm, w0, w1) => tl(dense(A.L(a), false, a.length > 3 ? 2 : 3), K(wm), K(w0 ?? 0), K(w1 ?? 0));
   const ring = (A, cx, cs, rx, ry, sd, j = .08, n = 14, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283 + a0, r = 1 + jit(sd, i, j); return A.at(cx + Math.cos(a) * rx * r, cs + Math.sin(a) * ry * r); });
-  const lit = v.light >= 0 ? 1 : -1, dk = clamp(v.dark), C = { base: M.clo, s: M.cloS, ss: M.cloSS, l: M.cloL, so: M.sock };
+  const lit = v.light >= 0 ? 1 : -1, dk = clamp(v.dark), td = clamp(v.tired), gr = (a, b, u) => mix(a, b, u * td), C = { base: gr(M.clo, M.wskin, .5), s: gr(M.cloS, M.wskinS, .5), ss: gr(M.cloSS, M.wskinS, .22), l: gr(M.cloL, M.wskinL, .42), so: M.sock };   // tired (27): grey-gold, long, hollow
 
   // ---------- the skull under wet cloth: it sticks to brow, cheekbone and jaw, sags between them and is drawn into one long black mouth
   const SKH = [[-.165, -.055], [.165, -.05]], KH = [[-.215, -.185], [.118, .172]], slide = sm(.5, .93, kd), hsz = lerp(1, .7, slide);
@@ -190,7 +190,7 @@ export function witchHead(o = {}) {
   }
   // ---------- the lovely one: Mom's own face (nb-heads MOM: wide cheeks, small chin, long shut lids, high brows, small mouth) pressed out of the same wet cloth
   function mother(A) {
-    let s = ""; const sml = clamp(v.smile), li = lit, soft = mix(C.base, C.l, .3), shd = mix(C.base, C.s, .75), mid = mix(C.base, C.s, .38), lipc = mix(M.wlip, C.s, .2), dkl = mix(C.ss, E.ink, .62), DY = .044;
+    let s = ""; const sml = clamp(v.smile), li = lit, soft = mix(C.base, C.l, .3), shd = mix(C.base, C.s, .75), mid = mix(C.base, C.s, .38), lipc = mix(M.wlip, C.s, .2 + .5 * td), dkl = mix(C.ss, E.ink, .62), DY = .044;
     s += fillD(path(A.outline(-.5, .5, 14, .02)), soft);
     // the turned-away side: two soft-cut steps round brow, cheek and chin
     const side = (e, q) => path(A.L([[e, -.52], [e - li * .02, -.34], [e - li * .075, -.2], [e - li * .035, -.1], [e - li * .06, .0], [e - li * .09, .1], [e - li * .07, .2], [e - li * .01, .3], [e + li * .035, .4], [e + li * .06, .53]]).concat(A.L([[-li * .2, .58], [-li * q, .25], [-li * q, -.2], [-li * .35, -.55]])));
@@ -205,6 +205,7 @@ export function witchHead(o = {}) {
       bw2 += line(A, [[m * .068, -.1], [m * .11, -.13], [m * .165, -.145], [m * .225, -.13], [m * .282, -.088]], .028, .012);
     }
     s += fillD(lids, mix(shd, M.wlip, .22)) + fillD(lt, C.l, .55) + fillD(bw2, mix(C.ss, E.ink, .3), .92) + fillD(line(A, [[li * .08, -.152], [li * .15, -.172], [li * .22, -.158]], .012), C.l, .8);
+    if (td > 0) { let h1 = "", h3 = "", h4 = ""; for (const m of [-1, 1]) { h1 += path(A.L([[m * .33, .1], [m * .25, .15], [m * .17, .21], [m * .15, .3], [m * .17, .39], [m * .24, .36], [m * .34, .24]])); h3 += line(A, [[m * .07, .195], [m * .112, .245], [m * .128, .31], [m * .118, .37]], .017, .004) + line(A, [[m * .06, .11], [m * .13, .14], [m * .2, .125]], .012) + line(A, [[m * .1, .335], [m * .122, .375], [m * .115, .42]], .012); h4 += line(A, [[m * .29, .09], [m * .22, .13], [m * .15, .155]], .022) + line(A, [[m * .085, .235], [m * .1, .28], [m * .1, .33]], .009); } s += fillD(h1, shd, .8 * td) + fillD(h4, C.l, .75 * td) + fillD(h3, mix(C.ss, C.s, .25), .9 * td); }
     // nose, light on its ridge
     s += fillD(path(A.L([[-li * .018, -.09], [-li * .014, .02], [-li * .012, .12], [-li * .01, .185], [-li * .04, .205], [-li * .068, .19], [-li * .052, .13], [-li * .04, .04], [-li * .06, -.05]])), shd) + fillD(line(A, [[li * .008, -.05], [li * .01, .06], [li * .006, .16]], .022), C.l, .9) + fillD(path(A.L([[-.014, .176], [.014, .17], [.022, .188], [0, .198], [-.02, .192]])), C.l, .7);
     ik += line(A, [[-li * .03, .06], [-li * .026, .13], [-li * .056, .185], [-li * .046, .212], [-li * .015, .206]], .012, .002) + line(A, [[li * .058, .18], [li * .062, .2], [li * .045, .212]], .008) + line(A, [[li * .016, .208], [li * .032, .2], [li * .044, .208]], .009);
@@ -296,7 +297,7 @@ export function witchHead(o = {}) {
     const pts = (p, sz) => { const r = K(.0135 * pn.size * sz), a = [p[0] + pn.look[0] * K(.035), p[1] + pn.look[1] * K(.035)]; return `<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${f1(r * 1.5)}" fill="${E.pointG}" opacity=".28"/><circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${f1(r)}" fill="${E.point}"/>`; };
     let points = ""; if (pn.on > 0) { const pq = [0, 1].map((i) => { const h = holeAt(i); return S.seen(h[0], h[1]) > .45 && !(Math.abs(yaw) > 62 && (i ? 1 : -1) === fs) ? pts(now(i), lerp(1, .72, slide)) : ""; }).join(""); points = pn.on >= 1 ? pq : `<g opacity="${f1(pn.on * 10) / 10}">${pq}</g>`; }
     // shadow of the hood on the brow; deep hood: everything above the cheekbones is gone in black
-    const sl = lerp(-.355, .0, hd), shade = hd > .3 ? "" : ""; const cast = path([T([-.7, -1]), T([-.6, sl + .1]), S.at(-.45, sl + .1 + .06 * hd), S.at(-.3, sl + .035 + .05 * hd), S.at(-.17, sl - .005 + .05 * hd), S.at(0, sl - .03), S.at(.17, sl - .005 + .05 * hd), S.at(.3, sl + .035 + .05 * hd), S.at(.45, sl + .1 + .06 * hd), T([.6, sl + .1]), T([.7, -1])]);
+    const sl = lerp(-.355, .0, hd) + .075 * td, shade = hd > .3 ? "" : ""; const cast = path([T([-.7, -1]), T([-.6, sl + .1]), S.at(-.45, sl + .1 + .06 * hd), S.at(-.3, sl + .035 + .05 * hd), S.at(-.17, sl - .005 + .05 * hd), S.at(0, sl - .03), S.at(.17, sl - .005 + .05 * hd), S.at(.3, sl + .035 + .05 * hd), S.at(.45, sl + .1 + .06 * hd), T([.6, sl + .1]), T([.7, -1])]);
     // hair on the brow, parted, wet
     const hl = [-.36, -.28, -.2, -.13, -.06, 0, .06, .13, .2, .28, .36], HB = [S.at(-.45, -.55)]; hl.forEach((x, i) => { HB.push(S.at(x, -.345 + Math.abs(x) * .5 + (i % 2 ? .012 : -.004))); }); HB.push(S.at(.45, -.5), S.at(0, -.5));
     let st = "", sth = ""; const nS = small ? 3 : 7, far = fs; const lock = (Q, w0, wm, seed2) => { const q = dense(Q, false, 2); st += tl(q, K(wm), K(w0), 0); sth += tl(q.slice(1, -2).map((p) => [p[0] - K(wm * .16), p[1]]), K(wm * .2)); };
@@ -363,7 +364,7 @@ export function finger({ tip, base, k, unroll = 1, bend = 1, drops = 0, dust = 0
   const L = dist(tip, base), a = Math.atan2(tip[1] - base[1], tip[0] - base[0]) / D, q = (u, o) => { const r = rot([L * u, L * o * bend], a); return [base[0] + r[0], base[1] + r[1]]; }, z = k * size, w = inkW(k) * ink * (k < 190 ? .8 : 1), tiny = k < 190;
   // three straight bones, bent AT the joints; unroll 0 = the finger is curled into the hand joint by joint
   let J = [q(-.1, .035), q(0, 0), q(.4, -.13), q(.72, -.1), q(1, 0)];
-  if (unroll < 1) { const e = 1 - unroll, o = [J[0], J[1]]; let p = J[1]; for (let i = 1; i < 4; i++) { const r = rot([dist(J[i], J[i + 1]) * lerp(1, .82, e), 0], dir2(J[i], J[i + 1]) + bend * e * [0, 28, 128, 222][i]); p = [p[0] + r[0], p[1] + r[1]]; o.push(p); } J = o; }
+  if (unroll < 1) { const e = 1 - unroll, o = [J[0], J[1]]; let p = J[1]; for (let i = 1; i < 4; i++) { const r = rot([dist(J[i], J[i + 1]) * lerp(1, .82, e), 0], dir2(J[i], J[i + 1]) + bend * e * [0, 6, 66, 132][i]); p = [p[0] + r[0], p[1] + r[1]]; o.push(p); } J = o; }
   const C = cx ?? [J[0], l2(J[0], J[1], .6), J[1], l2(J[1], J[2], .45), l2(J[1], J[2], .86), J[2], l2(J[2], J[3], .16), l2(J[2], J[3], .5), l2(J[2], J[3], .84), J[3], l2(J[3], J[4], .16), l2(J[3], J[4], .55), J[4]];
   const HW = [[0, .066], [.1, .062], [.2, .05], [.33, .043], [.4, .043], [.455, .0505], [.51, .042], [.6, .037], [.68, .037], [.742, .043], [.8, .034], [.9, .034], [1, .0325]], hw = (s) => { let i = 0; while (i < HW.length - 2 && HW[i + 1][0] < s) i++; return lerp(HW[i][1], HW[i + 1][1], sm(HW[i][0], HW[i + 1][0], s)); };
   const U = tube(C, Array.from({ length: 41 }, (_, i) => hw(i / 40) * z), { m: 6 }), sd = Math.abs(a) > 90 ? -1 : 1, fl = -sd, N = 26;   // fl = the side the wall has rubbed flat
