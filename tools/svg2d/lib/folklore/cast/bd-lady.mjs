@@ -3,7 +3,7 @@
 // ============================== USAGE ==============================
 //   import { ladyHead, ladyEye, ladyBeam, ladyBody, rootHand, flicker } from "./folklore/cast/bd-lady.mjs";     every frame: BD.resetIds(); BD.mood(...) FIRST
 //   const b = ladyBody("seat", { x, y, k, t }), h = ladyHead({ ...b.at.headAt, light: 1, t });     DRAW ORDER  h.back, b.back, b.front, h.front, b.hands, then h.light (the beam, over everything it falls on)
-//   ladyHead(o) -> { back, front, light, at }
+//   ladyHead(o) -> { back, front, light, at, lampSvg (the headlight alone, to lift it out of a darkened glass) }
 //     x, y head centre px; k px per hh (crown to chin); yaw -35..35 (+ = screen right); pitch -15..15; roll any (180 = the cake lid)
 //     light 0..1 the headlight eye (flicker()); beam: { to: [x, y], w (px at the end), a } or none; dark -1 | 0 | 1 which SCREEN half lies in black (default 1); gapOpen 0..1 (default .5); talk 0..1 (the roots tremble and spread, the wood never moves)
 //     look [lx, ly] -1..1: ONLY the lidless eye follows; near 0..1 how much fine detail (default from k: k < 260 small, > 620 all); cull: { x0, y0, x1, y1 } = roots wholly outside are left out (ladyGlass sets it); trunk: false = no trunk above her; creep = seconds of the growing roots (default t); flip: true = the direct view, headlight on OUR RIGHT
@@ -62,7 +62,7 @@ function curtain(pj, o) {
   // the true small things: drops that hang at a tip, one dead leaf caught in the roots
   let small = ""; if (lod > 0) { for (const i of [2, 5, 9]) { const q = side[i]; if (!q || q.tip[1] > 1e6) continue; const [x, y] = q.tip, r = u(5); small += `<path d="${cr([[x, y - r * 1.6], [x + r * .8, y + r * .5], [x, y + r * 1.4], [x - r * .8, y + r * .5]])}" fill="${E.drop}" stroke="${E.ink}" stroke-width="${R1(u(1.4))}"/>`; }
     const lf = (a, b) => pj.Ad(590 + a * .82 + b * .4, 560 + b - a * .3, .02), O = [[0, -34], [15, -14], [17, 8], [7, 26], [0, 46], [-8, 24], [-16, 6], [-13, -16]].map(([a, b]) => lf(a, b)); small += `<path d="${cr(O)}" fill="${M.leaf}" stroke="${E.ink}" stroke-width="${R1(u(3))}"/><path d="${cr([[0, -34], [15, -14], [17, 8], [7, 26], [0, 46], [3, 10]].map(([a, b]) => lf(a, b)))}" fill="${M.leafS}"/><path d="${cr([[0, -30], [2, 5], [0, 42]].map(([a, b]) => lf(a, b)), false)}${cr([[1, -8], [10, -14]].map(([a, b]) => lf(a, b)), false)}${cr([[1, 6], [-10, 0]].map(([a, b]) => lf(a, b)), false)}" fill="none" stroke="${E.ink}" stroke-width="${R1(u(1.4))}"/>`; }
-  const mass = cr([[250, 236], [320, 200], [440, 196], [530, 230], [600, 310], [628, 460], [634, 700], [600, 900], [520, 960], [380, 980], [240, 950], [158, 890], [130, 700], [134, 470], [170, 320]].map(([x, y]) => pj.Ad(x, y * (y > 700 ? lerp(1, L, .7) : 1), -.2)));
+  const mass = cr([[250, 236], [320, 200], [440, 196], [530, 230], [600, 310], [628, 460], [630, 640], [606, 800], [588, 700], [560, 900], [532, 760], [490, 960], [452, 800], [400, 990], [352, 820], [300, 960], [262, 790], [222, 930], [190, 720], [160, 830], [134, 640], [134, 470], [170, 320]].map(([x, y]) => pj.Ad(x, y * (y > 700 ? lerp(1, L, .7) : 1), -.2)), true, .3);
   return { back: `<path d="${mass}" fill="${mix(M.curS, M.gap, .45)}"/>` + lay(back), side: lay(side) + small, fringe: lay(fringe, { shadow: [u(3), u(7), .4] }) };
 }
 // the neck: a twisted trunk that comes from above, behind her
@@ -76,10 +76,10 @@ export function ladyHead(o = {}) {
   const { k = 400, roll = 0, light = 1, look = [0, 0], flip, talk = 0, t = 0, cull } = o, near = o.near ?? 0, lod = Math.max(k < 260 ? 0 : k <= 620 ? 1 : 2, near > .66 ? 2 : near > .33 ? 1 : 0), tc = o.creep ?? t, f = flip ? -1 : 1;
   const pj = F.projector({ ...o, k, roll }), dkS = o.dark ?? 1, dark = dkS === 2 ? 2 : dkS * f; setCull(cull); const c = curtain(pj, { t: tc, lod, dark, cull, len: o.hangLen }), tr = o.trunk === false ? "" : trunk(pj, { t: tc, lod, cull }), dkL = dark === 2 || dark === -1 ? 1 : 0, dkR = dark === 2 || dark === 1 ? 1 : 0;
   const LX = 267, LY = 541, LR = 47, q = (a, b) => pj.A(LX + a * LR, LY + b * LR), lamp = pj.A(LX, LY), eye = pj.A(479, 492), r = LR * pj.k4;
-  setCull(cull); const front = F.gapHole(pj) + F.gapRoots(pj, { t: tc, talk, lod, light }) + F.maskHalf(pj, "L", { light, dark: dkL, lod }) + F.maskHalf(pj, "R", { light, dark: dkR, lod }) + F.lampEye(q, r, { light, lod, t }) + F.lidEye(pj, { look, lod, dim: dkR ? .28 : 0, t }) + F.mouthRoots(pj, { t: tc, talk, lod }) + c.side + c.fringe; setCull();
+  setCull(cull); const lampSvg = F.lampEye(q, r, { light, lod, t }), front = F.gapHole(pj) + F.gapRoots(pj, { t: tc, talk, lod, light }) + F.maskHalf(pj, "L", { light, dark: dkL, lod }) + F.maskHalf(pj, "R", { light, dark: dkR, lod }) + lampSvg + F.lidEye(pj, { look, lod, dim: dkR ? .28 : 0, t }) + F.mouthRoots(pj, { t: tc, talk, lod }) + c.side + c.fringe; setCull();
   logHead({ owner: "lady", head: pj.P(0, 0, 0), rot: roll, headH: 1, headW: .8, k, jaw: pj.P(0, .5, 0), hidden: true });
   const beam = o.beam && light > 0 ? ladyBeam({ from: lamp, w0: r * 1.7, light, t, ...o.beam, w1: o.beam.w ?? k }) : "", L = f > 0 ? [lamp, eye] : [eye, lamp];
-  return { back: tr + c.back, front, light: beam, at: { crown: pj.P(0, -.5), chin: pj.P(0, .5), mouth: pj.A(376, 720), eyeL: L[0], eyeR: L[1], earL: pj.P(-.45 * f, 0), earR: pj.P(.45 * f, 0), neckTop: pj.P(0, -.5, -.2), lamp: { x: lamp[0], y: lamp[1], r }, eye: { x: eye[0], y: eye[1], r: pj.k4 * 38 } } };
+  return { back: tr + c.back, front, light: beam, lampSvg, at: { crown: pj.P(0, -.5), chin: pj.P(0, .5), mouth: pj.A(376, 720), eyeL: L[0], eyeR: L[1], earL: pj.P(-.45 * f, 0), earR: pj.P(.45 * f, 0), neckTop: pj.P(0, -.5, -.2), lamp: { x: lamp[0], y: lamp[1], r }, eye: { x: eye[0], y: eye[1], r: pj.k4 * 38 } } };
 }
 // ---- shot 10: the headlight alone. Bone wood round it with its cracks, the torn edge and the black gap at the right, everything on the glass down to the dust
 export function ladyEye(o = {}) {

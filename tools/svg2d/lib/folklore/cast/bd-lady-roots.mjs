@@ -3,7 +3,7 @@
 //   import { strand, tie, spl, cr, band } from "./folklore/cast/bd-lady-roots.mjs";     screen px everywhere, deterministic
 //   strand(pts, o) -> layers of ONE root through the points (root first, tip last); draw several with tie([...]) : all inks, then all woods, then all lights = they grow into each other without inner lines
 //     o  w0, w1 px at root and tip (default w0 * .22); g 0..1 how far it has grown along pts (constant topology, the tip always thin); n samples (8); seed; knots (2) thick places; pow (1 = even taper)
-//        tone: near mid far (gap) cur curFar (curtain) bark barkD (trunk, arms) hand pale (28) | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines;  thin: true = the ink is a plain stroke (half the weight; for the many)
+//        tone: near mid far (gap) cur curFar (curtain) bark barkD (trunk, arms) hand pale (28) | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines;  sharp: true = it starts thin too (its beginning can be seen);  thin: true = the ink is a plain stroke (half the weight; for the many)
 //   lay(list, { shadow }) -> svg: the same, but one over the other with ink between them      tie(list, { shadow: [dx, dy, a] }) -> svg       spl(pts) -> { L, at(s px) }       cr(pts, closed, ten) -> short path d       band(pts, widths) -> closed points
 // ===================================================================
 import * as BD from "../../legend-bd-look.mjs";
@@ -34,7 +34,7 @@ let CULL = null; export const setCull = (c) => { CULL = c ?? null; };          /
 export function strand(P, o = {}) {
   const { w0 = 10, w1 = w0 * .22, g = 1, seed = 1, knots = 2, pow = 1, ik = 2, L = [-.6, -.8], grain = 0, cap = 0 } = o, [ci, cs, cw, cl] = Array.isArray(o.tone) ? o.tone : TONE[o.tone ?? "near"](), C = spl(P), G = C.L * clamp(g, .02, 1), S = [], W = []; let n = o.n ?? 8;
   const kn = Array.from({ length: knots }, (_, j) => [.12 + .8 * hash(seed * 3.1 + j * 7.7), .1 + .26 * hash(seed * 5.3 + j * 2.9)]);
-  for (let i = 0; i <= n; i++) { const s = i / n, a = s * G / C.L; S.push(C.at(s * G)); W.push(lerp(w0, w1, s ** pow) * (1 + kn.reduce((v, [c, h]) => v + h * Math.exp(-(((a - c) / .055) ** 2)), 0)) * (s > .97 && !cap ? .55 : 1)); }
+  for (let i = 0; i <= n; i++) { const s = i / n, a = s * G / C.L; S.push(C.at(s * G)); W.push(lerp(w0, w1, s ** pow) * (1 + kn.reduce((v, [c, h]) => v + h * Math.exp(-(((a - c) / .055) ** 2)), 0)) * (s > .97 && !cap ? .55 : 1) * (o.sharp && s < .2 ? .3 + 3.5 * s : 1)); }
   // only what the glass shows is drawn; the samples themselves never move, so nothing pops
   const c0 = o.cull ?? CULL; if (c0) { const v = S.map(([x, y], i) => { const m = W[i] + 12; return x > c0.x0 - m && x < c0.x1 + m && y > c0.y0 - m && y < c0.y1 + m; }); let a = v.indexOf(true), b = v.lastIndexOf(true); if (a < 0) return null; a = Math.max(0, a - 1); b = Math.min(n, b + 1); if (b - a < 2) { a = Math.max(0, Math.min(a, n - 2)); b = a + 2; } S.splice(b + 1); W.splice(b + 1); S.splice(0, a); W.splice(0, a); n = S.length - 1; }
   const N = norms(S), h = W.map((w) => w / 2), out = { cs, cw, cl, ci };

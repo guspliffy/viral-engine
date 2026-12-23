@@ -15,8 +15,8 @@ export function projector(o = {}) {
   const { x = 540, y = 960, k = 400, yaw = 0, pitch = 0, roll = 0, flip, warp, gapOpen = .5 } = o, f = flip ? -1 : 1, cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(pitch * D), sp = Math.sin(pitch * D), cr_ = Math.cos(roll * D), sr = Math.sin(roll * D);
   const P = (hx, hy, z = 0) => { const X = (hx * f * cy + z * sy) * k, Y = (hy * cp + z * sp) * k, q = [x + X * cr_ - Y * sr, y + X * sr + Y * cr_]; return warp ? warp(q) : q; };
   const open = .042 + (gapOpen - .5) * .16, mv = (px) => (px < 372 ? -1 : 1) * open, md = (px) => clamp((px - 372) / 45, -1, 1) * open;
-  const A = (px, py, dz = 0) => { const [a, b] = T(px, py); return P(a + mv(px), b, zf(a) + dz); }, Ad = (px, py, z = 0) => { const [a, b] = T(px, py); return P(a + md(px), b, z); };
-  return { P, A, Ad, k, u: (v) => v * k, f, yaw, roll, k4: k / 440, light: (() => { const a = Math.cos(roll * D), b = Math.sin(roll * D); return [-.6 * a + .8 * b * 0, -.8]; })() };
+  const AS = (sg) => (px, py, dz = 0) => { const [a, b] = T(px, py); return P(a + (sg ? sg * open : mv(px)), b, zf(a) + dz); }, A = AS(0), Ad = (px, py, z = 0) => { const [a, b] = T(px, py); return P(a + md(px), b, z); };
+  return { P, A, AS, Ad, k, u: (v) => v * k, f, yaw, roll, k4: k / 440, light: (() => { const a = Math.cos(roll * D), b = Math.sin(roll * D); return [-.6 * a + .8 * b * 0, -.8]; })() };
 }
 // ---- the two halves, clockwise, in px of the picture
 const LO = [[315, 351], [319, 372], [317, 388], [327, 403], [337, 421], [331, 438], [321, 453], [325, 471], [333, 488], [336, 506], [344, 521], [341, 539], [348, 556], [340, 571], [343, 588], [346, 604], [344, 618], [350, 632], [354, 648], [356, 662], [354, 673], [341, 676], [329, 681], [318, 691], [311, 706], [308, 726], [311, 745], [320, 760], [331, 769], [343, 772], [358, 777], [374, 776], [371, 792], [378, 814], [385, 843], [371, 849], [351, 843], [341, 832], [335, 826], [317, 815], [299, 795], [277, 764], [254, 729], [231, 689], [214, 650], [202, 609], [197, 570], [193, 532], [193, 500], [194, 470], [199, 440], [207, 420], [226, 395], [250, 377], [281, 360]];
@@ -28,7 +28,8 @@ const area = (pj, pts, ten = .5) => cr(pts.map(([x, y]) => pj.A(x, y)), true, te
 const flow = (pj, x, y0, y1, seed, bend, n = 6) => Array.from({ length: n }, (_, i) => { const y = lerp(y0, y1, i / (n - 1)); return pj.A(x + bend(x, y) + jit(seed + i * 1.7, 1.6), y); });
 // grain runs down the face and parts round eyes and knots like water round stones
 const around = (list) => (x, y) => list.reduce((s, [cx, cy, rx, ry]) => { const d = (y - cy) / ry, m = Math.exp(-d * d); let u = (x - cx) / rx; if (Math.abs(u) < 1.5) { const sg = u < 0 ? -1 : 1; s += sg * m * rx * Math.max(0, 1 - Math.abs(u) / 1.5) * .95; } return s; }, 0);
-export function maskHalf(pj, S = "L", o = {}) {
+export function maskHalf(pj0, S = "L", o = {}) {
+  const pj = { ...pj0, A: pj0.AS(S === "L" ? -1 : 1) };          // every point of a half moves with its half
   const { light = 1, dark = 0, lod = 1 } = o, M = { ...BD.M, ...WD() }, H = HALF[S], k4 = pj.k4, pts = H.o.map(([x, y]) => pj.A(x, y)), d = poly(pts), id = uid("m"), lw = Math.max(1.7, pj.k * .011), isL = S === "L", dk = dark ? 1 : 0;
   // the thickness of the wood along the torn edge: end grain turned toward the gap
   const [e0, e1] = H.edge, E0 = H.o.slice(e0, e1 + 1), into = isL ? 1 : -1, wallP = E0.map(([x, y], i) => pj.A(x + into * (10 + 5 * hash(i * 1.3 + 1)), y + 2 + 4 * hash(i), -.075));
@@ -77,7 +78,7 @@ export function maskHalf(pj, S = "L", o = {}) {
   if (dk) {
     const bk = mix(M.gap, M.sky, .55), of = isL ? 1 : -1, cut = (dx, seed) => cr(H.o.map(([x, y], i) => pj.A(x + of * dx * (.6 + .8 * hash(seed + i)), y + 2)), true, .3);
     s += fill(cut(11, 3), bk, .8);
-    s += isL ? fill(A([[212, 600], [226, 640], [248, 676], [240, 678], [218, 646]]), E.rimIce, .22) : fill(A([[522, 600], [510, 640], [488, 684], [496, 686], [516, 650]]), E.rimIce, .26) + fill(A([[430, 450], [452, 430], [478, 424], [508, 432], [526, 452], [504, 440], [476, 433], [450, 440]]), E.rimIce, .13) + fill(A([[388, 300], [440, 306], [426, 380], [432, 440], [420, 500], [446, 560], [452, 600], [500, 640], [488, 700], [440, 760], [380, 800], [380, 600]]), M.gap, .5) + fill(A([[386, 574], [394, 548], [398, 552], [394, 580], [400, 594], [392, 594]]), isL ? E.rimIce : mix(E.rimIce, E.yellow, .7 * light), .5);
+    s += isL ? fill(A([[212, 600], [226, 640], [248, 676], [240, 678], [218, 646]]), E.rimIce, .22) : fill(A([[522, 600], [510, 640], [488, 684], [496, 686], [516, 650]]), E.rimIce, .26) + fill(A([[430, 450], [452, 430], [478, 424], [508, 432], [526, 452], [504, 440], [476, 433], [450, 440]]), E.rimIce, .13) + fill(A([[388, 300], [440, 306], [426, 380], [432, 440], [420, 500], [446, 560], [452, 600], [500, 640], [488, 700], [440, 760], [380, 800], [380, 600]]), M.gap, .5) + fill(A([[386, 574], [394, 548], [398, 552], [394, 580], [400, 594], [392, 594]]), isL ? E.rimIce : mix(E.rimIce, E.yellow, .5 * light), .3);
   }
   // cold rim on the outer edge, inside the wood
   const [o0, o1] = H.out, OE = H.o.slice(o0, o1 + 1), rw = (dk ? 7.5 : 3.2) * k4, q = OE.map(([x, y]) => pj.A(x, y)), q2 = OE.map(([x, y], i) => pj.A(x + (isL ? 1 : -1) * (dk ? 8 : 4) * (.35 + .9 * hash(i * 7 + 2)), y + 1)); if (rw > .8) s += fill(poly(q.concat(q2.reverse())), E.rimIce, dk ? .85 : .5);
@@ -147,7 +148,7 @@ export function mouthRoots(pj, o = {}) {
   const R = [[[350, 628], [356, 676], [338, 722], [304, 748], [290, 792], [246, 812], [232, 846]], [[392, 610], [398, 662], [428, 690], [452, 730], [498, 742], [530, 768]], [[362, 600], [340, 690], [346, 742], [322, 796], [334, 856], [312, 916]], [[380, 616], [404, 700], [420, 752], [462, 800], [450, 852], [470, 912]], [[372, 640], [362, 712], [386, 772], [370, 836], [392, 902], [384, 950]], [[396, 640], [436, 672], [470, 712], [512, 706]], [[346, 648], [318, 686], [300, 716], [262, 716]]].slice(0, lod > 0 ? 7 : 4);
   R.forEach((p, i) => {
     const g = creepAt(t, i * 2.7 + 1, .68, 1, .5) * lerp(1, 1.04, talk), q = feel(p.map(([x, y], j) => pj.Ad(372 + (x - 372) * (j > 1 ? sp : 1), y, .3 + .02 * j)), t, i + 7, (7 + 7 * talk) * k4, talk * 1.1), w = [18, 20, 13, 15, 10, 9, 9][i] * k4;
-    L.push(strand(q, { w0: w, w1: 1.6 * k4, g, n: lod > 1 ? 12 : lod > 0 ? 9 : 7, seed: i + 110, knots: 3, ik: 2.1 * k4, L: pj.light, pow: .8, grain: lod > 1 ? 2 : 0 }));
+    L.push(strand(q, { sharp: 1, w0: w * 1.12, w1: 1.6 * k4, g, n: lod > 1 ? 12 : lod > 0 ? 9 : 7, seed: i + 110, knots: 3, ik: 2.1 * k4, L: pj.light, pow: .8, grain: lod > 1 ? 2 : 0 }));
     const C = spl(q), fk = (s0, side, len, sd) => { const a = C.at(C.L * s0), b = C.at(C.L * Math.min(1, s0 + .12)), an = Math.atan2(b[1] - a[1], b[0] - a[0]) + side * .62, gg = clamp((g - s0) / (1 - s0) * 1.15), l = len * k4; if (gg < .04) return; L.push(strand(feel([a, [a[0] + Math.cos(an) * l * .5, a[1] + Math.sin(an) * l * .5], [a[0] + Math.cos(an + side * .35) * l, a[1] + Math.sin(an + side * .35) * l]], t, sd, 5 * k4 * (1 + talk), talk), { w0: w * .42, w1: .8 * k4, g: gg, n: 5, seed: sd, ik: 1.5 * k4, hi: false, L: pj.light })); };
     fk(.52, i % 2 ? 1 : -1, 46, i + 130); if (lod > 0) { fk(.7, i % 2 ? -1 : 1, 40, i + 140); if (i < 4) fk(.84, i % 2 ? 1 : -1, 30, i + 150); }
   });
