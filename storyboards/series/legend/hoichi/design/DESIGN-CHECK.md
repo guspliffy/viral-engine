@@ -60,3 +60,17 @@ Draw order, left = first. P = place, sam = samurai back + front. All in `proof/c
 **Traps for the composers.** HP's `earL / earR` are the PICTURE's left / right; `hoichi().at.earL` is HIS left = picture right. The high stone in TUNE.A has floor y 1580: he must be sorted at 1600 or it hides him. `rest` / `washOff` / `print` roll the sleeve up by themselves: say `sleeve: "long"`. Not seen here: EMPTY, BESIDE, LOOM.B, LIPS, LUTE, TICKLE.B, MORN, AWAKE, SEEK, ALONE, HUSH.A, BACK, CALLED, and no movement at all (stills at t 1.2).
 
 DESIGN: FIX 15
+
+## Fixed FS
+Numbers live in `HP.VIEWS` + `HP.VEIL` (combo.mjs reads them); where they differ from the table above, the plan wins. Sheets: `fixed-FS.jpg`, `fixed-FS-strips.jpg`. All 18 views 170-700 KB.
+- **7 SEEN, done.** Glove k x 1.12, ang 34, grip (372, 972) -> (402, 992): the finger tips stop at the ear's rim. His face lit warm from the lamp (`light: { kind: "lamp", from, a }` in samHead: under the holes, so mouth and eye stay black). Black wedge gone (it was the far side of the neck guard, now two rows). Tassel off the crown.
+- **8 FACE, done.** `one` / `two` 0..1 = the way of each glove (.3 there, .55 closed, .65 lifts, 1 gone). The grip slides from 178 to 112 px outside the ear while the fingers close: no finger over the eye. The ear that leaves is his own ear, moved.
+- **9, done.** FAR from the plan. SIDE.B: no glove at all, head at (660, 850).
+- **10 hair, done.** Samurai: 21 thinner snaking strands. The dead: a doubled `amp` had switched the C1 fix off; now real waves.
+- **11 EAR, done.** Sam (470, 780) k 660 yaw 56 pitch 12 roll 18, jaw .96, `gape` 1.35, lit from the ear. ORDER: court, s.back, s.cuff, s.front, warm(), e.light, s.handsUnder, s.handsOver, stone, e.silk, e.over. The hand rises from behind the stone while `sink` goes .4 -> 1.
+- **12 STONE, done.** Ears 330 / 310, folds lighter, glow 1.1, the dead lit from the ears.
+- **13, done (16 is FH).** SONG: two dead heads in the lower corners, crying. DROWN: `sink()` is the samurai himself (`samHead alive: true`), (385, 835) k 310; burning ship out; arm on the left.
+- **14, 15, done.** VEIL in the plan. LOOM.A 700 (no legs, two crabs), HALL.B 693 (`court rows` takes `open`), SEEN 682. FH's EVE.A 797 and TUNE.B 742 are still over: EVE.A needs `crabs: { off: [...] }`.
+- **New views:** EMPTY, BESIDE, LOOM.B, LUTE, HALL.A, SEEK. LIPS is still in nobody's list.
+- **Gates (proof board, 13 views; limbgate again after each fix, headcheck once).** Left, meant: CROSS samurai BOY.B (seen from behind) and FOG (far arm leads); HEAD_TILT samurai SEEN, BESIDE, SIDE.B, FOG, DROWN (his head hangs). HAND_EDGE of the dead in STONE / EAR: gone (three of them moved inward). Not from FS: ARM_RATIO / ARM_SHORT of Hoichi and the boy.
+- **Below the key:** EAR: the fingers read as a ring of iron joints, less clear than key-I7's pointed tips, and the stone lies more frontal. DROWN: the living face still looks half dead. SEEN: his hair is less full than in key-I1.
