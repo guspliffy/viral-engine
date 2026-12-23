@@ -171,7 +171,7 @@ export function wait(t, st = {}) {   // st { ring, wall u, up 0..1 (the ladle), 
 // ================================================================ 22b ABOVE: from now on they take
 const COVER = () => once("cover", () => { const g = 0.438, m = FM.waistDeep({ a: nami, wet: 1, cover: g + 0.26, cross: true, turn: 0, face: (t) => (t < g + 0.3 ? { expr: { name: "afraid", open: 1.42, mo: 0.06 }, blink: 0, look: [t < g + 0.04 ? 0 : -0.75, t < g + 0.04 ? -0.15 : 0.1] } : { expr: "drenched", blink: t > g + 0.42 ? 1 : 0 }) }); return { m, cam: aimCam(m, 0, { x: 530, y: 640, k: 176, yaw: 0 }, { tilt: 0.3 }) }; });
 export function above(t, st = {}) {
-  const s = SEA.sea("ABOVE", t, { lanterns: 0, press: st.press }), b = BO.boat("ABOVE", t, { water: 0.75, press: st.press ?? 0, oar: false, things: false }), r = FD.ring(t, { cord: "none", near: 0, reach: 0.3, grab: st.grab ?? 0, press: 10 + 12 * (st.press ?? 0), without: [8] }), q = COVER(), dn = 10 * (st.press ?? 0);
+  const s = SEA.sea("ABOVE", t, { lanterns: 0, press: st.press }), b = BO.boat("ABOVE", t, { water: 0.75, press: st.press ?? 0, oar: false, things: false }), r = FD.ring(t, { light: true, cord: "none", near: 0, reach: 0.3, grab: st.grab ?? 0, press: 10 + 12 * (st.press ?? 0), without: [8] }), q = COVER(), dn = 10 * (st.press ?? 0);
   const w = st.wall > 0 ? SEA.wall(t, { u: st.wall }).front : "";
   return G(st.cam, lean(s.back, 1960, true) + r.behind + s.mid + G(`${b.bob} translate(0 ${r1(dn)})`, lean(b.back + b.mid, 1960, true) + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, w: 4, bottom: 1010, coarse: true }), { x: 532, hw: 122, y: 948 }) + b.front) + r.front + s.front + scr(s.light + b.light)) + w;
 }

@@ -143,8 +143,8 @@ export function deadBust(o = {}) {
   let front = ""; const at = { ...H.at, base, shL: S(-58, 0.33), shR: S(58, 0.33), hole: bk ? null : F(0, 1.12), G, arms: [] };
   for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend ?? (m.rest && m.ang !== undefined ? elbowSide(from, m.rest, k * (m.scale ?? 1), rl, m.restAng ?? m.ang) : undefined), out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
     const h = hand(m.pose ?? "ask", { x: A.wrist[0], y: A.wrist[1], k: (m.hk ?? k), ang: flex(m.ang ?? A.dir, A.dir, m.flex), side: m.thumb ?? 1, who: "dead", u: m.u, to: m.to2, turn: m.turn, cord: m.cord, fdir: A.dir, t, light: side1(light, A.dir), far, seed: seed + i, lw: m.lw, rim: m.rim, plain: m.plain, water: m.water, owner: o.owner && !far ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, holds: m.holds, touch: m.touch });
-    const sv = lite && o.tight !== false ? tight(A.svg + h.svg) : A.svg + h.svg; at.hands = (at.hands ?? "") + h.svg; if (m.behind) s = sv + s; else front += sv; at.arms.push({ ...A, svg: undefined, hand: h.at }); }
-  if (lite && o.tight !== false) s = tight(s);
+    const sv = lite && o.tight !== false ? tight(A.svg + h.svg, o.tz) : A.svg + h.svg; at.hands = (at.hands ?? "") + h.svg; if (m.behind) s = sv + s; else front += sv; at.arms.push({ ...A, svg: undefined, hand: h.at }); }
+  if (lite && o.tight !== false) s = tight(s, o.tz);
   return { back: s, front, at };
 }
 

@@ -69,7 +69,8 @@ export function palette(rows) {
   PALS.push(p); for (const [k, v] of p.rows) p.obj[k] = mix(v[A], v[B], U); return p.obj;
 }
 mood();
-export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+// the shared grain writes its dots with opacity 0 (its 0.04 is rounded away): 69 KB a frame that nobody sees, left out here
+export const defs = L.defs, vignette = L.vignette, grain = (...a) => L.grain(...a).replace(/<rect[^>]*opacity="0"\/>/g, ""), keys = L.keys;
 export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { W, H, n, lerp, clamp, hash, mix };

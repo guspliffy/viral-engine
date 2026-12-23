@@ -26,19 +26,34 @@ const lampRim = (side, a = 0.9) => ({ side, col: E.rimLamp, a }), iceRim = (side
 const pushHit = (e) => 0.02 * (1 - soft(0, 0.133, e)); // the 2 % hit on a hard cut, 4 frames
 // file weight only: every path of a frame on half pixels in relative steps, the rounding error is carried along the path (never more than a quarter pixel beside the drawing); a long outline that is used twice (ink, then fill) is written once
 const NARG = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 }, num = (v) => { const r = String(v); return r.startsWith("0.") ? r.slice(1) : r.startsWith("-0.") ? "-" + r.slice(2) : r; };
+// fuse(segs): runs of small smooth pieces become one longer curve where it stays within TOL px of the drawing, points that lie on a straight line go. segs = [[cmd, ...absolute numbers], x0, y0]
+const TOL = 0.44;
+function fuse(S) {
+  const out = []; let i = 0; const near = (p, L) => { let m = 1e9; for (let q = 1; q < L.length; q++) { const [ax, ay] = L[q - 1], [bx, by] = L[q], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / l)) : 0, d = Math.hypot(p[0] - ax - dx * u, p[1] - ay - dy * u); if (d < m) m = d; } return m; };
+  while (i < S.length) { const a = S[i]; let j = i;
+    if (a.c === "c") { let best = a; const pts = [], len = Math.hypot(a.g[4] - a.x, a.g[5] - a.y); let tot = len; while (j + 1 < S.length && S[j + 1].c === "c" && j - i < 7) { const p = S[j], n = S[j + 1], ux = n.x - p.g[2], uy = n.y - p.g[3], vx = n.g[0] - n.x, vy = n.g[1] - n.y, lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy); if (lu < 1e-6 || lv < 1e-6 || (ux * vx + uy * vy) / (lu * lv) < 0.985) break;
+        pts.push([n.x, n.y], [(n.x + 3 * n.g[0] + 3 * n.g[2] + n.g[4]) / 8, (n.y + 3 * n.g[1] + 3 * n.g[3] + n.g[5]) / 8]); const ln = Math.hypot(n.g[4] - n.x, n.g[5] - n.y); tot += ln; const f1 = tot / (len || 1), f2 = tot / (ln || 1), x3 = n.g[4], y3 = n.g[5], g = [a.x + (a.g[0] - a.x) * f1, a.y + (a.g[1] - a.y) * f1, x3 + (n.g[2] - x3) * f2, y3 + (n.g[3] - y3) * f2, x3, y3];
+        const L = []; for (let q = 0; q <= 14; q++) { const u = q / 14, v = 1 - u; L.push([v * v * v * a.x + 3 * v * v * u * g[0] + 3 * v * u * u * g[2] + u * u * u * x3, v * v * v * a.y + 3 * v * v * u * g[1] + 3 * v * u * u * g[3] + u * u * u * y3]); }
+        const m0 = [(a.x + 3 * a.g[0] + 3 * a.g[2] + a.g[4]) / 8, (a.y + 3 * a.g[1] + 3 * a.g[3] + a.g[5]) / 8]; if (near(m0, L) > TOL || pts.some((p2) => near(p2, L) > TOL)) break; best = { c: "c", x: a.x, y: a.y, g }; j++; } out.push(best); }
+    else if (a.c === "l") { const pts = []; while (j + 1 < S.length && S[j + 1].c === "l" && j - i < 24) { const n = S[j + 1]; pts.push([n.x, n.y]); if (pts.some((p2) => near(p2, [[a.x, a.y], [n.g[0], n.g[1]]]) > TOL)) break; j++; } out.push(j > i ? { c: "l", x: a.x, y: a.y, g: S[j].g } : a); }
+    else out.push(a); i = j + 1; }
+  return out;
+}
 export function slim(svg, st = 0.5) {
   const R = (v) => Math.round(v / st) * st + 0, seen = new Map();
   let s = svg.replace(/ d="([^"]*)"/g, (m0, d) => {
     let out = "", last = "", cur = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0; // x, y true pen, X, Y the pen as it is written
     const put = (L) => { for (const v of L) { const q = num(v); out += last === "" || q[0] === "-" || (q[0] === "." && last.includes(".")) ? q : " " + q; last = q; } };
+    let segs = [], bad = false;
     for (const [, c, body] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
-      const l = c.toLowerCase(), n = NARG[l], rel = c === l, a = (body.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number); if (n === undefined || l === "a" || (n && a.length % n)) return m0;
-      if (!n) { out += "z"; cur = "z"; last = ""; x = sx; y = sy; X = SX; Y = SY; continue; }
-      const first = out === ""; if (first && (l !== "m" || a.length > 2)) return m0; if (l !== cur || l === "m") { out += first ? "M" : l; last = ""; cur = l; }
-      for (let i = 0; i < a.length; i += n) { const g = a.slice(i, i + n), o = [], bx = rel ? x : 0, by = rel ? y : 0;
-        if (l === "h") { x = bx + g[0]; o.push(R(x - X)); X += o[0]; } else if (l === "v") { y = by + g[0]; o.push(R(y - Y)); Y += o[0]; }
-        else { for (let j = 0; j < n; j += 2) o.push(R(bx + g[j] - X), R(by + g[j + 1] - Y)); x = bx + g[n - 2]; y = by + g[n - 1]; X += o[n - 2]; Y += o[n - 1]; if (l === "m" && i === 0) { sx = x; sy = y; SX = X; SY = Y; } }
-        put(o); if (l === "m") cur = first ? "M" : "l"; } }
+      const l = c.toLowerCase(), n = NARG[l], rel = c === l, a = (body.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number); if (n === undefined || l === "a" || (n && a.length % n)) { bad = true; break; }
+      if (!n) { segs.push({ c: "z", x, y, g: [] }); x = sx; y = sy; continue; }
+      if (!segs.length && (l !== "m" || a.length > 2)) { bad = true; break; }
+      for (let i = 0; i < a.length; i += n) { const bx = rel ? x : 0, by = rel ? y : 0, g = l === "h" ? [bx + a[i], y] : l === "v" ? [x, by + a[i]] : Array.from({ length: n }, (_, j) => a[i + j] + (j % 2 ? by : bx)), k = l === "h" || l === "v" || (l === "m" && i > 0) ? "l" : l; segs.push({ c: k, x, y, g }); x = g[g.length - 2]; y = g[g.length - 1]; if (k === "m") { sx = x; sy = y; } } }
+    if (bad) return m0;
+    for (const q of /[stST]/.test(d) ? segs : fuse(segs)) { if (q.c === "z") { out += "z"; cur = "z"; last = ""; X = SX; Y = SY; continue; }
+      const first = out === "", g = q.g, o = []; for (let j = 0; j < g.length; j += 2) o.push(R(g[j] - X), R(g[j + 1] - Y)); let k = q.c; if (k === "l" && o[0] === 0 && o[1] === 0) continue; if (k === "l" && o[1] === 0) { k = "h"; X += o[0]; o.length = 1; } else if (k === "l" && o[0] === 0) { k = "v"; Y += o[1]; o.shift(); } else { X += o[o.length - 2]; Y += o[o.length - 1]; }
+      if (k === "m") { SX = X; SY = Y; } if (k !== cur || k === "m") { out += first ? "M" : k; last = ""; cur = k; } put(o); if (k === "m") cur = first ? "M" : "l"; }
     if (out.length > 80) seen.set(out, (seen.get(out) ?? 0) + 1);
     return ` d="${out}"`; });
   const ids = new Map(); let k = 0, defs = ""; for (const [d, n] of seen) if (n > 1) { ids.set(d, `sl${k}`); defs += `<path id="sl${k++}" d="${d}"/>`; }
@@ -65,12 +80,13 @@ function wetRow(b, svg, w, x0, side) { const id = FY.uid("o"), c = FY.uid("k"), 
 const SCOOP24 = [[0, 0.44, 0.34, 194, 122, 26, 0], [0.12, 0.44, 0.42, 192, 130, 36, 0.6], [0.27, 0.55, 0.26, 199, 188, 34, 1], [0.41, 0.46, 0.06, 210, 252, 12, 0.95], [0.52, 0.06, 0.02, 212, 294, -30, 0.1], [0.66, 0.4, 0.06, 204, 266, -12, 0], [0.84, 0.55, 0.26, 204, 184, 15, 0]];
 const ARM24 = (t, dips) => ({ hand: [772, 738], from: [1165, 1290], k: 300, u: bailPhase(t, dips), keys: SCOOP24 });
 export function above(t, s) { // s { water, press, grab, n, dips, face, granFace, rock, z, at, drift, lanterns, rowT }
-  const A6 = V.ABOVE.i6, sea = SEA.sea("ABOVE", t, { lanterns: s.lanterns, press: s.press }), b = BO.boat("ABOVE", t, { water: s.water, press: s.press, crack: 1, leak: 0.6, oar: false }), r = FD.ring(t, { grab: s.grab, press: 16, cord: "none", without: [5], look: [790, 700], near: 0 });
+  const A6 = V.ABOVE.i6, sea = SEA.sea("ABOVE", t, { lanterns: s.lanterns, press: s.press }), b = BO.boat("ABOVE", t, { water: s.water, press: s.press, crack: 1, leak: 0.6, oar: false }), r = FD.ring(t, { fogRow: true, grab: s.grab, press: 16, cord: "none", without: [5], look: [790, 700], near: 0 });
   const cN = make("cn24", () => aimCam({ at: (q) => rowAcross(q) }, 0, { ...A6.nami, yaw: 22 }, { tilt: 0.3 })), fN = rowAcross(t);
   const mG = make("g24", () => FM.plank({ a: GRAN, face: { look: [0.5, -0.55] } })), cG = make("cg24", () => aimCam(mG, 0.7, { ...A6.gran, yaw: 8 }, { tilt: 0.3 })), fG = mG.at(t + 0.7); for (const p of [...fN.people, ...fG.people]) p.rim = lampRim(1, 0.8);
   const nami = wetRow(b, scene(fN.people, fN.solids, cN).svg, { x: A6.nami.x, hw: 118, y: 872 }, 392, -1), gran = b.wet((scene(fG.people, fG.solids, cG).svg), { x: A6.gran.x, hw: 165, y: 1285 });
   const a = arm(t, { ...ARM24(t, s.dips), n: s.n, pull: s.pull ?? 0.6 });
   let back = "", front = ""; for (const d of s.dips) { const u = (t - d - 0.33) / 0.9; if (u <= 0 || u >= 1.25) continue; const f = arm(d + 0.36, ARM24(d + 0.36, s.dips)).at.cup, q = SEA.arc(t, { from: [f[0] - 30, f[1] + 10], via: [560, 335], to: [212, 640], u, w: 150, seed: 1 + Math.round(d * 10) }); back += q.back; front += q.front; }
+  if (globalThis.KB) KB({ sea: sea.back + sea.mid + sea.front, behind: r.behind, rf: r.front, bb: b.back, bm: b.mid, arc: back + front, nami, gran, arm: a.svg });
   const body = sea.back + r.behind + sea.mid + G(b.bob, b.back + b.mid) + back + front + G(b.bob, nami + gran + b.front) + r.front + a.svg + sea.front + scr(sea.light + b.light);
   return { svg: G(FP.cam(s.z, s.at, s.drift, s.rock), body), at: a.at };
 }
