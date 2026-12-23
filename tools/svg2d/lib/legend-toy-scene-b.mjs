@@ -210,12 +210,12 @@ export function cloth(st = {}) {
   return cam(st, H.out + H.back + H.mid + T.svg + a.back + b.back + (st.fall > 0 && st.fall < 1 ? PR.disk(462 + 30 * st.fall, 1150 + fy * .4, 46, { sq: 1 - .6 * st.fall, shine: 1 }) : "") + b.shell + (a.front ? (c[2] ? PR.disk(c[0] - 8, c[1] - 8, 50, { sq: .92, shine: 1 }) : "") + a.front : "") + b.cl + (!a.front && c[2] ? PR.disk(c[0] - 8, c[1] - 8, 50, { sq: .92, shine: 1 }) : "") + a.hands + H.front + H.light);
 }
 // ---------------------------------------------------------------- 32b BOWLS from above
-const sm01 = (u) => eio(u), cornerAt = (W, side, u, to) => { const e = sm01(u * 1.6), p = [W.x + 1.24 * side * W.w / 2, W.y + .5 * W.w]; return [lerp(p[0], to[0], e), lerp(p[1], to[1], e) - Math.sin(Math.PI * e) * W.w * .08]; };   // where PR's cloth has its lifted corner
+const sm01 = (u) => eio(u), cornerAt = (W, side, u, to) => { const e = sm01(u * 1.6), p = [W.x + PR.CORNER[0] * side * W.w / 2, W.y + PR.CORNER[1] * W.w]; return [lerp(p[0], to[0], e), lerp(p[1], to[1], e) - Math.sin(Math.PI * e) * W.w * .08]; };   // where PR's cloth has its lifted corner
 export function bowls(st = {}) {
   const t = st.t ?? 0, H = TH.room("BOWLS", t, { ...st.house }), T = PR.table({ view: "above", x0: -60, x1: 1140, y0: 640, y1: 1350, n: 4 }), rim = { side: 1, col: E.sunRim, a: .7 }; let s = H.out + H.back + H.mid + T.svg, hs = "";
   for (const [who, side, q] of [["adi", -1, st.adi ?? {}], ["mom", 1, st.mom ?? {}]]) {
     const W = { x: who === "adi" ? 312 : 768, y: 1000, w: 384 }, u = q.u ?? 0, to = q.to ?? [W.x + side * W.w * .62, W.y - W.w * .8], b = PR.bowl(who, W.x, W.y, W.w, { view: "above", coins: 1, shine: q.shine ?? 0, t, cloth: { u, corner: side < 0 ? 0 : 1, to } }); s += b.svg;
-    const g = q.hand ?? 1, c = cornerAt(W, side, u, to), k = 330, p = [lerp(c[0] + side * 30, c[0], g), lerp(c[1] - 900, c[1], g)], from = [540 + side * lerp(300, 420, u), -420]; if (g > .01 && p[1] > -140) hs += who === "adi" ? limb({ from, to: p, k, pose: "pinch", aim: 90, side: -1, bend: 1, slack: .04, len: [2.6, 2.4], w: 1.2, owner: "adi.R", edge: true, holds: true }).svg : sleeveArm(from, p, k);
+    const g = q.hand ?? 1, c = cornerAt(W, side, u, to), k = 330, p = [lerp(c[0] + side * 60, c[0], g), lerp(c[1] - 1150, c[1], g)], from = [540 + side * lerp(300, 420, eio(u)), -420 - 800 * (1 - g)]; if (g > .01 && p[1] > -140) hs += who === "adi" ? limb({ from, to: p, k, pose: "pinch", aim: 90, side: -1, bend: 1, slack: .04, len: [2.6, 2.4], w: 1.2, owner: "adi.R", edge: true, holds: true }).svg : sleeveArm(from, p, k);
   }
   return cam(st, s + hs + H.front + H.light);
 }
@@ -296,8 +296,8 @@ const S = {
     return cloth({ t, cam: push(x, 1.14, 1.2, [540, 1300]), u, fall: lin(t, C.slip, .2), smooth: mv(t, C.smooth, .4) });
   },
   "32b"(t, x) {
-    const h = x.cues.hers32, g = x.cues.his32, off = (at, s0) => { const cx = s0 < 0 ? 312 : 768, v = mv(t, at + .34, .6); return [lerp(cx + s0 * 238, cx + s0 * 290, v), lerp(693, -430, v)]; };
-    return bowls({ t, cam: push(x, 1, 1.05, [540, 1010]), mom: { u: lin(t, h - .22, .5), to: off(h, 1), shine: bump(t, h + .1, .6) }, adi: { u: lin(t, g - .22, .5), to: off(g, -1), hand: mv(t, g - .85, .42), shine: bump(t, g + .1, .6) } });
+    const h = x.cues.hers32, g = x.cues.his32, off = (at, s0) => { const cx = s0 < 0 ? 312 : 768, v = mv(t, at + .62, .6); return [lerp(cx + s0 * 238, cx + s0 * 290, v), lerp(693, -430, v)]; };
+    return bowls({ t, cam: push(x, 1, 1.05, [540, 1010]), mom: { u: .5 * eio((t - h + .13) / .5) + .5 * lin(t, h - .05, .72), to: off(h, 1), hand: .9 + .1 * eio((t - h + .3) / .2), shine: bump(t, h + .35, .6) }, adi: { u: lin(t, g - .22, .68), to: off(g, -1), hand: mv(t, g - .85, .42), shine: bump(t, g + .25, .6) } });
   },
 };
 // a small lump of rice between his fingers
