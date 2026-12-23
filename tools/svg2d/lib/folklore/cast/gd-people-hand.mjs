@@ -1,6 +1,6 @@
 // Godfather Death: HANDS ON BODIES (P2, 23 Dec 2026): Jakob, Anna, the boy, the baby at the size of a body. SIMPLE: one shape, a clear thumb, three short lobes. From ug-hands.mjs, only its human set, GD colours. Close-ups: gd-hands.mjs.
 //   hand(who, pose, { x, y (WRIST px), k, ang (0 = works toward screen right, 90 down), side 1 | -1 (ang 0: thumb up | down), to + u, fdir, stub, light, frost 0..1, owner (null = no log), touch, holds, cover, size }) -> { under (behind the held thing), over, svg, shadow, at: { wrist, palm, tip, thumb, grip, lobes } }
-//   poses: clap stroke rest shake push wipe put hold grip fist ring bar
+//   poses: clap stroke rest shake push wipe put hold wrap lay grip fist ring bar
 import * as GD from "../../legend-gd-look.mjs";
 import { logHand } from "../../limbs.mjs";
 const { M, E, clamp, lerp, mix } = GD, D = Math.PI / 180;
@@ -50,6 +50,9 @@ add(P, "push", { T: [[0.15, -0.09], [0.35, -0.27], [0.5, -0.36]], A: [[0.31, -0.
 add(P, "wipe", { palm: FP, T: [[0.12, -0.14], [0.3, -0.25], [0.5, -0.24]], A: [[0.26, -0.13], [0.5, -0.14], [0.66, -0.06]], B: [[0.28, 0.01], [0.5, 0.02], [0.63, 0.09]], C: [[0.26, 0.13], [0.45, 0.16], [0.53, 0.22]], grip: [0.4, -0.2], nick: [0.24, 0.22] });
 add(P, "put", { palm: [[-0.08, -0.13], [0.12, -0.21], [0.28, -0.25], [0.42, -0.21], [0.48, 0], [0.44, 0.19], [0.3, 0.23], [0.13, 0.2], [-0.08, 0.13]], T: [[0.12, -0.12], [0.33, -0.38], [0.66, -0.43]], A: [[0.32, -0.1], [0.62, -0.13], [0.88, -0.09]], B: [[0.34, 0.03], [0.63, 0.06], [0.88, 0.09]], C: [[0.3, 0.14], [0.55, 0.23], [0.77, 0.25]], grip: [0.68, -0.08], under: ["T"], nick: [0.14, 0.14], w: { T: [0.115, 0.082] } });
 add(P, "hold", { T: [[0.15, -0.1], [0.36, -0.14], [0.6, -0.03]], A: [[0.31, -0.108], [0.64, 0.01], [0.73, 0.2]], B: [[0.38, 0.04], [0.56, 0.14], [0.62, 0.3]], C: [[0.31, 0.112], [0.46, 0.21], [0.5, 0.34]], grip: [0.45, 0.05], under: ["palm", "A", "B", "C"], top: ["T"], nick: [0.12, 0.12] });
+// round the front of a candle that stands upright (ang 0 = from the left): the back of the hand and three lobes in front, the thumb behind; "lay" = the same hand let go, soft and flat
+add(P, "wrap", { T: [[0.14, -0.1], [0.36, -0.25], [0.62, -0.24]], A: [[0.31, -0.108], [0.66, -0.13], [0.9, -0.07]], B: [[0.4, 0.01], [0.69, 0.02], [0.91, 0.06]], C: [[0.31, 0.112], [0.61, 0.15], [0.8, 0.18]], grip: [0.6, 0.02], under: ["T"], nick: [0.13, 0.13] });
+add(P, "lay", { T: [[0.15, -0.09], [0.35, -0.25], [0.56, -0.29]], A: [[0.31, -0.108], [0.66, -0.12], [0.88, -0.03]], B: [[0.4, 0.01], [0.68, 0.03], [0.87, 0.11]], C: [[0.31, 0.112], [0.6, 0.16], [0.74, 0.23]], grip: [0.72, 0.06], under: ["T"] });
 const FA = { palm: FP, A: [[0.26, -0.135], [0.45, -0.145], [0.56, -0.125]], B: [[0.26, 0.01], [0.47, 0.01], [0.59, 0.015]], C: [[0.24, 0.135], [0.42, 0.145], [0.53, 0.15]], w: { T: [0.115, 0.092], A: [0.1, 0.092], B: [0.1, 0.094], C: [0.096, 0.086] } };
 add(P, "grip", { ...FA, T: [[0.13, -0.15], [0.3, -0.225], [0.47, -0.19]], grip: [0.42, 0], top: ["T"], nick: [0.26, 0.24] });
 add(P, "fist", { ...FA, T: [[0.12, -0.14], [0.28, -0.2], [0.44, -0.15]], grip: [0.5, 0], top: ["T"], nick: [0.26, 0.24] });

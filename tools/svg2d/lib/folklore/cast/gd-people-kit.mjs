@@ -80,12 +80,12 @@ export function armOf(R, name, d, o = {}) {
   let arm, cuff = "";
   if (d.midRoll) {   // the sleeve pushed up to the middle of the forearm (v = share of the forearm it covers): elbow in cloth, a flat roll, bare forearm that runs into the hand in one line
     const v = d.midRoll, wr = 0.094 / g, m = l2(El, W, v), q = l2(El, W, v), sw = [0.17, 0.18, 0.172, 0.16];
-    const skn = limbShape(R, [path(tubeOf(q, W, [0.125, 0.128, 0.118, 0.104, wr].map((a) => a * g), k, 0.02, 0))], sk[0], sk[1], "", { sh: 0.035 });
+    const skn = limbShape(R, [path(tubeOf(q, W, [0.125, 0.128, 0.118, 0.104, wr].map((a) => a * g), k, 0.02, 0))], sk[0], sk[1], "", { sh: 0.035, w: 1.9 });
     const d1 = path(tubeOf(S, El, pick(up, [3, 4], bg * 0.6), k, 0.15 * g, [0.15 * g, pt], 0.02 * out)), d2 = path(tubeOf(El, m, pick(sw.map((a) => a * g), [1], bg * 0.6), k, [0.15 * g, pt], 0.02, 0));
     let ins = fold([up2(0.12, -0.06), up2(0.45, -0.1), up2(0.86, -0.02)], 0.035) + fold([up2(0.3, 0.12), up2(0.55, 0.09), up2(0.8, 0.12)], 0.03); if (cr > 0.05) ins += fold([up2(0.93, -0.2), up2(0.88, -0.04), up2(0.72, 0.09)], 0.05 * cr) + crease(0.9);
     const L = dist(El, W) || 1, t0 = v - 0.075 * k / L, t1 = v + 0.075 * k / L, a0 = l2(El, W, t0), a1 = l2(El, W, t1), rr = limbShape(R, [path(tubeOf(a0, a1, [0.172, 0.182, 0.176].map((a) => a * g), k, 0.025, 0.025))], mix(c[0], "#ffffff", 0.14), c[1], sliver([-0.15, 0, 0.15].map((o2, i) => { const z = l2(a0, a1, 0.58 + (i === 1 ? 0.1 : 0)); return [z[0] - uy * o2 * k * g, z[1] + ux * o2 * k * g]; }), 0.016 * k, mix(c[1], E.ink, 0.25), 0.4), { sh: 0.03 });
     arm = limbShape(R, [d1, d2], c[0], c[1], ins, { sh: 0.045, out: lid }) + skn + rr;
-    const sx = W[0] - ux * 0.1 * k, sy = W[1] - uy * 0.1 * k, ow = [-0.05, 0.05].map((o2) => `${f1(sx - uy * o2 * k)} ${f1(sy + ux * o2 * k)}`); cuff = `<path d="M${ow[0]}L${ow[1]}" stroke="${sk[0]}" stroke-width="${f1(0.02 * k)}" stroke-linecap="round"/>`;      // no hairline where the hand is laid on the arm
+    const sx = W[0] - ux * 0.112 * k, sy = W[1] - uy * 0.112 * k, ow = [-0.05, 0.05].map((o2) => `${f1(sx - uy * o2 * k)} ${f1(sy + ux * o2 * k)}`); cuff = `<path d="M${ow[0]}L${ow[1]}" stroke="${sk[0]}" stroke-width="${f1(0.055 * k)}" stroke-linecap="round"/>`;      // no hairline where the hand is laid on the arm
   } else if (roll) {   // bare forearm, the sleeve ends in a thick roll above the elbow
     const wr = 0.1, sf = [0.135, 0.15, 0.145, 0.12, wr].map((v) => v * g), su = [0.15, 0.15, 0.142, 0.14].map((v) => v * g), mid = l2(S, El, 0.6);
     const skn = limbShape(R, [path(tubeOf(mid, El, su, k, 0, [0.13 * g, pt * 0.7])), path(tubeOf(El, W, pick(sf, [1], bg * 0.6), k, [0.13 * g, pt * 0.7], 0, 0.012 * out))], sk[0], sk[1], cr > 0.05 ? crease(0.72) : "", { sh: 0.04 });
