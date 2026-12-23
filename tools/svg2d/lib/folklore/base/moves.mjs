@@ -9,8 +9,8 @@
 //   o.face / o.faceB = head options ({ expr, look }); o.x, o.z, o.yaw turn and place the whole move
 // ===================================================================
 import { add, sub, mul, len, unit, mv, Ry, lerp, clamp, D2R } from "../../kit/skeleton.mjs";
-import { reach, solved, surf } from "./figure.mjs";
-import { standing, hang, footAt } from "./stand.mjs";
+import { reach, solved, surf, within } from "./figure.mjs";
+import { standing, hang, footAt, fits, seatOf } from "./stand.mjs";
 import { table, stool, pot, bowl } from "./solids.mjs";
 import { PAIR } from "./moves-pair.mjs";   // hand in hand, kneeling hug, hug of two grown-ups, hand on shoulder or cheek, carry a child, pull along
 import { GROUND } from "./moves-ground.mjs";   // walk, run, kneel, crawl, stairs, fall: their options stand there
@@ -26,7 +26,8 @@ const faceOf = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ..
 // the arm on its way between two reaches: the grip travels on a soft arc, the hand turns with it
 export function blendReach(st, S, A, B, u, o = {}) {
   const lift = (o.arc ?? 0.12) * Math.sin(Math.PI * u), v = (q) => unit(add(L3(A[q] ?? [0, 0, 1], B[q] ?? [0, 0, 1], u), q === "aim" && o.aimVia ? mul(o.aimVia, Math.sin(Math.PI * u)) : [0, 0, 0]));   // aimVia: the way the fingers point half way, needed where they turn right round
-  return reach(st, S, add(L3(A.p, B.p, u), add([0, lift, 0], mul(o.via ?? [0, 0, 0], Math.sin(Math.PI * u)))), { pose: A.pose ?? "relax", to: B.pose ?? "relax", u: soft(o.p0 ?? 0.35, o.p1 ?? 0.95, u), aim: v("aim"), palm: v("palm"), swing: lerp(A.swing ?? 25, B.swing ?? 25, u), mix: A.pole || B.pole ? [A, B, u] : null, touching: u >= 0.995 && B.touching !== false });
+  const way = add(L3(A.p, B.p, u), add([0, lift, 0], mul(o.via ?? [0, 0, 0], Math.sin(Math.PI * u)))), e = Math.sin(Math.PI * u), p = e > 0.05 ? L3(way, within(st, S, { p: way, aim: v("aim"), palm: v("palm") }).p, Math.min(1, e * 4)) : way;   // on the way the arm never has to be longer than it is
+  return reach(st, S, p, { pose: A.pose ?? "relax", to: B.pose ?? "relax", u: soft(o.p0 ?? 0.35, o.p1 ?? 0.95, u), aim: v("aim"), palm: v("palm"), swing: lerp(A.swing ?? 25, B.swing ?? 25, u), mix: A.pole || B.pole ? [A, B, u] : null, touching: u >= 0.995 && B.touching !== false });
 }
 // where a hanging hand is right now, as the start of a reach
 export const hanging = (st, S, o) => { hang(st, S, o); const h = st.hands[S]; return { p: h.target, aim: h.aim, palm: h.palm, pose: "relax", swing: o?.swing ?? 25 }; };
@@ -46,7 +47,7 @@ export function stand(o) {
 
 // ---------- 2  the pot
 export function takePot(o) {
-  const dur = 5, P = o.a.prop, z = P.H / 6.55, ty = o.ty ?? 2.75, child = o.a.kind === "child", R = child ? 0.36 : 0.46, h0 = child ? 0.46 : 0.62, dist = (o.a.rings[2].d + 0.44 + R);
+  const dur = 5, P = o.a.prop, z = P.H / 6.55, ty = o.ty ?? fits(o.a, 2.75), child = o.a.kind === "child", R = child ? 0.36 : 0.46, h0 = child ? 0.46 : 0.62, dist = (o.a.rings[2].d + 0.44 + R);
   return { id: "pot", dur, at(t) {
     const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], F = (v) => add(pos, mv(Ry(yaw), v)), go = soft(0.35, 1.35, t), load = seg(1.35, 1.7, t), up = soft(1.65, 2.9, t), set = Math.sin(clamp((t - 2.7) / 0.9) * Math.PI) * 0.03;
     const holdY = P.hip + (child ? 0.36 : 0.34), y = lerp(ty, holdY, up) + 0.28 * Math.sin(Math.PI * up) + set * -1, zz = lerp(dist + 0.22, o.a.rings[2].d + R + 0.12, up), br = Math.sin(t * 1.9);
@@ -85,7 +86,7 @@ export function elbowOn(st, S, y, x, fore, o = {}) {
   st.rest = { ...(st.rest ?? {}), [S]: Wd(E) }; st.miss = { ...(st.miss ?? {}), [S]: Math.max(0, -Math.sign(r2) * Math.sqrt(Math.abs(r2))) }; void sd; return { E: Wd(E), W: Wd(wr) };
 }
 export function sitTable(o) {
-  const dur = 6, P = o.a.prop, ty = o.ty ?? 2.75, seat = o.seat ?? 1.68, child = o.a.kind === "child", r = child ? 0.13 : 0.17, zT = child ? 0.62 : 0.78;
+  const dur = 6, P = o.a.prop, ty = o.ty ?? fits(o.a, 2.75), seat = o.seat ?? seatOf(o.a), child = o.a.kind === "child", r = child ? 0.13 : 0.17, zT = child ? 0.62 : 0.78;
   let chinLean = null;   // how far this body leans until the chin lies on the hands
   const M = { id: "table", dur, at(t, probe) {
     const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], down = soft(0.4, 1.5, t), chin = probe != null ? 1 : soft(2.2, 3.7, t) * (o.sit === "talk" ? 0 : 1), br = Math.sin(t * 1.8), F = (v) => add(pos, mv(Ry(yaw), v));
@@ -94,7 +95,7 @@ export function sitTable(o) {
     const T = table({ at: [F([0, 0, zT + 0.85])[0], F([0, 0, zT + 0.85])[2]], y: ty, size: [3.4, 1.7], yaw }), Q = stool({ at: [pos[0], pos[2]], y: seat, r: child ? 0.52 : 0.66, yaw });
     let gapC = 0; for (const S of ["L", "R"]) {
       const sd = sdOf(S), x = sd * (lerp(P.sw * 1.25, P.sw * 1.05, chin) + 0.16 * Math.sin(Math.PI * chin)), up = 0.12, y = ty + r;   // hands lie folded on the wood, then come up under the chin
-      const inn = (P.sw * 1.15 - (child ? 0.09 : 0.12)) / P.fa, f0 = unit([-sd * inn, up, 0.85]), c3 = mv(Ry(-yaw), sub(chinOf(st, sd), pos)), E0 = elbowAt(st, S, y, x), f = unit(add(L3(f0, unit(sub(c3, E0)), chin), [sd * 0.3 * Math.sin(Math.PI * chin), 0, 0])); if (S === "L") gapC = len(sub(c3, E0)) - P.fa - o.a.handLen * 0.6;
+      const inn = (P.sw * 1.15 - (child ? 0.09 : 0.12)) / P.fa, f0 = unit([-sd * inn, up, 0.85]), c3 = mv(Ry(-yaw), sub(chinOf(st, sd), pos)), E0 = elbowAt(st, S, y, x), f = unit(add(L3(f0, unit(sub(c3, E0)), chin), [sd * 0.3 * Math.sin(Math.PI * chin), 0, 0])); if (S === "L") gapC = len(sub(c3, E0)) - P.fa - o.a.handLen * 0.7;
       elbowOn(st, S, y, x, f, { pose: "relax", to: "fist", u: 0.25 + 0.6 * chin, aim: unit(L3([-sd * 0.75, 0.02, 0.6], add(f, [-sd * 0.12, 0, 0.12]), chin)), thumb: [0, lerp(1, 0.2, chin), lerp(0.1, -1, chin)] });
     }
     return { people: [st], solids: [Q, T], gapC };
@@ -102,7 +103,7 @@ export function sitTable(o) {
   if (o.sit !== "talk") { let a = -8, b = 40; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; if (M.at(2, m).gapC > 0) a = m; else b = m; } chinLean = (a + b) / 2; }
   return M;
 }
-const chinOf = (st, sd) => { const s = solved(st); return add(s.J.head, mv(s.Rh, [sd * 0.14, -0.5 * (st.P.headSize ?? 1) - 0.16, 0.2])); };
+const chinOf = (st, sd) => { const s = solved(st); return add(s.J.head, mv(s.Rh, [sd * 0.14, -0.5 * (st.P.headSize ?? 1) - 0.17, 0.2])); };
 const elbowAt = (st, S, y, x) => { const s = solved(st), l = mv(Ry(-st.yaw), sub(s.J["shoulder" + S], st.pos)), dy = l[1] - y, dx = l[0] - x; return [x, y, l[2] + Math.sqrt(Math.max(0, s.P.ua ** 2 - dy * dy - dx * dx))]; };
 
 // ---------- walking in: n steps, each foot stands still while it carries

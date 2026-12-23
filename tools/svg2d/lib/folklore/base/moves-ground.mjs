@@ -70,7 +70,7 @@ export function walk(o) {
 
 // ---------- 7  run
 export function run(o) {
-  const a = o.a, P = a.prop, man = { kind: a.kind === "child" ? "child" : a.kind === "elder" ? "elder" : a.kind === "woman" ? "woman" : "man", fig: { P } }, L = P.thigh + P.shin, D = o.dist ?? L * 7, R = runPast(man, { x0: 0, x1: D, dist: D, heading: 0, style: o.style ?? "run", lookBack: o.lookBack, side: o.side });
+  const a = o.a, P = a.prop, man = { kind: a.kind === "child" ? "child" : a.kind === "woman" || a.kind === "elder" ? "woman" : "man", fig: { P } }, L = P.thigh + P.shin, D = o.dist ?? L * 7, R = runPast(man, { x0: 0, x1: D, dist: D, heading: 0, style: o.style ?? "run", lookBack: o.lookBack, side: o.side });
   return { id: "run", fast: true, dur: R.dur, steps: R.steps, at(t) {
     const s = R.at(t), near = [-0.05, -0.025, 0, 0.025, 0.05].map((d) => R.at(clamp(t + d, 0, R.dur)).pose.root[1]), yaw = o.yaw ?? 0, pos = add([o.x ?? 0, 0, o.z ?? 0], mv(Ry(yaw), [0, 0, s.z - D / 2])), st = fromKit(a, lower(s.pose, [0, near.reduce((p, q) => p + q, 0) / 5 - 0.01 - s.pose.root[1], 0]), { t, yaw, pos, out: o.out ?? (a.kind === "man" ? 0.1 : 0.16), face: face(t, 3, { ...o.face }) });
     st.sway = Math.sin(TAU * t / 0.35); return { people: [st], solids: [], track: track(st) };
@@ -113,7 +113,7 @@ export function crouch(o) {
     const root = [0, lerp(P.hip - 0.014, P.ankle + L * 0.36, u), -0.2 * L * Math.sin(Math.PI * u) * 0.4 - 0.13 * L * u];
     const st = standing(a, { t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 8, { look: [0.7 * look * u, 0], ...o.face }), pose: { root, feet: feetFlat(P, P.hw * 1.35, 0, { pitch: 26 * soft(0.45, 1, u), yaw: 12 }), pitch: lean * 0.55, bend: lean * 0.55, legPole: [0.35, 0, 1], head: { nod: (hd === "head" ? 8 : -26) * u, yaw: 26 * look * u }, breath: br, breathAmp: 0.02 + 0.015 * u } });
     const s0 = soft(0.05, 0.9, u); if (s0 > 0) for (const S of ["L", "R"]) { const h = hanging(st, S), sd = sdOf(S); let r;
-      if (hd === "head") { const s = solved(st), X = (v) => mv(s.Rh, v); r = { p: add(s.J.head, X([sd * (child ? 0.32 : 0.27), (child ? 0.3 : 0.45) * (a.headSize ?? 1), child ? 0 : -0.08])), aim: X([-sd * 0.7, 0.05, -0.7]), palm: X([-sd * 0.3, -0.9, 0.1]), pose: "relax", swing: 70 }; } else r = onThigh(st, S, 0.86, { side: 0.1, swing: child ? 30 : 26 });
+      if (hd === "head") { const s = solved(st), X = (v) => mv(s.Rh, v); r = { p: add(s.J.head, X([sd * (child ? 0.375 : 0.27), (child ? 0.36 : 0.45) * (a.headSize ?? 1), child ? 0 : -0.08])), aim: X([-sd * 0.7, 0.05, -0.7]), palm: X([-sd * 0.3, -0.9, 0.1]), pose: "relax", swing: 70 }; r = { ...r, ...within(st, S, r) }; } else r = onThigh(st, S, P.shoulder < 3.2 ? 1 : 0.86, { side: 0.1, swing: child ? 30 : 26 });
       if (s0 < 1) blendReach(st, S, h, r, s0, { arc: 0, via: mv(Ry(st.yaw), [sd * (hd === "head" ? 0.62 : 0.22), 0, 0.12]) }); else reach(st, S, r.p, r); }
     return { people: [st], solids: [], track: track(st) };
   } };
@@ -126,7 +126,7 @@ export function sitFloor(o) {
     const y = lerp(lerp(P.hip - 0.014, P.ankle + L * 0.4, c), seat, b), z = lerp(-0.2 * L * c, zs, b);
     const st = standing(a, { t, yaw, pos, face: face(t, 9, o.face), pose: { root: [0, y, z], feet: feetFlat(P, P.hw * 1.3, 0, { yaw: 8 }), pitch: lean * 0.5, bend: lean * 0.6, legPole: [0.12, 0.6, 1], head: { nod: -14 * c * (1 - b) + 4 * b, yaw: 0 }, breath: Math.sin(t * 1.9), breathAmp: 0.022 } });
     const s0 = soft(0.55, 1, u), g = soft(0.12, 0.42, u) * (1 - soft(0.62, 0.95, u));
-    for (const S of ["L", "R"]) { const sd = sdOf(S), X = (v) => mv(Ry(yaw), v), h = hanging(st, S, { fwd: 0.06 + 0.5 * c * (1 - b), out: 0.03 }), r = onThigh(st, S, 0.93, { side: child ? 0.8 : 0.4, swing: 50 });
+    for (const S of ["L", "R"]) { const sd = sdOf(S), X = (v) => mv(Ry(yaw), v), h = hanging(st, S, { fwd: 0.06 + (child ? 0.5 * Math.min(1, (P.ua + P.fa) / 1.36) ** 3 : 0.5) * c * (1 - b), out: 0.03 }), r = onThigh(st, S, 0.93, { side: child ? 0.8 : 0.4, swing: 50 });
       let sup = !child && S === (o.support ?? "R") ? { p: add(pos, X([sd * (P.sw + 0.8), 0.09, zs - 0.08 * L])), aim: X([sd * 0.55, -0.35, -0.6]), palm: [0, -1, 0], pose: "palm", pole: [0.7, 0, -0.7] } : null; if (sup) { sup = within(st, S, sup, 0.93); r.pole = [0.85, -0.2, -0.5]; h.pole = [0.6, 0, -0.8]; }
       if (sup && (g > 0 || (u > 0.42 && u < 0.95))) { const k1 = soft(0.18, 0.6, u), k2 = soft(0.66, 1, u); if (k2 <= 0) blendReach(st, S, h, sup, k1, { arc: 0, p0: 0.2, via: X([sd * 0.15, 0, 0]) }); else blendReach(st, S, sup, r, k2, { arc: 0.1, via: X([sd * 0.4, 0.1, 0]) }); continue; }
       if (sup && u <= 0.42) continue; if (s0 <= 0) continue; if (s0 < 1) blendReach(st, S, h, r, s0, { arc: 0.05, via: X([sd * 0.18, 0, 0.1]) }); else reach(st, S, r.p, r); }

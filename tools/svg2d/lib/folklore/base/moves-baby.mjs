@@ -14,7 +14,7 @@ const TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1);
 const calm = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f });
 // how he sits: the seat on the floor, legs apart and nearly straight, toes up; kick 0..1 lets the feet bob
 export function sitPose(P, t, o = {}) {
-  const kick = o.kick ?? 0, feet = Object.fromEntries(["L", "R"].map((S) => { const sd = sdOf(S), k = kick * Math.max(0, Math.sin(t * 7 + (sd > 0 ? 0 : 2.2))); return [S, { ball: [sd * (P.hw + 0.4), 0.3 + 0.09 * k, 0.62 + 0.03 * k], planted: false, pitch: -58, yaw: 24 }]; }));
+  const kick = o.kick ?? 0, feet = Object.fromEntries(["L", "R"].map((S) => { const sd = sdOf(S), k = kick * Math.max(0, Math.sin(t * 7 + (sd > 0 ? 0 : 2.2))); return [S, { ball: [sd * (P.hw + 0.4), 0.3 + 0.09 * k, 0.62 + 0.03 * k], planted: false, pitch: -42, yaw: 24 }]; }));
   return { root: [0, 0.33, 0], feet, legPole: [0.9, 0.55, 0.6], pitch: o.pitch ?? 5, bend: o.bend ?? 5, side: o.side ?? 0, roll: 0, head: { nod: -4, ...(o.head ?? {}) }, breath: Math.sin(t * 2.6), breathAmp: 0.014 };
 }
 export function baby(o) {

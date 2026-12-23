@@ -11,7 +11,7 @@
 // o.x, o.z, o.yaw turn and place the whole move; o.face = head options; o.colours goes to the main thing
 import { add, sub, mul, dot, unit, mv, Ry, lerp, clamp } from "../../kit/skeleton.mjs";
 import { reach, solved, within, cross } from "./figure.mjs";
-import { standing } from "./stand.mjs";
+import { standing, fits, seatOf } from "./stand.mjs";
 import { table, stool, bowl, bed, blanket as blanketOf, door as doorOf } from "./solids.mjs";
 import { cup, spoon, candleIn, candle as candleStand, lantern as lanternOf, match as matchOf, box, comb as combOf, knife, loaf } from "./things.mjs";
 import { blinkAt, soft, hanging, blendReach, elbowOn, steps } from "./moves.mjs";
@@ -27,7 +27,7 @@ const go = (st, S, A, B, u, o) => (u >= 1 ? reach(st, S, B.p, B) : blendReach(st
 
 // somebody who sits at a table; the place in front of them on the wood = at(x, z)
 export function seated(o, t, q = {}) {
-  const a = o.a, P = a.prop, child = a.kind === "child", { yaw, pos, C } = place(o), ty = o.ty ?? 2.75, seat = o.seat ?? 1.68, zT = child ? 0.62 : 0.78, hipY = seat + (child ? 0.26 : 0.33), knZ = P.hip - P.knee, ankY = child ? hipY - (P.knee - P.ankle) * 0.93 - P.ankle : 0;
+  const a = o.a, P = a.prop, child = a.kind === "child", { yaw, pos, C } = place(o), ty = o.ty ?? fits(a, 2.75), seat = o.seat ?? seatOf(a), zT = child ? 0.62 : 0.78, hipY = seat + (child ? 0.26 : 0.33), knZ = P.hip - P.knee, ankY = child ? hipY - (P.knee - P.ankle) * 0.93 - P.ankle : 0;
   const foot = (x) => (child ? { ball: [x, ankY, knZ * 0.98 + 0.22 * P.foot + 0.03 * Math.sin(t * 1.3 + x * 9)], planted: false, pitch: 16 } : { ball: [x, 0, knZ * 1.02 + 0.47 * P.foot], planted: true, yaw: Math.sign(x) * 8 }), lean = q.lean ?? 8;
   const st = { P: a, pos, yaw, t, face: face(t, q.seed ?? 4, { ...q.face, ...o.face }), hands: {}, pose: { root: [0, hipY, 0], pitch: lean * 0.45, bend: lean * 0.55, feet: { L: foot(P.hw * 1.35), R: foot(-P.hw * 1.35) }, hands: {}, legPole: [0.25, 0.9, 0.6], breath: Math.sin(t * 1.8), breathAmp: 0.02, head: { nod: q.nod ?? 0, tilt: q.tilt ?? 0, yaw: q.turn ?? 0 } } };
   const c = C([0, 0, zT + 0.85]), T = table({ at: [c[0], c[2]], y: ty, size: [o.wide ?? 3.4, 1.7], yaw }), Q = stool({ at: [pos[0], pos[2]], y: seat, r: child ? 0.52 : 0.66, yaw });
@@ -88,7 +88,7 @@ export function lantern(o) {
 }
 // ---------- strike a match, light the candle
 export function match(o) {
-  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), so = -sd, O = OTHER[S], dur = 6.6, ty = o.ty ?? (child ? 2.15 : 2.75), s = child ? 0.7 : 1;
+  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), so = -sd, O = OTHER[S], dur = 6.6, ty = o.ty ?? (child ? fits(a, 2.15) : 2.75), s = child ? 0.7 : 1;
   return { id: "match", fast: true, dur, at(t) {
     const { yaw, X, C } = place(o), come = soft(0.3, 1.3, t), hit = soft(1.62, 1.84, t), hold = soft(1.84, 2.3, t), go2 = soft(2.5, 3.6, t), back = soft(4.25, 5.1, t), end = soft(5.35, 6.4, t), lit = soft(1.74, 1.95, t) * (1 - soft(5.0, 5.12, t)), lean = 5 * come * (1 - go2) + 15 * go2 * (1 - back) + 3 * back * (1 - end), zT = child ? 0.6 : 0.78;
     const c = C([0, 0, zT + 0.85]), T = table({ at: [c[0], c[2]], y: ty, size: [3, 1.7], yaw }), K = candleStand({ at: add(C([0, 0, zT + (child ? 0.5 : 0.62)]), [0, ty, 0]), lit: soft(3.75, 4.3, t), t, h: child ? 0.42 : 0.5 });
@@ -122,7 +122,7 @@ export function comb(o) {
 }
 // ---------- cut bread
 export function cut(o) {
-  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), so = -sd, dur = 5.6, ty = o.ty ?? (child ? 2.15 : 2.75), zT = child ? 0.6 : 0.78, s = child ? 0.75 : 1;
+  const a = o.a, P = a.prop, child = a.kind === "child", S = o.hand ?? "R", sd = sdOf(S), so = -sd, dur = 5.6, ty = o.ty ?? (child ? fits(a, 2.15) : 2.75), zT = child ? 0.6 : 0.78, s = child ? 0.75 : 1;
   return { id: "cut", dur, at(t) {
     const { yaw, X, C } = place(o), come = soft(0.2, 1.2, t), saw = clamp((t - 1.3) / 2.5), sink = soft(0, 1, saw), leave = soft(4.0, 5.2, t), str = Math.sin(saw * TAU * 4) * hump(clamp(saw * 1.02)) ** 0.4, fall = soft(3.7, 4.05, t), lean = 13 * come * (1 - leave) + 1;
     const c = C([0, 0, zT + 0.85]), T = table({ at: [c[0], c[2]], y: ty, size: [3, 1.7], yaw }), z = zT + (child ? 0.54 : 0.55), xC = sd * 0.2 * s, l = 0.86, B = { ...loaf({ at: C([xC + so * l, ty + 0.215, z]), axis: X([sd, 0, 0]), l }), z: (cam) => cam.z(C([xC, ty, z])) }, th = 0.12;

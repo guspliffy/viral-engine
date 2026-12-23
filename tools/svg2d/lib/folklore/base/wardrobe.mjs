@@ -3,6 +3,7 @@
 //            leg + legC (trousers), skirt: { rings, c, marks(q), hem(q) }, skirtLen, waist, onePiece (dress, coat: no seam at the waist), belt: { c, low, high, art(q) }, collar(q) -> { back, front, open }, neckR,
 //            hang, hair(st, cam, i) -> { back, front }, head(st, a), faces }) -> a person every move understands
 //   q = { st, cam, s, J, k, w, T, S (torso marks: phi, ring), n, iOf(h), K, Q (skirt marks), m }
+//            bareLegs: true (leg in the skin's colours under a short skirt)
 //            sock: true (the foot's sock lies over the shin), shorts: { c, from, to, skin, wide } (cloth over the thigh, 0..1 along the leg; the skin starts at `skin`)
 //   pieces: ringsFor(prop, shape), grow(list, s), SHAPE.man | woman | child, roundCollar, standCollar, vNeck, onArm, sprig, diamonds, loose (long open hair)
 import { propOf, lerp, clamp, add, sub, mul, mv, unit, len, D2R } from "../../kit/skeleton.mjs";
@@ -33,7 +34,7 @@ export function person(spec) {
     const K = P.skirt ? skirtRings(st, P.skirt) : null, Q = K && skinOfRings(K, cam), q = { st, cam, s, J, k, w, T, S, n, iOf, K, Q, m: Q?.n, P }, L = P.leg ? { L: legRings(st, "L"), R: legRings(st, "R") } : null;
     const zl = (a) => (cam.z(J["knee" + a]) * (L ? 1 : 0) + cam.z(J["ankle" + a]) + cam.z(J["hip" + a]) * (L ? 1 : 0)), ord = ["L", "R"].sort((a, b) => zl(a) - zl(b));
     const legArt = (a) => { if (!L) return footSvg(st, a, cam); const under = P.sock ? "" : footSvg(st, a, cam), over = P.sock ? footSvg(st, a, cam) : ""; const G = skinOfRings(L[a], cam), cr = G.line(Array.from({ length: 6 }, (_, i) => [a === "L" ? 12 : -12, 2.2 + i * 0.5])); const sh = P.shorts, i0 = sh ? Math.round(sh.skin * G.n) : 0, wide = (r, v) => ({ ...r, a: mul(r.a, v), b: mul(r.b, v) }), short = sh ? blob(chainHulls(L[a].slice(Math.round(sh.from * G.n), Math.round(sh.to * G.n) + 1).map((r, i, z) => ringPts(wide(r, lerp(1, sh.wide ?? 1.12, i / (z.length - 1)) * Math.sqrt(1 - (1 - clamp((i + 0.6) / (z.length * 0.55))) ** 2)), cam))), sh.c, cam) : "";
-      return under + blob(chainHulls(L[a].slice(i0).map((r) => ringPts(r, cam))), P.legC, cam, (P.legMarks?.({ ...q, G, a }) ?? "") + (cr && !sh && !P.sock ? taperLine(cr, w * 0.6, { col: mixc(P.legC.d, INK, 0.5) }) : "")) + short + over + (P.legOver?.({ ...q, G, a }) ?? ""); };
+      return under + blob(chainHulls(L[a].slice(i0).map((r) => ringPts(r, cam))), P.legC, cam, (P.legMarks?.({ ...q, G, a }) ?? "") + (cr && !sh && !P.sock && !P.bareLegs ? taperLine(cr, w * 0.6, { col: mixc(P.legC.d, INK, 0.5) }) : "")) + short + over + (P.legOver?.({ ...q, G, a }) ?? ""); };
     const sp = P.skirtSpec, sk = K ? blob([...(sp.hem?.(q) ?? []), ...chainHulls(K.map((r) => ringPts(r, cam)))], sp.c, cam, sp.marks?.(q) ?? "") : "";
     const fore = P.splitLegs ? ord.filter((a) => cam.z(J["ankle" + a]) - cam.z(J.pelvis) > 0.05) : [];   // a baby's legs lie apart: each one in front of or behind the body by itself
     const lower = ord.filter((a) => !fore.includes(a)).map(legArt).join("") + (sp?.back?.(q) ?? "") + sk + (sp?.over?.(q) ?? "");

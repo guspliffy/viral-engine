@@ -11,7 +11,7 @@ const hemLine = ({ Q, m, w }, c, v = 0.9) => { const l = Q.line(Array.from({ len
 const folds = ({ Q, m }, c, at, op = 0.5, i0 = 0.25) => `<path d="${at.map((f) => Q.strip((v) => f + 1 - 4 * v, (v) => f + 2 + 6 * v, m * i0, m, 12, true)).join("")}" fill="${c}" opacity="${op}"/>`;
 
 export function makeLittleTom(o = {}) {
-  const c = { shirt: "#f3e0c2", shirtD: "#b8988e", patch: "#7c9ab4", ...(o.colours ?? {}) }, cl = { f: c.shirt, d: c.shirtD, l: c.shirt }, prop = { ...grow(KATE_PROP, 0.83), neck: 3.1, head: 3.83, H: 4.3 };
+  const c = { shirt: "#f3e0c2", shirtD: "#b8988e", patch: "#7c9ab4", ...(o.colours ?? {}) }, cl = { f: c.shirt, d: c.shirtD, l: c.shirt }, prop = { ...grow(KATE_PROP, 0.83), ua: 0.65, fa: 0.59, neck: 3.1, head: 3.83, H: 4.3 };
   return person({
     id: o.id ?? "ltom", kind: "child", prop, handLen: 0.42, headSize: 0.94, skin: SK, colours: c, hangOut: 0.24, neckR: 0.115, rings: ringsFor(prop, SHAPE.child, { w: 0.95, n: 14 }), waist: prop.hip + 0.5, skirtLen: 1.5, onePiece: true,
     faces: { B0, E: TOM_EXPR, calm: "calm", fear: ["scared", { name: "scared", open: 1.28, mo: 0.09, iris: 0.74, mr: 0.6, mw: 0.9 }], cry: [{ name: "tearful", open: 0.7, low: 0.24, mo: 0.014 }, { name: "tearful", open: 0.7, mo: 0.09, ms: -0.7, mw: 1.35, mr: 0.45, bi: 0.08, kn: 0.008 }], scream: [{ name: "scared", mo: 0.15, mw: 1.35, mr: 0.6, ms: -0.1, open: 1.24 }, { name: "scared", mo: 0.21, mw: 1.5, mr: 0.6, open: 1.34, bi: 0.066 }], lie: [{ name: "honest", ms: 0.34, bl: 0.95 }, { name: "calm", ms: 1.05, mw: 1.1, bi: 0.036, bl: 1 }], relief: [{ name: "relief", mo: 0.026, mr: 0.7, mw: 0.62, ms: 0.1 }, "relief"] },
@@ -19,6 +19,7 @@ export function makeLittleTom(o = {}) {
     skirt: { rings: skirtOf([[0, 0.35, 0.29], [0.2, 0.4, 0.34], [0.45, 0.44, 0.38], [0.72, 0.48, 0.42], [1, 0.52, 0.46]], 15), c: cl, marks: (q) => folds(q, c.shirtD, [-140, -95, 95, 140, 55, -50, 8]) + hemLine(q, c.shirtD, 0.92) + (o.patch === false ? "" : patch(q, c.patch)) },
     collar: (q) => ({ front: roundCollar(q, { f: mixc(c.shirt, "#ffffff", 0.25), d: c.shirtD }, { y: -0.02 }) }),
     arm: { widths: [0.17, 0.165, 0.15, 0.135], cloth: () => cl, cuff: 0.08 },
+    bareLegs: true, leg: { top: { h: prop.hip + 0.1, w: 0.3, d: 0.2 }, r: [0.15, 0.13, 0.1], hem: 0.86 }, legC: { f: SK.f, d: SK.s },
     foot: { w: 0.115, h: 0.16, ankle: 0.095, shaft: 0.095, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => { DU.mood(st.mood ?? "room"); return tomHead({ ...a, expr: "calm", ...(st.face ?? {}), t: st.t ?? 0, seed: 4 }); },
   });

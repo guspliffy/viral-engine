@@ -42,7 +42,7 @@ export function kneelTall(P, th = 8, wide = 1.5) {   // upright on both knees: {
   return { root, feet, legPoles };
 }
 export function hugKneel(o) {
-  const dur = 5.6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, K = kneelTall(pa), ty = o.gap ?? 1.0;
+  const dur = 5.6, A = o.a, B = o.b, pa = A.prop, pb = B.prop, K = kneelTall(pa), ty = o.gap ?? 1 - 1.1 * Math.max(0, 1.36 - pb.ua - pb.fa);
   return { id: "hugKneel", fast: true, dur, at(t) {
     const yaw = o.yaw ?? 90, C = place(o, yaw), wk = clamp((t - 0.3) / 1.35), open = soft(0, 0.9, t), close = soft(1.4, 2.35, t), rest = soft(2.1, 3.1, t), past = soft(0.5, 1.45, t), br = Math.sin(t * 1.8), pat = Math.sin(clamp((t - 3) / 2.2) * Math.PI * 4) * soft(3, 3.4, t) * (1 - soft(4.8, 5.2, t)), sd0 = o.cheek ?? 1;
     const lean = 4 + 4 * open + 7 * close, a = standing(A, { t, yaw, pos: C([0, 0, 0]), face: face(t, 3, { look: [0, 0], ...(rest > 0.5 ? { blink: 1 } : {}), ...o.face }), pose: { ...K, root: add(K.root, [-sd0 * 0.1 * past, 0, 0.03 * close]), pitch: lean * 0.55, bend: lean * 0.5, side: -sd0 * (3 * past + 3 * rest), head: { nod: 2 * open - 2 * rest, tilt: -sd0 * (4 * past + 4 * rest), yaw: -sd0 * 24 * soft(0.8, 1.5, t) }, breath: br, breathAmp: 0.022 } });
@@ -54,7 +54,7 @@ export function hugKneel(o) {
       const g = surf(b, hi ? pb.shoulder - 0.28 : pb.hip + 0.72, 180 + sd * (hi ? 30 : 24), 0.1), cl = { p: add(g.p, [0, hi ? 0.05 * pat : 0, 0]), aim: X([-sd, hi ? 0.05 : -0.05, 0.12]), palm: mul(g.n, -1), pose: "chest", swing: hi ? 50 : 40 };
       if (close <= 0) blendReach(a, S, h0, op, open, { arc: 0.05 }); else if (close < 1) blendReach(a, S, op, cl, close, { arc: 0, via: X([sd * 0.34, 0, 0.12]) }); else reach(a, S, cl.p, cl);
       const k0 = hanging(b, S, { fwd: 0.06 + 0.3 * Math.sin(wk * Math.PI * 3) * sd * Math.sin(Math.PI * wk) }), kop = within(b, S, { p: add(shA.neck, Y([sd * 0.56, 0.05, -0.35])), aim: Y([sd * 0.1, 0.12, 1]), palm: Y([-sd, 0, 0]), pose: "palm", pole: [0.9, -0.3, -0.2] });
-      const kg = surf(a, pa.shoulder + 0.05, -sd * (sd === sd0 ? 122 : 145), 0.2), kcl = { p: kg.p, aim: Y([-sd * 0.75, -0.25, 0.7]), palm: mul(kg.n, -1), pose: "chest", pole: [0.95, 0.25, 0] }, kopen = soft(0.35, 1.4, t);
+      const kg = surf(a, pa.shoulder + 0.14, -sd * (sd === sd0 ? 122 : 145), 0.2), kcl = { p: kg.p, aim: Y([-sd * 0.75, -0.25, 0.7]), palm: mul(kg.n, -1), pose: "chest", pole: [0.95, 0.25, 0] }, kopen = soft(0.35, 1.4, t);
       if (close <= 0) blendReach(b, S, k0, kop, kopen, { arc: 0.04 }); else if (close < 1) blendReach(b, S, kop, kcl, close, { arc: 0.12, via: Y([sd * 0.16, 0, 0]) }); else reach(b, S, kcl.p, kcl);
     }
     return { people: [a, b], solids: [] };

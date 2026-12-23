@@ -122,7 +122,7 @@ export function reach(st, S, target, o = {}) {
   const wr = add(add(target, mul(aim, -g[0] * hl)), mul(th, g[1] * hl)), f = toFig(st, wr), shF = toFig(st, sh), ax = unit(sub(f, shF));
   // the elbow swings round the line shoulder - wrist: 0 = as gravity has it (down, a little back), + = away from the body
   // o.pole = [out, up, front] names the way the elbow points instead: use it where the arm hangs almost straight down and gravity cannot decide
-  const way = (q) => { if (q.pole) { const v = [sd * q.pole[0], q.pole[1], q.pole[2]], p = sub(v, mul(ax, dot(v, ax))); return len(p) < 1e-3 ? [0, 0, -1] : unit(p); } let dn = sub([0, -1, -0.35], mul(ax, dot([0, -1, -0.35], ax))); if (len(dn) < 1e-3) dn = [0, 0, -1]; dn = unit(dn); const side = cross(ax, dn), sg = Math.sign(dot(side, [sd, 0, 0])) || 1, w = (q.swing ?? 0) * D2R; return add(mul(dn, Math.cos(w)), mul(side, sg * Math.sin(w))); };
+  const way = (q) => { if (q.pole) { const v = [sd * q.pole[0], q.pole[1], q.pole[2]], p = sub(v, mul(ax, dot(v, ax))); return len(p) < 1e-3 ? [0, 0, -1] : unit(p); } let dn = sub([0, -1, -0.35], mul(ax, dot([0, -1, -0.35], ax))); if (len(dn) < 1e-3) dn = [0, 0, -1]; dn = unit(dn); const side = cross(ax, dn), sg = clamp(dot(side, [sd, 0, 0]) / 0.3, -1, 1), w = (q.swing ?? 0) * D2R; return add(mul(dn, Math.cos(w)), mul(side, sg * Math.sin(w))); };
   const pole = add(add(shF, mul(ax, 0.5)), mul(o.mix ? unit(L3(way(o.mix[0]), way(o.mix[1]), o.mix[2])) : way(o), 3));
   st.pose = { ...st.pose, hands: { ...(st.pose.hands ?? {}), [S]: { at: f, elbow: pole } } }; touch(st);
   st.hands = { ...(st.hands ?? {}), [S]: { pose: o.pose ?? "relax", to: o.to, u: o.u, aim, palm, thumb: th, target, touching: o.touching !== false, side: o.side } };
