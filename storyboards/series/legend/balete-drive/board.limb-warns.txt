@@ -28,3 +28,7 @@ intended S26 HAND_EDGE lady.in  root fingers feel in from the picture's edge: th
 intended S28 ARM_RATIO driver.*  forearm comes up from the lower edge, upper arm hangs behind the shoulder; 12 fps strip and crops 95.36-97.6 clean
 intended S30 ARM_RATIO girl.*  she holds the phone herself, both arms toward the camera and under the quilt; crops 99.4 and 101.9 clean
 intended S31 WRIST_BEND lady.R  her root hand comes from behind him and lies back on his shoulder; crop 102.15-105.75 clean
+# after the fix pass (director, 24 frames of 11 + 20 looked at 12 fps, 23 Dec): the arm is whole now, elbow in the sleeve
+intended S11 ARM_RATIO driver.*  forearm points at the camera, elbow in the sleeve or behind the dash
+intended S12 ARM_RATIO driver.*  forearm points at the camera, hands on the wheel
+intended S20 ARM_RATIO driver.*  forearm points at the camera; hand to the towel, to his eyes, to the wheel
