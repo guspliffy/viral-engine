@@ -52,7 +52,6 @@ intended mio_run_FRONTH LEG_POP *  a run at about .28 s a step, read in the 12 f
 intended mio_throwGrab_GRAB LEG_POP *  she throws herself in .25 s
 intended taro_run_THROUGH LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
 intended taro_run_CHASE LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
-intended taro_bolt_BOLT FOOT_UP *  flat sole seen from behind and above, the toe lies further off
 intended taro_handUp_x FOOT_UP *  flat sole seen from behind and above, the toe lies further off
 intended man_run_HOOKL FOOT_UP *  a running foot seen from behind, heel off or striking
 intended man_run_HOOKL LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
