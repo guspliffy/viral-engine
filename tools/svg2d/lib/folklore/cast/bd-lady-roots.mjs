@@ -31,9 +31,9 @@ export const TONE = {
   near: () => [E.ink, gr(M.rootS), gr(M.root), gr(M.rootL)], mid: () => [E.ink, mix(gr(M.rootS), M.gap, .4), mix(gr(M.root), M.gap, .4), mix(gr(M.rootL), M.rootS, .5)], far: () => [M.gap, mix(M.rootS, M.gap, .62), mix(M.rootS, M.gap, .3), null],
   cur: () => [E.ink, M.curS, M.cur, M.curL], curFar: () => [E.ink, mix(M.curS, M.gap, .5), mix(M.cur, M.curS, .55), null], pale: () => [E.ink, M.root, M.rootL, mix(M.rootL, M.maskL, .5)],
 };
-let CULL = null; export const setCull = (c) => { CULL = c ?? null; };          // the glass in front of her: ladyHead / ladyBody set it for their own roots and take it away again
+let CULL = null, SMALL = 0; export const setCull = (c, small = 0) => { CULL = c ?? null; SMALL = small; };          // the glass in front of her: ladyHead / ladyBody set it for their own roots and take it away again
 export function strand(P, o = {}) {
-  const { w0 = 10, w1 = w0 * .22, g = 1, seed = 1, knots = 2, pow = 1, ik = 2, L = [-.6, -.8], grain = 0, cap = 0 } = o, [ci, cs, cw, cl] = Array.isArray(o.tone) ? o.tone : TONE[o.tone ?? "near"](), C = spl(P), G = C.L * clamp(g, .02, 1), S = [], W = []; let n = o.n ?? 8;
+  const { w0 = 10, w1 = w0 * .22, g = 1, seed = 1, knots = 2, pow = 1, ik = 2, L = [-.6, -.8], grain = 0, cap = 0 } = o, [ci, cs, cw, cl] = Array.isArray(o.tone) ? o.tone : TONE[o.tone ?? "near"](), C = spl(P), G = C.L * clamp(g, .02, 1), S = [], W = []; let n = o.n ?? 8; if (SMALL) n = Math.max(4, Math.round(n * (SMALL > 1 ? .5 : .66)));
   const kn = Array.from({ length: knots }, (_, j) => [.12 + .8 * hash(seed * 3.1 + j * 7.7), .1 + .26 * hash(seed * 5.3 + j * 2.9)]);
   for (let i = 0; i <= n; i++) { const s = i / n, a = s * G / C.L; S.push(C.at(s * G)); W.push(lerp(w0, w1, s ** pow) * (1 + kn.reduce((v, [c, h]) => v + h * Math.exp(-(((a - c) / .055) ** 2)), 0)) * (s > .97 && !cap ? .55 : 1) * (o.sharp && s < .2 ? .3 + 3.5 * s : 1)); }
   // only what the glass shows is drawn; the samples themselves never move, so nothing pops
@@ -43,9 +43,9 @@ export function strand(P, o = {}) {
   out.body = cr(band(S, h, h.map((w) => -w), N), true, .5);
   const dt = N.map((v) => v[0] * L[0] + v[1] * L[1]), sub = (a, b) => { const i0 = Math.round(a * n), i1 = Math.round(b * n); return [S.slice(i0, i1 + 1), N.slice(i0, i1 + 1), W.slice(i0, i1 + 1), dt.slice(i0, i1 + 1)]; };
   const strip = (a, b, c, wd, sd) => { const [s, q, w, d] = sub(a, b); if (s.length < 3) return ""; const e = s.map((_, i) => Math.sin(Math.PI * (i + .35) / (s.length - .3)) ** .6), m = w.map((v, i) => v * c * clamp(d[i] * 1.6, -1, 1)), z = w.map((v, i) => v * wd * e[i] * (.75 + .5 * hash(sd + i))); return cr(band(s, m.map((v, i) => v + z[i]), m.map((v, i) => v - z[i]), q), true, .5); };
-  if (cw) out.wood = strip(0, .97, .13, .33, seed * 7 + 1);
-  if (cl && o.hi !== false) out.lit = strip(.06, .5, .27, .1, seed * 7 + 2) + (n > 7 ? strip(.55, .86, .27, .085, seed * 7 + 3) : "");
-  if (grain) { out.grain = ""; for (let j = 0; j < grain; j++) { const a = Math.floor(n * .7 * hash(seed + j * 3.3)), b = Math.min(n, a + 2 + Math.floor(3 * hash(seed + j * 5.9))), c = (j + 1) / (grain + 1) - .5; if (b - a > 1) out.grain += cr(S.slice(a, b + 1).map((p, i) => [p[0] + N[a + i][0] * W[a + i] * c, p[1] + N[a + i][1] * W[a + i] * c]), false); } out.gw = Math.max(1, w0 * .035); }
+  if (cw && !(SMALL > 1 && w0 < 6)) out.wood = strip(0, .97, .13, .33, seed * 7 + 1);
+  if (cl && o.hi !== false && !SMALL) out.lit = strip(.06, .5, .27, .1, seed * 7 + 2) + (n > 7 ? strip(.55, .86, .27, .085, seed * 7 + 3) : "");
+  if (grain && !SMALL) { out.grain = ""; for (let j = 0; j < grain; j++) { const a = Math.floor(n * .7 * hash(seed + j * 3.3)), b = Math.min(n, a + 2 + Math.floor(3 * hash(seed + j * 5.9))), c = (j + 1) / (grain + 1) - .5; if (b - a > 1) out.grain += cr(S.slice(a, b + 1).map((p, i) => [p[0] + N[a + i][0] * W[a + i] * c, p[1] + N[a + i][1] * W[a + i] * c]), false); } out.gw = Math.max(1, w0 * .035); }
   if (o.rim) { const r = o.rim, sg = r.side ?? -1, mean = N.reduce((v, q) => v + q[0], 0) * sg > 0 ? 1 : -1, a = Math.floor(n * .08), rw = r.w ?? 2.5; const s = S.slice(a, n), q = N.slice(a, n), hh = h.slice(a, n); out.rim = cr(band(s, hh.map((w) => mean * w), hh.map((w, i) => mean * Math.max(0, w - rw * Math.sin(Math.PI * (i + .4) / s.length) * (.5 + hash(seed * 3 + i)))), q), true, .5); out.rc = r.col ?? E.rimIce; out.ra = r.a ?? .9; }
   out.tip = S[S.length - 1]; out.pts = S; out.w = W; return out;
 }
