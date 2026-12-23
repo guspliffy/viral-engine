@@ -131,7 +131,7 @@ export function witchHead(o = {}) {
   const K = (n) => n * k;
   const line = (A, a, wm, w0, w1) => tl(dense(A.L(a), false, a.length > 3 ? 2 : 3), K(wm), K(w0 ?? 0), K(w1 ?? 0));
   const ring = (A, cx, cs, rx, ry, sd, j = .08, n = 14, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283 + a0, r = 1 + jit(sd, i, j); return A.at(cx + Math.cos(a) * rx * r, cs + Math.sin(a) * ry * r); });
-  const lit = v.light >= 0 ? 1 : -1, dk = clamp(v.dark), td = clamp(v.tired), gr = (a, b, u) => mix(a, b, u * td), C = { base: gr(M.clo, M.wskin, .5), s: gr(M.cloS, M.wskinS, .5), ss: gr(M.cloSS, M.wskinS, .22), l: gr(M.cloL, M.wskinL, .42), so: M.sock };   // tired (27): grey-gold, long, hollow
+  const lit = v.light >= 0 ? 1 : -1, dk = clamp(v.dark), td = clamp(v.tired), gr = (a, b, u) => mix(a, b, u * td), C = { base: gr(M.clo, M.wskin, .5), s: gr(M.cloS, M.wskinS, .5), ss: gr(M.cloSS, M.wskinS, .22), l: gr(M.cloL, M.wskinL, .42), so: M.sock }, bn = kd > 0 ? 0 : clamp(v.bone ?? 0); if (bn) { C.base = mix(C.base, M.cloL, .55 * bn); C.s = mix(C.s, M.clo, .5 * bn); C.l = mix(C.l, M.bordL, .35 * bn); }   // bone 0..1: the skull's planes one tone lighter, for small and far (1, 2, 6). tired (27): grey-gold, long, hollow
 
   // ---------- the skull under wet cloth: it sticks to brow, cheekbone and jaw, sags between them and is drawn into one long black mouth
   const SKH = [[-.165, -.055], [.165, -.05]], KH = [[-.215, -.185], [.118, .172]], slide = sm(.5, .93, kd), hsz = lerp(1, .7, slide);
@@ -142,7 +142,7 @@ export function witchHead(o = {}) {
     const su = clamp(v.suck), li = lit, deep = mix(C.ss, E.ink, .5); let s = "", D1 = "", D2 = "", LT = "", LK = "";
     // ---- half of the face is shadow: the hard edge runs brow, nose, cheekbone, jaw
     const half = (e, x) => path(A.L([[e - li * .03, -.54], [e + li * .02, -.38], [e - li * .015, -.27], [e + li * .035, -.2], [e - li * .01, -.1], [e + li * .012, .02], [e + li * .03, .1], [e - li * .03, .17], [e - li * .02, .28], [e + li * .03, .4], [e, .54]]).concat(A.L([[-li * .2, .58], [-li * x, .3], [-li * x, 0], [-li * x, -.3], [-li * .3, -.58]])));
-    s += fillD(half(-li * .04, .5), C.s) + fillD(half(-li * .1, .5), C.ss, .35 + .6 * dk);
+    s += fillD(half(-li * .04, .5), C.s) + fillD(half(-li * .1, .5), C.ss, (.35 + .6 * dk) * (1 - .8 * bn));
     for (const m of [-1, 1]) {
       D1 += path(A.L([[m * .38, .09], [m * .29, .115], [m * .2, .15], [m * .15, .2], [m * .17, .27], [m * .15, .36], [m * .13, .44], [m * .17, .47], [m * .235, .4], [m * .26, .3], [m * .4, .22]]));       // the cheek has fallen in under its bone
       D1 += path(A.L([[m * .36, -.34], [m * .29, -.28], [m * .268, -.2], [m * .285, -.12], [m * .3, -.05], [m * .345, -.03], [m * .42, -.1], [m * .42, -.34]]));                                             // temple
@@ -153,6 +153,7 @@ export function witchHead(o = {}) {
     }
     s += fillD(D1, C.ss, .85) + fillD(D2, deep, .8) + fillD(LT, C.l, .75) + fillD(LK, C.l, .8) + fillD(path(A.L([[li * .03, -.37], [li * .1, -.36], [li * .17, -.31], [li * .13, -.275], [li * .06, -.29], [li * .02, -.33]])), C.l, .85);
     if (!small) s += weave(A, k > 330 ? 70 : 30, li * .02, li * .29, -.36, .12, seed + 61);
+    if (bn) { let pl = ""; for (const m of [-1, 1]) pl += path(A.L([[m * .35, .02], [m * .27, .05], [m * .16, .09], [m * .13, .125], [m * .18, .16], [m * .26, .145], [m * .33, .11]])) + path(A.L([[m * .24, .36], [m * .19, .37], [m * .165, .43], [m * .1, .475], [m * .1, .51], [m * .18, .48], [m * .23, .42]])); pl += path(A.L([[-.27, -.3], [-.14, -.37], [.03, -.385], [.18, -.36], [.27, -.29], [.17, -.235], [.05, -.21], [-.05, -.21], [-.17, -.235]])) + path(A.L([[-.09, .475], [0, .462], [.09, .475], [.07, .52], [-.07, .52]])); s += fillD(pl, mix(C.base, C.l, .55), .9 * bn); }
     // ---- the sockets: uneven, drooping outward, three steps down into black
     let k1 = "", k2 = "", k3 = "", rg = "", lid = "", bag = "";
     SKH.forEach((_, i) => { const [cx, cs] = holeAt(i), m = i ? 1 : -1, z = hsz * (i ? .93 : 1.08); if (Math.abs(yaw) > 62 && m === fs && slide < .5) return;

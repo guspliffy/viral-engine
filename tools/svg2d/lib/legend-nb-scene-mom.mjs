@@ -128,8 +128,14 @@ function s20(x) {
   for (let i = 0; i < 26; i++) { const T = .42, a = 1.0 + .02 * i + .1 * hash(i), n = Math.max(0, Math.floor((s - a) / T)), u = (s - a - n * T) / T; if (s > a) one += splash(30 + 1020 * hash(i * 7 + n * 13), i % 2 ? 1785 + 60 * hash(i + n) : 1690 * hash(i * 3 + n * 5), i % 2 ? 42 : 26, u, i + n, M.wetL); }
   return wrap({ z: lerp(1, 1.05, ease((s - .3) / 2.5)), at: [540, 1240] }, S.back + S.mid + one + spray(s, 1.1, .3 + .7 * seg(s, 1.3, 1.6)) + sheet(t, rn * .9) + S.front + S.light);
 }
+// what stands behind the open door: the room we know, seen from the step (the camera of EYES): terracotta wall in lamp light from the left, the quilt's edge, her red umbrella on the floor. Dark toward us
+function beyond(t, mood) {
+  NB.mood("warm"); const R = NR.room("EYES", t, { lamp: .75, rain: 0 }), U = NX.umbrella({ view: "lying", x: 830, y: 1640, k: 122, ang: -8, wet: 1, t }), id = NB.uid("by"), dk = mix(M.rfloorD, E.ink, .7);
+  const s = `<g transform="translate(165 -215)">${R.back + R.mid + R.front + R.light}</g>` + NX.shadowUnder(800, 1644, 330) + U.back + U.svg + U.front + `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="${dk}" stop-opacity="0"/><stop offset="1" stop-color="${dk}" stop-opacity=".6"/></linearGradient><path d="M-40-100H1140V1800H-40Z" fill="url(#${id})"/><path d="M880-100H1140V1800H820Q900 900 880-100Z" fill="${dk}" opacity=".2"/>`;
+  NB.mood(mood); return s;
+}
 function s28(x) {
-  const s = x.s, t = x.t, all = x.word("L26", 3) - x.t0, open = .875 * (1 - tk(s, [[.08, 0], [.7, .5], [all - .08, .985], [all + .02, 1]])), S = LN.lane("WORDS", t, { rain: .75, wet: 1, run: 1, open, lamp: lerp(1, .55, seg(s, .3, all)), crack: .5 * (1 - seg(s, all, all + .5)) });
+  const s = x.s, t = x.t, all = x.word("L26", 3) - x.t0, open = .6 * (1 - tk(s, [[.08, 0], [.7, .45], [all - .08, .985], [all + .02, 1]])), S = LN.lane("WORDS", t, { inside: open > .004 ? beyond(t, x.mood) : "", rain: .75, wet: 1, run: 1, open, lamp: lerp(1, .55, seg(s, .3, all)), crack: .5 * (1 - seg(s, all, all + .5)) });
   const a = S.at("leafTR"), b = S.at("leafBR"), y = 1180, v = (y - a[1]) / (b[1] - a[1]), ex0 = lerp(a[0], b[0], v), u = clamp((s - (all - .5)) / .42), w = u < 1 ? witch("edge", { x: ex0, y, k: lerp(250, 330, seg(s, .1, all)), u, t }) : null;
   const j = s > all ? 5 * Math.exp(-(s - all) * 10) * Math.sin((s - all) * 60) : 0;
   return wrap({ dy: j }, S.back + S.mid + (w ? w.back + w.front + w.handsUnder + w.hands : "") + spray(s + 3, 0, .8) + sheet(t, .6) + S.front + S.light);
@@ -146,10 +152,10 @@ const warmLit = (svg, k, o) => lit(svg, { dir: -1, sh: .05 * k, ink: Math.max(3,
 function ravi27(f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
 function s26(x) {
   const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: 0 });
-  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + .95 * wk, wy + .9 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
-  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 126, ang: -22, open: .8, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
+  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.04 * wk, wy + .8 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
+  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 122, ang: -25, open: .8, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
   const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 752, g), lerp(1120, 1046, g), lerp(300, 212, g)], 172);
-  const hg = clamp((mt - .5) / .42); if (hg > 0) { const H = HG.hug.at(0).people[0]; for (const S of ["L", "R"]) { const h = st.hands[S], z = H.hands[S], B = { p: z.target, aim: z.aim, palm: z.palm ?? [0, 0, 1], pose: z.pose, pole: [1, -.45, 0] }; if (hg >= 1) { const w = within(st, S, B); reach(st, S, w.p, w); } else blendReach(st, S, { p: h.target, aim: h.aim, palm: h.palm ?? [0, 0, 1], pose: h.pose, pole: [1, -.5, 0] }, B, ease(hg), { arc: 0 }); } }   // her arms go round Mom: never a stump
+  const hg = clamp((mt - .46) / .28); if (hg > 0) { const H = HG.hug.at(0).people[0]; for (const S of ["L", "R"]) { const h = st.hands[S], z = H.hands[S], B = { p: z.target, aim: z.aim, palm: z.palm ?? [0, 0, 1], pose: z.pose, pole: [1, -.45, 0] }; if (hg >= 1) { const w = within(st, S, B); reach(st, S, w.p, w); } else blendReach(st, S, { p: h.target, aim: h.aim, palm: h.palm ?? [0, 0, 1], pose: h.pose, pole: [1, -.5, 0] }, B, ease(hg), { arc: 0 }); } }   // her arms go round Mom: never a stump
   st.face = { ...st.face, talk: x.talk("L24", t) };
   const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
   return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><g clip-path="url(#${id}b)">${U.back}${NX.shadowUnder(wx, 1545, 360)}${warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk)}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
