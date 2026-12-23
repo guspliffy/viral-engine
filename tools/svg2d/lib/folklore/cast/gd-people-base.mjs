@@ -27,7 +27,7 @@ export function jakobP(night, fr = 0) {
         for (const u of [0.12, 0.42, 0.74]) if (S.seen(-6, u * i0) > 0.2) { const p = S.pt(-6, u * i0); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(0.034 * k)}" fill="${E.brass}" stroke="${INK}" stroke-width="${f1(w * 0.5)}"/>`; }
         for (const g of [-1, 1]) { const p = S.line([[g * 24, iOf(prop.hip + 0.72)], [g * 36, iOf(prop.hip + 0.74)], [g * 48, iOf(prop.hip + 0.76)]], 0.2); if (p) s += taperLine(p, w * 0.8, { a: 0, b: 0 }); }
         const st = S.line(Array.from({ length: 9 }, (_, i) => [140 + i * 10, iOf(prop.hip + 0.8)]), 0.1); return s + (st ? taperLine(st, w * 1.6, { a: 0, b: 0, col: M.vestL }) : ""); } },
-      collar: (q) => shirtCollar(q, shirt, sk),
+      collar: (q) => { const c = shirtCollar(q, shirt, sk); return c.open === undefined ? c : { ...c, front: c.front.replace(/^<path [^>]*\/>/, "") }; },   // only 10A uses the day body, from the side: no skin wedge in front of the collar (SA)
       arm: { widths: [0.15, 0.142, 0.135, 0.1], cloth: () => ({ f: sk.f, d: sk.s, l: sk.l }), cuff: 0, over: { to: 0.93, widths: [0.225, 0.225, 0.22, 0.2], cloth: () => shirt, cuff: 0.15 } },
       leg: { top: { h: prop.hip + 0.44, w: 0.52, d: 0.375 }, r: [0.3, 0.225, 0.185], hem: 0.92 }, legC: { f: M.trou, d: M.trouD }, foot: { w: 0.18, h: 0.27, ankle: 0.165, shaft: 0.165, up: 0.3, sole: "#2a1a1c", col: () => ({ f: M.boot, d: M.bootD }) } });
   CACHE.set(key, p); return p;
