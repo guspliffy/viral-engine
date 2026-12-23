@@ -47,12 +47,12 @@ const move = (id, view, o, at, q = {}) => ({ id, view, fast: true, dur: q.dur ??
 
 // ---------- 1
 function holdMouth(o) {
-  const { a, b } = o, pa = a.prop, pb = b.prop, wall = o.wall ?? -0.36, lk = o.look ?? -34, bx = 0.33, bz = 0.56;
+  const { a, b } = o, pa = a.prop, pb = b.prop, wall = o.wall ?? -0.36, lk = o.look ?? -34, bx = o.bx ?? 0.44, bz = o.bz ?? 0.68;
   return move("holdMouth", 24, o, (t) => {
     const { yaw, X, C } = place(o), br = Math.sin(t * 2.1) * 0.6, tr = 0.004 * Math.sin(t * 29), e = 0.5 * drift(t, 1), A = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: pa.hw * 1.35, face: faceOf(o, "face", t, 1, { expr: "hushFear", look: [-0.7 + 0.12 * e, 0.05] }), pose: { root: rootOf(pa, -0.03, 0, 0.02), pitch: 2, bend: 3, head: { yaw: lk + 3 * e, nod: 3, tilt: 5 }, breath: br, breathAmp: 0.014, breathSh: 0.05 + 0.012 * br } });
-    const B = standing(b, { t, yaw: yaw + 4, pos: C([bx, 0, bz]), stance: pb.hw * 1.25, face: faceOf(o, "faceB", t, 4, { expr: "startled", look: [-0.8 + 0.1 * drift(t, 3), 0] }), pose: { root: rootOf(pb, -0.02, tr, -0.03), pitch: -3, bend: -1, head: { yaw: lk * 0.42 + 2 * drift(t - 0.12, 1), nod: -2, tilt: 3 }, breath: Math.sin(t * 3.1), breathAmp: 0.018 }, L: { out: 0.09, fwd: 0.12, bend: 0.7 }, R: { out: 0.1, fwd: 0.1, bend: 0.8 } });
-    const m = Hp(B, [0, -0.29, 0.5]), sh = add(J(B).shoulderL, X([0.05, 0.22, 0.14])); reach(A, "R", add(m, [0, tr, 0]), { aim: Hd(B, [1, 0.16, 0.12]), palm: Hd(B, [0, 0, -1]), pose: "cover", pole: [0.95, -0.75, 0.15] });
-    const l = within(A, "L", { p: sh, aim: X([-0.05, -0.8, 0.6]), palm: X([-0.1, -0.55, -0.8]), pose: "chest", pole: [0.35, -1, -0.5] }); reach(A, "L", l.p, l);
+    const B = standing(b, { t, yaw: yaw + 4, pos: C([bx, 0, bz]), stance: pb.hw * 1.25, face: faceOf(o, "faceB", t, 4, { expr: { name: "startled", bi: 0.075, bo: -0.02, open: 1.3 }, look: [-0.72 + 0.1 * drift(t, 3), -0.6] }), pose: { root: rootOf(pb, -0.02, tr, -0.03), pitch: -3, bend: -1, head: { yaw: lk * 0.42 + 2 * drift(t - 0.12, 1), nod: -5, tilt: 3 }, breath: Math.sin(t * 3.1), breathAmp: 0.018 }, L: { out: 0.09, fwd: 0.14, bend: 0.7 }, R: { out: 0.06, fwd: o.rf ?? 0.34, bend: 0.8 } });
+    const m = Hp(B, [-0.02, -0.3, 0.5]), sh = add(J(B).shoulderL, X(o.sh ?? [0.02, 0.17, 0.2])); reach(A, "R", add(m, [0, tr, 0]), { aim: Hd(B, [1, 0.2, 0.1]), palm: Hd(B, [0, 0, -1]), pose: "cover", to: "hold", u: 0.85, pole: [0.95, -0.75, 0.15] });   // a short cupped hand, the thumb along his cheek
+    const l = within(A, "L", { p: sh, aim: X(o.aim ?? [-0.35, -0.75, 0.55]), palm: X(o.palm ?? [-0.35, -0.5, -0.8]), pose: "chest", to: "hold", u: 0.7, pole: o.pole ?? [1, -0.75, -0.3] }); reach(A, "L", l.p, l);
     return { people: [A, B], solids: [], at: { mouth: m, handMouth: m, shoulder: sh, wall: C([0, 0, wall]) } };
   });
 }
@@ -217,7 +217,7 @@ function horror(o) {
   return move("horror", 14, o, (t) => {
     const { yaw, X, C } = place(o), u = soft(t0, t0 + 0.32, t), v = soft(t0 + 0.18, t0 + 0.5, t), hd = soft(t0 - 0.02, t0 + 0.24, t), tr = Math.sin(t * 31) * soft(t0 + 0.3, t0 + 0.7, t), dz = -0.46, foot = (S, w) => ({ ball: [sdOf(S) * P.hw * 1.35, 0.14 * hump(w), 0.47 * P.foot + dz * w], yaw: sdOf(S) * 10, planted: w <= 0 || w >= 1, pitch: 10 * hump(w) });
     const st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 4, { expr: { from: "hope", to: "horror", u: soft(t0 - 0.12, t0 + 0.05, t) }, blink: 0, look: [0.35 * hd, -0.05] }), pose: { root: rootOf(P, -0.05 * v - 0.02 * hump(u), 0.005 * tr, dz * (0.45 * u + 0.55 * v)), feet: { R: foot("R", u), L: foot("L", v) }, pitch: -4 * hump(u), bend: 4 * v, head: { nod: 2 * hd, yaw: 10 * hd, tilt: 1 * tr * 0.5 }, breath: Math.sin(t * 5.5), breathAmp: 0.022, breathSh: 0.07 * v + 0.01 * tr } });
-    for (const S of SIDES) { const sd = sdOf(S), on = S === "R", r = { p: Hp(st, [sd * 0.07, on ? -0.28 : -0.33, on ? 0.56 : 0.49]), aim: Hd(st, [-sd * 0.72, 0.68, 0.05]), palm: Hd(st, [0, 0, -1]), pose: "cover", pole: [0.75, -1, 0.05] }; go(st, S, hanging(st, S), r, soft(t0 + (on ? 0.02 : 0.07), t0 + (on ? 0.38 : 0.46), t), { via: X([sd * 0.22, 0, 0.25]), aimVia: X([0, 0, 0.6]) }); }
+    for (const S of SIDES) { const sd = sdOf(S), on = S === "R", r = { p: Hp(st, [sd * 0.1, on ? -0.31 : -0.35, on ? 0.53 : 0.49]), aim: Hd(st, [-sd * 0.5, 0.86, 0.05]), palm: Hd(st, [0, 0, -1]), pose: "cover", to: "hold", u: 0.7, pole: o.pole ?? [0.3, -1, 0.1] }; go(st, S, hanging(st, S), r, soft(t0 + (on ? 0.02 : 0.07), t0 + (on ? 0.38 : 0.46), t), { via: X([sd * 0.22, 0, 0.25]), aimVia: X([0, 0, 0.6]) }); }
     return { people: [st], solids: [], at: { mouth: Hp(st, [0, -0.3, 0.46]) } };
   }, { dur: 2 });
 }

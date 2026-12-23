@@ -130,7 +130,7 @@ export const ASHA_EXPR = { ...COMMON,
 };
 export const RAVI_EXPR = { ...COMMON, listening: { open: 1.02, low: .04, bi: .03, bo: .01, ms: .05, mw: .72, mo: .02 },
   joy: { open: 1.14, low: .06, bi: .034, bo: .026, ba: .016, mo: .11, mw: 1.24, ms: .5, lau: 1, bl: 1 }, hope: { open: 1.1, low: .02, bi: .044, bo: .004, ba: .006, mo: .03, mw: .66, mr: .4, ms: .3, bl: .8 }, giggle: { open: .9, low: .2, bi: .024, bo: .014, ba: .02, mo: .1, mw: 1.1, ms: .4, hap: 1, shut: 1, lau: 1, bl: 1.1 },
-  proud: { open: .82, low: .18, bi: .018, bo: .014, ms: .95, mw: 1.1, bl: .9 }, startled: { open: 1.26, low: -.1, bi: .036, bo: .022, ba: .012, mo: .05, mw: .5, mr: 1, ms: 0, iris: .84, bl: .4 }, horror: { open: 1.36, low: -.18, bi: .056, bo: .004, ba: .006, mo: .07, mw: .56, mr: .9, ms: -.2, iris: .7, bl: 0 },
+  proud: { open: .82, low: .18, bi: .018, bo: .014, ms: .95, mw: 1.1, bl: .9 }, startled: { open: 1.26, low: -.1, bi: .036, bo: .022, ba: .012, mo: .05, mw: .5, mr: 1, ms: 0, iris: .84, bl: .4 }, horror: { open: 1.42, low: -.24, bi: .085, bo: -.022, ba: .01, mo: .07, mw: .56, mr: .9, ms: -.2, iris: .7, bl: 0 },
   serious: { open: .96, bi: -.002, bo: -.004, ms: -.08, mw: .62, press: .4 }, sad: { open: .92, low: .14, bi: .054, bo: -.026, ms: -.44, mw: .6, bl: .5 },
 };
 export const MOM_EXPR = { ...COMMON, calm: { open: .9, low: .08, ms: .4, mw: .95 },
