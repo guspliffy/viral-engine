@@ -10,8 +10,7 @@ import * as F from "./ty-feet.mjs";
 import { mamaLying } from "./ty-mama.mjs";
 import { camera, scene } from "../base/figure.mjs";
 import { MOVES } from "../base/moves.mjs";
-import { makeMama } from "../base/people/toyol.mjs";
-import { makeEmil } from "../base/people/sandman.mjs";
+import { makeMama, makeAdi } from "../base/people/toyol.mjs";
 const REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const { M, E, lerp, clamp } = TY;
@@ -38,7 +37,7 @@ const SHEETS = {
     await sheet("mama-heads", 1855, 1340 + 300 * Math.ceil(Ex.length / 7), s, +(process.env.MAX ?? 1200));
   },
   async bodies() {
-    TY.mood("soft"); const mom = makeMama(), kid = makeEmil({ id: "adi" }), w = 260, h = 440; let s = "", i = 0;
+    TY.mood("soft"); const mom = makeMama(), kid = makeAdi(), w = 260, h = 440; let s = "", i = 0;
     const put = (name, mv, t, yaw, state = 0, k = 58, y = 405, tilt = .1, x = 0, face) => { const f = mv.at(t); mom.state = state; if (face) for (const p of f.people) if (p.P === mom) p.face = { ...p.face, ...face }; s += cell((i % 8) * w, Math.floor(i / 8) * h, w, h, scene(f.people, f.solids, camera({ x: 128 + x, y, k, yaw, tilt })).svg, name, null, teal); i++; };
     const st = MOVES.stand({ a: mom }); for (const [n, y, q] of [["stand 0", 0, 0], ["30, pale", 30, 1], ["-35, grey", -35, 2], ["85", 85, 0], ["-120", -120, 0], ["180", 180, 0]]) put(n, st, 1, y, q);
     const lift = MOVES.carry({ a: mom, b: kid }), sitT = MOVES.table({ a: mom, sit: "chin" }), both = MOVES.bothHands({ a: mom, b: kid }), fl = MOVES.sitFloor({ a: mom }), kn = MOVES.kneel({ a: mom }), hk = MOVES.hugKneel({ a: mom, b: kid }), sq = MOVES.crouch({ a: mom }), stir = MOVES.stir({ a: mom });
@@ -54,6 +53,20 @@ const SHEETS = {
     const facev = (o, name, x, w, h, y = 0) => { TY.mood("lamp"); const r = L("face", o); s += cell(x, y, w, h, `<rect width="1080" height="1920" fill="${M.sheetD}"/>` + pil(560, 900, 560, 420) + r.back + r.front + r.hands, name, [0, 330, 1080, 1590]); };
     facev({ expr: "calmEyesOpen" }, "face, awake (4)", 1260, 420, 560); facev({ expr: "hush", hush: 1, look: [-.8, 0] }, "face, hush", 1680, 660, 980); facev({ expr: "calmEyesOpen", hush: .5, look: [-.8, 0] }, "hush .5", 0, 400, 560, 980); facev({ expr: "hush", hush: 1, talk: .7, look: [-.8, 0] }, "hush, talks", 400, 400, 560, 980);
     await sheet("mama-lying", 2340, 1540, s, +(process.env.MAX ?? 1200));
+  },
+  // the real pictures: room (C), creature (A), blanket + bowl (D), Mama and the feet
+  async scene() {
+    const TH = await import("../../legend-toy-house.mjs"), PR = await import("../../legend-toy-props.mjs"), T = await import("./toyol.mjs"), V = TP.VIEWS; let s = "", i = 0;
+    const put = (name, svg) => { s += cell(i * 440, 0, 440, 780, svg, name, [0, 0, 1080, 1920]); i++; };
+    const inBed = (last, mood, fo, mo) => { TY.mood(mood); const H = TH.room("BED", 1, { lamp: 1 }), B = V.BED, F0 = last ? B.footMomLast : B.footMom0, m = mamaLying("bed", { t: 1, ...mo, rim: { side: 1, a: .7 } }), f = F.foot(last ? "heldLast" : "held", F.spot(F0, { t: 1, rim: { a: .8 }, glow: .7, ...fo })), z = last ? B.toyLast : B.toyFrame0;
+      const it = T.toyolFront({ ...z, coat: .55, jaw: .7, t: 1, armL: { to: [f.at.sole[0] - 40, f.at.sole[1] + 40], hand: "hold" }, armR: { to: [f.at.ankle[0] + 40, f.at.ankle[1] + 40], hand: "hold" } }), cv = PR.cover("BED", "mom", { from: F0.from }), pick = (c, n) => typeof c === "string" ? (n === "front" ? c : "") : c[n] ?? "";
+      const a = last ? F.foot("heldLast", F.spot(B.footAdiLast, { who: "adi", drop: 1, t: 1 })) : null;
+      return H.out + H.back + it.back + it.armsBehind + it.head + H.mid + m.back + m.front + it.armsFront + it.under + f.foot + (a ? a.foot + a.marks : "") + pick(cv, "back") + pick(cv, "front") + m.hands + it.over + f.marks + H.front + H.light + TY.grade() + TY.vignette(); };
+    put("BED, frame 0", inBed(false, "lamp", { drop: 1 }, { expr: "asleep" })); put("BED, three dots", inBed(false, "cold", { dots: 3, state: 1 }, { state: 1, yaw: 34, expr: "calmEyesOpen" })); put("BED, last", inBed(true, "lamp", { drop: 1, state: 1 }, { turn: true, state: 1 }));
+    TY.mood("lamp"); { const H = TH.room("MAMA", 1, { lamp: 1 }), r = mamaLying("face", { t: 1, expr: "hush", hush: 1, look: [-.8, 0], rim: { side: -1, a: .7 } }); put("MAMA", H.out + H.back + H.mid + r.svg + H.front + H.light + TY.grade() + TY.vignette()); }
+    TY.mood("moon"); { const H = TH.room("SIDE", 1, {}), r = mamaLying("side", { t: 1, expr: "asleep", arm: "hang", state: 2 }), c = PR.cover("SIDE", "mom", {}); put("SIDE", H.out + H.back + H.mid + r.back + r.front + (typeof c === "string" ? c : (c.back ?? "") + F.foot("side", { dots: 5, state: 2 }).svg + (c.front ?? "")) + r.hands + H.front + H.light + TY.grade() + TY.vignette()); }
+    TY.mood("cold"); { const H = TH.room("FOOT", 1, { lamp: 1 }), f = F.foot("front", { dots: 5, state: 2, rim: { a: .8 }, glow: .5 }); put("FOOT", H.out + H.back + H.mid + f.svg + (PR.bowl("mom", 800, 1560, 380, { n: 4 }).svg ?? "") + H.front + H.light + TY.grade() + TY.vignette()); }
+    await sheet("mama-scene", i * 440, 780, s, +(process.env.MAX ?? 1200));
   },
   async feet() {
     TY.mood("lamp"); const B = TP.VIEWS.BED, sp = F.spot, bed = `<rect x="-900" y="1300" width="4000" height="900" fill="${M.sheetD}"/>`, X = (view, o) => F.foot(view, { t: 1, ...o }).svg, q = (x, y, r) => `<path d="M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}" stroke="#0ff" stroke-width="2"/>`;

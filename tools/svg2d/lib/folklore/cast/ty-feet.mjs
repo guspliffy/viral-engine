@@ -12,6 +12,7 @@
 //          own       TENT 21, 22: BOTH his feet as he sees them. { x: 540 (middle between them), y: 1395 (the two big toes), w: 620, who: "adi" } = SPOTS.own; curl [left, right] or one number; dots / drop are for his right big toe (screen right);
 //                    hem: true (default) draws the check sarong at the bottom. at.toes = 10 points in the order IT taps them: little toe -> big toe, his right foot (screen right), then his left (screen left) little -> big. at.bigToeL, at.bigToeR.
 //          out       EDGE 30: comes out from under the cloth. out 0 (hidden) .. 1 (all of it), edge: [[x, y], [x, y]] = the blanket's edge as a line, the foot shows only on the far side of it from `from`, with a shadow under the cloth. SPOTS.out
+//                    out and edge work for held, heldLast, front and side too (11: her foot slides back under the blanket: out 1 -> 0; the hand pulls it out again: 0 -> 1, the ankle first).
 //          side      SIDE 5, 19: straight from the side, heel on the bed, toes up. SPOTS.side. The leg runs to `from`.
 //   drop(x, y, r, { t, tremble, a }) = the bead alone (x, y = the point it sits on).     Weight: 5-9 KB a foot.
 // Pure functions of (t, numbers).
@@ -67,7 +68,7 @@ function one(view, st) {
   const wt = (q) => (v.w0 * .92 + .045 * sm(.15, .9, q) - .012 * sm(1, 1.5, q)) * slim, wb = (q) => (v.w0 * .86 + (adi ? .085 : .115) * sm(.12, .95, q) - .03 * sm(1.1, 1.7, q)) * slim, at = (q, h) => [A[0] + (d[0] * q + up[0] * h) * len, A[1] + (d[1] * q + up[1] * h) * len];
   const Q = [.3, .55, .85, 1.2, 1.6].filter((q) => q < end - .1).concat(end), topL = Q.map((q) => at(q, wt(q))), botL = Q.map((q) => at(q, -wb(q)));
   const top = v.top.map(W), body = v.body.map(W);
-  const outer = [...body, ...botL], inner = [...top, ...topL], all = path([[...body[0], 1], ...body.slice(1), ...botL.slice(0, -1), [...botL.at(-1), 1], [...topL.at(-1), 1], ...topL.slice(0, -1).reverse(), ...top.slice(1).reverse(), [...top[0], 1]]);
+  const outer = [...body, ...botL], inner = [...top, ...topL], web = v.toes.map(([bx, by, tx, ty]) => W([lerp(bx, tx, .22), lerp(by, ty, .22)])), all = path([[...body[0], 1], ...body.slice(1), ...botL.slice(0, -1), [...botL.at(-1), 1], [...topL.at(-1), 1], ...topL.slice(0, -1).reverse(), ...top.slice(1).reverse(), [...top[0], 1], ...web.slice().reverse().map((p) => [...p, 1])]);
   // ---- toes ----
   const tips = [], toeArt = v.toes.map(([bx, by, tx, ty, r], i) => {
     const z = i ? 1 : .8, cu = curl * z, sp = spread * [-.03, .0, .012, .028, .045][i], wig = .004 * Math.sin(t * 1.1 + i * .8 + (st.seed ?? 3)), R = r * (i ? fat : 1 + (fat - 1) * .6), T = [tx - (view === "side" ? .1 : .035) * cu + sp + wig, ty + short * (i ? 1 : .6) + (i ? .1 : .075) * cu], dx = T[0] - bx, dy = T[1] - by, l = Math.hypot(dx, dy) || 1, e = [dx / l, dy / l], n = [-e[1], e[0]], K = (a, b) => W([bx + e[0] * a * l + n[0] * b * R, by + e[1] * a * l + n[1] * b * R]), X = (a, b) => W([T[0] + e[0] * a * R + n[0] * b * R, T[1] + e[1] * a * R + n[1] * b * R]);
@@ -89,6 +90,7 @@ function one(view, st) {
   if (st.glow) ins += fillP(path([...shadeLow, ...shadeLow.map((p, i) => [p[0] - (i < 5 ? -.018 : 0) * len * m, p[1] - .022 * len]).reverse()]), E.rim, .75 * st.glow);
   if (st.rim) ins += stroke([...top, ...topL], Math.max(6, .03 * len), st.rim.col ?? E.moonRim, st.rim.a ?? .9);
   let fold = stroke(pts(v.bone), .013 * len, mix(SK.s, E.ink, .3)) + stroke([[v.bone[0][0] - .03, v.bone[0][1] + .05], [v.bone[0][0] - .012, v.bone[0][1] + .1]].map(W), .01 * len, mix(SK.s, E.ink, .2), .8);
+  if (big) { const L0 = mix(sole, '#ffffff', .3); fold += stroke([[-.2, -.2], [-.212, -.13], [-.19, -.07]].map(W), .022 * len, L0, .7) + stroke([[-.1, .4], [-.06, .45], [0, .468]].map(W), .02 * len, L0, .55) + [[.02, -.1, .03], [.05, .02, -.02], [.0, .16, .02], [.07, .3, .01], [-.09, -.02, .02]].map(([a, b, c], i) => stroke([[a, b], [a + .03, b + c * .5], [a + .065, b + c]].map(W), .009 * len, i % 2 ? SK.s : mix(sole, SK.blush, .5), .5)).join(""); }
   if (big) fold += stroke([[-.14, -.06], [-.06, -.035], [.02, -.045]].map(W), .008 * len, SK.s, .9) + stroke([[-.06, .47], [0, .485], [.05, .47]].map(W), .007 * len, SK.s, .9);
   if (adi) { const p = at(.62, .06), q = (a, b) => [p[0] + (d[0] * a + up[0] * b) * len, p[1] + (d[1] * a + up[1] * b) * len], sc = mix(SK.s, E.ink, .22); fold += stroke([q(-.09, .05), q(0, .01), q(.1, -.05)], .015 * len, sc) + stroke([q(-.05, -.0), q(.03, -.035), q(.09, -.075)], .011 * len, sc); }     // the scratch on his shin
   const legShape = fillP(all, lit) + clipped(all, ins), ink = inkP(path(outer, false), lw) + inkP(path(inner, false), lw);
@@ -140,11 +142,11 @@ export function foot(view, st = {}) {
   if (view === "own") { const r = own(st); return { ...r, svg: r.foot + r.marks }; }
   const base = view === "heldLast" || view === "out" ? "held" : view; if (!V[base]) throw new Error(`ty-feet: no view "${view}" (have held, heldLast, front, own, out, side)`);
   let q = { ...(SPOTS[view] ?? {}), ...st }; if (view === "heldLast") q = { ...q, rot: (st.rot ?? 0) + 5 };
-  if (view !== "out") { const r = one(base, q); return { ...r, svg: r.foot + r.marks }; }
+  if (view !== "out" && st.out === undefined && !st.edge) { const r = one(base, q); return { ...r, svg: r.foot + r.marks }; }
   // from under the cloth: the whole leg slides along its own direction, nothing is cut but by the cloth's edge
   const u = clamp(st.out ?? 1), dx = q.from[0] - q.x, dy = q.from[1] - q.y, l = Math.hypot(dx, dy) || 1, s = (1 - u) * q.len * 1.25, o = [dx / l * s, dy / l * s]; q = { ...q, x: q.x + o[0], y: q.y + o[1], from: [q.from[0] + o[0], q.from[1] + o[1]] };
-  const r = one("held", q); if (!q.edge) return { ...r, svg: r.foot + r.marks };
-  const [a, b] = q.edge, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, n = [-ey / el, ex / el], f = [st.from ?? SPOTS.out.from][0], sg = (f[0] - a[0]) * n[0] + (f[1] - a[1]) * n[1] > 0 ? -1 : 1, far = 3000, P = (p, k, h) => [p[0] + ex / el * k + n[0] * sg * h, p[1] + ey / el * k + n[1] * sg * h];
+  const r = one(base, q); if (!q.edge) return { ...r, svg: r.foot + r.marks };
+  const [a, b] = q.edge, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, n = [-ey / el, ex / el], f = st.from ?? SPOTS[view]?.from ?? SPOTS.out.from, sg = (f[0] - a[0]) * n[0] + (f[1] - a[1]) * n[1] > 0 ? -1 : 1, far = 3000, P = (p, k, h) => [p[0] + ex / el * k + n[0] * sg * h, p[1] + ey / el * k + n[1] * sg * h];
   const cd = `M${[P(a, -far, 0), P(b, far, 0), P(b, far, far), P(a, -far, far)].map((p) => p.map(R1).join(" ")).join("L")}Z`, sh = r.foot + stroke([P(a, -40, 6), P(a, el / 2, 10), P(b, 40, 6)], .09 * q.len, E.ink, .3);
   return { ...r, foot: clipped(cd, sh), marks: clipped(cd, r.marks), svg: clipped(cd, sh + r.marks) };
 }
