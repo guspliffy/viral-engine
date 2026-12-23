@@ -61,10 +61,10 @@ const bed = (id, a, b, db, why, { take = 0, pre = "", fi = 0.4, fo = 0.4 } = {})
   addAt(B, o, a); row(id + (take ? "#" + take : ""), a, `mean ${db}`, why);
 };
 // glass bangles: several glass clinks, pitched up, a thin ring behind them
-const bangles = (t, db, why, { n = 4, gap = 0.07, up = 1.6, far = false, bus = X } = {}) => {
+const bangles = (t, db, why, { n = 4, gap = 0.07, up = 1.6, far = false, ring = -9, bus = X } = {}) => {
   const room = far ? "aecho=0.8:0.7:53|97:0.35|0.2," : "";
   for (let i = 0; i < n; i++) one("s2-marble", t + i * gap + (i % 2) * 0.017, db - (i % 3) * 2.5, why, { take: [0, 2, 5, 1][i % 4], len: 0.35, rate: up + (i % 3) * 0.11, pre: "highpass=f=1500," + room, fo: 0.12, bus, log: i === 0 });
-  one("s2-ring", t + 0.01, db - 9, why, { len: 0.55 + n * gap, rate: up * 0.9, pre: "highpass=f=2000," + room, fo: 0.3, bus, log: false });
+  one("s2-ring", t + 0.01, db + ring, why, { len: 0.55 + n * gap, rate: up * 0.9, pre: "highpass=f=2000," + room, fo: 0.3, bus, log: false });
 };
 const drip = (t, db, k, bus = X, why = "water off her") => one("vl-drip", t, db, why, { take: k % 8, len: 0.4, rate: 0.9 + (k % 3) * 0.06, pre: "highpass=f=500,lowpass=f=6000", fo: 0.15, bus });
 const scratch = (t, db, len, why, take = 0, o = {}) => one("bs-nails-wood", t, db, why, { take, len, pre: "highpass=f=700,lowpass=f=9000", fi: 0.02, fo: Math.min(0.15, len / 2), ...o });
@@ -217,7 +217,7 @@ one("vl-drip", S(26, 1.5), -24, "umbrella drips", { take: 2, len: 0.4 });
 // 27: the hug; the umbrella; the hand; ONE clink; the finger
 one("wood-clatter", S(27, 0.1), -15, "umbrella drops", { take: 0, len: 0.6 }); one("cloth-flap", S(27, 0.12), -24, "umbrella cloth", { len: 0.35, skip: 2.3 });
 cloth(S(27, 0.2), -24, "she kneels", 0, 0.45);
-bangles(S(27, 0.55), -9, "ONE bangle clink", { n: 2, gap: 0.05, up: 1.55 });
+bangles(S(27, 0.55), -4, "ONE bangle clink", { n: 2, gap: 0.05, up: 1.55, ring: -5 });
 one("hand-pat", S(27, 0.6), -22, "hand lies down", { take: 2, len: 0.2 });
 one("iz-knuckle", S(27, 1.02), -20, "finger unrolls", { take: 0, len: 0.2 }); one("iz-knuckle", S(27, 1.38), -23, "finger unrolls", { take: 2, len: 0.2 }); scratch(S(27, 1.45), -30, 0.7, "up her spine", 2);
 drip(S(27, 2.0), -24, 2, X, "water down dress"); drip(S(27, 2.55), -26, 6, X, "water down dress");
@@ -225,7 +225,7 @@ feet(S(27, 2.45), -23, "Ravi steps back", 1); one("s2-scared", S(27, 2.85), -24,
 // 28: the door swings shut; the latch on "all"
 one("door-creak-real", S(28, 0.08), -14, "door creaks shut", { take: 0, len: 1.35, pre: "highpass=f=200", fi: 0.08, fo: 0.3 });
 scratch(S(28, 1.05), -24, 0.3, "finger slips in", 1);
-one("bs-latch", W("L26", 3), -5, "latch falls: all", { take: 2, len: 0.45, at: "hit" }); one("thump-wood", W("L26", 3), -15, "door meets frame", { take: 0, len: 0.3, pre: "lowpass=f=900", at: "hit" });
+one("bs-latch", W("L26", 3), -5, "latch falls: all", { take: 0, len: 0.45, at: "hit" }); one("thump-wood", W("L26", 3), -15, "door meets frame", { take: 0, len: 0.3, pre: "lowpass=f=900", at: "hit" });
 
 // ---- SCORE (tune.py stems): mean dBFS of the sounding part; rv = small room echo; no tail on the dead stops
 const ST = `${OUT}/stems`, MAN = JSON.parse(readFileSync(`${ST}/manifest.json`, "utf8"));
@@ -238,7 +238,7 @@ music("hit1", -17, "tense low hit", ""); music("violin3", -26, "tender single vi
 music("sting6a", -20, "sting with knock"); music("sting6b", -21, "sting with knock"); music("pulse7", -23, "she comes pulse", ""); music("high8", -32, "thin high string");
 music("flute10", -21, "tune, wrong note"); music("flute11", -22, "Mom's tune whole"); music("pad11", -33, "bed under rhyme"); music("flute12", -26, "thin, unfinished tune");
 music("flute13", -29, "witch has it", "apad=pad_dur=0.1"); music("flute14", -20, "tune finished, wrong"); music("cello14", -20, "deep and beautiful");
-music("climb15", -21, "half steps up", ""); music("hit17", -11, "biggest hit, strings"); music("jerks17", -14, "jerks with finger", "");
+music("climb15", -21, "half steps up", ""); music("hit17", -11, "biggest hit, strings"); music("jerks17", -17, "jerks with finger", "");
 music("march18", -20, "sure little march"); music("two19", -23, "two notes only"); music("low20", -26, "very low string"); music("drive21", -19, "strings drive on", "");
 music("far24", -27, "far lone flute", RVL); music("rise25", -20, "almost happy rise", "");
 music("chord26", -20, "full warm chord"); music("flute26", -18, "the tune, beautiful"); music("violin26", -23, "violin with tune"); music("slide27", -23, "one string slides");
@@ -251,6 +251,8 @@ for (let i = idx(E(28, -0.3)); i < N; i++) M[i] *= Math.max(0, 1 - (i - idx(E(28
 // ---- named silences: everything but the voice and the 13 water goes down 34 dB
 const SILENT = [["5 after snap", S(5, 0.15), S(5, 0.45)], ["8 after knock", S(8, 0.24), S(8, 0.54)], ["13 nothing but water", W("L13", 6, 0.02, true), W("L13", 7, -0.02)], ["17 kind face", S(17, 0), S(17, 0.35)]];
 for (const [, a, b] of SILENT) for (const bus of [M, X, B]) for (let i = idx(a - 0.015); i < idx(b + 0.015); i++) { const t = i / SR, k = Math.min(1, (t - (a - 0.015)) / 0.015, (b + 0.015 - t) / 0.015); bus[i] *= lin(-34 * Math.max(0, k)); }
+
+for (const bus of [M, B]) for (let i = idx(S(27, 0.4)); i < idx(S(27, 1.0)); i++) { const t = i / SR - S(27, 0.4); bus[i] *= lin(-5 * Math.min(1, t / 0.1, (0.6 - t) / 0.2)); }   // room for the one clink
 
 // ---- DUCK: per line, deepen until the margins hold (music 8 dB under, rest 6 / 7 dB under in 1-4 kHz)
 const biq = (a, type, f, q = 0.707) => { const w = (2 * Math.PI * f) / SR, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al, o = new Float32Array(a.length);
@@ -274,7 +276,7 @@ for (let pass = 0; pass < 12; pass++) {
     if (mUnder < 8.8) { depth[id][0] += 9.1 - mUnder; bad++; }
     else if (margin < need) {
       const each = [v - spanDb(mb, l), v - spanDb(sb, l)];                        // which bus is too loud among the words
-      for (const k of [0, 1]) if (each[k] < need + 2) depth[id][k] += (need + 2 - each[k]) * 0.7; bad++;
+      for (const k of [0, 1]) if (each[k] < need + 3.2) depth[id][k] += (need + 3.2 - each[k]) * 0.6; bad++;
     }
     l.mUnder = mUnder; l.margin = margin;
   }
