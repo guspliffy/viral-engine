@@ -32,13 +32,13 @@ const bump = (u) => (u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u));
 const ASHA = makeAsha(), RAVI = makeRavi(), MOM = makeMom({ bag: true }), MOM2 = makeMom({ bag: true });
 const MV = { stand: MOVES.stand({ a: ASHA }), standR: MOVES.stand({ a: RAVI }), proud: [0, 1, 2, 3].map((n) => N.proud({ a: ASHA, n })) };
 
-// ---------- light on people: a hard-edged violet shadow side, a thin rim on the light's side (dir 1 = light from screen right)
+// ---------- light on people: a hard-edged violet shadow side, a thin rim on the light's side (dir 1 = light from screen right); cast [dx, dy] = their shadow on the wall behind them
 function lit(svg, o = {}) {
   if (!svg) return ""; const id = NB.uid("l"), dir = o.dir ?? 1, w = o.w ?? 4, sh = (o.sh ?? 16) * dir;
   return `<filter id="${id}" filterUnits="userSpaceOnUse" x="-160" y="-160" width="1400" height="2240" color-interpolation-filters="sRGB">` +
     `<feOffset in="SourceAlpha" dx="${r1(sh)}" dy="${r1(-Math.abs(sh) * 0.4)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="b"/><feFlood flood-color="${o.dark ?? "#2a1a5c"}" flood-opacity="${o.amt ?? 0.42}"/><feComposite in2="b" operator="in" result="s"/>` +
     `<feMorphology in="SourceAlpha" operator="erode" radius="${o.ink ?? 6}" result="e"/><feOffset in="e" dx="${-w * dir}" dy="${r1(w * 0.4)}" result="eo"/><feComposite in="e" in2="eo" operator="out" result="r"/><feFlood flood-color="${o.col ?? mix(E.flame, E.flameCore, .45)}" flood-opacity="${o.rim ?? 0.8}"/><feComposite in2="r" operator="in" result="rr"/>` +
-    `<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="rr"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`;
+    (o.cast ? `<feOffset in="SourceAlpha" dx="${o.cast[0]}" dy="${o.cast[1]}" result="co"/><feFlood flood-color="${o.dark ?? "#2a1a5c"}" flood-opacity="${o.castA ?? .3}"/><feComposite in2="co" operator="in" result="cs"/>` : "") + `<feMerge>${o.cast ? '<feMergeNode in="cs"/>' : ""}<feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="rr"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`;
 }
 const cam = (st, at, yaw, o = {}) => camAt(st, at, { yaw, lt: 1, ...o });
 const paint = (people, c, o) => lit(scene(Array.isArray(people) ? people : [people], o?.solids ?? [], c).svg, { sh: 0.05 * c.k, ink: Math.max(3, 0.02 * c.k), w: Math.max(2.4, 0.012 * c.k), ...o });
@@ -55,7 +55,7 @@ const poly = (P) => "M" + P.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + "Z
 // =====================================================================================================================================
 const T10 = { turn: 1.02, tap: 3.18 };
 function s10(x) {
-  const s = x.s, t = x.t, go = x.word("L10", 5) - x.t0 + .85, S = LN.lane("EVE", t, { strokes: lerp(.4, 1, clamp(s / T10.turn)), marks: 2, wind: .15, dust: 0 });
+  const s = x.s, t = x.t, go = x.word("L10", 9) - x.t0, S = LN.lane("EVE", t, { strokes: lerp(.4, 1, clamp(s / T10.turn)), marks: 2, wind: .15, dust: 0 });
   const mAt = [548, 960, 205], W1 = LN.pen(S, .9999);
   const mvm = (o) => N.chalkTeach({ a: MOM, b: ASHA, turn: T10.turn, tap: T10.tap, bx: 1.5, bz: 1.35, ...o });
   const c = cam(mvm({}).at(2.3).people[0], mAt, 8), to = onScreen(c, W1, 0), from = onScreen(c, LN.pen(S, .4), 0), f = mvm({ from, to }).at(s), [A, B] = f.people;
@@ -64,9 +64,10 @@ function s10(x) {
   A.face = { ...A.face, expr: ex(s, [[0, "loving"], [T10.turn, "serious", .3], [2.75, "playful", .3], [3.6, "loving", .5]]), talk: x.talk("L10", t), light: -1 };
   B.face = { ...B.face, expr: ex(s, [[0, "calm"], [1.5, "nod", .4], [T10.tap, { name: "happyShut", ms: .4 }, .08], [T10.tap + .3, "nod", .3], [T10.tap + .9, "proud", .5]]), look: [tk(s, [[0, -.85], [T10.turn + .1, -.85], [T10.turn + .5, -.5]]), tk(s, [[0, -.05], [T10.turn + .1, -.05], [T10.turn + .5, -.45]])], nose: { chalk: s > T10.tap ? 1 : 0 }, light: -1 };
   const ck = held("chalk", MOM, "R", [h, tp], (cc) => { const a = cc.px(tp), b = cc.px(h); return NX.chalk({ x: a[0], y: a[1], k: 200, len: .26, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3, dust: s < T10.turn || Math.abs(s - T10.tap - .15) < .15 ? 1 : 0, t }).svg; });
-  // the listener on the roof: quite still, then pulled forward by her head
-  const u = lerp(.12, 1, dragged(s, [[0, 0], [go - .1, .55, .7], [go + .95, 1, .9]])), [wx, wy, wk] = V.EVE.people.witch, w = witch("roof", { x: wx + 40, y: wy + 4, k: wk, u, t, points: { on: seg(s, go, go + .4), size: 1.5, look: [-.4, .9] }, rim: [-.4, -1], trail: [0, -14 * bump((s - go) / 1.6)] });
-  return wrap({ z: lerp(1, 1.045, ease(x.u)), at: [560, 900] }, S.back + lit(w.back + w.front + w.handsUnder + w.hands, { dir: -1, sh: 9, ink: 4, w: 3, amt: .5, col: M.sky2 }) + S.mid + longShadow(A, c) + longShadow(B, c) + paint([B, A], c, { solids: [ck], dir: -1, sh: 13, col: M.sky2, rim: .85, amt: .34 }) + S.front + S.light);
+  // the listener on the roof: first only a yellow hump behind the ridge; then the head pulls her over it, down to the eaves
+  const q = (l) => dragged(s, [[0, 0], [go - .15, .5, .6], [go + .8, 1, .8]], l), u = q(.1), [wx, wy, wk] = V.EVE.people.witch, up = q(0), oy = lerp(132, 6, clamp(up * 1.6)), clipY = up <= 0 ? 497 : lerp(497, 1100, clamp(up * 2.2)), id = NB.uid("r");
+  const w = witch("roof", { x: wx + 40, y: wy + oy, k: wk, u: lerp(.1, 1, u), t, points: { on: seg(s, go + .1, go + .5), size: 1.7, look: [-.4, .9] }, rim: [-.4, -1], trail: [0, -22 * (q(.1) - q(.37))] });
+  return wrap({ z: lerp(1, 1.045, ease(x.u)), at: [560, 900] }, S.back + `<clipPath id="${id}"><rect x="-200" y="-300" width="1500" height="${r1(clipY + 300)}"/></clipPath><g clip-path="url(#${id})">${lit(w.back + w.front + w.handsUnder + w.hands, { dir: -1, sh: 9, ink: 4, w: 3, amt: .5, col: M.sky2 })}</g>` + S.mid + paint([B, A], c, { solids: [ck], dir: -1, sh: 13, col: M.sky2, rim: .85, amt: .34, cast: [58, 26], castA: .26, dark: "#3a1a48" }) + S.front + S.light);
 }
 const longShadow = (st, c, l = 3.2) => { const J = solved(st).J, a = c.px(J.ballL), b = c.px(J.ballR), x = (a[0] + b[0]) / 2, y = Math.max(a[1], b[1]), k = c.k; return `<path d="${poly([[x - .5 * k, y - .06 * k], [x + .3 * k, y - .16 * k], [x + l * k, y - .5 * k], [x + (l + .3) * k, y - .34 * k], [x + .5 * k, y + .12 * k], [x - .4 * k, y + .1 * k]])}" fill="#3a1a48" opacity=".42"/>`; };
 
@@ -76,7 +77,7 @@ const longShadow = (st, c, l = 3.2) => { const J = solved(st).J, a = c.px(J.ball
 const W12 = N.umbrellaWalk({ a: MOM, turn: .3, stay: .5 });
 function s12A(x) {
   const s = x.s, t = x.t, S = LN.lane("LANE", t, {}), f = W12.at(s), st = f.people[0], f0 = W12.at(.5), [mx, my, k] = V.LANE.people.mom;
-  const c = cam(f0.people[0], [mx, my, k * 1.45], 172, { tilt: .55 }); st.face = { ...st.face, light: -1 };
+  const c = cam(f0.people[0], [mx - 20, my + 90, k * 1.12], 152, { tilt: .5 }); st.face = { ...st.face, light: -1 };
   return wrap({ z: lerp(1.0, 1.05, x.s / 1.13), at: [540, 1000] }, S.back + longShadow(st, c, 4.6) + contact(st, c) + paint(st, c, { dir: -1, sh: 5, col: M.sky2, amt: .34 }) + S.mid + S.front + S.light);
 }
 
@@ -89,22 +90,22 @@ function s18(x) {
   pose(st, { head: { yaw: st.pose.head.yaw + (n === 0 ? 0 : 0) } }); st.face = { ...st.face, light: -1 };
   // the moon goes on: the roof's shadow and one slanting patch of light stand elsewhere every night
   const mx = [-260, 20, 330, 640][n], L = poly([[mx, 420], [mx + 330, 420], [mx + 620, 2060], [mx + 60, 2060]]), D = poly([[-140, 420], [1220, 420], [1220, [640, 590, 540, 500][n]], [-140, [540, 560, 590, 620][n]]]);
-  return wrap({ z: lerp(1.0, 1.04, x.u), at: [480, 1000] }, S.back + `<path d="${D}" fill="${M.sky}" opacity=".3"/><path d="${L}" fill="${M.moonC}" opacity=".16"/>` + S.mid + paint(st, c, { dir: -1, sh: 20, col: M.moonC, rim: .9 }) + S.front + S.light);
+  return wrap({ z: lerp(1.0, 1.04, x.u), at: [480, 1000] }, S.back + `<path d="${D}" fill="#2a1a5c" opacity=".2"/><path d="${L}" fill="${M.moonC}" opacity=".18"/>` + S.mid + paint(st, c, { dir: -1, sh: 20, col: M.moonC, rim: .9, cast: [96, 44], castA: .24 }) + S.front + S.light);
 }
 
 // =====================================================================================================================================
 // 19 DUSK: the promise under the red umbrella
 // =====================================================================================================================================
-const W19 = N.umbrellaWalk({ a: MOM, turn: 1.42, stay: .75 }), WAVE = MOVES.wave ? MOVES.wave({ a: RAVI, stay: true }) : MV.standR;
+const W19 = N.umbrellaWalk({ a: MOM, turn: 1.2, stay: 1.0 }), WAVE = MOVES.wave ? MOVES.wave({ a: RAVI, stay: true }) : MV.standR;
 function s19(x) {
-  const s = x.s, t = x.t, bolt = s > 2.3 && s < 2.5 ? (s < 2.37 ? 1 : s < 2.42 ? .35 : .85) : 0, gust = .35 + .65 * bump((s - 1.1) / 1.1), S = LN.lane("DUSK", t, { open: .3, wind: gust, bolt, marks: 0 });
-  const f = W19.at(s), st = f.people[0], f0 = W19.at(1.6), [mx, my, k] = V.DUSK.people.mom, c = cam(f0.people[0], [mx, my, k], -128);
-  c.x += 0; st.face = { ...st.face, expr: ex(s, [[0, "hurry"], [1.2, "smileBack", .35], [2.3, "hurry", .4]]), talk: x.talk("L18", t), light: 1 };
-  const g = c.px(f.at.grip), g2 = c.px(add(f.at.grip, f.at.shaft)), ang = Math.atan2(g2[0] - g[0], g[1] - g2[1]) * 57.3, U = NX.umbrella({ x: g[0], y: g[1], k: 190, ang: clamp(ang, -40, 40) + 6 * gust, view: "side", wind: gust, t });
+  const s = x.s, t = x.t, bolt = s > 2.5 && s < 2.7 ? (s < 2.57 ? 1 : s < 2.6 ? .35 : .85) : 0, gust = .35 + .65 * bump((s - 1.1) / 1.1), S = LN.lane("DUSK", t, { open: .3, wind: gust, bolt: bolt * .7, marks: 0 });
+  const f = W19.at(s), st = f.people[0], f0 = W19.at(1.6), [mx, my, k] = V.DUSK.people.mom, c = cam(f0.people[0], [mx - 105, my + 50, k * .87], -128); st.face = { ...st.face, expr: ex(s, [[0, "hurry"], [1.2, "smileBack", .35], [2.2, "hurry", .4]]), talk: x.talk("L18", t), light: 1 };
+  const g = c.px(f.at.grip), g2 = c.px(add(f.at.grip, f.at.shaft)), ang = Math.atan2(g2[0] - g[0], g[1] - g2[1]) * 57.3, U = NX.umbrella({ x: g[0], y: g[1], k: 145, ang: clamp(ang, -40, 40) * .5 + 6 * gust, view: "side", wind: gust, t });
   const um = held("umb", MOM, "R", [f.at.grip, add(f.at.grip, f.at.shaft)], () => U.svg);
   const [ax, ay, ak] = V.DUSK.people.asha, [rx, ry, rk] = V.DUSK.people.ravi, A = MV.stand.at(s + 1).people[0], B = WAVE.at(s + .5).people[0], ca = cam(MV.stand.at(1).people[0], [ax, ay, ak], -32), cb = cam(MV.standR.at(1).people[0], [rx, ry, rk], -28);
   A.face = { expr: "worried", look: [-.8, 0], blink: blinkAt(t, 3), light: 1 }; B.face = { expr: "hope", look: [-.8, 0], blink: blinkAt(t, 5), light: 1 };
-  let far = ""; if (bolt > .5) { const [hx, hy] = S.at("farRoof"), w = witch("read", { x: hx + 40, y: hy - 60, k: 40, t, points: { on: 1, size: 2.4 } }); far = `<g>${w.back + w.front + w.handsUnder + w.hands}</g>`; }
+  // for these frames something bent stands on their own roof, black against the lit sky
+  let far = ""; if (bolt > .5) { const id = NB.uid("k"), w = witch("read", { x: 800, y: 545, k: 80, t, tip: [880, 640], points: { on: 0 }, flip: false }), p = w.at; far = `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values=".2 0 0 0 .03 0 .2 0 0 .02 0 0 .24 0 .08 0 0 0 1 0"/></filter><g filter="url(#${id})">${w.back + w.front + w.handsUnder + w.hands}</g>` + [p.hole1, p.hole2].map((q) => (q ? `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="5" fill="${E.point}"/>` : "")).join(""); }
   return wrap({ z: lerp(1, 1.045, x.u), at: [560, 1050] }, S.back + far + contact(A, ca) + contact(B, cb) + paint(A, ca, { dir: 1, sh: 6 }) + paint(B, cb, { dir: 1, sh: 6 }) + S.mid + contact(st, c) + U.back + paint(st, c, { solids: [um], dir: -1, sh: 15, col: mix(M.sky2, "#ffffff", .35), amt: .4 }) + U.front + S.front + S.light);
 }
 
@@ -112,7 +113,7 @@ function s19(x) {
 // 20, 28: the words' camera (z 1, nothing shifted: COME lies on the same pixels as in 2)
 // =====================================================================================================================================
 const splash = (x0, y0, k, u, seed, c) => { if (u <= 0 || u >= 1) return ""; let d = "", e = ""; for (let i = 0; i < 9; i++) { const vx = (hash(seed + i) - .5) * 2.6 * k, vy = (1.1 + 1.5 * hash(seed + i * 3)) * k, q = u, X = x0 + vx * q, Y = y0 - vy * q * 1.6 + 2.6 * k * q * q, X1 = x0 + vx * (q - .07), Y1 = y0 - vy * (q - .07) * 1.6 + 2.6 * k * (q - .07) ** 2; d += `M${r1(X1)},${r1(Y1)}L${r1(X)},${r1(Y)}`; } e = `<ellipse cx="${r1(x0)}" cy="${r1(y0)}" rx="${r1((.2 + 1.1 * u) * k)}" ry="${r1((.05 + .24 * u) * k)}" fill="none" stroke="${c}" stroke-width="${r1(5 * (1 - u) + 1)}" opacity="${r1((1 - u) * 10) / 10}"/>`; return `<path d="${d}" stroke="${c}" stroke-width="${r1(.075 * k * (1.2 - u))}" stroke-linecap="round" fill="none" opacity="${r1((1 - u * u) * 10) / 10}"/>${e}`; };
-const falling = (px, y1, s, at, c) => { const u = (s - at + .16) / .16; return u <= 0 || u >= 1 ? "" : `<path d="M${r1(px + 6)},${r1(lerp(-300, y1, u) - 190)}L${r1(px)},${r1(lerp(-300, y1, u))}" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity=".9"/>`; };
+const falling = (px, y1, s, at, c) => { const u = (s - at + .16) / .16; return u <= 0 || u >= 1 ? "" : `<path d="M${r1(px + 6)},${r1(lerp(-300, y1, u) - 190)}L${r1(px)},${r1(lerp(-300, y1, u))}" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`; };
 // water jumps up from the step against the lower word
 function spray(s, from, a = 1) {
   let d = "", b = ""; for (let i = 0; i < 46; i++) { const T = .5 + .3 * hash(i * 3.3), n = Math.floor((s - from) / T + hash(i)), t0 = from + (n - hash(i)) * T, u = (s - t0) / T; if (t0 < from || s < from || hash(i * 7 + n * 3.1) > a) continue; const h = 260 + 330 * hash(i * 5 + n), x0 = 20 + 1040 * hash(i * 11 + n * 2.3), vx = (hash(i * 13 + n) - .5) * 110, P = (q) => [x0 + vx * q, 1760 - h * 4 * q * (1 - q)], p = P(u), q = P(Math.max(0, u - .07)); if (i % 3) d += `M${r1(q[0])},${r1(q[1])}L${r1(p[0])},${r1(p[1])}`; else b += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(3 + 3 * hash(i))}"/>`; }
@@ -120,19 +121,46 @@ function spray(s, from, a = 1) {
 }
 function s20(x) {
   const s = x.s, t = x.t, rn = seg(s, 1.0, 1.5), run = .15 * tk(s, [[1.35, 0], [2.0, .45], [x.d, 1]]), S = LN.lane("WORDS", t, { rain: rn * .9, wet: Math.max(seg(s, 1.0, 1.9), 0), run, crack: .45, lamp: .8 });
-  let one = falling(700, 1790, s, .3, M.moonC) + splash(700, 1790, 90, (s - .3) / .45, 3, M.wetL) + falling(388, 1210, s, .7, M.moonC) + splash(388, 1210, 60, (s - .7) / .4, 8, M.wetL);
+  let one = falling(700, 1790, s, .3, M.moonC) + splash(700, 1790, 130, (s - .3) / .45, 3, M.wetL) + falling(388, 1210, s, .7, M.moonC) + splash(388, 1210, 95, (s - .7) / .4, 8, M.wetL);
   if (s > .3) one += `<ellipse cx="700" cy="1792" rx="46" ry="11" fill="${M.stepD}" opacity="${r1(8 * (1 - rn)) / 10}"/>`;
   if (s > .7) { const l = 210 * clamp((s - .7) / .9) ** .8; one += `<path d="M388,1210v${r1(l)}" stroke="${M.wetL}" stroke-width="9" stroke-linecap="round" opacity=".55"/><circle cx="388" cy="${r1(1210 + l)}" r="8" fill="${M.moonC}" opacity=".9"/>`; }
   for (let i = 0; i < 26; i++) { const T = .42, a = 1.0 + .02 * i + .1 * hash(i), n = Math.max(0, Math.floor((s - a) / T)), u = (s - a - n * T) / T; if (s > a) one += splash(30 + 1020 * hash(i * 7 + n * 13), i % 2 ? 1785 + 60 * hash(i + n) : 1690 * hash(i * 3 + n * 5), i % 2 ? 42 : 26, u, i + n, M.wetL); }
-  return wrap({ z: lerp(1, 1.05, ease((s - .3) / 2.5)), at: [540, 1240] }, S.back + S.mid + one + spray(s, 1.1, .3 + .7 * seg(s, 1.3, 1.6)) + S.front + S.light);
+  return wrap({ z: lerp(1, 1.05, ease((s - .3) / 2.5)), at: [540, 1240] }, S.back + S.mid + one + spray(s, 1.1, .3 + .7 * seg(s, 1.3, 1.6)) + sheet(t, rn * .9) + S.front + S.light);
 }
 function s28(x) {
   const s = x.s, t = x.t, all = x.word("L26", 3) - x.t0, open = .875 * (1 - tk(s, [[.08, 0], [.7, .5], [all - .08, .985], [all + .02, 1]])), S = LN.lane("WORDS", t, { rain: .75, wet: 1, run: 1, open, lamp: lerp(1, .55, seg(s, .3, all)), crack: .5 * (1 - seg(s, all, all + .5)) });
   const a = S.at("leafTR"), b = S.at("leafBR"), y = 1180, v = (y - a[1]) / (b[1] - a[1]), ex0 = lerp(a[0], b[0], v), u = clamp((s - (all - .5)) / .42), w = u < 1 ? witch("edge", { x: ex0, y, k: lerp(250, 330, seg(s, .1, all)), u, t }) : null;
   const j = s > all ? 5 * Math.exp(-(s - all) * 10) * Math.sin((s - all) * 60) : 0;
-  return wrap({ dy: j }, S.back + S.mid + (w ? w.back + w.front + w.handsUnder + w.hands : "") + spray(s + 3, 0, .8) + S.front + S.light);
+  return wrap({ dy: j }, S.back + S.mid + (w ? w.back + w.front + w.handsUnder + w.hands : "") + spray(s + 3, 0, .8) + sheet(t, .6) + S.front + S.light);
 }
 
-const DRAW = { 10: s10, "12A": s12A, 18: s18, 19: s19, 20: s20, 28: s28 };
+// rain that falls before everything: long bright streaks, a heavier one now and then
+function sheet(t, a, seed = 1) { let d = "", e = ""; for (let i = 0; i < 54; i++) { const T = .24 + .14 * hash(seed + i), q = t / T + hash(seed + i * 3), n = Math.floor(q), u = q - n, x0 = -60 + 1240 * hash(i * 7.7 + n * 1.3 + seed), l = 120 + 170 * hash(i + seed), y = lerp(-320, 2050, u); if (hash(i * 5.1 + n) > a) continue; const m = `M${r1(x0 - y * .07)},${r1(y)}l${r1(-l * .07)},${r1(l)}`; if (i % 5) d += m; else e += m; } return `<g fill="none" stroke-linecap="round" stroke="${M.wetL}"><path d="${d}" stroke-width="3.5" opacity=".42"/><path d="${e}" stroke-width="6" opacity=".5"/></g>`; }
+
+// =====================================================================================================================================
+// 26, 27 HUG: one camera, behind Asha
+// =====================================================================================================================================
+const HG = { run: N.runIn({ a: ASHA, from: 3, time: .95 }), hug: N.hugBack({ a: ASHA }), fear: N.horror({ a: RAVI, at: 2.45 }) };
+const warmLit = (svg, k, o) => lit(svg, { dir: -1, sh: .05 * k, ink: Math.max(3, .02 * k), w: Math.max(2.4, .012 * k), ...o });
+function ravi27(R, s, t, f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
+function s26(x) {
+  const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: .6 * bump((s - .02) / .3) });
+  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.08 * wk, wy + .82 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: lerp(.45, 1, seg(s, .05, .5)) - .25 * seg(s, 1.1, 1.7), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
+  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 118, ang: -14, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
+  const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 690, g), lerp(1120, 1040, g), lerp(300, 212, g)], 172);
+  st.face = { ...st.face, talk: x.talk("L24", t) };
+  const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
+  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [720, 900] }, R.back + `<clipPath id="${id}"><path d="${R.doorClip}"/></clipPath><g clip-path="url(#${id})">${U.back}</g>` + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + NX.shadowUnder(wx, 1545, 360) + warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk) + U.front + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
+}
+function s27(x) {
+  const s = x.s, t = x.t, dn = -46 * (1 - seg(s, 0, .34)) + 3 * Math.sin(s * 1.9), [wx, wy, wk] = V.HUG.people.witch, [ax, ay, ak] = V.HUG.people.asha;
+  const um = NX.umbrella({ view: "lying", x: 945, y: 1190 - 26 * bump(s / .22), k: 105, wet: 1, ang: 10 * Math.exp(-s * 5) * Math.sin(s * 16), t }), R = NR.room("HUG", t, { open: 1, bar: null, lamp: .7, rain: 1, outside: um.back + um.svg + um.front });
+  const f = HG.hug.at(s + .5), st = f.people[0], c = cam(HG.hug.at(3).people[0], [ax, ay, ak], 172); c.y += dn * .8; st.face = { ...st.face, light: -1 };
+  const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 6, bk[1] + 40], tip = [sp[5][0] - 4, sp[5][1] - 8];
+  const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.72, 1, .5]]), talk: x.talk("L25", t), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
+  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [600, 1080] }, R.back + R.mid + ravi27(R, s, t, HG.fear.at(s)) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder + w.hands, wk, { sh: 7 }) + R.front + R.light);
+}
+
+const DRAW = { 10: s10, "12A": s12A, 18: s18, 19: s19, 20: s20, 26: s26, 27: s27, 28: s28 };
 export const HAS = Object.keys(DRAW).map((k) => (/^\d+$/.test(k) ? +k : k));
-export function draw(shot, t, x) { return (DRAW[`${shot}${x.framing ?? ""}`] ?? DRAW[shot])(x); }
+export function draw(shot, t, x) { return (DRAW[`${shot}${x.framing ?? ""}`] ?? DRAW[shot])({ ...x, t }); }
