@@ -30,7 +30,7 @@ export const poly = (P, closed = true) => { let x = f1(P[0][0]), y = f1(P[0][1])
 export function tl(P, wm, w0 = 0, w1 = 0) {
   const N = P.length, A = [], B = [];
   for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, u = i / (N - 1), w = Math.max(.12, (u < .5 ? lerp(w0, wm, Math.sin(u * Math.PI)) : lerp(w1, wm, Math.sin(u * Math.PI)))) / 2; A.push([P[i][0] - dy / l * w, P[i][1] + dx / l * w]); B.push([P[i][0] + dy / l * w, P[i][1] - dx / l * w]); }
-  if (!w0) { A[0] = P[0]; B.shift(); } if (!w1) B.pop(); return path([...A, ...B.reverse()], true, 1);
+  if (!w0) { A[0] = P[0]; B.shift(); } if (!w1) B.pop(); return wm < 4.6 ? poly([...A, ...B.reverse()]) : path([...A, ...B.reverse()], true, 1);
 }
 export const fillD = (d, c, op = 1) => !d || op <= .01 ? "" : `<path d="${d}" fill="${c}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>`;
 export const strokeD = (d, c, w, op = 1, x = "") => !d || op <= .01 ? "" : `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}${x}/>`;
@@ -60,7 +60,7 @@ export function form(P, o) {
   const id = uid("f"), d = o.d ?? path(P, true, o.ten ?? 1), w = o.w ?? 6, u = `href="#${id}"`, cut = o.cut ? `<clipPath id="${id}k"><path d="M-3000-3000H5000V6000H-3000Z${o.cut}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${id}k)">` : ""; let s = `${cut}<defs><path id="${id}" d="${d}"/><clipPath id="${id}c"><use ${u}${o.hole ? ` clip-rule="evenodd"` : ""}/></clipPath></defs><use ${u} fill="${o.fill}"${o.hole ? ` fill-rule="evenodd"` : ""}/><g clip-path="url(#${id}c)">`;
   if (o.pat) s += `<use ${u} fill="url(#${o.pat})"/>`;
   for (const [dd, c, op] of o.in ?? []) s += fillD(dd, c, op ?? 1);
-  if (o.rim) { const Q = o.Q ?? dense(P, true, 4, o.ten ?? 1); s += fillD(rimOf(Q, o.rim, o.rimW ?? w * 1.6, o.thr ?? .2), M.rimC, .9) + fillD(rimOf(Q, o.rim, (o.rimW ?? w * 1.6) * .42, (o.thr ?? .2) + .12), M.rimL, .95); }
+  if (o.rim) { const thin = w <= 3.5, Q = o.Q ?? dense(P, true, thin ? 2 : 4, o.ten ?? 1); s += fillD(rimOf(Q, o.rim, o.rimW ?? w * 1.6, o.thr ?? .2), thin ? mix(M.rimC, M.rimL, .4) : M.rimC, .9) + (thin ? "" : fillD(rimOf(Q, o.rim, (o.rimW ?? w * 1.6) * .42, (o.thr ?? .2) + .12), M.rimL, .95)); }
   s += (o.extra ?? "") + "</g>";
   if (o.ink !== 0) { const c = o.inkC ?? E.ink; s += `<use ${u} fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round"/><use ${u} fill="none" stroke="${c}" stroke-width="${f1(w * 1.4)}" stroke-dasharray="${f1(w * 9)} ${f1(w * 15)} ${f1(w * 17)} ${f1(w * 11)} ${f1(w * 6)} ${f1(w * 21)}" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/>`; }
   return s + (cut ? "</g>" : "");
@@ -80,7 +80,7 @@ export function border(A, B, k, o = {}) {
   for (let i = 0; i < N; i++) { const p = at((i + .5) / N, .36), q = at((i + 1) / N, .66), r = wd * .075; dots += `M${f1(p[0] - r)} ${f1(p[1])}L${f1(p[0])} ${f1(p[1] - r)}L${f1(p[0] + r)} ${f1(p[1])}L${f1(p[0])} ${f1(p[1] + r)}ZM${f1(q[0] - r)} ${f1(q[1])}L${f1(q[0])} ${f1(q[1] - r)}L${f1(q[0] + r)} ${f1(q[1])}L${f1(q[0])} ${f1(q[1] + r)}Z`; if (h2(o.seed ?? 1, i) > .45) { const g0 = at((i + .12) / N, .1), g1 = at((i + .8) / N, .1); glint += `M${f1(g0[0])} ${f1(g0[1])}L${f1(g1[0])} ${f1(g1[1])}`; } }
   for (let i = 0; i <= n; i++) { T1.push(at(i / n, .2)); T2.push(at(i / n, .82)); }
   const P = [...A.map((p) => [p[0], p[1], p[2]]), ...[...B].reverse().map((p) => [p[0], p[1], p[2]])]; P[0][2] = P[A.length - 1][2] = P[A.length][2] = P[P.length - 1][2] = 1;
-  const small = wd < 9;
+  const small = wd < 16.5;
   return fillD(path(P), o.shade ? mix(M.bord, M.bordD, o.shade) : M.bord) + (small ? strokeD(poly(Z, false), M.bordD, wd * .14) : strokeD(poly(T1, false) + poly(T2, false), M.bordD, wd * .06) + strokeD(poly(Z, false), M.bordD, wd * .1) + fillD(dots, M.bordD) + strokeD(glint, M.bordL, wd * .085)) + strokeD(path(A, false) + path(B, false), E.ink, w * .55);
 }
 // water: a string that hangs from (x, y), swells at its end and lets a drop go now and then
@@ -171,7 +171,7 @@ export function witchHead(o = {}) {
     }
     s += fillD(path(loop(1.3, 1.24, .06, 16, seed + 41)), C.s) + fillD(fD, C.ss) + fillD(fL, C.l, .9) + fillD(path(loop(1.1, 1.08, .05, 18, seed + 42)), C.ss) + fillD(path(loop(1, 1, .045, 22, seed + 43)), C.so) + fillD(inn, C.ss) + fillD(innL, C.s) + fillD(fK, mix(C.ss, E.ink, .65));
     if (!small || k > 100) { let th = "", thL = "", thK = "", nT = small ? 3 : k < 330 ? 4 : 6; const vis = sm(.12, .5, open);
-      for (let i = 0; i < nT; i++) { const u = (i + .5 + jit(seed + 13, i, .22)) / nT, xa = lerp(-.86, .86, u), xb = xa * .8 + jit(seed + 14, i, .24), ya = -Math.sqrt(1 - xa * xa) * .98, yb = Math.sqrt(Math.max(.1, 1 - xb * xb)) * (h2(seed + 15, i) > .8 ? .35 : .97), bow = jit(seed + 16, i, .16) - xa * (.02 + .16 * su); const pt = (n) => { const yy = lerp(ya, yb, n), xx = lerp(xa, xb, n) + bow * Math.sin(n * 3.14); return A.at(xx * hw + .012 * lit, mc + yy * mh); };
+      for (let i = 0; i < nT; i++) { const u = (i + .5 + jit(seed + 13, i, .22)) / nT, xa = lerp(-.86, .86, u) - fs * .3 * sm(10, 40, Math.abs(yaw)), xb = xa * .8 + jit(seed + 14, i, .24), ya = -Math.sqrt(Math.max(.06, 1 - xa * xa)) * .98, yb = Math.sqrt(Math.max(.1, 1 - xb * xb)) * (h2(seed + 15, i) > .8 ? .35 : .97), bow = jit(seed + 16, i, .16) - xa * (.02 + .16 * su); const pt = (n) => { const yy = lerp(ya, yb, n), xx = lerp(xa, xb, n) + bow * Math.sin(n * 3.14); return A.at(xx * hw + .012 * lit, mc + yy * mh); };
         const P = [-.1, .02, .12, .28, .5, .72, .88, .98, 1.1].map(pt), f0 = .7 + .7 * h2(seed + 17, i), f2 = .7 + .7 * h2(seed + 18, i), wt = [.06, .042, .019, .0085, .0055, .0085, .02, .044, .062].map((q, n) => K(q * (n < 4 ? f0 : n > 4 ? f2 : 1) * Math.max(.35, vis))), Aa = P.map((p, n) => [p[0] - wt[n] / 2, p[1]]), Bb = P.map((p, n) => [p[0] + wt[n] / 2, p[1]]);
         th += path([...Aa, ...[...Bb].reverse()]); thK += tl(dense(Aa.slice(1, 8), false, 2), w * .42) + tl(dense(Bb.slice(1, 8), false, 2), w * .42); thL += tl(P.slice(1, 7).map((p, n) => [p[0] - wt[n + 1] * .22, p[1]]), K(.006)); }
       s += fillD(th, mix(M.thread, C.base, .55)) + fillD(thK, E.ink) + fillD(thL, C.l); }
