@@ -18,6 +18,7 @@
 - Every frame of the finished file compared with its neighbours: no half painted frame, no black or frozen stretch.
 - Frame round by Claude over the whole film (no Codex round): 13 points fixed in one pass.
 - The full pre-check command did not finish (stopped after 25 minutes on this machine); its limb, head and frame checks ran on their own.
+- The opening check flags shot 2 (2.6 s, limit 2.5): intended, the face comes down, breathes in and a wax drop lands inside it.
 - Sound: -14.4 LUFS, peak -1.7 dBTP, every line at least 6.8 dB over everything else, 379 sound cues. One loud tick at 35.8 s, made by
   the sound encoder, found and removed before delivery.
 
