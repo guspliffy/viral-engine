@@ -19,7 +19,7 @@ const over = (t, a, b, k = .08) => { const u = lin(t, a, b); return u >= 1 ? 1 :
 const snap = (t, a, f = 4) => lin(t, a, a + f / 30);                                                                              // IT: no ease, dead stop
 const swing = (t, a, w = 8, d = 2.6) => (t < a ? 0 : Math.sin((t - a) * w) * Math.exp(-(t - a) * d));                            // what hangs, after a stop
 const cam = (o, inner) => `<g transform="${TP.cam(o?.z ?? 1, o?.at ?? [540, 960], o?.d ?? [0, 0], o?.rot ?? 0)}">${inner}</g>`;
-export const shotIds = ["1", "2", "3", "5", "8", "9", "11", "13", "14", "34"];
+export const shotIds = ["1", "2", "2b", "3", "5", "8", "9", "11", "13", "14", "34"];
 
 // ---------------------------------------------------------------- BED: 1, 9, 11, 34
 export function bed(s) {
@@ -87,9 +87,10 @@ const DRAW = {
       footAt: { from: [880, 1305] }, foot: { drop: 1, tremble: .5 + .5 * sm(t, .4, 1.4) }, mom: { state: 0, expr: "asleep" },
       adiHead: (q) => ({ look: [lerp(.75, .85, sm(q, .75, .85)), lerp(.25, -.75, sm(q, .75, .85))], yaw: 34 }) });
   },
-  2(t, x) {
+  "2b"(t, x) { return DRAW[2](t, x, { z: 1.5 + .05 * lin(t, x.t0, x.t1), at: [540, 1290], d: [0, -170] }); },      // the coin falls: jaw, coin, bowl fill the frame
+  2(t, x, near = null) {
     const c = x.cues.coin1, jw = x.word("L02", 1), up = x.word("L02", 2), tip = c - .42 - .3;
-    return face({ t, cam: { z: 1 + .04 * lin(t, x.t0, x.t1), at: [540, 900] },
+    return face({ t, cam: near ?? { z: 1 + .04 * lin(t, x.t0, x.t1), at: [540, 900] },
       toy: { jaw: .2 * snap(t, jw, 5) - .06 * snap(t, c + .1, 5), coins: t < c - .42 ? 1 : 0, coinUp: t < up ? 0 : sm(t, up, up + .25), coinTip: lin(t, tip, tip + .3), glint: .35 + .65 * Math.max(sm(t, up + .2, up + .4) * (1 - sm(t, up + .8, up + 1.1)), sm(t, tip - .1, tip)), cheek: swing(t, x.t0, 9, 3) * .9 + swing(t, c - .4, 9, 3) * .6, look: [0, .3 + .7 * snap(t, tip + .2, 3)], spit: .25 },
       drop: (it, b) => { const o = { from: [540, 1190], bowl: b, slot: 0, t, t0: c - .42, dur: .42, settle: .68, shine: .8 }, d = PR.coinDrop(o); if (t < c - .42 || t >= c) return d;      // it lets go nearly on its edge and turns: edge, face, edge, face, edge
         const u = (t - c + .42) / .42; return { svg: "", over: TK.coin(d.x, d.y, b.w * PR.COIN_R, { turn: .44 + 2.02 * u, tilt: lerp(62, 100, u), shine: .3 + .6 * Math.abs(Math.cos((.44 + 2.02 * u) * Math.PI)) }) }; } });
@@ -131,12 +132,12 @@ const DRAW = {
   },
   14(t, x) {
     const C = x.cues, go = sm(t, C.fifth + .02, C.fifth + 1.25), go2 = sm(t, C.fifth + .35, C.fifth + 1.6);
-    return foot({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [540, 1050] }, room: { dawn: .55 * sm(t, C.fifth, x.t1), lamp: lerp(.5, .2, sm(t, C.fifth, x.t1)) }, foot: { state: 2, dots: 4 + snap(t, C.fifth, 4) }, bowl: { coins: 4 }, drops: [{ from: [780, 300], slot: 4, t0: C.coin5 - .42, dur: .42, settle: .6, shine: 1 }],
+    return foot({ t, cam: { z: 1 + .1 * lin(t, x.t0, x.t1), at: [540, 1050] }, room: { dawn: .55 * sm(t, C.fifth, x.t1), lamp: lerp(.5, .2, sm(t, C.fifth, x.t1)) }, foot: { state: 2, dots: 4 + snap(t, C.fifth, 4) }, bowl: { coins: 4 }, drops: [{ from: [780, 300], slot: 4, t0: C.coin5 - .42, dur: .42, settle: .6, shine: 1 }],
       hands: [{ from: [-160, 1500], to: [lerp(480, -300, go2), lerp(1330, 1500, go2)], pose: "hold", ang: 0, bend: -.5 }, (f) => ({ from: [1210, 150], to: [lerp(f.at.toes[4][0] + 6, 1290, go), lerp(f.at.toes[4][1] - 12, 560, go)], pose: "poke", ang: 135, bend: 1, side: -1 })] });
   },
   34(t, x) {      // his foot fills the lower left of the close picture; the camera falls back: two feet, two drops, under the jaw. Both feet are frame 0's drawing, sole to us
-    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(1.9, 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(415, 540, p), lerp(1130, 960, p)], hold = sm(t, each, each + .12), A = { x: 378, y: 1368, len: 318 }, mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), O = { x: 702 + mx, y: 1368, len: 330 };      // hers stays out of the close picture until the camera falls back
-    return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1]] },
+    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(1.9 + .05 * lin(t, x.t0, C.pull34[0] + .1), 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(415, 540, p), lerp(1130, 960, p)], hold = sm(t, each, each + .12), A = { x: 378, y: 1368, len: 318 }, mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), O = { x: 702 + mx, y: 1368, len: 330 };      // hers stays out of the close picture until the camera falls back
+    return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1] + 45 * (1 - p)] },
       toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .4 + .09 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [A.x - 20, A.y + 104], hand: "hold", turn: 20, elbow: .5, len: 1.5, holds: true }, armR: { to: [O.x + 20, O.y + 104], hand: "hold", turn: 160 - mx * .1, elbow: .5, len: 1.5, holds: true } },
       footAt: { ...O, from: [955 + mx, 1310] }, footAdiAt: { ...A, from: [125, 1310] }, lamp: { y: 1800 }, bowl: { y: 1735 }, foot: { drop: 1, state: 1, glow: 1 }, footAdi: { drop: 1, glow: 1 }, mom: { x: 958, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
   },

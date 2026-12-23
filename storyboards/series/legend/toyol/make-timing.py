@@ -48,8 +48,10 @@ def cut(sh,parts):
 cut("24",[("24a","FLICK",None,None),("24b","FLOOR",we("L19",5)+.42,None),("24c","FLICK",wd("L19",6)-.12,None)])
 cut("32",[("32a","TABLE",None,None),("32b","BOWLS",we("L26",2)+.22,None)])
 T["32b"]["capY"]=1560
+cut("2",[("2","FACE",None,None),("2b","FACE",L["L02"]["voEnd"]+.03,None)])   # the coin falls: closer (no picture over 2.5 s in the first ten)
+T["3"]["t1"]=T["4"]["t0"]=F(T["4"]["t0"]-.17)
 END=shots[-1]["t1"]; s0=lambda k:T[k]["t0"]; z=lambda k:L[k]["voEnd"]
-cues=dict(coin1=z("L02")+.45, toks3=[s0("3")+.14,s0("3")+.42,s0("3")+.62,s0("3")+.74], look3=wd("L03",5) if len(L["L03"]["words"])>5 else z("L03")-.4, hush=s0("4")+.35,
+cues=dict(coin1=z("L02")+.45, toks3=[s0("3")+.14,s0("3")+.42,s0("3")+.62,s0("3")+.74], look3=wd("L03",5) if len(L["L03"]["words"])>5 else z("L03")-.4, hush=s0("4")+.52,
  string=s0("6")+.25, stringOff=wd("L06",5)-.1, out0=z("L06")-1.3, dot7=s0("7b"), f1=s0("8")+.35, f2=wd("L07",6), three=[s0("9")+.2,s0("9")+.45,s0("9")+.7], coins9=[z("L08")+.12,z("L08")+.4,z("L08")+.68],
  stop=wd("L10",0), it=wd("L10",4)-.35, pull=z("L10")+.05, four=z("L10")+.9, crackEyes=wd("L11",7) if len(L["L11"]["words"])>7 else z("L11")-.4, fifth=wd("L13",5), coin5=z("L13")+.4, sunHit=s0("15")+.35, foldIn=[s0("15")+.6,s0("15")+1.75], lidOn=s0("15")+1.95,
  wind=[s0("16")+.1,s0("16")+1.3], stoneOn=z("L14")+.75, shake=[s0("17a")+.15,s0("17a")+1.3], quiet=s0("17a")+1.32, breatheOut=s0("17b")+.25, eyesOpen=s0("18a")+.3, click18=z("L15")+.45,
