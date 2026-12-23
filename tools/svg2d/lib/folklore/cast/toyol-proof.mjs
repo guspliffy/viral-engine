@@ -41,5 +41,25 @@ const SHEETS = {
     [["coin up 0", { jaw: .14, coins: 1, coinUp: 0 }], ["up .6", { jaw: .14, coins: 1, coinUp: .6 }], ["up 1", { jaw: .14, coins: 1, glint: 1 }], ["tip .4", { jaw: .14, coins: 1, coinTip: .4 }], ["tip .9", { jaw: .14, coins: 1, coinTip: .9 }], ["pitch 22", { jaw: .25, pitch: 22, look: [0, 1] }], ["pitch 22 yaw -40", { jaw: .1, pitch: 22, yaw: -40 }], ["dark .5", { jaw: .3, coins: 1, dark: .5 }], ["dark .8", { jaw: .3, coins: 1, dark: .8, glint: 1 }], ["dark 1", { jaw: .3, dark: 1, glint: 1 }]].forEach(([n, o], j) => { s += cell((j % 5) * w, 1600 + Math.floor(j / 5) * h, w, h, hd(o), n, V, /dark/.test(n) ? "#0e1220" : undefined); });
     await sheet("toy-heads", W, 2400, s);
   },
+  async front() {
+    TY.mood("lamp"); const V = [0, 0, 1080, 1920], w = 400, h = 711; let s = ""; const sk = TY.M;
+    // a foot as in the keys, only to prove the hands: heel right, toes up left, one drop on the big toe
+    const foot = (x, y, L, m = 1, from) => { const q = (u, v) => [x + m * u * L, y + v * L], leg = [q(.5, -.05), q(.95, .02), [from[0] + m * 40, from[1] - 60], [from[0] + m * 40, from[1] + 50], q(.75, .32), q(.45, .3)]; return `<path d="${TK.path(leg)}" fill="${sk.skin}" stroke="${TY.E.ink}" stroke-width="6"/><path d="${TK.path([q(.5, -.06), q(.3, -.16), q(.0, -.26), q(-.22, -.32), q(-.34, -.27), q(-.36, -.14), q(-.26, .0), q(-.02, .16), q(.25, .28), q(.48, .3), q(.6, .18), q(.6, .02)])}" fill="${sk.skin}" stroke="${TY.E.ink}" stroke-width="6"/><path d="${TK.path([q(-.27, -.4), q(-.18, -.3), q(-.27, -.22), q(-.36, -.3)])}" fill="${TY.E.blood}" stroke="${TY.E.ink}" stroke-width="4"/>`; };
+    const VB = TP.VIEWS.BED, F0 = VB.footMom0, FM = VB.footMomLast, FA = VB.footAdiLast;
+    const pic = (f, mid = "") => f.back + f.armsBehind + f.head + f.armsFront + f.under + mid + f.over;
+    const bed0 = { x: 536, y: 800, k: 430, t: 1, chinY: 1080, glint: .7, coins: 0, armL: { to: [F0.x - 5, F0.y + 95], hand: "hold", turn: 8, elbow: 1 }, armR: { to: [F0.x + 175, F0.y + 125], hand: "hold", turn: 172, elbow: 1 } };
+    const L = [["key", img("key-i1-v2.jpg", 0, 0, 1080)], ["BED frame 0", pic(T.toyolFront({ ...bed0, coat: .55 }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
+      ["night 3, k 455, three", pic(T.toyolFront({ ...bed0, k: 455, coat: .65, jaw: .1, chinY: undefined, armR: { to: [870, 960], hand: "count3", turn: -90, elbow: .9, side: -1 } }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
+      ["night 5, k 470, coat .9", pic(T.toyolFront({ ...bed0, k: 470, coat: .9, jaw: 0, chinY: undefined, cheek: .5, armR: { to: [820, 1340], hand: "flat", turn: 100, elbow: .7 } }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
+      ["key", img("key-i7-mirrored.jpg", 0, 0, 1080)], ["LAST PICTURE k 500", pic(T.toyolFront({ ...VB.toyLast, t: 1, coat: 1, ears: 1, ceil: VB.beamY, jaw: .26, coins: 2, glint: .9, armL: { to: [FA.x - 12, FA.y + 40], hand: "hold", turn: 8, elbow: .7 }, armR: { to: [FM.x + 20, FM.y + 55], hand: "hold", turn: 172, elbow: .7 } }), foot(FA.x, FA.y, FA.len, -1, FA.from) + foot(FM.x, FM.y, FM.len, 1, FM.from))],
+      ["key", img("key-I4-v1.jpg", 0, 0, 1080)], ["TENT", pic(T.toyolFront({ x: 540, y: 800, k: 430, t: 1, coat: .8, jaw: .5, glint: .6, legs: true, armL: { to: [430, 1360], hand: "poke", turn: 55, elbow: 1 }, armR: { to: [775, 330], hand: "lift", turn: -140, elbow: 1, side: 1 }, lamp: { side: 0, a: .4 } }))]];
+    L.forEach(([n, g], i) => { const b = n === "key" ? "#000" : undefined; s += cell((i % 4) * w, Math.floor(i / 4) * h, w, h, g, n, V, b); if (process.env.KB) console.log(n, Math.round(g.length / 1024) + " KB"); });
+    await sheet("toy-front", 1600, 2 * h, s);
+  },
+  async face() {
+    TY.mood("lamp"); const V = [0, 0, 1080, 1920];
+    const f = T.toyolFace({ x: 540, y: 700, k: 860, t: 1, jaw: .2, coins: 1, glint: .9 }), g = T.toyolFace({ x: 740, y: 900, k: 520, yaw: -25, t: 1, jaw: .2, coins: 1, dark: .45, coat: .8 }); if (process.env.KB) console.log("face", f.svg.length >> 10, "pillow", g.svg.length >> 10);
+    await sheet("toy-face", 1620, 960, cell(0, 0, 540, 960, f.svg, "FACE k 860", V) + cell(540, 0, 540, 960, g.svg, "PILLOW k 520, dark .45", V, "#0e1220") + cell(1080, 0, 540, 960, T.toyolHand({ x: 470, y: 1330, h: 760, count: 1.5 }).svg, "HAND, second finger half", V, "#a8642c"));
+  },
 };
 if (process.argv[1]?.endsWith("toyol-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
