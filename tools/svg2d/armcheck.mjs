@@ -7,7 +7,7 @@
 // (shoulder -> elbow -> wrist, like crime-setagaya.mjs ARM()) calls logArm() once per arm (fields in limbs.mjs). A lib that draws
 // arms and never calls logArm is listed in the summary: that lib is NOT judged. Sizes are the arm's own units times its k = screen px.
 // Findings (one line per shot + kind + arm; the sample times are the range; thresholds are the constants below):
-//   ARM_RATIO  upper arm / forearm outside 0.75-1.33
+//   ARM_RATIO  upper arm / forearm outside 0.75-1.33 (true lengths when the figure logs them as real: [upper, fore], as the movement base does)
 //   ARM_LONG / ARM_SHORT  upper + forearm over 3.1 or under 1.9 head heights (only when the head height is known, arm not foreshortened)
 //   ELBOW_UP   the elbow above the shoulder while the wrist is below it
 //   CROSS      the forearm or sleeve over the torso midline by more than 0.35 head widths, the hand not holding a prop at the chest
@@ -30,7 +30,9 @@ export function judge(a) {
   const out = [], { shoulder: S, elbow: E, wrist: W, headH, k = 1 } = a;
   if (E && !a.edge) {
     const ua = dist(S, E), fa = dist(E, W);
-    if (!a.deep && fa > 1e-6 && (ua / fa < RATIO_MIN || ua / fa > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ua / fa)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ua / fa)) });
+    // an arm of a 3-D skeleton (movement base) logs its true lengths: a forearm that points at us is short on the screen, not wrong
+    const [ur, fr] = a.real ?? [ua, fa];
+    if (!a.deep && fr > 1e-6 && (ur / fr < RATIO_MIN || ur / fr > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ur / fr)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ur / fr)) });
     if (headH && (a.fore ?? 1) >= 0.999 && !a.creature) {   // creature: a measured creature arm (folklimbs.mjs), no human length limits
       const h = (ua + fa) / headH;
       if (h > LONG_HEADS) out.push({ kind: "ARM_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
