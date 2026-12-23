@@ -87,3 +87,11 @@ const SHEETS = {
 const kb = (T) => console.log("  KB", Math.round(((T.back ?? T).length + (T.front ?? "").length + (T.claws ?? "").length) / 1024));
 export { SHEETS, cell, img, sheet, lab };
 if (import.meta.url === `file://${process.argv[1]}`) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
+
+// ---------- the gates' board: every pose over its range (nothing renders it).   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/bt-thing-proof.mjs --lib tools/svg2d/lib/folklore/cast/bt-thing.mjs   (headcheck.mjs the same)
+const R = [["hook", "lantern", (u, t) => thing("hook", { t, open: u, hits: [0] })], ["hookNear", "lantern", (u, t) => thing("hook", { t, open: 1, near: 40 * u })], ["ear", "lantern", (u, t) => thing("ear", { t, lean: u })], ["masks", "lantern", (u, t) => thing("masks", { t, eyes: u, lit: .9, lamp: [540, 1700] })],
+  ["rise", "lantern", (u, t) => thing("rise", { t, lift: u })], ["long", "night", (u, t) => thing("walkAway", { t, phase: u, k: 150 })], ["fronth", "door", (u, t) => thing("walkAway", { view: "FRONTH", t, lampAt: [640, 1010] })], ["cape", "door", (u, t) => thing("cape", { t, drain: u })],
+  ["turn", "door", (u, t) => thing("break", { t, u: Math.min(1, u * 2.5) })], ["fall", "door", (u, t) => thing("break", { t, fall: u })], ["stick", "lantern", (u) => stickClaw({ u })], ["step", "lantern", (u, t) => stepClaw({ t, x: 640 - 120 * u })], ["palm", "lantern", (u) => palmWall({ slap: 1, slide: u, light: u })]], LEN = 1.2;
+export const W = 1080, H = 1920, FPS = 30, DUR = R.length * LEN, TIMELINE = R.map(([id], i) => ({ id, name: id, at: i * LEN, t0: i * LEN, t1: (i + 1) * LEN, start: i * LEN, end: (i + 1) * LEN }));
+export function draw(t) { const i = Math.min(R.length - 1, Math.max(0, Math.floor(t / LEN + 1e-6))), [, m, f] = R[i], u = Math.min(1, t / LEN - i); BT.resetIds(); BT.mood(m); const T = f(u, t - i * LEN); return (T.back ?? "") + (T.front ?? "") + (T.claws ?? ""); }
+export default { TIMELINE, DUR, draw };

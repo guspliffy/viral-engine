@@ -15,12 +15,12 @@
 //   claw(o) -> { svg, under, over, arm: [x, y], at: { wrist, tips: [thumb, 1, 2, 3], palm } }   one broad palm, thumb + three lobes, each runs out into one long icicle. o = { x, y (WRIST), ang (deg, 0 = works toward screen right, 180 left, 90 down), side 1 | -1 (thumb above | below seen along the hand;
 //        at ang 180 use -1 for thumb up), k, open 0..1 (a C that opens), grip 0..1 (closes to a fist round something), spread 0..1, view "side" | "front" (lobes fan out) , long 1 (icicle length), lobes: [g, g, g, g] own grip per lobe (thumb first), warm, from, owner, log false }
 //        under = the thumb (behind a held thing), over = palm + lobes; svg = both.
-//   arm(o) -> { svg, back, wrist, elbow, dir, at }   shoulder to claw in two parts, hollow, straw + icicles hanging. o = { from: [x, y], to: [x, y] (wrist), bend 1 | -1 (elbow side), k, w (half width hh, .13), claw: { ...claw options } | null, snow 1, straw 1, gap .3, seed, warm, from2 (light point), owner }
+//   arm(o) -> { svg, outlines, back, wrist, elbow, dir, at }   shoulder to claw in two parts, hollow, straw + icicles hanging. o = { from: [x, y], to: [x, y] (wrist), bend 1 | -1 (elbow side), k, w (half width hh, .13), claw: { ...claw options } | null, snow 1, straw 1, gap .3, seed, warm, from2 (light point), owner }
 //   hole(o) -> svg   the black inside: o = { outline | x, y, rx, ry, light: [x, y] (THE one cold light), r (px, its size), t, talk 0..1 (the snow in it trembles), k, seed, lights 1 (0 = no light), amber 0..1 }
 //   inhale(o) -> svg   flakes that curve INTO a hole: o = { to: [x, y], from: [[x, y], ...] (start points), t, k, n 10, a }
 //   straw(outline, o) -> svg   frozen straw cape (one tier or a whole back): o = { k, seed, tiers 4, long 1 (length of the loose ends: 2 = shaggy), dir (deg the straw hangs, 90 = down), quills 0..1 (ice-coated strands sticking out), ice 0..1, drain 0..1 + grips [[x, y], ...] (the ice leaves from there, the straw gets dry and soft), warm, from }
 //   burst(t, o) -> svg   pieces of ice + snow thrown out at t = 0..1 s: o = { x, y, r (px reach), n 14, k, seed, dir (deg) + cone (deg, 360), g (px / s2) }
-//   landed(svg, u, o) -> svg   makes any drawing ARRIVE out of flakes (u 0 -> 1) or, with gust 0..1, stream off to the right: o = { box: [x0, y0, x1, y1], seed, cell px, gust }
+//   landed(svg, u, o) -> svg   makes any drawing ARRIVE out of flakes (u 0 -> 1) or, with gust 0..1, stream off to the right: o = { box: [x0, y0, x1, y1], seed, cell px, gust, outline: [polygon, ...] (the figure: white flakes only there) }
 //   item(name, o) -> svg   things frozen in: "mitten" | "sandal" | "leaf" | "hair" | "comb" | "bell"; o = { x, y, ang, k }
 //   Tools: chip(outline, o) cuts a soft outline into straight broken edges; inkOf(outline | d, k); poly(P) -> path d; frame(x, y, ang, k) -> (local hh) => screen.
 import * as BT from "../../legend-bt-look.mjs";
@@ -205,7 +205,7 @@ export function strands(L, o = {}) { const k = o.k ?? 200; let a = "", b = ""; L
 export function arm(o) {
   const k = o.k ?? 300, A = o.from, wd = o.w ?? 0.13, sd = o.seed ?? 11, bend = o.bend ?? 1; let B = o.to, dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1, l1 = o.l?.[0] * k || d * 0.54, l2 = o.l?.[1] * k || d * 0.54; if (d > (l1 + l2) * 0.985) { const f = (l1 + l2) * 0.985 / d; if (o.l) B = [A[0] + dx * f, A[1] + dy * f]; dx = B[0] - A[0]; dy = B[1] - A[1]; d = Math.hypot(dx, dy); }
   const c = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), a = Math.atan2(dy, dx) - bend * Math.acos(c), E1 = [A[0] + Math.cos(a) * l1, A[1] + Math.sin(a) * l1], dir = Math.atan2(B[1] - E1[1], B[0] - E1[0]) / D, L = (p, q, u, v = 0) => { const x = q[0] - p[0], y = q[1] - p[1], l = Math.hypot(x, y) || 1; return [p[0] + x * u - y / l * v, p[1] + y * u + x / l * v]; };
-  const lit = { warm: o.warm, from: o.from2 }, up = iceTube([A, L(A, E1, 0.35, -0.02 * k * bend), L(A, E1, 0.7, -0.015 * k * bend), L(A, E1, 1.06)], (s) => k * wd * (1.05 - 0.32 * s + 0.1 * Math.sin(s * 6)), { k, seed: sd, gap: o.gap ?? 0.3, ink: 0, size: 0.15, chips: 0.09, inside: o.inside, len: l1 / k, wRef: wd * 0.9, ...lit });
+  const lit = { warm: o.warm, from: o.from2, fine: o.fine }, up = iceTube([A, L(A, E1, 0.35, -0.02 * k * bend), L(A, E1, 0.7, -0.015 * k * bend), L(A, E1, 1.06)], (s) => k * wd * (1.05 - 0.32 * s + 0.1 * Math.sin(s * 6)), { k, seed: sd, gap: o.gap ?? 0.3, ink: 0, size: 0.15, chips: 0.09, inside: o.inside, len: l1 / k, wRef: wd * 0.9, ...lit });
   const fo = iceTube([L(E1, B, -0.07), L(E1, B, 0.3, 0.012 * k * bend), L(E1, B, 0.7, 0.01 * k * bend), L(E1, B, 1.03)], (s) => k * wd * (0.86 - 0.36 * s + 0.12 * Math.sin(Math.min(1, s * 1.6) * 3)), { k, seed: sd + 1, gap: (o.gap ?? 0.3) * 0.8, ink: 0, size: 0.14, chips: 0.09, len: l2 / k, wRef: wd * 0.75, ...lit });
   const cl = o.claw === null ? null : claw({ x: B[0], y: B[1], ang: dir, k, seed: sd + 20, side: -bend, ...lit, ...(o.claw ?? {}), owner: o.owner, log: o.log });
   const low = (T, n, s0) => rowOfIcicles([0.15, 0.4, 0.65, 0.9].map((s) => { const p = T.at(s), w = k * wd * 0.62, sg = p.ny > 0 ? 1 : -1; return [p.x + p.nx * w * sg, p.y + p.ny * w * sg]; }), { n, len: [0.08 * k, 0.3 * k], seed: s0 });
@@ -213,7 +213,7 @@ export function arm(o) {
   const lr = (P) => P[0][0] <= P[3][0] ? P : P.slice().reverse();
   const svg = icicles([...low(up, 3, sd), ...low(fo, 5, sd + 3)], { k, warm: o.warm }) + shell([up, fo, ...(cl ? cl.parts : [])], { k }) + ((o.snow ?? 1) && flat ? snowCap(lr(topL(fo, 0.06, 0.5)), { k, h: 0.07 * k, seed: sd }) : "") + ((o.straw ?? 1) ? strands([{ ...(({ x, y }) => ({ x, y }))(up.at(0.45)), len: 0.32 * k, n: 6, fan: 34 }], { k, seed: sd }) : "");
   if (o.log !== false) logArm({ owner: o.owner ?? "thing.R", shoulder: A, elbow: E1, wrist: B, k: 1, headH: k, sleeveW: 2 * wd * k, side: true, edge: !!o.edge });
-  return { svg, back: "", wrist: B, elbow: E1, dir, at: cl?.at ?? { wrist: B } , claw: cl };
+  return { svg, outlines: [up.outline, fo.outline, ...(cl ? cl.parts.map((q) => q.outline) : [])], back: "", wrist: B, elbow: E1, dir, at: cl?.at ?? { wrist: B } , claw: cl };
 }
 
 // ---------- straw
@@ -246,8 +246,8 @@ export function burst(t, o) {
 export function landed(svg, u, o) {
   const gu = o.gust ?? 0; if (u >= 1 && gu <= 0) return svg; if (u <= 0 && gu <= 0) return ""; if (gu >= 1) return ""; const [x0, y0, x1, y1] = o.box, c = o.cell ?? 60, sd = o.seed ?? 40, id = BT.uid("l"); let d = "", fl = "", ed = "", sh = "";
   for (let j = Math.floor(y0 / c); j <= y1 / c; j++) for (let i = Math.floor(x0 / c); i <= x1 / c; i++) { const q = cell(i, j, sd), m = [q.c[0] * c, q.c[1] * c]; let v; if (gu > 0) { const st = (m[0] - x0) / (x1 - x0) * 0.55 + 0.2 * q.r[0]; v = 1 - clamp((gu - st) / 0.16); if (v < 1) { const e = clamp((gu - st) / 0.4); if (e > 0 && e < 1 && q.r[1] > 0.45) { const X = m[0] + 900 * e * e + 60 * e, Y = m[1] - 130 * e + 50 * Math.sin(e * 5 + i), r = c * 0.3 * (1 - e) * (0.4 + q.r[2]); if (inside(o, m)) (q.r[3] > 0.6 ? (sh += poly([[X - r, Y], [X, Y - r * 0.8], [X + r * 1.3, Y], [X, Y + r * 0.7]])) : (fl += poly([[X - r * 1.8, Y + 1], [X, Y - r * 0.45], [X + r * 0.7, Y], [X, Y + r * 0.45]]))); } } } else v = clamp((u - q.r[0] * 0.8) / 0.2);
-    if (v <= 0) continue; const P = v >= 1 ? q.P.map((p) => [m[0] + (p[0] * c - m[0]) * 1.04, m[1] + (p[1] * c - m[1]) * 1.04]) : q.P.map((p) => [m[0] + (p[0] * c - m[0]) * v, m[1] + (p[1] * c - m[1]) * v]); d += poly(P); if (v < 1) ed += poly(P); }
-  if (!d) return pth(sh, M.iceL) + pth(fl, "#ffffff"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${svg}${strk(ed, "#ffffff", c * 0.09, 0.95)}</g>` + pth(sh, M.iceL) + pth(fl, "#ffffff", 0.95);
+    if (v <= 0) continue; const P = v >= 1 ? q.P.map((p) => [m[0] + (p[0] * c - m[0]) * 1.04, m[1] + (p[1] * c - m[1]) * 1.04]) : q.P.map((p) => [m[0] + (p[0] * c - m[0]) * v, m[1] + (p[1] * c - m[1]) * v]); d += poly(P); if (v < 1 && inside(o, m)) ed += poly(P); }
+  if (!d) return pth(sh, M.iceL) + pth(fl, "#ffffff"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${svg}${pth(ed, M.iceLL, 0.55)}${strk(ed, "#ffffff", c * 0.07, 0.95)}</g>` + pth(sh, M.iceL) + pth(fl, "#ffffff", 0.95);
 }
 const inside = (o, m) => !o.outline || o.outline.some((P) => inPoly(m, P));
 export function item(name, o) {
