@@ -40,7 +40,7 @@ export function rpPts(pts, r = 20, k = 5) {
   return out;
 }
 export const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-export const oval = (x, y, rx, ry, seed = 1, N = 12, j = 0.03, rot = 0) => { const c = Math.cos(rot * D), s = Math.sin(rot * D); return sp(Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI, k = 1 + jj(seed + i * 1.7, j), u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; return [x + u * c - v * s, y + u * s + v * c]; }), true, 0.5); };
+export const oval = (x, y, rx, ry, seed = 1, N = 12, j = 0.03, rot = 0) => { if (rx < 24 && N > 7) N = rx < 11 ? 5 : 7; const c = Math.cos(rot * D), s = Math.sin(rot * D); return sp(Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI, k = 1 + jj(seed + i * 1.7, j), u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; return [x + u * c - v * s, y + u * s + v * c]; }), true, 0.5); };
 // a painted form: base, hand-cut tones inside, swelling ink
 export const T = (d, base, inside = "", w = 8, seed = 1) => F(d, base) + C(d, inside) + (w ? I(d, w, seed) : "");
 // a brush stroke that swells: pts, widest px
@@ -58,7 +58,7 @@ export function sheen(pts, w, seed = 1, a = 0.75, col = M.plastic) {
 }
 // one pattern of paint dabs per frame (paper tooth): call texDefs once, then tex(d)
 let TEX = "bdtex";
-export const texDefs = () => { TEX = BD.uid("tex"); let a = "", b = ""; for (let i = 0; i < 34; i++) { const x = hash(i * 3.1) * 130, y = hash(i * 5.7 + 2) * 130, l = 3 + 9 * hash(i + 60), q = jj(i + 9, 0.5); const s = `M${r1(x)},${r1(y)}l${r1(l)},${r1(l * q)}`; if (i % 2) a += s; else b += s; } return `<pattern id="${TEX}" width="130" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">${L(a, "#04090c", 2.6, 0.3)}${L(b, "#cfeadf", 2, 0.13)}</pattern>`; };
+export const texDefs = () => { TEX = BD.uid("tex"); let a = "", b = ""; for (let i = 0; i < 34; i++) { const x = hash(i * 3.1) * 130, y = hash(i * 5.7 + 2) * 130, l = 3 + 9 * hash(i + 60), q = jj(i + 9, 0.5); const s = `M${r1(x)},${r1(y)}l${r1(l * 0.7)},${r1(l * q)}`; if (i % 2) a += s; else b += s; } return `<pattern id="${TEX}" width="130" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">${L(a, "#04090c", 2.2, 0.15)}${L(b, "#cfeadf", 1.8, 0.09)}</pattern>`; };
 export const tex = (d, a = 1) => F(d, `url(#${TEX})`, a);
 export const teardrop = (x, y, r, l = 1.9) => `M${r1(x)},${r1(y - r * l)}Q${r1(x + r * 0.25)},${r1(y - r * 0.8)} ${r1(x + r * 0.9)},${r1(y)}Q${r1(x + r)},${r1(y + r)} ${r1(x)},${r1(y + r)}Q${r1(x - r)},${r1(y + r)} ${r1(x - r * 0.9)},${r1(y)}Q${r1(x - r * 0.25)},${r1(y - r * 0.8)} ${r1(x)},${r1(y - r * l)}Z`;
 // ================================================================= gradients: collected, handed out by wrapDefs
@@ -68,7 +68,13 @@ export const rad = (x, y, r, ...st) => { const id = BD.uid("g"); DEFS += `<radia
 const stops = (st) => st.map((q, i) => { const [col, at, op] = Array.isArray(q) ? q : [q]; return `<stop offset="${at ?? r2(i / (st.length - 1))}" stop-color="${col}"${op != null ? ` stop-opacity="${r2(op)}"` : ""}/>`; }).join("");
 export const wrapDefs = (s) => { const d = DEFS; DEFS = ""; return (d ? `<defs>${d}</defs>` : "") + s; };
 export const takeDefs = () => { const d = DEFS; DEFS = ""; return d; };
-export const own = (fn) => (...a) => { const keep = DEFS; DEFS = ""; const s = wrapDefs(fn(...a)); DEFS = keep; return s; };
+// one outline is used by its fill, its clip, its edges and its ink: write it once. layers = { name: svg } -> the same + defs
+export function share(layers) {
+  const n = new Map(), re = /<path((?: id="[^"]*")?) d="([^"]{70,})"/g; for (const k in layers) for (const m of layers[k].matchAll(re)) n.set(m[2], (n.get(m[2]) ?? 0) + 1);
+  let defs = ""; const id = new Map(); for (const [d, c] of n) if (c > 1) { const q = BD.uid("s"); id.set(d, q); defs += `<path id="${q}" d="${d}"/>`; }
+  const out = {}; for (const k in layers) out[k] = layers[k].replace(re, (m, a, d) => (id.has(d) ? `<use${a} href="#${id.get(d)}"` : m)); return { ...out, defs };
+}
+export const own = (fn) => (...a) => { const keep = DEFS; DEFS = ""; const q = share({ s: fn(...a) }), s = `<defs>${DEFS}${q.defs}</defs>` + q.s; DEFS = keep; return s; };
 export const K = BD.palette({ ice: { all: "#ece8dc", past: "#dcc48c" }, iceS: "#9c9a98", iceL: "#fffbef", pink: "#d98c8c", pinkS: "#96545e", berry: "#b23a44", gold: "#f0c244", goldS: "#a8761e", goldL: "#ffeaa0", paper: "#e9e3d0", paperS: "#a9a696", red: "#a83c34", redS: "#5e2322", blue: "#5c8fb4", green: "#6b9a5c", wool: "#e6dcc4", woolS: "#9a9484", black: "#171c20", blackL: "#4a585c", tape: "#c9b98a", canvas: { all: "#8a7a62", past: "#9a7440" }, canvasS: { all: "#4c4238", past: "#4e3418" }, canvasL: { all: "#c0ae8c", past: "#dcae62" }, baby: { all: "#ecd27c", past: "#f2cc62" }, babyS: { all: "#a98a44", past: "#a8772a" }, babyL: "#fff0b4", white: "#f2f0e6", whiteS: "#9aa6a2", steel: "#8f9c9c" });
 // ================================================================= vinyl, seams, the clear cover, a dent
 // d outline, bb its box; side 1 = shadow on our right; o { seed, w ink, k scale of marks, tone 0..1 darker }
@@ -85,11 +91,12 @@ export function seams(xs, y0, y1, k = 1, bow = 0) {
 // THE CLEAR COVER over a cushion (box bb): torn shine on the shoulders, long sheen lines, creases with a lit lip, tucks at the edge, tape. o { seed, k, a, lines, tape [x, y, w, rot], old }
 export function film(bb, o = {}) {
   const [x0, y0, x1, y1] = bb, w = x1 - x0, h = y1 - y0, s = o.seed ?? 1, k = o.k ?? 1, a = o.a ?? 1, P = (u, v) => [x0 + w * u, y0 + h * v], n = o.lines ?? 3; let out = "", cr = "", fc = "", tk = "";
-  out += sheen([P(0.05, 0.1), P(0.1, 0.045), P(0.3, 0.03)], 26 * k, s, 0.85 * a) + sheen([P(0.72, 0.035), P(0.88, 0.05), P(0.95, 0.11)], 22 * k, s + 3, 0.7 * a);
-  for (let i = 0; i < n; i++) { const u = 0.14 + (0.76 * (i + 0.3 + 0.4 * hash(s + i))) / n, v = 0.12 + 0.3 * hash(s + i * 3), l = 0.3 + 0.32 * hash(s + i * 5), q = jj(s + i, 0.05); out += stroke([P(u, v), P(u + q, v + l * 0.5), P(u + q * 0.4, v + l)], (7 + 7 * hash(s + i + 7)) * k, M.plastic, 0.42 * a, 0.4, s + i); if (i % 2 === 0) out += stroke([P(u + 0.035, v + 0.05), P(u + 0.035 + q, v + l * 0.4)], 4 * k, E.white, 0.6 * a, 0.4, s + i); }
-  for (let i = 0; i < n + 3; i++) { const u = 0.08 + 0.84 * hash(s * 3 + i * 1.9), v = 0.15 + 0.75 * hash(s * 5 + i * 2.7), l = (46 + 60 * hash(s + i * 7)) * k, g = (hash(s + i * 11) - 0.5) * 2.4 + 1.2, [x, y] = P(u, v), dx = Math.cos(g) * l, dy = Math.sin(g) * l, m = 9 * k * (i % 2 ? 1 : -1); cr += `M${r1(x)},${r1(y)}L${r1(x + dx * 0.45 + m)},${r1(y + dy * 0.45)}L${r1(x + dx)},${r1(y + dy)}`; fc += `M${r1(x)},${r1(y)}L${r1(x + dx * 0.45 + m)},${r1(y + dy * 0.45)}L${r1(x + dx)},${r1(y + dy)}L${r1(x + dx * 0.5 + m * 3.4)},${r1(y + dy * 0.62)}Z`; }
+  const shine = (u0, u1, v, q, z) => { for (let j = 0; j < 3; j++) { const a0 = lerp(u0, u1, 0.34 * j + 0.05), a1 = lerp(u0, u1, 0.34 * j + 0.26 + 0.12 * hash(s + j + u0)), y = v + 0.012 * j; out += BD.taper([P(a0, y + q * (j === 0 ? 1 : 0.1)), P((a0 + a1) / 2, y), P(a1, y + 0.004)], 1, 2.5, (15 - 4 * j) * k * z, s + j).replace(/-?\d+\.\d+/g, (m) => r1(+m)); } };
+  shine(0.045, 0.52, 0.05, 0.05, 1); shine(0.97, 0.68, 0.055, 0.045, 0.8); out = F(out, E.white, 0.62 * a) + sheen([P(0.09, 0.085), P(0.2, 0.068), P(0.36, 0.064)], 13 * k, s, 0.55 * a);
+  for (let i = 0; i < n; i++) { const u = 0.14 + (0.76 * (i + 0.3 + 0.4 * hash(s + i))) / n, v = 0.12 + 0.3 * hash(s + i * 3), l = 0.3 + 0.32 * hash(s + i * 5), q = jj(s + i, 0.05); out += stroke([P(u, v), P(u + q, v + l * 0.5), P(u + q * 0.4, v + l)], (9 + 9 * hash(s + i + 7)) * k, M.plastic, 0.3 * a, 0.4, s + i); if (i % 2 === 0) out += stroke([P(u + 0.03, v + 0.05), P(u + 0.03 + q, v + l * 0.4)], 4 * k, E.white, 0.55 * a, 0.4, s + i); }
+  for (let i = 0; i < n + 1; i++) { const u = 0.1 + 0.8 * hash(s * 3 + i * 1.9), v = 0.18 + 0.68 * hash(s * 5 + i * 2.7), l = (54 + 60 * hash(s + i * 7)) * k, g = (hash(s + i * 11) - 0.5) * 1.5 + 1.5, [x, y] = P(u, v), dx = Math.cos(g) * l, dy = Math.sin(g) * l, m = 12 * k * (i % 2 ? 1 : -1); cr += `M${r1(x)},${r1(y)}Q${r1(x + dx * 0.5 + m)},${r1(y + dy * 0.45)} ${r1(x + dx)},${r1(y + dy)}`; fc += `M${r1(x)},${r1(y)}Q${r1(x + dx * 0.5 + m)},${r1(y + dy * 0.45)} ${r1(x + dx)},${r1(y + dy)}Q${r1(x + dx * 0.5 + m * 2.6)},${r1(y + dy * 0.6)} ${r1(x)},${r1(y)}Z`; }
   for (let i = 0; i < 9; i++) { const L0 = i % 2 === 0, v = 0.16 + 0.8 * hash(s + i * 4.1), x = L0 ? x0 + 6 * k : x1 - 6 * k, y = y0 + h * v, l = (16 + 26 * hash(s + i)) * k * (L0 ? 1 : -1); tk += `M${r1(x)},${r1(y)}q${r1(l * 0.5)},${r1(-5 * k)} ${r1(l)},${r1(4 * k)}`; }
-  out += F(fc, M.plastic, 0.15 * a) + L(cr, M.plastic, 2.8 * k, 0.62 * a) + L(tk, M.plastic, 3 * k, 0.5 * a);
+  out += F(fc, M.plastic, 0.16 * a) + L(cr, M.plastic, 2.4 * k, 0.42 * a) + L(tk, M.plastic, 2.6 * k, 0.4 * a);
   if (o.tape) { const [x, y, q, rot] = o.tape, e = box(-q / 2, -q * 0.19, q / 2, q * 0.19); out += G(`translate(${r1(x)} ${r1(y)}) rotate(${rot})`, F(po([[-q / 2, -q * 0.19], [q / 2, -q * 0.17], [q / 2 - 5, -q * 0.04], [q / 2 + 2, q * 0.07], [q / 2 - 3, q * 0.2], [-q / 2 + 3, q * 0.19], [-q / 2 - 4, q * 0.05]]), K.tape, 0.72) + L(po(e.slice(0, 2), false), K.wool, 3, 0.6) + L(`M${r1(-q * 0.2)},${r1(-q * 0.17)}l${r1(q * 0.05)},${r1(q * 0.34)}M${r1(q * 0.24)},${r1(-q * 0.17)}l${r1(-q * 0.03)},${r1(q * 0.34)}`, BD.INK, 2, 0.4) + L(po([[-q / 2, q * 0.19], [q / 2, q * 0.2]], false), BD.INK, 2.6, 0.5)); }
   return out;
 }
@@ -110,10 +117,10 @@ export const crochet = own(([x0, y0], [x1, y1], drop = 40, sag = 0) => {
   return T(d + "Z", lin(0, Math.min(y0, y1) - drop * 0.3, 0, Math.max(y0, y1) + drop, K.wool, K.woolS), L(po([at(0, 0.36), at(0.5, 0.36), at(1, 0.36)], false), K.woolS, 2.5, 0.8) + F(h, M.seatD, 0.8) + L(th, K.woolS, 2, 0.8), Math.max(3.5, drop * 0.1), n);
 });
 export const garland = own((pts, t = 0, k = 1) => {
-  const N = Math.round(pts.length * 4.2), n = pts.length - 1, at = (u) => { const q = Math.min(n - 1, Math.floor(u * n)), v = u * n - q; return [lerp(pts[q][0], pts[q + 1][0], v), lerp(pts[q][1], pts[q + 1][1], v)]; }, col = [K.pink, K.wool, M.crown], g = ["", "", ""], sh = ["", "", ""], eye = [], lf = []; let all = "";
+  const N = Math.round(pts.length * 4.2), n = pts.length - 1, at = (u) => { const q = Math.min(n - 1, Math.floor(u * n)), v = u * n - q; return [lerp(pts[q][0], pts[q + 1][0], v), lerp(pts[q][1], pts[q + 1][1], v)]; }, col = [K.pink, K.wool, M.crown], g = ["", "", ""], sh = ["", "", ""], eye = [], lf = [];
   for (let i = 0; i <= N; i++) { const [x, y0] = at(i / N), y = y0 + jj(i, 4 * k) + 1.2 * Math.sin(t * 2.1 + i * 0.8), r = (11 + 4 * hash(i + 3)) * k, a0 = hash(i * 7) * 2 + 0.05 * Math.sin(t * 1.7 + i), c = i % 3; let d = ""; for (let j = 0; j < 5; j++) { const a = a0 + (j * 2 * Math.PI) / 5, b = 0.62; d += `${j ? "" : "M" + r1(x) + "," + r1(y)}Q${r1(x + r * 1.35 * Math.cos(a - b))},${r1(y + r * 1.35 * Math.sin(a - b))} ${r1(x + r * Math.cos(a))},${r1(y + r * Math.sin(a))}Q${r1(x + r * 1.35 * Math.cos(a + b))},${r1(y + r * 1.35 * Math.sin(a + b))} ${r1(x)},${r1(y)}`; }
-    all += d + "Z"; g[c] += d + "Z"; sh[c] += `M${r1(x + r * 0.1)},${r1(y + r * 0.3)}l${r1(r * 0.5)},${r1(r * 0.3)}l${r1(-r * 0.7)},${r1(r * 0.25)}Z`; eye.push([x, y]); if (i % 2) lf.push(`M${r1(x + 8 * k)},${r1(y)}q${r1(12 * k)},${r1(-10 * k)} ${r1(20 * k)},${r1(3 * k)}q${r1(-10 * k)},${r1(8 * k)} ${r1(-20 * k)},${r1(-3 * k)}Z`); }
-  return L(sp(pts, false), K.green, 5 * k) + F(lf.join(""), K.green) + L(lf.join(""), BD.INK, 2.5 * k, 0.8) + L(all, BD.INK, 6 * k) + g.map((d, i) => F(d, mix(col[i], M.seatS, 0.18)) + F(sh[i], BD.INK, 0.25)).join("") + F(eye.map(([x, y]) => teardrop(x, y + 1, 2.6 * k, 1.1)).join(""), K.goldS);
+    g[c] += d + "Z"; sh[c] += `M${r1(x + r * 0.1)},${r1(y + r * 0.3)}l${r1(r * 0.5)},${r1(r * 0.3)}l${r1(-r * 0.7)},${r1(r * 0.25)}Z`; eye.push([x, y]); if (i % 2) lf.push(`M${r1(x + 8 * k)},${r1(y)}q${r1(12 * k)},${r1(-10 * k)} ${r1(20 * k)},${r1(3 * k)}q${r1(-10 * k)},${r1(8 * k)} ${r1(-20 * k)},${r1(-3 * k)}Z`); }
+  return L(sp(pts, false), K.green, 5 * k) + F(lf.join(""), K.green) + L(lf.join(""), BD.INK, 2.5 * k, 0.8) + g.map((d) => L(d, BD.INK, 6 * k)).join("") + g.map((d, i) => F(d, mix(col[i], M.seatS, 0.18)) + F(sh[i], BD.INK, 0.25)).join("") + F(eye.map(([x, y]) => teardrop(x, y + 1, 2.6 * k, 1.1)).join(""), K.goldS);
 });
 // a string of sampaguita buds (jasmine), fresh this morning: a loop, a knot, two ends
 export const jasmine = own((x, y, len, sw = 0, k = 1) => {
