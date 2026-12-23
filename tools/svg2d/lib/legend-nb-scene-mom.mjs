@@ -13,7 +13,7 @@ import * as NR from "./legend-nb-room.mjs";
 import * as NX from "./legend-nb-props.mjs";
 import { makeAsha, makeRavi, makeMom, camAt } from "./folklore/base/people/nale-ba.mjs";
 import { NB_MOVES as N } from "./folklore/base/moves-nale-ba.mjs";
-import { MOVES } from "./folklore/base/moves.mjs";
+import { MOVES, blendReach } from "./folklore/base/moves.mjs";
 import { scene, reach, within, solved } from "./folklore/base/figure.mjs";
 import { mv, Ry, add } from "./kit/skeleton.mjs";
 import { blinkAt } from "./folklore/cast/nb-heads.mjs";
@@ -144,16 +144,15 @@ function sheet(t, a, seed = 1) { let d = "", e = ""; for (let i = 0; i < 54; i++
 const HG = { run: N.runIn({ a: ASHA, from: 3, time: .95 }), hug: N.hugBack({ a: ASHA }), fear: N.horror({ a: RAVI, at: 2.45 }) };
 const warmLit = (svg, k, o) => lit(svg, { dir: -1, sh: .05 * k, ink: Math.max(3, .02 * k), w: Math.max(2.4, .012 * k), ...o });
 function ravi27(f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
-// the lamp falls full on her: her rotten yellow is Mom's clean yellow at first sight
-const lampOn = (svg) => { const id = NB.uid("y"); return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values="1.22 .1 0 0 .02 .27 .92 0 0 .01 .06 0 .8 0 0 0 0 0 1 0"/></filter><g filter="url(#${id})">${svg}</g>`; };
 function s26(x) {
   const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: 0 });
-  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.08 * wk, wy + .82 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58) - .6 * seg(s, .95, 1.5), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
-  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 112, ang: -27, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
+  const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + .95 * wk, wy + .9 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
+  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 126, ang: -22, open: .8, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
   const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 752, g), lerp(1120, 1046, g), lerp(300, 212, g)], 172);
+  const hg = clamp((mt - .5) / .42); if (hg > 0) { const H = HG.hug.at(0).people[0]; for (const S of ["L", "R"]) { const h = st.hands[S], z = H.hands[S], B = { p: z.target, aim: z.aim, palm: z.palm ?? [0, 0, 1], pose: z.pose, pole: [1, -.45, 0] }; if (hg >= 1) { const w = within(st, S, B); reach(st, S, w.p, w); } else blendReach(st, S, { p: h.target, aim: h.aim, palm: h.palm ?? [0, 0, 1], pose: h.pose, pole: [1, -.5, 0] }, B, ease(hg), { arc: 0 }); } }   // her arms go round Mom: never a stump
   st.face = { ...st.face, talk: x.talk("L24", t) };
   const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
-  return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><clipPath id="${id}"><path d="${R.doorClip}"/></clipPath><g clip-path="url(#${id}b)"><g clip-path="url(#${id})">${U.back}</g>${NX.shadowUnder(wx, 1545, 360)}${lampOn(warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk))}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
+  return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><g clip-path="url(#${id}b)">${U.back}${NX.shadowUnder(wx, 1545, 360)}${warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk)}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
 }
 function s27(x) {
   const s = x.s, t = x.t, dn = -46 * (1 - seg(s, 0, .34)) + 3 * Math.sin(s * 1.9), [wx, wy, wk] = V.HUG.people.witch, [ax, ay, ak] = V.HUG.people.asha;
@@ -162,9 +161,9 @@ function s27(x) {
   const f = HG.hug.at(s + .5), st = f.people[0], c = cam(HG.hug.at(3).people[0], [ax, ay, ak], 172); c.y += dn * .8; st.face = { ...st.face, light: -1 };
   const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 12, bk[1] + 62], tip = [sp[5][0] - 2, sp[5][1] - 84];
   const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, fing: { size: 1.42, drops: 1 }, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.62, 1, .46]]), talk: Math.min(.36, .5 * x.talk("L25", t)), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
-  // chalk water runs from the finger and the palm down the green dress
-  let run = ""; for (let i = 0; i < 7; i++) { const x0 = on[0] - 92 + 30 * i + 8 * hash(i), y0 = on[1] + 44 + 10 * hash(i * 3), l = (70 + 250 * hash(i * 5 + 1)) * clamp((s - .95 - .16 * hash(i * 9)) / 1.9) ** .7, wd = 7 + 7 * hash(i * 2); if (l > 4) run += `<path d="M${r1(x0 - wd / 2)},${r1(y0)}Q${r1(x0 - wd / 3)},${r1(y0 + l * .6)} ${r1(x0 - wd * .55)},${r1(y0 + l)}a${r1(wd * .6)},${r1(wd * .75)} 0 0 0 ${r1(wd * 1.2)},0Q${r1(x0 + wd / 3)},${r1(y0 + l * .6)} ${r1(x0 + wd / 2)},${r1(y0)}Z"/>`; }
-  run = `<g fill="${M.chalkW}" opacity=".8">${run}</g>`;
+  // two or three thin chalk runs start at THE FINGER and wander down the green dress, slowly, under the hand
+  let run = ""; for (const [u0, dx, L, a, wd, sd] of [[.86, -13, 500, 1.0, 9, 1], [.52, 17, 330, 1.45, 7, 5], [.3, -22, 235, 2.0, 10, 9]]) { const l = L * clamp((s - a) / 3.4) ** .75, p0 = [lerp(on[0], tip[0], u0) + dx, lerp(on[1], tip[1], u0)]; if (l < 5) continue; const n = Math.ceil(l / 22), P = Array.from({ length: n + 1 }, (_, i) => { const y = l * i / n; return [p0[0] + 11 * Math.sin(y * .021 + sd) - 11 * Math.sin(sd) + 5 * Math.sin(y * .057 + sd * 2), p0[1] + y]; }), z = P[n]; run += `<path d="M${P.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L")}" fill="none" stroke="${M.chalkW}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${r1(z[0])}" cy="${r1(z[1])}" r="${r1(wd * .85)}" fill="${M.chalkW}"/>`; }
+  run = `<g opacity=".88">${run}</g>`;
   return wrap({ z: lerp(1, 1.1, seg(s, .3, 1.5)) + .035 * ease(s / x.d), at: [175, 1230] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + run + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
 }
 
