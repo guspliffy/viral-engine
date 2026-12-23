@@ -40,7 +40,8 @@ function bark(x, y, k, o = {}) {
     for (let i = 0; i < (lod > 1 ? 8 : 4); i++) { const a = .1 + i * (lod > 1 ? .095 : .2), h = (v) => hash(i * 3.1 + S * 7 + v), e = low + .5 * h(1); put([q(S * .07 * i, -.02 + .03 * i), q(S * (a + .1), .22 + .03 * i), q(S * (a + .2 + .06 * h(2)), .6), q(S * (a + .15 + .1 * h(3)), 1), q(S * (a + .06 + .18 * h(4)), e)], { thin: lod < 2, w0: k * (.12 + .07 * h(5)), w1: k * .012, pow: 1.3, n: lod > 1 ? 13 : 10, seed: i + S * 9 + 500, knots: 4, ik: k * .007, tone: i % 3 === 1 ? "barkD" : "cur", grain: lod > 1 ? 2 : lod, rim: i === (lod > 1 ? 7 : 3) ? { side: S, w: k * .01, a: .6 } : null }); }
     for (let i = 0; i < (lod > 1 ? 7 : 3); i++) { const h = (v) => hash(i * 5.3 + S * 3 + v), a = .06 + .1 * i; put(feel([q(S * a, .55 + .2 * h(1)), q(S * (a + .1 * h(2)), .9), q(S * (a - .06 + .1 * h(3)), 1.25), q(S * (a + .12 * h(4)), 1.5 + .4 * h(5))], t, i + 520, k * .012), { thin: 1, w0: k * (.03 + .03 * h(6)), w1: k * .005, g: creepAt(t, i + S + 520, .84, 1, .15), n: 10, seed: i + S * 5 + 520, knots: 3, ik: k * .006, tone: i % 2 ? "cur" : "barkD" }); }
   }
-  return lay(L);
+  const core = [[-.5, .1], [0, -.1], [.5, .1], [.62, .6], [.6, 1], [.5, 1.3], [.4, 1.1], [.28, 1.5], [.16, 1.2], [.04, 1.6], [-.1, 1.2], [-.24, 1.5], [-.36, 1.15], [-.52, 1.35], [-.6, .9], [-.62, .5]].map(([a, b]) => q(a, b > 1 ? 1 + (b - 1) * (low / 1.4) : b));
+  return `<path d="${cr(core, true, .3)}" fill="${mix(M.curS, M.gap, .5)}"/>` + lay(L);
 }
 export function ladyBody(pose = "seat", st = {}) { setCull(st.cull); try { return bodyOf(pose, st); } finally { setCull(); } }
 function bodyOf(pose, st) {
@@ -70,7 +71,7 @@ function bodyOf(pose, st) {
     at[S < 0 ? "handL" : "handR"] = tip; log(S < 0 ? "L" : "R", sh, el, w, tip, k);
     if (S > 0) sleeve = scrap(sh[0] + k * .1, sh[1] + k * .12, k * .24, { rot: -28, t, seed: 3 });
   });
-  return { back: "", front: bk + lay(A, { shadow: [k * .006, k * .014, .35] }) + sleeve + (st.dress === false ? "" : scrap(x - k * .16, y + k * 1.12, k * .36, { rot: 8, t })), hands: tie(Hn, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
+  return { back: "", front: bk + lay(A, { shadow: [k * .006, k * .014, .35] }) + sleeve + (st.dress === false ? "" : cull && y + k * .8 > cull.y1 ? "" : scrap(x - k * .16, y + k * 1.12, k * .36, { rot: 14, t }) + lay([[-.34, 0], [-.12, 1], [.06, 2]].map(([a, i]) => strand(feel([[x + k * (a + .1), y + k * .7], [x + k * a, y + k * .98], [x + k * (a + .09), y + k * 1.22], [x + k * (a - .02), y + k * 1.62]], t, i + 800, k * .012), { sharp: 1, w0: k * [.06, .035, .05][i], w1: k * .006, n: 11, seed: i + 800, knots: 4, ik: k * .007, tone: i ? "cur" : "barkD", grain: 1 })))), hands: tie(Hn, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
 }
 const lerp2 = (a, b, u, dx = 0, dy = 0) => [lerp(a[0], b[0], u) + dx, lerp(a[1], b[1], u) + dy];
 export function rootHand(kind = "creepIn", o = {}) {
