@@ -19,7 +19,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, ramp = (t, a,
 export const LIGHT = { c: [-0.78, -0.62], w: [0.95, 0.3], ca: 1, wa: 0.85 };
 
 // ---------- the skull: rows from crown to chin [y, half width, front, back]: flat face, high cheekbones, cheeks fallen in, narrow jaw. In profile: brow, bitten-off nose, lips, chin: NO muzzle
-const ROWS = [[-0.47, 0.1, 0.06, -0.14], [-0.455, 0.215, 0.18, -0.27], [-0.41, 0.3, 0.26, -0.36], [-0.31, 0.348, 0.315, -0.42], [-0.2, 0.362, 0.338, -0.45], [-0.11, 0.376, 0.368, -0.45], [-0.03, 0.374, 0.326, -0.44], [0.05, 0.38, 0.33, -0.41], [0.1, 0.374, 0.352, -0.37], [0.145, 0.342, 0.368, -0.31], [0.19, 0.283, 0.335, -0.25], [0.25, 0.246, 0.33, -0.18], [0.32, 0.236, 0.35, -0.11], [0.335, 0.235, 0.348, -0.09], [0.38, 0.222, 0.334, -0.04], [0.43, 0.186, 0.345, 0.03], [0.475, 0.135, 0.335, 0.1], [0.5, 0.07, 0.29, 0.17]];
+const ROWS = [[-0.47, 0.1, 0.06, -0.14], [-0.455, 0.215, 0.18, -0.27], [-0.41, 0.3, 0.26, -0.36], [-0.31, 0.348, 0.315, -0.42], [-0.2, 0.362, 0.338, -0.45], [-0.11, 0.376, 0.368, -0.45], [-0.03, 0.374, 0.326, -0.44], [0.05, 0.38, 0.33, -0.41], [0.1, 0.374, 0.352, -0.37], [0.145, 0.342, 0.368, -0.31], [0.19, 0.283, 0.335, -0.25], [0.25, 0.246, 0.33, -0.18], [0.32, 0.236, 0.35, -0.11], [0.335, 0.235, 0.348, -0.09], [0.38, 0.222, 0.334, -0.04], [0.43, 0.18, 0.345, 0.03], [0.475, 0.122, 0.335, 0.1], [0.5, 0.07, 0.29, 0.17]];
 const SPLIT = 0.33;
 // ear: levels [t, inner half width, outer half width, depth of the shell, corner on the outer edge]; the screen-right one is torn
 const EARS = { "-1": [[0, 0.12, 0.09, 0.14], [0.1, 0.115, 0.155, 0.14], [0.22, 0.1, 0.19, 0.125], [0.33, 0.082, 0.192, 0.11], [0.41, 0.07, 0.172, 0.1, 1], [0.45, 0.065, 0.12, 0.095, 1], [0.52, 0.057, 0.15, 0.085, 1], [0.64, 0.043, 0.128, 0.065], [0.78, 0.028, 0.09, 0.04], [0.9, 0.013, 0.046, 0.018], [1, 0, 0.004, 0, 1]],
@@ -60,7 +60,7 @@ export function itHead(o) {
   // ---- ears
   const eIn = Array.isArray(o.ears) ? o.ears : [o.ears ?? 0, o.ears ?? 0], tips = [];
   const ear = (s) => {
-    const e = eIn[s < 0 ? 0 : 1] || 0, T = EARS[s], LEN = 0.78, bk = e < 0 ? -e * 66 : 0, sl = (e < 0 ? 16 - e * 28 : 16 - e * 9) * (s < 0 ? 1 : 0.94), beta = 27 + (e < 0 ? -e * 22 : 0), bend = (o.earBend ?? 0);
+    const e = eIn[s < 0 ? 0 : 1] || 0, T = EARS[s], LEN = 0.73, bk = e < 0 ? -e * 66 : 0, sl = (e < 0 ? 16 - e * 28 : 16 - e * 9) * (s < 0 ? 1 : 0.94), beta = 27 + (e < 0 ? -e * 22 : 0), bend = (o.earBend ?? 0);
     const ax = [s * Math.sin(sl * D), -Math.cos(sl * D) * Math.cos((bk + 7) * D), -Math.sin((bk + 7) * D)], wd = [s * Math.cos(beta * D), 0.3 * Math.cos(beta * D), -Math.sin(beta * D)], n0 = [s * Math.sin(beta * D), -0.05, Math.cos(beta * D)], B = [s * 0.278, -0.335, -0.07];
     const at = (t, a, d) => { const bb = Math.max(0, t - 0.45) ** 2 * bend * 1.5; return [0, 1, 2].map((i) => B[i] + ax[i] * LEN * (t - bb * 0.6) + wd[i] * (a + bb * 0.8) - n0[i] * d); };
     const a0 = P3(at(0, 0, 0)), a1 = P3(at(1, 0, 0)), al = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, lx = -(a1[1] - a0[1]) / al, ly = (a1[0] - a0[0]) / al, lat = (p) => p[0] * lx + p[1] * ly, face = rot3(n0)[2];
@@ -172,14 +172,15 @@ export function itHead(o) {
   }
   let back, front;
   if (dark >= 1) {   // under the bed: black in black; only the eyes and a few thin lines along the ears
-    const tl = (P, a, b, w) => taperLine([0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => F.along(P, lerp(a, b, u)).slice(0, 2)), w * k, { col: M.rimC, a: 0.25, b: 0.5 }), poly2 = (P, a, b) => { const n = P.length - 1; return stroke("M" + P.slice(Math.round(a * n), Math.round(b * n) + 1).map((p) => f1(p[0]) + " " + f1(p[1])).join("L"), 0.008 * k, M.rimC); };
-    back = ""; front = fillP(sil.d, M.gap) + EL.map((e, i) => { const lo = e.lv.map((l) => l.I), hi = e.lv.map((l) => l.O), b = lo[0]; return fillP(e.d, M.gap) + tl(lo, 0.12, 0.62, 0.016) + tl(lo, 0.66, 0.99, 0.012) + poly2(hi, 0.18, 0.5) + poly2(hi, 0.6, 1) + [0, 1, 2].map((j) => { const q = off(b[0], b[1], (i ? -60 : -120) + j * 22, 0.05 * k * j), r = off(q[0], q[1], (i ? 118 : 62) + j * 9, (0.1 + 0.03 * j) * k); return taperLine([q, off(...[(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], 0, 0.008 * k), r], 0.013 * k, { col: M.rimC }); }).join(""); }).join("") + eyes(0.2, -0.045);
+    const tl = (P, a, b, w) => taperLine([0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => F.along(P, lerp(a, b, u)).slice(0, 2)), w * k, { col: M.rimC, a: 0.25, b: 0.5 }), poly2 = (P, a, b) => { const n = P.length - 1; return stroke("M" + P.slice(Math.round(a * n), Math.round(b * n) + 1).map((p) => f1(p[0]) + " " + f1(p[1])).join("L"), 0.0105 * k, M.rimC); };
+    back = ""; front = fillP(sil.d, M.gap) + EL.map((e, i) => { const lo = e.lv.map((l) => l.I), hi = e.lv.map((l) => l.O), b = lo[0]; return fillP(e.d, M.gap) + tl(lo, 0.12, 0.62, 0.022) + tl(lo, 0.66, 0.99, 0.016) + poly2(hi, 0.18, 0.5) + poly2(hi, 0.6, 1) + [0, 1, 2].map((j) => { const q = off(b[0], b[1], (i ? -60 : -120) + j * 22, 0.05 * k * j), r = off(q[0], q[1], (i ? 118 : 62) + j * 9, (0.1 + 0.03 * j) * k); return taperLine([q, off(...[(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], 0, 0.008 * k), r], 0.013 * k, { col: M.rimC }); }).join(""); }).join("") + eyes(0.2, -0.045);
   } else {
     front = F.form(sil, { k, fill: base, inner: bk + s, rimC: L.ca, rimW: L.wa, dirC: L.c, dirW: L.w, dash: 0, ink: 0.8 }) + near.map((e) => e.svg).join("") + (Array.isArray(o.tongue) ? "" : tongueS()); back = far.map((e) => e.svg).join("");
     if (dark > 0) front += fillP(sil.d, M.gap, +dark.toFixed(2)) + near.map((e) => fillP(e.d, M.gap, +dark.toFixed(2))).join("") + eyes(0.2, -0.045);
   }
   at.nose = P3(S3(clamp(norm(yaw), -91, 91) - yaw, 0.14)); at.mouth = P3(S3(clamp(norm(yaw), -91, 91) - yaw, 0.33 + J / 2)); at.chin = P3(S3(clamp(norm(yaw), -91, 91) - yaw, 0.49 + J)); at.crown = scr(top[0], top[1]); at.ears = tips; at.neck = P3([0, 0.16, -0.2]); at.jaw = at.neck; at.neckW = 0.17 * k;
   if (o.neckBase) logHead({ owner: o.owner ?? "it", head: [x, y], jaw: at.jaw, neckTop: at.neck, neckBase: o.neckBase, headH: k, rot: roll, hidden: true });
+  back = F.slim(back); front = F.slim(front);
   return { back, front, svg: back + front, at, tongue: tongueS() };
 }
 export function tip(t, seed = 1) { const P = 1.35, q = t / P + hash(seed, 3.3), i = Math.floor(q), f = q - i, amp = (j) => (j % 2 ? -1 : 1) * (4 + 3 * hash(seed + j, 1.7)), a = amp(i - 1), b = amp(i), u = clamp(f / 0.42), lean = u * u * (3 - 2 * u); const c = ramp(f, 0.52, 0.595), wob = f > 0.595 ? Math.exp(-(f - 0.595) * 16) * Math.sin((f - 0.595) * 46) * 0.22 : 0; const rest = 0.25; return lerp(a * rest, b * 1.08, lean) * (1 - c) + b * (rest + wob) * c; }
@@ -203,7 +204,7 @@ export function tip(t, seed = 1) { const P = 1.35, q = t / P + hash(seed, 3.3), 
 //   "under"    29             st.u 0..1 (the claw comes up, then finger after finger), st.open 0..1 (the eyes catch light; before that they are not there), st.hold [x, y] (on the tail)      back = the head in the black, the arm, thumb | tail | hands = fingers
 const V = PL.VIEWS, POSES = {};
 const lightOfSt = (st) => ({ ...LIGHT, ...st.light });
-const cols = () => ({ FL: mix(M.furL, M.skinBL, 0.2), base: mix(M.fur, M.furL, 0.45), lite: mix(M.furL, M.skinBL, 0.7) });
+const cols = () => { const t = F.tones(); return { FL: t.plane, base: t.base, lite: t.hair, dk: t.shade }; };
 const rimsOf = (L) => ({ rimC: L.ca, rimW: L.wa, dirC: L.c, dirW: L.w, dash: 0 });
 const mass = (P, L, o) => { const e = F.furEdge(P, { k: o.k, seed: o.seed ?? 3, n: o.n ?? 2 }); return F.form(e, { ...rimsOf(L), fill: o.fill ?? cols().base, ink: 0.85, ...o, inkD: o.open ? e.ink(...o.open) : o.inkD }); };
 const pl = (P, c, a = 1) => fillP(path(P), c, a);
@@ -213,6 +214,8 @@ const arm = (S, J, W, h, L, o = {}) => {   // limb over the back of the hand; th
   const H = h ? F.hand({ x: l.end[0], y: l.end[1], ang: l.dir + (h.bend ?? 0), k: k * (h.scale ?? 1), ...rimsOf(L), owner: o.owner, w: W[W.length - 1] * 1.05, ink: 0.85, ...h, ...(h.ang != null ? { ang: h.ang } : {}) }) : { svg: "", under: "", over: "", at: {} };
   return { limb: l, hand: H, svg: H.svg + l.svg, front: H.over + l.svg, under: H.under };
 };
+// a hand in the front layer whose arm is in the back layer: the last piece of the same arm goes over the root of the hand
+const cuffed = (A, k) => { const id = TP.uid("a"), c = TP.uid("c"), w = A.limb.end, d = A.limb.dir, q = [[-0.42, -0.3], [0.2, -0.3], [0.2, 0.3], [-0.42, 0.3]].map(([a, b]) => off(w[0], w[1], d, a * k, b * k)); return { back: `<g id="${id}">${A.limb.svg}</g>`, front: (o) => (o ?? A.hand.svg) + `<clipPath id="${c}"><path d="${F.poly(q)}"/></clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>` }; };
 // wrist that puts the grip of a hand on a point
 const wristFor = (at, o) => { const l = globalThis.__HANDLOG; globalThis.__HANDLOG = null; const z = F.hand({ ...o, x: 0, y: 0 }); globalThis.__HANDLOG = l; const q = o.by != null ? z.at.tips[o.by] : z.at.grip; return [at[0] - q[0], at[1] - q[1]]; };
 const neckS = (base, mid, h, L, k, w = [0.24, 0.17, 0.145], o = {}) => {
@@ -226,10 +229,12 @@ const neckS = (base, mid, h, L, k, w = [0.24, 0.17, 0.145], o = {}) => {
 const hunch = (h, L, o = {}) => {
   const { x, y, k } = h, { up = 0, wide = 1, seed = 5 } = o, p = (a, b, ...r) => [x + a * wide * k, y + (b - up) * k, ...r], { FL, base } = cols();
   const top = [p(-0.95, 0.02), p(-0.6, -0.36), p(-0.25, -0.6), p(0.12, -0.68), p(0.5, -0.5), p(0.92, -0.12)];
-  const P = [p(-1.62, 2.4, 0), p(-1.68, 1.3, 0.05, 0, -1), p(-1.56, 0.62, 0.1, 0, -1), p(-1.28, 0.2, 0.12, 0, -1), p(-0.95, 0.0, 0.07, 0, -1), p(-0.6, -0.34, 0.05, 0, -1), p(-0.25, -0.58, 0.05, 0, -1), p(0.12, -0.66, 0.05, 0, 1), p(0.5, -0.48, 0.05), p(0.92, -0.1, 0.07), p(1.24, 0.12, 0.12), p(1.52, 0.55, 0.1), p(1.66, 1.25, 0.05), p(1.6, 2.4, 0)];
-  const blade = (s) => pl([p(s * 1.36, 0.36), p(s * 1.05, 0.12), p(s * 0.78, 0.04), p(s * 0.86, 0.3), p(s * 1.1, 0.62), p(s * 1.34, 0.72)], FL) + pl([p(s * 0.8, 0.12), p(s * 0.9, 0.4), p(s * 1.16, 0.74), p(s * 1.3, 1.3), p(s * 1.0, 1.6), p(s * 0.6, 1.0), p(s * 0.55, 0.3)], M.furD);
-  let rb = ""; if (o.ribs !== false) for (const s of [-1, 1]) rb += F.ribs({ top: [p(s * 0.62, 0.62), p(s * 0.7, 1.1), p(s * 0.66, 1.7)], bot: [p(s * 0.06, 0.95), p(s * 0.1, 1.45), p(s * 0.12, 2.1)], n: 6, k, bow: 0.16 * s, rim: 1, col: s * L.w[0] > 0 ? M.rimW : M.rimC, seed: seed + s, light: M.furL });
-  return F.spine(top, { k, n: o.nSpine ?? 9, h: 0.17, side: -1, seed, rimC: L.ca, rimW: L.wa * 0.5 }) + mass(P, L, { k, seed, n: 3, open: [1, P.length - 2], inner: pl([p(-0.7, -0.2), p(0, -0.45), p(0.7, -0.15), p(0.62, 0.8), p(0.5, 2.4), p(-0.5, 2.4), p(-0.62, 0.8)], M.furD) + rb + blade(-1) + blade(1) + F.tufts([p(-1.6, 1.4), p(-1.45, 0.6), p(-0.9, 0.1)], [p(-1.0, 1.4), p(-0.9, 0.7), p(-0.6, 0.0)], { k, n: 12, seed: 81, size: 0.13, light: 0.6 }) + F.tufts([p(1.6, 1.4), p(1.45, 0.6), p(0.9, 0.1)], [p(1.0, 1.4), p(0.9, 0.7), p(0.6, 0.0)], { k, n: 12, seed: 83, size: 0.13, light: 0.6 }) + F.needle(...p(-1.1, 0.42), -50, 0.2 * k, k) + F.needle(...p(1.22, 0.5), -120, 0.17 * k, k) });
+  const P = [p(-1.3, 4.6, 0), p(-1.36, 3.2, 0.05, 0, -1), p(-1.42, 2.1, 0.06, 0, -1), p(-1.62, 1.3, 0.09, 0, -1), p(-1.6, 0.66, 0.1, 0, -1), p(-1.3, 0.2, 0.12, 0, -1), p(-0.95, 0.0, 0.07, 0, -1), p(-0.6, -0.34, 0.05, 0, -1), p(-0.25, -0.58, 0.05, 0, -1), p(0.12, -0.66, 0.05, 0, 1), p(0.5, -0.48, 0.05), p(0.92, -0.1, 0.07), p(1.26, 0.12, 0.12), p(1.56, 0.6, 0.1), p(1.6, 1.25, 0.09), p(1.4, 2.1, 0.06), p(1.34, 3.2, 0.05), p(1.28, 4.6, 0)];
+  const rag = (s) => [p(s * 0.98, 0.34, 1), p(s * 0.88, 0.5), p(s * 1.06, 0.72, 1), p(s * 0.92, 0.84), p(s * 1.14, 1.12, 1), p(s * 0.98, 1.26), p(s * 1.16, 1.6, 1), p(s * 0.96, 1.8), p(s * 1.06, 2.2, 1), p(s * 0.92, 2.5), p(s * 0.96, 4.6)];
+  const blade = (s) => pl([p(s * 1.36, 0.36), p(s * 1.05, 0.12), p(s * 0.78, 0.04), p(s * 0.86, 0.3), p(s * 1.1, 0.62), p(s * 1.34, 0.72)], FL) ;
+  const blk = pl([p(-0.7, -0.2), p(0, -0.45), p(0.7, -0.15), ...rag(1), ...rag(-1).reverse()], M.furD);
+  const bones = (s) => F.rim([p(s * 0.3, 0.72), p(s * 0.62, 0.66), p(s * 1.0, 0.5), p(s * 1.2, 0.3)], s, s * L.w[0] > 0 ? M.rimW : M.rimC, 0.02 * k, { k, seed: 31 + s, n: 2 }) + F.ribs({ top: [p(s * 0.86, 0.95), p(s * 0.98, 1.6), p(s * 0.92, 2.3)], bot: [p(s * 0.14, 1.12), p(s * 0.16, 1.75), p(s * 0.2, 2.45)], n: 7, k, bow: 0.2 * s, rim: 1, col: mix(s * L.w[0] > 0 ? M.rimW : M.rimC, M.furD, 0.35), seed: seed + s, light: M.fur }) + [0.35, 0.62, 0.95, 1.4].map((v, i) => pl([p(s * (1.42 - i * 0.01), v), p(s * 1.3, v + 0.2), p(s * 1.26, v + 0.5), p(s * 1.38, v + 0.3)], i % 2 ? FL : cols().dk)).join("");
+  return F.spine(top, { k, n: o.nSpine ?? 9, h: 0.17, side: -1, seed, rimC: L.ca, rimW: L.wa * 0.5 }) + mass(P, L, { k, seed, n: 3, open: [1, P.length - 2], inner: blk + bones(-1) + bones(1) + blade(-1) + blade(1) + F.tufts([p(-1.6, 1.4), p(-1.45, 0.6), p(-0.9, 0.1)], [p(-1.0, 1.4), p(-0.9, 0.7), p(-0.6, 0.0)], { k, n: 12, seed: 81, size: 0.13, light: 0.6 }) + F.tufts([p(1.6, 1.4), p(1.45, 0.6), p(0.9, 0.1)], [p(1.0, 1.4), p(0.9, 0.7), p(0.6, 0.0)], { k, n: 12, seed: 83, size: 0.13, light: 0.6 }) + F.needle(...p(-1.1, 0.42), -50, 0.2 * k, k) + F.needle(...p(1.22, 0.5), -120, 0.17 * k, k) });
 };
 
 // ---- frame 0: it crouches behind the headboard and leans over her
@@ -243,20 +248,20 @@ POSES.behind = (st, hd) => {
       + pl([K(560, 262), K(598, 310), K(622, 380), K(632, 470), K(610, 560), K(560, 560), K(548, 420), K(540, 320)], base) + F.ribs({ top: [K(566, 262), K(606, 330), K(628, 410), K(636, 520)], bot: [K(492, 330), K(520, 420), K(520, 520), K(512, 600)], n: 10, k, bow: -0.3, rim: -1, col: L.wa > 0.3 ? M.rimW : M.rimC, seed: 4, light: FL })
       + F.tufts([K(380, 300), K(470, 236), K(560, 246)], [K(400, 350), K(480, 300), K(545, 320)], { k, n: 16, seed: 12, size: 0.13, light: 0.75, col: cols().lite }) + F.rim([K(396, 300), K(440, 268), K(500, 250)], 1, M.rimC, 0.016 * k, { k }) + F.rim([K(440, 312), K(490, 284), K(540, 286)], 1, M.rimC, 0.013 * k, { k, seed: 8 }) + F.needle(...K(404, 262), -98, 0.2 * k, k) + F.needle(...K(600, 268), -30, 0.17 * k, k) });
   const sp = F.spine(spineC, { k, n: 11, h: 0.17, side: -1, seed: 6, rimC: L.ca, rimW: L.wa * 0.4 });
-  const thigh = (A, B, C, seed) => F.limb(A, [B, C], [0.24, 0.13, 0.12], { k, ...rimsOf(L), seed, owner: `it.${seed > 20 ? "R" : "L"}`, leg: true, needles: 1, ink: 0.85 }).svg;
+  const thigh = (A, B, C, seed) => F.limb(A, [B, C], [0.24, 0.13, 0.12], { tufts: 8, elbow: 0.6, fur: 0.032, k, ...rimsOf(L), seed, owner: `it.${seed > 20 ? "R" : "L"}`, leg: true, needles: 1, ink: 0.85 }).svg;
   const knees = thigh(K(452, 640), K(300, 482), K(332, 680), 14) + thigh(K(570, 640), K(716, 424), K(668, 680), 24);
   // left arm: shoulder, the elbow stands up high in front of the blue door, down onto the board
-  const eL = st.elbowL ?? [x + (v.itElbowL.x - 609) / 350 * k, y + (v.itElbowL.y - 629) / 350 * k - j], hoL = { pose: "hook", side: 1, k: 1.12 * k, ang: 97 }, wL = [hL[0] + 0.02 * k, hL[1] - 0.24 * k], AL = arm(K(398, 335), [eL, wL], [0.16, 0.098, 0.074], { ...hoL, side: -1, spread: 1.15 }, L, { k, seed: 9, owner: "it.L" });
+  const eL = st.elbowL ?? [x + (v.itElbowL.x - 609) / 350 * k, y + (v.itElbowL.y - 629) / 350 * k - j], hoL = { pose: "hook", side: 1, k: 1.12 * k, ang: 97 }, wL = [hL[0] + 0.02 * k, hL[1] - 0.24 * k], AL = arm(K(398, 335), [eL, wL], [0.16, 0.098, 0.074], { ...hoL, side: -1, spread: 1.15 }, L, { k, seed: 9, owner: "it.L", tufts: 14 }), CL = cuffed(AL, k);
   // right arm: over the board, elbow out, the hand lies on the quilt: this is what she hugs
-  const S = K(592, 372), eR = [x + (v.itElbowR.x - 609) / 350 * k - sl * 0.4, y + (v.itElbowR.y - 629) / 350 * k], hoR = { pose: "flat", side: 1, k: 1.18 * k, ang: 116, w: 0.07 }, wR = [hR[0] + 0.2 * k - sl, hR[1] - 0.36 * k], AR = arm(S, [eR, wR], [0.185, 0.105, 0.08], hoR, L, { k, seed: 27, owner: "it.R", n: 2, tufts: 22 });
-  const shoulder = mass([K(548, 352, 0.05, 0, -1), K(585, 330, 0.07), K(628, 352, 0.08), K(646, 400, 0.05), K(640, 452, 0), K(580, 462, 0), K(556, 420, 0.03)], L, { k, seed: 33, open: [0, 4], inner: pl([K(566, 362), K(596, 344), K(624, 366), K(630, 410), K(600, 430), K(574, 410)], FL) + F.tufts([K(560, 380), K(600, 344), K(640, 380)], [K(575, 440), K(600, 440), K(630, 446)], { k, n: 9, seed: 35, size: 0.12, light: 0.7 }) });
-  return { back: sp + back + knees + AL.limb.svg + neckS(K(520, 420), null, h, L, k, [0.3, 0.17]) + h.svg, front: AL.hand.svg + "", hands: AR.svg + shoulder, at: { ...h.at, handL: AL.hand.at, handR: AR.hand.at, elbowL: eL, elbowR: eR, forearm: [eR, wR] } };
+  const S = K(574, 372), eR = [x + (v.itElbowR.x - 609) / 350 * k - sl * 0.4, y + (v.itElbowR.y - 629) / 350 * k], hoR = { pose: "flat", side: 1, k: 1.18 * k, ang: 116, w: 0.07 }, wR = [hR[0] + 0.2 * k - sl, hR[1] - 0.36 * k], AR = arm(S, [eR, wR], [0.17, 0.105, 0.08], hoR, L, { k, seed: 27, owner: "it.R", n: 2, tufts: 18 });
+  const shoulder = mass([K(536, 372, 0.04, 0, -1), K(548, 334, 0.05, 0, -1), K(578, 318, 0.05), K(604, 340, 0.06), K(618, 392, 0.05), K(622, 446, 0), K(584, 474, 0), K(552, 430, 0.03)], L, { k, seed: 33, rimC: 0, rimW: L.wa * 0.4, open: [2, 5], inner: pl([K(556, 372), K(576, 336), K(598, 350), K(606, 400), K(600, 460), K(578, 452), K(562, 410)], FL) + F.tufts([K(556, 380), K(580, 336), K(606, 372)], [K(568, 440), K(586, 430), K(606, 440)], { k, n: 8, seed: 35, size: 0.1, light: 0.75, col: cols().lite, dark: cols().dk }) + F.rim([K(552, 368), K(566, 336), K(590, 334)], 1, M.rimC, 0.018 * k, { k, n: 2 }) });
+  return { back: sp + back + knees + CL.back + neckS(K(520, 420), null, h, L, k, [0.3, 0.17]) + h.svg, front: CL.front(), hands: AR.svg + shoulder, at: { ...h.at, handL: AL.hand.at, handR: AR.hand.at, elbowL: eL, elbowR: eR, forearm: [eR, wR] } };
 };
 
 // ---- the forearm, close
 POSES.arm = (st) => {
   const v = V[st.view ?? (st.elbow ? "ARM" : "ADA")].arm, L = lightOfSt(st), from = st.from ?? v.from, to0 = st.to ?? v.to, el = st.elbow ?? v.elbow, w = st.w ?? v.w, k = st.k ?? w / 0.2, sl = st.slide ?? 0, g = Math.atan2(to0[1] - from[1], to0[0] - from[0]), d = [Math.cos(g) * sl, Math.sin(g) * sl], T = (p) => [p[0] + d[0], p[1] + d[1]];
-  const J = el ? [T(el), T(to0)] : [T(F.off(...F.lerpP([from], [to0], 0.5)[0], g / D, 0, 0.05 * k)), T(to0)], A = F.limb(T(from), J, el ? [0.11, 0.088, 0.1] : [0.115, 0.1, 0.085], { k, ...rimsOf(L), seed: 45, n: 4, tufts: 46, needles: 4, elbow: el ? 0.85 : 0, bald: !!el, owner: "it.R", ink: 0.6, fur: 0.045 });
+  const J = el ? [T(el), T(to0)] : [T(F.off(...F.lerpP([from], [to0], 0.5)[0], g / D, 0, 0.05 * k)), T(to0)], A = F.limb(T(from), J, el ? [0.11, 0.088, 0.1] : [0.115, 0.1, 0.085], { k, ...rimsOf(L), seed: 45, n: 4, tufts: 46, needles: 4, elbow: el ? 0.85 : 0, bald: !!el, needleK: 700, owner: "it.R", ink: 0.6, fur: 0.045 });
   let hr = ""; for (let i = 0; i < 46; i++) { const p = F.along(A.edges.A, 0.03 + 0.94 * h2(i, 1)), q = F.along(A.edges.B, 0.03 + 0.94 * h2(i, 1)), u = 0.1 + 0.8 * h2(i, 2), c = [lerp(p[0], q[0], u), lerp(p[1], q[1], u)], a = p[2] + (h2(i, 3) - 0.5) * 24, l = (0.05 + 0.06 * h2(i, 4)) * k; hr += taperLine([c, off(...c, a, l * 0.5, 0.004 * k), off(...c, a + 6, l)], 0.0055 * k, { col: i % 3 ? cols().lite : i % 2 ? M.rimC : M.skinBL, op: i % 3 ? 0.9 : 0.55 }); }
   const hand = !el && st.hand !== false ? F.hand({ x: A.end[0], y: A.end[1], ang: A.dir + 6, k, pose: "flat", side: 1, ...rimsOf(L), owner: "it.R", w: 0.09 }) : { svg: "" };
   return { front: hand.svg + A.svg + hr, at: { elbow: A.elbows[0], from: T(from), to: T(to0), along: (s) => F.along(A.edges.A, s), dir: A.dir } };
@@ -271,7 +276,7 @@ POSES.behindPa = (st, hd) => { const L0 = { ...LIGHT, ca: 0.55, wa: 0.4, ...st.l
 // ---- 5a: the arm is simply there
 POSES.caught = (st, hd) => {
   const v = V.CATCH, o = headAt(v.heads.it, st, hd), { x, y, k } = o, L = o.light, { FL } = cols(), p = (a, b, ...r) => [x + a * k, y + b * k, ...r], h = itHead({ ...o, neckBase: p(0.75, 0.42) }), sh = st.shake ?? 0, u = ease(st.reach ?? 1), g0 = st.grip ?? [v.grip.x, v.grip.y], G = [lerp(g0[0] + 1.5 * k, g0[0], u) + sh, lerp(g0[1] - 2.2 * k, g0[1], u) + sh * 0.6];
-  const ho = { pose: "grip", grip: st.fist ?? 1, k: 1.12 * k, ang: st.ang ?? 122, side: -1, ...rimsOf(L) }, W = wristFor(G, ho), S = p(1.7, 0.7), E = [lerp(p(1.5, -1.5)[0], p(0.98, -1.05)[0], u), lerp(p(1.5, -1.5)[1], p(0.98, -1.05)[1], u)], A = arm(S, [E, W], [0.19, 0.11, 0.084], ho, L, { k, seed: 17, owner: "it.L", tufts: 20 });
+  const ho = { pose: "grip", grip: st.fist ?? 1, k: 1.12 * k, ang: st.ang ?? 122, side: -1, ...rimsOf(L) }, W = wristFor(G, ho), S = p(1.7, 0.7), E = [lerp(p(1.5, -1.5)[0], p(1.22, -0.92)[0], u), lerp(p(1.5, -1.5)[1], p(1.22, -0.92)[1], u)], A = arm(S, [E, W], [0.19, 0.11, 0.084], ho, L, { k, seed: 17, owner: "it.L", tufts: 20 });
   const top = [p(0.34, 0.0), p(0.62, -0.38), p(1.0, -0.6), p(1.5, -0.66), p(1.9, -0.6)];
   const body = F.spine(top, { k, n: 8, h: 0.18, side: -1, rimC: L.ca, rimW: 0 }) + mass([p(0.3, 0.05, 0.05), p(0.62, -0.36, 0.05), p(1.0, -0.58, 0.05), p(1.5, -0.64, 0.05), p(2.0, -0.6), p(2.0, 2.4), p(1.3, 2.3, 0.05, 0, 1), p(0.98, 1.6, 0.07, 0, 1), p(0.78, 1.0, 0.09, 0, 1), p(0.5, 0.6, 0.06, 0, 1)], L, { k, seed: 5, n: 3, open: [5, 13],
     inner: pl([p(0.5, 0.1), p(0.9, -0.3), p(1.5, -0.4), p(1.6, 0.0), p(1.0, 0.3), p(0.7, 0.6)], FL) + pl([p(0.6, 0.5), p(1.1, 0.3), p(2, 0.4), p(2, 2.4), p(1.2, 2.4), p(0.9, 1.4)], M.furD) + F.ribs({ top: [p(1.5, 0.3), p(1.65, 1.1), p(1.6, 2.1)], bot: [p(0.86, 0.8), p(1.08, 1.4), p(1.28, 2.1)], n: 6, k, bow: 0.2, rim: 1, col: M.rimC }) + F.tufts([p(0.4, 0.05), p(0.9, -0.46), p(1.6, -0.55)], [p(0.7, 0.6), p(1.0, 0.1), p(1.6, 0.0)], { k, n: 14, seed: 19, size: 0.14, light: 0.65 }) });
@@ -311,14 +316,14 @@ POSES.flank = (st) => {
 
 // ---- 9b: the claw that points
 POSES.pointClaw = (st) => {
-  const c = V.POINT.claw, k = st.k ?? c.k, L = lightOfSt(st), tp = ease(st.tap ?? 0), ang = (st.ang ?? -152) + tp * 5, tip0 = st.at ?? [c.x - 0.62 * k, c.y - 0.36 * k], ho = { pose: "point", side: 1, ang, k, by: 1 }, W = wristFor([tip0[0] - tp * 0.03 * k, tip0[1] + tp * 0.05 * k], ho), E = [W[0] + 0.5 * k, W[1] + 1.15 * k];
+  const c = V.POINT.claw, k = st.k ?? c.k * 1.4, L = lightOfSt(st), tp = ease(st.tap ?? 0), ang = (st.ang ?? -152) + tp * 5, tip0 = st.at ?? [c.x - 0.52 * k, c.y - 0.26 * k], ho = { pose: "point", side: -1, ang, k, by: 1 }, W = wristFor([tip0[0] - tp * 0.03 * k, tip0[1] + tp * 0.05 * k], ho), E = [W[0] + 0.62 * k, W[1] + 0.98 * k];
   const A = arm([E[0] + 0.5 * k, E[1] + 0.6 * k], [E, W], [0.15, 0.1, 0.078], ho, L, { k, seed: 91, owner: "it.R", tufts: 24, n: 3, needles: 3 }); return { front: A.svg, at: { tip: A.hand.at.tips[1], ...A.hand.at } };
 };
 
 // ---- 13b: tick, tick, tick, round her fingers
 POSES.fingers = (st) => {
   const v = V.FINGERS, k = st.k ?? v.claw.k, L = { ...lightOfSt(st) }, at = st.at ?? [v.hand.x, v.hand.y], u = clamp(st.u ?? 1), aw = ease(st.away ?? 0), li = ease(st.lift ?? 0), dn = (i) => ease(clamp(u * 4 - i)), up = (i) => { const q = 1 - dn(i); return { ang: -10 * q, curl: 34 * q, len: -0.05 * q }; }, ang = -62 + (1 - ease(u * 1.6)) * 14 - aw * 46;
-  const f = { T: { ang: -8 - 30 * (1 - dn(3)), curl: 14 + 26 * (1 - dn(3)) }, 1: up(0), 2: { ...up(1), ang: up(1).ang - li * 5, curl: up(1).curl + li * 9, len: up(1).len - li * 0.012 }, 3: up(2) }, off0 = (1 - ease(u * 1.6)) * 0.34 * k + aw * 0.55 * k, W = [at[0] - 0.36 * k - off0 * 0.55, at[1] + 0.6 * k + off0];
+  const f = { T: { ang: -8 - 30 * (1 - dn(3)), curl: 14 + 26 * (1 - dn(3)) }, 1: up(0), 2: { ...up(1), ang: up(1).ang - li * 5, curl: up(1).curl + li * 9, len: up(1).len - li * 0.012 }, 3: { ...up(2), ang: up(2).ang + 17 } }, off0 = (1 - ease(u * 1.6)) * 0.34 * k + aw * 0.55 * k, W = [at[0] - 0.36 * k - off0 * 0.55, at[1] + 0.6 * k + off0];
   const A = arm([v.claw.from[0] - 0.35 * k - off0 * 0.3, v.claw.from[1] + 0.55 * k + off0], [[v.claw.from[0] - 0.02 * k - off0 * 0.5, v.claw.from[1] + 0.16 * k + off0], W], [0.11, 0.1, 0.082], { pose: "hook", spread: 1.45, side: 1, ang, f }, L, { k, seed: 93, owner: "it.L", n: 3, elbow: 0.2, tufts: 24 });
   return { hands: A.svg, at: { ...A.hand.at } };
 };
@@ -326,8 +331,9 @@ POSES.fingers = (st) => {
 // ---- 13c: it walks on its claws
 POSES.walkHand = (st) => {
   const b = V.BOWL2, k = st.k ?? 430, L = lightOfSt(st), X = st.x ?? b.bowl.x + 60, Y = st.y ?? b.table.y - 20, ph = (st.phase ?? 0) * Math.PI * 2, g = ease(st.grab ?? 0), stp = (i) => { const s = Math.sin(ph + i * 2.1) * (1 - g); return { ang: s * 9, curl: Math.max(0, Math.cos(ph + i * 2.1)) * 26 * (1 - g), len: -Math.max(0, Math.cos(ph + i * 2.1)) * 0.035 * (1 - g) }; }, bob = Math.abs(Math.sin(ph * 1.5)) * 0.03 * k * (1 - g);
-  const W = [X + 0.04 * k, Y - (0.68 - 0.05 * g) * k - bob], E = [X + 0.98 * k, W[1] - 0.72 * k + bob * 0.5], A = arm([X + 1.35 * k, Y + 0.9 * k], [E, W], [0.13, 0.1, 0.075], { pose: "walk", to: "grip", u: g * 0.55, split: false, spread: 1.35 + g * 0.5, side: -1, ang: 94 + g * 6, f: { T: stp(0), 1: stp(1), 2: stp(2), 3: stp(3) } }, L, { k, seed: 95, owner: "it.R", tufts: 20 });
-  return { back: A.limb.svg, front: A.hand.svg + F.form(F.furEdge([off(...W, A.limb.dir, -0.16 * k, -0.082 * k), off(...W, A.limb.dir, 0.06 * k, -0.082 * k), off(...W, A.limb.dir, 0.06 * k, 0.082 * k), off(...W, A.limb.dir, -0.16 * k, 0.082 * k)].map((p) => [...p, 0.03]), { k, n: 1 }), { k, fill: M.fur, rimC: 0, ink: 0 }), at: { ...A.hand.at, elbow: E } };
+  const hp = { pose: "walk", to: "grip", u: g * 0.55, split: false, spread: 1.35 + g * 0.5, side: 1, ang: 104 - g * 8 }, lg = globalThis.__HANDLOG; globalThis.__HANDLOG = null; const z0 = F.hand({ ...hp, x: 0, y: 0, k }); globalThis.__HANDLOG = lg;
+  const W = [X - z0.at.tips[2][0], Y - Math.max(...z0.at.tips.map((q) => q[1])) - bob], E = [X + 0.98 * k, W[1] - 0.72 * k + bob * 0.5], A = arm([X + 1.35 * k, Y + 0.9 * k], [E, W], [0.13, 0.1, 0.075], { ...hp, f: { T: stp(0), 1: stp(1), 2: stp(2), 3: stp(3) } }, L, { k, seed: 95, owner: "it.R", tufts: 20 });
+  const c = cuffed(A, k); return { back: c.back, front: c.front(), at: { ...A.hand.at, elbow: E } };
 };
 
 // ---- 13a: elbow after elbow after elbow
@@ -386,4 +392,4 @@ POSES.under = (st, hd) => {
   return { back: eyesIn + A.under + A.limb.svg, hands: A.hand.over, at: { ...h.at, hold: G, elbow: E } };
 };
 
-export function it(pose, st = {}, head = {}) { const f = POSES[pose]; if (!f) throw new Error(`tailypo it: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const r = { back: "", front: "", hands: "", ...f({ t: 0, ...st }, head) }, g = (s, n) => s ? `<g data-part="it-${n}">${s}</g>` : ""; r.back = g(r.back, "back"); r.front = g(r.front, "front"); r.hands = g(r.hands, "hands"); r.svg = r.back + r.front + r.hands; return r; }
+export function it(pose, st = {}, head = {}) { const f = POSES[pose]; if (!f) throw new Error(`tailypo it: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const r = { back: "", front: "", hands: "", ...f({ t: 0, ...st }, head) }, g = (s, n) => s ? `<g data-part="it-${n}">${s}</g>` : ""; for (const q of ["back", "front", "hands"]) r[q] = g(F.slim(r[q]), q); r.svg = r.back + r.front + r.hands; return r; }

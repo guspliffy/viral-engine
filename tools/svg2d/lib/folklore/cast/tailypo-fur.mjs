@@ -8,7 +8,7 @@
 //   F.form(E | d, o) -> svg       THE way to paint every part: flat black, what lies inside it (clipped), a thin light line along the edges that face the light, the ink.
 //        o = { k, fill (M.fur), inner: svg | (id) => svg, rimC: w (ice-blue from the left / top; hh, 1 = the normal .02; 0 = none), rimW: w (orange from the right / below), dirC [-.8, -.6], dirW [.9, .3] (where that light comes FROM), ink: w (1 = the normal line; 0 none), inkD: path (only this part gets ink, for open joints), dash: 0 (the light line has no gaps) }
 //   F.rim(points, side 1 | -1, col, w px, o { k, seed, gap .3, n })     a free thin broken light line along a curve (cheek, shoulder blade, one rib)
-//   F.tufts(A, B, o)              clumps INSIDE a form: A, B = its two edges, both curves from the ROOT end to the TIP end ([[x, y], ...]); o = { k, n 14, seed, size .1 hh, q: [q0, q1] (from A = 0 to B = 1), s: [s0, s1], light .5 (share in the lighter tone), col }
+//   F.tufts(A, B, o)              clumps INSIDE a form: A, B = its two edges, both curves from the ROOT end to the TIP end ([[x, y], ...]); o = { k, n 14, seed, size .1 hh, q: [q0, q1] (from A = 0 to B = 1), s: [s0, s1], light .5 (share in the lighter tone), col, dark (the two tones) }
 //   F.needle(x, y, ang, len px, k)       a pine needle pair caught in the fur            F.bald(points, k, o { seed, hole })   a bare skin patch where bone pushes through, ragged edge
 //   F.ribs(o)                     { top: curve, bot: curve (where the ribs start at the back and end at the belly, both from the CHEST end to the HIP end), n 9, k, bow .3 (they bulge toward the chest: share of their length, signed), rim: 1 | -1 | 0 (light on the chest / hip side), col (M.rimC), seed, s0, s1, light } black hollows between, a lighter bone, a broken light line
 //   F.spine(points, o)            a row of bumps, each with a comb of stiff fur, along a curve from the NECK to the TAIL: { k, n 10, h .13 (height hh), side: 1 | -1 (which side of the walking direction they stand up), seed, rimC, rimW, lean .5, s0, s1 }; the foot is open: draw it BEFORE the body's own form, or over it with sink .5
@@ -20,6 +20,8 @@
 //        poses: rest (soft, open) flat (spread on wood, seen from above) hook (over an edge, fingers bent down) hang (loose) point (one finger) pinch (thumb + first claw meet at at.grip) grip (closed round a bar that crosses the hand at at.grip: `under` = the thumb, goes BEHIND the bar, `over` = palm and fingers in front) walk (standing on the claw tips)
 //        F.handAt(o) with o.at = [x, y]: the same, but at.grip lands on that point (o.x, o.y are found)      armHand: limb first, then hand({ x: L.end[0], y: L.end[1], ang: L.dir + bend })
 //   F.along(P, s) -> [x, y, ang] at share s of a curve; F.lerpP(A, B, u) two point lists blended; F.off(x, y, ang, a, b) = a along, b to the right of it
+//   F.slim(svg) -> svg      the same picture, a third lighter: path data as relative steps (call it once on the finished figure)
+//   F.tones() -> { base, shade, plane, hair } the four tones of the coat (limb, hand, head, busts)
 // Colours: M.fur flat, M.furD hollows, M.furL planes. Pure functions, hash seeds only.
 import * as TP from "../../legend-tp-look.mjs";
 import { path, sample, taperLine, tubePts, f1 } from "./kun-hands.mjs";
@@ -27,6 +29,7 @@ import { logArm, logHand, logLeg } from "../../limbs.mjs";
 const { M, E, hash, clamp, lerp, mix } = TP;
 export const D = Math.PI / 180, INKW = 0.021, RIMW = 0.021;
 export { path, sample, taperLine, tubePts, f1 };
+export const tones = () => ({ base: mix(M.fur, M.furL, 0.5), shade: mix(M.fur, M.furD, 0.72), plane: mix(M.furL, M.skinBL, 0.16), hair: mix(M.furL, M.skinBL, 0.62) });   // the coat of a part: flat, its shadow side, its lit plane, single hairs
 const h1 = (s, i) => hash(s * 3.17 + i * 1.31, 7.7);
 export const lerpP = (A, B, u) => A.map((p, i) => p.map((v, j) => lerp(v, B[i][j] ?? v, u)));
 export const off = (x, y, ang, a, b = 0) => { const c = Math.cos(ang * D), s = Math.sin(ang * D); return [x + c * a - s * b, y + s * a + c * b]; };
@@ -90,7 +93,7 @@ export function form(e, o = {}) {
     s += use(0, 0, `fill="${M.rimW}"`) + `<g clip-path="url(#${c2})">` + use(0, 0, `fill="${M.rimC}"`) + use(-dirC[0] * wc, -dirC[1] * wc, `fill="${fill}"`) + `</g>` + (o.dash === 0 ? "" : use(0, 0, dash(Math.max(ww, wc), 0.13)));
   } else if (ww || wc) { const w = ww || wc, dd = ww ? dirW : dirC; s += use(0, 0, `fill="${ww ? M.rimW : M.rimC}"`) + use(-dd[0] * w, -dd[1] * w, `fill="${fill}"`) + (o.dash === 0 ? "" : use(0, 0, dash(w, 0.4))); }
   else s += use(0, 0, `fill="${fill}"`);
-  s += inner + (o.rootP ? fillP(poly(o.rootP), fill) : "") + "</g>";
+  s += inner + (o.rootP ? fillP(poly(o.rootP), fill) : "") + (o.capP ? fillP(poly(o.capP), fill) : "") + "</g>";
   if (ink) { const w = Math.max(2.2, INKW * k * ink); s += o.inkD ? st(o.inkD, w, E.ink) : use(0, 0, `fill="none" stroke="${E.ink}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"`); }
   return s;
 }
@@ -102,14 +105,14 @@ export function rim(P, side = 1, col = M.rimC, w = 5, o = {}) {
   return fillP(s, col);
 }
 // one clump of 2-3 curved spikes lying along ang
-const clump = (x, y, ang, l, r) => { let s = ""; const m = r > 0.55 ? 3 : 2; for (let i = 0; i < m; i++) { const a = ang + (i - (m - 1) / 2) * 17 + (r - 0.5) * 12, L = l * (1 - Math.abs(i - 1) * 0.28 - 0.1 * r), w = l * 0.13, p = off(x, y, ang, i === 1 ? 0 : l * 0.08, (i - (m - 1) / 2) * l * 0.16), q0 = off(p[0], p[1], a, 0, -w), q1 = off(p[0], p[1], a, 0, w), t = off(p[0], p[1], a + 8, L), c0 = off(p[0], p[1], a, L * 0.5, -w * 1.5), c1 = off(p[0], p[1], a, L * 0.5, w * 0.7); s += `M${ptS(q0)}Q${ptS(c0)} ${ptS(t)}Q${ptS(c1)} ${ptS(q1)}Z`; } return s; };
+const clump = (x, y, ang, l, r) => { let s = ""; const ptS = l > 14 ? (p) => Math.round(p[0]) + " " + Math.round(p[1]) : (p) => f1(p[0]) + " " + f1(p[1]); const m = r > 0.55 ? 3 : 2; for (let i = 0; i < m; i++) { const a = ang + (i - (m - 1) / 2) * 17 + (r - 0.5) * 12, L = l * (1 - Math.abs(i - 1) * 0.28 - 0.1 * r), w = l * 0.13, p = off(x, y, ang, i === 1 ? 0 : l * 0.08, (i - (m - 1) / 2) * l * 0.16), q0 = off(p[0], p[1], a, 0, -w), q1 = off(p[0], p[1], a, 0, w), t = off(p[0], p[1], a + 8, L), c0 = off(p[0], p[1], a, L * 0.5, -w * 1.5), c1 = off(p[0], p[1], a, L * 0.5, w * 0.7); s += `M${ptS(q0)}Q${ptS(c0)} ${ptS(t)}Q${ptS(c1)} ${ptS(q1)}Z`; } return s; };
 export function tufts(A, B, o = {}) {
-  const { k = 300, n = 14, seed = 5, size = 0.1, q = [0.12, 0.88], s: S = [0.06, 0.94], light = 0.5, col } = o; let a = "", b = "";
+  const { k = 300, n = 14, seed = 5, size = 0.1, q = [0.12, 0.88], s: S = [0.06, 0.94], light = 0.5, col, dark } = o; let a = "", b = "";
   for (let i = 0; i < n; i++) {
     const u = lerp(S[0], S[1], (i + 0.2 + 0.6 * h1(seed, i)) / n), v = lerp(q[0], q[1], (i * 0.618 + h1(seed, i + 30) * 0.25) % 1), p = along(A, u), r = along(B, u), x = lerp(p[0], r[0], v), y = lerp(p[1], r[1], v), g = Math.atan2(lerp(Math.sin(p[2] * D), Math.sin(r[2] * D), v), lerp(Math.cos(p[2] * D), Math.cos(r[2] * D), v)) / D;
     const c = clump(x, y, g + (h1(seed, i + 60) - 0.5) * 22, size * k * (0.6 + 0.7 * h1(seed, i + 90)), h1(seed, i + 120)); if (h1(seed, i + 150) < light) a += c; else b += c;
   }
-  return (b ? fillP(b, M.furD) : "") + (a ? fillP(a, col ?? M.furL) : "");
+  return (b ? fillP(b, dark ?? M.furD) : "") + (a ? fillP(a, col ?? M.furL) : "");
 }
 export function needle(x, y, ang, len, k = 300) { const p = off(x, y, ang, len), q = off(x, y, ang + 34, len * 0.72), w = Math.max(1.4, 0.013 * k), d = `M${ptS(p)}L${f1(x)} ${f1(y)}L${ptS(q)}`; return st(d, w * 2.1, E.ink) + st(d, w, M.needle); }
 export function bald(P, k = 300, o = {}) {
@@ -147,7 +150,7 @@ export function spine(P, o = {}) {
 
 // ---------- a long thin limb through any number of elbows
 export function limb(S, J, W, o = {}) {
-  const { k = 300, seed = 11, fur = 0.06, elbow = 1, root = "open", inkFrom = 0.12, rimC = 1, rimW = 0, far = false, needles = 2 } = o, C = [S, ...J], N = C.length, A = [], B = [];
+  const { k = 300, seed = 11, fur = 0.042, elbow = 1, root = "open", inkFrom = 0.12, rimC = 1, rimW = 0, far = false, needles = 2 } = o, TN = tones(), C = [S, ...J], N = C.length, A = [], B = [];
   const g = []; for (let i = 0; i < N - 1; i++) g.push(Math.atan2(C[i + 1][1] - C[i][1], C[i + 1][0] - C[i][0]) / D);
   const w = (i) => W[Math.min(i, W.length - 1)] * k, el = [];
   const put = (L, p, f, c = 0) => L.push([p[0], p[1], f, c]);
@@ -162,7 +165,7 @@ export function limb(S, J, W, o = {}) {
       // bis = the mean direction; outer side of a turn to the right (t > 0) is A (left)
       const oA = lerp(w1, t > 0 ? out : inn, clamp(Math.abs(t) / 12)), oB = lerp(w1, t > 0 ? inn : out, clamp(Math.abs(t) / 12)), tip = am * 0.07 * k * elbow;
       const pA = off(b[0], b[1], bis, 0, -oA), pB = off(b[0], b[1], bis, 0, oB), hard = am > 0.34 ? 1 : 0;
-      const push = (LL, p, s, outer) => { if (outer) { const b0 = off(p[0], p[1], g[i], -w1 * (0.55 + 0.3 * am), s * -0.004 * k); put(LL, off(b0[0], b0[1], g[i], 0, 0), fur * 1.1); put(LL, off(p[0], p[1], g[i], tip * 0.55), fur * 1.9, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * (0.6 + 0.3 * am)), fur * 1.5); } else { put(LL, off(p[0], p[1], g[i], -w1 * 0.5 * (1 - am)), fur * 0.6); put(LL, p, fur * 0.3, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * 0.5 * (1 - am)), fur * 0.6); } };
+      const push = (LL, p, s, outer) => { if (outer) { const b0 = off(p[0], p[1], g[i], -w1 * (0.55 + 0.3 * am), s * -0.004 * k); put(LL, off(b0[0], b0[1], g[i], 0, 0), fur * 1.1); put(LL, off(p[0], p[1], g[i], tip * 0.55), fur * 1.7, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * (0.6 + 0.3 * am)), fur * 1.5); } else { put(LL, off(p[0], p[1], g[i], -w1 * 0.5 * (1 - am)), fur * 0.6); put(LL, p, fur * 0.3, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * 0.5 * (1 - am)), fur * 0.6); } };
       push(A, pA, -1, t > 0); push(B, pB, 1, t <= 0); el.push({ p: t > 0 ? pA : pB, c: b, bis, am, s: t > 0 ? -1 : 1, i });
     } else { put(A, off(b[0], b[1], g[i], 0, -w1), 0); put(B, off(b[0], b[1], g[i], 0, w1), 0); }
   }
@@ -178,13 +181,13 @@ export function limb(S, J, W, o = {}) {
     const lit = o.lit ?? (Math.cos((g[0] + 90 - 216) * D) > 0 ? 1 : -1), LQ = lit > 0 ? [0.86, 0.7] : [0.14, 0.3], DQ = lit > 0 ? 0.42 : 0.58, edge = lit > 0 ? EA : EB;
     const dm = EA.map((p, i) => { const q = DQ + (h1(seed, i + 7) - 0.5) * 0.24; return [lerp(p[0], EB[i][0], q), lerp(p[1], EB[i][1], q)]; });
     const outE = edge.map((p, i) => { const c = lit > 0 ? EB[i] : EA[i]; return [lerp(c[0], p[0], 1.3), lerp(c[1], p[1], 1.3)]; });
-    inn += fillP(path([...dm, ...outE.reverse()]), M.furD);
-    for (let i = 0; i < N - 1; i++) { const a = C[i], b = C[i + 1], ww = (w(i) + w(i + 1)) / 2, sd = lit > 0 ? 1 : -1, pl = [0.2, 0.42, 0.66, 0.9].map((u, j) => { const p = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; return off(p[0], p[1], g[i], 0, sd * ww * [0.34, 0.42, 0.36, 0.3][j]); }); inn += fillP(path(tubePts(pl, (u) => ww * 0.23 * Math.sin(Math.PI * (0.1 + u * 0.85)), { tip: false })), M.furL); }
-    inn += tufts(EA, EB, { k, n: o.tufts ?? 7 * (N - 1), seed: seed + 3, size: Math.min(0.13, W[0] * 0.95), light: 0.62, s: [root === "open" ? 0.08 : 0.02, 0.97] });
+    inn += fillP(path([...dm, ...outE.reverse()]), TN.shade);
+    for (let i = 0; i < N - 1; i++) { const a = C[i], b = C[i + 1], ww = (w(i) + w(i + 1)) / 2, sd = lit > 0 ? 1 : -1, pl = [0.2, 0.42, 0.66, 0.9].map((u, j) => { const p = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; return off(p[0], p[1], g[i], 0, sd * ww * [0.34, 0.42, 0.36, 0.3][j]); }); inn += fillP(path(tubePts(pl, (u) => ww * 0.23 * Math.sin(Math.PI * (0.1 + u * 0.85)), { tip: false })), TN.plane); }
+    inn += tufts(EA, EB, { k, n: o.tufts ?? 7 * (N - 1), seed: seed + 3, size: Math.min(0.1, W[0] * 0.75), light: 0.66, col: TN.hair, dark: TN.shade, s: [root === "open" ? 0.08 : 0.02, 0.97] });
     for (const x of el) if (x.am > 0.2 && o.bald !== false) { const q = off(...x.p, x.bis + 90 * x.s, -0.075 * k), r = 0.052 * k * Math.min(1, x.am * 1.8) * Math.min(1.3, W[x.i + 1] / 0.08); inn += bald([0, 60, 115, 180, 240, 300].map((a, j) => off(q[0], q[1], x.bis + a, r * [1.5, 1.05, 0.8, 1.35, 0.85, 1][j] * (0.9 + 0.3 * h1(seed, j + x.i)))), k, { seed: seed + x.i }); }
   }
-  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: shade ? M.furD : M.fur, inner: inn, dirC: o.dirC, dirW: o.dirW, dash: o.dash, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
-  if (!far) for (let i = 0; i < needles; i++) { const u = 0.2 + 0.6 * h1(seed, i + 200), p = along(EA, u), r = along(EB, u); s += needle(lerp(p[0], r[0], 0.4), lerp(p[1], r[1], 0.4), p[2] + 150 + 60 * h1(seed, i + 210), (0.1 + 0.06 * h1(seed, i + 220)) * k, k); }
+  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: o.fill ?? (shade ? M.fur : TN.base), inner: inn, dirC: o.dirC, dirW: o.dirW, dash: o.dash, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], capP: o.cap === false ? null : [[-0.05, -1.4], [0.6, -1.4], [0.6, 1.4], [-0.05, 1.4]].map(([a, b]) => off(...C[N - 1], last, a * k, b * w(N - 1))), inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
+  if (!far) for (let i = 0; i < needles; i++) { const u = 0.2 + 0.6 * h1(seed, i + 200), p = along(EA, u), r = along(EB, u); s += needle(lerp(p[0], r[0], 0.4), lerp(p[1], r[1], 0.4), p[2] + 150 + 60 * h1(seed, i + 210), (0.1 + 0.06 * h1(seed, i + 220)) * (o.needleK ?? k), o.needleK ?? k); }
   if (o.owner) { const mid = C[Math.max(1, Math.floor((N - 1) / 2))], u = (p) => [p[0] / k, p[1] / k], q = { owner: o.owner, k, headH: o.headH ?? 1, creature: true, deep: true, side: true, ...(o.log ?? {}) }; if (o.leg) logLeg({ ...q, hip: u(S), knee: u(C[1]), ankle: u(C[N - 1]), heel: u(C[N - 1]), toe: u(off(...C[N - 1], last, 0.3 * k)), fwd: [0, 0] }); else logArm({ ...q, shoulder: u(N > 3 ? C[N - 3] : S), elbow: u(N > 2 ? C[N - 2] : [lerp(S[0], C[1][0], 0.5), lerp(S[1], C[1][1], 0.5)]), wrist: u(C[N - 1]), handLen: 0.6, sleeveW: 2 * W[0], cuff: u(C[N - 1]), glove: u(C[N - 1]) }); }
   return { svg: s, dir: last, end: C[N - 1], edges: { A: EA, B: EB }, P, elbows: el.map((x) => x.p) };
 }
@@ -230,14 +233,14 @@ export function hand(o) {
   const ordered = (L) => (side > 0 ? L : L), body = ordered(split ? noT : withT), eB = furEdge(TP2(body), { k, seed, dir: 1, n: 1 }), nB = body.length;
   // inside: dark hollows between the lobes, a plane along each lobe, fur on the back or bare pads in the palm
   const inn = () => {
-    let s = ""; const dk = (P) => fillP(path(TP2(P)), M.furD), lt = (P, c = M.furL) => fillP(path(TP2(P)), c);
+    let s = ""; const TN = tones(), dk = (P) => fillP(path(TP2(P)), TN.shade), lt = (P, c = TN.plane) => fillP(path(TP2(P)), c);
     s += dk([[-0.12, 0.02], [0.08, 0.03 * pw], [0.19 * pl, 0.07 * pw], [0.27 * pl, 0.05 * pw], [0.24 * pl, 0.13 * pw], [0.27 * pl, 0.2 * pw], [0.1, 0.24 * pw], [-0.12, 0.14]]);
     for (const f of split ? [1, 2, 3] : ["T", 1, 2, 3]) { const q = Fs[f], C = q.C, g = (p, i) => { const n = C[Math.min(3, i + 1)], m = C[Math.max(0, i - 1)]; return Math.atan2(n[1] - m[1], n[0] - m[0]) / D; }; s += dk(tubePts(C.map((p, i) => off(...p, g(p, i), 0, q.w * 0.72)), () => q.w * 0.42, { tip: true })) + lt(tubePts(C.map((p, i) => off(...p, g(p, i), 0, -q.w * 0.22)), (u) => q.w * 0.26 * Math.sin(Math.PI * (0.14 + u * 0.72)), { tip: false })); }
     if (view === "palm") s += lt([[0.05, -0.06], [0.14 * pl, -0.1 * pw], [0.23 * pl, -0.07 * pw], [0.245 * pl, 0.02], [0.2 * pl, 0.09 * pw], [0.09, 0.08 * pw], [0.03, 0.02]], M.skinB) + lt([[0.09, -0.05], [0.16 * pl, -0.075 * pw], [0.2 * pl, -0.04 * pw], [0.17 * pl, 0.01], [0.1, 0.0]], M.skinBL) + st(path(TP2([[0.06, 0.05], [0.12, 0.0], [0.2 * pl, 0.01]]), false), 0.01 * k, M.furD) + [1, 2, 3].map((f) => { const q = Fs[f].C[3], p = lerpP([Fs[f].C[2]], [q], 0.4)[0]; return lt([0, 72, 144, 216, 288].map((a) => off(...p, a, 0.03)), M.skinB); }).join("");
-    else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + tufts(TP2([[-0.1, -0.06], [0.06, -0.09 * pw], [0.2 * pl, -0.11 * pw]]), TP2([[-0.1, 0.06], [0.06, 0.1 * pw], [0.2 * pl, 0.11 * pw]]), { k, n: 9, seed: seed + 2, size: 0.07, light: 0.7 });
+    else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + tufts(TP2([[-0.1, -0.06], [0.06, -0.09 * pw], [0.2 * pl, -0.11 * pw]]), TP2([[-0.1, 0.06], [0.06, 0.1 * pw], [0.2 * pl, 0.11 * pw]]), { k, n: 9, seed: seed + 2, size: 0.07, light: 0.7, col: TN.hair, dark: TN.shade });
     return s;
   };
-  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: far ? M.furD : M.fur, rimC, rimW, dirC: o.dirC, dirW: o.dirW, dash: o.dash, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
+  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: o.fill ?? (far ? M.fur : tones().base), rimC, rimW, dirC: o.dirC, dirW: o.dirW, dash: o.dash, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
   let under = "", over = "";
   if (split) { const tb = [...lobe(Fs.T)], e = furEdge(TP2([[0.02, -0.02, 0], [0.04, -0.1 * pw, 0], ...mark(cut(tb, 2)), [0.2 * pl, -0.1, 0], [0.2 * pl, 0.0, 0]]), { k, n: 1 }); under = cs(["T"]) + F2(e, "", undefined); over = cs([1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1)); }
   else over = cs(["T", 1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1));
@@ -246,3 +249,19 @@ export function hand(o) {
   return { svg: under + over, under, over, at };
 }
 export function handAt(o) { const l = globalThis.__HANDLOG; globalThis.__HANDLOG = null; const u = TP.uid("n"), z = hand({ ...o, x: 0, y: 0 }); globalThis.__HANDLOG = l; const p = o.by === "palm" ? z.at.palm : o.by != null && o.by !== "grip" ? z.at.tips[o.by] : z.at.grip; return hand({ ...o, x: o.at[0] - p[0], y: o.at[1] - p[1] }); }
+// absolute M L Q C H V Z -> relative steps of a tenth px; the pen's rounded place is carried on, so nothing drifts
+export function slim(svg) {
+  const t = (v) => { const a = v < 0 ? -v : v, s = (a / 10 | 0) + (a % 10 ? "." + a % 10 : ""); return (v < 0 ? "-" : "") + (a < 10 && a ? s.slice(1) : s); };
+  return svg.replace(/ d="([MLQCHVZ\d\s.,eE-]+)"/g, (m, d) => {
+    if (d.length < 60) return m; let x = 0, y = 0, sx = 0, sy = 0, s = "";
+    for (const c of d.match(/[MLQCHVZ][^MLQCHVZ]*/g)) {
+      const k = c[0]; if (k === "Z") { s += "z"; x = sx; y = sy; continue; }
+      const v = (c.slice(1).match(/-?[\d.]+(?:e-?\d+)?/gi) || []).map((q) => Math.round(q * 10)); let u = "";
+      const add = (n) => { const w = t(n); u += (u && w[0] !== "-" ? " " : "") + w; };
+      if (k === "H") { add(v[0] - x); x = v[0]; } else if (k === "V") { add(v[0] - y); y = v[0]; }
+      else { const step = k === "C" ? 6 : k === "Q" ? 4 : 2; for (let i = 0; i + step <= v.length; i += step) { for (let j = 0; j < step; j += 2) { add(v[i + j] - x); add(v[i + j + 1] - y); } x = v[i + step - 2]; y = v[i + step - 1]; if (k === "M" && i === 0) { sx = x; sy = y; } } }
+      s += (s ? k.toLowerCase() : "m") + u;
+    }
+    return ` d="${s}"`;
+  });
+}

@@ -42,6 +42,21 @@ const SHEETS = {
       s += cell((i % 8) * W, Math.floor(i / 8) * H, W, H, z.back + pr + z.front + z.hands, `${p} ${st.view ?? ""} ${Math.round(kb)}K`, [0, 0, 1080, 1920], p === "under" ? TP.M.gap : p === "behind" || p === "caught" ? "#6a4030" : "#3a3048"); }
     console.log("largest", big[1], Math.round(big[0]) + " KB"); await sheet("it-busts", 8 * W, 3 * H, s, 1800);
   },
+  async big2() {
+    const Q = [["pointClaw", {}], ["fingers", {}], ["walkHand", {}], ["caught", {}, {}, 1], ["bend", { view: "TAKE" }, {}, 2], ["hangOver", {}, { sniff: 1 }], ["behindPa", {}], ["two", {}, { talk: 0.7, look: [-0.2, 0.9] }]]; let s = "";
+    for (const [i, [p, st, hd, pr]] of Q.entries()) { TP.mood("fire"); const z = IT.it(p, st, hd); s += cell((i % 4) * 450, Math.floor(i / 4) * 800, 450, 800, (p === "walkHand" ? `<rect y="1160" width="1080" height="800" fill="${TP.M.table}"/>` : "") + z.back + (pr === 1 ? `<path d="M430 1010L800 720" stroke="#a8743e" stroke-width="44"/>` : pr === 2 ? `<path d="M200 1100L900 1300" stroke="#a8743e" stroke-width="40"/>` : "") + z.front + z.hands, p, [0, 0, 1080, 1920], "#54404a"); }
+    await sheet("it-big2", 1800, 1600, s, 1300);
+  },
+  async frame0() {
+    TP.mood("fire"); const z = IT.it("behind", {}, {}), b = PL.VIEWS.BED.headboard;
+    const set = `<rect x="${PL.VIEWS.BED.door.x0}" y="264" width="286" height="548" fill="${TP.M.night2}"/>`, board = `<path d="M${b.x0} 1257V${b.yTop + 40}Q543 ${b.yTop - 30} ${b.x1} ${b.yTop + 40}V1257Z" fill="${TP.M.bed}" stroke="${TP.E.ink}" stroke-width="7"/><rect x="250" y="1005" width="590" height="310" rx="60" fill="${TP.M.pillow}"/><path d="M0 1330H1080V1920H0Z" fill="${TP.M.q4}"/><ellipse cx="550" cy="1086" rx="120" ry="140" fill="${TP.M.skin}"/>`;
+    await sheet("it-frame0", 1440, 1280, cell(0, 0, 720, 1280, img("key-I1.jpg", 0, 0, 1080), "key I1", [0, 0, 1080, 1920]) + cell(720, 0, 720, 1280, set + z.back + board + z.front + z.hands, "ours", [0, 0, 1080, 1920], TP.M.wall), 1300);
+  },
+  async under() {
+    TP.mood("gold"); const n = [0.2, 0.55, 1]; let s = cell(0, 0, 540, 960, img("key-I8.jpg", 0, 0, 1080), "key I8", [0, 0, 1080, 1920]);
+    n.forEach((u, i) => { const z = IT.it("under", { u }); s += cell(540 * ((i + 1) % 2), 960 * Math.floor((i + 1) / 2), 540, 960, `<path d="M0 0H1080V1090L0 890Z" fill="${TP.M.bed}"/>` + z.back + `<path d="M720 640Q890 700 850 950T770 1240" stroke="${TP.M.fur}" stroke-width="86" stroke-linecap="round" fill="none"/>` + z.hands, "u " + u, [0, 0, 1080, 1920], TP.M.gap); });
+    await sheet("it-under", 1080, 1920, s, 1500);
+  },
   async heads() {
     TP.mood("fire"); let s = ""; const W = 1800, r = (o) => IT.itHead({ x: 150, y: 185, k: 200, ...o }).svg;
     s += cell(0, 0, 560, 620, img("creature-ref.jpg", 0, 0, 728), "ref", [270, 600, 480, 530]) + cell(560, 0, 560, 620, IT.itHead({ x: 480, y: 965, k: 320, yaw: 15, pitch: -3, roll: 7 }).svg, "ours", [270, 600, 480, 530]) + cell(1120, 0, 330, 400, img("key-I1.jpg", 0, 0, 756), "I1", [300, 215, 285, 346]) + cell(1450, 0, 330, 400, IT.itHead({ x: 426, y: 440, k: 238 }).svg, "ours", [300, 215, 285, 346]);
