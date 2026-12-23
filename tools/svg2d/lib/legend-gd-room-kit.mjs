@@ -116,7 +116,7 @@ export function doorway(t, u, q, C, D, o = {}) {
   lf += shp(dl, wood, inn + (uo > 0.02 ? fill(dl, E.ink, 0.12 + 0.1 * uo) : ""), W1, 9);
   if (uo > 0.01) { const T = 20 * k * Math.sin(th), e0 = G(1, 0), e1 = G(1, 1), sc = 1 / Math.max(0.12, 1 - w * Math.sin(th) / D); if (sg > 0 || Math.abs(sg) < T) lf += shp(quad([e0, [e0[0] + T * sc, e0[1] + 4], [e1[0] + T * sc, e1[1] - 4], e1], 6, 1), M.doorL, "", W2, 2); else lf += shp(quad([e0, [e0[0] - T * sc, e0[1]], [e1[0] - T * sc, e1[1]], e1], 6, 1), M.doorL, "", W2, 2); }
   return lf; };
-  return { open: out, leaf: leafOf(), leaf2: leafOf, frame, uo, edge: G(1, 0.5) };
+  return { open: out, leaf: leafOf(), leaf2: leafOf, leafD: poly([G(0, 0), G(1, 0), G(1, 1), G(0, 1)]), frame, uo, edge: G(1, 0.5) };
 }
 // ---------------------------------------------------------------- the small WINDOW with moon: m = map of the unit square
 export function windowOf(m, t, o = {}) {
