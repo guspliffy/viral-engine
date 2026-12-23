@@ -7,6 +7,7 @@
 //   overHand(t, { u 0..1, rim, bg: false (only the hand: draw her back yourself, then .front) })    5   mood "sea"   his open hand rises 30 px in 1.5 s and stops (FP.VIEWS.OVER).   at = the hand's
 //   palms(t, { shot: 16 | 17 | 18, rise, turn, settle, close (all 0..1), nami: false })     mood "lamp"   16 his hand rises 0.1-1.05 s, hers comes up beside it at 0.35 s | 17 turns over 0.25-1.35 s and becomes "ask" like all the others |
 //                                      18 closes 0.05-0.5 s, swings over the edge, knocks at FP.KNOCKS[18] exactly.   at { father, nami, touch: [x, y] on the wood, hit 0..1 }     Grandpa (17): draw him between .back and .front
+//             (16-18 of the film do NOT use palms(): they are drawn in legend-fy-scene-b.mjs palms() / askers(), tilted begging bowls instead of high fives, director's note 2)
 //   give(t, { u 0..1 instead of t / 2.3 })   20   mood "lamp"   his hand comes 0-0.55, closes 0.45-0.85, hers lets go 0.95-1.35, the cords touch 1.25, a drop runs over 1.25-2.0, his hand sinks with the ladle from 1.75.   at { ladle, father, nami }
 //   crush(t)                           23   mood "sea" / "lamp"   four hands tear at the handle, his closes on it at 0.5 s: everything stops, then he pulls it up.   at { father, grip }
 //   cordOnLadle(t, { u 0..1 the turn })  32   mood "dawn"   her two hands roll the handle 0.2-1.15 s until the knot faces us.   at { knot }
