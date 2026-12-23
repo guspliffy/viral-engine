@@ -106,11 +106,22 @@ export function eyes(st) {
   const { t, cam, person: p } = st, S = RM.room("EYES", t, { bolt: 1 }), m = taro("stand", t, "EYES", p);
   return camera(cam, S.back + S.mid + m.svg + S.front + S.light);
 }
+// out there: a pale plain under a dark wood. She walks ON it, away from the window: the ground is seen from the height of her head, so the head stays on the horizon and the feet climb. LG(k) = the ground line under a girl of k px.
+const LG = (k) => 559 + 4.3 * k, LX = (k) => lerp(560, 508, (k - 54) / 71);
+export const lastK = (step, n) => 1 / lerp(1 / 125, 1 / 54, step / n);
+// loose snow round one sunk boot: a low lip in front of it, a small shadow hollow behind; up 0..1 = the foot is in the air
+const sunk = (x, y, k) => { const n = (v) => v * k | 0; return fl(`M${n(-0.46) + (x | 0)} ${y | 0}q${n(0.08)} ${n(-0.2)} ${n(0.2)} ${n(-0.2)}q${n(0.05)} ${n(-0.1)} ${n(0.17)} ${n(-0.05)}q${n(0.09)} ${n(-0.07)} ${n(0.18)} ${n(0.02)}q${n(0.12)} ${n(-0.05)} ${n(0.17)} ${n(0.07)}q${n(0.12)} ${n(0.02)} ${n(0.2)} ${n(0.18)}q${n(-0.4)} ${n(0.14)} ${n(-0.92)} ${n(-0.02)}Z`, mix(M.snowL, "#ffffff", 0.25)) + fl(`M${n(-0.46) + (x | 0)} ${y | 0}q${n(0.3)} ${n(-0.11)} ${n(0.92)} ${n(0.02)}q${n(-0.4)} ${n(0.14)} ${n(-0.92)} ${n(-0.02)}Z`, M.snow); };
 export function last(st) {
-  const { t, cam, person: p, mio: q, bell, room } = st, f = MI.mice("awaySmall", { yaw: 180, t, ...q }), b = PR.bell({ x: f.at.bell[0], y: f.at.bell[1] + 0.42 * q.k, r: 0.17 * q.k, t, from: f.at.bell, ...bell });
-  // the snow she walks into: a pale plain, a dark wood behind it, and one row of big prints that ends at her feet
-  const F = f.at.feet, w = V.LAST.window, row = Array.from({ length: 6 }, (_, i) => { const v = (i + 1 - (q.step % 1)) / 6, y = lerp(F[1], w.y1 + 90, v ** 1.3), z = lerp(q.k * 0.42, 96, v ** 1.1), X = lerp(F[0], 470, v ** 1.1) + ((i + Math.floor(q.step)) % 2 ? 1 : -1) * z * 0.62; return `M${X - z * 0.42 | 0} ${y | 0}q${z * 0.1 | 0} ${-z * 0.3 | 0} ${z * 0.42 | 0} ${-z * 0.3 | 0}q${z * 0.4 | 0} ${z * 0.02 | 0} ${z * 0.42 | 0} ${z * 0.3 | 0}q${-z * 0.06 | 0} ${z * 0.32 | 0} ${-z * 0.42 | 0} ${z * 0.32 | 0}q${-z * 0.36 | 0} 0 ${-z * 0.42 | 0} ${-z * 0.32 | 0}Z`; }).join(""), out0 = fl("M150 700Q260 640 340 664T520 640T700 660T930 636V1000H150Z", mix(M.night, M.paperIN, 0.25)) + fl("M150 742Q330 716 540 734T930 722V1000H150Z", mix(M.snow, M.paperIN, 0.25)) + fl("M150 742Q330 716 540 734T930 722V738Q700 744 540 750T150 760Z", M.snowL) + fl(row, mix(M.snowDD, M.night, 0.3)) + SM.fall(t, "LAST", "back", { shot: 40, skip: [] });
-  const S = RM.room("LAST", t, { pale: 0.9, ...room, out: out0 + f.back + f.front + b.svg + f.claws }), g = S.at("bolt"), m = taro("handUp", p.tt, "LAST", { ...p, grips: { R: [p.grip[0], p.grip[1]] } }); void g;
+  const { t, cam, person: p, mio: q, bell, room, steps } = st, k = q.k, f = MI.mice("awaySmall", { yaw: 180, t, ...q }), b = PR.bell({ x: f.at.bell[0], y: f.at.bell[1] + 0.46 * k, r: 0.235 * k, t, from: f.at.bell, ...bell });
+  const pines = (y0, n, h, sd) => { let d = `M150 ${y0 + 60}`; for (let i = 0; i <= n; i++) { const x = 150 + 780 * i / n, z = h * (0.45 + 0.55 * hash(sd + i * 3.1)); d += `L${x - 13 | 0} ${y0}l${-8} 2l${15} ${-z * 0.55 | 0}l-6 1L${x | 0} ${y0 - z | 0}l${13} ${z * 0.46 | 0}l-6 -1l14 ${z * 0.5 | 0}`; } return d + `L930 ${y0 + 60}Z`; };
+  const plain = fl(pines(592, 23, 74, 3), mix(M.night, M.paperIN, 0.2)) + fl("M150 590Q300 574 470 584T760 578T930 586V1000H150Z", mix(M.snow, M.paperIN, 0.12)) + fl("M150 590Q300 574 470 584T760 578T930 586V594Q760 588 620 594T300 588T150 600Z", M.snowL) + fl("M150 672Q300 652 420 664T600 676Q480 690 360 684T150 690ZM930 726Q800 706 700 716T590 730Q720 744 930 742ZM150 806Q260 786 360 798T450 812Q330 826 150 822Z", mix(M.snowD, M.snow, 0.35)) + fl("M150 672Q300 652 420 664T600 676Q430 668 330 666T150 680ZM930 726Q800 706 700 716T590 730Q720 720 930 734Z", M.snowL, 0.8);
+  // her prints: number j was made at step j and stays where it is
+  let row = ""; const now = q.step, one = (j) => { const kj = lastK(j, steps); return { x: LX(kj) + (j % 2 ? 1 : -1) * 0.31 * kj, y: LG(kj), k: kj }; };
+  for (let j = -2; j <= Math.floor(now) - 1 + 1e-6; j++) { const g = one(j), w = 0.27 * g.k, h = w * 0.42; if (g.y > 1000) continue;
+    row += fl(`M${g.x - w * 1.35 | 0} ${g.y | 0}q${w * 0.2 | 0} ${-h * 1.6 | 0} ${w * 1.35 | 0} ${-h * 1.6 | 0}q${w * 1.2 | 0} 0 ${w * 1.35 | 0} ${h * 1.6 | 0}q${-w * 0.2 | 0} ${h * 1.7 | 0} ${-w * 1.35 | 0} ${h * 1.7 | 0}q${-w * 1.2 | 0} 0 ${-w * 1.35 | 0} ${-h * 1.7 | 0}Z`, M.snowL) + fl(`M${g.x - w | 0} ${g.y | 0}q${w * 0.1 | 0} ${-h | 0} ${w | 0} ${-h | 0}q${w * 0.95 | 0} 0 ${w | 0} ${h | 0}q${-w * 0.15 | 0} ${h * 1.1 | 0} ${-w | 0} ${h * 1.1 | 0}q${-w * 0.95 | 0} 0 ${-w | 0} ${-h * 1.1 | 0}Z`, mix(M.snowDD, M.night, 0.45)) + fl(`M${g.x - w * 0.86 | 0} ${g.y + h * 0.42 | 0}q${w * 0.4 | 0} ${-h * 0.5 | 0} ${w * 0.9 | 0} ${-h * 0.45 | 0}q${w * 0.6 | 0} 0 ${w * 0.84 | 0} ${h * 0.4 | 0}q${-w * 0.4 | 0} ${h * 0.7 | 0} ${-w * 0.86 | 0} ${h * 0.7 | 0}q${-w * 0.7 | 0} 0 ${-w * 0.88 | 0} ${-h * 0.65 | 0}Z`, M.snowD); }
+  const s = Math.sin(now * PI), G = f.at.feet, rims = [1, -1].map((sd) => { const u = Math.max(0, s * sd); return u > 0.3 ? "" : sunk(q.x + sd * 0.31 * k, G[1] + 0.02 * k + u * 0.1 * k, k * (1 - 0.6 * u)); }).join("");
+  const shade = fl(`M${q.x - 0.62 * k | 0} ${G[1] | 0}q${0.5 * k | 0} ${-0.26 * k | 0} ${1.3 * k | 0} ${-0.06 * k | 0}q${0.7 * k | 0} ${0.1 * k | 0} ${1.5 * k | 0} ${0.32 * k | 0}q${-1.4 * k | 0} ${0.16 * k | 0} ${-2.8 * k | 0} ${-0.26 * k | 0}Z`, mix(M.snowDD, M.snowD, 0.4), 0.8);
+  const S = RM.room("LAST", t, { pale: 1, ...room, out: plain + row + shade + SM.fall(t, "LAST", "back", { shot: 40, skip: [] }) + f.back + f.front + b.svg + f.claws + rims }), m = taro("handUp", p.tt, "LAST", { ...p, grips: { R: [p.grip[0], p.grip[1]] } });
   return camera(cam, S.back + S.mid + m.svg + S.front + S.light);
 }
 
@@ -252,9 +263,11 @@ const SHOT = {
   // THE PICTURE: one door, warm and blue, and she lays her cheek on the wood
   38: (t, x) => {
     const c = x.cues.cheek, dp = x.cues.drop, safe = word(x, "L36", "safe."), s = t - x.t0, lay = keys(t, [[x.t0 + 0.12, 0], [c + 0.12, 1.04], [c + 0.4, 1]]), T0 = 0.62, calm = mv(t, word(x, "L36", "behind"), 1.2);
+    // small sobs, two jolts each, farther and farther apart, weaker and weaker
+    const sob = [[1.12, 1], [1.62, 0.95], [2.2, 0.75], [2.9, 0.55], [3.62, 0.35]].reduce((q, [b, a]) => q + a * (bump(s, b, 0.2) + 0.6 * bump(s, b + 0.17, 0.2)), 0);
     return cut({ t, cam: { z: 1.0 + 0.2 * eio(s / (x.t1 - x.t0)), at: [570, 1190], d: [0, 0] }, room: { fire: 0.75 },
-      person: { tt: s + 0.55, T: { go: 0.1, sit: 1.5 }, k: 205, expr: "sob", tears: 1, sob: 1 - 0.75 * calm, headPitch: -9 * mv(t, safe - 0.1, 0.7), headRoll: 6 * mv(t, safe - 0.1, 0.7), snow: 0.35 * (1 - calm) },
-      mio: { lay: Math.min(1, lay), dripAt: t < dp - T0 ? undefined : (t - dp + T0) / T0, expr: "smile", warm: 0.85, tears: 0.6, roll: undefined, wind: 0.04 + 0.03 * Math.sin(t * 1.1) } });
+      person: { tt: s + 0.55, T: { go: 0.1, sit: 1.4, arms: 1.0 }, low: true, yaw: -42, k: 205, expr: "sob", tears: 1, sobAt: sob, headYaw: 12 + 4 * mv(t, safe - 0.1, 0.7), headPitch: -9 * mv(t, safe - 0.1, 0.7), headRoll: 3 + 5 * mv(t, safe - 0.1, 0.7), snow: 0.35 * (1 - calm) },
+      mio: { y: V.CUT.heads.mio.y + 46, lay: Math.min(1, lay), dripAt: t < dp - T0 ? undefined : (t - dp + T0) / T0, expr: "smile", warm: 0.85, tears: 0.6, roll: undefined, wind: 0.04 + 0.03 * Math.sin(t * 1.1) } });
   },
   // she goes. The wet hand cracks and opens by itself, and the bell swings, once
   39: (t, x) => {
@@ -271,9 +284,11 @@ const SHOT = {
   },
   // THE LAST PICTURE: she walks away, and his hand goes up to the bolt
   "40b": (t, x) => {
-    const b = x.cues.bolt, m = x.LINE.L37, s = t - x.t0, end = x.cues.black, u = clamp((t - x.t0) / (end - x.t0)), push = mv(t, b + 0.12, end - b - 0.1), k = lerp(106, 60, u ** 0.85), step = s / 0.55;
-    return last({ t, cam: { z: 1.02 + 0.05 * eio(u), at: [540, 860] }, room: { bolt: 1 - 0.1 * push, pale: 1, veil: 0.18 }, k0: k, u,
-      mio: { x: lerp(520, 600, u), y: lerp(556, 536, u), k, step, wind: 0.15 }, bell: { swing: 13 * Math.sin(step * PI) },
+    const b = x.cues.bolt, m = x.LINE.L37, s = t - x.t0, end = x.cues.black, u = clamp((t - x.t0) / (end - x.t0)), push = mv(t, b + 0.12, end - b - 0.1), steps = 5, step = 0.35 + steps * u;
+    // each step carries her on in one soft push, then the foot sinks in
+    const i = Math.floor(step), v = step - i, go = i + 0.35 * v + 0.65 * eio(v), k = lastK(Math.min(go, steps + 0.35), steps + 0.35);
+    return last({ t, steps: steps + 0.35, cam: { z: 1.02 + 0.05 * eio(u), at: [540, 860] }, room: { bolt: 1 - 0.1 * push, pale: 1, veil: 0.06 },
+      mio: { x: LX(k), y: LG(k) - 4.7 * k, k, step, wind: 0.22, pitch: 10 }, bell: { swing: 15 * Math.sin(step * PI) },
       person: { tt: t, T: { up: m.at - 0.02, touch: b, push: b + 0.12 }, grip: [616, 991], pushPx: 4, yaw: keys(t, [[x.t0 - 0.1, 150], [x.t0 + 0.4, 172]]), headYaw: -5, expr: "open", talk: x.talk("L37", t), shiver: 0.3 } });
   },
 };

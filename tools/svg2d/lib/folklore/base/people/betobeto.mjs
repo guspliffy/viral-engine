@@ -16,7 +16,7 @@
 //           armOut  T { out: .3, sink: 2.6 } an arm (o.hand "L") held out over a fence, then sinks          throwGrab  T { hit: .25, look: 1.1 } throws herself forward, both arms at o.grips, then looks down at them
 //   taro    tiptoe  T { hops: [..], wipe: [t0, t1] } at a window, on his toes, one hand wipes, the other one up on the sill (at.mitts.L: the horse)      search  T { wait: .3 } looks left, right, through her
 //           stumble T { go: .1 } two steps back, a hand at the frame (grips)      shout T { on: .1 } fists down, the whole body in it      whirl T { go: 0, stop: 2 } o.turns 1.5, turns round and round and stops at the view's yaw
-//           bolt    T { slam: .75, clack: 1.25 } falls in, throws himself against the door (grips), draws the bolt, back against it, screams       slideSit T { go: .2, sit: 1.5 } slides down a wall and sits, arms round his knees; o.wall px = where the wood is
+//           bolt    T { slam: .75, clack: 1.25 } falls in, throws himself against the door (grips), draws the bolt, back against it, screams       slideSit T { go: .2, sit: 1.5 } slides down a wall and sits, arms round his knees; o.wall px = where the wood is; o.low true (shot 38): bottom ON the floor, back on the wood (yaw -50), knees at the chest, forearms round the shins
 //           handUp  T { up: .5, touch: 1.1, push: 1.5 } from behind, one hand up to the bolt (grips.R)
 //   man     lift    T { hands: .1, head: .9 } bent, looks at his own hands, lifts his head      bow T { down: .5, up: 2 } deep, the hat covers the face
 //   boots(o) -> { svg, at: { L, R (sole middles), hemL, hemR, bell [x, y], bellR, belt, mitts } }   Mio from the scarf down on two big close boots: her walking body, jacket hem, the bell on its cord (o.bell false: hang your own at at.bell; o.body false: boots + trousers alone).
@@ -259,7 +259,7 @@ const ACT = {
   tiptoe(a, t, o, cam) {
     const T = T0(o, { hops: [0.5, 1.7, 2.2], wipe: [0.95, 1.6] }), P = a.prop, D = 0.36; let air = 0, sq = 0; for (const h of T.hops) { const x = (t - h) / D; if (x > 0 && x < 1) air = 0.26 * 4 * x * (1 - x); sq += -0.13 * hump((t - h + 0.16) / 0.18) - 0.1 * hump((t - h - D) / 0.2); }
     const st = body(a, t, o, { tip: air > 0 ? 38 : 32, air: air || undefined, y: sq, side: 6 * seg(T.wipe[0] - 0.36, T.wipe[0], t) * (1 - seg(T.wipe[1], T.wipe[1] + 0.42, t)), pitch: 3, bend: 2, nod: -7, hyaw: 4 * Math.sin(t * 0.9), w: P.hw * 1.15 }), ws = seg(T.wipe[0] - 0.36, T.wipe[0], t) * (1 - seg(T.wipe[1], T.wipe[1] + 0.42, t)), z = (t - T.wipe[0]) * 13, wx = 0.17 * Math.sin(z) * ws, wy = 0.1 * Math.cos(z) * ws, k = cam.k;
-    const R = o.grips?.R ? { ...o, grips: { ...o.grips, R: [o.grips.R[0] + wx * k, o.grips.R[1] + wy * k] } } : o;
+    const qt = T.hold == null ? 1 : 1 - seg(T.hold, T.hold + 0.25, t), R = o.grips?.R ? { ...o, grips: { ...o.grips, R: [o.grips.R[0] + wx * k * qt, o.grips.R[1] + wy * k * qt] } } : o;   // T.hold: the circles stop, the hand stays
     goTo(st, "R", grip(st, "R", R, cam, { at: [0.05 + wx, 0.3 + wy, 0.72], aim: [0, 1, 0.25], palm: [0, 0.1, 1], pose: "palm", pole: [0.9, -0.7, -0.1] }), 0.0001 + ws * 0.9998); goTo(st, "L", grip(st, "L", o, cam, { at: [0.06, 0.02, 0.8], aim: [-0.1, 0.5, 0.8], palm: [-0.5, -0.8, 0.2], pose: "fist", pole: [0.9, -0.8, 0] }), o.reachU ?? 1); return st; },
   search(a, t, o, cam) {
     const T = T0(o, { wait: 0.3 }), x = t - T.wait, k = (a0, b0) => seg(a0, b0, x), y = -34 * k(0, 0.3) + 66 * k(0.75, 1.15) - 34 * k(1.6, 2.0), st = body(a, t, o, { hyaw: y, twist: y * 0.22, z: 0.12 * k(0, 0.4), pitch: 5 * k(0, 0.4), nod: 2 + 3 * k(1.7, 2.3), y: -0.02 });
@@ -281,7 +281,8 @@ const ACT = {
     if (fallIn > 0.02) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.35, -0.15, 0.7], aim: [0.2, 0.4, 1], palm: [0, -0.6, 0.8], pose: "palm", pole: [0.9, -0.8, 0] }), fallIn);
     else if (pu > 0) for (const S of ["L", "R"]) { const b = S === "R" ? seg(T.slam + 0.1, T.clack - 0.02, t) : 0; let g = toward(st, S, { at: [0.12, -0.02, 0.74], aim: [0, 1, 0.3], palm: [0, 0, 1], pose: "palm", pole: [0.9, -0.8, -0.1] }); if (b > 0) { const h = grip(st, S, o, cam, { at: [0.05, 0.3 - 0.12 * seg(T.clack - 0.12, T.clack, t), 0.74], aim: [0, 0.9, 0.4], palm: [-0.4, 0, 1], pose: "fist", pole: [0.9, -0.8, -0.1] }); g = { ...h, p: add(mul(g.p, 1 - b), mul(h.p, b)), pose: b > 0.6 ? "fist" : "palm" }; } goTo(st, S, g, pu, { via: F0(st, [sdOf(S) * 0.2, 0.1, 0.1]) }); }
     else if (bk > 0) for (const S of ["L", "R"]) goTo(st, S, toward(st, S, { at: [0.2, -0.88, -0.06], aim: [0.2, -1, -0.05], palm: [0, 0.1, -1], pose: "palm", pole: [1, 0, -0.4] }), bk); return st; },
-  slideSit(a, t, o) {
+  slideSit(a, t, o, cam) {
+    if (o.low) return lowSit(a, t, o, cam);
     const T = T0(o, { go: 0.2, sit: 1.5 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.6 + 0.4 * u * u, y0 = P.hip - 0.09, y1 = 0.37, y = lerp(y0, y1, e), L = P.thigh ?? (P.hip - P.knee) + (P.knee - P.ankle), zf = 0.47 * P.foot + 0.44 * Math.min(1, L / 1.8), w = P.hw * 1.3, sob = o.sob ?? 1, b = sob * (0.5 + 0.5 * Math.sin(t * lerp(9, 4.2, clamp(t / 4)))) * Math.exp(-t * 0.18), bump = hump((t - T.sit) / 0.3) * 0.05;
     const st = standing(a, { t, seed: 2, pose: { root: [0, y - bump, 0], feet: { L: { ball: [w, 0, zf + 0.05], yaw: 9, planted: true }, R: { ball: [-w, 0, zf - 0.02], yaw: -7, planted: true } }, pitch: lerp(-2, -5, e), bend: lerp(3, 13, e) + 3 * b, legPole: [0.12, 0.6, 1], head: { nod: lerp(-6, 9, e) + 5 * b + (o.headPitch ?? 0), yaw: o.headYaw ?? 0, tilt: 2 * Math.sin(t * 0.8) + (o.headRoll ?? 0) }, breath: 1, breathAmp: 0.02, breathSh: 0.02 + 0.05 * b } });
     st.sit = e > 0.45; const g = seg(T.go + (T.sit - T.go) * 0.55, T.sit + 0.35, t); for (const S of ["L", "R"]) { const hg = { out: 0.08 * e, fwd: 0.06 + 0.42 * e }; if (g < 0.999) hang(st, S, hg); const s = solved(st), kn = s.J["knee" + S], q = { p: add(kn, F0(st, [-sdOf(S) * 0.02, 0.27, 0.2])), aim: F0(st, unit([-sdOf(S) * 0.8, -0.35, 0.5])), palm: F0(st, [0, -1, -0.2]), pose: "relax", pole: [0.5, -1, -0.1] }; goTo(st, S, q, g, { h: hg, via: F0(st, [sdOf(S) * 0.15, 0.1, 0.1]) }); } return st; },
@@ -293,6 +294,16 @@ const ACT = {
     for (const S of ["L", "R"]) goTo(st, S, grip(st, S, o, cam, { at: [-0.12, -0.5, 0.52], aim: [-0.45, 0.15, 0.85], palm: [0.1, 1, -0.35], pose: "relax", pole: [0.7, -1, -0.2] }), h); return st; },
   bow(a, t, o) { const T = T0(o, { down: 0.5, up: 2 }), u = over(T.down, T.down + 0.75, t, 0.04) * (1 - seg(T.up, T.up + 0.95, t)), n = seg(T.down - 0.1, T.down + 0.5, t) * (1 - seg(T.up + 0.25, T.up + 1.15, t)); return body(a, t, o, { z: -0.2 * u, y: -0.02, pitch: 15 * u, bend: 6 + 26 * u, nod: 40 * n, shrug: 0.02, hL: { fwd: 0.1 + 0.42 * u }, hR: { fwd: 0.1 + 0.42 * u } }); },
 };
+// down the wood and onto the boards: the seat goes straight down (the back stays on the wood), the boots slide out a little, the knees come up to the chest, then both forearms close round the shins.
+// o.sobAt 0..1 = one sob, worked out by the caller (shoulders up, a jolt in the back); T.arms = when the arms begin to close
+function lowSit(a, t, o) {
+  const T = T0(o, { go: 0.2, sit: 1.2, arms: 0.75 }), P = a.prop, u = clamp((t - T.go) / (T.sit - T.go)), e = ease(u) * 0.55 + 0.45 * u * u, seat = 0.24, f = 0.47 * P.foot, w = lerp(P.hw * 1.3, P.hw * 0.92, e), b = o.sobAt ?? 0, thump = hump((t - T.sit) / 0.26) * 0.045, zf = lerp(f + 0.34, f + 0.74, e), set = seg(T.sit - 0.1, T.sit + 0.5, t);
+  const st = standing(a, { t, seed: 2, pose: { root: [0, lerp(P.hip - 0.1, seat, e) + thump, 0], feet: { L: { ball: [w, 0, zf + 0.05], yaw: 8, planted: true }, R: { ball: [-w, 0, zf - 0.03], yaw: -6, planted: true } }, pitch: lerp(-3, -7, e), bend: lerp(2, 10, e) + 4 * b, legPole: [0.1, 0.9, 0.7], head: { nod: lerp(-5, 7, e) + 5 * b - 7 * hump((t - T.sit) / 0.34) + (o.headPitch ?? 0), yaw: o.headYaw ?? 0, tilt: (o.headRoll ?? 0) }, breath: 1, breathAmp: 0.02 + 0.03 * b, breathSh: 0.02 + 0.09 * b + 0.03 * set } });
+  st.sit = e > 0.45; const g = seg(T.arms, T.sit + 0.42, t);
+  for (const S of ["R", "L"]) { const hg = { out: 0.05 + 0.1 * e, fwd: 0.06 + 0.3 * e }; if (g < 0.999) hang(st, S, hg); const J = solved(st).J, kn = mul(add(J.kneeL, J.kneeR), 0.5), an = mul(add(J.ankleL, J.ankleR), 0.5), c = add(mul(kn, 0.56), mul(an, 0.44)), sd = sdOf(S), top = S === "R";
+    const q = { p: add(c, F0(st, [sd * (top ? 0.02 : 0.1), top ? 0.02 : -0.13, 0.34])), aim: F0(st, unit([-sd, -0.12, 0.12])), palm: F0(st, [0, 0, -1]), pose: "relax", pole: [0.8, -0.5, 0.3] }; goTo(st, S, q, g, { h: hg, via: F0(st, [sd * 0.28, 0.08, 0.22]) }); }
+  return st;
+}
 const RUN = {}, WALK = {};
 const SPOT = { ROAD: 1, ASIDE: 1 };   // views whose head number is the bowed head: here the feet decide
 
