@@ -20,6 +20,9 @@ svg += scene(f.people, f.solids, cam).svg;
 | `moves-ground.mjs` | `walk`, `run`, `kneel`, `crawl`, `stairs`, `fall`, `crouch`, `sitFloor`, `bedEdge` |
 | `moves-pair.mjs` | `handInHand`, `hugKneel`, `hugAdults`, `touch` (shoulder, cheek), `carry`, `pull` |
 | `moves-things.mjs` | `drink`, `eat`, `candle`, `lantern`, `match`, `comb`, `cut`, `door`, `blanket` |
+| `moves-feel.mjs` | `feel` (`mood`: fear, cry, scream, lie, relief; face, hands and shoulders on one clock), `turn` (turns round on the spot) |
+| `faces.mjs` | `faceAt(person, mood, t, on)` = the same acting face for any other move (give it to `o.face`), `tears()` |
+| `swing.mjs`, `braid.mjs` | braid and skirt with weight. Every move of `MOVES` has it already; `o.braid: "back"` lays the braid down the back for a whole move |
 | `solids.mjs` | table, stool, pot, bowl, stairs, bed, door, blanket: things with a real volume that hands can touch |
 | `things.mjs` | small things for one hand: cup, spoon, candle, lantern, match, comb, knife; `flame()` |
 | `skirt.mjs` | a skirt that follows the knees |
@@ -33,6 +36,11 @@ svg += scene(f.people, f.solids, cam).svg;
 **Two people and a child:** heads pass side by side, faces turned away from each other; never nose to nose.
 
 **A new person:** copy the nearest file in `people/`, change proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
+
+## When you add a person
+- Hair that hangs: give `hang: { root, back, len, r, side }` (Kate's file shows it) and draw it with `braidArt`; it knows for each piece whether it lies in front of the body, so nothing pops when the camera walks round. Never draw hanging hair in 2D inside the head.
+- Skirts, robes: `skirt` rings; the hem trails, twists and billows by itself. Loose locks: the head gets `past()` and lags behind.
+- `faces`: the five moods, two states each (the face, its strongest moment). Look at them large, from 0, 40 and 85 degrees, before you go on.
 
 ## When you write a move
 - `f = move.at(t)` gives `{ people, solids, track }`. `track` = where a walking person is, for the camera. `move.fast: true` = only sudden jumps count as POP, not speed. `move.locked(view)` = views (camera yaw) in which this move must not be shown.

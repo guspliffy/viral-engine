@@ -1,7 +1,7 @@
 // Movement base: THE FATHER of The Wendigo (warm, healthy), on the shared skeleton. Head = his own film head (g 0); shirt, braces, trousers and boots are drawn from the joints.
 //   const dad = makeDad({ id: "dad", colours: { shirt, bar, brace, trousers, boot ... }, patch: "L" | "R" | null });
 import * as WL from "../../../legend-wen-look.mjs";
-import { dadHead } from "../../cast/wen-dad-head.mjs";
+import { dadHead, DAD_EXPR, B0 } from "../../cast/wen-dad-head.mjs";
 import { propOf, lerp, clamp, add, sub, mul, mv, unit } from "../../../kit/skeleton.mjs";
 import { smoothRings, torsoRings, solved, skinOfRings, chainHulls, blob, footSvg, legRings, plaid, plaidArm } from "../figure.mjs";
 import { taperLine, lineW, mixc, path, INK, f1 } from "../limbs.mjs";
@@ -13,7 +13,9 @@ export function makeDad(o = {}) {
   const c = { ...COL, ...(o.colours ?? {}) }, shirt = { f: c.shirt, d: c.shirtD, l: c.shirt }, skin = { f: c.skin, s: c.skinS, l: c.skinL }, tr = { f: c.trousers, d: c.trousersD }, br = { f: c.brace, d: c.braceD }, patchOn = o.patch === undefined ? "L" : o.patch;
   const pl = (k) => plaidArm(c.bar, k);
   return {
-    id: o.id ?? "dad", kind: "man", hangOut: 0.14, prop: propOf({ ...DAD_PROP }), handLen: 0.56, headSize: 1, colours: c, skin: () => skin,
+    id: o.id ?? "dad", kind: "man", hangOut: 0.14, prop: propOf({ ...DAD_PROP }), handLen: 0.56, headSize: 1, colours: c,
+    faces: { B0, E: DAD_EXPR, calm: "smile", fear: [{ name: "controlledFear", mo: 0.06, mw: 0.8 }, { name: "understands", mo: 0.3, mw: 0.86, mr: 0.3, open: 1.24, iris: 0.8, bi: 0.05, wet: 0 }], cry: [{ name: "grief", open: 0.6, low: 0.25, wet: 1 }, { name: "grief", open: 0.6, low: 0.4, mo: 0.42, mw: 1.02, ms: -0.9, wet: 1, kn: 0.004 }],
+      scream: [{ name: "understands", mo: 0.82, mw: 1.02, mr: 0.7, ms: -1.4, open: 1.25, iris: 0.76, bi: 0.03, bo: -0.034, kn: 0.018, tilt: 0.012, crease: 1 }, { name: "understands", mo: 1.12, mw: 1.12, mr: 0.7, ms: -1.6, open: 1.32, iris: 0.72, bi: 0.03, bo: -0.04, kn: 0.022, tilt: 0.014, crease: 1 }], lie: [{ name: "forcedSmile", wet: 0, ms: 0.5, mw: 0.9 }, { name: "forcedSmile", wet: 0, ms: 1.2, mw: 1.12 }], relief: [{ name: "loving", ms: 0.2, mo: 0.2, mw: 0.7, mr: 0.6, bi: 0.03 }, { name: "loving", wet: 0.5 }] }, skin: () => skin,
     rings: smoothRings([{ h: 3.62, w: 0.52, d: 0.38 }, { h: 3.86, w: 0.54, d: 0.39 }, { h: 4.2, w: 0.6, d: 0.41, off: 0.02 }, { h: 4.6, w: 0.67, d: 0.43, off: 0.02 }, { h: 4.92, w: 0.7, d: 0.4 }, { h: 5.12, w: 0.6, d: 0.32, off: -0.02 }, { h: 5.26, w: 0.4, d: 0.26, off: -0.03 }, { h: 5.36, w: 0.27, d: 0.22, off: -0.02 }], 16),
     arm: { widths: [0.232, 0.212, 0.172, 0.15], cloth: () => shirt, cuff: 0.13, inside: (q) => pl(q.k)(q) + (patchOn === q.S ? patchArt(q, c) : ""), foreInside: (q) => pl(q.k)(q) },
     leg: { top: { h: 3.74, w: 0.56, d: 0.39 }, r: [0.31, 0.235, 0.2], hem: 0.96 },

@@ -1,7 +1,7 @@
 // Movement base: THE SKIRT. One cloth for everybody who wears a skirt, a dress or a long robe: it hangs from the waist and follows the legs.
 //   skirtRings(st, T)      T = person.skirt = [{ s: 0 waist .. 1 hem, w, d }]; person.skirtLen (hh), person.waist (hh)      -> world rings for skinOfRings / blob, .mound = 0..1 (1 = she kneels, the cloth lies round her on the floor)
 // standing, walking, running: the hem stays almost level and swings after the legs | sitting: it lies over the thighs and falls from the knees | kneeling, crawling: it stands round thighs and shins down to the floor
-import { lerp, clamp, add, sub, mul, dot, len, unit, mv, smooth } from "../../kit/skeleton.mjs";
+import { lerp, clamp, add, sub, mul, dot, len, unit, mv, Ry, smooth } from "../../kit/skeleton.mjs";
 import { solved, cross } from "./figure.mjs";
 const L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), DOWN = [0, -1, 0];
 export function skirtRings(st, T) {
@@ -24,5 +24,13 @@ export function skirtRings(st, T) {
     const lowest = c[1] - Math.abs(f[1]) * d; if (lowest < 0.03) c[1] += 0.03 - lowest;   // the cloth never goes into the ground
     out.push({ s: r.s, c, a: mul(x3, w), b: mul(f, d) });
   }
+  const sw = st.swing?.skirt; if (sw) for (const r of out) {   // what swing.mjs counted: the hem trails, twists after a turn, billows when she drops
+    const u = r.s ** 1.7 * (1 - mound * 0.85), q = Ry(sw.tw * u), l = Math.hypot(sw.o[0], sw.o[2]) * u; r.c = add(r.c, add(mul(sw.o, u), [0, 0.3 * sw.fl * u, 0])); r.a = mul(mv(q, r.a), 1 + 0.16 * sw.fl * u + 0.3 * l); r.b = mul(mv(q, r.b), 1 + 0.2 * sw.fl * u + 0.45 * l);
+  }
+  // a foot that is lifted above the hem lies under the cloth, not through it: the rings round it reach out to its tip
+  if (hangs > 0.02) { const hemC = out[out.length - 1].c; for (const S of ["L", "R"]) for (const n of ["heel", "toe"]) {
+    const p = J[n + S], lift = smooth((p[1] - hemC[1] + 0.05) / 0.3) * hangs; if (lift < 0.01) continue;
+    for (const r of out) { const dy = r.c[1] - p[1], w = lift * (dy > 0 ? smooth(1 - dy / 0.9) : 1 - 0.6 * smooth(-dy / 0.7)), f = unit(r.b), d = len(r.b), z = dot(sub(p, r.c), f), need = Math.abs(z) + 0.14 - d; if (w < 0.01 || need <= 0) continue; const e = Math.sign(z) * need * w * 0.5; r.c = add(r.c, mul(f, e)); r.b = mul(f, d + Math.abs(e)); }
+  } }
   out.mound = mound; return out;
 }

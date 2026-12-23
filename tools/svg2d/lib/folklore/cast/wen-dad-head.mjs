@@ -114,7 +114,7 @@ const LOCKS = [[[.12, -.37], [.0, -.385], [.052, -.29], [-.016, -.238]], [[.02, 
 const TUFTS = [[.35, .05, .5], [1.25, .035, .4], [2.3, .035, .45], [3.5, .04, .4], [11.55, .055, -.55], [10.7, .04, -.45], [9.75, .045, -.5], [8.75, .05, -.45], [8.1, .035, -.4]];   // [place on the cap edge, how far out, how far along]
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, bi / bo / ba = brow inner / outer / arch lift (+ up), kn = knit, mo = mouth open (1 = cave), ms = smile, mw = width, mr = round, tilt = outer eye corner sinks, lx / ly look added ----------
-const B0 = { open: .9, low: .1, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .9, mw: 1, mr: 0, press: 0, wet: 0, iris: 1, tilt: 0, lx: 0, ly: 0, crease: 0, hum: 0, skew: 0 };
+export const B0 = { open: .9, low: .1, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .9, mw: 1, mr: 0, press: 0, wet: 0, iris: 1, tilt: 0, lx: 0, ly: 0, crease: 0, hum: 0, skew: 0 };
 export const DAD_EXPR = {
   smile: { open: .88, low: .15, bi: .006 }, humming: { open: .68, low: .22, ms: .72, mw: .9, hum: 1 }, waiting: { open: .94, low: .06, ms: .92 }, pleased: { open: .74, low: .42, bi: .01, bo: .008, ba: .006, ms: 1.25, mw: 1.1 },
   tooThin: { open: .74, low: .1, bi: .036, bo: -.012, ms: .42, mw: .86, tilt: .008, crease: .5 }, mouthOpen: { open: .92, low: .05, bi: .024, bo: -.002, ms: .1, mo: 1, mr: .8 },
