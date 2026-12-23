@@ -39,7 +39,7 @@ const SRC = {
   car: ["#dcdccc", { road: "#c4ccca", past: "#d8c288" }], carS: ["#82897f", { road: "#66767e", past: "#7a6232" }], carL: "#fbf9ea", rust: "#a06238", rubber: "#1a1d20", glassC: ["#3f6468", { road: "#36566a" }],
   road: ["#26363e", { road: "#273648", past: "#2a2218", soft: "#4c5048" }], roadS: ["#131d24", { road: "#141e2c", past: "#120e0a", soft: "#2c3234" }], roadL: ["#5a7a82", { road: "#5a7690", past: "#8a6c34", soft: "#a89a70" }], wet: ["#8fc0c0", { road: "#8ab4cc", past: "#e0b050", soft: "#f0d694" }], kerb: "#4c5654",
   trunk: ["#4c3f34", { road: "#43403f", soft: "#5e4c3a" }], trunkS: ["#261f1c", { road: "#201f25" }], trunkL: ["#86715a", { road: "#74808a", soft: "#b0906a" }], trunkD: "#120f10", leafT: ["#1c3a34", { road: "#1a3440" }], leafTL: ["#3f7460", { road: "#3c6a74", soft: "#6c7c50" }],
-  sky: ["#10222c", { road: "#0f2036", past: "#0e0c0c", soft: "#20303c" }], sky2: ["#25505a", { road: "#22466a", past: "#33261a", soft: "#5a6a66" }], far: ["#132a30", { road: "#122640", past: "#16110e" }],
+  sky: ["#10222c", { road: "#0e2230", past: "#0e0c0c", soft: "#20303c" }], sky2: ["#25505a", { road: "#1f4452", past: "#33261a", soft: "#5a6a66" }], far: ["#132a30", { road: "#122640", past: "#16110e" }],
   wall: "#efbe72", wallS: "#c08648", lampW: "#fff0b4", curtainR: "#c76f62", bedW: "#f6e6c6", bedS: "#caa27c", quilt: "#d98a74", quiltS: "#a05a54",
 };
 export const E = { ink: INK, white: "#fbf6ea", iris: "#2a1c16", yellow: "#f7d850", yellowL: "#fff7c2", yellowD: "#b98a22", whiteLamp: "#dcecf6", whiteLampL: "#ffffff", rimIce: "#a6e0cc", rimWarm: "#ffd873", street: "#6fcf9a", tear: "#dff2f6", drop: "#cfe8e8", vig: "#060b0f" };
