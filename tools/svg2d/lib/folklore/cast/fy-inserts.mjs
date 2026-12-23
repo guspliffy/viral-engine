@@ -2,6 +2,15 @@
 // ============================== USAGE ==============================
 //   import { field, cordInsert, overHand, palms, give, crush, cordOnLadle } from "./fy-inserts.mjs";      FY.resetIds() + FY.mood() first; every function is pure in (t, st), t = seconds after the shot's start
 //   field(t, { wave 0..1, clear: { x, w } (the girl's place), sway }) -> svg     mood "dawn". Draw it over the sea, under the girl. wave = one small wave from the fog to the beach: 0 none, 0.5 it stands over the front rows, 1 gone; the hands are still there
+//   every close picture returns { back (its own set: black water / cloth / sand + lamp glow), front (hands, things), svg = both, at }. Whole frame 1080x1920; put FY.grade() + vignette + grain on top as always. Times run by themselves (t = 0 at the CUT); the st values override them
+//   cordInsert(t)                      4b   mood "lamp"   her fist tightens round the handle at 0.5 s, the cord's ends swing.   at { wrist, cord }
+//   overHand(t, { u 0..1, rim, bg: false (only the hand: draw her back yourself, then .front) })    5   mood "sea"   his open hand rises 30 px in 1.5 s and stops (FP.VIEWS.OVER).   at = the hand's
+//   palms(t, { shot: 16 | 17 | 18, rise, turn, settle, close (all 0..1), nami: false })     mood "lamp"   16 his hand rises 0.1-1.05 s, hers comes up beside it at 0.35 s | 17 turns over 0.25-1.35 s and becomes "ask" like all the others |
+//                                      18 closes 0.05-0.5 s, swings over the edge, knocks at FP.KNOCKS[18] exactly.   at { father, nami, touch: [x, y] on the wood, hit 0..1 }     Grandpa (17): draw him between .back and .front
+//   give(t, { u 0..1 instead of t / 2.3 })   20   mood "lamp"   his hand comes 0-0.55, closes 0.45-0.85, hers lets go 0.95-1.35, the cords touch 1.25, a drop runs over 1.25-2.0, his hand sinks with the ladle from 1.75.   at { ladle, father, nami }
+//   crush(t)                           23   mood "sea" / "lamp"   four hands tear at the handle, his closes on it at 0.5 s: everything stops, then he pulls it up.   at { father, grip }
+//   cordOnLadle(t, { u 0..1 the turn })  32   mood "dawn"   her two hands roll the handle 0.2-1.15 s until the knot faces us.   at { knot }
+//   darkWater(t, { y0, y1, lx (x of the lamp's gold), gold: 0, seed }), woodEdge(t, { y, h, ang }), longHandle([x, y], [x, y], half width px, t) -> svg     the small sets, free to use
 import * as FY from "../../legend-fy-look.mjs";
 import * as FP from "../../legend-fy-plan.mjs";
 import { hand, handAt, cord, cordOnHandle, knockMove, sleeveEnd, wristHW, path, poly, sample, tubePts, taperLine, lineW, f1, l2, ease, drop } from "./fy-hands.mjs";
@@ -86,10 +95,8 @@ export function cordInsert(t = 0, st = {}) {
   for (let i = 0; i < 12; i++) { const v = i / 11; b += taperLine([[lerp(660, 215, v ** 0.8) + 30, lerp(140, 1700, v)], [lerp(660, 215, v ** 0.8) + 12, lerp(140, 1700, v) + 46]], 9, { col: M.stitch, st: 1, op: 0.8 }); }
   b += taperLine([[1000, 300], [880, 700 + br], [900, 1060 + br], [860, 1200 + br]], 16, { col: M.jacketD }) + taperLine([[210, 200], [140, 460], [180, 700]], 14, { col: M.jacketD });
   const h = hand("grip", { x: wx, y: wy, k, ang, fdir: -52, who: "nami", side: 1, t, cord: { seed: 2, wet: 0.3 }, fore: 0.62, light: LAMP, owner: "nami.R", cover: "sleeve", arm: true, ...st.hand }), l = ladle("good", { x: h.at.grip[0], y: h.at.grip[1], k: 1000, ang: ang - 90, tilt: 32, len: 0.36, t, side: -1 }), c = cuff(h, k, "nami", 0.36, { t, w: 0.13, len: 0.8, flare: 1.5 });
-  return pack(b + l.back + l.front, c.back + h.under.replace(/^/, "") + l_over(l, h) + h.over + c.front + glow(860, 300, 1250, 0.3), { wrist: h.at.wrist, cord: h.at.cord });
+  return pack(b, c.back + h.under + l.svg + h.over + c.front + glow(860, 300, 1250, 0.3), { wrist: h.at.wrist, cord: h.at.cord });
 }
-// the handle again over the palm (the palm lies behind it, the lobes in front)
-const l_over = (l) => l.back + l.front;
 
 // ---------- 5: his hand behind her back
 export function overHand(t = 0, st = {}) {
@@ -102,22 +109,22 @@ export function palms(t = 0, st = {}) {
   const V = FP.VIEWS.PALMS, shot = st.shot ?? 16, kn = FP.KNOCKS[18], sw = Math.sin((t + (shot - 16) * 1.3) / SWAY * TAU), rail = V.rail.y;
   const rise = st.rise ?? (shot === 16 ? 1 - (1 - clamp((t - 0.1) / 0.95)) ** 3 : 1), turn = st.turn ?? (shot === 16 ? 0 : shot === 17 ? seg(t, 0.25, 1.35) : 1), close = st.close ?? (shot === 18 ? seg(t, 0.05, 0.5) : 0), over = shot === 18 ? seg(t, 0.3, kn[0] - 0.12) : 0, m = shot === 18 ? knockMove(t, kn) : { lift: 1, hit: 0 };
   // the others: one hand, one pose, only nearer or farther
-  const tier = (id, k, fog, det) => { const g = (c) => mix(c, M.fog2, fog), tone = { f: g(M.dskin), s: g(M.dskinS), d: g(mix(M.dskinS, M.dskinD, 0.7)), l: g(M.dskinL), i: g(E.ink) }; return `<g id="${id}">${hand("ask", { x: 0, y: 0, k, ang: -92 + sw * 1.6, fdir: -90 + sw * 1.6, side: -1, t, seed: 5, fore: det > 1 ? 0.9 : 0.6, tone, plain: det < 1, far: det < 1 ? 1 : 0, water: det > 1 ? 0.35 : 0 }).svg}</g>`; };
+  const tier = (id, k, fog, det) => { const g = (c) => mix(c, M.fog2, fog), tone = { f: g(M.dskin), s: g(M.dskinS), d: g(mix(M.dskinS, M.dskinD, 0.7)), l: g(M.dskinL), i: g(E.ink) }; return `<g id="${id}">${hand("ask", { x: 0, y: 0, k, ang: -92 + sw * 1.6, fdir: -90 + sw * 1.6, side: -1, t, seed: 5, fore: det > 1 ? 0.9 : 0.6, tone, plain: det < 1, far: det < 1 ? 1 : 0, water: det > 1 ? 0.35 : 0 }).svg}${det > 1 ? "" : P0(path([[-0.34 * k, 0.5 * k, 1], [-0.12 * k, 0.455 * k], [0.12 * k, 0.455 * k], [0.36 * k, 0.5 * k, 1], [0.2 * k, 0.66 * k], [-0.2 * k, 0.66 * k]]), g(M.deep)) + taperLine([[-0.26 * k, 0.485 * k], [-0.1 * k, 0.5 * k + Math.sin(t * 2) * 2], [0.12 * k, 0.5 * k], [0.28 * k, 0.485 * k]], 0.022 * k, { col: g(M.glint), st: 1, a: 0.3, b: 0.3 })}</g>`; };
   const A = FY.uid("p"), B = FY.uid("p"), C = FY.uid("p"), use = (id, x, y) => `<use href="#${id}" x="${f1(x + sw * 4)}" y="${f1(y)}"/>`; let far = "", mid = "", near = "";
   for (let i = 0; i < 9; i++) far += use(C, -20 + i * 136 + 26 * hash(i * 3), 880 + 34 * hash(i * 7)); for (let i = 0; i < 6; i++) mid += use(B, 40 + i * 205 + 30 * hash(i * 5), 1080 + 40 * hash(i * 9));
   for (const [x, y] of [[70, 1290], [352, 1330], [835, 1300], [1040, 1250]]) near += use(A, x, y);
   let b = darkWater(t, { y0: -20, y1: rail + 40, lx: 780 }) + glow(800, 300, 1150, 0.24) + `<defs>${tier(A, 450, 0, 2)}${tier(B, 330, 0.34, 1)}${tier(C, 215, 0.62, 0)}</defs>` + far + mid;
   // his: straight up out of the sea, then it leans over and turns; 18: fist, elbow up, down on the wood
   const k = V.father.k, ln = shot === 16 ? 0 : turn, W0 = [V.father.x + sw * 4, V.father.y + 760 * (1 - rise)], tx = V.knock.x - 30, ty = V.knock.y + 6, angK = 128, S = 0.71 * k, wk = [tx - Math.cos(angK * D) * 0.6 * S, ty - Math.sin(angK * D) * 0.6 * S], lift = m.lift * over;
-  const ang0 = lerp(-93, -112, ln) + sw * 1.2, fd0 = lerp(-90, -128, ln), up = [Math.cos(-0.9) * 120, Math.sin(-0.9) * 170], x = lerp(W0[0], wk[0] + up[0] * lift, over), y = lerp(W0[1], wk[1] + up[1] * lift, over) - Math.sin(over * Math.PI) * 60, ang = lerp(ang0, -360 + angK + 26 * lift, over), fd = lerp(fd0, -195 + 10 * lift, over);
-  const base = { x, y, k, ang, fdir: fd, side: -1, who: "father", t, fore: 0.98, water: shot === 16 ? 0.9 : shot === 17 ? 0.55 : 0.4, light: LAMP, rim: { side: 1, col: E.rimIce, a: 0.9 }, owner: "father.R", cover: "water, frame edge", arm: true }, h = shot < 18 ? hand("turn", { ...base, turn, to: turn >= 1 ? "ask" : undefined, u: st.settle ?? 0 }) : close <= 0 ? hand("open", base) : hand("open", { ...base, to: "fist", u: close });
-  b += near + h.svg + woodEdge(t, { y: rail });
+  const ang0 = lerp(-93, -97, ln) + sw * 1.2, fd0 = lerp(-90, -114, ln), up = [Math.cos(-0.9) * 120, Math.sin(-0.9) * 170], x = lerp(W0[0], wk[0] + up[0] * lift, over), y = lerp(W0[1], wk[1] + up[1] * lift, over) - Math.sin(over * Math.PI) * 60, ang = lerp(ang0, -360 + angK + 26 * lift, over), fd = lerp(fd0, -195 + 10 * lift, over);
+  const base = { x, y, k, ang, fdir: fd, side: -1, who: "father", t, fore: 0.98, water: shot === 16 ? 0.9 : shot === 17 ? 0.55 : 0.4, light: LAMP, rim: { side: 1, col: E.rimIce, a: 0.9 }, owner: "father.R", cover: "water, frame edge", arm: true }, h = shot < 18 ? hand("turn", { ...base, turn, to: turn >= 1 ? "ask" : undefined, u: st.settle ?? seg(t, 1.35, 1.8) }) : hand("ask", { ...base, to: close > 0 ? "fist" : undefined, u: close });
+  const set = b; b = near + h.svg + woodEdge(t, { y: rail });
   const N = V.nami.hand, nh = hand("ask", { x: N.x + breath(t) * 3, y: N.y + 14 + (shot === 16 ? 220 * (1 - seg(t, 0.35, 1.0)) : 0) + Math.sin(t * 19) * 1.2, k: N.k, ang: -82 + breath(t), fdir: -86, side: -1, who: "nami", cord: { seed: 4, wet: 0.4 }, t, fore: 0.7, light: LAMP, owner: "nami.R", cover: "sleeve", arm: true }), nc = cuff(nh, N.k, "nami", 0.36, { t, len: 1.4, w: 0.15, flare: 1.7 });
   let f = "";
   // over the wood: the fist lands on top of the edge
   if (over > 0.5) f += h.svg;
   if (m.hit > 0) for (let i = 0; i < 9; i++) { const g = -Math.PI * (0.08 + 0.84 * i / 8), v = 1 - m.hit, r = 60 + 190 * v * (0.6 + 0.6 * hash(i * 3)); f += drop(tx + Math.cos(g) * r * 1.2, ty + Math.sin(g) * r + 160 * v * v, 12 * m.hit * (0.6 + hash(i)), 1); }
-  return pack(b, f + (st.nami === false || shot === 18 ? "" : nc.back + nh.svg + nc.front), { father: h.at, nami: nh.at, touch: [tx, ty], hit: m.hit });
+  f = b + f + (st.nami === false || shot === 18 ? "" : nc.back + nh.svg + nc.front); return pack(set, f, { father: h.at, nami: nh.at, touch: [tx, ty], hit: m.hit });
 }
 
 // ---------- 20: she gives it to him
@@ -126,23 +133,23 @@ export function give(t = 0, st = {}) {
   const HA = -11, along = (x) => [x, 905 + (x - 500) * Math.tan(HA * D) + br], dn = [40 * sink, 210 * sink], gN = along(420), gD = along(655).map((v, i) => v + dn[i]);
   const l = ladle("good", { x: gN[0] + dn[0], y: gN[1] + dn[1], k: kn, ang: HA, tilt: 34, len: 0.56, t, wet: 1 });
   const d = hand("open", { ...(() => { const a = hand("grip", { x: 0, y: 0, k: kd, ang: -112, side: -1, who: "father", cord: false, plain: true }).at.grip; return { x: gD[0] - a[0] + 90 * (1 - reach), y: gD[1] - a[1] + 260 * (1 - reach) }; })(), to: "grip", u: shut, held: true, k: kd, ang: -112, fdir: -122, side: -1, who: "father", t, fore: 0.8, water: 0.6, light: LAMP, rim: { side: 1, col: E.rimIce, a: 0.9 }, owner: "father.R", cover: "sleeve", arm: true, holds: "ladle", cord: { seed: 6 } });
-  const g0 = hand("grip", { x: 0, y: 0, k: kn, ang: -84, side: -1, who: "nami" }).at.grip, nx = gN[0] - g0[0] + 78 * near, ny = gN[1] - g0[1] + 96 * near + 20 * sink, wd = d.at.wrist;
-  const n1 = hand("grip", { to: "ask", u: let_, held: let_ < 1 || undefined, x: nx, y: ny, k: kn, ang: -84 + 10 * near, fdir: -66, side: -1, who: "nami", t, cord: { seed: 2, wet: 0.5 }, fore: 0.7, light: LAMP, owner: "nami.R", cover: "sleeve", arm: true });
+  const g0 = hand("grip", { x: 0, y: 0, k: kn, ang: -84, side: -1, who: "nami" }).at.grip, nx = gN[0] - g0[0] + 232 * near, ny = gN[1] - g0[1] + 135 * near + 20 * sink, wd = d.at.wrist;
+  const n1 = hand("grip", { to: "ask", u: let_, held: true, x: nx, y: ny, k: kn, ang: -84 - 36 * near, fdir: -66 - 6 * near, side: -1, who: "nami", t, cord: { seed: 2, wet: 0.5 }, fore: 0.7, light: LAMP, owner: "nami.R", cover: "sleeve", arm: true });
   const cn = cuff(n1, kn, "nami", 0.36, { t, len: 1.2, w: 0.14, flare: 1.6 }), cd = cuff(d, kd, "dead", 0.5, { t, len: 1, w: 0.2, flare: 1.4 });
   let dr = ""; const ka = n1.at.cord.knot, kb = d.at.cord.knot, v = clamp((u - 1.25) / 0.75); if (v > 0 && v < 1) { const a = [ka[0] + 40, ka[1] + 10], m = [(a[0] + kb[0]) / 2, Math.max(a[1], kb[1]) + 26], e = ease(v), p = l2(l2(a, m, e), l2(m, kb, e), e); dr = `<g>${drop(p[0], p[1], 15 * Math.min(1, v * 6, (1 - v) * 8))}<circle cx="${f1(p[0] - 4)}" cy="${f1(p[1] + 3)}" r="4.5" fill="#fff"/></g>`; }
   // both hands lie behind the handle, all lobes in front of it
-  return pack(darkWater(t, { lx: 520, seed: 3 }) + glow(330, 380, 1200, 0.34), cd.back + d.under + cd.front + cn.back + n1.under + cn.front + l.svg + d.over + n1.over + dr, { ladle: l.at, father: d.at, nami: n1.at });
+  return pack(darkWater(t, { lx: 520, seed: 3 }) + glow(330, 380, 1200, 0.34), cd.back + d.under + cd.front + cn.back + n1.under + cn.front + (let_ > 0.4 ? n1.over : "") + (shut < 0.3 ? d.over : "") + l.svg + (shut < 0.3 ? "" : d.over) + (let_ > 0.4 ? "" : n1.over) + dr, { ladle: l.at, father: d.at, nami: n1.at });
 }
 
 // ---------- 23: in the crush one more hand closes on the handle
 export function crush(t = 0, st = {}) {
-  const V = FP.VIEWS.CRUSH, a = V.handle.from, b = V.handle.to, HA = Math.atan2(b[1] - a[1], b[0] - a[0]) / D, k = V.hand.k * 0.86, inn = st.u ?? 1 - (1 - clamp((t - 0.12) / 0.3)) ** 2, shut = seg(t, 0.32, 0.52), calm = seg(t, 0.45, 0.62), sh = (1 - calm), J = [(Math.sin(t * 31) * 9 + Math.sin(t * 47 + 1) * 5) * sh, (Math.sin(t * 27 + 2) * 12 + Math.sin(t * 53) * 5) * sh - 26 * seg(t, 0.75, 1.5)], hit = Math.exp(-Math.max(0, t - 0.5) * 9) * (t > 0.5 ? 1 : 0) * 14;
-  const on = (u) => [lerp(a[0], b[0], u) + J[0], lerp(a[1], b[1], u) + J[1] + hit], g0 = (pose, o) => hand(pose, { x: 0, y: 0, plain: true, cord: false, ...o }).at.grip, l = ladle("good", { x: on(0.5)[0], y: on(0.5)[1], k: 1000, ang: HA, len: 1.3, tilt: 20, t, wet: 1 }), hdl = `<g transform="translate(0 0)">${longHandle(on(-0.1), on(1.1), 47, t)}</g>`;
+  const V = FP.VIEWS.CRUSH, a = V.handle.from, b = V.handle.to, HA = Math.atan2(b[1] - a[1], b[0] - a[0]) / D, k = V.hand.k * 0.86, inn = st.u ?? 1 - (1 - clamp((t - 0.12) / 0.3)) ** 2, shut = seg(t, 0.32, 0.52), calm = seg(t, 0.45, 0.62), sh = (1 - calm), J = [(Math.sin(t * 31) * 9 + Math.sin(t * 47 + 1) * 5) * sh, (Math.sin(t * 27 + 2) * 12 + Math.sin(t * 53) * 5) * sh - 26 * seg(t, 0.75, 1.5)], hit = Math.exp(-Math.max(0, t - 0.5) * 9) * (t > 0.5 ? 1 : 0) * 9 * clamp((t - 0.5) * 20);
+  const on = (u) => [lerp(a[0], b[0], u) + J[0], lerp(a[1], b[1], u) + J[1] + hit], g0 = (pose, o) => hand(pose, { x: 0, y: 0, plain: true, cord: false, ...o }).at.grip, hdl = longHandle(on(-0.1), on(1.1), 47, t);
   let bk = darkWater(t, { lx: 300, seed: 5 }) + glow(300, 260, 1100, 0.22), un = "", ov = "";
-  const push = 46 * inn, set = [[0.12, -104 + HA, -1, 0.72, "grip", -30], [0.33, HA + 88, 1, 0.74, "gripBack", 26], [0.76, HA + 92, -1, 0.76, "gripBack", -22], [0.9, HA - 84, 1, 0.74, "grip", 24]];
-  set.forEach(([u, ang, side, z, pose, bend], i) => { const kk = 1000 * z, o = { k: kk, ang, side, who: "dead" }, g = g0(pose, o), p = on(u), dx = (u < 0.5 ? -1 : 1) * push * (i === 1 || i === 2 ? 1 : 0.5), al = [Math.cos(HA * D) * dx, Math.sin(HA * D) * dx], h = hand(pose, { ...o, x: p[0] - g[0] + al[0], y: p[1] - g[1] + al[1], fdir: ang + bend, t, seed: 11 + i * 3, fore: 1.1, water: 0.4, light: LAMP, owner: `dead${i + 1}.R`, cover: "frame edge", arm: true, holds: "ladle", rim: i % 2 ? undefined : { side: 1, col: E.rimIce, a: 0.8 } }); un += h.under; ov += h.over; });
+  const push = 46 * inn, set = [[0.05, HA - 84, -1, 0.72, "grip", 34], [0.265, HA + 96, 1, 0.74, "gripBack", 2], [0.81, HA + 92, -1, 0.76, "gripBack", 34], [1.0, HA - 88, 1, 0.74, "grip", -4]];
+  set.forEach(([u, ang, side, z, pose, bend], i) => { const kk = 1000 * z, o = { k: kk, ang, side, who: "dead" }, g = g0(pose, o), p = on(u), dx = (u < 0.5 ? -1 : 1) * push * (i === 1 || i === 2 ? 1 : 0.5), al = [Math.cos(HA * D) * dx, Math.sin(HA * D) * dx], h = hand(pose, { ...o, x: p[0] - g[0] + al[0], y: p[1] - g[1] + al[1], fdir: ang + bend, t, seed: 11 + i * 3, fore: 1.75, water: 0.4, light: LAMP, owner: `dead${i + 1}.R`, cover: "frame edge", arm: true, holds: "ladle", rim: i % 2 ? undefined : { side: 1, col: E.rimIce, a: 0.8 } }); un += h.under; ov += h.over; });
   const oF = { k, ang: HA - 92, side: -1, who: "father" }, gF = g0("grip", oF), p = on(0.535), f = hand("open", { ...oF, to: "grip", u: shut, held: true, x: p[0] - gF[0] + 60 * (1 - inn), y: p[1] - gF[1] + 760 * (1 - inn), fdir: -78, t, fore: 1.0, water: 0.8, light: LAMP, rim: { side: 1, col: E.rimIce, a: 0.9 }, owner: "father.R", cover: "frame edge", arm: true, holds: "ladle", cord: { drag: [0, -90 * (1 - inn)], seed: 3 } });
-  return pack(bk, un + f.under + hdl + ov + f.over, { father: f.at, grip: p });
+  return pack(bk, un + f.under + (shut < 0.3 ? f.over : "") + hdl + ov + (shut < 0.3 ? "" : f.over), { father: f.at, grip: p });
 }
 // a long piece of the good handle, as thick as `hw` px on each side
 export function longHandle(a, b, hw, t = 0) {
