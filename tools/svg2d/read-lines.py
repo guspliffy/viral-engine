@@ -19,6 +19,20 @@ TEMPO = spec.get("tempo", 1.15)
 os.makedirs(out, exist_ok=True)
 m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False, device="cpu"); sr = m.tts_model.sample_rate
 asr = WhisperModel("small", device="cpu", compute_type="int8")
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+CAST = {k: x for k, x in json.load(open(os.path.join(REPO, "engine/voice/cast.json"))).items() if not k.startswith("_")}
+def voice(v):
+    """a voice with "cast": "<name>" takes ref, ref_text, steps, ... from engine/voice/cast.json; its own keys win"""
+    if "cast" not in v: return v
+    if v["cast"] not in CAST: sys.exit(f"no voice '{v['cast']}' in engine/voice/cast.json (there are: {', '.join(CAST)})")
+    return {**CAST[v["cast"]], **v}
+def read(v, style, said):
+    """One take. "ref_text" (the exact words of the ref clip) = CONTINUE mode: the model goes on speaking as the ref, so
+    pitch and sound stay the ref's and the style text is not used. Without it = STYLE mode: a style text re-designs the
+    voice, and child and female voices then climb far above their ref (girl 298 -> 408 Hz, voice base, 23 Dec 2026)."""
+    kw = dict(inference_timesteps=v.get("steps", 10), cfg_value=v.get("cfg", 2.0), reference_wav_path=v["ref"])
+    if v.get("ref_text"): return np.asarray(m.generate(text=said, prompt_wav_path=v["ref"], prompt_text=v["ref_text"], **kw), np.float32)
+    return np.asarray(m.generate(text=f"({style}){said}", **kw), np.float32)
 JUNK_S = 1.5   # seconds of sound after the last heard word that count as a run-on take
 def sound_end(w, sr, floor_db=-50.0):
     """seconds: the end of the last 20 ms block louder than floor_db (trailing silence is not a run-on)"""
@@ -40,14 +54,14 @@ def hear(w):
 for lid, who, text, tone in spec["lines"]:
     if only and lid not in only: continue
     said = spec.get("say", {}).get(lid, text)   # spoken spelling (e.g. Hawaiian words) when it differs from the subtitle
-    v = spec["voices"][who]; style = ", ".join(s for s in [v.get("style", ""), tone] if s)
+    v = voice(spec["voices"][who]); style = ", ".join(s for s in [v.get("style", ""), tone] if s)
     if "gain_db" not in v and "whisper" in style.lower():   # a whisper at the narrator's -16 LUFS still sounds too quiet over music (Jonny 29 Nov, The Watcher: "the whisper needs to be 150% louder")
         v = {**v, "gain_db": 8}; print(f"  {lid}: whispered line, +8 dB over the narrator (set the voice's gain_db to change it)", flush=True)
     best = None
     for k in range(4):
         seed = 1000 + int(re.sub(r"\D", "", lid)) * 7 + (50 if re.search(r"[a-z]$", lid) else 0) + k * 101   # ids like L03b (Hand of Glory, 10 Dec)
         torch.manual_seed(seed); np.random.seed(seed)
-        w = np.asarray(m.generate(text=f"({style}){said}", reference_wav_path=v["ref"], inference_timesteps=v.get("steps", 10), cfg_value=v.get("cfg", 2.0)), np.float32)
+        w = read(v, style, said)
         words = hear(w)
         want, got = norm(said), norm(" ".join(x[0] for x in words))
         miss = len(set(want) ^ set(got))
