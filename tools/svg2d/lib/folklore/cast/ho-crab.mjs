@@ -58,7 +58,7 @@ export function form(d, o = {}) {
   if (o.inner) s += `<g clip-path="url(#${id}c)">${o.inner}</g>`;
   const col = o.ink ?? E.ink;
   if (o.gold) return s + u(`${st} stroke="${col}" stroke-width="${f1(o.gold + w * 1.7)}"`) + u(`${st} stroke="${M.goldD}" stroke-width="${f1(o.gold)}"`) + u(`${st} stroke="${M.gold}" stroke-width="${f1(o.gold * .62)}"`) + u(`${st} stroke="${M.goldL}" stroke-width="${f1(o.gold * .22)}" stroke-dasharray="${f1(o.gold * 5)} ${f1(o.gold * 9)} ${f1(o.gold * 2)} ${f1(o.gold * 14)}" opacity=".8"`);
-  if (w > 0) { const q = o.seed ?? 1, da = [0, 1, 2, 3].map((i) => Math.round(8 + hash(q * 7 + i) * 9 * w)).join(" "); s += u(`${st} stroke="${col}" stroke-width="${f1(w)}"`) + (w > 3.4 ? u(`${st} stroke="${col}" stroke-width="${f1(w * 1.65)}" stroke-dasharray="${da}"`) : ""); }
+  if (w > 0) { const q = o.seed ?? 1, da = [0, 1, 2, 3].map((i) => Math.round(8 + hash(q * 7 + i) * 9 * w)).join(" "); s += u(`${st} stroke="${col}" stroke-width="${f1(w)}"`) + (w > 3.4 ? u(`${st} stroke="${col}" stroke-width="${f1(w * 1.32)}" stroke-dasharray="${da}"`) : ""); }
   return s;
 }
 // ---------- the sea on him
