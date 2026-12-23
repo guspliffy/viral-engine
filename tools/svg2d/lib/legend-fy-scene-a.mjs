@@ -14,7 +14,7 @@ import { makeNami } from "./folklore/base/people/fy-nami.mjs";
 import { makeGran } from "./folklore/base/people/fy-gran.mjs";
 import { scene, solved, resetIds } from "./folklore/base/figure.mjs";
 import { well } from "./folklore/cast/fy-tower.mjs";
-import { hand, handAt, cord, knockMove, sleeveEnd, path, tubePts, taperLine, sample } from "./folklore/cast/fy-hands.mjs";
+import { hand, handAt, cord, knockMove, sleeveEnd, path, tubePts, taperLine, sample, drop } from "./folklore/cast/fy-hands.mjs";
 import { ladle, ring, burst } from "./folklore/cast/fy-ladle.mjs";
 import { cordInsert, overHand } from "./folklore/cast/fy-inserts.mjs";
 import { logHead } from "./limbs.mjs";
@@ -161,18 +161,19 @@ export function faceN(t, st = {}) {
 }
 // ================================================================== RAIL (6, 7, 9a)
 const R6 = { face: {}, turn: null }, rail6 = once(() => { const mv = FM.knockRail({ a: NAMI(), railY: 0.92, face: () => R6.face, turn: (t) => R6.turn ?? 0 }); return { mv, cam: aimCam(mv, FP.KNOCKS[6][0], V.RAIL.heads.nami) }; });
-const rail9 = once(() => { const mv = FM.overRail({ a: GRAN() }); return { mv, cam: aimCam(mv, 1.0, { ...V.RAIL.heads.gran }) }; });
+const rail6b = once(() => { const mv = FM.knockRail({ a: NAMI(), railY: 0.92, face: () => R6.face, turn: () => R6.turn ?? 0 }); return { mv, cam: aimCam(mv, FP.KNOCKS[6][0], { ...V.RAIL.heads.nami, x: 330 }) }; });
+const rail9 = once(() => { const mv = FM.overRail({ a: GRAN(), wet: 1 }); return { mv, cam: aimCam(mv, 1.0, { ...V.RAIL.heads.gran, x: 735, y: 760 }) }; });
 // the good ladle in the crook of her left arm while the hand holds the edge
 const crook = (p, t) => { const J0 = solved(p).J, a = J0.elbowL, b = J0.shoulderL, c = J0.chest, g = [0, 1, 2].map((i) => lerp(a[i], lerp(b[i], c[i], 0.55), 0.42)); return ladleIn({ kind: "good", grip: [g[0], g[1] - 0.1, g[2] + 0.12], axis: [0.42, 0.9, 0.12], up: [-0.4, 0.3, 0.85], len: 0.5, t, lift: -0.05 }); };
 // st { nami: seconds of knockRail (undefined = not there), face, turn, gran: seconds of overRail, granBack, crowd, hand: { close 0..1, rise } | undefined, knock: [seconds since each knock], cam, boat, over (svg over the people) }
 export function rail(t, st = {}) {
   const s = SEA.sea("RAIL", t, st.sea ?? {}), b = BO.boat("RAIL", t, { cloth: false, ...(st.boat ?? {}) }), c = FD.crowd(t, { y: 1190, rows: 3, k: 190, turn: 0, at: [470, 860], palms: 1, up: 1.3, seed: 1, ...(st.crowd ?? {}) }); let p = "", hd = "", w = "";
   if (st.hand) { const H0 = V.RAIL.cordHand, u = ez(st.hand.close), sw = FD.sway(t, 5); hd = hand("ask", { x: H0.x + sw, y: H0.y + 300 * (1 - ez(st.hand.rise ?? 1)), k: H0.k, ang: lerp(-97, -88, u), fdir: -86, side: 1, who: "father", to: u > 0 ? "fist" : undefined, u, t, fore: 0.6, water: 0.5, light: [0.6, -0.7], rim: { side: 1, col: E.rimLamp, a: 0.8 }, owner: "father.R", cover: "rail, water", arm: true }).svg; }
-  if (st.nami !== undefined) { R6.face = st.face ?? {}; R6.turn = st.turn; const { mv, cam } = rail6(), f = mv.at(st.nami); p += scene(f.people, [...f.solids, crook(f.people[0], st.nami)], cam).svg; }
+  if (st.nami !== undefined) { R6.face = st.face ?? {}; R6.turn = st.turn; const { mv, cam } = st.gran === undefined ? rail6() : rail6b(), f = mv.at(st.nami), sh = st.shrink ?? 0; p += scene(f.people, [...f.solids, crook(f.people[0], st.nami)], cam).svg; if (sh) p = G(FP.cam(1, [300, 1420], [-26 * sh, 6 * sh], -4.5 * sh), p); }
   if (st.gran !== undefined) { const { mv, cam } = rail9(), f = mv.at(st.gran); p += scene(f.people, f.solids, cam).svg; }
   // her knocks run out as rings in the black water under the wood
   for (const e of st.knock ?? []) if (e > 0 && e < 1.6) for (const d of [0, 0.16]) { const v = (e - d) / 1.4; if (v <= 0 || v >= 1) continue; const R = 60 + 420 * (1 - (1 - v) ** 2), a = (1 - v) ** 1.3; w += taperLine([-1, -0.8, -0.45, 0, 0.45, 0.8, 1].map((q) => [600 + q * R, 1700 + Math.sqrt(1.001 - q * q) * R * 0.2]), 7 * (1 - 0.5 * v), { col: M.glint, a: 0.3, b: 0.3, op: n2(a), st: 2 }); }
-  return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + c.back + hd + s.mid + G(b.bob, slim(b.back) + b.mid + p + b.front + (st.over ?? "")) + w + s.front + scr(s.light + b.light));
+  return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + c.back + hd + s.mid + (st.behind ?? "") + G(b.bob, slim(b.back + b.mid) + p + slim(b.front) + (st.over ?? "")) + w + s.front + scr(s.light + b.light));
 }
 // ================================================================== SWIM (8)
 const R8 = { face: {} }, swim8 = once(() => { const mv = FM.swim({ a: GRAN(), T: 1.15, face: () => R8.face }), S = {}; return { mv, cam: (k, y) => { const q = (S.c ??= aimCam(mv, 0.29, { ...V.SWIM.heads.gran, x: 0, y: 0, k: 100 })), z = k / 100; void q; return aimCam(mv, 0.29, { ...V.SWIM.heads.gran, y, k }); } }; });
@@ -186,15 +187,46 @@ export function swim(t, st = {}) {
   return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + w.back + s.mid + `<clipPath id="${id}"><path d="M-200 -200H1300V${n1(wy + k * 0.14)}H-200Z"/></clipPath><g clip-path="url(#${id})">${g}</g>` + sp) + G(`translate(0 ${st.bow ?? 0})`, G(b.bob, slim(b.back) + b.mid + b.front)) + s.front + scr(s.light + b.light);
 }
 // ================================================================== OLD (10a, 10c)
-const old10 = once(() => { const mv = FM.smash({ a: GRAN() }); return { mv, cam: aimCam(mv, 0.8, V.OLD.heads.gran) }; }), old10c = once(() => { const mv = FM.throwIt({ a: GRAN() }); return { mv, cam: aimCam(mv, 0.3, V.OLD.heads.gran) }; });
+const R10 = { face: {} }, HIT10 = 1.15, old10 = once(() => { const mv = FM.smash({ a: GRAN(), hit: HIT10, benchY: 1.74, benchZ: 1.4, face: () => R10.face }); return { mv, cam: aimCam(mv, 0.8, V.OLD.heads.gran) }; }), old10c = once(() => { const mv = FM.throwIt({ a: GRAN(), face: () => R10.face }); return { mv, cam: aimCam(mv, 0.3, V.OLD.heads.gran) }; });
+// st { u (seconds of the move), c: true = 10c, face, burst 0..1, snatch: seconds since he let go, cam }
 export function old(t, st = {}) {
-  const s = SEA.sea("OLD", t), b = BO.boat("OLD", t), { mv, cam } = st.c ? old10c() : old10(), f = mv.at(st.u ?? t);
-  return G(FP.cam(...(st.cam ?? [1])), s.back + s.mid + G(b.bob, b.back + scene(f.people, f.solids, cam).svg + b.mid + b.front) + s.front + scr(s.light + b.light));
+  const s = SEA.sea("OLD", t), b = BO.boat("OLD", t, { tip: st.tip ?? 0 }), { mv, cam } = st.c ? old10c() : old10(); R10.face = st.face ?? {}; const f = mv.at(st.u ?? t), c = FD.crowd(t, { y: 1140, rows: 2, k: 165, up: 1.25, turn: 1, palms: st.c ? 0 : 1, at: st.c ? [900, 780] : [600, 1200], seed: 5 });
+  let hands = "", over = ""; if (st.c) hands = snatch(st.snatch ?? -1, t, st.rel ? st.rel : spot(cam, mv.at(0.62).at.cup)); else if (st.u > HIT10 - 0.1) { over = f.solids[0].svg(cam); if (st.burst > 0) { const p = spot(cam, f.at.cup); over += burst(st.burst, { x: p[0] + 20, y: p[1] + 10, k: 480, ang: 20, seed: 3, kind: "old" }); } }
+  return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + c.back + s.mid + hands + G(b.bob, slim(b.back) + scene(f.people, f.solids, cam).svg + b.mid + over + b.front) + s.front + scr(s.light + b.light));
+}
+// 10c: the old ladle flies over the edge, its open bottom to us; a dozen hands come up, catch it out of the air and take it down. e = seconds since it left his hand
+const CATCH = [[-70, 4, -28, -1, 1040, 0], [60, 4, -152, 1, 800, 0.03], [185, 4, -28, -1, 1010, 0.05], [330, 112, -118, 1, 690, 0.06], [330, -118, -60, -1, 900, 0.02]], OPEN9 = [[1010, 800, -74, 1070], [655, 760, -112, 650], [1000, 560, -84, 1090], [610, 960, -100, 600]];
+function snatch(e, t, P0) {
+  if (e < -0.3) return ""; const fly = clamp(e / 0.26), T1 = [930, 850], dn = ez((e - 0.46) / 0.5), tug = e > 0.26 ? 8 * Math.sin(t * 43) * (1 - 0.5 * dn) : 0, X = lerp(P0[0], T1[0], fly) + tug, Y = lerp(P0[1], T1[1], fly) - 120 * Math.sin(fly * Math.PI) + 330 * dn, ang = lerp(-20, -475, 1 - (1 - fly) ** 1.4) + (e > 0.26 ? 7 * Math.sin(t * 31) * (1 - dn) + 14 * dn : 0);
+  const a = ang * D, L = ladle("oldBroken", { x: X, y: Y, k: 400, ang, tilt: 74, len: 0.78, t, seed: 3 }), at = (d, h) => [X + Math.cos(a) * d - Math.sin(a) * h, Y + Math.sin(a) * d + Math.cos(a) * h]; let un = "", ov = "", bk = "";
+  const o = { who: "dead", t, water: 0.6, light: [0.5, -0.7], rim: { side: 1, col: E.rimLamp, a: 0.6 } };
+  OPEN9.forEach(([x, y, an, rx], i) => { const u = ez((e + 0.22 - 0.05 * i) / 0.4), sw = 7 * Math.sin(t * 9 + i * 2); bk += hand("reach", { ...o, x: lerp(rx, x, u) + sw, y: lerp(1330, y, u) + 200 * dn, k: 270, ang: an + sw, fdir: -90, side: i % 2 ? 1 : -1, fore: 2.2, seed: i + 9, tone: { f: mix(M.dskin, M.fog2, 0.35), s: mix(M.dskinS, M.fog2, 0.35), d: mix(M.dskinD, M.fog2, 0.2), l: mix(M.dskinL, M.fog2, 0.35), i: E.ink } }).svg; });
+  CATCH.forEach(([d, h, an, side, rx, del], i) => { const u = ez((e + 0.2 - del) / 0.42), hold = ez((e - 0.2 - del) / 0.1), tg = at(d, h), g0 = [lerp(rx, tg[0], u), lerp(1330, tg[1] + (1 - hold) * 70, u)], aa = lerp(-90, an, hold);
+    const q = handAt("reach", { ...o, by: "grip", grip: g0, k: 340, ang: aa, fdir: lerp(-90, an > -90 ? -72 : -108, hold), side, to: hold > 0 ? "grip" : undefined, u: hold, seed: i + 1, held: true, fore: 1.9 }); un += q.under; ov += q.over; });
+  return bk + un + (e > 0 ? L.back + L.front : "") + ov;
 }
 // ================================================================== HOLE (10b)
 export function hole(t, st = {}) {
   const s = SEA.sea("FACE_N", t), n = near("HOLE", V.HOLE.heads.nami, { q: t, pull: 0.2, ladle: false, face: st.face, rim: RL }), r = ring({ kind: "old", ...V.HOLE.ring, t });
   return G(FP.cam(...(st.cam ?? [1])), slim(s.back) + s.mid + n.svg + r.svg + scr(s.light));
+}
+// ================================================================== FLOOR (9b): his knee comes down, the plank breaks; the knee goes, the crack stays, one dark bead stands in it
+function floor9(q) {
+  const hit = 0.12, C1 = clamp((q - hit + 0.02) / 0.15), dn = q < hit ? (q / hit) ** 2 : 1, off = seg(q, 0.42, 0.78), jolt = q > hit ? Math.exp(-(q - hit) * 11) * Math.sin((q - hit) * 62) : 0, b = BO.boat("FLOOR", q + 2, { crack: C1, bead: clamp((q - 0.66) / 0.28) });
+  const dx = 30 + 250 * off, dy = -520 * (1 - dn) + 14 * (q > hit ? Math.exp(-(q - hit) * 9) : 0) - 760 * off, W = (P) => P.map((p) => [p[0] + dx * (p[3] ?? 1), p[1] + dy, ...(p[2] ? [1] : [])]), g = M.gtrouser, gd = M.gtrouserD, gl = mix(M.gtrouser, M.woodL, 0.28), ink = E.ink;
+  // shadow of the knee, the shin with the bare foot behind, the thigh and the round knee on top
+  const sh = Math.max(0, 1 - off * 1.6); let k = `<ellipse cx="${n1(560 + dx * 0.6)}" cy="1236" rx="${n1(150 + 130 * dn)}" ry="${n1(34 + 26 * dn)}" fill="${M.woodDD}" opacity="${n2(0.6 * dn * sh)}"/>`;
+  const calf = W([[860, 800], [1000, 640], [1180, 500, 1], [1180, 800, 1], [1060, 880], [960, 960]]), shin = W([[540, 1010], [660, 960], [790, 830], [880, 740], [900, 716, 1], [1010, 850], [1056, 930, 1], [960, 1020], [830, 1130], [690, 1214], [560, 1190]]), sd = path(shin);
+  k += J(calf, M.gskin, 11) + inP(path(calf), F0(W([[900, 960], [1060, 820], [1190, 690], [1190, 860], [1000, 1000]]), M.gskinS)) + J(shin, g, 11) + inP(sd, F0(W([[600, 1190], [760, 1120], [900, 990], [1010, 860], [1090, 930], [900, 1130], [640, 1240]]), gd)) + LN(W([[700, 1030], [780, 960], [830, 880]]), 9) + LN(W([[900, 716], [1010, 850], [1056, 930]]), 9, M.gtrouserD, 0.05, 0.05);
+  const th = W([[250, -700, 1], [780, -700, 1], [800, 300], [790, 640], [772, 900], [742, 1080], [676, 1196], [570, 1232], [462, 1200], [392, 1090], [340, 860], [290, 500]]), td = path(th);
+  k += J(th, g, 12) + inP(td, F0(W([[230, -700], [430, -700], [440, 300], [450, 760], [500, 1040], [600, 1180], [690, 1190], [560, 1260], [430, 1210], [330, 960], [240, 400]]), gd) + F0(W([[660, -700], [740, -700], [752, 420], [730, 820], [690, 1040], [650, 1090], [676, 900], [688, 500]]), gl) + F0(W([[600, 1080], [660, 1060], [690, 1100], [640, 1150], [596, 1130]]), gl, 0.8))
+    + LN(W([[420, 1060], [480, 1010], [560, 1000]]), 9) + LN(W([[440, 1130], [520, 1090], [610, 1090]]), 8) + LN(W([[700, 940], [640, 960], [590, 950]]), 8) + LN(W([[360, 760], [430, 800], [500, 790]]), 8);
+  // the hem of his green jacket, wet straw under it
+  const hem = W([[160, -700, 1], [900, -700, 1], [930, 250], [905, 520, 1], [820, 560], [700, 540, 1], [560, 590], [420, 560, 1], [330, 590], [210, 545, 1], [170, 200]]); k += J(hem, M.green, 12) + inP(path(hem), F0(W([[150, -700], [400, -700], [380, 200], [420, 600], [180, 600]]), M.greenD) + LN(W([[620, -200], [600, 200], [640, 560]]), 9, M.greenD) + LN(W([[230, 505], [330, 548], [430, 520], [560, 550], [700, 500], [820, 520], [900, 482]]), 8, M.wave, 0.05, 0.05));
+  // water runs off him; splinters jump when it breaks
+  let d = ""; for (let i = 0; i < 16; i++) { const v = ((q + 0.4) * 1.7 + hash(i * 3.7)) % 1, x0 = 250 + 620 * hash(i * 9.1), y0 = 560 + 500 * hash(i * 5.3) + dy; d += y0 + 900 * v * v < 1260 ? drop(x0 + dx, y0 + 900 * v * v, 9 + 7 * hash(i)) : ""; }
+  if (q > hit) for (let i = 0; i < 18; i++) { const e = q - hit, a = -Math.PI * (0.06 + 0.88 * hash(i * 2.3)), v0 = 900 + 1300 * hash(i * 7.7), x = 300 + 520 * hash(i * 4.1) + Math.cos(a) * v0 * e * 0.8, y = 1200 + Math.sin(a) * v0 * e + 2600 * e * e, L = 22 + 60 * hash(i * 5.9), r = hash(i * 1.7) * 6 + e * 14 * (hash(i) - 0.5), cx = Math.cos(r) * L, cy = Math.sin(r) * L; if (y > 1500 + 300 * hash(i)) continue; { const N = 5 + 5 * hash(i * 6.1), ux = -Math.sin(r) * N, uy = Math.cos(r) * N; d += J([[x - cx, y - cy, 1], [x - cx * 0.4 + ux, y - cy * 0.4 + uy, 1], [x + cx * 0.7 + ux, y + cy * 0.7 + uy, 1], [x + cx, y + cy, 1], [x + cx * 0.5 - ux, y + cy * 0.5 - uy, 1], [x - cx * 0.6 - ux * 0.8, y - cy * 0.6 - uy * 0.8, 1]], i % 3 ? M.boardL : M.woodL, 4.5); } }
+  return G(FP.cam(1.05 + 0.03 * q, [540, 1200], [7 * jolt, 16 * jolt], 0.5 * jolt), slim(b.back) + b.mid + (off < 0.995 ? k : "") + d + b.front + scr(b.light));
 }
 // ================================================================== the shots
 const push = (u, z0, z1, at = [540, 960]) => [lerp(z0, z1, u), at];
@@ -226,10 +258,18 @@ const ACT = {
       crowd: { turn: clamp(u) }, hand: { close: seg(q, c0, h + 0.05) }, cam: push(ez(q / (x.t1 - x.t0)), 1.28, 1.42, [290, 1260]) }); },
   // 8 out of the fog straight at us, shouting; the palms he passes turn to him, nobody touches him
   "8": (q, x) => { const u = q / (x.t1 - x.t0), k = 150 * (330 / 150) ** (u ** 1.15), tk = x.talk("L08", x.t0 + q); return swim(q, { pass: 0.1 + 0.8 * u, k, y: lerp(980, 1130, u) + 7 * Math.sin(q / 1.15 * TAU * 2), face: { expr: "shout", talk: tk, look: [0, -0.1], blink: 0 }, bow: 150 + 90 * u, cam: push(u, 1, 1.05, [540, 900]) }); },
-  "9a": (q) => rail(q, { nami: 3 + q, turn: 25, gran: q * 1.55 }),
-  "9b": (q) => { const b = BO.boat("FLOOR", q, { crack: clamp((q - 0.12) / 0.18) }); return b.back + b.mid + b.front + scr(b.light); },
-  "10a": (q) => old(q, { u: q }),
-  "10b": (q, x) => hole(q, { face: { expr: "afraid" }, cam: push(x.u, 1, 1.03) }),
-  "10c": (q) => old(q, { c: true, u: q }),
+  // 9a he throws himself over the edge: water flies, the boat rocks, she shrinks back, then her head comes to him
+  "9a": (q, x) => { const u = 0.36 + q * 1.12, rk = Math.exp(-Math.max(0, q - 0.3) * 2.2) * Math.sin(Math.max(0, q - 0.12) * 7.5), sh = seg(q, 0.08, 0.3) * (1 - 0.75 * seg(q, 0.62, 0.92)); let w = "";
+    const bk = SEA.splash(q + 0.14, { x: 830, y: 1200, k: 170, t0: 0, gold: 0.15, seed: 4, n: 26 });
+    for (let i = 0; i < 26; i++) { const e = q - 0.04 - 0.4 * hash(i * 1.3), z = hash(i * 5.7); if (e < 0) continue; const X = 760 + 170 * hash(i * 2.9) - e * (420 + 700 * z), Y = 900 + 260 * hash(i * 8.3) - e * (500 + 500 * hash(i * 3.3)) + 1900 * e * e; if (Y < 1440) w += drop(X, Y, 6 + 11 * z); }
+    return rail(q + 6, { nami: 9 + q, turn: 24, shrink: sh, face: { expr: { mix: ["stops", "hope", seg(q, 0.6, 0.85)] }, blink: 0, look: [0.8, -0.1] }, gran: u, crowd: { rows: 2, palms: 0.5, up: 1.1 }, boat: { tip: 3.4 * rk, heave: 14 * rk }, over: w, behind: bk, cam: push(q, 1.16, 1.2, [560, 1240]) }); },
+  "9b": (q, x) => floor9(q),
+  // 10a pulls the old ladle out while he talks, lifts it, one blow on "bottom,": the bottom flies out
+  "10a": (q, x) => { const h = x.word("L09", "bottom,") - x.t0 + 0.05, u = kf(q, [[0, 0.12], [0.55, 0.42], [h - 0.52, 0.5], [h - 0.2, 0.78], [h, HIT10], [h + 1, HIT10 + 1]]), j = q > h ? Math.exp(-(q - h) * 12) : 0;
+    return old(q, { u, face: { expr: q < h - 0.4 ? { mix: ["urgent", "strain", 0.25] } : q < h + 0.1 ? "strain" : "urgent", talk: x.talk("L09", x.t0 + q), blink: q > h - 0.05 && q < h + 0.08 ? 1 : 0 }, burst: clamp((q - h) / 0.6), tip: 1.2 * j, cam: [...push(q / 2.2, 1.06, 1.14, [560, 1240]), [0, 14 * j]] }); },
+  // 10b the ring of the old ladle before her face: afraid; her eyes go once round the splinters; she understands
+  "10b": (q, x) => { const un = seg(q, 0.62, 0.95), a = -2.4 + 5.6 * seg(q, 0.2, 0.75), r = hump(q, 0.12, 0.25, 0.7, 0.86); return hole(q, { face: { expr: { mix: ["afraid", "itsYou", 0.6 * un] }, look: [0.8 * r * Math.cos(a), 0.7 * r * Math.sin(a) - 0.05], blink: hump(q, 0.8, 0.85, 0.86, 0.93) }, cam: push(x.u, 1.02, 1.07, [540, 1000]) }); },
+  // 10c he throws at 0.35
+  "10c": (q, x) => { const R = 0.35; return old(q, { c: true, u: q < R ? q * 0.62 / R : 0.62 + (q - R) * 1.2, snatch: q - R, face: { expr: "shout", talk: 0.25 }, cam: push(q / 1.05, 1.2, 1.24, [900, 1010]).concat([[-60, 0]]) }); },
 };
 export function draw(shot, t, x) { resetIds(); return ACT[shot](t - x.t0, x); }
