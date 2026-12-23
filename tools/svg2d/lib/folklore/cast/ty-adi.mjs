@@ -273,6 +273,16 @@ export const ADI_MOVES = {
       return { people: [A], solids: [], at: (cam) => ({ string: cam.px(rope).slice(0, 2), stone: cam.px(S0).slice(0, 2), lid: cam.px([J[0], lid, J[1]]).slice(0, 2), foot: cam.px([J[0], 0, J[1]]).slice(0, 2) }) };
     } };
   },
-  hugKneel(o) { const m = MOVES.hugKneel(o); return { ...m, cam: { x: 600, y: 1650, k: 215, yaw: 156 }, at: (q = {}) => { const f = m.at(typeof q === "number" ? q : q.t ?? 3); return { ...f, at: () => ({}) }; } }; },
+  // the hug, cheek at cheek: she kneels three-quarter to us (screen right), he hangs round her neck with his back half to us, and both turn their laughing faces out to us as the arms close
+  hugKneel(o) {
+    const m = MOVES.hugKneel({ cheek: -1, high: "R", gap: .95, ...o }), cy = -142;
+    return { ...m, cam: { x: 650, y: 1650, k: 215, yaw: cy }, at: (q = {}) => {
+      const t = typeof q === "number" ? q : q.t ?? 3, f = m.at(t), [a, b] = f.people, u = ease((t - 1.45) / .85), sq = Math.sin(t * 5.2) * ease((t - 2.2) / .5), turn = (p, base, from, to, nod, tilt) => { p.pose = { ...p.pose, head: { nod: nod[0] + (nod[1] - nod[0]) * u, tilt: tilt * u + 1.2 * sq, yaw: lerp(from, to, u) - base } }; p._s = null; };
+      turn(a, 90 + cy, -58, -20, [4, 1], -8); turn(b, 270 + cy, 96, 54, [-6, 0], 7);
+      // his arms go up round her neck: one over each of her shoulders, the hands lie on her nape and upper back
+      const cl = ease((t - 1.4) / .95), nk = solved(a).J.neck, Y = (v) => go3(180 + 90, v); if (cl > 0) for (const S of sides) { const sd = SD[S], g = surf(a, a.P.prop.shoulder + .13, -sd * 150, .19), open = within(b, S, { p: add(nk, Y([sd * .5, -.7, -.2])), aim: Y([sd * .1, .12, 1]), palm: Y([-sd, 0, 0]), pose: "palm", pole: [.9, -.3, -.2] }), neck = within(b, S, { p: g.p, aim: Y([-sd * .7, -.2, .7]), palm: mul(g.n, -1), pose: "chest", pole: [.95, .3, 0] }); if (cl < 1) blendReach(b, S, open, neck, cl, { arc: .1, via: Y([sd * .16, .12, 0]) }); else reach(b, S, neck.p, neck); }
+      a.face = { expr: "laugh", ...a.face, blink: o.face?.blink ?? blinkAt(t, 4), look: o.face?.look ?? [lerp(-.6, 0, u), .1] }; b.face = { expr: "laugh", ...b.face, blink: o.faceB?.blink ?? blinkAt(t, 8), look: o.faceB?.look ?? [lerp(.6, 0, u), 0] };
+      return { ...f, at: () => ({}) }; } };
+  },
 };
 void TP; void sub;
