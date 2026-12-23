@@ -124,3 +124,24 @@ export const collar = (R, L, line, a = "shirt", b = "shirtS") => form(R, L, mix(
 export const mir = (L, m = -1, x0 = 0) => L.map(([x, y, c]) => [x0 + m * (x - x0), y, ...(c ? [1] : [])]);
 export const folds = (R, L, col) => L.map(([p, w]) => R.S(p, w, col)).join("");
 export const swing = (t, seed, amp = 1, per = 3.7) => amp * Math.sin(TAU * t / per + seed * 2.1);
+
+// ---------- the same picture written short: polygons lose the points nobody can see (tol px), absolute curves become relative steps, a path that comes twice is written once
+const num = (v) => { const a = Math.abs(v), t = a % 10, w = (a - t) / 10; return (v < 0 ? "-" : "") + (w || !t ? w : "") + (t ? "." + t : ""); }, join = (L) => { let o = ""; for (const v of L) { const q = num(v); o += (o && q[0] !== "-" ? " " : "") + q; } return o; };
+function thin(P, tol) { const O = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const a = O[O.length - 1], b = P[i], c = P[i + 1], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-6 ? Math.hypot(b[0] - a[0], b[1] - a[1]) > tol : Math.abs((b[0] - a[0]) * dy - (b[1] - a[1]) * dx) / l > tol || l > 90) O.push(b); } if (P.length > 1) O.push(P[P.length - 1]); return O; }
+function short(d, tol) {
+  if (/[a-zAHVQST]/.test(d) || d.length < 24) return d; let o = "";
+  for (const m of d.matchAll(/([MLCZ])([^MLCZ]*)/g)) void m;
+  const SP = d.split(/(?=M)/); for (const s of SP) {
+    const N = (z) => (z.match(/-?\d*\.?\d+/g) ?? []).map(Number), z = /Z/.test(s); let X = 0, Y = 0;
+    if (!/C/.test(s)) { const v = N(s); let P = []; for (let i = 0; i + 1 < v.length; i += 2) P.push([v[i], v[i + 1]]); if (P.length > 6) P = thin(P, tol); X = Math.round(P[0][0] * 10); Y = Math.round(P[0][1] * 10); o += "M" + join([X, Y]); const L = []; for (const p of P.slice(1)) { const x = Math.round(p[0] * 10), y = Math.round(p[1] * 10); L.push(x - X, y - Y); X = x; Y = y; } if (L.length) o += "l" + join(L); }
+    else for (const m of s.matchAll(/([MLC])([^MLCZ]*)/g)) { const v = N(m[2]).map((q) => Math.round(q * 10)); if (m[1] === "M") { X = v[0]; Y = v[1]; o += "M" + join([X, Y]); continue; } const n = m[1] === "C" ? 6 : 2; for (let i = 0; i < v.length; i += n) { const q = v.slice(i, i + n).map((e, j) => e - (j % 2 ? Y : X)); X = v[i + n - 2]; Y = v[i + n - 1]; o += (n === 6 ? "c" : "l") + join(q); } }
+    if (z) o += "Z";
+  }
+  return o;
+}
+export function squeeze(svg, tol = 0.25) {
+  const seen = new Map(); for (const m of svg.matchAll(/ d="([^"]{60,})"/g)) seen.set(m[1], (seen.get(m[1]) ?? 0) + 1);
+  const ids = new Map(); let defs = "";
+  const s = svg.replace(/<path((?: [\w-]+="[^"]*")*?) d="([^"]*)"((?: [\w-]+="[^"]*")*)\/>/g, (m, a, d, b) => { if ((seen.get(d) ?? 0) < 2 || / id=/.test(a + b)) return `<path${a} d="${short(d, tol)}"${b}/>`; let id = ids.get(d); if (!id) { id = GD.uid("q"); ids.set(d, id); defs += `<path id="${id}" d="${short(d, tol)}"/>`; } return `<use href="#${id}"${a}${b}/>`; });
+  return (defs ? `<defs>${defs}</defs>` : "") + s;
+}

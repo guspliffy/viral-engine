@@ -1,7 +1,7 @@
 // Godfather Death: THE BOY (Jakob at nine, picture 8) and THE BABY (P2). Use gd-people.mjs. Units 1/100 hh round the head centre.
 import * as GD from "../../legend-gd-look.mjs";
-import { M, E, D, TAU, clamp, lerp, mix, f1, ease, ss, over, l2, rotW, shiftW, chestW, rig, sliver, form, path, armOf, headAt, neckOf, shirt, jack, swad, collar, mir, folds, stitch, button } from "./gd-people-kit.mjs";
-export const B = {}, C = {};
+import { M, E, D, TAU, clamp, lerp, mix, f1, ease, ss, over, l2, rotW, shiftW, chestW, rig as rig0, sliver, form, path, armOf, headAt, neckOf, shirt, jack, swad, collar, mir, folds, stitch, button } from "./gd-people-kit.mjs";
+export const B = {}, C = {}; let WHO = "boy"; const rig = (st, w) => rig0(st, w, WHO);
 // the doctor's bag: x, y = the middle of its handle (units)
 function bagOf(R, x, y, w = 74) {
   const P = (L) => L.map(([a, b, c]) => [x + a * w / 74, y + b, ...(c ? [1] : [])]), k = R.k;
@@ -11,8 +11,8 @@ function bagOf(R, x, y, w = 74) {
   return { handle: hd, bag: body + clasp };
 }
 // 8: brave, the bag in both hands. weigh 0..1 = the hand has settled on his shoulder (his right, screen left): it goes down; nod 0..1
-B.bag = (st) => {
-  const w = ease(st.weigh ?? 0), nd = Math.sin(Math.PI * clamp(st.nod ?? 0)), R = rig(st, [chestW(0, 120, 70, st), ([x, y]) => { const v = ss(20, -90, x) * ss(30, 90, y) * ss(260, 150, y); return [x + 3 * w * v, y + 13 * w * v]; }]);
+B.bag = (st) => { WHO = "boy";
+  const w = ease(st.weigh ?? 0), nd = Math.sin(Math.PI * clamp(st.nod ?? 0)), R = rig(st, [chestW(0, 120, 70, st), ([x, y]) => { const v = ss(20, -90, x) * ss(30, 90, y) * ss(260, 150, y); return [x + 3 * w * v, y + 13 * w * v]; }])
   const neck = neckOf(R, [[-18, 20], [18, 20], [19, 52], [28, 76], [0, 98], [-28, 76], [-19, 52]], [[-22, 38], [22, 38], [20, 58], [0, 66], [-20, 58]]);
   const sh = shirt(R, [[-24, 66], [0, 92], [24, 66], [36, 90], [34, 200], [-34, 200], [-36, 90]], R.line([[0, 92], [1, 130], [0, 170]], 0.5) + R.S([[-10, 100], [-14, 130], [-8, 160]], 0.03, M.shirtS));
   const half = (m) => jack(R, mir([[27, 64], [56, 74], [82, 92], [96, 120], [96, 160], [92, 220], [98, 320], [-6, 320, 1], [-4, 176, 1], [12, 140], [24, 100]], m), folds(R, [[mir([[80, 116], [74, 170], [82, 260]], m), 0.07], [mir([[44, 150], [40, 200], [48, 270]], m), 0.06]], M.jackD) + R.S(mir([[90, 122], [88, 160], [86, 200]], m), 0.02, mix(M.jack, "#fff0c8", 0.25)) + R.line(mir([[64, 84], [74, 120], [68, 170]], m), 0.4, mix(M.jackD, E.ink, 0.4)));
@@ -26,7 +26,7 @@ B.bag = (st) => {
 const wraps = (R, L) => L.map((l) => R.line(l, 0.5, mix(M.swadS, E.ink, 0.25))).join("");
 const fist = (st) => { const g = clamp(st.grab ?? 0), idle = 0.5 + 0.5 * Math.sin(TAU * (st.t ?? 0) / 1.7 + 1); return { pose: "shake", to2: "bar", u: st.open === undefined ? Math.max(g, 0.62 + 0.38 * idle * (1 - g)) : 1 - st.open }; };
 // 5B wide, 7, 16, 31: in the cradle, body away to the left under the blanket, one arm up. fist [x, y] px = where the hand is (default the plan's); grab 0..1 closes round Death's finger (draw the finger between front and hands); laugh 0..1; wave 0..1
-C.cradle = (st) => {
+C.cradle = (st) => { WHO = "baby";
   const t = st.t ?? 0, la = clamp(st.laugh ?? 0), g = clamp(st.grab ?? 0), wv = clamp(st.wave ?? 0.35) * (1 - g), bo = la * Math.abs(Math.sin(TAU * t / 0.42)), R = rig(st, [chestW(-60, 90, 70, { ...st, breath: 1.4 }), shiftW(0, -5 * bo)]);
   const bundle = swad(R, [[34, 44], [10, 42], [-24, 34], [-70, 40], [-130, 66], [-210, 96], [-250, 130], [-250, 230], [60, 230], [64, 130], [54, 70]], folds(R, [[[[-20, 60], [-70, 100], [-90, 170]], 0.08], [[[-100, 80], [-140, 120], [-150, 200]], 0.08]], M.swadS) + wraps(R, [[[46, 74], [-10, 110], [-90, 128]], [[50, 120], [-30, 158], [-140, 160]], [[-60, 46], [-90, 100], [-60, 190]]]) + R.S([[-30, 44], [-80, 52], [-140, 76]], 0.025, M.swadL));
   const F = st.fist ?? [st.x - 0.88 * st.k, st.y - 0.65 * st.k], px = [F[0] + (7 * Math.sin(TAU * t / 0.9) + 4 * Math.sin(TAU * t / 0.37)) * wv * st.k / 100, F[1] + (6 * Math.sin(TAU * t / 0.7 + 1)) * wv * st.k / 100 - 0.04 * bo * st.k];
@@ -35,12 +35,12 @@ C.cradle = (st) => {
   return { body: bundle, arms: arm.arm + roll + arm.cuff.slice(0, 0) + arm.under, hands: arm.over, at: { headAt: headAt(R, st, { yaw: -25, roll: 14, dr: -4 * bo }), handR: arm.at, neck: R.T([-10, 46]), chest: R.T([-70, 90]) }, miss: [arm.miss] };
 };
 // 5B close: only the arm and the fist over the rim. x, y = the fist, k about 480; open 0..1 (left out: opens and closes by itself). Rim of the cradle: between front (arm) and hands (hand)
-C.fistRim = (st) => {
+C.fistRim = (st) => { WHO = "baby";
   const t = st.t ?? 0, up = over(st.u ?? 1), R = rig(st, []), arm = armOf(R, "R", { S: [22, 112 + 70 * (1 - up)], px: [st.x + 2.5 * Math.sin(TAU * t / 2.3) * st.k / 100, st.y + (1 - up) * 0.7 * st.k], ...fist(st), ...(st.open === undefined ? { u: 0.5 + 0.5 * Math.sin(TAU * t / 1.9 + 1.2) } : {}), by: "palm", ang: -96 + 6 * Math.sin(TAU * t / 2.3), side: -1, bend: -1, l: [0.55, 0.52], w: 0.62, edge: true }, st.R);
   return { body: arm.arm, hands: arm.under + arm.over, at: { headAt: null, handR: arm.at }, miss: [arm.miss] };
 };
 // 17: held against her, twists round and reaches past her to the right. reach 0..1, air [x, y] px = what he looks at
-C.held = (st) => {
+C.held = (st) => { WHO = "baby";
   const t = st.t ?? 0, u = over(st.reach ?? 1), R = rig(st, [chestW(0, 100, 60, { ...st, breath: 1.4 }), rotW(0, 230, 180, 7 * u)]);
   const body = swad(R, [[-24, 40], [22, 42], [46, 62], [54, 110], [50, 170], [30, 226], [-4, 244], [-38, 224], [-56, 170], [-58, 110], [-46, 62]], folds(R, [[[[-34, 80], [-30, 140], [-20, 210]], 0.08], [[[26, 80], [30, 130], [14, 200]], 0.06]], M.swadS) + wraps(R, [[[-50, 84], [0, 118], [50, 112]], [[-54, 140], [0, 172], [46, 158]], [[-40, 200], [0, 214], [32, 196]]]) + R.S([[34, 66], [42, 100], [40, 150]], 0.025, M.swadL));
   const air = st.air ?? [st.x + 1.39 * st.k, st.y - 1.21 * st.k], S = R.T([28, 66]), d = Math.hypot(air[0] - S[0], air[1] - S[1]) || 1, far = [S[0] + (air[0] - S[0]) / d * 1.02 * st.k, S[1] + (air[1] - S[1]) / d * 1.02 * st.k], gr = 4 * Math.sin(TAU * t / 0.62) * u;

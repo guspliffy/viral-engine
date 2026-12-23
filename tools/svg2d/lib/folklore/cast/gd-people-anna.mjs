@@ -1,7 +1,7 @@
 // Godfather Death: ANNA's bodies (P2). Use gd-people.mjs. Units 1/100 hh round the head centre. Her plait belongs to her head (gd-heads).
 import * as GD from "../../legend-gd-look.mjs";
-import { M, E, D, TAU, clamp, lerp, mix, hash, f1, ease, ss, over, l2, K, rotW, shiftW, chestW, rig, sliver, form, path, sample, armOf, headAt, neckOf, gown, mir, folds, swing } from "./gd-people-kit.mjs";
-export const A = {};
+import { M, E, D, TAU, clamp, lerp, mix, hash, f1, ease, ss, over, l2, K, rotW, shiftW, chestW, rig as rig0, sliver, form, path, sample, armOf, headAt, neckOf, gown, mir, folds, swing } from "./gd-people-kit.mjs";
+export const A = {}; const rig = (st, w) => rig0(st, w, "anna");
 const G = (R, L) => folds(R, L, M.gownS), S = (L, w) => [L, w];
 // the embroidery of her collar: small red bows with green dots along a line (units)
 function stitchery(R, L, n = 9, o = {}) {
@@ -62,9 +62,9 @@ A.sit = (st) => {
   const sh = st.shawl !== false;
   return { body: lap + (st.baby ? "" : "") + bd + (sh ? shawl34(R, "far") : ""), arms: st.baby ? "" : sh ? "" : "", hands: (st.baby ? f.arm + f.under + f.over : f.arm + f.under + f.over) + n.arm + (sh ? shawl34(R, "near") : "") + n.under + n.over, at: { headAt: headAt(R, st, { yaw: -36 }), handL: n.at, handR: f.at, neck: R.T([0, 60]), chest: R.T([0, 130]) }, miss: [n.miss, f.miss] };
 };
-// 10A, 18: small, from the side, propped on the pillow, looks right along the bed; shake 0..1 = the bed is pushed
+// 10A, 18: small, from the side, propped on the pillow, looks right along the bed; jolt 0..1 = the bed is pushed
 A.propped = (st) => {
-  const j = clamp(st.shake ?? 0) * 3 * Math.sin((st.t ?? 0) * 34), R = rig(st, [chestW(0, 120, 60, st), shiftW(j, 0)]);
+  const j = clamp(st.jolt ?? 0) * 3 * Math.sin((st.t ?? 0) * 34), R = rig(st, [chestW(0, 120, 60, st), shiftW(j, 0)]);
   const neck = neckOf(R, [[-24, 16], [14, 22], [16, 52], [18, 74], [-4, 88], [-28, 70]], [[-18, 38], [14, 38], [16, 58], [-4, 62]]);
   const body = gown(R, [[-28, 60], [-46, 74], [-58, 100], [-60, 140], [-54, 200], [120, 240], [130, 196], [90, 172], [58, 150], [44, 124], [32, 94], [16, 70], [6, 92]], G(R, [S([[-34, 100], [-28, 150], [-10, 190]], 0.06), S([[10, 110], [24, 150], [70, 184]], 0.05)]) + R.line([[10, 92], [22, 126], [40, 154]], 0.5)) + gown(R, [[-26, 54], [-8, 68], [6, 90, 1], [-6, 104, 1], [-26, 98], [-36, 76]], "", { sh: 0.03 }) + gown(R, [[14, 56], [22, 66], [22, 88, 1], [8, 94, 1], [8, 80]], "", { sh: 0.03 });
   const n = armOf(R, "R", { S: [-26, 112], to: [st.reachX ?? 88, 164], pose: "rest", to2: "fist", u: clamp(st.grab ?? 0), by: "palm", ang: 12, side: 1, bend: 1, taut: 1.12, touch: { id: "quilt", at: [0, 0] } }, st.R);

@@ -5,18 +5,22 @@ import * as GD from "../../legend-gd-look.mjs";
 import { J } from "./gd-people-jakob.mjs";
 import { A } from "./gd-people-anna.mjs";
 import { B, C } from "./gd-people-small.mjs";
-import { M, E, clamp } from "./gd-people-kit.mjs";
-const HD = await import("./gd-heads.mjs").catch(() => null);
-const egg = (c, hc) => (o) => { const s = (o.yaw ?? 0) >= 0 ? 1 : -1, p = Math.abs(o.yaw ?? 0) / 90, k = o.k, b = Math.abs(o.yaw) > 100; return { back: "", front: `<g transform="translate(${o.x} ${o.y}) rotate(${o.roll ?? 0})" stroke="${E.ink}" stroke-width="${GD.n(0.016 * k)}"><ellipse rx="${0.38 * k}" ry="${0.5 * k}" fill="${hc}"/>${b ? "" : `<path d="M${-0.2 * k * s} ${-0.2 * k}L${0.34 * k * s} ${-0.25 * k}L${0.42 * k * s} ${0.1 * k}L${0.2 * k * s} ${0.5 * k}L${-0.15 * k * s} ${0.35 * k}Z" fill="${c}"/><circle cx="${(0.06 + 0.2 * p) * k * s}" cy="0" r="${0.03 * k}" fill="${E.ink}"/>`}</g>`, at: { mouth: [o.x, o.y + 0.3 * k] } }; };
-const heads = { jakob: (o) => HD?.jakobHead ? HD.jakobHead(o) : egg(M.skin, M.jhair)(o), anna: (o) => HD?.annaHead ? HD.annaHead(o) : egg(M.pale, M.ahair)(o), boy: (o) => HD?.boyHead ? HD.boyHead(o) : egg(M.skin, M.jhair)(o), baby: (o) => HD?.babyHead ? HD.babyHead(o) : egg(M.skin, M.ahairL)(o) };
+import { Z, HEAD, resetBase } from "./gd-people-base.mjs";
+import { M, E, clamp, squeeze } from "./gd-people-kit.mjs";
+import * as HD from "./gd-heads.mjs";
+const heads = { jakob: HD.jakobHead, anna: HD.annaHead, boy: HD.boyHead, baby: HD.babyHead };
 // blinks at uneven, seeded times
 const blinkAt = (t, sd) => { const p = 3.2 + (sd * 0.73) % 1.5, u = (((t + sd * 1.37) % p) + p) % p, v = u < 0.17 ? Math.sin(Math.PI * u / 0.17) : 0, w = Math.floor((t + sd * 1.37) / p) % 3 === 1 && u > 0.3 && u < 0.45 ? Math.sin(Math.PI * (u - 0.3) / 0.15) : 0; return Math.max(v, w); };
-const HK = ["expr", "look", "talk", "blink", "t", "seed", "frost", "rosy", "streak", "view", "tears", "wet", "sweat", "light", "rim", "rimSide", "past"];
+// the base numbers its own ids from 0: they are made unique inside a frame
+const own = (s) => { if (!s) return s; const q = GD.uid("m"); return s.replace(/(id="|url\(#|href="#)(mb[a-z]*\d+[a-z]*)/g, `$1${q}$2`); };
+const HK = ["expr", "look", "talk", "blink", "t", "seed", "frost", "rosy", "streak", "view", "up", "tears", "tearSide", "fill", "redEyes", "wet", "sweat", "melt", "beard", "plait", "pillow", "pillowSide", "shake", "lit", "past"];
 function build(who, P, pose, st0) {
-  const st = { t: 0, seed: { jakob: 2, anna: 5, boy: 3, baby: 7 }[who], ...st0 }; if (!P[pose]) throw new Error(`gd-people: ${who} has no pose "${pose}" (have ${Object.keys(P).join(", ")})`);
+  const st = { t: 0, seed: { jakob: 2, anna: 5, boy: 3, baby: 7 }[who], ...st0 }; if (!P[pose] && !(who === "jakob" && Z[pose])) throw new Error(`gd-people: ${who} has no pose "${pose}" (have ${Object.keys(P).join(", ")})`);
+  const faceOf = (at) => { const o = { ...at, blink: blinkAt(st.t, st.seed) }; for (const q of HK) if (st[q] !== undefined) o[q] = st[q]; return o; }; let HA = {};
+  if (who === "jakob" && Z[pose]) { HEAD.draw = (_, a) => { const q = heads.jakob(faceOf({ x: a.x, y: a.y, k: a.k, yaw: a.yaw, pitch: a.pitch, roll: a.roll })); HA = q.at; return q; }; resetBase(); const b = Z[pose](st); return { back: "", front: squeeze(own(b.arms), st.k < 100 ? 0.3 : 0.22), hands: "", at: { ...b.at, head: HA }, miss: b.miss, notes: b.notes }; }
   const b = P[pose](st); let h = { back: "", front: "", at: {} };
-  if (b.at.headAt) { const o = { ...b.at.headAt, blink: blinkAt(st.t, st.seed) }; for (const q of HK) if (st[q] !== undefined) o[q] = st[q]; Object.assign(o, b.head ?? {}); h = b.headSvg ?? heads[who](o); }
-  return { back: h.back + (b.back ?? ""), front: (b.body ?? "") + (b.headUnder ? "" : h.front) + (b.arms ?? "") + (b.headUnder ? h.front : ""), hands: b.hands ?? "", at: { ...b.at, head: h.at }, miss: b.miss };
+  if (b.at.headAt) { const o = { ...faceOf(b.at.headAt), ...(b.head ?? {}) }; h = b.headSvg ?? heads[who](o); }
+  return { back: squeeze(h.back + (b.back ?? "")), front: squeeze((b.body ?? "") + (b.headUnder ? "" : h.front) + (b.arms ?? "") + (b.headUnder ? h.front : "")), hands: squeeze(b.hands ?? ""), at: { ...b.at, head: h.at }, miss: b.miss };
 }
 export const jakob = (pose, st) => build("jakob", J, pose, st);
 export const anna = (pose, st) => build("anna", A, pose, st), boy = (pose, st) => build("boy", B, pose, st), baby = (pose, st) => build("baby", C, pose, st);
