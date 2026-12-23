@@ -117,6 +117,10 @@ function trunk(R, { b = 0 } = {}) {
 const headOf = (R, st, head, H, def) => { if (head === null) return { back: "", front: "", at: {} }; const p = R.T([...H]); return adiHead({ x: p[0], y: p[1] - R.br * .35 * R.k, k: R.k, t: R.t, seed: R.seed, rim: st.rim, ...def, ...(head ?? {}) }); };
 const out = (h, o, R, H) => ({ back: "", front: "", hands: "", ...o, at: { headAt: R.T(H), ...h.at, ...o.at } });
 
+// from the side: the armhole shows his shoulder; the arm grows out of it (its round root loses the ink on the neck side)
+const armhole = (R, L) => { const d = path(R.P(L)); return fillP(d, M.skin) + clipped(d, stroke(R.P([L[2], L[3], L[4], L[5]]), .05 * R.k, M.skinS, .8)) + inkP(d, R.lw * .8); };
+const root = (R, S, to, far) => { const [x, y] = S, l = Math.hypot(to[0] - x, to[1] - y) || 1, u = [(to[0] - x) / l, (to[1] - y) / l], c = far ? mix(M.skin, M.skinS, .45) : M.skin; return fillP(path([[-.105, -.05], [-.03, -.1], [.045, -.068], [.02, .0], [.045, .068], [-.03, .1], [-.105, .05]].map(([a, b]) => [x + (u[0] * a - u[1] * b) * R.k, y + (u[1] * a + u[0] * b) * R.k])), c); };
+
 // ================================================================ THE POSES
 const smallFoot = (R, L, sh) => skinPiece(R, L, { shade: sh ? [sh] : [] });
 const POSES = {
@@ -130,13 +134,13 @@ const POSES = {
     const R = rig(st), by = R.br, g = st.grip ?? .5, sq = g * (.6 + .4 * Math.sin(R.t * 2.1)), h = headOf(R, st, head, [0, 0], { yaw: -52, roll: -24, expr: "shutTight", lying: true }), S = [.36, .74 - by], ED = [[-.95, .86], [-.62, .74], [-.3, .78], [0, .92], [.3, 1.0], [.62, .92], [.86, .82], [1.05, .98]].map(([x, y]) => [x, y - by * .7]);
     const body = skinPiece(R, [[-.02, .28], [-.1, .5], [-.3, .66], [-.4, 1.3, 1], [.86, 1.3, 1], [.78, .84], [.58, .58], [.34, .44], [.26, .24]], { shade: [[[-.1, .3], [.3, .24], [.36, .46], [.14, .6], [.0, .8], [-.4, .9]]] }) + piece(R, [[.3, .5, 1], [.42, .46, 1], [.62, .6], [.8, .86], [.88, 1.3, 1], [-.34, 1.3, 1], [-.32, .84], [-.14, .74, 1], [.06, .8], [.24, .68]], { shade: [[[-.4, .8], [0, .84], [.2, .92], [.24, 1.4], [-.5, 1.4]]] });
     const a = limb({ from: R.T([.44, .72 - by]), to: R.T([-.52, .84 - by * .6]), elbow: R.T([.16, 1.12 - by * .8]), k: R.k, pose: "fist", aim: 196, side: -1, owner: "adi.L" }), c = clutch(...R.T([-.55, .8 - by * .6]), R.k, { ang: -8, side: -1, squeeze: sq, rim: st.rim });
-    return out(h, { back: h.back, front: body + h.front, hands: a.arm + c.svg, at: { edge: R.P(ED), neck: R.T([.1, .5]), shoulderR: R.T(S), shoulderL: R.T([-.2, .8]), handL: c.at } }, R, [0, 0]);
+    return out(h, { back: h.back, front: body + h.front, hands: a.arm + root(R, R.T([.44, .72 - by]), a.a.elbow) + c.svg, at: { edge: R.P(ED), neck: R.T([.1, .5]), shoulderR: R.T(S), shoulderL: R.T([-.2, .8]), handL: c.at } }, R, [0, 0]);
   },
   sideSleep(st, head) {
     const R = rig(st), b = R.br * 1.6, h = headOf(R, st, head, [0, 0], { yaw: 52, roll: -78, expr: "asleep", lying: true }), ED = [[1.12, -.5 - b], [1.06, -.3 - b * .8], [1.12, 0], [1.24, .28], [1.2, .52]];
     const body = skinPiece(R, [[.28, -.14], [.5, -.12], [.68, -.3 - b], [1.0, -.42 - b], [1.6, -.44 - b, 1], [1.6, .5, 1], [.9, .48], [.6, .4], [.44, .16], [.28, .14]], { shade: [[[.3, .02], [.55, .06], [.8, .3], [1.6, .36], [1.6, .6], [.3, .5]]] }) + piece(R, [[.76, -.36 - b, 1], [.78, -.2], [.92, -.08], [.8, .08], [.66, .2, 1], [.7, .38, 1], [1.0, .42], [1.6, .5, 1], [1.6, -.46 - b, 1], [1.05, -.45 - b]], { shade: [[[.6, .24], [1.6, .2], [1.6, .6], [.6, .6]]] });
     const a = limb({ from: R.T([.8, .16]), to: R.T([1.62, -.34 - b]), elbow: R.T([1.42, .24 - b * .4]), k: R.k, pose: "rest", aim: -20, side: -1, owner: "adi.R" });
-    return out(h, { back: h.back, front: body + h.front, hands: a.svg, at: { edge: R.P(ED), neck: R.T([.45, 0]), shoulderR: R.T([.8, .16]), handR: a.at.grip } }, R, [0, 0]);
+    return out(h, { back: h.back, front: body + h.front, hands: a.svg + root(R, R.T([.8, .16]), a.a.elbow), at: { edge: R.P(ED), neck: R.T([.45, 0]), shoulderR: R.T([.8, .16]), handR: a.at.grip } }, R, [0, 0]);
   },
   face(st, head) {
     const R = rig(st), b = R.br, h = headOf(R, st, head, [0, 0], { yaw: 0, roll: -5, expr: "calm", lying: true }), ED = [[-.92, .98], [-.55, .9], [-.2, .945], [.15, .93], [.5, .885], [.92, .96]].map(([x, y]) => [x, y - b * 1.4]);
@@ -166,7 +170,8 @@ const POSES = {
     const bg = st.bag === null ? null : bag({ x: R.T(bagAt)[0], y: R.T(bagAt)[1], k: k * .9, ang: sw, fill: st.bag ?? 1, rim: st.rim });
     const front = foot + skinPiece(R, Q(NA, NB), { rim: false, shade: [Q([[-.4, .4], [0, .42], [-.05, .66], [-.3, .8], [-.7, .9]], [[-1, .4], [-.7, .44], [-.7, .66], [-.9, .8], [-1.2, .9]])] }) + sarong(R, Q(SA, SB), { rot: -8, shade: [lo([[-1.3, 2.0], [-.6, 2.14], [.4, 2.12], [.4, 2.4], [-1.3, 2.4]])], folds: [lo([[-.2, 1.66], [-.4, 1.9], [-.8, 2.04]]), lo([[-.1, 1.72], [.0, 1.9], [.02, 2.1]]), lo([[-.98, 1.74], [-.98, 1.95], [-.86, 2.1]])] }) +
       piece(R, Q(VA, VB), { shade: [Q([[-1.1, 1.0], [-.8, .9], [-.72, 1.3], [-.6, 1.6], [-.1, 1.62], [-.1, 1.9], [-1.1, 1.9]], [[-1.3, 1.0], [-1.0, .9], [-.95, 1.3], [-.8, 1.6], [-.34, 1.62], [-.3, 1.9], [-1.3, 1.9]])], folds: [Q([[-.62, 1.2], [-.5, 1.3], [-.36, 1.32]], [[-.98, 1.2], [-.84, 1.3], [-.72, 1.32]]), Q([[-.7, 1.62], [-.5, 1.58], [-.3, 1.6]], [[-.9, 1.62], [-.7, 1.58], [-.5, 1.6]])], inside: patch(R, Q([[-.44, 1.36], [-.22, 1.38], [-.26, 1.62], [-.48, 1.58]], [[-.72, 1.36], [-.5, 1.38], [-.5, 1.62], [-.74, 1.6]])) });
-    return out(h, { back: h.back + far.svg, front: front + (bg ? cord(R.P([...nk, bagAt]), k) + bg.svg : "") + h.front, hands: near.svg, at: { flick: R.T([hit[0] + .1, 2.24 + F]), neck: R.T(L2([-.18, .5], [-.84, .5], v)), shoulderL: R.T(S1), shoulderR: R.T(S2), handL: far.at.grip, handR: near.at.grip } }, R, H);
+    const hole = armhole(R, Q([[-.37, .56], [-.25, .68], [-.23, .88], [-.3, 1.08], [-.46, 1.12], [-.58, .98], [-.56, .72]], [[-.95, .56], [-.83, .68], [-.76, .9], [-.8, 1.1], [-.96, 1.13], [-1.08, .98], [-1.06, .72]]));
+    return out(h, { back: h.back + far.svg, front: front + hole + (bg ? cord(R.P([...nk, bagAt]), k) + bg.svg : "") + h.front, hands: near.svg + root(R, R.T(S1), near.a.elbow), at: { flick: R.T([hit[0] + .1, 2.24 + F]), neck: R.T(L2([-.18, .5], [-.84, .5], v)), shoulderL: R.T(S1), shoulderR: R.T(S2), handL: far.at.grip, handR: near.at.grip } }, R, H);
   },
   jarThrow(st, head) {
     const u = clamp(st.u ?? 1), v = ease(u), k = st.k, jar = st.jar ?? { x: 540, y: 1318, w: 250, h: 298 }, land = [jar.x + .1 * k, jar.y - .36 * k], hop = -Math.sin(Math.PI * clamp(u / .8)) * .35 * k * (u < .8 ? 1 : 0), sq = sm(.72, .86, u) * (1 - sm(.86, 1, u));
@@ -176,12 +181,12 @@ const POSES = {
     const SA = [[-1.36, 1.16, 1], [-1.72, 1.4], [-2.02, 1.7], [-2.18, 1.98, 1], [-1.86, 2.24], [-1.56, 2.4, 1], [-1.26, 2.05], [-.96, 1.62, 1]], SB = [[-1.86, .36, 1], [-2.06, .72], [-2.12, 1.2], [-2.14, F - .2, 1], [-1.74, F - .14], [-1.32, F - .2, 1], [-1.3, 1.1], [-1.36, .68, 1]];
     const NA = [[-.18, .3], [-.36, .42], [-.5, .62], [-.3, .9], [0, .7], [.06, .5], [.08, .34]], NB = [[-.3, -.16], [-.52, -.26 - b], [-.74, -.2], [-.74, .3], [-.5, .3], [-.38, .22], [-.28, .16]];
     const leg = (dx, dy, far) => { const A = [[-1.8, 2.05], [-2.2, 2.2], [-2.62, 2.0], [-2.86, 1.8]], B = [[-1.6, F - .14], [-1.95, F - .1], [-2.4, F - .1], [-2.66, F - .1]], C = sample(R.P(Q(A, B).map(([x, y]) => [x + dx, y + dy])), 4), w = tubePts(C, (s) => (s < .72 ? lerp(.125, .075, s / .72) : lerp(.075, .085, (s - .72) / .28)) * k, {}); const d = path(w); return fillP(d, far ? mix(M.skin, M.skinS, .5) : M.skin) + clipped(d, fillP(path(w.map(([x, y]) => [x, y + .07 * k])), M.skinS, .6)) + inkP(d, R.lw); };
-    const s1 = R.T(Q([-.42, .74], [-.74, .06])), s2 = R.T(Q([-.14, .66], [-.62, -.12])), jx = (jar.x - land[0]) / k, hw = jar.w / k / 2;
+    const s1 = R.T(Q([-.48, .72], [-.75, .04])), s2 = R.T(Q([-.14, .66], [-.62, -.12])), jx = (jar.x - land[0]) / k, hw = jar.w / k / 2;
     const near = limb({ from: s1, to: R.T(Q([.9, 1.06], [jx + hw * .5, 1.0])), k, pose: "open", poseTo: "spreadBack", u: v, aim: lerp(18, 28, v), side: 1, bend: 1, owner: "adi.R", touch: v > .9 });
     const far = limb({ from: s2, to: R.T(Q([1.02, .74], [jx + hw * 1.02, .4])), k, pose: "open", poseTo: "grip", u: v, aim: lerp(4, 62, v), side: 1, bend: -1, far: true, owner: "adi.L", touch: v > .9 });
     const front = piece(R, Q(NA, NB), { col: M.skin, colS: M.skinS, rim: false }) + sarong(R, Q(SA, SB), { rot: lerp(38, 4, v), folds: [Q([[-1.3, 1.4], [-1.6, 1.7], [-1.8, 2.05]], [[-1.7, .6], [-1.76, 1.0], [-1.74, 1.5]]), Q([[-1.1, 1.6], [-1.4, 1.95], [-1.6, 2.2]], [[-1.5, .7], [-1.5, 1.1], [-1.46, 1.5]])], shade: [Q([[-1.0, 1.6], [-1.4, 1.8], [-1.9, 2.1], [-1.5, 2.6], [-.9, 2.0]], [[-1.6, .7], [-1.62, 1.1], [-1.6, 1.8], [-1.2, 1.8], [-1.2, .7]])] }) +
       piece(R, Q(VA, VB), { shade: [Q([[-.1, .8], [-.6, .98], [-1.2, 1.4], [-.98, 1.8], [-.1, 1.2]], [[-.5, .16], [-1.0, .22], [-1.6, .5], [-1.3, .9], [-.5, .5]])], folds: [Q([[-.7, .7], [-.8, .9], [-.8, 1.1]], [[-1.0, -.2], [-1.06, 0], [-1.0, .2]]), Q([[-1.1, 1.0], [-1.1, 1.2], [-1.0, 1.36]], [[-1.5, 0], [-1.5, .24], [-1.36, .44]])], inside: patch(R, Q([[-1.02, 1.0], [-.82, 1.16], [-.98, 1.36], [-1.18, 1.18]], [[-1.42, .1], [-1.18, .12], [-1.2, .36], [-1.46, .34]])) });
-    return out(h, { back: leg(.16, -.08, true) + leg(0, 0) + far.svg, front: front + h.front, hands: near.svg + (v > .8 ? far.hand : ""), at: { neck: R.T(Q([-.12, .5], [-.46, 0])), shoulderL: s1, shoulderR: s2, handL: near.at.grip, handR: far.at.grip, lid: land } }, R, [0, 0]);
+    return out(h, { back: leg(.16, -.08, true) + leg(0, 0) + far.svg, front: front + h.front, hands: armhole(R, Q([[-.4, .5], [-.28, .62], [-.3, .82], [-.44, .98], [-.62, .92], [-.68, .72], [-.56, .55]], [[-.64, -.2 - b], [-.56, -.04], [-.58, .16], [-.72, .28], [-.9, .2], [-.94, 0], [-.82, -.18 - b]])) + near.svg + root(R, s1, near.a.elbow) + (v > .8 ? far.hand : ""), at: { neck: R.T(Q([-.12, .5], [-.46, 0])), shoulderL: s1, shoulderR: s2, handL: near.at.grip, handR: far.at.grip, lid: land } }, R, [0, 0]);
   },
   crackEye(st, head) {
     const R = rig(st), h = headOf(R, st, head, [0, 0], { yaw: 80, expr: "sadEyesFull", look: [.7, .15] }), k = R.k, e = st.edge === undefined ? [330, st.y + .62 * k] : st.edge;

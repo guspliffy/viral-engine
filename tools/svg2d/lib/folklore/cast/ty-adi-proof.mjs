@@ -23,6 +23,8 @@ export async function sheet(name, W, H, body, max = 1200) {
 }
 const neck = (h, k) => { const [x, y] = h.at.neckTop; return `<path d="M${x - .11 * k},${y - .05 * k}L${x - .11 * k},${y + .5 * k}H${x + .11 * k}L${x + .11 * k},${y - .05 * k}Z" fill="${TY.M.skin}" stroke="${TY.E.ink}" stroke-width="${.02 * k}"/>`; };
 const bust = (o) => { const h = adiHead({ t: 1, ...o }); return h.back + neck(h, o.k) + h.front; };
+// 31 with stand-ins: bowl, cloth with a lifting corner, coin
+const slipSet = (u) => { const a = adi("slip", { u }), [cx, cy] = a.at.corner, M = TY.M, k = `stroke="#0f0e14" stroke-width="7" stroke-linejoin="round"`, c = a.at.coin; return `<rect x="-99" y="400" width="1400" height="1700" fill="${M.wood}"/><ellipse cx="560" cy="1200" rx="310" ry="190" fill="${M.bowlW}" ${k}/><ellipse cx="560" cy="1170" rx="262" ry="140" fill="${M.bowlWD}" ${k}/>` + a.back + (c[2] ? `<ellipse cx="${c[0] - 6}" cy="${c[1] - 6}" rx="36" ry="34" fill="${M.silver}" ${k}/>` : "") + a.front + `<path d="M300 1060Q560 960 830 1060Q900 1200 830 1350Q640 1400 470 1370Q${(cx + 470) / 2 + 20} ${(cy + 1370) / 2} ${cx} ${cy}Q${cx - 30} ${(cy + 1060) / 2 + 30} 300 1060Z" fill="${M.cloth}" ${k}/>` + a.hands; };
 const SHEETS = {
   async heads() {
     TY.mood("morning"); let s = ""; const N = { side: 1, col: TY.E.moonRim, a: .9 };
@@ -66,7 +68,7 @@ const SHEETS = {
     let s = ""; const N = { side: 1, col: TY.E.moonRim, a: .9 }, J = { x: 540, y: 1318, w: 250, h: 298 }, he = (v) => TP.VIEWS[v].heads.adi, C = (i, b, m, f) => { TY.mood(m); const v = f(); s += cell((i % 4) * 450, Math.floor(i / 4) * 560, 450, 560, v, "", b, TY.M.wall); };
     C(0, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: .55, rim: N }).svg); C(1, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: 1, tear: .1, rim: N }).svg); C(2, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: 1, tear: .9, rim: N }).svg);
     C(3, [60, 880, 540, 675], "moon", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, flick: .1, rim: N }).svg); C(4, [-40, 880, 540, 675], "sun", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, back: 1, bag: .2 }).svg);
-    C(5, [40, 1000, 640, 800], "sun", () => adi("jarThrow", { ...he("JARW"), t: 1, u: 1, jar: J }).svg); C(6, [200, 1060, 760, 950], "moon", () => adi("slip", { u: .42 }).svg); C(7, [200, 1060, 760, 950], "moon", () => adi("slip", { u: .82 }).svg);
+    C(5, [40, 1000, 640, 800], "sun", () => adi("jarThrow", { ...he("JARW"), t: 1, u: 1, jar: J }).svg); C(6, [130, 860, 860, 1070], "moon", () => slipSet(.34)); C(7, [130, 860, 860, 1070], "moon", () => slipSet(.82));
     await sheet("adi-zoom2", 1800, 1120, s);
   },
   async base() {
