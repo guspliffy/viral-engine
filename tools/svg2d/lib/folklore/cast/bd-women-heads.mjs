@@ -57,7 +57,7 @@ const mixL = (a, b, u) => a.map((p, i) => [lerp(p[0], b[i][0], u), lerp(p[1], b[
 function geo(o) {
   const k = o.k ?? 240, yaw = clamp(o.yaw ?? 0, -62, 62), s = yaw < 0 ? -1 : 1, u = Math.min(Math.abs(yaw), 62) / 40, roll = o.roll ?? 0, pitch = o.pitch ?? 0, near = clamp(o.near ?? 0);
   const cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), cp = Math.cos(pitch * D2R), sp = Math.sin(pitch * D2R), cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R), nx = sy * .26, ny = .1 + sp * .26;
-  const wide = (x, y) => { if (near < .005) return [x, y]; const dx = x - nx, dy = y - ny, r2 = dx * dx + dy * dy, m = 1 + near * (.62 * Math.exp(-r2 / .055) + .16 * Math.exp(-r2 / .25)); return [nx + dx * m, ny + dy * m]; };   // wide angle: what is near the lens grows
+  const wide = (x, y) => { if (near < .005) return [x, y]; const dx = x - nx, dy = y - ny, r2 = dx * dx + dy * dy, m = 1 + near * (.42 * Math.exp(-r2 / .055) + .16 * Math.exp(-r2 / .25)); return [nx + dx * m, ny + dy * m]; };   // wide angle: what is near the lens grows
   const put = (x, y) => { [x, y] = wide(x, y); return [o.x + (x * cr - y * sr) * k, o.y + (x * sr + y * cr) * k]; };
   const P = ([x, y], z = 0) => put(x * s, y * (1 - .08 * Math.abs(sp)) + z * sp);        // a point of an outline
   const Z = ([x, , z]) => z * cy - x * sy;

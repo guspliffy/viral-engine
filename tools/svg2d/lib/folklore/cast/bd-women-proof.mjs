@@ -5,6 +5,7 @@ import * as BD from "../../legend-bd-look.mjs";
 import * as BP from "../../legend-bd-plan.mjs";
 import * as H from "./bd-women-heads.mjs";
 import { resetIds } from "../base/figure.mjs";
+import { girlBody, womanBody } from "./bd-women.mjs";
 const ROOT = "/home/user/viral-engine/", OUT = ROOT + "out/bd-c/", REF = ROOT + "storyboards/series/legend/balete-drive/design/ref/";
 const img = (f) => `data:image/jpeg;base64,${fs.readFileSync(f).toString("base64")}`;
 const crop = (f, [x0, y0, x1, y1], x, y, z) => { const id = BD.uid("k"); return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${(x1 - x0) * z}" height="${(y1 - y0) * z}"/></clipPath><g clip-path="url(#${id})"><image href="${img(REF + f)}" x="${x - x0 * z}" y="${y - y0 * z}" width="${756 * z}" height="${1344 * z}"/></g>`; };
@@ -20,6 +21,8 @@ const gh = (o) => { const h = H.girlHead(o); return h.back + nk(h, o.k, BD.M.gsk
 export const S = {
   girlhead: async (v) => { start("hope"); let b = crop("key-I5-v1.jpg", [280, 490, 470, 690], 10, 10, 1.9) + gh({ x: 600, y: 225, k: 330, yaw: 0, expr: "happy", t: 1, crown: 0 }) + gh({ x: 970, y: 225, k: 330, yaw: 30, expr: "calls", t: 1 }); Object.keys(H.GIRL_EXPR).forEach((e, i) => { b += gh({ x: 95 + i * 168, y: 560, k: 145, yaw: [-12, 10, -20, 0, 14, 18, 0][i], expr: e, t: 1 + i, near: e === "puzzled" ? .8 : 0, talk: 0 }) + txt(30 + i * 168, 455, e); }); await save("girlhead" + v, 1200, 700, b); },
   womanhead: async (v) => { start("soft"); let b = crop("key-I10-v1.jpg", [425, 355, 630, 670], 10, 10, 1.85) + wh({ x: 620, y: 220, k: 330, yaw: 0, expr: "sad", t: 1 }) + wh({ x: 980, y: 220, k: 330, yaw: 26, expr: "crying", t: 1 }); Object.keys(H.WOMAN_EXPR).forEach((e, i) => { b += wh({ x: 120 + i * 236, y: 760, k: 185, yaw: [8, 8, -10, -8, -8][i], expr: e, t: 1 + i }) + txt(60 + i * 236, 640, e); }); await save("womanhead" + v, 1200, 1000, b, "#1d3a46"); },
+  gbody: async (v) => { start("hope"); let b = ""; [["bed", 0, "happy"], ["wave", 1, "delighted"], ["drop", 1, "sad"], ["lean", 1, "puzzled"]].forEach(([p, u, e], i) => { b += girlBody(p, { x: 150 + i * 300, y: 170, k: 170, t: 1.1, u, expr: e, near: p === "lean" ? .8 : 0 }).svg + txt(20 + i * 300, 25, p); }); await save("gbody" + v, 1200, 620, b); },
+  wbody: async (v) => { start("soft"); let b = crop("key-I10-v1.jpg", [380, 350, 680, 1210], 10, 10, 1.09) + womanBody("stand", { x: 500, y: 110, k: 158, t: 1.1, u: 1, yaw: -8, expr: "pleads" }).svg; BD.mood("night"); b += womanBody("behindHim", { x: 800, y: 140, k: 200, t: 1.1, u: 1, yaw: 8, expr: "waveKind" }).svg + `<rect x="680" y="500" width="520" height="460" fill="#4a6a70"/>`; BD.mood("past"); b += womanBody("road", { x: 760, y: 690, k: 90, t: 1.1, u: 1, expr: "sad" }).svg + womanBody("blink", { x: 1100, y: 580, k: 68, t: 1.1 }).svg; await save("wbody" + v, 1200, 960, b, "#4a6a70"); },
   yaw: async (v) => { start("hope"); let b = ""; [-45, -30, -15, 0, 15, 30, 45].forEach((y, i) => { b += gh({ x: 90 + i * 170, y: 110, k: 140, yaw: y, expr: "happy", t: 1, crown: i % 2 }) + wh({ x: 90 + i * 170, y: 330, k: 140, yaw: y, expr: "sad", t: 1, pitch: (i - 3) * 6, roll: (i - 3) * 4 }); }); await save("yaw" + v, 1200, 560, b, "#7c8a80"); },
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) for (const n of process.argv[2].split(",")) await S[n](process.argv[3] ?? "");
