@@ -16,7 +16,7 @@ export const SHEETS = {
   // four close faces of one person at k 600
   async close(name, n = "nami", list, moodName = "lamp") {
     const m = n === "nami" ? await import("./fy-nami.mjs") : await import("./fy-gran.mjs"), H = m.namiHead ?? m.granHead; FY.mood(moodName); FY.resetIds(); const L = (list ?? (n === "nami" ? "search,strength,dawn,drenched" : "shout,sayNo,gentle,strain")).split(","); let s = bg(1600, 1600);
-    L.forEach((e, i) => { const h = H({ x: 400 + (i % 2) * 800, y: 420 + Math.floor(i / 2) * 790, k: 600, yaw: [-14, 26, 0, 12][i], expr: e, t: 1.3 + i, wet: /drench|sayNo|shout|strain/.test(e) ? 1 : 0, blink: 0, log: false }); console.log(e, ((h.back + h.front).length / 1024).toFixed(0), "KB"); s += h.back + h.front; }); await shot(name, 1600, 1600, s, 0.75);
+    L.forEach((e, i) => { const h = H({ x: 400 + (i % 2) * 800, y: 420 + Math.floor(i / 2) * 790, k: 600, yaw: (n === "nami" ? [-14, 26, 70, 180] : [-14, 26, 0, 12])[i], expr: e, t: 1.3 + i, wet: /drench|sayNo|shout|strain/.test(e) ? 1 : 0, blink: 0, log: false, rim: [{ side: 1 }, { side: -1, col: FY.E?.rimIce }][i % 2] }); console.log(e, ((h.back + h.front).length / 1024).toFixed(0), "KB"); s += h.back + h.front; }); await shot(name, 1600, 1600, s, 0.75);
   },
   // three states of every move, from the view of the film
   async moves(name, only, tilt = 0.12) {
