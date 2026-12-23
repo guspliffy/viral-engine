@@ -535,24 +535,28 @@ flush(); mus = MIXED[:, :NS]; tm = np.arange(NS) / SR
 sfx = (BUS["sfx"] + room(BUS["sroom"], .7, 200, 4500, .012, 7))[:, :NS]; vw = WETV[:, :NS]
 hush = np.where((tm >= QUIET - .04) & (tm < BACK - .06), np.clip((QUIET - tm) / .04, 0, 1), 1).astype(np.float32); hush *= np.clip((END - tm) / .012, 0, 1).astype(np.float32); mus *= hush; sfx *= hush; vw = vw * hush
 # music level: a curve by scene (dB), so that the tune is big where it leads and small where it waits
-LV = [(0, 0), (S(5), 0), (S(5) + .01, 3), (S(7), 3), (S(7) + .01, 1), (S(8), -1), (T8, -1), (T8 + .01, 3), (S(9), 1), (S(10) - .01, 1), (S(10), 3.5), (S(11), 3.5), (S(11) + .03, 3), (S(12), 2), (S(13), 1), (S(13) + .02, 4), (z15, 3), (S(16) - .01, 2), (S(16), -4), (S(17), -4), (S(17) + .05, 2), (S(18), 1), (S(23), 1), (S(23) + .05, 3), (S(27), 3), (S(27) + .05, 2), (SNAP, 4), (BACK, 1), (S(34), 2), (S(36), 4.5), (END, 5.5)]
+LV = [(0, 0), (S(5), 0), (S(5) + .01, 3), (S(7), 3), (S(7) + .01, 1), (S(8), 4), (T8, 4), (T8 + .01, 3), (S(9), 1), (S(10) - .01, 1), (S(10), 3.5), (S(11), 3.5), (S(11) + .03, 3), (S(12), 2), (S(13), 1), (S(13) + .02, 4), (z15, 3), (S(16) - .01, 2), (S(16), -4), (S(17), -4), (S(17) + .05, 2), (S(18), 1), (S(23), 1), (S(23) + .05, 3), (S(27), 3), (S(27) + .05, 2), (SNAP, 4), (BACK, 1), (S(34), 2), (S(36), 3), (END, 5)]
 mus *= dbl(np.interp(tm, *zip(*LV))).astype(np.float32) * dbl(float(os.environ.get("MUS_DB", 0))); sfx = sfx * dbl(float(os.environ.get("SFX_DB", 5)))
 voice = np.zeros((2, NS), np.float32)
 for i in ORDER: k, y, n = VOX[i]; m = min(y.shape[1], NS - k); voice[:, k:k + m] += y[:, :m]
 dead = (tm >= QUIET) & (tm < BACK - .06)
 rest = mus + sfx + vw; mid = BAND(rest); out_ = rest - mid; vb = BAND(voice); MARGIN = 6.8
 depth = {i: 0.0 for i in ORDER}; ms = lambda x, a, b: float((x[:, a:b] ** 2).mean()) + 1e-13
-def duck(sc):
-    d = np.zeros(NS, np.float32)
-    for i in ORDER: a, b = int((LN[i]["at"] - .10) * SR), int((LN[i]["voEnd"] + .16) * SR); d[max(0, a):b] = np.minimum(d[max(0, a):b], -depth[i] * sc)
-    w = int(.11 * SR); cs = np.concatenate([[0], np.cumsum(np.pad(d, w, mode="edge").astype(np.float64))]); d = (cs[2 * w:2 * w + NS] - cs[:NS]) / (2 * w); return dbl(d).astype(np.float32)
+def smooth(d, w): cs = np.concatenate([[0], np.cumsum(np.pad(d, w, mode="edge").astype(np.float64))]); return (cs[2 * w:2 * w + NS] - cs[:NS]) / (2 * w)
+STP = lambda x: 10 * np.log10(np.maximum(smooth((x ** 2).mean(0), int(.09 * SR)), 1e-13)); vst, rst = STP(vb), STP(mid)
+def duck(sc):   # only where the rest really stands in the way of a word, and only as deep as needed there; + a little for the whole line until the rule holds
+    d = np.zeros(NS)
+    for i in ORDER:
+        a, b = max(0, int((LN[i]["at"] - .05) * SR)), int((LN[i]["voEnd"] + .06) * SR); lv = 10 * np.log10(ms(vb, int(LN[i]["at"] * SR), int(LN[i]["voEnd"] * SR))); need = rst[a:b] - np.maximum(vst[a:b], lv - 5) + MARGIN + depth[i]; d[a:b] = np.maximum(d[a:b], np.maximum(need, 0))
+    h = int(.06 * SR); q = d[:NS // 64 * 64].reshape(-1, 64).max(1); k = h // 64; q = np.max([np.roll(q, j) for j in range(-k, k + 1, 4)], axis=0); d = np.append(np.repeat(q, 64), np.zeros(NS - NS // 64 * 64)); return dbl(-smooth(d, int(.07 * SR)) * sc).astype(np.float32)
 MR = {}
-for it in range(9):   # the speech band goes down as far as the line needs it, the lows and highs only a third as far: the drums and the air stay
+for it in range(9):   # the speech band goes down as far as the words need it, the lows and highs only a third as far: the drums and the air stay
     gm, go = duck(1.0), duck(.35); rb = BAND(mid * gm + out_ * go); bad = 0
     for i in ORDER:
         a, b = int(LN[i]["at"] * SR), int(LN[i]["voEnd"] * SR); MR[i] = 10 * np.log10(ms(vb, a, b) / ms(rb, a, b))
-        if MR[i] < MARGIN - .1: depth[i] += MARGIN - MR[i] + .4; bad = 1
+        if MR[i] < MARGIN - .1: depth[i] += MARGIN - MR[i] + .3; bad = 1
     if not bad: break
+depth = {i: float(-20 * np.log10(gm[int(LN[i]["at"] * SR):int(LN[i]["voEnd"] * SR)].min())) for i in ORDER}
 def ducked(x): m = BAND(x); return m * gm + (x - m) * go
 M_, X_, W_ = ducked(mus), ducked(sfx), ducked(vw); pre = M_ + X_ + W_ + voice; pre[:, dead] = voice[:, dead]
 import wave
