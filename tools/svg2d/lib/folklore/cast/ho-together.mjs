@@ -24,9 +24,9 @@ const { M, E } = HO, L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), sdOf =
 const go = (st, S, r, soft_) => { const q = within(st, S, r, soft_); reach(st, S, q.p, q); return q; };
 // Hoichi in his pose + others(q) -> { people, solids, front(cam) }; drawn once in skin, and once more alone in glass when he wears the writing
 function together(o, pose, own, others) {
-  const st = { x: 540, y: 900, k: 250, yaw: 0, t: 0, light: o.light, ...o, ...own, ...(o.hoichi ?? {}), head: { ...(own.head ?? {}), ...(o.hoichi?.head ?? {}) } }; let at = {}, notes = [];
-  const r = both(st, (P) => { const q = hoichiState(P, pose, st), more = others(q, st); if (P.gl) return scene([q.st], q.solids, q.cam); for (const p of more.people) p._cam = q.cam; const s = scene([q.st, ...more.people], [...rebag(q, P, pose, st), ...(more.solids ?? []), ...(more.things?.(q.cam) ?? [])], q.cam); notes = s.notes; const h = P.opt.head; for (const p of [q.st, ...more.people]) at[p === q.st ? "hoichi" : p.P.id] = pointsOf(p, q.cam); if (h) at.hoichi = { ...h.at, ...at.hoichi, head: { x: st.x, y: st.y, k: st.k } }; at.contact = more.contact && q.cam.px(more.contact).slice(0, 2); return { svg: s.svg + (more.front?.(q.cam) ?? "") }; });
-  const svg = slim(r.svg); return { svg, back: "", front: svg, hands: "", ears: r.ears, at, notes };
+  const st = { x: 540, y: 900, k: 250, yaw: 0, t: 0, light: o.light, ...o, ...own, ...(o.hoichi ?? {}), head: { ...(own.head ?? {}), ...(o.hoichi?.head ?? {}) } }; let at = {}, notes = [], last = [];
+  const r = both(st, (P) => { const q = hoichiState(P, pose, st), more = others(q, st); if (P.gl) return scene([q.st], q.solids, q.cam); for (const p of more.people) p._cam = q.cam; last = [q.st, ...more.people]; const s = scene([q.st, ...more.people], [...rebag(q, P, pose, st), ...(more.solids ?? []), ...(more.things?.(q.cam) ?? [])], q.cam); notes = s.notes; const h = P.opt.head; for (const p of [q.st, ...more.people]) at[p === q.st ? "hoichi" : p.P.id] = pointsOf(p, q.cam); if (h) at.hoichi = { ...h.at, ...at.hoichi, head: { x: st.x, y: st.y, k: st.k } }; at.contact = more.contact && q.cam.px(more.contact).slice(0, 2); return { svg: s.svg + (more.front?.(q.cam) ?? "") }; });
+  const svg = slim(r.svg); return { svg, back: "", front: svg, hands: "", ears: r.ears, at, notes, people: last };
 }
 // A2's wide sleeve hangs from the forearm as hoichiState() left it: an arm that got a new place here gets its pocket again from the same function
 function rebag(q, P, pose, st) {
