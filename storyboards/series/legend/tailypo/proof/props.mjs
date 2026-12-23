@@ -43,5 +43,7 @@ const SHEETS = {
     await sheet("props", W, y, s, 2400);
   },
 };
+// a few things big: node props.mjs close
+SHEETS.close = async () => { TP.mood("fire"); const S = Object.fromEntries(SET().map((q) => [q[0], q])), pick = ["collars 19a", "axe 6b stuck", "feathers 22b", "spoon 8", "scrape 21a", "sack + dust 6a"]; let s = "", x = 0, y = 0; for (const n of pick) { const [a, f, vb] = S[n], h = 440, w = Math.round(h * vb[2] / vb[3]); if (x + w > 1700) { x = 0; y += h; } s += cell(x, y, w, h, f(), a, vb, M.wallD); x += w; } await sheet("props-close", 1700, y + 440, s, 1200); };
 export { SHEETS, cell, sheet, lab };
 for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();

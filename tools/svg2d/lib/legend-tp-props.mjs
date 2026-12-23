@@ -24,7 +24,8 @@
 import * as TP from "./legend-tp-look.mjs";
 import { path, sample, tubePts, tube } from "./folklore/cast/kun-hands.mjs";
 import { hull } from "./folklore/stock/animals/kit.mjs";
-const { M, E, clamp, lerp, hash, mix, uid } = TP;
+const { M, E, clamp, lerp, mix, uid } = TP;
+const hash = (i, s = 0) => { const v = Math.sin((i + 1) * 127.1 + (s + 1) * 311.7) * 43758.5453; return v - Math.floor(v); };   // neighbours in i and s must not be alike (feathers, splinters)
 const D = Math.PI / 180, TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 const rotP = ([x, y], a) => [x * Math.cos(a * D) - y * Math.sin(a * D), x * Math.sin(a * D) + y * Math.cos(a * D)];
 
@@ -181,10 +182,10 @@ function tagOf(p, dir, r, lw, o) {   // a small tag cut by hand out of a tin lid
   return ln(ring, E.ink, u * 0.12 + lw) + ln(ring, M.ironL, u * 0.12) + form(d, M.buckle, cres(d, u * 0.12, -u * 0.16, mix(M.buckle, E.ink, 0.4), 0.75) + fp(taper([[-0.4, 0.6], [-0.1, 0.42], [0.24, 0.42]].map(F), u * 0.12), E.glint, 0.8) + ln(bone, mix(M.buckle, E.ink, 0.62), u * 0.12) + knob, lw * 0.8);
 }
 export function collar(o = {}) {
-  const r = o.r ?? 165, b = r * 0.17, lw = lwOf(r * 2.2, o), x = o.x ?? 540, y = o.y ?? 760, mode = o.mode ?? "hang";
+  const r = o.r ?? 165, b = r * (o.wide ?? 0.19), lw = lwOf(r * 2.2, o), x = o.x ?? 540, y = o.y ?? 760, mode = o.mode ?? "hang";
   if (mode !== "roll") { // a loop with weight: a little longer than wide, turned a little so the inside shows
-    const sw = o.swing ?? 0, yw = (o.yaw ?? 24) * D, tl = 10 * D, el = 1.08, S = (v) => { const q = rotP([v[0], -v[1]], sw); return [q[0], -q[1], v[2]]; };
-    const U = S([Math.cos(yw) * 0.94, 0, -Math.sin(yw)]), V = S([0, el, Math.sin(tl)]), A = S([Math.sin(yw), -Math.sin(tl) * 0.7, Math.cos(yw)]), c = rotP([0, r * el * 0.985], sw), R = ringOf({ ...o, gb: o.gb ?? -0.62 }, [x + c[0], y + c[1]], U, V, A, r, b, lw), low = R.pt(-Math.PI / 2, 0, 1), top = R.pt(Math.PI / 2, 0, 1);
+    const sw = o.swing ?? 0, yw = (o.yaw ?? 44) * D, tl = 12 * D, el = 1.08, S = (v) => { const q = rotP([v[0], -v[1]], sw); return [q[0], -q[1], v[2]]; };
+    const U = S([Math.cos(yw), 0, -Math.sin(yw)]), V = S([0, el, Math.sin(tl)]), A = S([Math.sin(yw), -Math.sin(tl) * 0.7, Math.cos(yw)]), c = rotP([0, r * el * 0.985], sw), R = ringOf({ ...o, gb: o.gb ?? 3.45 }, [x + c[0], y + c[1]], U, V, A, r, b, lw), low = R.pt(-Math.PI / 2, 0, 1), top = R.pt(Math.PI / 2, 0, 1);
     const nail = mode === "hang" && o.nail !== false ? form(P([[x - r * 0.1, y - r * 0.07], [x + r * 0.02, y - r * 0.13], [x + r * 0.12, y - r * 0.05], [x + r * 0.1, y + r * 0.08], [x - r * 0.02, y + r * 0.11], [x - r * 0.12, y + r * 0.04]]), M.iron, fp(taper([[x - r * 0.06, y - r * 0.06], [x + r * 0.05, y - r * 0.08]], r * 0.04), M.ironL), lw * 0.8) : "";
     const T = tagOf(low, 90 + sw * 0.35 - (o.lag ?? 0), r, lw, o);
     return { svg: R.back + R.front + R.bk + T + nail, back: R.back, front: R.front + R.bk + T + nail, at: { top, buckle: R.pt(R.gb, 0), tag: [low[0], low[1] + r * 0.3], low, mid: [x + c[0], y + c[1]] } };
@@ -300,7 +301,7 @@ export function feathers(t, o = {}) {
 }
 export function splinters(t, o = {}) {
   const { x = 640, y = 1180, n: N = 11, seed = 4, size = 1 } = o; if (t <= 0 || t > 1.1) return ""; let s = "";
-  for (let i = 0; i < N; i++) { const g = lerp(-165, -15, (i + hash(i, seed)) / N) * D, v = 430 + 620 * hash(i, seed + 1), px = x + Math.cos(g) * v * t * 0.8, py = Math.min(y + 30 + 60 * hash(i, 8), y + Math.sin(g) * v * t + 1500 * t * t), l = (26 + 62 * hash(i, seed + 2)) * size, w = l * 0.13, a = g / D + t * 700 * (hash(i, seed + 3) - 0.5) * (py > y + 28 ? 0.2 : 1), q = (p) => { const b = rotP(p, a); return [px + b[0], py + b[1], ...(p[2] ? [1] : [])]; }, d = P([[-l / 2, -w * 0.5, 1], [l * 0.1, -w], [l / 2, 0, 1], [l * 0.05, w * 0.8], [-l / 2, w, 1], [-l * 0.34, 0.1 * w, 1]].map(q)); s += form(d, i % 3 ? M.floorL : M.floor, cres(d, 0, -w * 0.5, M.floorD, 0.7), clamp(l * 0.06, 2, 4.5)); }
+  for (let i = 0; i < N; i++) { const g = lerp(-165, -15, (i + hash(i, seed)) / N) * D, v = 430 + 620 * hash(i, seed + 1), px = x + Math.cos(g) * v * t * 0.8, py = Math.min(y + 30 + 60 * hash(i, 8), y + Math.sin(g) * v * t + 1500 * t * t), l = (20 + 46 * hash(i, seed + 2)) * size, w = l * 0.13, a = g / D + t * 700 * (hash(i, seed + 3) - 0.5) * (py > y + 28 ? 0.2 : 1), q = (p) => { const b = rotP(p, a); return [px + b[0], py + b[1], ...(p[2] ? [1] : [])]; }, d = P([[-l / 2, -w * 0.5, 1], [l * 0.1, -w], [l / 2, 0, 1], [l * 0.05, w * 0.8], [-l / 2, w, 1], [-l * 0.34, 0.1 * w, 1]].map(q)); s += form(d, i % 3 ? M.floorL : M.floor, cres(d, 0, -w * 0.5, M.floorD, 0.7), clamp(l * 0.06, 2, 4.5)); }
   return s;
 }
 export function scrape(o = {}) {
