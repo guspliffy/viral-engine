@@ -108,7 +108,7 @@ function s23A(x) {
   hold(A, "R", c, [lerp(hg[0], lp[0] - 44, sh) + 26 * bump(sh), lerp(hg[1], lp[1] + 4, sh)], { aim: mix3([-.05, -1, .05], [-.62, .78, 0], sh), palm: mix3([-.7, 0, -.5], [-.2, -.1, -1], sh), pose: sh > .5 ? "cover" : "relax", side: -1, dz: lerp(.05, .5, sh), pole: mix3([.8, -.3, -.3], [.35, -1, .1], sh) });
   // his far hand has her sleeve at the elbow, then lets go and drops behind him; his near arm goes straight down: thumb + one finger
   const e0 = P(A, "elbowR"), b0 = P(B, "shoulderL"), b1 = P(B, "shoulderR"), slv = [e0[0] - .03 * k, e0[1] - .02 * k], low = [b0[0] - .02 * k, b0[1] + 1.15 * k];
-  hold(B, "L", c, [lerp(slv[0], low[0], rel), lerp(slv[1], low[1], rel)], { aim: mix3([.95, .3, 0], [0, -1, 0], rel), palm: [.1, -.1, -1], pose: rel < .3 ? "grip" : "relax", z: b0[2] - lerp(.05, .2, rel), pole: [.3, -1, -.1], soft: rel > 0 });
+  hold(B, "L", c, [lerp(slv[0], low[0], rel), lerp(slv[1], low[1], rel)], { aim: mix3([.95, .3, 0], [0, -1, 0], rel), palm: [.1, -.1, -1], pose: rel < .3 ? "grip" : "relax", z: b0[2] - lerp(.05, .2, rel), pole: [.3, -.9, -.75], soft: rel > 0 });
   hold(B, "R", c, [b1[0] + lerp(.02, .16, dn) * k, b1[1] + (1.06 + .06 * jab) * k], { aim: [.05, -1, .02], palm: [-.6, 0, -.6], pose: dn > .5 ? "pointUp" : "relax", dz: .12, pole: [.6, -.2, -.5] });
   return wrap({ z: lerp(1.0, 1.04, s / 1.37), at: [500, 1050] }, R.back + R.mid + R.front + (rel < 1 ? paint(A, c) + paint(B, c) : paint(B, c) + paint(A, c)) + R.light);
 }
