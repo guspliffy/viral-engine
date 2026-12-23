@@ -12181,6 +12181,1111 @@
    ],
    "gain": 0.35
   },
+  "real/dog-bark-close": {
+   "family": "unsorted",
+   "says": "a dog barking angrily, close",
+   "source": "real",
+   "files": [
+    "real/dog-bark-close/dog-bark-close-01.ogg",
+    "real/dog-bark-close/dog-bark-close-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-bark-far": {
+   "family": "unsorted",
+   "says": "a dog barking far away in the hills",
+   "source": "real",
+   "files": [
+    "real/dog-bark-far/dog-bark-far-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-whine": {
+   "family": "unsorted",
+   "says": "a dog whining",
+   "source": "real",
+   "files": [
+    "real/dog-whine/dog-whine-01.ogg",
+    "real/dog-whine/dog-whine-02.ogg",
+    "real/dog-whine/dog-whine-03.ogg",
+    "real/dog-whine/dog-whine-04.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-howl": {
+   "family": "unsorted",
+   "says": "a dog howling, alone",
+   "source": "real",
+   "files": [
+    "real/dog-howl/dog-howl-01.ogg",
+    "real/dog-howl/dog-howl-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-pant": {
+   "family": "unsorted",
+   "says": "a dog panting fast, close",
+   "source": "real",
+   "files": [
+    "real/dog-pant/dog-pant-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-sniff": {
+   "family": "unsorted",
+   "says": "a dog sniffing right at the microphone",
+   "source": "real",
+   "files": [
+    "real/dog-sniff/dog-sniff-01.ogg",
+    "real/dog-sniff/dog-sniff-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-tug": {
+   "family": "unsorted",
+   "says": "a dog growling and pulling at something",
+   "source": "real",
+   "files": [
+    "real/dog-tug/dog-tug-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/dog-drink": {
+   "family": "unsorted",
+   "says": "a dog lapping water",
+   "source": "real",
+   "files": [
+    "real/dog-drink/dog-drink-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/lion-growl": {
+   "family": "unsorted",
+   "says": "a lion growling low",
+   "source": "real",
+   "files": [
+    "real/lion-growl/lion-growl-01.ogg",
+    "real/lion-growl/lion-growl-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/beast-throat": {
+   "family": "unsorted",
+   "says": "a deep throaty growl of a big creature (a voice, lowered)",
+   "source": "real",
+   "files": [
+    "real/beast-throat/beast-throat-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hiss-mouth": {
+   "family": "unsorted",
+   "says": "a hissing breath through teeth",
+   "source": "real",
+   "files": [
+    "real/hiss-mouth/hiss-mouth-01.ogg",
+    "real/hiss-mouth/hiss-mouth-02.ogg",
+    "real/hiss-mouth/hiss-mouth-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/cat-yowl": {
+   "family": "unsorted",
+   "says": "a cat yowling at night",
+   "source": "real",
+   "files": [
+    "real/cat-yowl/cat-yowl-01.ogg",
+    "real/cat-yowl/cat-yowl-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/goat": {
+   "family": "unsorted",
+   "says": "a goat bleating",
+   "source": "real",
+   "files": [
+    "real/goat/goat-01.ogg",
+    "real/goat/goat-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/sheep": {
+   "family": "unsorted",
+   "says": "sheep bleating",
+   "source": "real",
+   "files": [
+    "real/sheep/sheep-01.ogg",
+    "real/sheep/sheep-02.ogg",
+    "real/sheep/sheep-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hens": {
+   "family": "unsorted",
+   "says": "hens clucking on a farm",
+   "source": "real",
+   "files": [
+    "real/hens/hens-01.ogg",
+    "real/hens/hens-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rooster-real": {
+   "family": "unsorted",
+   "says": "a rooster crowing",
+   "source": "real",
+   "files": [
+    "real/rooster-real/rooster-real-01.ogg",
+    "real/rooster-real/rooster-real-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/gulls": {
+   "family": "unsorted",
+   "says": "seagulls screaming",
+   "source": "real",
+   "files": [
+    "real/gulls/gulls-01.ogg",
+    "real/gulls/gulls-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/cuckoo-sad": {
+   "family": "unsorted",
+   "says": "a cuckoo with a plaintive falling call",
+   "source": "real",
+   "files": [
+    "real/cuckoo-sad/cuckoo-sad-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/birds-bush": {
+   "family": "unsorted",
+   "says": "a swarm of birds chattering in a bush",
+   "source": "real",
+   "files": [
+    "real/birds-bush/birds-bush-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/birds-takeoff": {
+   "family": "unsorted",
+   "says": "pigeons taking off, beating wings",
+   "source": "real",
+   "files": [
+    "real/birds-takeoff/birds-takeoff-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/wasp": {
+   "family": "unsorted",
+   "says": "a wasp buzzing around the ear",
+   "source": "real",
+   "files": [
+    "real/wasp/wasp-01.ogg",
+    "real/wasp/wasp-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/mosquito": {
+   "family": "unsorted",
+   "says": "a mosquito close to the ear",
+   "source": "real",
+   "files": [
+    "real/mosquito/mosquito-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/undead-voice": {
+   "family": "unsorted",
+   "says": "a rattling undead groan from a human throat",
+   "source": "real",
+   "files": [
+    "real/undead-voice/undead-voice-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/laugh-evil": {
+   "family": "unsorted",
+   "says": "a man's dirty, rough, evil laugh",
+   "source": "real",
+   "files": [
+    "real/laugh-evil/laugh-evil-01.ogg",
+    "real/laugh-evil/laugh-evil-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/laugh-old-man": {
+   "family": "unsorted",
+   "says": "an old man laughing at nothing",
+   "source": "real",
+   "files": [
+    "real/laugh-old-man/laugh-old-man-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/laugh-men-loud": {
+   "family": "unsorted",
+   "says": "a man laughing long and loud",
+   "source": "real",
+   "files": [
+    "real/laugh-men-loud/laugh-men-loud-01.ogg",
+    "real/laugh-men-loud/laugh-men-loud-02.ogg",
+    "real/laugh-men-loud/laugh-men-loud-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/scream-class": {
+   "family": "unsorted",
+   "says": "a whole class of children screaming",
+   "source": "real",
+   "files": [
+    "real/scream-class/scream-class-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/whisper-ghost": {
+   "family": "unsorted",
+   "says": "ghostly whispering",
+   "source": "real",
+   "files": [
+    "real/whisper-ghost/whisper-ghost-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/baby-laugh": {
+   "family": "unsorted",
+   "says": "a small baby laughing",
+   "source": "real",
+   "files": [
+    "real/baby-laugh/baby-laugh-01.ogg",
+    "real/baby-laugh/baby-laugh-02.ogg",
+    "real/baby-laugh/baby-laugh-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/girl-laa": {
+   "family": "unsorted",
+   "says": "a girl sings one long note",
+   "source": "real",
+   "files": [
+    "real/girl-laa/girl-laa-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/breath-panic": {
+   "family": "unsorted",
+   "says": "panicked breathing, struggling for air",
+   "source": "real",
+   "files": [
+    "real/breath-panic/breath-panic-01.ogg",
+    "real/breath-panic/breath-panic-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/breath-heavy": {
+   "family": "unsorted",
+   "says": "heavy breathing, close",
+   "source": "real",
+   "files": [
+    "real/breath-heavy/breath-heavy-01.ogg",
+    "real/breath-heavy/breath-heavy-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/whimper-woman": {
+   "family": "unsorted",
+   "says": "a woman whimpers and gasps",
+   "source": "real",
+   "files": [
+    "real/whimper-woman/whimper-woman-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/sigh-man": {
+   "family": "unsorted",
+   "says": "a man's long breath out",
+   "source": "real",
+   "files": [
+    "real/sigh-man/sigh-man-01.ogg",
+    "real/sigh-man/sigh-man-02.ogg",
+    "real/sigh-man/sigh-man-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/snore-man": {
+   "family": "unsorted",
+   "says": "a man snoring",
+   "source": "real",
+   "files": [
+    "real/snore-man/snore-man-01.ogg",
+    "real/snore-man/snore-man-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/cough-sick": {
+   "family": "unsorted",
+   "says": "a sick man coughing",
+   "source": "real",
+   "files": [
+    "real/cough-sick/cough-sick-01.ogg",
+    "real/cough-sick/cough-sick-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/steps-snow-real": {
+   "family": "unsorted",
+   "says": "steps in deep snow",
+   "source": "real",
+   "files": [
+    "real/steps-snow-real/steps-snow-real-01.ogg",
+    "real/steps-snow-real/steps-snow-real-02.ogg",
+    "real/steps-snow-real/steps-snow-real-03.ogg",
+    "real/steps-snow-real/steps-snow-real-04.ogg",
+    "real/steps-snow-real/steps-snow-real-05.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/steps-dry-grass": {
+   "family": "unsorted",
+   "says": "steps in crunchy dry grass",
+   "source": "real",
+   "files": [
+    "real/steps-dry-grass/steps-dry-grass-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/steps-ice": {
+   "family": "unsorted",
+   "says": "steps on broken ice",
+   "source": "real",
+   "files": [
+    "real/steps-ice/steps-ice-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/horse-walk": {
+   "family": "unsorted",
+   "says": "a horse and a carriage pass by",
+   "source": "real",
+   "files": [
+    "real/horse-walk/horse-walk-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/run-dirt": {
+   "family": "unsorted",
+   "says": "running over a dirt field",
+   "source": "real",
+   "files": [
+    "real/run-dirt/run-dirt-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/run-gravel": {
+   "family": "unsorted",
+   "says": "running on gravel",
+   "source": "real",
+   "files": [
+    "real/run-gravel/run-gravel-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/run-hall": {
+   "family": "unsorted",
+   "says": "someone runs down a corridor",
+   "source": "real",
+   "files": [
+    "real/run-hall/run-hall-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/nails-table": {
+   "family": "unsorted",
+   "says": "fingernails drumming on a table",
+   "source": "real",
+   "files": [
+    "real/nails-table/nails-table-01.ogg",
+    "real/nails-table/nails-table-02.ogg",
+    "real/nails-table/nails-table-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/taps-wood": {
+   "family": "unsorted",
+   "says": "something taps on wood",
+   "source": "real",
+   "files": [
+    "real/taps-wood/taps-wood-01.ogg",
+    "real/taps-wood/taps-wood-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rasp-metal": {
+   "family": "unsorted",
+   "says": "a saw rasping on metal",
+   "source": "real",
+   "files": [
+    "real/rasp-metal/rasp-metal-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/knock-three": {
+   "family": "unsorted",
+   "says": "three soft, polite knocks on a door",
+   "source": "real",
+   "files": [
+    "real/knock-three/knock-three-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/knock-again": {
+   "family": "unsorted",
+   "says": "someone knocks on a door again and again",
+   "source": "real",
+   "files": [
+    "real/knock-again/knock-again-01.ogg",
+    "real/knock-again/knock-again-02.ogg",
+    "real/knock-again/knock-again-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/door-slam-hall": {
+   "family": "unsorted",
+   "says": "a heavy door slams in an echoing hall",
+   "source": "real",
+   "files": [
+    "real/door-slam-hall/door-slam-hall-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/door-heavy": {
+   "family": "unsorted",
+   "says": "a heavy old wooden door squeaks open",
+   "source": "real",
+   "files": [
+    "real/door-heavy/door-heavy-01.ogg",
+    "real/door-heavy/door-heavy-02.ogg",
+    "real/door-heavy/door-heavy-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/lock-turn": {
+   "family": "unsorted",
+   "says": "a key turns in a house door lock",
+   "source": "real",
+   "files": [
+    "real/lock-turn/lock-turn-01.ogg",
+    "real/lock-turn/lock-turn-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/keys-jingle": {
+   "family": "unsorted",
+   "says": "a bunch of keys jingles",
+   "source": "real",
+   "files": [
+    "real/keys-jingle/keys-jingle-01.ogg",
+    "real/keys-jingle/keys-jingle-02.ogg",
+    "real/keys-jingle/keys-jingle-03.ogg",
+    "real/keys-jingle/keys-jingle-04.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/metal-clank": {
+   "family": "unsorted",
+   "says": "pieces of metal clank and tinkle, good for armour",
+   "source": "real",
+   "files": [
+    "real/metal-clank/metal-clank-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/anvil": {
+   "family": "unsorted",
+   "says": "a hammer on an anvil",
+   "source": "real",
+   "files": [
+    "real/anvil/anvil-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/coin-wood": {
+   "family": "unsorted",
+   "says": "a coin dropped on a wooden table, spins out",
+   "source": "real",
+   "files": [
+    "real/coin-wood/coin-wood-01.ogg",
+    "real/coin-wood/coin-wood-02.ogg",
+    "real/coin-wood/coin-wood-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/chair-drag": {
+   "family": "unsorted",
+   "says": "a wooden chair scraped over a wooden floor",
+   "source": "real",
+   "files": [
+    "real/chair-drag/chair-drag-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/chair-moan": {
+   "family": "unsorted",
+   "says": "a rusted chair that moans",
+   "source": "real",
+   "files": [
+    "real/chair-moan/chair-moan-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/glass-drag": {
+   "family": "unsorted",
+   "says": "glasses dragged over a table",
+   "source": "real",
+   "files": [
+    "real/glass-drag/glass-drag-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/cups-clank": {
+   "family": "unsorted",
+   "says": "tea cups clank together",
+   "source": "real",
+   "files": [
+    "real/cups-clank/cups-clank-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/spoon-cup": {
+   "family": "unsorted",
+   "says": "a spoon dropped into a cup",
+   "source": "real",
+   "files": [
+    "real/spoon-cup/spoon-cup-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/knife-board": {
+   "family": "unsorted",
+   "says": "a knife peeling and chopping on a board",
+   "source": "real",
+   "files": [
+    "real/knife-board/knife-board-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/wood-crack": {
+   "family": "unsorted",
+   "says": "thick wood cracks",
+   "source": "real",
+   "files": [
+    "real/wood-crack/wood-crack-01.ogg",
+    "real/wood-crack/wood-crack-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/thump-wood": {
+   "family": "unsorted",
+   "says": "a dull thump on a block of wood",
+   "source": "real",
+   "files": [
+    "real/thump-wood/thump-wood-01.ogg",
+    "real/thump-wood/thump-wood-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/thump-three": {
+   "family": "unsorted",
+   "says": "three dull thumps on the floor",
+   "source": "real",
+   "files": [
+    "real/thump-three/thump-three-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hammer-nail": {
+   "family": "unsorted",
+   "says": "nails driven into wood, for a coffin or a door",
+   "source": "real",
+   "files": [
+    "real/hammer-nail/hammer-nail-01.ogg",
+    "real/hammer-nail/hammer-nail-02.ogg",
+    "real/hammer-nail/hammer-nail-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/stone-crush": {
+   "family": "unsorted",
+   "says": "stones crushed and ground",
+   "source": "real",
+   "files": [
+    "real/stone-crush/stone-crush-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/gong-stones": {
+   "family": "unsorted",
+   "says": "stones rattling inside a gong",
+   "source": "real",
+   "files": [
+    "real/gong-stones/gong-stones-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/ice-crack-real": {
+   "family": "unsorted",
+   "says": "ice cracking",
+   "source": "real",
+   "files": [
+    "real/ice-crack-real/ice-crack-real-01.ogg",
+    "real/ice-crack-real/ice-crack-real-02.ogg",
+    "real/ice-crack-real/ice-crack-real-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/neck-snap": {
+   "family": "unsorted",
+   "says": "a neck snapped, wet cracks",
+   "source": "real",
+   "files": [
+    "real/neck-snap/neck-snap-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/eat-slime": {
+   "family": "unsorted",
+   "says": "something slimy eaten, close",
+   "source": "real",
+   "files": [
+    "real/eat-slime/eat-slime-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/gulp": {
+   "family": "unsorted",
+   "says": "big gulps, someone drinks fast",
+   "source": "real",
+   "files": [
+    "real/gulp/gulp-01.ogg",
+    "real/gulp/gulp-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/splat": {
+   "family": "unsorted",
+   "says": "something wet splats down",
+   "source": "real",
+   "files": [
+    "real/splat/splat-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hand-pat": {
+   "family": "unsorted",
+   "says": "a hand pats skin",
+   "source": "real",
+   "files": [
+    "real/hand-pat/hand-pat-01.ogg",
+    "real/hand-pat/hand-pat-02.ogg",
+    "real/hand-pat/hand-pat-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hands-rub-real": {
+   "family": "unsorted",
+   "says": "dry hands rubbed together",
+   "source": "real",
+   "files": [
+    "real/hands-rub-real/hands-rub-real-01.ogg",
+    "real/hands-rub-real/hands-rub-real-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/drip-bowl": {
+   "family": "unsorted",
+   "says": "drops falling into a bowl of water",
+   "source": "real",
+   "files": [
+    "real/drip-bowl/drip-bowl-01.ogg",
+    "real/drip-bowl/drip-bowl-02.ogg",
+    "real/drip-bowl/drip-bowl-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/drip-ceiling": {
+   "family": "unsorted",
+   "says": "water dripping from the ceiling to the floor",
+   "source": "real",
+   "files": [
+    "real/drip-ceiling/drip-ceiling-01.ogg",
+    "real/drip-ceiling/drip-ceiling-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/water-plop": {
+   "family": "unsorted",
+   "says": "one thing falls into water",
+   "source": "real",
+   "files": [
+    "real/water-plop/water-plop-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/bucket-splash": {
+   "family": "unsorted",
+   "says": "a bucket of water emptied",
+   "source": "real",
+   "files": [
+    "real/bucket-splash/bucket-splash-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/cloth-wring": {
+   "family": "unsorted",
+   "says": "a wet cloth squeezed out over a bucket",
+   "source": "real",
+   "files": [
+    "real/cloth-wring/cloth-wring-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/drown-struggle": {
+   "family": "unsorted",
+   "says": "a head struggling under water",
+   "source": "real",
+   "files": [
+    "real/drown-struggle/drown-struggle-01.ogg",
+    "real/drown-struggle/drown-struggle-02.ogg",
+    "real/drown-struggle/drown-struggle-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/stream": {
+   "family": "unsorted",
+   "says": "a small stream",
+   "source": "real",
+   "files": [
+    "real/stream/stream-01.ogg",
+    "real/stream/stream-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/waves-calm": {
+   "family": "unsorted",
+   "says": "quiet waves on the shore at night",
+   "source": "real",
+   "files": [
+    "real/waves-calm/waves-calm-01.ogg",
+    "real/waves-calm/waves-calm-02.ogg",
+    "real/waves-calm/waves-calm-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/waves-hull": {
+   "family": "unsorted",
+   "says": "waves slapping against a boat",
+   "source": "real",
+   "files": [
+    "real/waves-hull/waves-hull-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/boil-thick": {
+   "family": "unsorted",
+   "says": "a thick sauce bubbling in a pot",
+   "source": "real",
+   "files": [
+    "real/boil-thick/boil-thick-01.ogg",
+    "real/boil-thick/boil-thick-02.ogg",
+    "real/boil-thick/boil-thick-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/sizzle": {
+   "family": "unsorted",
+   "says": "water thrown on hot iron",
+   "source": "real",
+   "files": [
+    "real/sizzle/sizzle-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/match-candle": {
+   "family": "unsorted",
+   "says": "a match struck, a candle lit",
+   "source": "real",
+   "files": [
+    "real/match-candle/match-candle-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/fire-big": {
+   "family": "unsorted",
+   "says": "a big fire burning",
+   "source": "real",
+   "files": [
+    "real/fire-big/fire-big-01.ogg",
+    "real/fire-big/fire-big-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/coals": {
+   "family": "unsorted",
+   "says": "coal burning in an old tiled stove",
+   "source": "real",
+   "files": [
+    "real/coals/coals-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rain-canvas": {
+   "family": "unsorted",
+   "says": "rain on canvas, from inside a tent",
+   "source": "real",
+   "files": [
+    "real/rain-canvas/rain-canvas-01.ogg",
+    "real/rain-canvas/rain-canvas-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rain-leaves": {
+   "family": "unsorted",
+   "says": "heavy rain in a bush",
+   "source": "real",
+   "files": [
+    "real/rain-leaves/rain-leaves-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rain-attic": {
+   "family": "unsorted",
+   "says": "rain on the roof, heard from the attic",
+   "source": "real",
+   "files": [
+    "real/rain-attic/rain-attic-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/hail": {
+   "family": "unsorted",
+   "says": "hail on a roof",
+   "source": "real",
+   "files": [
+    "real/hail/hail-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/wind-gust": {
+   "family": "unsorted",
+   "says": "a gust of wind",
+   "source": "real",
+   "files": [
+    "real/wind-gust/wind-gust-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/wind-whistle": {
+   "family": "unsorted",
+   "says": "wind whistling through a passage",
+   "source": "real",
+   "files": [
+    "real/wind-whistle/wind-whistle-01.ogg",
+    "real/wind-whistle/wind-whistle-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/wind-grass": {
+   "family": "unsorted",
+   "says": "scratchy wind in dry bushes",
+   "source": "real",
+   "files": [
+    "real/wind-grass/wind-grass-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/bell-hand": {
+   "family": "unsorted",
+   "says": "an old hand bell",
+   "source": "real",
+   "files": [
+    "real/bell-hand/bell-hand-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/bell-kyoto": {
+   "family": "unsorted",
+   "says": "the calling bell of a temple in Kyoto",
+   "source": "real",
+   "files": [
+    "real/bell-kyoto/bell-kyoto-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/bell-alarm": {
+   "family": "unsorted",
+   "says": "small church bells rung hard, close",
+   "source": "real",
+   "files": [
+    "real/bell-alarm/bell-alarm-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/bells-church": {
+   "family": "unsorted",
+   "says": "church bells ringing",
+   "source": "real",
+   "files": [
+    "real/bells-church/bells-church-01.ogg",
+    "real/bells-church/bells-church-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/singing-bowl": {
+   "family": "unsorted",
+   "says": "a singing bowl struck once",
+   "source": "real",
+   "files": [
+    "real/singing-bowl/singing-bowl-01.ogg",
+    "real/singing-bowl/singing-bowl-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/clock-old": {
+   "family": "unsorted",
+   "says": "an antique clock ticks heavily",
+   "source": "real",
+   "files": [
+    "real/clock-old/clock-old-01.ogg",
+    "real/clock-old/clock-old-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/music-box-notes": {
+   "family": "unsorted",
+   "says": "single notes of a music box",
+   "source": "real",
+   "files": [
+    "real/music-box-notes/music-box-notes-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/paper-rip": {
+   "family": "unsorted",
+   "says": "paper ripped slowly",
+   "source": "real",
+   "files": [
+    "real/paper-rip/paper-rip-01.ogg",
+    "real/paper-rip/paper-rip-02.ogg",
+    "real/paper-rip/paper-rip-03.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/paper-crumple": {
+   "family": "unsorted",
+   "says": "paper crumpled",
+   "source": "real",
+   "files": [
+    "real/paper-crumple/paper-crumple-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/writing": {
+   "family": "unsorted",
+   "says": "a pencil scratching on paper",
+   "source": "real",
+   "files": [
+    "real/writing/writing-01.ogg",
+    "real/writing/writing-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/chalk": {
+   "family": "unsorted",
+   "says": "chalk on a blackboard",
+   "source": "real",
+   "files": [
+    "real/chalk/chalk-01.ogg",
+    "real/chalk/chalk-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rope-cut": {
+   "family": "unsorted",
+   "says": "a rope sawn through until it breaks",
+   "source": "real",
+   "files": [
+    "real/rope-cut/rope-cut-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/shotgun": {
+   "family": "unsorted",
+   "says": "a shot, field recording",
+   "source": "real",
+   "files": [
+    "real/shotgun/shotgun-01.ogg",
+    "real/shotgun/shotgun-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/violin-scrape": {
+   "family": "unsorted",
+   "says": "a violin played rough and ugly",
+   "source": "real",
+   "files": [
+    "real/violin-scrape/violin-scrape-01.ogg",
+    "real/violin-scrape/violin-scrape-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/guitar-scream": {
+   "family": "unsorted",
+   "says": "guitar strings scraped with a can until they scream",
+   "source": "real",
+   "files": [
+    "real/guitar-scream/guitar-scream-01.ogg",
+    "real/guitar-scream/guitar-scream-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/piano-inside": {
+   "family": "unsorted",
+   "says": "a chord hit on the strings inside a piano",
+   "source": "real",
+   "files": [
+    "real/piano-inside/piano-inside-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/olive-fiddle": {
+   "family": "unsorted",
+   "says": "a primitive fiddle made of olive sticks",
+   "source": "real",
+   "files": [
+    "real/olive-fiddle/olive-fiddle-01.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/ratchet": {
+   "family": "unsorted",
+   "says": "a wooden ratchet turned",
+   "source": "real",
+   "files": [
+    "real/ratchet/ratchet-01.ogg",
+    "real/ratchet/ratchet-02.ogg"
+   ],
+   "gain": 0.35
+  },
+  "real/rattle-seeds": {
+   "family": "unsorted",
+   "says": "a rattle shaken",
+   "source": "real",
+   "files": [
+    "real/rattle-seeds/rattle-seeds-01.ogg"
+   ],
+   "gain": 0.35
+  },
   "wing-flap": {
    "family": "cartoon",
    "says": "one big feathered wing beat with a whoosh of air (AI 'AI B'; auto on Phoenix's downstrokes)",
