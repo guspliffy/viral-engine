@@ -93,6 +93,8 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
 - [ ] Use `attachedArm` from tools/svg2d/lib/limbs.mjs (look 'simple', default after #409). Hands always attached.
 - [ ] A pinch or a point shows the thumb and ONE finger; the other fingers stay one shape.
 - [ ] The detail goes into what the hand DOES: a clear pose, solid contact on the prop.
+- [ ] Read every hand once as a stranger's sign: never one single finger up seen from behind (it reads as a rude sign;
+      Sandman, 22 Dec 2026), no gun, no horns. Pointing, hushing and conducting get a thumb or an open hand.
 
 **Characters act (Jonny 30 Nov)**
 - [ ] Every character design exposes acting params: breathing, blink, head turn, eye direction, mouth (talk), hand
