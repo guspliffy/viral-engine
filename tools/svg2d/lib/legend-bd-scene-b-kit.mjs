@@ -111,13 +111,13 @@ export function pov(s) {
 export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
 // TURN (27): his face, very big.  him, light = [x, y, a] the yellow light that wanders over it
 export function turn(s) {
-  open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { skip: [{ x: 540, y: 900, rx: 330, ry: 420 }], ...s.world }), h = V.TURN.heads.driver;
+  open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { skip: [{ x: 540, y: 900, rx: 400, ry: 540 }], ...s.world }), h = V.TURN.heads.driver;
   const d = DR.driver("bust", { ...h, t: s.t, expr: "torn", wet: 1, towel: "none", ride: 0, belt: 0, ...s.him }), [x, y, a] = s.light ?? [200, 800, 0.4];
   return shot(s, W.back + man(d) + d.hands + scr(glow(x, y, 520, 760, E.yellow, a)) + W.front + W.light);
 }
 // HAND (28).  u she lifts her root arm, give 0..1 he lays his hand in it, close 0..1 the roots close round it, step 0..1
 export function hand(s) {
-  open(s.mood ?? OUT.MOOD.HAND); const H = V.HAND, r = H.reach, W = OUT.outside("HAND", s.t, { skip: [{ x: 790, y: 575, rx: 120, ry: 150 }, { x: 250, y: 850, rx: 270, ry: 300 }, { x: 640, y: 1410, rx: 170, ry: 190 }], ...s.world });
+  open(s.mood ?? OUT.MOOD.HAND); const H = V.HAND, r = H.reach, W = OUT.outside("HAND", s.t, { skip: [{ x: 790, y: 575, rx: 130, ry: 160 }, { x: 790, y: 1080, rx: 200, ry: 620 }, { x: 150, y: 850, rx: 300, ry: 300 }, { x: 180, y: 1600, rx: 430, ry: 560 }, { x: 640, y: 1410, rx: 170, ry: 190 }], ...s.world });
   const w = womanBody("stand", { ...H.heads.woman, t: s.t, u: s.u ?? 1, expr: "pleads", ...s.woman }), a = w.at.sleeve;
   const d = DR.driver("behind", { ...H.heads.driver, t: s.t, expr: "sorry", give: s.give ?? 1, step: s.step ?? 1, wet: 0.7, reach: [r.x, r.y], ...s.him });
   const g = LD.rootHand("give", { from: a.p, to: s.to ?? [r.x, r.y], k: 210, u: s.close ?? 1, t: s.t });

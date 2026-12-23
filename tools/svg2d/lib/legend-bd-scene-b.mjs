@@ -98,10 +98,11 @@ S["27"] = (t, x) => {
 
 // 28: no monster. Her arm of roots, his hand in it, the fingers close
 S["28"] = (t, x) => {
-  const c = x.cues, h = c.hold, give = keyed(t, [[x.t0, 0.42], [x.t0 + 0.1, 0.44], [h + 0.42, 1]]), close = er(t, h + 0.42, h + 1.0), so = x.word("L28", "sorry.");
+  const c = x.cues, h = c.hold, give = keyed(t, [[x.t0, 0.42], [x.t0 + 0.1, 0.44], [h + 0.42, 1]]), close = er(t, h + 0.42, h + 1.0), so = x.word("L28", "sorry."), bl = blinkAt(t, 4);
   const co = er(t, x.t0 + 0.02, x.t0 + 0.75); return K.hand({ t, u: lerp(0.3, 1, co), to: [lerp(742, 632, co), lerp(1300, 1392, co)], give, close, step: er(t, x.t0 + 0.05, h + 0.2), cam: push(t, x, 1.0, 1.1, [650, 1040]),
     woman: { expr: expr(t, [[0, "pleads"], [h + 0.45, "forgives", 0.6]]), look: [-0.35, 0.05 + 0.25 * er(t, h, h + 0.4) - 0.3 * er(t, h + 0.8, h + 1.1)], blink: blinkAt(t, 7), roll: -2 - 3 * er(t, h + 0.5, h + 1.2), pitch: 3 * er(t, h, h + 0.4) - 3 * er(t, h + 0.8, h + 1.2) },
-    him: { talk: x.talk("L28", t), headPitch: 8 * er(t, h - 0.3, h + 0.2) - 6 * er(t, so, so + 0.35), tear: 0.5, blink: blinkAt(t, 4) } });
+    // HE LOOKS AT HER, from the first frame: full profile, the eye open and wet on her face; it never leaves her, only the head bows a little on "sorry"
+    him: { talk: x.talk("L28", t), headYaw: -50, expr: { name: "sorry", open: 0.98, low: 0.1, ms: -0.8 }, look: [0.7, -0.35], headPitch: -7 + 5 * er(t, so - 0.1, so + 0.3), tear: 0.3 + 0.5 * er(t, x.t0, x.t1), lit: "right", rim: E.rimWarm, warm: 0.8, wet: 0.4, blink: t < x.t0 + 0.7 || t > so ? 0 : bl } });
 };
 
 // 29: the taxi alone. Its back door falls shut by itself. HOLD
