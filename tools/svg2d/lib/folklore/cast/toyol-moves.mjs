@@ -17,7 +17,7 @@
 //        knees [n, f], twitch 0..1 (the toes curl once), burn 0..1 (sun on its back: gold edge, ash, thin smoke), curl 0..1 (24c: legs and hands are drawn in under it, 8 frames).
 //   toyolShadow(st) -> { svg, at: { head, kneeL, kneeR } }     WALL 13: { x: 430 (middle), y: 1560 (where the wall's visible part ends), ceilingY, slope (deg of the roof line, + = falls to the right), grow 0..1 (knees, hump, head, ears bend along the roof; linear over 2 s), flecks 0..1 (coins glint in its back), t, a .82, col, k }. Draw it on the wall, before bed and people.
 //   CLICKS / clicks(move) -> [0..1 ...] = when a joint snaps: "step", "knees", "turn", "push", "foldOut", "foldIn", "shadow".        smoke(...) = the dust, internal.
-// Weight: 95-140 KB a figure. Pure functions of their arguments; hash seeds only.
+// Weight: 125-140 KB a figure. Pure functions of their arguments; hash seeds only.
 import * as TY from "../../legend-toy-look.mjs";
 import * as TK from "./toyol-kit.mjs";
 import * as T from "./toyol.mjs";
@@ -59,9 +59,10 @@ export function arm(from, h, o) {
 export const headOf = (o) => T.toyolHead(o);
 
 // the first sun on its back: ash and smoke-thin dust, a light edge
-export function smoke(st, at, a, v) {
+export function smoke(st, at, a) {
+  if (a < .03) return "";
   const k = st.k, t = st.t ?? 0; let s = "";
-  for (let i = 0; i < 7; i++) { const h = (n) => hash(i + 11, n), p = at(.02 + .3 * h(1), .95 - 1.1 * h(1)), q = (t * (.5 + .3 * h(2)) + h(3)) % 1, L = k * (.35 + .4 * h(4)), y = p[1] - q * k * .35, w = (z) => Math.sin(z * 4 + i * 2 + t * 3) * k * .07; s += taperLine([[p[0], y], [p[0] + w(.3) + k * .05, y - L * .33], [p[0] + w(.7) + k * .1, y - L * .66], [p[0] + w(1) + k * .18, y - L]], k * .028 * (1 - q * .5), { col: mix(E.sunRim, "#cfc8bc", .45), op: a * .55 * Math.sin(Math.PI * Math.min(1, q + .15)) }); }
+  for (let i = 0; i < 7; i++) { const h = (n) => hash(i + 11, n), p = at(.02 + .3 * h(1), .95 - 1.1 * h(1)), q = (t * (.5 + .3 * h(2)) + h(3)) % 1, L = k * (.35 + .4 * h(4)), y = p[1] - q * k * .35, w = (z) => Math.sin(z * 4 + i * 2 + t * 3) * k * .07; s += `<g opacity="${(a * .55 * Math.sin(Math.PI * Math.min(1, q + .15))).toFixed(2)}">` + taperLine([[p[0], y], [p[0] + w(.3) + k * .05, y - L * .33], [p[0] + w(.7) + k * .1, y - L * .66], [p[0] + w(1) + k * .18, y - L]], k * .024 * (1 - q * .5), { col: mix(E.sunRim, "#cfc8bc", .45) }) + `</g>`; }
   for (let i = 0; i < 16; i++) { const h = (n) => hash(i + 41, n), p = at(.05 + .4 * h(1), 1 - 1.4 * h(5)), q = (t * (.7 + .5 * h(2)) + h(3)) % 1, x = p[0] + k * .3 * q + Math.sin(q * 7 + i) * k * .05, y = p[1] - q * k * .6, r = k * (.008 + .012 * h(4)); s += `<path d="M${f1(x - r)} ${f1(y)}L${f1(x)} ${f1(y - r * 1.4)}L${f1(x + r * 1.2)} ${f1(y - r * .2)}L${f1(x + r * .2)} ${f1(y + r)}Z" fill="${i % 3 ? E.sunRim : "#6a625a"}" opacity="${f1(a * (1 - q))}"/>`; }
   return s;
 }
@@ -100,7 +101,7 @@ const SIDE = {
     lights: [[[0.23, 0], [0.34, -0.18], [0.38, -0.48], [0.41, -0.42], [0.35, -0.1]], [[0.35, 0.02], [0.46, -0.12], [0.5, -0.42], [0.53, -0.36], [0.47, -0.06]]], shades: [[[0.48, 0.1], [0.57, -0.02], [0.73, 0.02], [0.85, 0.1], [0.81, 0.4], [0.57, 0.44]]],
     crust: [[0.73, -0.2, .05], [0.17, -0.2, .035]], coins: (x, y) => clamp(1.15 - (y + .54) * 2.6), flow: (x) => lerp(150, 60, clamp((x - .2) / .6)),
     hipN: [.66, .1], kneeN: [-.04, -1.44], ankN: [.36, 1.28], hipF: [.6, 0], kneeF: [.7, -1.54], ankF: [.62, 1.7], shN: [.42, -.4], shF: [.2, -.32],
-    armN: { to: [-.1, 1.0], hand: "hold", ang: 180, tside: 1, bend: -.55, up: [.72, 1.6] }, armF: { to: [-.32, .96], hand: "hold", ang: 20, tside: -1, bend: 1, up: [.8, 1.55] }, footN: { ang: 104, side: -1 }, footF: { ang: 160, side: -1 }, yaw: -80, lift: [.16, .13],
+    armN: { to: [-.1, 1.0], hand: "hold", ang: 180, tside: 1, bend: -.85, up: [.78, 1.42] }, armF: { to: [-.32, .96], hand: "hold", ang: 20, tside: -1, bend: 1, up: [.8, 1.55] }, footN: { ang: 104, side: -1 }, footF: { ang: 160, side: -1 }, yaw: -80, lift: [.16, .13],
     loin: { cloth: [[0.41, 0.14], [0.56, 0.1], [0.71, 0], [0.85, -0.04], [0.87, 0.2], [0.8, 0.36], [0.83, 0.62, 1], [0.76, 0.56, 1], [0.74, 0.74, 1], [0.67, 0.55, 1], [0.63, 0.62, 1], [0.58, 0.38], [0.47, 0.32]], lines: [[[0.47, 0.22], [0.63, 0.2], [0.82, 0.08]], [[0.69, 0.26], [0.71, 0.4], [0.73, 0.54]]], string: [[0.14, -0.2], [0.23, -0.06], [0.23, 0.1], [0.17, 0.19], [0.18, 0.34], [0.1, 0.46]] },
   },
   bent: {
@@ -110,11 +111,14 @@ const SIDE = {
     lights: [[[.55, .08], [.7, -.1], [.75, -.3], [.79, -.24], [.71, -.02]], [[.72, .16], [.87, -.02], [.92, -.22], [.96, -.16], [.88, .06]]], shades: [[[.72, .24], [.9, .16], [1.1, .16], [1.24, .02], [1.2, .4], [.8, .46]]],
     crust: [[1.1, -.24, .05], [.3, -.36, .04]], coins: (x, y) => clamp(1.1 - (y + .4) * 2.4), flow: (x) => lerp(140, 60, clamp(x / 1.1)),
     hipN: [1.0, .16], kneeN: [1.34, -1.2], ankN: [1.28, 1.3], hipF: [.3, -.3], kneeF: [-.72, -1.2], ankF: [-1.02, 1.3], shN: [.78, -.26], shF: [-.24, -.2],
-    armN: { to: [.62, .92], hand: "hold", ang: 180, tside: 1, bend: -.5, up: [.8, 1.5] }, armF: { to: [-.66, 1.05], hand: "flat", ang: 110, tside: 1, bend: 1, up: [.85, 1.45] }, footN: { ang: 60, side: 1 }, footF: { ang: 130, side: -1 }, yaw: -60, lift: [.14, .12],
+    armN: { to: [.62, .92], hand: "hold", ang: 180, tside: 1, bend: -.85, up: [.86, 1.36] }, armF: { to: [-.66, 1.05], hand: "flat", ang: 110, tside: 1, bend: 1, up: [.85, 1.45] }, footN: { ang: 60, side: 1 }, footF: { ang: 130, side: -1 }, yaw: -60, lift: [.14, .12],
     loin: { cloth: [[.78, .24], [.94, .12], [1.12, .0], [1.25, -.08], [1.24, .14], [1.12, .36], [1.14, .66, 1], [1.06, .58, 1], [1.03, .82, 1], [.95, .6, 1], [.9, .68, 1], [.85, .44], [.78, .38]], lines: [[[.82, .32], [1, .22], [1.2, .02]], [[1, .32], [1.02, .48], [1.03, .62]]], string: [[-.02, -.4], [.24, -.16], [.44, .06], [.42, .26], [.46, .42], [.42, .56]] },
   },
 };
-export function toyolSide(st) {
+// one set of coins for the whole figure
+export const shared = (f) => (st) => { const [d, z] = TK.shareCoins(() => f(st), st.dark ?? 0); return { ...z, behind: d + (z.behind ?? ""), svg: d + z.svg }; };
+export const toyolSide = shared(side);
+function side(st) {
   const g = ctx({ ...st, x: st.x ?? 850, y: st.y ?? 835, k: st.k ?? 270 }), A = SIDE[st.pose ?? "foot"]; if (!A) throw new Error(`toyolSide: no pose "${st.pose}" (have ${Object.keys(SIDE).join(", ")})`);
   const { k, p } = g, un = ([x, y]) => [x - g.X, y - g.Y], tgt = (a, d) => ({ ...d, ...(a ?? {}), to: a?.to ?? g.q(d.to) }), s = clamp(st.step ?? 0), kn = st.knees ?? [0, 0]; void un;
   const mir = (d) => (g.dir < 0 ? { ang: 180 - d.ang, tside: -(d.tside ?? 1), bend: -(d.bend ?? 1) } : {});
@@ -156,16 +160,17 @@ const BELLY = {
     loin: { cloth: [[.74, .2], [.86, .02], [1.0, -.18], [1.1, .02], [1.08, .28], [1.12, .46, 1], [1.0, .44, 1], [.94, .54, 1], [.8, .42]], lines: [[[.8, .28], [.94, .14], [1.05, 0]]], string: [[.06, -.4], [.24, -.16], [.3, .1], [.22, .34], [.26, .5], [.36, .56]] },
   },
 };
-export function toyolBelly(st) {
+export const toyolBelly = shared(belly);
+function belly(st) {
   const A0 = BELLY[st.view ?? "front"], cl = sm(st.curl ?? 0), A = cl && A0 ? { ...A0, kneeN: add(A0.kneeN, [-.1 * cl, -.16 * cl]), kneeF: add(A0.kneeF, [-.12 * cl * Math.sign(A0.kneeF[0]), -.12 * cl]), ankN: mixP(A0.ankN, [A0.hipN[0] + .12, .52], cl * .8), ankF: mixP(A0.ankF, [A0.hipF[0], .46], cl * .7) } : A0; if (!A) throw new Error(`toyolBelly: no view "${st.view}" (have front, side)`);
   const burn = clamp(st.burn ?? 0), g = ctx({ ...st, x: st.x ?? 560, y: st.y ?? 960, body: st.body ?? (cl ? [.06 * cl, -.14 * cl] : undefined), rim: burn > .02 ? { side: 1, col: mix(E.moonRim, E.sunRim, clamp(burn * 1.6)), a: 1 } : st.rim }), p = g.p, kn = st.knees ?? [0, 0], tw = Math.max(0, Math.sin(clamp(st.twitch ?? 0) * Math.PI * 2)), which = st.reach ? st.arm ?? "L" : null;
   const fA = (d, c) => ({ ...d, ang: g.dir < 0 ? 180 - d.ang : d.ang, side: g.dir * d.side, len: 1.1, curl: c }), sd = (b) => b * g.dir;
   const nearLeg = leg(g.b(A.hipN), g.b([A.kneeN[0], A.kneeN[1] - .13 * kn[0]]), g.q(A.ankN), { ...p, foot: fA(A.footN, .15 + .85 * tw), owner: "toy.legN", seed: 11 }), farLeg = leg(g.b(A.hipF), g.b([A.kneeF[0], A.kneeF[1] - .13 * kn[1]]), g.q(A.ankF), { ...p, far: st.view === "side", foot: fA(A.footF, .15 + .55 * tw), owner: "toy.legF", seed: 7 });
-  const one = (s) => { const r = A.rest[s], on = which === s, a = on ? 1 : 0, dst = on ? st.reach : g.q(cl ? mixP(r.to, [r.to[0] * .55 + .1, r.to[1]], cl) : r.to), sh = g.b(A.sh[s]), ang = on ? st.ang ?? (st.view === "side" ? (g.dir < 0 ? 24 : 156) : clamp(Math.atan2(dst[1] - g.Y - .1 * g.k, (dst[0] - g.X)) / D, 40, 140) + (g.dir > 0 ? 8 : -8)) : (g.dir < 0 ? 180 - r.ang : r.ang);
+  const side0 = st.view === "side", one = (s) => { const r = A.rest[s], on = which === s, a = on ? 1 : 0, dst = on ? st.reach : g.q(cl ? mixP(r.to, side0 ? [r.to[0] * .2 + .02, .74] : [r.to[0] * .62, r.to[1]], cl) : r.to), sh = g.b(A.sh[s]), ang = on ? st.ang ?? (st.view === "side" ? (g.dir < 0 ? 42 : 138) : clamp(Math.atan2(dst[1] - g.Y - .1 * g.k, (dst[0] - g.X)) / D, 40, 140) + (g.dir > 0 ? 8 : -8)) : (g.dir < 0 ? 180 - r.ang : r.ang);
     return arm(sh, { to: dst, hand: on ? st.hand ?? "push" : "flat", u: on ? st.u : undefined, poseTo: on ? st.poseTo : undefined }, { ...p, ang, tside: (on ? st.tside ?? 1 : r.tside) * g.dir, bend: sd(A.bend[s]), up: a ? A.reachUp : A.up, owner: "toy.arm" + s, seed: s === "L" ? 9 : 3 }); };
-  const L = one("L"), R = one("R"), body = trunk(g, A) + loin(g, A.loin, st.t ?? 1), side = st.view === "side";
+  const L = one("L"), R = one("R"), body = trunk(g, A) + loin(g, A.loin, st.t ?? 1), lies = st.view === "side";
   const xs = A.P.map((p) => p[0]), dust = burn > .02 && !st.flat ? smoke({ k: g.k, t: st.t }, (u, w) => g.b([lerp(.35, .75, (w + 1) / 2) * Math.max(...xs), -.86 + u * .5]), burn, 0) : "";
-  return pack({ behind: farLeg + (side ? "" : nearLeg), trunk: body, mid: L.arm + plate(g, A.sh.L, .16, 25) + (side ? "" : R.arm + plate(g, A.sh.R, .18, 23)), front: side ? nearLeg + plate(g, A.hipN, .2, 21) + R.arm + plate(g, A.sh.R, .18, 23) : "", hands: { farUnder: "", farOver: "", under: L.hand.under + R.hand.under, over: L.hand.over + R.hand.over + dust }, at: { handL: L.hand.at, handR: R.hand.at, chin: g.q([0, .5]), kneeN: g.b(A.kneeN), kneeF: g.b(A.kneeF) } }, st, headOpts(st, g, A.yaw));
+  return pack({ behind: farLeg + (lies ? "" : nearLeg), trunk: body, mid: L.arm + plate(g, A.sh.L, .16, 25) + (lies ? "" : R.arm + plate(g, A.sh.R, .18, 23)), front: lies ? nearLeg + plate(g, A.hipN, .2, 21) + R.arm + plate(g, A.sh.R, .18, 23) : "", hands: { farUnder: "", farOver: "", under: L.hand.under + R.hand.under, over: L.hand.over + R.hand.over + dust }, at: { handL: L.hand.at, handR: R.hand.at, chin: g.q([0, .5]), kneeN: g.b(A.kneeN), kneeF: g.b(A.kneeF) } }, st, headOpts(st, g, A.yaw));
 }
 
 // ================================================================ 3. its shadow (WALL 13): ONE flat shape in two soft tones; it climbs up the wall: knees, hump, head, then the ears reach the roof and bend along its slope

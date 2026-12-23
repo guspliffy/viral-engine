@@ -9,10 +9,10 @@
 //   "in"   JARW 15, 24, fast: u = 1 -> 0 LINEAR over 1.1 s. mouth TP.VIEWS.JARW.mouth + w 190, k 330, x, y = its HEAD (default straight over the jar; TP toy), floor ~1530, hands on the rim. HOLD at u 1 first (it crouches over the jar), sun falls on its back: burn 0 -> 1 in 4 frames, then fold.
 //          a jerk, hands and elbows dive in, the hump closes over the level head like a hood, feet step in, the sack runs into the hole, the ears last. burn 0..1 (gold edge, ash, smoke); pitch; coins: n = how many jump off and are swallowed (6).
 //   The sound: clicks("foldOut") / clicks("foldIn") in toyol-moves.mjs, in the time of the move (0..1 from its start).
-// Weight: 30-150 KB out, 200 -> 30 KB in. Pure functions of their arguments; hash seeds only.
+// Weight: 30-140 KB out, 130 -> 30 KB in. Pure functions of their arguments; hash seeds only.
 import * as TY from "../../legend-toy-look.mjs";
 import * as TK from "./toyol-kit.mjs";
-import { headOf, foot, joint, mixP, smoke } from "./toyol-moves.mjs";
+import { headOf, foot, joint, mixP, smoke, shared } from "./toyol-moves.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";
 const { E, lerp, clamp, hash, mix } = TY, { path, taperLine, f1, D, sm } = TK;
 const win = (v, a, b) => sm((v - a) / (b - a)), snap = (v, a, b) => { const u = clamp((v - a) / (b - a)); return 1 - (1 - u) ** 3; };   // win: soft; snap: at once, dead stop
@@ -31,7 +31,7 @@ function sack(prof, cx, cy, st, o = {}) {
   const at = (u, s) => { const [y, w] = prf(u), Y = cy + y * k, hw = pull > 0 ? lerp(w * k, sq(w * k, G(Y)), clamp(pull * 2)) : w * k, c = lerp(cx, mx, pull * clamp(1 - (my - Y) / (1.4 * k))); return [c + s * hw, Y]; };
   const S = 11, L = [], R = []; for (let i = 0; i <= S; i++) { L.push(at(i / S, -1)); R.push(at(i / S, 1)); }
   const top = at(0, 0), bot = at(1, 0), P = [[top[0], top[1] - .02 * k], ...R, [bot[0], bot[1] + .06 * k], ...L.reverse()];
-  const defs = TK.coinDefs(); let ins = "", lw = TK.lwOf(k); const T = TK.tones(st);
+  const defs = TK.coinDefs(st.dark); let ins = "", lw = TK.lwOf(k); const T = TK.tones(st);
   if (!st.flat) {
     for (const [s, a, b] of [[-.62, .5, 1], [-.3, .56, 1], [.02, .48, 1], [.34, .58, 1], [.66, .52, 1]]) ins += taperLine([at(a, s), at((a + b) / 2, s * .92), at(b, s * .8)], lw * (.4 + .35 * pull));   // the folds run into the hole
     for (const s of [-.45, .2, .5]) ins += `<path d="${path([at(.5, s), at(.7, s + .09), at(.95, s + .05), at(.72, s - .04)])}" fill="${T.l}" opacity=".45"/>`;
@@ -54,7 +54,7 @@ function out(st) {
   const grow = win(u, .8, 1), up = -.75 * grow;   // at the end everything goes up out of the frame
   let ins = "", front = "";
   // the trunk and the dark head come last
-  const rise = win(u, .7, 1), cy = lerp(1.3, -1.35, rise);
+  const rise = win(u, .66, 1.02) / win(1, .66, 1.02), cy = lerp(1.3, -1.35, rise);
   if (rise > 0) {
     const s = sack(RISE, mx, my + cy * k, { ...st, dark: Math.max(st.dark ?? 0, lerp(.75, .55, rise)) }, { pull: lerp(1, .8, rise) }); ins += s.svg;
     const hv = win(u, .84, .97); if (hv > 0 && st.head !== false) { const h = headOf({ x: mx, y: my + (cy + .12) * k, k: k * .96, yaw: 0, pitch: 8, t: st.t ?? 1, dark: lerp(1, .8, hv), flat: st.flat, rim: st.rim, lamp: null, look: [0, .4], jaw: 0, ear: false, ...(st.head ?? {}) }), hy = my + (cy + .12) * k, er = [-1, 1].map((q) => TK.ear({ x: mx + q * .4 * k, y: hy - .13 * k, k, side: q, len: .84, t: st.t ?? 1, rim: null, lamp: null, dark: .82, flat: st.flat })).join(""); ins += `<g opacity="${f1(hv)}">${er}${h.back}${h.front}</g>`; }
@@ -108,7 +108,7 @@ function into(st) {
   if (H0) mid += H0.back + H0.front + (v > .27 ? `<clipPath id="${id}c"><path d="${path(edge, false)}V-3000H${f1(X - hw)}Z"/></clipPath><use href="#${id}" clip-path="url(#${id}c)"/>` + (st.flat ? "" : (() => { const w = (x) => { for (let i = 0; i <= 20; i++) { const p = S.at(i / 20, 1); if (p[1] >= ey) return p[0] - X; } return 0; }, r = w() * .97; return r > 5 ? taperLine([[X - r, ey + .06 * k], [X - r * .5, ey - .03 * k], [X, ey - .09 * k], [X + r * .5, ey - .03 * k], [X + r, ey + .06 * k]], TK.lwOf(k) * 1.2) : ""; })()) : "");
   ins += back + C.inside(ears + mid) + AL[0] + AR[0];
   front += AL[1] + AR[1];
-  return { behind: "", inside: C.defs + ins + C.inside(loose(st, v, X, Y)), front: front + (burn > 0 && !st.flat ? smoke(st, S.at, burn, v) : "") };
+  return { behind: "", svg: "", inside: C.defs + ins + C.inside(loose(st, v, X, Y)), front: front + (burn > 0 && !st.flat ? smoke(st, S.at, burn * (1 - win(v, .45, .72)), v) : "") };
 }
 // small coins jump off and are swallowed too
 function loose(st, v, X, Y) {
@@ -117,6 +117,6 @@ function loose(st, v, X, Y) {
   return s;
 }
 export function toyolFold(st) {
-  const z = { ...st, mouth: st.mouth ?? [540, 1245, 250], k: st.k ?? (st.dir === "in" ? 330 : 430) }, r = z.dir === "in" ? into(z) : out(z);
+  const z = { ...st, mouth: st.mouth ?? [540, 1245, 250], k: st.k ?? (st.dir === "in" ? 330 : 430) }, r = z.dir === "in" ? shared(into)(z) : out(z);
   return { ...r, svg: r.behind + r.inside + r.front };
 }

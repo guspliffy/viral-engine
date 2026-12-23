@@ -5,13 +5,12 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
-import * as TK from "./toyol-kit.mjs";
 import * as TF from "./toyol-fold.mjs";
 import * as TH from "../../legend-toy-house.mjs";
 import { mamaLying } from "./ty-mama.mjs";
 import * as FT from "./ty-feet.mjs";
 import * as TM from "./toyol-moves.mjs";
-const require = createRequire("/home/user/viral-engine/x.js"), REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
+const require = createRequire("/home/user/viral-engine/x.js");
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
 const cell = (x, y, w, h, inner, name = "", vb = [0, 0, 1080, 1920], bg = TY.M.wallD) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice"><rect x="-9999" y="-9999" width="29999" height="29999" fill="${bg}"/>${inner}</svg>` + (name ? lab(name, x + 7, y + 20) : "");
@@ -40,7 +39,7 @@ const SHEETS = {
     put("moon", "FLOOR 23", () => room("FLOOR", B0("front", { reach: [560, 1480], pitch: 16 }).svg)); put("moon", "FLICK 24", () => room("FLICK", B0("side", { reach: [600, 1500], pitch: 12 }).svg)); put("sun", "JARW 15", () => room("JARW", FI(.1))); put("cold", "WALL 13", () => room("WALL", TM.toyolShadow({ x: 430, y: 1560, ceilingY: 420, grow: 1, t: 3 }).svg));
     await sheet("toy-rooms", 4 * W, 2 * H, s, +(process.env.MAX ?? 1500)); },
   async shadow() { TY.mood("cold"); let s = ""; const W = 260, H = 462; for (let i = 0; i < 7; i++) s += cell(i * W, 0, W, H, SHW(i / 6), "grow " + (i / 6).toFixed(2)); await sheet("toy-shadow", 7 * W, H, s); },
-  async fold() { let s = ""; const W = 200, H = 356; TY.mood("lamp"); for (let i = 0; i < 12; i++) s += cell((i % 12) * W, 0, W, H, FO((i + 1) / 12), "out " + ((i + 1) / 12).toFixed(2)); TY.mood("sun"); for (let i = 0; i < 12; i++) s += cell(i * W, H, W, H, FI(i / 11.5), "in " + (1 - i / 11.5).toFixed(2)); await sheet("toy-fold", 12 * W, 2 * H, s, +(process.env.MAX ?? 1600)); },
+async fold() { let s = ""; const W = 225, H = 330, vb = [0, -20, 1080, 1584]; for (let i = 0; i < 24; i++) { const o = i < 12, u = o ? (i + 1) / 12 : 1 - (i - 12) / 11.3; TY.mood(o ? "lamp" : "sun"); s += cell((i % 8) * W, Math.floor(i / 8) * H, W, H, o ? FO(u) : FI(1 - u), (o ? "out " : "in ") + u.toFixed(2), vb); } await sheet("toy-fold", 8 * W, 3 * H, s); },
   async side() { let s = "", i = 0; const W = 360, H = 480, vb = [0, 330, 1080, 1440], put = (mood, n, f) => { TY.mood(mood); s += cell((i % 5) * W, Math.floor(i / 5) * H, W, H, f(), n, vb); i++; }, A = (st) => sideScene(S0("foot", { pitch: 22, ...st }), { held: true }), B = (st, o = {}) => sideScene(S0("bent", { pitch: 14, ...st }), { state: 2, ...o });
     put("lamp", "foot (5)", () => A({ jaw: 0 })); put("lamp", "foot, knees up, jaw", () => A({ knees: [1, 0], jaw: .5 })); put("moon", "bent (19)", () => B({})); put("moon", "near hand draws the blanket", () => B({ armN: { to: [660, 1120], hand: "lift", ang: 160 } })); put("moon", "pats it flat", () => B({ armN: { to: [700, 1120], hand: "flat", ang: 170 } }));
     put("moon", "yaw -30", () => B({ yaw: -30, pitch: 6 })); put("moon", "yaw 0", () => B({ yaw: 0, pitch: 0 })); put("moon", "step .25", () => B({ yaw: 0, pitch: 0, step: .25 })); put("moon", "step .6", () => B({ yaw: 0, pitch: 0, step: .6 })); put("moon", "step 1", () => B({ yaw: 0, pitch: 0, step: 1 })); await sheet("toy-side", 5 * W, 2 * H, s); },
@@ -48,7 +47,7 @@ const SHEETS = {
     F("front: rest", {}); F("push [560,1500]", { reach: [560, 1500] }); F("push [430,1400]", { reach: [430, 1400] }); F("push [680,1560]", { reach: [680, 1560] }); F("toes twitch, knee up", { twitch: .25, knees: [0, 1] }); G("side: rest", {}); G("catch [700,1500]", { reach: [700, 1500] }); G("catch [560,1500]", { reach: [560, 1500] }); G("catch [460,1480]", { reach: [460, 1480] }); G("sun: burn 1, curl .8", { burn: 1, curl: .8 }); await sheet("toy-belly", 5 * W, 2 * H, s); },
   async motion() { let s = ""; const N = 14, W = 172, H = 215, row = (r, mood, name, f, dt, vb) => { TY.mood(mood); for (let i = 0; i < N; i++) s += cell(i * W, r * H, W, H, f(i * dt), i ? "" : name, vb); }, sn = TM.snapTo, D = 1 / 12;
     row(0, "moon", "19: head turns, 8 f later the step", (t) => S0("bent", { t, yaw: sn(t, [[0, -60], [.17, 0]], 5), pitch: sn(t, [[0, 14], [.17, 0]], 5), step: TY.clamp((t - .3) / .78) }).svg, D, [60, 330, 1020, 1275]);
-    row(1, "moon", "23: pushes the marble", (t) => { const u = TY.clamp((t - .3) / .5), m = [540 + 90 * u * u, 1500 + 60 * u * u]; return B0("front", { t, pitch: 16, look: [.2, .8], knees: [0, sn(t, [[0, 0], [.6, 1]], 4)], twitch: (t - .8) / .3, reach: [540 + 60 * Math.min(1, u * 1.4), 1440 + 40 * Math.min(1, u * 1.4)] }).svg + `<circle cx="${m[0]}" cy="${m[1]}" r="42" fill="${TY.M.glassB}" stroke="${TY.INK}" stroke-width="5"/>`; }, D, [0, 450, 1080, 1350]);
+    row(1, "moon", "23: pushes the marble", (t) => { const u = TY.clamp((t - .3) / .5), m = [540 + 90 * u * u, 1500 + 60 * u * u]; return B0("front", { t, pitch: 16, look: [.2, .8], knees: [0, sn(t, [[0, 0], [.6, 1]], 4)], twitch: (t - .8) / .3, reach: [520 + 60 * Math.min(1, u * 1.3) ** 2, 1452 + 40 * Math.min(1, u * 1.3) ** 2] }).svg + `<circle cx="${m[0]}" cy="${m[1]}" r="42" fill="${TY.M.glassB}" stroke="${TY.INK}" stroke-width="5"/>`; }, D, [0, 450, 1080, 1350]);
     row(2, "sun", "15: folds in, 1.1 s", (t) => FI(TY.clamp(t / 1.1)), D, [0, 270, 1080, 1350]); await sheet("toy-moves-motion", N * W, 3 * H, s, +(process.env.MAX ?? 1600)); },
   async silhouettes() { // every pose as a black shape on moon blue
     TY.mood("moon"); const bg = TY.M.night2, F = { flat: "#07080c" }, W = 300, H = 533, L = SIL(F); let s = ""; L.forEach(([n, f], i) => { s += cell((i % 6) * W, Math.floor(i / 6) * H, W, H, f(), n, undefined, bg); }); await sheet("toy-silhouettes", 6 * W, Math.ceil(L.length / 6) * H, s); },
@@ -56,7 +55,13 @@ const SHEETS = {
 };
 const SIL = (F) => [
   ["side foot", () => S0("foot", F).svg], ["side foot knees up", () => S0("foot", { ...F, knees: [1, 1] }).svg], ["side bent", () => S0("bent", F).svg], ["bent step .4", () => S0("bent", { ...F, step: .4 }).svg], ["bent step 1", () => S0("bent", { ...F, step: 1, yaw: 0 }).svg], ["flip", () => S0("foot", { ...F, flip: true, x: 230 }).svg],
+  ["fold out .4", () => FO(.45, F)], ["fold out .8", () => FO(.82, F)], ["fold in 1", () => FI(0, F)], ["fold in .6", () => FI(.38, F)], ["fold in .45", () => FI(.55, F)], ["shadow", () => TM.toyolShadow({ x: 540, y: 1700, ceilingY: 420, t: 2, col: F.flat, a: 1, flecks: 0 }).svg],
   ["belly front", () => B0("front", F).svg], ["belly front, pushes", () => B0("front", { ...F, reach: [560, 1500] }).svg], ["belly side", () => B0("side", F).svg], ["belly side, catches", () => B0("side", { ...F, reach: [600, 1480] }).svg],
 ];
-void bed; void TK; void REF;
+// ---- the gate board: every pose over its whole range.   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/toyol-moves-proof.mjs   (headcheck.mjs the same)
+const G0 = [], gate = (id, mood, du, f) => { const at = G0.length ? G0[G0.length - 1].end : 0; G0.push({ id, at, end: at + du, mood, f }); }, cl01 = TY.clamp;
+gate("foot", "lamp", 2, (t) => S0("foot", { t, pitch: 22, jaw: cl01(t), knees: [cl01(t * 2), cl01(t * 2 - 1)] }).svg); gate("footFlip", "lamp", 1, (t) => S0("foot", { t, flip: true, x: 245, yaw: 80 }).svg); gate("bentHand", "moon", 2, (t) => S0("bent", { t, armN: { to: [900 - 300 * cl01(t / 2), 1130 + 40 * Math.sin(t * 3)], hand: "flat", ang: 160 } }).svg); gate("bentStep", "moon", 2, (t) => S0("bent", { t, yaw: TM.snapTo(t, [[0, -60], [.2, 0]], 5), step: cl01((t - .4) / 1.2) }).svg);
+gate("push", "moon", 2, (t) => B0("front", { t, reach: [565 + 125 * Math.sin(t * 3), 1455 + 100 * Math.cos(t * 2)] }).svg); gate("catch", "moon", 2, (t) => B0("side", { t, reach: [585 + 125 * Math.sin(t * 3), 1490 + 40 * Math.cos(t * 2)] }).svg); gate("curl", "moon", 1, (t) => B0("side", { t, burn: cl01(t * 6), curl: cl01(t * 3), twitch: t }).svg); gate("out", "lamp", 2.8, (t) => FO(t / 2.8)); gate("in", "sun", 1.2, (t) => FI(cl01(t / 1.1)));
+export const TIMELINE = G0.map(({ id, at, end }) => ({ id, at, end })), DUR = G0[G0.length - 1].end;
+export function draw(t) { TY.resetIds(); const s = G0.find((q) => t >= q.at && t < q.end) ?? G0[G0.length - 1]; TY.mood(s.mood); return `<svg viewBox="0 0 1080 1920">${TY.defs()}${s.f(t - s.at)}</svg>`; }
 if (process.argv[1]?.endsWith("toyol-moves-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS).filter((q) => q !== "zoom") : arg) await SHEETS[n]();
