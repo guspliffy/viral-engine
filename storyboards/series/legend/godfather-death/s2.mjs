@@ -58,18 +58,22 @@ function s19(t, x) { GD.mood("hope"); const s = x.s, w = x.word("L15", "Nowhere"
 function s20(t, x) { GD.mood("hope"); const s = x.s, a = V.NOSE.at, R = GR.room("NOSE", t, {});
   const out = s < 0.5 ? K(s, [[0, 0.1], [0.48, 0.28]]) : s < 1.95 ? lerp(0.28, 1, Math.min(1, 1 - Math.pow(1 - clamp((s - 0.5) / 0.3), 3))) : 1 - S(s, 1.95, 2.72);
   const tilt = S(s, 1.62, 2.02) * (1 - S(s, 2.3, 2.8)), hit = s > 0.72 ? Math.exp(-(s - 0.72) * 9) * Math.sin((s - 0.72) * 60) : 0, scare = S(s, 0.52, 0.66), glad = S(s, 2.35, 2.75), lau = S(s, 2.55, 2.8);
-  const J = jakob("noseLie", { ...a.j, x: a.j.x - 16 * O(s, 0.6, 0.78, 0.25) + 10 * glad, t, wear: "night", streak: 1, laugh: lau * (0.75 + 0.25 * Math.sin(t * 16)), expr: glad > 0 ? mixE("fright", "laughSilent", glad) : mixE("hope", "fright", scare), look: [0.5, 0], sweat: scare * 0.6 });
+  const J = jakob("noseLie", { ...a.j, x: a.j.x - 16 * O(s, 0.6, 0.78, 0.25) + 10 * glad, t, wear: "night", streak: 1, laugh: lau * (0.75 + 0.25 * Math.sin(t * 16)), expr: glad > 0 ? mixE("fright", "laughSilent", glad) : mixE("hope", "fright", scare), look: [0.5, 0], sweat: scare * 0.6, ...(s > 0.45 && s < 2.5 ? { blink: 0 } : {}) });
   const F = out < 0.02 ? null : DH.wallFace({ ...a.d, x: a.d.x - 74, y: a.d.y + 95, yaw: a.d.yaw + 16 * tilt, roll: a.d.roll + 17 * tilt, side: 1, wallX: a.wall.x, out, want: K(s, [[0.5, 0.3], [0.75, 1], [1.7, 1], [2.1, 0.1]]), jaw: K(s, [[0.5, 0.2], [0.8, 0.75], [1.7, 0.75], [2.2, 0.15]]), t, seed: 1 });
-  return cam(1.02 + 0.05 * S(s, 0.4, 0.85) + 0.02 * S(s, 1.7, 3.4), [560, 1060], 5 * hit, 3 * hit, R.back + R.mid + bf(J) + R.front + J.hands + (F ? F.smoke + F.back + F.front + scr(F.light) : "") + R.over); }
+  const q = S(s, 2.2, 3.3); return see(1.02 + 0.05 * S(s, 0.4, 0.85) + 0.15 * q, mid([560, 1060], [360, 1080], q), [mid([560, 1060], [430, 1050], q)[0] + 5 * hit, mid([560, 1060], [430, 1050], q)[1] + 3 * hit], R.back + R.mid + bf(J) + R.front + J.hands + (F ? F.smoke + F.back + F.front + scr(F.light) : "") + R.over); }
 
 // ================================================================ 21, 22A, 22C: camera at the door over the pillow. One function, one state: nothing jumps at the cuts
 function feet(t, { dark = 1, door = 1, lamp = 0.25, fall = 0, shade = 1, dead = 0, close = 0, toe = 1, feetFrost = 0, frost = 0, qfrost = 0.7, rosy = 0, expr = "still", tears = 0, puffAt = null, jump = 0, look, talk = 0, shake = 0, yaw = 0, pitch = 0, want = 0.35, curl = 0, blink, arm1 = 1 }) {
   GD.mood("hope", "blue", dark); const a = V.FEET.at, R = GR.room("FEET", t, { door, lamp }), ax = (1 - dead) * 420;   // dead 0..1: he comes into the doorway from the right, as slow as the wax
-  const D = dead > 0 ? death("stand", { ...a.d, x: a.d.x + ax, t, seed: 1, close, want, flow: dead, sway: 0.5 * Math.sin(Math.PI * dead), rim: dark > 0.5 ? "cold" : "gold" }) : null;
+  const D = dead > 0 ? death("stand", { ...a.d, x: a.d.x + ax, t, seed: 1, close, want, dx: -62 * S(close, 0.1, 0.6), dy: -34 * bump(close, 0.02, 1.0) + 42 * S(close, 0.6, 1), flow: dead, sway: 0.5 * Math.sin(Math.PI * dead), rim: dark > 0.5 ? "cold" : "gold" }) : null;
   const A = anna("pillowFront", { ...a.a, yaw: a.a.yaw + yaw, pitch: (a.a.pitch ?? 0) + pitch, t, expr, frost, rosy, tears, talk, shake, blink, ...(look ? { look } : {}) });
   const F = feetUp({ x: a.feet.x, y: a.feet.y, w: a.feet.w, whose: "jakob", u: toe, frost: feetFrost, curl, t }), h = A.at.head;
-  let him = "", arm = ""; const tuck = arm1 < 1 ? `translate(${(-290 * (1 - arm1)).toFixed(1)} ${(40 * (1 - arm1)).toFixed(1)})` : null;   // his arm: held before him while he comes in, then it reaches out round the post
-  if (D) { if (dead < 1) { const id = GD.uid("dr"), b = a.door; him = `<clipPath id="${id}"><path d="M${b.x - b.w / 2} ${b.y - b.h / 2}H${b.x + b.w / 2}V1420H${b.x - b.w / 2}Z"/></clipPath><g clip-path="url(#${id})">${bf(D)}${fume(D)}</g>`; arm = `<g clip-path="url(#${id})">${wrap(tuck, D.hands)}</g>`; } else { him = bf(D); arm = wrap(tuck, D.hands) + fume(D); } }
+  let him = "", arm = "";
+  if (D) { const b = a.door, x0 = b.x - b.w / 2, y0 = b.y - b.h / 2, x1 = b.x + b.w / 2, box = (id, e) => `<clipPath id="${id}"><path d="M${x0} ${y0}H${e.toFixed(1)}V1420H${x0}Z"/></clipPath>`, i1 = GD.uid("dr"), i2 = GD.uid("dh");
+    him = dead < 1 ? `${box(i1, x1)}<g clip-path="url(#${i1})">${bf(D)}${fume(D)}</g>` : bf(D);
+    // his arm: behind the post while he comes in, then it reaches out round it
+    arm = arm1 >= 1 ? D.hands : `${box(i2, x1 + 420 * S(arm1, 0, 0.75))}<g clip-path="url(#${i2})">${wrap(`translate(${(-120 * (1 - arm1)).toFixed(1)} ${(50 * (1 - arm1)).toFixed(1)})`, D.hands)}</g>`;
+    if (dead >= 1) arm += fume(D); }
   return R.back + him + R.doorFront + R.mid + bf(A) + F.svg + A.hands + R.front + quiltFrost(R, qfrost, t) + F.needles + arm + (fall && shade > 0.01 ? fade(shade, death("shadow", { ...a.d, t, fall }).front) : "")
     + (jump > 0 && jump < 1 ? WX.frostJump({ a: [560, 1290], b: xy(h.chin), u: jump, size: 80, t }) : "") + (puffAt !== null ? puff(h, t, a.a.k, -60, puffAt) : "") + R.over; }
 function s21(t, x) { const s = x.s, your = x.word("L16", "Your") - x.t0, go = K(s, [[your - 0.3, 0], [your + 0.42, 1]]), dark = S(s, 0.35, 2.5), hear = S(s, 0.3, 0.55), down = S(s, your - 0.32, your - 0.12), z = lerp(2.1 + 0.07 * S(s, 0, 1.1), 1.04, go);
@@ -84,10 +88,10 @@ function s22A(t, x) { const s = x.s, w = x.word("L17", 0) - x.t0, jump = clamp((
 function s22B(t, x) { GD.mood("blue"); const s = x.fs, a = V.JEND.at, R = GR.room("JEND", t, { lamp: 0.22 }), u = S(s, 0.45, 1.2);
   const J = jakob("bust", { ...a.j, y: a.j.y - 8 * Math.sin(Math.PI * S(s, 0.3, 1.2)), roll: a.j.roll - 3 * u, t, wear: "night", lie: true, streak: 1, expr: { from: "sees", to: "decide", u }, tears: 0.15 + 0.35 * S(s, 0.1, 1.3), fill: 0.8, look: [-0.1, 0.05], lit: { side: "left", col: GD.E.rimCold } });
   return cam(1.05 + 0.07 * S(s, -0.3, 1.6), [540, 960], 0, 0, R.back + R.mid + bf(J) + R.front + J.hands + R.over); }
-function s22C(t, x) { const s = x.fs, toe = S(s, 0.12, 0.85), back = S(s, 0.5, 1.35), hand = K(s, [[0.9, 0], [1.62, 0.55], [1.9, 0.57], [2.35, 1]]);
-  const inner = feet(t, { dead: 1, toe, close: hand, frost: 0.95 * (1 - back), rosy: 0.7 * S(s, 0.9, 1.7), qfrost: 0.7 - 0.2 * S(s, 0.7, 1.6), feetFrost: 0.3 * S(s, 2.05, 2.5), lamp: 0.25 * (1 - S(s, 2.0, 2.3)), want: 0.85 - 0.75 * S(s, 1.7, 2.4), curl: 0.5 * S(s, 1.3, 1.6) * (1 - S(s, 1.7, 1.9)),
+function s22C(t, x) { const s = x.fs, toe = S(s, 0.12, 0.85), back = S(s, 0.5, 1.35), hand = K(s, [[0.8, 0], [1.42, 0.55], [1.68, 0.57], [2.12, 1]]);
+  const inner = feet(t, { dead: 1, toe, close: hand, frost: 0.95 * (1 - back), rosy: 0.7 * S(s, 0.9, 1.7), qfrost: 0.7 - 0.2 * S(s, 0.7, 1.6), feetFrost: 0.3 * S(s, 1.95, 2.4), lamp: 0.25 * (1 - S(s, 1.85, 2.15)), want: 0.85 - 0.75 * S(s, 1.5, 2.2), curl: 0.5 * S(s, 1.3, 1.6) * (1 - S(s, 1.7, 1.9)),
     expr: mixE("no", "afraid", S(s, 0.3, 0.7)), look: [lerp(0, 0.95, S(s, 0.2, 0.36)), 0.25 * S(s, 0.2, 0.36)], yaw: lerp(-8, 14, S(s, 0.26, 0.6)), tears: 0.7 - 0.2 * back, puffAt: x.f0 + 1.0, blink: bump(s, 0.18, 0.2) });
-  return cam(lerp(1.1, 1.04, S(s, 0, 0.9)) + 0.07 * S(s, 1.0, 2.6), [lerp(480, 640, S(s, 0, 1.4)), 1000], 0, 0, inner); }
+  const q = S(s, 0.9, 2.4); return see(lerp(1.1, 1.05, S(s, 0, 0.9)) + 0.16 * q, mid([540, 990], [650, 940], q), mid([540, 990], [560, 930], q), inner); }
 const s22 = (t, x) => (x.framing === "A" ? s22A : x.framing === "B" ? s22B : s22C)(t, x);
 
 // ================================================================ 23 out of black: he unfolds
@@ -116,9 +120,9 @@ function s24(t, x) { const s = x.fs, a = V.LEDGE.at, f1 = xy(a.finger), f2 = xy(
 // ================================================================ 25 he takes it: the frost melts off him
 function s25(t, x) { GD.mood("cave"); const s = x.s, a = V.CAVETWO.at, C = CV.cave("CAVETWO", t, {}), bk = x.word("L21", "back.") - x.t0, take = clamp((s - (bk - 0.05)) / 0.85), melt = 1 - S(s, bk + 0.55, bk + 1.55), turn = clamp((s - 2.75) / 0.95), hold = S(s, bk + 0.5, bk + 0.75);
   const D = death("offer", { ...a.d, t, seed: 1, lift: O(s, -0.1, 0.75, 0.03) * (1 - 0.35 * S(s, 1.9, 2.9)), talk: x.talk("L21", t), dx: 120 * S(s, 1.6, 2.5), roll: a.d.roll + 4 * S(s, 1.5, 2.6), want: 0.25 + 0.2 * S(s, 1.4, 1.9) });
-  const J = jakob("takes", { ...a.j, t, wear: "night", take, turn, frost: melt, melt: true, streak: melt, wet: 0.6 * (1 - melt), expr: s < 1.9 ? mixE("freeze", "wonder", S(s, 0.2, 0.7)) : mixE("wonder", "tender", S(s, 1.9, 2.4)), look: [0.3, 0.1 + 0.4 * S(s, 1.55, 1.75)] });
+  const J = jakob("takes", { ...a.j, t, wear: "night", take, turn, frost: melt, melt: true, streak: melt, wet: 0.6 * (1 - melt), expr: s < 1.9 ? mixE("freeze", "wonder", S(s, 0.2, 0.7)) : mixE("wonder", "tender", S(s, 1.9, 2.4)), look: [0.3, 0.1 + 0.4 * S(s, 1.55, 1.75)], ...(s > 1.4 && s < 3 ? { blink: bump(s, 2.6, 0.18) } : {}) });
   const g0 = xy(D.at.grip ?? a.candle), g1 = xy(J.at.candle ?? a.candle), g = [lerp(g0[0], g1[0], hold), lerp(g0[1], g1[1], hold)], step = K(s, [[3.2, 0], [4.3, 1]]);
-  const Kd = WX.candle3({ which: "tall", x: g[0], y: g[1] + 250, w: 72, h: 420, t, lean: 0.35 * step }), mv = `translate(${(-170 * step).toFixed(1)} ${(-14 * Math.sin(Math.PI * step)).toFixed(1)})`;
+  const Kd = WX.candle3({ which: "tall", x: g[0], y: g[1] + 250, w: 72, h: 420, t, lean: 0.35 * step }), mv = `translate(${(-240 * step).toFixed(1)} ${(-14 * Math.sin(Math.PI * step)).toFixed(1)})`;
   return cam(1.02 + 0.05 * S(s, 0, 4.2), [500, 1080], 0, 0, C.back + bf(D) + C.mid + wrap(mv, J.back + J.front + Kd.svg) + D.hands + wrap(mv, J.hands) + fume(D) + C.front + C.over + wrap(mv, Kd.glow)); }
 
 // ================================================================ 26 "And the little one?"
