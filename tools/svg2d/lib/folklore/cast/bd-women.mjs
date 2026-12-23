@@ -18,7 +18,7 @@ import * as BD from "../../legend-bd-look.mjs";
 import { girlHead, womanHead } from "./bd-women-heads.mjs";
 import { brush, curve } from "./kun-heads.mjs";
 import { camera, scene, reach, solved, within, blob, skinOfRings, chainHulls } from "../base/figure.mjs";
-import { person, SHAPE, ringsFor, skirtOf, grow, vNeck, throat, onArm, ringPts, add, mul, mv, taperLine } from "../base/wardrobe.mjs";
+import { person, SHAPE, ringsFor, skirtOf, grow, onArm, ringPts, add, mul, mv, taperLine } from "../base/wardrobe.mjs";
 import { colour, shade, shadeLow, folds, scatter, buttons, vline, hline, trousers, onSleeve, sleeves } from "../base/garments.mjs";
 import { arm, mixc } from "../base/limbs.mjs";
 import { blendReach, hanging } from "../base/moves.mjs";
@@ -61,33 +61,51 @@ export function makeWoman(o = {}) {
     id: o.id ?? "woman", kind: "woman", prop, handLen: .43, headSize: 1, skin: SK, hangOut: .16, neckR: .135, rings: ringsFor(prop, SHAPE.woman, { w: .98 }), waist: prop.hip + .36, skirtLen: 1.86, onePiece: true,
     top: { c, marks: (q) => shade(q.S, q.n, c.d, .45) + patch(q.S, -8, q.n * .62, 26, q.n * .1, 3) + patch(q.S, 34, q.n * .3, 15, q.n * .12, 8) + (q.st.wetArt === false ? "" : "")
       + crease(q.S, [[-34, .74], [-16, .66], [4, .69]], .8, q.w) + crease(q.S, [[30, .72], [12, .58], [2, .55]], .7, q.w) + crease(q.S, [[-52, .5], [-36, .3], [-30, .14]], .7, q.w) + crease(q.S, [[48, .46], [36, .26], [33, .12]], .7, q.w) + crease(q.S, [[-8, .3], [-4, .16], [-5, .06]], .6, q.w)
-      + vNeck(q, { h0: nk - .1, w: 62, pow: .3, skin: CH }) + bones(q, SK) },
+      + scoop(q, nk - .13, CH) },
     skirt: { rings: skirtOf([[0, .375, .305], [.1, .42, .35], [.35, .5, .43], [.7, .58, .5], [1, .65, .56]]), c, marks: (q) => shadeLow(q.Q, q.m, c.d, .42) + folds(q.Q, q.m, c.d, [-140, 140, 62, -68, 24, -30], .5, .12) + patch(q.Q, -12, q.m * .55, 16, q.m * .13, 12) + patch(q.Q, 40, q.m * .78, 13, q.m * .12, 17)
       + [-58, -36, -14, 9, 31, 54].map((f, i) => crease(q.Q, [[f, .03], [f * 1.05, .12], [f * 1.1 + 2, .2 + .16 * hash(i + 2)]], .62, q.w)).join("") + [[-24, .4], [16, .36], [46, .45]].map(([f, v]) => crease(q.Q, [[f, .97], [f * .97, .75], [f * .9, v]], .72, q.w)).join("") + hline(q.Q, q.m * .955, mixc(c.d, E.ink, .15), q.w * .4) },
     seamArt: (q, X) => shadeLow(X, X.n, c.d, .42) + (() => { const L = X.line([-88, -60, -30, 0, 30, 60, 88].map((f, i) => [X.at(3).mid + f, X.n * .52 + (i % 2 ? .06 : -.04)]), -.2); return L ? taperLine(L, q.w * .75, { a: 0, b: 0, col: ln }) : ""; })() + [-50, -26, -6, 18, 42].map((f, i) => crease(X, [[f, .5], [f * .98, .78], [f * .94, .98]], .5 + .1 * (i % 2), q.w)).join(""),
-    collar: (q) => ({ front: throat(q, { skin: CH, w: 60, up: .3 }) + underJaw(q, SK), open: true }),
-    arm: { widths: [.13, .125, .11, .085], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, over: { ...SLEEVE, cloth: () => c } },
-    bareLegs: true, leg: { top: { h: prop.hip + .1, w: .34, d: .24 }, r: [.17, .135, .095], hem: .97 }, legC: { f: SK.f, d: SK.s },
+    collar: (q) => ({ front: underJaw(q, SK, CH), open: true }),
+    arm: { widths: [.13, .125, .11, .085], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, over: { ...SLEEVE, cloth: () => c, inside: (z) => { const A = onArm(z); return [[.25, .3, .8, .05], [.4, -.5, .92, -.4], [.55, .6, .95, .5]].map(([a0, v0, a1, v1]) => { const m = A(a0, v0), e = A(a1, v1); return m && e ? taperLine([m.p, e.p], z.k * .012, { col: ln, a: .2, b: .6 }) : ""; }).join(""); } } },
+    bareLegs: true, leg: { top: { h: prop.hip + .1, w: .34, d: .24 }, r: [.17, .135, .095], hem: .97 }, legC: { f: SK.f, d: SK.s }, legOver: (q) => { const a = q.cam.px(q.J["knee" + q.a]), b = q.cam.px(q.J["ankle" + q.a]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [lerp(a[0], b[0], .97), lerp(a[1], b[1], .97)], p = (u, v) => `${R1(e[0] + d[0] * u * q.k - d[1] * v * q.k)} ${R1(e[1] + d[1] * u * q.k + d[0] * v * q.k)}`; return `<path d="M${p(-.06, -.066)}L${p(.05, -.07)}L${p(.05, .07)}L${p(-.06, .066)}Z" fill="${SK.f}"/>`; },
     foot: { w: .125, h: .165, ankle: .095, shaft: .095, up: .3, col: () => ({ f: SK.f, d: SK.s }), marks: (q) => (q.S === "L" ? shoe(q) : "") },
     head: headOf(womanHead, "woman"),
   });
 }
 const SLEEVE = { to: .56, widths: [.185, .2, .215, .235], cuff: .05 };
-function underJaw(q, SK) { const c = q.cam.px(q.J.neck), k = q.k, y = c[1], x = c[0]; return `<path d="${curve([[x - .13 * k, y - .3 * k], [x + .13 * k, y - .3 * k], [x + .135 * k, y - .1 * k], [x + .05 * k, y - .02 * k], [x - .06 * k, y - .07 * k], [x - .13 * k, y - .16 * k]], [0, 1])}" fill="${SK.s}" opacity=".55"/>`; }   // the shadow of the jaw on the throat
-function bones(q, SK) { const { S, n, w } = q, c = mixc(SK.s, E.ink, .35); return [-1, 1].map((g) => { const p = S.line([[g * 15, n * .93], [g * 30, n * .925], [g * 52, n * .95]], .1); return p ? taperLine(p, w * .55, { col: c, a: .3, b: .7 }) : ""; }).join(""); }
+function scoop(q, h0, CH) {   // the wide round neckline: skin above it, one soft line
+  const { S, n, iOf, w, k } = q, i0 = iOf(h0), m = clamp(S.at(n - 1).mid, -40, 40) * .4, L = Array.from({ length: 17 }, (_, j) => { const v = j / 8 - 1; return S.pt(m + v * 86, lerp(i0, n - .15, Math.abs(v) ** 2.6)); }), top = Array.from({ length: 9 }, (_, j) => S.pt(m + 86 - j * 21.5, n)), up = top.map((p) => [p[0], p[1] - .06 * k]);
+  return `<path d="M${[...L, ...up].map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L")}Z" fill="${CH.f}"/>` + taperLine(L, w * .95, { a: 0, b: 0 }) + taperLine(L.slice(2, -2).map((p) => [p[0], p[1] + .035 * k]), w * .4, { a: .2, b: .2, col: mixc(M.dressS, E.ink, .3) });
+}
+function underJaw(q, SK, CH) {   // neck and chest are one skin (no line where they meet) + the hand-cut shadow of the jaw
+  const c = q.cam.px(q.J.neck), k = q.k, y = c[1], x = c[0]; return `<path d="M${R1(x - .118 * k)} ${R1(y - .16 * k)}H${R1(x + .118 * k)}L${R1(x + .17 * k)} ${R1(y + .12 * k)}H${R1(x - .17 * k)}Z" fill="${CH.f}"/><path d="${curve([[x - .117 * k, y - .3 * k], [x + .117 * k, y - .3 * k], [x + .117 * k, y - .08 * k], [x + .05 * k, y + .01 * k], [x - .05 * k, y - .05 * k], [x - .117 * k, y - .15 * k]], [0, 1])}" fill="${mixc(CH.f, SK.s, .55)}"/>` + [-1, 1].map((g) => taperLine([[.05, .185], [.12, .15], [.21, .165]].map(([u, v]) => [x + g * u * k, y + v * k]), .013 * k, { col: mixc(SK.s, E.ink, .3), a: .3, b: .7 })).join("");   // + the collarbones
+}
 function shoe(q) {   // one flat white shoe: everything of the foot below a soft opening
   const { sole, cam, k } = q, up = (p, v) => cam.px([p[0], p[1] + v, p[2]]).slice(0, 2), T = [[.2, -1.5, .1], [.5, -1.15, .08], [.66, -.55, .03], [.7, 0, .01], [.66, .55, .03], [.5, 1.15, .08], [.2, 1.5, .1]].map(([u, v, z]) => up(sole(u, v), z)), lo = k * .5, a = T[0], b = T.at(-1), d = `M${T.map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L")}L${R1(b[0] + .3 * k)} ${R1(b[1] + lo)}L${R1(a[0] - .3 * k)} ${R1(a[1] + lo)}Z`;
   return `<path d="${d}" fill="${M.shoeW}"/><path d="${d}" fill="${M.shoeWS}" transform="translate(0 ${R1(.115 * k)})" opacity=".8"/><path d="${curve(T, [], false)}" fill="none" stroke="${E.ink}" stroke-width="${R1(Math.max(1.4, .014 * k))}"/>`;
 }
+
+// the same picture in half the bytes: a blob's outlines are written once (clip and form share them), polygons lose the points nobody sees and are written as steps
+const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
+function thin(d) {
+  if (/[^MLHVZ\d\s.,-]/.test(d)) return d; let out = "";
+  for (const part of d.split("M").slice(1)) {
+    const shut = part.includes("Z"), P = part.replace("Z", "").split("L").map((q) => q.trim().split(/[\s,]+/).map(Number)); if (P.some((q) => q.length !== 2 || q.some(Number.isNaN))) return d;
+    const K = [P[0]]; for (let i = 1; i < P.length; i++) { const a = K[K.length - 1], p = P[i], b = P[i + 1]; if (b) { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; if (Math.abs((p[0] - a[0]) * y - (p[1] - a[1]) * x) / l < .28 && l < 90) continue; } K.push(p); }
+    let x = Math.round(K[0][0] * 10), y = Math.round(K[0][1] * 10), s = `M${f1(x / 10)} ${f1(y / 10)}l`; for (let i = 1; i < K.length; i++) { const u = Math.round(K[i][0] * 10), v = Math.round(K[i][1] * 10), p = f1((u - x) / 10), q = f1((v - y) / 10); s += (i > 1 && p[0] !== "-" ? " " : "") + p + (q[0] === "-" ? "" : " ") + q; x = u; y = v; } out += s + (shut ? "z" : "");
+  }
+  return out || d;
+}
+export const slim = (svg) => svg.replace(/<clipPath id="(mb[a-z]+\d+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">(.*?)<\/g><\/defs>/g, (all, id, a, b) => (a === b ? `<defs><path id="${id}" d="${[...a.matchAll(/d="([^"]*)"/g)].map((m) => m[1]).join("")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>` : all)).replace(/ d="([^"]+)"/g, (all, d) => ` d="${thin(d)}"`);
 
 // ================= the frame round every pose: the head centre lands on (x, y)
 function stage(st, o, key, solids = []) {
   const k = o.k, tilt = o.tilt ?? .1, c0 = camera({ x: 0, y: 0, k, yaw: 0, tilt }), h0 = c0.px(solved(st).J.head), cam = camera({ x: o.x - h0[0], y: o.y - h0[1], k, yaw: 0, tilt }); cam.lt = o.lt ?? -1;
   st.headO = { ...o, k, yaw: o.yaw ?? 0, pitch: o.pitch ?? 0, roll: o.roll ?? 0 }; keep[key] = null;
   const R = scene([st], solids, cam), J = solved(st).J, px = (n) => cam.px(J[n]).slice(0, 2), sd = (n) => { const a = px(n + "L"), b = px(n + "R"); return a[0] < b[0] ? [a, b] : [b, a]; }, gp = (S) => { const h = st.hands?.[S], w = cam.px(J["wrist" + S]), a = h?.aim ? cam.dir(h.aim) : [0, 1]; return [w[0] + a[0] * st.P.handLen * .5 * k, w[1] + a[1] * st.P.handLen * .5 * k]; };
-  const art = key === "woman" ? R.svg + ["L", "R"].filter((S) => !st.hide?.[S]).map((S) => { const a = cam.px(J["elbow" + S]), b = cam.px(J["wrist" + S]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .3 * k) return ""; const d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-d[1], d[0]], q = (u, v) => `${R1(b[0] + d[0] * u * k + n[0] * v * k)} ${R1(b[1] + d[1] * u * k + n[1] * v * k)}`; return `<path d="M${q(-.09, -.052)}L${q(.06, -.052)}L${q(.06, .052)}L${q(-.09, .052)}Z" fill="${st.P.skin(st).f}"/>`; }).join("") : R.svg;   // a bare wrist: no line between arm and hand
+  const art = key === "woman" ? R.svg + ["L", "R"].filter((S) => !st.hide?.[S]).map((S) => { const a = cam.px(J["elbow" + S]), b = cam.px(J["wrist" + S]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .3 * k) return ""; const d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-d[1], d[0]], q = (u, v) => `${R1(b[0] + d[0] * u * k + n[0] * v * k)} ${R1(b[1] + d[1] * u * k + n[1] * v * k)}`; return `<path d="M${q(-.22, -.056)}L${q(.13, -.062)}L${q(.13, .062)}L${q(-.22, .056)}Z" fill="${st.P.skin(st).f}"/>`; }).join("") : R.svg;   // a bare wrist: no line between arm and hand
   const hs = [gp("L"), gp("R")].sort((a, b) => a[0] - b[0]), sh = sd("shoulder"), so = [cam.px(J.ballL), cam.px(J.ballR)].map((p) => p.slice(0, 2)).sort((a, b) => a[0] - b[0]), wr = sd("wrist");
-  return { cam, svg: art, R, J, at: { ...(keep[key] ?? {}), handL: hs[0], handR: hs[1], shoulderL: sh[0], shoulderR: sh[1], soleL: so[0], soleR: so[1], wristL: wr[0], wristR: wr[1] } };
+  return { cam, svg: slim(art), R, J, at: { ...(keep[key] ?? {}), handL: hs[0], handR: hs[1], shoulderL: sh[0], shoulderR: sh[1], soleL: so[0], soleR: so[1], wristL: wr[0], wristR: wr[1] } };
 }
 
 // ================= THE GIRL: she faces us, so HER right hand (R) is on screen left
@@ -104,7 +122,7 @@ export function girlBody(pose, o0 = {}) {
   const lap = within(st, "L", { p: W(.42, -1.76, .5), aim: [-.5, -.7, .4], palm: [-.2, -.4, -1], pose: "relax", pole: [.8, -.3, -.5] });
   if (up > 0) { const on = sm(.55, 1, up), w = Math.sin(t * 11.5) * on, g = (14 + 17 * w) * Math.PI / 180, wv = within(st, "L", { p: W(.98 + .06 * w, -.5 - .015 * Math.abs(w), .3), aim: [Math.sin(g), Math.cos(g), .1], palm: [-.1, 0, 1], pose: "palm", pole: [1, -.8, .1] }); blendReach(st, "L", lap, wv, up, { arc: 0, via: [.28, 0, .25], aimVia: [.2, .2, .9] }); } else reach(st, "L", lap.p, lap);
   const pitch = (o.pitch ?? 0) + 7 * sink, roll = (o.roll ?? 0) + 3 * up * (1 - sink) + 1.2 * Math.sin(t * .9), S = stage(st, { ...o, y: o.y + .1 * o.k * sink + .012 * o.k * br, pitch, roll }, "girl");
-  return { svg: S.R.svg, back: "", front: S.R.svg, at: S.at, notes: S.R.notes, cam: S.cam };
+  return { svg: S.svg, back: "", front: S.svg, at: S.at, notes: S.R.notes, cam: S.cam };
 }
 
 // ================= THE YOUNG WOMAN
@@ -114,7 +132,7 @@ export function womanBody(pose, o0 = {}) {
   const W = (st) => (x, y, z) => { const h = solved(st).J.head; return [h[0] + x, h[1] + y, h[2] + z]; };
   if (pose === "behindHim") {
     const st = standing(P, { t, yaw: o.bodyYaw ?? 6, pose: { root: [0, p.hip - .014, 0], breath: br, breathAmp: .02, bend: 3 } }), w = W(st), h = hanging(st, "R", {}), wv = Math.sin(t * 7.2) * sm(.6, 1, u) * (.55 + .45 * Math.sin(t * 1.1 + 1)), g = (-10 + 9 * wv) * Math.PI / 180;
-    if (u > 0) { const up = within(st, "R", { p: w(-.4 + .02 * wv, -.8, .62), aim: [Math.sin(g), Math.cos(g), .12], palm: [.12, 0, 1], pose: "palm", pole: [.55, -1, -.1] }); blendReach(st, "R", h, up, u, { arc: 0, via: [-.1, 0, .3], aimVia: [0, .1, 1] }); }
+    if (u > 0) { const up = within(st, "R", { p: w(-.4 + .02 * wv, -.8, .62), aim: [Math.sin(g), Math.cos(g), .12], palm: [.12, 0, 1], pose: "palm", pole: [.55, -1, -.1] }); blendReach(st, "R", h, up, u, { arc: 0, via: [-.1, 0, .3], aimVia: [0, .1, 1] }); } st.covered = true;   // only the upper body is in the picture
     S = stage(st, { ...o, y: o.y + .008 * k * br }, "woman");
   } else if (pose === "stand") {
     // her left foot (screen right, shod) carries her; the bare one rests a little forward, heel light
