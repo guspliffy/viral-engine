@@ -9,7 +9,7 @@ const { M, E, INK, mix, hash, lerp, clamp } = TU;
 // ================================================================ the kit (legend-tu-hut2.mjs uses it too)
 const mid = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 // round logs on a face (u along the log, v across): three wood tones, a lit back, a hard shadow belly, grain, knots, cracks, a dark gap with moss. o { n, seed, w (ink), gr (grain strokes a log), moss 0..1, dim 0..1, knots }
-export const logs = (...a) => { const p = prec(1), s = logs_(...a); prec(p); return s; };
+export function logs(...a) { const p = prec(1), s = logs_(...a); prec(p); return s; }
 function logs_(q, o = {}) {
   const f = Array.isArray(q) ? face(q) : q, n = o.n ?? 10, sd = o.seed ?? 1, w = o.w ?? 5, dim = o.dim ?? 0, dk = (c) => (dim ? mix(c, M.dark, dim) : c), S = o.steps ?? 7;
   const cut = Array.from({ length: n + 1 }, (_, i) => (i === 0 || i === n ? i / n : (i + jit(sd + i * 3.7, 0.11)) / n)), row = (v, s, a) => Array.from({ length: S + 1 }, (_, i) => f(i / S, v + (i && i < S ? jit(s + i * 1.7, a / n) : 0)));
@@ -25,7 +25,7 @@ function logs_(q, o = {}) {
   return fill(f.d, c) + fill(T[1], mix(c, d, 0.24)) + fill(T[2], mix(c, l, 0.2)) + fill(lit, mix(c, l, 0.62), 0.7) + fill(sh, mix(c, d, 0.85), 0.92) + line(gr, mix(d, INK, 0.42), w * 0.5, 0.85) + line(hi, l, w * 0.42, 0.6) + fill(kn, mix(d, INK, 0.45)) + line(knL, mix(d, INK, 0.4), w * 0.45, 0.85) + fill(cr, mix(d, INK, 0.5)) + fill(gap, mix(INK, d, 0.18)) + fill(mo, mc) + fill(moL, mix(mc, l, 0.22)) + (o.over ? clip(f.d, o.over) : "");
 }
 // boards on a face: dir "v" = boards run along v, "h" = along u. o { n, seed, c d l, w, joints 0..1, nails, gr, over }
-export const boards = (...a) => { const p = prec(1), s = boards_(...a); prec(p); return s; };
+export function boards(...a) { const p = prec(1), s = boards_(...a); prec(p); return s; }
 function boards_(q, o = {}) {
   const f = Array.isArray(q) ? face(q) : q, V = o.dir !== "h", n = o.n ?? 8, sd = o.seed ?? 2, w = o.w ?? 4.5, at = (a, b) => (V ? f(a, b) : f(b, a)), c = o.c ?? M.floor, d = o.d ?? M.floorD, l = o.l ?? M.floorL; const cut = o.cuts ?? Array.from({ length: n + 1 }, (_, i) => (i === 0 || i === n ? i / n : (i + jit(sd + i * 3.1, 0.16)) / n)), T = ["", "", ""];
   let gaps = "", gr = "", hi = "", kn = "", nl = "", edge = ""; for (let i = 0; i < n; i++) { const a = cut[i], b = cut[i + 1], h = b - a, s = sd * 17 + i * 23; T[Math.floor(hash(s) * 3)] += P([at(a, 0), at(b, 0), at(b, 1), at(a, 1)]); if (i) { gaps += O([0, 0.25, 0.5, 0.75, 1].map((u, j) => at(a + (j % 4 ? jit(s + j, 0.035) * h : 0), u))); edge += seg(at(a + h * 0.07, 0.01), at(a + h * 0.07, 0.99)); }
@@ -35,7 +35,7 @@ function boards_(q, o = {}) {
   return fill(f.d, c) + fill(T[1], mix(c, d, 0.3)) + fill(T[2], mix(c, l, 0.22)) + line(edge, mix(c, l, 0.7), w * 0.6, 0.55) + fill(kn, mix(d, INK, 0.4)) + line(gr, mix(d, INK, 0.3), w * 0.42, 0.75) + line(hi, l, w * 0.4, 0.6) + (o.over ? clip(f.d, o.over) : "") + line(gaps, mix(INK, d, 0.12), w) + fill(nl, INK);
 }
 // a squared timber from a to b, wa -> wb px thick. lit -1 / 1 = the bright side; under px = its dark underside on the other side; n = grain strokes
-export const beam = (...a) => { const p = prec(1), s = beam_(...a); prec(p); return s; };
+export function beam(...a) { const p = prec(1), s = beam_(...a); prec(p); return s; }
 function beam_(ax, ay, bx, by, wa, wb = wa, o = {}) {
   const L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, sd = o.seed ?? Math.round(ax + by), w = o.w ?? 6, dim = o.dim ?? 0, dk = (z) => (dim ? mix(z, M.dark, dim) : z), c = dk(o.c ?? M.beam), l = dk(o.l ?? M.beamL), d = dk(o.d ?? M.beamD), lit = o.lit ?? -1;
   const at = (u, v) => [lerp(ax, bx, u) + nx * lerp(wa, wb, u) * v, lerp(ay, by, u) + ny * lerp(wa, wb, u) * v], N = Math.max(3, Math.round(L / 130)), side = (v, a = 0.03) => Array.from({ length: N + 1 }, (_, i) => at(i / N, v + (i && i < N ? jit(sd + i * 3 + v * 9, a) : 0))), strip = (v0, v1, a) => C([...side(v0, 0), ...side(v1, a).reverse()], true, 0.35);
@@ -45,7 +45,7 @@ function beam_(ax, ay, bx, by, wa, wb = wa, o = {}) {
   return u + form(C([...side(-0.5), ...side(0.5).reverse()], true, 0.12), c, w, fill(strip(lit * 0.52, lit * 0.33, 0.05), mix(c, l, 0.75), 0.9) + fill(strip(-lit * 0.54, -lit * 0.24, 0.07), mix(c, d, 0.8), 0.9) + fill(kn, mix(d, INK, 0.4)) + line(gr, mix(d, INK, 0.35), w * 0.4, 0.8) + line(gl, l, w * 0.4, 0.7) + (o.over ?? ""), sd);
 }
 // field stones inside a shape d; box = its bounds, sz = height of a course. o { seed, lit: [x, y, r, a] (fire on them), dim }
-export const stones = (...a) => { const p = prec(1), s = stones_(...a); prec(p); return s; };
+export function stones(...a) { const p = prec(1), s = stones_(...a); prec(p); return s; }
 function stones_(d, [x0, y0, x1, y1], sz, o = {}) {
   const sd = o.seed ?? 4, w = o.w ?? 5, dim = o.dim ?? 0, dk = (c) => (dim ? mix(c, M.dark, dim) : c), T = ["", "", "", ""], S = dk(M.stone), D = dk(M.stoneD), L = dk(M.stoneL); let sh = "", hi = "", sp = "", y = y0, r = 0, rim = "";
   while (y < y1) { const h = sz * (0.8 + 0.45 * hash(sd + r * 3)), yb = y + h; let x = x0 - sz * hash(sd + r * 7), i = 0; while (x < x1) { const wd = sz * (0.95 + 1.15 * hash(sd + r * 11 + i * 3)), s = sd + r * 37 + i * 5, m = sz * 0.05, j = (z) => jit(s + z, sz * 0.07), p = [[x + m + sz * 0.12, y + m + j(1)], [x + wd * 0.5, y + m + j(2) - sz * 0.02], [x + wd - m - sz * 0.12, y + m + j(3)], [x + wd - m, y + h * 0.35 + j(4)], [x + wd - m + j(9) * 0.4, y + h * 0.72], [x + wd - m - sz * 0.14, yb - m + j(5)], [x + wd * 0.45, yb - m + j(6)], [x + m + sz * 0.13, yb - m + j(7)], [x + m, y + h * 0.6 + j(8)], [x + m + j(10) * 0.4, y + h * 0.3]];
@@ -104,12 +104,13 @@ const put = (list) => list.map((b) => (b.sh ?? "") + b.svg).join("");
 const rinds = (l) => l.map(([x, y, k, a, v]) => TR.contact({ x, y: y + 16 * k, w: 110 * k, h: 24 * k, a: 0.35 }) + TR.rind({ x, y, k, ang: a, v }).svg).join("");
 // ================================================================ views, screen px (y of key-I1 x 1.4286)
 const VIEWS = {};
-VIEWS.TABLE = (X) => {
-  const st = X.stage, Lr = lampRing(X.lampAt[0], X.lampAt[1], 1.1), cold = X.moon;
+// the wall every TABLE shot sees, down to yb (ROOM shows the floor under it)
+export function roomBack(X, yb = 1500, room = false) {
+  void room; const st = X.stage, Lr = lampRing(X.lampAt[0], X.lampAt[1], 1.1), cold = X.moon;
   // roof: boards, then the cross beam with the tally marks, then the three long beams
   let b = boards([[-300, -200], [1380, -200], [986, 280], [114, 280]], { n: 17, seed: 5, c: mix(M.plank, M.plankD, 0.35), d: M.plankD, l: M.plank, w: 4.5, gr: 4, knots: 0.2 }) + fill(P([[-300, -200], [1380, -200], [1100, 60], [20, 60]]), M.dark, 0.4) + fill(P([[60, 226], [1030, 226], [986, 280], [114, 280]]), M.dark, 0.35);
-  b += logs([[114, 272], [990, 272], [990, 1500], [114, 1500]], { n: 17, seed: 3, dim: 0.3, gr: 8, moss: 0.12, l: mix(M.wallL, M.wall, 0.35), over: X.lampA > 0.01 ? pool(X.lampAt[0] - 20, X.lampAt[1], X.poolR, X.lampA * X.fl * (TU.threat() > 0.3 ? 1 : 0.55)) : "" });
-  b += logs([[-160, -30], [114, 272], [114, 1500], [-160, 1880]], { n: 17, seed: 8, w: 4.5, dim: 0.42, gr: 3, knots: 0.3, moss: 0.1 }) + line(seg([114, 262], [114, 1500]), INK, 9) + fill(P([[114, 272], [150, 272], [140, 1500], [114, 1500]]), INK, 0.28);
+  b += logs([[114, 272], [990, 272], [990, yb], [114, yb]], { n: 17, seed: 3, dim: 0.3, gr: 7, moss: 0.12, l: mix(M.wallL, M.wall, 0.35), over: X.lampA > 0.01 ? pool(X.lampAt[0] - 20, X.lampAt[1], X.poolR, X.lampA * X.fl * (TU.threat() > 0.3 ? 1 : 0.55)) : "" });
+  b += logs([[-160, -30], [114, 272], [114, yb], [-160, yb + 380]], { n: 17, seed: 8, w: 4.5, dim: 0.42, gr: 3, knots: 0.3, moss: 0.1 }) + line(seg([114, 262], [114, 1500]), INK, 9) + fill(P([[114, 272], [150, 272], [140, 1500], [114, 1500]]), INK, 0.28);
   b += windowBox(X, [[-60, 366], [40, 392], [40, 668], [-60, 690]], { fw: 0.32, fh: 0.09, w: 5 }) + "";
   b += beam(-110, 26, 1200, 26, 62, 62, { seed: 31, c: mix(M.beam, M.beamD, 0.5), n: 8, dim: 0.2 }) + beam(4, 158, 1094, 158, 58, 58, { seed: 33, n: 14, knots: 2, under: 12, over: tally(452, 142, TALLY[st], 33) });
   b += beam(28, -40, 298, 276, 100, 66, { seed: 12, n: 10, lit: 1, under: 0 }) + beam(548, -40, 547, 278, 96, 64, { seed: 14, n: 9, lit: 1 }) + beam(1030, -40, 788, 276, 108, 72, { seed: 16, n: 10, lit: -1 });
@@ -119,17 +120,19 @@ VIEWS.TABLE = (X) => {
   b += shelfBoard(138, 652, y1, 20, { br: [604, 186], seed: 6 }) + cheeses([[243, 64, 2, 1], [394, 60, 1, 3], [545, 62, 3 - (st === 3 ? 1 : 0), 4]], y1, st) + cheeses([[244, 46, 0, 2, 58], [372, 54, 0, 5, 54]], y1, st) + (st >= 2 ? rindsOn(st, y1) : "");
   b += TR.ladle({ x: 710, y: 440, k: 1, sway: 1.2 * Math.sin(X.t * 0.9) + X.shake * 3 }).svg + shelfBoard(664, 758, 818, 24, { br: [742], seed: 12 });
   // the hearth at the right edge: hood, mantel, black mouth, kettle, fire
-  const F = X.fire, flick = X.fl, mouth = P([[916, 540], [1240, 526], [1240, 1500], [916, 1500]]); b += stones(P([[1052, 176], [1240, 90], [1240, 512], [906, 512]]), [880, 90, 1240, 512], 74, { seed: 6, over: fill(P([[1052, 176], [1090, 160], [950, 512], [900, 512]]), M.stoneL, 0.25) + (X.lampA > 0.01 ? pool(X.lampAt[0], X.lampAt[1], X.poolR * 0.7, X.lampA * 0.8) : "") });
-  b += stones(P([[886, 520], [968, 520], [968, 1500], [886, 1500]]), [880, 520, 970, 1500], 72, { seed: 9 }) + form(mouth.replace("M916", "M966").replace("M966 540", "M966 540"), mix(M.soot, INK, 0.5), 6, stonesIn(966, 540, 1240, 960) + fill(quad(960, 540, 1240, 640), INK, 0.6));
+  const F = X.fire, mouth = P([[916, 540], [1240, 526], [1240, yb], [916, yb]]); b += stones(P([[1052, 176], [1240, 90], [1240, 512], [906, 512]]), [880, 90, 1240, 512], 74, { seed: 6, over: fill(P([[1052, 176], [1090, 160], [950, 512], [900, 512]]), M.stoneL, 0.25) + (X.lampA > 0.01 ? pool(X.lampAt[0], X.lampAt[1], X.poolR * 0.7, X.lampA * 0.8) : "") });
+  b += stones(P([[886, 520], [968, 520], [968, yb], [886, yb]]), [880, 520, 970, yb], 72, { seed: 9 }) + form(mouth.replace("M916", "M966").replace("M966 540", "M966 540"), mix(M.soot, INK, 0.5), 6, stonesIn(966, 540, 1240, 960) + fill(quad(960, 540, 1240, 640), INK, 0.6));
   if (F > 0.02) { const f = logFire(X.t, { x: 1072, y: 884, w: 270, h: 300, power: lerp(0.15, 0.85, F), seed: 3, halo: 0.9, cols: { log: M.beam } }); b += clip(quad(966, 540, 1240, 1500), f.glow + f.svg); } else b += fill(quad(966, 846, 1240, 900), mix(M.stoneD, M.dark, 0.5)) + (X.embers > 0.02 ? emberDots(X, 1070, 866, 120, 16) : "");
   b += clip(quad(966, 520, 1240, 1500), kettle({ x: 1050, y: 596, r: 66, swing: 1.4 * Math.sin(X.t * 0.7), chain: 90 })) + beam(872, 520, 1240, 490, 52, 56, { seed: 40, n: 8, under: 14 }) + TR.jar({ x: 968, y: 490, k: 0.78, v: 0 }).svg + TR.jar({ x: 1042, y: 484, k: 0.92, v: 1 }).svg;
   const L = hung(X, ...Lr, 1.1); b += L.svg; b += panes([[176, 700], [330, 800], [330, 1240], [176, 1080]], 0.13 * cold);
-  // the table
+  return { b, L, at: { lamp: L.at.flame, beam: [547, 158], tally: [452, 158], window: [0, 520], hearth: [1078, 800], shelf: [390, y1] } }; }
+VIEWS.TABLE = (X) => {
+  const st = X.stage, cold = X.moon, { b, at } = roomBack(X);
   const T = tableTop(X, 1450, 1810, 56, { cuts: [0, 0.1, 0.36, 0.66, 0.86, 1], after: cold > 0.02 ? panes([[90, 1470], [360, 1462], [470, 1700], [130, 1730]], 0.24 * cold) : "" });
   const fl = st === 0 ? [0.0, 0, 0, 0] : [0, 0, 0, 0], B = [bowlAt(X, 0, 141, 1540, 94, { fill: fl[0] }), bowlAt(X, 1, 543, 1484, 94), bowlAt(X, 2, 927, 1517, 93), bowlAt(X, 3, 131, 1684, 76)], pt = { sh: contact({ x: 350, y: 1762, w: 290, h: 58 }), ...TR.pot({ x: 357, y: 1622 + hop(X, 7), r: 113, fill: [0.85, 0.7, 0.3, 0.12, 0][st], steam: st < 2 ? 1 : 0, t: X.t }) };
   const food = [contact({ x: 705, y: 1768, w: 280, h: 48 }) + TR.loaf({ x: 710, y: 1698 + hop(X, 9), k: 1 }).svg + contact({ x: 924, y: 1716, w: 230, h: 60 }) + TR.cheeseWheel({ x: 931, y: 1662 + hop(X, 11), r: 100, cut: true, seed: 4 }).svg, contact({ x: 745, y: 1726, w: 170, h: 40 }) + TR.loaf({ x: 750, y: 1684, k: 0.62 }).svg + rinds([[930, 1680, 1, 8, 0]]), rinds([[700, 1700, 1.05, -8, 0], [900, 1676, 1, 24, 1], [840, 1752, 0.95, 200, 2]]), rinds([[720, 1716, 0.95, 14, 2], [930, 1690, 0.9, -20, 3]]), rinds([[900, 1712, 0.8, 30, 3]])][st];
   const crumbs = fill(Array.from({ length: 14 }, (_, i) => oval(590 + 420 * hash(i * 3 + 1), 1600 + 180 * hash(i * 5 + 2), 2.4 + 2.6 * hash(i), 1.8 + 1.6 * hash(i))).join(""), M.crumb, 0.8);
-  return { back: b, table: T.svg, things: X.things === false ? "" : put([B[1], B[0], B[2]]) + crumbs + food + put([pt, B[3]]), front: "", light: lightLayer(X, { fireAt: [1080, 800, 520] }), at: { lamp: L.at.flame, bowls: B.map((q) => q.at.rim), bowl: B[1].at.rim, pot: pt.at.rim, beam: [547, 158], tally: [452, 158], window: [0, 520], hearth: [1078, 800], shelf: [390, y1], table: [540, 1630], tableEdge: [540, 1810] } };
+  return { back: b, table: T.svg, things: X.things === false ? "" : put([B[1], B[0], B[2]]) + crumbs + food + put([pt, B[3]]), front: "", light: lightLayer(X, { fireAt: [1080, 800, 520] }), at: { ...at, bowls: B.map((q) => q.at.rim), bowl: B[1].at.rim, pot: pt.at.rim, table: [540, 1630], tableEdge: [540, 1810] } };
 };
 // two rails and rungs from the foot (x0, y0) to the top (x1, y1); wd = half width at foot, top
 export const ladder = (x0, y0, x1, y1, wd0, wd1, n, o = {}) => { let r = ""; const th = o.th ?? 34; for (let i = 0; i < n; i++) { const u = (i + 0.6) / n, x = lerp(x0, x1, u), y = lerp(y0, y1, u), w = lerp(wd0, wd1, u); r += beam(x - w - th * 0.5, y + jit(i * 3, 4), x + w + th * 0.5, y + jit(i * 5, 4), th * 0.72, th * 0.72, { seed: 50 + i, n: 4, w: o.w ?? 5, c: mix(M.beam, M.beamL, 0.35), dim: o.dim ?? 0, knots: 0 }); } return r + [-1, 1].map((q) => beam(x0 + q * wd0, y0, x1 + q * wd1, y1, th, th * 0.9, { seed: 44 + q, n: 8, w: o.w ?? 5, lit: q, dim: o.dim ?? 0, c: mix(M.beam, M.beamL, 0.2) })).join(""); };
@@ -176,7 +179,7 @@ export { stonesIn, rinds, bowlAt, put, hop, sway };
 // ================================================================
 const D = { lamp: { lamp: [1, 1, 0], moon: [0, 0, 0], fire: [0.55, 1, 0] }, }; void D;
 const DEF = { lamp: { lamp: 1, moon: 0, fire: 0.6, embers: 1, sun: 0 }, moon: { lamp: 0.9, moon: 1, fire: 0, embers: 0.4, sun: 0 }, fire: { lamp: 0.35, moon: 0.2, fire: 1, embers: 1, sun: 0 }, ember: { lamp: 0, moon: 0.8, fire: 0, embers: 0.5, sun: 0 }, dawn: { lamp: 0, moon: 0.25, fire: 0, embers: 0.15, sun: 1 }, sun: { lamp: 0, moon: 0, fire: 0, embers: 0, sun: 1 } };
-const LAMPS = { SEW: [180, 520], TABLE: [825, 395], ROOM: [825, 395], BOY: [560, 620], WALL: [900, 420], BOWL: [560, 640], BREAD: [560, 420], FREEZE: [540, 700] };
+const LAMPS = { UP: [880, 900], BACKS: [560, 470], HEARTH: [540, 1100], DOORFRONT: [540, 900], SEW: [180, 520], TABLE: [825, 395], ROOM: [825, 395], BOY: [560, 620], WALL: [900, 420], BOWL: [560, 640], BREAD: [560, 420], FREEZE: [540, 700] };
 export const VIEW_NAMES = () => [...Object.keys(VIEWS), ...Object.keys(V2)];
 export function hut(view, o = {}) {
   const f = VIEWS[view] ?? V2[view]; if (!f) throw new Error(`doll hut: no view "${view}" (have ${VIEW_NAMES().join(", ")})`);
