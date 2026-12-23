@@ -10,7 +10,7 @@
 //   gulp 0..1  a lump that goes down the throat. MASTER: pass gulp for the WHOLE shot (0 before, 1 after) and lift the chin (pitch -18): the lifted chin lays the beard aside and bares the throat; bare 0..1 sets that by hand. SECOND: his Adam's apple jumps.
 //   hat: false = master without the hat (bald, a thin grey fringe).      tear 0..1: .3 = it wells, 1 = it has run down (boy, all others too)
 //   light: 1 | -1 = the lamp stands at screen right / left; rim: a colour = a hard light edge on the side away from the lamp;   past(t) -> { x, y, roll } = the head earlier (beard and locks lag)
-//   at = { crown, top (hat), chin, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, beard (its tip), throat } screen px.        Weight: 14 to 34 KB
+//   at = { crown, top (hat), chin, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, beard (its tip), throat } screen px.        Weight: 25 KB, the master 45
 // ===================================================================
 import * as TU from "../../legend-tu-look.mjs";
 import { logHead } from "../../limbs.mjs";
@@ -191,7 +191,7 @@ function head(o, G) {
       g += wrinkles(X, q, K, a, front, who);
       if (who === "boy") for (let i = 0; i < 15; i++) { const sd = i % 2 ? 1 : -1, r = i >> 1, lon = sd * (12 + 6.5 * (r % 4) + 3 * hash(i)), y = .1 + .028 * (r % 3) + .012 * hash(i * 3), z = .44, p = P3(z * Math.sin(lon * D2R) * .86, y, z * Math.cos(lon * D2R)); if (p[2] > .16) g += oval(p[0], p[1], .0085 * k, .0075 * k, M.freck, .85); }
       if (who === "second" && !small) { let d = ""; for (let i = 0; i < 26; i++) { const u = i / 25, lon = lerp(-58, 58, u) + 4 * hash(i), y = .4 + .035 * Math.cos((u - .5) * 3) + .035 * (hash(i * 2.7) - .5) * 2 + jaw * .8, p = P3(.33 * Math.sin(lon * D2R), y, .36 * Math.cos(lon * D2R)); if (p[2] > .1) d += `M${R1(p[0])} ${R1(p[1])}l${R1(.004 * k)} ${R1(.012 * k)}`; } g += `<path d="${d}" stroke="${C.hairS}" stroke-width="${R1(li * .6)}" stroke-linecap="round" opacity=".7"/>`; }
-      const nz = nose(nb, keyed([...G.nw, G.nw[2], G.nw[2]], a), q, who), mt = mouth(K("mouth"), X, talk, q, who, G, t); at.nose = Pf(nb[5]);
+      const nz = nose(nb, keyed([...G.nw, G.nw[2], G.nw[2]], a), q, who), mt = mouth(K("mouth"), X, talk, q, who, G, t); at.nose = Pf(nb[4]);
       if (who === "master") { const B = beardOf(); beard = B.svg; at.beard = B.tip; f += clip(skD, g) + beard + mt.svg + mt.must + nz + br; }
       else f += clip(skD, g + mt.svg) + mt.must + nz + br;
       const tv = o.tear ?? X.tear; if (tv > 0 && tv < 1.001) for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) if (key === "eyeN" || (o.tearSide === "both" && a < 50)) f += tearOf(K(key), side, tv, Pf, k, C);

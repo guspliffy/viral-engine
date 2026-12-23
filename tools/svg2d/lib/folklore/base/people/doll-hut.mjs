@@ -64,7 +64,7 @@ export function makeSecond(o = {}) {
       for (const g of [-1, 1]) s += [[36, 0.34, 28, 0.6], [54, 0.45, 40, 0.74]].map(([p, i, r, j]) => vline(S, (u) => g * lerp(p, r, u), n * i, n * j, dk, w * 0.7, { a: 0.4, b: 0.6 })).join("") + vline(S, (u) => g * lerp(32, 25, u), n * 0.3, n * 0.62, M.smockL, w * 1.1, { a: 0.5, b: 0.5 }) + stitches(S, Array.from({ length: 6 }, (_, i) => [g * lerp(40, 74, i / 5), n * (0.86 - 0.05 * i / 5)]), M.stitch, 0.014 * k, k);
       s += hline(S, n * 0.052, M.stitch, 0.015 * k) + solidLine(S, Array.from({ length: 49 }, (_, i) => [-180 + 7.5 * i, n * (i % 2 ? 0.072 : 0.108)]), M.stitch, 0.014 * k) + hline(S, n * 0.128, M.stitch, 0.013 * k) + [-150, 150, 8, -40, 44].map((f, i) => vline(S, (u) => f + 5 * u * (i % 2 ? 1 : -1), n * 0.14, n * (0.34 + 0.05 * (i % 3)), dk, w * 0.7, { a: 0, b: 0.7 })).join("");
       return s; } },
-    collar: (q) => standCollar(q, sh, { h: 0.1 * z, gap: 17 }),
+    collar: (q) => standCollar(q, sh, { h: 0.09 * z, gap: 9 }),
     arm: { widths: sc([0.215, 0.215, 0.195, 0.15], z), cloth: () => sm, cuff: 0.03 * z, ...sleeve(sm, M.smockL, cuff) },
     leg: trousers(prop, { up: 0.12 * z, w: 0.44 * z, d: 0.33 * z, r: sc([0.255, 0.2, 0.175], z), hem: o.barefoot ? 0.84 : 0.92 }), legC: { f: mixc(M.trous, M.trousS, 0.35), d: M.trousS },
     foot: feet(z, o.barefoot, 0.165, 0.25, M, SK), head: headOf("second"),

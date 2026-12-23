@@ -18,7 +18,7 @@
 //   CLOSE-UPS      PP.bigFoot({ x, y (ball of the foot on the rung), k 400, t, straw 0..1 }) -> { svg, at.cuff, at.toe }      the rung belongs to the set, draw it before
 //                  PP.fourHands({ t, u 0..1 ashamed, light 0..1, x, y }) -> { svg, at }      PP.snatch({ u 0..1, bread: [x, y], t }) -> { back, front, at }: bread is drawn between back and front, at.bread moves with them from u .7
 //   PP.straw(p, ang, n, len, k, seed, t) -> svg   a tuft of straw (cuffs)
-//   Ranges proven: yaw -90..90 and 130..180, all expressions at 0, 40, 85, all poses. Weight 45 to 90 KB a person.
+//   Ranges proven: yaw -90..90 and 130..180, all expressions at 0, 40, 85, all poses. Weight a person: boy 55 to 70 KB, second 66 to 82, master 84 (table) to 102 (standing, over the 90 budget). 26: copy the hands of the proof ("26 push").
 // ===================================================================
 import * as TU from "./legend-tu-look.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
@@ -26,6 +26,7 @@ import { standing, hang, footAt } from "./folklore/base/stand.mjs";
 import "./folklore/base/moves.mjs";   // first, or the base imports itself in a circle
 import { walkPose } from "./folklore/base/moves-ground.mjs";
 import { gripOf } from "./folklore/base/limbs.mjs";
+import { logArm, logHand, logLeg } from "./limbs.mjs";
 import { MAKE } from "./folklore/base/people/doll-hut.mjs";
 import { blinkAt, curve, brush, line, fillP } from "./folklore/cast/tu-heads.mjs";
 import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
@@ -42,8 +43,13 @@ function lit(L, fn) {   // the lit tones take the colour of the lamp, the shadow
 const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"\/>(?=(?:<clipPath id="\1c"><use href="#\1"\/><\/clipPath>)?<g clip-path="url\(#\1c\)">)/g, (m, id, tone) => `<use href="#${id}" fill="${col}"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${R1(d)}" y="${R1(-Math.abs(d) * 0.3)}" fill="${tone}"/></g>`).replace(/(<g clip-path="url\(#(mbh[^"]+)c\)">)(?=<use href="#\2")/g, "$1");
 
 // the base writes every body twice (clip + form) and every hull in absolute numbers: written once and in short steps the same picture weighs a third
-const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
+const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
+// points that lie on the line between their neighbours (less than .3 px off) are left out
+const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 3) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
 const slim = (svg) => svg.replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
+
+// a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
+const once = (svg) => { const seen = new Set(), first = (m, id) => (seen.has(id) ? "" : (seen.add(id), m)); return svg.replace(/<defs><path id="([^"]+)" d="[^"]*"\/><\/defs>/g, first).replace(/<clipPath id="([^"]+)">.*?<\/clipPath>/g, first).replace(/<path id="([^"]+)" [^>]*\/>(?!<\/defs>)/g, (m, id) => (first(m, id) ? m : `<use href="#${id}"/>`)); };
 
 // ---------- one person set up in the world. K = px per hh of the scene's camera
 function setUp(who, o, K, id, camY) {
@@ -95,7 +101,7 @@ export function person(who, o = {}) {
 export function group(L) {
   const K = L[0].k; return lit(L[0].light, () => {
     const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
-    let svg = scene(us.map((u) => u.st), [], cam).svg; svg = slim(svg); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); return { back: "", front: svg, hands: "", svg, people: us.map((u, i) => points(u, cam, heads[i])) };
+    let svg = scene(us.map((u) => u.st), [], cam).svg; svg = once(slim(svg)); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); return { back: "", front: svg, hands: "", svg, people: us.map((u, i) => points(u, cam, heads[i])) };
   });
 }
 export function shadowMan(who, o = {}) {
@@ -121,6 +127,8 @@ function bigHand(p, ang, side, S, c, o = {}) {
   const id2 = uid("k"), front = `<path d="${thumb(lw)}" fill="${INK}" clip-path="url(#${id2}k)"/><clipPath id="${id2}k"><path d="${curve([[.13, -.02], [.02, -.3], [.3, -.95], [.95, -.8], [.9, .1], [.3, .14]].map(T))}"/></clipPath><defs><path id="${id2}" d="${t0}"/></defs><clipPath id="${id2}c"><use href="#${id2}"/></clipPath><use href="#${id2}" fill="${mix(sk.f, sk.s, .75)}"/><g clip-path="url(#${id2}c)"><use href="#${id2}" x="${dx}" y="${dy}" fill="${sk.f}"/></g>`;
   const g = lerp(.62, .5, c); return { back, front, svg: back + front, grip: T([g, 0]), wrist: p, T };
 }
+// the gates read a close-up's arm like any other: the shoulder is out of the picture
+function logBig(owner, w, s, H, S, pose) { logArm({ owner, shoulder: s, elbow: [(w[0] + s[0]) / 2, (w[1] + s[1]) / 2], wrist: w, handLen: S, sleeveW: 0.9 * S, cuff: w, glove: w, side: true, edge: true }); logHand({ owner, wrist: w, tip: H.T([1, 0]), grip: H.grip, pose, big: true }); }
 // a big sleeve from the wrist out of the picture: linen with a buttoned band, or the blue smock with its white zigzag
 function bigSleeve(w, s, S, kind, o = {}) {
   const L = Math.hypot(s[0] - w[0], s[1] - w[1]), ux = (s[0] - w[0]) / L, uy = (s[1] - w[1]) / L, flip = o.flip ?? 1, T = ([x, y]) => [w[0] + ux * x * S - uy * y * S * flip, w[1] + uy * x * S + ux * y * S * flip], e = L / S, lt = o.lt ?? -1, wh = kind === "white", f = wh ? M.shirt : M.smock, d = wh ? M.shirtS : M.smockS, l = wh ? M.shirtL : M.smockL, dk = mix(d, INK, .35), lw = o.lw ?? Math.max(6, 0.03 * S), wob = (o.t ?? 0) * 1.3;
@@ -135,18 +143,17 @@ export function fourHands(o = {}) {
   return lit({ col: E.ember, a: (o.light ?? 1) }, () => {
     //            wrist            sleeve end        angle size kind   thumb side, lag
     const L = [[[640, 700], [1420, 560], 176, 330, "white", 1, 0], [[560, 1010], [1400, 1010], 183, 350, "white", -1, .25], [[720, 1270], [1420, 1330], 171, 315, "blue", 1, .12], [[600, 1540], [1400, 1690], 189, 335, "blue", -1, .4]]; let svg = ""; const at = { cuffs: [], hands: [] };
-    L.forEach(([w, s, a, S, kind, side, g], i) => { const c = sm(g * .5, .6 + g, u * 1.0001), q = [w[0] + X + 46 * c + 5 * Math.sin(t * 1.4 + i * 2), w[1] + Y + 34 * c + 6 * Math.sin(t * 1.7 + i * 1.7)], e = [s[0] + X, s[1] + Y], an = a - 9 * c * (Math.cos(a * D2R) < 0 ? 1 : -1) + 1.6 * Math.sin(t * 1.9 + i), H = bigHand(q, an, side * -1, S, .06 + .74 * c, { lt: -1 }), cu = [q[0] - Math.cos(an * D2R) * -.02 * S, q[1]], sl = bigSleeve(cu, e, S * .92, kind, { lt: -1, t: t + i }); svg += H.svg + straw(cu, an, 7, .42 * S, S * .8, 5 + i, t, 62) + sl.svg; at.cuffs.push(cu); at.hands.push(H.grip); });
-    return { svg: slimK(svg), at };
+    L.forEach(([w, s, a, S, kind, side, g], i) => { const c = sm(g * .5, .6 + g, u * 1.0001), q = [w[0] + X + 46 * c + 5 * Math.sin(t * 1.4 + i * 2), w[1] + Y + 34 * c + 6 * Math.sin(t * 1.7 + i * 1.7)], e = [s[0] + X, s[1] + Y], an = a - 9 * c * (Math.cos(a * D2R) < 0 ? 1 : -1) + 1.6 * Math.sin(t * 1.9 + i), H = bigHand(q, an, side * -1, S, .06 + .74 * c, { lt: -1 }), cu = [q[0] - Math.cos(an * D2R) * -.02 * S, q[1]], sl = bigSleeve(cu, e, S * .92, kind, { lt: -1, t: t + i }); svg += H.svg + straw(cu, an, 7, .42 * S, S * .8, 5 + i, t, 62) + sl.svg; logBig((kind === "white" ? "master" : "second") + (side > 0 ? ".R" : ".L"), q, e, H, S, "open"); at.cuffs.push(cu); at.hands.push(H.grip); });
+    return { svg: (svg), at };
   });
 }
 export function snatch(o = {}) {
   const u = clamp(o.u ?? 0), [bx, by] = o.bread ?? [540, 1300], t = o.t ?? 0, inn = sm(0, .62, u) ** .8, cl = sm(.5, .72, u), up = sm(.7, 1, u), S = o.size ?? 330, dy = -420 * up, dx = -60 * up, B = [bx + dx, by + dy], shake = Math.sin(t * 60) * 3 * cl * (1 - up);
-  const one = (g, kind, ang, size) => { const reachX = lerp(760, 0, inn), a = ang * D2R, gr = lerp(.62, .5, .1 + .6 * cl), wx = B[0] + g * 74 + g * reachX - Math.cos(a) * gr * size + shake, wy = B[1] - 14 - Math.sin(a) * gr * size - 90 * (1 - inn), H = bigHand([wx, wy], ang, g > 0 ? 1 : -1, size, .06 + .56 * cl, { lt: o.lt ?? 1 }), sl = bigSleeve([wx, wy], [wx - Math.cos(a) * 1000, wy - Math.sin(a) * 1000 - 60], size * .92, kind, { lt: o.lt ?? 1, t }); return { H, sl, p: H.grip }; };
-  void sm; const L = one(-1, "white", 24, S * 1.06), R = one(1, "blue", 157, S);
+  const one = (g, kind, ang, size) => { const reachX = lerp(760, 0, inn), a = ang * D2R, gr = lerp(.62, .5, .1 + .6 * cl), wx = B[0] + g * 74 + g * reachX - Math.cos(a) * gr * size + shake, wy = B[1] - 14 - Math.sin(a) * gr * size - 90 * (1 - inn), H = bigHand([wx, wy], ang, g > 0 ? 1 : -1, size, .06 + .56 * cl, { lt: o.lt ?? 1 }), sl = bigSleeve([wx, wy], [wx - Math.cos(a) * 1000, wy - Math.sin(a) * 1000 - 60], size * .92, kind, { lt: o.lt ?? 1, t }); logBig(kind === "white" ? "master.R" : "second.L", [wx, wy], [wx - Math.cos(a) * 1000, wy - Math.sin(a) * 1000 - 60], H, size, "grip"); return { H, sl, p: H.grip }; };
+  const L = one(-1, "white", 24, S * 1.06), R = one(1, "blue", 157, S);
   const st = (q, a, s) => (o.straw ? straw(q, a, 6, .36 * S, S * .8, s, t, 60) : "");
-  return { back: slimK(R.H.back + st(R.H.wrist, 157, 4) + R.sl.svg), front: slimK(R.H.front + L.H.svg + st(L.H.wrist, 24, 9) + L.sl.svg), at: { bread: B, handL: L.p, handR: R.p } };
+  return { back: (R.H.back + st(R.H.wrist, 157, 4) + R.sl.svg), front: (R.H.front + L.H.svg + st(L.H.wrist, 24, 9) + L.sl.svg), at: { bread: B, handL: L.p, handR: R.p } };
 }
-const slimK = (s) => s;
 export function bigFoot(o = {}) {
   const X = o.x ?? 450, Y = o.y ?? 1230, k = o.k ?? 430, t = o.t ?? 0, sw = clamp(o.straw ?? 0), T = ([x, y]) => [X + x * k, Y + y * k], lw = Math.max(6, .021 * k), sk = { f: M.foot, s: M.skinS, l: M.skinL }, lt = o.lt ?? 1, press = .012 * Math.sin(t * 2.2);
   const B = (P, w, c, op) => brush(P.map(T), P.map((_, i) => (i === 0 || i === P.length - 1 ? .12 : 1) * w * k), c, op), shape = (P, cor, f, s, ins = "", off = .05, w = lw) => { const id = uid("k"), D = curve(P.map(T), cor); return `<defs><path id="${id}" d="${D}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${s}" stroke="${INK}" stroke-width="${R1(w * 2)}" stroke-linejoin="round"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${R1(off * k * lt)}" y="${R1(-off * .7 * k)}" fill="${f}"/>${ins}</g>`; };
@@ -158,8 +165,9 @@ export function bigFoot(o = {}) {
   const inside = shape([[-.02 + hx, -.63], [.2, -.75], [.5, -.78], [.93 + hx, -.665], [.6, -.58], [.2, -.57]], [0, 3], mix(M.trousS, INK, .6), mix(M.trousS, INK, .7), "", .02), leg = shape([...fr, [1.0, -1.1], [1.12, -1.9], [1.3, -3.4], [.2, -3.4], [.02, -1.9], [-.06, -1.1]], [...fr.keys(), fr.length + 2, fr.length + 3], M.trous, M.trousS,
     B([[.2, -.62], [.16, -1.0], [.24, -1.5], [.22, -2.0]], .05, M.trousS, .9) + B([[.62, -.63], [.7, -.95], [.62, -1.3]], .045, M.trousS, .9) + B([[.36, -1.2], [.55, -1.35], [.82, -1.32]], .03, mix(M.trousS, INK, .4), .8) + B([[.3, -1.75], [.6, -1.95], [.95, -1.9]], .03, mix(M.trousS, INK, .4), .8) + B([[.84, -.72], [.9, -1.1], [.98, -1.6], [1.06, -2.2]], .03, mix(M.trous, M.skinL, .35), .8) + B([[.44, -.66], [.46, -.9], [.42, -1.1]], .02, mix(M.trous, M.skinL, .25), .8) + B(hem.map(([x, y]) => [x, y - .06]), .01, mix(M.trousS, INK, .5), .9), .07);
   // stalks that hang out of the leg, and a handful that falls: each one has its own moment, turns, and goes on falling
-  const cuff = T([.42, -.6]); let hang = "", fall = ""; const n = Math.round(9 * sm(0, .5, sw)); if (sw > 0) hang = [[.08, 104], [.27, 96], [.46, 88], [.66, 82], [.84, 72]].map(([x, a], i) => { const g = clamp(sw * 3 - i * .35); return g > .05 ? straw(T([x + hx, -.66]), a + 3 * Math.sin(t * 1.9 + i), 5, .34 * k * g, k, 20 + i * 3, t, 24) : ""; }).join("");
-  for (let i = 0; i < 26; i++) { const t0 = i / 26 * 1.15, a = sw * 1.6 - t0; if (a <= 0) continue; const h = hash(i * 3.1), h2 = hash(i * 5.3 + 1), x = .02 + .86 * h + (h2 - .5) * .5 * a + .03 * Math.sin(a * 7 + i), y = -.62 + a * .35 + a * a * 2.6, an = (90 + (h - .5) * 60 + (h2 - .5) * 420 * a) * D2R, l = (.12 + .13 * h2) * k, [px, py] = T([x, y]); if (py > 2050) continue; const Q = [[px - Math.cos(an) * l, py - Math.sin(an) * l], [px + (h - .5) * .04 * k, py + (h2 - .5) * .04 * k], [px + Math.cos(an) * l, py + Math.sin(an) * l]], w = .02 * k * (.8 + .5 * h); fall += brush(Q, [w + 7, w + 7, w * .6 + 6], INK) + brush(Q, [w, w, w * .5], [M.straw, M.strawL, M.straw, M.strawS][i % 4]); } void n;
+  const cuff = T([.42, -.6]); let hang = "", fall = ""; if (sw > 0) hang = [[.08, 104], [.27, 96], [.46, 88], [.66, 82], [.84, 72]].map(([x, a], i) => { const g = clamp(sw * 3 - i * .35); return g > .05 ? straw(T([x + hx, -.66]), a + 3 * Math.sin(t * 1.9 + i), 5, .34 * k * g, k, 20 + i * 3, t, 24) : ""; }).join("");
+  for (let i = 0; i < 26; i++) { const t0 = i / 26 * 1.15, a = sw * 1.6 - t0; if (a <= 0) continue; const h = hash(i * 3.1), h2 = hash(i * 5.3 + 1), x = .02 + .86 * h + (h2 - .5) * .5 * a + .03 * Math.sin(a * 7 + i), y = -.62 + a * .35 + a * a * 2.6, an = (90 + (h - .5) * 60 + (h2 - .5) * 420 * a) * D2R, l = (.12 + .13 * h2) * k, [px, py] = T([x, y]); if (py > 2050) continue; const Q = [[px - Math.cos(an) * l, py - Math.sin(an) * l], [px + (h - .5) * .04 * k, py + (h2 - .5) * .04 * k], [px + Math.cos(an) * l, py + Math.sin(an) * l]], w = .02 * k * (.8 + .5 * h); fall += brush(Q, [w + 7, w + 7, w * .6 + 6], INK) + brush(Q, [w, w, w * .5], [M.straw, M.strawL, M.straw, M.strawS][i % 4]); }
+  logLeg({ owner: "master.R", hip: T([.75, -4.6]), knee: T([.68, -2.6]), ankle: T([.45, -.45]), heel: T([.75, -.05]), toe: T([-.55, -.08]), fwd: [-1, 0], planted: true, edge: true });
   return { svg: inside + foot + hang + leg + fall, at: { cuff, toe: T([-.52, -.08]), heel: T([.75, -.05]), ball: [X, Y] } };
 }
 void line; void fillP;
