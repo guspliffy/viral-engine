@@ -11,7 +11,7 @@
 //       wind -1..1    mist 0..1.5    moon false (no moon)    grey: true
 //   at: "moon" [x, y, r] | "lantern" [x, y] | "feet" y | "print", i -> [x, y] (i = 0 the newest of the samurai's) | "drop", i -> [x, y]
 //   prints({ list, t }) = the one of legend-ho-graves.mjs, again here.
-// Pure functions of (t, numbers). 60-130 KB a view.
+// Pure functions of (t, numbers). FOG 145, BACK 166, foot 33 KB.
 import * as HO from "./legend-ho-look.mjs";
 import * as HP from "./legend-ho-plan.mjs";
 import * as HG from "./legend-ho-graves.mjs";
