@@ -190,7 +190,7 @@ const MOVES = {
     const s = t - x.t0; return table({ t, cam: push(x, 0.05, [500, 1100]), shake: keys(s, [[0, 1], [0.7, 1], [0.95, 0.15], [1.25, 0.8], [1.6, 0]]), dustT: s > 0.22 ? s - 0.22 : -1, out: keys(s, [[0.5, 0], [1.2, 0.95, "out"], [x.t1 - x.t0, 1]]), tailAng: TT.lagged([[0.5, TT.FEEL.peek], [1.0, TT.FEEL.sniffL], [1.45, TT.FEEL.high], [1.95, TT.FEEL.sniffL]], s, 0.22), pa: { look: [-0.6, 0.8] }, ada: { look: keys(s, [[0.9, [0.1, 0.9]], [1.05, [0.7, -0.5]]]), blink: bump(s, 0.97, 0.06, 0.08), head: { pitch: keys(s, [[0.95, 14], [1.25, -6]]), yaw: keys(s, [[0.95, 20], [1.25, 40]]) } } });
   },
   "6b"(t, x) {
-    const b = x.cues.blow, q = t - b, crumb = [668, 1118], root = [440, 1350], sh = q >= 0 ? 9 * Math.exp(-q * 9) * Math.cos(q * 70) : 0;
+    const b = x.cues.blow, q = t - b, crumb = [622, 1112], root = [440, 1350], sh = q >= 0 ? 9 * Math.exp(-q * 9) * Math.cos(q * 70) : 0;
     const cut = q >= 0 ? TT.cutAt(q, { x: lerp(690, 520, ease(q / 0.3)), y: lerp(1300, 1490, in2(q / 0.3)), l: 860, w: 60 }) : null;
     return chop({ t, cam: PL.cam(1.26 + 0.05 * x.u, [600, 1130], [sh * 0.5 - 30, sh + 110]), tail: cut ?? TT.feelAt(t, { t0: x.t0 - 0.25, blow: b, root, l: 730, add: { w: 50, floor: crumb[1] } }), tail2: q >= 0 && q < 0.13 ? { mode: "feel", root: [root[0], root[1] + 230 * (q / 0.13) ** 1.5], l: 210, w: 50, ang: [-110, -100, -80, -60], t } : null, crumb: [crumb[0] + 6, crumb[1] + 34], boots: keys(t, [[b - 0.24, 0], [b - 0.05, 1, "out"]]), swing: keys(t, [[b - 0.14, 0], [b, 1, "in"]]), q });
   },

@@ -78,7 +78,7 @@ export function resample(P, n) { const T = lenOf(P), out = []; let i = 1, acc = 
 // the living tail is posed by DIRECTIONS (deg, screen: -90 up, 0 right, 90 down), root -> tip, any number of knots: a soft line of constant length that cannot break. sq < 1 = it lies on the floor (heights shrink)
 const NL = 56, cat = (K, s) => { const n = K.length - 1, q = clamp(s) * n, i = Math.min(n - 1, Math.floor(q)), u = q - i, g = (j) => K[clamp(j, 0, n)], [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
 const relax = (P, k) => { for (let q = 0; q < k; q++) P = P.map((p, i) => i && i < P.length - 1 ? [(P[i - 1][0] + 2 * p[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * p[1] + P[i + 1][1]) / 4] : p); return P; };
-function alongAng(root, l, ang, sq = 1) { const P = [[...root]], m = 160; let [x, y] = root; for (let i = 1; i <= m; i++) { const a = cat(ang, (i - .5) / m) * D; x += Math.cos(a) * l / m; y += Math.sin(a) * l / m * sq; P.push([x, y]); } return resample(relax(resample(P, NL), 10), NL); }
+function alongAng(root, l, ang, sq = 1) { const P = [[...root]], m = 160; let [x, y] = root; for (let i = 1; i <= m; i++) { const a = cat(ang, (i - .5) / m) * D; x += Math.cos(a) * l / m; y += Math.sin(a) * l / m * sq; P.push([x, y]); } return resample(relax(resample(P, NL), 14), NL); }
 // a wave that runs from the root to the tip (deg at s), bigger toward the tip
 const running = (t, s, deg = 7, hz = .9) => deg * (.25 + s) * Math.sin(6.283 * (hz * t - s * .95));
 // its painter: root 1.3 x as wide as the middle, the last quarter thins to a point, uneven clumps that lean to the tip on both edges, shadow side with its own ragged edge, hairs, a cold and a warm rim that follow the light
@@ -130,7 +130,7 @@ export function tail(o) {
   if (o.mode === "feel") { const L = Math.max(24, l * (o.out ?? 1)), K = o.ang ?? FEEL.rear; C = alongAng(o.root, L, Array.from({ length: 25 }, (_, i) => cat(K, i / 24) + running(t, i / 24, o.wave ?? 7))); w *= lerp(.72, 1, ease((o.out ?? 1) * 1.4)); po.over = .52; po.dark = o.dark ?? -1; }
   else if (o.mode === "cut") {
     const cu = o.curl ?? 0, K = Array.from({ length: 25 }, (_, i) => { const s = i / 24, c = clamp(o.curlAt ? o.curlAt(s) : cu, -.3, 1.2); return cat(LIE, s) + (cat(ROLL, s) - cat(LIE, s)) * c + running(t, s, 3, .7) + (o.ang ?? 0); });
-    const P = alongAng([0, 0], l, K, .66), m = P[Math.round(NL * .36)]; C = P.map(([a, b]) => [o.x + a - m[0], o.y + b - m[1]]); po.cut = true; po.over = .5; po.dark = -1;
+    const P = alongAng([0, 0], l, K, .76), m = P[Math.round(NL * .36)]; C = P.map(([a, b]) => [o.x + a - m[0], o.y + b - m[1]]); po.cut = true; po.over = .5; po.dark = -1;
   } else {
     const n = 44, pts = o.pts, S = soft(sample(pts, 8), n, 10), A = S[0], Z = S[n], L = lenOf(S), tg = clamp(o.tight ?? 0), nx = -(Z[1] - A[1]), ny = Z[0] - A[0], nl = Math.hypot(nx, ny) || 1; l || 0;
     w = o.w ?? L * .075; const lift = clamp(o.tipLift ?? 0);
@@ -153,7 +153,7 @@ export const FEEL = {
   find: [-104, -88, -40, 18, 66, 70], curl: [-102, -84, -30, 40, 124, 236],
   high: [-108, -122, -98, -52, 8, 62], sniffL: [-100, -116, -106, -76, -40, -4],
 };
-const LIE = [16, 4, -14, -20, -4, 20], ROLL = [16, 2, -22, -62, -160, -300];
+const LIE = [16, 4, -14, -20, -4, 20], ROLL = [18, 2, -34, -92, -168, -244];
 const poseAt = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = ease((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[i - 1][1].map((v, j) => lerp(v, K[i][1][j], u)); } return K[K.length - 1][1]; };
 // K = [[time, pose], ...]; lag = how much later the tip does it than the root (s)
 export const lagged = (K, t, lag = .16) => Array.from({ length: 25 }, (_, i) => cat(poseAt(K, t - lag * i / 24), i / 24));
