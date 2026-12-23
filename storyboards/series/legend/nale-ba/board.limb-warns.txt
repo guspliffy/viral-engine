@@ -1,0 +1,98 @@
+# looked at enlarged by the director after the fix round
+intended S01 ARM_RATIO asha.L her hand over his mouth is the shot, arms seen from the front
+intended S01 ARM_RATIO ravi.R her hand over his mouth is the shot, arms seen from the front
+intended S04 ARM_RATIO ravi.L bent arms toward us, whole and connected
+intended S05 ARM_POP witch.R finger rises from below the frame edge on purpose
+intended S06 ARM_POP witch.L she folds up over the roof, far hand comes from behind the hood
+intended S07 ARM_SHORT witch.R seen steeply from above, bent double
+intended S07 ARM_SHORT witch.L seen steeply from above, bent double
+intended S07 ELBOW_UP witch.R seen steeply from above, bent double
+intended S08 ARM_SHORT ravi.L his arm hangs, hand at his ear
+intended S09 ARM_SHORT asha.L Asha pulls him by the vest; the witch hand draws up out of the frame in 9 f
+intended S09 ARM_SHORT ravi.R Asha pulls him by the vest; the witch hand draws up out of the frame in 9 f
+intended S09 ARM_POP witch.R Asha pulls him by the vest; the witch hand draws up out of the frame in 9 f
+intended S10 ARM_SHORT witch.L spider arms over the ridge are her look; Asha arms hang
+intended S10 ARM_SHORT asha.L spider arms over the ridge are her look; Asha arms hang
+intended S10 ELBOW_UP witch.R spider arms over the ridge are her look; Asha arms hang
+intended S11 ARM_SHORT mom.R Mom strokes and kisses both heads, meant touch
+intended S11 ARM_RATIO mom.R Mom strokes and kisses both heads, meant touch
+intended S11 ARM_POP witch.R Mom strokes and kisses both heads, meant touch
+intended S11 ARM_RATIO mom.L Mom strokes and kisses both heads, meant touch
+intended S12 ARM_RATIO mom.L tiny Mom walks; ribbon tie, arms bent toward us
+intended S12 ARM_RATIO mom.R tiny Mom walks; ribbon tie, arms bent toward us
+intended S12 ARM_RATIO asha.L tiny Mom walks; ribbon tie, arms bent toward us
+intended S12 ARM_RATIO ravi.R tiny Mom walks; ribbon tie, arms bent toward us
+intended S12 ARM_SHORT ravi.L tiny Mom walks; ribbon tie, arms bent toward us
+intended S13 ARM_SHORT ravi.L he leans at the keyhole, hands at the wood
+intended S15 ARM_RATIO ravi.R both hands push up under the bar, seen from the side
+intended S16 ARM_POP asha.L four-frame throw on the bar, Ravi sits down hard
+intended S16 ARM_POP asha.R four-frame throw on the bar, Ravi sits down hard
+intended S16 ARM_SHORT asha.L four-frame throw on the bar, Ravi sits down hard
+intended S16 ARM_SHORT asha.R four-frame throw on the bar, Ravi sits down hard
+intended S16 ARM_SHORT ravi.R four-frame throw on the bar, Ravi sits down hard
+intended S18 ARM_RATIO asha.L arms crossed / hands on hips, posed cuts
+intended S18 ARM_RATIO asha.R arms crossed / hands on hips, posed cuts
+intended S18 ARM_SHORT asha.L arms crossed / hands on hips, posed cuts
+intended S19 ARM_POP mom.L Mom walks and waves; children small in the door
+intended S19 ARM_SHORT ravi.L Mom walks and waves; children small in the door
+intended S21 ARM_SHORT asha.R Asha runs in and holds him, arm behind him
+intended S21 ARM_SHORT ravi.R Asha runs in and holds him, arm behind him
+intended S21 ARM_RATIO asha.R Asha runs in and holds him, arm behind him
+intended S22 ARM_SHORT asha.R hands lie flat over the bar
+intended S23 ARM_RATIO ravi.L tug and point; cut to his feet at 73.9
+intended S23 ARM_SHORT asha.R tug and point; cut to his feet at 73.9
+intended S23 ARM_SHORT ravi.R tug and point; cut to his feet at 73.9
+intended S23 ARM_POP ravi.L tug and point; cut to his feet at 73.9
+intended S23 ARM_POP ravi.R tug and point; cut to his feet at 73.9
+intended S23 ARM_RATIO asha.R tug and point; cut to his feet at 73.9
+intended S25 ARM_SHORT asha.R hands on the bar; feet seen from behind on tiptoe
+intended S26 ARM_RATIO asha.L she runs into the arms, back to us; feet out of frame or from behind
+intended S26 ARM_RATIO asha.R she runs into the arms, back to us; feet out of frame or from behind
+intended S26 ARM_SHORT witch.L she runs into the arms, back to us; feet out of frame or from behind
+intended S26 ARM_SHORT witch.R she runs into the arms, back to us; feet out of frame or from behind
+intended S26 ARM_SHORT ravi.R she runs into the arms, back to us; feet out of frame or from behind
+intended S26 ARM_POP asha.L she runs into the arms, back to us; feet out of frame or from behind
+intended S27 ARM_SHORT ravi.R forearms go forward round the witch, feet out of frame
+intended S27 ARM_RATIO ravi.L forearms go forward round the witch, feet out of frame
+intended S27 ARM_RATIO ravi.R forearms go forward round the witch, feet out of frame
+intended S01 HAND_IN_FACE asha.R her hand over his mouth is the shot, arms seen from the front
+intended S05 HAND_EDGE witch.R finger rises from below the frame edge on purpose
+intended S06 HAND_POP witch.L she folds up over the roof, far hand comes from behind the hood
+intended S06 WRIST_BEND witch.R she folds up over the roof, far hand comes from behind the hood
+intended S07 WRIST_BEND witch.R seen steeply from above, bent double
+intended S09 HAND_POP witch.R Asha pulls him by the vest; the witch hand draws up out of the frame in 9 f
+intended S10 HAND_IN_FACE witch.L spider arms over the ridge are her look; Asha arms hang
+intended S11 WRIST_BEND mom.L Mom strokes and kisses both heads, meant touch
+intended S11 HAND_IN_FACE mom.L Mom strokes and kisses both heads, meant touch
+intended S11 HAND_IN_FACE mom.R Mom strokes and kisses both heads, meant touch
+intended S12 WRIST_BEND asha.L tiny Mom walks; ribbon tie, arms bent toward us
+intended S12 WRIST_BEND ravi.R tiny Mom walks; ribbon tie, arms bent toward us
+intended S16 HAND_POP asha.L four-frame throw on the bar, Ravi sits down hard
+intended S16 HAND_POP asha.R four-frame throw on the bar, Ravi sits down hard
+intended S16 WRIST_BEND ravi.L four-frame throw on the bar, Ravi sits down hard
+intended S16 WRIST_BEND ravi.R four-frame throw on the bar, Ravi sits down hard
+intended S19 HAND_POP mom.L Mom walks and waves; children small in the door
+intended S22 WRIST_BEND asha.R hands lie flat over the bar
+intended S23 HAND_POP ravi.L tug and point; cut to his feet at 73.9
+intended S23 HAND_POP ravi.R tug and point; cut to his feet at 73.9
+intended S23 HAND_SNAP ravi.R tug and point; cut to his feet at 73.9
+intended S25 WRIST_BEND asha.R hands on the bar; feet seen from behind on tiptoe
+intended S26 HAND_IN_FACE ravi.L she runs into the arms, back to us; feet out of frame or from behind
+intended S26 HAND_POP asha.L she runs into the arms, back to us; feet out of frame or from behind
+intended S26 HAND_POP asha.R she runs into the arms, back to us; feet out of frame or from behind
+intended S12 FOOT_UP mom.R tiny Mom walks; ribbon tie, arms bent toward us
+intended S13 FOOT_UP ravi.R he leans at the keyhole, hands at the wood
+intended S16 LEG_POP asha.L four-frame throw on the bar, Ravi sits down hard
+intended S16 LEG_POP asha.R four-frame throw on the bar, Ravi sits down hard
+intended S19 LEG_POP mom.R Mom walks and waves; children small in the door
+intended S19 FOOT_UP mom.R Mom walks and waves; children small in the door
+intended S21 LEG_POP asha.R Asha runs in and holds him, arm behind him
+intended S21 LEG_POP ravi.R Asha runs in and holds him, arm behind him
+intended S23 LEG_POP ravi.L tug and point; cut to his feet at 73.9
+intended S23 LEG_POP ravi.R tug and point; cut to his feet at 73.9
+intended S25 FOOT_UP asha.L hands on the bar; feet seen from behind on tiptoe
+intended S25 FOOT_UP asha.R hands on the bar; feet seen from behind on tiptoe
+intended S26 FOOT_UP asha.L she runs into the arms, back to us; feet out of frame or from behind
+intended S26 FOOT_UP asha.R she runs into the arms, back to us; feet out of frame or from behind
+intended S27 FOOT_UP asha.L forearms go forward round the witch, feet out of frame
+intended S27 FOOT_UP asha.R forearms go forward round the witch, feet out of frame
