@@ -23,6 +23,7 @@ import * as BT from "../../legend-bt-look.mjs";
 import * as BP from "../../legend-bt-plan.mjs";
 import { facets, iceTube, shell, icicles, rowOfIcicles, snowCap, hole, inhale, mask, claw, arm, straw, strands, burst, landed, item, shard, chip, inkOf, clipTo, lineW, poly, frame, h2, lerp, clamp, ease, num, D, TAU } from "./bt-ice.mjs";
 import { path, sample } from "./kun-hands.mjs";
+import { cheekClaw } from "./bt-mice-claw.mjs";
 import { logHead, logLeg } from "../../limbs.mjs";
 const { M, E, mix } = BT;
 const pth = (d, f, op = 1) => d ? `<path d="${d}" fill="${f}"${op < 1 ? ` opacity="${Math.round(op * 100) / 100}"` : ""}/>` : "";
@@ -97,7 +98,7 @@ function head(L, st) {
   const at = { hole: P(0.22, 0.0, -0.05), light, crown: P(0.1, -0.5), chin: P(0.08, 0.52) }, fall = st.fallOf ?? (() => ""), cr = (d) => clamp(((st.crack ?? 0) - d) / 0.7);
   const MK = [["woman", -0.035, -0.035, 0.2, 0.585, 3, -1, st.eyes ?? 0, 0.12], ["man", -0.315, 0.02, 0.3, 0.59, -9, -4, st.eyesMan ?? 0, 0], ["girl", 0.05, 0.36, 0.34, 0.365, 13, 8, st.eyesGirl ?? 0, 0.24]];
   const yy = P.yy; MK.forEach(([kind, x, y, z, h, dy, dr, ey, cd], i) => { if (st.masks && !st.masks.includes(kind)) return; const c = P(x, y, z), m = mask(kind, { x: c[0], y: c[1], k: h * k * 1.02, yaw: clamp((yy + dy) * mir, -58, 58), roll: rl + dr * mir + 0.5 * swing(t, st, 0.25 + 0.07 * i), eyes: ey, look: st.look, crack: cr(cd), warm: wm * 0.75, detail: k < 360 ? Math.min(det, 0.45) : det, tears: 1 });
-    at[kind] = { c, ...m.at }; const f = fall(kind, c), svg = m.svg; L.f += f === null ? "" : f ? `<g transform="${f}">${svg}</g>` : svg; L.hull(m.outline); if (kind === "man") L.a += broken(m.outline, k, 12); });
+    at[kind] = { c, outline: m.outline, ...m.at }; const f = fall(kind, c), svg = m.svg; L.f += f === null ? "" : f ? `<g transform="${f}">${svg}</g>` : svg; L.hull(m.outline); if (kind === "man") L.a += broken(m.outline, k, 12); });
   // snow: heavy on the crown, a little on the brow of the man's broken rim
   if (!st.only && (st.snow ?? 1)) { L.both(snowCap(cap, { k, h: 0.115 * k, over: 0.06 * k, seed: 5, warm: wm * 0.4 }));
     if (!st.fallOf && det > 0.5) { const m = [[-0.27, -0.3], [-0.215, -0.29], [-0.15, -0.25]].map(([x, y]) => P(x, y, 0.32)); if (mir < 0) m.reverse(); L.both(snowCap(m, { k: k * 0.6, h: 0.03 * k, over: 0.012 * k, seed: 8 })); } }
@@ -135,21 +136,31 @@ const start = (o, name, extra = {}) => { const h = V[name].heads.thing; return {
 const wob = (st) => { const a = swing(st.t, st, 0.18), q = { ...st, x: st.x + a * 0.03 * st.k, y: st.y - Math.abs(a) * 0.006 * st.k, roll: (st.roll ?? 0) - a * 3.2 }; return q; };
 const pack = (st, B, F, C, box, at, sh = "") => ({ back: show(B, st, box) + ((st.show ?? 1) >= 1 && !(st.gust > 0) ? sh : ""), front: F ? show(F, st, box, 1) : "", claws: C ? show(C, st, box, 2) : "", at });
 
+function leftArm(B, W, st, k, K, s1) {
+  const q = (x, y, m = 0) => [W[0] + x * K + s1 * m, W[1] + y * K], lit = { warm: st.lit, from: st.lamp };
+  const U = [q(330, -640, 1), q(190, -668, 0.9), q(70, -610, 0.7), q(-14, -480, 0.5), q(-50, -320, 0.3), q(-52, -170, 0.1)], up = iceTube(U, (s) => k * (0.2 - 0.05 * s + 0.012 * Math.sin(s * 17)), { k, seed: 27, len: 1.35, gap: 0.3, ink: 0, size: 0.19, chips: 0.1, inside: sunk(...q(20, -560), 0.2 * k, -30), ...lit });
+  const fo = iceTube([q(-66, -250), q(-56, -150), q(-24, -70), q(6, 0), q(26, 34)], (s) => k * (0.142 - 0.036 * s + 0.01 * Math.sin(s * 13)), { k, seed: 29, len: 0.55, gap: 0.24, ink: 0, size: 0.17, chips: 0.1, ...lit });
+  const svg = shell([up, fo], { k }); B.both(icicles(rowOfIcicles([q(90, -540), q(160, -590), q(250, -560)], { n: 5, len: [0.06 * k, 0.26 * k], seed: 17 }), { k: k * 0.9, warm: st.lit })); B.ice(svg, up.outline, k, 15); B.both(snowCap([q(-70, -560, 0.6), q(10, -690, 0.7), q(120, -764, 0.8), q(240, -770, 0.9), q(330, -740, 1)], { k, h: 0.15 * k, over: 0.08 * k, seed: 19 }));
+  // once more in front of the set, but never over a mask
+  return { fore: (man) => clipTo(`M-200 ${num(W[1] - 300 * K)}H1300V2100H-200z`, clipTo(`M-400 -400H1500V2400H-400z${poly(man)}`, svg + strands([{ x: q(-20, -186)[0], y: q(-20, -186)[1], len: 0.24 * k, n: 6, fan: 50, w: 0.12 * k, ang: 80 }], { k, seed: 23 }), "evenodd")), foO: fo.outline };
+}
 function hook(o) {
-  const st0 = start(o, "HOOK"), near = st0.near ?? 0; st0.x += near; const k = st0.k, st = wob(st0), B = layer(), C = layer(), dx = st0.x - 330, dy = st0.y - 800, K = k / 600, t = st.t, s1 = swing(t, st, -0.12) * 0.012 * k;
+  const st0 = start({ tipX: 455, ...o }, "HOOK"), near = st0.near ?? 0; st0.x += near; const k = st0.k, st = wob(st0), B = layer(), C = layer(), dx = st0.x - 330, dy = st0.y - 800, K = k / 600, t = st.t, s1 = swing(t, st, -0.12) * 0.012 * k;
   const pt = (x, y) => [330 + (x - 330) * K + dx, 800 + (y - 800) * K + dy], P = placer(st), tip = P(0.23, -0.36, -0.05), pre = P(0.4, -0.62, -0.05);
   // the shoulder at the right edge: straw, quills, snow
   B.f += straw([pt(1010, 640), pt(1130, 560), pt(1330, 600), pt(1330, 1130), pt(1000, 1100), pt(930, 860)], { k: k * 0.72, seed: 5, tiers: 3, dir: 100, quills: 0.7, warm: st.lit });
   const nk = neck(B, [pt(1190, 830), pt(1060, 610), [pt(925, 430)[0] + s1 * 0.3, pt(925, 430)[1]], [pt(775, 372)[0] + s1 * 0.7, pt(775, 372)[1]], [lerp(pt(640, 400)[0], pre[0], 0.6), lerp(pt(640, 400)[1], pre[1], 0.6)], tip], (s) => k * lerp(0.225, 0.13, ease(s * 1.1)), { k, lit: st.lit, lamp: st.lamp, len: 2.0, gap: 0.3, icicles: 11, inside: item("leaf", { x: pt(905, 425)[0], y: pt(905, 425)[1], ang: 24, k: k * 0.62 }) });
   B.both(snowCap([pt(1000, 690), pt(1090, 610), pt(1200, 590)], { k, h: 0.12 * k, seed: 11 }));
+  // its other arm: over from behind the masks, down the left edge, into the claw at her cheek
+  const LA = leftArm(B, [st0.tipX - 224 * 1.7 * K, 1200 + (st0.tipY ?? 0)], st, k, K, s1);
   const at = head(B, { ...st, breathFrom: st.breathFrom });
-  // the claw: from the right, a finger's width from her cheek
-  const c0 = st.claw ?? V.HOOK.claw, cx = c0.x + 44 - near * 0.4, cy = c0.y - 10, op = st.open ?? 0.15, ck = 0.76 * k, sway = s1 * 0.4, co = { open: 0.12, ang: 124, side: -1, view: "front", spread: 0.35, k: ck, seed: 5, log: false }, probe = claw({ x: 0, y: 0, ...co, fine: 0 }).at.tips, mx = Math.min(...probe.map((q) => q[0])), my = Math.max(...probe.map((q) => q[1])), wr = [cx - mx + sway, cy - my];
-  const a = arm({ from: [wr[0] + 0.42 * k, wr[1] - 0.66 * k], to: wr, bend: -1, k, w: 0.12, gap: 0.3, seed: 15, claw: co, warm: st.lit, from2: st.lamp, owner: "thing.R", edge: true });
-  C.f += a.svg; C.hull(...a.outlines); C.a += icicles(a.at.tips.map((q, i) => { const b = a.at.palm, d = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, l = 0.36 * k, r = [q[0] + (b[0] - q[0]) / d * l, q[1] + (b[1] - q[1]) / d * l]; return { x: r[0], y: r[1], len: l, w: 0.036 * k, ang: Math.atan2(-(q[0] - r[0]), q[1] - r[1]) / D }; }), { k }) + snowCap([[wr[0] - 0.05 * k, wr[1] - 0.12 * k], [wr[0] + 0.1 * k, wr[1] - 0.15 * k], [wr[0] + 0.3 * k, wr[1] - 0.25 * k]], { k, h: 0.06 * k, seed: 4 });
-  const cb = { open: 1 - 0.65 * op, ang: -16, side: 1, view: "side", spread: 0.35 + 0.35 * op, long: 0.95, k: 0.98 * k, seed: 8, log: false }, pb = claw({ x: 0, y: 0, ...cb, fine: 0 }).at.tips, bx = Math.max(...pb.map((q) => q[0])), wb = [st0.tipX - bx, 1500], a2 = arm({ from: [wb[0] - 0.75 * k, wb[1] + 0.25 * k], to: wb, bend: -1, k, w: 0.13, gap: 0.3, seed: 25, claw: cb, warm: st.lit, from2: st.lamp, owner: "thing.L", edge: true });
-  C.f += a2.svg; C.hull(...a2.outlines);
-  const caps = [...nk.top, ...at.cap]; return pack(st, B, null, C, [0, 200, 1080, 1500], { ...at, tips: a.at.tips, wrist: wr }, shed(caps.filter((q) => q[0] > st.x + 0.2 * k), st, k) + at.inhale);
+  // the second hand: from the right, a finger's width from her cheek
+  const op = st.open ?? 0.15, sway = s1 * 0.4, wr = [1052 - near * 0.4 + sway, 1010], a = arm({ from: [wr[0] + 0.5 * k, wr[1] - 0.5 * k], to: [wr[0] + 0.02 * k, wr[1]], bend: -1, k, w: 0.125, gap: 0.3, seed: 15, claw: null, warm: st.lit, from2: st.lamp, owner: "thing.R", edge: true }), cr = cheekClaw({ x: wr[0], y: wr[1], side: -1, s: 1.2 * K, ang: -34, k: k * 0.8, open: 0.12, t: t * 0.6, seed: 31, warm: st.lit, from: st.lamp, owner: "thing.R" });
+  C.f += a.svg + cr.svg; C.hull(...a.outlines, ...cr.outlines); C.a += icicles(cr.at.tips.map((q, i) => ({ x: q[0] + 0.12 * k, y: q[1] - 0.17 * k, len: 0.2 * k, w: 0.026 * k, ang: 34 })), { k });
+  // the claw: key-I1, from the left edge, curls round her cheek, tips a finger's width off her face
+  const cs = 1.7 * K, wb = [st0.tipX - 224 * cs + sway, 1200 + (st0.tipY ?? 0)], cl = cheekClaw({ x: wb[0], y: wb[1], s: cs, k, open: op, t, seed: 8, warm: st.lit, from: st.lamp, owner: "thing.L" });
+  C.f += LA.fore(at.man.outline) + cl.svg; C.hull(LA.foO, ...cl.outlines); C.a += icicles(cl.at.tips.map((q, i) => ({ x: q[0] - 0.22 * k, y: q[1] - 0.1 * k, len: 0.24 * k, w: 0.03 * k, ang: -66 })), { k });
+  const caps = [...nk.top, ...at.cap]; return pack(st, B, null, C, [0, 200, 1080, 1500], { ...at, tips: cl.at.tips, wrist: wb }, shed(caps.filter((q) => q[0] > st.x + 0.2 * k), st, k) + at.inhale);
 }
 function ear(o) {
   const st0 = start(o, "EARF"), lean = st0.lean ?? 1; st0.x -= (1 - lean) * 0.34 * st0.k; st0.y -= (1 - lean) * 0.1 * st0.k; const st = wob(st0), k = st.k, B = layer(), P = placer(st), tip = P(0.23, -0.36, -0.05);
