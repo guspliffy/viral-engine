@@ -10,7 +10,7 @@
 //   headAt(st, cam) -> { x, y, k, yaw, pitch, roll, bodyYaw } = where the head sits on the screen, for things that touch it
 //   st.face / o.face / o.faceB of a move = { expr, look, blink, talk, tear, nose: { chalk } }: the expressions of cast/nb-heads.mjs (ASHA_EXPR, RAVI_EXPR, MOM_EXPR) or { from, to, u }
 //   Asha's braids: in front over the shoulders; o.braid: "back" of any move = down the back (hugBack, runIn use it).
-//   Cost at k 200: Asha about 55 KB, Ravi 45 KB, Mom 75 KB.
+//   Cost at k 200: Asha about 75 KB, Ravi 60 KB, Mom 90 KB (front, with the bag).
 // ===================================================================
 import * as NB from "../../../legend-nb-look.mjs";
 import { ashaHead, raviHead, momHead, ASHA_EXPR, RAVI_EXPR, MOM_EXPR, B0 } from "../../cast/nb-heads.mjs";
@@ -62,7 +62,7 @@ export function slim(svg, tol = 0.12) {
   const id = new Map(); let defs = ""; for (const [q, c] of count(s)) if (c > 1) { const i = uid("q"); id.set(q, i); defs += `<path id="${i}" d="${q}"/>`; }   // the same outline twice: written once
   if (defs) s = `<defs>${defs}</defs>` + s.replace(/<path ([^>]*?)d="([^"]{150,})"([^>]*)>/g, (t, a, d, b) => (id.has(d) ? `<use ${a}href="#${id.get(d)}"${b}>` : t)); return s;
 }
-const lean = (P) => { const f = P.draw; P.draw = (st, cam) => { const r = f(st, cam), t = clamp(cam.k / 1600, 0.05, 0.16); for (const q in r) if (typeof r[q] === "string") r[q] = slim(r[q], t); return r; }; return P; };
+const lean = (P) => { const f = P.draw; P.draw = (st, cam) => { const r = f(st, cam), t = clamp(cam.k / 700, 0.05, 0.36); for (const q in r) if (typeof r[q] === "string") r[q] = slim(r[q], t); return r; }; return P; };
 
 // the open neck: skin from a round neckline up into the neck, never wider than what the camera sees, so no corner sticks out over the outline. low / side = how high its edge lies in front / at the sides (hh over the shoulder joints)
 function openNeck(q, { W = 46, low = 0.02, side = 0.2, up = 0.13, edge = null }) {
@@ -220,7 +220,7 @@ export function makeMom(o = {}) {
       marks: (q) => {
         const { Q, m, w, k } = q; let s = shadeLow(Q, m, M.sariD, 0.5);
         // pleats in front: a fan of narrow folds tucked in at the waist
-        for (let j = 0; j < 7; j++) { const f = -24 + j * 7.5; s += `<path d="${Q.strip((v) => f + 0.5 + (j - 3) * 1.6 * v, (v) => f + 3.2 + (j - 3) * 1.6 * v + 1.8 * v, m * 0.04, m * 0.985, 10, true)}" fill="${j % 2 ? M.sariL : M.sariD}" opacity="${j % 2 ? 0.75 : 0.9}"/>` + vline(Q, (v) => f + (j - 3) * 1.6 * v, m * 0.02, m, dark(M.sariD, 0.25), w * 0.7, { b: 0 }); }
+        for (let j = 0; j < 7; j++) { const f = -24 + j * 7.5; s += `<path d="${Q.strip((v) => f + 0.5 + (j - 3) * 1.6 * v, (v) => f + 3.2 + (j - 3) * 1.6 * v + 1.8 * v, m * 0.04, m * 0.985, 10, true)}" fill="${j % 2 ? M.sariL : M.sariD}" opacity="${j % 2 ? 0.75 : 0.9}"/>` + ((l) => (l ? `<path d="${path(l, false)}" fill="none" stroke="${dark(M.sariD, 0.25)}" stroke-width="${f1(w * 0.6)}" stroke-linecap="round"/>` : ""))(Q.line([0, 1, 2, 3, 4, 5].map((i) => [f + (j - 3) * 0.32 * i, m * (0.03 + 0.19 * i)]))); }
         s += folds(Q, m, M.sariD, [-165, -140, -112, 112, 138, 165, 84, -86, 60, -58], 0.8, 0.08) + folds(Q, m, M.sariL, [-152, -126, 126, 152, 72, -72, 98, -98], 0.6, 0.12);
         // pulled round the hip to the drape: long curved folds
         for (const [a, b, i0, i1] of [[-60, -150, 0.02, 0.34], [-50, -160, 0.05, 0.5], [70, 150, 0.03, 0.4], [60, 160, 0.08, 0.6]]) s += vline(Q, (v) => lerp(a, b, v), m * i0, m * i1, dark(M.sariD, 0.15), w * 0.8, { a: 0.3, b: 0.8 });

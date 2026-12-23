@@ -1,4 +1,4 @@
-// Come tomorrow: proofs of Asha, Ravi and Mom.  node tools/svg2d/lib/folklore/base/people/nale-ba-proof.mjs faces | turn | moves <name ...> | keys | one <move> <t> <view>   -> out/p1/*.svg (then node out/shot.cjs in.svg out.png w h [scale])
+// Come tomorrow: proofs of Asha, Ravi and Mom.  node tools/svg2d/lib/folklore/base/people/nale-ba-proof.mjs faces | turn | moves <name ...> | keys | shots <1 | 2> (every move in the frame of its shot) | one <move> <t> <view>   -> out/p1/*.svg (then node out/shot.cjs in.svg out.png w h [scale])
 import { writeFileSync, mkdirSync } from "node:fs";
 import * as NB from "../../../legend-nb-look.mjs";
 import * as H from "../../cast/nb-heads.mjs";
@@ -32,6 +32,13 @@ if (what === "moves") {
     let dots = ""; if (!process.env.NODOTS) for (const [nm, p] of Object.entries(f.at ?? {})) for (const v of Array.isArray(p?.[0]) ? p : [p]) if (Array.isArray(v) && nm !== "shaft") { const e = c2.px(v); dots += `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3" fill="#0ff"/>`; }
     s += `<g>${R.svg.replaceAll('"mb', `"${n}${i}`).replaceAll("#mb", `#${n}${i}`)}${dots}</g>` + label(x, Hh * r + 16, `${n} ${t}`, 15); if (R.notes.length) console.log(n, t, R.notes.map((z) => `${z.kind} ${z.who} ${z.text}`).join(" | ")); }); });
   save("moves", Math.round(W * 5), Math.round(Hh * names.length), s);
+}
+if (what === "shots") {   // each move, 5 moments, whole 1080x1920 frames with the framing of the plan (the camera stands still, set on the last moment)
+  const NP = await import("../../../legend-nb-plan.mjs"), S = await SHOTS(), V = (v, who, z = 1) => { const [x, y, k] = NP.VIEWS[v].people[who]; return [540 + (x - 540) * z, 960 + (y - 960) * z, k * z]; };
+  const F = { holdMouth: V("CUT", "asha", 1.6), earOn: V("SPLIT", "ravi"), foreheadOn: [560, 900, 330], liftBar: [540, 1230, 330], throwOn: V("ROOM", "asha", 1.35), brace: V("BRACE", "asha"), catchBack: V("ROOM", "asha", 1.35), tug: V("BRACE", "asha"), earOnA: V("BRACE", "asha"), liftBarA: [540, 620, 330], bedKiss: V("BED", "mom"), tie: V("TIE", "asha"), umbrellaWalk: V("DUSK", "mom"), chalkTeach: V("EVE", "mom"), runIn: V("HUG", "asha"), hugBack: V("HUG", "asha"), horror: V("HUG", "ravi", 1.4), proud: V("MARKS", "asha") };
+  F.holdMouth = [380, 760, 260]; F.horror = [540, 760, 260]; const names = Object.keys(F).slice(arg[0] === "2" ? 10 : 0, arg[0] === "2" ? 18 : 10), LK = { ...LOOK, proud: [0.3, 1.05, 1.8, 2.6, 2.9], hugBack: [0.2, 0.5, 1, 1.8, 2.6] }; let s = "";
+  names.forEach((n, r) => { const m = S[n], T = LK[n] ?? [0.1, 0.4, 1, 1.8, 3], cam = P.camAt(m.at(T[T.length - 1]).people[0], F[n], { yaw: m.view }); if (n === "umbrellaWalk") Object.assign(cam, P.camAt(m.at(1.7).people[0], F[n], { yaw: m.view })); T.forEach((t, i) => { resetIds(); const f = m.at(t), id = `${n}${i}`, X = 1100 * (i + 5 * (r % 2)), Y = 1960 * Math.floor(r / 2); s += `<svg x="${X}" y="${Y}" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#6f4636"/>${scene(f.people, f.solids, cam).svg.replaceAll('"mb', `"${id}`).replaceAll("#mb", `#${id}`)}</svg>` + (i ? "" : `<text x="${X + 30}" y="${Y + 110}" font-size="100" font-family="sans-serif" fill="#fff">${n}</text>`); }); });
+  save("shots" + (arg[0] ?? 1), 11000, 1960 * Math.ceil(names.length / 2), s);
 }
 if (what === "keys") {   // the two key pictures: the same moments at the size of the key (756 px wide key crop x 1.55)
   const S = await SHOTS(), T = +(arg[0] ?? 1.2); let s = ""; const put = (n, t, who, [x, y, k], mood, id) => { NB.mood(mood); resetIds(); const f = S[n].at(t), st = f.people[who], cam = P.camAt(st, [x, y, k], { yaw: S[n].view }); s += scene(f.people, f.solids, cam).svg.replaceAll('"mb', `"${id}`).replaceAll("#mb", `#${id}`); };

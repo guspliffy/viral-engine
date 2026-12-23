@@ -6,14 +6,14 @@
 //   f.at = every contact point, WORLD hh: cam.px(f.at.x) -> [screen x, y, depth]. The same names are options, given in the move's OWN floor frame ([x to their left, y up, z in front of them]; o.x, o.z, o.yaw place it).
 //   o.face / o.faceB = { expr, look, talk, blink, tear } laid over the acting of the move, or a function t -> the same.   f.people = [a, b]
 //
-//   holdMouth  (1)   { a, b, wall: -.36, look: deg }        a behind b, back to the wall plane z = wall, right hand over his mouth, left on his shoulder; both listen toward their right.  at: mouth, handMouth, wall
+//   holdMouth  (1)   { a, b, wall: -.36, look: deg }        a behind b, back to the wall plane z = wall, right hand over his mouth, left hand lies on his far shoulder; both listen toward their right, he looks up.  at: mouth, handMouth, wall
 //   earOn      (8, 23A) { a, side: "R" | "L", wall: .6, knock: s | null }   ear and cheek on the wall plane x = +-wall at THEIR side `side`, that hand flat on it. Ear arrives at 0.45.  at: ear, hand, wall
 //   foreheadOn (14)  { a, wall: .8, beat: s per beat, hand }     forehead on the plane z = wall, one hand flat on it, a finger of the other beats time.  at: forehead, hand, tip
 //   liftBar    (15, 25) { a, y: 3.79, z, grip: .3, lift(t) -> hh }   two hands under a bar. default lift: sticks, a hand's breadth, again.  at: bar (its middle, already lifted), handL, handR, lift
 //   throwOn    (16)  { a, y, z: .52, up: .5, from: -1.5, hit: .3 }    flies in from her right (4 f), both forearms slam the bar from y + up down to y.  at: bar, lift, armL, armR
 //   brace      (22)  { a, y, z: .92, follow(t) -> -1..1 }     both hands flat on the bar, waits; eyes, then head follow a sound along the wood.  at: bar, handL, handR
-//   catchBack  (21)  { a, b, hit: .7 }                       b runs forward, a catches him round the chest and upper arms from behind at `hit` and holds him; he pulls, then gives in.  at: chest
-//   tug        (23A) { a, b, wall: .6, shush: 1.7 }           a = earOn on her LEFT side; b pulls her right sleeve, points down; at `shush` she lays that flat hand over his lips.  at: ear, sleeve, tip, lips
+//   catchBack  (21)  { a, b, hit: .7 }                       b runs forward, a catches him from behind at `hit`: ONE arm round his chest, the other hand on his left shoulder; he pulls, then gives in.  at: chest, shoulder
+//   tug        (23A) { a, b, wall: .6, shush: 1.7 }           a = earOn on her LEFT side; b pulls her right sleeve, points down; at `shush` she lays that hand over his lips. He stands 0.85 hh to her right: with her head at x 430 (BRACE) he is half out of the frame, put her at x 560 or more.  at: ear, sleeve, tip, lips
 //   bedKiss    (11)  { a, h1, h2, walk: [p0, p1], times }      Mom on the bed's edge: kiss on h1 (0.4-1.3), sits up, fingers walk p0 -> p1 (1.6-2.9), kiss on h2 (3.1-3.9), strokes both (4.2-).  at: mouth, tip, h1, h2
 //   tie        (12B) { a, b, ribbon: true, pull: .9, lay: 1.3 }   both lie side by side, SEEN FROM ABOVE = from the front (put a sheet over everything below at.sheet; for the bed of 11 rotate the group). a ties the loop, lays her hand on his, shuts her eyes.
 //                     ribbon: false = they only lie and listen (11).  at: loop (middle of both wrists), wristA, wristB, end (what her fingers pull), sheet (y line)
