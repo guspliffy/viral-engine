@@ -12,8 +12,9 @@ a stock body); sets, props, light from the set bank. New only what the base lack
 (`creative-director`, pass `model: "opus"`) designs people and creatures from T1's Codex sheet (`stage: design`) and
 codes the monster and other detailed parts itself, once and properly, never a Sonnet builder; an Opus `helper` writes
 any new set, prop or light. Builders, one per subject, ONE wave. **Rough before detail:** a set in a key image starts
-as grey boxes from the brief's TARGET numbers beside the key; the builder details it only when they match. Read the
-monster's moves once as a strip of `board-render.mjs --preview`. Then ONE check of the combined sheets by a FRESH
+as grey boxes from the brief's TARGET numbers beside the key; the builder details it only when they match. The
+monster's first rough stands in its REAL set beside the key at 540 px before any detail. Read its moves once as a
+strip of `board-render.mjs --preview`. Then ONE check of the combined sheets by a FRESH
 `creative-director` (`DESIGN-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch of its BLOCKING
 items (key image, shared piece); the rest go to step 4 or on Jonny's draft card.
 
