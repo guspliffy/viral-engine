@@ -43,6 +43,7 @@ intended S15b HAND_POP dead3.L the same move
 intended S15b HAND_POP dead3.R the same move
 intended S17 ARM_RATIO gran.R the forearm comes out of the water towards us, foreshortened
 intended S17 ARM_SHORT gran.R the same pose as the line above, looked at in its own frame
+intended S17 WRIST_BEND gran.L his left hand is not in the picture: the arm leaves the frame on the right and the rest is under the flood water, only the asking right arm is seen
 intended S18 HAND_POP father.R his fist swings from the open palm down to the wood in 0.4 s, one curve
 intended S19a ARM_SHORT gran.L his arms go back to the plank under water, below the picture
 intended S19a ARM_SHORT gran.R his arms go back to the plank under water, below the picture
