@@ -1,12 +1,12 @@
 # HANDOFF: legend-santa-compana (Don't take the cross; Santa Compaña, Galicia, Spain; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: story LOCKED 13:38, look OK 13:55 (23 Dec 2026, Berlin). Voices: see OPEN.**
+**STATUS: story LOCKED 13:38, look OK 13:55 (23 Dec 2026, Berlin). Voices DONE 14:13 (`vo/`, notes in `vo/VOICES.md`). HANDOFF FINAL.**
 
 ## Where
 - Thread: T1 "Write the Don't take the cross story", 23 Dec 2026. Build branch: none yet; start `santa-compana-video` from the latest `origin/main`. `voices/santa-compana-a` + `-b` are throwaway branches, never merge them.
 - Pictures: Google's `agy` tool on Jonny's PC (not ChatGPT, near its weekly limit), folder `D:\viral engine\santa-compana\google`.
-- Cost of T1: ~$7.
+- Cost of T1: ~$8 (measured $7.84 at 14:12).
 - Models: Opus 5.6 designs, codes the dead and checks the sheets; Sonnet builders only build; Fable is out.
 
 ## Decisions (Jonny, cards, 23 Dec, Berlin)
@@ -37,6 +37,6 @@ One bell is the film's signature (closer in 5-6, at midnight, on every swap in 2
 Seen from above: a white chalk circle on black wet ground, one small bare foot in it; the title is written in the same chalk around the circle; from the dark at the edge grey faces under cloth press in on all sides, and one hand holds a wooden cross over the line.
 
 ## OPEN
-- Voices: picked takes into `vo/` + `VOICES.md` (T1, running). · Posting: not next to Godfather Death (danger handed on) or Jiangshi (the dead walk in a line).
+- Posting: not next to Godfather Death (danger handed on) or Jiangshi (the dead walk in a line).
 ## Next 3 steps (T2)
 1. Branch from the latest main; copy lines, voices and the four pictures in. 2. Design wave: Opus codes the cloth (faces travelling under it, common breath, flat wall) and the people's grey <-> pink; shared pieces proven before any shot; sets. 3. Board, one check pass, one fix pass, draft card with post text (reach rules) and cover.
