@@ -88,7 +88,7 @@ function under(t, st) {
 }
 // ---------------------------------------------------------------- DFACE (5A): the soft dark behind the huge face
 function dface(t, st) {
-  const L = { x: 1120, y: 300, a: st.lamp, r: 560, k: 0.7 }; let b = fill(rc(-95, -95, 1175, 2015, 1, 0), mix(M.nightHi, M.night, 0.5)) + outside(-95, -95, 1175, 2015, t, { ground: 0.86, stars: 26, tree: [900, 3.4], seed: 9 }) + fill(poly([[-95, -95], [1175, -95], [1175, 120], [-95, 150]]), M.beamD) + beam([-100, 60], [1180, 30], 210, 5, { col: mix(M.beam, M.beamD, 0.4) }) + beam([1140, 40], [1160, 2020], 150, 6, { col: mix(M.beam, M.beamD, 0.2) }) + beam([-60, 90], [-40, 2020], 130, 7, { col: mix(M.beam, M.beamD, 0.6) }) + mist(-150, 1230, 1880, t, 0.8, 4);
+  const L = { x: 1120, y: 300, a: st.lamp, r: 700, k: 0.3 }; let b = fill(rc(-95, -95, 1175, 2015, 1, 0), mix(M.nightHi, M.night, 0.5)) + outside(-95, -95, 1175, 2015, t, { ground: 0.86, stars: 26, tree: [900, 3.4], seed: 9 }) + fill(poly([[-95, -95], [1175, -95], [1175, 120], [-95, 150]]), M.beamD) + beam([-100, 60], [1180, 30], 210, 5, { col: mix(M.beam, M.beamD, 0.4) }) + beam([1140, 40], [1160, 2020], 150, 6, { col: mix(M.beam, M.beamD, 0.2) }) + beam([-60, 90], [-40, 2020], 130, 7, { col: mix(M.beam, M.beamD, 0.6) }) + mist(-150, 1230, 1880, t, 0.8, 4);
   return { back: b + lights(L, t, { soft: 1 }), mid: "", front: "", over: "", at: { light: nearLight(L) } };
 }
 // ---------------------------------------------------------------- BESIDE (6)
