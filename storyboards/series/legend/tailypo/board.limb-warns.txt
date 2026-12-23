@@ -1,0 +1,94 @@
+#   NECK_POP S05b it (it unfolds from the crouch in 1 s), S06b pa (he steps in within 6 frames, his head is out of the picture)
+# Looked at in scene-b-1.jpg, scene-b-2.jpg, scene-b-hands.jpg (every held thing at full size) and at 12 fps (13a, 13b, 13c, 9b, 18a)
+# Tailypo part A (SA): every finding looked at in 12 fps strips and full-size crops, 23 Dec 2026
+# Triage of proof/scene-c.mjs (SC, shots 19a-29). Looked at in scene-c-01..03.jpg (3 fps) and at 12 fps for 21a-22b and 28a-29.
+# headcheck, 8 WARN, all intended: HEAD_TILT calico (four legs: the neck lies level) and it (its neck comes from behind or above, keys I1, I9; 7 hangs from the roof);
+# headcheck: HEAD_TILT of hound1, hound2, calico = four-legged necks lie level; it = 9a neck comes level from the right, 11a head first down the hole, 16a the eyes one above the other. NECK_POP = 9a the drop, 9b the pans, 11a the pour, 16a the tip.
+intended * ELBOW_UP * spider arms: its elbows stand high above the back by design (DESIGN.md)
+intended S01 ELBOW_UP it.L  key I1: the elbow stands high in front of the door, the hand hooks down over the headboard
+intended S03a ARM_POP ada.R  the hand slides along the whole fur in 0.7 s and stops dead on the bone (spec)
+intended S03a HAND_EDGE ada.R  one frame: the hand enters from the left edge, the sleeve follows
+intended S03a HAND_POP ada.R  the same slide along the fur
+intended S04a ARM_RATIO ada.*  fists at the quilt's edge, forearms point at us (foreshortened, under the quilt)
+intended S05a CROSS pa.L  both hands on the haft, swung across to the right
+intended S05a ELBOW_UP it.L  the arm comes down from the roof beams on to the haft
+intended S05a HAND_EDGE it.L  before the catch the arm is not drawn at all
+intended S05a WRIST_BEND it.L  same frame, not drawn
+intended S05b ARM_POP it.R  it catches itself on the beam 3 frames too late (spec)
+intended S05b ARM_RATIO ada.*  arms reach away from us to his braces
+intended S05b ARM_RATIO pa.L  arm spread toward the back, foreshortened
+intended S05b ELBOW_UP it.R  key I9: the elbow stands up behind the back
+intended S05b FOOT_UP pa.L  his feet are out of the picture
+intended S05b HAND_IN_FACE it.L  crouched on the bed far behind him, his head covers its fist
+intended S05b HAND_POP it.R  the same catch on the beam
+intended S06a ARM_RATIO *  forearms on the table point at us
+intended S06a WRIST_BEND ada.L  forearm points at us, hand round the bowl
+intended S06b * pa.*  he steps in and chops within 6 frames (spec); fists on the haft, forearms leave the picture at the top
+intended S06d ARM_RATIO ada.*  forearms on the table point at us
+intended S07 ARM_RATIO ada.*  forearms point at us round the bowl
+intended S07 WRIST_BEND ada.L  forearm points at us, hand round the bowl
+intended S09b ARM_POP it.R  the claw comes into the picture in 0.3 s and stops dead: its way of moving
+intended S09b ARM_RATIO ada.L  the forearm comes toward us round the bowl: foreshortened
+intended S09b HAND_EDGE it.R  one huge claw in front, its arm is out of the picture at the right
+intended S10b ARM_RATIO ada.L  the forearm comes toward us round the bowl: foreshortened
+intended S10b ARM_RATIO ada.R  the forearm comes toward us round the bowl: foreshortened
+intended S10b FOOT_UP pa.L  only his shoulder and the back of his head are in the picture
+intended S11a ARM_POP it.R  the hand is pulled under the boards: tar, fast
+intended S11a HAND_POP it.R  the hand is pulled under the boards: tar, fast
+intended S12b ARM_POP pa.L  one quick frame of his hand on its way to her blanket
+intended S12b ARM_RATIO ada.L  arm behind her back, under the blanket
+intended S12b ARM_RATIO ada.R  arm toward us round the blanket, foreshortened
+intended S12b ARM_RATIO pa.R  arm toward us, foreshortened
+intended S12b HAND_POP pa.L  one quick frame of his hand on its way to her blanket
+intended S12b WRIST_BEND ada.L  the scratching hand is behind her back, not seen
+intended S13a ARM_POP it.R  the elbows snap up behind the resting hand
+intended S13b ARM_POP it.L  claws come in and the hand turns away in one pull
+intended S13b HAND_EDGE it.L  it comes in from the lower left edge
+intended S13b HAND_POP it.L  claws come in and the hand turns away in one pull
+intended S13c ARM_POP it.R  it takes the bowl down out of the picture in 0.25 s
+intended S13c HAND_EDGE it.R  it walks in from the right edge
+intended S13c HAND_POP it.R  it takes the bowl down out of the picture in 0.25 s
+intended S13c HAND_SNAP it.R  walk to grip is blended over 0.12 s, looked at at 12 fps
+intended S14a ELBOW_UP it.L  elbows high like a spider: the design
+intended S14a ELBOW_UP it.R  elbows high like a spider: the design
+intended S15b ARM_RATIO ada.L  the hand at her mouth comes toward us, foreshortened
+intended S15b ARM_RATIO ada.R  arm toward us round the blanket, foreshortened
+intended S15c HAND_EDGE ada.R  her hand from our side of the bed, the arm is behind the camera
+intended S17 ARM_RATIO ada.L  arms round the dog, foreshortened
+intended S17 ARM_RATIO ada.R  arms round the dog, foreshortened
+intended S18a ARM_RATIO ada.L  she reaches toward us and right, foreshortened
+intended S18a ARM_SHORT ada.R  the far arm, foreshortened behind the near one
+intended S18a FOOT_UP ada.L  she kneels, feet out of the picture
+intended S18a FOOT_UP ada.R  she kneels, feet out of the picture
+intended S18a HAND_IN_FACE pa.R  his fist is in the collar behind the dog's ear
+intended S18b ARM_POP pa.R  his hand comes with the door leaf
+intended S19b ARM_RATIO * seen from behind: his upper arm lies along the view, foreshortened
+intended S19b FOOT_UP * the feet are far under the picture
+intended S20a ARM_POP * he throws his arms open on "I ate it": 0.42 s
+intended S20a ARM_RATIO * his forearm comes toward us, foreshortened
+intended S20a HAND_EDGE it.L its hand comes in from the right edge, first frame
+intended S20a HAND_POP * same move; and its claws take the axe in 7 frames
+intended S20a WRIST_BEND it.L the claws hang from the wrist before they close on the haft
+intended S21a * it.R the planted hand comes after the body too late, then snaps
+intended S21a ARM_RATIO * lying on his back, arms flung toward us and away
+intended S21a ARM_SHORT ada.R she holds her arm close, turned away from us
+intended S21a CROSS * he scrabbles at the boards on both sides, lying
+intended S21a FOOT_UP * the foot is in its fist
+intended S21a HAND_EDGE it.R its far hand works at the picture edge (PL.DRAG)
+intended S21a KNEE_BACK * dragged by the ankle: the knee falls outward
+intended S21b ARM_POP ada.R the fists shoot down with the shout, 4 frames
+intended S22a * * the jump: 4 frames to the full picture, by the spec
+intended S22b ARM_RATIO * seen from above, foreshortened
+intended S22b CROSS * he hangs with both hands in its fur; its claw stands beside her head, under its own chest
+intended S22b LEG_POP * his whole weight swings; legs under the picture
+intended S24a * * the last claw lets go and is gone in 3 frames
+intended S24b ARM_RATIO * his arm lies round her, toward us
+intended S24b ARM_SHORT * her arms are folded between them
+intended S24b WRIST_BEND pa.R the hand lies flat round her shoulder
+intended S25a ARM_RATIO * both arms reach over the dogs toward us
+intended S25a WRIST_BEND * the hands lie on the dogs' backs
+intended S28a * pa.R a hand alone comes in from the lower left in 0.36 s
+intended S28a ARM_RATIO ada.L asleep, the arm lies toward us
+intended S28b * * she jerks up in 5 frames: it hurt; one arm goes behind her back
+intended S29 ARM_RATIO * hands on the hem in front of her, upper arms along the view
+intended S29 WRIST_BEND ada.L the fist lies on the hem, first frames of the lift
