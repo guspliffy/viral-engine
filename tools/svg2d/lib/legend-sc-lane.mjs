@@ -170,7 +170,7 @@ export function tree(o) {
 export function masonry(o) {
   const { map, a0, a1, rows = 6, H = 690, seed = 1, Z = () => 1, moss = 0.4, lights = [], lw = 5 } = o, sm = o.scale ?? 1; let bs = [0]; for (let r = 0; r < rows; r++) bs.push(bs[r] + 0.75 + 0.6 * hash(seed + r * 9.7)); bs = bs.map((b) => b / bs[rows]);
   const wm = mix(M.stone, M.mudLit, 0.3), tones = [mix(wm, M.stoneD, 0.35), mix(wm, M.stoneD, 0.8), wm, mix(wm, M.barkD, 0.35), mix(M.stoneD, M.moss, 0.25)].map((c) => mix(c, M.stoneDD, o.dark ?? 0.12)), B = {}, hi = {}, sh = {}, ex = { crack: "", pit: "", lich: "", mo: "", mol: "" }; let block = [];
-  const haze = (z) => clamp((z - 1.5) / 5), bz = (z) => (z < 1.7 ? 0 : z < 3 ? 1 : 2), HZ = [0, 0.28, 0.58], air = mix(M.sky, M.skyLow, 0.4);
+  const haze = (z) => clamp((z - 1.5) / 5), bz = (z) => (z < 1.7 ? 0 : z < 3 ? 1 : 2), air = mix(M.sky, M.skyLow, 0.4);
   for (let r = 0; r < rows; r++) { let a = a0 - 120 * hash(seed + r * 3.1), i = 0; const nb = [], hR = (bs[r + 1] - bs[r]) * H; while (a < a1 && i < 160) { i++; const z = Z(a), id = seed + r * 41.3 + i * 3.77, gr = o.grow ? o.grow(z) : 1; let w = hR * (0.8 + 1.35 * hash(id) ** 1.3) * gr * sm, b1 = bs[r + 1]; const hit = block.find((q) => a < q[1] - 4 && a + w > q[0]); if (hit) { if (a >= hit[0] - 14) { a = hit[1]; continue; } w = hit[0] - a; }
       if (r < rows - 1 && hash(id + 0.7) > 0.8 && w < hR * 1.7 * gr) { b1 = bs[r + 2] - (bs[r + 2] - bs[r + 1]) * 0.05; nb.push([a, a + w]); }
       const g = 3.4 * gr, gb = 3.2 / H, x0 = a + g, x1 = a + w - g, y0 = bs[r] + gb, y1 = b1 - gb, dx = x1 - x0, dy = y1 - y0; a += w; if (dx < 7) continue; const c = 0.16 + 0.1 * hash(id + 2), q = (u, v, k) => map(x0 + dx * (u + jit(id + k, 0.045)), y0 + dy * (v + jit(id + k + 11, 0.07))), Q = [q(0.02, c, 1), q(c * 0.7, 0, 2), q(0.5, -0.02, 3), q(1 - c * 0.7, 0.01, 4), q(1, c, 5), q(1.01, 0.55, 6), q(0.98, 1 - c, 7), q(1 - c * 0.8, 1, 8), q(0.48, 1.03, 9), q(c * 0.8, 0.99, 10), q(0, 1 - c, 11), q(-0.01, 0.5, 12)];
@@ -181,7 +181,7 @@ export function masonry(o) {
         if (hash(id + 9) < 0.18 + moss * 0.2) { const p = P(0.3 + 0.4 * hash(id + 10), 0.6), p2 = P(0.5, 0.2), rr = min(26, abs(p2[1] - p[1]) * 0.6) + 3; ex.lich += blob(p[0], p[1], rr, rr * 0.8, id, 0.3, 8) + blob(p[0] + rr * 1.3, p[1] + rr * 0.5, rr * 0.4, rr * 0.35, id + 4, 0.3, 6); }
         if (hash(id + 12) < moss * 0.75) { const e0 = 0.02, e1 = 0.45 + 0.55 * hash(id + 13), n = k ? 3 : 5, T = [], U = []; for (let j = 0; j <= n; j++) { const u = lerp(e0, e1, j / n); T.push(P(u, 1.04)); U.push(P(u, 0.93 - 0.42 * hash(id + j * 1.3) * sin((PI * (j + 0.4)) / (n + 0.8)))); } ex.mo += mid(T.concat(U.reverse())); ex.mol += run([P(e0 + 0.06, 0.985), P((e0 + e1) / 2, 0.99), P(e1 - 0.08, 0.97)]); } } }
     block = nb; }
-  const hzc = (c, k) => mix(c, air, HZ[k]), E0 = [], n = 14; let s = "";
+  const hzc = (c, k) => mix(c, air, 0.29 * k), E0 = [], n = 14; let s = "";
   { const T = [], D = []; for (let i = 0; i <= n; i++) { const a = lerp(a0 - 60, a1, i / n); T.push(map(a, 1)); D.push(map(a, -0.03)); } s += F(poly(T.concat(D.reverse())), mix(M.stoneDD, INK, 0.45)); }
   for (const k in B) { const [z, tn] = k.split("|").map(Number); s += `<path d="${B[k]}" fill="${hzc(tones[tn], z)}" stroke="${hzc(INK, z * 0.6)}" stroke-width="${f(lw / (1 + z * 0.75))}"/>`; }
   for (const k in sh) s += F(sh[k], hzc(M.stoneDD, +k), 0.5);
