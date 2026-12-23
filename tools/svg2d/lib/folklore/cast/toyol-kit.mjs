@@ -8,7 +8,7 @@
 //              coat, flow, coinR, cull (= coinSkin's), spine: [[x, y, r] ...] (bone knobs, back to front), open: true (no ink), inside: svg (your own, clipped, under the ink), id }
 //   coinSkin(P, o) -> svg    rows of worn blank coins grown into the hide inside the outline P, overlapping like fish scales; coins near the edge turn away with the form by themselves.
 //        o = { k, coat 0..1 (0 none, 1 full; the same places always fill first), flow deg | (x, y) => deg (the way the scales point: 90 = down), r px (default .062 k), gap 1 (rows closer < 1), cull: (x, y) => 0..1 (0 = never a coin here, 1 = first of all), max }
-//   grown(x, y, r, { ang, sx, sy, v 0..3 }) -> svg    ONE worn coin in the skin (needs coinDefs() once per frame: hide / coinSkin / limb bring their own)
+//   grown(x, y, r, { ang, sx, sy, v 0..4 }) -> svg    ONE thin worn coin in the skin (needs coinDefs() once per frame: hide / coinSkin / limb bring their own)
 //   limb(pts, widths, o) -> { svg, back, at: { joints, end, dir (deg of the last bone) } }     a long starved limb through 2..4 points (root, joint, end): bone, sinew, big bony joint(s), ONE outline whatever the angle.
 //        widths = the full width at each point px (default from k: thigh / upper arm .2, joint .23, wrist / ankle .115)       o = { k, coat, coins: n (single ones on the outer side), crust: n, bow: [deg-like bend of each bone, -.2..2], out: -1 | 1 (which side is the outer side), knob 1, root: false (open at the root: no ink there), owner }
 //   claw(pose, o) -> { svg, under, over, at: { wrist, palm, grip, tips: [index, middle, last], hooks: [their points], thumb } }     THE HAND: one palm, a long thumb, three lobes that end in smooth hooks.
@@ -38,9 +38,21 @@ export const taperLine = (P, w, o = {}) => {
   let Q = P.map((p) => [p[0], p[1]]); if (Q.length === 2) Q = [Q[0], [(Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2], Q[1]];
   const n = Q.length - 1, L = [], R = []; for (let i = 1; i < n; i++) { const a = Q[i - 1], b = Q[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = w * .56, x = -(b[1] - a[1]) / l * h, y = (b[0] - a[0]) / l * h; L.push([Q[i][0] + x, Q[i][1] + y]); R.unshift([Q[i][0] - x, Q[i][1] - y]); }
   return `<path d="${path([[...Q[0], 1], ...L, [...Q[n], 1], ...R])}" fill="${o.col ?? E.ink}"/>`; };
+// THE PEN: many short strokes, sharp at both ends, in ONE path (a fifth of taperLine's weight). L = [[a, b | a, middle, b], width] ...
+export const pen = (L, col = E.ink, op) => { let d = ""; for (const [P, w] of L) { const a = P[0], b = P[P.length - 1], m = P.length > 2 ? P[1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], X = b[0] - a[0], Y = b[1] - a[1], l = Math.hypot(X, Y) || 1, nx = -Y / l * w, ny = X / l * w, cx = 2 * m[0] - (a[0] + b[0]) / 2 - a[0], cy = 2 * m[1] - (a[1] + b[1]) / 2 - a[1]; d += `M${f1(a[0])} ${f1(a[1])}q${f1(cx + nx)} ${f1(cy + ny)} ${f1(X)} ${f1(Y)}q${f1(cx - X - nx)} ${f1(cy - Y - ny)} ${f1(-X)} ${f1(-Y)}`; } return d ? `<path d="${d.replace(/ -/g, "-").replace(/\b0\./g, ".")}" fill="${col}"${op ? ` opacity="${op}"` : ""}/>` : ""; };
+export const dens = (k) => clamp((k - 190) / 480, 0.3, 1);      // how much pen work a figure of this size carries
+// hatching along the shade side of a closed outline: strokes that start at the edge and run inward, slanted
+export function hatch(P, o = {}) {
+  const S = sample([...P, P[0]].map((p) => [p[0], p[1]]), 3), st = o.step ?? 18, len = o.len ?? 40, w = o.w ?? 2, dir = o.dir ?? [.3, .95], L = []; let ar = 0, acc = 0, i0 = 0; for (let i = 1; i < S.length; i++) ar += S[i - 1][0] * S[i][1] - S[i][0] * S[i - 1][1];
+  const g = ar > 0 ? 1 : -1;
+  for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, nx = ty * g, ny = -tx * g, sh = nx * dir[0] + ny * dir[1]; acc += l; while (acc > st) { acc -= st; i0++; if (sh < .15) continue; const u = 1 - acc / l, h = (n) => hash(i0 + (o.seed ?? 1) * 7, n), q = len * (.35 + .8 * h(1)) * clamp(.4 + sh), x = a[0] + (b[0] - a[0]) * clamp(u), y = a[1] + (b[1] - a[1]) * clamp(u), sl = .45 * g; L.push([[[x, y], [x + (-nx * .5 + tx * sl * .35) * q, y + (-ny * .5 + ty * sl * .35) * q], [x + (-nx + tx * sl) * q, y + (-ny + ty * sl) * q]], w * (.6 + .7 * h(2))]); } }
+  return L;
+}
 export const RIM = { side: -1, a: 1 }, LAMP = { side: 0, a: 0.7 };
 const rimOf = (o) => (o.rim === undefined ? RIM : o.rim), lampOf = (o) => (o.lamp === undefined ? LAMP : o.lamp);
 const NIGHT = "#0b0d14";
+// the light from below when the caller names no colour: lamp gold; where only the moon shines it is its cold bounce from the boards
+export const below = () => { const [a, b, u] = TY.moodNow(), w = (m) => ({ moon: 1, rain: .9, cold: .3 }[m] ?? 0); return mix(E.rim, "#6f9dbd", lerp(w(a), w(b), u)); };
 // the tones of the hide for one part
 export function tones(o = {}) {
   let f = M.hide, s = M.hideD, l = M.hideL; const la = lampOf(o)?.a ?? 0;
@@ -62,41 +74,42 @@ export function union(ds, { w, f, s, rim = null, rimW = 4, lamp = null, lampW = 
   if (lamp && (lamp.a ?? 1) > 0) {
     const lx = -(lamp.side ?? 0) * lampW * 0.8, ly = -lampW;
     defs += `<clipPath id="${id}g">${ds.map((_, i) => `<use href="#${id}_${i}" x="${f1(lx)}" y="${f1(ly)}"/>`).join("")}</clipPath>`;
-    out = at(0, 0, mix(f, lamp.col ?? E.rim, (lamp.a ?? 1) * 0.9)) + `<g clip-path="url(#${id}g)">${body}${inside}</g>`;
+    out = at(0, 0, mix(f, lamp.col ?? below(), (lamp.a ?? 1) * 0.9)) + `<g clip-path="url(#${id}g)">${body}${inside}</g>`;
   } else out = body + inside;
   return defs + (open ? "" : `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round">${use}</g>`) + `<g clip-path="url(#${id}c)">${out}</g>`;
 }
 
 // ================================================================ the worn coins
-// unit: radius 10. Four of them: clean, worn, bitten by verdigris, half sunk in the skin. A pucker of dark skin round the lower rim.
+// unit: radius 10, seen at a slant: thin disc, bright worn edge toward the light, a second ring, a black gap under it. 0 plain, 1 dull and dented, 2 verdigris, 3 half sunk in the skin, 4 the bright one (1 in 6).
 let DEF = "", HOLD = false;
 // one <defs> for many parts: shareCoins(() => svg, dark) -> svg with ONE set of coins for everything drawn inside (saves 5 KB per part)
 export function shareCoins(f, dark = 0) { const d = coinDefs(dark), h = HOLD; HOLD = true; try { const r = f(); return typeof r === "string" ? d + r : [d, r]; } finally { HOLD = h; } }
 export function coinDefs(dark = 0) {
   if (HOLD) return ""; const N = (q, a = .8) => mix(q, NIGHT, clamp(dark) * a);
-  DEF = TY.uid("k"); const c = N(M.coin), d = N(M.coinD), l = N(M.coinL, .7), i = E.ink, ring = "M0-10C6-10.3 10.2-5.6 10-.1 9.8 5.8 5.6 10.1-.2 10-6 9.900-10.200 5.500-10-.2-9.800-6-5.800-9.800 0-10Z";
-  const base = (f, a) => `<path d="${ring}" transform="translate(.6 2.6) scale(1.2)" fill="${N(mix(M.hideD, i, .55))}"/><path d="M-11.500 5Q-13.500 7.500-13 10M9 9.500Q11.500 11 12 13.500M-3 12.400Q-3.500 14.500-2.400 16" stroke="${i}" stroke-width="1.100" fill="none" stroke-linecap="round"/><path d="${ring}" transform="translate(.4 1.700)" fill="${d}" stroke="${i}" stroke-width="2.200"/><path d="${ring}" fill="${f}" stroke="${i}" stroke-width="1.500"/>${a}`;
-  const inner = `<path d="${ring}" transform="scale(.76)" fill="none" stroke="${d}" stroke-width="1.300"/>`, shine = (o) => `<path d="M-7.800-3.500C-6-7.600-2-9 2.500-8.500-1-7.200-4.800-5.400-7.800-3.500Z" fill="${l}" opacity="${o}"/>`;
-  return `<defs><g id="${DEF}0">${base(c, `<path d="M-2 9C4 9.500 9 5 9.200-1 7 4 3 7-2 9Z" fill="${d}" opacity=".7"/>` + inner + shine(1) + `<path d="M-4 1L1-3M-2 4L4-1" stroke="${l}" stroke-width=".9" opacity=".7"/>`)}</g>` +
-    `<g id="${DEF}1">${base(mix(c, d, .22), `<path d="M-9 2C-6 8 1 10 7 7 3 4-3 6-9 2Z" fill="${d}" opacity=".75"/>` + inner + shine(.75) + `<path d="M1-4L5 1M3-5L6-1.500" stroke="${d}" stroke-width=".9"/>`)}</g>` +
-    `<g id="${DEF}2">${base(mix(c, M.hide, .3), inner + `<path d="M-9 0C-7-4-3-2-3 1-1 3 1 4-1 7-5 9-9 5-9 0Z" fill="${N(M.crust)}"/><path d="M-6 2L-5 4M4 4L6 2" stroke="${N(M.crustD)}" stroke-width="1.400" stroke-linecap="round"/>` + shine(.55))}</g>` +
-    `<g id="${DEF}3">${base(mix(c, l, .25), inner + shine(1) + `<path d="M-10.500-3C-7-1 6-3 10.500-6L9-11H-9Z" fill="${N(M.hide)}"/><path d="M-10.300-3C-7-1 6-3 10.300-6" fill="none" stroke="${i}" stroke-width="1.500"/>`)}</g></defs>`;
+  DEF = TY.uid("k"); const c = N(mix(M.coin, M.coinL, .12)), d = N(M.coinD), l = N(M.coinL, .7), i = E.ink, ring = "M0-10C6-10.300 10.200-5.600 10-.1 9.800 5.800 5.600 10.100-.2 10-6 9.900-10.200 5.500-10-.2-9.800-6-5.800-9.800 0-10Z";
+  const base = (f, e, a) => `<path d="${ring}" transform="translate(.8 3.600) scale(1.050)" fill="${N(mix(M.hideD, i, .8))}"/><path d="${ring}" transform="translate(.3 1.900)" fill="${mix(d, i, .25)}" stroke="${i}" stroke-width="1.500"/><path d="${ring}" fill="${f}" stroke="${i}" stroke-width="1.100"/><path d="M9.300-3C10 4 5.500 9.300-.5 9.300-4.500 9.200-7.500 7.400-8.800 4.400-3 7.500 5 5.500 9.300-3Z" fill="${d}" opacity=".6"/>${a}<path d="${ring}" transform="scale(.7)" fill="none" stroke="${mix(d, i, .45)}" stroke-width="1.400"/><path d="M-5.300-4C-3.600-6.200-1.400-6.800 1-6.500" fill="none" stroke="${e}" stroke-width=".9" opacity=".7"/><path d="M-9 3.500C-10.100-3.600-5.800-9.300.4-9.300 4.400-9.300 7.400-7.400 8.900-4 5.800-7 2.800-7.600 0-7.500-4.700-7.300-7.500-3.200-9 3.500Z" fill="${e}"/>`;
+  return `<defs><g id="${DEF}0">${base(c, l, `<path d="M-3.500 2.500L2-3.500M-.5 4L3.500-.5" stroke="${l}" stroke-width=".8" opacity=".55"/>`)}</g>` +
+    `<g id="${DEF}1">${base(mix(c, d, .32), mix(l, c, .35), `<path d="M-4-3C-1-4 2-2 1 1-1 3-4 1-4-3Z" fill="${d}" opacity=".8"/><path d="M2 2L5 5M4 1L6 2.500" stroke="${i}" stroke-width=".6"/>`)}</g>` +
+    `<g id="${DEF}2">${base(mix(c, M.hide, .4), mix(l, c, .3), `<path d="M-9 0C-7-5-3-2-3 1-1 3 1 4-1 7-5 9.500-9 5-9 0ZM3-6C6-6 8-3 6-2 4-1 2-4 3-6Z" fill="${N(M.crust)}"/><path d="M-6 2L-5 4M-4 5L-3 6" stroke="${N(M.crustD)}" stroke-width="1.300" stroke-linecap="round"/>`)}</g>` +
+    `<g id="${DEF}3">${base(mix(c, d, .2), l, "")}<path d="M-11 3.500C-8-1.500-3 .5 1-2.500 5-4.500 8-3.500 11-6.500 9-12.500-1-13-6-10.500-10-8-12.500-2-11 3.500Z" fill="${N(mix(M.hide, M.hideD, .35))}"/><path d="M-11 3.500C-8-1.500-3 .5 1-2.500 5-4.500 8-3.500 11-6.500" fill="none" stroke="${i}" stroke-width="1.700"/><path d="M-6-1.500L-7-5M0-2.500L-.5-6.500M6-5L6-8.500" stroke="${i}" stroke-width=".9"/></g>` +
+    `<g id="${DEF}4">${base(mix(c, l, .5), mix(l, "#ffffff", .25), `<path d="M-5 3.500L3.500-5.500 5.500-4-2 5Z" fill="${l}" opacity=".7"/>`)}</g></defs>`;
 }
-export const grown = (x, y, r, o = {}) => { const v = o.v ?? 0, sx = (o.sx ?? 1) * r / 10, sy = (o.sy ?? 0.86) * r / 10, r3 = (q) => Math.round(q * 1e3) / 1e3; return `<use href="#${DEF}${v}" transform="translate(${f1(x)} ${f1(y)})${o.ang ? ` rotate(${Math.round(o.ang)})` : ""} scale(${r3(sx)} ${r3(sy)})"/>`; };
-const variant = (h) => (h < 0.38 ? 0 : h < 0.72 ? 1 : h < 0.88 ? 2 : 3);
+// the drawing inside is turned back: whatever the slant, light comes from above and the gap lies below
+export const grown = (x, y, r, o = {}) => { const v = o.v ?? 0, sx = (o.sx ?? 1) * r / 10, sy = (o.sy ?? 0.7) * r / 10, a = (o.ang ?? 0) * D, c = Math.cos(a), n = Math.sin(a), r3 = (q) => Math.round(q * 100) / 100, q = r3((sx - sy) * c * n); return `<use href="#${DEF}${v}" transform="matrix(${r3(sx * c * c + sy * n * n)} ${q} ${q} ${r3(sx * n * n + sy * c * c)} ${f1(x)} ${f1(y)})"/>`; };
+const variant = (h) => (h < 0.34 ? 0 : h < 0.6 ? 1 : h < 0.71 ? 2 : h < 0.835 ? 3 : 4);
 export function coinSkin(P, o = {}) { return coinDefs(o.dark) + scales(P, o); }
 function scales(P, o) {
   const k = o.k ?? 430, coat = clamp(o.coat ?? 0.55), seed = o.seed ?? 3, r = o.r ?? 0.062 * k, flow = typeof o.flow === "function" ? o.flow : () => o.flow ?? 90, gap = o.gap ?? 1, B = box(P), L = [];
   if (coat <= 0 || o.flat) return "";
-  const dy = r * 1.32 * gap, dx = r * 1.95 * gap, S = P.length > 40 ? P : sample([...P, P[0]].map((p) => [p[0], p[1]]), 5);
+  const dy = r * 1.2 * gap, dx = r * 1.92 * gap, S = P.length > 40 ? P : sample([...P, P[0]].map((p) => [p[0], p[1]]), 5);
   for (let j = 0, y = B[1]; y < B[3] + r; y += dy, j++) for (let i = 0, x = B[0] + (j % 2) * dx / 2; x < B[2] + r; x += dx, i++) {
-    const h = (n) => hash(seed * 17 + j * 101 + i, n), px = x + (h(1) - 0.5) * r * 0.5, py = y + (h(2) - 0.5) * r * 0.4; if (!inside(P, px, py)) continue;
+    const h = (n) => hash(seed * 17 + j * 101 + i, n), px = x + (h(1) - 0.5) * r * 0.75, py = y + (h(2) - 0.5) * r * 0.5; if (!inside(P, px, py)) continue;
     let dm = 1e9, nx = 0, ny = 1; for (let q = 1; q < S.length; q++) { const a = S[q - 1], b = S[q], vx = b[0] - a[0], vy = b[1] - a[1], u = clamp(((px - a[0]) * vx + (py - a[1]) * vy) / (vx * vx + vy * vy || 1)), ex = px - a[0] - vx * u, ey = py - a[1] - vy * u, d = Math.hypot(ex, ey); if (d < dm) { dm = d; nx = ex; ny = ey; } }
     const c = o.cull ? o.cull(px, py) : 1; if (c <= 0) continue;
     // places come in clusters: neighbours fill together, bare hide stays between the clusters until late
     const cl = 0.5 + 0.5 * Math.sin(px / r * 0.42 + seed) * Math.cos(py / r * 0.36 + seed * 1.7), rank = 0.62 * (1 - cl) + 0.3 * h(3) + 0.35 * (1 - c), g = clamp((coat * 1.02 - rank) * 9); if (g <= 0) continue;
-    const e = clamp(dm / (r * 2.6)), sq = 0.42 + 0.5 * Math.sqrt(e), a = Math.atan2(ny, nx) / D, f = flow(px, py);
-    L.push([px, py, r * (0.82 + 0.3 * h(4)) * (0.4 + 0.6 * g), e < 0.95 ? a + 90 : f - 90 + (h(5) - 0.5) * 30, sq, variant(h(6)), py * Math.sin(f * D) + px * Math.cos(f * D)]);
+    const e = clamp(dm / (r * 2.6)), sq = 0.36 + 0.36 * Math.sqrt(e) + 0.1 * (h(7) - .5), a = Math.atan2(ny, nx) / D, f = flow(px, py);
+    L.push([px, py, r * (0.84 + 0.34 * h(4)) * (0.4 + 0.6 * g), (e < 0.7 ? a + 90 : f - 90) + (h(5) - 0.5) * 34, sq, variant(h(6)), py * Math.sin(f * D) + px * Math.cos(f * D)]);
   }
   L.sort((a, b) => b[6] - a[6]);   // the upper scale lies over the lower one
   return L.slice(0, o.max ?? 400).map((c) => grown(c[0], c[1], c[2], { ang: c[3], sy: c[4], v: c[5] })).join("");
@@ -105,10 +118,10 @@ function scales(P, o) {
 // ================================================================ skin
 export function crust(x, y, r, seed = 1, sq = 0.7, dark = 0) {
   const cr = mix(M.crust, NIGHT, dark * .8), cd = mix(M.crustD, NIGHT, dark * .8);
-  const P = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, q = r * (0.62 + 0.55 * hash(seed, i)); return [x + Math.cos(a) * q, y + Math.sin(a) * q * sq]; });
-  let s = `<path d="${path(P)}" fill="${cr}" stroke="${cd}" stroke-width="${f1(Math.max(1.2, r * 0.12))}"/>`;
-  for (let i = 0; i < 3; i++) s += `<circle cx="${f1(x + (hash(seed, i + 20) - 0.5) * r)}" cy="${f1(y + (hash(seed, i + 30) - 0.5) * r * sq)}" r="${f1(r * (0.07 + 0.09 * hash(seed, i + 40)))}" fill="${cd}"/>`;
-  return s;
+  const P = Array.from({ length: 13 }, (_, i) => { const a = i / 13 * 6.283, q = r * (0.78 + 0.3 * Math.sin(a * 3 + seed) + 0.34 * (hash(seed, i) - .4)); return [x + Math.cos(a) * q, y + Math.sin(a) * q * sq]; });
+  let s = `<path d="${path(P)}" fill="${mix(cr, cd, .3)}" stroke="${mix(cd, E.ink, .35)}" stroke-width="${f1(Math.max(1.1, r * 0.1))}"/>`; const K = [];
+  for (let i = 0; i < 4; i++) { const u = x + (hash(seed, i + 20) - 0.5) * r * 1.2, v = y + (hash(seed, i + 30) - 0.5) * r * sq, w = r * (.12 + .16 * hash(seed, i + 40)); K.push([[[u - w, v], [u, v - w * .5], [u + w, v + w * .3]], r * .09]); }
+  return s + pen(K, mix(cd, E.ink, .3));
 }
 export function hide(P, o = {}) {
   const d = path(P), k = o.k ?? 430, seed = o.seed ?? 1, lw = o.lw ?? lwOf(k), T = tones(o), rim = rimOf(o), lamp = lampOf(o), B = box(P), W = B[2] - B[0], H = B[3] - B[1], sd = rim?.side ?? -1;
@@ -120,6 +133,7 @@ export function hide(P, o = {}) {
   const cr = Array.isArray(o.crust) ? o.crust : Array.from({ length: o.crust ?? 0 }, (_, i) => { for (let q = 0; q < 12; q++) { const x = lerp(B[0], B[2], hash(seed * 9 + i, q)), y = lerp(B[1], B[3], hash(seed * 9 + i, q + 40)); if (inside(P, x, y)) return [x, y, k * (0.022 + 0.03 * hash(seed + i, 7))]; } return null; }).filter(Boolean);
   if ((o.dark ?? 0) < 0.6) cr.forEach((c, i) => { s += crust(c[0], c[1], c[2], seed * 5 + i, .7, o.dark); });
   (o.lines ?? []).forEach((L, i) => { s += taperLine(L, lw * (0.42 + 0.3 * hash(seed, i + 60))); });
+  if (o.hatch !== 0 && (o.dark ?? 0) < .8) { const q = dens(k); s += pen(hatch(P, { step: k * lerp(.075, .042, q), len: k * .13 * (o.hatch ?? 1), w: lw * .26, dir: [-sd * .45, .9], seed })); }
   if (o.inside) s += o.inside;
   if (o.coat) s += coinDefs(o.dark) + scales(P, { ...o, k, r: o.coinR });
   (o.spine ?? []).forEach(([x, y, r], i) => { s += `<path d="${path([[x - r * .8, y + r * .75], [x - r * .62, y - r * .35], [x, y - r], [x + r * .62, y - r * .35], [x + r * .8, y + r * .75], [x, y + r]])}" fill="${T.s}" stroke="${E.ink}" stroke-width="${f1(lw * .7)}"/><path d="${path([[x - r * .42, y + r * .2], [x - r * .32, y - r * .4], [x, y - r * .72], [x + r * .3, y - r * .36], [x + r * .1, y - r * .1]])}" fill="${rim ? mix(T.l, rim.col ?? E.moonRim, .5 * (rim.a ?? 1)) : T.l}"/>`; });
@@ -134,14 +148,14 @@ export function limb(pts, widths, o = {}) {
     const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy, ny = ux, bw = (o.bow?.[i] ?? 0) * L;
     const C = sample([a, [lerp(a[0], b[0], .5) + nx * bw, lerp(a[1], b[1], .5) + ny * bw], b], 5), w0 = W[i] * (i ? 0.72 : 1), w1 = W[i + 1] * (i === N - 2 ? 1 : 0.8);
     // starved: full at the root, hollow behind the joint, a little calf / forearm, bone at the end
-    const wf = (u) => (lerp(w0, w1, u) * (1 - 0.2 * Math.sin(Math.PI * clamp(u * 1.15 - .15))) + (i ? 0.1 * W[i] * Math.exp(-(((u - .27) / .16) ** 2)) : 0)) / 2;
+    const wf = (u) => (lerp(w0, w1, u) * (1 - 0.36 * Math.sin(Math.PI * clamp(u * 1.12 - .1))) + (i ? 0.13 * W[i] * Math.exp(-(((u - .27) / .16) ** 2)) : 0)) / 2;
     ds.push(path(tubePts(C, wf, { tip: true, root: i > 0 || o.root !== false }))); bones.push({ a, b, C, L, ux, uy, nx, ny, wf });
   }
   const joints = [];
   for (let i = 1; i < N - 1; i++) {
     const p = pts[i], r = W[i] / 2 * knob, A = bones[i - 1], B = bones[i], ox = A.ux - B.ux, oy = A.uy - B.uy, l = Math.hypot(ox, oy) || 1, x = l > .15 ? ox / l : A.nx, y = l > .15 ? oy / l : A.ny, q = [-y, x];   // [x, y] = outward, the way the knee points
     const at = (u, v) => [p[0] + x * u * r + q[0] * v * r, p[1] + y * u * r + q[1] * v * r]; joints.push({ p, r, at });
-    ds.push(path([at(.92, .1), at(.8, .62), at(.25, .98), at(-.45, .8), at(-.8, 0), at(-.45, -.82), at(.3, -1), at(.86, -.5)]));
+    ds.push(path([at(.86, .12), at(.9, .5), at(.62, .86), at(.02, .92), at(-.6, .72), at(-.95, 0), at(-.6, -.74), at(.1, -.96), at(.68, -.86), at(.97, -.4)]));      // two lumps of bone
   }
   if (o.flat) return { svg: union(ds, { flat: o.flat }), at: { joints: pts.slice(1, -1), end: pts[N - 1], dir: Math.atan2(bones[N - 2].uy, bones[N - 2].ux) / D } };
   const P = (b, u, v) => { const q = b.C[Math.round(clamp(u) * (b.C.length - 1))], q0 = clamp(u) * (b.C.length - 1), i0 = Math.min(b.C.length - 2, Math.floor(q0)), f = q0 - i0, h = b.wf(u) * v; void q; return [lerp(b.C[i0][0], b.C[i0 + 1][0], f) + b.nx * h, lerp(b.C[i0][1], b.C[i0 + 1][1], f) + b.ny * h]; };
@@ -150,16 +164,20 @@ export function limb(pts, widths, o = {}) {
     const h = (n) => hash(seed * 13 + i, n), j = (n, a) => (h(n) - .5) * a;
     const wide = b.L > 1.2 * W[i];
     s += `<path d="${path([P(b, .12, .15), P(b, .35, .05), P(b, .62, .12), P(b, .9, 0), P(b, .7, .5), P(b, .4, .55), P(b, .2, .6)].map((p) => p))}" fill="${T.l}" opacity=".5"/>`;   // the bone under the skin, in the lamp light
-    if (wide) { s += taperLine([P(b, .14, -.5 + j(1, .2)), P(b, .4, -.22), P(b, .72, -.35 + j(2, .2))], lw * .62) + taperLine([P(b, .5, .62), P(b, .7, .3 + j(3, .2)), P(b, .96, .25)], lw * .55) + taperLine([P(b, .05, .4), P(b, .2, .62), P(b, .36, .7)], lw * .5);
-      if (b.L > 2.4 * W[i]) s += taperLine([P(b, .3, -.75), P(b, .48, -.6), P(b, .58, -.72)], lw * .42) + taperLine([P(b, .62, -.05), P(b, .75, -.12), P(b, .9, -.4)], lw * .42); }
+    if (wide) { const sh = Math.sign(b.nx * -(rim?.side ?? -1) * .45 + b.ny * .9) || 1, q = dens(k), K = [], n = Math.round(clamp(b.L / (k * .075), 3, 17) * (.4 + .6 * q));
+      // two sinews that stand off the bone, from joint to joint; between them the skin falls in
+      s += `<path d="${path([P(b, .1, sh * .95), P(b, .3, sh * .5), P(b, .6, sh * .42), P(b, .92, sh * .9), P(b, .6, sh * 1.1), P(b, .3, sh * 1.1)])}" fill="${T.s}" opacity=".8"/>` + taperLine([P(b, .02, -.42 + j(1, .2)), P(b, .3, -.16), P(b, .66, -.34 + j(2, .2)), P(b, .98, -.2)], lw * .6) + taperLine([P(b, .06, .5), P(b, .34, .3 + j(3, .2)), P(b, .7, .42), P(b, .97, .2)], lw * .52);
+      K.push([[P(b, .5, .02), P(b, .7, -.04), P(b, .94, .06)], lw * .3], [[P(b, .16, .08), P(b, .28, .02), P(b, .42, .12)], lw * .26], [[P(b, .2, -.72), P(b, .38, -.52), P(b, .54, -.66)], lw * .3]);
+      for (let c = 0; c < n; c++) { const u = .08 + .84 * (c + h(50 + c) * .7) / n, z = .25 + .4 * h(70 + c); K.push([[P(b, u, sh * 1.02), P(b, u + .012, sh * (1 - z * .5)), P(b, u + .035 * h(90 + c), sh * (1 - z))], lw * (.18 + .14 * h(80 + c))]); }
+      s += pen(K); }
     if ((o.dark ?? 0) < .6) for (let c = 0; c < (o.crust ?? 1); c++) { const u = .2 + .6 * h(20 + c), p = P(b, u, out * (.1 + .6 * h(30 + c))); s += `<g transform="rotate(${f1(Math.atan2(b.uy, b.ux) / D)} ${f1(p[0])} ${f1(p[1])})">${crust(p[0], p[1], W[i] * (.17 + .12 * h(40 + c)), seed * 3 + i * 7 + c, .55, o.dark)}</g>`; }
   });
   joints.forEach(({ r, at }) => {   // the bony knob: a lit cap, folds in the crook
     s += `<path d="${path([at(.62, -.35), at(.7, .1), at(.45, .5), at(.2, .2), at(.25, -.3)])}" fill="${T.l}" opacity=".7"/>`;
     for (const [u, a] of [[.05, .72], [-.22, .6], [-.5, .42]]) s += taperLine([at(u - .1, -a), at(u + .16, -a * .3), at(u + .14, a * .35), at(u - .12, a)], lw * .5);
-    s += taperLine([at(.85, -.52), at(.5, -.62), at(.2, -.5)], lw * .45) + taperLine([at(.75, .55), at(.45, .66), at(.18, .55)], lw * .45);
+    s += `<path d="${path([at(.72, -.86), at(.86, -.46), at(.6, -.3), at(.4, -.56)])}" fill="${T.l}" opacity=".8"/>` + pen([[[at(.92, -.1), at(.62, .04), at(.36, -.02)], lw * .42], [[at(.86, -.72), at(.5, -.72), at(.22, -.56)], lw * .32], [[at(.84, .8), at(.45, .74), at(.18, .55)], lw * .32], [[at(.5, -1), at(.3, -.8), at(.02, -.76)], lw * .26], [[at(.45, 1), at(.2, .82), at(-.1, .74)], lw * .26]]);
   });
-  if (nc) { coins = coinDefs(o.dark); const b0 = bones; for (let c = 0; c < nc; c++) { const h = (n) => hash(seed * 31 + c, n), i = c % 3 === 2 && b0.length > 1 ? 1 : 0, b = b0[i], u = i ? .16 + .1 * (c / 3) : .1 + .74 * c / Math.max(1, nc), p = P(b, u, out * (.38 + .34 * h(2))), r = k * (.036 + .014 * h(3)); coins += grown(p[0], p[1], r, { ang: Math.atan2(b.uy, b.ux) / D + 90 * (out > 0 ? 1 : -1) + 90 + (h(4) - .5) * 20, sy: .66 + .2 * h(5), v: variant(h(6)) }); } }
+  if (nc) { coins = coinDefs(o.dark); const b0 = bones; for (let c = 0; c < nc; c++) { const h = (n) => hash(seed * 31 + c, n), i = c % 3 === 2 && b0.length > 1 ? 1 : 0, b = b0[i], u = i ? .16 + .1 * (c / 3) : .1 + .74 * c / Math.max(1, nc), p = P(b, u, out * (.38 + .34 * h(2))), r = k * (.036 + .014 * h(3)); coins += grown(p[0], p[1], r, { ang: Math.atan2(b.uy, b.ux) / D + 90 * (out > 0 ? 1 : -1) + 90 + (h(4) - .5) * 24, sy: .5 + .2 * h(5), v: variant(h(6)) }); } }
   const e = bones[N - 2], m = Math.max(...W);
   const svg = union(ds, { w: lw, f: T.f, s: T.s, rim, rimW: lw * 0.85, lamp, lampW: lw * 0.7, lit: [m * 0.05 * -(rim?.side ?? -1), m * 0.17], inside: s + coins });
   return { svg, at: { joints: pts.slice(1, -1), end: pts[N - 1], dir: Math.atan2(e.uy, e.ux) / D } };
@@ -207,7 +225,7 @@ export function claw(pose, o = {}) {
     ins += taperLine([[.0, -.07], [.03, 0], [0, .07]].map(S), lw * .45) + taperLine([[-.06, -.06], [-.035, 0], [-.06, .06]].map(S), lw * .4);
   }
   // joined to a forearm (o.joined): no line where the wrist begins
-  const weld = o.joined && !o.flat ? `<path d="${path([[-1.75, -.78], [-1.2, -.92], [0, -.9], [1.1, -.86], [1.1, .8], [0, .84], [-1.2, .86], [-1.75, .74]].map(([a, b]) => [X + back[0] * (st - a * wd) - back[1] * b * wd * .92, Y + back[1] * (st - a * wd) + back[0] * b * wd * .92]))}" fill="${T.f}"/>` : "";
+  const weld = o.joined && !o.flat ? `<path d="${path([[-1.9, -.1], [-1.2, -.6], [-.4, -.92], [1.1, -.86], [1.1, .8], [-.4, .86], [-1.1, .5]].map(([a, b]) => [X + back[0] * (st - a * wd) - back[1] * b * wd * .92, Y + back[1] * (st - a * wd) + back[0] * b * wd * .92]))}" fill="${T.f}"/>` : "";
   const lobes = (L, own) => { if (!L.length) return ""; const F = L.map((n) => ({ n, ...finger(part(n), own) })), H = o.flat ? "" : L.map((n) => hook(part(n))).join(""), fl = o.flat ? L.map((n) => hook(part(n)).replace(/fill="[^"]*"|stroke="[^"]*"/g, (q) => q[0] === "f" ? `fill="${o.flat}"` : `stroke="${o.flat}"`)).join("") : "";
     const cuticle = o.flat ? "" : F.map((f) => { const n = f.L.length, a = f.L[n - 1], b = f.L[n - 3], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (l < f.w * .25) return ""; const x = (a[0] - b[0]) / l, y = (a[1] - b[1]) / l, w = f.w * .8; return taperLine([[a[0] - y * w + x * w * .1, a[1] + x * w + y * w * .1], [a[0] - x * w * .5, a[1] - y * w * .5], [a[0] + y * w + x * w * .1, a[1] - x * w + y * w * .1]], lw * .5); }).join("");
     // the root of a lobe that lies in front flows into the palm: no line there (a curled finger keeps its round knuckle)

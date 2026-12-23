@@ -35,11 +35,11 @@ function sack(prof, cx, cy, st, o = {}) {
   if (!st.flat) {
     for (const [s, a, b] of [[-.62, .5, 1], [-.3, .56, 1], [.02, .48, 1], [.34, .58, 1], [.66, .52, 1]]) ins += taperLine([at(a, s), at((a + b) / 2, s * .92), at(b, s * .8)], lw * (.4 + .35 * pull));   // the folds run into the hole
     for (const s of [-.45, .2, .5]) ins += `<path d="${path([at(.5, s), at(.7, s + .09), at(.95, s + .05), at(.72, s - .04)])}" fill="${T.l}" opacity=".45"/>`;
-    const C = [], rows = 7, coat = st.coat ?? .8; for (let j = 0; j < rows; j++) for (let i = 0; i < 9; i++) { const h = (n) => hash(j * 31 + i, n + 3), s = -0.92 + (i + (j % 2) * .5) * .23 + (h(1) - .5) * .05, u = .06 + j * .082 + (h(2) - .5) * .02; if (Math.abs(s) > .95 || Math.abs(s) < .07 || h(3) > .35 + coat * .7 - j * .035) continue; C.push([s, u, h(4), h(5)]); }
-    C.reverse().forEach(([s, u, a, b]) => { const p = at(u, s), e = Math.sqrt(Math.max(.1, 1 - s * s)); ins += TK.grown(p[0], p[1], k * .06 * (.88 + .3 * a), { ang: s * 62, sx: .5 + .5 * e, sy: .86, v: Math.floor(b * 3.99) }); });
+    const C = [], rows = 9, coat = st.coat ?? .8; for (let j = 0; j < rows; j++) for (let i = 0; i < 9; i++) { const h = (n) => hash(j * 31 + i, n + 3), s = -0.95 + (i + (j % 2) * .5 + (h(6) - .5) * .5) * .225, u = .045 + j * .066 + (h(2) - .5) * .05 + .03 * Math.sin(i * 1.7 + j), cl = .5 + .5 * Math.sin(i * 1.15 + 2) * Math.cos(j * .95 + 1); if (Math.abs(s) > .95 || Math.abs(s) < .09 || .55 * h(3) + .5 * (1 - cl) > .3 + coat * .5 - j * .03) continue; C.push([s, u, h(4), h(5)]); }      // in clusters, bare hide between: never in rows
+    C.sort((a, b) => b[1] - a[1]).forEach(([s, u, a, b]) => { const p = at(u, s), e = Math.sqrt(Math.max(.1, 1 - s * s)); ins += TK.grown(p[0], p[1], k * .06 * (.84 + .42 * a), { ang: s * 48 + (a - .5) * 34, sx: .55 + .45 * e, sy: .5 + .2 * b, v: b < .36 ? 0 : b < .62 ? 1 : b < .72 ? 2 : b < .84 ? 3 : 4 }); });
     for (let i = 5; i >= 0; i--) { const p = at(.015 + i * .085, 0), r = k * (.05 + .006 * i); ins += `<path d="${path([[p[0] - r * .8, p[1] + r], [p[0] - r * .6, p[1] - r * .3], [p[0], p[1] - r], [p[0] + r * .6, p[1] - r * .3], [p[0] + r * .8, p[1] + r]])}" fill="${T.s}" stroke="${E.ink}" stroke-width="${f1(lw * .6)}"/><path d="${path([[p[0] - r * .4, p[1] + r * .2], [p[0] - r * .3, p[1] - r * .4], [p[0], p[1] - r * .7], [p[0] + r * .2, p[1] - r * .2]])}" fill="${T.l}"/>`; }
   }
-  return { svg: defs + TK.hide(P, { k, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, inside: ins, seed: 4 }), at };
+  return { svg: defs + TK.hide(P, { k, rim: st.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, inside: ins, seed: 4, hatch: 1 - .6 * pull }), at };
 }
 const HUMP = [[-.92, .1], [-.85, .36], [-.68, .54], [-.44, .64], [-.18, .66], [.06, .6], [.24, .48], [.37, .3], [.42, .1]];      // the crouch: the hump behind the head
 const SACK = [[-.74, .12], [-.64, .36], [-.46, .53], [-.22, .6], [.06, .56], [.38, .44], [.74, .3], [1.12, .22], [1.75, .18]];          // the hump closed over the head like a hood, its end in the hole
@@ -54,7 +54,7 @@ function out(st) {
   const grow = win(u, .8, 1), up = -.75 * grow;   // at the end everything goes up out of the frame
   let ins = "", front = "";
   // the trunk and the dark head come last
-  const rise = win(u, .66, 1.02) / win(1, .66, 1.02), cy = lerp(1.3, -1.35, rise);
+  const rise = .85 * win(u, .63, .84) + .15 * win(u, .84, 1), cy = lerp(1.3, -1.35, rise);
   if (rise > 0) {
     const s = sack(RISE, mx, my + cy * k, { ...st, dark: Math.max(st.dark ?? 0, lerp(.75, .55, rise)) }, { pull: lerp(1, .8, rise) }); ins += s.svg;
     const hv = win(u, .84, .97); if (hv > 0 && st.head !== false) { const h = headOf({ x: mx, y: my + (cy + .12) * k, k: k * .96, yaw: 0, pitch: 8, t: st.t ?? 1, dark: lerp(1, .8, hv), flat: st.flat, rim: st.rim, lamp: null, look: [0, .4], jaw: 0, ear: false, ...(st.head ?? {}) }), hy = my + (cy + .12) * k, er = [-1, 1].map((q) => TK.ear({ x: mx + q * .4 * k, y: hy - .13 * k, k, side: q, len: .84, t: st.t ?? 1, rim: null, lamp: null, dark: .82, flat: st.flat })).join(""); ins += `<g opacity="${f1(hv)}">${er}${h.back}${h.front}</g>`; }
@@ -93,8 +93,8 @@ function into(st) {
   back += legOf(-1, .24, 7, "toy.legL") + legOf(1, .3, 11, "toy.legR");
   // arms: from the rim into the hole, the elbows after them
   const armOf = (s, a, seed, owner) => {
-    const w = clamp((v - a) / .3); if (w >= 1) return ["", ""]; const sh = mixP(S.at(.5, s * .8), through(q(s * .5, .3), hole(s * .2), 1.2 * k), win(w, .5, .8)), g0 = [mx + s * mw * .56, my + .02 * k], pose = "rest", ang = s > 0 ? 118 : 62, wr0 = TK.wristFor(pose, { k, ang, side: -s, grip: g0 }), J0 = joint(S.at(.5, s * .8), wr0, .9 * k, 1.35 * k, -s);
-    const J = keys(w, [[0, J0], [.4, q(s * .95, -.5), "snap"], [.72, q(s * .5, .72)], [1, [hole(s * .5)[0], my + .35 * k]]]), wr = mixP(wr0, through(J, hole(s * .5), 1.35 * k), win(w, .12, .45)), b = bone([sh, J, wr], 1, ST, { arm: true, out: s, seed, owner }), h = TK.claw(pose, { x: wr[0], y: wr[1], k, ang: lerp(ang, 90, win(w, .1, .4)), side: -s, to: "fist", u: win(w, .05, .35), fdir: b.at.dir, armDrawn: true, owner, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, holds: "jar" });
+    const w = clamp((v - a) / .3); if (w >= 1) return ["", ""]; const sh = mixP(S.at(.5, s * .8), through(q(s * .5, .3), hole(s * .2), 1.2 * k), win(w, .5, .8)), g0 = [mx + s * mw * .56, my + .02 * k], pose = "rest", ang = s > 0 ? 118 : 62, wr0 = TK.wristFor(pose, { k, ang, side: -s, grip: g0 }), J0 = joint(S.at(.5, s * .8), wr0, 1.0 * k, 1.25 * k, -s);
+    const J = keys(w, [[0, J0], [.4, q(s * .95, -.5), "snap"], [.72, q(s * .5, .72)], [1, [hole(s * .5)[0], my + .35 * k]]]), wr = mixP(wr0, through(J, hole(s * .5), 1.25 * k), win(w, .12, .45)), b = bone([sh, J, wr], 1, ST, { arm: true, out: s, seed, owner }), h = TK.claw(pose, { x: wr[0], y: wr[1], k, ang: lerp(ang, 90, win(w, .1, .4)), side: -s, to: "fist", u: win(w, .05, .35), fdir: b.at.dir, armDrawn: true, owner, rim: ST.rim, lamp: st.lamp, dark: st.dark, flat: st.flat, holds: "jar" });
     return w < .3 ? ["", C.over(b.svg + h.svg)] : [C.inside(b.svg + h.svg), ""];
   };
   const AL = armOf(-1, .1, 9, "toy.armL"), AR = armOf(1, .16, 3, "toy.armR");

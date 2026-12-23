@@ -1,4 +1,4 @@
-// Proof sheets of the Toyol in movement (A2).   node tools/svg2d/lib/folklore/cast/toyol-moves-proof.mjs <side | belly | fold | shadow | silhouettes | motion | zoom | all> [--out dir]
+// Proof sheets of the Toyol in movement (A2).   node tools/svg2d/lib/folklore/cast/toyol-moves-proof.mjs <scenes | side | belly | fold | shadow | silhouettes | motion | zoom | all> [--out dir]
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,6 +10,7 @@ import * as TH from "../../legend-toy-house.mjs";
 import { mamaLying } from "./ty-mama.mjs";
 import * as FT from "./ty-feet.mjs";
 import * as TM from "./toyol-moves.mjs";
+import * as T from "./toyol.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
@@ -32,7 +33,10 @@ const SHW = (g, st = {}) => { const M = TY.M; let w = `<rect width="1080" height
 const NEAR = new Set(["FLOOR", "FLICK"]);
 const room = (view, inner, o = {}, mid = "") => { const H = TH.room(view, 1, o); return H.out + H.back + (NEAR.has(view) ? H.mid + inner : inner + H.mid) + mid + (H.front ?? "") + (H.light ?? ""); };
 const sideScene = (z, o = {}) => { const h = V.SIDE.heads.mom, m = mamaLying("side", { x: h.x, y: h.y, k: h.k, t: 1, state: o.state ?? 0, expr: o.expr, yaw: 0 }), f = FT.foot("side", { who: "mom", ...FT.SPOTS.side, dots: 1, t: 1 }), M = TY.M, b = m.at.blanket, x1 = 690; return room("SIDE", z.behind, {}, m.back + m.front + (o.held ? z.body : "") + z.hands.farUnder + (o.held ? z.hands.under : "") + f.svg + z.hands.farOver + `<path d="M${b[0][0]} ${b[0][1]}C${b[1][0]} ${b[1][1] - 20} 560 1085 ${x1} 1110C${x1 + 14} 1140 ${x1 + 4} 1180 ${x1 - 10} 1205L${b[0][0]} 1210Z" fill="${M.q3}" stroke="${TY.INK}" stroke-width="5"/>` + (o.held ? "" : z.body) + z.front + (o.held ? "" : z.hands.under) + z.hands.over + m.hands); };
+const KEY = (f) => `<image href="file://${new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname}${f}" x="0" y="0" width="1080"/>`;
+const BED0 = (st = {}) => { const F0 = V.BED.footMom0, H = TH.room("BED", 1, {}), z = T.toyolFront({ x: 536, y: 800, k: 430, t: 1, coat: .55, chinY: 1125, glint: .7, armL: { to: [F0.x - 5, F0.y + 95], hand: "hold", turn: 8, elbow: 1 }, armR: { to: [F0.x + 175, F0.y + 125], hand: "hold", turn: 172, elbow: 1 }, ...st }), f = FT.foot("held", { ...FT.spot(F0), who: "mom", dots: 0, drop: 1, t: 1 }); return H.out + H.back + z.back + z.armsBehind + z.head + z.armsFront + H.mid + z.under + f.svg + z.over + H.light; };
 const SHEETS = {
+  async scenes() { let s = ""; const W = 480, H = 853, L = [["lamp", "key-i1", () => KEY("key-i1-v2.jpg")], ["lamp", "BED frame 0", () => BED0()], ["moon", "FLOOR 23", () => room("FLOOR", B0("front", { reach: [560, 1480], pitch: 16 }).svg)], ["moon", "SIDE 19", () => sideScene(S0("bent", { pitch: 14 }), { expr: "asleep", state: 2 })]]; L.forEach(([m, n, f], i) => { TY.mood(m); s += cell(i * W, 0, W, H, f(), n); }); await sheet("toy-scenes", 4 * W, H, s, +(process.env.MAX ?? 1200)); },
   async rooms() { let s = "", i = 0; const W = 420, H = 747, put = (mood, n, f) => { TY.mood(mood); s += cell((i % 4) * W, Math.floor(i / 4) * H, W, H, f(), n); i++; };
     put("lamp", "SIDE 5 foot", () => sideScene(S0("foot", { pitch: 20, jaw: .3 }), { held: true })); put("moon", "SIDE 19 bent", () => sideScene(S0("bent", { pitch: 14 }), { expr: "asleep", state: 2 })); put("moon", "SIDE 19 step 1", () => sideScene(S0("bent", { step: 1, yaw: 0 }), { state: 2 }));
     put("lamp", "JAR 6", () => { const m = TP.CAMS.JAR ? V.JAR.mouth : 0, z = TF.toyolFold({ dir: "out", u: .8, mouth: [...m, 230], k: 430, t: 3 }); return room("JAR", z.behind + jar([...m, 230], 330, 375) + z.inside + z.front); });

@@ -1,4 +1,4 @@
-// Proof sheets of the Toyol from the front (A1).   node tools/svg2d/lib/folklore/cast/toyol-proof.mjs <hands | heads | front | motion | all | zoom> [--out dir]
+// Proof sheets of the Toyol from the front (A1).   node tools/svg2d/lib/folklore/cast/toyol-proof.mjs <hands | heads | look | front | face | motion | all> [--out dir]
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -40,6 +40,13 @@ const SHEETS = {
     [[-88], [-60], [-40], [-20], [-8], [8], [20], [40], [60], [88]].forEach(([y], j) => { s += cell((j % 5) * w, 800 + Math.floor(j / 5) * h, w, h, hd({ yaw: y, jaw: j % 2 ? .35 : .08, look: [Math.sign(y), 0] }), "yaw " + y, [200, 520, 680, 850]); });
     [["coin up 0", { jaw: .14, coins: 1, coinUp: 0 }], ["up .6", { jaw: .14, coins: 1, coinUp: .6 }], ["up 1", { jaw: .14, coins: 1, glint: 1 }], ["tip .4", { jaw: .14, coins: 1, coinTip: .4 }], ["tip .9", { jaw: .14, coins: 1, coinTip: .9 }], ["pitch 22", { jaw: .25, pitch: 22, look: [0, 1] }], ["pitch 22 yaw -40", { jaw: .1, pitch: 22, yaw: -40 }], ["dark .5", { jaw: .3, coins: 1, dark: .5 }], ["dark .8", { jaw: .3, coins: 1, dark: .8, glint: 1 }], ["dark 1", { jaw: .3, dark: 1, glint: 1 }]].forEach(([n, o], j) => { s += cell((j % 5) * w, 1600 + Math.floor(j / 5) * h, w, h, hd(o), n, V, /dark/.test(n) ? "#0e1220" : undefined); });
     await sheet("toy-heads", W, 2400, s);
+  },
+  async look() {      // crop-head beside ours at the same size (jaw 1, .3, 0); a row of k 300 heads as shots 5-24 use them, moon and lamp
+    TY.mood("lamp"); const hd = (o) => { const H = T.toyolHead({ x: 540, y: 800, k: 430, t: 1, ...o }); return H.back + H.front; }, w = 480, h = 727, V = [0, 0, 1050, 1590]; let s = `<svg x="0" y="0" width="${w - 4}" height="${h - 4}" viewBox="0 0 1050 1590" preserveAspectRatio="xMidYMid slice">${img("crop-head.jpg", 0, 0, 1050)}</svg>`;
+    [["jaw 1", { jaw: 1, coins: 1, glint: .9 }], ["jaw .3", { jaw: .3, coins: 2, glint: .5 }], ["jaw 0", { jaw: 0, glint: .4 }]].forEach(([n, o], j) => { s += cell((j + 1) * w, 0, w, h, hd({ x: 507, y: 385, k: 915, ...o }), n, V, "#17161c"); });
+    const L = [["moon", "jaw 0", { jaw: 0 }], ["moon", "yaw -30", { yaw: -30, pitch: 14, jaw: 0 }], ["moon", "yaw -60", { yaw: -60, pitch: 14, jaw: 0 }], ["moon", "yaw 0 jaw .3", { jaw: .3 }], ["lamp", "yaw -80", { yaw: -80, pitch: 22, jaw: .3 }], ["cold", "yaw 30", { yaw: 30, jaw: .1 }]];
+    L.forEach(([m, n, o], j) => { TY.mood(m); s += cell(j * 320, h, 320, 360, hd({ x: 160, y: 130, k: 300, glint: .4, ...o }), m + " " + n, [0, -10, 316, 356], m === "moon" ? TY.M.wall : undefined); });
+    await sheet("toy-look", 4 * w, h + 360, s, +(process.env.MAX ?? 1200));
   },
   async front() {
     TY.mood("lamp"); const V = [0, 0, 1080, 1920], w = 400, h = 711; let s = ""; const sk = TY.M;
