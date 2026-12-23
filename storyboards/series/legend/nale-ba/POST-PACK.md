@@ -7,4 +7,4 @@
 - Playlist: Folklore. Slot: 11:00-15:00 Berlin (evening in India and Southeast Asia, where most folklore viewers are).
 - Not back to back with The Black-Eyed Children (somebody at the door).
 - YouTube Shorts and Instagram Reels: the same subtitled file, not on the same day on every platform.
-- Cover: painted whole with the title in the scene (Google's tool), see cover/.
+- Cover: painted whole with the title in the scene (Google's tool): cover/come-tomorrow-cover-9x16.jpg (1080x1920).

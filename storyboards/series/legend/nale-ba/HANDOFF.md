@@ -1,6 +1,6 @@
 # HANDOFF: legend-nale-ba (Come tomorrow; India; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: DELIVERED 24 Dec 2026, PR #572 waits for "merge it". Cover still to be painted (design/google/cover-v3-prompt.md). DELIVERY.md first.**
+**STATUS: DELIVERED 24 Dec 2026, PR #572 waits for "merge it". Cover done (project files: cover/come-tomorrow-cover-9x16.jpg). DELIVERY.md first.**
 ## Decisions (Jonny, Berlin time, 23 Dec)
 - 13:13 picked with the other five new ideas. Works on the story step by step with him: all choices are his (OPTIONS.md has card ids and what was not picked).
 - 13:17 the witch comes in and the girl had proof · 13:19 ending: the white finger, then the door · 13:20 hook "She does whatever your door tells her." · 13:21 she learns from the little brother · 13:22 the goodnight rhyme · 13:24 the witch: "Yes, that's her" · 13:27 "Lock it" (with Mom's umbrella) · 13:36 pictures key-i1-v3 + key-i7-v2: "Look OK, build it".
