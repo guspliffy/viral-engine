@@ -90,8 +90,9 @@ export function smallPicture(t, o = {}) {
   // his own headrest and seat, right behind him
   const hr = S(pp([[-.5, .28], [-.56, -.1], [-.4, -.34], [.0, -.4], [.42, -.34], [.58, -.1], [.52, .28]]), [0, 6]), bk = S(pp([[-.86, 3], [-.84, .9], [-.62, .46], [0, .36], [.64, .46], [.86, .9], [.88, 3]]), [0, 6]);
   const seatHis = F(P(pp([[-.2, .2], [-.12, .2], [-.12, .5], [-.2, .5]])), M.dashL) + F(P(pp([[.12, .2], [.2, .2], [.2, .5], [.12, .5]])), M.dashL) + F(bk, cold(M.seat, .25)) + clip(bk, F(P(pp([[-.9, .3], [-.5, .3], [-.62, 3], [-.9, 3]])), M.seatD, .6)) + I(bk, w * .85) + F(hr, cold(M.seat, .12)) + clip(hr, F(P(pp([[-.6, -.4], [-.38, -.4], [-.44, .3], [-.6, .3]])), M.seatD, .6) + brush(pp([[.0, -.36], [.34, -.29], [.49, -.06]]), [.4, w * 1.6, .4], M.seatL, .8)) + I(hr, w * .85);
-  const who = (o.true ?? 0) >= .5 ? o.lady?.(H.lady) ?? "" : o.woman?.(H.woman) ?? womanBody("behindHim", { ...H.woman, t, whole: full, ...(o.womanOpts ?? {}) }).svg;
-  s += seatHis + `<g>${who}</g>` + (o.driver?.(H.driver) ?? "");
+  // the young woman sits BEHIND him: smaller, a little higher, his headrest and shoulder over her, one step darker. The mask keeps its size and its place in front of the headrest
+  const mask = (o.true ?? 0) >= .5, HW = { ...H.woman, x: H.woman.x - .02 * H.woman.k, y: H.woman.y - .1 * H.woman.k, k: H.woman.k * .88 }, who = mask ? o.lady?.(H.lady) ?? "" : o.woman?.(HW) ?? womanBody("behindHim", { ...HW, t, whole: full, ...(o.womanOpts ?? {}) }).svg;
+  s += (mask ? seatHis + `<g>${who}</g>` : `<g style="filter:brightness(.8)">${who}</g>` + seatHis) + (o.driver?.(H.driver) ?? "");
   // cheap front camera: a cold veil, darker corners; the white frame
   const [d1, u1] = rad((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.y1 - b.y0) * .72, [.45, "#04100f", 0], [1, "#04100f", .5]); s += d1 + F(box(b.x0, b.y0, b.x1, b.y1), u1) + (full ? F(P([[0, 0], [1080, 0], [1080, 300], [0, 900]]), M.plastic, .035) : "");
   const d = box(b.x0, b.y0, b.x1, b.y1, b.r); return { svg: clip(d, s) + (full ? "" : F(box(b.x0 + 5, b.y0 + 7, b.x1 + 7, b.y1 + 9, b.r) + d, E.ink, .3).replace("<path", '<path fill-rule="evenodd"') + I(d, 10, E.ink) + `<path d="${d}" fill="none" stroke="#f4f1e4" stroke-width="5.5"/>`), at: { X } };

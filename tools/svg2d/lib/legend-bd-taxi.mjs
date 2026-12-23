@@ -163,7 +163,7 @@ PAINT.FRONT_IN = (X) => {
   X.pts = { wheel: { ...W.wheel }, handL: W.hands[0], handR: W.hands[1], eye: W.eye, belt: { x: 1050, y: 1000 }, mirror: { x: 540, y: 478 }, mirrorHand: { x: 836, y: 668 }, headrest: { x: 756, y: 1030 }, cake: { x: 122, y: 1800, w: 226 }, seat: { x: 760, y: 1400 }, dent: { x: 246, y: 1330 }, lamp: { x: 540, y: 762 }, dash: { x: 560, y: 1790 } };
 };
 PAINT.FACE = PAINT.FRONT_IN;
-const towelOn = (X, b) => { const o = X.o; if (o.mirror !== "towel") return ""; return SX.mirrorTowel(X.t, { ...(b ? { box: b } : {}), u: o.towelU, since: o.towelSince, off: o.towelOff, from: o.towelFrom, to: o.towelTo, tone: o.towelTone }); };
+const towelOn = (X, b) => { const o = X.o; if (o.mirror !== "towel") return ""; return SX.mirrorTowel(X.t, { ...(b ? { box: b } : {}), u: o.towelU, since: o.towelSince, off: o.towelOff, from: o.towelFrom, to: o.towelTo, tone: o.towelTone, hold: o.towelHold }); };
 // ================================================================= the windscreen from inside: drops, the wiped fans, the wipers, a sheen. The world comes from A5 (R.stand = a dim stand-in)
 // o { piv [[x, y], ...], len, g0, g1 (degrees: lying .. standing), k, seed }
 function standIn(X, y0, y1, hor) {

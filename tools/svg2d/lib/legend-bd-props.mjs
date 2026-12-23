@@ -203,15 +203,18 @@ export const cakeSmall = own((x, y, w = 300, o = {}) => {
     + T(po([[rx - 10 * k, y - h], [rx + 11 * k, y - h], [rx + 10 * k, y], [rx - 11 * k, y]]), K.berry, F(po([[rx + 1, y - h], [rx + 20 * k, y - h], [rx + 20 * k, y], [rx + 1, y]]), K.redS, 0.6), 3.6) + I(po(f), 6 * Math.max(0.7, k), 3) + I(po(tp), 6 * Math.max(0.7, k), 5) + L(po([[x - w * 0.48, y - h + 7 * k], [x + w * 0.48, y - h + 7 * k]], false), M.plastic, 4 * k, 0.85) + bow(rx, y - h - d * 0.4, w * 0.24, K.berry, K.redS) + (o.crown === false ? "" : crown(x - w * 0.12, y - h - d * 0.45, w * 0.5, -4)) + (o.belt ? T(po([[x - w * 0.56, y - h * 0.26], [x + w * 0.56, y - h * 0.32], [x + w * 0.56, y - h * 0.16], [x - w * 0.56, y - h * 0.1]]), M.belt, L(po([[x - w * 0.56, y - h * 0.21], [x + w * 0.56, y - h * 0.27]], false), K.blackL, 3, 0.8), 5) : "");
 });
 // ================================================================= the towel over the mirror
+const STRIPE = "#4d8a86";   // the same stripe as round his neck
 export const mirrorTowel = own((t, o = {}) => {
   const b = o.box ?? { x0: 26, x1: 1054, y0: 244, y1: 700 }, u = clamp(o.u ?? 1), off = clamp(o.off ?? 0), [fx, fy] = o.from ?? [800, 1330], [gx, gy] = o.to ?? [812, 1300], W = b.x1 - b.x0, H = b.y1 - b.y0, N = 12, Q = 6, k = W / 1028, hung = u >= 1 ? (o.since ?? 9) : 0;
   if (u <= 0 || off >= 1) return "";
-  const TW = o.tone ? { towel: mix(o.tone, BD.INK, 0.1), towelL: o.tone, towelS: mix(o.tone, BD.INK, 0.38), blue: mix(K.blue, o.tone, 0.5) } : { towel: M.towel, towelL: M.towelL, towelS: M.towelS, blue: K.blue };   // tone = its brightest colour: the cloth in the dark (behind captions)
+  const TW = o.tone ? { towel: mix(o.tone, BD.INK, 0.1), towelL: o.tone, towelS: mix(o.tone, BD.INK, 0.38), blue: mix(STRIPE, o.tone, 0.45) } : { towel: M.towel, towelL: M.towelL, towelS: M.towelS, blue: STRIPE };   // tone = its brightest colour: the cloth in the dark (behind captions)
   const sw = u >= 1 ? 9 * Math.exp(-hung * 1.9) * Math.cos(hung * 6.4) : 0, road = 1.6 * Math.sin(t * 3.1) + 1.0 * Math.sin(t * 5.3 + 1);
+  const slap = u >= 1 ? Math.exp(-hung * 10) : 0, hold = o.hold ?? 1;   // it slaps on the glass: one wave runs down the cloth, 5 frames
   const P = Array.from({ length: Q + 1 }, (_, j) => Array.from({ length: N + 1 }, (_, i) => {
     const a = i / N, v = j / Q, fold = Math.sin(a * 21 + 0.7) * 0.5 + Math.sin(a * 9.3 + 2) * 0.5, side = a < 0.5 ? -1 : 1;
     let x = lerp(b.x0, b.x1, a) + fold * 7 * k * v + side * v * v * 6 * k + v * v * (sw * 2.2 + road) * (0.7 + 0.5 * hash(i)), y = b.y0 + v * H * (1 + 0.035 * fold + 0.03 * jj(i + 4)) - 7 * k * Math.sin(a * Math.PI) * (1 - v) + 5 * k * jj(i * 3, 1) * (1 - v) + Math.abs(sw) * v * jj(i, 0.7) + (j === Q ? 5 * k * Math.sin(a * 17 + t * 2.2) : 0);
-    const mvto = (gx, gy, e, arc, lagSpin) => { const z = 4 * e * (1 - e), bx = gx + (a - 0.5) * W * 0.12 + (v - 0.5) * 20, by = gy + (v - 0.5) * H * 0.3 + (a - 0.5) * 26; x = lerp(bx, x, e) + z * (Math.sin(a * 5 + v * 4 + lagSpin) * 34 * k); y = lerp(by, y, e) - z * arc + z * Math.cos(a * 7 + v * 3 + lagSpin) * 26 * k; };
+    if (slap > 0.02) { const wv = slap * Math.sin(hung * 40) * k; x += wv * 26 * Math.sin(a * 11 + v * 3) * v; y += wv * v * (34 + 24 * Math.cos(a * 8 - v * 2)); }
+    const mvto = (gx, gy, e, arc, lagSpin) => { const z = 4 * e * (1 - e), bx = gx + (a - 0.5) * W * 0.12 * hold + (v - 0.5) * 20, by = gy + (v - 0.5 + 0.2 * (hold - 1)) * H * 0.3 * hold + (a - 0.5) * 26; x = lerp(bx, x, e) + z * (Math.sin(a * 5 + v * 4 + lagSpin) * 34 * k); y = lerp(by, y, e) - z * arc + z * Math.cos(a * 7 + v * 3 + lagSpin) * 26 * k; };
     if (u < 1) { const e = ease(clamp(u * 1.55 - 0.55 * (0.5 * v + 0.5 * (1 - a)))); mvto(fx, fy, e, 150 * k, u * 5); }
     if (off > 0) { const e = 1 - ease(clamp(off * 1.6 - 0.6 * (0.55 * (1 - a) + 0.45 * (1 - v)))); mvto(gx, gy, e, -30, off * 6); }
     return [x, y];

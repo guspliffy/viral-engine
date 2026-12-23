@@ -51,7 +51,7 @@ S["21"] = (t, x) => {
   const c = x.cues, out = c.lampOut, u = t - out, lr = t < out - 0.62 ? 1 : t >= out ? 0 : [1, 0.25, 0.9, 0.1, 0.7, 1, 0.3, 0.8][Math.min(7, Math.floor((t - out + 0.62) / 0.0775))], jerk = c.dents.reduce((a, d, i) => a + pulse(t, d, 5.5, 7) * [1, 0.8, 1.1, 0.7][i], 0), d0 = c.dents[0], dr = ramp(t, c.dents[3] + 0.12, x.t1 - 0.02);
   const seen = er(t, out + 0.1, out + 0.3), up = er(t, d0 + 0.05, d0 + 0.22) - 0.12 * pulse(t, d0 + 0.22, 2.5, 5);
   return K.nose({ t, world: { way: 0, rain: 0.32, car: { right: u >= 0 ? "dead" : "white", lightR: lr, lightL: 1, dent: ramp(t, c.dentFrom, c.dentTo), driverDoor: ez(dr), inside: 0.75 + 0.25 * ez(dr), bounce: 7 * jerk, roll: 0.35 * jerk, wipe: BP.WIPE(t).a } },
-    cam: [1 + 0.05 * ramp(t, x.t0, x.t1) + 0.075 * er(t, out - 0.25, d0 + 1.1), [905, 1200], [3 * jerk, 5 * jerk], 0],
+    cam: [1 + 0.09 * ramp(t, x.t0, x.t1) + 0.12 * er(t, out - 0.25, d0 + 1.1), [985, 1200], [3 * jerk, 5 * jerk], 0],
     him: { towel: "none", expr: expr(t, [[0, "dadSmile"], [out - 0.45, "smileDies", 0.25], [out + 0.12, "puzzled", 0.25], [d0 + 0.04, "brake", 0.12], [c.dents[2], "dread", 0.3]]), headPitch: lerp(-2, 9, seen), headYaw: 7 * seen, look: [0.35 * seen, 0.5 * seen], lean: 0.5 * seen, shrug: 0.7 * up } });
 };
 

@@ -10,6 +10,7 @@ import * as PH from "./legend-bd-phone.mjs";
 import * as DR from "./folklore/cast/bd-driver.mjs";
 import * as LD from "./folklore/cast/bd-lady.mjs";
 import { ladyGlass, roundRect } from "./folklore/cast/bd-lady-glass.mjs";
+import { strand, tie, feel, creepAt } from "./folklore/cast/bd-lady-roots.mjs";
 import { blinkAt } from "./folklore/cast/bd-driver-head.mjs";
 import { resetIds as resetStock } from "./folklore/stock/draw.mjs";
 const { M, E, clamp, lerp } = BD, V = BP.VIEWS;
@@ -40,8 +41,9 @@ export const glow = (x, y, r, col, a) => { if (a < 0.01) return ""; const [d, u]
 // FRONT_IN (1, 11, 12): mirror "open" | "towel", light = her eye + the beam (beam: its own strength), free = the driver's free move, empty = 0..1.. place of a street lamp that slides over the empty plastic
 export function frontIn(s) {
   open(s.mood ?? "night"); const light = s.light ?? 1, open_ = (s.mirror ?? "open") === "open", lady = { ...V.FRONT_IN.heads.lady, ...s.her };
-  const R = BT.inside("FRONT_IN", s.t, { drive: s.drive ?? 1, mirror: s.mirror, beam: open_ ? s.beam ?? light : 0, steer: s.steer, ...s.taxi });
-  const her = open_ ? inGlass(R, R.glass.mirror, s, { head: lady }) : "", d = DR.driver("wheel", { t: s.t, expr: "eyesUp", sweat: 0.8, pressed: s.pressed, steer: s.steer, towel: open_ || s.towelOnHim ? "neck" : "none", ...s.him });
+  const fly = s.throw > 0 && s.throw < 1, d = DR.driver("wheel", { t: s.t, expr: "eyesUp", sweat: 0.8, pressed: s.pressed, steer: s.steer, towel: open_ || s.towelOnHim ? "neck" : "none", ...s.him });   // throw 0..1 (11): the set's own towel leaves his hand and lands on the mirror, so it is one cloth before and after
+  const R = BT.inside("FRONT_IN", s.t, { drive: s.drive ?? 1, mirror: fly ? "towel" : s.mirror, ...(fly ? { towelU: s.throw, towelFrom: d.at.gripR, towelHold: 2 } : {}), beam: open_ ? s.beam ?? light : 0, steer: s.steer, ...s.taxi });
+  const her = open_ ? inGlass(R, R.glass.mirror, s, { head: lady }) : "";
   return shot(s, R.back + her + R.mid + (s.empty === undefined ? "" : R.wrap(emptySeat(s.empty))) + R.wrap(man(d)) + R.front + R.wrap(d.hands) + R.light);
 }
 // the light of a street lamp that slides over the empty back seat, u 0..1
@@ -81,11 +83,22 @@ function creases(p, u0) {
 const REST = { x0: 250, x1: 830, y: 985 };
 export function mirror(s) {
   open(s.mood ?? "night"); const W = OUT.outside("OUT_ROAD", s.t, { rain: 0.6, ...s.world }), R = BT.inside("MIRROR", s.t, { drive: s.drive ?? 1, reflect: s.what === "seat" ? undefined : s.what === "eye" ? false : undefined, ...s.taxi }), g = R.glass.mirror, L = s.light ?? 1; let her, beam = "";
-  const ray = (lamp) => (s.beamTo && L > 0 ? LD.ladyBeam({ from: [lamp.x, lamp.y], to: s.beamTo, w0: lamp.r * 1.7, w1: s.beamW ?? 360, a: s.beamA ?? 0.34, light: L, t: s.t }) : "");
-  if (s.what === "eye") her = clipTo(g, `<rect width="1080" height="1920" fill="${M.gap}"/>` + LD.ladyEye({ x: 540, y: 872, r: 430, light: L, t: s.t, near: 1, k: 1500, ...s.her }));
+  const ray = (lamp) => (s.beamTo && L > 0 && !(s.sweep > 0.2 && s.sweep < 0.8) ? LD.ladyBeam({ from: [lamp.x, lamp.y], to: s.beamTo, w0: lamp.r * 1.7, w1: s.beamW ?? 360, a: s.beamA ?? 0.34, light: L, t: s.t }) : "");
+  if (s.what === "eye") her = clipTo(g, `<rect width="1080" height="1920" fill="${M.gap}"/>` + LD.ladyEye({ x: 540, y: 872, r: 430, light: L, t: s.t, near: 1, k: 1500, ...s.her }) + edgeRoots(s.t, s.shake ?? 0));
   else if (s.what === "behind") { const o = { x: 540, y: 800, k: 600, t: s.t, ...s.her }, h = LD.ladyHead({ ...o, light: L, near: 0.6 }), b = LD.ladyBody("behind", { ...o, rest: REST }); her = clipTo(g, R.wrap(h.back + b.back + b.front + h.front + headrest(REST) + b.hands)); beam = ray(h.at.lamp); }
   else { const q = ladyGlass("mirror", { outline: calm(g, s), clear: true, t: s.t, light: L, head: { ...V.MIRROR.heads.lady, ...s.her }, body: s.body }); her = R.wrap(q.svg); beam = ray(q.at.lamp); }
-  return shot(s, W.back + W.mid + W.light + R.back + her + R.mid + R.front + R.wrap(beam) + R.light);
+  return shot(s, W.back + W.mid + W.light + R.back + her + (s.sweep > 0 && s.sweep < 1 ? wiperShade(g, s.sweep) : "") + R.mid + R.front + R.wrap(beam) + R.light);
+}
+// the shadow of a wiper goes over the glass once, u 0..1: behind it she is nearer
+function wiperShade(g, u) { const x = lerp(-420, 1500, u), q = (a, b) => [x + a, b]; return clipTo(g, `<path d="${SX.po([q(-330, 520), q(250, 520), q(380, 1220), q(-250, 1220)])}" fill="${M.gap}" opacity=".62"/><path d="${SX.po([q(-240, 520), q(180, 520), q(310, 1220), q(-160, 1220)])}" fill="${E.ink}" opacity=".94"/><path d="${SX.po([q(186, 520), q(206, 520), q(336, 1220), q(316, 1220)])}" fill="${M.wet}" opacity=".5"/>`); }
+// 10: roots that hold the lamp at the edge of the glass. They creep; on her words (shake 0..1) they tremble, 12-16 px at the tips; one tip feels along the inside of the frame
+function edgeRoots(t, shake) {
+  const L = [[[-10, 640], [70, 690], [150, 676], [212, 730], [262, 712]], [[-10, 760], [60, 800], [118, 846], [176, 838], [214, 872]], [[-10, 1010], [64, 980], [130, 1010], [196, 984], [250, 1012]], [[20, 1190], [110, 1120], [190, 1108], [262, 1060], [330, 1072]], [[180, 1190], [246, 1140], [330, 1128], [402, 1140]], [[1090, 610], [1010, 668], [930, 660], [868, 706], [812, 694]], [[1090, 740], [1024, 790], [962, 780], [912, 826], [868, 820]], [[1090, 900], [1030, 930], [974, 916], [930, 950]], [[200, 540], [262, 600], [340, 604], [398, 640]], [[760, 540], [720, 596], [650, 604], [606, 634]]];
+  const tr = (p, i) => p.map(([x, y], j) => { const a = j / (p.length - 1), z = 14.5 * shake * Math.sin(Math.PI * a * 0.5 + 0.001); return [x + z * Math.sin(t * 71 + i * 2.1 + j * 0.7), y + z * Math.cos(t * 63 + i * 1.3 + j * 0.9)]; });
+  const near = L.map((p, i) => strand(feel(tr(p, i), t, i + 11, 7), { w0: [46, 34, 40, 50, 26, 48, 38, 30, 26, 24][i], w1: 5, g: creepAt(t, i + 2, 0.82, 1, 0.3), n: 12, seed: i + 21, knots: 3, ik: 6, grain: 3 }));
+  // the feeler: comes up from the lower right, its tip taps along the frame's inner edge
+  const w = 0.5 + 0.5 * Math.sin(t * 2.3), tap = Math.max(0, Math.sin(t * 9.4)) ** 3, f = [[1090, 1080], [1000, 1040], [900, 1052], [820, 1092], [lerp(770, 690, w), 1128 - 10 * tap], [lerp(728, 636, w), 1160 - 24 * tap]];
+  return tie(near, { shadow: [9, 14, 0.5] }) + tie([strand(tr(f, 17), { w0: 54, w1: 7, n: 16, seed: 44, knots: 4, ik: 6, grain: 3 }), strand(tr([[900, 1052], [860, 1100], [838, 1130], [846, 1158]], 18), { w0: 22, w1: 4, n: 8, seed: 45, ik: 5 })], { shadow: [8, 12, 0.5] });
 }
 export function headrest(r) { const b = [r.x0, r.y - 14, r.x1, r.y + 330], p = SX.rp(SX.box(...b), 70); return SX.T(p, M.seat, "", 8) + SX.vinyl(p, b, { seed: 7, extra: "" }) + SX.film(b, { seed: 3 }); }
 // PHONE (13, 14a, 15a, 15c, 17a, 17c).  phone = fields of phone(); small.him / small.womanOpts; small.pt = the second at which the small picture's people stand still (frozen)
@@ -109,10 +122,15 @@ export function nose(s) {
   const mir = `<path d="${SX.po(roundRect({ x0: m.x - w - 7, x1: m.x + w + 7, y0: m.y - e - 7, y1: m.y + e + 7 }, 16))}" fill="${M.dash}" stroke="${E.ink}" stroke-width="4"/>` + q.svg + glow(m.x - w * 0.36, m.y - 2, 46, E.yellow, 0.75 * (s.light ?? 1));
   return shot(s, W.back + W.clip(man(d) + mir) + W.mid + W.front + W.light);
 }
+// his two lights on what they meet: the same picture once more, lighter, in two slanted hard-edged ovals with one lighter tone inside; they wander from the seat over the open door to the roots
+function lampsOver(id, x, t) {
+  if (x == null) return ""; const one = (dx, y, col, sd, k) => { const cx = x + dx + 26 * Math.sin(t * 1.1 + sd), cy = y + 34 * Math.sin(t * 0.8 + sd * 2), rot = -16 + 4 * Math.sin(t * 0.9 + sd), a = SX.oval(cx, cy, 232 * k, 168 * k, sd, 16, 0.03, rot), b = SX.oval(cx + 10, cy + 14, 150 * k, 104 * k, sd + 5, 13, 0.04, rot), c = (d, f, tint, op) => { const q = BD.uid("lo"); return `<clipPath id="${q}"><path d="${d}"/></clipPath><g clip-path="url(#${q})"><use href="#${id}" style="filter:brightness(${f})"/><path d="${d}" fill="${tint}" opacity="${op}" style="mix-blend-mode:soft-light"/><path d="${d}" fill="${tint}" opacity="${op * 0.1}"/></g>`; }; return c(a, 1.5, col, 0.7) + c(b, 2.3, col, 0.95); };
+  return one(-215, 1270, E.whiteLamp, 2, 0.92) + one(210, 1286, E.yellow, 6, 1);
+}
 // WRECK (8): the other taxi, seen through his own side window
 export function wreck(s) {
-  open(s.mood ?? "road"); const W = OUT.outside("WRECK", s.t, { ...s.world }), r = BP.road(s.t, s.drive ?? 1);
-  return shot(s, W.back + W.mid + W.front + W.light) + G(`translate(${r.x.toFixed(2)} ${r.y.toFixed(2)})`, sideWindow(s.t));
+  open(s.mood ?? "road"); const W = OUT.outside("WRECK", s.t, { fog: false, ...s.world }), r = BP.road(s.t, s.drive ?? 1), id = BD.uid("wr");
+  return shot(s, `<g id="${id}">${W.back + W.mid + W.front}</g>` + lampsOver(id, W.at("lights").x, s.t) + W.light) + G(`translate(${r.x.toFixed(2)} ${r.y.toFixed(2)})`, sideWindow(s.t));
 }
 // his own door from inside: roof edge, the post toward the windscreen (our right = the front), the sill with the lock knob, drops that run back along the glass
 function sideWindow(t) {

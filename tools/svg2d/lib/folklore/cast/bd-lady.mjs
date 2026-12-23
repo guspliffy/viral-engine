@@ -8,7 +8,7 @@
 //     light 0..1 the headlight eye (flicker()); beam: { to: [x, y], w (px at the end), a } or none; dark -1 | 0 | 1 which SCREEN half lies in black (default 1); gapOpen 0..1 (default .5); talk 0..1 (the roots tremble and spread, the wood never moves)
 //     look [lx, ly] -1..1: ONLY the lidless eye follows; near 0..1 how much fine detail (default from k: k < 260 small, > 620 all); cull: { x0, y0, x1, y1 } = roots wholly outside are left out (ladyGlass sets it); trunk: false = no trunk above her; creep = seconds of the growing roots (default t); flip: true = the direct view, headlight on OUR RIGHT
 //     at = { crown, chin, mouth, eyeL, eyeR, earL, earR, neckTop, lamp: { x, y, r }, eye: { x, y, r } }
-//   ladyEye({ x, y, r, light, t, near: 1, k }) -> svg      the headlight alone (shot 10: r 300..700)
+//   ladyEye({ x, y, r, light, t, near: 1, k, pupil }) -> svg      the headlight alone (shot 10: r 300..700); pupil 0 wide .. 1 narrow = the filament is a pupil, dark ribs, a deep hole
 //   ladyBeam({ from: [x, y], to: [x, y], w0, w1, a, light, t, rain: 9 (streaks), end: .12 (how strong it still is at `to`) }) -> svg
 //   ladyBody(pose, { x, y, k, t, ... }) -> { back, front, hands, arm, at: { headAt, handL, handR } }
 //     seat    bent over the back seat, both root hands on the lower inside of the glass: st.edge = y px of that lower edge, handL / handR [x, y] (fingertips)
@@ -103,5 +103,5 @@ export function ladyEye(o = {}) {
     z += K.fill(K.cr(B([[0, -.02], [-.07, -.12], [-.19, -.13], [-.21, -.05], [-.12, .02]])) + K.cr(B([[.01, -.02], [.09, -.1], [.2, -.08], [.2, 0], [.1, .03]])), W2) + K.fill(K.cr(B([[-.01, .01], [-.1, .03], [-.15, .1], [-.07, .12]])) + K.cr(B([[.02, .01], [.1, .04], [.13, .11], [.06, .11]])), W1) + K.line(K.cr(B([[-.03, -.03], [-.12, -.08], [-.19, -.09]]), false) + K.cr(B([[.03, -.03], [.12, -.06], [.19, -.05]]), false) + K.cr(B([[-.02, .04], [-.08, .18], [-.05, .23]]), false) + K.cr(B([[.02, .05], [.08, .17], [.13, .2]]), false) + K.cr(B([[-.01, -.07], [-.05, -.15]]), false) + K.cr(B([[.01, -.07], [.05, -.14]]), false), E.ink, w * .22, .9) + K.fill(K.cr(B([[0, -.08], [.028, -.03], [.024, .07], [0, .14], [-.024, .07], [-.028, -.03]])), E.ink);
     return z;
   };
-  return s + F.lampEye(q, r, { light, lod: 2, t, big });
+  return s + F.lampEye(q, r, { light, lod: 2, t, big, pupil: o.pupil });
 }
