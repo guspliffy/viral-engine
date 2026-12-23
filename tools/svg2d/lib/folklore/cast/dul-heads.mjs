@@ -391,7 +391,7 @@ function braid(c, thin) {
   return { g, back: !down && !near && by > 62 };
 }
 export function kateHead(o) { const h = head(o, KATE, "kate", KATE_EXPR); if (o.hair?.none) return { back: "", front: h.body, at: h.at }; const b = braid(h.ctx, false); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
-export function granHead(o) { const h = head(o, GRAN, "gran", GRAN_EXPR), b = braid(h.ctx, true); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
+export function granHead(o) { const h = head(o, GRAN, "gran", GRAN_EXPR); if (o.hair?.none) return { back: "", front: h.body, at: h.at }; const b = braid(h.ctx, true); return { back: b.back ? b.g : "", front: (b.back ? "" : b.g) + h.body, at: h.at }; }
 
 // ---------- Tom's hair: tufts out of the crown, a fringe over the forehead ----------
 export function tomHead(o) {

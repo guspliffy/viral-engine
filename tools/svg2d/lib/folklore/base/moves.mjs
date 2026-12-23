@@ -15,6 +15,7 @@ import { table, stool, pot, bowl } from "./solids.mjs";
 import { PAIR } from "./moves-pair.mjs";   // hand in hand, kneeling hug, hug of two grown-ups, hand on shoulder or cheek, carry a child, pull along
 import { GROUND } from "./moves-ground.mjs";   // walk, run, kneel, crawl, stairs, fall: their options stand there
 import { swinging } from "./swing.mjs";   // braid, skirt: counted from the start of the move
+import { BABY } from "./moves-baby.mjs";   // baby, babyCrawl, babyHeld
 import { FEEL } from "./moves-feel.mjs";   // fear, crying, screaming, lying, relief; turning round
 import { THINGS } from "./moves-things.mjs";   // cup, spoon, candle, lantern, match, comb, bread knife, door, blanket
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ease((t - a) / (b - a)), soft = (a, b, t) => { const u = clamp((t - a) / (b - a)); return u * u * u * (u * (6 * u - 15) + 10); };
@@ -134,5 +135,5 @@ export function hug(o) {
     return { people: [a, b], solids: [] };
   } };
 }
-export const MOVES = Object.fromEntries(Object.entries({ stand, pot: takePot, give: giveTake, table: sitTable, hug, ...GROUND, ...PAIR, ...THINGS, ...FEEL }).map(([id, f]) => [id, (o) => swinging(f(o), o)]));   // hair and skirts swing in every move
+export const MOVES = Object.fromEntries(Object.entries({ stand, pot: takePot, give: giveTake, table: sitTable, hug, ...GROUND, ...PAIR, ...THINGS, ...FEEL, ...BABY }).map(([id, f]) => [id, (o) => swinging(f(o), o)]));   // hair and skirts swing in every move
 void len; void D2R; void footAt;

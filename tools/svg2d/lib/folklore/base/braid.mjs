@@ -5,8 +5,8 @@ import { curve, brush } from "../cast/dul-heads.mjs";
 import { solved, torsoRings } from "./figure.mjs";
 import { lineW, mixc, INK, f1 } from "./limbs.mjs";
 const fillP = (d, c, o = 1) => `<path d="${d}" fill="${c}"${o < 1 ? ` opacity="${o}"` : ""}/>`, inked = (d, c, w) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`;
-export function braidArt(st, cam, c) {
-  const H = st.P.hang, k = cam.k, B = st.swing.braid, n = B.length - 1, W = H.r * 1.08 * k, lw = lineW(k) * 0.95, PX = B.map((p) => cam.px(p)), rings = torsoRings(st), J = solved(st).J;
+export function braidArt(st, cam, c, h = 0) {   // h = which one, if the person has more
+  const H = [].concat(st.P.hang)[h], k = cam.k, B = st.swing.braid[h], n = B.length - 1, W = H.r * 1.08 * k, lw = lineW(k) * 0.95, PX = B.map((p) => cam.px(p)), rings = torsoRings(st), J = solved(st).J;
   // a point u of its length: place, direction and how much of it the picture shows
   const cat = (a, b, q, d, u) => 0.5 * (2 * b + (q - a) * u + (2 * a - 5 * b + 4 * q - d) * u * u + (3 * b - a - 3 * q + d) * u ** 3), g = (i) => PX[clamp(i, 0, n)], pt = (u) => { const x = clamp(u) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i; return [0, 1].map((q) => cat(g(i - 1)[q], g(i)[q], g(i + 1)[q], g(i + 2)[q], f)); };
   const at = (u) => { const a = pt(u - 0.05), b = pt(u + 0.05), p = pt(u), l = Math.hypot(b[0] - a[0], b[1] - a[1]) / ((clamp(u + 0.05) - clamp(u - 0.05)) * H.len * k); return { x: p[0], y: p[1], an: Math.atan2(b[1] - a[1], b[0] - a[0]), sh: clamp(l, 0.4, 1.05) }; };

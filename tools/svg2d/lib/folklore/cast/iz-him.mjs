@@ -27,7 +27,7 @@ const ss = (a, b, v) => smooth((v - a) / (b - a)), lw = (k) => clamp(0.0185 * k,
 
 // ===================================================================  THE FACE
 // bi / bo / by: brows' inner end, outer end, all (hh up) | fur: frown | lid: how open | low: lower lid pushed up | sh: a shut eye's curve (+ = smiling) | sm: mouth corners up (hh) | op: open | wd: width | pu: pursed | te: upper teeth | cl: teeth shut | ch: smile crease | bl: blush | brim: water on the lid | tr: a wet track | puff: cheeks round | pp: pupil size
-const NEU = { bi: 0, bo: 0, by: 0, fur: 0, lid: 1, low: 0, sh: 0, sm: 0.005, op: 0, wd: 1, pu: 0, te: 0, cl: 0, ch: 0, bl: 0.35, brim: 0, tr: 0, puff: 0, pp: 1 };
+export const NEU = { bi: 0, bo: 0, by: 0, fur: 0, lid: 1, low: 0, sh: 0, sm: 0.005, op: 0, wd: 1, pu: 0, te: 0, cl: 0, ch: 0, bl: 0.35, brim: 0, tr: 0, puff: 0, pp: 1 };
 const X = (o) => ({ ...NEU, ...o });
 export const HIM_EXPR = {
   neutral: X({}), bliss: X({ bi: 0.06, by: 0.05, bo: -.012, lid: 1.06, low: 0.3, sm: 0.055, op: 0.5, te: .9, wd: 1.12, ch: 0.9, bl: 0.95, brim: 1, tr: 1 }),
@@ -104,7 +104,7 @@ export function himHead(o) {
   // the blind look: level into the dark, both the same way, a tiny slow drift; in the light the eyes go where look says
   const lk = o.look ?? [0, 0], dr = [0.05 * Math.sin(t * 0.9 + sd) + 0.03 * Math.sin(t * 2.3), 0.03 * Math.sin(t * 0.7 + 2)], look = blind ? [lk[0] * m + dr[0], lk[1] * 0.12 + dr[1]] : [lk[0] * m + dr[0] * 0.3, lk[1]];
   const li = o.light ?? { kind: "blue" }, flame = li.kind === "flame", src = li.from ? [(li.from[0] - x0) * m, li.from[1] - y0] : flame ? [0.4, 1] : [0.6, -0.8], sl = Math.hypot(src[0], src[1]) || 1, sx = src[0] / sl, sy = src[1] / sl, sway = (o.sway ?? 0) + 2.2 * Math.sin(t * 1.5 + sd) - (o.roll ?? 0) * m * 0.55;
-  const skin = M.skin, skS = M.skinS, rimL = [], vine = o.vine !== false, cb = o.comb === null ? null : { teeth: 9, ...(o.comb ?? {}) }, at = {}, id = uid("f");
+  const skin = M.skin, skS = M.skinS, rimL = [], vine = o.vine !== false, cb0 = o.comb === null ? null : { teeth: 9, ...(o.comb ?? {}) }, own = cb0?.side === "his left" ? (m < 0 ? "near" : "far") : null, cb = own === "far" && yaw >= 58 && yaw < 150 ? null : cb0 && own ? { ...cb0, side: own } : cb0, at = {}, id = uid("f");
   let back = "", front = "";
   const strand = (Q, wd = .012, col = M.sheen, op1 = .8) => taperLine(Q.map(T), Math.max(1.6, wd * k), { col, a: 0.4, b: 0.5, op: op1 });
   const wreath = (V, n = 13, sgn = 1) => { const C = sample(V, 5), N = C.length - 1; let s = `<path d="${path(tubePts(C.map(T), () => .0165 * k + w * .75))}" fill="${E.ink}"/><path d="${path(tubePts(C.map(T), () => .0165 * k))}" fill="${M.leaf}"/>`; for (let i = 0; i < n; i++) { const j = Math.round((i + .4) / n * N), p = T(C[Math.min(N, j)]), q = T(C[Math.min(N, j + 1)]), r = T(C[Math.max(0, j - 1)]), h = hash(i * 3.7 + 11), a = Math.atan2(q[1] - r[1], q[0] - r[0]) / D; s += leaf(p[0], p[1], k * (.098 + .035 * h), a + (i % 2 ? 1 : -1) * (38 + 30 * h) * sgn + 3 * Math.sin(t * 1.9 + i) + (sway * 0.6), { dark: h > .62 }); } return s; };
@@ -212,7 +212,7 @@ export function himHead(o) {
     const hid = uid("h"); front = `<clipPath id="${hid}"><path d="${hf}"/></clipPath><path d="${hf}" fill="${M.hair}"/><g clip-path="url(#${hid})"><path d="${P([H[1], H[2], H[3], H[4], [H[4][0] - .03, -.46], [H[3][0] + .06, -.38], [H[2][0] + .06, -.24], [H[1][0] + .055, -.04]])}" fill="${M.sheen}" opacity=".55"/>`;
     const px = S(0, -.1); front += strand([[px, -.52], [px - .012, -.2], [px, .3]], .02, M.hairS, 1) + strand([[px + .014, -.5], [px + .002, -.2], [px + .014, .28]], .009, M.sheen, .7);
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const xe = s > 0 ? xR : xL; front += strand([[px + s * .02, -.46 + i * .14], [lerp(px, xe, .55), -.34 + i * .13], [xe - s * .03, .02 + i * .03]], .012, M.sheen, .7); }
-    front += `</g>` + headInk(hf) + lpL + lpR + (vine ? wreath([[S(-.44, -.465), -.2], [S(-.25, -.3), -.13], [S(0, -.03), -.1], [S(.25, .21), -.15], [S(.44, .375), -.24]], 11) : "") + (cb ? combAt(S(.33, .17), -.06, S(20, 14)) : "");
+    front += `</g>` + headInk(hf) + lpL + lpR + (vine ? wreath([[S(-.44, -.465), -.2], [S(-.25, -.3), -.13], [S(0, -.03), -.1], [S(.25, .21), -.15], [S(.44, .375), -.24]], 11) : "") + (cb ? (own === "far" ? combAt(-S(.33, .5), -.06, -20) : combAt(S(.33, .17), -.06, S(20, 14))) : "");
     Object.assign(at, { chin: T([.2, .47]), throat: T([0, .4]), ear: T([xR, .1]), loop: T([xR, .3]), mouth: T([.36, .3]), eyeL: T([.36, .03]), eyeR: T([.36, .03]), nose: T([.4, .18]), brow: T([.35, -.1]) });
   }
   // thin lilac rim behind everything on the side away from us (blue), a warm one from the flame

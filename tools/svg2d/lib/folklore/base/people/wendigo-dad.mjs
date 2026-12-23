@@ -47,7 +47,7 @@ export function makeDad(o = {}) {
   }
 }
 // a shirt collar: a band round the neck, two points in front, the open throat between them
-function collar(st, cam, T, n, S, shirt, skin, c, w) {
+export function collar(st, cam, T, n, S, shirt, skin, c, w) {
   const s = solved(st), P = (x, y, z) => cam.px(add(T[n].c, mv(s.Ru, [x, y, z]))), fr = cam.rot(mv(s.Ru, [0, 0, 1])), front = fr[2] + 0.9 * cam.z(mv(s.Ru, [0, 1, 0])) * Math.abs(fr[1]) > -0.25, poly = (L, cor = 1) => path(L.map((p) => [p[0], p[1], cor]));
   const band = [{ c: add(T[n].c, mv(s.Ru, [0, -0.1, -0.02])), a: mv(s.Ru, [0.36, 0, 0]), b: mv(s.Ru, [0, 0, 0.29]) }, { c: add(T[n].c, mv(s.Ru, [0, 0.07, -0.05])), a: mv(s.Ru, [0.265, 0, 0]), b: mv(s.Ru, [0, 0, 0.23]) }], ring = blob(chainHulls(band.map((r) => ringPts(r, cam))), { f: mixc(shirt.f, shirt.d, 0.25), d: shirt.d }, cam, "", { sh: 0.03, w: w * 0.85 });
   if (!front) return { back: "", front: ring };
