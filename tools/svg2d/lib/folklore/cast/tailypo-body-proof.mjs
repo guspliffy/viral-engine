@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import * as TP from "../../legend-tp-look.mjs";
 import * as PL from "../../legend-tp-plan.mjs";
+import * as TB from "./tailypo-body.mjs";
 import * as TT from "./tailypo-tail.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/tailypo/design/ref/";
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/tailypo/sheets";
@@ -29,10 +30,16 @@ const SHEETS = {
     s += cell((n % 6) * W, Math.floor(n / 6) * H, W, H, img("key-I8.jpg", 0, 0, 1080), "I8", [540, 620, 540, 960]); n++;
     put("strip UNDER", TT.tail({ pts: V.UNDER.tail, w: 78 }), TP.M.bed, [540, 620, 540, 960], q);
     const pp = [...V.PINCH.path].reverse(); put("PINCH loose", TT.tail({ pts: pp, w: 62 }), undefined, undefined, q); put("PINCH tight", TT.tail({ pts: pp, w: 62, tight: 1 }), undefined, undefined, q);
-    const st = [[760, 1390], [705, 1470], [620, 1500], [540, 1470]]; put("BED strip tip up", TT.tail({ pts: st, w: 26, tipLift: 1 }), undefined, [380, 1200, 500, 889], q);
+    const st = [[760, 1390], [705, 1470], [620, 1500], [540, 1470]]; put("BED strip tip up", TT.tail({ pts: st, tipLift: 1 }), undefined, [380, 1200, 500, 889], q);
     TP.mood("eve"); const h = TT.hair({ x: 520, y: 700, l: 620, t: .3, w: 6, shine: .4 }), h2 = TT.hair({ x: 700, y: 700, to: [900, 900], sag: 40, w: 6, rest: 500 }); put("hair", { svg: h.svg + h2.svg }, TP.M.wall);
     await sheet("it-tail", 6 * W, 2 * H, s, 1300);
   },
+  async stand() {
+    TP.mood("fire"); const V = PL.VIEWS.RISE.heads.it, z = TB.body("stand", { ...V, t: 1 }, { yaw: V.yaw }); const vb = [160, 160, 940, 1260];
+    await sheet("it-stand", 1400, 940, cell(0, 0, 700, 940, img("key-I9.jpg", 0, 0, 1080), "I9", vb) + cell(700, 0, 700, 940, z.svg, "ours " + kb(z.svg), vb), +(process.env.MAX ?? 1200));
+  },
+  // ZOOM="pose~VIEW~{state}~{head}~mood~[viewBox]|..."
+  async zoom() { let s = "", i = 0; const L = process.env.ZOOM.split("|"); for (const q of L) { const [pose, view, st, hd, mood, vb] = q.split("~"), v = PL.VIEWS[view], h = v.heads?.it ?? { x: 540, y: 900, k: 300 }; TP.mood(mood || "fire"); const z = TB.body(pose, { x: h.x, y: h.y, k: h.k, t: 1, ...eval(`(${st || "{}"})`) }, { yaw: h.yaw, ...eval(`(${hd || "{}"})`) }); s += cell(i++ * 500, 0, 500, 889, z.svg, kb(z.svg), vb ? eval(vb) : undefined); } await sheet("zoom", 500 * L.length, 889, s, +(process.env.MAX ?? 1200)); },
 };
 export { SHEETS };
 if (process.argv[1]?.endsWith("tailypo-body-proof.mjs")) for (const w of arg[0] === "all" || !arg.length ? Object.keys(SHEETS) : arg) await SHEETS[w]();

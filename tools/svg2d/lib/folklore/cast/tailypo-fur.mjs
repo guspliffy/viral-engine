@@ -61,8 +61,8 @@ export function furEdge(P, o = {}) {
     const fa = a[2] || 0, fb = b[2] || 0, dd = a[4] || dir, m = a[5] ?? n; let s = "";
     if (Math.max(fa, fb) < 0.008 || L < 0.5) s = smooth(0, 1);
     else for (let c = 0; c < m; c++) {
-      const r = h1(seed + i * 17, c), r2 = h1(seed + i * 17, c + 40), r3 = h1(seed + i * 17, c + 80), u0 = c / m, u1 = (c + 1) / m, len = lerp(fa, fb, (u0 + u1) / 2) * (0.45 + r * 0.95) * k;
-      if (r2 < 0.2 || len < 0.6) { s += smooth(u0, u1); continue; }
+      const r = h1(seed + i * 17, c), r2 = h1(seed + i * 17, c + 40), r3 = h1(seed + i * 17, c + 80), u0 = c / m, u1 = (c + 1) / m, len = lerp(fa, fb, (u0 + u1) / 2) * (0.35 + r * r * 1.3) * k;
+      if (r2 < 0.3 || len < 0.6) { s += smooth(u0, u1); continue; }
       const gap = 0.12 + 0.35 * r3, w = u1 - u0, ua = u0 + w * gap * (dd > 0 ? 0.4 : 0.6), ub = u1 - w * gap * (dd > 0 ? 0.6 : 0.4), two = r3 > 0.35 ? 2 : 1;
       s += smooth(u0, ua);
       const spikes = two === 2 ? (dd > 0 ? [[ua, lerp(ua, ub, 0.58), 1], [lerp(ua, ub, 0.58), ub, 0.62]] : [[ua, lerp(ua, ub, 0.42), 0.62], [lerp(ua, ub, 0.42), ub, 1]]) : [[ua, ub, 1]];
@@ -84,13 +84,13 @@ export function form(e, o = {}) {
   const { k = 300, fill = M.fur, rimC = 1, rimW = 0, dirC = [-0.8, -0.6], dirW = [0.92, 0.2], ink = 1 } = o, d = e.d ?? e, id = TP.uid("p"), c = TP.uid("c"), q = INKW * k * 0.5;
   const inner = typeof o.inner === "function" ? o.inner(id) : o.inner || "", use = (x, y, a) => `<use href="#${id}" x="${f1(x)}" y="${f1(y)}" ${a}/>`;
   let s = `<clipPath id="${c}"><path id="${id}" d="${d}"/></clipPath><g clip-path="url(#${c})">`;
-  const wc = rimC ? (RIMW * rimC * k + q) : 0, ww = rimW ? (RIMW * rimW * k + q) : 0, dash = (w, seedA) => `fill="none" stroke="${fill}" stroke-width="${f1(w * 2.3)}" stroke-dasharray="${[0.22, 0.5, 0.1, 0.33, 0.3, 0.62, 0.07, 0.4].map((v, i) => f1(v * k * (i % 2 ? 1.15 : 0.8))).join(" ")}" stroke-dashoffset="${f1(seedA * k)}"`;
+  const wc = rimC ? (RIMW * rimC * k + q) : 0, ww = rimW ? (RIMW * rimW * k + q) : 0, dash = (w, seedA) => `fill="none" stroke="${fill}" stroke-width="${f1(w * 2.3)}" stroke-dasharray="${[0.1, 0.8, 0.05, 0.55, 0.2, 1.1, 0.04, 0.7].map((v) => f1(v * k)).join(" ")}" stroke-dashoffset="${f1(seedA * k)}"`;
   if (ww && wc) {   // warm along the right / lower edges, cold along the left / upper ones
     const c2 = TP.uid("c"); s = `<clipPath id="${c2}"><use href="#${id}" x="${f1(-dirW[0] * ww)}" y="${f1(-dirW[1] * ww)}"/></clipPath>` + s;
     s += use(0, 0, `fill="${M.rimW}"`) + `<g clip-path="url(#${c2})">` + use(0, 0, `fill="${M.rimC}"`) + use(-dirC[0] * wc, -dirC[1] * wc, `fill="${fill}"`) + `</g>` + use(0, 0, dash(Math.max(ww, wc), 0.13));
   } else if (ww || wc) { const w = ww || wc, dd = ww ? dirW : dirC; s += use(0, 0, `fill="${ww ? M.rimW : M.rimC}"`) + use(-dd[0] * w, -dd[1] * w, `fill="${fill}"`) + use(0, 0, dash(w, 0.4)); }
   else s += use(0, 0, `fill="${fill}"`);
-  s += inner + "</g>";
+  s += inner + (o.rootP ? fillP(poly(o.rootP), fill) : "") + "</g>";
   if (ink) { const w = Math.max(2.2, INKW * k * ink); s += o.inkD ? st(o.inkD, w, E.ink) : use(0, 0, `fill="none" stroke="${E.ink}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"`); }
   return s;
 }
@@ -172,7 +172,6 @@ export function limb(S, J, W, o = {}) {
   // the direction field belongs to the stretch AFTER a point: on the way back the fur lies against the order
   const e = furEdge(P, { k, seed, n: 2 });
   const EA = A.map((p) => [p[0], p[1]]), EB = B.map((p) => [p[0], p[1]]), shade = far ? 1 : 0;
-  const midL = (q) => EA.map((p, i) => [lerp(p[0], EB[i][0], q), lerp(p[1], EB[i][1], q)]);
   let inn = "";
   if (!far) {
     // hollow side: a hand-cut dark band on the side away from the window; a long plane of lighter bone on the lit one
@@ -184,7 +183,7 @@ export function limb(S, J, W, o = {}) {
     inn += tufts(EA, EB, { k, n: o.tufts ?? 7 * (N - 1), seed: seed + 3, size: Math.min(0.13, W[0] * 0.95), light: 0.62, s: [root === "open" ? 0.08 : 0.02, 0.97] });
     for (const x of el) if (x.am > 0.2 && o.bald !== false) { const q = off(...x.p, x.bis + 90 * x.s, -0.075 * k), r = 0.052 * k * Math.min(1, x.am * 1.8) * Math.min(1.3, W[x.i + 1] / 0.08); inn += bald([0, 60, 115, 180, 240, 300].map((a, j) => off(q[0], q[1], x.bis + a, r * [1.5, 1.05, 0.8, 1.35, 0.85, 1][j] * (0.9 + 0.3 * h1(seed, j + x.i)))), k, { seed: seed + x.i }); }
   }
-  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: shade ? M.furD : M.fur, inner: inn, dirC: o.dirC, dirW: o.dirW, inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
+  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: shade ? M.furD : M.fur, inner: inn, dirC: o.dirC, dirW: o.dirW, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
   if (!far) for (let i = 0; i < needles; i++) { const u = 0.2 + 0.6 * h1(seed, i + 200), p = along(EA, u), r = along(EB, u); s += needle(lerp(p[0], r[0], 0.4), lerp(p[1], r[1], 0.4), p[2] + 150 + 60 * h1(seed, i + 210), (0.1 + 0.06 * h1(seed, i + 220)) * k, k); }
   if (o.owner) { const mid = C[Math.max(1, Math.floor((N - 1) / 2))], u = (p) => [p[0] / k, p[1] / k], q = { owner: o.owner, k, headH: o.headH ?? 1, creature: true, deep: true, side: true, ...(o.log ?? {}) }; if (o.leg) logLeg({ ...q, hip: u(S), knee: u(C[1]), ankle: u(C[N - 1]), heel: u(C[N - 1]), toe: u(off(...C[N - 1], last, 0.3 * k)), fwd: [0, 0] }); else logArm({ ...q, shoulder: u(N > 3 ? C[N - 3] : S), elbow: u(N > 2 ? C[N - 2] : [lerp(S[0], C[1][0], 0.5), lerp(S[1], C[1][1], 0.5)]), wrist: u(C[N - 1]), handLen: 0.6, sleeveW: 2 * W[0], cuff: u(C[N - 1]), glove: u(C[N - 1]) }); }
   return { svg: s, dir: last, end: C[N - 1], edges: { A: EA, B: EB }, P, elbows: el.map((x) => x.p) };
@@ -192,18 +191,18 @@ export function limb(S, J, W, o = {}) {
 
 // ---------- hands. Units hh, wrist 0,0, the hand works toward +x; thumb on the -y side (screen up).
 // finger: [base x, base y, ang (deg, + = away from the thumb), curl (deg per joint, + = bends toward the side `hook`), len, width]; claw = its own angle on top
-const base = { T: [0.1, -0.12, -62, 26, 0.2, 0.052], 1: [0.265, -0.105, -17, 6, 0.21, 0.05], 2: [0.29, 0.0, 0, 3, 0.235, 0.052], 3: [0.255, 0.1, 19, -5, 0.2, 0.048], pw: 1, pl: 1, claw: 16, hook: 1, cl: 1, grip: [0.36, 0] };
+const base = { T: [0.1, -0.12, -62, 26, 0.19, 0.056], 1: [0.265, -0.115, -17, 6, 0.185, 0.057], 2: [0.29, 0.0, 0, 3, 0.205, 0.059], 3: [0.255, 0.11, 19, -5, 0.175, 0.055], pw: 1, pl: 1, claw: 16, hook: 1, cl: 1, grip: [0.36, 0] };
 const mk = (o) => { const r = { ...base, ...o }; for (const f of ["T", 1, 2, 3]) r[f] = base[f].map((v, i) => o[f]?.[i] ?? v); return r; };
 const _ = undefined;
 export const HANDS = {
   rest: mk({}),
-  flat: mk({ T: [_, _, -74, 22, 0.21], 1: [_, _, -27, 8, 0.23], 2: [_, _, 0, 0, 0.255], 3: [_, _, 28, -8, 0.22], claw: 9 }),
+  flat: mk({ T: [_, _, -74, 22, 0.21], 1: [_, _, -27, 8, 0.205], 2: [_, _, 0, 0, 0.225], 3: [_, _, 28, -8, 0.195], claw: 9 }),
   hook: mk({ T: [_, _, -48, 34, 0.17], 1: [_, _, -15, 10, 0.2], 2: [_, _, 1, 4, 0.215], 3: [_, _, 17, -4, 0.19], claw: 20, pl: 0.92, cl: 1.05 }),
-  hang: mk({ T: [_, _, -26, 20, 0.19], 1: [_, _, -9, 7, 0.23], 2: [_, _, 2, 6, 0.25], 3: [_, _, 13, 3, 0.215], claw: 18, pw: 0.9 }),
-  point: mk({ T: [0.12, -0.1, -10, 44, 0.17], 1: [0.27, -0.085, -2, 3, 0.31, 0.05], 2: [0.27, 0.01, 22, 62, 0.15, 0.052], 3: [0.235, 0.085, 30, 62, 0.13, 0.048], claw: 14, cl: 1.12, grip: [0.8, -0.05] }),
-  pinch: mk({ T: [0.12, -0.115, -30, 30, 0.2, 0.05], 1: [0.265, -0.09, -26, 40, 0.215, 0.049], 2: [0.28, 0.01, 4, 30, 0.2], 3: [0.245, 0.095, 18, 24, 0.17], claw: 26, grip: [0.52, -0.1] }),
-  grip: mk({ T: [0.12, -0.11, -34, 40, 0.19, 0.052], 1: [0.24, -0.105, 0, 66, 0.2, 0.052], 2: [0.26, -0.01, 4, 66, 0.21, 0.054], 3: [0.24, 0.085, 8, 62, 0.19, 0.05], claw: 40, pl: 0.9, cl: 0.8, grip: [0.33, 0] }),
-  walk: mk({ T: [_, _, -50, 46, 0.19], 1: [_, _, -20, 22, 0.24], 2: [_, _, 0, 14, 0.25], 3: [_, _, 20, 6, 0.22], claw: 34, pl: 0.85, cl: 1.1 }),
+  hang: mk({ T: [_, _, -26, 20, 0.19], 1: [_, _, -9, 7, 0.2], 2: [_, _, 2, 6, 0.22], 3: [_, _, 13, 3, 0.19], claw: 18, pw: 0.9 }),
+  point: mk({ T: [0.12, -0.11, -36, 30, 0.17], 1: [0.27, -0.085, -3, 3, 0.29, 0.056], 2: [0.27, 0.015, 30, 34, 0.15], 3: [0.235, 0.1, 44, 34, 0.135], claw: 14, cl: 1.12, grip: [0.8, -0.05] }),
+  pinch: mk({ T: [0.12, -0.1, -34, 16, 0.24, 0.054], 1: [0.27, -0.02, -14, -13, 0.21, 0.056], 2: [0.27, 0.055, 14, 12, 0.19], 3: [0.225, 0.115, 34, 12, 0.165], claw: 15, cl: 0.85, grip: [0.6, -0.17] }),
+  grip: mk({ T: [0.14, -0.13, -20, 20, 0.26, 0.056], 1: [0.24, -0.11, 0, 9, 0.17], 2: [0.255, 0.0, 6, 9, 0.18], 3: [0.235, 0.105, 13, 9, 0.16], claw: 34, pl: 0.88, cl: 0.78, grip: [0.36, 0.0] }),
+  walk: mk({ T: [_, _, -50, 46, 0.19], 1: [_, _, -20, 22, 0.21], 2: [_, _, 0, 14, 0.22], 3: [_, _, 20, 6, 0.19], claw: 34, pl: 0.85, cl: 1.1 }),
 };
 const blendH = (a, b, u) => { const r = {}; for (const q in a) r[q] = Array.isArray(a[q]) ? a[q].map((v, i) => lerp(v, b[q][i], u)) : lerp(a[q], b[q], u); return r; };
 export function hand(o) {
@@ -238,7 +237,7 @@ export function hand(o) {
     else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + tufts(TP2([[-0.1, -0.06], [0.06, -0.09 * pw], [0.2 * pl, -0.11 * pw]]), TP2([[-0.1, 0.06], [0.06, 0.1 * pw], [0.2 * pl, 0.11 * pw]]), { k, n: 9, seed: seed + 2, size: 0.07, light: 0.7 });
     return s;
   };
-  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: far ? M.furD : M.fur, rimC, rimW, dirC: o.dirC, dirW: o.dirW, ink: o.ink ?? 1, inner: I, inkD: open });
+  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: far ? M.furD : M.fur, rimC, rimW, dirC: o.dirC, dirW: o.dirW, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
   let under = "", over = "";
   if (split) { const tb = [...lobe(Fs.T)], e = furEdge(TP2([[0.02, -0.02, 0], [0.04, -0.1 * pw, 0], ...mark(cut(tb, 2)), [0.2 * pl, -0.1, 0], [0.2 * pl, 0.0, 0]]), { k, n: 1 }); under = cs(["T"]) + F2(e, "", undefined); over = cs([1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1)); }
   else over = cs(["T", 1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1));

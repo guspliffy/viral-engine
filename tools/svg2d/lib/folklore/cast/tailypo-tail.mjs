@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as TT from "./tailypo-tail.mjs";      call TP.mood() first; every colour comes from TP.M
 //   tail(points | o)  -> { svg, shadow, at: { root, tip, mid, near(x, y) -> [x, y, s] } }     shadow = draw it before the tail, on the floor or cloth it lies on
-//      o.mode "feel"  (6a, 6b) alive like an arm out of the gap: { root: [x, y], l: length px, w: half width px (0.055 l), out 0..1 (how much of it is out), to: [x, y] (the spot on the boards the tip feels at),
+//      o.mode "feel"  (6a, 6b) alive like an arm out of the gap: { root: [x, y], l: length px, w: half width px (0.062 l), out 0..1 (how much of it is out), to: [x, y] (the spot on the boards the tip feels at),
 //                      pat 0..1 (tip lifted off the boards and down again: drive it with |sin|), curl 0..1 (tip rolls up, round a crumb at `to`), aim deg (direction it leaves the gap, -90 = up), spring 0..1 (the jump after the axe) }
 //      o.mode "cut"   (6b end, 6c) lies on the boards, cut end away from us, only fur: { x, y (its middle), l, w, curl 0..1 (the tip rolls in, slowly), ang deg, t }
 //      o.mode "strip" (26, 28a, 29) the same tail, younger: softer, shinier: { pts: [[x, y] ... root (under the cloth) -> tip], w, tight 0..1 (wavy -> pulled straight), tipLift 0..1 (the last fifth rises and falls: thump), wag deg, t }
@@ -45,8 +45,10 @@ export function coat(P, o = {}) {
   let ar = 0; for (let i = 0; i < N; i++) { const a = S[i], b = S[(i + 1) % N]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = ar > 0 ? 1 : -1;
   const op = o.open ?? P.open, isOpen = (i) => op && i / st >= op[0] - .01 && i / st < op[1] - .01;
   let d = `M${f1(S[0][0])} ${f1(S[0][1])}`, di = "", pen = false, rc = "", rw = ""; const lc = unit(lt.c), lw = unit(lt.w), rimW = (o.rimW ?? k * .017);
-  for (let i = 0, c = 0; i < N; i += ev, c++) {
-    const a = S[i], b = S[(i + ev) % N], m = S[(i + (ev >> 1)) % N], t = unit([b[0] - a[0], b[1] - a[1]]), nx = t[1] * sg, ny = -t[0] * sg, h = hash(seed * 7 + c, 3), len = Math.hypot(b[0] - a[0], b[1] - a[1]), A = (h < .16 ? .12 : .35 + h * .95) * m[2], fl = m[3] >= 0 ? 1 : -1;
+  // clumps of uneven size: the pattern hangs on the point numbers, so nothing crawls when the shape moves
+  for (let i = 0, c = 0, sp; i < N; i += sp, c++) {
+    sp = ev * (1 + Math.floor(hash(seed * 3 + c, 29) * (o.vary ?? 2.6))); const opI = op ? op[0] * st : N; if (i < opI && i + sp > opI) sp = opI - i; if (i + sp > N) sp = N - i;
+    const a = S[i], b = S[(i + sp) % N], m = S[(i + (sp >> 1)) % N], t = unit([b[0] - a[0], b[1] - a[1]]), nx = t[1] * sg, ny = -t[0] * sg, h = hash(seed * 7 + c, 3), len = Math.hypot(b[0] - a[0], b[1] - a[1]), A = (h < .16 ? .12 : .35 + h * .95) * m[2] * (sp > ev ? 1.15 : .8), fl = m[3] >= 0 ? 1 : -1;
     let sgm, tip = null;
     if (A < 1.1) sgm = `Q${f1(2 * m[0] - (a[0] + b[0]) / 2)} ${f1(2 * m[1] - (a[1] + b[1]) / 2)} ${f1(b[0])} ${f1(b[1])}`;
     else { const lean = A * (.75 + .7 * hash(seed + c, 11)), e = fl > 0 ? b : a; tip = [e[0] + nx * A * .72 + t[0] * lean * fl, e[1] + ny * A * .72 + t[1] * lean * fl];
@@ -55,10 +57,10 @@ export function coat(P, o = {}) {
     d += sgm; if (isOpen(i)) { pen = false; continue; }
     if (!pen) { di += `M${f1(a[0])} ${f1(a[1])}`; pen = true; } di += sgm;
     if (o.rim === 0) continue;
-    for (const [L, who, am] of [[lc, 0, lt.ca], [lw, 1, lt.wa]]) { const q = nx * L[0] + ny * L[1]; if (q < .3 || am <= 0 || hash(seed + c * 3 + who, 17) < .1) continue;
+    for (const [L, who, am] of [[lc, 0, lt.ca], [lw, 1, lt.wa]]) { const q = nx * L[0] + ny * L[1]; if (q < .3 || am <= 0 || hash(seed + c * 3 + who, 17) < .2) continue;
       const e = iw * .42, w = rimW * am * (o.rim ?? 1) * clamp((q - .22) * 1.7, .25, 1) * (.65 + .6 * hash(seed + c, 23)), pt = (p, z, s = 0) => `${f1(p[0] - nx * z + t[0] * s)} ${f1(p[1] - ny * z + t[1] * s)}`, ext = len * .1;
-      const s = tip ? (fl > 0 ? `M${pt(a, e, -ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(b[0], tip[0], .78), lerp(b[1], tip[1], .78)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.5)} ${pt(a, e + w * .7, -ext)}Z`
-        : `M${pt(b, e, ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(a[0], tip[0], .78), lerp(a[1], tip[1], .78)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.5)} ${pt(b, e + w * .7, ext)}Z`)
+      const s = tip ? (fl > 0 ? `M${pt(a, e, -ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(b[0], tip[0], .5), lerp(b[1], tip[1], .5)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.2)} ${pt(a, e + w * .7, -ext)}Z`
+        : `M${pt(b, e, ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(a[0], tip[0], .5), lerp(a[1], tip[1], .5)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.2)} ${pt(b, e + w * .7, ext)}Z`)
         : `M${pt(a, e, -ext)}Q${pt(m, e)} ${pt(b, e, ext)}Q${pt(m, e + w * 1.35)} ${pt(a, e, -ext)}Z`;
       if (who) rw += s; else rc += s; }
   }
@@ -83,21 +85,21 @@ function archPts({ root, l, out = 1, to, pat = 0, curl = 0, aim = -90, spring = 
 }
 const profile = (s, young) => (.74 + .32 * Math.sin(Math.min(1, s * 1.5 + .12) * Math.PI * .62)) * (s < .62 ? 1 : 1 - .86 * Math.pow((s - .62) / .38, 1.55));
 function paint(C, w, o) {
-  const N = C.length - 1, y = o.young ?? 0, seed = o.seed ?? 4, H = [], Hd = [], Hs = [], amp = w * lerp(.62, .42, y);
+  const N = C.length - 1, y = o.young ?? 0, seed = o.seed ?? 4, H = [], Hd = [], Hs = [], amp = w * lerp(.7, .55, y);
   const T = C.map(([x, yy], i) => { const s = i / N, cw = w * profile(s, y) * (o.cut ? clamp(.55 + s * 9, 0, 1) : 1); return [x, yy, cw, amp * (1.1 - .45 * s), amp * (1.05 - .4 * s)]; });
   const lt = { ...LIGHT, ...o.light }, dirs = T.map((p, i) => unit([T[Math.min(N, i + 1)][0] - T[Math.max(0, i - 1)][0], T[Math.min(N, i + 1)][1] - T[Math.max(0, i - 1)][1]]));
   for (let j = 0; j < 58; j++) { const s = .03 + .9 * ((j * .618) % 1), v = 1.55 * (hash(seed + j, 5) - .5), i = Math.min(N - 1, Math.floor(s * N)), u = s * N - i, a = T[i], b = T[i + 1], cw = lerp(a[2], b[2], u), [tx, ty] = dirs[i], nx = ty, ny = -tx, L = w * (.6 + .7 * hash(seed + j, 9)) * (1 - .4 * s), x = lerp(a[0], b[0], u) + nx * cw * v, yy = lerp(a[1], b[1], u) + ny * cw * v;
     const q = nx * v * lt.c[0] + ny * v * lt.c[1], h = [x, yy, (tx + nx * v * .34) * L, (ty + ny * v * .34) * L, w * (.05 + .06 * hash(j, 2)), .1 * Math.sign(v || 1)]; (q > .2 ? (j % 3 ? H : Hs) : j % 4 === 1 ? H : Hd).push(h); }
-  const lit = y > 0 ? mix(M.furL, "#6a6076", .28 * y) : M.furL, sheen = lerp(.55, .95, y);
-  const inner = hairs(H, lit) + hairs(Hd, M.furD) + hairs(Hs, lt.cc ?? M.rimC, .45 * sheen * lt.ca) + (o.stripe ?? "");
+  const lit = y > 0 ? mix(M.furL, M.skinBL, .55 * y) : M.furL;
+  const inner = hairs(H, lit) + hairs(Hd, M.furD) + hairs(Hs, y ? mix(lit, lt.cc ?? M.rimC, .3) : lt.cc ?? M.rimC, y ? 1 : .4 * lt.ca) + (o.stripe ?? "");
   const cap = o.cut ? "round" : "open", P = tubeP(T, { tip: "round", root: cap }); if (o.cut) { P[0][2] = P[P.length - 1][2] = amp * 1.5; P[0][3] = -1; P[P.length - 1][3] = 1; }
   const over = o.cut ? hairs([0, 1, 2, 3, 4, 5, 6].map((j) => { const v = (j - 3) / 3.2, [tx, ty] = dirs[0], a = T[1]; return [a[0] + ty * a[2] * v, a[1] - tx * a[2] * v, -tx * w * (1.05 + .5 * hash(j, 7)) + ty * v * w * .4, -ty * w * (1.05 + .5 * hash(j, 7)) - tx * v * w * .4, w * .34, .08]; }), M.furD) : "";
-  const c = coat(P, { k: w * 5, every: 2, seed, light: o.light, sh: [w * .42, w * .26], hi: [w * 1.12, w * .7], cols: { lit: mix(M.fur, lit, .75) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.09, .13, y), rim: o.rim ?? 1 });
+  const c = coat(P, { k: w * 5, every: 2, seed, light: o.light, sh: [w * .36, w * .22], hi: [w * 1.35, w * .85], cols: { lit: mix(M.fur, lit, .6) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.075, .085, y), rim: o.rim ?? 1 });
   return { svg: over + c.svg, T };
 }
 export function tail(o) {
   if (Array.isArray(o)) o = { mode: "strip", pts: o };
-  const l = o.l ?? 900, t = o.t ?? 0; let C, w = o.w ?? l * .055, sh = "", po = { seed: o.seed, light: o.light, rim: o.rim };
+  const l = o.l ?? 900, t = o.t ?? 0; let C, w = o.w ?? l * .062, sh = "", po = { seed: o.seed, light: o.light, rim: o.rim };
   if (o.mode === "feel") C = archPts({ ...o, l });
   else if (o.mode === "cut") {
     const cu = o.curl ?? 0, br = Math.sin(t * 2.1) * 3, half = [], a0 = (o.ang ?? -8) + 180, P = [[0, 0]]; let x = 0, y = 0, a = 34 + br; const n = 26;
@@ -105,7 +107,7 @@ export function tail(o) {
     const [cs, sn] = [Math.cos((o.ang ?? -4) * D), Math.sin((o.ang ?? -4) * D)], mx = P[9][0], my = P[9][1]; C = P.map(([q, r]) => [o.x + (q - mx) * cs - (r - my) * sn, o.y + (q - mx) * sn + (r - my) * cs]); po.cut = true;
   } else {
     const pts = o.pts, S = resample(sample(pts, 8), 26), A = S[0], Z = S[26], L = lenOf(S), tg = clamp(o.tight ?? 0), nx = -(Z[1] - A[1]), ny = Z[0] - A[0], nl = Math.hypot(nx, ny) || 1; l || 0;
-    w = o.w ?? L * .06; const lift = clamp(o.tipLift ?? 0);
+    w = o.w ?? L * .075; const lift = clamp(o.tipLift ?? 0);
     C = S.map(([x, y], i) => { const s = i / 26, wv = Math.sin(s * 8.5 + 1) * w * .22 * (1 - tg) * Math.sin(s * Math.PI); return [lerp(x, lerp(A[0], Z[0], s), tg) + nx / nl * wv, lerp(y, lerp(A[1], Z[1], s), tg) + ny / nl * wv]; });
     const i0 = 19, wag = (o.wag ?? 0) * D; if (lift || wag) for (let i = i0; i <= 26; i++) { const p = C[i0 - 1], q = (i - i0 + 1) / 8, r = wag * q, dx = C[i][0] - p[0], dy = C[i][1] - p[1]; C[i] = [p[0] + dx * Math.cos(r) - dy * Math.sin(r), p[1] + dx * Math.sin(r) + dy * Math.cos(r) - lift * w * 2.6 * q * q]; }
     po.young = o.young ?? 1; w *= 1 - .06 * tg;
