@@ -45,7 +45,7 @@ export function frontIn(s) {
   return shot(s, R.back + her + R.mid + (s.empty === undefined ? "" : R.wrap(emptySeat(s.empty))) + R.wrap(man(d)) + R.front + R.wrap(d.hands) + R.light);
 }
 // the light of a street lamp that slides over the empty back seat, u 0..1
-function emptySeat(u) { if (u <= 0 || u >= 1) return ""; const x = lerp(60, 600, u), a = 0.55 * Math.sin(Math.PI * u) ** 0.6, [d, f] = grad("lin", [x - 190, 1270, x + 190, 1340], [0, "#bff5dc", 0], [0.35, "#bff5dc", a * 0.55], [0.5, "#eafff4", a], [0.66, "#bff5dc", a * 0.5], [1, "#bff5dc", 0]);
+function emptySeat(u) { if (u <= 0 || u >= 1) return ""; const x = lerp(60, 600, u), a = 0.55 * Math.sin(Math.PI * u) ** 0.6, [d, f] = grad("lin", [x - 190, 1270, x + 190, 1340], [0, "#5fd8ac", 0], [0.35, "#5fd8ac", a * 0.55], [0.5, "#a8f0d0", a], [0.66, "#5fd8ac", a * 0.5], [1, "#5fd8ac", 0]);
   return screen(clipTo([[172, 1128], [440, 1128], [470, 1236], [436, 1300], [424, 1560], [176, 1560]], `${d}<path d="M${x - 260},1100L${x + 260},1100L${x + 200},1580L${x - 260},1580Z" fill="${f}"/>`)); }
 // FACE (2)
 export function face(s) {
@@ -90,7 +90,7 @@ export function mirror(s) {
 export function headrest(r) { const b = [r.x0, r.y - 14, r.x1, r.y + 330], p = SX.rp(SX.box(...b), 70); return SX.T(p, M.seat, "", 8) + SX.vinyl(p, b, { seed: 7, extra: "" }) + SX.film(b, { seed: 3 }); }
 // PHONE (13, 14a, 15a, 15c, 17a, 17c).  phone = fields of phone(); small.him / small.womanOpts; small.pt = the second at which the small picture's people stand still (frozen)
 export function phone(s) {
-  open(s.mood ?? "hope"); const W = OUT.outside("OUT_ROAD", s.t, { rain: 0.4, ...s.world }), R = BT.inside("PHONE", s.t, { drive: s.drive ?? 1, mirror: "towel", warm: s.phone?.lit ?? 1, ...s.taxi }), sml = s.phone?.small ?? {};
+  open(s.mood ?? "hope"); const W = OUT.outside("OUT_ROAD", s.t, { rain: 0.4, tree: 0, lite: true, ...s.world }), R = BT.inside("PHONE", s.t, { drive: s.drive ?? 1, mirror: "towel", warm: s.phone?.lit ?? 1, ...s.taxi }), sml = s.phone?.small ?? {};
   const p = PH.phone(s.t, { state: "call", ...s.phone, small: { driver: himSmall(sml.pt ?? s.t, sml.him), ...sml } });
   return shot(s, W.back + W.mid + W.light + R.back + R.mid + R.wrap(p.back + p.front) + R.front + R.wrap(p.spill) + R.light);
 }
