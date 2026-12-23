@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../.."); OUT = ROOT + "/out/legend-santa-compana/vo"; os.makedirs(OUT, exist_ok=True)
 SRC = "/mnt/project-files/videos/folklore-legend/santa-compana/vo"
 AT = {"L01": 0.15, "L02": 3.0, "L03": 6.0, "L04": 8.35, "L05": 10.3, "L06": 13.85, "L07": 16.95, "L08": 21.5, "L09": 23.95, "L10": 28.35, "L11": 31.0, "L12": 33.6, "L13": 35.75, "L14": 42.0, "L15": 44.1, "L16": 46.35, "L17": 50.15, "L18": 52.45,
-      "L19": 60.85, "L20": 64.45, "L21": 67.95, "L22": 75.4, "L23": 78.95, "L24": 83.7, "L25": 85.35, "L26": 91.85}
+      "L19": 61.35, "L20": 64.45, "L21": 67.95, "L22": 75.4, "L23": 78.95, "L24": 83.7, "L25": 85.35, "L26": 91.85}
 #      shot, t0, mood [a, b, u], view, framings
 SHOTS = [(1, 0, "night", "FRONT"), (2, 2.95, "night", "EAR"), (3, 5.9, "night", "SIDE"), (4, 8.1, "night", "SNIFF"), (5, 10.1, "evening", "EVENING"), (6, 13.7, "evening", "EVENING"),
   (7, 16.8, "morning", "TABLE", [["A", 16.8], ["B", 18.3], ["C", 19.9]]), (8, 21.3, "morning", "SOUPB"), (9, 23.8, "night", "WALK", [["A", 23.8], ["B", 26.2]]), (10, 28.2, "rain", "FIELD", [["A", 28.2], ["B", 29.6]]),

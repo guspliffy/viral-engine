@@ -74,7 +74,7 @@ const moodFor = (s, t) => {
   if (s.n === 6) return ["evening", "night", 0.4 * q(C.heSleeps[0], 45)];
   if (s.n >= 14 && s.n <= 16) return ["candle", "night", 0.6 * q(C.burst, 4)];
   if (s.n === 17) return ["morning", "drained", 0.7];
-  if (s.n === 21) return ["night", "dawn", t < C.gaps[0] ? 0 : t < C.gaps[1] ? 0.15 : t < C.gaps[2] ? 0.32 : 0.5];
+  if (s.n === 21) return ["night", "dawn", ({ A: 0, B: 0.15, C: 0.32, D: 0.5 })[(SH[21].framings.find(([, a, b]) => t >= a - 1e-9 && t < b) ?? ["D"])[0]]];
   if (s.n === 26) return ["gold", "drained", ease((t - C.drain[0]) / (C.drain[1] - C.drain[0]))];
   return [m, m, 0];
 };
