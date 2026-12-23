@@ -64,7 +64,7 @@ function doorlow(t, st) {
 // a quilt seen from the foot of the bed (hem far, feet near us): corners + bodies under it. bodies: [[u, half width, height at the hem, height near us], ...]
 export const footMap = (cs, bodies, sag = 0) => { const P = persp(cs); return (u, v) => { const p = P(u, v); let y = p[1] + sag * Math.sin(Math.PI * u) * (1 - v); for (const [c, w, h0, h1] of bodies) y -= Math.exp(-(Math.abs((u - c) / w) ** 2.4)) * lerp(h0, h1, v); return [p[0], y]; }; };
 export function quiltLayer(map, L, t, o = {}) {      // cloth with its form shadows, folds and light; o.bodies as above
-  const d = edgeD(map, ...(o.r ?? [])), U = (p) => uvD(map, p); let q = quilt(map, { lw: o.lw ?? 4.4, big: o.big, box: o.box });
+  const d = edgeD(map, 0, 0, 1, 1, o.fine ? 48 : 14), U = (p) => uvD(map, p); let q = quilt(map, { lw: o.lw ?? 4.4, big: o.big, box: o.box, fine: o.fine });
   for (const [c, w] of o.bodies ?? []) q += fill(U([[c + w * 0.35, 0], [c + w * 0.6, 0.3], [c + w * 0.5, 0.65], [c + w * 0.4, 1], [c + w * 1.25, 1], [c + w * 1.4, 0.6], [c + w * 1.45, 0.3], [c + w * 1.2, 0]]), E.ink, 0.24) + fill(U([[c - w * 0.75, 0.02], [c - w * 0.8, 0.5], [c - w * 0.7, 1], [c - w * 0.2, 1], [c - w * 0.3, 0.5], [c - w * 0.25, 0.02]]), M.linenL, 0.12);
   for (const [a, b, c, w] of o.folds ?? []) q += uvCut(map, a, b, c, w, 0.45);
   q += fill(U([[0, 0.068], [0.5, 0.068], [1, 0.068], [1, 0.1], [0.5, 0.115], [0, 0.1]]), E.ink, 0.2);
