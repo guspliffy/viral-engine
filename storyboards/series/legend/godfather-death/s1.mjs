@@ -38,11 +38,11 @@ function s1(t, x) {
   GD.mood("lamp"); const s = x.s, a = V.DOORLOW.at, R = GR.room("DOORLOW", t, { lamp: 1 });
   const stoop = (q) => keys(q, [[-0.25, 0], [0.6, 1]]), rch = (q) => keys(q, [[-0.2, 0.1], [0.5, 1.03], [0.75, 1]]);
   const b = stoop(s), jump = clamp((s - 0.7) / 0.42), frost = keys(s, [[0.86, 0], [1.02, 0.45, "out"], [1.12, 0.5], [1.3, 0.85, "out"], [1.55, 1, "out"]]);
-  const D = death("door", { ...a.d, x: a.d.x + 26 * (1 - b), y: a.d.y - 74 * (1 - b), pitch: lerp(2, 12, b), roll: lerp(-7, -14 + sway(t, 1, 1, 0.15), b), t, seed: 1, reach: rch(s), want: lerp(0.3, 0.85, mv(s, 0.62, 0.3)), sway: clamp(-0.35 * vel(stoop, s - 0.15), -1, 1), flow: mv(s, 0, 1.6) });
-  const A = anna("pillowLow", { ...a.a, t: t + 0.6, expr: "still", look: [lerp(-0.1, 0.25, mv(s, 0.12, 0.2)), lerp(-0.45, -0.95, mv(s, 0.12, 0.2))] });
+  const D = death("door", { ...a.d, x: a.d.x - 22 + 26 * (1 - b), y: a.d.y - 8 - 74 * (1 - b), pitch: lerp(2, 12, b), roll: lerp(-7, -14 + sway(t, 1, 1, 0.15), b), t, seed: 1, reach: rch(s), dx: lerp(20, -52, b), dy: lerp(-60, 62, b), want: lerp(0.3, 0.85, mv(s, 0.62, 0.3)), sway: clamp(-0.35 * vel(stoop, s - 0.15), -1, 1), flow: mv(s, 0, 1.6) });
+  const A = anna("pillowLow", { ...a.a, t, blink: bump(s, 1.86, 0.24), expr: "still", look: [lerp(-0.1, 0.25, mv(s, 0.12, 0.2)), lerp(-0.45, -0.95, mv(s, 0.12, 0.2))] });
   const F = feetUp({ x: a.feet.x, y: a.feet.y, w: a.feet.w, whose: "anna", frost: frost * 0.45, t });
   const svg = R.back + bf(D) + R.doorFront + R.mid + (frost ? WX.crystals([[330, 1090], [470, 1070], [600, 1062], [730, 1070], [870, 1090]], { u: frost, h: 60, t, seed: 4 }) : "") + F.svg + bf(A) + R.front + quiltFrost(R, frost * 0.6, t) + A.hands + F.needles
-    + D.hands + (jump > 0 ? WX.frostJump({ a: D.at.tipR ?? [640, 990], b: [R.at.toes.x, R.at.toes.y], u: jump, t }) : "") + fume(D) + puff(A.at.head, t, a.a.k, -120, -0.45) + puff(A.at.head, t, a.a.k, -120, 1.25) + R.over;
+    + D.hands + (jump > 0 ? WX.frostJump({ a: D.at.tipR ?? [640, 990], b: [R.at.toes.x, R.at.toes.y], u: jump, t }) : "") + fume(D) + puff(A.at.head, t, a.a.k, -72, -0.5) + puff(A.at.head, t, a.a.k, -72, 1.25) + R.over;
   return cam(svg, 1 + 0.055 * eio(x.u), [600, 1010], kick(s, 0.92, 5, 0.25), 0);
 }
 
@@ -62,7 +62,7 @@ const TURN = [[1.4, 0], [1.6, 46, "out"], [1.74, 50], [1.97, 108, "out"], [2.1, 
 function s3(t, x) {
   GD.mood("lamp"); const s = x.s, a = V.TOP.at, dg = (q) => keys(q, TURN), deg = dg(s), w = Math.sin(clamp(deg, 0, 180) * PI / 180), spd = clamp(vel(dg, s - 0.06) / 300);
   const R = GR.room("TOP", t, { deg, scrape: clamp(deg / 180) }), can = mv(s, x.word("L03", "can't.") - x.t0 - 0.05, 0.45);
-  const D = death("top", { ...a.d, t, seed: 1, arm: keys(s, [[0, 0.88], [0.55, 1], [1.45, 1], [2.1, 0.62], [2.6, 0.62]]) - 0.24 * can, turn: 16 * keys(s, [[1.6, 0], [2.5, 1], [3.3, 0.2]]) });
+  const D = death("top", { ...a.d, t, seed: 1, arm: keys(s, [[0, 0.88], [0.55, 1], [1.45, 1], [2.1, 0.5], [2.6, 0.5]]) - 0.22 * can, turn: 16 * keys(s, [[1.6, 0], [2.5, 1], [3.3, 0.2]]) });
   const A = anna("top", { x: R.at.a0.x, y: R.at.a0.y, k: a.k, t, expr: s < 2.75 ? "afraid" : { from: "afraid", to: "breath", u: mv(s, 2.75, 0.4) }, roll: -9 * spd });
   const side = mv(deg, 112, 68), p = topAt(deg), strain = s < 1.25 ? lerp(0.15, 0.5, mv(s, 0.9, 0.35)) : lerp(0.55 + 0.45 * spd, 0.1, mv(s, 2.55, 0.4));
   const J = jakob("top", { t, strain, expr: "strain", deg: lerp(deg, 90, side), ...(side > 0 ? { x: lerp(p.x, 822, side), y: lerp(p.y, 860, side) } : {}) });
@@ -86,7 +86,7 @@ function s5(t, x) {
   if (x.framing === "A") { const R = GR.room("DFACE", t, {}), side = mv(s, 0.36, 0.34), turn = mv(s, 0.5, 0.43), h = DH.deathHead({ ...V.DFACE.at.d, x: 500, y: 1330, k: 2200, yaw: V.DFACE.at.d.yaw + 5 * turn, t, seed: 1, want: 0.25 + 0.75 * mv(s, 0.42, 0.35), look: [1.0 * side, 0.1 * side], jaw: 0.1, rim: "gold" });
     return cam(R.back + h.smoke + h.back + h.front + scr(h.light) + R.over, 1 + 0.04 * s, [500, 900]); }
   const R = GR.room("CRADLECLOSE", t, { rock: 1.2 * Math.sin(s * 4) }), up = back(s, -0.12, 0.42, 0.1), open = keys(s, [[0, 0.2], [0.26, 1], [0.46, 0.05], [0.66, 0.9], [0.8, 0.5]]);
-  const fx = V.CRADLECLOSE.at.fist, B = baby("fistRim", { ...fx, x: fx.x + sway(t, 9, 0, 1.1), y: fx.y + sway(t, 7, 2, 1.3), k: 480, t, u: up, open }), H = baby("cradle", { ...R.at.b, yaw: -25, t, fist: [R.at.b.x - 60, R.at.b.y + 330], expr: { from: "calm", to: "delight", u: 0.6 * mv(s, 0.2, 0.4) } });
+  const fx = V.CRADLECLOSE.at.fist, B = baby("fistRim", { ...fx, x: fx.x - 84 + sway(t, 9, 0, 1.1), y: fx.y + sway(t, 7, 2, 1.3), k: 480, t, u: up, open }), H = baby("cradle", { ...R.at.b, yaw: -25, t, fist: [R.at.b.x - 60, R.at.b.y + 330], expr: { from: "calm", to: "delight", u: 0.6 * mv(s, 0.2, 0.4) } });
   return cam(R.back + bf(H) + all(B) + R.mid + R.front + R.over, 1.06 + 0.05 * s, [620, 1050]);
 }
 
@@ -97,7 +97,7 @@ function s6(t, x) {
   const J = jakob("bedsideStare", { ...a.j, t, u: 0, expr: "fright", look: jl, yaw: a.j.yaw + 5 * mv(s, 1.3, 0.8), pitch: a.j.pitch + 11 * mv(s, 2.0, 0.8), sweat: 1 });
   const tw = keys(s, [[0.55, 0], [1.0, 1], [2.0, 1], [2.45, 0]]), el = keys(s, [[0.42, 0], [0.6, 1], [1.86, 1], [2.05, 0]]);
   const A = anna("pillowFront", { ...a.a, t, expr: "wary", rosy: 0.3, yaw: lerp(a.a.yaw, 26, tw), pitch: lerp(a.a.pitch, -14, tw), look: [lerp(-0.7, 0.75, el), lerp(-0.55, -0.5, el)] });
-  const frost = keys(s, [[0, 0.24], [0.5, 0.27], [0.7, 0.36, "out"], [1.4, 0.38], [1.62, 0.48, "out"], [2.3, 0.5], [2.52, 0.62, "out"], [3.4, 0.66]]);
+  const frost = keys(s, [[0, 0.34], [0.5, 0.38], [0.7, 0.52, "out"], [1.4, 0.55], [1.62, 0.7, "out"], [2.3, 0.73], [2.52, 0.9, "out"], [3.4, 0.95]]);
   return cam(R.back + R.doorFront + R.mid + bf(A) + A.hands + bf(J) + R.front + quiltFrost(R, frost, t) + J.hands + puff(J.at.head, t, a.j.k, -20, x.t0 + 0.5) + puff(J.at.head, t, a.j.k, -20, x.t0 + 2.3) + R.over, 1 + 0.045 * eio(x.u), [560, 1200]);
 }
 
@@ -128,7 +128,7 @@ function s9(t, x) {
   GD.mood("lamp"); const s = x.fs;
   if (x.framing === "B") return s9B(t, s, x);
   const a = V.EAR.at, R = GR.room("EAR", t, {}), st = keys(s, [[0.4, 0.02], [1.75, 0.96], [2.6, 1]]), pay = x.word("L08", 6) - x.t0;
-  const D = death("ear", { ...a.d, t, seed: 1, hand: "hair", stroke: st, frost: 0.3, rim: "cold", talk: x.talk("L08", t), want: 0.3 + 0.4 * mv(s, pay - 0.1, 0.4), y: a.d.y + 14 * mv(s, 2.0, 0.8) });
+  const D = death("ear", { ...a.d, t, seed: 1, hand: "hair", stroke: 0.42 * st, dx: lerp(14, -80, mv(s, 0.55, 1.3)) - 78 * mv(s, 1.75, 0.75), dy: lerp(30, -52, st) - 22 * mv(s, 1.75, 0.75), frost: 0.3, rim: "cold", talk: x.talk("L08", t), want: 0.3 + 0.4 * mv(s, pay - 0.1, 0.4), y: a.d.y + 14 * mv(s, 2.0, 0.8) });
   const J = jakob("bust", { ...a.j, t, expr: "rigid", streak: st, sh: 0.4 + 0.3 * mv(s, 0.4, 0.5), look: keys(s, [[0, [0, 0]], [pay + 0.15, [0, 0]], [pay + 0.4, [-0.9, 0.85]]]), roll: -2.5 * bump(s, 0.5, 1.9), pitch: 3 * bump(s, 0.5, 1.6) + 5 * mv(s, pay + 0.2, 0.5) });
   return cam(R.back + bf(D) + all(J) + D.hands + fume(D) + R.over, earCam(s + 1.8), [560, 900]);
 }
@@ -144,7 +144,7 @@ function s10(t, x) {
   const hit = x.word("L09", 5) - x.t0 + 0.05, a = V.FOOT.at, gap = keys(s, [[0.08, 1], [0.42, 0.72, "out"], [0.55, 0.7], [0.95, 0.4, "out"], [1.08, 0.38], [hit, 0, "in"]]), bang = clamp((s - hit) / 0.9), R = GR.room("FOOT", t, { lamp: 0.45, gap, bang }), dx = R.at.dx ?? 0;
   const u = keys(s, [[0, 0.3], [0.4, 0.8], [0.6, 0.55], [0.95, 0.9], [1.1, 0.65], [hit, 1]]), J = jakob("shove", { ...a.j, x: a.j.x + dx * 0.9, t, u, bang, streak: 1, expr: "strain", board: [317 + dx, 1030] });
   const A = anna("propped", { ...a.a, x: a.a.x + dx, t, jolt: Math.max(bump(s, 0.1, 0.3) * 0.4, bump(s, 0.6, 0.3) * 0.4, s > hit ? 1 - mv(s, hit + 0.05, 0.4) : 0), grab: 1, expr: { from: "wary", to: "afraid", u: mv(s, hit, 0.1) } });
-  return cam(R.back + R.mid + bf(J) + bf(A) + R.front + quiltFrost(R, 0.3, t, { size: 60 }) + A.hands + J.hands + R.over, 1.18 + 0.03 * eio(x.fs / 2), [420, 1300], kick(s, hit, 16, 0.4, 10), kick(s, hit + 0.03, 7, 0.35, 12));
+  return cam(R.back + R.mid + bf(J) + bf(A) + R.front + quiltFrost(R, 0.3, t, { size: 60 }) + A.hands + J.hands + R.over, 1.06 + 0.03 * eio(x.fs / 2), [540, 1300], 12 + kick(s, hit, 16, 0.4, 10), kick(s, hit + 0.03, 7, 0.35, 12));
 }
 function s10B(t, s) {
   const a = V.KNOCK.at, R = GR.room("KNOCK", t, { lamp: 0.45 }), knock = clamp((s - 0.85) / 1.05);
@@ -175,14 +175,15 @@ function s13(t, x) { const s = x.fs;
     jak: keys(s, [[0, 0], [0.3, 0.5, "out"], [0.44, 0.45], [0.85, 1, "out"]]), lamp: 0.35, z: wz(4.8 + s), dx: kick(s, 0.1, 9) + kick(s, 0.48, 9) + kick(s, 1.3, 12), dy: kick(s, 1.3, 9, 0.35, 11) }); }
 // ================================================================= 13B / 15B FLOOR
 function s13B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.4 }); return cam(R.back + R.mid + WX.waxHands({ fall: clamp((s + 0.05) / 0.75), melt: 0, t }) + R.front + R.over, 1 + 0.03 * s, [540, 1150], 0, kick(s, 0.27, 8, 0.25, 10) + kick(s, 0.42, 5, 0.2, 12)); }
-function s15B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.5 }), melt = clamp(s / 1.05); return cam(R.back + R.mid + (melt < 1 ? WX.waxHands({ fall: 1, melt, t }) : WX.puddle({ u: keys(s, [[1.05, 0], [1.4, 0.24], [1.55, 0.28], [1.85, 0.55], [2.0, 0.6], [2.4, 0.95]]), t })) + R.front + R.over, 1 + 0.05 * eio(s / 2.4), [760, 800]); }
+const CRAWL = [[560, 1190], [470, 1080], [440, 960], [520, 860], [640, 800], [770, 775]];   // past the bed leg, then straight for the cradle
+function s15B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.5 }), melt = clamp(s / 1.05); return cam(R.back + R.mid + (melt < 1 ? WX.waxHands({ fall: 1, melt, t }) : WX.puddle({ path: CRAWL, u: keys(s, [[1.05, 0], [1.4, 0.24], [1.55, 0.28], [1.85, 0.55], [2.0, 0.6], [2.4, 0.95]]), t })) + R.front + R.over, 1 + 0.05 * eio(s / 2.4), [760, 800]); }
 
 // ================================================================= 14 EARWALL: there is no safe wall
 function s14(t, x) {
   GD.mood("cold"); const s = x.s, a = V.EARWALL.at, R = GR.room("EARWALL", t, { lamp: 0.35 }), you = x.word("L11", 4) - x.t0, out = keys(s, [[0, 0.06], [0.62, 1], [you + 0.05, 1], [2.5, 0.84]]);
   const F = DH.wallFace({ ...a.d, x: a.d.x - 95, y: a.d.y + 40, side: 0, out, want: 0.35 * mv(s, 0.3, 0.3), talk: x.talk("L11", t), jaw: 0.1, rim: "cold", t, seed: 1 });
   const lx = keys(s, [[0, [-0.85, 0.5]], [0.42, [-0.85, 0.5]], [0.54, [0.9, 0]], [1.3, [0.95, 0.05]], [1.42, [0.6, 0.3]], [1.6, [0.95, 0]]]);
-  const J = jakob("bust", { ...a.j, t, streak: 1, breath: lerp(2.6, 1.3, mv(s, 0.45, 0.2)), chest: 1, expr: { name: "breathless", lx: 0 }, look: lx, roll: -3.5 * mv(s, 0.5, 0.4), sh: 0.5 * mv(s, 0.45, 0.25), sweat: 0.7, talk: 0 });
+  const J = jakob("bust", { ...a.j, t, streak: 1, breath: lerp(2.6, 1.3, mv(s, 0.45, 0.2)), chest: 1, expr: { from: "breathless", to: "dread", u: mv(s, 0.42, 0.16) }, look: lx, roll: -3.5 * mv(s, 0.5, 0.4), sh: 0.5 * mv(s, 0.45, 0.25), sweat: 0.7, talk: 0 });
   return cam(R.back + F.smoke + F.back + F.front + all(J) + scr(F.light) + R.over, 1 + 0.05 * eio(x.u), [600, 900]);
 }
 
