@@ -12,7 +12,8 @@ const f1 = (v) => { const s = (Math.round(v * 10) / 10).toString(); return s.sta
 const jn = (a) => { let s = ""; for (const v of a) { const q = f1(v); s += s && q[0] !== "-" ? " " + q : q; } return s; };
 export const cr = (P, closed = true, ten = .5) => {
   const N = P.length; if (N < 2) return ""; const at = (i) => closed ? P[(i + N) % N] : P[clamp(i, 0, N - 1)], r = (v) => Math.round(v * 10) / 10; let cx = r(P[0][0]), cy = r(P[0][1]), s = `M${jn([cx, cy])}c`; const m = closed ? N : N - 1; let first = true;
-  for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), ex = r(c[0]), ey = r(c[1]), q = jn([b[0] + (c[0] - a[0]) * ten / 3 - cx, b[1] + (c[1] - a[1]) * ten / 3 - cy, c[0] - (d[0] - b[0]) * ten / 3 - cx, c[1] - (d[1] - b[1]) * ten / 3 - cy, ex - cx, ey - cy]); s += !first && q[0] !== "-" ? " " + q : q; first = false; cx = ex; cy = ey; }
+  // the tangent runs straight through every point, so after the first curve the short "s" says the same with a third fewer numbers
+  for (let i = 0; i < m; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), ex = r(c[0]), ey = r(c[1]), v = [c[0] - (d[0] - b[0]) * ten / 3 - cx, c[1] - (d[1] - b[1]) * ten / 3 - cy, ex - cx, ey - cy], q = jn(first ? [b[0] + (c[0] - a[0]) * ten / 3 - cx, b[1] + (c[1] - a[1]) * ten / 3 - cy, ...v] : v); if (i === 1) s += "s"; s += i > 1 && q[0] !== "-" ? " " + q : q; first = false; cx = ex; cy = ey; }
   return s + (closed ? "z" : "");
 };
 export const poly = (P, closed = true) => { let cx = 0, cy = 0, s = ""; const r = (v) => Math.round(v * 10) / 10; P.forEach((p, i) => { const x = r(p[0]), y = r(p[1]); s += (i ? "l" : "M") + jn([x - cx, y - cy]); cx = x; cy = y; }); return s + (closed ? "z" : ""); };
