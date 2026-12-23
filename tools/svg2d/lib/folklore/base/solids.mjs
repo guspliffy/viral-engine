@@ -69,7 +69,7 @@ export function blanket(o) {
   const arch = (x) => { const [b, h] = body(x), e = D / 2 + 0.06, dr = y - 0.5 + 0.035 * Math.sin(x * 5.2), S = (q) => [[q * e, dr], [q * (e + 0.03), y - 0.14], [q * e, y + 0.03], [q * Math.min(e - 0.1, b + 0.45), y + 0.09], [q * (b + 0.1), y + h * 0.55], [q * b * 0.66, y + h * 0.93]]; return [...S(1), [0, y + h], ...S(-1).reverse()].map(([z, q]) => W(x, q, z)); };
   const xs = Array.from({ length: n + 1 }, (_, i) => lerpN(foot, edge, i / n)), top = (x, z = 0) => { const [b, h] = body(x), u = Math.min(1, Math.abs(z) / (b + 0.1)); return W(x, y + h * (1 - 0.42 * u * u), z); };
   return { id: o.id ?? "blanket", top, lies: true, z: (cam) => o.over?.(cam) ?? cam.z(W((foot + edge) / 2, y, 0)), inside: () => 0, blocks: [],
-    sign: (p) => { const q = mv(Ry(-(o.yaw ?? 0)), sub(p, [A[0], 0, A[1]])); return (q[0] - edge) * dir < -0.02 ? -1 : 0; },
+    sign: (p) => { const q = mv(Ry(-(o.yaw ?? 0)), sub(p, [A[0], 0, A[1]])); return (q[0] - edge) * dir < -0.02 && !(o.low && q[1] > y + body(q[0])[1] + 0.1) ? -1 : 0; },   // low: somebody sits up out of it, what is higher than the cloth is free
     svg(cam) {
       const E = xs.map((x) => arch(x).map((p) => cam.px(p).slice(0, 2))), w = lineW(cam.k), fr = cam.z(mv(M, [0, 0, 1])) > 0, ix = (j) => (fr ? j : 12 - j), H = E.slice(1).map((e, i) => poly(hull([...E[i], ...e])));
       const strip = (a, b) => poly([...E.map((e) => e[ix(a)]), ...E.map((e) => e[ix(b)]).reverse()]), fold = [1, 3, 4, 6, 8, 9, 11, 12].map((i, k) => taperLine([E[i][ix(3)], E[i][ix(2)], E[i][ix(1)], E[i][ix(0)]].map((p) => [p[0] + (k % 3 - 1) * 0.03 * cam.k, p[1]]), w * (0.6 + 0.2 * (k % 2)), { a: 0.7, b: 0.1, col: mixc(c.d, INK, 0.35) })).join("");

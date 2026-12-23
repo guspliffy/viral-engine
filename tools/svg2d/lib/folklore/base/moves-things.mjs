@@ -17,13 +17,13 @@ import { cup, spoon, candleIn, candle as candleStand, lantern as lanternOf, matc
 import { blinkAt, soft, hanging, blendReach, elbowOn, steps } from "./moves.mjs";
 import { walker } from "./moves-pair.mjs";
 const TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), OTHER = { L: "R", R: "L" };
-const face = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f }), hump = (u) => Math.sin(Math.PI * clamp(u));
-const place = (o) => { const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0]; return { yaw, pos, X: (v) => mv(Ry(yaw), v), C: (v) => add(pos, mv(Ry(yaw), v)) }; };
+export const face = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f }), hump = (u) => Math.sin(Math.PI * clamp(u));
+export const place = (o) => { const yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0]; return { yaw, pos, X: (v) => mv(Ry(yaw), v), C: (v) => add(pos, mv(Ry(yaw), v)) }; };
 export const mouthOf = (st, out = 0.04) => { const s = solved(st), h = st.P.headSize ?? 1; return add(s.J.head, mv(s.Rh, [0, -0.27 * h, 0.45 * h + out])); };
 // a hand by the way its fingers point and the way its thumb points (world)
-const grab = (S, p, aim, thumb, o = {}) => { const a = unit(aim), th = unit(sub(thumb, mul(a, dot(a, thumb)))); return { p, aim: a, palm: mul(cross(a, th), sdOf(S)), pose: "fist", swing: 28, ...o }; };
-const inHand = (q, st, S) => ({ ...q, by: `${st.P.id}.${S}` });   // the thing is drawn directly under this hand
-const go = (st, S, A, B, u, o) => (u >= 1 ? reach(st, S, B.p, B) : blendReach(st, S, A, B, u, { arc: 0.04, ...o }));
+export const grab = (S, p, aim, thumb, o = {}) => { const a = unit(aim), th = unit(sub(thumb, mul(a, dot(a, thumb)))); return { p, aim: a, palm: mul(cross(a, th), sdOf(S)), pose: "fist", swing: 28, ...o }; };
+export const inHand = (q, st, S) => ({ ...q, by: `${st.P.id}.${S}` });   // the thing is drawn directly under this hand
+export const go = (st, S, A, B, u, o) => (u >= 1 ? reach(st, S, B.p, B) : blendReach(st, S, A, B, u, { arc: 0.04, ...o }));
 
 // somebody who sits at a table; the place in front of them on the wood = at(x, z)
 export function seated(o, t, q = {}) {
@@ -34,7 +34,7 @@ export function seated(o, t, q = {}) {
   return { st, T, Q, ty, zT, child, at: (x, z) => C([x, ty, zT + z]) };
 }
 // a forearm that lies on the wood beside the place
-const restArm = (st, S, ty, child, o = {}) => { const P = st.P.prop, sd = sdOf(S), r = child ? 0.13 : 0.17; elbowOn(st, S, ty + r, sd * P.sw * 1.45, [-sd * (o.inn ?? 0.75), -0.02, 0.62], { pose: "rest", aim: [-sd * 0.9, -0.1, 0.4], palm: [0, -1, 0.05] }); };
+export const restArm = (st, S, ty, child, o = {}) => { const P = st.P.prop, sd = sdOf(S), r = child ? 0.13 : 0.17; elbowOn(st, S, ty + r, sd * P.sw * 1.45, [-sd * (o.inn ?? 0.75), -0.02, 0.62], { pose: "rest", aim: [-sd * 0.9, -0.1, 0.4], palm: [0, -1, 0.05] }); };
 
 // ---------- drink
 export function drink(o) {
