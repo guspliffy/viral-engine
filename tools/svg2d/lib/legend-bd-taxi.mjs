@@ -17,7 +17,7 @@
 //        SEAT lid crown cake seat | RACE_SEAT bag seat | PROFILE mic micCord dent wheel belt phone headrest | REAR dent door lamp headrest.     SX.mic({ cordTo: R.at("micCord") }) in PROFILE. A2's belt: beltFrom = R.at("belt").
 //   BT.insideLight(view, o) (already in R.light)     BT.rimFrom(view, o) -> { side -1 our left / 1, col, a } for people     BT.beamOf(view, o) -> { from [[x, y], [x, y]] at the eye, a, b (edges where it lands), end, pool }
 //   Loved things: her drawing on the visor, jasmine on the mirror stalk, plastic garland on the rear window, her first shoes, crochet on the head rests, little fan, coin tray, mended cover, the cake buckled in.
-//   Size: 125-165 KB a view, FRONT_IN / FACE about 217 KB.
+//   Size: 60-150 KB a view, FRONT_IN / FACE 227 KB. For byte-equal frames also call resetIds of ./folklore/stock/draw.mjs once per frame (the rain on the glass numbers its clips there).
 // Deterministic: seeds and t only.
 import * as BD from "./legend-bd-look.mjs";
 import * as BP from "./legend-bd-plan.mjs";
