@@ -41,29 +41,32 @@ export function tubeP(C, { tip = "round", root = "open" } = {}) {
   const P = [...L, ...cap, ...R.reverse()]; P.open = root === "open" ? [P.length - 1, P.length] : null; return P;
 }
 export function coat(P, o = {}) {
-  const st = 4, S = spline(P, st, true), N = S.length, ev = o.every ?? 2, seed = o.seed ?? 1, k = o.k ?? 250, lt = { ...LIGHT, ...o.light }, C = { base: M.fur, lit: M.furL, dark: M.furD, ...o.cols }, iw = o.ink ?? Math.max(2.6, k * .016);
+  const st = 4, S = spline(P, st, true), N = S.length, ev = o.every ?? 2, seed = o.seed ?? 1, k = o.k ?? 250, lt = { ...LIGHT, ...o.light }, C = { base: M.fur, lit: M.furL, dark: M.furD, ...o.cols }, iw = o.ink ?? Math.max(2.6, k * .018), lay = o.lay ?? .55;
   let ar = 0; for (let i = 0; i < N; i++) { const a = S[i], b = S[(i + 1) % N]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = ar > 0 ? 1 : -1;
-  const op = o.open ?? P.open, isOpen = (i) => op && i / st >= op[0] - .01 && i / st < op[1] - .01;
+  const op0 = o.open ?? P.open, op = op0 ? (Array.isArray(op0[0]) ? op0 : [op0]) : [], isOpen = (i) => op.some((q) => i / st >= q[0] - .01 && i / st < q[1] - .01), stops = op.flatMap((q) => [q[0] * st, q[1] * st]);
   let d = `M${f1(S[0][0])} ${f1(S[0][1])}`, di = "", pen = false, rc = "", rw = ""; const lc = unit(lt.c), lw = unit(lt.w), rimW = (o.rimW ?? k * .017);
+  const nrm = S.map((p, i) => { const a = S[(i + N - 1) % N], b = S[(i + 1) % N], t = unit([b[0] - a[0], b[1] - a[1] + 1e-6]); return [t[1] * sg, -t[0] * sg]; }), smooth = new Array(N).fill(false);
+  // slow noise: where a light line swells, thins and breaks off
+  const slow = (i, c) => { const q = i / 9 + c * 5.3, a = Math.floor(q), f = q - a; return lerp(hash(seed * 5 + a, 61 + c), hash(seed * 5 + a + 1, 61 + c), f * f * (3 - 2 * f)); };
   // clumps of uneven size: the pattern hangs on the point numbers, so nothing crawls when the shape moves
   for (let i = 0, c = 0, sp; i < N; i += sp, c++) {
-    sp = ev * (1 + Math.floor(hash(seed * 3 + c, 29) * (o.vary ?? 2.6))); const opI = op ? op[0] * st : N; if (i < opI && i + sp > opI) sp = opI - i; if (i + sp > N) sp = N - i;
-    const a = S[i], b = S[(i + sp) % N], m = S[(i + (sp >> 1)) % N], t = unit([b[0] - a[0], b[1] - a[1]]), nx = t[1] * sg, ny = -t[0] * sg, h = hash(seed * 7 + c, 3), len = Math.hypot(b[0] - a[0], b[1] - a[1]), A = (h < .16 ? .12 : .35 + h * .95) * m[2] * (sp > ev ? 1.15 : .8), fl = m[3] >= 0 ? 1 : -1;
-    let sgm, tip = null;
-    if (A < 1.1) sgm = `Q${f1(2 * m[0] - (a[0] + b[0]) / 2)} ${f1(2 * m[1] - (a[1] + b[1]) / 2)} ${f1(b[0])} ${f1(b[1])}`;
-    else { const lean = A * (.75 + .7 * hash(seed + c, 11)), e = fl > 0 ? b : a; tip = [e[0] + nx * A * .72 + t[0] * lean * fl, e[1] + ny * A * .72 + t[1] * lean * fl];
-      const far = [(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], nr = [e[0] + nx * A * .12 + t[0] * lean * .18 * fl, e[1] + ny * A * .12 + t[1] * lean * .18 * fl];
+    sp = ev * (1 + Math.floor(hash(seed * 3 + c, 29) * (o.vary ?? 2.6))); for (const q of stops) if (i < q && i + sp > q) sp = q - i; if (i + sp > N) sp = N - i;
+    const a = S[i], b = S[(i + sp) % N], m = S[(i + (sp >> 1)) % N], t = unit([b[0] - a[0], b[1] - a[1]]), nx = t[1] * sg, ny = -t[0] * sg, h = hash(seed * 7 + c, 3), len = Math.hypot(b[0] - a[0], b[1] - a[1]), A = (h < .2 ? .1 : .35 + h * .95) * m[2] * (sp > ev ? 1.15 : .8), fl = m[3] >= 0 ? 1 : -1;
+    let sgm = "", tip = null;
+    if (A < 1.1) { for (let j = i; j < i + sp; j++) { smooth[j] = true; const p = S[(j + 1) % N]; sgm += `L${f1(p[0])} ${f1(p[1])}`; } }
+    else { const lean = A * (.85 + .7 * hash(seed + c, 11)), e = fl > 0 ? b : a; tip = [e[0] + nx * A * lay + t[0] * lean * fl, e[1] + ny * A * lay + t[1] * lean * fl];
+      const far = [(a[0] + b[0]) / 2 + nx * A * lay * .62, (a[1] + b[1]) / 2 + ny * A * lay * .62], nr = [e[0] + nx * A * .1 + t[0] * lean * .2 * fl, e[1] + ny * A * .1 + t[1] * lean * .2 * fl];
       sgm = fl > 0 ? `Q${f1(far[0])} ${f1(far[1])} ${f1(tip[0])} ${f1(tip[1])}Q${f1(nr[0])} ${f1(nr[1])} ${f1(b[0])} ${f1(b[1])}` : `Q${f1(nr[0])} ${f1(nr[1])} ${f1(tip[0])} ${f1(tip[1])}Q${f1(far[0])} ${f1(far[1])} ${f1(b[0])} ${f1(b[1])}`; }
-    d += sgm; if (isOpen(i)) { pen = false; continue; }
+    d += sgm; if (isOpen(i)) { pen = false; for (let j = i; j < i + sp; j++) smooth[j] = false; continue; }
     if (!pen) { di += `M${f1(a[0])} ${f1(a[1])}`; pen = true; } di += sgm;
-    if (o.rim === 0) continue;
-    for (const [L, who, am] of [[lc, 0, lt.ca], [lw, 1, lt.wa]]) { const q = nx * L[0] + ny * L[1]; if (q < .3 || am <= 0 || hash(seed + c * 3 + who, 17) < .2) continue;
-      const e = iw * .42, w = rimW * am * (o.rim ?? 1) * clamp((q - .22) * 1.7, .25, 1) * (.65 + .6 * hash(seed + c, 23)), pt = (p, z, s = 0) => `${f1(p[0] - nx * z + t[0] * s)} ${f1(p[1] - ny * z + t[1] * s)}`, ext = len * .1;
-      const s = tip ? (fl > 0 ? `M${pt(a, e, -ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(b[0], tip[0], .5), lerp(b[1], tip[1], .5)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.2)} ${pt(a, e + w * .7, -ext)}Z`
-        : `M${pt(b, e, ext)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .42, (a[1] + b[1]) / 2 + ny * A * .42], e)} ${pt([lerp(a[0], tip[0], .5), lerp(a[1], tip[1], .5)], e * .6)}Q${pt([(a[0] + b[0]) / 2 + nx * A * .26, (a[1] + b[1]) / 2 + ny * A * .26], e + w * 1.2)} ${pt(b, e + w * .7, ext)}Z`)
-        : `M${pt(a, e, -ext)}Q${pt(m, e)} ${pt(b, e, ext)}Q${pt(m, e + w * 1.35)} ${pt(a, e, -ext)}Z`;
-      if (who) rw += s; else rc += s; }
+    if (o.rim === 0 || !tip) continue;
+    for (const [L, who, am] of [[lc, 0, lt.ca], [lw, 1, lt.wa]]) { const q = nx * L[0] + ny * L[1]; if (q < .3 || am <= 0 || slow(i, who) < .34) continue;
+      const e = iw * .5, w = rimW * am * (o.rim ?? 1) * clamp((q - .22) * 1.7, .3, 1) * (.6 + .6 * hash(seed + c, 23)), pt = (p, z, s = 0) => `${f1(p[0] - nx * z + t[0] * s)} ${f1(p[1] - ny * z + t[1] * s)}`, mid = [(a[0] + b[0]) / 2 + nx * A * lay * .6, (a[1] + b[1]) / 2 + ny * A * lay * .6], [p0, p1] = fl > 0 ? [a, b] : [b, a], T = [lerp(p1[0], tip[0], .62), lerp(p1[1], tip[1], .62)];
+      const s = `M${pt(p0, e)}Q${pt(mid, e)} ${pt(T, e * .5)}Q${pt(mid, e + w * 1.7)} ${pt(p0, e + w * .5)}Z`; if (who) rw += s; else rc += s; }
   }
+  // along smooth skin the light is one long line that swells and thins
+  if (o.rim !== 0) for (const [L, who, am] of [[lc, 0, lt.ca], [lw, 1, lt.wa]]) { if (am <= 0) continue; let A = [], B = []; const flush = () => { if (A.length > 2) { const s = "M" + [...A, ...B.reverse()].map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z"; if (who) rw += s; else rc += s; } A = []; B = []; };
+    for (let i = 0; i <= N; i++) { const j = i % N, [nx, ny] = nrm[j], q = nx * L[0] + ny * L[1], w = smooth[j] ? rimW * am * (o.rim ?? 1) * clamp((q - .12) * 1.7) * clamp((slow(i, who) - .22) * 2.2) * 1.15 : 0; if (w < rimW * .06) { flush(); continue; } const e = iw * .5, p = S[j]; A.push([p[0] - nx * e, p[1] - ny * e]); B.push([p[0] - nx * (e + w), p[1] - ny * (e + w)]); } flush(); }
   d += "Z"; const id = TP.uid("c"), sh = o.sh ?? [k * .06, k * .03], hi = o.hi ?? null, u = (dx, dy, f) => `<use href="#${id}" x="${f1(-dx)}" y="${f1(-dy)}" fill="${f}"/>`;
   return { d, id, svg: `<defs><path id="${id}" d="${d}"/><clipPath id="${id}k"><use href="#${id}"/></clipPath></defs><g clip-path="url(#${id}k)"><use href="#${id}" fill="${C.dark}"/>${u(sh[0], sh[1], C.base)}${hi ? u(hi[0], hi[1], C.lit) : ""}${o.inner ?? ""}</g>` +
     `<path d="${di}" fill="none" stroke="${o.inkCol ?? M.furD}" stroke-width="${f1(iw)}" stroke-linejoin="round" stroke-linecap="round"/>` + (rc ? `<path d="${rc}" fill="${lt.cc ?? M.rimC}"/>` : "") + (rw ? `<path d="${rw}" fill="${lt.wc ?? M.rimW}"/>` : "") + (o.over ?? "") };

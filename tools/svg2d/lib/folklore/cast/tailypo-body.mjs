@@ -16,6 +16,7 @@
 //   "lookBack" { stumpAt: [x, y], wag -1..1 }      "ribsPan"  { u 0..1 (the travel: ribs, hollow, hip bone, stump), knock 0..1, w: 820 (px of travel), x: 640, y: 860, board: 830 }
 //   TB.tipAt(t, { a: 6, period: 1.5 }) -> { tip, catchU }   the loss of balance: slow over 0.5 s, too far, jerk back in 3 f        TB.beat(t, hits[]) -> stump -1..1 that knocks at the given seconds
 import * as TP from "../../legend-tp-look.mjs";
+import * as F from "./tailypo-fur.mjs";
 import { logArm, logHand, logLeg, logHead } from "../../limbs.mjs";
 import { coat, tubeP, hairs, needle, spline, sliver, D, f1, ease, ramp, LIGHT } from "./tailypo-tail.mjs";
 const { M, E, hash, clamp, lerp, mix } = TP;
@@ -28,7 +29,7 @@ export function tipAt(t, { a = 6, period = 1.5 } = {}) { const q = t / period, i
 export const beat = (t, hits = []) => { let v = 0; for (const h of hits) { const q = t - h; if (q > -.16 && q <= 0) v = -Math.sin((q + .16) / .16 * Math.PI) * .5 + ease((q + .16) / .16); else if (q > 0 && q < .28) v = Math.exp(-q * 14) * Math.cos(q * 42); } return v; };
 
 // ---------- the trunk: a bent, starved barrel. axis = pelvis -> neck base [x, y, scale]; psi = where the spine is: 0 back to us, 90 at the axis' right edge, 180 front to us
-const WU = [0, .07, .15, .23, .31, .38, .44, .5, .62, .76, .88, 1], WX = [.2, .36, .37, .22, .13, .15, .33, .43, .52, .55, .46, .22], WZ = [.18, .27, .26, .16, .12, .15, .31, .41, .47, .44, .33, .19];
+const WU = [0, .07, .15, .23, .31, .38, .44, .5, .62, .76, .88, 1], WX = [.24, .39, .43, .28, .175, .185, .34, .44, .53, .56, .47, .24], WZ = [.24, .36, .35, .21, .155, .18, .33, .43, .49, .46, .35, .21];
 const tab = (T, u) => { let i = 0; while (i < WU.length - 2 && WU[i + 1] < u) i++; const q = clamp((u - WU[i]) / (WU[i + 1] - WU[i])); return lerp(T[i], T[i + 1], q * q * (3 - 2 * q)); };
 export function trunk(o) {
   const { axis, psi = 180, k, light, seed = 3, ribs = 8, det = 1, wide = 1 } = o, A = spline(axis.map((p) => [p[0], p[1], p[2] ?? 1]), 12), n = A.length - 1, sp = Math.sin(psi * D), cp = Math.cos(psi * D), lt = { ...LIGHT, ...light };
@@ -36,7 +37,7 @@ export function trunk(o) {
   // the belly side is sucked in under the cage, the back side runs on in one line
   const half = (u, sd) => { const w = Math.hypot(tab(WX, u) * cp, tab(WZ, u) * sp) * wide, belly = clamp(-sd * sp), rb = u > .42 && u < .93 ? 1 + .035 * Math.sin((u - .42) / .51 * ribs * 6.283) : 1; const bz = belly * (u > .12 && u < .4 ? .42 * Math.sin((u - .12) / .28 * Math.PI) : u >= .4 && u < .62 ? -.2 * Math.sin((u - .4) / .22 * Math.PI) : 0); return w * k * rb * (1 - bz); };
   const P = (u, v) => { const q = at(u), h = half(u, v < 0 ? -1 : 1) * q.s; return add(q.p, q.n, h * v); }, F = (u, ph) => P(u, Math.sin(psi * D + ph * D)), Z = (ph) => Math.cos(psi * D + ph * D);
-  const us = [0, .05, .1, .16, .23, .31, .37, .42, .47, .53, .59, .65, .71, .77, .83, .89, .95, 1], fur = (u, sd) => k * at(u).s * (sd * sp > .5 ? .13 : u < .2 ? .1 : u < .4 ? .05 : u < .85 ? .045 : .15);
+  const us = [0, .05, .1, .16, .23, .31, .37, .42, .47, .53, .59, .65, .71, .77, .83, .89, .95, 1], fur = (u, sd) => k * at(u).s * (sd * sp > .5 ? (u > .8 ? .12 : .05) : u < .22 ? .07 : u < .4 ? .03 : u < .52 ? .08 : u < .82 ? 0 : .12);
   const L = us.map((u) => [...P(u, -1), fur(u, -1), -1]), R = us.map((u) => [...P(u, 1), fur(u, 1), 1]), C = [...L, ...R.reverse()]; C.open = [us.length - 1, us.length];
   // --- inside: bald skin over the cage, black between the ribs, light on their upper edges, the hollow below
   const curve = (ph0, ph1, f, m = 11) => Array.from({ length: m + 1 }, (_, i) => { const ph = lerp(ph0, ph1, i / m); return F(f(ph, i / m), ph); }), line = (Q) => "M" + Q.map((p) => f1(p[0]) + " " + f1(p[1])).join("L"), band = (a, b) => line([...a, ...b.reverse()]) + "Z";
@@ -64,63 +65,64 @@ export function trunk(o) {
   const inner = fl(skin, M.skinB) + fl(hollow, M.furD) + fl(lows, M.furD) + fl(gaps, M.furD) + fl(tops, mix(M.skinB, M.skinBL, .75)) + fl(mid, M.furD, .7) + (o.inner ?? "") + hairs(Hd, M.furD) + hairs(H, M.furL) + fl(cold, lt.cc ?? M.rimC, f1(.85 * lt.ca)) + fl(warm, lt.wc ?? M.rimW, f1(.9 * lt.wa));
   const body = coat(C, { k, seed, light, sh: [k * .1, k * .05], hi: [k * .62, k * .4], cols: { lit: mix(M.fur, M.furL, .7) }, inner, vary: 1.7 });
   // --- the spine: bone fins with fur combs, over the back when we see it, on the edge when it is there, behind it otherwise
-  let fins = ""; if (cp > -.62) { const N = o.fins ?? 15; for (let i = 0; i < N; i++) { const u = .05 + .95 * i / (N - 1), q = at(u), s = k * q.s, p = P(u, sp * (Math.abs(sp) > .5 ? .97 : 1)), out = un(add([q.n[0] * sp, q.n[1] * sp], q.t, -.55 - .7 * Math.max(0, cp))), h = s * (.17 + .08 * Math.sin(u * 3.14) + .035 * hash(i, 3)) * (1 - .3 * Math.max(0, cp)), b = s * .082, B0 = add(p, q.t, -b), B1 = add(p, q.t, b), Tp = add(p, out, h), in_ = [-q.n[0] * sp * s * .05, -q.n[1] * sp * s * .05];
+  let fins = ""; if (cp > -.62) { const N = o.fins ?? 17; for (let i = 0; i < N; i++) { const u = .05 + .95 * i / (N - 1), q = at(u), s = k * q.s, p = P(u, sp * (Math.abs(sp) > .5 ? .97 : 1)), out = un(add([q.n[0] * sp, q.n[1] * sp], q.t, -.55 - .7 * Math.max(0, cp))), h = s * (.085 + .1 * Math.pow(u, 1.5) + .05 * hash(i, 3)) * (1 - .15 * Math.max(0, cp)), b = s * (.05 + .035 * u), B0 = add(p, q.t, -b), B1 = add(p, q.t, b), Tp = add(p, out, h), in_ = [-q.n[0] * sp * s * .05, -q.n[1] * sp * s * .05];
     const c0 = add(mx(B0, Tp, .5), q.t, -s * .012), c1 = add(mx(B1, Tp, .5), out, s * .035), z = (a) => `${f1(a[0])} ${f1(a[1])}`; const lit = (out[0] * lt.c[0] + out[1] * lt.c[1]) > -.1 ? [lt.cc ?? M.rimC, lt.ca] : [lt.wc ?? M.rimW, lt.wa];
     fins += `<path d="M${z(add(B0, in_))}L${z(B0)}Q${z(c0)} ${z(Tp)}Q${z(c1)} ${z(B1)}L${z(add(B1, in_))}Z" fill="${M.fur}" stroke="${M.furD}" stroke-width="${f1(Math.max(2, k * .013))}" stroke-linejoin="round"/>` + (lit[1] > .05 ? `<path d="M${z(add(B1, out, s * .02))}Q${z(add(c1, out, -s * .012))} ${z(mx(Tp, p, .1))}Q${z(add(c1, out, -s * .05))} ${z(add(B1, out, s * .02))}Z" fill="${lit[0]}" opacity="${f1(lit[1])}"/>` : ""); } }
   const over = cp > .3, bald = over ? "" : ""; return { svg: over ? body.svg + fins : fins + body.svg, back: fins, body: body.svg + bald, P, F, at, half };
 }
 
-// ---------- limbs: one piece of fur from the root to the wrist, through any number of joints
-export function limb(J, W, o) {
-  const { k, light, seed = 1 } = o, lt = { ...LIGHT, ...light }, C = [], N = J.length, bone = [];
-  for (let i = 0; i < N; i++) { const p = J[i], w = W[i] * k; if (i === 0 || i === N - 1) { C.push([...p, w, k * .03, k * .03]); if (i === 0 && N > 1) { const q = mx(J[0], J[1], .38); C.push([...q, lerp(W[0], W[1], .55) * k * .98, k * .05, k * .05]); } continue; }
-    const a = J[i - 1], b = J[i + 1], d0 = un([p[0] - a[0], p[1] - a[1]]), d1 = un([b[0] - p[0], b[1] - p[1]]), cr = d0[0] * d1[1] - d0[1] * d1[0], out = cr > 0 ? 0 : 1, sh = clamp(Math.abs(cr) * 1.3), l0 = dst(a, p), l1 = dst(p, b), e = k * (o.tuft ?? .17) * (.35 + .65 * sh);
-    const nr = un([d0[0] - d1[0], d0[1] - d1[1]]);   // the elbow bone pushes out
-    C.push([...add(p, d0, -Math.min(l0 * .2, k * .17)), w * .9, k * .06, k * .06]); C.push([...add(p, nr, w * .3 * sh), w * (1 + .1 * sh), out ? k * .02 : e, out ? e : k * .02]); C.push([...add(p, d1, Math.min(l1 * .16, k * .14)), w * .93, out ? k * .02 : e * .7, out ? e * .7 : k * .02]);
-    if (i < N) { C.push([...mx(p, b, .5), lerp(W[i], W[i + 1], .5) * k * (o.calf ? 1.12 : 1), k * .045, k * .045]); } bone.push([add(p, nr, w * .55 * sh), nr, w, sh, d1]); }
-  if (N === 2) C.splice(2, 0, [...mx(J[0], J[1], .7), lerp(W[0], W[1], .7) * k, k * .05, k * .05]);
-  const S = spline(C, 5), H = [], Hd = [], cnt = o.hairs ?? 26; let inner = "";
-  const nrm = (i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], t = un([b[0] - a[0], b[1] - a[1]]); return [t, [t[1], -t[0]]]; };
-  // the tendon hollow between the two bones: one long dark sliver per part
-  let ten = ""; for (let j = 0; j < N - 1; j++) { const a = mx(J[j], J[j + 1], .24), b = mx(J[j], J[j + 1], .84), t = [b[0] - a[0], b[1] - a[1]], u = un(t), q = (u[1] * lt.c[0] - u[0] * lt.c[1]) > 0 ? -1 : 1, w = W[j + 1] * k; ten += sliver(a[0] + u[1] * w * .22 * q, a[1] - u[0] * w * .22 * q, t[0], t[1], w * .34, .02 * q); }
-  for (let j = 0; j < cnt; j++) { const s = .06 + .9 * ((j * .618 + seed * .17) % 1), v = 1.6 * (hash(seed + j, 5) - .5), i = Math.min(S.length - 2, Math.floor(s * (S.length - 1))), [t, n] = nrm(i), w = S[i][2], L = k * (.09 + .09 * hash(seed + j, 9)); (n[0] * v * lt.c[0] + n[1] * v * lt.c[1] > 0 ? H : Hd).push([S[i][0] + n[0] * w * v, S[i][1] + n[1] * w * v, (t[0] + n[0] * v * .3) * L, (t[1] + n[1] * v * .3) * L, L * .1]); }
-  inner = `<path d="${ten}" fill="${M.furD}"/>` + hairs(Hd, M.furD) + hairs(H, M.furL);
-  // bald bone at the joints
-  for (const [p, nr, w, sh] of bone) if (sh > .25) { const t = [-nr[1], nr[0]], z = (a, b) => { const q = add(add(p, nr, a * w), t, b * w); return f1(q[0]) + " " + f1(q[1]); }; inner += `<path d="M${z(.5, -.7)}Q${z(.75, 0)} ${z(.5, .75)}Q${z(-.1, .55)} ${z(-.35, .05)}Q${z(-.1, -.5)} ${z(.5, -.7)}Z" fill="${M.skinB}"/><path d="M${z(.42, -.5)}Q${z(.62, 0)} ${z(.42, .52)}Q${z(.3, 0)} ${z(.42, -.5)}Z" fill="${M.skinBL}"/>`; }
-  const mw = W.reduce((a, b) => a + b, 0) / N * k, P = tubeP(C, { tip: "round" });
-  const c = coat(P, { k, seed, light, sh: [mw * .5, mw * .3], hi: [mw * 1.3, mw * .8], cols: { lit: mix(M.fur, M.furL, .8) }, inner, rim: o.rim, rimW: k * .016 });
-  return c.svg + (o.needle ? needle(...o.needle) : "");
+// ---------- limbs: drawn anatomy. Stations per bone: [share of the bone, half width on the POINTED side of the first joint, half width on the other side, fur, fur], all in hh.
+// jt = the joint: [distance of the bone point, distance of the fold, fur, 1 = same side as the first joint | -1 = the other side]
+const ARM = { b: [[[-.06, .13, .12, 0, 0], [.07, .185, .165, 0, .02], [.24, .165, .165, 0, .04], [.45, .125, .145, 0, .05], [.68, .1, .115, .03, .03], [.87, .098, .1, .06, 0]],
+  [[.12, .105, .1, .1, 0], [.27, .118, .112, .1, 0], [.46, .1, .1, .08, 0], [.68, .08, .082, .05, .02], [.88, .07, .073, .02, .03], [1.03, .082, .08, .05, .05]]], jt: [[.15, .095, .15, 1]] };
+const LEG = { b: [[[-.05, .2, .17, 0, 0], [.1, .25, .22, 0, .03], [.3, .22, .215, 0, .07], [.52, .17, .175, 0, .09], [.74, .135, .135, 0, .06], [.9, .135, .12, 0, .02]],
+  [[.1, .13, .12, 0, 0], [.26, .11, .145, 0, .05], [.45, .092, .128, 0, .08], [.66, .078, .095, 0, .08], [.86, .076, .08, 0, .06]],
+  [[.14, .085, .082, 0, .05], [.45, .078, .076, 0, .03], [.75, .088, .084, 0, 0], [1.02, .11, .105, .02, .02]]], jt: [[.165, .12, .02, 1], [.135, .085, .13, -1]] };
+const NECK = { b: [[[0, .24, .22, .05, .03], [.3, .17, .16, .1, .02], [.7, .14, .13, .08, .02], [1, .15, .14, .03, .02]]], jt: [] };
+export function limb(J, kind, s, o) {
+  const { k, light, seed = 1 } = o, lt = { ...LIGHT, ...light }, N = J.length - 1, wd = o.wide ?? 1, sc = o.sc ?? J.map(() => 1), out = [], inn = [], dir = [], nor = [], len = [];
+  for (let i = 0; i < N; i++) { const d = un([J[i + 1][0] - J[i][0], J[i + 1][1] - J[i][1]]); dir.push(d); nor.push([-d[1] * s, d[0] * s]); len.push(dst(J[i], J[i + 1])); }
+  const half = (i) => { const c = clamp(dir[i][0] * dir[i + 1][0] + dir[i][1] * dir[i + 1][1], -.94, 1); return Math.tan(Math.acos(c) / 2); };
+  const bow = o.bow ?? kind.b.map((_, i) => (i ? .02 : .035)), cen = (i, u) => add(add(J[i], dir[i], u * len[i]), nor[i], Math.sin(clamp(u) * Math.PI) * len[i] * bow[i]), kk = (i, u) => k * wd * lerp(sc[i], sc[i + 1], clamp(u));
+  const fF = o.fur ?? 1;
+  for (let i = 0; i < N; i++) { const st = kind.b[i], a = i ? half(i - 1) : 0, b = i < N - 1 ? half(i) : 0;
+    for (const [u, wo, wi, fo, fi] of st) { const K = kk(i, u); for (const [L, w, f, sd] of [[out, wo, fo, 1], [inn, wi, fi, -1]]) {   // the fold side stops before the other bone, always with the same number of points
+        const fold = (j) => (kind.jt[j]?.[3] ?? 1) !== sd, lo = i && fold(i - 1) ? Math.min(.42, a * w * K * .95 / len[i]) : -.2, hi = i < N - 1 && fold(i) ? 1 - Math.min(.42, b * w * K * .95 / len[i]) : 1.2, uu = clamp(u, lo, hi) + (u < lo || u > hi ? (u - .5) * .02 : 0);
+        L.push([...add(cen(i, uu), nor[i], sd * w * K), f * k * fF, sd]); } }
+    if (i < N - 1) { const [wp, wf, fu, side] = kind.jt[i], nb = un(add(nor[i], nor[i + 1])), h = half(i), am = Math.min(1, h * 1.4), K = kk(i, 1), c = Math.cos(Math.atan(h)), P = add(J[i + 1], nb, side * wp * K * (1 + .28 * am)), Q = add(J[i + 1], nb, -side * Math.min(wf / Math.max(.5, c), wf * 1.5) * K);
+      const t = un(add(dir[i], dir[i + 1], 1)), A = [[...add(P, t, -.045 * K), fu * k * .7 * fF, side], [...add(P, t, .045 * K), fu * k * .75 * fF, side]], B = [[...add(Q, t, -.02 * K), 0, -side], [...add(Q, t, .02 * K), 0, -side]];
+      (side > 0 ? out : inn).push(...A); (side > 0 ? inn : out).push(...B); } }
+  const a = out.length, P = [...out, ...inn.slice().reverse()], r = o.root ?? 1; P.open = [[a - 1, a], [2 * a - 1 - r, 2 * a], [0, r]].filter((q) => q[1] > q[0]);
+  // inside: a hollow along the bone, a lit muscle, thin hairs, bald bone at the joints
+  const W = (i, u, v) => { const st = kind.b[i]; let j = 0; while (j < st.length - 2 && st[j + 1][0] < u) j++; const q = clamp((u - st[j][0]) / (st[j + 1][0] - st[j][0])), w = v >= 0 ? lerp(st[j][1], st[j + 1][1], q) : lerp(st[j][2], st[j + 1][2], q); return add(cen(i, u), nor[i], v * w * kk(i, u)); };
+  const plane = (i, u0, u1, v0, v1, th, pw = 1) => { const A = [], B = []; for (let j = 0; j <= 9; j++) { const q = j / 9, u = lerp(u0, u1, q), v = lerp(v0, v1, q), h = th * Math.pow(Math.sin(Math.PI * clamp(q * .96 + .02)), pw); A.push(W(i, u, v - h)); B.push(W(i, u, v + h)); } return "M" + [...A, ...B.reverse()].map((p) => f1(p[0]) + " " + f1(p[1])).join("L") + "Z"; };
+  let dk = "", li = "", bone = "", boneL = ""; const H = [], Hd = [], Hp = [];
+  for (let i = 0; i < N; i++) { const q = nor[i][0] * lt.c[0] + nor[i][1] * lt.c[1], sl = q > 0 ? 1 : -1, n = i === 2 ? 5 : 13;
+    dk += plane(i, .3, .97, -sl * .1, -sl * .42, .17) + plane(i, .02, .5, -sl * .62, -sl * .5, .2); li += plane(i, .06, .56, sl * .42, sl * .3, .24, .8) + plane(i, .5, .95, sl * .3, sl * .45, .16);
+    for (let j = 0; j < n; j++) { const u = .05 + .9 * ((j * .618 + hash(seed, i + 3)) % 1), v = 1.7 * (hash(seed * 3 + j, 5 + i) - .5), p = W(i, u, v), L = k * (.07 + .09 * hash(seed + j, 9 + i)), h = [p[0], p[1], (dir[i][0] + nor[i][0] * v * .3) * L, (dir[i][1] + nor[i][1] * v * .3) * L, L * .11]; (j % 4 === 0 ? Hp : v * sl > -.1 ? H : Hd).push(h); }
+    if (i < N - 1) { const [wp, , , side] = kind.jt[i], h = half(i), am = Math.min(1, h * 1.4); if (am > .12 && o.bald !== false) { const nb = un(add(nor[i], nor[i + 1])), t = [nb[1], -nb[0]], K = kk(i, 1) * wp, z = (a, b) => { const p = add(add(J[i + 1], nb, side * a * K), t, b * K); return f1(p[0]) + " " + f1(p[1]); };
+      bone += `M${z(.92, -.75)}Q${z(1.3, 0)} ${z(.92, .75)}Q${z(.5, .72)} ${z(.12, .3)}L${z(.3, .08)}L${z(-.02, -.2)}Q${z(.4, -.6)} ${z(.92, -.75)}Z`; boneL += `M${z(.8, -.5)}Q${z(1.1, 0)} ${z(.8, .5)}Q${z(.62, .1)} ${z(.8, -.5)}Z`; } } }
+  const fl = (d, c, op) => d ? `<path d="${d}" fill="${c}"${op ? ` opacity="${op}"` : ""}/>` : "", mw = k * wd * (sc[0] + sc[N]) * .5 * .11;
+  const inner = fl(li, mix(M.fur, M.furL, .75)) + fl(dk, M.furD) + fl(bone, M.skinB) + fl(boneL, M.skinBL) + hairs(Hd, M.furD) + hairs(H, mix(M.furL, M.skinBL, .35)) + hairs(Hp, mix(M.furL, lt.ca >= .3 ? M.rimC : M.rimW, .32));
+  const c = coat(P, { k: k * (o.lw ?? 1), k0: k, seed, light, every: 2, vary: 1.8, sh: [mw * .62, mw * .36], inner, rim: o.rim });
+  const nd = o.needle ? needle(...W(...o.needle.slice(0, 3)), o.needle[3], .16 * k) : ""; return { svg: c.svg + nd, W, dir };
 }
+// ---------- hands and feet: A1's (tailypo-fur.mjs), one size bigger; f.under behind what it holds, f.over in front
+function hand(pose, W, ang, side, o) { const lt = { ...LIGHT, ...o.light }, k = o.k * (o.z ?? 1.12); return F.hand({ x: W[0], y: W[1], ang, k, side, pose, rimC: lt.ca, rimW: lt.wa * .8, dirC: lt.c, dirW: lt.w, seed: o.seed ?? 31, spread: o.spread ?? 1.1, claw: o.claw ?? 1, curl: o.curl ?? 0, view: o.view, f: o.f }); }
+const FOOT = { T: { len: -.1, ang: 26 }, 1: { len: -.03 }, 2: { len: -.03 }, 3: { len: -.03 } };
 
-// ---------- paws: palm, thumb, three lobes, one hooked claw each. Simple by order. Works toward +x of its own frame; s = 1 thumb up (-y), -1 mirrored
-const PAW = {   // lobe: [base x, base y, dir deg, bend deg, length], th = thumb the same
-  hang: { palm: [.27, .15], l: [[.24, -.09, -10, 34, .3], [.28, .01, 3, 30, .34], [.24, .1, 16, 26, .29]], th: [.08, -.12, -48, 40, .22], hook: 34 },
-  splay: { palm: [.24, .17], l: [[.2, -.1, -26, 8, .3], [.24, .01, 2, 4, .35], [.19, .11, 30, -6, .3]], th: [.04, -.13, -78, 14, .24], hook: 20 },
-  reach: { palm: [.28, .2], l: [[.24, -.13, -28, 26, .36], [.29, 0, 2, 18, .42], [.23, .14, 32, -12, .36]], th: [.05, -.16, -76, 34, .3], hook: 38 },
-  fist: { palm: [.2, .17], l: [[.17, -.09, 40, 85, .2], [.2, .01, 46, 85, .2], [.17, .1, 52, 80, .18]], th: [.06, -.12, -20, 70, .22], hook: 30 },
-  foot: { palm: [.24, .15], l: [[.18, -.09, -20, 8, .2], [.22, .01, 3, 4, .24], [.17, .1, 26, -4, .2]], hook: 14 },
-};
-export function paw(pose, x, y, ang, k, s = 1, o = {}) {
-  const Q = PAW[pose], z = k * (o.z ?? 1), c = Math.cos(ang * D), n = Math.sin(ang * D), T = (p) => [x + (p[0] * c - p[1] * s * n) * z, y + (p[0] * n + p[1] * s * c) * z], sp = o.spread ?? 1, dA = (a) => a * sp;
-  const tips = [], lobe = ([bx, by, a, b, l], i, w0 = .085) => { const p0 = [bx - .07 * Math.cos(a * D), by - .07 * Math.sin(a * D)], p1 = pol([bx, by], dA(a), l * .5), p2 = pol(p1, dA(a) + b, l * .5), h = dA(a) + b, hk = (Q.hook + (o.curl ?? 0)) * (i === 3 ? 1 : by <= .05 ? 1 : -1) * (pose === "splay" || pose === "foot" ? Math.sign(by || 1) * .8 : 1);
-    const cl = .25 * (pose === "foot" ? .62 : 1) * (o.claw ?? 1), r = pol(p2, h, .01), m = pol(r, h + hk * .35, cl * .55), e = pol(m, h + hk * 1.5, cl * .55), q = (p, a2, d) => pol(p, h + a2, d), t = (p) => { const v = T(p); return f1(v[0]) + " " + f1(v[1]); }, wd = .046, sg = hk > 0 ? 1 : -1;
-    const claw = `<path d="M${t(q(r, -90, wd))}Q${t(q(m, -90, wd * (sg > 0 ? 1.15 : .55)))} ${t(e)}Q${t(q(m, 90, wd * (sg > 0 ? .55 : 1.15)))} ${t(q(r, 90, wd))}Z" fill="${M.claw}" stroke="${E.ink}" stroke-width="${f1(Math.max(1.8, z * .012))}" stroke-linejoin="round"/><path d="M${t(q(r, -90 * sg, wd * .7))}Q${t(q(m, -90 * sg, wd * .75))} ${t(mx(e, m, .2))}Q${t(q(m, -90 * sg, wd * .3))} ${t(q(r, -90 * sg, wd * .2))}Z" fill="${M.clawL}"/>`;
-    tips.push(T(e)); const C = [[...T(p0), w0 * z * .92, 0, 0], [...T(p1), w0 * z * .86, 0, 0], [...T(p2), w0 * z * .74, z * .02, z * .02]];
-    return claw + coat(tubeP(C), { k: z, seed: i + 1, light: o.light, every: 2, vary: 1, sh: [z * .035, z * .02], hi: [z * .1, z * .065], rimW: z * .015 }).svg; };
-  const L = Q.l.map((q, i) => lobe(q, i)), th = Q.th ? lobe(Q.th, 3, .08) : "", [pl, pw] = Q.palm, palm = [[-.06, -.085, .03, 1], [.06, -pw * .85, .02, 1], [pl * .8, -pw * .95, 0, 1], [pl * 1.08, -pw * .3, 0, 1], [pl * 1.08, pw * .4, 0, 1], [pl * .78, pw, 0, 1], [.05, pw * .75, .03, -1], [-.06, .085, .03, -1]].map((p) => [...T(p), p[2] * z, p[3] * (s > 0 ? 1 : 1)]); palm.open = [7, 8];
-  const pc = coat(palm, { k: z, seed: 9, light: o.light, sh: [z * .07, z * .04], hi: [z * .2, z * .13], rimW: z * .015 });
-  return { fingers: L.join(""), thumb: th, palm: pc.svg, svg: L.join("") + th + pc.svg, tips, at: { grip: T([pl * .75, 0]), tip: tips[1], wrist: [x, y] } };
+// one arm: { S, E, W } + hand pose; returns { svg (limb over the wrist), under, over (hand in front of a prop, with the last piece of the forearm) }
+function arm(a, s, o) {
+  const { k, sd } = o, dA = angOf(a.E, a.W), ang = dA + (o.bend ?? 0), h = o.hand ? hand(o.hand, a.W, ang, o.thumb ?? 1, { ...o, z: o.hz, claw: o.claw }) : null, z = o.sc?.[2] ?? 1;
+  const l = limb([a.S, a.E, a.W], ARM, s, { ...o, light: o.light, seed: o.seed ?? 5 });
+  if (!o.quiet) { logArm({ owner: `it.${sd}`, shoulder: a.S, elbow: a.E, wrist: a.W, headH: k, handLen: .75 * k, creature: true }); if (h) logHand({ owner: `it.${sd}`, wrist: a.W, tip: h.at.tips[2], grip: h.at.grip, pose: o.hand, headH: k, arm: true, big: true }); }
+  const id = TP.uid("cf"), r = .34 * k * z, m = add(a.W, un([a.E[0] - a.W[0], a.E[1] - a.W[1]]), r * .72);
+  return { limb: l.svg, under: h?.under ?? "", over: h?.over ?? "", svg: (h ? h.under + h.over : "") + l.svg, hold: h ? { back: h.under + `<g id="${id}">${l.svg}</g>`, front: `${h.over}<clipPath id="${id}c"><circle cx="${f1(m[0])}" cy="${f1(m[1])}" r="${f1(r)}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}"/></g>` } : null, hand: h };
 }
-const ARMW = [.165, .1, .072], LEGW = [.2, .115, .072, .08];
-const own = { c: 0 };
-function arm(S, Eb, Wr, o) { const { k, sd } = o, a = angOf(Eb, Wr) + (o.bend ?? 0), h = o.hand ? paw(o.hand, Wr[0], Wr[1], a, k, o.thumb ?? 1, { light: o.light, z: o.hz ?? 1.05, spread: o.spread, curl: o.curl }) : null;
-  logArm({ owner: `it.${sd}`, shoulder: S, elbow: Eb, wrist: Wr, headH: k, handLen: .7 * k, creature: true }); if (h) logHand({ owner: `it.${sd}`, wrist: Wr, tip: h.at.tip, grip: h.at.grip, pose: o.hand, headH: k, arm: true, big: true });
-  return { limb: limb([S, Eb, Wr], (o.w ?? ARMW).map((w, i) => w * (o.sw?.[i] ?? 1)), { k, light: o.light, seed: o.seed ?? 5, needle: o.needle, rim: o.rim }), hand: h, svg: null, wrist: Wr }; }
-function leg(H, K, A, B, o) { const { k, sd } = o, f = paw("foot", B[0], B[1], o.toe ?? 90, k, o.s ?? 1, { light: o.light, z: o.fz ?? .95 });
-  logLeg({ owner: `it.${sd}`, hip: H, knee: K, ankle: A, heel: A, toe: f.at.tip, headH: k, fwd: [0, 0], creature: true, planted: o.planted !== false });
-  return f.svg + limb([H, K, A, B], (o.w ?? LEGW).map((w, i) => w * (o.sw?.[i] ?? 1)), { k, light: o.light, seed: o.seed ?? 11, calf: true, tuft: .15, hairs: 34 }); }
-// neck: a rope of tendons
-function neck(a, b, k, o) { return limb([a, mx(a, b, .5), b], [.19, .125, .135], { k, light: o.light, seed: 21, tuft: .1, hairs: 14 }); }
+function leg(H, K, A, B, s, o) { const { k, sd } = o, h = hand("flat", B, o.toe ?? 90, o.side ?? 1, { ...o, z: o.fz ?? .95, claw: .6, spread: o.fs ?? .85, f: FOOT, seed: 37 });
+  if (!o.quiet) logLeg({ owner: `it.${sd}`, hip: H, knee: K, ankle: A, heel: A, toe: h.at.tips[2], headH: k, fwd: [0, 0], creature: true, planted: o.planted !== false });
+  return h.svg + limb([H, K, A, B], LEG, s, { ...o, seed: o.seed ?? 11 }).svg; }
+function neck(a, b, k, o) { return limb([a, b], NECK, o.s ?? 1, { k, light: o.light, seed: 21, root: 2, bald: false, bow: [o.bow ?? .1], ...o }).svg; }
 // the bare stump: thumb-long, dry fur end, bald ring at the root
 export function stump(x, y, ang, k, o = {}) { const p = [x, y], C = [[...p, .085 * k, 0, 0], [...pol(p, ang, .12 * k), .07 * k, k * .02, k * .02], [...pol(p, ang, .25 * k), .06 * k, k * .1, k * .1]], tuft = [-34, -20, -8, 3, 14, 27, 40].map((a, i) => { const b = pol(p, ang, .2 * k), l = k * (.15 + .07 * hash(i, 3)); return [b[0], b[1], Math.cos((ang + a) * D) * l, Math.sin((ang + a) * D) * l, k * .035]; });
   const c = Math.cos(ang * D), s = Math.sin(ang * D), z = (u, v) => f1(x + (u * c - v * s) * k) + " " + f1(y + (u * s + v * c) * k);
@@ -136,43 +138,126 @@ function headOf(x, y, k, st, hd = {}, nk) {
 }
 
 // ============================== POSES ==============================  joints in hh round the head centre of the finished pose
-const RISE = { pel: [1.33, .84], wai: [1.4, .46], cag: [1.3, .1], che: [1.02, -.3], nek: [.58, -.5], hip: [[1.14, .9], [1.6, .92]], heel: [[.9, 2.5], [2.0, 2.86]], ball: [[.56, 2.78], [1.86, 3.42]], sho: [[.36, -.3], [1.06, -.5]], elb: [[.12, .72], [2.02, -.98]], wri: [[-.36, 1.66], [2.42, .22]], stu: [1.78, .74] };
-const CROU = { pel: [1.5, 2.35], wai: [1.86, 2.02], cag: [1.86, 1.66], che: [1.4, 1.36], nek: [.82, 1.5], hd: [.12, 1.9], stu: [1.8, 2.45], sho: [[.62, 1.66], [1.4, 1.42]], elb: [[-.3, 1.2], [2.3, .8]], wri: [[-.2, 2.55], [2.0, 2.0]], heel: [[1.0, 2.6], [2.1, 3.0]] };
-const FRONT = { pel: [.1, 2.62], wai: [.03, 2.15], cag: [-.05, 1.6], che: [-.02, .85], nek: [.02, .2], hip: [[-.18, 2.74], [.36, 2.74]], heel: [[-.62, 5.1], [.62, 5.2]], ball: [[-.7, 5.7], [.74, 5.85]], sho: [[-.6, .28], [.6, .22]], elb: [[-1.12, 1.62], [1.2, 1.5]], wri: [[-.82, 3.4], [1.02, 3.3]], stu: [.1, 2.7] };
-const FCROU = { pel: [.1, 4.1], wai: [.2, 3.7], cag: [.12, 3.3], che: [.05, 2.8], nek: [.02, 2.45], hd: [0, 2.35], stu: [.1, 4.2], sho: [[-.6, 2.6], [.6, 2.55]], elb: [[-1.35, 2.4], [1.4, 2.3]], wri: [[-.9, 4.2], [.95, 4.1]], heel: [[-.62, 5.1], [.62, 5.2]] };
+const RISE = { pel: [1.36, .8], wai: [1.36, .4], cag: [1.22, .02], che: [.96, -.44], nek: [.5, -.5], hip: [[1.2, .74], [1.5, .72]], heel: [[.91, 2.42], [1.99, 2.84]], ball: [[.62, 2.84], [1.93, 3.4]], sho: [[.36, -.2], [1.02, -.7]], wri: [[-.3, 1.66], [2.3, .1]], stu: [1.8, .66] };
+const CROU = { pel: [1.5, 2.2], wai: [1.86, 1.94], cag: [1.86, 1.62], che: [1.4, 1.3], nek: [.82, 1.42], hd: [.12, 1.9], sho: [[.62, 1.6], [1.4, 1.2]], wri: [[-.2, 2.55], [2.45, 1.95]], heel: [[.95, 2.62], [2.06, 3.0]] };
+const FRONT = { pel: [.1, 2.62], wai: [.03, 2.15], cag: [-.05, 1.6], che: [-.02, .85], nek: [.02, .2], hip: [[-.18, 2.74], [.36, 2.74]], heel: [[-.62, 5.1], [.62, 5.2]], ball: [[-.7, 5.7], [.74, 5.85]], sho: [[-.56, .3], [.56, .26]], wri: [[-.86, 3.2], [1.02, 3.1]], stu: [.1, 2.7] };
+const FCROU = { pel: [.1, 4.1], wai: [.2, 3.7], cag: [.12, 3.3], che: [.05, 2.8], nek: [.02, 2.45], hd: [0, 2.35], sho: [[-.6, 2.6], [.6, 2.55]], wri: [[-.9, 4.2], [.95, 4.1]], heel: [[-.62, 5.1], [.62, 5.2]] };
+const GRIP = .4, limbArc = (a, b, u, h) => { const m = mx(a, b, u); return [m[0], m[1] - Math.sin(u * Math.PI) * h]; };
+// what is under the boards cannot be seen: everything except the strip below the front lip of the gap
+const lipClip = (g, id) => `<clipPath id="${id}"><path d="M-3000 -3000H4000V5000H${f1(g.x + g.w / 2)}V${f1(g.y)}A${f1(g.w / 2)} ${f1(g.h / 2)} 0 0 1 ${f1(g.x - g.w / 2)} ${f1(g.y)}V5000H-3000Z"/></clipPath>`;
+const sub = (c, a, b) => clamp((c - a) / (b - a));
 
 function stand(st, hd) {
   const front = st.view === "front", G = front ? FRONT : RISE, C = front ? FCROU : CROU, { x, y, k, t = 0, light } = st, r = clamp(st.rise ?? 1), tip = st.tip ?? 0, q = tip / 7;
   // joint after joint: hips, waist, chest, neck, head; the arms hang behind and come last
-  const R = (a, b) => { const u = clamp((r - a) / (b - a)); return u * u * (3 - 2 * u); }, jj = { pel: R(0, .52), wai: R(.1, .62), cag: R(.2, .72), che: R(.28, .82), nek: R(.36, .9), hd: R(.44, 1), arm: R(.4, 1) };
+  const R = (a, b) => ease(sub(r, a, b)), jj = { pel: R(0, .52), wai: R(.1, .62), cag: R(.2, .72), che: R(.28, .82), nek: R(.36, .9), hd: R(.44, 1), arm: R(.4, 1) };
   // tip: the hips go one way, the chest the other, the head furthest; the feet stay
   const T = { pel: [.3, .03], wai: [.12, .02], cag: [-.16, 0], che: [-.36, .05], nek: [-.5, .07], hd: [-.58, .1] }, o = [x, y], br = Math.sin(t * 1.7) * .008;
-  const J = (n, i) => { const a = i == null ? C[n] ?? [0, 0] : C[n][i], b = n === "hd" ? [0, 0] : i == null ? G[n] : G[n][i], u = jj[n] ?? 1, m = mx(a, b, u), tv = T[n] ?? [0, 0], f = Math.min(1, r * 1.2); return [o[0] + (m[0] + tv[0] * q * f) * k, o[1] + (m[1] + tv[1] * Math.abs(q) * f + (n === "che" ? br : 0)) * k]; };
-  const rel = (n, i, by) => { const a = C[n][i], b = G[n][i], u = jj[by], m = mx(a, b, u), tv = T[by]; return [o[0] + (m[0] + tv[0] * q) * k, o[1] + (m[1] + tv[1] * Math.abs(q)) * k]; };
-  const jolt = (st.stump ?? 0) * .02 * k, pel = add(J("pel"), [jolt, 0]), wai = J("wai"), cag = J("cag"), che = J("che"), nek = J("nek"), H = J("hd"), hips = pel, hip = [0, 1].map((i) => add(hips, [(G.hip[i][0] - G.pel[0]) * k, (G.hip[i][1] - G.pel[1]) * k]));
-  const cat = st.catch, cu = cat ? clamp(cat.u ?? 1) : 0, by = cat?.by, arc = (a, b, u, h) => { const m = mx(a, b, u); return [m[0], m[1] - Math.sin(u * Math.PI) * h * k]; };
-  const feet = [0, 1].map((i) => { let b = st.feet?.[i] ?? add(o, G.ball[i], k); if (by === (i ? "footR" : "footL") && cu) b = arc(b, cat.at, cu, .28); return b; });
-  const L1 = [dst(G.hip[0], [.45, 1.66]), dst(G.hip[1], [1.42, 1.96])], legs = [0, 1].map((i) => { const base = add(o, G.ball[i], k), d = [feet[i][0] - base[0], feet[i][1] - base[1]], heel = add([o[0] + lerp(C.heel[i][0], G.heel[i][0], jj.pel) * k, o[1] + lerp(C.heel[i][1], G.heel[i][1], jj.pel) * k], d);
-    const l1 = (front ? 1.42 : [1.14, 1.2][i]) * k, l2 = (front ? 1.42 : [1.0, 1.1][i]) * k, z = ik(hip[i], heel, l1, l2, front ? (i ? -1 : 1) : 1); return { H: hip[i], K: z.mid, A: z.end, B: feet[i] }; });
+  const at = (a, b, n) => { const m = mx(a, b, jj[n]), tv = T[n]; return [o[0] + (m[0] + tv[0] * q) * k, o[1] + (m[1] + tv[1] * Math.abs(q) + (n === "che" ? br : 0)) * k]; }, J = (n) => at(C[n], n === "hd" ? [0, 0] : G[n], n);
+  const jolt = (st.stump ?? 0) * .02 * k, pel = add(J("pel"), [jolt, 0]), wai = J("wai"), cag = J("cag"), che = J("che"), nek = J("nek"), H = J("hd"), hip = [0, 1].map((i) => add(pel, [(G.hip[i][0] - G.pel[0]) * k, (G.hip[i][1] - G.pel[1]) * k]));
+  const cat = st.catch, cu = cat ? clamp(cat.u ?? 1) : 0, by = cat?.by, arc = (a, b, u, h) => limbArc(a, b, u, h * k);
+  const feet = [0, 1].map((i) => { const b = st.feet?.[i] ?? add(o, G.ball[i], k); return by === (i ? "footR" : "footL") && cu ? arc(b, cat.at, cu, .28) : b; });
+  const LL = front ? [[1.42, 1.42], [1.42, 1.42]] : [[1.1, .98], [1.2, 1.02]], legs = [0, 1].map((i) => { const base = add(o, G.ball[i], k), u = jj.pel, heel = [o[0] + lerp(C.heel[i][0], G.heel[i][0], u) * k + feet[i][0] - base[0], o[1] + lerp(C.heel[i][1], G.heel[i][1], u) * k + feet[i][1] - base[1]], s = front && i ? -1 : 1, z = ik(hip[i], heel, LL[i][0] * k, LL[i][1] * k, s); return { K: z.mid, A: z.end, B: feet[i], s }; });
   // arms: the elbows stay high, the hands swing a little late
-  const sw = Math.sin(t * 1.3 + 1) * .03 - q * .12, U = front ? [[1.45, 1.86], [1.45, 1.9]] : [[1.08, 1.1], [1.12, 1.34]], sho = [0, 1].map((i) => rel("sho", i, "che"));
-  let wr = [0, 1].map((i) => { const a = add(o, C.wri[i], k), b = add(o, G.wri[i], k), m = mx(a, b, jj.arm); return add(m, [sw * k * (i ? 1 : .6), 0]); });
-  const PF = .16, hands = [front ? "hang" : "fist", "hang"]; const fist = st.fist === undefined && !front ? add(o, [-.46, 1.84], k) : st.fist;
-  if (!front) { if (fist) { const el = mx(sho[0], fist, .5), a = un([fist[0] - el[0], fist[1] - el[1]]); wr[0] = add(fist, a, -PF * k); if (jj.arm < 1 && st.fist === undefined) wr[0] = mx(add(o, C.wri[0], k), wr[0], jj.arm); } else { hands[0] = "hang"; wr[0] = add(o, [-.1, 1.75], k); } }
-  if (by === "handR" && cu) { wr[1] = arc(wr[1], cat.at, cu, .1); if (cu > .55) hands[1] = "fist"; } if (by === "handL" && cu) { wr[0] = arc(wr[0], cat.at, cu, .1); if (cu > .55) hands[0] = "fist"; }
-  if (st.claws) { wr[1] = add(st.claws, [0, -.2 * k]); hands[1] = "hang"; }
-  const es = front ? [1, -1] : [1, -1], up = 1 - jj.arm; const A = [0, 1].map((i) => { let s = es[i]; const reach = front || i ? (i ? -1 : 1) : (fist ? -1 : -1); s = front ? reach : i ? 1 : -1; const z = ik(sho[i], wr[i], U[i][0] * k, U[i][1] * k, s); return { S: sho[i], E: z.mid, W: z.end }; });
-  const psi = front ? 180 + 8 * Math.sin(q) : 118 - 6 * q, axis = [pel, wai, cag, che, nek], tr = trunk({ axis, psi, k, light, seed: 3, ribs: front ? 9 : 8, wide: front ? 1.12 : 1.08 });
-  const stu = add(pel, [(G.stu[0] - G.pel[0]) * k, (G.stu[1] - G.pel[1]) * k]), sa = front ? 100 : 6 + (st.stump ?? 0) * 34, stm = front ? "" : stump(stu[0] - .1 * k, stu[1], sa - 14, k, { light });
-  const Lg = legs.map((l, i) => leg(l.H, l.K, l.A, l.B, { k, light, sd: i ? "R" : "L", seed: 11 + i, toe: front ? (i ? 78 : 102) : i ? 96 : 150, s: i ? -1 : 1, fz: i ? 1.02 : .9 }));
-  const Ar = A.map((a, i) => arm(a.S, a.E, a.W, { k, light, sd: i ? "R" : "L", seed: 5 + i * 3, hand: hands[i], thumb: i ? -1 : 1, bend: hands[i] === "hang" ? (i ? 14 : -14) : 0, needle: i ? [...mx(a.S, a.E, .5), 38, .17 * k] : null }));
-  const nk = neck(nek, add(H, [front ? 0 : .16 * k, front ? .1 * k : -.02 * k]), k, { light }), h = headOf(H[0], H[1], k, st, { ...hd, roll: (hd.roll ?? 0) - tip * .4 }, nek);
+  const sw = Math.sin(t * 1.3 + 1) * .03 - q * .12, U = front ? [[1.45, 1.72], [1.45, 1.72]] : [[1.0, .98], [1.0, 1.18]], sho = [0, 1].map((i) => at(C.sho[i], G.sho[i], "che")), hands = [front ? "hang" : "grip", "hang"];
+  const wr = [0, 1].map((i) => add(mx(add(o, C.wri[i], k), add(o, G.wri[i], k), jj.arm), [sw * k * (i ? 1 : .6), 0])), fist = st.fist === undefined && !front ? add(o, [-.49, 1.97], k) : st.fist;
+  if (!front && !st.fist && st.fist !== undefined) { hands[0] = "hang"; wr[0] = add(o, [-.02 + sw, 1.72], k); }
+  if (!front && fist) { const el = add(mx(sho[0], fist, .52), [.22 * k, 0]), a = un([fist[0] - el[0], fist[1] - el[1]]), w = add(fist, a, -GRIP * k); wr[0] = st.fist === undefined ? mx(add(o, C.wri[0], k), w, jj.arm) : w; }
+  const grab = (i) => { const a = un([cat.at[0] - sho[i][0], cat.at[1] - sho[i][1] + .4 * k]); wr[i] = arc(wr[i], add(cat.at, a, -.36 * k), cu, .1); if (cu > .3) hands[i] = "hook"; }; if (cu && by === "handR") grab(1); if (cu && by === "handL") grab(0);
+  if (st.claws) { wr[1] = add(st.claws, [.03 * k, -.34 * k]); hands[1] = "hook"; }
+  const es = [front ? 1 : -1, -1], A = [0, 1].map((i) => { const z = ik(sho[i], wr[i], U[i][0] * k, U[i][1] * k, es[i]); return { S: sho[i], E: z.mid, W: z.end }; });
+  const psi = front ? 180 + 8 * Math.sin(q) : 122 - 6 * q, tr = trunk({ axis: [pel, wai, cag, che, nek], psi, k, light, seed: 3, ribs: 9, wide: front ? 1.08 : 1.05 });
+  const stu = add(pel, [(G.stu[0] - G.pel[0]) * k, (G.stu[1] - G.pel[1]) * k]), stm = front ? "" : stump(stu[0] - .14 * k, stu[1] + .02 * k, -28 + (st.stump ?? 0) * 30, k * 1.1, { light });
+  const Lg = legs.map((l, i) => leg(hip[i], l.K, l.A, l.B, l.s, { k, light, sd: i ? "R" : "L", seed: 11 + i, root: 3, toe: front ? (i ? 78 : 102) : i ? 96 : 158, side: i ? 1 : -1, fz: i ? 1 : .88, needle: i ? [0, .55, .1, 70] : [0, .5, .2, 140] }));
+  const Ar = A.map((a, i) => arm(a, es[i], { k, light, sd: i ? "R" : "L", seed: 5 + i * 3, hand: hands[i], thumb: front ? (i ? 1 : -1) : i ? 1 : 1, root: 3, bend: hands[i] === "hang" ? (front ? (i ? 6 : -6) : i ? -12 : 0) : hands[i] === "hook" ? (st.claws ? 90 - angOf(a.E, a.W) : 0) : 0, spread: hands[i] === "hang" ? 1.5 : 1.1, needle: i ? [0, .55, -.2, 38] : [1, .3, .2, 60] }));
+  const nk = neck(nek, add(H, [front ? 0 : .2 * k, front ? .1 * k : -.02 * k]), k, { light, s: 1 }), h = headOf(H[0], H[1], k, st, { ...hd, roll: (hd.roll ?? 0) - tip * .4 }, nek);
   // front view: the high back stands up behind the head with its row of bones
-  let hump = ""; if (front) { const c = add(che, [0, 0]), top = add(nek, [.04 * k, -.95 * k * lerp(.8, 1, r)]), ax = [add(c, [0, .1 * k]), add(nek, [0, -.1 * k]), mx(nek, top, .6), top]; hump = trunk({ axis: [[...add(c, [0, .5 * k]), 1], [...mx(c, nek, .7), 1.05], [...mx(nek, top, .45), .95], [...top, .42]], psi: 14, k, light, seed: 8, ribs: 7, wide: 1.1, fins: 11 }).svg; }
-  const front_ = Ar[0].hand && (hands[0] === "fist") ? Ar[0].hand : null;
-  const parts = front ? [hump, Lg[0], Lg[1], tr.svg, Ar[0].hand.svg + Ar[0].limb, st.claws ? Ar[1].limb : Ar[1].hand.svg + Ar[1].limb, nk, h] : [stm, Ar[0].hand && front_ ? Ar[0].hand.palm + Ar[0].limb : Ar[0].hand.svg + Ar[0].limb, tr.back, Lg[0], tr.body, Lg[1], Ar[1].hand.svg + Ar[1].limb, nk, h];
-  const f = front_ ? front_.fingers + front_.thumb : st.claws ? Ar[1].hand.svg : "";
-  return { back: parts.join(""), front: f, at: { head: H, handL: A[0].W, handR: A[1].W, footL: legs[0].B, footR: legs[1].B, stump: stu, chest: che, neck: nek, elbowL: A[0].E, elbowR: A[1].E } };
+  let hump = ""; if (front) { const top = add(nek, [.04 * k, -.95 * k * lerp(.8, 1, r)]); hump = trunk({ axis: [[...add(che, [0, .5 * k]), 1], [...mx(che, nek, .7), 1.05], [...mx(nek, top, .45), .95], [...top, .42]], psi: 14, k, light, seed: 8, ribs: 7, wide: 1.1, fins: 11 }).svg; }
+  const held = !front && fist && hands[0] === "grip", hook = [0, 1].filter((i) => hands[i] === "hook"), body = (i) => held && !i ? Ar[0].hold.back : hook.includes(i) ? Ar[i].hold.back : Ar[i].svg;
+  const parts = front ? [hump, Lg[0], Lg[1], tr.svg, body(0), body(1), nk, h] : [stm, body(0), tr.back, Lg[0], tr.body, Lg[1], body(1), nk, h];
+  return { back: parts.join(""), front: (held ? Ar[0].hold.front : "") + hook.map((i) => Ar[i].hold.front).join(""), at: { head: H, handL: A[0].W, handR: A[1].W, footL: legs[0].B, footR: legs[1].B, stump: stu, chest: che, neck: nek, elbowL: A[0].E, elbowR: A[1].E } };
 }
-const POSES = { stand };
+
+// ---- flat on the floor: tar. The floor's perspective makes it bigger as it comes; what passes the lip of the gap is gone
+function pour(st, hd) {
+  const u = clamp(st.u ?? 0), g = { w: 520, h: 150, ...st.gap }, hz = st.hz ?? 560, light = st.light, t = st.t ?? 0; if (st.back) return gone(st, hd, u, g);
+  const K = st.k0 ?? g.w * .44, from = st.from ?? [820, 760], sc = (y) => Math.pow(clamp((y - hz) / (g.y - hz), .02, 1.4), .5), way = (s) => { const q = clamp(s, -.3, 1), b = Math.sin(clamp(q) * Math.PI) * .16 * (g.y - from[1]); return s <= 1 ? [lerp(from[0], g.x, q) + b * .7 + Math.sin(q * 9) * 8, lerp(from[1], g.y, q * (.62 + .38 * clamp(q)))] : [g.x, g.y + (s - 1) * 900]; };
+  const run = Math.pow(sub(u, .1, .72), 1.25), sH = .1 + 1.95 * run, fall = (d) => ease(sub(u, d, d + .13)), F0 = K * sc(from[1]);
+  // a wet coat: it stands bent for a moment, then every joint drops flat, the head first
+  const stack = { hd: [-.55, -1.25], nek: [-.25, -1.75], che: [.05, -1.95], cag: [.4, -1.5], wai: [.5, -1.0], pel: [.35, -.55] }, at = (n, back, d) => { const a = add(from, stack[n], F0), s = sH - back, b = way(s), v = mx(a, b, fall(d)); return [...v, sc(Math.max(from[1], Math.min(b[1], g.y)))]; };
+  const H = at("hd", 0, 0), nek = at("nek", .13, .02), che = at("che", .22, .03), cag = at("cag", .34, .04), wai = at("wai", .43, .05), pel = at("pel", .52, .06), back1 = way(sH - .68), back2 = way(sH - .86), id = TP.uid("lip"), flat = fall(.05);
+  // the puddle that runs with it, tongues along the seams of the boards ahead
+  const pts = []; for (let i = 0; i <= 16; i++) { const s = sH - .92 + .98 * i / 16, p = way(Math.min(1.06, s)), q = sc(Math.min(p[1], g.y)), w = K * q * (.12 + .62 * Math.sin(Math.PI * Math.pow(i / 16, 1.3) * .93)) * (1 + .2 * Math.sin(i * 2.4 + u * 16)) * flat * (s > .9 ? 1 - .35 * sub(s, .9, 1.05) : 1); pts.push([...p, Math.max(1, w)]); }
+  let tar = ""; if (flat > .05 && sH < 1.95) { const c = coat(tubeP(pts, { tip: "round" }), { k: K, seed: 14, light, cols: { base: M.furD, lit: M.furD, dark: M.furD }, sh: [0, 0], rimW: K * .02, ink: 3 }); let ton = ""; for (let i = 0; i < 5; i++) { const s0 = Math.min(1, sH - .05 - .1 * hash(i, 3)), s1 = Math.min(1.02, sH + (.1 + .16 * hash(i, 7)) * Math.sin(sub(u, .1, .3) * Math.PI * .5)), a = way(s0), b = way(s1), v = (i - 2) / 2.4; ton += sliver(a[0] + v * K * .5 * sc(a[1]), a[1], b[0] - a[0] + v * K * .16, b[1] - a[1], K * .16 * sc(a[1]), .04); } tar = `<path d="${ton}" fill="${M.furD}"/>` + c.svg; }
+  const hips = pel[2], lg = (e, i) => { const h = add(pel, [e * .16 * K * hips, 0]), f0 = add(from, [e * .5, .1], F0), kn0 = add(from, [e * .75, -.75], F0), s1 = add(back1, [e * .5 * K * sc(back1[1]) * flat, 0]), s2 = add(back2, [e * .34 * K * sc(back2[1]) * flat, 0]); const Kn = mx(kn0, s1, flat), An = mx(add(f0, [e * .1 * F0, -.35 * F0]), s2, flat), Ba = mx(f0, add(s2, [e * .04 * K, -.22 * K * hips]), flat); return leg(h, Kn, An, Ba, e, { k: K * hips, light, sd: i ? "R" : "L", root: 3, toe: lerp(90, 268, flat), seed: 11 + i, planted: false }); };
+  // the arms shoot ahead to the gap, hold on, the body runs through between them; then one goes, then the other
+  const arms = [-1, 1].map((e, i) => { const start = add(from, [e * .72 - .1, .12], F0), hold = [g.x + e * g.w * (i ? .74 : .72), g.y + g.h * (i ? .3 : .75)], sh = ease(sub(u, .08 + .05 * i, .24 + .05 * i)), go = ease(sub(u, i ? .85 : .72, i ? .95 : .84)), dn = ease(sub(u, i ? .92 : .81, i ? 1 : .88)), lip = [g.x + e * g.w * .3, g.y + g.h * .36], w0 = limbArc(start, hold, sh, .3 * K), W0 = go ? mx(hold, lip, go) : w0, s = Math.min(1.02, sH - .2), c = s >= 1 ? [g.x + e * g.w * .16, g.y] : add(che, [e * .46 * K * che[2], 0]), S = add(c, [0, dn * 3.4 * K]), W1 = add(W0, [0, -.32 * K * sc(W0[1]) + dn * 3.4 * K]), z = sc(Math.min(g.y, Math.max(from[1], c[1]))), zz = lerp(z, sc(W0[1]), .6), d = dst(S, W1), L = Math.max(d * .56, 1.15 * K * zz), q = ik(S, W1, L, L * 1.02, e < 0 ? 1 : -1);
+    const a = arm({ S, E: q.mid, W: q.end }, e < 0 ? 1 : -1, { k: K * zz, light, sd: i ? "R" : "L", seed: 5 + i * 3, hand: "walk", thumb: e < 0 ? -1 : 1, bend: 90 + e * -14 * (1 - go) - angOf(q.mid, q.end), hz: 1.25, root: 3, quiet: dn > .5 }); return { a, W: q.end, E: q.mid, go }; });
+  const kT = K * 1, tr = trunk({ axis: [pel, wai, cag, che, nek].map((p) => [p[0], p[1], p[2]]), psi: 6 * Math.sin(u * 20), k: kT, light, seed: 3, ribs: 9, wide: 1.18, fins: 13 }), hv = sH < 1.5, nk = hv ? neck(nek, H, K * H[2], { light }) : "", h = hv ? headOf(H[0], H[1] - .1 * K * H[2], K * H[2], st, { pitch: 24, yaw: 0, ...hd }, nek) : "";
+  const svg = lipClip(g, id) + `<g clip-path="url(#${id})">${tar}${sH < 1.98 ? lg(-1, 0) + lg(1, 1) : ""}${sH < 1.7 ? tr.svg : ""}${u > .3 ? nk + h : ""}${arms.map((a) => a.a.svg).join("")}${u <= .3 ? nk + h : ""}</g>`;
+  return { back: svg, front: "", clip: id, at: { head: H, handL: arms[0].W, handR: arms[1].W, footL: back2, footR: back2, stump: pel, chest: che, neck: nek, elbowL: arms[0].E, elbowR: arms[1].E } };
+}
+// ---- 24a: backwards into the gap, the face to us; the eyes go under last, then the last claw
+function gone(st, hd, u, g) {
+  const k = st.k0 ?? g.w * .5, light = st.light, id = TP.uid("lip"), lip = g.y + g.h / 2, f = ease(sub(u, 0, .22)), si = ease(sub(u, .3, .8)), H = [g.x + 14 * Math.sin(u * 9) * (1 - f), lerp(g.y - 1.25 * k, g.y - .42 * k, f) + si * 1.75 * k], up = (1 - f) * .35;
+  const nek = add(H, [.02 * k, -.1 * k]), hump = trunk({ axis: [[...add(H, [.1 * k, 1.0 * k]), .9], [...add(H, [.04 * k, .3 * k]), 1.12], [...add(H, [0, -.4 * k]), 1], [...add(H, [-.03 * k, (-.98 + up * .4) * k]), .5]], psi: 12, k, light, seed: 8, ribs: 7, wide: 1.16, fins: 12 }).svg;
+  const arms = [-1, 1].map((e, i) => { const far = [g.x + e * (i ? 1.36 : 1.5) * k, g.y + (i ? 1.15 : 1.45) * k], hold = [g.x + e * g.w * (i ? .3 : .34), g.y + g.h * .5 * Math.sqrt(1 - .4) + .04 * k], a = i ? [.42, .74] : [.26, .58], sl = ease(sub(u, ...a)), tk = i ? sub(u, .94, 1) : sub(u, .7, .8), dn = tk * tk, W = add(mx(far, hold, sl), [0, dn * 1.2 * k]), sink = sl * .95 * k + dn * 2.2 * k, S = [g.x + e * .5 * k, Math.min(g.y + .1 * k + sink, H[1] + .5 * k + sink)], Wr = add(W, [e * .04 * k * (1 - sl), -.36 * k]);
+    const L = 1.22 * k * (1 - .1 * sl), q = ik(S, Wr, L, L * 1.12, e < 0 ? 1 : -1), z = arm({ S, E: q.mid, W: q.end }, e < 0 ? 1 : -1, { k: k * lerp(1.1, 1, sl), light, sd: i ? "R" : "L", seed: 5 + i * 3, hand: "hook", thumb: e < 0 ? -1 : 1, bend: 90 - e * 10 * (1 - sl) - angOf(q.mid, q.end), hz: 1.3, root: 3, quiet: dn > .4 }); return { z, W: q.end, E: q.mid, sl, dn }; });
+  const eyes = headOf(H[0], H[1], k, st, { yaw: 0, pitch: lerp(6, -8, si), ...hd }, nek), C = (s) => `<g clip-path="url(#${id})">${s}</g>`;
+  const A = arms.map((a) => a.sl < .98 ? a.z.svg : C(a.z.limb) + (a.dn > .15 ? C(a.z.under + a.z.over) : a.z.under + a.z.over));
+  return { back: lipClip(g, id) + C((si < 1 ? hump : "") + (H[1] < lip + 1.2 * k ? eyes : "")) + A[0] + A[1], front: "", clip: id, at: { head: H, handL: arms[0].W, handR: arms[1].W, footL: [g.x, g.y], footR: [g.x, g.y], stump: [g.x, g.y], chest: add(H, [0, .5 * k]), neck: nek, elbowL: arms[0].E, elbowR: arms[1].E } };
+}
+
+// ---- 21a: low, backwards, elbows high above the spine; pull, dead stop, pull
+function drag(st, hd) {
+  const { x, y, k, light } = st, g = { w: 440, h: 130, ...st.gap }, ph = st.phase ?? 0, n = Math.floor(ph), f = ph - n, e = ease(sub(f, .06, .42)), jerk = Math.sin(sub(f, .06, .5) * Math.PI), dir = un([g.x - x + .1 * k, (g.y - y) * .45]), step = (st.step ?? .42) * k, pull = [dir[0] * step * (n + e), dir[1] * step * (n + e)];
+  const o = add([x, y], pull), P = (a, b) => [o[0] + a * k, o[1] + b * k], H = [o[0], o[1] + jerk * .05 * k], nek = P(.3, -.12), che = P(.56, -.34 - .1 * jerk), cag = P(.98, -.26 - .16 * jerk), wai = P(1.2, .16 - .06 * jerk), pel = P(1.08, .62), fist = st.fist ? add(st.fist, pull) : P(-.75, .95);
+  const S0 = P(.2, .02), S1 = P(.78, -.3), a0 = un([fist[0] - o[0] + .3 * k, fist[1] - o[1] + 1.2 * k]), W0 = add(fist, a0, -GRIP * k), z0 = ik(S0, W0, 1.22 * k, 1.36 * k, 1);
+  // the other hand stays where it stood while the body goes, then it is there too late
+  const lag = ease(sub(f, .42, .56)), pl = add(P(.42, 1.02), [-dir[0] * step * e * (1 - lag), -dir[1] * step * e * (1 - lag) - Math.sin(lag * Math.PI) * .18 * k]), z1 = ik(S1, add(pl, [0, -.36 * k]), 1.12 * k, 1.36 * k, -1);
+  const feet = [[g.x - x - .1 * k - pull[0], .62], [g.x - x + .5 * k - pull[0], .5]].map(([a], i) => [clamp(g.x + (i ? .34 : -.3) * g.w, o[0] - k, o[0] + 1.6 * k), g.y - g.h * (i ? .1 : .3)]), hips = [P(.96, .72), P(1.2, .72)], id = TP.uid("lip");
+  const lg = [0, 1].map((i) => { const A = add(feet[i], [i ? .1 * k : -.06 * k, -.5 * k]), q = ik(hips[i], A, Math.max(.7 * k, dst(hips[i], A) * .6), Math.max(.7 * k, dst(hips[i], A) * .6), i ? -1 : 1); return leg(hips[i], q.mid, q.end, feet[i], i ? -1 : 1, { k: k * .92, light, sd: i ? "R" : "L", seed: 11 + i, root: 3, toe: i ? 84 : 98, side: i ? 1 : -1, wide: .9 }); });
+  const A0 = arm({ S: S0, E: z0.mid, W: z0.end }, 1, { k, light, sd: "L", seed: 5, hand: "grip", thumb: -1, root: 3, needle: [0, .5, .2, 200] }), A1 = arm({ S: S1, E: z1.mid, W: z1.end }, -1, { k, light, sd: "R", seed: 8, hand: "flat", thumb: -1, bend: 96 - angOf(z1.mid, z1.end), root: 3, hz: 1.25, needle: [0, .6, -.1, 30] });
+  const tr = trunk({ axis: [[...pel, .84], [...wai, .9], [...cag, .97], [...che, 1], [...nek, .9]], psi: 62, k, light, seed: 3, ribs: 9, wide: 1.02 }), stu = add(pel, [.2 * k, .16 * k]);
+  return { back: lipClip(g, id) + `<g clip-path="url(#${id})">${lg[0]}${lg[1]}</g>` + stump(stu[0], stu[1], 24 + (st.stump ?? 0) * 30, k, { light }) + A0.hold.back + tr.svg + neck(nek, add(H, [.18 * k, 0]), k, { light }) + A1.svg + headOf(H[0], H[1], k, st, { yaw: -30, pitch: 6, ...hd }, nek), front: A0.hold.front, at: { head: H, handL: z0.end, handR: z1.end, footL: feet[0], footR: feet[1], stump: stu, chest: che, neck: nek, elbowL: z0.mid, elbowR: z1.mid, pull, fist } };
+}
+
+// ---- 22a: five frames from small to all of the picture
+function jump(st, hd) {
+  const u = clamp(st.u ?? 1), v = Math.pow(u, 1.7), s = lerp(.2, 1, v), k = st.k * s, from = st.from ?? [st.x, st.y + 120], o = [lerp(from[0], st.x, ease(u)), lerp(from[1], st.y, ease(u)) - Math.sin(u * Math.PI) * .3 * k], light = st.light, P = (a, b) => [o[0] + a * k, o[1] + b * k], op = ease(sub(u, .1, .8)), H = o;
+  const nek = P(0, .22), che = P(.02, .82), cag = P(.05, 1.42), wai = P(.1, 1.86), pel = P(.12, 2.16);
+  const tr = trunk({ axis: [[...pel, .62], [...wai, .7], [...cag, .84], [...che, 1], [...nek, 1.02]], psi: 184, k, light, seed: 3, ribs: 9, wide: 1.12 }), hump = trunk({ axis: [[...P(0, .7), 1.05], [...P(0, .1), 1.05], [...P(.02, -.4), .95], [...P(.03, -.95), .5]], psi: 8, k, light, seed: 8, ribs: 7, wide: 1.12, fins: 11 }).svg;
+  const lg = [-1, 1].map((e, i) => leg(P(.12 + e * .17, 2.2), P(.12 + e * lerp(.5, .92, op), 1.95), P(.12 + e * lerp(.36, .72, op), 2.72), P(.12 + e * lerp(.42, .8, op), 3.0), -e, { k: k * .74, light, sd: i ? "R" : "L", seed: 11 + i, root: 3, toe: 90 - e * 16, side: e, planted: false }));
+  const ar = [-1, 1].map((e, i) => { const S = P(e * .52, .36), E = P(e * lerp(.95, 1.42, op), lerp(.1, -.42, op)), W = P(e * lerp(.6, 1.1, op), lerp(1.0, .52, op) + (i ? .16 : 0)); return { E, W, a: arm({ S, E, W }, e < 0 ? 1 : -1, { k, light, sd: i ? "R" : "L", seed: 5 + i * 3, sc: [1, 1.2, 1.5], hand: "flat", view: "palm", thumb: e < 0 ? 1 : -1, bend: 90 - e * lerp(-10, 14, op) - angOf(E, W), hz: lerp(1.3, 1.95, op), spread: 1.25, claw: 1.15, root: 3 }) }; });
+  return { back: hump + lg[0] + lg[1] + tr.svg + ar[0].a.svg + ar[1].a.svg + neck(nek, add(H, [0, .2 * k]), k, { light }) + headOf(H[0], H[1], k, st, { yaw: 0, gape: op, ...hd }, nek), front: "", at: { head: H, handL: ar[0].W, handR: ar[1].W, footL: P(-.6, 3), footR: P(.8, 3), stump: pel, chest: che, neck: nek, elbowL: ar[0].E, elbowR: ar[1].E } };
+}
+
+// ---- 22b: from above, over its shoulder: the back full of fins and fur at the right, two arms down to the pillow
+function over(st, hd) {
+  const { x, y, k, light } = st, pu = clamp(st.pull ?? 0), P = (a, b) => [x + a * k, y + b * k], C = st.claws ?? [[190, 1010], [880, 1080]], br = Math.sin((st.t ?? 0) * 1.7) * .012, H = [x, y];
+  const nek = P(.42, .5), che = P(.6, 1.2 + br), cag = P(.55, 2.1), wai = P(.42 - .03 * pu, 3.1), pel = P(.3, 4.1), tr = trunk({ axis: [[...pel, 1.5], [...wai, 1.5], [...cag, 1.42], [...che, 1.12], [...nek, .92]], psi: -16 - 5 * pu, k, light, seed: 3, ribs: 9, wide: 1.06, det: 2.6, fins: 17 });
+  const S = [P(.12, .82), P(.92, .98)], ar = [0, 1].map((i) => { const a = i ? [-.12, -1] : [-.16, -1], W = add(C[i], a, .4 * k), s = i ? -1 : 1, E = i ? P(1.12, .55) : P(-1.0, .42); return { E, W, a: arm({ S: S[i], E, W }, angOf(S[i], E) && s, { k: k * .94, light, sd: i ? "R" : "L", seed: 5 + i * 3, hand: "walk", thumb: i ? -1 : 1, bend: 90 - angOf(E, W), root: 3, hz: 1.2, spread: 1.25, needle: [0, .5, .2, 160] }) }; });
+  // two places where Pa's hands are lost in the fur: tufts in front of his fingers
+  const hang = [tr.P(.44, -.8), tr.P(.36, -.62)], tf = []; hang.forEach((p, j) => { for (let i = 0; i < 9; i++) { const a = 100 + 14 * (i - 4) + 8 * hash(i, j), l = k * (.2 + .12 * hash(i, 5 + j)); tf.push([p[0] + (i - 4) * .035 * k, p[1] - .07 * k - .03 * k * hash(i, 9), Math.cos(a * D) * l * .5 - pu * .05 * k, Math.sin(a * D) * l, l * .2]); } });
+  const nk = neck(nek, P(.14, .12), k, { light, s: -1 }), h = headOf(x, y, k, st, { yaw: -70, pitch: 24, ...hd }, nek);
+  return { back: ar[0].a.svg + ar[1].a.svg + tr.svg, front: hairs(tf.filter((_, i) => i % 3), M.furD) + hairs(tf.filter((_, i) => i % 3 === 0), M.furL) + nk + h, at: { head: H, handL: ar[0].W, handR: ar[1].W, footL: pel, footR: pel, stump: pel, chest: che, neck: nek, elbowL: ar[0].E, elbowR: ar[1].E, hang } };
+}
+
+// ---- 23a: the head big in front, the long body running away behind it to the bare stump
+function lookBack(st, hd) {
+  const { x, y, k, light } = st, sa = st.stumpAt ?? [860, 960], P = (a, b) => [x + a * k, y + b * k], br = Math.sin((st.t ?? 0) * 1.7) * .01, wag = st.wag ?? st.stump ?? 0, pel = add(sa, [-.16 * k + wag * 4, .02 * k]), nek = P(.06, .5), che = P(.36, .72 + br), cag = [lerp(x, pel[0], .62), lerp(y + .55 * k, pel[1], .5) + .02 * k], wai = [lerp(x, pel[0], .84), lerp(y + .5 * k, pel[1], .8) + .03 * k];
+  const tr = trunk({ axis: [[...pel, .3], [...wai, .4], [...cag, .66], [...che, 1.05], [...nek, 1.1]], psi: 58, k, light, seed: 3, ribs: 10, wide: 1.04, fins: 18, det: 1.6 }), stm = stump(sa[0] - .05 * k, sa[1] - .02 * k, -22 + wag * 34, k * .4, { light });
+  const lg = [0, 1].map((i) => { const h = add(pel, [i ? .06 * k : -.02 * k, .06 * k]), q = k * .34; return leg(h, add(h, [i ? 1.05 : .5, .55], q), add(h, [i ? .72 : .1, 1.45], q), add(h, [i ? .9 : .2, 1.9], q), i ? -1 : -1, { k: q, light, sd: i ? "R" : "L", seed: 11 + i, root: 3, toe: 80, side: 1 }); });
+  const S1 = P(.62, .92), E1 = P(1.12, .1), W1 = P(1.22, 1.75), a1 = arm({ S: S1, E: E1, W: W1 }, -1, { k: k * .8, light, sd: "R", seed: 8, hand: "flat", thumb: -1, bend: 4, root: 3, needle: [0, .5, -.2, 30] }), S0 = P(-.2, .8), E0 = P(-.86, 1.1), W0 = P(-.5, 2.5), a0 = arm({ S: S0, E: E0, W: W0 }, 1, { k, light, sd: "L", seed: 5, hand: "flat", thumb: 1, root: 3 });
+  return { back: stm + lg[0] + lg[1] + tr.svg + a1.svg + a0.svg + neck(nek, add([x, y], [0, .2 * k]), k, { light, s: -1 }), front: headOf(x, y, k, st, { yaw: 120, ...hd }, nek), at: { head: [x, y], handL: W0, handR: W1, footL: pel, footR: pel, stump: sa, chest: che, neck: nek, elbowL: E0, elbowR: E1 } };
+}
+
+// ---- 3b: a strip of flank 1900 px long: rib after rib, the hollow, the hip bone, the bare stump against the wood
+function ribsPan(st) {
+  const w = st.w ?? 820, k = st.k0 ?? 640, x = st.x ?? 640, y = st.y ?? 860, light = st.light, u = clamp(st.u ?? 0), kn = clamp(st.knock ?? 0), off = (1 - u) * w, X = (a) => x + a + off, jo = kn * 7;
+  const axis = [[X(-60) + jo, y - 10], [X(-420) + jo * .8, y - 20], [X(-760), y - 70], [X(-1230), y - 110], [X(-1700), y - 60]], tr = trunk({ axis: axis.map((p) => [...p, 1]), psi: 78, k, light, seed: 3, ribs: 10, wide: 1, det: 3, fins: 15 });
+  const th = limb([[X(-300), y + 60], [X(-560), y + 760], [X(-200), y + 1500]], LEG, 1, { k: k * .95, light, seed: 11, root: 3, needle: [0, .4, -.2, 70] }).svg, b = st.board ?? 830, sx = X(-70) + jo, ks = 540, len = .42 * ks, reach = clamp((b - x + 60 - len) / 1.2, 0, 60);
+  return { back: tr.svg + th + stump(sx + kn * reach, y - 40 + (1 - kn) * -6, lerp(-34, 4, kn), ks, { light }), front: "", at: { head: [X(-1900), y], stump: [sx + kn * reach, y - 40], chest: [X(-1230), y], tip: [sx + kn * reach + len, y - 30] } };
+}
+const POSES = { stand, pour, drag, jump, over, lookBack, ribsPan };
 export function body(pose, st, head = {}) { const f = POSES[pose]; if (!f) throw new Error(`tailypo body: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const r = f({ t: 0, ...st }, head), g = (s, n) => s ? `<g data-part="it-${n}">${s}</g>` : ""; r.back = g(r.back, "back"); r.front = g(r.front, "front"); r.svg = r.back + r.front; return r; }

@@ -38,6 +38,33 @@ const SHEETS = {
     TP.mood("fire"); const V = PL.VIEWS.RISE.heads.it, z = TB.body("stand", { ...V, t: 1 }, { yaw: V.yaw }); const vb = [160, 160, 940, 1260];
     await sheet("it-stand", 1400, 940, cell(0, 0, 700, 940, img("key-I9.jpg", 0, 0, 1080), "I9", vb) + cell(700, 0, 700, 940, z.svg, "ours " + kb(z.svg), vb), +(process.env.MAX ?? 1200));
   },
+  async bodies() {
+    const V = PL.VIEWS, W = 340, H = 604; let s = "", n = 0; const gapD = (g, w = 520, h = 150) => `<ellipse cx="${g.x}" cy="${g.y}" rx="${(g.w ?? w) / 2}" ry="${(g.h ?? h) / 2}" fill="${TP.M.gap}"/>`;
+    const put = (name, z, mood, pre = "", post = "", bg) => { s += cell((n % 6) * W, Math.floor(n / 6) * H, W, H, pre + z.back + (post || "") + z.front, `${name} ${kb(z.svg)}`, undefined, bg); n++; };
+    const it = (v, o = {}) => ({ x: v.heads.it.x, y: v.heads.it.y, k: v.heads.it.k, t: 1, ...o });
+    TP.mood("fire"); for (const [r, tip] of [[.35, 0], [.7, 0], [1, 7]]) put(`stand rise ${r} tip ${tip}`, TB.body("stand", it(V.RISE, { rise: r, tip, catch: tip ? { by: "handR", at: [980, 330], u: 1 } : null }), { yaw: -14 }), "fire");
+    TP.mood("last"); const fb = `<rect x="60" y="${V.FOOTEND.footboard.y}" width="960" height="900" fill="${TP.M.bed}"/>`; put("stand front", TB.body("stand", it(V.FOOTEND, { view: "front", claws: [860, V.FOOTEND.footboard.y] }), {}), "last", "", fb);
+    TP.mood("fire"); for (const u of [.06, .3, .5, .8]) put(`pour ${u}`, TB.body("pour", { ...V.POUR, u }, {}), "fire", floor(560) + gapD(V.POUR.gap), "", TP.M.wallD);
+    TP.mood("last"); for (const u of [.1, .55, .9]) put(`gone ${u}`, TB.body("pour", { ...V.GONE, u, back: true }, {}), "last", floor(560) + gapD(V.GONE.gap), "", TP.M.wallD);
+    for (const phase of [0, .55]) put(`drag ${phase}`, TB.body("drag", it(V.DRAG, { gap: { ...V.DRAG.gap, w: 440, h: 130 }, fist: [560, 1290], phase }), {}), "last", floor(620) + gapD(V.DRAG.gap, 440, 130), "", TP.M.wallD);
+    for (const u of [.4, 1]) put(`jump ${u}`, TB.body("jump", it(V.JUMP, { u }), {}), "last");
+    put("over", TB.body("over", it(V.ABOVE, { claws: V.ABOVE.claws }), {}), "last", `<ellipse cx="520" cy="930" rx="150" ry="180" fill="${TP.M.skin}"/>`, "", TP.M.pillowD);
+    put("lookBack", TB.body("lookBack", it(V.BACK, { stumpAt: [860, 960] }), { yaw: 120 }), "last");
+    TP.mood("fire"); for (const u of [0, 1]) put(`ribsPan ${u}`, TB.body("ribsPan", { u, knock: u }), "fire", "", `<rect x="830" y="0" width="250" height="1920" fill="${TP.M.bed}"/>`);
+    await sheet("it-bodies", 6 * W, 3 * H, s, +(process.env.MAX ?? 1200));
+  },
+  async moves() {
+    const V = PL.VIEWS, W = 150, H = 267, N = 12; let s = "", y = 0; const it = (v, o = {}) => ({ x: v.heads.it.x, y: v.heads.it.y, k: v.heads.it.k, t: 1, ...o }), g0 = (g, w = 520, h = 150) => `<ellipse cx="${g.x}" cy="${g.y}" rx="${(g.w ?? w) / 2}" ry="${(g.h ?? h) / 2}" fill="${TP.M.gap}"/>`;
+    const row = (name, f, pre = "", n = N) => { for (let i = 0; i < n; i++) s += cell(i % N * W, y + Math.floor(i / N) * H, W, H, pre + f(i / 12, i), i ? "" : name); y += Math.ceil(n / N) * H; };
+    TP.mood("fire"); row("rise, tip, catch", (t) => { const q = t * 1.7, b = q > 1.3 ? TB.tipAt(q - 1.3, { a: 7, period: 1.5 }) : { tip: 0, catchU: 0 }; return TB.body("stand", it(V.RISE, { t: q, rise: q / 1.3, tip: b.tip, stump: Math.sin(q * 20), catch: b.catchU ? { by: "handR", at: [980, 330], u: b.catchU } : null }), { yaw: -14 }).svg; }, "", 24);
+    row("pour", (t) => TB.body("pour", { ...V.POUR, u: t / .95, t }, {}).svg, floor(560) + g0(V.POUR.gap));
+    TP.mood("last"); row("gone", (t) => TB.body("pour", { ...V.GONE, u: t / .95, t, back: true }, {}).svg, floor(560) + g0(V.GONE.gap));
+    row("drag", (t) => TB.body("drag", it(V.DRAG, { gap: { ...V.DRAG.gap, w: 440, h: 130 }, fist: [560, 1290], phase: t * 1.6, t }), {}).svg, floor(620) + g0(V.DRAG.gap, 440, 130));
+    row("jump (30 fps)", (t, i) => TB.body("jump", it(V.JUMP, { u: Math.min(1, i / 5), t: i / 30 }), {}).svg);
+    TP.mood("eve"); const f = floor(430) + g0(V.GAPT.gap), root = V.GAPT.tail.root; row("tail feel, chop", (t) => TT.tail(t * 2 < 2 * .85 ? TT.feelAt(t * 2.35, { t0: 0, blow: 4, root, crumb: [800, 1290] }) : TT.cutAt((t - .85) * 2, { x: 620, y: 1260 })).svg, f, 24);
+    TP.mood("gold"); const pp = [...V.PINCH.path].reverse(); row("strip pulled tight", (t) => TT.tail({ pts: pp, w: 62, t, tight: Math.min(1, t * 1.6), tipLift: 0 }).svg, `<rect y="0" width="1080" height="1920" fill="${TP.M.q2}"/>`);
+    await sheet("it-moves", N * W, y, s, +(process.env.MAX ?? 1800));
+  },
   // ZOOM="pose~VIEW~{state}~{head}~mood~[viewBox]|..."
   async zoom() { let s = "", i = 0; const L = process.env.ZOOM.split("|"); for (const q of L) { const [pose, view, st, hd, mood, vb] = q.split("~"), v = PL.VIEWS[view], h = v.heads?.it ?? { x: 540, y: 900, k: 300 }; TP.mood(mood || "fire"); const z = TB.body(pose, { x: h.x, y: h.y, k: h.k, t: 1, ...eval(`(${st || "{}"})`) }, { yaw: h.yaw, ...eval(`(${hd || "{}"})`) }); s += cell(i++ * 500, 0, 500, 889, z.svg, kb(z.svg), vb ? eval(vb) : undefined); } await sheet("zoom", 500 * L.length, 889, s, +(process.env.MAX ?? 1200)); },
 };
