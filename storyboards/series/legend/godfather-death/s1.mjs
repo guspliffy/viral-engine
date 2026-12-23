@@ -150,17 +150,19 @@ function s10B(t, s) {
   const a = V.KNOCK.at, R = GR.room("KNOCK", t, { lamp: 0.45 }), knock = clamp((s - 0.641) / 1.05);
   const lift = [0.9, 1.25, 1.6].reduce((q, at) => q + (s < at ? mv(s, at - 0.3, 0.2) * (1 - clamp((s - at + 0.07) / 0.07) ** 2) : 0) * (s > at - 0.35 ? 1 : 0), 0);   // he raises the hand before every knock
   const D = death("behindBed", { x: a.coat.x, y: a.coat.y, k: 520, t, seed: 1, creep: mv(s, -0.1, 0.6), feel: mv(s, 0.24, 0.44) * (1 - mv(s, 1.75, 0.3)), knock, dy: -46 * lift, leave: mv(s, 2.05, 0.95) });
-  const rel = mv(s, 2.2, 0.45), J = jakob("crouch", { ...a.j, t, streak: 1, relief: rel, expr: { from: "strain", to: "relief", u: rel }, look: [lerp(0.4, 0, rel), lerp(-0.7, 0, rel)], breath: 1.8 });
+  // he holds his mouth shut, eyes wide on the feeling lobes; every knock goes through him; the coat is gone (2.45): eyes shut, hand down, a long breath out, a small laugh
+  const flinch = [0.9, 1.25, 1.6].reduce((q, at) => Math.max(q, s < at ? 0 : mv(s, at, 0.07) * (1 - mv(s, at + 0.09, 0.22))), 0), rel = mv(s, 2.34, 0.48), shut = mv(s, 2.4, 0.14), lau = mv(s, 2.62, 0.18), tipX = 0.1 * Math.sin(s * 2.2);
+  const J = jakob("crouch", { ...a.j, t, streak: 1, relief: rel, flinch, yaw: 40, sweat: 0.8 * (1 - rel), pitch: -10 * (1 - rel), expr: { from: { from: "fright", to: "relief", u: shut }, to: "laughSilent", u: 0.75 * lau }, look: [lerp(0.55 + tipX, 0, shut), lerp(-0.85, 0, shut)], blink: [0.9, 1.25, 1.6].reduce((q, at) => Math.max(q, bump(s, at - 0.01, 0.2)), 0), breath: 1.8 - 0.8 * rel, sh: 0.5 * lau * Math.sin(s * 38) });
   const k = [0.9, 1.25, 1.6].reduce((q, at) => q + kick(s, at, 4, 0.16, 12), 0);
-  return cam(R.back + bf(D) + R.mid + R.front + D.hands + fume(D) + all(J) + R.over, 1 + 0.05 * eio(s / 2.9), [560, 1050], 0, k);
+  return cam(R.back + bf(D) + R.mid + R.front + D.hands + fume(D) + all(J) + puff(J.at.head, t, a.j.k, -25, t - s + 2.42) + R.over, 1 + 0.05 * eio(s / 2.9), [560, 1050], 0, k);
 }
 
 // ================================================================= 11 / 12 / 13A WALL: a drop; he pours out of the wall; the bed is ripped away and the arms tear
-function wall(t, { d1 = 1, d2 = 1, u = 0, out = 0, want = 0, jaw = 0.2, frost = 0.3, size = 110, stretch = 0, snap = 0, bed = 0, jak = null, jin = 1, z = 1, at = [560, 900], dx = 0, dy = 0, lamp = 0.4, look = [0, 0], face = [0, 0] } = {}) {
+function wall(t, { d1 = 1, d2 = 1, u = 0, out = 0, want = 0, jaw = 0.2, frost = 0.3, size = 110, stretch = 0, snap = 0, bed = 0, jak = null, jin = 1, reachR = 1, reachL = 1, z = 1, at = [560, 900], dx = 0, dy = 0, lamp = 0.4, look = [0, 0], face = [0, 0] } = {}) {
   GD.mood("cold"); const a = V.WALL.at, R = GR.room("WALL", t, { lamp, bed }), W = u > 0 ? wallArms({ t, u, stretch, snap, frost: 0.8 * clamp(u * 2 - 1), drop: [0, 150 * bed] }) : { back: "", front: "" };
   const F = out > 0 ? DH.wallFace({ ...a.d, x: a.d.x + face[0], y: a.d.y + face[1], side: 0, out, want, jaw, look, rim: "cold", t, seed: 1 }) : { back: "", front: "", smoke: "", light: "" }, g = R.at.z ?? 1;
   const drops = WX.drop({ x: a.crack.x, y0: a.crack.y, y1: a.crack.y + 200, u: d1, w: 26, seed: 1 }) + WX.drop({ x: a.crack2.x, y0: a.crack2.y, y1: a.crack2.y + 200, u: d2, w: 22, seed: 2 });
-  const rail = (px, py) => [540 + (px - 540) * g - 520 * (1 - jin), 760 + (py - 760) * g + 150 * bed], J = jak === null ? null : jakob("rip", { ...a.j, x: a.j.x - 40 * bed - 520 * (1 - jin), y: a.j.y + 60 * bed, t, u: jak, rail: [rail(396, 1140), rail(492, 1126)], streak: 1, expr: "strain" });
+  const rail = (px, py) => [540 + (px - 540) * g, 760 + (py - 760) * g + 150 * bed], J = jak === null ? null : jakob("rip", { ...a.j, x: a.j.x - 40 * bed - 520 * (1 - jin), y: a.j.y + 60 * bed, t, u: jak, rail: [rail(336, 1172), rail(452, 1146)], reachR, reachL, streak: 1, expr: "strain" });
   return cam(R.back + W.back + drops + F.smoke + F.back + F.front + R.mid + R.front + quiltFrost(R, frost, t, { size }) + W.front + scr(F.light) + (J ? all(J) : "") + R.over, z, at, dx, dy);
 }
 const wz = (s) => 1 + 0.012 * s;   // s since shot 11 began: one slow push through 11, 12, 13A
@@ -168,7 +170,7 @@ const s11 = (t, x) => wall(t, { d1: clamp((x.s - 0.85) / 1.15), d2: clamp((x.s -
 const FR12 = [[1.38, 0.3], [1.5, 0.48, "out"], [1.62, 0.5], [1.78, 0.62, "out"], [2.2, 0.64]];
 function s12(t, x) { const s = x.s;
   return wall(t, { d2: clamp((s + 0.85) / 1.3), u: keys(s, [[0, 0.001], [1.3, 1, "lin"]]), out: keys(s, [[0.05, 0.02], [0.55, 0.45], [1.15, 0.85], [2.2, 0.9]]), want: keys(s, [[0.55, 0], [0.8, 0.8], [1.35, 0.8], [1.5, 1]]), jaw: keys(s, [[1.1, 0.1], [1.6, 0.45]]), look: [0, 0.6 * mv(s, 1, 0.3)], frost: keys(s, FR12), size: 110 + 20 * mv(s, 1.38, 0.2),
-    jak: s > 1.75 ? 0 : null, jin: keys(s, [[1.75, 0], [2.05, 1, "out"]]), lamp: 0.4 - 0.05 * mv(s, 0, 0.5), z: wz(2.6 + s), dx: kick(s, 1.4, 11, 0.5, 9), dy: kick(s, 1.43, 7, 0.5, 11) }); }
+    jak: s > 1.72 ? 0 : null, jin: keys(s, [[1.72, 0], [2.02, 1, "out"]]), reachR: clamp((s - 1.72) / 0.19), reachL: clamp((s - 1.8) / 0.22), lamp: 0.4 - 0.05 * mv(s, 0, 0.5), z: wz(2.6 + s), dx: kick(s, 1.4, 11, 0.5, 9), dy: kick(s, 1.43, 7, 0.5, 11) }); }
 function s13(t, x) { const s = x.fs;
   if (x.framing === "B") return s13B(t, s);
   const bed = keys(s, [[0.06, 0], [0.34, 0.42, "out"], [0.46, 0.45], [0.85, 0.8, "out"]]);

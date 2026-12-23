@@ -118,12 +118,12 @@ function s24(t, x) { const s = x.fs, a = V.LEDGE.at, f1 = xy(a.finger), f2 = xy(
   const q = S(s, -0.2, 1.7); return see(1.08 + 0.22 * q, mid([540, 1100], [400, 1200], q), mid([540, 1100], [470, 1175], q), ledge(t, { finger: p, stump: { power: 0.55 - 0.2 * dip, lean: -0.3 * dip } })); }
 
 // ================================================================ 25 he takes it: the frost melts off him
-function s25(t, x) { GD.mood("cave"); const s = x.s, a = V.CAVETWO.at, C = CV.cave("CAVETWO", t, {}), bk = x.word("L21", "back.") - x.t0, take = clamp((s - (bk - 0.05)) / 0.85), melt = 1 - S(s, bk + 0.55, bk + 1.55), turn = clamp((s - 2.75) / 0.95), hold = S(s, bk + 0.5, bk + 0.75);
-  const D = death("offer", { ...a.d, t, seed: 1, lift: O(s, -0.1, 0.75, 0.03) * (1 - 0.35 * S(s, 1.9, 2.9)), talk: x.talk("L21", t), dx: 120 * S(s, 1.6, 2.5), roll: a.d.roll + 4 * S(s, 1.5, 2.6), want: 0.25 + 0.2 * S(s, 1.4, 1.9) });
+function s25(t, x) { GD.mood("cave"); const s = x.s, a = V.CAVETWO.at, C = CV.cave("CAVETWO", t, {}), bk = x.word("L21", "back.") - x.t0, take = clamp((s - (bk - 0.05)) / 0.85), melt = 1 - S(s, bk + 0.55, bk + 1.55), turn = clamp((s - 2.75) / 0.95), hold = S(s, bk + 0.5, bk + 0.75), let0 = 1.633, id = GD.uid("th");   // 85.5: his lobes open, the hand draws back, empty
+  const D = death("offer", { ...a.d, t, seed: 1, lift: S(s, -0.1, 0.5), open: S(s, let0, let0 + 0.3), talk: x.talk("L21", t), dx: 222 * S(s, let0 + 0.06, let0 + 0.44) + 40 * S(s, 2.1, 3.6), dy: 10 * S(s, let0 + 0.06, let0 + 0.42), roll: a.d.roll + 4 * S(s, 1.5, 2.6), want: 0.25 + 0.2 * S(s, 1.4, 1.9) });
   const J = jakob("takes", { ...a.j, t, wear: "night", take, turn, frost: melt, melt: true, streak: melt, wet: 0.6 * (1 - melt), expr: s < 1.9 ? mixE("freeze", "wonder", S(s, 0.2, 0.7)) : mixE("wonder", "tender", S(s, 1.9, 2.4)), look: [0.3, 0.1 + 0.4 * S(s, 1.55, 1.75)], ...(s > 1.4 && s < 3 ? { blink: bump(s, 2.6, 0.18) } : {}) });
-  const g0 = xy(D.at.grip ?? a.candle), g1 = xy(J.at.candle ?? a.candle), g = [lerp(g0[0], g1[0], hold), lerp(g0[1], g1[1], hold)], step = K(s, [[3.2, 0], [4.3, 1]]);
+  const g0 = xy(D.at.grip ?? a.candle), g1 = xy(J.at.candle ?? a.candle), g = [lerp(g0[0], g1[0], hold), lerp(g0[1] - 177, g1[1], hold)], step = K(s, [[3.2, 0], [4.3, 1]]);
   const Kd = WX.candle3({ which: "tall", x: g[0], y: g[1] + 250, w: 72, h: 420, t, lean: 0.35 * step }), mv = `translate(${(-240 * step).toFixed(1)} ${(-14 * Math.sin(Math.PI * step)).toFixed(1)})`;
-  return cam(1.02 + 0.05 * S(s, 0, 4.2), [500, 1080], 0, 0, C.back + bf(D) + C.mid + wrap(mv, J.back + J.front + Kd.svg) + D.hands + wrap(mv, J.hands) + fume(D) + C.front + C.over + wrap(mv, Kd.glow)); }
+  return cam(1.02 + 0.05 * S(s, 0, 4.2), [500, 1080], 0, 0, C.back + bf(D) + C.mid + wrap(mv, J.back + J.front) + `<g id="${id}">${D.hands}</g>` + wrap(mv, Kd.svg) + (s < let0 + 0.3 ? `<clipPath id="${id}c"><path d="${D.thumb.d}"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}"/></g>` : "") + wrap(mv, J.hands) + fume(D) + C.front + C.over + wrap(mv, Kd.glow)); }
 
 // ================================================================ 26 "And the little one?"
 function s26(t, x) { const s = x.fs, a = V.LEDGE.at;

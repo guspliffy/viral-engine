@@ -13,7 +13,7 @@
 //   bust 8/9A 14 24B   breath (1 calm, 2.5 out of breath), chest 0..1 hand on the breast, sh 0..1 shoulders up.   over the room; at.shoulderR / shoulderL for Death's hand
 //        22B  { wear: "night", lie: true } chin on his folded arms on the quilt.   std (arms = hands)          26A  { wear: "night", over: true } looks back over his shoulder
 //   backBust 9B    drop 0..1 shoulders fall.   shove 10A  u 0..1 legs push, body leans in; bang 0..1 the jolt; board [x, y] px = where his hands push (default 317, 1030: move it with the bed); floor px.   R.back, R.mid, HE, Anna front, R.front, Anna hands
-//   crouch 10B     relief 0..1, bed: true = the far hand higher on the mattress.   over R.mid
+//   crouch 10B     his near hand lies flat over his own mouth; flinch 0..1 a jump of the shoulders; relief 0..1 the hand sinks to the chest.   back, front, hands, all over R.mid
 //   rip 13A        u 0 grips .. 1 thrown back; rail [[x, y], [x, y]] px = near and far hand on the footboard's top (default bed 0: 396, 1172 and 492, 1166; ripped bed: x' = 540 + (x - 540) z, y' = 760 + (y - 760) z + 150 bed, z = 1 + .42 bed). Move x, y about half as far.   over R.front
 //   edge 15 17     tug 0..1 she pulls; both sleeves down. at.sleeve + at.sleeveDir -> give them to anna("sit").   order below
 //   lieDown 18     u 0..1 (about 1.4 s) kneels behind the bed, bows over, lies along the far side, head on her feet, arms round them; to = GP j1, feet [x, y] px.   R.back, front, R.mid, Anna front, R.front, HIS HANDS (head + arms), Anna hands
