@@ -1,0 +1,58 @@
+# After you, the people (B, 23 Dec 2026). Every line was looked at on the --look sheets (one still per shot and limb) and in people-motion.jpg.
+# Arm bones, measured flat: Mio 1.66 heads (11 years), Taro 1.36 (6 years); the limit of 1.9 is a grown-up's.
+intended mio_stiff_HOOK ARM_RATIO *  forearms point at us below the scarf
+intended mio_bowOut_ROAD ARM_SHORT *  a child's arm: 1.66 heads long by design
+intended mio_lookUp_RISE ARM_SHORT *  a child's arm: 1.66 heads long by design
+intended mio_run_AFTER ARM_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_AFTER ARM_RATIO *  bent running arm, the forearm points along our view
+intended mio_run_BACK ARM_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_BACK ARM_RATIO *  bent running arm, the forearm points along our view
+intended mio_armOut_FENCE ARM_SHORT *  a child's arm: 1.66 heads long by design
+intended mio_run_FRONTH ARM_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_throwGrab_GRAB ARM_POP *  she throws herself in .25 s
+intended mio_throwGrab_GRAB ARM_SHORT *  a child's arm: 1.66 heads long by design
+intended mio_throwGrab_GRAB ARM_RATIO *  both arms reach away, foreshortened
+intended taro_tiptoe_WINDOW ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended taro_search_OPEN ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended taro_stumble_OPEN ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended taro_stumble_OPEN ARM_RATIO *  palms up before the chest, forearm at us
+intended taro_shout_SHOUT ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended taro_run_THROUGH ARM_RATIO *  bent running arm, the forearm points along our view
+intended taro_whirl_WHIRL ARM_RATIO *  arm swings past our line of view
+intended taro_whirl_WHIRL ARM_POP *  he whirls round
+intended taro_hug_BEHIND ARM_RATIO *  arms crossed before the chest, forearms at us
+intended taro_bowOut_ASIDE ARM_POP *  the wave-through at the end of the bow
+intended taro_run_CHASE ARM_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended taro_run_CHASE ARM_RATIO *  bent running arm, the forearm points along our view
+intended taro_bolt_BOLT ARM_RATIO *  forearms point straight at us or away
+intended taro_bolt_BOLT ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended taro_slideSit_CUT ARM_RATIO *  hands in the lap, forearms at us
+intended taro_handUp_x ARM_SHORT *  a child's arm: 1.36 heads long by design
+intended man_lift_BREAK ARM_RATIO *  hands together at the belt, forearms at us
+intended man_run_HOOKL ARM_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended man_run_HOOKL ARM_RATIO *  bent running arm, the forearm points along our view
+intended mio_run_AFTER HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_BACK HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_FRONTH HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_throwGrab_GRAB HAND_POP *  she throws herself in .25 s
+intended taro_stumble_OPEN WRIST_BEND *  palms up in fright, the forearm points at us
+intended taro_run_THROUGH HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended taro_whirl_WHIRL HAND_POP *  he whirls round
+intended taro_bowOut_ASIDE HAND_POP *  the wave-through at the end of the bow
+intended taro_run_CHASE HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended taro_bolt_BOLT HAND_POP *  he spins round and bolts
+intended taro_slideSit_CUT WRIST_BEND *  hands lie in the lap, the forearm points at us
+intended man_run_HOOKL HAND_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_stand_LONG FOOT_UP *  flat sole seen from behind and above, the toe lies further off
+intended mio_run_AFTER FOOT_UP *  a running foot seen from behind, heel off or striking
+intended mio_run_AFTER LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_BACK FOOT_UP *  a running foot seen from behind, heel off or striking
+intended mio_run_BACK LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_run_FRONTH LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended mio_throwGrab_GRAB LEG_POP *  she throws herself in .25 s
+intended taro_run_THROUGH LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended taro_run_CHASE LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
+intended taro_bolt_BOLT FOOT_UP *  flat sole seen from behind and above, the toe lies further off
+intended taro_handUp_x FOOT_UP *  flat sole seen from behind and above, the toe lies further off
+intended man_run_HOOKL FOOT_UP *  a running foot seen from behind, heel off or striking
+intended man_run_HOOKL LEG_POP *  a run at about .28 s a step, read in the 12 fps strip
