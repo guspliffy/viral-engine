@@ -4,7 +4,6 @@ intended S04a ARM_RATIO nami.R foreshortened, 0.01 over the limit, elbow outside
 intended S05 ARM_RATIO nami.L seen from behind, the forearm lies in front of her body (looked at 15.00)
 intended S06 ARM_SHORT nami.L foreshortened: the arm reaches towards us to the near edge, hand on the wood (looked at 19.38)
 intended S07 ARM_SHORT nami.L the same arm as in 6 (looked at 20.50)
-intended S07 WRIST_BEND father.R the hand stands straight on its forearm in the picture, the forearm goes down behind the edge (looked at 20.50)
 intended S08 ARM_POP gran.R crawl stroke, arm swings over (looked at 22.75)
 intended S08 ARM_POP gran.L crawl stroke at k 330 (looked at 25.30)
 intended S08 ARM_RATIO gran.L crawl, forearm comes at us, under the foam (looked at 24.07)
