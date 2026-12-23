@@ -7,6 +7,7 @@ import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as H from "./ty-mama-head.mjs";
 import * as F from "./ty-feet.mjs";
+import { mamaLying } from "./ty-mama.mjs";
 import { camera, scene } from "../base/figure.mjs";
 import { MOVES } from "../base/moves.mjs";
 import { makeMama } from "../base/people/toyol.mjs";
@@ -43,6 +44,16 @@ const SHEETS = {
     const lift = MOVES.carry({ a: mom, b: kid }), sitT = MOVES.table({ a: mom, sit: "chin" }), both = MOVES.bothHands({ a: mom, b: kid }), fl = MOVES.sitFloor({ a: mom }), kn = MOVES.kneel({ a: mom }), hk = MOVES.hugKneel({ a: mom, b: kid }), sq = MOVES.crouch({ a: mom }), stir = MOVES.stir({ a: mom });
     put("carry (7)", lift, 2.5, 20, 0, 58, 405, .1, 0, { expr: "laugh" }); put("carry, turned", lift, 2.5, -40); put("table, chin (10)", sitT, 3, 10, 1, 78, 430, .1, 0, { expr: "laugh" }); put("table (26)", sitT, 3, -25, 1, 78, 430, .1, 0, { expr: "kindLie" }); put("both hands (12)", both, 3.4, 60, 2); put("sit on the floor (16)", fl, 3, 30, 2, 78); put("sit, -50", fl, 3, -50, 2, 78); put("kneel (25)", kn, 2, 25, 1, 72); put("hug kneel (25)", hk, 3.5, 35, 1, 66); put("hug kneel, other side", hk, 3.5, -60, 1, 66); put("squat (27)", sq, 2.2, 40, 1, 78, 405, .1, 0, { expr: "scrape" }); put("stir", stir, 2.5, 30, 1);
     await sheet("mama-bodies", 8 * w, Math.ceil(i / 8) * h, s, +(process.env.MAX ?? 1200));
+  },
+  async lying() {
+    TY.mood("lamp"); const B = TP.VIEWS.BED, L = (p, o) => mamaLying(p, { t: 1, ...o }), pil = (x, y, w, h) => `<path d="M${x - w} ${y - h}q${w} ${-.16 * h} ${2 * w} 0q${.12 * w} ${h} 0 ${2 * h}q${-w} ${.16 * h} ${-2 * w} 0q${-.12 * w} ${-h} 0 ${-2 * h}Z" fill="${M.sheetL}" stroke="${E.ink}" stroke-width="6"/>`, quilt = (a, b, h, x = 0) => `<path d="M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${a[1] - 22} ${b[0]} ${b[1]}l${x} ${h}H${a[0] - x}Z" fill="${M.q3}" stroke="${E.ink}" stroke-width="6"/>`;
+    const bedv = (o, name, i, mood = "lamp") => { TY.mood(mood); const r = L("bed", o), bl = r.at.blanket; s += cell(i * 420, 0, 420, 560, `<rect x="700" y="860" width="600" height="800" fill="${M.sheetD}"/>` + pil(915, 1010, 150, 110) + r.back + r.front + quilt(bl[0], bl[1], 420, 30) + F.foot("held", F.spot(o.turn ? B.footMomLast : B.footMom0, { drop: 1, state: o.state })).svg + r.hands, name, [640, 850, 440, 590]); };
+    let s = ""; bedv({ expr: "asleep" }, "bed, asleep", 0); bedv({ expr: "calmEyesOpen", state: 1, yaw: 34, look: [.6, 0] }, "bed, turns her head away (11)", 1, "cold"); bedv({ turn: true, state: 1 }, "bed, last picture (34)", 2);
+    const sidev = (o, name, x, y, mood) => { TY.mood(mood); const r = L("side", o); s += cell(x, y, 840, 420, `<rect x="0" y="1190" width="1080" height="230" fill="${M.woodD}"/><path d="M90 1180H930V1230H90Z" fill="${M.sheet}" stroke="${E.ink}" stroke-width="6"/>` + pil(230, 1185, 140, 42) + r.back + r.front + `<path d="M${r.at.blanket[0][0]} ${r.at.blanket[0][1] - 8}Q700 1050 880 1130L890 1240H${r.at.blanket[1][0] - 10}Z" fill="${M.q1}" stroke="${E.ink}" stroke-width="6"/>` + F.foot("side", { drop: o.foot ? 1 : 0 }).svg + r.hands, name, [70, 960, 860, 430]); };
+    sidev({ expr: "calmEyesOpen", foot: 1, look: [0, -.4] }, "side, eyes open (5)", 0, 560, "lamp"); sidev({ expr: "asleep", arm: "hang", state: 2 }, "side, the arm hangs down (20)", 840, 560, "moon");
+    const facev = (o, name, x, w, h, y = 0) => { TY.mood("lamp"); const r = L("face", o); s += cell(x, y, w, h, `<rect width="1080" height="1920" fill="${M.sheetD}"/>` + pil(560, 900, 560, 420) + r.back + r.front + r.hands, name, [0, 330, 1080, 1590]); };
+    facev({ expr: "calmEyesOpen" }, "face, awake (4)", 1260, 420, 560); facev({ expr: "hush", hush: 1, look: [-.8, 0] }, "face, hush", 1680, 660, 980); facev({ expr: "calmEyesOpen", hush: .5, look: [-.8, 0] }, "hush .5", 0, 400, 560, 980); facev({ expr: "hush", hush: 1, talk: .7, look: [-.8, 0] }, "hush, talks", 400, 400, 560, 980);
+    await sheet("mama-lying", 2340, 1540, s, +(process.env.MAX ?? 1200));
   },
   async feet() {
     TY.mood("lamp"); const B = TP.VIEWS.BED, sp = F.spot, bed = `<rect x="-900" y="1300" width="4000" height="900" fill="${M.sheetD}"/>`, X = (view, o) => F.foot(view, { t: 1, ...o }).svg, q = (x, y, r) => `<path d="M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}" stroke="#0ff" stroke-width="2"/>`;

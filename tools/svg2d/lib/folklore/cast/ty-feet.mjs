@@ -8,7 +8,7 @@
 //   Which way: the leg runs to the side where `from` is; toes point up and away from it. So `from` right of x = Mama's foot of frame 0, `from` left of x = the mirror picture (Adi in the last picture).
 //   views  held      BED frame 0, 9, 11: foot("held", { ...F(TP.VIEWS.BED.footMom0) })  with F = (a) => ({ x: a.x, y: a.y, len: a.len, from: a.from }) (exported as `spot`)
 //          heldLast  34: spot(TP.VIEWS.BED.footMomLast) / footAdiLast + who "adi". The same drawing on purpose (it must look like frame 0), a little more upright.
-//          front     FOOT 7b, 14: very big, the sole and five toes turned to us, ankle and leg behind to the right. Good: { x: 500, y: 1010, len: 700, from: [1010, 1080] } = SPOTS.front; five dots stand free in one arc.
+//          front     FOOT 7b, 14: very big, the sole and five toes turned to us, ankle and leg behind to the right. Good: { x: 500, y: 1010, len: 690, from: [1040, 1010] } = SPOTS.front; five dots stand free in one arc.
 //          own       TENT 21, 22: BOTH his feet as he sees them. { x: 540 (middle between them), y: 1395 (the two big toes), w: 620, who: "adi" } = SPOTS.own; curl [left, right] or one number; dots / drop are for his right big toe (screen right);
 //                    hem: true (default) draws the check sarong at the bottom. at.toes = 10 points in the order IT taps them: little toe -> big toe, his right foot (screen right), then his left (screen left) little -> big. at.bigToeL, at.bigToeR.
 //          out       EDGE 30: comes out from under the cloth. out 0 (hidden) .. 1 (all of it), edge: [[x, y], [x, y]] = the blanket's edge as a line, the foot shows only on the far side of it from `from`, with a shadow under the cloth. SPOTS.out
@@ -21,7 +21,7 @@ import { path, sample } from "./kun-hands.mjs";
 import { mamaSkin, fillP, line, inkP, stroke, brush, blob, clipped, R1, sm } from "./ty-mama-head.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = TY, D = Math.PI / 180;
 export const spot = (a, o = {}) => ({ x: a.x, y: a.y, len: a.len, from: a.from, ...o });
-export const SPOTS = { front: { x: 500, y: 1010, len: 660, from: [1060, 1090] }, own: { x: 540, y: 1395, w: 620, who: "adi" }, out: { x: 430, y: 1200, len: 330, from: [120, 1130], who: "adi" }, side: { x: 800, y: 1110, len: 118, from: [610, 1165] } };
+export const SPOTS = { front: { x: 500, y: 1010, len: 690, from: [1040, 1010] }, own: { x: 540, y: 1395, w: 620, who: "adi" }, out: { x: 430, y: 1200, len: 330, from: [170, 1060], who: "adi" }, side: { x: 800, y: 1110, len: 140, from: [600, 1160] } };
 const adiSkin = () => ({ f: M.skin, s: M.skinS, l: M.skinL, blush: M.blush });
 const LWF = (len) => clamp(len * .019, 3.6, 8.6);
 
@@ -42,7 +42,7 @@ const V = {
   side: { rot: 0, ankle: [.235, .24], w0: .15,
     body: [[-.09, -.33], [-.158, -.255], [-.142, -.15], [-.085, -.02], [-.07, .12], [-.112, .28], [-.128, .4], [-.085, .478], [.03, .503], [.135, .45], [.195, .37]],
     top: [[.05, -.29], [.085, -.18], [.135, -.05], [.21, .05]],
-    toes: [[-.045, -.27, -.03, -.435, .075], [.02, -.25, .045, -.378, .046], [.045, -.22, .078, -.335, .042], [.06, -.18, .1, -.29, .04], [.07, -.14, .118, -.24, .036]],
+    toes: [[-.045, -.27, -.03, -.435, .075], [.01, -.25, .03, -.385, .056], [.035, -.22, .07, -.34, .052], [.055, -.18, .1, -.29, .048], [.07, -.14, .125, -.24, .044]],
     edge: null, ball: [[-.09, -.2, .055, .07]], heel: [-.05, .4, .06, .07], arch: [[-.06, .0], [-.01, .06], [.0, .15], [-.03, .22]], bone: [[.17, .19], [.21, .23], [.2, .285]] },
 };
 
@@ -70,10 +70,10 @@ function one(view, st) {
   const outer = [...body, ...botL], inner = [...top, ...topL], all = path([[...body[0], 1], ...body.slice(1), ...botL.slice(0, -1), [...botL.at(-1), 1], [...topL.at(-1), 1], ...topL.slice(0, -1).reverse(), ...top.slice(1).reverse(), [...top[0], 1]]);
   // ---- toes ----
   const tips = [], toeArt = v.toes.map(([bx, by, tx, ty, r], i) => {
-    const z = i ? 1 : .8, cu = curl * z, sp = spread * [-.03, .0, .012, .028, .045][i], wig = .004 * Math.sin(t * 1.1 + i * .8 + (st.seed ?? 3)), R = r * (i ? fat : 1 + (fat - 1) * .6), T = [tx - .06 * cu * (view === "side" ? 1.3 : 1) + sp + wig, ty + short * (i ? 1 : .6) + .085 * cu], dx = T[0] - bx, dy = T[1] - by, l = Math.hypot(dx, dy) || 1, e = [dx / l, dy / l], n = [-e[1], e[0]], K = (a, b) => W([bx + e[0] * a * l + n[0] * b * R, by + e[1] * a * l + n[1] * b * R]), X = (a, b) => W([T[0] + e[0] * a * R + n[0] * b * R, T[1] + e[1] * a * R + n[1] * b * R]);
-    const P = [K(-.25, -.86), K(.3, -.8), X(-.55, -.96), X(.12, -1.02), X(.72, -.7), X(1, 0), X(.74, .68), X(.12, 1.0), X(-.55, .94), K(.3, .8), K(-.25, .86)], dd = path(P, false) + "Z";
+    const z = i ? 1 : .8, cu = curl * z, sp = spread * [-.03, .0, .012, .028, .045][i], wig = .004 * Math.sin(t * 1.1 + i * .8 + (st.seed ?? 3)), R = r * (i ? fat : 1 + (fat - 1) * .6), T = [tx - (view === "side" ? .1 : .035) * cu + sp + wig, ty + short * (i ? 1 : .6) + (i ? .1 : .075) * cu], dx = T[0] - bx, dy = T[1] - by, l = Math.hypot(dx, dy) || 1, e = [dx / l, dy / l], n = [-e[1], e[0]], K = (a, b) => W([bx + e[0] * a * l + n[0] * b * R, by + e[1] * a * l + n[1] * b * R]), X = (a, b) => W([T[0] + e[0] * a * R + n[0] * b * R, T[1] + e[1] * a * R + n[1] * b * R]);
+    const bk = i ? .2 : .12, P = [K(bk, -.84), K(lerp(bk, 1, .3), -.8), X(-.5, -.97), X(.12, -1.02), X(.72, -.7), X(1, 0), X(.74, .68), X(.12, 1.0), X(-.5, .95), K(lerp(bk, 1, .3), .8), K(bk, .84)], dd = path(P, false) + "Z";
     tips[i] = { pad: X(.06, 0), top: X(1, 0), r: R * len, X };
-    let g = fillP(dd, view === "side" ? SK.f : sole) + clipped(dd, fillP(path([X(-1.5, .1), X(-.3, .5), X(.45, .66), X(1.3, .3), X(1.3, 1.6), X(-1.5, 1.6)]), mix(sole, SK.s, .55), .62) + fillP(path([K(-.4, -1.3), K(.3, -1.1), X(-.62, -.9), X(-.86, 0), X(-.62, .9), K(.3, 1.1), K(-.4, 1.3)]), SK.s, .5) + (cu > .05 ? stroke([X(-.35, -.7), X(-.1, 0), X(-.35, .7)], .02 * len * cu, mix(SK.s, E.ink, .25), .8) : ""));
+    let g = fillP(dd, view === "side" ? SK.f : sole) + clipped(dd, fillP(path([X(-1.5, .1), X(-.3, .5), X(.45, .66), X(1.3, .3), X(1.3, 1.6), X(-1.5, 1.6)]), mix(sole, SK.s, .55), .62) + fillP(path([X(-3, -1.2), X(-1, -1.2), X(-.72, 0), X(-1, 1.2), X(-3, 1.2)]), SK.s, .34) + (cu > .05 ? stroke([X(-.35, -.7), X(-.1, 0), X(-.35, .7)], .02 * len * cu, mix(SK.s, E.ink, .25), .8) : ""));
     g += fillP(path([X(-.3, -.5), X(.2, -.62), X(.6, -.3), X(.3, .02), X(-.2, .0)]), mix(sole, "#ffffff", .22), .75);
     return g + inkP(path(P, false), lw * (i ? .86 : .95));
   });
@@ -92,19 +92,19 @@ function one(view, st) {
   if (big) fold += stroke([[-.14, -.06], [-.06, -.035], [.02, -.045]].map(W), .008 * len, SK.s, .9) + stroke([[-.06, .47], [0, .485], [.05, .47]].map(W), .007 * len, SK.s, .9);
   if (adi) { const p = at(.62, .06), q = (a, b) => [p[0] + (d[0] * a + up[0] * b) * len, p[1] + (d[1] * a + up[1] * b) * len], sc = mix(SK.s, E.ink, .22); fold += stroke([q(-.09, .05), q(0, .01), q(.1, -.05)], .015 * len, sc) + stroke([q(-.05, -.0), q(.03, -.035), q(.09, -.075)], .011 * len, sc); }     // the scratch on his shin
   const legShape = fillP(all, lit) + clipped(all, ins), ink = inkP(path(outer, false), lw) + inkP(path(inner, false), lw);
-  const root = stroke(v.toes.map(([bx, by], i) => W([bx + (i ? -.012 : -.05), by + (i ? .034 : .06)])).concat([W([v.toes[4][0] + .02, v.toes[4][1] + .03])]), .011 * len, mix(SK.s, E.ink, .1), .75);     // the crease under the toes
+  const root = view === "side" ? "" : stroke(sample(v.toes.map(([bx, by], i) => W([bx + (i ? -.01 : -.03), by + (i ? .05 : .075)])).concat([W([v.toes[4][0] + .03, v.toes[4][1] + .02])]), 3), .012 * len, mix(SK.s, E.ink, .08), .7);     // the crease under the toes
   const toes = [4, 3, 2, 1, 0].map((i) => toeArt[i]).join("");
   // ---- dots and the drop ----
-  const n = st.dots ?? 0, dr = clamp(st.drop ?? 0), T0 = tips[0], sit = (() => { const best = [-.9, -.6, -.3, 0, .3, .6, .9].map((b) => T0.X(Math.sqrt(1 - b * b * .92), b)).reduce((a, b) => (b[1] < a[1] ? b : a)); return [lerp(best[0], T0.top[0], .35), best[1] + .02 * len]; })(), rD = .118 * len * (view === "front" ? .8 : view === "side" ? .8 : 1) * (adi ? .96 : 1);
+  const n = st.dots ?? 0, dr = clamp(st.drop ?? 0), T0 = tips[0], sit = (() => { const best = [-.9, -.6, -.3, 0, .3, .6, .9].map((b) => T0.X(Math.sqrt(1 - b * b * .92), b)).reduce((a, b) => (b[1] < a[1] ? b : a)); return [lerp(best[0], T0.top[0], .35), best[1] + .045 * len]; })(), rD = .114 * len * (view === "front" ? .8 : view === "side" ? .8 : 1) * (adi ? .96 : 1);
   let marks = ""; for (let i = 0; i < 5; i++) { if (i === 0 && dr > .02) continue; const a = clamp(n - i); if (a > 0) { const T = tips[i], p = view === "side" ? T.X(.45, -.35) : T.X(.22, -.06); marks += dot(p[0], p[1], T.r * (i ? .46 : .36), a, i * 3 + 1); } }
   const fall = st.dropFall ?? 0; if (dr > .02) marks += drop(sit[0], sit[1] + .9 * len * fall * fall, rD * sm(0, 1, dr) ** .6, { t, tremble: (st.tremble ?? .5) * (fall ? 0 : 1) });
   const AT = { bigToe: sit, drop: [sit[0], sit[1] - rD * .8], toes: tips.map((q) => q.X(.22, -.06)), heel: W([-.02, .48]), ankle: A, sole: W([-.12, .1]), instep: top[2], legEnd: from, dir: Math.atan2(d[1], d[0]) / D };
   if (st.log !== false) logLeg({ owner: `${st.owner ?? who}.${st.leg ?? "R"}`, fig: st.owner ?? who, hip: from, knee: from, ankle: A, heel: AT.heel, toe: T0.top, k: 1, headH: len, fwd: [-m, 0], fore: .5, edge: true });
-  return { leg: "", foot: toes + legShape + root + fold + ink, marks, at: AT };
+  return { leg: "", foot: legShape + fold + ink + toes + root, marks, at: AT };
 }
 
 // ---------- his own two feet (key-I4): typed for the foot at screen right, big toe = [0, 0]
-const OWN = { toes: [[-13, 78, 0, 14, 44, 40], [40, 100, 55, 12, 23, 24], [80, 116, 97, 40, 20.5, 22], [110, 134, 130, 72, 18.5, 20], [134, 152, 151, 112, 16, 18]],
+const OWN = { toes: [[-13, 78, 0, 10, 46, 45], [42, 100, 60, 8, 25.5, 28], [83, 118, 104, 38, 23, 26], [114, 138, 138, 74, 21, 24], [138, 158, 160, 118, 18.5, 21]],
   L: [[-55, 66], [-70, 125], [-72, 180], [-64, 238], [-62, 296], [-76, 350], [-95, 398], [-93, 430], [-78, 466], [-50, 492], [-32, 520], [-24, 580], [-20, 720]], R: [[166, 128], [152, 172], [145, 212], [122, 290], [102, 366], [106, 398], [138, 452], [186, 520], [232, 600], [262, 720]] };
 function own(st) {
   const x = st.x ?? 540, y = st.y ?? 1395, w = st.w ?? 620, z = w / 620 * 1.13, zy = z * .93, SK = adiSkin(), t = st.t ?? 0, lw = LWF(w * .75), cur = (i) => clamp(Array.isArray(st.curl) ? st.curl[i] : st.curl ?? 0), off = 103 * w / 620;
