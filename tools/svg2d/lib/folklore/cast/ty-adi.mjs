@@ -22,6 +22,12 @@
 //     slip       (CLOTH 31) two small hands from below. u 0..1 = the whole act: lifts the corner (.0-.25), slips the coin (.25-.55), lets go, smooths twice (.62-.95). corner, slot, smooth: [x, y] px (defaults fit TP.CLOTH).
 //                at.lift 0..1 (how far the corner is up), at.corner [x, y] (the cloth hangs here), at.coin [x, y, visible 0..1]: draw the cloth between front and hands
 //   bag({ x, y (knot), k, ang, fill 0..1, open 0..1 }) -> { svg, at: { mouth, mid } }
+//   ---- on the movement base (makeAdi / makeMama of LIB/folklore/base/people/toyol.mjs), made for this film: const mv = ADI_MOVES.lift({ a: mom, b: adi }), once;  per frame: f = mv.at(q), scene(f.people, f.solids, camera({ ...mv.cam, t })).svg
+//   mv.cam = the camera whose heads land on TP.VIEWS (k = px per hh). q = plain numbers, no clock but t: people breathe and blink with it. face, faceB = head options of a (Mama) and b (Adi). f.at(cam) -> px of the pose's points
+//     lift       (MORN 7)  q { t, up 0..1 (from her chest to high over her), turn 0..1 (a quarter with him), kick }       his arms fly
+//     warmHands  (HANDS 12) q { t, rub 0..1 (strength), blow 0..1 (he bends down and blows), look 0..1 (he looks up at her) }     f.at -> hands
+//     wind       (JARW 16) { a: adi } q { t, wind 0..3 (turns of the string round the lid), pull 0..1 (pulls it tight, leans back), stone null | 0..1 (0 = the stone on the floor beside him, 1 = on the lid) }     f.at -> string (his hand), stone [x, y] middle of the stone
+//     hugKneel   (JETTY 25) = MOVES.hugKneel with the pair's numbers; q { t } 0..5.6 (falls round her neck at 1.4-2.4)
 //   Pure functions of their numbers: no state, no random, no clock.
 // ===================================================================
 import * as TY from "../../legend-toy-look.mjs";
@@ -29,6 +35,11 @@ import * as TP from "../../legend-toy-plan.mjs";
 import * as LZ from "../../legend-lz-look.mjs";
 import * as HD from "./lz-hands.mjs";
 import { adiHead, ADI_EXPR, blinkAt, path, sample, tubePts, R1, sm, LW, fillP, line, inkP, stroke, brush, blob, clipped, rimIn } from "./ty-adi-head.mjs";
+import { MOVES } from "../base/moves.mjs";
+import { kneelTall } from "../base/moves-pair.mjs";
+import { standing } from "../base/stand.mjs";
+import { reach, surf, within, solved } from "../base/figure.mjs";
+import { add, sub, mul, unit, mv, Ry } from "../../kit/skeleton.mjs";
 export { adiHead, ADI_EXPR, blinkAt };
 const { M, E, lerp, clamp, mix, uid, hash } = TY, D = Math.PI / 180, TAU = Math.PI * 2;
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -214,4 +225,51 @@ export function adiAt(pose, t, stF, hF = () => ({})) {
   const past = (q) => { const p = S(q), z = hF(q) ?? {}; return { x: p.x ?? 0, y: p.y ?? 0, yaw: z.yaw ?? 0, roll: z.roll ?? 0 }; }; void a0;
   return adi(pose, st, st.x === undefined ? h0 : { ...h0, past });
 }
-void TP;
+
+// ================================================================ MOVES OF THIS FILM on the movement base (all numbers in hh; one unit = Mama's head)
+const SD = { L: 1, R: -1 }, sides = ["L", "R"], go3 = (yaw, v) => mv(Ry(yaw), v), look3 = (o, f = {}) => ({ look: [0, 0], ...f, ...o }), L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+const sitting = (P, o) => { const p = P.prop, kn = p.hip - p.knee, ft = (e) => ({ ball: [e, 0.12, kn * .98 + .22 * p.foot], planted: false, pitch: 16 }); return standing(P, { t: o.t, yaw: o.yaw, pos: o.pos, face: o.face, pose: { root: [0, o.seat + (P.kind === "child" ? .26 : .33), 0], pitch: o.pitch ?? 3, bend: o.bend ?? 4, side: o.side ?? 0, twist: o.twist ?? 0, feet: { L: ft(p.hw * 1.35), R: ft(-p.hw * 1.35) }, legPole: [.25, .9, .6], breath: Math.sin(o.t * 1.8 + (o.seed ?? 0)), breathAmp: .02, head: o.head } }); };
+export const ADI_MOVES = {
+  lift({ a, b, face, faceB }) {
+    const pa = a.prop, pb = b.prop;
+    return { id: "lift", dur: 2, fast: true, cam: { x: 607, y: 2335, k: 250, yaw: 0 }, at(q = {}) {
+      if (typeof q === "number") q = { t: q, up: ease(q / 1.1), turn: ease((q - .2) / 1.6) };
+      const { t = 0, up = 1, turn = .5, kick = 1 } = q, yaw = lerp(86, 56, turn), X = (v) => go3(yaw, v), br = Math.sin(t * 2), H = lerp(1.15, 3.04, up) + .04 * Math.sin(t * 3.1), z = lerp(.92, 1.0, up);
+      const A = standing(a, { t, yaw, pos: [0, 0, 0], stance: pa.hw * 1.6, face: look3(face, { look: [.4, -.7], blink: blinkAt(t, 4) }), pose: { root: [0, pa.hip - .02, -.06 * up], pitch: -3 * up, bend: -5 * up, head: { nod: -15 * up, yaw: -16 }, breath: br, breathAmp: .02 } });
+      const B = standing(b, { t, yaw: yaw + 180, pos: add([0, 0, 0], X([0, H, z])), face: look3(faceB, { look: [-.4, .6], blink: blinkAt(t, 8) }) });
+      B.pose = { ...B.pose, root: [0, pb.hip, 0], feet: Object.fromEntries(sides.map((S) => [S, { ball: [SD[S] * pb.hw * 1.4, .18 + .1 * SD[S] * kick * Math.sin(t * 7), -.1 - .16 * up + .1 * SD[S] * kick * Math.sin(t * 7)], planted: false, pitch: 34 }])), pitch: 12 * up, bend: 4, side: 2 * Math.sin(t * 3), head: { nod: 6 * up, yaw: 52, tilt: 4 * Math.sin(t * 2.6) }, breath: br, breathAmp: .02 }; B._s = null;
+      for (const S of sides) { const sd = SD[S], g = surf(B, pb.shoulder - .5, 180 + sd * 98, .1), r = within(A, S, { p: g.p, aim: X([-sd * .2, .75, .55]), palm: mul(g.n, -1), pose: "chest", pole: [.8, -.7, .1] }); reach(A, S, r.p, r);
+        const s = solved(B).J["shoulder" + S], fl = .1 * Math.sin(t * 5 + sd), w = within(B, S, { p: add(s, go3(yaw + 180, [sd * 1.12, lerp(-.3, .42, up) + fl * sd, .34])), aim: go3(yaw + 180, [sd, .35 * up, .15]), palm: go3(yaw + 180, [0, -.3, 1]), pose: "palm", pole: [.4, -.8, -.2] }); reach(B, S, w.p, w); }
+      return { people: [A, B], solids: [], at: (cam) => ({}) };
+    } };
+  },
+  warmHands({ a, b, face, faceB }) {
+    const seat = 1.62;
+    return { id: "warmHands", dur: 4, fast: true, cam: { x: 548, y: 2262, k: 320, yaw: 0 }, at(q = {}) {
+      if (typeof q === "number") q = { t: q, rub: ease((q - .3) / .5) * (1 - ease((q - 1.8) / .4)), blow: ease((q - 1.4) / .5) * (1 - ease((q - 2.4) / .5)), look: ease((q - 2.4) / .6) };
+      const { t = 0, rub = 1, blow = 0, look = 0 } = q, rb = rub * .09 * Math.sin(t * 9), p = [-.1, seat + 1.06 + .1 * blow, .98];
+      const A = sitting(a, { t, yaw: -27, pos: [.92, 0, 0], seat, seed: 3, side: 1, bend: 7, face: look3(face, { look: [-.6, .35], blink: blinkAt(t, 4) }), head: { nod: 8, yaw: -7, tilt: 3 } });
+      const B = sitting(b, { t, yaw: 30, pos: [-.8, 0, .05], seat, seed: 8, pitch: 3 + 6 * blow, bend: 5 + 12 * blow, face: look3(faceB, { look: [lerp(.5, .7, look), lerp(.6, -.6, look)], blink: blinkAt(t, 8) }), head: { nod: lerp(7, -9, look) + 8 * blow, yaw: 8, tilt: -3 * look } });
+      const put = (st, S, v, r) => { const w = within(st, S, { p: add(p, v), pose: "cover", ...r }); reach(st, S, w.p, w); };
+      put(A, "R", [.02, -.05, -.07], { aim: [-1, .12, .25], palm: [0, .2, 1], pole: [.5, -.9, -.2] }); put(A, "L", [.05, .0, .04], { aim: [-1, .1, .1], palm: [0, .2, -1], pole: [.6, -.9, -.1] });
+      put(B, "L", [.0 + rb, .04, -.17], { aim: [1, .14, .1], palm: [0, 0, 1], pole: [.6, -.9, -.2] }); put(B, "R", [-.04 - rb, .0, .16], { aim: [1, .1, -.12], palm: [0, 0, -1], pole: [.6, -.9, .1] });
+      return { people: [A, B], solids: [], at: (cam) => ({ hands: cam.px(p).slice(0, 2) }) };
+    } };
+  },
+  wind({ a, face }) {
+    const pa = a.prop, K = kneelTall(pa, 52), J = [.98, .5], R = .56;   // the jar stands before him to his left; lid at hh LID over the floor
+    return { id: "wind", dur: 4, fast: true, cam: { x: 334, y: 1612, k: 210, yaw: 0, tilt: .12 }, lid: 1.42, at(q = {}) {
+      if (typeof q === "number") q = q < 2.2 ? { t: q, wind: 3 * ease(q / 1.8), pull: ease((q - 1.7) / .35) } : { t: q, wind: 3, pull: 1 - ease((q - 2.2) / .3), stone: ease((q - 2.5) / 1.1) };
+      const { t = 0, wind = 0, pull = 0, stone = null } = q, yaw = 38, lid = 1.42, st = stone === null ? 0 : 1, su = st ? ease(stone) : 0, ph = wind * TAU, low = st * (1 - ease(su * 2.2)), br = Math.sin(t * 1.9);
+      const A = standing(a, { t, yaw, pos: [.24, 0, -.08], face: look3(face, { look: [.5, .6], blink: blinkAt(t, 8) }), pose: { ...K, pitch: 14 - 18 * pull + 14 * low, bend: 13 - 10 * pull + 10 * low, twist: -14 * low, head: { nod: 10 + 6 * low, yaw: 6, tilt: 3 * Math.sin(ph) * (1 - st) }, breath: br, breathAmp: .02 } });
+      // the hand with the string runs round the neck of the jar (behind it the string is passed on: the hand stays on his side of it), the other one holds the lid
+      const w = [J[0] + R * .92 * Math.cos(ph + 2.4), lid - .06 + .05 * Math.sin(ph), J[1] + R * .8 * Math.sin(ph + 2.4)], tight = add([J[0] - .95, lid + .22, J[1] + .35], [0, 0, 0]), sp = L3([.1, .52, 1.05], [J[0], lid + .3, J[1]], su), S0 = add(sp, [0, .55 * Math.sin(Math.PI * su), 0]);
+      const X = (v) => go3(yaw, v), put = (S, r) => { const z = within(A, S, r); reach(A, S, z.p, z); return z.p; }; let rope = w;
+      if (st) { put("L", { p: add(S0, [.3, -.08, .1]), aim: unit([-.2, -.3, .8]), palm: unit([-1, .3, 0]), pose: "hold", pole: [.7, -.6, -.2] }); put("R", { p: add(S0, [-.33, -.08, .06]), aim: unit([.3, -.3, .8]), palm: unit([1, .3, 0]), pose: "hold", pole: [.7, -.6, -.2] }); }
+      else { put("L", { p: L3([J[0] - .1, lid + .1, J[1] + .12], [J[0] - .52, lid + .1, J[1] + .5], pull), aim: X([.1, -.15, 1]), palm: [0, -1, 0], pose: "cover", pole: [.8, -.6, -.2] }); rope = put("R", { p: L3(w, tight, pull), aim: X([.35, -.1, 1]), palm: X([.3, -1, 0]), pose: "grip", pole: [.8, -.6, -.2] }); }
+      return { people: [A], solids: [], at: (cam) => ({ string: cam.px(rope).slice(0, 2), stone: cam.px(S0).slice(0, 2), lid: cam.px([J[0], lid, J[1]]).slice(0, 2), foot: cam.px([J[0], 0, J[1]]).slice(0, 2) }) };
+    } };
+  },
+  hugKneel(o) { const m = MOVES.hugKneel(o); return { ...m, cam: { x: 528, y: 1500, k: 215, yaw: 156 }, at: (q = {}) => { const f = m.at(typeof q === "number" ? q : q.t ?? 3); return { ...f, at: () => ({}) }; } }; },
+};
+void TP; void sub;

@@ -6,10 +6,10 @@ import { execFileSync } from "node:child_process";
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import { adiHead, ADI_EXPR } from "./ty-adi-head.mjs";
-import { adi, adiAt } from "./ty-adi.mjs";
+import { adi, adiAt, ADI_MOVES } from "./ty-adi.mjs";
 import { makeAdi, makeMama } from "../base/people/toyol.mjs";
 import { MOVES } from "../base/moves.mjs";
-import { camera, scene } from "../base/figure.mjs";
+import { camera, scene, resetIds } from "../base/figure.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/toyol/design/ref/";
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
@@ -25,6 +25,22 @@ const neck = (h, k) => { const [x, y] = h.at.neckTop; return `<path d="M${x - .1
 const bust = (o) => { const h = adiHead({ t: 1, ...o }); return h.back + neck(h, o.k) + h.front; };
 // 31 with stand-ins: bowl, cloth with a lifting corner, coin
 const slipSet = (u) => { const a = adi("slip", { u }), [cx, cy] = a.at.corner, M = TY.M, k = `stroke="#0f0e14" stroke-width="7" stroke-linejoin="round"`, c = a.at.coin; return `<rect x="-99" y="400" width="1400" height="1700" fill="${M.wood}"/><ellipse cx="560" cy="1200" rx="310" ry="190" fill="${M.bowlW}" ${k}/><ellipse cx="560" cy="1170" rx="262" ry="140" fill="${M.bowlWD}" ${k}/>` + a.back + (c[2] ? `<ellipse cx="${c[0] - 6}" cy="${c[1] - 6}" rx="36" ry="34" fill="${M.silver}" ${k}/>` : "") + a.front + `<path d="M300 1060Q560 960 830 1060Q900 1200 830 1350Q640 1400 470 1370Q${(cx + 470) / 2 + 20} ${(cy + 1370) / 2} ${cx} ${cy}Q${cx - 30} ${(cy + 1060) / 2 + 30} 300 1060Z" fill="${M.cloth}" ${k}/>` + a.hands; };
+const JR = { x: 540, y: 1318, w: 250, h: 298 }, jarOf = (j) => `<path d="M${j.x - j.w * .42} ${j.y + 6}Q${j.x} ${j.y - 12} ${j.x + j.w * .42} ${j.y + 6}Q${j.x + j.w * .62} ${j.y + j.h * .45} ${j.x + j.w * .3} ${j.y + j.h}H${j.x - j.w * .3}Q${j.x - j.w * .62} ${j.y + j.h * .45} ${j.x - j.w * .42} ${j.y + 6}Z" fill="${TY.M.jar}" stroke="#0f0e14" stroke-width="6"/>`;
+const HE = (v) => TP.VIEWS[v].heads.adi, sm01 = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); }, dot = (p, r = 15) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${TY.M.glassB}" stroke="#0f0e14" stroke-width="5"/>`;
+// the moves as the shots use them: t in seconds from the move's start
+const throwIt = (t) => { const a = adiAt("jarThrow", t, (q) => ({ ...HE("JARW"), jar: JR, u: Math.min(1, Math.max(0, (q - .05) / .55)) })); return a.back + jarOf(JR) + a.front + a.hands; };
+const flickIt = (t) => { const a = adiAt("kneelPlay", t, (q) => ({ ...HE("FLICK"), floor: 1500, shake: .8, flick: Math.min(1, Math.max(0, (q - .1) / .55)) })), f = Math.max(0, t - .34); return a.svg + dot([a.at.flick[0] + f * 900, 1500 - 14]); };
+const backIt = (t) => adiAt("kneelPlay", t, (q) => ({ ...HE("FLICK"), floor: 1500, shake: .8, back: Math.min(1, Math.max(0, (q - .05) / .5)), bag: .2 })).svg;
+const tearIt = (t) => { const a = adiAt("chest", t, (q) => ({ ...HE("NECK"), u: Math.min(1, Math.max(0, q / .32)), tear: Math.min(1, Math.max(0, (q - .33) / .4)) })), f = t - .33 - .4 * .35; return a.svg + (f > 0 ? dot([a.at.mouth[0] + 60 * f, a.at.mouth[1] + 1600 * f * f], 28) : ""); };
+const reachIt = (t) => { const u = sm01(0, .7, t); return adi("reach", { k: 300, t, from: [-140, 1960], to: [90 + 150 * u, 1640 - 250 * u], hand: "relax", handTo: "open", u: sm01(.2, .6, t), aim: -48, stretch: u }).svg; };
+const slipIt = (t) => slipSet(Math.min(1, t / .8)), blinkIt = (t) => { const a = adiAt("inBed", t, () => HE("BED"), (q) => ({ look: [.2 + .7 * sm01(.1, .25, q), -.1], yaw: 22 + 16 * sm01(.2, .5, q) })); return a.back + a.front + a.hands; };
+const ROWS = [["throw on the jar", "sun", [40, 860, 720, 1000], throwIt], ["flick", "moon", [0, 860, 560, 778], flickIt], ["relief", "sun", [-60, 860, 560, 778], backIt], ["bag tears", "moon", [180, 560, 720, 1000], tearIt], ["reach", "moon", [-60, 1200, 520, 722], reachIt], ["slip (all of it)", "moon", [130, 760, 860, 1194], slipIt]];
+// ---------- the board for limbgate and headcheck: every pose over its whole range, 2.4 s each
+const seg = (t) => Math.min(1, t / 2), G0 = [["inBed", blinkIt], ["turned", (t) => adiAt("turned", t, () => HE("BED")).svg], ["sideSleep", (t) => adiAt("sideSleep", t, () => HE("WALL")).svg], ["face", (t) => adiAt("face", t, () => HE("EYES")).svg], ["jarThrow", throwIt], ["flick", flickIt], ["relief", backIt], ["chest", tearIt], ["reach", reachIt], ["slip", (t) => adi("slip", { u: seg(t) }).svg], ["crackEye", (t) => adiAt("crackEye", t, () => HE("CRACK")).svg]];
+let KID, MOM; const pairOf = (n, o = {}) => { KID ??= makeAdi(); MOM ??= makeMama(); const m = ADI_MOVES[n](n === "wind" ? { a: KID } : { a: MOM, b: KID, ...o }); return (t) => scene(m.at(t).people, [], camera(m.cam)).svg; };
+for (const n of ["lift", "warmHands", "wind", "hugKneel"]) G0.push([n, (t) => (G0[n] ??= pairOf(n))(t)]);
+export const TIMELINE = G0.map(([id], i) => ({ id, at: i * 2.4, end: i * 2.4 + 2.4 })), DUR = G0.length * 2.4;
+export function draw(t) { TY.resetIds(); resetIds(); TY.mood("moon"); const i = Math.min(G0.length - 1, Math.floor(t / 2.4)); return `<svg viewBox="0 0 1080 1920">${TY.defs()}${G0[i][1](t - i * 2.4)}</svg>`; }
 const SHEETS = {
   async heads() {
     TY.mood("morning"); let s = ""; const N = { side: 1, col: TY.E.moonRim, a: .9 };
@@ -70,6 +86,28 @@ const SHEETS = {
     C(3, [60, 880, 540, 675], "moon", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, flick: .1, rim: N }).svg); C(4, [-40, 880, 540, 675], "sun", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, back: 1, bag: .2 }).svg);
     C(5, [40, 1000, 640, 800], "sun", () => adi("jarThrow", { ...he("JARW"), t: 1, u: 1, jar: J }).svg); C(6, [130, 860, 860, 1070], "moon", () => slipSet(.34)); C(7, [130, 860, 860, 1070], "moon", () => slipSet(.82));
     await sheet("adi-zoom2", 1800, 1120, s);
+  },
+  async motion() {   // 12 fps, one row per move
+    const w = 180, h = 250, n = 10; let s = ""; ROWS.forEach(([name, mood, box, f], r) => { for (let i = 0; i < n; i++) { TY.mood(mood); s += cell(i * w, r * h, w, h, f(i / 12), i ? "" : name, box, TY.M.wall); } });
+    await sheet("adi-motion", w * n, h * ROWS.length, s, +(process.env.MAX ?? 1200));
+  },
+  async hugs() {
+    const kid = makeAdi(), mom = makeMama(); let s = ""; TY.mood("sea"); let i = 0;
+    for (const cheek of [1]) { const m = ADI_MOVES.hugKneel({ a: mom, b: kid, cheek, face: { expr: "laugh" }, faceB: { expr: "laugh" } }), f = m.at(3.4); for (const y of [0, 40, 80, 120, 160, 200, 240, 280, 320]) { s += cell((i % 9) * 200, Math.floor(i / 9) * 300, 200, 300, scene(f.people, f.solids, camera({ x: 100, y: 280, k: 52, yaw: y })).svg, `cheek ${cheek} yaw ${y}`); i++; } }
+    const warm = ADI_MOVES.warmHands({ a: mom, b: kid }), g = warm.at({ t: 1, rub: 1 }); TY.mood("soft"); s += cell(0, 600, 800, 700, scene(g.people, [], camera({ ...warm.cam })).svg, "", [100, 900, 500, 437]);
+    const te = MOVES.table({ a: kid }).at(3), tk = MOVES.stand({ a: kid }).at(1); [[te, 25], [tk, 10], [tk, 150]].forEach(([f, y], j) => { s += cell(j * 460, 1300, 460, 520, scene(f.people, [], camera({ x: 230, y: j ? 1090 : 1080, k: 240, yaw: y, tilt: .06 })).svg, "k 240 yaw " + y); });
+    const w = ADI_MOVES.wind({ a: kid }); [[{ t: 1, wind: .3 }], [{ t: 1, wind: .75 }], [{ t: 1, wind: 3, pull: 1 }], [{ t: 1, stone: 0 }], [{ t: 1, stone: 1 }]].forEach(([q], j) => { const f = w.at(q), c = camera(w.cam), a = f.at(c); s += cell(800 + (j % 3) * 330, 600 + Math.floor(j / 3) * 350, 330, 350, scene(f.people, [], c).svg + `<rect x="${a.lid[0] - 125}" y="${a.lid[1]}" width="250" height="290" fill="#96543a" opacity=".6"/><circle cx="${a.string[0]}" cy="${a.string[1]}" r="9" fill="red"/>` + (q.stone != null ? `<ellipse cx="${a.stone[0]}" cy="${a.stone[1]}" rx="85" ry="55" fill="#8a8078" opacity=".8"/>` : ""), "wind " + JSON.stringify(q), [100, 900, 760, 806]); });
+    await sheet("hugs", 1800, 1820, s);
+  },
+  async pair() {
+    const kid = makeAdi(), mom = makeMama(), w = 360, h = 640; let s = "", i = 0; const V = TP.VIEWS;
+    const marks = (v) => Object.values(V[v].heads).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="14" fill="none" stroke="#0ff" stroke-width="5"/>`).join("");
+    const put = (name, mood, view, mv, q, state = 0, o = {}) => { TY.mood(mood); mom.state = state; const f = mv.at(q), c = camera({ ...mv.cam, ...o }); s += cell((i % 5) * w, Math.floor(i / 5) * h, w, h, scene(f.people, f.solids, c).svg + marks(view) + (o.extra?.(f, c) ?? ""), name, [0, 0, 1080, 1920], TY.M.wall); i++; };
+    const lift = ADI_MOVES.lift({ a: mom, b: kid, face: { expr: "laugh" }, faceB: { expr: "laugh" } }), warm = ADI_MOVES.warmHands({ a: mom, b: kid, face: { expr: "kindLie" }, faceB: { expr: "worried" } }), blow = ADI_MOVES.warmHands({ a: mom, b: kid, face: { expr: "kindLie" }, faceB: { expr: { name: "breatheOut", open: .3 } } }), hug = ADI_MOVES.hugKneel({ a: mom, b: kid, face: { expr: "laugh" }, faceB: { expr: "laugh" } });
+    put("7 start", "morning", "MORN", lift, { t: 0, up: 0, turn: 0 }); put("7 up, .4", "morning", "MORN", lift, { t: .8, up: 1, turn: .4 }); put("7 turned", "morning", "MORN", lift, { t: 1.6, up: 1, turn: 1 });
+    put("12 rubs", "cold", "HANDS", warm, { t: 1, rub: 1 }, 2); put("12 blows", "cold", "HANDS", blow, { t: 2, rub: 0, blow: 1 }, 2); put("12 looks up", "cold", "HANDS", warm, { t: 3, rub: 0, look: 1 }, 2);
+    put("25 runs", "sea", "JETTY", hug, 1.2, 1); put("25 falls", "sea", "JETTY", hug, 1.9, 1); put("25 holds", "sea", "JETTY", hug, 3.4, 1);
+    await sheet("pair", 1800, 1280, s, +(process.env.MAX ?? 1200));
   },
   async base() {
     TY.mood("soft"); const kid = makeAdi(), mom = makeMama(), w = 225, h = 400; let s = "", i = 0;
