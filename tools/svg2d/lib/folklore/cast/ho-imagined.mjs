@@ -9,7 +9,7 @@
 //   Good numbers: draw one group per sound he hears: pillars 0-.6 s, beams .3-.9, floor .5-1.1, blind .9-1.4, screens 1-1.6, people 1.3-2.2. tear 0 -> 1 in about .9 s (slit .2 s, then wide).
 //   Everything stays clear of Hoichi's place at HP.VIEWS.HALL (he sits before the middle aisle).
 // silkPeople(list, u, t) -> svg of single gold people [[x (floor), y (floor), k, "man" | "lady", dir 1 | -1, "sit" | "walk"], ...]
-// Size: 45 KB whole, 95 while it tears.
+// Size: hall 165 KB, 175 while it tears (plus court("rows") 225 under it), pass 70.
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import { R1, sm, mid, curve, open, poly, fill, line, G, precision } from "./ho-dead.mjs";

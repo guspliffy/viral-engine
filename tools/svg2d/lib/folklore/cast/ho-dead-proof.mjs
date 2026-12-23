@@ -44,7 +44,7 @@ const J = {
     await sheet("imagined", 1600, 1422, s, 1600);
   },
   async ears() {
-    let s = `<svg x="0" y="0" width="560" height="560" viewBox="290 480 270 270"><image width="756" height="1344" href="data:image/jpeg;base64,${readFileSync(join(REF, "key-I7-google-v4.jpg")).toString("base64")}"/></svg>`;
+    let s = `<svg x="0" y="0" width="560" height="560" viewBox="370 640 330 330"><image width="756" height="1344" href="data:image/jpeg;base64,${readFileSync(join(REF, "key-I7-google-v4.jpg")).toString("base64")}"/></svg>`;
     const V1 = V.EAR, V2 = V.STONE; s += cell(560, 0, 340, 560, "L 460", () => { const e = ear("L", { x: 168, y: 278, size: 460, t: 1 }); console.log("ear", kb(e.over)); return e.under + e.over; }) + cell(900, 0, 340, 560, "R 460", () => { const e = ear("R", { x: 168, y: 278, size: 460, t: 1, glow: .4 }); return e.under + e.over; }) + cell(1240, 0, 360, 560, "in his hands (29)", () => { const g = glowInHands({ x: 178, y: 280, r: 90, t: 1 }); return g.under + D.both("M40 330q60-90 130-60q20 60-20 110zM320 320q-60-80-120-50q-20 60 10 120z", 5, HO.M.rust) + g.over; });
     s += cell(0, 560, 800, 800, "35", () => { const e = earsOnSilk({ ears: [V1.ear, V1.ear2], stoneTop: V1.stoneTop, t: 1 }); console.log("silk", kb(e.under + e.over)); return ground() + stone(820, V1.stoneTop - 30, 800, 700, HO.M.stone) + e.under + e.over; }, "400 860 680 680") + cell(800, 560, 800, 800, "34", () => { const e = earsOnSilk({ ears: V2.ears, stoneTop: V2.stoneTop, t: 1 }), c = D.court("stone", { t: 1 }); return ground() + c.back + stone(545, 1100, 900, 800, HO.M.stone) + e.under + e.over; }, "165 640 760 760");
     await sheet("ears", 1600, 1360, s, 1600);

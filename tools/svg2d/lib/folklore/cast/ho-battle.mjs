@@ -8,7 +8,7 @@
 //      "drown" (11): the same sea close, for HP.VIEWS.DROWN; the front wave line lies at y 1090 left, 1330 right (under the samurai's chest)
 // sink({ x, y (head centre at u 0), k, u: 0..1, t, seed }) -> { back, front, at: { head, hand } }     order: b.behind, s.back, s.front, samurai, b.over
 //      the warrior with the broken gold blade: u 0 chest deep, arm up, mouth open | .35 water at his eyes | .6 only the blade and the arm | .85 only the hand | 1 gone: a ring of foam, bubbles. Shot 11: x, y, k = HP.VIEWS.DROWN.warrior, u linear over about 1.7 s (it eases itself)
-// Size: song about 120 KB, drown 90, sink 30.
+// Size: song about 145 KB, drown 130, sink 37.
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import * as HP from "../../legend-ho-plan.mjs";

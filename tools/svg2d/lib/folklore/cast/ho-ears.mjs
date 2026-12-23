@@ -8,7 +8,8 @@
 //      35: V = HP.VIEWS.EAR: ears: [V.ear, V.ear2], stoneTop: V.stoneTop      (the big one = L, it opens toward the samurai; the small one = R, it lies)
 //      order: stone, s.under (silk, light), the glove's far part, s.over (the ears), the glove's near part. tremble = loudness of his voice 0..1.
 // glowInHands({ x, y, r, t, a }) -> { under, over } (29): under = behind the iron fingers: a warm core; over = a breath of light on them. No ear is seen.
-// Size: 14 KB an ear, 40 KB earsOnSilk.
+//      glow also turns the skin from his own ear colour (0) to lamp gold (1).
+// Size: 6 KB an ear, 18 KB earsOnSilk.
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import * as HP from "../../legend-ho-plan.mjs";
@@ -22,7 +23,7 @@ const OUT = [[-.225, -.02], [-.228, -.16], [-.2, -.3], [-.125, -.42], [0, -.487]
 const CAV = [[.03, .0], [-.035, -.022], [-.1, -.062], [-.14, -.15], [-.13, -.26], [-.072, -.355], [.02, -.402], [.125, -.388], [.2, -.312], [.232, -.195], [.218, -.065], [.18, .055], [.138, .16], [.082, .232], [.016, .258], [-.048, .24], [-.07, .2], [-.05, .16], [-.052, .115], [-.085, .075], [-.13, .055], [-.095, .03], [-.03, .024]];
 export function ear(side = "L", o = {}) {
   const x = o.x ?? 540, y = o.y ?? 960, z = o.size ?? 440, r = o.rot ?? 0, t = o.t ?? 0, tr = clamp(o.tremble ?? 0), m = side === "R" ? -1 : 1, fk = .5 + .5 * Math.sin(t * 1.7), gl = clamp((o.glow ?? .8) * (.93 + .07 * fk) + tr * .16 * Math.sin(t * 31) + tr * .1 * Math.sin(t * 47 + 1), 0, 1.15); precision(z > 200 ? 10 : 2);
-  const P = ([a, b]) => { const p = rot([a * m * z, b * z], r); return [x + p[0], y + p[1]]; }, Q = (l) => l.map(P), W = clamp(z * .0165, 2.4, 7.4), hot = (c, u) => mix(c, E.flameCore, clamp(u * gl)), gold = (c, u) => mix(c, E.halo, clamp(u * gl)), base = hot(gold(mix(E.ear, E.earL, .55), .18), .2), lit = hot(E.earL, .62), sh = gold(mix(E.ear, E.earD, .3), .3), deep = gold(mix(E.earD, E.ear, .12), .25), ln = mix(E.earD, E.ink, .5);
+  const P = ([a, b]) => { const p = rot([a * m * z, b * z], r); return [x + p[0], y + p[1]]; }, Q = (l) => l.map(P), W = clamp(z * .0165, 2.4, 7.4), hot = (c, u) => mix(c, E.flameCore, clamp(u * gl)), gold = (c, u) => mix(c, E.flame, clamp(u * gl)), base = hot(gold(mix(E.ear, E.earL, .6), .42), .3), lit = hot(gold(E.earL, .16), .66), sh = gold(mix(E.ear, E.earD, .3), .46), deep = gold(mix(E.earD, E.ear, .12), .25), ln = mix(E.earD, E.ink, .5);
   const dO = curve(Q(OUT)), dC = curve(Q(CAV)), id = uid("e"), idc = uid("e"), g1 = uid("g"), hole = P([-.015, .1]);
   let s = fill(curve(Q([[.06, -.53], [.24, -.45], [.34, -.28], [.34, -.06], [.27, .1], [.21, .28], [.14, .42], [.02, .52], [-.05, .5], [.05, .43], [.12, .3], [.165, .16], [.235, .02], [.272, -.14], [.255, -.28], [.19, -.385], [.11, -.44]])), sh, .8);   // the rim turns away
   s += fill(curve(Q([[-.185, -.04], [-.195, -.16], [-.168, -.28], [-.105, -.385], [.0, -.448], [.11, -.448], [.2, -.385], [.25, -.28], [.262, -.16], [.243, -.21], [.215, -.31], [.135, -.4], [.02, -.42], [-.085, -.37], [-.15, -.265], [-.16, -.15], [-.125, -.06]])), lit) + line(open(Q([[-.18, -.2], [-.15, -.3], [-.09, -.385], [-.01, -.43], [.06, -.44]])), W * .7, hot(E.flameCore, 1), .9);
