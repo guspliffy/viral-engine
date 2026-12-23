@@ -1,0 +1,86 @@
+# Which horror sound fits where: event | moods | ids. Input of tools/sound/shelf.mjs --build. Ids are those of assets/sfx/ai,
+# assets/music/ai and the wendigo notes; the real recordings (assets/sfx/real) and the cues (assets/music/cues) carry their own event and moods.
+# Moods: uneasy (something is wrong) closer (it comes) shock (now) chase (run) body (disgust) grief (sad) warm (before, after) place (background).
+# Jonny, 22 Dec 2026: never in folklore (old PotatoBrawl sounds, cartoon sounds, hums). shelf.mjs refuses these.
+BANNED | - | thud thud-soft cushion-poof put-down put-down-glass latch-click hero-hit knock warm-resolve dundun blep slowmo-air flare fingertip-catch cookie-scrape screen-crack skull-hum fridge-hum sit grab hit-wood hit-glass door-open door-creak chop cloth
+# ---- effects
+door | uneasy closer | wood-door-creak dr-gate-creak wooden-gate vl-door-creak wl-closet hr-cupboard-creak bs-creak hs-shoji-slide hk-hatch
+door | closer | bs-latch dr-keyhole-click vl-key-lock ax-bolt cl-lock wa-chain
+door | shock | door-slam wl-slam kr-door-burst ks-bar golem-door-split shutters wl-window iron-slam s2-lid
+door | closer shock | dr-knock bs-knock wl-knock bus-wood
+house | uneasy closer | ax-creak vl-attic-creak vl-house-creak hut-groan hs-knee-creak s2-floor iz-woodtick ax-hook bus-creak kr-basket-creak dr-mattress-creak bs-chair cl-tatami
+house | uneasy | bs-cups plates-clink bowl-scrape wa-mailbox cage-rattle ax-panel
+house | uneasy place | cl-room bs-room hk-room
+house | warm place | cl-kettle cg-bubble cl-morning
+steps | closer | heavy-stair wl-steps step-wood step-grass step-concrete step-carpet bs-steps vl-platform-step kr-hoof-stairs golem-step golem-attic-thud re-paper-steps iz-barestep gh-wetstep
+steps | chase | wl-snowrun village-rush iz-handsfeet hooves-gallop
+fall | shock body | iz-bodyfall sack-thump bone-sack-drop bus-thud mortar-thud
+fall | shock | golem-crumble golem-cart-crash jg-gravel hs-cup-break re-ring-floor coin-jar pot-bang bs-clang
+drag | closer body | jg-tatami sack-bulge bag-drag tk-wet-slide s2-sack
+body | body shock | iz-knuckle s2-neck iz-combsnap iz-grapeburst cg-egg-crack teeth-snap iz-hairrip iz-jawclick bone-clack-earth bony-clap
+body | body closer | iz-nailskin iz-clawclose iz-hairfinger tm-hairwood dr-hair-hiss iz-drool iz-stickyfold iz-smackslurp tm-lick tm-smack tm-chew tm-crunch tm-burp golem-clay-squelch re-skin-crackle iz-handrub iz-ricepalm sip crunch
+body | closer uneasy | heartbeat bus-heart
+body | warm grief | iz-handlaid iz-kiss
+breath | closer uneasy | low-breath dr-breath bb-breath wl-breath cl-breath bs-breath yo-breath kr-breath-wet iz-wetbreath sniff iz-sniff s2-scared iz-breath-out
+breath | uneasy | iz-sleepbreath bus-breath snore s2-sleep
+breath | shock | re-gasp iz-gasp surface-gasp
+breath | warm | s2-happy
+voice | shock chase | bs-shriek witch-shriek tk-shriek iz-scream jg-scream cg-scream
+voice | grief uneasy | bs-sob hr-sob bs-keen-far cg-cry-far iz-newborn
+voice | closer shock | cg-cackle iz-noselaugh men-laugh
+voice | body | wet-cough
+creature | closer shock | kr-growl kr-roar bear-growl bear-huff wolf-snarl zombie-groan pig-grunt
+creature | uneasy | wolf-howl owl-hoot raven-caw ks-hyena-laugh ks-hyena-far tk-dogs dog-bark s2-beak mp-purr
+creature | shock closer | tk-wings wing-flap
+creature | body uneasy | vl-fly iz-crawl
+creature | place warm | tk-rooster rooster-crow sheep-bleat sheep-bells ks-hens birds-peck s2-larks iz-birds
+scrape | closer uneasy | bs-nails-wood bs-nails-glass iz-claw-stone iz-claw-tap tk-tik mp-tile-tap mp-scratch hs-paper-tap dr-brush-scrape dr-cloth-rasp iz-rockgrind iz-vine jg-wire re-bamboo-creak
+blade | closer shock | bb-snip gh-knife tk-bolo-swing ax-chisel cg-iron-ting revolver-shot wl-gun
+cloth | closer | bb-cloth vl-cloth-throw vl-sheet-slide mp-rustle mp-fringe iz-cloth iz-robe s2-sheet s2-skirt s2-string broom-sweep brush-swish pearls-rattle
+cloth | shock | canvas-rip ks-cloth-rip s2-tear gh-tape
+paper | closer uneasy | wa-paper sd-paper gh-paper re-paper-slide re-paper-fold re-paper-rustle re-paper-tear re-paper-crumple re-paper-flutter re-paper-burn dry-rustle
+glass | shock | glass-smash sd-glass bb-lamp
+glass | uneasy | s2-ring s2-marble s2-marbles s2-roll
+metal | closer uneasy | kr-chain-wood kr-chain-snow kr-chain-snap hr-plastic-click hr-box-pop seatbelt-click s2-spring s2-wheel
+wood | shock | branch-snap re-bamboo-snap tk-thatch-tear jg-stump
+earth | uneasy closer | sand-hiss sand-throw s2-sand s2-sand-burst hs-salt-grains tk-salt bus-dust bus-dig iz-dust iz-grainfall ks-beads sieve-shush
+earth | shock | iz-stonethud iz-stonecrack
+ice | uneasy closer | yo-frost yo-ice-creak sd-ice
+water | uneasy | drip vl-drip hr-drip-drain hr-water-drain
+water | shock | swim-splash hr-splash-echo car-lake-impact water-gush
+water | body closer | bubbles-burst underwater-amb car-flooding water-leak-hiss
+water | place | car-waves jg-falls bs-day
+fire | uneasy shock | snuff bs-snuff iz-flamehiss iz-flame ignite bb-match cg-iron-hiss bs-coals oven-roar
+fire | place warm | campfire-crackle bs-fire torch-flame
+fire | place chase | house-fire sd-crackle
+weather | place uneasy | winter-wind bs-wind iz-nightwind storm-wind dr-wind kr-wind-door sd-wind fog-air gourd-howl
+weather | place | window-rain gh-rain
+weather | shock | thunder iz-thunder-near iz-strike iz-arcs
+weather | uneasy | iz-thunder-far
+night | place uneasy | night-insects cicadas-night hs-crickets bb-crickets iz-cricket
+night | place warm | vl-m-morning hs-cicadas-day
+bell | uneasy grief | ax-bell chapel-bell kr-church-bell kr-iron-bell hs-rin kr-cowbells
+bell | uneasy place | clock-tick ax-clock
+bell | shock uneasy | clock-strike s2-strike
+drum | shock closer | jg-taiko re-temple-drum jg-hyoshigi march-drums
+odd | uneasy closer | whistle-note jg-twang hs-shamisen-scrape hs-biwa-scrape tm-shamisen
+machine | uneasy | sd-ring hr-dial cl-buzz bb-torch vl-train-night bus-bus hs-van-start hs-tyres bus-brake car-door-shove
+# ---- music
+music | shock | wl-hit wl-sting wl-stabs cl-hit cl-hard cl-turn sd-hit bb-sting ax-hit tk-08-claw tk-09-bolo kr-m05 re-h-stab re-h-open s2-m-open s2-m-tug
+music | closer | cl-rise cl-swell wl-swell wl-pulse cl-pulse cl-strings cl-ticks st-build-pulse bus-build hk-climb sd-pizz ks-drum-build kr-m07 kr-m09 kr-m13 tk-07-closer tk-11-face bb-cluster hg-oven s2-m-rise s2-m-beak re-h-unfold cg-m06-bodhran by-hands ax-brass sd-brass tk-03-reflection vl-m-dread
+music | uneasy | wl-note wl-dark wl-creep wl-cold cl-high cl-koto cl-bend hs-low-strings hs-shakuhachi dr-strings st-dread-low st-night-tremolo st-grave-dark orchestra-suspense cg-m01-low bb-trem ax-violin sd-violin yo-uneasy yo-open ks-door-dread ks-likembe-hush ks-likembe-creep vl-m-weird tk-01-roof tk-04-vigil tk-05-far-call tk-10-wait tk-14-ceiling kr-m01 kr-m03 kr-m12 hk-signs hk-search hg-open hg-hunger cw-eyes cw-dread cw-guilt sm-open sm-dread sm-until by-open by-hut by-work by-ask by-skull by-kitchen sb-tense sb-dread re-h-warn re-h-floor re-h-end re-h-wedding re-h-procession s2-m-scrape s2-m-glass s2-m-held s2-m-sink s2-m-creep s2-m-lash
+music | chase | wl-chase st-build-fast orchestra-chase cw-chase kr-m08 vl-m-crowd vl-m-train by-ride yo-turn sd-fire re-h-panic re-h-fire
+music | grief | cl-cello ax-cello paw-c-plea yo-morning yo-end re-end re-h-plead cg-m02-fiddle tk-12-waking
+music | warm | wl-warm wl-relief cl-relief bus-release bb-resolve ax-dawn st-dawn-release st-calm-doina yo-lamp yo-calm pp-warm cg-fiddle-hope cg-fiddle-note cw-prank cw-lamplight hg-forest hg-sweet hg-run hk-family sm-lore sm-oma sm-morning by-lull by-bless tk-02-porch tk-06-breath tk-13-morning kr-m02 kr-m04 kr-m06 kr-m10 kr-m11 dr-guitar pskin-erhu-warm re-warm sb-warm
+# ---- La Tunda, 23 Dec 2026
+creature | shock closer | lt-birds-off lt-tree-rise lt-legs
+body | body closer | lt-chew lt-comb lt-hair lt-joints lt-shawl lt-taps
+steps | chase closer | lt-run-mud lt-poles lt-wade
+fall | shock | lt-leg-slam wl-panel
+wood | uneasy closer | lt-root-creak lt-sandals lt-seeds lt-scrape
+water | body uneasy | lt-mud-fill lt-whisk-mud
+drag | closer uneasy | hr-tunnel-scrape
+house | warm | lt-froth
+place | place | lt-mangrove-day
+music | uneasy closer | ltm-dread ltm-sandals ltm-body
+music | chase closer | ltm-chase ltm-climb ltm-hands

@@ -13,6 +13,8 @@ Rule for models: CC0 or self-made only, with the licence file next to them (`ass
 | `sfx/oga/` | single takes (e.g. "Gastric Distress" by LFA) | OpenGameArt | CC0 per manifest entry | `manifest.json` |
 | `sfx/nature/` | birds, stream, lake beds; leaves | OpenGameArt (thimras, randommind); leaves synthesised by `tools/sound/nature-synth.py` | CC0; own work | `README.md` |
 | `sfx/ai/`, `sfx/ai-package/` | generated effects | Stable Audio 3 Small, run locally (`engine/soundgen`) | Stability AI Community License: free under $1M yearly revenue, commercial use to be registered with Stability AI | `manifest.json` |
+| `sfx/real/` | 132 kinds of real horror recordings (267 takes), cut and levelled by `tools/sound/real-sounds.py` | freesound.org, through the FSD50K dataset (Fonseca et al., zenodo.org/records/4060432) | CC0, every clip (the script refuses any other); the dataset as a collection is CC BY 4.0 | `manifest.json`: page and recordist per take |
+| `music/cues/` | 18 horror cues, our own notes on recorded instruments (`tools/sound/horror-cues.py`) | VSCO 2 Community Edition, github.com/sgossner/VSCO-2-CE | instruments CC0; notes own work | `manifest.json` |
 | `music/ai/`, `music/ai-package/` | generated music beds | Stable Audio 3 Small, run locally | as above | `manifest.json` |
 | `music/read-minds/` | a bed cut from two `music/ai` beds (tension into hero) | ffmpeg, from `music/ai` | as above | `README.md` |
 | `music/duel/`, `music/back-to-life/` | one clip's score, laid from generated takes | Stable Audio 3 Small, run locally | as above | `README.md` |

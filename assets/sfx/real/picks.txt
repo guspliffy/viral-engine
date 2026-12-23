@@ -1,0 +1,133 @@
+# id | event | moods | max seconds | what it is | freesound ids
+door-creak-real|door|uneasy closer|7|old wooden door creaking open slowly, real hinge|367052 398746 273466 216881 125956
+hinge-squeal|door|uneasy closer|6|rusty gate or hinge squealing|394673 323564 323553
+door-slam-real|door|shock|3|a door slammed shut in a house|413274 421478 421487
+door-slam-metal|door|shock|5|a heavy metal door slammed shut, long ring|48980 406197
+knock-inside|door|closer shock|5|knocks on a wooden door, heard from inside the room|347609 133889 420735
+door-knob|door|closer|4|a door knob turned|232763
+door-chain|door|closer uneasy|7|a wooden door opened and closed on its safety chain|178885
+drawer-old|house|uneasy|6|an old wooden drawer pulled open|412549 383157 119141
+chest-lid|house|shock|3|the lid of a wooden chest shut hard|369988
+floorboards|house|uneasy closer|8|floorboards creaking under a step|248258 164494
+house-creak|house|uneasy|8|an old wooden chair creaking, for a house or ship that moves|159645
+ship-groan|house|uneasy place|20|a ship groaning in the harbour, wood and steel|73257
+wood-clatter|fall|shock|4|wood dropped indoors, clattering|349268 349267 349271
+plank-fall-hall|fall|shock|6|a plank with a chain falls in a big empty cellar|104003
+body-fall|fall|shock body|3|a body falling down|346692 346695 346693 187136
+barefoot-run|steps|chase closer|6|bare feet running on a wooden floor or down a hall|369639 397333 369638
+barefoot-tile|steps|chase|5|bare feet running on tiles|197401
+steps-leaves|steps|closer|9|steps over dry leaves and twigs|320512 106115
+steps-gravel|steps|closer|9|steps on gravel|398778 267499
+steps-mud|steps|closer body|9|steps in mud or squishy wet grass|30934 48248
+steps-cave|steps|closer uneasy|10|steps in a stone hall with echo|422856
+steps-dock|steps|closer|9|boomy steps on a wooden jetty|275252
+steps-stairs|steps|closer|9|shoes on wooden stairs|266528
+foot-drag|steps|closer body|8|one foot dragged over the floor|221650
+run-wet-grass|steps|chase|8|running over wet grass|127955
+bone-crack|body|body shock|3|joints and knuckles cracking, close|257926 389178 387897
+bone-break|body|body shock|4|a carcass torn apart, small bones breaking|234235
+celery-snap|body|body shock|4|celery snapped by hand, the film trick for a breaking bone|264480
+bones-rattle|body|body uneasy|7|bones rattling|202102
+flesh-squelch|body|body|4|soft fruit squashed and torn, wet|148972 159663
+flesh-cut|body|body shock|3|knife and wet flesh|35214
+eat-wet|body|body|10|messy eating of meat, tearing and smacking|234237 365844 337731
+eat-crunch|body|body|8|hard things chewed, close|187331
+gnaw|body|body uneasy|10|a small animal gnawing close to the microphone|154477
+choke-gag|body|body chase|5|someone coughs and gags|383335 252242
+wheeze|body|body uneasy|9|sick wheezing breath|205012
+swallow|body|body|6|someone swallowing water|383742
+gurgle-throat|body|body|6|gargling water in the throat|218195 167454
+lick|body|body closer|8|an animal licking, wet and close|393569
+breath-scared|breath|closer chase|8|frightened breathing of someone in danger|233259 202271
+breath-dark|breath|closer uneasy|6|a rough breath out, sounds evil|414693
+breath-slow|breath|uneasy closer|10|slow steady breathing|361869 427365
+gasp|breath|shock|3|a frightened gasp|425782 401333 338197
+sniff-real|breath|closer|4|sniffing through the nose|383740 218307
+sigh-ghost|breath|grief uneasy|6|a long tired sigh|431980 351160 318084
+blow-out|breath|uneasy shock|3|a candle blown out|406648 406643 406642
+scream-woman|voice|shock chase|5|a woman screaming in terror|384213 406088 400183 169811 208893
+scream-man|voice|shock chase|5|a man screaming|178313 169628 220311
+scream-far|voice|shock uneasy|6|a scream with room echo, for far away|82418 381951
+giggle-child|voice|uneasy closer|5|a small child giggling|367493 179671 203528
+laugh-mad|voice|shock closer|7|a woman's shrieking, hysterical laugh|336402 243022 347912
+cackle-witch|voice|shock closer|7|an old witch's laugh|348142 266359 179924 385854
+laugh-deep|voice|closer uneasy|8|a slowed-down croaky laugh|337164
+sob-woman|voice|grief uneasy|10|a woman crying softly with trembling breath|172738 425776 359154
+hum-woman|voice|uneasy grief|18|a woman humming a slow folk tune|183565
+baby-cry|voice|grief uneasy|9|a baby crying|393769 346663 151085
+groan-man|voice|body grief|4|a man groaning|166124
+whisper-many|voice|uneasy closer|12|people whispering over each other (Spanish, keep it far under)|392852
+chant-church|voice|uneasy grief place|18|a low chant in a church|151923
+growl-dog|creature|closer shock|7|a dog growling, close|337167 341178 372533
+growl-throat|creature|closer body|5|a raw throaty growl|389638 253945
+hiss-cat|creature|shock closer|3|a cat hissing|146960 146963
+cat-fight|creature|shock chase|9|angry cats, growling and yowling|395917 191938
+pig-squeal|creature|shock body|9|a pig squealing and grunting|352698
+pig-snort|creature|closer body|5|a pig snorting, breathing|233183 233147 233186
+horse-snort|creature|closer|5|a horse blowing through its nose|397236 400702 275388
+horse-whinny|creature|shock|4|a horse whinnying|149024
+cow-moan|creature|uneasy grief|5|a cow moaning, for something big in the dark|233146 233141
+howl|creature|uneasy grief|10|wolves or a hound howling|378334 380156 115423
+raven|creature|uneasy place|8|a raven calling|67356 66763 348192
+crows|creature|uneasy place|12|crows cawing|389609 56234
+owl|creature|uneasy place|10|an owl hooting|398734 72718
+flies|creature|body uneasy place|12|flies buzzing, one trapped|395593 278985 321868
+bees-swarm|creature|closer chase place|14|a swarm of bees|421726 345793
+insect-weird|creature|uneasy place|14|a strange buzzing summer insect|352613
+wings|creature|shock closer|5|a bird's wings flapping|153277 330963
+nightjar|creature|uneasy place|14|a night bird calling over and over|240131
+frogs|place|place uneasy|20|a chorus of frogs at night|414659 274216
+crickets-one|place|place uneasy|15|one lone cricket|134772 337435
+crickets|place|place|25|many crickets at night|146033 320061
+cicada|place|place|20|cicadas in the heat|20062 321590
+metal-screech|scrape|closer shock|8|metal scraped until it screeches|392055
+metal-scrape|scrape|closer uneasy|7|a knife or fork scraped slowly over metal|319532 319527 398396
+rock-scrape|scrape|closer uneasy|6|a rock scraped over stone|390858
+knife-draw|blade|closer shock|4|a knife or sword drawn|387957 394338
+knife-sharpen|blade|closer|8|a knife sharpened slowly|175520 382973
+scissors|blade|closer|6|scissors snipping|353057 127153 390325
+saw-wood|blade|closer body|8|a hand saw through wood|319640
+axe-chop|blade|shock|8|an axe splitting wood|386222 177045
+cloth-tear|cloth|shock body|4|cloth torn apart|221678 93346 389805
+cloth-flap|cloth|closer|5|a heavy cloth flapping|280205
+leather-rub|cloth|closer|5|leather rubbed and creaking|127555
+glass-break|glass|shock|5|a window or glass breaking|341070 389793 378568
+mirror-break|glass|shock|5|a mirror breaking|369070
+glass-sing|glass|uneasy|12|a wet finger on glass, singing tone|198403 396536 259949
+glass-tap-nail|glass|closer|5|a fingernail tapping a glass|51038
+cave-drip|water|uneasy place|20|water dripping in a cave|249806 419741 369989
+splash-big|water|shock|5|something big falls into water|316744 378262
+splash-small|water|closer|4|a small splash|390005 364700
+bubbles|water|body closer|8|bubbles and gurgles|411761 139769
+drain-gurgle|water|body uneasy|8|water gurgling down a drain|222879 184304
+waves-storm|water|place chase|25|furious waves hitting rocks|222468 376799
+waves-stones|water|place uneasy|25|waves pulling stones back over a beach|391974 164764
+mud-boil|water|body place|15|hot mud bubbling|352904
+match|fire|closer uneasy|5|a match struck, flares up|423811 423810 415155
+fire-whoosh|fire|shock|4|a fire flaring up fast|244926
+fire-crackle|fire|place warm|25|a wood fire crackling|370938 191579
+rain-window|weather|place uneasy|25|rain hitting a window|243774 236292
+thunder-close|weather|shock|12|a thunder crack very close|243778 347853 397952
+thunder-far|weather|uneasy place|15|thunder rolling far away|187772 414064
+wind-howl|weather|place uneasy|25|wind howling through an empty building|113173 113176 113175
+wind-chimney|weather|place uneasy|25|wind down a chimney at night|26189 29530
+wind-window|weather|place uneasy|25|gusts pushing at a window|182923
+wind-leaves|weather|place|25|wind through dry leaves|336652
+church-toll|bell|grief uneasy|15|a church bell tolling|219050 76405
+cowbell|bell|closer uneasy|5|one iron cowbell|350710 32324
+clock-tick-real|bell|uneasy place|20|an old wall clock ticking|414469 323626
+clock-strike-real|bell|shock uneasy|8|an antique clock strikes once, long ring|347139
+music-box-wind|bell|uneasy|6|a music box being wound up|336608 336607
+bowl-strike|bell|uneasy grief|10|a singing bowl struck|389523 389524
+stick-snap|wood|shock closer|3|a stick snapping|82802 319230
+branch-crack|wood|shock|4|a big branch cracking|164472 183451
+chain-drop|metal|shock closer|6|a chain dropped, links ringing|147589
+chain-mechanism|metal|uneasy closer|10|heavy chains and an old mechanism|245462
+phone-ring|machine|shock|8|an old telephone ringing|269380 332073
+record-crackle|machine|uneasy place|12|the end groove of an old record|102696
+train-whistle|machine|uneasy grief|10|a steam train whistling far away|188240
+piano-ice|odd|closer uneasy body|12|a grand piano's strings screaming under dry ice|10360 10362 10347 10358 10336 10345 10344 10340
+piano-string-hit|odd|shock|7|a bass string inside a grand piano hit by hand|148748 148756
+wood-voice|odd|closer body|4|a daxophone, a bowed wooden tongue that growls and moans like a creature|133123 132751 132794 133285 133541 133198
+bass-ghost|odd|uneasy|10|glassy harmonics on a double bass|47429
+gong-low|odd|shock uneasy|14|a big low gong|155460 112507

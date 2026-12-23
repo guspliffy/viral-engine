@@ -1,0 +1,400 @@
+{
+ "source": {
+  "name": "Own cues (code) on VSCO 2 Community Edition instruments",
+  "url": "https://github.com/sgossner/VSCO-2-CE",
+  "license": "instruments CC0 1.0; notes are our own",
+  "generated": "tools/sound/horror-cues.py"
+ },
+ "sounds": [
+  {
+   "id": "hit-strings",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock"
+   ],
+   "says": "the whole string section stabs a dissonant chord with bass drum and timpani: the face is there",
+   "durationSec": 3.07,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "hit-strings.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "hit-deep",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock",
+    "uneasy"
+   ],
+   "says": "one deep blow: gong, giant drum, basses; for a reveal that is big, not sudden",
+   "durationSec": 4.35,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "hit-deep.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "hit-dry",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock"
+   ],
+   "says": "one dry blow that stops dead, for a cut to black",
+   "durationSec": 0.7,
+   "hit": 0,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "hit-dry.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "rise-short",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "shock"
+   ],
+   "says": "strings swell and slide up for 4 s, then nothing: the cut goes on the last sample",
+   "durationSec": 4.0,
+   "hit": 4.0,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "rise-short.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "rise-long",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer"
+   ],
+   "says": "a slow climb, one string group after another, always a half step higher, cut dead",
+   "durationSec": 9.0,
+   "hit": 9.0,
+   "endsDead": true,
+   "loopable": false,
+   "files": [
+    "rise-long.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "roll-hit",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock",
+    "closer"
+   ],
+   "says": "a timpani roll that grows into one blow at 2.4 s",
+   "durationSec": 3.38,
+   "hit": 2.4,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "roll-hit.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "creep-low",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "low cellos and bass take three short steps down, wait, and come again a little nearer each time",
+   "durationSec": 11.26,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "creep-low.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "creep-high",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "closer"
+   ],
+   "says": "high violins whisper two notes that slide apart and never settle, over single soft drum beats",
+   "durationSec": 11.84,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "creep-high.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "heart-faster",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "a heartbeat on a real bass drum that gets faster and louder",
+   "durationSec": 11.99,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "heart-faster.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "chase",
+   "kind": "music",
+   "mood": "chase",
+   "moods": [
+    "chase"
+   ],
+   "says": "cellos hammer short notes at 150 beats a minute with drums; loops",
+   "durationSec": 12.8,
+   "hit": 0,
+   "endsDead": true,
+   "loopable": true,
+   "files": [
+    "chase.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "crawl",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "body"
+   ],
+   "says": "something crawls: low bows scrub in uneven bursts, with bony knocks of a big drum",
+   "durationSec": 8.29,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "crawl.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "steps-heavy",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer"
+   ],
+   "says": "slow heavy steps: one low blow and a bass note each, the last ones without a pause",
+   "durationSec": 11.95,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "steps-heavy.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "strings-breathe",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "body"
+   ],
+   "says": "strings breathe in and out like a big sleeping animal, each breath a little deeper",
+   "durationSec": 11.82,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "strings-breathe.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "fall",
+   "kind": "music",
+   "mood": "shock",
+   "moods": [
+    "shock",
+    "body"
+   ],
+   "says": "all strings slide down and away: the floor is gone, or he understands",
+   "durationSec": 3.43,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "fall.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "cymbal-scrape",
+   "kind": "music",
+   "mood": "uneasy",
+   "moods": [
+    "uneasy",
+    "shock"
+   ],
+   "says": "a real cymbal scraped with metal, close: a nail, a blade, a light that goes on",
+   "durationSec": 2.49,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "cymbal-scrape.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "cymbal-nails",
+   "kind": "music",
+   "mood": "closer",
+   "moods": [
+    "closer",
+    "uneasy"
+   ],
+   "says": "many quick scrapes on a cymbal, like nails that hurry",
+   "durationSec": 5.18,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "cymbal-nails.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "mourn",
+   "kind": "music",
+   "mood": "grief",
+   "moods": [
+    "grief"
+   ],
+   "says": "a cello sings a short sad line alone, a second one answers lower",
+   "durationSec": 13.2,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "mourn.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  },
+  {
+   "id": "aftermath",
+   "kind": "music",
+   "mood": "grief",
+   "moods": [
+    "grief",
+    "uneasy"
+   ],
+   "says": "after it happened: two low chords sink, one far drum, and it is over",
+   "durationSec": 8.67,
+   "hit": 0,
+   "endsDead": false,
+   "loopable": false,
+   "files": [
+    "aftermath.ogg"
+   ],
+   "tags": [
+    "cue",
+    "orchestra",
+    "horror"
+   ]
+  }
+ ]
+}
