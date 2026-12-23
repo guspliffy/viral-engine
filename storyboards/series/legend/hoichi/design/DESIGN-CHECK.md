@@ -74,3 +74,19 @@ Numbers live in `HP.VIEWS` + `HP.VEIL` (combo.mjs reads them); where they differ
 - **New views:** EMPTY, BESIDE, LOOM.B, LUTE, HALL.A, SEEK. LIPS is still in nobody's list.
 - **Gates (proof board, 13 views; limbgate again after each fix, headcheck once).** Left, meant: CROSS samurai BOY.B (seen from behind) and FOG (far arm leads); HEAD_TILT samurai SEEN, BESIDE, SIDE.B, FOG, DROWN (his head hangs). HAND_EDGE of the dead in STONE / EAR: gone (three of them moved inward). Not from FS: ARM_RATIO / ARM_SHORT of Hoichi and the boy.
 - **Below the key:** EAR: the fingers read as a ring of iron joints, less clear than key-I7's pointed tips, and the stone lies more frontal. DROWN: the living face still looks half dead. SEEN: his hair is less full than in key-I1.
+
+## Fixed FH
+Numbers of my views are in `proof/combo.mjs` (they win over the table above). Movement of all of them: `proof/fh-board.mjs`. Sheets: `fixed-FH.jpg`, `fixed-FH-strips.jpg`.
+- **1 robe + a, done.** Shoulder joint 3.95 -> 3.9 hh, ROBE / BODY rings run in one slope into the arm (also bare body, glass). Wrists have no ring any more. The rolled sleeve stays for 36 only.
+- **2 BEG, done.** `beg()`: lute ON HIS BACK (`lute: { back: 1, broken: 1 }`, works in stand, stroke, takeOff, give; neck over his right shoulder, the string hangs outside it). The sleeve is pulled to the boy's fists. His hand now goes round the small face, up onto the head, and down again to the small hand. 36: right forearm bare in front of him, the marks run off.
+- **3 TAKEN, done.** Glove (945, 1245) from (1375, 1065); `laid` 0..1 = his hand comes from above onto the palm (`armR.via`).
+- **4 POUR.B, done.** Print with a wet lighter rim, c [-.165, .088]; his hand 90 px lower.
+- **5 glass + c, done.** Marks on brow x 1.4, cheeks x 1.6 thicker; front flap of the loin cloth; both knees visible under the hands.
+- **6 + d, done.** 19 yaw -14; 20 (440, 930) k 540 yaw -24, the brush runs under the ear, not over the mouth.
+- **16 DRAG, done.** `lean: 12`, 5 arms, stride 1.28; `travel: 600 * t` (feet and ground agree).
+- **New views:** TICKLE.B, CALLED.A, BACK.A / B, MORN.A / B, POUR.A, WRIST.B (low table under the lamp), AWAKE, BEG.A, HUSH.A, ALONE.A. TUNE.B: the dead hand lies at his cuff, not on the lute; one hidden dead person less.
+- **FOG (view of FS), tried, NOT in the file:** Hoichi (330, 1030) k 128 instead of (330, 960) k 118: now his feet stand on the samurai's floor; before they were about 120 px higher.
+- **Time a gesture needs, or it pops:** hush 1.2 s, ear 1.1 s, eye wipe 1.2 s, off 1.8 s, laid 1.0 s.
+- **Gates (24 moves; limbgate FAIL 103 -> 101 findings, nothing triaged; headcheck 2, both samurai).** Repaired: priest's sit (hands on the lap, not in it), priest's arm in 30, DRAG ankle 222 -> 129 px. LEFT: LEG_POP in 16, 21, 22 (they run) and HAND_POP in 15, 22, 30, 37 (fast middle of the gesture); WRIST_BEND of priest 18, 32 and boy 18, 22, 32 (3D bend is capped at 58 deg, the forearm points at the camera); FOOT_UP boy 22, 30. BODY_THROUGH: the boy's upper arm still cuts his torso by .23 hh in 16, 36, 37. HAND_IN_FACE 30 is meant. After this run I changed only the priest's arm in 30 and numbers in EVE.A and TUNE.B: gates not run again. No work, as told: ARM_RATIO / ARM_SHORT of hoichi, boy, priest, villager.
+- **Size:** EVE.A 764, TUNE.B 707 KB, still over 700.
+- **Below the key:** 36: the bare forearm reads as a hand on his belly, not as an arm held into the rain. 20: his glass face is hard to read against the evening. 32B: the thumb of the print goes under the board's edge.

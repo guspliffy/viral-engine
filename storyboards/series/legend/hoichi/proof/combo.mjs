@@ -75,7 +75,7 @@ export const VIEW = {
     return onPorch("LUTE", t, { drop: o.drop ?? 0.5, ...(o.place ?? {}) }, none, () => L.svg); } },
   // ---------------------------------------------------------------- the warm porch
   "EVE.A": { mood: ["eve"], at: [540, 1000], draw(t, o = {}) {    // 5
-    const A = V.EVE.A, s = samurai("STAND", { ...P3(A.sam), t, head: { pitch: 18 }, ...(o.sam ?? {}) }), h = hoichi("play", { ...P3(A.hoichi), t, strength: 0.6, head: { expr: "play" } });
+    const A = V.EVE.A, s = samurai("STAND", { ...P3(A.sam), t, bubbles: false, crabs: { off: [2, 4, 6, 7] }, head: { pitch: 18 }, ...(o.sam ?? {}) }), h = hoichi("play", { ...P3(A.hoichi), t, strength: 0.6, head: { expr: "play" } });
     return onPorch("EVE.A", t, o.place, () => both(s) + s.hands, () => h.svg); } },
   PAINT: { mood: ["eve"], at: [540, 1000], draw(t, o = {}) {      // 18
     const q = V.PAINT, f = T.paintBoth({ ...P3(q.hoichi), t, hoichi: { write: o.write ?? 0.45 }, priestAt: q.priest, boyAt: q.boy });
@@ -110,7 +110,7 @@ export const VIEW = {
     const G = HG.graves("TUNE.A", t, {}), c = D.court("ring", { t, closer: o.closer ?? 0.4, turn: o.turn ?? 0 }), h = hoichi("tune", { ...P3(V.TUNE.A.hoichi), t, u: 1, head: { expr: "listen" } });
     return G.back + veil() + HG.sorted(G, [{ y: 1545, svg: c.back }, { y: 1600, svg: h.svg }]) + c.front + G.front + G.light; } },
   "TUNE.B": { mood: ["grave"], at: [540, 960], draw(t, o = {}) {  // 12
-    const B = V.TUNE.B, G = HG.graves("TUNE.B", t, {}), c = D.court("bow", { t, u: o.u ?? 0.8 }), h = hoichi("press", { ...P3(B.hoichi), t, u: 1, head: { expr: "touched", tear: 0.8 } }), d = D.deadHand("lie", { x: B.hand[0] + 60, y: B.hand[1] - 20, k: 300, ang: 172, side: -1, close: o.close ?? 0.4, t, from: [1130, 1420] });
+    const B = V.TUNE.B, G = HG.graves("TUNE.B", t, {}), c = D.court("bow", { t, u: o.u ?? 0.8, list: [[-20, 474, 84], [204, 466, 84], [652, 474, 84], [876, 466, 84], [1100, 474, 84], [-40, 594, 108], [250, 586, 108], [830, 594, 108], [1120, 586, 108], [40, 760, 142, 22], [225, 735, 132, 14], [800, 730, 134, -14], [990, 760, 144, -24], [40, 1090, 180, 40], [1050, 1060, 178, -42]] }), h = hoichi("press", { ...P3(B.hoichi), t, u: 1, head: { expr: "touched", tear: 0.8 } }), d = D.deadHand("lie", { x: B.hand[0] + 95, y: B.hand[1] + 105, k: 300, ang: 176, side: -1, close: o.close ?? 0.4, t, from: [1160, 1480] });
     return G.back + veil() + G.mid.map((m) => m.svg).join("") + c.back + h.svg + both(d) + c.front + G.front + G.light; } },
   SONG: { mood: ["grave"], at: [540, 1100], draw(t, o = {}) {     // 10: two of the dead look out of the waves, sea water runs from their eyes
     const q = V.SONG.hoichi, G = HG.graves("SONG", t, {}), b = battle(t, { rise: o.rise ?? 1, clear: [q[0], q[1], 420] }), h = hoichi("play", { ...P3(q), t, strength: 1, head: { expr: "play" } }), up = 260 * (1 - (o.rise ?? 1)), dd = V.SONG.dead.map(([x, y, k, yaw, kind], i) => D.deadHead(kind, { x, y: y + up + 9 * Math.sin(t * 1.2 + i * 2), k, yaw, pitch: -4, roll: (i ? -1 : 1) * 7, t, seed: 21 + i, cry: 1, open: 0.45, wide: 1.1, lookAt: [q[0], q[1]] }));
