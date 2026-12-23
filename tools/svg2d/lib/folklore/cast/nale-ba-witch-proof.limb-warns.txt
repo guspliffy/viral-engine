@@ -1,0 +1,15 @@
+# W1, 23 Dec 2026: looked at in witch-poses.jpg and witch-motion.jpg (12 fps)
+intended S07 ARM_SHORT witch.* seen steeply from above, both arms foreshortened
+intended S10 ARM_RATIO witch.* spider elbows over the ridge, upper arm points away from us
+intended S10 ARM_SHORT witch.* spider elbows over the ridge, upper arm points away from us
+intended S10 ELBOW_UP witch.* spider elbows stand above her back by design
+intended S17 ARM_POP witch.* she is torn off the wall in 0.7 s, the arm after her
+intended S26 ARM_RATIO witch.* forearms come toward us: umbrella hand and open arm
+intended S26 ARM_SHORT witch.* forearms come toward us: umbrella hand and open arm
+intended S27 ARM_RATIO witch.* both forearms bend round the girl toward us
+intended S27 ARM_SHORT witch.* both forearms bend round the girl toward us
+intended S27 WRIST_BEND witch.* only the first frame, before the hand comes round
+intended S05 HAND_EDGE witch.* the finger rises from below the frame, the hand stays outside
+intended S06 WRIST_BEND witch.* her far hand hooks over the eaves for a moment
+intended S14 WRIST_BEND witch.* finger rests on the door while the arm hangs
+intended S28 HAND_POP witch.* the finger slips in at the last moment, 0.4 s
