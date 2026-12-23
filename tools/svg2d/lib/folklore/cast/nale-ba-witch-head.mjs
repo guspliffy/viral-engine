@@ -142,7 +142,7 @@ export function witchHead(o = {}) {
     const su = clamp(v.suck), li = lit, deep = mix(C.ss, E.ink, .5); let s = "", D1 = "", D2 = "", LT = "", LK = "";
     // ---- half of the face is shadow: the hard edge runs brow, nose, cheekbone, jaw
     const half = (e, x) => path(A.L([[e - li * .03, -.54], [e + li * .02, -.38], [e - li * .015, -.27], [e + li * .035, -.2], [e - li * .01, -.1], [e + li * .012, .02], [e + li * .03, .1], [e - li * .03, .17], [e - li * .02, .28], [e + li * .03, .4], [e, .54]]).concat(A.L([[-li * .2, .58], [-li * x, .3], [-li * x, 0], [-li * x, -.3], [-li * .3, -.58]])));
-    s += fillD(half(-li * .015, .5), C.s) + fillD(half(-li * .085, .5), C.ss, .35 + .6 * dk);
+    s += fillD(half(-li * .04, .5), C.s) + fillD(half(-li * .085, .5), C.ss, .35 + .6 * dk);
     for (const m of [-1, 1]) {
       D1 += path(A.L([[m * .38, .09], [m * .29, .115], [m * .2, .15], [m * .15, .2], [m * .17, .27], [m * .15, .36], [m * .13, .44], [m * .17, .47], [m * .235, .4], [m * .26, .3], [m * .4, .22]]));       // the cheek has fallen in under its bone
       D1 += path(A.L([[m * .36, -.34], [m * .29, -.28], [m * .268, -.2], [m * .285, -.12], [m * .3, -.05], [m * .345, -.03], [m * .42, -.1], [m * .42, -.34]]));                                             // temple
@@ -255,7 +255,7 @@ export function witchHead(o = {}) {
     const I1 = along(R, N1), Io = along(RO.map((p, i) => i > 2 ? l2(p, [R[i][0] + m * K(bw), R[i][1]], .5) : p), N1), I2 = Array.from({ length: N2 }, (_, i) => { const u = (i + 1) / N2; return [e7[0] + m * K(.03) * Math.sin(u * 4 + 1) + K(.03) * Math.sin(u * 7 + seed * 2 + m) * u + tw[0] * .75 * u * u, lerp(e7[1], end - K(.12) * g, u) + tw[1] * .2 * u]; });
     const O = [...O1, ...O2]; { const z = m === far && !behind ? sm(.72, .9, Math.abs(sy)) : 0; if (z > 0) for (let i = 4; i < N1; i++) { const q = z * sm(4, 8, i); I1[i] = l2(I1[i], O1[i], q); Io[i] = l2(Io[i], O1[i], q); } } const I = [...I1, ...I2], Ib = [...Io, ...I2.map((p) => [p[0] + m * K(bw) * 1.0, p[1] + K(.012)])], n = O.length - 1, pick = (P, u) => { const q0 = clamp(u) <= HP ? clamp(u) / HP * (N1 - 1) : N1 - 1 + (clamp(u) - HP) / (1 - HP) * N2, i = Math.min(n - 1, Math.floor(q0)); return l2(P[i], P[i + 1], q0 - i); }, over = (u) => u > 1 ? (u - 1) * Ln * 2 : 0;
     const G = (u, q) => { const p = l2(pick(I, u), pick(O, u), q); return [p[0], p[1] + over(u)]; };
-    const H = []; if (Ln > K(.12)) [[.1, .1], [.3, .02], [.42, .16], [.5, .07], [.72, .2], [.8, .05], [.93, .1]].forEach(([q, d], i) => { const p = l2(O[n], I[n], q); H.push([p[0], p[1] + K(d * (.7 + .5 * h2(seed + m, i))), i % 2 ? 0 : 1]); });
+    const H = []; if (Ln > K(.12)) (m < 0 ? [[.12, .16], [.34, .24], [.4, .1], [.47, .2], [.7, .12], [.92, .02]] : [[.08, .02], [.3, .1], [.52, .26], [.6, .13], [.68, .21], [.93, .06]]).forEach(([q, d], i) => { const p = l2(O[n], I[n], q); H.push([p[0], p[1] + K(d), i === 0 || i === 4 || i === 5 ? 0 : 1]); });
     return { m, O, I, Ib, G, H, Ln, n, g };
   });
   back += `<path d="${inside}" fill="${dark}" stroke="${E.ink}" stroke-width="${f1(w)}"/>`;
@@ -315,7 +315,7 @@ export function witchHead(o = {}) {
       if (!small) { for (let i = 0; i < 7; i++) { const u = .05 + .9 * i / 7; fo += L([[u, .05], [u + .035, .13], [u + .09, .2 + .12 * h2(seed + 38 + m, i)]], .017, .016); }      // gathers where the border holds the cloth
         for (let i = 0; i < 5; i++) { const u = .05 + .75 * h2(seed + 39 + m, i), q = .15 + .7 * h2(seed + 40 + m, i); wt += L([[u, q], [u + .06, q + .015], [u + .14, q]], .008); rn += run(G(uu(Math.min(.8, u)), q), K(.12 + .18 * h2(seed + 41 + m, i)), K(.012), seed + i + m); }
         if (g > .6 && Ln > K(.5)) for (const [u, q, r] of m < 0 ? [[.83, .5, .05], [.93, .74, .032]] : [[.8, .62, .042]]) { const c = G(u, q), H = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, z = K(r) * (1 + jit(seed + 44, i, .3)); return [c[0] + Math.cos(a) * z, c[1] + Math.sin(a) * z * 1.6, i % 2]; }); ex += `<path d="${path(H)}" fill="${C.so}" stroke="${M.silkDD}" stroke-width="${f1(w * .7)}"/>` + fillD(tl([H[1], c, H[6]], K(.007), K(.008)) + tl(H.slice(3, 7), K(.01)), M.silkL); } }
-      if (Ln > K(.35)) [...S1.H].forEach((p, i) => { if (i === 2 || (i === 4 && !small)) wd += drip(p[0], p[1] - K(.01), K(.1 + .14 * h2(seed + 91 + m, i)), K(.013), t, seed + 90 + i + m); });
+      if (Ln > K(.35)) [...S1.H].forEach((p, i) => { if (i === (m < 0 ? 1 : 2)) wd += drip(p[0], p[1] - K(.01), K(.1 + .14 * h2(seed + 91 + m, i)), K(.013), t, seed + 90 + i + m); });
     }
     const li0 = SIDE[lit > 0 ? 1 : 0].G, hi = tl([[.02, .5], [.1, .46], [.2, .42], [.3, .4]].map(([u, q]) => li0(u, q)), K(.07)) + tl([[.02, .82], [.1, .8], [.18, .74]].map(([u, q]) => li0(u, q)), K(.034));
     const bA = [...[...A.Ib].reverse(), ...B.Ib.slice(1)], bB = [...[...A.I].reverse(), ...B.I.slice(1)];
