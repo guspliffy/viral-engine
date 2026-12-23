@@ -62,7 +62,9 @@ export function take(st = {}) {
   const sl = 104 * tu + 330 * aw, a0 = PR.axe({ x: m[0] + dir[0] * sl, y: m[1] + dir[1] * sl, l: H, rot: rot + 10 * aw * aw, by: "gripB" }), G = a0.at.gripA, lf = 0.35 * tu + 0.65 * aw, e = ease(lf), kI = V.TAKE.heads.it.k, T = [G[0] - e * 0.66 * kI + (1 - g) * 420, G[1] + e * 0.28 * kI - (1 - g) * 160];
   const it = IT.it("bend", { t, view: "TAKE", drop: 1, take: T, lift: lf, x: st.itX, y: st.itY }, { yaw: st.itYaw ?? -52, pitch: 12, roll: st.itRoll ?? 0, look: st.itLook ?? [0, 0] });
   const ax = let0 > 0 ? PR.axe({ x: G[0] + 210 * let0, y: G[1] + 1150 * let0 * let0 - 90 * S(PI * Math.min(1, let0 * 1.6)), l: H, rot: rot + 10 + 190 * let0, by: "gripA" }) : a0;
-  return shot(st, R.back + R.glow + R.mid + (let0 > 0 ? ax.svg : "") + it.back + (let0 <= 0 && u > 0 ? ax.svg : "") + pa.back + (let0 > 0 || u > 0 ? "" : ax.svg) + pa.hands + (it.hands || "") + R.front + R.vig);
+  // between the two fists nothing lies over the haft (the rolled sleeve is redrawn with the arm)
+  const hf = u <= 0 && let0 <= 0 && pa.at.haft, along = (p, d, w) => [p[0] + dir[0] * d - dir[1] * w, p[1] + dir[1] * d + dir[0] * w].map((v) => v.toFixed(1)).join(" "), mid = hf ? clipTo(`M${along(hf.b, 74, -26)}L${along(hf.a, -73, -26)}L${along(hf.a, -73, 26)}L${along(hf.b, 74, 26)}Z`, PR.axe({ x: m[0] + dir[0] * sl, y: m[1] + dir[1] * sl, l: H, rot: rot + 10 * aw * aw, by: "gripB" }).svg) : "";
+  return shot(st, R.back + R.glow + R.mid + (let0 > 0 ? ax.svg : "") + it.back + (let0 <= 0 && u > 0 ? ax.svg : "") + pa.back + (let0 > 0 || u > 0 ? "" : ax.svg) + pa.hands + mid + (it.hands || "") + R.front + R.vig);
 }
 // 20b   sniff, roll, close 0..1, itX (comes nearer), pa: expr
 export function smell(st = {}) {
