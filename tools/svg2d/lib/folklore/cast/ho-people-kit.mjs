@@ -123,8 +123,10 @@ function shorter(d) {
 // a bare arm: the base rings every folded wrist with a dark cuff line and opening. cloth: () => bareArm(SK) marks the two colours, slim() takes the line out and fills the opening with skin
 const BARE = new Map();
 export function bareArm(SK) { const d = mixc(SK.s, "#ff2000", 0.06); BARE.set(mixc(d, INK, 0.6), null); BARE.set(mixc(d, INK, 0.45), SK.f); return { f: SK.f, d, l: SK.l }; }
+export const bareCode = (SK) => { BARE.set(mixc(SK.s, INK, 0.6), null); BARE.set(mixc(SK.s, INK, 0.45), SK.f); return { f: SK.f, d: SK.s, l: SK.l }; };   // the same in the code colours of the glass
+export const unring = (svg) => (BARE.size ? svg.replace(/<path d="[^"]*" fill="([^"]+)"[^>]*\/>/g, (all, f) => { if (!BARE.has(f)) return all; const c = BARE.get(f); return c ? all.replace(f, c).replace(/ stroke(-[a-z]+)?="[^"]*"/g, "") : ""; }) : svg);
 export function slim(svg) {
-  if (BARE.size) svg = svg.replace(/<path d="[^"]*" fill="([^"]+)"[^>]*\/>/g, (all, f) => { if (!BARE.has(f)) return all; const c = BARE.get(f); return c ? all.replace(f, c).replace(/ stroke(-[a-z]+)?="[^"]*"/g, "") : ""; });
+  svg = unring(svg);
   const seen = new Map(); return svg.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d, rest) => { if (d.length < 60) return all; const id = seen.get(d); if (id) return `<use href="#${id}"${rest}/>`; if (!rest) { const i = uid("d"); seen.set(d, i); return `<path id="${i}" d="${shorter(d)}"/>`; } return `<path d="${shorter(d)}"${rest}/>`; });
 }
 // the base inks the end of the hand's short wrist piece and of the arm: on a bare arm that is a dark ring. A piece of skin lies over both: P.arm.over.hem = wristSkin(w) (the arm's own end) and bareHands(st) before scene() (rides in the hand). w = half width of the wrist, hh. Needs st._cam (stage() sets it)
@@ -138,9 +140,15 @@ export const cached = (key, fn) => { const q = `${key}|${M.skin}|${M.plum}|${M.o
 // what every wrapper gives back: joints and head points of one person in screen px
 export function pointsOf(st, cam) { const { J } = solved(st), p = (w) => cam.px(w).slice(0, 2), h = st._head ?? {}, o = { ...h, neck: p(J.neck), pelvis: p(J.pelvis), foot: p(J.ballL) }; for (const S of ["L", "R"]) { o["shoulder" + S] = p(J["shoulder" + S]); o["elbow" + S] = p(J["elbow" + S]); o["wrist" + S] = p(J["wrist" + S]); o["grip" + S] = p(gripWorld(st, S)); o["foot" + S] = p(J["ball" + S]); o["knee" + S] = p(J["knee" + S]); } return o; }
 //   build(ctx) -> { people, solids, front (svg on top) }; ctx = o + { cam | null, ref }. The first pass (ref: true, t 0, u 0) says where the head is at rest: that point lies on x, y, and the figure moves from there
+// a wrist bends 58 deg at most: the hand turns after the forearm, the grip stays where it is
+export function softWrist(st, max = 58, to = 50) {
+  const D = 180 / Math.PI, dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], yaw = st.yaw ?? 0; for (const S of ["L", "R"]) for (let i = 0; i < 5; i++) { const h = st.hands?.[S]; if (!h?.target || !h.aim) break; const J = solved(st).J, fo = unit(sub(J["wrist" + S], J["elbow" + S])), c = dt(unit(h.aim), fo); if (Math.acos(clamp(c, -1, 1)) * D <= max) break;
+    const pr = sub(unit(h.aim), mul(fo, c)), sd = Math.hypot(...pr) > 1e-3 ? unit(pr) : [0, -1, 0], aim = add(mul(fo, Math.cos(to / D)), mul(sd, Math.sin(to / D))), v = mv(Ry(-yaw), sub(J["elbow" + S], mul(add(J["shoulder" + S], J["wrist" + S]), 0.5))); reach(st, S, h.target, { pose: h.pose, to: h.to, u: h.u, aim, palm: h.palm, side: h.side, touching: h.touching, pole: [v[0] * (S === "L" ? 1 : -1), v[1], v[2]] }); }
+  return st;
+}
 export function stage(o, build, main = 0) {
   const r = build({ ...o, ref: true, t: 0, u: 0, cam: null, talk: 0 }), p0 = r.people[main], hs = p0.P.headSize ?? 1, tilt = o.tilt ?? 0.08, base = { x: 0, y: 0, k: o.k / hs, yaw: 0, tilt, lt: ltOf(o.light, o.x) }, c0 = camera(base), hp = o.at === "floor" ? [0, 0] : c0.px(solved(p0).J.head), cam = camera({ ...base, x: o.x - hp[0], y: o.y - hp[1] }); cam.lt = base.lt;
-  const f = build({ ...o, ref: false, t: o.t ?? 0, cam }); for (const st of f.people) { st.light = o.light; st._cam = cam; if (cam.px(solved(st).J.pelvis)[1] - 0.15 * cam.k > 1990 && !o.whole) st.covered = true; for (const S of ["L", "R"]) { const A = st._arms?.[S]; if (A) { const sh = solved(st).J["shoulder" + S], q = { p: toWorld(cam, A.to, A.z ?? cam.z(sh) + 0.75), aim: X(st, A.aim ?? [0, 0.5, 0.85]), palm: X(st, A.palm ?? [S === "L" ? -1 : 1, 0, 0]), pose: A.hand ?? "relax", pole: A.pole ?? [0.6, -0.8, -0.1] }, w = within(st, S, q); reach(st, S, w.p, w); } } }
+  const f = build({ ...o, ref: false, t: o.t ?? 0, cam }); for (const st of f.people) { st.light = o.light; st._cam = cam; if (cam.px(solved(st).J.pelvis)[1] - 0.15 * cam.k > 1990 && !o.whole) st.covered = true; for (const S of ["L", "R"]) { const A = st._arms?.[S]; if (A) { const sh = solved(st).J["shoulder" + S], q = { p: toWorld(cam, A.to, A.z ?? cam.z(sh) + 0.75), aim: X(st, A.aim ?? [0, 0.5, 0.85]), palm: X(st, A.palm ?? [S === "L" ? -1 : 1, 0, 0]), pose: A.hand ?? "relax", pole: A.pole ?? [0.6, -0.8, -0.1] }, w = within(st, S, q); reach(st, S, w.p, w); } } softWrist(st); }
   f.people.forEach(bareHands); const more = f.things?.(cam) ?? [], q = scene(f.people, [...(f.solids ?? []), ...more], cam), at = {}; for (const st of f.people) at[st.P.id] = pointsOf(st, cam);
   const svg = slim(q.svg + (f.front?.(cam, at) ?? "")); return { svg, back: "", front: svg, hands: "", at: { ...at[f.people[main].P.id], ...at, ...(f.at?.(cam) ?? {}) }, cam, notes: q.notes, people: f.people };
 }

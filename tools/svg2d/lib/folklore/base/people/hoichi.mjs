@@ -9,10 +9,11 @@ import { CODE, markPath } from "../../cast/ho-glass.mjs";
 import { person, ringsFor, skirtOf, vNeck, throat, mixc, INK, f1, taperLine, onArm, sleeveArt } from "../wardrobe.mjs";
 import { shade, shadeLow, vline, hline, folds, feelings, strap, wrap } from "../garments.mjs";
 import { solved } from "../figure.mjs";
+import { bareArm, bareCode, wristSkin } from "../../cast/ho-people-kit.mjs";
 const D = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
-export const HOICHI_PROP = { H: 5.32, hip: 2.55, knee: 1.4, ankle: 0.2, shoulder: 3.95, neck: 4.1, head: 4.82, sw: 0.53, hw: 0.28, ua: 0.9, fa: 0.82, hand: 0.47, foot: 0.72, hunch: 0 };
-const BODY = [[0.1, 0.37, 0.29], [0.26, 0.365, 0.28], [0.48, 0.375, 0.275], [0.72, 0.445, 0.295, 0.01], [0.9, 0.49, 0.28, 0.01], [1.0, 0.5, 0.235, 0], [1.06, 0.45, 0.2, -0.01], [1.11, 0.33, 0.17, -0.01], [1.17, 0.19, 0.14, -0.01]];
-const ROBE = [[0.1, 0.44, 0.35], [0.26, 0.44, 0.35], [0.48, 0.46, 0.35], [0.72, 0.5, 0.36, 0.01], [0.9, 0.515, 0.33, 0.01], [1.0, 0.52, 0.27, 0], [1.06, 0.47, 0.235, -0.01], [1.11, 0.34, 0.205, -0.01], [1.17, 0.2, 0.18, -0.01]];
+export const HOICHI_PROP = { H: 5.32, hip: 2.55, knee: 1.4, ankle: 0.2, shoulder: 3.9, neck: 4.1, head: 4.82, sw: 0.53, hw: 0.28, ua: 0.9, fa: 0.82, hand: 0.47, foot: 0.72, hunch: 0 };
+const BODY = [[0.1, 0.37, 0.29], [0.26, 0.365, 0.28], [0.48, 0.375, 0.275], [0.72, 0.445, 0.295, 0.01], [0.9, 0.49, 0.28, 0.01], [1.0, 0.515, 0.235, 0], [1.075, 0.505, 0.19, -0.01], [1.12, 0.43, 0.16, -0.01], [1.165, 0.29, 0.15, -0.01], [1.2, 0.2, 0.145, -0.01], [1.27, 0.163, 0.14, -0.01]];
+const ROBE = [[0.1, 0.44, 0.35], [0.26, 0.44, 0.35], [0.48, 0.46, 0.35], [0.72, 0.5, 0.36, 0.01], [0.9, 0.52, 0.33, 0.01], [1.0, 0.54, 0.27, 0], [1.085, 0.525, 0.225, -0.01], [1.13, 0.44, 0.2, -0.01], [1.175, 0.31, 0.19, -0.01], [1.225, 0.205, 0.18, -0.01]];
 const lazy = (f) => Object.defineProperties({}, Object.fromEntries(Object.entries(f).map(([k, g]) => [k, { get: g, enumerable: true }])));
 const seenOn = (o, p) => !o.cull || (p[0] > -160 && p[0] < 1240 && p[1] > -160 && p[1] < 2080);
 
@@ -69,22 +70,22 @@ export function makeHoichi(o = {}) {
   const robeTop = (q) => { const { S, n, w } = q, red = wear === "robe" ? { c: gl ? CODE.fill2 : wet(M.collar), d: gl ? CODE.fill2 : wet(M.collarD) } : { c: wet(M.clothD), d: M.clothD }, edge = mixc(CL.f, CL.d, 0.22);
     return shade(S, n, CL.d, 0.42) + wrap(q, { h0: prop.shoulder - 0.8, w: 52, band: 16, c: edge, skin: { f: red.c, s: red.d }, to: -44 }) + vNeck(q, { h0: prop.shoulder - 0.56, w: 36, band: 16, skin: SK, c: red.c })
       + [[-62, 0.1, 0.62], [66, 0.16, 0.66], [48, 0.02, 0.3], [-54, 0.02, 0.26]].map(([f, a, b]) => vline(S, (v) => f - 14 * v, n * a, n * b, crease(), w * 0.5, { a: 0.5, b: 0.6 })).join("") + (opt.strap ? strap(q, S, 62, -58, 0.4, n * 0.93, gl ? CODE.fill2 : M.luteDark, 6) + strap(q, S, 150, 210, 0.4, n * 0.93, M.luteDark, 6) : ""); };
-  const armCloth = { to: 1.0, widths: [0.17, 0.215, 0.24, 0.25], cloth: () => CL, cuff: 0.055, inside: (q) => { const A = onArm(q), e = [A(0.35, 0.5), A(0.62, 0.15), A(0.8, 0.5)]; return e.every(Boolean) ? taperLine(e.map((z) => z.p), 0.013 * q.k, { col: crease(), a: 0.5, b: 0.6 }) : ""; } };
+  const armCloth = { to: 1.0, widths: [0.15, 0.205, 0.24, 0.25], cloth: () => CL, cuff: 0.055, inside: (q) => { const A = onArm(q), e = [A(0.35, 0.5), A(0.62, 0.15), A(0.8, 0.5)]; return e.every(Boolean) ? taperLine(e.map((z) => z.p), 0.013 * q.k, { col: crease(), a: 0.5, b: 0.6 }) : ""; } };
   const skinArm = sleeveArt((A, q) => { const hi = gl ? [A(0.12, q.S === "R" ? 0.5 : -0.5), A(0.26, q.S === "R" ? 0.62 : -0.62), A(0.44, q.S === "R" ? 0.6 : -0.6)] : [], shine = hi.length && hi.every(Boolean) ? taperLine(hi.map((z) => z.p), 0.022 * q.k, { col: CODE.lite, a: 0.4, b: 0.6 }) : ""; const m = gl || opt.write > 0.001 ? armMarks(A, q, opt, gl) : "", e = [A(1.0, -0.35), A(1.04, 0.1), A(1.0, 0.4)]; return shine + (e.every(Boolean) ? taperLine(e.map((z) => z.p), 0.011 * q.k, { col: line(), a: 0.5, b: 0.5 }) : "") + (m ? `<path d="${m}" fill="${inkOf(opt, gl)}"/>` : "") + (gl ? "" : washing(A, q, opt) + ironPrint(A, q, opt.print ?? 0)); });
-  const robeArm = { widths: [0.17, 0.21, 0.225, 0.2], cloth: () => CL, cuff: 0.06, ...sleeveArt((A, q) => [[[0.75, -0.1], [1.0, 0.35], [1.35, 0.5]], [[1.15, -0.2], [1.5, 0.1], [1.85, 0.15]], [[1.3, 0.75], [1.6, 0.62], [1.9, 0.6]]].map((L) => L.map(([a, v]) => A(a, v)?.p)).filter((L) => L.every(Boolean)).map((L) => taperLine(L, 0.014 * q.k, { col: crease(), a: 0.5, b: 0.6 })).join("")) };
+  const robeArm = { widths: [0.15, 0.2, 0.225, 0.2], cloth: () => CL, cuff: 0.06, ...sleeveArt((A, q) => [[[0.75, -0.1], [1.0, 0.35], [1.35, 0.5]], [[1.15, -0.2], [1.5, 0.1], [1.85, 0.15]], [[1.3, 0.75], [1.6, 0.62], [1.9, 0.6]]].map((L) => L.map(([a, v]) => A(a, v)?.p)).filter((L) => L.every(Boolean)).map((L) => taperLine(L, 0.014 * q.k, { col: crease(), a: 0.5, b: 0.6 })).join("")) };
   const skirt = { rings: skirtOf([[0, 0.44, 0.35], [0.2, 0.47, 0.37], [0.5, 0.5, 0.4], [0.8, 0.55, 0.44], [1, 0.6, 0.48]], 16), c: CL, marks: (q) => shadeLow(q.Q, q.m, CL.d, 0.38) + folds(q.Q, q.m, CL.d, [34, -36, 76, -80], 0.38, 0.12) + waves(q) + vline(q.Q, (v) => -22 + 12 * v, 0, q.m, gl ? CODE.lite : INK, q.w * 0.8) };
   const P = person({
     id: o.id ?? "hoichi", kind: "man", prop, handLen: 0.47, headSize: 1, skin: SK, hangOut: bare ? 0.1 : 0.2, neckR: 0.165, rings: ringsFor(prop, bare ? BODY : ROBE), waist: prop.hip + 0.3, skirtLen: 2.42,
     faces: feelings({}, {}, "calm"),
     top: bare ? { c: SK, marks: (q) => bones(q) + loin(q) + bodyMarks(q, q.S, mk, opt, gl) } : { c: CL, marks: robeTop },
     collar: (q) => ({ front: throat(q, { w: bare ? 50 : 36, up: 0.13, skin: SK }) + neckArt(q, opt, gl, line()) }),
-    arm: bare ? { widths: [0.15, 0.135, 0.12, 0.09], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, ...skinArm } : up ? { widths: [0.15, 0.135, 0.12, 0.09], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, over: armCloth, ...skinArm } : robeArm,
+    arm: bare ? { widths: [0.138, 0.135, 0.12, 0.09], cloth: () => (gl ? bareCode(SK) : bareArm(SK)), cuff: 0, ...skinArm } : up ? { widths: [0.138, 0.135, 0.12, 0.09], cloth: () => (gl ? bareCode(SK) : bareArm(SK)), cuff: 0, over: { ...armCloth, hem: wristSkin(0.09, () => SK) }, ...skinArm } : robeArm,
     ...(bare ? { leg: { top: { h: prop.hip + 0.06, w: 0.38, d: 0.28 }, r: [0.255, 0.235, 0.13], hem: 0.96 }, legC: { get f() { return SK.f; }, get d() { return SK.s; } }, bareLegs: true, legMarks: ({ G, a, ...q }) => bodyMarks(q, G, LEG, opt, gl, a) + kneeArt(G, a, q, line()) }
       : { onePiece: true, belt: { c: gl ? CL : lazy({ f: () => mixc(CL.f, CL.d, 0.45), d: () => mixc(CL.d, INK, 0.2) }), low: -0.03, high: 0.1, wide: 1.04 }, skirt }),
     foot: { w: 0.125, h: 0.17, ankle: 0.095, shaft: 0.1, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => { const by = (a.bodyYaw ?? a.yaw) + (st.pose.head?.yaw ?? 0), w0 = ((by + 540) % 360) - 180, yaw = Math.abs(a.yaw) >= 95 && Math.abs(a.yaw) <= 121 ? w0 : a.yaw, F = st.face ?? {}, h = hoichiHead({ expr: "calm", seed: 1, ...F, x: a.x, y: a.y, k: a.k, yaw, pitch: a.pitch, roll: a.roll, t: st.t ?? 0, wet: opt.wet, write: opt.write, writeCheek: opt.writeCheek, rest: 0, part: gl ? "glass" : "skin", log: !gl || opt.write >= 0.999, ears: { ...(F.ears ?? {}), apart: gl || opt.apart }, owner: o.id ?? "hoichi" }); if (gl && opt.discs) opt.discs.push(...h.discs); opt.head = h; return h; },
   });
-  P.opt = opt; P.wear = wear; P.gl = gl; P.up = up; return P;
+  P.opt = opt; P.wear = wear; if (bare || up) P.bareWrist = 0.09; P.gl = gl; P.up = up; return P;
 }
 function neckArt(q, opt, gl, col) {   // the two cords of the neck and the hollow between the collar bones; the writing on the neck
   const { st, cam, w, k } = q, { J, Ru } = solved(st), P = (x, y, z) => cam.px([0, 1, 2].map((i) => J.neck[i] + Ru[i][0] * x + Ru[i][1] * y + Ru[i][2] * z)).slice(0, 2), face = cam.z([0, 1, 2].map((i) => Ru[i][2])); let s = "";

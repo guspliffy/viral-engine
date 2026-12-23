@@ -7,7 +7,7 @@
 //   glass(svg, { k, extra: [ids], region })  -> the finished see-through picture (halo + matrix); region = growing(...).glass
 //   slim(svg)            -> the same picture in about half the bytes
 //   growing(discs, k, keep) -> { glass, skin } two attribute strings mask="url(#..)": inside the union of discs [x, y, r] (without the discs `keep`) he is glass, outside skin; the edge fades over ~0.16 hh (40 px at k 253)
-//   MARKS (16 invented brush shapes; none is a digit, a letter or a sign)    markPath(i, map(a, b) -> [x, y] px, px size, { grow 0..1, seed }) -> path data; a, b = -0.5 .. 0.5 across and down the mark
+//   MARKS (16 invented brush shapes; none is a digit, a letter or a sign)    markPath(i, map(a, b) -> [x, y] px, px size, { grow 0..1, seed, bold (1) = thickness of the strokes }) -> path data; a, b = -0.5 .. 0.5 across and down the mark
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 const { clamp, hash } = HO, r1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : String(q).replace(/^(-?)0\./, "$1."); };
@@ -54,7 +54,7 @@ export function markPath(i, map, size, o = {}) {
   const grow = o.grow ?? 1, sd = o.seed ?? i, L = MARKS[((i % MARKS.length) + MARKS.length) % MARKS.length], tot = L.length, rot = (hash(sd * 1.7 + 3) - 0.5) * 0.5, cs = Math.cos(rot), sn = Math.sin(rot), T = (a, b) => map(a * cs - b * sn, a * sn + b * cs); let d = "";
   L.forEach((s, j) => {
     const g = clamp(grow * tot - j); if (g <= 0.05) return; const fine = clamp(Math.round(size / 36), 1, 5); let C = cr(s.P, fine); if (g < 1) C = C.slice(0, Math.max(2, Math.ceil(C.length * g)));
-    const N = C.length, A = [], B = []; for (let q = 0; q < N; q++) { const p = C[Math.max(0, q - 1)], z = C[Math.min(N - 1, q + 1)], l = Math.hypot(z[0] - p[0], z[1] - p[1]) || 1, u = q / (N - 1), h = 0.5 * (s.a + (s.b - s.a) * u ** 0.8) * (q ? 1 + 0.16 * Math.sin(u * 7 + sd) : 0.72) * 1.6, nx = -(z[1] - p[1]) / l * h, ny = (z[0] - p[0]) / l * h; A.push([C[q][0] + nx, C[q][1] + ny]); B.push([C[q][0] - nx, C[q][1] - ny]); }
+    const N = C.length, A = [], B = []; for (let q = 0; q < N; q++) { const p = C[Math.max(0, q - 1)], z = C[Math.min(N - 1, q + 1)], l = Math.hypot(z[0] - p[0], z[1] - p[1]) || 1, u = q / (N - 1), h = 0.5 * (s.a + (s.b - s.a) * u ** 0.8) * (q ? 1 + 0.16 * Math.sin(u * 7 + sd) : 0.72) * 1.6 * (o.bold ?? 1), nx = -(z[1] - p[1]) / l * h, ny = (z[0] - p[0]) / l * h; A.push([C[q][0] + nx, C[q][1] + ny]); B.push([C[q][0] - nx, C[q][1] - ny]); }
     const e = [C[0][0] * 1.0 - (C[1][0] - C[0][0]) * 0.16 / fine ** 0, C[0][1] - (C[1][1] - C[0][1]) * 0.16], Q = [e, ...A, ...B.reverse()].map((p) => T(p[0], p[1]));
     let x = Math.round(Q[0][0] * 10) / 10, y = Math.round(Q[0][1] * 10) / 10; d += `M${r1(x)} ${r1(y)}l`; const t = []; for (const q of Q.slice(1)) { const a = Math.round((q[0] - x) * 10) / 10, b = Math.round((q[1] - y) * 10) / 10; x += a; y += b; t.push(r1(a) + (b < 0 ? "" : " ") + r1(b)); } d += t.join(" ").replace(/ -/g, "-") + "z";
   });

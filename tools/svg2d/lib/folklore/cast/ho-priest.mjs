@@ -117,7 +117,7 @@ export function manAt(c, P, ex, own = {}, hd = {}) {
 }
 export const seiza = (P, y = 0.66) => { const th = P.hip - P.knee, sh = P.knee - P.ankle, x = P.hw * 1.35, kz = Math.sqrt(Math.max(0.1, th * th - (y - 0.24) ** 2 - (x - P.hw) ** 2)), feet = {}, legPoles = {}; for (const S of ["L", "R"]) { const g = sdOf(S); feet[S] = { ball: [g * x * 0.8, 0.22, kz - sh - 0.36], pitch: 160, planted: false }; legPoles[S] = [g * (x - P.hw), 0.24 - y, kz]; } return { root: [0, y, 0], feet, legPoles }; };
 const go = (st, S, r) => { const q = within(st, S, r); reach(st, S, q.p, q); return q; };
-const lap = (st, S, o = 0) => { const g = sdOf(S), J = solved(st).J; go(st, S, { p: add(mul(add(J.kneeL, J.kneeR), 0.5), X(st, [g * 0.17, 0.27 + (S === "R" ? 0.05 : 0) + o, -0.42])), aim: X(st, [-g * 0.75, -0.1, 0.6]), palm: X(st, [0, -1, 0]), pose: "relax", pole: [0.9, -0.5, -0.3] }); };
+const lap = (st, S, o = 0) => { const g = sdOf(S), J = solved(st).J; go(st, S, { p: add(mul(add(J.kneeL, J.kneeR), 0.5), X(st, [g * 0.2, 0.46 + (S === "R" ? 0.05 : 0) + o, -0.36])), aim: X(st, [-g * 0.75, -0.1, 0.6]), palm: X(st, [0, -1, 0]), pose: "relax", pole: [0.9, -0.5, -0.3] }); };
 const fold = (st, S) => { const g = sdOf(S); go(st, S, { p: add(solved(st).J.waist, X(st, [g * 0.09, 0.12 + 0.05 * g, 0.5 + (S === "R" ? 0.08 : 0)])), aim: X(st, [-g * 0.95, 0.1, 0.12]), palm: X(st, [0, -0.1, -1]), pose: "relax", pole: [0.4, -1, -0.2] }); };
 const kneelAt = (P) => kneelTall(P.prop, 12, 1.35);
 const onEye = (st, S, w = 0) => { const g = sdOf(S); return { p: Hh(st, [g * (0.33 + 0.03 * w), -0.05 + 0.02 * w, 0.33]), aim: HD(st, [-g * 0.8, 0.5, 0.35]), palm: HD(st, [-g * 0.5, 0, -0.85]), pose: "fist", pole: [1, -0.55, -0.25] }; };
