@@ -60,7 +60,7 @@ function hall(t, d) {
 }
 export function imagined(t, st = {}) {
   precision(2); const dr = st.draw ?? 1, d = {}; for (const k of ["pillars", "beams", "floor", "screens", "blind", "people"]) d[k] = clamp(typeof dr === "number" ? dr : dr[k] ?? 0);
-  const [ax, ay] = st.at ?? [540, 860], tr = clamp(st.tear ?? 0), sd = st.seed ?? 5, dk = mix(E.deep, M.skyLow, .13); DK = dk;
+  const [ax, ay] = st.at ?? [540, 860], tr = clamp(st.tear ?? 0), sd = st.seed ?? 5, dk = mix(E.deep, M.skyLow, .13); DK = dk; if (tr > .7 && st.scene !== "pass") d.people = d.floor = d.blind = 0;   // the halves are nearly out of the picture: what only stood in the middle is gone (saves 60 KB)
   let art; if (st.scene === "pass") { const p = st.pass ?? clamp(t / 2); art = [0, 1, 2, 3].map((i) => { const q = p * 1.0 - i * .24, x = lerp(-260, 1340, q + .42), k = 178 - 12 * (i % 2); return gold(person(x, 1640 + 10 * Math.abs(Math.sin(t * 3 + i)), k, i % 2 ? "man" : "lady", 1, "walk", t, i), clamp(d.people * 2 - .3 * i), t, 3.4, 30 + i); }).join(""); art = gold([0, 1, 2].map((i) => L([110 + 430 * i, -20], [110 + 430 * i, 1700]) + L([176 + 430 * i, -20], [176 + 430 * i, 1700])), d.pillars, t, 3, 2) + gold([1700, 1760, 1840].map((y) => L([-40, y], [1120, y])), d.floor, t, 2.2, 4) + art; }
   else art = hall(t, d).svg;
   const bg = `<rect x="-70" y="-70" width="1220" height="2060" fill="${dk}" opacity="${st.dark ?? 1}"/>`;

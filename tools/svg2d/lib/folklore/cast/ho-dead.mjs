@@ -14,7 +14,7 @@
 //      "tilt" { lookAt: [x, y], tilt: deg } head on one side, eyes and nose toward the point.     turn, lookAt and tilt work in every pose
 //      at: { head: { x, y, k }, crown, chin, mouth, eyeL, eyeR, neck, shoulderL/R, wristL/R, gripL/R, floor }
 // 3. court(kind, st) -> { back, front, at: [...] }    back = behind Hoichi / the boy / the stone, front = nearer to us than he is. st = { t, seed: 1, cry, dark, light, list: [[x, y, k, yaw?, kind?], ...] (default = the plan's anchors) }
-//      "rows"  (8B)  three rows facing us sit down together.  { start: s of t of the first one (default 0) } each takes 1.1 s, a wave from the middle out; or { u: 0..1 }
+//      "rows"  (8B)  three rows facing us sit down together.  { start: s of t of the first one (default 0) } each takes 1.1 s, a wave from the middle out; or { u: 0..1 }; open: px (imagined().open: who sits behind the paper halves is not drawn)
 //      "ring"  (9)   two rings round HP.VIEWS.TUNE.A, none over his face. { closer: 0..1 } (left out: small shoves by t, .12 every .8 s) { turn: 0..1 } the nearest ones turn to each other ("battle at sea"). The two nearest (from behind) are in front.
 //      "bow"   (12)  rows behind HP.VIEWS.TUNE.B. { start: s } a wave of bows from the front row back, or { u }
 //      "hush"  (15B) dark rows where the lantern light ends, seen from behind / aside; { starts: [s, ...] or start: s, every: .09 } head after head turns to us; light: { kind: "lamp", from: HP.VIEWS.HUSH.B.lantern }
@@ -62,7 +62,7 @@ export const current = (t) => -80 + 16 * Math.sin(t * .42) + 7 * Math.sin(t * .9
 // one drifting lock: starts at p outward (deg), turns into the current, tapers to a point. -> closed path; spine: also the middle line
 export function lock(p, out, len, w0, t, seed, o = {}) {   // o: n, cur, turn, amp, lag, ph (phase: neighbours that share it move together), ruf (ruffled edge: weed)
   const n = o.n ?? 5, cur = o.cur ?? current(t) + (hash(seed + 4) - .5) * 60, dA = (((cur - out) % 360) + 540) % 360 - 180, pts = [p], ph = o.ph ?? hash(seed) * 9, sp = o.ph == null ? .9 + .5 * hash(seed + 7) : 1.05; let q = p;
-  for (let i = 1; i <= n; i++) { const s = i / n, an = (out + dA * Math.pow(s, .7) * (o.turn ?? 1) + (o.amp ?? 26) * (.25 + s) * Math.sin(t * sp - s * 3.6 + ph)) * D2R; q = [q[0] + Math.cos(an) * len / n + (o.lag ?? 0) * s / n, q[1] + Math.sin(an) * len / n]; pts.push(q); }
+  for (let i = 1; i <= n; i++) { const s = i / n, an = (out + dA * Math.pow(s, .7) * (o.turn ?? 1) + (o.amp ?? 26) * (.25 + s) * Math.sin(t * sp - s * (o.wf ?? 3.6) + ph)) * D2R; q = [q[0] + Math.cos(an) * len / n + (o.lag ?? 0) * s / n, q[1] + Math.sin(an) * len / n]; pts.push(q); }
   const A = [], B = [];
   for (let i = 0; i <= n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = dist(a, b) || 1, s = i / n, w = w0 * (i === n ? .04 : (1 - s * .8) * (1 + .3 * Math.sin(Math.PI * s))) * (1 + (o.ruf ?? 0) * (i % 2 ? 1 : -1)) / 2, w2 = o.ruf ? w * (1 - 2 * o.ruf * (i % 2 ? 1 : -1) / 2) : w, nx = (b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (i === n) { A.push(pts[n]); break; } A.push([pts[i][0] - nx * w, pts[i][1] + ny * w]); B.push([pts[i][0] + nx * w2, pts[i][1] - ny * w2]); }
   const d = curve(A.concat(B.reverse())); return o.spine ? { d, spine: open(pts.slice(0, -1)), tip: pts[n], pts } : d;
@@ -130,7 +130,7 @@ export function deadHead(kind, o = {}) {
   let hb = "", hf = "", hl = "", hlF = ""; const mass = [];
   for (let i = 0; i < nH; i++) {   // one plume: neighbours move together, the ends fan out
     const u = (i + .5) / nH, az = lerp(low ? 82 : 70, low ? 278 : 290, u), mu = Math.sin(Math.PI * u), dp = RD(az, 0, 0), y = kind === "helmet" ? lerp(-.3, .22, sm(-.2, .2, dp)) : low ? lerp(-.02, .16, h(i)) : lerp(-.1, -.4, mu) + .1 * h(i + 3), p = RP(az, y, kind === "helmet" ? .03 : -.03), sx = clamp((p[0] - X0) / (.34 * k), -1.2, 1.2);
-    const outA = dp > .05 && face ? Math.atan2(p[1] - nose[1] - .1 * k, p[0] - nose[0]) / D2R : Math.atan2(p[1] - Y0 - .12 * k, p[0] - X0) / D2R, L = lock(p, outA, HL[1] * k * (.6 + .5 * h(i + 20) + .2 * mu), HL[2] * k * wH * (.4 + .4 * h(i + 40)), t, seed * 13 + i, { spine: 1, amp: 44, lag, n: nL, ph: sx * 1.2 + h(i + 50) * .7 + seed, amp: 15 + 8 * h(i + 55), cur: cur0 + sx * 40 + (h(i + 60) - .5) * 30 });
+    const outA = dp > .05 && face ? Math.atan2(p[1] - nose[1] - .1 * k, p[0] - nose[0]) / D2R : Math.atan2(p[1] - Y0 - .12 * k, p[0] - X0) / D2R, L = lock(p, outA, HL[1] * k * (.6 + .5 * h(i + 20) + .2 * mu), HL[2] * k * wH * (.26 + .38 * h(i + 40)), t, seed * 13 + i, { spine: 1, lag, n: nL, wf: 5.6, ph: sx * 1.2 + h(i + 50) * .7 + seed, amp: 31 + 19 * h(i + 55), cur: cur0 + sx * 40 + (h(i + 60) - .5) * 30 });
     if (dp > .12) { hf += L.d; if (lod === 2 && i % 2) hlF += L.spine; } else { hb += L.d; mass.push(L.pts); if (lod === 2 && i % 2) hl += L.spine; }
   }
   if (mass.length > 3) hb = curve([mass[0][0], ...mass.map((m) => m[lod === 2 ? 2 : 1]), mass[mass.length - 1][0]]) + hb;
@@ -365,8 +365,8 @@ const LIST = {
   ring: () => [[95, 690, 98, 34], [255, 640, 92, 26], [395, 610, 88, 14], [690, 605, 88, -14], [835, 640, 94, -26], [990, 695, 98, -34], [150, 905, 142, 40], [950, 890, 145, -42], [45, 1210, 178, 62], [1040, 1190, 182, -64], [205, 1500, 190, 142], [905, 1510, 190, -146]],
   bow: () => [...spread(6, -20, 1100, 470, 84, 71), ...spread(5, -40, 1120, 590, 108, 83), [40, 760, 142, 22], [225, 735, 132, 14], [800, 730, 134, -14], [990, 760, 144, -24], [40, 1090, 180, 40], [1050, 1060, 178, -42]],
   hush: () => [...spread(10, -20, 1100, 575, 74, 41), ...spread(8, -40, 1120, 715, 98, 53), ...spread(6, -30, 1110, 880, 132, 67, 470, 190)],
-  stone: () => [...spread(6, -10, 1090, 545, 104, 91), [120, 735, 158, 0, "warrior"], [330, 690, 150, 0, "old"], [560, 665, 146, 0, "lady"], [770, 695, 152, 0, "servant"], [975, 730, 160, 0, "helmet"], [35, 905, 198, 0, "lady"], [1050, 900, 204, 0, "oarsman"]],
-  ear: () => [[690, 560, 66], [800, 545, 64], [905, 560, 68], [1010, 548, 66], [715, 690, 92, 0, "warrior"], [850, 665, 96, 0, "old"], [985, 690, 100, 0, "helmet"], [1065, 820, 122, 0, "lady"], [925, 830, 116, 0, "servant"]],
+  stone: () => [...spread(6, -10, 1090, 545, 104, 91), [120, 735, 158, 0, "warrior"], [330, 690, 150, 0, "old"], [560, 665, 146, 0, "lady"], [770, 695, 152, 0, "servant"], [975, 730, 160, 0, "helmet"], [92, 905, 198, 0, "lady"], [1000, 900, 204, 0, "oarsman"]],
+  ear: () => [[690, 560, 66], [800, 545, 64], [905, 560, 68], [1010, 548, 66], [715, 690, 92, 0, "warrior"], [850, 665, 96, 0, "old"], [985, 690, 100, 0, "helmet"], [1020, 822, 122, 0, "lady"], [925, 830, 116, 0, "servant"]],
 };
 export function court(kind, st = {}) {
   if (!LIST[kind]) throw new Error(`ho-dead: no court "${kind}" (have ${Object.keys(LIST).join(", ")})`);
@@ -374,6 +374,7 @@ export function court(kind, st = {}) {
   const kindOf = (i, p) => p[4] ?? KX[(i * 5 + Math.floor(hash(sd + i * 1.7) * 3)) % 6], ord = list.map((p, i) => i).sort((a, b) => list[a][1] - list[b][1]);
   const ws = list.map((p) => Math.abs(p[0] - 540) / 540);
   for (const i of ord) {
+    if (st.open != null && Math.abs(list[i][0] - 540) > st.open + 40 + .6 * list[i][2]) continue;   // still behind the paper (8B)
     const p = list[i], [x, y, k] = p, who = kindOf(i, p), seed = sd * 100 + i, dark = clamp((st.dark ?? 0) + clamp((120 - k) / 190, 0, .42)), b0 = { x, y, k, t, seed, dark, cry: st.cry ?? .3, light: st.light }; let F;
     if (kind === "rows") { const at0 = (st.start ?? 0) + ws[i] * .35 + hash(seed) * .16 + (k > 80 ? 0 : k > 60 ? .1 : .2), u = st.u != null ? clamp(st.u * 1.5 - ws[i] * .3 - hash(seed) * .2) : clamp((t - at0) / 1.1), yaw = (540 - x) * .035; F = k < 78 ? far(who, { ...b0, yaw, sit: u * u * (3 - 2 * u), eyes: 1, real: k > 58 ? { look: [(540 - x) / 900, .3], pitch: 10 * Math.sin(Math.PI * u) } : null }) : dead(who, "sitDown", { ...b0, yaw, u, lod: 1, lookAt: undefined, head: { look: [(540 - x) / 900, .3] } }); }
     else if (kind === "ring") { const step = Math.floor(t / .8 + hash(seed)), fr = t / .8 + hash(seed) - step, cl = st.closer ?? clamp((step - 1 + sm(0, .35, fr)) * .12 + .1), tu = sm(0, 1, clamp((st.turn ?? 0) * 1.4 - hash(seed) * .4)), yb = p[3] ?? 0, near = k > 135, yaw = near && tu ? lerp(yb, yb > 0 ? yb - 70 * (i % 2 ? 1 : .8) : yb + 70 * (i % 2 ? 1 : .8), tu) : yb; F = dead(who, "lean", { ...b0, yaw: yb, closer: cl, head: { yaw, roll: (hash(seed + 5) - .5) * 14, look: near && tu > .2 ? [Math.sign(yaw - yb) * .5, 0] : [Math.sign(540 - x) * .4, .1] } }); }
