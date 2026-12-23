@@ -11,6 +11,7 @@
 //      steer deg     driver false (31: the belt hangs, the beam lies on the seat; nothing else moves)     cake false     crown false (SEAT)
 //      pressSeat 0..1 (somebody leans there: FRONT_IN, PROFILE, REAR)     door 0..1 (REAR: linear in, the back door on our left; the inside lamp comes on with it)     lamp 0..1 (inside lamp)     slide -1..1, slideLag (RACE_SEAT: the bend)
 //      wipe = a BP.WIPE() result; wipeStop = second: the wipers stop at the next middle of a stroke, drops gather     phone false (OUT: no phone in the holder)     fanOn 0..1
+//      eye [x, y] (FRONT_IN: where her headlight is when she does not sit at the plan's place, 31)
 //      beam 0..1 (her light: this IS the beam over people and roof; do not draw ladyGlass().light as well)  flash 0..1  warm 0..1 (cake / phone)  old true (that night: no tape, stain, child's things)
 //   R.glass: closed points, screen px: mirror (FRONT_IN FACE OUT PHONE MIRROR), rear, sideL, sideR (FRONT_IN FACE), rear, door (REAR), side, rearSide (PROFILE), side, lid (SEAT), windscreen (OUT PHONE MIRROR)
 //   R.at(name) -> { x, y, ... } screen px, an unknown name throws with the list: FRONT_IN/FACE wheel handL handR eye belt mirror mirrorHand headrest cake seat dent lamp dash | OUT mirror wheel handL handR phone mic horizon | PHONE phone mirror vent | MIRROR mirror wheel handL handR
@@ -319,7 +320,7 @@ export function rimFrom(view, o = {}) { if ((o.beam ?? 0) > 0.5) return { side: 
 // screen px (FACE is mapped by its zoom; add R.wrap for the shake)
 export function beamOf(view, o = {}) { const q = beamRaw(view, o); if (view !== "FACE") return q; const m = ([x, y]) => [r1(FACEZ.x + (x - FACEZ.px) * FACEZ.s), r1(FACEZ.y + (y - FACEZ.py) * FACEZ.s)]; return { ...q, from: q.from.map(m), a: m(q.a), b: m(q.b) }; }
 function beamRaw(view, o) {
-  const I0 = BP.TWIN.eye, em = o.driver === false, q = { from: [[I0.x - 34, I0.y + 22], [I0.x + 36, I0.y - 14]], a: em ? [596, 950] : [640, 950], b: em ? [812, 930] : [884, 930], end: em ? 2.05 : 1.16, pool: em ? { x: 908, y: 1345, rx: 200, ry: 118, rot: 28 } : { x: 758, y: 936, rx: 118, ry: 58 } };
+  const I0 = o.eye ? { x: o.eye[0], y: o.eye[1] } : BP.TWIN.eye, em = o.driver === false, q = { from: [[I0.x - 34, I0.y + 22], [I0.x + 36, I0.y - 14]], a: em ? [596, 950] : [640, 950], b: em ? [812, 930] : [884, 930], end: em ? 2.05 : 1.16, pool: em ? { x: 908, y: 1345, rx: 200, ry: 118, rot: 28 } : { x: 758, y: 936, rx: 118, ry: 58 } };
   if (view === "FACE") { const l = BP.VIEWS.FACE.heads.lady, ex = FACEZ.px + (l.x - 0.28 * l.k - FACEZ.x) / FACEZ.s, ey = FACEZ.py + (l.y - 0.075 * l.k - FACEZ.y) / FACEZ.s; return { ...q, from: [[ex - 18, ey + 12], [ex + 19, ey - 8]], a: [662, 950], b: [850, 930] }; }
   if (view === "MIRROR") { const l = BP.VIEWS.MIRROR.heads.lady, e = { x: l.x - 158, y: l.y - 42 }; return { from: [[e.x - 48, e.y + 30], [e.x + 50, e.y - 20]], a: [470, 1500], b: [900, 1470], end: 1.3 }; }
   if (view === "OUT") { const l = BP.VIEWS.OUT.heads.lady, e = { x: l.x - 56, y: l.y - 14 }; return { from: [[e.x - 16, e.y + 10], [e.x + 18, e.y - 6]], a: [420, 900], b: [640, 940], end: 1.3 }; }

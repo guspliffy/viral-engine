@@ -33,11 +33,12 @@ const man = (d) => d.back + d.body + d.front;
 // FRONT_IN (1, 11, 12, 20, 31).  mirror "open" | "towel" | "empty", light 0..1 (her eye), who "lady" | "both" (31), driver false (31), pressed 0..1 (12), taxi: more fields of inside() (towelU, towelSince, towelOff, warm, lamp ...)
 export function frontIn(s) {
   open(s.mood ?? "night"); const light = s.light ?? 1, open_ = (s.mirror ?? "open") === "open", here = s.driver !== false;
-  const R = BT.inside("FRONT_IN", s.t, { drive: s.drive ?? 1, mirror: s.mirror, driver: s.driver, beam: open_ ? light : 0, steer: s.steer, ...s.taxi });
+  const two = s.who === "both", lady = two ? { x: 398, y: 482, k: 384, ...s.her } : { ...V.FRONT_IN.heads.lady, ...s.her };
+  const R = BT.inside("FRONT_IN", s.t, { eye: two ? [lady.x - 0.283 * lady.k, lady.y - 0.075 * lady.k] : undefined, drive: s.drive ?? 1, mirror: s.mirror, driver: s.driver, beam: open_ ? light : 0, steer: s.steer, ...s.taxi });
   let her = "";
   if (open_) {
-    const o = { head: { ...V.FRONT_IN.heads.lady, ...s.her } };
-    if (s.who === "both") { const at = { x: 742, y: 486, k: 262 }, g = DR.driver("bust", { ...at, yaw: -4, t: s.t, expr: "grey", grey: 1, towel: "none", ride: 0, belt: 0 }); Object.assign(o, { pose: "beside", head: { x: 392, y: 480, k: 372, ...s.her }, him: { at, back: man(g), front: "" } }); }
+    const o = { head: lady };
+    if (two) { const at = { x: 742, y: 486, k: 262 }, g = DR.driver("bust", { ...at, yaw: -4, t: s.t, expr: "grey", grey: 1, towel: "none", ride: 0, belt: 0 }); Object.assign(o, { pose: "beside", him: { at, back: man(g), front: "" } }); }
     her = inGlass(R, R.glass.mirror, s, o);
   }
   const d = here ? DR.driver("wheel", { t: s.t, expr: "eyesUp", sweat: 0.8, pressed: s.pressed, steer: s.steer, towel: s.mirror === "towel" || s.mirror === "empty" ? "none" : "neck", ...s.him }) : null;
@@ -66,7 +67,7 @@ export function seat(s) {
 export function profile(s) {
   open(s.mood ?? "night"); const R = BT.inside("PROFILE", s.t, { drive: s.drive ?? 1, pressSeat: s.press ?? 0, ...s.taxi });
   const d = DR.driver("profile", { t: s.t, mic: s.mic ?? 0, expr: s.mic ? "whisper" : "dread", look: s.look, headYaw: s.headYaw, sweat: 0.8, ...s.him }), c = R.at("micCord");
-  return shot(s, R.back + R.mid + R.wrap(man(d)) + R.front + R.wrap((s.mic ? SX.mic(d.at.grip[0], d.at.grip[1], d.at.gripAng, { lit: 1, t: s.t, cordTo: [c.x, c.y] }) : "") + d.hands) + R.light);
+  return shot(s, R.back + R.mid + R.wrap(man(d)) + R.front + R.wrap((s.mic ? SX.mic(d.at.grip[0], d.at.grip[1], d.at.gripAng + 90, { lit: 1, k: 1.7, t: s.t, cordTo: [c.x, c.y] }) : "") + d.hands) + R.light);
 }
 // MIRROR (9, 10, 24).  what "seat" (she sits in the middle) | "behind" (behind his headrest) | "eye" (10) | "past" (24: away 0..1, u 0..1 = the small figure lifts her hand)
 const REST = { x0: 250, x1: 830, y: 985 };
@@ -135,6 +136,8 @@ export function hand(s) {
   const g = LD.rootHand("give", { from: a.p, to: [r.x, r.y], k: 210, u: s.close ?? 1, t: s.t });
   return shot(s, W.back + g.arm + w.svg + W.mid + man(d) + d.hands + g.hand + W.front + W.light);
 }
+// DOOR (29).  world { car: { backDoor 1 -> 0 } }: nobody
+export function door(s) { open(s.mood ?? OUT.MOOD.DOOR); const W = OUT.outside("DOOR", s.t, { ...s.world }); return shot(s, W.back + W.mid + W.front + W.light); }
 
 // ================================================================= THE SHEETS
 export const FRAMES = {
@@ -143,6 +146,7 @@ export const FRAMES = {
   F12: ["12 FRONT_IN towel", () => frontIn({ t: 1, mirror: "towel", pressed: 1, him: { expr: "relief" } })], F14: ["14 PHONE", () => phone({ t: 2.1, mood: "wrong", phone: { girl: { pose: "bed", expr: "curious" }, small: { womanOpts: { expr: "sad" } } } })],
   F15: ["15 SMALL mask", () => small({ t: 1, true: 1 })], F19: ["19 REAR", () => rear({ t: 1, door: 0.8, press: 0.5 })], F22: ["22 SHOE", () => shoe({ t: 1.3 })], F25: ["25 REVEAL", () => reveal({ t: 1 })], F28: ["28 HAND", () => hand({ t: 1.1 })],
   F31: ["31 FRONT_IN", () => frontIn({ t: 1, drive: 0, driver: false, who: "both" })],
+  F29: ["29 DOOR", () => door({ t: 1, world: { car: { backDoor: 0.8 } } })],
   H0: ["28 give 0", () => hand({ t: 1, give: 0, close: 0, step: 0 })], H5: ["28 give .55", () => hand({ t: 1, give: 0.55, close: 0, step: 0.5 })], H8: ["28 give .8", () => hand({ t: 1, give: 0.8, close: 0, step: 1 })],
   F09a: ["9 MIRROR seat", () => mirror({ t: 0.6, what: "seat" })], F14b: ["14b SMALL", () => small({ t: 1, woman: { expr: "sad" } })], F15b: ["15b wave", () => small({ t: 1.2, woman: { u: 1, expr: "waveKind" } })], F16: ["16 PROFILE", () => profile({ t: 1, press: 1, headYaw: -14, look: [-1, 0] })],
   F18: ["18 OUT_TREE", () => out({ t: 1, street: "OUT_TREE", world: { near: 0.9, flash: 0.6 }, mirror: "towel" })], F21: ["21 NOSE dent", () => nose({ t: 3, mirror: "empty", him: { expr: "puzzled", towel: "none" }, world: { way: 0, rain: 0.32, car: { right: "dead", lightR: 0, dent: 1 } } })],
@@ -151,7 +155,7 @@ export const FRAMES = {
 const SETS = { a: ["F01", "F02", "F03", "F04", "F05", "F06", "F09", "F10"], b: ["F12", "F14", "F15", "F19", "F22", "F25", "F28", "F31"], c: ["F09a", "F14b", "F15b", "F16", "F18", "F21", "F24", "F26"], keys: ["F01", "key-I1-v2", "F14", "key-I5-v1", "F22", "key-I7-v1", "F28", "key-I10-v1", "F31", "key-I9-v2"] };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [which = "a", tag = "v1", cwArg] = process.argv.slice(2), list = SETS[which] ?? which.split(","), ROOT = fileURLToPath(new URL("../../../../../", import.meta.url)), DIR = ROOT + "out/bd-combo/", MNT = "/mnt/project-files/videos/folklore-legend/balete-drive/sheets/"; mkdirSync(DIR, { recursive: true });
-  const cols = list.length > 8 ? 5 : Math.min(4, list.length), cw = +(cwArg ?? Math.floor((list.length > 4 ? 330 : 1194 / cols) - 6)), ch = Math.round(cw * 16 / 9), { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: cw, height: ch } }), cells = [];
+  const cols = list.length > 8 ? 5 : Math.min(4, list.length), cw = +(cwArg ?? (list.length > 4 ? (cols === 5 ? 232 : 290) : Math.min(640, Math.floor(1194 / cols) - 6))), ch = Math.round(cw * 16 / 9), { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: cw, height: ch } }), cells = [];
   for (const n of list) {
     if (n.startsWith("key")) { cells.push([n, "jpeg", readFileSync(new URL(`../design/ref/${n}.jpg`, import.meta.url)).toString("base64")]); continue; }
     const [label, f] = FRAMES[n], svg = wrap(f()); writeFileSync(DIR + n + ".svg", svg); await p.setViewportSize({ width: cw, height: ch }); await p.setContent(`<body style="margin:0"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="width:${cw}px;height:${ch}px;display:block"></body>`); await p.waitForTimeout(150);
