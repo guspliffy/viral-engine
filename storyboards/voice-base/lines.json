@@ -1,0 +1,469 @@
+{
+ "_about": "voice base test read",
+ "voices": {
+  "girl": {
+   "cast": "girl"
+  },
+  "little-girl": {
+   "cast": "little-girl"
+  },
+  "boy": {
+   "cast": "boy"
+  },
+  "little-boy": {
+   "cast": "little-boy"
+  },
+  "teen-girl": {
+   "cast": "teen-girl"
+  },
+  "young-woman": {
+   "cast": "young-woman"
+  },
+  "woman": {
+   "cast": "woman"
+  },
+  "mother": {
+   "cast": "mother"
+  },
+  "mother-2": {
+   "cast": "mother-2"
+  },
+  "mother-2-loud": {
+   "cast": "mother-2-loud"
+  },
+  "dark-woman": {
+   "cast": "dark-woman"
+  },
+  "father": {
+   "cast": "father"
+  },
+  "grandma": {
+   "cast": "grandma"
+  },
+  "grandpa": {
+   "cast": "grandpa"
+  },
+  "deep-monster": {
+   "cast": "deep-monster"
+  },
+  "hag": {
+   "cast": "hag"
+  },
+  "teen-boy": {
+   "cast": "teen-boy"
+  },
+  "narrator": {
+   "cast": "narrator"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "girl",
+   "No. You only just got home.",
+   "calm, clear"
+  ],
+  [
+   "L201",
+   "girl",
+   "No. You only just got home.",
+   "calm, clear"
+  ],
+  [
+   "L102",
+   "girl",
+   "Don't open it! That's not a baby!",
+   "calm, clear"
+  ],
+  [
+   "L202",
+   "girl",
+   "Don't open it! That's not a baby!",
+   "calm, clear"
+  ],
+  [
+   "L103",
+   "little-girl",
+   "He left me here. I can't feel my feet.",
+   "calm, clear"
+  ],
+  [
+   "L203",
+   "little-girl",
+   "He left me here. I can't feel my feet.",
+   "calm, clear"
+  ],
+  [
+   "L104",
+   "little-girl",
+   "Mama? Why do you have three hands?",
+   "calm, clear"
+  ],
+  [
+   "L204",
+   "little-girl",
+   "Mama? Why do you have three hands?",
+   "calm, clear"
+  ],
+  [
+   "L105",
+   "boy",
+   "Dad's boat is back, but nobody's in it.",
+   "calm, clear"
+  ],
+  [
+   "L205",
+   "boy",
+   "Dad's boat is back, but nobody's in it.",
+   "calm, clear"
+  ],
+  [
+   "L106",
+   "boy",
+   "June, don't! You saw her eyes!",
+   "calm, clear"
+  ],
+  [
+   "L206",
+   "boy",
+   "June, don't! You saw her eyes!",
+   "calm, clear"
+  ],
+  [
+   "L107",
+   "little-boy",
+   "I thought the phone was broken.",
+   "calm, clear"
+  ],
+  [
+   "L207",
+   "little-boy",
+   "I thought the phone was broken.",
+   "calm, clear"
+  ],
+  [
+   "L108",
+   "little-boy",
+   "That's not mine! Mine's still in there!",
+   "calm, clear"
+  ],
+  [
+   "L208",
+   "little-boy",
+   "That's not mine! Mine's still in there!",
+   "calm, clear"
+  ],
+  [
+   "L109",
+   "teen-girl",
+   "You won't tell anyone, will you?",
+   "calm, clear"
+  ],
+  [
+   "L209",
+   "teen-girl",
+   "You won't tell anyone, will you?",
+   "calm, clear"
+  ],
+  [
+   "L110",
+   "teen-girl",
+   "No. I need them. I need them!",
+   "calm, clear"
+  ],
+  [
+   "L210",
+   "teen-girl",
+   "No. I need them. I need them!",
+   "calm, clear"
+  ],
+  [
+   "L111",
+   "young-woman",
+   "Stop crying. I can't sleep.",
+   "calm, clear"
+  ],
+  [
+   "L211",
+   "young-woman",
+   "Stop crying. I can't sleep.",
+   "calm, clear"
+  ],
+  [
+   "L112",
+   "young-woman",
+   "I can't feel my face! Who is she?",
+   "calm, clear"
+  ],
+  [
+   "L212",
+   "young-woman",
+   "I can't feel my face! Who is she?",
+   "calm, clear"
+  ],
+  [
+   "L113",
+   "woman",
+   "Every night, I leave the door open for him.",
+   "calm, clear"
+  ],
+  [
+   "L213",
+   "woman",
+   "Every night, I leave the door open for him.",
+   "calm, clear"
+  ],
+  [
+   "L114",
+   "woman",
+   "Is that you? Please, say something!",
+   "calm, clear"
+  ],
+  [
+   "L214",
+   "woman",
+   "Is that you? Please, say something!",
+   "calm, clear"
+  ],
+  [
+   "L115",
+   "mother",
+   "Good morning. You can open your eyes now.",
+   "calm, clear"
+  ],
+  [
+   "L215",
+   "mother",
+   "Good morning. You can open your eyes now.",
+   "calm, clear"
+  ],
+  [
+   "L116",
+   "mother",
+   "You're home. Oh, thank God, you're home!",
+   "calm, clear"
+  ],
+  [
+   "L216",
+   "mother",
+   "You're home. Oh, thank God, you're home!",
+   "calm, clear"
+  ],
+  [
+   "L117",
+   "mother-2",
+   "I came back for you, my love.",
+   "calm, clear"
+  ],
+  [
+   "L217",
+   "mother-2",
+   "I came back for you, my love.",
+   "calm, clear"
+  ],
+  [
+   "L118",
+   "mother-2-loud",
+   "Run! Run to the house, and don't look back!",
+   "calm, clear"
+  ],
+  [
+   "L218",
+   "mother-2-loud",
+   "Run! Run to the house, and don't look back!",
+   "calm, clear"
+  ],
+  [
+   "L119",
+   "dark-woman",
+   "So, are you married?",
+   "calm, clear"
+  ],
+  [
+   "L219",
+   "dark-woman",
+   "So, are you married?",
+   "calm, clear"
+  ],
+  [
+   "L120",
+   "dark-woman",
+   "Every night, one of you comes back to me.",
+   "calm, clear"
+  ],
+  [
+   "L220",
+   "dark-woman",
+   "Every night, one of you comes back to me.",
+   "calm, clear"
+  ],
+  [
+   "L121",
+   "father",
+   "Eat, little one. I'm not hungry.",
+   "calm, clear"
+  ],
+  [
+   "L221",
+   "father",
+   "Eat, little one. I'm not hungry.",
+   "calm, clear"
+  ],
+  [
+   "L122",
+   "father",
+   "Get in the house! Now! Don't look at it!",
+   "calm, clear"
+  ],
+  [
+   "L222",
+   "father",
+   "Get in the house! Now! Don't look at it!",
+   "calm, clear"
+  ],
+  [
+   "L123",
+   "grandma",
+   "That's not an owl, child.",
+   "calm, clear"
+  ],
+  [
+   "L223",
+   "grandma",
+   "That's not an owl, child.",
+   "calm, clear"
+  ],
+  [
+   "L124",
+   "grandma",
+   "I heard it once, when I was your age.",
+   "calm, clear"
+  ],
+  [
+   "L224",
+   "grandma",
+   "I heard it once, when I was your age.",
+   "calm, clear"
+  ],
+  [
+   "L125",
+   "grandpa",
+   "Don't breathe. He can't see you.",
+   "calm, clear"
+  ],
+  [
+   "L225",
+   "grandpa",
+   "Don't breathe. He can't see you.",
+   "calm, clear"
+  ],
+  [
+   "L126",
+   "grandpa",
+   "After that, only the hunger is left.",
+   "calm, clear"
+  ],
+  [
+   "L226",
+   "grandpa",
+   "After that, only the hunger is left.",
+   "calm, clear"
+  ],
+  [
+   "L127",
+   "deep-monster",
+   "And you? Are you Kate?",
+   "calm, clear"
+  ],
+  [
+   "L227",
+   "deep-monster",
+   "And you? Are you Kate?",
+   "calm, clear"
+  ],
+  [
+   "L128",
+   "deep-monster",
+   "I promised I would come back for you.",
+   "calm, clear"
+  ],
+  [
+   "L228",
+   "deep-monster",
+   "I promised I would come back for you.",
+   "calm, clear"
+  ],
+  [
+   "L129",
+   "hag",
+   "Such a warm little hand.",
+   "calm, clear"
+  ],
+  [
+   "L229",
+   "hag",
+   "Such a warm little hand.",
+   "calm, clear"
+  ],
+  [
+   "L130",
+   "hag",
+   "Come closer, child. I won't bite.",
+   "calm, clear"
+  ],
+  [
+   "L230",
+   "hag",
+   "Come closer, child. I won't bite.",
+   "calm, clear"
+  ],
+  [
+   "L131",
+   "teen-boy",
+   "Papa, the sea is breathing.",
+   "calm, clear"
+  ],
+  [
+   "L231",
+   "teen-boy",
+   "Papa, the sea is breathing.",
+   "calm, clear"
+  ],
+  [
+   "L132",
+   "teen-boy",
+   "It's got my leg! Papa, pull!",
+   "calm, clear"
+  ],
+  [
+   "L232",
+   "teen-boy",
+   "It's got my leg! Papa, pull!",
+   "calm, clear"
+  ],
+  [
+   "L133",
+   "narrator",
+   "Never pull the nail from her neck.",
+   "calm, clear"
+  ],
+  [
+   "L233",
+   "narrator",
+   "Never pull the nail from her neck.",
+   "calm, clear"
+  ],
+  [
+   "L134",
+   "narrator",
+   "Every night, one light goes out.",
+   "calm, clear"
+  ],
+  [
+   "L234",
+   "narrator",
+   "Every night, one light goes out.",
+   "calm, clear"
+  ]
+ ]
+}
