@@ -666,6 +666,36 @@
    "H",
    "Yes. I'm coming.",
    "happy, relieved"
+  ],
+  [
+   "L331",
+   "N",
+   "His ears are still out there.",
+   "full, clear storyteller, quiet horror"
+  ],
+  [
+   "L431",
+   "N",
+   "His ears... are still out there.",
+   "slow, serious, clear"
+  ],
+  [
+   "L319",
+   "H",
+   "Stop! That tickles!",
+   "laughing, warm"
+  ],
+  [
+   "L316",
+   "P",
+   "The dead called, and you answered.",
+   "grave, slow"
+  ],
+  [
+   "L416",
+   "P",
+   "Once more, and you are theirs forever.",
+   "grave, a warning"
   ]
  ]
 }
