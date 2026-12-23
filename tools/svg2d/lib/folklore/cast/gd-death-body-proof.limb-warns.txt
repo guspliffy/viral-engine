@@ -1,0 +1,9 @@
+# Death (Godfather Death): a creature with arms too long on purpose; looked at in the strips death-moves.jpg and wall-arms.jpg, 23 Dec 2026
+intended leave ARM_POP death.R he flows out of the picture to the left in one long glide, the arm keeps its shape
+intended leave HAND_POP death.R he flows out of the picture to the left in one long glide, the hand sinks back into the wax
+intended stand ELBOW_UP death.R the elbow stands high like an insect's, as on sheet v3b; the hand hangs down from it
+intended wall ARM_POP death.w* the torn arms snap and the hands fly out of the picture, that is the shot
+intended wall HAND_POP death.w* the torn arms snap and the hands fly out of the picture, that is the shot
+intended ear* HAND_EDGE death.L his arm goes behind the man's back, only the hand comes over from the far side
+intended * NO_LEGS * he has no legs: the coat melts into creeping wax
+intended cradle HAND_IN_FACE death.R his long hand passes in front of his own chin on its way down to the cradle
