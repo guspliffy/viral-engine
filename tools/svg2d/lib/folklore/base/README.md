@@ -61,6 +61,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJun`, `makeLin`, `makeLinMother` | `red-envelope.mjs` | young man in a vest, young woman, her mother |
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
+| `makeNami`, `makeGran` | `fy-nami.mjs`, `fy-gran.mjs` | girl of eleven in a patched jacket far too big, bald old fisherman in a straw cape. Not in `cases.mjs`: 111 of 131 base moves are clean; give them no `table`, `cold`, `dig`, `climb`, `hug`, `hugKneel`, `carry`, `pull`, him no `drink`, `write`, `sweep`, `pot`, `stir`, `cut`. Their own moves (swim, bail, row, plank, waist-deep, hug in a boat ...) are in `../cast/fy-moves.mjs`, clean from the views that file lists |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
