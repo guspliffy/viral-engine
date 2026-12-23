@@ -7,8 +7,8 @@ import * as HP from "./legend-ho-plan.mjs";
 import * as PO from "./legend-ho-porch.mjs";
 import * as RM from "./legend-ho-room.mjs";
 import * as HW from "./legend-ho-path.mjs";
-import { resetIds } from "./folklore/base/figure.mjs";
-import { hoichi } from "./folklore/cast/ho-hoichi.mjs";
+import { resetIds, solved } from "./folklore/base/figure.mjs";
+import { hoichi, hoichiState, makeHoichi } from "./folklore/cast/ho-hoichi.mjs";
 import { lute } from "./folklore/cast/ho-lute.mjs";
 import { boy, boyFoot } from "./folklore/cast/ho-boy.mjs";
 import { priest, villager } from "./folklore/cast/ho-priest.mjs";
@@ -39,14 +39,18 @@ const STROKE = 0.78, HIT = 0.08;
 // ================================================================ the views
 // 5: he stands outside, against the light: his upper half lies in the shadow of the beam
 const dusk = () => { const id = HO.uid("dk"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(790 640) scale(330 640)"><stop offset="0" stop-color="${M.beamD}" stop-opacity=".4"/><stop offset=".55" stop-color="${M.beamD}" stop-opacity=".34"/><stop offset="1" stop-color="${M.beamD}" stop-opacity="0"/></radialGradient><rect x="440" y="-10" width="700" height="1300" fill="url(#${id})" style="mix-blend-mode:multiply"/>`; };
+// 5: his face alone, lifted out of the brown: dodge keeps the black of mouth and eye hole
+const coldFace = (q) => { const id = HO.uid("cf"), r = q.k; return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${n1(q.x)} ${n1(q.y + 0.08 * r)}) scale(${n1(0.34 * r)} ${n1(0.56 * r)})"><stop offset="0" stop-color="#5f7f8a"/><stop offset=".55" stop-color="#55737e"/><stop offset="1" stop-color="#000"/></radialGradient><ellipse cx="${n1(q.x)}" cy="${n1(q.y + 0.08 * r)}" rx="${n1(0.34 * r)}" ry="${n1(0.56 * r)}" fill="url(#${id})" style="mix-blend-mode:color-dodge"/>`; };
 function eveA(t, s) {
-  const A = V.EVE.A, m = samurai("STAND", { ...P3(A.sam), t, bubbles: false, crabs: { off: [0, 1, 2, 3, 4, 5, 7] }, head: { pitch: s.nod, roll: s.roll, dy: s.dy } }), h = hoichi("play", { ...P3(A.hoichi), t: s.clock, strength: s.strength, head: { expr: "play", yaw: s.turn, roll: s.tilt } });
-  return onPorch("EVE.A", t, { drips: [[700, 1010], [905, 1060], [800, 1330]], floor: 1500 }, () => whole(both(m)) + dusk(), () => h.svg);
+  const A = V.EVE.A, m = samurai("STAND", { ...P3(A.sam), t, bubbles: false, crabs: { off: [0, 1, 2, 3, 4, 5, 7] }, head: { pitch: s.nod, roll: s.roll, dy: s.dy, jaw: 0.86 } }), h = hoichi("play", { ...P3(A.hoichi), t: s.clock, strength: s.strength, head: { expr: "play", yaw: s.turn, roll: s.tilt } });
+  return onPorch("EVE.A", t, { drips: [[700, 1010], [905, 1060], [800, 1330]], floor: 1500 }, () => whole(both(m)) + dusk() + coldFace(m.at.head), () => h.svg);
 }
-// 6
+// 6: in a bow the knees stay and the head goes down (a figure is held by its head): how far, measured on the skeleton
+const BOW = { P: null }, bowDip = (o, s, rest = "collar") => { BOW.P ??= makeHoichi({ wear: "robe", sleeve: "long" }); const at = (pose, lean, head) => { const q = hoichiState(BOW.P, pose, { ...o, lean, head }), J = solved(q.st).J, a = q.cam.px(J.head), b = q.cam.px(J.pelvis); return [a[0] - b[0], a[1] - b[1]]; }, a = at(rest, 0, rest === "collar" ? { ...s.head, yaw: 0 } : s.head), b = at(s.pose, s.lean, s.head); return [b[0] - a[0], b[1] - a[1]]; };
 function eveB(t, s) {
   const B = V.EVE.B, m = samurai("STAND", { x: s.samX, y: -760, k: 410, yaw: -34, t, floorY: 2150, bubbles: false, crabs: { off: [0, 1, 2, 3, 5, 6, 7] }, armR: { to: s.glove, hand: "rest", u: s.open, toPose: "open", glow: 0 } });
-  const h = hoichi(s.pose, { ...P3(B.hoichi), t: s.clock, strength: 0.6, lean: s.lean, head: s.head });
+  const own = { ...P3(B.hoichi), t: s.clock, strength: 0.6 }, dip = s.bow > 0 ? bowDip(own, s) : [0, 0];
+  const h = hoichi(s.pose, { ...own, x: own.x + dip[0], y: own.y + dip[1], lean: s.lean, head: s.head });
   return onPorch("EVE.B", t, {}, none, () => h.svg + whole(both(m)));
 }
 // 17
@@ -91,17 +95,17 @@ function backFoot(t, s) { const G = HW.path("BACK.foot", t, { ink: s.ink }), f =
 function backB(t, s) { const G = HW.path("BACK.B", t, { run: s.run, lantern: s.lantern }), b = boy("run", { x: s.x, y: s.y, k: s.k, yaw: s.yaw, t: s.clock, speed: 1.05, brush: false, breath: 2, head: { expr: "horror", pitch: -3 } }); return G.back + veil(0.06) + G.mid + b.svg + G.front + G.light; }
 // 30
 function mornA(t, s) {
-  const A = V.MORN[s.near ? "A2" : "A"], f = T.hugMorning({ ...P3(A.hoichi), t, u: s.u, v: s.v, boyAt: A.boy, priestAt: A.priest, hoichi: { head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch ?? 0 } }, boy: { head: { talk: s.boyTalk } } });
+  const A = V.MORN[s.near ? "A2" : "A"], f = T.hugMorning({ ...P3(A.hoichi), x: A.hoichi[0] + (s.near ? 45 : 0), t, u: s.u, v: s.v, boyAt: A.boy, priestAt: A.priest, hoichi: { head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch ?? 0 } }, boy: { head: { talk: s.boyTalk } } });
   return onPorch(s.near ? "MORN.A2" : "MORN.A", t, {}, none, () => f.svg);
 }
 // 31: hand 0..1 comes up to the bandage and stops before it
 function mornB(t, s) {
-  const Q = V.MORN[s.near ? "B2" : "B"].hoichi, k = Q[2], h = hoichi("sit", { ...P3(Q), t, bandage: 1, lute: false, breath: s.breath, head: { yaw: s.yaw, roll: s.roll, pitch: s.pitch, ...(s.near ? { blink: s.blink } : {}), expr: { from: "wrong", to: "wrong", u: s.fade }, eu: s.fade, lag: s.lag }, ...(s.hand > 0 ? { armL: { to: [Q[0] + 0.5 * k, Q[1] + 0.27 * k + 5 * Math.sin(t * 5)], aim: [-0.12, -0.95], hand: "relax", z: 0.35, u: s.hand } } : {}) });
+  const Q = V.MORN[s.near ? "B2" : "B"].hoichi, k = Q[2], h = hoichi("sit", { ...P3(Q), t, bandage: 1, lute: false, handScale: 0.85, breath: s.breath, head: { yaw: s.yaw, roll: s.roll, pitch: s.pitch, ...(s.near ? { blink: s.blink } : {}), expr: { from: "wrong", to: "wrong", u: s.fade }, eu: s.fade, lag: s.lag }, ...(s.hand > 0 ? { armL: { to: [Q[0] + 0.5 * k, Q[1] + 0.27 * k + 5 * Math.sin(t * 5)], aim: [-0.12, -0.95], hand: "relax", z: 0.35, u: s.hand } } : {}) });
   return onPorch(s.near ? "MORN.B2" : "MORN.B", t, {}, none, () => h.svg);
 }
 // 32
 function pourA(t, s) {
-  const A = V.POUR.A, h = hoichi("play", { ...P3(A.hoichi), t: s.clock, strength: s.strength, bandage: 1, sleeve: "long", wet: 0.2, lute: { broken: 1, hang: s.hang, pluck: s.pluck }, head: { expr: "numb", blink: 0, lag: s.lag } }), p = priest("flinch", { x: 765, y: 830, k: 196, yaw: -40, t, u: s.fp }), b = boy("flinch", { x: 930, y: 1130, k: 178, yaw: -45, t, u: s.fb });
+  const A = V.POUR.A, own = { ...P3(A.hoichi), t: s.clock, strength: s.strength }, dip = bowDip(own, { ...s, pose: "play", head: { roll: 0 } }, "play"), h = hoichi("play", { ...own, x: own.x + dip[0], y: own.y + dip[1], lean: s.lean, bandage: 1, sleeve: "long", wet: 0.2, lute: { broken: 1, hang: s.hang, pluck: s.pluck }, head: { expr: "numb", blink: 0, lag: s.lag, roll: s.roll, pitch: s.pitch } }), p = priest("flinch", { x: 765, y: 830, k: 196, yaw: -40, t, u: s.fp }), b = boy("flinch", { x: 930, y: 1130, k: 178, yaw: -45, t, u: s.fb });
   return onPorch("POUR.A", t, {}, none, () => p.svg + b.svg + h.svg);
 }
 function pourB(t, s) {
@@ -144,7 +148,7 @@ const S = {
     const clock = t < stop ? t : t < c1 ? stop + 0.05 * (1 - Math.exp(-(t - stop) / 0.05)) : stop + 0.05 + (t - c1);   // the hand on the strings stops dead, he holds his breath, then goes on
     const pose = t < c1 + 0.001 ? { from: "play", to: "collar", u: lin(c0, c1, t) } : { from: "collar", to: "bow", u: lin(b0, b1, t) };
     const turn = ss(C.luteStops, C.luteStops + 0.42, t), bow = ss(b0, b1, t);
-    const s = { clock, pose, lean: 11 * bow, head: { yaw: 20 * turn - 13 * bow, pitch: -9 * turn + 7 * bow, roll: 5 * turn * (1 - bow), expr: t < c0 + 0.25 ? { from: "play", to: "wonder", u: lin(C.luteStops, c0 + 0.2, t) } : { from: "wonder", to: "noble", u: lin(c0 + 0.3, c1, t) } }, samX: 1080 - 22 * ss(x.t0, x.t1, t), glove: [850 - 40 * ss(b0 + 0.3, x.t1 + 0.2, t), 1010 + 12 * Math.sin(t * 1.2)], open: ss(b0 + 0.35, x.t1 + 0.25, t) };
+    const s = { clock, pose, bow: t < c1 + 0.001 ? 0 : bow, lean: 5 * bow, head: { yaw: 20 * turn - 13 * bow, pitch: -9 * turn + 9 * bow, roll: 5 * turn * (1 - bow), expr: t < c0 + 0.25 ? { from: "play", to: "wonder", u: lin(C.luteStops, c0 + 0.2, t) } : { from: "wonder", to: "noble", u: lin(c0 + 0.3, c1, t) } }, samX: 1080 - 22 * ss(x.t0, x.t1, t), glove: [850 + 20 * ss(b0, b1, t), 1010 - 125 * ss(b0 - 0.1, b1 - 0.1, t) + 12 * Math.sin(t * 1.2)], open: ss(b0 + 0.35, x.t1 + 0.25, t) };
     return cam({ z: lerp(1.0, 1.05, x.u), at: [520, 960], d: [-14 * x.u, 0] }, eveB(t, s));
   },
   17(t, x) {
@@ -192,7 +196,7 @@ const S = {
   30(t, x) {
     const near = x.framing === "A2", late = lin(x.t0 + 0.75, x.t0 + 1.35, t), mum = clamp(0.5 + 0.6 * Math.sin(t * 8.3) * Math.sin(t * 2.7 + 1));
     const s = { near, u: near ? 1 : 0.55 + 0.45 * lin(x.t0 - 0.1, x.t0 + 0.6, t), v: near ? 1 : lin(x.t0 + 0.35, x.t0 + 1.55, t), expr: near ? { from: "joy", to: "wait", u: lin(x.f0 + 0.35, x.f1 - 0.1, t) } : { from: "wait", to: "joy", u: late }, yaw: near ? keys(t, [x.f0, 0], [x.f0 + 0.55, 0], [x.f1, -10]) : 5 * Math.sin(t * 1.4), pitch: near ? 0 : 3 * ss(x.t0 + 0.6, x.t0 + 1.2, t), boyTalk: 0.8 * mum };
-    return cam({ z: lerp(1, 1.05, lin(x.f0, x.f1, t)), at: near ? [560, 900] : [520, 900] }, mornA(t, s));
+    return cam({ z: near ? lerp(1, 1.03, lin(x.f0, x.f1, t)) : lerp(1, 1.05, lin(x.f0, x.f1, t)), at: near ? [60, 900] : [520, 900] }, mornA(t, s));
   },
   31(t, x) {
     const C = x.cues, near = x.framing === "B2", yaw = keys(t, [x.t0, 0], [C.turnL, 0], [C.turnL + 0.45, -26], [C.turnR, -26], [C.turnR + 0.6, 27], [C.turnBack, 27], [C.turnBack + 0.5, 0]), yl = keys(t - 0.17, [x.t0, 0], [C.turnL, 0], [C.turnL + 0.45, -26], [C.turnR, -26], [C.turnR + 0.6, 27], [C.turnBack, 27], [C.turnBack + 0.5, 0]);
@@ -202,8 +206,9 @@ const S = {
   32(t, x) {
     const C = x.cues, K = C.strike;
     if (x.framing !== "B") {
-      const clock = 40 * STROKE + curve(t, [[K[0] - 0.3, -0.34], ...K.map((q, i) => [q, i * STROKE + HIT]), [x.f1 + 0.1, 2 * STROKE + 0.5]]), hit = (d, r) => Math.max(...K.map((q, i) => (t < q + d ? 0 : ss(q + d, q + d + 0.17, t) * (1 - 0.72 * ss(q + d + 0.19, q + d + r, t)) * [0.7, 0.85, 1][i]))), ring = K.reduce((a, q, i) => (t >= q - 0.02 ? [0.7, 0.9, 1][i] * Math.exp(-(t - q) * 2.6) : a), 0), fly = K.reduce((a, q, i) => (t >= q ? [34, 46, 62][i] * Math.exp(-(t - q) * 3.4) * Math.sin((t - q) * 17) : a), 0);
-      return cam({ z: lerp(1.08, 1.16, lin(x.f0, x.f1, t)) + 0.01 * ring, at: [600, 1080] }, pourA(t, { clock, strength: keys(t, [K[0], 0.8], [K[2], 1.15]), pluck: ring, hang: 90 + fly, fp: hit(0.03, 0.5), fb: hit(0, 0.42), lag: [0.03 * ring, 0] }));
+      const clock = 40 * STROKE + curve(t, [[K[0] - 0.3, -0.34], ...K.map((q, i) => [q, i * STROKE + HIT]), [x.f1 + 0.1, 2 * STROKE + 0.5]]), hit = (d, r) => Math.max(...K.map((q, i) => (t < q + d ? 0 : ss(q + d, q + d + 0.27, t) * (1 - 0.5 * ss(q + d + 0.27, q + d + r + 0.12, t)) * [0.6, 0.8, 1][i]))), ring = K.reduce((a, q, i) => (t >= q - 0.02 ? [0.55, 0.75, 1.3][i] * Math.exp(-(t - q) * 2.6) : a), 0), fly = K.reduce((a, q, i) => (t >= q ? [30, 42, 128][i] * Math.exp(-(t - q) * [3.4, 3.4, 2.6][i]) * Math.sin((t - q) * [17, 17, 15][i]) : a), 0);
+      const up = ss(K[2] - 0.26, K[2] - 0.08, t) * (1 - ss(K[2] - 0.08, K[2] + 0.07, t)), dn = ss(K[2] - 0.08, K[2] + 0.07, t) * (1 - 0.55 * ss(K[2] + 0.12, K[2] + 0.5, t)), jolt = [0, 1].reduce((a, i) => Math.max(a, ss(K[i] - 0.06, K[i] + 0.06, t) * (1 - ss(K[i] + 0.08, K[i] + 0.34, t))), 0);   // the third one with the whole upper body: back, then down into the strings
+      return cam({ z: lerp(1.08, 1.16, lin(x.f0, x.f1, t)) + 0.01 * ring, at: [600, 1080] }, pourA(t, { clock, strength: keys(t, [K[0], 0.7], [K[1], 0.85], [K[2] - 0.1, 1.45]), lean: -9 * up + 17 * dn + 3 * jolt, roll: -5 * up + 7 * dn, pitch: -4 * up + 10 * dn, pluck: ring, hang: 90 + fly, fp: hit(0.03, 0.5), fb: hit(0, 0.42), lag: [0.03 * ring, 0] }));
     }
     const s = { down: 0.45 + 0.55 * lin(C.cheekDown[0] - 0.05, C.cheekDown[1], t), print: lin(C.print[0], C.print[1], t), feel: [880 + 6 * Math.sin(t * 3), 1395 - 26 * ss(C.cheekDown[1] - 0.1, C.cheekDown[1] + 0.3, t) + 12 * ss(C.print[0], C.print[1], t)], blink: 0, tear: ss(C.cheekDown[1], x.t1, t) };
     return cam({ z: lerp(1, 1.07, lin(x.f0, x.f1, t)), at: [600, 1050] }, pourB(t, s));
