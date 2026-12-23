@@ -193,7 +193,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
 - legcheck.mjs: node tools/svg2d/legcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
-- limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]
+- limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]
 - moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
@@ -207,6 +207,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - slicecheck.mjs: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4,5 [--lib <lib.mjs> ...] [--fps 12]
 - solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1] [--before <old draft.mp4>] [--round 1]
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.08] -> <final-1x>-1.08x.mp4 next to it (pitch kept)
+- stranger.mjs: node tools/svg2d/stranger.mjs <STORY.md> <lines.json> > <out file>
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
 - triage.mjs: node tools/svg2d/triage.mjs <board.mjs> --precheck <PRECHECK.md> [--sol <sol answer.md>] [--warns <file>] [--out <dir>]
 - wordcheck.mjs: node tools/svg2d/wordcheck.mjs <folder with L01.wav + L01.words.json ...> [--fix]
