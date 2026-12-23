@@ -1,0 +1,671 @@
+{
+ "_about": "Hoichi without ears (Japan), folklore recipe A, 23 Dec 2026, v2 (after swipe review 1 + stranger check). Speakers: N the usual storyteller, S the dead samurai, H Hoichi (about 18), B the temple boy (about 10), P the old priest. VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster"
+  },
+  "H": {
+   "cast": "teen-boy",
+   "style": "a gentle young man of eighteen, natural clear full voice"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "P": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {
+  "L02": "Ho-ee-chee is blind. He doesn't know they're showing.",
+  "L06": "Ho-ee-chee! My lord wants to hear you play.",
+  "L14": "Ho-ee-chee! Who are you playing for?",
+  "L21": "Boy! Somebody has died, we must go! Ho-ee-chee: not a sound.",
+  "L23": "Ho-ee-chee.",
+  "L24": "Ho-ee-chee!",
+  "L25": "If the boy calls his name, Ho-ee-chee will answer.",
+  "L32": "Ho-ee-chee. Play for us.",
+  "L102": "Ho-ee-chee is blind. He doesn't know they're showing.",
+  "L106": "Ho-ee-chee! My lord wants to hear you play.",
+  "L114": "Ho-ee-chee! Who are you playing for?",
+  "L121": "Boy! Somebody has died, we must go! Ho-ee-chee: not a sound.",
+  "L123": "Ho-ee-chee.",
+  "L124": "Ho-ee-chee!",
+  "L125": "If the boy calls his name, Ho-ee-chee will answer.",
+  "L132": "Ho-ee-chee. Play for us."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He can only see your ears.",
+   "low, close, matter of fact"
+  ],
+  [
+   "L02",
+   "N",
+   "Hoichi is blind. He doesn't know they're showing.",
+   "tense, clear"
+  ],
+  [
+   "L03",
+   "S",
+   "Here is the lute. Where is the player?",
+   "polite, searching"
+  ],
+  [
+   "L04",
+   "N",
+   "One sound, and the dead will keep him.",
+   "dark, plain"
+  ],
+  [
+   "L05",
+   "N",
+   "Three nights ago, that voice made him so happy.",
+   "warmer, a little sad"
+  ],
+  [
+   "L06",
+   "S",
+   "Hoichi! My lord wants to hear you play.",
+   "commanding, noble"
+  ],
+  [
+   "L07",
+   "N",
+   "An iron hand takes his. A rich man's guard, he thinks.",
+   "dry, knowing"
+  ],
+  [
+   "L08",
+   "N",
+   "He feels a polished floor. He hears silk, and a hundred people sitting down.",
+   "intrigued"
+  ],
+  [
+   "L09",
+   "N",
+   "They want one song: an old battle at sea.",
+   "slower, serious"
+  ],
+  [
+   "L10",
+   "N",
+   "He sings, and all of them begin to cry.",
+   "soft but full"
+  ],
+  [
+   "L11",
+   "N",
+   "The song is about them.",
+   "very plain"
+  ],
+  [
+   "L12",
+   "N",
+   "Nobody ever cried for his music before. And music is all he has.",
+   "warm, sad"
+  ],
+  [
+   "L13",
+   "N",
+   "On the third night, the temple boy follows him.",
+   "tense"
+  ],
+  [
+   "L14",
+   "B",
+   "Hoichi! Who are you playing for?",
+   "calling, scared"
+  ],
+  [
+   "L15",
+   "H",
+   "Hush. The lord is listening.",
+   "gentle, proud"
+  ],
+  [
+   "L16",
+   "P",
+   "The dead called, and you answered. Once more, and you are theirs forever.",
+   "grave, urgent"
+  ],
+  [
+   "L17",
+   "N",
+   "So they cover him in holy writing. What it touches, the dead can't see.",
+   "clear, a secret explained"
+  ],
+  [
+   "L18",
+   "N",
+   "Only the ears are left.",
+   "light"
+  ],
+  [
+   "L19",
+   "H",
+   "Stop, that tickles!",
+   "laughing"
+  ],
+  [
+   "L20",
+   "B",
+   "Fine! Then I'll do them last.",
+   "laughing"
+  ],
+  [
+   "L21",
+   "P",
+   "Boy! Somebody has died, we must go! Hoichi: not a sound.",
+   "hurried, stern"
+  ],
+  [
+   "L22",
+   "B",
+   "The ears!",
+   "shocked"
+  ],
+  [
+   "L23",
+   "S",
+   "Hoichi.",
+   "calm, calling from far"
+  ],
+  [
+   "L24",
+   "S",
+   "Hoichi!",
+   "louder, closer"
+  ],
+  [
+   "L25",
+   "N",
+   "If the boy calls his name, Hoichi will answer.",
+   "tense, fast"
+  ],
+  [
+   "L26",
+   "S",
+   "No mouth. So he cannot answer.",
+   "slow, thinking"
+  ],
+  [
+   "L27",
+   "S",
+   "Then I will bring my lord the ears.",
+   "decided, polite"
+  ],
+  [
+   "L28",
+   "N",
+   "He never made a sound. In the morning, he's still here.",
+   "careful hope, after silence"
+  ],
+  [
+   "L29",
+   "N",
+   "But they took more than his ears. They took everything he hears.",
+   "slow, sad"
+  ],
+  [
+   "L30",
+   "N",
+   "Then, that night, he hears music.",
+   "wonder"
+  ],
+  [
+   "L31",
+   "N",
+   "His ears are still out there.",
+   "low, plain"
+  ],
+  [
+   "L32",
+   "S",
+   "Hoichi. Play for us.",
+   "close, almost tender"
+  ],
+  [
+   "L33",
+   "N",
+   "The boy begs him not to answer.",
+   "tense, sad"
+  ],
+  [
+   "L34",
+   "N",
+   "But only out there can he still hear himself play.",
+   "sad, warm"
+  ],
+  [
+   "L35",
+   "H",
+   "Yes. I'm coming.",
+   "happy, relieved"
+  ],
+  [
+   "L101",
+   "N",
+   "He can only see your ears.",
+   "low, close, matter of fact"
+  ],
+  [
+   "L102",
+   "N",
+   "Hoichi is blind. He doesn't know they're showing.",
+   "tense, clear"
+  ],
+  [
+   "L103",
+   "S",
+   "Here is the lute. Where is the player?",
+   "polite, searching"
+  ],
+  [
+   "L104",
+   "N",
+   "One sound, and the dead will keep him.",
+   "dark, plain"
+  ],
+  [
+   "L105",
+   "N",
+   "Three nights ago, that voice made him so happy.",
+   "warmer, a little sad"
+  ],
+  [
+   "L106",
+   "S",
+   "Hoichi! My lord wants to hear you play.",
+   "commanding, noble"
+  ],
+  [
+   "L107",
+   "N",
+   "An iron hand takes his. A rich man's guard, he thinks.",
+   "dry, knowing"
+  ],
+  [
+   "L108",
+   "N",
+   "He feels a polished floor. He hears silk, and a hundred people sitting down.",
+   "intrigued"
+  ],
+  [
+   "L109",
+   "N",
+   "They want one song: an old battle at sea.",
+   "slower, serious"
+  ],
+  [
+   "L110",
+   "N",
+   "He sings, and all of them begin to cry.",
+   "soft but full"
+  ],
+  [
+   "L111",
+   "N",
+   "The song is about them.",
+   "very plain"
+  ],
+  [
+   "L112",
+   "N",
+   "Nobody ever cried for his music before. And music is all he has.",
+   "warm, sad"
+  ],
+  [
+   "L113",
+   "N",
+   "On the third night, the temple boy follows him.",
+   "tense"
+  ],
+  [
+   "L114",
+   "B",
+   "Hoichi! Who are you playing for?",
+   "calling, scared"
+  ],
+  [
+   "L115",
+   "H",
+   "Hush. The lord is listening.",
+   "gentle, proud"
+  ],
+  [
+   "L116",
+   "P",
+   "The dead called, and you answered. Once more, and you are theirs forever.",
+   "grave, urgent"
+  ],
+  [
+   "L117",
+   "N",
+   "So they cover him in holy writing. What it touches, the dead can't see.",
+   "clear, a secret explained"
+  ],
+  [
+   "L118",
+   "N",
+   "Only the ears are left.",
+   "light"
+  ],
+  [
+   "L119",
+   "H",
+   "Stop, that tickles!",
+   "laughing"
+  ],
+  [
+   "L120",
+   "B",
+   "Fine! Then I'll do them last.",
+   "laughing"
+  ],
+  [
+   "L121",
+   "P",
+   "Boy! Somebody has died, we must go! Hoichi: not a sound.",
+   "hurried, stern"
+  ],
+  [
+   "L122",
+   "B",
+   "The ears!",
+   "shocked"
+  ],
+  [
+   "L123",
+   "S",
+   "Hoichi.",
+   "calm, calling from far"
+  ],
+  [
+   "L124",
+   "S",
+   "Hoichi!",
+   "louder, closer"
+  ],
+  [
+   "L125",
+   "N",
+   "If the boy calls his name, Hoichi will answer.",
+   "tense, fast"
+  ],
+  [
+   "L126",
+   "S",
+   "No mouth. So he cannot answer.",
+   "slow, thinking"
+  ],
+  [
+   "L127",
+   "S",
+   "Then I will bring my lord the ears.",
+   "decided, polite"
+  ],
+  [
+   "L128",
+   "N",
+   "He never made a sound. In the morning, he's still here.",
+   "careful hope, after silence"
+  ],
+  [
+   "L129",
+   "N",
+   "But they took more than his ears. They took everything he hears.",
+   "slow, sad"
+  ],
+  [
+   "L130",
+   "N",
+   "Then, that night, he hears music.",
+   "wonder"
+  ],
+  [
+   "L131",
+   "N",
+   "His ears are still out there.",
+   "low, plain"
+  ],
+  [
+   "L132",
+   "S",
+   "Hoichi. Play for us.",
+   "close, almost tender"
+  ],
+  [
+   "L133",
+   "N",
+   "The boy begs him not to answer.",
+   "tense, sad"
+  ],
+  [
+   "L134",
+   "N",
+   "But only out there can he still hear himself play.",
+   "sad, warm"
+  ],
+  [
+   "L135",
+   "H",
+   "Yes. I'm coming.",
+   "happy, relieved"
+  ],
+  [
+   "L201",
+   "N",
+   "He can only see your ears.",
+   "low, close, matter of fact"
+  ],
+  [
+   "L202",
+   "N",
+   "Hoichi is blind. He doesn't know they're showing.",
+   "tense, clear"
+  ],
+  [
+   "L203",
+   "S",
+   "Here is the lute. Where is the player?",
+   "polite, searching"
+  ],
+  [
+   "L204",
+   "N",
+   "One sound, and the dead will keep him.",
+   "dark, plain"
+  ],
+  [
+   "L205",
+   "N",
+   "Three nights ago, that voice made him so happy.",
+   "warmer, a little sad"
+  ],
+  [
+   "L206",
+   "S",
+   "Hoichi! My lord wants to hear you play.",
+   "commanding, noble"
+  ],
+  [
+   "L207",
+   "N",
+   "An iron hand takes his. A rich man's guard, he thinks.",
+   "dry, knowing"
+  ],
+  [
+   "L208",
+   "N",
+   "He feels a polished floor. He hears silk, and a hundred people sitting down.",
+   "intrigued"
+  ],
+  [
+   "L209",
+   "N",
+   "They want one song: an old battle at sea.",
+   "slower, serious"
+  ],
+  [
+   "L210",
+   "N",
+   "He sings, and all of them begin to cry.",
+   "soft but full"
+  ],
+  [
+   "L211",
+   "N",
+   "The song is about them.",
+   "very plain"
+  ],
+  [
+   "L212",
+   "N",
+   "Nobody ever cried for his music before. And music is all he has.",
+   "warm, sad"
+  ],
+  [
+   "L213",
+   "N",
+   "On the third night, the temple boy follows him.",
+   "tense"
+  ],
+  [
+   "L214",
+   "B",
+   "Hoichi! Who are you playing for?",
+   "calling, scared"
+  ],
+  [
+   "L215",
+   "H",
+   "Hush. The lord is listening.",
+   "gentle, proud"
+  ],
+  [
+   "L216",
+   "P",
+   "The dead called, and you answered. Once more, and you are theirs forever.",
+   "grave, urgent"
+  ],
+  [
+   "L217",
+   "N",
+   "So they cover him in holy writing. What it touches, the dead can't see.",
+   "clear, a secret explained"
+  ],
+  [
+   "L218",
+   "N",
+   "Only the ears are left.",
+   "light"
+  ],
+  [
+   "L219",
+   "H",
+   "Stop, that tickles!",
+   "laughing"
+  ],
+  [
+   "L220",
+   "B",
+   "Fine! Then I'll do them last.",
+   "laughing"
+  ],
+  [
+   "L221",
+   "P",
+   "Boy! Somebody has died, we must go! Hoichi: not a sound.",
+   "hurried, stern"
+  ],
+  [
+   "L222",
+   "B",
+   "The ears!",
+   "shocked"
+  ],
+  [
+   "L223",
+   "S",
+   "Hoichi.",
+   "calm, calling from far"
+  ],
+  [
+   "L224",
+   "S",
+   "Hoichi!",
+   "louder, closer"
+  ],
+  [
+   "L225",
+   "N",
+   "If the boy calls his name, Hoichi will answer.",
+   "tense, fast"
+  ],
+  [
+   "L226",
+   "S",
+   "No mouth. So he cannot answer.",
+   "slow, thinking"
+  ],
+  [
+   "L227",
+   "S",
+   "Then I will bring my lord the ears.",
+   "decided, polite"
+  ],
+  [
+   "L228",
+   "N",
+   "He never made a sound. In the morning, he's still here.",
+   "careful hope, after silence"
+  ],
+  [
+   "L229",
+   "N",
+   "But they took more than his ears. They took everything he hears.",
+   "slow, sad"
+  ],
+  [
+   "L230",
+   "N",
+   "Then, that night, he hears music.",
+   "wonder"
+  ],
+  [
+   "L231",
+   "N",
+   "His ears are still out there.",
+   "low, plain"
+  ],
+  [
+   "L232",
+   "S",
+   "Hoichi. Play for us.",
+   "close, almost tender"
+  ],
+  [
+   "L233",
+   "N",
+   "The boy begs him not to answer.",
+   "tense, sad"
+  ],
+  [
+   "L234",
+   "N",
+   "But only out there can he still hear himself play.",
+   "sad, warm"
+  ],
+  [
+   "L235",
+   "H",
+   "Yes. I'm coming.",
+   "happy, relieved"
+  ]
+ ]
+}
