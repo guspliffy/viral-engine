@@ -21,7 +21,6 @@ intended armsOut ARM_RATIO pa.*  forearms swing past us while the arms open
 intended dragged ARM_RATIO pa.L  he lies on his back, arm toward us on the floor
 intended hangOn ARM_RATIO pa.L  arm over his head, a hair over the limit
 intended kneelDogs ARM_RATIO pa.*  both forearms point at us, a hand on each dog
-intended doorway ARM_RATIO pa.R  hand comes forward onto the dog
 intended backs ARM_RATIO pa.R  arm goes round Ada, seen from behind
 intended holdListen ARM_RATIO pa.R  arm behind Ada, almost fully hidden
 intended slideOff ARM_SHORT ada.R  a child's arm bent round the dog's neck
@@ -33,7 +32,7 @@ intended bowlUp WRIST_BEND ada.L  forearm points at us behind the bowl
 intended wool WRIST_BEND ada.L  forearm points at us, fist holds the blanket
 intended quiltUp WRIST_BEND ada.L  forearm points at us, fist on the quilt edge
 intended sack WRIST_BEND pa.R  fist over the top edge of the sack
-intended kneelDogs WRIST_BEND pa.R  forearm points at us, hand on the dog's neck
+intended kneelDogs WRIST_BEND pa.*  forearm points at us, hand hangs over the dog's neck
 intended holdListen WRIST_BEND pa.R  hand behind Ada, not seen
 # speed: whole pose in 0.7 s
 intended swing ARM_POP pa.*  an axe blow is fast, both elbows travel in one arc
