@@ -44,7 +44,7 @@ function lit(svg, o = {}) {
   if (!svg) return ""; const id = NB.uid("l"), dir = o.dir ?? 1, w = o.w ?? 4, sh = (o.sh ?? 16) * dir;
   return `<filter id="${id}" filterUnits="userSpaceOnUse" x="-160" y="-160" width="1400" height="2240" color-interpolation-filters="sRGB">` +
     `<feOffset in="SourceAlpha" dx="${r1(sh)}" dy="${r1(-Math.abs(sh) * 0.4)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="b"/><feFlood flood-color="#2a1a5c" flood-opacity="${o.amt ?? 0.42}"/><feComposite in2="b" operator="in" result="s"/>` +
-    `<feMorphology in="SourceAlpha" operator="erode" radius="${o.ink ?? 6}" result="e"/><feOffset in="e" dx="${-w * dir}" dy="${r1(w * 0.4)}" result="eo"/><feComposite in="e" in2="eo" operator="out" result="r"/><feFlood flood-color="${o.col ?? "#ffd08a"}" flood-opacity="${o.rim ?? 0.8}"/><feComposite in2="r" operator="in" result="rr"/>` +
+    `<feMorphology in="SourceAlpha" operator="erode" radius="${o.ink ?? 6}" result="e"/><feOffset in="e" dx="${-w * dir}" dy="${r1(w * 0.4)}" result="eo"/><feComposite in="e" in2="eo" operator="out" result="r"/><feFlood flood-color="${o.col ?? mix(E.flame, E.flameCore, .45)}" flood-opacity="${o.rim ?? 0.8}"/><feComposite in2="r" operator="in" result="rr"/>` +
     `<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="rr"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`;
 }
 const cam = (st, at, yaw, o = {}) => camAt(st, at, { yaw, lt: 1, ...o });
@@ -96,6 +96,7 @@ function s23A(x) {
   const s = x.s, t = x.t, R = NR.room("BRACE", t, { bar: 0, lamp: .57 + flick(t) }), f = TUG.at(s), [A, B] = f.people, [ax, ay, ak] = V.BRACE.people.asha;
   pose(A, { head: { tilt: A.pose.head.tilt - 0 } });
   const c = cam(A, [ax + 290, ay - 10, ak * 1.02], TUG.view);
+  { const h = c.px(solved(A).J.hipR), tg = 10 * Math.max(0, Math.sin(s * 11)); hold(B, "L", c, [h[0] - .16 * c.k - tg, h[1] - .1 * c.k], { aim: [.92, .1, 0], palm: [.1, -.2, -1], pose: "grip", dz: .55, pole: [.4, -1, 0] }); }   // he has hold of her dress the whole time
   return wrap({ z: lerp(1.0, 1.04, s / 1.37), at: [500, 1050] }, R.back + R.mid + R.front + paint([A, B], c) + R.light);
 }
 // 23B: white water round his toes
@@ -154,8 +155,8 @@ function s16(x) {
   const R = NR.room("ROOM", t, { bar: l, barTilt: l * .5, lamp: .9 + flick(t), hits: [t - s + hit] , wetSpray: 0 }), bar = R.at("bar"), A = MV.thrown.at(s + .0), st = A.people[0], c = floorCam(R, [1.18, .42], BODY);
   st.face = { expr: s < hit ? "hushFear" : { name: "shout", shut: 1 }, talk: x.talk("L16", t), blink: s < hit ? 0 : 1 };
   const sob = Math.sin((s - hit) * 9) * seg(s, hit + .1, hit + .3); pose(st, { pitch: 16 - 8 * seg(s, hit, hit + .2) + 1.5 * sob, bend: 9 + 2 * sob, side: -20 * (1 - seg(s, .05, hit + .05)), head: { yaw: -58 * seg(s, .05, .2), nod: -8 + 9 * bump((s - hit) / .2) - 4 * bump((s - .3) / .5), tilt: -10 } });
-  const u = seg(s, .02, hit), bp = (q) => { const a = R.at("barL"), b = R.at("barR"); return [lerp(a.x, b.x, q), lerp(a.y, b.y, q) - 24]; }, X0 = c.px(solved(st).J.chest)[0];
-  hold(st, "R", c, [lerp(X0 + 90, bp(1.0)[0], u), bp(1)[1]], { aim: [1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] }); hold(st, "L", c, [lerp(X0 - 40, bp(-.9)[0], u), bp(-.9)[1]], { aim: [-1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] });
+  const u = seg(s, .02, hit), bp = (q) => { const a = R.at("barL"), b = R.at("barR"); return [lerp(a.x, b.x, q), lerp(a.y, b.y, q) - 10]; }, X0 = c.px(solved(st).J.chest)[0];
+  hold(st, "R", c, [lerp(X0 + 90, bp(1.0)[0], u), bp(1)[1]], { aim: [1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] }); hold(st, "L", c, [lerp(X0 - 40, bp(-.62)[0], u), bp(-.62)[1]], { aim: [-1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] });
   const RV = MV.sit.at(.3 + 2 * clamp(.35 + (s - .1) / .55)).people[0], rc = floorCam(R, [2.02, .95], 20);
   RV.face = { expr: ex(s, [[0, "startled"], [.7, "sad", .4]]), look: [-.6, -.4], blink: bump((s - .55) / .2) };
   const jolt = 9 * Math.exp(-Math.max(0, s - hit) * 9) * Math.sin((s - hit) * 60) * (s > hit ? 1 : 0);
@@ -237,9 +238,10 @@ function s13A(x) {
 const CATCH = N.catchBack({ a: ASHA, b: RAVI, hit: .75 });
 function s21(x) {
   const s = x.s, t = x.t, W = (n) => x.word("L20", n), hits = [x.t0 + .02, x.t0 + .5, x.t0 + .92, W(6) + .02, W(8) - .02], last = hits.filter((h) => h <= t).pop() ?? 0, a = t - last;
-  const R = NR.room("ROOM", t, { bar: 0, lamp: .8 + flick(t) - .12 * Math.exp(-a * 8), hits, flash: Math.max(0, .7 - Math.abs(s - 2.35) * 5) }), f = CATCH.at(s), [A, B] = f.people, c = floorCam(R, [1.27, 1.12], 111, { zoom: 1.45 });
+  const R = NR.room("ROOM", t, { bar: 0, lamp: .8 + flick(t) - .12 * Math.exp(-a * 8), hits, flash: Math.max(0, .7 - Math.abs(s - 2.35) * 5) }), f = CATCH.at(s), [A, B] = f.people, c = floorCam(R, [1.2, .95], 44, { zoom: 1.5 });
+  B.pos = add(B.pos, mv(Ry(-44), [.15, -.09, 0])); B.zBias = 1;   // he stays in front of her for the whole shot
   A.face = { expr: ex(s, [[0, "hushFear"], [1.3, "doubt", .4], [2.7, { name: "tearfulHope", ms: -.1 }, .4]]), look: [.85, -.15], blink: blinkAt(t, 2) }; B.face = { expr: ex(s, [[0, { name: "joy", mo: .05 }], [.8, { name: "sad", mo: .04, open: 1.1 }, .3]]), look: [.85, -.15], blink: blinkAt(t, 6) };
-  pose(A, { head: { yaw: A.pose.head.yaw - 30, nod: -4 } }); pose(B, { head: { yaw: B.pose.head.yaw - 26, nod: B.pose.head.nod - 4 } });
+  pose(A, { head: { yaw: A.pose.head.yaw + 12, nod: -4 } }); pose(B, { head: { yaw: B.pose.head.yaw + 14, nod: B.pose.head.nod - 4 } });
   const sh = 10 * Math.exp(-a * 9) * Math.sin(a * 55);
   return wrap({ z: lerp(1.12, 1.18, ease(x.u)), at: [640, 1080], dy: 40 + sh }, R.back + R.mid + R.front + contact(A, c) + paint([A, B], c) + R.light);
 }
