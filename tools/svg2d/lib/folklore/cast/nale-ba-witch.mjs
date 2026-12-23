@@ -9,7 +9,7 @@
 //   at (screen px): face, mouth, forehead, hole1, hole2, chin, crown, tip, wristR, wristL, hump, shoulder, elbowR, hem, head { x, y, k }
 //   POSES (NP view, k) ............ what is where
 //     read      CUT 250            bent over from the left, face sideways, finger from below. down 0..1 = nearly profile, her forehead leans on what stands .42 hh right of x (14)
-//     lean2     WORDS 400          head, shoulder, arm from the upper left; roll -44, the face to us; finger from below
+//     lean2     WORDS 400          head, shoulder, arm from the upper left; roll -40, yaw -8, the face to us; finger from below
 //     ear       EAR 600            head + shoulders very big. tip optional: without it no hand is in the picture (5: raise = tip from below the frame)
 //     fold      FRONT 170          u 0..1: from `read` at the door, joint by joint backwards up over the roof edge. edge = y of the eaves (640), ridge = y above which things BEHIND the roof show (edge - 70). u 1 = gone. Reversible
 //     walk      LANE 120           u = steps (1 = one step), seen steeply from above, bent double, feet planted, the finger trails at tip (left out = her side wall). headTo = yaw
@@ -168,7 +168,7 @@ export const POSES = {
     return { back: B.under + B.neck + H.back + B.cowl + B.body, front: B.gar + H.front, handsUnder: A.arm + sleeve(c, B.at.shoulder, A.EL), hands: A.over, at: { ...B.at, ...H.at, ...B.at, tip, wristR: A.W, elbowR: A.EL } };
   },
   lean2(c, st) {
-    const J = { ...READ, C: [[-.2, -.7], [-.5, -1.3], [-1.05, -1.5], [-1.7, -1.1], [-2.1, -.4]], cowl: [[-.95, -.95], [-.7, -.6], [-.4, -.35]], SN: [-1.02, -.1], gar: [[-.5, .15], [-.55, .7], [-.4, 1.0], [-.22, .8], [-.12, .5]], N: [-.5, -.7] }, B = bent(c, st, J, { noLegs: true }), H = headOf(c, st, { yaw: 14, pitch: 4, roll: -44, mouth: 1.25 }), tip = st.tip ?? [c.x + .9 * c.k, c.y + 1.8 * c.k], fg = st.fing ?? {};
+    const J = { ...READ, C: [[-.2, -.7], [-.5, -1.3], [-1.05, -1.5], [-1.7, -1.1], [-2.1, -.4]], cowl: [[-.95, -.95], [-.7, -.6], [-.4, -.35]], SN: [-1.02, -.1], gar: [[-.5, .15], [-.55, .7], [-.4, 1.0], [-.22, .8], [-.12, .5]], N: [-.5, -.7] }, B = bent(c, st, J, { noLegs: true }), H = headOf(c, st, { yaw: -8, pitch: -8, roll: -40, mouth: 1.3 }), tip = st.tip ?? [c.x + .9 * c.k, c.y + 1.8 * c.k], fg = st.fing ?? {};
     const A = fingerArm(c, { S: B.at.shoulder, tip, ang: fg.ang ?? -28, len: fg.len ?? 1.0, bend: 1, side: 1, dust: fg.dust, drops: fg.drops, fbend: fg.bend });
     return { back: B.neck + B.body + H.back, front: B.cowl + B.gar + H.front, handsUnder: A.arm + sleeve(c, B.at.shoulder, A.EL), hands: A.over, at: { ...H.at, ...B.at, tip, wristR: A.W, elbowR: A.EL } };
   },
