@@ -8,8 +8,8 @@ import * as SH from "./legend-fy-shore.mjs";
 import * as FD from "./folklore/cast/fy-dead.mjs";
 import { father, arm, bailPhase } from "./folklore/cast/fy-father.mjs";
 import { ladleAt, ring as ladleRing } from "./folklore/cast/fy-ladle.mjs";
-import { hand, sleeveEnd } from "./folklore/cast/fy-hands.mjs";
-import { field, cordOnLadle } from "./folklore/cast/fy-inserts.mjs";
+import { hand, sleeveEnd, cordOnHandle } from "./folklore/cast/fy-hands.mjs";
+import { field, cordOnLadle, longHandle } from "./folklore/cast/fy-inserts.mjs";
 import { FM, aimCam, spot, kf, soft } from "./folklore/cast/fy-moves.mjs";
 import { makeNami } from "./folklore/base/people/fy-nami.mjs";
 import { makeGran } from "./folklore/base/people/fy-gran.mjs";
@@ -84,8 +84,8 @@ export function three(part, t, s) { // s { water, z }
 // ================================================================ FATHER (26a, 28a)
 // the hundred hands that come up behind him: three rows out of the dark, all in one slow move
 function hundred(t, u, x0) {
-  let defs = "", s = ""; const sw = FD.sway(t, 8), R = [[850, 104, 2, 92, 0.3], [985, 138, 1, 122, 0.15], [1150, 178, 0, 168, 0]];
-  R.forEach(([y, k, far, step, late], r) => { const ids = [["ask", -96, 1], ["reach", -78, 1], ["open", -92, -1]].map(([p, a, sd], i) => { const id = FY.uid("h"), h = hand(p, { x: 0, y: 0, k, ang: a, side: sd, who: "dead", t: t + i, fore: 0.5, far, plain: far > 0, wet: far ? 0 : 1, seed: 3 + i }), sl = far > 1 ? { back: "", front: "" } : sleeveEnd({ x: 0, y: 0.5 * k, k, ang: -90, t, seed: 4 + i, len: 1.6, w: 0.17, flare: 1.4 }); defs += `<g id="${id}">${far > 1 ? `<path d="M${-0.1 * k} ${0.3 * k}H${0.1 * k}L${0.16 * k} ${2.4 * k}H${-0.16 * k}Z" fill="${M.far2D}"/>` : `<path d="M${-0.13 * k} ${0.55 * k}H${0.13 * k}L${0.24 * k} ${3 * k}H${-0.24 * k}Z" fill="${far ? M.far1D : M.robeD}"/>`}${sl.back}${h.svg}${sl.front}</g>`; return id; });
+  let defs = "", s = ""; const sw = FD.sway(t, 8), tone = (u) => { const g = (c) => mix(c, M.fog2, u); return { f: g(M.dskin), s: g(M.dskinS), d: g(M.dskinD), l: g(M.dskinL) }; }, R = [[800, 104, 1, 88, 0.3], [925, 138, 1, 118, 0.15], [1080, 178, 0, 160, 0]];
+  R.forEach(([y, k, far, step, late], r) => { const ids = [["ask", -96, 1], ["reach", -78, 1], ["open", -92, -1]].map(([p, a, sd], i) => { const id = FY.uid("h"), h = hand(p, { x: 0, y: 0, k, ang: a, side: sd, who: "dead", t: t + i, fore: 0.5, far, tone: tone([0.5, 0.26, 0.05][r]), plain: far > 0, wet: far ? 0 : 1, seed: 3 + i }), sl = far > 1 ? { back: "", front: "" } : sleeveEnd({ x: 0, y: 0.5 * k, k, ang: -90, t, seed: 4 + i, len: 1.6, w: 0.17, flare: 1.4 }); defs += `<g id="${id}">${far > 1 ? `<path d="M${-0.1 * k} ${0.3 * k}H${0.1 * k}L${0.16 * k} ${2.4 * k}H${-0.16 * k}Z" fill="${M.far2D}"/>` : `<path d="M${-0.13 * k} ${0.55 * k}H${0.13 * k}L${0.24 * k} ${3 * k}H${-0.24 * k}Z" fill="${far ? M.far1D : M.robeD}"/>`}${sl.back}${h.svg}${sl.front}</g>`; return id; });
     const v = soft(late, late + 0.75, u), n = Math.ceil(1200 / step) + 1; for (let i = 0; i < n; i++) { const g = hash(r * 31 + i * 3.7), x = -50 + (r % 2) * step * 0.5 + i * step + (g - 0.5) * step * 0.3 + sw * (0.6 + 0.2 * r), up = (hash(i * 7.3 + r) - 0.5) * k * 0.9 + (1 - v) * 900; s += `<use href="#${ids[Math.floor(g * 2.99)]}" transform="translate(${x.toFixed(1)} ${(y + up).toFixed(1)}) rotate(${((g - 0.5) * 16 + (x - x0) * -0.012 + sw * 0.15).toFixed(1)})"/>`; } });
   return `<defs>${defs}</defs>${s}`;
 }
@@ -123,28 +123,36 @@ export function granFace(t, s) {
 // ================================================================ LISTEN (30)
 export function listen(t, s) {
   const o = { lamp: s.lamp, out: s.out, ring: s.ring }, S = SH.shore("LISTEN", t, o), m = make("two", () => FM.standTwo({ a: GRAN, b: NAMI, find: 1.5 })), h = V.LISTEN.heads, c = make("ctwo", () => aimCam(m, 0, { ...h.gran, k: 220 })), f = m.at(t); for (const p of f.people) p.rim = SH.rimFrom("LISTEN", o);
-  return G(FP.cam(s.z, [550, 900]), S.back + S.mid + scene(f.people, f.solids, c).svg + S.front + scr(S.light));
+  return G(FP.cam(s.z, [560, 760]), S.back + S.mid + scene(f.people, f.solids, c).svg + S.front + scr(S.light));
 }
 // ================================================================ FIND (31a)
+// her own bare foot as she sees it: sd 1 = her right foot (big toe at its right side), (x, y) = the root of the big toe, k px per hh, curl 0..1
+function footTop(x, y, k, sd, rot, curl, t) {
+  const c = Math.cos(rot * Math.PI / 180), q = Math.sin(rot * Math.PI / 180), X = ([a, b]) => { const u = a * sd * k, v = b * k; return [x + u * c - v * q, y + u * q + v * c]; }, C = (L) => FY.smoothPath(L.map(X), true), w = 0.014 * k, id = FY.uid("ft");
+  const toe = (a, b, r, l, g) => C([[a - r, b + l * 0.9], [a - r * 1.04, b + g], [a - r * 0.6, b - l * 0.55 + g], [a + r * 0.25, b - l * 0.6 + g], [a + r * 0.98, b - l * 0.05 + g], [a + r * 0.95, b + l * 0.9]]), cu = 0.03 * curl;
+  const TO = [[0.045, 0.0, 0.056, 0.105, cu], [-0.05, 0.022, 0.036, 0.082, cu * 1.2], [-0.115, 0.044, 0.033, 0.074, cu * 1.1], [-0.172, 0.075, 0.03, 0.066, cu], [-0.222, 0.116, 0.028, 0.056, cu * 0.8]], d = C([[0.1, 0.05], [0.112, 0.16], [0.082, 0.3], [0.085, 0.45], [0.098, 0.62], [0.1, 0.9], [-0.17, 0.9], [-0.168, 0.62], [-0.196, 0.45], [-0.232, 0.3], [-0.256, 0.18], [-0.235, 0.115], [-0.1, 0.07]]), toes = TO.slice().reverse().map((q2) => `<path d="${toe(...q2)}" fill="${M.skin}" stroke="${E.ink}" stroke-width="${w.toFixed(1)}" stroke-linejoin="round"/>`).join("");
+  const hi = TO.map(([a, b, r, l, g]) => { const p = X([a + r * 0.15, b - l * 0.22 + g]); return `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${(r * 0.5 * k).toFixed(1)}" ry="${(l * 0.16 * k).toFixed(1)}"/>`; }).join("");
+  return `<path d="${C([[0.17, 0.0], [0.2, 0.3], [0.17, 0.95], [-0.24, 0.95], [-0.31, 0.3], [-0.29, 0.06], [-0.1, -0.05]])}" fill="${E.ink}" opacity=".3"/>${toes}<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${(w * 2).toFixed(1)}"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.skin}"/><g clip-path="url(#${id})"><path d="${C([[-0.3, 0.05], [-0.17, 0.2], [-0.145, 0.42], [-0.1, 0.62], [-0.1, 0.95], [-0.4, 0.95]])}" fill="${M.skinS}" opacity=".75"/><path d="${C([[0.02, 0.12], [0.055, 0.2], [0.03, 0.42], [0.035, 0.6], [0.005, 0.42], [-0.01, 0.2]])}" fill="${M.skinL}" opacity=".8"/></g><g fill="${M.skinL}" opacity=".75">${hi}</g><path d="${FY.smoothPath([[0.15, 0.72], [0.02, 0.76], [-0.1, 0.75], [-0.225, 0.7], [-0.27, 1.05], [0.2, 1.05]].map(X), true)}" fill="${M.trouser}" stroke="${E.ink}" stroke-width="${(w * 1.2).toFixed(1)}"/><path d="${FY.smoothPath([[0.13, 0.79], [0.02, 0.825], [-0.1, 0.815], [-0.21, 0.77]].map(X), false)}" fill="none" stroke="${M.trouserD}" stroke-width="${w.toFixed(1)}" stroke-dasharray="14 10"/>`;
+}
 export function findIt(t, s) {
-  const S = SH.shore("FIND", t, { u: s.u }), q = S.at("carry"), l = ladleAt("goodBroken", { cup: [q.x + 60, q.y], k: 560, ang: q.ang, tilt: 50, t, wet: q.wet });
-  return G(FP.cam(s.z, [540, 1200]), S.back + S.mid + l.svg + S.front + scr(S.light));
+  const S = SH.shore("FIND", t, { u: s.u }), q = S.at("carry"), l = ladleAt("goodBroken", { cup: [q.x + 60, q.y], k: 560, ang: q.ang, tilt: 38, t, wet: q.wet }), g = l.at.grip, r = q.ang * Math.PI / 180, kn = cordOnHandle({ x: g[0] + 92 * Math.cos(r), y: g[1] + 92 * Math.sin(r), k: 520, ang: q.ang, t, turn: 0.75, drag: [-40 * Math.cos(t * 3) * (1 - s.u), 26 * Math.sin(t * 2.3)], seed: 4 });
+  return G(FP.cam(s.z, [540, 1300]), S.back + S.mid + footTop(322, 1652, 560, 1, 4, s.curl, t) + footTop(560, 1640, 560, -1, -5, s.curl * 0.8, t) + kn.under + l.svg + kn.over + S.front + scr(S.light));
 }
 // ================================================================ HOLE at dawn (31b)
 export function hole(t, s) {
   const S = SH.shore("HOLE", t, {}), H = V.HOLE, m = make("nh", () => FM.waistDeep({ a: NAMI })), c = make("cnh", () => aimCam(m, 0, H.heads.nami)), f = m.at(0.0); const p = f.people[0]; p.t = t; p.face = { ...p.face, ...s.face };
-  const rg = ladleRing({ kind: "good", x: H.ring.x + s.dx, y: H.ring.y + s.dy, r: H.ring.r, rIn: H.ring.rIn, t, wet: 1, seed: 2 });
-  return G(FP.cam(s.z, [540, 990]), S.back + S.mid + scene(f.people, [], c).svg + S.front + rg.svg + scr(S.light));
+  const x = H.ring.x + s.dx, y = H.ring.y + s.dy, rg = ladleRing({ kind: "good", x, y, r: H.ring.r, rIn: H.ring.rIn, t, wet: 1, seed: 2 });
+  return G(FP.cam(s.z, [540, 990]), S.back + S.mid + G(`translate(0 ${s.head.toFixed(1)})`, scene(f.people, [], c).svg) + S.front + G(s.roll ? `rotate(${s.roll.toFixed(2)} ${x} ${y + 1500})` : "", longHandle([x + 150, y + 400], [x + 330, y + 1500], 58, t) + rg.svg) + scr(S.light));
 }
 // ================================================================ HOLD (33)
 export function holdIt(t, s) {
-  const S = SH.shore("HOLD", t, {}), m = make("ch", () => FM.cheek({ a: NAMI, b: GRAN, stop: s.stop, face: s.face })), c = make("cch", () => aimCam(m, 1, V.HOLD.heads.nami)), f = m.at(t);
-  return G(FP.cam(s.z, s.at), S.back + S.mid + scene(f.people, f.solids, c).svg + S.front + scr(S.light));
+  const S = SH.shore("HOLD", t, {}), m = make("ch", () => FM.cheek({ a: NAMI, b: GRAN, stop: s.stop, faceB: (q) => ({ talk: s.talk(q), tears0: 0.6 }) })), c = make("cch", () => aimCam(m, 1, V.HOLD.heads.nami)), f = m.at(t);
+  return G(FP.cam(s.z, s.at, s.drift), S.back + S.mid + scene(f.people, f.solids, c).svg + S.front + scr(S.light));
 }
 // ================================================================ LAST (34, 35)
 export function last(t, s) {
-  const S = SH.shore("LAST", t, { wave: s.shoreWave, push: s.push }), m = make("fb", () => FM.fromBehind({ a: NAMI })), c = make("cfb", () => aimCam(m, 0, V.LAST.heads.nami)), f = m.at(t);
-  return G(FP.cam(s.z, s.at ?? [540, 900], s.drift), S.back + G(S.cam.field, field(t, { wave: s.wave, clear: s.clear })) + S.mid + (s.push < 0.95 ? G(S.cam.nami, scene(f.people, f.solids, c).svg) : "") + S.front + scr(S.light));
+  const S = SH.shore("LAST", t, { wave: s.shoreWave, push: s.push }), m = make("fb", () => FM.fromBehind({ a: NAMI, up: [-0.2, 0.3, -0.93] })), c = make("cfb", () => aimCam(m, 0, V.LAST.heads.nami)), f = m.at(t);
+  return G(FP.cam(s.z, s.at ?? [540, 900], s.drift), S.back + G(S.cam.field, field(t, { wave: s.wave, fill: s.fill })) + S.mid + (s.push < 0.95 ? G(S.cam.nami, scene(f.people, f.solids, c).svg) : "") + S.front + scr(S.light));
 }
 
 // ================================================================ THE MOTION, shot by shot. e = seconds since this shot began, T = its length
@@ -161,12 +169,12 @@ const D = {
   "28b": (e, T, x) => { const i = Math.min(2, Math.floor(e / (T / 3))); mood("lamp", "sea", 0.4); const S = SH.boats(i, e); return G(FP.cam(1 + 0.05 * (e % (T / 3)) / (T / 3)), S.back + S.mid + S.front + scr(S.light)); },
   "28c": (e, T) => granFace(e, { z: 1 + 0.04 * e / T }),
   29: (e, T) => { mood("lamp", "sea", 0.6); const fall = e < 0.72 ? 0 : (e - 0.72) / 0.52; return beach(e, { warm: 0.15, nt: 3.78 + e, gap: 48, pose: "takeback", u: clamp(e / 0.75), fall, n: 5, splashAt: 1.1, sea: e < 1.0 ? undefined : lerp(0.1, 1, (e - 1.0) / 1.1), noDad: fall > 1.6, z: 1.06, face: { expr: { mix: ["hope", "cry", soft(0.35, 1.1, e)] }, tears0: 1, tears: soft(0.3, 1.0, e) } }).svg; },
-  30: (e, T) => { const l = 1 - soft(1.2, 2.4, e); mood("lamp", "dark", 1 - l); return listen(e, { lamp: l, out: Math.max(0, e - 2.4), ring: e / 7, z: 1 + 0.03 * e / T }); },
-  "31a": (e, T) => findIt(e, { u: clamp(e / 1.35), z: 1 + 0.03 * e / T }),
-  "31b": (e, T) => hole(e, { dx: 0, dy: lerp(900, 0, soft(0, 0.45, e)), z: 1 + 0.03 * e / T, face: { expr: "dawn" } }),
+  30: (e, T) => { const l = 1 - soft(1.2, 2.4, e); mood("lamp", "dark", 1 - l); return listen(e, { lamp: l, out: Math.max(0, e - 2.4), ring: e / 7, z: 1.18 + 0.04 * e / T }); },
+  "31a": (e, T) => findIt(e, { u: clamp(e / 1.3), curl: soft(0.55, 0.75, e) * (1 - 0.6 * soft(1.0, 1.3, e)), z: 1 + 0.03 * e / T }),
+  "31b": (e, T) => hole(e, { dx: 0, dy: lerp(760, 0, soft(-0.12, 0.42, e)) - 16 * Math.sin(Math.PI * clamp((e - 0.36) / 0.4)) + 5 * Math.sin(e * 1.9), roll: lerp(9, 0, soft(-0.12, 0.5, e)) + 0.5 * Math.sin(e * 1.4), head: 4 * Math.sin(e * 1.7), z: 1 + 0.03 * e / T, face: { expr: { mix: ["search", "dawn", soft(0.85, 1.3, e)] }, look: [lerp(0.35 * Math.sin(e * 4.4), 0, soft(0.8, 1.1, e)), lerp(-0.2, 0.05, soft(0.8, 1.1, e))], tears0: 1, tears: soft(0.9, 1.6, e), blink: Math.max(0, 1 - Math.abs(e - 0.82) / 0.09) } }),
   32: (e, T) => G(FP.cam(1 + 0.04 * e / T), cordOnLadle(e).svg),
-  33: (e, T, x) => { const cut = x.word("L26", "So") - 0.1 - x.t0, stop = x.cues.stops - x.t0, near = e >= cut; return holdIt(e, { stop, face: (t) => ({}), z: near ? 1.35 : 1 + 0.03 * e / cut, at: near ? [560, 860] : [540, 960] }); },
-  34: (e, T) => last(e, { z: 1.0 + 0.02 * e / T, push: 0, wave: 0 }),
-  35: (e, T) => last(2.667 + e, { z: 1.02, push: soft(0.3, T - 0.5, e), wave: clamp((e - 1.8) / 1.6), clear: { x: 540, w: 0 } }),
+  33: (e, T, x) => { const cut = x.word("L26", "So") - 0.1 - x.t0, stop = x.cues.stops - x.t0, near = e >= cut; return holdIt(e, { stop, talk: (q) => x.talk("L26", q + x.t0), z: near ? 1.26 + 0.03 * (e - cut) / (T - cut) : 1 + 0.03 * e / cut, at: near ? [675, 554] : [540, 960], drift: near ? [-120, 6] : undefined }); },
+  34: (e, T) => last(e, { z: 1.0 + 0.02 * e / T, push: 0, wave: 0, fill: 0 }),
+  35: (e, T, x) => { const go = x.word("L28", "never") - x.t0 - 0.35, end = x.cues.black - x.t0; return last(2.667 + e, { z: 1.02, push: kf(e, [[go, 0], [go + 1.3, 0.5], [end, 1]]), fill: soft(0.25, 1.15, e), wave: clamp((e - (end - 1.75)) / 1.5), shoreWave: 0 }); },
 };
 export function draw(shot, t, x) { resetIds(); MD = [x.mood]; const e = t - x.t0; return slim(D[shot](e, x.t1 - x.t0, x)); }

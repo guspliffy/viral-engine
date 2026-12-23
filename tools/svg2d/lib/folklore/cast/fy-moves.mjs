@@ -19,7 +19,7 @@
 //   runSurf     { stop = 1.35 }                               27      runs in, then holds her right hand out as far as it goes (holdOut = the same from `stop` on). at.tip
 //   find        {}                                            31      bends down, lifts the broken ladle and looks through it. at.cup
 //   cheek       { a: nami, b: gran, stop = 2.6 }              33      the cord on the handle to her cheek, eyes shut, his hand on her shoulder; at `stop` her head comes up and she freezes. at.cord
-//   fromBehind  {}                                            34, 35  stands, the broken ladle hangs in her right hand (camera behind her). at.cup
+//   fromBehind  { up }                                            34, 35  stands, the broken ladle hangs in her right hand (camera behind her). at.cup
 //   -- Grandpa --
 //   swim        { T = 1.3 }                                   8       crawl towards his own front; the water surface is world y = 0. at.water
 //   overRail    { railY = 1.0 }                               9a      hands on the edge, throws himself over, lands on one knee at f.land = 1.3 s. The edge is the line z = 0. at.knee
@@ -162,7 +162,7 @@ const fromBehind = M("fromBehind", false, (o) => ({ dur: 6, at(t) {
   const { yaw, C, X } = frame(o), P = o.a.prop, w = Math.sin(t * 0.8), wind = val(o.wind, t, [0.05 + 0.03 * Math.sin(t * 1.3) + 0.015 * Math.sin(t * 2.9), 0]);
   const st = standing(o.a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.5, pose: { root: [0.02 * w, P.hip - 0.015, 0], side: 0.8 * w, bend: 3, head: { nod: 1, tilt: 1.2 * w, yaw: val(o.turn, t, 0) }, breath: Math.sin(t * 1.7), breathAmp: 0.018 }, face: acting(o, t, { expr: "stops" }, 1) }); hang(st, "L", { out: 0.04, fwd: 0.04 });
   const s = solved(st), sw = 0.05 * Math.sin(t * 1.1), G = add(s.J.shoulderR, X([-0.34, -(P.ua + P.fa) * 0.99 - 0.12, 0.12])), A = X(unit([-0.86, -0.42 + sw, 0.12])), h = within(st, "R", { p: G, aim: X([-0.15, -0.95, 0.25]), palm: X([0.75, -0.1, -0.55]), pose: "grip", pole: [0.6, -0.2, -0.8] }); reach(st, "R", h.p, h);
-  const La = ladleIn({ kind: "goodBroken", grip: h.p, axis: A, up: X([-0.35, 0.75, -0.55]), len: 0.62, t, knot: o.knot !== false, knotAt: 0.36 }); finish({ ...o, wind }, t, st); if (st.swing?.skirt) st.swing.skirt.o = add(st.swing.skirt.o, X([wind[0], 0, 0])); return { people: [st], solids: [La], at: { cup: La.at.cup, grip: h.p } };
+  const La = ladleIn({ kind: "goodBroken", grip: h.p, axis: A, up: X(o.up ?? [-0.35, 0.75, -0.55]), len: 0.62, t, knot: o.knot !== false, knotAt: 0.36 }); finish({ ...o, wind }, t, st); if (st.swing?.skirt) st.swing.skirt.o = add(st.swing.skirt.o, X([wind[0], 0, 0])); return { people: [st], solids: [La], at: { cup: La.at.cup, grip: h.p } };
 } }));
 
 // ================================================================== GRANDPA
