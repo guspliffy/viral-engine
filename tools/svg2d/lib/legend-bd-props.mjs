@@ -18,7 +18,7 @@ export const L = (d, c, w, a = 1, x = "") => (d && a > 0.004 ? `<path d="${d}" f
 export const C = (d, inner, x = "") => { if (!d || !inner) return ""; const id = BD.uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"${x}>${inner}</g>`; };
 export const G = (tr, s) => (s ? `<g transform="${tr}">${s}</g>` : "");
 export const sp = (pts, closed = true, ten = 0.5) => BD.smoothPath(pts, closed, ten).replace(/-?\d+\.\d+/g, (v) => r1(+v));
-export const po = (pts, closed = true) => "M" + pts.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + (closed ? "Z" : "");
+export const po = (pts, closed = true) => "M" + pts.map((p) => `${r1(p.x ?? p[0])},${r1(p.y ?? p[1])}`).join("L") + (closed ? "Z" : "");
 // ink that swells and thins
 export const I = (d, w = 8, seed = 1, a = 1) => { if (!d) return ""; const id = BD.uid("i"), da = Array.from({ length: 4 }, (_, i) => r1(w * (12 + 30 * hash(seed * 7 + i)))).join(" "); return `<g fill="none" stroke="${BD.INK}" stroke-linejoin="round" stroke-linecap="round"${a < 1 ? ` opacity="${a}"` : ""}><g stroke-width="${r1(w * 0.86)}"><path id="${id}" d="${d}"/></g><use href="#${id}" stroke-width="${r1(w * 1.34)}" stroke-dasharray="${da}"/></g>`; };
 // polygon with rounded corners: r one number or one per point
@@ -51,7 +51,7 @@ export function sheen(pts, w, seed = 1, a = 0.75, col = M.plastic) {
   const P = (u) => { const q = Math.min(n - 1, Math.floor(u * n)), v = u * n - q; return [lerp(pts[q][0], pts[q + 1][0], v), lerp(pts[q][1], pts[q + 1][1], v)]; };
   const run = () => { if (up.length > 2) d += po(up.concat(lo.reverse())); up.length = 0; lo.length = 0; };
   for (let i = 0; i <= N; i++) {
-    const u = i / N, p = P(u), e = Math.sin(Math.PI * clamp(u * 1.02 + 0.01)) ** 0.6, h = hash(seed + i * 2.3); if (h < 0.1 && i > 2 && i < N - 2) { up.push(p); lo.push(p); run(); continue; }
+    const u = i / N, p = P(u), e = Math.max(0, Math.sin(Math.PI * clamp(u * 1.02 + 0.01))) ** 0.6, h = hash(seed + i * 2.3); if (h < 0.1 && i > 2 && i < N - 2) { up.push(p); lo.push(p); run(); continue; }
     up.push([p[0], p[1] - w * 0.12 * e]); lo.push([p[0] + jj(seed + i, w * 0.3), p[1] + w * e * (0.18 + 0.95 * h * h + (h > 0.86 ? 0.5 : 0))]);
   }
   run(); return F(d, col, a);
@@ -107,8 +107,8 @@ export function dent(x, y, rx, ry, u, seed = 1) {
   const arc = (r, g0, g1, sx = 1) => Array.from({ length: 6 }, (_, i) => { const g = lerp(g0, g1, i / 5) * D; return [X(r * Math.cos(g) * sx), Y(r * Math.sin(g))]; });
   sm = T3(arc(1.3, 148, 74), 13, seed); sl = T3(arc(1.35, 142, 80), 7, seed + 3) + T3(arc(1.02, 112, 8), 13, seed + 4); br += T3(arc(1.0, 84, 30), 5, seed + 5);
   const O = (dx, dy, r, q2, j) => oval(X(dx), Y(dy), rx * q * r, ry * q * q2, seed + j, 11, 0.05, -14);
-  return F(O(0, 0.02, 1.3, 1.24, 0), rad(X(-0.08), Y(-0.1), Math.max(rx, ry) * q * 1.3, [M.seatD, 0, 0.82 * e], [M.seatD, 0.38, 0.62 * e], [M.seatS, 0.7, 0.4 * e], [M.seatS, 1, 0])) + F(sp([[X(-0.66), Y(0.12)], [X(-0.6), Y(-0.4)], [X(-0.16), Y(-0.68)], [X(0.38), Y(-0.6)], [X(0.52), Y(-0.36)], [X(0.06), Y(-0.34)], [X(-0.3), Y(-0.12)], [X(-0.46), Y(0.3)]]), M.seatD, 0.5 * e)
-    + F(dk, M.seatD, 0.5 * e) + F(lt, M.plastic, 0.32 * e) + F(sm, M.seatD, 0.4 * e) + F(sl, M.plastic, 0.42 * e) + F(br, E.white, 0.62 * e);
+  return F(O(0, 0.02, 1.3, 1.24, 0), rad(X(-0.08), Y(-0.1), Math.max(rx, ry) * q * 1.3, [M.seatD, 0, 0.96 * e], [M.seatD, 0.42, 0.74 * e], [M.seatS, 0.7, 0.4 * e], [M.seatS, 1, 0])) + F(sp([[X(-0.66), Y(0.12)], [X(-0.6), Y(-0.4)], [X(-0.16), Y(-0.68)], [X(0.38), Y(-0.6)], [X(0.52), Y(-0.36)], [X(0.06), Y(-0.34)], [X(-0.3), Y(-0.12)], [X(-0.46), Y(0.3)]]), M.seatD, 0.5 * e)
+    + F(dk, M.seatD, 0.5 * e) + F(lt, M.plastic, 0.32 * e) + F(sm, M.seatD, 0.4 * e) + F(sl, M.plastic, 0.42 * e) + F(br, E.white, 0.8 * e);
 }
 // ================================================================= the things he loves
 const dash = (l) => l.map((p) => `M${r1(p[0])},${r1(p[1])}L${r1(p[2])},${r1(p[3])}`).join("");
