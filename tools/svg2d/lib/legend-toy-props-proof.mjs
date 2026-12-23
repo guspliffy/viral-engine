@@ -18,7 +18,20 @@ async function sheet(name, W, H, body, max = +(process.env.MAX ?? 1200)) {
   const { chromium } = require("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file://" + html); await p.screenshot({ path: dir + "/p.png" }); await b.close();
   execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "86", `${OUT}/${name}.jpg`]); rmSync(dir, { recursive: true }); console.log(`${OUT}/${name}.jpg`, W, H, Math.round(svg.length / 1024) + " KB svg"); console.log(SIZES.splice(0).join(" | "));
 }
+// a grey bed on C's camera, only to judge the blankets
+const bed = (view, who) => { const c = TP.camera(view), b = TP.ROOM[who === "mom" ? "bedMom" : "bedAdi"], q = (P, f) => { const z = c.poly(P); return z.length > 2 ? `<path d="M${z.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}Z" fill="${f}" stroke="${TY.E.ink}" stroke-width="5" stroke-linejoin="round"/>` : ""; }, [x0, x1] = b.x, [y0, y1] = b.y, h = b.h, inn = who === "mom" ? x0 : x1; return { back: q([[inn, y0, h], [inn, y1, h], [inn, y1, 8], [inn, y0, 8]], TY.M.sheetD) + q([[x0, y1, h], [x1, y1, h], [x1, y1, 8], [x0, y1, 8]], TY.M.woodD) + q([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]], TY.M.sheet), pillow: PR.pillow(...(() => { const p = c.project([(x0 + x1) / 2 + (who === "mom" ? -5 : 5), y0 + 14, h + 6]); return [p.x, p.y, p.s * 60]; })(), { h: 100 }) }; };
 const SHEETS = {
+  async blankets() {
+    TY.mood("lamp"); const w = 540, h = 960; let s = cell(0, 0, w, h, img("key-i7-mirrored.jpg", 0, 0, 1080), "key-i7", [0, 0, 1080, 1920]), i = 1;
+    const put = (svg, name, bg = TY.M.wallD) => { s += cell((i % 4) * w, Math.floor(i / 4) * h, w, h, svg, name, [0, 0, 1080, 1920], bg); i++; }, rim = { side: -1, col: TY.E.rim, a: 0.9 };
+    const two = (v, a = {}, b = {}) => ["adi", "mom"].map((q) => { const z = bed(v, q), c = PR.cover(v, q, q === "mom" ? a : b); return z.back + z.pillow + c.back + c.front; }).join("");
+    put(two("BED", { open: [905, 1385], rim }, { open: [170, 1385], rim }), "BED cover, both"); put(img("key-I4-v1.jpg", 0, 0, 1080), "key-I4");
+    const T = PR.tent({ lift: 1 }); put(T.back + T.front, "tent 1");
+    const T2 = PR.tent({ lift: 0.3 }); put(T2.back + T2.front, "tent .3");
+    put(two("BED", { lump: { u: 0.6 }, open: { x: 880, y: 1385 }, rim }), "BED lump .6"); TY.mood("moon"); put(two("SIDE").slice(0), "SIDE"); put(PR.noseEdge(540, 700, 620).front + PR.noseEdge(300, 1500, 330).front, "noseEdge");
+    put(two("EDGE", {}, { open: { x: 430, y: 1230, w: 130, h: 90 } }), "EDGE"); put(two("WALL"), "WALL"); put(two("JARW"), "JARW"); put(two("EYES"), "EYES");
+    await sheet("blankets", w * 4, h * 3, s);
+  },
   async props() {
     const W = 1600, c = 400; let s = "", i = 0; const put = (svg, name, vb, bg) => { s += cell((i % 4) * c, Math.floor(i / 4) * c, c, c, svg, name, vb, bg); i++; };
     TY.mood("lamp"); const rl = { side: -1, col: TY.E.rim, a: 0.9 };
