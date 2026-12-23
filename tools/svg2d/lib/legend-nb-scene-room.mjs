@@ -72,7 +72,7 @@ function braceCam(q) {
 function s22(x) {
   const s = x.s, t = x.t, v = x.voEnd("L21") - x.t0, e = tk(s, [[v, .55], [v + .5, .35], [v + .75, -.1], [v + 1.0, .1], [v + 1.7, .45], [v + 2.4, .95], [x.d, .95]]), hd = tk(s - .13, [[v, 0], [v + .75, -4], [v + 1.7, 3], [v + 2.4, 13], [x.d, 13]]);
   const held = seg(s, v + .25, v + .7), br = lerp(Math.sin(s * 5), 0.55 + 0.1 * Math.sin(s * 1.6), held), shake = 1.5 * Math.sin(s * 37) * (1 - .55 * held);
-  return braceCam({ t, z: lerp(1.0, 1.06, x.u), at: [560, 960], room: { lamp: .65 * (1 - .4 * bump((s - 3.05) / .3) - .25 * bump((s - 3.5) / .22)) + flick(t), bar: 0 },
+  return braceCam({ t, z: lerp(1.02, 1.2, ease(s / 4.2)), at: [470, 1010], room: { lamp: .65 * (1 - .4 * bump((s - 3.05) / .3) - .25 * bump((s - 3.5) / .22)) + flick(t), bar: 0 },
     asha: { mt: s, tr: shake, breath: br, hy: hd, nod: tk(s, [[0, -7], [v, -4], [v + .8, 0]]), tilt: hd * .3, lean: tk(s, [[0, 1], [.5, 3], [v + .5, 1]]),
       face: { expr: ex(s, [[0, { name: "worried", bi: .02, kn: .01 }], [v + .15, { name: "listening", bi: .03 }, .4], [v + 2.6, { name: "hushFear", mo: 0, press: .6, open: 1.12 }, .5]]), look: [e, tk(s, [[0, 0], [v + .6, .05], [v + 1.7, .15], [v + 2.6, 0]])], talk: x.talk("L21", t), tear: clamp((s - v - 1.5) / 2.5) * .75, tearSide: "near", blink: s > v + .7 ? 0 : blinkAt(t, 3) } },
     behind: (R) => { const a = R.at([1.132, .02, 1.53]), b = R.at([1.132, .02, 1.19]), g = bump((s - v - 1.3) / .75); return g > .02 ? `<path d="M${r1(a.x)},${r1(a.y)}L${r1(b.x)},${r1(b.y)}" stroke="${NB.INK}" stroke-width="11" opacity="${r1(g * 10) / 10}"/>` : ""; } });   // something passes the gap between the boards
@@ -201,6 +201,7 @@ function s11(x) {
   // the children: heads on the pillows, the quilt over them
   const K = MV.bed.at(s + 1), [A, B] = K.people, nose = seg(s, W(7) - .1, W(7) + .1) * (1 - seg(s, W(9), W(9) + .3)), k1 = seg(mt, .6, .8) * (1 - seg(mt, 1.2, 1.5)), k2 = seg(mt, 3.3, 3.5) * (1 - seg(mt, 3.9, 4.2)), end = seg(s, W(14), W(14) + .6);
   A.face = { expr: { from: { name: "calm", ms: .6 }, to: "happyShut", u: Math.max(k1, end) }, look: [-.5, -.5], blink: blinkAt(t, 1) }; B.face = { expr: { from: { from: "hope", to: "giggle", u: nose }, to: { name: "asleep", ms: .5 }, u: Math.max(k2, end) }, look: [lerp(-.5, .1, seg(s, W(4), W(6))), lerp(-.5, .5, seg(s, W(4), W(6)))], blink: blinkAt(t, 5) };
+  A.hide = B.hide = { L: true, R: true };   // under the quilt
   pose(A, { head: { ...A.pose.head, tilt: 4 + 4 * k1 } }); pose(B, { head: { ...B.pose.head, tilt: -6 - 7 * nose + 3 * Math.sin(s * 20) * nose } });
   const ca = cam(A, pa, 0), cb = cam(B, [pr[0], pr[1] - 10, pr[2]], 0), kids = paint(A, ca, { ink: 5 }) + paint(B, cb, { ink: 5 });
   // Mom: her kiss lies on their foreheads
@@ -208,7 +209,7 @@ function s11(x) {
   const st = KISS.m.at(mt).people[0], mom = paint(st, KISS.c); st.face = { ...st.face, talk: x.talk("L11", t) };
   // the window: nobody sees it
   const from = W(4) - .1, on = seg(s, from, from + .5), [wx, wy, wk] = V.BED.people.witch, beat = (W(15) - W(4)) / 6, ph = (s - W(4)) / beat, tap = s < W(4) ? 0 : Math.max(0, 1 - Math.abs((ph % 1) - .5) * 3.2) ** 1.5, q = [[0, .21, 1.15], [0, .91, 1.15], [0, .91, 1.95], [0, .21, 1.95]].map((v) => R.at(v)), id = NB.uid("w");
-  const w = on > 0 ? witch("window", { x: wx + 84, y: wy - 20 + 60 * (1 - on), k: 200, t, points: { on, size: 2.4, look: [-.6, .8] } }) : null, hd = on > 0 ? witch("window", { x: wx, y: wy, k: 330, t, points: { on: 0 }, fing: { ang: -98 - 9 * tap, len: .8 }, tip: [wx - 62 + 16 * tap, lerp(960, 566, on) - 26 * tap] }) : null;
+  const w = on > 0 ? witch("window", { x: wx + 84, y: wy - 20 + 60 * (1 - on), k: 200, t, points: { on, size: 2.4, look: [-.6, .8] } }) : null, hd = on > 0 ? witch("window", { x: wx, y: wy, k: 330, t, points: { on: 0 }, fing: { ang: -98 - 16 * tap, len: .8 }, tip: [wx - 62 + 22 * tap, lerp(960, 590, on) - 50 * tap] }) : null;
   const iron = [1, 2, 3, 4, 5].map((i) => { const u = lerp(.21, .91, i / 6), a = R.at([-.05, u, 1.12]), b = R.at([-.05, u, 1.98]); return `M${r1(a.x)},${r1(a.y)}L${r1(b.x)},${r1(b.y)}`; }).join("");
   const win = w ? `<clipPath id="${id}"><path d="M${q.map((p) => `${r1(p.x)},${r1(p.y)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${w.back}${w.front}<path d="${iron}" stroke="${NB.INK}" stroke-width="17" fill="none"/><path d="${iron}" stroke="${M.winBar}" stroke-width="10" fill="none"/>${hd.handsUnder}${hd.hands}</g>` : "";
   return wrap({ z: lerp(1.0, 1.05, ease(x.u)), at: [620, 960] }, R.back + win + R.mid + kids + R.front + paint(st, KISS.c) + R.light);
@@ -225,7 +226,7 @@ function s12B(x) {
 }
 function s13A(x) {
   const s = x.s, t = x.t, W = (n) => x.word("L13", n) - x.t0, R = NR.room("TIE", t, { low: 1, lamp: .5 + flick(t), bar: 0 }), pa = R.at("pillowA"), rib = R.at("ribbon"), A = MV.bed.at(s + 1).people[0], ca = cam(A, [pa.x, pa.y, 330], 0);
-  A.face = { expr: "asleep", blink: 1 }; pose(A, { head: { yaw: 10, tilt: 12, nod: 4 }, breath: Math.sin(s * 1.7), breathAmp: .03 });
+  A.hide = { L: true, R: true }; A.face = { expr: "asleep", blink: 1 }; pose(A, { head: { yaw: 10, tilt: 12, nod: 4 }, breath: Math.sin(s * 1.7), breathAmp: .03 });
   const st = MV.peep.at(s + .5).people[0], c = floorCam(R, [1.36, .3], -118), kh = R.at("keyhole"); st.face = { expr: { name: "hope", mo: .02 }, look: [-.6, 0], blink: blinkAt(t, 3) };
   const tip = 12 * bump((s - W(0)) / .5) - 12 * bump((s - W(4)) / .5) + 5 * Math.sin(s * 3); pose(st, { pitch: 8, bend: 6, head: { yaw: 8, nod: 4, tilt: tip } });
   const h = c.px(solved(st).J.head); c.x += kh.x + 96 - h[0]; c.y += kh.y + 14 - h[1]; hold(st, "L", c, [kh.x + 2, kh.y + 112], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: -.1, pole: [.7, -1, 0] }); hold(st, "R", c, [kh.x + 78, kh.y + 150], { aim: [-.2, .95, 0], palm: [0, 0, -1], dz: 0, pole: [.7, -1, 0] });
