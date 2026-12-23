@@ -52,6 +52,7 @@ const T_FIN = T_CHK;
 const TABLE = [];
 for (const [k, v] of Object.entries(SKY)) TABLE.push([k, ...v]);
 for (const [G, T] of [[OUT, T_OUT], [IN, T_IN], [CHALK, T_CHK], [PEOPLE, T_PEO], [PSKIN, T_SKN], [WITCH, T_WIT], [FING, T_FIN]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+{ const own = { door: "#38786e", doorD: "#22504e", doorL: "#62a690", frame: "#56766c", frameD: "#365450" }; for (const r of TABLE) if (own[r[0]]) r[2] = own[r[0]]; }   // the door stays the same teal door in the gold evening (O1)
 export const E = { ink: INK, flame: "#ffb43c", flameCore: "#fff3c0", halo: "#ff9a34", point: "#f2fbff", pointG: "#9cd4ff", glint: "#fffdf4", tear: "#e8f4ff", dust: "#fbfaf4", bolt: "#eaf4ff", vig: "#0a0a20" };
 const src = { ...BASE_SRC };
 for (const [k, ...v] of TABLE) src[k] = [v[1], v[0], v[4]];
