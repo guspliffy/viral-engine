@@ -146,7 +146,7 @@ export function faceG(t, st = {}) {   // he sits in the water, his back at the p
   return G(st.cam, s.back + s.mid + a.back + a.near + G(b.bob, b.back + b.mid + b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1, w: 7 }), { x: 540, hw: 420, y: 1690 }) + b.front) + s.front + scr(s.light + b.light));
 }
 // ================================================================ 20 GIVE: H's insert, drawn a little smaller so that the whole golden cup is in the picture
-export function giving(t, st = {}) { const g = IN.give(t, { u: st.u }); return G(st.cam, g.back + G(FP.cam(0.79, [270, 1960], [0, 0]), g.front)); }
+export function giving(t, st = {}) { const g = IN.give(t, { u: st.u }); return G(st.cam, g.back + G(FP.cam(0.925, [499, 888], [-139, 90]), g.front)); }
 // ================================================================ 21 22a WAIT
 const WAITS = () => once("wait", () => { const m = FM.waistDeep({ a: nami, wet: 0.6, turn: () => X.turn ?? 0, face: () => ({ expr: X.expr ?? "waiting", ...(X.look ? { look: X.look } : {}) }) }); return { m, cam: aimCam(m, 1, V.WAIT.heads.nami) }; });
 // [place on the handle 0..1, from the left -1 / the right 1, size, where its arm comes out of the water]
