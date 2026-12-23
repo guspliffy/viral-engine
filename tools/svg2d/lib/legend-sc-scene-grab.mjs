@@ -31,12 +31,14 @@ const keys = (K) => (t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i
 const over = (t0, t, amp = 1, f = 3, d = 6) => (t < t0 ? 0 : amp * Math.exp(-d * (t - t0)) * Math.sin(TAU * f * (t - t0)));      // a hit that rings out
 const cam = (o, s) => `<g transform="${SP.cam(o)}">${s}</g>`, u = (v) => () => v, rim = (side, col = "rim") => ({ rim: { col, side } });
 const DD = Object.fromEntries(Object.entries(DEAD).map(([n, f]) => [n, typeof f !== "function" ? f : (o) => { const r = f(o); for (const s of ["back", "front"]) if (typeof r?.[s] === "string" && r[s].length > 2e4) r[s] = slim(r[s]); return r; }]));
-const cast = {}, person = (n, shoes = false) => (cast[n + shoes] ??= SC_PEOPLE[n](shoes ? { shoes: true } : {}));
+const cast = {}, person = (n, shoes = false, o = {}) => (cast[n + shoes + JSON.stringify(o)] ??= SC_PEOPLE[n]({ ...(shoes ? { shoes: true } : {}), ...o }));
 const stages = new Map(), on = (key, make) => { if (!stages.has(key)) stages.set(key, make()); return stages.get(key); };
 const wood = (o = {}) => (g) => PR.cross({ x: g.x, y: g.y, h: g.h, ang: g.ang, wax: 0.7, t: g.t, ...o }).svg;
 const quiet = (f) => { const l = globalThis.__LEGLOG; globalThis.__LEGLOG = undefined; const r = f(); globalThis.__LEGLOG = l; return r; };      // legs that are clipped away: the gates read the big foot
 // a world point of a stage in px, through its lens
 const pxOf = (q, p) => { const a = q.cam.px(p).slice(0, 2); return q.bend ? q.bend(...a) : a; };
+// whole pixels: a third of the bytes of a crowd (19)
+const whole = (s) => slim(s).replace(/ d="([^"]*)"/g, (m, d) => ' d="' + d.replace(/-?\d*\.\d+/g, (v) => ` ${Math.round(+v) || 0}`).replace(/ +/g, " ").replace(/ -/g, "-").replace(/([A-Za-z]) /g, "$1") + '"');
 // flying mud: u 0..1, falls back
 const spray = (x, y, v, n, R, seed) => { if (v <= 0 || v >= 1) return ""; let s = ""; for (let i = 0; i < n; i++) { const a = -Math.PI * (0.08 + 0.84 * ((i + 0.5) / n)) + 0.3 * (hash(seed + i) - 0.5), r = R * (0.6 + 0.8 * hash(seed + i * 2.3)), px = x + Math.cos(a) * r * (0.3 + v), py = y + Math.sin(a) * r * 1.8 * v + R * 2.3 * v * v; if (py > y + R * 0.35) continue; const c = R * (0.03 + 0.05 * hash(seed + i * 4.7)) * (1 - 0.4 * v), P = Array.from({ length: 6 }, (_, j) => { const e = (j / 6) * TAU + i, q = c * (0.75 + 0.5 * hash(seed + i * 5 + j)); return [px + Math.cos(e) * q, py + Math.sin(e) * q * 1.2]; }); s += `<path d="${SC.smoothPath(P, true)}" fill="${i % 3 ? M.mud : M.mudLit}" stroke="${E.ink}" stroke-width="4"/>`; } return s; };
 
@@ -64,19 +66,19 @@ function stampBoth(o) {
   } };
 }
 function S10A(t, x) {
-  const c = x.cues, [s0, s1] = c.slide, F = V.FIELD, T = t - x.t0, L = FD.field(t, { fill: 0.04, skip: [{ x: 640, y: 830, rx: 230, ry: 240 }] });
-  const q = on("10A", () => stage(shovelOut, { a: person("girl", true), tip: keys([[0, 0], [s0 - 0.02, 0], [s0 + 0.36, 1], [99, 1]]), heave: keys([[s0 - 0.3, 0], [s0 - 0.06, 1], [s0 + 0.12, 0]]), face: (v) => ({ expr: { from: "decide", to: "strain", u: 0.35 * ease(s0, s0 + 0.3, v) }, look: [-0.7, 0.5], talk: x.talk("L10", v) }), state: (v) => ({ wet: 1, face: { talk: x.talk("L10", v) } }) }, [690, 800, 262, -52], { feetY: 1690, t0: s0 - 0.5 })), g = q.draw(t);
+  const c = x.cues, [s0, s1] = c.slide, F = V.FIELD, T = t - x.t0, L = FD.field(t, { fill: 0.04, skip: [{ x: 748, y: 820, rx: 230, ry: 240 }] });
+  const q = on("10A", () => stage(shovelOut, { a: person("girl", true), tip: keys([[0, 0], [s0 - 0.02, 0], [s0 + 0.36, 1], [99, 1]]), heave: keys([[s0 - 0.3, 0], [s0 - 0.06, 1], [s0 + 0.12, 0]]), face: (v) => ({ expr: { from: "decide", to: "strain", u: 0.35 * ease(s0, s0 + 0.3, v) }, look: [-0.7, 0.5], talk: x.talk("L10", v) }), state: (v) => ({ wet: 1, face: { talk: x.talk("L10", v) } }) }, [785, 790, 270, -49], { feetY: 1690, t0: s0 - 0.5 })), g = q.draw(t);
   const b = pxOf(q, g.f.blade), m = pxOf(q, g.f.mid), hole = L.at("hole"), e = inn(s0 + 0.12, s1 - 0.02, t), ang0 = Math.atan2(b[0] - m[0], b[1] - m[1]) * -180 / Math.PI, p = [lerp(b[0] + 26, hole[0] + 10, Math.min(1, e * 1.5)), lerp(b[1] - 34, L.at("lipY") + 250, e)];
   const cross = PR.cross({ x: p[0], y: p[1], h: 356, ang: lerp(ang0, ang0 * 0.25, e), wax: 0.7, t, earth: 0 }).svg, id = SC.uid("ho"), lip = L.at("lipY"), hw = hole[2];
   const cut = `<clipPath id="${id}"><path d="M-90 -90H1180V${hole[1]}H${hole[0] + hw}Q${hole[0] + hw * 0.8} ${lip} ${hole[0]} ${lip}Q${hole[0] - hw * 0.8} ${lip} ${hole[0] - hw} ${hole[1]}H-90Z"/></clipPath>`;
-  return cam({ z: 1.02 + 0.06 * T / 1.4, at: [420, 1300], d: [0, over(s1, t, 7, 6, 9)] }, L.back + (L.mid ?? "") + g.svg + (e < 1 ? `${cut}<g clip-path="url(#${id})">${cross}</g>` : "") + spray(hole[0], hole[1] + 10, lin(s1 - 0.04, s1 + 0.4, t), 8, 150, 4) + L.front);
+  return cam({ z: 1.04 + 0.07 * T / 1.4, at: [480, 1350], d: [0, over(s1, t, 7, 6, 9)] }, L.back + (L.mid ?? "") + g.svg + (e < 1 ? `${cut}<g clip-path="url(#${id})">${cross}</g>` : "") + spray(hole[0], hole[1] + 10, lin(s1 - 0.04, s1 + 0.4, t), 8, 150, 4) + L.front);
 }
 function S10B(t, x) {
   const [h1, h2] = x.cues.stamp, f0 = x.f0, hit = h => out(h, h + 0.1, t), L = FD.field(t, { fill: lerp(0.9, 1, ease(f0, f0 + 0.3, t)), press: 0.45 * hit(h1) + 0.55 * hit(h2), heap: 0.12, skip: [{ x: 330, y: 800, rx: 220, ry: 230 }] });
   const jump = (h, up) => (v) => { const a = h - 0.24; return v <= a || v >= h ? 0 : up * Math.sin(Math.PI * ((v - a) / 0.24) ** 0.8); }, j1 = jump(h1, 0.62), j2 = jump(h2, 0.74);
   const q = on("10B", () => stage(stampBoth, { a: person("girl", true), up: (v) => j1(v) + j2(v), down: keys([[f0, 0.35], [h1 - 0.25, 0.7], [h1 - 0.16, 0], [h1 - 0.01, 0.05], [h1 + 0.07, 0.75], [h2 - 0.24, 0.62], [h2 - 0.16, 0], [h2 - 0.01, 0.05], [h2 + 0.08, 0.85], [h2 + 0.34, 0.12], [99, 0.1]]), face: (v) => ({ expr: { from: "strain", to: "decide", u: ease(h2 + 0.12, h2 + 0.35, v) }, look: [-0.1, 0.8] }), state: u({ wet: 1 }) }, [330, 800, 258, -16], { feetY: 1580, t0: h2 + 0.4 })), g = q.draw(t);
   const sink = 12 * hit(h1) + 14 * hit(h2);
-  return cam({ z: 1.16 + 0.05 * (t - f0), at: [340, 1420], d: [150, -90 + over(h1, t, 14, 5, 9) + over(h2, t, 20, 5, 8)] }, L.back + (L.mid ?? "") + FD.clods([760, 1180], [320, 1500], lin(f0 - 0.12, f0 + 0.26, t), { n: 12, k: 1.2, seed: 7 }) + spray(330, 1550, lin(h1, h1 + 0.5, t), 11, 230, 3) + `<g transform="translate(0 ${sink.toFixed(1)})">${g.svg}</g>` + spray(330, 1590, lin(h2, h2 + 0.55, t), 14, 290, 9) + L.front);
+  return cam({ z: 1.36 + 0.06 * (t - f0), at: [340, 1420], d: [190, 60 + over(h1, t, 14, 5, 9) + over(h2, t, 20, 5, 8)] }, L.back + (L.mid ?? "") + FD.clods([760, 1180], [320, 1500], lin(f0 - 0.12, f0 + 0.26, t), { n: 12, k: 1.2, seed: 7 }) + spray(330, 1550, lin(h1, h1 + 0.5, t), 11, 230, 3) + `<g transform="translate(0 ${sink.toFixed(1)})">${g.svg}</g>` + spray(330, 1590, lin(h2, h2 + 0.55, t), 14, 290, 9) + L.front);
 }
 
 // ================================================================ 18  THE CIRCLE
@@ -90,7 +92,7 @@ function S18A(t, x) {
 function farDead(t, x) {
   const F = x.cues.flames, [bx, by] = V.CIRCLE.B.bend, P = [[-44, 40, 58], [8, 26, 66], [58, 46, 60], [104, 70, 70]]; let s = "", l = []; const come = ease(F[0] - 0.1, x.t1 + 0.2, t);
   const n = P.map((p, i) => ease(F[i] - 0.06, F[i] + 0.22, t)), top = P.map(([a, b, h], i) => [bx + a, by + b + 34 + (1 - n[i]) * 60 - 6 * come]);
-  if (n[0] > 0) { const d = [[bx - 92, by + 176], [bx - 84, by + 110]]; top.forEach(([a, b], i) => d.push([a - 20, b + 16], [a, b - 10], [a + 20, b + 14])); d.push([bx + 150, by + 130], [bx + 156, by + 190], [bx + 96, by + 178], [bx + 40, by + 190], [bx - 30, by + 178]); s += `<path d="${SC.smoothPath(d, true)}" fill="${SC.mix(M.shroudS, M.sky, 0.42)}" stroke="${E.ink}" stroke-width="5"/>`; top.forEach(([a, b], i) => { s += `<path d="M${a - 9} ${b + 12}q4 5 8 0M${a + 4} ${b + 12}q4 5 8 0M${a - 3} ${b + 27}q4 9 7 0" fill="${E.ink}" stroke="${E.ink}" stroke-width="2" opacity=".75"/><path d="M${a - 18} ${b + 20}Q${a - 34} ${b + 70} ${a - 26} ${b + 130}" fill="none" stroke="${E.ink}" stroke-width="3" opacity=".6"/>`; }); }
+  if (n[0] > 0) { const d = [[bx - 92, by + 176], [bx - 84, by + 110]]; top.forEach(([a, b], i) => d.push([a - 20, b + 16], [a, b - 10], [a + 20, b + 14])); d.push([bx + 150, by + 130], [bx + 156, by + 190], [bx + 96, by + 178], [bx + 40, by + 190], [bx - 30, by + 178]); s += `<path d="${SC.smoothPath(d, true)}" fill="${SC.mix(M.shroud, M.sky, 0.3)}" stroke="${E.ink}" stroke-width="5"/>`; top.forEach(([a, b], i) => { s += `<path d="M${a - 9} ${b + 12}q4 5 8 0M${a + 4} ${b + 12}q4 5 8 0M${a - 3} ${b + 27}q4 9 7 0" fill="${E.ink}" stroke="${E.ink}" stroke-width="2" opacity=".75"/><path d="M${a - 18} ${b + 20}Q${a - 34} ${b + 70} ${a - 26} ${b + 130}" fill="none" stroke="${E.ink}" stroke-width="3" opacity=".6"/>`; }); }
   P.forEach(([a, b, h], i) => { if (n[i] <= 0.02) return; const X = bx + a + 16, Y = top[i][1] + 34; s += DD.boneCandle({ x: X, y: Y, ang: -6 + 5 * i, h: h * n[i], t: t + i, seed: i + 2, power: n[i] }).svg ?? ""; const c = DD.boneCandle({ x: X, y: Y, ang: -6 + 5 * i, h: h * n[i], t: t + i, seed: i + 2, power: n[i] }); s += (c.back ?? "") + (c.front ?? ""); l.push([X, Y - h, 0.6 * n[i]]); });
   return { svg: s, light: l.length ? boneLight(l, { t, r: 260 }) : "" };
 }
@@ -102,29 +104,31 @@ function S18B(t, x) {
 // ================================================================ 19  HER HAND
 function S19(t, x) {
   const c = x.cues, S = V.SHOULDER, L = lane("SHOULDER", 3.1, { stops: [[0, 99]] }), D = DD.lane({ t: 3.1, view: "SHOULDER", stop: 0, hands: null });
-  const boy = on("19b", () => stage("carryCross", { a: person("boy"), cross: wood(), state: u({ grey: 1, wax: 0.6, ...rim("both") }) }, S.boy, { grip: [450, 1260] })).draw(0);
-  const girl = on("19g", () => stage("fromBehind", { a: person("girl"), hand: "L", up: u(0), state: u(rim("left")) }, S.girl, { hide: { L: true } })).draw(t), sh = girl.at.girl.shoulderL;
+  const boy = on("19b", () => stage("carryCross", { a: person("boy"), cross: wood(), state: u({ grey: 1, wax: 0.6, ...rim("both") }) }, [330, 845, 250, 10], { grip: [368, 1250] })).draw(0);
+  const girl = on("19g", () => stage("fromBehind", { a: person("girl"), hand: "L", up: u(0), state: u(rim("left")) }, [905, 1085, 480, 160], { hide: { L: true } })).draw(t), sh = girl.at.girl.shoulderL;
   // her left hand, big: open, palm down, comes up from below and shakes; the arm lies behind her shawl
-  const w = ease(c.handUp[0], c.handUp[1], t), wl = ease(c.handUp[0] + 0.1, c.handUp[1] + 0.12, t), sk = 0.35 + 0.65 * w, sx = 4.2 * sk * Math.sin(t * 41), sy = 3.6 * sk * Math.sin(t * 34 + 1), g = [lerp(610, 508, w) + sx, lerp(1990, 1330, w) - 60 * Math.sin(Math.PI * w) + sy];
-  const H = handAt("girl", "reach", { grip: g, by: "palm", k: 400, ang: lerp(-84, -112, w), fdir: lerp(-80, -128, wl), side: -1, light: -1, rim: E.rim, owner: "girl.L" }), A = cuff({ who: "girl", from: [sh[0] + 30, sh[1] + 60], via: [lerp(sh[0] - 20, sh[0] - 70, w), lerp(1960, 1640, wl)], to: H.at.wrist, k: 430, cap: true, owner: "girl.L", light: -1 });
+  const w = ease(c.handUp[0], c.handUp[1], t), wl = ease(c.handUp[0] + 0.1, c.handUp[1] + 0.12, t), sk = 0.35 + 0.65 * w, sx = 4.2 * sk * Math.sin(t * 41), sy = 3.6 * sk * Math.sin(t * 34 + 1), g = [lerp(650, 588, w) + sx, lerp(2020, 1290, w) - 60 * Math.sin(Math.PI * w) + sy];
+  const H = handAt("girl", "reach", { grip: g, by: "palm", k: 470, ang: lerp(-84, -106, w), fdir: lerp(-80, -118, wl), side: -1, light: -1, rim: E.rim, owner: "girl.L" }), A = cuff({ who: "girl", from: [sh[0] + 30, sh[1] + 60], via: [lerp(sh[0] - 20, sh[0] - 40, w), lerp(1990, 1660, wl)], to: H.at.wrist, k: 470, cap: true, owner: "girl.L", light: -1 });
   const z = 1.0 + 0.06 * ease(x.t0, x.t1, t);
-  return cam({ z, at: [480, 1180] }, L.back + D.back + L.mid + boy.svg + D.front + L.front + boneLight(D.at.flames.map(([a, b]) => [a, b, 1]), { t: 3.1 }) + H.svg + A.svg + girl.svg + L.light);
+  return cam({ z, at: [480, 1180] }, L.back + whole(D.back) + L.mid + boy.svg + D.front + L.front + boneLight(D.at.flames.map(([a, b]) => [a, b, 1]), { t: 3.1 }) + H.svg + A.svg + girl.svg + L.light);
 }
 
 // ================================================================ 20, 21 A  OVER THE LINE
+// my layout: the plan's, with the wall and the foot 45-60 px further left and her, the cross and him 45 px further right: so a good piece of her arm is outside, and the cloth has an arm to climb
+const G2 = { wall: 655, girl: [485, 690, 196, 72], cross: [840, 880], boy: [1000, 905, 205, -68], line: [[0, 1400], [664, 1560], [330, 1900]], foot: -64 };
 function grabScene(t, x) {
-  const c = x.cues, S = V.GRAB, T0 = c.turnAll, still = t < T0, hang0 = 53.1, tw = still ? hang0 : hang0 + (t - T0), L = lane("GRAB", tw, { u: 0, stops: [] }), o1 = c.overLine[0], o2 = c.overLine[1], gr = c.grab, op = c.hisOpen;
+  const c = x.cues, S = { ...V.GRAB, ...G2 }, h = V.GRAB.cross.h, T0 = c.turnAll, still = t < T0, hang0 = 53.1, tw = still ? hang0 : hang0 + (t - T0), L = lane("GRAB", tw, { u: 0, stops: [] }), o1 = c.overLine[0], o2 = c.overLine[1], gr = c.grab, op = c.hisOpen;
   const gu = keys([[o1 - 0.02, 0], [o2, 0.42], [gr - 0.04, 0.545], [gr + 0.2, 0.74], [op, 0.765], [op + 0.62, 1]])(t), turn = lin(T0, T0 + 0.1, t), sl = out(c.clothArm[0], c.clothArm[1], t), pullF = (v) => out(c.clothArm[1] - 0.06, c.clothArm[1] + 0.14, v) * (0.82 + 0.18 * Math.sin((v - T0) * 15)), pull = pullF(t);
   // before they turn they look past her: at the boy, at the road, at nothing
   const away = [-6, 24, -2, 30], F = S.faces.map(([a, b, k, yaw], i) => ({ x: a, y: b, k, yaw: away[i], kind: [1, 0, 3, 5][i], roll: lerp([7, -9, 6, -5][i], 0, turn), ...(turn > 0 ? { suck: lerp(0.15, 0.75, sl), talk: 0 } : { suck: 0.12, blow: 0 }) }));
-  const D = DD.wall({ t: still ? 3 : t, stop: still ? 0 : undefined, x: S.wall, side: S.deadSide, faces: F, rays: { to: S.cross.at, u: sl }, turn: { to: S.girl, u: turn } });
+  const D = DD.wall({ t: still ? 3 : t, stop: still ? 0 : undefined, x: S.wall, side: S.deadSide, faces: F, rays: { to: S.cross, u: sl }, turn: { to: S.girl, u: turn } });
   const boy = on("GRb", () => stage("carryCross", { a: person("boy"), kneel: true, cross: false, open: u(1), state: (v) => ({ grey: lerp(1, 0.45, ease(op + 0.3, T0 + 1.1, v)), ...rim("right") }) }, S.boy, { hide: { R: true }, t0: 53.1 })).draw(still ? 53.1 : tw);
-  const girl = quiet(() => on("GRg", () => stage("reachOver", { a: person("girl"), cross: false, grab: u(1), tremble: 0.5, lunge: keys([[o1 - 0.1, 0.86], [o2 + 0.1, 1]]), reach: keys([[o1 - 0.2, 0.62], [o2, 1]]), pull: pullF, state: (v) => ({ face: { expr: v < c.scream[0] ? "strain" : "scream", look: [0.8, 0.1], blink: v < gr ? blinkAt(v, 2) : 0, talk: v < c.scream[0] ? 0 : 1 }, ...rim("right") }) }, S.girl, { grip: [760, 930], hide: { R: true, L: true }, t0: o2 + 0.2 })).draw(t));
+  const girl = quiet(() => on("GRg", () => stage("reachOver", { a: person("girl"), cross: false, grab: u(1), tremble: 0.5, lunge: keys([[o1 - 0.1, 0.86], [o2 + 0.1, 1]]), reach: keys([[o1 - 0.2, 0.62], [o2, 1]]), pull: pullF, state: (v) => ({ face: { expr: v < c.scream[0] ? "strain" : "scream", look: [0.8, 0.1], blink: v < gr ? blinkAt(v, 2) : 0, talk: v < c.scream[0] ? 0 : 1 }, ...rim("right") }) }, S.girl, { grip: [808, 930], hide: { R: true, L: true }, t0: o2 + 0.2 })).draw(t));
   const g = girl.at.girl, W = [lerp(g.pelvis[0], g.neckTop[0], 0.27), lerp(g.pelvis[1], g.neckTop[1], 0.27)], K = CU.lungeSkirt({ t, waist: W }), id = SC.uid("gw");
-  const H = CU.grabHand({ t, u: gu, pull, from: g.shoulderR, k: 236, kb: 222, h: S.cross.h, hisFrom: boy.at.boy.shoulderR, grey: 0, greyTo: 0.6, greyU: out(c.clothArm[0], c.clothArm[1] + 0.35, t), hisPink: ease(op + 0.25, op + 0.8, t) }), foot = CU.grabFoot({ t, press: 0.25 + 0.2 * ease(o1, o2, t) + 0.55 * pull, slide: 26 * pull + 22 * lin(c.clothArm[1], x.cues.gaps[0], t), to: K.at.knee });
+  const H = CU.grabHand({ t, u: gu, pull, from: g.shoulderR, k: 236, kb: 222, h, crossAt: S.cross, hisFrom: boy.at.boy.shoulderR, grey: 0, greyTo: 0.6, greyU: out(c.clothArm[0], c.clothArm[1] + 0.35, t), hisPink: ease(op + 0.25, op + 0.8, t) }), foot = CU.grabFoot({ t, press: 0.25 + 0.2 * ease(o1, o2, t) + 0.55 * pull, slide: S.foot + 20 * pull + 18 * lin(c.clothArm[1], x.cues.gaps[0], t), to: K.at.knee });
   const upper = `<clipPath id="${id}"><path d="M-80 -80H1160V${Math.round(W[1] + 60)}L${Math.round(W[0] + 70)} ${Math.round(W[1] + 26)}L${Math.round(W[0] - 70)} ${Math.round(W[1] - 14)}L-80 ${Math.round(W[1] + 10)}Z"/></clipPath><g clip-path="url(#${id})">${girl.svg}</g>`;
   const sleeve = sl > 0 ? DD.armSleeve({ t, from: H.at.wrist, to: [S.wall, lerp(H.at.shoulder[1], H.at.wrist[1], 0.6)], u: sl }).front : "";
-  return { svg: L.back + chalkIn("GRAB", { double: 1 }) + D.back + boy.svg + L.mid + K.back + foot.svg + upper + K.front + H.svg + sleeve + L.front + L.light, hand: H.at };
+  return { svg: L.back + chalkIn("GRAB", { through: S.line }) + D.back + boy.svg + L.mid + K.back + foot.svg + upper + K.front + H.svg + sleeve + L.front + L.light, hand: H.at };
 }
 function S20(t, x) {      // foot, line, arm: we begin low at the foot and rise with her arm
   const c = x.cues, a = ease(x.t0 + 0.12, c.overLine[1] - 0.05, t), z = lerp(1.42, 1.03, a) + 0.09 * ease(c.overLine[1], c.turnAll, t);
@@ -138,9 +142,9 @@ function S21A(t, x) {
 function HEEL(t, x) {
   const i = "BCD".indexOf(x.framing), G = V.HEEL.gaps, v = lin(x.f0, x.f1, t), sk = x.moodU ?? [0.15, 0.32, 0.5][i], L = lane("HEEL", t, { u: sk });
   // it slides in jerks, each picture ends on the plan's gap; the last one holds
-  const from = [330, 175, 84][i], jerk = i < 2 ? (0.55 * out(0.04, 0.4, v) + 0.45 * out(0.5, 0.92, v)) : out(0.02, 0.4, v), gap = lerp(from, G[i], jerk), F = CU.heelFoot({ t, gap, tremble: i < 2 ? 1 : lerp(1, 0.55, v), ridge: [0.35, 0.65, 1][i] - 0.12 * (1 - jerk) });
+  const from = [330, 175, 84][i], jerk = i < 2 ? (0.55 * out(0.04, 0.4, v) + 0.45 * out(0.5, 0.92, v)) : out(0.02, 0.4, v), gap = lerp(from, G[i], jerk), F = CU.heelFoot({ t, gap, tremble: i < 2 ? 1 : lerp(1, 0.55, v), ridge: [0.35, 0.65, 1][i] - 0.12 * (1 - jerk), rim: i === 2 ? E.rimDawn : E.rim });
   const C = [{ z: 1.0, at: [540, 1200] }, { z: 1.22, at: [1000, 1300] }, { z: 1.5, at: [1010, 1330] }][i], q = [7, 9, 6][i] * (1 - 0.5 * v);
-  return cam({ z: C.z * (1 + 0.05 * v), at: C.at, d: [q * Math.sin(t * 57), q * 0.7 * Math.sin(t * 49 + 2)] }, L.back + chalkIn("HEEL", { double: 1, rub: 0.15 * (i + 1) }) + F.svg + L.mid + L.front + L.light);
+  return cam({ z: C.z * (1 + 0.05 * v), at: C.at, d: [q * Math.sin(t * 57), q * 0.7 * Math.sin(t * 49 + 2)] }, L.back + chalkIn("HEEL") + F.svg + L.mid + L.front + L.light);
 }
 
 // ================================================================ 22  DAWN
@@ -158,25 +162,30 @@ function letGo(o) {
 function S22A(t, x) {
   const c = x.cues, S = V.DAWN, [a, b] = c.sinkAway, D = DD.empty({ t, u: ease(a, b - 0.25, t), lie: ease(a + 0.45, b, t), mist: 0.6 * ease(c.mist[0] - 0.1, c.mist[1], t), ground: S.cloth }), L = lane("DAWN", t, { mist: 0.25 + 0.25 * ease(b, c.mist[1], t) });
   const girl = on("22A", () => stage(letGo, { a: person("girl"), back: keys([[a, 0], [a + 0.55, 1.06], [a + 0.85, 1]]), sigh: keys([[b - 0.55, 0], [b + 0.2, 1]]), rock: (v) => over(a + 0.3, v, 0.8, 1.1, 3), face: (v) => ({ expr: { from: "scream", to: v < b - 0.5 ? "fear" : "relief", u: v < b - 0.5 ? ease(a - 0.05, a + 0.35, v) : 1 }, look: v < b - 0.4 ? [0.5, 0.1] : [0.1, 0.4] }), state: u({ mud: 0.15, ...rim("right", "rimDawn") }) }, [S.girl[0], S.girl[1], 270, 28], { feetY: S.feetY, t0: b })).draw(t);
-  return cam({ z: 1.0 + 0.07 * ease(x.f0, x.f1, t), at: [450, 1200] }, L.back + D.back + chalkIn("DAWN", { double: 1, rub: 0.35 }) + L.mid + girl.svg + L.front + L.light);
+  return cam({ z: 1.0 + 0.07 * ease(x.f0, x.f1, t), at: [450, 1200] }, L.back + D.back + chalkIn("DAWN") + L.mid + girl.svg + L.front + L.light);
 }
 function S22B(t, x) {      // her face over her own fist: it opens, one lobe after the other, and nothing is in it
   const c = x.cues, S = V.DAWN, o = c.emptyHand, L = lane("DAWN", t, { mist: 0.5 }), D = DD.empty({ t, u: 1, lie: 1, mist: 0.6 + 0.4 * lin(x.f0, c.mist[1] + 0.3, t), ground: S.cloth }), op = keys([[o - 0.16, 0], [o + 0.42, 1]])(t);
   const girl = on("22B", () => stage("lookHand", { a: person("girl"), u: u(0.75), state: (v) => ({ face: { expr: { from: "worried", to: "empty", u: ease(o + 0.1, o + 0.4, v) }, look: [0.25, 0.75], blink: blinkAt(v + 0.6, 2) }, ...rim("right", "rimDawn") }) }, [440, 690, 500, 24], { hide: { R: true }, t0: o })).draw(t), sh = girl.at.girl.shoulderR;
-  const H = CU.emptyHand({ t, u: op, grey: 0.6, greyU: ease(o + 0.25, x.f1 + 0.1, t), at: [650, 1330 + 6 * Math.sin(t * 2.2)], k: 520, from: [sh[0] + 10, sh[1] + 40] });
-  return cam({ z: 1.02 + 0.06 * lin(x.f0, x.f1, t), at: [600, 1200] }, `<g transform="${SP.cam({ z: 1.35, at: [540, 900] })}">${L.back}${D.back}</g>` + L.mid + girl.svg + H.svg + L.front + L.light);
+  // the hand of CU.emptyHand on an arm of its own: the shoulder lies under the shawl (the shawl is laid over it once more), the elbow low at her side
+  const v = (a) => ease(a, a + 0.34, op), ut = { C: v(0.02), B: v(0.14), A: v(0.27), T: v(0.45), palm: v(0.2) }, br = 6 * Math.sin(t * 2.2), H = handAt("girl", "fist", { to: "open", u: (ut.A + ut.B + ut.C) / 3, ut, grip: [660, 1300 + br], by: "palm", k: 540, ang: -34, side: 1, fdir: -26, grey: 0.6, greyTo: 0, greyU: ease(o + 0.25, x.f1 + 0.1, t), owner: "girl.R" });
+  const A = cuff({ who: "girl", from: [sh[0] + 55, sh[1] + 150], via: [232, 1650 + br * 0.5], to: H.at.wrist, k: 500, owner: "girl.R" }), id = SC.uid("sw"), G = SC.uid("gi");
+  const body = `<g id="${G}">${girl.svg}</g>${H.svg}${A.svg}<clipPath id="${id}"><path d="M-60 900H360V1395L300 1445L232 1500L150 1515H-60Z"/></clipPath><g clip-path="url(#${id})"><use href="#${G}"/></g>`;
+  return cam({ z: 1.02 + 0.06 * lin(x.f0, x.f1, t), at: [600, 1200] }, `<g transform="${SP.cam({ z: 1.35, at: [540, 900] })}">${L.back}${D.back}</g>` + L.mid + body + L.front + L.light);
 }
 
 // ================================================================ 23  THE HUG
 function S23A(t, x) {
-  const c = x.cues, [a, b] = c.sitUp, w = x.word("L20", 1) ?? 65.1, L = lane("HUG.A", t);
-  const q = on("23A", () => stage("sitUpLane", { a: person("boy"), u: (v) => clamp(0.12 + 0.88 * ease(a - 0.02, b, v) + 0.0 * v), look: keys([[w - 0.12, 0], [w + 0.3, 1], [66.0, 1], [66.25, 0.55]]), state: (v) => ({ grey: 0, mud: 0.8, face: { talk: x.talk("L20", v), blink: Math.max(blinkAt(v, 6), Math.sin(Math.PI * lin(b - 0.05, b + 0.13, v)), Math.sin(Math.PI * lin(b + 0.2, b + 0.36, v))), look: [0.3 * (1 - ease(w - 0.1, w + 0.2, v)), 0.7 * ease(w - 0.15, w + 0.12, v)] }, ...rim("right", "rimDawn") }) }, V.HUG.A.boy, { t0: 65.6 })).draw(t);
-  return cam({ z: 1.0 + 0.05 * ease(x.f0, x.f1, t), at: [540, 1100] }, L.back + LN.birds(t, { x: 760, y: 330, k: 1, n: 5 }) + L.mid + q.svg + L.front + L.light);
+  const c = x.cues, [a, b] = c.sitUp, w = x.word("L20", 1) ?? 65.1, L = lane("HUG.A", t, { mist: 0.25 });
+  const q = on("23A", () => stage("sitUpLane", { a: person("boy", false, { feet: { w: 0.03, h: 0.04, ankle: 0.03, shaft: 0.04 } }), u: (v) => clamp(0.12 + 0.88 * ease(a - 0.02, b, v) + 0.0 * v), look: keys([[w - 0.12, 0], [w + 0.3, 1], [66.0, 1], [66.25, 0.55]]), state: (v) => ({ grey: 0, mud: 0.8, face: { talk: x.talk("L20", v), blink: Math.max(blinkAt(v, 6), Math.sin(Math.PI * lin(b - 0.05, b + 0.13, v)), Math.sin(Math.PI * lin(b + 0.2, b + 0.36, v))), look: [0.3 * (1 - ease(w - 0.1, w + 0.2, v)), 0.7 * ease(w - 0.15, w + 0.12, v)] }, ...rim("right", "rimDawn") }) }, [520, 800, 322, -12], { t0: 65.6 })).draw(t);
+  // his bare feet, big before us; the toes try whether they are his
+  const wg = ease(w + 0.25, w + 0.45, t), tw = (i) => wg * (0.5 + 0.5 * Math.sin(t * 15 + i * 2)), up = 60 * (1 - ease(a - 0.02, b, t)), feet = quiet(() => CU.frontFeet({ at: { footR: [300, 0], toeR: [306, 1792 + up], footL: [566, 0], toeL: [568, 1764 + up] }, k: 335, hem: false, mud: 0.5, grey: 0, wig: { L: tw(0), R: tw(1) } }).svg);
+  return cam({ z: 1.0 + 0.05 * ease(x.f0, x.f1, t), at: [540, 1100] }, L.back + LN.birds(t, { x: 760, y: 330, k: 1, n: 5 }) + L.mid + q.svg + feet + L.front + L.light);
 }
 function S23B(t, x) {
-  const c = x.cues, s = t - (c.fly - 0.02), f = ease(0.56, 1.15, s), land = c.fly + 1.1, L = lane("HUG.B", t);
+  const c = x.cues, s = t - (c.fly - 0.02), f = ease(0.56, 1.15, s), land = c.fly + 1.1, L = lane("HUG.B", t, { mist: 0.25 });
   const q = on("23B", () => stage("flyHug", { a: person("girl"), b: person("boy"), state: u({ mud: 0.4 }), stateB: u({ mud: 0.8 }) }, V.HUG.B.boy, { who: 1 })).draw(Math.max(0, s));
-  return cam({ z: 1.02 + 0.07 * ease(0, 1.4, s), at: [540, 1050], d: [0, over(land, t, 13, 4, 7)] }, L.back + LN.birds(t, { x: 300, y: 420 - 160 * ease(land, land + 0.6, t), k: 1, n: 6 }) + L.mid + `<g transform="translate(${(-330 * f).toFixed(1)} ${(-70 * f).toFixed(1)})">${q.svg}</g>` + spray(640, 1600, lin(land - 0.1, land + 0.45, t), 10, 220, 6) + L.front + L.light);
+  return cam({ z: 1.02 + 0.07 * ease(0, 1.4, s), at: [540, 1050], d: [0, over(land, t, 13, 4, 7)] }, L.back + LN.birds(t, { x: 300, y: 420 - 160 * ease(land, land + 0.6, t), k: 1, n: 6 }) + L.mid + `<g transform="translate(${(-405 * f).toFixed(1)} ${(-70 * f).toFixed(1)})">${q.svg}</g>` + spray(640, 1600, lin(land - 0.1, land + 0.45, t), 10, 220, 6) + L.front + L.light);
 }
 
 export function draw(shot, t, x) {

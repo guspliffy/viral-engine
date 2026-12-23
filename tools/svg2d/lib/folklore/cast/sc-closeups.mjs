@@ -14,12 +14,12 @@
 //   26   armLift({ t, u (out of the bowl), turn 0..1 (the cuff turns the wax to us), thumb 0..1 (his other thumb comes and stops a finger before it), bowl true })   at { wax, wrist }
 //   18B  stampFoot({ t, u })      comes down .3, squash, the mud jumps till 1      .splash = the mud in front of it (already in svg)
 //   20,21A  grabFoot({ t, press, slide px, to: [knee x, y], hem })      the huge LEFT foot in the circle, mud pushed up at the toes
-//           grabHand({ t, u, pull 0..1, from (her shoulder), hisFrom, wax })      u: .0-.42 her arm goes out over the line, .42-.56 stops a finger before the wood and trembles, .56-.72 closes, .78-1 his lobes open one after the other and the hand sinks away. pull = the dead pull at the cross (at most 12 px, arm stretched).
+//           grabHand({ t, u, pull 0..1, from (her shoulder), hisFrom, crossAt [x, y] (default the plan's), wax })      u: .0-.42 her arm goes out over the line, .42-.56 stops a finger before the wood and trembles, .56-.72 closes, .78-1 his lobes open one after the other and the hand sinks away. pull = the dead pull at the cross (at most 12 px, arm stretched).
 //           -> { back (thumbs), cross, front, svg, at { wrist, grip, shoulder, cross } }
 //   21B-D heelFoot({ t, gap px (toes to the line: plan gaps 230, 110, 50), tremble, ridge })      gap may run smoothly; the toes and the mud ridge can NEVER touch lineX.   at { toe, ridge }
 //   22   emptyHand({ t, u, grey (of the arm), greyU (pink comes back), at: [x, y], k, from })      the fist opens, one lobe after the other: nothing in it
 //   1, 28  armUs({ who, shoulder: [x, y], fist: [x, y] (middle of the fist = where it holds the wood), h (cross, px), lean, size (fist), grey, wax (on the cross), cuffWax, land })      THE arm of frame 0: sleeve, cuff, wrist, cross, thumb, fist in one opaque piece; draw it over the body with hide: { R: true }.   at { cross, wax, grip }
-//   1, 28  frontFeet({ at: q.at.boy | q.at.girl, k, hem: [x, y] (girl: the middle of the skirt's lower edge) | false (boy: turned-up trousers), mud, grey })      bare feet with toes, laid over the figure's own small ones
+//   1, 28  frontFeet({ at: q.at.boy | q.at.girl, k, hem: [x, y] (girl: the middle of the skirt's lower edge) | false (boy: turned-up trousers), mud, grey, wig: { L, R } 0..1 (the toes lift) })      bare feet with toes, laid over the figure's own small ones
 //   20,21A  lungeSkirt({ t, waist: [x, y], s })      { back: the leg far behind her, front: the red skirt + belt }: upper body (clipped at the waist) and grabFoot go between
 //   28   reachIn({ t, u, at, k, from })      his open hand from the lower right, palm up, calm
 //   29   swap({ t, u, from "girl" | "boy" (who gives), age (of the giver) 0..3, ageTo (of the taker, default the same: a hand that comes back may be older), wax true, x, y, h, k, light, rim })
@@ -124,7 +124,7 @@ export function armUs(o = {}) {
 export function frontFeet(o = {}) {
   const { at, k = 215 } = o, w = lineW(k) * 1.05, S = 0.77 * k; let s = "";
   for (const Q of ["R", "L"].sort((a, b) => at["toe" + a][1] - at["toe" + b][1])) {      // the nearer one last
-    const sd = Q === "R" ? 1 : -1, x = at["foot" + Q][0] - sd * 4, sole = at["toe" + Q][1] + 20, up = sole - 0.72 * S, F = footFront({ x, y: sole - 0.16 * k, k, big: sd, ang: sd * 5, mud: o.mud ?? 0.16, greyMud: 0.3, grey: o.grey ?? 1, to: [x + sd * 3, o.hem ? o.hem[1] - 40 : up - 30], owner: null, light: o.light }).svg;
+    const sd = Q === "R" ? 1 : -1, x = at["foot" + Q][0] - sd * 4, sole = at["toe" + Q][1] + 20, up = sole - 0.72 * S, F = footFront({ x, y: sole - 0.16 * k, k, big: sd, ang: sd * 5, mud: o.mud ?? 0.16, greyMud: 0.3, grey: o.grey ?? 1, wig: o.wig ? o.wig[Q] : 0, to: [x + sd * 3, o.hem ? o.hem[1] - 40 : up - 30], owner: null, light: o.light }).svg;
     if (o.hem) { s += F; continue; }
     const hw = 0.33 * S, T = ([a, b, z]) => (z ? [x + a * hw, up + b * S, z] : [x + a * hw, up + b * S]), P = [[-1.02, -0.2, 1], [1.02, -0.22, 1], [1.12, 0.06], [0.95, 0.14, 1], [0, 0.17], [-0.95, 0.13, 1], [-1.12, 0.05]].map(T);
     s += F + form(rel(P), mix(M.trousers, M.linenD, 0.12), M.trousersD, w, { mv: [5, -4], inside: stroke([[-0.9, 0.03], [0, 0.07], [0.95, 0.03]].map(T), w * 0.6, { col: M.trousersD, a: 0, b: 0 }) }) + stroke([[-1.0, -0.2], [0, -0.16], [1.0, -0.21]].map(T), w * 0.7, { a: 0.1, b: 0.1 });
@@ -240,7 +240,7 @@ export function grabFoot(o = {}) {      // 20, 21A
   return { svg: dent + F.svg + hem + lip + R, at: F.at };
 }
 export function grabHand(o = {}) {      // 20, 21A
-  const t = o.t ?? 0, u = clamp(o.u ?? 0), pl = clamp(o.pull ?? 0), P = V.GRAB, sh = o.from ?? P.shoulder, k = o.k ?? 236, kb = o.kb ?? 222, h = o.h ?? P.cross.h, tug = pl * (9 + shake(t, 3)), C = cross({ x: P.cross.at[0] + tug, y: P.cross.at[1] + shake(t, 1.5 * pl, 2), h, ang: 3 * ss(0.8, 1, u) * (1 - pl) + 2.5 * pl, wax: 0.8, light: o.light ?? -1 });
+  const t = o.t ?? 0, u = clamp(o.u ?? 0), pl = clamp(o.pull ?? 0), P = V.GRAB, sh = o.from ?? P.shoulder, k = o.k ?? 236, kb = o.kb ?? 222, h = o.h ?? P.cross.h, cr = o.crossAt ?? P.cross.at, tug = pl * (9 + shake(t, 3)), C = cross({ x: cr[0] + tug, y: cr[1] + shake(t, 1.5 * pl, 2), h, ang: 3 * ss(0.8, 1, u) * (1 - pl) + 2.5 * pl, wax: 0.8, light: o.light ?? -1 });
   const go = ss(0, 0.42, u), ta = (a) => ss(a, a + 0.09, u), ut = { T: ta(0.58), A: ta(0.56), B: ta(0.595), C: ta(0.63), palm: ta(0.57) }, cl = (ut.A + ut.B + ut.C) / 3, g = C.at.on(0, 0.115), off = 104 * (1 - go) * 2.6 + 34 * (1 - ss(0.54, 0.62, u)), sk = shake(t, 3.4 * ss(0.05, 0.3, u) * (1 - cl) + 1.6 * pl, 1), gp = [g[0] - off, g[1] + 130 * (1 - go) * (1 - 0.3 * go) + sk];
   const G = arm("girl", "reach", { to: "hold", u: cl, ut, grip: gp, k, ang: lerp(-22, 2, go), side: 1, fdir: lerp(-6, 8, go), light: o.light ?? -1, grey: o.grey, greyU: o.greyU, owner: "girl.R" }, { from: sh, via: [lerp(sh[0], gp[0], 0.42), lerp(sh[1], gp[1], 0.42) + lerp(96, 26, go) * (1 - 0.8 * pl)], cap: true, wide: 2.3, owner: "girl.R" });
   // his hand below hers: the lobes let go one after the other, then it sinks
