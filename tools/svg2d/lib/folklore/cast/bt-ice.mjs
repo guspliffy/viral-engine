@@ -18,7 +18,7 @@
 //   arm(o) -> { svg, back, wrist, elbow, dir, at }   shoulder to claw in two parts, hollow, straw + icicles hanging. o = { from: [x, y], to: [x, y] (wrist), bend 1 | -1 (elbow side), k, w (half width hh, .13), claw: { ...claw options } | null, snow 1, straw 1, gap .3, seed, warm, from2 (light point), owner }
 //   hole(o) -> svg   the black inside: o = { outline | x, y, rx, ry, light: [x, y] (THE one cold light), r (px, its size), t, talk 0..1 (the snow in it trembles), k, seed, lights 1 (0 = no light), amber 0..1 }
 //   inhale(o) -> svg   flakes that curve INTO a hole: o = { to: [x, y], from: [[x, y], ...] (start points), t, k, n 10, a }
-//   straw(outline, o) -> svg   frozen straw cape (one tier or a whole back): o = { k, seed, tiers 4, dir (deg the straw hangs, 90 = down), quills 0..1 (ice-coated strands sticking out), ice 0..1, drain 0..1 + grips [[x, y], ...] (the ice leaves from there, the straw gets dry and soft), warm, from }
+//   straw(outline, o) -> svg   frozen straw cape (one tier or a whole back): o = { k, seed, tiers 4, long 1 (length of the loose ends: 2 = shaggy), dir (deg the straw hangs, 90 = down), quills 0..1 (ice-coated strands sticking out), ice 0..1, drain 0..1 + grips [[x, y], ...] (the ice leaves from there, the straw gets dry and soft), warm, from }
 //   burst(t, o) -> svg   pieces of ice + snow thrown out at t = 0..1 s: o = { x, y, r (px reach), n 14, k, seed, dir (deg) + cone (deg, 360), g (px / s2) }
 //   landed(svg, u, o) -> svg   makes any drawing ARRIVE out of flakes (u 0 -> 1) or, with gust 0..1, stream off to the right: o = { box: [x0, y0, x1, y1], seed, cell px, gust }
 //   item(name, o) -> svg   things frozen in: "mitten" | "sandal" | "leaf" | "hair" | "comb" | "bell"; o = { x, y, ang, k }
@@ -108,15 +108,15 @@ function cells(P, map, rng, s, o) {
     ln += poly(Q); const n = Q.length, I1 = inset(Q, bev * (0.7 + 0.9 * r[3])), sg = area(Q) > 0 ? 1 : -1;
     for (let e = 0; e < n; e++) { const a = Q[e], b2 = Q[(e + 1) % n], nx = (b2[1] - a[1]) * sg, ny = -(b2[0] - a[0]) * sg, l = Math.hypot(nx, ny) || 1, f = (nx * LX + ny * LY) / l, z = [a, b2, I1[(e + 1) % n], I1[e]]; if (f > 0.35) bl += poly(z); else if (f < -0.35) { if (w8 > 0.3) bw += poly(z); else bd += poly(z); } }
     if (fine && r[1] > 0.32) { const a = -0.62 + 0.5 * r[5], off = [m[0] + (r[3] - 0.5) * s * k * 0.5, m[1]], H = half(I1, off, a); if (H.length > 2) slab += poly(H); if (r[4] > 0.55) { const w2 = s * k * 0.1, S = half(half(I1, [off[0] + w2 * 3.2, off[1]], a), [off[0] + w2 * 1.9, off[1]], a + Math.PI); if (S.length > 2) streak += poly(S); } }
-    if (fine && r[5] > 0.5) { const v = Q[Math.floor(r[2] * n) % n], e = [lerp(v[0], m[0], 1.25), lerp(v[1], m[1], 1.25)], z = [lerp(v[0], m[0], 0.55) + (r[3] - 0.5) * s * k * 0.22, lerp(v[1], m[1], 0.55) + (r[4] - 0.5) * s * k * 0.22]; hair += poly([v, z, e], false); if (r[3] > 0.5) hair += poly([z, [z[0] + (r[0] - 0.5) * s * k * 0.7, z[1] + s * k * 0.3 * r[1]]], false); }
+    if (fine && r[5] > 0.5 && k > 260) { const v = Q[Math.floor(r[2] * n) % n], e = [lerp(v[0], m[0], 1.25), lerp(v[1], m[1], 1.25)], z = [lerp(v[0], m[0], 0.55) + (r[3] - 0.5) * s * k * 0.22, lerp(v[1], m[1], 0.55) + (r[4] - 0.5) * s * k * 0.22]; hair += poly([v, z, e], false); if (r[3] > 0.5) hair += poly([z, [z[0] + (r[0] - 0.5) * s * k * 0.7, z[1] + s * k * 0.3 * r[1]]], false); }
     if (fine && r[3] > 0.86 && k > 220) { const q2 = 0.008 * k * (0.6 + r[1]); bub += `M${g1(m[0] - q2)} ${g1(m[1])}a${g1(q2)} ${g1(q2 * 1.2)} 0 1 0 ${g1(q2 * 2)} 0a${g1(q2)} ${g1(q2 * 1.2)} 0 1 0 ${g1(-q2 * 2)} 0`; }
   }
   const body = 1 - 0.72 * clear, lw = Math.max(1.1, 0.0052 * k); let s2 = "";
   for (const [key, d] of [...T].sort((a, b) => a[0] - b[0])) { const w = Math.floor(key / 16.6) / 6, q = key - Math.round(key / 100 * 6) / 6 * 100; const wv = Math.round(key / 100 * 6) / 6; s2 += pth(d, wv > 0 ? mix(ramp(C, q), ramp(A, q), wv) : ramp(C, q)); }
   s2 = body < 1 ? `<g opacity="${g1(body)}">${s2}</g>` : s2;
   if (o.inside) s2 += o.inside + pth(poly(P), M.ice, 0.16);
-  s2 += pth(slab, M.iceLL, 0.2) + pth(streak, M.iceLL, 0.42) + pth(bd, M.iceDD, 0.62) + pth(bw, M.iceWL, 0.9) + strk(ridge, M.iceLL, lw * 0.8, 0.6) + strk(ln, mix(M.iceDD, E.ink, 0.28), lw * 0.9, 0.8) + pth(bl, M.iceLL, 0.95) + strk(hair, M.iceLL, Math.max(1, lw * 0.62), 0.75) + strk(bub, M.iceLL, Math.max(1, lw * 0.6), 0.7);
-  if (gw) s2 += pth(gw, M.iceDD) + pth(gl, warm > 0.3 ? mix(M.iceL, M.iceWL, warm) : M.iceL) + pth(gb, M.gap) + pth(gs, M.iceDD, 0.38) + strk(ge, M.iceLL, lw * 0.8, 0.55);
+  s2 += pth(slab, M.iceLL, 0.2) + pth(streak, M.iceLL, 0.42) + pth(bd, M.iceDD, 0.62) + pth(bw, mix(M.iceWL, M.lit, 0.45), 0.95) + strk(ridge, M.iceLL, lw * 0.8, 0.6) + strk(ln, mix(M.iceDD, E.ink, 0.28), lw * 0.9, 0.8) + pth(bl, M.iceLL, 0.95) + strk(hair, M.iceLL, Math.max(1, lw * 0.62), 0.75) + strk(bub, M.iceLL, Math.max(1, lw * 0.6), 0.7);
+  if (gw) s2 += pth(gw, M.iceDD) + pth(gl, warm > 0.3 ? mix(M.iceL, mix(M.iceWL, M.lit, 0.5), warm) : M.iceL) + pth(gb, M.gap) + pth(gs, M.iceDD, 0.38) + strk(ge, M.iceLL, lw * 0.8, 0.55);
   return s2;
 }
 function finish(P, body, o) {   // clip, lower blue side, white rim, ink
@@ -131,7 +131,7 @@ export function facets(P, o = {}) {
   o = { k: 100, ...o }; const k = o.k, c = o.at ?? mid(P), F = frame(c[0], c[1], o.ang ?? 0, k), cs = Math.cos((o.ang ?? 0) * D), sn = Math.sin((o.ang ?? 0) * D), L = P.map((p) => { const x = (p[0] - c[0]) / k, y = (p[1] - c[1]) / k; return [x * cs + y * sn, -x * sn + y * cs]; }), r = bbox(L), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, hx = (r[2] - r[0]) / 2 || 1, hy = (r[3] - r[1]) / 2 || 1;
   const map = (x, y) => { const p = F([x, y]), u = clamp((x - cx) / hx, -1, 1), v = clamp((y - cy) / hy, -1, 1); return [p[0], p[1], ((u * cs - v * sn) * LX + (u * sn + v * cs) * LY) * 0.9]; };
   const base = o.clear ? "" : pth(poly(P), M.iceD);
-  return finish(P, base + cells(P, map, r, o.size ?? 0.19, o), o);
+  return finish(P, base + cells(P, map, r, (o.size ?? 0.19) * (k < 360 ? 1.24 : 1), o), o);
 }
 // ---------- bending parts
 export function spine(C, st = 6) { const S = C.length > 12 ? C : sample(C, st), L = [0]; for (let i = 1; i < S.length; i++) L.push(L[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1])); const len = L[L.length - 1] || 1;
@@ -142,7 +142,7 @@ export function iceTube(C, w, o = {}) {
   for (let i = 0; i <= N; i++) { const s0 = i / N, s1 = clamp(s0 + (i && i < N ? (h2(o.seed, i) - 0.5) * 0.7 / N : 0)), s2 = clamp(s0 + (i && i < N ? (h2(o.seed + 3, i) - 0.5) * 0.7 / N : 0)), p = Z.at(s1), q = Z.at(s2), a = w(s1) * (1 + ch * 2 * (h2(o.seed + 5, i) - 0.45)), b = w(s2) * (1 + ch * 2 * (h2(o.seed + 6, i) - 0.45));
     if (i === N && o.tip) { const e = Z.at(1); A.push([e.x, e.y]); break; } A.push([p.x + p.nx * a, p.y + p.ny * a]); B.push([q.x - q.nx * b, q.y - q.ny * b]); }
   const P = [...A, ...B.reverse()], wr = o.wRef ?? w(0.4) / k, map = (x, y) => { const s = x / len; if (s < -0.12 || s > 1.12) return null; const p = Z.at(s), over = s < 0 ? s * Z.len : s > 1 ? (s - 1) * Z.len : 0, v = clamp(y / wr, -1.6, 1.6), h = w(clamp(s)) * 1.08 * (Math.abs(v) <= 1 ? Math.sin(v * Math.PI / 2) * 0.4 + v * 0.6 : v); return [p.x + p.nx * h + p.tx * over, p.y + p.ny * h + p.ty * over, clamp((p.nx * v * LX + p.ny * v * LY) * 1.1, -1, 1)]; };
-  return { svg: finish(P, pth(poly(P), M.iceD) + cells(P, map, [0, -wr * 1.3, len, wr * 1.3], o.size ?? 0.16, o), o), outline: P, d: poly(P), at: Z.at, len: Z.len };
+  return { svg: finish(P, pth(poly(P), M.iceD) + cells(P, map, [0, -wr * 1.3, len, wr * 1.3], (o.size ?? 0.16) * (k < 360 ? 1.24 : 1), o), o), outline: P, d: poly(P), at: Z.at, len: Z.len };
 }
 export function shell(parts, o = {}) { const k = o.k ?? 100; parts = parts.filter(Boolean); return parts.map((p) => inkOf(p.d ?? p.outline, k, { w: lineW(k) * 1.9 })).join("") + parts.map((p) => p.svg).join(""); }
 
@@ -193,10 +193,10 @@ export function claw(o) {
     const q = [L.b]; [[0.55, 0], [0.45, 0], [0.5, 1], [0.5, 1], [0.34, 2], [0.33, 2], [0.33, 2]].forEach(([f, e]) => { a += cv[e] * f; const l = L.l[e] * f * (e === 2 ? long * (1 - 0.25 * g) : 1); x += Math.cos(a * D) * l; y += Math.sin(a * D) * l; q.push([x, y]); });
     const root = [L.b[0] - Math.cos(a0 * D) * 0.09, L.b[1] - Math.sin(a0 * D) * 0.09], pts = [root, ...q].map(S), tl = L.l[0] + L.l[1] + L.l[2] * long + 0.09, s1 = (L.l[0] + L.l[1] + 0.09) / tl;
     const w = (s) => k * (s < s1 ? lerp(L.w[0], L.w[1], s / s1) * (1 + 0.1 * Math.sin(s / s1 * 9)) : L.w[2] * Math.pow(1 - (s - s1) / (1 - s1), 0.8) + 0.002) ; tips[i] = pts[pts.length - 1];
-    const T = iceTube(pts, w, { k, seed: sd + i * 7, len: tl, step: 0.07, chips: 0.09, size: 0.1, asp: 1.9, wRef: 0.055, tip: true, ink: 0, gap: 0, deepW: 0.45, bevel: 0.009, warm: o.warm, from: o.from, fine: o.fine, white: o.white ?? 1 }); const z = T.at, b1 = [z(s1 * 1.04), z(lerp(s1, 1, 0.4)), z(lerp(s1, 1, 0.75))].map((p) => [p.x - p.nx * w(0.8) * 0.2 * side, p.y - p.ny * w(0.8) * 0.2 * side]);
+    const T = iceTube(pts, w, { k, seed: sd + i * 7, len: tl, step: 0.07, chips: 0.09, size: k < 360 ? 0.17 : 0.1, asp: 1.9, wRef: 0.055, tip: true, ink: 0, gap: 0, deepW: 0.45, bevel: 0.009, warm: o.warm, from: o.from, fine: o.fine, white: o.white ?? 1 }); const z = T.at, b1 = [z(s1 * 1.04), z(lerp(s1, 1, 0.4)), z(lerp(s1, 1, 0.75))].map((p) => [p.x - p.nx * w(0.8) * 0.2 * side, p.y - p.ny * w(0.8) * 0.2 * side]);
     const e = z(s1), ew = w(s1 - 0.02) * 0.98, ring = poly([[e.x + e.nx * ew, e.y + e.ny * ew], [e.x + e.tx * ew * 0.7, e.y + e.ty * ew * 0.7], [e.x - e.nx * ew, e.y - e.ny * ew]], false);
     return { ...T, svg: T.svg + strk(poly(b1, false), "#ffffff", 0.009 * k, 0.9) + strk(ring, M.iceLL, 0.011 * k, 0.9) + strk(ring, M.iceDD, 0.005 * k, 0.8) }; };
-  const Pm = chip(PALM.map(S), { seed: sd, k, a: 0.01 }), palm = { outline: Pm, svg: facets(Pm, { k, seed: sd + 2, at: [o.x, o.y], ang: (o.ang ?? 0), size: 0.15, asp: 1.7, ink: 0, gap: o.gap ?? 0.1, deepW: 0.8, warm: o.warm, from: o.from, fine: o.fine, white: 0.7 }) };
+  const Pm = chip(PALM.map(S), { seed: sd, k, a: 0.01 }), palm = { outline: Pm, svg: facets(Pm, { k, seed: sd + 2, at: [o.x, o.y], ang: (o.ang ?? 0), size: k < 360 ? 0.2 : 0.15, asp: 1.7, ink: 0, gap: o.gap ?? 0.1, deepW: 0.8, warm: o.warm, from: o.from, fine: o.fine, white: 0.7 }) };
   const T = fing("T", 0), A = [fing("3", 3), fing("2", 2), fing("1", 1)], under = shell([T], { k }), over = shell([...A, palm], { k }), wr = [o.x, o.y];
   if (o.log !== false) logHand({ owner: o.owner ?? "thing.R", wrist: wr, tip: S([0.7, 0]), grip: S([0.5, -0.06]), pose: "open", big: true, headH: k, arm: !o.noArm });
   return { svg: over && shell([T, ...A, palm], { k }), under, over, parts: [T, ...A, palm], at: { wrist: wr, tips, palm: S([0.26, 0]) } };
@@ -218,13 +218,13 @@ export function arm(o) {
 
 // ---------- straw
 export function straw(P, o = {}) {
-  const k = o.k ?? 300, sd = o.seed ?? 3, T = o.tiers ?? 4, b = bbox(P), W = b[2] - b[0], H = b[3] - b[1], cx = (b[0] + b[2]) / 2, ic = o.ice ?? 1, dr = o.drain ?? 0, G = o.grips ?? [], R = Math.hypot(W, H) * 1.05 * dr, d0 = path(P); let s = "", quill = "", qk = "", drip = [];
+  const LG = o.long ?? 1, k = o.k ?? 300, sd = o.seed ?? 3, T = o.tiers ?? 4, b = bbox(P), W = b[2] - b[0], H = b[3] - b[1], cx = (b[0] + b[2]) / 2, ic = o.ice ?? 1, dr = o.drain ?? 0, G = o.grips ?? [], R = Math.hypot(W, H) * 1.05 * dr, d0 = path(P); let s = "", quill = "", qk = "", drip = [];
   const dryAt = (x, y) => dr <= 0 ? 0 : dr >= 1 ? 1 : G.length ? clamp((R - Math.min(...G.map((g) => Math.hypot(g[0] - x, g[1] - y)))) / (0.25 * k)) : dr, spanAt = (y) => { let lo = 1e9, hi = -1e9; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; if ((p[1] - y) * (q[1] - y) <= 0 && p[1] !== q[1]) { const x = p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); lo = Math.min(lo, x); hi = Math.max(hi, x); } } return hi > lo ? [lo, hi] : null; };
-  const st = 0.034 * k, lean = Math.tan(((o.dir ?? 90) - 90) * D);
+  const st = (k < 330 ? 0.045 : 0.036) * k, lean = Math.tan(((o.dir ?? 90) - 90) * D);
   for (let j = T - 1; j >= 0; j--) {
     const y0 = b[1] + H * (j / T) * 0.93 - 0.02 * k, y1 = b[1] + H * ((j + 1) / T) * 0.93 + 0.04 * k, sp0 = spanAt(clamp(y0 + 0.02 * H, b[1] + 2, b[3] - 2)) ?? [cx - W * 0.2, cx + W * 0.2], sp1 = spanAt(clamp(y1 - 0.03 * H, b[1] + 2, b[3] - 2)) ?? sp0, n = Math.max(6, Math.round((sp1[1] - sp1[0]) / st)), E0 = [], lines = ["", "", ""], ice1 = [], ax = (u) => lerp(sp0[0], sp0[1], u);
-    for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(sp1[0], sp1[1], u), out = (u - 0.5) * 2, l = (0.05 + 0.16 * h2(sd + j, i)) * k, y = y1 - 0.03 * k * out * out, tx = x + out * l * 0.55 + (h2(sd + 40 + j, i) - 0.5) * 0.05 * k - l * lean, ty = y + l; E0.push([x - st * 0.45, y - 0.05 * k * h2(sd + 9, i, j)], [tx, ty]);
-      const a = [ax(u), y0 + 0.02 * k], m = [lerp(a[0], tx, 0.5) + out * 0.03 * k, lerp(a[1], ty, 0.5)], q = i % 3; lines[q] += path([[lerp(a[0], m[0], 0.25 * h2(i, j)), lerp(a[1], m[1], 0.4 * h2(i, j))], m, [lerp(m[0], tx, 0.92), lerp(m[1], ty, 0.92)]], false);
+    for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(sp1[0], sp1[1], u), out = (u - 0.5) * 2, l = (0.05 + 0.16 * h2(sd + j, i) ** (LG > 1 ? 1.7 : 1) * LG) * k, y = y1 - 0.03 * k * out * out, tx = x + out * l * 0.55 + (h2(sd + 40 + j, i) - 0.5) * 0.05 * k - l * lean, ty = y + l; E0.push([x - st * 0.45, y - 0.05 * k * h2(sd + 9, i, j)], [tx, ty]);
+      const a = [ax(u), y0 + 0.02 * k], m = [lerp(a[0], tx, 0.5) + out * 0.03 * k, lerp(a[1], ty, 0.5)], q = i % 3; lines[q] += poly([[lerp(a[0], m[0], 0.25 * h2(i, j)), lerp(a[1], m[1], 0.4 * h2(i, j))], m, [lerp(m[0], tx, 0.92), lerp(m[1], ty, 0.92)]], false);
       const dry = dryAt(m[0], m[1]); if (ic * (1 - dry) > 0.4 && h2(sd + 60, i, j) < 0.42) { ice1.push([m, [tx, ty], i]); if (h2(sd + 61, i, j) < 0.3) drip.push({ x: tx, y: ty - 6, len: (0.06 + 0.13 * h2(sd + 62, i, j)) * k, w: 0.014 * k }); } }
     const O = [...E0, [sp0[1] + 0.02 * k, y0 - 0.02 * k], ...[0.75, 0.5, 0.25].map((u) => [ax(u), y0 - 0.03 * k]), [sp0[0] - 0.02 * k, y0 - 0.02 * k]], d = poly(O), dry = dryAt(cx, (y0 + y1) / 2), w = o.warm ?? 0, base = mix(mix(M.straw, M.iceD, 0.18 * ic * (1 - dry)), M.strawL, 0.25 * dry);
     s += inkOf(d, k, { w: lineW(k) * 1.5 }) + pth(d, base) + clipTo(d, pth(poly([[b[0] - 0.3 * k, y0 - 0.1 * k], [b[2] + 0.3 * k, y0 - 0.1 * k], ...Array.from({ length: 9 }, (_, i) => [lerp(b[2] + 0.1 * k, b[0] - 0.1 * k, i / 8), y0 + (i % 2 ? 0.11 : 0.05) * k + 0.04 * k * h2(sd, i, j)])]), M.strawDD, 0.72) + strk(lines[0], M.strawD, 0.013 * k, 0.9) + strk(lines[1], M.strawL, 0.0085 * k, 0.85) + strk(lines[2], M.strawDD, 0.006 * k, 0.75) + strk(ice1.map(([m, t]) => poly([m, t], false)).join(""), M.iceL, 0.017 * k, 0.75) + strk(ice1.map(([m, t]) => poly([[m[0] - 2, m[1]], [lerp(m[0], t[0], 0.8) - 2, lerp(m[1], t[1], 0.8)]], false)).join(""), M.iceLL, 0.006 * k, 0.95));

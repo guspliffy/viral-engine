@@ -58,6 +58,31 @@ const SHEETS = {
     { const S = stepClaw({ t: 0 }); put(7, "step", all(S, "step") + '<path d="M300 1150q130 -30 260 20l-10 100h-250z" fill="#8a8794"/>'); }
     await sheet("thing-poses-2", W * 4, H * 2, s, 1200);
   },
+  async zoom() {
+    BT.mood("lantern"); const S = stickClaw({ u: 1, frost: .7, lit: .5 });
+    const s = cell(0, 0, 900, 900, (() => { const T = thing("hook", { t: .4, open: .5 }); return T.back + T.claws; })(), "", [0, 380, 1080, 1080]) + cell(900, 0, 900, 900, S.under + '<path d="M120 900H960" stroke="#6a3c30" stroke-width="30"/>' + S.frost + S.claws, "", [300, 500, 780, 780]);
+    await sheet("thing-zoom", 1800, 900, s, 1800);
+  },
+  // 12 fps strips
+  async motion1() { // claw opens; gust + gone + redrawn
+    BT.mood("lantern"); let s = ""; const W = 200, H = 356, n = 8, grey = '<ellipse cx="610" cy="1290" rx="160" ry="200" fill="#8a8794" stroke="#111" stroke-width="6"/>';
+    const one = (st) => { const T = thing("hook", st); return T.back + grey + T.front + T.claws; };
+    for (let i = 0; i < n; i++) { const t = .35 + i / 12, u = Math.min(1, i / 6); s += cell(i * W, 0, W, H, one({ t, open: .1 + .9 * u * u * (3 - 2 * u), hits: [0] }), `open t ${t.toFixed(2)}`); }
+    for (let i = 0; i < n; i++) { const g = [0, .15, .3, .45, .6, .75, .9, 1][i]; s += cell(i * W, H, W, H, one({ t: 1 + i / 12, gust: g }), `gust ${g}`); }
+    for (let i = 0; i < n; i++) { const g = [.08, .16, .3, .5, .7, .8, .9, 1][i]; s += cell(i * W, 2 * H, W, H, one({ t: 2 + i / 12, show: g, near: 40 }), `show ${g}`); }
+    await sheet("thing-motion-1", W * n, H * 3, s, 1200);
+  },
+  async motion2() { // turn + break
+    BT.mood("door"); let s = ""; const W = 200, H = 356, n = 8;
+    for (let i = 0; i < 16; i++) { const t = i / 12, u = Math.min(1, t / .4), cr = Math.max(0, Math.min(1, (t - .5) / .2)), fall = Math.max(0, (t - .75) / 1.15); const T = thing("break", { t, u, crack: cr, fall: 0 }); s += i < 8 ? cell(i * W, 0, W, H, T.back + T.front, `t ${t.toFixed(2)} u ${u.toFixed(2)} crack ${cr.toFixed(1)}`) : ""; }
+    for (let i = 0; i < n; i++) { const f = [.05, .16, .27, .38, .5, .62, .8, 1][i], T = thing("break", { t: .8 + f * 1.15, u: 1, fall: f }); s += cell(i * W, H, W, H, T.back + T.front, `fall ${f}`); }
+    await sheet("thing-motion-2", W * n, H * 2, s, 1200);
+  },
+  async motion3() { // the claw closes on the stick; the walk
+    BT.mood("lantern"); let s = ""; const W = 200, H = 200, n = 8; for (let i = 0; i < n; i++) { const u = i / (n - 1), S = stickClaw({ u, frost: 0, lit: .5 }); s += cell(i * W, 0, W, H, S.under + '<path d="M120 900H960" stroke="#6a3c30" stroke-width="30"/>' + S.frost + S.claws, `u ${u.toFixed(2)}`, [250, 450, 830, 830]); }
+    BT.mood("night"); for (let i = 0; i < n; i++) { const T = thing("walkAway", { x: 640, y: 1000, k: 250, t: i / 12, phase: i / n, lit: .6, lamp: [900, 1500] }); s += cell(i * W, H, W, 356, T.back, `phase ${(i / n).toFixed(2)}`, [0, 0, 1080, 1920]); }
+    await sheet("thing-motion-3", W * n, H + 356, s, 1200);
+  },
 };
 const kb = (T) => console.log("  KB", Math.round(((T.back ?? T).length + (T.front ?? "").length + (T.claws ?? "").length) / 1024));
 export { SHEETS, cell, img, sheet, lab };
