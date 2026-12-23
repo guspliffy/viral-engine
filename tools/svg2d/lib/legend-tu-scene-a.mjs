@@ -234,7 +234,7 @@ SHOT[11] = (t, x) => {
   return tableFrame({ t, room: 1, shake: x.knock, z: tk(s, [[0, 1.0], [x.d, 1.05]]), at: [540, 760], spoon: null, dy: 3 * x.knock,
     master: { x: 222 - 26 * ln0, yaw: 24, headYaw: 40, pitch: 0, roll: -4 - 5 * ln0, lean: -3 - 5 * ln0, shake: 0, expr: ex(s, [[0, "stopped"], [K[0], "afraid"], [l3 + 0.6, "terror"]]), look: [0.8, 0], hands: { L: { at: [70, 1545], z: 0.8, over: true, pose: "relax", aim: [0.5, 0.9, 0.2] }, R: { at: [262, 1525], z: 0.8, over: true, pose: "relax", aim: [0.2, 1, 0.2], pole: [-1, 0.6, 0] } } },
     second: { x: 860 + 24 * ln0, yaw: -24, headYaw: -40, pitch: 0, roll: 4 + 5 * ln0, lean: 3 + 6 * ln0, shake: 0, expr: ex(s, [[0, "stopped"], [K[0] + 0.05, "afraid"], [l3 + 0.65, "terror"]]), look: [-0.8, 0], hands: { L: { at: [850, 1525], z: 0.8, over: true, pose: "relax", aim: [-0.2, 1, 0.2], pole: [1, 0.6, 0] }, R: { at: [1030, 1545], z: 0.8, over: true, pose: "relax", aim: [-0.5, 0.9, 0.2] } } },
-    doll: { stage: 2, y: 650 + 3 * x.knock, yaw, roll: -5 * Math.sin(Math.PI * tn) + 3, open: 0.3 * tn, talk, look: [0, -0.1], R: { at: [716, 1486 - 78 * lift], ang: 88, via: [[752, 1290 - 24 * lift]], w: 0.95 }, L: { ties: [0.3, 0.6] } },
+    doll: { stage: 2, y: 650 + 3 * x.knock, yaw, roll: -5 * Math.sin(Math.PI * tn) + 3, open: 0.3 * tn, talk, look: [0, -0.1], R: { at: [716, 1486 - 78 * lift], ang: 88, via: [[752, 1290 - 24 * lift]], w: 0.95, ties: [0.1, 0.22, 0.62] } },
     fore: { y: 1725, k: 300, yaw: 180, headYaw: 172, pitch: 0, expr: "calm", hands: null } });
 };
 // 12: he sews, she watches
