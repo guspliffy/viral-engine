@@ -160,6 +160,9 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+## The Selkie's skin soft puppets (22 Dec 2026, `cast/`, usage in each header)
+- `sk-inga*.mjs` girl about 8, long gown, plaits (27 faces, 14 poses: in bed, pull, rim, under water, carried, from behind); `sk-mom.mjs` pale mother, long black hair wet / dry / floating, `dry` 0..1 cracks her skin; `sk-dad.mjs` red-bearded fisherman (reach, hammer, trip, asleep); `sk-hands.mjs` the shared simple mittens.
+- `selkie-*.mjs` the skin: empty hanging face, pouring hide, the worn body, the jaw that opens on Mom's face; `sk-seals.mjs` human-looking seal heads (turn, open mouth).
 ### The Jiangshi soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method as the Red Envelope puppets, every file has a USAGE header; call `JS.resetIds()` + `JS.mood()` first (look `../../legend-js-look.mjs`, people move with their breath).
 - people `../cast/js-heads.mjs`, `js-hands.mjs`, `js-bodies.mjs`: Sparrow (girl of 10: `hold` = cheeks full of air, `strain`, terror, crying), Mom (about 40, headband), the Walker (old man, straw hat); poses lap, slide, roll, stool, lie, feel; pairs `pairMouth` (hand over a mouth), `pairArms` (hug from behind)

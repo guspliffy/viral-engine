@@ -1,0 +1,195 @@
+{
+ "_about": "The Selkie's skin (Orkney), folklore recipe A, version 2 (22 Dec 2026, Jonny: a folklore film always has the usual narrator). N = the usual storyteller, he tells it; I = Inga (8), only what she says out loud. Version 1 = tag selkie-v1. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious",
+   "steps": 30
+  },
+  "I": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of eight or nine, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a loving mother of about 32, warm, calm, full voice",
+   "steps": 30
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a father of about 38, warm, low, worried",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Dad hid Mom's skin.",
+   "low, close, a secret told plainly, clear"
+  ],
+  [
+   "L02",
+   "N",
+   "He thought Inga was asleep.",
+   "low, dry, knowing"
+  ],
+  [
+   "L03",
+   "N",
+   "Then Mom came in.",
+   "tense, matter of fact"
+  ],
+  [
+   "L04",
+   "M",
+   "Inga, my love. Have you seen my skin?",
+   "loving, soft, truly asking"
+  ],
+  [
+   "L05",
+   "I",
+   "No, Mom.",
+   "too fast, a lie"
+  ],
+  [
+   "L06",
+   "N",
+   "Mom was a selkie. Without that skin, she could never go home.",
+   "slow, dark, a stop between the sentences"
+  ],
+  [
+   "L07",
+   "N",
+   "Every night, the seals came to get her. But they were looking at Inga.",
+   "steady, then uneasy and lower on the second sentence"
+  ],
+  [
+   "L08",
+   "D",
+   "You were awake.",
+   "kind, caught out"
+  ],
+  [
+   "L09",
+   "D",
+   "If she puts it on, she forgets you.",
+   "gentle, afraid"
+  ],
+  [
+   "L10",
+   "N",
+   "So Inga kept quiet. And without the sea, Mom began to crack.",
+   "sad, plain, darker at the end"
+  ],
+  [
+   "L11",
+   "I",
+   "Three... four...",
+   "counting on her fingers, fascinated"
+  ],
+  [
+   "L12",
+   "I",
+   "Three hundred.",
+   "amazed"
+  ],
+  [
+   "L13",
+   "I",
+   "I need air, Mom!",
+   "out of breath, laughing a little"
+  ],
+  [
+   "L14",
+   "M",
+   "You'll learn, my love.",
+   "tender, puzzled"
+  ],
+  [
+   "L15",
+   "N",
+   "Then the seals were at the window.",
+   "low, uneasy"
+  ],
+  [
+   "L16",
+   "N",
+   "And Mom stopped asking.",
+   "very quiet pity, clearly voiced"
+  ],
+  [
+   "L17",
+   "D",
+   "She'll forget you!",
+   "shouting, desperate"
+  ],
+  [
+   "L18",
+   "N",
+   "Inga pulled.",
+   "firm, two words"
+  ],
+  [
+   "L19",
+   "N",
+   "And then the holes had eyes.",
+   "slow, awed, afraid"
+  ],
+  [
+   "L20",
+   "I",
+   "Mom?",
+   "hopeful, asking"
+  ],
+  [
+   "L21",
+   "N",
+   "But if Mom forgot her, why did Dad nail the window shut?",
+   "suspicious, thinking it through"
+  ],
+  [
+   "L22",
+   "N",
+   "Nine nights later, something dripped on her.",
+   "slow, tense"
+  ],
+  [
+   "L23",
+   "M",
+   "I came back for you, my love.",
+   "overjoyed, loving"
+  ],
+  [
+   "L24",
+   "N",
+   "Inga could have woken Dad.",
+   "low, a warning that comes too late"
+  ],
+  [
+   "L25",
+   "N",
+   "They had kept a place for her.",
+   "slow, calm, dark, certain"
+  ],
+  [
+   "L26",
+   "I",
+   "Mom... it's deep.",
+   "unsure, still polite"
+  ],
+  [
+   "L27",
+   "M",
+   "You'll learn, my love.",
+   "the same tenderness as L14, unhurried"
+  ],
+  [
+   "L28",
+   "I",
+   "One... two... three...",
+   "counting carefully, brave"
+  ]
+ ]
+}
