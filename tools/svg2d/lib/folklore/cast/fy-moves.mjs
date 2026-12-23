@@ -26,7 +26,7 @@
 //   smash       { hit = 1.15 }                                10a     pulls the old ladle from under the bench, one blow on its edge at `hit`; f.broken true from then. at.cup, at.bench
 //   throwIt     { rel = 0.62 }                                10c     swings and throws it over the edge to his left; from `rel` on the ladle is yours: f.gone, at.cup, at.fly (direction)
 //   feelCrack   { jet = 1.0 }                                 13b     on his knees, both hands feel along the boards; at `jet` the sea shoots up between them. at.crack
-//   plank       { push: 0..1 }                                14a 25a sits low, back against the planks behind him, feet braced, pushes. at.back
+//   plank       { push: 0..1, brace: true = no arms (14a, 25a: scene B draws them spread on the planks) }     14a 25a sits low, back against the planks behind him, feet braced, pushes. at.back
 //   nod         { t0 = 0.8 }                                  28      stands, understands, one slow nod
 //   -- both --
 //   hugBoat     { a: gran, b: nami }                          12      he kneels and pulls her in (her crying face shows when aimCam gets yaw -130 for his head)         standTwo { a: gran, b: nami, find = 1.4 }   30   side by side, listening, their hands find each other
@@ -205,7 +205,8 @@ const feelCrack = M("feelCrack", true, (o) => ({ dur: 3, at(t) {
 const plank = M("plank", true, (o) => ({ dur: 4, at(t) {
   const { yaw, C, X } = frame(o), P = o.a.prop, p = clamp(val(o.push, t, 0.6 + 0.4 * Math.sin(t * 2.2) ** 2)), tr = 0.007 * Math.sin(t * 29) * p, y = 0.42, zf = 1.18;
   const st = standing(o.a, { t, yaw, pos: C([0, 0, 0]), pose: { root: [tr, y + 0.02 * p, -0.03 * p], feet: { L: { ball: [P.hw * 1.55, 0, zf], planted: true, yaw: 14 }, R: { ball: [-P.hw * 1.55, 0, zf], planted: true, yaw: -14 } }, legPole: [0.32, 0.95, 0.5], pitch: -9 - 3 * p, bend: -2 + 2 * p, side: 2 * Math.sin(t * 1.3), head: { nod: 2 - 13 * p, yaw: 7 * Math.sin(t * 1.1), tilt: 3 * Math.sin(t * 1.7) }, breath: Math.sin(t * 3.4), breathAmp: 0.035 }, face: acting(o, t, { expr: mix2("urgent", "strain", clamp(p * 1.5 - 0.2)), look: [0.3, -0.1] }, 5) });
-  for (const S of ["L", "R"]) { const sd = sdOf(S), r = within(st, S, { p: C([sd * 1.0, 0.86 + tr, -0.18]), aim: X([sd * 0.55, 0.62, -0.35]), palm: X([0.1 * sd, 0, -1]), pose: "palm", pole: [0.9, -0.5, 0.4] }, 0.98); reach(st, S, r.p, r); }
+  if (o.brace) st.hide = { L: true, R: true };   // the spread arms are drawn by the scene (bracing)
+  else for (const S of ["L", "R"]) { const sd = sdOf(S), r = within(st, S, { p: C([sd * 1.0, 0.86 + tr, -0.18]), aim: X([sd * 0.55, 0.62, -0.35]), palm: X([0.1 * sd, 0, -1]), pose: "palm", pole: [0.9, -0.5, 0.4] }, 0.98); reach(st, S, r.p, r); }
   st.noShorts = true; finish({ wet: 1, ...o }, t, st); return { people: [st], solids: [], at: { back: C([0, 1.4, -0.45]) } };
 } }));
 const nod = M("nod", false, (o) => ({ dur: 4, at(t) {

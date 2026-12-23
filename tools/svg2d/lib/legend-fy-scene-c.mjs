@@ -16,6 +16,7 @@ import { makeGran } from "./folklore/base/people/fy-gran.mjs";
 import { scene, camera, resetIds, reach, within, solved } from "./folklore/base/figure.mjs";
 import { standing } from "./folklore/base/stand.mjs";
 import { rod } from "./folklore/base/things.mjs";
+import { BRACE, bracing } from "./legend-fy-scene-b.mjs";
 import { blinkNow } from "./folklore/cast/fy-nami.mjs";
 import { add, sub, mul, unit, dot } from "./kit/skeleton.mjs";
 const { M, E, lerp, clamp, mix, hash } = FY, V = FP.VIEWS, TAU = Math.PI * 2;
@@ -75,9 +76,9 @@ export function above(t, s) { // s { water, press, grab, n, dips, face, granFace
 }
 // ================================================================ THREE: one framing, three places (25)
 export function three(part, t, s) { // s { water, z }
-  const h = V.THREE.heads, sea = SEA.sea("THREE", t, { lanterns: s.lanterns ?? 0.6 }), st = part === "c", b = BO.boat("THREE", t, { part: st ? "c" : "a", water: s.water, crack: 1, leak: part === "a" ? 1 : 0.4, oar: false }); let ppl = "", over = "";
+  const h = V.THREE.heads, sea = SEA.sea("THREE", t, { lanterns: s.lanterns ?? 0.6 }), st = part === "c", b = BO.boat("THREE", t, { part: st ? "c" : "a", water: s.water, crack: 1, leak: part === "a" ? 0 : 0.4, oar: false, ...(part === "a" ? { things: false } : {}) }); let ppl = "", over = "";
   const crowd = FD.crowd(t, { y: 1330, rows: 2, k: 150, turn: 1, at: [540, 1000], palms: 0, seed: 4, rim: iceRim(1, 0.5) });
-  if (part === "a") { const m = make("g25", () => FM.plank({ a: GRAN, push: 1, face: { expr: "strain" } })), c = make("cg25", () => aimCam(m, 0.5, h.gran)), f = m.at(t); ppl = b.wet(scene(f.people, f.solids, c).svg, { x: 540, hw: 230 }); }
+  if (part === "a") { const pu = 0.82 + 0.18 * Math.sin(t * 5), m = make("g25", () => FM.plank({ a: GRAN, brace: true, push: (q) => 0.82 + 0.18 * Math.sin(q * 5), face: { expr: "strain" } })), c = make("cg25", () => aimCam(m, 0.5, BRACE)), f = m.at(t); return G(FP.cam(1 + s.z, [540, 960]), sea.back + G("translate(0 -205)", crowd.back) + sea.mid + G(b.bob, bracing(t, b, scene(f.people, f.solids, c).svg, { push: pu })) + sea.front + scr(sea.light + b.light + SEA.glow(1000, 700, 900, E.lamp, 0.22))); }
   if (part === "b") { const u = bailPhase(t, s.dips), a = arm(t, { hand: [640, 960], from: [1130, 1560], k: 400, u, n: 2, keys: SCOOP24 }); over = a.svg; for (const d of s.dips) { const v = (t - d - 0.3) / 0.7; if (v > 0 && v < 1.25) { const q = SEA.arc(t, { from: [730, 600], via: [420, 520], to: [70, 1080], u: v, w: 140, seed: 5 }); over = q.back + over + q.front; } } }
   if (part === "c") { const R = { m: -1, T: 0.95, turn: 0, look: [0, 0], flat: 0.2 }, c = make("cn25", () => aimCam({ at: (q) => rowAcross(q, R) }, 0, h.nami)), f = rowAcross(t, R); ppl = wetRow(b, scene(f.people, f.solids, c).svg, { x: 540, hw: 230 }, 850, 1); }
   return G(FP.cam(1 + s.z, [540, 960]), sea.back + crowd.back + sea.mid + G(b.bob, b.back + b.mid + ppl + b.front) + over + sea.front + scr(sea.light + b.light));

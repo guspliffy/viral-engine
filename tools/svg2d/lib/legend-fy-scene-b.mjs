@@ -69,12 +69,15 @@ export function floor(t, st = {}) {
   return G(st.cam, b.back + b.mid + (st.on ?? "") + b.front + scr(b.light));
 }
 // ================================================================ 14 THREE
-const PLANK = () => once("plank", () => { const m = FM.plank({ a: gran, push: () => X.push ?? 0.5 }); return { m, cam: aimCam(m, 0, V.THREE.heads.gran) }; });
+const PLANK = () => once("plank", () => { const m = FM.plank({ a: gran, brace: true, push: () => X.push ?? 0.5 }); return { m, cam: aimCam(m, 0, BRACE) }; });
+// 14a and 25a are one picture (scene C draws 25a with it): the hull close behind him, the broken strake across his back, his palms on it
+export const BRACE = { x: 540, y: 905, k: 300, yaw: 0 };
+export const bracing = (t, b, svg, o = {}) => { const p = o.push ?? 0.5, w = BO.plankWall(t, o), tr = Math.sin(t * 29) * 2.4 * p, arms = [-1, 1].map((m) => hand("lay", { x: 540 + m * (292 + 8 * p) + tr, y: 1262 - 8 * p + tr * 0.6, k: 330, ang: m < 0 ? 196 + 4 * p : -16 - 4 * p, fdir: m < 0 ? 187 : -7, side: m, who: "gran", t, wet: 1, fore: 1.1, owner: m < 0 ? "gran.R" : "gran.L", cover: "cape", arm: true, rim: { side: 1, col: E.rimLamp, a: 0.8 } }).svg).join(""); return b.back + w.back + b.mid + arms + b.wet(rimAll(svg, { side: 1 }), { x: 540, hw: 215, y: 1506 }) + w.front + b.front; };
 const BAILT = 1.2, BAIL = () => once("bail", () => { const m = FM.bail({ a: nami, T: BAILT, to: 1, wet: 0.4, face: { blink: 0 } }); return { m, cam: aimCam(m, BAILT * 0.5, { ...V.THREE.heads.nami, x: 440 }) }; });
 export function three(part, t, st = {}) {
-  const w = st.water ?? 0.5, s = SEA.sea("THREE", t, { lanterns: st.lanterns ?? 0.6 }), b = BO.boat("THREE", t, { part, water: w, crack: part === "a" ? 1 : 0, leak: st.leak ?? 0, ...(part === "c" ? { oar: { u: st.oar ?? 0 } } : {}) });
+  const w = st.water ?? 0.5, s = SEA.sea("THREE", t, { lanterns: st.lanterns ?? 0.6 }), b = BO.boat("THREE", t, { part, water: part === "a" ? 0.71 : w, crack: part === "a" ? 1 : 0, leak: 0, ...(part === "a" ? { things: false } : {}), ...(part === "c" ? { oar: { u: st.oar ?? 0 } } : {}) });
   let ppl = "", over = "", dead = "", sea2 = "";
-  if (part === "a") { const q = PLANK(); ppl = b.wet(rimAll(people(q.m, q.cam, t).svg, { side: 1 }), { x: 540, hw: 230 }); }
+  if (part === "a") { const q = PLANK(); return G(st.cam, s.back + s.mid + G(b.bob, bracing(t, b, people(q.m, q.cam, t).svg, { push: X.push ?? 0.5 })) + s.front + scr(s.light + b.light)); }
   if (part === "b") { const q = BAIL(), f = people(q.m, q.cam, st.b); ppl = b.wet(rimAll(f.svg, { side: 1 }), { x: 440, hw: 190 }); if (st.arc > 0) over = SEA.arc(t, { from: st.from ?? [840, 1130], via: [985, 880], to: [1130, 1240], u: st.arc, w: 96 }).svg; }
   if (part === "c") {
     dead = FD.crowd(t, { y: 1215, rows: 3, k: 96, turn: 0, seed: 3 }).back; const f = V.THREE.fist, u = st.fist ?? 0, y = 1150 + 460 * (1 - u) + 5 * Math.sin(t / FD.SWAY * TAU);
