@@ -206,7 +206,7 @@ J.takes = (st0) => {
 // 27: only his two forearms from the left edge. st.x, y = the point of the candle between his hands; u 0..1 comes in and sets it down (the candle moves with at.candle); hold false: rest 0..1 = the right hand lies beside the little flame, frost 0..1, away 0..1 leaves
 J.puts = (st) => {
   const R = rig({ ...st, wear: "night" }, []), u = ease(st.u ?? 1), aw = ease(st.away ?? 0), rs = ease(st.rest ?? 0), k = st.k, c = [st.x - (1 - u) * 1.1 * k, st.y - Math.sin(Math.PI * u) * 0.12 * k - (1 - u) * 0.35 * k], fr = clamp(st.frost ?? 0);
-  const go = Math.max(aw, ss(0, 1, rs)), little = st.little ?? [st.x + 0.62 * k, st.y + 0.75 * k], by = [little[0] - 0.27 * k, little[1] + 0.03 * k], hi = [c[0] - 2.4 * k * go, c[1] - 0.12 * k + 0.5 * k * go], lo = l2(l2([c[0], c[1] + 0.42 * k], by, rs), [by[0] - 3.4 * k, by[1] + 0.3 * k], aw);
+  const go = Math.max(aw, rs), little = st.little ?? [st.x + 0.62 * k, st.y + 0.75 * k], by = [little[0] - 0.27 * k, little[1] + 0.03 * k], hi = [c[0] - 2.4 * k * go, c[1] - 0.12 * k + 0.5 * k * go], lo = l2(l2([c[0], c[1] + 0.42 * k], by, rs), [by[0] - 3.4 * k, by[1] + 0.3 * k], aw);
   // the shoulders stay outside the left edge: long, nearly straight arms, the elbow sags a little. Both hands show their backs, 90 px of hand before the candle
   const S0 = (p, dy) => R.un([p[0] - 2.62 * k, p[1] + dy * k]), L0 = { by: "grip", side: 1, holds: rs > 0.02 || aw > 0.02 ? undefined : "candle", l: [1.3, 1.12], fix: true, edge: true, frost: fr, size: 1.18, pose: "wrap", bend: 1 };
   const a = armOf(R, "L", { ...L0, S: S0(hi, 0.62), px: hi, ang: -10 }, st.L), b = armOf(R, "R", { ...L0, to2: "lay", u: rs, S: S0(lo, 0.8), px: lo, ang: lerp(-12, -2, rs) }, st.R);
