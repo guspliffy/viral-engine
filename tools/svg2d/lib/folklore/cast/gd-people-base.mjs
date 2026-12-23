@@ -57,14 +57,4 @@ Z.tiny = (st) => {
   hang(p, "L", { fwd: 0.22, bend: 0.5, out: 0.08 }); hang(p, "R", { fwd: 0.12, bend: 0.3, out: 0.08 });
   const cam = shoot(p, { ...st, cam: st.yaw === undefined || st.yaw === 40 ? 140 : st.yaw }), r = scene([p], [], cam); return out({ body: "", arms: r.svg, notes: r.notes }, p, cam);
 };
-// 18: from kneeling (hands on the quilt) to lying on his side, head on her feet at the wall, both arms round them. The room's quilt covers him from the hips; x, y = GP j0 (u 0) -> to = GP j1 (u 1)
-Z.lieDown = (st) => {
-  const V = GP.VIEWS.SIDEBED.at, u = clamp(st.u ?? 0), a = ss(0, 0.45, u), b = ss(0.3, 0.92, u), se = ss(0.8, 1, u) - ss(0.92, 1.0, u) * 0, P = jakobP(true), T1 = st.to ?? V.j1, x = lerp(st.x, T1.x, ease(clamp(u * 1.05))), y = lerp(st.y, T1.y, ss(0.05, 0.9, u)) + 0.05 * st.k * Math.sin(Math.PI * ss(0.82, 1, u)), k = st.k, t = st.t;
-  const pitch = lerp(40, 80, ss(0, 0.9, u)), bend = lerp(14, 6, b), tw = lerp(6, 46, b), rootY = lerp(0.62, 0.42, b), r = 58 * D;
-  const kneelZ = lerp(-0.1, -0.35, b), p = base(st, P, { root: [0, rootY + 0.1, 0], pitch, bend, twist: tw * 0.5, roll: 0, feet: { L: { ball: [0.3, 0.05, lerp(-1.15, -2.7, b)], pitch: 70, planted: false }, R: { ball: [-0.3, 0.05, lerp(-1.1, -2.55, b)], pitch: 70, planted: false } }, legPoles: { L: [0.1, -0.2, 1], R: [-0.1, -0.2, 1] }, head: { nod: -30, yaw: 0 }, breath: Math.sin(t * 1.7), breathAmp: 0.024 }, 0);
-  p.headFix = () => ({ yaw: lerp(84, T1.yaw ?? 30, b), pitch: lerp(12, 0, b), roll: lerp(st.roll ?? 14, T1.roll ?? 78, ss(0.15, 0.95, u)) }); void kneelZ; void r; void se;
-  const cam = shoot(p, { x, y, k, cam: lerp(80, 66, b), tilt: 0.1 }), hd = [x, y], J = solved(p).J, ft = st.feet ?? [T1.x + 0.2 * k, T1.y + 0.42 * k];
-  for (const S of ["L", "R"]) { const near = S === "R", d = cam.z(J["shoulder" + S]) + (near ? 0.35 : 0.1), q0 = [x + (near ? 0.05 : 0.45) * k, st.y + 2.15 * k], q1 = [ft[0] + (near ? 0.22 : 0.1) * k, ft[1] + (near ? 0.1 : -0.5) * k], q = l2(q0, q1, a), w = within(p, S, { p: unpx(cam, q, d), aim: mv(Ry(-cam.yaw), near ? [0.9, 0.05, 0.1] : [0.9, -0.3, 0.1]), palm: [0, -1, 0], pose: "cover" }); reach(p, S, w.p, { ...w, swing: 35, touching: true }); } void hd;
-  const s = scene([p], [], cam); return out({ body: "", arms: s.svg, notes: s.notes }, p, cam);
-};
 void [GD, TAU, sub, standing, vNeck, throat]; export { resetBase };

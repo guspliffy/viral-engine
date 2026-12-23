@@ -20,6 +20,7 @@ function build(who, P, pose, st0) {
   if (who === "jakob" && Z[pose]) { HEAD.draw = (_, a) => { const q = heads.jakob(faceOf({ x: a.x, y: a.y, k: a.k, yaw: a.yaw, pitch: a.pitch, roll: a.roll })); HA = q.at; return q; }; resetBase(); const b = Z[pose](st); return { back: "", front: squeeze(own(b.arms), st.k < 100 ? 0.3 : 0.22), hands: "", at: { ...b.at, head: HA }, miss: b.miss, notes: b.notes }; }
   const b = P[pose](st); let h = { back: "", front: "", at: {} };
   if (b.at.headAt) { const o = faceOf(b.at.headAt, b.head); h = b.headSvg ?? heads[who](o); }
+  if (b.headHands) return { back: "", front: squeeze(b.body), hands: squeeze(h.back + b.handsFirst + h.front + b.hands), at: { ...b.at, head: h.at }, miss: b.miss };
   return { back: squeeze(h.back + (b.back ?? "")), front: squeeze((b.body ?? "") + (b.headUnder ? "" : h.front) + (b.arms ?? "") + (b.headUnder ? h.front : "")), hands: squeeze(b.hands ?? ""), at: { ...b.at, head: h.at }, miss: b.miss };
 }
 export { topAt };
