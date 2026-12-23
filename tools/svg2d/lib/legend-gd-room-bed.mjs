@@ -47,7 +47,7 @@ export function quilt(map, o = {}) {
     const tone = long ? "" : fill(poly([q(0, 0.7 + jt(idx, 0.08)), q(0.5, 0.84), q(1, 0.68 + jt(idx + 4, 0.1)), q(1, 1), q(0.5, 1), q(0, 1)]), E.ink, 0.1);
     body += fill(de, M[base]) + tone + ap + inner; if (long) hems += de; else seams += de;
   });
-  return body + line(seams + hems, E.ink, lw, 0.85) + `<path d="${seams}" fill="none" stroke="${M.qstitch}" stroke-width="${f(lw * 2.5)}" stroke-dasharray="${f(lw * 0.55)} ${f(lw * 4.4)}" opacity=".55"/>`;
+  const sid = GD.uid("q"); return body + line(hems, E.ink, lw, 0.85) + `<g fill="none"><g stroke="${E.ink}" stroke-width="${f(lw)}" opacity=".85"><path id="${sid}" d="${seams}"/></g><use href="#${sid}" stroke="${M.qstitch}" stroke-width="${f(lw * 2.5)}" stroke-dasharray="${f(lw * 0.55)} ${f(lw * 4.4)}" opacity=".55"/></g>`;
 }
 // the other blanket (shot 7): brown wool, ochre stripes, a coarse darn
 export function pblanket(map, o = {}) {
