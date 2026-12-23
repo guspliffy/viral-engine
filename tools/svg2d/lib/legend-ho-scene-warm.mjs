@@ -137,8 +137,8 @@ Object.assign(GLOVE_POSES, { takeWait: TAKE, takeFingers: { ...TAKE, c: [40, 52,
 function taken(t, s) {
   const q = V.TAKEN;
   const g = glove(s.thumb > 0 ? "takeFingers" : "takeWait", { x: s.glove[0], y: s.glove[1], ang: 184, side: -1, k: 540, to: s.thumb > 0 ? "takeShut" : "takeFingers", u: s.thumb > 0 ? s.thumb : s.fingers, split: 0.09 * 540, t, from: [s.glove[0] + 430, s.glove[1] - 180], drip: true, floorY: 1900 });
-  const h = hoichi("give", { ...P3(q.hoichi), t, u: s.laid, bandage: 1, sleeve: "up", breath: s.breath, lute: { broken: 1, back: 1 }, head: { expr: s.expr, talk: s.talk, pitch: s.pitch, yaw: s.yaw }, armR: { to: [g.at.palm[0] - 45, g.at.palm[1]], z: 0.62, aim: [0.97, 0.12], pole: [0.5, -1, -0.1], u: s.laid, via: [0.3, -0.35, 0.3] } });
-  return onPorch("TAKEN", t, {}, none, () => g.under + h.svg + g.over + (s.laid > 0.8 ? glowAt(h.at.gripR[0], h.at.gripR[1], 170, 0.3 * ss(0.8, 1, s.laid), HO.mix(E.earGlow, M.skinL, 0.4)) : ""));
+  const h = hoichi("give", { ...P3(q.hoichi), t, u: s.laid, bandage: 1, sleeve: "long", breath: s.breath, lute: { broken: 1, back: 1 }, head: { expr: s.expr, talk: s.talk, pitch: s.pitch, yaw: s.yaw }, armR: { to: [g.at.palm[0] - 45, g.at.palm[1]], z: 0.62, aim: [0.97, 0.12], pole: [0.5, -1, -0.1], u: s.laid, via: [0.3, -0.35, 0.3] } });
+  return onPorch("TAKEN", t, {}, none, () => g.under + (s.fingers >= 0.07 ? h.svg + g.over : g.over + h.svg + (s.fingers > 0.001 ? `<g opacity="${(s.fingers / 0.07).toFixed(2)}">${g.over}</g>` : "")) + (s.laid > 0.8 ? glowAt(h.at.gripR[0], h.at.gripR[1], 170, 0.3 * ss(0.8, 1, s.laid), HO.mix(E.earGlow, M.skinL, 0.4)) : ""));
 }
 
 // ================================================================ the shots
