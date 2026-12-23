@@ -15,14 +15,18 @@
 //   puff({ x, y, dir, u 0..1 (its life), size, seed, op })  one cloud by hand      exhale(t, { period, phase, .. }) 0..1 for shoulders
 //   inhale(t, { x, y (the hole), r = 420 (from how far), n = 26, k 0..1 (strength), side = deg they come from mostly, spread = 150, talk 0..1 (they tremble), size = 5 }) -> svg      flakes on curved ways INTO the point, never out
 //   drop(t, { x, y, t0, floor, r = 7, every (s; drips for ever) , warm }) -> svg    hangs, swells, falls, a tiny crown on the floor.     smoke(t, { x, y, h, s (s since it began), wind }) -> svg
-//   dog(t, { x, y (ground under it), k = px per cm (BP dog k 1 = 7.6), yaw = 60, happy 0..1, scared 0..1, bark 0..1 (barking strength), jump 0..1 (front paws up on the fence, default = happy), t0 }) -> { back (behind the pickets), front (paws over the rail), svg, at: { head, nose, mouth } }
+//   dog(t, { x, y (ground under it), k = 1 (= 7.6 px per cm, BP dog k), yaw = 60, happy 0..1, scared 0..1, bark 0..1, rail = 1010 (y of the fence's top), + override: jump, sniff, away 0..1 (it backs off 24 cm, foot by foot), headY deg, light })
+//      -> { back (behind the pickets), front (its paws over the rail: after the fence), svg, at: { head, nose, mouth .. } }     one state from three numbers, ease them: happy 1 = up at the fence, hops, wags | scared .2 = still up, sniffs over the rail | .45 = freezes | .8 = down, ears flat, low, backs away (hardly seen behind the pickets: keep it short) | + bark .3 = growls, teeth, hair up | 1 = throws itself up at the rail again and barks
 import * as BT from "./legend-bt-look.mjs";
 import * as JS from "./legend-js-look.mjs";
 import * as JB from "./folklore/cast/js-breath.mjs";
 import { glow } from "./folklore/elements/core.mjs";
 import { tube, sample } from "./folklore/cast/kun-hands.mjs";
 import * as I from "./folklore/cast/bt-ice.mjs";
-import { animal } from "./folklore/stock/animals/index.mjs";
+import { shadow } from "./folklore/stock/animals/index.mjs";
+import { makeFour, drawFour } from "./folklore/stock/animals/four.mjs";
+import { fourScript } from "./folklore/stock/animals/four-moves.mjs";
+import { mixPose } from "./folklore/stock/animals/kit.mjs";
 const { M, E, hash, lerp, clamp, mix, uid } = BT;
 export const D = Math.PI / 180, TAU = Math.PI * 2;
 export const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
@@ -221,9 +225,23 @@ export function drop(t, o = {}) {
   const e = (f - fallT) / 0.28; if (e >= 1) return ""; return [-1, -0.4, 0.45, 1].map((q, i) => one(x + q * r * 4 * e, floor - r * 5.5 * (1 - 0.3 * Math.abs(q)) * e * (1.15 - e), r * 0.42 * (1 - e), 0)).join("");
 }
 
-// ================================================================ THE DOG
+// ================================================================ THE DOG: the stock skeleton, one shaggy coat, its pose mixed from three numbers (no script: every state is a pure function of them)
 export function dog(t, o = {}) {
-  const { x = 330, y = 1560, yaw = 60 } = o, k = (o.k ?? 1) * 7.6, sc = clamp(o.scared ?? 0), hp = clamp(o.happy ?? 1 - sc), bk = clamp(o.bark ?? 0);
-  const A = animal("dog", { look: "village", coat: { fur: M.dog, white: M.dogW }, x, y, k, yaw, script: bk > 0.3 ? [{ at: -9, do: "growl" }, { at: Math.floor(t), do: "bark", n: 2 }] : sc > 0.5 ? [{ at: -9, do: "cower" }] : [{ at: -9, do: "wag", dur: 99 }] }), d = A.draw(t);
-  return { back: d.svg, front: "", svg: d.svg, at: d.at };
+  const { x = 330, y = 1560, yaw = 60, seed = 4 } = o, k = (o.k ?? 1) * 7.6, sc = clamp(o.scared ?? 0), hp = clamp(o.happy ?? 1 - sc), bk = clamp(o.bark ?? 0), jp = clamp(o.jump ?? Math.max(ss(0.0, 0.5, hp + sc * 2) * (1 - ss(0.58, 0.84, sc)), ss(0.35, 0.75, bk))), rail = o.rail ?? 1010, rh = (y - rail) / k;
+  const A = makeFour("dog", { seed, look: "village", owner: "dog", coat: { fur: M.dog, white: M.dogW, muzzle: M.dogD, ears: "half", socks: 0.35, bib: 1, shag: 1.25, tip: 1, eye: M.dogD, nose: M.ink }, build: { tail: 1.05, tailR: 1.3, chest: 1.06 } }), S0 = fourScript(A, [], { still: sc > 0.4, mood: sc > 0.5 ? "scared" : "calm" })(t), Z = A.poses, st = Z.stand;
+  const sn = clamp(o.sniff ?? ss(0.06, 0.2, sc) * (1 - ss(0.28, 0.42, sc))), fz = ss(0.3, 0.45, sc) * (1 - ss(0.55, 0.75, sc)), cw = ss(0.55, 0.85, sc) * (1 - 0.86 * ss(0.05, 0.3, bk)), gr = ss(0.05, 0.3, bk), away = clamp(o.away ?? ss(0.58, 0.9, sc) * (1 - 0.6 * jp)), hop = jp * Math.max(0, Math.sin(t * 7.4)) * hp * (1 - ss(0.05, 0.2, sc));
+  const rear = { ...st, hip: [-15, 36 + 2.4 * hop], ch: [4, rh * 0.86 + 3 * hop], neckA: 62 - 20 * sn + 8 * fz - 26 * gr - 30 * cw, headP: 2 - 26 * sn - 8 * fz + 2 * gr, tailA: 196 + 40 * fz + 44 * gr, tailC: -13 + 13 * ss(0.3, 0.6, sc), dH: [7, 0.6], dF: [-4, 0], ear: lerp(0.12, -0.06, fz), jaw: 0.2 * hp + 0.14 * gr, snarl: gr, fluff: gr, wide: Math.max(fz, 0.7 * gr) }, stiff = { ...st, hip: [-21.5, 40], ch: [13, 40.5], neckA: 66, headP: -14, tailA: 236, tailC: 3, ear: -0.06, wide: 0.9 };
+  let P = mixPose(st, Z.sniff, sn); P = mixPose(P, stiff, fz); P = mixPose(P, Z.cower, cw); P = mixPose(P, { ...Z.growl, hip: [-20, 38], ch: [13.5, 31.5], neckA: 14, wide: 0.7 }, gr); P = mixPose(P, rear, ss(0, 1, jp));
+  // life on top: breath, wag, sniffing nose, panting, barks that jerk the whole body
+  const br = S0.breath, wg = hp * (1 - ss(0.1, 0.35, sc)), pant = wg * (1 - sn), bp = 0.42, bq = ((t % bp) + bp) % bp / bp, b = Math.sin(Math.PI * clamp(bq / 0.55)) * ss(0.45, 0.8, bk), l0 = S0.pose;
+  P = { ...P, tip: 0, look: [0, 0], stretch: (P.stretch ?? 0) + b, pant, wag: wg * 40 * Math.sin(t * 15.5), headY: (l0.headY ?? 0) * (1 - fz) * 0.7 + (o.headY ?? 0), headR: (l0.headR ?? 0) + 7 * wg * Math.sin(t * 5.1) }; P.hip = [P.hip[0] + 0.9 * wg * Math.sin(t * 15.5 + 1) + 0.13 * sc * Math.sin(t * 51), P.hip[1] + 0.12 * br]; P.ch = [P.ch[0] + 0.13 * sc * Math.sin(t * 47 + 1) + 1.6 * b, P.ch[1] + 0.2 * br + 1.5 * b];
+  P.neckA += 0.5 * br + 9 * b + sn * 3 * Math.sin(t * 6.3); P.headP += 12 * b + sn * 4 * Math.sin(t * 17); P.jaw = Math.max(P.jaw + pant * (0.14 + 0.09 * Math.sin(t * 19)), 0.85 * b); P.fluff = Math.max(P.fluff ?? 0, 0.42); P.ear = clamp(Math.max(P.ear ?? 0, 0.95 * ss(0.5, 0.8, sc)), -0.1, 1);
+  // it backs away step by step: every foot lifts, goes back, stands
+  const Dst = 24, n = 3, feet = S0.feet.map((f, i) => { const s = away * n - [0.5, 0, 0.25, 0.75][i] * 0.6, j = Math.floor(clamp(s, 0, n)), u = clamp(s - j), e = u * u * (3 - 2 * u), wx = -Dst * Math.min(1, (j + e) / n + (away >= 1 ? 1 : 0)), fr = i < 2, base = A.home[i], d = lerp(fr ? P.dF[0] : P.dH[0], 0, 0), J = fr ? ss(0, 1, jp) : 0; return { p: [base[0] + wx + Dst * away, base[1]], off: [d, (fr ? P.dF : P.dH)[1]], lift: (s > 0 && s < n ? 5 * Math.sin(Math.PI * u) : 0) + J * (27 + 2 * hop) + (sn > 0.3 && i === 0 ? 3 * sn : 0), u: -1, f: 0, down: !J, w: 1 }; });
+  const at = { x, y, k, yaw, tilt: 8, light: o.light }, sv = { ...S0, pose: P, feet, blink: fz > 0.4 ? 0 : S0.blink, root: { x: -Dst * away, z: 0, h: 0 } }, d = drawFour(A, sv, at); let back = shadow(A, sv, at) + BT.compact(d.svg, { id: uid("dc") }), front = "";
+  // paws over the top rail: forearms behind the wood, two soft paws before it
+  if (jp > 0.55) { const lw = clamp(1.7 + k * 0.32, 2, 7), up = ss(0.5, 1, jp), fur = M.dog, sh = M.dogD, W = M.dogW, WD = mix(M.dogW, M.dogD, 0.4), sx = Math.sin(yaw * D), hd = d.at.neck ?? d.at.head;
+    [[-1, 9.5], [1, 23]].forEach(([sd, cx], i) => { const px = x + k * cx * sx, py = rail + (1 - up) * k * 26 - k * 0.5 * hop, X = (a, b) => [px + a * k, py + b * k], arm = tube(sample([[x + k * (5 + sd * 4) * sx, rail + k * 15], [px - k * 2.4, rail + k * 9], X(-0.4, 0.5)], 5), (s) => k * lerp(4.6, 2.6, s), { root: true }); back += shape(arm, fur, F(tube(sample([[x + k * (8 + sd * 4) * sx, rail + k * 16], [px + k * 0.2, rail + k * 9], X(1.6, 0.5)], 5), () => k * 1.6), sh), lw);
+      front += shape(cv([X(-3.1, 0.4), X(-3.0, -1.7), X(-1.7, -3.2), X(0.4, -3.5), X(2.3, -2.6), X(3.3, -0.7), X(3.5, 1.7), X(2.7, 3.3), X(1.2, 3.6), X(0.2, 3.3), X(-1.0, 3.7), X(-2.5, 3.2), X(-3.2, 1.9)]), W, F(cv([X(1.0, -3.8), X(2.0, -1.6), X(1.9, 1.0), X(1.0, 4.2), X(4.5, 4.2), X(4.5, -3)]), WD) + F(cv([X(-3.6, 2.4), X(-1, 2.9), X(2, 2.5), X(4, 2.8), X(4, 4.6), X(-3.6, 4.6)]), WD, 0.8) + F(cv([X(-3.8, -1.4), X(-1.6, -2.0), X(0.4, -1.6), X(2.6, -2.1), X(4, -1.2), X(3, -4.6), X(-3, -4.6)]), fur), lw) + S(cv([X(-0.55, 1.4), X(-0.75, 2.4), X(-0.6, 3.4)], false) + cv([X(1.15, 1.3), X(1.25, 2.3), X(1.1, 3.3)], false), M.ink, lw * 0.6); }); }
+  return { back, front, svg: back + front, at: d.at };
 }
