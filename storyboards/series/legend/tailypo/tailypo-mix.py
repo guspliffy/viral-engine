@@ -37,7 +37,7 @@ def put(x, t, bus, pan=0.):
     i = int(round(t * SR)); x = x[max(0, -i):]; i = max(0, i); n = min(len(x), FX[bus].shape[1] - i); th = (pan + 1) * np.pi / 4; FX[bus][0, i:i + n] += 1.414 * np.cos(th) * x[:n]; FX[bus][1, i:i + n] += 1.414 * np.sin(th) * x[:n]
 def fx(what, i, t, lev, k=0, ev=None, skip=None, L=None, sp=1., lp=None, hp=40, pan=0., fi=.003, fo=None, bus="room"):
     """ev = the event in the file (s) whose onset falls on t; skip = no onset: from there, faded in over fi, starting at t. L = seconds kept. lev = loudest 50 ms, dB"""
-    x = src(i, k); lp = lp or (6500 if i in ("bone-crack", "celery-snap", "neck-snap", "s2-neck", "wood-crack", "lt-comb") else None)      # dry cracks: no needle in the ear
+    x = src(i, k); lp = lp or (6500 if i in ("bone-crack", "celery-snap", "neck-snap", "s2-neck", "wood-crack", "lt-comb", "dog-drink", "tm-lick") else None)      # dry cracks: no needle in the ear
     if skip is None: o = onset(x, ev); pre = min(o, int(.004 * SR * sp)); x = x[o - pre:]; t0 = t - pre / SR / sp
     else: x = x[int(skip * SR):]; t0 = t
     x = shape(x[:int((L or 99) * sp * SR) + SR // 10], sp, lp, hp); x = x[:int((L or 99) * SR)].copy(); a = min(len(x) // 2, max(24, int(fi * SR))); b = min(len(x) // 2, int((fo if fo else min(.12, len(x) / SR * .4)) * SR))
@@ -168,7 +168,7 @@ def voices():
         x = eq(x, {"N": [(30, -40), (70, -6), (110, 0), (20000, 0)], "A": [(60, -40), (130, -8), (180, 0), (20000, 0)], "P": [(30, -40), (70, -6), (100, 0), (20000, 0)], "T": [(25, -40), (50, -4), (75, 1.5), (150, 2), (260, 0), (20000, 0)]}[q])
         if k == "L16": x = eq(x, [(60, -12), (110, 0), (500, 2), (1300, 0), (2200, -7), (4000, -16), (9000, -36)])          # through the door (still every word: the band to 1.5 kHz stays)
         if k == "L10": x = eq(x, [(60, -12), (160, -3), (300, 0), (20000, 0)])                                               # outside: thin, no walls
-        n = int(.003 * SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); z = kw(x); m = env(x, .02) > .08 * env(x, .02).max(); x *= db(VOICE[q] + UP.get(k, 0)) / rms(z[m]); i = int(round(l["at"] * SR)); dry[:, i:i + len(x)] += x
+        n = int(.008 * SR); x = x.copy(); x[:n] *= .5 - .5 * np.cos(np.pi * np.arange(n) / n); x[-n:] *= np.linspace(1, 0, n); z = kw(x); m = env(x, .02) > .08 * env(x, .02).max(); x *= db(VOICE[q] + UP.get(k, 0)) / rms(z[m]); i = int(round(l["at"] * SR)); dry[:, i:i + len(x)] += x
         g = db({"T": -17, "N": -24}.get(q, -20)) if k not in ("L10", "L16") else db(-30 if k == "L10" else -12); wet[0, i:i + len(x)] += x * g; wet[1, i:i + len(x)] += x * g
     wet = np.array([conv(wet[c], rm[c])[:N + SR] for c in (0, 1)]) * 1.4; return (dry + wet)[:, :N]
 def glide(g, a, r):
