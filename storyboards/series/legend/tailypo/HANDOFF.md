@@ -1,6 +1,6 @@
 # HANDOFF: legend-tailypo ("That's not the dog."; USA, Appalachia; recipe A, all code)
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: DELIVERED 23 Dec 2026 (story locked 12:18, look OK 13:14 Berlin). Read `DELIVERY.md`. Open: the cover (PC was off), Jonny's "merge it".**
+**STATUS: DELIVERED 23 Dec 2026 (story locked 12:18, look OK 13:14 Berlin). Read `DELIVERY.md`. Open: Jonny's "merge it".**
 
 ## Where
 - Story thread: "Work out new folklore stories", 23 Dec 2026. Build branch: start `tailypo-video` from the latest `origin/main`; clip folder `storyboards/series/legend/tailypo`. `voices/tailypo` is a throwaway voice branch, never merge it.

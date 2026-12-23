@@ -1,7 +1,7 @@
 # Tailypo (USA, Appalachia): delivery, 23 Dec 2026
 
 WATCH: `/mnt/project-files/videos/folklore-legend/tailypo/final/tailypo-1.08x.mp4` (102.1 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Post text: `POST-PACK.md`.
-Cover: not painted yet, the PC was off. Prompt: `design/cover-prompt.md`; references in the project folder `tailypo/cover/`.
+Cover: `/mnt/project-files/videos/folklore-legend/tailypo/cover/tailypo-cover-9x16.jpg`, painted whole by Google's tool, first of two tries; moved up 50 px so the eyes stay clear of the app's text. Small flaws: the letter P lies loose, the clawed hand has one finger more than in the film.
 
 ## Gates
 - limbgate PASS (127 findings, all looked at and intended), framecheck PASS (1103 samples, 0 warnings), wordcheck PASS (28 lines), opening check PASS, sound check PASS.
