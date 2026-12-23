@@ -65,7 +65,7 @@ function far(t, s) {
 const cold = (p, r, t) => { if (!p) return ""; const id = HO.uid("cl"), a = 0.8 + 0.2 * Math.sin(t * 2.3); return `<radialGradient id="${id}"><stop offset="0" stop-color="${E.cold}" stop-opacity="${f1(a * 100) / 100}"/><stop offset=".25" stop-color="${E.cold}" stop-opacity=".45"/><stop offset="1" stop-color="${E.cold}" stop-opacity="0"/></radialGradient><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 // 24A. s = { water 0..1, pitch, roll, talk, jaw, dy, expr, cam }
 function loom(t, s) {
-  const A = V.LOOM.A, S = samurai("STAND", { ...P3(A.sam), low: 1, t, floorY: 1500, legs: false, bubbles: false, armR: { to: [128 + 4 * Math.sin(t * 0.9), 1330 + 5 * Math.sin(t * 0.7)], ang: 96 }, crabs: { off: [1, 2, 4, 5, 6, 7] }, head: { pitch: s.pitch, roll: s.roll, expr: "speak", talk: s.talk, jaw: s.jaw, dy: s.dy, dx: s.dx } }), h = hoichi("kneel", { ...P3(A.hoichi), t, breathAt: 0.35, ...GLASS, ears: { glow: 1 }, head: { expr: s.expr } });
+  const A = V.LOOM.A, S = samurai("STAND", { ...P3(A.sam), low: 1, t, floorY: 1500, legs: false, bubbles: false, armR: { to: [128 + 4 * Math.sin(t * 0.9), 1330 + 5 * Math.sin(t * 0.7)], ang: 96 }, crabs: { off: [1, 2, 3, 4, 5, 6, 7] }, head: { pitch: s.pitch, roll: s.roll, expr: "speak", talk: s.talk, jaw: s.jaw, dy: s.dy, dx: s.dx } }), h = hoichi("kneel", { ...P3(A.hoichi), t, breathAt: 0.35, ...GLASS, ears: { glow: 1 }, head: { expr: s.expr } });
   return shot(s.cam, stage("LOOM.A", t, { water: { u: s.water, stop: [545, 1772] } }, () => both(S) + S.hands, () => h.svg));
 }
 // 24B. s = { over 0..1 (the crab's way over the hand), step, mouth, claws, cam }
@@ -168,7 +168,7 @@ const SHOT = {
   27(t, x) {
     const c = x.cues, [h0, h1] = c.handsUp, [a, b] = c.earOne, [a2, b2] = c.earTwo;
     const one = t < b ? lerp(0, 0.3, R(t, h0 + 0.02, a)) + 0.25 * R(t, a, b) : 0.55 + 0.1 * R(t, b, c.earOneAway - 0.02) + 0.35 * R(t, c.earOneAway - 0.02, c.earOneAway + 0.95), two = t < b2 ? lerp(0, 0.3, R(t, b - 0.1, a2)) + 0.25 * R(t, a2, b2) : 0.55 + 0.1 * R(t, b2, c.earTwoAway - 0.05) + 0.35 * R(t, c.earTwoAway - 0.05, c.earTwoAway + 1);
-    const hands = K(t, [[h0 - 0.05, 0], [a, 0.74], [a + 0.25, 0.73], [b2, 0.55], [x.t1 + 0.4, 0.42]]);
+    const hands = K(t, [[h0 - 0.05, 0], [a, 0.74], [a + 0.25, 0.73], [b2, 0.56], [x.t1 + 0.4, 0.53]]);
     return face(t, { one, two, hands, expr: { from: "held", to: "shutTight", u: R(t, x.t0 + 0.05, h0 + 0.3) }, look: [K(t, [[h1, 0], [a + 0.2, 0.7], [b + 0.3, 0.5], [a2 + 0.2, -0.6]]), 0], tear: ease(R(t, c.tearRuns[0], c.tearRuns[1])), breath: K(t, [[x.t0, 0.1], [h0 + 0.2, 0.8]]), roll: K(t, [[a - 0.1, 0], [b, -2.5], [c.earOneAway + 0.2, -1], [a2, 0], [b2, 2.5], [x.t1, 1.5]]) + 0.25 * Math.sin(t * 31) * R(t, h1, a), pitch: K(t, [[x.t0, 0], [x.t1, 3]]), blink: 0, glow: 0.85 + 0.15 * R(t, h0, a), cam: { z: K(t, [[x.t0 - 0.5, 1.03], [x.t1 + 0.4, 1.13]]), at: [540, 1000] } });
   },
   28(t, x) {
