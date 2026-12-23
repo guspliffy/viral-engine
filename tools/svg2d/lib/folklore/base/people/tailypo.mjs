@@ -3,20 +3,20 @@
 // The colours are those of TP.mood() at the moment of making (a new mood = a new person: cast/tp-people.mjs keeps one per mood). st.rim = { side: 1 | -1, col, a } draws the thin line of light on cloth and head, st.hd = { x, y, k, yaw, pitch, roll } lays the head exactly.
 import * as TP from "../../../legend-tp-look.mjs";
 import { adaHead, paHead, ADA_EXPR, PA_EXPR, ADA_B0, PA_B0 } from "../../cast/tp-heads.mjs";
-import { person, SHAPE, ringsFor, skirtOf, shirtCollar, mixc, INK } from "../wardrobe.mjs";
-import { shade, shadeLow, folds, vline, hline, buttons, braces, cape, feelings, trousers, colour, twoPlaits, plaitArt, bootTop, SHAPES } from "../garments.mjs";
+import { person, SHAPE, ringsFor, skirtOf, shirtCollar, mixc, path, INK } from "../wardrobe.mjs";
+import { shade, shadeLow, folds, vline, hline, buttons, braces, cape, feelings, trousers, colour, twoPlaits, plaitArt, SHAPES } from "../garments.mjs";
 import { plaid, plaidArm } from "../figure.mjs";
 import { KATE_PROP } from "./kate.mjs";
 import { DAD_PROP } from "./wendigo-dad.mjs";
 import { braidArt } from "../braid.mjs";
-const f1 = (v) => Math.round(v * 10) / 10, poly = (L) => "M" + L.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
-void bootTop; void hline;
+const f1 = (v) => Math.round(v * 10) / 10;
 // ---------- the thin light on the side it comes from: a hand-cut band just inside the ink
-const rimBody = (q, X, n) => { const r = q.st.rim; if (!(r?.a > 0)) return ""; const A = [], B = []; for (let i = 0; i <= 12; i++) { const y = n * (0.02 + 0.96 * i / 12), m = X.at(y).mid, a = X.pt(m + 88, y), b = X.pt(m - 88, y), s = (a[0] - b[0]) * r.side > 0 ? 1 : -1, w = 9 + 5 * Math.sin(i * 1.9), e = i === 0 || i === 12 ? 1 : w; A.push(X.pt(m + s * 90, y)); B.push(X.pt(m + s * (74 - e), y)); } return `<path d="${poly([...A, ...B.reverse()])}" fill="${r.col}" opacity="${f1(r.a * 0.8 * 10) / 10}"/>`; };
-const rimArm = (q) => { const r = q.st?.rim; if (!(r?.a > 0)) return ""; const { C, H } = q, n = C.length - 1, A = [], B = []; for (let i = 1; i < n; i++) { const a = C[i - 1], b = C[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (nx * r.side - ny * 0.35 < 0) { nx = -nx; ny = -ny; } const h = H(i / n), w = Math.min(i, n - i) < 2 ? 0.97 : 0.7 - 0.08 * Math.sin(i * 1.3); A.push([C[i][0] + nx * h, C[i][1] + ny * h]); B.push([C[i][0] + nx * h * w, C[i][1] + ny * h * w]); } return A.length > 2 ? `<path d="${poly([...A, ...B.reverse()])}" fill="${r.col}" opacity="${f1(r.a * 0.8 * 10) / 10}"/>` : ""; };
+const smoothD = (A, B) => path([...A.map((p, i) => (i && i < A.length - 1 ? p : [...p, 1])), ...B.slice().reverse().map((p, i) => (i && i < B.length - 1 ? p : [...p, 1]))]);
+const rimBody = (q, X, n) => { const r = q.st.rim; if (!(r?.a > 0)) return ""; const A = [], B = [], k = q.k, m = 7; for (let i = 0; i <= m; i++) { const y = n * (0.03 + 0.94 * i / m), d = X.at(y).mid, a = X.pt(d + 88, y), b = X.pt(d - 88, y), s = (a[0] - b[0]) * r.side > 0 ? 1 : -1, e = X.pt(d + s * 90, y), w = i === 0 || i === m ? 0.004 : 0.034 + 0.01 * Math.sin(i * 2.3); A.push(e); B.push([e[0] - r.side * w * k, e[1]]); } return `<path d="${smoothD(A, B)}" fill="${r.col}" opacity="${f1(r.a * 8) / 10}"/>`; };
+const rimArm = (q) => { const r = q.st?.rim; if (!(r?.a > 0)) return ""; const { C, H, k } = q, n = C.length - 1, A = [], B = [], i0 = Math.ceil(n * 0.3); let flip = 0; if (n < 3) return ""; const L = Array.from({ length: 7 }, (_, j) => i0 + (n - i0) * (0.02 + 0.9 * j / 6)); L.forEach((x, j) => { const i = Math.min(n - 1, Math.max(1, Math.floor(x))), u = x - i, a = C[i - 1], b = C[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (!flip) flip = nx * r.side - ny * 0.35 < 0 ? -1 : 1; const c = [0, 1].map((z) => C[i][z] + (C[Math.min(n, i + 1)][z] - C[i][z]) * u), h = H(x / n), w = j === 0 || j === 6 ? 0.003 : 0.03 + 0.007 * Math.sin(j * 2.1), side = nx * flip * r.side - ny * flip * 0.35 > -0.25 ? 1 : 0; A.push([c[0] + nx * flip * h, c[1] + ny * flip * h]); B.push([c[0] + nx * flip * (h - w * k * side), c[1] + ny * flip * (h - w * k * side)]); }); return `<path d="${smoothD(A, B)}" fill="${r.col}" opacity="${f1(r.a * 8) / 10}"/>`; };
 const headOpts = (st, a) => ({ ...a, ...(st.face ?? {}), t: st.t ?? 0, blink: st.face?.blink ?? 0, ...(st.rim ? { rim: st.rim } : {}), ...(st.light ? { light: st.light } : {}), ...(st.hd ?? {}), ...(st.hd ? { past: st.hdPast, drag: st.drag } : {}) });
 
-export const ADA_PROP = { ...KATE_PROP, H: 5.05, sw: 0.355, foot: 0.52 };
+export const ADA_PROP = { ...KATE_PROP, H: 4.9, head: 4.36, neck: 3.7, sw: 0.36, foot: 0.52 };
 export function makeAda(o = {}) {
   const M = TP.M, c = { gown: M.gown, gownD: M.gownD, gownL: M.gownL, wool: M.wool, woolD: M.woolD, woolL: M.woolL, tie: mixc(M.hairS, INK, 0.35), ...(o.colours ?? {}) }, SK = { f: M.skin, s: M.skinS, l: M.skinL }, HA = plaitArt(M.hair, M.hairS, M.hairL, c.tie), prop = { ...ADA_PROP };
   const cl = colour(c.gown, c.gownD, c.gownL), wo = colour(c.wool, c.woolD, c.woolL), li = mixc(c.gownD, INK, 0.45), wl = mixc(c.woolD, INK, 0.35), w = 0.95, low = (a) => prop.hip + 0.3 + 0.1 * Math.cos(a / 57.3 * 3);
@@ -28,9 +28,10 @@ export function makeAda(o = {}) {
     top: { c: cl, marks: (q) => shade(q.S, q.n, c.gownD, 0.42) + vline(q.S, 0, 0, q.n, li, q.w * 0.6) + [-20, 23, -44, 47].map((f, i) => vline(q.S, (v) => f * (1 + 0.12 * v), q.n * (i > 1 ? 0.12 : 0.32), q.n * (i > 1 ? 0.5 : 0.76), li, q.w * 0.5, { a: 0.5, b: 0.5 })).join("") + buttons(q, q.S, 5, [0.08, 0.34, 0.6, 0.83].map((v) => v * q.n), mixc(c.gownL, "#ffffff", 0.3), 0.033) + rimBody(q, q.S, q.n) },
     skirt: { rings: skirtOf([[0, 0.42 * w, 0.34 * w], [0.2, 0.47 * w, 0.41 * w], [0.45, 0.53 * w, 0.47 * w], [0.72, 0.6 * w, 0.54 * w], [1, 0.66 * w, 0.6 * w]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.gownD, 0.32) + folds(q.Q, q.m, c.gownD, [-150, 150, 74, -76, 34, -38], 0.6, 0.2) + hline(q.Q, q.m * 0.93, li, q.w * 0.5) + rimBody(q, q.Q, q.m) },
     seamArt: (q, X) => shadeLow(X, X.n, c.gownD, 0.42) + vline(X, 0, 0, X.n, li, q.w * 0.6) + rimBody(q, X, X.n),
-    collar: (q) => { const k = colour(mixc(c.gownL, "#ffffff", 0.25), c.gownD), col = cape(q, k, { low: (a) => prop.shoulder + 0.02 - 0.1 * Math.cos(a / 57.3 * 2), out: 0.04, top: 0.1, gap: 5 }); if (!o.wool) return { front: col };
-      return { front: col + cape(q, wo, { low, out: 0.1, top: 1.4, gap: 24, sh: 0.06, stripe: { v: [0.12, 0.2], c: wl, w: 0.022 } }) + cape(q, { f: mixc(c.wool, c.woolL, 0.35), d: c.woolD }, { low: (a) => prop.shoulder - 0.12 + 0.03 * Math.cos(a / 57.3 * 4), out: 0.13, top: 0.35, gap: 20, sh: 0.05 }) }; },
-    arm: { widths: [0.178, 0.182, 0.172, 0.165], cloth: () => cl, cuff: 0.1, inside: rimArm, foreInside: rimArm, ...(o.wool ? { over: { to: 0.98, widths: [0.21, 0.25, 0.27, 0.28], cloth: () => wo, cuff: 0.09, inside: (q) => weave(q) + rimArm(q) } } : {}) },
+    // two round flaps, open in front; the wool blanket lies round her, folded over at the neck
+    collar: (q) => { const k = colour(mixc(c.gownL, "#ffffff", 0.25), c.gownD), rd = (a, r) => (a < r ? 1 - Math.sqrt(Math.max(0, 1 - ((r - a) / r) ** 2)) : 0), col = cape(q, k, { low: (a) => prop.shoulder + 0.03 - 0.07 * Math.cos(a / 57.3 * 2) + 0.17 * rd(a - 4, 24), out: 0.045, top: 0.05, gap: 4, n: 64, sh: 0.035 }); if (!o.wool) return { front: col };
+      return { front: col + cape(q, wo, { low: (a) => prop.hip + 0.22 + 0.05 * Math.cos(a / 57.3 * 5) + 0.5 * rd(a - 16, 40), out: 0.13, top: 1.6, gap: 17, n: 60, sh: 0.06, stripe: { v: [0.07, 0.12, 0.17], c: wl, w: 0.02 } }) + cape(q, { f: mixc(c.wool, c.woolL, 0.4), d: c.woolD }, { low: (a) => prop.shoulder + 0.0 + 0.03 * Math.cos(a / 57.3 * 4) - 0.2 * rd(a - 14, 40), out: 0.15, top: 0.4, gap: 15, n: 60, sh: 0.06 }) }; },
+    arm: o.wool ? { widths: [0.235, 0.27, 0.262, 0.236], cloth: () => wo, cuff: 0.07, inside: (q) => weave(q) + rimArm(q), foreInside: (q) => weave(q) + rimArm(q) } : { widths: [0.178, 0.182, 0.172, 0.165], cloth: () => cl, cuff: 0.1, inside: rimArm, foreInside: rimArm },
     foot: { w: 0.12, h: 0.165, ankle: 0.098, shaft: 0.098, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => adaHead(headOpts(st, { ...a, owner: o.id ?? "ada", seed: 3 })),
   });
