@@ -141,10 +141,14 @@ J.rip = (st) => {
 // 15, 17: sits on the edge of the bed; his right forearm lies across, she holds it: at.sleeve
 J.edge = (st) => {
   const tg = clamp(st.tug ?? 0), R = rig(st, [chestW(-6, 130, 80, st), rotW(-6, 250, 190, (st.lean ?? 0) + 4 * tg)]);
-  const lap = trou(R, [[-86, 236], [-40, 218], [20, 220], [90, 232], [148, 258], [168, 300], [160, 380], [-100, 380], [-100, 300]], R.S([[-40, 240], [40, 244], [120, 274]], 0.05, M.trouD) + R.S([[-60, 268], [0, 260], [40, 280]], 0.03, E.ink));
-  const near = armOf(R, "R", { S: [-54, 116], to: [80 + 6 * tg, 170 - 4 * tg], pose: "rest", by: "tip", ang: -4, side: 1, bend: 1, elbow: [-50 + 8 * tg, 208], roll: false, holds: "anna" }, st.R), far = armOf(R, "L", { S: [44, 112], to: [90, 262], pose: "rest", by: "palm", ang: 62, side: 1, bend: 1, taut: 1.16, roll: false, touch: { id: "thigh", at: [0, 0] } }, st.L);
+  // two thighs toward us, a valley between them, a round knee each (x 560 and 700 at the plan's place), the shins hang out of the picture
+  const farLeg = trou(R, [[-10, 226], [40, 222], [84, 232], [114, 250], [124, 276], [122, 330], [118, 420], [60, 420], [56, 320], [30, 270]], R.S([[70, 244], [100, 256], [108, 286]], 0.045, M.trouD) + R.S([[116, 300], [108, 330], [108, 400]], 0.05, M.trouD) + R.S([[84, 262], [74, 280], [76, 310]], 0.03, mix(M.trouD, E.ink, 0.3)));
+  const nearLeg = trou(R, [[-90, 230], [-50, 224], [0, 230], [42, 244], [72, 264], [83, 292], [81, 340], [76, 420], [2, 420], [-4, 350], [-30, 330], [-96, 350], [-100, 280]], R.S([[-20, 252], [26, 262], [58, 284]], 0.05, M.trouD) + R.S([[4, 330], [22, 316], [44, 318]], 0.05, M.trouD) + R.S([[74, 312], [66, 344], [66, 410]], 0.05, M.trouD) + R.S([[-84, 262], [-54, 268], [-28, 286]], 0.035, mix(M.trouD, E.ink, 0.35)) + R.S([[-90, 280], [-66, 288], [-50, 304]], 0.03, M.trouD));
+  const seat = trou(R, [[-92, 236], [-40, 226], [10, 236], [0, 420], [-110, 420], [-104, 300]], "");
+  const near = armOf(R, "R", { S: [-54, 116], to: [80 + 6 * tg, 170 - 4 * tg], pose: "rest", by: "tip", ang: -4, side: 1, bend: 1, elbow: [-50 + 8 * tg, 208], roll: false, holds: "anna" }, st.R), hid = st.farHand === undefined ? st.tug !== undefined : !st.farHand, far = armOf(R, "L", hid ? { S: [44, 112], to: [52, 258], pose: "rest", by: "palm", ang: 96, side: 1, bend: -1, elbow: [66, 186], w: 0.86, roll: false, touch: { id: "thigh", at: [0, 0] }, cover: true } : { S: [44, 112], to: [92, 250], pose: "rest", by: "palm", ang: 52, side: 1, bend: 1, taut: 1.16, w: 0.9, roll: false, touch: { id: "thigh", at: [0, 0] } }, st.L);
   const sl = near.elbow ? l2(near.elbow, near.W, 0.62) : null;
-  return { body: lap + half34(R, st) + far.arm + far.under + far.over, arms: near.arm + near.under + near.over, hands: "", at: { headAt: headAt(R, st, { yaw: 44 }), handR: near.at, handL: far.at, sleeve: sl, sleeveDir: near.dir, neck: R.T([0, 70]), chest: R.T([15, 150]) }, miss: [near.miss, far.miss] };
+  const legs = seat + farLeg + nearLeg, FA = far.arm + far.under + far.over;
+  return { body: hid ? FA + legs + half34(R, st) : legs + half34(R, st) + FA, arms: near.arm + near.under + near.over, hands: "", at: { headAt: headAt(R, st, { yaw: 44 }), handR: near.at, handL: far.at, sleeve: sl, sleeveDir: near.dir, neck: R.T([0, 70]), chest: R.T([15, 150]) }, miss: [near.miss, far.miss] };
 };
 // 20: lies on her feet, face to the wall (right). u unused; laugh 0..1 shakes the shoulders
 J.noseLie = (st) => {
