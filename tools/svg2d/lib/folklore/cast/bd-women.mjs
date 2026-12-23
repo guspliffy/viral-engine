@@ -10,7 +10,7 @@
 //     "stand"  28: weight on the shod foot (screen right), the other foot bare, water drops off the hem. u 0..1: the short sleeve on SCREEN LEFT lifts toward him; NO arm in it: A1's root forearm starts at at.sleeve
 //              root: false draws her own arm there instead (hanging)
 //     "road"   24: half lying on the wet road, on one elbow; u 0..1 lifts one hand (it sinks a little by itself, tired). k 14 .. 120        x, y = head
-//     "blink"  23: white dress, an arm thrown up against the light, hair in front of the face: no face. For 2 frames.
+//     "blink"  23: white dress, an arm thrown up against the light, hair in front of the face: no face. For 2 frames.  face: true = both arms up beside the face, eyes wide (expr, look, roll as given)
 //     sizes: she is 5.85 hh tall. Soles are 5.33 hh below the head centre: sole y = y + 5.33 k (k 210, y 575 -> 1694)
 //   at = the head's at + { handL, handR (screen left / right), shoulderL, shoulderR, sleeve: { p: [x, y], dir (deg, the way the arm goes on), r (half width px) }, soleL, soleR, hem: [[x, y] x 5], wrist* }
 // ===================================================================
@@ -153,6 +153,11 @@ export function womanBody(pose, o0 = {}) {
     const low = within(st, "L", { p: w(1.05, -1.55, .5), aim: [.1, -1, .25], palm: [0, -1, 0], pose: "relax", pole: [.2, .6, -.4] }), up = within(st, "L", { p: w(1.12, .3 - tired - .1 * (1 - u), .55), aim: [.18 + tired, 1, .15], palm: [0, 0, 1], pose: "palm", pole: [.7, -.8, .2] });
     if (u > 0) blendReach(st, "L", low, up, u, { arc: 0, via: [.15, 0, .3], aimVia: [.3, .2, 1] }); else reach(st, "L", low.p, low);
     S = stage(st, { ...o, roll: o.roll ?? -10, long: o.long ?? .8, tilt: o.tilt ?? .22 }, "woman");
+  } else if (o.face) {
+    // 23c: she has turned round to the lamps: both arms thrown up BESIDE the face, palms at us, one knee giving way; the eyes wide. Solid, on her feet
+    const st = standing(P, { t, yaw: o.bodyYaw ?? -8, pose: { root: [.04, p.hip - .1, 0], side: 5, bend: -5, twist: -6, feet: { L: { ball: [.34, 0, -.05], yaw: 18 }, R: { ball: [-.3, .02, .42], yaw: -10 } }, breath: 1, breathAmp: .02 } }), w = W(st);
+    const a = within(st, "R", { p: w(-.84, .02, .5), aim: [-.1, .95, .3], palm: [0, -.1, 1], pose: "palm", pole: [1, -.9, -.3] }), b = within(st, "L", { p: w(.84, -.18, .5), aim: [.12, .92, .3], palm: [0, -.1, 1], pose: "palm", pole: [1, -.9, -.3] }); reach(st, "R", a.p, a); reach(st, "L", b.p, b);
+    S = stage(st, { ...o, lt: o.lt ?? 1 }, "woman");
   } else {
     const st = standing(P, { t, yaw: o.bodyYaw ?? -24, pose: { root: [0, p.hip - .12, 0], side: 6, bend: -6, twist: -10, feet: { L: { ball: [.42, 0, .1], yaw: 24 }, R: { ball: [-.42, .02, .5], yaw: -12 } }, breath: 1, breathAmp: .02 } }), w = W(st);
     const a = within(st, "R", { p: w(-.02, .2, .82), aim: [.85, .5, .1], palm: [0, -.1, 1], pose: "palm", pole: [.9, .1, .3] }), b = within(st, "L", { p: w(.95, -.75, .7), aim: [.6, .6, .5], palm: [0, .1, 1], pose: "palm", pole: [.8, -.7, 0] }); reach(st, "R", a.p, a); reach(st, "L", b.p, b); st.hands.R.touch = { id: "woman" };

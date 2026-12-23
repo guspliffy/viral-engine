@@ -40,8 +40,8 @@ S["20"] = (t, x) => {
   const c = x.cues, p0 = c.towelOff - 0.42, pl = ramp(t, p0, p0 + 1.3), e0 = x.word("L18", "empty.") + 0.12, eu = ramp(t, e0, e0 + 1.75), la = er(t, c.towelOff + 1.2, c.towelOff + 1.7), ha = la * (0.35 + 0.65 * (1 - er(t, x.t1 - 0.7, x.t1))), shake = ha * Math.abs(Math.sin((t - x.t0) * 11.5)), lamp = er(t, x.t0 + 0.12, x.t0 + 0.3);
   const away = (u) => (u <= 0 || u >= 1 ? 0 : er(u, 0.01, 0.045) * (1 - er(u, 0.93, 0.97)));      // the arm goes up: the cloth is pulled flat, the dents come back when the hand is on the wheel again
   const free = pl > 0 && pl < 1 ? { do: "pull", u: pl, fly: false } : eu > 0 && eu < 1 ? { do: "eyes", u: eu } : undefined, up = er(t, x.t0 + 0.1, x.t0 + 0.35);
-  return K.frontIn({ t, mood: "hope", drive: 0, mirror: pl > 0.83 ? "empty" : "towel", pull: ramp(pl, 0.29, 0.7), pressed: 0.7 * (1 - away(pl)) * (1 - away(eu)), taxi: { lamp: 0.95 * lamp, warm: 0.45 + 0.35 * lamp, towelSince: 9 }, cam: push(t, x, 1.045, 1.0, [560, 620]),
-    him: { free, mirror: { x0: 20, x1: 1000, y0: 262, y1: 738 }, dashAt: [330, 2060], expr: expr(t, [[0, "dread"], [c.towelOff + 0.25, "eyesUp", 0.25], [c.towelOff + 0.95, "relief", 0.35], [c.towelOff + 1.35, "laughCry", 0.4]]), talk: x.talk("L19", t), sweat: 0.6, tear: 0.5 * er(t, e0 - 0.3, e0 + 0.6) * (1 - er(t, e0 + 0.9, e0 + 1.1)), headPitch: -9 * up * (1 - la) + 7 * er(t, e0, e0 + 0.4) * (1 - er(t, e0 + 1.3, e0 + 1.8)) + 2.5 * shake, headRoll: -4 * la * Math.sin((t - x.t0) * 2.3) , headYaw: -9 * er(t, p0 + 0.1, p0 + 0.45) * (1 - er(t, p0 + 0.9, p0 + 1.3)), shrug: 0.45 * (1 - er(t, c.towelOff + 0.7, c.towelOff + 1.3)) + 0.3 * shake, lean: 0.12 * la, blink: la > 0.3 ? 0 : blinkAt(t, 3) } });
+  return K.frontIn({ t, mood: "hope", drive: 0, mirror: pl > 0.83 ? "empty" : "towel", pull: ramp(pl, 0.29, 0.63), pressed: 0.7 * (1 - away(pl)) * (1 - away(eu)), taxi: { lamp: 0.95 * lamp, warm: 0.45 + 0.35 * lamp, towelSince: 9 }, cam: push(t, x, 1.045, 1.0, [560, 620]),
+    him: { dashClip: true, free, mirror: { x0: 20, x1: 1000, y0: 262, y1: 738 }, dashAt: [330, 2060], expr: expr(t, [[0, "dread"], [c.towelOff + 0.25, "eyesUp", 0.25], [c.towelOff + 0.95, "relief", 0.35], [c.towelOff + 1.35, "laughCry", 0.4]]), talk: x.talk("L19", t), sweat: 0.6, tear: 0.5 * er(t, e0 - 0.3, e0 + 0.6) * (1 - er(t, e0 + 0.9, e0 + 1.1)), headPitch: -9 * up * (1 - la) + 7 * er(t, e0, e0 + 0.4) * (1 - er(t, e0 + 1.3, e0 + 1.8)) + 2.5 * shake, headRoll: -4 * la * Math.sin((t - x.t0) * 2.3) , headYaw: -9 * er(t, p0 + 0.1, p0 + 0.45) * (1 - er(t, p0 + 0.9, p0 + 1.3)), shrug: 0.45 * (1 - er(t, c.towelOff + 0.7, c.towelOff + 1.3)) + 0.3 * shake, lean: 0.12 * la, blink: la > 0.3 ? 0 : blinkAt(t, 3) } });
 };
 
 // 21: the white lamp dies; a beat; then the metal round it folds inward by itself, four jerks. Behind the glass he starts up; his door opens
@@ -57,8 +57,10 @@ S["21"] = (t, x) => {
 S["22"] = (t, x) => {
   const c = x.cues, w = (n) => x.word("L21", n), a = w("shoe."), k = w("knows"), ey = er(t, a - 0.3, a - 0.1), hd = er(t, a - 0.18, a + 0.3), kn = er(t, k, k + 0.5), g = er(t, k - 0.2, k + 1.2);
   const grow = () => OUT.grow([[1010, 1530], [930, 1560], [850, 1512], [770, 1470], [690, 1476], [610, 1540], [560, 1622]], 40, 13, lerp(0.34, 1, g), { iw: 6, seed: 23, t });
-  return K.shoe({ t, world: { beam: 0.93 + 0.07 * Math.sin(t * 9.1) * Math.sin(t * 2.3) }, grow, cam: push(t, x, 1.03, 1.13, [830, 900]),
-    him: { expr: expr(t, [[0, "puzzled"], [a - 0.05, "dread", 0.35], [k, "knows", 0.45]]), headYaw: keyed(t, [[x.t0, -30], [a - 0.18, -30], [a + 0.3, -15]]), headPitch: lerp(7, 20, hd) + 4 * kn, headRoll: -5 * kn, look: [lerp(-0.7, -0.35, ey), lerp(0.2, 0.75, ey)], shrug: 0.55 * (1 - kn), breath: 1.3 - 0.9 * kn, blink: t > a + 0.4 ? 0 : blinkAt(t, 3) } });
+  // the street, the car and he stand 1.27 x nearer than the plan; the yellow lamp shines up into his face. On "knows": brows up in the middle, corners down, the eyes close for a moment
+  const Z = 1.27, P = [985, 1330], L = [P[0] + Z * (290 - P[0]), P[1] + Z * (994 - P[1])], bm = 0.93 + 0.07 * Math.sin(t * 9.1) * Math.sin(t * 2.3), shut = er(t, k + 0.12, k + 0.34) * (1 - er(t, k + 0.72, k + 0.98));
+  return K.shoe({ t, near: Z, nearAt: P, world: { beam: bm, lampAt: L, lampK: Z }, grow, cam: push(t, x, 1.0, 1.08, [900, 1000]),
+    him: { expr: expr(t, [[0, { name: "puzzled", mx: 0, ms: -0.6 }], [a - 0.05, "dread", 0.35], [k, { name: "knows", ms: -1.35, mo: 0.004, mr: 0, mw: 0.92, bi: 0.074, bo: -0.04, wr: 1, nl: 1 }, 0.4]]), headYaw: keyed(t, [[x.t0, -30], [a - 0.18, -30], [a + 0.3, -20]]), headPitch: lerp(4, 11, hd) + 5 * kn, headRoll: -5 * kn, look: [lerp(-0.7, -0.35, ey), lerp(0.2, 0.75, ey)], shrug: 0.55 * (1 - kn), breath: 1.3 - 0.9 * kn, under: 0.95 * bm, wet: 0.4, tear: 0.35 * er(t, k + 0.7, x.t1), blink: Math.max(shut, t > a - 0.1 ? 0 : blinkAt(t, 3)) } });
 };
 
 // 23: that night, three quick pictures
@@ -69,8 +71,9 @@ S["23b"] = (t, x) => {
 };
 S["23c"] = (t, x) => {
   const c = x.cues, s = t - x.t0, on = t >= c.dress && t < c.bang, way = 26 * s + 9 * s * s;
-  const hang = (W) => { if (!on) return ""; const d = W.at("dress"), z = 1 + 0.35 * ramp(t, c.dress, c.bang), k = (d.h * 1.18 / 5.85) * z; return K.womanBody("blink", { x: d.x - 20, y: d.y + 60 - 5.33 * k, k, t }).svg + scr(glow(d.x, d.y - 200, 420, 520, E.yellowL, 0.5)); };
-  return K.out({ t, mood: "past", street: "RACE_BEAM", world: { way }, hang, mirror: "open", drive: 1, steer: keyed(s, [[0, -7], [0.7, 6], [1.3, -4], [1.46, on ? 13 : -4]]), taxi: { old: true, reflect: false, phone: false, track: way, towelSince: 0 }, him: { grip: 0.7 }, cam: [1.02 + 0.05 * (s / 1.6) ** 2, [560, 1000], [4 * Math.sin(t * 19), 5 * Math.sin(t * 25)], 1.1 * Math.sin(s * 3.1)] });
+  // four frames: she stands ON the road, solid, white in both lamps, arms thrown up, the face seen
+  const lit = (W) => { if (!on) return ""; const d = W.at("dress"), z = 1 + 0.28 * ramp(t, c.dress, c.bang), k = (d.h * 1.1 / 5.85) * z, Y = d.y + 78, w = K.womanBody("blink", { face: true, x: d.x - 20, y: Y - 5.33 * k, k, t, expr: "shock", look: [-0.1, 0.35], blink: 0, roll: 5, wet: 0.3, rim: E.yellowL }), sh = `<ellipse cx="${r1(d.x - 14)}" cy="${r1(Y - 0.02 * k)}" rx="${r1(1.0 * k)}" ry="${r1(0.12 * k)}" fill="${E.ink}" opacity=".55"/>`; return scr(glow(d.x, d.y - 230, 460, 560, E.yellowL, 0.45)) + sh + K.lampLit(w.svg, { x: d.x, w: 2.4 * k, y0: Y, y1: Y - 6.7 * k, a: 0.9 }); };
+  return K.out({ t, mood: "past", street: "RACE_BEAM", world: { way }, lit, mirror: "open", drive: 1, steer: keyed(s, [[0, -7], [0.7, 6], [1.3, -4], [1.46, on ? 13 : -4]]), taxi: { old: true, reflect: false, phone: false, track: way, towelSince: 0 }, him: { grip: 0.7 }, cam: [1.02 + 0.05 * (s / 1.6) ** 2, [560, 1000], [4 * Math.sin(t * 19), 5 * Math.sin(t * 25)], 1.1 * Math.sin(s * 3.1)] });
 };
 
 // 24: what his mirror saw. The camera HOLDS. She lifts one hand; his hands grip, the road falls away; the rain takes her

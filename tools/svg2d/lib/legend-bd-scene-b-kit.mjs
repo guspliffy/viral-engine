@@ -51,12 +51,12 @@ export function frontIn(s) {
   }
   return shot(s, R.back + her + R.mid + (d ? R.wrap(man(d)) : "") + R.front + (d ? R.wrap(d.hands) : "") + R.light);
 }
-// OUT.  world = fields of outside(); street = a name of outside(); hang = svg between the world and the glass; him = driver("handsPast")
+// OUT.  world = fields of outside(); street = a name of outside(); hang = svg between the world and the glass; lit = the same, but over the light of the lamps (a solid body the beam falls ON); him = driver("handsPast")
 export function out(s) {
   const view = s.street ?? "OUT_TREE"; open(s.mood ?? OUT.MOOD[view]); const W = OUT.outside(view, s.t, { ...s.world });
   const R = BT.inside("OUT", s.t, { drive: s.drive ?? 1, mirror: s.mirror, steer: s.steer, flash: s.world?.flash, ...s.taxi });
   const d = DR.driver("handsPast", { t: s.t, grip: 1, hands: [R0(R, s, "handL"), R0(R, s, "handR")], ...s.him });
-  return shot(s, W.back + W.mid + (s.hang ? s.hang(W) : "") + W.light + R.back + R.mid + R.front + R.wrap(d.back + d.body + d.front + d.hands) + R.light + (s.over ?? ""));
+  return shot(s, W.back + W.mid + (s.hang ? s.hang(W) : "") + W.light + (s.lit ? s.lit(W) : "") + R.back + R.mid + R.front + R.wrap(d.back + d.body + d.front + d.hands) + R.light + (s.over ?? ""));
 }
 // MIRROR of that night (24).  away 0..1, u 0..1 = the small figure lifts her hand, grip, hands
 export function past(s) {
@@ -92,7 +92,9 @@ export function nose(s) {
 export function shoe(s) {
   open(s.mood ?? OUT.MOOD.SHOE); const W = OUT.outside("SHOE", s.t, { beam: 1, ...s.world }), h = W.at("head"), c = W.at("dentHand");
   const d = DR.driver("stand", { x: h.x, y: h.y, k: h.k, dent: [c.x, c.y], yaw: -30, headPitch: 14, t: s.t, expr: "knows", wet: 0.6, rim: E.rimWarm, blink: blinkAt(s.t, 3), ...s.him });
-  return shot(s, W.back + man(d) + d.hands + W.mid + (s.grow ? s.grow() : "") + W.front + W.light);
+  // near = street, car and man nearer than the plan (1.25 x), the shoe and its roots stay: the roots in front cover the seam
+  const z = s.near ?? 1, N = (q) => (z === 1 ? q : G(`translate(${r1(s.nearAt[0])} ${r1(s.nearAt[1])}) scale(${z}) translate(${r1(-s.nearAt[0])} ${r1(-s.nearAt[1])})`, q));
+  return shot(s, N(W.back + man(d) + d.hands) + W.mid + (s.grow ? s.grow() : "") + W.front + (W.lamp ? N(W.lamp) : "") + W.light);
 }
 // REVEAL (25).  part 0..1, light 0..1 her eye, grip 0..1 her hand on the curtain, talk (her roots), him
 export function reveal(s) {
@@ -109,6 +111,8 @@ export function pov(s) {
 }
 // a warm edge behind something dark: the same drawing in one flat colour, shifted toward the light and drawn under it
 export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
+// lamps from below on a figure: the same drawing as a mask, a hard warm light in two steps that ends at `y1` (upper edge). The body stays solid, ink and black hair stay black
+export function lampLit(svg, { x, y0, y1, w, col = E.yellowL, a = 0.7 }) { const m = BD.uid("lm"), g = BD.uid("lg"), flat = svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#([0-9a-fA-F]{6})"/g, (_, p, c) => `${p}="${parseInt(c.slice(0, 2), 16) + parseInt(c.slice(2, 4), 16) < 130 ? "#000" : "#fff"}"`); return `${svg}<mask id="${m}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">${flat}</mask><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(y1)}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset=".55" stop-color="${col}" stop-opacity="${r2(a * 0.62)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><g mask="url(#${m})" style="mix-blend-mode:screen"><rect x="${r1(x - w)}" y="${r1(y1)}" width="${r1(2 * w)}" height="${r1(y0 - y1)}" fill="url(#${g})"/></g>`; }
 // TURN (27): his face, very big.  him, light = [x, y, a] the yellow light that wanders over it
 export function turn(s) {
   open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { skip: [{ x: 540, y: 900, rx: 400, ry: 540 }], ...s.world }), h = V.TURN.heads.driver;

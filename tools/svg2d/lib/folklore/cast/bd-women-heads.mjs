@@ -5,7 +5,7 @@
 //     draw: h.back (hair behind the body), body with neck, h.front
 //     expr: a name | { from, to, u } (always for a change) | { name, ...fields of B0 }
 //       GIRL_EXPR  happy (smile) calls (12: mouth open, calls Papa) curious (14: eyes past the camera, down to the small picture) delighted (15) worried (17 start) sad (17 end) puzzled (30)
-//       WOMAN_EXPR sad (always the start) waveKind (15) crying (17: tears run by themselves) pleads (28 start) forgives (28 end, brows let go)
+//       WOMAN_EXPR sad (always the start) waveKind (15) crying (17: tears run by themselves) pleads (28 start) forgives (28 end, brows let go) shock (23c: for four frames)
 //     girl only:  crown 0..1 (paper crown, 1 = on; default 1), near 0..1 (30: nose almost on the camera, wide angle)
 //     woman only: tears 0..1 (default from expr), wet 0..1 (drops on the skin, default .8), leaf 0..1 (default 1), long 0..1 (length of the front locks, default 1), rim: colour | false (light edge on the hair, default E.rimIce)
 //     past: (t) => ({ x, y, roll, yaw }) = the same head earlier: hair and crown lag behind it (without: slow sway only)
@@ -32,6 +32,7 @@ export const GIRL_EXPR = {
   puzzled: { open: 1.0, iris: 1.08, mo: .014, ms: -.05, mw: .56, mr: .7, bi: .012, bo: .01, ba: .012, skew: 1.6, teeth: 0 },
 };
 export const WOMAN_EXPR = {
+  shock: { open: 1.42, low: -.14, bi: .05, bo: .018, ms: -.35, mo: .06, mw: .8, wet: .4, bl: .1, teeth: 0 },
   sad: { open: .92, bi: .026, bo: -.008, ms: -.2, wet: .5, bl: .5 }, waveKind: { open: .92, low: .06, bi: .022, bo: 0, ms: .1, mw: .98, wet: .5, bl: .75 }, crying: { open: .78, low: .16, bi: .04, bo: -.014, kn: .006, ms: -.5, mw: .94, mo: .004, wet: 1, tears: 1, bl: .8, ly: .12 },
   pleads: { open: 1.05, bi: .036, bo: -.006, ms: -.3, mo: .012, mw: .86, wet: .9, bl: .5, teeth: 0 }, forgives: { open: .9, low: .05, bi: -.002, bo: .002, ms: .12, mw: .96, wet: .9, bl: .75 },
 };
