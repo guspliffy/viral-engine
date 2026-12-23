@@ -30,7 +30,7 @@ const clipTo = (pts, svg) => { const id = BD.uid("cb"); return `<clipPath id="${
 const man = (d) => d.back + d.body + d.front;
 
 // ================================================================= INSIDE
-// FRONT_IN (1, 11, 12, 20, 31).  mirror "open" | "towel" | "empty", light 0..1 (her eye), who "lady" | "both" (31), driver false (31), pressed 0..1 (12), taxi: more fields of inside() (towelU, towelSince, towelOff, warm, lamp ...)
+// FRONT_IN (1, 11, 12, 20, 31).  mirror "open" | "towel" | "empty", light 0..1 (her eye), who "lady" | "both" (31), driver false (31: he and she in the mirror, the beam starts at her eye there), pressed 0..1 (12), taxi: more fields of inside() (towelU, towelSince, towelOff, warm, lamp ...)
 export function frontIn(s) {
   open(s.mood ?? "night"); const light = s.light ?? 1, open_ = (s.mirror ?? "open") === "open", here = s.driver !== false;
   const two = s.who === "both", lady = two ? { x: 398, y: 482, k: 384, ...s.her } : { ...V.FRONT_IN.heads.lady, ...s.her };
@@ -148,7 +148,7 @@ export const FRAMES = {
   F31: ["31 FRONT_IN", () => frontIn({ t: 1, drive: 0, driver: false, who: "both" })],
   F29: ["29 DOOR", () => door({ t: 1, world: { car: { backDoor: 0.8 } } })],
   H0: ["28 give 0", () => hand({ t: 1, give: 0, close: 0, step: 0 })], H5: ["28 give .55", () => hand({ t: 1, give: 0.55, close: 0, step: 0.5 })], H8: ["28 give .8", () => hand({ t: 1, give: 0.8, close: 0, step: 1 })],
-  F09a: ["9 MIRROR seat", () => mirror({ t: 0.6, what: "seat" })], F14b: ["14b SMALL", () => small({ t: 1, woman: { expr: "sad" } })], F15b: ["15b wave", () => small({ t: 1.2, woman: { u: 1, expr: "waveKind" } })], F16: ["16 PROFILE", () => profile({ t: 1, press: 1, headYaw: -14, look: [-1, 0] })],
+  F09a: ["9 MIRROR seat", () => mirror({ t: 0.6, what: "seat" })], F14b: ["14b SMALL", () => small({ t: 1, woman: { expr: "sad" } })], F15b: ["15b wave", () => small({ t: 1.2, woman: { u: 1, expr: "waveKind" } })], F15c: ["15 PHONE wave", () => phone({ t: 1.2, mood: "wrong", phone: { girl: { pose: "wave", u: 1, expr: "delighted" }, small: { womanOpts: { u: 1, expr: "waveKind" } } } })], F16: ["16 PROFILE", () => profile({ t: 1, press: 1, headYaw: -14, look: [-1, 0] })],
   F18: ["18 OUT_TREE", () => out({ t: 1, street: "OUT_TREE", world: { near: 0.9, flash: 0.6 }, mirror: "towel" })], F21: ["21 NOSE dent", () => nose({ t: 3, mirror: "empty", him: { expr: "puzzled", towel: "none" }, world: { way: 0, rain: 0.32, car: { right: "dead", lightR: 0, dent: 1 } } })],
   F24: ["24 PAST", () => mirror({ t: 1, what: "past", away: 0.12 })], F26: ["26 POV", () => pov({ t: 1 })],
 };

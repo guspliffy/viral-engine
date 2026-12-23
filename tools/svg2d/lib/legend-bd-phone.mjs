@@ -16,6 +16,7 @@
 // ===================================================================
 import * as BD from "./legend-bd-look.mjs";
 import * as BP from "./legend-bd-plan.mjs";
+import { domeLamp } from "./legend-bd-props.mjs";
 import { girlBody, womanBody } from "./folklore/cast/bd-women.mjs";
 import { girlHead } from "./folklore/cast/bd-women-heads.mjs";
 import { curve, brush } from "./folklore/cast/kun-heads.mjs";
@@ -79,7 +80,7 @@ export function smallPicture(t, o = {}) {
   const X = (x, y) => [h.x + x * k + sh.x * z * .5, h.y + y * k + sh.y * z * .5], pp = (L) => L.map(([x, y]) => X(x, y)), w = Math.max(3, .019 * k), cold = (c, u = .3) => mix(c, "#0b1d20", u); let s = "";
   s += F(box(b.x0, b.y0, b.x1, b.y1), cold(M.roof, .1));
   // roof lining, rear window with the street running away in it
-  s += F(P(pp([[-2.4, -3], [2, -3], [2, -1.02], [.9, -1.08], [-1.7, -1.08], [-2.4, -1]])), cold(M.roofS, .1)) + F(P(pp([[-2.4, -1.16], [2, -1.16], [2, -1.08], [-2.4, -1.08]])), M.roofL, .35);
+  s += F(P(pp([[-2.4, -3], [2, -3], [2, -1.02], [.9, -1.08], [-1.7, -1.08], [-2.4, -1]])), cold(M.roofS, .1)) + F(P(pp([[-2.4, -1.16], [2, -1.16], [2, -1.08], [-2.4, -1.08]])), M.roofL, .35) + (full ? I("M-20,300Q540,246 1100,300", 6) + `<path d="M-20,312Q540,258 1100,312" fill="none" stroke="${M.roofL}" stroke-width="5" opacity=".6"/>` + domeLamp(470, 130, 250, .25) + F(oval(830, 170, 110, 60, 9, 7, .2), M.roofL, .22) : "");
   const rw = P(pp([[-1.62, -.86], [-1.45, -.98], [.62, -.98], [.76, -.86], [.8, -.3], [-1.66, -.3]])); let g = F(rw, cold(M.win, .1)) + F(S(pp([[-1.7, -.55], [-1.2, -.7], [-.6, -.62], [0, -.72], [.9, -.6], [.9, -.2], [-1.7, -.2]]), [0, 4, 5, 6]), cold(M.sky, .2), .8);
   for (let i = 0; i < 4; i++) { const v = (t * .32 * dr + i / 4 + .1) % 1, e = v * v, sd = i % 2 ? 1 : -1, p = X(-.42 + sd * (1.15 - 1.02 * e), -.62 - .16 * (1 - e)); g += F(oval(p[0], p[1], k * .15 * (1.1 - e), k * .13 * (1.1 - e), 8, i, .2), E.street, .28 * Math.sin(Math.PI * v)) + F(oval(p[0], p[1], k * .045 * (1.2 - e), k * .045 * (1.2 - e)), mix(E.street, "#ffffff", .4), .8 * Math.sin(Math.PI * v)); }
   let rn = ""; for (let i = 0; i < 16; i++) { const v = (t * (1.3 + .5 * hash(i)) + hash(i * 4.1)) % 1, p = X(-1.6 + i * .155 + .08 * hash(i * 7), -1.1 + v * .95); rn += `M${r1(p[0])} ${r1(p[1])}l${r1(-.03 * k)} ${r1(.12 * k)}`; } g += `<path d="${rn}" stroke="${E.drop}" stroke-width="${r1(.009 * k)}" opacity=".45" stroke-linecap="round"/>`; s += clip(rw, g) + I(rw, w * .8);

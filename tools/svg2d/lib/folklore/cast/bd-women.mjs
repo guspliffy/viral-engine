@@ -6,7 +6,7 @@
 //     "bed"   sits on her bed, legs folded, one hand (screen left) on the blanket          "wave"  u 0..1 the other hand comes up; it waves by itself by t (about 2 strokes a second)
 //     "drop"  17: starts as wave u 1, u 0..1 the hand sinks into her lap, shoulders and head fall      "lean"  30: u 0..1 nearer to the camera (k grows to 1.22 x, y sinks a little), one arm comes at us: she holds the phone herself
 //   const w = womanBody(pose, { ...same, tears, wet, leaf, rim, long })
-//     "behindHim" small picture, upper body (whole: true = with the skirt, for the full frame); u 0..1: one hand comes up to her collar (screen left) and waves very small, shy       draw the driver OVER her
+//     "behindHim" small picture, upper body (whole: true = with the skirt, for the full frame); u 0..1: one open hand comes up beside her cheek (screen left) and waves very small, shy       draw the driver OVER her
 //     "stand"  28: weight on the shod foot (screen right), the other foot bare, water drops off the hem. u 0..1: the short sleeve on SCREEN LEFT lifts toward him; NO arm in it: A1's root forearm starts at at.sleeve
 //              root: false draws her own arm there instead (hanging)
 //     "road"   24: half lying on the wet road, on one elbow; u 0..1 lifts one hand (it sinks a little by itself, tired). k 14 .. 120        x, y = head
@@ -134,7 +134,7 @@ export function womanBody(pose, o0 = {}) {
   const W = (st) => (x, y, z) => { const h = solved(st).J.head; return [h[0] + x, h[1] + y, h[2] + z]; };
   if (pose === "behindHim") {
     const st = standing(P, { t, yaw: o.bodyYaw ?? 6, pose: { root: [0, p.hip - .014, 0], breath: br, breathAmp: .02, bend: 3 } }), w = W(st), h = hanging(st, "R", {}), wv = Math.sin(t * 7.2) * sm(.6, 1, u) * (.55 + .45 * Math.sin(t * 1.1 + 1)), g = (-10 + 9 * wv) * Math.PI / 180;
-    if (u > 0) { const up = within(st, "R", { p: w(-.4 + .02 * wv, -.8, .62), aim: [Math.sin(g), Math.cos(g), .12], palm: [.12, 0, 1], pose: "palm", pole: [.55, -1, -.1] }); blendReach(st, "R", h, up, u, { arc: 0, via: [-.1, 0, .3], aimVia: [0, .1, 1] }); } st.covered = !o.whole;   // only the upper body is in the picture
+    if (u > 0) { const up = within(st, "R", { p: w(-.52 + .03 * wv, -.5, .55), aim: [Math.sin(g), Math.cos(g), .12], palm: [.12, 0, 1], pose: "palm", pole: [.55, -1, -.1] }); blendReach(st, "R", h, up, u, { arc: 0, via: [-.1, 0, .3], aimVia: [0, .1, 1] }); } st.covered = !o.whole;   // only the upper body is in the picture
     S = stage(st, { ...o, y: o.y + .008 * k * br }, "woman");
   } else if (pose === "stand") {
     // her left foot (screen right, shod) carries her; the bare one rests a little forward, heel light
