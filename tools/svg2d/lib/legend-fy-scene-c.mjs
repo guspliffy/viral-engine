@@ -90,12 +90,19 @@ export function row(t, s) {
   return G(FP.cam(s.z, [500, 800]), sea.back + sea.mid + G(b.bob, b.back + b.mid + b.wet(scene(f.people, f.solids, c).svg, { x: h.x, hw: 150 }) + b.front) + sea.front + scr(sea.light + b.light));
 }
 // ================================================================ SHORE (27, 29)
-const RUN = 1.0;
-export function beach(t, s) { // s { warm, nt (the clock of her run), gap, pose, u, n, sea (0..1), noDad }
-  const h = V.SHORE.heads, o = { warm: s.warm, alone: s.alone }, S = SH.shore("SHORE", t, o), rm = SH.rimFrom("SHORE", o), m = make("n27", () => FM.runSurf({ a: NAMI, stop: RUN })), c = make("cn27", () => aimCam(m, RUN + 1.2, h.nami)), f = m.at(s.nt), tip = spot(c, f.at.tip), q = s.sea === undefined ? null : SH.closeSea(t, { u: s.sea });
+const RUN = 1.05, SEAY = 1440;
+const wavy = (y, t) => Array.from({ length: 13 }, (_, i) => `${i * 100 - 60} ${(y + 5 * Math.sin(i * 1.3 + t * 3.1) + 3 * Math.sin(i * 2.9 - t * 2.2)).toFixed(1)}`).join("L");
+// he tips over BACKWARDS: p 0 kneels .. 1 lies on the water .. 1.6 is under it. His knees shoot forward under the surface, his face stays with her
+function fallOf(p, h) { const v = clamp(p) ** 1.55, th = 64 * v + 14 * clamp((p - 1) / 0.6), hx = lerp(h.x, 988, v ** 0.9), hy = lerp(h.y, SEAY - 130, v ** 1.35) + 560 * clamp((p - 0.94) / 0.66) ** 1.3; return { th, hx, hy, tr: `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${th.toFixed(2)}) translate(${-h.x} ${-h.y})`, roll: -34 * v, cx: lerp(h.x, 800, v), hw: lerp(190, 300, v) }; }
+export function beach(t, s) { // s { warm, nt (the clock of her run), gap, up (0..1 his hand comes up), pose, u, n, fall (0..1.6), sea (0..1), noDad, face, z, at, drift, splashAt }
+  const h = V.SHORE.heads, m = make("n27", () => FM.runSurf({ a: NAMI, stop: RUN })), c = make("cn27", () => aimCam(m, RUN + 1.6, h.nami)), f = m.at(s.nt), tip = spot(c, f.at.tip), end = make("tip27", () => spot(c, m.at(RUN + 1.2).at.tip)), q = s.sea === undefined ? null : SH.closeSea(t, { u: s.sea, x: 830 });
+  const F = s.fall > 0 ? fallOf(s.fall, h.father) : null, nx = spot(c, f.people[0].pose.root ? [f.people[0].pos[0], 0, f.people[0].pos[2] + f.people[0].pose.root[2]] : [0, 0, 0])[0], o = { warm: s.warm, bodies: [[nx, 168 * clamp((nx + 60) / 160)], ...(s.noDad ? [] : [[F ? F.cx : h.father.x, F ? F.hw : 190]])] }, S = SH.shore("SHORE", t, o), rm = SH.rimFrom("SHORE", o);
   for (const p of f.people) { p.rim = rm; if (s.face) p.face = { ...p.face, ...s.face }; }
-  const nami = scene(f.people, f.solids, c).svg, d = s.noDad ? "" : father(s.pose, { t, x: h.father.x, y: h.father.y, k: h.father.k, u: s.u, n: s.n ?? 0, rise: s.rise ?? 1, hand: [tip[0] + s.gap, tip[1] + 4], look: [-0.8, 0.05], sorrow: 0.7, soft: s.soft ?? 0.5, rim: { ...rm, side: -1 } }).svg;
-  return { svg: G(FP.cam(s.z, s.at ?? [545, 1010], s.drift), S.back + S.mid + (q ? q.back : "") + (s.fall ? s.fall(d) : d) + nami + S.front + (q ? q.front : "") + scr(S.light)), tip };
+  const nami = scene(f.people, f.solids, c).svg, up = s.up ?? 1, hand = up >= 1 ? [tip[0] + s.gap, tip[1] + 6] : [lerp(h.father.x - 190, end[0] + s.gap, up), lerp(h.father.y + 470, end[1] + 6, up) - 60 * Math.sin(Math.PI * up)];
+  let d = s.noDad ? "" : father(s.pose, { t, x: h.father.x, y: h.father.y, k: h.father.k, u: s.u, n: s.n ?? 0, rise: s.rise ?? 1, hand, look: [-0.8, 0.05], sorrow: 0.7, soft: s.soft ?? 0.5, roll: F ? F.roll : undefined, rim: { ...rm, side: -1 } }).svg;
+  if (d) { const id = FY.uid("w"); d = `<clipPath id="${id}"><path d="M-60 -300H1140V${SEAY}L${wavy(SEAY + (F ? 8 : 40), t).split("L").reverse().join("L")}Z"/></clipPath><g clip-path="url(#${id})">${G(F?.tr, d)}</g>`; }
+  const hit = s.splashAt !== undefined && t > s.splashAt ? op(1 - soft(0.3, 0.5, t - s.splashAt), SEA.splash(t, { x: 930, y: SEAY - 6, k: 210, t0: s.splashAt, gold: 0.1, seed: 4 })) : "";
+  return { svg: G(FP.cam(s.z, s.at ?? [545, 1010], s.drift), S.back + S.mid + (q ? q.back : "") + d + nami + S.front + hit + (q ? q.front : "") + scr(S.light)), tip, gap: hand[0] - tip[0] };
 }
 // ================================================================ FACE_G at the shore (28c)
 export function granFace(t, s) {
@@ -138,11 +145,11 @@ const D = {
   "26a": (e, T) => dad(e, { pose: "bail", u: bailPhase(e, FP.SCOOPS[26]), dips: [-0.5, ...FP.SCOOPS[26]], n: lerp(4, 9, soft(0.2, 1.7, e)), rise: 1, look: [-0.3, 0.1], z: 1 + 0.05 * e / T, crowd: 1, warm: 0.25 }),
   "26b": (e, T, x) => { const L = x.cues.lights3, i = L.filter((q) => x.t0 + e >= q - 1e-6).length - 1, s = SEA.sea("LIGHTS", e, { lanterns: FP.LANTERNS[26][Math.max(0, i)] }); return G(FP.cam(1 + 0.03 * (e % 0.3667)), s.back + s.mid + s.front + scr(s.light)); },
   "26c": (e, T) => row(e, { water: lerp(0.72, 0.15, soft(0, T, e)), z: 1 + 0.04 * e / T }),
-  27: (e, T) => beach(e, { warm: 1, nt: e + 0.35, gap: lerp(60, 14, soft(1.0, 3.2, e)), pose: "kneel", z: 1 + 0.05 * e / T }).svg,
+  27: (e, T, x) => { const go = e + 0.42, st = soft(1.3, 2.9, e); return beach(e, { warm: 1, nt: go, gap: lerp(lerp(120, 66, soft(0.9, 2.1, e)), 48, soft(2.3, 3.2, e)), up: soft(0.25, 1.05, e), pose: "kneel", z: 1 + 0.06 * e / T, face: { talk: x.talk("L23", e + x.t0), expr: "hope", ...(e > 1.2 ? { blink: 0 } : {}) }, soft: 0.5 + 0.4 * st }).svg; },
   "28a": (e, T) => { const w = 1 - soft(0.1, 1.0, e); FY.mood("lamp", "sea", 1 - w); return dad(e, { pose: "front", n: lerp(4, 14, soft(0.1, 1.1, e)), rise: 1, lift: soft(0.3, 0.7, e), look: [-0.2, 0.05], z: 1 + 0.03 * e / T, crowd: soft(0, 0.9, e), palms: 0, warm: w }); },
   "28b": (e, T, x) => { const i = Math.min(2, Math.floor(e / (T / 3))); FY.mood("lamp", "sea", 0.4); const S = SH.boats(i, e); return G(FP.cam(1 + 0.05 * (e % (T / 3)) / (T / 3)), S.back + S.mid + S.front + scr(S.light)); },
   "28c": (e, T) => granFace(e, { z: 1 + 0.04 * e / T }),
-  29: (e, T) => { FY.mood("lamp", "sea", 0.6); const u = clamp((e - 1.0) / 1.1), fall = (s) => s; return beach(e, { warm: 0.15, nt: 3.6 + e, gap: 14, pose: e < 0.75 ? "takeback" : "fall", u: e < 0.75 ? e / 0.75 : (e - 0.75) / 0.8, sea: u, noDad: e > 1.7, alone: e > 1.6, fall, z: 1.05 }).svg; },
+  29: (e, T) => { FY.mood("lamp", "sea", 0.6); const fall = e < 0.72 ? 0 : (e - 0.72) / 0.52; return beach(e, { warm: 0.15, nt: 3.78 + e, gap: 48, pose: "takeback", u: clamp(e / 0.75), fall, n: 5, splashAt: 1.1, sea: e < 1.0 ? undefined : lerp(0.1, 1, (e - 1.0) / 1.1), noDad: fall > 1.6, z: 1.06, face: { expr: { mix: ["hope", "cry", soft(0.35, 1.1, e)] }, tears0: 1, tears: soft(0.3, 1.0, e) } }).svg; },
   30: (e, T) => { const l = 1 - soft(1.2, 2.4, e); FY.mood("lamp", "dark", 1 - l); return listen(e, { lamp: l, out: Math.max(0, e - 2.4), ring: e / 7, z: 1 + 0.03 * e / T }); },
   "31a": (e, T) => findIt(e, { u: clamp(e / 1.35), z: 1 + 0.03 * e / T }),
   "31b": (e, T) => hole(e, { dx: 0, dy: lerp(900, 0, soft(0, 0.45, e)), z: 1 + 0.03 * e / T, face: { expr: "dawn" } }),
