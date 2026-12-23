@@ -129,13 +129,18 @@ const P = {
     const D = DD.lane({ t, view: "FRONT", breath: DEAD.breath(t, { at: 93, stop: c ? C.allTurn : undefined }), big: { x: O.bigFace[0], y: c ? 640 - 40 + 26 * all : O.bigFace[1], k: O.bigFace[2], tilt: c ? 8 * all : keys(t, [[T0, -7], [T0 + 1.9, 5]]) }, ...(c ? { turn: { to: [bA[0] + 60, bA[1] - 60], u: all } } : {}) });
     const wake = (q) => ease(C.eyesOpen[0], C.eyesOpen[1], B(q));
     const her = on("30g" + c, () => stage("oldGive", { a: person("oldgirl"), cross: wood({ worn: 1, wax: 0.3 }), state: (q) => ({ grey: c ? lerp(1, 0.3, wake(q)) : 1, wax: 0.6, snow: 0.8, ...(c ? { face: { expr: { name: "wake", u: wake(q) }, look: [0.55 * wake(q), -0.12 * wake(q)], blink: hump(96.42, 96.58, B(q)) } } : {}), ...rim("left") }) }, gA, { grip })).draw(t - T0);
-    const him = on("30b" + c, () => stage("oldTake", { a: person("oldboy"), over: (q) => (c ? 1 : 0.62 * ease(92.85, 93.95, B(q))), state: (q) => ({ snow: 0, ...(c ? { grey: 0.5, greyWas: 0, greyU: 0.62 * ease(95.1, 96.9, B(q)) } : {}), face: { expr: "oldSmile", look: [-0.45, c ? 0.05 : keys(B(q), [[92.5, 0], [92.8, 0.55], [93.2, 0.5]])], blink: c ? hump(95.95, 96.12, B(q)) : hump(92.42, 92.58, B(q)) }, ...rim("right") }) }, bA, { grip })).draw(t - T0);
+    const him = on("30b" + c, () => stage("oldTake", { a: person("oldboy"), clasp: true, over: (q) => (c ? 1 : 0.6 * ease(92.75, 93.48, B(q))), state: (q) => ({ snow: 0, ...(c ? { grey: 0.5, greyWas: 0, greyU: 0.62 * ease(95.1, 96.9, B(q)) } : {}), face: { expr: "oldSmile", look: [-0.45, c ? 0.05 : keys(B(q), [[92.5, 0], [92.8, 0.55], [93.2, 0.5]])], blink: c ? hump(95.95, 96.12, B(q)) : hump(92.42, 92.58, B(q)) }, ...rim("right") }) }, bA, { grip })).draw(t - T0);
     const z = c ? lerp(1.02, 1.07, (t - x.f0) / 1.7) : lerp(1.02, 1.075, (t - x.f0) / 1.93);
     const hid = c ? [[-200, 1310, 350, 2200], [745, 1310, 1300, 2200], [140, 920, 370, 1200], [710, 860, 985, 1150]] : [[0, 1420, 290, 2200], [800, 1330, 1000, 2200], [225, 880, 390, 1040], [720, 860, 860, 1000]];      // under her and under him
-    return cam(t, { z, at: [545, c ? 1020 : 1100] }, cull(L.back, hid) + cull(D.back, hid) + L.mid + (c ? her.svg + him.svg : him.svg + her.svg) + lights(D, t, L, c ? [548, 1500] : grip, 0.8));
+    return cam(t, { z, at: [545, c ? 1020 : 1100] }, cull(L.back, hid) + cull(D.back, hid) + L.mid + clasped(her, him) + lights(D, t, L, c ? [548, 1500] : grip, 0.8));
   },
 };
 
+// 30A, C: him, then her with the cross in front of both, then his forearm and hand once more: they close over hers, on the wood
+function clasped(her, him) {
+  const m = him.at.oldboy, e = m.elbowR, w = m.wristR, g = SC.uid("hi"), c = SC.uid("hc"), d = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, ux = (w[0] - e[0]) / d, uy = (w[1] - e[1]) / d, P = (a, b) => `${r1(e[0] + ux * a - uy * b)} ${r1(e[1] + uy * a + ux * b)}`;
+  return `<g id="${g}">${cull(him.svg)}</g>${cull(her.svg)}<mask id="${c}" maskUnits="userSpaceOnUse" x="-90" y="-90" width="1260" height="2100"><path fill="#fff" d="M${P(0, -92)}L${P(d, -120)}L${P(d + 260, -130)}L${P(d + 260, 130)}L${P(d, 120)}L${P(0, 92)}Z"/></mask><g mask="url(#${c})"><use href="#${g}"/></g>`;
+}
 // ---------- 5, 6  one picture, seven seconds: the brother comes, takes it, the man wakes and runs, the brother sleeps, the cloth comes up behind him
 function evening(t, x) {
   const S = V.EVENING, C = x.cues, T0 = x.T[5], s = t - T0, B = (q) => q + T0, L = lane("EVENING", t), SW = 13.4, six = t >= x.T[6], gM = [525, 1185], gB = [530, 1192], hB = 1.5 * S.boy[2], cB = [gB[0] + Math.sin(0.052) * 0.28 * hB, gB[1] - Math.cos(0.052) * 0.28 * hB];

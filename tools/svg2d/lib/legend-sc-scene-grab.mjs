@@ -12,7 +12,7 @@ import * as FD from "./legend-sc-field.mjs";
 import * as PR from "./legend-sc-props.mjs";
 import * as DEAD from "./folklore/cast/shroud.mjs";
 import * as CU from "./folklore/cast/sc-closeups.mjs";
-import { handAt, cuff } from "./folklore/cast/sc-hands.mjs";
+import { handAt, cuff, rel as relD, stroke as penS } from "./folklore/cast/sc-hands.mjs";
 import { blinkAt } from "./folklore/cast/sc-heads.mjs";
 import { SC_PEOPLE } from "./folklore/base/people/santa-compana.mjs";
 import { stage, slim } from "./folklore/base/people/santa-compana-moves.mjs";
@@ -49,7 +49,7 @@ const place = (o) => { const yaw = o.yaw ?? 0; return { yaw, X: (v) => mv(Ry(yaw
 function shovelOut(o) {
   const a = o.a, P = a.prop, q = P.H / 6.1, l = 4.1 * q - 0.78;
   return { id: "shovelOut", fast: true, dur: 3, at(t) {
-    const { yaw, X } = place(o), d = o.tip(t), hv = o.heave(t), sh = 0.012 * Math.sin(t * 31) * (1 - d), ax = X(unit([-0.1, lerp(-0.42, -0.98, d) + 0.2 * hv, lerp(0.98, 0.8, d)])), top = X([0.1, lerp(2.72, 3.25, d) - 0.12 * hv + sh, lerp(0.12, 0.42, d)]);
+    const { yaw, X } = place(o), d = o.tip(t), hv = o.heave(t), sh = 0.012 * Math.sin(t * 31) * (1 - d), ax = X(unit([-0.1, lerp(-0.42, -0.98, d) + 0.2 * hv, lerp(0.98, 0.8, d)])), top = X([0.1, lerp(2.72, 3.12, d) - 0.12 * hv + sh, lerp(0.12, 0.8, d)]);
     const st = standing(a, { t, yaw, face: { ...o.face(t), blink: blinkAt(t, 3) }, pose: { root: [0, P.hip - 0.12 + 0.03 * d, lerp(-0.12, 0.06, d)], feet: flat(P, P.hw * 1.9), pitch: lerp(-7, 9, d) - 4 * hv, bend: lerp(3, 10, d), twist: 6 * d, legPole: [0.25, 0, 1], head: { nod: lerp(6, 14, d), yaw: -10 + 8 * d, tilt: 5 - 4 * d }, breath: Math.sin(t * 3), breathAmp: 0.03 } });
     const at = (v) => add(top, mul(ax, v)), v2 = 1.15 * q, G = [at(0.04), at(v2)], up = mul(ax, -1), S = shovelOf({ top, axis: ax, l, flat: X([1, 0, 0]), load: 0, grips: G });
     const A = grab("R", G[0], X([0.5, -0.4, 0.75]), add(up, X([0, 0.2, 0])), { swing: 40 }), B = grab("L", G[1], X([-0.5, 0.3, 0.8]), up, { swing: 20 }); for (const [Q, r] of [["R", A], ["L", B]]) { const w = within(st, Q, r); reach(st, Q, w.p, w); }
@@ -61,7 +61,7 @@ function stampBoth(o) {
   const a = o.a, P = a.prop;
   return { id: "stampBoth", fast: true, dur: 3, at(t) {
     const { yaw, X } = place(o), dn = o.down(t), y = o.up(t), late = o.up(t - 0.07), st = standing(a, { t, yaw, face: { ...o.face(t), blink: blinkAt(t, 5) }, pose: { root: [0, P.hip - 0.03 - 0.62 * dn + y * 0.92, -0.16 * dn], feet: Object.fromEntries(SIDES.map((S) => [S, { ball: [sdOf(S) * P.hw * 1.5, y * (S === "L" ? 1.12 : 0.95), 0.47 * P.foot], planted: y < 0.01, pitch: 20 * clamp(y * 3), yaw: sdOf(S) * 14 }])), pitch: 4 + 15 * dn, bend: 6 + 14 * dn, legPole: [0.35, 0, 1], head: { nod: 14 - 4 * dn - 14 * late, tilt: 2 }, breath: Math.sin(t * 7), breathAmp: 0.035 } });
-    const J = solved(st).J; for (const S of SIDES) { const sd = sdOf(S), r = within(st, S, { p: add(J["shoulder" + S], X([sd * (0.34 + 0.55 * late), -0.95 + 0.9 * late + 0.25 * dn, 0.12 + 0.3 * dn - 0.2 * late])), aim: X([sd * (0.25 + 0.7 * late), -0.8 + 0.9 * late, 0.35]), palm: X([-sd * 0.6, -0.3, -0.5]), pose: "fist", pole: [0.9, 0, -0.7] }); reach(st, S, r.p, r); }
+    const J = solved(st).J; for (const S of SIDES) { const sd = sdOf(S), r = within(st, S, { p: add(J["shoulder" + S], X([sd * (0.36 + 0.3 * late), -1.44 + 0.22 * late + 0.1 * dn, 0.16 + 0.12 * dn - 0.1 * late])), aim: X([sd * (0.12 + 0.3 * late), -1, 0.12]), palm: X([-sd, 0, -0.15]), pose: "fist", pole: [0.75, 0, -0.8] }); reach(st, S, r.p, r); }
     return { people: [st], solids: [], track: J.pelvis };
   } };
 }
@@ -168,24 +168,31 @@ function S22B(t, x) {      // her face over her own fist: it opens, one lobe aft
   const c = x.cues, S = V.DAWN, o = c.emptyHand, L = lane("DAWN", t, { mist: 0.5 }), D = DD.empty({ t, u: 1, lie: 1, mist: 0.6 + 0.4 * lin(x.f0, c.mist[1] + 0.3, t), ground: S.cloth }), op = keys([[o - 0.16, 0], [o + 0.42, 1]])(t);
   const girl = on("22B", () => stage("lookHand", { a: person("girl"), u: u(0.75), state: (v) => ({ face: { expr: { from: "worried", to: "empty", u: ease(o + 0.1, o + 0.4, v) }, look: [0.25, 0.75], blink: blinkAt(v + 0.6, 2) }, ...rim("right", "rimDawn") }) }, [440, 690, 500, 24], { hide: { R: true }, t0: o })).draw(t), sh = girl.at.girl.shoulderR;
   // the hand of CU.emptyHand on an arm of its own: the shoulder lies under the shawl (the shawl is laid over it once more), the elbow low at her side
-  const v = (a) => ease(a, a + 0.34, op), ut = { C: v(0.02), B: v(0.14), A: v(0.27), T: v(0.45), palm: v(0.2) }, br = 6 * Math.sin(t * 2.2), H = handAt("girl", "fist", { to: "open", u: (ut.A + ut.B + ut.C) / 3, ut, grip: [660, 1300 + br], by: "palm", k: 540, ang: -34, side: 1, fdir: -26, grey: 0.6, greyTo: 0, greyU: ease(o + 0.25, x.f1 + 0.1, t), owner: "girl.R" });
-  const A = cuff({ who: "girl", from: [sh[0] + 55, sh[1] + 150], via: [232, 1650 + br * 0.5], to: H.at.wrist, k: 500, owner: "girl.R" }), id = SC.uid("sw"), G = SC.uid("gi");
-  const body = `<g id="${G}">${girl.svg}</g>${H.svg}${A.svg}<clipPath id="${id}"><path d="M-60 900H360V1395L300 1445L232 1500L150 1515H-60Z"/></clipPath><g clip-path="url(#${id})"><use href="#${G}"/></g>`;
-  return cam({ z: 1.02 + 0.06 * lin(x.f0, x.f1, t), at: [600, 1200] }, `<g transform="${SP.cam({ z: 1.35, at: [540, 900] })}">${L.back}${D.back}</g>` + L.mid + body + L.front + L.light);
+  const v = (a) => ease(a, a + 0.34, op), ut = { C: v(0.02), B: v(0.14), A: v(0.27), T: v(0.45), palm: v(0.2) }, br = 6 * Math.sin(t * 2.2), H = handAt("girl", "fist", { to: "open", u: (ut.A + ut.B + ut.C) / 3, ut, grip: [622, 1262 + br], by: "palm", k: 455, ang: -34, side: 1, fdir: -26, grey: 0.6, greyTo: 0, greyU: ease(o + 0.25, x.f1 + 0.1, t), owner: "girl.R" });
+  const el = [sh[0] - 26, sh[1] + 352 + br * 0.5], A = cuff({ who: "girl", from: [sh[0] - 14, sh[1] + 150], via: el, to: H.at.wrist, k: 430, wide: 2.3, elbow: el, owner: "girl.R" });
+  // the end of the shawl over the upper arm, with its fringe: it grows out of the shawl on her, so it has no line on top; it begins under the tip of the braid
+  const X = (a, b) => [sh[0] + a, sh[1] + b], le = [X(-76, 84), X(-88, 160), X(-106, 268)], ri = [X(92, 268), X(98, 200), X(96, 140)], hem = [le[2], X(-10, 290), ri[0]], fr = Array.from({ length: 8 }, (_, i) => { const a = i / 7, p = X(lerp(-96, 80, a), 270 + 18 * Math.sin(Math.PI * a)); return `M${Math.round(p[0])} ${Math.round(p[1])}l${(i % 3 - 1) * 5} 44`; }).join("");
+  const flap = `<path d="${fr}" stroke="${E.ink}" stroke-width="32" stroke-linecap="round"/><path d="${fr}" stroke="${M.shawl}" stroke-width="16" stroke-linecap="round"/><path d="${relD([[...X(-80, 124), 1], ...le.slice(1, 2), [...le[2], 1], hem[1], [...ri[0], 1], ri[1], [...ri[2], 1]])}" fill="${M.shawl}"/><path d="${[[-50, 158], [12, 196], [58, 150], [-44, 232], [62, 232]].map(([a, b]) => { const p = X(a, b); return `M${Math.round(p[0])} ${Math.round(p[1] + 17)}v-34m0 34q-3-17-17-26m17 26q3-17 17-26`; }).join("")}" fill="none" stroke="${M.shawlL}" stroke-width="8" stroke-linecap="round"/>` + penS([X(-90, 262), X(-10, 278), X(84, 258)], 7, { col: M.shawlL, a: 0.3, b: 0.3 }) + penS(le, 15, { a: 0.5, b: 0 }) + penS(hem, 15, { a: 0, b: 0 }) + penS(ri, 13, { a: 0, b: 0.9 });
+  const body = girl.svg + H.svg + A.svg + flap;
+  return cam({ z: 1.02 + 0.06 * lin(x.f0, x.f1, t), at: [600, 1200] }, `<g transform="${SP.cam({ z: 1.35, at: [540, 900] })}">${L.back}${D.back}</g>` + L.mid + L.front + body + L.light);      // the mist stays behind her
 }
 
 // ================================================================ 23  THE HUG
 function S23A(t, x) {
+// for the seat: no feet of his own (CU.frontFeet are his feet), arms a little shorter, as we look down on them
+const sitter = () => (cast.sitter ??= (() => { const P = person("boy", false, { feet: { none: true } }); return { ...P, prop: { ...P.prop, ua: 0.9, fa: 0.8 } }; })());
+// bare toes for the side view: four round lobes, lighter than the mud on the foot
+const toesOf = (m) => ({ lobes: true, lobeC: () => { const s = SC.skinOf(0); return { f: SC.mix(s.f, M.mudLit, m), d: SC.mix(s.s, M.mud, m) }; } });
   const c = x.cues, [a, b] = c.sitUp, w = x.word("L20", 1) ?? 65.1, L = lane("HUG.A", t, { mist: 0.25 });
-  const q = on("23A", () => stage("sitUpLane", { a: person("boy", false, { feet: { w: 0.03, h: 0.04, ankle: 0.03, shaft: 0.04 } }), u: (v) => clamp(0.12 + 0.88 * ease(a - 0.02, b, v) + 0.0 * v), look: keys([[w - 0.12, 0], [w + 0.3, 1], [66.0, 1], [66.25, 0.55]]), state: (v) => ({ grey: 0, mud: 0.8, face: { talk: x.talk("L20", v), blink: Math.max(blinkAt(v, 6), Math.sin(Math.PI * lin(b - 0.05, b + 0.13, v)), Math.sin(Math.PI * lin(b + 0.36, b + 0.5, v))), look: [0.3 * (1 - ease(w - 0.1, w + 0.2, v)), 0.7 * ease(w - 0.15, w + 0.12, v)] }, ...rim("right", "rimDawn") }) }, [520, 800, 322, -12], { t0: 65.6 })).draw(t);
+  const q = on("23A", () => stage("sitUpLane", { a: sitter(), prop: -5, knee: true, u: (v) => clamp(0.12 + 0.88 * ease(a - 0.02, b, v) + 0.0 * v), look: keys([[w - 0.12, 0], [w + 0.3, 1], [66.0, 1], [66.25, 0.55]]), state: (v) => ({ grey: 0, mud: 0.8, face: { talk: x.talk("L20", v), blink: Math.max(blinkAt(v, 6), Math.sin(Math.PI * lin(b - 0.05, b + 0.13, v)), Math.sin(Math.PI * lin(b + 0.36, b + 0.5, v))), look: [0.3 * (1 - ease(w - 0.1, w + 0.2, v)), 0.7 * ease(w - 0.15, w + 0.12, v)] }, ...rim("right", "rimDawn") }) }, [520, 800, 322, -12], { t0: 65.6 })).draw(t);
   // his bare feet, big before us; the toes try whether they are his
   const wg = ease(w + 0.25, w + 0.45, t), tw = (i) => wg * (0.5 + 0.5 * Math.sin(t * 15 + i * 2)), up = 60 * (1 - ease(a - 0.02, b, t)), feet = quiet(() => CU.frontFeet({ at: { footR: [300, 0], toeR: [306, 1792 + up], footL: [566, 0], toeL: [568, 1764 + up] }, k: 335, hem: false, mud: 0.5, grey: 0, wig: { L: tw(0), R: tw(1) } }).svg);
   return cam({ z: 1.0 + 0.03 * lin(x.f0, x.f1, t) + 0.13 * ease(w - 0.1, w + 0.8, t), at: [450, 1560] }, L.back + LN.birds(t, { x: 760, y: 330, k: 1, n: 5 }) + L.mid + q.svg + feet + L.front + L.light);
 }
 function S23B(t, x) {
   const c = x.cues, s = t - (c.fly - 0.02), f = ease(0.56, 1.15, s), land = c.fly + 1.1, L = lane("HUG.B", t, { mist: 0.25 });
-  const q = on("23B", () => stage("flyHug", { a: person("girl"), b: person("boy"), state: u({ mud: 0.4 }), stateB: u({ mud: 0.8 }) }, V.HUG.B.boy, { who: 1 })).draw(Math.max(0, s));
-  return cam({ z: 1.02 + 0.07 * ease(0, 1.4, s), at: [540, 1050], d: [0, over(land, t, 13, 4, 7)] }, L.back + LN.birds(t, { x: 300, y: 420 - 160 * ease(land, land + 0.6, t), k: 1, n: 6 }) + L.mid + `<g transform="translate(${(-405 * f).toFixed(1)} ${(-70 * f).toFixed(1)})">${q.svg}</g>` + spray(640, 1600, lin(land - 0.1, land + 0.45, t), 10, 220, 6) + L.front + L.light);
+  const q = on("23B", () => stage("flyHug", { a: person("girl", false, { feet: toesOf(0.1) }), b: person("boy", false, { feet: toesOf(0.3) }), state: u({ mud: 0.2 }), stateB: u({ mud: 0.24 }) }, V.HUG.B.boy, { who: 1 })).draw(Math.max(0, s));
+  return cam({ z: 1.02 + 0.07 * ease(0, 1.4, s), at: [540, 1050], d: [0, over(land, t, 13, 4, 7)] }, L.back + LN.birds(t, { x: 300, y: 420 - 160 * ease(land, land + 0.6, t), k: 1, n: 6 }) + L.mid + `<g transform="translate(${(66 * (1 - ease(0.3, 0.8, s)) - 405 * f).toFixed(1)} ${(-70 * f).toFixed(1)})">${q.svg}</g>` + spray(640, 1600, lin(land - 0.1, land + 0.45, t), 10, 220, 6) + L.front + L.light);
 }
 
 export function draw(shot, t, x) {
