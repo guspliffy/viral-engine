@@ -5,7 +5,7 @@
 //   q = { st, cam, s, J, k, w, T, S (torso marks: phi, ring), n, iOf(h), K, Q (skirt marks), m }
 //            bareLegs: true (leg in the skin's colours under a short skirt)
 //            sock: true (the foot's sock lies over the shin), shorts: { c, from, to, skin, wide } (cloth over the thigh, 0..1 along the leg; the skin starts at `skin`)
-//            seamArt(q, X): what runs on over the hidden waist of a one-piece (a button line, the shade); X = marks from the skirt's 4th ring (0) up to the bodice's 3rd (X.n)
+//            seamArt(q, X): what runs on over the hidden waist of a one-piece (a button line, the shade); X = marks from the skirt's 4th ring (0) up to the bodice's 4th (X.n)
 //   pieces: ringsFor(prop, shape), grow(list, s), SHAPE.man | woman | child, roundCollar, standCollar, vNeck, onArm, sprig, diamonds, loose (long open hair)
 import { propOf, lerp, clamp, add, sub, mul, mv, unit, len, D2R } from "../../kit/skeleton.mjs";
 import { smoothRings, torsoRings, solved, skinOfRings, chainHulls, blob, footSvg, legRings } from "./figure.mjs";
@@ -52,7 +52,7 @@ export function person(spec) {
 function seam(q) {
   const { T, K, cam, k, P } = q;
   const thin = (r, v) => ({ ...r, a: mul(r.a, v), b: mul(r.b, v) }), L = [K[3], K[2], K[1], K[0], T[0], T[1], T[2]], id = uid("s"), D = chainHulls(L.map((r) => ringPts(thin(r, 0.965), cam))).join(""), c = P.top.c;
-  return `<clipPath id="${id}"><path d="${D}"/></clipPath><g clip-path="url(#${id})"><path d="${D}" fill="${mixc(c.f, c.d, 0.62)}"/><path d="${chainHulls(L.map((r) => ringPts(thin(r, 0.985), cam))).join("")}" transform="translate(${f1(0.055 * k * (cam.lt ?? 1))} 0)" fill="${c.f}"/>${P.seamArt ? P.seamArt(q, skinOfRings(L, cam)) : ""}</g>`;
+  return `<clipPath id="${id}"><path d="${D}"/></clipPath><g clip-path="url(#${id})"><path d="${D}" fill="${mixc(c.f, c.d, 0.62)}"/><path d="${chainHulls(L.map((r) => ringPts(thin(r, 0.985), cam))).join("")}" transform="translate(${f1(0.055 * k * (cam.lt ?? 1))} 0)" fill="${c.f}"/>${P.seamArt ? P.seamArt(q, skinOfRings([...L, T[3]], cam)) : ""}</g>`;
 }
 
 // ---------- collars
@@ -129,8 +129,9 @@ export function shawl(q, o) {
   const P = (f, i, out = 0.05) => { const p = S.p3(f, i), c = S.at(i).c, v = sub(p, c), l = len(v) || 1; return cam.px(add(p, mul(v, out / l))).slice(0, 2); }, F = Array.from({ length: 25 }, (_, j) => mid - 92 + j * 184 / 24), lo = F.map((f) => P(f, low(f))), edge = (f) => Array.from({ length: 9 }, (_, j) => P(f, lerp(low(f), n - 0.15, (j + 0.5) / 9), 0.05)), hi = [...edge(F[0]), ...F.map((f) => P(f, n - 0.15, 0.03)), ...edge(F[24]).reverse()], D = `M${[...hi, ...lo.reverse()].map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z`; lo.reverse();
   let fr = "", pat = ""; for (let j = 1; j < 24; j++) { const p = lo[j]; fr += `M${f1(p[0])} ${f1(p[1])}l${f1(((j % 3) - 1) * 0.012 * k)} ${f1(0.105 * k)}`; }
   for (let r = 0; r < 6; r++) for (let j = 0; j < 14; j++) { const f = -180 + 360 * (j + (r % 2) / 2) / 14, i = lerp(iF, n, 0.12 + r * 0.145); if (i < low(f) + n * 0.05 || i > n * 0.93 || S.seen(f, i) < 0.15) continue; const p = P(f, i, 0.05), z = 0.034 * k; pat += `M${f1(p[0])} ${f1(p[1] + z)}q${f1(-z * 0.2)} ${f1(-z)} ${f1(-z)} ${f1(-z * 1.5)}M${f1(p[0])} ${f1(p[1] + z)}V${f1(p[1] - z)}M${f1(p[0])} ${f1(p[1] + z)}q${f1(z * 0.2)} ${f1(-z)} ${f1(z)} ${f1(-z * 1.5)}`; }
+  if (o.zigzag) { pat = ""; for (const [v, a] of [[0.14, 0.03], [0.36, 0.036], [0.6, 0.034]]) pat += "M" + Array.from({ length: 31 }, (_, j) => { const f = mid - 92 + j * 184 / 30, l = low(f); return P(f, lerp(l, n, v) + (j % 2 ? a : -a) * n, 0.05); }).map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L"); }
   const ed = F.map((f) => [f, low(f)]).map(([f, i]) => P(f, i + n * 0.035, 0.05)), fold = [[-24, -10], [26, 12]].map(([a, b]) => S.line(Array.from({ length: 7 }, (_, i) => [lerp(a, b, i / 6), lerp(n * 0.94, iF + n * 0.12, i / 6)]), 0.1)).filter(Boolean);
-  return `<path d="${fr}" stroke="${INK}" stroke-width="${f1(0.036 * k + w)}" stroke-linecap="round"/><path d="${fr}" stroke="${o.c.f}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>` + blob([D], o.c, cam, `<path d="${pat}" stroke="${o.pat}" stroke-width="${f1(0.016 * k)}" fill="none" stroke-linecap="round"/><path d="M${ed.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}" stroke="${o.pat}" stroke-width="${f1(0.018 * k)}" fill="none"/>` + fold.map((l) => taperLine(l, w * 0.6, { col: mixc(o.c.d, INK, 0.4) })).join(""), { sh: 0.05 });
+  return `<path d="${fr}" stroke="${INK}" stroke-width="${f1(0.036 * k + w)}" stroke-linecap="round"/><path d="${fr}" stroke="${o.c.f}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>` + blob([D], o.c, cam, `<path d="${pat}" stroke="${o.pat}" stroke-width="${f1((o.zigzag ? 0.03 : 0.016) * k)}" fill="none" stroke-linecap="round"/><path d="M${ed.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}" stroke="${o.pat}" stroke-width="${f1(0.018 * k)}" fill="none"/>` + fold.map((l) => taperLine(l, w * 0.6, { col: mixc(o.c.d, INK, 0.4) })).join(""), { sh: 0.05 });
 }
 export const shawlArm = (c, pat, o = {}) => ({ to: o.to ?? 0.78, widths: o.widths ?? [0.2, 0.22, 0.225, 0.23], cloth: () => c, cuff: 0.05,
   hem: ({ k, P }) => { let d = ""; for (let i = 0; i < 7; i++) { const a = P(-0.85 + i * 0.283, -0.02), b = P(-0.85 + i * 0.283 + ((i % 3) - 1) * 0.05, 0.1); d += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`; } const w = lineW(k); return `<path d="${d}" stroke="${INK}" stroke-width="${f1(0.036 * k + w)}" stroke-linecap="round"/><path d="${d}" stroke="${c.f}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>`; },

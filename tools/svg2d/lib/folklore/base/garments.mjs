@@ -1,14 +1,15 @@
 // Movement base: GARMENTS. Ready pieces for the wardrobe, so a new person is a short list instead of a page of drawing.
 //   X = the marks of a body part (q.S torso, q.Q skirt), i = its ring (0 .. X.n), f = degrees round the body (0 front, + = toward THEIR left, 180 back)
 //   lines      hline(X, i, c, w)  vline(X, f, i0, i1, c, w)  band(q, X, i0, i1, c)  buttons(q, X, f, [i], c)  folds(X, m, c, [f])  shade(X, n, c)  ribs(q, X, i0, i1, c)
-//   patterns   scatter(X, k, { rows, cols, r, i0, i1 }, motif, c)   onSleeve([[a, v]], motif, r, c)      motifs: dot cross spark blossom vee bird curl star
-//   openings   jacket(q, { e(v), i0, inner, line })  strap(q, X, f0, f1, i0, i1, c)  braces(q, prop, c)  wrap(q, { h0, w, to, band, c, skin })  frogs(q, X, L, c)
+//   patterns   scatter(X, k, { rows, cols, r, i0, i1 }, motif, c)   onSleeve([[a, v]], motif, r, c)      motifs: dot cross spark blossom vee bird curl star leaf diamond
+//              zigzag(X, i, a, n, c, w)   plaid(q, X, i0, i1, { cols, rows, c, mark })
+//   openings   jacket(q, { e(v), i0, inner, line })  strap(q, X, f0, f1, i0, i1, c)  braces(q, prop, c)  wrap(q, { h0, w, to, band, c, skin })  frogs(q, X, L, c)      a coat below the waist: openSkirt(q, e(v), inner, edge, art), furHem(q, c)
 //   collars    rollCollar  scarf  cape (round the shoulders: ruffle, yoke, flat collar, fur)      sleevePatch(q, a, c)
 //   feelings(B0, E, calm, over, z) = the five feelings from the common numbers of the film heads; over = own changes per feeling, z = how wide this mouth opens
 import { lerp, clamp, add, sub, mul, mv, len } from "../../kit/skeleton.mjs";
 import { skinOfRings, chainHulls, blob } from "./figure.mjs";
-import { taperLine, mixc, INK, f1 } from "./limbs.mjs";
-import { ringPts, onArm, vNeck, loose } from "./wardrobe.mjs";
+import { taperLine, mixc, INK, f1, uid } from "./limbs.mjs";
+import { ringPts, onArm, vNeck, loose, scallops } from "./wardrobe.mjs";
 import { brush } from "../cast/dul-heads.mjs";
 const TAU = Math.PI * 2, P2 = (p) => `${f1(p[0])} ${f1(p[1])}`, polyOf = (L) => `M${L.map(P2).join("L")}Z`;
 
@@ -34,6 +35,8 @@ export const MOTIF = {
   blossom: ([x, y], r, sx) => Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * TAU / 5; return ell([x + Math.cos(a) * r * 0.58 * sx, y + Math.sin(a) * r * 0.58], r * 0.4 * sx, r * 0.4); }).join(""),
   vee: ([x, y], r, sx) => polyOf([[x - r * 0.75 * sx, y - r], [x, y + r * 0.45], [x + r * 0.75 * sx, y - r], [x + r * 0.5 * sx, y - r], [x, y + r * 0.05], [x - r * 0.5 * sx, y - r]]),
   bird: ([x, y], r, sx) => { const X = (u, v) => [x + u * r * sx, y + v * r]; return `M${P2(X(-1, 0.2))}Q${P2(X(-0.4, -0.1))} ${P2(X(-0.5, -0.9))}Q${P2(X(0.1, -0.6))} ${P2(X(0.25, -0.05))}Q${P2(X(0.5, -0.4))} ${P2(X(1, -0.2))}Q${P2(X(0.6, 0.55))} ${P2(X(-0.05, 0.5))}Q${P2(X(-0.5, 0.75))} ${P2(X(-1.05, 0.7))}L${P2(X(-0.6, 0.35))}Z`; },
+  leaf: ([x, y], r, sx) => [-0.85, 0, 0.85].map((a) => { const c = Math.cos(a - Math.PI / 2), d = Math.sin(a - Math.PI / 2), l = a ? r : r * 1.25, X = (u, v) => [x + (c * u - d * v) * l * sx, y + r * 0.45 + (d * u + c * v) * l]; return `M${P2(X(0.08, 0))}Q${P2(X(0.6, 0.42))} ${P2(X(1.25, 0))}Q${P2(X(0.6, -0.42))} ${P2(X(0.08, 0))}Z`; }).join(""),
+  diamond: ([x, y], r, sx) => polyOf([[x, y - r], [x + r * 0.8 * sx, y], [x, y + r], [x - r * 0.8 * sx, y]]),
   curl: ([x, y], r, sx) => { const L = Array.from({ length: 13 }, (_, i) => { const a = i * 0.5, q = r * (1 - i * 0.062); return [x + Math.cos(a) * q * sx, y + Math.sin(a) * q]; }), I = Array.from({ length: 13 }, (_, i) => { const a = i * 0.5, q = r * (0.6 - i * 0.048); return [x + Math.cos(a) * q * sx, y + Math.sin(a) * q]; }); return polyOf([...L, ...I.reverse()]); },
 };
 export function scatter(X, k, o, motif, c, mid) {
@@ -41,6 +44,9 @@ export function scatter(X, k, o, motif, c, mid) {
   for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const f = -180 + 360 * (j + (i % 2) / 2 + (o.turn ?? 0)) / nc, y = nr > 1 ? lerp(i0, i1, i / (nr - 1)) : i0, v = X.seen(f, y); if (v < 0.16 || X.folded(f, y, 1) || o.skip?.(f, y)) continue; const p = X.pt(f, y), sx = Math.max(0.35, v); d += M(p, r, sx); if (mid) m += ell(p, r * 0.3 * sx, r * 0.3); }
   return `<path d="${d}" fill="${c}"/>` + (m ? `<path d="${m}" fill="${mid}"/>` : "");
 }
+// a zigzag round the body at ring i, a rings high, n teeth; plaid = woven squares with a small diamond in each
+export const zigzag = (X, i, a, n, c, w) => { const m = X.at(i).mid, L = Array.from({ length: n * 2 }, (_, j) => [-180 + 180 * j / n, i + (j % 2 ? a : -a)]), P = [...L.map(([f, y]) => [f - 360, y]), ...L, ...L.map(([f, y]) => [f + 360, y])].filter(([f]) => Math.abs(f - m) < 86).map(([f, y]) => X.pt(f, y)); return P.length > 2 ? `<path d="M${P.map(P2).join("L")}" stroke="${c}" stroke-width="${f1(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` : ""; };
+export const plaid = (q, X, i0, i1, o) => { const nc = o.cols ?? 14, nr = o.rows ?? 8, w = q.w * (o.w ?? 0.55); let s = ""; for (let j = 0; j < nc; j++) { const f = -180 + 360 * j / nc, L = Array.from({ length: 12 }, (_, i) => [f, lerp(i0, i1, i / 11)]).filter(([a, i]) => !X.folded(a, i, 0.5)), l = L.length > 2 && X.line(L, 0.1); if (l) s += taperLine(l, w, { a: 0, b: 0, col: o.c }); } for (let i = 1; i < nr; i++) s += hline(X, lerp(i0, i1, i / nr), o.c, w); let d = ""; const r = (o.r ?? 0.04) * q.k; for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const f = -180 + 360 * (j + 0.5) / nc, y = lerp(i0, i1, (i + 0.5) / nr), v = X.seen(f, y); if (v < 0.16 || X.folded(f, y, 1)) continue; d += MOTIF.diamond(X.pt(f, y), r, Math.max(0.35, v)); } return `<g opacity="${o.op ?? 1}">${s}</g><path d="${d}" fill="${o.mark ?? o.c}"/>`; };
 export const onSleeve = (L, motif, r, c, mid) => (q) => { const A = onArm(q); return L.map(([a, v]) => A(a, v)).filter(Boolean).map((e) => `<path d="${MOTIF[motif](e.p, r * q.k, 1)}" fill="${c}"/>` + (mid ? `<path d="${ell(e.p, r * 0.3 * q.k, r * 0.3 * q.k)}" fill="${mid}"/>` : "")).join(""); };
 export const sleeves = (fn) => ({ inside: fn, foreInside: (q) => fn({ ...q, fore: true }) });
 export function sleevePatch(q, a, c, stitch = INK) { const E = onArm(q)(a, 0); if (!E) return ""; const h = E.r, P = [[-0.95, -0.62], [0.9, -0.7], [1, 0.62], [-0.85, 0.7]].map(([x, y]) => [E.p[0] + (Math.cos(E.dir) * x - Math.sin(E.dir) * y) * h, E.p[1] + (Math.sin(E.dir) * x + Math.cos(E.dir) * y) * h]); return `<path d="${polyOf(P)}" fill="${c}" stroke="${stitch}" stroke-width="${f1(h * 0.1)}" stroke-dasharray="${f1(h * 0.28)} ${f1(h * 0.15)}"/>`; }
@@ -52,6 +58,10 @@ export function jacket(q, o) {
   const { S, n, w, k } = q, i0 = o.i0 ?? 0, e = (v) => (typeof o.e === "function" ? o.e(v) : o.e), at = (v) => lerp(i0, n, v), d = S.patch((v) => -e(v), (v) => e(v), i0, n, 14); let s = d ? `<path d="${d}" fill="${o.inner.f}"/><path d="${S.patch((v) => -e(v), (v) => -e(v) * 0.62, i0, n, 14)}${S.patch((v) => e(v) * 0.72, (v) => e(v), i0, n, 14)}" fill="${o.inner.d}" opacity=".5"/>` : "";
   s += o.marks?.(q) ?? ""; for (const g of [-1, 1]) { if (o.edge) { const z = S.strip((v) => (g < 0 ? -e(v) - o.edge.w : e(v)), (v) => (g < 0 ? -e(v) : e(v) + o.edge.w), i0, n, 14); s += z ? `<path d="${z}" fill="${o.edge.c}"/>` + vline(S, (v) => g * (e(v) + o.edge.w), i0, n, INK, w * 0.7) : ""; } s += vline(S, (v) => g * e(v), i0, n, INK, w * 0.95); } void at; void k; return s;
 }
+// the piece below the waist open in front: skirt.marks of a coat. inner = the dress under it, edge = { c, w } fur or trim
+export const openSkirt = (q, e, inner, edge, art) => { const { Q, m, w } = q, d = Q.patch((v) => -e(v), (v) => e(v), 0, m, 12); if (!d) return ""; const id = uid("o"); let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${inner.f}"/><path d="${Q.patch((v) => -e(v), (v) => -e(v) * 0.45, 0, m, 12)}" fill="${inner.d}" opacity=".6"/><g clip-path="url(#${id})">${art ?? ""}</g>`; for (const g of [-1, 1]) { const z = Q.patch((v) => (g < 0 ? -e(v) - edge.w : e(v)), (v) => (g < 0 ? -e(v) : e(v) + edge.w), 0, m, 12); if (z) s += `<path d="${z}" fill="${edge.c}"/>` + vline(Q, (v) => g * (e(v) + edge.w), 0, m, INK, w * 0.7) + vline(Q, (v) => g * e(v), 0, m, INK, w * 0.9); } return s; };
+// a fur hem: skirt.over
+export const furHem = (q, c, o = {}) => { const { Q, K, m, w, k, cam } = q, i = m * (o.from ?? 0.92), a = round(Q, i), b = round(Q, m); return blob([polyOf([...a, ...b.slice().reverse()]), ...scallops(q, K, o.r ?? 0.075, o.n ?? 20), ...a.filter((_, j) => j % 4 === 2).map((p) => ell(p, 0.06 * k, 0.055 * k, 10))], c, cam, "", { sh: 0.04, w: w * 0.9 }); };
 export const strap = (q, X, f0, f1_, i0, i1, c, h = 6.5) => { const d = X.patch((v) => lerp(f0, f1_, v) - h, (v) => lerp(f0, f1_, v) + h, i0, i1, 10); return d ? `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${f1(q.w * 0.8)}" stroke-linejoin="round"/>` : ""; };
 export const braces = (q, prop, c, h = 6.5) => { const sh = q.iOf(prop.shoulder + 0.1), mid = q.iOf(lerp(prop.hip, prop.shoulder, 0.66)); return strap(q, q.S, -29, -40, 0, sh, c, h) + strap(q, q.S, 29, 40, 0, sh, c, h) + strap(q, q.S, 180, 180, 0, mid, c, h) + strap(q, q.S, 178, 141, mid, sh, c, h) + strap(q, q.S, -178, -141, mid, sh, c, h); };
 // cloth laid over from their left (kimono, robe): a V of skin, its two edges, the upper one runs on across the body
