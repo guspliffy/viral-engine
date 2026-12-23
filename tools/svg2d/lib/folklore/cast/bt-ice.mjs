@@ -3,9 +3,9 @@
 //   import * as I from "./bt-ice.mjs";   colours come from BT.M: call BT.mood() first, BT.resetIds() per frame. Everything is SCREEN px; k = px per hh of the owner. Every function is pure.
 //   Every o may have: k, seed (FIX it per shape: the facets hang on the shape, not on the picture), warm 0..1 + from [x, y] (amber lantern light from that point), ink (1 = the owner's line, 0 = none: draw it yourself with inkOf).
 //   facets(outline, o) -> svg   any closed outline [[x, y], ...] filled with clear cracked ice: 4 cel tones, bevelled white edges, slabs of reflection, hairlines, blue lower side.
-//        o = { k, seed, at: [x, y] + ang (deg): the frame the cracks are fixed to (pass the part's own anchor and angle if it moves or turns; default the middle, 0), size .14 (hh per facet), gap 0..1 (share of facets that are BLACK HOLES
+//        o = { k, seed, at: [x, y] + ang (deg): the frame the cracks are fixed to (pass the part's own anchor and angle if it moves or turns; default the middle, 0), size .19 (hh per facet), asp 1.45 (facets longer than wide, along ang), gap 0..1 (share of facets that are BLACK HOLES
 //        with a thick edge), holes: [outline, ...] (cut out; the caller has drawn what is behind), tone -.5..5 (darker / lighter), deep 0..1 (blue lower side, .5), clear 0..1 (1 = you look through it: only edges, for frost hands and almost-gone ice),
-//        inside: svg (things frozen in, drawn UNDER the cracks), warm, from, ink, white 0..1 (white broken outer edge, 1), fine 0..1 (hairlines + slabs, 1; 0 for small far figures) }
+//        inside: svg (things frozen in, drawn in the ice: under cracks and glints), warm, from, ink, white 0..1 (white broken outer edge, 1), fine 0..1 (hairlines + slabs, 1; 0 for small far figures) }
 //   iceTube(C, w, o) -> { svg, outline, d }   a bending part (neck, arm, finger) round a centre line C (>= 3 points) with half width w(s) px, s 0..1. Cracks run along with it. o as facets + { len: its length in hh (pass a constant if it stretches), chips .1 (how broken the sides are), tip: true = ends in a point }
 //   shell(parts, o) -> svg   several tubes / outlines as ONE body without lines at the joints: parts = [{ outline, svg }] (svg made with ink: 0), first = back. All ink first, then all fills.
 //   icicles(points, o) -> svg   points = [{ x, y, len (px), w (px, root), ang (deg, 0 = straight down) }, ...]; rowOfIcicles(line, o) makes such points along an edge: o = { n, len: [min, max] px, seed, w }
@@ -35,6 +35,7 @@ const g1 = (v) => { const q = r1(v); return Object.is(q, -0) ? "0" : String(q).r
 export const num = g1;
 // compact relative polygon
 export function poly(P, closed = true) {
+  if (P.length < 2) return "";
   let cx = r1(P[0][0]), cy = r1(P[0][1]), d = `M${cx} ${cy}l`, first = true;
   for (let i = 1; i < P.length; i++) { const x = r1(P[i][0]), y = r1(P[i][1]), a = g1(x - cx), b = g1(y - cy); if (a === "0" && b === "0") continue; d += (first || a[0] === "-" ? "" : " ") + a + (b[0] === "-" ? "" : " ") + b; cx = x; cy = y; first = false; }
   return first ? "" : d + (closed ? "z" : "");
@@ -65,9 +66,9 @@ export function chip(P, { seed = 1, k = 100, a = 0.018, n = 2 } = {}) {
 const CELL = new Map();
 function cell(i, j, seed) {
   const key = i * 4099 + j * 131 + seed * 1e7; let c = CELL.get(key); if (c) return c;
-  const at = (a, b) => [a + 0.5 + 0.86 * (h2(a, b, seed) - 0.5) + (b & 1 ? 0.22 : -0.22), b + 0.5 + 0.8 * (h2(b, a, seed + 9) - 0.5)], p = at(i, j);
+  const at = (a, b) => [a + 0.5 + 0.86 * (h2(a, b, seed) - 0.5) + (b & 1 ? 0.22 : -0.22), b + 0.5 + 0.8 * (h2(b, a, seed + 9) - 0.5)], p = at(i, j), wt = (a, b) => 0.62 * h2(a, b, seed + 77) ** 1.5, w0 = wt(i, j);
   let P = [[p[0] - 2, p[1] - 2], [p[0] + 2, p[1] - 2], [p[0] + 2, p[1] + 2], [p[0] - 2, p[1] + 2]];
-  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { if (!a && !b) continue; const q = at(i + a, j + b), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = q[0] - p[0], ny = q[1] - p[1], f = (v) => (v[0] - mx) * nx + (v[1] - my) * ny, O = [];
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { if (!a && !b) continue; const q = at(i + a, j + b), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = q[0] - p[0], ny = q[1] - p[1], dw = (w0 - wt(i + a, j + b)) / 2, f = (v) => (v[0] - mx) * nx + (v[1] - my) * ny - dw, O = [];
     for (let e = 0; e < P.length; e++) { const u = P[e], v = P[(e + 1) % P.length], fu = f(u), fv = f(v); if (fu <= 0) O.push(u); if ((fu < 0 && fv > 0) || (fu > 0 && fv < 0)) { const s = fu / (fu - fv); O.push([u[0] + (v[0] - u[0]) * s, u[1] + (v[1] - u[1]) * s]); } }
     P = O; if (!P.length) break; }
   P = P.filter((v, e) => { const w = P[(e + 1) % P.length]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 0.09; });
@@ -88,10 +89,10 @@ const LX = -0.42, LY = -0.9;   // the moon: from above, a little left
 function cells(P, map, rng, s, o) {
   const k = o.k, seed = o.seed ?? 1, [x0, y0, x1, y1] = rng, bb = bbox(P), warm = o.warm ?? 0, from = o.from, C = cold(), A = amber(), T = new Map(), fine = o.fine ?? 1, clear = o.clear ?? 0;
   let bl = "", bd = "", bw = "", slab = "", streak = "", hair = "", ln = "", gw = "", gl = "", gb = "", ge = "", bub = "", gs = "";
-  const R = (o.reach ?? 1.5) * k, bev = (o.bevel ?? 0.012) * k;
-  for (let j = Math.floor(y0 / s) - 1; j <= Math.ceil(y1 / s); j++) for (let i = Math.floor(x0 / s) - 1; i <= Math.ceil(x1 / s); i++) {
-    const c = cell(i, j, seed); if (c.P.length < 3) continue; const Q = c.P.map((p) => map(p[0] * s, p[1] * s)); if (Q.some((p) => !p)) continue; const b = bbox(Q);
-    if (b[2] < bb[0] || b[0] > bb[2] || b[3] < bb[1] || b[1] > bb[3]) continue; const m = map(c.c[0] * s, c.c[1] * s); if (!m) continue; const inn = inPoly(m, P); if (!inn && !Q.some((p) => inPoly(p, P))) continue;
+  const R = (o.reach ?? 1.5) * k, bev = (o.bevel ?? 0.012) * k, asp = o.asp ?? 1.45, sx = s * asp, sy = s / Math.sqrt(asp); let ridge = "";
+  for (let j = Math.floor(y0 / sy) - 1; j <= Math.ceil(y1 / sy); j++) for (let i = Math.floor(x0 / sx) - 1; i <= Math.ceil(x1 / sx); i++) {
+    const c = cell(i, j, seed); if (c.P.length < 3) continue; const Q = c.P.map((p) => map(p[0] * sx, p[1] * sy)); if (Q.some((p) => !p)) continue; const b = bbox(Q);
+    if (b[2] < bb[0] || b[0] > bb[2] || b[3] < bb[1] || b[1] > bb[3]) continue; const m = map(c.c[0] * sx, c.c[1] * sy); if (!m) continue; const inn = inPoly(m, P); if (!inn && !Q.some((p) => inPoly(p, P))) continue;
     const r = c.r; if (o.skip && o.skip(m, r)) continue;
     let q = 0.5 + 0.3 * (m[2] ?? 0) + (r[0] - 0.5) * 0.62 + (o.tone ?? 0); let w = 0;
     if (warm > 0) { const dx = from ? from[0] - m[0] : 0, dy = from ? from[1] - m[1] : 1, l = Math.hypot(dx, dy) || 1; w = warm * clamp(1.15 - l / R) * clamp(0.75 + 0.55 * (r[1] - 0.3)); }
@@ -101,7 +102,9 @@ function cells(P, map, rng, s, o) {
       const J = []; I2.forEach((p, e) => { const z = I2[(e + 1) % n]; J.push(p); if (h2(e, r[4]) > 0.35) { const c2 = m, u = 0.3 + 0.4 * h2(e, r[5]), pp = [lerp(p[0], z[0], u), lerp(p[1], z[1], u)]; J.push([lerp(pp[0], c2[0], 0.16), lerp(pp[1], c2[1], 0.16)]); } });
       gb += poly(J); ge += poly(J); if (r[4] > 0.3) gs += poly(half(half(J, [m[0] + bev, m[1]], 0.9 + r[5]), [m[0] - bev * 1.6, m[1]], 4 + r[5])); continue;
     }
-    const w8 = Math.round(w * 6) / 6, qq = Math.round(step4(q + w8 * 0.12) * 12) / 12, key = w8 * 100 + qq; T.set(key, (T.get(key) ?? "") + poly(Q));
+    const w8 = Math.round(w * 6) / 6, put = (dq, X) => { const qq = Math.round(step4(q + dq + w8 * 0.12) * 12) / 12, key = w8 * 100 + qq; T.set(key, (T.get(key) ?? "") + poly(X)); };
+    if (r[4] > 0.24 && Q.length > 3) { const N = Q.length, a = Math.floor(r[5] * N) % N, b2 = (a + 1 + Math.floor(r[1] * (N - 2))) % N === a ? (a + 2) % N : (a + 2 + Math.floor(r[1] * (N - 3))) % N, A2 = [m[0] + (r[0] - 0.5) * 0.35 * s * k, m[1] + (r[3] - 0.5) * 0.35 * s * k], X = [], Y = []; for (let e = a; ; e = (e + 1) % N) { X.push(Q[e]); if (e === b2) break; } for (let e = b2; ; e = (e + 1) % N) { Y.push(Q[e]); if (e === a) break; }
+      const up = (mid(X)[1] + mid(X)[0] * 0.4) < (mid(Y)[1] + mid(Y)[0] * 0.4) ? 1 : -1; put(0.13 * up, [...X, A2]); put(-0.15 * up, [...Y, A2]); ridge += poly([Q[a], A2, Q[b2]], false); } else put(0, Q);
     ln += poly(Q); const n = Q.length, I1 = inset(Q, bev * (0.7 + 0.9 * r[3])), sg = area(Q) > 0 ? 1 : -1;
     for (let e = 0; e < n; e++) { const a = Q[e], b2 = Q[(e + 1) % n], nx = (b2[1] - a[1]) * sg, ny = -(b2[0] - a[0]) * sg, l = Math.hypot(nx, ny) || 1, f = (nx * LX + ny * LY) / l, z = [a, b2, I1[(e + 1) % n], I1[e]]; if (f > 0.35) bl += poly(z); else if (f < -0.35) { if (w8 > 0.3) bw += poly(z); else bd += poly(z); } }
     if (fine && r[1] > 0.32) { const a = -0.62 + 0.5 * r[5], off = [m[0] + (r[3] - 0.5) * s * k * 0.5, m[1]], H = half(I1, off, a); if (H.length > 2) slab += poly(H); if (r[4] > 0.55) { const w2 = s * k * 0.1, S = half(half(I1, [off[0] + w2 * 3.2, off[1]], a), [off[0] + w2 * 1.9, off[1]], a + Math.PI); if (S.length > 2) streak += poly(S); } }
@@ -111,7 +114,8 @@ function cells(P, map, rng, s, o) {
   const body = 1 - 0.72 * clear, lw = Math.max(1.1, 0.0052 * k); let s2 = "";
   for (const [key, d] of [...T].sort((a, b) => a[0] - b[0])) { const w = Math.floor(key / 16.6) / 6, q = key - Math.round(key / 100 * 6) / 6 * 100; const wv = Math.round(key / 100 * 6) / 6; s2 += pth(d, wv > 0 ? mix(ramp(C, q), ramp(A, q), wv) : ramp(C, q)); }
   s2 = body < 1 ? `<g opacity="${g1(body)}">${s2}</g>` : s2;
-  s2 += pth(slab, M.iceLL, 0.2) + pth(streak, M.iceLL, 0.42) + pth(bd, M.iceDD, 0.62) + pth(bw, M.iceWL, 0.9) + strk(ln, mix(M.iceDD, E.ink, 0.45), lw, 0.85) + pth(bl, M.iceLL, 0.95) + strk(hair, M.iceLL, Math.max(1, lw * 0.62), 0.75) + strk(bub, M.iceLL, Math.max(1, lw * 0.6), 0.7);
+  if (o.inside) s2 += o.inside + pth(poly(P), M.ice, 0.16);
+  s2 += pth(slab, M.iceLL, 0.2) + pth(streak, M.iceLL, 0.42) + pth(bd, M.iceDD, 0.62) + pth(bw, M.iceWL, 0.9) + strk(ridge, M.iceLL, lw * 0.8, 0.6) + strk(ln, mix(M.iceDD, E.ink, 0.28), lw * 0.9, 0.8) + pth(bl, M.iceLL, 0.95) + strk(hair, M.iceLL, Math.max(1, lw * 0.62), 0.75) + strk(bub, M.iceLL, Math.max(1, lw * 0.6), 0.7);
   if (gw) s2 += pth(gw, M.iceDD) + pth(gl, warm > 0.3 ? mix(M.iceL, M.iceWL, warm) : M.iceL) + pth(gb, M.gap) + pth(gs, M.iceDD, 0.38) + strk(ge, M.iceLL, lw * 0.8, 0.55);
   return s2;
 }
@@ -125,9 +129,9 @@ function finish(P, body, o) {   // clip, lower blue side, white rim, ink
 }
 export function facets(P, o = {}) {
   o = { k: 100, ...o }; const k = o.k, c = o.at ?? mid(P), F = frame(c[0], c[1], o.ang ?? 0, k), cs = Math.cos((o.ang ?? 0) * D), sn = Math.sin((o.ang ?? 0) * D), L = P.map((p) => { const x = (p[0] - c[0]) / k, y = (p[1] - c[1]) / k; return [x * cs + y * sn, -x * sn + y * cs]; }), r = bbox(L), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, hx = (r[2] - r[0]) / 2 || 1, hy = (r[3] - r[1]) / 2 || 1;
-  const map = (x, y) => { const p = F([x, y]), u = clamp((x - cx) / hx, -1, 1), v = clamp((y - cy) / hy, -1, 1); return [p[0], p[1], -(u * -LX + v * -LY) * 0.9]; };
+  const map = (x, y) => { const p = F([x, y]), u = clamp((x - cx) / hx, -1, 1), v = clamp((y - cy) / hy, -1, 1); return [p[0], p[1], ((u * cs - v * sn) * LX + (u * sn + v * cs) * LY) * 0.9]; };
   const base = o.clear ? "" : pth(poly(P), M.iceD);
-  return finish(P, base + (o.inside ?? "") + cells(P, map, r, o.size ?? 0.14, o), o);
+  return finish(P, base + cells(P, map, r, o.size ?? 0.19, o), o);
 }
 // ---------- bending parts
 export function spine(C, st = 6) { const S = C.length > 12 ? C : sample(C, st), L = [0]; for (let i = 1; i < S.length; i++) L.push(L[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1])); const len = L[L.length - 1] || 1;
@@ -138,7 +142,7 @@ export function iceTube(C, w, o = {}) {
   for (let i = 0; i <= N; i++) { const s0 = i / N, s1 = clamp(s0 + (i && i < N ? (h2(o.seed, i) - 0.5) * 0.7 / N : 0)), s2 = clamp(s0 + (i && i < N ? (h2(o.seed + 3, i) - 0.5) * 0.7 / N : 0)), p = Z.at(s1), q = Z.at(s2), a = w(s1) * (1 + ch * 2 * (h2(o.seed + 5, i) - 0.45)), b = w(s2) * (1 + ch * 2 * (h2(o.seed + 6, i) - 0.45));
     if (i === N && o.tip) { const e = Z.at(1); A.push([e.x, e.y]); break; } A.push([p.x + p.nx * a, p.y + p.ny * a]); B.push([q.x - q.nx * b, q.y - q.ny * b]); }
   const P = [...A, ...B.reverse()], wr = o.wRef ?? w(0.4) / k, map = (x, y) => { const s = x / len; if (s < -0.12 || s > 1.12) return null; const p = Z.at(s), over = s < 0 ? s * Z.len : s > 1 ? (s - 1) * Z.len : 0, v = clamp(y / wr, -1.6, 1.6), h = w(clamp(s)) * 1.08 * (Math.abs(v) <= 1 ? Math.sin(v * Math.PI / 2) * 0.4 + v * 0.6 : v); return [p.x + p.nx * h + p.tx * over, p.y + p.ny * h + p.ty * over, clamp((p.nx * v * LX + p.ny * v * LY) * 1.1, -1, 1)]; };
-  return { svg: finish(P, pth(poly(P), M.iceD) + (o.inside ?? "") + cells(P, map, [0, -wr * 1.3, len, wr * 1.3], o.size ?? 0.12, o), o), outline: P, d: poly(P), at: Z.at, len: Z.len };
+  return { svg: finish(P, pth(poly(P), M.iceD) + cells(P, map, [0, -wr * 1.3, len, wr * 1.3], o.size ?? 0.16, o), o), outline: P, d: poly(P), at: Z.at, len: Z.len };
 }
 export function shell(parts, o = {}) { const k = o.k ?? 100; parts = parts.filter(Boolean); return parts.map((p) => inkOf(p.d ?? p.outline, k, { w: lineW(k) * 1.9 })).join("") + parts.map((p) => p.svg).join(""); }
 
@@ -188,10 +192,10 @@ export function claw(o) {
     const q = [L.b]; [[0.55, 0], [0.45, 0], [0.5, 1], [0.5, 1], [0.34, 2], [0.33, 2], [0.33, 2]].forEach(([f, e]) => { a += cv[e] * f; const l = L.l[e] * f * (e === 2 ? long * (1 - 0.25 * g) : 1); x += Math.cos(a * D) * l; y += Math.sin(a * D) * l; q.push([x, y]); });
     const root = [L.b[0] - Math.cos(a0 * D) * 0.09, L.b[1] - Math.sin(a0 * D) * 0.09], pts = [root, ...q].map(S), tl = L.l[0] + L.l[1] + L.l[2] * long + 0.09, s1 = (L.l[0] + L.l[1] + 0.09) / tl;
     const w = (s) => k * (s < s1 ? lerp(L.w[0], L.w[1], s / s1) * (1 + 0.1 * Math.sin(s / s1 * 9)) : L.w[2] * Math.pow(1 - (s - s1) / (1 - s1), 0.8) + 0.002) ; tips[i] = pts[pts.length - 1];
-    const T = iceTube(pts, w, { k, seed: sd + i * 7, len: tl, step: 0.07, chips: 0.09, size: 0.085, wRef: 0.055, tip: true, ink: 0, gap: 0, deepW: 0.45, bevel: 0.009, warm: o.warm, from: o.from, fine: o.fine, white: o.white ?? 1 }); const z = T.at, b1 = [z(s1 * 1.04), z(lerp(s1, 1, 0.4)), z(lerp(s1, 1, 0.75))].map((p) => [p.x - p.nx * w(0.8) * 0.2 * side, p.y - p.ny * w(0.8) * 0.2 * side]);
+    const T = iceTube(pts, w, { k, seed: sd + i * 7, len: tl, step: 0.07, chips: 0.09, size: 0.1, asp: 1.9, wRef: 0.055, tip: true, ink: 0, gap: 0, deepW: 0.45, bevel: 0.009, warm: o.warm, from: o.from, fine: o.fine, white: o.white ?? 1 }); const z = T.at, b1 = [z(s1 * 1.04), z(lerp(s1, 1, 0.4)), z(lerp(s1, 1, 0.75))].map((p) => [p.x - p.nx * w(0.8) * 0.2 * side, p.y - p.ny * w(0.8) * 0.2 * side]);
     const e = z(s1), ew = w(s1 - 0.02) * 0.98, ring = poly([[e.x + e.nx * ew, e.y + e.ny * ew], [e.x + e.tx * ew * 0.7, e.y + e.ty * ew * 0.7], [e.x - e.nx * ew, e.y - e.ny * ew]], false);
     return { ...T, svg: T.svg + strk(poly(b1, false), "#ffffff", 0.009 * k, 0.9) + strk(ring, M.iceLL, 0.011 * k, 0.9) + strk(ring, M.iceDD, 0.005 * k, 0.8) }; };
-  const Pm = chip(PALM.map(S), { seed: sd, k, a: 0.01 }), palm = { outline: Pm, svg: facets(Pm, { k, seed: sd + 2, at: [o.x, o.y], ang: (o.ang ?? 0), size: 0.115, ink: 0, gap: o.gap ?? 0.08, deepW: 0.8, warm: o.warm, from: o.from, fine: o.fine, white: 0.7 }) };
+  const Pm = chip(PALM.map(S), { seed: sd, k, a: 0.01 }), palm = { outline: Pm, svg: facets(Pm, { k, seed: sd + 2, at: [o.x, o.y], ang: (o.ang ?? 0), size: 0.15, asp: 1.7, ink: 0, gap: o.gap ?? 0.1, deepW: 0.8, warm: o.warm, from: o.from, fine: o.fine, white: 0.7 }) };
   const T = fing("T", 0), A = [fing("3", 3), fing("2", 2), fing("1", 1)], under = shell([T], { k }), over = shell([...A, palm], { k }), wr = [o.x, o.y];
   if (o.log !== false) logHand({ owner: o.owner ?? "thing.R", wrist: wr, tip: S([0.7, 0]), grip: S([0.5, -0.06]), pose: "open", big: true, headH: k, arm: !o.noArm });
   return { svg: over && shell([T, ...A, palm], { k }), under, over, parts: [T, ...A, palm], at: { wrist: wr, tips, palm: S([0.26, 0]) } };
@@ -298,7 +302,7 @@ export function mask(kind, o) {
   // mouth: open, dead, black; threads of ice hang across it
   const mo = pa(K.mouth), mc = F(0, 0.29), up = K.mouth.slice(0, 5), lo = K.mouth.slice(4).concat([K.mouth[0]]); at.mouth = mc; at.chin = F(0, 0.5); at.crown = F(0, -0.48);
   s += pth(pa(K.mouth.map(([x, y]) => [x * 1.16, 0.285 + (y - 0.285) * 1.36])), M.maskD, 0.9) + pth(mo, blk) + clipTo(mo, pth(pa(lo.map(([x, y]) => [x, y - 0.02]).concat([[0, 0.4]])), M.maskDD, 0.8)) + strk(mo, line, 0.011 * k) + tl(up, 0.018, E.ink) + tl(lo.slice(1, 5).map(([x, y]) => [x * 0.9, y + 0.022]), 0.012, wc(M.maskL, 0.9)) + tl([[-0.045, K.mouth[7][1] + 0.05], [0, K.mouth[7][1] + 0.058], [0.05, K.mouth[7][1] + 0.05]], 0.01, line, 0.7);
-  if (det > 0.5) { const q = [-0.55, -0.15, 0.3, 0.62].map((u, i) => { const x = u * Math.abs(K.mouth[0][0]), p = F(x, 0.243 + Math.abs(u) * 0.022, 0.0); return { x: p[0], y: p[1], len: (0.05 + 0.055 * h2(SD + 3, i)) * k, w: 0.0065 * k, ang: 0 }; }); s += icicles(q, { k: k * 0.5, seed: SD + 4, warm: wm }); }
+  if (det > 0.5) { const q = [SD % 2 ? -0.42 : 0.38].map((u, i) => { const x = u * Math.abs(K.mouth[0][0]), p = F(x, 0.243 + Math.abs(u) * 0.022, 0.0); return { x: p[0], y: p[1], len: 0.1 * k, w: 0.0042 * k, ang: 0 }; }); s += icicles(q, { k: k * 0.5, seed: SD + 4, warm: wm }); }
   // the person
   if (kind === "man") { s += [[-0.315, 0.11], [-0.29, 0.1], [-0.265, 0.09]].map(([y, a], i) => tl([[-a - 0.03, y + 0.012], [-0.03, y - 0.004 + i * 0.004], [0.03, y + 0.004], [a + 0.04, y + 0.016]], 0.007, line, 0.75)).join("") + tl([[-0.085, 0.13], [-0.135, 0.2], [-0.15, 0.29]], 0.012, line, 0.85) + tl([[0.085, 0.13], [0.135, 0.2], [0.15, 0.29]], 0.012, line, 0.85) + tl([[-0.25, 0.08], [-0.2, 0.17], [-0.19, 0.27]], 0.02, M.maskDD, 0.6) + tl([[0.26, 0.06], [0.215, 0.17], [0.2, 0.29]], 0.022, M.maskDD, 0.7);
     if (det > 0.5) { let st = ""; for (let i = 0; i < 46; i++) { const a = (h2(i, 71) - 0.5) * 2, x = a * 0.17, y = 0.36 + 0.11 * h2(i, 72) - Math.abs(a) * 0.05; if (Math.abs(x) < 0.12 && y < 0.36) continue; st += poly(P([[x, y], [x + 0.004, y + 0.013]]), false); } for (let i = 0; i < 14; i++) { const x = (h2(i, 75) - 0.5) * 0.15; st += poly(P([[x, 0.195 + 0.012 * h2(i, 76)], [x + 0.002, 0.21 + 0.01 * h2(i, 76)]]), false); } s += strk(st, line, 0.004 * k, 0.6); } }
