@@ -1,7 +1,5 @@
 # Triage of proof/scene-c.mjs (SC, shots 19a-29). Looked at in scene-c-01..03.jpg (3 fps) and at 12 fps for 21a-22b and 28a-29.
 intended * ELBOW_UP * spider arms: its elbows stand high above the back by design (DESIGN.md)
-intended S19b ARM_POP * his arm goes round her in the first second, hidden behind her shoulder; ITS claw drops on the footboard (tock)
-intended S19b HAND_POP * the claw drops on the footboard in 4 frames, too late, by the spec
 intended S19b ARM_RATIO * seen from behind: his upper arm lies along the view, foreshortened
 intended S19b FOOT_UP * the feet are far under the picture
 intended S20a ARM_POP * he throws his arms open on "I ate it": 0.42 s

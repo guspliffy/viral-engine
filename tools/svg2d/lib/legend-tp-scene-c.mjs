@@ -201,7 +201,7 @@ const SHOTS = {
   "28b": (t, x) => { const s = t - x.t0; return ow({ t, u: over(s, 0, 0.16, 0.16), talk: x.talk("L27", t), look: s < 0.52 ? [0, -0.1] : s < 1.02 ? [0.55, 1] : [0, 0], drag: [0, -0.16 * Math.exp(-s * 5)], tight: 1 - 0.7 * seg(s, 0.4, 0.8), blink: S(PI * lin(s, 0.95, 1.1)), cam: push(x, 1.0, 1.05, [540, 1000]) }); },
   "29": (t, x) => {
     const s = t - x.t0, c0 = x.cues.under + 0.5, v0 = x.LINE.L28.at, th = x.cues.close + 0.32;
-    return under({ t, lift: 0.25 + 0.75 * over(s, 0.05, 0.45, 0.06), open: lin(s, 0.5, 0.7), expr: { from: "puzzled", to: "frozen", u: seg(t, v0 + 0.2, v0 + 0.34) }, claw: kf(t, [[c0, 0], [v0 - 0.05, 0.44], [x.cues.close - 0.1, 1]], (u) => u), thump: S(PI * lin(t, th - 0.16, th + 0.1)), talk: x.talk("L28", t), itLook: kf(t, [[c0 + 0.1, 0], [c0 + 0.24, 1]]) > 0.5 ? [0.7, -0.55] : [0, -0.1],
+    return under({ t, lift: 0.25 + 0.75 * over(s, 0.05, 0.45, 0.06), open: lin(s, 0.5, 0.7), expr: { from: "puzzled", to: { name: "puzzled", open: 1.32, low: -0.08, bi: 0.062, iris: 0.68, mo: 0.062, ms: -0.8, bl: 0.3 }, u: seg(t, v0 + 0.2, v0 + 0.34) }, claw: kf(t, [[c0, 0], [v0 - 0.05, 0.44], [x.cues.close - 0.1, 1]], (u) => u), thump: S(PI * lin(t, th - 0.16, th + 0.1)), talk: x.talk("L28", t), itLook: kf(t, [[c0 + 0.1, 0], [c0 + 0.24, 1]]) > 0.5 ? [0.7, -0.55] : [0, -0.1],
       adaLook: s < 0.35 ? [0.3, 0.4] : t < v0 + 0.22 ? [0.55, 0.9] : [0.12, 1], adaHead: { pitch: 6 + 5 * seg(s, 0.3, 0.7) }, cam: push(x, 1.0, 1.045, [600, 1120], [0, 40]).map((c, i) => i === 2 ? [c[0], c[1] + 50] : c) });
   },
 };
