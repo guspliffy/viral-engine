@@ -138,3 +138,42 @@ export function toyolBelly(st) {
   const L = one("L"), R = one("R"), body = trunk(g, A) + loin(g, A.loin, st.t ?? 1), side = st.view === "side";
   return pack({ behind: farLeg + (side ? "" : nearLeg), trunk: body, mid: L.arm + plate(g, A.sh.L, .16, 25) + (side ? "" : R.arm + plate(g, A.sh.R, .18, 23)), front: side ? nearLeg + plate(g, A.hipN, .2, 21) + R.arm + plate(g, A.sh.R, .18, 23) : "", hands: { farUnder: "", farOver: "", under: L.hand.under + R.hand.under, over: L.hand.over + R.hand.over }, at: { handL: L.hand.at, handR: R.hand.at, chin: g.q([0, .5]), kneeN: g.b(A.kneeN), kneeF: g.b(A.kneeF) } }, st, headOpts(st, g, A.yaw));
 }
+
+// ================================================================ 3. its shadow (WALL 13): ONE flat shape in two soft tones; it climbs up the wall: knees, hump, head, then the ears reach the roof and bend along its slope
+export function toyolShadow(st) {
+  const x = st.x ?? 430, y0 = st.y ?? 1560, cy = st.ceilingY ?? 420, g = clamp(st.grow ?? 1), k = st.k ?? (y0 - cy) * .33, sl = st.slope ?? 0, t = st.t ?? 1, col = st.col ?? "#070a14", a = st.a ?? .82, roofY = (X) => cy + (X - x) * Math.tan(sl * D);
+  // each part climbs in its own window, joint by joint; nothing scales: the whole shape rises from below and unfolds
+  const kn = sm((g - .02) / .4), hu = sm((g - .16) / .46), he = sm((g - .32) / .43), er = sm((g - .62) / .38), P = (u, v) => [x + u * k, y0 - v * k], dn = (v, w, from) => lerp(from, v, w);
+  const kneeY = dn(2.35, kn, -.25), humpY = dn(1.72, hu, -.9), headY = dn(1.12, he, -.6), sway = .02 * Math.sin(t * .9);
+  const parts = [], add = (d) => parts.push(d);
+  for (const s of [-1, 1]) {
+    const K = P(s * lerp(.62, 1.02, kn), kneeY + (s > 0 ? .1 : 0)), H = P(s * .3, Math.max(-.6, humpY - .55)), A = P(s * 1.12, -.12), S = P(s * .42, headY + .22), W = P(s * .55, -.1), E0 = P(s * lerp(.6, .86, he), Math.max(-.3, headY + .42));
+    add(TK.limb([H, K, A], [.26 * k, .24 * k, .14 * k], { k, flat: "#000", coins: 0, bow: [.03, -.04] }).svg.match(/ d="([^"]+)"/g).map((q) => q.slice(4, -1)).join(""));
+    add(TK.limb([S, E0, W], [.22 * k, .2 * k, .13 * k], { k, flat: "#000", coins: 0 }).svg.match(/ d="([^"]+)"/g).map((q) => q.slice(4, -1)).join(""));
+  }
+  const HP = [[-.66, -.5], [-.68, -.14], [-.58, .16], [-.36, .38], [-.16, .47], [-.06, .55], [.05, .47], [.2, .44], [.42, .3], [.6, .08], [.67, -.2], [.6, -.55], [0, -.7]];
+  add(path(HP.map(([u, v]) => P(u + sway * .3, humpY + v))));
+  add(path([[-.62, humpY - .2], [0, humpY], [.62, humpY - .2], [.6, lerp(humpY, headY, .5)], [.44, headY - .1], [0, headY - .3], [-.44, headY - .1], [-.6, lerp(humpY, headY, .5)]].map(([u, v]) => P(u, v))));
+  const HE = [[-.5, .02], [-.47, .16], [-.36, .27], [-.2, .3], [0, .27], [.2, .3], [.36, .27], [.47, .16], [.5, .02], [.4, -.14], [.28, -.24], [.22, -.42], [.08, -.52], [-.08, -.52], [-.22, -.42], [-.28, -.24], [-.4, -.14]];
+  add(path(HE.map(([u, v]) => P(u, headY + v))));
+  // ears: up beside the hump, then along the roof. A leaf typed along a line that turns where the roof is
+  for (const s of [-1, 1]) {
+    const R = P(s * .36, headY + .16), L = (2.05 + (s < 0 ? 1 : -1) * Math.tan(sl * D) * 1.5) * k * er, n = 16, C = [R]; let X = R[0], Y = R[1]; if (er < .04) continue;
+    for (let i = 0; i < n; i++) { const roof = roofY(X) + .1 * k, near = sm(1 - (Y - roof) / (.5 * k)), up = -90 + s * (9 + 5 * Math.sin(i * .5 + t * .6)), al = s > 0 ? sl : sl - 180, an = lerp(up, al, near); X += Math.cos(an * D) * L / n; Y = Math.max(roofY(X) + .06 * k, Y + Math.sin(an * D) * L / n); C.push([X, Y]); }
+    const W = (u) => k * (u < .5 ? lerp(.1, .19, sm(u * 2)) : lerp(.19, .015, (u - .5) * 2)), Q = tubePts(C, W, { tip: false }), m = C.length; void m;
+    // two tears in the lower edge
+    add(path(Q.map((p, i) => { const j = s > 0 ? Q.length - 1 - i : i; return (j === 10 || j === 13) ? [lerp(p[0], C[Math.min(n, j)][0], .75), lerp(p[1], C[Math.min(n, j)][1], .75), 1] : p; })));
+  }
+  const id = TY.uid("sh"), all = parts.map((d) => `<path d="${d}"/>`).join(""), so = k * .035, use = (dx, dy, o, w) => `<use href="#${id}" x="${f1(dx)}" y="${f1(dy)}" fill="${col}" stroke="${col}" stroke-width="${f1(w)}" opacity="${f1(o)}"/>`;
+  // soft, without a blur: a wider pale tone, then the core. Each tone is one group, so overlaps never show
+  const clip = st.clip === false ? "" : `<clipPath id="${id}c"><path d="M-400 ${f1(roofY(-400))}L1600 ${f1(roofY(1600))}V${f1(y0)}H-400Z"/></clipPath>`;
+  let s = `<defs><g id="${id}" stroke-linejoin="round">${all}</g></defs>${clip}<g${clip ? ` clip-path="url(#${id}c)"` : ""}><g opacity="${f1(a * .45)}">${use(so * .6, so * .4, 1, so * 2.2)}</g><g opacity="${f1(a)}">${use(0, 0, 1, 1)}</g>`;
+  // coins slide like scales in its back: a few dull glints that come and go
+  const fl = clamp(st.flecks ?? 1); if (fl > 0) for (let i = 0; i < 26; i++) { const h = (n) => hash(i + 3, n), r = i % 6, q = ((h(1) + t * (.1 + .05 * (r % 2))) % 1), u = -.5 + r * .2 + (h(2) - .5) * .1, v = .34 - q * .8 - Math.abs(u) * .35, on = Math.sin(Math.PI * q) * clamp((hu - .3) * 2) * fl * (.35 + .65 * Math.max(0, Math.sin(t * (1.6 + h(3)) + i * 2.1))); if (on < .08) continue; const [cx, cy2] = P(u, humpY + v), R = k * .05; s += `<path d="M${f1(cx - R)} ${f1(cy2 + R * .1)}C${f1(cx - R * .8)} ${f1(cy2 - R * .8)} ${f1(cx + R * .8)} ${f1(cy2 - R * .8)} ${f1(cx + R)} ${f1(cy2 + R * .1)}C${f1(cx + R * .6)} ${f1(cy2 - R * .4)} ${f1(cx - R * .6)} ${f1(cy2 - R * .4)} ${f1(cx - R)} ${f1(cy2 + R * .1)}Z" fill="${M.coinL}" opacity="${f1(on * .75)}"/>`; }
+  return { svg: s + "</g>", at: { head: P(0, headY), kneeL: P(-1.02, kneeY), kneeR: P(1.02, kneeY) } };
+}
+
+
+// ================================================================ clicks: when a joint snaps (0..1 of the move), for the sound
+const CLICKS = { step: [.12, .3, .52, .76, .98], knees: [0, .5], turn: [0], push: [.1, .55], unfold: null, fold: null, shadow: [.08, .2, .34, .5, .66, .82, .95] };
+export { CLICKS };
