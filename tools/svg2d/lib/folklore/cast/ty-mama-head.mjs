@@ -16,6 +16,7 @@ import { logHead } from "../../limbs.mjs";
 import { chain } from "../stock/life.mjs";
 import { path, sample } from "./kun-hands.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = TY, D = Math.PI / 180;
+const hairNow = () => mix(M.hair, E.ink, .45);
 export const R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 
@@ -72,6 +73,12 @@ const K = {
   nape: [[0, .26], [-.13, .28], [-.24, .3], [-.36, .29], [-.27, .39], [-.12, .41], [0, .41]],
   // the loose strand: temple, cheek, jaw, tip. N = on the near side (she faces screen left), F = on the far side (outside the cheek)
   strN: [[[-.14, -.3], [-.245, -.13], [-.325, .06], [-.352, .27], [-.3, .46]], [[-.02, -.3], [-.145, -.15], [-.235, .06], [-.262, .28], [-.215, .47]], [[.1, -.29], [-.02, -.13], [-.125, .06], [-.15, .28], [-.105, .47]], [[.17, -.27], [.09, -.12], [-.005, .06], [-.03, .27], [.02, .46]]],
+  // loosened hair on a pillow: seen from above, and in profile (it falls from the back of the head)
+  fan: { locks: [[[0, -.42], [-.18, -.64], [-.46, -.72], [-.74, -.6], .2], [[.05, -.42], [.2, -.62], [.42, -.7], [.66, -.62], .19], [[-.14, -.38], [-.42, -.55], [-.68, -.45], [-.84, -.2], .24], [[.18, -.38], [.42, -.54], [.64, -.44], [.76, -.2], .22], [[-.26, -.24], [-.52, -.27], [-.71, -.07], [-.76, .2], .25], [[.28, -.22], [.5, -.24], [.65, -.04], [.66, .24], .23], [[-.28, -.02], [-.5, .04], [-.61, .26], [-.58, .52], .23], [[.28, -.02], [.46, .08], [.54, .28], [.47, .5], .2]],
+    wisp: [[[-.7, .16], [-.82, .3], [-.8, .44]], [[.62, -.5], [.8, -.44], [.88, -.32]], [[-.5, -.68], [-.72, -.74], [-.86, -.66]]] },
+  fall: { out: [[-.28, -.4], [-.42, -.5], [-.52, -.64], [-.56, -.84, 1], [-.64, -.68], [-.72, -.6], [-.76, -.42], [-.71, -.2], [-.73, 0], [-.7, .2], [-.74, .4], [-.7, .62, 1], [-.6, .5], [-.55, .62], [-.5, .74, 1], [-.44, .52], [-.34, .36], [-.2, .2]],
+    flow: [[[-.36, -.3], [-.5, -.42], [-.58, -.58], [-.58, -.74]], [[-.42, -.14], [-.58, -.22], [-.66, -.38], [-.68, -.54]], [[-.44, .04], [-.58, .02], [-.66, -.08], [-.7, -.22]], [[-.42, .16], [-.56, .22], [-.64, .36], [-.68, .52]], [[-.32, .28], [-.42, .38], [-.5, .5], [-.5, .66]]],
+    wisp: [[[-.62, -.62], [-.7, -.8], [-.66, -.94]], [[-.56, .5], [-.6, .7], [-.56, .82]]] },
   strF: [[[.14, -.3], [.245, -.13], [.325, .06], [.352, .27], [.3, .46]], [[.235, -.285], [.31, -.14], [.365, .03], [.386, .22], [.345, .4]], [[.29, -.24], [.33, -.12], [.35, .03], [.34, .2], [.31, .36]], [[.3, -.2], [.32, -.1], [.32, .03], [.3, .18], [.28, .3]]],
 };
 export const keyed = (T, a) => { let i = 0; const n = T.length; while (i < n - 2 && a > YAWS[i + 1]) i++; const u = clamp((a - YAWS[i]) / (YAWS[i + 1] - YAWS[i])); const L = (p, q) => Array.isArray(p) ? p.map((v, j) => L(v, q[j])) : lerp(p, q, u); return L(T[i], T[i + 1]); };
@@ -102,9 +109,10 @@ export function expression(e, def = "warm") {
 export function blinkAt(t, seed = 1) { const S = 3.3, i = Math.floor(t / S); let v = 0; for (const j of [i - 1, i]) { const u = (t - (j + .1 + .75 * hash(seed * 3.1 + j * 7.7)) * S) * 30; if (u > 0 && u < 8) v = Math.max(v, u < 3 ? sm(0, 3, u) : 1 - sm(3.6, 8, u)); } return v; }
 
 // one lock of hair: ink, colour, one combed light
-const lock = (P, w, k, { tip = .06, sheen = .5, lw = LW(k) } = {}) => { const C = sample(P, 4), n = C.length - 1, W = C.map((_, i) => { const u = i / n; return w * k * (u < .25 ? lerp(.75, 1, u * 4) : lerp(1, tip, ((u - .25) / .75) ** 1.5)); }); return { ink: brush(C, W.map((v) => v + lw * 1.7), M.hairS), fill: brush(C, W, M.hair) + (sheen ? stroke(C.slice(Math.floor(n * .12), Math.ceil(n * .7)).map(([x, y]) => [x - w * k * .14, y - w * k * .12]), w * k * .2, M.sheen, sheen) : "") }; };
+const lock = (P, w, k, { tip = .06, sheen = .5, lw = LW(k) } = {}) => { const HAIR = hairNow(), C = sample(P, 4), n = C.length - 1, W = C.map((_, i) => { const u = i / n; return w * k * (u < .25 ? lerp(.75, 1, u * 4) : lerp(1, tip, ((u - .25) / .75) ** 1.5)); }); return { ink: brush(C, W.map((v, i) => v + lw * 1.7 * (1 - .8 * (i / n) ** 3)), M.hairS), fill: brush(C, W, HAIR) + (sheen ? stroke(C.slice(Math.floor(n * .12), Math.ceil(n * .7)).map(([x, y]) => [x - w * k * .14, y - w * k * .12]), w * k * .2, M.sheen, sheen) : "") }; };
 
 export function mamaHead(o = {}) {
+  const HAIR = hairNow();
   const k = o.k ?? 240, t = o.t ?? 0, seed = o.seed ?? 4, X = expression(o.expr), roll = o.roll ?? 0, pitch = o.pitch ?? 0, state = o.state ?? 0, SK = mamaSkin(state), lying = !!o.lying;
   const yaw = (((o.yaw ?? 0) % 360) + 540) % 360 - 180, s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), cr = Math.cos(roll * D), sr = Math.sin(roll * D), sp = Math.sin(pitch * D), front = Math.cos(a * D), thin = clamp(state - 1), drawn = clamp(state);
   const P = ([x, y, c], z = 0) => { const yy = y + sp * z * .9, xx = x * s, q = [o.x + (xx * cr - yy * sr) * k, o.y + (xx * sr + yy * cr) * k]; if (c) q.push(1); return q; };
@@ -115,26 +123,24 @@ export function mamaHead(o = {}) {
   const px = lerp(-.21, .04, sm(4, -24, yaw)) + (yaw < -100 ? lerp(0, -.25, sm(-100, -165, yaw)) : 0), sn = Math.sin(yaw * D), cs = Math.cos(yaw * D), bz = -.42, bx = (px * cs + bz * sn) * s, by = .375 - .03 * sm(60, 120, a), sway = .012 * Math.sin(t * 1.3 + seed) - .03 * vel(t - .12), lag = sway * s;
   const bun = (cx, cy, r) => {
     const q = (x, y) => P([cx + x * r + lag, cy + y * r], -.3), out = path([[0, -1], [.62, -.84], [.98, -.25], [.95, .4], [.52, .92], [-.1, 1.04], [-.7, .8], [-1.03, .2], [-.92, -.45], [-.5, -.88]].map(([x, y]) => q(x, y)));
-    const wisp = (p, w) => stroke(p.map(([x, y]) => q(x, y)), w * k, M.hair);
+    const wisp = (p, w) => stroke(p.map(([x, y]) => q(x, y)), w * k, HAIR);
     let b = wisp([[-.7, -.6], [-1.25, -.75], [-1.5, -.3], [-1.42, .1]], .016) + wisp([[.5, .8], [.85, 1.2], [.7, 1.5]], .014) + wisp([[-.3, .9], [-.55, 1.3], [-.85, 1.35]], .012);
-    b += fillP(out, M.hair) + clipped(out, stroke([[-.75, .55], [-.5, -.1], [.05, -.5], [.6, -.4]].map(([x, y]) => q(x, y)), .3 * r * k, M.sheen, .55) + stroke([[-.45, .8], [-.1, .2], [.4, -.02], [.85, .15]].map(([x, y]) => q(x, y)), .2 * r * k, M.sheen, .4) + (rim ? stroke([[.0, -1], [.62, -.84], [.98, -.25], [.95, .4], [.52, .92]].map(([x, y]) => q(x * (rim.side ?? 1) * s, y)), Math.max(5, .026 * k), rim.col ?? E.moonRim, rim.a ?? .9) : ""));
+    b += fillP(out, HAIR) + clipped(out, stroke([[-.75, .55], [-.5, -.1], [.05, -.5], [.6, -.4]].map(([x, y]) => q(x, y)), .3 * r * k, M.sheen, .55) + stroke([[-.45, .8], [-.1, .2], [.4, -.02], [.85, .15]].map(([x, y]) => q(x, y)), .2 * r * k, M.sheen, .4) + (rim ? stroke([[.0, -1], [.62, -.84], [.98, -.25], [.95, .4], [.52, .92]].map(([x, y]) => q(x * (rim.side ?? 1) * s, y)), Math.max(5, .026 * k), rim.col ?? E.moonRim, rim.a ?? .9) : ""));
     b += [[[-.9, .35], [-.62, -.35], [0, -.72], [.68, -.62]], [[-.62, .78], [-.25, .02], [.35, -.28], [.92, -.12]], [[-.05, 1], [.2, .5], [.58, .3], [.9, .42]]].map((L) => stroke(L.map(([x, y]) => q(x, y)), li * 1.3, M.hairS)).join("");
     return b + inkP(out, lw, M.hairS);
   };
   let back = "", mid = "", top = "";
   if (lying) {
-    const Ls = []; if (a < 60) {   // from above: the hair lies round the head on the pillow, longer on both sides
-      for (const [x0, y0, x1, y1, x2, y2, x3, y3, w] of [[-.3, .12, -.5, .16, -.64, .3, -.62, .5, .17], [-.36, .0, -.62, -.02, -.8, .1, -.92, .08, .19], [-.34, -.2, -.6, -.3, -.8, -.24, -.95, -.34, .18], [.34, -.2, .58, -.3, .74, -.24, .84, -.36, .17], [.36, .0, .6, .0, .72, .14, .86, .12, .18], [.3, .14, .46, .2, .58, .34, .55, .52, .16], [-.15, -.42, -.3, -.6, -.5, -.62, -.6, -.74, .16], [.14, -.42, .26, -.6, .44, -.6, .54, -.7, .15]]) Ls.push([[x0, y0], [x1, y1], [x2, y2], [x3, y3], w]);
-      const L = Ls.map((q) => lock(q.slice(0, 4).map((p) => P(p, -.3)), q[4] * lerp(1, .8, a / 60), k, { sheen: .6 })); back = L.map((l) => l.ink).join("") + L.map((l) => l.fill).join("");
-    } else {   // in profile on her back: the hair runs down from the back of the head onto the pillow
-      for (const q of [[[-.36, -.2], [-.56, -.24], [-.62, -.42], [-.6, -.62], .15], [[-.4, .0], [-.6, -.05], [-.68, -.2], [-.68, -.42], .14], [[-.36, .16], [-.58, .16], [-.64, .34], [-.62, .56], .16]]) Ls.push(q);
-      const L = Ls.map((q) => lock(q.slice(0, 4).map((p) => P(p, -.2)), q[4], k, { sheen: .6 })); back = L.map((l) => l.ink).join("") + L.map((l) => l.fill).join("") ;
-    }
-    back += a < 60 ? bun(-s * .0 + (a > 20 ? -.46 : -.4), .3, .15) : bun(-.5, .2, .15);
+    // one soft mass of loosened hair on the pillow, a few tips run out of it; it stays where it lies when the head turns a little
+    const above = a < 62, still = (p) => P(above ? [p[0] + .1 * Math.sin(yaw * D) * s, p[1]] : p, -.25), F = above ? K.fan : K.fall, br = .006 * Math.sin(t * .9 + seed);
+    if (above) { const L = F.locks.map((q) => lock(q.slice(0, 4).map((p, n) => still([p[0] * (1 - .045 * n) + n * br * .4, p[1] * (1 - .045 * n)])), q[4], k, { sheen: 0, tip: .01, lw: lw * .8 })), core = path(blob(0, 0, 1, 1, 3, .02, 12).map(([x, y]) => still([x * .5, y * .52 - .08])));
+      back = L.map((l) => l.ink).join("") + F.wisp.map((L) => stroke(sample(L.map(still), 3), .015 * k, HAIR)).join("") + L.map((l) => l.fill).join("") + fillP(core, HAIR) + F.locks.map((q, i) => { const o = (d, e) => sample(q.slice(0, 4).map((p, n) => { const z = q[Math.min(3, n + 1)], y = q[Math.max(0, n - 1)], dx = z[0] - y[0], dy = z[1] - y[1], l = Math.hypot(dx, dy) || 1, w = d * q[4] * (1 - .25 * n); return still([(p[0] - dy / l * w) * (1 - .045 * n), (p[1] + dx / l * w) * (1 - .045 * n)]); }), 4).slice(e); return stroke(o(.2, 2), .034 * k, M.sheen, .5) + stroke(o(-.14, 3), .018 * k, M.sheen, .4) + stroke(o(.03, 3), li * .9, M.hairS); }).join("");
+    } else { const m = F.out.map(([x, y, c], i) => { const q = still([x + (i % 3 ? 0 : br), y]); if (c) q.push(1); return q; }), md = path(m);
+      back = fillP(md, HAIR) + clipped(md, F.flow.map((L, i) => stroke(sample(L.map(still), 3), (i % 2 ? .03 : .05) * k, M.sheen, i % 2 ? .4 : .5)).join("") + F.flow.map((L) => stroke(sample(L.map(([x, y]) => still([x + .035, y + .03])), 3), li * 1.1, M.hairS)).join("")) + inkP(md, lw * .95, M.hairS) + F.wisp.map((L) => stroke(sample(L.map(still), 3), .016 * k, HAIR)).join(""); }
   } else { const b = bun(bx, by, .165 * lerp(1, 1.12, sm(120, 175, a))); if (a < 45) back = b; else if (a < 100) mid = b; else top = b; }
   // ---- the cap: loosely combed from the parting over the ears to the nape ----
   const cap = g("cap").map((p, i) => P([p[0] + (prs && (i > 2 && i < 6 ? prs > 0 : i > 6 && i < 10 ? prs < 0 : false) ? -.03 * prs : 0), p[1]], i > 3 && i < 9 ? -.16 : -.04)), capD = path(cap), cid = uid("c");
-  let hair = `<clipPath id="${cid}"><path d="${capD}"/></clipPath>` + fillP(capD, M.hair) + `<g clip-path="url(#${cid})">`;
+  let hair = `<clipPath id="${cid}"><path d="${capD}"/></clipPath>` + fillP(capD, HAIR) + `<g clip-path="url(#${cid})">`;
   const cy = Math.cos(a * D), sy = Math.sin(a * D), proj = ([x, y, z]) => ({ p: [x * cy + z * sy, y], d: z * cy - x * sy });
   for (const sd of [-1, 1]) for (const [th, w, op] of [[56, .01, .7], [40, .034, .8], [26, .012, .7], [4, .012, .6], [-20, .036, .75], [-52, .012, .6]]) {
     const b = [sd * .03, -.49 * Math.cos(th * D * .95), .47 * Math.sin(th * D) - .05], e = [sd * .1, .3, -.44], L = [], W = [];
@@ -146,6 +152,7 @@ export function mamaHead(o = {}) {
   hair += `</g>` + inkP(capD, lw, M.hairS);
   // ---- skin: thinner when she is grey, the pressed cheek, the jaw that works ----
   const sk = g("skin").map((p) => [...p]), talk = clamp(o.talk ?? 0), jaw = talk * .016 + X.mo * .16; for (const [i, w] of [[8, .2], [9, .5], [10, .95], [11, 1], [12, .8], [13, .35]]) sk[i][1] += jaw * w;
+  for (const [i, d] of [[6, .004], [7, .012], [8, .02], [9, .024], [10, .022], [12, -.02], [13, -.022], [14, -.004]]) sk[i][0] += d * (a < 70 ? 1 : .35) * (1 - .55 * thin);
   const hol = thin * .022 + drawn * .006; for (const [i, d] of [[7, -.8], [8, -1], [9, -.7], [13, .9], [14, .3]]) sk[i][0] += d * hol * (a < 70 ? 1 : .3);
   if (prs > 0) for (const [i, d] of [[5, .3], [6, .8], [7, 1], [8, 1], [9, .5]]) sk[i][0] += d * .014; else if (prs < 0) for (const [i, d] of [[13, 1], [14, .8]]) sk[i][0] -= d * .018;
   const zs = [.34, .32, .24, .16, .14, .13, .15, .17, .18, .2, .25, .28, .22, .12, .02, .06, .18, .28], S = sk.map((p, i) => P(p, zs[i] * (a > 100 ? .55 : 1)));
@@ -175,23 +182,23 @@ export function mamaHead(o = {}) {
   if (show) {
     for (const [n, side] of [["eyeN", -1], ["eyeF", 1]]) { const e = g(n); eyeAt[n] = Pf(e); if (n === "eyeN" ? a < 160 : a < 74) fe += eye(e, side, X, q0); }
     // the mole: under her LEFT eye = the far one while she faces screen right, the near one while she faces screen left
-    { const far = s > 0, e = g(far ? "eyeF" : "eyeN"); if (far ? a < 50 : a < 100) { const p = Pf([e[0] + (far ? 1 : -1) * .062 * (e[2] / .182), e[1] + .098]); fe += fillP(path(blob(p[0], p[1], .0125 * k, .0125 * k, 3, .1, 7)), mix(M.hair, SK.s, .15)); } }
-    if (a < 104) { const p = g("nose").map(Pf), c = mix(SK.s, E.ink, .62), u = sm(8, 34, a); fe += stroke(p.slice(0, 5), .0155 * k * (1 - .35 * sm(66, 85, a)), c); if (a < 40) for (const d of [-1, 1]) { const n2 = g("nose")[d < 0 ? 0 : 4]; if (d > 0 && u > .3) continue; fe += stroke([[n2[0] - d * .012, n2[1] - .024], [n2[0] + d * .004, n2[1] - .008], [n2[0] - d * .004, n2[1] + .014]].map(Pf), .011 * k * (d > 0 ? 1 - u * 3 : 1), c); } if (a > 2 && a < 70) fe += stroke([p[4], Pf([lerp(.03, g("nose")[4][0], .5), .1])].length ? [Pf([lerp(.028, g("nose")[4][0], sm(0, 32, a)), .07]), Pf([lerp(.024, g("nose")[4][0] + .008, sm(0, 32, a)), .12]), Pf([lerp(.034, g("nose")[4][0] + .02, sm(0, 32, a)), .16])] : [], .009 * k * sm(2, 14, a) * (1 - sm(20, 34, a)), c); }
+    { const far = s > 0, e = g(far ? "eyeF" : "eyeN"); if (far ? a < 50 : a < 100) { const p = Pf([e[0] + (far ? 1 : -1) * .062 * (e[2] / .182), e[1] + .098]); fe += fillP(path(blob(p[0], p[1], .0125 * k, .0125 * k, 3, .1, 7)), mix(HAIR, SK.s, .15)); } }
+    if (a < 104) { const p = g("nose").map(Pf), c = mix(SK.s, E.ink, .62), u = sm(8, 34, a); if (a > 8 && a < 66) p[4] = [lerp(p[3][0], p[4][0], .5), lerp(p[3][1], p[4][1], .5)]; fe += stroke(p.slice(0, 5), .0155 * k * (1 - .35 * sm(66, 85, a)), c); if (a < 40) for (const d of [-1, 1]) { const n2 = g("nose")[d < 0 ? 0 : 4]; if (d > 0 && u > .3) continue; fe += stroke([[n2[0] - d * .012, n2[1] - .024], [n2[0] + d * .004, n2[1] - .008], [n2[0] - d * .004, n2[1] + .014]].map(Pf), .011 * k * (d > 0 ? 1 - u * 3 : 1), c); } if (a > 2 && a < 70) fe += stroke([p[4], Pf([lerp(.03, g("nose")[4][0], .5), .1])].length ? [Pf([lerp(.028, g("nose")[4][0], sm(0, 32, a)), .07]), Pf([lerp(.024, g("nose")[4][0] + .008, sm(0, 32, a)), .12]), Pf([lerp(.034, g("nose")[4][0] + .02, sm(0, 32, a)), .16])] : [], .009 * k * sm(2, 14, a) * (1 - sm(20, 34, a)), c); }
     if (a < 135) fe += mouth(g("mouth"), X, talk, Pf, k, lw, a, SK, drawn, s);
     fe = `<g clip-path="url(#${id})">${fe}</g>`;
     let br = ""; for (const [n, side] of [["eyeN", -1], ["eyeF", 1]]) if (n === "eyeN" ? a < 158 : a < 66) br += brow(g(n), side, X, Pf, k, q0.blink);
     fe += a > 45 ? `<g clip-path="url(#${id})">${br}</g>` : br;
   }
   // ---- the strand (her left side) and two fine hairs at the other temple ----
-  let str = "", strB = ""; const sA = o.strand ?? 1;
+  let str = "", strB = ""; const sA = lying && a > 62 ? 0 : o.strand ?? 1;
   if (sA > .05 && a < 118) {
     const near = s < 0, L = keyed(K[near ? "strN" : "strF"], Math.min(a, 85)).map((p) => [...p]);
     if (lying) { const out = near ? -1 : 1; for (let i = 1; i < 5; i++) { L[i][0] += out * [0, .02, .06, .14, .24][i]; L[i][1] -= [0, .0, .02, .08, .16][i]; } }
     const w = lying ? 0 : 1; for (let i = 2; i < 5; i++) L[i][0] += w * (.012 * (i - 1) * Math.sin(t * 1.5 + seed - i * .5) - .02 * (i - 1) * vel(t - .1 * i) * s);
     const C = sample(L.map((p) => P(p, .16)), 4), n = C.length - 1, W = C.map((_, i) => (.034 * Math.sin(Math.PI * clamp(.22 + .68 * i / n)) + .004) * k * sA);
-    const S1 = brush(C, W.map((v) => v + lw * .5), M.hairS) + brush(C, W, M.hair) + stroke(C.slice(2, Math.ceil(n * .6)), .008 * k, M.sheen, .8); if (!near && a > 52) strB = S1; else str = S1;
+    const S1 = brush(C, W.map((v) => v + lw * .5), M.hairS) + brush(C, W, HAIR) + stroke(C.slice(2, Math.ceil(n * .6)), .008 * k, M.sheen, .8); if (!near && a > 52) strB = S1; else str = S1;
   }
-  let bits = ""; if (a < 100) { const n3 = sk[15], sw = .01 * Math.sin(t * 1.9 + seed); bits = stroke([[n3[0] + .06, n3[1] - .11], [n3[0] + .014, n3[1] - .03], [n3[0] + .008 + sw, n3[1] + .03], [n3[0] - .004 + sw * 2, n3[1] + .075]].map((z) => P(z, .1)), .013 * k, M.hair); }
+  let bits = ""; if (a < 100) { const n3 = sk[15], sw = .01 * Math.sin(t * 1.9 + seed); bits = stroke([[n3[0] + .06, n3[1] - .11], [n3[0] + .014, n3[1] - .03], [n3[0] + .008 + sw, n3[1] + .03], [n3[0] - .004 + sw * 2, n3[1] + .075]].map((z) => P(z, .1)), .013 * k, HAIR); }
   const part = a < 80 ? stroke([[keyed(K.cap, a)[0][0] * .6 + .1 * sy, -.468], [lerp(keyed(K.cap, a)[0][0] * .6 + .1 * sy, sk[0][0], .55), -.41], [sk[0][0], sk[0][1] + .006]].map((p, i) => P(p, [.12, .25, .34][i])), .017 * k, SK.f) : "";
   const face = show ? f + inkP(body, lw * (1 - .5 * sm(150, 172, a))) + line(hl, li * 1.2, M.hairS) + line(hl2, li * 1.2, M.hairS) + fe + bits : "";
   at.crown = P(g("cap")[0]); at.chin = S[11]; at.mouth = Pf(g("mouth")); at.neckTop = P(g("neck"), -.05); at.cheek = Pf(g("blN")); at.nape = P(g("nape"), -.1); at.bun = P([bx, by], -.3);
@@ -220,8 +227,8 @@ function eye(e, side, X, q) {
   if (B < .97) s += stroke(Lo.map(Pf), .0095 * k, mix(E.ink, SK.s, .2));
   const v5 = Up[5][1] - cy, wing = pr > .5 ? [] : [c(.53, v5 - .003 - .004 * (1 - B)), c(.55 + .035 * B, v5 - .008 - .01 * B)];
   s += brush([...Up, ...wing].map(Pf), (pr > .5 ? [.011, .021, .024, .024, .019, .011] : [.006, .014, .02, .023, .022, .017, .009, .002]).map((v) => v * k * (1 + .25 * sq)));
-  if (pr <= .5 && B > .3) { if (sq < .6) for (const [u, dx, dy] of [[.34, .03, .02], [.44, .045, .012]]) { const p = c(u, shut(u)); s += stroke([p, [p[0] + side * dx * .6, p[1] + dy * .5 + .004], [p[0] + side * dx, p[1] + dy]].map(Pf), .012 * k * B * (1 - sq)); } }
-  else if (pr <= .5) { const p = c(.42, Up[4][1] - cy + .004); s += stroke([p, [p[0] + side * .02, p[1] - .007], [p[0] + side * .034, p[1] - .017]].map(Pf), .009 * k); }
+  if (pr <= .5 && B > .3) { if (sq < .6) for (const [u, dx, dy] of [[.42, .034, .012]]) { const p = c(u, shut(u)); s += stroke([p, [p[0] + side * dx * .6, p[1] + dy * .5 + .004], [p[0] + side * dx, p[1] + dy]].map(Pf), .012 * k * B * (1 - sq)); } }
+  else if (pr <= .5) { const p = c(.42, Up[4][1] - cy + .004); s += stroke([p, [p[0] + side * .014, p[1] - .004], [p[0] + side * .024, p[1] - .01]].map(Pf), .008 * k); }
   // lids pressed: the skin gathers at both ends of the line and on the lid
   if (sq > .1) { const c1 = mix(SK.s, E.ink, .42); for (const [u, dx, dy] of [[.5, .04, -.026], [.52, .044, .006], [.47, .034, .032]]) { const p = c(u, shut(u)); s += stroke([p, [p[0] + side * dx * .55, p[1] + dy * .7], [p[0] + side * dx, p[1] + dy]].map(Pf), .011 * k * sq, c1); } s += stroke([[-.4, -.42], [-.1, -.56], [.24, -.42]].map(([u, v]) => Pf(c(u, shut(u) + v * h))), .011 * k * sq, c1) + stroke([[-.36, .4], [-.06, .48], [.24, .38]].map(([u, v]) => Pf(c(u, shut(u) + v * h))), .01 * k * sq, c1); }
   else if (X.open > .55 && B < .5 && pr < .6) s += stroke(U.slice(1, 5).map(([u, v]) => Pf(c(u, base(u) + v * up - .022))), .0075 * k, mix(SK.s, E.ink, .15), .9);
@@ -229,7 +236,7 @@ function eye(e, side, X, q) {
 }
 function brow(e, side, X, Pf, k, B) {
   const [cx, cy, w] = e, f = w / .182, p = (x, y, l) => Pf([cx + side * x * f, cy + y - l - Math.max(0, X.open - 1) * .05 + Math.max(B, X.shut) * .01 + X.sq * X.shut * .018]), kn = X.kn;
-  return brush([p(.108, -.094, X.bo), p(.06, -.118, X.bo * .6 + X.bi * .2 + X.ba), p(-.02, -.122, X.bi * .6 + X.bo * .2 + X.ba), p(-.085 - kn, -.108, X.bi)], [.004, .017, .024, .014].map((v) => v * k), M.hairS) + (kn > .012 && f > .6 ? stroke([p(-.118, -.1, X.bi), p(-.114, -.075, X.bi)], .01 * k, mix(E.ink, M.skinS, .45)) : "");
+  return brush([p(.108, -.094, X.bo), p(.06, -.118, X.bo * .6 + X.bi * .2 + X.ba), p(-.02, -.122, X.bi * .6 + X.bo * .2 + X.ba), p(-.085 - kn, -.108, X.bi)], [.006, .02, .028, .018].map((v) => v * k), M.hairS) + (kn > .012 && f > .6 ? stroke([p(-.118, -.1, X.bi), p(-.114, -.075, X.bi)], .01 * k, mix(E.ink, M.skinS, .45)) : "");
 }
 function mouth(m, X, talk, Pf, k, lw, a, SK, dry, s) {
   // talk makes three shapes: small (.15..), open, round; the corners keep the expression
