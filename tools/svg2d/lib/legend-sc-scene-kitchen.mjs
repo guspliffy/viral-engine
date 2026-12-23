@@ -56,15 +56,17 @@ function shot7(t, x) {
 
 // ================================================================ 8 and 25  THE SOUP: one move for both
 // order: body (behind the table; it bends forward, so shoulders and back rise behind the head) -> table -> bowl.back -> the head, down to the soup's surface -> braid -> bowl.front. (With the head behind the table it sinks behind the edge, not into the bowl.)
+// the body has no head: whatever of its neck would stand up behind the hair is cut away
+const noNeck = (x, y, s) => { const id = SC.uid("kn"); return `<clipPath id="${id}"><path d="M-200 -300H${x - 310}V${R1(y - 80)}L${x - 200} ${R1(y)}H${x + 200}L${x + 310} ${R1(y - 80)}V-300H1280V2100H-200Z"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 function intoSoup(S, q, B, head, body, R, braid = "") {
   const [bx, by, br] = S.bowl, id = SC.uid("ks"), sy = by + 0.03 * br, f = clamp((q.u - 0.45) / 0.4), lean = ease(0.45, 0.95, q.u), w = br * 0.86, wet = q.swell > 0.02 || q.rings > 0 ? 1 : 0;
   const clip = `<clipPath id="${id}"><path d="M-200 -300H1280V${sy}H${bx + w}A${w} ${br * 0.2} 0 0 1 ${bx - w} ${sy}H-200Z"/></clipPath>`, sh = f > 0.02 ? `<ellipse cx="${bx}" cy="${sy}" rx="${R1(w * 0.8)}" ry="${R1(br * 0.19)}" fill="${mix(M.soup, E.ink, 0.45)}" opacity="${(0.5 * f).toFixed(2)}"/>` : "";
-  return R.back + `<g transform="translate(${bx} 1330) scale(${R1(100 + 16 * lean) / 100} ${R1(100 + 26 * lean) / 100}) translate(${-bx} ${R1(-1330 - 46 * lean)})">${body}</g>` + R.table + B.back + sh + clip + `<g clip-path="url(#${id})">${head}</g>` + (wet ? `<path d="M${bx - w * 0.74} ${sy + br * 0.12}Q${bx} ${sy + br * 0.29} ${bx + w * 0.74} ${sy + br * 0.12}" fill="none" stroke="${M.soupL}" stroke-width="9" stroke-linecap="round"/>` : "") + braid + B.front + R.front;
+  return R.back + noNeck(bx, S.face[1] + q.dy - 0.24 * S.face[2], `<g transform="translate(${bx} 1330) scale(${R1(100 + 16 * lean) / 100} ${R1(100 + 26 * lean) / 100}) translate(${-bx} ${R1(-1330 - 46 * lean)})">${body}</g>`) + R.table + B.back + sh + clip + `<g clip-path="url(#${id})">${head}</g>` + (wet ? `<path d="M${bx - w * 0.74} ${sy + br * 0.12}Q${bx} ${sy + br * 0.29} ${bx + w * 0.74} ${sy + br * 0.12}" fill="none" stroke="${M.soupL}" stroke-width="9" stroke-linecap="round"/>` : "") + braid + B.front + R.front;
 }
 export function soupAct(t, lids, sink, o) {
   const l0 = lids - 0.2, u = t < sink[0] ? 0.45 * lin(l0, sink[0], t) : 0.45 + 0.55 * lin(sink[0], sink[1], t), q = soupSink(u, o), aft = Math.max(0, t - sink[1]), bob = aft > 0 ? 7 * Math.exp(-4 * aft) * Math.sin(aft * 13) : 0;
   const deep = ease(0.6, 1, u);
-  return { u, head: { ...q.head, pitch: q.head.pitch + 15 * deep }, dy: q.dy + 52 * deep + bob, swell: clamp(q.swell * 0.95 - 0.5 * ease(0.1, 0.6, aft)), rings: lerp(q.touch * 0.5, 1, ease(0, 0.6, aft)) * (q.touch > 0 ? 1 : 0), drips: ease(0.82, 1, u) * lerp(0.55, 1, ease(0, 0.6, aft)) };
+  return { u, head: { ...q.head, pitch: q.head.pitch * lerp(1, 0.72, deep) }, dy: q.dy + 92 * deep + bob, swell: clamp(q.swell * 0.95 - 0.5 * ease(0.1, 0.6, aft)), rings: lerp(q.touch * 0.5, 1, ease(0, 0.6, aft)) * (q.touch > 0 ? 1 : 0), drips: ease(0.82, 1, u) * lerp(0.55, 1, ease(0, 0.6, aft)) };
 }
 function shot8(t, x) {
   const c = x.cues, S = V.SOUPB, R = SH.kitchen("SOUPB", t), q = soupAct(t, c.lids, c.sink, { sink: S.sink, grey0: 0.75 }), B = CU.soupBowl({ who: "boy", t, swell: q.swell, rings: q.rings, drips: q.drips }), [px, py, k, yaw] = S.face;
@@ -148,7 +150,7 @@ function shot25(t, x) {
 
 // ================================================================ 26  her foot stayed in; her hand didn't: the wax on HER cuff
 function shot26(t, x) {
-  const c = x.cues, d = x.moodU ?? 0, R = SH.kitchen("ARM", t, { drain: d }), u = lin(c.armUp[0] - 0.05, c.armUp[1], t), turn = lin(c.cuffTurns - 0.12, c.cuffTurns + 0.3, t), th = lin(c.cuffTurns + 0.75, c.cuffTurns + 1.45, t), A = CU.armLift({ t, u, turn, thumb: th }), z = ease(c.cuffTurns - 0.1, x.t1 + 0.2, t);
+  const c = x.cues, d = x.moodU ?? 0, R = SH.kitchen("ARM", t, { drain: d }), u = lin(c.armUp[0] - 0.2, c.armUp[1] + 0.12, t), turn = lin(c.cuffTurns - 0.12, c.cuffTurns + 0.3, t), th = lin(c.cuffTurns + 0.75, c.cuffTurns + 1.45, t), A = CU.armLift({ t, u, turn, thumb: th }), z = ease(c.cuffTurns - 0.1, x.t1 + 0.2, t);
   return g({ z: lerp(1.0, 1.03, lin(x.t0, c.cuffTurns, t)) + 0.36 * z, at: [640, 1040], d: [-70 * z, 10 * z] }, R.back + R.table + A.svg + R.front + R.light);
 }
 
