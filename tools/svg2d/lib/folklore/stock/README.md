@@ -160,6 +160,13 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+### The Jiangshi soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method as the Red Envelope puppets, every file has a USAGE header; call `JS.resetIds()` + `JS.mood()` first (look `../../legend-js-look.mjs`, people move with their breath).
+- people `../cast/js-heads.mjs`, `js-hands.mjs`, `js-bodies.mjs`: Sparrow (girl of 10: `hold` = cheeks full of air, `strain`, terror, crying), Mom (about 40, headband), the Walker (old man, straw hat); poses lap, slide, roll, stool, lie, feel; pairs `pairMouth` (hand over a mouth), `pairArms` (hug from behind)
+- monster `../cast/js-dad.mjs` (+ `js-dad-head.mjs`): the dead father in three states (asleep under the paper, awake and loving, empty: split cheeks, hanging jaw, glowing throat, crouch `land`), `change(u)` = the turn, `jerk` = still, then 3-4 frames too fast
+- breath `../cast/js-breath.mjs`: white clouds of living people, thread, ribbon that is drunk, throat glow; `puffs()` counts whose breath is visible
+- props `../../legend-js-props.mjs`: paper strip (stuck, sucked in, peeled, burning), hand bell, paper lantern, frost flakes, splinters, landing dust.
+
 ## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
 
 - Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).

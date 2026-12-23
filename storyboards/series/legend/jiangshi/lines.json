@@ -1,0 +1,198 @@
+{
+ "_about": "Jiangshi (China), folklore recipe A, v2 22 Dec 2026, story LOCKED. Speakers: N the channel's storyteller (version 2, Jonny 22 Dec 23:00 Berlin: the usual narrator), S Sparrow speaking aloud, W the Walker (65), D Dad (38), M Mom (35). VoxCPM2. Final takes in vo/, see vo/VOICES.md. Captions show 'jiangshi', the voice says it from the say map. Never write the word whisper in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, full clear voice, serious, read 15 % faster",
+   "steps": 30
+  },
+  "S": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "steps": 30,
+   "cfg": 2.0,
+   "style": "a real girl of eleven talking to her father, normal speaking voice at full volume, full of feeling"
+  },
+  "W": {
+   "ref": "engine/voice/targets/js-walker.wav",
+   "style": "a real old man of sixty-five, deep, rough voice, normal speaking volume, kind and serious, unhurried",
+   "steps": 30,
+   "cfg": 2.0,
+   "pitch": -1.5,
+   "af": "highpass=f=80,afftdn=nr=10:nf=-40:tn=1,treble=g=4:f=2600"
+  },
+  "D": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a real father of about 38, normal speaking voice at full volume, warm and gentle",
+   "steps": 30,
+   "cfg": 2.0,
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real mother of 35, warm, close, normal speaking voice at full volume",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Don't breathe. He can't see you.",
+   "a firm, close command, full voice"
+  ],
+  [
+   "L02",
+   "N",
+   "If he smells one breath, he drinks them all.",
+   "dark, urgent, a clear warning"
+  ],
+  [
+   "L03",
+   "N",
+   "They call them jiangshi. She calls this one Dad.",
+   "dark and steady on the first sentence, a small pause, then soft and sad"
+  ],
+  [
+   "L04",
+   "N",
+   "The last thing she ever told him was: don't come back.",
+   "sad, honest, steady"
+  ],
+  [
+   "L05",
+   "W",
+   "Never lift the paper. It keeps his soul asleep.",
+   "serious, a rule he has said many times"
+  ],
+  [
+   "L06",
+   "W",
+   "Awake, he has one last thing to say. After that, only the hunger's left.",
+   "slow, plain, no drama"
+  ],
+  [
+   "L07",
+   "W",
+   "Bury him at dawn. I'll be back.",
+   "short, walking away, still clear"
+  ],
+  [
+   "L08",
+   "N",
+   "Mom hadn't slept in nine nights.",
+   "warm, tender"
+  ],
+  [
+   "L09",
+   "N",
+   "She only wanted to say sorry.",
+   "soft pity, clearly voiced"
+  ],
+  [
+   "L10",
+   "D",
+   "Sparrow?",
+   "waking up, surprised, warm"
+  ],
+  [
+   "L11",
+   "N",
+   "Only Dad calls her that. But his words made no cloud.",
+   "warm joy first, then a dark doubt"
+  ],
+  [
+   "L12",
+   "D",
+   "There's something I have to tell you.",
+   "loving, serious"
+  ],
+  [
+   "L13",
+   "S",
+   "Don't say it.",
+   "fast, frightened"
+  ],
+  [
+   "L14",
+   "D",
+   "Then put the paper back. Or I'll hurt you both.",
+   "gentle and urgent, afraid of himself, never a threat"
+  ],
+  [
+   "L15",
+   "S",
+   "No. You only just got home.",
+   "stubborn, happy, eleven"
+  ],
+  [
+   "L16",
+   "N",
+   "So she talked all night. So he couldn't.",
+   "warm, a little proud, moving forward"
+  ],
+  [
+   "L17",
+   "S",
+   "I said don't come back. I meant: don't go.",
+   "crying, clear"
+  ],
+  [
+   "L18",
+   "D",
+   "I know. I was never angry, Sparrow.",
+   "full of love"
+  ],
+  [
+   "L19",
+   "N",
+   "She held her breath.",
+   "tense, firm, clear"
+  ],
+  [
+   "L20",
+   "N",
+   "But Mom was asleep. And Mom was breathing.",
+   "dark, dread rising"
+  ],
+  [
+   "L21",
+   "S",
+   "Dad! Over here!",
+   "a full shout"
+  ],
+  [
+   "L22",
+   "N",
+   "It wasn't Dad. It only had his arms.",
+   "grim, calm, certain"
+  ],
+  [
+   "L23",
+   "S",
+   "Hug me.",
+   "soft, steady"
+  ],
+  [
+   "L24",
+   "M",
+   "Breathe, my love.",
+   "warm, close"
+  ],
+  [
+   "L25",
+   "M",
+   "There's something I have to tell you.",
+   "the same tenderness as Dad"
+  ],
+  [
+   "L26",
+   "S",
+   "Mom... don't say it.",
+   "begging, small but full and clear"
+  ]
+ ],
+ "say": {
+  "L03": "They call them jee-ahng-shir. She calls this one Dad."
+ }
+}

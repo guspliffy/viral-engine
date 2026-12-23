@@ -98,3 +98,7 @@ Options in bank/red-envelope.mjs and the two lib headers.
 
 - `../../legend-tt-out.mjs`: small snowy station at night (platform, iron steps, empty rails), a passing train with passengers who turn away, wooden school in snow (outside, the wall cut open, run along the windows).
 - `../../legend-tt-home.mjs`: Japanese hall with a milky glass door (shapes behind it, bolt, gap under the door), warm room with a heated table (quilt that lifts and bulges, shadow on the paper door, bare wall for two), the space under the table with the heater.
+
+## jiangshi (give-back 22 Dec 2026)
+
+- **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
