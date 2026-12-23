@@ -15,7 +15,7 @@
 import * as NB from "../../../legend-nb-look.mjs";
 import { ashaHead, raviHead, momHead, ASHA_EXPR, RAVI_EXPR, MOM_EXPR, B0 } from "../../cast/nb-heads.mjs";
 import { camera, solved, blob, chainHulls } from "../figure.mjs";
-import { person, ringsFor, grow, skirtOf, smoothRings, roundCollar, throat, onArm, ringPts, taperLine, mixc, path, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
+import { person, ringsFor, grow, skirtOf, smoothRings, roundCollar, onArm, ringPts, taperLine, mixc, path, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
 import { shade, shadeLow, folds, hline, vline, band, sleeves, feelings, straps, twoPlaits } from "../garments.mjs";
 import { lineW, uid } from "../limbs.mjs";
 import { len } from "../../../kit/skeleton.mjs";
@@ -64,6 +64,20 @@ export function slim(svg, tol = 0.12) {
 }
 const lean = (P) => { const f = P.draw; P.draw = (st, cam) => { const r = f(st, cam), t = clamp(cam.k / 1600, 0.05, 0.16); for (const q in r) if (typeof r[q] === "string") r[q] = slim(r[q], t); return r; }; return P; };
 
+// the open neck: skin from a round neckline up into the neck, never wider than what the camera sees, so no corner sticks out over the outline. low / side = how high its edge lies in front / at the sides (hh over the shoulder joints)
+function openNeck(q, { W = 46, low = 0.02, side = 0.2, up = 0.13, edge = null }) {
+  const { S, n, T, s: J, cam, w, iOf, P } = q, sh = P.prop.shoulder, t = T[n], mid = S.at(n).mid, m = ((mid + 540) % 360) - 180, lim = 80, f0 = Math.max(-W, m - lim), f1a = Math.min(W, m + lim); if (f1a - f0 < 8) return "";
+  const c = add(t.c, mv(J.Ru, [0, up, 0.01])), R = P.neckR, top = (f) => { const g = clamp(f * 1.5, m - 74, m + 74) * Math.PI / 180; return cam.px(add(c, mv(J.Ru, [Math.sin(g) * R, 0, Math.cos(g) * R]))).slice(0, 2); };
+  const F = Array.from({ length: 17 }, (_, i) => lerp(f0, f1a, i / 16)), e = (f) => iOf(sh + lerp(low, side, (Math.abs(f) / W) ** 2.4)), lo = F.map((f) => S.pt(f, e(f))), d = polyOf([...lo, ...F.map(top).reverse()]);
+  const U = F.map(top), id = uid("n"), chin = F.map((f, i) => [0, 1].map((g) => lerp(U[i][g], lo[i][g], 0.3 + 0.12 * Math.cos((f - 14) * 0.03)))), base = mixc(SK.f, SK.s, 0.45);
+  let a = `<path d="${d}" fill="${base}"/>`;
+  if (edge) {   // the shadow of the chin, two collarbones, the woven border; ink all round up to the neck
+    a += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${polyOf([...chin, ...U.slice().reverse()])}" fill="${SK.s}" opacity=".7"/>` + [-1, 1].map((g) => { const L = [[9, 0.66], [24, 0.5], [44, 0.52]].filter(([f]) => g * f > f0 + 4 && g * f < f1a - 4).map(([f, v]) => { const x = S.pt(g * f, e(f)), y = top(g * f); return [0, 1].map((z) => lerp(y[z], x[z], v)); }); return L.length > 2 ? taperLine(L, w * 0.6, { a: 0.4, b: 0.6, col: mixc(SK.s, INK, 0.3) }) : ""; }).join("") + `</g>`;
+    a += taperLine(F.map((f) => S.pt(f, Math.max(0, e(f) - 0.32))), 0.05 * q.k, { a: 0, b: 0, col: edge }) + taperLine(F.map((f) => S.pt(f, Math.max(0, e(f) - 0.55))), w * 0.45, { a: 0, b: 0, col: dark(M.sariEdgeD, 0.2) }) + taperLine([U[0], [0, 1].map((g) => lerp(U[0][g], lo[0][g], 0.55)), ...lo, [0, 1].map((g) => lerp(U[16][g], lo[16][g], 0.55)), U[16]], w * 0.9, { a: 0, b: 0 });
+  }
+  return a;
+}
+
 // ---------- ASHA
 const twill = (q, X, i0, i1, col, n, op) => { let d = ""; for (let j = 0; j < n; j++) { const f = -180 + 360 * j / n, i = lerp(i0, i1, ((j * 7) % 11) / 11), e = Math.min(i1, i + (i1 - i0) * 0.12); if (X.seen(f, i) < 0.2 || X.folded(f, i, 0.6)) continue; d += `M${P2(X.pt(f, i))}L${P2(X.pt(f + 0.6, e))}`; } return `<path d="${d}" stroke="${col}" stroke-width="${f1(0.009 * q.k)}" stroke-linecap="round" fill="none" opacity="${op}"/>`; };
 const stitches = (q, X, i, col, n = 60) => { let d = ""; for (let j = 0; j < n; j++) { const f = -180 + 360 * j / n; if (X.seen(f, i) < 0.12) continue; d += `M${P2(X.pt(f, i))}L${P2(X.pt(f + 200 / n, i))}`; } return `<path d="${d}" stroke="${col}" stroke-width="${f1(0.011 * q.k)}" stroke-linecap="round"/>`; };
@@ -108,7 +122,7 @@ export function makeAsha(o = {}) {
       // one careful patch, sewn by hand
       const d = Q.patch(22, 47, m * 0.5, m * 0.68, 4, 5); if (d) s += `<clipPath id="${id2}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.patch}" stroke="${ln}" stroke-width="${f1(w * 0.7)}" stroke-linejoin="round"/><g clip-path="url(#${id2})">` + [27, 32, 37, 42].map((f) => vline(Q, f, m * 0.5, m * 0.68, M.dressL, w * 0.4)).join("") + [0.54, 0.58, 0.62].map((v) => hline(Q, m * v, M.dressD, w * 0.35)).join("") + `</g><path d="${d}" fill="none" stroke="${M.thread}" stroke-width="${f1(0.018 * k)}" stroke-dasharray="${f1(0.034 * k)} ${f1(0.03 * k)}" stroke-linejoin="round"/>`;
       return s; } },
-    collar: (q) => ({ front: throat(q, { w: 30, skin: SK, up: 0.1 }) + flatCollar(q) }),
+    collar: (q) => ({ front: openNeck(q, { W: 30, low: 0.1, side: 0.2, up: 0.1 }) + flatCollar(q) }),
     arm: { weld: 0.94, widths: [0.128, 0.112, 0.098, 0.082], cloth: () => SK, cuff: 0, over: { to: 0.62, widths: [0.17, 0.215, 0.218, 0.165], cloth: () => DR, cuff: 0.055, inside: (q) => { const A = onArm(q); return [[-0.5, 0.1], [0.1, 0.16], [0.6, 0.08]].map(([v, a]) => { const L = [A(1.0, v * 0.8), A(0.7, v), A(0.35 + a, v * 0.9)].filter(Boolean).map((e) => e.p); return L.length > 2 ? taperLine(L, lineW(q.k) * 0.7, { a: 0, b: 0.8, col: M.dressD }) : ""; }).join(""); } } },
     foot: { w: 0.12, h: 0.165, ankle: 0.092, shaft: 0.09, up: 0.6, toes: true, col: () => SK },
     head: (st, a) => ashaHead({ ...a, expr: "calm", ...(st.face ?? {}), t: st.t ?? 0, seed: 1, owner: id }),
@@ -134,7 +148,7 @@ export function makeRavi(o = {}) {
     id, kind: "child", prop, handLen: 0.375, headSize: 0.93, skin: SK, hangOut: 0.2, neckR: 0.1, rings: ringsFor(prop, shape, { n: 16 }), waist: prop.hip + 0.12, nb: "ravi",
     faces: feelings(B0, RAVI_EXPR, "calm", {}),
     top: { c: SK, marks: vest },
-    collar: (q) => ({ front: throat(q, { w: 44, skin: SK, up: 0.1 }) }),
+    collar: (q) => ({ front: openNeck(q, { W: 44, low: 0.14, side: 0.22, up: 0.1 }) }),
     arm: { weld: 0.94, widths: [0.108, 0.098, 0.088, 0.075], cloth: () => SK, cuff: 0, ...sleeves((q) => { const A = onArm(q), e = A(1.0, 0.35), f = A(1.08, 0.1); return e && f ? taperLine([e.p, f.p], lineW(q.k) * 0.5, { col: M.skinS }) : ""; }) },
     leg: { top: { h: prop.hip + 0.13, w: 0.36, d: 0.27 }, r: [0.165, 0.112, 0.085], hem: 1 }, legC: SK, bareLegs: true, shorts: { c: SH, from: 0, to: 0.64, skin: 0.36, wide: 1.5 },
     legOver: ({ G, a, w, k }) => { const i1 = G.n * 0.61, L = M.shortsD, sd = a === "L" ? 1 : -1; let s = ""; const wide = (f, i) => { const c = G.at(i), p = G.p3(f, i); return add(c.c, mul(sub(p, c.c), 1 + 0.36 * clamp(i / i1))); }; void wide;
@@ -147,7 +161,7 @@ export function makeRavi(o = {}) {
 
 // ---------- MOM
 // where the drape lies on the upper body: from her right hip across the front up over her LEFT shoulder. top(f) = its upper edge (height, hh over the hip), 9 = goes over the shoulder
-const drapeTop = (f, P) => { const L = P.shoulder - P.hip; return f <= -118 ? 0.42 : f <= 16 ? lerp(0.42, L + 0.18, clamp((f + 118) / 134) ** 1.55) : L + 0.5; };
+const drapeTop = (f, P) => { const L = P.shoulder - P.hip; return f <= -118 ? 0.42 : f <= 40 ? lerp(0.42, L + 0.18, clamp((f + 118) / 158) ** 1.45) : L + 0.5; };
 function drape(q) {
   const { S, n, w, k, iOf, P } = q, pr = P.prop, mid = S.at(n * 0.6).mid; let s = "";
   // every visible angle between -118 (her right hip) and 104 (under her left arm); from behind that is two separate strips
@@ -159,9 +173,9 @@ function drape(q) {
   for (const [f0, f1a, h0, h1, c] of [[36, 52, 0.05, 0.95, 0], [54, 66, 0.02, 0.8, 1], [70, 74, 0.05, 0.9, 0], [88, 82, 0.02, 0.7, 0], [20, 40, 0.04, 0.5, 0]]) { const l = S.line(Array.from({ length: 9 }, (_, j) => [lerp(f0, f1a, j / 8), iOf(pr.hip + lerp(h0, h1, j / 8) * (pr.shoulder - pr.hip))]), 0.08); if (l && l.length > 2) s += taperLine(l, c ? w * 1.4 : w * 1.1, { a: 0.3, b: 0.8, col: c ? M.sariL : M.sariD }); }
   s += `</g>`;
   // the woven red edge with its gold thread, on the upper rim
-  const E = F.filter((f) => f <= 20), at = (f, v) => S.pt(f, Math.max(0, iOf(pr.hip + drapeTop(f, pr) - v))); if (E.length > 1) { s += `<path d="${polyOf([...E.map((f) => at(f, 0)), ...E.slice().reverse().map((f) => at(f, 0.1))])}" fill="${M.sariEdge}"/>` + taperLine(E.map((f) => at(f, 0.052)), w * 0.45, { a: 0, b: 0, col: M.sariL }) + taperLine(E.map((f) => at(f, 0.1)), w * 0.5, { a: 0, b: 0, col: M.sariEdgeD }); }
+  const E = F.filter((f) => f <= 41), at = (f, v) => S.pt(f, Math.max(0, iOf(pr.hip + drapeTop(f, pr) - v))); if (E.length > 1) { s += `<path d="${polyOf([...E.map((f) => at(f, 0)), ...E.slice().reverse().map((f) => at(f, 0.1))])}" fill="${M.sariEdge}"/>` + taperLine(E.map((f) => at(f, 0.052)), w * 0.45, { a: 0, b: 0, col: M.sariL }) + taperLine(E.map((f) => at(f, 0.1)), w * 0.5, { a: 0, b: 0, col: M.sariEdgeD }); }
   s += taperLine(E.length > 1 ? E.map((f) => at(f, 0)) : hi, w * 0.95, { a: 0, b: 0 });
-  if (F.includes(102)) { const L = []; for (let i = 0; i <= 8; i++) L.push([104, lerp(0, n - 1, i / 8)]); const l = S.line(L, 0); if (l) s += taperLine(l, w * 0.9, { a: 0, b: 0 }); } }
+  if (F.at(-1) >= 101) { const L = []; for (let i = 0; i <= 8; i++) L.push([104, lerp(0, n - 1, i / 8)]); const l = S.line(L, 0); if (l) s += taperLine(l, w * 0.9, { a: 0, b: 0 }); } }
   return s;
 }
 // the loose end: over the left shoulder, down the back to the knee; it swings with the skirt. front = drawn over the body (we see her back)
@@ -214,7 +228,7 @@ export function makeMom(o = {}) {
         s += `<path d="${Q.strip(-180, 180, m * 0.94, m, 2)}" fill="${M.sariEdge}"/>` + hline(Q, m * 0.94, dark(M.sariEdgeD, 0.1), w * 0.6) + hline(Q, m * 0.956, M.sariL, w * 0.5) + hline(Q, m * 0.985, M.sariL, w * 0.4);
         const l = Q.line(Array.from({ length: 9 }, (_, i) => [lerp(-34, -44, i / 8), lerp(m * 0.02, m * 0.94, i / 8)])); if (l) s += taperLine(l, 0.075 * k, { a: 0, b: 0, col: M.sariEdge }) + taperLine(l, w * 0.4, { a: 0, b: 0, col: M.sariL });   // the free edge beside the pleats
         return s; } },
-    collar: (q) => ({ front: throat(q, { w: 46, skin: SK, up: 0.12 }) + pallu(q, true) }),
+    collar: (q) => ({ front: openNeck(q, { W: 62, low: -0.05, side: 0.19, up: 0.12, edge: M.sariEdge }) + pallu(q, true) }),
     arm: { weld: 0.94, widths: [0.15, 0.13, 0.11, 0.092], cloth: () => SK, cuff: 0, ...(o.bangles === false ? {} : sleeves((q) => slim(bangles(q)))), over: { to: 0.6, widths: [0.185, 0.18, 0.172, 0.172], cloth: () => BL, cuff: 0.075, inside: (q) => { const A = onArm(q), L = [-1, 0, 1].map((v) => A(0.9, v)?.p).filter(Boolean); return L.length > 2 ? taperLine(L, 0.09 * q.k, { a: 0, b: 0, col: M.sariEdge }) + taperLine(L, 0.016 * q.k, { a: 0, b: 0, col: M.blouseE }) : ""; } } },
     foot: { w: 0.135, h: 0.18, ankle: 0.105, shaft: 0.105, up: 0.42, toes: true, sole: M.sandalD, marks: (z) => straps(M.sandal)(z), col: () => SK },
     head: (st, a) => momHead({ ...a, expr: "calm", ...(st.face ?? {}), t: st.t ?? 0, seed: 7, owner: id }),

@@ -21,7 +21,7 @@ if (what === "head") { const [w, e, yw = 0, k = 700] = arg, h = H.HEADS[w]({ x: 
 if (what === "turn") {
   const k = +(process.env.K ?? 130), Y = PEOPLE(), W = k * 2.15, rows = [["mom", 6.6], ["asha", 5.4], ["ravi", 4.4]].filter(([w]) => !arg.length || arg.includes(w)); let s = "", y = 0;
   for (const [w, h] of rows) { y += h * k; const mv = MOVES.stand({ a: Y[w] }); for (let i = 0; i < 8; i++) { resetIds(); const f = mv.at(1.2 + 0.0 * i), r = scene(f.people, f.solids, camera({ x: W * (i + 0.5), y: y - 0.15 * k, k, yaw: i * 45 })); s += r.svg.replaceAll('"mb', `"${w}${i}`).replaceAll("#mb", `#${w}${i}`); if (process.env.SIZE) console.log(w, i, (r.svg.length / 1024).toFixed(0)); } }
-  save("turn", W * 8, y + 0.15 * k, s);
+  save("turn", Math.round(W * 8), Math.round(y + 0.15 * k), s);
 }
 export const SHOTS = async () => { const { NB_MOVES: N } = await import("../moves-nale-ba.mjs"), Y = PEOPLE(), a = Y.asha, b = Y.ravi, m = Y.mom, a1 = P.makeAsha({ ribbons: "L" }); void a1; return {
   holdMouth: N.holdMouth({ a, b }), earOn: N.earOn({ a: b, knock: 0.9 }), earOnA: N.earOn({ a, side: "L" }), foreheadOn: N.foreheadOn({ a: b }), liftBar: N.liftBar({ a: b }), liftBarA: N.liftBar({ a }), throwOn: N.throwOn({ a }), brace: N.brace({ a }), catchBack: N.catchBack({ a, b }), tug: N.tug({ a, b }), bedKiss: N.bedKiss({ a: m }), tie: N.tie({ a, b }), umbrellaWalk: N.umbrellaWalk({ a: m }), chalkTeach: N.chalkTeach({ a: m, b: a }), runIn: N.runIn({ a }), hugBack: N.hugBack({ a }), horror: N.horror({ a: b }), proud: N.proud({ a }) }; };
@@ -31,7 +31,7 @@ if (what === "moves") {
   names.forEach((n, r) => { const m = S[n], T = LOOK[n] ?? [0.1, 0.4, 1, 1.8, 3]; T.forEach((t, i) => { resetIds(); const f = m.at(t), tr = f.track ?? [0, 0, 0], cam = camera({ x: 0, y: 0, k, yaw: view != null ? +view : m.view }), q = cam.px([tr[0], 0, tr[2]]), two = f.people.length > 1, x = W * (i + 0.5) - q[0] - (two ? 0.4 * k : 0), y = Hh * (r + 1) - 0.25 * k - q[1], c2 = { ...camera({ x, y, k, yaw: cam.yaw }) }, R = scene(f.people, f.solids, c2);
     let dots = ""; if (!process.env.NODOTS) for (const [nm, p] of Object.entries(f.at ?? {})) for (const v of Array.isArray(p?.[0]) ? p : [p]) if (Array.isArray(v) && nm !== "shaft") { const e = c2.px(v); dots += `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="3" fill="#0ff"/>`; }
     s += `<g>${R.svg.replaceAll('"mb', `"${n}${i}`).replaceAll("#mb", `#${n}${i}`)}${dots}</g>` + label(x, Hh * r + 16, `${n} ${t}`, 15); if (R.notes.length) console.log(n, t, R.notes.map((z) => `${z.kind} ${z.who} ${z.text}`).join(" | ")); }); });
-  save("moves", W * 5, Hh * names.length, s);
+  save("moves", Math.round(W * 5), Math.round(Hh * names.length), s);
 }
 if (what === "keys") {   // the two key pictures: the same moments at the size of the key (756 px wide key crop x 1.55)
   const S = await SHOTS(), T = +(arg[0] ?? 1.2); let s = ""; const put = (n, t, who, [x, y, k], mood, id) => { NB.mood(mood); resetIds(); const f = S[n].at(t), st = f.people[who], cam = P.camAt(st, [x, y, k], { yaw: S[n].view }); s += scene(f.people, f.solids, cam).svg.replaceAll('"mb', `"${id}`).replaceAll("#mb", `#${id}`); };
