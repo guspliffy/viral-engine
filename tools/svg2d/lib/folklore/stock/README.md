@@ -21,6 +21,7 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - Poses: `poses.mjs` (47 poses), `run.mjs` (running from every side), `pairs.mjs` (hug, hand in hand, carry): table in ACTIONS.md "Pose library" (21 Dec 2026).
 - Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
 - Finish: `fine: true` in preset() / on any person (`fine.mjs`, 21 Dec 2026): form shading, folds, hair strands, lips and a real profile (the eyes stay the plain ones), simple hands (one shape + thumb; `fine: { hands: "lines" }` = the finger lines of the videos of 21 Dec), the frame's light as `{ light: { from, col, a } }`, cloth patterns in `person.cloth`, a walk with arm swing and straight legs, a first step that goes forward, elbows that never jump sides. Every new video sets it; without it a person draws byte for byte as before. Monsters, sets, shadows, air: `../finish.mjs`. Proof: `../proof/fine-board.mjs` (FINE=before | after).
+- Weather, water, fire: `../elements/` (its README.md): rain, snow, fog, sea, beach, candle, fire, fireplace that always move, with a strength, a seed, wind and stops on a beat, in the colours of the shot. Use these before drawing new ones. Proof: `../proof/elements-board.mjs`.
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
 
@@ -192,6 +193,14 @@ Every file has a USAGE header; everyone together: `storyboards/series/legend/lec
 - baby of 10 months `../cast/lz-nico.mjs`: crawls (front, side, back), sits, pulls himself up, is held; one sock on or off. Grandmother `../cast/lz-gma.mjs`: slams shutters, bolts, whispers, ties and loses a knotted cord, holds a baby.
 - simple mitten hands and arms with sleeves `../cast/lz-hands.mjs`, `lz-family-kit.mjs`.
 - arms in a window or behind a shawl: show some sleeve under every hand, or the hands float (`shoutOut`, the cord close-up).
+
+### Sandman soft puppets (22 Dec 2026): a long starved giant, two children in bed, owl children, NOT stock slots
+Every file has a USAGE header; everything in one film: `legend-sm-scene-a.mjs`, `legend-sm-scene-b.mjs`. Moods (night | gold | cold | sack | sun) in `../../legend-sm-look.mjs`.
+- giant `../cast/sandman.mjs` + coat `../cast/sandman-coat.mjs`: `sandHead` (jaw 0..1 = one tall black hole, back of the skull broken open, half in shadow), `sandBody(pose, st)` (ceiling, tiptoe, sit ...), `sandHand` (simple long hands), bare-vertebra neck, falling sand `sandStream`.
+- girl of 9, boy of 5, young mother `../cast/sm-heads.mjs` + `sm-bodies.mjs`: big close heads with lids, lashes and mouths that talk; bodies tucked under a quilt, sitting, mitten hands with a sleeve.
+- owl children in nightcaps `../cast/owl-children.mjs`: heads that turn 180 degrees, beaks that open; nest and window pictures `../../legend-sm-nest.mjs`.
+- glass eyes, a sack with glowing eyes, the inside of a sack, a look up out of it with a hand coming down: `../../legend-sm-sack.mjs`.
+- an arm that comes out from under a quilt: hand first, the sleeve joined from the first frame, the quilt's edge drawn over it, elbow on one side only.
 
 ### The Manananggal soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()` + `MN.mood()` first (look `../../legend-mnn-look.mjs`, five light moods lamp / deep / grey / pale / sun). Working calls of whole pictures: `storyboards/series/legend/manananggal/proof/pairs.mjs`.
