@@ -15,6 +15,8 @@ import { makeAsha, makeRavi, makeMom, camAt, headAt, HH } from "./folklore/base/
 import { NB_MOVES as N } from "./folklore/base/moves-nale-ba.mjs";
 import { MOVES } from "./folklore/base/moves.mjs";
 import { walker } from "./folklore/base/moves-pair.mjs";
+import { swinging } from "./folklore/base/swing.mjs";
+import { standing } from "./folklore/base/stand.mjs";
 import { sitFloor } from "./folklore/base/moves-ground.mjs";
 import { scene, reach, within, solved, resetIds, camera } from "./folklore/base/figure.mjs";
 import { mv, Ry, add } from "./kit/skeleton.mjs";
@@ -36,7 +38,7 @@ const ASHA = makeAsha(), ASHA1 = makeAsha({ ribbons: "L" }), RAVI = makeRavi(), 
 const MV = {
   brace: N.brace({ a: ASHA, on: true, follow: () => 0 }),
   stand: MOVES.stand({ a: ASHA }), standR: MOVES.stand({ a: RAVI }), 
-  liftA: N.liftBar({ a: ASHA, on: true, lift: () => 0 }), liftR: N.liftBar({ a: RAVI, on: true, lift: () => 0 }), thrown: N.throwOn({ a: ASHA1, hit: .15, from: 1.5, z: .62 }), tie: N.tie({ a: ASHA1, b: RAVI, ribbon: true, pull: .32, lay: .5 }), bed: N.tie({ a: ASHA, b: RAVI, ribbon: false }), peep: N.brace({ a: RAVI, on: true, follow: () => 0 }), sit: sitFloor({ a: RAVI, up: false }),
+  liftA: N.liftBar({ a: ASHA, on: true, lift: () => 0 }), liftR: N.liftBar({ a: RAVI, on: true, lift: () => 0 }), tie: N.tie({ a: ASHA1, b: RAVI, ribbon: true, pull: .32, lay: .5 }), bed: N.tie({ a: ASHA, b: RAVI, ribbon: false }), peep: N.brace({ a: RAVI, on: true, follow: () => 0 }), sit: sitFloor({ a: RAVI, up: false }),
 };
 
 // ---------- light on people: one hard-edged violet shadow side away from the lamp, one thin warm rim on its side
@@ -67,7 +69,7 @@ function braceCam(q) {
   pose(st, { pitch: 5 + (A.lean ?? 0), breath: A.breath ?? 0, breathAmp: 0.03, breathSh: 0.05 * (A.breath ?? 0), twist: A.twist ?? 0, head: { yaw: A.hy ?? 0, nod: A.nod ?? 0, tilt: A.tilt ?? 0 } });
   const [x, y, k] = V.BRACE.people.asha, c = cam(st, [x + (A.dx ?? 0), y + (A.dy ?? 0), k], A.yaw ?? BR.yaw), bar = R.at("bar"), tr = A.tr ?? 0;
   // both palms lie on top of the bar, side by side, three lobes over its front edge, thumbs toward each other; the forearms come up from below
-  const top = (sx) => { const a = R.at("barL"), b = R.at("barR"), h = R.at("bar").s * .075; return lerp(a.y, b.y, (sx - a.x) / (b.x - a.x)) - h * .5; }, H = [["R", 668 + tr, "onBar"], ["L", 868 + tr, "onBarT"]];
+  const top = (sx) => { const a = R.at("barL"), b = R.at("barR"), h = R.at("bar").s * .075; return lerp(a.y, b.y, (sx - a.x) / (b.x - a.x)) - h * .5; }, H = [["R", 672 + tr, "onBar"], ["L", 906 + tr, "onBarT"]];
   for (const [S, sx, ps] of H) hold(st, S, c, [sx, top(sx)], { aim: [1, .02, 0], palm: [0, -1, 0], pose: ps, side: 1, soft: false, dz: .12, pole: [.3, -1, 0] });
   const under = H.map(([, sx]) => `<ellipse cx="${r1(sx + 6)}" cy="${r1(top(sx) + .26 * k * .44)}" rx="${r1(.62 * k * .44)}" ry="${r1(.24 * k * .44)}" fill="#20102c" opacity=".42"/>`).join("");
   return wrap(q, R.back + R.mid + (q.behind?.(R) ?? "") + R.front + under + paint(st, c) + (q.over?.(R, st, c) ?? "") + R.light);
@@ -98,9 +100,17 @@ const TUG = N.tug({ a: ASHA, b: RAVI, shush: .72 });
 function s23A(x) {
   const s = x.s, t = x.t, R = NR.room("BRACE", t, { bar: 0, lamp: .57 + flick(t) }), f = TUG.at(s), [A, B] = f.people, [ax, ay, ak] = V.BRACE.people.asha;
   pose(A, { head: { tilt: A.pose.head.tilt - 0 } });
-  const c = cam(A, [ax + 290, ay - 10, ak * 1.02], TUG.view);
-  { const h = c.px(solved(A).J.hipR), tg = 10 * Math.max(0, Math.sin(s * 11)); hold(B, "L", c, [h[0] - .16 * c.k - tg, h[1] - .1 * c.k], { aim: [.92, .1, 0], palm: [.1, -.2, -1], pose: "grip", dz: .55, pole: [.4, -1, 0] }); }   // he has hold of her dress the whole time
-  return wrap({ z: lerp(1.0, 1.04, s / 1.37), at: [500, 1050] }, R.back + R.mid + R.front + paint([A, B], c) + R.light);
+  const c = cam(A, [ax + 290, ay - 60, ak * 1.02], TUG.view);
+  B.pos = add(B.pos, mv(Ry(-c.yaw), [-.17, .1, 0]));
+  const k = c.k, P = (st, j) => c.px(solved(st).J[j]), pull = Math.max(0, Math.sin(s * 15)) * (1 - seg(s, .5, .6)), rel = seg(s, .58, .74), sh = seg(s, .64, .98), jab = Math.max(0, Math.sin((s - .3) * 15)) * seg(s, .3, .36) * (1 - sh), dn = seg(s, .08, .32), mix3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+  // her near arm hangs; its elbow follows his tugs; then the hand comes up and lies flat over his lips
+  const a0 = P(A, "shoulderR"), hd = solved(B), lp = c.px(add(hd.J.head, mv(hd.Rh, [0, -.27 * .93, .42 * .93]))), hg = [a0[0] - (.12 + .09 * pull) * k, a0[1] + 1.4 * k];
+  hold(A, "R", c, [lerp(hg[0], lp[0] - 44, sh) + 26 * bump(sh), lerp(hg[1], lp[1] + 4, sh)], { aim: mix3([-.05, -1, .05], [-.62, .78, 0], sh), palm: mix3([-.7, 0, -.5], [-.2, -.1, -1], sh), pose: sh > .5 ? "cover" : "relax", side: -1, dz: lerp(.05, .5, sh), pole: mix3([.8, -.3, -.3], [.35, -1, .1], sh) });
+  // his far hand has her sleeve at the elbow, then lets go and drops behind him; his near arm goes straight down: thumb + one finger
+  const e0 = P(A, "elbowR"), b0 = P(B, "shoulderL"), b1 = P(B, "shoulderR"), slv = [e0[0] - .03 * k, e0[1] - .02 * k], low = [b0[0] - .02 * k, b0[1] + 1.15 * k];
+  hold(B, "L", c, [lerp(slv[0], low[0], rel), lerp(slv[1], low[1], rel)], { aim: mix3([.95, .3, 0], [0, -1, 0], rel), palm: [.1, -.1, -1], pose: rel < .3 ? "grip" : "relax", z: b0[2] - lerp(.05, .2, rel), pole: [.3, -1, -.1], soft: rel > 0 });
+  hold(B, "R", c, [b1[0] + lerp(.02, .16, dn) * k, b1[1] + (1.06 + .06 * jab) * k], { aim: [.05, -1, .02], palm: [-.6, 0, -.6], pose: dn > .5 ? "pointUp" : "relax", dz: .12, pole: [.6, -.2, -.5] });
+  return wrap({ z: lerp(1.0, 1.04, s / 1.37), at: [500, 1050] }, R.back + R.mid + R.front + (rel < 1 ? paint(A, c) + paint(B, c) : paint(B, c) + paint(A, c)) + R.light);
 }
 // 23B: white water round his toes
 const F23 = [];   // where his feet stand (from the camera of the set, once)
@@ -152,18 +162,29 @@ function s25B(x) {
 // =====================================================================================================================================
 // ROOM: 16, 21, 9A
 // =====================================================================================================================================
-const BODY = 143;   // she faces the door: away from us, to the right
+const BODY = 116, HIT16 = .134;   // she comes from the left and throws her whole weight on it: 4 frames, then the lean holds (30 degrees, heels up, both forearms on the wood)
+let T16 = null;
+function throw16() {   // a move of its own, so that the braids hang from the head she really has
+  if (T16) return T16; const R0 = NR.room("ROOM", 0, { bar: 0 }), c = floorCam(R0, [1.23, .5], BODY), a = R0.at("barL"), b = R0.at("barR"), P = ASHA1.prop, B = R0.at("bar"), topY = (x) => lerp(a.y, b.y, (x - a.x) / (b.x - a.x)) - B.s * .062; NB.resetIds();
+  const m = swinging({ id: "throw16", at(t) {
+    const run = Math.min(1, t / HIT16), u = run <= 0 ? run * .8 : run * run * (1.8 - .8 * run), v = clamp(u), slam = seg(t, HIT16 - .05, HIT16 + .01), af = t - HIT16, thud = bump(af / .2), sob = Math.sin(af * 9) * seg(af, .15, .4), far = lerp(-1.75, 0, u);
+    const st = standing(ASHA1, { t, pos: mv(Ry(-BODY), [far, 0, 0]), pose: { root: [0, P.hip + lerp(.1, .02, v) - .05 * thud + .02 * sob, .02 * sob], pitch: lerp(2, 21, v) + 2 * thud, bend: lerp(-4, 9, v) + 1.6 * sob, legPole: [.1, 0, 1], breath: Math.sin(t * 6), breathAmp: .02,
+      feet: { L: { ball: [.2, lerp(.25, 0, v), lerp(-.1, -.72, v)], yaw: 8, planted: false, pitch: lerp(10, 40, v) }, R: { ball: [-.2, .0, lerp(-.9, -1.02, v)], yaw: -8, planted: false, pitch: lerp(30, 46, v) } },
+      head: { yaw: lerp(-20, -36, v), nod: lerp(-4, -20, v) + 13 * thud + 2 * sob, tilt: -5 * v } } });
+    const W = (S, dx, dy) => { const s0 = c.px(solved(st).J["shoulder" + S]), x = s0[0] + dx * c.k; return [x, lerp(s0[1] - .5 * c.k, topY(x) + dy, slam)]; };
+    hold(st, "L", c, W("L", 1.5, -7), { aim: [1, .02 + .5 * (1 - slam), 0], palm: [0, -1, -.2], pose: "fist", side: 1, dz: .0, pole: [.2, 1, .1] }); hold(st, "R", c, W("R", 1.02, 3), { aim: [1, .02 + .6 * (1 - slam), 0], palm: [0, -1, -.2], pose: "fist", side: 1, dz: .1, pole: [.2, 1, .1] });
+    return { people: [st], solids: [], at: {} };
+  } });
+  return (T16 = { m, c });
+}
 function s16(x) {
-  const s = x.s, t = x.t, hit = .15, l = .9 * (1 - seg(s, hit - .05, hit + .03)) + .06 * bump((s - hit - .03) / .14);
-  const R = NR.room("ROOM", t, { bar: l, barTilt: l * .5, lamp: .9 + flick(t), hits: [t - s + hit] , wetSpray: 0 }), bar = R.at("bar"), A = MV.thrown.at(s + .0), st = A.people[0], c = floorCam(R, [1.18, .42], BODY);
+  const s = x.s, t = x.t, hit = HIT16, l = .9 * (1 - seg(s, hit - .05, hit + .03)) + .06 * bump((s - hit - .03) / .14), { m, c } = throw16();
+  const R = NR.room("ROOM", t, { bar: l, barTilt: l * .5, lamp: .9 + flick(t), hits: [t - s + hit] , wetSpray: 0 }), st = m.at(s).people[0];
   st.face = { expr: s < hit ? "hushFear" : { name: "shout", shut: 1 }, talk: x.talk("L16", t), blink: s < hit ? 0 : 1 };
-  const sob = Math.sin((s - hit) * 9) * seg(s, hit + .1, hit + .3); pose(st, { pitch: 16 - 8 * seg(s, hit, hit + .2) + 1.5 * sob, bend: 9 + 2 * sob, side: -20 * (1 - seg(s, .05, hit + .05)), head: { yaw: -58 * seg(s, .05, .2), nod: -8 + 9 * bump((s - hit) / .2) - 4 * bump((s - .3) / .5), tilt: -10 } });
-  const u = seg(s, .02, hit), bp = (q) => { const a = R.at("barL"), b = R.at("barR"); return [lerp(a.x, b.x, q), lerp(a.y, b.y, q) - 10]; }, X0 = c.px(solved(st).J.chest)[0];
-  hold(st, "R", c, [lerp(X0 + 90, bp(1.0)[0], u), bp(1)[1]], { aim: [1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] }); hold(st, "L", c, [lerp(X0 - 40, bp(-.62)[0], u), bp(-.62)[1]], { aim: [-1, .1, 0], palm: [0, -.6, -1], pose: "chest", dz: -.15, pole: [.6, -.35, .3] });
-  const RV = MV.sit.at(.3 + 2 * clamp(.35 + (s - .1) / .55)).people[0], rc = floorCam(R, [2.02, .95], 20);
+  const fall = clamp((s - .07) / (5 / 30)), RV = MV.sit.at(.3 + 2 * lerp(.16, 1, fall * fall)).people[0], rc = floorCam(R, [2.02, .95], 20); rc.y -= 16 * bump((s - .237) / .16);   // down in 5 frames, one small bounce
   RV.face = { expr: ex(s, [[0, "startled"], [.7, "sad", .4]]), look: [-.6, -.4], blink: bump((s - .55) / .2) };
   const jolt = 9 * Math.exp(-Math.max(0, s - hit) * 9) * Math.sin((s - hit) * 60) * (s > hit ? 1 : 0);
-  return wrap({ z: lerp(1.8, 1.9, ease(x.u)), at: [735, 1020], dx: -195, dy: -40 + jolt }, R.back + R.mid + R.front + paint(st, c) + paint(RV, rc) + R.light);
+  return wrap({ z: lerp(1.8, 1.9, ease(x.u)), at: [735, 1020], dx: -195, dy: -40 + jolt }, R.back + R.mid + R.front + contact(st, c) + paint(st, c) + paint(RV, rc) + R.light);
 }
 
 // 9A: she drags him backwards by the vest, eyes on the door; his arms still reach for it
@@ -245,6 +266,7 @@ function s21(x) {
   B.pos = add(B.pos, mv(Ry(-44), [.15, -.09, 0])); B.zBias = 1;   // he stays in front of her for the whole shot
   A.face = { expr: ex(s, [[0, "hushFear"], [1.3, "doubt", .4], [2.7, { name: "tearfulHope", ms: -.1 }, .4]]), look: [.85, -.15], blink: blinkAt(t, 2) }; B.face = { expr: ex(s, [[0, { name: "joy", mo: .05 }], [.8, { name: "sad", mo: .04, open: 1.1 }, .3]]), look: [.85, -.15], blink: blinkAt(t, 6) };
   pose(A, { head: { yaw: A.pose.head.yaw + 12, nod: -4 } }); pose(B, { head: { yaw: B.pose.head.yaw + 14, nod: B.pose.head.nod - 4 } });
+  A.hide = { L: true };   // her far arm stays behind him: one arm round his chest is what we see
   const sh = 10 * Math.exp(-a * 9) * Math.sin(a * 55);
   return wrap({ z: lerp(1.12, 1.18, ease(x.u)), at: [640, 1080], dy: 40 + sh }, R.back + R.mid + R.front + contact(A, c) + paint([A, B], c) + R.light);
 }
