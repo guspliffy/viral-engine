@@ -135,25 +135,27 @@ const DASH = (k) => ` stroke-dasharray="${f1(k * 0.05)} ${f1(k * 0.035)}"`;
 
 // a bare arm, shoulder to wrist, one skin (the hand's stub ends as wide as hw)
 function limb(S, E, W, k, hw, o = {}) {
-  const c = skin(), w = lineW(k), C = sample([S, l2(S, E, 0.55), l2(l2(S, E, 0.86), l2(E, W, 0.14), 0.5), l2(E, W, 0.35), l2(E, W, 0.7), W], 3), sw = (u) => lerp(0.125, 0.12, u / 0.5) * k, wd = (u) => u < 0.5 ? sw(u) : lerp(0.128 * k, hw, Math.pow((u - 0.5) * 2, 0.8)), a = angOf(E, W), up = pol(a - 90, 1), lit = up[1] < 0 ? 1 : -1;
+  S = l2(S, E, 0.45);
+  const c = o.c ?? skin(), w = lineW(k), C = sample([S, l2(S, E, 0.4), l2(l2(S, E, 0.75), l2(E, W, 0.14), 0.5), l2(E, W, 0.35), l2(E, W, 0.7), W], 3), sw = (u) => lerp(0.125, 0.12, u / 0.5) * k, wd = (u) => u < 0.5 ? sw(u) : lerp(0.128 * k, hw, Math.pow((u - 0.5) * 2, 0.8)), a = angOf(E, W), up = pol(a - 90, 1), lit = up[1] < 0 ? 1 : -1;
   const q = pens(), side = (h, u0, u1, n = 6) => Array.from({ length: n }, (_, i) => { const u = lerp(u0, u1, i / (n - 1)), j = Math.min(C.length - 2, Math.floor(u * (C.length - 1))), v = u * (C.length - 1) - j, p = l2(C[j], C[j + 1], v), z = angOf(C[j], C[j + 1]) - 90 * lit; return add(p, pol(z, wd(u) * h)); });
   q.fill([...side(-0.98, 0.42, 0.99), ...side(-0.3, 0.42, 0.97).reverse()], c.s); q.fill([...side(0.82, 0.5, 0.86), ...side(0.5, 0.52, 0.82).reverse()], c.l); q.line(side(0.05, 0.6, 0.95), w * 0.45, c.s, { a: 0.4, b: 0.4 }); q.line(side(-0.15, 0.52, 0.8), w * 0.5, mix(c.s, M.seaL, 0.45), { a: 0.3, b: 0.5 }); q.line(side(0.3, 0.72, 0.98), w * 0.5, mix(c.s, M.seaL, 0.45), { a: 0.4, b: 0.3 });
   return ink(path(tubePts(C, wd, { tip: false, root: true })), c.f, w) + q.svg();
 }
 // the torn wet sleeve on that arm: ends behind the elbow, its lower side hangs, drips
 function sleeve(S, E, W, k, o = {}) {
-  const c = cloth(), w = lineW(k), t = o.t ?? 0, sd = o.seed ?? 1, to = o.to ?? 0.34, hang = (o.hang ?? 0.16) + 0.02 * Math.sin(t * 1.5 + sd), dr = o.drag ?? [0, 0], C = sample([S, l2(S, E, 0.5), l2(l2(S, E, 0.88), l2(E, W, 0.1), 0.5), l2(E, W, to)], 4), n = C.length - 1;
-  const row = (h, sg) => C.map((p, i) => { const u = i / n, a = angOf(C[Math.max(0, i - 1)], C[Math.min(n, i + 1)]) * D, N = [Math.sin(a) * sg, -Math.cos(a) * sg], low = clamp(N[1] * 1.4), v = lerp(0.215, 0.2, Math.min(1, u * 1.5)) + (u > 0.6 ? (u - 0.6) * 0.14 : 0); return [p[0] + N[0] * v * k * h - dr[0] * u * low * 0.6, p[1] + N[1] * v * k * h + low * hang * k * u * u * h * 1.3 - dr[1] * u * low * 0.6]; });
+  const c = cloth(), w = lineW(k), t = o.t ?? 0, sd = o.seed ?? 1, to = o.to ?? 0.34, hang = (o.hang ?? 0.16) + 0.02 * Math.sin(t * 1.5 + sd), dr = o.drag ?? [0, 0], C = sample([add(S, o.into ?? [0, 0], k), l2(S, E, 0.5), l2(l2(S, E, 0.88), l2(E, W, 0.1), 0.5), l2(E, W, to)], 4), n = C.length - 1;
+  const row = (h, sg) => C.map((p, i) => { const u = i / n, a = angOf(C[Math.max(0, i - 1)], C[Math.min(n, i + 1)]) * D, N = [Math.sin(a) * sg, -Math.cos(a) * sg], low = clamp(N[1] * 1.4), v = lerp(0.72, 1, clamp(u * 4)) * lerp(0.225, 0.2, Math.min(1, u * 1.5)) + (u > 0.6 ? (u - 0.6) * 0.14 : 0); return [p[0] + N[0] * v * k * h - dr[0] * u * low * 0.6, p[1] + N[1] * v * k * h + low * hang * k * u * u * h * 1.3 - dr[1] * u * low * 0.6]; });
   const A = row(1, 1), B = row(1, -1), aLow = A[n][1] > B[n][1], up = aLow ? B : A, lo = aLow ? A : B, e = C[n], ax = pol(angOf(C[n - 1], e), k), T = [];
   for (let i = 0; i <= 8; i++) { const u = i / 8, p = l2(up[n], lo[n], u), j = (i % 2 ? 0.05 : -0.015) + 0.035 * hash(sd + i * 1.9); T.push([p[0] + ax[0] * (j + 0.05 * Math.sin(u * 3.1)), p[1] + ax[1] * (j + 0.05 * Math.sin(u * 3.1)), 1]); }
   const m = l2(up[n], lo[n], 0.5), op = [up[n], add(l2(up[n], lo[n], 0.3), ax, 0.09), add(l2(up[n], lo[n], 0.75), ax, 0.1), lo[n], add(m, ax, -0.12)], back = ink(path(op), mix(c.s, c.hole, 0.45), w);
-  const q = pens(), at = (u, h) => { const i = Math.min(n - 1, Math.floor(u * n)), v = u * n - i, a = l2(up[i], up[i + 1], v), b = l2(lo[i], lo[i + 1], v); return l2(a, b, h); };
+  const q = pens(), at = (u, h) => { if (o.grip) u = lerp(o.grip, 1, u); const i = Math.min(n - 1, Math.floor(u * n)), v = u * n - i, a = l2(up[i], up[i + 1], v), b = l2(lo[i], lo[i + 1], v); return l2(a, b, h); };
   q.fill([at(0.05, 0.98), at(0.2, 0.66), at(0.45, 0.6), at(0.62, 0.74), at(0.8, 0.58), at(1, 0.55), add(at(1, 0.8), ax, 0.02), at(1, 0.98), at(0.7, 0.99), at(0.4, 0.99)], c.s);
   q.line([at(0.08, 0.1), at(0.3, 0.07), at(0.52, 0.1)], 0.03 * k, c.wet, { a: 0.3, b: 0.5 }); q.line([at(0.7, 0.09), at(0.84, 0.08), at(0.97, 0.12)], 0.022 * k, c.wet, { a: 0.3, b: 0.4 });
   q.line([at(0.5, 0.12), at(0.56, 0.42), at(0.52, 0.72)], w * 0.8); q.line([at(0.62, 0.2), at(0.6, 0.5), at(0.68, 0.84)], w * 0.6); q.line([at(0.22, 0.9), at(0.32, 0.6), at(0.46, 0.45)], w * 0.7); q.line([at(0.82, 0.95), at(0.86, 0.7), at(0.8, 0.5)], w * 0.7);
   const pt = [at(0.24, 0.3), at(0.4, 0.26), at(0.44, 0.5), at(0.33, 0.6), at(0.22, 0.52)]; q.fill(pt, c.p); q.fill([at(0.72, 0.36), at(0.78, 0.3), at(0.83, 0.42), at(0.79, 0.55), at(0.73, 0.5)], c.hole); // a patch and a hole
-  let s = ink(path([...up.map((p) => p), ...T, ...[...lo].reverse()]), c.f, w) + q.svg() + LN([at(0.9, 0.06), at(0.89, 0.4), at(0.9, 0.9)], w * 0.45, c.st, DASH(k)) + LN([at(0.02, 0.34), at(0.2, 0.2), at(0.5, 0.2), at(0.68, 0.22)], w * 0.45, c.st, DASH(k)) + LN([...pt.map((p) => l2(p, at(0.33, 0.43), -0.12))], w * 0.4, c.st, DASH(k * 0.7));
+  const od = path([...up, ...T, ...[...lo].reverse(), add(C[0], pol(angOf(C[1], C[0]), 0.13 * k))]); let s = ink(od, c.f, w) + q.svg() + LN([at(0.9, 0.06), at(0.89, 0.4), at(0.9, 0.9)], w * 0.45, c.st, DASH(k)) + LN([at(0.02, 0.34), at(0.2, 0.2), at(0.5, 0.2), at(0.68, 0.22)], w * 0.45, c.st, DASH(k)) + LN([...pt.map((p) => l2(p, at(0.33, 0.43), -0.12))], w * 0.4, c.st, DASH(k * 0.7));
   for (let i = 0; i < 4; i++) { const p = T[3 + i], T1 = 0.9 + 0.5 * hash(i + sd), u = ((t + hash(i * 3 + sd) * 2) % T1) / T1, l = k * (0.05 + 0.06 * hash(i + sd * 2)), f = u * u * 0.55 * k; s += P0(path(tubePts([p, [p[0], p[1] + l * 0.6], [p[0] - dr[0] * 0.05, p[1] + l]], (v) => k * 0.009 * (1 - 0.7 * v))), M.glint, ' opacity=".85"'); if (u > 0.05 && u < 0.85) s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1] + l + f)}" rx="${f1(k * 0.008)}" ry="${f1(k * 0.014)}" fill="${M.glint}" opacity=".85"/>`; }
+  if (o.fade) s += `<path d="${od}" fill="url(#${o.fade})" stroke="url(#${o.fade})" stroke-width="${f1(w * 2)}"/>`;
   return { back, front: s, at };
 }
 // the clean round hole, shells round it, the sea running out of it
@@ -208,28 +210,29 @@ function trunk(kind, X, k, t, sy, st) {
 
 // =================================================================== THE HANDS OF THE OTHERS: a forearm with a torn sleeve that ends in H's hand, as symbols; [0, 0] = where it holds
 function holderKit(t, k) {
-  const c = skin(), r = cloth(), w = lineW(k), g = FY.uid("o"), one = (pose, sd, bend) => {
-    const h = hand(pose, { x: 0, y: 0, k, ang: 0, side: sd, who: "dead", t: t + bend, fdir: -bend * 0.25, fore: 0.06, wet: 1, seed: 4 + sd + bend, light: [0, -1] }), G = pose === "grip" ? h.at.grip : h.at.palm, W = [0, 0], El = [-0.78 * k, bend / 100 * k * 0.5], S = [-1.55 * k, bend / 100 * k * 1.7];
-    const arm = limb(S, El, W, k * 0.92, h.at.hw - w * 0.4), sl = sleeve(S, El, W, k * 0.9, { t, seed: 3 + sd + bend, to: 0.12, hang: 0.1 }), dark = `<path d="${path([[-0.5 * k, -0.4 * k], [-0.9 * k, -0.5 * k], [-1.9 * k, -0.4 * k], [-1.9 * k, 1 * k], [-0.9 * k, 0.7 * k]])}" fill="${M.deep}" opacity=".0"/>`, move = `translate(${f1(-G[0])} ${f1(-G[1])})`;
-    return { under: `<g transform="${move}">${sl.back}${arm}${sl.front}${h.under}</g>`, over: `<g transform="${move}">${h.over}</g>` }; };
+  const c = skin(), r = cloth(), w = lineW(k), g = FY.uid("o"), tf = mix(c.f, c.s, 0.34), ts = mix(c.s, c.d, 0.25), one = (pose, sd, bend) => {
+    const h = hand(pose, { x: 0, y: 0, k, ang: 0, side: sd, who: "dead", t: t + bend, fdir: -bend * 0.25, fore: 0.06, wet: 0.5, seed: 4 + sd + bend, light: [0, -1], tone: { f: tf, s: ts, d: mix(ts, c.d, 0.45), l: mix(c.l, tf, 0.35) } }), G = pose === "grip" ? h.at.grip : h.at.palm, W = [0, 0], El = [-0.78 * k, bend / 100 * k * 0.5], S = [-3.3 * k, bend / 100 * k * 3.4];
+    const arm = limb(S, El, W, k * 0.92, h.at.hw - w * 0.4, { c: { ...c, f: tf, s: ts, l: mix(c.l, tf, 0.35) } }), sl = sleeve(S, El, W, k * 0.9, { t, seed: 3 + sd + bend, to: 0.12, hang: 0.1, fade: g + "g", grip: 0.68 }), move = `translate(${f1(-G[0])} ${f1(-G[1])})`;
+    const hp = ink(path(tubePts(sample([[0.04 * k, 0], [-0.07 * k, -sd * 0.01 * k], [-0.13 * k, -sd * 0.09 * k], [-0.09 * k, -sd * 0.18 * k], [0.12 * k, -sd * 0.22 * k], [0.7 * k, -sd * 0.22 * k]], 3), () => h.at.hw * 1.05, { root: true })), mix(c.f, c.s, 0.6), w);
+    return { bare: `<g transform="${move}">${hp}${h.under}</g>`, arm: `<g transform="${move}">${sl.back}${arm}${sl.front}</g>`, under: `<g transform="${move}">${sl.back}${arm}${sl.front}${h.under}</g>`, over: `<g transform="${move}">${h.over}</g>` }; };
   const list = [["lay", 1, 12], ["lay", -1, -10], ["grip", 1, 10], ["grip", -1, -14]]; let d = ""; const ids = {};
-  list.forEach(([p, sd, b], i) => { const q = one(p, sd, b), id = g + i; ids[p + sd] = id; d += p === "lay" ? `<g id="${id}">${q.under}${q.over}</g>` : `<g id="${id}u">${q.under}</g><g id="${id}o">${q.over}</g>`; });
-  return { defs: `<defs>${d}</defs>`, ids };
+  list.forEach(([p, sd, b], i) => { const q = one(p, sd, b), id = g + i; ids[p + sd] = id; d += p === "lay" ? `<g id="${id}">${q.under}${q.over}</g>` : `<g id="${id}n">${q.bare}</g><g id="${id}u">${q.under}</g><g id="${id}o">${q.over}</g>`; });
+  return { defs: `<defs><linearGradient id="${g}g" gradientUnits="userSpaceOnUse" x1="${f1(-1.0 * k)}" y1="0" x2="${f1(-2.5 * k)}" y2="0"><stop offset="0" stop-color="${M.deep}" stop-opacity=".12"/><stop offset="1" stop-color="${M.deep}" stop-opacity=".94"/></linearGradient>${d}</defs>`, ids };
 }
 // where they hold: [on, at, ang (their fingers point), side, kind]   on: "body" (hh) | "arm" (0..2 along the cord arm: 1 = elbow) | "left" (the other arm) | "ladle" (hh from the grip towards the cup)
 const HOLD = {
-  front: [["arm", 1.42, -96, 1, "lay"], ["body", [-0.12, 0.78], 8, 1, "wrap"], ["ladle", 0.42, -148, -1, "grip"], ["body", [0.55, 1.06], 112, -1, "wrap"], ["arm", 0.55, -28, 1, "lay"], ["body", [0.33, 1.62], -112, -1, "lay"], ["left", 0.8, -160, 1, "lay"], ["ladle", 0.74, -30, 1, "grip"], ["body", [-0.56, 1.05], 66, 1, "wrap"], ["body", [-0.36, 1.62], -50, 1, "lay"], ["left", 1.4, -120, -1, "lay"], ["body", [0.13, 0.84], 176, -1, "wrap"], ["arm", 0.95, -70, -1, "lay"], ["body", [0.5, 2.1], -140, 1, "lay"]],
-  kneel: [["left", 1.35, -120, 1, "lay"], ["body", [0.3, 0.78], 172, -1, "wrap"], ["ladle", 0.45, -80, 1, "grip"], ["body", [0.62, 0.98], 120, -1, "wrap"], ["left", 0.5, -158, -1, "lay"], ["body", [0.1, 1.62], -165, 1, "lay"], ["arm", 0.75, -75, 1, "lay"], ["ladle", 0.78, -112, -1, "grip"], ["body", [0.86, 1.3], 170, 1, "wrap"], ["body", [0.62, 1.9], -150, -1, "lay"], ["arm", 1.4, -62, -1, "lay"], ["body", [-0.1, 0.95], 20, 1, "wrap"], ["left", 0.95, 178, 1, "lay"], ["body", [0.4, 2.3], -120, 1, "lay"]],
-  arm: [["arm", 1.3, -100, 1, "lay"], ["arm", 0.8, -125, -1, "lay"], ["arm", 1.55, 60, -1, "lay"], ["arm", 1.05, 95, 1, "lay"], ["arm", 0.5, -80, 1, "lay"], ["arm", 0.65, 70, -1, "lay"]],
+  front: [["arm", 1.42, -96, 1, "lay"], ["body", [-0.13, 0.82], -34, 1, "wrap"], ["ladle", 0.42, -148, -1, "grip"], ["body", [0.52, 1.02], 104, -1, "over"], ["arm", 0.55, -28, 1, "lay"], ["body", [0.33, 1.62], -112, -1, "lay"], ["left", 0.8, -160, 1, "lay"], ["ladle", 0.74, -30, 1, "grip"], ["body", [-0.5, 1.01], 74, 1, "over"], ["body", [-0.36, 1.62], -50, 1, "lay"], ["left", 1.4, -120, -1, "lay"], ["body", [0.14, 0.72], -146, -1, "wrap"], ["arm", 0.95, -70, -1, "lay"], ["body", [0.5, 2.1], -140, 1, "lay"]],
+  kneel: [["left", 1.35, -120, 1, "lay"], ["body", [0.27, 0.8], -150, -1, "wrap"], ["ladle", 0.45, -80, 1, "grip"], ["body", [0.68, 0.98], 112, -1, "over"], ["left", 0.5, -158, -1, "lay"], ["body", [0.1, 1.62], -165, 1, "lay"], ["arm", 1.02, -84, 1, "lay"], ["ladle", 0.78, -112, -1, "grip"], ["body", [0.93, 1.32], 176, 1, "over"], ["body", [0.62, 1.9], -150, -1, "lay"], ["body", [0.12, 1.3], -152, -1, "lay"], ["body", [0.75, 1.55], -172, 1, "lay"], ["left", 0.95, 178, 1, "lay"], ["body", [0.4, 2.3], -120, 1, "lay"]],
+  arm: [["arm", 1.28, -150, -1, "lay"], ["arm", 0.75, -118, 1, "lay"], ["arm", 1.02, 170, 1, "lay"], ["arm", 0.35, 158, -1, "lay"], ["arm", 0.9, -138, 1, "lay"], ["arm", 0.55, -160, -1, "lay"]],
 };
 export function holders(t, st) {
   const k = st.k, N = clamp(st.n ?? 0, 0, 14), pull = clamp(st.pull ?? 0.6), rise = clamp(st.rise ?? 1), L = HOLD[st.on ?? "front"], A = st.anchors, kit = holderKit(t, k), out = { defs: kit.defs, back: "", under: "", over: "", front: "" }; if (N <= 0) return { ...out, defs: "" };
   const tug = 0.5 + 0.5 * SWAY(t), use = (id, p, a) => `<use href="#${id}" transform="translate(${f1(p[0])} ${f1(p[1])})rotate(${f1(a)})"/>`;
   L.slice(0, Math.ceil(N)).forEach(([on, at, ang, sd, kind], i) => {
     const r = ease(clamp(rise * 1.7 - i * 0.05)) * clamp(N - i); if (r <= 0.01) return;
-    const base = on === "body" ? A.X(at) : on === "ladle" ? add(A.grip, pol(A.lang, at * k)) : (() => { const q = on === "arm" ? A.arm : A.left; return at < 1 ? l2(q.S, q.E, at) : l2(q.E, q.W, at - 1); })(), turn = on === "ladle" ? ang - (A.lang0 ?? 0) + A.lang : ang;
-    const slip = (1 - tug) * 0.035 * pull * k, a = turn + SWAY(t - 0.3 - i * 0.02) * 2.2 * pull, p = add(add(base, pol(a, -(1 - r) * 1.7 * k)), pol(a + 180, slip * 0.5));
-    if (kind === "lay") out.front += use(kit.ids["lay" + sd], p, a); else if (kind === "grip") { out.under += use(kit.ids["grip" + sd] + "u", p, a); out.over += use(kit.ids["grip" + sd] + "o", p, a); } else { out.back += use(kit.ids["grip" + sd] + "u", p, a); if (r > 0.6) out.front += use(kit.ids["grip" + sd] + "o", p, a); }
+    const base = on === "body" ? A.X(at) : on === "ladle" ? add(A.grip, pol(A.lang, at * k)) : (() => { const q = on === "arm" ? A.arm : A.left; return at < 1 ? l2(q.S, q.E, at) : l2(q.E, q.W, at - 1); })(), turn = on === "ladle" ? ang + clamp((A.lang - (A.lang0 ?? 0)) * 0.35, -14, 14) : ang;
+    const slip = (1 - tug) * 0.035 * pull * k, a = turn + SWAY(t - 0.3 - i * 0.02) * 2.2 * pull, p = add(add(base, pol(a, -(1 - r) * (kind === "over" ? 0.6 : 1.7) * k * (kind === "over" ? -1 : 1))), pol(a + 180, slip * 0.5));
+    if (kind === "lay") out.front += use(kit.ids["lay" + sd], p, a); else if (kind === "grip") { out.under += use(kit.ids["grip" + sd] + "u", p, a); out.over += use(kit.ids["grip" + sd] + "o", p, a); } else { out.back += use(kit.ids["grip" + sd] + (kind === "over" ? "n" : "u"), p, a); if (r > 0.6) out.front += use(kit.ids["grip" + sd] + "o", p, a); }
   });
   return out;
 }
@@ -239,19 +242,19 @@ export function holders(t, st) {
 function loop(K, u) { u = ((u % 1) + 1) % 1; const n = K.length, wrap = (i) => { const q = K[((i % n) + n) % n], z = Math.floor(i / n); return [q[0] + z, ...q.slice(1)]; }; let i = 0; while (i < n - 1 && K[i + 1][0] <= u) i++; if (u < K[0][0]) i = -1; const a = wrap(i - 1), b = wrap(i), c = wrap(i + 1), d = wrap(i + 2), h = c[0] - b[0], v = (u - b[0]) / h;
   return b.slice(1).map((y, j) => { const q = j + 1, m0 = (c[q] - a[q]) / (c[0] - a[0]) * h, m1 = (d[q] - b[q]) / (d[0] - b[0]) * h, v2 = v * v, v3 = v2 * v; return (2 * v3 - 3 * v2 + 1) * y + (v3 - 2 * v2 + v) * m0 + (-2 * v3 + 3 * v2) * c[q] + (v3 - v2) * m1; }); }
 // u, grip x, y (hh from the head), hand angle, ladle angle, tilt, fill
-const BAIL_F = [[0, 0.3, 1.98, 52, 62, 30, 0], [0.13, 0.4, 2.12, 48, 40, 38, 0.6], [0.26, 0.46, 1.72, 8, -12, 34, 1], [0.38, 0.52, 1.2, -34, -48, 10, 0.9], [0.47, 0.6, 1.06, -40, -34, -30, 0.1], [0.62, 0.56, 1.24, -26, 2, -10, 0], [0.82, 0.36, 1.7, 26, 48, 15, 0]];
+const BAIL_F = [[0, 0.2, 1.5, 46, 66, 30, 0], [0.12, 0.28, 1.6, 44, 50, 38, 0.6], [0.27, 0.32, 1.44, 8, 4, 34, 1], [0.42, 0.36, 1.2, -32, -52, 10, 0.9], [0.52, 0.44, 1.1, -38, -50, -30, 0.1], [0.66, 0.42, 1.2, -26, -10, -10, 0], [0.84, 0.28, 1.4, 20, 46, 15, 0]];
 // the big arm, from a shoulder at the right (or below): offsets of the grip from its home (= top of the throw) in hh, angles as in key-I6
-const BAIL_A = [[0, -0.42, 0.92, 158, 150, 26, 0], [0.13, -0.56, 1.06, 160, 168, 34, 0.6], [0.26, -0.42, 0.55, 186, 214, 34, 1], [0.38, -0.12, 0.04, 214, 282, 12, 0.9], [0.47, 0, 0, 212, 296, -30, 0.1], [0.62, -0.03, 0.12, 200, 262, -12, 0], [0.82, -0.22, 0.6, 172, 188, 15, 0]];
+const BAIL_A = [[0, -0.42, 0.92, 158, 150, 26, 0], [0.12, -0.56, 1.06, 160, 166, 34, 0.6], [0.27, -0.42, 0.62, 184, 206, 34, 1], [0.41, -0.12, 0.08, 212, 270, 12, 0.9], [0.52, 0, 0, 212, 296, -30, 0.1], [0.66, -0.03, 0.12, 202, 264, -12, 0], [0.84, -0.24, 0.62, 172, 186, 15, 0]];
 export const bailPhase = (t, times, dur = 0.88) => { let u = 0.86; for (const a of times) if (t >= a - 0.1 * dur) u = Math.min(1.86, (t - a + 0.1 * dur) / dur + 0) ; if (t < times[0] - 0.1 * dur) return 0.9; const next = times.find((a) => a - 0.1 * dur > t); if (u > 0.9 && u < 5) return next === undefined ? 0.9 : 0.9 + 0.1 * clamp((t - (next - 0.1 * dur - 0.12)) / 0.12); return u; };
 
 export function fatherBody(pose, st = {}) {
-  const k = st.k ?? 420, x = st.x ?? 520, y = st.y ?? 820, t = st.t ?? 0, u = clamp(st.u ?? 0, 0, pose === "bail" ? 1e9 : 1), sy = st.shells, K3 = pose === "kneel" || pose === "takeback" || pose === "fall", n = clamp((st.n ?? 0) / 14), pull = clamp(st.pull ?? 0.6) * n * clamp(st.rise ?? 1), tug = (0.55 + 0.45 * SWAY(t)) * pull, lift = clamp(st.lift ?? 0), seed = st.seed ?? 2;
+  const k = st.k ?? 420, x = st.x ?? 520, y = st.y ?? 820, t = st.t ?? 0, u = clamp(st.u ?? 0, 0, pose === "bail" ? 1e9 : 1), sy = st.shells ?? shells(), K3 = pose === "kneel" || pose === "takeback" || pose === "fall", n = clamp((st.n ?? 0) / 14), pull = clamp(st.pull ?? 0.6) * n * clamp(st.rise ?? 1), tug = (0.55 + 0.45 * SWAY(t)) * pull, lift = clamp(st.lift ?? 0), seed = st.seed ?? 2;
   const X = (p) => p[2] ? [x + p[0] * k, y + p[1] * k, 1] : [x + p[0] * k, y + p[1] * k], fs = K3 ? 0.74 : 1, a = L1 * k * fs, b = L2 * k * fs;
   // shoulders: they give way under the hands that pull
   const right = K3 ? [-0.16, 1.24 + 0.03 * tug] : [-0.54, 1.2 + 0.05 * tug], left = K3 ? [0.7, 1.24 + 0.05 * tug] : [0.54, 1.2 + 0.06 * tug];
   let g, ha, la, tilt = 28, fill = st.fill ?? 0, bR = 1, bL = -1, R, L, lad, sideR = 1, sideL = 1, poseR = "grip", poseL = "hang", drag = [0, 0], throwU = 0;
   if (pose === "bail") {
-    const q = loop(BAIL_F, u), q1 = loop(BAIL_F, u - 0.05); g = X([q[0], q[1] + 0.05 * tug]); ha = q[2]; la = q[3]; tilt = q[4]; fill = clamp(q[5]); drag = [(q[0] - q1[0]) * k, (q[1] - q1[1]) * k]; const v = ((u % 1) + 1) % 1; throwU = clamp((v - 0.36) / 0.3);
+    const q = loop(BAIL_F, u), q1 = loop(BAIL_F, u - 0.05); g = X([q[0], q[1] + 0.05 * tug]); ha = q[2]; la = q[3]; tilt = q[4]; fill = clamp(q[5]); drag = [(q[0] - q1[0]) * k, (q[1] - q1[1]) * k]; const v = ((u % 1) + 1) % 1; throwU = clamp((v - 0.4) / 0.3);
   } else if (pose === "front") { const tr = lift * (1 - 0.35 * tug) + 0.012 * lift * Math.sin(t * 17) * (tug > 0.2 ? 1 : 0); g = X([0.12, 2.02 - 0.3 * tr + 0.05 * tug]); ha = 14 - 12 * tr; la = -62 - 6 * tr + 4 * tug; }
   const hold = (nm, G, ang, o) => { const h0 = hand(nm, { x: 0, y: 0, k, ang, who: "father", t, cord: false, plain: true, ...o }), q = h0.at[o.by ?? "grip"]; return [G[0] - q[0], G[1] - q[1]]; };
   const mk = (nm, W, ang, S, E, o) => hand(nm, { x: W[0], y: W[1], k, ang, who: "father", t, fdir: angOf(E, W), fore: 0.08, wet: 1, water: st.dry ? 0 : 0.7, seed: 7, ...o });
@@ -259,7 +262,7 @@ export function fatherBody(pose, st = {}) {
   if (!K3) {
     const W = hold("grip", g, ha, { side: 1 }), Q = ik(X(right), W, a, b, 1), hd = mk("grip", W, ha, Q.S, Q.E, { side: 1, cord: { drag } });
     // the other arm: dragged down and away
-    const lw = X([lerp(0.98, 0.86, tug) + 0.01 * SWAY(t), 2.46 + 0.1 * tug]), P = ik(X(left), lw, a, b, -1), hl = mk("hang", P.W, 96, P.S, P.E, { side: 1, cord: false });
+    const lw = X([lerp(0.98, 0.86, tug) + 0.01 * SWAY(t), 2.46 + 0.1 * tug]), P = ik(X(left), lw, a, b, -1), hl = mk("hang", P.W, 96, P.S, P.E, { side: 1, cord: false, water: 0, wet: 0.6 });
     R = { ...Q, h: hd }; L = { ...P, h: hl }; lad = ladle("good", { x: g[0], y: g[1], k, ang: la, tilt, fill, t, side: st.lside ?? 1 });
   } else {
     const tb = pose === "kneel" ? 0 : pose === "takeback" ? ease(u) : 1, u1 = ease(clamp((pose === "takeback" ? u : pose === "fall" ? 1 : 0) * 1.5)), u2 = ease(clamp((pose === "takeback" ? u : pose === "fall" ? 1 : 0) * 1.6 - 0.6));
@@ -267,10 +270,10 @@ export function fatherBody(pose, st = {}) {
     g = [lerp(X([0.1, 1.98])[0], X([0.26, 2.04])[0], u2), lerp(X([0.1, 1.98])[1], X([0.26, 2.04])[1], u2) + 0.05 * tug * k]; la = lerp(196 - 6 * tug, 251, u2); tilt = lerp(26, 32, u2); ha = lerp(168, 196, u2);
     const Wl = hold("grip", g, ha, { side: -1 }), P = ik(X(left), Wl, a, b, -1), hl = mk("grip", Wl, ha, P.S, P.E, { side: -1, cord: false });
     // the free right hand: stretched out to her; then it comes back and lies on the ladle
-    const tip = st.hand ?? X([-0.9, 0.52]), reachA = 184 + 1.5 * SWAY(t), restA = 304, q0 = hold("reach", tip, reachA, { side: 1, by: "tip" }), cup = add(g, pol(la, 0.62 * k)), q1 = hold("lay", add(cup, [0.02 * k, 0]), restA, { side: 1, by: "palm" }), W = [lerp(q0[0], q1[0], u1) - Math.sin(u1 * Math.PI) * 0.05 * k, lerp(q0[1], q1[1], u1) + Math.sin(u1 * Math.PI) * 0.16 * k], RA = lerp(reachA, restA, ease(clamp(u1 * 1.1))), Q = ik(X(right), W, a, b, -1), hd = mk("reach", Q.W, RA, Q.S, Q.E, { side: 1, to: "lay", u: ease(clamp(u1 * 1.4 - 0.2)), cord: { drag: [Math.sin(u1 * Math.PI) * 0.2 * k, 0] } });
+    const tip = st.hand ?? X([-1.21, 0.58]), reachA = 184 + 1.5 * SWAY(t), restA = 304, q0 = hold("reach", tip, reachA, { side: 1, by: "tip" }), cup = add(g, pol(la, 0.62 * k)), q1 = hold("lay", add(cup, [0.02 * k, 0]), restA, { side: 1, by: "palm" }), W = [lerp(q0[0], q1[0], u1) - Math.sin(u1 * Math.PI) * 0.05 * k, lerp(q0[1], q1[1], u1) + Math.sin(u1 * Math.PI) * 0.16 * k], RA = lerp(reachA, restA, ease(clamp(u1 * 1.1))), Q = ik(X(right), W, a, b, -1), hd = mk("reach", Q.W, RA, Q.S, Q.E, { side: 1, to: "lay", u: ease(clamp(u1 * 1.4 - 0.2)), cord: { drag: [Math.sin(u1 * Math.PI) * 0.2 * k, 0] } });
     R = { ...Q, h: hd }; L = { ...P, h: hl }; lad = ladle("good", { x: g[0], y: g[1], k, ang: la, tilt, fill, t, side: st.lside ?? -1 });
   }
-  const sR = sleeve(R.S, R.E, R.W, k, { t, seed, drag: [drag[0] * 0.8, drag[1] * 0.8], hang: 0.16 + 0.05 * tug }), sL = sleeve(L.S, L.E, L.W, k, { t, seed: seed + 5, hang: 0.17 + 0.06 * tug }), hw = (h) => h.at.hw - lineW(k) * 0.4, mR = limb(R.S, R.E, R.W, k, hw(R.h)), mL = limb(L.S, L.E, L.W, k, hw(L.h)), T = trunk(K3 ? "kneel" : "front", X, k, t, sy, { sag: tug, fallLen: st.fallLen ?? 1 });
+  const sR = sleeve(R.S, R.E, R.W, k, { t, seed, drag: [drag[0] * 0.8, drag[1] * 0.8], hang: 0.16 + 0.05 * tug, into: K3 ? [0.06, -0.1] : [0.13, -0.1] }), sL = sleeve(L.S, L.E, L.W, k, { t, seed: seed + 5, hang: 0.17 + 0.06 * tug, into: K3 ? [-0.1, -0.12] : [-0.13, -0.1] }), hw = (h) => h.at.hw - lineW(k) * 0.4, mR = limb(R.S, R.E, R.W, k, hw(R.h)), mL = limb(L.S, L.E, L.W, k, hw(L.h)), T = trunk(K3 ? "kneel" : "front", X, k, t, sy, { sag: tug, fallLen: st.fallLen ?? 1 });
   const armR = sR.back + mR + sR.front, armL = sL.back + mL + sL.front, anchors = { X, grip: g, lang: la, lang0: K3 ? 196 : -62, arm: R, left: L };
   if (st.log !== false) for (const [q, nm] of [[R, "R"], [L, "L"]]) { logArm({ owner: "father." + nm, shoulder: q.S, elbow: q.E, wrist: q.W, headH: k, headW: k * 0.58, k: 1, side: K3, sleeveW: 0.4 * k, holding: true }); }
   const hn = K3 ? { yaw: -62, pitch: 2, roll: 0 } : { yaw: -8, pitch: 4, roll: 0 };
@@ -279,7 +282,7 @@ export function fatherBody(pose, st = {}) {
 
 // the whole man: body, head, ladle, hands, and the others on him. -> { svg, behind, at }
 export function father(pose, st = {}) {
-  const sy = shells(), k = st.k ?? (pose === "front" || pose === "bail" ? 420 : 310), K3 = !["front", "bail"].includes(pose), o = { x: K3 ? 860 : 520, y: K3 ? 850 : 820, ...st, k, shells: sy }, t = o.t ?? 0, B = fatherBody(pose, o), H = B.head, n = clamp((o.n ?? 0) / 14), tug = (0.55 + 0.45 * SWAY(t)) * n * clamp(o.pull ?? 0.6) * clamp(o.rise ?? 1), u = clamp(o.u ?? 0);
+  const sy = shells(), k = st.k ?? (pose === "front" || pose === "bail" ? 420 : 310), K3 = !["front", "bail"].includes(pose), o = { x: K3 ? 938 : 520, y: K3 ? 830 : 820, ...st, k, shells: sy }, t = o.t ?? 0, B = fatherBody(pose, o), H = B.head, n = clamp((o.n ?? 0) / 14), tug = (0.55 + 0.45 * SWAY(t)) * n * clamp(o.pull ?? 0.6) * clamp(o.rise ?? 1), u = clamp(o.u ?? 0);
   const hold = holders(t, { on: K3 ? "kneel" : "front", k: k * 0.94, n: o.n ?? 0, pull: o.pull, rise: o.rise, anchors: B.anchors });
   const tb = pose === "takeback" ? ease(clamp(u * 1.4 - 0.4)) : pose === "fall" ? 1 : 0, hd = fatherHead({ x: o.x + 0.03 * k * tug, y: o.y + 0.03 * k * tug + 0.05 * k * tb, k, yaw: o.yaw ?? H.yaw, pitch: (o.pitch ?? H.pitch) + 9 * tb, roll: (o.roll ?? H.roll) + 3.2 * tug + 0.7 * SWAY(t - 0.2), look: o.look ?? (K3 ? [-0.7, 0.1] : [-0.1, -0.15]), sorrow: o.sorrow ?? 0.5, soft: o.soft ?? 0, t, seed: 1, rim: o.rim, shells: sy, neckBase: B.at.neckBase, drag: o.drag });
   const { R, L, lad } = B, hR = R.h, hL = L.h; let s = hold.defs + hold.back + hd.back;
@@ -288,8 +291,8 @@ export function father(pose, st = {}) {
     s += (lay ? "" : B.armR + hR.svg) + B.trunk + hd.front + hold.under + hL.under + lad.back + lad.front + (lay ? B.armR + hR.svg : "") + B.armL + hL.over + hold.over + hold.front; }
   const at = { ...B.at, ...Object.fromEntries(["eyeL", "eyeR", "chin", "crown", "mouth"].map((q) => [q, hd.at[q]])) };
   if (pose === "fall") { // straight back: slow, then all at once; what is under the water line is gone
-    const wy = o.water ?? o.y + 1.95 * k, px = o.x + 0.35 * k, py = o.y + 2.75 * k, v = u * u * (0.35 + 0.65 * u), an = 74 * v, sink = 1.75 * k * ease(clamp(u * 1.35 - 0.35)), id = FY.uid("f"), wave = (yy, am, ph) => Array.from({ length: 13 }, (_, i) => [i * 100 - 60, yy + am * Math.sin(i * 1.3 + t * 3.1 + ph) + am * 0.6 * Math.sin(i * 2.9 - t * 2.2)]);
-    s = `<clipPath id="${id}"><path d="${path([[-60, -400, 1], ...wave(wy, 5, 0), [1140, -400, 1]])}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${f1(-0.1 * k * v)} ${f1(sink)}) rotate(${f1(an)} ${f1(px)} ${f1(py)})">${s}</g></g>`; at.angle = an; at.sink = sink; }
+    const wy = o.water ?? o.y + 1.95 * k, px = o.x + 0.35 * k, py = o.y + 2.75 * k, v = Math.pow(u, 1.7), an = 50 * v, sink = 2.95 * k * Math.pow(u, 2.3), id = FY.uid("f"), wave = (yy, am, ph) => Array.from({ length: 13 }, (_, i) => [i * 100 - 60, yy + am * Math.sin(i * 1.3 + t * 3.1 + ph) + am * 0.6 * Math.sin(i * 2.9 - t * 2.2)]);
+    s = `<clipPath id="${id}"><path d="${path([[-60, -400, 1], ...wave(wy, 5, 0), [1140, -400, 1]])}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${f1(-(py - o.y) * Math.sin(an * D) + 0.12 * k * v)} ${f1(sink - (py - o.y) * (1 - Math.cos(an * D)))}) rotate(${f1(an)} ${f1(px)} ${f1(py)})">${s}</g></g>`; at.angle = an; at.sink = sink; }
   return { svg: sy.defs + s, at, anchors: B.anchors };
 }
 
@@ -300,5 +303,5 @@ export function arm(t, o = {}) {
   const S0 = [F[0] + (g[0] - H[0]) * 0.45, F[1] + (g[1] - H[1]) * 0.35 + 0.04 * tug * k], Q = ik(S0, W, L1 * k * 1.08, L2 * k * 1.08, -m), hd = hand("grip", { x: W[0], y: W[1], k, ang: ha, side: m, who: "father", t, fdir: angOf(Q.E, W), fore: 0.08, wet: 1, water: 1, seed: 7, cord: { drag }, owner: o.owner ?? "father.R", holds: true });
   const lad = ladle("good", { x: g[0], y: g[1], k, ang: la, tilt: q[4], fill: clamp(q[5]), t, side: o.lside ?? -m }), sl = sleeve(Q.S, Q.E, Q.W, k, { t, seed: 2, drag, to: 0.1, hang: 0.18 + 0.05 * tug }), hold = holders(t, { on: "arm", k: k * 0.94, n: o.n ?? 0, pull: o.pull, rise: o.rise, anchors: { arm: Q, left: Q, grip: g, lang: la, X: (p) => p } });
   logArm({ owner: "father.R", shoulder: Q.S, elbow: Q.E, wrist: W, headH: k, headW: k * 0.58, k: 1, side: true, holding: true, edge: true });
-  const v = ((u % 1) + 1) % 1; return { svg: hold.defs + hold.back + sl.back + limb(Q.S, Q.E, Q.W, k, hd.at.hw - lineW(k) * 0.4) + sl.front + hold.under + hd.under + lad.back + lad.front + hd.over + hold.over + hold.front, at: { cup: lad.at.cup, lip: lad.at.lip, grip: g, wrist: W, elbow: Q.E, cord: hd.at.cord, throw: clamp((v - 0.36) / 0.3), fill: clamp(q[5]) } };
+  const v = ((u % 1) + 1) % 1; return { svg: hold.defs + hold.back + sl.back + limb(Q.S, Q.E, Q.W, k, hd.at.hw - lineW(k) * 0.4) + sl.front + hold.under + hd.under + lad.back + lad.front + hd.over + hold.over + hold.front, at: { cup: lad.at.cup, lip: lad.at.lip, grip: g, wrist: W, elbow: Q.E, cord: hd.at.cord, throw: clamp((v - 0.4) / 0.3), fill: clamp(q[5]) } };
 }
