@@ -3,3 +3,5 @@ intended * NO_LEGS * they stand in the sea, no legs are drawn
 intended S11 HAND_IN_FACE * the hands hold the ladle in front of the faces behind it
 intended S11 ARM_POP * one quick scoop: hands and ladle travel 400 px up and down together in 0.4 s, the grip stays on the wood (motion sheet read)
 intended S11 HAND_POP * the same scoop
+# headcheck (13 findings, all intended): HEAD_TILT dead3 dead7 dead8 (S01 S03 S22 S24): men at the stern, heads thrown back over their shoulders, seen from above as in key-I1, the neck lies behind the head
+# headcheck: NECK_POP dead0 S02: the face shoots up out of the water, body and head together
