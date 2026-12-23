@@ -13,5 +13,10 @@
 //   window({ t, panes: { x0, y0, x1, y1 }, faces: [{ x, y, k, yaw, roll, kind, at: second of arrival }] (default: 14), hero: { x, y, k, u: mouth open 0..1 }, bend 0..1, clip: true })
 //   pour({ t, from: [x, y, h] (window), u 0..1, floorY, circle: { c, rx, ry } })      rise({ t, over: [[x, y], ...] (gate / wall top line), u })      feetRow({ x: [...], y, h, step 0..1 })
 //   empty({ t, u: sink 0..1, lie 0..1, mist 0..1, ground: { y0, y1 } })      boneCandle({ x, y, ang, h, t, drip: { u } }) -> at.tip, at.drop
+//   MORE: face / big also take slide 0..1 (one eye dent wanders), patch true | false. bigFace in lane follows `big` (x, y, tilt, yaw ... animate them; the neck comes along; big.from = where it leaves the cloth).
+//      lane hands default to his shoulders: hands: { u } is enough. lane EAR: drip: { u, to: [x, y] } = the falling wax drop (at.drop), candle and drop lie in `front`. A walk step = 0.62 s: walk: t / 0.62; hold walk still = it stands.
+//      wall: yaw is held inside +-50 so that the face can be read; a face that would pass x is squashed flat. window: default faces arrive over 2.0 s from t0 (second of the first one); hands: [[x, y, k, ang, side]].
+//      feetRow parity 0 | 1 = which feet lift. boneCandle: seed, power 0..1 (0 = out), halo, slit: false, drip.to. Whoever adds a flame: SC.resetIds() first in every frame, as always.
+//      Sizes: FRONT 260 KB, SIDE 235, POUR 280, WINDOW 300 at the very most, EAR 145, WALK / GRAB 135, SNIFF 100. A frame costs .3-1.4 s to compute: draw each form once per frame.
 // ===================================================================
 export { breath, face, bigFace, lane, flow, wall, armSleeve, window, pour, rise, feetRow, empty, boneCandle } from "./shroud-forms.mjs";
