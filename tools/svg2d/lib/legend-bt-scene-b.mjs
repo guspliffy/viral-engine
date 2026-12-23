@@ -129,10 +129,10 @@ export function shout(st) {
 }
 // ================================================================= THROUGH (27)   taro { move, at, x, k, ground, over (in front of her), took 0..1, .. } | null, mio { yaw, bodyYaw, burst, through, .. }
 export function through(st) {
-  const h = V.THROUGH.heads.mio, H = V.THROUGH.hook, r0 = 74, { move = "run", at = 0, over = false, hung = null, ...to } = st.taro ?? {}; let m = null, lant = null;
+  const h = V.THROUGH.heads.mio, H = V.THROUGH.hook, r0 = 80, { move = "run", at = 0, over = false, hung = null, ...to } = st.taro ?? {}; let m = null, lant = null;
   const L = (g, r, s) => (lant = PR.lantern({ x: g[0], y: g[1] + 1.9 * r, r, t: st.t, stick: null, hook: [g[0], g[1] + 0.2 * r], swing: s }));
   if (st.taro) m = person3("taro", move, at, "THROUGH", { ...to, ...(hung ? {} : { lantern: true, held: { R: (g) => { const l = L(g, r0 * (to.k ?? 172) / 172, st.swing ?? 0); return l.back + l.front; } } }) });
-  if (hung) { const a0 = [H.x, H.y], g1 = person3("taro", "run", 0, "THROUGH", { ...to, grips: undefined, T: undefined, yaw: 20, lantern: true }).at.mitts.R, w = [0, 1].map((i) => lerp(a0[i], g1[i], hung.u)); L([w[0], w[1] - 26 * Math.sin(PI * Math.min(1, hung.u * 2.6))], r0, st.swing ?? 0); }
+  if (hung) { const a0 = [H.x, H.y], g1 = person3("taro", "run", 0, "THROUGH", { ...to, grips: undefined, T: undefined, yaw: 20, lantern: true }).at.mitts.R, w = [0, 1].map((i) => lerp(a0[i], g1[i], hung.u)); L([w[0], w[1] - 9 * Math.sin(PI * Math.min(1, hung.u * 2.6))], r0, st.swing ?? 0); }
   if (hung === null && !st.taro) L([H.x, -400], r0, st.swing ?? 0);
   const g = MI.mice("thruBack", { ...h, t: st.t, ...(st.mio ?? {}) }), lamp = lant ? { x: lant.light.x, y: lant.light.y, a: lant.light.y > 0 && lant.light.y < 1900 ? 1 : 0 } : undefined, T = (m ? m.svg : "") + (hung ? lant.back + lant.front : "");
   return outside("THROUGH", st, { lamp, prints: st.prints ?? "", carpet: st.carpet ?? 1 }, over ? all(g) + T : T + all(g));
@@ -226,8 +226,8 @@ const SHOT = {
     const a = x.t0, G = x.cues.through, R0 = a + 0.62, step = 0.28, s = t - R0, tu = mv(t, G + 0.46, 0.76), tb = mv(t, G + 0.62, 0.8), burst = clamp((t - G + 0.06) / 0.62);
     // his way: from under the hook, in front of the wall to the middle of the door, at her, through her, out at the bottom right. d = depth 0 (wall) .. 1 (her) .. 2 (lens)
     const X = keys(t, [[a, 900], [R0, 900], [G - 0.3, 838], [G + 0.02, 590, "in"], [G + 0.16, 560, "lin"], [G + 0.95, 1010]]), K = keys(t, [[a, 172], [R0, 172], [G - 0.08, 262, "in"], [G + 0.12, 300, "lin"], [G + 0.95, 640, "in"]]), gy = keys(t, [[a, 1640], [R0, 1640], [G - 0.08, 1800, "in"], [G + 0.12, 1880, "lin"], [G + 0.95, 2900, "in"]]);
-    const take = a + 0.32, off = mv(t, take, 0.3), early = t < R0, ly = 880 - 26 * Math.sin(PI * Math.min(1, off * 2.6)) + 420 * off;
-    const taro = t > G + 0.96 ? null : early ? { move: "tiptoe", at: t - a, T: { hops: [take - 0.22 - a], wipe: [take - 0.1 - a, 9] }, x: 900, k: 172, ground: 1640, yaw: keys(t, [[a, 158], [take, 158], [R0, 22]]), grips: { L: [990 - 60 * off, ly], R: [942 - 60 * off, ly] }, hung: { u: off }, expr: "run" } : { move: "run", at: s, step, x: X, k: K, ground: gy, yaw: keys(t, [[R0, 20], [R0 + 0.35, -26], [G - 0.1, -20], [G + 0.2, 12], [G + 0.6, 24]]), expr: "run", over: t > G + 0.1 };
+    const take = a + 0.32, off = mv(t, take, 0.3), early = t < R0, ly = 850 + 450 * off;
+    const taro = t > G + 0.96 ? null : early ? { move: "tiptoe", at: t - a, T: { hops: [take - 0.22 - a], wipe: [take - 0.1 - a, 9] }, x: 900, k: 172, ground: 1612 + 28 * mv(t, take + 0.08, 0.2), yaw: keys(t, [[a, 158], [take, 158], [R0, 22]]), grips: { L: [990 - 60 * off, ly], R: [942 - 60 * off, ly] }, hung: { u: off }, expr: "run" } : { move: "run", at: s, step, x: X, k: K, ground: gy, yaw: keys(t, [[R0, 20], [R0 + 0.35, -26], [G - 0.1, -20], [G + 0.2, 12], [G + 0.6, 24]]), expr: "run", over: t > G + 0.1 };
     return through({ t, swing: early ? 14 * Math.sin((t - a) * 9) * off : 13 * Math.sin(s / step * PI + 0.6), taro, mio: { burst, through: [510, 1150], yaw: lerp(180, 20, tu), bodyYaw: lerp(180, 20, tb), dy: 0, y: 930 + 14 * bump(t, G + 0.6, 0.4) + 14 * bump(t, G + 0.98, 0.4), roll: 4 * bump(t, G + 0.7, 0.9), expr: "plead", look: [0.6, 0.3], sway: 0.5 * bump(t, G + 0.7, 1), wind: 0.25 },
       cam: add(push(x, 1, 1.06, [540, 960]), kick(t, G, 7, 0.3), kick(t, G, 8, 0.3)) });
   },
