@@ -30,5 +30,16 @@ const SHEETS = {
     s += cell(960, 3 * h, 320, 400, TK.ear({ x: 110, y: 20, k: 330, side: -1, t: 1 }) + TK.ear({ x: 200, y: 20, k: 330, side: 1, t: 1 }), "ear") + cell(1280, 3 * h, 320, 400, [0, .2, .42, .5, .7, 1].map((t, j) => TK.coin(70 + (j % 3) * 90, 90 + Math.floor(j / 3) * 110, 42, { turn: t, shine: j / 5, tilt: 14 })).join("") + TK.spit(40, 220, 130, 5) + TK.string([[90, 330], [160, 290], [220, 340], [300, 300]], 14), "coin, spit, string");
     await sheet("toy-hands", 1600, 3 * h + 400, s);
   },
+  async heads() {
+    TY.mood("lamp"); const W = 1600, w = 320, h = 400; let s = "", i = 0;
+    s += `<svg x="0" y="0" width="636" height="796" viewBox="0 0 1050 1590" preserveAspectRatio="xMidYMid slice">${img("crop-head.jpg", 0, 0, 1050)}</svg>`;
+    const hd = (o) => { const H = T.toyolHead({ x: 540, y: 800, k: 430, t: 1, ...o }); return H.back + H.front; };
+    s += cell(640, 0, 640, 800, `<g transform="translate(507 385) scale(${915 / 430}) translate(-540 -800)">${hd({ jaw: 1, coins: 1, glint: .9, spit: 1 })}</g>`, "jaw 1, same size", [0, 0, 1050, 1590]);
+    const V = [280, 560, 520, 650];
+    s += cell(1280, 0, 320, 400, hd({ jaw: 0 }), "jaw 0", V) + cell(1280, 400, 320, 400, hd({ jaw: .3, coins: 2 }), "jaw .3, 2 coins", V);
+    [[-88], [-60], [-40], [-20], [-8], [8], [20], [40], [60], [88]].forEach(([y], j) => { s += cell((j % 5) * w, 800 + Math.floor(j / 5) * h, w, h, hd({ yaw: y, jaw: j % 2 ? .35 : .08, look: [Math.sign(y), 0] }), "yaw " + y, [200, 520, 680, 850]); });
+    [["coin up 0", { jaw: .14, coins: 1, coinUp: 0 }], ["up .6", { jaw: .14, coins: 1, coinUp: .6 }], ["up 1", { jaw: .14, coins: 1, glint: 1 }], ["tip .4", { jaw: .14, coins: 1, coinTip: .4 }], ["tip .9", { jaw: .14, coins: 1, coinTip: .9 }], ["pitch 22", { jaw: .25, pitch: 22, look: [0, 1] }], ["pitch 22 yaw -40", { jaw: .1, pitch: 22, yaw: -40 }], ["dark .5", { jaw: .3, coins: 1, dark: .5 }], ["dark .8", { jaw: .3, coins: 1, dark: .8, glint: 1 }], ["dark 1", { jaw: .3, dark: 1, glint: 1 }]].forEach(([n, o], j) => { s += cell((j % 5) * w, 1600 + Math.floor(j / 5) * h, w, h, hd(o), n, V, /dark/.test(n) ? "#0e1220" : undefined); });
+    await sheet("toy-heads", W, 2400, s);
+  },
 };
 if (process.argv[1]?.endsWith("toyol-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
