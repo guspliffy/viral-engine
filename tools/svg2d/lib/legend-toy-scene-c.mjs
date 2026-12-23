@@ -25,6 +25,7 @@ const { M, E, lerp, clamp, mix, hash } = TY, V = TP.VIEWS, { path, sample, tubeP
 // ---------------------------------------------------------------- time
 const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, S = (t, a, b) => sm((t - a) / (b - a)), lin = (t, a, b) => clamp((t - a) / (b - a)), out3 = (u) => 1 - (1 - clamp(u)) ** 3;
 const snap = TM.snapTo, L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), jolt = (t, a, d = .3) => (t < a ? 0 : Math.exp(-(t - a) / d * 3) * Math.cos((t - a) * 60)), r1 = (v) => Math.round(v * 10) / 10;
+const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const wrap = (c, s) => (c ? `<g transform="${TP.cam(...c)}">${s}</g>` : s);
 const g = (dx, dy, s) => (dx || dy ? `<g transform="translate(${r1(dx)} ${r1(dy)})">${s}</g>` : s), op = (a, s) => (a <= .01 ? "" : a >= .99 ? s : `<g opacity="${Math.round(a * 100) / 100}">${s}</g>`);
 const moonRim = (a = .9, side = -1) => ({ side, col: E.moonRim, a }), sunRim = (a = .95, side = 1) => ({ side, col: E.sunRim, a });
@@ -82,9 +83,10 @@ export function side({ t = 0, cam, toy = null, mom = {}, arm = "rest", cover = {
 }
 
 // ================================================================ 21, 22a: under the blanket (view TENT, key I4)
-export function tent({ t = 0, cam, lift = 1, toy = null, hook = 0, tap = null, curl = [0, 0], glow = .35, board = true } = {}) {
-  const H = TH.room("TENT", t, {}), q = PR.tent({ lift, hooks: [700, 800], t, dim: .05 }), f = FT.foot("own", { ...FT.SPOTS.own, curl, t, rim: moonRim(.9), glow });
-  let z = null, R = null; if (toy) { const seam = q.at.hook(765); z = T.toyolFront({ x: 540, y: 800, k: 430, t, coat: .85, legs: true, cloth: false, rim: moonRim(1), lamp: { side: 0, a: .55 }, ...toy, armL: tap ? { to: tap, hand: "poke", turn: 62, elbow: .75, touch: true, size: 1.05 } : null, armR: null });
+export function tent({ t = 0, cam, lift = 1, toy = null, hook = 0, tap = null, curl = [0, 0], glow = .35, board = true, warm = .5 } = {}) {
+  TY.mood("moon", "lamp", warm);   // the key is warm from below: his skin, the board and the patches keep their colours under the blanket
+  const H = TH.room("TENT", t, {}), q = PR.tent({ lift, hooks: [700, 800], t, dim: .05, rays: 0 }), f = FT.foot("own", { ...FT.SPOTS.own, curl, t, rim: moonRim(.9), glow });
+  let z = null, R = null; if (toy) { const seam = q.at.hook(765); z = T.toyolFront({ x: 540, y: 800, k: 430, t, coat: .85, legs: true, cloth: false, rim: moonRim(1), lamp: { side: 0, a: .9 }, ...toy, armL: tap ? { to: tap, hand: "poke", turn: 62, elbow: .75, touch: true, size: 1.05 } : null, armR: null });
     const sh = [798, 748]; R = hook ? TK.reach({ from: [sh[0] + 6, sh[1] + 10], to: [seam[0], seam[1] + 6], pose: "lift", bend: .9, k: 430, ang: -112, side: 1, coat: .85, coins: 6, crust: 2, seed: 5, rim: moonRim(1), lamp: { side: 0, a: .5 }, owner: "toy.R", dark: toy.dark ?? 0, out: 1 }) : null; }
   // the low foot board of his bed (key I4): its body stands behind it, its chin and hands come over it
   const wd = mix(M.woodD, "#6a4028", .55), bw = (a) => mix(wd, "#0c1018", a), top = (x) => 1218 - 52 * Math.exp(-(((x - 540) / 330) ** 2)), P = [[-60, 1236, 1], ...[60, 200, 350, 540, 730, 880, 1020].map((x) => [x, top(x)]), [1140, 1236, 1], [1140, 1330, 1], [-60, 1330, 1]], bd = !board ? "" : PR.shape(path(P), wd, PR.fillP(path([...[-60, 60, 200, 350, 540, 730, 880, 1020, 1140].map((x) => [x, top(x) + 3]), ...[1140, 1020, 880, 730, 540, 350, 200, 60, -60].map((x) => [x, top(x) + 26])]), mix(wd, "#d09050", .4), .8) + [[90, 1262, 430], [470, 1278, 760], [700, 1250, 1010], [150, 1302, 620]].map(([a, y, b]) => PR.brush([[a, y], [(a + b) / 2, y - 7], [b, y + 3]], 6, bw(.5), .8)).join("") + PR.fillP(path([[300, 1236], [540, 1210], [790, 1236], [860, 1332], [240, 1332]]), bw(.6), .5), 7);
@@ -105,14 +107,14 @@ export const bagMouth = (st, t) => { const h = V.NECK.heads.adi; return quiet(()
 export function floorv({ t = 0, cam, toy = {}, marble = null, hole = null, boy = null, room = {} } = {}) {
   const H = TH.room("FLOOR", t, room), z = TM.toyolBelly({ view: "front", x: 560, y: 1000, k: 350, pitch: 16, t, coat: .9, rim: moonRim(1), lamp: null, ...toy });
   const m = marble ? PR.marble(marble.x, marble.y, marble.r, { col: "red", ...marble }) : "", b = boy ? PR.noseEdge(...boy.edge).front : "";
-  return wrap(cam, H.out + H.back + H.mid + b + z.body + z.front + (hole ? notch(...hole) : "") + z.hands.under + m + z.hands.over + H.front + H.light);
+  return wrap(cam, H.out + H.back + H.mid + b + z.behind + z.body + z.front + (hole ? notch(...hole) : "") + z.hands.under + m + z.hands.over + H.front + H.light);
 }
 
 // ================================================================ 24a, 24c: the game (view FLICK)
 export function flick({ t = 0, cam, toy = {}, boy = () => ({}), head = {}, marbles = [], holes = [], room = {}, jar = true, over = "" } = {}) {
   const H = TH.room("FLICK", t, room), h = V.FLICK.heads, jp = H.at("jar"), jw = jp.s * 34, j = jar ? PR.jar(jp.x, jp.y - jw * .55, jw, { h: jw * 1.1, t }).svg : "";
   const z = toy ? TM.toyolBelly({ view: "side", ...h.toy, pitch: 12, t, coat: .9, rim: moonRim(1), lamp: null, yaw: undefined, ...toy }) : null, a = adiAt("kneelPlay", t, (q) => ({ x: h.adi.x, y: h.adi.y, k: h.adi.k, floor: V.FLICK.floor, shake: .8, rim: moonRim(.95), ...boy(q) }), typeof head === "function" ? head : () => head);
-  return wrap(cam, H.out + H.back + j + H.mid + (z ? z.body + z.front : "") + holes.map((q) => notch(...q)).join("") + (z ? z.hands.under : "") + a.back + a.front + marbles.map((m) => PR.marble(m.x, m.y, m.r, m)).join("") + (z ? z.hands.over : "") + a.hands + H.front + H.light + over);
+  return wrap(cam, H.out + H.back + j + H.mid + (z ? z.behind + z.body + z.front : "") + holes.map((q) => notch(...q)).join("") + (z ? z.hands.under : "") + a.back + a.front + marbles.map((m) => PR.marble(m.x, m.y, m.r, m)).join("") + (z ? z.hands.over : "") + a.hands + H.front + H.light + over);
 }
 
 // ================================================================ 29: beside his face (view PILLOW)
@@ -144,7 +146,7 @@ const SHOTS = {
       boy: t > on - .47 ? (q) => ({ x: -120, y: 980, u: jump(q), breath: 1, rim: sunRim(.9) }) : null, boyRag: t < on - .02 });
   },
   "17a"(t, x) {
-    const [a, b] = x.cues.shake, q = x.cues.quiet, p = t < a || t > q ? 0 : t < a + .3 ? .32 : t < a + .46 ? .04 : lerp(.55, 1.25, lin(t, a + .46, b)), hit = [a + .02, a + .5, a + .72, b - .15].reduce((v, h) => (t >= h ? h : v), 0);
+    const [a, b] = x.cues.shake, q = x.cues.quiet, p = t < a || t > q ? 0 : t < a + .3 ? .5 : t < a + .46 ? .04 : lerp(.8, 2.1, lin(t, a + .46, b)), hit = [a + .02, a + .5, a + .72, b - .15].reduce((v, h) => (t >= h ? h : v), 0);
     return jarRoom({ t, cam: [lerp(1.82, 1.92, S(t, x.t0, x.t1)), [540, 1440], [0, -270]], jar: { lid: 1, string: 1, stone: 1, shake: p, rim: moonRim(.95) }, dust: hit ? lin(t, hit, hit + .5) : 0 });
   },
   "17b"(t, x) { return SHOTS.eyesBoth(t, x); }, "18a"(t, x) { return SHOTS.eyesBoth(t, x); },
@@ -174,14 +176,14 @@ const SHOTS = {
   count(t, x, close) {
     const c = x.cues, [l0, l1] = c.lift21, lift = .06 + .94 * out3(lin(t, l0, l1)) * (.55 + .45 * S(t, l0, l1)), toes = tentToes(), tp = c.taps, face = S(t, c.face21 - .2, c.face21 + .55);
     // where the claw taps: ten toes, then faster on the last big one: this one
-    const seq = tp.map((_, i) => (Math.min(i, 9))), P = (i) => { const p = toes[seq[clamp(i, 0, seq.length - 1)]]; return [p[0], p[1] - 14]; }; let i = -1; for (const q of tp) if (t >= q) i++;
+    const seq = tp.map((_, i) => (Math.min(i, 9))), P = (i) => { const n = seq[clamp(i, 0, seq.length - 1)], p = toes[n]; return [p[0], p[1] + (n % 5 === 4 ? 26 : 0)]; }; let i = -1; for (const q of tp) if (t >= q) i++;
     const t0 = i < 0 ? tp[0] - .35 : tp[i], t1 = tp[i + 1] ?? 1e9, gap = Math.min(t1 - t0, .33), v = i + 1 < tp.length ? S(t, t1 - Math.min(gap * .75, .16), t1) : 0, A = i < 0 ? [P(0)[0] - 40, P(0)[1] - 210] : P(i), B = P(Math.min(i + 1, tp.length - 1)), hop = i < 0 ? 0 : Math.sin(Math.PI * v) * Math.min(58, 24 + gap * 110), up = i >= 0 && i + 1 < tp.length ? 8 : 0;
     const inn = S(t, c.face21 + .15, tp[0] - .12), claw = L2([110, 1330], L2(A, B, v), inn); claw[1] -= hop + up * 0;
-    if (close) { const q = S(t, c.jaw22 - .05, c.jaw22 + .3); claw[0] -= 96 * q; claw[1] -= 10 * q; }
+    if (close) { const q = S(t, c.jaw22 - .05, c.jaw22 + .3); claw[0] -= 58 * q; claw[1] += 4 * q; }
     const press = (n) => { const hitT = tp.reduce((q, z, k) => (t >= z && (seq[k] < 5 ? 1 : 0) === n ? z : q), -9); return .5 * Math.exp(-(t - hitT) * 7); }, wait = .55 * (1 - S(t, x.T["21"] + .1, x.T["21"] + .3)) + .75 * S(t, x.T["21"] + .25, x.T["21"] + .5) * (1 - .55 * S(t, tp[0] - .3, tp[0] - .1));
     const jaw = close ? lerp(.2, .93, S(t, c.jaw22, c.jaw22 + .55)) : lerp(.1, .2, S(t, tp[6], tp[12])), end = x.T["22b"];
-    return tent({ t, cam: close ? [lerp(1.2, 1.34, S(t, x.T["22a"], end)), [510, 1220], [20, -60]] : [lerp(1.0, 1.05, S(t, x.T["21"], x.T["22a"])), [540, 1100], [0, 0]], lift, curl: [clamp(wait + press(0)), clamp(wait + press(1))], hook: true, tap: inn > .01 ? claw : null, glow: .55,
-      toy: { y: 800, jaw, dark: .55 * (1 - face) + .04, bodyDark: .35, look: close ? [-.2, .9] : [clamp((claw[0] - 540) / 400, -1, 1) * inn, .85], pitch: 6, glint: close ? .8 * S(t, c.jaw22 + .3, c.jaw22 + .6) : .3 * face, coins: 0, spit: close ? S(t, c.jaw22 + .2, end) : 0, armL: null } });
+    return tent({ t, cam: close ? [lerp(1.12, 1.24, S(t, x.T["22a"], end)), [510, 1220], [20, -60]] : [lerp(1.0, 1.05, S(t, x.T["21"], x.T["22a"])), [540, 1100], [0, 0]], lift, curl: [clamp(wait + press(0)), clamp(wait + press(1))], hook: true, tap: inn > .01 ? claw : null, glow: .55,
+      toy: { y: 800, jaw, dark: .55 * (1 - face), bodyDark: .35, look: close ? [-.2, .9] : [clamp((claw[0] - 540) / 400, -1, 1) * inn, .85], pitch: 6, glint: close ? .8 * S(t, c.jaw22 + .3, c.jaw22 + .6) : .3 * face, coins: 0, spit: close ? S(t, c.jaw22 + .2, end) : 0, armL: null } });
   },
   "22b"(t, x) {
     const c = x.cues, st = (q) => ({ u: S(q, c.fist - .15, c.fist + .12), tear: lin(q, c.tear, c.tear + .55), breath: q < c.tok22 ? 0 : 1 }), rel = c.tear + .2, fall = clamp((t - rel) / (c.tok22 - rel)), m0 = bagMouth(st(t), t), at = bagMouth(st(rel), rel);
@@ -189,8 +191,8 @@ const SHOTS = {
   },
   "23"(t, x) {
     const c = x.cues, sn = c.snap23, [p0, p1] = c.push23, m0 = PR.marbleRoll({ points: [[-60, 1330, 40], [250, 1430, 54], [500, 1500, 64]], t, t0: x.t0 - .25, dur: .95, bounces: 2, first: .15 });
-    const u = clamp((t - p0 - .12) / 1.25), e = 1 - (1 - u) ** 1.7, my = 1500 + 104 * e, mr = 64 + 30 * e, mxx = 500 + 118 * e, m = u > 0 ? { x: mxx, y: my - mr * .92, r: mr, gy: my, roll: 1.4 + e * 2.6, dir: .6 } : { ...m0, r: m0.r };
-    const come = S(t, sn + .75, sn + 1.5), push = lin(t, p0, p0 + .24), tip = t < p0 - .5 ? L2([400, 1400], [446, 1470], come) : L2([446, 1470], [540, 1520], out3(push)), yawTo = clamp((m.x - 540) / 9, -24, 24), yaw = t < sn ? -52 : lerp(-52, yawTo, lin(t, sn, sn + .1));
+    const u = clamp((t - p0 - .12) / 1.25), e = 1 - (1 - u) ** 1.7, my = 1500 + 104 * e, mr = 64 + 30 * e, mxx = 500 + 118 * e, rock = t > c.snap23 + 1.62 && t < p0 ? 9 * Math.sin(Math.PI * lin(t, sn + 1.62, sn + 2.0)) : 0, m = u > 0 ? { x: mxx, y: my - mr * .92, r: mr, gy: my, roll: 1.4 + e * 2.6, dir: .6 } : { ...m0, x: m0.x + rock, roll: m0.roll + rock / 64 };
+    const come = S(t, sn + .75, sn + 1.5), push = lin(t, p0, p0 + .24), tip = t < p0 ? add2(L2([392, 1392], [434, 1470], come), [14 * S(t, sn + 1.5, sn + 1.64) - 14 * S(t, sn + 1.9, sn + 2.1) + 12 * S(t, p0 - .12, p0), 0]) : L2([446, 1470], [540, 1520], out3(push)), yawTo = clamp((m.x - 540) / 9, -24, 24), yaw = t < sn ? -52 : lerp(-52, yawTo, lin(t, sn, sn + .1));
     return floorv({ t, cam: [lerp(1.15, 1.25, S(t, x.t0, x.t1)), [540, 1250], [0, -40]], marble: { ...m, col: "blue" }, toy: { yaw, pitch: lerp(2, 16, lin(t, sn, sn + .1)), look: t < sn ? [-.7, .1] : [clamp((m.x - 540) / 260, -1, 1), .9], jaw: t > p1 ? .14 * Math.sin(Math.PI * lin(t, p1, p1 + .16)) : .04, dark: .08, knees: [snap(t, [[0, 0], [sn + .3, 1], [p1 - .15, .4]], 4), snap(t, [[0, 0], [sn + .5, 1], [p0 + .4, .5]], 4)], twitch: lin(t, p0 + .5, p0 + .95), reach: t > sn + .7 ? tip : undefined, head: { glint: t > p0 + .2 ? .7 : .1, yawAt: (q) => (q < sn ? -52 : 0) } } });
   },
   "24a"(t, x) {
@@ -209,7 +211,7 @@ const SHOTS = {
     if (t < f0) return flick({ t, cam: [1.27, [500, 1290], [30, -60]], holes: [HOLE], marbles: [red], room: { sunLine: S(t, x.t0, hit), sunAt: [905, 1090] }, boy: () => ({ shake: .5, bag: null, rim: sunRim(.95) }), head: () => ({ expr: { from: "playFear", to: "eyesOpenSuddenly", u: lin(t, hit, hit + .12) }, look: [.8, .1], blink: 0 }), toy: { burn: lin(t, hit, hit + .12), curl: S(t, hit + .1, f0), x: V.FLICK.heads.toy.x + 10 * jolt(t, hit, .2), y: V.FLICK.heads.toy.y - 14 * lin(t, hit, hit + .05), yaw: -52, jaw: .5 * lin(t, hit, hit + .1), look: [.6, -.6], rim: sunRim(1), knees: [1, 1] } });
     if (t < f1 + .04) return jarRoom({ t, cam: [lerp(1.12, 1.24, S(t, f0, f1)), [540, 1260], [0, 0]], room: { sunLine: 1, sunAt: [560, lerp(700, 1050, S(t, f0, f1))] }, jar: { rim: sunRim(.8) }, dust: lin(t, f1 - .1, f1 + .4), fold: { u: 1 - lin(t, f0, f1), burn: 1, head: { jaw: .35 }, rim: sunRim(1), lamp: null } });
     const u = S(t, f1 + .04, x.t1), o = S(t, f1 + .12, f1 + .6);
-    return flick({ t, cam: [lerp(1.7, 1.76, u), [0, 1230], [0, -160]], toy: null, holes: [HOLE], marbles: [red], room: { sunLine: 1, sunAt: [lerp(232, 172, o), 1240], rays: .7 }, jar: true, boy: () => ({ back: .5 * o, shake: .2 * (1 - o), bag: null, rim: sunRim(1) }), head: () => ({ look: [lerp(.8, .4, o), lerp(.2, .5, o)], blink: 0 }) });
+    return flick({ t, cam: [lerp(1.7, 1.76, u), [0, 1230], [0, -160]], toy: null, holes: [HOLE], marbles: [red], room: { sunLine: 1, sunAt: [lerp(232, 172, o), 1240], rays: .7 }, jar: true, boy: () => ({ back: .5 * o, shake: .2 * (1 - o), bag: null, rim: sunRim(1) }), head: () => ({ expr: { from: "eyesOpenSuddenly", to: "breatheOut", u: o }, look: [lerp(.8, .55, o), lerp(.1, .35, o)], blink: 0 }) });
   },
   "28"(t, x) {
     const c = x.cues, [a, b] = c.roll28, stop = c.stop28, q = PR.marbleRoll({ points: [[1130, 1496, 30], [900, 1520, 40], [690, 1560, 54], [560, 1622, 74]], t, t0: a - .35, dur: stop - a + .35, bounces: 0 }), dr = c.drip28;
