@@ -12,6 +12,7 @@ import * as TB from "./folklore/cast/tailypo-body.mjs";
 import * as TT from "./folklore/cast/tailypo-tail.mjs";
 import * as PP from "./folklore/cast/tp-people.mjs";
 import * as DG from "./folklore/cast/tp-dogs.mjs";
+import * as A from "./legend-tp-scene-a.mjs";
 import { castShadow, motes, embers } from "./folklore/finish.mjs";
 const { clamp, lerp } = TP, V = PL.VIEWS, S = Math.sin, PI = Math.PI;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (t, a, b) => ease((t - a) / (b - a)), lin = (t, a, b) => clamp((t - a) / (b - a));
@@ -22,18 +23,21 @@ const snap = (u) => 1 - Math.pow(1 - clamp(u), 2.4);   // ITS head: fast, then d
 const shakeAt = (t, a, amp = 8, d = 0.3) => t < a || t > a + d ? [0, 0] : [S((t - a) * 95) * amp * (1 - (t - a) / d), S((t - a) * 71 + 1) * amp * 0.7 * (1 - (t - a) / d)];
 const shot = (st, s) => `<g transform="${PL.cam(...(st.cam ?? [1]))}">${s}</g>`;
 const pool = (x, y, rx, ry, a = 0.5) => { const id = TP.uid("pl"); return `<radialGradient id="${id}"><stop offset="0" stop-color="#0a0714" stop-opacity="${a}"/><stop offset=".6" stop-color="#0a0714" stop-opacity="${a * 0.6}"/><stop offset="1" stop-color="#0a0714" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`; };
+// firelight that falls on something the shot is about (floor, wall: always UNDER the figures)
+const glow = (x, y, rx, ry, a = 0.5, col = TP.M.lit) => { const id = TP.uid("gl"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a}"/><stop offset=".45" stop-color="${col}" stop-opacity="${a * 0.5}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
+const clipTo = (d, s) => { const id = TP.uid("cl"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 const fold = (R, s) => { const id = TP.uid("f"); return `<clipPath id="${id}"><path d="${R.at.foldClip}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 
 // 19a   swing [deg x3]
 export function nails(st = {}) {
-  const t = st.t ?? 0, R = CB.set("NAILS", { t }), sw = st.swing ?? [0, 0, 0], r = V.NAILS.r;
+  const t = st.t ?? 0, R = CB.set("NAILS", { t, fire: st.fire ?? 0.8 }), sw = st.swing ?? [0, 0, 0], r = V.NAILS.r;
   const c = [0, 1, 2].map((i) => PR.collar({ mode: "hang", x: R.at.nails[i][0], y: R.at.nails[i][1], r, n: i + 1, swing: sw[i], nail: true }));
-  return shot(st, R.back + R.glow + R.mid + c.map((q, i) => `<g opacity=".4" transform="translate(-34 26)">${ghost(q.svg)}</g>`).join("") + c.map((q) => q.svg).join("") + R.front + R.vig);
+  return shot(st, R.back + R.glow + R.mid + glow(640, 900, 1100, 1000, 1) + glow(760, 860, 620, 560, 0.7) + c.map((q, i) => `<g opacity=".4" transform="translate(-34 26)">${ghost(q.svg)}</g>`).join("") + c.map((q) => q.svg).join("") + R.front);
 }
 const ghost = (svg) => svg.replace(/<(radial|linear)Gradient[\s\S]*?<\/\1Gradient>/g, "").replace(/<clipPath[^>]*>[\s\S]*?<\/clipPath>/g, "").replace(/ (id|clip-path|opacity)="[^"]*"/g, "").replace(/<use [^>]*\/>/g, "").replace(/ (fill|stroke)="(?!none)[^"]*"/g, ' $1="#0d0818"');
 // 19b   itY (its head), tip, clawsU, bow (the head bends under the roof), stump | hug 0..1, paYaw, adaYaw
 export function footend(st = {}) {
-  const t = st.t ?? 0, R = CB.set("FOOTEND", { t }), v = V.FOOTEND.heads, b = TB.body("stand", { ...v.it, y: st.itY ?? v.it.y, t, rise: 1, view: "front", tip: st.tip ?? 0, clawsU: st.clawsU ?? 1, stump: st.stump ?? 0 }, { yaw: st.itYaw ?? 0, pitch: st.bow ?? 0, look: st.look ?? [0, 0.5], earBend: st.earBend ?? 0 });
+  const t = st.t ?? 0, R = CB.set("FOOTEND", { t }), v = V.FOOTEND.heads, b = TB.body("stand", { ...v.it, y: st.itY ?? v.it.y, t, rise: 1, view: "front", tip: st.tip ?? 0, clawsU: st.clawsU ?? 1, claws: st.claws ?? [862, 1140], stump: st.stump ?? 0 }, { yaw: st.itYaw ?? 0, pitch: st.bow ?? 0, look: st.look ?? [0, 0.5], earBend: st.earBend ?? 0 });
   const p = PP.pair("backs", { t, u: st.hug ?? 1, pa: st.pa, ada: st.ada, shake: st.shake ?? 0 });
   return shot(st, R.back + R.glow + b.back + R.mid + b.front + p.all + R.front + R.vig);
 }
@@ -47,18 +51,31 @@ export function take(st = {}) {
 }
 // 20b   sniff, roll, close 0..1, itX (comes nearer), pa: expr
 export function smell(st = {}) {
-  const t = st.t ?? 0, R = CB.set("SMELL", { t }), h = V.SMELL.heads, p = PP.pa("faceBig", { t, view: "SMELL", expr: st.expr ?? "dread", blink: st.shut ?? 1, look: [0.6, -0.2], shake: st.shake ?? 0, talk: st.talk ?? 0, dx: st.paDx ?? 0, dy: st.paDy ?? 0 });
-  const it = IT.it("bend", { t, view: "SMELL", drop: 1, close: st.close ?? 0, x: h.it.x + (st.itX ?? 0) }, { yaw: -58 + (st.yaw ?? 0), sniff: st.sniff ?? 0, roll: st.roll ?? 0, look: st.look ?? [-0.3, 0.1] });
+  const t = st.t ?? 0, R = CB.set("SMELL", { t }), h = V.SMELL.heads, p = PP.pa("faceBig", { t, view: "SMELL", expr: st.expr ?? "dread", blink: st.shut ?? 1, look: [0.6, -0.2], shake: st.shake ?? 0, talk: st.talk ?? 0, dx: -26 + (st.paDx ?? 0), dy: st.paDy ?? 0 });
+  const it = IT.it("bend", { t, view: "SMELL", drop: 1, close: st.close ?? 0, x: h.it.x + 44 + (st.itX ?? 0) }, { yaw: -58 + (st.yaw ?? 0), sniff: st.sniff ?? 0, roll: st.roll ?? 0, look: st.look ?? [-0.3, 0.1] });
   return shot(st, R.back + R.glow + R.mid + it.back + p.all + (it.hands || "") + R.front + R.vig);
 }
 // 21a   phase 0..2 (pulls) | scr (Pa's scrabbling) | ada: { up 0..1 (gets up), u, sway, talk, expr }
 export function drag(st = {}) {
-  const t = st.t ?? 0, R = CB.set("DRAG", { t }), h = V.DRAG.heads, ph = st.phase ?? 0, A = st.ada ?? {}, p0 = PP.pa("dragged", { t, u: st.scr ?? 0 }), F = p0.at.ankle;
-  const b = TB.body("drag", { ...h.it, t, fist: F, gap: V.DRAG.gap, phase: ph, stump: st.stump ?? 0 }, { yaw: st.itYaw ?? -30, look: st.itLook ?? [-0.4, 0.4], pitch: 8 }), d = b.at.pull ?? [0, 0];
-  const p = PP.pa("dragged", { t, u: st.scr ?? 0, dx: d[0], dy: d[1], talk: st.talk ?? 0, expr: st.expr ?? "beg", look: st.paLook });
-  const a = PP.ada("standBed", { t, view: "DRAG", u: A.u ?? 0, sway: A.sway ?? 0, dy: (A.dy ?? -120) + (1 - (A.up ?? 1)) * 190, talk: A.talk ?? 0, expr: A.expr ?? "terror", head: { yaw: 30, ...(A.head ?? {}) } });
-  const he = p.at.heels, h0 = p0.at.heels, sc = ph > 0 ? PR.scrape({ from: [h0[1][0] - 20, h0[1][1] + 14], to: [he[1][0], he[1][1] + 14], u: 1, gap: 40, w: 11 }).svg : "";
-  return shot(st, R.back + R.glow + R.mid + a.all + (st.cloth ?? "") + sc + pool(330 + d[0], 1590 + d[1], 430, 70, 0.55) + pool(860 + d[0], 1560, 330, 60, 0.45) + b.back + p.all + b.front + R.front + R.vig);
+  const t = st.t ?? 0, R = CB.set("DRAG", { t, fire: st.fire ?? 0.32 }), h = V.DRAG.heads, u = clamp((st.phase ?? 0) / 2), ph = st.phase ?? 0, n = Math.floor(ph), e = (n + ease(((ph - n) - 0.06) / 0.36)) / 2, A = st.ada ?? {};
+  const mv = [e * 170, e * 34], P0 = { t, u: st.scr ?? 0, head: { x: 180, y: 1290, k: 212 } }, p0 = PP.pa("dragged", P0), F = p0.at.ankle, probe = TB.body("drag", { ...h.it, t, fist: F, gap: V.DRAG.gap, phase: ph }), d = probe.at.pull;
+  const b = TB.body("drag", { ...h.it, t, fist: [F[0] + mv[0] - d[0], F[1] + mv[1] - d[1]], gap: V.DRAG.gap, phase: ph, stump: st.stump ?? 0 }, { yaw: st.itYaw ?? -30, look: st.itLook ?? [-0.4, 0.4], pitch: 8 });
+  const p = PP.pa("dragged", { ...P0, dx: mv[0], dy: mv[1], talk: st.talk ?? 0, expr: st.expr ?? "beg", look: st.paLook });
+  const a = PP.ada("standBed", { t, view: "DRAG", u: A.u ?? 0, sway: A.sway ?? 0, dy: -130 + (1 - (A.up ?? 1)) * 215, talk: A.talk ?? 0, expr: A.expr ?? "terror", head: { yaw: 30, ...(A.head ?? {}) } });
+  // he goes down over the edge of the hole: what is below its near lip is under the boards
+  const lip = "M-300 -300H1400V1575L1202 1560L1154 1539L1143 1572L1068 1530L1050 1566L990 1546L961 1581L942 1575L795 1573L648 1575L640 2300H-300Z", hd = p.at.handL, h0 = p0.at.handL;
+  const L1 = "M640 1577L795 1575L942 1577L961 1583L990 1548L1050 1568L1068 1532L1143 1574L1154 1541L1202 1562", edge = `<path d="${L1}" transform="translate(0 13)" fill="none" stroke="${TP.mix(TP.M.floorL, TP.M.lit, 0.5)}" stroke-width="20" stroke-linejoin="round"/><path d="${L1}" transform="translate(0 25)" fill="none" stroke="${TP.E.ink}" stroke-width="3" opacity=".6"/><path d="${L1}" fill="none" stroke="${TP.E.ink}" stroke-width="7" stroke-linejoin="round"/>`;
+  const sc = ph > 0 ? PR.scrape({ from: [h0[0] + 6, h0[1] + 26], to: [hd[0] + 6, hd[1] + 26], u: 1, gap: 34, w: 9 }).svg : "";
+  return shot(st, R.back + R.glow + R.mid + clipTo("M-300 -300H1400V1034H-300Z", a.all) + glow(420, 1560, 760, 420, 0.5) + (st.quilt === false ? "" : dragQuilt(p.at.handR)) + sc + pool(330 + mv[0], 1560 + mv[1], 330, 60, 0.6) + b.back + clipTo(lip, p.all) + edge + b.front + R.front + R.vig);
+}
+// the corner of the quilt he has hold of: it hangs off the bed and runs taut to his fist
+function dragQuilt([hx, hy]) {
+  const M = TP.M, A = [18, 1150], B = [330, 1165], n = 3, m = 2, at = (u, v) => { const a = [lerp(A[0], B[0], u), lerp(A[1], B[1], u)], w = 1 - v, x = lerp(hx + (u - 0.5) * 46, a[0], w), y = lerp(hy + 6, a[1], w); return [x + 10 * S(u * 9 + v * 3) * v * w * 4, y + 34 * S(PI * v) * (0.6 + 0.4 * S(u * 6))]; };
+  const cols = [M.q4, M.q1, M.q2, M.q5, M.q6, M.q3]; let s = "";
+  const r = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`, edge = (f) => Array.from({ length: 9 }, (_, i) => r(f(i / 8))).join("L");
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const u0 = i / n, u1 = (i + 1) / n, v0 = j / m, v1 = (j + 1) / m; s += `<path d="M${edge((q) => at(lerp(u0, u1, q), v0))}L${edge((q) => at(u1, lerp(v0, v1, q)))}L${edge((q) => at(lerp(u1, u0, q), v1))}L${edge((q) => at(u0, lerp(v1, v0, q)))}Z" fill="${cols[(i + j * 2) % 6]}" stroke="${M.stitch}" stroke-width="3" stroke-dasharray="9 8"/>`; }
+  const o = `M${edge((q) => at(0, q))}L${edge((q) => at(1, 1 - q))}`;
+  return s + `<path d="M${edge((q) => at(0.38, q))}L${edge((q) => at(0.5, 1 - q))}Z" fill="${TP.E.vig}" opacity=".3"/><path d="${o}" fill="none" stroke="${TP.E.ink}" stroke-width="7" stroke-linejoin="round"/>`;
 }
 // 21b   u (the shout), talk
 export function shout(st = {}) {
@@ -78,13 +95,13 @@ export function jump(st = {}) {
 // 22b   since (s since the claws), swing (Pa), pull 0..1, talk, adaLook, itY
 export function above(st = {}) {
   const t = st.t ?? 0, s = st.since ?? 9, h = V.ABOVE.heads, R = CB.set("ABOVE", { t, dent: [h.ada.x, h.ada.y] }), a = PP.ada("pinned", { t, look: st.adaLook ?? [0.7, -0.8], shake: st.shake ?? 3 });
-  const b = TB.body("over", { ...h.it, y: h.it.y + (st.itY ?? 0), t, claws: V.ABOVE.claws, pull: st.pull ?? 0.3 }, { yaw: -70, pitch: 24, look: st.look ?? [-0.3, 0.6] }), p = PP.pa("hangOn", { t, swing: st.swing ?? -4, hold: b.at.hang, talk: st.talk ?? 0, dy: st.paDy ?? 0, dx: st.paDx ?? 0 });
-  return shot(st, R.back + R.glow + R.mid + a.back + R.front + a.front + a.hands + b.back + p.back + p.front + p.hands + b.front + PR.feathers(s, { x: 230, y: 1010, n: 13, spread: 480, up: 620, seed: 5 }) + PR.feathers(s, { x: 850, y: 1070, n: 11, spread: 420, up: 560, seed: 9 }) + R.vig);
+  const b = TB.body("over", { ...h.it, y: h.it.y + (st.itY ?? 0), t, claws: V.ABOVE.claws, pull: st.pull ?? 0.3 }, { yaw: -70, pitch: 24, look: st.look ?? [-0.3, 0.6] }), p = PP.pa("hangOn", { t, swing: st.swing ?? -4, hold: b.at.hang, talk: st.talk ?? 0, dy: -66 + (st.paDy ?? 0), dx: st.paDx ?? 0 });
+  return shot(st, R.back + R.glow + R.mid + PR.feathers(s, { x: 230, y: 1010, n: 12, spread: 460, up: 560, seed: 5 }) + PR.feathers(s, { x: 850, y: 1070, n: 11, spread: 420, up: 560, seed: 9 }) + a.back + R.front + a.front + a.hands + b.back + p.back + p.front + p.hands + b.front + PR.feathers(s, { x: 120, y: 1090, n: 5, spread: 170, up: 380, seed: 12 }) + PR.feathers(s, { x: 930, y: 1120, n: 5, spread: 150, up: 330, seed: 14 }) + R.vig);
 }
 // 23a   yaw, wag -1..1
 export function back(st = {}) {
   const t = st.t ?? 0, R = CB.set("BACK", { t }), h = V.BACK, b = TB.body("lookBack", { ...h.heads.it, t, stumpAt: [h.stump.x, h.stump.y], wag: st.wag ?? 0 }, { yaw: st.yaw ?? 120, look: st.look ?? [0.6, 0.2], roll: st.roll ?? 0 });
-  return shot(st, R.back + R.glow + R.mid + b.svg + R.front + R.vig);
+  return shot(st, R.back + R.glow + R.mid + glow(880, 930, 420, 380, 0.95) + b.svg + R.front + R.vig);
 }
 // 23b   smile, talk
 export function smile(st = {}) {
@@ -115,7 +132,7 @@ export function sill(st = {}) {
 // 27    u 0..1 (the smile goes), paYaw, paPitch, look, talk
 export function padoor(st = {}) {
   const t = st.t ?? 0, R = CB.set("PADOOR", { t }), v = V.PADOOR, c = DG.calico({ act: "pa", t, ...v.dogs.calico, collar: false, growlAt: st.growlAt ?? 1.9 }), hand = c.at.crown;
-  const p = PP.pa("doorway", { t, u: st.u ?? 0, hand: [hand[0], hand[1] + (st.pat ?? 0)], talk: st.talk ?? 0, look: st.look ?? [0, 0], head: { yaw: st.yaw ?? -4, pitch: st.pitch ?? 0, roll: st.roll ?? 0 }, ...(st.expr ? { expr: st.expr } : {}) });
+  const p = PP.pa("doorway", { t, u: st.u ?? 0, hand: [hand[0] - 26, hand[1] - 62 + (st.pat ?? 0)], talk: st.talk ?? 0, look: st.look ?? [0, 0], head: { yaw: st.yaw ?? -4, pitch: st.pitch ?? 0, roll: st.roll ?? 0 }, ...(st.expr ? { expr: st.expr } : {}) });
   return shot(st, R.back + R.glow + pool(600, 1720, 330, 50, 0.4) + p.back + p.front + R.mid + c.svg + p.hands + motes(t, { box: [150, 200, 950, 1700], n: 16 }) + R.front + R.vig);
 }
 // 28a   come 0..1 (his hand arrives), pull 0..1, tight 0..1, bulge 0..1
@@ -123,12 +140,12 @@ export function pinch(st = {}) {
   const t = st.t ?? 0, u = st.pull ?? 0, g = st.come ?? 1, d = [-95 * u, 75 * u], B = st.bulge ?? 0, h = { x: 590, y: 380, k: 470, roll: 10 }, R = CB.set("PINCH", { t, dent: [h.x, h.y], bulge: [[830 - 80 * B, 960 + 70 * B, 150, 100, 0.8]] });
   const T0 = V.PINCH.path.map((p, i) => [p[0] + d[0] * (1 - i / 3), p[1] + d[1] * (1 - i / 3)]).reverse(), T = TT.tail({ mode: "strip", pts: T0, w: 50, t, tight: st.tight ?? 0 }), tip = T.at.tip;
   const a = PP.ada("hugArm", { t, head: { ...h, ...(st.adaHead ?? {}) }, expr: st.adaExpr ?? "sleepSmile", arm: [[930, 640], [830, 900]] }), p = PP.pa("pinch", { t, x: V.PINCH.tip.x - 260 * (1 - g), y: V.PINCH.tip.y + 330 * (1 - g), pull: d });
-  void tip; return shot(st, R.back + R.glow + R.mid + a.back + R.front + p.back + fold(R, T.shadow + T.svg) + a.front + p.hands + R.vig);
+  void tip; return shot(st, R.back + R.glow + R.mid + a.back + R.front + p.back + fold(R, T.shadow + T.svg) + a.front + a.hands + p.hands + R.vig);
 }
 // 28b   u 0..1 (jerks up), look, jerk px
 export function ow(st = {}) {
   const t = st.t ?? 0, h = V.OW.heads.ada, R = CB.set("OW", { t, dent: [h.x, h.y] }), a = PP.ada("ow", { t, u: st.u ?? 1, look: st.look ?? [0, 0], talk: st.talk ?? 0, expr: st.expr ?? "ow", drag: st.drag, blink: st.blink });
-  const T = TT.tail({ mode: "strip", pts: st.strip ?? [[850, 1500], [930, 1620], [960, 1780], [900, 1960]], w: 62, t, tight: st.tight ?? 0.5 });
+  const T = TT.tail({ mode: "strip", pts: st.strip ?? [[430, 1600], [350, 1730], [220, 1830], [40, 1930], [-90, 1990]], w: 60, t, tight: st.tight ?? 0.5 });
   return shot(st, R.back + R.glow + R.mid + a.back + R.front + fold(R, T.shadow + T.svg) + a.front + a.hands + R.vig);
 }
 // 29    lift 0..1 (quilt), open 0..1 (the eyes), claw 0..1, thump 0..1 (the tail in its hand), adaLook, itLook, talk
@@ -137,11 +154,8 @@ export function under(st = {}) {
   const P = v.tail.map((p, i) => [p[0] + [0, 0, 6, 0, 26][i] * th, p[1] - [0, 0, 6, 0, 40][i] * th]), T = TT.tail({ mode: "strip", pts: P, w: v.tailW, t }), i = IT.it("under", { t, u: st.claw ?? 1, open: st.open ?? 1 }, { look: st.itLook ?? [0.35, -0.5], talk: st.talk ?? 0 });
   return shot(st, R.back + R.glow + R.mid + a.back + R.front + i.back + T.shadow + T.svg + (R.at.tailLip || "") + a.front + a.hands + (i.hands || "") + R.vig);
 }
-// 26    until SA's bed(st) is there
-export function bedGold(st = {}) {
-  const t = st.t ?? 0, v = V.BED, R = CB.set("BED", { t, shot: 26, dent: [550, 1086] }), a = PP.ada("hugArm", { t, expr: st.expr ?? "gold", talk: st.talk ?? 0, look: st.look, arm: [[770, 1440], [640, 1470]], pat: st.pat ?? 0, head: st.head }), T = TT.tail({ mode: "strip", pts: v.strip.path, w: v.strip.w, t, tipLift: st.tipLift ?? 0 });
-  return shot(st, R.back + R.glow + R.mid + a.back + R.front + fold(R, T.shadow + T.svg) + a.front + a.hands + motes(t, { n: 16 }) + R.vig);
-}
+// 26    SA's bed(st): FRAME 0's camera, empty headboard, the strip under her hand
+export const bedGold = (st = {}) => A.bed({ shot: 26, t: st.t ?? 0, cam: PL.cam(...(st.cam ?? [1])), strip: { tipLift: st.tipLift ?? 0 }, ada: { talk: st.talk ?? 0, pat: st.pat ?? 0, ...(st.ada ?? {}) } }) + motes(st.t ?? 0, { n: 14 });
 
 // ================================================================= the shots: board time -> state
 const push = (x, z0, z1, p, d = [0, 0]) => { const u = x.u, e = 0.6 * u + 0.4 * ease(u); return [lerp(z0, z1, e), p, [d[0] * e, d[1] * e]]; };
@@ -172,23 +186,23 @@ const SHOTS = {
   "21c": (t, x) => { const s = t - x.t0; return head({ t: x.t0, u: lin(s, 0.3, 1.0), look: s < 1.08 ? [0, 0] : [0, 0.12], cam: s < 0.3 ? [1.01, [540, 760]] : [1.01 + 0.05 * seg(s, 0.95, 1.05) + 0.02 * lin(s, 1.05, 1.36), [540, 760]] }); },
   "22a": (t, x) => { const s = t - x.t0, u = lin(s, 0.06, 0.06 + 5 / 30); return jump({ t, u, cam: plus([1 + 0.16 * lin(s, 0.22, 0.63), [560, 700]], u >= 1 ? shakeAt(t, x.t0 + 0.22, 9, 0.4) : [0, 0]) }); },
   "22b": (t, x) => { const s = t - x.t0, w = S(s * 6.5) * Math.exp(-s * 0.5), k = x.talk("L22", t); return above({ t, since: s + 0.03, swing: -4 + 7 * w, pull: clamp(0.35 + 0.35 * S(s * 6.5 + 0.6)), talk: k, paDx: 10 * w, paDy: 10 * Math.abs(w), adaLook: [0.7, -0.8], itY: 10 * seg(s, 0.2, 1.5), look: [-0.3, 0.6], shake: 3, cam: plus(push(x, 1.05, 1.01, [520, 900]), shakeAt(t, x.t0, 15, 0.3)) }); },
-  "23a": (t, x) => { const s = t - x.t0, hits = [x.cues.stump + 0.95, x.cues.stump + 1.3]; return back({ t, yaw: lerp(62, 120, snap(lin(s, 0.3, 0.52))), look: s < 0.62 ? [0, 0.2] : [0.7, 0.2], wag: TB.beat(t, hits), cam: plus(push(x, 1.0, 1.07, [800, 950]), hits.map((q) => shakeAt(t, q, 3, 0.12)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]])) }); },
+  "23a": (t, x) => { const s = t - x.t0, hits = [x.cues.stump + 0.95, x.cues.stump + 1.3]; return back({ t, yaw: lerp(62, 120, snap(lin(s, 0.3, 0.52))), look: s < 0.62 ? [0, 0.2] : [0.7, 0.2], wag: TB.beat(t, hits), cam: plus([1.02 + 0.3 * seg(s, 0.4, 1.25) + 0.03 * lin(s, 1.25, 1.7), [900, 960], [-60 * seg(s, 0.4, 1.25), 0]], hits.map((q) => shakeAt(t, q, 3, 0.12)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]])) }); },
   "23b": (t, x) => smile({ t, talk: x.talk("L23", t), smile: ease(lin(t, x.cues.smile - 0.3, x.cues.smile + 0.5)), cam: push(x, 1.0, 1.07, [540, 960]) }),
   "24a": (t, x) => gone({ t, u: kf(t - x.t0, [[0, 0.06], [0.32, 0.4], [0.42, 0.42], [0.72, 0.8], [0.84, 0.86], [1.0, 1]]), cam: push(x, 1.02, 1.06, [560, 1200]) }),
   "24b": (t, x) => { const s = t - x.t0, br = S(PI * lin(s, 1.1, 1.75)); return hold({ t, fire: 0.2 + 0.16 * seg(s, 0.5, 1.3), breath: 0.25 + 1.4 * br, dy: 9 * seg(s, 1.15, 1.6), embers: true, u: 1, cam: push(x, 1.02, 1.07, [520, 900]) }); },
   "25a": (t, x) => { const s = t - x.t0; return morning({ t: s, paHead: { yaw: kf(s, [[0, -16], [0.5, -20], [0.85, 18], [1.6, 22], [2.0, -6], [3, -4]]), roll: 6 * S(s * 2.6), pitch: -4 + 5 * S(s * 3.4) }, paLook: kf(s, [[0.4, 0], [0.7, 1], [1.7, 1], [1.95, 0]]) > 0.5 ? [0.5, 0.2] : [-0.3, 0.2], paDx: 8 * S(s * 4.2), paDy: 7 * S(s * 6), cam: push(x, 1.05, 1.0, [540, 900]) }); },
-  "25b": (t, x) => sill({ t: t - x.t0, cam: push(x, 1.0, 1.05, [540, 1050]) }),
+  "25b": (t, x) => sill({ t: t - x.t0, cam: push(x, 1.08, 1.13, [540, 760]) }),
   "26": (t, x) => { const s = t - x.t0, th = x.cues.thump, w = Math.max(0, ...[th - 0.42, th - 0.02, th + 0.32].map((q) => t < q - 0.2 || t > q ? 0 : S(PI * Math.pow(lin(t, q - 0.2, q), 0.6)))); return bedGold({ t, talk: x.talk("L25", t), tipLift: w, pat: 0, cam: push(x, 1, 1.05, [600, 1240]) }); },
   "27": (t, x) => {
     const s = t - x.t0, L = LS(x, "L26"), u = seg(s, 1.35, 2.1);
     return padoor({ t: s, u, talk: x.talk("L26", t), yaw: kf(s, [[0, -10], [0.3, -10], [0.5, 4], [0.95, 4], [1.15, -14], [1.6, -14], [1.82, 5], [3.1, 6]]), pitch: kf(s, [[0, 10], [0.3, 10], [0.5, 0], [0.95, 0], [1.15, 17], [1.6, 17], [1.82, 3], [3.1, 5]]), look: s < 0.28 ? [-0.5, 0.7] : s < 0.92 ? [0.05, 0.2] : s < 1.52 ? [-0.6, 0.9] : [0.05, 0.3], pat: s < 0.95 ? 7 * S(s * 11) : 0, growlAt: 1.9, cam: push(x, 1.0, 1.08, [560, 800]) });
   },
-  "28a": (t, x) => { const s = t - x.t0, p = 0.75 * over(s, 0.62, 0.28, 0.15) + 0.25 * out(s, 1.15, 1.32); return pinch({ t, come: out(s, 0, 0.36), pull: p, tight: seg(s, 0.6, 0.85), bulge: out(s, 0.72, 0.95) * 0.6 + 0.4 * out(s, 1.2, 1.36), cam: push(x, 1.0, 1.05, [560, 1050]) }); },
+  "28a": (t, x) => { const s = t - x.t0, p = 0.75 * over(s, 0.62, 0.28, 0.15) + 0.25 * out(s, 1.15, 1.32); return pinch({ t, adaExpr: { from: "sleepSmile", to: { name: "cross", open: 0, low: 0.1 }, u: seg(s, 0.95, 1.3) }, adaHead: { roll: 10 - 5 * out(s, 1.18, 1.36) }, come: out(s, 0, 0.36), pull: p, tight: seg(s, 0.6, 0.85), bulge: out(s, 0.72, 0.95) * 0.6 + 0.4 * out(s, 1.2, 1.36), cam: push(x, 1.0, 1.05, [560, 1050]) }); },
   "28b": (t, x) => { const s = t - x.t0; return ow({ t, u: over(s, 0, 0.16, 0.16), talk: x.talk("L27", t), look: s < 0.52 ? [0, -0.1] : s < 1.02 ? [0.55, 1] : [0, 0], drag: [0, -0.16 * Math.exp(-s * 5)], tight: 1 - 0.7 * seg(s, 0.4, 0.8), blink: S(PI * lin(s, 0.95, 1.1)), cam: push(x, 1.0, 1.05, [540, 1000]) }); },
   "29": (t, x) => {
     const s = t - x.t0, c0 = x.cues.under + 0.5, v0 = x.LINE.L28.at, th = x.cues.close + 0.32;
     return under({ t, lift: 0.25 + 0.75 * over(s, 0.05, 0.45, 0.06), open: lin(s, 0.62, 0.82), claw: kf(t, [[c0, 0], [v0 - 0.05, 0.44], [x.cues.close - 0.1, 1]], (u) => u), thump: S(PI * lin(t, th - 0.16, th + 0.1)), talk: x.talk("L28", t), itLook: kf(t, [[c0 + 0.1, 0], [c0 + 0.24, 1]]) > 0.5 ? [0.7, -0.55] : [0, -0.1],
-      adaLook: s < 0.35 ? [0.3, 0.4] : [0.55, 0.9], adaHead: { pitch: 6 + 5 * seg(s, 0.3, 0.7) }, cam: push(x, 1.0, 1.045, [600, 1120]) });
+      adaLook: s < 0.35 ? [0.3, 0.4] : [0.55, 0.9], adaHead: { pitch: 6 + 5 * seg(s, 0.3, 0.7) }, cam: push(x, 1.0, 1.045, [600, 1120], [0, 34]) });
   },
 };
 export const shotIds = Object.keys(SHOTS);
