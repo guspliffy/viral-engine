@@ -17,10 +17,25 @@ db = lambda x: 10 ** (x / 20); rng = np.random.default_rng(7); tt = np.arange(N)
 def raw(k, take=0):
     """a number = a Freesound recording (CC0) in the samples dir; a name = the horror shelf"""
     if (k, take) not in MEM:
+        if k in REAL: MEM[k, take] = real(k, take); return MEM[k, take]
         if isinstance(k, int): p = f"{SMP}/fsd/{k}.wav"
         else: assert k not in BAN, k; p = SHELF[k]["takes"][take % len(SHELF[k]["takes"])]["file"]
         MEM[k, take] = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)
     return MEM[k, take]
+# Built from real recordings on the shelf (23 Dec: these fourteen first came from a sound generator; Jonny wants realistic sounds).
+# name -> takes; a take = layers (shelf id, its take, [(from, to) in seconds, laid end to end], speed, dB)
+_c = lambda *q: [("cloth-flap", 0, [q], 1., 0)]
+REAL = {"root": [[("house-creak", 0, [(.42, 1.75), (3.7, 5.2), (5.45, 6.3)], .92, 0), ("cloth-wring", 0, [(.75, 4.6)], .9, -9)]], "tree-parts": [[("branch-crack", 1, [(0, 1.4)], .7, 0), ("bones-rattle", 0, [(.5, 2.4)], .7, -7)]],
+    "vine": [[("cloth-wring", 0, [(q, q + .5)], .8, 0)] for q in (.75, 2.0, 2.75, 3.4)], "garland": [[("bones-rattle", 0, [(q, q + .3)], 1., 0)] for q in (.5, 1.25, 2.2, 3.7)],
+    "towel": [_c(2.2, 3.1), _c(.3, 1.2), _c(1.2, 2.1), _c(3.4, 4.3), _c(2.6, 3.5)], "cotton": [_c(.6, 1.2), _c(1.6, 2.2), _c(3.6, 4.2)],
+    "heart": [[("thump-wood", 0, [(0, .3)], .42, 0)]], "wood-hit": [[("thump-wood", q % 2, [(0, .3)], 1., 0)] for q in range(8)]}
+def real(k, take):
+    out = []
+    for n, q, cuts, r, lv in REAL[k][take % len(REAL[k])]:
+        x = raw(n, q); x = np.concatenate([fade(x[int(a * SR):int(b * SR)], .02, .06) for a, b in cuts]); out.append(speed(x, r) * db(lv))
+    y = np.zeros(max(map(len, out))); [y.__iadd__(np.pad(x, (0, len(y) - len(x)))) for x in out]
+    if k == "heart": j = int(.27 * SR); y = np.pad(y, (0, j)); y[j:] += y[:-j] * .6; y = flt(y, 35, 210)
+    return y
 def flt(x, lo=None, hi=None, o=2):
     if lo: x = sosfilt(butter(o, lo, "high", fs=SR, output="sos"), x)
     return sosfilt(butter(o, hi, "low", fs=SR, output="sos"), x) if hi else x
@@ -79,7 +94,7 @@ def wipe(k, lv=0., hi=6500, t1=None, thunk=True, last=False):
 for k in range(int(C["wipeStop"] / G) + 1):
     t = k * G; out = S["3"] <= t < S["4a"]; loud = 3 * np.clip((t - S["9"]) / 4, 0, 1)
     wipe(k, (-2 if out else 0) + loud, 9000 if out else 5200, t1=C["wipeStop"] if (k + 1) * G > C["wipeStop"] else None)
-fx("bs-latch", C["wipeStop"], -31, r=.6, d=.12, hi=2500)                                          # the rubber sticks, half a stroke late
+fx(202909, C["wipeStop"], -31, a=.38, r=.7, d=.12, hi=2500)                                          # the rubber sticks, half a stroke late
 for k in range(int(np.ceil((S["12"] + .1) / G)), int(S["21"] / G) + 1): t = k * G; mu = S["13"] <= t < S["18"]; wipe(k, -7 if mu else -3 if t >= S["19"] else -1, 1600 if mu else 5200)
 k = int((C["lastOff"] - G) / G); wipe(k); fx(349188, (k + 1) * G, -29, a=(pk[3] / SR) - .1, d=.4, hi=5200)          # 31: one last stroke
 # ================================================================ HER LIGHT: the bulb under the piano note
@@ -87,9 +102,9 @@ def tink(t, lv=-27): fx(379408, t, lv, a=.27, d=.35, lo=700, r=1.12); fx(406614,
 for t, v in ((C["flicker1"], -25), (word("L03", "white"), -31), (word("L05", "seven"), -29), (S["10"], -22), (C["light2"], -22), (C["lastOff"], -23)): tink(t, v)
 for d in (.17, .34, .5): fx(406614, C["flicker1"] + d, -36, d=.08, lo=1200)
 def plastic(t, d, lv, a=0., r=.8, src=323635, p=-.15, i=.1): fx(src, t, lv, a=a, d=d, r=r, lo=250, hi=5200, p=p, i=i, o=.12, hit=False)
-def roots(t, lv, d=.8, r=.9, a=.44, p=0., k="lt-root-creak"): fx(k, t, lv, a=a, d=d, r=r, lo=70, p=p, o=.2, wet=.15)
+def roots(t, lv, d=.8, r=.9, a=.44, p=0., k="root"): fx(k, t, lv, a=a, d=d, r=r, lo=70, p=p, o=.2, wet=.15)
 def his(t, lv, k=0, d=.55, **q): fx("breath-slow", t, lv, take=1, a=(0., 1.12, 2.58, 3.82, 5.22, 6.52)[k], d=d, hit=False, i=.05, o=.18, lo=150, **q)     # one man, six breaths (even = in, odd = out)
-def bead(t, lv=-37): fx("wa-chain", t, lv, d=.16, r=1.35, lo=900, take=int(t * 7) % 4, p=.3)       # the garland ticks on the mirror
+def bead(t, lv=-37): fx("garland", t, lv, d=.16, r=1.35, lo=900, take=int(t * 7) % 4, p=.3)       # the garland ticks on the mirror
 # 1-2
 plastic(.86, .5, -33, 5.); bead(1.2); bead(2.05)
 for k, v in ((3.0, -31), (3.75, -29), (4.5, -31)): roots(k + .03, v, .45, 1.25, .44 + .3 * (k - 3), .1)
@@ -100,38 +115,39 @@ fx(241722, 9.62, -27, a=2.6, d=2.1, lo=120, hi=2600, hit=False, i=.2, o=.5, p=-.
 fx(152661, S["4b"], -29, a=6.2, d=2.15, lo=75, hi=1400, hit=False, i=.05, o=.05); fx("leather-rub", 11.36, -28, a=2.2, d=.7, hit=False, i=.08); bead(11.6, -33); bead(11.9, -34); bead(12.3, -35)
 for d in (.12, .75, 1.6): fx(13842, S["5"] + d, -36, a=.9, d=.3, lo=800)
 # 6-8 the radio
+def hiss(t0, t1, lv): x = flt(rng.normal(0, 1, int((t1 - t0) * SR) + 1), 600, 3000); w = flt(rng.normal(0, 1, len(x)), None, 9); x *= 1 + .5 * w / (np.abs(w).max() + 1e-9); put("fx", fade(x, .005, .005) * db(lv) / np.sqrt((x ** 2).mean()), t0)      # static is noise: made, not recorded
 def key(t, lv=-24): fx(202909, t, lv, a=.38, d=.12, lo=300)
-def static(t0, t1, lv=-36): bed("jg-falls", t0, t1, lv, lo=600, hi=3000, bus="fx", i=.005, o=.005); bed("record-crackle", t0, t1, lv - 1, lo=700, hi=3800, bus="fx", i=.005, o=.005); LOG.append([round(t0, 3), "static", lv])
+def static(t0, t1, lv=-36): hiss(t0, t1, lv); bed("record-crackle", t0, t1, lv - 1, lo=700, hi=3800, bus="fx", i=.005, o=.005); LOG.append([round(t0, 3), "static", lv])
 key(S["6"] + .10); static(S["6"] + .1, at("L06") - .06, -31); key(end("L06") + .04); static(end("L06") + .04, end("L06") + .13, -28)
 key(at("L07") - .16); static(at("L07") - .16, end("L07") + .1); static(at("L07") - .16, at("L07") - .03, -29); key(end("L07") + .1)
 key(at("L08") - .16); static(at("L08") - .16, end("L08") + .06); static(at("L08") - .16, at("L08") - .03, -29); static(end("L08"), end("L08") + .06, -27); key(end("L08") + .06, -20)
 fx("thunder-close", C["flash1"], -17, d=3.6, hi=2600, take=1, o=1.6); fx("leather-rub", C["flash1"] + .3, -30, a=2.4, d=.4)
-for d, k, a, r, v, p in ((.15, "hinge-squeal", 2.6, .55, -30, -.3), (1.3, "ship-groan", 6.2, .9, -26, 0), (2.5, "lt-root-creak", .4, .6, -28, .3), (3.5, "hinge-squeal", .6, .5, -30, .5)): fx(k, S["8"] + d, v, a=a, d=1.5, r=r, hi=3800, hit=False, i=.25, o=.4, p=p, wet=.3)
+for d, k, a, r, v, p in ((.15, "hinge-squeal", 2.6, .55, -30, -.3), (1.3, "ship-groan", 6.2, .9, -26, 0), (2.5, "root", .4, .75, -28, .3), (3.5, "hinge-squeal", .6, .5, -30, .5)): fx(k, S["8"] + d, v, a=a, d=1.5, r=r, hi=3800, hit=False, i=.25, o=.4, p=p, wet=.3)
 # 9-10 three looks; the eye
-lk = word("L09", "looks"); his(S["9"] - .02, -28, 2, .45); plastic(lk - .02, .4, -28, 9.)
-for d in (.18, .27, .36, .47): fx("dr-knock", lk + d, -31, d=.07, r=1.5, lo=200, take=2, p=.2)
+roots(27.77, -30, .5, 1.05, .5, .2); lk = word("L09", "looks"); his(S["9"] - .02, -28, 2, .45); plastic(lk - .02, .4, -28, 9.)
+for d in (.18, .27, .36, .47): fx("wood-hit", lk + d, -31, d=.07, r=1.5, lo=200, take=2, p=.2)
 roots(word("L09", "closer"), -27, .7, .8, 1.2)
 bed(51734, S["10"] + .05, S["11"], -45, 1.1, 1.6, lo=1500, bus="fx"); [fx(406614, t, -35, d=.09, lo=1400) for t in (31.62, 32.21, 32.9)]; roots(word("L10", "look") + .02, -33, .5, 1.1, .6, -.6); roots(word("L10", "me") + .02, -33, .5, 1.0, 1.4, .6)
 # 11-12 the towel; three fingers
-fx("cloth-flap", S["11"] + .10, -22, a=2.2, d=.45, hit=False, i=.05); fx(280205, S["11"] + .52, -19, d=.5, hit=False, i=.06, o=.1); fx("vl-cloth-throw", C["towelOn"], -14, take=1, r=.8); fx("hand-pat", C["towelOn"], -17, d=.2, r=.6); fx("cloth-flap", C["towelOn"] + .1, -27, a=3.4, d=.7, hit=False, i=.05, o=.4); [bead(C["towelOn"] + d, -30 - 9 * d) for d in (.06, .22, .41, .66)]
+fx("cloth-flap", S["11"] + .10, -22, a=2.2, d=.45, hit=False, i=.05); fx(280205, S["11"] + .52, -19, d=.5, hit=False, i=.06, o=.1); fx("towel", C["towelOn"], -14, take=1, r=.8); fx("hand-pat", C["towelOn"], -17, d=.2, r=.6); fx("cloth-flap", C["towelOn"] + .1, -27, a=3.4, d=.7, hit=False, i=.05, o=.4); [bead(C["towelOn"] + d, -30 - 9 * d) for d in (.06, .22, .41, .66)]
 fx("sigh-man", S["12"] + .03, -24, a=.3, d=.75, hit=False, i=.05, o=.3, lo=150)
-for d in (0, .15, .30): fx("leather-rub", C["press"] + d, -22, a=1.9 + d, d=.20, r=.75, o=.08, p=.3); fx("bb-cloth", C["press"] + d, -27, d=.18, take=1, p=.3)
+for d in (0, .15, .30): fx("leather-rub", C["press"] + d, -22, a=1.9 + d, d=.20, r=.75, o=.08, p=.3); fx("cotton", C["press"] + d, -27, d=.18, take=1, p=.3)
 # 13-17 the call
 for d, n in ((0, .34), (.46, .28)): fx(426615, C["ring"] + d, -28, a=3.55, d=n, lo=90, hi=5000, i=.01, o=.02)
-fx("bb-cloth", C["press"] + 1.12, -30, d=.25); key(C["call"], -31); fx("bb-cloth", 40.5, -36, d=.4, take=2)
+fx("cotton", C["press"] + 1.12, -30, d=.25); key(C["call"], -31); fx("cotton", 40.5, -36, d=.4, take=2)
 his(end("L14") + .03, -28, 0, .5); m0 = C["maskBlink"][0]; tink(m0, -29); roots(m0, -26, .25, 1.4)
 a, b = S["16"], S["17a"]; plastic(a + .12, b - a - .15, -29, 13.5, (.62, .8), i=.9); fx("leather-rub", a + .25, -25, a=1.8, d=b - a - .3, r=(.5, .72), hi=3500, hit=False, i=.6, o=.05, p=-.2); his(a + .15, -27, 2, .55, p=.2); his(a + 1.30, -26, 3, .6, p=.2)
 bed(278122, b + .1, b + .8, -45, 3, 9, lo=600, bus="fx"); fx("whimper-woman", end("L16") + .02, -26, d=C["froze"] - end("L16") - .03, lo=450, hi=3400, hit=False, i=.02, o=.004); fx(50700, C["froze"], -31, a=2.75, d=.13, lo=500, hi=4000, i=.002, o=.003)
 # 18 the tree
 f2, br = C["flash2"], C["brake"]; fx("thunder-close", f2, -13, d=2.6, hi=5000, take=0, o=1.2); fx("thunder-close", f2, -19, d=2.2, hi=500, r=.7, take=2, o=1.)
-fx(131385, br, -17, a=10.25, d=.80, lo=350, hi=3600, r=.94, o=.25); fx(86233, br + .62, -20, a=.72, d=.5, r=.8, hi=2500); fx("bus-brake", br, -27, a=1.4, d=.7, take=1, lo=200, hi=2600)
-for k, d in enumerate((.30, .41, .58, .74)): fx("branch-crack", br + d, -19 + k % 2, d=.22, r=.7, take=k, p=-.5 + .33 * k, hi=3200); fx("car-door-shove", br + d, -20, d=.2, take=k + 2, hi=1500, p=-.5 + .33 * k); fx("hand-pat", br + d, -22, d=.12, r=.7, p=-.5 + .33 * k)
+fx(131385, br, -17, a=10.25, d=.80, lo=350, hi=3600, r=.94, o=.25); fx(86233, br + .62, -20, a=.72, d=.5, r=.8, hi=2500)
+for k, d in enumerate((.30, .41, .58, .74)): fx("branch-crack", br + d, -19 + k % 2, d=.22, r=.7, take=k, p=-.5 + .33 * k, hi=3200); fx("wood-hit", br + d, -20, d=.2, take=k + 2, hi=1500, p=-.5 + .33 * k); fx("hand-pat", br + d, -22, d=.12, r=.7, p=-.5 + .33 * k)
 for d in (.16, .34, .6): bead(br + d, -30)
 # 19 nobody gets out
 u, o_ = C["seatUp"], C["backDoor"]; plastic(u, .82, -25, 14.2, (.6, 1.15), i=.12); fx("leather-rub", u, -20, a=1.8, d=.82, r=(.55, 1.2), hit=False, i=.12, o=.05, p=-.3); fx("chair-moan", u + .05, -27, d=.7, r=(.55, .85), hi=3000, hit=False, i=.1, p=-.3)
 fx(118248, o_, -15, d=.6, p=-.5); fx("hinge-squeal", o_ + .1, -26, a=.7, d=1.0, r=.62, take=1, hi=4200, hit=False, i=.12, o=.3, p=-.6, wet=.2); fx(249911, 60.68, -18, a=1.3, d=.55, p=-.6, wet=.25); fx("splash-small", 60.68, -25, d=.5, p=-.6); plastic(60.98, .22, -31, 6.)
 # 20 the mirror is empty
-fx("cloth-flap", C["towelOff"], -20, a=2.3, d=.5); fx("vl-cloth-throw", C["towelOff"] + .28, -23, take=4, r=.8); [bead(C["towelOff"] + d, -31) for d in (.35, .52, .74)]; fx("sigh-man", 64.02, -25, take=2, a=.93, d=.62, hit=False, i=.04, o=.25, lo=150); fx(173007, 65.55, -24, d=.45)
+fx("cloth-flap", C["towelOff"], -20, a=2.3, d=.5); fx("towel", C["towelOff"] + .28, -23, take=4, r=.8); [bead(C["towelOff"] + d, -31) for d in (.35, .52, .74)]; fx("sigh-man", 64.02, -25, take=2, a=.93, d=.62, hit=False, i=.04, o=.25, lo=150); fx(173007, 65.55, -24, d=.45)
 # 21 the lamp; four blows from nowhere
 lo_ = C["lampOut"]; [fx(406614, lo_ - d, -28, d=.12, lo=900, p=.4) for d in (.62, .44, .19)]; fx(171994, lo_, -20, a=.2, d=.28, lo=250, p=.4, o=.12); fx(400866, lo_, -26, d=.2, r=1.3, p=.4)
 for k, d in enumerate(C["dents"]):
@@ -144,7 +160,7 @@ fx(404472, S["22"] + .05, -29, a=1.0, d=.5, p=.4); roots(word("L21", "shoe", 2) 
 a, b, c, bn = S["23a"], S["23b"], S["23c"], C["bang"]
 fx(241722, a, -21, a=2.55, d=b - a, lo=80, hit=False, i=.005, o=.005, p=0); fx(205507, a, -23, a=17.5, d=b - a, lo=80, hit=False, i=.005, o=.005)
 for p, q, x in ((b, c, 13.), (c, bn, 17.)): fx(152661, p, -23, a=x, d=q - p, r=(1.15, 1.35), lo=75, hi=3500, hit=False, i=.005, o=.004)
-bed(420469, b, bn, -32, 9, 25, lo=110, o=.004); bed(202898, b, bn, -36, o=.004); fx(333320, c, -20, a=2.75, d=bn - c, r=(.95, 1.35), lo=80, hit=False, i=.05, o=.004); fx("vl-sheet-slide", b + .25, -24, a=.9, d=.6, hit=False, i=.1)
+bed(420469, b, bn, -32, 9, 25, lo=110, o=.004); bed(202898, b, bn, -36, o=.004); fx(333320, c, -20, a=2.75, d=bn - c, r=(.95, 1.35), lo=80, hit=False, i=.05, o=.004); fx("leather-rub", b + .25, -24, a=1.6, d=.6, hit=False, i=.1)
 fx(164627, end("L22") + .01, -15, a=.32, d=bn - end("L22") - .01, lo=250, hi=5000, i=.004, o=.004); fx(346299, bn, -8.5, a=3.55, d=.30, lo=45, o=.12); fx(346300, bn, -9, a=3.6, d=.30, r=.8, lo=45, o=.12); fx(400866, bn, -12, d=.32, r=.6, o=.15)
 t = bn + .27; k = 0      # only a wheel, running down
 while t < S["24"] + 1.6: g = -24 - (7 if t > S["24"] else 0) - 4 * max(0, t - S["24"]); fx(218298, t, g, a=15. + .6 * k, d=.09, lo=250, p=.2); t += .10 * 1.14 ** k; k += 1
@@ -152,12 +168,12 @@ while t < S["24"] + 1.6: g = -24 - (7 if t > S["24"] else 0) - 4 * max(0, t - S[
 fx("whimper-woman", 79.90, -30, d=.5, lo=350, hi=2600, hit=False, i=.05, o=.2, wet=.7, tail=4.); fx("splash-small", 81.95, -36, take=1, hi=2500, wet=.5)
 aw = C["away"]; fx("leather-rub", aw + .1, -28, a=2.3, d=.4); fx(333320, aw, -23, a=2.7, d=S["25"] - aw, r=(.72, 1.05), lo=75, hi=1800, hit=False, i=.015, o=.006)
 # 25-26 right behind him
-roots(C["part"], -18, 1.0, .8, .44, .2); fx("lt-legs", C["part"] + .05, -24, a=.8, d=.9, r=.9, p=.3, hit=False, i=.05, o=.3); roots(at("L25") + .02, -29, .5, 1.1, 1.0, .5); roots(word("L25", "me") + .02, -29, .5, 1., 1.6, -.4); his(end("L25") + .02, -24, 0, .42)
+roots(C["part"], -18, 1.0, .8, .44, .2); fx("tree-parts", C["part"] + .05, -24, a=0., d=.9, r=.9, p=.3, hit=False, i=.05, o=.3); roots(at("L25") + .02, -29, .5, 1.1, 1.0, .5); roots(word("L25", "me") + .02, -29, .5, 1., 1.6, -.4); his(end("L25") + .02, -24, 0, .42)
 s_ = C["still"]; t = S["26"] + .15; k = 0
-while t < s_ - .2: roots(t, -28 + 8 * (t - S["26"]) / (s_ - S["26"]), .5, .8 + .07 * (k % 4), .44 + .55 * (k % 5), -.7 + .15 * k); fx("iz-vine", t + .2, -31 + 7 * (t - S["26"]) / (s_ - S["26"]), d=.3, take=k, p=-.6 + .1 * k); t += .62 - .035 * k; k += 1
+while t < s_ - .2: roots(t, -28 + 8 * (t - S["26"]) / (s_ - S["26"]), .5, .8 + .07 * (k % 4), .44 + .55 * (k % 5), -.7 + .15 * k); fx("vine", t + .2, -31 + 7 * (t - S["26"]) / (s_ - S["26"]), d=.3, take=k, p=-.6 + .1 * k); t += .62 - .035 * k; k += 1
 # 27 the rain hangs: his breath, his heart, one drop
-for t, v in ((s_ + .30, -21), (s_ + 1.28, -23), (s_ + 2.16, -22), (s_ + 2.90, -20)): fx("heartbeat", t, v, d=.6, hi=900, lo=40)
-his(s_ + .06, -23, 2, .6); his(word("L27", "time", 2) + .10, -25, 3, .5); fx("hr-drip-drain", C["openEyes"], -18, d=.6, wet=.4)
+for t, v in ((s_ + .30, -21), (s_ + 1.28, -23), (s_ + 2.16, -22), (s_ + 2.90, -20)): fx("heart", t, v, d=.6, hi=900, lo=40)
+his(s_ + .06, -23, 2, .6); his(word("L27", "time", 2) + .10, -25, 3, .5); fx("cave-drip", C["openEyes"], -18, a=.42, d=.6, wet=.4)
 bed(369053, s_, C["fall"], -52, lo=120, hi=1500); bed(369053, bn, S["24"], -54, lo=120, hi=1500)                                                    # a breath of air so the file is never digitally empty
 # 28 her hand
 roots(C["hold"], -25, .7, 1.05, .44); roots(C["hold"] + .55, -28, .6, 1.2, 1.5); his(end("L28") + .05, -25, 1, .55)

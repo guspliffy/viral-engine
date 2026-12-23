@@ -30,4 +30,4 @@ Out: `out/legend-balete-drive/mix.wav` (board clock, 106.77 s, 48 kHz) + `voice 
 Voice -13.4 LUFS; under a line everything else steps down once and stays 8.5 LU below; no pumping. Whole mix -14.0 LUFS, true peak -1.6 dBTP (the same after 1.08x).
 ## Rights
 VSCO 2 CE, VCSL and 44 Freesound recordings, all CC0 (`samples.py` prints number, title, recorder and refuses anything else); the rest from the horror shelf. Music: own.
-**Shelf sounds that are generated, not recorded:** lt-root-creak, lt-legs, iz-vine, wa-chain (garland), vl-cloth-throw, bb-cloth, vl-sheet-slide, bus-brake, dr-knock, car-door-shove, heartbeat, jg-falls (radio static), bs-latch, hr-drip-drain.
+**Nothing generated any more** (second pass, 23 Dec): the fourteen generated shelf sounds were rebuilt from real recordings, table `REAL` in `balete-mix.py` (roots = creaking chair, slower, + wet cloth squeezed; heart = a dull knock on wood, much slower; garland = bones rattling, tiny). Only the radio static is made, because static is noise.
