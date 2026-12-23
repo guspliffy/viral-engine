@@ -9,11 +9,12 @@
 //        o = { k, fill (M.fur), inner: svg | (id) => svg, rimC: w (ice-blue from the left / top; hh, 1 = the normal .02; 0 = none), rimW: w (orange from the right / below), dirC [-.8, -.6], dirW [.9, .3] (where that light comes FROM), ink: w (1 = the normal line; 0 none), inkD: path (only this part gets ink, for open joints), dash: 0 (the light line has no gaps) }
 //   F.rim(points, side 1 | -1, col, w px, o { k, seed, gap .3, n })     a free thin broken light line along a curve (cheek, shoulder blade, one rib)
 //   F.tufts(A, B, o)              clumps INSIDE a form: A, B = its two edges, both curves from the ROOT end to the TIP end ([[x, y], ...]); o = { k, n 14, seed, size .1 hh, q: [q0, q1] (from A = 0 to B = 1), s: [s0, s1], light .5 (share in the lighter tone), col, dark (the two tones) }
-//   F.needle(x, y, ang, len px, k)       a pine needle pair caught in the fur            F.bald(points, k, o { seed, hole })   a bare skin patch where bone pushes through, ragged edge
+//   F.needle(x, y, ang, len px, k)       a pine needle pair caught in the fur (len .26 k; at most 2 on a whole figure, never on a limb)            F.bald(points, k, o { seed, hole })   a bare skin patch where bone pushes through, ragged edge
 //   F.ribs(o)                     { top: curve, bot: curve (where the ribs start at the back and end at the belly, both from the CHEST end to the HIP end), n 9, k, bow .3 (they bulge toward the chest: share of their length, signed), rim: 1 | -1 | 0 (light on the chest / hip side), col (M.rimC), seed, s0, s1, light } black hollows between, a lighter bone, a broken light line
-//   F.spine(points, o)            a row of bumps, each with a comb of stiff fur, along a curve from the NECK to the TAIL: { k, n 10, h .13 (height hh), side: 1 | -1 (which side of the walking direction they stand up), seed, rimC, rimW, lean .5, s0, s1 }; the foot is open: draw it BEFORE the body's own form, or over it with sink .5
-//   F.limb(S, [J1, J2, ..., end], [w0, w1, ..., wEnd] hh (HALF widths at S, each joint, the end), o) -> { svg, dir (deg, of the last piece: = hand ang), end, edges: { A, B }, P }     a long thin fur limb through ANY number of elbows, each with a high sharp bone
-//        o = { k, seed, fur .06, elbow 1 (how far the bone sticks out), root: "open" (default: no ink across S; its body goes over or under it) | "round", inkFrom (0..1: how much of the first piece near S stays without ink), rimC, rimW, far: true (behind: darker, no needles), bald true, needles 2, tufts, n (clumps per stretch, 2), dash, owner: "it.L" (logs the arm), headH, leg: true, log: {...} }
+//   F.spine(points, o)            a row of bumps, each with a comb of stiff fur, along a curve from the NECK to the TAIL: { k, n 10, h .13 (height hh), side: 1 | -1 (which side of the walking direction they stand up), seed, rimC, rimW, lean .5, s0, s1, size [neck, middle, tail] }; the foot is open: draw it BEFORE the body's own form, or over it with sink .5
+//   F.limb(S, [J1, J2, ..., end], [w0, w1, ..., wEnd] hh (HALF widths at S, each joint, the end), o) -> { svg, dir (deg, of the last piece: = hand ang), end, edges: { A, B }, P }     a long thin sinewy limb through ANY number of elbows, each with a high sharp bone
+//        o = { k, seed, fur .015 (the bare stretches), clump .075 (fur length round shoulder, elbows, wrist), elbow 1 (how far the bone sticks out), knee: true (a round kneecap instead), root: "open" (default: no ink across S; its body goes over or under it) | "round", rimC, rimW, dirC, dirW (one unbroken light line per piece),
+//              far: true (behind: darker, flat), bald: true (bare skin on the elbows), hairs 7 (single hairs per piece), owner: "it.L" (logs the arm), headH, leg: true, log: {...} }      no pine needles on limbs; no ink across the end: the hand's root has the same width and tone
 //        first joint pieces are the muscles: a limb with 4 elbows: limb(S, [e1, e2, e3, e4, wrist], [.13, .1, .095, .09, .085, .07], {...})
 //   F.hand(o) -> { svg, under, over, at: { wrist, tips [t, 1, 2, 3], palm, grip, dir } }     broad black palm, thumb + three lobes, one hooked bone claw on each. SIMPLE by order: no knuckles.
 //        o = { x, y (WRIST), ang (deg, where the hand works toward; 0 = screen right, 90 = down), k, side: 1 | -1 (1 = the thumb is on the screen-UP side when ang = 0; -1 mirrored), pose, to, u (blend: pose -> to), grip 0..1 (closes the pose grip), spread 1, view: "back" (fur, default) | "palm" (bare pads) | "side", curl 0..1 (adds to every finger), f: { 1: {ang, curl, len}, ... } (single fingers, added), claw 1 (claw length), far, rimC, rimW, seed, owner, w (wrist half width hh .075) }
@@ -26,6 +27,7 @@
 import * as TP from "../../legend-tp-look.mjs";
 import { path, sample, taperLine, tubePts, f1 } from "./kun-hands.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
+import { sliver } from "./tailypo-tail.mjs";
 const { M, E, hash, clamp, lerp, mix } = TP;
 export const D = Math.PI / 180, INKW = 0.021, RIMW = 0.021;
 export { path, sample, taperLine, tubePts, f1 };
@@ -105,7 +107,7 @@ export function rim(P, side = 1, col = M.rimC, w = 5, o = {}) {
   return fillP(s, col);
 }
 // one clump of 2-3 curved spikes lying along ang
-const clump = (x, y, ang, l, r) => { let s = ""; const ptS = l > 14 ? (p) => Math.round(p[0]) + " " + Math.round(p[1]) : (p) => f1(p[0]) + " " + f1(p[1]); const m = r > 0.55 ? 3 : 2; for (let i = 0; i < m; i++) { const a = ang + (i - (m - 1) / 2) * 17 + (r - 0.5) * 12, L = l * (1 - Math.abs(i - 1) * 0.28 - 0.1 * r), w = l * 0.13, p = off(x, y, ang, i === 1 ? 0 : l * 0.08, (i - (m - 1) / 2) * l * 0.16), q0 = off(p[0], p[1], a, 0, -w), q1 = off(p[0], p[1], a, 0, w), t = off(p[0], p[1], a + 8, L), c0 = off(p[0], p[1], a, L * 0.5, -w * 1.5), c1 = off(p[0], p[1], a, L * 0.5, w * 0.7); s += `M${ptS(q0)}Q${ptS(c0)} ${ptS(t)}Q${ptS(c1)} ${ptS(q1)}Z`; } return s; };
+const clump = (x, y, ang, l, r) => { let s = ""; const ptS = l > 14 ? (p) => Math.round(p[0]) + " " + Math.round(p[1]) : (p) => f1(p[0]) + " " + f1(p[1]); const m = r > 0.55 ? 3 : 2; for (let i = 0; i < m; i++) { const a = ang + (i - (m - 1) / 2) * 17 + (r - 0.5) * 12, L = l * (1 - Math.abs(i - 1) * 0.28 - 0.1 * r), w = l * 0.085, p = off(x, y, ang, i === 1 ? 0 : l * 0.08, (i - (m - 1) / 2) * l * 0.16), q0 = off(p[0], p[1], a, 0, -w), q1 = off(p[0], p[1], a, 0, w), t = off(p[0], p[1], a + 8, L), c0 = off(p[0], p[1], a, L * 0.5, -w * 1.5), c1 = off(p[0], p[1], a, L * 0.5, w * 0.7); s += `M${ptS(q0)}Q${ptS(c0)} ${ptS(t)}Q${ptS(c1)} ${ptS(q1)}Z`; } return s; };
 export function tufts(A, B, o = {}) {
   const { k = 300, n = 14, seed = 5, size = 0.1, q = [0.12, 0.88], s: S = [0.06, 0.94], light = 0.5, col, dark } = o; let a = "", b = "";
   for (let i = 0; i < n; i++) {
@@ -114,7 +116,8 @@ export function tufts(A, B, o = {}) {
   }
   return (b ? fillP(b, dark ?? M.furD) : "") + (a ? fillP(a, col ?? M.furL) : "");
 }
-export function needle(x, y, ang, len, k = 300) { const p = off(x, y, ang, len), q = off(x, y, ang + 34, len * 0.72), w = Math.max(1.4, 0.013 * k), d = `M${ptS(p)}L${f1(x)} ${f1(y)}L${ptS(q)}`; return st(d, w * 2.1, E.ink) + st(d, w, M.needle); }
+export const needleCol = () => mix(M.needle, M.skinB, 0.46);
+export function needle(x, y, ang, len, k = 300) { const p = off(x, y, ang, len), q = off(x, y, ang + 12, len * 0.86), w = Math.max(1.4, 0.012 * k), d = `M${ptS(p)}L${f1(x)} ${f1(y)}L${ptS(q)}`; return st(d, w * 1.9, E.ink) + st(d, w, needleCol()); }
 export function bald(P, k = 300, o = {}) {
   const { seed = 4 } = o, R = furEdge(P.map((p) => [p[0], p[1], 0.035]), { k, seed, n: 2 });
   const C = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]), in1 = P.map((p) => [lerp(C[0], p[0], 0.62) - 0.02 * k, lerp(C[1], p[1], 0.62) - 0.02 * k]);
@@ -138,10 +141,11 @@ export function spine(P, o = {}) {
   const { k = 300, n = 10, h = 0.13, side = -1, seed = 6, rimC = 1, rimW = 0, lean = 0.5, s0 = 0, s1 = 1, sink = 0.35 } = o, Q = []; let inn = "";
   const O = (s, a, b) => { const [x, y, g] = along(P, s); return off(x, y, g, a, b * side); };
   Q.push([...O(s0, 0, -h * sink * k), 0]);
-  for (let i = 0; i < n; i++) {
-    const w = (s1 - s0) / n, s = s0 + i * w, H = h * k * (0.72 + 0.45 * h1(seed, i)) * (0.62 + 0.38 * Math.sin(Math.PI * (i + 0.7) / (n + 0.4)));
-    Q.push([...O(s + 0.08 * w, 0, H * 0.1), 0.02, 0, 1, 1], [...O(s + 0.42 * w, 0, H * 0.72), 0.03, 0, 1, 1], [...O(s + (0.6 + lean * 0.35) * w, 0, H), 0, 1], [...O(s + 0.86 * w, 0, H * 0.42), 0.0]);
-    const p = O(s + 0.45 * w, 0, H * 0.45), g = along(P, s + 0.45 * w)[2]; inn += clump(p[0], p[1], g + side * 38, H * 0.6, h1(seed, i + 40));
+  const Z = o.size ?? [0.62, 1, 0.62];   // how high at the neck, in the middle, at the tail
+  for (let i = 0; i < n; i++) {   // a thorn: a long bowed front, a hollow back, the point leans toward the tail
+    const w = (s1 - s0) / n, s = s0 + i * w, v = (i + 0.5) / n, z = v < 0.5 ? lerp(Z[0], Z[1], Math.sin(v * Math.PI)) : lerp(Z[2], Z[1], Math.sin(v * Math.PI)), H = h * k * (0.86 + 0.28 * h1(seed, i)) * z;
+    Q.push([...O(s + 0.06 * w, 0, H * 0.06), 0], [...O(s + 0.36 * w, 0, H * 0.62), 0], [...O(s + (0.62 + lean * 0.34) * w, 0, H), 0, 1], [...O(s + 0.78 * w, 0, H * 0.4), 0], [...O(s + 0.97 * w, 0, H * 0.08), 0]);
+    for (const [a, b] of [[0.3, 0.24], [0.46, 0.4]]) { const p = O(s + a * w, 0, H * b * 0.5), t = O(s + (a + 0.22) * w, 0, H * (b + 0.32)); inn += sliver(p[0], p[1], t[0] - p[0], t[1] - p[1], Math.max(1.6, 0.016 * k), 0.08); }
   }
   Q.push([...O(s1, 0, -h * sink * k), 0]);
   const e = furEdge(Q, { k, seed, n: 1, out: side });
@@ -149,45 +153,50 @@ export function spine(P, o = {}) {
 }
 
 // ---------- a long thin limb through any number of elbows
+// one sinewy line from joint to joint; clumps of fur ONLY round the shoulder, the elbows and the wrist; the light is one unbroken line per piece; no ink where the hand begins
 export function limb(S, J, W, o = {}) {
-  const { k = 300, seed = 11, fur = 0.042, elbow = 1, root = "open", inkFrom = 0.12, rimC = 1, rimW = 0, far = false, needles = 2 } = o, TN = tones(), C = [S, ...J], N = C.length, A = [], B = [];
+  const { k = 300, seed = 11, fur = 0.015, clump: tuft = 0.075, elbow = 1, root = "open", rimC = 1, rimW = 0, far = false, knee = false, dirC = [-0.8, -0.6], dirW = [0.92, 0.2] } = o, TN = tones(), C = [S, ...J], N = C.length, A = [], B = [], iw = Math.max(2.2, INKW * k * (o.ink ?? 1));
   const g = []; for (let i = 0; i < N - 1; i++) g.push(Math.atan2(C[i + 1][1] - C[i][1], C[i + 1][0] - C[i][0]) / D);
-  const w = (i) => W[Math.min(i, W.length - 1)] * k, el = [];
-  const put = (L, p, f, c = 0) => L.push([p[0], p[1], f, c]);
+  const w = (i) => W[Math.min(i, W.length - 1)] * k, el = [], cut = [[0, 0]], turn = (i) => i < 0 || i > N - 3 ? 0 : ((g[i + 1] - g[i] + 540) % 360) - 180;
+  const put = (L, p, f, c = 0, n = 2) => L.push([p[0], p[1], f, c, n]);
   for (let i = 0; i < N - 1; i++) {
-    const a = C[i], b = C[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), w0 = w(i), w1 = w(i + 1), belly = i === 0 ? 1.16 : 1.1;
-    if (i === 0) { put(A, off(a[0], a[1], g[0], 0, -w0), fur * 0.5); put(B, off(a[0], a[1], g[0], 0, w0), fur * 0.5); }
-    // the muscle sits near the upper joint, the lower part is bone
-    const T = [[0.27, belly, 1.12], [0.56, 1, 0.92], [0.82, 0.84, 0.86]], sl = clamp(Math.min(w0, w1) * 2.2 / L, 0, 0.16);
-    for (const [u, ma, mb] of T) { const q = lerp(u, 0.5, sl), c = off(a[0], a[1], g[i], L * q), ww = lerp(w0, w1, q); put(A, off(c[0], c[1], g[i], 0, -ww * ma), fur * (0.7 + 0.6 * u)); put(B, off(c[0], c[1], g[i], 0, ww * mb), fur * (0.7 + 0.6 * u)); }
-    if (i < N - 2) {   // an elbow: the bone stands out on the outer side, the inner side folds
-      let t = ((g[i + 1] - g[i] + 540) % 360) - 180; const h = t / 2, bis = g[i] + h, c = Math.max(0.42, Math.cos(h * D)), am = Math.abs(Math.sin(h * D)), out = (1 / Math.max(0.62, c)) * w1 + elbow * am * 0.085 * k, inn = Math.min(1.45, 1 / c) * w1 * (1 - 0.25 * am);
-      // bis = the mean direction; outer side of a turn to the right (t > 0) is A (left)
-      const oA = lerp(w1, t > 0 ? out : inn, clamp(Math.abs(t) / 12)), oB = lerp(w1, t > 0 ? inn : out, clamp(Math.abs(t) / 12)), tip = am * 0.07 * k * elbow;
-      const pA = off(b[0], b[1], bis, 0, -oA), pB = off(b[0], b[1], bis, 0, oB), hard = am > 0.34 ? 1 : 0;
-      const push = (LL, p, s, outer) => { if (outer) { const b0 = off(p[0], p[1], g[i], -w1 * (0.55 + 0.3 * am), s * -0.004 * k); put(LL, off(b0[0], b0[1], g[i], 0, 0), fur * 1.1); put(LL, off(p[0], p[1], g[i], tip * 0.55), fur * 1.7, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * (0.6 + 0.3 * am)), fur * 1.5); } else { put(LL, off(p[0], p[1], g[i], -w1 * 0.5 * (1 - am)), fur * 0.6); put(LL, p, fur * 0.3, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * 0.5 * (1 - am)), fur * 0.6); } };
-      push(A, pA, -1, t > 0); push(B, pB, 1, t <= 0); el.push({ p: t > 0 ? pA : pB, c: b, bis, am, s: t > 0 ? -1 : 1, i });
-    } else { put(A, off(b[0], b[1], g[i], 0, -w1), 0); put(B, off(b[0], b[1], g[i], 0, w1), 0); }
+    const a = C[i], b = C[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w0 = w(i), w1 = w(i + 1), near = clamp(0.25 * k / L, 0.14, 0.3), am = clamp((turn(i) || turn(i - 1)) / 12, -1, 1), last = i === N - 2;
+    if (i === 0) { put(A, off(a[0], a[1], g[0], 0, -w0), tuft * 0.6); put(B, off(a[0], a[1], g[0], 0, w0), tuft * 0.6); }
+    // the muscle sits near the upper joint, below it the limb is bone and sinew
+    [[near, 1.13], [0.42, 1.08], [0.63, 0.93], [1 - near, 0.87]].forEach(([u, m], j) => { const c = off(a[0], a[1], g[i], L * u), ww = lerp(w0, w1, u) * (last && j === 3 ? 0.95 : m), f = j === 0 ? fur : j === 3 ? lerp(fur, tuft, last ? 0.3 : 0.5) : fur; put(A, off(c[0], c[1], g[i], 0, -ww * (1 + 0.09 * am)), f); put(B, off(c[0], c[1], g[i], 0, ww * (1 - 0.09 * am)), f); });
+    if (!last) {   // an elbow: the bone stands out on the outer side, the inner side folds
+      const t = turn(i), h = t / 2, bis = g[i] + h, c = Math.max(0.42, Math.cos(h * D)), sn = Math.abs(Math.sin(h * D)), out = (1 / Math.max(0.62, c)) * w1 * (knee ? 0.94 : 1) + elbow * sn * (knee ? 0.02 : 0.075) * k, inn = Math.min(1.45, 1 / c) * w1 * (1 - 0.25 * sn);
+      const q = clamp(Math.abs(t) / 12), oA = lerp(w1, t > 0 ? out : inn, q), oB = lerp(w1, t > 0 ? inn : out, q), tip = knee ? 0 : sn * 0.07 * k * elbow, pA = off(b[0], b[1], bis, 0, -oA), pB = off(b[0], b[1], bis, 0, oB), hard = sn > 0.34 && !knee ? 1 : 0, ft = knee ? 0.02 : tuft;
+      const push = (LL, p, sd, outer) => { if (outer) { put(LL, off(p[0], p[1], g[i], -w1 * (0.6 + 0.3 * sn), sd * (knee ? -0.1 * w1 : 0)), ft); put(LL, off(p[0], p[1], g[i], tip * 0.55), ft * 1.15, hard); put(LL, off(p[0], p[1], g[i + 1], w1 * (0.65 + 0.3 * sn), sd * (knee ? -0.1 * w1 : 0)), ft); } else { put(LL, off(p[0], p[1], g[i], -w1 * 0.5 * (1 - sn)), 0); put(LL, p, 0, hard || (knee && sn > 0.34) ? 1 : 0); put(LL, off(p[0], p[1], g[i + 1], w1 * 0.5 * (1 - sn)), 0); } };
+      push(A, pA, -1, t > 0); push(B, pB, 1, t <= 0); cut.push([A.length - 2, B.length - 2]); el.push({ p: t > 0 ? pA : pB, c: b, bis, am: sn, s: t > 0 ? -1 : 1, i });
+    } else { put(A, off(b[0], b[1], g[i], 0, -w1), 0); put(B, off(b[0], b[1], g[i], 0, w1), 0); cut.push([A.length - 1, B.length - 1]); }
   }
   const nA = A.length, last = g[N - 2], endP = off(...C[N - 1], last, w(N - 1) * 0.5);
-  const rootP = root === "round" ? [off(...S, g[0], -w(0) * 0.8, w(0) * 0.6), off(...S, g[0], -w(0) * 0.8, -w(0) * 0.6)].map((p) => [...p, fur, 0]) : [];
-  const P = [...A.map((p) => [p[0], p[1], p[2], p[3], 1]), [...endP, 0, 0, 1], ...[...B].reverse().map((p) => [p[0], p[1], p[2], p[3], -1]), ...rootP];
+  const rootP = root === "round" ? [off(...S, g[0], -w(0) * 0.8, w(0) * 0.6), off(...S, g[0], -w(0) * 0.8, -w(0) * 0.6)].map((p) => [...p, tuft, 0]) : [];
   // the direction field belongs to the stretch AFTER a point: on the way back the fur lies against the order
-  const e = furEdge(P, { k, seed, n: o.n ?? 2 });
-  const EA = A.map((p) => [p[0], p[1]]), EB = B.map((p) => [p[0], p[1]]), shade = far ? 1 : 0;
+  const P = [...A.map((p) => [p[0], p[1], p[2], p[3], 1, p[4]]), [...endP, 0, 0, 1], ...[...B].reverse().map((p) => [p[0], p[1], p[2], p[3], -1, p[4]]), ...rootP], e = furEdge(P, { k, seed, n: 2 }), EA = A.map((p) => [p[0], p[1]]), EB = B.map((p) => [p[0], p[1]]);
   let inn = "";
+  const inP = (i, u, v) => { const a = C[i], b = C[i + 1], ww = lerp(w(i), w(i + 1), u); return off(lerp(a[0], b[0], u), lerp(a[1], b[1], u), g[i], 0, v * ww); };
   if (!far) {
-    // hollow side: a hand-cut dark band on the side away from the window; a long plane of lighter bone on the lit one
-    const lit = o.lit ?? (Math.cos((g[0] + 90 - 216) * D) > 0 ? 1 : -1), LQ = lit > 0 ? [0.86, 0.7] : [0.14, 0.3], DQ = lit > 0 ? 0.42 : 0.58, edge = lit > 0 ? EA : EB;
-    const dm = EA.map((p, i) => { const q = DQ + (h1(seed, i + 7) - 0.5) * 0.24; return [lerp(p[0], EB[i][0], q), lerp(p[1], EB[i][1], q)]; });
-    const outE = edge.map((p, i) => { const c = lit > 0 ? EB[i] : EA[i]; return [lerp(c[0], p[0], 1.3), lerp(c[1], p[1], 1.3)]; });
-    inn += fillP(path([...dm, ...outE.reverse()]), TN.shade);
-    for (let i = 0; i < N - 1; i++) { const a = C[i], b = C[i + 1], ww = (w(i) + w(i + 1)) / 2, sd = lit > 0 ? 1 : -1, pl = [0.2, 0.42, 0.66, 0.9].map((u, j) => { const p = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; return off(p[0], p[1], g[i], 0, sd * ww * [0.34, 0.42, 0.36, 0.3][j]); }); inn += fillP(path(tubePts(pl, (u) => ww * 0.23 * Math.sin(Math.PI * (0.1 + u * 0.85)), { tip: false })), TN.plane); }
-    inn += tufts(EA, EB, { k, n: o.tufts ?? 7 * (N - 1), seed: seed + 3, size: Math.min(0.1, W[0] * 0.75), light: 0.66, col: TN.hair, dark: TN.shade, s: [root === "open" ? 0.08 : 0.02, 0.97] });
-    for (const x of el) if (x.am > 0.2 && o.bald !== false) { const q = off(...x.p, x.bis + 90 * x.s, -0.075 * k), r = 0.052 * k * Math.min(1, x.am * 1.8) * Math.min(1.3, W[x.i + 1] / 0.08); inn += bald([0, 60, 115, 180, 240, 300].map((a, j) => off(q[0], q[1], x.bis + a, r * [1.5, 1.05, 0.8, 1.35, 0.85, 1][j] * (0.9 + 0.3 * h1(seed, j + x.i)))), k, { seed: seed + x.i }); }
+    const hl = o.hairs ?? 7;
+    let dk = "", li = "", H = "", Hd = "";
+    for (let i = 0; i < N - 1; i++) {
+      const end = i === N - 2 ? 0.8 : 0.99, nb = off(0, 0, g[i], 0, 1), ql = (nb[0] * dirC[0] + nb[1] * dirC[1]) / (Math.hypot(...dirC) || 1), sd = ql >= 0 ? 1 : -1, sm = clamp(Math.abs(ql) * 3);   // hollow side: a hand-cut dark plane that ends before the wrist; on the lit side one long muscle
+      const U = [0.0, 0.16, 0.34, 0.52, 0.7, 0.86, 1].map((u) => lerp(i ? 0 : 0.06, end, u)), Q = [0.75, 0.3, 0.12, 0.26, 0.2, 0.46, 1.05].map((v, j) => v + (h1(seed + i, j + 7) - 0.5) * 0.16 + (1 - sm) * 0.95);
+      dk += path([...U.map((u, j) => inP(i, u, -sd * Q[j])), ...[...U].reverse().map((u) => inP(i, u, -sd * 1.5))]);
+      li += path(tubePts([0.1, 0.28, 0.46, 0.62].map((u, j) => inP(i, u, sd * [0.42, 0.5, 0.44, 0.34][j])), (u) => (w(i) + w(i + 1)) * 0.115 * sm * Math.sin(Math.PI * (0.06 + u * 0.88)), { tip: false })) + path(tubePts([0.58, 0.72, 0.86].map((u, j) => inP(i, u, sd * [0.02, 0.14, 0.3][j])), (u) => (w(i) + w(i + 1)) * 0.06 * sm * Math.sin(Math.PI * (0.06 + u * 0.88)), { tip: false }));
+      for (let j = 0; j < hl; j++) { const u = 0.06 + 0.88 * ((j * 0.618 + h1(seed, i + 3)) % 1), v = 1.5 * (h1(seed * 3 + j, 5 + i) - 0.5), p = inP(i, u, v), l = k * (0.06 + 0.08 * h1(seed + j, 9 + i)), a = g[i] - v * 14 + (h1(seed + j, 2) - 0.5) * 8, m = sliver(p[0], p[1], Math.cos(a * D) * l, Math.sin(a * D) * l, Math.max(1.4, 0.011 * k), 0.06); if (j % 3) H += m; else Hd += m; }
+    }
+    inn += fillP(dk, TN.shade) + fillP(li, TN.plane) + fillP(Hd, M.furD) + fillP(H, TN.hair);
+    for (const x of el) if (x.am > 0.2 && !knee) {   // skin drawn tight over the bone
+      const q = off(...x.p, x.bis + 90 * x.s, -0.062 * k), r = 0.04 * k * Math.min(1, x.am * 1.8) * Math.min(1.3, W[Math.min(W.length - 1, x.i + 1)] / 0.08), P0 = [0, 60, 115, 180, 240, 300].map((a, j) => off(q[0], q[1], x.bis + a, r * [1.5, 1.05, 0.8, 1.35, 0.85, 1][j] * (0.9 + 0.3 * h1(seed, j + x.i))));
+      inn += o.bald === true ? bald(P0, k, { seed: seed + x.i }) : fillP(path(P0), TN.plane); }
   }
-  let s = form(e, { k, rimC: far ? rimC * 0.7 : rimC, rimW: far ? rimW * 0.7 : rimW, fill: o.fill ?? (shade ? M.fur : TN.base), inner: inn, dirC: o.dirC, dirW: o.dirW, dash: o.dash, rootP: root === "round" ? null : [off(...S, g[0], -0.05 * k, -w(0) * 1.3), off(...S, g[0], 0.07 * k, -w(0) * 1.3), off(...S, g[0], 0.09 * k, w(0) * 1.3), off(...S, g[0], -0.05 * k, w(0) * 1.3)], capP: o.cap === false ? null : [[-0.05, -1.4], [0.6, -1.4], [0.6, 1.4], [-0.05, 1.4]].map(([a, b]) => off(...C[N - 1], last, a * k, b * w(N - 1))), inkD: root === "round" ? undefined : e.ink(0, nA) + e.ink(nA, P.length - 1), ink: o.ink ?? 1 });
-  if (!far) for (let i = 0; i < needles; i++) { const u = 0.2 + 0.6 * h1(seed, i + 200), p = along(EA, u), r = along(EB, u); s += needle(lerp(p[0], r[0], 0.4), lerp(p[1], r[1], 0.4), p[2] + 150 + 60 * h1(seed, i + 210), (0.1 + 0.06 * h1(seed, i + 220)) * (o.needleK ?? k), o.needleK ?? k); }
+  // the light: one line per piece and side, thin at both ends
+  const line = (E0, j, sg) => { let s = ""; for (let i = 0; i < N - 1; i++) { const nx = off(0, 0, g[i], 0, sg); for (const [dir, col, am] of [[dirC, M.rimC, rimC], [dirW, M.rimW, rimW]]) { const l = Math.hypot(...dir) || 1, q = (nx[0] * dir[0] + nx[1] * dir[1]) / l, ww = Math.min(9, 0.018 * k) * am * clamp((q - 0.1) * 2.4) * (far ? 0.7 : 1) * (dir === dirW ? 0.62 : 1); if (ww < 0.5) continue; const a = cut[i][j], b = cut[i + 1][j], R = E0.slice(a, b + 1).map((p) => [p[0] - nx[0] * (iw * 0.5 + ww * 0.5), p[1] - nx[1] * (iw * 0.5 + ww * 0.5)]); s += fillP(path(tubePts(sample(R, 3), (u) => Math.max(0.3, ww * 0.5 * Math.pow(Math.sin(Math.PI * clamp(0.02 + 0.96 * u)), 0.8)), { tip: false })), col); } } return s; };
+  inn += line(EA, 0, -1) + line(EB, 1, 1);
+  const open = e.ink(0, nA - 1) + e.ink(nA + 1, nA + B.length);
+  const s = form(e, { k, rimC: 0, rimW: 0, fill: o.fill ?? (far ? M.fur : TN.base), inner: inn, inkD: root === "round" ? e.ink(nA + 1, nA - 1) : open, ink: o.ink ?? 1 });
   if (o.owner) { const mid = C[Math.max(1, Math.floor((N - 1) / 2))], u = (p) => [p[0] / k, p[1] / k], q = { owner: o.owner, k, headH: o.headH ?? 1, creature: true, deep: true, side: true, ...(o.log ?? {}) }; if (o.leg) logLeg({ ...q, hip: u(S), knee: u(C[1]), ankle: u(C[N - 1]), heel: u(C[N - 1]), toe: u(off(...C[N - 1], last, 0.3 * k)), fwd: [0, 0] }); else logArm({ ...q, shoulder: u(N > 3 ? C[N - 3] : S), elbow: u(N > 2 ? C[N - 2] : [lerp(S[0], C[1][0], 0.5), lerp(S[1], C[1][1], 0.5)]), wrist: u(C[N - 1]), handLen: 0.6, sleeveW: 2 * W[0], cuff: u(C[N - 1]), glove: u(C[N - 1]) }); }
   return { svg: s, dir: last, end: C[N - 1], edges: { A: EA, B: EB }, P, elbows: el.map((x) => x.p) };
 }
@@ -226,7 +235,7 @@ export function hand(o) {
   const lobe = (q) => { const O = tubePts(sample(q.C, 2), (u) => q.w * (1.04 - 0.1 * u + 0.1 * Math.sin(Math.PI * u) - 0.16 * Math.pow(u, 4)), { tip: true }); return O; };
   const web = (a, b, t) => { const p = lerpP([Fs[a].C[0]], [Fs[b].C[0]], 0.5)[0]; return [p[0] + t, p[1]]; };
   const Lw = -ww, Rw = ww, thumb = lobe(Fs.T), l1 = lobe(Fs[1]), l2 = lobe(Fs[2]), l3 = lobe(Fs[3]), cut = (L, a = 1) => L.slice(a, L.length - a);
-  const furW = view === "palm" ? 0.02 : 0.05, start = [[-0.1, Lw * 1.02, furW], [0.0, Lw * 1.06, furW]], endP = [[0.15 * pl, 0.175 * pw, 0], [0.05, 0.115 * pw + 0.015, furW * 1.2], [0, Rw * 1.1, furW], [-0.1, Rw * 1.02, 0]];
+  const furW = 0.02, start = [[-0.1, Lw, 0], [0.0, Lw * 1.02, furW]], endP = [[0.15 * pl, 0.17 * pw, 0], [0.06, lerp(ww, 0.17 * pw, 0.45), furW * 1.5], [0, Rw * 1.03, furW], [-0.1, Rw, 0]];
   const mark = (L) => L.map((p) => [p[0], p[1], 0]);
   const withT = [...start, [0.05, -0.115 * pw, 0], ...mark(cut(thumb, 2)), [0.185 * pl, -0.155 * pw, 0], ...mark(cut(l1)), [...web(1, 2, 0.055), 0], ...mark(cut(l2)), [...web(2, 3, 0.052), 0], ...mark(cut(l3)), [0.2 * pl, 0.16 * pw, 0], ...endP];
   const noT = [...start, [0.06, -0.125 * pw, 0], [0.15 * pl, -0.165 * pw, 0], ...mark(cut(l1)), [...web(1, 2, 0.055), 0], ...mark(cut(l2)), [...web(2, 3, 0.052), 0], ...mark(cut(l3)), [0.2 * pl, 0.16 * pw, 0], ...endP];
@@ -234,13 +243,13 @@ export function hand(o) {
   // inside: dark hollows between the lobes, a plane along each lobe, fur on the back or bare pads in the palm
   const inn = () => {
     let s = ""; const TN = tones(), dk = (P) => fillP(path(TP2(P)), TN.shade), lt = (P, c = TN.plane) => fillP(path(TP2(P)), c);
-    s += dk([[-0.12, 0.02], [0.08, 0.03 * pw], [0.19 * pl, 0.07 * pw], [0.27 * pl, 0.05 * pw], [0.24 * pl, 0.13 * pw], [0.27 * pl, 0.2 * pw], [0.1, 0.24 * pw], [-0.12, 0.14]]);
+    s += dk([[-0.02, 0.066], [0.09, 0.045 * pw], [0.19 * pl, 0.07 * pw], [0.27 * pl, 0.05 * pw], [0.24 * pl, 0.13 * pw], [0.27 * pl, 0.2 * pw], [0.1, 0.24 * pw], [0.02, 0.12]]);
     for (const f of split ? [1, 2, 3] : ["T", 1, 2, 3]) { const q = Fs[f], C = q.C, g = (p, i) => { const n = C[Math.min(3, i + 1)], m = C[Math.max(0, i - 1)]; return Math.atan2(n[1] - m[1], n[0] - m[0]) / D; }; s += dk(tubePts(C.map((p, i) => off(...p, g(p, i), 0, q.w * 0.72)), () => q.w * 0.42, { tip: true })) + lt(tubePts(C.map((p, i) => off(...p, g(p, i), 0, -q.w * 0.22)), (u) => q.w * 0.26 * Math.sin(Math.PI * (0.14 + u * 0.72)), { tip: false })); }
     if (view === "palm") s += lt([[0.05, -0.06], [0.14 * pl, -0.1 * pw], [0.23 * pl, -0.07 * pw], [0.245 * pl, 0.02], [0.2 * pl, 0.09 * pw], [0.09, 0.08 * pw], [0.03, 0.02]], M.skinB) + lt([[0.09, -0.05], [0.16 * pl, -0.075 * pw], [0.2 * pl, -0.04 * pw], [0.17 * pl, 0.01], [0.1, 0.0]], M.skinBL) + st(path(TP2([[0.06, 0.05], [0.12, 0.0], [0.2 * pl, 0.01]]), false), 0.01 * k, M.furD) + [1, 2, 3].map((f) => { const q = Fs[f].C[3], p = lerpP([Fs[f].C[2]], [q], 0.4)[0]; return lt([0, 72, 144, 216, 288].map((a) => off(...p, a, 0.03)), M.skinB); }).join("");
-    else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + tufts(TP2([[-0.1, -0.06], [0.06, -0.09 * pw], [0.2 * pl, -0.11 * pw]]), TP2([[-0.1, 0.06], [0.06, 0.1 * pw], [0.2 * pl, 0.11 * pw]]), { k, n: 9, seed: seed + 2, size: 0.07, light: 0.7, col: TN.hair, dark: TN.shade });
+    else s += lt([[0.02, -0.05], [0.1, -0.085 * pw], [0.19 * pl, -0.085 * pw], [0.24 * pl, -0.03 * pw], [0.17 * pl, -0.02], [0.08, -0.02]]) + fillP([0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = -0.03 + 0.19 * h1(seed, i + 2) * pl, b = (h1(seed, i + 12) - 0.6) * 0.17 * pw, l = 0.05 + 0.05 * h1(seed, i + 22), p = T([a, b]), q = T([a + l, b + b * l * 2.4]); return sliver(p[0], p[1], q[0] - p[0], q[1] - p[1], Math.max(1.4, 0.011 * k), 0.06); }).join(""), TN.hair);
     return s;
   };
-  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: o.fill ?? (far ? M.fur : tones().base), rimC, rimW, dirC: o.dirC, dirW: o.dirW, dash: o.dash, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
+  const cs = (L) => L.map((f) => clawS(Fs[f])).join(""), F2 = (e, I, open) => form(e, { k, fill: o.fill ?? (far ? M.fur : tones().base), rimC: rimC * 0.62, rimW: rimW * 0.5, dirC: o.dirC, dirW: o.dirW, dash: o.dash, ink: o.ink ?? 1, inner: I, inkD: open, rootP: open ? TP2([[-0.2, -0.2], [-0.055, -0.2], [-0.045, 0.2], [-0.2, 0.2]]) : null });
   let under = "", over = "";
   if (split) { const tb = [...lobe(Fs.T)], e = furEdge(TP2([[0.02, -0.02, 0], [0.04, -0.1 * pw, 0], ...mark(cut(tb, 2)), [0.2 * pl, -0.1, 0], [0.2 * pl, 0.0, 0]]), { k, n: 1 }); under = cs(["T"]) + F2(e, "", undefined); over = cs([1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1)); }
   else over = cs(["T", 1, 2, 3]) + F2(eB, inn(), eB.ink(0, nB - 1));

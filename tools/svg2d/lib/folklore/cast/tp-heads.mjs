@@ -159,7 +159,7 @@ function finish(h, far) {
   logHead({ owner: o.owner ?? h.who, head: [o.x, o.y], rot: roll, headH: k, headW: .9 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([K("neck")[0], K("neck")[1] + .4], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
 }
 function ear(h, key, far, C) {
-  const { K, P, a, G, lw, li, small, at } = h, [ex, ey, es] = K(key); if (far ? a > 20 && a < 152 : a > 168 && G !== PA) return ""; if (G !== PA && a > 156) return ""; const r = G.earR * es * (G !== PA ? 1 - sm(146, 158, a) : 1), d = far ? 1 : -1, b = a > 100 ? -1 : 1;
+  const { K, P, a, G, lw, li, small, at } = h, [ex, ey, es] = K(key); if (far ? a > (G === PA ? 20 : 11.5) && a < 152 : a > 168 && G !== PA) return ""; if (G !== PA && a > 156) return ""; const r = G.earR * es * (G !== PA ? 1 - sm(146, 158, a) : 1) * (far && G !== PA ? 1 - sm(3, 12, a) : 1), d = far ? 1 : -1, b = a > 100 ? -1 : 1;
   const E = (l) => l.map(([x, y]) => P([ex + d * b * x * r, ey + y * r], -.04)); if (!far) at.ear = P([ex, ey], -.04);
   const D = curve(E([[-.5, -.45], [-.08, -1], [.52, -.9], [.86, -.3], [.7, .4], [.26, .94], [-.3, .98], [-.62, .4]]));
   return fillP(D, C.skin) + clip(D, fillP(curve(E([[-.9, .1], [-.2, .2], [.1, .65], [.7, .3], [1, .6], [.2, 1.4], [-1, 1.1]])), C.skinS, .5)) + line(D, lw * .9, INK) + (small ? "" : brush(E([[.5, -.52], [.1, -.62], [-.18, -.2], [.12, .06], [-.02, .42]]), [.2, .9, 1, .8, .1].map((v) => v * li), INK));

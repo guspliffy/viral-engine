@@ -7,6 +7,7 @@ import * as TP from "../../legend-tp-look.mjs";
 import * as PL from "../../legend-tp-plan.mjs";
 import * as F from "./tailypo-fur.mjs";
 import * as IT from "./tailypo.mjs";
+import { tail } from "./tailypo-tail.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/tailypo/design/ref/";
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/tailypo/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
@@ -38,7 +39,7 @@ const SHEETS = {
     const Q = [["behind", {}, {}], ["arm", { view: "ADA" }], ["arm", { view: "ARM" }], ["two", {}, { look: [-0.3, 0.9], talk: 0.6 }], ["face", {}, { gape: 0.5 }], ["face", { view: "RIM" }, { look: [-1, 0] }], ["face", { view: "SMILE" }, { smile: 1 }], ["caught", {}, {}, "haft"], ["hangOver", {}, { sniff: 1 }], ["bend", {}, { talk: 0.6 }], ["bend", { view: "TAKE" }, {}], ["bend", { view: "SMELL" }, { sniff: 1 }], ["behindPa", {}], ["flank", {}], ["pointClaw", {}], ["fingers", {}], ["walkHand", {}], ["elbows", {}], ["lick", { u: 0.3 }, {}, "bowl"], ["crack", { u: 0 }], ["headTurn", { u: 1 }], ["under", {}, {}, "tail"]];
     const W = 270, H = 480; let s = "", big = [0, ""];
     for (const [i, [p, st, hd, prop]] of Q.entries()) { TP.mood(["arm", "two", "caught", "behind", "face"].includes(p) ? "fire" : "last"); const z = IT.it(p, st, hd), v = st.view ? PL.VIEWS[st.view] : null, kb = z.svg.length / 1024; if (kb > big[0]) big = [kb, p]; void v;
-      const pr = prop === "haft" ? `<path d="M430 1010L800 720" stroke="#a8743e" stroke-width="44"/>` : prop === "tail" ? `<path d="M720 640Q890 700 850 950T770 1240" stroke="#241f30" stroke-width="80" fill="none"/>` : prop === "bowl" ? `<ellipse cx="540" cy="1130" rx="280" ry="90" fill="#693e2e"/>` : "";
+      const pr = prop === "haft" ? `<path d="M430 1010L800 720" stroke="#a8743e" stroke-width="44"/>` : prop === "tail" ? `<path d="M0 0H1080V1250L0 1040Z" fill="${TP.M.bed}"/>` + tail({ pts: PL.VIEWS.UNDER.tail, w: PL.VIEWS.UNDER.tailW }).svg : prop === "bowl" ? `<ellipse cx="540" cy="1130" rx="280" ry="90" fill="#693e2e"/>` : "";
       s += cell((i % 8) * W, Math.floor(i / 8) * H, W, H, z.back + pr + z.front + z.hands, `${p} ${st.view ?? ""} ${Math.round(kb)}K`, [0, 0, 1080, 1920], p === "under" ? TP.M.gap : p === "behind" || p === "caught" ? "#6a4030" : "#3a3048"); }
     console.log("largest", big[1], Math.round(big[0]) + " KB"); await sheet("it-busts", 8 * W, 3 * H, s, 1800);
   },
@@ -59,7 +60,7 @@ const SHEETS = {
   },
   async under() {
     TP.mood("gold"); const n = [0.2, 0.55, 1]; let s = cell(0, 0, 540, 960, img("key-I8.jpg", 0, 0, 1080), "key I8", [0, 0, 1080, 1920]);
-    n.forEach((u, i) => { const z = IT.it("under", { u }); s += cell(540 * ((i + 1) % 2), 960 * Math.floor((i + 1) / 2), 540, 960, `<path d="M0 0H1080V1090L0 890Z" fill="${TP.M.bed}"/>` + z.back + `<path d="M720 640Q890 700 850 950T770 1240" stroke="${TP.M.fur}" stroke-width="86" stroke-linecap="round" fill="none"/>` + z.hands, "u " + u, [0, 0, 1080, 1920], TP.M.gap); });
+    n.forEach((u, i) => { const z = IT.it("under", { u }); s += cell(540 * ((i + 1) % 2), 960 * Math.floor((i + 1) / 2), 540, 960, `<path d="M0 0H1080V${PL.VIEWS.UNDER.bedEdge.yR}L0 ${PL.VIEWS.UNDER.bedEdge.yL}Z" fill="${TP.M.bed}"/><path d="M0 500L1080 640V1130L0 920Z" fill="${TP.M.q2}"/>` + z.back + tail({ pts: PL.VIEWS.UNDER.tail, w: PL.VIEWS.UNDER.tailW }).svg + z.hands, "u " + u, [0, 0, 1080, 1920], TP.M.gap); });
     await sheet("it-under", 1080, 1920, s, 1500);
   },
   async heads() {

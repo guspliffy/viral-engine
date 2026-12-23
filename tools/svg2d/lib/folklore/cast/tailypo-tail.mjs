@@ -6,7 +6,7 @@
 //                      pat 0..1 (tip lifted off the boards and down again: drive it with |sin|), curl 0..1 (tip rolls up, round a crumb at `to`), aim deg (direction it leaves the gap, -90 = up), spring 0..1 (the jump after the axe) }
 //      o.mode "cut"   (6b end, 6c) lies on the boards, cut end away from us, only fur: { x, y (its middle), l, w, curl 0..1 (the tip rolls in, slowly), ang deg, t }
 //      o.mode "strip" (26, 28a, 29) the same tail, younger: softer, shinier: { pts: [[x, y] ... root (under the cloth) -> tip], w, tight 0..1 (wavy -> pulled straight), tipLift 0..1 (the last fifth rises and falls: thump), wag deg, t }
-//                      The root end is open and has no ink: put the sheet edge OVER it. Points from PL work as they are (UNDER.tail; PINCH.path runs tip -> root: pass it reversed).
+//                      w = its half width with the fur; the last quarter thins to a point. The root is a round end in fur: lay the first 70 px under a lip of cloth. Points from PL work as they are (UNDER.tail; PINCH.path runs tip -> root: pass it reversed).
 //      common: young 0..1 (strip: 1), light: { c: [dx, dy] towards the cold light, w: [dx, dy] towards the fire, ca, wa 0..1 }, seed
 //   feelAt(t, { t0, blow, crumb: [x, y], pats: [[x, y] ...] })  -> the o of "feel" for shot 6b: out of the gap, pats, finds the crumb, curls round it. After t = blow draw mode "cut" with cutAt(t - blow).
 //   hair(o)  one long black hair with a bright rim: hangs: { x, y, l, t, amp px (swing), w (3.2) } | pulled: { x, y, to: [x, y], sag px } | grows: change l. shine 0..1 = where light runs along it (null = none), back: "#.." a pale line round it when it must read on dark
@@ -31,7 +31,7 @@ export function spline(P, st = 4, closed = false) {
 // one tapered hair, filled
 export const sliver = (x, y, dx, dy, w, bow = 0.12) => { const nx = -dy, ny = dx, l = Math.hypot(dx, dy) || 1, a = w / l; return `M${f1(x - nx * a / 2)} ${f1(y - ny * a / 2)}Q${f1(x + dx * .5 + nx * (bow - a / 2))} ${f1(y + dy * .5 + ny * (bow - a / 2))} ${f1(x + dx)} ${f1(y + dy)}Q${f1(x + dx * .5 + nx * (bow + a / 2))} ${f1(y + dy * .5 + ny * (bow + a / 2))} ${f1(x + nx * a / 2)} ${f1(y + ny * a / 2)}Z`; };
 export const hairs = (L, col, op = 1) => L.length ? `<path d="${L.map((h) => sliver(...h)).join("")}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>` : "";
-export const needle = (x, y, a, l) => { const c = Math.cos(a * D), s = Math.sin(a * D), c2 = Math.cos((a + 34) * D), s2 = Math.sin((a + 34) * D); return hairs([[x, y, c * l, s * l, Math.max(1.6, l * .075), .05], [x, y, c2 * l * .8, s2 * l * .8, Math.max(1.4, l * .06), .05]], M.needle); };
+export const needle = (x, y, a, l) => { const c = Math.cos(a * D), s = Math.sin(a * D), c2 = Math.cos((a + 12) * D), s2 = Math.sin((a + 12) * D); return hairs([[x, y, c * l, s * l, Math.max(1.6, l * .05), .05], [x, y, c2 * l * .86, s2 * l * .86, Math.max(1.4, l * .045), .05]], mix(M.needle, M.skinB, .46)); };
 // a centre line with half widths -> closed control points for coat. fur left / right in px; flow toward the end
 export function tubeP(C, { tip = "round", root = "open" } = {}) {
   const N = C.length, L = [], R = [];
@@ -100,6 +100,25 @@ function paint(C, w, o) {
   const c = coat(P, { k: w * 5, every: 5, vary: 2.3, lay: .4, seed, light: o.light, sh: [w * .36, w * .22], hi: [w * 1.35, w * .85], cols: { lit: mix(M.fur, lit, .6) }, inner, ink: Math.max(2.6, w * .085), rimW: w * lerp(.075, .085, y), rim: o.rim ?? 1 });
   return { svg: over + c.svg, T };
 }
+// the strip: soft, shaggy, alive or not. Clumps lean to the tip on both edges, a second brown-black tone with its own ragged edge, a few fine hairs; both ends run out in fur
+const soft = (P, n, max) => { let S = resample(P, n); for (let q = 0; q < 60; q++) { let worst = 0; for (let i = 1; i < n; i++) { const a = Math.atan2(S[i][1] - S[i - 1][1], S[i][0] - S[i - 1][0]), b = Math.atan2(S[i + 1][1] - S[i][1], S[i + 1][0] - S[i][0]); worst = Math.max(worst, Math.abs(((b - a) / D + 540) % 360 - 180)); } if (worst < max) break; S = resample(S.map((p, i) => i && i < n ? [(S[i - 1][0] + 2 * p[0] + S[i + 1][0]) / 4, (S[i - 1][1] + 2 * p[1] + S[i + 1][1]) / 4] : p), n); } return S; };
+function paintStrip(C, w, o) {
+  const N = C.length - 1, seed = o.seed ?? 4, lt = { ...LIGHT, ...o.light }, base = mix(M.furD, M.hairS, .2), dark = mix(M.furD, M.hairS, .05), hi = mix(M.hairS, M.claw, .22), iw = Math.max(2.4, w * .06);
+  const wd = (s) => w * .72 * Math.pow(clamp((s + .035) / .16), .55) * (s < .72 ? 1 - .1 * Math.pow(Math.abs(s - .4) / .4, 2) : (1 - .1 * .64) * Math.pow(clamp((1 - s) / .28), .72));
+  const dir = C.map((p, i) => unit([C[Math.min(N, i + 1)][0] - C[Math.max(0, i - 1)][0], C[Math.min(N, i + 1)][1] - C[Math.max(0, i - 1)][1]]));
+  const at = (s, v) => { const q = clamp(s) * N, i = Math.min(N - 1, Math.floor(q)), f = q - i, t = unit([lerp(dir[i][0], dir[i + 1][0], f), lerp(dir[i][1], dir[i + 1][1], f)]), h = wd(s) * v; return { p: [lerp(C[i][0], C[i + 1][0], f) + t[1] * h, lerp(C[i][1], C[i + 1][1], f) - t[0] * h], t }; };
+  const z = (p) => `${f1(p[0])} ${f1(p[1])}`, NC = 15, S = 1.0;
+  // one ragged edge at v (share of the half width, signed), root to tip (or back): bow out, spike along the tail, short way in
+  const edge = (v, sd, amp, off, back) => { const L = []; for (let j = 0; j < NC; j++) { const s0 = (j + off) / (NC + off) * .97 * S, s1 = (j + 1 + off) / (NC + off) * .97 * S, h = hash(seed * 7 + j, 3 + v * 9), a = at(s0, v), b = at(s1, v), A = w * amp * (.35 + .15 * h) * 1.35 * clamp((1.06 - s1) * 3.4, .25, 1) * clamp(s0 * 7 + .35), n = [b.t[1] * sd, -b.t[0] * sd], T = [b.p[0] + b.t[0] * A * 1.0 + n[0] * A * .52, b.p[1] + b.t[1] * A * 1.0 + n[1] * A * .52], m = at((s0 + s1) / 2, v).p, f = [m[0] + n[0] * A * .36, m[1] + n[1] * A * .36], g = [b.p[0] + b.t[0] * A * .4 + n[0] * A * .04, b.p[1] + b.t[1] * A * .4 + n[1] * A * .04]; L.push([a.p, f, T, g, b.p]); }
+    return back ? L.reverse().map(([a, f, T, g, b]) => `L${z(b)}Q${z(g)} ${z(T)}Q${z(f)} ${z(a)}`).join("") : L.map(([a, f, T, g, b]) => `L${z(a)}Q${z(f)} ${z(T)}Q${z(g)} ${z(b)}`).join(""); };
+  const r = at(0, 0), r0 = [r.p[0] - r.t[0] * w * .2, r.p[1] - r.t[1] * w * .2], tp = at(1, 0), tip = [tp.p[0] + tp.t[0] * w * .3, tp.p[1] + tp.t[1] * w * .3];
+  const d = `M${z(r0)}` + edge(1, 1, 1, .3, false) + `L${z(tip)}` + edge(-1, -1, 1, .75, true) + "Z", id = TP.uid("c");
+  // which side lies in shadow: away from the light, decided once for the whole tail so that nothing flips
+  const q = C.reduce((a, p, i) => a + dir[i][1] * lt.c[0] - dir[i][0] * lt.c[1], 0) >= 0 ? -1 : 1, d2 = `M${z(at(0, q * .1).p)}` + edge(q * .12, -q, .9, .5, false) + `L${z(tip)}` + C.slice().reverse().filter((_, i) => i % 3 === 0).map((p, i, A) => `L${z(at(1 - i / (A.length - 1), q * 1.9).p)}`).join("") + "Z";
+  const H = [], Hd = []; for (let j = 0; j < 13; j++) { const s = .07 + .78 * ((j * .618 + .2) % 1), v = -q * (.75 - 1.3 * hash(seed + j, 5)), a = at(s, v), l = w * (.55 + .5 * hash(seed + j, 9)) * (1 - .35 * s), n = [a.t[1] * v, -a.t[0] * v]; H.push([...a.p, (a.t[0] + n[0] * .16) * l, (a.t[1] + n[1] * .16) * l, Math.max(1.5, w * .034), .07 * Math.sign(v)]); }
+  for (let j = 0; j < 12; j++) { const s = .05 + .8 * ((j * .618 + .5) % 1), v = -q * (.8 - 1.0 * hash(seed + j, 15)), a = at(s, v), l = w * (.6 + .5 * hash(seed + j, 19)); Hd.push([...a.p, a.t[0] * l, a.t[1] * l, w * .06, .06 * Math.sign(v)]); }
+  return { svg: `<defs><path id="${id}" d="${d}"/><clipPath id="${id}k"><use href="#${id}"/></clipPath></defs><use href="#${id}" fill="${base}"/><g clip-path="url(#${id}k)"><path d="${d2}" fill="${dark}"/>${hairs(Hd, dark)}${hairs(H, hi)}</g><use href="#${id}" fill="none" stroke="${E.ink}" stroke-width="${f1(iw)}" stroke-linejoin="round"/>`, T: C.map((p, i) => [...p, wd(i / N)]) };
+}
 export function tail(o) {
   if (Array.isArray(o)) o = { mode: "strip", pts: o };
   const l = o.l ?? 900, t = o.t ?? 0; let C, w = o.w ?? l * .062, sh = "", po = { seed: o.seed, light: o.light, rim: o.rim };
@@ -109,18 +128,18 @@ export function tail(o) {
     for (let i = 1; i <= n; i++) { const s = i / n; a += (-7.2 + 5 * Math.sin(s * 7 + .6)) * (1 - .3 * cu) + (s > .5 ? (17 + 5 * s) * cu * ease((s - .45) * 2.4) : 0); x += Math.cos(a * D) * l / n; y += Math.sin(a * D) * l / n * .55; P.push([x, y]); }
     const [cs, sn] = [Math.cos((o.ang ?? -4) * D), Math.sin((o.ang ?? -4) * D)], mx = P[9][0], my = P[9][1]; C = P.map(([q, r]) => [o.x + (q - mx) * cs - (r - my) * sn, o.y + (q - mx) * sn + (r - my) * cs]); po.cut = true;
   } else {
-    const pts = o.pts, S = resample(sample(pts, 8), 26), A = S[0], Z = S[26], L = lenOf(S), tg = clamp(o.tight ?? 0), nx = -(Z[1] - A[1]), ny = Z[0] - A[0], nl = Math.hypot(nx, ny) || 1; l || 0;
+    const n = 44, pts = o.pts, S = soft(sample(pts, 8), n, 10), A = S[0], Z = S[n], L = lenOf(S), tg = clamp(o.tight ?? 0), nx = -(Z[1] - A[1]), ny = Z[0] - A[0], nl = Math.hypot(nx, ny) || 1; l || 0;
     w = o.w ?? L * .075; const lift = clamp(o.tipLift ?? 0);
-    C = S.map(([x, y], i) => { const s = i / 26, wv = Math.sin(s * 8.5 + 1) * w * .22 * (1 - tg) * Math.sin(s * Math.PI); return [lerp(x, lerp(A[0], Z[0], s), tg) + nx / nl * wv, lerp(y, lerp(A[1], Z[1], s), tg) + ny / nl * wv]; });
-    const i0 = 19, wag = (o.wag ?? 0) * D; if (lift || wag) for (let i = i0; i <= 26; i++) { const p = C[i0 - 1], q = (i - i0 + 1) / 8, r = wag * q, dx = C[i][0] - p[0], dy = C[i][1] - p[1]; C[i] = [p[0] + dx * Math.cos(r) - dy * Math.sin(r), p[1] + dx * Math.sin(r) + dy * Math.cos(r) - lift * w * 2.6 * q * q]; }
+    C = S.map(([x, y], i) => { const s = i / n, wv = Math.sin(s * 8.5 + 1) * w * .22 * (1 - tg) * Math.sin(s * Math.PI); return [lerp(x, lerp(A[0], Z[0], s), tg) + nx / nl * wv, lerp(y, lerp(A[1], Z[1], s), tg) + ny / nl * wv]; });
+    const i0 = 32, wag = (o.wag ?? 0) * D; if (lift || wag) for (let i = i0; i <= n; i++) { const p = C[i0 - 1], q = (i - i0 + 1) / (n - i0 + 1), r = wag * q, dx = C[i][0] - p[0], dy = C[i][1] - p[1]; C[i] = [p[0] + dx * Math.cos(r) - dy * Math.sin(r), p[1] + dx * Math.sin(r) + dy * Math.cos(r) - lift * w * 2.6 * q * q]; }
     po.young = o.young ?? 1; w *= 1 - .06 * tg;
   }
-  const { svg, T } = paint(C, w, po), g = o.mode === "cut" ? w * .55 : w * .4;
+  const { svg, T } = (o.mode ?? "strip") === "strip" && o.pts ? paintStrip(C, w, po) : paint(C, w, po), g = o.mode === "cut" ? w * .55 : w * .4;
   // the shadow it throws: flat, hard edged, under the parts that lie
-  const base = o.mode === "strip" || o.mode === "cut" ? T.map(([x, y, q], i) => [x + g * .7, y + g + (o.tipLift && i > 18 ? o.tipLift * w * 1.3 * ((i - 18) / 8) : 0), q * .96]) : null;
+  const base = o.mode === "strip" || o.mode === "cut" ? T.map(([x, y, q], i) => [x + g * .7, y + g + (o.tipLift && i > 31 ? o.tipLift * w * 1.3 * ((i - 31) / 13) : 0), q * .96]) : null;
   if (base) { const P = spline(tubeP(base, { tip: "round" }).map((p) => p.slice(0, 2)), 2, true); sh = `<path d="M${P.map((p) => f1(p[0]) + " " + f1(p[1])).join("L")}Z" fill="${E.vig}" opacity=".42"/>`; }
   else if (o.mode === "feel") { const Z = T.filter((p, i) => i > 15); const fy = o.to[1] + w * .8; sh = Z.map(([x, y, q], i) => i % 2 ? "" : `<ellipse cx="${f1(x + w * .3)}" cy="${f1(fy)}" rx="${f1(q * 1.6)}" ry="${f1(q * .4)}" fill="${E.vig}" opacity="${f1(.4 * clamp(1 - (fy - y) / (w * 7)) + .04)}"/>`).join(""); }
-  const at = { root: C[0], tip: C[C.length - 1], mid: C[13], near: (x, y) => { let b = [0, 0, 0], bd = 1e9; C.forEach((p, i) => { const q = Math.hypot(p[0] - x, p[1] - y); if (q < bd) { bd = q; b = [p[0], p[1], i / (C.length - 1)]; } }); return b; } };
+  const at = { root: C[0], tip: C[C.length - 1], mid: C[C.length >> 1], near: (x, y) => { let b = [0, 0, 0], bd = 1e9; C.forEach((p, i) => { const q = Math.hypot(p[0] - x, p[1] - y); if (q < bd) { bd = q; b = [p[0], p[1], i / (C.length - 1)]; } }); return b; } };
   return { svg: `<g data-part="tail">${svg}</g>`, shadow: sh, at };
 }
 export function feelAt(t, o) {
