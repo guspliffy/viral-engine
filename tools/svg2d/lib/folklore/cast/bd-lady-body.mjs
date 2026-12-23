@@ -37,8 +37,8 @@ export function scrap(x, y, w, o = {}) {
 function bark(x, y, k, o = {}) {
   const { t = 0, lod = 1, low = 1.4, cull } = o, L = [], vis = (P) => !cull || P.some(([a, b]) => a > cull.x0 - 40 && a < cull.x1 + 40 && b > cull.y0 - 40 && b < cull.y1 + 40), put = (P, s) => { if (vis(P)) L.push(strand(P, s)); }, q = (a, b) => [x + a * k, y + b * k];
   for (const S of [-1, 1]) {
-    for (let i = 0; i < (lod > 0 ? 8 : 5); i++) { const a = .1 + i * (lod > 0 ? .095 : .15), h = (v) => hash(i * 3.1 + S * 7 + v), e = low + .5 * h(1); put([q(S * .07 * i, -.02 + .03 * i), q(S * (a + .1), .22 + .03 * i), q(S * (a + .2 + .06 * h(2)), .6), q(S * (a + .15 + .1 * h(3)), 1), q(S * (a + .06 + .18 * h(4)), e)], { thin: lod < 2, w0: k * (.12 + .07 * h(5)), w1: k * .012, pow: 1.3, n: 13, seed: i + S * 9 + 500, knots: 4, ik: k * .007, tone: i % 3 === 1 ? "barkD" : "cur", grain: lod > 1 ? 2 : lod, rim: i === (lod > 0 ? 7 : 4) ? { side: S, w: k * .01, a: .6 } : null }); }
-    for (let i = 0; i < (lod > 0 ? 7 : 3); i++) { const h = (v) => hash(i * 5.3 + S * 3 + v), a = .06 + .1 * i; put(feel([q(S * a, .55 + .2 * h(1)), q(S * (a + .1 * h(2)), .9), q(S * (a - .06 + .1 * h(3)), 1.25), q(S * (a + .12 * h(4)), 1.5 + .4 * h(5))], t, i + 520, k * .012), { thin: 1, w0: k * (.03 + .03 * h(6)), w1: k * .005, g: creepAt(t, i + S + 520, .84, 1, .15), n: 10, seed: i + S * 5 + 520, knots: 3, ik: k * .006, tone: i % 2 ? "cur" : "barkD" }); }
+    for (let i = 0; i < (lod > 1 ? 8 : 5); i++) { const a = .1 + i * (lod > 1 ? .095 : .16), h = (v) => hash(i * 3.1 + S * 7 + v), e = low + .5 * h(1); put([q(S * .07 * i, -.02 + .03 * i), q(S * (a + .1), .22 + .03 * i), q(S * (a + .2 + .06 * h(2)), .6), q(S * (a + .15 + .1 * h(3)), 1), q(S * (a + .06 + .18 * h(4)), e)], { thin: lod < 2, w0: k * (.12 + .07 * h(5)), w1: k * .012, pow: 1.3, n: lod > 1 ? 13 : 10, seed: i + S * 9 + 500, knots: 4, ik: k * .007, tone: i % 3 === 1 ? "barkD" : "cur", grain: lod > 1 ? 2 : lod, rim: i === (lod > 1 ? 7 : 4) ? { side: S, w: k * .01, a: .6 } : null }); }
+    for (let i = 0; i < (lod > 1 ? 7 : 4); i++) { const h = (v) => hash(i * 5.3 + S * 3 + v), a = .06 + .1 * i; put(feel([q(S * a, .55 + .2 * h(1)), q(S * (a + .1 * h(2)), .9), q(S * (a - .06 + .1 * h(3)), 1.25), q(S * (a + .12 * h(4)), 1.5 + .4 * h(5))], t, i + 520, k * .012), { thin: 1, w0: k * (.03 + .03 * h(6)), w1: k * .005, g: creepAt(t, i + S + 520, .84, 1, .15), n: 10, seed: i + S * 5 + 520, knots: 3, ik: k * .006, tone: i % 2 ? "cur" : "barkD" }); }
   }
   return lay(L);
 }
@@ -52,7 +52,7 @@ function bodyOf(pose, st) {
     return { back: "", front: bk, hands: tie(f, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
   }
   if (pose === "beside") {
-    const hk = him.k, sg = him.x > x ? 1 : -1, sh = [him.x + sg * hk * .72, him.y + hk * .66], nr = [him.x - sg * hk * .62, him.y + hk * .86];
+    const hk = him.k, sg = him.x > x ? 1 : -1, sh = [him.x + sg * hk * .6, him.y + hk * .56], nr = [him.x - sg * hk * .6, him.y + hk * .72];
     // over his back to the far shoulder: the part behind him goes into `front`, what lies on him is `arm`
     const behind = tie(arm([[x + sg * k * .3, y + k * .42], [him.x - sg * hk * .3, him.y + hk * .42], [him.x + sg * hk * .5, him.y + hk * .46], [sh[0] + sg * hk * .12, sh[1] - hk * .03]], k * .15, k * .1, { t, seed: 560, lod, rim: rimOf(1, .008) }));
     const farW = [sh[0] + sg * hk * .1, sh[1] - hk * .06], far = arm([[sh[0] + sg * hk * .3, sh[1] + hk * .06], [sh[0] + sg * hk * .2, sh[1] - hk * .06], farW], k * .085, k * .08, { t, seed: 566, lod, twigs: 0, n: 7 }).concat(hand(farW, sg > 0 ? 122 : 58, k * .36, { side: sg, bend: -sg * -14, t, seed: 570, lod, rim: null }));
