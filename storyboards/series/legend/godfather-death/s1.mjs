@@ -93,13 +93,22 @@ function s5(t, x) {
 // ================================================================= 6 BESIDE: what Anna sees: nobody, but the frost moves
 function s6(t, x) {
   GD.mood("lamp"); const s = x.s, a = V.BESIDE.at, R = GR.room("BESIDE", t, {});
-  const jl = keys(s, [[0, [0.75, -0.35]], [0.9, [0.8, -0.25]], [1.15, [0.95, 0]], [1.9, [1, 0.15]], [2.3, [0.9, 0.6]], [3.4, [0.85, 0.75]]]);
-  const J = jakob("bedsideStare", { ...a.j, t, u: 0, expr: "fright", look: jl, yaw: a.j.yaw + 5 * mv(s, 1.3, 0.8), pitch: a.j.pitch + 11 * mv(s, 2.0, 0.8), sweat: 1 });
+  // his eyes: the top of the door (Death's face), down with the cold to the sill, across to the right (the cradle); the head follows a little
+  const jl = keys(s, [[0, [0.7, -0.8]], [0.7, [0.72, -0.75]], [1.05, [0.75, -0.2]], [1.5, [0.7, 0.55]], [1.95, [0.75, 0.6]], [2.35, [1, 0.45]], [3.4, [1, 0.4]]]);
+  const J = jakob("bedsideStare", { ...a.j, t, u: 0, expr: "fright", look: jl, yaw: a.j.yaw - 3 + 14 * mv(s, 2.1, 0.7), pitch: a.j.pitch - 5 + 15 * mv(s, 0.95, 0.7), sweat: 1 });
   const tw = keys(s, [[0.55, 0], [1.0, 1], [2.0, 1], [2.45, 0]]), el = keys(s, [[0.42, 0], [0.6, 1], [1.86, 1], [2.05, 0]]);
   const A = anna("pillowFront", { ...a.a, t, expr: "wary", rosy: 0.3, yaw: lerp(a.a.yaw, 26, tw), pitch: lerp(a.a.pitch, -14, tw), look: [lerp(-0.7, 0.75, el), lerp(-0.55, -0.5, el)] });
   const frost = keys(s, [[0, 0.34], [0.5, 0.38], [0.7, 0.52, "out"], [1.4, 0.55], [1.62, 0.7, "out"], [2.3, 0.73], [2.52, 0.9, "out"], [3.4, 0.95]]);
-  return cam(R.back + R.doorFront + R.mid + bf(A) + A.hands + bf(J) + R.front + quiltFrost(R, frost, t) + J.hands + puff(J.at.head, t, a.j.k, -20, x.t0 + 0.5) + puff(J.at.head, t, a.j.k, -20, x.t0 + 2.3) + R.over, 1 + 0.045 * eio(x.u), [560, 1200]);
+  return cam(R.back + R.doorFront + mistDoor(t, s) + R.mid + bf(A) + A.hands + bf(J) + R.front + quiltFrost(R, frost, t) + mistBed(t, s) + J.hands + puff(J.at.head, t, a.j.k, -20, x.t0 + 0.5) + puff(J.at.head, t, a.j.k, -20, x.t0 + 2.3) + R.over, 1 + 0.045 * eio(x.u), [560, 1200]);
 }
+
+// the cold comes in: a thin low curtain, flat tones like his breath. A bank = a rolling top edge between x0 and x1, h high, that thins out below
+function bank(t, x0, x1, y, h, a, { v = 60, sd = 0, slope = 0 } = {}) {
+  if (a < 0.02) return ""; const n = 13, id = [0, 1].map((q) => { const T = [], U = []; for (let i = 0; i <= n; i++) { const u = i / n, X = lerp(x0, x1, u), e = Math.sin(PI * u) ** 0.6, w = (X + v * t) / 62 + sd + q * 2.1, H = h * (q ? 0.5 : 1) * e; T.push([X, y + slope * u - H * (0.62 + 0.24 * Math.sin(w) + 0.14 * Math.sin(w * 1.9 + 1))]); U.push([X, y + slope * u + H * (0.3 + 0.16 * Math.sin(w * 0.8 + 2))]); } const P = [...T, ...U.reverse()], m = (p, r) => `${((p[0] + r[0]) / 2).toFixed(1)} ${((p[1] + r[1]) / 2).toFixed(1)}`; return `M${m(P.at(-1), P[0])}` + P.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m(p, P[(i + 1) % P.length])}`).join("") + "Z"; });
+  return `<path d="${id[0]}" fill="${E.frost}" opacity="${(0.3 * a).toFixed(2)}"/><path d="${id[1]}" fill="${E.frostL}" opacity="${(0.3 * a).toFixed(2)}"/>`;
+}
+const mistDoor = (t, s) => { const b = V.BESIDE.at.door, id = GD.uid("mi"); return `<clipPath id="${id}"><path d="M${b.x - b.w / 2} 380H${b.x + b.w / 2}V1240H${b.x - b.w / 2}Z"/></clipPath><g clip-path="url(#${id})">${bank(t, 330, 1150, lerp(1150, 1090, mv(s, 0, 1.4)), 130, mv(s, 0.1, 0.8), { v: -46 })}${bank(t, 380, 1200, 1130, 110, mv(s, 0.4, 0.8), { v: -70, sd: 3 })}</g>`; };   // over the sill, behind the bed
+const mistBed = (t, s) => { const u = mv(s, 0.7, 2.6); return bank(t, 250, 1330, lerp(1960, 1640, u), 120, mv(s, 0.7, 0.6), { v: -55, sd: 1, slope: -60 }) + bank(t, 40, 1250, lerp(2010, 1765, u), 100, mv(s, 1.0, 0.7), { v: -80, sd: 4, slope: 20 }); };   // up the quilt with the frost
 
 // ================================================================= 7 and 31 CRADLE: one framing, one bend
 export function cradle7(t, { finger = 1, close = 1, bend = 1, dawn = false, look = [0.6, 0.6], want = 0.15, talk = 0, jaw, turn = 0, baby: bo = {}, z = 1, jstump = dawn } = {}) {
@@ -127,9 +136,9 @@ function s8(t, x) {
 function s9(t, x) {
   GD.mood("lamp"); const s = x.fs;
   if (x.framing === "B") return s9B(t, s, x);
-  const a = V.EAR.at, R = GR.room("EAR", t, {}), st = keys(s, [[0.4, 0.02], [1.75, 0.96], [2.6, 1]]), pay = x.word("L08", 6) - x.t0;
-  const D = death("ear", { ...a.d, t, seed: 1, hand: "hair", stroke: 0.42 * st, dx: lerp(14, -80, mv(s, 0.55, 1.3)) - 78 * mv(s, 1.75, 0.75), dy: lerp(30, -52, st) - 22 * mv(s, 1.75, 0.75), frost: 0.3, rim: "cold", talk: x.talk("L08", t), want: 0.3 + 0.4 * mv(s, pay - 0.1, 0.4), y: a.d.y + 14 * mv(s, 2.0, 0.8) });
-  const J = jakob("bust", { ...a.j, t, expr: "rigid", streak: st, sh: 0.4 + 0.3 * mv(s, 0.4, 0.5), look: keys(s, [[0, [0, 0]], [pay + 0.15, [0, 0]], [pay + 0.4, [-0.9, 0.85]]]), roll: -2.5 * bump(s, 0.5, 1.9), pitch: 3 * bump(s, 0.5, 1.6) + 5 * mv(s, pay + 0.2, 0.5) });
+  const a = V.EAR.at, R = GR.room("EAR", t, {}), pull = clamp((s - 0.36) / 1.36), qp = eio(pull), st = clamp((qp - 0.12) / 0.62), pay = x.word("L08", 6) - x.t0;
+  const D = death("ear", { ...a.d, t, seed: 1, hand: "hair", stroke: pull, dx: sway(t, 3, 1, 0.15), dy: 0, frost: 0.3, rim: "cold", talk: x.talk("L08", t), want: 0.3 + 0.4 * mv(s, pay - 0.1, 0.4), y: a.d.y + 14 * mv(s, 2.0, 0.8) });
+  const J = jakob("bust", { ...a.j, t, expr: "rigid", streak: st, sh: 0.4 + 0.3 * mv(s, 0.4, 0.5), look: keys(s, [[0, [0, 0]], [pay + 0.15, [0, 0]], [pay + 0.4, [-0.9, 0.85]]]), roll: -3 * bump(s, 0.5, 1.5), pitch: 3 * bump(s, 0.36, 0.9) - 4 * bump(s, 0.8, 1.2) + 5 * mv(s, pay + 0.2, 0.5) });
   return cam(R.back + bf(D) + all(J) + D.hands + fume(D) + R.over, earCam(s + 1.8), [560, 900]);
 }
 function s9B(t, s, x) {
@@ -178,7 +187,7 @@ function s13(t, x) { const s = x.fs;
     jak: keys(s, [[0, 0], [0.3, 0.5, "out"], [0.44, 0.45], [0.85, 1, "out"]]), lamp: 0.35, z: wz(4.8 + s), dx: kick(s, 0.1, 9) + kick(s, 0.48, 9) + kick(s, 1.3, 12), dy: kick(s, 1.3, 9, 0.35, 11) }); }
 // ================================================================= 13B / 15B FLOOR
 function s13B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.4 }); return cam(R.back + R.mid + WX.waxHands({ fall: clamp((s + 0.05) / 0.75), melt: 0, t }) + R.front + R.over, 1 + 0.03 * s, [540, 1150], 0, kick(s, 0.22, 8, 0.25, 10) + kick(s, 0.33, 6, 0.2, 12)); }
-const CRAWL = [[560, 1190], [470, 1080], [440, 960], [520, 860], [640, 800], [770, 775]];   // past the bed leg, then straight for the cradle
+const CRAWL = [[560, 1190], [625, 1150], [690, 1080], [735, 995], [775, 905], [805, 825]];   // straight for the cradle
 function s15B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.5 }), melt = clamp(s / 1.05); return cam(R.back + R.mid + (melt < 1 ? WX.waxHands({ fall: 1, melt, t }) : WX.puddle({ path: CRAWL, u: keys(s, [[1.05, 0], [1.4, 0.24], [1.55, 0.28], [1.85, 0.55], [2.0, 0.6], [2.4, 0.95]]), t })) + R.front + R.over, 1 + 0.05 * eio(s / 2.4), [760, 800]); }
 
 // ================================================================= 14 EARWALL: there is no safe wall

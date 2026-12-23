@@ -97,9 +97,9 @@ const s22 = (t, x) => (x.framing === "A" ? s22A : x.framing === "B" ? s22B : s22
 // ================================================================ 23 out of black: he unfolds
 function s23(t, x) { GD.mood("cave"); const s = x.s, a = V.CAVEWIDE.at, C = CV.cave("CAVEWIDE", t, { rise: K(s, [[-0.1, 0.25], [0.6, 1]]), out: clamp((s - 2.55) / 1.2) }), un = K(s, [[-0.1, 0.02], [1.45, 1]]);
   const D = death("cave", { ...a.d, t, seed: 1, unfold: un, bow: 0.65 * S(s, 1.7, 2.9), want: 0.3 + 0.4 * S(s, 1.5, 2) }), J = jakob("tiny", { ...a.j, t, wear: "night", frost: 1, streak: 1, nod: -S(s, 0.2, 1.3) * 0.8, headTurn: 0.7 * S(s, 1.5, 2.1) - 1.2 * S(s, 2.6, 2.95) });
-  const z = lerp(1.42, 1, S(s, 0, 1.6)) + 0.05 * S(s, 1.6, 3.9);
-  const near = S(s, 2.25, 3.7);   // after "a life": down to the one flame that dies beside him
-  return see(z + 0.34 * near, mid(mid([330, 1330], [400, 1300], S(s, 0, 2)), [235, 1440], near), mid(mid([330, 1330], [400, 1300], S(s, 0, 2)), [420, 1240], near), C.back + bf(D) + D.hands + fume(D) + C.mid + all(J) + C.front + C.over); }
+  // out with him as he unfolds, his crown below the caption; after "a life" a small push (1.10) between the little man and Death's face, both whole
+  const near = S(s, 2.6, 3.8), z = lerp(1.42, 1, S(s, 0, 1.6)) + 0.02 * S(s, 1.6, 2.7) + 0.08 * near, w0 = mid([330, 1330], [400, 1300], S(s, 0, 2));
+  return see(z, mid(w0, [445, 960], near), mid([w0[0], w0[1] + 32 * S(s, 0.6, 1.6)], [470, 1000], near), C.back + bf(D) + D.hands + fume(D) + C.mid + all(J) + C.front + C.over); }
 
 // ================================================================ 24, 26B, 27: the ledge. STUMP, TALL, LITTLE. One drawing for all
 function pointAt(p, { t, ang = 128, k = 460, side = 1 }) { const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180), arm = [[-c * 1.2 * k + s * 0.12 * k, -s * 1.2 * k - c * 0.12 * k], [-c * 3.2 * k, -s * 3.2 * k]], o = { ang, k, side, t }, h0 = deathHand("point", { ...o, x: 0, y: 0 }), q = xy(h0.at.tip), X = p[0] - q[0], Y = p[1] - q[1], h = deathHand("point", { ...o, x: X, y: Y, arm: arm.map(([x, y]) => [x + X, y + Y]) }); return h.back + h.front; }

@@ -11,7 +11,7 @@
 //   over       UNDER     lift (0 face down over hers, 1 face into the lens), curl (his lobes draw back)
 //   cradle     CRADLE    finger (0 up at his chest, 1 = at the fist), close (the other lobes fold round the fist), jstump (true = Jakob's stump on the sleeve)
 //   sit        CRADLE    give at.sit; rock -1..1 (finger and rim move together: +1 = rim 14 px down)
-//   ear        EAR       hand: "shoulder" (8: give at.d8) | "hair" (9A), stroke 0..1 (brow -> neck). His arm goes BEHIND the person (in back), the hand comes over from the far side (in hands)
+//   ear        EAR       hand: "shoulder" (8: give at.d8) | "hair" (9A), stroke 0..1 (from the brow back over the crown, the lobes stay on the hair). His arm goes BEHIND the person (in back), the hand comes over from the far side (in hands)
 //   goOut      DOORGO    u (flows backwards from at.d to d1, the dark takes him, the eye flames last): clip it to the door opening
 //   behindBed  KNOCK     creep (lobes come over the board one after the other), knock 0..1 (three slow knocks), feel (along the seam), leave (flows out left). No head; x, y = at.coat, k = 520
 //   stand      FEET      close (the hand sinks and shuts over the feet, the head bows)
@@ -285,7 +285,7 @@ const POSE = {
   },
   ear(st) {
     const A0 = V.EAR.at.d, hair = (st.hand ?? "hair") === "hair", A = hair ? A0 : V.EAR.at.d8, dx = A.x - A0.x, dy = A.y - A0.y, q = ease(st.stroke ?? 0), S = (a) => shift(a, dx, dy), ridge = S([[590, 560], [700, 400], [860, 300], [1030, 290], [1190, 400]]);
-    const wr = hair ? at([[196, 742], [156, 868], [138, 1046]], q) : [232, 1296], an = hair ? at([[6, 0], [-26, 0], [-62, 0]], q)[0] : 66, arm = hair ? [[900, 1200], [600, 1290], [340, 1290], [190, lerp(1090, 1210, q)], wr] : [[900, 1240], [640, 1290], [430, 1230], [300, 1238], wr];
+    const wr = hair ? at([[186, 800], [172, 690], [100, 700], [52, 800]], q) : [232, 1296], an = hair ? at([[2, 0], [2, 0], [-4, 0], [-20, 0]], q)[0] : 66, arm = hair ? [[900, 1200], [600, 1290], [340, 1290], [lerp(190, 120, q), lerp(1120, 1170, q)], wr] : [[900, 1240], [640, 1290], [430, 1230], [300, 1238], wr];
     const n = arm.length, p1 = hair ? [wr[0] - Math.cos((an - 40) * D2R) * 50, wr[1] - Math.sin((an - 40) * D2R) * 50] : [282, 1244];
     return figure(A, st, [
       { mass: S([[560, 700], [600, 540], [710, 400], [870, 300], [1030, 290], [1200, 400], [1200, 1980], [760, 1980], [700, 1300]]) },
