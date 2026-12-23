@@ -25,6 +25,12 @@ const oval = (cx, cy, rx, ry, rot = 0, N = 8) => { const c = Math.cos(rot), s = 
 // one colour rule for head and body: wet cloth darkens, grey = he is hers now, dark = a shape against the light
 export const toneOf = (o) => (c) => { let v = c; if (o.wet) v = mix(v, "#20303a", .1 * o.wet); if (o.grey) { const p = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)), g = Math.round(p[0] * .34 + p[1] * .5 + p[2] * .16).toString(16).padStart(2, "0"); v = mix(mix(v, `#${g}${g}${g}`, .86 * o.grey), "#8fa39c", .22 * o.grey); } if (o.dark) v = mix(v, "#0a1318", .7 * o.dark); return v; };
 
+// file weight only: the same picture with relative numbers; a curve that is straight to a third of a pixel becomes a line; a clip shares its filled twin
+export function lean(svg) {
+  const q = (v) => { const r = Math.round(v * 10) / 10; return (Object.is(r, -0) ? 0 : r).toString().replace(/^(-?)0\./, "$1."); }, j = (L) => L.reduce((a, v) => { const t = q(v); return a + (a && t[0] !== "-" ? " " : "") + t; }, "");
+  return BD.compact(svg).replace(/ d="(M[-\d., MCLZ]+)"/g, (m, d) => { let x = 0, y = 0, x0 = 0, y0 = 0, o = "", last = ""; for (const [, c, a] of d.matchAll(/([MCLZ])([^MCLZ]*)/g)) { if (c === "Z") { o += "z"; x = x0; y = y0; last = "z"; continue; } const v = (a.match(/-?\d*\.?\d+/g) ?? []).map(Number); if (c === "M") { [x, y] = v; x0 = x; y0 = y; o += "M" + j(v.slice(0, 2)); last = "M"; continue; }
+      const st = c === "C" ? 6 : 2; for (let i = 0; i + st <= v.length; i += st) { const e = [v[i + st - 2], v[i + st - 1]], dx = e[0] - x, dy = e[1] - y, l = Math.hypot(dx, dy) || 1, line = c === "L" || (Math.abs((v[i] - x) * dy - (v[i + 1] - y) * dx) / l < .3 && Math.abs((v[i + 2] - x) * dy - (v[i + 3] - y) * dx) / l < .3 && l < 60), n = line ? "l" : "c", t = j(line ? [dx, dy] : [v[i] - x, v[i + 1] - y, v[i + 2] - x, v[i + 3] - y, dx, dy]); o += (last === n ? (t[0] === "-" ? "" : " ") : n) + t; last = n; [x, y] = e; } } return ` d="${o}"`; });
+}
 // ---------- outlines (hh, origin = head centre) at these yaws; minus yaw = mirrored
 const YAWS = [0, 35, 60, 90, 135, 180];
 // skin, 20 points: 0 top, 1-9 far side down (1 forehead 2 brow 3 bridge 4 nose tip 5 nose base 6 upper lip 7 mouth 8 lower lip 9 chin front), 10 chin, 11-19 near side up
@@ -173,7 +179,7 @@ export function driverHead(o) {
     if (face < 1) { feat = face > .02 ? `<g opacity="${R1(face)}">${inn}${feat}</g>` : ""; inn = ""; feat += lost(G, C, X, sk, 1 - face); }
     { const g = uid("g"), x1 = o.x + lit * -.42 * k, W1 = o.grey ? mix("#f7c96a", "#a8b4a8", o.grey) : "#f7c96a";
       inn = outer + inn; const box = `x="${R1(o.x - .7 * k)}" y="${R1(o.y - .7 * k)}" width="${R1(1.4 * k)}" height="${R1(1.4 * k)}"`, off = o.dark ? .3 : 1;
-      wash = `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${R1(o.x + lit * .34 * k)}" y1="${R1(o.y - .42 * k)}" x2="${R1(x1)}" y2="${R1(o.y + .4 * k)}"><stop offset="0" stop-color="${W1}" stop-opacity="${R1(.42 * off)}"/><stop offset=".42" stop-color="${W1}" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f2c" stop-opacity="0"/><stop offset="1" stop-color="#3a1f2c" stop-opacity="${o.grey ? .25 : .4}"/></linearGradient><rect ${box} fill="url(#${g})"/>`; }
+      wash = `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${R1(o.x + lit * .34 * k)}" y1="${R1(o.y - .42 * k)}" x2="${R1(x1)}" y2="${R1(o.y + .4 * k)}"><stop offset="0" stop-color="${W1}" stop-opacity="${R1(.42 * off)}"/><stop offset=".42" stop-color="${W1}" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f2c" stop-opacity="0"/><stop offset="1" stop-color="#3a1f2c" stop-opacity="${o.grey ? .22 : .32}"/></linearGradient><rect ${box} fill="url(#${g})"/>`; }
     // veins of root: grey only
     if ((o.grey ?? 0) > .05) feat += veins(G, C, o.grey);
     if (C.rim) { const idx = lit === s ? [2, 3, 4, 5, 6, 7, 8, 9] : [18, 17, 16, 15, 14, 13, 12, 11]; feat += B(idx.map((i) => { const [x, y] = skP[i]; return [x - lit * px(.008), y]; }), [.002, .008, .014, .012, .015, .012, .01, .002], C.rim, .55); }
@@ -189,7 +195,7 @@ export function driverHead(o) {
   Object.assign(at, { crown: P([cap[0][0], -.495], -.05), chin: skP[10], mouth: F([0, .325]), neckTop: P([lerp(-.02, -.1, sm(0, 60, a)) * (1 - sm(100, 180, a)), .4], -.02) });
   if (pr > .3) at.mouth = P([.33, .315]);
   logHead({ owner: o.owner ?? "driver", head: [o.x, o.y], rot: G.roll, headH: k, headW: .74 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: o.neckBase ?? [at.neckTop[0], at.neckTop[1] + .3 * k], k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
-  return { back: "", front: earsB + hair + ears + f + fr, at };
+  return { back: "", front: lean(earsB + hair + ears + f + fr), at };
 }
 
 // ---------- features ----------
