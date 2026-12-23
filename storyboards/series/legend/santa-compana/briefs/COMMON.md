@@ -17,3 +17,4 @@ Paths from the repo root /home/user/viral-engine. CLIP = storyboards/series/lege
 - Sheets for the director: JPG, long edge <= 1200, in /mnt/project-files/videos/folklore-legend/santa-compana/sheets/ (network mount: re-read about 10 s after writing).
 - Every file starts with a usage header: the scene writers use ONLY it.
 - Report: STATUS / FILES / CHECKS / NOTES / LEARNED, at most 150 words. What is still below the key is named, not hidden.
+- **RESUMED 23 Dec 16:20 UTC:** the usage limit cut every designer off after ~9 minutes. Their files are committed as they were. You continue the file(s) of your part: read your own files once, keep what is good, finish the brief. The voices are in: CLIP/timing.json has the real board seconds and cues; where SHOT-SPEC's seconds differ, timing.json wins. The limit can hit again: commit after every step.
