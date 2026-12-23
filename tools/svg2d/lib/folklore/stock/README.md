@@ -244,3 +244,9 @@ Same clean finish as the Kuntilanak film, with SIMPLE hands (one mitten shape + 
 - husband `../cast/tm-man.mjs`: `man(pose, st)` with 20+ poses (lies on a beam, wriggles, runs, hangs from a branch, sits at the hearth, sells from a back basket); `manHead`, `MAN_EXPR`. Neighbour `../cast/tm-granny.mjs`: `granny("pull" | "beside" | "folded", st)`.
 - colours and six moods `../../legend-tm-look.mjs`; props (money box, rice bowls, knife, pot, tub) `../../legend-tm-props.mjs`. Proofs `../cast/two-mouths-proof.mjs`, `../cast/tm-people-proof.mjs`.
 - mouth flaps: one opening per syllable, never faster than 0.17 s (3 flaps per 0.25 s made a big mouth's lips buzz at 30 fps).
+
+## Only in the mirror soft puppets (23 Dec 2026, `../cast/bd-*.mjs`, look `../../legend-bd-look.mjs`)
+
+- Taxi driver (45, moustache) `bd-driver.mjs` + `bd-driver-head.mjs`: at the wheel from the front, profile, from behind, bust, standing at the car; one free arm (towel, eyes), reaching hand; 15 faces.
+- Daughter (7, paper crown) and the young woman (white dress, wet hair, one root forearm) `bd-women.mjs`: phone picture, sitting, waving, lying far off, standing with an open hand.
+- The White Lady `bd-lady*.mjs` = this film's own monster, not for reuse.

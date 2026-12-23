@@ -24,17 +24,6 @@ Rain and wipers are the beat; the wipers stop when only the eye is left (10). Lo
 ## Cover (own idea; Google or Codex paints all of it, title in the scene)
 Seen from outside: a wet taxi rear window at night, the title wiped into the fogged glass with a finger from the INSIDE, and through the wiped letters one yellow headlight eye looks out.
 
-## OPEN
-- Voices: pick takes, `tools/svg2d/wordcheck.mjs`, owner: story thread.
-- v2 of the story was NOT read again by a fresh stranger (v1 was); no second round planned.
-- Build ordered by Jonny 23 Dec 13:59 Berlin ("All of them now"). The timeline waits until the story thread says the voices are in `vo/`.
-- People bodies: check once more against the other 23 Dec stories, owner: build thread.
-
-## Next 3 steps
-1. Copy lines, voices and pictures into the branch (merge main in first).
-2. Design wave: Opus codes the creature + glass; taxi set in grey boxes beside I1; people from the base.
-3. Shared pieces on a strip, then the shots.
-
-## Running
-- GitHub voice runs 51337667499 (balete-a), 51337671207 (-b), 51337677531 (-c): 30 lines, first take each. Delete the three branches after the pick.
-- Story thread cost up to the lock: $5.98 measured.
+## DELIVERED 24 Dec 2026, about 00:15 Berlin (DELIVERY.md, POST-PACK.md)
+Open: Jonny's look and ear, the cover (one Allow on his PC, then fetch D:\viral engine\balete-drive\google\cover-v1.png), his "merge it".
+Branches to delete by hand: voices/balete-a, -b, -c, -d, render/balete-drive-33c14c45f.
