@@ -23,8 +23,12 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - Poses: `poses.mjs` (47 poses), `run.mjs` (running from every side), `pairs.mjs` (hug, hand in hand, carry): table in ACTIONS.md "Pose library" (21 Dec 2026).
 - Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
 - Finish: `fine: true` in preset() / on any person (`fine.mjs`, 21 Dec 2026): form shading, folds, hair strands, lips and a real profile (the eyes stay the plain ones), simple hands (one shape + thumb; `fine: { hands: "lines" }` = the finger lines of the videos of 21 Dec), the frame's light as `{ light: { from, col, a } }`, cloth patterns in `person.cloth`, a walk with arm swing and straight legs, a first step that goes forward, elbows that never jump sides. Every new video sets it; without it a person draws byte for byte as before. Monsters, sets, shadows, air: `../finish.mjs`. Proof: `../proof/fine-board.mjs` (FINE=before | after).
+- Weather, water, fire: `../elements/` (its README.md): rain, snow, fog, sea, beach, candle, fire, fireplace that always move, with a strength, a seed, wind and stops on a beat, in the colours of the shot. Use these before drawing new ones. Proof: `../proof/elements-board.mjs`.
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
+
+## Animals (23 Dec 2026)
+- `animals/`: dog, cat, crow, owl, hen, rooster, chick, small birds, gull; `animal(kind, { look, script })`, every yaw, 33 looks, walk to flight. Table: `animals/ANIMALS.md`. Clip: `proof/animals-board.mjs`, check: `proof/animals-check.mjs`. Horse: `../cast/faxi.mjs`.
 
 ## Grown from videos (10 Dec 2026): pick by name, never copy video code
 - Slot values added by Kishi (#501): man head `fine`, hair `locks`, face `clean`, garment `pano`, palette `wine` (+ `trimBand()` export);
