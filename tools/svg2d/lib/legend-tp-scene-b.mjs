@@ -91,7 +91,7 @@ export function wool(t, { cam, set, ada = {}, pa = {} } = {}) {
 export function ruler({ out = 1, e1 = 1, e2 = 1, e3 = 1, creep = 1, k = 300 } = {}) {
   const H = [540, 1420], l5 = 300, l4 = 380, l3 = 592, to = (p, q, l) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) / d * l, p[1] + (q[1] - p[1]) / d * l]; }, D = PI / 180;
   let W = keys(out, [[0, [548, 1330]], [0.6, [566, 1010], "out"], [1, [616, 1088], "in"]]), ang = keys(out, [[0, -88], [0.6, -70], [1, 34, "in"]]);
-  W = L2(W, [640, 1050], e2); W[1] -= 46 * Math.sin(PI * e2); W = L2(W, [730, 890], e3); W[1] -= 50 * Math.sin(PI * e3); W = L2(W, [744, 932], creep); ang = lerp(lerp(lerp(ang, 74, e2), 62, e3), 54, creep);
+  W = L2(W, [640, 1050], e2); W[1] -= 46 * Math.sin(PI * e2); W = L2(W, [730, 890], e3); W[1] -= 50 * Math.sin(PI * e3); W = L2(W, [722, 912], creep); ang = lerp(lerp(lerp(ang, 74, e2), 62, e3), 54, creep);
   const g = lerp(138, 250, e1) * D, rr = l5 * (1 - 0.42 * Math.sin(PI * e1)), up = [W[0] + Math.cos(g) * rr, W[1] + Math.sin(g) * rr];   // the forearm turns round the planted hand, away from us first (shorter), then up
   let P4, P3, P2, P1; if (e2 <= 0) { P4 = e1 <= 0 ? to(W, H, l5) : up; P3 = to(P4, H, l4); P2 = to(P3, [540, 2400], l3); P1 = to(P2, [540, 2600], 520); }
   else { const g3 = lerp(-88, -62, e3) * D, b2 = L2([540, 1235], [320, 900], e3); P3 = e3 > 0 ? [b2[0] + Math.cos(g3) * l3, b2[1] + Math.sin(g3) * l3] : [lerp(540, 540 + Math.cos(g3) * l3, e2), lerp(1231, 1235 + Math.sin(g3) * l3, e2)]; P2 = e3 > 0 ? b2 : to(P3, [540, 2400], l3); P1 = to(P2, [546, 1430 + (1 - e3) * 900], 520);
