@@ -1,4 +1,4 @@
-# After you: the shot spec (director, 23 Dec 2026). Times come from timing.json (x.t0, x.t1, x.cues, x.word, LINE voEnd): write moves relative to THEM, never as bare numbers. Lengths in ( ) are board seconds, a plan until the voices are in.
+# After you: the shot spec (director, 23 Dec 2026). Times come from timing.json (x.t0, x.t1, x.cues, x.word, LINE voEnd): write moves relative to THEM, never as bare numbers. Lengths in ( ) were the plan; the voices are in, timing.json wins.
 Story and lines: STORY.md (LOCKED). Views and head numbers: LIB/legend-bt-plan.mjs. "MUST" = what the shot is for.
 Rules for every shot: one slow camera move (push or drift 3-6 %, BP.cam round set + people together) unless HOLD. Eyes lead, head 3-4 f later, shoulders, arm, hand; one small overshoot. People are never still: breath, blinks, hair, scarf, shivers from cold; a listener reacts within 6 f. Snow falls in every outdoor shot.
 **THE THING: it moves only when Mio moves, in her rhythm, a blink (4 f) late; when she stops it stops in the middle of the step.** Between moves only the neck swings, slowly, like a hanging lamp; snow trickles off with every move; flakes curve INTO the hole (it breathes in, never out). No mask ever moves its lips, not in 7, 9, 24, 36.
@@ -12,7 +12,7 @@ Rules for every shot: one slow camera move (push or drift 3-6 %, BP.cam round se
 | 2 | Mio (its light on the snow) | 0 / - / brass | empty air, prints only |
 | 8-9 | goes to it | 0 / yes / brass | full, then lit through from the lantern: hollow, dark |
 | 10-11 | far with it | 0 / yes | walks off, then only a light |
-| 12a-13 | far | 0 / yes in 13a / RINGS | only a light |
+| 12b-13 | far | 0 / yes in 13a / RINGS | only a light |
 | 14a-15 | far | 0 -> .22 up her BACK only / none after 14 | - |
 | 16 | far | .25 at the shoulders' edge, snow on her hair stays / none / rings | - |
 | 17 | before the door, in its claw | .25 | full, from behind |
@@ -29,9 +29,9 @@ Rules for every shot: one slow camera move (push or drift 3-6 %, BP.cam round se
 | 36 | - | 1: huge, claws, three masks, hers outermost, torn scarf / none / fist | - |
 | 38 | - | .8 small again (2 x Taro), hooked over him / none / in the fist, drips | - |
 | 39 | - | .8 / none / fist cracks open, rings ONCE | - |
-Taro: teal coat; horse only in 12b; no lantern after 28; tears from 26 on; breath cloud always (out for 0.6 s in 31c).
+Taro: teal coat; horse only in 12a; no lantern after 28; tears from 26 on; breath cloud always (out for 0.6 s in 31c).
 
-## Part A (composer SA): 1-12a, the street
+## Part A (composer SA): 1-11, 13a-16, the street
 **1** (2.7) HOOK, key-I1. L01. FRAME 0 as the key: the hollow head hangs lower than on the painting, beside her cheek, almost touching; Mio stiff, eyes wide, looking to the side at it without turning her head. x.cues.stepHit (0.0): the last crunch, 3 px shake, snow still falls off its neck. 0.4-1.3 s its icicle claws open slowly beside her cheek, a finger's width away. Her breath cloud trembles out; the flakes from it are drawn into the hole. Push 5 % on the two faces. MUST: a giant thing of ice and dead faces hangs over a girl who doesn't dare turn round.
 **2** (3.5) FEET. L02 "When Mio walks, it walks. When she stops, it stops." Boots walk 4 steps (0.42 s each); 4 f after each boot a huge print sinks in behind it by itself, snow bursts. On "stops" (first) she stops; the next print stops HALF PRESSED, its edge trembling, one crumb rolls in. HOLD 0.6 s. MUST: understood without sound.
 **3** (2.7) HOOK's framing, thing closer. L03. 0-0.35 a gust sweeps from the left: snow streams off the thing and it is GONE: empty street, two deep last prints behind her. 0.35-1.3 nothing (Mio's eyes search). From 1.3 new flakes hit something and stay: first the snow caps, then icicles, claws, then the masks, 40 px closer than before. MUST: it is there even when you can't see it.
@@ -46,10 +46,10 @@ Taro: teal coat; horse only in 12b; no lantern after 28; tears from 26 on; breat
 **9b** (1.0) PALM. Huge: behind clear ice, amber light passes; a human hand slaps against the ice from the inside (at 0.25, 4 px shake), fingers slide a little, light goes on, dark. MUST: a person's hand, INSIDE.
 **10** (2.8) LONG. L10. Huge prints, one after the other away from us, the light swings above them; the thing gets smaller. Mio breathes out a long cloud, shoulders drop. From the edges it gets dark round her (mood lantern -> night).
 **11** (3.4) CORNER. L11. She smiles, tired. The light reaches the corner, stops (on "But"), 0.5 s nothing, then turns LEFT ("left"). Her smile goes, eyes wide, mouth open on "her street". Push on her face.
-**12a** (1.2) BELLB. L12 begins. The bell at her belt, close, swings, rings (x.cues.bells). She has started to breathe fast: the hem moves.
 
-## Part B (composer SB): 12b-27, her street, the house
-**12b** (3.2) WINDOW. L12. Warm room. Taro on tiptoe, horse on the sill hops with him; on "her light" he wipes the glass; in the black window a small light comes nearer, step by step, too high for a girl. He hops: she's coming! MUST: that's not her.
+## Part B (composer SB; 13a-16 belong to SA): 12a, 12b, 17-27, the house
+**12a** (3.4) WINDOW. L12 "Her little brother is home alone. He's waiting for her light". Warm room. Taro on tiptoe, horse on the sill hops with him; on "her light" he wipes the glass; in the black window a small light comes nearer, step by step, too high for a girl. He hops: she's coming! MUST: that's not her.
+**12b** (1.0) BELLB. L12 "and her bell." Close: the bell at her belt swings and rings (x.cues.bells). She has started to breathe fast: the hem moves.
 **13a** (1.2) KNOWS. L13 "Never walk behind it, Grandma said." Her face: she knows she must not. Eyes from the light to the ground and back.
 **13b** (2.0) AFTER. L13 "Mio runs after it." She runs into the row of huge prints, away from us, scarf flying, bell ringing with every step.
 **14a** (1.7) ABOVE. L14. From above: her small boot goes into a huge print, then into the next; her own prints vanish inside them.
