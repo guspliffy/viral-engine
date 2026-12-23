@@ -22,7 +22,7 @@ const field = (t) => { const F = FP.VIEWS.LAST.field; let s = ""; for (let r = 0
 const BG = { SHORE: "lamp", LISTEN: ["lamp", "dark", 0], FIND: "dawn", HOLD: "dawn", LAST: "dawn", HOLE: "dawn" }, sizes = {};
 export function frame(view, t, o = {}) {
   FY.resetIds(); FY.mood(...[o.mood ?? BG[view] ?? "lamp"].flat()); let S, kb;
-  if (o.boat !== undefined) S = SH.boats(o.boat, t, o); else S = SH.shore(view, t, o); const C = S.cam ?? {}, g = (tr, b) => (tr && b ? `<g transform="${tr}">${b}</g>` : b), who = o.boat !== undefined || o.empty ? "" : (PPL[view]?.(o.p) ?? "");
+  if (o.boat !== undefined) S = SH.boats(o.boat, t, o); else S = SH.shore(view, t, o.sea?.u > 0.5 ? { ...o, alone: true } : o); const C = S.cam ?? {}, g = (tr, b) => (tr && b ? `<g transform="${tr}">${b}</g>` : b), who = o.boat !== undefined || o.empty ? "" : (PPL[view]?.(o.p) ?? "");
   const q = o.sea ? SH.closeSea(t, o.sea) : null, ppl = q ? PPL.SHORE({ sink: q.sink, tilt: q.tilt, noDad: o.sea.u > 0.8 }) : who; kb = Math.round((S.back.length + S.mid.length + S.front.length + S.light.length + (q ? q.back.length + q.front.length : 0)) / 1024);
   const b = S.back + (view === "LAST" && !o.empty ? g(C.field, field(t)) : "") + S.mid + (view === "FIND" ? ((c) => `<g transform="translate(${c.x} ${c.y}) rotate(${c.ang})"><path d="M-300 0H40" stroke="${E.ink}" stroke-width="44"/><path d="M-300 0H40" stroke="${M.cedar}" stroke-width="32"/><ellipse cx="110" cy="0" rx="84" ry="66" fill="none" stroke="${M.cedar}" stroke-width="34"/></g>`)(S.at("carry")) : "") + (q ? q.back : "") + g(C.nami, ppl) + S.front + (q ? q.front : "") + `<g style="mix-blend-mode:screen">${S.light}</g>`;
   return { body: FY.defs() + b + FY.grade() + FY.vignette() + FY.grain(1), kb };
