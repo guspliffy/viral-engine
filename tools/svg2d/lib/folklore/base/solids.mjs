@@ -37,6 +37,14 @@ export function stool(o = {}) {
   const bk = mv(Ry(yaw), [0, 0, -0.45]);
   return { id: o.id ?? "stool", top: y, z: (cam) => cam.z([X + bk[0], y, Z + bk[2]]), sign: blockSign(L), inside: () => 0, svg: (cam) => legs.slice().sort((a, b) => cam.z(a.c) - cam.z(b.c)).map((B) => blockSvg(B, { ...c, f: mixc(c.f, c.d, 0.35) }, cam, { edge: false })).join("") + blockSvg(seat, c, cam) };
 }
+// a flight of n steps along the yaw direction; the first riser stands at z0 (hh in front of pos). down: it leads down from the top landing at pos
+export function stairs(o = {}) {
+  const { pos = [0, 0, 0], yaw = 0, n = 4, rise = 0.42, run = 0.9, z0 = 0.3, w = 3 } = o, c = o.colours ?? WOOD, M = Ry(yaw), at = (y, z) => add(pos, mv(M, [0, y, z])), L = [];
+  for (let j = 1; j <= n; j++) { const top = (o.down ? n - j + 0 : j) * rise, za = z0 + j * run, zb = j === n ? za + run + 0.5 : za + run; if (top > 0.01) L.push(block(at(top / 2, (za + zb) / 2), w, top, zb - za, yaw)); }
+  if (o.down) L.unshift(block(at(n * rise / 2, (z0 + run) / 2 - 0.7), w, n * rise, z0 + run + 1.4, yaw));
+  const f = mv(M, [0, 0, 1]);
+  return { id: o.id ?? "stairs", z: (cam) => (cam.z(f) > 0 ? -50 : -50), sign: () => 0, inside: blockIn(L), blocks: [], steps: L, svg: (cam) => L.slice().sort((p, q) => cam.z(p.c) - cam.z(q.c)).map((B) => blockSvg(B, c, cam)).join("") };
+}
 const round = (at, T, M = Ry(0)) => T.map(([y, r]) => ({ c: add(at, mv(M, [0, y, 0])), a: mv(M, [r, 0, 0]), b: mv(M, [0, 0, r]) }));
 const eggs = (R, cam) => R.map((q) => { const c = cam.px(q.c), a = cam.dir(q.a), b = cam.dir(q.b), k = cam.k; return Array.from({ length: 34 }, (_, i) => { const t = Math.PI * 2 * i / 34; return [c[0] + (a[0] * Math.cos(t) + b[0] * Math.sin(t)) * k, c[1] + (a[1] * Math.cos(t) + b[1] * Math.sin(t)) * k]; }); });
 export function pot(o = {}) {   // handles stick out along the pot's own left and right

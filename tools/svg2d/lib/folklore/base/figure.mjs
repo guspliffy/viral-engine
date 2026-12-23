@@ -169,6 +169,8 @@ function ringSolid(id, st, R, cam, o = {}) {
   const inside = (p) => { let v = 0; for (const q of Q) { const d = sub(p, q.c), n = unit(cross(q.b, q.a)); if (Math.abs(dot(d, n)) > (o.gap ?? 0.14)) continue; const x = dot(d, q.a) / q.wl / q.wl, z = dot(d, q.b) / q.dl / q.dl, r = Math.hypot(x, z); if (r < 1) v = Math.max(v, (1 - r) * Math.min(q.wl, q.dl)); } return v; };
   return { id, st, sign, inside, near, depth: (p) => cam.z(p) - zAt(p), rim: (p) => { const s = cam.px(p), c = cam.px(ringBy(p).c), q = ringBy(p); return Math.abs(s[0] - c[0]) / cam.k / Math.hypot(q.ha[0], q.hb[0]); }, z: Q.reduce((a, q) => a + q.z, 0) / Q.length };
 }
+// how deep a point lies in somebody's legs or skirt (hh, 0 = outside)
+export const inLower = (st, p) => { const cam = camera({ x: 0, y: 0, k: 100 }); return Math.max(0, ...st.P.lowerSets(st).map((R) => ringSolid("lower", st, R, cam, { gap: 0.2 }).inside(p))); };
 function headRings(st) { const s = solved(st), r = 0.5 * (st.P.headSize ?? 1); return [-0.7, -0.35, 0, 0.35, 0.7].map((v) => { const w = Math.sqrt(1 - v * v) * r; return { c: add(s.J.head, mv(s.Rh, [0, v * r, 0])), a: mv(s.Rh, [w * 0.82, 0, 0]), b: mv(s.Rh, [0, 0, w * 0.9]) }; }); }
 
 // ---------- legs and feet
@@ -233,7 +235,7 @@ export function scene(people, solids = [], cam) {
         const f = pass.get(j)?.[i] ?? signOf(it, q.p, mine && !farSide ? 0.24 : 0); if (f < 0 && mine && !farSide && !it.multi && it.solid && it.solid.sign(q.p, 0.24, -0.1) === 0) return; if (!f) return; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j);
       });
       if (braid > lo && braid < hi) { hi = braid; any = true; } if (!any) return;
-      if (lo >= hi && items[hi].id.endsWith(".lower") && items[lo].own === items[hi].own) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the torso decides
+      if (lo >= hi && items[lo].own && items[lo].own === items[hi].own && /\.(lower|torso)$/.test(items[hi].id) && /\.(lower|torso)$/.test(items[lo].id)) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the part that lies on top decides
       if (lo >= hi) { notes.push({ kind: "LAYER", who: `${st.P.id}.${S}`, text: `at ${q.v.toFixed(2)} in front of ${items[lo].id} but behind ${items[hi].id}`, v: 1 }); slot[i] = [lo + 1, lo + 1]; } else slot[i] = [lo + 1, hi];
     });
     // as few pieces as possible: neighbours share one place in the pile as long as all of them allow it; inside the allowed range the depth decides
