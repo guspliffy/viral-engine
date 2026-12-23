@@ -57,7 +57,7 @@ function s1(x) {
   const s = x.s, t = x.t, K = [[0, 0], [.4, 1, 1.6]], g = (l) => dragged(s, K, l), k = 1.08 * V.CUT.people.witch[2], hd = (u) => [270 + 26 * dragged(u, K, .2), 676 + 8 * dragged(u, K, .2)];
   return cutCam({ t, z: lerp(1, 1.045, s / x.d), at: [600, 1000], set: { marks: 0, dust: .5 * seg(s, .4, .8) },
     witch: (S) => { const i = 7 * g(0), a = Math.min(6, Math.floor(i)), p = words(S, "TOMORROW", a), q = words(S, "TOMORROW", a + 1), tip = mixV(p, q, i - a), [hx, hy] = hd(s);
-      const w = witch("read", { x: hx, y: hy, k, t, tip: [tip[0], tip[1] + 3], yaw: lerp(22, 34, g(.12)), roll: lerp(13, 19, g(.15)), fall: [.95, .3], fing: { dust: .4 + .6 * seg(s, .4, .7), ang: -20 }, mouth: 1.1, points: { look: [lerp(-.1, .7, g(.05)), .55] }, trail: trailOf(hd, s), breath: Math.sin(t * 1.4) });
+      const w = witch("read", { bone: 1, x: hx, y: hy, k, t, tip: [tip[0], tip[1] + 3], yaw: lerp(22, 34, g(.12)), roll: lerp(13, 19, g(.15)), fall: [.95, .3], fing: { dust: .4 + .6 * seg(s, .4, .7), ang: -20 }, mouth: 1.1, points: { look: [lerp(-.1, .7, g(.05)), .55] }, trail: trailOf(hd, s), breath: Math.sin(t * 1.4) });
       return LN.shadowUnder(hx - 330, 1530, 300, .4) + body(w) + hands(w); },
     kids: () => { const f = MV.hold.at(s + .6), [A, B] = f.people, e = seg(s, .55, .8); B.face = { ...B.face, look: [lerp(-.72, -.95, e), lerp(-.6, -.1, e)] }; return paint(f.people, camAt(MV.hold.at(.6).people[0], V.CUT.people.asha, { yaw: MV.hold.view, lt: 1 })); } });
 }
@@ -78,7 +78,7 @@ function s2(x) {
   const s = x.s, t = x.t, S = LN.lane("WORDS", t, { dust: .6 * seg(s, .2, .8) }), g = (l) => dragged(s, [[0, 0], [0, 1, .9]], l), tm = x.word("L02", 5) - x.t0, k = 372;
   const hd = (u) => { const q = dragged(u, [[0, 0], [0, 1, .95]], .2); return [240 + 34 * q, 440 + 126 * q]; }, [hx, hy] = hd(s), p = words(S, "TOMORROW", 6), q = words(S, "TOMORROW", 7), tip = mixV(p, q, g(0));
   const lk = tk(s, [[0, [-.3, .5]], [x.word("L02", 4) - x.t0, [.1, .55]], [tm, [.75, .5]], [tm + .4, [.6, .85]], [x.d, [.85, .9]]]);
-  const w = mute(() => witch("lean2", { x: hx, y: hy, k, t, tip: [900, 1356], lean: 20, yaw: 20, pitch: 8, roll: -46 + 5 * seg(s, 1.0, 1.5), fall: [0, 0], hair: .3, suck: bump((s - tm) / .7), mouth: .95 + .25 * bump((s - tm) / .8), points: { look: lk, size: 1.15 }, trail: trailOf(hd, s), breath: Math.sin(t * 1.4) }));
+  const w = mute(() => witch("lean2", { bone: .8, x: hx, y: hy, k, t, tip: [900, 1356], lean: 20, yaw: 20, pitch: 8, roll: -46 + 5 * seg(s, 1.0, 1.5), fall: [0, 0], hair: .3, suck: bump((s - tm) / .7), mouth: .95 + .25 * bump((s - tm) / .8), points: { look: lk, size: 1.15 }, trail: trailOf(hd, s), breath: Math.sin(t * 1.4) }));
   return wrap({ z: lerp(1.03, 1, seg(s, 0, 1.6)), at: [540, 1200] }, S.back + body(w) + S.mid + reachIn([-330, 1500], [tip[0], tip[1] + 4], 400, { t, ang: -24, len: 1.05, dust: 1 }) + S.front + S.light);
 }
 
@@ -108,7 +108,7 @@ function s6(x) {
   const A = words(S, "COME", 0, 2, 4), B = words(S, "TOMORROW", 0, 2, 4), off = (p, a = 1) => [p[0] - 34 * a, p[1] + 30 * a], tip = tk(s, [[0, off(A, 1.6)], [.5, off(A, 1.4)], [.76, A], [.98, A], [1.2, off(B, 1.5)], [1.54, B], [1.82, B]]), j = jolt(s, .79, .6) + jolt(s, 1.57, .32);
   // her arm goes over the ridge, comes back once more and leaves the scratch
   const m = S.mark(0), h0 = [wx + 14, 960], t1 = s < 2.61 ? tk(s, [[2.4, h0], [2.61, [wx + 40, 440]]]) : tk(s, [[2.61, [m.x0 + 16, 440]], [2.81, [m.x0, m.y0]], [2.83, [m.x0, m.y0]], [3.06, [m.x1, m.y1]], [3.18, [m.x1, m.y1]], [3.6, [m.x1 + 16, 440]]]), S1 = [t1[0] + (s < 2.61 ? -70 : 110), t1[1] - 625];
-  const w = u < 1 ? witch("fold", { x: wx - 10 - 9 * j - 52 * seg(u, .12, .46) + 150 * seg(u, .62, .95), y: wy, k, t, u, tip, hang: { tip: h0, S: [h0[0] - 70, h0[1] - 625], ang: 80 }, lean: -3 * j, fall: [.95, .35], ...(u ? {} : { roll: 15 - 10 * j, pitch: 12 - 8 * j }), points: { look: [.8 * (1 - seg(u, .1, .4)), .5] }, fing: { ang: lerp(-20, -32, seg(s, .98, 1.4)), dust: .7 } }) : null;
+  const w = u < 1 ? witch("fold", { bone: 1, x: wx - 10 - 9 * j - 52 * seg(u, .12, .46) + 150 * seg(u, .62, .95), y: wy, k, t, u, tip, hang: { tip: h0, S: [h0[0] - 70, h0[1] - 625], ang: 80 }, lean: -3 * j, fall: [.95, .35], ...(u ? {} : { roll: 15 - 10 * j, pitch: 12 - 8 * j }), points: { look: [.8 * (1 - seg(u, .1, .4)), .5] }, fing: { ang: lerp(-20, -32, seg(s, .98, 1.4)), dust: .7 } }) : null;
   const arm = u > .58 && s < 3.6 ? overRidge(reachIn(S1, t1, k, { t, ang: s < 2.61 ? 80 : 106, len: .94, dust: s > 2.8 ? .9 : 0 })) : "";
   return wrap({ z: lerp(1.12, 1.16, s / x.d) + .34 * seg(s, 2.7, 3.7), at: tk(s, [[2.6, [430, 900]], [3.7, [640, 980]]]), dx: 30 * (1 - seg(s, 2.6, 3.7)) }, S.back + (u < .2 ? LN.shadowUnder(wx - 190, 1430, 260, .3) : "") + (w ? body(w) + hands(w) : "") + arm + S.mid + S.front + S.light);
 }
@@ -154,7 +154,7 @@ function s17(x) {
   // THE ARM: always from the lower left, wrist under the word's foot. It comes at +1.1, it is the last of her that goes
   const foot = (i) => { const a = Math.min(6, Math.floor(i)); return mixV(words(S, "TOMORROW", a, 0, 7), words(S, "TOMORROW", a + 1, 0, 7), i - a); }, off = [250, 2060], q = J17.reduce((v, [a, i, d = .075]) => lerp(v, i, ease((s - a) / d)), 0);
   const go = clamp((s - 2.62) / .4) ** 1.7, rip = clamp((s - 2.92) / .3), T0 = mixV(off, foot(q), s < 1.1 ? 0 : ease((s - 1.1) / .1)), tip = rip > 0 ? tk(rip, [[0, foot(7)], [.42, [600, 1290]], [1, [-330, 560]]], (u) => u) : T0, S1 = rip > 0 ? mixV([-250, 1060], [-900, 60], rip) : [-250, lerp(1500, 1060, seg(s, 2.62, 2.92))], ang = lerp(-62, -44, q / 7) + 84 * seg(rip, 0, .6);
-  const w = s < 3.24 ? witch("drag", { x: 286 - 34 * near - 22 * on - 10 * jk, y: 838 - 6 * jk, k: k0 * 1.04 * lerp(1, 1.13, near), t, tip: s < 1.1 ? null : tip, S: S1, fing: { ang, dust: on * (1 - rip) }, u: on, up: go, kind: s < .36 ? 1 : 0, slip: s < .36 || sl >= 1 ? 0 : Math.max(.01, sl), talk: 0, smile: .3, mouth: lerp(.5, 1.3, seg(s, .45, .85)), suck: seg(s, .8, 1.2) * (.6 + .4 * Math.sin(s * 9)), fall: [1.0, .3], points: { size: lerp(1, 1.6, sl), look: [lerp(-.2, .9, on), .3] }, trail: [-14 * jk, 0] }) : null;
+  const w = s < 3.24 ? witch("drag", { bone: .45, x: 286 - 34 * near - 22 * on - 10 * jk, y: 838 - 6 * jk, k: k0 * 1.04 * lerp(1, 1.13, near), t, tip: s < 1.1 ? null : tip, S: S1, fing: { ang, dust: on * (1 - rip) }, u: on, up: go, kind: s < .36 ? 1 : 0, slip: s < .36 || sl >= 1 ? 0 : Math.max(.01, sl), talk: 0, smile: .3, mouth: lerp(.5, 1.3, seg(s, .45, .85)), suck: seg(s, .8, 1.2) * (.6 + .4 * Math.sin(s * 9)), fall: [1.0, .3], points: { size: lerp(1, 1.6, sl), look: [lerp(-.2, .9, on), .3] }, trail: [-14 * jk, 0] }) : null;
   const wide = seg(s, 2.95, 3.5), mk = clamp((s - 3.3) / .14), th = LN.marks([1108, 960, 28, 128], s > 3.3 ? 3 : 2, s > 3.3 ? mk : 1);
   return wrap({ z: s < 2.9 ? tk(s, [[0, 1.0], [.36, 1.0], [.9, 1.03], [2.6, 1.03]]) : lerp(1.03, .92, wide), at: tk(s, [[0, [900, 900]], [2.9, [900, 900]], [3.5, [380, 960]]]), dx: -56 * wide }, S.back + th + (w ? body(w) + S.mid + hands(w) : "") + S.front + S.light);
 }
