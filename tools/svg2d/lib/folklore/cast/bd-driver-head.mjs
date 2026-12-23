@@ -88,6 +88,14 @@ function expression(e) {
   const nm = typeof e === "string" ? e : e?.name ?? "calm"; if (!DRIVER_EXPR[nm]) throw new Error(`bd-driver-head: no expr "${nm}" (have ${Object.keys(DRIVER_EXPR).join(", ")})`);
   const { name: _n, ...over } = e && typeof e === "object" ? e : {}; return { ...B0, ...DRIVER_EXPR[nm], ...over };
 }
+const TUFTS = [[.55, .34, .042, 1.5], [1.25, .3, .06, 1.5], [1.95, .3, .05, 1.4], [2.75, .24, .03, 1.2], [4.3, .24, .024, 1.2], [10.0, .24, .022, -1.3], [11.3, .28, .036, -1.5], [12.2, .28, .036, -1.6]];
+function tufted(P, corners, k, s, wt, wet, a) {
+  const N = P.length, at = (i) => P[((i % N) + N) % N], pt = (v) => { const i = Math.floor(v), u = v - i, [A, B, C, D] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; return [0, 1].map((q) => .5 * (2 * B[q] + (C[q] - A[q]) * u + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * u * u + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * u ** 3)); };
+  const out = [], cor = [], T = TUFTS.map((t) => [t, t[0] - t[1], t[0] + t[1]]); for (let i = 0; i < N; i++) { if (!T.some(([, x, y]) => (i > x && i < y) || (i + N > x && i + N < y))) out.push([i, at(i)]); if (i < N - 1 && i !== 5 && i !== 6 && i !== 7 && i !== 8 && !T.some(([, x, y]) => i + .5 > x && i + .5 < y)) out.push([i + .5, pt(i + .5)]); }
+  for (const [t, x, y] of T) { const p0 = pt(x), p1 = pt(y), d = [p1[0] - p0[0], p1[1] - p0[1]], l = Math.hypot(...d) || 1, n = [d[1] / l * s, -d[0] / l * s], L = t[2] * k * (1 - .45 * wet), ln = t[3] * L, c = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2], tip = [c[0] + n[0] * L + d[0] / l * ln + wt * .8, c[1] + n[1] * L + d[1] / l * ln], fw = t[3] > 0;
+    out.push([x, p0, 1]); const m0 = [lerp(p0[0], tip[0], .55) + n[0] * L * (fw ? .1 : -.3), lerp(p0[1], tip[1], .55) + n[1] * L * (fw ? .1 : -.3)], m1 = [lerp(tip[0], p1[0], .45) + n[0] * L * (fw ? -.3 : .1), lerp(tip[1], p1[1], .45) + n[1] * L * (fw ? -.3 : .1)]; out.push([x + .01, m0], [t[0], tip, 1], [y - .01, m1], [y, p1, 1]); }
+  out.sort((u, v) => u[0] - v[0]); out.forEach((q, i) => { if (q[2] || corners.includes(q[0])) cor.push(i); }); void a; return curve(out.map((q) => q[1]), cor);
+}
 const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 1]) i++; const u = clamp((a - YAWS[i]) / (YAWS[i + 1] - YAWS[i])); return T[i].map((p, j) => [lerp(p[0], T[i + 1][j][0], u), lerp(p[1], T[i + 1][j][1], u)]); };
 const surf = (x, y) => .335 * Math.sqrt(Math.max(.04, 1 - (x / .35) ** 2)) * (1 - .26 * ((y - .08) / .5) ** 2);
 
@@ -111,10 +119,10 @@ export function driverHead(o) {
   const B = (pts, ws, c, op = 1) => brush(pts, ws.map(px), c, op);
   const lock = (p, w, col = C.hair, lead = .7) => { const N = p.length, A = [], R = []; p.slice(0, -1).forEach((q, i) => { const n = p[i + 1], b = p[Math.max(0, i - 1)], dx = n[0] - b[0], dy = n[1] - b[1], l = Math.hypot(dx, dy) || 1, h = w * k * [.46, .36][i]; A.push([q[0] - dy / l * h, q[1] + dx / l * h]); R.push([q[0] + dy / l * h, q[1] - dx / l * h]); }); const c = [...A, p[N - 1], ...R.reverse()], e = c.slice(1, -1); return fillP(curve(c, [A.length]), col) + (lead ? B(e, [.004, .5, .5, .004].map((v, i) => (i % 3 ? lw / k * lead * 1.1 : .004)).slice(0, e.length), C.ink) : ""); };
   // ---- hair: outer form with the tufts that break it
-  const cap = keyed(CAP, a), capP = cap.map((p, i) => P(p, i > 3 && i < 11 ? -.1 : -.05)), capD = curve(capP, [6, 8]);
-  let melt = ""; const tuft = (L, w) => { const v = L.map((p) => Q(p)); v[2] = [v[2][0] + wt, v[2][1]]; melt += lock([v[0], [lerp(v[0][0], v[1][0], .55), lerp(v[0][1], v[1][1], .55)], v[1]], w * 1.25, C.hair, 0); return lock(v, w, C.hair, 1); };
-  let hair = tuft([[.08, -.38, .04], [.15, -.47, .05], [.1, -.53, .08]], .12) + tuft([[-.02, -.38, .06], [.03, -.47, .07], [-.03, -.512, .09]], .1) + tuft([[.15, -.34, .06], [.27, -.44, .05], [.365, -.4, .02]], .13) + tuft([[-.14, -.32, .02], [-.27, -.385, .02], [-.375, -.32, .0]], .12) + tuft([[-.3, -.2, -.06], [-.345, -.18, -.06], [-.378, -.09, -.06]], .09) + tuft([[.3, -.2, -.06], [.345, -.17, -.06], [.38, -.08, -.06]], .09) + tuft([[-.05, -.36, -.2], [.04, -.45, -.2], [.12, -.5, -.18]], .1) + (a > 40 ? tuft([[0, -.2, -.38], [.02, -.32, -.42], [-.02, -.43, -.4]], .1) : "");
-  hair += `<path d="${capD}" fill="${C.hair}" stroke="${C.ink}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round"/>` + melt;
+  const cap = keyed(CAP, a), capP = cap.map((p, i) => P(p, i > 3 && i < 11 ? -.1 : -.05)), capD = tufted(capP, [6, 8], k, s, wt, wet, a);
+  // the outline itself breaks into tufts: each one [place on the outline 0..14, half width, length hh, lean along the outline]
+  let hair = "";
+  hair += `<path d="${capD}" fill="${C.hair}" stroke="${C.ink}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round"/>`;
   const hid = uid("h"); let hin = "";
   { const side = lit > 0 ? -1 : 1, iR = side === s ? [0, 1, 2, 3, 4, 5, 6] : [0, 13, 12, 11, 10, 9, 8], out = iR.map((i) => capP[i]), inn = iR.slice().reverse().map((i, j) => P([cap[i][0] - side * s * [.03, .1, .09, .12, .1, .13, .02][j], cap[i][1] + [0, .01, .02, .03, .06, .07, .02][j]], -.05)); hin += fillP(curve(out.concat(inn), [0, 6, 7, 13]), C.hairS, .85); }   // the shadow half of the hair
   for (const [w, ...L] of LIGHT) { const b = ballStroke(G, L, w * (1 + .5 * wet)); if (b) hin += brush(b.pts, b.ws, mix(C.hairL, "#9ab0b0", .16), .8); }
@@ -238,7 +246,7 @@ function nose(G, C, X, sh) {
     r += B([n(-.03, .218, .375), n(-.012, .232, .395), n(.012, .232, .395), n(.03, .218, .375)], [.003, .012, .012, .003], C.ink, op);
   }
   for (const sd of [-1, 1]) { const v = sd === s ? 1 - sm(28, 52, a) : 1; if (v < .05) continue; const z = pr * .02;
-    r += B([n(sd * .068, .125, .33), n(sd * (wing + .004), .165, .322 + z), n(sd * wing, .208, .33 + z), n(sd * .062, .216, .352 + z)], [.002, .0095, .0125, .004], C.ink, v);
+    r += B([n(sd * .068, .125, .33), n(sd * (wing + .004), .165, .322 + z), n(sd * wing, .208, .33 + z), n(sd * .062, .216, .352 + z)], [.002, .008, .0105, .003], C.ink, v);
     r += fillP(curve([n(sd * .028, .214, .385), n(sd * .046, .2, .378), n(sd * .066, .21, .352), n(sd * .048, .221, .365)]), mix(C.ink, C.lip, .2), v);
     r += B([n(sd * .052, .125, .345), n(sd * .058, .14, .345), n(sd * .056, .155, .35)], [.001, .005, .001], C.line, v * .7); }
   // bridge line on the dark side, from the inner corner of the eye
@@ -263,7 +271,7 @@ function mouth(G, C, X, mo, talk) {
   const lift = (u) => { const j = Math.min(N - 1.001, (clamp(u, -1, 1) + 1) / 2 * (N - 1)), i = Math.floor(j); return lerp(up[i][1], up[i + 1][1], j - i); }, wm = .135 * lerp(1, X.mw, .45);
   for (const sd of [-1, 1]) { const my = (u) => lift(sd * u * .98) - .034 - .006 * (1 - u), pt = (u, v) => F2([sd * (.012 + u * wm), my(u) + v + .03 * u * u], .012); if (sd === s && pv > .95) continue; const op = sd === s ? 1 - pv : 1;
     r += fillP(curve([pt(0, -.03), pt(.3, -.036), pt(.65, -.02), pt(1, .012), pt(.95, .024), pt(.6, .016), pt(.25, .006), pt(0, .004)], [0, 3, 7]), mix(C.hair, C.skinS, .2), .74 * op); const n = big > .3 ? 26 : 17;
-    for (let i = 0; i < n; i++) { const u = (i + .3) / n, h = hash(i * 2.7 + sd), f = .1 + u * .75; r += B([pt(u, -.036 + .02 * u + .004 * h), pt(u + .03 * f, -.014 + .012 * u), pt(u + .1 * f, .012 + .008 * h + .006 * u)], [.002, .0062, .001], i % 7 === 4 ? mix(C.grey, C.hair, .3) : C.ink, op); } }
+    for (let i = 0; i < n; i++) { const u = (i + .3) / n, h = hash(i * 2.7 + sd), f = .1 + u * .75; r += B([pt(u, -.036 + .02 * u + .004 * h + .014 * Math.max(0, 1 - u * 5)), pt(u + .03 * f, -.014 + .012 * u), pt(u + .1 * f, .012 + .008 * h + .006 * u)], [.002, .0062, .001], i % 7 === 4 ? mix(C.grey, C.hair, .3) : C.ink, op); } }
   return r;
 }
 function ages(G, C, X) {

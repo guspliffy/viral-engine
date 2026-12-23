@@ -1,6 +1,6 @@
 // Proof sheets of the driver.  node bd-driver-proof.mjs <sheet,...>  -> out/bd-2/<sheet>.svg + .jpg
 import fs from "node:fs"; import { createRequire } from "node:module";
-import * as BD from "../../legend-bd-look.mjs"; import * as DR from "./bd-driver.mjs"; import * as DH from "./bd-driver-head.mjs";
+import * as BP from "../../legend-bd-plan.mjs"; import * as BD from "../../legend-bd-look.mjs"; import * as DR from "./bd-driver.mjs"; import * as DH from "./bd-driver-head.mjs";
 const OUT = "/home/user/viral-engine/out/bd-2/", REF = "/home/user/viral-engine/storyboards/series/legend/balete-drive/design/ref/";
 const jobs = [], all = (d) => d.back + d.body + d.front + d.hands, txt = (x, y, s, z = 18) => `<text x="${x}" y="${y}" font-size="${z}" fill="#fff" font-family="sans-serif">${s}</text>`;
 const save = (name, W, H, body, sc = 1) => jobs.push({ name, W, H, sc, svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#24403f"/>${BD.defs()}${body}</svg>` });
@@ -11,6 +11,7 @@ const crop = (f, X, Y, W, H, x0, y0, z) => { const id = BD.uid("c"); return `<cl
 const S = {
   face: () => save("face", 1200, 660, crop("key-I1-v2.jpg", 0, 0, 600, 660, 480, 780, 1.1) + one({ x: 900, y: 1.1 * (1064 - 780), k: 451, yaw: 0, pitch: -6, expr: "eyesUp", sweat: .9, t: 1 })),
   views: () => { const Y = [-55, -35, -15, 0, 15, 35, 55, 75, 90, 110, 135, 180]; save("views", 1200, 620, Y.map((y, i) => one({ x: 100 + (i % 6) * 200, y: 145 + Math.floor(i / 6) * 310, k: 215, yaw: y, sweat: .5, t: 1 }) + txt(10 + (i % 6) * 200, 22 + Math.floor(i / 6) * 310, y)).join("")); },
+  I1: () => { const w = BP.TWIN.wheel, wh = `<ellipse cx="${w.x}" cy="${w.y}" rx="${w.rx}" ry="${w.ry}" fill="none" stroke="#0d1216" stroke-width="66"/><ellipse cx="${w.x}" cy="${w.y}" rx="${w.rx}" ry="${w.ry}" fill="none" stroke="#4a5557" stroke-width="50"/><path d="M0,1920V1790Q540,1700 1080,1790V1920Z" fill="#39454a" stroke="#0d1216" stroke-width="8"/>`, d = DR.driver("wheel", { expr: "eyesUp", sweat: .8, t: 1 }), z = .72; save("I1", 1200, 1000, crop("key-I1-v2.jpg", 0, 0, 600, 1000, 240, 560, z) + `<svg x="600" y="0" width="600" height="1000" viewBox="240 560 ${600 / z} ${1000 / z}">${d.back}${d.body}${d.front}${wh}${d.hands}</svg>`); console.log("wheel KB", (all(d).length / 1024).toFixed(0), JSON.stringify(d.notes)); },
   quick: () => { const P = ["wheel", "bust", "rear", "profile", "stand", "behind", "handsPast"]; save("quick", 1890, 480, P.map((p, i) => `<svg x="${i * 270}" y="0" width="268" height="480" viewBox="0 0 1080 1920">${all(DR.driver(p, {}))}</svg>` + txt(i * 270 + 8, 20, p)).join("")); },
 };
 const which = (process.argv[2] ?? "quick").split(","); for (const n of which) { BD.resetIds(); DR.resetIds(); BD.mood("night"); S[n](); }
