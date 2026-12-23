@@ -4,18 +4,18 @@
 //   ONE CALL for a shot (once per clip):   const q = stage("carryCross", { a: boy, phase: (t) => ... , state: (t) => ({ grey: 1, mud: .7 }) }, SP.VIEWS.SIDE.boy, { grip: SP.VIEWS.SIDE.cross });
 //     per frame (SC.resetIds(); SC.mood(..); resetIds() of figure.mjs first):   const r = q.draw(t);   svg += r.svg;   r.at.boy.gripR = the hand's grip in px (put the cross there), r.at.boy.wax, .mouth ... (marksOf)
 //     anchor = [x, y, k, yaw] of the plan: the HEAD lands on it, k = px per head. q.cam = the camera: cam.px(world) -> px, cam.world([x, y], z) -> a world point under a pixel
-//     options: grip [x, y] px the right hand reaches (gripB: the second person), t0 (the moment whose head sits on the anchor, 0), feetY: THE LENS: these people are 5-6 heads tall, the plan's feet stand 3-4 heads under the head; feetY pulls the figure
+//     options: grip [x, y] px the right hand reaches (gripB: the second person), bare: true (nothing of the move's own furniture: bedEdge brings a white bed), t0 (the moment whose head sits on the anchor, 0), feetY: THE LENS: these people are 5-6 heads tall, the plan's feet stand 3-4 heads under the head; feetY pulls the figure
 //       together below the chest as a camera at head height sees it (head and shoulders unchanged, legs smaller; never below 45 %): use it wherever feet have to be in the picture. r.at is already bent. Without it the feet lie under the frame.
 //   Any BASE move too:  stage("table", { a: boy }, anchor), "dig", "eat", "bedEdge", "wake", "walk" ... with o.state / o.stateB.
 //   THE CROSS IN THE HAND: every move that holds it takes o.cross = false (nothing drawn) | true (a plain stand-in) | (g) => svg, g = { x, y (centre), h (px), ang (deg), grip: [x, y], t }: give A5's cross here, so it lies UNDER the fingers. o.h = height in heads (1.5). o.lean deg.
 //   MOVES (o.state(t) -> state of a, o.stateB of b; face in it wins; every curve you may pass is a function of t returning 0..1):
-//     carryCross { a, phase(t) = steps walked (a whole number = a foot lands: give the dead the same number), last: the step he stops at, step: hh, travel: false = on the spot, push(t): one more step, pushed; both: true = cross in both arms on the chest (12, 14); kneel: true; open(t): the hand opens (20) }
+//     carryCross { a, phase(t) = steps walked (a whole number = a foot lands: give the dead the same number), last: the step he stops at, step: hh, wide (stance, 1), lift, travel: false = on the spot, push(t): one more step, pushed; both: true = cross in both arms on the chest (12, 14); kneel: true; open(t): the hand opens (20) }
 //     offer      { a, open(t) lets go, look(t) lifts the empty hand and looks into it, turn(t) turns away (pass it eased), run(t) seconds of running away }            the tired man (5, 6)
 //     takes      { a, reach(t), close(t), asleep(t), sack: true }                her brother with the sack (5, 6)
 //     handsBehind{ a, squeeze(t), shrink(t) }                                      (3, 4)
 //     drawCircle { a, u(t), from: deg, turns, r: hh }  kneels in the middle and turns on her knees; f.tip = the chalk's point in the world, f.deg = how far the line goes                (14, 18)
 //     reachOver  { a, lunge(t), reach(t), grab(t), pull(t), tremble }           GRAB (20, 21): front foot stays, only the arm goes out
-//     fromBehind { a, up(t), shake }                                              SHOULDER (19)      lookHand { a, u(t) }  DAWN (22)
+//     fromBehind { a, up(t), shake, hand "L" | "R" }                                              SHOULDER (19)      lookHand { a, u(t) }  DAWN (22)
 //     sitUpLane  { a, u(t), look(t) }                                              he sits up in the lane (23A)
 //     flyHug     { a: girl, b: boy, run(t), hug(t), fall(t), laugh(t) }         (23B) yaw = the way she flies (default 60 = the plan); heads side by side, cheek 1 | -1; stage(..., { who: 1 }) puts HIS head on the anchor at t 0; falling moves both heads 1.9 hh on: let the camera follow (SP.cam d)
 //     walkOut    { a, phase(t), last, look(t) }                                    (27) awake, from behind, looks back over his shoulder
@@ -33,9 +33,10 @@ import { kneelTall } from "../moves-pair.mjs";
 import { grab, inHand, hump } from "../moves-things.mjs";
 import { rod } from "../things.mjs";
 import { onThigh } from "../moves-ground.mjs";
-import { taperLine, lineW, path, INK, f1, mixc } from "../limbs.mjs";
+import { taperLine, lineW, path, INK, f1, mixc, HANDS } from "../limbs.mjs";
+import { handAt as handOf, SIZE as HSIZE } from "../../cast/sc-hands.mjs";
 import { blinkAt } from "../../cast/sc-heads.mjs";
-import { marksOf, SC_PEOPLE } from "./santa-compana.mjs";
+import { marksOf, greyOf, SC_PEOPLE } from "./santa-compana.mjs";
 const { M } = SC, D = Math.PI / 180, TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), SIDES = ["L", "R"];
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * u * (u * (6 * u - 15) + 10); };
 const fn = (f, d) => (typeof f === "function" ? f : f === undefined && typeof d === "function" ? d : () => f ?? d), W = (st, v) => mv(Ry(st.yaw), v);
@@ -45,9 +46,19 @@ const face = (t, seed, f) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f });
 const dress = (st, s) => { const q = typeof s === "function" ? s(st.t) : s; if (q) { const { face: f, ...r } = q; Object.assign(st, r); if (f) st.face = { ...st.face, ...f }; if ((q.grey ?? 0) > 0.6 && q.greyU === undefined && f?.blink === undefined) st.face = { ...st.face, blink: 0 }; } return st; };
 
 // ---------- the cross in a hand: one flat thing that stands upright, drawn directly under the fingers
+// THE FIST ROUND THE WOOD (F2): the base has no hand with something IN it, so a hand that holds the cross is A5's "hold" (thumb behind the wood, three lobes over it), on the same wrist, the same colour.
+// The base hand under it shrinks to a crumb (pose "wood"); its thumb is taken out again in stage() (NOTHUMB). It opens with the pose of the move (to: palm), so nothing jumps.
+HANDS.wood = { arm: 0, f: [[0.2, 0], [0.24, 0], [0.28, 0], [0.32, 0]], fw: 0.02, tw: [0.02, 0.02], n: [[[0.3, 0], [0.28, 0], [0.26, 0]], [[0.3, 0.02], [0.28, 0.02], [0.26, 0.02]]], m: Array.from({ length: 12 }, (_, i) => [0.27 - 0.1 * Math.cos(i / 12 * TAU), -0.1 * Math.sin(i / 12 * TAU)]), t: [[0.2, 0], [0.24, 0], [0.28, 0], [0.32, 0]], grip: HANDS.fist.grip };
+const NOTHUMB = /<!--wood-->(?:<path[^>]*\/>){3}/g;
+function woodHand(st, S, g) {
+  const h = st.hands[S], who = /girl/.test(st.P.id) ? "girl" : "boy", age = /^old/.test(st.P.id) ? 3 : 0, open = h.to === "palm" ? h.u ?? 0 : h.to === "fist" ? 1 - (h.u ?? 0) : h.pose === "fist" ? 0 : 1; let kept = null;
+  const make = (cam) => { if (kept?.cam === cam) return kept.H; const J = solved(st).J, a = cam.dir(h.aim), al = Math.hypot(...a), fo = cam.dir(sub(J["wrist" + S], J["elbow" + S])), fd = Math.atan2(fo[1], fo[0]) / D, ang = al > 0.12 ? Math.atan2(a[1], a[0]) / D : fd, c = Math.cos(ang * D), s = Math.sin(ang * D), t2 = cam.dir(h.thumb ?? [0, 1, 0]), v = t2[0] * s - t2[1] * c, k = 1.1 * cam.k * st.P.handLen * lerp(0.84, 1, clamp(al)) / HSIZE[who];
+    const H = handOf(who, "hold", { to: "reach", u: open, grip: cam.px(g).slice(0, 2), by: "grip", k, ang, side: Math.abs(v) > 0.06 ? Math.sign(v) : sdOf(S), fdir: Math.hypot(...fo) > 0.12 ? fd : ang, age, grey: greyOf(st, "hand"), light: cam.lt ?? 1, owner: null, w: Math.max(3, 0.0215 * cam.k) }); kept = { cam, H }; return H; };
+  st.hands[S] = { ...h, pose: "wood", to: "wood", u: 1, held: (cam) => make(cam).over + "<!--wood-->" }; return (cam) => make(cam).under;
+}
 function crossIn(st, S, g, o) {
-  if (o.cross === false) return null; const h = o.h ?? 1.5, lean = o.lean ?? 0, up = unit([0, 1, 0]), mid = add(g, mul(up, 0.28 * h)), a = add(g, mul(up, -0.22 * h)), b = add(g, mul(up, 0.78 * h));
-  return { id: "cross", by: `${st.P.id}.${S}`, ends: [[a, b]], z: (cam) => cam.z(g), sign: () => 0, inside: () => 0, svg: (cam) => { const G = cam.px(g), hp = h * cam.k, q = { x: G[0] + Math.sin(lean * D) * 0.28 * hp, y: G[1] - Math.cos(lean * D) * 0.28 * hp, h: hp, ang: lean, grip: G.slice(0, 2), t: st.t }; return typeof o.cross === "function" ? o.cross(q) : standIn(q); }, mid };
+  if (o.cross === false) return null; const thumb = o.both ? () => "" : woodHand(st, S, g), h = o.h ?? 1.5, lean = o.lean ?? 0, up = unit([0, 1, 0]), mid = add(g, mul(up, 0.28 * h)), a = add(g, mul(up, -0.22 * h)), b = add(g, mul(up, 0.78 * h));
+  return { id: "cross", by: `${st.P.id}.${S}`, ends: [[a, b]], z: (cam) => cam.z(g), sign: () => 0, inside: () => 0, svg: (cam) => { const G = cam.px(g), hp = h * cam.k, q = { x: G[0] + Math.sin(lean * D) * 0.28 * hp, y: G[1] - Math.cos(lean * D) * 0.28 * hp, h: hp, ang: lean, grip: G.slice(0, 2), t: st.t }; return thumb(cam) + (typeof o.cross === "function" ? o.cross(q) : standIn(q)); }, mid };
 }
 export function standIn({ x, y, h, ang }) { const c = Math.cos(ang * D), s = Math.sin(ang * D), P = (u, v) => [x + (u * c - v * s) * h, y + (u * s + v * c) * h, 1], w = Math.max(3, 0.013 * h), beam = (L) => `<path d="${path(L)}" fill="${M.cross}" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/><path d="${path(L)}" fill="${M.cross}"/>`, v = [P(-0.05, -0.5), P(0.048, -0.495), P(0.055, 0.5), P(-0.046, 0.495)], b = [P(-0.3, -0.27), P(0.3, -0.262), P(0.298, -0.165), P(-0.303, -0.17)];
   return beam(v) + beam(b) + taperLine([P(-0.28, -0.235), P(0, -0.225), P(0.28, -0.23)].map((p) => p.slice(0, 2)), w, { col: M.crossD }) + taperLine([P(0.03, -0.46), P(0.03, 0.1), P(0.035, 0.45)].map((p) => p.slice(0, 2)), w, { col: M.crossL }) + [[-0.07, -0.3, 0.07, -0.14], [0.07, -0.3, -0.07, -0.14]].map((q) => taperLine([P(q[0], q[1]), P(q[2], q[3])].map((p) => p.slice(0, 2)), w * 2.6, { a: 0, b: 0 }) + taperLine([P(q[0], q[1]), P(q[2], q[3])].map((p) => p.slice(0, 2)), w * 1.4, { a: 0, b: 0, col: M.rope })).join(""); }
@@ -58,7 +69,7 @@ const palmUp = (st, S, p, o = {}) => within(st, S, { p, aim: W(st, [-sdOf(S) * 0
 
 // ---------- one gait for all: a whole number = a foot lands, so the living and the dead step together
 export function gait(P, p, o = {}) {
-  const L = P.hip - P.ankle, s = o.step ?? (o.awake ? 0.62 : 0.4) * L, last = o.last ?? 1e9, land = (n) => clamp(n, 0, last) * s, n0 = Math.floor(p + 1e-9), u = p - n0, c = (n) => (land(n) + land(n - 1)) / 2, z = lerp(c(n0), c(n0 + 1), last < 1e8 || p < 1 ? u : u), v = clamp((u - 0.1) / 0.82), e = v * v * (3 - 2 * v), wd = P.hw * (o.awake ? 0.8 : 1), feet = {};
+  const L = P.hip - P.ankle, s = o.step ?? (o.awake ? 0.62 : 0.4) * L, last = o.last ?? 1e9, land = (n) => clamp(n, 0, last) * s, n0 = Math.floor(p + 1e-9), u = p - n0, c = (n) => (land(n) + land(n - 1)) / 2, z = lerp(c(n0), c(n0 + 1), last < 1e8 || p < 1 ? u : u), v = clamp((u - 0.1) / 0.82), e = v * v * (3 - 2 * v), wd = P.hw * (o.awake ? 0.8 : 1) * (o.wide ?? 1), feet = {};
   const lead = o.lead ?? "R", of = (n) => (((n % 2) + 2) % 2 ? lead : lead === "R" ? "L" : "R");
   for (const S of SIDES) { const sw = of(n0 + 1) === S, a = land(sw ? n0 - 1 : n0), b = land(n0 + 1), go = sw ? Math.abs(b - a) : 0, fz = sw ? lerp(a, b, e) : a, up = sw && v > 0 && v < 1 ? Math.sin(Math.PI * v) : 0, back = clamp((z + 0.1 * s - fz) / (0.75 * s + 1e-6)); feet[S] = { ball: [sdOf(S) * wd, (o.lift ?? (o.awake ? 0.075 : 0.05)) * L * up * Math.min(1, go / s), fz + 0.47 * P.foot], pitch: (o.awake ? 34 : 22) * back * back * (3 - 2 * back), planted: up < 1e-3, flat: true, yaw: sdOf(S) * 8 }; }
   let y = P.hip - 0.016; for (const S of SIDES) { const a = footFrame(feet[S], P).ankle, dz = a[2] - z - (o.fwd ?? 0), r = (P.thigh + P.shin) * 0.988; y = Math.min(y, a[1] + Math.sqrt(Math.max(0.2, r * r - dz * dz)) - (y - a[1] > r ? 0 : 0.004)); }
@@ -70,7 +81,7 @@ const onSpot = (feet, z) => Object.fromEntries(Object.entries(feet).map(([S, f])
 export function carryCross(o) {
   const a = o.a, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), T = S === "R" ? "L" : "R", ph = fn(o.phase, 0), push = fn(o.push, 0), open = fn(o.open, 0), K = o.kneel ? kneelTall(P, 12, 1.4) : null;
   return { id: "carryCross", fast: true, dur: o.dur ?? 4, at(t) {
-    const { yaw, pos, X } = place(o), p = ph(t), pu = push(t), G = gait(P, p + pu, { step: o.step, last: o.last, lead: o.lead }), sl = Math.sin(t * 1.15 + 0.7), bob = Math.cos(TAU * (p + pu)) * clamp((p + pu) * 3), jolt = hump(pu) * 1, w = G.sway;
+    const { yaw, pos, X } = place(o), p = ph(t), pu = push(t), G = gait(P, p + pu, { step: o.step, last: o.last, lead: o.lead, wide: o.wide, lift: o.lift }), sl = Math.sin(t * 1.15 + 0.7), bob = Math.cos(TAU * (p + pu)) * clamp((p + pu) * 3), jolt = hump(pu) * 1, w = G.sway;
     const st = standing(a, { t, yaw, pos: o.travel === false || K ? pos : add(pos, X([0, 0, G.z])), face: face(t, 2, { expr: "asleep", blink: 0 }), pose: { ...(K ? { ...K } : { root: [-0.05 * w, G.y, 0.02], feet: onSpot(G.feet, G.z) }), roll: -1.8 * w, pitch: 2 + 5 * jolt, bend: 5 + 1.2 * sl - 7 * jolt, side: 1.6 * w + 0.8 * sl, twist: -sd * -7, head: { nod: 9 + 2.2 * bob + 2 * sl + 9 * jolt, tilt: 4 + 2.4 * w + 1.5 * sl, yaw: -sd * 5 }, legPole: [0.12, -0.3, 1], breath: Math.sin(t * 1.35), breathAmp: 0.022 } });
     if (o.travel !== false && !K) for (const Q of SIDES) st.pose.feet[Q].planted = G.feet[Q].planted;
     dress(st, o.state); const J = solved(st).J, l = P.ua + P.fa; let g = null, solids = [];
@@ -151,12 +162,12 @@ export function reachOver(o) {
 }
 // ---------- 7  from behind her shoulder: the hand comes up, shaking      8  she looks into her hand: nothing
 export function fromBehind(o) {
-  const a = o.a, P = a.prop, U = fn(o.up, 1);
+  const a = o.a, P = a.prop, U = fn(o.up, 1), H = o.hand ?? "R", T = H === "R" ? "L" : "R", sd = sdOf(H);
   return { id: "fromBehind", fast: true, dur: o.dur ?? 3, at(t) {
     const { yaw, pos, X } = place(o), u = U(t), k = (o.shake ?? 1) * u * 0.013, d = [Math.sin(t * 39) * k, Math.sin(t * 33 + 2) * k, 0];
-    const st = standing(a, { t, yaw, pos, stance: P.hw * 1.2, face: face(t, 3, { expr: "holdBreath" }), pose: { root: [0, P.hip - 0.02, 0.05 * u], pitch: 2 * u, bend: 3 * u, twist: 14 * u, head: { nod: 1, yaw: -10 * u, tilt: 1.5 }, breath: Math.sin(t * 2.4), breathAmp: 0.03, breathSh: 0.045 } }); dress(st, o.state);
-    const J = solved(st).J, r = within(st, "R", { p: add(o.grip ?? add(J.shoulderR, X([0.1, 0.02, (P.ua + P.fa + 0.2) * 0.95])), d), aim: X([0.1, 0.12, 1]), palm: X([0.8, -0.6, 0]), pose: "palm", pole: [0.75, -0.8, 0] }), h = hanging(st, "R"); if (u < 1) blendReach(st, "R", h, r, u, { arc: 0.05, via: X([-0.08, 0, 0.05]) }); else reach(st, "R", r.p, r);
-    hang(st, "L", { fwd: 0.02, bend: 0.3 }); return { people: [st], solids: [], grip: r.p, track: J.pelvis };
+    const st = standing(a, { t, yaw, pos, stance: P.hw * 1.2, face: face(t, 3, { expr: "holdBreath" }), pose: { root: [0, P.hip - 0.02, 0.05 * u], pitch: 2 * u, bend: 3 * u, twist: -sd * 14 * u, head: { nod: 1, yaw: sd * 10 * u, tilt: 1.5 }, breath: Math.sin(t * 2.4), breathAmp: 0.03, breathSh: 0.045 } }); dress(st, o.state);
+    const J = solved(st).J, r = within(st, H, { p: add(o.grip ?? add(J["shoulder" + H], X([-sd * 0.1, 0.02, (P.ua + P.fa + 0.2) * 0.95])), d), aim: X(H === "L" ? [0.6, 0.45, 0.7] : [0.1, 0.12, 1]), palm: X([-sd * 0.8, -0.6, 0]), pose: "palm", pole: [0.75, -0.8, 0] }), h = hanging(st, H); if (u < 1) blendReach(st, H, h, r, u, { arc: 0.05, via: X([sd * 0.08, 0, 0.05]) }); else reach(st, H, r.p, r);
+    hang(st, T, { fwd: 0.02, bend: 0.3 }); return { people: [st], solids: [], grip: r.p, track: J.pelvis };
   } };
 }
 export function lookHand(o) {
@@ -193,9 +204,9 @@ export function flyHug(o) {
     const K = kneelTall(pa, 4, 1.15), z = lerp(-from, -gap, r), st2 = 2.1 * r * Math.PI, runF = Object.fromEntries(SIDES.map((S) => { const k = Math.sin(st2 + (S === "L" ? 0 : Math.PI)), cz = Math.cos(st2 + (S === "L" ? 0 : Math.PI)); return [S, { ball: [sdOf(S) * pa.hw, 0.04 + 0.34 * clamp(-cz) + 0.02, 0.62 * k + 0.2], planted: false, pitch: 20 + 40 * clamp(-k), flat: false }]; })), feet = Object.fromEntries(SIDES.map((S) => [S, { ...K.feet[S], ball: L3(runF[S].ball, K.feet[S].ball, land), pitch: lerp(runF[S].pitch, K.feet[S].pitch, land), planted: false }]));
     const a = standing(A, { t, yaw, pos: C([0, 0, z]), face: face(t, 3, { expr: { from: "relief", to: "laughCry", u: Math.max(land, h) } }), pose: { root: [-q * 0.16 * Math.max(h, land * 0.6), lerp(pa.hip - 0.2 - 0.06 * Math.cos(st2 * 2), K.root[1], land) + 0.22 * hump((r - 0.4) / 0.6), 0.06 * land], pitch: lerp(12, 7, h) + 8 * hump(land) + 1.5 * ha, bend: 6 + 4 * h, side: -q * 3 * h, feet, legPoles: Object.fromEntries(SIDES.map((S) => [S, L3([sdOf(S) * 0.1, -0.3, 1], K.legPoles[S], land)])), head: { nod: -8 + 6 * h, tilt: -q * 9 * h, yaw: -q * 20 * h }, breath: Math.sin(t * 5), breathAmp: 0.02 } });
     const ja = solved(a).J;
-    for (const S of SIDES) { const sd = sdOf(S), Y = (v) => W(a, v), Z = (v) => W(b, v), hr = Math.sin(st2 + (S === "L" ? Math.PI : 0)), h0 = hanging(a, S, { fwd: 0.2 + 0.4 * hr * (1 - land), bend: 0.6 }), op = within(a, S, { p: add(ja["shoulder" + S], Y([sd * 0.42, 0.22, 1.1])), aim: Y([sd * 0.15, 0.15, 1]), palm: Y([-sd, 0, 0.1]), pose: "palm", pole: [0.9, -0.5, 0] }), g = surf(b, pb.shoulder + 0.06, -sd * (sd === q ? 122 : 150), 0.18), c = within(a, S, { p: g.p, aim: Y([-sd * 0.8, 0.05, 0.55]), palm: mul(g.n, -1), pose: "chest", pole: [0.95, 0.15, 0] }), o1 = sm(0, 0.64, r);
+    for (const S of SIDES) { const sd = sdOf(S), Y = (v) => W(a, v), Z = (v) => W(b, v), hr = Math.sin(st2 + (S === "L" ? Math.PI : 0)), h0 = { ...hanging(a, S, { fwd: 0.42 + 0.12 * hr * (1 - land), bend: 0.6 }), pole: [0.95, -0.7, -0.1] }, op = within(a, S, { p: add(ja["shoulder" + S], Y([sd * 0.42, 0.22, 1.1])), aim: Y([sd * 0.15, 0.15, 1]), palm: Y([-sd, 0, 0.1]), pose: "palm", pole: [0.9, -0.5, 0] }), g = surf(b, pb.shoulder + 0.06, -sd * (sd === q ? 122 : 136), 0.18), c = within(a, S, { p: g.p, aim: Y([-sd * 0.8, 0.05, 0.55]), palm: mul(g.n, -1), pose: "chest", pole: [0.95, 0.15, 0] }), o1 = sm(0, 0.7, r);
       if (h <= 0) blendReach(a, S, h0, op, o1, { arc: 0.05 }); else if (h < 1) blendReach(a, S, op, c, h, { arc: 0.05, via: Y([sd * 0.22, 0, 0]) }); else reach(a, S, c.p, c);
-      const k0 = within(b, S, { p: add(solved(b).J["shoulder" + S], Z([sd * 0.72, -0.3, 0.95])), aim: Z([sd * 0.25, 0.2, 1]), palm: Z([-sd * 0.8, 0.4, 0]), pose: "palm", pole: [0.9, -0.6, -0.2] }), g2 = surf(a, sd === q ? pa.shoulder - 0.36 : pa.hip + 0.62, 180 + sd * 20, 0.1), k1 = within(b, S, { p: g2.p, aim: Z([-sd * 0.95, 0.1, 0.2]), palm: mul(g2.n, -1), pose: "chest", pole: [0.95, -0.35, 0] }); if (h < 1) blendReach(b, S, k0, k1, h, { arc: 0, via: Z([sd * 0.42, 0, 0.1]) }); else reach(b, S, k1.p, k1); }
+      const k0 = within(b, S, { p: add(solved(b).J["shoulder" + S], Z([sd * 0.72, -0.3, 0.95])), aim: Z([sd * 0.25, 0.2, 1]), palm: Z([-sd * 0.8, 0.4, 0]), pose: "palm", pole: [0.9, -0.6, -0.2] }), g2 = surf(a, sd === q ? pa.shoulder - 0.36 : pa.hip + (sd === q ? 0.62 : 1.3), 180 + sd * (sd === q ? 20 : 60), 0.1), k1 = within(b, S, { p: g2.p, aim: Z([-sd * 0.95, 0.1, 0.2]), palm: mul(g2.n, -1), pose: "chest", pole: [0.95, -0.35, 0] }); if (h < 1) blendReach(b, S, k0, k1, h, { arc: 0, via: Z([sd * 0.42, 0, 0.1]) }); else reach(b, S, k1.p, k1); }
     if (f > 0) { const th = (o.over ?? 52) * f * f * (1.7 - 0.7 * f) + bump, piv = add(pos, X([0, 0.16, 0.2])); a.tipYaw = b.tipYaw = yaw; tip(a, piv, th); tip(b, piv, th); }
     dress(a, o.state); dress(b, o.stateB); return { people: [a, b], solids: [], track: solved(b).J.pelvis };
   } };
@@ -240,8 +251,8 @@ export function stage(name, o, anchor, q = {}) {
   if (q.feetY) { const ref = m.at(t0).people[i], J = solved(ref).J, y0 = cam.px(J.head)[1] + 1.25 * cam.k, y1 = cam.px([J.pelvis[0], 0, J.pelvis[2]])[1], cx = cam.px(J.pelvis)[0], DD = y1 - y0, mw = 0.5 * cam.k, e = 1 - Math.exp(-DD / mw), kk = clamp(((q.feetY - y0) - mw * e) / (DD - mw * e), 0.45, 1), kx = lerp(1, kk, 0.55); bend = (x, y) => { const d = y - y0; if (d <= 0) return [x, y]; const s = lerp(1, kx, clamp(d / DD) ** 0.8); return [cx + (x - cx) * s, y0 + kk * d + (1 - kk) * mw * (1 - Math.exp(-d / mw))]; }; bend.k = kk; }
   return { move: m, cam, bend, draw(t) {
     const f = m.at(t); if (own) { dress(f.people[0], o.state); if (f.people[1]) dress(f.people[1], o.stateB); } if (q.hide) for (const st of f.people) st.hide = { ...st.hide, ...q.hide };
-    const r = scene(f.people, [...f.solids, ...(q.solids?.(t, f) ?? [])], cam), at = {}; for (const st of f.people) at[st.P.id] = marksOf(st, cam); if (f.tip) at.tip = cam.px(f.tip).slice(0, 2); if (bend) for (const id in at) { if (Array.isArray(at[id])) at[id] = bend(...at[id]); else for (const n in at[id]) if (Array.isArray(at[id][n])) at[id][n] = bend(...at[id][n]); }
-    return { svg: slim(r.svg, bend), at, f, notes: r.notes };
+    const r = scene(f.people, [...(q.bare ? [] : f.solids), ...(q.solids?.(t, f) ?? [])], cam), at = {}; for (const st of f.people) at[st.P.id] = marksOf(st, cam); if (f.tip) at.tip = cam.px(f.tip).slice(0, 2); if (bend) for (const id in at) { if (Array.isArray(at[id])) at[id] = bend(...at[id]); else for (const n in at[id]) if (Array.isArray(at[id][n])) at[id][n] = bend(...at[id][n]); }
+    return { svg: slim(r.svg.replace(NOTHUMB, ""), bend), at, f, notes: r.notes };
   } };
 }
 // ---------- the same picture, fewer bytes: one path for a body instead of forty twice, straight runs thinned out; map(x, y) bends it on the way

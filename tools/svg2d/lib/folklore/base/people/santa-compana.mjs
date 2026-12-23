@@ -3,7 +3,7 @@
 //   import { makeBrother, makeIria, makeTired, makeOldIria, makeOldBrother } from ".../base/people/santa-compana.mjs";      once per film: const boy = makeBrother(), girl = makeIria();
 //   moves + the way to put somebody on an anchor of the plan (stage, camAt, lens): base/people/santa-compana-moves.mjs.   Heads and expressions: cast/sc-heads.mjs.
 //   PER FRAME: SC.resetIds(); SC.mood(...) first (all colours are read from SC.M while drawing); resetIds() of base/figure.mjs; then scene().
-//   makeX({ id, shoes: true (clogs: 5, 10, 27; the old brother always), shawl: false, coat: ... })      ids: boy girl man oldgirl oldboy (= owners in the logs; others get "x.boy")
+//   makeX({ id, shoes: true (clogs: 5, 10, 27; the old brother always), shawl: false, coat: ..., head: false (body alone), feet: { w, h ... } (bigger bare feet for a picture from the front) })      ids: boy girl man oldgirl oldboy (= owners in the logs; others get "x.boy")
 //   STATE of a person, on st (moves take it as o.state = (t) => ({ ... }), all optional):
 //     grey 0..1 (0 pink and awake, 1 ash and asleep: hands, neck, face, feet)      greyU 0..1 + greyWas 0..1: the colour as a FRONT: hands first (u 0-.25), neck (.2-.4), up over the face (.35-.95), feet last. pink coming back = grey 0, greyWas 1
 //     thin 0..1 (9, 17)   mud 0..1 (bare feet: .3 = soles and toes, .7 = to the ankle, 1 = up the shin; also the hem)   wet 0..1 (rain: dark shoulders)   snow 0..1 (old heads)
@@ -41,6 +41,7 @@ const headOf = (fn, seed) => (st, a) => {
   const q = headPose(st, a), p = a.past, fr = st.greyU !== undefined, { tears: _t, ...face } = st.face ?? {};
   return fn({ x: a.x, y: a.y, k: a.k, ...q, past: p && ((t) => { const m = p(t); return { x: m.x, y: m.y, roll: m.roll - a.roll + q.roll }; }), t: st.t ?? 0, seed, expr: "calm", owner: st.P.id, ...face, grey: st.grey ?? 0, thin: st.thin ?? 0, rim: st.rim, snow: st.snow, ...(st.lids !== undefined ? { lids: st.lids } : {}), ...(fr ? { greyFrom: "hand", greyWas: st.greyWas ?? 0, greyU: sm(0.3, 0.97, st.greyU) } : {}) });
 };
+const NOHEAD = (st, a) => ({ back: "", front: "", at: { crown: [a.x, a.y - a.k / 2], chin: [a.x, a.y + a.k / 2] } });      // head: false = the body alone (8, 25: the big face is drawn on its own and sinks)
 const FACES = { B0: { ...B0, skew: 0 }, E: EXPR, calm: "calm", fear: ["worried", "fear"], cry: ["worried", "cry"], scream: ["fear", "scream"], lie: ["calm", "kind"], happy: ["calm", "laugh"], relief: ["relief", "oldSmile"] };
 // dressed: skin and rim follow the state while the figure is drawn
 function dressed(spec, sk) {
@@ -103,7 +104,7 @@ export function makeBrother(o = {}) {
     top: { c: LINEN, marks: vestMarks(prop) }, collar: (q) => ({ ...shirtCollar(q, LINEN, sk, 0.92) }),
     arm: { widths: [0.2, 0.2, 0.175, 0.14], cloth: () => LINEN, cuff: 0, ...linenSleeve() },
     leg: { top: { h: prop.hip + 0.4, w: 0.46, d: 0.33 }, r: [0.265, 0.21, 0.185], hem: 0.7 }, legC: TROUSERS, legMarks: kneePatch,
-    foot: o.shoes ? clogs() : bareFoot(), head: headOf(boyHead, 2),
+    foot: o.shoes ? clogs() : bareFoot(o.feet), head: o.head === false ? NOHEAD : headOf(boyHead, 2),
   }, sk);
 }
 // ---------- Iria
@@ -133,8 +134,8 @@ function iria(o, old) {
     collar: (q) => ({ front: (on ? shawl(q, { c: sh(), pat: M.shawlL, zigzag: false, front: prop.hip + (old ? 0.62 : 0.6), side: prop.shoulder - (old ? 0.66 : 0.56), back: prop.hip + 0.28 }) : "") + roundCollar(q, { f: M.linen, d: M.linenD }) + (on ? knot(q, prop.shoulder - (old ? 0.36 : 0.3)) : "") + (q.st.snow > 0.2 ? snowOn(q) : "") }),
     arm: { widths: old ? [0.175, 0.18, 0.155, 0.13] : [0.16, 0.165, 0.145, 0.12], cloth: () => LINEN, cuff: 0, ...blouseSleeve, over: on ? { ...shawlArm({ get f() { return M.shawl; }, get d() { return M.shawlD; } }, "none", { to: 0.6, widths: old ? [0.21, 0.225, 0.23, 0.235] : [0.19, 0.2, 0.205, 0.21] }) } : null },
     bareLegs: true, leg: { top: { h: prop.hip + 0.1, w: 0.3, d: 0.22 }, r: [0.16, 0.135, 0.1], hem: 0.86 }, shorts: { c: RED, from: 0.3, to: 0.7, skin: 0.66, wide: 1.05 },   /* a knee that pushes out in a lunge is still under the red cloth */ legC: { get f() { return sk.f; }, get d() { return sk.s; } },
-    foot: o.shoes ?? old ? clogs({ w: 0.15, h: 0.21, ankle: 0.105, shaft: 0.1 }) : bareFoot({ w: 0.125, h: 0.17, ankle: 0.09, shaft: 0.092, up: 0.5 }),
-    head: headOf(old ? oldGirlHead : girlHead, old ? 5 : 3),
+    foot: o.shoes ?? old ? clogs({ w: 0.15, h: 0.21, ankle: 0.105, shaft: 0.1 }) : bareFoot({ w: 0.125, h: 0.17, ankle: 0.09, shaft: 0.092, up: 0.5, ...o.feet }),
+    head: o.head === false ? NOHEAD : headOf(old ? oldGirlHead : girlHead, old ? 5 : 3),
   }, sk);
 }
 const snowOn = (q) => { let s = ""; const { S, n, k, st } = q; for (let i = 0; i < 26; i++) { const f = SC.hash(i * 3.3 + 2) * 360 - 180, r = n * (0.8 + 0.19 * SC.hash(i * 1.7)); if (SC.hash(i * 9.1) > st.snow || S.seen(f, r) < 0.05) continue; const p = S.pt(f, r); s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1] - 0.05 * k)}" rx="${f1((0.02 + 0.03 * SC.hash(i)) * k)}" ry="${f1(0.016 * k)}" fill="${M.snow}"/>`; } return s; };

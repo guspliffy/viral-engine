@@ -59,8 +59,8 @@ export function chalkAt(o, s = o.u ?? 1) { const w = wayOf(o), p = w.at(clamp(s)
 // chalkIn(view, o): the line of a view where the plan has it, right size, right perspective (SIDE, SNIFF, CIRCLE.A / .B, GRAB, HEEL, DAWN); o goes on top (u, double, runs, rub ...). chalkIn(view, o, true) -> only the options, for chalkAt
 export function chalkIn(view, o = {}, only = false) {
   const [vn, sub] = view.split("."), V = { ...SP.VIEWS[vn], ...(sub ? SP.VIEWS[vn][sub] : {}) }; let q = null;
-  if (V.circle) q = { ...V.circle }; else if (vn === "GRAB") q = { through: [V.line.from, V.line.through, V.line.to], thick: 64, taper: [0.5, 1.35] }; else if (vn === "SNIFF") q = { through: [[-40, V.line.y - 10], [540, V.line.y + V.line.bow * 0.5], [1120, V.line.y - 10]], thick: 78 };
-  else if (vn === "HEEL") q = { through: [[V.lineX - 24, 790], [V.lineX, 1300], [V.lineX - 40, 1990]], thick: 96, taper: [0.55, 1.4], flat: 0.8 }; else if (V.line?.bow) q = { through: [[-40, V.line.y - 60], [540, V.line.y - V.line.bow], [1120, V.line.y - 60]], thick: 72 }; if (!q) return only ? null : ""; q = { ...q, ...o }; return only ? q : chalkLine(q);
+  if (V.circle) q = { ...V.circle }; else if (vn === "GRAB") q = { through: [V.line.from, V.line.through, V.line.to], thick: 64, taper: [0.5, 1.35] }; 
+  else if (vn === "HEEL") q = { through: [[V.lineX + 22, 790], [V.lineX + 46, 1300], [V.lineX + 6, 1990]], thick: 96, taper: [0.55, 1.4], flat: 0.8 }; else if (V.line?.bow) q = { through: [[-40, V.line.y - 60], [540, V.line.y - V.line.bow], [1120, V.line.y - 60]], thick: 72 }; if (!q) return only ? null : ""; q = { ...q, ...o }; return only ? q : chalkLine(q);
 }
 function chalkRound(w, o, u, seed, T) {   // one round: ragged band with holes that show the earth, side streaks, crumbs
   if (u <= 0.002) return ""; const rub = clamp(o.rub ?? 0), col = o.col ?? M.chalk, st = clamp(T * 0.24, 4, 13), N = max(10, min(300, round(w.len / st))), n = max(2, Math.ceil(N * u)), end = u * N, runs = (o.runs ?? []).filter((r) => (r.u ?? 0) > 0);
@@ -215,15 +215,17 @@ export function mudBits(o) {
 export function snowPatch(x, y, rx, ry, seed) { const d = blob(x, y, rx, ry, seed, 0.3, 14); return F(blob(x, y + ry * 0.16, rx * 1.01, ry * 1.04, seed, 0.3, 14), mix(M.snowD, INK, 0.35)) + F(d, M.snow) + F(blob(x + rx * 0.15, y + ry * 0.3, rx * 0.7, ry * 0.42, seed + 3, 0.25, 11), M.snowD, 0.45); }
 
 // ================================================================ THE LIGHT
+const glow = (id, S) => `<radialGradient id="${id}">${S.map(([q, c, a]) => `<stop offset="${q}" stop-color="${c}" stop-opacity="${round(a * 1000) / 1000}"/>`).join("")}</radialGradient>`;
 const flick = (t, i) => 0.9 + 0.1 * noise(t * 4.3, 31 + i * 7) + 0.06 * noise(t * 11, 57 + i * 3);
 // boneLight(flames [[x, y, k = 1] ...], { t, r = 210, a = 1, rims }): put it over place + people (screen). Hand-cut pools, they flicker each on its own
 export function boneLight(flames = SP.VIEWS.FRONT.flames, o = {}) {
-  const t = o.t ?? 0, r = o.r ?? 230, Q = [1, 0.8, 0.62, 0.44, 0.27, 0.13], g = Q.map(() => ""); flames.forEach((l, i) => { const k = (l[2] ?? 1) * flick(t, i); Q.forEach((q, j) => (g[j] += blob(l[0], l[1] + r * 0.06, r * q * k, r * q * k * 0.95, 11 + i * 3 + j, 0.09, 12))); });
-  return `<g style="mix-blend-mode:screen">${g.map((d, j) => F(d, j > 1 ? E.halo : E.flameEdge, [0.06, 0.06, 0.06, 0.07, 0.1, 0.2][j] * (o.a ?? 1))).join("")}</g>`;
+  const t = o.t ?? 0, r = o.r ?? 230, a = o.a ?? 1, id = uid("bl");      // one soft gradient for all of them: no disc edges (F2)
+  return glow(id, [[0, E.halo, 0.55 * a], [0.12, E.halo, 0.36 * a], [0.32, E.halo, 0.19 * a], [0.62, E.flameEdge, 0.07 * a], [1, E.flameEdge, 0]]) + `<g style="mix-blend-mode:screen" fill="url(#${id})">${flames.map((l, i) => { const k = (l[2] ?? 1) * flick(t, i) * r * 1.08; return `<ellipse cx="${f(l[0])}" cy="${f(l[1] + r * 0.06)}" rx="${f(k)}" ry="${f(k * 0.95)}"/>`; }).join("")}</g>`;
 }
 // warmHands([x, y], r = 170, { t, a = 1, col }): the one warm spot (frame 0 and shot 30, on cross and hand). Over people, screen
 export function warmHands(p, r = 170, o = {}) {
-  const t = o.t ?? 0, k = 0.96 + 0.05 * noise(t * 1.7, 3), c = o.col ?? E.cHalo, a = o.a ?? 1; return `<g style="mix-blend-mode:screen">` + [[1.5, 0.1], [1, 0.13], [0.62, 0.17], [0.32, 0.2]].map(([q, al], j) => F(blob(p[0], p[1], r * q * k, r * q * k * 1.08, 5 + j, 0.07, 13), j > 1 ? E.rimWarm : c, al * a)).join("") + "</g>";
+  const t = o.t ?? 0, k = 0.96 + 0.05 * noise(t * 1.7, 3), c = o.col ?? E.cHalo, a = o.a ?? 1, id = uid("wl"), R = r * 1.9 * k, e = `<ellipse cx="${f(p[0])}" cy="${f(p[1])}" rx="${f(R)}" ry="${f(R * 1.08)}" fill="url(#${id})"`;      // soft-light keeps the ink black, a breath of screen lets it glow
+  return glow(id, [[0, E.rimWarm, 0.95 * a], [0.3, mix(E.rimWarm, c, 0.5), 0.62 * a], [0.62, c, 0.24 * a], [1, c, 0]]) + `${e} style="mix-blend-mode:soft-light"/>${e} style="mix-blend-mode:screen" opacity=".17"/>`;
 }
 
 // ================================================================ THE SKY

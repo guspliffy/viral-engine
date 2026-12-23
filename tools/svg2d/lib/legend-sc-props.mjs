@@ -5,7 +5,7 @@
 //        plain wood, never a figure. at { grip (where a fist sits: .28 h below the centre), top, foot, cross (the crossing), armL, armR, beam (half width of the beam at the grip, px), on(a, b) -> a point in cross units (a across, b along; -.5 head .. .5 foot) }.   A fist that fits: k = crossK(h) (sc-hands), ang 90 deg to the lean.
 //   chalk({ x, y (CENTRE), k (px per hh), ang (0 = lies, tip right), dust 0..1, len })      thumb-long stump, ALWAYS this shape: one end broken, the tip rubbed slant.  at { tip, end }.   .27 k long
 //   waxDrop({ x, y, r (half width, px), land 0..1 (0 = it touches, .25 it spreads, 1 set), scratched 0..1 (breaks off in flakes), light, sq + ang (seen turned on a sleeve) })      on screen it is ~2 r wide and 2.7 r high with its runs
-//   waxFall({ x, y, r, v 0..1 (stretch) })      the drop in the air
+//   waxFall({ x, y, r, v 0..1 (stretch) })      the drop in the air      ·      waxHang({ x, y (the burning tip), to: [x, y], r, u 0..1 })      2: a soft run with a bead (0-.35), then it falls to `to` (1 = gone: waxDrop / cuff land takes over)
 //   bowl({ x, y (CENTRE OF THE RIM), r (half width of the rim), soup 0..1, swell 0..1 (a face goes in: the soup rises over the rim), rings 0..1, drips 0..1, who "boy" | "girl", t })      -> { back, front, svg, at: { soup, rimF } }: back -> the face -> front (the near wall and rim hide the chin)
 //   spoon({ x, y (HANDLE where the hand holds it), w (length), ang (0 = the bowl to the right), soup 0..1 })  at { bowl }  ·  shovel({ x, y (middle of the BLADE), len, ang (0 = blade down), earth 0..1 })  at { grip1 (near the blade), grip2, end }
 //   sack({ x, y (bottom centre), w })  at { neck }  ·  stick({ from (his hand), to (ground), w })  ·  bowlTower({ x, y (bottom centre), n (whole or part), r, t })  at { top }  ·  flourBoard({ c, rx, ry (the ring), ring 0..1 (drawn), prints [[x, y, r]], board true })  at { on(deg) }
@@ -55,6 +55,13 @@ export function waxDrop(o) {
     for (let i = 0; i < 9; i++) { const b = (i + 0.5) / 9, u = (sc - b * 0.82) / 0.42; if (u <= 0 || u >= 1) continue; const q = T([1.1 - b * 2.1, -0.4 + 1.1 * hash(i * 5.7)]), v = r * (0.16 + 0.16 * hash(i * 2.9)), px = q[0] + (hash(i * 7.7) - 0.15) * r * 2.6 * u, py = q[1] - r * 1.7 * u + r * 5.4 * u * u, P = cut(blob(px, py, v * 1.25, v * 0.8, 5, i * 13, 0.5, u * 5 + i)); s += `<path d="${poly(P)}" fill="${i % 2 ? M.wax : M.waxL}" stroke="${E.ink}" stroke-width="${f1(w * 0.95)}" stroke-linejoin="round"/>`; }
   }
   return { svg: s, at: { c: [x, y] } };
+}
+// the drop that comes off a burning bone (2): u 0-.35 a soft run creeps from the tip and hangs in a bead, .35-1 the bead lets go and falls to `to`. No ink round it: milk-white wax with a soft shade side, so it never looks like a cartoon tear
+export function waxHang({ x, y, to, r = 26, u = 0 }) {
+  const g = ss(0, 0.33, u), f = clamp((u - 0.35) / 0.65), edge = mix(M.waxD, E.flameEdge, 0.18), len = r * 2.3 * g, off = f > 0 ? 1 - ss(0, 0.12, f) : 1, run = (L, b) => rel([[x - r * 0.42, y - r * 0.5], [x + r * 0.42, y - r * 0.5], [x + r * 0.26, y + L * 0.45], [x + r * b, y + L], [x, y + L + r * b * 1.15], [x - r * b, y + L], [x - r * 0.24, y + L * 0.45]]), two = (d, dx) => `<path d="${d}" fill="${edge}" stroke="${mix(edge, E.ink, 0.45)}" stroke-width="${f1(Math.max(2, r * 0.1))}"/><path d="${d}" fill="${M.wax}" transform="translate(${f1(-dx)} ${f1(-dx * 0.8)})" clip-path="none" opacity=".92"/>`;
+  let s = two(run(len * lerp(0.5, 1, off), 0.24 + 0.4 * g * off), r * 0.07); if (f <= 0) return { svg: s + fl(rel(blob(x - r * 0.2, y + len, r * 0.14, r * 0.2, 6, 2)), M.waxL), at: { drop: [x, y + len] } };
+  if (f < 1) { const q = [lerp(x, to[0], f), lerp(y + len, to[1], f * f)], e = 1 + 0.5 * f, d = rel([[q[0], q[1] - r * 1.05 * e], [q[0] + r * 0.5, q[1] - r * 0.4], [q[0] + r * 0.62, q[1] + r * 0.2], [q[0], q[1] + r * 0.72], [q[0] - r * 0.62, q[1] + r * 0.2], [q[0] - r * 0.5, q[1] - r * 0.4]]); s += two(d, r * 0.07) + fl(rel(blob(q[0] - r * 0.22, q[1] - r * 0.02, r * 0.13, r * 0.2, 6, 2)), M.waxL); return { svg: s, at: { drop: q } }; }
+  return { svg: s, at: { drop: to } };
 }
 export function waxFall({ x, y, r, v = 0.6 }) {
   const e = 1 + v * 0.9, P = [[0, -1.5 * e, 1], [0.2, -0.8 * e], [0.66, -0.05], [0.72, 0.42], [0.4, 0.86], [0, 0.96], [-0.42, 0.84], [-0.72, 0.4], [-0.62, -0.08], [-0.18, -0.8 * e]].map(([a, b, z]) => z ? [x + a * r, y + b * r, 1] : [x + a * r, y + b * r]);

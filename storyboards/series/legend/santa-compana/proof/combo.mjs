@@ -14,46 +14,47 @@ import * as SP from "../../../../../tools/svg2d/lib/legend-sc-plan.mjs";
 import { lane, chalkIn, chalkLine, boneLight, warmHands } from "../../../../../tools/svg2d/lib/legend-sc-lane.mjs";
 import * as SH from "../../../../../tools/svg2d/lib/legend-sc-house.mjs";
 import * as PR from "../../../../../tools/svg2d/lib/legend-sc-props.mjs";
-import * as DD from "../../../../../tools/svg2d/lib/folklore/cast/shroud.mjs";
+import * as DEAD from "../../../../../tools/svg2d/lib/folklore/cast/shroud.mjs";
 import * as CU from "../../../../../tools/svg2d/lib/folklore/cast/sc-closeups.mjs";
-import { handAt, cuff, crossK } from "../../../../../tools/svg2d/lib/folklore/cast/sc-hands.mjs";
+import { handAt, cuff } from "../../../../../tools/svg2d/lib/folklore/cast/sc-hands.mjs";
 import { HEADS, blinkAt, soupSink } from "../../../../../tools/svg2d/lib/folklore/cast/sc-heads.mjs";
 import { resetIds } from "../../../../../tools/svg2d/lib/folklore/base/figure.mjs";
 import { SC_PEOPLE } from "../../../../../tools/svg2d/lib/folklore/base/people/santa-compana.mjs";
-import { stage } from "../../../../../tools/svg2d/lib/folklore/base/people/santa-compana-moves.mjs";
+import { stage, slim } from "../../../../../tools/svg2d/lib/folklore/base/people/santa-compana-moves.mjs";
 const V = SP.VIEWS, { clamp, lerp } = SC, u = (v) => () => v, STEP = 0.62;
 export const ease = (a, b, t) => { const v = clamp((t - a) / (b - a)); return v * v * (3 - 2 * v); };
+
+// the dead with a third of the bytes (same picture): use DD.x(...) everywhere, never DEAD.x
+const DD = Object.fromEntries(Object.entries(DEAD).map(([n, f]) => [n, typeof f !== "function" ? f : (o) => { const r = f(o); for (const s of ["back", "front"]) if (typeof r?.[s] === "string" && r[s].length > 2e4) r[s] = slim(r[s]); return r; }]));
 
 // ---------- one frame
 export function open(...mood) { SC.resetIds(); resetIds(); SC.mood(...mood); }
 export const close = (s, o = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${SC.defs()}<g transform="${SP.cam(o.cam)}">${s}</g>${SC.grade()}${SC.vignette()}${SC.grain(o.grain ?? 3)}</svg>`;
 // the cast and its stages are made once, on first use
-const cast = {}, person = (n, shoes = false) => (cast[n + shoes] ??= SC_PEOPLE[n](shoes ? { shoes: true } : {}));
+const cast = {}, person = (n, shoes = false, o = {}) => (cast[n + shoes + JSON.stringify(o)] ??= SC_PEOPLE[n]({ ...(shoes ? { shoes: true } : {}), ...o }));
 const stages = new Map(), on = (key, make) => { if (!stages.has(key)) stages.set(key, make()); return stages.get(key); };
 const rim = (side, col = "rim") => ({ rim: { col, side } });
 const wood = (o = {}) => (g) => PR.cross({ x: g.x, y: g.y, h: g.h, ang: g.ang, wax: 0.7, t: g.t, ...o }).svg;
 const at = (key, name, o, anchor, q) => on(key, () => stage(name, o, anchor, q));
 
 // ---------- FRONT: 1, 28, 29, 30 (one camera)
-// the near arm of the carrier: cross straight at us, A5's fist and sleeve. push 0..1: the cross comes at us (its own scale 1 -> 1.16)
-function crossAtUs(who, shoulder, { push = 0, grey = 1, wax = 1, cuffWax = 0.3, x, y, h, ang } = {}) {
-  const c = V.FRONT.cross, hh = (h ?? c.h) * lerp(1, 1.16, push), C = PR.cross({ x: x ?? c.at[0], y: (y ?? c.at[1]) + 40 * push, h: hh, ang: ang ?? c.lean, near: 1, wax });
-  const H = handAt(who, "holdUs", { grip: C.at.grip, by: "grip", k: crossK(hh) * 1.2, ang: -8, side: 1, grey }), w = H.at.wrist;
-  return H.under + cuff({ who, from: shoulder, via: [lerp(shoulder[0], w[0], 0.45) - 70, lerp(shoulder[1], w[1], 0.62)], to: w, k: 400, wax: cuffWax }).svg + C.svg + H.over;
+// the near arm of the carrier: cross straight at us (CU.armUs, one opaque piece from the shoulder). push 0..1: the cross comes at us (its own scale 1 -> 1.16)
+function crossAtUs(who, shoulder, { push = 0, grey = 1, cuffWax = 0.3 } = {}) {
+  const c = V.FRONT.cross; return CU.armUs({ who, shoulder, fist: [c.fist[0], c.fist[1] + 26 * push], h: c.h * lerp(1, 1.16, push), lean: c.lean, grey, cuffWax }).svg;
 }
-const frontLights = (D, t, L, warm) => L.front + boneLight(D.at.flames.map(([x, y]) => [x, y, 1]), { t }) + (warm ? warmHands(warm, 210, { t }) : "") + L.light;
+const frontLights = (D, t, L, warm, a = 0.8) => L.front + boneLight(D.at.flames.map(([x, y]) => [x, y, 1]), { t }) + (warm ? warmHands(warm, 210, { t, a }) : "") + L.light;
 export const STATES = {
   // shot 1. o: push 0..1, tilt (deg of the big face)
   FRONT1(t, o = {}) {
     open("night"); const F = V.FRONT, L = lane("FRONT", t), wk = Math.min(1, t / 0.35), tilt = o.tilt ?? lerp(-14, 10, ease(0.4, 0.9, t)), D = DD.lane({ t, view: "FRONT", walk: wk, big: { tilt }, hands: { u: o.hands ?? ease(1.2, 1.7, t) } });
-    const boy = at("F1", "carryCross", { a: person("boy"), cross: false, state: u({ grey: 1, mud: 0.8, ...rim("both") }) }, F.boy, { feetY: F.feetY, hide: { R: true } }).draw(t);
-    return close(L.back + D.back + L.mid + boy.svg + D.front + crossAtUs("boy", boy.at.boy.shoulderR, { push: o.push ?? 0 }) + frontLights(D, t, L, [500, 1500]), o);
+    const boy = at("F1", "carryCross", { a: person("boy"), cross: false, travel: false, last: 1, phase: (q) => 0.7 + 0.3 * Math.min(1, q / 0.35), step: 1, wide: 1.7, lift: 0.14, state: u({ grey: 1, mud: 0.2, ...rim("both") }) }, F.boy, { feetY: F.feetY, tilt: 0.34, hide: { R: true } }).draw(t);
+    return close(L.back + D.back + L.mid + boy.svg + CU.frontFeet({ at: boy.at.boy }).svg + D.front + crossAtUs("boy", boy.at.boy.shoulderR, { push: o.push ?? 0 }) + frontLights(D, t, L, [500, 1420], 0.62), o);
   },
   // shot 28: the other way round. o: reach 0..1 (his open hand)
   FRONT28(t, o = {}) {
     open("night"); const F = V.FRONT, L = lane("FRONT", t), D = DD.lane({ t, view: "FRONT", stop: 0, empty: { at: [330, 990], h: 262, u: 1 }, hands: { u: 1 } });
-    const girl = at("F28", "carryCross", { a: person("girl"), cross: false, state: u({ grey: 1, mud: 0.8, ...rim("both") }) }, F.girl28, { feetY: F.feetY, hide: { R: true } }).draw(t);
-    return close(L.back + D.back + L.mid + girl.svg + D.front + crossAtUs("girl", girl.at.girl.shoulderR, { cuffWax: 1 }) + CU.reachIn({ t, u: o.reach ?? 1 }).svg + frontLights(D, t, L, [500, 1500]), o);
+    const girl = at("F28", "carryCross", { a: person("girl"), cross: false, travel: false, last: 1, phase: u(1), step: 0.9, wide: 1.6, state: u({ grey: 1, mud: 0.2, ...rim("both") }) }, F.girl28, { feetY: F.feetY28, tilt: 0.34, hide: { R: true } }).draw(t);
+    return close(L.back + D.back + L.mid + girl.svg + CU.frontFeet({ at: girl.at.girl, k: 195, hem: [(girl.at.girl.footL[0] + girl.at.girl.footR[0]) / 2, 1712] }).svg + D.front + crossAtUs("girl", girl.at.girl.shoulderR, { cuffWax: 0.9 }) + CU.reachIn({ t, u: o.reach ?? 1 }).svg + frontLights(D, t, L, [500, 1420], 0.62), o);
   },
   // shot 29. o: u 0..1 of the swap, from "girl" | "boy", age 0..3, year, season
   FRONT29(t, o = {}) {
@@ -73,9 +74,10 @@ export const STATES = {
   },
   // ---------- EAR 2. o: y (it comes down 640 -> 830), suck, blow, drop 0..1, land 0..1
   EAR(t, o = {}) {
-    open("night"); const E = V.EAR, L = lane("EAR", t), D = DD.lane({ t, view: "EAR", big: { y: o.y ?? 830, ...(o.suck === undefined ? {} : { suck: o.suck, blow: o.blow ?? 0 }), slide: o.slide ?? 0 }, drip: { u: o.drop ?? 0.7, to: E.drop[1] } });
-    const boy = at("EAR", "carryCross", { a: person("boy"), cross: false, state: u({ grey: 1, ...rim("right") }) }, E.boy, { hide: { R: true, L: true } }).draw(t), arm = cuff({ who: "boy", from: [70, 1500], via: [150, 1650], to: [560, 1720], k: 600, wax: o.land ? 1 : 0, land: o.land ?? 1, waxAt: [0.5, 0] });
-    return close(L.back + D.back + L.mid + boy.svg + arm.svg + D.front + L.front + boneLight([[D.at.tip[0], D.at.tip[1], 1.6]], { t }) + L.light, o);
+    open("night"); const E = V.EAR, L = lane("EAR", t), D = DD.lane({ t, view: "EAR", big: { y: o.y ?? 830, ...(o.suck === undefined ? {} : { suck: o.suck, blow: o.blow ?? 0 }), slide: o.slide ?? 0 } });
+    const boy = at("EAR", "carryCross", { a: person("boy"), cross: false, state: u({ grey: 1, ...rim("right") }) }, E.boy, { hide: { R: true, L: true } }).draw(t), wr = [520, 1800], hand = handAt("boy", "fist", { grip: [wr[0] + 150, wr[1] + 96], k: 560, ang: 32, fdir: 30, side: 1, grey: 1 });
+    const arm = cuff({ who: "boy", from: [-70, 1540], via: [190, 1640], to: hand.at.wrist, k: 600, cap: true, wax: o.land ? 1 : 0, land: o.land ?? 1, waxAt: [0.4, -0.1] }), wax = PR.waxHang({ x: D.at.tip[0] + 6, y: D.at.tip[1] + 26, to: arm.at.wax, r: 30, u: o.land ? 1 : o.drop ?? 0.3 });      // NOTE the arm goes out of the picture at the lower edge: cuff in the picture, the cross below it
+    return close(L.back + D.back + L.mid + boy.svg + hand.svg + arm.svg + D.front + wax.svg + L.front + boneLight([[D.at.tip[0], D.at.tip[1], 1.6]], { t }) + L.light, o);
   },
   // ---------- SIDE 3. o: walk (steps), u (the dead run round), squeeze
   SIDE(t, o = {}) {
@@ -85,20 +87,20 @@ export const STATES = {
   },
   // ---------- SNIFF 4. o: sniff, talk, run 0..1 (the chalk runs)
   SNIFF(t, o = {}) {
-    open("night"); const S = V.SNIFF, L = lane("SNIFF", t), D = DD.wall({ t, x: S.wall, side: S.deadSide, bottom: 1690, faces: S.faces.map(([x, y, k, yaw], i) => ({ x, y, k, yaw, kind: [1, 0, 3][i], sniff: o.sniff ?? 0.8, talk: o.talk ?? 0 })) });
+    open("night"); const S = V.SNIFF, L = lane("SNIFF", t), D = DD.wall({ t, x: S.wall, side: S.deadSide, bottom: 1665, faces: S.faces.map(([x, y, k, yaw], i) => ({ x, y, k, yaw, kind: [1, 0, 3][i], sniff: o.sniff ?? 0.8, talk: o.talk ?? 0 })) });
     const girl = at("SNIFF", "handsBehind", { a: person("girl"), squeeze: u(1), state: u({ face: { expr: "holdBreath", look: [-0.8, 0.1] }, ...rim("left") }) }, S.girl).draw(t);
-    return close(L.back + chalkIn("SNIFF", { runs: [{ at: 0.55, u: o.run ?? 0.6 }] }) + D.back + L.mid + girl.svg + L.front + L.light, o);
+    return close(L.back + chalkIn("SNIFF", { runs: [{ at: 0.3, u: o.run ?? 0.6 }] }) + D.back + L.mid + girl.svg + L.front + L.light, o);
   },
   // ---------- EVENING 5: o: reach, step (the row of feet takes one step)
   EVE5(t, o = {}) {
     open("evening"); const S = V.EVENING, L = lane("EVENING", t), feet = DD.feetRow({ ...S.feetRow, h: 90, step: o.step ?? 0 }), grip = [560, 1215];
-    const boy = at("E5b" + (o.reach ?? 1), "takes", { a: person("boy", true), reach: u(o.reach ?? 1), close: u(0.2), sack: true, state: u({ face: { expr: "kind" } }) }, S.boy, { feetY: S.feetY, grip: [585, 1255] }).draw(t), man = at("E5m", "offer", { a: person("man"), cross: wood(), state: u({ grey: 1, mud: 0.7, wax: 0.3 }) }, S.man, { feetY: S.feetY, grip }).draw(t);
+    const boy = at("E5b" + (o.reach ?? 1), "takes", { a: person("boy", true), reach: u(o.reach ?? 1), close: u(0.2), sack: true, state: u({ face: { expr: "kind" } }) }, S.boy, { feetY: S.feetY, grip: [585, 1255] }).draw(t), man = at("E5m", "offer", { a: person("man"), cross: wood(), state: u({ grey: 1, mud: 0.3, wax: 0.3 }) }, S.man, { feetY: S.feetY, grip }).draw(t);
     return close(L.back + feet.back + L.mid + boy.svg + man.svg + L.front + L.light, o);
   },
   // shot 6. o: rise 0..1, n (evening -> night)
   EVE6(t, o = {}) {
     open("evening", "night", o.n ?? 0.4); const S = V.EVENING, L = lane("EVENING", t), top = L.at("gate.topLine"), D = DD.rise({ t, over: top, u: o.rise ?? 1 }), feet = DD.feetRow({ ...S.feetRow, h: 90 });
-    const boy = at("E6b", "takes", { a: person("boy", true), cross: wood(), reach: u(1), close: u(1), asleep: u(1), sack: true, state: u({ grey: 1 }) }, S.boy, { feetY: S.feetY, grip: [585, 1255] }).draw(t), man = at("E6m", "offer", { a: person("man"), cross: false, open: u(1), look: u(1), state: u({ mud: 0.7, face: { expr: "empty", look: [0, 0.6] } }) }, S.man, { feetY: S.feetY }).draw(t);
+    const boy = at("E6b", "takes", { a: person("boy", true), cross: wood(), reach: u(1), close: u(1), asleep: u(1), sack: true, state: u({ grey: 1 }) }, S.boy, { feetY: S.feetY, grip: [585, 1255] }).draw(t), man = at("E6m", "offer", { a: person("man"), cross: false, open: u(1), look: u(1), state: u({ mud: 0.3, face: { expr: "empty", look: [0, 0.6] } }) }, S.man, { feetY: S.feetY }).draw(t);
     return close(L.back + feet.back + L.mid + D.back + boy.svg + man.svg + D.front + L.front + L.light, o);
   },
   // ---------- WALK 9 B. o: walk (steps)
@@ -110,7 +112,7 @@ export const STATES = {
   // ---------- SHOULDER 19. o: up 0..1 (her hand)
   SHOULDER(t, o = {}) {
     open("night"); const S = V.SHOULDER, L = lane("SHOULDER", t, { stops: [[0, 99]] }), D = DD.lane({ t, view: "SHOULDER", stop: 0, hands: null });
-    const boy = at("SHb", "carryCross", { a: person("boy"), cross: wood(), state: u({ grey: 1, wax: 0.6, ...rim("both") }) }, S.boy, { grip: [450, 1260] }).draw(0), girl = at("SHg" + (o.up ?? 1), "fromBehind", { a: person("girl"), up: u(o.up ?? 1), state: u(rim("left")) }, S.girl, { grip: S.hand }).draw(t);
+    const boy = at("SHb", "carryCross", { a: person("boy"), cross: wood(), state: u({ grey: 1, wax: 0.6, ...rim("both") }) }, S.boy, { grip: [450, 1260] }).draw(0), girl = at("SHg" + (o.up ?? 1), "fromBehind", { a: person("girl"), hand: "L", up: u(o.up ?? 1), state: u(rim("left")) }, S.girl, { grip: S.hand }).draw(t);
     return close(L.back + D.back + L.mid + boy.svg + D.front + L.front + boneLight(D.at.flames.map(([x, y]) => [x, y, 1]), { t }) + girl.svg + L.light, o);
   },
   // ---------- GRAB 20, 21 A. o: u (grabHand 0..1), turn, sleeve 0..1, pull
@@ -124,13 +126,13 @@ export const STATES = {
   // ---------- DAWN 22. o: sink, lie, mist, open 0..1
   DAWN(t, o = {}) {
     open("dawn"); const S = V.DAWN, L = lane("DAWN", t), D = DD.empty({ t, u: o.sink ?? 1, lie: o.lie ?? 1, mist: o.mist ?? 0.15, ground: S.cloth });
-    const girl = at("DAWN", "lookHand", { a: person("girl"), state: u({ mud: 0.4, ...rim("right", "rimDawn") }) }, S.girl, { feetY: S.feetY, grip: S.hand }).draw(t);
+    const girl = at("DAWN", "lookHand", { a: person("girl"), state: u({ mud: 0.15, ...rim("right", "rimDawn") }) }, S.girl, { feetY: S.feetY, grip: S.hand }).draw(t);
     return close(L.back + D.back + chalkIn("DAWN") + L.mid + girl.svg + L.front + L.light, o);
   },
   // ---------- HUG 23 B. o: s (seconds of the move)
   HUGB(t, o = {}) {
-    open("dawn"); const L = lane("HUG.B", t), q = at("HUGB", "flyHug", { a: person("girl"), b: person("boy"), state: u({ mud: 0.4 }), stateB: u({ mud: 0.8 }) }, V.HUG.B.boy, { who: 1 }).draw(o.s ?? 0.8);
-    return close(L.back + L.mid + q.svg + L.front + L.light, o);
+    open("dawn"); const L = lane("HUG.B", t), q = at("HUGB", "flyHug", { a: person("girl"), b: person("boy"), state: u({ mud: 0.4 }), stateB: u({ mud: 0.8 }) }, V.HUG.B.boy, { who: 1 }).draw(o.s ?? 0.8), f = ease(0.56, 1.15, o.s ?? 0.8);      // NOTE the fall takes both heads 500 px to the right: the pair slides back while it falls, so both faces stay in the picture
+    return close(L.back + L.mid + `<g transform="translate(${Math.round(-330 * f)} ${Math.round(-70 * f)})">${q.svg}</g>` + L.front + L.light, o);
   },
   // ---------- TABLE 7 A, 24 A
   TABLE7A(t, o = {}) {
@@ -146,14 +148,14 @@ export const STATES = {
   // ---------- SOUPB 8. o: u 0..1 of the soup move
   SOUPB(t, o = {}) {
     open(...SH.moodOf("SOUPB", {})); const S = V.SOUPB, R = SH.kitchen("SOUPB", t), v = o.u ?? 0.3, q = soupSink(v, { sink: S.sink, grey0: 0.75 }), m = CU.soupMove(v), B = CU.soupBowl({ who: "boy", t, swell: m.swell, rings: m.rings, drips: m.drips }), [x, y, k, yaw] = S.face;
-    const boy = at("SB", "table", { a: person("boy"), sit: "talk", state: u({ grey: 0.75 }) }, S.face, { t0: 2 }), h = HEADS.boy({ x, y: y + q.dy, k, yaw, seed: 1, t, ...q.head });
-    void boy; return close(R.back + h.back + h.front + R.table + B.back + B.front + R.front + R.light, o);
+    const body = at("SB", "table", { a: person("boy", false, { head: false }), sit: "talk", state: u({ grey: 0.75 }) }, S.face, { t0: 2 }).draw(2).svg, h = HEADS.boy({ x, y: y + q.dy, k, yaw, seed: 1, t, ...q.head });
+    return close(R.back + h.back + `<g transform="translate(0 ${Math.round(q.dy * 0.5)})">${body}</g>` + h.front + R.table + B.back + B.front + R.front + R.light, o);
   },
   // ---------- BED 11. o: earth 0..1, smile 0..1
   BED(t, o = {}) {
     open(...SH.moodOf("BED", {})); const S = V.BED, R = SH.bedroom("BED", t, { earth: o.earth ?? 0.6, breath: 0.5 + 0.5 * Math.sin(t * 2) }), h = HEADS.boy({ x: S.boy[0], y: S.boy[1], k: S.boy[2], yaw: S.boy[3], roll: -62, grey: 0.5, expr: "asleep", seed: 1, t });
-    const girl = at("BED", "bedEdge", { a: person("girl"), up: false, state: u({ face: { expr: "relief", look: [-0.8, 0.3] } }) }, S.girl, { t0: 3 }).draw(3);
-    return close(R.back + h.back + h.front + R.front + girl.svg + CU.chalkFist({ t, at: [690, 1130], k: 285, lap: false }).svg + R.fore + R.light, o);
+    const girl = at("BED", "bedEdge", { a: person("girl"), up: false, state: u({ face: { expr: "relief", look: [-0.8, 0.3] } }) }, S.girl, { t0: 3, bare: true, hide: { L: true } }).draw(3), sh = girl.at.girl.shoulderL;      // NOTE bare: the move's own bed stays out; her left arm is A5's (chalk fist), so hide it
+    return close(R.back + h.back + h.front + R.front + girl.svg + CU.chalkFist({ t, at: [690, 1130], k: 285, lap: false, cap: true, from: sh, via: [sh[0] - 6, sh[1] + 150] }).svg + R.fore + R.light, o);
   },
   // ---------- PULL 12. o: off 0..1 (the blanket), u (his fingers close)
   PULL(t, o = {}) {
@@ -170,13 +172,13 @@ export const STATES = {
   POUR(t, o = {}) {
     open("candle", "night", 0.6); const S = V.POUR, R = SH.bedroom("POUR", t), D = DD.pour({ t, from: S.window, u: o.u ?? 1, circle: S.circle });
     const boy = at("PRb", "carryCross", { a: person("boy"), both: true, cross: wood({ earth: 0.6 }), phase: u(1.4), state: u({ grey: 1, ...rim("right") }) }, S.boy).draw(t), girl = at("PRg", "drawCircle", { a: person("girl"), u: u(o.draw ?? 0.85), from: -150, state: u({ mud: 0.1, ...rim("both") }) }, S.girl).draw(t);
-    return close(R.back + D.back + R.front + boy.svg + chalkLine({ ...S.circle, u: o.draw ?? 0.85, a0: 60, wet: false }) + girl.svg + R.fore + R.light, o);
+    return close(R.back + D.back + R.front + boy.svg + chalkLine({ ...S.circle, u: o.draw ?? 0.85, a0: 30, dir: -1, wet: false }) + girl.svg + R.fore + R.light, o);
   },
   // ---------- GLASSAIR 15. o: hand 0..1, slide px, out (she breathes out)
   GLASSAIR(t, o = {}) {
-    open("candle", "night", 0.6); const S = V.GLASSAIR, R = SH.bedroom("GLASSAIR", t), D = DD.wall({ t, x: S.wall, side: S.deadSide, faces: S.faces, hand: { at: S.hand, u: o.hand ?? 1, slide: o.slide ?? 0 }, bottom: 1700 });
-    const girl = at("GA", "handsBehind", { a: person("girl"), squeeze: u(1), shrink: u(1), state: u({ face: { expr: "fear", look: [-0.8, 0] }, ...rim("left") }) }, S.girl).draw(t), boy = at("GAb", "carryCross", { a: person("boy"), both: true, cross: wood(), phase: u(1.4), state: u({ grey: 1 }) }, S.boy).draw(t);
-    return close(R.back + boy.svg + D.back + R.front + chalkLine({ through: [[500, 1990], [560, 1760], [820, 1690], [1160, 1700]], thick: 40, wet: false }) + girl.svg + R.fore + R.light, o);
+    open("candle", "night", 0.6); const S = V.GLASSAIR, R = SH.bedroom("GLASSAIR", t), D = DD.wall({ t, x: S.wall, side: S.deadSide, faces: S.faces, hand: { at: S.hand, u: o.hand ?? 1, slide: o.slide ?? 0 }, bottom: 1670 });
+    const girl = at("GA", "handsBehind", { a: person("girl"), squeeze: u(1), shrink: u(1), state: u({ face: { expr: "fear", look: [-0.8, 0] }, ...rim("left") }) }, S.girl).draw(t);      // NOTE her brother is behind the cloth in this picture: not drawn; when she looks past them (41.9) the scene lets the cloth sink or cuts
+    return close(R.back + D.back + R.front + chalkLine({ c: [930, 1790], rx: 440, ry: 112, thick: 42, wet: false }) + girl.svg + R.fore + R.light, o);
   },
   // ---------- DOOR 27. o: look 0..1 (back over the shoulder)
   DOOR(t, o = {}) {
@@ -189,12 +191,18 @@ export const STATES = {
     return close(R.back + R.table + CU.armLift({ t, u: o.u ?? 1, turn: o.turn ?? 1, thumb: o.thumb ?? 1 }).svg + R.front + R.light, o);
   },
 };
+// GRAB, layout of key-I3: the huge planted foot low left inside the line, the shin goes up into the red skirt, she leans right in profile, a straight arm to the cross at the light wall. NOTE her body from the base ends at the waist
+// (clip), everything below is drawn big (CU.lungeSkirt + CU.grabFoot): the camera stands low beside her foot
 function grab(t, o) {
   open("night", "dawn", o.sky ?? 0); const S = V.GRAB, L = lane("GRAB", t, { u: o.sky ?? 0 }), D = DD.wall({ t, stop: o.stop, x: S.wall, side: S.deadSide, faces: S.faces, rays: { to: S.cross.at, u: o.sleeve }, turn: { to: S.girl, u: o.turn } });
   const boy = at("GRb", "carryCross", { a: person("boy"), kneel: true, cross: false, open: u(1), state: u({ grey: 0.6, ...rim("right") }) }, S.boy, { hide: { R: true } }).draw(t);
-  const girl = at("GRg" + o.pull, "reachOver", { a: person("girl"), cross: false, grab: u(1), pull: u(o.pull), state: u({ face: { expr: o.pull ? "scream" : "strain", look: [0.8, 0.2] }, ...rim("right") }) }, S.girl, { grip: [790, 1120], hide: { R: true } }).draw(t), H = CU.grabHand({ t, u: o.u, pull: o.pull, from: girl.at.girl.shoulderR });
+  const legs = globalThis.__LEGLOG; globalThis.__LEGLOG = undefined;      // the base legs are clipped away: the gates read the big foot
+  const girl = at("GRg" + o.pull, "reachOver", { a: person("girl"), cross: false, grab: u(1), pull: u(o.pull), state: u({ face: { expr: o.pull ? "scream" : "strain", look: [0.8, 0.1] }, ...rim("right") }) }, S.girl, { grip: [760, 930], hide: { R: true, L: true } }).draw(t); globalThis.__LEGLOG = legs;
+  const g = girl.at.girl, W = [lerp(g.pelvis[0], g.neckTop[0], 0.27), lerp(g.pelvis[1], g.neckTop[1], 0.27)], K = CU.lungeSkirt({ t, waist: W }), id = SC.uid("gw");
+  const H = CU.grabHand({ t, u: o.u, pull: o.pull, from: g.shoulderR, k: 236, kb: 222, h: S.cross.h, hisFrom: boy.at.boy.shoulderR }), foot = CU.grabFoot({ t, press: 0.3 + 0.7 * o.pull, to: K.at.knee });
+  const upper = `<clipPath id="${id}"><path d="M-80 -80H1160V${Math.round(W[1] + 60)}L${Math.round(W[0] + 70)} ${Math.round(W[1] + 26)}L${Math.round(W[0] - 70)} ${Math.round(W[1] - 14)}L-80 ${Math.round(W[1] + 10)}Z"/></clipPath><g clip-path="url(#${id})">${girl.svg}</g>`;
   const sleeve = o.sleeve > 0 ? DD.armSleeve({ t, from: H.at.wrist, to: [S.wall, lerp(H.at.shoulder[1], H.at.wrist[1], 0.6)], u: o.sleeve }).front : "";
-  return close(L.back + chalkIn("GRAB") + D.back + boy.svg + L.mid + girl.svg + CU.grabFoot({ t, press: 0.3 + 0.7 * o.pull, hem: true }).svg + H.svg + sleeve + L.front + L.light, o);
+  return close(L.back + chalkIn("GRAB") + D.back + boy.svg + L.mid + K.back + foot.svg + upper + K.front + H.svg + sleeve + L.front + L.light, o);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

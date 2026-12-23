@@ -54,7 +54,7 @@ const TABLE = [
   ["patch", D, "#94836c"], ["patchD", D, "#665848"], ["stain", D, "#80684c"], ["stitch", D, "#33302f"], ["pit", D, "#0d0f16"],
   ["bone", D, "#e6dcc0"], ["boneD", D, "#a08c70"], ["dfoot", D, "#8f9096"], ["dfootS", D, "#5c5f6a"], ["dfootD", D, "#5a4636"],
   ["skin", H_, "#f2b890"], ["skinS", H_, "#cc8668"], ["skinL", H_, "#ffd6b0"], ["blush", H_, "#ee8a72"], ["lip", H_, "#c25a50"],
-  ["askin", H_, "#b3b1b4"], ["askinS", H_, "#7d7a88"], ["askinL", H_, "#d8d8d8"], ["ring", H_, "#6c5580"], ["alip", H_, "#807486"],
+  ["askin", H_, "#c3bab0"], ["askinS", H_, "#8c807e"], ["askinL", H_, "#e4dcd0"], ["ring", H_, "#745c74"], ["alip", H_, "#8a7074"],
   ["hairB", H_, "#2e2630"], ["hairBD", H_, "#18141e"], ["hairBL", H_, "#5e5266"], ["hairI", H_, "#6e4028"], ["hairID", H_, "#40241c"], ["hairIL", H_, "#a86c40"],
   ["hairG", H_, "#d8d8d8"], ["hairGD", H_, "#94949e"], ["hairGL", H_, "#f8f8f4"], ["hairT", H_, "#74706e"], ["hairTD", H_, "#444248"],
   ["linen", H_, "#ece2cc"], ["linenD", H_, "#b2a496"], ["linenL", H_, "#fdf8ea"], ["vest", H_, "#7a4c34"], ["vestD", H_, "#4a2c24"], ["vestL", H_, "#a4704c"],
