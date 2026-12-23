@@ -6,7 +6,7 @@
 //      walk = leg phase (1 = one round of the legs), claws = how far they open, mouth = 0 pressed shut .. 1 the scream (from .55 on its eyes open too). From r 60 the face lives by itself (brow, cheeks, wet eyes).
 //   crabWalk(t, { seed, speed: 1.2 (shell widths a second), rest: .45 (share of the time it sits still) }) -> { d (px per r travelled sideways so far, always growing), walk (feed it to crab), going 0..1 }      sideways, stop, sideways
 //      e.g. const w = crabWalk(t, { seed: 4 }); crab({ x: 800 - w.d * 14, y: 1650, r: 14, walk: w.walk, t, seed: 4 })
-//   Cost: r 12: 1.5 KB, r 40: 8 KB, r 160: 11 KB.
+//   Cost: r 12: 1.5 KB, r 40: 11 KB, r 160: 13 KB.
 //   Sea things for anybody: drop(x, y, floorY, t, seed, k, o) one drip: swells, stretches, falls straight down, ring on the floor | bubbles(x, y, t, { n, seed, k, rise }) | barnacles(x, y, r, n, seed) | weed(..), strand(..) see their lines.
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
@@ -114,7 +114,7 @@ export function crab(o) {
     foot.push(P(...ft));
     if (far) { back += S(pol(L(b, kn, ft), false), Math.max(1.4, r * .15), M.crabD); continue; }
     back += `<path d="${crv(tubeP(L([b[0], b[1]], mid(b, kn), kn), r * .2, r * .15, r * .05))}${crv(tubeP(L(kn, [lerp(kn[0], ft[0], .5) + d * .07, lerp(kn[1], ft[1], .5) - .05], ft), r * .17, r * .02, r * .04))}" fill="${i % 2 ? M.crabD : M.crab}" stroke="${E.ink}" stroke-width="${f1(w * .75)}" stroke-linejoin="round"/>`;
-    if (r > 30) back += S(crv(L([lerp(b[0], kn[0], .3), lerp(b[1], kn[1], .3) - .03], [lerp(b[0], kn[0], .85), lerp(b[1], kn[1], .85) - .02]), false) + seg(P(kn[0], kn[1] - .09), P(kn[0] + d * .1, kn[1] - .24)), r * .035, M.crabL, .9);
+    if (r > 30) back += S(crv(L([lerp(b[0], kn[0], .3), lerp(b[1], kn[1], .3) - .03], [lerp(b[0], kn[0], .85), lerp(b[1], kn[1], .85) - .02]), false), r * .035, M.crabL, .9) + F(L([kn[0] - d * .05, kn[1] - .06], [kn[0] + d * .1, kn[1] - .3, 1], [kn[0] + d * .09, kn[1] - .02]), E.ink);
   }
   const claw = {};
   for (const d of [-1, 1]) {
@@ -134,7 +134,7 @@ export function crab(o) {
     f += F(L([d * .52, .06], [d * .78, .0], [d * .7, .36], [d * .5, .52], [d * .46, .28]), M.crabL, .5);                                                       // cheek bone
     if (open > .05) f += F(L([d * .19, -.08, 1], [d * .34, -.17 - .06 * open], [d * .56, -.16, 1], [d * .4, -.1 + .1 * open]), mix(M.dskinL, M.crabL, .25), .9) + F(ell(...P(d * (.37 + .03 * Math.sin(t * .9 + seed)), -.1 + .012 * Math.sin(t * 2)), r * .032, r * .035, 0, 5), E.ink);
     else f += lens(L([d * .16, -.04], [d * .36, -.12], [d * .6, -.13]), r * .1);
-    f += lens(L([d * .06, -.3 - br * 1.6], [d * .24, -.38 - br], [d * .5, -.36], [d * .76, -.2]), r * .13) + lens(L([d * .1, -.4 - br * 1.6], [d * .3, -.47 - br], [d * .52, -.44]), r * .05, M.crabL, .9);   // the brow, pulled together
+    f += lens(L([d * .06, -.3 - br * 1.6], [d * .24, -.38 - br], [d * .5, -.36], [d * .76, -.2]), r * .1, mix(M.crabD, E.ink, .45)) + lens(L([d * .1, -.4 - br * 1.6], [d * .3, -.47 - br], [d * .52, -.44]), r * .05, M.crabL, .9);   // the brow, pulled together
     f += lens(L([d * .13, .1], [d * .34, .2], [d * (mw + .13), .48], [d * (mw + .06), .74]), r * .075) + lens(L([d * .5, .02], [d * .66, .14], [d * .66, .36]), r * .05, E.ink, .8) + lens(L([d * .7, -.3], [d * .84, -.1], [d * .8, .16]), r * .045, E.ink, .7);
   }
   f += F(L([-.07, -.2], [.07, -.2], [.13, .03], [.2, .08], [0, .13], [-.2, .08], [-.13, .03]), M.crabL, .75) + lens(L([-.22, .06], [-.1, .12], [0, .08], [.1, .12], [.22, .06]), r * .07) + lens(L([-.04, -.44], [-.05, -.32], [-.03, -.2]), r * .05) + lens(L([.05, -.46], [.04, -.34], [.04, -.22]), r * .05) + lens(L([-.4, -.62], [0, -.56], [.4, -.62]), r * .045, E.ink, .75);

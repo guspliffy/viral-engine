@@ -14,8 +14,8 @@
 //      BUST_SIDE (11)    from the side (yaw -62), to the belt; lower: 0..1 (he lowers his head)
 //      KNEEL  (35)       profile bust (yaw 62); sink: 0..1 (he comes down into x, y; take 1.6 s or more, he is heavy), around: [x, y, r] (one glove curls round the BACK of something there: handsUnder, the thing, handsOver)
 //   at (screen px): head { x, y, k }, everything of samHead's at, neck, shoulderL / R, elbowL / R, wristL / R, gripL / R, palmL / R, hip, belt, footL / R, foot, step, crabs: [[x, y, r], ..], tassels
-//   HIS left = the picture's right when he faces us. Cost: SEEN 300 KB, bust 200 KB, full figure at k 62: 100 KB.
-// Gates: owner "samurai", creature. Arms are longer than a man's by design.
+//   HIS left = the picture's right when he faces us. Cost: SEEN 317 KB, a bust 330-430 KB (crabs: false saves 60-80), full figure at k 135-210: 220-330 KB, at k 62: 130 KB. Parts outside the picture (260 px margin) are not drawn.
+// Gates: owner "samurai", creature. Left for the director to judge: limbgate CROSS (WALK, AWAY, KNEEL: seen from the side an arm reaches past his midline), WRIST_BEND at the first frame of KNEEL's sink; headcheck HEAD_TILT (his head hangs forward from the neck, in SEEN and BEND it is bent back against it).
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";

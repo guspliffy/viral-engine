@@ -13,7 +13,7 @@
 //           27 other ear: gripAt: earL, ang: -25, side: 1        38: glove("open", { x: 720.., y: 1230, ang: 190, side: -1, k: 400, from: [1110, 1010] }) then "close" with close 0..1, his hand between under and over at at.palm
 //   carry({ x, y, k, t, glow: 0..1, ang: 0, reach: 0 = one glove from each side | 1 / -1 = both come from the left / right (seen from the side) }) -> { under, over, svg, at: { grip } }     29: two gloves cupped together, warm light between the fingers; x, y = the middle of the light
 //   print({ x, y, k, ang, u: 0..1, wet: 0..1, t, seed, wrap: 0..1 }) -> svg     17, 32: the wet black print of this glove: a thumb and three thick bars. x, y = its middle, k = its whole width in px, ang 0 = the three bars lie level, one above the other, the thumb comes from below left. u = comes up from inside. wrap = bars bend round a wrist. It runs down the SCREEN.
-//   Cost: 20-30 KB with cuff. Logs its hand (creature, big).
+//   Cost: 32-37 KB with cuff. Logs its hand (creature, big).
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import { logHand } from "../../limbs.mjs";
@@ -113,7 +113,7 @@ export function print({ x, y, k, ang = 0, u = 1, wet = 1, t = 0, seed = 1, wrap 
     for (let j = 0; j <= n; j++) { const q = lerp(.5 - half, .5 + half, j / n), p = G(at4(c, q)), p2 = G(at4(c, Math.min(1, q + .02))), p1 = G(at4(c, Math.max(0, q - .02))), l = dist(p1, p2) || 1, nx = -(p2[1] - p1[1]) / l, ny = (p2[0] - p1[0]) / l, e = Math.sin(Math.PI * clamp(.09 + .82 * j / n)) ** .45 * (i < 3 && j / n > .8 ? 1 - (j / n - .8) * 2.6 : 1) * (1 - .16 * (Math.abs(q - .36) < .035 || Math.abs(q - .67) < .035 ? 1 : 0)), h = wd * .5 * e * (.72 + .28 * v), a = 1 + .16 * (hash(seed + i * 20 + j) - .5), z = 1 + .16 * (hash(seed + i * 31 + j) - .5); L.push([p[0] + nx * h * a, p[1] + ny * h * a]); R.push([p[0] - nx * h * z, p[1] - ny * h * z]); }
     const d = crv(L.concat(R.reverse())); s += F(d, E.deep, .28 * Math.min(1, u * 3)) .replace("<path", `<path stroke="${E.deep}" stroke-width="${f1(k * .05 * v)}" stroke-linejoin="round"`) + F(d, E.deep, clamp(.25 + v * .75));
     for (const q of [.34, .66]) { const p = G(at4(c, q)), p1 = G(at4(c, q + .03)), l = dist(p, p1) || 1; s += S(seg([p[0] - (p1[1] - p[1]) / l * wd * .3, p[1] + (p1[0] - p[0]) / l * wd * .3], [p[0] + (p1[1] - p[1]) / l * wd * .3, p[1] - (p1[0] - p[0]) / l * wd * .3]), k * .012, M.wetD, .55 * v); }
-    gl += lens([.2, .4, .6].map((q) => { const p = G(at4(c, q)); return [p[0], p[1] - wd * .24]; }), k * .028, E.deepLit, .8 * wet * v) + F(ell(...G(at4(c, .82)).map((z, m) => z - (m ? wd * .2 : 0)), k * .02, k * .012, 0, 5), E.white, .75 * wet * v);
+    gl += lens([.2, .4, .6].map((q) => { const p = G(at4(c, q)); return [p[0], p[1] - wd * .24]; }), k * .028, E.deepLit, .8 * wet * v);
     if (wet > 0) for (let m = 0; m < 2; m++) { const p = G(at4(c, .25 + .5 * hash(seed + i * 3 + m))), len = k * (.12 + .3 * hash(seed + i + m * 5)) * sm(.5, 1, u) * wet * (.6 + .4 * sm(0, 6, t)); run += tl([[p[0], p[1] + wd * .2], [p[0] + 1, p[1] + wd * .4 + len * .5], [p[0], p[1] + wd * .4 + len]], k * .04, k * .022, E.deep, .92) + F(ell(p[0], p[1] + wd * .4 + len, k * .022, k * .03, 0, 6), E.deep); }
   });
   return run + s + gl;

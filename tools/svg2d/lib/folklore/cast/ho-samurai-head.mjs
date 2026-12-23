@@ -9,7 +9,7 @@
 //      draw: back (hair, weed, inside of the neck guard), (the body), front.
 //      at (screen px): head { x, y, k }, crown, chin, mouth (middle of the hole), lip (its lowest point), eyeL, eyeR (HIS left = white, right = the cave), earL, earR (his cheek guards), neck (the neck enters here), brim, light (the cold light itself), horn (tip of the whole horn), up: [ux, uy]
 //   HIS right eye (the cave) is on the picture's LEFT at yaw 0. yaw > 0 shows the cave side (I7), yaw < 0 the white-eye side.
-//   Detail follows k by itself: under k 110 only horns, hole, two eyes, floating hair. Cost: k 60: 25 KB, k 340: 90 KB, k 640: 110 KB.
+//   Detail follows k by itself: under k 110 only horns, hole, two eyes, floating hair. Cost: k 60: 30 KB, k 340: 90 KB, k 640: 100 KB.
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import { logHead } from "../../limbs.mjs";
