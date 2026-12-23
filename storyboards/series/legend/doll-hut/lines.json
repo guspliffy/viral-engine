@@ -24,157 +24,163 @@
  },
  "lines": [
   [
-   "L01",
+   "L101",
    "N",
    "They fed the doll. It swallowed.",
    "dark, plain first, a small stop, then the shock"
   ],
   [
-   "L02",
+   "L102",
    "D",
    "More.",
    "polite, pleased, her mouth full"
   ],
   [
-   "L03",
-   "N",
-   "In the Alps, they call her the Tuntschi. Never feed her.",
-   "a warning, dark, clear on the name"
+   "L202",
+   "D",
+   "More.",
+   "polite, pleased, her mouth full"
   ],
   [
-   "L04",
-   "N",
-   "The herdsmen had built her as a joke.",
-   "dry, quick"
-  ],
-  [
-   "L05",
+   "L105",
    "B",
    "She's hungry.",
    "serious, a little sorry for her"
   ],
   [
-   "L06",
-   "N",
-   "She ate everything they had. But if they left the cows, the whole village would starve.",
-   "tense, matter of fact, a stop between the sentences"
+   "L205",
+   "B",
+   "She's hungry.",
+   "serious, a little sorry for her"
   ],
   [
-   "L07",
-   "N",
-   "So they tore her apart.",
-   "hard"
-  ],
-  [
-   "L08",
+   "L108",
    "D",
    "More.",
    "exactly as L02"
   ],
   [
-   "L09",
-   "N",
-   "The boy sewed her arm back on.",
-   "warm"
+   "L208",
+   "D",
+   "More.",
+   "exactly as L02"
   ],
   [
-   "L10",
+   "L110",
    "N",
    "The men threw her into the gorge.",
    "hard"
   ],
   [
-   "L11",
+   "L111",
    "D",
    "More, Papa.",
    "loving, polite, a little water in it"
   ],
   [
-   "L12",
-   "N",
-   "So they burned her.",
-   "hard, slow"
+   "L211",
+   "D",
+   "More, Papa.",
+   "loving, polite, a little water in it"
   ],
   [
-   "L13",
-   "N",
-   "That night, nobody knocked.",
-   "calm, almost relieved"
-  ],
-  [
-   "L14",
+   "L114",
    "F",
    "There's nothing left! You ate it all!",
    "shouting, close to tears"
   ],
   [
-   "L15",
+   "L214",
+   "F",
+   "There's nothing left! You ate it all!",
+   "shouting, close to tears"
+  ],
+  [
+   "L115",
    "D",
    "Then you eat.",
    "kind, unhurried"
   ],
   [
-   "L16",
-   "N",
-   "From then on, she held the spoon. And on the spoon was straw.",
-   "slow, dark"
+   "L215",
+   "D",
+   "Then you eat.",
+   "kind, unhurried"
   ],
   [
-   "L17",
-   "N",
-   "Only the boy got bread. The men took it from him.",
-   "dry, a stop between the sentences"
-  ],
-  [
-   "L18",
-   "N",
-   "On the last day of summer, the cows could go home. So the three crept to the door.",
-   "low, tense, full voice"
-  ],
-  [
-   "L19",
+   "L119",
    "D",
    "One of you stays.",
    "friendly, certain"
   ],
   [
-   "L20",
+   "L219",
+   "D",
+   "One of you stays.",
+   "friendly, certain"
+  ],
+  [
+   "L120",
    "M",
    "Take the boy!",
    "at once, loud"
   ],
   [
-   "L21",
+   "L220",
+   "M",
+   "Take the boy!",
+   "at once, loud"
+  ],
+  [
+   "L121",
    "F",
    "He was always good to you!",
    "fast, pleading"
   ],
   [
-   "L22",
+   "L221",
+   "F",
+   "He was always good to you!",
+   "fast, pleading"
+  ],
+  [
+   "L122",
    "D",
    "Then he goes.",
    "after thinking about it, warm"
   ],
   [
-   "L23",
+   "L222",
+   "D",
+   "Then he goes.",
+   "after thinking about it, warm"
+  ],
+  [
+   "L123",
    "D",
    "You two stay.",
    "the same warmth, slower"
   ],
   [
-   "L24",
+   "L223",
+   "D",
+   "You two stay.",
+   "the same warmth, slower"
+  ],
+  [
+   "L124",
    "M",
    "Boy! Come back! Boy!",
    "screaming behind a door"
   ],
   [
-   "L25",
-   "N",
-   "He kept walking.",
-   "plain"
+   "L224",
+   "M",
+   "Boy! Come back! Boy!",
+   "screaming behind a door"
   ],
   [
-   "L26",
+   "L126",
    "N",
    "Now she feeds them. They don't swallow.",
    "exactly the rhythm of L01"
