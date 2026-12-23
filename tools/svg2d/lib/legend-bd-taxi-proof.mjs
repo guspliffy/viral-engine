@@ -40,11 +40,11 @@ export async function sheet(tiles, file, cols = 4, w = 290, ratio = 16 / 9) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(k); if (i < 0) return d; const v = a[i + 1]; a.splice(i, 2); return v; };
-  let dir = opt("--out", "out/bd-A4"); if (dir === "sheets") dir = "/mnt/project-files/videos/folklore-legend/balete-drive/sheets"; const name = opt("--name", null), cols = +opt("--cols", 4), tw = +opt("--w", 290); mkdirSync(dir, { recursive: true });
+  let dir = opt("--out", "out/bd-A4"); if (dir === "sheets") dir = "/mnt/project-files/videos/folklore-legend/balete-drive/sheets"; const name = opt("--name", null), only = opt("--only", null), cols = +opt("--cols", 4), tw = +opt("--w", 290); mkdirSync(dir, { recursive: true });
   const T = (view, mood = "night", o = {}, t = 0.4, label) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, o, t) }), key = (k) => ({ label: k, img: REF + k + ".jpg" }), cmd = a.shift();
   const S = {
     grey: () => [[key("key-I1-v2"), T("FRONT_IN"), key("key-I5-v1"), T("PHONE", "hope", { mirror: "towel" }), T("REAR"), T("PROFILE")], 6, 190],
-    props: () => [[1, 2, 3, 4].map((n) => ({ label: "props " + n, svg: propSheet(n) })), 4, 294],
+    props: () => [[1, 2, 3, 4].filter((n) => !only || only.includes(n)).map((n) => ({ label: "props " + n, svg: propSheet(n) })), 4, 294],
     some: () => [a.map((q) => { const m = q.match(/^(\w+):?(\w*):?(\{.*\})?:?([\d.]*)$/); return T(m[1], m[2] || "night", m[3] ? JSON.parse(m[3]) : {}, +(m[4] || 0.4), q); }), cols, tw],
     ...(BT.SHEETS?.(T, key, SX, root) ?? {}),
   }[cmd]?.(); if (!S) throw new Error("which sheet?");
