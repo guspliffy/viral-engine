@@ -89,7 +89,9 @@ export function mood(a = "night", b = a, u = 0) {
 }
 mood();
 export function skinOf(g = 0) { const u = clamp(g), q = (a, b) => mix(M[a], M[b], u); return { f: q("skin", "askin"), s: q("skinS", "askinS"), l: q("skinL", "askinL"), blush: q("blush", "askinS"), blushA: 0.55 * (1 - u), lip: q("lip", "alip"), ring: M.ring, ringA: u }; }
-export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export const defs = L.defs, vignette = L.vignette, keys = L.keys;
+// the paper grain of folklore/look.mjs (the same 900 dots, alpha .04) as two paths: there the alpha is rounded to 0 (invisible) and every dot is its own rect, 70 KB in every frame; here 12 KB
+export function grain(seed = 1, a = 0.04) { const d = ["", ""]; for (let i = 0; i < 900; i++) { const h = 1 + Math.round(L.hash(i + 9)); d[i % 2] += `M${Math.round(L.hash(seed + i * 3.7) * 1080)} ${Math.round(L.hash(seed + i * 5.1 + 2) * 1920)}h${1 + Math.round(L.hash(i))}v${h}`; } return `<path d="${d[0]}" fill="${E.ink}" opacity="${a}"/><path d="${d[1]}" fill="#ffffff" opacity="${a}"/>`; }
 export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { W, H, n, lerp, clamp, hash, mix };
