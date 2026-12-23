@@ -63,7 +63,7 @@ export function jarOut({ t = 0, cam, string = 1, lid = 1, pull = [760, 1200], ha
 function footSmear(v, [mx, my, mw], k, X, fl, col) {
   let s = ""; for (const [g, a] of [[-1, .24], [1, .3]]) {
     const at = (w) => { const lf = sm(clamp(w) / .45), P = [[X + g * .98 * k, fl], [mx + g * .74 * k, my - .5 * k], [mx + g * mw * .24, my - .62 * k]], u = clamp(lf / .72) * 2, i = Math.min(1, Math.floor(u)); return L2(P[i], P[i + 1], u - i); }, w = (v - a) / .42; if (w <= .02) continue;
-    if (w < .5) for (const [dx, l, wd, op2] of [[-26, .2, 12, .5], [0, .26, 20, .62], [24, .17, 10, .45]]) { const Q = [0, .25, .5, .75, 1].map((q) => { const p = at(w - l + l * q); return [p[0] + dx * (1 - q * .4) * g, p[1] + Math.abs(dx) * .6]; }); if (Math.hypot(Q[0][0] - Q[4][0], Q[0][1] - Q[4][1]) > 30) s += PR.brush(Q, wd, col, op2); }
+    if (w < .4) for (const [dx, l, wd, op2] of [[-34, .09, 7, .3], [0, .13, 11, .4], [32, .08, 6, .3]]) { const Q = [0, .25, .5, .75, 1].map((q) => { const p = at(w - l + l * q); return [p[0] + dx * (1 - q * .4) * g, p[1] + Math.abs(dx) * .6]; }); if (Math.hypot(Q[0][0] - Q[4][0], Q[0][1] - Q[4][1]) > 30) s += PR.brush(Q, wd, col, op2); }
     s += puffs(X + g * 1.02 * k, fl + 14, 190, w / 1.3, 9 + g, 6);
   }
   return s;
@@ -74,7 +74,7 @@ export function jarRoom({ t = 0, cam, room = {}, jar = {}, dust = 0, stoneFloor 
   const b = boy ? adiAt("jarThrow", t, (q) => ({ x: V.JARW.heads.adi.x, y: V.JARW.heads.adi.y, k: 210, jar: { x: J.x, y: j.mouth[1] - 10, w: J.w, h: bot - j.mouth[1] + 10 }, ...boy(q) }), () => boy(t).head ?? {}) : { back: "", front: "", hands: "", at: {} };
   const lie = (rag ? PR.jarLid(rag[0], rag[1], J.w, { rot: 14 }) : "") + (torn ? PR.stringTorn(torn[0], torn[1], torn[2] ?? 210) : "") + (stoneFloor ? PR.stone(stoneFloor[0], stoneFloor[1], stoneFloor[2] ?? 200, { rot: stoneFloor[3] ?? -4, rim: moonRim(.8) }) : "");
   const cloth = boyRag && b.at.handR ? PR.jarLid(b.at.handR[0] + 40, b.at.handR[1] + 34, J.w * .9, { rot: 30, flat: 0 }) : "";
-  return wrap(cam, H.out + H.back + H.mid + z.behind + b.back + j.back + j.front + z.inside + z.front + cloth + b.front + b.hands + (fold ? footSmear(1 - fold.u, [j.mouth[0], j.mouth[1], 190], 330, 540, 1560, mix(M.floorL, E.sunRim, .35)) : "") + puffs(J.x, bot, J.w * 1.3, dust, 3) + lie + H.front + H.light + over);
+  return wrap(cam, H.out + H.back + H.mid + z.behind + (fold ? footSmear(1 - fold.u, [j.mouth[0], j.mouth[1], 190], 330, 540, 1560, mix(M.wallL, M.coinL, .6)) : "") + b.back + j.back + j.front + z.inside + z.front + cloth + b.front + b.hands + puffs(J.x, bot, J.w * 1.3, dust, 3) + lie + H.front + H.light + over);
 }
 
 // ================================================================ 17b, 18a: his face on the pillow (view EYES)
@@ -183,7 +183,7 @@ const SHOTS = {
   },
   "20"(t, x) {
     // his fingertips come up under her hand and stop: one hand's width is missing, however far he stretches
-    const c = x.cues, u = S(t, c.reach - .1, c.reach + .75), st = S(t, c.reach + .8, x.t1 - .3), W = L2(L2([-60, 1900], [112, 1628], u), [134, 1604], st), aim = lerp(-34, -52, u);
+    const c = x.cues, u = S(t, c.reach - .1, c.reach + .75), st = S(t, c.reach + .8, x.t1 - .3), W = L2(L2([-170, 2010], [112, 1628], u), [134, 1604], st), aim = lerp(-34, -52, u);
     return side({ t, cam: [lerp(1.46, 1.52, S(t, x.t0, x.t1)), [250, 1320], [108, 40]], arm: "hang", foot: null, mom: { sway: .25 }, cover: { from: 205, to: 316 }, dots: 0, toy: { yaw: 0, pitch: 4, look: [-.45, .7], jaw: .06, dark: .42, step: .8 + .2 * lin(t, x.t0, x.t0 + .3), head: { glint: 0, yawAt: () => 0 } },
       reach: { x: W[0], y: W[1], k: 205, aim, from: [W[0] - 190, W[1] + 330], spread: lerp(.25, .75, u) + .25 * st, stretch: S(t, c.reach + .55, c.reach + .85), rim: moonRim(.95) } });
   },
@@ -202,7 +202,7 @@ const SHOTS = {
   },
   "22b"(t, x) {
     // fist, snap, the second hand comes too late: one marble hops out of the mouth and falls past us, out of the picture when it hits the boards (tok22)
-    const c = x.cues, st = (q) => ({ fist: S(q, c.fist - .15, c.fist + .12), snap: q - c.tear, tip: S(q, c.tear + .02, c.tear + .2), catch: S(q, c.tear + .06, c.tear + .32), breath: q < c.tok22 ? 0 : 1 }), rel = c.tear + .1, fl = t - rel, at = bagMouth(st(rel), rel), m0 = bagMouth(st(t), t), z = lerp(1.5, 1.58, S(t, x.t0, x.t1));
+    const c = x.cues, st = (q) => ({ fist: S(q, c.fist - .15, c.fist + .12), snap: q - c.tear, tip: S(q, c.tear + .02, c.tear + .2), catch: S(q, c.tear, c.tear + .34), breath: q < c.tok22 ? 0 : 1 }), rel = c.tear + .1, fl = t - rel, at = bagMouth(st(rel), rel), m0 = bagMouth(st(t), t), z = lerp(1.5, 1.58, S(t, x.t0, x.t1));
     const u = clamp(fl / (c.tok22 + .02 - rel)), mx = at[0] + 40 + 34 * u, my = at[1] - 190 * u + 960 * u * u, r = lerp(40, 92, u ** 1.4), look = clamp((my - 760) / 520);
     return neck({ t, cam: [z, [540, 780], [0, 60]], st: st(t), head: { expr: "frightened", look: t < rel ? [0, lerp(.15, .5, S(t, c.fist, c.tear))] : [.3 * (1 - .4 * u), lerp(.45, 1, look)], blink: 0, pitch: 8 + 9 * S(t, rel + .04, c.tok22 + .06) },
       marble: t < c.tear + .04 || u >= 1 ? null : fl < 0 ? { x: m0[0], y: m0[1], r: 40, roll: 0, dir: 0 } : { x: lerp(m0[0], mx, clamp(fl / .06)), y: my, r, roll: u * 7, dir: 70, streak: u > .45 ? [[-.7, 1.7], [.1, 2.3], [.75, 1.6]].map(([a, b], i) => PR.brush([[mx + a * r, my - r * .9], [mx + a * r * .96, my - r * .9 - b * r * (u - .3)]], r * (i === 1 ? .16 : .1), E.moonRim, .5)).join("") : "" } });
