@@ -25,6 +25,9 @@ async function real(t, st, o = {}) { // frame of the ring with the real sea, boa
   const s = SEA.sea("ABOVE", t, { lanterns: 0 }), b = BO.boat("ABOVE", t, { oar: "in", ...o.boat }), r = FD.ring(t, st), f = mv.at(t); console.log("sea", kb(s.back + s.mid + s.front), "boat", kb(b.back + b.mid + b.front), "ring", kb(r.behind + r.front));
   return s.back + r.behind + s.mid + `<g transform="${b.bob}">${b.back}${b.mid}${scene(f.people, f.solids, cam).svg}${b.front}</g>` + r.front + s.front + `<g style="mix-blend-mode:screen">${s.light}${b.light}</g>` + FY.vignette(); }
 const T = {
+  async views(name) { FY.resetIds(); FY.mood("lamp"); let s = ""; const put = (i, b) => { s += fr([i * 1100, 0], b); };
+    put(0, FD.faceUp(1.0).back + railAt(1470)); put(1, FD.faceUp(3).back + railAt(1470)); { const c = FD.scoopers(1.02); put(2, c.back + c.hands + railAt(1400)); } FY.mood("sea"); { const c = FD.crowd(1, { y: 1500, rows: 3, k: 250, turn: 1, palms: 1, both: true, at: [420, 1130], seed: 2, rim: { side: 1, col: E.rimIce, a: 0.6 } }); console.log("crowd k250", kb(c.back)); put(3, c.back + railAt(1500)); }
+    await shot(name, 4400, 1920, s, 0.4); },
   async full(name) { const a = await real(0.9, { reach: 0.4 }); await shot(name, 2700, 1920, `${FY.defs()}<svg width="1080" height="1920" viewBox="0 0 1080 1920">${a}</svg><image href="${img("key-I1.jpg")}" x="1100" width="1080" height="1920"/><svg x="2200" y="0" width="360" height="640" viewBox="0 0 1080 1920">${a}</svg><image href="${img("key-I1.jpg")}" x="2200" y="660" width="360" height="640"/>`, 0.625); },
   async motion(name) { FY.resetIds(); FY.mood("lamp"); const rg = (st) => { const r = FD.ring(st.t, st); return r.behind + oval() + r.front; }, bg = M.sea;
     const rows = [
