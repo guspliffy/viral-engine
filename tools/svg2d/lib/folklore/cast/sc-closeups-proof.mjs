@@ -1,0 +1,34 @@
+// Don't take the cross, A5 proof sheets.   USAGE: node sc-closeups-proof.mjs <props|hands|closeups1|closeups2|motion|one:<name>,<state>> out.svg   -> prints "w h" for /tmp/shot.cjs (one = a whole 1080 x 1920 frame)
+//   also a board for the gates: export TIMELINE + draw(t) = every close-up through its whole range, 1.2 s each:  node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/sc-closeups-proof.mjs
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+import * as SC from "../../legend-sc-look.mjs";
+import * as PR from "../../legend-sc-props.mjs";
+import { boyHand, girlHand, handAt, cuff, POSES, crossK } from "./sc-hands.mjs";
+const [, , what = "props", out = "/tmp/x.svg"] = process.argv, { M, E } = SC, main = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const page = (w, h, s) => { fs.writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${SC.defs()}<rect width="${w}" height="${h}" fill="#20242e"/>${s}</svg>`); console.log(w, h); };
+const label = (x, y, t, z = 16) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${t}</text>`;
+const S = {
+  props() {
+    let s = "", big = []; const box = (x, y, w, h, md, bg, n, f) => { SC.mood(md); const a = f(); big.push(`${n} ${(a.length / 1000).toFixed(1)}`); s += `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="0 0 ${w - 4} ${h - 4}"><rect width="${w}" height="${h}" fill="${M[bg]}"/>${a}</svg>${label(x + 6, y + 18, n)}`; };
+    const key = (f, x, y, w, h, vb) => { s += `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><image href="data:image/jpeg;base64,${fs.readFileSync(new URL("../../../../../storyboards/series/legend/santa-compana/design/ref/" + f, import.meta.url)).toString("base64")}" width="756" height="1344"/></svg>`; };
+    key("key-I1-A-v2.jpg", 0, 0, 360, 640, "245 750 290 470"); box(360, 0, 360, 640, "night", "vestD", "cross frame 0: near, wax", () => { const c = PR.cross({ x: 190, y: 270, h: 520, ang: 8, near: 0.6, wax: 1 }), h = handAt("boy", "holdUs", { grip: c.at.grip, k: crossK(520) * 1.15, ang: 8, fdir: 50, grey: 1, owner: null }); return h.under + c.svg + h.over; });
+    key("key-I5-v1.jpg", 720, 0, 240, 400, "315 730 135 220"); box(960, 0, 240, 400, "night", "shroudD", "cross old: worn, wax", () => PR.cross({ x: 120, y: 205, h: 350, worn: 1, wax: 0.6 }).svg);
+    box(720, 400, 240, 240, "night", "shroudD", "200 px", () => PR.cross({ x: 75, y: 120, h: 200 }).svg + PR.cross({ x: 180, y: 120, h: 130 }).svg); box(960, 400, 240, 240, "candle", "linenD", "earth 200", () => PR.cross({ x: 120, y: 120, h: 200, earth: 1, ang: -14 }).svg);
+    box(0, 640, 480, 560, "candle", "linenD", "cross 900 px, earth, worms (upper part)", () => PR.cross({ x: 270, y: 480, h: 900, ang: -14, earth: 1 }).svg);
+    [0, 0.12, 0.35, 1].forEach((l, i) => box(480 + i * 130, 640, 130, 190, "night", "linen", "land " + l, () => PR.waxDrop({ x: 63, y: 85, r: 44, land: l }).svg)); [0.25, 0.55, 0.8].forEach((l, i) => box(480 + i * 130, 830, 130, 190, "morning", "linen", "scratch " + l, () => PR.waxDrop({ x: 63, y: 75, r: 44, scratched: l }).svg)); box(870, 830, 130, 190, "night", "vestD", "falling", () => PR.waxFall({ x: 63, y: 110, r: 36 }).svg);
+    box(1000, 640, 200, 190, "morning", "wood", "chalk 760 / 300", () => PR.chalk({ x: 98, y: 80, k: 700, dust: 1 }).svg + PR.chalk({ x: 98, y: 150, k: 300, ang: -20 }).svg); box(1000, 830, 200, 190, "gold", "wood", "tower", () => PR.bowlTower({ x: 98, y: 175, r: 52, n: 6 }).svg);
+    box(480, 1020, 260, 180, "morning", "wood", "bowl his", () => PR.bowl({ x: 128, y: 70, r: 105 }).svg); box(740, 1020, 260, 180, "gold", "wood", "bowl hers, swell", () => PR.bowl({ x: 128, y: 70, r: 105, who: "girl", swell: 1, rings: 0.4 }).svg); box(1000, 1020, 200, 180, "morning", "wood", "spoon", () => PR.spoon({ x: 70, y: 100, w: 180, ang: -10, soup: 1 }).svg);
+    box(0, 1200, 220, 300, "rain", "mud", "shovel", () => PR.shovel({ x: 110, y: 230, len: 260, earth: 0.7 }).svg); box(220, 1200, 240, 300, "evening", "grassD", "sack", () => PR.sack({ x: 118, y: 270, w: 180 }).svg); box(460, 1200, 160, 300, "night", "snowD", "stick", () => PR.stick({ from: [60, 50], to: [90, 280], w: 16 }).svg); box(620, 1200, 380, 300, "gold", "woodD", "flour", () => PR.flourBoard({ c: [188, 148], rx: 92, ry: 70, prints: [[180, 170, 9]] }).svg); box(1000, 1200, 200, 300, "candle", "woodD", "worm, clods", () => PR.worm({ x: 95, y: 80, l: 120, w: 13, t: 1 }).svg + PR.clods({ at: [[60, 200, 34], [130, 215, 24], [100, 250, 12]] }).svg);
+    console.error("KB:", big.join(" | ")); page(1200, 1500, s);
+  },
+  hands() {
+    let s = ""; const W = 172, H = 172, cell = (c, r, n, f, md = "night", bg = "vestD") => { SC.mood(md); s += `<svg x="${c * W}" y="${r * H}" width="${W - 4}" height="${H - 4}" viewBox="0 0 ${W * 2} ${H * 2}"><rect width="400" height="400" fill="${M[bg]}"/>${f()}</svg>${label(c * W + 5, r * H + 15, n, 13)}`; };
+    const names = Object.keys(POSES).filter((p) => !["holdFront", "holdSide"].includes(p)); const pole = (h) => { const [x, y] = h.at.grip; return `<path d="M${x - 28} -20L${x + 28} -20L${x + 26} 400L${x - 26} 400Z" fill="${M.cross}" stroke="${E.ink}" stroke-width="9"/>`; };
+    names.forEach((p, i) => ["boy", "girl"].forEach((who, j) => cell(i % 7, Math.floor(i / 7) * 2 + j, `${who} ${p}`, () => { const h = (who === "boy" ? boyHand : girlHand)(p, { x: 90, y: 185, k: 430, ang: 0, step: 0.2, owner: null }), held = /hold|close|lift/.test(p); return h.under + (held ? pole(h) : p === "draw" ? PR.chalk({ x: h.at.grip[0] + 24, y: h.at.grip[1], k: 430 }).svg : p === "fist" ? PR.chalk({ x: h.at.grip[0], y: h.at.grip[1] - 60, k: 430, ang: -90 }).svg : "") + h.over; }, "gold", "apronD")));
+    const r0 = Math.ceil(names.length / 7) * 2; for (let a = 0; a < 4; a++) { cell(a, r0, "boy age " + a, () => { const h = boyHand("rest", { x: 130, y: 170, k: 400, age: a, owner: null }); return h.svg + cuff({ who: "boy", from: [-260, 190], to: [130, 170], k: 400, age: a, log: false }).svg; }); cell(a, r0 + 1, "girl age " + a, () => { const h = girlHand("flat", { x: 130, y: 170, k: 400, age: a, grey: 1, owner: null }); return h.svg + cuff({ who: "girl", from: [-260, 190], to: [130, 170], k: 400, age: a, log: false, wax: a === 0 ? 1 : 0 }).svg; }); }
+    [0.25, 0.5, 0.75].forEach((u, i) => { cell(4 + i, r0, "grey runs in " + u, () => boyHand("rest", { x: 80, y: 170, k: 430, greyU: u, owner: null }).svg); cell(4 + i, r0 + 1, "pink comes back " + u, () => girlHand("reach", { x: 80, y: 185, k: 430, grey: 1, greyU: u, to: "hold", u, owner: null }).svg); });
+    page(W * 7, H * (r0 + 2), s);
+  },
+};
+if (main) { SC.resetIds(); SC.mood("night"); S[what](); }
