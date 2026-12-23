@@ -72,3 +72,15 @@ music | uneasy | wl-note wl-dark wl-creep wl-cold cl-high cl-koto cl-bend hs-low
 music | chase | wl-chase st-build-fast orchestra-chase cw-chase kr-m08 vl-m-crowd vl-m-train by-ride yo-turn sd-fire re-h-panic re-h-fire
 music | grief | cl-cello ax-cello paw-c-plea yo-morning yo-end re-end re-h-plead cg-m02-fiddle tk-12-waking
 music | warm | wl-warm wl-relief cl-relief bus-release bb-resolve ax-dawn st-dawn-release st-calm-doina yo-lamp yo-calm pp-warm cg-fiddle-hope cg-fiddle-note cw-prank cw-lamplight hg-forest hg-sweet hg-run hk-family sm-lore sm-oma sm-morning by-lull by-bless tk-02-porch tk-06-breath tk-13-morning kr-m02 kr-m04 kr-m06 kr-m10 kr-m11 dr-guitar pskin-erhu-warm re-warm sb-warm
+# ---- La Tunda, 23 Dec 2026
+creature | shock closer | lt-birds-off lt-tree-rise lt-legs
+body | body closer | lt-chew lt-comb lt-hair lt-joints lt-shawl lt-taps
+steps | chase closer | lt-run-mud lt-poles lt-wade
+fall | shock | lt-leg-slam wl-panel
+wood | uneasy closer | lt-root-creak lt-sandals lt-seeds lt-scrape
+water | body uneasy | lt-mud-fill lt-whisk-mud
+drag | closer uneasy | hr-tunnel-scrape
+house | warm | lt-froth
+place | place | lt-mangrove-day
+music | uneasy closer | ltm-dread ltm-sandals ltm-body
+music | chase closer | ltm-chase ltm-climb ltm-hands

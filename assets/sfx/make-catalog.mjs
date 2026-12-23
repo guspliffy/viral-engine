@@ -110,7 +110,7 @@ for (const dir of fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HER
     const files = (s.files || [s.file]).filter(Boolean).map((f) => `${dir}/${f}`);
     for (const f of files) if (!fs.existsSync(path.join(HERE, f))) throw new Error(`${dir}/manifest.json: missing ${f}`);
     sounds[`${dir}/${s.id}`] = { source: dir, files, gain: s.gain ?? 0.35, ...(s.tags ? { tags: s.tags } : {}) };
-    if (s.says) SAYS[`${dir}/${s.id}`] = s.says;
+    const own = s.says || (![].concat(s.prompt ?? []).length && s.note); if (own) SAYS[`${dir}/${s.id}`] = own;
     if (s.prompt) PROMPT[`${dir}/${s.id}`] = [].concat(s.prompt)[0];
   }
 }

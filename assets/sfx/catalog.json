@@ -10394,6 +10394,364 @@
     "sleep"
    ]
   },
+  "ai/lt-birds-off": {
+   "family": "unsorted",
+   "says": "a flock of birds suddenly flying up from the trees, many wings flapping away, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-birds-off/lt-birds-off-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "flock",
+    "birds",
+    "taking"
+   ]
+  },
+  "ai/lt-chew": {
+   "family": "unsorted",
+   "says": "a person biting and chewing a crunchy shrimp, wet mouth sounds, very close, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-chew/lt-chew-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "crunchy",
+    "chewing"
+   ]
+  },
+  "ai/lt-comb": {
+   "family": "unsorted",
+   "says": "a wooden comb pulled slowly through thick curly hair, scratchy, very close, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-comb/lt-comb-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "comb",
+    "pulled",
+    "through",
+    "hair"
+   ]
+  },
+  "ai/lt-froth": {
+   "family": "unsorted",
+   "says": "a wooden whisk spun quickly between two hands frothing hot chocolate in a clay jug, steady soft wooden whirr and foam, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-froth/lt-froth-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "whisking",
+    "drink",
+    "with",
+    "wooden",
+    "whisk"
+   ]
+  },
+  "ai/lt-hair": {
+   "family": "unsorted",
+   "says": "Extremely close recording of fingers slowly separating strands of thick curly hair, tiny scalp friction, intimate, quiet, realistic foley, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-hair/lt-hair-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "fingers",
+    "moving",
+    "through",
+    "hair"
+   ]
+  },
+  "ai/lt-joints": {
+   "family": "unsorted",
+   "says": "many small wooden joints cracking one after another like knuckles, dry and close, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-joints/lt-joints-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wood",
+    "fibres",
+    "cracking"
+   ]
+  },
+  "ai/lt-leg-slam": {
+   "family": "unsorted",
+   "says": "a heavy tree trunk slammed down into deep wet mud, deep thud and splash, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-leg-slam/lt-leg-slam-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "heavy",
+    "slammed",
+    "into"
+   ]
+  },
+  "ai/lt-legs": {
+   "family": "unsorted",
+   "says": "Heavy tangled hardwood branches unfolding under enormous physical weight, dense wooden grinding, individual joints cracking, bark scraping against bark, rapid successive movements, close realistic forest Foley, no artificial impacts, no music. (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-legs/lt-legs-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "heavy",
+    "branches",
+    "grinding",
+    "cracking"
+   ]
+  },
+  "ai/lt-mangrove-day": {
+   "family": "unsorted",
+   "says": "bright noon in a tropical mangrove swamp, loud insects, small crabs clicking, water dripping from roots, field recording, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-mangrove-day/lt-mangrove-day-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "tropical",
+    "swamp",
+    "insects",
+    "daytime"
+   ]
+  },
+  "ai/lt-mud-fill": {
+   "family": "unsorted",
+   "says": "water slowly seeping and bubbling into a hole in mud, small gurgles, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-mud-fill/lt-mud-fill-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "water",
+    "gurgling"
+   ]
+  },
+  "ai/lt-poles": {
+   "family": "unsorted",
+   "says": "Many heavy wooden poles rapidly striking shallow muddy water in uneven running rhythm, sharp hardwood contacts, splashes, suction and sediment movement, realistic Foley, no music. (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-poles/lt-poles-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wooden",
+    "poles",
+    "striking",
+    "shallow",
+    "water"
+   ]
+  },
+  "ai/lt-root-creak": {
+   "family": "unsorted",
+   "says": "a thick wet tree root bending slowly, long deep wooden creak with small cracks, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-root-creak/lt-root-creak-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wood",
+    "creaking",
+    "cracking",
+    "slowly"
+   ]
+  },
+  "ai/lt-run-mud": {
+   "family": "unsorted",
+   "says": "two children running fast through shallow muddy water, quick splashing footsteps, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-run-mud/lt-run-mud-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "running",
+    "footsteps"
+   ]
+  },
+  "ai/lt-sandals": {
+   "family": "unsorted",
+   "says": "dozens of old leather and wooden sandals hanging on strings knocking softly together in the wind, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-sandals/lt-sandals-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "hanging",
+    "wooden",
+    "pieces",
+    "clacking",
+    "together"
+   ]
+  },
+  "ai/lt-scrape": {
+   "family": "unsorted",
+   "says": "a wet wooden stick dragged slowly across a big drum skin, long groaning friction sound, acoustic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-scrape/lt-scrape-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "groaning",
+    "friction",
+    "sound"
+   ]
+  },
+  "ai/lt-seeds": {
+   "family": "unsorted",
+   "says": "a bamboo tube filled with seeds shaken slowly, dry seeds falling, close acoustic recording, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-seeds/lt-seeds-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "seed",
+    "shaker"
+   ]
+  },
+  "ai/lt-shawl": {
+   "family": "unsorted",
+   "says": "Intimate realistic Foley of numerous human hands simultaneously pushing through heavy cotton fabric, fingers unfolding, knuckles rubbing, cloth stretching and bunching, increasingly rapid overlapping movements, no speech, no music. (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-shawl/lt-shawl-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "hands",
+    "rubbing",
+    "pulling",
+    "heavy",
+    "cloth"
+   ]
+  },
+  "ai/lt-taps": {
+   "family": "unsorted",
+   "says": "Close microphone recording of fingertips tapping damp human palms, initially isolated deliberate taps, gradually multiplying into irregular overlapping groups, subtle skin friction and finger movements, realistic physical detail, no vocal sounds, no music. (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-taps/lt-taps-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "fingers",
+    "tapping",
+    "palms"
+   ]
+  },
+  "ai/lt-tree-rise": {
+   "family": "unsorted",
+   "says": "a huge tree tearing itself out of a swamp, roots ripping, deep wood groaning, water pouring off, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-tree-rise/lt-tree-rise-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "tree",
+    "being",
+    "torn",
+    "ground"
+   ]
+  },
+  "ai/lt-wade": {
+   "family": "unsorted",
+   "says": "a person wading slowly through knee deep river water, soft heavy splashes, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-wade/lt-wade-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wading",
+    "through",
+    "water"
+   ]
+  },
+  "ai/lt-whisk-mud": {
+   "family": "unsorted",
+   "says": "a wooden stick twisting round and round in thick wet mud, sucking and foaming, close field recording, realistic, no music, no voice (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lt-whisk-mud/lt-whisk-mud-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "thick",
+    "being",
+    "stirred",
+    "with",
+    "stick"
+   ]
+  },
+  "ai/marimba-iowa": {
+   "family": "unsorted",
+   "says": "17 exact notes C2-C5: write a tune instead of generating one",
+   "source": "ai",
+   "files": [
+    "ai/marimba-iowa/marimba-A3.wav",
+    "ai/marimba-iowa/marimba-A4.wav",
+    "ai/marimba-iowa/marimba-B3.wav",
+    "ai/marimba-iowa/marimba-C2.wav",
+    "ai/marimba-iowa/marimba-C3.wav",
+    "ai/marimba-iowa/marimba-C4.wav",
+    "ai/marimba-iowa/marimba-C5.wav",
+    "ai/marimba-iowa/marimba-D3.wav",
+    "ai/marimba-iowa/marimba-D4.wav",
+    "ai/marimba-iowa/marimba-Db4.wav",
+    "ai/marimba-iowa/marimba-E3.wav",
+    "ai/marimba-iowa/marimba-E4.wav",
+    "ai/marimba-iowa/marimba-F3.wav",
+    "ai/marimba-iowa/marimba-F4.wav",
+    "ai/marimba-iowa/marimba-G2.wav",
+    "ai/marimba-iowa/marimba-G3.wav",
+    "ai/marimba-iowa/marimba-G4.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marimba",
+    "note",
+    "instrument",
+    "la-tunda"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

@@ -7,7 +7,7 @@ Never in folklore: everything in kenney/ and cushion-poof, hero-hit, knock, warm
 ## uneasy: something is wrong
 
 - door: **door-creak-real**, **hinge-squeal**, wood-door-creak, bs-creak, wooden-gate, hs-shoji-slide, dr-gate-creak, vl-door-creak, hk-hatch, wl-closet, hr-cupboard-creak
-- house: **drawer-old**, **floorboards**, **house-creak**, **ship-groan**, dr-mattress-creak, bowl-scrape, cage-rattle, cl-room, ax-creak, plates-clink, hut-groan, hs-knee-creak, ax-hook, bs-cups, bus-creak, bs-room, cl-tatami, vl-house-creak, bs-chair, hk-room, wa-mailbox, ax-panel, vl-attic-creak, kr-basket-creak, iz-woodtick, s2-floor
+- house: **drawer-old**, **floorboards**, **house-creak**, **ship-groan**, dr-mattress-creak, bowl-scrape, cl-room, ax-creak, cage-rattle, plates-clink, hut-groan, hs-knee-creak, bs-cups, ax-hook, bus-creak, bs-room, bs-chair, cl-tatami, vl-house-creak, kr-basket-creak, hk-room, wa-mailbox, ax-panel, vl-attic-creak, iz-woodtick, s2-floor
 - breath: **breath-slow**, **blow-out**, snore, bus-breath, iz-sleepbreath, s2-sleep
 - voice: **giggle-child**, **hum-woman**, **whisper-many**, **chant-church**
 - creature: **cow-moan**, **howl**, **raven**, **crows**, **owl**, **insect-weird**, **nightjar**, owl-hoot, raven-caw, dog-bark, wolf-howl, mp-purr, tk-dogs, ks-hyena-laugh, ks-hyena-far, s2-beak
@@ -15,7 +15,7 @@ Never in folklore: everything in kenney/ and cushion-poof, hero-hit, knock, warm
 - water: **cave-drip**, drip, vl-drip, hr-drip-drain, hr-water-drain
 - fire: snuff, cg-iron-hiss, bs-snuff, ignite, oven-roar, bs-coals, bb-match, iz-flame, iz-flamehiss
 - weather: **thunder-far**, iz-thunder-far
-- bell: **clock-tick-real**, **music-box-wind**, **bowl-strike**, clock-tick, ax-bell, chapel-bell, kr-church-bell, hs-rin, ax-clock, kr-iron-bell, kr-cowbells
+- bell: **clock-tick-real**, **music-box-wind**, **bowl-strike**, clock-tick, ax-bell, chapel-bell, kr-church-bell, kr-iron-bell, hs-rin, ax-clock, kr-cowbells
 - metal: **chain-mechanism**
 - machine: **record-crackle**, **train-whistle**, sd-ring, bb-torch, cl-buzz, hs-tyres, car-door-shove, bus-bus, bus-brake, hs-van-start, vl-train-night, hr-dial
 - odd: **bass-ghost**, whistle-note, hs-biwa-scrape, hs-shamisen-scrape, jg-twang, tm-shamisen
@@ -25,56 +25,56 @@ Never in folklore: everything in kenney/ and cushion-poof, hero-hit, knock, warm
 
 ## closer: it comes
 
-- door: **knock-inside**, **door-knob**, **door-chain**, bs-latch, ax-bolt, bus-wood, dr-keyhole-click, wl-knock, dr-knock, wa-chain, cl-lock, vl-key-lock, bs-knock
-- steps: **steps-leaves**, **steps-gravel**, **steps-mud**, **steps-cave**, **steps-dock**, **steps-stairs**, **foot-drag**, step-wood, golem-attic-thud, heavy-stair, step-grass, step-concrete, gh-wetstep, kr-hoof-stairs, step-carpet, golem-step, wl-steps, re-paper-steps, vl-platform-step, bs-steps, iz-barestep
+- door: **knock-inside**, **door-knob**, **door-chain**, bs-latch, ax-bolt, bus-wood, dr-keyhole-click, dr-knock, wl-knock, wa-chain, cl-lock, vl-key-lock, bs-knock
+- steps: **steps-leaves**, **steps-gravel**, **steps-mud**, **steps-cave**, **steps-dock**, **steps-stairs**, **foot-drag**, step-wood, step-grass, golem-attic-thud, heavy-stair, step-concrete, gh-wetstep, kr-hoof-stairs, step-carpet, golem-step, wl-steps, re-paper-steps, vl-platform-step, bs-steps, iz-barestep
 - body: heartbeat, bus-heart
-- breath: **breath-scared**, **breath-dark**, **sniff-real**, dr-breath, low-breath, bb-breath, sniff, kr-breath-wet, wl-breath, cl-breath, bs-breath, yo-breath, iz-wetbreath, iz-sniff, iz-breath-out, s2-scared
+- breath: **breath-scared**, **breath-dark**, **sniff-real**, dr-breath, low-breath, bb-breath, sniff, kr-breath-wet, wl-breath, cl-breath, yo-breath, bs-breath, iz-wetbreath, iz-sniff, iz-breath-out, s2-scared
 - voice: **laugh-deep**, cg-cackle, men-laugh, iz-noselaugh
-- creature: **horse-snort**, **growl-dog**, **growl-throat**, **pig-snort**, **bees-swarm**, wolf-snarl, bear-huff, kr-growl, kr-roar, bear-growl, zombie-groan, pig-grunt
-- scrape: **metal-screech**, **metal-scrape**, **rock-scrape**, dr-cloth-rasp, tk-tik, dr-brush-scrape, mp-scratch, hs-paper-tap, mp-tile-tap, jg-wire, re-bamboo-creak, bs-nails-glass, bs-nails-wood, iz-claw-stone, iz-vine, iz-rockgrind, iz-claw-tap
+- creature: **horse-snort**, **growl-dog**, **growl-throat**, **pig-snort**, **bees-swarm**, wolf-snarl, kr-growl, bear-huff, kr-roar, bear-growl, zombie-groan, pig-grunt
+- scrape: **metal-screech**, **metal-scrape**, **rock-scrape**, dr-cloth-rasp, tk-tik, dr-brush-scrape, mp-scratch, hs-paper-tap, re-bamboo-creak, mp-tile-tap, jg-wire, bs-nails-glass, bs-nails-wood, iz-claw-stone, iz-vine, iz-rockgrind, iz-claw-tap
 - blade: **knife-draw**, **knife-sharpen**, **scissors**, **saw-wood**, cg-iron-ting, gh-knife, bb-snip, tk-bolo-swing, revolver-shot, wl-gun, ax-chisel
-- cloth: **cloth-flap**, **leather-rub**, bb-cloth, vl-cloth-throw, mp-rustle, pearls-rattle, vl-sheet-slide, broom-sweep, mp-fringe, brush-swish, iz-robe, iz-cloth, s2-string, s2-sheet, s2-skirt
+- cloth: **cloth-flap**, **leather-rub**, bb-cloth, vl-cloth-throw, mp-rustle, vl-sheet-slide, pearls-rattle, broom-sweep, mp-fringe, brush-swish, iz-robe, iz-cloth, s2-string, s2-sheet, s2-skirt
 - glass: **glass-tap-nail**
 - water: **splash-small**
 - fire: **match**
 - bell: **cowbell**
 - metal: kr-chain-wood, hr-plastic-click, seatbelt-click, kr-chain-snow, kr-chain-snap, hr-box-pop, s2-wheel, s2-spring
 - odd: **piano-ice**, **wood-voice**
-- drag: sack-bulge, jg-tatami, bag-drag, tk-wet-slide, s2-sack
-- paper: dry-rustle, wa-paper, re-paper-burn, sd-paper, gh-paper, re-paper-slide, re-paper-fold, re-paper-rustle, re-paper-tear, re-paper-crumple, re-paper-flutter
+- drag: sack-bulge, jg-tatami, tk-wet-slide, bag-drag, s2-sack
+- paper: dry-rustle, re-paper-burn, re-paper-flutter, wa-paper, re-paper-slide, re-paper-fold, re-paper-rustle, re-paper-tear, sd-paper, gh-paper, re-paper-crumple
 - music: cl-swell, st-build-pulse, cl-strings, cl-rise, cl-pulse, hk-climb, cg-m06-bodhran, bb-cluster, tk-11-face, re-h-unfold, **crawl**, bus-build, wl-pulse, sd-pizz, ax-brass, vl-m-dread, tk-03-reflection, hg-oven, by-hands, wl-swell, cl-ticks, sd-brass, tk-07-closer, kr-m07, kr-m09, kr-m13, ks-drum-build, s2-m-rise, s2-m-beak, **rise-short**, **rise-long**, **creep-low**, **heart-faster**, **steps-heavy**, **cymbal-nails**
 
 ## shock: now
 
-- door: **door-slam-real**, **door-slam-metal**, door-slam, ks-bar, kr-door-burst, shutters, iron-slam, golem-door-split, wl-slam, wl-window, s2-lid
+- door: **door-slam-real**, **door-slam-metal**, door-slam, ks-bar, kr-door-burst, golem-door-split, iron-slam, shutters, wl-slam, wl-window, s2-lid
 - house: **chest-lid**
-- fall: **wood-clatter**, **plank-fall-hall**, **body-fall**, sack-thump, coin-jar, pot-bang, bus-thud, golem-crumble, mortar-thud, hs-cup-break, bone-sack-drop, jg-gravel, golem-cart-crash, bs-clang, re-ring-floor, iz-bodyfall
+- fall: **wood-clatter**, **plank-fall-hall**, **body-fall**, sack-thump, coin-jar, pot-bang, mortar-thud, bus-thud, golem-crumble, hs-cup-break, bone-sack-drop, jg-gravel, golem-cart-crash, bs-clang, re-ring-floor, iz-bodyfall
 - breath: **gasp**, re-gasp, surface-gasp, iz-gasp
 - voice: **scream-woman**, **scream-man**, **scream-far**, **laugh-mad**, **cackle-witch**, tk-shriek, bs-shriek, witch-shriek, cg-scream, jg-scream, iz-scream
-- creature: **hiss-cat**, **cat-fight**, **pig-squeal**, **horse-whinny**, **wings**, wing-flap, tk-wings
+- creature: **hiss-cat**, **cat-fight**, **pig-squeal**, **horse-whinny**, **wings**, tk-wings, wing-flap
 - blade: **axe-chop**
 - cloth: **cloth-tear**, ks-cloth-rip, canvas-rip, gh-tape, s2-tear
-- glass: **glass-break**, **mirror-break**, glass-smash, bb-lamp, sd-glass
+- glass: **glass-break**, **mirror-break**, glass-smash, sd-glass, bb-lamp
 - water: **splash-big**, water-gush, swim-splash, car-lake-impact, hr-splash-echo
 - fire: **fire-whoosh**
 - weather: **thunder-close**, thunder, iz-arcs, iz-thunder-near, iz-strike
 - bell: **clock-strike-real**, clock-strike, s2-strike
-- wood: **stick-snap**, **branch-crack**, branch-snap, tk-thatch-tear, jg-stump, re-bamboo-snap
+- wood: **stick-snap**, **branch-crack**, branch-snap, tk-thatch-tear, re-bamboo-snap, jg-stump
 - metal: **chain-drop**
 - machine: **phone-ring**
 - odd: **piano-string-hit**, **gong-low**
 - drum: jg-taiko, re-temple-drum, jg-hyoshigi, march-drums
 - earth: iz-stonethud, iz-stonecrack
-- music: wl-hit, wl-sting, bb-sting, cl-hard, wl-stabs, cl-hit, tk-08-claw, tk-09-bolo, kr-m05, re-h-open, re-h-stab, cl-turn, sd-hit, ax-hit, s2-m-open, s2-m-tug, **hit-strings**, **hit-deep**, **hit-dry**, **roll-hit**, **fall**
+- music: wl-hit, wl-sting, bb-sting, cl-hard, wl-stabs, re-h-open, cl-hit, tk-08-claw, tk-09-bolo, kr-m05, re-h-stab, cl-turn, sd-hit, ax-hit, s2-m-open, s2-m-tug, **hit-strings**, **hit-deep**, **hit-dry**, **roll-hit**, **fall**
 
 ## chase: run
 
 - steps: **barefoot-run**, **barefoot-tile**, **run-wet-grass**, hooves-gallop, wl-snowrun, village-rush, iz-handsfeet
-- music: wl-chase, sd-fire, st-build-fast, yo-turn, vl-m-train, kr-m08, re-h-panic, orchestra-chase, cw-chase, by-ride, vl-m-crowd, re-h-fire, **chase**
+- music: wl-chase, sd-fire, re-h-panic, st-build-fast, yo-turn, vl-m-train, kr-m08, orchestra-chase, cw-chase, by-ride, vl-m-crowd, re-h-fire, **chase**
 
 ## body: disgust
 
-- body: **lick**, **bone-crack**, **bone-break**, **celery-snap**, **bones-rattle**, **flesh-squelch**, **flesh-cut**, **eat-wet**, **eat-crunch**, **gnaw**, **choke-gag**, **wheeze**, **swallow**, **gurgle-throat**, teeth-snap, dr-hair-hiss, bone-clack-earth, sip, golem-clay-squelch, crunch, cg-egg-crack, bony-clap, re-skin-crackle, iz-nailskin, iz-clawclose, iz-handrub, iz-ricepalm, iz-stickyfold, iz-jawclick, iz-hairfinger, iz-combsnap, iz-drool, iz-hairrip, iz-grapeburst, iz-smackslurp, iz-knuckle, tm-chew, tm-lick, tm-smack, tm-burp, tm-hairwood, tm-crunch, s2-neck
+- body: **lick**, **bone-crack**, **bone-break**, **celery-snap**, **bones-rattle**, **flesh-squelch**, **flesh-cut**, **eat-wet**, **eat-crunch**, **gnaw**, **choke-gag**, **wheeze**, **swallow**, **gurgle-throat**, teeth-snap, dr-hair-hiss, bone-clack-earth, sip, golem-clay-squelch, crunch, bony-clap, cg-egg-crack, re-skin-crackle, iz-nailskin, iz-clawclose, iz-handrub, iz-ricepalm, iz-stickyfold, iz-jawclick, iz-hairfinger, iz-combsnap, iz-drool, iz-hairrip, iz-grapeburst, iz-smackslurp, iz-knuckle, tm-chew, tm-lick, tm-smack, tm-burp, tm-hairwood, tm-crunch, s2-neck
 - voice: **groan-man**, wet-cough
 - creature: **flies**, vl-fly, iz-crawl
 - water: **bubbles**, **drain-gurgle**, **mud-boil**, water-leak-hiss, bubbles-burst, underwater-amb, car-flooding
@@ -99,5 +99,5 @@ Never in folklore: everything in kenney/ and cushion-poof, hero-hit, knock, warm
 - place: **frogs**, **crickets-one**, **crickets**, **cicada**
 - water: **waves-storm**, **waves-stones**, car-waves, bs-day, jg-falls
 - fire: **fire-crackle**, campfire-crackle, bs-fire, house-fire, torch-flame, sd-crackle
-- weather: **rain-window**, **wind-howl**, **wind-chimney**, **wind-window**, **wind-leaves**, winter-wind, storm-wind, fog-air, window-rain, dr-wind, bs-wind, kr-wind-door, sd-wind, gh-rain, gourd-howl, iz-nightwind
+- weather: **rain-window**, **wind-howl**, **wind-chimney**, **wind-window**, **wind-leaves**, winter-wind, storm-wind, fog-air, kr-wind-door, window-rain, dr-wind, bs-wind, sd-wind, gh-rain, gourd-howl, iz-nightwind
 - night: night-insects, vl-m-morning, bb-crickets, hs-crickets, cicadas-night, hs-cicadas-day, iz-cricket
