@@ -111,7 +111,7 @@ export function pov(s) {
 export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
 // TURN (27): his face, very big.  him, light = [x, y, a] the yellow light that wanders over it
 export function turn(s) {
-  open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { ...s.world }), h = V.TURN.heads.driver;
+  open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { skip: [{ x: 540, y: 900, rx: 330, ry: 420 }], ...s.world }), h = V.TURN.heads.driver;
   const d = DR.driver("bust", { ...h, t: s.t, expr: "torn", wet: 1, towel: "none", ride: 0, belt: 0, ...s.him }), [x, y, a] = s.light ?? [200, 800, 0.4];
   return shot(s, W.back + man(d) + d.hands + scr(glow(x, y, 520, 760, E.yellow, a)) + W.front + W.light);
 }
