@@ -1,5 +1,5 @@
 # One drop, one coin (the Toyol, Malaysia): delivery notes
-Final: final/toyol-1.08x.mp4 (103.9 s at 1.08x), 1080x1920, subtitled. 43 pictures from 34 story shots. Post pack: POST-PACK.md. Cover: not painted yet (the PC was off); prompt ready in cover/cover-v1-prompt.md.
+Final: final/toyol-1.08x.mp4 (103.9 s at 1.08x), 1080x1920, subtitled. 43 pictures from 34 story shots. Post pack: POST-PACK.md. Cover: cover/toyol-cover-9x16.jpg (Google, first try, no lettering added; upscaled from 756x1344).
 
 | part | cost $ | |
 |---|---|---|

@@ -1,6 +1,6 @@
 # HANDOFF: legend-toyol (One drop, one coin; Toyol, Malaysia; love; recipe A, all code)
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: STORY + LOOK LOCKED 23 Dec 2026 13:55 Berlin. DELIVERED 23 Dec ~23:50 Berlin: final/toyol-1.08x.mp4, POST-PACK.md, DELIVERY.md (costs, left-overs). OPEN: the cover (prompt ready: cover/cover-v1-prompt.md, waits for the PC), Jonny's ear on the voices, his "merge it".**
+**STATUS: STORY + LOOK LOCKED 23 Dec 2026 13:55 Berlin. DELIVERED 23 Dec ~23:50 Berlin: final/toyol-1.08x.mp4, POST-PACK.md, DELIVERY.md (costs, left-overs). Cover painted 24 Dec 00:45 Berlin. OPEN: Jonny's ear on the voices, his "merge it".**
 ## Where
 - Thread: T1 "Write the One drop, one coin story", 23 Dec 2026. Build branch: none yet; start `toyol-video` from the latest `origin/main`.
 - Pictures and cover: Google's `agy` tool on Jonny's PC, folder `D:\viral engine\toyol\google` (lowercase job names, else run.sh misses the file), not Codex, until he says otherwise.
@@ -21,7 +21,7 @@ Seen straight from above: an old rice bowl on dark boards, full of silver coins,
 ## Facts (caption, comments)
 Real: jar handed down, blood from the toe, unfed it goes to the family, marbles, the sea. Ours: one toe more each night, the coins in both bowls, the ending. All sources are popular retellings.
 ## OPEN
-Cover: paint cover-v1 with Google's agy on the PC, crop to 1080x1920, check the 14 letters. Branch `toyol-video`; voices branches `voices/toyol-a`, `-b`, `-c` and `render/toyol-*` are throwaway, never merge.
+Nothing but the merge. Branch `toyol-video`; voices branches `voices/toyol-a`, `-b`, `-c` and `render/toyol-*` are throwaway, never merge.
 ## Rebuild
 `python3 CLIP/make-timing.py <vo dir> out/ty/vo`, `python3 CLIP/toyol-mix.py`, farm run 51446461683 + patch-render (5 parts), then speed.
 ## Running
