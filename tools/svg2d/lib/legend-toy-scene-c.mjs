@@ -33,10 +33,11 @@ const all = (z) => z.back + z.front + (z.hands ?? "");
 const shadowBand = (x, w, a, tilt = 160) => (a < .02 ? "" : PR.fillP(path([[x - w, -60], [x + w * .8, -60], [x + w * 1.1 - tilt * .5, 900], [x + w * .7 - tilt, 1990], [x - w * 1.2 - tilt, 1990], [x - w * .8 - tilt * .4, 800]]), "#050a16", a));
 // dust knocked out of the boards: small hand-cut puffs that grow and thin out. u 0..1
 const puffs = (x, y, w, u, seed = 1, n = 7) => (u <= 0 || u >= 1 ? "" : Array.from({ length: n }, (_, i) => { const d = (i / (n - 1) - .5) * 2, r = w * (.05 + .09 * u) * (.7 + .6 * hash(seed + i)), px = x + d * w * (.5 + .35 * out3(u)), py = y - w * .16 * out3(u) * (.4 + hash(seed * 3 + i)) * (1.2 - Math.abs(d)); return PR.fillP(path(PR.oval(px, py, r * 1.3, r * .8, seed + i, .09, 8)), M.floorL, .5 * (1 - u) ** 1.3); }).join(""));
-// a worn hole between two boards: here the marbles fall through. x, y = its middle, w = its width
-export function notch(x, y, w, depth = .3) {
-  const h = w * depth, P = [[-.62, -.1, 1], [-.38, -.5], [-.05, -.42], [.2, -.56], [.52, -.3], [.64, .06, 1], [.4, .42], [.12, .36], [-.2, .52], [-.48, .34]].map(([a, b, c]) => [x + a * w, y + b * h, ...(c ? [c] : [])]);
-  return PR.shape(path(P), "#04060c", PR.brush([[x - w * .5, y - h * .28], [x, y - h * .3], [x + w * .5, y - h * .2]], w * .05, M.floorD), Math.max(3, w * .03)) + PR.brush([[x - w * .5, y + h * .42], [x - w * .18, y + h * .6], [x + w * .14, y + h * .44], [x + w * .44, y + h * .48]], w * .035, M.floorL, .8);
+// a hole broken out of the edge of a board, on a gap of the set: here the marbles fall through. x, y = its middle, w = its width; vp = where the boards run to (the gap goes on through it both ways)
+export function notch(x, y, w, depth = .5, vp = [540, 760]) {
+  const h = w * depth, sk = (b) => 1 + b * h / Math.max(60, y - vp[1]), at = (a, b) => { const yy = y + b * h; return [vp[0] + (x - vp[0]) * (yy - vp[1]) / (y - vp[1]) + a * w * sk(b), yy]; }, Q = (L) => L.map(([a, b, c]) => [...at(a, b), ...(c ? [c] : [])]);
+  const P = Q([[-.44, -.34, 1], [-.12, -.52], [.1, -.44, 1], [.34, -.5], [.47, -.2, 1], [.42, .16], [.5, .42, 1], [.2, .5], [.02, .4, 1], [-.3, .52], [-.5, .2, 1]]), gap = Q([[-.05, -2.2, 1], [.05, -2.2, 1], [.08, 2.1, 1], [-.08, 2.1, 1]]);
+  return PR.fillP(path(gap), "#04060c") + PR.shape(path(P), "#04060c", "", Math.max(3, w * .035)) + PR.brush(Q([[-.5, .3], [-.3, .62], [.02, .5]]), w * .05, M.floorL, .9) + PR.brush(Q([[.08, .52], [.28, .6], [.5, .5]]), w * .045, M.floorL, .7) + PR.brush(Q([[-.4, -.3], [-.12, -.44], [.08, -.36], [.36, -.42]]), w * .05, M.floorD, 1);
 }
 // Mama's arm in her rose sleeve, from outside the frame to a hand that works; k = px per hh
 function mamaArm({ from, to, pose = "relax", poseTo, u = 0, k = 300, side = 1, aim, bend = 1, name = "R", state = 0, elbow, holds, rim }) {
@@ -49,10 +50,10 @@ function mamaArm({ from, to, pose = "relax", poseTo, u = 0, k = 300, side = 1, a
 }
 
 // ================================================================ 6. the jar opens (view JAR)
-export function jarOut({ t = 0, cam, string = 1, lid = 1, pull = [760, 1200], handR = null, handL = null, out = 0, lamp = 1, shake = 0 } = {}) {
-  const H = TH.room("JAR", t, { lamp }), J = V.JAR.jar, j = PR.jar(J.x, J.y, J.w, { h: J.h, mode: "whip", string: string > -.5 ? string : null, lid, pull, t, shake, lit: -1, rim: { side: -1, col: E.rim, a: .8 } }), at = H.at("lamp"), L = PR.lamp(at.x, at.y, V.JAR.lamp.h, { flame: 1, t });
+export function jarOut({ t = 0, cam, string = 1, lid = 1, pull = [760, 1200], handR = null, handL = null, free = null, loose = false, out = 0, lamp = 1, shake = 0 } = {}) {
+  const H = TH.room("JAR", t, { lamp }), J = V.JAR.jar, j = PR.jar(J.x, J.y, J.w, { h: J.h, mode: "whip", string: free || loose ? null : string, lid, pull, t, shake, lit: -1, rim: { side: -1, col: E.rim, a: .8 } }), at = H.at("lamp"), L = PR.lamp(at.x, at.y, V.JAR.lamp.h, { flame: 1, t });
   const z = out > 0 ? toyolFold({ dir: "out", u: out, mouth: [j.mouth[0], j.mouth[1], 230], k: 430, t, coat: .5, floor: 1660, rim: moonRim(.7, 1), lamp: { side: -1, a: .85 } }) : { behind: "", inside: "", front: "" };
-  return wrap(cam, H.out + H.back + H.mid + L.back + L.front + z.behind + j.back + j.front + z.inside + z.front + (handL ? mamaArm(handL).svg : "") + (handR ? mamaArm(handR).svg : "") + H.front + H.light);
+  return wrap(cam, H.out + H.back + H.mid + L.back + L.front + z.behind + j.back + j.front + z.inside + z.front + (free ? PR.redString(free, J.w * .038, { frayB: 1 }) : "") + (handL ? mamaArm(handL).svg : "") + (handR ? mamaArm(handR).svg : "") + H.front + H.light);
 }
 
 // ================================================================ 15, 17a, 18b, 24c: the jar by the north wall (view JARW)
@@ -72,20 +73,22 @@ export function eyes({ t = 0, cam, head = {}, breath = 1, u = 0, shadow = null }
 }
 
 // ================================================================ 19, 20, 28: her bed from the side (view SIDE)
-export function side({ t = 0, cam, toy = null, mom = {}, arm = "rest", cover = {}, foot = {}, footOver = false, dots = 5, reach = null, marble = null, over = "", room = {} } = {}) {
+export function side({ t = 0, cam, toy = null, mom = {}, arm = "rest", cover = {}, foot = {}, held = false, dots = 5, reach = null, marble = null, over = "", room = {} } = {}) {
   const H = TH.room("SIDE", t, room), h = V.SIDE.heads.mom, m = mamaLying("side", { x: h.x, y: h.y, k: h.k, t, state: 2, expr: "asleep", breath: 1, arm, rim: moonRim(.85, 1), ...mom });
-  const z = toy ? TM.toyolSide({ pose: "bent", ...V.SIDE.toyBent, t, coat: .9, rim: moonRim(1, -1), lamp: null, ...toy }) : null, f = FT.foot("side", { who: "mom", state: 2, dots, t, ...FT.SPOTS.side, ...foot, rim: moonRim(.8, 1) }), c = PR.cover("SIDE", "mom", { from: 205, breath: .5 + .5 * Math.sin(t * 1.7), rim: moonRim(.8), ...cover });
-  const ft = footOver ? c.back + c.front + f.svg : f.svg + c.back + c.front;
+  const z = toy ? TM.toyolSide({ pose: "bent", ...V.SIDE.toyBent, t, coat: .9, rim: moonRim(1, -1), lamp: null, ...toy }) : null, f = !foot ? { svg: "" } : FT.foot("side", { who: "mom", state: 2, dots, t, ...FT.SPOTS.side, ...foot, rim: moonRim(.8, 1) }), c = PR.cover("SIDE", "mom", { from: 205, breath: .5 + .5 * Math.sin(t * 1.7), rim: moonRim(.8), ...cover });
+  const ft = f.svg + c.back + c.front, again = held ? (() => { const id = TY.uid("h"); return `<clipPath id="${id}"><path d="M690 700H1200V1400H690Z"/></clipPath><g clip-path="url(#${id})">${f.svg}</g>`; })() : "";
   const r = reach ? adi("reach", { k: 330, t, ...reach }) : null, mb = marble ? PR.marble(marble.x, marble.y, marble.r, { col: "red", ...marble }) : "";
-  return wrap(cam, H.out + H.back + (z ? z.behind : "") + H.mid + m.back + m.front + ft + (z ? z.body + z.hands.farUnder + z.hands.farOver + z.front + z.hands.under + z.hands.over : "") + m.hands + mb + (r ? r.hands : "") + H.front + H.light + over);
+  return wrap(cam, H.out + H.back + (z ? z.behind : "") + H.mid + m.back + m.front + ft + (z ? z.body + z.hands.farUnder + z.hands.farOver + z.front + z.hands.under + again + z.hands.over : "") + m.hands + mb + (r ? r.hands : "") + H.front + H.light + over);
 }
 
 // ================================================================ 21, 22a: under the blanket (view TENT, key I4)
-export function tent({ t = 0, cam, lift = 1, toy = null, hook = null, tap = null, curl = [0, 0], glow = .35 } = {}) {
-  const H = TH.room("TENT", t, {}), hx = [700, 800], q = PR.tent({ lift, hooks: hx, t, dim: .16 }), f = FT.foot("own", { ...FT.SPOTS.own, curl, t, rim: moonRim(.9), glow });
-  let z = null; if (toy) { const seam = q.at.hook(765); z = T.toyolFront({ x: 540, y: 800, k: 430, t, coat: .85, legs: true, rim: moonRim(1), lamp: { side: 0, a: .55 }, ...toy, armL: tap ? { to: tap, hand: "poke", turn: 62, elbow: .75, touch: true, size: 1.05 } : toy.armL, armR: hook ? { to: [seam[0], seam[1] + 4], hand: "lift", turn: -118, elbow: .9, side: 1 } : null }); }
-  // before its face comes: only its hooks on the seam
-  return wrap(cam, H.out + H.back + q.back + (z ? z.back + z.armsBehind + z.head : "") + q.front + (z ? z.armsFront + z.under + z.over : "") + f.svg);
+export function tent({ t = 0, cam, lift = 1, toy = null, hook = 0, tap = null, curl = [0, 0], glow = .35, board = true } = {}) {
+  const H = TH.room("TENT", t, {}), q = PR.tent({ lift, hooks: [700, 800], t, dim: .16 }), f = FT.foot("own", { ...FT.SPOTS.own, curl, t, rim: moonRim(.9), glow });
+  let z = null, R = null; if (toy) { const seam = q.at.hook(765); z = T.toyolFront({ x: 540, y: 800, k: 430, t, coat: .85, legs: true, cloth: false, rim: moonRim(1), lamp: { side: 0, a: .55 }, ...toy, armL: tap ? { to: tap, hand: "poke", turn: 62, elbow: .75, touch: true, size: 1.05 } : null, armR: null });
+    const sh = [798, 748]; R = hook ? TK.reach({ from: [sh[0] + 6, sh[1] + 10], to: [seam[0], seam[1] + 6], pose: "lift", bend: -.9, k: 430, ang: -112, side: 1, coat: .85, coins: 6, crust: 2, seed: 5, rim: moonRim(1), lamp: { side: 0, a: .5 }, owner: "toy.R", dark: toy.dark ?? 0, out: 1 }) : null; }
+  // the low foot board of his bed (key I4): its body stands behind it, its chin and hands come over it
+  const bw = (a) => mix(M.woodD, "#0c1424", a), top = (x) => 1218 - 52 * Math.exp(-(((x - 540) / 330) ** 2)), P = [[-60, 1236, 1], ...[60, 200, 350, 540, 730, 880, 1020].map((x) => [x, top(x)]), [1140, 1236, 1], [1140, 1330, 1], [-60, 1330, 1]], bd = !board ? "" : PR.shape(path(P), M.woodD, PR.fillP(path([...[-60, 60, 200, 350, 540, 730, 880, 1020, 1140].map((x) => [x, top(x) + 3]), ...[1140, 1020, 880, 730, 540, 350, 200, 60, -60].map((x) => [x, top(x) + 26])]), M.woodL ?? M.wood, .75) + [[90, 1262, 430], [470, 1278, 760], [700, 1250, 1010], [150, 1302, 620]].map(([a, y, b]) => PR.brush([[a, y], [(a + b) / 2, y - 7], [b, y + 3]], 6, bw(.5), .8)).join("") + PR.fillP(path([[300, 1236], [540, 1210], [790, 1236], [860, 1332], [240, 1332]]), bw(.6), .5), 7);
+  return wrap(cam, H.out + H.back + q.back + (z ? z.back : "") + bd + (z ? z.armsBehind + z.head : "") + (R ? R.arm + R.hand.under : "") + q.front + (R ? R.hand.over : "") + f.svg + (z ? z.armsFront + z.under + z.over : ""));
 }
 export const tentToes = () => FT.foot("own", { ...FT.SPOTS.own }).at.toes;
 
@@ -113,31 +116,34 @@ export function flick({ t = 0, cam, toy = {}, boy = () => ({}), head = {}, marbl
 // ================================================================ 29: beside his face (view PILLOW)
 export function pillow({ t = 0, cam, head = {}, breath = 1, dark = 1, red = 1, glint = 0, silver = 1, jaw = .22, coin = 1, count = 0, hand = 0, toy = {} } = {}) {
   const H = TH.room("PILLOW", t, { moonLines: .7 }), h = V.PILLOW.heads.adi, q = V.PILLOW.heads.toy, a = adiAt("face", t, () => ({ x: h.x, y: h.y, k: h.k, breath, rim: moonRim(.95) }), typeof head === "function" ? head : () => head), c = PR.cover("PILLOW", "adi", { from: 206 });
-  let f = ""; if (red > 0) { const z = T.toyolFace({ x: q.x, y: q.y, k: q.k, yaw: q.yaw, t, coat: .8, dark, jaw, coins: coin, glint, lamp: null, rim: moonRim(1), ...toy });
-    if (dark > .97) { const e = z.at.red ?? z.at.eyeL, id = TY.uid("e"), ry = q.k * .17 * red, half = silver < 1; f = `<clipPath id="${id}"><path d="M${r1(e[0] - 120)} ${r1(e[1])}Q${r1(e[0])} ${r1(e[1] - ry * 2)} ${r1(e[0] + 120)} ${r1(e[1])}Q${r1(e[0])} ${r1(e[1] + ry * 2)} ${r1(e[0] - 120)} ${r1(e[1])}Z${half ? "" : "M" + r1(e[0] + 125) + " 0H1300V1920H" + r1(e[0] + 125) + "Z"}"/></clipPath><g clip-path="url(#${id})">${z.svg}</g>`; } else f = z.svg; }
-  const y0 = 1960 - 520 * hand, hd = hand > 0 ? T.toyolHand({ x: 850, y: y0, h: 400, count, ang: -92, black: .35, gold: { side: -1, col: E.moonRim, a: 1 }, arm: [960, y0 + 700] }).svg : "";
-  return wrap(cam, H.out + H.back + PR.fillP("M430 -60H1200V2000H430C560 1500 500 900 430 -60Z", "#040814", .62) + f + H.mid + a.back + a.front + c.back + c.front + a.hands + hd + H.front + H.light);
+  let f = ""; if (red > 0) { const o = { x: q.x, y: q.y, k: q.k, yaw: q.yaw, t, jaw, coins: coin, glint, lamp: null, rim: moonRim(1), ...toy };
+    if (dark > .5) { const z = T.toyolHead({ ...o, dark: 1, ears: 0, ear: false, coins: 0 }), e = z.at.red ?? z.at.eyeL, id = TY.uid("e"), ry = q.k * .16 * red, X = e[0], Y = e[1]; f += op(clamp((dark - .5) / .3), `<clipPath id="${id}"><path d="M${r1(X - 110)} ${r1(Y)}Q${r1(X)} ${r1(Y - ry * 2)} ${r1(X + 110)} ${r1(Y)}Q${r1(X)} ${r1(Y + ry * 2)} ${r1(X - 110)} ${r1(Y)}Z${silver > .5 ? `M${r1(X + 115)} 300H1300V1400H${r1(X + 115)}Z` : ""}"/></clipPath><g clip-path="url(#${id})">${z.front}</g>`); }
+    if (dark < .99) f = op(clamp((1 - dark) / .3), T.toyolFace({ ...o, coat: .8, dark: Math.min(dark, .9) }).svg) + f; }
+  const y0 = 2060 - 470 * hand, hd = hand > 0 ? T.toyolHand({ x: 905, y: y0, h: 400, count, ang: -92, black: .35, gold: { side: -1, col: E.moonRim, a: 1 }, arm: [985, y0 + 700] }).svg : "";
+  return wrap(cam, H.out + H.back + PR.fillP("M430 -60H1200V2000H430C560 1500 500 900 430 -60Z", "#03060f", .8) + f + H.mid + a.back + a.front + c.back + c.front + a.hands + hd + H.front + H.light);
 }
 
 // ================================================================ THE ACTING
 const SHOTS = {
   "6"(t, x) {
-    const c = x.cues, o0 = c.out0, pulled = lin(t, c.string, c.stringOff - .1), off = S(t, c.stringOff - .15, c.stringOff + .08), back = S(t, o0 + .1, o0 + .55), out = lin(t, o0, o0 + 2.8);
-    const tug = Math.sin(clamp(pulled) * Math.PI * 3) ** 2 * 16 * (1 - pulled), hand = L2(L2([628, 1296], [772, 1352], sm(pulled)), [980, 1180], off), hr = [hand[0] + tug + 420 * back, hand[1] + 260 * back], lidU = 1 - S(t, c.stringOff - .02, c.stringOff + .3);
-    const hl = [418 - 420 * back, 1392 + 300 * back], z = lerp(lerp(1.42, 1.34, lin(t, x.t0, o0)), 1, S(t, o0 + .15, o0 + 2.0));
-    return jarOut({ t, cam: [z * (1 + .015 * lin(t, o0 + 1.5, x.t1)), [540, lerp(1330, 1480, S(t, o0, o0 + 2))], [0, 20 * (1 - S(t, o0, o0 + 1.5))]], string: back > .97 ? -1 : 1 - Math.max(.001, sm(pulled) * .55 + .45 * off), lid: lidU, pull: hr, out,
-      shake: .16 * (1 - S(t, o0, o0 + .2)) * S(t, o0 - .25, o0), handR: back < 1 ? { from: [1210, 1840], to: hr, pose: "pinch", aim: lerp(205, 225, off), side: -1, bend: -1, k: 264, name: "R", holds: "string" } : null, handL: back < 1 ? { from: [-170, 1850], to: hl, pose: "grip", poseTo: "open", u: back, aim: -22, side: 1, bend: 1, k: 264, name: "L" } : null });
+    const c = x.cues, o0 = c.out0, pulled = lin(t, c.string, c.stringOff - .1), off = S(t, c.stringOff - .1, c.stringOff + .1), back = S(t, o0 + .06, o0 + .42), out = lin(t, o0, o0 + 2.8);
+    const tug = Math.sin(clamp(pulled) * Math.PI * 3) ** 2 * 18 * (1 - pulled), h0 = L2(L2([636, 1294], [742, 1330], sm(pulled)), [842, 1210], off), hr = [h0[0] + tug + 470 * back, h0[1] + 150 * back], hl = [404 - 330 * back, 1372 + 330 * back], J = V.JAR.jar;
+    // when the last turn is off, the loose end swings down and hangs from her fingers
+    const u2 = S(t, c.stringOff + .1, c.stringOff + .34), sw = Math.sin((t - c.stringOff) * 11) * Math.exp(-(t - c.stringOff) * 2.2) * 40, end = L2([hr[0] + (J.x - hr[0]) * 1.1, 1294], [hr[0] - 60 + sw, hr[1] + 330], u2), free = t >= c.stringOff + .1 && back < .99 ? Array.from({ length: 11 }, (_, i) => { const v = i / 10; return [lerp(hr[0], end[0], v), lerp(hr[1], end[1], v) + Math.sin(v * 9 - 9) * J.w * .17 * v * .7 * (1 - .7 * u2)]; }) : null;
+    const z = lerp(lerp(1.62, 1.54, lin(t, x.t0, o0)), 1, S(t, o0 + .2, o0 + 1.9)), w = S(t, o0 + .1, o0 + 1.9);
+    return jarOut({ t, cam: [z * (1 + .02 * lin(t, o0 + 1.6, x.t1)), [lerp(560, 540, w), lerp(1330, 1480, w)], [lerp(-20, 0, w), lerp(-60, 0, w)]], string: 1 - Math.max(.001, sm(pulled) * .55 + .45 * off), free, loose: t >= c.stringOff + .1, lid: 1 - S(t, c.stringOff + .02, c.stringOff + .34), pull: hr, out,
+      shake: .16 * (1 - S(t, o0, o0 + .2)) * S(t, o0 - .22, o0), handR: back < .99 ? { from: [1085 + 300 * back, 1640], to: hr, pose: "pinch", aim: lerp(196, 214, off), side: -1, bend: -1, k: 285, name: "R", holds: "string", rim: { side: -1, col: E.rim, a: .9 } } : null, handL: back < .99 ? { from: [40 - 300 * back, 1700], to: hl, pose: "grip", poseTo: "open", u: back, aim: -24, side: 1, bend: 1, k: 285, name: "L", rim: { side: -1, col: E.rim, a: .9 } } : null });
   },
   "15"(t, x) {
     const c = x.cues, [f0, f1] = c.foldIn, hit = c.sunHit, on = c.lidOn, jump = (q) => clamp((q - (on - .46)) / .46), after = Math.max(0, t - on), bump = after > 0 ? .8 * Math.exp(-after * 5) * Math.abs(Math.sin(after * 18)) : 0;
-    return jarRoom({ t, cam: [lerp(1.04, 1.1, S(t, x.t0, x.t1)), [540, 1200], [0, 0]], room: { sunLine: lin(t, x.t0, hit), sunAt: [lerp(960, lerp(590, 560, S(t, hit, x.t1)), out3(lin(t, x.t0, hit))), lerp(520, lerp(620, 1000, S(t, f0 + .3, f1)), lin(t, x.t0, hit))] },
+    return jarRoom({ t, cam: [lerp(1.04, 1.3, S(t, f0 + .2, x.t1)), [540, lerp(1200, 1330, S(t, f0 + .2, x.t1))], [0, -60 * S(t, f0 + .2, x.t1)]], room: { sunLine: lin(t, x.t0, hit), sunAt: [lerp(960, lerp(590, 455, S(t, f0 + .5, on)), out3(lin(t, x.t0, hit))), lerp(520, lerp(620, 1150, S(t, f0 + .3, on)), lin(t, x.t0, hit))] },
       jar: { lid: t >= on - .02 ? 1 : 0, shake: bump, rim: sunRim(.8) }, dust: lin(t, on, on + .5), rag: t < on - .46 ? [760, 1650] : null,
       fold: t < f1 + .02 ? { u: 1 - lin(t, f0, f1), burn: lin(t, hit, hit + .133), x: 540 + 9 * jolt(t, hit, .25), y: 780 - 16 * S(t, hit, hit + .06), head: { jaw: .5 * lin(t, hit, hit + .1) }, rim: sunRim(1), lamp: null } : null,
       boy: t > on - .47 ? (q) => ({ x: -120, y: 980, u: jump(q), breath: 1, rim: sunRim(.9) }) : null, boyRag: t < on - .02 });
   },
   "17a"(t, x) {
     const [a, b] = x.cues.shake, q = x.cues.quiet, p = t < a || t > q ? 0 : t < a + .3 ? .32 : t < a + .46 ? .04 : lerp(.55, 1.25, lin(t, a + .46, b)), hit = [a + .02, a + .5, a + .72, b - .15].reduce((v, h) => (t >= h ? h : v), 0);
-    return jarRoom({ t, cam: [lerp(1.5, 1.58, S(t, x.t0, x.t1)), [540, 1445], [0, -60]], jar: { lid: 1, string: 1, stone: 1, shake: p, rim: moonRim(.95) }, dust: hit ? lin(t, hit, hit + .5) : 0 });
+    return jarRoom({ t, cam: [lerp(1.82, 1.92, S(t, x.t0, x.t1)), [540, 1440], [0, -270]], jar: { lid: 1, string: 1, stone: 1, shake: p, rim: moonRim(.95) }, dust: hit ? lin(t, hit, hit + .5) : 0 });
   },
   "17b"(t, x) { return SHOTS.eyesBoth(t, x); }, "18a"(t, x) { return SHOTS.eyesBoth(t, x); },
   eyesBoth(t, x) {
@@ -147,67 +153,67 @@ const SHOTS = {
   },
   "18b"(t, x) {
     const k = x.cues.click18, sh = lin(t, k - .55, k + .35);
-    return jarRoom({ t, cam: [lerp(1.3, 1.38, S(t, x.t0, x.t1)), [470, 1470], [40, -20]], jar: { rim: moonRim(.95) }, stoneFloor: [372, 1716, 230, -5], torn: [690, 1690, 200], rag: [800, 1610], over: sh > 0 && sh < 1 ? shadowBand(lerp(1500, -500, sh), 150, .42, -240) : "" });
+    return jarRoom({ t, cam: [lerp(1.52, 1.62, S(t, x.t0, x.t1)), [520, 1480], [10, -190]], jar: { rim: moonRim(.95) }, stoneFloor: [420, 1730, 230, -5], torn: [668, 1700, 190], rag: [770, 1622], over: sh > 0 && sh < 1 ? shadowBand(lerp(1500, -500, sh), 150, .42, -240) : "" });
   },
   "19"(t, x) {
     const c = x.cues, [d0, d1] = c.footDown, F = FT.SPOTS.side, down = S(t, d0 + .55, d0 + 1.05), rise = 74 * (1 - down), pull = S(t, d0 + 1.15, d1 - .02), pat = c.pat, turn = c.headTurn, step = c.step19;
-    const footAt = [F.x, F.y - rise], hold = [footAt[0] + 26, footAt[1] + 58], hem = [lerp(700, 862, pull), lerp(1092, 1104, pull)], patY = 1078 - 34 * S(t, pat - .16, pat - .05) + 34 * lin(t, pat - .05, pat + .02), go = S(t, d0 + 1.0, d0 + 1.18), to = L2(L2(hold, hem, go), [760, patY], S(t, d1 - .04, pat - .1)), flat = S(t, d1 - .04, pat - .1);
+    const footAt = [F.x, F.y - rise], hold = [footAt[0] + 30, footAt[1] + 62], hem = [lerp(700, 862, pull), lerp(1092, 1104, pull)], patY = 1078 - 34 * S(t, pat - .16, pat - .05) + 34 * lin(t, pat - .05, pat + .02), go = S(t, d0 + 1.0, d0 + 1.18), to = L2(L2(hold, hem, go), [760, patY], S(t, d1 - .04, pat - .1)), flat = S(t, d1 - .04, pat - .1);
     const yaw = snap(t, [[0, -62], [turn, 0]], 5), pitch = snap(t, [[0, 20], [d0 + 1.0, 14], [turn, 0]], 5);
-    return side({ t, cam: [lerp(1.12, 1.2, S(t, x.t0, x.t1)), [560, 1010], [-20, 0]], dots: 5, foot: { y: F.y - rise, rot: 8 * (1 - down), from: [F.from[0], F.from[1] - rise * .15] }, cover: { to: lerp(262, 316, pull), pat: { p: Math.max(0, lin(t, pat - .04, pat + .02) - .7 * S(t, pat + .1, pat + .35)), at: { a: 27, y: 296 } } },
+    return side({ t, cam: [lerp(1.5, 1.2, S(t, d0 + .9, turn)), [lerp(700, 560, S(t, d0 + .9, turn)), 1010], [lerp(-60, -20, S(t, d0 + .9, turn)), 0]], dots: 5, held: t < d0 + 1.06, foot: { len: 172, y: F.y - 14 - rise, rot: 8 * (1 - down), from: [F.from[0], F.from[1] - rise * .15] }, cover: { to: lerp(262, 316, pull), pat: { p: Math.max(0, lin(t, pat - .04, pat + .02) - .7 * S(t, pat + .1, pat + .35)), at: { a: 27, y: 296 } } },
       toy: { yaw, pitch, look: t < turn ? [.35, .9] : [0, .25], jaw: .06, head: { yawAt: (q) => snap(q, [[0, -62], [turn, 0]], 5), glint: t > turn + .16 ? 1 - S(t, turn + .3, turn + .7) * .6 : .15 }, dark: .12, step: .8 * lin(t, step, step + .95), body: [0, .02 * jolt(t, turn + .27, .2)],
         armN: { to, hand: go < .5 ? "hold" : "lift", poseTo: "flat", u: flat, ang: go < .5 ? 180 : lerp(165, 172, flat) } } });
   },
   "20"(t, x) {
-    const c = x.cues, u = S(t, c.reach, c.reach + .7), st = S(t, c.reach + .75, x.t1 - .15), palm = L2(L2([20, 1660], [232, 1404], u), [252, 1384], st);
-    return side({ t, cam: [lerp(1.46, 1.54, S(t, x.t0, x.t1)), [250, 1320], [250, 40]], arm: "hang", mom: { sway: .25 }, cover: { from: 205, to: 316 }, dots: 0, toy: { yaw: 0, pitch: 4, look: [-.45, .7], jaw: .06, dark: .42, step: .8 + .2 * lin(t, x.t0, x.t0 + .3), head: { glint: 0, yawAt: () => 0 } },
-      reach: { from: [-150, 1880], to: palm, hand: "relax", handTo: "open", u: S(t, c.reach + .3, c.reach + .7), aim: -48, stretch: S(t, c.reach + .5, c.reach + .8), rim: moonRim(.95) } });
+    const c = x.cues, u = S(t, c.reach, c.reach + .7), st = S(t, c.reach + .75, x.t1 - .15), palm = L2(L2([10, 1680], [176, 1452], u), [204, 1430], st);
+    return side({ t, cam: [lerp(1.46, 1.52, S(t, x.t0, x.t1)), [250, 1320], [108, 40]], arm: "hang", foot: null, mom: { sway: .25 }, cover: { from: 205, to: 316 }, dots: 0, toy: { yaw: 0, pitch: 4, look: [-.45, .7], jaw: .06, dark: .42, step: .8 + .2 * lin(t, x.t0, x.t0 + .3), head: { glint: 0, yawAt: () => 0 } },
+      reach: { from: [-60, 1900], to: palm, hand: "relax", handTo: "open", u: S(t, c.reach + .3, c.reach + .7), aim: -48, stretch: S(t, c.reach + .5, c.reach + .8), rim: moonRim(.95) } });
   },
   "21"(t, x) { return SHOTS.count(t, x, 0); }, "22a"(t, x) { return SHOTS.count(t, x, 1); },
   count(t, x, close) {
     const c = x.cues, [l0, l1] = c.lift21, lift = .06 + .94 * out3(lin(t, l0, l1)) * (.55 + .45 * S(t, l0, l1)), toes = tentToes(), tp = c.taps, face = S(t, c.face21 - .2, c.face21 + .55);
-    // where the claw taps: ten toes, then faster over the two big ones until it has chosen his right big toe
-    const seq = tp.map((_, i) => (i < 10 ? i : [4, 9, 4, 4][i - 10] ?? 4)), P = (i) => { const p = toes[seq[clamp(i, 0, seq.length - 1)]]; return [p[0], p[1] - 14]; }; let i = -1; for (const q of tp) if (t >= q) i++;
+    // where the claw taps: ten toes, then faster on the last big one: this one
+    const seq = tp.map((_, i) => (Math.min(i, 9))), P = (i) => { const p = toes[seq[clamp(i, 0, seq.length - 1)]]; return [p[0], p[1] - 14]; }; let i = -1; for (const q of tp) if (t >= q) i++;
     const t0 = i < 0 ? tp[0] - .35 : tp[i], t1 = tp[i + 1] ?? 1e9, gap = Math.min(t1 - t0, .33), v = i + 1 < tp.length ? S(t, t1 - Math.min(gap * .75, .16), t1) : 0, A = i < 0 ? [P(0)[0] - 40, P(0)[1] - 210] : P(i), B = P(Math.min(i + 1, tp.length - 1)), hop = i < 0 ? 0 : Math.sin(Math.PI * v) * Math.min(58, 24 + gap * 110), up = i >= 0 && i + 1 < tp.length ? 8 : 0;
     const inn = S(t, c.face21 + .15, tp[0] - .12), claw = L2([110, 1330], L2(A, B, v), inn); claw[1] -= hop + up * 0;
+    if (close) { const q = S(t, c.jaw22 - .05, c.jaw22 + .3); claw[0] -= 96 * q; claw[1] -= 10 * q; }
     const press = (n) => { const hitT = tp.reduce((q, z, k) => (t >= z && (seq[k] < 5 ? 1 : 0) === n ? z : q), -9); return .5 * Math.exp(-(t - hitT) * 7); }, wait = .55 * (1 - S(t, x.T["21"] + .1, x.T["21"] + .3)) + .75 * S(t, x.T["21"] + .25, x.T["21"] + .5) * (1 - .55 * S(t, tp[0] - .3, tp[0] - .1));
     const jaw = close ? lerp(.2, .93, S(t, c.jaw22, c.jaw22 + .55)) : lerp(.1, .2, S(t, tp[6], tp[12])), end = x.T["22b"];
-    return tent({ t, cam: close ? [lerp(1.2, 1.34, S(t, x.T["22a"], end)), [610, 1230], [-40, -60]] : [lerp(1.0, 1.05, S(t, x.T["21"], x.T["22a"])), [540, 1100], [0, 0]], lift, curl: [clamp(wait + press(0)), clamp(wait + press(1))], hook: true, tap: inn > .01 ? claw : null, glow: .3,
-      toy: { y: 800, jaw, dark: .55 * (1 - face) + .04, bodyDark: .35, look: close ? [.25, .9] : [clamp((claw[0] - 540) / 400, -1, 1) * inn, .85], pitch: 6, glint: close ? .8 * S(t, c.jaw22 + .3, c.jaw22 + .6) : .3 * face, coins: 0, spit: close ? S(t, c.jaw22 + .2, end) : 0, armL: null } });
+    return tent({ t, cam: close ? [lerp(1.2, 1.34, S(t, x.T["22a"], end)), [510, 1220], [20, -60]] : [lerp(1.0, 1.05, S(t, x.T["21"], x.T["22a"])), [540, 1100], [0, 0]], lift, curl: [clamp(wait + press(0)), clamp(wait + press(1))], hook: true, tap: inn > .01 ? claw : null, glow: .3,
+      toy: { y: 800, jaw, dark: .55 * (1 - face) + .04, bodyDark: .35, look: close ? [-.2, .9] : [clamp((claw[0] - 540) / 400, -1, 1) * inn, .85], pitch: 6, glint: close ? .8 * S(t, c.jaw22 + .3, c.jaw22 + .6) : .3 * face, coins: 0, spit: close ? S(t, c.jaw22 + .2, end) : 0, armL: null } });
   },
   "22b"(t, x) {
     const c = x.cues, st = (q) => ({ u: S(q, c.fist - .15, c.fist + .12), tear: lin(q, c.tear, c.tear + .55), breath: q < c.tok22 ? 0 : 1 }), rel = c.tear + .2, fall = clamp((t - rel) / (c.tok22 - rel)), m0 = bagMouth(st(t), t), at = bagMouth(st(rel), rel);
-    return neck({ t, cam: [lerp(1.2, 1.26, S(t, x.t0, x.t1)), [540, 760], [0, 30]], st, head: () => ({ expr: "frightened", look: t < c.tear + .1 ? [0, .15] : [.25, lerp(.3, 1, fall)], blink: 0, pitch: 8 + 7 * S(t, rel, c.tok22) }), marble: t >= c.tear + .12 && fall < 1 ? { x: t < rel ? m0[0] : at[0] + 26 * fall, y: t < rel ? m0[1] : at[1] + 960 * fall * fall, r: lerp(34, 46, fall), roll: fall * 5, dir: 1 } : null });
+    return neck({ t, cam: [lerp(1.52, 1.62, S(t, x.t0, x.t1)), [540, 780], [0, 60]], st, head: () => ({ expr: "frightened", look: t < c.tear + .1 ? [0, .15] : [.25, lerp(.3, 1, fall)], blink: 0, pitch: 8 + 7 * S(t, rel, c.tok22) }), marble: t >= c.tear + .12 && fall < 1 ? { x: t < rel ? m0[0] : at[0] + 26 * fall, y: t < rel ? m0[1] : at[1] + 960 * fall * fall, r: lerp(34, 52, fall), roll: fall * 5, dir: 1 } : null });
   },
   "23"(t, x) {
     const c = x.cues, sn = c.snap23, [p0, p1] = c.push23, m0 = PR.marbleRoll({ points: [[-60, 1330, 40], [250, 1430, 54], [500, 1500, 64]], t, t0: x.t0 - .25, dur: .95, bounces: 2, first: .15 });
     const u = clamp((t - p0 - .12) / 1.25), e = 1 - (1 - u) ** 1.7, my = 1500 + 104 * e, mr = 64 + 30 * e, mxx = 500 + 118 * e, m = u > 0 ? { x: mxx, y: my - mr * .92, r: mr, gy: my, roll: 1.4 + e * 2.6, dir: .6 } : { ...m0, r: m0.r };
     const come = S(t, sn + .75, sn + 1.5), push = lin(t, p0, p0 + .24), tip = t < p0 - .5 ? L2([400, 1400], [446, 1470], come) : L2([446, 1470], [540, 1520], out3(push)), yawTo = clamp((m.x - 540) / 9, -24, 24), yaw = t < sn ? -52 : lerp(-52, yawTo, lin(t, sn, sn + .1));
-    return floorv({ t, cam: [lerp(1.0, 1.07, S(t, x.t0, x.t1)), [540, 1250], [0, 0]], marble: { ...m, col: "blue" }, toy: { yaw, pitch: lerp(2, 16, lin(t, sn, sn + .1)), look: t < sn ? [-.7, .1] : [clamp((m.x - 540) / 260, -1, 1), .9], jaw: t > p1 ? .14 * Math.sin(Math.PI * lin(t, p1, p1 + .16)) : .04, dark: .08, knees: [snap(t, [[0, 0], [sn + .3, 1], [p1 - .15, .4]], 4), snap(t, [[0, 0], [sn + .5, 1], [p0 + .4, .5]], 4)], twitch: lin(t, p0 + .5, p0 + .95), reach: t > sn + .7 ? tip : undefined, head: { glint: t > p0 + .2 ? .7 : .1, yawAt: (q) => (q < sn ? -52 : 0) } } });
+    return floorv({ t, cam: [lerp(1.15, 1.25, S(t, x.t0, x.t1)), [540, 1250], [0, -40]], marble: { ...m, col: "blue" }, toy: { yaw, pitch: lerp(2, 16, lin(t, sn, sn + .1)), look: t < sn ? [-.7, .1] : [clamp((m.x - 540) / 260, -1, 1), .9], jaw: t > p1 ? .14 * Math.sin(Math.PI * lin(t, p1, p1 + .16)) : .04, dark: .08, knees: [snap(t, [[0, 0], [sn + .3, 1], [p1 - .15, .4]], 4), snap(t, [[0, 0], [sn + .5, 1], [p0 + .4, .5]], 4)], twitch: lin(t, p0 + .5, p0 + .95), reach: t > sn + .7 ? tip : undefined, head: { glint: t > p0 + .2 ? .7 : .1, yawAt: (q) => (q < sn ? -52 : 0) } } });
   },
   "24a"(t, x) {
-    const F = x.cues.flicks, cols = ["gold", "green", "plum"], from = (() => { const h = V.FLICK.heads.adi; return adi("kneelPlay", { ...h, floor: V.FLICK.floor, t: 0, shake: 0 }, null).at.flick; })(), HO = [[640, 1512, 92], [560, 1512, 84], [612, 1512, 88]], hole = [600, 1512, 128, .3], fly = .24;
-    void HO; const marbles = []; F.forEach((q, i) => { const d = t - q; const gy = 1512; if (d < -.3 || d > .62) return; const r = 27, u = clamp(d / fly), px = lerp(from[0], 566, 1 - (1 - u) ** 1.6); if (d < fly) marbles.push({ x: px, y: gy - r - Math.abs(Math.sin(u * Math.PI * 2)) * 24 * (1 - u), r, gy, roll: u * 7, dir: 0, col: cols[i % 3] }); else { const v = (d - fly - .06) / .26, z = PR.marbleGap(clamp(v)); if (!z.gone) marbles.push({ x: 566 + 34 * sm(v * 1.6), y: gy - r, r, roll: 7 + v * 2, col: cols[i % 3], drop: z.drop, gapY: gy + 12, shadow: 0 }); } });
+    const F = x.cues.flicks, cols = ["gold", "green", "plum"], from = (() => { const h = V.FLICK.heads.adi; return adi("kneelPlay", { ...h, floor: V.FLICK.floor, t: 0, shake: 0 }, null).at.flick; })(), hole = [608, 1512, 82, .5, [540, 1065]], fly = .24; const marbles = []; F.forEach((q, i) => { const d = t - q; const gy = 1512; if (d < -.3 || d > .62) return; const r = 27, u = clamp(d / fly), px = lerp(from[0], 560, 1 - (1 - u) ** 1.6); if (d < fly) marbles.push({ x: px, y: gy - r - Math.abs(Math.sin(u * Math.PI * 2)) * 24 * (1 - u), r, gy, roll: u * 7, dir: 0, col: cols[i % 3] }); else { const v = (d - fly - .06) / .26, z = PR.marbleGap(clamp(v)); if (!z.gone) marbles.push({ x: 560 + 47 * sm(v * 1.6), y: gy - r, r, roll: 7 + v * 2, col: cols[i % 3], drop: z.drop, gapY: gy + 14, shadow: 0 }); } });
     let near = -9; for (const q of F) if (t >= q - .2) near = q; const d = t - near, flickU = d < 0 ? .38 * S(d, -.2, -.02) : d < .1 ? .38 + .3 * lin(d, 0, .08) : .68 + .32 * S(d, .1, .28), cat = S(d, .02, .02 + fly * .8) * (1 - S(d, fly + .16, fly + .34)), n = F.filter((q) => t >= q).length;
-    return flick({ t, cam: [lerp(1.1, 1.17, S(t, x.t0, x.t1)), [470, 1300], [30, -40]], holes: [hole], marbles, boy: (q) => ({ flick: q > near - .2 ? flickU : 0, shake: .8, bag: clamp(.95 - .28 * n, .1, 1) }), head: () => ({ expr: "playFear", look: d > 0 && d < .4 ? [.8, .35] : [.55, .65], blink: 0 }),
+    return flick({ t, cam: [lerp(1.2, 1.27, S(t, x.t0, x.t1)), [500, 1290], [30, -60]], holes: [hole], marbles, boy: (q) => ({ flick: q > near - .2 ? flickU : 0, shake: .8, bag: clamp(.95 - .28 * n, .1, 1) }), head: () => ({ expr: "playFear", look: d > 0 && d < .4 ? [.8, .35] : [.55, .65], blink: 0 }),
       toy: { reach: L2([690, 1470], [610, 1486], cat), hand: "push", poseTo: "flat", u: cat * .7, yaw: -56, look: [-lerp(.9, .3, clamp(d / fly)), .8], jaw: .06 + .12 * (d > fly && d < fly + .14 ? 1 : 0), knees: [n % 2 ? 1 : 0, n % 2 ? 0 : 1], dark: .05 } });
   },
   "24b"(t, x) {
-    const [a, b] = x.cues.lastRoll, L = b - a, u = clamp((t - a) / (L * .74)), e = 1 - (1 - u) ** 2.3, edge = 690, hx = edge + 74, w = t - (a + L * .74), teeter = w > 0 ? 13 * Math.sin(w * 13) * Math.exp(-w * 1.6) + 9 * sm(w / .3) : 0, X = lerp(60, edge, e) + teeter, r = 70, gy = 1522;
-    const yaw = clamp((X - 560) / 13, -34, 14);
-    return floorv({ t, cam: [lerp(1.24, 1.42, S(t, a, b)), [600, 1390], [lerp(40, -30, S(t, a, b)), -40]], hole: [hx, gy + 4, 190, .34], marble: { x: X, y: gy - r * .94, r, gy, roll: (X - 60) / r, dir: 0, col: "red" }, toy: { yaw, pitch: 17, look: [clamp((X - 540) / 300, -1, 1), .95], jaw: .05, dark: .22, reach: undefined, knees: [1, 0], twitch: lin(t, b - .4, b), head: { yawAt: (q) => yaw + 0 * q, glint: .15 } } });
+    const [a, b] = x.cues.lastRoll, L = b - a, u = clamp((t - a) / (L * .74)), e = 1 - (1 - u) ** 2.3, hx = 807, edge = 712, w = t - (a + L * .74), teeter = w > 0 ? 11 * Math.sin(w * 13) * Math.exp(-w * 1.6) + 12 * sm(w / .3) : 0, X = lerp(70, edge, e) + teeter, r = 62, gy = 1522, z = S(t, a, b);
+    const yawAt = (q) => { const v = clamp((q - a) / (L * .74)); return clamp((lerp(70, edge, 1 - (1 - v) ** 2.3) - 560) / 13, -36, 13); };
+    return floorv({ t, cam: [lerp(1.2, 1.4, z), [640, 1390], [lerp(20, -90, z), -40]], hole: [hx, gy + 4, 158, .42], marble: { x: X, y: gy - r * .94, r, gy, roll: (X - 70) / r, dir: 0, col: "red" }, toy: { yaw: yawAt(t), pitch: 17, look: [clamp((X - 560) / 260, -1, 1), .95], jaw: .05, dark: .16, reach: undefined, knees: [1, 0], twitch: lin(t, b - .4, b), head: { yawAt, glint: .15 } } });
   },
   "24c"(t, x) {
-    const c = x.cues, [f0, f1] = c.fold24, hit = c.sun24, HOLE = [626, 1512, 118, .3], red = { x: 566, y: 1512 - 27, r: 27, gy: 1512, roll: 1.2, dir: 0, col: "red" };
-    if (t < f0) return flick({ t, cam: [1.17, [470, 1300], [30, -40]], holes: [HOLE], marbles: [red], room: { sunLine: S(t, x.t0, hit), sunAt: [820, 1180] }, boy: () => ({ shake: .5, bag: null, rim: sunRim(.95) }), head: () => ({ expr: { from: "playFear", to: "eyesOpenSuddenly", u: lin(t, hit, hit + .12) }, look: [.8, .1], blink: 0 }), toy: { burn: lin(t, hit, hit + .12), curl: S(t, hit + .1, f0), x: V.FLICK.heads.toy.x + 10 * jolt(t, hit, .2), y: V.FLICK.heads.toy.y - 14 * lin(t, hit, hit + .05), yaw: -52, jaw: .5 * lin(t, hit, hit + .1), look: [.6, -.6], rim: sunRim(1), knees: [1, 1] } });
+    const c = x.cues, [f0, f1] = c.fold24, hit = c.sun24, HOLE = [608, 1512, 82, .5, [540, 1065]], red = { x: 558, y: 1512 - 27, r: 27, gy: 1512, roll: 1.2, dir: 0, col: "red" };
+    if (t < f0) return flick({ t, cam: [1.27, [500, 1290], [30, -60]], holes: [HOLE], marbles: [red], room: { sunLine: S(t, x.t0, hit), sunAt: [820, 1180] }, boy: () => ({ shake: .5, bag: null, rim: sunRim(.95) }), head: () => ({ expr: { from: "playFear", to: "eyesOpenSuddenly", u: lin(t, hit, hit + .12) }, look: [.8, .1], blink: 0 }), toy: { burn: lin(t, hit, hit + .12), curl: S(t, hit + .1, f0), x: V.FLICK.heads.toy.x + 10 * jolt(t, hit, .2), y: V.FLICK.heads.toy.y - 14 * lin(t, hit, hit + .05), yaw: -52, jaw: .5 * lin(t, hit, hit + .1), look: [.6, -.6], rim: sunRim(1), knees: [1, 1] } });
     if (t < f1 + .04) return jarRoom({ t, cam: [lerp(1.12, 1.24, S(t, f0, f1)), [540, 1260], [0, 0]], room: { sunLine: 1, sunAt: [560, lerp(700, 1050, S(t, f0, f1))] }, jar: { rim: sunRim(.8) }, dust: lin(t, f1 - .1, f1 + .4), fold: { u: 1 - lin(t, f0, f1), burn: 1, head: { jaw: .35 }, rim: sunRim(1), lamp: null } });
     const u = S(t, f1 + .04, x.t1), o = S(t, f1 + .12, f1 + .6);
-    return flick({ t, cam: [lerp(1.62, 1.7, u), [330, 1270], [150, -80]], toy: null, holes: [HOLE], marbles: [red], room: { sunLine: 1, sunAt: [250, 1130], rays: .7 }, jar: true, boy: () => ({ back: .85 * o, shake: .2 * (1 - o), bag: null, rim: sunRim(1) }), head: () => ({ look: [lerp(.8, .4, o), lerp(.2, .5, o)], blink: 0 }) });
+    return flick({ t, cam: [lerp(1.52, 1.58, u), [8, 1290], [0, -120]], toy: null, holes: [HOLE], marbles: [red], room: { sunLine: 1, sunAt: [lerp(232, 172, o), 1240], rays: .7 }, jar: true, boy: () => ({ back: .5 * o, shake: .2 * (1 - o), bag: null, rim: sunRim(1) }), head: () => ({ look: [lerp(.8, .4, o), lerp(.2, .5, o)], blink: 0 }) });
   },
   "28"(t, x) {
     const c = x.cues, [a, b] = c.roll28, stop = c.stop28, q = PR.marbleRoll({ points: [[1130, 1496, 30], [900, 1520, 40], [690, 1560, 54], [560, 1622, 74]], t, t0: a - .35, dur: stop - a + .35, bounces: 0 }), dr = c.drip28;
     const drop = t > dr - .28 && t < dr ? PR.fillP(path(PR.oval(q.x + q.r * .5, lerp(q.y + q.r * .4, q.gy, lin(t, dr - .28, dr) ** 2), 6, 9, 2, .05, 8)), E.glint, .9) : "", ring = t >= dr ? PR.lineP(path(PR.oval(q.x + q.r * .5, q.gy + 6, 14 + 60 * lin(t, dr, dr + .4), 4 + 14 * lin(t, dr, dr + .4), 5, .03, 12)), E.moonRim, 3.5, .8 * (1 - lin(t, dr, dr + .4))) : "", dark = PR.fillP("M880 -80H1300V2000H960C900 1500 1010 1200 930 800 890 500 900 200 880 -80Z", "#040814", .55);
     const lead = S(t, a - .2, stop);
-    return side({ t, cam: [lerp(1.16, 1.5, lead), [lerp(540, 520, lead), lerp(1240, 1440, lead)], [lerp(0, 0, lead), lerp(0, -60, lead)]], mom: { state: 1.2 }, dots: 0, cover: { from: 205, to: 316 }, marble: t > a - .4 ? { ...q, wet: 1, weed: 1, t, trail: q.trail } : null, over: dark + drop + ring });
+    return side({ t, cam: [lerp(1.16, 1.5, lead), [lerp(540, 520, lead), lerp(1240, 1440, lead)], [lerp(0, 0, lead), lerp(0, -60, lead)]], mom: { state: 1.2 }, foot: null, cover: { from: 205, to: 316 }, marble: t > a - .4 ? { ...q, wet: 1, weed: 1, t, trail: q.trail } : null, over: dark + drop + ring });
   },
   "29"(t, x) {
     const c = x.cues, r = c.red29, gl = c.glint29, mo = c.moon29, one = c.one29, see = S(t, gl - .1, gl + .05), turn = S(t, r + .12, r + .3);
