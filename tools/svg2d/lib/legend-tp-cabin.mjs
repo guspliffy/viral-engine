@@ -2,10 +2,13 @@
 // ============================== USAGE ==============================
 //   import * as CB from "./legend-tp-cabin.mjs";
 //   per frame: TP.resetIds(); TP.mood("fire") FIRST; const R = CB.set("BED", { t });      t in seconds: fire, snow, smoke, dust move by themselves
-//   DRAW ORDER, every view:   R.back -> what stands BEHIND mid (creature in BED, FOOTEND) -> R.mid -> people / creature / dogs / props -> R.front -> what lies ON it (its arm, the tail, hands) -> R.light -> TP.grade() TP.vignette() TP.grain()
+//   DRAW ORDER, every view (NEW, 23 Dec, after the design check):
+//     R.back -> R.glow -> what stands BEHIND mid (creature in BED, FOOTEND; the dog in the door) -> R.mid -> people / creature / dogs / props -> R.front -> what lies ON it (its arm, the tail, hands) -> R.vig -> TP.grade() TP.vignette() TP.grain()
+//     R.glow = the screen lights of hearth and door, sun, dust: ALWAYS UNDER every figure (over it, the creature turns lilac grey instead of coal black). R.vig = the dark corners: ALWAYS ON TOP, nothing else goes over the figures.
+//     UNDER: ... R.front -> the tail (T.shadow + T.svg) -> R.at.tailLip (the fold of quilt it comes out from under) -> hands, claw -> R.vig.      (R.light is gone; R.light still answers with R.vig, so an old scene does not break: add R.glow after R.back)
 //     back   room: walls, roof, door, window, hearth, floor, gap; the whole bed where someone is in front of it (RISE, ARM, and the bed's long side in WOOL ELBOWS TAKE DRAG HOLD, its foot in POUR GONE)
 //     mid    headboard, pillow, mattress (BED ADA TWO OW ABOVE PINCH SHOUT) | footboard + quilt (FOOTEND) | the door LEAF (LOOKBACK: it shuts over the dog)
-//     front  turned-back sheet + quilt over the body (BED ADA TWO OW ABOVE PINCH UNDER; UNDER also the rail and the black below) | near footboard (RISE) | the quilt we look over (WONT JUMP)       light  glow, cold, dark corners, sun, dust
+//     front  turned-back sheet + quilt over the body (BED ADA TWO OW ABOVE PINCH UNDER; UNDER also the rail and the black below) | near footboard (RISE) | the quilt we look over (WONT JUMP)
 //     THE STRIP / TAIL comes out from under the turned-back sheet: draw it after front, clipped with <clipPath><path d="${R.at.foldClip}"/></clipPath> (BED ADA TWO OW ABOVE PINCH). UNDER: it comes over R.at.topEdge (points of the quilt's far edge)
 //   camera: wrap everything except grade / vignette / grain in one <g transform="${PL.cam(...)}">. Painted 60 px past every edge.
 //   st, all optional (defaults = PL.STATE of the view's shot; a view used in another shot: shot: 26 sets the defaults of that shot; easing is YOURS):
@@ -502,7 +505,7 @@ function under(o, st, at) {
   const z = 1 - lift, band = linen([[604, 582 + 128 * z], [470, 594 + 126 * z], [392 - 40 * z, 636 + 96 * z], [322 - 10 * z, 706 + 34 * z], [216, 766], [116, 806], [92, 884]], [[612, 616 + 112 * z], [486, 632 + 104 * z], [432 - 40 * z, 676 + 84 * z], [378 - 10 * z, 752 + 24 * z], [300, 812], [214, 846], [196, 912]], { seed: 2, n: 8 });
   const front = fill(rail, lit("bed", 1.05)) + clip(rail, fill(rib(railT, railT.map(([a, c]) => [a, c + 26])), E.ink, 0.28) + fill(rib(edge.map(([a, c]) => [a, c - 22]), edge), dark("bed"), 0.4) + line(grainD(G, 34, 7, 0.22), dark("bed"), 2, 0.65)) + knot(250, yE(250) - 44, 12, 0.18, dark("bed")) + ink(rail, 1.1) + Q.svg + band;
   const black = fill(blackD, M.gap) + clip(blackD, fill(rib(edge.map(([a, c]) => [a, c - 6]), edge.map(([a, c]) => [a, c + 20])), E.ink, 0.6) + line(range(8).map((i) => { const x = -40 + i * 160, y = 1870 - 0 * i; return `M${x} 1990L${f1(lerp(540, x, 0.72))} ${y}`; }).join(""), M.floorD, 3, 0.3)) + line(path(edge, false), M.bedL, C.lw * 0.5, 0.7);
-  at.black = blackD; at.fold = 640; at.topEdge = tp; at.bedEdge = yE; return { back: v, mid, front: black + front };
+  at.tailLip = ""; at.black = blackD; at.fold = 640; at.topEdge = tp; at.bedEdge = yE; return { back: v, mid, front: black + front };
 }
 
 // ================================================================ set(view, st)
@@ -513,22 +516,22 @@ export function set(view, st = {}) {
   let back = "", mid = "", front = "";
   try { if (o.custom) ({ back, mid = "", front = "" } = o.custom(o, S, at)); else { back = room(o, S, at); if (o.after) back += o.after(S, at); if (o.mid) mid = o.mid(S, at); if (o.leafMid) mid = at.leaf + mid; if (o.front) front = o.front(S, at); } back = `<defs>${C.defs}</defs>${back}`; } finally { C = null; }
   delete at.leaf; const f0 = at.fire, c0 = at.cold;
-  return { back, mid, front, light: lightOver(o, S, at, br), at, rim: { fire: S.fire < 0.03 ? 0 : f0.x > 540 ? 1 : -1, cold: c0.x > 540 ? 1 : -1 } };
+  const LT = lightOver(o, S, at, br); return { back, mid, front, ...LT, light: LT.vig, at, rim: { fire: S.fire < 0.03 ? 0 : f0.x > 540 ? 1 : -1, cold: c0.x > 540 ? 1 : -1 } };
 }
 // ================================================================ light over everything
-export function light(view, st = {}) { return set(view, st).light; }
+export function light(view, st = {}) { const { glow, vig } = set(view, st); return { glow, vig }; }
 //            fire  eve  embers blue last grey gold
 const WARM = [0.27, 0.26, 0.3, 0.12, 0.3, 0.08, 0.05], BLUE = [0.26, 0.12, 0.12, 0.4, 0.12, 0.22, 0.15], CORN = [0.52, 0.44, 0.62, 0.52, 0.74, 0.22, 0.32];
 function lightOver(o, S, at, br) {
   C = ctx({ t: S.t }); try {
     const k = clamp(S.fire * 1.2 + 0.25) * br, F = at.fire, K = at.cold, corn = byMood(CORN) * (o.dark ?? 1), ck = byMood(COLD), mx = lerp(F.x, K.x, ck), my = lerp(F.y, K.y, ck), R = (x, y, r, c, a) => (a > 0.02 ? `<rect x="-60" y="-60" width="1200" height="2040" fill="${fade(c, r2(a), Math.round(x), Math.round(y), r)}"/>` : "");
     const cx = clamp(mx, 160, 920) * 0.45 + 540 * 0.55, cy = clamp(my, 400, 1500) * 0.4 + 960 * 0.6, id = TP.uid("v"); C.defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(cx)}" cy="${f1(cy)}" r="1250"><stop offset=".32" stop-color="${E.vig}" stop-opacity="0"/><stop offset=".62" stop-color="${E.vig}" stop-opacity="${r2(corn * 0.42)}"/><stop offset="1" stop-color="${E.vig}" stop-opacity="${r2(corn)}"/></radialGradient>`;
-    let v = `<rect x="-60" y="-60" width="1200" height="2040" fill="url(#${id})"/>`, s = R(F.x, F.y, o.glowR ?? 900, M.lit, byMood(WARM) * k) + R(K.x, K.y, o.coldR ?? 760, M.cold, byMood(BLUE) * (o.coldK ?? 1));
+    let vd = C.defs, v = `<rect x="-60" y="-60" width="1200" height="2040" fill="url(#${id})"/>`, s; C.defs = ""; s = R(F.x, F.y, o.glowR ?? 900, M.lit, byMood(WARM) * k) + R(K.x, K.y, o.coldR ?? 760, M.cold, byMood(BLUE) * (o.coldK ?? 1));
     const gold = (() => { const [a, b, u] = TP.moodNow(); return lerp(a === "gold", b === "gold", u); })();
     if (gold > 0.05 && o.sun !== 0) { const [sx, sy, w, dir] = o.sun ?? [K.x, K.y, 300, K.x < 540 ? 1 : -1]; for (let i = 0; i < 3; i++) { const a = sx - w / 2 + (i * w) / 2.6, L = 1500, dx = dir * L * (0.62 + 0.05 * i); s += `<path d="${poly([[a, sy - w * 0.5], [a + w * 0.26, sy - w * 0.5], [a + w * 0.5 + dx, sy + L], [a - w * 0.05 + dx, sy + L]])}" fill="${defOnce("sun", (q) => `<linearGradient id="${q}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${f1(sy - w * 0.5)}" y2="${f1(sy + L * 0.8)}"><stop offset="0" stop-color="${M.lit}" stop-opacity="0"/><stop offset=".3" stop-color="${M.lit}" stop-opacity="${r2(0.18 * gold)}"/><stop offset="1" stop-color="${M.lit}" stop-opacity="0"/></linearGradient>`)}"/>`; } }
     if (ck > 0.5) s += motes(S.t, { box: [120, 260, 980, 1500], n: 14, a: lerp(0.2, 0.45, gold), seed: 3, col: M.cold });
-    if (at.black) { C.defs += `<clipPath id="${id}c"><path d="M-60 -60H1140V${f1(at.bedEdge(1140))}L-60 ${f1(at.bedEdge(-60))}Z"/></clipPath>`; return `<defs>${C.defs}</defs><g clip-path="url(#${id}c)">${v}<g style="mix-blend-mode:screen">${s}</g></g>`; }
-    return `<defs>${C.defs}</defs>${v}<g style="mix-blend-mode:screen">${s}</g>`;
+    if (at.black) { const cp2 = (q) => `<clipPath id="${id}${q}"><path d="M-60 -60H1140V${f1(at.bedEdge(1140))}L-60 ${f1(at.bedEdge(-60))}Z"/></clipPath>`; vd += cp2("c"); C.defs += cp2("g"); v = `<g clip-path="url(#${id}c)">${v}</g>`; s = `<g clip-path="url(#${id}g)">${s}</g>`; }
+    return { glow: `<defs>${C.defs}</defs><g style="mix-blend-mode:screen">${s}</g>`, vig: `<defs>${vd}</defs>${v}` };
   } finally { C = null; }
 }
 // single parts, each with its own defs. o.light = { x, y, r, k, amb }, o.lw, o.soft, o.t

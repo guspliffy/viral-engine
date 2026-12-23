@@ -11,9 +11,9 @@ const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? ar
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
 const KB = [];
 export function frame(view, { mood, dummies = 0, ...st } = {}) {
-  const shot = st.shot ?? CB.shotOf(view); TP.mood(mood ?? CB.moodOf(shot)); const R = CB.set(view, { t: 1.3, ...st, shot }), V = PL.VIEWS[view], kb = Math.round((R.back + R.mid + R.front + R.light).length / 1024); KB.push([view, kb]);
+  const shot = st.shot ?? CB.shotOf(view); TP.mood(mood ?? CB.moodOf(shot)); const R = CB.set(view, { t: 1.3, ...st, shot }), V = PL.VIEWS[view], kb = Math.round((R.back + R.glow + R.mid + R.front + R.vig).length / 1024); KB.push([view, kb]);
   let d = ""; if (dummies) for (const [n, h] of Object.entries(V.heads ?? {})) d += `<ellipse cx="${h.x}" cy="${h.y}" rx="${h.k * 0.36}" ry="${h.k * 0.5}" fill="${n === "it" ? "#15121d" : n === "ada" ? TP.M.skin : TP.M.pskin}" opacity=".8" stroke="#fff" stroke-width="4"/>`;
-  return { svg: `<g>${R.back}${R.mid}${d}${R.front}${R.light}</g>${TP.grade()}${TP.vignette()}`, kb, R };
+  return { svg: `<g>${R.back}${R.glow}${R.mid}${d}${R.front}${R.vig}</g>${TP.grade()}${TP.vignette()}`, kb, R };
 }
 const cell = (x, y, w, inner, name = "") => `<svg x="${x}" y="${y}" width="${w - 6}" height="${Math.round((w - 6) * 16 / 9)}" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#000"/>${inner}</svg>` + lab(name, x + 6, y + 20);
 const key = (f) => `<image href="file://${REF}${f}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>`;
