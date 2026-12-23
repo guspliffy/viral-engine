@@ -17,7 +17,7 @@
 // ===================================================================
 import * as HO from "../../legend-ho-look.mjs";
 import { logHand } from "../../limbs.mjs";
-import { D2R, TAU, sm, mid, dist, rot2, inkW, f1, crv, pol, seg, hull, ell, tubeP, F, S, tl, lens, form, drop } from "./ho-crab.mjs";
+import { D2R, TAU, sm, mid, dist, rot2, inkW, f1, crv, pol, seg, hull, ell, tubeP, F, S, tl, lens, form, drop, wrap } from "./ho-crab.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = HO;
 // curl per joint, spread of the outer fingers, thumb [away from the fingers, towards the palm], face, tilt, grip in the hand's own frame [along, thumb side, back of the hand]
 export const GLOVE_POSES = {
@@ -55,16 +55,16 @@ export function glove(pose, o = {}) {
     let pts = ell(a[0], a[1], r0, r0, 0, 14), rim = null;
     if (last) { const m = pt(add(add(q.a, fd, (dist3(q.a, q.b)) * .52), [0, 0, .008])), tip = pt(add(q.b, [-fd[2] * -.02, 0, -.03])); pts = hull(pts.concat(ell(m[0], m[1], r0 * .8, r0 * .8, 0, 12), ell(tip[0], tip[1], r0 * .13, r0 * .13, 0, 6))); q.tip = [tip[0], tip[1]]; }
     else { rim = ell(b[0], b[1], r1 * Math.max(.08, Math.abs(d3[2])), r1, da, 14); pts = hull(pts.concat(rim)); }
-    const len = dist(a, b), nx = -d3[1] / dl, ny = d3[0] / dl, lit = nx * light[0] + ny * light[1] > 0 ? 1 : -1, ax = (u, v) => [lerp(a[0], b[0], u) + nx * v * r0 * lit, lerp(a[1], b[1], u) + ny * v * r0 * lit], inside = (fd[2] * dor[2] + fd[0] * e1[2]) , c0 = last ? mix(M.rust, M.plateL, .28) : M.rust;
+    const len = dist(a, b), nx = -d3[1] / dl, ny = d3[0] / dl, lit = nx * light[0] + ny * light[1] > 0 ? 1 : -1, ax = (u, v) => [lerp(a[0], b[0], u) + nx * v * r0 * lit, lerp(a[1], b[1], u) + ny * v * r0 * lit], inside = (fd[2] * dor[2] + fd[0] * e1[2]) , R1 = mix(M.rust, M.rustD, .3), c0 = last ? mix(R1, M.plate, .35) : R1;
     let s = F(crv([ax(-.6, -.15), ax(.3, -.3), ax(1.05, -.1), ax(1.4, -1.6), ax(-.6, -1.6)]), warm(M.rustD), .8) + F(crv([ax(-.4, .42), ax(.4, .5), ax(1.0, .4), ax(1, .72), ax(.3, .86), ax(-.4, .8)]), M.rustL, .85);
-    s += F(ell(...ax(.25 + .5 * hash(sdq), .2 - .9 * hash(sdq + 1)), r0 * .5, r0 * .28, da + 20, 7, .4, sdq), M.plateL, .55) + F(ell(...ax(.7 - .4 * hash(sdq + 2), -.5), r0 * .4, r0 * .2, da - 14, 7, .4, sdq + 3), mix(M.rust, M.goldD, .5), .7);
-    if (!last) { s += S(crv(rim.map((p) => [p[0] - d3[0] / 1 * r0 * .3, p[1] - d3[1] / 1 * r0 * .3])), w * .5) + S(crv(rim.map((p) => [p[0] - d3[0] * r0 * .14, p[1] - d3[1] * r0 * .14])), w * .55, M.rustL, .75); for (const v of [.42, -.42]) { const p = ax(.36, v); s += rivet(p, r0 * .17, w); } }
+    if (k > 170) s += F(ell(...ax(.25 + .5 * hash(sdq), .2 - .9 * hash(sdq + 1)), r0 * .5, r0 * .28, da + 20, 7, .4, sdq), M.plateL, .55) + F(ell(...ax(.7 - .4 * hash(sdq + 2), -.5), r0 * .4, r0 * .2, da - 14, 7, .4, sdq + 3), mix(M.rust, M.goldD, .5), .7);
+    if (!last) { s += S(crv(rim.map((p) => [p[0] - d3[0] / 1 * r0 * .3, p[1] - d3[1] / 1 * r0 * .3])), w * .5) + S(crv(rim.map((p) => [p[0] - d3[0] * r0 * .14, p[1] - d3[1] * r0 * .14])), w * .55, M.rustL, .75); if (k > 170) for (const v of [.42, -.42]) { const p = ax(.36, v); s += rivet(p, r0 * .17, w); } }
     else s += tl([ax(.12, .3), ax(.5, .34), ax(.92, .06)], r0 * .22, 1, E.white, .5) + S(crv([ax(.02, -.98), ax(.12, -.3), ax(.12, .3), ax(.02, .98)], false), w * .5) + lens([ax(.3, -.2), ax(.55, -.35), ax(.75, -.15)], w * .5, E.ink, .7);
     parts.push({ z: (a[2] + b[2]) / 2 / k - q.i * .045 + (q.j === 3 ? -.02 : 0), zc: q.i === 0 ? Math.min(a[2], b[2]) : b[2] * .7 + a[2] * .3, svg: form(crv(pts), { fill: warm(c0, .3), w: w * .92, inner: s, seed: sdq }) });
   }
   // --- palm: a box of iron on the back, black leather inside
   { const ring = (x, hw, th) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const a = i / 10 * TAU; return pt([x, Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .6 * hw, Math.sin(a) * th]); }), pts = hull([...ring(-.02, .15, .1), ...ring(.18, .21, .115), ...ring(.38, .235, .1)]), up = dor[2] > 0; let s = "";
-    const c = up ? M.rust : warm(mix(M.rustD, E.ink, .25), .5), g = (x, y) => xy([x, y, up ? .11 : -.11]);
+    const c = up ? mix(M.rust, M.rustD, .3) : warm(mix(M.rustD, E.ink, .25), .5), g = (x, y) => xy([x, y, up ? .11 : -.11]);
     if (up) {
       s += F([g(.0, -.24), g(.2, -.12), g(.4, -.1), g(.5, -.3), g(.1, -.4)], M.rustD, .75) + F([g(.03, .12), g(.2, .15), g(.36, .17), g(.36, .1), g(.12, .06)], M.rustL, .8);
       for (let i = 0; i < 6; i++) s += F(ell(...g(.05 + .32 * hash(seed + i * 3), -.17 + .34 * hash(seed + i * 5)), k * (.03 + .035 * hash(seed + i)), k * (.02 + .02 * hash(seed + i * 2)), ang + 40 * hash(seed + i), 8, .45, seed + i), [M.plateL, mix(M.rust, M.goldD, .5), M.rustD][i % 3], .6);
@@ -85,7 +85,7 @@ export function glove(pose, o = {}) {
     for (let i = 0; i < 9; i++) s += F(ell(...C(.06 + .9 * hash(seed + i * 9), -.8 + 1.6 * hash(seed + i * 4 + 1)), k * (.03 + .05 * hash(seed + i)), k * (.012 + .022 * hash(seed + i * 6)), Math.atan2(uy, ux) / D2R, 8, .5, seed + i * 2), [M.plateL, M.plate, mix(M.rust, M.goldD, .55)][i % 3], .62);
     for (const v of [-.56, -.08, .4]) s += tl([C(-.02, v), C(.5, v * 1.03), C(1.02, v)], w * .9, w * .9) + S(crv([C(.03, v + .07), C(.5, v * 1.03 + .06), C(.98, v + .05)], false), w * .35, M.rustL, .6);
     const nr = Math.max(2, Math.round(cd / k * 4.2)); for (let i = 0; i < nr; i++) for (const v of [-.8, -.32, .16, .66]) s += rivet(C((i + .5 + .12 * (v > 0 ? 1 : -1)) / nr, v), k * .017, w);
-    const pts = [C(0, -1), C(.35, -1), C(.7, -1), C(1, -1, .02), C(1, 0, .06), C(1, 1, .02), C(.7, 1), C(.35, 1), C(0, 1)].map((p, i) => i === 0 || i === 8 ? [...p, 1] : p); cuff = form(crv(pts), { fill: M.rust, w, inner: s, seed: seed + 9 });
+    const pts = [C(0, -1), C(.35, -1), C(.7, -1), C(1, -1, .02), C(1, 0, .06), C(1, 1, .02), C(.7, 1), C(.35, 1), C(0, 1)].map((p, i) => i === 0 || i === 8 ? [...p, 1] : p); cuff = form(crv(pts), { fill: mix(M.rust, M.rustD, .32), w, inner: s, seed: seed + 9 });
     // the red cord, wound twice, one end loose on the current
     const cb = (a, c) => crv(tubeP([C(0, -1.12, a), C(0, -.4, a + .03), C(0, .4, a + .03), C(0, 1.12, a)], k * .055, k * .055)); for (const a of [.055, .0]) cord += `<path d="${cb(a)}" fill="${a ? M.cordD : M.cord}" stroke="${E.ink}" stroke-width="${f1(w * .7)}"/>`;
     cord += S([-.8, -.35, .1, .55, .9].map((v) => seg(C(0, v, .015), C(0, v + .16, .045))).join(""), w * .45, M.cordD);
@@ -94,8 +94,8 @@ export function glove(pose, o = {}) {
   if (o.drip !== false) { const dn = [...tips].sort((a, b) => b[1] - a[1]); drips += drop(dn[0][0], dn[0][1], o.floorY, t, seed + 1, k * .9) + drop(dn[1][0], dn[1][1], o.floorY, t, seed + 21, k * .8) + (o.cuff !== 0 ? drop(...(C(.3, 1)[1] > C(.3, -1)[1] ? C(.3, 1) : C(.3, -1)), o.floorY, t, seed + 31, k * .8) : ""); }
   const at = { wrist: W, grip: [W[0] + off[0], W[1] + off[1]], palm: xy([.24, 0, -.12]), tips, thumb, elbow: el }, split = o.split ?? zs - .02 * k, isU = (p) => p.zc <= split || P.grip === "tip", uSv = parts.filter(isU).map((p) => p.svg).join(""), oSv = parts.filter((p) => !isU(p)).map((p) => p.svg).join("");
   if (o.log !== false) logHand({ owner: o.owner ?? "samurai.R", wrist: W, tip: tips[1], grip: at.grip, pose, headH: k, big: true, creature: true, arm: true, touch: o.touch, cover: o.cover });
-  const under = cuff + uSv + cord, over = oSv + drips;
-  return { svg: under + over, under, over, at };
+  const over = oSv + drips, hand = uSv + cord, under = cuff + hand;
+  return { svg: wrap(under + over), under: wrap(under), over: wrap(over), cuff: wrap(cuff), hand: wrap(hand), at };   // cuff + hand = under (a sleeve may go between)
 }
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rivet = (p, r, w) => r < 1.1 ? "" : `<path d="${crv(ell(p[0], p[1], r, r, 0, 6))}" fill="${M.rustL}" stroke="${E.ink}" stroke-width="${f1(Math.max(1, Math.min(w * .5, r * .7)))}"/>`;

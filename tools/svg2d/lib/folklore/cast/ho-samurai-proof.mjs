@@ -49,6 +49,20 @@ Object.assign(SHEETS, {
 const doll = (x, y, k) => { const E = HO.E; return `<g fill="${E.glass}" fill-opacity=".28" stroke="${E.glassLine}" stroke-width="5"><path d="M${x - k * .3} ${y + k * .45}C${x - k * 1.2} ${y + k * .7} ${x - k * 1.3} ${y + k * 2} ${x - k * 1.2} ${y + k * 2.4}L${x + k * 1.2} ${y + k * 2.4}C${x + k * 1.3} ${y + k * 2} ${x + k * 1.2} ${y + k * .7} ${x + k * .3} ${y + k * .45}Z"/><ellipse cx="${x}" cy="${y}" rx="${k * .36}" ry="${k * .5}"/></g>` + ear(x - k * .38, y + 20, k * .3, -1) + ear(x + k * .38, y + 20, k * .3, 1); };
 const scene = (o, x, y, sc, mid = "") => `<g transform="translate(${x} ${y}) scale(${sc})">${o.back}${o.front}${o.handsUnder}${mid}${o.handsOver}</g>`;
 Object.assign(SHEETS, {
+  async motion() {
+    const M = start(); let s = bg(3600, 2500, M, "sea"); const strip = (row, n, sc, w, h, f, l) => { for (let i = 0; i < n; i++) { const id = HO.uid("cl"); s += `<clipPath id="${id}"><rect x="${i * w}" y="${row}" width="${w - 6}" height="${h - 6}"/></clipPath><g clip-path="url(#${id})"><g transform="translate(${i * w} ${row}) scale(${sc})">${f(i / (n - 1), i)}</g></g>`; } s += label(10, row + h - 16, l); };
+    strip(0, 10, .33, 360, 420, (u) => { const g = samurai("SEEN", { ...SAM_SEEN, t: 1 + u * 2.5, reach: HO.clamp((u * 2.5 - .4) / 1.6), turn: HO.clamp(u * 1.2), head: { look: [Math.sin(u * 5), .2] }, log: false }); return g.svg; }, "SEEN over 2.5 s");
+    strip(420, 10, .55, 360, 330, (u, i) => { const q = HO.clamp(u * 1.6), g = glove("cup", { gripAt: [330 + 250 * HO.clamp(u * 2.6 - 1.6), 300], ang: 205, side: -1, k: 420, close: q, t: u * 1.2, glow: q, log: false, cuff: .8 }); return g.under + ear(g.at.grip[0], g.at.grip[1], 190) + g.over; }, "cup 0 -> 1, then away");
+    strip(750, 10, .5, 360, 400, (u) => samurai("BEND", { x: 250, y: 420, k: 135, deep: u, floorY: 780, t: 1 + u * 1.5, log: false }).svg, "BEND deep 0 -> 1");
+    strip(1150, 10, .33, 360, 480, (u) => samurai("WALK", { x: 640 , y: 300, k: 153, floorY: 1390, phase: u * .9, t: u * 2.4, log: false }).svg, "WALK one cycle");
+    strip(1630, 10, .55, 360, 330, (u) => { const g = glove("close", { x: 560, y: 260, ang: 190, side: -1, k: 420, close: HO.clamp(u * 1.3 - .1), t: u, log: false, cuff: .5 }); return g.under + mitt(g.at.palm[0] - 40, g.at.palm[1], 330) + g.over; }, "38 close 0 -> 1");
+    strip(1960, 10, .3, 360, 520, (u) => samurai("BUST_SIDE", { x: 620, y: 760, k: 420, lower: u, t: 1 + u * 1.5, log: false }).svg, "BUST_SIDE lower");
+    await shoot(s, 3600, 2500, "motion", .333);
+  },
+  async close() {
+    const M = start("grave"); let s = bg(3240, 1920, M, "sea"); [["BEND", { x: 650, y: 740, k: 400, floorY: 1900 }], ["KNEEL", { x: 420, y: 760, k: 540, around: [760, 1130, 220] }], ["STAND", { x: 640, y: 480, k: 300, yaw: -14, low: 1, head: { pitch: 30 } }]].forEach(([p, st], i) => { const g = samurai(p, { t: 2.2, log: false, ...st }), id = HO.uid("cl"); s += `<clipPath id="${id}"><rect x="${i * 1080}" y="0" width="1076" height="1920"/></clipPath><g clip-path="url(#${id})">${scene(g, i * 1080, 0, 1, st.around ? ear(st.around[0], st.around[1], 440) : "")}</g>` + label(i * 1080 + 20, 1900, p + " " + KB(g.svg)); });
+    await shoot(s, 3240, 1920, "close", .37);
+  },
   async seen() {
     const M = start(); let s = bg(2160, 1920, M, "treeD") + `<rect width="1080" height="1920" fill="${M.sea}"/><circle cx="771" cy="886" r="64" fill="${M.moon}"/>`; const g = samurai("SEEN", { ...SAM_SEEN, t: 1.1, floorY: 1521, log: false }); s += g.back + g.front + doll(540, 985, 253) + g.hands + img("key-I1-google-v4.jpg", 1080, 0, 1080, 1920) + label(20, 1900, "SEEN " + KB(g.svg));
     await shoot(s, 2160, 1920, "seen", .555);
