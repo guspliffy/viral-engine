@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as H from "./ty-mama-head.mjs";
+import * as F from "./ty-feet.mjs";
 const REF = new URL("../../../../../storyboards/series/legend/toyol/design/ref/", import.meta.url).pathname;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const { M, E, lerp, clamp } = TY;
@@ -30,6 +31,16 @@ const SHEETS = {
     const Ex = Object.keys(H.MAMA_EXPR), w2 = 265; Ex.forEach((e, i) => { s += cell((i % 7) * w2, 1340 + Math.floor(i / 7) * 300, w2, 300, bust({ x: 130, y: 135, k: 215, yaw: [16, -20, -26][i % 3], expr: e, state: ["weak", "firm"].includes(e) ? 2 : ["kindLie", "scrape", "cough", "secret"].includes(e) ? 1 : 0 }), e, null, teal); });
     s += cell(1240, 0, 310, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 215, yaw: -18, expr: "calmEyesOpen", lying: true }), "lying, from above") + cell(1550, 0, 305, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 130, y: 180, k: 200, yaw: 90, roll: -90, expr: "calmEyesOpen", lying: true }), "lying, profile") + cell(1240, 380, 310, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 200, yaw: 42, roll: 18, expr: "shutTight", lying: true, press: 1, state: 1 }), "lying, shutTight") + cell(1550, 380, 305, 380, `<rect width="999" height="999" fill="${M.sheet}"/>` + bust({ x: 150, y: 185, k: 200, yaw: 20, roll: 12, expr: "asleep", lying: true }), "lying, asleep");
     await sheet("mama-heads", 1855, 1340 + 300 * Math.ceil(Ex.length / 7), s, +(process.env.MAX ?? 1200));
+  },
+  async feet() {
+    TY.mood("lamp"); const B = TP.VIEWS.BED, sp = F.spot, bed = `<rect x="-900" y="1300" width="4000" height="900" fill="${M.sheetD}"/>`, X = (view, o) => F.foot(view, { t: 1, ...o }).svg, q = (x, y, r) => `<path d="M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}" stroke="#0ff" stroke-width="2"/>`;
+    let s = cell(0, 0, 520, 400, `<image href="file://${REF}key-i1-v2.jpg" x="-330" y="-1150" width="1083"/>`, "key-i1") + cell(520, 0, 520, 400, X("held", sp(B.footMom0, { drop: 1, rim: { a: .9 }, glow: .8 })), "held, frame 0: the drop", [320, 1000, 520, 400]) + cell(1040, 0, 520, 400, X("held", sp(B.footMom0, { dots: 3, state: 1 })), "held, three dots, paler", [320, 1000, 520, 400]);
+    s += cell(1560, 0, 520, 400, X("heldLast", sp(B.footAdiLast, { who: "adi", drop: 1 })) + X("heldLast", sp(B.footMomLast, { drop: 1, state: 1 })), "heldLast, both", [140, 1130, 800, 400]);
+    s += cell(0, 400, 700, 700, X("front", { dots: 5, state: 2 }), "front, five dots, grey", [80, 580, 1000, 850]) + cell(700, 400, 690, 700, X("front", { dots: 1, state: 0 }), "front, morning", [80, 580, 1000, 850], M.sheet);
+    s += cell(1390, 400, 340, 350, `<image href="file://${REF}key-I4-v1.jpg" x="-150" y="-820" width="640"/>`, "key-I4") + cell(1730, 400, 350, 350, X("own", {}), "own", [230, 1330, 620, 590]) + cell(1390, 750, 340, 350, X("own", { curl: 1, rim: { side: 1 } }), "own, curled", [230, 1330, 620, 590]) + cell(1730, 750, 350, 350, X("own", { drop: 1 }), "own, drop", [230, 1330, 620, 590]);
+    [0, .35, .7, 1].forEach((u, i) => { s += cell(i * 347, 1100, 347, 300, X("out", { out: u, curl: i === 3 ? 0 : 0, edge: [[250, 900], [290, 1500]] }) + `<path d="M250 900L290 1500H-400V900Z" fill="${M.q3}" stroke="${E.ink}" stroke-width="6"/>`, "out " + u, [120, 960, 560, 480]); }); s += cell(1388, 1100, 346, 300, X("out", { out: 1, curl: 1, edge: [[250, 900], [290, 1500]] }) + `<path d="M250 900L290 1500H-400V900Z" fill="${M.q3}" stroke="${E.ink}" stroke-width="6"/>`, "out, curl", [120, 960, 560, 480]) + cell(1734, 1100, 346, 300, X("side", { drop: 1 }), "side", [600, 980, 320, 270]);
+    [1, 2, 3, 4, 5].forEach((n, i) => { s += cell(i * 260, 1400, 260, 240, X("held", sp(B.footMom0, { dots: n, state: n > 3 ? 2 : n > 1 ? 1 : 0 })), "dots " + n, [310, 1040, 380, 360]); }); [0, .4, 1].forEach((c, i) => { s += cell(1300 + i * 260, 1400, 260, 240, X("held", sp(B.footMom0, { curl: c, who: "adi" })), "his, curl " + c, [310, 1040, 380, 360]); });
+    await sheet("feet", 2080, 1640, s, +(process.env.MAX ?? 1200));
   },
 };
 export { SHEETS, cell, img, sheet, lab, bust };
