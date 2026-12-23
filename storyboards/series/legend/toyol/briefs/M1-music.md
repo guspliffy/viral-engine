@@ -43,5 +43,6 @@ NEVER: whoosh, chime, risers from a pack, the old game library (kenney/*, thud, 
 VOICES: at lines[id].at (split lines: words' times in timing.json), 10 ms fade in, never cut a start; voice at least 6 dB over everything else in 300-4000 Hz under every line; light de-esser on L10, L20. L28 = the take of L01: small + close, its room a little bigger.
 LEVELS: -14 +- 0.7 LUFS, true peak <= -1 dBTP. Silences at 4, 14, 17, 18, 22 fall at least 22 dB within 80 ms.
 CONTRACT: `python3 CLIP/toyol-mix.py [out.wav]` re-reads timing.json; every sound placed by cue name, line id or shot start. Sources that are not in the repo go to CLIP/sound/ (small ogg, CC0, with a SOURCES.md). You can't hear: measure onsets, pitch, spectra. Slow steps split or in the background with a limit; your temp folder /tmp/ty-m/.
+STATE 23 Dec 22:30: score.py is written (typed notes, instruments in CLIP/sound/inst), nothing mixed yet: go on from there.
 OWN: CLIP/toyol-mix.py, CLIP/score.py, CLIP/sound/, out/ty/ (not vo/). Do NOT touch any other file.
 DONE WHEN: out/ty/mix.wav; tables in CLIP/sound/MEASURED.md: RMS of the stems per shot, cue list with times, voice margin per line, the silences; copies mix.mp3 + score-only.mp3 in /mnt/project-files/videos/folklore-legend/toyol/sound/. Commit after each item. Report <= 150 words: weakest sound, weakest line margin.
