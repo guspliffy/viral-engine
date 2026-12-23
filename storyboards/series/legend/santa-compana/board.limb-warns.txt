@@ -61,3 +61,30 @@ intended S09 NECK_POP boy       hard cut inside the shot, 9A close to 9B medium 
 intended S14 NECK_POP girl      hard cuts inside the shot at 39.2 and 40.34, and her fast turn on her knees
 intended S18 NECK_POP girl      she turns with the chalk, two sweeps in 1.6 s, face to us in every frame of the strip
 intended S25 NECK_POP girl      her head sinks into the soup like his in 8, continuous
+# Fixer B (X1): shots 10, 20, 22, 23, 30. Every line was looked at in the picture after the fix (460 px, moves at 12 fps).
+intended S10 ARM_POP girl.* cut from 10A to 10B inside the shot, a new picture
+intended S10 HAND_POP girl.* cut from 10A to 10B inside the shot, a new picture
+intended S10 LEG_POP girl.* cut from 10A to 10B inside the shot, a new picture
+intended S10 ARM_RATIO girl.R 10A the far forearm points at us along the shovel, seen short; sleeve and hand are joined
+intended S10 ARM_SHORT girl.L 10A near arm half bent on the handle, seen short from the side; shoulder to hand in one piece
+intended S10 WRIST_BEND girl.R 10A far hand lies on top of the shovel's handle, fist closed over the end
+intended S20 HAND_IN_FACE boy.L his hanging hand at the edge hangs in front of the cloth, the low dead face lies behind it
+intended S20 FOOT_UP boy.* he kneels, his feet are hidden behind the cloth and the frame
+intended S20 FOOT_UP girl.L her own small foot is clipped away, the big foot in the circle is drawn by the close-up lib
+intended S23 ARM_RATIO boy.R 23A upper arm seen short, elbow out to the side, hand hangs over his knee
+intended S23 ARM_RATIO girl.L 23B far arm goes round his neck behind him, only the elbow end is seen
+intended S23 CROSS boy.R 23B far arm reaches round her back in the hug, hidden behind her
+intended S23 WRIST_BEND boy.* 23A one hand flat in the grass, the other hangs over the knee; 23B hand on her back
+intended S23 FOOT_BACK girl.* 23B she lies on him, lower legs fly up behind her at the edge of the frame
+intended S23 FOOT_UP girl.* 23B she lies on him, lower legs fly up behind her at the edge of the frame
+intended S23 KNEE_BACK * 23B both have tipped over sideways into the grass, the check measures against standing legs
+intended S30 ARM_SHORT oldboy.L 1.88 against 1.9: bent elbow, hand on his stick, the elbow is outside the frame
+# headcheck (head.txt), the same shots
+intended S10 NECK_POP girl#0 10A to 10B is a cut inside the shot, then two real jumps on the grave
+intended S20 NECK_GAP dead* the dead have no necks, one cloth from head to ground
+intended S22 NECK_GAP dead* the dead have no necks, one cloth from head to ground, here sinking away
+intended S22 HEAD_POP girl#0 22A to 22B is a cut inside the shot, a new picture
+intended S23 NECK_POP boy#0 he sits up fast, then the cut to 23B and the fall in the hug
+intended S23 NECK_POP girl#0 she throws herself at him and they fall over, fast on purpose
+intended S30 NECK_GAP dead* the dead have no necks, one cloth from head to ground
+intended S30 NECK_POP dead* 30A to 30B is a cut inside the shot, a new picture
