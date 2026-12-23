@@ -9,8 +9,8 @@ const KINDS = [
   { w: 0.98, cr: 1.0, br: 1.1, no: 1.2, nz: 0.035, ho: 0.03, ck: 1.05, hol: 1.25, jw: 0.95, jy: -0.045, cz: 0.05, mw: 1.1, mh: 0.72, lip: 0.06, pit: 4, old: 1 },
   { w: 0.9, cr: 0.96, br: 1.0, no: 1.12, nz: 0.01, ho: 0, ck: 1.0, hol: 1.1, jw: 0.86, jy: 0.1, cz: 0, mw: 0.92, mh: 1.42, lip: 0, pit: 0, old: 0.4 },
   { w: 1.17, cr: 0.95, br: 0.85, no: 0.84, nz: -0.01, ho: 0, ck: 1.2, hol: 0.35, jw: 1.4, jy: -0.02, cz: -0.01, mw: 1.35, mh: 0.88, lip: 0, pit: -3, old: 0.5 },
-  { w: 0.92, cr: 0.98, br: 1.25, no: 1.08, nz: 0.02, ho: 0.01, ck: 1.25, hol: 1.6, jw: 0.9, jy: 0.055, cz: 0.02, mw: 1.12, mh: 1.25, lip: 0, pit: -24, old: 0.8 },
-  { w: 1.0, cr: 1.06, br: 1.45, no: 0.95, nz: 0, ho: 0, ck: 1.0, hol: 0.9, jw: 1.05, jy: 0.0, cz: 0, mw: 1.0, mh: 0.95, lip: 0, pit: 24, old: 0.6 },
+  { w: 0.92, cr: 0.98, br: 1.25, no: 1.08, nz: 0.02, ho: 0.01, ck: 1.25, hol: 1.6, jw: 0.9, jy: 0.055, cz: 0.02, mw: 1.12, mh: 1.25, lip: 0, pit: -15, old: 0.8 },
+  { w: 1.0, cr: 1.06, br: 1.45, no: 0.95, nz: 0, ho: 0, ck: 1.0, hol: 0.9, jw: 1.05, jy: 0.0, cz: 0, mw: 1.0, mh: 0.95, lip: 0, pit: 19, old: 0.6 },
   { w: 1.02, cr: 1.08, br: 0.7, no: 0.66, nz: -0.03, ho: 0, ck: 0.8, hol: 0.9, jw: 0.85, jy: -0.05, cz: -0.02, mw: 0.95, mh: 1.05, lip: 0, pit: -6, old: 0, sc: 0.68 },
 ];
 const S = Math.sqrt, ell = (x, y, z, a, b, c) => { const px = x / a, py = y / b, pz = z / c, k0 = S(px * px + py * py + pz * pz), qx = px / a, qy = py / b, qz = pz / c, k1 = S(qx * qx + qy * qy + qz * qz); return k1 < 1e-6 ? -Math.min(a, b, c) : (k0 * (k0 - 1)) / k1; };
@@ -18,7 +18,7 @@ const cap = (x, y, z, ax, ay, az, bx, by, bz, r0, r1) => { const dx = bx - ax, d
 
 export function head(o) {
   const kind = (((o.kind ?? 0) % 6) + 6) % 6, K = KINDS[kind], sd = (o.seed ?? 1) * 7.3 + kind * 31, j = (i, a) => (hash(sd + i * 3.7) * 2 - 1) * a, press = clamp(o.press ?? 1), suck = clamp(o.suck ?? 0), blow = clamp(o.blow ?? 0), talk = clamp(o.talk ?? 0), sniff = clamp(o.sniff ?? 0), [lkx, lky] = o.look ?? [0, 0];
-  const w = K.w * (1 + j(1, 0.05)), op = clamp(0.28 + 0.72 * Math.max(suck, talk * 0.75) - 0.12 * blow), jaw = 0.425 + K.jy + j(2, 0.02) + 0.125 * op * (0.7 + 0.3 * K.mh), my = 0.262 + 0.35 * K.jy + 0.045 * op + j(3, 0.008), mw = 0.09 * K.mw * (1 + j(4, 0.08)) * (0.92 + 0.14 * suck), mh = (0.052 + 0.1 * op) * K.mh, md = 0.055 + 0.42 * Math.max(suck, talk * 0.3) * (1 - blow), ms = 0.045 + 0.05 * suck;
+  const w = K.w * (1 + j(1, 0.05)), op = clamp(0.3 + 0.7 * Math.max(suck, talk * 0.8) - 0.16 * blow), jaw = 0.42 + K.jy + j(2, 0.02) + 0.15 * op * (0.6 + 0.4 * K.mh), my = 0.262 + 0.42 * K.jy + 0.05 * op + j(3, 0.008), mw = 0.104 * K.mw * (1 + j(4, 0.08)) * (0.9 + 0.12 * suck), mh = (0.05 + 0.115 * op) * K.mh, md = 0.06 + 0.28 * Math.max(suck, talk * 0.45, 0.12) * (1 - blow), ms = 0.045 + 0.045 * suck;
   const eyx = 0.118 * (0.75 + 0.25 * w), eyy = 0.002 + j(5, 0.008), ty = j(6, 0.022), el = lkx * 0.028, ely = lky * 0.02, sl = o.slide ?? 0, nr = 0.026, nt = 0.036 + 0.004 * K.nz, nl = 0.092 * K.no, twist = j(7, 0.05) + lkx * 0.03;
   const yaw = ((o.yaw ?? 0) * Math.PI) / 180, pit = (((o.pitch ?? 0) + K.pit * (o.ownPitch ?? 1)) * Math.PI) / 180, rol = ((o.roll ?? 0) * Math.PI) / 180, k = o.k * (K.sc ?? 1), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), cr = Math.cos(rol), sr = Math.sin(rol);
   // object -> view: yaw about y (+z goes to +x), pitch about x (+z goes to +y)
@@ -26,19 +26,22 @@ export function head(o) {
   const f3 = 1 + 0.06 * (K.br - 1), bul = blow * 0.1;
   const sdf = (x0, y, z) => {
     const x = x0 - ty * (y + 0.1) - twist * 0.25 * Math.max(0, y), ax = S(x * x + 1.6e-4), r2 = x * x + y * y + z * z; if (r2 > 1.44) return S(r2) - 0.85;
-    let d = ell(ax, y + 0.165, z + 0.05, 0.265 * w, 0.335 * K.cr, 0.335);
-    d = smin(d, cap(ax, y, z, 0.03, -0.072, 0.243 * f3, 0.165 * w, -0.06, 0.165, 0.036 * K.br, 0.03 * K.br), 0.06);
-    d = smin(d, ell(ax, y - 0.15, z - 0.09, 0.145 * w, 0.19, 0.17 - K.lip * 0.5), 0.07);
-    d = smin(d, cap(ax, y, z, 0.115 * w, 0.09, 0.2, 0.235 * w, 0.03, 0.02, 0.036 * K.ck, 0.034), 0.05);
-    d = smin(d, ell(ax, y - my - 0.02, z - 0.06, 0.14 * w, 0.2 + 0.5 * (jaw - 0.44), 0.13), 0.06);
-    d = smin(d, cap(ax, y, z, 0.2 * w, 0.13, -0.03, 0.07 * K.jw, jaw - 0.035, 0.155 + K.cz, 0.034, 0.036), 0.055);
-    d = smin(d, ell(ax, y - jaw + 0.01, z - 0.18 - K.cz, 0.066 * K.jw, 0.05, 0.05), 0.05);
-    d = smax(d, -ell(ax - 0.205 * w, y - 0.2 - 0.3 * K.jy, z - 0.2, 0.05 * (0.5 + 0.6 * K.hol + 0.3 * suck), 0.115, 0.1), 0.09);
-    d = smax(d, -ell(ax - 0.235 * w, y + 0.1, z - 0.2, 0.035, 0.08, 0.09), 0.07);
+    const jm = jaw - 0.44;
+    let d = ell(ax, y + 0.15, z + 0.04, 0.245 * w, 0.335 * K.cr, 0.32);
+    d = smin(d, ell(ax, y + 0.17, z - 0.1, 0.16 * w, 0.17, 0.185), 0.08);
+    d = smin(d, ell(ax, y - 0.1, z - 0.05, 0.185 * w, 0.26, 0.215), 0.08);
+    d = smin(d, cap(ax, y, z, 0.03, -0.066, 0.258 * f3, 0.138 * w, -0.05, 0.192, 0.031 * K.br, 0.022 * K.br), 0.055);
+    d = smin(d, ell(ax, y - 0.2 - 0.5 * jm, z - 0.01, 0.17 * w * (0.65 + 0.35 * K.jw), 0.27 + 0.5 * jm, 0.2), 0.08);
+    d = smin(d, ell(ax, y - my, z - 0.13 + K.lip, 0.112 * w, 0.12 + 0.6 * mh, 0.14), 0.07);
+    d = smin(d, ell(ax - 0.135 * w, y - 0.082, z - 0.168, 0.062, 0.04 * K.ck, 0.062), 0.075);
+    d = smin(d, cap(ax, y, z, 0.165 * w, 0.17, -0.03, 0.055 * K.jw, jaw - 0.04, 0.15 + K.cz, 0.034, 0.034), 0.085);
+    d = smin(d, ell(ax, y - jaw + 0.012, z - 0.168 - K.cz, 0.06 * K.jw, 0.046, 0.052), 0.06);
+    d = smax(d, -ell(ax - 0.188 * w, y - 0.205 - 0.3 * K.jy, z - 0.2, 0.034 * (0.5 + 0.6 * K.hol + 0.35 * suck), 0.105, 0.1), 0.1);
+    d = smax(d, -ell(ax - 0.255 * w, y + 0.07, z - 0.19, 0.03, 0.08, 0.07), 0.1);
     // the shut eyes: a hollow, the ball of the eye flat in it. slide: one of them wanders (EAR)
     const ex = x - el * 1.4 - (x > 0 ? sl * 0.05 : 0), eax = S(ex * ex + 1.6e-4) - eyx, ey = y - eyy - ely - (x > 0 ? j(8, 0.012) + sl * 0.03 : 0);
-    d = smax(d, -ell(eax, ey, z - 0.275, 0.074, 0.052, 0.088 + 0.012 * suck), 0.05);
-    d = smin(d, ell(eax + 0.004, ey - 0.006, z - 0.165, 0.05, 0.034, 0.05), 0.022);
+    d = smax(d, -ell(eax, ey, z - 0.29, 0.074, 0.052, 0.108 + 0.014 * suck), 0.045);
+    d = smin(d, ell(eax + 0.004, ey - 0.006, z - 0.156, 0.046, 0.03, 0.046), 0.02);
     // the nose
     const nx = x - el * 0.8 - twist * 0.5;
     d = smin(d, cap(nx, y, z, 0, -0.045, 0.232, 0, nl - 0.012, 0.305 + K.nz, nr, nt), 0.034); if (K.ho) d = smin(d, ell(nx, y - nl * 0.45, z - 0.285 - K.nz, 0.022, 0.03, 0.03 + K.ho), 0.03);
@@ -50,25 +53,34 @@ export function head(o) {
     return d;
   };
   // folds in the cloth on the face: rays into the mouth, tight lines over the skull, creases of age
-  const nR = 17 + Math.floor(hash(sd + 9) * 5), ph = hash(sd + 10) * 6, sx = o.t ?? 0;
-  const bump = (x, y, z) => { if (z < -0.12) return 0; let b = 0; const dx = x / mw, dy = (y - my) / mh, rho = S(dx * dx + dy * dy), a = Math.atan2(dy, dx); if (rho < 4.2) { const q = Math.abs(Math.sin(a * nR * 0.5 + ph + 1.4 * vn(a * 1.7 + 9, rho * 0.8, sd))), env = rho < 1 ? 0.45 + 0.55 * rho : Math.pow(1 - (rho - 1) / 3.2, 1.7), am = 0.35 + 0.9 * vn(a * 2.3 + 20, 4, sd + 2); b += (q - 0.62) * env * am * (0.012 + 0.026 * suck + 0.008 * blow); if (blow > 0.05 && rho < 1.3) b += blow * 0.012 * Math.sin(y * 70 - sx * 34 + x * 30) * (1.3 - rho); }
-    const top = sm(-0.02, -0.2, y); if (top > 0) b += top * 0.007 * (Math.abs(Math.sin(x * 17 + y * 9 * (hash(sd + 12) > 0.5 ? 1 : -1) + 3 * vn(x * 5, y * 4, sd + 4))) - 0.5) * (0.4 + vn(x * 6, y * 6, sd + 13));
-    if (K.old > 0.2) { const fr = sm(-0.09, -0.13, y) * sm(-0.24, -0.17, y) * sm(0.2, 0.1, Math.abs(x)); b -= K.old * 0.007 * fr * Math.pow(Math.abs(Math.sin(y * 88 + 1.2 * Math.sin(x * 14 + sd))), 6); }
-    const sideF = sm(0.16, 0.24, Math.abs(x)); if (sideF > 0) b += sideF * 0.012 * (Math.abs(Math.sin(Math.abs(x) * 38 + z * 22 + y * 5 + 2.4 * vn(x * 4, y * 3, sd + 6))) - 0.55); return b; };
-  return { o, kind, K, k, x: o.x, y: o.y, press, suck, blow, talk, sniff, my, mw, mh, md, jaw, eyx, eyy, nl, sd, hash: (i) => hash(sd + 100 + i), sdf, bump, toV, toO, cr, sr, yaw, pit, rol, w, el, ely };
+  const nR = (k < 210 ? 7 : k < 460 ? 10 : 14) + Math.floor(hash(sd + 9) * 3), ph = hash(sd + 10) * 6, sx = o.t ?? 0, tw = hash(sd + 12) > 0.5 ? 1 : -1;
+  const bump = (x, y, z) => { if (z < -0.2) return 0; let b = 0; const dx = x / mw, dy = (y - my) / mh, rho = S(dx * dx + dy * dy), a = Math.atan2(dy, dx);
+    if (rho < 4) { const q = Math.abs(Math.sin(a * nR * 0.5 + ph + 0.9 * vn(a * 1.3 + 9, rho * 0.6, sd))), env = rho < 1 ? 0.5 + 0.5 * rho : Math.pow(1 - (rho - 1) / 3, 1.5), am = 0.25 + 1.1 * vn(a * 1.9 + 20, 4, sd + 2); b += (q - 0.6) * env * am * (0.009 + 0.024 * suck + 0.006 * blow); if (blow > 0.05 && rho < 1.3) b += blow * 0.011 * Math.sin(y * 64 - sx * 34 + x * 26) * (1.3 - rho); }
+    // the skull: the cloth is pulled back over it in a few long tight lines
+    const top = sm(-0.06, -0.24, y); if (top > 0) b += top * 0.085 * (Math.pow(Math.abs(Math.sin((x * tw + 0.22) * (9 + 3 * hash(sd + 14)) + y * 2.6 + 1.6 * vn(x * 3, y * 2, sd + 4))), 0.7) - 0.6) * (0.25 + 1.1 * vn(x * 4, y * 2.5, sd + 13));
+    if (K.old > 0.2) { const fr = sm(-0.09, -0.13, y) * sm(-0.25, -0.17, y) * sm(0.2, 0.08, Math.abs(x)); b -= K.old * 0.006 * fr * Math.pow(Math.abs(Math.sin(y * 70 + 1.4 * Math.sin(x * 13 + sd))), 5); }
+    const sideF = sm(0.13, 0.22, Math.abs(x)) * sm(-0.2, 0.0, z); if (sideF > 0) b += sideF * 0.03 * (Math.abs(Math.sin(Math.abs(x) * 19 + z * 15 + y * 6 + 2 * vn(x * 4, y * 3, sd + 6))) - 0.55); return b; };
+  return { gap: (x, y, z) => ell(S(x * x + 1.6e-4), y - my, z - 0.255, mw, mh, md), o, kind, K, k, x: o.x, y: o.y, press, suck, blow, talk, sniff, my, mw, mh, md, jaw, eyx, eyy, nl, sd, hash: (i) => hash(sd + 100 + i), sdf, bump, toV, toO, cr, sr, yaw, pit, rol, w, el, ely };
 }
 
 const Z0 = 0.52, Z1 = -0.46;
-// press the head into the cloth from behind. lift: how far it stands out (k); z: depth of its middle (default: the cloth where it is); warp: screen x -> head x (a wall that squashes it)
-export function pressInto(C, h, { lift = 0.1, z, slope = 1.5, r = 0.09, grow = 0.02, sr = 0.12, warp, reach = 1 } = {}) {
+// press the head into the cloth from behind. lift: how far it stands out (k); z: depth of its middle (default: the cloth where it is); slope: how steep the cloth falls away from it (a tent, not a hood); warp: screen x -> head x (a wall that squashes it)
+export function pressInto(C, h, { lift = 0.1, z, slope = 2.3, r = 0.07, grow = 0.05, sr = 0.2, warp, reach = 1, drape = 1 } = {}) {
   const { k, x: hx, y: hy, cr, sr: srr, press } = h; if (press < 0.01) { h.z0 = -1e4; return h; }
-  const z0 = (z ?? C.at(hx, hy)[0]) + (lift - 0.62 * (1 - press)) * k, R = (0.74 * reach + (h.jaw > 0.6 ? 0.05 : 0)) * k, zr = r * k, { sdf, bump, toO } = h, cz = Math.cos(h.pit), dir = toO(0, 0, -1), own = (h.idx = (C.nh = (C.nh ?? 0) + 1)); h.z0 = z0;
-  C.box(warp ? C.x0 : hx - R, hy - R, warp ? C.x1 : hx + R, hy + R, (x, y, o) => {
-    let ux = ((warp ? warp(x) : x) - hx) / k, uy = (y - hy) / k; if (ux * ux + uy * uy > (R / k) ** 2) return; const lx = ux * cr + uy * srr, ly = -ux * srr + uy * cr, p = toO(lx, ly, Z0); let q = 0, md = 9, mq = 0, hit = false;
-    for (let i = 0; i < 40; i++) { const d = sdf(p[0] + dir[0] * q, p[1] + dir[1] * q, p[2] + dir[2] * q); if (d < 0.0016) { hit = true; break; } if (d < md) { md = d; mq = q; } q += d * (i < 24 ? 0.92 : 1.3); if (q > Z0 - Z1) break; }
-    if (hit) { const X = p[0] + dir[0] * q, Y = p[1] + dir[1] * q, Zz = p[2] + dir[2] * q, zf = z0 + (Z0 - q + bump(X, Y, Zz)) * k; if (zf > C.z[o]) { C.own[o] = own; const e = (X / h.mw) ** 2 + ((Y - h.my) / h.mh) ** 2; C.pit[o] = e < 1.25 && Zz > -0.4 ? (0.175 - h.K.lip * 0.3 - Zz) * 8 - 0.55 * Math.max(0, bump(X, Y, Zz)) * 60 : -9; } C.z[o] = smax(C.z[o], zf, zr); C.s[o] = smax(C.s[o], (grow - 0.6 * (1 - press)) * k, sr * k); }
-    else { const zf = z0 + (Z0 - mq - md * slope - md * md * 3) * k; if (zf > C.z[o] - zr) { if (zf > C.z[o]) C.pit[o] = -9; C.z[o] = smax(C.z[o], zf, zr); } C.s[o] = smax(C.s[o], (grow - 0.6 * (1 - press) - md) * k, sr * k); }
-  });
+  const c = C.c, z0 = (z ?? C.at(hx, hy)[0]) + (lift - 0.62 * (1 - press)) * k, zr = r * k, { sdf, bump, toO } = h, dir = toO(0, 0, -1), own = (h.idx = (C.nh = (C.nh ?? 0) + 1)); h.z0 = z0;
+  const RX = 1.05 * k * (0.6 + 0.4 * reach), i0 = Math.max(0, Math.floor(((warp ? C.x0 : hx - RX) - C.x0) / c)), i1 = Math.min(C.nx - 1, Math.ceil(((warp ? C.x1 : hx + RX) - C.x0) / c)), j0 = Math.max(0, Math.floor((hy - RX - C.y0) / c)), j1 = Math.min(C.ny - 1, Math.ceil((hy + RX * 1.1 - C.y0) / c)), w = i1 - i0 + 1, n = j1 - j0 + 1; if (w < 2 || n < 2) return h;
+  const H = new Float32Array(w * n).fill(-9), T = new Float32Array(w * n).fill(-9), D = new Float32Array(w * n).fill(9), PT = new Float32Array(w * n).fill(-9), R = 0.78 + Math.max(0, h.jaw - 0.6);
+  for (let j = 0; j < n; j++) for (let i = 0; i < w; i++) { const x = C.x0 + (i + i0) * c, y = C.y0 + (j + j0) * c, o = j * w + i, ux = ((warp ? warp(x) : x) - hx) / k, uy = (y - hy) / k; if (ux * ux + uy * uy > R * R) continue; const lx = ux * cr + uy * srr, ly = -ux * srr + uy * cr, p = toO(lx, ly, Z0); let q = 0, hole = false;
+    for (let s = 0; s < 44; s++) { const X = p[0] + dir[0] * q, Y = p[1] + dir[1] * q, Zz = p[2] + dir[2] * q, d = sdf(X, Y, Zz); if (d < 0.002) { const b = bump(X, Y, Zz), g = h.gap(X, Y, Zz); H[o] = Z0 - q + b; T[o] = H[o]; D[o] = 0; if (g < 0.014 && Zz < 0.23) PT[o] = (0.165 - h.K.lip * 0.8 - 0.02 * h.blow - Zz) * 8 - 5 * b; break; } if (!hole && h.gap(X, Y, Zz) < -0.01) hole = true; q += d * 0.94; if (q > 1) break; } if (hole && D[o] > 0) { H[o] = T[o] = -0.12; D[o] = 0; PT[o] = 1; } }
+  // the cloth leaves the head as a tent: a cone run over the grid from every point of the head
+  const u = c / k, NB = [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.414], [1, -1, 1.414], [-2, -1, 2.236], [2, -1, 2.236], [-1, -2, 2.236], [1, -2, 2.236]];
+  for (const sgn of [1, -1]) for (let jj = 0; jj < n; jj++) { const j = sgn > 0 ? jj : n - 1 - jj; for (let ii = 0; ii < w; ii++) { const i = sgn > 0 ? ii : w - 1 - ii, o = j * w + i; for (const [di, dj, L] of NB) { const a = i + di * sgn, b = j + dj * sgn; if (a < 0 || b < 0 || a >= w || b >= n) continue; const q = b * w + a, v = T[q] - L * u * slope; if (v > T[o]) T[o] = v; const dd = D[q] + L * u; if (dd < D[o]) D[o] = dd; } } }
+  const pp = 0.62 * (1 - press), f1 = 3.5 + 1.5 * h.hash(33), f2 = h.hash(34) * 6, reachD = 0.75 * reach;
+  for (let j = 0; j < n; j++) for (let i = 0; i < w; i++) { const l = j * w + i, md = D[l]; if (md > 1.1 || (T[l] < -8)) continue; const o = (j + j0) * C.nx + i + i0, x = C.x0 + (i + i0) * c, y = C.y0 + (j + j0) * c, ux = ((warp ? warp(x) : x) - hx) / k, uy = (y - hy) / k; let v;
+    if (md === 0) { v = PT[l] > -9 ? H[l] : smax(H[l], T[l], 0.012); C.ks[o] = k / 300; }
+    else { const an = Math.atan2(uy, ux), dn = 0.55 + (0.45 * uy) / (Math.hypot(ux, uy) + 0.01); C.ks[o] = lerp(C.ks[o], (k / 300) * 0.65, sm(0.42, 0, md)); v = T[l] + (slope - 0.75) * Math.max(0, md - 0.07 - 0.05 * (1 - dn)) - 0.35 * md * md * (1.6 - dn);
+      if (drape) v += drape * 0.1 * sm(0, 0.12, md) * sm(reachD, 0.2, md) * (0.35 + dn) * (Math.pow(Math.abs(Math.sin(an * f1 + f2 + 1.5 * vn(an * 1.4 + 9, md * 4, h.sd))), 0.8) - 0.6) * (0.2 + 1.3 * vn(an * 2 + 30, 2, h.sd + 8)); }
+    const zf = z0 + v * k; if (zf > C.z[o]) { C.own[o] = md === 0 ? own : 0; C.pit[o] = PT[l]; } C.z[o] = smax(C.z[o], zf, zr); C.s[o] = smax(C.s[o], (grow - pp - md) * k, sr * k); }
   C.deco.push({ under: true, svg: (c, P) => stains(c, h, P) }, { svg: (c, P) => marks(c, h, P) });
   if (h.o.owner !== null) { const V = (x, y, z) => scr(h, h.toV(x, y, z)); logHead({ owner: h.o.owner ?? "dead", head: [hx, hy], rot: h.o.roll ?? 0, headH: k, headW: 0.6 * k, jaw: V(0, 0.3, -0.05), neckTop: V(0, 0.2, -0.05), neckBase: V(0, 0.55, -0.1), hidden: true, creature: true }); }
   return h;
@@ -92,6 +104,11 @@ function marks(C, h, P) { if (quiet(h)) return ""; const k = h.k, big = k > 200,
   // under the nose, from the nose to the corners of the mouth
   for (const s of [-1, 1]) { const n = run(C, h, seg([s * 0.012 + h.el, h.nl + 0.02], [s * 0.036 + h.el, h.nl + 0.012], 4, 0.3 * s)); if (n.length > 3) ink += SC.taper(n, k * 0.005, k * 0.004, k * 0.012, 3); if (big) { const f = run(C, h, seg([s * 0.062 + h.el, h.nl - 0.01], [s * (h.mw + 0.045), h.my + 0.02], 10, -0.16 * s)); if (f.length > 5) soft += SC.taper(f, k * 0.003, k * 0.002, k * 0.008, 5); } }
   g += `<path d="${ink}" fill="${E.ink}"/>` + (soft ? `<path d="${soft}" fill="${M.shroudD}"/>` : "");
+  // the cloth runs into the throat like water into a drain: long folds from the cheeks over the lip, pale at the lip, a point in the dark
+  if (k > 105 && h.md > 0.1) { let pale = "", dark = ""; const n = big ? 6 : 4, dp = clamp((h.md - 0.1) / 0.2), at = (X, q) => { const yy = S(Math.max(0, 1 - (X / h.mw) ** 2)); return scr(h, h.toV(X, h.my + q * yy * h.mh, 0.2 - 0.16 * (1 - Math.abs(q)))); };
+    for (const up of [-1, 1]) for (let i = 0; i < n; i++) { if (h.hash(i + up * 7 + 230) < 0.25) continue; const X = ((i + 0.2 + 0.6 * h.hash(i + up * 9 + 200)) / n - 0.5) * 1.7 * h.mw, ln = 0.25 + 0.75 * h.hash(i + up * 5 + 250), a = at(X, up * 1.02), m = at(X * 0.93, up * (1 - ln * 0.45)), e = at(X * 0.8, up * (1 - ln * 0.95)); if (Math.abs(h.yaw) < 0.95) pale += SC.taper([a, m, e].map((p) => [p[0], p[1]]), k * 0.022 * (0.3 + 0.9 * h.hash(i + up + 280)), 0, 0, 2); }
+    for (let i = 0; i < (big ? 9 : 5); i++) { const an = lerp(-0.35, Math.PI + 0.35, (i + 0.8 * h.hash(i + 210)) / (big ? 9 : 5)), out = 1.5 + 0.9 * h.hash(i + 220), a = run(C, h, Array.from({ length: 7 }, (_, q) => { const r = lerp(out, 1.06, q / 6), b = an + 0.25 * (h.hash(i + 260) - 0.5) * (r - 1); return [Math.cos(b) * h.mw * r, h.my + Math.sin(b) * h.mh * r]; })); if (a.length > 4) dark += SC.taper(a, 0, k * 0.01 * (0.4 + 0.8 * h.hash(i)), k * 0.003, 2); }
+    g += `<path d="${dark}" fill="${E.ink}"/><path d="${pale}" fill="${M.shroudD}" opacity="${R1(0.9 * dp)}"/>`; }
   // seams: across the skull, down a cheek, or straight across the mouth
   const v = h.hash(90), S1 = v < 0.4 ? seg([-0.2, -0.27], [0.16, -0.2], 26, 0.16 * (h.hash(91) - 0.5) + 0.1) : v < 0.7 ? seg([0.05, -0.42], [0.2, -0.02], 24, -0.1) : seg([-0.22, -0.12], [0.02, -0.4], 26, 0.12), s1 = run(C, h, S1); if (s1.length > 6) g += stitches(s1, k, h.sd);
   if (h.hash(92) < 0.5) { const m = h.hash(93) < 0.5 ? 1 : -1, s2 = run(C, h, seg([m * 0.2, 0.05], [m * 0.1, h.jaw - 0.02], 22, 0.12 * m)); if (s2.length > 6) g += stitches(s2, k, h.sd + 5); }

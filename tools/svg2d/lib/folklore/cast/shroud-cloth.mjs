@@ -38,9 +38,9 @@ function blur(F, nx, ny, r, passes = 2) { let A = F, B = new Float32Array(F.leng
   A = B; } return B; }
 
 export function cloth({ x0, y0, x1, y1, c = 5 }) {
-  const nx = Math.ceil((x1 - x0) / c) + 1, ny = Math.ceil((y1 - y0) / c) + 1, N = nx * ny, z = new Float32Array(N), s = new Float32Array(N), pit = new Float32Array(N).fill(-9), wet = new Float32Array(N), own = new Float32Array(N), deco = [];
+  const nx = Math.ceil((x1 - x0) / c) + 1, ny = Math.ceil((y1 - y0) / c) + 1, N = nx * ny, z = new Float32Array(N), s = new Float32Array(N), pit = new Float32Array(N).fill(-9), wet = new Float32Array(N), own = new Float32Array(N), ks = new Float32Array(N).fill(1), deco = [];
   const box = (a, b, d, e, f) => { const i0 = Math.max(0, Math.floor((a - x0) / c)), i1 = Math.min(nx - 1, Math.ceil((d - x0) / c)), j0 = Math.max(0, Math.floor((b - y0) / c)), j1 = Math.min(ny - 1, Math.ceil((e - y0) / c)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f(x0 + i * c, y0 + j * c, j * nx + i); };
-  const C = { x0, y0, x1, y1, c, nx, ny, z, s, pit, wet, own, deco, box,
+  const C = { x0, y0, x1, y1, c, nx, ny, z, s, pit, wet, own, ks, deco, box,
     at(x, y) { const i = clamp(Math.round((x - x0) / c), 0, nx - 1), j = clamp(Math.round((y - y0) / c), 0, ny - 1), o = j * nx + i; return [z[o], s[o]]; },
     base(f) { box(x0, y0, x1, y1, (x, y, o) => { const q = f(x, y); z[o] = q[0]; s[o] = q[1]; }); return C; },
     bump(f) { box(x0, y0, x1, y1, (x, y, o) => { z[o] += f(x, y, o); }); return C; },
@@ -60,12 +60,12 @@ const LIGHTS = { bone: { l: [-0.42, -0.6, 0.68], rim: "rim" }, candle: { l: [0.5
 export function pal(air = 0) { const f = (c) => (air ? mix(c, M.shroudDD, air) : c); return { dd: M.shroudDD, d: f(M.shroudD), s: f(M.shroudS), m: f(M.shroud), l: f(mix(M.shroud, M.shroudL, 0.62)), w: f(mix(M.shroudL, "#ffffff", 0.35)), stain: f(M.stain), pit: M.pit }; }
 
 function render(C, { dim, light = "bone", air = 0, open, rim, rimK = 1, seed = 1, line = 1, out = 8, shine = 1, grit = 1, id: _ } = {}) {
-  const { nx, ny, c, z, s, pit, wet, x0, y0 } = C, N = nx * ny, P = pal(air), LG = LIGHTS[light] ?? LIGHTS.bone, ln = Math.hypot(...LG.l), [lx, ly, lz] = LG.l.map((v) => v / ln), rimC = E[LG.rim];
+  const { nx, ny, c, z, s, pit, wet, ks, x0, y0 } = C, N = nx * ny, P = pal(air), LG = LIGHTS[light] ?? LIGHTS.bone, ln = Math.hypot(...LG.l), [lx, ly, lz] = LG.l.map((v) => v / ln), rimC = E[LG.rim];
   const zs = blur(z, nx, ny, 1, 1), zb = blur(z, nx, ny, 30 / c, 2), zB = blur(z, nx, ny, 90 / c, 2), lum = new Float32Array(N).fill(-1), val = new Float32Array(N), spec = new Float32Array(N), side = new Float32Array(N), pf = new Float32Array(N).fill(-9);
   const hx = lx, hy = ly, hz = lz + 1, hl = Math.hypot(hx, hy, hz);
   for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const o = j * nx + i; if (s[o] < -c * 1.5) continue; const x = x0 + i * c, y = y0 + j * c, gx = (zs[o + 1] - zs[o - 1]) / (2 * c), gy = (zs[o + nx] - zs[o - nx]) / (2 * c), g = 1 / Math.sqrt(1 + gx * gx + gy * gy), nX = -gx * g, nY = -gy * g, ao = clamp((zb[o] - z[o]) / 60, -0.35, 1) + 0.8 * clamp((zB[o] - z[o]) / 130, -0.3, 1), D = dim ? dim(x, y) : 1, ns = vn(x / 34, y / 34, seed) - 0.5, nf = vn(x / 11, y / 13, seed + 3) - 0.5;
     const df = nX * lx + nY * ly + g * lz; let L = (0.13 + 0.8 * Math.max(0, df) - 0.5 * Math.max(0, ao) - 0.12 * Math.min(0, ao) + (0.05 * ns + 0.025 * nf) * grit + 0.16 * wet[o]) * D; if (s[o] < 0) L = Math.min(L, 0.2 + s[o] * 0.03); lum[o] = L;
-    const zz = zs, a = (zz[o + 1] + zz[o - 1] - 2 * zz[o]) / c, b = (zz[o + nx] + zz[o - nx] - 2 * zz[o]) / c, m = (zz[o + nx + 1] + zz[o - nx - 1] - zz[o + nx - 1] - zz[o - nx + 1]) / (4 * c); val[o] = s[o] < 0 ? -1 : ((a + b) / 2 + Math.sqrt(((a - b) / 2) ** 2 + m * m)) * (0.75 + 0.5 * vn(x / 60, y / 60, seed + 5)) * line;
+    const zz = zs, a = (zz[o + 1] + zz[o - 1] - 2 * zz[o]) / c, b = (zz[o + nx] + zz[o - nx] - 2 * zz[o]) / c, m = (zz[o + nx + 1] + zz[o - nx - 1] - zz[o + nx - 1] - zz[o - nx + 1]) / (4 * c); val[o] = s[o] < 0 ? -1 : ((a + b) / 2 + Math.sqrt(((a - b) / 2) ** 2 + m * m)) * (0.55 + 0.75 * vn(x / 60, y / 60, seed + 5)) * line * clamp(ks[o], 0.3, 2.2);
     const sp = Math.pow(Math.max(0, (nX * hx + nY * hy + g * hz) / hl), 26); spec[o] = s[o] < 4 ? 0 : (sp + 0.5 * wet[o]) * (0.45 + 0.85 * vn(x / 17, y / 46, seed + 7)) * clamp(1 - 1.2 * Math.max(0, ao)) * Math.min(1.1, D) * shine;
     const rr = rim ? rim(x, y) : 1, sd = Math.abs(nX) * 0.8 + 0.45 * Math.max(0, nY); side[o] = s[o] < 3 ? 0 : (sd - 0.62) * clamp(0.55 - ao) * rr * (0.6 + 0.8 * vn(x / 40, y / 70, seed + 9)); pf[o] = s[o] < 0 ? -9 : pit[o]; }
   const K = (F, lv, a) => contours(F, nx, ny, x0, y0, c, lv, a), P2 = (F, lv, col, op, a = 30, tol = 0.7) => { const d = pathOf(K(F, lv, a), tol); return d ? `<path d="${d}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>` : ""; };
