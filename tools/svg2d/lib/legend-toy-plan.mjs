@@ -11,7 +11,18 @@
 // SIZES: Mama 1.52 m = 6.3 hh of 24 cm; Adi (8) 1.22 m = 5.4 hh of 22.5 cm. IT grows: night 1 a big cat, night 3 a big dog, night 5 up to the ceiling, shots 18-24 folded low, last picture: ears bend at the roof. A low camera makes it big in frame 0.
 // CAPTIONS sit in capY; no face, no teeth, nothing the shot is for in that band.
 import { clamp } from "./folklore/look.mjs";
-export const ROOM = { x: [0, 420], y: [0, 480], eave: 215, ridge: 330, bedMom: { x: [285, 375], y: [110, 300], h: 38 }, bedAdi: { x: [45, 135], y: [110, 300], h: 38 }, jar: [190, 40], lamp: [165, 335], bowlMom: [245, 335], table: { x: [140, 280], y: [390, 460], h: 30 }, window: { wall: "west", y: [150, 230], h: [85, 165] }, door: { wall: "south", x: [300, 375], h: 175 }, board: 14, gap: 1.6 };
+import { camera as cam3 } from "./legend-kuchi-world.mjs";
+export const ROOM = { x: [0, 249.6], y: [0, 480], eave: 215, ridge: 330, bedMom: { x: [165, 243], y: [150, 320], h: 36 }, bedAdi: { x: [7, 85], y: [150, 320], h: 36 }, jar: [125, 40], lamp: [99, 322], bowlMom: [140, 322], table: { x: [48, 98], y: [386, 474], h: 30 }, window: { wall: "west", y: [16, 84], h: [80, 165] }, shutter: { wall: "west", y: [406, 454], h: [75, 140] }, door: { wall: "south", x: [160, 235], h: 175 }, board: 13.2, gap: 2.4 };   // C, 23 Dec: narrowed from 420 so that heads of TP's k fit in the beds; board pitch 15.6, gap k is centred on x = 15.6 k; the ridge runs north-south over x 125
+// THE SOLVED CAMERAS (C). yaw -90 = looks north, 0 = east, 180 = west; pitch + looks down; cy = the horizon while pitch is 0. eave / ridge: that view builds its walls so high.   TP.camera(view, over) -> { project([x, y, h]) -> { x, y, s (px per cm), z }, poly, depth }
+export const CAMS = {
+  BED: { C: [125, 580, 133], yaw: -90, pitch: 0, F: 2109, cx: 540, cy: 614 }, FACE: { C: [125, 440, 27], yaw: -90, pitch: 0, F: 1800, cx: 540, cy: 1100 }, FLOOR: { C: [125, 420, 44], yaw: -90, pitch: 0, F: 1100, cx: 540, cy: 760 },
+  MAMA: { C: [203, 196, 118], yaw: -90, pitch: 70, F: 1360, cx: 540, cy: 960 }, SIDE: { C: [-135, 235, 105], yaw: 0, pitch: 0, F: 1482, cx: 510, cy: 850 }, JAR: { C: [125, 158, 43], yaw: -90, pitch: 0, F: 1300, cx: 540, cy: 1150 },
+  MORN: { C: [30, 400, 125], yaw: 0, pitch: 0, F: 1800, cx: 540, cy: 900 }, HAND: { C: [125, 460, 60], yaw: -90, pitch: 0, F: 1500, cx: 540, cy: 900 }, TABLE: { C: [220, 430, 85], yaw: 180, pitch: 0, F: 1500, cx: 540, cy: 792 },
+  HANDS: { C: [90, 235, 90], yaw: 0, pitch: 0, F: 1500, cx: 540, cy: 900 }, WALL: { C: [442, 219.5, 130], yaw: 180, pitch: 0, F: 1470, cx: 346, cy: 1172, eave: 350, ridge: 430 }, FOOT: { C: [195, 410, 62], yaw: -90, pitch: 0, F: 1290, cx: 540, cy: 720 },
+  JARW: { C: [125, 353, 45], yaw: -90, pitch: 0, F: 2600, cx: 540, cy: 1241 }, EYES: { C: [46, 196, 118], yaw: -90, pitch: 70, F: 1360, cx: 540, cy: 960 }, FLICK: { C: [164, 572.4, 50], yaw: -90, pitch: 0, F: 1500, cx: 540, cy: 1065 },
+  PILLOW: { C: [62, 250, 74], yaw: -90, pitch: 12, F: 1400, cx: 540, cy: 960 }, EDGE: { C: [18, 440, 114], yaw: -58, pitch: 0, F: 1300, cx: 540, cy: 395 }, CLOTH: { C: [120, 430, 62], yaw: 180, pitch: 28, F: 1500, cx: 540, cy: 960 }, BOWLS: { C: [106, 430, 104], yaw: 180, pitch: 66, F: 1250, cx: 540, cy: 960 },
+};
+export const camera = (view, over = {}) => { const v = CAMS[view]; if (!v) throw new Error(`toy plan: no camera "${view}" (have ${Object.keys(CAMS).join(", ")})`); return cam3({ ...v, ...over }); };
 export const VIEWS = {
   // ------------------------------------------------ THE ROOM (LIB/legend-toy-house.mjs)
   BED: { set: "in", key: "i1 + i7", shots: "1 (FRAME 0), 9, 11, 14a, 34 (LAST PICTURE)", what: "from the foot of the two beds, low, looking north: IT in the middle, knees up at the roof beams, bed right with Mama, bed left with Adi, lamp and bowl on the floor in front",
