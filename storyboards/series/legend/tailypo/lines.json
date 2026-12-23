@@ -1,0 +1,473 @@
+{
+ "_about": "Tailypo (USA, Appalachia), folklore recipe A, v2 23 Dec 2026 (v1 + swipe review + stranger check). Speakers: N narrator, A Ada (8), P Pa, T the Tailypo. Say TAY-lee-poh.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "A": {
+   "cast": "girl"
+  },
+  "P": {
+   "cast": "father"
+  },
+  "T": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "That's not the dog.",
+   "low, close, calm"
+  ],
+  [
+   "L102",
+   "A",
+   "Calico... move over.",
+   "half asleep, smiling"
+  ],
+  [
+   "L103",
+   "T",
+   "Tailypo... Who's got my tailypo?",
+   "slow, deep, almost friendly"
+  ],
+  [
+   "L104",
+   "N",
+   "In Appalachia, they call it the Tailypo.",
+   "steady, clear on the name"
+  ],
+  [
+   "L105",
+   "N",
+   "That evening, they were starving. It crept in, and Pa's axe was faster.",
+   "quick, tense"
+  ],
+  [
+   "L106",
+   "A",
+   "Pa... give it some of our rabbit.",
+   "small, kind, scared"
+  ],
+  [
+   "L107",
+   "N",
+   "There never was any rabbit.",
+   "quiet, terrible"
+  ],
+  [
+   "L108",
+   "T",
+   "Every night I don't have it, I take one of yours.",
+   "calm, a deal"
+  ],
+  [
+   "L109",
+   "N",
+   "Pa could have told it who ate the tail. He looked at Ada, and kept quiet.",
+   "slow, close"
+  ],
+  [
+   "L110",
+   "N",
+   "Outside, the barking stopped.",
+   "low"
+  ],
+  [
+   "L111",
+   "A",
+   "Pa, my back itches.",
+   "sleepy, a bit cross"
+  ],
+  [
+   "L112",
+   "P",
+   "That's just the wool.",
+   "tired, warm"
+  ],
+  [
+   "L113",
+   "N",
+   "The second night, it found the bowl.",
+   "low, close"
+  ],
+  [
+   "L114",
+   "T",
+   "Which one of you?",
+   "slow, curious"
+  ],
+  [
+   "L115",
+   "N",
+   "It took the second dog. And Calico wouldn't sleep in her bed anymore.",
+   "quiet, uneasy"
+  ],
+  [
+   "L116",
+   "T",
+   "One of yours.",
+   "friendly, through the door"
+  ],
+  [
+   "L117",
+   "A",
+   "No, Pa! Not Calico!",
+   "crying, loud"
+  ],
+  [
+   "L118",
+   "P",
+   "It's him or you.",
+   "hard, breaking"
+  ],
+  [
+   "L119",
+   "N",
+   "The fourth night, there was nothing left to give.",
+   "very quiet"
+  ],
+  [
+   "L120",
+   "P",
+   "I ate it. Take me.",
+   "firm, afraid"
+  ],
+  [
+   "L121",
+   "A",
+   "He's lying! It wasn't rabbit. It was me!",
+   "shouted, crying, brave"
+  ],
+  [
+   "L122",
+   "P",
+   "Please! You'll grow a new one!",
+   "begging, shouted"
+  ],
+  [
+   "L123",
+   "T",
+   "It is growing.",
+   "slow, pleased"
+  ],
+  [
+   "L124",
+   "N",
+   "In the morning, it had given all three dogs back.",
+   "warm, puzzled"
+  ],
+  [
+   "L125",
+   "A",
+   "Calico... you came back.",
+   "half asleep, happy"
+  ],
+  [
+   "L126",
+   "P",
+   "Ada... that's not the dog.",
+   "very quiet, horrified"
+  ],
+  [
+   "L127",
+   "A",
+   "Ow!",
+   "short, surprised, awake"
+  ],
+  [
+   "L128",
+   "T",
+   "There's my tailypo.",
+   "tender"
+  ],
+  [
+   "L201",
+   "N",
+   "That's not the dog.",
+   "low, close, calm"
+  ],
+  [
+   "L202",
+   "A",
+   "Calico... move over.",
+   "half asleep, smiling"
+  ],
+  [
+   "L203",
+   "T",
+   "Tailypo... Who's got my tailypo?",
+   "slow, deep, almost friendly"
+  ],
+  [
+   "L204",
+   "N",
+   "In Appalachia, they call it the Tailypo.",
+   "steady, clear on the name"
+  ],
+  [
+   "L205",
+   "N",
+   "That evening, they were starving. It crept in, and Pa's axe was faster.",
+   "quick, tense"
+  ],
+  [
+   "L206",
+   "A",
+   "Pa... give it some of our rabbit.",
+   "small, kind, scared"
+  ],
+  [
+   "L207",
+   "N",
+   "There never was any rabbit.",
+   "quiet, terrible"
+  ],
+  [
+   "L208",
+   "T",
+   "Every night I don't have it, I take one of yours.",
+   "calm, a deal"
+  ],
+  [
+   "L209",
+   "N",
+   "Pa could have told it who ate the tail. He looked at Ada, and kept quiet.",
+   "slow, close"
+  ],
+  [
+   "L210",
+   "N",
+   "Outside, the barking stopped.",
+   "low"
+  ],
+  [
+   "L211",
+   "A",
+   "Pa, my back itches.",
+   "sleepy, a bit cross"
+  ],
+  [
+   "L212",
+   "P",
+   "That's just the wool.",
+   "tired, warm"
+  ],
+  [
+   "L213",
+   "N",
+   "The second night, it found the bowl.",
+   "low, close"
+  ],
+  [
+   "L214",
+   "T",
+   "Which one of you?",
+   "slow, curious"
+  ],
+  [
+   "L215",
+   "N",
+   "It took the second dog. And Calico wouldn't sleep in her bed anymore.",
+   "quiet, uneasy"
+  ],
+  [
+   "L216",
+   "T",
+   "One of yours.",
+   "friendly, through the door"
+  ],
+  [
+   "L217",
+   "A",
+   "No, Pa! Not Calico!",
+   "crying, loud"
+  ],
+  [
+   "L218",
+   "P",
+   "It's him or you.",
+   "hard, breaking"
+  ],
+  [
+   "L219",
+   "N",
+   "The fourth night, there was nothing left to give.",
+   "very quiet"
+  ],
+  [
+   "L220",
+   "P",
+   "I ate it. Take me.",
+   "firm, afraid"
+  ],
+  [
+   "L221",
+   "A",
+   "He's lying! It wasn't rabbit. It was me!",
+   "shouted, crying, brave"
+  ],
+  [
+   "L222",
+   "P",
+   "Please! You'll grow a new one!",
+   "begging, shouted"
+  ],
+  [
+   "L223",
+   "T",
+   "It is growing.",
+   "slow, pleased"
+  ],
+  [
+   "L224",
+   "N",
+   "In the morning, it had given all three dogs back.",
+   "warm, puzzled"
+  ],
+  [
+   "L225",
+   "A",
+   "Calico... you came back.",
+   "half asleep, happy"
+  ],
+  [
+   "L226",
+   "P",
+   "Ada... that's not the dog.",
+   "very quiet, horrified"
+  ],
+  [
+   "L227",
+   "A",
+   "Ow!",
+   "short, surprised, awake"
+  ],
+  [
+   "L228",
+   "T",
+   "There's my tailypo.",
+   "tender"
+  ],
+  [
+   "L302",
+   "A",
+   "Calico... move over.",
+   "half asleep, smiling"
+  ],
+  [
+   "L303",
+   "T",
+   "Tailypo... Who's got my tailypo?",
+   "slow, deep, almost friendly"
+  ],
+  [
+   "L306",
+   "A",
+   "Pa... give it some of our rabbit.",
+   "small, kind, scared"
+  ],
+  [
+   "L308",
+   "T",
+   "Every night I don't have it, I take one of yours.",
+   "calm, a deal"
+  ],
+  [
+   "L311",
+   "A",
+   "Pa, my back itches.",
+   "sleepy, a bit cross"
+  ],
+  [
+   "L312",
+   "P",
+   "That's just the wool.",
+   "tired, warm"
+  ],
+  [
+   "L314",
+   "T",
+   "Which one of you?",
+   "slow, curious"
+  ],
+  [
+   "L316",
+   "T",
+   "One of yours.",
+   "friendly, through the door"
+  ],
+  [
+   "L317",
+   "A",
+   "No, Pa! Not Calico!",
+   "crying, loud"
+  ],
+  [
+   "L318",
+   "P",
+   "It's him or you.",
+   "hard, breaking"
+  ],
+  [
+   "L320",
+   "P",
+   "I ate it. Take me.",
+   "firm, afraid"
+  ],
+  [
+   "L321",
+   "A",
+   "He's lying! It wasn't rabbit. It was me!",
+   "shouted, crying, brave"
+  ],
+  [
+   "L322",
+   "P",
+   "Please! You'll grow a new one!",
+   "begging, shouted"
+  ],
+  [
+   "L323",
+   "T",
+   "It is growing.",
+   "slow, pleased"
+  ],
+  [
+   "L325",
+   "A",
+   "Calico... you came back.",
+   "half asleep, happy"
+  ],
+  [
+   "L326",
+   "P",
+   "Ada... that's not the dog.",
+   "very quiet, horrified"
+  ],
+  [
+   "L327",
+   "A",
+   "Ow!",
+   "short, surprised, awake"
+  ],
+  [
+   "L328",
+   "T",
+   "There's my tailypo.",
+   "tender"
+  ]
+ ],
+ "say": {
+  "L103": "Taily-poe... Who's got my taily-poe?",
+  "L104": "In Appa-latch-uh, they call it the Taily-poe.",
+  "L128": "There's my taily-poe.",
+  "L203": "Taily-poe... Who's got my taily-poe?",
+  "L204": "In Appa-latch-uh, they call it the Taily-poe.",
+  "L228": "There's my taily-poe.",
+  "L303": "Taily-poe... Who's got my taily-poe?",
+  "L328": "There's my taily-poe."
+ }
+}
