@@ -28,8 +28,8 @@ const SHEETS = {
     put(two("BED", { open: [905, 1385], rim }, { open: [170, 1385], rim }), "BED cover, both"); put(img("key-I4-v1.jpg", 0, 0, 1080), "key-I4");
     const T = PR.tent({ lift: 1 }); put(T.back + T.front, "tent 1");
     const T2 = PR.tent({ lift: 0.3 }); put(T2.back + T2.front, "tent .3");
-    put(two("BED", { lump: { u: 0.6 }, open: { x: 880, y: 1385 }, rim }), "BED lump .6"); TY.mood("moon"); put(two("SIDE").slice(0), "SIDE"); put(PR.noseEdge(540, 700, 620).front + PR.noseEdge(300, 1500, 330).front, "noseEdge");
-    put(two("EDGE", {}, { open: { x: 430, y: 1230, w: 130, h: 90 } }), "EDGE"); put(two("WALL"), "WALL"); put(two("JARW"), "JARW"); put(two("EYES"), "EYES");
+    put(two("BED", { lump: { u: 0.6 }, open: { x: 880, y: 1385 }, rim }), "BED lump .6"); TY.mood("moon"); { const z = bed("SIDE", "mom"), c = PR.cover("SIDE", "mom", { from: 236, lump: { u: 0.9 }, breath: 1 }); put(z.back + z.pillow + c.svg, "SIDE to the waist"); }; put(PR.noseEdge(540, 700, 620).front + PR.noseEdge(300, 1500, 330).front, "noseEdge");
+    put(two("EDGE", {}, { open: { x: 430, y: 1230, w: 110, h: 70 } }), "EDGE"); put(two("WALL"), "WALL"); put(two("FOOT"), "FOOT"); { const c = PR.cover("EYES", "adi", { from: 178 }); put(c.svg, "EYES"); }
     await sheet("blankets", w * 4, h * 3, s);
   },
   async props() {
