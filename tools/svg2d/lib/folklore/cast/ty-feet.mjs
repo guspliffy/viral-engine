@@ -14,7 +14,7 @@
 //          out       EDGE 30: comes out from under the cloth. out 0 (hidden) .. 1 (all of it), edge: [[x, y], [x, y]] = the blanket's edge as a line, the foot shows only on the far side of it from `from`, with a shadow under the cloth. SPOTS.out
 //                    out and edge work for held, heldLast, front and side too (11: her foot slides back under the blanket: out 1 -> 0; the hand pulls it out again: 0 -> 1, the ankle first).
 //          side      SIDE 5, 19: straight from the side, heel on the bed, toes up. SPOTS.side. The leg runs to `from`.
-//   drop(x, y, r, { t, tremble, a }) = the bead alone (x, y = the point it sits on).     Weight: 5-9 KB a foot.
+//   drop(x, y, r, { t, tremble, a }) = the bead alone (x, y = the point it sits on).     Weight: 17 KB a foot, own 36 KB.
 // Pure functions of (t, numbers).
 import * as TY from "../../legend-toy-look.mjs";
 import { logLeg } from "../../limbs.mjs";

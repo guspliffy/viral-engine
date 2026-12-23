@@ -7,7 +7,7 @@ import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import * as H from "./ty-mama-head.mjs";
 import * as F from "./ty-feet.mjs";
-import { mamaLying } from "./ty-mama.mjs";
+import { mamaLying, mamaSit, MAMA_MOVES } from "./ty-mama.mjs";
 import { camera, scene } from "../base/figure.mjs";
 import { MOVES } from "../base/moves.mjs";
 import { makeMama, makeAdi } from "../base/people/toyol.mjs";
@@ -54,6 +54,14 @@ const SHEETS = {
     facev({ expr: "calmEyesOpen" }, "face, awake (4)", 1260, 420, 560); facev({ expr: "hush", hush: 1, look: [-.8, 0] }, "face, hush", 1680, 660, 980); facev({ expr: "calmEyesOpen", hush: .5, look: [-.8, 0] }, "hush .5", 0, 400, 560, 980); facev({ expr: "hush", hush: 1, talk: .7, look: [-.8, 0] }, "hush, talks", 400, 400, 560, 980);
     await sheet("mama-lying", 2340, 1540, s, +(process.env.MAX ?? 1200));
   },
+  async sit() {
+    let s = "", i = 0; const PR = await import("../../legend-toy-props.mjs"), T0 = TP.VIEWS.TABLE, tab = () => { const q = PR.table?.({ view: "front", x0: T0.table.x0, x1: T0.table.x1, y: T0.table.y }) ?? ""; return `<path d="M130 1262H950L990 1350V1392H90V1350Z" fill="${M.wood}" stroke="${E.ink}" stroke-width="6"/><path d="M90 1350H990" stroke="${E.ink}" stroke-width="5"/>`; }, put = (svg, name, vb = [360, 480, 720, 1000]) => { s += cell((i % 6) * 330, Math.floor(i / 6) * 458, 330, 458, svg, name, vb); i++; };
+    const sit = (o, name) => { const r = mamaSit({ t: 1, ...o }); put(r.back + r.front + tab() + PR.bowl("mom", 750, 1330, 230, {}).svg + r.hands, name); };
+    TY.mood("morning"); sit({ state: .7, expr: "laugh", armR: "chin", roll: 6, look: [-.6, 0] }, "10: chin in her hand"); sit({ state: .7, expr: "warm" }, "rest"); TY.mood("rain"); sit({ state: 1.4, expr: "kindLie", look: [-.8, .1], armL: { to: [500, 1310], pose: "touch", aim: 172 }, lean: -5 }, "26: pushes the bowl over"); TY.mood("soft"); sit({ state: 1, expr: "secret", armR: { to: [850, 1262], pose: "pinch", aim: -170 }, armL: "rest" }, "32: lifts the cloth"); sit({ state: 1, expr: "lookAway", yaw: 30, look: [.8, .3] }, "33: looks away"); sit({ state: 1, expr: "warm", armR: { from: "rest", to: "chin", u: .5 } }, "half way to the chin");
+    const kid = makeMama({ state: 1.6 }), sc = MAMA_MOVES.scrape({ a: kid }), fl = MAMA_MOVES.floor({ a: kid }), mv = (m, q, name, vb) => { const f = m.at(q), c = camera({ ...m.cam, t: 1 }), p = f.at(c); put(scene(f.people, f.solids, c).svg + (p.pot ? `<path d="M${p.pot[0] - 130} ${p.pot[1]}q130 40 260 0l-20 130q-110 40 -220 0Z" fill="${M.iron}" stroke="${E.ink}" stroke-width="6"/>` : ""), name, vb); };
+    TY.mood("rain"); mv(sc, { t: .3 }, "27: scrapes the pot", [330, 650, 720, 1000]); mv(sc, { t: .9 }, "27: runs round", [330, 650, 720, 1000]); mv(sc, { t: 1, scrape: 0, lick: 1 }, "27: licks the finger", [330, 650, 720, 1000]); mv(sc, { t: 1.1, scrape: 0, cough: 1 }, "27: coughs into her elbow", [330, 650, 720, 1000]); TY.mood("sun"); kid.state = 2; mv(fl, { t: .5 }, "16: No more.", [500, 960, 580, 806]); mv(fl, { t: 1, tired: 1 }, "16: tired", [500, 960, 580, 806]);
+    await sheet("mama-sit", 1980, 916, s, +(process.env.MAX ?? 1200));
+  },
   async motion() {
     TY.mood("lamp"); const w = 150, N = 14, e = (a, b, t) => H.sm(a, b, t); let s = "", y = 0;
     const row = (h, name, vb, fn) => { for (let i = 0; i < N; i++) s += cell(i * w, y, w, h, fn(i / 12, i), i ? "" : name, vb); y += h; };
@@ -90,5 +98,12 @@ const SHEETS = {
     await sheet("feet", 2080, 1640, s, +(process.env.MAX ?? 1200));
   },
 };
+// the same file is the BOARD for the gates:  node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/ty-mama-proof.mjs   (and headcheck.mjs)
+const ez = (a, b, t) => H.sm(a, b, t), wood = (m, st) => `${scene(st.people, st.solids, camera({ ...m.cam, t: 1 })).svg}`, once = {}, MV = (n) => (once[n] ??= MAMA_MOVES[n]({ a: makeMama({ state: 1.5 }) })), BM = (n, o = {}) => (once[n] ??= MOVES[n]({ a: makeMama(), ...o }));
+const BOARD = [["hush", (t) => mamaLying("face", { t, look: [-.8 * ez(0, .2, t), 0], expr: { from: "calmEyesOpen", to: "hush", u: ez(.3, .7, t) }, hush: ez(.35, .95, t) }).svg], ["bedTurns", (t) => mamaLying("bed", { t, state: 1, yaw: 40 * ez(.3, 1, t) }).svg + F.foot("held", F.spot(TP.VIEWS.BED.footMom0, { t, dots: 3 })).svg], ["bedLast", (t) => mamaLying("bed", { t, turn: true, hold: ez(1, 1.2, t) }).svg + F.foot("heldLast", F.spot(TP.VIEWS.BED.footMomLast, { t, drop: 1 })).svg],
+  ["armHangs", (t) => mamaLying("side", { t, arm: ez(.2, 1.4, t) }).svg + F.foot("side", { t }).svg], ["footSlides", (t) => F.foot("held", F.spot(TP.VIEWS.BED.footMom0, { t, out: t < 1 ? 1 - ez(.2, .8, t) : ez(1, 1.9, t) })).svg], ["footFront", (t) => F.foot("front", { t, dots: 5 }).svg], ["footOut", (t) => F.foot("out", { t, out: ez(.2, .8, t), curl: ez(1, 1.6, t), edge: [[250, 900], [290, 1500]] }).svg], ["tableChin", (t) => mamaSit({ t, armR: { from: "rest", to: "chin", u: ez(.3, 1, t) } }).svg], ["tablePush", (t) => mamaSit({ t, armL: { from: "rest", to: { to: [500, 1310], pose: "touch", aim: 172 }, u: ez(.3, 1.2, t) } }).svg], ["tableTurn", (t) => mamaSit({ t, yaw: -25 + 55 * ez(.3, 1.1, t) }).svg],
+  ["scrape", (t) => wood(MV("scrape"), MV("scrape").at(t + 1.3))], ["floor", (t) => wood(MV("floor"), MV("floor").at(t * 1.4))], ["stand", (t) => scene(BM("stand").at(t).people, [], camera({ x: 540, y: 1750, k: 230, yaw: 20 })).svg]];
+export const TIMELINE = BOARD.map(([id], i) => ({ id, name: id, at: i * 2, end: i * 2 + 2 })), DURATION = BOARD.length * 2;
+export function draw(t) { const i = Math.min(BOARD.length - 1, Math.floor(t / 2 + 1e-6)); TY.resetIds(); TY.mood("lamp"); const b = BOARD[i][1](t - i * 2); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${TY.defs()}<rect width="1080" height="1920" fill="${M.wall}"/>${b}</svg>`; }
 export { SHEETS, cell, img, sheet, lab, bust };
 if (process.argv[1]?.endsWith("ty-mama-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
