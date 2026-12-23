@@ -19,201 +19,45 @@
  },
  "lines": [
   [
-   "L103",
-   "N",
-   "Taxi drivers call her the White Lady of Balete Drive.",
-   "steady, clear on the name"
-  ],
-  [
-   "L203",
-   "N",
-   "Taxi drivers call her the White Lady of Balete Drive.",
-   "steady, clear on the name"
-  ],
-  [
-   "L104",
-   "N",
-   "He never takes this road. But tonight, the others are under water.",
-   "tense"
-  ],
-  [
-   "L204",
-   "N",
-   "He never takes this road. But tonight, the others are under water.",
-   "tense"
-  ],
-  [
-   "L105",
-   "N",
-   "And his daughter turns seven today.",
-   "low, calm, warm"
-  ],
-  [
-   "L205",
-   "N",
-   "And his daughter turns seven today.",
-   "low, calm, warm"
-  ],
-  [
-   "L107",
-   "R",
-   "She looks into every taxi. At the old tree, she gets out.",
-   "old, rough, calm"
-  ],
-  [
-   "L207",
-   "R",
-   "She looks into every taxi. At the old tree, she gets out.",
-   "old, rough, calm"
-  ],
-  [
-   "L110",
-   "W",
-   "Look at me.",
-   "soft, very near"
-  ],
-  [
-   "L210",
-   "W",
-   "Look at me.",
-   "soft, very near"
-  ],
-  [
-   "L310",
-   "W",
-   "Look at me.",
-   "soft, very near"
-  ],
-  [
-   "L125",
-   "W",
-   "Look at me.",
-   "the same words, tired and sad"
-  ],
-  [
-   "L225",
-   "W",
-   "Look at me.",
-   "the same words, tired and sad"
-  ],
-  [
-   "L325",
-   "W",
-   "Look at me.",
-   "the same words, tired and sad"
-  ],
-  [
-   "L111",
-   "N",
-   "No mirror. No White Lady.",
-   "relieved, clear"
-  ],
-  [
-   "L211",
-   "N",
-   "No mirror. No White Lady.",
-   "relieved, light, clear"
-  ],
-  [
-   "L112",
+   "L412",
    "D",
    "Papa! When are you coming home?",
    "happy"
   ],
   [
-   "L212",
+   "L512",
    "D",
    "Papa! When are you coming home?",
    "happy"
   ],
   [
-   "L312",
+   "L612",
    "D",
    "Papa! When are you coming home?",
    "happy"
   ],
   [
-   "L118",
-   "N",
-   "And the mirror is empty.",
-   "relief, clear"
-  ],
-  [
-   "L218",
-   "N",
-   "And the mirror is empty.",
-   "relief, clear"
-  ],
-  [
-   "L119",
-   "P",
-   "I'm coming home.",
-   "laughing with relief"
-  ],
-  [
-   "L219",
-   "P",
-   "I'm coming home.",
-   "laughing with relief"
-  ],
-  [
-   "L124",
+   "L424",
    "N",
    "And he didn't turn around.",
-   "low, hard"
+   "low, close, calm"
   ],
   [
-   "L224",
+   "L524",
    "N",
    "And he didn't turn around.",
-   "low, hard"
+   "steady, serious"
   ],
   [
-   "L324",
+   "L624",
    "N",
    "And he didn't turn around.",
-   "low, calm"
-  ],
-  [
-   "L129",
-   "D",
-   "Papa? Why are you sitting in the back?",
-   "puzzled, small"
-  ],
-  [
-   "L229",
-   "D",
-   "Papa? Why are you sitting in the back?",
-   "puzzled, small"
-  ],
-  [
-   "L329",
-   "D",
-   "Papa? Why are you sitting in the back?",
-   "puzzled, small"
+   "slow, terrible"
   ]
  ],
  "say": {
-  "L103": "Taxi drivers call her the White Lady of Bah-leh-teh Drive.",
-  "L203": "Taxi drivers call her the White Lady of Bah-leh-teh Drive.",
-  "L107": "She looks into every taxi... At the old tree... she gets out.",
-  "L207": "She looks into every taxi!\nAt the old tree, she gets out.",
-  "L110": "Look... at me.",
-  "L210": "Look at me...",
-  "L310": "Look, at me.",
-  "L125": "Look... at me.",
-  "L225": "Look at me...",
-  "L325": "Look, at me...",
-  "L112": "Papa! When are you coming home?",
-  "L212": "Papa, when are you coming home?",
-  "L312": "Papa. When are you coming home?",
-  "L218": "And the mirror... is empty.",
-  "L119": "I'm coming home!",
-  "L219": "I'm coming... home.",
-  "L224": "And he didn't... turn around.",
-  "L324": "And... he didn't turn around.",
-  "L129": "Papa... Why are you sitting in the back?",
-  "L229": "Papa, why are you sitting in the back?",
-  "L329": "Papa. Why are you sitting in the back?"
+  "L412": "Papa... when are you coming home?",
+  "L512": "Papa... When are you coming home?!",
+  "L612": "Papa, when are you... coming home?"
  }
 }
