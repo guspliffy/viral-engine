@@ -205,7 +205,10 @@ function hugPose(a, o, t, u, z = 0, feet) {   // u 0 = on her feet with open arm
   const ln = [0.5, 0.72, 0.94, 1.14, 1.3, 1.42].map((h) => surf(st, P.hip + h, 180, 0.005).p); void gap;
   return { st, at: { ...at, back: surf(st, P.hip + 1.0, 180, 0.02).p, spine: ln, neck: add(J(st).neck, X([0, 0.06, -0.12])), cheek: Hp(st, [0, -0.2, 0.36]) } };
 }
-const hugBack = (o) => move("hugBack", 172, o, (t) => { const q = hugPose(o.a, o, t, 1); return { people: [q.st], solids: [], at: q.at }; });
+const hugBack = (o) => move("hugBack", 172, o, (t) => {
+  const q = hugPose(o.a, o, t, 1), { X } = place(o), sq = hump((t - (o.close ?? 0.55)) / 0.7);   // round her: the elbows a little out, the forearms go in before her own chest, so from behind they end behind her back, never as a stump
+  for (const S of SIDES) { const sd = sdOf(S), w = within(q.st, S, { p: add(J(q.st)["shoulder" + S], X([-sd * (0.5 + 0.04 * sq), S === "R" ? -0.5 : -0.62, 0.42])), aim: X([-sd, 0.12, 0.1]), palm: X([0, 0, -1]), pose: "chest", pole: [1, -0.45, 0] }); reach(q.st, S, w.p, w); q.at["hand" + S] = w.p; }
+  return { people: [q.st], solids: [], at: q.at }; });
 function runIn(o) {
   const a = o.a, P = a.prop, T = o.time ?? 1.15, D = o.from ?? 3, n = o.steps ?? 4;
   return move("runIn", 172, o, (t) => {

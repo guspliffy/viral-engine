@@ -160,8 +160,8 @@ function s27(x) {
   const um = NX.umbrella({ view: "lying", x: 945, y: 1190 - 26 * bump(s / .22), k: 105, wet: 1, ang: 10 * Math.exp(-s * 5) * Math.sin(s * 16), t }), R = NR.room("HUG", t, { open: 1, bar: null, lamp: .7, rain: 1, outside: um.back + um.svg + um.front });
   const rv = HG.fear.at(s); rv.people[0].face = { ...rv.people[0].face, expr: ex(s, [[0, "serious"], [1.15, { name: "startled", mo: .02 }, .3], [2.36, "horror", .15]]), look: [tk(s, [[0, .8], [1.1, .8], [1.3, .9]]), tk(s, [[0, -.1], [1.1, -.1], [1.3, .15]])], light: -1 };
   const f = HG.hug.at(s + .5), st = f.people[0], c = cam(HG.hug.at(3).people[0], [ax, ay, ak], 172); c.y += dn * .8; st.face = { ...st.face, light: -1 };
-  const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 10, bk[1] + 96], tip = [sp[5][0] - 2, sp[5][1] - 84];
-  const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, fing: { size: 1.42, drops: 1 }, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.62, 1, .46]]), talk: x.talk("L25", t), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
+  const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 12, bk[1] + 62], tip = [sp[5][0] - 2, sp[5][1] - 84];
+  const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, fing: { size: 1.42, drops: 1 }, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.62, 1, .46]]), talk: Math.min(.36, .5 * x.talk("L25", t)), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
   // chalk water runs from the finger and the palm down the green dress
   let run = ""; for (let i = 0; i < 7; i++) { const x0 = on[0] - 92 + 30 * i + 8 * hash(i), y0 = on[1] + 44 + 10 * hash(i * 3), l = (70 + 250 * hash(i * 5 + 1)) * clamp((s - .95 - .16 * hash(i * 9)) / 1.9) ** .7, wd = 7 + 7 * hash(i * 2); if (l > 4) run += `<path d="M${r1(x0 - wd / 2)},${r1(y0)}Q${r1(x0 - wd / 3)},${r1(y0 + l * .6)} ${r1(x0 - wd * .55)},${r1(y0 + l)}a${r1(wd * .6)},${r1(wd * .75)} 0 0 0 ${r1(wd * 1.2)},0Q${r1(x0 + wd / 3)},${r1(y0 + l * .6)} ${r1(x0 + wd / 2)},${r1(y0)}Z"/>`; }
   run = `<g fill="${M.chalkW}" opacity=".8">${run}</g>`;
