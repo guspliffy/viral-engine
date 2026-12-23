@@ -113,7 +113,7 @@ export function comb(o) {
     const st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.3, face: face(t, 7, o.face), pose: { head: { tilt: sd * (7 * on + 2 * down * on), yaw: -sd * 10 * on, nod: 3 * on }, side: -sd * 1.5 * on, breath: Math.sin(t * 1.8), breathAmp: 0.022 } });
     // the comb stands upright in the fist, its teeth go through the hair from the temple to the back of the head
     const s = solved(st), Hd = (q) => mv(s.Rh, q), f = lerp(60, 138 - 16 * smallArm(P), down) * Math.PI / 180, rs = Math.sin(f), rc = Math.cos(f), at = (d) => Hd([sd * rs * (0.5 * h + d), lerp(0.02, -0.12, down) * h, rc * (0.54 * h + d)]), p = add(s.J.head, at(0.17 + 0.22 * off)), up = Hd(unit([-sd * 0.12, 1, 0.12])), back = Hd(unit([sd * rc * 0.75 - sd * rs * 0.55, 0, -rs * 0.75 - rc * 0.55]));
-    const G = grab(S, p, add(up, back), sub(up, back), { pose: "button", pole: [1, -0.75, 0.25] }), h0 = hanging(st, S), far = X([sd * 0.42, 0, 0.36]);
+    const G = grab(S, p, add(up, back), sub(up, back), { pose: "button", pole: [1, -0.75, 0.25] }), h0 = hanging(st, S), far = X([sd * (0.42 - 0.14 * smallArm(P)), 0, 0.36 - 0.1 * smallArm(P)]);
     if (inn < 1) go(st, S, h0, G, inn, { arc: 0, via: far }); else if (out > 0) go(st, S, G, h0, out, { arc: 0, via: far }); else reach(st, S, G.p, G);
     // on its way the comb turns with the hand
     const g = st.hands[S], th = g.thumb, A = on >= 1 ? up : unit(add(g.aim, th)), E = on >= 1 ? back : unit(sub(g.aim, th));

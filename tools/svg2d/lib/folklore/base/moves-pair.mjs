@@ -29,7 +29,7 @@ export function handInHand(o) {
   return { id: "handInHand", fast: true, dur, speed: v, at(t) {
     const yaw = o.yaw ?? 0, C = place(o, yaw), z = v * (t - dur / 2), A = walker(a, t / Ta, { S: v * Ta, t, yaw, pos: C([-gap / 2, 0, z]), face: face(t, 2, o.face) }), B = walker(b, t / Tb + 0.3, { S: v * Tb, t, yaw, pos: C([gap / 2, 0, z]), face: face(t, 5, o.faceB) });
     const sa = solved(A).J.shoulderL, sb = solved(B).J.shoulderR, y = Math.max(sa[1] - (pa.ua + pa.fa) * 0.985 - a.handLen * 0.42, sb[1] - (pb.ua + pb.fa) * (sa[1] - sb[1] > 0.6 ? 0.93 : 0.97) - (sa[1] - sb[1] > 0.6 ? 0 : b.handLen * 0.42)), m = C([lerp(-gap / 2 + pa.sw, gap / 2 - pb.sw, 0.5), 0, z + 0.16 + 0.12 * Math.sin(TAU * t / Ta)]), p = [m[0], y, m[2]], X = (q) => mv(Ry(yaw), q);
-    const ra = { p, aim: X([0.35, -1, 0.15]), palm: X([0.75, 0.2, -0.5]), pose: "grip", pole: [0.05, 0, -1] }, rb = { p: add(p, X([0.05, 0.03, 0.05])), aim: X([-0.6, -0.8, 0.1]), palm: X([-0.4, 0, -1]), pose: "hold", pole: [0.05, -0.8, -0.6] };
+    const ra = { p, aim: X([0.35, -1, 0.15]), palm: X([0.75, 0.2, -0.5]), pose: "grip", pole: [0.05, 0, -1] }, rb = { p: add(p, X([0.03, 0.03, 0.03])), aim: X([-0.6, -0.8, 0.1]), palm: X([-0.4, 0, -1]), pose: "hold", pole: [0.05, -0.8, -0.6] };
     { const r = within(A, "L", ra); reach(A, "L", r.p, r); } { const r = within(B, "R", rb); reach(B, "R", r.p, r); }
     return { people: [A, B], solids: [], track: C([0, 0, z]) };
   } };
@@ -86,13 +86,13 @@ export function touch(o) {
     const b = standing(B, { t, yaw: yaw + 180, pos: C([0, 0, gap / 2]), stance: pb.hw * 1.3, face: face(t, 6, { look: [0, -0.4 * low], ...o.faceB }), pose: { root: [0, pb.hip - 0.014, 0], head: { nod: -14 * low, tilt: cheek ? sdOf(T) * 7 * soft(1.4, 2.2, t) * (1 - soft(3.4, 4.2, t)) : 0 }, breath: Math.sin(t * 2.1 + 1), breathAmp: 0.022 } });
     const s = solved(b), X = (v) => W(a, v), h = hanging(a, S), td = sdOf(T), rub = 0.03 * Math.sin(clamp((t - 1.9) / 1.4) * TAU) * (cheek ? 0.6 : 0), Hh = (v) => add(s.J.head, mv(s.Rh, mul(v, B.headSize ?? 1)));
     const r = cheek ? { p: Hh([td * 0.5, -0.14 + rub, 0.16]), aim: unit(add(X([0, 0.45, 0.8]), [0, 0, 0])), palm: mv(s.Rh, [-td, 0, 0]), pose: "palm", pole: [0.8, -0.7, 0] } : { p: add(s.J["shoulder" + T], add([0, b.P.arm.widths[0] + 0.09, 0], W(b, [-td * 0.02, 0, 0.03]))), aim: X([-sd * 0.12, -0.12, 1]), palm: [0, -1, 0], pose: "cover", pole: [0.85, -0.6, 0] }, q = within(a, S, r);
-    if (u < 1) blendReach(a, S, h, q, u, { arc: cheek ? 0.16 : 0.62, via: X([sd * 0.1, 0, 0]) }); else reach(a, S, q.p, q);
+    if (u < 1) blendReach(a, S, h, q, u, { arc: cheek ? 0.16 : 0.62, via: X([sd * 0.3, 0, 0]) }); else reach(a, S, q.p, q);
     return { people: [a, b], solids: [] };
   } };
 }
 // ---------- a child on the arm
 export function carry(o) {
-  const A = o.a, B = o.b, pa = A.prop, pb = B.prop, T = 1.16, S0 = 1.1 * legOf(pa), dur = o.walk ? 3 * T : 5, q = o.side === "R" ? -1 : 1, ty = A.rings[7].d + 0.5;
+  const A = o.a, B = o.b, pa = A.prop, pb = B.prop, T = 1.16, S0 = 1.1 * legOf(pa), dur = o.walk ? 3 * T : 5, q = o.side === "R" ? -1 : 1, ty = A.rings[7].d + 0.42;
   return { id: "carry", fast: true, dur, at(t) {
     const yaw = o.yaw ?? 0, C = place(o, yaw), z = o.walk ? S0 / T * (t - dur / 2) : 0, ph = t / T, w = (v) => W({ yaw }, v), base = { t, yaw, pos: C([0, 0, z]), face: face(t, 3, o.face) }, rock = o.walk ? 0 : Math.sin(t * 1.5);
     const a = o.walk ? walker(A, ph, { ...base, S: S0, pitch: -4, bend: -3, tw: 0.3, side: q * 3, shift: [0, 0, 0] }) : standing(A, { ...base, stance: pa.hw * 1.5, pose: { root: [0.06 * rock, pa.hip - 0.02, 0], roll: 1.2 * rock, pitch: -3, bend: -3, side: q * 3 - rock, head: { tilt: 0, nod: 2 }, breath: Math.sin(t * 1.8), breathAmp: 0.02 } });

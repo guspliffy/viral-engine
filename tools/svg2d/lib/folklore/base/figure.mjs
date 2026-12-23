@@ -224,6 +224,7 @@ export function layersOf(st, cam) {   // the person without arms: lower, torso, 
   out.push({ id: `${st.P.id}.lower`, svg: L.lower ?? "", own: st, solid: L.lowerRings?.length ? ringSolid(`${st.P.id}.lower`, st, L.lowerRings, cam, { gap: 0.2, veil: 0.5 }) : null, multi: L.lowerSets?.map((r) => ringSolid(`${st.P.id}.lower`, st, r, cam, { gap: 0.2, veil: 0.5 })) });
   const torso = { id: `${st.P.id}.torso`, svg: L.torso, own: st, solid: ringSolid(`${st.P.id}.torso`, st, T, cam) };
   if (L.lowerOver) out.splice(out.length - 1, 0, torso); else out.push(torso);
+  if (L.hairMid) out.push({ id: `${st.P.id}.hairMid`, svg: L.hairMid, own: st, mid: true });   // hair down the back, seen from the side: over the body, under the nearer arm
   out.push({ id: `${st.P.id}.head`, svg: L.headFront, own: st, solid: ringSolid(`${st.P.id}.head`, st, headRings(st), cam, { gap: 0.1 }), over: L.over });
   return out;
 }
@@ -243,7 +244,7 @@ export function scene(people, all0 = [], cam) {
   const arms = []; for (const st of people) for (const S of ["L", "R"]) {
     if (st.hide?.[S]) continue;
     const A = armArt(st, S, cam), own = items.findIndex((it) => it.id === `${st.P.id}.torso`), n = A.line.length, slot = Array(n).fill(null), hold = st.hands?.[S]?.ignore ?? [];
-    const farSide = A.farArm;
+    const farSide = A.farArm, midHair = items.findIndex((it) => it.mid && it.own === st);
     // an arm passes a body either in front or behind: where the picture of one pass would change sides in the middle of the body, the deeper part decides
     const pass = new Map(); items.forEach((it, j) => {
       const L = it.multi ?? (it.solid ? [it.solid] : []); if (it.own === st || !L.length || !L[0].depth) return;
@@ -269,13 +270,14 @@ export function scene(people, all0 = [], cam) {
         if (!mine || /\.head$/.test(it.id)) foreign[i] = true; else (mineAt[i] ??= []).push([f, Math.min(...(it.multi ?? [it.solid]).map((o) => (1.02 - Math.min(1, o.rim(q.p))) * Math.min(1, Math.abs(o.depth(q.p)) / 0.3)))]);
       });
       if (braid > lo && braid < hi) { hi = braid; any = true; } if (!any) return;
+      if (midHair >= 0 && !farSide && lo < midHair && midHair < hi && lo >= own) lo = midHair;
       if (lo >= hi && items[lo].own && items[lo].own === items[hi].own && /\.(lower|torso)$/.test(items[hi].id) && /\.(lower|torso)$/.test(items[lo].id)) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the part that lies on top decides
       if (lo >= hi && items[lo].long && items[hi].own === st && /\.(lower|torso)$/.test(items[hi].id) && (q.v < 1.8 || Math.min(...(items[hi].multi ?? [items[hi].solid]).map((o) => o.rim(q.p))) > 0.8)) { slot[i] = q.v < 1.8 ? [hi, hi] : [lo + 1, lo + 1]; return; }   // the far hand on a long handle that slants past the body: the sleeve goes behind the body, the hand closes round the wood
       if (lo >= hi) { notes.push({ kind: "LAYER", who: `${st.P.id}.${S}`, text: `at ${q.v.toFixed(2)} in front of ${items[lo].id} but behind ${items[hi].id}`, v: 1 }); slot[i] = [lo + 1, lo + 1]; } else slot[i] = [lo + 1, hi];
     });
     // as few pieces as possible: neighbours share one place in the pile as long as all of them allow it; inside the allowed range the depth decides
     // an arm that hangs beside its own body stays whole: at the edge of the body both sides look right, a cut in the middle of the arm never does
-    if (!foreign.some(Boolean)) { const J = [...items.keys()].filter((j) => items[j].own === st && /\.(lower|torso)$/.test(items[j].id)), cost = (s) => mineAt.reduce((m, L) => m + (L ?? []).reduce((a, [f, c]) => a + (f === s ? 0 : c), 0), 0), F = cost(1), B = cost(-1);
+    if (!foreign.some(Boolean)) { const J = [...items.keys()].filter((j) => items[j].own === st && (/\.(lower|torso)$/.test(items[j].id) || (items[j].mid && !farSide))), cost = (s) => mineAt.reduce((m, L) => m + (L ?? []).reduce((a, [f, c]) => a + (f === s ? 0 : c), 0), 0), F = cost(1), B = cost(-1);
         const e = A.line.findIndex((q) => q.v >= 1), w = A.line.findIndex((q) => q.hand), hangs = w > 0 && A.line[e].p[1] - A.line[w - 1].p[1] > 0.6 * len(sub(A.line[e].p, A.line[w - 1].p));
         const most = hangs ? 1.2 : 0.15, front = farSide ? B >= most : F < most || F <= B, v = front ? Math.max(...J) + 1 : Math.min(...J); if (Math.min(F, B) < most) for (let i = 0; i < n; i++) slot[i] = [v, v]; }
     const range = slot.slice(); for (let a = 0; a < n;) {
