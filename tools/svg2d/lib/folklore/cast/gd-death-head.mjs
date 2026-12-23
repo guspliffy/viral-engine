@@ -292,10 +292,10 @@ function render(o, wall) {
   return { back: "", front: `<g>${under}${s}</g>`, smoke, light, at };
 }
 const F2 = (d, c) => d ? `<path d="${d}" fill="${c}"/>` : "";
-// wax that has run down the plaster out of the same cracks, from under his edge: [dx, dy, length] in hh of his head
-const RUNS = [[-.235, -.14, .62], [-.19, .2, .5], [-.02, .4, .4], [.13, .3, .6], [.215, .0, .5], [.2, -.2, .42]], RUNS_TURNED = [[.05, .24, .42], [.12, .1, .5], [.18, -.12, .5]];
-function wallRuns(o, ink) { const u = clamp(o.out * 1.15 - .15), sd = o.side; if (u <= 0 || sd) return ""; const tn = Math.abs(o.yaw) > 40, m = tn && o.yaw > 0 ? -1 : 1;
-  return (tn ? RUNS_TURNED : RUNS).map(([dx, dy, l], i) => { const x = o.x + dx * m * o.k, y = o.y + dy * o.k; return WX.runWax([[x, y], [x + 5, y + l * .35 * o.k], [x - 4, y + l * .7 * o.k], [x, y + l * o.k]], { w: .06 * o.k * (.62 + .45 * h1(i * 5 + 3)), u, seed: i + 5 }).replace(/<circle[^>]*\/>/g, "").replaceAll(E.ink, ink); }).join(""); }
+// wax that has run down the plaster out of the same cracks, from under his edge: [dx, dy, length] in hh of his head, then the `out` at which he covers the place: not before
+const RUNS = [[-.235, -.14, .62, .5], [-.19, .2, .5, .64], [-.02, .4, .4, .76], [.13, .3, .6, .7], [.215, .0, .5, .56], [.2, -.2, .42, .5]], RUNS_TURNED = [[.05, .24, .42, .66], [.12, .1, .5, .58], [.18, -.12, .5, .6]];
+function wallRuns(o, ink) { if (o.side) return ""; const tn = Math.abs(o.yaw) > 40, m = tn && o.yaw > 0 ? -1 : 1;
+  return (tn ? RUNS_TURNED : RUNS).map(([dx, dy, l, on], i) => { const u = clamp((o.out - on) / (.97 - on)); if (u <= 0) return ""; const x = o.x + dx * m * o.k, y = o.y + dy * o.k; return WX.runWax([[x, y], [x + 5, y + l * .35 * o.k], [x - 4, y + l * .7 * o.k], [x, y + l * o.k]], { w: .06 * o.k * (.62 + .45 * h1(i * 5 + 3)), u, seed: i + 5 }).replace(/<circle[^>]*\/>/g, "").replaceAll(E.ink, ink); }).join(""); }
 // smoke: always up, bends with the wind. Ribbons leave the wicks, curl, widen and lie over each other in three greys (hand-cut, no blur)
 function plume([x, y], k, t, sd, wind, big) { const N = 26, H = .95 * k * big, ph = h1(sd * 13) * 6.28, out = [];
   const mid = (u, j) => { const a = (.006 + .1 * Math.pow(u, 1.15)) * k; return [x + wind * .55 * k * Math.pow(u, 1.6) + a * Math.sin(u * 8.2 - t * 1.7 + ph) + a * .42 * Math.sin(u * 15 - t * 2.9 + ph * 1.7 + j), y - u * H]; };
