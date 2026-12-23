@@ -3,7 +3,7 @@ import * as SC from "../../legend-sc-look.mjs";
 import * as SP from "../../legend-sc-plan.mjs";
 import * as SH from "./shroud.mjs";
 import { writeFileSync } from "node:fs";
-const [, , what = "front", out = "/tmp/sc-a1/f.svg", arg] = process.argv; SC.resetIds(); SC.mood("night"); let s = "", W = 1080, HH = 1920;
+const MAIN = process.argv[1]?.endsWith("shroud-proof.mjs"), [what = MAIN ? "front" : "", out = "/tmp/sc-a1/f.svg", arg] = MAIN ? process.argv.slice(2) : []; SC.resetIds(); SC.mood("night"); let s = "", W = 1080, HH = 1920;
 const kb = (n, g, t0) => console.log(n, (g.length / 1024).toFixed(0) + "KB", (performance.now() - t0).toFixed(0) + "ms");
 // a stand-in for a living person: only a size and a place
 export const dummy = ([x, y, k, yaw = 0], fy = 1800, col = "#a08a80") => { const q = Math.sin((yaw * Math.PI) / 180) * 0.12 * k; return `<g stroke="${SC.E.ink}" stroke-width="7"><path d="M${x - 0.55 * k} ${fy}L${x - 0.62 * k} ${y + 1.1 * k}Q${x} ${y + 0.55 * k} ${x + 0.62 * k} ${y + 1.1 * k}L${x + 0.55 * k} ${fy}Z" fill="#6b4a38"/><ellipse cx="${x}" cy="${y}" rx="${0.36 * k}" ry="${0.5 * k}" fill="${col}"/></g><path d="M${x - 0.15 * k + q} ${y}h${0.1 * k}M${x + 0.05 * k + q} ${y}h${0.1 * k}M${x - 0.06 * k + q} ${y + 0.25 * k}h${0.12 * k}" stroke="#222" stroke-width="6"/>`; };
@@ -31,6 +31,13 @@ if (what === "faces") { W = 1800; HH = 1980; const C = (n, x, y, w, h, o) => cel
 if (what === "front") cell("FRONT", 0, 0, 1080, 1920, VB, () => FORMS.FRONT(arg ? +arg : 1.2));
 if (FORMS[what]) cell(what, 0, 0, 1080, 1920, VB, () => FORMS[what](arg ? +arg : undefined));
 if (what === "forms") { W = 1800; HH = 1600; ["EAR", "SIDE", "WALK", "SNIFF", "GRAB", "GLASSAIR", "WINDOW", "POUR5", "POUR", "RISE"].forEach((k, i) => cell(k, (i % 5) * 360, Math.floor(i / 5) * 640, 360, 640, VB, () => FORMS[k]())); SC.mood("dawn"); HH = 1920; ["DAWN4", "DAWN", "DAWNM"].forEach((k, i) => cell(k, i * 360, 1280, 360, 640, VB, () => FORMS[k](), SC.M.sky)); }
+if (what === "four") { const L = arg.split(","); W = 720 * L.length; HH = 1280; L.forEach((k, i) => cell(k, i * 720, 0, 720, 1280, VB, () => FORMS[k]())); }
+if (what === "far") cell("far", 0, 0, 1080, 1920, [200, 400, 700, 1244], () => FORMS.FRONT());
 if (what === "motion") { W = 2160; HH = 1920; const N = 12, w = 180, h = 320, row = (y, f) => { for (let i = 0; i < N; i++) cell("m", i * w, y, w, h, VB, () => f(i / 12, i)); };
   row(0, (t) => FORMS.FRONT(t, { big: { tilt: SC.lerp(-14, 10, SC.clamp(t / 0.6)) }, walk: Math.min(1, t / 0.35) })); row(320, (t, i) => FORMS.FRONT(i * 0.3)); row(640, (t) => FORMS.EAR(t * 3.2)); row(960, (t, i) => FORMS.GRAB(1, { turn: { to: [410, 760], u: i / 5 } })); row(1280, (t, i) => FORMS.SIDE(t, { u: i / 11, walk: t / 0.62 })); SC.mood("dawn"); row(1600, (t, i) => F(SH.empty({ t, u: i / 5, lie: (i - 4) / 4, mist: (i - 8) / 4 }))); }
-if (import.meta.url.endsWith(process.argv[1]?.split("/").pop())) writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}">${SC.defs?.() ?? ""}<rect width="${W}" height="${HH}" fill="#0c1220"/>${s}</svg>`);
+if (MAIN) writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}">${SC.defs?.() ?? ""}<rect width="${W}" height="${HH}" fill="#0c1220"/>${s}</svg>`);
+// the proof as a board for headcheck / limbgate: every form in motion
+const SH_ = [["FRONT", 3.2, (t) => ({ walk: Math.min(1, t / 0.35), big: { tilt: SC.lerp(-14, 10, SC.clamp((t - 0.4) / 0.5)) } })], ["EAR", 2.6, (t) => ({ big: { y: SC.lerp(640, 830, SC.clamp(t / 0.8)) } })], ["SIDE", 2, (t) => ({ u: t / 2, walk: t / 0.62 })], ["WALK", 2, () => ({})], ["SNIFF", 2, () => ({})], ["GLASSAIR", 2, (t) => ({ hand: { at: [420, 930, 420], u: t / 0.25, slide: 60 * SC.clamp(t - 0.6) } })], ["WINDOW", 2.6, () => ({})], ["GRAB", 1.5, (t) => ({ turn: { to: [410, 760], u: t / 0.1 } })], ["DAWN", 2.4, (t) => ({ u: t / 1.1, lie: (t - 0.8) / 0.5, mist: (t - 1.5) / 0.8 })]];
+let T_ = 0; export const TIMELINE = SH_.map(([id, d]) => { const t0 = T_; T_ += d; return { id, shot: id, at: t0, t0, t1: T_, start: t0, end: T_, dur: d }; });
+export const DUR = T_, duration = T_;
+export function draw(t) { SC.resetIds(); const i = Math.max(0, TIMELINE.findIndex((q) => t < q.t1)), q = TIMELINE[i], u = t - q.t0; SC.mood(q.id === "DAWN" ? "dawn" : "night"); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="${SC.M.sky}"/>${FORMS[q.id](u, SH_[i][2](u))}</svg>`; }
