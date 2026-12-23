@@ -1,7 +1,7 @@
 // The ladle (Funayurei): THE DROWNED, bodies: neck, robe, ribs, the round hole, net, arms (designer D, 23 Dec 2026). Truth: key-I1, monster-sheet. Usage: fy-dead.mjs header.
 import * as FY from "../../legend-fy-look.mjs";
 import { path, sample, tubePts, f1, lineW, hand, wristHW } from "./fy-hands.mjs";
-import { logArm } from "../../limbs.mjs";
+import { logArm, logHead } from "../../limbs.mjs";
 import { deadHead, MEN, pens, pathS, inkP, shells, shell, skinOf } from "./fy-dead-head.mjs";
 const { M, E, hash, clamp, lerp, mix } = FY, D = Math.PI / 180;
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
@@ -128,6 +128,7 @@ export function deadBust(o = {}) {
     if (!far && (o.neckRope ?? v !== 1)) { let q = ""; const ru = (o.neck ?? 0.56) < 0.5 ? 0.16 : 0; for (const u0 of (v % 2 ? [0.5, 0.58, 0.66] : [0.5, 0.58])) { const u = u0 + ru; const a1 = at(u, -1.16), b1 = at(u + (u0 === 0.58 ? 0.13 : 0.08), 1.16), m = at(u + 0.13, 0), d = path([a1, m, b1], false); q += `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${f1(k * 0.05 + w)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.drope}" stroke-width="${f1(k * 0.05)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${M.dropeD}" stroke-width="${f1(k * 0.05)}" stroke-dasharray="${f1(k * 0.012)} ${f1(k * 0.03)}"/>`; } s += q; } }
   if (o.rim && !far) { const q = pens(lite), m = o.rim.side * G.dir[0] >= 0 ? 1 : -1; q.line([0.12, 0.25, 0.45, 0.8, 1.2].map((y) => { const p = S(m * 90, y); return [p[0] - G.dir[0] * m * w * 0.9, p[1] - G.dir[1] * m * w * 0.9]; }), Math.max(3, k * 0.018), o.rim.col, { op: o.rim.a ?? 0.85, st: 1 }); s += q.svg(); }
   s += (bk ? H.back : "") + H.front;
+  if (o.owner && !far) logHead({ owner: o.owner, head: [o.x ?? 540, o.y ?? 960], rot: o.roll ?? 0, headH: k * hs, headW: k * hs * 0.54, jaw: nt, neckTop: nt, neckBase: base, k: 1, view: bk ? "back" : "front", hidden: false });
   // ---- arms
   let front = ""; const at = { ...H.at, base, shL: S(-58, 0.33), shR: S(58, 0.33), hole: bk ? null : F(0, 1.12), G, arms: [] };
   for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend, out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
