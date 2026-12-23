@@ -84,6 +84,7 @@ const handMarks = (G, k, lit = -1) => { let s = ""; const ln = (c, a, b, off, co
 const rings = (pts, ws, us, k, seed) => us.map((u, i) => { const c = at(pts, u), c2 = at(pts, u + 0.02), l = Math.hypot(c2[0] - c[0], c2[1] - c[1]) || 1, tx = (c2[0] - c[0]) / l, ty = (c2[1] - c[1]) / l, h = wAt(ws, u) / 2, sg = -tx * 0.9 + ty * 0.5 > 0 ? -1 : 1, a = 0.98 * sg, b = (0.25 - 0.5 * hash(seed + i * 3)) * sg, Q = (v, e) => [c[0] - ty * h * v + tx * e * h, c[1] + tx * h * v + ty * e * h]; return poly(smooth([Q(a, -0.06), Q((a + b) / 2, 0.2), Q(b, 0.1), Q((a + b) / 2, 0.27), Q(a, 0.08)]), M.waxD, ' opacity=".85"') + line(smooth([Q(a * 0.8, 0.13), Q((a * 0.8 + b) / 2, 0.33), Q(b * 1.1, 0.22)], false), M.waxL, 0.008 * k); }).join("");
 // ---------- A LIMB: arm + hand as ONE piece of wax. pts: shoulder ... wrist (3-4 points, px), w: width profile in hh, h: hand options (ang, pose, side ...). split: thumb goes to `top` (something is held between)
 function limb(o) {
+  if (o.aim && o.h) { const n = o.pts.length - 1, w = o.pts[n], g = handGeo({ x: w[0], y: w[1], k: o.k, t: o.t ?? 0, ...o.h, g: [1, 1, 1, 1] }), q = o.aimAt === "grip" ? g.grip : g.tips[o.aimAt ?? 2], d = [o.aim[0] - q[0], o.aim[1] - q[1]]; o = { ...o, pts: o.pts.map((c, i) => { const v = [0, 0.12, 0.5, 1][Math.max(0, 3 - (n - i))]; return i === n ? [c[0] + d[0], c[1] + d[1]] : i === 0 ? c : [c[0] + d[0] * v, c[1] + d[1] * v]; }) }; }
   const { k, t = 0, seed = 1 } = o, C = curve(o.pts, 15), ws = (o.w ?? [0.27, 0.215, 0.2, 0.225, 0.185, 0.15, 0.125]).map((v) => v * k), W0 = o.pts[o.pts.length - 1], parts = [tube(C, ws, 0.2, o.cap ?? 0)];
   const H = o.h ? handGeo({ x: W0[0], y: W0[1], k, t, ...o.h }) : null; let fall = "", inner = "";
   if (H) { parts.push(H.palm, ...H.L.filter((_, i) => (o.h.g?.[i + 1] ?? 1) > 0.02).map((l) => l.p)); if (!o.split && (o.h.g?.[0] ?? 1) > 0.02) parts.push(H.T.p); }
@@ -99,6 +100,7 @@ function limb(o) {
   let s = wax(parts, { k, ...o.paint, inner }), top = "";
   if (H && o.split) top = wax([H.T.p], { k, ...o.paint });
   if (o.owner) { const e = Math.round(eu * 14); logArm({ owner: o.owner, shoulder: C[0], elbow: C[e], wrist: W0, k: 1, headH: k, headW: 0.7 * k, handLen: HL * k, sleeveW: ws[0], cuff: W0, glove: W0, side: true, creature: true, edge: o.edge, fore: o.fore ?? 0.8, deep: true, holding: !!o.holds, under: o.under }); if (H) logHand({ owner: o.owner, wrist: W0, tip: H.tip, grip: H.grip, pose: typeof o.h.pose === "string" ? o.h.pose : "over", headH: k, big: true, creature: true, holds: o.holds, touch: o.touch, reach: o.reach }); }
+  if (o.joint) s += poly(smooth(tube([L2(at(o.pts, 0), at(o.pts, 0.3), -0.7), at(o.pts, 0), at(o.pts, 0.35)], [ws[0] * 0.84, ws[0] * 0.84, ws[1] * 0.7], 0)), M.wax);
   return { s: s + fall, top, H, wrist: W0, C, ws };
 }
 // ---------- THE COAT: burnt wicks in hanging ropes and layers, melted together. A layer hangs from curve a down to curve b.
@@ -108,10 +110,11 @@ function layer(o) {
   const under = curve(a, 9).concat(curve(b, 9).map((p, i) => L2(at(a, i / 8), p, 0.86)).reverse()); s += poly(smooth(under, true, 0.8), M.coatD, ` stroke="${E.ink}" stroke-width="${f(lw)}"`);
   const order = Array.from({ length: N }, (_, i) => i).sort((x, y) => hash(seed + x * 1.31) - hash(seed + y * 1.31)); s += `<g stroke="${E.ink}" stroke-width="${f(lw * 0.55)}" stroke-linejoin="round">`;
   for (const i of order) {
-    const h = (j) => hash(seed * 3.1 + i * 7.7 + j), u = clamp((i + 0.5 + (h(1) - 0.5) * 0.9) / N), A = at(a, u), B0 = at(b, u), len = 0.72 + 0.42 * h(2), B1 = L2(A, B0, len), L = Math.hypot(B1[0] - A[0], B1[1] - A[1]); if (o.gap && u > o.gap[0] && u < o.gap[1]) continue;
-    const sw = (Math.sin(t * 0.75 + u * 4 + h(3) * 1.2) * 0.018 + sway * 0.13) * L, bow = (o.bow ?? 0.06) * L * (u < (o.mid ?? 0.5) ? -1 : 1) + (h(4) - 0.5) * 0.1 * L, B = [B1[0] + sw, B1[1]], m1 = L2(A, B1, 0.36), m2 = L2(A, B1, 0.7), c = [A, [m1[0] + bow + sw * 0.15, m1[1]], [m2[0] + bow * 0.7 + sw * 0.5, m2[1]], B], ww = w * (0.55 + 0.8 * h(5));
+    const h = (j) => hash(seed * 3.1 + i * 7.7 + j), u = clamp((i + 0.5 + (h(1) - 0.5) * 0.9) / N), uc = clamp((Math.floor((i + 0.5) / 4) * 4 + 2) / N), A = at(a, u), B0 = at(b, lerp(u, uc, 0.5 * (o.clump ?? 1))), len = 0.62 + 0.52 * h(2), B2 = L2(A, B0, len), B1 = [B2[0] + (h(14) - 0.5) * w * 1.3, B2[1]], L = Math.hypot(B1[0] - A[0], B1[1] - A[1]); if (o.gap && u > o.gap[0] && u < o.gap[1]) continue;
+    const sw = (Math.sin(t * 0.75 + u * 4 + h(3) * 1.2) * 0.018 + sway * 0.13) * L, bow = (o.bow ?? 0.06) * L * (u < (o.mid ?? 0.5) ? -1 : 1) + (h(4) - 0.5) * 0.1 * L, B = [B1[0] + sw, B1[1]], m1 = L2(A, B1, 0.36), m2 = L2(A, B1, 0.7), c = [A, [m1[0] + bow + sw * 0.15, m1[1]], [m2[0] + bow * 0.7 + sw * 0.5, m2[1]], B], ww = w * (0.42 + 1.05 * h(5) ** 1.4);
     const kind = h(6), lit = clamp((o.lit ? o.lit(u) : 0.5) + (h(7) - 0.5) * 0.5), col = mix(M.coatD, lit > 0.5 ? M.wick : M.coat, 0.35 + 0.65 * Math.round(lit * 4) / 4);
-    s += poly(smooth(tube([0, 0.3, 0.68, 1].map((v) => at(c, v)), [0.8, 1.14, 0.84, 0.3 + 0.3 * h(8)].map((v) => v * ww), 0.9)), col);
+    const nib = h(8) < 0.4;   // some end in a hanging drop of black wax
+    s += poly(smooth(tube((nib ? [0, 0.35, 0.74, 0.95, 1] : [0, 0.3, 0.68, 1]).map((v) => at(c, v)), (nib ? [0.8, 1.14, 0.42, 0.44, 0.4] : [0.8, 1.14, 0.8, 0.2 + 0.7 * h(8) - 0.1]).map((v) => v * ww), 0.9)), col);
     if (kind < 0.36) { let d = ""; const m = 6 + Math.floor(h(12) * 6); for (let j = 1; j < m; j++) { const v = j / m, p = at(c, v), hw = ww * wAt([0.8, 1.12, 0.95, 0.62, 0.4], v) * 0.34; d += `M${P([p[0] - hw, p[1] + hw * 0.7])}l${P([hw * 2, -hw * 1.4])}`; } s += line(d, lit > 0.45 ? M.wickL : M.coatL, ww * 0.13, ` stroke-opacity=".85"`); }   // a twisted cord
     else if (kind < 0.86) { const e = -0.24 * ww, z = 0.35 + 0.5 * h(9); s += line(smooth([0.08, z * 0.5, z].map((v) => { const p = at(c, v); return [p[0] + e, p[1]]; }), false), lit > 0.62 ? M.wickL : M.coatL, ww * (0.09 + 0.09 * h(10))); }   // a run of set black wax
     if (kind > 0.93 && ww > w * 0.75) s += poly(smooth(drip(B[0], B[1] - ww * 0.7, ww * 1.9, ww * 0.42)), M.waxS);   // dipped once in tallow
@@ -120,6 +123,11 @@ function layer(o) {
   }
   return s + "</g>";
 }
+// a mantle of black wax that has run over the wicks and set: one smooth shape, its lower edge hangs in tongues
+function melt(o) { const { a, b, k, t, seed = 1, sway = 0 } = o, N = o.n ?? 9, fr = o.fr ?? 0.3, parts = [curve(a, 9).concat(curve(b, 9).map((p, i) => L2(at(a, i / 8), p, fr * (0.8 + 0.4 * hash(seed + i)))).reverse())].map(cw); let inner = "";
+  for (let i = 0; i < N; i++) { const h = (j) => hash(seed * 2.3 + i * 5.1 + j), u = clamp((i + 0.5 + (h(0) - 0.5) * 0.7) / N), A = L2(at(a, u), at(b, u), fr * 0.55), B0 = at(b, u), v = fr + (0.12 + 0.62 * h(1) ** 1.5) * (1 - fr), B = L2(at(a, u), B0, v), l = Math.hypot(B[0] - A[0], B[1] - A[1]), sw = (Math.sin(t * 0.7 + u * 4) * 0.012 + sway * 0.08) * l, w = (0.07 + 0.09 * h(2)) * k, m = [lerp(A[0], B[0], 0.5) + (h(3) - 0.5) * 0.2 * l, lerp(A[1], B[1], 0.5)], c = [A, m, [B[0] + sw, B[1]]];
+    parts.push(tube([0, 0.3, 0.62, 0.9, 1].map((q) => at(c, q)), [w * 1.9, w * 1.05, w * 0.62, w * 0.66, w * 0.6], 1)); inner += line(smooth([0.12, 0.45, 0.8].map((q) => { const p = at(c, q); return [p[0] - w * 0.2, p[1]]; }), false), h(4) < 0.5 ? M.wickL : M.coatL, 0.013 * k); if (h(5) < 0.3) inner += line(smooth([0.0, 0.2, 0.4].map((q) => { const p = at(c, q); return [p[0] + w * 0.5, p[1]]; }), false), M.coatD, 0.016 * k); }
+  return wax(parts, { k, lw: lwOf(k) * 0.8, fill: o.lit === 0 ? M.coat : mix(M.coat, M.wick, 0.6), shade: M.coatD, sh: [-0.022 * k, -0.018 * k], inner, rim: o.rim, rimW: o.rimW ?? clamp(0.007 * k, 2, 4), rimDir: o.rimDir }); }
 // a rope of twisted wick from p to q, sagging: the ones that swing late
 function rope(p, q, sag, w, k, t, seed, sway = 0, n = 26) { const m = [(p[0] + q[0]) / 2 + sag * 0.35 * Math.sin(t * 0.6 + seed) * 0.5 + sway * sag, Math.max(p[1], q[1]) * 0.5 + Math.min(p[1], q[1]) * 0.5 + sag], c = [p, [lerp(p[0], m[0], 0.55), lerp(p[1], m[1], 0.72)], m, [lerp(q[0], m[0], 0.55), lerp(q[1], m[1], 0.72)], q], C = curve(c, 9); let d = ""; for (let j = 1; j < n; j++) { const a = at(c, j / n), b = at(c, (j + 0.4) / n), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, h = w * 0.36; d += `M${P([a[0] - ty * h - tx * h * 0.7, a[1] + tx * h - ty * h * 0.7])}L${P([a[0] + ty * h + tx * h * 0.7, a[1] - tx * h + ty * h * 0.7])}`; }
   const D = smooth(C, false); return line(D, E.ink, w + lwOf(k) * 1.1) + line(D, M.wick, w) + line(d, M.wickL, w * 0.2); }
@@ -149,10 +157,11 @@ function figure(A, st, items, extra = {}) {
   let ci = 0;
   for (const o of items) { if (!o) continue; const z = o.z ?? "back", seed = (o.seed ?? 1) + (st.seed ?? 1) * 0.37; let out = "";
     if (o.layer) out = layer({ ...o, a: o.a.map((p) => wv(p, o.wave ?? 1)), b: o.b.map((p) => wv(p, (o.wave ?? 1) * 1.8)), w: o.w * s, k, t, seed, sway: sway + (o.sway ?? 0) });
+    else if (o.melt) out = melt({ ...o, a: o.a.map((p) => wv(p)), b: o.b.map((p) => wv(p, 1.6)), k, t, seed, sway: sway });
     else if (o.mass) out = poly(smooth(o.mass.map((p) => wv(p, o.wave ?? 1))), o.fill ?? M.coatD, ` stroke="${E.ink}" stroke-width="${f(lwOf(k))}"`);
     else if (o.head) { R.back += o.headBack === false ? "" : ""; out = (H.back ?? "") + H.front; R.smoke += H.smoke ?? ""; R.light += H.light ?? ""; }
-    else if (o.neck) { const pts = o.neck.map((p) => wv(p, 0.7)); if (H && o.join !== 0) pts.push(H.at?.neckTop ?? hx); out = neck(pts, o.w, k, t, seed); }
-    else if (o.limb) { const pts = o.limb.map((p, i) => i === o.limb.length - 1 ? T(p) : wv(p, 1 - i / o.limb.length)); if (o.h && !o.fixed) { pts[pts.length - 1][0] += st.dx ?? 0; pts[pts.length - 1][1] += st.dy ?? 0; } const l = limb({ ...o, pts, k, t, seed, frost: o.reach ? st.frost ?? o.frost ?? 0 : o.frost, owner: "death." + o.who }); out = l.s; if (l.top) R.back += l.top; if (l.H) { AT["hand" + o.who] = l.wrist; AT["tip" + o.who] = l.H.tip; if (o.reach) AT.grip = l.H.grip; } }
+    else if (o.neck) { const pts = o.neck.map((p) => wv(p, 0.7)); if (H && o.join !== 0) pts.push(H.at?.neckTop ?? hx); out = neck(pts, H?.at?.neckR ? [...o.w.slice(0, -1), Math.max(o.w[o.w.length - 1] * 0.8, 2 * H.at.neckR / k)] : o.w, k, t, seed); }
+    else if (o.limb) { if (o.who === null) { out = limb({ ...o, pts: o.limb.map((p) => wv(p, 0.5)), k, t, seed }).s; R[z] += out; continue; } const pts = o.limb.map((p, i) => i === o.limb.length - 1 ? T(p) : wv(p, 1 - i / o.limb.length)); if (o.h && !o.fixed) { pts[pts.length - 1][0] += st.dx ?? 0; pts[pts.length - 1][1] += st.dy ?? 0; } const l = limb({ ...o, pts, k, t, seed, aim: o.aim ? T(o.aim).map((v, i) => v + ((i ? st.dy : st.dx) ?? 0)) : null, frost: o.reach ? st.frost ?? o.frost ?? 0 : o.frost, owner: "death." + (o.who === "back" ? "L0" : o.who) }); out = l.s; if (l.top) R.back += l.top; if (l.H) { AT["hand" + o.who] = l.wrist; AT["tip" + o.who] = l.H.tip; if (o.reach) AT.grip = l.H.grip; } }
     else if (o.candles) { for (const [u, h, r, dy = 0] of o.candles) { const p = wv(at(o.on, u)), c = candle(p[0], p[1] + dy * s, h * s, r + 3 * sway, seed + ci, t, k); out += c.s; if (o.smoke !== 0) R.smoke += smokeRibbon(c.top[0], c.top[1] - 2, (h * (2.2 + 1.4 * hash(ci * 3.3))) * s, h * 0.2 * s, ci + 1, t, st.wind ?? 0) + (h * s > 40 ? smokeRibbon(c.top[0], c.top[1] - 2, (h * (1.5 + hash(ci * 5.3))) * s, h * 0.13 * s, ci + 31, t, st.wind ?? 0) : ""); ci++; } }
     else if (o.stumps) { o.stumps.forEach(([x, y, kk, face], i) => { const p = wv([x, y], 1.3), q = stumpOf({ x: p[0], y: p[1], k: kk * s, face: face ?? FACES[i % 6], lit: o.lit ?? 0.6, glow: 0, t, seed: seed + i }); out += (q.back ?? "") + q.front; R.smoke += q.smoke ?? ""; R.light += q.light ?? ""; AT.stumps.push({ x: p[0], y: p[1], k: kk * s }); }); }
     else if (o.rope) out = o.rope.map(([a, b, sag, w], i) => rope(wv(a), wv(b), sag * s, w * s, k, t, seed + i, sway * 0.5, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.25 / w))).join("");
@@ -166,34 +175,238 @@ function figure(A, st, items, extra = {}) {
 const HK = ["yaw", "pitch", "roll", "jaw", "want", "look", "talk", "wind", "shade", "rim", "lit"], pickHead = (st, own) => Object.fromEntries(HK.filter((q) => st[q] !== undefined && !(own._own ?? []).includes(q)).map((q) => [q, st[q]]));
 function neck(pts, w, k, t, seed) { const C = curve(pts, 13), ws = w.map((v) => v * k), parts = [tube(C, ws, 0.3)]; let inner = ""; inner += rings(pts, ws, [0.1, 0.2, 0.31, 0.42, 0.54, 0.66, 0.78, 0.9], k, seed) + rings(pts, ws, [0.26, 0.6], k, seed + 9);
   for (let i = 0; i < 6; i++) { const u = 0.1 + i * 0.15, c = at(pts, u), li = life(seed + i, t); parts.push(drip(c[0], c[1] + wAt(ws, u) * 0.4, (0.08 + 0.22 * hash(seed + i * 5)) * k * li.g, (0.032 + 0.025 * hash(seed + i)) * k)); }
-  return wax(parts, { k, sh: [-0.02 * k, -0.05 * k], inner }); }
+  { const e = pts[pts.length - 1], q = at(pts, 0.62), r = at(pts, 0.8), w2 = ws[ws.length - 1]; inner += poly(smooth(tube([[lerp(q[0], r[0], 0.6), lerp(q[1], r[1], 0.6)], r, e], [w2 * 0.5, w2 * 1.3, w2 * 1.5], 1, 0.5)), M.waxD, ' opacity=".55"'); }   // the head's own shadow
+  return wax(parts, { k, sh: [-0.02 * k, -0.075 * k], inner }); }
 
 // ============================== THE POSES (written in the plan's px)
+const seven = [0.26, 0.215, 0.185, 0.21, 0.175, 0.145, 0.125], shift = (a, dx, dy) => a.map((p) => [p[0] + dx, p[1] + dy]);
 const POSE = {
   door(st) {
     const A = V.DOORLOW.at.d, r = ease(st.reach ?? 1), ridge = [[190, 640], [300, 500], [460, 400], [640, 352], [800, 392], [930, 490], [1010, 600]];
-    const wr = L2([890, 610], [738, 776], r), el = L2([1030, 470], [1012, 545], r);
+    const wr = L2([890, 610], [738, 776], r), el = L2([1020, 450], [990, 560], r);
     return figure(A, st, [
       { mass: [[230, 560], [440, 400], [640, 356], [850, 420], [985, 600], [1010, 900], [985, 1190], [560, 1230], [110, 1230], [190, 900], [180, 700]] },
-      { layer: 1, a: [[560, 560], [760, 560], [960, 640]], b: [[540, 1200], [760, 1210], [1000, 1190]], n: 17, w: 44, seed: 11, lit: (u) => 0.15 + 0.5 * u, bow: 0.03 },
+      { layer: 1, a: [[560, 560], [760, 560], [960, 640]], b: [[540, 1200], [760, 1210], [1000, 1190]], n: 17, w: 40, seed: 11, lit: (u) => 0.15 + 0.5 * u, bow: 0.03, gold: 0.25 },
       { hem: [[70, 1190], [230, 1215], [420, 1200], [600, 1210]], dir: [-0.5, 1], seed: 4, n: 7 },
-      { layer: 1, a: [[190, 700], [300, 650], [420, 640]], b: [[70, 1215], [220, 1235], [400, 1215]], n: 13, w: 46, seed: 23, lit: (u) => 0.75 - 0.5 * u, bow: 0.04, rim: 0.4 },
+      { layer: 1, a: [[190, 700], [300, 650], [420, 640]], b: [[70, 1215], [220, 1235], [400, 1215]], n: 14, w: 40, seed: 23, lit: (u) => 0.75 - 0.5 * u, bow: 0.04, rim: 0.4 },
       { curtain: [[500, 850], [580, 900], [680, 860], [740, 780]], n: 8, len: 230, w: 60, seed: 6 },
       { limb: [[230, 680], [95, 740], [50, 860], [90, 1010]], elbow: 0.5, who: "L", seed: 31, h: { pose: "shoulder", ang: 58, side: -1, size: 0.95 }, drips: 6, frost: 0.8 },
-      { layer: 1, a: [[640, 420], [800, 450], [960, 590]], b: [[600, 900], [790, 960], [1010, 900]], n: 17, w: 42, seed: 37, lit: (u) => 0.3 + 0.5 * u, rim: 0.2 },
-      { candles: [[0.17, 66, -20], [0.27, 84, -12], [0.38, 74, -4], [0.5, 112, 3], [0.6, 80, -2], [0.69, 98, 8], [0.79, 72, 14], [0.88, 60, 22]], on: ridge.map(([x, y]) => [x, y + 14]), seed: 3 },
+      { layer: 1, a: [[640, 420], [800, 450], [960, 590]], b: [[600, 900], [790, 960], [1010, 900]], n: 17, w: 40, seed: 37, lit: (u) => 0.3 + 0.5 * u, rim: 0.2, gold: 0.2 },
+      { candles: [[0.17, 66, -20], [0.27, 84, -12], [0.38, 74, -4], [0.5, 112, 3], [0.6, 80, -2], [0.69, 98, 8], [0.79, 72, 14], [0.88, 60, 22]], on: shift(ridge, 0, 14), seed: 3 },
       { layer: 1, a: [[470, 402], [350, 455], [250, 555], [185, 655]], b: [[420, 690], [330, 790], [200, 870], [70, 850]], n: 15, w: 40, seed: 41, lit: (u) => 0.35 + 0.6 * u, rim: 0.6, rimS: 1, bow: 0.1, mid: 0 },
-      { neck: [[815, 600], [720, 575], [610, 610]], w: [0.46, 0.44, 0.4, 0.34], seed: 8 },
-      { layer: 1, a: [[560, 392], [640, 358], [790, 390], [920, 480], [1005, 605]], b: [[690, 610], [770, 730], [860, 800], [960, 790], [1050, 700]], n: 21, w: 40, seed: 53, lit: (u) => 0.35 + 0.55 * u, rim: 0.5, bow: 0.12, mid: 0.2 },
+      { neck: [[840, 560], [740, 520], [620, 560]], w: [0.36, 0.35, 0.33, 0.3], seed: 8 },
+      { layer: 1, a: [[560, 392], [640, 358], [790, 390], [920, 480], [1005, 605]], b: [[690, 560], [780, 690], [860, 790], [960, 790], [1050, 700]], n: 22, w: 38, seed: 53, lit: (u) => 0.35 + 0.55 * u, rim: 0.5, bow: 0.12, mid: 0.2 },
+      { melt: 1, a: [[470, 402], [350, 455], [250, 555], [185, 655]], b: [[420, 690], [330, 790], [200, 870], [70, 850]], n: 7, seed: 43, fr: 0.2 },
+      { melt: 1, a: [[590, 372], [660, 356], [790, 388], [920, 478], [1000, 590]], b: [[700, 560], [780, 700], [870, 830], [970, 830], [1050, 740]], n: 9, seed: 58, fr: 0.26 },
       { candles: [[0.2, 44, 6], [0.62, 50, -6]], on: [[640, 470], [760, 500], [900, 600]], seed: 17 },
       { rope: [[[880, 640], [1000, 860], 120, 17], [[690, 660], [905, 930], 150, 15], [[120, 860], [330, 900], 130, 15]], seed: 2 },
-      { stumps: [[790, 610, 92], [905, 745, 84], [745, 860, 80, "woman"], [965, 960, 70], [205, 770, 74], [280, 1010, 84, "granny"], [150, 1105, 58, "youth"]], seed: 5 },
+      { stumps: [[800, 640, 100], [905, 800, 92], [745, 900, 88, "woman"], [965, 980, 78], [205, 770, 84], [285, 1010, 92, "granny"], [150, 1105, 66, "youth"]], seed: 5 },
       { head: 1, z: "front" },
-      { limb: [[850, 560], [950, 500], el, L2(L2(el, wr, 0.5), [900, 740], 0.2), wr], elbow: 0.46, who: "R", z: "hands", seed: 61, reach: 1, frost: 0.9, h: { pose: "over", ang: lerp(118, 108, r), side: 1, to: "curl", u: 0.35 * (1 - r) }, w: [0.3, 0.24, 0.215, 0.235, 0.19, 0.155, 0.13], drips: 7, reachFor: "feet" },
-      { layer: 1, z: "hands", a: [[860, 500], [950, 520], [1010, 600]], b: [[880, 720], [975, 720], [1080, 690]], n: 8, w: 40, seed: 71, lit: () => 0.8, rim: 0.7, bow: 0.05 },
+      { limb: [[800, 590], [910, 480], el, L2(L2(el, wr, 0.5), [900, 740], 0.3), wr], elbow: 0.5, who: "R", z: "hands", seed: 61, reach: 1, frost: 0.9, h: { pose: "over", ang: lerp(118, 108, r), side: 1, to: "curl", u: 0.35 * (1 - r) }, w: seven, drips: 7 },
+      { layer: 1, z: "hands", a: [[720, 500], [790, 430], [900, 420]], b: [[740, 690], [850, 740], [950, 610]], n: 13, w: 38, seed: 71, lit: () => 0.8, rim: 0.7, bow: 0.05 },
+      { melt: 1, z: "hands", a: [[700, 500], [790, 420], [900, 412]], b: [[730, 700], [850, 740], [960, 600]], n: 6, seed: 73, fr: 0.3 },
     ], { head: { yaw: A.yaw, pitch: A.pitch, roll: A.roll, jaw: 0.35, want: 0.8 } });
   },
+  over(st) {
+    const A = V.UNDER.at.d, B = V.UNDER.at.d1, u = clamp(st.lift ?? 0), e = ease(u), h = ease(st.curl ?? 0), arc = Math.sin(Math.PI * e), ridge = [[40, 640], [160, 450], [350, 335], [560, 292], [770, 335], [950, 455], [1060, 660]];
+    return figure(A, st, [
+      { mass: [[20, 720], [150, 460], [350, 330], [560, 290], [770, 330], [960, 460], [1065, 700], [1080, 1240], [560, 1260], [0, 1240]] },
+      { layer: 1, a: [[620, 640], [860, 620], [1050, 740]], b: [[620, 1250], [850, 1270], [1110, 1230]], n: 13, w: 46, seed: 12, lit: (v) => 0.2 + 0.5 * v, bow: 0.03, gold: 0.25 },
+      { layer: 1, a: [[40, 740], [240, 620], [480, 640]], b: [[-20, 1230], [240, 1270], [500, 1250]], n: 13, w: 46, seed: 24, lit: (v) => 0.8 - 0.5 * v, bow: 0.03, rim: 0.3 },
+      { candles: [[0.12, 70, -22], [0.23, 92, -14], [0.34, 80, -8], [0.47, 120, 2], [0.58, 84, 4], [0.69, 104, 9], [0.8, 74, 16], [0.9, 62, 24]], on: shift(ridge, 0, 16), seed: 3 },
+      { neck: [[620, 500 + 20 * e], [600, 560 + 40 * e]], w: [0.42, 0.42, 0.36], seed: 8 },
+      { layer: 1, a: [[560, 300], [350, 340], [160, 455], [50, 650]], b: [[470, 620], [330, 800], [150, 930], [-20, 960]], n: 15, w: 46, seed: 42, lit: (v) => 0.35 + 0.6 * v, rim: 0.55, rimS: 1, bow: 0.1, mid: 0 },
+      { layer: 1, a: [[540, 300], [770, 338], [950, 460], [1055, 655]], b: [[640, 620], [790, 800], [950, 920], [1110, 930]], n: 15, w: 46, seed: 54, lit: (v) => 0.35 + 0.5 * v, rim: 0.5, bow: 0.1, mid: 0, gold: 0.15 },
+      { melt: 1, a: [[540, 296], [350, 338], [160, 452], [48, 650]], b: [[470, 620], [330, 800], [150, 930], [-20, 960]], n: 8, seed: 44, fr: 0.24, rimDir: [1, 0.4] },
+      { melt: 1, a: [[530, 296], [770, 336], [950, 456], [1058, 655]], b: [[640, 620], [790, 800], [950, 920], [1110, 930]], n: 8, seed: 57, fr: 0.24, rimDir: [-0.6, 1] },
+      { rope: [[[90, 760], [330, 860], 130, 17], [[800, 760], [1040, 860], 140, 17]], seed: 5 },
+      { stumps: [[205, 640, 108], [90, 900, 96, "granny"], [300, 960, 90, "youth"], [905, 700, 104, "bride"], [830, 1010, 88, "soldier"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [[180, 760], [60, 800], [20, 910], [80, 1000]], who: "L", z: "hands", seed: 33, h: { pose: "rim", ang: 74, side: -1, size: 0.92 }, aim: [215, 1205], frost: 0.6, elbow: 0.55 },
+      { limb: [[850, 660], [990, 640], [1045, 760], [990, 900]], who: "R", z: "hands", seed: 62, reach: 1, frost: 0.5, w: seven, elbow: 0.5, h: { pose: "over", to: "curl", u: h, ang: 134 - 8 * h, side: -1 }, aim: [705 + 95 * h, 1165 - 40 * h] },
+      { layer: 1, z: "hands", a: [[790, 590], [900, 540], [1040, 600]], b: [[800, 840], [930, 850], [1080, 770]], n: 9, w: 44, seed: 72, lit: () => 0.75, rim: 0.7 },
+      { layer: 1, z: "hands", a: [[40, 620], [150, 600], [260, 660]], b: [[-10, 840], [110, 890], [240, 860]], n: 8, w: 44, seed: 74, lit: () => 0.75, rim: 0.5, rimS: 1 },
+    ], { head: { _own: ["pitch", "yaw", "roll"], x: lerp(A.x, B.x, e) - 10 * arc, y: lerp(A.y, B.y, e) + 34 * arc, kk: lerp(1, B.k / A.k, e), yaw: lerp(A.yaw, B.yaw, e), pitch: lerp(A.pitch, B.pitch, seg(u, 0.08, 1)), roll: lerp(A.roll, B.roll, seg(u, 0.25, 1)), jaw: 0.3, want: lerp(0.25, 0.75, e) } });
+  },
+  cradle(st) {
+    const A = V.CRADLE.at.d, F = V.CRADLE.at.fist, J = V.CRADLE.at.jstump, g = ease(st.finger ?? 1), c = ease(st.close ?? 0), ridge = [[-100, 660], [-10, 470], [130, 365], [280, 345], [420, 420]], pt = mixHand(HP.point, { p: [0.36, 0.28], th: [0.13, -0.1, -30, 0.40, 30, 0.12, 0.052], l: [HP.point.l[0], [0.33, 0.02, 16, 0.62, 28, 0.13, 0.05], [0.29, 0.09, 34, 0.58, -6, 0.12, 0.05]] }, c);
+    return figure(A, st, [
+      { mass: [[-110, 700], [-10, 470], [140, 365], [290, 350], [420, 430], [440, 700], [410, 1100], [420, 1590], [-110, 1600]] },
+      { layer: 1, a: [[-90, 800], [140, 720], [400, 680]], b: [[-100, 1580], [140, 1620], [430, 1585]], n: 15, w: 46, seed: 13, lit: (v) => 0.2 + 0.4 * v, bow: 0.02, gold: 0.15 },
+      { hem: [[-90, 1575], [120, 1600], [400, 1585]], dir: [1, 0.7], seed: 5, n: 8 },
+      { curtain: [[330, 620], [390, 660], [430, 600]], n: 5, len: 260, w: 60, seed: 6 },
+      { candles: [[0.14, 66, -26], [0.28, 88, -16], [0.42, 76, -10], [0.56, 108, -2], [0.7, 82, 5], [0.84, 66, 14]], on: shift(ridge, 0, 14), seed: 3 },
+      { neck: [[230, 500], [350, 415], [470, 420]], w: [0.46, 0.42, 0.37, 0.33], seed: 8 },
+      { layer: 1, a: [[-90, 660], [0, 470], [140, 368], [290, 352], [400, 410]], b: [[-110, 1010], [40, 1060], [180, 1000], [300, 840], [350, 640]], n: 19, w: 44, seed: 44, lit: (v) => 0.7 - 0.3 * v, rim: 0.6, bow: 0.08, mid: 1 },
+      { melt: 1, a: [[-90, 655], [0, 466], [140, 364], [290, 348], [410, 412]], b: [[-110, 1010], [40, 1060], [180, 1000], [300, 840], [390, 640]], n: 9, seed: 46, fr: 0.2 },
+      { candles: [[0.3, 50, -8], [0.75, 44, 6]], on: [[-20, 600], [120, 520], [260, 520]], seed: 19 },
+      { rope: [[[-70, 980], [220, 1010], 150, 16], [[40, 1220], [330, 1180], 130, 15]], seed: 5 },
+      { stumps: [[60, 700, 100], [195, 860, 88, "bride"], [45, 1160, 92, "soldier"], [230, 1330, 86, "granny"], [80, 1460, 74, "youth"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [[210, 640], [120, 800], [220, 910], [390, 860]], who: "R", z: "hands", seed: 63, reach: 1, frost: st.frost ?? 0, w: seven, elbow: 0.52, h: { pose: pt, ang: lerp(16, 40, g), side: -1 }, aim: L2([590, 880], [F.x - 12, F.y - 8], g), aimAt: 1, drips: 6 },
+      { layer: 1, z: "hands", a: [[80, 660], [190, 580], [320, 640]], b: [[60, 980], [220, 1050], [390, 960]], n: 11, w: 42, seed: 75, lit: () => 0.6, rim: 0.4, gold: 0.15 },
+      { melt: 1, z: "hands", a: [[70, 680], [190, 575], [330, 640]], b: [[60, 980], [220, 1040], [390, 950]], n: 7, seed: 76, fr: 0.4 },
+      st.jstump ? { z: "hands", stumps: [[J.x - 20, J.y - 20, J.k * 1.15, "jakob"]], seed: 9, lit: 0 } : null,
+    ], { head: { yaw: A.yaw, pitch: A.pitch, roll: A.roll, jaw: 0.1, want: 0.2 } });
+  },
+  sit(st) {
+    const A = V.CRADLE.at.sit, F = V.CRADLE.at.rim, rk = st.rock ?? 0, ridge = [[-140, 960], [-90, 720], [10, 560], [140, 490], [260, 560]];
+    const knee = (x, y, seed) => ({ limb: [[x - 330, y + 170], [x - 170, y + 20], [x, y], [x + 26, y + 170], [x - 10, y + 400]], who: null, seed, w: [0.4, 0.44, 0.47, 0.4, 0.33, 0.3], drips: 5, elbow: 0.52, runs: 6, dripFrom: 0.5 });
+    return figure(A, st, [
+      { mass: [[-150, 1000], [-90, 720], [10, 560], [140, 490], [260, 560], [330, 760], [360, 1100], [330, 1590], [-120, 1600]] },
+      { candles: [[0.16, 62, -26], [0.32, 84, -16], [0.5, 72, -8], [0.66, 98, 2], [0.82, 68, 12]], on: shift(ridge, 0, 14), seed: 3 },
+      { layer: 1, a: [[-120, 960], [80, 860], [300, 860]], b: [[-120, 1590], [100, 1610], [350, 1590]], n: 13, w: 46, seed: 14, lit: () => 0.35, bow: 0.02 },
+      { neck: [[70, 680], [150, 610], [230, 650]], w: [0.46, 0.42, 0.38, 0.34], seed: 8 },
+      { layer: 1, a: [[-140, 960], [-90, 725], [10, 565], [140, 495], [235, 540]], b: [[-150, 1230], [-20, 1230], [120, 1130], [190, 960], [200, 800]], n: 17, w: 44, seed: 45, lit: (v) => 0.7 - 0.3 * v, rim: 0.6, bow: 0.08, mid: 1 },
+      { melt: 1, a: [[-140, 955], [-90, 720], [10, 560], [140, 490], [250, 545]], b: [[-150, 1230], [-20, 1230], [120, 1130], [200, 960], [240, 760]], n: 8, seed: 49, fr: 0.24 },
+      { ...knee(200, 1230, 21), z: "back" }, { ...knee(330, 1330, 22), z: "back" },
+      { layer: 1, a: [[-120, 1290], [40, 1230], [190, 1230]], b: [[-120, 1600], [60, 1620], [230, 1600]], n: 14, w: 36, seed: 77, lit: (v) => 0.6 - 0.2 * v, rim: 0.2, bow: 0.04 },
+      { hem: [[-110, 1580], [90, 1605], [330, 1590]], dir: [1, 0.7], seed: 5, n: 7 },
+      { stumps: [[-20, 860, 96], [90, 1010, 84, "bride"], [-40, 1400, 84, "soldier"], [95, 1470, 74, "granny"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [[80, 800], [-10, 960], [70, 1080], [240, 1060]], who: "R", z: "hands", seed: 64, reach: 1, w: seven, elbow: 0.5, h: { pose: "point", ang: 26 + 3 * rk, side: -1 }, aim: [F.x + 10, F.y + 6 + 14 * rk], aimAt: 1 },
+      { layer: 1, z: "hands", a: [[-40, 800], [60, 740], [170, 800]], b: [[-60, 1090], [70, 1160], [220, 1100]], n: 9, w: 42, seed: 78, lit: () => 0.6, rim: 0.4 },
+    ], { head: { yaw: A.yaw, pitch: A.pitch, roll: A.roll, jaw: 0.05, want: 0.35, look: [0.5, 0.4] } });
+  },
+  ear(st) {
+    const A0 = V.EAR.at.d, hair = (st.hand ?? "hair") === "hair", A = hair ? A0 : V.EAR.at.d8, dx = A.x - A0.x, dy = A.y - A0.y, q = ease(st.stroke ?? 0), S = (a) => shift(a, dx, dy), ridge = S([[590, 560], [700, 400], [860, 300], [1030, 290], [1190, 400]]);
+    const wr = hair ? at([[196, 706], [128, 830], [120, 985]], q) : [150, 1180], an = hair ? lerp(12, -40, q) : 58, arm = hair ? [[900, 1200], [540, 1330], [240, 1330], [90, 1180], wr] : [[900, 1240], [560, 1330], [280, 1300], wr];
+    const n = arm.length, p1 = [wr[0] - Math.cos(an * D2R) * 70, wr[1] - Math.sin(an * D2R) * 70];
+    return figure(A, st, [
+      { mass: S([[560, 700], [600, 540], [710, 400], [870, 300], [1030, 290], [1200, 400], [1200, 1980], [760, 1980], [700, 1300]]) },
+      { limb: [...arm.slice(0, n - 1), p1, wr], who: "back", seed: 34, drips: 6, elbow: hair ? 0.6 : 0.4, w: [0.3, 0.24, 0.215, 0.215, 0.19, 0.155, 0.13], under: true },
+      { layer: 1, a: S([[740, 1000], [930, 920], [1190, 900]]), b: [[720, 1960], [950, 2010], [1210, 1960]], n: 12, w: 54, seed: 15, lit: (v) => 0.5 - 0.3 * v, bow: 0.02, rim: 0.3 },
+      { candles: [[0.14, 70, -16], [0.28, 96, -10], [0.42, 80, -4], [0.56, 116, 3], [0.7, 88, 8]], on: shift(ridge, 0, 16), seed: 3 },
+      { neck: S([[1130, 640], [1080, 540], [980, 560]]), w: [0.46, 0.43, 0.38, 0.34], seed: 8 },
+      { layer: 1, a: S([[600, 552], [700, 408], [860, 306], [1030, 296], [1190, 400]]), b: S([[600, 800], [760, 700], [930, 660], [1060, 760], [1210, 1000]]), n: 17, w: 48, seed: 46, lit: (v) => 0.7 - 0.2 * v, rim: 0.6, bow: 0.08, mid: 1 },
+      { melt: 1, a: S([[596, 550], [700, 404], [860, 302], [1030, 292], [1195, 400]]), b: S([[600, 800], [760, 720], [930, 700], [1060, 800], [1210, 1000]]), n: 8, seed: 59, fr: 0.26 },
+      { layer: 1, a: S([[960, 700], [1070, 640], [1190, 700]]), b: S([[900, 1290], [1050, 1330], [1210, 1290]]), n: 9, w: 50, seed: 48, lit: () => 0.45, gold: 0.2 },
+      { melt: 1, a: S([[950, 700], [1070, 636], [1195, 700]]), b: S([[900, 1290], [1050, 1330], [1210, 1290]]), n: 5, seed: 60, fr: 0.3 },
+      { rope: [[S([[900, 1080]])[0], S([[1130, 1180]])[0], 170, 18]], seed: 5 },
+      { stumps: [[...S([[1010, 900]])[0], 112, "oldman"], [...S([[905, 1330]])[0], 104, "bride"], [...S([[1040, 1580]])[0], 100, "granny"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [p1, wr], who: "L", z: "hands", seed: 65, reach: 1, frost: hair ? 0.25 : 0.7, drips: 0, runs: 0, elbow: -1, joint: 1, w: [0.15, 0.135], h: { pose: hair ? "stroke" : "shoulder", ang: an, side: hair ? -1 : -1, size: hair ? 0.92 : 0.98 }, fore: 0.5 },
+    ], { head: { yaw: A.yaw, pitch: A.pitch, roll: A.roll, jaw: 0.1, want: 0.35 } });
+  },
+  goOut(st) {
+    const A = V.DOORGO.at.d, B = V.DOORGO.at.d1, u = clamp(st.u ?? 0), e = ease(u), s = st.k / A.k, ridge = [[440, 660], [530, 470], [690, 372], [850, 430], [945, 640]];
+    const F = figure(A, { ...st, x: st.x + (B.x - A.x) * s * e, y: st.y + (B.y - A.y) * s * e, k: st.k * lerp(1, B.k / A.k, e), flow: st.flow ?? 1 - u, lit: (st.lit ?? 1) * (1 - 0.95 * seg(u, 0.35, 0.85)) }, [
+      { mass: [[440, 700], [530, 470], [690, 375], [850, 430], [950, 680], [960, 1290], [690, 1320], [430, 1290]] },
+      { layer: 1, a: [[450, 780], [690, 700], [940, 780]], b: [[400, 1290], [690, 1320], [980, 1290]], n: 28, w: 26, seed: 16, lit: (v) => 0.6 - 0.3 * v, bow: 0.02, gold: 0.15 },
+      { hem: [[420, 1280], [690, 1310], [960, 1285]], dir: [0, 1], seed: 5, n: 10 },
+      { candles: [[0.2, 44, -20], [0.33, 58, -10], [0.46, 50, -3], [0.58, 70, 4], [0.72, 52, 12], [0.85, 40, 22]], on: shift(ridge, 0, 10), seed: 3 },
+      { limb: [[500, 690], [430, 830], [440, 960], [470, 1060]], who: "L", seed: 35, h: { pose: "over", ang: 88, side: -1 }, elbow: 0.45 },
+      { limb: [[880, 690], [955, 830], [940, 960], [905, 1060]], who: "R", seed: 36, h: { pose: "over", ang: 94, side: 1 }, elbow: 0.45 },
+      { neck: [[760, 540], [730, 570]], w: [0.44, 0.42, 0.36], seed: 8 },
+      { layer: 1, a: [[690, 380], [530, 475], [445, 665]], b: [[610, 600], [520, 800], [390, 880]], n: 16, w: 25, seed: 47, lit: () => 0.7, rim: 0.6, rimS: 1, bow: 0.1, mid: 0 },
+      { layer: 1, a: [[680, 380], [850, 435], [940, 650]], b: [[750, 620], [870, 800], [1000, 880]], n: 14, w: 28, seed: 49, lit: () => 0.55, rim: 0.5, bow: 0.1, mid: 0 },
+      { melt: 1, a: [[445, 660], [530, 472], [690, 374], [850, 430], [942, 645]], b: [[390, 880], [530, 760], [690, 600], [870, 780], [1000, 880]], n: 11, seed: 61, fr: 0.24 },
+      { stumps: [[560, 620, 64], [860, 690, 60, "bride"], [600, 960, 56, "granny"], [800, 1080, 54, "soldier"]], seed: 5 },
+      { head: 1, z: "front" },
+    ], { head: { yaw: A.yaw, pitch: 6, roll: lerp(A.roll, B.roll, e), jaw: 0.2, want: 0.5 } });
+    const o1 = f(1 - seg(u, 0.4, 0.92)), o2 = f(1 - seg(u, 0.9, 1)); return { ...F, back: `<g opacity="${o1}">${F.back}</g>`, front: `<g opacity="${o2}">${F.front}</g>`, smoke: `<g opacity="${o1}">${F.smoke}</g>`, light: `<g opacity="${o2}">${F.light}</g>` };
+  },
+  behindBed(st) {
+    const B = V.KNOCK.at, A = { x: B.coat.x, y: B.coat.y, k: 520 }, c = clamp(st.creep ?? 1), kn = clamp(st.knock ?? 0), fe = ease(st.feel ?? 0), lv = clamp(st.leave ?? 0), k3 = (kn * 3) % 1, tap = kn > 0 && kn < 1 ? (k3 < 0.62 ? ease(k3 / 0.62) : 1 - ((k3 - 0.62) / 0.12 < 1 ? ((k3 - 0.62) / 0.12) ** 2 : 1)) : 0, kp = seg(kn, 0, 0.12) * (1 - seg(kn, 0.92, 1)), out = ease(lv), gone = seg(lv, 0, 0.35), t = st.t ?? 0;
+    const g = [seg(c, 0.55, 1), seg(c, 0, 0.45), seg(c, 0.18, 0.63), seg(c, 0.36, 0.82)].map((v) => v * (1 - gone)), tx = lerp(610, B.seam.x - 6, fe) + 10 * fe * Math.sin(t * 2.1), ty = lerp(1105, 1080, fe) + 34 * fe * Math.sin(t * 1.3) - 64 * tap;
+    const F = figure(A, { ...st, x: (st.x ?? A.x) - 1250 * out * ((st.k ?? 520) / 520), y: st.y ?? A.y, k: st.k ?? 520, flow: st.flow ?? 0.4 + 0.6 * out, sway: (st.sway ?? 0) + 0.9 * Math.sin(Math.PI * lv) }, [
+      { mass: [[150, -120], [900, -120], [960, 300], [930, 1240], [110, 1240], [100, 300]] },
+      { layer: 1, a: [[120, 640], [520, 620], [930, 640]], b: [[80, 1230], [520, 1260], [950, 1230]], n: 18, w: 50, seed: 17, lit: (v) => 0.45 - 0.2 * v, bow: 0.02 },
+      { layer: 1, a: [[110, 260], [520, 200], [930, 280]], b: [[60, 830], [520, 900], [980, 820]], n: 18, w: 50, seed: 18, lit: (v) => 0.6 - 0.3 * v, bow: 0.04, rim: 0.2 },
+      { layer: 1, a: [[130, -110], [520, -110], [910, -110]], b: [[60, 420], [500, 500], [960, 440]], n: 17, w: 50, seed: 19, lit: (v) => 0.75 - 0.3 * v, bow: 0.06, rim: 0.35 },
+      { melt: 1, a: [[130, -120], [520, -120], [910, -120]], b: [[60, 420], [500, 500], [960, 440]], n: 9, seed: 62, fr: 0.4 },
+      { melt: 1, a: [[110, 300], [300, 260], [480, 320]], b: [[70, 850], [280, 900], [500, 820]], n: 5, seed: 63, fr: 0.2 },
+      { rope: [[[160, 340], [470, 420], 190, 18], [[430, 620], [830, 560], 200, 18]], seed: 5 },
+      { stumps: [[250, 260, 128], [590, 330, 120, "bride"], [180, 660, 116, "soldier"], [440, 760, 110, "granny"], [850, 180, 110, "youth"]], seed: 5, lit: 0.8 },
+      { limb: [[790, 330], [900, 480], [860, 640], [680, 790]], who: "R", z: "hands", seed: 66, reach: 1, frost: 0.4, w: seven, elbow: 0.45, h: { pose: "rim", to: "knock", u: kp, ang: lerp(98, 78, fe) + 10 * tap, side: 1, g }, aim: [tx, ty] },
+      { layer: 1, z: "hands", a: [[690, 260], [800, 190], [920, 260]], b: [[720, 600], [850, 660], [980, 580]], n: 10, w: 46, seed: 79, lit: () => 0.6, rim: 0.5 },
+    ], { noHead: true }); return F;
+  },
+  stand(st) {
+    const A = V.FEET.at.d, c = clamp(st.close ?? 0), e = seg(c, 0, 0.65), cl = seg(c, 0.35, 1), bw = seg(c, 0.3, 1), ridge = [[355, 660], [430, 470], [590, 368], [760, 400], [855, 600]];
+    return figure(A, st, [
+      { mass: [[350, 700], [430, 470], [590, 370], [760, 402], [860, 620], [880, 1010], [340, 1010]] },
+      { layer: 1, a: [[380, 720], [600, 700], [850, 720]], b: [[330, 1030], [600, 1040], [890, 1030]], n: 24, w: 27, seed: 26, lit: (v) => 0.6 - 0.2 * v, bow: 0.02 },
+      { candles: [[0.16, 48, -20], [0.29, 62, -12], [0.42, 54, -4], [0.55, 78, 3], [0.68, 58, 9], [0.82, 46, 20]], on: shift(ridge, 0, 10), seed: 3 },
+      { neck: [[730, 530], [700, 560]], w: [0.44, 0.42, 0.36], seed: 8 },
+      { limb: [[430, 650], [350, 700], [320, 790], [350, 860]], who: "L", seed: 37, h: { pose: "rim", ang: 78, side: -1, size: 0.85 }, aim: [395, 990], elbow: 0.5, drips: 4 },
+      { layer: 1, a: [[600, 372], [430, 475], [358, 665]], b: [[530, 590], [430, 770], [310, 830]], n: 17, w: 26, seed: 50, lit: () => 0.75, rim: 0.7, rimS: 1, bow: 0.1, mid: 0 },
+      { layer: 1, a: [[590, 372], [760, 406], [850, 610]], b: [[680, 610], [790, 760], [880, 800]], n: 14, w: 29, seed: 51, lit: () => 0.6, rim: 0.6, bow: 0.1, mid: 0 },
+      { melt: 1, a: [[358, 660], [430, 472], [600, 369], [760, 403], [856, 608]], b: [[310, 830], [430, 770], [600, 600], [790, 750], [880, 800]], n: 10, seed: 64, fr: 0.24 },
+      { stumps: [[450, 600, 68], [420, 860, 60, "granny"], [560, 920, 62, "bride"], [770, 590, 66, "soldier"], [740, 880, 58, "youth"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [[770, 580], [875, 520], [945, 590], [890, 700]], who: "R", z: "hands", seed: 67, reach: 1, frost: 0.8, w: seven, elbow: 0.5, h: { pose: "over", to: "close", u: cl, ang: lerp(114, 104, e), side: 1, size: lerp(1, 1.12, e) }, aim: L2([775, 905], [765, 1075], e) },
+      { layer: 1, z: "hands", a: [[720, 480], [800, 440], [900, 480]], b: [[740, 660], [820, 700], [920, 630]], n: 13, w: 26, seed: 80, lit: () => 0.75, rim: 0.7 },
+    ], { head: { _own: ["pitch", "roll"], y: A.y + 34 * bw, yaw: A.yaw, pitch: A.pitch + 20 * bw, roll: A.roll - 5 * bw, jaw: 0.2, want: lerp(0.6, 0.15, bw) } });
+  },
+  shadow(st) {
+    const A = V.FEET.at.d, u = ease(st.fall ?? 1), t = st.t ?? 0, s = (st.k ?? A.k) / A.k, T = (p) => [(st.x ?? A.x) + (p[0] - A.x) * s, (st.y ?? A.y) + (lerp(960, p[1], u) - A.y) * s], sw = 8 * Math.sin(t * 0.6);
+    const S = [[470, 960], [430, 1120], [330, 1330], [250, 1500], [262, 1640], [330, 1740], [470, 1810 + sw], [640, 1836 + sw], [800, 1800 + sw], [905, 1700], [930, 1560], [860, 1360], [760, 1130], [720, 960]].map(T), can = [[360, 1735, -30, 90], [470, 1790, -14, 120], [590, 1815, -4, 100], [710, 1810, 8, 140], [830, 1760, 20, 90]].map(([x, y, r, h]) => tube(curve([[x, y - 30], [x + r * 0.5, y + h * 0.5], [x + r, y + h]].map(([a, b]) => T([a, b + sw])), 4), [44 * s, 40 * s, 34 * s], 0.4)), arm = handGeo({ x: T([905, 1330])[0], y: T([905, 1330])[1], ang: 60, k: 300 * s, pose: "over", side: 1, t }), a2 = tube(curve([[800, 1300], [900, 1190], [975, 1230], [905, 1330]].map(T), 9), [70 * s, 54 * s, 40 * s]);
+    return { back: "", front: `<path d="${[cw(S), ...can, a2, arm.palm, arm.T.p, ...arm.L.map((l) => l.p)].map((p) => smooth(p)).join("")}" fill="${M.nightHi}" opacity="${f(0.62 * Math.min(1, u * 3))}" style="mix-blend-mode:multiply"/>`, hands: "", smoke: "", light: "", at: { stumps: [] } };
+  },
+  cave(st) {
+    const A = V.CAVEWIDE.at.d, u = clamp(st.unfold ?? 1), a = seg(u, 0, 0.65), b = seg(u, 0.05, 0.85), c = seg(u, 0.15, 1), w = seg(st.bow ?? 0, 0, 1), sp = seg(u, 0.2, 1);
+    const ridge = LL([[300, 1250], [380, 1050], [590, 965], [800, 1040], [900, 1260]], [[440, 850], [530, 720], [660, 655], [800, 710], [880, 860]], b), mid = LL([[330, 1290], [610, 1230], [880, 1290]], [[450, 960], [660, 900], [880, 960]], b), low = LL([[330, 1420], [620, 1400], [900, 1420]], [[430, 1270], [660, 1240], [900, 1270]], a);
+    const foot = LL([[270, 1650], [610, 1690], [980, 1650]], [[60, 1640], [600, 1730], [1160, 1600]], sp), hh = L2([360, 1270], [A.x - 26 * w, A.y + 34 * w], c), nk = LL([[590, 1090], [470, 1110]], [[668, 790], [650, 700]], b), hang = seg(u, 0.35, 1);
+    return figure(A, st, [
+      { mass: [ridge[0], ridge[1], ridge[2], ridge[3], ridge[4], L2(low[2], foot[2], 0.2), [foot[2][0], foot[2][1] + 10], [foot[1][0], foot[1][1] + 10], [foot[0][0], foot[0][1] + 10], L2(low[0], foot[0], 0.2)] },
+      { hem: foot, dir: [0, 1], seed: 5, n: 15, flow: sp },
+      { layer: 1, a: low, b: foot, n: 40, w: 27, seed: 27, lit: (v) => 0.25 + 0.5 * v, bow: 0.05, gold: 0.35, rim: 0.12 },
+      { candles: Array.from({ length: 9 }, (_, i) => [0.06 + i * 0.11, 30 + 16 * hash(i + 3), -14 + 28 * hash(i * 3)]), on: LL(low, foot, 0.72), seed: 23, smoke: 0 },
+      { layer: 1, a: mid, b: LL(low, foot, 0.32), n: 34, w: 26, seed: 28, lit: (v) => 0.3 + 0.4 * v, bow: 0.05, gold: 0.3, rim: 0.15 },
+      { candles: [[0.12, 34, -10], [0.36, 42, 4], [0.62, 36, -6], [0.86, 44, 10]], on: LL(mid, low, 0.72), seed: 33, smoke: 0 },
+      { limb: LL([[420, 1180], [310, 1290], [330, 1430], [390, 1510]], [[500, 830], [425, 980], [420, 1120], [450, 1250]], b), who: "L", seed: 38, h: { pose: "over", ang: lerp(60, 96, hang), side: -1 }, elbow: 0.48, w: seven },
+      { limb: LL([[800, 1180], [930, 1290], [950, 1420], [900, 1520]], [[830, 830], [905, 980], [905, 1120], [875, 1250]], b), who: "R", seed: 39, h: { pose: "over", ang: lerp(110, 88, hang), side: 1 }, elbow: 0.48, w: seven },
+      { candles: [[0.1, 42, -20], [0.22, 52, -10], [0.36, 46, -4], [0.62, 60, 3], [0.74, 48, 10], [0.88, 40, 20]], on: shift(ridge, 0, 9), seed: 3 },
+      { neck: nk, w: [0.46, 0.44, 0.38], seed: 8 },
+      { layer: 1, a: [ridge[2], ridge[1], ridge[0]], b: [L2(mid[1], ridge[2], 0.4), L2(mid[0], low[0], 0.35), [low[0][0] - 60, L2(mid[0], low[0], 0.5)[1]]], n: 19, w: 25, seed: 55, lit: () => 0.6, rim: 0.65, rimS: 1, bow: 0.1, mid: 0, gold: 0.1 },
+      { layer: 1, a: [ridge[2], ridge[3], ridge[4]], b: [L2(mid[1], ridge[2], 0.3), L2(mid[2], low[2], 0.35), [low[2][0] + 60, L2(mid[2], low[2], 0.5)[1]]], n: 19, w: 25, seed: 56, lit: () => 0.55, rim: 0.6, bow: 0.1, mid: 0, gold: 0.25 },
+      { melt: 1, a: ridge, b: [low[0], L2(ridge[1], mid[0], 0.9), mid[1], L2(ridge[3], mid[2], 0.9), low[2]], n: 11, seed: 65, fr: 0.2 },
+      { candles: [[0.18, 34, -8], [0.8, 36, 8]], on: LL(ridge, [mid[0], mid[0], mid[1], mid[2], mid[2]], 0.6), seed: 43, smoke: 0 },
+      { stumps: [[...L2(ridge[1], mid[0], 0.75), 62], [...L2(ridge[3], mid[2], 0.7), 60, "bride"], [...L2(mid[0], low[0], 0.8), 58, "granny"], [...L2(mid[1], low[1], 0.6), 60, "soldier"], [...L2(low[2], foot[2], 0.4), 60, "youth"], [...L2(low[1], foot[1], 0.55), 58, "woman"], [...L2(low[0], foot[0], 0.5), 60]], seed: 5 },
+      { head: 1, z: "front" },
+    ], { head: { _own: ["pitch", "roll"], x: hh[0], y: hh[1], yaw: A.yaw, pitch: lerp(44, A.pitch, c) + 16 * w, roll: lerp(-34, A.roll, c) - 5 * w, jaw: 0.3, want: 0.5 } });
+  },
+  offer(st) {
+    const A = V.CAVETWO.at.d, C = V.CAVETWO.at.candle, l = ease(st.lift ?? 1), ridge = [[600, 480], [740, 310], [920, 225], [1090, 270], [1200, 420]];
+    return figure(A, st, [
+      { mass: [[610, 500], [740, 312], [920, 228], [1090, 272], [1200, 420], [1200, 1980], [800, 1980], [760, 1200], [700, 760]] },
+      { layer: 1, a: [[740, 1000], [960, 940], [1190, 960]], b: [[770, 1960], [980, 2010], [1210, 1960]], n: 13, w: 52, seed: 29, lit: (v) => 0.6 - 0.3 * v, bow: 0.02, gold: 0.4 },
+      { candles: [[0.18, 70, -18], [0.32, 92, -10], [0.45, 78, -4], [0.58, 110, 3], [0.72, 80, 9]], on: shift(ridge, 0, 15), seed: 3 },
+      { neck: [[1090, 560], [1030, 455], [930, 470]], w: [0.46, 0.43, 0.38, 0.34], seed: 8 },
+      { layer: 1, a: [[620, 470], [740, 318], [920, 232], [1090, 276], [1190, 420]], b: [[640, 700], [790, 620], [960, 600], [1080, 760], [1210, 940]], n: 18, w: 46, seed: 57, lit: (v) => 0.65 - 0.2 * v, rim: 0.6, bow: 0.08, mid: 1, gold: 0.15 },
+      { melt: 1, a: [[616, 470], [740, 312], [920, 228], [1090, 272], [1195, 420]], b: [[640, 700], [790, 640], [960, 640], [1080, 780], [1210, 940]], n: 9, seed: 66, fr: 0.26 },
+      { layer: 1, a: [[780, 760], [980, 640], [1180, 740]], b: [[760, 1300], [980, 1340], [1210, 1300]], n: 13, w: 48, seed: 58, lit: () => 0.5, gold: 0.35 },
+      { rope: [[[840, 1300], [1130, 1380], 180, 17]], seed: 5 },
+      { stumps: [[1030, 850, 108], [860, 1000, 96, "bride"], [1050, 1560, 100, "granny"], [890, 1720, 92, "soldier"]], seed: 5 },
+      { head: 1, z: "front" },
+      { limb: [[960, 860], [1090, 1010], [1010, 1220], [800, 1310]], who: "R", z: "hands", seed: 68, reach: 1, w: seven, elbow: 0.48, split: true, holds: "tall", h: { pose: "hold", ang: 176, side: 1 }, aim: [C.x + 8, lerp(C.y + 190, C.y + 40, l)], aimAt: "grip" },
+      { layer: 1, z: "hands", a: [[860, 820], [980, 760], [1130, 840]], b: [[880, 1100], [1010, 1170], [1190, 1080]], n: 10, w: 44, seed: 81, lit: () => 0.6, gold: 0.4, rim: 0.3 },
+    ], { head: { yaw: A.yaw, pitch: A.pitch, roll: A.roll, jaw: 0.1, want: 0.3 } });
+  },
+  top(st) {
+    const A = V.TOP.at.d, u = ease(st.arm ?? 1), turn = (st.turn ?? 0) * D2R, HC = [540, 1520];
+    return figure(A, st, [
+      { mass: [[300, 1700], [360, 1580], [470, 1540], [620, 1540], [730, 1590], [790, 1710], [800, 1980], [280, 1980]] },
+      { hem: [[270, 1880], [540, 1960], [810, 1880]], dir: [0, 1], n: 8, seed: 5 },
+      { layer: 1, a: [[470, 1690], [540, 1720], [610, 1690]], b: [[230, 1900], [540, 2060], [850, 1900]], n: 26, w: 24, seed: 82, lit: (v) => 0.6 - 0.2 * v, rim: 0.3 },
+      { limb: LL([[660, 1610], [760, 1560], [740, 1470], [700, 1420]], [[660, 1610], [790, 1520], [760, 1370], [660, 1290]], u), who: "R", seed: 69, reach: 1, frost: 0.8, w: seven, elbow: 0.45, h: { pose: "over", ang: lerp(-110, -128, u), side: -1, size: 1.05 }, aim: L2([640, 1330], [545, 1215], u), drips: 3 },
+      { layer: 1, a: [[440, 1660], [540, 1600], [640, 1660]], b: [[270, 1690], [330, 1540], [540, 1500], [750, 1540], [810, 1690]], n: 24, w: 24, seed: 83, lit: (v) => 0.75 - 0.3 * v, rim: 0.5 },
+      { layer: 1, a: [[500, 1660], [540, 1640], [580, 1660]], b: [[340, 1840], [540, 1900], [740, 1840]], n: 18, w: 24, seed: 84, lit: () => 0.7, rim: 0.2 },
+      { raw: ({ wv, k, s, t }) => [[540, 1650, 26], [536, 1700, 30], [545, 1752, 27], [538, 1806, 24], [544, 1858, 20]].map(([x, y, r], i) => { const p = wv([x, y]), R = r * s, rg = (q, n, sd) => Array.from({ length: n }, (_, j) => { const a = j / n * 6.283, rr = q * (1 + 0.14 * (hash(sd + j) - 0.5) * 2); return [p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr]; }); return wax([rg(R * 1.35, 9, i)], { k, lw: 3.4, sh: [-3, -3] }) + poly(smooth(rg(R * 0.86, 8, i + 9)), M.waxL) + poly(smooth(rg(R * 0.6, 8, i + 19)), M.waxS) + `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R * 0.3 + 1.2 * Math.sin(t * 8 + i * 2))}" fill="${E.ember}"/><circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R * 0.14)}" fill="${E.emberCore}"/>`; }).join("") },
+      { stumps: [[400, 1770, 50], [690, 1760, 50, "bride"]], seed: 5 },
+      { raw: (c) => crownTop(c, HC, turn, st) },
+    ], { noHead: true });
+  },
 };
+// his head from straight above: the broken rim, the pool of wax, the crooked wicks, brow, nose and jaw reaching out in front
+function crownTop({ T, k, s, t }, C, turn, st) {
+  const c = T(C), R = (x, y) => [c[0] + (x * Math.cos(turn) - y * Math.sin(turn)) * k, c[1] + (x * Math.sin(turn) + y * Math.cos(turn)) * k], ring = (r, n, sd, am) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, q = r * (1 + am * (hash(sd + i) - 0.5)); return R(Math.cos(a) * q, Math.sin(a) * q * 1.04); });
+  const jaw = [[-0.13, -0.12], [-0.12, -0.3], [-0.07, -0.44], [0, -0.48], [0.07, -0.43], [0.12, -0.3], [0.13, -0.12]].map((p) => R(...p)), nose = [[-0.05, -0.18], [-0.035, -0.33], [0.005, -0.38], [0.04, -0.32], [0.05, -0.18]].map((p) => R(...p));
+  let o = wax([cw(jaw), ...[-0.2, 0.2].map((x) => tube([R(x * 0.8, 0), R(x, -0.14), R(x * 0.9, -0.24)], [0.12 * k, 0.09 * k, 0.05 * k], 1))], { k, fill: M.waxS, shade: M.waxD }) + poly(smooth(cw([[-0.06, -0.26], [0, -0.42], [0.06, -0.26]].map((p) => R(...p)))), M.throat) + wax([cw(nose)], { k, lw: 3.5 }) + wax([ring(0.235, 13, 3, 0.16)], { k }) + poly(smooth(ring(0.17, 11, 7, 0.1)), M.waxS, ` stroke="${E.ink}" stroke-width="3.5"`) + poly(smooth(ring(0.13, 10, 9, 0.12)), M.waxD);
+  const tips = [[-0.08, -0.05], [0.05, -0.09], [0.1, 0.03], [-0.03, 0.09], [0.0, 0.0]].map(([x, y], i) => { const a = R(x, y), b = R(x * 1.5 + 0.03 * Math.sin(i * 3), y * 1.5 - 0.03); return { l: line(`M${P(a)}Q${P(R(x * 1.4, y * 0.9))} ${P(b)}`, E.ink, 0.03 * k) + `<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f((0.02 + 0.004 * Math.sin(t * 9 + i * 2)) * k)}" fill="${E.ember}"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(0.01 * k)}" fill="${E.emberCore}"/>`, b }; });
+  o += tips.map((q) => q.l).join(""); for (let i = 0; i < 3; i++) o += smokeRibbon(tips[i].b[0], tips[i].b[1], 0.75 * k, 0.045 * k, i + 2, t, (st.wind ?? 0) + 0.25); return o;
+}
 export function death(pose, st = {}) {
   if (!POSE[pose]) throw new Error(`death: no pose "${pose}" (have ${Object.keys(POSE).join(", ")})`);
   const r = POSE[pose](st); return r;
