@@ -77,7 +77,7 @@ export function ladyHead(o = {}) {
   const pj = F.projector({ ...o, k, roll }), dkS = o.dark ?? 1, dark = dkS === 2 ? 2 : dkS * f; setCull(cull); const c = curtain(pj, { t: tc, lod, dark, cull, len: o.hangLen }), tr = o.trunk === false ? "" : trunk(pj, { t: tc, lod, cull }), dkL = dark === 2 || dark === -1 ? 1 : 0, dkR = dark === 2 || dark === 1 ? 1 : 0;
   const LX = 267, LY = 541, LR = 47, q = (a, b) => pj.A(LX + a * LR, LY + b * LR), lamp = pj.A(LX, LY), eye = pj.A(479, 492), r = LR * pj.k4;
   setCull(cull); const lampSvg = F.lampEye(q, r, { light, lod, t }), front = F.gapHole(pj) + F.gapRoots(pj, { t: tc, talk, lod, light }) + F.maskHalf(pj, "L", { light, dark: dkL, lod }) + F.maskHalf(pj, "R", { light, dark: dkR, lod }) + lampSvg + F.lidEye(pj, { look, lod, dim: dkR ? .28 : 0, t }) + F.mouthRoots(pj, { t: tc, talk, lod }) + c.side + c.fringe; setCull();
-  logHead({ owner: "lady", head: pj.P(0, 0, 0), rot: roll, headH: 1, headW: .8, k, jaw: pj.P(0, .5, 0), hidden: true });
+  logHead({ owner: "lady", head: pj.P(0, 0, 0), rot: roll, headH: k, headW: k * .8, k: 1, jaw: pj.P(0, .5, 0), hidden: true });
   const beam = o.beam && light > 0 ? ladyBeam({ from: lamp, w0: r * 1.7, light, t, ...o.beam, w1: o.beam.w ?? k }) : "", L = f > 0 ? [lamp, eye] : [eye, lamp];
   return { back: tr + c.back, front, light: beam, lampSvg, at: { crown: pj.P(0, -.5), chin: pj.P(0, .5), mouth: pj.A(376, 720), eyeL: L[0], eyeR: L[1], earL: pj.P(-.45 * f, 0), earR: pj.P(.45 * f, 0), neckTop: pj.P(0, -.5, -.2), lamp: { x: lamp[0], y: lamp[1], r }, eye: { x: eye[0], y: eye[1], r: pj.k4 * 38 } } };
 }
