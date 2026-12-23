@@ -18,7 +18,7 @@ export function box(c) {
   // far wall: plaster fields between dark timber
   s += field([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], sd, { flake: c.flake });
   for (const a of c.cracks ?? []) s += crack(...a);
-  for (const [cx, cy, hw, hh, w] of c.x ?? []) if (c.waxSide == null) s += beam([cx - hw, cy - hh], [cx + hw, cy + hh], w, 81, { pegs: [0.5] }) + beam([cx + hw, cy - hh], [cx - hw, cy + hh], w, 82, { side: -1, pegs: [0.06, 0.47, 0.53, 0.94] });
+  for (const [cx, cy, hw, hh, w] of c.waxSide == null ? c.x ?? [] : []) s += beam([cx - hw, cy - hh], [cx + hw, cy + hh], w, 81, { pegs: [0.5] }) + beam([cx + hw, cy - hh], [cx - hw, cy + hh], w, 82, { side: -1, pegs: [0.06, 0.47, 0.53, 0.94] });
   for (const [ax, ay, bx, by, w, o] of c.timb ?? []) s += beam([ax, ay], [bx, by], w, f0(ax * 0.13 + by * 0.07) + 3, { pegs: [0.05, 0.95], ...(o ?? {}) });
   s += beam([x0 - 20, y0 + 8], [x1 + 20, y0 + 8], 46 * (c.k ?? 1), 91);
   // floor
