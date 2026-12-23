@@ -106,7 +106,7 @@ function s23B(x) {
   const ft = st.pose.feet; pose(st, { root: add(st.pose.root, [0, .05 * cl, 0]), feet: { L: { ...ft.L, pitch: 20 * cl }, R: { ...ft.R, pitch: 26 * cl } } });
   if (!F23.length) { const c = floorCam(NR.room("FLOOR", 0, {}), at, yaw), J = solved(MV.standR.at(.4).people[0]).J; for (const S of ["L", "R"]) { const p = c.px(J["ball" + S]); F23.push([p[0], p[1] - 6, .24 * c.k, .13 * c.k]); } NB.resetIds(); }
   const R = NR.room("FLOOR", t, { lamp: .6 + flick(t), water: u, toes: F23 }), c = floorCam(R, at, yaw);
-  return wrap({ z: lerp(1.7, 1.8, s / 1.23), at: [F23[0][0] / 2 + F23[1][0] / 2, 1010], dx: 30, dy: 40 }, R.back + R.mid + R.front + paint(st, c, { sh: 14, over: "" }) + weldAnkles(st, c) + R.light);
+  return wrap({ z: lerp(1.7, 1.8, s / 1.23), at: [F23[0][0] / 2 + F23[1][0] / 2, 1010], dx: 30, dy: 40 }, R.back + R.mid + R.front + paint(st, c, { sh: 14, over: "" }) + weldAnkles(st, c) + R.water.over + R.light);
 }
 // very close, the ink ring between shin and foot reads as an anklet: skin runs over it
 function weldAnkles(st, c) { const J = solved(st).J; return ["L", "R"].map((S) => { const a = c.px(J["ankle" + S]), b = c.px(J["knee" + S]), f = c.px(J["ball" + S]), q = (u, p, r) => [lerp(p[0], r[0], u), lerp(p[1], r[1], u)], A = q(.3, a, b), C = q(.22, a, f); return `<path d="M${r1(A[0])},${r1(A[1])}L${r1(a[0])},${r1(a[1])}L${r1(C[0])},${r1(C[1])}" stroke="${M.skin}" stroke-width="${r1(st.P.foot.ankle * 1.5 * c.k)}" stroke-linejoin="round" fill="none"/>`; }).join(""); }
@@ -136,15 +136,15 @@ function s15(x) {
   const z = lerp(1.5, 1.6, ease(x.u)), h = R.at("hookL"); let d = ""; for (let i = 0; i < 16; i++) { const a = s - .15 - .055 * i - .1 * hash(i), f = (a % .8); if (a < 0) continue; const px = h.x + 14 + 90 * hash(i * 3.1), py = h.y + 36 + 330 * f * f + 60 * f; d += `<circle cx="${r1(px + 14 * f * (hash(i) - .5))}" cy="${r1(py)}" r="${r1(2 + 2.4 * hash(i * 7))}"/>`; }
   return wrap({ z, at: [300, 860], dx: 60, dy: 60 }, R.back + R.mid + R.front + `<g fill="${M.barL}" opacity=".75">${d}</g>` + paint(st, c) + R.light);
 }
+const F25 = [];   // where her heels stand (once)
 function s25B(x) {
   const s = x.s - (x.f0 - x.t0), t = x.t, l = 1.2 * go(s, .34, .6, .04);
-  const R = NR.room("BAR", t, { bar: l, barTilt: .5 * bump((s - .3) / .35), lamp: .45 + flick(t), water: lerp(.62, .85, seg(s, -1, 1.7)), rain: 1, hit: 0 }), st = MV.liftA.at(s + 1).people[0], c = floorCam(R, [1.27, .4], 168), L = R.at("barL"), Q = R.at("barR");
+  if (!F25.length) { const c = floorCam(NR.room("BAR", 0, {}), [1.27, .4], 168), J = solved(MV.liftA.at(1).people[0]).J; for (const S of ["L", "R"]) { const p = c.px(J["heel" + S]); F25.push([p[0], p[1] - .035 * c.k, .16 * c.k, .085 * c.k]); } NB.resetIds(); }
+  const R = NR.room("BAR", t, { bar: l, barTilt: .5 * bump((s - .3) / .35), lamp: .45 + flick(t), water: lerp(.62, .85, seg(s, -1, 1.7)), toes: F25, rain: 1, hit: 0 }), st = MV.liftA.at(s + 1).people[0], c = floorCam(R, [1.27, .4], 168), L = R.at("barL"), Q = R.at("barR");
   const dip = .12 * bump((s - .02) / .42), rise = .06 * seg(s, .34, .6); st.face = { expr: "happyShut" }; pose(st, { root: add(st.pose.root, [0, -dip + rise, 0]), pitch: 5 + 3 * bump((s - .02) / .4), bend: -3 * l, head: { nod: -10 - 5 * l, yaw: 6 } });
   hold(st, "L", c, [L.x - 128, L.y + 30], { aim: [.12, .95, 0], palm: [0, .4, -1], dz: -.3, pole: [1, -.8, 0] }); hold(st, "R", c, [Q.x + 6, Q.y + 30], { aim: [-.12, .95, 0], palm: [0, .4, -1], dz: -.3, pole: [1, -.8, 0] });
-  return wrap({ z: lerp(1.03, 1.08, s / 1.7), at: [500, 1700], dy: -285 }, R.back + R.mid + R.front + paint(st, c, { sh: 10 }) + feetWet(st, c, t) + R.light);
+  return wrap({ z: lerp(1.03, 1.08, s / 1.7), at: [500, 1700], dy: -285 }, R.back + R.mid + R.front + paint(st, c, { sh: 10 }) + R.water.over + R.light);
 }
-// a thin milky skin of water over the soles, one ring that widens
-function feetWet(st, c, t) { const J = solved(st).J; let d = "", w = ""; for (const S of ["L", "R"]) { const h = c.px(J["heel" + S]), q = (t * .7 + (S === "L" ? 0 : .5)) % 1, k = c.k; w += `<ellipse cx="${r1(h[0])}" cy="${r1(h[1] + .02 * k)}" rx="${r1(.23 * k)}" ry="${r1(.055 * k)}"/>`; d += `<ellipse cx="${r1(h[0])}" cy="${r1(h[1] + .02 * k)}" rx="${r1((.28 + .3 * q) * k)}" ry="${r1((.075 + .08 * q) * k)}" opacity="${r1((1 - q) * 9) / 10}"/>`; } return `<g fill="${M.chalkW}" opacity=".82">${w}</g><g fill="none" stroke="${M.chalk}" stroke-width="4">${d}</g>`; }
 
 // =====================================================================================================================================
 // ROOM: 16, 21, 9A
