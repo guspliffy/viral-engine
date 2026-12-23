@@ -6,6 +6,11 @@ import { mamaHead, MAMA_EXPR, B0 as MB0, mamaSkin } from "../../cast/ty-mama-hea
 import { person, ringsFor, skirtOf, scallops, throat, vNeck, onArm, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
 import { shade, shadeLow, vline, hline, buttons, folds, sleeves, feelings, MOTIF } from "../garments.mjs";
 import { MAMA_PROP as KUN_MAMA_PROP } from "./kuntilanak.mjs";
+import { solved, skinOfRings, chainHulls, footSvg, blob as figBlob } from "../figure.mjs";
+import { skirtRings } from "../skirt.mjs";
+import { lineW } from "../limbs.mjs";
+import { ringPts, taperLine } from "../wardrobe.mjs";
+import { add, sub, mul, mv, dot, len } from "../../../kit/skeleton.mjs";
 const live = (o) => Object.defineProperties({}, Object.fromEntries(Object.entries(o).map(([k, get]) => [k, { get, enumerable: true }])));
 const { M } = TY;
 const ADULT = { fear: [{ mo: 0.03 }, { mo: 0.05 }], cry: [{ wet: 1 }, { wet: 1 }], lie: [{ name: "kindLie", ms: 0.5 }, { name: "kindLie" }], relief: [{ name: "warm", wet: 0.5 }, { name: "warm", ms: 1, wet: 0.6 }] };
@@ -34,7 +39,33 @@ export function makeMama(o = {}) {
     bareLegs: true, foot: { w: 0.135, h: 0.18, ankle: 0.105, shaft: 0.105, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => mamaHead({ ...a, expr: "warm", state: P.state, rim: st.rim, ...(st.face ?? {}), t: st.t ?? 0, seed: 4, blink: st.face?.blink ?? 0, owner: P.id }),
   });
-  P.state = o.state ?? 0; return P;
+  P.state = o.state ?? 0; return softKneel(P);
+}
+// SOFT WHEN SHE KNEELS: skirt.mjs lays a kneeling skirt round her as one cone (a tent). Hers is a worn cotton wrap: it follows the thighs down, folds in behind the knees, lies over her calves and gathers on the floor.
+// Same rings, same place in the pile; only their depth, width and middle change, and only as far as she is upright on her knees (0 = byte for byte the old skirt).
+function softKneel(P) {
+  const { M: C } = TY, draw0 = P.draw, sm = (a, b, v) => { const u = Math.min(1, Math.max(0, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const rings = (st) => {
+    const K = skirtRings(st, P.skirt), { J, M: R, P: pr } = solved(st), low = Math.min(J.kneeL[1], J.kneeR[1]), hi = Math.max(J.kneeL[1], J.kneeR[1]), g = K.mound * sm(.5, .85, (J.pelvis[1] - low) / pr.thigh) * (1 - sm(.15, .5, hi - low)); if (K.mound < .01) return null; if (g < .01) { K.g = 0; return K; }
+    const fw = mv(R, [0, 0, 1]), z = (p) => dot(sub(p, J.pelvis), fw), kn = (z(J.kneeL) + z(J.kneeR)) / 2, zF = Math.max(z(J.kneeL), z(J.kneeR)), zB = Math.min(z(J.ankleL), z(J.ankleR)), yP = J.pelvis[1];
+    const out = K.map((r, i) => {
+      const y = r.c[1], u = Math.min(1, Math.max(0, (yP - y) / (yP - low))), d0 = len(r.b), c0 = z(r.c), th = kn * u, e = sm(0, .35, r.s), lie = sm(.98, .4, y), pool = sm(.2, .04, y);
+      const front = lerp(c0 + d0, Math.max(th + .33, lerp(-9, zF + .17, sm(.9, .3, y))) + .07 * pool, e), back = lerp(c0 - d0, lerp(th - .4 + .1 * sm(.2, .8, u), zB - .12, lie) - .06 * pool, e), c1 = (front + back) / 2, d1 = (front - back) / 2, w0 = len(r.a), w1 = w0 * lerp(1, .9, e * (1 - lie)) + .07 * pool; void i;
+      return { s: r.s, c: add(r.c, mul(fw, (c1 - c0) * g)), a: mul(r.a, lerp(1, w1 / w0, g)), b: mul(r.b, lerp(1, d1 / d0, g)) };
+    }); out.mound = K.mound; out.g = g; return out;
+  };
+  // where it bends it gathers: three folds run from the hollow behind the knee into the lap, two over the calves
+  const lap = (Q, m, w, g) => (g < .03 ? "" : [1, -1].flatMap((sd) => [[[128, .24], [92, .42], [62, .74], [48, .92]], [[108, .16], [70, .3], [40, .55], [28, .8]], [[150, .6], [118, .74], [92, .9]]].map((L) => { const q = Q.line(L.map(([f, v]) => [sd * f, v * m]), .06); return q ? taperLine(q, w * .7 * g, { a: .35, b: .3, col: mixc(C.sarongD, INK, .45) }) : ""; })).join(""));
+  const gather = (Q, m, w, g) => (g < .03 ? "" : [1, -1].flatMap((sd) => [[[150, .5], [112, .6], [74, .6], [40, .53]], [[158, .62], [120, .73], [84, .73], [52, .67]], [[162, .78], [128, .85], [98, .84], [66, .78]], [[120, .98], [112, .91], [96, .86]], [[52, .98], [50, .9], [60, .8]]].map((L, i) => { const q = Q.line(L.map(([f, v]) => [sd * f, v * m]), .06); return q ? taperLine(q, w * (i < 3 ? .8 : .65) * g, { a: .25, b: .1, col: mixc(C.sarongD, INK, .45) }) : ""; })).join(""));
+  P.lowerSets = (st) => [rings(st) ?? skirtRings(st, P.skirt)];
+  P.draw = (st, cam) => {
+    const r = draw0(st, cam), K = rings(st); if (!K) return r; const { J } = solved(st), k = cam.k, w = lineW(k), Q = skinOfRings(K, cam), m = Q.n, sp = P.skirtSpec, H = K[K.length - 1];
+    // the edge on the floor: soft uneven bows, not one drawn ellipse
+    const bow = Array.from({ length: 15 }, (_, j) => { const f = -180 + 24 * j + 7 * Math.sin(j * 2.3), a = f * Math.PI / 180, p = add(H.c, add(mul(H.a, .95 * Math.sin(a)), mul(H.b, .95 * Math.cos(a)))), s2 = cam.px(p), R = (.075 + .035 * Math.sin(j * 1.7 + 1)) * k * K.mound * (.55 + .45 * K.g); return `M${Array.from({ length: 12 }, (_, i) => `${f1(s2[0] + Math.cos(i * Math.PI / 6) * R * 1.7)} ${f1(s2[1] + Math.sin(i * Math.PI / 6) * R * .62)}`).join("L")}Z`; });
+    const feet = ["L", "R"].sort((a, b) => cam.z(J["ankle" + a]) - cam.z(J["ankle" + b])).map((a) => footSvg(st, a, cam)).join("");
+    return { ...r, lower: feet + figBlob([...bow, ...chainHulls(K.map((q) => ringPts(q, cam)))], sp.c, cam, sp.marks({ Q, m, k, w, st, cam, K }) + gather(Q, m, w, K.g) + lap(Q, m, w, K.mound * (1 - K.g))), lowerRings: K };
+  };
+  return P;
 }
 void scallops; void lerp; void mixc; void f1;
 

@@ -171,6 +171,8 @@ function armArt(st, S, cam) {
   const bend = ((ang - fdir + 540) % 360) - 180;
   const curl = clamp((0.62 - al) / 0.5), hTo = h.to ?? (curl > 0 ? "fist" : undefined), hU = h.to ? h.u : curl;   // fingers that point at us or away from us are seen short: the hand rounds
   const H = hand(h.pose, { x: slv.wrist[0], y: slv.wrist[1], ang: side > 0 ? ang : ang - 180, side, k, len: st.P.handLen * lerp(0.84, 1, clamp(al)), skin: st.P.skin(st), fdir, to: hTo, u: hU, lt: cam.lt ?? 1, held: h.held?.(cam) ?? "" });
+  // a bare arm (person.arm.bare): skin runs on from forearm to hand, no ring of ink at the wrist
+  if (A.bare) { const sk = st.P.skin(st), a = fdir * D2R, n = [-Math.sin(a), Math.cos(a)], h = A.widths[3] * k - lineW(k) * 0.62, q = (u, v) => `${f1(slv.wrist[0] + Math.cos(a) * u * k + n[0] * v * h)} ${f1(slv.wrist[1] + Math.sin(a) * u * k + n[1] * v * h)}`, d = `<path d="M${q(-0.2, -1)}L${q(0.05, -1)}L${q(0.05, 1)}L${q(-0.2, 1)}Z" fill="${sk.f}"/>`; if (slv.handTop) H.svg += d; else { slv.svg += d; if (slv.F) slv.F += d; } }
   const own = `${st.P.id}.${S}`, prof = Math.abs(face[0]) > 0.62, fl = Math.hypot(...cam.dir(sub(e3, a3))) / s.P.ua;
   logArm({ owner: own, shoulder: sh.slice(0, 2), elbow: el.slice(0, 2), wrist: wr.slice(0, 2), k: 1, headH: k, headW: 0.8 * k, handLen: st.P.handLen * k, sleeveW: 2 * A.widths[0] * k, cuff: slv.wrist, glove: slv.wrist, side: prof, midX: cam.px(J.chest)[0], fore: Math.min(fl, Math.hypot(...fd)) > 0.96 ? 1 : 0.9, holding: !!h.touching && !!h.target });
   logHand({ owner: own, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: h.pose, headH: k, holds: h.holds, touch: h.touch, big: true });

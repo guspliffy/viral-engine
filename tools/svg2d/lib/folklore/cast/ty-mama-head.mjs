@@ -157,7 +157,7 @@ export function mamaHead(o = {}) {
   // ---- skin: thinner when she is grey, the pressed cheek, the jaw that works ----
   const sk = g("skin").map((p) => [...p]), talk = clamp(o.talk ?? 0), jaw = talk * .016 + X.mo * .16; for (const [i, w] of [[8, .2], [9, .5], [10, .95], [11, 1], [12, .8], [13, .35]]) sk[i][1] += jaw * w;
   for (const [i, d] of [[6, .004], [7, .012], [8, .02], [9, .024], [10, .022], [12, -.02], [13, -.022], [14, -.004]]) sk[i][0] += d * (a < 70 ? 1 : .35) * (1 - .55 * thin);
-  const hol = thin * .022 + drawn * .006; for (const [i, d] of [[7, -.8], [8, -1], [9, -.7], [13, .9], [14, .3]]) sk[i][0] += d * hol * (a < 70 ? 1 : .3);
+  const hol = thin * .031 + drawn * .006; for (const [i, d] of [[7, -.8], [8, -1], [9, -.7], [13, .9], [14, .3]]) sk[i][0] += d * hol * (a < 70 ? 1 : .3);
   if (prs > 0) for (const [i, d] of [[5, .3], [6, .8], [7, 1], [8, 1], [9, .5]]) sk[i][0] += d * .014; else if (prs < 0) for (const [i, d] of [[13, 1], [14, .8]]) sk[i][0] -= d * .018;
   const zs = [.34, .32, .24, .16, .14, .13, .15, .17, .18, .2, .25, .28, .22, .12, .02, .06, .18, .28], S = sk.map((p, i) => P(p, zs[i] * (a > 100 ? .55 : 1)));
   const contour = S.slice(3, 15), body = path([[...contour[0], 1], ...contour.slice(1, -1), [...contour[11], 1]], false);
@@ -177,7 +177,8 @@ export function mamaHead(o = {}) {
     f += fillP(path([...hs, ...hs.map((p, i) => dn(p, [.0, .03, .036, .036, .03, .034, .03, .0][i])).reverse()]), SK.s, .42);
     const w0 = sm(0, 22, a), j = [11, 12, 13, 14, 15].map((i) => sk[i]); if (w0 > .02) f += fillP(path([...j.map((p) => P([p[0] - .02, p[1] + .01], .1)), ...[...j].reverse().map(([x, y], i) => P([x + [.03, .085, .125, .1, -.03][i] * w0, y - [-.01, .0, .05, .055, .012][i] * w0], .1))]), SK.s, .5);
     f += fillP(path([9, 10, 11, 12, 13].map((i) => S[i]).concat([[.17, .425], [0, .464], [-.17, .425]].map(([x, y], i) => { const c = sk[11][0]; return P([lerp(x, x + c, 1), y + jaw * .8], [.2, .27, .2][i]); }))), SK.s, .4 * (1 - .6 * w0));
-    if (thin > .02) for (const sd of [-1, 1]) { const p = g(sd < 0 ? "blN" : "blF"); if (sd > 0 && a > 50) continue; f += fillP(path([[-.07, .02], [.0, .055], [.035, .13], [.0, .2], [-.05, .17], [-.09, .09]].map(([x, y]) => Pf([p[0] - sd * x * .9 * (sd > 0 ? lerp(1, .5, a / 50) : 1), p[1] + y]))), SK.s, .5 * thin); }   // hollow cheeks: a soft patch, no line
+    if (thin > .02) for (const sd of [-1, 1]) { const p = g(sd < 0 ? "blN" : "blF"); if (sd > 0 && a > 50) continue; f += fillP(path([[-.07, .02], [.0, .055], [.035, .13], [.0, .2], [-.05, .17], [-.09, .09]].map(([x, y]) => Pf([p[0] - sd * x * .9 * (sd > 0 ? lerp(1, .5, a / 50) : 1), p[1] + y]))), SK.s, .46 * thin * (1 - .35 * sm(40, 70, a))) + fillP(path([[-.1, .035], [-.045, .03], [.012, .062], [.042, .12], [.026, .19], [-.004, .225], [-.012, .15], [-.05, .09]].map(([x, y]) => Pf([p[0] - sd * x * .92 * (sd > 0 ? lerp(1, .5, a / 50) : 1), p[1] + y]))), mix(SK.s, E.ink, .1), .5 * thin * (1 - .75 * sm(35, 65, a)))
+      + fillP(path([[-.075, -.022], [-.01, -.036], [.05, -.008], [.0, .008], [-.06, .012]].map(([x, y]) => Pf([p[0] - sd * x * .9 * (sd > 0 ? lerp(1, .5, a / 50) : 1), p[1] + y]))), SK.l, .32 * thin); }   // hollow cheeks: the shade falls in under the cheekbone, the bone catches a little light; soft patches, no line (she is 30)
     for (const n of ["blN", "blF"]) { const p = g(n), sq = n === "blF" ? lerp(1, .4, sm(0, 60, a)) : lerp(1, .8, sm(60, 100, a)), [x, y] = Pf(p); f += fillP(path(blob(0, 0, .072 * k * sq, .052 * k, seed + 4, .05, 9).map(([u, v]) => [x + u * cr - v * sr, y + u * sr + v * cr])), SK.blush, .25 * Math.min(1.35, X.bl) * (1 - .5 * drawn)); }
     if (rim && a < 172) { const L = (rim.side ?? 1) * s > 0 ? [3, 4, 5, 6, 7, 8, 9, 10] : [14, 13, 12, 11]; f += stroke(L.map((i) => S[i]), Math.max(8, .034 * k), rim.col ?? E.moonRim, rim.a ?? .9); }
     f += `</g>`;
@@ -188,7 +189,7 @@ export function mamaHead(o = {}) {
     // the mole: under her LEFT eye = the far one while she faces screen right, the near one while she faces screen left
     { const far = s > 0, e = g(far ? "eyeF" : "eyeN"); if (far ? a < 50 : a < 100) { const p = Pf([e[0] + (far ? 1 : -1) * .062 * (e[2] / .182), e[1] + .098]); fe += fillP(path(blob(p[0], p[1], .0125 * k, .0125 * k, 3, .1, 7)), mix(HAIR, SK.s, .15)); } }
     if (a < 104) { const p = g("nose").map(Pf), c = mix(SK.s, E.ink, .62), u = sm(8, 34, a); if (a > 8 && a < 66) p[4] = [lerp(p[3][0], p[4][0], .5), lerp(p[3][1], p[4][1], .5)]; fe += stroke(p.slice(0, 5), .0155 * k * (1 - .35 * sm(66, 85, a)), c); if (a < 40) for (const d of [-1, 1]) { const n2 = g("nose")[d < 0 ? 0 : 4]; if (d > 0 && u > .3) continue; fe += stroke([[n2[0] - d * .012, n2[1] - .024], [n2[0] + d * .004, n2[1] - .008], [n2[0] - d * .004, n2[1] + .014]].map(Pf), .011 * k * (d > 0 ? 1 - u * 3 : 1), c); } if (a > 2 && a < 70) fe += stroke([p[4], Pf([lerp(.03, g("nose")[4][0], .5), .1])].length ? [Pf([lerp(.028, g("nose")[4][0], sm(0, 32, a)), .07]), Pf([lerp(.024, g("nose")[4][0] + .008, sm(0, 32, a)), .12]), Pf([lerp(.034, g("nose")[4][0] + .02, sm(0, 32, a)), .16])] : [], .009 * k * sm(2, 14, a) * (1 - sm(20, 34, a)), c); }
-    if (a < 135) fe += mouth(g("mouth"), X, talk, Pf, k, lw, a, SK, drawn, s);
+    if (a < 135) fe += mouth(g("mouth"), X, talk, Pf, k, lw, a, SK, drawn, s, thin);
     fe = `<g clip-path="url(#${id})">${fe}</g>`;
     let br = ""; for (const [n, side] of [["eyeN", -1], ["eyeF", 1]]) if (n === "eyeN" ? a < 158 : a < 66) br += brow(g(n), side, X, Pf, k, q0.blink);
     fe += a > 45 ? `<g clip-path="url(#${id})">${br}</g>` : br;
@@ -242,14 +243,16 @@ function brow(e, side, X, Pf, k, B) {
   const [cx, cy, w] = e, f = w / .182, p = (x, y, l) => Pf([cx + side * x * f, cy + y - l - Math.max(0, X.open - 1) * .05 + Math.max(B, X.shut) * .01 + X.sq * X.shut * .018]), kn = X.kn;
   return brush([p(.108, -.094, X.bo), p(.06, -.118, X.bo * .6 + X.bi * .2 + X.ba), p(-.02, -.122, X.bi * .6 + X.bo * .2 + X.ba), p(-.085 - kn, -.108, X.bi)], [.006, .02, .028, .018].map((v) => v * k), M.hairS) + (kn > .012 && f > .6 ? stroke([p(-.118, -.1, X.bi), p(-.114, -.075, X.bi)], .01 * k, mix(E.ink, M.skinS, .45)) : "");
 }
-function mouth(m, X, talk, Pf, k, lw, a, SK, dry, s) {
+function mouth(m, X, talk, Pf, k, lw, a, SK, dry, s, gone = 0) {
   // talk makes three shapes: small (.15..), open, round; the corners keep the expression
   const [cx, cy, wn, wf] = m, rd = clamp(X.mr + sm(.55, .95, talk) * .5 * (1 - sm(0, .12, X.mo))), mo = Math.max(X.mo * (1 - .35 * talk), 0) + talk * (.055 + .4 * X.mo), wide = X.mw * (1 - talk * .2 * (1 - Math.min(1, X.mo * 3))), N = 9, up = [], lo = [], smile = clamp(X.ms - .4), share = lerp(.36 + .14 * rd, .1, smile), pr = X.press;
   for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, ac = 1 - u * u, ms = X.ms + X.msR * (u * s > 0 ? u * s : 0), bow = ms * .034 * (1 + .5 * sm(.06, .2, mo)), y = cy + X.my + bow * (ac * 2 - 1), o = Math.pow(Math.max(0, ac), lerp(.62, .5, rd)) * mo; up.push([x, y - o * share]); lo.push([x, y + Math.pow(Math.max(0, ac), lerp(lerp(.62, .5, rd), .3, .75 * smile)) * mo * (1 - share)]); }
   const lipO = 1 - .55 * pr, h1 = [0, .008, .0155, .02, .0165, .02, .0155, .008, 0].map((v) => v * lipO), h2 = [0, .008, .022, .031, .034, .031, .022, .008, 0].map((v) => v * lipO), thinL = 1 - .4 * smile;
   const outU = up.map(([x, y], i) => [x, y - h1[i] * thinL]), outL = lo.map(([x, y], i) => [x, y + h2[i] * thinL]), lip = mix(SK.f, SK.lip, .78);
   let sv = fillP(path([...outU, ...outL.slice(1, -1).reverse()].map((p, i) => { const q = Pf(p); if (i === 0 || i === N - 1) q.push(1); return q; })), lip) + stroke(outL.slice(2, 7).map(([x, y]) => Pf([x, y - .012])), .011 * k, mix(lip, SK.l, .55), .7 * (1 - .7 * dry)) + stroke(outL.slice(2, 7).map(([x, y]) => Pf([x, y + .008])), .011 * k, SK.s, .8);
-  if (dry > .5 && a < 70) for (const u of [3, 5]) sv += stroke([[lo[u][0], lo[u][1] + .006], [lo[u][0] + .003, lo[u][1] + h2[u] * .8]].map(Pf), .006 * k, SK.s, dry - .4);
+  // dry lips: small cracks across the lower lip, a pale flaked edge; more of it when she is grey
+  if (dry > .5 && a < 70) { const D2 = clamp(gone), cr = mix(SK.s, E.ink, .3 * D2); for (const [u, d, z] of [[3, .003, .8], [5, -.002, .9], ...(D2 > .05 ? [[4, .001, .7], [2, .004, .75], [6, -.004, .8]] : [])]) sv += stroke([[lo[u][0], lo[u][1] + .003], [lo[u][0] + d, lo[u][1] + h2[u] * .45], [lo[u][0] - d * .5, lo[u][1] + h2[u] * z]].map(Pf), lerp(.006, .0085, D2) * k, cr, u === 3 || u === 5 ? dry - .4 + .15 * D2 : .45 * D2);
+    if (D2 > .05) for (const [i, j] of [[2, 3], [4, 5]]) sv += stroke([outL[i], [(outL[i][0] + outL[j][0]) / 2, outL[i][1] - .006], outL[j]].map(([x, y]) => Pf([x + .008, y - .007])), .009 * k, SK.l, .75 * D2); }
   if (mo > .008) {
     const L = [...up, ...lo.slice(1, -1).reverse()].map(Pf); if (rd < .6) { L[0][2] = 1; L[N - 1][2] = 1; } const d = path(L); let i = "";
     if (mo > .03) { const c = Pf([cx, cy + X.my + mo * (1 - share) * .98]); i = fillP(path(blob(c[0], c[1], (wn + wf) * .36 * wide * k, mo * .34 * k, 4, .05)), "#b4504e") + (mo > .045 && rd < .7 ? fillP(path([...up.map(Pf), ...[...up].reverse().map(([x, y]) => Pf([x, y + Math.min(.03, mo * .26)]))]), E.white) : ""); }
