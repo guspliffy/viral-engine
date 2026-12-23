@@ -102,7 +102,7 @@ const DRAW = {
   },
   5(t, x) {
     const b = Math.sin(Math.PI * sm(t, x.t0 + .1, x.t1 + .3));
-    return side({ t, cam: { z: 1.14 + .06 * lin(t, x.t0, x.t1), at: [640, 1010], d: [0, 90] }, toy: { pitch: 22, jaw: .3, glint: .5, spit: .5, knees: [sm(t, x.t0 + .2, x.t0 + .5), sm(t, x.t0 + .8, x.t0 + 1.1)] }, mom: { expr: "calmEyesOpen", look: [0, -.4], breath: .4 + 1.8 * b, arm: "rest" }, cover: { breath: b }, foot: { dots: 1 } });
+    return side({ t, cam: { z: 1.22 + .06 * lin(t, x.t0, x.t1), at: [640, 1010], d: [-18, 216] }, toy: { x: 800, y: 772, k: 330, pitch: 22, jaw: .34, glint: .5, spit: .5, knees: [sm(t, x.t0 + .2, x.t0 + .5), sm(t, x.t0 + .8, x.t0 + 1.1)], armN: { to: [806, 1130], hand: "hold", ang: 190, bend: -.4 }, armF: { to: [640, 1140], hand: "flat", ang: 100, bend: .8 } }, mom: { expr: "calmEyesOpen", look: [0, -.4], breath: .4 + 1.8 * b, arm: "rest" }, cover: { breath: b, to: 280 }, foot: { x: 756, y: 1072, len: 215, from: [590, 1150], dots: 1 } });
   },
   8(t, x) {
     const a = snap(t, x.cues.f1, 5), b = snap(t, x.cues.f2, 5), duck = Math.exp(-Math.max(0, t - x.cues.f1) * 6) * (t >= x.cues.f1) + Math.exp(-Math.max(0, t - x.cues.f2) * 5) * (t >= x.cues.f2);
