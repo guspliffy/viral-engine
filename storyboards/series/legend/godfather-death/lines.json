@@ -1,0 +1,348 @@
+{
+ "_about": "Godfather Death (Germany, Grimm 44), folklore recipe A, v2 23 Dec 2026, not locked. Speakers: N the usual narrator, J Jakob the doctor (about 35), A Anna his wife (about 25), D Death his godfather. Voices from the voice base; feeling lives in words + punctuation, not in the tone text.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "J": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "young-woman"
+  },
+  "D": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Never sleep with your feet to the door.",
+   "a warning, dark, steady, clear on 'feet'"
+  ],
+  [
+   "L201",
+   "N",
+   "Never sleep with your feet to the door.",
+   "a warning, dark, steady, clear on 'feet'"
+  ],
+  [
+   "L102",
+   "J",
+   "Hold on, Anna!",
+   "urgent, afraid for her"
+  ],
+  [
+   "L202",
+   "J",
+   "Hold on, Anna!",
+   "urgent, afraid for her"
+  ],
+  [
+   "L103",
+   "N",
+   "At your feet, Death takes you. At your head, he can't.",
+   "plain, a rule, weight on feet and head"
+  ],
+  [
+   "L203",
+   "N",
+   "At your feet, Death takes you. At your head, he can't.",
+   "plain, a rule, weight on feet and head"
+  ],
+  [
+   "L104",
+   "D",
+   "Godson.",
+   "slow, gentle, disappointed"
+  ],
+  [
+   "L204",
+   "D",
+   "Godson.",
+   "slow, gentle, disappointed"
+  ],
+  [
+   "L105",
+   "N",
+   "Only Jakob can see him. Death is his godfather.",
+   "dark, dry"
+  ],
+  [
+   "L205",
+   "N",
+   "Only Jakob can see him. Death is his godfather.",
+   "dark, dry"
+  ],
+  [
+   "L106",
+   "N",
+   "The night he was born, his father died. So his godfather came for the child.",
+   "soft, then dark on the second sentence"
+  ],
+  [
+   "L206",
+   "N",
+   "The night he was born, his father died. So his godfather came for the child.",
+   "soft, then dark on the second sentence"
+  ],
+  [
+   "L107",
+   "D",
+   "Never cheat me.",
+   "gentle, certain"
+  ],
+  [
+   "L207",
+   "D",
+   "Never cheat me.",
+   "gentle, certain"
+  ],
+  [
+   "L108",
+   "D",
+   "I forgive you once. After that, you pay for her.",
+   "kind, which makes it worse"
+  ],
+  [
+   "L208",
+   "D",
+   "I forgive you once. After that, you pay for her.",
+   "kind, which makes it worse"
+  ],
+  [
+   "L109",
+   "N",
+   "So the next night, the doctor left no room at her feet.",
+   "a little proud of him"
+  ],
+  [
+   "L209",
+   "N",
+   "So the next night, the doctor left no room at her feet.",
+   "a little proud of him"
+  ],
+  [
+   "L110",
+   "N",
+   "But Death doesn't need a door.",
+   "low, dread"
+  ],
+  [
+   "L210",
+   "N",
+   "But Death doesn't need a door.",
+   "low, dread"
+  ],
+  [
+   "L111",
+   "D",
+   "Next time, I take you.",
+   "still gentle"
+  ],
+  [
+   "L211",
+   "D",
+   "Next time, I take you.",
+   "still gentle"
+  ],
+  [
+   "L112",
+   "A",
+   "Is he here now?",
+   "afraid, clear"
+  ],
+  [
+   "L212",
+   "A",
+   "Is he here now?",
+   "afraid, clear"
+  ],
+  [
+   "L113",
+   "A",
+   "If you die, who takes him? He has no godfather yet.",
+   "serious, loving"
+  ],
+  [
+   "L213",
+   "A",
+   "If you die, who takes him? He has no godfather yet.",
+   "serious, loving"
+  ],
+  [
+   "L114",
+   "N",
+   "The third night, Jakob lay down the wrong way round.",
+   "tense, curious"
+  ],
+  [
+   "L214",
+   "N",
+   "The third night, Jakob lay down the wrong way round.",
+   "tense, curious"
+  ],
+  [
+   "L115",
+   "N",
+   "A head at both ends. Nowhere left for Death to stand.",
+   "almost triumphant"
+  ],
+  [
+   "L215",
+   "N",
+   "A head at both ends. Nowhere left for Death to stand.",
+   "almost triumphant"
+  ],
+  [
+   "L116",
+   "A",
+   "Jakob. Your feet.",
+   "she sees it, frightened"
+  ],
+  [
+   "L216",
+   "A",
+   "Jakob. Your feet.",
+   "she sees it, frightened"
+  ],
+  [
+   "L117",
+   "A",
+   "Jakob, don't.",
+   "begging"
+  ],
+  [
+   "L217",
+   "A",
+   "Jakob, don't.",
+   "begging"
+  ],
+  [
+   "L118",
+   "N",
+   "Every flame down here is a life.",
+   "awe, dark"
+  ],
+  [
+   "L218",
+   "N",
+   "Every flame down here is a life.",
+   "awe, dark"
+  ],
+  [
+   "L119",
+   "J",
+   "Which one is Anna's?",
+   "out of breath"
+  ],
+  [
+   "L219",
+   "J",
+   "Which one is Anna's?",
+   "out of breath"
+  ],
+  [
+   "L120",
+   "D",
+   "The tall one. Until tonight, it was yours. This was hers.",
+   "plain, no anger"
+  ],
+  [
+   "L220",
+   "D",
+   "The tall one. Until tonight, it was yours. This was hers.",
+   "plain, no anger"
+  ],
+  [
+   "L121",
+   "D",
+   "Take it back. She'll never know.",
+   "tempting, warm"
+  ],
+  [
+   "L221",
+   "D",
+   "Take it back. She'll never know.",
+   "tempting, warm"
+  ],
+  [
+   "L122",
+   "J",
+   "And the little one?",
+   "slowly understanding"
+  ],
+  [
+   "L222",
+   "J",
+   "And the little one?",
+   "slowly understanding"
+  ],
+  [
+   "L123",
+   "D",
+   "Your son. Without her, he comes to me.",
+   "gentle"
+  ],
+  [
+   "L223",
+   "D",
+   "Your son. Without her, he comes to me.",
+   "gentle"
+  ],
+  [
+   "L124",
+   "A",
+   "Jakob?",
+   "waking, happy, then not"
+  ],
+  [
+   "L224",
+   "A",
+   "Jakob?",
+   "waking, happy, then not"
+  ],
+  [
+   "L125",
+   "N",
+   "Now the boy had no father.",
+   "very calm, final"
+  ],
+  [
+   "L225",
+   "N",
+   "Now the boy had no father.",
+   "very calm, final"
+  ],
+  [
+   "L126",
+   "D",
+   "Godson.",
+   "exactly as the first time, tender"
+  ],
+  [
+   "L226",
+   "D",
+   "Godson.",
+   "exactly as the first time, tender"
+  ]
+ ],
+ "say": {
+  "L05": "Only Yahkob can see him. Death is his godfather.",
+  "L14": "The third night, Yahkob lay down the wrong way round.",
+  "L16": "Yahkob. Your feet.",
+  "L17": "Yahkob, don't.",
+  "L24": "Yahkob?",
+  "L105": "Only Yahkob can see him. Death is his godfather.",
+  "L205": "Only Yahkob can see him. Death is his godfather.",
+  "L114": "The third night, Yahkob lay down the wrong way round.",
+  "L214": "The third night, Yahkob lay down the wrong way round.",
+  "L116": "Yahkob. Your feet.",
+  "L216": "Yahkob. Your feet.",
+  "L117": "Yahkob, don't.",
+  "L217": "Yahkob, don't.",
+  "L124": "Yahkob?",
+  "L224": "Yahkob?"
+ }
+}
