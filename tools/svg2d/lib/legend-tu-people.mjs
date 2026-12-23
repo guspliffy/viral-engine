@@ -6,7 +6,7 @@
 //   o.yaw           body, deg: 0 faces us, + = faces screen right, 90 profile, 180 from behind.   o.headYaw: the HEAD's own screen yaw (not added), default = yaw. Keep it within 75 of the body.
 //   o.pitch (+ looks down, -26..26)  o.roll (+ tips clockwise)      o.lean deg sideways, + = toward screen right      o.bow deg forward
 //   o.pose          "stand" | "sit" | "walk" | "tiptoe" (o.step = phase, 1 = two steps) | "kneel"      o.legs: false = no legs (always so with o.table)      o.barefoot (men, 23-24)
-//   o.expr o.look [x, y] o.talk o.blink o.thin (0..1, from shot 16 on) o.gulp o.hat o.tear o.out: see folklore/cast/tu-heads.mjs.   MASTER swallowing: gulp in the whole shot, pitch -18
+//   o.expr o.look [x, y] o.talk o.blink o.wink o.thin (0..1, from shot 16 on) o.gulp o.hat o.tear o.out: see folklore/cast/tu-heads.mjs.   MASTER swallowing: gulp in the whole shot, pitch -18
 //   o.hands         { L: {..}, R: {..} }  L / R = SCREEN left / right.  { at: [x, y] the grip, z: hh toward us (default .75, in front of the body), pose: "relax" | "grip" | "flat" | "push" | "point" | "fist", aim: [dx, dy, dz] way of the fingers on the screen,
 //                   palm: "down" | "up" | "us" | "away" | [x, y, z], swing: elbow, 0 hangs .. 90 out, pole: [x, y, z] screen way of the elbow, over: false = sorted by depth into `front`, e.g. a hand behind the own back }
 //                   A hand without at hangs, or lies on the table: o.table = the table's back edge, screen y (TP.VIEWS.X.tableBack). An arm too short stops softly: miss.L / miss.R = px it lacks (> 12 = move the target or the person).
@@ -64,7 +64,7 @@ function setUp(who, o, K, id, camY) {
   const st = standing(P, { t, yaw, seed, pose: { ...kit, ...S0, hands: {}, head: { yaw: clamp(((hy - yaw + 540) % 360) - 180, -78, 78), tilt: clamp(((o.roll ?? 0) - lean * 0.6) * cy, -30, 30), nod: clamp((o.pitch ?? 0) * 0.5, -14, 14) } } });
   st.noLegs = o.legs === false || (o.table !== undefined && o.legs !== true); if (o.headArt) st.headArt = o.headArt; const lx = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1;
   st.face = { expr: o.expr ?? "calm", look: o.look ?? [0, 0], talk: o.talk ?? 0, blink: Math.max(o.blink ?? 0, idle > 0 && o.blink === undefined ? blinkAt(t, seed) : 0), thin: o.thin ?? 0, hat: o.hat, tear: o.tear, tearSide: o.tearSide, out: o.out, bare: o.bare, light: lx, rim: o.rim ?? null, yaw: hy, roll: (o.roll ?? 0) + lean * 0.35 + 0.8 * wt + sh * 1.6 * jig, pitch: (o.pitch ?? 0) + sh * 1.6 * Math.sin(t * TAU * 4.6 + seed + 1), k: o.k, x: o.x + wt * 0.004 * o.k, y: o.y - sh * 0.014 * jig * o.k, bodyYaw: yaw };
-  if (o.gulp !== undefined) st.face.gulp = o.gulp; if (o.past) st.face.past = o.past;
+  if (o.gulp !== undefined) st.face.gulp = o.gulp; if (o.wink) st.face.wink = o.wink; if (o.past) st.face.past = o.past;
   // put the head where the shot wants it
   const c0 = camera({ x: 0, y: 0, k: K, tilt: TILT }), zz = o.z ?? 0; st.pos = [0, 0, zz]; st._s = null; const h = c0.px(solved(st).J.head); const Y = camY ?? o.y - h[1]; st.pos = [(o.x - h[0]) / K, (Y - (o.y - h[1])) / K, zz]; st._s = null;   // feet stay near world y 0: the cloth of the base knows the floor there
   // the arms. his own side of a screen side

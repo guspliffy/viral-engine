@@ -5,7 +5,7 @@
 //   x, y = head centre (px), k = px per hh (crown to chin, without hat). yaw + = faces screen right, -90..90 and 130..180 from behind. pitch + = looks down (-26..26). roll + = tips clockwise.
 //   expr: a name | { from, to, u } (a blend: ALWAYS use it for a change) | { name, ...fields of B0 }
 //     all three: calm laugh smirk stopped chew afraid terror shout pressed gulp sly pleading asleep relief grin        boy also: grinOut (+ out 0..1, 1 = the grin is gone) kind sorry brave eyesShut lookBack
-//   talk 0..1 opens the mouth of every expression (moustache and beard go along); blink 0..1; look [x, y] SCREEN directions -1..1
+//   talk 0..1 opens the mouth of every expression (moustache and beard go along); blink 0..1; wink 0..1 = one eye stays shut (its far one, screen right when he faces us); look [x, y] SCREEN directions -1..1
 //   thin 0..1  hollow cheeks and eye shadows (0 at first, about .5 from shot 16, 1 at the end)
 //   gulp 0..1  a lump that goes down the throat. MASTER: pass gulp for the WHOLE shot (0 before, 1 after) and lift the chin (pitch -18): the lifted chin lays the beard aside and bares the throat; bare 0..1 sets that by hand. SECOND: his Adam's apple jumps.
 //   hat: false = master without the hat (bald, a thin grey fringe).      tear 0..1: .3 = it wells, 1 = it has run down (boy, all others too)
@@ -188,7 +188,7 @@ function head(o, G) {
     const out = (op > .5 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).map((i) => skP[i]); f += line(curve(out, [], false), lw) + (op <= .5 ? brush([skP[11], L2(skP[11], skP[12], .6), skP[12]], [lw, lw * .7, .4], INK) : "");
     if (a < 112) {
       const q = { Pf, k, C, li, lw, small, look: [clamp((o.look?.[0] ?? 0) * s * cr + (o.look?.[1] ?? 0) * sr * s + X.lx * s, -1.15, 1.15), clamp((o.look?.[1] ?? 0) * cr - (o.look?.[0] ?? 0) * sr + X.ly, -1.1, 1.1)], blink: Math.max(clamp(o.blink ?? 0), X.shut), s, lt, a, who, thin }; let g = "", br = "";
-      for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) { if (key === "eyeF" && a > 60) continue; const ey = eye(K(key), side, G, X, q); g += ey; eyesOnly += ey; br += brow(K(key), side, G, X, q); }
+      for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) { if (key === "eyeF" && a > 60) continue; const ey = eye(K(key), side, G, X, side > 0 && o.wink ? { ...q, blink: Math.max(q.blink, clamp(o.wink)) } : q); g += ey; eyesOnly += ey; br += brow(K(key), side, G, X, q); }
       g += wrinkles(X, q, K, a, front, who);
       if (who === "boy") for (let i = 0; i < 15; i++) { const sd = i % 2 ? 1 : -1, r = i >> 1, lon = sd * (12 + 6.5 * (r % 4) + 3 * hash(i)), y = .1 + .028 * (r % 3) + .012 * hash(i * 3), z = .44, p = P3(z * Math.sin(lon * D2R) * .86, y, z * Math.cos(lon * D2R)); if (p[2] > .16) g += oval(p[0], p[1], .0085 * k, .0075 * k, M.freck, .85); }
       if (who === "second" && !small) { let d = ""; for (let i = 0; i < 26; i++) { const u = i / 25, lon = lerp(-58, 58, u) + 4 * hash(i), y = .4 + .035 * Math.cos((u - .5) * 3) + .035 * (hash(i * 2.7) - .5) * 2 + jaw * .8, p = P3(.33 * Math.sin(lon * D2R), y, .36 * Math.cos(lon * D2R)); if (p[2] > .1) d += `M${R1(p[0])} ${R1(p[1])}l${R1(.004 * k)} ${R1(.012 * k)}`; } g += `<path d="${d}" stroke="${C.hairS}" stroke-width="${R1(li * .6)}" stroke-linecap="round" opacity=".7"/>`; }
