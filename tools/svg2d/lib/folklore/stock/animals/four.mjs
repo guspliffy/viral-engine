@@ -198,7 +198,7 @@ function headOf(A, V, HV, G, turnV, gn, p, s, X) {
     o += skin([jawD, hullD], [W.s, "#3a1524"], w * 0.95); o += fill(hullD, "#3a1524");
     const tg = gn([[h.hinge[0] + 3.4, h.hinge[1] - 0.4, 0], [h.jaw.at(-1)[0] * 0.86 + (p.pant ?? 0) * 1.4, h.jaw.at(-1)[1] + (cat ? 0.7 : 1.5) - (p.pant ?? 0) * 0.6, 0]].map(jr).map((v) => [...v, cat ? 0.55 : 1, cat ? 0.9 : 1.7])); o += fill(curve(outline(W2, tg), 0.5), "#c9566a") ;
     o += fill(jawD, C.muzzle ? shades(C.muzzle).s : W.s) + clipTo([jawD], fill(curve(outline(W2, jawN, { off: { x: 0, y: 0.5, r: 0.7 } }), 0.5), mix(C.muzzle ?? C.white, EVE, 0.45), 0.6));
-    if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1) + ((p.snarl ?? 0) > 0.15 ? "" : teeth(V, G, Nn, h, jr, cat, w, 0));
+    if (C.paint?.face) o += ""; else if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1) + ((p.snarl ?? 0) > 0.15 ? "" : teeth(V, G, Nn, h, jr, cat, w, 0));
   } else o += skin([jawD], C.muzzle ? shades(C.muzzle).s : F.s, w);
   if (C.beard && !headBack) { const bl = curve(outline(W2, gn([[7, -4.4, 0, 2.6, 3], [12.6, -4.2, 0, 2.6, 2.6]].map(jr))), 0.5), td = [[5.6, -4.6, 1.6], [8, -5.2, 2], [10.4, -5.6, -1.4], [12.4, -5.6, 1], [14, -5, -0.4]].map((v, i) => tuft(f1(jr(v)), 90 + (HV.s > 0 ? 16 : -16) * Math.abs(HV.s) - v[2] * 7 * HV.c, (3.4 + 1.4 * hash(i, 4)) * k * hs, 1.7 * k * hs, 0.12)), bc = C.muzzle ?? W.c; o += skin([bl, ...td], mix(bc, EVE, 0.12), w); }
   // the skull: ink everywhere except where the neck runs into it
@@ -214,7 +214,7 @@ function headOf(A, V, HV, G, turnV, gn, p, s, X) {
     if (C.blaze) m += fill(curve(outline(W2, gn([[10, 0.6, 0, 1.9, 2], [6, 3, 0, 1.6, 1.35], [2.6, 6, 0, 1.4, 0.9]])), 0.5), W.c);
     if (C.brow) for (const z of [1, -1]) { const b = [h.brow[0] + 0.5, h.brow[1] + 0.3, z * h.brow[2]], N = Nn([0.6, 0.5, z * 0.6]); if (N[2] > 0) { const c = f1(b); m += `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(1.25 * k * hs * (0.5 + 0.5 * N[2]))}" ry="${n(0.95 * k * hs)}" fill="${W.c}"/>`; } }
   }
-  if (C.paint?.head) m += C.paint.head({ A, V, D, W2, G, gn, Nn, outline, k, w, lx, hs, F, W, C, headBack, p, s, X });
+  if (C.paint?.head) m += C.paint.head({ A, V, D, W2: { ...W2, s: HV.s, c: HV.c }, G, gn, Nn, outline, k, w, lx, hs, F, W, C, headBack, p, s, X });
   o += clipTo([D], m);
   if (cat ? headBack : false) o += farE.svg + nearE.svg; else if (cat) o += split ? nearE.svg : "";
   if (!headBack) o += faceOf(A, V, G, Nn, p, s, X, h, jaw);
