@@ -115,3 +115,5 @@ intended S40a ARM_SHORT taro.R padded child arm, bent or foreshortened
 intended S40b ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
 intended S40b ARM_SHORT mio.R figure of ice in a padded jacket, elbow folded or arm half behind the body
 intended S40b ARM_SHORT taro.R padded child arm, bent or foreshortened
+# proposed intended S38 ARM_SHORT taro.R padded child arm, folds round the drawn-up knees (shot changed in the fix pass, 1 sample)
+# proposed intended S38 WRIST_BEND taro.R mitten lies round his own shin, foreshortened forearm (looked at enlarged, 114.2)

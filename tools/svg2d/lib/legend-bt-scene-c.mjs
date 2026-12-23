@@ -265,7 +265,7 @@ const SHOT = {
     const c = x.cues.cheek, dp = x.cues.drop, safe = word(x, "L36", "safe."), s = t - x.t0, lay = keys(t, [[x.t0 + 0.12, 0], [c + 0.12, 1.04], [c + 0.4, 1]]), T0 = 0.62, calm = mv(t, word(x, "L36", "behind"), 1.2);
     // small sobs, two jolts each, farther and farther apart, weaker and weaker
     const sob = [[1.12, 1], [1.62, 0.95], [2.2, 0.75], [2.9, 0.55], [3.62, 0.35]].reduce((q, [b, a]) => q + a * (bump(s, b, 0.2) + 0.6 * bump(s, b + 0.17, 0.2)), 0);
-    return cut({ t, cam: { z: 1.0 + 0.2 * eio(s / (x.t1 - x.t0)), at: [570, 1190], d: [0, 0] }, room: { fire: 0.75 },
+    return cut({ t, cam: { z: 1.0 + 0.2 * eio(s / (x.t1 - x.t0)), at: [570, 1190], d: [0, 0] }, room: { fire: 0.75, horseX: 192 },
       person: { tt: s + 0.55, T: { go: 0.1, sit: 1.4, arms: 1.0 }, low: true, yaw: -42, k: 205, expr: "sob", tears: 1, sobAt: sob, headYaw: 12 + 4 * mv(t, safe - 0.1, 0.7), headPitch: -9 * mv(t, safe - 0.1, 0.7), headRoll: 3 + 5 * mv(t, safe - 0.1, 0.7), snow: 0.35 * (1 - calm) },
       mio: { y: V.CUT.heads.mio.y + 46, lay: Math.min(1, lay), dripAt: t < dp - T0 ? undefined : (t - dp + T0) / T0, expr: "smile", warm: 0.85, tears: 0.6, roll: undefined, wind: 0.04 + 0.03 * Math.sin(t * 1.1) } });
   },
