@@ -1,0 +1,33 @@
+# whole board, fix pass, 22 Dec 2026: reasons from the scene proofs (SA, SB), the changed shots 11 12 14 18 20 24 27 28 30 34 looked at again in strips
+intended S01 ARM_SHORT tala.*  loom pose: her arms come at us, foreshortened (key-I1)
+intended S02 ARM_SHORT tala.*  loom pose: only the sleeves are in the picture
+intended S04 ARM_SHORT tala.*  loom pose, only the hands are in the picture
+intended S11 ARM_SHORT tala.*  loom pose between the leaves, only the sleeves show
+intended S06 ELBOW_UP tala.*  she hangs head down out of the leaves, elbows stand over the shoulders
+intended S06 HAND_EDGE tala.*  first frame of the fold: the claws come out of the leaves first
+intended S04 HAND_IN_FACE tala.L  her claws hang in his hair when he jerks back under them: meant
+intended S17 HAND_IN_FACE tala.far  she strokes his hair
+intended S11 WRIST_BEND nanay.far  one frame, the hand lies flat under the bowl
+intended S05 FOOT_OFF mateo  he sits on the ground, heels dig
+intended S16 LEG_SHORT tala.*  it is the flattened shadow of the legs
+intended S20 ARM_POP *  the salt burns her: both arms fly up in 6 frames, then the whole half tears itself loose upwards
+intended S20 HAND_POP *  the same start and the same flight
+intended S24 ARM_POP *  he lifts the anklet out of the ash from frame 0, the elbow leads
+intended S31 ARM_POP *  run and fall are key drawings held at 8 and 6 a second
+intended S31 HAND_POP *  the same key drawings
+intended S31 LEG_POP *  the same key drawings
+intended S31 HAND_IN_FACE *  blind: she covers her eyes against the sun
+intended S33 ARM_POP *  her hand flies up to her laughing mouth
+intended S33 HAND_POP *  the same move
+intended S33 HAND_EDGE *  the hand comes up from the ground at the picture's edge, 2 frames
+intended S33 WRIST_BEND *  key-I8: the hand lies flat on the ground under a straight arm
+intended S34 WRIST_BEND *  key-I8: the hand lies flat on the ground under a straight arm
+intended S33 LEG_POP *  the foot is in the middle of its step at the cut
+intended S19 HAND_IN_FACE *  one finger wipes his tear
+intended S23 WRIST_BEND *  her hand hangs from a lifted wrist before it opens, 2 frames
+intended S18 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S19 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S20 LEG_SHORT *  legs without a body: the hip lies inside the petal ring
+intended S28 LEG_SHORT *  the legs start at the petal ring; their shadow on the wall is a drawing of its own
+intended S29 LEG_SHORT *  the legs start at the petal ring (key-I7)
+intended S30 LEG_SHORT *  the legs start at the petal ring (key-I7)
