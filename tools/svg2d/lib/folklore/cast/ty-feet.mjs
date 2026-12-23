@@ -77,10 +77,11 @@ function one(view, st) {
   const tips = [], toeArt = v.toes.map(([bx, by, tx, ty, r], i) => {
     const z = i ? 1 : .8, cu = curl * z, sp = spread * [-.03, .0, .012, .028, .045][i], wig = .004 * Math.sin(t * 1.1 + i * .8 + (st.seed ?? 3)), R = r * (i ? fat : 1 + (fat - 1) * .6), T = [tx - (view === "side" ? .1 : .035) * cu + sp + wig, ty + short * (i ? 1 : .6) + (i ? .1 : .075) * cu], dx = T[0] - bx, dy = T[1] - by, l = Math.hypot(dx, dy) || 1, e = [dx / l, dy / l], n = [-e[1], e[0]], K = (a, b) => W([bx + e[0] * a * l + n[0] * b * R, by + e[1] * a * l + n[1] * b * R]), X = (a, b) => W([T[0] + e[0] * a * R + n[0] * b * R, T[1] + e[1] * a * R + n[1] * b * R]);
     const bk = i ? .2 : .12, P = [K(bk, -.84), K(lerp(bk, 1, .3), -.8), X(-.5, -.97), X(.12, -1.02), X(.72, -.7), X(1, 0), X(.74, .68), X(.12, 1.0), X(-.5, .95), K(lerp(bk, 1, .3), .8), K(bk, .84)], dd = path(P, false) + "Z";
+    const cq = clamp(cu * 2.2), mv2 = (p, q) => [lerp(p[0], q[0], cq), lerp(p[1], q[1], cq)];      // a curled toe is short: its line ends where the pad ends
     tips[i] = { pad: X(.06, 0), top: X(1, 0), r: R * len, X };
     let g = fillP(dd, view === "side" ? SK.f : sole) + clipped(dd, fillP(path([X(-1.5, .1), X(-.3, .5), X(.45, .66), X(1.3, .3), X(1.3, 1.6), X(-1.5, 1.6)]), mix(sole, SK.s, .55), .62) + fillP(path([X(-3, -1.2), X(-1, -1.2), X(-.72, 0), X(-1, 1.2), X(-3, 1.2)]), SK.s, .34) + (cu > .05 ? stroke([X(-.35, -.7), X(-.1, 0), X(-.35, .7)], .02 * len * cu, mix(SK.s, E.ink, .25), .8) : ""));
     g += fillP(path([X(-.3, -.5), X(.2, -.62), X(.6, -.3), X(.3, .02), X(-.2, .0)]), mix(sole, "#ffffff", .22), .75);
-    return g + inkP(path(i ? P.slice(2, adi ? -1 : undefined) : P, false), lw * (i ? .86 : .95));
+    return g + inkP(path(i ? [mv2(P[2], X(.05, -1)), ...P.slice(3, 8), mv2(P[8], X(.05, 1)), mv2(K(adi ? .44 : .3, .82), X(-.06, .97)), ...(adi || cu > .02 ? [] : [P[10]])] : P, false), lw * (i ? .86 : .95));
   });
   // ---- the foot: skin, the paler sole, its pads, the shade ----
   const lit = SK.f; let ins = ""; const pts = (Z) => Z.map(W);

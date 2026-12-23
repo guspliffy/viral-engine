@@ -212,12 +212,20 @@ export function crack(st = {}) {
   return cam(st, H.out + P.back + `<g id="${id}">${g}</g>` + P.stove + arm + P.front + H.back + H.mid + H.front + A.back + fillP(path([[-40, 1270, 1], [90, 1330], [210, 1420], [330, 1560], [380, 1990, 1], [-40, 1990, 1]]), M.floorGap, .3) + A.front + A.hands + H.light) + (h ? "" : "");
 }
 // ---------------------------------------------------------------- 30 EDGE
+// its lower body when it crouches behind the bed end: two folded thighs with a moon edge, the torn loincloth, coins that break the outline; the ribs come from toyolFace. (x, y) = its head, k = head width
+function itsLap(x, y, k, t, rim) {
+  const g = (u, v, c) => (c ? [x + u * k, y + v * k, 1] : [x + u * k, y + v * k]), dk = .5, sw = Math.sin(t * .9) * .008, base = { k, dark: dk, lamp: null, t }, r2 = { ...rim, a: .75 };
+  const C = [[-.36, 1.86], [-.12, 1.93], [.12, 1.93], [.36, 1.86], [.4, 2.02], [.3, 2.2], [.26 + sw, 2.44, 1], [.17 + sw, 2.26, 1], [.1 + sw, 2.52, 1], [.02 + sw, 2.3, 1], [-.08 + sw, 2.58, 1], [-.14 + sw, 2.3, 1], [-.22 + sw, 2.42, 1], [-.28, 2.18], [-.4, 2.02]].map((p) => g(...p));
+  const leg = (s, seed) => TK.limb([g(s * .14, 2.78), g(s * .56, 1.62), g(s * .5, 2.9)], [.32 * k, .27 * k, .15 * k], { ...base, rim: s < 0 ? r2 : { ...r2, a: .4 }, coat: .85, coins: 8, crust: 2, out: s, bow: [s * .05, -s * .04], seed }).svg;
+  const id = uid("g"), shade = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y + 1.5 * k}" x2="0" y2="${y + 2.6 * k}"><stop offset="0" stop-color="${E.black}" stop-opacity="0"/><stop offset="1" stop-color="${E.black}" stop-opacity=".5"/></linearGradient>`;
+  return TK.shareCoins(() => TK.batik(C, k, { ...base, dark: .8, lines: [[g(-.14, 1.96), g(-.12, 2.1), g(-.1, 2.26)], [g(.06, 1.96), g(.07, 2.1), g(.04, 2.28)], [g(.22, 1.94), g(.22, 2.06), g(.2, 2.2)]] }) + leg(1, 8) + leg(-1, 5), dk) + shade + `<path d="M${x - 1.1 * k} ${y + 1.5 * k}H${x + k}V${y + 3.4 * k}H${x - 1.1 * k}Z" fill="url(#${id})" opacity=".8"/>`;
+}
 export function edge(st = {}) {
   const t = st.t ?? 0, H = TH.room("EDGE", t, { ...st.house }), W = V.EDGE, rim = { side: -1, col: E.moonRim, a: .9 }, h = W.heads.mom, mc = PR.cover("EDGE", "mom", { from: 240, ...st.momCover }), ac = PR.cover("EDGE", "adi", { ...st.cover });
   const mm = mamaLying("bed", { ...h, t, state: 1.3, expr: "asleep", ...st.mom }), tilt = (g) => `<g transform="rotate(-32 ${h.x} ${h.y})">${g}</g>`;
   const F = foot("out", { x: 742, y: 1130, len: 245, from: [500, 1150], who: "adi", edge: [[520, 800], [702, 1290]], t, rim, ...st.foot }), hd = toyolFace({ x: 985, y: 925, k: 275, yaw: -40, t, dark: .55, jaw: 0, glint: .8, coat: .8, lamp: null, ...st.toy });
   const arm = TK.reach({ from: st.armFrom ?? [1130, 1290], to: st.hand ?? [830, 1260], pose: "open", k: 250, ang: 186, bend: 1, side: 1, coat: .7, rim, lamp: null, dark: .12, owner: "toy.R", ...st.arm });
-  return cam(st, H.out + H.back + H.mid + tilt(mm.back + mm.front) + mc.back + mc.front + hd.svg + (() => { const id = uid("g"); return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="1130" x2="0" y2="1480"><stop offset="0" stop-color="${E.black}" stop-opacity="0"/><stop offset="1" stop-color="${E.black}" stop-opacity=".93"/></linearGradient><path d="${path([[806, 1100, 1], [790, 1400], [740, 1700], [690, 2000, 1], [1300, 2000, 1], [1300, 1100, 1]])}" fill="url(#${id})"/>`; })() + ac.back + ac.front + arm.arm + (arm.hand.under ?? "") + F.svg + (arm.hand.over ?? "") + H.front + H.light);
+  return cam(st, H.out + H.back + H.mid + tilt(mm.back + mm.front) + mc.back + mc.front + hd.svg + itsLap(985, 925, 275, t, rim) + ac.back + ac.front + arm.arm + (arm.hand.under ?? "") + F.svg + (arm.hand.over ?? "") + H.front + H.light);
 }
 // ---------------------------------------------------------------- 31 CLOTH
 export function cloth(st = {}) {
@@ -305,7 +313,7 @@ const S = {
   30(t, x) {
     const C = x.cues, [a0, a1] = C.out30, bk = C.back30, co = C.cough30, [b0, b1] = C.out30b, tk = C.take30, u = t < bk ? .8 * mv(t, a0, a1 - a0) : t < b0 ? .8 * (1 - mv(t, bk, .14)) : mv(t, b0, b1 - b0);
     const j = Math.max(0, Math.sin((t - co) * 13)) * (t > co && t < co + .5 ? 1 : 0), cu = mv(t, tk, .5);
-    return edge({ t, cam: { z: lerp(1.5, 1.58, x.u), at: [730, 1110], d: [-170, 40] }, foot: { out: u, curl: t < bk ? .1 : .8 * mv(t, b0 + .3, .5) * (1 - .3 * cu) }, mom: { expr: t > co - .05 && t < co + .55 ? "cough" : "asleep", y: 700 - 9 * j }, arm: { poseTo: "hold", u: cu }, hand: [lerp(838, 742, cu), lerp(1262, 1218, cu)] });
+    return edge({ t, cam: { z: lerp(1.5, 1.58, x.u), at: [730, 1110], d: [-170, 40] }, foot: { out: u, curl: t < bk ? .1 : .4 * mv(t, b0 + .3, .5) * (1 - .3 * cu) }, mom: { expr: t > co - .05 && t < co + .55 ? "cough" : "asleep", y: 700 - 9 * j }, arm: { poseTo: "hold", u: cu }, hand: [lerp(838, 742, cu), lerp(1262, 1218, cu)] });
   },
   31(t, x) {
     const C = x.cues, u = keys(t, [[x.t0, 0], [C.slip, .43], [C.slip + .2, .56], [C.smooth, .69], [x.t1, .97]]);
