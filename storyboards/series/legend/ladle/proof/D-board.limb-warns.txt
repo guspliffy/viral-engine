@@ -1,0 +1,5 @@
+# designer D, the drowned
+intended * NO_LEGS * they stand in the sea, no legs are drawn
+intended S11 HAND_IN_FACE * the hands hold the ladle in front of the faces behind it
+intended S11 ARM_POP * one quick scoop: hands and ladle travel 400 px up and down together in 0.4 s, the grip stays on the wood (motion sheet read)
+intended S11 HAND_POP * the same scoop
