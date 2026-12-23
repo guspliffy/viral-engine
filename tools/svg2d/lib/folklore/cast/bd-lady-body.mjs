@@ -1,0 +1,95 @@
+// THE WHITE LADY'S BODY (A1, 23 Dec 2026): arms of twisted root, her simple wooden hands, the bark under the curtain, the scrap of white dress. Usage: header of bd-lady.mjs (scenes import from there).
+//   hand(w, ang, len, o) -> list of strands for tie()       w = wrist px, ang = screen degrees the fingers run (90 = down), len = wrist to fingertip px, o { side: -1 | 1 (which side the thumb is, seen along the fingers), bend (deg the fingers turn on their way), spread, g 0..1 grown, t, seed, tone, rim }
+//   arm(pts, w0, w1, o) -> list of strands: a core with two roots wound round it and small rootlets
+// ONE silhouette, a clear thumb, three long tapered root fingers that split into hairs. No knuckles, nails, joints.
+import * as BD from "../../legend-bd-look.mjs";
+import { strand, tie, cr, poly, spl, feel, creepAt } from "./bd-lady-roots.mjs";
+import { ladyHead } from "./bd-lady.mjs";
+import { logArm, logHand } from "../../limbs.mjs";
+const { M, E, clamp, lerp, hash, mix, uid } = BD, D = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
+const off = (p, a, l) => [p[0] + Math.cos(a * D) * l, p[1] + Math.sin(a * D) * l];
+export function hand(w, ang, len, o = {}) {
+  const { side = 1, bend = 10, spread = 1, g = 1, t = 0, seed = 1, tone = "near", rim, thumb = 1, lod = 1 } = o, L = [], st = { tone, ik: Math.max(1.8, len * .017), seed, L: [-.6, -.8] }, c = off(w, ang, len * .2), e = off(w, ang + bend * .2, len * .4);
+  L.push(strand([off(w, ang, -len * .12), w, c, e], { ...st, w0: len * .24, w1: len * .36, n: 7, knots: 0, cap: 1, seed, rim, grain: lod > 1 ? 2 : 0 }));
+  [-1, 0, 1].forEach((i) => {
+    const b = off(off(w, ang + bend * .2, len * .34), ang + 90, i * len * .115 * -side), l = len * [.66, .74, .6][i + 1] * g, a = ang - i * 9 * spread * side + bend * .3, p = [b, off(b, a, l * .3), off(off(b, a, l * .3), a + bend * .7, l * .34), off(off(off(b, a, l * .3), a + bend * .7, l * .34), a + bend * 1.7, l * .4)], q = feel(p, t, seed + i * 3, len * .012);
+    L.push(strand(q, { ...st, w0: len * .15, w1: len * .022, pow: 1.1, n: 10, knots: 1, seed: seed + i + 5, rim: rim && i === (rim.at ?? 0) ? rim : null }));
+    const C = spl(q); [[.72, -1, .22], [.84, 1, .17]].slice(0, lod > 0 ? 2 : 1).forEach(([s, sg, z], j) => { const h = C.at(C.L * s), d = off([0, 0], a + bend * 1.5 + sg * 24, 1), gg = creepAt(t, seed + i * 5 + j * 3, .5, 1, .25); L.push(strand([h, [h[0] + d[0] * len * z * .5, h[1] + d[1] * len * z * .5], off([h[0] + d[0] * len * z * .5, h[1] + d[1] * len * z * .5], a + bend * 2.2 + sg * 8, len * z * .6)], { ...st, w0: len * .035, w1: len * .008, g: gg, n: 5, knots: 0, hi: false, ik: st.ik * .7, seed: seed + i * 7 + j })); });
+  });
+  if (thumb) { const b = off(off(w, ang, len * .12), ang - 90 * side, len * .08), a = ang - 52 * side; L.push(strand(feel([b, off(b, a, len * .2), off(off(b, a, len * .2), a + 26 * side, len * .24)], t, seed + 31, len * .01), { ...st, w0: len * .17, w1: len * .045, n: 7, knots: 0, seed: seed + 30 })); }
+  return L;
+}
+export function arm(pts, w0, w1, o = {}) {
+  const { t = 0, seed = 1, tone = "near", rim, lod = 1, n = 14, twigs = 4 } = o, C = spl(pts, 8), ik = Math.max(2, w0 * .045), L = [], N = 9, S = Array.from({ length: N }, (_, i) => C.at(C.L * i / (N - 1))), nr = S.map((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+  L.push(strand(pts, { w0, w1, n, seed, knots: 4, ik, tone, rim, grain: lod > 0 ? 3 : 1, cap: 1 }));
+  [0, 1, 2].slice(0, lod > 0 ? 3 : 2).forEach((j) => { const p = S.map((v, i) => { const s = i / (N - 1), a = Math.sin(s * 5.4 + j * 2.1 + seed) * lerp(w0, w1, s) * .42; return [v[0] + nr[i][0] * a, v[1] + nr[i][1] * a]; }); L.push(strand(p, { w0: w0 * [.36, .3, .24][j], w1: w1 * .3, n: 13, seed: seed + j * 5 + 1, knots: 3, ik: ik * .8, tone: j === 1 ? "mid" : tone, grain: lod > 1 ? 1 : 0 })); });
+  for (let i = 0; i < (lod > 0 ? twigs : 1); i++) { const s = .16 + .7 * hash(seed + i * 3.3), v = C.at(C.L * s), w = C.at(C.L * Math.min(1, s + .08)), a = Math.atan2(w[1] - v[1], w[0] - v[0]) / D, sg = i % 2 ? 1 : -1, l = w0 * (1.1 + .9 * hash(seed + i)); L.unshift(strand(feel([v, off(v, a + sg * 50, l * .5), off(off(v, a + sg * 50, l * .5), lerp(a + sg * 30, 90, .5), l * .6)], t, seed + i + 60, w0 * .06), { w0: w0 * .15, w1: w0 * .02, g: creepAt(t, seed + i * 2, .6, 1, .2), n: 6, seed: seed + i + 50, ik: ik * .7, tone, hi: false })); }
+  return L;
+}
+const log = (S, sh, el, wr, tip, k) => { logArm({ owner: "lady." + S, shoulder: sh, elbow: el, wrist: wr, k: 1, headH: k, headW: k * .8, handLen: Math.hypot(tip[0] - wr[0], tip[1] - wr[1]), sleeveW: k * .2, creature: true }); logHand({ owner: "lady." + S, wrist: wr, tip, k: 1, headH: k, pose: "open", big: true }); };
+// the scrap of her white dress: torn, wet, with the track of a tyre across it
+export function scrap(x, y, w, o = {}) {
+  const { rot = 0, t = 0, seed = 1 } = o, c = Math.cos(rot * D), s = Math.sin(rot * D), sw = Math.sin(t * .5 + seed) * .012, q = ([a, b]) => { const A = a + sw * (b + .5); return [x + (A * c - b * s) * w, y + (A * s + b * c) * w]; }, P = (l, ten = .25) => cr(l.map(q), true, ten), O = [[-.44, -.5], [-.2, -.6], [.02, -.52], [.2, -.62], [.42, -.46], [.38, -.2], [.5, -.02], [.42, .2], [.5, .44], [.3, .38], [.26, .66], [.12, .46], [.02, .78], [-.1, .5], [-.22, .7], [-.3, .4], [-.48, .5], [-.4, .16], [-.5, -.08], [-.4, -.26]], id = uid("s"), lw = Math.max(2, w * .022);
+  let tr = ""; for (let i = 0; i < 11; i++) { const v = -.62 + i * .12; tr += P([[v, .34 - v * .5], [v + .1, .16 - v * .5], [v + .15, .18 - v * .5], [v + .05, .36 - v * .5]], .05) + P([[v + .02, .04 - v * .5], [v + .12, .13 - v * .5], [v + .17, .11 - v * .5], [v + .07, .02 - v * .5]], .05); }
+  return `<clipPath id="${id}"><path d="${P(O)}"/></clipPath><path d="${P(O)}" fill="${mix(M.dress, M.dressS, .25)}"/><g clip-path="url(#${id})"><path d="${P([[.1, -.7], [.3, -.3], [.16, .1], [.3, .5], [.2, .9], [.7, .8], [.7, -.7]])}" fill="${M.dressS}"/><path d="${P([[-.4, -.5], [-.26, -.5], [-.2, -.1], [-.3, .3], [-.42, .1]])}" fill="${M.dressL}" opacity=".8"/><path d="${P([[-.1, -.6], [0, -.3], [-.08, .1], [-.02, .5], [-.14, .2], [-.14, -.2]])}" fill="${M.dressS}" opacity=".7"/><path d="${P([[-.6, .5], [.6, -.1], [.6, .06], [-.6, .72]])}" fill="${M.rust}" opacity=".22"/><path d="${tr}" fill="${M.rubber}" opacity=".82"/></g><path d="${P(O)}" fill="none" stroke="${E.ink}" stroke-width="${R1(lw)}" stroke-linejoin="round"/>`;
+}
+// shoulders of bark and root under the curtain, and what hangs below them
+function bark(x, y, k, o = {}) {
+  const { t = 0, lod = 1, low = 1.4, cull } = o, L = [], vis = (P) => !cull || P.some(([a, b]) => a > cull.x0 - 40 && a < cull.x1 + 40 && b > cull.y0 - 40 && b < cull.y1 + 40), put = (P, s) => { if (vis(P)) L.push(strand(P, s)); }, q = (a, b) => [x + a * k, y + b * k];
+  for (const S of [-1, 1]) for (let i = 0; i < (lod > 0 ? 6 : 4); i++) { const a = .16 + i * .12; put([q(S * .08 * i, -.02 + .05 * i), q(S * (a + .1), .2 + .04 * i), q(S * (a + .22), .56 + .03 * i), q(S * (a + .1), 1), q(S * a * .9, low)], { w0: k * .17, w1: k * .06, n: 12, seed: i + S * 9 + 500, knots: 4, ik: k * .009, tone: i % 2 ? "mid" : i > 3 ? "near" : "far", grain: lod > 0 ? 3 : 1, rim: i === (lod > 0 ? 5 : 3) ? { side: S, w: k * .012, a: .8 } : null }); }
+  return tie(L);
+}
+export function ladyBody(pose = "seat", st = {}) {
+  const { x = 540, y = 480, k = 400, t = 0, cull } = st, near = st.near ?? 0, lod = Math.max(k < 260 ? 0 : k <= 620 ? 1 : 2, near > .66 ? 2 : near > .33 ? 1 : 0), headAt = { x, y, k, t }, edge = st.edge ?? y + k * .46, rest = st.rest ?? { x0: x - k * .45, x1: x + k * .45, y: y + k * .62 }, rimOf = (S, w = .012) => ({ side: S, w: k * w, a: .85 });
+  const him = st.him ?? { x: x + k * .95, y: y + k * .1, k: k * .7 }, bk = bark(x, y, k, { t, lod, cull });
+  if (pose === "behind") {
+    // she stands right behind the seat: the hands come up over the edge from behind; the caller has drawn the headrest before `hands`
+    const f = [], len = k * .34, at = { headAt }; [-1, 1].forEach((S) => { const c = st[S < 0 ? "handL" : "handR"] ?? [S < 0 ? rest.x0 + k * .16 : rest.x1 - k * .16, rest.y]; at[S < 0 ? "handL" : "handR"] = c; f.push(strand([[c[0] - S * k * .17, c[1] - k * .02], [c[0], c[1] - k * .055], [c[0] + S * k * .17, c[1] - k * .015]], { w0: k * .085, w1: k * .075, n: 7, seed: S + 520, ik: k * .008, cap: 1, rim: rimOf(-1, .008) })); [-1, 0, 1].forEach((i) => { const b = [c[0] + i * k * .105, c[1] - k * .05 + Math.abs(i) * k * .012], l = len * [.86, 1, .8][i + 1]; const q = feel([b, [b[0] + i * k * .012, b[1] + l * .34], [b[0] + (i * .02 - S * .012) * k, b[1] + l * .72], [b[0] + (i * .012 - S * .04) * k, b[1] + l * 1.12]], t, i + S * 7 + 530, k * .004); f.push(strand(q, { w0: k * .075, w1: k * .008, pow: 1.1, n: 10, seed: i + S * 5 + 540, knots: 1, ik: k * .008, grain: lod > 1 ? 1 : 0 })); const h = spl(q), m = h.at(h.L * .72); f.push(strand([m, [m[0] + S * k * .02, m[1] + k * .06], [m[0] + S * k * .012, m[1] + k * .14]], { w0: k * .018, w1: k * .004, g: creepAt(t, i + S * 3 + 9, .4, 1, .2), n: 5, seed: i + 550, ik: k * .005, hi: false })); }); log(S < 0 ? "L" : "R", [x + S * k * .4, y + k * .4], [x + S * k * .62, y + k * .8], c, [c[0], c[1] + len], k); });
+    return { back: "", front: bk, hands: tie(f, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
+  }
+  if (pose === "beside") {
+    const hk = him.k, sg = him.x > x ? 1 : -1, sh = [him.x + sg * hk * .74, him.y + hk * .7], nr = [him.x - sg * hk * .62, him.y + hk * .86];
+    // over his back to the far shoulder: the part behind him goes into `front`, what lies on him is `arm`
+    const behind = tie(arm([[x + sg * k * .3, y + k * .42], [him.x - sg * hk * .3, him.y + hk * .42], [him.x + sg * hk * .5, him.y + hk * .46], [sh[0] + sg * hk * .12, sh[1] - hk * .03]], k * .15, k * .1, { t, seed: 560, lod, rim: rimOf(1, .008) }));
+    const farW = [sh[0] + sg * hk * .1, sh[1] - hk * .06], far = arm([[sh[0] + sg * hk * .3, sh[1] + hk * .06], [sh[0] + sg * hk * .2, sh[1] - hk * .06], farW], k * .085, k * .08, { t, seed: 566, lod, twigs: 0, n: 7 }).concat(hand(farW, sg > 0 ? 122 : 58, k * .36, { side: sg, bend: -sg * -14, t, seed: 570, lod, rim: null }));
+    const nw = [nr[0] - sg * hk * .06, nr[1] - hk * .02], near2 = arm([[x + sg * k * .34, y + k * .72], [lerp(x, nw[0], .72), y + k * .74], nw], k * .12, k * .08, { t, seed: 580, lod, twigs: 2, n: 9 }).concat(hand(nw, sg > 0 ? 12 : 168, k * .34, { side: -sg, bend: sg * 16, t, seed: 590, lod }));
+    // her roots have already gone on into his shirt
+    const into = [[sh, 104, .5], [[sh[0] - sg * hk * .1, sh[1] + hk * .1], 96, .62], [nr, 70, .48]].map(([p, a, l], i) => strand(feel([p, off(p, a, hk * l * .4), off(off(p, a, hk * l * .4), a - sg * 14, hk * l * .36), off(off(off(p, a, hk * l * .4), a - sg * 14, hk * l * .36), a + sg * 12, hk * l * .3)], t, i + 600, hk * .01), { w0: k * .022, w1: k * .004, g: creepAt(t, i + 4, .7, 1, .2), n: 9, seed: i + 600, ik: k * .005, tone: "mid" }));
+    log("R", [x + sg * k * .3, y + k * .42], [him.x, him.y + hk * .42], farW, off(farW, sg > 0 ? 122 : 58, k * .36), k);
+    return { back: "", front: bk + behind, hands: "", arm: tie(into) + tie(near2, { shadow: [k * .008, k * .02, .4] }) + tie(far, { shadow: [k * .008, k * .02, .4] }), at: { headAt, handL: nw, handR: farW } };
+  }
+  const len = k * (st.handLen ?? .4), at = { headAt }, A = [], Hn = []; let sleeve = "";
+  [-1, 1].forEach((S) => {
+    const tip = st[S < 0 ? "handL" : "handR"] ?? [x + S * k * .8, edge], ang = 90 + S * 10, w = [tip[0] - Math.cos(ang * D) * len * .92 , tip[1] - len * .96], sh = [x + S * k * .46, y + k * .16], el = st.elbow ? [x + S * k * st.elbow[0], y + k * st.elbow[1]] : [w[0] + S * k * .3, Math.min(w[1] + k * .2, edge - k * .06)];
+    A.push(...arm([[x + S * k * .3, y + k * .1], sh, lerp2(sh, el, .55, S * k * .03, -k * .05), el], k * .2, k * .13, { t, seed: S * 4 + 610, lod, rim: rimOf(S) }));
+    Hn.push(...arm([el, lerp2(el, w, .5, 0, -k * .02), w], k * .14, k * .085, { t, seed: S * 4 + 630, lod, twigs: 2, n: 9 }), ...hand(w, ang, len, { side: -S, bend: S * -9, t, seed: S * 3 + 640, lod, rim: { ...rimOf(-1, .008), at: 9 } }));
+    at[S < 0 ? "handL" : "handR"] = tip; log(S < 0 ? "L" : "R", sh, el, w, tip, k);
+    if (S > 0) sleeve = scrap(sh[0] + k * .1, sh[1] + k * .1, k * .3, { rot: -28, t, seed: 3 });
+  });
+  return { back: "", front: bk + tie(A, { shadow: [k * .008, k * .02, .4] }) + sleeve + (st.dress === false ? "" : scrap(x - k * .16, y + k * 1.12, k * .36, { rot: 8, t })), hands: tie(Hn, { shadow: [k * .01, k * .025, .45] }), arm: "", at };
+}
+const lerp2 = (a, b, u, dx = 0, dy = 0) => [lerp(a[0], b[0], u) + dx, lerp(a[1], b[1], u) + dy];
+export function rootHand(kind = "creepIn", o = {}) {
+  const { x = 0, y = 1050, k = 400, t = 0 } = o, u = clamp(o.u ?? 1), e = u * u * (3 - 2 * u);
+  if (kind === "reveal") {
+    // 25: only the headlight half and one hand come out of the black
+    const h = ladyHead({ ...o, y: y + (1 - e) * k * .03, flip: true, light: o.light ?? 1, dark: -1, trunk: o.trunk ?? false }), id = uid("rv"), hp = o.hand ?? [x + k * .42, y + k * .95], len = k * .5, w = [hp[0] + k * .1, hp[1] - len * .95], q = ([a, b]) => [x + a * k, y + b * k], edge = [[-.1, -1.4], [-.02, -.7], [-.09, -.4], [.0, -.1], [-.06, .2], [.05, .45], [-.02, .8], [.04, 1.6]].map(q), el = [w[0] + k * .34, w[1] + k * .1], hl = arm([[x + k * .8, y + k * 1.25], el, [lerp(el[0], w[0], .5), w[1] - k * .02], w], k * .17, k * .1, { t, seed: 660, rim: { side: 1, w: k * .01, a: .8 } }).concat(hand(w, 100, len, { side: 1, bend: 10, t, seed: 670 }));
+    log("L", [x + k * .8, y + k * 1.25], el, w, hp, k);
+    const veil = `<path d="${cr([...edge, q([-1.6, 1.6]), q([-1.6, -1.4])], true, .3)}" fill="${M.gap}" opacity="${R1(.86)}"/>`;
+    return { svg: `<g opacity="${R1(clamp(u * 4) * 10) / 10}">` + `<clipPath id="${id}"><path d="M${R1(x - k * 2)},${R1(y - k * 2)}h${R1(k * 4)}v${R1(k * 4)}h${R1(-k * 4)}z"/></clipPath><g clip-path="url(#${id})">${h.back}${h.front}${veil}</g>${tie(hl, { shadow: [k * .012, k * .03, .5] })}</g>`, light: h.light, at: { ...h.at, hand: hp } };
+  }
+  if (kind === "give") {
+    // 28: fine pale roots, soft; ends as the young woman's own arm (her short sleeve lies over `from`)
+    const a = o.from ?? [700, 900], b = o.to ?? [440, 1120], el = o.elbow ?? [lerp(a[0], b[0], .45), lerp(a[1], b[1], .5) + k * .16], dir = Math.atan2(b[1] - el[1], b[0] - el[0]) / D, L = k * .62, sgn = b[0] < a[0] ? -1 : 1, w = off(b, dir, -L * .52), id = uid("gv");
+    const fine = [0, 1, 2, 3, 4, 5].map((j) => { const C = spl([a, el, w], 8), P = Array.from({ length: 9 }, (_, i) => { const s = i / 8, c = C.at(C.L * s), n = C.at(C.L * Math.min(1, s + .02)), m = C.at(C.L * Math.max(0, s - .02)), l = Math.hypot(n[0] - m[0], n[1] - m[1]) || 1, v = Math.sin(s * 6.5 + j * 1.05) * lerp(k * .075, k * .05, s); return [c[0] - (n[1] - m[1]) / l * v, c[1] + (n[0] - m[0]) / l * v]; }); return strand(P, { w0: k * .055, w1: k * .036, n: 14, seed: j + 700, knots: 2, ik: k * .008, tone: j % 3 === 1 ? "near" : "pale", cap: 1 }); });
+    // the fingers lie across his wrist and turn in round it
+    const palm = hand(w, dir, L, { side: sgn, bend: sgn * lerp(-6, -34, e) * -1, spread: lerp(1.2, .55, e), t, seed: 720, tone: "pale" }), core = strand([a, el, w], { w0: k * .16, w1: k * .1, n: 9, seed: 699, knots: 1, ik: k * .012, tone: "near", cap: 1 });
+    log("give", a, el, w, off(w, dir, L), k);
+    return { svg: tie([core, ...fine], {}) + tie(palm, { shadow: [k * .008, k * .02, .3] }), at: { tip: off(w, dir, L), wrist: w, elbow: el } };
+  }
+  // 26: three root fingers feel in from the picture's edge, one after the other, the middle one first; then the heel of the hand
+  const S = o.right ? -1 : 1, L = [], l = k * 1.05; let tip = [x, y]; [0, -1, 1].forEach((i, j) => { const v = clamp(e * 1.35 - j * .17), a = i * 13, b = [x - S * k * .22, y + i * k * .15], len = l * [1, .82, .86][j], p = [b, [b[0] + S * len * .36, b[1] + (i * .05 - .05) * k], [b[0] + S * len * .72, b[1] + (i * .12 - .02) * k], [b[0] + S * len * 1.06, b[1] + (i * .15 + .16) * k]]; const q = feel(p, t, j + 740, k * .02); if (v <= .02) return; const s = strand(q, { w0: k * .15, w1: k * .02, pow: 1, g: Math.max(.24, v), n: 13, seed: j + 740, knots: 1, ik: k * .013, grain: 2, rim: { side: -1, w: k * .01, a: .5 } }); L.push(s); if (!j) tip = s.tip; const C = spl(q); [[.6, -1], [.74, 1], [.86, -1]].forEach(([c, sg], m) => { const gg = clamp((v - c) / (1 - c) * 1.2); if (gg < .05) return; const h = C.at(C.L * c); L.push(strand([h, [h[0] + S * k * .07, h[1] + sg * k * .05], [h[0] + S * k * .16, h[1] + sg * k * .05 + k * .05]], { w0: k * .03, w1: k * .005, g: gg, n: 6, seed: m + j * 5 + 760, ik: k * .008, hi: false })); }); });
+  const pv = clamp((e - .55) / .45); if (pv > 0) L.unshift(strand([[x - S * k * .4, y], [x - S * k * .1, y + k * .01], [x + S * k * .16 * pv, y]], { w0: k * .4, w1: k * .36, n: 6, seed: 780, knots: 0, ik: k * .013, cap: 1 }));
+  if (L.length) log("in", [x - S * k * 1.4, y + k * .2], [x - S * k * .8, y + k * .1], [x - S * k * .2, y], tip, k);
+  return { svg: tie(L, { shadow: [k * .015, k * .04, .4] }), at: { tip } };
+}
