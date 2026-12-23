@@ -6,7 +6,7 @@
 - Poll: Pa knew who ate the tail. / I'd tell it / I'd keep quiet
 - Other titles: Who's got my tailypo? / There never was any rabbit
 - Playlist: Folklore. Slot: 11:00-15:00 Berlin.
-- First comment (optional): The Tailypo is an old Appalachian tale. In most versions an old man eats the tail alone; the girl, the deal and the ending are ours.
+- First comment (optional): The hungry winter, the axe, the eaten tail and the three lost dogs are from the old Appalachian tale. Ada, the deal and the ending are ours.
 - Not back to back with The Wendigo or Black-Eyed Children (a North American night cabin, a thing at the door): two other videos between them.
 - YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
 - Cover: painted whole by Google's tool on the PC (design/cover-prompt.md), title written by the tail.
