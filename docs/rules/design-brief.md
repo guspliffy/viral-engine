@@ -43,6 +43,10 @@ and every video's review rounds update it (step 5).
    where, what is wrong, the concrete fix, and the guide section it breaks or `NEW`) and a last line `DESIGN: PASS` or
    `DESIGN: FIX <n>`. It is one check, not a loop: each side fixes its own items and the director confirms them with
    the measuring pass and a 12 fps strip of every held pose (guide A13). No second round.
+   The checker first puts every view together ONCE as a whole frame (set + people + creature + props at the plan's
+   numbers) in `proof/frames.mjs` and looks at that, not only at the sheets; the scene writers start from this file.
+   (After you, 23 Dec 2026: 7 blocking faults that no single sheet showed; no shot was rebuilt. Pattern:
+   `storyboards/series/legend/betobeto/proof/frames.mjs`.)
 4. **Design is its own gate:** no shot, board or builder task starts until the sheet has passed (PASS, or every
    item of the check fixed and confirmed by the director).
 5. **No guide edit per video** (Jonny, 4 Dec): the item counts (people and sets apart, `NEW` kinds named) go into
