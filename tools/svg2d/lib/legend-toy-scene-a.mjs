@@ -47,9 +47,9 @@ export function face(s) {
 export function floor(s) {
   const t = s.t, H = TH.room("FLOOR", t, s.room ?? {}), W = V.FLOOR, G = { x: 735, y: 905, len: 215, from: [1130, 915], ...s.footAt }, k = s.toy?.k ?? W.heads.toy.k, X = W.heads.toy.x, Y = W.heads.toy.y;
   const f = FT.foot("held", FT.spot(G, { t, glow: .6, rim: { a: .7 }, ...s.foot }));
-  const it = T.toyolFront({ ...W.heads.toy, t, coat: .55, cloth: false, bodyDark: .5, kneeL: [X - 1.0 * k, Y - .92 * k], kneeR: [X + 1.02 * k, Y - .92 * k], armL: { to: [G.x - 10, G.y + 68], hand: "hold", turn: 8, elbow: .9, holds: true }, armR: { to: [G.x + 122, G.y + 84], hand: "hold", turn: 172, elbow: .5, holds: true }, ...s.toy });
+  const it = T.toyolFront({ ...W.heads.toy, t, coat: .55, cloth: false, bodyDark: .72, footL: [X - .5 * k, Y + 1.02 * k], footR: [X + .56 * k, Y + 1.02 * k], kneeL: [X - 1.0 * k, Y - .92 * k], kneeR: [X + 1.02 * k, Y - .92 * k], armL: { to: [G.x - 10, G.y + 68], hand: "hold", turn: 8, elbow: .9, holds: true }, armR: { to: [G.x + 122, G.y + 84], hand: "hold", turn: 172, elbow: .5, holds: true }, ...s.toy });
   const hand = s.adiArm ? adiAt("reach", t, () => ({ k: 230, t, rim: { side: -1, a: .7 }, ...s.adiArm })).svg : "";
-  return cam(s.cam, H.out + H.back + PR.contact(X, 1235, 300, 42, .8) + it.back + it.armsBehind + it.head + H.mid + it.armsFront + it.under + f.foot + it.over + f.marks + hand + (s.marble ? PR.marble(s.marble.x, s.marble.y, s.marble.r, { ...s.marble, t }) : "") + H.front + H.light);
+  return cam(s.cam, H.out + H.back + PR.contact(X, 1222, 250, 30, .9) + it.back + it.armsBehind + it.head + H.mid + it.armsFront + it.under + f.foot + it.over + f.marks + hand + (s.marble ? PR.marble(s.marble.x, s.marble.y, s.marble.r, { ...s.marble, t }) : "") + H.front + H.light);
 }
 // ---------------------------------------------------------------- SIDE: 5
 export function side(s) {
@@ -132,7 +132,7 @@ const DRAW = {
       hands: [{ from: [-160, 1500], to: [lerp(480, -300, go2), lerp(1330, 1500, go2)], pose: "hold", ang: 0, bend: 1 }, (f) => ({ from: [1180, 420], to: [lerp(f.at.toes[4][0] + 6, 1330, go), lerp(f.at.toes[4][1] - 12, 420, go)], pose: "poke", ang: 135, bend: 1, side: -1 })] });
   },
   34(t, x) {
-    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(1.95, 1, p), at = [lerp(378, 540, p), lerp(1068, 960, p)], mx = 70 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), hold = sm(t, each, each + .12);
+    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(2.05, 1, p), at = [lerp(434, 540, p), lerp(1072, 960, p)], mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), hold = sm(t, each, each + .12);
     return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1]] },
       toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .3 + .07 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [FA.x - 12, FA.y + 40], hand: "hold", turn: 8, elbow: .3, len: 1.36, holds: true }, armR: { to: [FM.x + 20 + mx, FM.y + 55], hand: "hold", turn: 172, elbow: .3, len: 1.36, holds: true } },
       footAt: { x: FM.x + mx, from: [945 + mx, 1296] }, footAdiAt: { from: [135, 1296] }, foot: { drop: 1, state: 1 }, footAdi: { drop: 1 }, mom: { x: 938, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
