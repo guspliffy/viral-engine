@@ -1,20 +1,23 @@
 // Only in the mirror: THE DRIVER, whole man: movement base body (person(), reach(), scene()) + his head + the white towel. A2, 23 Dec 2026.
 // ============================== USAGE ==============================
 //   import * as DR from "./folklore/cast/bd-driver.mjs";      per frame: BD.resetIds(); DR.resetIds(); BD.mood("night"); then
-//   const d = DR.driver(pose, st)    -> { back, body, front, hands, at, notes }      draw: set.back, d.back, d.body, d.front, (steering wheel, dash), d.hands
+//   const d = DR.driver(pose, st)    -> { back, body, front, hands, at, notes }      draw: set.back, d.back, d.body, d.front, (steering wheel, dash, mirror), d.hands
+//        d.hands = hands + wrists (wheel), or the whole free forearm with the flying towel: it goes over wheel, dash and mirror. body holds the forearms too, so the dash may cover them
 //   st, all poses: x, y, k = head centre at rest + px per hh (default: the plan's view) | yaw = BODY (+ faces screen right) | headYaw headPitch headRoll = the head on top of the body
 //        expr look talk blink sweat tear grey wet t seed rim   = driverHead() (its own header) | lean 0..1 toward the wheel / camera | breath (default 1) | shrug 0..1
 //        dark 0..1 = he is a dark shape near the camera | past: (t) => ({ x, y, roll }) = the head's place earlier: hair and towel ends lag
 //        towel: "neck" (default in wheel, bust, profile, rear) | "none" (default outside) | belt 0..1 (default 1 in wheel) + beltFrom [x, y] = its anchor on the door post
+//        ride 0..1 = the towel ends swing with the taxi's shake (default 1 inside, 0 outside); sway: (t) => deg = a push of your own (a bend, the brake). lit "left" | "right". shirt, skin and light follow BD.mood()
 //        pressed 0..1 = three finger dents press into the shirt on his shoulder (screen left in front views); nobody is there
 //   poses  "wheel"     shots 1, 2, 11, 12, 20. st.hands [[x, y] screen left, [x, y] screen right] (default BP.TWIN.hands), steer deg (-15..15) carries the hands round the wheel
 //                      free: { do: "towel" | "eyes" | "pull", u 0..1 } his hand nearest the mirror leaves the rim and comes back:
+//                        the free move runs only while 0 < u < 1: before pull (u 0) and after towel (u 1) the SET draws the towel on the mirror; after pull the set draws it on the dash
 //                        towel (11, about 1.5 s): takes the towel from his neck, throws it up; at u .8 it lies spread over st.mirror (default the plan's), from there the set's towel takes over
 //                        eyes (20, about 1.8 s): wipes his eyes      pull (20, about 1.2 s): takes the towel off the mirror and drops it on the dash (st.dashAt [x, y])
 //          "bust"      FACE, TURN, SMALL, REVEAL: shoulders, collar, arms hang        "rear"  19: the same, big and dark
-//          "profile"   6, 16. mic 0..1 = the near hand lifts the microphone to his lips (put the prop at at.grip, angle at.gripAng); hands[1] = the wheel at the right edge
+//          "profile"   6, 16. mic 0..1 = the near hand lifts the microphone to his lips (draw the prop at at.grip, angle at.gripAng, BEFORE d.hands: the lobes close over it; it stands .25 k in front of his lips); yaw -90 turns the whole pose; hands[1] = the wheel at the right edge
 //          "stand"     22: feet on the ground, weight on one leg, near hand on st.dent [x, y]
-//          "behind"    28: over his shoulder. give 0..1 = he lifts his hand and lays it on st.reach [x, y]; step 0..1 = half a step nearer
+//          "behind"    28: over his shoulder. give 0..1 = he lifts his hand and lays it on st.reach [x, y] (default the plan's HAND.reach); his head is turned 24 deg less than his back (headYaw -24), so cheek, brow and moustache are seen; step 0..1 = half a step nearer
 //          "handsPast" 24: only the two forearms and hands from his own eyes. hands [[x, y], [x, y]], grip 0..1
 //   at = the head's at + { neck, shoulderL, shoulderR, wristL, wristR, gripL, gripR (HIS left / right), grip, gripAng, press, towel }
 //   DR.makeDriver(o) = the person for any move of the base (MOVES), o = { grey, wet, dark, towel }
@@ -213,7 +216,7 @@ export function driver(pose, st0 = {}) {
   }
   if (pose === "profile") { const m = o.mic ?? 0, mo = [o.x + (yaw < 0 ? -.6 : .6) * k, o.y + .56 * k], g = (yaw < 0 ? -1 : 1), lo = { p: W(o.x + g * .95 * k, o.y + 2.45 * k, .5), pose: "relax", aim: [g * .9, -.3, 0], palm: [0, -1, 0], swing: 10 }, hi = { p: W(mo[0], mo[1], .42), pose: "hold", aim: [-g * .25, .95, 0], palm: [-g * .3, 0, -1], swing: 14 }, near = g > 0 ? "R" : "L", far = near === "R" ? "L" : "R", h = o.hands?.[1] ?? [o.x + .72 * k, o.y + 1.52 * k]; set(near, track([[0, lo], [.55, { ...hi, p: W(o.x + g * .55 * k, o.y + 1.2 * k, .6) }], [1, hi]], clamp(m))); set(far, { p: W(h[0], h[1], -.35), pose: "rim", aim: [.5 * g, .8, 0], palm: [g, 0, 0], swing: 20 }); }
   if (pose === "stand") set("R", { p: W(o.dent[0], o.dent[1], .55), pose: "rest", aim: [-.85, -.12, .3], palm: [0, -1, .1], swing: 35 });
-  if (pose === "behind") { const sp = o.step ?? 0; yk = [sp * .26 * k, -sp * .05 * k + Math.sin(Math.PI * sp) * -.03 * k]; const s1 = px("shoulderR"), dn = { p: W(s1[0] + .2 * k, s1[1] + 2.0 * k, .25), pose: "relax", aim: [.15, -1, 0], palm: [-1, 0, 0], pole: [.5, -1, -.2] }, md = { p: W(lerp(s1[0], o.reach[0] - yk[0], .75), lerp(s1[1], o.reach[1], .55) + .55 * k, -.5), pose: "relax", aim: [.8, .1, -.4], palm: [-.4, -1, 0], pole: [.6, -1, 0] }, up = { p: W(o.reach[0] - yk[0], o.reach[1] - yk[1], -1.0), pose: "hold", aim: [.95, .22, -.2], palm: [0, .9, .3], pole: [.6, -1, .1] }; set("R", track([[0, dn], [.55, md], [1, up]], clamp(o.give ?? 1))); }
+  if (pose === "behind") { const sp = o.step ?? 0; yk = [sp * .26 * k, -sp * .05 * k + Math.sin(Math.PI * sp) * -.03 * k]; const s1 = px("shoulderR"), dn = { p: W(s1[0] + .2 * k, s1[1] + 2.0 * k, .25), pose: "relax", aim: [.15, -1, 0], palm: [-1, 0, 0], pole: [.5, -1, -.2] }, md = { p: W(lerp(s1[0], o.reach[0] - yk[0], .75), lerp(s1[1], o.reach[1], .55) + .55 * k, -.5), pose: "relax", aim: [.8, .1, -.4], palm: [-.4, -1, 0], pole: [.6, -1, 0] }, up = { p: W(o.reach[0] - yk[0], o.reach[1] - yk[1], -1.0), pose: "relax", aim: [.6, .8, -.2], palm: [0, .9, .3], pole: [.6, -1, .1] }; set("R", track([[0, dn], [.55, md], [1, up]], clamp(o.give ?? 1))); }
   // draw: body, arms, cloth on top of both, then the forearms once more for the layer over wheel and dash
   const L = P.draw(st, cam), a = solved(st), SKN = { f: C.skin, s: C.skinS, l: C.skinL }, ghost = { ...P, draw: (s, c) => ({ ...P.draw(s, c), lower: "", torso: "\u0001", headBack: "", headFront: "\u0001" }) }, R = scene([{ ...st, P: ghost }], [], cam);
   const seam1 = mixc(C.skinS, BINK, .6), mouth = mixc(C.skinS, BINK, .45), clean = (s) => s.replace(new RegExp(`<path d="[^"]*" fill="(?:${mouth}|${seam1})"[^>]*/>`, "g"), ""), ink = (s) => paintHands(inked(clean(s), k), C), [A0, A1, A2] = R.svg.split("\u0001").map(ink);
