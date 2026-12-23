@@ -1,0 +1,150 @@
+{
+ "_about": "Don't take the cross (Santa Compana, Galicia), folklore recipe A, 23 Dec 2026, v2 (after swipe review 1 + stranger check). Speakers: N the usual storyteller, I Iria (13), B her brother (17), D the dead (many as one). VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "I": {
+   "cast": "teen-girl"
+  },
+  "B": {
+   "cast": "teen-boy",
+   "style": "a friendly farm boy of seventeen, natural clear full voice"
+  },
+  "D": {
+   "cast": "deep-monster"
+  }
+ },
+ "say": {
+  "L120": "Ee-ree-ah? Why am I barefoot?",
+  "L220": "Ee-ree-ah? Why am I barefoot?"
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Don't take the cross. Not even from your brother.",
+   "low, close, a warning"
+  ],
+  [
+   "L103",
+   "N",
+   "Whoever takes it walks with the dead.",
+   "clear, matter of fact"
+  ],
+  [
+   "L104",
+   "D",
+   "It smells of the living.",
+   "slow, searching"
+  ],
+  [
+   "L204",
+   "D",
+   "It smells of the living.",
+   "slow, searching"
+  ],
+  [
+   "L108",
+   "B",
+   "I slept like a stone.",
+   "friendly, very tired"
+  ],
+  [
+   "L208",
+   "B",
+   "I slept like a stone.",
+   "friendly, very tired"
+  ],
+  [
+   "L110",
+   "I",
+   "Then I'll get rid of it.",
+   "angry, brave"
+  ],
+  [
+   "L210",
+   "I",
+   "Then I'll get rid of it.",
+   "angry, brave"
+  ],
+  [
+   "L112",
+   "N",
+   "But the cross is already back.",
+   "very plain"
+  ],
+  [
+   "L115",
+   "N",
+   "And that gives her an idea.",
+   "a little faster"
+  ],
+  [
+   "L118",
+   "I",
+   "Give it to me.",
+   "shaking, brave"
+  ],
+  [
+   "L218",
+   "I",
+   "Give it to me.",
+   "shaking, brave"
+  ],
+  [
+   "L119",
+   "N",
+   "And the foot holds.",
+   "relieved, astonished"
+  ],
+  [
+   "L120",
+   "B",
+   "Iria? Why am I barefoot?",
+   "awake, puzzled"
+  ],
+  [
+   "L220",
+   "B",
+   "Iria? Why am I barefoot?",
+   "awake, puzzled"
+  ],
+  [
+   "L122",
+   "N",
+   "Her foot stayed in the circle. Her hand didn't.",
+   "very plain, dark"
+  ],
+  [
+   "L123",
+   "N",
+   "He knows the trick doesn't work. He goes anyway.",
+   "quiet but full"
+  ],
+  [
+   "L124",
+   "B",
+   "Give it to me.",
+   "calm, loving"
+  ],
+  [
+   "L224",
+   "B",
+   "Give it to me.",
+   "calm, loving"
+  ],
+  [
+   "L125",
+   "N",
+   "One night he walks. One night she does. And neither of them dies.",
+   "simple, a little warm"
+  ],
+  [
+   "L126",
+   "N",
+   "Sixty years. And tonight is his turn.",
+   "slow, moved; the last words plain"
+  ]
+ ]
+}
