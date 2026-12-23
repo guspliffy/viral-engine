@@ -2,6 +2,7 @@
 import * as TU from "./legend-tu-look.mjs";
 import * as TR from "./legend-tu-props.mjs";
 import * as TH from "./legend-tu-hut.mjs";
+import * as TY from "./legend-tu-yard.mjs";
 import { snap } from "../../../storyboards/series/legend/doll-hut/tools/snap.mjs";
 import { readFileSync } from "node:fs";
 const root = new URL("../../../", import.meta.url).pathname, SH = "/mnt/project-files/videos/folklore-legend/doll-in-the-hut/sheets/", OUT = root + "out/tu-sets/";
@@ -15,5 +16,5 @@ let a = process.argv.slice(2); const opt = (n, d) => { const i = a.indexOf(n); i
 const add = (svg, label) => list.push({ svg, label });
 for (const q of a) { if (q === "props") for (const m of ["lamp", "ember"]) add(props(m), "props " + m); else if (q.startsWith("key")) add(key(q), q);
   else { const [v, m = "lamp", ...r] = q.split(":"), o = Object.fromEntries(r.map((z) => { const [k, x] = z.split("="); return [k, isNaN(+x) ? x : +x]; }));      // VIEW:mood:stage=2:open=.5
-    add(frame(m, () => { const R = TH.hut(v, { t: 1.3, ...o }); const z = R.back + R.table + R.things + R.front + R.light; kb = Math.round(z.length / 1024); return z; }), q + " set"); list.at(-1).label += kb + "KB"; } }
+    add(frame(m, () => { const R = TY.VIEW_NAMES().includes(v) ? { table: "", things: "", ...TY.yard(v, { t: 1.3, ...o }) } : TH.hut(v, { t: 1.3, ...o }); const z = R.back + R.table + R.things + R.front + R.light; kb = Math.round(z.length / 1024); return z; }), q + " set"); list.at(-1).label += kb + "KB"; } }
 await snap(list, out, { w, cols, ...(crop ? { crop: crop.split(",").map(Number) } : {}) }); console.log(out, list.map((l) => l.label + " " + Math.round(l.svg.length / 1024) + "KB").join(" | "));
