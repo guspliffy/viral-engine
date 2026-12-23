@@ -54,12 +54,23 @@ const SHEETS = {
     facev({ expr: "calmEyesOpen" }, "face, awake (4)", 1260, 420, 560); facev({ expr: "hush", hush: 1, look: [-.8, 0] }, "face, hush", 1680, 660, 980); facev({ expr: "calmEyesOpen", hush: .5, look: [-.8, 0] }, "hush .5", 0, 400, 560, 980); facev({ expr: "hush", hush: 1, talk: .7, look: [-.8, 0] }, "hush, talks", 400, 400, 560, 980);
     await sheet("mama-lying", 2340, 1540, s, +(process.env.MAX ?? 1200));
   },
+  async motion() {
+    TY.mood("lamp"); const w = 150, N = 14, e = (a, b, t) => H.sm(a, b, t); let s = "", y = 0;
+    const row = (h, name, vb, fn) => { for (let i = 0; i < N; i++) s += cell(i * w, y, w, h, fn(i / 12, i), i ? "" : name, vb); y += h; };
+    row(240, "4: hush, 12 fps", [80, 330, 1000, 1600], (t) => { const r = mamaLying("face", { t, look: [-.9 * e(0, .15, t), 0], yaw: 10 - 12 * e(.1, .5, t), expr: { from: "calmEyesOpen", to: "hush", u: e(.3, .7, t) }, hush: e(.35, .95, t), pitch: 5 * Math.sin(Math.PI * clamp((t - .9) / .3)), blink: H.sm(.1, .16, t) * (1 - H.sm(.2, .3, t)) }); return `<rect width="1080" height="1920" fill="${M.sheet}"/>` + r.svg; });
+    row(200, "11: turns her head away", [690, 860, 430, 560], (t) => { const r = mamaLying("bed", { t, state: 1, expr: { from: "calmEyesOpen", to: "shutTight", u: e(.7, 1, t) }, look: [e(0, .15, t), 0], yaw: 40 * e(.12, .7, t) }); return `<rect width="1080" height="1920" fill="${M.sheet}"/>` + r.svg; });
+    row(170, "11: back under the cloth, then pulled out", [300, 1000, 700, 560], (t) => { const u = t < .5 ? 1 - e(0, .45, t) : e(.55, 1.1, t); return F.foot("held", F.spot(TP.VIEWS.BED.footMom0, { t, out: u, dots: 3, state: 1, curl: .6 * (1 - u) })).svg + `<path d="M800 1000Q760 1250 830 1560H1400V1000Z" fill="${M.q3}" stroke="${E.ink}" stroke-width="6"/>`; });
+    row(200, "30: his foot, out, back, out, toes curl", [120, 940, 560, 580], (t, i) => { const u = i < 5 ? e(0, .35, t) : i < 7 ? 1 - e(.38, .55, t) : e(.6, 1, t); return F.foot("out", { t, out: u, curl: i < 7 ? .2 : e(.8, 1.05, t), edge: [[250, 900], [290, 1500]] }).svg + `<path d="M250 900L290 1500H-400V900Z" fill="${M.q3}" stroke="${E.ink}" stroke-width="6"/>`; });
+    row(150, "the drop trembles, 34: she swallows", [330, 980, 200, 200], (t) => F.foot("held", F.spot(TP.VIEWS.BED.footMom0, { t, drop: 1, tremble: 1 })).svg);
+    row(230, "stands and turns her head", [0, 0, 150, 230], (t) => { const h = bust({ x: 72, y: 90, k: 150, t, yaw: -35 + 75 * e(.1, .7, t), look: [e(0, .12, t) * 1.6 - .8, 0], blink: H.sm(.15, .25, t) * (1 - H.sm(.3, .42, t)), expr: { from: "warm", to: "laugh", u: e(.75, 1, t) }, past: (q) => ({ x: 72 + 30 * e(.1, .7, q) }) }); return h; });
+    await sheet("mama-motion", N * w, y, s, +(process.env.MAX ?? 1200));
+  },
   // the real pictures: room (C), creature (A), blanket + bowl (D), Mama and the feet
   async scene() {
     const TH = await import("../../legend-toy-house.mjs"), PR = await import("../../legend-toy-props.mjs"), T = await import("./toyol.mjs"), V = TP.VIEWS; let s = "", i = 0;
     const put = (name, svg) => { s += cell(i * 440, 0, 440, 780, svg, name, [0, 0, 1080, 1920]); i++; };
     const inBed = (last, mood, fo, mo) => { TY.mood(mood); const H = TH.room("BED", 1, { lamp: 1 }), B = V.BED, F0 = last ? B.footMomLast : B.footMom0, m = mamaLying("bed", { t: 1, ...mo, rim: { side: 1, a: .7 } }), f = F.foot(last ? "heldLast" : "held", F.spot(F0, { t: 1, rim: { a: .8 }, glow: .7, ...fo })), z = last ? B.toyLast : B.toyFrame0;
-      const it = T.toyolFront({ ...z, coat: .55, jaw: .7, t: 1, armL: { to: [f.at.sole[0] - 40, f.at.sole[1] + 40], hand: "hold" }, armR: { to: [f.at.ankle[0] + 40, f.at.ankle[1] + 40], hand: "hold" } }), cv = PR.cover("BED", "mom", { from: F0.from }), pick = (c, n) => typeof c === "string" ? (n === "front" ? c : "") : c[n] ?? "";
+      const it = T.toyolFront({ ...z, coat: .55, jaw: .7, t: 1, armL: { to: [f.at.sole[0] - 40, f.at.sole[1] + 40], hand: "hold" }, armR: { to: [f.at.ankle[0] + 40, f.at.ankle[1] + 40], hand: "hold" } }), cv = PR.cover("BED", "mom", { from: +(process.env.FROM ?? 228) }), pick = (c, n) => typeof c === "string" ? (n === "front" ? c : "") : c[n] ?? "";
       const a = last ? F.foot("heldLast", F.spot(B.footAdiLast, { who: "adi", drop: 1, t: 1 })) : null;
       return H.out + H.back + it.back + it.armsBehind + it.head + H.mid + m.back + m.front + it.armsFront + it.under + f.foot + (a ? a.foot + a.marks : "") + pick(cv, "back") + pick(cv, "front") + m.hands + it.over + f.marks + H.front + H.light + TY.grade() + TY.vignette(); };
     put("BED, frame 0", inBed(false, "lamp", { drop: 1 }, { expr: "asleep" })); put("BED, three dots", inBed(false, "cold", { dots: 3, state: 1 }, { state: 1, yaw: 34, expr: "calmEyesOpen" })); put("BED, last", inBed(true, "lamp", { drop: 1, state: 1 }, { turn: true, state: 1 }));

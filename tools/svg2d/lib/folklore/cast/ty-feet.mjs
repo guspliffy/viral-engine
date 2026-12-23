@@ -50,7 +50,7 @@ const V = {
 // THE DROP: a full round bead that sits on the skin
 export function drop(x, y, r, o = {}) {
   const t = o.t ?? 0, tr = (o.tremble ?? .5), a = o.a ?? 1, q = 1 + .022 * tr * Math.sin(t * 23), h = r * 1.02 / q, w = r * q, lean = .05 * tr * Math.sin(t * 17 + 1) * r, cy = y - h * .82, P = (u, v) => [x + u * w + lean * (1 - v) * .5, cy + v * h];
-  const d = path([P(0, -1), P(.56, -.84), P(.94, -.4), P(1, .12), P(.8, .6), P(.42, .86), P(0, .93), P(-.42, .86), P(-.8, .6), P(-1, .12), P(-.94, -.4), P(-.56, -.84)]), lw = clamp(r * .12, 2.4, 6.5);
+  const d = path([P(0, -1), P(.56, -.84), P(.94, -.4), P(1.01, .16), P(.87, .6), P(.5, .84), P(0, .9), P(-.5, .84), P(-.87, .6), P(-1.01, .16), P(-.94, -.4), P(-.56, -.84)]), lw = clamp(r * .12, 2.4, 6.5);
   let s = fillP(path([[x - w * .82, y - r * .06], [x - w * .3, y + r * .2], [x + w * .34, y + r * .23], [x + w * .98, y - r * .02], [x + w * .4, y - r * .22], [x - w * .4, y - r * .22]]), E.bloodD, .6);     // its shadow on the skin
   s += fillP(d, E.blood) + clipped(d, fillP(path([P(-1.1, .15), P(-.7, .42), P(0, .58), P(.6, .3), P(.86, -.3), P(1.2, -.3), P(1.2, 1.2), P(-1.1, 1.2)]), mix(E.blood, E.bloodD, .62)) + stroke([P(-.62, .5), P(-.2, .72), P(.3, .7), P(.68, .38)], r * .17, E.bloodL, .75));
   s += line(d, lw, mix(E.bloodD, E.ink, .55));
@@ -97,7 +97,7 @@ function one(view, st) {
   const root = view === "side" ? "" : stroke(sample(v.toes.map(([bx, by], i) => W([bx + (i ? -.01 : -.03), by + (i ? .05 : .075)])).concat([W([v.toes[4][0] + .03, v.toes[4][1] + .02])]), 3), .012 * len, mix(SK.s, E.ink, .08), .7);     // the crease under the toes
   const toes = [4, 3, 2, 1, 0].map((i) => toeArt[i]).join("");
   // ---- dots and the drop ----
-  const n = st.dots ?? 0, dr = clamp(st.drop ?? 0), T0 = tips[0], sit = (() => { const best = [-.9, -.6, -.3, 0, .3, .6, .9].map((b) => T0.X(Math.sqrt(1 - b * b * .92), b)).reduce((a, b) => (b[1] < a[1] ? b : a)); return [lerp(best[0], T0.top[0], .35), best[1] + .045 * len]; })(), rD = .114 * len * (view === "front" ? .8 : view === "side" ? .8 : 1) * (adi ? .96 : 1);
+  const n = st.dots ?? 0, dr = clamp(st.drop ?? 0), T0 = tips[0], sit = (() => { const best = [-.9, -.6, -.3, 0, .3, .6, .9].map((b) => T0.X(Math.sqrt(1 - b * b * .92), b)).reduce((a, b) => (b[1] < a[1] ? b : a)); return [lerp(best[0], T0.top[0], .35), best[1] + .068 * len]; })(), rD = .114 * len * (view === "front" ? .8 : view === "side" ? .8 : 1) * (adi ? .96 : 1);
   let marks = ""; for (let i = 0; i < 5; i++) { if (i === 0 && dr > .02) continue; const a = clamp(n - i); if (a > 0) { const T = tips[i], p = view === "side" ? T.X(.45, -.35) : T.X(.22, -.06); marks += dot(p[0], p[1], T.r * (i ? .46 : .36), a, i * 3 + 1); } }
   const fall = st.dropFall ?? 0; if (dr > .02) marks += drop(sit[0], sit[1] + .9 * len * fall * fall, rD * sm(0, 1, dr) ** .6, { t, tremble: (st.tremble ?? .5) * (fall ? 0 : 1) });
   const AT = { bigToe: sit, drop: [sit[0], sit[1] - rD * .8], toes: tips.map((q) => q.X(.22, -.06)), heel: W([-.02, .48]), ankle: A, sole: W([-.12, .1]), instep: top[2], legEnd: from, dir: Math.atan2(d[1], d[0]) / D };

@@ -5,6 +5,7 @@
 //     -> { back (hair on the pillow), front (body + head), hands (last, over blanket and props), svg (all), at: { blanket: [[x, y] left, [x, y] right] (where the blanket's upper edge lies), hand, head: the head's own at, hip } }
 //   Order: pillow (D) -> back -> front -> blanket (D) from at.blanket down -> ty-feet leg and foot -> hands.
 //   poses  bed      BED: on her back, seen from the foot end. turn 0 = on her back; turn: true = shot 34: turned to the wall (screen right), shoulder up, hand grips the blanket at her chin, expr shutTight by itself; hold 0..1 = she holds her breath, swallow 0..1.
+//                   Blanket: PR.cover("BED", "mom", { from: 228 }) leaves her whole face and the collar free (the default 198 covers her chin and mouth).
 //                   For 9 / 11 (she turns her face away) move only yaw: { yaw: 0 .. 45 }.
 //          side     SIDE 5, 19, 20, 28: lengthwise, head left in profile, face up. arm: "rest" (hand on the belly) | "hang" (over the edge of the bed, at.hand near TP armHang) | 0..1 between them; sway 0..1 = the hanging hand swings a little.
 //          face     MAMA 4: from above on the pillow. hush 0..1 = the finger comes from below up to her lips (start it 0.4 s after her eyes move; ease it yourself).
@@ -57,14 +58,14 @@ function bed(o) {
     const body = [P(-.17, .58), P(-.42, .68), P(-.66, .82), P(-.8, 1.08), P(-.86, 1.45), P(-.8, 1.95, 1), P(.8, 1.95, 1), P(.86, 1.45), P(.8, 1.08), P(.66, .82), P(.42, .68), P(.17, .58)];
     f += cloth([...body, P(0, .72)], F, M.blouse, fillP(path([P(.3, .6), P(.52, .95), P(.5, 1.4), P(.46, 2), P(1, 2), P(1, .7)]), M.blouseD, .5) + fillP(path([P(-.8, 1.0), P(-.62, 1.12), P(-.56, 1.95), P(-.95, 1.95)]), M.blouseD, .32) + stroke([P(-.5, .98), P(-.55, 1.3), P(-.52, 1.7)], .024 * k, M.blouseD) + stroke([P(.52, .98), P(.57, 1.3), P(.54, 1.7)], .024 * k, M.blouseD) + stroke([P(-.62, .84), P(-.42, .73), P(-.24, .66)], .05 * k, M.blouseL, .8) + stroke([P(0, 1.02), P(.01, 1.4), P(0, 1.9)], .018 * k, M.blouseD), lw);
     f += collar(P, k, SK, [[-.13, .84], [.0, 1.04], [.13, .84]], [[-.17, .6], [.17, .6]], lw);
-    at = { blanket: [P(-.95, 1.2), P(.95, 1.2)], hip: P(0, 2.2), hand: P(-.6, 1.4) };
+    at = { blanket: [P(-.95, 1.15), P(.95, .75)], hip: P(0, 2.2), hand: P(-.6, 1.4) };
   } else {     // on her side, back to the middle of the room, face to the wall
     const sw = .012 * clamp(o.swallow ?? 0), body = [P(-.1, .42), P(-.3, .56), P(-.56, .74), P(-.7, 1.02), P(-.74, 1.45), P(-.7, 1.95, 1), P(.78, 1.95, 1), P(.74, 1.3), P(.62, .92), P(.42, .7), P(.22, .56)];
     const nk = path([P(-.2, .2, 1), P(-.2, .62, 1), P(.24, .7 + sw, 1), P(.2, .3, 1)]); f += fillP(nk, SK.s) + inkP(nk, lw);
     f += cloth(body, F, M.blouse, fillP(path([P(-.2, .5), P(-.5, .9), P(-.52, 1.95), P(-.95, 1.95), P(-.95, .6)]), M.blouseD, .4) + fillP(path([P(.34, .6), P(.44, 1.05), P(.5, 1.95), P(1, 1.95), P(1, .6)]), M.blouseD, .55) + stroke([P(-.5, .76), P(-.32, .64), P(-.14, .56)], .05 * k, M.blouseL, .8), lw);
     f += brush(sample([P(-.14, .48), P(.02, .62), P(.24, .64)], 4), Array(9).fill(.07 * k + lw * 1.7)) + brush(sample([P(-.14, .48), P(.02, .62), P(.24, .64)], 4), Array(9).fill(.07 * k), M.blouseL);
-    const grip = .01 * Math.sin(t * 7) * hold, A = arm(P(-.36, .98), P(-.02, 1.6), P(.42, 1.1 + grip), k, { bare: true, state: o.state, pose: "fist", side: -1, aim: -50, w0: .22, name: "L", fore: .6, shade: "R" }); f += A.sleeve; hands = A.handSvg;
-    at = { blanket: [P(-.95, 1.08), P(.95, .98)], hip: P(-.1, 2.2), hand: A.hand.at.grip };
+    const grip = .01 * Math.sin(t * 7) * hold, A = arm(P(-.36, .98), P(-.02, 1.6), P(.5, .86 + grip), k, { bare: true, state: o.state, pose: "fist", side: -1, aim: -68, w0: .22, name: "L", fore: .6, shade: "R" }); f += A.sleeve; hands = A.handSvg;
+    at = { blanket: [P(-.95, 1.0), P(.95, .6)], hip: P(-.1, 2.2), hand: A.hand.at.grip };
   }
   return { head, body: f, hands, at };
 }
