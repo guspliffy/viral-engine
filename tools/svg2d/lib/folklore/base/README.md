@@ -16,13 +16,27 @@ svg += scene(f.people, f.solids, cam).svg;
 |---|---|
 | `figure.mjs` | camera, body rings, `reach()` (hand to a point), `scene()` (draws everybody, sorts the arms) |
 | `limbs.mjs` | the one sleeve and the one simple hand |
-| `moves.mjs` | `stand`, `pot`, `give`, `table`, `hug`; options at the top of the file |
-| `solids.mjs` | table, stool, pot, bowl: things with a real volume that hands can touch |
+| `moves.mjs` | `MOVES` = every move below; itself `stand`, `pot`, `give`, `table`, `hug`; options at the top of each file |
+| `moves-ground.mjs` | `walk`, `run`, `kneel`, `crawl`, `stairs`, `fall`, `crouch`, `sitFloor`, `bedEdge` |
+| `moves-pair.mjs` | `handInHand`, `hugKneel`, `hugAdults`, `touch` (shoulder, cheek), `carry`, `pull` |
+| `moves-things.mjs` | `drink`, `eat`, `candle`, `lantern`, `match`, `comb`, `cut`, `door`, `blanket` |
+| `solids.mjs` | table, stool, pot, bowl, stairs, bed, door, blanket: things with a real volume that hands can touch |
+| `things.mjs` | small things for one hand: cup, spoon, candle, lantern, match, comb, knife; `flame()` |
+| `skirt.mjs` | a skirt that follows the knees |
 | `people/` | one file per person; colours are options |
 | `cases.mjs` | the list `basecheck.mjs` runs: every new move and person gets a line here |
 
 **Check:** `node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]` looks at a move from 12 sides: THROUGH (arm inside a body), LAYER (no right place in the pile), MISS (hand does not reach), SLIDE (planted foot moves), FLOOR, POP (joint jumps). It must be clean. It does not see drawing faults (a cut sleeve, a notch), so also look at strips at full size, at 15 pictures a second where arms cross.
 
-**Board with all moves:** `tools/svg2d/scenes/movement-base-board.mjs`.
+**Boards with all moves:** `tools/svg2d/scenes/movement-base-board.mjs` (first five) and `movement-base-board-2.mjs` (the rest); `showreel.mjs` turns a list of shots into such a board.
+
+**Two people and a child:** heads pass side by side, faces turned away from each other; never nose to nose.
 
 **A new person:** copy the nearest file in `people/`, change proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
+
+## When you write a move
+- `f = move.at(t)` gives `{ people, solids, track }`. `track` = where a walking person is, for the camera. `move.fast: true` = only sudden jumps count as POP, not speed. `move.locked(view)` = views (camera yaw) in which this move must not be shown.
+- `reach(st, "L" | "R", point, { aim, palm, pose, swing })`: `swing` turns the elbow out. Where the arm hangs nearly straight, name the way of the elbow with `pole: [out, up, front]`, or it snaps. `within(st, S, reach)` stops a hand softly where the arm ends.
+- `blendReach(st, S, from, to, u, { via, arc, aimVia })` moves a hand; `aimVia` is needed when the fingers turn right round on the way.
+- A thing in one hand: `{ ...thing, by: "dad.R" }`. It is drawn directly under that hand and can never slip out. Big things (cup, pot, bowl) stay normal solids and are sorted by depth.
+- `st.on = bed.seat` for who sits on a bed, `bed.flat` for who lies in it; `st.covered = true` leaves out the legs under a blanket.

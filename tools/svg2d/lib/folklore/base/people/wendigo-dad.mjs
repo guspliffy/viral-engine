@@ -5,7 +5,7 @@ import { dadHead } from "../../cast/wen-dad-head.mjs";
 import { propOf, lerp, clamp, add, sub, mul, mv, unit } from "../../../kit/skeleton.mjs";
 import { smoothRings, torsoRings, solved, skinOfRings, chainHulls, blob, footSvg, legRings, plaid, plaidArm } from "../figure.mjs";
 import { taperLine, lineW, mixc, path, INK, f1 } from "../limbs.mjs";
-import { ringPts, neck, headArt, towards } from "./kate.mjs";
+import { ringPts, neck, headArt, waistband } from "./kate.mjs";
 
 const COL = { shirt: "#c23c36", shirtD: "#7e2836", bar: "#42203a", brace: "#c98c50", braceD: "#86563c", trousers: "#4a3040", trousersD: "#2e1e34", boot: "#5a3626", bootD: "#38201c", sole: "#2a1a1c", patch: "#3f72b4", skin: "#cb8450", skinS: "#96543c", skinL: "#e6a468" };
 export const DAD_PROP = { H: 6.55, hip: 3.3, knee: 1.75, ankle: 0.26, shoulder: 5.02, neck: 5.24, head: 6.04, sw: 0.56, hw: 0.24, ua: 1.12, fa: 1.0, hand: 0.56, foot: 0.72, hunch: 0 };
@@ -35,8 +35,8 @@ export function makeDad(o = {}) {
       const body = blob(chainHulls(T.map((r) => ringPts(r, cam))), shirt, cam, plaid(S, c.bar, { nu: 11, nv: 9 }) + shade + (but ? taperLine(but, w * 0.6) : "") + btn + straps);
       const nk = neck(st, cam, skin, 0.185), col = collar(st, cam, T, n, S, shirt, skin, c, w), h = headArt(st, cam);
       // belt line: the shirt goes into the trousers
-      const wr = [{ c: add(T[0].c, mv(s.Rl, [0, -0.05, 0])), a: mul(T[0].a, 1.08), b: mul(T[0].b, 1.08) }, { c: add(T[0].c, mv(s.Rl, [0, 0.05, 0])), a: mul(T[0].a, 1.06), b: mul(T[0].b, 1.06) }], belt = blob(chainHulls(wr.map((r) => ringPts(r, cam))), tr, cam, "", { sh: 0.03, w: w * 0.9 });
-      return { lower: LL[ord[0]].svg + LL[ord[1]].svg, lowerSets: [LL.L.R, LL.R.R], lowerOver: lap || away, torso: away ? nk + col.back + col.front + belt + body : col.back + (towards(s, cam) ? belt : "") + (col.open ? body + nk : nk + body) + (towards(s, cam) ? "" : belt) + col.front, headBack: h.back, headFront: h.front, at: h.at };
+      const wr = [{ c: add(T[0].c, mv(s.Rl, [0, -0.05, 0])), a: mul(T[0].a, 1.08), b: mul(T[0].b, 1.08) }, { c: add(T[0].c, mv(s.Rl, [0, 0.05, 0])), a: mul(T[0].a, 1.06), b: mul(T[0].b, 1.06) }], belt = waistband(wr[0], wr[1], tr, cam, w * 0.9);
+      return { lower: LL[ord[0]].svg + LL[ord[1]].svg, lowerSets: [LL.L.R, LL.R.R], lowerOver: lap || away, torso: away ? nk + col.back + col.front + belt + body : col.back + (col.open ? body + nk : nk + body) + belt + col.front, headBack: h.back, headFront: h.front, at: h.at };
     },
   };
   function patchArt({ C, H, upper }) {

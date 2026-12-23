@@ -87,8 +87,15 @@ export function skinOfRings(R, cam) {   // R = world rings, ordered along the bo
     for (let j = 0; j <= n; j++) { const v = j / n, i = lerp(i0, i1, v), s = span(fa(v), fb(v), i); if (!s || s[1] - s[0] < min) continue; A.push(pt(s[0], i)); B.push(pt(s[1], i)); if (j === 0 || j === n) { const M = []; for (let q = 1; q < 6; q++) M.push(pt(lerp(s[0], s[1], q / 6), i)); if (j === 0) A.unshift(...M.reverse()); else B.push(...M.reverse()); } }
     return A.length > 1 && B.length > 1 ? poly([...A, ...B.reverse()]) : "";
   };
+  // the same patch as one form made of its rows: stays whole where the body folds (deep crouch, lap), where the outline of patch() would cross itself
+  const strip = (a, b, i0, i1, n = 8, cut = false) => {   // cut = leave out the rows inside a fold (marks on the cloth; a form needs them)
+    const fa = typeof a === "function" ? a : () => a, fb = typeof b === "function" ? b : () => b, E = [[]], e = 0.6;
+    const folded = (f, i) => { const p = (z) => clamp(z, 0, X.length - 1), lo = p(i - e), hi = p(i + e), d = sub(p3(f, hi), p3(f, lo)), c = sub(at(hi).c, at(lo).c); return dot(d, c) < 0.35 * dot(c, c); };
+    for (let j = 0; j <= n; j++) { const v = j / n, i = lerp(i0, i1, v), s = span(fa(v), fb(v), i); if (!s) continue; if (cut && folded((s[0] + s[1]) / 2, i)) { E.push([]); continue; } E.at(-1).push(Array.from({ length: 7 }, (_, q) => pt(lerp(s[0], s[1], q / 6), i))); }
+    return E.map((q) => (q.length > 1 ? chainHulls(q).join("") : "")).join("");
+  };
   const line = (L, min = 0.08) => { const o = []; for (const [phi, i] of L) if (seen(phi, i) > min) o.push(pt(phi, i)); return o.length > 1 ? o : null; };
-  return { at, p3, pt, seen, span, patch, line, n: R.length - 1 };
+  return { at, p3, pt, seen, span, patch, strip, line, n: R.length - 1 };
 }
 // checks of a cloth: long bars at fixed angles, cross bars at fixed heights
 export function plaid(S, col, o = {}) {

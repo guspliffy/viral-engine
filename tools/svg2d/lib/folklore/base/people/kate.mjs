@@ -5,7 +5,7 @@ import { kateHead } from "../../cast/dul-heads.mjs";
 import { propOf, lerp, clamp, add, sub, mul, len, unit, mv } from "../../../kit/skeleton.mjs";
 import { smoothRings, torsoRings, solved, skinOfRings, chainHulls, blob, footSvg, cross } from "../figure.mjs";
 import { skirtRings } from "../skirt.mjs";
-import { taperLine, lineW, mixc, path, INK, f1 } from "../limbs.mjs";
+import { taperLine, lineW, mixc, path, INK, f1, uid } from "../limbs.mjs";
 
 const COL = { dress: "#46689e", dressD: "#2a3f70", dressL: "#7096c4", apron: "#f4e2c2", apronD: "#bfa49c", sprig: "#3f6aa0", skin: "#f7bd8e", skinS: "#d98c66", skinL: "#ffd6a8" };
 const L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -24,14 +24,14 @@ export function makeKate(o = {}) {
     draw(st, cam) {
       const s = solved(st), { J } = s, k = cam.k, w = lineW(k), T = torsoRings(st), S = skinOfRings(T, cam), n = S.n, K = skirtRings(st, this.skirt), Q = skinOfRings(K, cam), m = Q.n;
       // skirt, apron, band, bow
-      const folds = [-150, -115, 115, 150, 78, -78].map((f) => Q.patch((v) => f + 1 - 5 * v, (v) => f + 2 + 7 * v, m * 0.2, m, 6)).join("");
-      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = (lap ? cam.z(mv(s.Rl, [0, 0, 1])) < -0.35 : Q.seen(0, m * 0.4) < -0.56) ? "" : Q.patch(-62, 62, lap ? m * 0.16 : 0, m * 0.8, 8, lap ? 18.6 : 30);
+      const folds = [-150, -115, 115, 150, 78, -78].map((f) => Q.strip((v) => f + 1 - 5 * v, (v) => f + 2 + 7 * v, m * 0.2, m, 14, true)).join("");
+      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = (lap ? cam.z(mv(s.Rl, [0, 0, 1])) < -0.35 : Q.seen(0, m * 0.4) < -0.56) ? "" : Q.strip(-62, 62, 0, m * 0.8, 12);
       let sprig = "", dots = ""; for (let i = 0; ap && i < 10; i++) { const f = -56 + i * 112 / 9, y = m * 0.755; if (Q.seen(f, y) < 0.2) continue; const p = Q.pt(f, y), q = Q.pt(f + 4.2, y - 0.26), r = Q.pt(f - 4.2, y - 0.26), u = Q.pt(f, y - 0.42), e = Q.pt(f + 5.6, m * 0.7); for (const z of [q, r, u]) sprig += `M${f1(p[0])} ${f1(p[1])}L${f1(z[0])} ${f1(z[1])}`; dots += `M${f1(u[0])} ${f1(u[1] - 0.045 * k)}h.1M${f1(e[0])} ${f1(e[1] - 0.02 * k)}h.1`; }
-      const inner = `<path d="${folds}" fill="${c.dressD}" opacity=".6"/>` + (ap ? `<path d="${ap}" fill="${c.apron}" stroke="${INK}" stroke-width="${f1(w * 0.9)}" stroke-linejoin="round"/><path d="${Q.patch((v) => 26 + 4 * v, (v) => 32 + 14 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".5"/><path d="${Q.patch((v) => -24 - 4 * v, (v) => -19 + 2 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".4"/>` : "") + `<path d="${sprig}" stroke="${c.sprig}" stroke-width="${f1(0.034 * k)}" stroke-linecap="round" fill="none"/><path d="${dots}" stroke="${c.sprig}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>`
+      const inner = `<path d="${folds}" fill="${c.dressD}" opacity=".6"/>` + (ap ? `<path d="${ap}" fill="${INK}" stroke="${INK}" stroke-width="${f1(w * 1.8)}" stroke-linejoin="round"/><path d="${ap}" fill="${c.apron}"/><path d="${Q.strip((v) => 26 + 4 * v, (v) => 32 + 14 * v, m * 0.05, m * 0.8, 14, true)}" fill="${c.apronD}" opacity=".5"/><path d="${Q.strip((v) => -24 - 4 * v, (v) => -19 + 2 * v, m * 0.05, m * 0.8, 14, true)}" fill="${c.apronD}" opacity=".4"/>` : "") + `<path d="${sprig}" stroke="${c.sprig}" stroke-width="${f1(0.034 * k)}" stroke-linecap="round" fill="none"/><path d="${dots}" stroke="${c.sprig}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>`
         ;
       const zs = (a) => cam.z(J["ankle" + a]), feet = ["L", "R"].sort((a, b) => zs(a) - zs(b)).map((q) => footSvg(st, q, cam)).join("");
       const E = K.map((r) => ringPts(r, cam)), sk = blob(chainHulls(E), dress, cam, inner);
-      const wr = [{ ...K[0], c: add(K[0].c, mul(unit(sub(K[0].c, K[1].c)), 0.06)) }, { ...K[0], c: add(K[0].c, mul(unit(sub(K[1].c, K[0].c)), 0.07)) }].map((r) => ({ ...r, a: mul(r.a, 1.04), b: mul(r.b, 1.05) })), band = blob(chainHulls(wr.map((r) => ringPts(r, cam))), apron, cam, "", { sh: 0.03, w: w * 0.9 });
+      const wr = [{ ...K[0], c: add(K[0].c, mul(unit(sub(K[0].c, K[1].c)), 0.06)) }, { ...K[0], c: add(K[0].c, mul(unit(sub(K[1].c, K[0].c)), 0.07)) }].map((r) => ({ ...r, a: mul(r.a, 1.04), b: mul(r.b, 1.05) })), band = waistband(wr[1], wr[0], apron, cam, w * 0.9);
       // the bow behind her: loops and two tails that hang from the band
       const B = Q.p3(180, 0.25), bz = cam.dir(mv(s.Rl, [0, 0, -1])), bs = cam.px(B), sd = cam.dir(mv(s.Rl, [1, 0, 0]))[0], swing = (st.sway ?? 0) * 0.05, bw = (x, y) => [bs[0] + ((bz[0] * 0.08) + x) * k, bs[1] + y * k], wd = 0.35 + 0.65 * Math.abs(sd);
       const tail = (q) => path([bw(q * 0.02, 0.02), bw((q * 0.09) * wd + swing + bz[0] * 0.05, 0.28), bw((q * 0.17) * wd + swing + bz[0] * 0.1, 0.6), bw((q * 0.05) * wd + swing + bz[0] * 0.1, 0.62), bw(q * -0.02 + swing * 0.5 + bz[0] * 0.03, 0.3)].map((p) => [...p])), loop = (q) => path([bw(0, 0), bw(q * 0.13 * wd, -0.12), bw(q * 0.26 * wd + bz[0] * 0.04, -0.07), bw(q * 0.2 * wd + bz[0] * 0.03, 0.07), bw(q * 0.05, 0.05)]);
@@ -41,11 +41,17 @@ export function makeKate(o = {}) {
       const seam = S.line(Array.from({ length: 8 }, (_, i) => [0, 1 + i / 7 * (n - 4)])), seamB = S.line(Array.from({ length: 8 }, (_, i) => [180, 1 + i / 7 * (n - 4)])), top = blob(chainHulls(T.map((r) => ringPts(r, cam))), dress, cam, `<path d="${S.patch((v) => 62 - 10 * v, 118, 0, n * 0.45, 6)}${S.patch(-118, (v) => -62 + 10 * v, 0, n * 0.45, 6)}" fill="${c.dressD}" opacity=".35"/>` + [seam, seamB].map((l) => (l ? taperLine(l, w * 0.55, { col: mixc(c.dressD, INK, 0.4) }) : "")).join(""));
       const nk = neck(st, cam, skin, 0.125), cr = [{ ...T[n], c: add(T[n].c, mv(s.Ru, [0, -0.06, 0])), a: mul(T[n].a, 1.34), b: mul(T[n].b, 1.3) }, { ...T[n], c: add(T[n].c, mv(s.Ru, [0, 0.03, 0])), a: mul(T[n].a, 1.12), b: mul(T[n].b, 1.15) }], collar = blob(chainHulls(cr.map((r) => ringPts(r, cam))), { f: mixc(c.dress, c.dressL, 0.35), d: c.dressD }, cam, "", { sh: 0.03, w: w * 0.85 });
       const h = headArt(st, cam);
-      return { lower, lowerRings: K, torso: towards(s, cam) ? band + nk + top + collar : nk + top + band + (bowFront ? bow : "") + collar, headBack: h.back, headFront: h.front, at: h.at };
+      return { lower, lowerRings: K, torso: nk + top + band + (bowFront && !towards(s, cam) ? bow : "") + collar, headBack: h.back, headFront: h.front, at: h.at };
     },
   };
 }
 export const towards = (s, cam) => cam.z(mv(s.Ru, [0, 1, 0])) > 0.5;   // bent or crawling toward us: the chest lies over belt and band
+// a band round the waist: where the upper body bends toward us it comes out of the band's upper rim, so that opening stays free and only the band's lower edge shows. It grows and shrinks with the bend, nothing switches
+export function waistband(low, high, c, cam, w) {
+  const E = [low, high].map((r) => ringPts(r, cam)), ax = unit(sub(high.c, low.c)), body = blob(chainHulls(E), c, cam, "", { sh: 0.03, w }); if (cam.z(ax) + cam.tilt * ax[1] < 0.02) return body;
+  const id = uid("w"), H = E[1], d2 = cam.dir(ax), l2 = (3 * w) / (Math.hypot(...d2) || 1), up = [d2[0] * l2, d2[1] * l2], P = Array.from({ length: 35 }, (_, i) => { const t = Math.PI * 2 * i / 34, p = add(high.c, add(mul(high.a, Math.cos(t)), mul(high.b, Math.sin(t)))); return { q: cam.px(p).slice(0, 2), on: cam.z(sub(p, high.c)) >= -1e-6 }; }), i0 = P.findIndex((p, i) => p.on && !P[(i + 33) % 34].on), rim = []; for (let i = 0; i0 >= 0 && i < 35; i++) { const p = P[(i0 + i) % 34]; if (!p.on) break; rim.push(p.q); }
+  return `<clipPath id="${id}"><path clip-rule="evenodd" d="M-9000 -9000H9000V9000H-9000Z${chainHulls([H, H.map((p) => [p[0] + up[0], p[1] + up[1]])])[0]}"/></clipPath><g clip-path="url(#${id})">${body}</g>` + (rim.length > 2 ? taperLine(rim, w, { a: 0.15, b: 0.15 }) : "");
+}
 export const ringPts = (R, cam, m = 34) => { const c = cam.px(R.c), a = cam.dir(R.a), b = cam.dir(R.b), k = cam.k; return Array.from({ length: m }, (_, i) => { const t = Math.PI * 2 * i / m, x = Math.cos(t), y = Math.sin(t); return [c[0] + (a[0] * x + b[0] * y) * k, c[1] + (a[1] * x + b[1] * y) * k]; }); };
 export function neck(st, cam, skin, r) {
   const { J, Ru, Rh } = solved(st), a = add(J.neck, mv(Ru, [0, -0.16, 0])), b = add(J.head, mv(Rh, [0, -0.28, -0.06])), R = (c, q) => ({ c, a: mv(Ru, [q, 0, 0]), b: mv(Ru, [0, 0, q]) }), E = [R(a, r * 1.04), R(L3(a, b, 0.4), r), R(b, r)].map((x) => ringPts(x, cam, 20));
