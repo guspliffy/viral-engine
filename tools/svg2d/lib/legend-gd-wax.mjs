@@ -5,7 +5,7 @@
 // FROST
 //   frostOn(path, { from: [x, y], to: [x, y], u, size 90, t, seed 1, melt 0, dense 1, skin 1, op 1 }) -> svg
 //      path = svg path data of the cloth, wood or skin it creeps over (clip). from -> to = the way it creeps (from = where it starts, to = where the front stands at u 1). u 0..1 in jumps.
-//      size = longest feather in px (skin of a face 60, toes 45, quilt 90-130). dense 0.6..1.6. skin 0..1 = strength of the white skin under the feathers. melt 0..1 = it breaks up, beads of water run.
+//      size = longest feather in px (skin of a face 60, toes 45, quilt 90-130). dense 0.6..1.6. skin 0..1 = strength of the white skin under the feathers. melt 0..1 = it breaks up, beads of water run. It covers half of the ink line: draw the outline of the thing once more after it, or pass the path 4-6 px smaller.
 //      u from 1 back to 0 = it runs back the way it came (22C).
 //   crystals([[x, y], ...], { u, h 60, t, seed, dir -90, fan 24, gap 0.34 }) -> svg     ice needles that shoot UP out of an edge (footboard top, between toes, hem of the quilt, collar). dir = deg on screen.
 //   frostJump({ a: [x, y], b: [x, y], u, size 60, t, seed }) -> svg     u 0-0.4 sparks of ice leap from his finger (a) to her toes (b); 0.3-1 crystals stand up round b and set. Give it 0.3-0.5 s, then start frostOn there.
@@ -14,7 +14,7 @@
 //   drop({ x, y0, y1, u, w 16, seed, col }) -> svg     u 0-0.35 swells out of the crack at y0, 0.35-0.85 runs to y1, then sets (gloss goes).
 //   runWax(pts, { w 20, u, seed, col, tail 0.7 }) -> svg     a run along pts: runs, stops, sets, runs on over itself (three pushes).
 //   waxHands({ fall, melt, t, crawl: null }) -> svg     GP.VIEWS.FLOOR: two broken-off hands. fall 0..1 in from above, clatter, rock, lie (0.7 s); one finger still bends by t. melt 0..1 they sink into two puddles that run together (1.2 s+).
-//   puddle({ path = PUDDLE_WAY, u, t, embers 1 }) -> svg     goes on EXACTLY where waxHands({ melt: 1 }) ends (u 0 = the same picture): the puddle crawls along path (points [x, y] on the floor), front edge like slow fingers, two blue embers in it. at.: puddleHead(path, u) -> { x, y, k }.
+//   puddle({ path = PUDDLE_WAY, u, t, embers 1 }) -> svg     goes on EXACTLY where waxHands({ melt: 1 }) ends (u 0 = the same picture): the puddle crawls along path (points [x, y] on the floor), front edge like slow fingers, two blue embers in it.      puddleHead(path, u) -> { x, y, k } where its front is.
 // CANDLES
 //   candle3({ which: "stump" | "tall" | "little", x, y, h, w, burn 0, lean 0, out 0, t, seed, power 1, halo 1 }) -> { svg, glow, light: { x, y, k, col }, at: { wick, top, foot, flame } }
 //      x, y = middle of its foot; h = foot to rim, w = width of the wax. Defaults = the box of GP.VIEWS.LEDGE. burn = how much shorter it has got. out 0..1: 0-0.3 spits, 0.3-0.6 shrinks, 0.6 dead, then smoke; run it over 0.8-1.6 s.
@@ -22,7 +22,7 @@
 //   caveCandle({ x, y, h, w, t, seed, out 0, age 0..1, lit 1 }) -> same       any other candle of the cave.
 //   waxRing({ x, y, w 130 }) -> svg     the ring where the tall one stood.        smokeOut({ x, y, t, u, h 320, k 1, seed }) -> svg     thread of smoke, u 0..1 = its life (about 2.5 s).
 //   flameAt({ x, y, h, t, seed, lean, p 1, cold 0 }) -> { svg, light, tip }     one flame on its own; cold 1 = Death's blue-white.
-// Weight: frostOn 15-40 KB, candle3 4-7 KB, waxHands / puddle 12-20 KB.
+// Weight: frostOn 15-40 KB, candle3 4-7 KB, waxHands / puddle 12-18 KB.
 import * as GD from "./legend-gd-look.mjs";
 import * as GP from "./legend-gd-plan.mjs";
 import { logHand } from "./limbs.mjs";
@@ -79,7 +79,7 @@ const star = (x, y, r, a) => (r * a < 0.8 ? "" : `<path d="M${f1(x)},${f1(y - r)
 const place = (x, y, a, k) => `translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${f2(k)})`;
 class Ice { // gathers feathers: full ones as copies, growing ones drawn
   constructor() { this.used = new Map(); this.s = ""; }
-  add(v, g, x, y, a, L, op = 1) { if (g < 0.03) return; const tr = place(x, y, a, L / 100), o = op < 1 ? ` opacity="${f2(op)}"` : ""; if (g >= 1) { if (!this.used.has(v)) this.used.set(v, GD.uid("ff")); this.s += `<use href="#${this.used.get(v)}" transform="${tr}"${o}/>`; } else this.s += `<g transform="${tr}"${o}>${feather(v, g)}</g>`; }
+  add(v, g, x, y, a, L, op = 1) { if (g < 0.03 || op < 0.03) return; const tr = place(x, y, a, L / 100), o = op < 1 ? ` opacity="${f2(op)}"` : ""; if (g >= 1) { if (!this.used.has(v)) this.used.set(v, GD.uid("ff")); this.s += `<use href="#${this.used.get(v)}" transform="${tr}"${o}/>`; } else this.s += `<g transform="${tr}"${o}>${feather(v, g)}</g>`; }
   svg() { return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>${[...this.used].map(([v, id]) => `<g id="${id}">${feather(v, 1)}</g>`).join("")}</defs>${this.s}</g>`; }
 }
 export function frostOn(path, o = {}) {
@@ -101,8 +101,8 @@ export function frostOn(path, o = {}) {
     const F = front(v), over = (F - d) / size; if (over <= 0) continue;
     if (hash(sd + 6) < 0.75) { const th = (ang + jit(sd + 7, 70)) * R, l = size * (0.1 + 0.16 * hash(sd + 8)) * clamp(over * 2); (hash(sd + 9) > 0.5 ? (sl += `M${f1(x + 9)},${f1(y - 7)}l${f1(l * Math.cos(th))},${f1(l * Math.sin(th))}`) : (sc += `M${f1(x - 9)},${f1(y + 7)}l${f1(l * Math.cos(th))},${f1(l * Math.sin(th))}l${f1(l * 0.5 * Math.cos(th + 1.2))},${f1(l * 0.5 * Math.sin(th + 1.2))}`)); }
     if (hash(sd + 2) > 0.8 * dense * cap) continue;
-    const big = hash(sd + 3), Lf = size * (0.5 + 0.85 * big * big), g0 = clamp(over / (0.55 + 0.3 * big)), mg = 1 - ease((melt * 1.7 - hash(sd + 5) * 0.7) / 0.95), g = Math.min(1, g0) * mg;
-    ice.add(Math.floor(hash(sd + 4) * 6), g > 0.995 ? 1 : g, x, y, ang + jit(sd + 10, 52), Lf);
+    const big = hash(sd + 3), Lf = size * (0.5 + 0.85 * big * big), g0 = clamp(over / (0.55 + 0.3 * big)), mg = 1 - ease((melt * 1.7 - hash(sd + 5) * 0.7) / 0.95), g = g0;
+    ice.add(Math.floor(hash(sd + 4) * 6), g > 0.995 ? 1 : g, x, y, ang + jit(sd + 10, 52), Lf * (0.35 + 0.65 * mg), mg);
     if (melt > 0.05 && hash(sd + 11) > 0.45) { const m = clamp(melt * 1.4 - hash(sd + 12) * 0.4), r = size * 0.05 * Math.sin(Math.PI * clamp(m)) * (0.6 + 0.6 * hash(sd + 13)), yy = y + size * 0.9 * m * m; if (r > 0.6) beads += `<path d="M${f1(x)},${f1(yy - r * 2.6)}Q${f1(x + r * 1.1)},${f1(yy - r * 0.3)} ${f1(x + r)},${f1(yy)}A${f1(r)},${f1(r)} 0 0 1 ${f1(x - r)},${f1(yy)}Q${f1(x - r * 1.1)},${f1(yy - r * 0.3)} ${f1(x)},${f1(yy - r * 2.6)}Z" fill="${E.tear}" stroke="${E.frostD}" stroke-width="1.5"/>`; }
     if (hash(sd + 14) > 0.7) { const tw = Math.pow(Math.max(0, Math.sin(t * (1.1 + hash(sd + 15)) + hash(sd + 16) * 9)), 8) * mg; gl += star(x + ax * Lf * 0.5, y + ay * Lf * 0.5, size * 0.16, tw); }
   }
@@ -166,13 +166,13 @@ function waxBody({ x, y, h, w, seed, age, c, cS, cL, lw, lit, foot = 0.35, warm 
   return s;
 }
 // out 0..1 -> { p, lean, spit, ember, smoke }
-const dying = (o, t, sd) => ({ p: o <= 0 ? 1 : (o < 0.3 ? 1 - 0.45 * Math.abs(Math.sin(o * 52 + sd)) * Math.sin(Math.PI * clamp(o / 0.3)) : lerp(0.9, 0, ease((o - 0.3) / 0.3))), lean: o > 0 && o < 0.6 ? 0.55 * Math.sin(o * 41 + sd) * Math.sin((Math.PI * o) / 0.6) : 0, spit: o > 0.02 && o < 0.45, ember: o > 0.4 ? clamp((o - 0.4) / 0.15) * (1 - ease((o - 0.8) / 0.2)) : 0, smoke: clamp((o - 0.5) / 0.5) * 0.8 });
+const dying = (o, t, sd) => ({ p: o <= 0 ? 1 : (o < 0.3 ? 1 - 0.45 * Math.abs(Math.sin(o * 52 + sd)) * Math.sin(Math.PI * clamp(o / 0.3)) : lerp(1, 0, ease((o - 0.3) / 0.3))), lean: o > 0 && o < 0.6 ? 0.55 * Math.sin(o * 41 + sd) * Math.sin((Math.PI * o) / 0.6) : 0, spit: o > 0.02 && o < 0.45, ember: o > 0.4 ? clamp((o - 0.4) / 0.15) * (1 - ease((o - 0.8) / 0.2)) : 0, smoke: clamp((o - 0.5) / 0.5) * 0.8 });
 const spits = (x, y, h, o, sd) => { let s = ""; for (let i = 0; i < 9; i++) { const v = (o * 6 + hash(sd + i)) % 1, an = (-90 + jit(sd + i * 3 + Math.floor(o * 6 + hash(sd + i)) * 7, 75)) * R, d = h * (0.35 + 0.8 * v), px = x + d * Math.cos(an), py = y - h * 0.2 + d * Math.sin(an) + h * 0.5 * v * v, l = h * 0.2 * (1 - v); if (l < 1.5) continue; s += line(`M${f1(px)},${f1(py)}l${f1(-l * Math.cos(an))},${f1(-l * Math.sin(an))}`, i % 2 ? E.flame : E.flameCore, Math.max(2.5, h * 0.055)); } return s; };
 const turn = (s, rot, x, y) => (rot ? `<g transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})">${s}</g>` : s);
 const spin = ([a, b], rot, x, y) => { const c = Math.cos(rot * R), z = Math.sin(rot * R); return [x + (a - x) * c - (b - y) * z, y + (a - x) * z + (b - y) * c]; };
 export function caveCandle(o = {}) {
   const { x = 540, y = 1400, h: h0 = 200, w = 60, t = 0, seed = 1, out = 0, age = 0.5, lit = 1, lean = 0, burn = 0, halo = 1, rot = 0 } = o, h = h0 * (1 - 0.5 * burn), D = dying(out, t, seed), p = D.p * lit;
-  const c = o.c ?? mix(mix(M.stump, M.stumpL, 0.3 + hash(seed * 1.3) * 0.6), E.flame, 0.13), cS = o.cS ?? mix(M.stumpS, M.rockL, 0.42), cL = o.cL ?? M.stumpL, lw = o.lw ?? clamp(w * 0.055, 3.5, 7), fh = o.flame ?? w * (1.15 + 0.25 * hash(seed + 2)), top = y - h, wl = w * 0.2, bend = w * 0.05 * (o.wickBend ?? jit(seed + 5)), wx = x + bend, wy = top - wl * 0.72;
+  const c = o.c ?? mix(mix(M.stump, M.stumpL, 0.3 + hash(seed * 1.3) * 0.6), E.flame, 0.13), cS = o.cS ?? mix(M.stumpS, M.rockL, 0.55), cL = o.cL ?? M.stumpL, lw = o.lw ?? clamp(w * 0.055, 3.5, 7), fh = o.flame ?? w * (1.15 + 0.25 * hash(seed + 2)), top = y - h, wl = w * 0.2, bend = w * 0.05 * (o.wickBend ?? jit(seed + 5)), wx = x + bend, wy = top - wl * 0.72;
   const f = flameAt({ x: wx, y: wy, h: fh, t, seed, lean: (rot ? -rot / 60 : 0) + lean + D.lean, p }), svg = waxBody({ x, y, h, w, seed, age, c, cS, cL, lw, lit: p, foot: o.foot }) + wick(x, top, wl, Math.max(3, w * 0.07), bend, D.ember) + f.svg + (D.spit ? spits(wx, wy, fh, out, seed) : ""), hr = fh * 2.1 * halo, L = spin([f.light.x, f.light.y], rot, x, y);
   return { svg: turn(svg, rot, x, y) + (D.smoke > 0 ? smokeOut({ x: spin([wx, wy], rot, x, y)[0], y: spin([wx, wy], rot, x, y)[1], t, u: D.smoke, h: Math.max(180, fh * 3.2), seed }) : ""), glow: halo ? haloOf(L[0], L[1], hr * (0.6 + 0.4 * p), clamp(p * 1.1), seed, t) : "", light: { ...f.light, x: L[0], y: L[1], r: hr }, at: { wick: spin([wx, wy], rot, x, y), top: spin([x, top], rot, x, y), foot: [x, y], flame: L } };
 }
@@ -180,7 +180,7 @@ export function caveCandle(o = {}) {
 export function candle3(o = {}) {
   const B = GP.VIEWS.LEDGE.at[o.which ?? "tall"], { which = "tall", x = B.x, y = B.y, h = B.h, w = B.w, burn = 0, lean = 0, out = 0, t = 0, power = 1, halo = 1, rot = 0 } = o;
   if (which === "tall") return caveCandle({ x, y, h, w, burn, lean, out, t, lit: power, halo: 1.15 * halo, rot, seed: o.seed ?? 41, age: 0.12, foot: 0.12, flame: w * 1.62, c: mix(mix(M.stumpL, M.nshirt, 0.35), E.flame, 0.1), cS: mix(mix(M.stumpS, M.stump, 0.5), M.rockL, 0.28), cL: E.glint, wickBend: 0.3 });
-  if (which === "little") return caveCandle({ x, y, h, w, burn, lean, out, t, lit: power, halo: 1.3 * halo, rot, seed: o.seed ?? 23, age: 0, foot: 0.05, flame: w * 1.3, c: M.nshirt, cS: mix(M.nshirtS, M.nshirt, 0.35), cL: "#ffffff", wickBend: 0, lw: clamp(w * 0.09, 3.5, 7) });
+  if (which === "little") return caveCandle({ x, y, h, w, burn, lean, out, t, lit: power, halo: 1.3 * halo, rot, seed: o.seed ?? 23, age: 0, foot: 0.05, flame: w * 1.3, c: mix(M.nshirt, "#ffffff", 0.45), cS: mix(M.nshirtS, "#ffffff", 0.3), cL: "#ffffff", wickBend: 0, lw: clamp(w * 0.09, 3.5, 7) });
   // the stump: a slumped heap in a wide pool, a broken crater, the wick leaning in its own melted wax
   const sd = o.seed ?? 5, D = dying(out, t, sd), p = D.p * power * (1 - 0.55 * burn), H = h * (1 - 0.55 * burn), c = mix(M.stump, "#d8a040", 0.42), cS = mix(M.stumpS, "#7a4a2c", 0.45), cL = mix(M.stumpL, "#ffd880", 0.4), lw = clamp(w * 0.028, 3.5, 7), X = (v) => x + v * w, Y = (v) => y - v * H, yy = (v) => y + v * w;
   const P = [[-0.26, 0.8], [-0.17, 1.0], [-0.03, 0.9], [0.09, 0.98], [0.2, 0.84], [0.27, 0.66], [0.31, 0.4]].map(([a, b]) => [X(a), Y(b)]).concat([[X(0.44), Y(0.17)], [X(0.72), yy(0.0)], [X(0.66), yy(0.07)], [X(0.4), yy(0.075)], [X(0.22), yy(0.115)], [X(-0.02), yy(0.08)], [X(-0.3), yy(0.12)], [X(-0.52), yy(0.075)], [X(-0.76), yy(0.045)], [X(-0.66), yy(-0.02)], [X(-0.42), Y(0.2)], [X(-0.33), Y(0.45)]]), d = crv(P, true, 0.16);
@@ -204,7 +204,7 @@ export function drop({ x = 540, y0 = 600, y1 = 800, u = 0, w = 16, seed = 1, col
   if (u <= 0) return ""; const C = waxCols(col), sw = 1 - Math.pow(1 - seg(u, 0, 0.35), 2), rn = seg(u, 0.35, 0.85), stick = rn + 0.045 * Math.sin(rn * TAU * 2.5) * (1 - rn), y = lerp(y0 + w * 1.7 * sw, y1, ease(clamp(stick)) * 0.55 + clamp(stick) * 0.45), r = w * (0.35 + 0.65 * sw) * (1 + 0.18 * Math.sin(Math.PI * rn)), L = y - y0, wob = (v) => x + jit(seed, 2) + w * 0.35 * wave(v * 2.4 + 1, seed) * Math.min(1, L / (w * 6)), gl = 1 - 0.75 * es(u, 0.85, 1);
   const n = Math.max(3, Math.min(9, Math.round(L / 26))), l = [], q = []; for (let i = 0; i <= n; i++) { const v = i / n, yy = lerp(y0 - w * 0.2, y - r * 0.7, v), ww = lerp(w * 0.62 * sw, r * 0.72, Math.pow(v, 2.4)) * (1 - 0.32 * Math.sin(Math.PI * v) * Math.min(1, L / (w * 5))); l.push([wob(v) - ww, yy]); q.push([wob(v) + ww, yy]); }
   const cx = wob(1), P = [...l, [cx - r, y + r * 0.15], [cx - r * 0.66, y + r * 0.92], [cx, y + r * 1.2], [cx + r * 0.66, y + r * 0.92], [cx + r, y + r * 0.15], ...q.reverse()], d = crv(cw(P), true, 0.15);
-  return inked(d, C.c, clamp(w * 0.16, 2.6, 6)) + clipTo(d, `<path d="${d}" transform="translate(${f1(-w * 0.42)} ${f1(-w * 0.3)})" fill="none" stroke="${C.s}" stroke-width="0"/>` + fill(crv(ribbon([...Array(5)].map((_, i) => [wob(i / 4) + lerp(w * 0.5, r * 0.75, i / 4), lerp(y0 - w, y + r * 0.4, i / 4)]).concat([[cx + r * 0.1, y + r * 1.15]]), () => w * 0.8), true), C.s, 0.95)) + line(`M${f1(cx - r * 0.42)},${f1(y - r * 0.55)}Q${f1(cx - r * 0.62)},${f1(y)} ${f1(cx - r * 0.36)},${f1(y + r * 0.45)}`, C.l, w * 0.2, gl) + `<circle cx="${f1(cx - r * 0.3)}" cy="${f1(y - r * 0.05)}" r="${f1(w * 0.12)}" fill="#ffffff" opacity="${f2(gl)}"/>`;
+  return inked(d, C.c, clamp(w * 0.16, 2.6, 6)) + clipTo(d, fill(crv(ribbon([...Array(5)].map((_, i) => [wob(i / 4) + lerp(w * 0.5, r * 0.75, i / 4), lerp(y0 - w, y + r * 0.4, i / 4)]).concat([[cx + r * 0.1, y + r * 1.15]]), () => w * 0.8), true), C.s, 0.95)) + line(`M${f1(cx - r * 0.42)},${f1(y - r * 0.55)}Q${f1(cx - r * 0.62)},${f1(y)} ${f1(cx - r * 0.36)},${f1(y + r * 0.45)}`, C.l, w * 0.2, gl) + `<circle cx="${f1(cx - r * 0.3)}" cy="${f1(y - r * 0.05)}" r="${f1(w * 0.12)}" fill="#ffffff" opacity="${f2(gl)}"/>`;
 }
 export function runWax(pts, { w = 20, u = 1, seed = 1, col = "wax", tail = 0.7 } = {}) {
   if (u <= 0) return ""; const C = waxCols(col), A = along(smoothPts(pts.length > 2 ? pts : [pts[0], [(pts[0][0] + pts[1][0]) / 2 + w * 0.3, (pts[0][1] + pts[1][1]) / 2], pts[1]]), 5);
@@ -246,22 +246,23 @@ const FLOORH = [{ ...GP.VIEWS.FLOOR.at.hand1, ang: 24, side: 1, s: 1 }, { ...GP.
 const HOME = [[250, 1050, 58], [345, 1085, 82], [450, 1118, 74], [555, 1165, 84], [640, 1235, 84], [720, 1300, 90], [830, 1322, 72], [905, 1290, 40], [480, 1190, 46], [600, 1290, 44], [300, 1130, 40], [770, 1370, 38]];
 export const PUDDLE_WAY = [[560, 1190], [400, 1060], [255, 900], [250, 790], [400, 715], [590, 690], [735, 700]];
 function handCaps(h, t, fall, m) {
-  const c = Math.cos(h.ang * R), z = Math.sin(h.ang * R), S = h.w * 1.14, by = h.y / SQ, bx = h.x, cx = 0.5, tw = fall >= 1 ? Math.pow(Math.max(0, Math.sin(t * 1.9 + h.s * 2)), 6) * (1 - m) : 0; return HAND.map(([id, a, b, a1, b1, r0, r1]) => { const cur = (id === "a2" && h.s === 1) || (id === "b2" && h.s === 2) ? tw : 0; if (cur) { const q = cur * 1.0, dx = a1 - a, dy = b1 - b; a1 = a + (dx * Math.cos(q) + dy * Math.sin(q)) * (1 - 0.25 * cur); b1 = b + (-dx * Math.sin(q) + dy * Math.cos(q)); }
+  const c = Math.cos(h.ang * R), z = Math.sin(h.ang * R), S = h.w * 1.14, by = h.y / SQ, bx = h.x, cx = 0.5, tw = es(fall, 0.85, 1) * Math.pow(Math.max(0, Math.sin(t * 1.9 + h.s * 2)), 6) * (1 - es(m, 0, 0.3)); return HAND.map(([id, a, b, a1, b1, r0, r1]) => { const cur = (id === "a2" && h.s === 1) || (id === "b2" && h.s === 2) ? tw : 0; if (cur) { const q = cur * 1.0, dx = a1 - a, dy = b1 - b; a1 = a + (dx * Math.cos(q) + dy * Math.sin(q)) * (1 - 0.25 * cur); b1 = b + (-dx * Math.sin(q) + dy * Math.cos(q)); }
     const far = clamp((a - 0.3) / 0.6), fat = id === "arm" ? 1.08 : 1.28, g = (1 + 0.5 * m * (1 - 0.4 * far)) * (1 - es(m, 0.62 - 0.35 * far, 1 - 0.3 * far)), Q = (x, y) => { x = (x > 0.36 ? lerp(0.36, x, 1 - 0.62 * es(m, 0.12, 0.8)) : x) - cx; y *= h.side; return [bx + (x * c - y * z) * S, by + (x * z + y * c) * S]; }; return [...Q(a, b), ...Q(a1, b1), r0 * S * g * fat, r1 * S * g * fat]; });
 }
 const FROM = { 3: 1, 4: 5, 8: 1, 9: 5, 2: 1, 10: 1, 0: 1, 6: 5, 7: 5, 11: 5 };   // each blob wells out of a big one, so nothing appears alone
 const homeCaps = (g) => HOME.map(([hx, hy, r], i) => { const q = ease(clamp(g(i))), F = HOME[FROM[i] ?? i], x = lerp(F[0], hx, q), y = lerp(F[1], hy, q); return [x, y / SQ, x, y / SQ, r * q, r * q]; });
+// splinters of wax where they hit
+const crumbs = (order, k) => { let s = ""; if (k > 0.05) for (const { h, f } of order) { const v = seg(f, 0.42, 0.95); if (v > 0) for (let i = 0; i < 7; i++) { const sd = h.s * 9 + i * 3.1, an = jit(sd, 1.5) - 1.57, d = h.w * (0.3 + 0.45 * hash(sd + 1)) * (1 - Math.pow(1 - v, 2)), px = h.x + d * Math.cos(an) * 1.5, py = h.y + 62 + jit(sd + 4, 34) + Math.abs(Math.cos(an)) * 20 - 90 * 4 * v * (1 - v) * hash(sd + 2), r = (5 + 8 * hash(sd + 3)) * k; s += inked(poly(cw([[px - r, py], [px - r * 0.2, py - r * 0.8], [px + r, py - r * 0.2], [px + r * 0.3, py + r * 0.6]])), M.wax, 3.5 * k); } } return s; };
 export function waxHands({ fall = 1, melt = 0, t = 0 } = {}) {
   let s = ""; if (fall <= 0) return s;
   const order = FLOORH.map((h, i) => { const f = clamp(fall * 1.18 - i * 0.18), dn = seg(f, 0, 0.42), b1 = seg(f, 0.42, 0.66), b2 = seg(f, 0.66, 0.8), up = (1 - dn * dn) * (h.y + 260) + 74 * 4 * b1 * (1 - b1) * (b1 < 1 ? 1 : 0) + 20 * 4 * b2 * (1 - b2), rock = Math.sin(seg(f, 0.42, 1) * TAU * 1.6) * (1 - seg(f, 0.42, 1)) * 9 + (1 - dn) * (i ? -70 : 60); return { h, f, up, rock }; });
   if (melt <= 0) { for (const { h, f, up, rock } of order) { if (f <= 0) continue; const shut = clamp(1 - up / 900); s += (up > 6 ? `<ellipse cx="${f1(h.x)}" cy="${f1(h.y + 16)}" rx="${f1(h.w * 0.42 * shut)}" ry="${f1(h.w * 0.12 * shut)}" fill="${M.ink}" opacity="${f2(0.34 * shut)}"/>` : "") + `<g transform="translate(0 ${f1(-up)}) rotate(${f1(rock)} ${f1(h.x)} ${f1(h.y)})">${goo(handCaps(h, t, f, 0), 13, { hgt: 15, step: 8 })}${stub(h, 1)}</g>`; if (f >= 0.45) logged(h); }
-    // splinters of wax where they hit
-    for (const { h, f } of order) { const v = seg(f, 0.42, 0.95); if (v > 0) for (let i = 0; i < 7; i++) { const sd = h.s * 9 + i * 3.1, an = jit(sd, 1.5) - 1.57, d = h.w * (0.2 + 0.5 * hash(sd + 1)) * (1 - Math.pow(1 - v, 2)), px = h.x + d * Math.cos(an) * 1.3, py = h.y + 30 + d * 0.5 * Math.sin(an) * 0.7 + jit(sd + 4, 40) - 90 * 4 * v * (1 - v) * hash(sd + 2), r = 5 + 8 * hash(sd + 3); s += inked(poly(cw([[px - r, py], [px - r * 0.2, py - r * 0.8], [px + r, py - r * 0.2], [px + r * 0.3, py + r * 0.6]])), M.wax, 3.5); } } return s; }
+    return s + crumbs(order, 1); }
   const caps = [...FLOORH.flatMap((h) => handCaps(h, t, 1, melt)), ...homeCaps((i) => melt * 1.7 - [0.1, 0, 0.3, 0.62, 0.45, 0, 0.12, 0.4, 0.55, 0.6, 0.35, 0.3][i])];
   if (melt < 0.55) FLOORH.forEach(logged);
-  return `<g>${goo(caps, 13 + 47 * es(melt, 0, 0.55), { hgt: lerp(15, 5, ease(melt)), wet: es(melt, 0.05, 0.6) })}${melt < 0.3 ? FLOORH.map((h) => stub(h, 1 - melt / 0.3)).join("") : ""}</g>`;
+  return `<g>${crumbs(order, 1 - melt * 2.5)}${goo(caps, 13 + 47 * es(melt, 0, 0.55), { hgt: lerp(15, 5, ease(melt)), wet: es(melt, 0.05, 0.6) })}${melt < 0.3 ? FLOORH.map((h) => stub(h, 1 - melt / 0.3)).join("") : ""}</g>`;
 }
-const logged = (h) => { const c = Math.cos(h.ang * R), z = Math.sin(h.ang * R) * SQ; logHand({ owner: `death.off${h.s}`, wrist: [h.x - c * h.w * 0.5, h.y - z * h.w * 0.5], tip: [h.x + c * h.w * 0.5, h.y + z * h.w * 0.5], pose: "broken", headH: 300, big: true, creature: true }); };
+const logged = (h) => { const c = Math.cos(h.ang * R), z = Math.sin(h.ang * R) * SQ; logHand({ owner: `death.off${h.s}`, wrist: [h.x - c * h.w * 0.5, h.y - z * h.w * 0.5], tip: [h.x + c * h.w * 0.5, h.y + z * h.w * 0.5], pose: "broken", headH: 300, big: true, arm: true, cover: "a broken-off wax hand", creature: true }); };
 // the broken end: a pale crumbly plane with a ring
 const stub = (h, a) => { const c = Math.cos(h.ang * R), z = Math.sin(h.ang * R), S = h.w * 1.14, x = h.x - 0.61 * c * S, y = h.y - 0.61 * z * S * SQ, r = 0.06 * S, P = []; for (let i = 0; i < 11; i++) { const an = (i / 11) * TAU, q = r * (1 + jit(h.s * 5 + i, 0.16)); P.push([x + (Math.cos(an) * 0.5 * q * c - Math.sin(an) * q * z), y + (Math.cos(an) * 0.5 * q * z + Math.sin(an) * q * c) * 0.72 + 5]); } return `<g opacity="${f2(a)}">` + inked(crv(cw(P), true), mix(M.waxL, M.wax, 0.35), 4) + fill(crv(P.map(([p, q]) => [lerp(x, p, 0.52), lerp(y + 5, q, 0.52)]), true), M.waxS) + `</g>`; };
 // where the front of the puddle is; k = how big it looks there (it goes away from us)
