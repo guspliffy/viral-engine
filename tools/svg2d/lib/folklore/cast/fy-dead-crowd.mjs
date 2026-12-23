@@ -4,7 +4,7 @@ import * as FP from "../../legend-fy-plan.mjs";
 import { path, tubePts, f1, hand, ease } from "./fy-hands.mjs";
 import { ladle } from "./fy-ladle.mjs";
 import { deadHead, pens, pathS, shells } from "./fy-dead-head.mjs";
-import { deadBust, arm, tight, flex } from "./fy-dead-body.mjs";
+import { deadBust, arm, tight, flex, side1 } from "./fy-dead-body.mjs";
 const { M, E, hash, clamp, lerp, mix } = FY, D = Math.PI / 180;
 const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const SWAY = 4.2;
@@ -27,23 +27,23 @@ const FIRST = [
   { x: 1002, y: 838, k: 170, yaw: -32, pitch: -22, roll: -10, v: 5, tilt: 20, arms: [[7, -1], [8, 1]] },
   { x: 968, y: 1226, k: 180, yaw: -60, pitch: -34, roll: -20, v: 2, view: "back", tilt: -16, net: 1, float: false, base: [1000, 1348], turn: -20, arms: [[9, -1], [10, 1]], grav: [0.5, 0.86] },
   { x: 886, y: 1566, k: 218, yaw: -8, pitch: -12, roll: -214, v: 5, view: "back", tilt: -30, net: 1, base: [890, 1580], arms: [[11, -1]], grav: [0.45, 0.9] },
-  { x: 540, y: 1788, k: 214, yaw: 0, pitch: -10, roll: 180, v: 0, view: "back", tilt: 0, base: [540, 1810], arms: [] },
+  { x: 540, y: 1776, k: 226, yaw: 0, pitch: -10, roll: 180, v: 0, view: "back", tilt: 0, base: [540, 1800], arms: [] },
 ];
 const SECOND = [{ x: 556, y: 232, k: 134, yaw: 0, v: 0 }, { x: 262, y: 372, k: 134, yaw: 19, v: 3 }, { x: 408, y: 298, k: 132, yaw: 11, v: 5 }], ROW2 = [[0, 556, 232, false], [1, 262, 372, false], [2, 408, 298, false], [2, 698, 296, true], [1, 906, 340, true]];
 const FAR1 = [[82, 266, 105, 14, 0], [288, 222, 106, 10, 1], [818, 226, 108, -12, 1], [1040, 264, 108, -14, 0]];
 const FAR2 = [[176, 132, 84, 8, 0], [326, 80, 70, 4, 1], [440, 126, 86, 4, 1], [650, 168, 66, -3, 0], [756, 118, 80, -6, 1], [958, 136, 84, -9, 0]];
 const boatHalf = (y) => { const a = y < 1000 ? (1000 - y) / 520 : (y - 1000) / 545; return 259 * Math.pow(Math.max(0, 1 - Math.pow(clamp(a), 2.1)), 0.72); };
 export function ringHand(i, st = {}) {   // wrist + pose of hand i for a state
-  const R = FP.RING[i], a = R.ang * D, dir = [Math.cos(a), Math.sin(a)], reach = st.reach ?? 0.4, near = ease(st.near ?? 0), c = [538, 985], to = [c[0] - R.x, c[1] - R.y], l = Math.hypot(...to), step = (reach - 0.4) * 138;
+  const R = FP.RING[i], a = R.ang * D, dir = [Math.cos(a), Math.sin(a)], reach = st.reach ?? 0.4, near = ease(st.near ?? 0), c = [538, 985], to = [c[0] - R.x, c[1] - R.y], l = Math.hypot(...to), step = (reach - 0.4) * 138 - 10;
   let p = [R.x + dir[0] * step, R.y + dir[1] * step]; const gap = Math.max(0, Math.min(l - 215 - Math.max(0, step), i % 6 === 5 ? 46 : 66)) * near; p = [p[0] + to[0] / l * gap, p[1] + to[1] / l * gap];
-  const k = (st.k ?? 168) * R.s, g = ease(st.grab ?? 0); if (g > 0) { const sx = R.x < 538 ? -1 : 1, y0 = R.y + (i % 6 === 5 ? 26 : 0), rim = [538 + sx * boatHalf(y0) * 0.94, y0], ga = R.ang, h = hand("rim", { x: 0, y: 0, k, ang: ga, side: sx < 0 ? 1 : -1 }).at.grip; p = l2(p, [rim[0] - h[0], rim[1] - h[1] + (st.press ?? 10) * g], g); }
+  const k = (st.k ?? 156) * lerp(1, R.s, 0.3), g = ease(st.grab ?? 0); if (g > 0) { const sx = R.x < 538 ? -1 : 1, y0 = R.y + (i % 6 === 5 ? 26 : 0), rim = [538 + sx * boatHalf(y0) * 0.94, y0], ga = R.ang, h = hand("rim", { x: 0, y: 0, k, ang: ga, side: sx < 0 ? 1 : -1 }).at.grip; p = l2(p, [rim[0] - h[0], rim[1] - h[1] + (st.press ?? 10) * g], g); }
   return { p, k, ang: R.ang, cord: !!R.cord };
 }
 export function ring(t = 0, st = {}) {
   const sy = shells(), wo = new Set(st.without ?? []), sw = sway(t), look = st.look ?? [538, 900], g = ease(st.grab ?? 0), cord = st.cord ?? "half", jaw = st.jaw ?? 0.72, breathe = Math.sin(t * Math.PI * 2 / SWAY);
   let behind = sy.defs, front = "", shadow = ""; const at = { heads: [], hands: [] };
   // far rows: four men as symbols
-  const Z2 = [sym({ k: 84, v: 0, far: 2, yaw: 6, jaw, t, pitch: -10 }), sym({ k: 84, v: 2, far: 2, yaw: 4, jaw: jaw * 0.9, t, pitch: -12 })], Z1 = [sym({ k: 106, v: 3, far: 1, yaw: 12, jaw, t, pitch: -12 }), sym({ k: 106, v: 1, far: 1, yaw: 10, jaw, t, pitch: -14 })];
+  const Z2 = [sym({ k: 84, wl: 2.1, v: 0, far: 2, yaw: 6, jaw, t, pitch: -10 }), sym({ k: 84, wl: 2.1, v: 2, far: 2, yaw: 4, jaw: jaw * 0.9, t, pitch: -12 })], Z1 = [sym({ k: 106, wl: 2.2, v: 3, far: 1, yaw: 12, jaw, t, pitch: -12 }), sym({ k: 106, wl: 2.2, v: 1, far: 1, yaw: 10, jaw, t, pitch: -14 })];
   behind += `<defs>${[...Z2, ...Z1].map((q) => q.def).join("")}</defs>` + FAR2.map(([x, y, k, yaw, v]) => useAt(Z2[v], x + sw * 0.5, y, k / 84, yaw < 0)).join("") + fogBand(t, 330, 60, 0.3, 3) + FAR1.map(([x, y, k, yaw, v]) => useAt(Z1[v], x + sw * 0.7, y, k / 106, yaw < 0)).join("") + fogBand(t, 420, 46, 0.24, 8);
   const cL = [538, 900];
   const man = (m, i, row2) => { if (wo.has(i)) return; const h = { ...m, x: m.x + sw, y: m.y + 2 * breathe, roll: (m.roll ?? 0) + 1.2 * breathe }, lv = [cL[0] - m.x, cL[1] - m.y], ll = Math.hypot(...lv); at.heads[i] = [h.x, h.y];
@@ -51,10 +51,10 @@ export function ring(t = 0, st = {}) {
       const pose = g > 0 ? { pose: tu === undefined ? "askTop" : "turn", turn: tu, to2: "rim", u: g } : tu !== undefined ? { pose: "turn", turn: turn10(tu) } : { pose: "askTop" };
       const lx = [Math.cos(q.ang * D), Math.sin(q.ang * D)]; shadow += `<path d="${pathS(tubePts([-0.7, -0.35, 0, 0.3, 0.62].map((d) => [p[0] + lx[0] * d * q.k + 10 * (1 - g), p[1] + lx[1] * d * q.k + 34 * (1 - g * 0.7)]), (u) => q.k * (0.11 + 0.1 * u), { tip: true }))}"/>`;
       return { side, to: p, rest: ringHand(n, { reach: 0.4 }).p, hk: q.k, ang: q.ang, thumb: p[0] < 538 ? 1 : -1, cord: cd, name: `h${n}`, slack: n % 6 === 5 ? 0.2 : 0.36, bend: n === 3 ? 1 : n === 9 ? -1 : undefined, cut: 0.22, patch: n % 4 === 1 ? 2 : undefined, ...pose }; });
-    const b = deadBust({ ...h, k: m.k, base: m.base ? [m.base[0] + sw * 0.8, m.base[1]] : undefined, t, jaw: jaw * (0.9 + 0.2 * hash(i + 3)), look: lookAt(h, look), light: [lv[0] / ll, lv[1] / ll], shells: sy, arms, rim: !row2 && i % 9 !== 8 && (i % 4 < 2) ? { side: m.x < 538 ? 1 : -1, col: E.rimLamp, a: 0.85 } : undefined, owner: row2 ? undefined : `dead${i}`, wl: row2 ? 1.5 : m.view === "back" ? 1.9 : 1.62, rings: row2 ? false : true });
+    const b = deadBust({ ...h, k: m.k, base: m.base ? [m.base[0] + sw * 0.8, m.base[1]] : undefined, t, jaw: jaw * (0.9 + 0.2 * hash(i + 3)), look: lookAt(h, look), light: [lv[0] / ll, lv[1] / ll], shells: sy, arms, rim: !row2 && i % 9 !== 8 && (i % 4 < 2) ? { side: m.x < 538 ? 1 : -1, col: E.rimLamp, a: 0.7 } : undefined, owner: row2 ? undefined : `dead${i}`, wl: row2 ? 1.5 : m.view === "back" ? 1.9 : 1.62, rings: row2 ? false : true });
     behind += b.back; front += b.front; };
   { // second row: three drawings, two of them mirrored on the other side (all alike)
-    const two = SECOND.map((m) => ({ ...m, id: FY.uid("z"), svg: deadBust({ ...m, x: 0, y: 0, t, jaw: jaw * 1.02, pitch: -14, tilt: m.yaw ? -4 : 0, neck: 0.5, roll: 1.2 * breathe, look: lookAt({ ...m, roll: 0 }, look), light: [m.yaw ? 0.5 : -0.4, 0.8], shells: sy, wl: 1.5, rings: false, patches: [[0.5, 0.9, 1]] }).back }));
+    const two = SECOND.map((m) => ({ ...m, id: FY.uid("z"), svg: deadBust({ ...m, x: 0, y: 0, t, jaw: jaw * 1.02, pitch: -14, tilt: m.yaw ? -4 : 0, neck: 0.5, roll: 1.2 * breathe, look: lookAt({ ...m, roll: 0 }, look), light: [m.yaw ? 0.5 : -0.4, 0.8], shells: sy, wl: 2.2, rings: false, patches: [[0.5, 0.9, 1]] }).back }));
     behind += `<defs>${two.map((q) => `<g id="${q.id}">${q.svg}</g>`).join("")}</defs>`; ROW2.forEach(([n, x, y, f], i) => { if (wo.has(9 + i)) return; at.heads[9 + i] = [x + sw, y]; behind += useAt(two[n], x + sw * 0.9, y + 2 * breathe, 1, f); }); } FIRST.forEach((m, i) => man(m, i, false));
   const cid = FY.uid("c"), hull = [0.02, 0.12, 0.3, 0.5, 0.7, 0.88, 0.98].map((u) => 480 + 1062 * u); front = `<clipPath id="${cid}"><path d="${path([[538, 474], ...hull.map((y) => [538 + boatHalf(y), y]), [538, 1546], ...hull.reverse().map((y) => [538 - boatHalf(y), y])])}"/></clipPath><g clip-path="url(#${cid})" fill="${M.hole}" opacity=".3">${shadow}</g>` + front;
   return { behind, front, at };
@@ -108,7 +108,7 @@ export function scoopers(t = 0, st = {}) {
     const b = deadBust({ x: x + sw, y: yy, k: K * (second ? 0.88 : 1), v, seed: 20 + i, t, yaw: clamp(dx / 7, -46, 46), pitch: lerp(12, -16, m.lift) + (i === 2 ? 4 : 0), roll: clamp(dx / 60, -7, 7) + 1.2 * br, look: lookAt({ x, y: yy, k: K }, L.at.cup), jaw: 0.5 + 0.25 * m.lift, neck: i === 2 ? 0.9 : 0.5, shells: sy, wl: 1.1, belt: false, rings: false, idle: false, light: [0.1, -0.9], rim: st.rim, owner: `dead${i}` }); back += b.back;
     for (const [j, h] of (hs[i] ?? []).entries()) { const s = h.root < 0 ? 1 : -1, hk = K * 1.12, from = h.root > 0 ? b.at.shR : b.at.shL; let an = h.ang, A;
       for (let q = 0; q < 4; q++) { const z = hand(h.pose, { x: 0, y: 0, k: hk, ang: an, side: s }).at.grip, ao = { from, to: [h.g[0] - z[0], h.g[1] - z[1]], k: K, t, v, seed: 40 + i + j, len: 1.02, cut: 0.2, bend: h.bend, light: [0.1, -0.9] }; if (q === 3) { A = arm({ ...ao, owner: `dead${i}.${j}` }); break; } an = lerp(an, flex(h.ang, arm(ao).dir), 0.8); }   // the grip stays on the ladle, the wrist never bends too far
-      const hh = hand(h.pose, { x: A.wrist[0], y: A.wrist[1], k: hk, ang: an, side: s, fdir: A.dir, t, seed: i, owner: `dead${i}.${j}`, holds: true }); arms += tight(A.svg) + hh.under; over += hh.over; } }
+      const hh = hand(h.pose, { x: A.wrist[0], y: A.wrist[1], k: hk, ang: an, side: s, fdir: A.dir, light: side1([0.1, -0.9], A.dir), t, seed: i, owner: `dead${i}.${j}`, holds: true }); arms += tight(A.svg) + hh.under; over += hh.over; } }
   const cid = FY.uid("c"); const all = arms + L.back + L.front + over;   // they stand behind the edge: what dips is hidden by it
   return { back, hands: `<clipPath id="${cid}"><rect x="-200" y="-200" width="1500" height="${rail + 200}"/></clipPath><g clip-path="url(#${cid})">${all}</g>`, at };
 }

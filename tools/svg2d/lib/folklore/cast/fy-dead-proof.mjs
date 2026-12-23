@@ -19,7 +19,13 @@ const oval = () => { const B = FP.BOAT; return `<path d="M538 480C700 640 800 80
 const fr = (i, body, z = 1, hy = 1920) => `<svg x="${i[0]}" y="${i[1]}" width="${1080 * z}" height="${hy * z}" viewBox="0 0 1080 ${hy}"><rect width="1080" height="1920" fill="${M.sea}"/>${body}</svg>`;
 const strip = (rows, z, h) => { let s = "", y = 0; for (const r of rows) { r.f.forEach((body, i) => { s += `<svg x="${i * (1080 * z + 6)}" y="${y}" width="${1080 * z}" height="${(r.h ?? h) * z}" viewBox="0 ${r.y ?? 0} 1080 ${r.h ?? h}"><rect y="-10" width="1080" height="1940" fill="${r.bg}"/>${body}</svg>`; }); y += (r.h ?? h) * z + 6; } return [s, y]; };
 const seq = (n, t0, dt, f) => Array.from({ length: n }, (_, i) => f(t0 + i * dt)), railAt = (y) => `<rect x="-20" y="${y}" width="1120" height="70" fill="${M.woodD}" stroke="${E.ink}" stroke-width="8"/>`;
+async function real(t, st, o = {}) { // frame of the ring with the real sea, boat, girl
+  const BO = await import("../../legend-fy-boat.mjs"), SEA = await import("../../legend-fy-sea.mjs"), { FM, aimCam } = await import("./fy-moves.mjs"), { makeNami } = await import("../base/people/fy-nami.mjs"), { scene, resetIds } = await import("../base/figure.mjs");
+  const nami = makeNami(), mv = FM.kneelLadle({ a: nami }), cam = aimCam(mv, 0, FP.VIEWS.ABOVE.heads.nami); FY.resetIds(); resetIds(); FY.mood("lamp");
+  const s = SEA.sea("ABOVE", t, { lanterns: 0 }), b = BO.boat("ABOVE", t, { oar: "in", ...o.boat }), r = FD.ring(t, st), f = mv.at(t); console.log("sea", kb(s.back + s.mid + s.front), "boat", kb(b.back + b.mid + b.front), "ring", kb(r.behind + r.front));
+  return s.back + r.behind + s.mid + `<g transform="${b.bob}">${b.back}${b.mid}${scene(f.people, f.solids, cam).svg}${b.front}</g>` + r.front + s.front + `<g style="mix-blend-mode:screen">${s.light}${b.light}</g>` + FY.vignette(); }
 const T = {
+  async full(name) { const a = await real(0.9, { reach: 0.4 }); await shot(name, 2700, 1920, `${FY.defs()}<svg width="1080" height="1920" viewBox="0 0 1080 1920">${a}</svg><image href="${img("key-I1.jpg")}" x="1100" width="1080" height="1920"/><svg x="2200" y="0" width="360" height="640" viewBox="0 0 1080 1920">${a}</svg><image href="${img("key-I1.jpg")}" x="2200" y="660" width="360" height="640"/>`, 0.625); },
   async motion(name) { FY.resetIds(); FY.mood("lamp"); const rg = (st) => { const r = FD.ring(st.t, st); return r.behind + oval() + r.front; }, bg = M.sea;
     const rows = [
       { bg, y: 420, h: 1000, f: seq(8, 0.33, 1 / 12, (t) => rg({ t, reach: 0.4 * FD.turn10((t - 0.4) / 0.4) })) }, { bg, y: 420, h: 1000, f: seq(8, 0, 2.4 / 8, (t) => rg({ t, cord: "none", turnUp: (t - 0.2) / 0.7, near: (t - 0.9) / 1.2 })) },
