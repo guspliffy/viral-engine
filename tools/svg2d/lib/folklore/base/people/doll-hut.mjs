@@ -5,8 +5,8 @@
 //   st.face goes to the head as it is (tu-heads.mjs: expr, look, talk, blink, thin, gulp, hat, light, rim, + pitch, roll, yaw = overrides of what the skeleton says); st.headArt(a) draws another head instead.      st.noLegs = the legs are left out (behind a table)
 import * as TU from "../../../legend-tu-look.mjs";
 import { masterHead, secondHead, boyHead, TU_EXPR, B0, brush } from "../../cast/tu-heads.mjs";
-import { person, ringsFor, grow, skirtOf, standCollar, onArm, sleeveArt, armBandArt, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
-import { shade, shadeLow, folds, hline, buttons, jacket, strap, trousers, colour, feelings } from "../garments.mjs";
+import { person, ringsFor, grow, standCollar, roundCollar, sleeveArt, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
+import { shade, hline, buttons, jacket, strap, trousers, colour, feelings } from "../garments.mjs";
 
 const HEADS = { master: masterHead, second: secondHead, boy: boyHead };
 export const MASTER_PROP = { H: 6.5, hip: 3.2, knee: 1.72, ankle: 0.26, shoulder: 4.98, neck: 5.2, head: 5.93, sw: 0.64, hw: 0.27, ua: 1.16, fa: 1.02, hand: 0.58, foot: 0.76, hunch: 0 };
@@ -14,7 +14,7 @@ export const SECOND_PROP = { H: 6.95, hip: 3.5, knee: 1.86, ankle: 0.26, shoulde
 export const BOY_PROP = { H: 5.75, hip: 2.78, knee: 1.5, ankle: 0.21, shoulder: 4.26, neck: 4.5, head: 5.24, sw: 0.39, hw: 0.19, ua: 0.9, fa: 0.8, hand: 0.48, foot: 0.58, hunch: 0 };
 const BODY = {
   master: [[0.08, 0.6, 0.47, 0.02], [0.28, 0.655, 0.53, 0.05], [0.5, 0.69, 0.55, 0.07], [0.74, 0.715, 0.5, 0.04], [0.94, 0.72, 0.41, 0], [1.05, 0.62, 0.34, -0.02], [1.14, 0.42, 0.28, -0.03], [1.2, 0.29, 0.235, -0.02]],
-  second: [[0.18, 0.45, 0.34], [0.33, 0.45, 0.34], [0.52, 0.48, 0.35, 0.01], [0.756, 0.54, 0.36, 0.01], [0.92, 0.55, 0.33], [1.05, 0.46, 0.27, -0.02], [1.14, 0.29, 0.21, -0.03], [1.2, 0.175, 0.155, -0.02]],
+  second: [[-0.27, 0.515, 0.41, 0.01], [-0.05, 0.49, 0.385, 0.01], [0.16, 0.465, 0.355], [0.33, 0.455, 0.345], [0.52, 0.48, 0.35, 0.01], [0.756, 0.54, 0.36, 0.01], [0.92, 0.55, 0.33], [1.05, 0.46, 0.27, -0.02], [1.14, 0.29, 0.21, -0.03], [1.2, 0.175, 0.155, -0.02]],
   boy: [[0.12, 0.365, 0.275], [0.3, 0.365, 0.275], [0.5, 0.38, 0.285], [0.7, 0.41, 0.29, 0.01], [0.88, 0.435, 0.285, 0.01], [1, 0.42, 0.26], [1.1, 0.35, 0.2, -0.01], [1.18, 0.235, 0.165, -0.01], [1.23, 0.165, 0.145]],
 };
 // light lines: few points (the base's taperLine costs five times as much)
@@ -56,16 +56,15 @@ export function makeSecond(o = {}) {
   const { M, SK, z } = pieces(o), prop = grow(SECOND_PROP, z), sh = colour(M.shirt, M.shirtS, M.shirtL), sm = colour(M.smock, M.smockS, M.smockL), dk = mixc(M.smockS, INK, 0.3), i0 = (q) => q.iOf(prop.shoulder - 0.8 * z), e = (v) => 0.6 + 17 * v ** 1.15;
   const cuff = (A, q) => { const w = 0.017 * q.k; let s = ""; const zz = Array.from({ length: 9 }, (_, i) => A(i % 2 ? 1.79 : 1.88, -1 + i / 4)), a = [-1, 0, 1].map((v) => A(1.75, v)), b = [-1, 0, 1].map((v) => A(1.92, v)); for (const L of [zz, a, b]) if (L.every(Boolean)) s += `<path d="M${L.map((r) => `${f1(r.p[0])} ${f1(r.p[1])}`).join("L")}" stroke="${M.stitch}" stroke-width="${f1(w)}" fill="none" stroke-linejoin="round"/>`; return s; };
   return lean(person({
-    id: o.id ?? "second", kind: "man", prop, handLen: 0.55 * z, headSize: z, skin: SK, hangOut: 0.19 * z, neckR: 0.145 * z, rings: ringsFor(prop, BODY.second, { w: z, d: z }), waist: prop.hip + 0.3 * z, skirtLen: 0.92 * z, onePiece: true, faces: faces(),
+    id: o.id ?? "second", kind: "man", prop, handLen: 0.55 * z, headSize: z, skin: SK, hangOut: 0.19 * z, neckR: 0.145 * z, rings: ringsFor(prop, BODY.second, { w: z, d: z, n: 19 }), faces: faces(),
     top: { c: sm, marks: (q) => { const { S, n, k, w } = q, a = i0(q), at = (v) => lerp(a, n, v), ed = (g, x) => Array.from({ length: 10 }, (_, i) => [g * (e(i / 9) + x), at(i / 9)]);
       let s = shade(S, n, M.smockS, 0.5); const V = S.patch((v) => -e(v), (v) => e(v), a, n, 12); if (V) s += `<path d="${V}" fill="${M.shirtS}"/><path d="${S.patch((v) => -e(v) * 0.8 + 2, (v) => e(v) * 0.9, a, n, 12)}" fill="${M.shirt}"/><path d="${S.patch((v) => -e(v) * 0.62, (v) => e(v) * 0.62, lerp(a, n, 0.42), n, 8)}" fill="${mixc(SK.f, SK.s, 0.35)}"/>`;
       for (const g of [-1, 1]) { s += taperLine((S.line(ed(g, 0), 0.02) ?? [[0, 0], [0.1, 0]]), w * 0.95, { a: 0, b: 0 }) + solidLine(S, ed(g, 3), M.stitch, 0.016 * k) + solidLine(S, ed(g, 12.5), M.stitch, 0.016 * k); const zz = Array.from({ length: 19 }, (_, i) => [g * (e(i / 18) + (i % 2 ? 10.3 : 5.2)), at(i / 18)]); s += solidLine(S, zz, M.stitch, 0.015 * k); }
       s += solidLine(S, [[-12.8, a - 0.02 * n], [-7, a - 0.075 * n], [0, a - 0.12 * n], [7, a - 0.075 * n], [12.8, a - 0.02 * n]], M.stitch, 0.016 * k);
-      for (const g of [-1, 1]) s += [[36, 0.12, 28, 0.5], [54, 0.3, 40, 0.66], [22, 0.05, 20, 0.28]].map(([p, i, r, j]) => vline(S, (u) => g * lerp(p, r, u), n * i, n * j, dk, w * 0.7, { a: 0.4, b: 0.6 })).join("") + vline(S, (u) => g * lerp(32, 25, u), n * 0.3, n * 0.62, M.smockL, w * 1.1, { a: 0.5, b: 0.5 }) + stitches(S, Array.from({ length: 6 }, (_, i) => [g * lerp(40, 74, i / 5), n * (0.86 - 0.05 * i / 5)]), M.stitch, 0.014 * k, k);
+      for (const g of [-1, 1]) s += [[36, 0.34, 28, 0.6], [54, 0.45, 40, 0.74]].map(([p, i, r, j]) => vline(S, (u) => g * lerp(p, r, u), n * i, n * j, dk, w * 0.7, { a: 0.4, b: 0.6 })).join("") + vline(S, (u) => g * lerp(32, 25, u), n * 0.3, n * 0.62, M.smockL, w * 1.1, { a: 0.5, b: 0.5 }) + stitches(S, Array.from({ length: 6 }, (_, i) => [g * lerp(40, 74, i / 5), n * (0.86 - 0.05 * i / 5)]), M.stitch, 0.014 * k, k);
+      s += hline(S, n * 0.052, M.stitch, 0.015 * k) + solidLine(S, Array.from({ length: 49 }, (_, i) => [-180 + 7.5 * i, n * (i % 2 ? 0.072 : 0.108)]), M.stitch, 0.014 * k) + hline(S, n * 0.128, M.stitch, 0.013 * k) + [-150, 150, 8, -40, 44].map((f, i) => vline(S, (u) => f + 5 * u * (i % 2 ? 1 : -1), n * 0.14, n * (0.34 + 0.05 * (i % 3)), dk, w * 0.7, { a: 0, b: 0.7 })).join("");
       return s; } },
-    skirt: { rings: skirtOf(sc([[0, 0.455, 0.345], [0.4, 0.475, 0.365], [1, 0.52, 0.41]], 1).map(([h, w, d]) => [h, w * z, d * z]), 12), c: sm, marks: (q) => shadeLow(q.Q, q.m, M.smockS, 0.4) + folds(q.Q, q.m, M.smockS, [-150, 150, 62, -64, 22, -26], 0.6, 0.15) + hline(q.Q, q.m * 0.86, M.stitch, 0.016 * q.k) + solidLine(q.Q, Array.from({ length: 49 }, (_, i) => [-180 + 7.5 * i, q.m * (i % 2 ? 0.905 : 0.955)]), M.stitch, 0.014 * q.k) },
-    seamArt: (q, X) => shadeLow(X, X.n, M.smockS, 0.5) + [-26, 30].map((f) => vline(X, f, 0, X.n, dk, q.w * 0.6, { a: 0.3, b: 0.3 })).join(""),
-    collar: (q) => standCollar(q, sh, { h: 0.13 * z, gap: 17 }),
+    collar: (q) => standCollar(q, sh, { h: 0.1 * z, gap: 17 }),
     arm: { widths: sc([0.215, 0.215, 0.195, 0.15], z), cloth: () => sm, cuff: 0.03 * z, ...sleeve(sm, M.smockL, cuff) },
     leg: trousers(prop, { up: 0.12 * z, w: 0.44 * z, d: 0.33 * z, r: sc([0.255, 0.2, 0.175], z), hem: o.barefoot ? 0.84 : 0.92 }), legC: { f: mixc(M.trous, M.trousS, 0.35), d: M.trousS },
     foot: feet(z, o.barefoot, 0.165, 0.25, M, SK), head: headOf("second"),
@@ -76,12 +75,12 @@ export function makeBoy(o = {}) {
   const { M, SK, z } = pieces(o), prop = grow(BOY_PROP, z), sh = colour(M.shirt, M.shirtS, M.shirtL), le = colour(M.leath, M.leathS), dk = mixc(M.shirtS, INK, 0.35);
   return lean(person({
     id: o.id ?? "boy", kind: "child", prop, handLen: 0.47 * z, headSize: z, skin: SK, hangOut: 0.22 * z, neckR: 0.128 * z, rings: ringsFor(prop, BODY.boy, { w: z, d: z, n: 15 }), faces: faces(),
-    top: { c: sh, marks: (q) => { const { S, n, k, w } = q, iw = q.iOf(prop.shoulder + 0.1 * z); let s = shade(S, n, M.shirtS, 0.4) + vline(S, 0, n * 0.42, n, dk, w * 0.65) + buttons(q, S, 0, [0.55, 0.72].map((v) => v * n), M.shirtL, 0.022 * z);
+    top: { c: sh, marks: (q) => { const { S, n, k, w } = q, iw = q.iOf(prop.shoulder + 0.19 * z); let s = shade(S, n, M.shirtS, 0.4) + vline(S, 0, n * 0.42, n, dk, w * 0.65) + buttons(q, S, 0, [0.55, 0.72].map((v) => v * n), M.shirtL, 0.022 * z);
       for (const g of [-1, 1]) s += [[30, 0.06, 20, 0.34], [48, 0.2, 34, 0.5]].map(([p, i, r, j]) => vline(S, (u) => g * lerp(p, r, u), n * i, n * j, dk, w * 0.6, { a: 0.4, b: 0.6 })).join("");
-      s += strap(q, S, -31, 37, 0, iw, M.brace, 6.8) + strap(q, S, 180 - 26, 140, 0, iw, M.brace, 6.8); void k;   // one brace: from the right hip over the left shoulder
+      s += strap(q, S, -33, 66, 0, iw, M.brace, 7) + strap(q, S, 180 + 26, 112, 0, iw, M.brace, 7); void k;   // one brace: from the right hip over the left shoulder
       const b = S.seen(-31, 0.2) > 0.15 ? S.pt(-30.5, n * 0.05) : null; return s + (b ? `<circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${f1(0.036 * k * z)}" fill="${M.brass}" stroke="${INK}" stroke-width="${f1(w * 0.55)}"/>` : ""); } },
     belt: { c: le, low: -0.12 * z, high: 0.06 * z, wide: 1.07 },
-    collar: (q) => standCollar(q, sh, { h: 0.055 * z, gap: 12 }),
+    collar: (q) => ({ front: roundCollar(q, sh, { y: -0.025 * z, h: 0.012 * z }) }),
     arm: { widths: sc([0.12, 0.115, 0.108, 0.088], z), cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, over: { to: 1.0, widths: sc([0.175, 0.185, 0.185, 0.18], z), cloth: () => sh, cuff: 0.1 * z, inside: ({ k }) => { void k; return ""; } } },
     leg: { top: { h: prop.hip + 0.2 * z, w: 0.37 * z, d: 0.28 * z }, r: sc([0.195, 0.128, 0.098], z), hem: 1 }, legC: { f: SK.f, d: SK.s }, bareLegs: true, shorts: { c: le, from: 0, to: 0.6, skin: 0.44, wide: 1.2 },
     foot: o.shoes ? { ...feet(z, false, 0.14, 0.2, M, SK) } : { w: 0.122 * z, h: 0.17 * z, ankle: 0.092 * z, shaft: 0.092 * z, up: 0.4, toes: true, col: () => ({ f: M.foot, d: SK.s }) },
@@ -89,4 +88,3 @@ export function makeBoy(o = {}) {
   }));
 }
 export const MAKE = { master: makeMaster, second: makeSecond, boy: makeBoy };
-void armBandArt; void onArm;
