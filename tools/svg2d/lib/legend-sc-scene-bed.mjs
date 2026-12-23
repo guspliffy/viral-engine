@@ -33,11 +33,11 @@ const about = (x, y, z, r = 0, dx = 0, dy = 0) => `translate(${f1(x + dx)} ${f1(
 // ================================================================ 11  he stays in bed. The camera sinks from her smile to the floor
 function bed(t, x) {
   const S = V.BED, C = x.cues, sm = ease(C.smile[0], C.smile[1], t), q = t - x.t0, br = 0.5 + 0.5 * Math.sin(q * 2.3 - 0.6), sigh = Math.sin(Math.PI * U(C.smile[0] - 0.35, C.smile[0] + 0.25, t)), sink = 14 * ease(C.smile[0], C.smile[0] + 0.6, t) - 8 * sigh;
-  const e = key(t, [[C.earth, 0], [C.earth + 0.45, 0.3], [x.t1, 0.98]]), R = SH.bedroom("BED", t, { earth: e, breath: br });
+  const e = key(t, [[C.earth, 0], [C.earth + 0.3, 0.34], [x.t1 - 0.3, 0.98], [x.t1, 1]]), R = SH.bedroom("BED", t, { earth: e, breath: br });
   const h = HEADS.boy({ x: S.boy[0], y: S.boy[1] - 5 * br, k: S.boy[2], yaw: S.boy[3], roll: -62, grey: 0.5, expr: "asleep", seed: 1, t });
   const g = on("BED", () => stage("bedEdge", { a: person("girl"), up: false, stay: 99, state: (s) => { const T = s - 3; return { face: { expr: { from: "worried", to: "kind", u: ease(C.smile[0] - x.t0, C.smile[1] - x.t0, T) }, look: key(T, [[0, [-0.75, 0.55]], [0.5, [-0.75, 0.55]], [0.75, [-0.95, 0.25]], [2.6, [-0.85, 0.35]]]), blink: Math.max(blinkAt(s, 2), Math.sin(Math.PI * U(0.42, 0.62, T))) }, ...rim("right", "rimWarm") }; } }, S.girl, { t0: 3, bare: true, hide: { L: true } })).draw(3 + q), sh = g.at.girl.shoulderL;
   const fist = CU.chalkFist({ t, u: 1 - sm, at: [690, 1130 + 16 * sm], k: 285, lap: false, cap: true, from: sh, via: [sh[0] - 6, sh[1] + 150] }).svg;
-  const cam = key(t, [[x.t0, [1.03, 560, 900, 0, 0]], [C.smile[0], [1.07, 540, 940, 0, 0]], [x.t1 + 0.25, [1.3, 440, 1560, 34, -70]]]);
+  const cam = key(t, [[x.t0, [1.03, 560, 900, 0, 0]], [C.smile[0], [1.07, 540, 940, 0, 0]], [x.t1 - 0.25, [1.3, 440, 1560, 34, -90]], [x.t1 + 0.6, [1.36, 430, 1560, 40, -100]]]);
   return frame({ z: cam[0], at: [cam[1], cam[2]], d: [cam[3], cam[4]] }, R.back + h.back + h.front + R.front + put(`translate(0 ${f1(sink)})`, g.svg + fist) + R.fore + R.light);
 }
 
@@ -60,7 +60,7 @@ const heroAt = (t, C) => ({ x: V.WINDOW.hero[0], y: lerp(900, V.WINDOW.hero[1], 
 const creak = (t, C) => { const v = U(C.bend13[0], C.bend13[1], t); return 0.34 * out(0, 0.16, v) + 0.26 * out(0.36, 0.5, v) + 0.4 * out(0.7, 0.96, v); };      // the glass gives way in three jerks
 function pane(t, C, o = {}) {
   const S = V.WINDOW, at = (i) => (i <= 5 && Number.isInteger(i) ? C.faces[i] : lerp(C.faces[5], C.full - 0.06, (i - 5) / 1.4)), b = creak(t, C), hero = t > C.faces[6] - 0.14 ? heroAt(t, C) : undefined;
-  const D = DD.window({ t, panes: S.frame, faces: FACES.map(([x, y, k, yaw, roll, kind, i], n) => ({ x, y, k, yaw, roll: roll + 3 * Math.sin(t * 2.1 + n), kind, at: at(i) })), hero, bend: b, clip: false }), R = SH.bedroom("WINDOW", t, { bend: b, cracks: clamp(b * 1.05), tracks: ease(C.faces[0] + 0.2, C.full + 0.3, t), out: 0.42 * b, ...o }), id = SC.uid("pn");
+  const D = DD.window({ t, panes: S.frame, faces: FACES.map(([x, y, k, yaw, roll, kind, i], n) => ({ x, y: y + (n ? 0 : 70 * ease(C.faces[0] + 0.2, C.faces[0] + 1.3, t)), k, yaw, roll: roll + 3 * Math.sin(t * 2.1 + n), kind, at: at(i) })), hero, bend: b, clip: false }), R = SH.bedroom("WINDOW", t, { bend: b, cracks: clamp(b * 1.05), tracks: ease(C.faces[0] + 0.2, C.full + 0.3, t), out: 0.42 * b, ...o }), id = SC.uid("pn");
   return { R, D, b, back: R.back + `<clipPath id="${id}"><path d="${R.at("panes")}"/></clipPath><g clip-path="url(#${id})">${D.back}</g>` };
 }
 // she from behind, the chalk up in her fist. s: 1 = one step back (nearer to us)
@@ -84,13 +84,13 @@ function burst(t, x) {      // A: 12 frames. The leader comes through the bars a
 }
 function flood(t, x) {
   const C = x.cues, S = V.POUR, close = t >= CUT14[1], R = SH.bedroom("POUR", t), dr = drawn(t, C), arr = into(CUT14[1] - 0.4, C.clothArrives, t), o = 1 - arr;
-  const D = DD.pour({ t, from: S.window, u: key(t, [[C.burst - 0.1, 0], [CUT14[0], 0.3], [CUT14[1], 0.86], [C.clothArrives, 1], [99, 1]]), circle: { c: S.circle.c, rx: S.circle.rx + 190 * o, ry: S.circle.ry + 170 * o } });
+  const D = DD.pour({ t, from: S.window, u: key(t, [[C.burst - 0.1, 0.3], [CUT14[0], 0.46], [CUT14[1] - 0.2, 0.96], [C.clothArrives, 1], [99, 1]]), circle: { c: S.circle.c, rx: S.circle.rx + 190 * o, ry: S.circle.ry + 170 * o } });
   // he comes up out of the bed like a plank, asleep, and walks to them
   const up = ease(C.standUp[0] + 0.12, C.standUp[1] - 0.1, t), over = 5 * Math.sin(Math.PI * U(C.standUp[1] - 0.15, C.standUp[1] + 0.25, t)), go = ease(C.standUp[1], x.t1 + 0.3, t);
-  const boy = on("PRb", () => stage("carryCross", { a: person("boy"), both: true, travel: false, cross: wood({ earth: 0.6 }), phase: (s) => Math.max(0, (s - C.standUp[1]) / 0.5), state: () => ({ grey: 1, ...rim("right") }) }, S.boy)).draw(t);
-  const girl = on("PRg", () => stage("drawCircle", { a: person("girl"), u: (s) => drawn(s, C), from: -150, state: (s) => ({ mud: 0.1, face: { expr: s > C.close ? "fear" : "strain", look: s > C.close + 0.05 ? [-0.2, -0.9] : [0.1, 0.8] }, ...rim("both") }) }, S.girl)).draw(t);
-  const k = jolt(t, CUT14[0] - 0.1, 14) + jolt(t, C.clothArrives, 16), z = close ? key(t, [[CUT14[1], [1.55, 700, 1500]], [x.t1 + 0.2, [1.68, 690, 1490]]]) : key(t, [[CUT14[0], [1.0, 560, 1000]], [CUT14[1] + 0.2, [1.1, 600, 1150]]]);
-  return frame({ z: z[0], at: [z[1], z[2]], d: [k + (close ? -120 : 0), k * 0.5 - (close ? 420 : 0)] }, R.back + D.back + R.front + (close ? "" : put(about(240, 1900, 1 - 0.05 * go, -78 * (1 - up) + over, 46 * go, -30 * go), boy.svg)) + chalkLine({ ...S.circle, u: dr, a0: 30, dir: -1, wet: false }) + girl.svg + R.fore + R.light);
+  const boy = on("PRb", () => stage("carryCross", { a: person("boy"), both: true, travel: false, cross: wood({ earth: 0.6 }), phase: (s) => Math.max(0, (s - C.standUp[1]) / 0.5), state: () => ({ grey: 1, ...rim("right") }) }, [185, 790, 188, 62], { feetY: 1560 })).draw(t);
+  const girl = on("PRg", () => stage("drawCircle", { a: person("girl"), u: (s) => drawn(s, C), from: -150, state: (s) => ({ mud: 0.1, face: { expr: s > C.close ? "fear" : "strain", look: s > C.close + 0.05 ? [-0.2, -0.9] : [0.1, 0.8], blink: 0 }, ...rim("both") }) }, S.girl)).draw(t);
+  const k = jolt(t, CUT14[0] - 0.1, 14) + jolt(t, C.clothArrives, 16), z = close ? key(t, [[CUT14[1], [1.54, 735, 1375]], [x.t1 + 0.2, [1.68, 760, 1400]]]) : key(t, [[CUT14[0], [1.0, 560, 1000]], [CUT14[1] + 0.2, [1.1, 600, 1150]]]);
+  return frame({ z: z[0], at: [z[1], z[2]], d: [k + (close ? 540 - z[1] : 0), k * 0.5 + (close ? 960 - z[2] : 0)] }, R.back + D.back + R.front + (close ? "" : put(about(185, 1560, 1 - 0.06 * go, -82 * (1 - up) + over, 60 * go, -34 * go - 240 * (1 - up)), boy.svg)) + chalkLine({ ...S.circle, u: dr, a0: 30, dir: -1, wet: false }) + girl.svg + R.fore + R.light);
 }
 
 // ================================================================ 15  the hand flat on the air
@@ -98,21 +98,21 @@ const CUT15 = [42.55, 43.2];
 function glass(t, x) {
   const C = x.cues, S = V.GLASSAIR, hit = C.handFlat, R = SH.bedroom("GLASSAIR", t), press = (d) => ease(hit + d, hit + d + 0.2, t), F = S.faces.map(([fx, fy, k, yaw], i) => ({ x: fx - 90 * (1 - press(0.05 + 0.12 * i)), y: fy + 26 * ease(hit + 0.3, C.slideDown[1], t) * (i ? -1 : 1), k, yaw, kind: [1, 0][i], press: 0.75 + 0.25 * press(0.05 + 0.12 * i), roll: sway(t, 2.4, 2.2, i * 2) }));
   const D = DD.wall({ t, x: S.wall, side: S.deadSide, faces: F, hand: { at: S.hand, u: into(hit - 0.13, hit, t), slide: 190 * ease(C.slideDown[0], C.slideDown[1], t) }, bottom: 1670 });
-  const g = on("GA", () => stage("handsBehind", { a: person("girl"), squeeze: () => 1, shrink: (s) => lerp(1, 0.35, ease(hit + 0.6, hit + 1, s)), state: (s) => ({ face: { expr: s < hit + 0.5 ? { from: { name: "fear", open: 0.02, sq: 1, kn: 0.02, bi: -0.01, arc: -0.5 }, to: "fear", u: ease(hit + 0.32, hit + 0.46, s) } : { from: "fear", to: { name: "relief", open: 1.05 }, u: ease(hit + 0.66, hit + 0.95, s) }, look: key(s, [[hit + 0.3, [-0.9, 0]], [C.eyesFoot - 0.16, [-0.9, 0]], [C.eyesFoot, [-0.5, 1]], [99, [-0.5, 1]]]) }, ...rim("left") }) }, S.girl)).draw(t);
+  const g = on("GA", () => stage("handsBehind", { a: person("girl"), squeeze: () => 1, shrink: (s) => lerp(1, 0.35, ease(hit + 0.6, hit + 1, s)), state: (s) => ({ face: { expr: s < hit + 0.5 ? { from: { name: "strain", open: 0.03, low: 0.2, bi: -0.05, kn: 0.03 }, to: "fear", u: ease(hit + 0.32, hit + 0.46, s) } : { from: "fear", to: { name: "relief", open: 1.05 }, u: ease(hit + 0.66, hit + 0.95, s) }, look: key(s, [[hit + 0.3, [-0.9, 0]], [C.eyesFoot - 0.16, [-0.9, 0]], [C.eyesFoot, [-0.5, 1]], [99, [-0.5, 1]]]) }, ...rim("left") }) }, S.girl)).draw(t);
   const back = -26 * out(hit - 0.1, hit + 0.04, t) + 20 * ease(hit + 0.6, hit + 1.05, t), dn = ease(C.eyesFoot - 0.12, C.eyesFoot + 0.1, t), k = jolt(t, hit, 20);
   return frame({ z: lerp(1.02, 1.08, U(x.t0, CUT15[0], t)), at: [500, 900], d: [k, k * 0.4 - 90 * dn] }, R.back + D.back + R.front + chalkLine({ c: [930, 1790], rx: 440, ry: 112, thick: 42, wet: false }) + put(about(820, 1800, 1, -0.09 * back, -back, 0), g.svg) + R.fore + R.light);
 }
 function footIn(t, x) {      // B: her foot inside, theirs outside, toe to toe with the line
   const R = SH.bedroom("GLASSAIR", t), q = t - CUT15[0], LX = 520, s = Math.max(0, Math.sin(q * 11)) * 0.7;
-  const D = DD.wall({ t, x: LX, side: "left", faces: [], bottom: 1180, top: -80 }), feet = DD.feetRow({ x: [70, 225, 385], y: 1450, dy: [-40, 0, 40], h: 230, step: s }).back;
-  const g = on("GF", () => stage("handsBehind", { a: person("girl"), state: () => ({ mud: 0, ...rim("left") }) }, [800, -1850, 640, -58])).draw(t), F = CU.foot({ x: 790, y: 1450, k: 640, side: -1, press: 0.35 + 0.35 * Math.sin(q * 6), mud: 0, to: [850, 700] });
-  return frame({ z: 1.02 + 0.07 * q, at: [540, 1400], d: [0, 0] }, put("translate(540 620) scale(2) translate(-540 -1392)", R.back) + D.back + feet + chalkLine({ c: [1010, 1500], rx: 520, ry: 200, thick: 74, wet: false }) + F.svg + g.svg + R.light);
+  const D = DD.wall({ t, x: LX, side: "left", faces: [], bottom: 1290, top: -80 }), feet = DD.feetRow({ x: [70, 225, 385], y: 1450, dy: [-40, 0, 40], h: 230, step: s }).back;
+  const g = on("GF", () => stage("handsBehind", { a: person("girl"), state: () => ({ mud: 0, ...rim("left") }) }, [930, -1580, 640, -58])).draw(t);
+  return frame({ z: 1.02 + 0.07 * q, at: [540, 1400], d: [0, 0] }, put("translate(540 620) scale(2.3) translate(-540 -1392)", R.back) + D.back + feet + chalkLine({ c: [1010, 1500], rx: 520, ry: 200, thick: 74, wet: false }) + g.svg + R.light);
 }
 function pastThem(t, x) {      // C: over the bowed heads of the dead: the door, and he goes out with the cross
   const C = x.cues, R = SH.bedroom("GLASSAIR", t), q = t - CUT15[1], z = 1.62;
-  const boy = on("GAb", () => stage("carryCross", { a: person("boy"), both: true, travel: false, cross: wood({ earth: 0.3 }), phase: (s) => (s - CUT15[1]) / 0.5 + 0.4, state: () => ({ grey: 1, ...rim("both") }) }, [300, 830, 215, -112])).draw(t);
+  const boy = on("GAb", () => stage("carryCross", { a: person("boy"), both: true, travel: false, cross: wood({ earth: 0.3 }), phase: (s) => (s - CUT15[1]) / 0.5 + 0.4, state: () => ({ grey: 1, ...rim("both") }) }, [290, 800, 235, -84])).draw(t);
   const D = DD.wall({ t, x: 640, side: "left", top: 1290, bottom: 1990, faces: [{ x: 150, y: 1500, k: 330, yaw: 40, kind: 3 }, { x: 470, y: 1560, k: 360, yaw: 66, kind: 1 }] });
-  const g = on("GAc", () => stage("handsBehind", { a: person("girl"), squeeze: () => 0.4, state: (s) => ({ face: { expr: { from: "worried", to: "cry", u: 0.6 * ease(C.eyesHim, C.eyesHim + 0.4, s) }, look: key(s, [[C.eyesHim - 0.08, [-0.5, 0.9]], [C.eyesHim + 0.06, [-1, -0.05]], [99, [-1, -0.05]]]), blink: Math.sin(Math.PI * U(C.eyesHim - 0.1, C.eyesHim + 0.08, s)) }, ...rim("left") }) }, [880, 960, 440, -72])).draw(t);
+  const g = on("GAc", () => stage("handsBehind", { a: person("girl"), squeeze: () => 0.4, state: (s) => ({ face: { expr: { from: "worried", to: "cry", u: 0.6 * ease(C.eyesHim, C.eyesHim + 0.4, s) }, look: key(s, [[C.eyesHim - 0.08, [-0.5, 0.9]], [C.eyesHim + 0.06, [-1, -0.05]], [99, [-1, -0.05]]]), blink: 0 }, ...rim("left") }) }, [880, 960, 440, -72])).draw(t);
   return frame({ z: 1.02 + 0.06 * q, at: [330, 950] }, put(`translate(300 1000) scale(${z}) translate(-168 -1020)`, R.back) + put(about(300, 1500, 1 - 0.1 * q, 0, -34 * q, 0), boy.svg) + D.back + g.svg + R.light);
 }
 
