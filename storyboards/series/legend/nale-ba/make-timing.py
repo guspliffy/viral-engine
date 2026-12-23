@@ -4,17 +4,17 @@
 import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
-SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/nale-ba/vo"; OUT = ROOT + "/out/legend-nale-ba/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {}
+SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/nale-ba/vo-fixed"; OUT = ROOT + "/out/legend-nale-ba/vo"; os.makedirs(OUT, exist_ok=True)
+GAP = {"L13": [.35, 1.15, .5, .4], "L23": [.65], "L10": [.4, .4, .5], "L06": [.45]}   # seconds of quiet kept per pause; L13: she waits for the boy's answer
 # shot: (view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, "start" | ("word", line, n) | ("after", line, s) | seconds)])
 S = [
- (1, "CUT", "night", 2.6, .3, [("L01", .1)]), (2, "WORDS", "night", 2.3, .3, [("L02", .1)]), (3, "EAR", "night", 3.0, .15, [("L03", .35)]), (4, "KIDS", "night", 1.9, .1, [("L04", .1)]),
- (5, "EAR", "night", 2.6, .2, [("L05", .15)]), (6, "FRONT", "night", 3.8, .45, [("L06", .1)]), (7, "LANE", "night", 5.0, .35, [("L07", .15), ("L08", .2)]), (8, "SPLIT", "night", 2.1, .25, [("L09", .15)]),
- (9, "ROOM", "night", 1.6, 0, [], [("A", 0), ("B", 0.95)]), (10, "EVE", "gold", 4.8, .3, [("L10", .15)]), (11, "BED", "gold", 4.5, .4, [("L11", .15)]), (12, "LANE", "gold", 2.4, .3, [("L12", .1)], [("A", 0), ("B", 1.15)]),
- (13, "TIE", "night", 5.0, .5, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 7, -.1))]), (14, "CUT", "night", 3.6, .3, [("L14", .15)]), (15, "BAR", "night", 2.0, .15, [("L15", .1)]), (16, "ROOM", "night", 1.5, .35, [("L16", .15)]),
- (17, "DRAG", "night", 3.6, 0, []), (18, "MARKS", "moon", 3.3, .3, [("L17", .15)]), (19, "DUSK", "dusk", 3.0, .3, [("L18", .3)]), (20, "WORDS", "rain", 2.8, .6, [("L19", .45)]),
- (21, "ROOM", "rain", 3.4, .15, [("L20", .3)]), (22, "BRACE", "rain", 4.6, 3.0, [("L21", .1)]), (23, "BRACE", "rain", 2.6, 0, [], [("A", 0), ("B", 1.35)]), (24, "EYES", "rain", 2.1, .45, [("L22", .3)]),
- (25, "BRACE", "rain", 4.0, .6, [("L23", .15)], [("A", 0), ("B", ("after", "L23", -.7))]), (26, "HUG", "warm", 1.8, .5, [("L24", .5)]), (27, "HUG", "warm", 4.0, .7, [("L25", 1.35)]), (28, "WORDS", "cold", 3.2, .15, [("L26", .9)])]
+ (1, "CUT", "night", 2.6, .3, [("L01", .1)]), (2, "WORDS", "night", 2.5, .3, [("L02", .1)]), (3, "EAR", "night", 3.0, .15, [("L03", .35)]), (4, "KIDS", "night", 1.9, .1, [("L04", .1)]),
+ (5, "EAR", "night", 2.6, .4, [("L05", .15)]), (6, "FRONT", "night", 3.8, .45, [("L06", .1)]), (7, "LANE", "night", 5.0, .35, [("L07", .15), ("L08", .2)]), (8, "SPLIT", "night", 2.4, .5, [("L09", .15)]),
+ (9, "ROOM", "night", 1.8, 0, [], [("A", 0), ("B", 0.95)]), (10, "EVE", "gold", 4.8, .3, [("L10", .15)]), (11, "BED", "gold", 4.5, .4, [("L11", .15)]), (12, "LANE", "gold", 2.4, .3, [("L12", .1)], [("A", 0), ("B", 1.15)]),
+ (13, "TIE", "night", 5.0, .5, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 7, -.9))]), (14, "CUT", "night", 3.6, .3, [("L14", .15)]), (15, "BAR", "night", 2.0, .15, [("L15", .1)]), (16, "ROOM", "night", 1.5, .35, [("L16", .15)]),
+ (17, "DRAG", "night", 4.0, 0, []), (18, "MARKS", "moon", 3.3, .3, [("L17", .15)]), (19, "DUSK", "dusk", 3.0, .3, [("L18", .3)]), (20, "WORDS", "rain", 2.8, .6, [("L19", .45)]),
+ (21, "ROOM", "rain", 3.4, .15, [("L20", .3)]), (22, "BRACE", "rain", 4.8, 3.0, [("L21", .1)]), (23, "BRACE", "rain", 2.6, 0, [], [("A", 0), ("B", 1.35)]), (24, "EYES", "rain", 2.6, .9, [("L22", .3)]),
+ (25, "BRACE", "rain", 4.0, .6, [("L23", .15)], [("A", 0), ("B", ("after", "L23", -.7))]), (26, "HUG", "warm", 2.0, .5, [("L24", .5)]), (27, "HUG", "warm", 4.4, .7, [("L25", 1.35)]), (28, "WORDS", "cold", 3.8, .15, [("L26", .9)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -42,6 +42,8 @@ def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
     for word, w0, w1 in json.load(open(f"{SRC}/{i}.words.json")):
         q = min(range(len(mp)), key=lambda z: 0 if mp[z][0] - .12 <= (w0+w1)/2 <= mp[z][1] + .1 else min(abs((w0+w1)/2 - mp[z][0]), abs((w0+w1)/2 - mp[z][1])))
         p0, p1, n = mp[q]; W.append([word, round(n + min(max(w0, p0), p1 - .1) - p0, 3), round(n + min(max(w1, p0 + .1), p1) - p0, 3)])
+    W = [x for x in W if x[0].strip(" -.")]
+    for a, b in zip(W, W[1:]): a[2] = round(min(a[2], max(b[1], a[1] + .06)), 3)
     json.dump(W, open(f"{OUT}/{i}.words.json", "w"))
     return round(len(y)/r, 3), [[round(n, 3), round(n + p1 - p0, 3)] for p0, p1, n in mp], W, False
 L, sh, t0, draft = {}, [], 0.0, []
