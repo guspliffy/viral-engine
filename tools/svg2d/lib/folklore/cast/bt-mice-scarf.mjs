@@ -7,6 +7,7 @@
 //     t, seed   life of the ends (chain(), slow)      wind  -1..1: ends blow to screen left / right, 1 = straight out      past: (t) => ({ x, y })  the collar earlier: ends lag and overshoot (running)
 //     bounce    0..1 running: ends jump with it (o.phase, steps)      frost 0..1  frozen stiff: white edges, icicles in the fringe, slower      snow 0..1  snow lies on the wraps
 //     len [1, .95] hh of end 1 / end 2 (0 = that end is not drawn)      w  size factor of the band (1)
+//     coarse 1  bigger, fewer stitches (small or far figures: less weight)
 //     on: { R, T, dy }  another neck: radius hh (.43), tilt (.12)
 //   scarfRound(o) -> { back, front, at }   round any thick tube (neck of ice, arch of snow): x, y = point on the tube's axis, ang = direction of the axis there (deg), r = the tube's half width px, k,
 //     turns 2, ends: [{ side: -1 | 1, len hh, aim deg, torn }], wind, t, seed, frost, snow, past
@@ -54,7 +55,7 @@ function tail(o, root, len, lean, seed, X = {}) {
   const n = X.n ?? 5, c = chain(t, { root, aim, bend, len: Array.from({ length: n }, () => len * k / n), wave: { amp: (2 + 10 * aw) * (1 - 0.5 * fz), hz: 0.4 + 0.9 * aw, phase: seed }, late: 0.06 });
   const P = c.map((q) => [q.x, q.y]), C = sample(P, 5), tw = 0.1 * Math.sin(t * 1.1 + seed), w = (o.w ?? 1) * WB * k, h = (u) => w * lerp(1, 1.16, ss(0, 0.5, u)) * (1 + tw * Math.sin(u * 5) - aw * 0.16 * Math.sin(u * 7 + t * 5 + seed) * (1 - fz)), last = c[n];
   const inkw = lw(k);
-  return { svg: (X.torn ? "" : fringe(P[n], last.ang * D, h(1) * 0.98, k, ((last.ang - c[n - 2].ang) * 0.4 + 3 * Math.sin(t * 2.1 + seed)) * D, seed, fz, X.dark)) + strip(C, h, k, { seed, frost: fz, dark: X.dark, torn: X.torn, holes: X.torn && X.torn > 0.5, shade: X.shade ?? (lean >= 0 ? -1 : 1), lw: inkw }), tip: P[n] };
+  return { svg: (X.torn ? "" : fringe(P[n], last.ang * D, h(1) * 0.98, k, ((last.ang - c[n - 2].ang) * 0.4 + 3 * Math.sin(t * 2.1 + seed)) * D, seed, fz, X.dark)) + strip(C, h, k, { coarse: o.coarse, seed, frost: fz, dark: X.dark, torn: X.torn, holes: X.torn && X.torn > 0.5, shade: X.shade ?? (lean >= 0 ? -1 : 1), lw: inkw }), tip: P[n] };
 }
 const snowOn = (P, k, amt, seed) => { if (amt < 0.04) return ""; const C = sample(P, 3), n = C.length, up = [], lo = []; for (let i = 0; i < n; i++) { const u = i / (n - 1), a = Math.sin(PI * u) ** 0.5; up.push([C[i][0], C[i][1] - (0.03 + 0.05 * hash(seed + i * 2.7)) * k * a * amt]); lo.push([C[i][0], C[i][1] + (0.012 + 0.045 * hash(seed + i * 1.9)) * k * a]); } const d = path([...up, ...lo.reverse()]); return fillP(d, M.snowL) + fillP(path([...lo.map((p) => [p[0], p[1] - 0.012 * k]), ...lo.slice().reverse()]), M.snow, 0.9) + line(d, lw(k) * 0.55); };
 
@@ -69,17 +70,17 @@ export function scarf(o) {
   const pt = (R, b) => { const a = b + yaw; return S(R.r(b) * Math.sin(a), on.dy + R.h(b) + R.T * Math.cos(a)); };
   const arc = (R, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => pt(R, lerp(a0, a1, i / n) * D - yaw));
   let back = "", front = "";
-  back += strip(arc(RINGS[0], 262, 98, 9), w * 0.95, k, { dark: 0.85, seed: sd + 5, frost: fz * 0.5, shade: 1 });
+  back += strip(arc(RINGS[0], 262, 98, 9), w * 0.95, k, { coarse: o.coarse, dark: 0.85, seed: sd + 5, frost: fz * 0.5, shade: 1 });
   const E1 = { b: -34 * D, len: (o.len ?? [1, 0.95])[0], lean: -0.05 }, E2 = { b: 158 * D, len: (o.len ?? [1, 0.95])[1], lean: 0.08 }, tips = [];
   let under = "";
   for (const [e, q] of [[E1, 11], [E2, 23]]) { if (!e.len) { tips.push(null); continue; } const a = e.b + yaw, z = Math.cos(a), R = RINGS[1], r = R.r(e.b) + 0.01;
     const root = (tt) => { const p = o.past && tt < (o.t ?? 0) ? o.past(tt) : null; return S(r * Math.sin(a), on.dy + R.h(e.b) + R.T * z + 0.03, p?.x ?? o.x, p?.y ?? o.y); };
     const T = tail(o, root, e.len, e.lean + 0.1 * Math.sin(a) + (o.lean ?? 0) + (o.ang ?? 0) / 40 * 0, sd + q, { dark: z < -0.15 ? 0.7 : 0 }); tips.push(T.tip); if (z > -0.15) under += T.svg; else back = T.svg + back; }
-  const fold = (u) => 0.45 + 0.55 * Math.min(1, ss(0, 0.16, u), ss(0, 0.16, 1 - u)); front += under + strip(arc(RINGS[1], -100, 100, 13), (u) => w * fold(u) * (1.08 + 0.16 * Math.sin(u * PI + 0.3)), k, { seed: sd + 1, frost: fz, shade: 1 });
-  const top = strip(arc(RINGS[0], -103, 103, 13), (u) => w * fold(u) * (0.92 + 0.1 * Math.sin(u * PI - 0.4)), k, { seed: sd + 2, frost: fz, shade: 1 });
+  const fold = (u) => 0.45 + 0.55 * Math.min(1, ss(0, 0.16, u), ss(0, 0.16, 1 - u)); front += under + strip(arc(RINGS[1], -100, 100, 13), (u) => w * fold(u) * (1.08 + 0.16 * Math.sin(u * PI + 0.3)), k, { coarse: o.coarse, seed: sd + 1, frost: fz, shade: 1 });
+  const top = strip(arc(RINGS[0], -103, 103, 13), (u) => w * fold(u) * (0.92 + 0.1 * Math.sin(u * PI - 0.4)), k, { coarse: o.coarse, seed: sd + 2, frost: fz, shade: 1 });
   // the fold where one end is tucked in: a short slanting piece over both wraps, above end 1 (from behind: above end 2)
   let knot = null; for (const e of [E1, E2]) { if (!e.len) continue; const a = e.b + yaw; if (Math.cos(a) < 0.12) continue; const q = pt(RINGS[1], e.b), s = Math.sin(a), c = Math.cos(a), sg = e === E1 ? 1 : -1; knot = q;
-    front += strip(sample([[q[0] + (0.2 * c * sg + 0.02 * s) * k, q[1] - 0.15 * k], [q[0] + 0.05 * c * sg * k, q[1] - 0.075 * k], [q[0] - 0.045 * c * sg * k, q[1] + 0.05 * k], [q[0] - 0.05 * c * sg * k, q[1] + 0.15 * k]], 5), (u) => w * (0.8 + 0.3 * u) * (0.55 + 0.45 * c), k, { seed: sd + 3, frost: fz, shade: sg, coarse: 1 }); }
+    front += strip(sample([[q[0] + (0.2 * c * sg + 0.02 * s) * k, q[1] - 0.15 * k], [q[0] + 0.05 * c * sg * k, q[1] - 0.075 * k], [q[0] - 0.045 * c * sg * k, q[1] + 0.05 * k], [q[0] - 0.05 * c * sg * k, q[1] + 0.15 * k]], 5), (u) => w * (0.8 + 0.3 * u) * (0.55 + 0.45 * c), k, { coarse: o.coarse, seed: sd + 3, frost: fz, shade: sg, coarse: 1 }); }
   front += top;
   if (o.snow) front += snowOn(arc(RINGS[0], -86, -20, 5).map((p) => [p[0], p[1] - w * 0.8]), k, o.snow, sd) + snowOn(arc(RINGS[0], 34, 84, 5).map((p) => [p[0], p[1] - w * 0.8]), k, o.snow, sd + 4);
   return { back, front, at: { end1: tips[0], end2: tips[1], knot } };
@@ -87,7 +88,7 @@ export function scarf(o) {
 export function scarfRound(o) {
   const k = o.k, a = o.ang * D, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], r = o.r, w = (o.w ?? 1) * WB * k, sd = o.seed ?? 5, n = o.turns ?? 2; let front = "", back = "", bands = "";
   const pt = (s, c) => [o.x + v[0] * s * r + u[0] * c, o.y + v[1] * s * r + u[1] * c], at = [];
-  for (let i = 0; i < n; i++) { const c0 = (i - (n - 1) / 2) * w * 1.5, sl = (i % 2 ? -1 : 1) * 0.13 * r, bow = (o.bow ?? 0.24) * r; bands += strip(sample([-1.12, -0.7, 0, 0.7, 1.12].map((s) => pt(s, c0 + sl * s + bow * (1 - s * s * 0.8))), 5), (q) => w * (1 + 0.12 * Math.sin(q * PI)), k, { seed: sd + i, frost: o.frost, shade: o.shade ?? 1 }); if (i === 0) back = strip(sample([-1.1, -0.5, 0.5, 1.1].map((s) => pt(s, c0 - bow * 0.9 * (1 - s * s * 0.8))), 4), w * 0.9, k, { dark: 0.9, seed: sd + 9, shade: 1 }); }
+  for (let i = 0; i < n; i++) { const c0 = (i - (n - 1) / 2) * w * 1.5, sl = (i % 2 ? -1 : 1) * 0.13 * r, bow = (o.bow ?? 0.24) * r; bands += strip(sample([-1.12, -0.7, 0, 0.7, 1.12].map((s) => pt(s, c0 + sl * s + bow * (1 - s * s * 0.8))), 5), (q) => w * (1 + 0.12 * Math.sin(q * PI)), k, { coarse: o.coarse, seed: sd + i, frost: o.frost, shade: o.shade ?? 1 }); if (i === 0) back = strip(sample([-1.1, -0.5, 0.5, 1.1].map((s) => pt(s, c0 - bow * 0.9 * (1 - s * s * 0.8))), 4), w * 0.9, k, { coarse: o.coarse, dark: 0.9, seed: sd + 9, shade: 1 }); }
   (o.ends ?? [{ side: 1, len: 1 }]).forEach((e, i) => { const root = (tt) => { const p = o.past && tt < (o.t ?? 0) ? o.past(tt) : null, q = pt(e.side * 0.72, (o.bow ?? 0.24) * r * 0.5); return p ? [q[0] + p.x - o.x, q[1] + p.y - o.y] : q; }; const T = tail({ ...o, wind: e.wind ?? o.wind }, root, e.len, e.lean ?? 0, sd + 13 * (i + 1), { aim: e.aim, torn: e.torn, n: e.len > 1.3 ? 7 : 5 }); at.push(T.tip); if (e.behind) back = T.svg + back; else front += T.svg; });
   return { back, front: front + bands, at: { end1: at[0], end2: at[1] } };
 }
