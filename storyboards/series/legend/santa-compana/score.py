@@ -55,8 +55,8 @@ class Bus:   # one buffer per stretch between two hard stops; each with its dry 
                 c, f = s.cuts[k]; i = int(c * SR); n = int(f * SR); z[i:i + n] *= np.linspace(1, 0, n)[:, None] ** 1.5; z[i + n:] = 0
             y += z
         return y
-MU = Bus([(16.8, .02), (C["sink"][1], .012), (C["blanket"], .008), (C["burst"] - .07, .008), (C["clothArrives"], .008), (C["hold"], .008), (C["rooster"], .006), (C["sink25"][1], .012), (C["black"], .008)], {"hall": ir(1.5, 220, 5200, 5)})
-FX = Bus([(C["clothArrives"], .012), (C["hold"], .012), (C["rooster"], .09), (C["black"], .012)], {"night": ir(2.0, 260, 3400, 11, .02), "room": ir(.5, 200, 6000, 12, .004)})
+MU = Bus([(16.8, .02), (C["sink"][1], .012), (C["blanket"], .008), (C["burst"] - .07, .008), (C["clothArrives"], .008), (C["hold"], .008), (C["rooster"], .006), (C["sink25"][1], .012), (S(30) + .03, .15), (C["black"], .008)], {"hall": ir(1.5, 220, 5200, 5)})
+FX = Bus([(S(7), .03), (C["clothArrives"], .012), (C["hold"], .012), (C["rooster"], .09), (C["black"], .012)], {"night": ir(2.0, 260, 3400, 11, .02), "room": ir(.5, 200, 6000, 12, .004)})
 MC, SC = [], []
 # ---------------------------------------------------------------- the instruments
 PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
@@ -176,9 +176,9 @@ t = fa[0] + .3; k = .36
 while t < e1 - .05: drum(BD % ("ff_1" if t > fu else "mp_1"), t, .5 + .3 * (t - fa[0]) / 3, 1.0); t += k; k = max(.13, k * .9)
 drum(CY % "FX_scrape_rapid", be[0], .5, e1 - be[0], .7, 6000, .2); mc(fa[0], "every face one stab, denser; a tremolo cluster climbs seven half tones"); mc(be[0], "the bars bend: scraped metal, drums closer and closer")
 # 14 THE BURST
-cl = C["clothArrives"]; drum(BD % "fff_2", br, 1.3); drum(BD % "fff_1", br + .02, 1.1, 2, .8); drum(CY % "hit_hardmall_fff", br, .7, 2.3); drum(GD % "sticks/EthnicLargeSticks_hit_fff_1", br, 1.0)
-held("vnt", ["G5", "Ab5", "A5", "D6", "Eb6"], br, cl + .05, 1.0, (1.5, 1.5), att=.004, rel=.004, loud=True, gl=([0, .5, 1.1, 1.7, cl - br], [2, 0, 1.5, .5, 4])); held("fidt", ["G#5", "D6"], br, cl + .05, .9, (1.2, 1.5), att=.004, rel=.004, gl=([0, 1, cl - br], [0, 2, 5]))
-held("vat", ["C#4", "D4", "G#4"], br, cl + .05, 1.1, (1.4, 1.4), att=.004, rel=.004, loud=True); held("vct", ["D2", "Eb2", "Ab2", "A2"], br, cl + .05, 1.3, (1.5, 1.6), att=.004, rel=.004, loud=True); held("cbt", ["D1", "Eb1", "G#1"], br, cl + .05, 1.2, (1.3, 1.4), att=.004, rel=.004)
+cl = C["clothArrives"]; B14 = ([0, .25, .6, 1.2, cl - br], [1.6, 1.1, .55, .85, 1.7]); drum(BD % "fff_2", br, 1.3); drum(BD % "fff_1", br + .02, 1.1, 2, .8); drum(CY % "hit_hardmall_fff", br, .7, 2.3); drum(GD % "sticks/EthnicLargeSticks_hit_fff_1", br, 1.0)
+held("vnt", ["G5", "Ab5", "A5", "D6", "Eb6"], br, cl + .05, 1.0, B14, att=.004, rel=.004, loud=True, gl=([0, .5, 1.1, 1.7, cl - br], [2, 0, 1.5, .5, 4])); held("fidt", ["G#5", "D6"], br, cl + .05, .9, B14, att=.004, rel=.004, gl=([0, 1, cl - br], [0, 2, 5]))
+held("vat", ["C#4", "D4", "G#4"], br, cl + .05, 1.1, B14, att=.004, rel=.004, loud=True); held("vct", ["D2", "Eb2", "Ab2", "A2"], br, cl + .05, 1.3, B14, att=.004, rel=.004, loud=True); held("cbt", ["D1", "Eb1", "G#1"], br, cl + .05, 1.2, B14, att=.004, rel=.004)
 t = br + .3; i = 0
 while t < cl - .04:
     f = (t - br) / (cl - br); drum([BD % "fff_1", GD % "sticks/EthnicLargeSticks_hit_f_1", GD % "mallet/EthnicLargeMallet_hit_ff_1", GD % "sticks/EthnicLargeSticks_hit_f_2"][i % 4], t, (1.0 if i % 4 == 0 else .65) * (.85 + .3 * f), .9); held("vcs", ["D2", "Eb2" if i % 3 else "Ab2"], t, t + .3, .9, (1, 1), att=.002, loud=True); t += .15 if f < .6 else .11; i += 1
@@ -194,16 +194,17 @@ for t, n in zip(C["flames"], ("D6", "A5", "D6", "Eb6")): pl("fid", n, t, .9, .42
 held("vct", ["D2", "Eb2", "A2"], C["stamp18"], C["hold"] + .05, 1.0, (.15, 1.6), rel=.004, loud=True); held("cbt", ["D1", "Eb1"], C["stamp18"] + .1, C["hold"] + .05, .9, (.1, 1.5), rel=.004); held("vnt", ["Ab4", "A4"], C["flames"][0], C["hold"] + .05, .55, (.05, 1.3), rel=.004, gl=([0, .9], [-1, 0]))
 mc(c0, "low strings walk round with the chalk"); mc(C["flames"][0], "four flames: four soft high string notes, the last a half tone too high"); mc(C["hold"], "DEAD: no music at all until the turn")
 # 21 THE PEAK
-tu, ro = C["turnAll"], C["rooster"]; drum(BD % "fff_2", tu, 1.3); drum(BD % "fff_1", tu + .015, 1.0, 2, .8); drum(CY % "hit_hardmall_fff", tu, .55, 2); drum(GD % "sticks/EthnicLargeSticks_hit_fff_1", tu, 1.0)
-held("vnt", ["A5", "Bb5", "D6", "Eb6"], tu, ro + .05, 1.0, (1.4, 1.6), att=.004, rel=.02, loud=True, gl=([0, .5, 1.25, 2.1, 2.95, ro - tu], [-3, 1, 0, 1.5, 3, 6])); held("fidt", ["Ab5", "E6"], tu, ro + .05, .9, (1.3, 1.5), att=.004, rel=.02, gl=([0, .5, ro - tu], [-5, 0, 6]))
-held("vat", ["C#4", "D4", "Ab4"], tu, ro + .05, 1.0, (1.4, 1.5), att=.004, rel=.02, loud=True, gl=([0, ro - tu], [0, 3])); held("vct", ["D2", "Eb2", "Ab2", "A2"], tu, ro + .05, 1.25, (1.5, 1.6), att=.004, rel=.02, loud=True, gl=([0, 1.2, ro - tu], [0, 0, 3])); held("cbt", ["D1", "Eb1", "G#1"], tu, ro + .05, 1.15, (1.4, 1.5), att=.004, rel=.02)
+tu, ro = C["turnAll"], C["rooster"]; _g = [x - tu for x in C["gaps"]]; B21 = ([0, .3, .7, _g[0] - .16, _g[0] - .1, _g[0] - .01, _g[0], _g[0] + .35, _g[1] - .16, _g[1] - .1, _g[1] - .01, _g[1], _g[1] + .35, _g[2] - .16, _g[2] - .1, _g[2] - .01, _g[2], _g[2] + .35, ro - tu], [1.7, 1.2, .55, .9, .25, .25, 1.6, .6, .95, .25, .25, 1.7, .7, 1.05, .25, .25, 1.8, .8, 1.9]); drum(BD % "fff_2", tu, 1.3); drum(BD % "fff_1", tu + .015, 1.0, 2, .8); drum(CY % "hit_hardmall_fff", tu, .55, 2); drum(GD % "sticks/EthnicLargeSticks_hit_fff_1", tu, 1.0)
+held("vnt", ["A5", "Bb5", "D6", "Eb6"], tu, ro + .05, 1.0, B21, att=.004, rel=.02, loud=True, gl=([0, .5, 1.25, 2.1, 2.95, ro - tu], [-3, 1, 0, 1.5, 3, 6])); held("fidt", ["Ab5", "E6"], tu, ro + .05, .9, B21, att=.004, rel=.02, gl=([0, .5, ro - tu], [-5, 0, 6]))
+held("vat", ["C#4", "D4", "Ab4"], tu, ro + .05, 1.0, B21, att=.004, rel=.02, loud=True, gl=([0, ro - tu], [0, 3])); held("vct", ["D2", "Eb2", "Ab2", "A2"], tu, ro + .05, 1.25, B21, att=.004, rel=.02, loud=True, gl=([0, 1.2, ro - tu], [0, 0, 3])); held("cbt", ["D1", "Eb1", "G#1"], tu, ro + .05, 1.15, B21, att=.004, rel=.02)
 G3 = C["gaps"]
 for j, t in enumerate(G3):       # the tug
     drum(BD % "fff_1", t, 1.25); drum(GD % "mallet/EthnicLargeMallet_hit_ff_1", t, 1.0); drum(BD % "fff_2", t + .17, .7, 1.2, .9); held("vns", CH[5 + j], t, t + .6, 1.0, (1, 1), att=.002, loud=True); held("vcs", ["D2", "Eb2", "Ab2"], t, t + .6, 1.1, (1, 1), att=.002, loud=True)
     pl("vn", ["D5", "E5", "F#5"][j], t, .8, 1.0, 0, .2, loud=True, att=.01, rel=.1, gl=([0, .15, .8], [5, 5, -4]), sw=(1.5, .7))
 t = tu + .3; i = 0
 while t < ro - .04:
-    if min(abs(t - g) for g in G3) > .09: held("vcs", ["D2", "Eb2" if i % 2 else "D3"], t, t + .3, .8, (1, 1), att=.002, loud=True); drum(GD % ("sticks/EthnicLargeSticks_hit_f_%d" % (1 + i % 2)), t, .42 + .1 * (t - tu) / 4, .7)
+    if all(not -.09 < g - t < .2 for g in G3):          # a gasp of nothing before every tug, so that it hits
+        held("vcs", ["D2", "Eb2" if i % 2 else "D3"], t, t + .3, .8, (1, 1), att=.002, loud=True); drum(GD % ("sticks/EthnicLargeSticks_hit_f_%d" % (1 + i % 2)), t, .42 + .1 * (t - tu) / 4, .7)
     t += .142; i += 1
 mc(tu, "PEAK: all heads turn, shrieking strings, cloth up her arm"); [mc(t, "tug drum, the gap gets smaller") for t in G3]; mc(ro, "the horror falls out, the rooster is alone")
 # 22 dawn
@@ -269,7 +270,8 @@ def bed(a, b, id, db, k=1, st=0.0, hp=None, lp=None, pan=0.0, fi=.3, fo=.3, rate
     while len(y) < n: r = np.linspace(0, 1, x); y = np.concatenate([y[:-x], y[-x:] * (1 - r) + y[:x] * r, y[x:]])
     y = y[:n] / np.sqrt((y[:n] ** 2).mean()) * 10 ** (db / 20); y[:int(fi * SR)] *= np.linspace(0, 1, int(fi * SR)); y[-int(fo * SR):] *= np.linspace(1, 0, int(fo * SR)); FX.put(y, a, pan); SC.append(dict(t=round(a, 3), id=f"{id}#{k}", db=db, what="bed: " + what))
 def bell(t, near, db, what, ln=5.0, seg=None):       # ONE bell; near 1 = beside us, 0 = in the next valley
-    fx(t, "sc-bell", db, rate=1.2, ln=ln, hp=180, lp=1400 + 9000 * near ** 1.5, w=1.1 - .8 * near, fo=.9 if ln > 1 else .3, log="THE BELL, " + what, seg=seg)
+    u = np.linspace(0, ln, 40); r = .75 + .35 * near              # its two low partials ring on for 10 s: let them die, or they lie under the film like a hum
+    fx(t, "sc-bell", db, rate=1.2, ln=ln, env=(u, np.exp(-np.maximum(0, u - .12) / r)), hp=180, lp=1400 + 9000 * near ** 1.5, w=1.1 - .8 * near, fo=.9 if ln > 1 else .3, log="THE BELL, " + what, seg=seg)
 MUD = [("steps-mud", 1, .0), ("steps-mud", 2, .54), ("steps-mud", 1, .96), ("steps-mud", 2, .99), ("steps-mud", 1, 2.0), ("steps-mud", 2, 1.48), ("steps-mud", 1, 3.16), ("steps-mud", 2, 1.95), ("steps-mud", 1, 3.87)]
 BARE = [.64, 1.25, 1.94, 4.12, 4.93, 6.37, 5.64, 4.48]; _f = [0]
 def feet(t, db, near=1.0, what="the feet of the dead, one step", w=.2, seg=None):      # many bare feet that land together: 6 different steps in 35 ms
@@ -357,22 +359,22 @@ a, b = C["bend13"]; fx(a, "ship-groan", -17, 1, 5.7, b - a, .7, 60, 3000, room="
 for i, (d, k, s) in enumerate(((.02, 3, .8), (.3, 2, .9), (.48, 3, 1.08), (.62, 1, 2.75), (.74, 3, 1.47), (.84, 2, 1.42), (.93, 3, 1.65))): fx(a + d, "ice-crack-real", -19 + i, k, s, .2, 1.2, 300, pan=.5 * (-1) ** i, room="room", w=.2, log="cracks run through the glass")
 # 14 the burst
 fx(br, "sc-window-break", -5, 1, 0, 2.2, .95, 60, None, -.2, room="room", w=.25, fo=.3, log="THE WINDOW BURSTS"); fx(br + .02, "sc-window-break", -8, 2, 0, 2.2, .8, 60, None, .3, room="room", w=.2, fo=.3, log=False); fx(br, "wood-crack", -9, 1, .06, .8, .7, 60, room="room", w=.2, log="bars and frame break"); fx(br + .12, "wood-clatter", -14, 3, None, 1, .8, pan=.4, room="room", log="splinters on the floor")
-fx(br + .05, "bucket-splash", -11, 1, .18, 2.1, .6, 60, 5000, fi=.1, fo=.05, env=([0, .5, 2.1], [.4, 1, 1.2]), on=False, room="room", w=.2, log="cloth pours in like a flood"); clothrun(br + .1, 2.05, -11, "cloth up to the beams", ([0, 1, 2.05], [.6, 1, 1.4])); clothrun(br + 1.0, 1.15, -13, "more cloth", ([0, 1.15], [.4, 1.3]), .7, .5)
+fx(br + .05, "bucket-splash", -14, 1, .18, 2.1, .6, 60, 5000, fi=.1, fo=.05, env=([0, .4, .8, 2.1], [.5, 1, .5, 1.3]), on=False, room="room", w=.2, log="cloth pours in like a flood"); clothrun(br + .1, 2.05, -15, "cloth up to the beams", ([0, .4, .8, 1.5, 2.05], [.8, 1, .5, .8, 1.8])); clothrun(br + 1.0, 1.15, -18, "more cloth", ([0, 1.15], [.4, 1.3]), .7, .5)
 for i in range(9): t = br + .35 + i * .2; feet(t, -15 + .5 * i, 1, "feet run on the boards") if i % 2 == 0 else fx(t, "barefoot-run", -17, 1, .2 + i * .31, .2, .85, 80, room="room", w=.2, pan=.4 * (-1) ** i, log="feet run on the boards")
 for i in range(8): chalk(br + .4 + i * .2, .19, -10.5, (.01, .37, 1.12, 3.14, 3.72, 3.99, 4.38, 5.16)[i], "her chalk, as fast as she can, right in front", 1.35, -.1)
 for i in range(3): fx(br + .3 + i * .6, "sc-breath-scared", -17, 1, (1.14, 1.94, 2.93)[i], .3, 1.05, 200, pan=-.2, room="room", w=.05, log="she pants")
 fx(C["standUp"][0] + .3, "chair-moan", -25, 1, None, .5, .8, pan=-.6, room="room", log="the bed gives him up"); chalk(C["close"] - .06, .16, -8, 5.16, "THE CIRCLE CLOSES", .9)
-suck(br + .9, 1.2, -14, "the breath in of all of them")
+suck(br + .9, 1.2, -18, "the breath in of all of them")
 # 15-16 the wall that is not there
 fx(cl, "sc-thump-soil", -9, 1, .65, .3, .62, 45, 480, room="room", w=.25, log="ONE DULL KNOCK of the air: they stand"); fx(cl, "bs-knock", -16, 2, None, .25, .6, 60, 700, room="room", w=.3, log=False)
 t = C["handFlat"]; fx(t, "bs-knock", -10, 6, None, .25, .72, 60, 1300, room="room", w=.25, log="A HAND flattens on the air"); slap(t, -13, "wet cloth on nothing", 2)
 a, b = C["slideDown"]; fx(a, "sc-glass-squeak", -25, 1, .4, b - a, .55, 150, 2600, room="room", w=.25, fi=.1, fo=.2, on=False, log="it slides down the air"); fx(a + .1, "iz-cloth", -29, 1, .1, 1.1, .7, 150, 2500, fi=.1, room="room", on=False, log=False)
 for i, (t, d) in enumerate(((cl + .62, 1.0), (cl + 2.0, 1.2), (44.55, 1.2))): (suck if i != 1 else blow)(t, d, -27, "their breath, dull, behind a wall that is not there", 650)
-fx(C["slideDown"][0] + .1, "sc-breath-scared", -22, 1, 5.05, .7, .8, 200, pan=-.1, room="room", w=.05, fi=.05, on=False, log="she lets her breath out"); fx(C["eyesFoot"], "iz-woodtick", -30, 2, None, .1, 1, room="room", w=.2, log="a board under her foot"); [fx(t, "iz-barestep", -25 - 1.5 * i, 3, None, .2, .85, 60, 2200, .3 + .15 * i, room="room", w=.35, log="he carries the cross away") for i, t in enumerate((44.3, 44.92, 45.54, 46.0))]; fx(C["decide"], "sc-breath-in", -29, 1, .2, .55, 1.3, 300, fi=.05, room="room", w=.03, on=False, log="she breathes in: she knows what to do")
+fx(C["slideDown"][0] + .1, "sc-breath-scared", -22, 1, 5.05, .7, .8, 200, pan=-.1, room="room", w=.05, fi=.05, on=False, log="she lets her breath out"); fx(C["eyesFoot"], "iz-woodtick", -30, 2, None, .1, 1, room="room", w=.2, log="a board under her foot"); [fx(t, "iz-barestep", -22 - 1.5 * i, 1, None, .2, .85, 60, 2200, .3 + .15 * i, room="room", w=.35, log="he carries the cross away") for i, t in enumerate((44.3, 44.92, 45.54, 46.0))]; fx(C["decide"], "sc-breath-in", -29, 1, .2, .55, 1.3, 300, fi=.05, room="room", w=.03, on=False, log="she breathes in: she knows what to do")
 bed(41.15, S(17), "rain-window", -50, 1, 5, 200, 2500, what="the night in the broken window")
 # 17
-bed(S(17), S(18), "fire-crackle", -46, 1, 9, 150, 6000, -.5, .02, .05, what="the small fire"); a, b = C["spoon"]; fx(a, "spoon-cup", -26, 1, None, .4, .72, 200, room="room", w=.3, log="the spoon in the bowl"); fx(b - .1, "teeth-snap", -27, 1, None, .1, 1.1, 500, 5000, room="room", log="it touches his teeth"); fx(a + .25, "sigh-man", -31, 3, .95, .9, .85, 150, 3000, fi=.1, room="room", log="his thin breath"); fx(b + .22, "drip-bowl", -30, 3, 1.03, .2, .8, room="room", w=.3, log="it runs back into the soup")
-fx(C["grip"], "leather-rub", -29, 1, 2.4, .25, 1, 150, 4000, room="room", log="her fist round the chalk"); fx(C["grip"] + .22, "iz-combsnap", -26, 3, None, .1, 1, 400, room="room", w=.1, log="a crumb of chalk breaks"); fx(C["grip"] + .42, "iz-grainfall", -34, 1, None, .2, 1, 600, room="room", w=.2, log="and falls")
+bed(S(17), S(18), "fire-crackle", -46, 1, 9, 150, 6000, -.5, .02, .05, what="the small fire"); a, b = C["spoon"]; fx(a, "spoon-cup", -26, 1, None, .4, .72, 200, room="room", w=.3, log="the spoon in the bowl"); fx(b - .1, "teeth-snap", -22, 1, None, .1, 1.1, 500, 5000, room="room", log="it touches his teeth"); fx(a + .25, "sigh-man", -31, 3, .95, .9, .85, 150, 3000, fi=.1, room="room", log="his thin breath"); fx(b + .22, "drip-bowl", -30, 3, 1.03, .2, .8, room="room", w=.3, log="it runs back into the soup")
+fx(C["grip"], "leather-rub", -29, 1, 2.4, .25, 1, 150, 4000, room="room", log="her fist round the chalk"); fx(C["grip"] + .22, "iz-combsnap", -26, 2, None, .1, 1, 400, room="room", w=.1, log="a crumb of chalk breaks"); fx(C["grip"] + .42, "iz-grainfall", -34, 1, None, .2, 1, 600, room="room", w=.2, log="and falls")
 # 18 the circle
 nightair(S(18), C["hold"], -48); a, b = C["circle"]
 for i in range(4): fx(a + i * .39, "chalk", -13.5, 2, (3.72, 4.38, 1.12, 5.16)[i], .4, .72, 250, pan=(-.4, .4, .4, -.4)[i], w=.08, fo=.06, log="the chalk goes round, slow and thick"); fx(a + i * .39, "dr-brush-scrape", -24, 2, .5 + .8 * i, .38, 1, 400, 6000, fi=.05, fo=.08, on=False, log=False)
@@ -380,7 +382,7 @@ t = C["stamp18"]; fx(t, "steps-mud", -9, 1, 0, .4, .82, 60, w=.06, log="HER BARE
 for i, t in enumerate(C["flames"]): fx(t, "iz-flame", -29 + i, 1 + i % 4, None, .3, .9, 200, 5000, .3 - .2 * i, w=.8, log="a blue flame comes round the bend")
 bell(C["flames"][0] - .1, .3, -20, "round the bend", 1.2); [feet(C["hold"] - .02 - .31 * (3 - i), -23 + 3.2 * i, .3 + .2 * i, "the feet come nearer, fast") for i in range(3)]; clothrun(C["flames"][0], C["hold"] - C["flames"][0], -21, "the cloth comes", ([0, .9], [.1, 1.3]))
 # 19-20 SILENCE: rain on cloth, her breath, her sleeve
-h = C["hold"]; bed(h + .12, C["turnAll"] - .015, "rain-canvas", -43, 2, .5, 400, 5000, 0, .5, .004, what="fine rain on wet cloth"); [fx(h + d, "drip-ceiling", -34, 2, s, .15, .85, 300, pan=p, log="single drops on the cloth") for d, s, p in ((.75, .52, -.6), (2.0, 1.24, .5), (2.95, 3.12, -.3), (4.35, 4.73, .6))]
+h = C["hold"]; bed(h + .02, C["turnAll"] - .015, "rain-canvas", -43, 2, .5, 400, 5000, 0, .55, .004, what="fine rain on wet cloth"); [fx(h + d, "drip-ceiling", -34, 2, s, .15, .85, 300, pan=p, log="single drops on the cloth") for d, s, p in ((.75, .52, -.6), (2.0, 1.24, .5), (2.95, 3.12, -.3), (4.35, 4.73, .6))]
 for i, (d, s, l) in enumerate(((.3, 2.93, .5), (1.62, .02, .22), (2.55, 5.9, .6), (3.35, 6.88, .3))): fx(h + d, "sc-breath-scared", -27 - (i == 3) * 2, 1, s, l, .92, 200, pan=-.1, room="room", w=.02, log="her breath, close")
 a, b = C["handUp"]; fx(a, "iz-cloth", -30, 2, .3, .7, .9, 250, fi=.08, room="room", w=.02, log="her sleeve, the hand comes up"); a, b = C["overLine"]; fx(a, "iz-cloth", -27, 1, .05, b - a, .85, 250, fi=.15, fo=.2, room="room", w=.02, log="the sleeve goes over the line")
 t = C["grab"]; fx(t, "taps-wood", -17, 1, .01, .16, .8, 90, 4500, room="room", w=.06, log="A WOODEN CLICK: her hand on the cross"); fx(t + .004, "hand-pat", -24, 3, None, .15, .8, room="room", w=.02, log=False); [fx(C["hisOpen"] + i * .16, "leather-rub", -29, 1, (.37, 1.16, 1.46, 1.88)[i], .14, .85, 150, 3500, .3, room="room", w=.03, log="his fingers open, one after the other") for i in range(4)]
@@ -388,13 +390,13 @@ t = C["grab"]; fx(t, "taps-wood", -17, 1, .01, .16, .8, 90, 4500, room="room", w
 t = tu; [fx(t + d, "vl-cloth-throw", g, k, None, .3, r, 100, pan=p, log="ALL the faces turn: a whip of dry cloth" if d == 0 else False) for d, g, k, r, p in ((0, -7, 2, 1.1, -.5), (.02, -8, 4, .9, .5), (.045, -9, 8, 1.2, 0), (.07, -10, 6, .8, .2))]; fx(t, "cloth-tear", -12, 1, None, .25, 1.2, 300, log=False)
 a, b = C["clothArm"]; clothrun(a, b - a + .25, -8, "the cloth shoots up her arm", ([0, .35, .65], [.6, 1.3, .4]), 1.25); fx(b, "cloth-flap", -9, 1, 3.95, .35, .9, 70, 4000, log="and stops flat above the chalk"); bell(t + .01, .9, -13, "with the turn", 2)
 sc0 = C["scream"][0]
-for d, k, s, l, g in ((0, 1, .92, 1.2, -8), (1.22, 1, 2.4, .9, -9), (2.05, 1, 4.31, .8, -8.5), (2.9, 2, .11, 1.0, -7.5)): fx(sc0 + d, "sc-scream", g, k, s, l, 1, 250, pan=-.05, w=.2, fo=.08, log="SHE SCREAMS")
+for d, k, s, l, g in ((0, 1, .92, 1.1, -10), (1.22, 1, 2.4, .75, -11), (2.05, 1, 4.31, .7, -10.5), (2.9, 2, .11, 1.0, -9)): fx(sc0 + d, "sc-scream", g, k, s, l, 1, 250, pan=-.05, w=.2, fo=.08, log="SHE SCREAMS")
 for j, t in enumerate(G3):
-    fx(t, "lt-whisk-mud", -13, 1, .3 + .8 * j, .7, .7, 60, 4500, fi=.02, fo=.1, on=False, log="her heel grinds through the mud"); fx(t, "steps-mud", -10, 1, (3.16, 3.87, 4.97)[j], .35, .7, 60, log="the foot slides, mud is pushed up"); fx(t + .3, "flesh-squelch", -17, 1, .02, .25, .65, 150, pan=.3, log="mud between the toes"); fx(t + .1, "rope-cut", -21, 1, None, .4, .7, pan=.3, log="cloth pulls tight"); bell(t, .85, -15, "a hand, two fingers, one", 1.2)
-for i, d in enumerate((1.5, 2.35, 3.25)): suck(tu + d - .25, .7, -16, "they breathe in all at once")
+    fx(t, "lt-whisk-mud", -14, 1, .3 + .8 * j, .7, .7, 60, 4500, fi=.02, fo=.1, on=False, log="her heel grinds through the mud"); fx(t, "steps-mud", -7, 1, (3.16, 3.87, 4.97)[j], .35, .7, 60, log="the foot slides, mud is pushed up"); fx(t + .3, "flesh-squelch", -17, 1, .02, .25, .65, 150, pan=.3, log="mud between the toes"); fx(t + .1, "rope-cut", -21, 1, None, .4, .7, pan=.3, log="cloth pulls tight"); bell(t, .85, -15, "a hand, two fingers, one", 1.2)
+for i, d in enumerate((1.5, 2.35, 3.25)): suck(tu + d - .25, .7, -20, "they breathe in all at once")
 # 22 dawn
-t = ro; fx(t, "rooster-real", -12, 1, None, 1.9, 1, 250, pan=.4, w=.35, fo=.15, seg=3, log="A ROOSTER"); fx(3.05 + t, "rooster-real", -30, 2, None, 2.4, 1.05, 400, 3000, -.6, w=1.0, seg=3, log="another one, far away")
-a, b = C["sinkAway"]; blow(a, b - a, -22, "all of them breathe out, once"); clothrun(a + .15, b - a, -24, "the cloth sinks down, empty", ([0, .3, 1.35], [.3, 1, 0]), .7); fx(a + .85, "cloth-wring", -24, 1, 1.04, .5, .7, 120, 4000, log="it lies there like wet washing"); fx(b - .25, "steps-mud", -31, 2, 3.55, .3, .6, 60, 1500, log=False)
+t = ro; fx(t, "rooster-real", -12, 1, None, 1.9, 1, 250, pan=.4, w=.35, fo=.15, log="A ROOSTER"); fx(3.05 + t, "rooster-real", -25, 2, None, 2.4, 1.05, 400, 3000, -.6, w=1.0, log="another one, far away")
+a, b = C["sinkAway"]; blow(a, b - a, -27, "all of them breathe out, once", 1100); clothrun(a + .15, b - a, -29, "the cloth sinks down, empty", ([0, .3, 1.35], [.3, 1, 0]), .7); fx(a + .85, "cloth-wring", -24, 1, 1.04, .5, .7, 120, 4000, log="it lies there like wet washing"); fx(b - .25, "steps-mud", -31, 2, 3.55, .3, .6, 60, 1500, log=False)
 bed(a + .5, S(24), "iz-birds", -40, 2, 0, 900, 9000, .3, 1.2, .2, what="the first birds"); fx(C["mist"][0] + .3, "sc-breath-scared", -28, 1, 5.05, .8, .9, 200, room="room", w=.03, fi=.05, on=False, log="she breathes out"); fx(C["emptyHand"], "iz-cloth", -30, 4, None, .3, .9, room="room", w=.03, log="she opens her hand: nothing")
 # 23
 a, b = C["sitUp"]; fx(a, "jg-tatami", -30, 1, .3, .5, 1, 400, 6000, .3, fi=.08, on=False, log="he sits up in the wet grass"); fx(a + .15, "sc-breath-in", -30, 1, .2, .5, 1.2, 300, pan=.3, fi=.05, on=False, room="room", log="he wakes with a breath"); t = C["fly"]; clothrun(t, .3, -24, "she flies round his neck"); fx(t + .1, "hand-pat", -23, 2, None, .2, .7, 80, 3500, log=False); fx(t - .15, "sc-breath-scared", -26, 1, 3.75, .3, 1.1, 250, log="a sob and a laugh")

@@ -14,7 +14,7 @@ const ST = `${OUT}/stems`, TMP = `${OUT}/tmp`; for (const d of [dirname(mixPath)
 const SR = 44100, END = TJ.end, C = TJ.cues, NS = Math.round(END * SR), db = (v) => 20 * Math.log10(Math.max(v, 1e-9)), lin = (d) => 10 ** (d / 20);
 // ---- levels (dB)
 const MUSIC = -3, SFX = -1;                       // stems as score.py writes them
-const HOLD_M = [-19, 2.4], HOLD_S = [-20, 2.0];   // leveler: over this short-time level (0.25 s RMS) the curve bends by this ratio
+const HOLD_M = [-17, 1.9], HOLD_S = [-18, 1.9];   // leveler: over this short-time level (0.25 s RMS) the curve bends by this ratio
 const VOICE = -17, SPK = { N: 0, I: 0, B: 0, D: 1 };   // voiced part of a line, whole band, RMS
 const MARGIN = 6.9, SFX_SHARE = .62, REST = .35;  // the rule is 6 dB; sounds duck by this share of what the music ducks; lows and air (outside 280-4200 Hz) only by REST of it
 const LUFS = -14, TP = -1.3;
