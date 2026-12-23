@@ -45,6 +45,13 @@ export function stairs(o = {}) {
   const f = mv(M, [0, 0, 1]);
   return { id: o.id ?? "stairs", z: (cam) => (cam.z(f) > 0 ? -50 : -50), sign: () => 0, inside: blockIn(L), blocks: [], steps: L, svg: (cam) => L.slice().sort((p, q) => cam.z(p.c) - cam.z(q.c)).map((B) => blockSvg(B, c, cam)).join("") };
 }
+// a bed: at = [X, Z] middle of its long front edge, it stretches away behind (-z of yaw) and to both sides; y = top of the mattress; head: "L" | "R" = the side of the pillow
+export function bed(o = {}) {
+  const y = o.y ?? 1.5, [X, Z] = o.at ?? [0, 0], yaw = o.yaw ?? 0, L = o.length ?? 7, D = o.depth ?? 2.7, c = o.colours ?? WOOD, sheet = o.sheet ?? { f: "#e6dcc6", d: "#a8968e", l: "#f6eeda" }, q = o.head === "R" ? -1 : 1, M = Ry(yaw), at = (x, h, z) => add([X, 0, Z], mv(M, [x + (o.x ?? 0), h, z]));
+  const mat = block(at(0, y - 0.24, -D / 2), L, 0.48, D, yaw), frame = block(at(0, y - 0.62, -D / 2 - 0.04), L + 0.1, 0.34, D - 0.16, yaw), hb = block(at(q * (L / 2 + 0.12), (y + 1.35) / 2, -D / 2), 0.2, y + 1.35, D + 0.1, yaw), fb = block(at(-q * (L / 2 + 0.12), (y + 0.45) / 2, -D / 2), 0.2, y + 0.45, D + 0.1, yaw), pil = [at(q * (L / 2 - 0.62), y + 0.15, -D / 2), mv(M, [0.55, 0, 0]), mv(M, [0, 0, D * 0.36]), [0, 0.2, 0]];
+const id = o.id ?? "bed", one = (B, n, svg, ins) => ({ id: n, z: (cam) => cam.z(B.c), sign: blockSign([B]), inside: ins ? blockIn([B]) : () => 0, blocks: [], svg }), base = one(mat, id, (cam) => blockSvg(frame, { ...c, f: mixc(c.f, c.d, 0.4) }, cam) + blockSvg(mat, sheet, cam) + (o.pillow === false ? "" : blob([poly(ellipsoid(...pil, cam))], sheet, cam, "", { sh: 0.05 })), true);
+  return { top: y, at, pillow: pil[0], parts: [base, one(hb, id + ".head", (cam) => blockSvg(hb, c, cam)), one(fb, id + ".foot", (cam) => blockSvg(fb, c, cam))], seat: { id, y, front: mv(M, [0, 0, 1]), edge: at(0, y, 0) } };   // parts -> solids of the scene; st.on = seat for who sits on it
+}
 const round = (at, T, M = Ry(0)) => T.map(([y, r]) => ({ c: add(at, mv(M, [0, y, 0])), a: mv(M, [r, 0, 0]), b: mv(M, [0, 0, r]) }));
 const eggs = (R, cam) => R.map((q) => { const c = cam.px(q.c), a = cam.dir(q.a), b = cam.dir(q.b), k = cam.k; return Array.from({ length: 34 }, (_, i) => { const t = Math.PI * 2 * i / 34; return [c[0] + (a[0] * Math.cos(t) + b[0] * Math.sin(t)) * k, c[1] + (a[1] * Math.cos(t) + b[1] * Math.sin(t)) * k]; }); });
 export function pot(o = {}) {   // handles stick out along the pot's own left and right

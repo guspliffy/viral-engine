@@ -3,6 +3,7 @@
 //   import { scene, reach, surf, camera } from "./folklore/base/figure.mjs";      people: base/people/*.mjs      moves: base/moves.mjs
 //   st = { P: person, pose: kit pose, pos: [X, Y, Z] (hh, world), yaw (deg, + turns the face toward world +x), face: { expr, look, blink, talk }, headYaw (deg, added), t, hands: { L: { pose, to, u, aim, palm }, R } }
 //   reach(st, "L" | "R", target [X, Y, Z] world, { pose, aim: [x, y, z] (way the fingers point), palm: [x, y, z] (way the palm looks), swing (deg: elbow 0 = hangs down, 90 = out to the side) })
+//      pole: [out, up, front] instead of swing where the arm hangs nearly straight down
 //      = the hand's GRIP lands on the target, the arm keeps its length; what cannot be reached is written into st.miss
 //   surf(st, h, phi, out)   a point on somebody's body: height h (hh at rest), phi deg round the body (0 front, 90 their left, 180 back), out = hh off the cloth   -> { p, n }
 //   cam = camera({ x, y (px of world 0, 0, 0), k (px per hh), yaw, tilt (.12 = we look down a little) })
@@ -112,11 +113,18 @@ export function reach(st, S, target, o = {}) {
   let th = palm ? mul(cross(palm, aim), sd) : [0, 1, 0]; if (len(th) < 1e-3) th = [0, 1, 0]; th = unit(th);
   const wr = add(add(target, mul(aim, -g[0] * hl)), mul(th, g[1] * hl)), f = toFig(st, wr), shF = toFig(st, sh), ax = unit(sub(f, shF));
   // the elbow swings round the line shoulder - wrist: 0 = as gravity has it (down, a little back), + = away from the body
-  let dn = sub([0, -1, -0.35], mul(ax, dot([0, -1, -0.35], ax))); if (len(dn) < 1e-3) dn = [0, 0, -1]; dn = unit(dn); const side = cross(ax, dn), sg = Math.sign(dot(side, [sd, 0, 0])) || 1, w = (o.swing ?? 0) * D2R;
-  const pole = add(add(shF, mul(ax, 0.5)), add(mul(dn, Math.cos(w) * 3), mul(side, sg * Math.sin(w) * 3)));
+  // o.pole = [out, up, front] names the way the elbow points instead: use it where the arm hangs almost straight down and gravity cannot decide
+  const way = (q) => { if (q.pole) { const v = [sd * q.pole[0], q.pole[1], q.pole[2]], p = sub(v, mul(ax, dot(v, ax))); return len(p) < 1e-3 ? [0, 0, -1] : unit(p); } let dn = sub([0, -1, -0.35], mul(ax, dot([0, -1, -0.35], ax))); if (len(dn) < 1e-3) dn = [0, 0, -1]; dn = unit(dn); const side = cross(ax, dn), sg = Math.sign(dot(side, [sd, 0, 0])) || 1, w = (q.swing ?? 0) * D2R; return add(mul(dn, Math.cos(w)), mul(side, sg * Math.sin(w))); };
+  const pole = add(add(shF, mul(ax, 0.5)), mul(o.mix ? unit(L3(way(o.mix[0]), way(o.mix[1]), o.mix[2])) : way(o), 3));
   st.pose = { ...st.pose, hands: { ...(st.pose.hands ?? {}), [S]: { at: f, elbow: pole } } }; touch(st);
   st.hands = { ...(st.hands ?? {}), [S]: { pose: o.pose ?? "relax", to: o.to, u: o.u, aim, palm, thumb: th, target, touching: o.touching !== false, side: o.side } };
   const miss = Math.hypot(...sub(solved(st).J["wrist" + S], wr)); st.miss = { ...(st.miss ?? {}), [S]: miss }; return st;
+}
+// a hand that wants to go further than its arm is long stops where the arm ends (soft = part of the full length it may use)
+export function within(st, S, r, soft = 0.985) {
+  const s = solved(st), sd = sdOf(S), hl = st.P.handLen, g = gripOf(r.pose ?? "relax", r), aim = unit(r.aim), th = r.palm ? unit(mul(cross(unit(r.palm), aim), sd)) : [0, 1, 0], wr = add(add(r.p, mul(aim, -g[0] * hl)), mul(th, g[1] * hl)), d = sub(wr, s.J["shoulder" + S]), l = len(d), m = (s.P.ua + s.P.fa) * soft;
+  const k = 0.88 * m, q = l > k ? k + (m - k) * Math.tanh((l - k) / (m - k)) : l;   // softly, so the elbow does not snap
+  return q < l ? { ...r, p: add(r.p, mul(d, q / l - 1)) } : r;
 }
 // a forearm that points at us or away from us, or lies folded on the upper arm: two soft pieces, the nearer one on top, so nothing crumples at the elbow
 function foldedSleeve(q) {
@@ -162,7 +170,7 @@ function armArt(st, S, cam) {
 function ringSolid(id, st, R, cam, o = {}) {
   const Q = R.map((r) => ({ ...r, s: cam.px(r.c), z: cam.z(r.c), ha: cam.dir(r.a), hb: cam.dir(r.b), wl: len(r.a), dl: len(r.b) }));
   const near = (p2) => { let b = null, bd = 1e9; for (const q of Q) { const dx = (p2[0] - q.s[0]) / cam.k, dy = (p2[1] - q.s[1]) / cam.k, d = Math.hypot(dx, dy); if (d < bd) { bd = d; b = q; } } return b; };
-  const sign = (p, bias = 0, pad = 0.12) => { const s = cam.px(p); let best = null, bd = 1e9; for (const q of Q) { const dy = Math.abs(s[1] - q.s[1]) / cam.k, dx = Math.abs(s[0] - q.s[0]) / cam.k, w = Math.hypot(q.ha[0], q.hb[0]) + pad, h = Math.max(o.gap ?? 0.14, Math.hypot(q.ha[1], q.hb[1])) ; const d = Math.max(dx / w, dy / h); if (d < bd) { bd = d; best = q; } } if (bd > 1) return 0; return cam.z(p) >= zAt(p) - bias ? 1 : -1; };
+  const sign = (p, bias = 0, pad = 0.12) => { const s = cam.px(p); let best = null, bd = 1e9, veil = false; for (const q of Q) { const dy = Math.abs(s[1] - q.s[1]) / cam.k, dx = Math.abs(s[0] - q.s[0]) / cam.k, w = Math.hypot(q.ha[0], q.hb[0]) + pad, h = Math.max(o.gap ?? 0.14, Math.hypot(q.ha[1], q.hb[1])) ; const d = Math.max(dx / w, dy / h); if (o.veil && d < 0.8 && q.z - cam.z(p) > (bias ? o.veil : o.veil * 0.5)) veil = true; if (d < bd) { bd = d; best = q; } } if (bd > 1) return 0; return !veil && cam.z(p) >= (o.veil && !bias ? Math.max(zAt(p), best.z) : zAt(p)) - bias ? 1 : -1; };   // veil: a bent leg may hide a point with another part than the one beside it (the seat hides what is in front of the shins)
   // depth of the body's middle at that height of the real body, not of the picture
   const ringBy = (p) => { let b = Q[0], bd = 1e9; for (const q of Q) { const n = unit(cross(q.b, q.a)), d = Math.abs(dot(sub(p, q.c), n)); if (d < bd) { bd = d; b = q; } } return b; };
   const zAt = (p) => ringBy(p).z;
@@ -197,7 +205,7 @@ export function footSvg(st, S, cam) {
 export function layersOf(st, cam) {   // the person without arms: lower, torso, head, each with its solid
   const L = st.P.draw(st, cam), T = torsoRings(st), out = [];
   if (L.headBack) out.push({ id: `${st.P.id}.hairBack`, svg: L.headBack, own: st });
-  out.push({ id: `${st.P.id}.lower`, svg: L.lower, own: st, solid: L.lowerRings?.length ? ringSolid(`${st.P.id}.lower`, st, L.lowerRings, cam, { gap: 0.2 }) : null, multi: L.lowerSets?.map((r) => ringSolid(`${st.P.id}.lower`, st, r, cam, { gap: 0.2 })) });
+  out.push({ id: `${st.P.id}.lower`, svg: L.lower, own: st, solid: L.lowerRings?.length ? ringSolid(`${st.P.id}.lower`, st, L.lowerRings, cam, { gap: 0.2, veil: 0.5 }) : null, multi: L.lowerSets?.map((r) => ringSolid(`${st.P.id}.lower`, st, r, cam, { gap: 0.2, veil: 0.5 })) });
   const torso = { id: `${st.P.id}.torso`, svg: L.torso, own: st, solid: ringSolid(`${st.P.id}.torso`, st, T, cam) };
   if (L.lowerOver) out.splice(out.length - 1, 0, torso); else out.push(torso);
   out.push({ id: `${st.P.id}.head`, svg: L.headFront, own: st, solid: ringSolid(`${st.P.id}.head`, st, headRings(st), cam, { gap: 0.1 }), over: L.over });
@@ -205,7 +213,13 @@ export function layersOf(st, cam) {   // the person without arms: lower, torso, 
 }
 export function scene(people, solids = [], cam) {
   const notes = [], zP = (st) => cam.z(solved(st).J.chest), items = [];
-  const groups = [...people.map((st) => ({ z: (cam.z(solved(st).J.chest) + cam.z(solved(st).J.pelvis)) / 2 + (st.zBias ?? 0), L: () => layersOf(st, cam) })), ...solids.map((q) => ({ z: Math.max(q.z(cam), ...solids.filter((o) => o.id === q.above).map((o) => o.z(cam) + 1e-3)), L: () => [{ id: q.id, svg: q.svg(cam), solid: q.rings ? ringSolid(q.id, null, q.rings, cam, { gap: q.gap ?? 0.1 }) : { id: q.id, sign: (p) => q.sign(p, cam), inside: q.inside } }] }))].sort((a, b) => a.z - b.z);
+  // somebody who sits on a bed or a bench (st.on = its seat) lies over it; seen from behind, what hangs down in front of it is hidden by it
+  const on = (st) => { const q = st.on, z = (cam.z(solved(st).J.chest) + cam.z(solved(st).J.pelvis)) / 2 + (st.zBias ?? 0), sq = q && solids.find((o) => o.id === q.id); if (!sq) return [{ z, L: () => layersOf(st, cam) }]; const zs = sq.z(cam); if (cam.z(q.front) >= 0) return [{ z: Math.max(z, zs + 1e-3), L: () => layersOf(st, cam) }];
+    const L = layersOf(st, cam), i = L.findIndex((l) => l.id.endsWith(".lower")), pe = solved(st).J.pelvis, back = add([pe[0], q.y, pe[2]], mul(q.front, -0.36)), d = dot(sub(q.edge, back), q.front), A = cam.px(back), B0 = cam.px(add(back, mul(q.front, d))), B = [B0[0], lerp(A[1], B0[1], clamp(Math.abs(B0[0] - A[0]) / cam.k / 0.6))], [p, r] = A[0] < B[0] ? [A, B] : [B, A], id = uid("s"), far = 60 * cam.k, hw = (0.8 * st.P.prop.hw + 0.26) * cam.k;
+    if (dot(sub(pe, q.edge), q.front) > 0.1) return [{ z: zs - 1e-3, L: () => L }];   // still on the feet in front of it
+    const whole = { id: `${st.P.id}.behind`, svg: L[i].svg }; L[i] = { ...L[i], svg: `<clipPath id="${id}"><path d="M${f1(p[0] - far)} ${f1(p[1])}L${f1(p[0])} ${f1(p[1])}L${f1(r[0])} ${f1(r[1])}L${f1(r[0] + far)} ${f1(r[1])}V${f1(A[1] - far)}H${f1(p[0] - far)}Z"/></clipPath><g clip-path="url(#${id})">${L[i].svg}</g>` + taperLine([[p[0] - hw, p[1]], p, r, [r[0] + hw, r[1]]].filter((v, q, V) => !q || Math.hypot(v[0] - V[q - 1][0], v[1] - V[q - 1][1]) > 1).map((v) => v.slice(0, 2)), lineW(cam.k), { a: 0.05, b: 0.05 }) };
+    return [{ z: zs - 1e-3, L: () => [whole] }, { z: Math.max(z, zs + 1e-3), L: () => L }]; };
+  const groups = [...people.flatMap(on), ...solids.map((q) => ({ z: Math.max(q.z(cam), ...solids.filter((o) => o.id === q.above).map((o) => o.z(cam) + 1e-3)), L: () => [{ id: q.id, svg: q.svg(cam), solid: q.rings ? ringSolid(q.id, null, q.rings, cam, { gap: q.gap ?? 0.1 }) : { id: q.id, sign: (p) => q.sign(p, cam), inside: q.inside } }] }))].sort((a, b) => a.z - b.z);
   for (const g of groups) items.push(...g.L().map((q) => ({ ...q, gz: g.z })));
   const slots = items.map(() => []); slots.push([]);
   const signOf = (it, p, bias) => { if (it.multi) { let s = 0; for (const m of it.multi) { const v = m.sign(p, bias); if (v) s = s === 1 || v === 1 ? 1 : v; } return s; } return it.solid ? it.solid.sign(p, bias) : 0; }, insOf = (it, p) => (it.multi ? Math.max(...it.multi.map((m) => m.inside(p))) : it.solid?.inside(p) ?? 0);

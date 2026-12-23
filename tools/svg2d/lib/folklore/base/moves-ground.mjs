@@ -6,13 +6,15 @@
 //   stairs  { a, steps, down }                   climbs steps; the stairs are solid
 //                                              locked(view) = true: from there the higher steps would hide the legs, choose another camera
 //   fall    { a }                                topples forward, lands on knees and hands
+//   crouch  { a, hands: "knees" | "head" }       crouches, looks left and right, gets up       sitFloor { a, support }  sits down on the floor, knees drawn up, gets up
+//   bedEdge { a, rest: "thigh" | "bed", head }   sits down on the edge of a bed, gets up       (up: false = stays down, stay = seconds)
 // The person moves along their own forward direction from o.x, o.z; every move also returns track = [x, y, z], the point a camera follows.
 import { add, sub, mul, dot, unit, mv, Ry, lerp, clamp, D2R } from "../../kit/skeleton.mjs";
 import { kneel as kitKneel, crawl as kitCrawl, climbStairs, fall as kitFall } from "../../kit/moves.mjs";
 import { runPast } from "../stock/run.mjs";
-import { solved, inLower, reach } from "./figure.mjs";
+import { solved, inLower, reach, within } from "./figure.mjs";
 import { standing, hang } from "./stand.mjs";
-import { stairs as stairSolid } from "./solids.mjs";
+import { stairs as stairSolid, bed as bedSolid } from "./solids.mjs";
 import { blinkAt, ease, soft, hanging, blendReach } from "./moves.mjs";
 const TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1);
 const face = (t, seed, f = {}) => ({ blink: blinkAt(t, seed), look: [0, 0], ...f }), track = (st, y) => { const p = solved(st).J.pelvis; return [p[0], y ?? 0, p[2]]; };
@@ -102,4 +104,45 @@ export function fall(o) {
   const a = o.a, P = a.prop, dur = 3.2;
   return { id: "fall", fast: true, dur, at(t) { const st = fromKit(a, headOf(kitFall(t, { t0: 0.4, dur: 2 }, P)), { out: 0.07, t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 7, o.face) }); return { people: [st], solids: [], track: track(st) }; } };
 }
-export const GROUND = { walk, run, kneel, crawl, stairs, fall };
+// ---------- 12  crouch down and hide: hands on the knees, or over the head
+const feetFlat = (P, x, z, o = {}) => Object.fromEntries(["L", "R"].map((S) => [S, { ball: [sdOf(S) * x, 0, z + 0.47 * P.foot], planted: true, yaw: sdOf(S) * (o.yaw ?? 10), pitch: o.pitch ?? 0 }]));
+export function crouch(o) {
+  const a = o.a, P = a.prop, L = P.thigh + P.shin, child = a.kind === "child", down = o.down ?? 1.3, stay = o.stay ?? 2.4, up = o.up === false ? 0 : 1.4, dur = 0.3 + down + stay + up + (up ? 0.3 : 0), t1 = 0.3 + down + stay;
+  return { id: "crouch", fast: true, dur, at(t) {
+    const u = t < t1 ? soft(0.3, 0.3 + down, t) : 1 - soft(t1, t1 + (up || 1), t), look = Math.sin(clamp((t - 0.3 - down) / stay) * TAU) * (o.look ?? 1), br = Math.sin(t * 3), hd = o.hands ?? "knees", lean = (hd === "head" ? 52 : 38) * u;
+    const root = [0, lerp(P.hip - 0.014, P.ankle + L * 0.36, u), -0.2 * L * Math.sin(Math.PI * u) * 0.4 - 0.13 * L * u];
+    const st = standing(a, { t, yaw: o.yaw ?? 0, pos: [o.x ?? 0, 0, o.z ?? 0], face: face(t, 8, { look: [0.7 * look * u, 0], ...o.face }), pose: { root, feet: feetFlat(P, P.hw * 1.35, 0, { pitch: 26 * soft(0.45, 1, u), yaw: 12 }), pitch: lean * 0.55, bend: lean * 0.55, legPole: [0.35, 0, 1], head: { nod: (hd === "head" ? 8 : -26) * u, yaw: 26 * look * u }, breath: br, breathAmp: 0.02 + 0.015 * u } });
+    const s0 = soft(0.05, 0.9, u); if (s0 > 0) for (const S of ["L", "R"]) { const h = hanging(st, S), sd = sdOf(S); let r;
+      if (hd === "head") { const s = solved(st), X = (v) => mv(s.Rh, v); r = { p: add(s.J.head, X([sd * (child ? 0.32 : 0.27), (child ? 0.3 : 0.45) * (a.headSize ?? 1), child ? 0 : -0.08])), aim: X([-sd * 0.7, 0.05, -0.7]), palm: X([-sd * 0.3, -0.9, 0.1]), pose: "relax", swing: 70 }; } else r = onThigh(st, S, 0.86, { side: 0.1, swing: child ? 30 : 26 });
+      if (s0 < 1) blendReach(st, S, h, r, s0, { arc: 0, via: mv(Ry(st.yaw), [sd * (hd === "head" ? 0.62 : 0.22), 0, 0.12]) }); else reach(st, S, r.p, r); }
+    return { people: [st], solids: [], track: track(st) };
+  } };
+}
+// ---------- 13  sit down on the floor, knees drawn up, forearms on the knees
+export function sitFloor(o) {
+  const a = o.a, P = a.prop, L = P.thigh + P.shin, child = a.kind === "child", seat = child ? 0.36 : 0.4, zs = -(o.reach ?? 0.64) * L, down = 2, stay = o.stay ?? 2, up = o.up === false ? 0 : 2, dur = 0.3 + down + stay + up + (up ? 0.3 : 0), t1 = 0.3 + down + stay;
+  return { id: "sitFloor", fast: true, dur, at(t) {
+    const u = t < t1 ? clamp((t - 0.3) / down) : 1 - clamp((t - t1) / (up || 1)), c = soft(0, 0.62, u), b = soft(0.42, 1, u), lean = 40 * c * (1 - b) + 13 * b, pos = [o.x ?? 0, 0, o.z ?? 0], yaw = o.yaw ?? 0;
+    const y = lerp(lerp(P.hip - 0.014, P.ankle + L * 0.4, c), seat, b), z = lerp(-0.2 * L * c, zs, b);
+    const st = standing(a, { t, yaw, pos, face: face(t, 9, o.face), pose: { root: [0, y, z], feet: feetFlat(P, P.hw * 1.3, 0, { yaw: 8 }), pitch: lean * 0.5, bend: lean * 0.6, legPole: [0.12, 0.6, 1], head: { nod: -14 * c * (1 - b) + 4 * b, yaw: 0 }, breath: Math.sin(t * 1.9), breathAmp: 0.022 } });
+    const s0 = soft(0.55, 1, u), g = soft(0.12, 0.42, u) * (1 - soft(0.62, 0.95, u));
+    for (const S of ["L", "R"]) { const sd = sdOf(S), X = (v) => mv(Ry(yaw), v), h = hanging(st, S, { fwd: 0.06 + 0.5 * c * (1 - b), out: 0.03 }), r = onThigh(st, S, 0.93, { side: child ? 0.8 : 0.4, swing: 50 });
+      let sup = !child && S === (o.support ?? "R") ? { p: add(pos, X([sd * (P.sw + 0.8), 0.09, zs - 0.08 * L])), aim: X([sd * 0.55, -0.35, -0.6]), palm: [0, -1, 0], pose: "palm", pole: [0.7, 0, -0.7] } : null; if (sup) { sup = within(st, S, sup, 0.93); r.pole = [0.85, -0.2, -0.5]; h.pole = [0.6, 0, -0.8]; }
+      if (sup && (g > 0 || (u > 0.42 && u < 0.95))) { const k1 = soft(0.18, 0.6, u), k2 = soft(0.66, 1, u); if (k2 <= 0) blendReach(st, S, h, sup, k1, { arc: 0, p0: 0.2, via: X([sd * 0.15, 0, 0]) }); else blendReach(st, S, sup, r, k2, { arc: 0.1, via: X([sd * 0.4, 0.1, 0]) }); continue; }
+      if (sup && u <= 0.42) continue; if (s0 <= 0) continue; if (s0 < 1) blendReach(st, S, h, r, s0, { arc: 0.05, via: X([sd * 0.18, 0, 0.1]) }); else reach(st, S, r.p, r); }
+    return { people: [st], solids: [], track: track(st) };
+  } };
+}
+// ---------- 14  sit down on the edge of a bed, hands on the thighs (rest: "thigh") or beside the hips on the mattress ("bed")
+export function bedEdge(o) {
+  const a = o.a, P = a.prop, child = a.kind === "child", y = o.seat ?? P.knee * 0.98, hipY = y + (child ? 0.25 : 0.33), down = 1.5, stay = o.stay ?? 2, up = o.up === false ? 0 : 1.6, dur = 0.3 + down + stay + up + (up ? 0.3 : 0), t1 = 0.3 + down + stay, zs = -(P.thigh * 0.94);
+  return { id: "bedEdge", fast: true, dur, at(t) {
+    const u = t < t1 ? soft(0.3, 0.3 + down, t) : 1 - soft(t1, t1 + (up || 1), t), yaw = o.yaw ?? 0, pos = [o.x ?? 0, 0, o.z ?? 0], X = (v) => mv(Ry(yaw), v), lean = 34 * Math.sin(Math.PI * clamp(u * 1.02)) + (o.lean ?? 9) * u, sink = 0.05 * soft(0.8, 1, u);
+    const B = bedSolid({ at: [add(pos, X([0, 0, zs + 0.62 * P.thigh]))[0], add(pos, X([0, 0, zs + 0.62 * P.thigh]))[2]], y, yaw, head: o.head, x: o.bedX ?? (o.head === "R" ? 1 : -1) * 0.6 });
+    const st = standing(a, { t, yaw, pos, face: face(t, 10, o.face), pose: { root: [0, lerp(P.hip - 0.014, hipY - sink, u), zs * soft(0, 0.92, u)], feet: feetFlat(P, P.hw * 1.35, 0.0), pitch: lean * 0.55, bend: lean * 0.45, legPole: [0.15, 0.4, 1], head: { nod: -0.35 * lean + 5 * u, yaw: 0, tilt: 0 }, breath: Math.sin(t * 1.9), breathAmp: 0.022 } });
+    const s0 = soft(0.3, 1, u); for (const S of ["L", "R"]) { const sd = sdOf(S), h = hanging(st, S, { fwd: 0.06 + 0.3 * Math.sin(Math.PI * u) }), r = o.rest === "bed" ? within(st, S, { p: add(pos, X([sd * (P.sw + (child ? 0.3 : 0.42)), y + 0.14, zs + 0.04])), aim: X([sd * 0.35, -0.15, 0.8]), palm: [0, -1, 0], pose: "palm", pole: [0.45, 0, -0.9] }) : onThigh(st, S, 0.66, { side: 0.1, swing: 24 });
+      if (s0 > 0 && s0 < 1) blendReach(st, S, h, r, s0, { arc: 0.03, via: X([sd * 0.16, 0, 0.06]) }); else if (s0 >= 1) reach(st, S, r.p, r); }
+    st.on = B.seat; return { people: [st], solids: B.parts, track: track(st) };
+  } };
+}
+export const GROUND = { walk, run, kneel, crawl, stairs, fall, crouch, sitFloor, bedEdge };
