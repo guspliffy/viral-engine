@@ -104,11 +104,11 @@ export function reveal(s) {
 // POV (26).  u 0..1 = root fingers creep in; shake [dx, dy] = what the engine does to the loose things in the car
 export function pov(s) {
   open(s.mood ?? OUT.MOOD.POV); const W = OUT.outside("POV", s.t, { ...s.world }), c = W.at("cake"), f = W.at("phone"), q = s.shake ?? [0, 0], p = PH.phone(s.t, { state: "frozen", frozenAt: 0, girl: { pose: "wave", u: 1, expr: "sad" }, small: null });
-  const F = LD.rootHand("creepIn", { ...V.POV.fingers, y: 980, k: 420, u: s.u ?? 1, t: s.t }).svg;
+  const F = LD.rootHand("creepIn", { ...V.POV.fingers, x: -105, k: 420, u: s.u ?? 1, t: s.t }).svg;
   return shot(s, W.back + SX.cakeSmall(c.x + q[0], c.y + q[1], c.w, { warm: 1 }) + G(`translate(${r1(f.x - q[0])} ${r1(f.y + q[1] * 0.6)}) scale(${f.s}) translate(-541 -1154)`, p.back + p.front) + W.mid + W.front + (F ? rimmed(F, E.yellow) : "") + W.light);
 }
 // a warm edge behind something dark: the same drawing in one flat colour, shifted toward the light and drawn under it
-export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
+export const rimmed = (svg, col, dx = 3, dy = -6) => G(`translate(${dx} ${dy})`, svg.replace(/<path[^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${col}"`)) + svg;
 // TURN (27): his face, very big.  him, light = [x, y, a] the yellow light that wanders over it
 export function turn(s) {
   open(s.mood ?? OUT.MOOD.TURN); const W = OUT.outside("TURN", s.t, { skip: [{ x: 540, y: 900, rx: 330, ry: 420 }], ...s.world }), h = V.TURN.heads.driver;
