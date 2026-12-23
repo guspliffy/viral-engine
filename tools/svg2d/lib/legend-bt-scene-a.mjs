@@ -110,7 +110,7 @@ export function knows(o) {
 // ================================================================== AFTER: shot 13b. cm = how far she has run
 export function after(o) {
   const t = o.t, near0 = 190 - o.cm, from = Math.max(0, Math.ceil((78 - near0) / 105)), n = from + 8, S = ST.street("AFTER", t, { run: o.cm * 11, win: 0.35, prints: FP.row("AFTER", n, { t, from, near: near0, last: {} }) });
-  const T = TH.thing("far", { x: o.light[0], y: o.light[1], k: o.lk ?? 46, t, phase: o.phase }), m = mio("run", o.tm, "AFTER", { step: 0.36, wind: 0, ...(o.mio ?? {}) }), b = m.at.head;
+  const T = TH.thing("far", { x: o.light[0], y: o.light[1], k: o.lk ?? 46, t, phase: o.phase }), m = mio("run", o.tm, "AFTER", { step: 0.36, wind: 0.55 + 0.2 * Math.sin(o.tm * 8.7), ...(o.mio ?? {}) }), b = m.at.head;
   return wrap(o.cam, [S.back, T.back, T.front, SM.fall(t, "AFTER", "back", { shot: 13 }), S.mid, puffs(t, o.puffs ?? [], { x: b[0] + 70, y: b[1] + 20, dir: -30 }), m.svg, S.front, SM.fall(t, "AFTER", "front", { shot: 13 }), S.light]);
 }
 // ================================================================== ABOVE: shot 14a. tau = her steps (whole = a boot lands in print number tau)
