@@ -295,8 +295,8 @@ const S = {
       adi: { expr: { from: { name: "breatheOut", open: .4 }, to: "worried", u: mv(t, L.at - .2, .25) }, talk: x.talk("L11", t), look: [.7, lerp(.6, -.65, mv(t, L.at - .25, .1))] }, mom: { expr: { from: "weak", to: "kindLie", u: mv(t, too - .1, .4) }, look: [-.7, .3] }, eyes: lin(t, e - .02, .3), glint: (.82 + .06 * Math.sin(t * 5)) * back(t, e + .2, .32, .35) });
   },
   16(t, x) {
-    const [w0, w1] = x.cues.wind, on = x.cues.stoneOn, L = x.LINE.L14, w = clamp((t - w0) / (w1 - w0 - .38)), pl = mv(t, w1 - .4, .2) * (1 - mv(t, w1 - .14, .14)), dn = mv(t, w1 - .12, .34), st = t < w1 + .2 ? null : lin(t, w1 + .2, on - w1 - .2);
-    return jarw({ t, cam: push(x, 1.2, 1.26, [690, 1500]), pull: t < w1 - .1 ? 1 : 0, string: Math.max(.001, .92 * w + .08 * pl), wind: { wind: 3 * w, pull: pl, down: dn, stone: st }, stone: st === null ? 0 : st,
+    const [w0, w1] = x.cues.wind, on = x.cues.stoneOn, L = x.LINE.L14, w = clamp((t - w0) / (w1 - w0 - .38)), pl = mv(t, w1 - .46, .24) * (1 - mv(t, w1 - .2, .3)), dn = mv(t, w1 - .2, .44), st = t < w1 + .2 ? null : lin(t, w1 + .2, on - w1 - .2) ** 1.15, pr = t < on - .03 ? 0 : 1.25 * mv(t, on - .03, .1) - .55 * mv(t, on + .08, .22) - .15 * mv(t, on + .5, .5);
+    return jarw({ t, cam: push(x, 1.2, 1.26, [690, 1500]), pull: t < w1 - .16 ? 1 : 0, string: Math.max(.001, .92 * w + .08 * Math.max(pl, mv(t, w1 - .24, .1))), wind: { wind: 3 * w, pull: pl, down: dn, stone: st, press: pr }, stone: st === null ? 0 : st,
       floor: { shake: mv(t, L.at, .15) * (1 - mv(t, L.voEnd, .2)), tired: mv(t, on - .1, .4) }, mom: { talk: x.talk("L14", t), look: [-.8, .1] }, adi: { expr: t < on ? "brave" : "worried", ...(t > on ? { look: [.9, -.1] } : {}) } });
   },
   "25a"(t, x) {
