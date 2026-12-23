@@ -3,7 +3,7 @@
 //   import { strand, tie, spl, cr, band } from "./folklore/cast/bd-lady-roots.mjs";     screen px everywhere, deterministic
 //   strand(pts, o) -> layers of ONE root through the points (root first, tip last); draw several with tie([...]) : all inks, then all woods, then all lights = they grow into each other without inner lines
 //     o  w0, w1 px at root and tip (default w0 * .22); g 0..1 how far it has grown along pts (constant topology, the tip always thin); n samples (8); seed; knots (2) thick places; pow (1 = even taper)
-//        tone: near mid far (gap) cur curFar (curtain) bark barkD (trunk, arms) hand pale (28) | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines
+//        tone: near mid far (gap) cur curFar (curtain) bark barkD (trunk, arms) hand pale (28) | [ink, shade, wood, light];  ik ink px each side (0 = none);  L [x, y] unit vector to the light (default up left);  hi: false (no light strokes);  rim: { side: -1 | 1 (screen left / right), col, a, w };  grain 0..3 inner lines;  thin: true = the ink is a plain stroke (half the weight; for the many)
 //   lay(list, { shadow }) -> svg: the same, but one over the other with ink between them      tie(list, { shadow: [dx, dy, a] }) -> svg       spl(pts) -> { L, at(s px) }       cr(pts, closed, ten) -> short path d       band(pts, widths) -> closed points
 // ===================================================================
 import * as BD from "../../legend-bd-look.mjs";
@@ -29,12 +29,15 @@ export const TONE = {
   near: () => [E.ink, gr(M.rootS), gr(M.root), gr(M.rootL)], mid: () => [E.ink, mix(gr(M.rootS), M.gap, .4), mix(gr(M.root), M.gap, .4), mix(gr(M.rootL), M.rootS, .5)], far: () => [M.gap, mix(M.rootS, M.gap, .62), mix(M.rootS, M.gap, .3), null],
   cur: () => [E.ink, M.curS, M.cur, M.curL], curFar: () => [E.ink, mix(M.curS, M.gap, .5), mix(M.cur, M.curS, .55), null], pale: () => [E.ink, M.root, M.rootL, mix(M.rootL, M.maskL, .5)],
 };
+let CULL = null; export const setCull = (c) => { CULL = c ?? null; };          // the glass in front of her: ladyHead / ladyBody set it for their own roots and take it away again
 export function strand(P, o = {}) {
-  const { w0 = 10, w1 = w0 * .22, g = 1, n = 8, seed = 1, knots = 2, pow = 1, ik = 2, L = [-.6, -.8], grain = 0, cap = 0 } = o, [ci, cs, cw, cl] = Array.isArray(o.tone) ? o.tone : TONE[o.tone ?? "near"](), C = spl(P), G = C.L * clamp(g, .02, 1), S = [], W = [];
+  const { w0 = 10, w1 = w0 * .22, g = 1, seed = 1, knots = 2, pow = 1, ik = 2, L = [-.6, -.8], grain = 0, cap = 0 } = o, [ci, cs, cw, cl] = Array.isArray(o.tone) ? o.tone : TONE[o.tone ?? "near"](), C = spl(P), G = C.L * clamp(g, .02, 1), S = [], W = []; let n = o.n ?? 8;
   const kn = Array.from({ length: knots }, (_, j) => [.12 + .8 * hash(seed * 3.1 + j * 7.7), .1 + .26 * hash(seed * 5.3 + j * 2.9)]);
   for (let i = 0; i <= n; i++) { const s = i / n, a = s * G / C.L; S.push(C.at(s * G)); W.push(lerp(w0, w1, s ** pow) * (1 + kn.reduce((v, [c, h]) => v + h * Math.exp(-(((a - c) / .055) ** 2)), 0)) * (s > .97 && !cap ? .55 : 1)); }
+  // only what the glass shows is drawn; the samples themselves never move, so nothing pops
+  const c0 = o.cull ?? CULL; if (c0) { const v = S.map(([x, y], i) => { const m = W[i] + 12; return x > c0.x0 - m && x < c0.x1 + m && y > c0.y0 - m && y < c0.y1 + m; }); let a = v.indexOf(true), b = v.lastIndexOf(true); if (a < 0) return null; a = Math.max(0, a - 1); b = Math.min(n, b + 1); if (b - a < 2) { a = Math.max(0, Math.min(a, n - 2)); b = a + 2; } S.splice(b + 1); W.splice(b + 1); S.splice(0, a); W.splice(0, a); n = S.length - 1; }
   const N = norms(S), h = W.map((w) => w / 2), out = { cs, cw, cl, ci };
-  if (ik) out.ink = cr(band(S, h.map((w, i) => w + ik * (.55 + .9 * hash(seed * 11 + i))), h.map((w, i) => -w - ik * (.55 + .9 * hash(seed * 17 + i))), N), true, .5);
+  if (o.thin) out.sw = ik * 2; else if (ik) out.ink = cr(band(S, h.map((w, i) => w + ik * (.55 + .9 * hash(seed * 11 + i))), h.map((w, i) => -w - ik * (.55 + .9 * hash(seed * 17 + i))), N), true, .5);
   out.body = cr(band(S, h, h.map((w) => -w), N), true, .5);
   const dt = N.map((v) => v[0] * L[0] + v[1] * L[1]), sub = (a, b) => { const i0 = Math.round(a * n), i1 = Math.round(b * n); return [S.slice(i0, i1 + 1), N.slice(i0, i1 + 1), W.slice(i0, i1 + 1), dt.slice(i0, i1 + 1)]; };
   const strip = (a, b, c, wd, sd) => { const [s, q, w, d] = sub(a, b); if (s.length < 3) return ""; const e = s.map((_, i) => Math.sin(Math.PI * (i + .35) / (s.length - .3)) ** .6), m = w.map((v, i) => v * c * clamp(d[i] * 1.6, -1, 1)), z = w.map((v, i) => v * wd * e[i] * (.75 + .5 * hash(sd + i))); return cr(band(s, m.map((v, i) => v + z[i]), m.map((v, i) => v - z[i]), q), true, .5); };
@@ -42,10 +45,11 @@ export function strand(P, o = {}) {
   if (cl && o.hi !== false) out.lit = strip(.06, .5, .27, .1, seed * 7 + 2) + (n > 7 ? strip(.55, .86, .27, .085, seed * 7 + 3) : "");
   if (grain) { out.grain = ""; for (let j = 0; j < grain; j++) { const a = Math.floor(n * .7 * hash(seed + j * 3.3)), b = Math.min(n, a + 2 + Math.floor(3 * hash(seed + j * 5.9))), c = (j + 1) / (grain + 1) - .5; if (b - a > 1) out.grain += cr(S.slice(a, b + 1).map((p, i) => [p[0] + N[a + i][0] * W[a + i] * c, p[1] + N[a + i][1] * W[a + i] * c]), false); } out.gw = Math.max(1, w0 * .035); }
   if (o.rim) { const r = o.rim, sg = r.side ?? -1, mean = N.reduce((v, q) => v + q[0], 0) * sg > 0 ? 1 : -1, a = Math.floor(n * .08), rw = r.w ?? 2.5; const s = S.slice(a, n), q = N.slice(a, n), hh = h.slice(a, n); out.rim = cr(band(s, hh.map((w) => mean * w), hh.map((w, i) => mean * Math.max(0, w - rw * Math.sin(Math.PI * (i + .4) / s.length) * (.5 + hash(seed * 3 + i)))), q), true, .5); out.rc = r.col ?? E.rimIce; out.ra = r.a ?? .9; }
-  out.tip = S[n]; out.pts = S; out.w = W; return out;
+  out.tip = S[S.length - 1]; out.pts = S; out.w = W; return out;
 }
 // layers of the same colour go into one path each
 export function tie(list, o = {}) {
+  list = list.filter(Boolean); if (!list.length) return ""; if (list.length === 1 && list[0].sw) { const q = list[0]; return `<path d="${q.body}" fill="${q.cs}" stroke="${q.ci}" stroke-width="${f1(q.sw)}"/>` + (q.wood ? `<path d="${q.wood}" fill="${q.cw}"/>` : "") + (q.lit ? `<path d="${q.lit}" fill="${q.cl}"/>` : "") + (q.grain ? `<path d="${q.grain}" fill="none" stroke="${q.ci}" stroke-width="${f1(q.gw)}" opacity=".7"/>` : "") + (q.rim ? `<path d="${q.rim}" fill="${q.rc}" opacity="${q.ra}"/>` : ""); }
   const by = (kd, kc, key = kc) => { const m = new Map(); for (const s of list) if (s?.[kd]) m.set(s[key], (m.get(s[key]) ?? "") + s[kd]); return [...m].map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join(""); };
   let s = ""; if (o.shadow) { const [dx, dy, a, c] = o.shadow; s += `<path transform="translate(${f1(dx)} ${f1(dy)})" d="${list.map((q) => q.body).join("")}" fill="${c ?? E.ink}" opacity="${a}"/>`; }
   s += by("ink", "ci") + by("body", "cs") + by("wood", "cw") + by("lit", "cl"); const gr = list.filter((q) => q.grain);
@@ -54,7 +58,7 @@ export function tie(list, o = {}) {
   return s;
 }
 // every root for itself, one over the other: the ink stays between them (curtain, trunk, bark, the net in the gap)
-export const lay = (list, o = {}) => list.map((s) => tie([s], o)).join("");
+export const lay = (list, o = {}) => list.filter(Boolean).map((s) => tie([s], o)).join("");
 // a root that feels about: its tip slides sideways, slowly, more toward the end (amp px); tr = quick small tremble (talk)
 export const feel = (P, t, seed, amp, tr = 0) => { const N = P.length, a = P[0], b = P[N - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; return P.map((p, i) => { const s = i / (N - 1), d = s ** 1.6 * amp * (Math.sin(t * (.5 + .4 * hash(seed)) + seed * 2.1 - s * 1.7) + tr * Math.sin(t * (17 + 6 * hash(seed + 4)) + seed - s * 3)); return [p[0] + nx * d, p[1] + ny * d]; }); };
 // how far a creeping root has grown at time t: pushes on, hesitates, pushes on; never faster than about sp of its length per second
