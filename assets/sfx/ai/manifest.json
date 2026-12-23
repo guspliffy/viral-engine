@@ -35302,6 +35302,530 @@
      "durationSec": 2.1
     }
    ]
+  },
+  {
+   "id": "lt-birds-off",
+   "kind": "sfx",
+   "files": [
+    "lt-birds-off/lt-birds-off-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "flock",
+    "birds",
+    "taking"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a flock of birds suddenly flying up from the trees, many wings flapping away, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a flock of birds taking off; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-chew",
+   "kind": "sfx",
+   "files": [
+    "lt-chew/lt-chew-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "crunchy",
+    "chewing"
+   ],
+   "durationSec": 0.78,
+   "prompt": [
+    "a person biting and chewing a crunchy shrimp, wet mouth sounds, very close, close field recording, realistic, no music, no voice",
+    "slow wet chewing of a crispy prawn, shell crunching between teeth, very close, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: wet crunchy chewing; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-comb",
+   "kind": "sfx",
+   "files": [
+    "lt-comb/lt-comb-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "comb",
+    "pulled",
+    "through",
+    "hair"
+   ],
+   "durationSec": 2.5,
+   "prompt": [
+    "a wooden comb pulled slowly through thick curly hair, scratchy, very close, close field recording, realistic, no music, no voice",
+    "slow combing of long hair with a wooden comb, soft dry rasp, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a comb pulled through hair; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-froth",
+   "kind": "sfx",
+   "files": [
+    "lt-froth/lt-froth-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "whisking",
+    "drink",
+    "with",
+    "wooden",
+    "whisk"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a wooden whisk spun quickly between two hands frothing hot chocolate in a clay jug, steady soft wooden whirr and foam, close field recording, realistic, no music, no voice",
+    "a wooden chocolate whisk twirling fast in a pot, rhythmic wooden rattle and frothing milk, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: whisking a drink in a jug with a wooden whisk; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-hair",
+   "kind": "sfx",
+   "files": [
+    "lt-hair/lt-hair-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "fingers",
+    "moving",
+    "through",
+    "hair"
+   ],
+   "durationSec": 2.34,
+   "prompt": [
+    "Extremely close recording of fingers slowly separating strands of thick curly hair, tiny scalp friction, intimate, quiet, realistic foley, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: fingers moving through hair; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-joints",
+   "kind": "sfx",
+   "files": [
+    "lt-joints/lt-joints-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wood",
+    "fibres",
+    "cracking"
+   ],
+   "durationSec": 0.61,
+   "prompt": [
+    "many small wooden joints cracking one after another like knuckles, dry and close, close field recording, realistic, no music, no voice",
+    "twisting fresh branches until the fibres crack, quick crunchy cracks, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: wood fibres cracking; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-leg-slam",
+   "kind": "sfx",
+   "files": [
+    "lt-leg-slam/lt-leg-slam-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "heavy",
+    "slammed",
+    "into"
+   ],
+   "durationSec": 1.91,
+   "prompt": [
+    "a heavy tree trunk slammed down into deep wet mud, deep thud and splash, close field recording, realistic, no music, no voice",
+    "a huge wooden post driven hard into mud, low heavy impact with wet splatter, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a heavy log slammed into wet mud; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-legs",
+   "kind": "sfx",
+   "files": [
+    "lt-legs/lt-legs-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "heavy",
+    "branches",
+    "grinding",
+    "cracking"
+   ],
+   "durationSec": 3.4,
+   "prompt": [
+    "Heavy tangled hardwood branches unfolding under enormous physical weight, dense wooden grinding, individual joints cracking, bark scraping against bark, rapid successive movements, close realistic forest Foley, no artificial impacts, no music."
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: heavy branches grinding and cracking; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-mangrove-day",
+   "kind": "sfx",
+   "files": [
+    "lt-mangrove-day/lt-mangrove-day-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "tropical",
+    "swamp",
+    "insects",
+    "daytime"
+   ],
+   "durationSec": 11.0,
+   "prompt": [
+    "bright noon in a tropical mangrove swamp, loud insects, small crabs clicking, water dripping from roots, field recording, no music, no voice",
+    "hot daytime mangrove forest ambience, dense cicadas and soft bubbling mud, far birds, field recording, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: tropical swamp insects in daytime; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-mud-fill",
+   "kind": "sfx",
+   "files": [
+    "lt-mud-fill/lt-mud-fill-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "water",
+    "gurgling"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "water slowly seeping and bubbling into a hole in mud, small gurgles, close field recording, realistic, no music, no voice",
+    "thick mud bubbles popping slowly, wet gurgling, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: water gurgling in mud; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-poles",
+   "kind": "sfx",
+   "files": [
+    "lt-poles/lt-poles-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wooden",
+    "poles",
+    "striking",
+    "shallow",
+    "water"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "Many heavy wooden poles rapidly striking shallow muddy water in uneven running rhythm, sharp hardwood contacts, splashes, suction and sediment movement, realistic Foley, no music."
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: wooden poles striking shallow water; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-root-creak",
+   "kind": "sfx",
+   "files": [
+    "lt-root-creak/lt-root-creak-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wood",
+    "creaking",
+    "cracking",
+    "slowly"
+   ],
+   "durationSec": 4.0,
+   "prompt": [
+    "a thick wet tree root bending slowly, long deep wooden creak with small cracks, close field recording, realistic, no music, no voice",
+    "old wet wood stretching under strain, slow rising groan and fibres cracking, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: wet wood creaking and cracking slowly; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-run-mud",
+   "kind": "sfx",
+   "files": [
+    "lt-run-mud/lt-run-mud-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "running",
+    "footsteps"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "two children running fast through shallow muddy water, quick splashing footsteps, close field recording, realistic, no music, no voice",
+    "small feet running in wet mud, fast squelching steps, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: running footsteps in mud; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-sandals",
+   "kind": "sfx",
+   "files": [
+    "lt-sandals/lt-sandals-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "hanging",
+    "wooden",
+    "pieces",
+    "clacking",
+    "together"
+   ],
+   "durationSec": 9.0,
+   "prompt": [
+    "dozens of old leather and wooden sandals hanging on strings knocking softly together in the wind, close field recording, realistic, no music, no voice",
+    "many small wooden pieces hanging from a tree clacking together gently, hollow and irregular, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: hanging wooden pieces clacking together; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-scrape",
+   "kind": "sfx",
+   "files": [
+    "lt-scrape/lt-scrape-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "groaning",
+    "friction",
+    "sound"
+   ],
+   "durationSec": 3.08,
+   "prompt": [
+    "a wet wooden stick dragged slowly across a big drum skin, long groaning friction sound, acoustic, no music",
+    "a bow dragged slowly across the edge of a wooden marimba bar, eerie squealing overtone, acoustic recording"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a groaning friction sound; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-seeds",
+   "kind": "sfx",
+   "files": [
+    "lt-seeds/lt-seeds-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "seed",
+    "shaker"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a bamboo tube filled with seeds shaken slowly, dry seeds falling, close acoustic recording, no voice",
+    "a seed shaker, one long slow hiss of dry seeds, close acoustic recording, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a seed shaker; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-shawl",
+   "kind": "sfx",
+   "files": [
+    "lt-shawl/lt-shawl-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "hands",
+    "rubbing",
+    "pulling",
+    "heavy",
+    "cloth"
+   ],
+   "durationSec": 2.35,
+   "prompt": [
+    "Intimate realistic Foley of numerous human hands simultaneously pushing through heavy cotton fabric, fingers unfolding, knuckles rubbing, cloth stretching and bunching, increasingly rapid overlapping movements, no speech, no music."
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: hands rubbing and pulling heavy cloth; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-taps",
+   "kind": "sfx",
+   "files": [
+    "lt-taps/lt-taps-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "fingers",
+    "tapping",
+    "palms"
+   ],
+   "durationSec": 10.0,
+   "prompt": [
+    "Close microphone recording of fingertips tapping damp human palms, initially isolated deliberate taps, gradually multiplying into irregular overlapping groups, subtle skin friction and finger movements, realistic physical detail, no vocal sounds, no music."
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: fingers tapping on palms; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-tree-rise",
+   "kind": "sfx",
+   "files": [
+    "lt-tree-rise/lt-tree-rise-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "tree",
+    "being",
+    "torn",
+    "ground"
+   ],
+   "durationSec": 4.99,
+   "prompt": [
+    "a huge tree tearing itself out of a swamp, roots ripping, deep wood groaning, water pouring off, close field recording, realistic, no music, no voice",
+    "giant wet timber groaning and splintering as it rises, mud dripping, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: a big tree being torn out of the ground; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-wade",
+   "kind": "sfx",
+   "files": [
+    "lt-wade/lt-wade-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "wading",
+    "through",
+    "water"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "a person wading slowly through knee deep river water, soft heavy splashes, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: wading through water; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "lt-whisk-mud",
+   "kind": "sfx",
+   "files": [
+    "lt-whisk-mud/lt-whisk-mud-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "la-tunda",
+    "thick",
+    "being",
+    "stirred",
+    "with",
+    "stick"
+   ],
+   "durationSec": 3.11,
+   "prompt": [
+    "a wooden stick twisting round and round in thick wet mud, sucking and foaming, close field recording, realistic, no music, no voice",
+    "wet mud being churned by a turning wooden whisk, squelching and bubbling slowly, close field recording, realistic, no music, no voice"
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "note": "La Tunda: thick wet mud being stirred with a stick; chosen by a sound classifier (Claude cannot hear)"
+  },
+  {
+   "id": "marimba-iowa",
+   "kind": "sfx",
+   "files": [
+    "marimba-iowa/marimba-A3.wav",
+    "marimba-iowa/marimba-A4.wav",
+    "marimba-iowa/marimba-B3.wav",
+    "marimba-iowa/marimba-C2.wav",
+    "marimba-iowa/marimba-C3.wav",
+    "marimba-iowa/marimba-C4.wav",
+    "marimba-iowa/marimba-C5.wav",
+    "marimba-iowa/marimba-D3.wav",
+    "marimba-iowa/marimba-D4.wav",
+    "marimba-iowa/marimba-Db4.wav",
+    "marimba-iowa/marimba-E3.wav",
+    "marimba-iowa/marimba-E4.wav",
+    "marimba-iowa/marimba-F3.wav",
+    "marimba-iowa/marimba-F4.wav",
+    "marimba-iowa/marimba-G2.wav",
+    "marimba-iowa/marimba-G3.wav",
+    "marimba-iowa/marimba-G4.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marimba",
+    "note",
+    "instrument",
+    "la-tunda"
+   ],
+   "durationSec": 2,
+   "prompt": [],
+   "model": "recording (University of Iowa Electronic Music Studios), cut per note",
+   "license": "free for any use (theremin.music.uiowa.edu)",
+   "replaces": null,
+   "note": "17 exact notes C2-C5: write a tune instead of generating one"
   }
  ]
 }

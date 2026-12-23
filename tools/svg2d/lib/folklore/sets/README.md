@@ -104,3 +104,10 @@ Options in bank/red-envelope.mjs and the two lib headers.
 ## jiangshi (give-back 22 Dec 2026)
 
 - **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
+
+
+
+La Tunda (22 Dec 2026), each with several framings in `legend-tunda-world.mjs` VIEWS: `legend-tunda-mangrove.mjs` `mangrove(view, ...)`
+(clearing at noon, two paths from above, tree of hanging sandals, stilt roots), `legend-tunda-landing.mjs` `landing(...)` (house on stilts,
+river bank), `legend-tunda-kitchen.mjs` `kitchen(...)` (turquoise kitchen, river window, cups, broken whisk). Sounds: `ai/lt-*` (mud,
+roots, wood, water, comb), `ai/marimba-iowa` (17 real notes, C2-C5), horror beds `ltm-*`.

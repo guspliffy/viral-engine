@@ -152,6 +152,20 @@ Palette `../../legend-dr-look.mjs`; every file has its usage on top. Hands: `../
 - Horse: `faxi.mjs` (side gallop, whole, leap, flank, ears, standing; no walk), rider seats and hoof times returned. Water that runs and drips: `dr-water.mjs`.
 - Creature: `deacon.mjs` (head at every yaw with a skull behind the face, two states, body poses, hand out of snow / arm hole).
 - Sets: `legend-dr-ride.mjs`, `-yard.mjs`, `-grave.mjs`, `-room.mjs`, ice and snow `-ground.mjs`; 30 views as numbers in `-plan.mjs`.
+
+## La Tunda family (22 Dec 2026): soft puppets with SIMPLE hands, pick by name
+Five people typed off Codex keys, Colombian / Ecuadorian Pacific coast, bright daylight look, mitten hands with a clear thumb
+(the hand Jonny asked for). They do NOT mix with the stock bodies in one video. Colours come from `legend-tunda-look.mjs` (TL.M).
+| part | file | pick |
+|---|---|---|
+| hands, arms | `cast/tunda-hands.mjs` | `hand`, `limb`, `handAt` (fingertip lands on a point), `HANDS` = the named poses; use these first for any new soft puppet |
+| faces | `cast/tunda-heads.mjs` | `mamaHead`, `niloHead` (6), `luzHead` (10), `abuelaHead`, `godfatherHead`: free yaw, `EXPR`, mouth shapes from talk |
+| children | `cast/tunda-kids.mjs` | `niloBody`, `luzBody`, `runPair`, `holdHands`, `holdFace`, `hugIn`, `backPair` |
+| mother / copy | `cast/tunda.mjs` `mamaBody(pose)` | kneel, stand, wreath of nine arms, table; `arms` = how many and what each does |
+| grandmother, man, animals | `cast/tunda-family.mjs` | `abuelaBody` + `bigDrum`, `godfatherBody`, `dog`, `crab` |
+| creature only | `cast/tunda-leg.mjs`, `cast/tunda-roots.mjs` | whisk leg, mud foam, ten walking stilt roots under a skirt |
+| whole scene | `legend-tunda-scene.mjs` `SC.stage(view, t, { cam, people })` | view, light, shadows and layers in order |
+
 ### The Red Envelope soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a USAGE header; pure functions, call `RE.resetIds()` + `RE.mood()` first (look `../../legend-re-look.mjs`).
 - people `../cast/re-heads.mjs`, `re-hands.mjs`, `re-bodies.mjs`: Jun and Lin. Heads junHead / linHead / motherHead / fatherHead (named expressions, blends, tears, paper edge, braid); simple mitten hands with named poses, `limb` solves arm + hand to a grip point; bodies junBody / linBody, poses crouch, bust, stand, kneel, led, held, back, sit, throw, shield; whole pairs with contact solved: `duoHug`, `duoPropose`, `duoBack`, `duoTear`, `duoLast`.
