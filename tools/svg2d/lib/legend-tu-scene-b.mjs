@@ -39,27 +39,27 @@ const backlit = (svg, u) => { if (u < .02) return svg; const id = uid("bl"), c =
 const SHOT = {};
 // ---------------------------------------------------------------- 19 HEARTH: hand, head, body
 SHOT[19] = (t, x) => {
-  const s = x.s, R = TH.hut("HEARTH", { t, fire: 0, embers: 1, stage: 4 }), listen = seg(s, 2.5, 2.95) - .5 * seg(s, 3.3, 3.8);
+  const s = x.s, R = TH.hut("HEARTH", { t, fire: 0, embers: 1, moon: 1, stage: 4 }), listen = seg(s, 2.5, 2.95) - .5 * seg(s, 3.3, 3.8);
   const [hx, hy, k] = tk(s, [[.3, [470, 1200, 215]], [1.0, [450, 1080, 250]], [1.25, [452, 1070, 254]], [1.9, [450, 760, 320]], [2.0, [452, 752, 322]], [2.6, [470, 600, 420]], [3.9, [470, 616, 428]]]), [bx, by, bw, bh] = tk(s, [[.5, [600, 1130, 130, 330]], [1.25, [640, 1010, 170, 440]], [2.0, [690, 640, 270, 840]], [2.7, [740, 430, 385, 1160]], [3.9, [740, 440, 390, 1160]]]);
   const L = tk(s, [[0, [400, 1290]], [.34, [300, 1452]], [.42, [292, 1470]], [1.3, [300, 1470]], [2.6, [190, 1500]]]), Rr = tk(s, [[.55, [700, 1330]], [1.0, [858, 1090]], [1.7, [866, 1060]], [2.7, [905, 1090]]]), out = seg(s, .05, .3);
   const D = she({ x: hx, y: hy, k, t, roll: tk(s, [[.3, -6], [1.1, 10], [2.6, 12], [3.0, 23], [3.9, 20]]), yaw: tk(s, [[.3, 0], [1.2, -12], [2.4, 6], [2.9, 22]]), pitch: lerp(4, 10, seg(s, 2, 2.7)), open: tk(s, [[.8, .3], [2.3, .42], [3, .3]]), look: tk(s, [[1.6, [0, .2]], [2.5, [.7, .7]]]), ember: lerp(.7, 1, listen), body: { x: bx, y: by, w: bw, h: bh, lean: -30 }, neck: { joint: [lerp(hx, bx, .5), Math.min(hy - k * .5, by) - k * tk(s, [[.8, .05], [2.6, .32]])] },
     L: { at: L, ang: tk(s, [[0, 60], [.4, 96], [2.6, 100]]), pose: s < .3 ? "open" : "flat", via: [[lerp(bx - bw * 1.25, L[0] - 40, .4), lerp(by, L[1], .42)]] }, R: { at: Rr, ang: 60, pose: "grip", via: [[bx + bw * 1.18, lerp(by, Rr[1], .5)]] } });
-  const e = al(1 - seg(s, .45, .75), eyes([D.at.eyeL, D.at.eyeR], 15, seg(s, .12, .4)));
+  const e = al(1 - seg(s, .3, .5), eyes([D.at.eyeL, D.at.eyeR], 15, seg(s, .12, .4)));
   const hx2 = 3 * hz(s, 7.5) * seg(s, 1.2, 1.6), pot = { x: 640 + hx2, y: 1400 + tk(s, [[0, 70], [1.4, 0], [3.9, -10]]) + 3 * hz(s, 9), r: 128 }, pt = TR.pot({ ...pot, fill: 0, tilt: 12, t });
   const m = PP.person("second", { x: 925, y: 1290 + 12 * seg(s, 1.4, 2.4), k: 325, t, yaw: -140, headYaw: -132, pitch: -14 * seg(s, .8, 2.2), lean: tk(s, [[1.2, 0], [2.4, 5]]), thin: .7, expr: ex(s, [[0, "terror"], [1.35, "shout"]]), talk: x.talk("L14", t), shake: .3, legs: false, light: EMB([400, 800], .4), rim: E.moonRim, hands: { L: { at: pt.at.earL, z: .95, pose: "grip", aim: [-.5, -.4, .3] }, R: { at: pt.at.earR, z: .7, pose: "grip", aim: [-.6, -.3, .2] } } });
-  const body = al(seg(s, .3, .8), D.back + D.neck + D.body + D.arms + D.head) + al(out, D.handL) + al(seg(s, .5, .8), D.handR) + (s < .7 ? al(out * (1 - seg(s, .3, .7)), D.armL) + al(out, D.handL) : "") + e;
+  const body = al(seg(s, .1, .42), D.back + D.neck + D.body + D.armR + (s < .7 ? "" : D.armL) + D.head) + (s < .7 ? al(out, D.armL) : "") + al(out, D.handL) + al(seg(s, .1, .42), D.handR) + e;
   const dust = s > .36 && s < 1.1 ? looseStraw({ list: Array.from({ length: 7 }, (_, i) => [L[0] - 90 + 34 * i, L[1] + 60 - 150 * (s - .36) * rnd(i, 3) + 240 * (s - .36) ** 2, 46, 40 * i + 200 * s]), stage: 4, a: 1 - seg(s, .8, 1.1) }) : "";
-  return hutFrame(R, glow(540, 1300, 520, 420, .3 * seg(s, .3, 1.5)) + body + dust + sparks(t, [bx - 260, by + 300, bx + 200, by + 900], 11, 3), pt.svg + parts(m), lerp(1.05, 1, seg(s, 0, 2.6)), [540, 1300], 0, 7 * pulse(s, .38, .16));
+  return hutFrame(R, glow(540, 420, 900, 700, .2, M.stoneL) + glow(540, 1150, 760, 700, .22 + .22 * seg(s, .3, 1.5)) + body + dust + sparks(t, [bx - 260, by + 300, bx + 200, by + 900], 11, 3), pt.svg + parts(m), lerp(1.05, 1, seg(s, 0, 2.6)), [540, 1300], 0, 7 * pulse(s, .38, .16));
 };
 // ---------------------------------------------------------------- 25 DARK: she rises behind them
 SHOT[25] = (t, x) => {
-  const s = x.s, k0 = x.knocks[0] - x.t0, R = TH.hut("DARK", { t, stage: 4, sun: .45 }), up = tk(s, [[k0 + .75, 0], [1.75, .62], [1.9, .64], [2.55, 1], [3, 1.02]]);
+  const s = x.s, k0 = x.knocks[0] - x.t0, R = TH.hut("DARK", { t, stage: 4, sun: .9 }), up = tk(s, [[k0 + .75, 0], [1.75, .62], [1.9, .64], [2.55, 1], [3, 1.02]]);
   const hx = lerp(560, 500, up), hy = lerp(1120, 640, up), k = lerp(230, 470, up), open = seg(s, .5, .85) * (1 - .9 * (pulse(s, 1.02, .1) > 0 ? 1 : 0)), bx = lerp(600, 690, up), by = lerp(1080, 500, up), show = seg(s, .75, 1.5), jump = pulse(t, x.knocks[0], .14) + pulse(t, x.knocks[1], .14) + pulse(t, x.knocks[2], .14);
   const D = she({ x: hx, y: hy, k, t, roll: lerp(2, 15, seg(s, 1.7, 2.6)), yaw: 4, pitch: 8, open: .35 + .3 * x.talk("L19", t), talk: x.talk("L19", t), look: [.05, .5], ember: lerp(.3, .95, show), body: { x: bx, y: by, w: lerp(170, 350, up), h: 1250 }, neck: { joint: [lerp(hx, bx, .5) , by - .5 * k * up] }, L: { at: [lerp(330, 190, up), lerp(1500, 1270, up)], ang: 98, via: [[lerp(380, 215, up), lerp(1260, 850, up)]] }, R: { at: [lerp(840, 930, up), lerp(1500, 1250, up)], ang: 84, via: [[lerp(830, 1010, up), lerp(1260, 860, up)]] } });
   const e = al(1 - seg(show, .5, 1), eyes([D.at.eyeL, D.at.eyeR], .062 * k, open)), L = EMB([540, 700], .16 + .22 * show), hush = seg(s, 1.35, 1.7);
   const one = (w, o) => PP.person(w, { ...P("DARK", w), t, yaw: 180, legs: false, light: L, rim: mix(M.wall, E.ember, .25 + .6 * show), thin: .6, ...o });
   const m = one("master", { headYaw: 172, pitch: 15, y: 1400 + 10 * jump }), n = one("second", { headYaw: -172, y: 1400 + 10 * jump }), b = one("boy", { headYaw: 180, y: 1500 + 26 * hush, pitch: 8 * hush });
-  return hutFrame(R, glow(bx - 60, by + 420, 620, 620, .28 * show * up) + al(show, D.svg) + e + sparks(t, [300, 1100, 850, 1300], 9, 7, 520), m.svg + n.svg + b.svg, 1 + .05 * seg(s, 0, 3), [540, 760], 0, 5 * jump);
+  return hutFrame(R, glow(540, 700, 800, 700, .22, M.stoneL) + glow(bx - 60, by + 420, 620, 620, .28 * show * up) + al(show, D.svg) + e + sparks(t, [300, 1100, 850, 1300], 9, 7, 520), m.svg + n.svg + b.svg, 1 + .05 * seg(s, 0, 3), [540, 760], 0, 5 * jump);
 };
 // ---------------------------------------------------------------- 27: over him, round him, past him
 export function mouthFrame({ t = 0, drop = 1, quiver = 0 } = {}) {
@@ -136,7 +136,7 @@ SHOT[22] = (t, x) => {
 SHOT[23] = (t, x) => {
   const s = x.s, R = TH.hut("RUNG", { t }), dn = seg(s, 0, .34), wt = seg(s, .34, .5) * (1 - .4 * seg(s, .5, .8)), str = tk(s, [[.55, 0], [.95, .16], [1.15, .22], [2.1, 1]]);
   const f = PP.bigFoot({ x: 600, y: R.at.rung[1] - 4 - 150 * (1 - dn) + 7 * wt, k: 440, t, straw: str, lt: -1 });
-  const b = PP.person("boy", { x: 850, y: 640, k: 290, t, yaw: -14, headYaw: tk(s, [[.5, -8], [1.1, -24]]), pitch: tk(s, [[.5, 6], [1.0, 16]]), thin: .55, expr: ex(s, [[0, "calm"], [.95, "afraid"], [1.5, "terror"]], .25), look: tk(s, [[.5, [-.1, .2]], [.85, [-.8, .6]], [2.0, [-.75, 1]]]), light: { from: [1080, 500], col: E.sunRay, a: .3 }, hands: { L: { at: [745, 1040], z: .7, pose: "grip" }, R: { at: [965, 1040], z: .7, pose: "grip" } }, legs: false });
+  const b = PP.person("boy", { x: 860, y: 596, k: 268, t, yaw: -14, headYaw: tk(s, [[.5, -8], [1.1, -24]]), pitch: tk(s, [[.5, 6], [1.0, 16]]), thin: .55, expr: ex(s, [[0, "calm"], [.95, "afraid"], [1.5, "terror"]], .25), look: tk(s, [[.5, [-.1, .2]], [.85, [-.8, .6]], [2.0, [-.75, 1]]]), light: { from: [1080, 500], col: E.sunRay, a: .3 }, hands: { L: { at: [745, 1040], z: .7, pose: "grip" }, R: { at: [965, 1040], z: .7, pose: "grip" } }, legs: false });
   return hutFrame(R, b.back + b.front, b.hands + G("translate(1280 0) scale(-1 1)", f.svg), 1.02 + .05 * seg(s, .4, 2.1), [440, 1250], 0, 7 * wt);
 };
 // ---------------------------------------------------------------- 24 to the door

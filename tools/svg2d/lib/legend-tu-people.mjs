@@ -95,7 +95,7 @@ export function person(who, o = {}) {
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
     if (o.strawCuffs) { const c = { L: "", R: "" }; for (const S of ["L", "R"]) c[S] = straw(at["wrist" + S], at["aim" + S], 9, 0.36 * o.k, o.k, 3 + (S === "L" ? 0 : 5), o.t ?? 0, 78); for (const S of ["L", "R"]) if (u.over[u.mine(S)]) hands += c[S]; else front += c[S];
       const n = at.neckTop ?? [o.x, o.y + 0.42 * o.k], y = lerp(n[1], at.chest[1], 0.5); front += [-1, 1].map((g) => straw([n[0] + g * 0.13 * o.k, y], 90 - g * 62, 7, 0.3 * o.k, o.k, 11 + g, o.t ?? 0, 70)).join(""); }
-    return { back: "", front, hands, svg: front + hands, at, miss };
+    front = once(front); hands = once(hands); return { back: "", front, hands, svg: front + hands, at, miss };
   });
 }
 export function group(L) {
