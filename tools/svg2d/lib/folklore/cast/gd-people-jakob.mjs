@@ -86,14 +86,14 @@ J.bust = (st) => {
   const l = arm(1, "L", st.L), r = c > 0 ? armOf(R, "R", { S: [-86, 124], to: l2([-98, 330], [-8, 176], ease(c)), pose: "rest", to2: "push", u: c, by: "palm", ang: lerp(90, -14, ease(c)), side: lerp(1, 1, c), bend: 1, taut: lerp(1.05, 1.3, c), elbow: l2([-104, 236], [-108, 222], c) }, st.R) : arm(-1, "R", st.R);
   return { body: f.svg, arms: l.arm + l.under + l.over + r.arm, hands: r.under + r.over, at: { headAt: headAt(R, st, { yaw: 0 }), handR: r.at, handL: l.at, neck: R.T([0, 60]), chest: R.T([0, 150]), shoulderR: R.T([-82, 96]), shoulderL: R.T([82, 96]) }, miss: [0, 0] };
 };
-// 26A: he walks off to the left and looks back over his shoulder: the body in profile, the near shoulder under his chin
+// 26A: he walks off to the left and looks back: the chest turned to screen left (far side short, near side wide), the open V collar of 24B turned with it
 function overBust(st) {
-  const oi = {}, R = rig({ ...st, wear: "night" }, [chestW(10, 130, 80, st), rotW(0, 260, 200, (st.lean ?? 0) - 3)]);
-  const neck = neckOf(R, [[-22, 14], [28, 14], [32, 52], [40, 80], [0, 100], [-34, 84], [-24, 52]], [[-26, 38], [30, 34], [34, 60], [4, 72], [-26, 58]]);
-  const body = nshirt(R, [[-30, 62], [-50, 84], [-60, 124], [-58, 180], [-64, 300], [92, 300], [88, 190], [86, 134], [72, 94], [44, 64], [10, 78]], folds(R, [[[[62, 112], [66, 160], [60, 230]], 0.055], [[[-36, 110], [-42, 160], [-38, 230]], 0.045], [[[44, 210], [50, 250], [44, 300]], 0.05]], NF()) + R.line([[80, 114], [40, 104], [4, 112]], 0.3, M.nshirtS), { out: oi });
-  const col = nshirt(R, [[-30, 56], [-26, 74], [-36, 98, 1], [-22, 104, 1], [-4, 86], [30, 74], [42, 66], [36, 50], [6, 66]], R.line([[-20, 90], [4, 76], [34, 62]], 0.4, M.nshirtS), { sh: 0.03 });
-  const a = armOf(R, "L", { S: [14, 120], to: [-6, 356], ang: 94, by: "tip", side: 1, bend: -1, edge: true, seam: oi.id, seamR: 0.25 }, st.L);
-  return { body: neck + body + col, arms: a.arm, hands: "", at: { headAt: headAt(R, st, { yaw: 10, pitch: 8, dr: 4 }), neck: R.T([0, 60]), chest: R.T([0, 150]) }, miss: [0, 0] };
+  const oi = {}, R = rig({ ...st, wear: "night" }, [chestW(4, 130, 80, st), rotW(0, 260, 200, (st.lean ?? 0) - 3)]), v = (L) => L.map(([x, y, c]) => [x * (x < 0 ? 0.8 : 1) - 17 * ss(50, 126, y), y, ...(c ? [1] : [])]);      // v = the front's cut, turned
+  const neck = neckOf(R, v([[-30, 14], [27, 14], [28, 52], [38, 84], [22, 122], [0, 146], [-22, 122], [-38, 84], [-30, 52]]), v([[-32, 36], [30, 36], [30, 60], [0, 70], [-32, 60]]));
+  const body = nshirt(R, [...v([[-30, 64]]), [-52, 76], [-68, 94], [-76, 124], [-73, 180], [-78, 300], [98, 300], [92, 180], [93, 122], [82, 92], [58, 74], ...v([[30, 64], [20, 88], [4, 126, 1], [-4, 126, 1], [-20, 88]])], folds(R, [[[[-54, 122], [-48, 160], [-54, 206]], 0.045], [[[-38, 168], [-36, 210], [-46, 280]], 0.045], [[[26, 124], [26, 150], [18, 186]], 0.035], [[[62, 118], [50, 170], [56, 240]], 0.055], [[[6, 190], [12, 230], [6, 290]], 0.04]], NF()) + R.line([[-17, 126], [-18, 160], [-22, 196]], 0.6) + R.line([[88, 112], [46, 118], [10, 108]], 0.3, M.nshirtS), { out: oi });
+  const col = (m) => nshirt(R, v(sg([[25, 56], [33, 60], [30, 82], [10, 122, 1], [2, 118, 1], [18, 86]], m)), "", { sh: 0.03 }), lace = [[96, 13], [108, 9]].map(([y, w]) => R.line(v([[-w, y], [0, y + 5], [w, y]]), 0.5, M.nshirtS)).join("");
+  const a = armOf(R, "L", { S: [77, 111], to: [96, 356], ang: 92, by: "tip", side: -1, bend: -1, edge: true, seam: oi.id }, st.L);
+  return { body: neck + body + col(1) + col(-1) + lace, arms: a.arm, hands: "", at: { headAt: headAt(R, st, { yaw: 10, pitch: 8, dr: 4 }), neck: R.T([0, 60]), chest: R.T([0, 150]) }, miss: [0, 0] };
 }
 // 22B: cheek on the quilt over her feet, the arms round them; the quilt (room front) covers him from y + 0.9 k down
 function lieBust(st) {
@@ -113,10 +113,10 @@ J.top = (st0) => {
   const hx = st0.hands ?? 50, arm = (m, nm, o) => armOf(R, nm, { S: [70 * m, -14], to: [hx * m, 60], pose: "rest", by: "palm", ang: 90 + 6 * m, side: -m, bend: -m, elbow: [m * lerp(96, m > 0 ? 82 : 92, q) + 8 * q, lerp(34, 26, q)], fore: 0.8, touch: { id: "headboard", at: [0, 0] }, holds: "headboard" }, o), r = arm(-1, "R", st0.R), l = arm(1, "L", st0.L);
   return { back: foot(-1, 0) + foot(1, 0.5) + seat, body: back + col + r.arm + l.arm + r.under + r.over + l.under + l.over, arms: "", hands: "", head: { view: "top" }, at: { headAt: { x: R.T([4 * q, 0])[0], y: R.T([4 * q, 0])[1], k: R.k, yaw: 0, pitch: st0.pitch ?? 66, roll: deg + 8 * q }, handR: r.at, handL: l.at, neck: R.T([0, -14]), chest: R.T([0, -30]) }, miss: [r.miss, l.miss] };
 };
-// 19: the card's other face: on his back, the head on her feet, the arms bent up round them (arms = layer hands, over the quilt's lump). The quilt covers him from y + 1.35 k
+// 19: the card's other face: his head on her feet, chin on his folded arms. The arms come out from under the chin, lie over the quilt's edge and cross; each hand rests on the quilt beside the beard. Arms + head = layer hands (over the quilt), the body under it
 J.topCard = (st0) => {
-  const st = { ...st0, wear: "night" }, R = rig(st, [chestW(0, 120, 80, st)]), f = front(R), arm = (m, nm, o) => armOf(R, nm, { S: [84 * m, 112], to: [62 * m, 14], pose: "stroke", to2: "hold", u: 0.25, by: "palm", ang: m > 0 ? 216 : -36, side: m > 0 ? -1 : 1, bend: m, elbow: [126 * m, 74], l: [0.7, 0.9], fore: 0.75, seam: f.id.id, touch: { id: "anna.feet", at: [0, 0] } }, o), r = arm(-1, "R", st.R), l = arm(1, "L", st.L);
-  return { body: f.svg + r.arm + l.arm + r.under + l.under, arms: "", hands: r.over + l.over, at: { headAt: headAt(R, st, { yaw: 0 }), handR: r.at, handL: l.at, neck: R.T([0, 60]), chest: R.T([0, 130]) }, miss: [r.miss, l.miss] };
+  const st = { ...st0, wear: "night" }, R = rig(st, [chestW(0, 120, 80, st)]), f = front(R), arm = (m, nm, o) => armOf(R, nm, { S: [7 * m, 64], to: [-62 * m, m > 0 ? 116 : 112], pose: "stroke", by: "palm", ang: m > 0 ? 168 : 12, side: m > 0 ? -1 : 1, bend: m, elbow: [96 * m, 74], flat: true, l: [0.7, 1.05], fore: 0.8, touch: { id: "anna.feet", at: [0, 0] } }, o), r = arm(-1, "R", st.R), l = arm(1, "L", st.L);
+  return { body: f.svg, headHands: true, handsFirst: l.arm + l.under + l.over + r.arm + r.under + r.over, hands: "", at: { headAt: headAt(R, st, { yaw: 0 }), handR: r.at, handL: l.at, neck: R.T([0, 60]), chest: R.T([0, 130]) }, miss: [r.miss, l.miss] };
 };
 // 9B: his back. drop 0..1 = the shoulders let go
 J.backBust = (st) => {

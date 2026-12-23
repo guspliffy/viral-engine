@@ -17,7 +17,7 @@
 //   rip 13A        u 0 grips .. 1 thrown back; rail [[x, y], [x, y]] px = near and far hand on the footboard's top (default bed 0: 396, 1172 and 492, 1166; ripped bed: x' = 540 + (x - 540) z, y' = 760 + (y - 760) z + 150 bed, z = 1 + .42 bed). Move x, y about half as far.   over R.front
 //   edge 15 17     tug 0..1 she pulls; both sleeves down. at.sleeve + at.sleeveDir -> give them to anna("sit").   order below
 //   lieDown 18     u 0..1 (about 1.4 s) kneels behind the bed, bows over, lies along the far side, head on her feet, arms round them; to = GP j1, feet [x, y] px.   R.back, front, R.mid, Anna front, R.front, HIS HANDS (head + arms), Anna hands
-//   topCard 19     arms round her feet.   bed, front, quilt, hands          noseLie 20  laugh 0..1.   std          tiny 23  from behind (yaw left out or 40 = 140); nod, headTurn
+//   topCard 19     chin on his crossed arms on her feet; HEAD + arms are in hands.   bed, front, quilt, HANDS          noseLie 20  laugh 0..1.   std          tiny 23  from behind (yaw left out or 40 = 140); nod, headTurn
 //   takes 25       take 0..1 (>= .8 s) reaches and grips with both hands, turn 0..1 (>= .8 s) turns away: he moves himself from GP j to j1; frost 1..0. at.candle = the candle's grip point: back, front, CANDLE, hands
 //   puts 27        x, y = the candle's grip point at rest; u 0..1 comes in, rest 0..1 right hand beside the little flame (little [x, y] px), away 0..1, frost 0..1.   back, front, candle at at.candle, hands
 // ANNA
