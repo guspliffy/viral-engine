@@ -130,7 +130,7 @@ export function deadHead(kind, o = {}) {
   let hb = "", hf = "", hl = "", hlF = ""; const mass = [];
   for (let i = 0; i < nH; i++) {   // one plume: neighbours move together, the ends fan out
     const u = (i + .5) / nH, az = lerp(low ? 82 : 70, low ? 278 : 290, u), mu = Math.sin(Math.PI * u), dp = RD(az, 0, 0), y = kind === "helmet" ? lerp(-.3, .22, sm(-.2, .2, dp)) : low ? lerp(-.02, .16, h(i)) : lerp(-.1, -.4, mu) + .1 * h(i + 3), p = RP(az, y, kind === "helmet" ? .03 : -.03), sx = clamp((p[0] - X0) / (.34 * k), -1.2, 1.2);
-    const outA = dp > .05 && face ? Math.atan2(p[1] - nose[1] - .1 * k, p[0] - nose[0]) / D2R : Math.atan2(p[1] - Y0 - .12 * k, p[0] - X0) / D2R, L = lock(p, outA, HL[1] * k * (.6 + .5 * h(i + 20) + .2 * mu), HL[2] * k * wH * (.7 + .7 * h(i + 40)), t, seed * 13 + i, { spine: 1, lag, n: nL, ph: sx * 1.2 + h(i + 50) * .7 + seed, amp: 15 + 8 * h(i + 55), cur: cur0 + sx * 40 + (h(i + 60) - .5) * 30 });
+    const outA = dp > .05 && face ? Math.atan2(p[1] - nose[1] - .1 * k, p[0] - nose[0]) / D2R : Math.atan2(p[1] - Y0 - .12 * k, p[0] - X0) / D2R, L = lock(p, outA, HL[1] * k * (.6 + .5 * h(i + 20) + .2 * mu), HL[2] * k * wH * (.4 + .4 * h(i + 40)), t, seed * 13 + i, { spine: 1, amp: 44, lag, n: nL, ph: sx * 1.2 + h(i + 50) * .7 + seed, amp: 15 + 8 * h(i + 55), cur: cur0 + sx * 40 + (h(i + 60) - .5) * 30 });
     if (dp > .12) { hf += L.d; if (lod === 2 && i % 2) hlF += L.spine; } else { hb += L.d; mass.push(L.pts); if (lod === 2 && i % 2) hl += L.spine; }
   }
   if (mass.length > 3) hb = curve([mass[0][0], ...mass.map((m) => m[lod === 2 ? 2 : 1]), mass[mass.length - 1][0]]) + hb;
