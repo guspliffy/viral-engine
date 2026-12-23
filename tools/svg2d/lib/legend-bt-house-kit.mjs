@@ -7,7 +7,8 @@ export const r1 = (v) => Math.round(v * 10) / 10, j = (s, a = 1) => (hash(s) * 2
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 // ---------------------------------------------------------------- pens
 export const P = (pts, close = true) => { let x = r1(pts[0][0]), y = r1(pts[0][1]), d = `M${x},${y}l`; for (let i = 1; i < pts.length; i++) { const nx = r1(pts[i][0]), ny = r1(pts[i][1]), dx = r1(nx - x), dy = r1(ny - y); d += (i > 1 && dx >= 0 ? " " : "") + dx + (dy < 0 ? "" : ",") + dy; x = nx; y = ny; } return d + (close ? "Z" : ""); };
-export const S = (pts, close = true, ten = 0.9) => BT.smoothPath(pts, close, ten).replace(/-?\d+\.\d+/g, (v) => r1(+v));
+// smooth curve; written as relative numbers (half the size)
+export const S = (pts, close = true, ten = 0.9) => { const q = BT.smoothPath(pts, close, ten).match(/-?\d+(\.\d+)?/g).map(Number); let x = r1(q[0]), y = r1(q[1]), d = `M${x},${y}c`; const f = (v, first) => { v = r1(v); const a = String(v).replace(/^(-?)0\./, "$1."); return (first || v < 0 ? "" : " ") + a; }; for (let i = 2; i + 5 < q.length; i += 6) { for (let k = 0; k < 6; k += 2) d += f(q[i + k] - x, i === 2 && !k) + f(q[i + k + 1] - y); x = r1(x + r1(q[i + 4] - x)); y = r1(y + r1(q[i + 5] - y)); } return d + (close ? "Z" : ""); };
 export const R = (x0, y0, x1, y1) => P([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
 export const op = (a) => (a != null && a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : "");
 export const fill = (d, f, a, blend) => (d && (a == null || a > 0.004) ? `<path d="${d}" fill="${f}"${op(a)}${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>` : "");
@@ -17,8 +18,9 @@ export const clip = (d, inner, extra = "") => { if (!d || !inner) return ""; con
 export const lin = (d, x0, y0, x1, y1, stops, a, blend) => { const id = uid("g"); return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x0)}" y1="${r1(y0)}" x2="${r1(x1)}" y2="${r1(y1)}">${stops.map(([o, c, q = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${q}"/>`).join("")}</linearGradient>` + fill(d, `url(#${id})`, a, blend); };
 export const rad = (d, x, y, rx, ry, stops, a, blend) => { const id = uid("g"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${r1(x)} ${r1(y)}) scale(${r1(rx)} ${r1(ry)})">${stops.map(([o, c, q = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${q}"/>`).join("")}</radialGradient>` + fill(d, `url(#${id})`, a, blend); };
 export const blob = (x, y, rx, ry = rx, seed = 1, amp = 0.06, n = 11) => S(Array.from({ length: n }, (_, i) => { const a = i / n * TAU, q = 1 + j(seed + i * 3.7, amp); return [x + Math.cos(a) * rx * q, y + Math.sin(a) * ry * q]; }), true, 0.97);
+const OFF = (p) => p.every(([x]) => x < -100) || p.every(([x]) => x > 1180) || p.every(([, y]) => y < -100) || p.every(([, y]) => y > 2020);   // nothing of it is ever in the picture
 // a tapering stroke along points: a filled lens (grain, cracks, straw)
-export const lens = (pts, w) => { const L = [], Q = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = w * 0.5 * Math.sin(Math.PI * clamp(0.04 + 0.92 * i / n)), nx = -(b[1] - a[1]) / l * q, ny = (b[0] - a[0]) / l * q; L.push([p[0] + nx, p[1] + ny]); Q.push([p[0] - nx, p[1] - ny]); }); return P(L.concat(Q.reverse())); };
+export const lens = (pts, w) => { if (OFF(pts)) return ""; const L = [], Q = [], n = pts.length - 1; pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = w * 0.5 * Math.sin(Math.PI * clamp(0.04 + 0.92 * i / n)), nx = -(b[1] - a[1]) / l * q, ny = (b[0] - a[0]) / l * q; L.push([p[0] + nx, p[1] + ny]); Q.push([p[0] - nx, p[1] - ny]); }); return P(L.concat(Q.reverse())); };
 // four corners TL TR BR BL -> f(u, v), true perspective
 export function face(q) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, a1 = x1 - x2, a2 = x3 - x2, b1 = y1 - y2, b2 = y3 - y2, D = a1 * b2 - a2 * b1 || 1e-6, g = (sx * b2 - a2 * sy) / D, k = (a1 * sy - sx * b1) / D;
@@ -58,11 +60,11 @@ export function cap(pts, h, o = {}) {
 }
 // icicles under a line: hand-drawn spikes, no two alike. at(u) -> [x, y]
 export function icicles(at, n, len, o = {}) {
-  const sd = o.seed ?? 7; let b = "", s = "", l = "", k = "";
+  const sd = o.seed ?? 7; let b = "", s = "", l = "";
   for (let i = 0; i < n; i++) { const u = (i + 0.2 + 0.6 * hash(sd + i * 3)) / n; if (hash(sd + i * 11) < (o.gapP ?? 0.22)) continue; const [x, y] = at(u), q = Math.pow(hash(sd + i * 5), 1.6), L = len * (0.22 + 0.9 * q), w = clamp(L * 0.13, 4, (o.wMax ?? 22)) * (0.8 + 0.4 * hash(sd + i)), b1 = j(sd + i * 7, w * 0.4);
-    const p = [[x - w, y - 6], [x - w * 0.62, y + L * 0.2], [x - w * 0.5 + b1 * 0.5, y + L * 0.45], [x - w * 0.18 + b1, y + L * 0.8], [x + b1, y + L], [x + w * 0.2 + b1, y + L * 0.72], [x + w * 0.42 + b1 * 0.4, y + L * 0.4], [x + w * 0.7, y + L * 0.16], [x + w, y - 6]], d = S(p, true, 0.8); b += d; k += d;
+    const p = [[x - w, y - 6], [x - w * 0.62, y + L * 0.2], [x - w * 0.5 + b1 * 0.5, y + L * 0.45], [x - w * 0.18 + b1, y + L * 0.8], [x + b1, y + L], [x + w * 0.2 + b1, y + L * 0.72], [x + w * 0.42 + b1 * 0.4, y + L * 0.4], [x + w * 0.7, y + L * 0.16], [x + w, y - 6]], d = S(p, true, 0.8); b += d;
     s += S([[x + w * 0.1, y - 4], [x + w * 0.15 + b1 * 0.6, y + L * 0.5], [x + b1, y + L * 0.96], [x + w * 0.42 + b1 * 0.4, y + L * 0.4], [x + w * 0.95, y - 6]], true, 0.7); if (w > 6) l += lens([[x - w * 0.4, y + L * 0.06], [x - w * 0.26 + b1 * 0.5, y + L * 0.42], [x - w * 0.02 + b1, y + L * 0.74]], w * 0.34); }
-  return fill(b, M.icicle) + fill(s, M.icicleD, 0.85) + fill(l, M.icicleL, 0.95) + line(k, INK, o.ink ?? 3, 0.9);
+  return (b ? `<path d="${b}" fill="${M.icicle}" stroke="${INK}" stroke-width="${r1((o.ink ?? 3) * 1.4)}" stroke-linejoin="round"/>` : "") + fill(s, M.icicleD, 0.85) + fill(l, M.icicleL, 0.95);
 }
 // snow on the ground under a horizon line: hand-cut drifts, 3 tones. y0 = its back edge, y1 = bottom. o: { seed, n, amp }
 export function ground(y0, y1, o = {}) {
