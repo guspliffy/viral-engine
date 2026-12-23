@@ -26,6 +26,7 @@ const S = {
     { label: "horse", mood: "home", bg: "#c88446", box: [300, 700, 500, 420], draw: () => PR.horse({ x: 540, y: 1060, h: 300 }).svg },
     ...[0.1, 0.25, 0.4, 0.55, 0.75, 0.92].map((u) => ({ label: "breath u " + u, mood: "lantern", box: [500, 700, 420, 300], draw: () => PR.puff({ x: 560, y: 880, dir: -15, u, size: 260 }) })),
   ], "props.jpg", { cols: 5, tw: 230 }),
+  belt: () => sheet([["BELLB", {}, { swing: 9, ring: 0.7 }, "night"], ["LUMP", { frozen: 1 }, { ice: 1 }, "door"], ["RING crack", { frozen: 1 }, { ice: 1, crack: 0.7 }, "storm"], ["halves .35", { frozen: 1 }, { ice: 1, crack: 1, halves: 0.35, wet: 0.6 }, "storm"]].map(([label, b, q, mood], i) => ({ label, mood, draw: () => { const h = PR.insertBelt({ t: 1, walk: i ? 0 : 0.4, breath: 0.5, ...b }), l = PR.bell({ ...BP.VIEWS.BELLB.bell, from: h.at.cord, t: 0.33, ...q }); return h.back + l.svg + h.front; } })), "belt.jpg", { cols: 4, tw: 290 }),
   prints: () => sheet([
     ...[0.15, 0.5, 1].map((p) => ({ label: "above " + p, box: [240, 560, 600, 800], bg: "#7c8fd0", draw: () => FP.above({ x: 540, y: 960, k: 590, press: p }) })),
     { label: "boot in huge", box: [240, 560, 600, 800], bg: "#7c8fd0", draw: () => FP.above({ x: 540, y: 960, k: 590 }) + FP.above({ x: 545, y: 900, k: 210, kind: "boot", inside: true }) },
