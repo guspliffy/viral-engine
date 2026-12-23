@@ -15,6 +15,7 @@ import * as SXP from "../../legend-silbon-props.mjs";
 import { JD } from "./jersey-devil.mjs";
 import { DG } from "./doppelganger.mjs";
 import { KUN } from "./kuntilanak.mjs";
+import { WEN } from "./wendigo.mjs";
 import * as JP from "../../legend-joro-props.mjs";
 import { LUSCA } from "./lusca.mjs";
 
@@ -59,6 +60,7 @@ export const PROPS = [
   ...LUSCA,
   ...DG,
   ...KUN,
+  ...WEN,
 ];
 // Jorōgumo (Japan, 1970s): JP.prop(kind, x, y, k, st, t); origin per kind (sandal: base centre, axe: handle butt, pole: butt end); hands hold JP.gripPoint(kind, st).p; usage header in legend-joro-props.mjs.
 const joro = (kind, what, tags, keys, size, anchor, dflt = {}) => ({
@@ -94,3 +96,7 @@ PROPS.push(
     tags: ["phone", "telephone", "wall", "dial", "cord", "usa", "1995", "hall"], keys: ["ring", "o"], size: { len: 60, w: 20 }, look: BKL, anchor: "centre",
     draw: (st = {}, o = {}) => BKP.shelf.phone(st, o), hold: (k, st = {}) => BKP.holdSpec(k, st) },
 );
+
+// The wife who never eats (Futakuchi-onna, Japan): farmhouse props (two-mouths.mjs, drawings in tools/svg2d/lib/legend-tm-props.mjs).
+import { TMX } from "./two-mouths.mjs";
+PROPS.push(...TMX);
