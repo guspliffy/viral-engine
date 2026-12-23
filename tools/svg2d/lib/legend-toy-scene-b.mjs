@@ -300,7 +300,7 @@ const S = {
   "25b"(t, x) { const lb = x.cues.lastBubble; return deep({ t, u: lerp(.12, .8, x.u), bubbles: 1 - lin(t, x.t0 + .1, .65), lastBubble: lin(t, lb, (x.t1 - lb) * 1.15), cam: push(x, 1, 1.04) }); },
   27(t, x) {
     const [a, b] = x.cues.scrape, c = x.cues.cough27, li = mv(t, b, .35) * (1 - mv(t, b + .75, .3)), L = x.LINE.L22;
-    return crack({ t, cam: push(x, 1, 1.05, [600, 950]), q: { t, scrape: 1 - mv(t, b - .05, .2), lick: li, cough: back(t, c - .12, .3, .08) }, inPot: li > .08 || t > c - .1 ? 0 : 1, adi: { expr: { from: "worried", to: "sadEyesFull", u: mv(t, L.at + .1, .7) }, look: [.8, .25] } });
+    return crack({ t, cam: push(x, 1, 1.05, [600, 950]), q: { t, scrape: 1 - mv(t, b - .05, .2), lick: li, cough: mv(t, c - .2, .26), jolt: bump(t, c + .02, .2) + .85 * bump(t, c + .3, .22) }, inPot: li > .08 || t > c - .1 ? 0 : 1, adi: { expr: { from: "worried", to: "sadEyesFull", u: mv(t, L.at + .1, .7) }, look: [.8, .25] } });
   },
   30(t, x) {
     const C = x.cues, [a0, a1] = C.out30, bk = C.back30, co = C.cough30, [b0, b1] = C.out30b, tk = C.take30, u = t < bk ? .8 * mv(t, a0, a1 - a0) : t < b0 ? .8 * (1 - mv(t, bk, .14)) : mv(t, b0, b1 - b0);
