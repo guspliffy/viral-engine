@@ -31,10 +31,10 @@ export function bed(s) {
   // frame 0: the hem he holds over his nose, a piece of the same patchwork that runs down into the blanket on his legs; nothing of him shows below it
   const ne = last ? null : PR.noseEdge(A0.x + 8, A0.y + .17 * A0.k, 1.72 * A0.k, { h: 1.02 * A0.k, grips: [a.at.handL?.[0] ?? A0.x - 80, a.at.handR?.[0] ?? A0.x + 80].map((v) => (Array.isArray(v) ? v[0] : v)), wide: 1.12, t }), cid = TY.uid("a"), boy = `<clipPath id="${cid}"><path d="M-400 0H${last ? 420 : 400}V${f1(A0.y + (last ? 1.6 : .6) * A0.k)}H-400Z"/></clipPath><g clip-path="url(#${cid})">${a.back + a.front}</g>`;
   const L = s.lamp ?? {}, lm = PR.lamp(L.x ?? B.lamp.x, L.y ?? B.lamp.y, L.h ?? B.lamp.h, { t, flame: 1, ...L }), Bw = s.bowl ?? {}, bw = PR.bowl("mom", Bw.x ?? B.bowl.x, Bw.y ?? B.bowl.y, Bw.w ?? B.bowl.w, { coins: 0, t, ...Bw }), dr = (s.drops ?? []).map((d) => PR.coinDrop({ ...d, bowl: bw, t }));
-  const feet = f.foot + (fa ? fa.foot : ""), arms = it.armsFront + it.under;
+  const feet = s.hideFoot ? "" : f.foot + (fa ? fa.foot : "") + (s.marksUnder ? f.marks : ""), arms = it.armsFront + it.under;
   const inner = H.out + H.back + it.back + it.armsBehind + it.head + H.mid
     + boy + ca.back + (last ? "" : ca.front) + (ne ? ne.front + a.hands : "") + m.back + m.front
-    + (s.armsUnderCloth ? "" : arms) + cm.back + (s.armsUnderCloth ? arms : "") + feet + (last ? ca.front + a.hands : "") + cm.front + m.hands + it.over + f.marks + (fa ? fa.marks : "")
+    + (s.armsUnderCloth ? "" : arms) + cm.back + (s.armsUnderCloth ? arms : "") + feet + (last ? ca.front + a.hands : "") + cm.front + m.hands + it.over + (s.marksUnder ? "" : f.marks) + (fa ? fa.marks : "")
     + (s.top ?? "") + lm.svg + bw.back + dr.map((d) => d.svg).join("") + bw.front + dr.map((d) => d.over).join("") + H.front + H.light;
   return cam(s.cam, inner);
 }
@@ -95,44 +95,46 @@ const DRAW = {
   },
   3(t, x) {
     const K = x.cues.toks3, stop = x.t0 + 1.5, m = PR.marbleRoll({ points: [[150, 1010, 34], [300, 1240, 60], [470, 1480, 84], [560, 1592, 95]], t, t0: x.t0 + .05, dur: stop - x.t0 - .05, bounces: 3 });
-    const at = (q) => { const p = PR.marbleRoll({ points: [[150, 1010, 34], [300, 1240, 60], [470, 1480, 84], [560, 1592, 95]], t: q, t0: x.t0 + .05, dur: stop - x.t0 - .05 }); return lerp(62, clamp((p.x - 560) / 9, -42, 0), snap(q, K[1], 4)); }, sn = snap(t, K[1], 4), eye = snap(t, x.cues.look3, 3);
-    return floor({ t, cam: { z: 1 + .04 * lin(t, x.t0, x.t1), at: [540, 1000] }, toy: { yaw: at(t), yawAt: at, pitch: lerp(20, 14, sn), jaw: .06, look: [lerp(lerp(.6, .1, sn), -1, eye), lerp(.8, -.45, eye)], glint: .5 }, marble: m,
+    const at = (q) => { const p = PR.marbleRoll({ points: [[150, 1010, 34], [300, 1240, 60], [470, 1480, 84], [560, 1592, 95]], t: q, t0: x.t0 + .05, dur: stop - x.t0 - .05 }); return lerp(lerp(62, clamp((p.x - 560) / 9, -42, 0), snap(q, K[1], 4)), -24, snap(q, x.cues.look3 + .3, 5)); }, sn = snap(t, K[1], 4), eye = snap(t, x.cues.look3, 3);
+    return floor({ t, cam: { z: 1.05 + .09 * lin(t, x.t0, x.t1), at: [560, 960] }, toy: { yaw: at(t), yawAt: at, pitch: lerp(lerp(20, 14, sn), 0, snap(t, x.cues.look3 + .3, 5)), jaw: .06, look: [lerp(lerp(.6, .1, sn), -1, eye), lerp(.8, -.45, eye)], glint: .5 }, marble: m,
       adiArm: { from: [-150, 900], to: [118, 930], hand: "fist", handTo: "open", u: sm(t, x.t0, x.t0 + .12), aim: 30 } });
   },
   5(t, x) {
     const b = Math.sin(Math.PI * sm(t, x.t0 + .1, x.t1 + .3));
-    return side({ t, cam: { z: 1.09 + .05 * lin(t, x.t0, x.t1), at: [565, 1000], d: [0, 90] }, toy: { pitch: 22, jaw: .3, glint: .5, spit: .5, knees: [sm(t, x.t0 + .2, x.t0 + .5), sm(t, x.t0 + .8, x.t0 + 1.1)] }, mom: { expr: "calmEyesOpen", look: [0, -.4], breath: .4 + 1.8 * b, arm: "rest" }, cover: { breath: b }, foot: { dots: 1 } });
+    return side({ t, cam: { z: 1.14 + .06 * lin(t, x.t0, x.t1), at: [640, 1010], d: [0, 90] }, toy: { pitch: 22, jaw: .3, glint: .5, spit: .5, knees: [sm(t, x.t0 + .2, x.t0 + .5), sm(t, x.t0 + .8, x.t0 + 1.1)] }, mom: { expr: "calmEyesOpen", look: [0, -.4], breath: .4 + 1.8 * b, arm: "rest" }, cover: { breath: b }, foot: { dots: 1 } });
   },
   8(t, x) {
     const a = snap(t, x.cues.f1, 5), b = snap(t, x.cues.f2, 5), duck = Math.exp(-Math.max(0, t - x.cues.f1) * 6) * (t >= x.cues.f1) + Math.exp(-Math.max(0, t - x.cues.f2) * 5) * (t >= x.cues.f2);
-    return hand({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [520, 900] }, lamp: { flame: 1 - .42 * duck, lean: .07 * duck }, hand: { count: a + b } });
+    return hand({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [520, 900] }, lamp: { flicker: .35, flame: 1 - .42 * duck, lean: .07 * duck }, hand: { count: a + b } });
   },
   9(t, x) {
     const q = x.cues.three, n = q.filter((c) => t >= c).length, u = n ? snap(t, q[n - 1], 4) : 0;
     return bed({ t, cam: { z: 1.01 + .04 * lin(t, x.t0, x.t1), at: [620, 1150] }, room: { lamp: .5 }, lamp: { flame: .6 },
-      toy: { k: 455, coat: .65, glint: .6, jaw: .02 + .14 * snap(t, x.cues.coins9[0] - .5, 5), dark: .12, look: [-.1, .6], armL: { to: [196, 730], hand: n ? "count" + n : "count0", u, turn: -82, elbowAt: [258, 1170], side: 1, size: 1.4 }, armR: HOLD_R },
+      toy: { k: 455, coat: .65, bodyDark: .5, glint: .6, jaw: .02 + .14 * snap(t, x.cues.coins9[0] - .5, 5), look: [-.1, .6], armL: { to: [196, 730], hand: n ? "count" + n : "count0", u, turn: -82, elbowAt: [258, 1170], side: 1, size: 1.4 }, armR: HOLD_R },
       foot: { dots: 3, state: 1 }, mom: { state: 1, yaw: 34, expr: "calmEyesOpen", look: [.6, 0] }, adiHead: () => ({ look: [.8, -.6], yaw: 34 }),
       bowl: { coins: 0 }, drops: x.cues.coins9.map((c, i) => ({ from: [536 + (i - 1) * 26, 1040], slot: i, t0: c - .4, dur: .4, settle: .6, seed: i + 1, shine: .8 })) });
   },
   11(t, x) {
-    const C = x.cues, back = sm(t, x.t0 + .02, x.t0 + .5), W = lin(t, C.it, C.it + .5), into = sm(t, C.it + .5, C.pull - .06), pl = sm(t, C.pull, C.pull + .85), out = t < C.pull ? 1 - back : pl;
-    const step = Math.abs(Math.sin(W * Math.PI * 3)), hx = lerp(lerp(560, 740, W), 850, into), hy = 1330 - 34 * step * (W < 1 ? 1 : 0), sl = (1 - out) * F0.len * 1.25, dir = [.97, .242];
-    const four = snap(t, C.four, 6);
-    return bed({ t, cam: { z: 1.01 + .05 * lin(t, x.t0, x.t1), at: [760, 1180] }, room: { lamp: .5 }, lamp: { flame: .5 },
-      toy: { k: 470, coat: .75, glint: .5, jaw: .02, dark: .15, look: [.5, .7], armL: { to: [196, 730], hand: "count4", u: 1, turn: -82, elbowAt: [258, 1170], side: 1, size: 1.4 }, armR: t < C.pull ? { to: [hx, hy], hand: "flat", turn: 20, elbow: .4 } : { to: [F0.x + 175 + sl * dir[0], F0.y + 125 + sl * dir[1] * .3], hand: "hold", turn: 172, elbow: .35 } },
-      armsUnderCloth: true, foot: { dots: 3 + sm(t, x.t1 - .4, x.t1 - .25), state: 1, out, curl: .6 * (1 - out) }, cover: { lump: { u: into * (1 - sm(t, C.pull, C.pull + .5)) } },
-      mom: { state: 1, yaw: 40 * sm(t, C.pull + .25, C.pull + .9), expr: { from: "calmEyesOpen", to: "shutTight", u: sm(t, C.pull + .5, C.pull + 1) }, look: [sm(t, C.pull + .1, C.pull + .25), 0] }, bowl: { coins: 3 }, adiHead: () => ({ look: [.9, -.2], yaw: 34 }), void: four });
+    const C = x.cues, back = sm(t, x.t0 + .02, x.t0 + .5), W = lin(t, C.it, C.it + .5), into = sm(t, C.it + .48, C.pull - .04), pl = sm(t, C.pull, C.pull + .85), out = t < C.pull ? 1 - back : pl;
+    const step = Math.abs(Math.sin(W * Math.PI * 3)) * (W < 1), hx = lerp(lerp(F0.x + 175, 765, W), 870, into), hy = lerp(F0.y + 125, 1335, W) - 38 * step - 25 * into, sl = (1 - out) * F0.len * 1.25;
+    // its left hand: still open where the foot was; rises as a closed hand while the other one pulls; then click click click click
+    const up = sm(t, C.pull + .1, C.four - .06), n = clamp(Math.floor((t - C.four) / .1) + 1, 0, 4), u = clamp((t - C.four - (n - 1) * .1) / .1), L = { to: [lerp(F0.x - 5, 196, up), lerp(F0.y + 95, 730, up)], turn: lerp(8, -82, up), elbowAt: [lerp(236, 258, up), lerp(1070, 1170, up)], side: 1, size: lerp(1, 1.4, up) };
+    return bed({ t, cam: { z: 1.01 + .05 * lin(t, x.t0, x.t1), at: [760, 1180] }, room: { lamp: .5 }, lamp: { flame: .5 }, marksUnder: true, armsUnderCloth: true, hideFoot: out < .03,
+      toy: { k: 470, coat: .75, bodyDark: .55, glint: .5, jaw: .02, look: [lerp(-.1, .6, snap(t, C.it - .12, 3)), .7], armL: n > 0 ? { ...L, hand: "count" + n, u: n === 4 && t > C.four + .4 ? 1 : u } : { ...L, hand: "hold", poseTo: "count0", u: sm(t, C.pull + .1, C.pull + .45) },
+        armR: t < C.pull ? { to: [hx, hy], hand: "hold", poseTo: "flat", u: snap(t, C.it - .1, 4), turn: lerp(172, 20, snap(t, C.it - .1, 4)), elbow: .4 } : { to: [F0.x + 175 + sl * .97, F0.y + 125 - sl * .12], hand: "hold", turn: 172, elbow: .35 } },
+      footAt: { y: F0.y - 80 * (1 - out) }, foot: { dots: 3 + sm(t, x.t1 - .4, x.t1 - .25), state: 1, out, curl: .6 * (1 - out) }, cover: { lump: { u: into * (1 - sm(t, C.pull, C.pull + .5)), h: 22 }, open: [800, 1330], lift: .5 * Math.max(into, pl) },
+      mom: { state: 1, yaw: 40 * sm(t, C.pull + .25, C.pull + .9), expr: { from: "calmEyesOpen", to: "shutTight", u: sm(t, C.pull + .5, C.pull + 1) }, look: [sm(t, C.pull + .1, C.pull + .25), lerp(0, .8, sm(t, C.it, C.it + .1) * (1 - sm(t, C.pull, C.pull + .2)))] }, bowl: { coins: 3 }, adiHead: () => ({ look: [.9, -.2], yaw: 34 }) });
   },
   13(t, x) {
-    return wall({ t, cam: { z: 1 + .04 * lin(t, x.t0, x.t1), at: [540, 1500], d: [0, 0] }, shadow: { grow: lin(t, x.t0 + .05, x.t0 + 2.2), flecks: 1 }, room: { lamp: .95 }, arm: { from: [1230, 1420], to: [935, 1632], pose: "rest", ang: 178, bend: -.6, side: -1, k: 250 } });
+    return wall({ t, cam: { z: 1.1 + .05 * lin(t, x.t0, x.t1), at: [560, 1800] }, shadow: { grow: lin(t, x.t0 + .05, x.t0 + 2.2), flecks: 1 }, room: { lamp: .95 }, arm: { from: [1230, 1420], to: [935, 1632], pose: "rest", ang: 178, bend: -.6, side: -1, k: 250 } });
   },
   14(t, x) {
     const C = x.cues, go = sm(t, C.fifth + .02, C.fifth + .8), go2 = sm(t, C.fifth + .35, C.fifth + 1.2);
-    return foot({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [540, 1050] }, room: { dawn: .8 * sm(t, C.fifth, x.t1), lamp: lerp(.5, .2, sm(t, C.fifth, x.t1)) }, foot: { state: 2, dots: 4 + snap(t, C.fifth, 4) }, bowl: { coins: 4 }, drops: [{ from: [780, 300], slot: 4, t0: C.coin5 - .42, dur: .42, settle: .6, shine: 1 }],
-      hands: [{ from: [-160, 1500], to: [lerp(480, -300, go2), lerp(1330, 1500, go2)], pose: "hold", ang: 0, bend: 1 }, (f) => ({ from: [1180, 420], to: [lerp(f.at.toes[4][0] + 6, 1330, go), lerp(f.at.toes[4][1] - 12, 420, go)], pose: "poke", ang: 135, bend: 1, side: -1 })] });
+    return foot({ t, cam: { z: 1 + .05 * lin(t, x.t0, x.t1), at: [540, 1050] }, room: { dawn: .55 * sm(t, C.fifth, x.t1), lamp: lerp(.5, .2, sm(t, C.fifth, x.t1)) }, foot: { state: 2, dots: 4 + snap(t, C.fifth, 4) }, bowl: { coins: 4 }, drops: [{ from: [780, 300], slot: 4, t0: C.coin5 - .42, dur: .42, settle: .6, shine: 1 }],
+      hands: [{ from: [-160, 1500], to: [lerp(480, -300, go2), lerp(1330, 1500, go2)], pose: "hold", ang: 0, bend: -.5 }, (f) => ({ from: [1180, 420], to: [lerp(f.at.toes[4][0] + 6, 1330, go), lerp(f.at.toes[4][1] - 12, 420, go)], pose: "poke", ang: 135, bend: 1, side: -1 })] });
   },
   34(t, x) {
-    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(2.05, 1, p), at = [lerp(434, 540, p), lerp(1072, 960, p)], mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), hold = sm(t, each, each + .12);
+    const C = x.cues, p = sm(t, C.pull34[0], C.pull34[1]), each = x.word("L29", 1), z = lerp(2.05, 1, p) + .03 * lin(t, C.pull34[1] - .2, x.t1), at = [lerp(434, 540, p), lerp(1072, 960, p)], mx = 118 * (1 - sm(t, C.pull34[0], C.pull34[0] + 1.2)), hold = sm(t, each, each + .12);
     return bed({ t, last: true, cam: { z, at, d: [540 - at[0], 960 - at[1]] },
       toy: { coat: 1, ears: 1, ceil: V.BED.beamY, jaw: .3 + .07 * snap(t, C.jaw34, 6), coins: 2, glint: .9, look: [lerp(-.6, 0, p), .8], bodyDark: .5, armL: { to: [FA.x - 12, FA.y + 40], hand: "hold", turn: 8, elbow: .3, len: 1.36, holds: true }, armR: { to: [FM.x + 20 + mx, FM.y + 55], hand: "hold", turn: 172, elbow: .3, len: 1.36, holds: true } },
       footAt: { x: FM.x + mx, from: [945 + mx, 1296] }, footAdiAt: { from: [135, 1296] }, foot: { drop: 1, state: 1 }, footAdi: { drop: 1 }, mom: { x: 938, state: 1, hold, swallow: sm(t, each - .7, each - .3) * (1 - sm(t, each - .3, each)) }, adi: { breath: 1 - hold, grip: .4 + .6 * hold } });
