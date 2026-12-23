@@ -5,7 +5,7 @@ Loudness -14.0 LUFS, true peak -1.8 dBTP, 112.30 s. 964 effect layers at 452 mom
 ## Silences (dB RMS)
 | where | from | to | before | after 80 ms | fall | whole gap |
 |---|---|---|---|---|---|---|
-| 4 hush | 8.18 | 8.34 | -18 | -180 | 162 | -180 |
+| 4 hush | 8.19 | 8.34 | -17 | -180 | 163 | -180 |
 | 14 after the fifth coin | 41.95 | 42.43 | -18 | -180 | 162 | -53 |
 | 17 quiet | 48.95 | 49.68 | -14 | -180 | 166 | -99 |
 | 18 after the click | 53.18 | 53.63 | -24 | -63 | 39 | -69 |
@@ -48,9 +48,10 @@ Loudness -14.0 LUFS, true peak -1.8 dBTP, 112.30 s. 964 effect layers at 452 mom
 | shot | from | voice | score | coins | effects | beds | mix |
 |---|---|---|---|---|---|---|---|
 | 1 | 0.00 | -17 | -20 | -99 | -26 | -37 | -16 |
-| 2 | 1.73 | -18 | -26 | -27 | -27 | -35 | -17 |
-| 3 | 4.97 | -17 | -24 | -39 | -24 | -39 | -17 |
-| 4 | 7.83 | -18 | -26 | -99 | -65 | -47 | -18 |
+| 2 | 1.73 | -16 | -32 | -44 | -27 | -35 | -16 |
+| 2b | 3.83 | -68 | -22 | -22 | -29 | -35 | -21 |
+| 3 | 4.97 | -17 | -25 | -38 | -24 | -39 | -17 |
+| 4 | 7.67 | -19 | -25 | -99 | -66 | -47 | -18 |
 | 5 | 9.60 | -17 | -24 | -54 | -30 | -39 | -17 |
 | 6 | 11.37 | -18 | -15 | -40 | -23 | -47 | -15 |
 | 7a | 16.27 | -99 | -17 | -41 | -26 | -38 | -17 |
@@ -94,7 +95,9 @@ Loudness -14.0 LUFS, true peak -1.8 dBTP, 112.30 s. 964 effect layers at 452 mom
 
 **1** 0.00 bed insects2 to 6.6 -28; 0.00 bed insects to 6.6 -19; 0.00 bed cricket to 6.6 -20; 0.00 bed wash to 8.2 -19; 0.02 dropl -5; 0.03 THE DROP 4; 0.03 plop 1; 0.34 joint -12; 0.35 j8 -18; 0.42 jaw sinks -9; 0.47 leather3 -12; 0.48 slop -16; 0.80 joint -12; 0.81 w2 -18; 0.87 wet4 -11; 1.22 wet2 -12; 1.42 gasp -17
 
-**2** 1.80 wet2 -15; 1.81 throat -8; 1.89 wet3 -15; 1.90 throat -9; 2.02 jaw drops -8; 2.06 wet1 -9; 2.14 wet2 -21; 2.15 throat -14; 2.19 coin on a needle -9; 2.43 coin on a needle -8; 2.90 tick1 -17; 3.09 tick2 -21; 3.72 coin on a needle -7; 4.27 COIN 3; 4.27 silver 5; 4.40 silver2 -4; 4.49 spin -1
+**2** 1.80 wet2 -15; 1.81 throat -8; 1.89 wet3 -15; 1.90 throat -9; 2.02 jaw drops -8; 2.06 wet1 -9; 2.14 wet2 -21; 2.15 throat -14; 2.19 coin on a needle -9; 2.43 coin on a needle -8; 2.90 tick1 -17; 3.09 tick2 -21; 3.72 coin on a needle -7
+
+**2b** 4.27 COIN 3; 4.27 silver 5; 4.40 silver2 -4; 4.49 spin -1
 
 **3** 4.97 cloth -14; 5.11 TOK 1; 5.11 board 6; 5.11 board2 1; 5.39 TOK 0; 5.39 board 5; 5.39 board2 0; 5.41 neck -6; 5.42 joint -3; 5.43 j4 -9; 5.54 wet2 -16; 5.55 throat -9; 5.59 TOK -3; 5.59 board 2; 5.59 board2 -3; 5.62 wet3 -16; 5.63 throat -10; 5.71 TOK -6; 5.71 board -1; 5.71 marble rolls to 6.47 -3; 5.71 board2 -6; 5.87 seam -12.062782457987804; 5.87 board -12; 6.07 seam -13.362226317405991; 6.07 board -12; 6.32 seam -15.010629195735156; 6.32 board -12; 6.47 TOK -12; 6.47 board -7; 6.47 board2 -12; 6.62 j9 -8; 6.65 wet2 -9; 6.66 throat -2; 6.73 wet3 -9; 6.74 throat -3; 6.82 wet2 -9; 6.83 throat -4; 6.94 gasp -13; 7.02 wet3 -10
 
