@@ -1,0 +1,38 @@
+intended S04 ARM_SHORT mio.R the arm hangs, cut by the frame (bust)
+intended S05a ARM_SHORT mio.R the arm hangs, cut by the frame (bust)
+intended S05b ARM_RATIO mio.R holds the stick toward us, foreshortened; out of the picture at the top
+intended S05b ARM_SHORT mio.L hangs, cut by the frame
+intended S06 ARM_SHORT mio.R start of the bow, the arm swings forward toward us
+intended S06 CROSS mio.R the bowed girl holds her arm out across the picture: after you
+intended S09a ARM_SHORT thing.L ice creature, hanging arm partly behind its straw
+intended S09a ARM_SHORT mio.R seen from behind, small, arm hangs
+intended S09a ARM_POP thing.R it swings the lantern from the snow over the eaves in .9 s; continuous at 30 fps
+intended S10 ARM_SHORT thing.L ice creature seen from behind, arm toward us
+intended S10 ARM_SHORT thing.R ice creature seen from behind, arm toward us
+intended S11 ARM_SHORT mio.L hangs, cut by the frame (bust)
+intended S13a ARM_SHORT mio.R hangs, cut by the frame (bust)
+intended S13a ARM_SHORT mio.L hangs, cut by the frame (bust)
+intended S13b ARM_RATIO mio.L running away from us, forearm points into the picture
+intended S13b ARM_RATIO mio.R running away from us, forearm points into the picture
+intended S13b ARM_POP mio.R fast run, .36 s a step (base move)
+intended S14b ARM_POP mio.L fast run, .36 s a step, close
+intended S14b ARM_POP mio.R fast run, .36 s a step, close
+intended S14b ARM_RATIO mio.L running away from us, forearm points into the picture
+intended S14b ARM_RATIO mio.R running away from us, forearm points into the picture
+intended S16 ARM_SHORT mio.L held out over the fence, a little toward us
+intended S01 HAND_EDGE thing.R the second claw waits at the picture's edge (key-I1)
+intended S03 HAND_EDGE thing.R the second claw waits at the picture's edge (key-I1)
+intended S05b HAND_EDGE thing.R only the claw reaches into the picture, behind her heel
+intended S09a HAND_POP thing.R swings the lantern up in .9 s; continuous at 30 fps
+intended S10 HAND_IN_FACE thing.L far behind her, passes her head on the screen only
+intended S13b HAND_POP mio.L fast run
+intended S13b HAND_POP mio.R fast run
+intended S14b HAND_POP mio.L fast run, close
+intended S14b HAND_POP mio.R fast run, close
+intended S10 FOOT_UP mio.L seen from behind, feet below the frame
+intended S13b LEG_POP mio.R fast run
+intended S13b LEG_POP mio.L fast run
+intended S13b FOOT_UP mio.L push-off of the run
+intended S14b FOOT_UP mio.R below the frame
+intended S14b LEG_POP mio.R below the frame, fast run
+intended S14b LEG_POP mio.L below the frame, fast run

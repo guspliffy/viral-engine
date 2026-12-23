@@ -33,7 +33,7 @@ export function hook(o) {
   const t = o.t, L = { x: 690, y: 1800, r: 135 }, sw = o.swing ?? 1.6 * Math.sin(t * 1.9), S = ST.street("HOOK", t, { wind: o.wind ?? 0.2, lamp: { ...L, a: 1 }, prints: o.prints });
   const T = o.gone ? null : TH.thing("hook", { t: o.tt ?? t, hits: o.hits ?? [], open: o.open ?? 0, near: o.near ?? 0, show: o.show ?? 1, gust: o.gust ?? 0, breathFrom: o.breathFrom });
   let ln; const m = mio("stiff", t, "HOOK", { expr: "stiff", lamp: 1, grips: { R: [455, 1650] }, wind: o.scarf ?? 0, held: { R: (g) => { ln = PR.lantern({ ...L, t, swing: sw, stick: { hand: g } }); return ln.back; } }, ...(o.mio ?? {}) });
-  return wrap(o.cam, [S.back, SM.fall(t, "HOOK", "back", { shot: o.shot, ...(o.fall ?? {}) }), T?.back, S.mid, m.svg, ln?.front, T?.front, T?.claws, S.front, o.puffs ? puffs(t, o.puffs, { x: m.at.mouth[0] + 96, y: m.at.mouth[1] + 18, dir: 4 }) : "", SM.fall(t, "HOOK", "front", { shot: o.shot, ...(o.fall ?? {}) }), S.light]);
+  return wrap(o.cam, [S.back, T ? "" : SM.fall(t, "HOOK", "back", { shot: o.shot, ...(o.fall ?? {}) }), T?.back, S.mid, m.svg, ln?.front, T?.front, T?.claws, S.front, o.puffs ? puffs(t, o.puffs, { x: m.at.mouth[0] + 96, y: m.at.mouth[1] + 18, dir: 4 }) : "", SM.fall(t, "HOOK", "front", { shot: o.shot, ...(o.fall ?? {}) }), S.light]);
 }
 // ================================================================== FEET: shot 2. She walks on the spot, the snow goes past; the huge prints are places IN the snow
 export function feet(o) {
@@ -71,7 +71,7 @@ export function masks(o) {
 // ================================================================== ROAD: shot 6
 export function road(o) {
   const t = o.t; let ln, lp = [470, 1400];
-  const m = mio("bowOut", o.tm, "ROAD", { ground: V.ROAD.ground, expr: "polite", lamp: 0.5, T: { down: 0, up: null }, grips: { L: [545, 1300] }, held: { L: (g) => { lp = [g[0] + 22, g[1] + 112]; ln = PR.lantern({ x: lp[0], y: lp[1], r: 52, t, swing: o.swing ?? 0, stick: { hand: g } }); return ln.back + ln.front; } }, ...(o.mio ?? {}) });
+  const m = mio("bowOut", o.tm, "ROAD", { ground: V.ROAD.ground, expr: "polite", lamp: 0.5, T: { down: 0, up: null }, grips: { L: [545, 1300] }, held: { L: (g) => { lp = [g[0] + 112, g[1] + 78]; ln = PR.lantern({ x: lp[0], y: lp[1], r: 52, t, swing: o.swing ?? 0, stick: { hand: g } }); return ln.back + ln.front; } }, ...(o.mio ?? {}) });
   const S = ST.street("ROAD", t, { wind: 0, lamp: { x: lp[0], y: lp[1], r: 52, a: 1, gy: V.ROAD.ground } }), mo = m.at.mouth;
   return wrap(o.cam, [S.back, SM.fall(t, "ROAD", "back", { shot: 6 }), S.mid, m.svg, S.front, o.puffs ? puffs(t, o.puffs, { x: mo[0] + 8, y: mo[1] + 6, dir: 40 }) : "", SM.fall(t, "ROAD", "front", { shot: 6 }), S.light]);
 }
@@ -93,7 +93,7 @@ export const palm = (o) => wrap(o.cam, [TH.palmWall({ t: o.t, slap: o.slap, slid
 export function long(o) {
   const t = o.t, n = o.n, Z = 190 + 105 * (n - 0.45), g = FP.ground("LONG", 18, Z), k = 76 * g.s, T = TH.thing("walkAway", { t, x: g.x + 0.3 * k, y: g.y - 3 * k, k, ground: g.y, phase: n / 2, lit: o.lit ?? 0.8, hits: o.hits ?? [] });
   const ln = PR.lantern({ x: 0, y: 0, r: 0.17 * k, t, hook: T.at.lamp, swing: 7 * Math.sin(n * Math.PI - 0.7) }), q = ln.at.center ?? T.at.lamp, i = Math.floor(n + 1e-6);
-  const S = ST.street("LONG", t, { dark: o.dark ?? 0, lamp: { x: q[0], y: q[1], r: 0.17 * k, a: 1 - 0.35 * (o.dark ?? 0), gy: g.y }, prints: FP.row("LONG", i + 1, { t, last: FP.hit(t - o.lastHit), lamp: { x: q[0], y: g.y, r: 3.2 * k, a: 0.8 } }) });
+  const S = ST.street("LONG", t, { dark: o.dark ?? 0, lamp: { x: q[0], y: q[1], r: 0.17 * k, a: 1 - 0.35 * (o.dark ?? 0), gy: g.y }, prints: FP.row("LONG", i + 1, { t, from: 1, last: FP.hit(t - o.lastHit), lamp: { x: q[0], y: g.y, r: 3.2 * k, a: 0.8 } }) });
   const h = V.LONG.heads.mio, m = mio("stand", t, "LONG", { y: h.y + (o.sink ?? 0), expr: "relief", ...(o.mio ?? {}) });
   return wrap(o.cam, [S.back, SM.fall(t, "LONG", "back", { shot: 10 }), T.back, T.front, ln.back, ln.front, T.claws, S.mid, o.puffs ? puffs(t, o.puffs, { x: h.x + 70, y: h.y + 40, dir: -24 }) : "", m.svg, S.front, o.dark > 0.02 ? `<g opacity="${BT.n(Math.min(1, o.dark * 1.3))}">${ln.halo ?? ""}${ln.front}</g>` : "", SM.fall(t, "LONG", "front", { shot: 10 }), S.light]);
 }
