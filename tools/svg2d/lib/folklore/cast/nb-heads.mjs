@@ -12,7 +12,7 @@
 //   look [-1..1, -1..1] SCREEN directions; talk 0..1 opens the mouth; blink 0..1 (blinkAt(t, seed): uneven seeded blinks)
 //   tear 0..1: 0..0.3 it wells up on the lower lid, 0.3..1 it runs down the cheek and is gone at 1.  tearSide "near" | "far" | "both" (default near = the eye closer to us)
 //   light 1 | -1 = the lamp stands screen right | left (shadow side goes opposite);  rim: colour | null = a thin hard edge of light on that side
-//   nose: { chalk: 0..1 } Asha: Mom's white chalk dot on the nose (10).   plaits (close shots without a body): { L: true, R: true, ribbonR: false } draws the two braids hanging; default off
+//   nose: { chalk: 0..1 } Asha: Mom's white chalk dot on the nose (10).   The braids belong to the body (makeAsha): for a close shot use the whole person with a big k
 //   past: (t) => ({ x, y, roll }) = the head earlier: loose strands lag behind it
 //   at = { crown, chin, mouth, nose, eyeL, eyeR (screen left / right), neckTop, throat, ear, forehead } screen px [x, y].   Cost at k 300: Asha about 24 KB, Ravi 20 KB, Mom 28 KB.
 // ===================================================================
@@ -204,7 +204,7 @@ function head(o, who) {
     let bun = fillP(D, M.hair) + `<clipPath id="${id2}"><path d="${D}"/></clipPath><g clip-path="url(#${id2})">` + [[-.8, .9], [-.45, .62], [-.08, .4], [.3, .5], [.66, .8]].map(([x, c], i) => brush([g(x - .1, -.9), g(x + .34 * c, -.3), g(x + .3 * c, .35), g(x - .2, .95)], [.004, .03, .028, .004].map((v) => v * k), i % 2 ? M.sheen : HL)).join("") + brush([g(-.9, -.1), g(-.3, .28), g(.35, .22), g(.92, -.2)], [.004, .018, .018, .004].map((v) => v * k), M.hairS) + rimOn(D) + `</g>` + line(D, lw) + brush([g(-.7, -.62), g(0, -.86), g(.7, -.6)], [.004, .02, .004].map((v) => v * k), M.hairS);
     bun += brush([g(.5, .8), g(.7, 1.15), g(.62, 1.5)], [.012, .012, .002].map((v) => v * k), M.hair) + brush([g(-.35, .9), g(-.42, 1.25), g(-.3, 1.55)], [.01, .009, .002].map((v) => v * k), M.hair);
     if (B[2] > 0) over += bun; else back += bun;
-    const strand = (lon, y0, L, w, side) => { const R0 = S3(lon, 14, .45); if (R0[2] < (side > 0 ? .1 : -.05)) return ""; const sw = (lag * 2 + lagR + .012 * Math.sin(t * 1.7 + lon)) * s, x0 = R0[0], pt = (u) => P([x0 + side * s * (.03 * Math.sin(u * 3.2) + .015 * u) + sw * u * u, y0 + L * u], .12 * R0[2] + .02); return brush([0, .3, .6, 1].map(pt), [.6, 1, .8, .1].map((v) => v * w * k), M.hair); };
+    const strand = (lon, y0, L, w, side) => { const R0 = S3(lon, 14, .45); if (R0[2] < .1) return ""; const vis = clamp((R0[2] - .06) / .3); const sw = (lag * 2 + lagR + .012 * Math.sin(t * 1.7 + lon)) * s, x0 = R0[0], pt = (u) => P([x0 + side * vis * s * (.03 * Math.sin(u * 3.2) + .015 * u) + sw * u * u, y0 + L * u], .12 * R0[2] + .02); return brush([0, .3, .6, 1].map(pt), [.6, 1, .8, .1].map((v) => v * w * k), M.hair); };
     over += strand(-58, -.1, .46, .017, -1) + strand(-66, -.06, .3, .011, -1) + strand(60, -.1, .4, .016, 1) + strand(12, -.31, .17, .009, 1);
   }
   if (who === "asha") { const z = 1 - sm(120, 150, a); const wisp = (lon, y0, L, w, side) => { const R0 = S3(lon, 10, .43); if (R0[2] < (side > 0 ? .08 : -.1)) return ""; const sw = (lag * 1.6 + .008 * Math.sin(t * 1.9 + lon)) * s; return brush([0, .35, .7, 1].map((u) => P([R0[0] + side * s * .035 * Math.sin(u * 2.6) + sw * u * u, y0 + L * u], .1 * R0[2])), [.7, 1, .7, .1].map((v) => v * w * k * z), M.hair); }; over += wisp(-64, -.1, .24, .014, -1) + wisp(64, -.1, .2, .013, 1); }

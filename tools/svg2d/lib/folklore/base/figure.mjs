@@ -171,13 +171,15 @@ function armArt(st, S, cam) {
   const bend = ((ang - fdir + 540) % 360) - 180;
   const curl = clamp((0.62 - al) / 0.5), hTo = h.to ?? (curl > 0 ? "fist" : undefined), hU = h.to ? h.u : curl;   // fingers that point at us or away from us are seen short: the hand rounds
   const H = hand(h.pose, { x: slv.wrist[0], y: slv.wrist[1], ang: side > 0 ? ang : ang - 180, side, k, len: st.P.handLen * lerp(0.84, 1, clamp(al)), skin: st.P.skin(st), fdir, to: hTo, u: hU, lt: cam.lt ?? 1, held: h.held?.(cam) ?? "" });
+  // bare arms (P.arm.weld): skin goes on into the hand, no ink ring at the wrist
+  const weld = A.weld ? (() => { const w = slv.wrist, g = [Math.cos(fdir * D2R), Math.sin(fdir * D2R)], h2 = [Math.cos(ang * D2R), Math.sin(ang * D2R)], f = (v) => v.toFixed(1), q = (v, a) => `${f(w[0] + v[0] * a * k)} ${f(w[1] + v[1] * a * k)}`; return `<path d="M${q(g, -0.07)}L${q(g, 0)}L${q(h2, 0.05)}" stroke="${st.P.skin(st).f}" stroke-width="${f(Math.max(1, 2 * A.widths[3] * k * A.weld - 1.6 * lineW(k)))}" fill="none"/>`; })() : "";
   const own = `${st.P.id}.${S}`, prof = Math.abs(face[0]) > 0.62, fl = Math.hypot(...cam.dir(sub(e3, a3))) / s.P.ua;
   logArm({ owner: own, shoulder: sh.slice(0, 2), elbow: el.slice(0, 2), wrist: wr.slice(0, 2), k: 1, headH: k, headW: 0.8 * k, handLen: st.P.handLen * k, sleeveW: 2 * A.widths[0] * k, cuff: slv.wrist, glove: slv.wrist, side: prof, midX: cam.px(J.chest)[0], fore: Math.min(fl, Math.hypot(...fd)) > 0.96 ? 1 : 0.9, holding: !!h.touching && !!h.target });
   logHand({ owner: own, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: h.pose, headH: k, holds: h.holds, touch: h.touch, big: true });
   const cutU = !fold && bd > 50 ? folded() : null, two = fold ? slv : cutU;   // the same arm in two whole pieces, for when it has to change sides at the elbow
   // centre line in 3-D: 0..1 shoulder - elbow, 1..2 forearm, 2..2.6 hand
   const line = []; for (let i = 0; i <= 10; i++) line.push({ v: i / 10, p: L3(a3, e3, i / 10) }); for (let i = 1; i <= 12; i++) line.push({ v: 1 + i / 12, p: L3(e3, w3, i / 12) }); for (let i = 1; i <= 5; i++) line.push({ v: 2 + i / 5, p: add(w3, mul(aim, st.P.handLen * i / 5)), hand: true });
-  return { S, st, farArm, svg: slv.handTop ? slv.svg + H.svg : H.svg + slv.svg, H: H.svg, N: slv.svg, U: slv.U ?? cutU?.U, F: two && (two.handTop ? two.F + H.svg : H.svg + two.F), line, bend, at: H.at, z: cam.z(w3) };
+  return { S, st, farArm, svg: (slv.handTop ? slv.svg + H.svg : H.svg + slv.svg) + weld, H: H.svg, N: slv.svg + weld, U: slv.U ?? cutU?.U, F: two && (two.handTop ? two.F + H.svg : H.svg + two.F) + weld, line, bend, at: H.at, z: cam.z(w3) };
 }
 
 // ---------- which side of a body a point lies on

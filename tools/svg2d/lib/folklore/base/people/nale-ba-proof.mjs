@@ -33,3 +33,7 @@ if (what === "moves") {
     s += `<g>${R.svg.replaceAll('"mb', `"${n}${i}`).replaceAll("#mb", `#${n}${i}`)}${dots}</g>` + label(x, Hh * r + 16, `${n} ${t}`, 15); if (R.notes.length) console.log(n, t, R.notes.map((z) => `${z.kind} ${z.who} ${z.text}`).join(" | ")); }); });
   save("moves", W * 5, Hh * names.length, s);
 }
+if (what === "keys") {   // the two key pictures: the same moments at the size of the key (756 px wide key crop x 1.55)
+  const S = await SHOTS(), T = +(arg[0] ?? 1.2); let s = ""; const put = (n, t, who, [x, y, k], mood, id) => { NB.mood(mood); resetIds(); const f = S[n].at(t), st = f.people[who], cam = P.camAt(st, [x, y, k], { yaw: S[n].view }); s += scene(f.people, f.solids, cam).svg.replaceAll('"mb', `"${id}`).replaceAll("#mb", `#${id}`); };
+  put("holdMouth", T, 0, [250, 330, 250], "warm", "k1"); put("horror", 1.6, 0, [640, 310, 190], "warm", "k2"); put("hugBack", T, 0, [980, 320, 330], "warm", "k3"); save("keys", 1300, 1500, s);
+}
