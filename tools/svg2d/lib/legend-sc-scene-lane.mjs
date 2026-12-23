@@ -86,7 +86,7 @@ const P = {
     const [dx, dy] = S.dropAt, h0 = 1672, sw = ease(8.9, 9.32, t), f = clamp((t - 9.32) / (hit - 9.32)) ** 2, y = lerp(h0 + 12 * sw, dy - 14, f), z = t < hit ? sw : 0, tear = (X, Y, r, v) => `<path d="M${r1(X)} ${r1(Y - r * (1.5 + v))}C${r1(X + r * 0.35)} ${r1(Y - r * 0.7)} ${r1(X + r)} ${r1(Y - r * 0.2)} ${r1(X + r * 0.94)} ${r1(Y + r * 0.2)}C${r1(X + r * 0.8)} ${r1(Y + r * 1.06)} ${r1(X - r * 0.84)} ${r1(Y + r * 1.02)} ${r1(X - r * 0.96)} ${r1(Y + r * 0.16)}C${r1(X - r)} ${r1(Y - r * 0.3)} ${r1(X - r * 0.3)} ${r1(Y - r * 0.7)} ${r1(X)} ${r1(Y - r * (1.5 + v))}Z" fill="${SC.M.puddleLit}" stroke="${SC.E.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${r1(X - r * 0.45)} ${r1(Y - r * 0.2)}q${r1(-r * 0.12)} ${r1(r * 0.5)} ${r1(r * 0.2)} ${r1(r * 0.7)}" fill="none" stroke="${SC.E.white}" stroke-width="5" stroke-linecap="round"/>`;
     let drop = z > 0.05 ? tear(dx, y, 21 * z, 0.5 + 0.8 * f) : ""; const a = (t - hit) / 0.3; if (a > 0 && a < 1) for (const [vx, vy, r] of [[-95, -120, 8], [-45, -165, 10], [28, -150, 7], [80, -105, 9]]) drop += tear(dx + vx * a, dy + vy * a * (1 - a) * 2.2 - 10, r * (1 - 0.5 * a), 0);
     const run = 0.92 * out(hit, hit + 0.75, t), zc = lerp(1.03, 1.06, (t - 8.1) / 2) + 0.13 * ease(9.3, 9.85, t);
-    return cam(t, { z: zc, at: [520, 1460], d: [0, -84 * ease(9.6, 10.02, t)] }, L.back + chalkIn("SNIFF", { runs: [{ at: 0.3, u: run }] }) + D.back + L.mid + girl.svg + drop + L.front + L.light);
+    return cam(t, { z: zc, at: [520, 1460], d: [0, -64 * ease(9.74, 10.08, t)] }, L.back + chalkIn("SNIFF", { runs: [{ at: 0.3, u: run }] }) + D.back + L.mid + girl.svg + drop + L.front + L.light);
   },
   5: (t, x) => evening(t, x), 6: (t, x) => evening(t, x),
   // ---------- 9  A: his face, a little less of him with every step.  B: the empty place right behind him
@@ -131,7 +131,7 @@ const P = {
     const her = on("30g" + c, () => stage("oldGive", { a: person("oldgirl"), cross: wood({ worn: 1, wax: 0.3 }), state: (q) => ({ grey: c ? lerp(1, 0.3, wake(q)) : 1, wax: 0.6, snow: 0.8, ...(c ? { face: { expr: { name: "wake", u: wake(q) }, look: [0.55 * wake(q), -0.12 * wake(q)], blink: hump(96.42, 96.58, B(q)) } } : {}), ...rim("left") }) }, gA, { grip })).draw(t - T0);
     const him = on("30b" + c, () => stage("oldTake", { a: person("oldboy"), over: (q) => (c ? 1 : 0.62 * ease(92.85, 93.95, B(q))), state: (q) => ({ snow: 0, ...(c ? { grey: 0.5, greyWas: 0, greyU: 0.62 * ease(95.1, 96.9, B(q)) } : {}), face: { expr: "oldSmile", look: [-0.45, c ? 0.05 : keys(B(q), [[92.5, 0], [92.8, 0.55], [93.2, 0.5]])], blink: c ? hump(95.95, 96.12, B(q)) : hump(92.42, 92.58, B(q)) }, ...rim("right") }) }, bA, { grip })).draw(t - T0);
     const z = c ? lerp(1.02, 1.07, (t - x.f0) / 1.7) : lerp(1.02, 1.075, (t - x.f0) / 1.93);
-    const hid = c ? [[-200, 1330, 330, 2200], [770, 1330, 1300, 2200], [150, 940, 350, 1190], [730, 880, 960, 1140]] : [[0, 1420, 290, 2200], [800, 1330, 1000, 2200], [225, 880, 390, 1040], [720, 860, 860, 1000]];      // under her and under him
+    const hid = c ? [[-200, 1310, 350, 2200], [745, 1310, 1300, 2200], [140, 920, 370, 1200], [710, 860, 985, 1150]] : [[0, 1420, 290, 2200], [800, 1330, 1000, 2200], [225, 880, 390, 1040], [720, 860, 860, 1000]];      // under her and under him
     return cam(t, { z, at: [545, c ? 1020 : 1100] }, cull(L.back, hid) + cull(D.back, hid) + L.mid + (c ? her.svg + him.svg : him.svg + her.svg) + lights(D, t, L, c ? [548, 1500] : grip, 0.8));
   },
 };
