@@ -23,6 +23,7 @@ export const H = (v, t = 0.6, o = {}, who) => { const s = HS.house(v, t, o); ret
 export const I = (v, t = 0.6, o = {}, who) => { const s = RM.room(v, t, o); return s.back + s.mid + (who === false ? "" : heads(v, who)) + s.front + fin(s.light); };
 const D = (o) => { const d = door({ x0: 100, y0: 100, x1: 544, y1: 1120, t: 0.2, ...o }); return d.leaf + d.bolt; }, db = [40, 40, 564, 1140];
 const S = {
+  views: () => sheet(["FRONTH", "GRAB", "BREAK", "MANF", "HOOKL", "HANDS", "OPEN", "SNOWF", "SHOUT", "THROUGH", "GOES"].map((v) => { const lamp = { HOOKL: 1, HANDS: 1, OPEN: 1, SHOUT: 1, THROUGH: 1 }[v]; return { label: v, draw: () => { const p = HS.house(v, 0).at("lamp"), th = BP.VIEWS[v].heads.taro, sh = v === "FRONTH" ? `<path d="M770,1190q-10,-90 20,-130q-60,-60 -40,-120l22,4q0,50 40,80q-10,-60 30,-62q40,2 30,62q44,-30 44,-84l22,0q12,70 -44,120q26,50 16,130z"/>` : ""; return H(v, 0.6, { shadow: sh, lamp: lamp && p ? { ...p, a: 1 } : undefined }, process.argv.includes("bare") ? false : undefined); } }; }), "house-views.jpg", { cols: 6, tw: 194 }),
   door: () => sheet([{ label: "out", box: db, draw: () => D({ view: "out" }) }, { label: "in, bolt 0", mood: "home", box: db, draw: () => D({ view: "in", bolt: 0 }) }, { label: "in, bolt 1", mood: "home", box: db, draw: () => D({ view: "in", bolt: 1, slide: 0.4 }) }, { label: "edge", mood: "half", box: [400, 340, 320, 1320], draw: () => { const d = BP.VIEWS.CUT.door; return door({ view: "edge", x0: d.x - 23, x1: d.x + 23, y0: d.y0, y1: d.y1 }).leaf; } }], "door.jpg", { cols: 4, tw: 290 }),
 };
 export { S };
