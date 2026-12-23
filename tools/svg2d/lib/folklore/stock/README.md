@@ -174,6 +174,13 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+### The Jiangshi soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method as the Red Envelope puppets, every file has a USAGE header; call `JS.resetIds()` + `JS.mood()` first (look `../../legend-js-look.mjs`, people move with their breath).
+- people `../cast/js-heads.mjs`, `js-hands.mjs`, `js-bodies.mjs`: Sparrow (girl of 10: `hold` = cheeks full of air, `strain`, terror, crying), Mom (about 40, headband), the Walker (old man, straw hat); poses lap, slide, roll, stool, lie, feel; pairs `pairMouth` (hand over a mouth), `pairArms` (hug from behind)
+- monster `../cast/js-dad.mjs` (+ `js-dad-head.mjs`): the dead father in three states (asleep under the paper, awake and loving, empty: split cheeks, hanging jaw, glowing throat, crouch `land`), `change(u)` = the turn, `jerk` = still, then 3-4 frames too fast
+- breath `../cast/js-breath.mjs`: white clouds of living people, thread, ribbon that is drunk, throat glow; `puffs()` counts whose breath is visible
+- props `../../legend-js-props.mjs`: paper strip (stuck, sucked in, peeled, burning), hand bell, paper lantern, frost flakes, splinters, landing dust.
+
 ## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
 
 - Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).
@@ -203,6 +210,14 @@ Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three l
 - husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
 - a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
 
+### La Lechuza soft puppets (22 Dec 2026): a giant owl with a woman's face, a girl, a baby, a grandmother, NOT stock slots
+Every file has a USAGE header; everyone together: `storyboards/series/legend/lechuza-redo/proof/`.
+- owl `../cast/owl2.mjs`: `owl(pose, st, head)`: bodies on the sill, in the yard, at a shutter; the head turns all the way round, hangs upside down, smiles, screams, breathes (chest, quills that rise). Wings that open, close like a gate, hide a moving bump `owl2-wings.mjs`; flight in three sizes `owl2-flight.mjs`; feather coats at any size `owl2-feathers.mjs`.
+- girl of 11 `../cast/lz-luz.mjs`: `luz(pose, st, head)` with 20+ poses (candle, bolt, leap, kneel, arms in feathers, sit with a baby, shout out of a window), named expressions with blends, a plait that swings.
+- baby of 10 months `../cast/lz-nico.mjs`: crawls (front, side, back), sits, pulls himself up, is held; one sock on or off. Grandmother `../cast/lz-gma.mjs`: slams shutters, bolts, whispers, ties and loses a knotted cord, holds a baby.
+- simple mitten hands and arms with sleeves `../cast/lz-hands.mjs`, `lz-family-kit.mjs`.
+- arms in a window or behind a shawl: show some sleeve under every hand, or the hands float (`shoutOut`, the cord close-up).
+
 ### Sandman soft puppets (22 Dec 2026): a long starved giant, two children in bed, owl children, NOT stock slots
 Every file has a USAGE header; everything in one film: `legend-sm-scene-a.mjs`, `legend-sm-scene-b.mjs`. Moods (night | gold | cold | sack | sun) in `../../legend-sm-look.mjs`.
 - giant `../cast/sandman.mjs` + coat `../cast/sandman-coat.mjs`: `sandHead` (jaw 0..1 = one tall black hole, back of the skull broken open, half in shadow), `sandBody(pose, st)` (ceiling, tiptoe, sit ...), `sandHand` (simple long hands), bare-vertebra neck, falling sand `sandStream`.
@@ -210,6 +225,7 @@ Every file has a USAGE header; everything in one film: `legend-sm-scene-a.mjs`, 
 - owl children in nightcaps `../cast/owl-children.mjs`: heads that turn 180 degrees, beaks that open; nest and window pictures `../../legend-sm-nest.mjs`.
 - glass eyes, a sack with glowing eyes, the inside of a sack, a look up out of it with a hand coming down: `../../legend-sm-sack.mjs`.
 - an arm that comes out from under a quilt: hand first, the sleeve joined from the first frame, the quilt's edge drawn over it, elbow on one side only.
+
 ### The Manananggal soft puppets (22 Dec 2026): close-up people, NOT stock slots
 Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()` + `MN.mood()` first (look `../../legend-mnn-look.mjs`, five light moods lamp / deep / grey / pale / sun). Working calls of whole pictures: `storyboards/series/legend/manananggal/proof/pairs.mjs`.
 - people `../cast/mnn-heads.mjs`, `mnn-hands.mjs`, `mnn-bodies.mjs`: Mateo (about 25) and his mother (about 60, embroidered blouse, checked skirt); poses kneel, drag, side, hug, ladder, all fours ...; `mix` moves arms round the shoulder.

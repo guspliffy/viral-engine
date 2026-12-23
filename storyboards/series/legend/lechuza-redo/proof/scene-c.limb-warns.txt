@@ -1,0 +1,14 @@
+# part C (SC), looked at in the film sheets (3 fps + 12 fps strips), 22 Dec 2026
+intended S14a ARM_POP luz.*   she runs into the frame and falls against the wing in 0.3 s, body and arms travel together
+intended S14a HAND_POP luz.*   the same run into the frame, the hand travels with her body
+intended S14b HAND_EDGE luz.*   very close shot, the palm lies flat on the feathers, the arm is cut by the lower frame edge
+intended S15a WRIST_BEND luz.*   one frame, flat palms on the feathers just before the arms go in
+intended S15a ARM_RATIO luz.*   both arms are inside the wing, the forearm is hidden by the mask
+intended S15a HAND_IN_FACE gma*   Grandma stands far behind, Luz's head is in front of her hands
+intended S15a ARM_RATIO gma*   tiny far figure, the shawl hides the upper arm
+intended S15c ARM_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S15c HAND_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S15c LEG_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S18a ARM_RATIO gma*   tiny far figure from the front, the forearms point at the camera
+intended S18b ARM_RATIO gma*   tiny far figure from the front, the forearms point at the camera
+intended S19b ARM_RATIO gma*   front view, forearms come forward to the cord, the shawl covers the upper arm

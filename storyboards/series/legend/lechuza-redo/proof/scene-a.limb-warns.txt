@@ -1,0 +1,27 @@
+# SA, 22 Dec 2026. Every shot named here was looked at on 12 fps or full-size stills.
+intended * ARM_SHORT nico.L a baby's arm: 1.2 of his own big head, typed off the keys
+intended * ARM_SHORT nico.R a baby's arm: 1.2 of his own big head, typed off the keys
+intended S03c ARM_RATIO nico.L crawls toward us, the forearm points at the camera
+intended S03c ARM_RATIO nico.R crawls toward us, the forearm points at the camera
+intended S05c ARM_RATIO nico.R from behind, his upper arm is hidden by his own shirt
+intended S05c ELBOW_UP nico.L first frame of the crawl, the shoulder dips below the elbow
+intended S03a ARM_POP gma she runs in in 5 frames and slams the leaves, as the spec asks
+intended S03a HAND_POP gma she runs in in 5 frames and slams the leaves, as the spec asks
+intended S03a LEG_POP gma.legL the same run in, her feet are hidden behind the cradle
+intended S03a LEG_POP gma.legR the same run in, her feet are hidden behind the cradle
+intended S03b ARM_POP gma.R her fist shoots in from the corner to the bolt
+intended S03b HAND_POP gma.R her fist shoots in from the corner to the bolt
+intended S03b HAND_EDGE gma.R first frame of the entry from the lower corner
+intended S05a ARM_POP gma her hand comes down hard on Luz's hands in 5 frames
+intended S05a HAND_POP gma her hand comes down hard on Luz's hands in 5 frames
+intended S05a WRIST_BEND gma one frame of the hand coming down from above
+intended S05a ARM_RATIO gma her upper arm is under the shawl, only the forearm shows
+intended S05a HAND_EDGE nico.L he crawls into the picture from the right edge
+intended S05a HAND_EDGE nico.R he crawls into the picture from the right edge
+intended S05b ARM_RATIO gma her upper arm is under the shawl, the hand is cupped at Luz's ear
+intended S05b HAND_IN_FACE gma the cupped hand hides her whispering mouth, as the spec asks
+intended S05c HAND_EDGE gma her hand rests on Luz's back, dark and from behind
+intended S07a ARM_POP luz.L the leap through the door, arms flung out
+intended S07a ARM_POP luz.R the leap through the door, arms flung out
+intended S07a HAND_POP luz.L the leap through the door, arms flung out
+intended S20 ARM_RATIO gma her arms are folded round Nico, the upper arms are under the shawl
