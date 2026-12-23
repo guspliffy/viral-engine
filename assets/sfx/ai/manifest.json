@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -33030,6 +33030,2276 @@
      "clap": -0.024,
      "snrDb": 15.4,
      "loudnessLUFS": -14.7
+    }
+   ]
+  },
+  {
+   "id": "tm-chew",
+   "kind": "sfx",
+   "files": [
+    "tm-chew/tm-chew-01.wav",
+    "tm-chew/tm-chew-02.wav",
+    "tm-chew/tm-chew-03.wav",
+    "tm-chew/tm-chew-04.wav",
+    "tm-chew/tm-chew-05.wav",
+    "tm-chew/tm-chew-06.wav",
+    "tm-chew/tm-chew-07.wav",
+    "tm-chew/tm-chew-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "chew",
+    "wet",
+    "mouth",
+    "eat"
+   ],
+   "durationSec": 0.454,
+   "prompt": [
+    "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+    "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music"
+   ],
+   "seed": [
+    611,
+    611,
+    612,
+    611,
+    612,
+    612,
+    612,
+    612
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-chew/tm-chew-01.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 4.552,
+     "durationSec": 0.51,
+     "clap": 0.072,
+     "snrDb": 55.0,
+     "loudnessLUFS": -20.7
+    },
+    {
+     "file": "tm-chew/tm-chew-02.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 5.225,
+     "durationSec": 0.464,
+     "clap": 0.023,
+     "snrDb": 59.3,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "tm-chew/tm-chew-03.wav",
+     "take": "p1-s612",
+     "prompt": "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music",
+     "seed": 612,
+     "startSec": 4.667,
+     "durationSec": 0.575,
+     "clap": -0.051,
+     "snrDb": 32.7,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "tm-chew/tm-chew-04.wav",
+     "take": "p0-s611",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 611,
+     "startSec": 3.888,
+     "durationSec": 0.295,
+     "clap": -0.064,
+     "snrDb": 56.5,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "tm-chew/tm-chew-05.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 0.934,
+     "durationSec": 0.444,
+     "clap": -0.072,
+     "snrDb": 67.1,
+     "loudnessLUFS": -19.1
+    },
+    {
+     "file": "tm-chew/tm-chew-06.wav",
+     "take": "p1-s612",
+     "prompt": "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music",
+     "seed": 612,
+     "startSec": 1.96,
+     "durationSec": 0.182,
+     "clap": -0.072,
+     "snrDb": 35.8,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "tm-chew/tm-chew-07.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 5.391,
+     "durationSec": 0.515,
+     "clap": -0.08,
+     "snrDb": 59.7,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "tm-chew/tm-chew-08.wav",
+     "take": "p0-s612",
+     "prompt": "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+     "seed": 612,
+     "startSec": 4.109,
+     "durationSec": 0.258,
+     "clap": -0.108,
+     "snrDb": 58.2,
+     "loudnessLUFS": -24.4
+    }
+   ]
+  },
+  {
+   "id": "tm-lick",
+   "kind": "sfx",
+   "files": [
+    "tm-lick/tm-lick-01.wav",
+    "tm-lick/tm-lick-02.wav",
+    "tm-lick/tm-lick-03.wav",
+    "tm-lick/tm-lick-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "lick",
+    "tongue",
+    "wet",
+    "mouth"
+   ],
+   "durationSec": 0.994,
+   "prompt": [
+    "a big wet tongue slowly licking lips once, very close, wet mouth sound, dry room, no music",
+    "one slow wet lick of the lips, close up, slurpy, no music, no speech"
+   ],
+   "seed": [
+    622,
+    621,
+    622,
+    622
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-lick/tm-lick-01.wav",
+     "take": "p1-s622",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 622,
+     "startSec": 3.509,
+     "durationSec": 0.964,
+     "clap": 0.082,
+     "snrDb": 26.8,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "tm-lick/tm-lick-02.wav",
+     "take": "p1-s621",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 621,
+     "startSec": 2.74,
+     "durationSec": 1.193,
+     "clap": 0.037,
+     "snrDb": 25.8,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "tm-lick/tm-lick-03.wav",
+     "take": "p1-s622",
+     "prompt": "one slow wet lick of the lips, close up, slurpy, no music, no speech",
+     "seed": 622,
+     "startSec": 2.348,
+     "durationSec": 0.998,
+     "clap": -0.031,
+     "snrDb": 28.9,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "tm-lick/tm-lick-04.wav",
+     "take": "p0-s622",
+     "prompt": "a big wet tongue slowly licking lips once, very close, wet mouth sound, dry room, no music",
+     "seed": 622,
+     "startSec": 6.248,
+     "durationSec": 0.991,
+     "clap": -0.11,
+     "snrDb": 41.2,
+     "loudnessLUFS": -33.3
+    }
+   ]
+  },
+  {
+   "id": "tm-smack",
+   "kind": "sfx",
+   "files": [
+    "tm-smack/tm-smack-01.wav",
+    "tm-smack/tm-smack-02.wav",
+    "tm-smack/tm-smack-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "smack",
+    "lips",
+    "wet",
+    "mouth"
+   ],
+   "durationSec": 0.107,
+   "prompt": [
+    "lips smacking once, a wet mouth smack, close up, dry, no music",
+    "one wet lip smack, close microphone, no speech, no music"
+   ],
+   "seed": [
+    631,
+    632,
+    632
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-smack/tm-smack-01.wav",
+     "take": "p1-s631",
+     "prompt": "one wet lip smack, close microphone, no speech, no music",
+     "seed": 631,
+     "startSec": 1.192,
+     "durationSec": 0.146,
+     "clap": -0.048,
+     "snrDb": 67.1,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "tm-smack/tm-smack-02.wav",
+     "take": "p1-s632",
+     "prompt": "one wet lip smack, close microphone, no speech, no music",
+     "seed": 632,
+     "startSec": 6.487,
+     "durationSec": 0.107,
+     "clap": -0.138,
+     "snrDb": 41.2,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "tm-smack/tm-smack-03.wav",
+     "take": "p0-s632",
+     "prompt": "lips smacking once, a wet mouth smack, close up, dry, no music",
+     "seed": 632,
+     "startSec": 7.006,
+     "durationSec": 0.102,
+     "clap": -0.163,
+     "snrDb": 65.7,
+     "loudnessLUFS": -23.9
+    }
+   ]
+  },
+  {
+   "id": "tm-burp",
+   "kind": "sfx",
+   "files": [
+    "tm-burp/tm-burp-01.wav",
+    "tm-burp/tm-burp-02.wav",
+    "tm-burp/tm-burp-03.wav",
+    "tm-burp/tm-burp-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "burp",
+    "belch",
+    "body",
+    "funny"
+   ],
+   "durationSec": 1.6,
+   "prompt": [
+    "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+    "a single deep belch, short, low, wet, close microphone, no music"
+   ],
+   "seed": [
+    641,
+    642,
+    641,
+    642
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-burp/tm-burp-01.wav",
+     "take": "p0-s641",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 641,
+     "startSec": 0.295,
+     "durationSec": 1.6,
+     "clap": 0.219,
+     "snrDb": 82.2,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "tm-burp/tm-burp-02.wav",
+     "take": "p0-s642",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 642,
+     "startSec": 4.957,
+     "durationSec": 1.6,
+     "clap": 0.166,
+     "snrDb": 78.5,
+     "loudnessLUFS": -15.8
+    },
+    {
+     "file": "tm-burp/tm-burp-03.wav",
+     "take": "p0-s641",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 641,
+     "startSec": 5.079,
+     "durationSec": 1.6,
+     "clap": 0.151,
+     "snrDb": 73.2,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "tm-burp/tm-burp-04.wav",
+     "take": "p0-s642",
+     "prompt": "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+     "seed": 642,
+     "startSec": 0.166,
+     "durationSec": 1.6,
+     "clap": 0.142,
+     "snrDb": 80.6,
+     "loudnessLUFS": -13.3
+    }
+   ]
+  },
+  {
+   "id": "tm-hairwood",
+   "kind": "sfx",
+   "files": [
+    "tm-hairwood/tm-hairwood-01.wav",
+    "tm-hairwood/tm-hairwood-02.wav",
+    "tm-hairwood/tm-hairwood-03.wav",
+    "tm-hairwood/tm-hairwood-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hair",
+    "wood",
+    "drag",
+    "rope"
+   ],
+   "durationSec": 3.959,
+   "prompt": [
+    "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+    "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music"
+   ],
+   "seed": [
+    652,
+    651,
+    652,
+    652
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-hairwood/tm-hairwood-01.wav",
+     "take": "p0-s652",
+     "prompt": "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+     "seed": 652,
+     "startSec": 3.854,
+     "durationSec": 3.669,
+     "clap": 0.12,
+     "snrDb": 50.0,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-02.wav",
+     "take": "p1-s651",
+     "prompt": "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music",
+     "seed": 651,
+     "startSec": 1.287,
+     "durationSec": 4.602,
+     "clap": 0.094,
+     "snrDb": 68.9,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-03.wav",
+     "take": "p1-s652",
+     "prompt": "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music",
+     "seed": 652,
+     "startSec": 1.463,
+     "durationSec": 4.249,
+     "clap": 0.052,
+     "snrDb": 70.7,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "tm-hairwood/tm-hairwood-04.wav",
+     "take": "p0-s652",
+     "prompt": "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+     "seed": 652,
+     "startSec": 1.199,
+     "durationSec": 1.767,
+     "clap": -0.035,
+     "snrDb": 38.8,
+     "loudnessLUFS": -19.1
+    }
+   ]
+  },
+  {
+   "id": "tm-shamisen",
+   "kind": "sfx",
+   "files": [
+    "tm-shamisen/tm-shamisen-01.wav",
+    "tm-shamisen/tm-shamisen-02.wav",
+    "tm-shamisen/tm-shamisen-03.wav",
+    "tm-shamisen/tm-shamisen-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shamisen",
+    "pluck",
+    "string"
+   ],
+   "durationSec": 1.804,
+   "prompt": [
+    "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+    "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody"
+   ],
+   "seed": [
+    662,
+    661,
+    662,
+    661
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-shamisen/tm-shamisen-01.wav",
+     "take": "p0-s662",
+     "prompt": "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+     "seed": 662,
+     "startSec": 0.0,
+     "durationSec": 2.449,
+     "clap": 0.209,
+     "snrDb": 75.6,
+     "loudnessLUFS": -21.0
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-02.wav",
+     "take": "p0-s661",
+     "prompt": "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+     "seed": 661,
+     "startSec": 0.0,
+     "durationSec": 3.0,
+     "clap": 0.16,
+     "snrDb": 75.0,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-03.wav",
+     "take": "p1-s662",
+     "prompt": "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody",
+     "seed": 662,
+     "startSec": 0.022,
+     "durationSec": 1.159,
+     "clap": 0.122,
+     "snrDb": 97.0,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "tm-shamisen/tm-shamisen-04.wav",
+     "take": "p1-s661",
+     "prompt": "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody",
+     "seed": 661,
+     "startSec": 0.024,
+     "durationSec": 1.096,
+     "clap": 0.119,
+     "snrDb": 84.9,
+     "loudnessLUFS": -20.8
+    }
+   ]
+  },
+  {
+   "id": "tm-crunch",
+   "kind": "sfx",
+   "files": [
+    "tm-crunch/tm-crunch-01.wav",
+    "tm-crunch/tm-crunch-02.wav",
+    "tm-crunch/tm-crunch-03.wav",
+    "tm-crunch/tm-crunch-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crunch",
+    "wood",
+    "bite",
+    "crack"
+   ],
+   "durationSec": 0.476,
+   "prompt": [
+    "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+    "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music"
+   ],
+   "seed": [
+    672,
+    672,
+    671,
+    671
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tm-crunch/tm-crunch-01.wav",
+     "take": "p1-s672",
+     "prompt": "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music",
+     "seed": 672,
+     "startSec": 0.603,
+     "durationSec": 0.48,
+     "clap": 0.199,
+     "snrDb": 70.6,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "tm-crunch/tm-crunch-02.wav",
+     "take": "p0-s672",
+     "prompt": "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+     "seed": 672,
+     "startSec": 5.445,
+     "durationSec": 0.473,
+     "clap": 0.168,
+     "snrDb": 66.9,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "tm-crunch/tm-crunch-03.wav",
+     "take": "p0-s671",
+     "prompt": "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+     "seed": 671,
+     "startSec": 0.312,
+     "durationSec": 0.439,
+     "clap": 0.162,
+     "snrDb": 67.2,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "tm-crunch/tm-crunch-04.wav",
+     "take": "p1-s671",
+     "prompt": "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music",
+     "seed": 671,
+     "startSec": 0.57,
+     "durationSec": 0.672,
+     "clap": 0.139,
+     "snrDb": 69.4,
+     "loudnessLUFS": -23.8
+    }
+   ]
+  },
+  {
+   "id": "s2-sand-burst",
+   "kind": "sfx",
+   "files": [
+    "s2-sand-burst/s2-sand-burst-01.wav",
+    "s2-sand-burst/s2-sand-burst-02.wav",
+    "s2-sand-burst/s2-sand-burst-03.wav",
+    "s2-sand-burst/s2-sand-burst-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "burst"
+   ],
+   "durationSec": 0.663,
+   "prompt": [
+    "a handful of fine dry sand thrown against cloth, one short hissing burst, then silence, close microphone, quiet room, realistic, no music, no voice",
+    "a short breath of sand blown over a bed sheet, one dry granular puff, silence after, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3111,
+    3111,
+    3111,
+    3111
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-sand-burst/s2-sand-burst-01.wav",
+     "take": "p1-s3111",
+     "prompt": "a short breath of sand blown over a bed sheet, one dry granular puff, silence after, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3111,
+     "startSec": 7.648,
+     "durationSec": 0.485,
+     "clap": -0.022,
+     "snrDb": 39.9,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "s2-sand-burst/s2-sand-burst-02.wav",
+     "take": "p0-s3111",
+     "prompt": "a handful of fine dry sand thrown against cloth, one short hissing burst, then silence, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3111,
+     "startSec": 3.826,
+     "durationSec": 0.713,
+     "clap": -0.045,
+     "snrDb": 58.6,
+     "loudnessLUFS": -17.4
+    },
+    {
+     "file": "s2-sand-burst/s2-sand-burst-03.wav",
+     "take": "p0-s3111",
+     "prompt": "a handful of fine dry sand thrown against cloth, one short hissing burst, then silence, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3111,
+     "startSec": 2.121,
+     "durationSec": 0.633,
+     "clap": -0.081,
+     "snrDb": 58.2,
+     "loudnessLUFS": -15.9
+    },
+    {
+     "file": "s2-sand-burst/s2-sand-burst-04.wav",
+     "take": "p1-s3111",
+     "prompt": "a short breath of sand blown over a bed sheet, one dry granular puff, silence after, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3111,
+     "startSec": 0.499,
+     "durationSec": 0.694,
+     "clap": -0.068,
+     "snrDb": 25.2,
+     "loudnessLUFS": -12.2
+    }
+   ]
+  },
+  {
+   "id": "s2-strike",
+   "kind": "sfx",
+   "files": [
+    "s2-strike/s2-strike-01.wav",
+    "s2-strike/s2-strike-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "strike"
+   ],
+   "durationSec": 3.985,
+   "prompt": [
+    "one single deep low strike of a big old grandfather clock, heavy hammer on a coiled gong, long ringing decay in a wooden case, close microphone, quiet room, realistic, no music, no voice",
+    "a large antique longcase clock strikes one, dark low resonant gong with a hard hammer attack, long natural decay, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3121,
+    3121
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-strike/s2-strike-01.wav",
+     "take": "p1-s3121",
+     "prompt": "a large antique longcase clock strikes one, dark low resonant gong with a hard hammer attack, long natural decay, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3121,
+     "startSec": 0.012,
+     "durationSec": 3.509,
+     "clap": 0.049,
+     "snrDb": 39.6,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "s2-strike/s2-strike-02.wav",
+     "take": "p0-s3121",
+     "prompt": "one single deep low strike of a big old grandfather clock, heavy hammer on a coiled gong, long ringing decay in a wooden case, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3121,
+     "startSec": 0.029,
+     "durationSec": 4.461,
+     "clap": -0.007,
+     "snrDb": 30.1,
+     "loudnessLUFS": -21.2
+    }
+   ]
+  },
+  {
+   "id": "s2-wheel",
+   "kind": "sfx",
+   "files": [
+    "s2-wheel/s2-wheel-01.wav",
+    "s2-wheel/s2-wheel-02.wav",
+    "s2-wheel/s2-wheel-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "gears",
+    "ratchet"
+   ],
+   "durationSec": 2.2,
+   "prompt": [
+    "the hands of an old wooden wall clock turned quickly by hand through many hours, gear wheels clicking and ratcheting fast, wooden case, close microphone, quiet room, realistic, no music, no voice",
+    "old clockwork wheels dragged round fast by a finger, dry rapid metal ratchet clicks, brass gears, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3131,
+    3131,
+    3131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-wheel/s2-wheel-01.wav",
+     "take": "p1-s3131",
+     "prompt": "old clockwork wheels dragged round fast by a finger, dry rapid metal ratchet clicks, brass gears, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3131,
+     "startSec": 0.155,
+     "durationSec": 2.2,
+     "clap": 0.005,
+     "snrDb": 49.5,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "s2-wheel/s2-wheel-02.wav",
+     "take": "p0-s3131",
+     "prompt": "the hands of an old wooden wall clock turned quickly by hand through many hours, gear wheels clicking and ratcheting fast, wooden case, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3131,
+     "startSec": 1.55,
+     "durationSec": 2.2,
+     "clap": -0.033,
+     "snrDb": 66.2,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "s2-wheel/s2-wheel-03.wav",
+     "take": "p0-s3131",
+     "prompt": "the hands of an old wooden wall clock turned quickly by hand through many hours, gear wheels clicking and ratcheting fast, wooden case, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3131,
+     "startSec": 7.982,
+     "durationSec": 0.845,
+     "clap": -0.195,
+     "snrDb": 64.2,
+     "loudnessLUFS": -23.7
+    }
+   ]
+  },
+  {
+   "id": "s2-spring",
+   "kind": "sfx",
+   "files": [
+    "s2-spring/s2-spring-01.wav",
+    "s2-spring/s2-spring-02.wav",
+    "s2-spring/s2-spring-03.wav",
+    "s2-spring/s2-spring-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "clock",
+    "spring"
+   ],
+   "durationSec": 0.331,
+   "prompt": [
+    "the hammer spring of an old wall clock creaks under tension, small tight metallic creak, close microphone, quiet room, realistic, no music, no voice",
+    "a coiled steel clock spring slowly bent and let go, thin metal creak and a small click, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3141,
+    3141,
+    3141,
+    3141
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-spring/s2-spring-01.wav",
+     "take": "p0-s3141",
+     "prompt": "the hammer spring of an old wall clock creaks under tension, small tight metallic creak, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3141,
+     "startSec": 0.086,
+     "durationSec": 0.402,
+     "clap": 0.095,
+     "snrDb": 52.7,
+     "loudnessLUFS": -19.6
+    },
+    {
+     "file": "s2-spring/s2-spring-02.wav",
+     "take": "p0-s3141",
+     "prompt": "the hammer spring of an old wall clock creaks under tension, small tight metallic creak, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3141,
+     "startSec": 7.629,
+     "durationSec": 0.259,
+     "clap": 0.01,
+     "snrDb": 55.7,
+     "loudnessLUFS": -22.8
+    },
+    {
+     "file": "s2-spring/s2-spring-03.wav",
+     "take": "p1-s3141",
+     "prompt": "a coiled steel clock spring slowly bent and let go, thin metal creak and a small click, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3141,
+     "startSec": 0.342,
+     "durationSec": 1.4,
+     "clap": -0.081,
+     "snrDb": 40.6,
+     "loudnessLUFS": -16.8
+    },
+    {
+     "file": "s2-spring/s2-spring-04.wav",
+     "take": "p1-s3141",
+     "prompt": "a coiled steel clock spring slowly bent and let go, thin metal creak and a small click, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3141,
+     "startSec": 5.858,
+     "durationSec": 0.258,
+     "clap": -0.084,
+     "snrDb": 39.0,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "s2-lid",
+   "kind": "sfx",
+   "files": [
+    "s2-lid/s2-lid-01.wav",
+    "s2-lid/s2-lid-02.wav",
+    "s2-lid/s2-lid-03.wav",
+    "s2-lid/s2-lid-04.wav",
+    "s2-lid/s2-lid-05.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "lantern",
+    "lid"
+   ],
+   "durationSec": 0.201,
+   "prompt": [
+    "a small old tin lantern door snapped shut, one short metal clack with a tiny squeak, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "small metal lid of an oil lantern closed once, thin tin clack, silence after, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3151,
+    3151,
+    3151,
+    3151,
+    3151
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-lid/s2-lid-01.wav",
+     "take": "p0-s3151",
+     "prompt": "a small old tin lantern door snapped shut, one short metal clack with a tiny squeak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3151,
+     "startSec": 6.985,
+     "durationSec": 0.201,
+     "clap": 0.149,
+     "snrDb": 70.1,
+     "loudnessLUFS": -21.4
+    },
+    {
+     "file": "s2-lid/s2-lid-02.wav",
+     "take": "p0-s3151",
+     "prompt": "a small old tin lantern door snapped shut, one short metal clack with a tiny squeak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3151,
+     "startSec": 0.467,
+     "durationSec": 0.174,
+     "clap": 0.116,
+     "snrDb": 68.4,
+     "loudnessLUFS": -22.1
+    },
+    {
+     "file": "s2-lid/s2-lid-03.wav",
+     "take": "p0-s3151",
+     "prompt": "a small old tin lantern door snapped shut, one short metal clack with a tiny squeak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3151,
+     "startSec": 2.404,
+     "durationSec": 0.26,
+     "clap": 0.009,
+     "snrDb": 61.5,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "s2-lid/s2-lid-04.wav",
+     "take": "p1-s3151",
+     "prompt": "small metal lid of an oil lantern closed once, thin tin clack, silence after, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3151,
+     "startSec": 6.919,
+     "durationSec": 0.125,
+     "clap": -0.083,
+     "snrDb": 56.3,
+     "loudnessLUFS": -23.9
+    },
+    {
+     "file": "s2-lid/s2-lid-05.wav",
+     "take": "p1-s3151",
+     "prompt": "small metal lid of an oil lantern closed once, thin tin clack, silence after, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3151,
+     "startSec": 0.0,
+     "durationSec": 0.328,
+     "clap": -0.319,
+     "snrDb": 49.6,
+     "loudnessLUFS": -20.0
+    }
+   ]
+  },
+  {
+   "id": "s2-beak",
+   "kind": "sfx",
+   "files": [
+    "s2-beak/s2-beak-01.wav",
+    "s2-beak/s2-beak-02.wav",
+    "s2-beak/s2-beak-03.wav",
+    "s2-beak/s2-beak-04.wav",
+    "s2-beak/s2-beak-05.wav",
+    "s2-beak/s2-beak-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "beak",
+    "click",
+    "owl"
+   ],
+   "durationSec": 0.097,
+   "prompt": [
+    "an owl clapping its beak, single hard dry bill snaps, one at a time with silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a big hooked bird beak snapping shut, sharp hollow dry bony clicks, separated by silence, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3161,
+    3161,
+    3161,
+    3161,
+    3161,
+    3161
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-beak/s2-beak-01.wav",
+     "take": "p0-s3161",
+     "prompt": "an owl clapping its beak, single hard dry bill snaps, one at a time with silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 3.335,
+     "durationSec": 0.11,
+     "clap": -0.221,
+     "snrDb": 86.7,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "s2-beak/s2-beak-02.wav",
+     "take": "p0-s3161",
+     "prompt": "an owl clapping its beak, single hard dry bill snaps, one at a time with silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 7.264,
+     "durationSec": 0.111,
+     "clap": -0.253,
+     "snrDb": 85.6,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "s2-beak/s2-beak-03.wav",
+     "take": "p0-s3161",
+     "prompt": "an owl clapping its beak, single hard dry bill snaps, one at a time with silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 4.342,
+     "durationSec": 0.11,
+     "clap": -0.274,
+     "snrDb": 82.1,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "s2-beak/s2-beak-04.wav",
+     "take": "p1-s3161",
+     "prompt": "a big hooked bird beak snapping shut, sharp hollow dry bony clicks, separated by silence, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 8.148,
+     "durationSec": 0.083,
+     "clap": -0.458,
+     "snrDb": 50.8,
+     "loudnessLUFS": -29.4
+    },
+    {
+     "file": "s2-beak/s2-beak-05.wav",
+     "take": "p1-s3161",
+     "prompt": "a big hooked bird beak snapping shut, sharp hollow dry bony clicks, separated by silence, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 1.397,
+     "durationSec": 0.083,
+     "clap": -0.478,
+     "snrDb": 66.0,
+     "loudnessLUFS": -27.7
+    },
+    {
+     "file": "s2-beak/s2-beak-06.wav",
+     "take": "p1-s3161",
+     "prompt": "a big hooked bird beak snapping shut, sharp hollow dry bony clicks, separated by silence, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3161,
+     "startSec": 4.118,
+     "durationSec": 0.068,
+     "clap": -0.489,
+     "snrDb": 51.8,
+     "loudnessLUFS": -27.3
+    }
+   ]
+  },
+  {
+   "id": "s2-marble",
+   "kind": "sfx",
+   "files": [
+    "s2-marble/s2-marble-01.wav",
+    "s2-marble/s2-marble-02.wav",
+    "s2-marble/s2-marble-03.wav",
+    "s2-marble/s2-marble-04.wav",
+    "s2-marble/s2-marble-05.wav",
+    "s2-marble/s2-marble-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "glass",
+    "clink"
+   ],
+   "durationSec": 0.238,
+   "prompt": [
+    "two glass marbles knocking together once, a small clear glassy clink, silence between the hits, close microphone, quiet room, realistic, no music, no voice",
+    "a single glass marble dropped onto other glass marbles in a cloth bag, one clear click, silence between, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3181,
+    3181,
+    3181,
+    3181,
+    3181,
+    3181
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-marble/s2-marble-01.wav",
+     "take": "p1-s3181",
+     "prompt": "a single glass marble dropped onto other glass marbles in a cloth bag, one clear click, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 0.518,
+     "durationSec": 0.373,
+     "clap": 0.041,
+     "snrDb": 85.7,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "s2-marble/s2-marble-02.wav",
+     "take": "p0-s3181",
+     "prompt": "two glass marbles knocking together once, a small clear glassy clink, silence between the hits, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 2.245,
+     "durationSec": 0.103,
+     "clap": 0.031,
+     "snrDb": 82.5,
+     "loudnessLUFS": -19.2
+    },
+    {
+     "file": "s2-marble/s2-marble-03.wav",
+     "take": "p1-s3181",
+     "prompt": "a single glass marble dropped onto other glass marbles in a cloth bag, one clear click, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 7.33,
+     "durationSec": 0.501,
+     "clap": 0.026,
+     "snrDb": 84.5,
+     "loudnessLUFS": -21.2
+    },
+    {
+     "file": "s2-marble/s2-marble-04.wav",
+     "take": "p0-s3181",
+     "prompt": "two glass marbles knocking together once, a small clear glassy clink, silence between the hits, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 1.296,
+     "durationSec": 0.059,
+     "clap": -0.009,
+     "snrDb": 71.4,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "s2-marble/s2-marble-05.wav",
+     "take": "p0-s3181",
+     "prompt": "two glass marbles knocking together once, a small clear glassy clink, silence between the hits, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 3.591,
+     "durationSec": 0.101,
+     "clap": -0.025,
+     "snrDb": 79.6,
+     "loudnessLUFS": -22.0
+    },
+    {
+     "file": "s2-marble/s2-marble-06.wav",
+     "take": "p1-s3181",
+     "prompt": "a single glass marble dropped onto other glass marbles in a cloth bag, one clear click, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3181,
+     "startSec": 3.593,
+     "durationSec": 0.572,
+     "clap": -0.035,
+     "snrDb": 85.1,
+     "loudnessLUFS": -20.3
+    }
+   ]
+  },
+  {
+   "id": "s2-marbles",
+   "kind": "sfx",
+   "files": [
+    "s2-marbles/s2-marbles-01.wav",
+    "s2-marbles/s2-marbles-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "glass",
+    "roll"
+   ],
+   "durationSec": 2.609,
+   "prompt": [
+    "a cloth sack full of glass marbles moved slowly, many marbles rolling and clinking softly against each other, close microphone, quiet room, realistic, no music, no voice",
+    "a hand stirring in a bag of glass marbles, soft dense glassy clicking and rolling, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3191,
+    3191
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-marbles/s2-marbles-01.wav",
+     "take": "p1-s3191",
+     "prompt": "a hand stirring in a bag of glass marbles, soft dense glassy clicking and rolling, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3191,
+     "startSec": 0.367,
+     "durationSec": 1.915,
+     "clap": -0.013,
+     "snrDb": 68.9,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "s2-marbles/s2-marbles-02.wav",
+     "take": "p1-s3191",
+     "prompt": "a hand stirring in a bag of glass marbles, soft dense glassy clicking and rolling, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3191,
+     "startSec": 3.361,
+     "durationSec": 3.303,
+     "clap": -0.033,
+     "snrDb": 70.7,
+     "loudnessLUFS": -29.3
+    }
+   ]
+  },
+  {
+   "id": "s2-ring",
+   "kind": "sfx",
+   "files": [
+    "s2-ring/s2-ring-01.wav",
+    "s2-ring/s2-ring-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "glass",
+    "ring"
+   ],
+   "durationSec": 3.312,
+   "prompt": [
+    "a very thin crystal glass touched lightly, a pure high glassy ring that slowly dies away, close microphone, quiet room, realistic, no music, no voice",
+    "a wet finger circles the rim of a small wine glass, a thin high pure singing tone, quiet, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3201,
+    3201
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-ring/s2-ring-01.wav",
+     "take": "p0-s3201",
+     "prompt": "a very thin crystal glass touched lightly, a pure high glassy ring that slowly dies away, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3201,
+     "startSec": 0.0,
+     "durationSec": 2.624,
+     "clap": 0.055,
+     "snrDb": 39.6,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "s2-ring/s2-ring-02.wav",
+     "take": "p1-s3201",
+     "prompt": "a wet finger circles the rim of a small wine glass, a thin high pure singing tone, quiet, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3201,
+     "startSec": 0.11,
+     "durationSec": 4.0,
+     "clap": -0.068,
+     "snrDb": 47.5,
+     "loudnessLUFS": -10.9
+    }
+   ]
+  },
+  {
+   "id": "s2-string",
+   "kind": "sfx",
+   "files": [
+    "s2-string/s2-string-01.wav",
+    "s2-string/s2-string-02.wav",
+    "s2-string/s2-string-03.wav",
+    "s2-string/s2-string-04.wav",
+    "s2-string/s2-string-05.wav",
+    "s2-string/s2-string-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "string",
+    "cord"
+   ],
+   "durationSec": 0.358,
+   "prompt": [
+    "a drawstring pulled tight through the hem of a coarse linen sack, one quick rasping zip of cord on cloth, close microphone, quiet room, realistic, no music, no voice",
+    "a rough hemp cord yanked tight around a cloth bag, short dry fibre rasp and creak, silence between, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3211,
+    3211,
+    3211,
+    3211,
+    3211,
+    3211
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-string/s2-string-01.wav",
+     "take": "p1-s3211",
+     "prompt": "a rough hemp cord yanked tight around a cloth bag, short dry fibre rasp and creak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 1.644,
+     "durationSec": 0.272,
+     "clap": 0.031,
+     "snrDb": 62.3,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "s2-string/s2-string-02.wav",
+     "take": "p0-s3211",
+     "prompt": "a drawstring pulled tight through the hem of a coarse linen sack, one quick rasping zip of cord on cloth, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 1.399,
+     "durationSec": 0.459,
+     "clap": 0.008,
+     "snrDb": 53.3,
+     "loudnessLUFS": -17.3
+    },
+    {
+     "file": "s2-string/s2-string-03.wav",
+     "take": "p0-s3211",
+     "prompt": "a drawstring pulled tight through the hem of a coarse linen sack, one quick rasping zip of cord on cloth, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 6.452,
+     "durationSec": 0.456,
+     "clap": -0.014,
+     "snrDb": 52.0,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "s2-string/s2-string-04.wav",
+     "take": "p1-s3211",
+     "prompt": "a rough hemp cord yanked tight around a cloth bag, short dry fibre rasp and creak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 6.688,
+     "durationSec": 0.22,
+     "clap": -0.027,
+     "snrDb": 61.9,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "s2-string/s2-string-05.wav",
+     "take": "p0-s3211",
+     "prompt": "a drawstring pulled tight through the hem of a coarse linen sack, one quick rasping zip of cord on cloth, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 2.429,
+     "durationSec": 0.444,
+     "clap": -0.031,
+     "snrDb": 54.7,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "s2-string/s2-string-06.wav",
+     "take": "p1-s3211",
+     "prompt": "a rough hemp cord yanked tight around a cloth bag, short dry fibre rasp and creak, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3211,
+     "startSec": 5.41,
+     "durationSec": 0.241,
+     "clap": -0.039,
+     "snrDb": 62.2,
+     "loudnessLUFS": -20.3
+    }
+   ]
+  },
+  {
+   "id": "s2-sack",
+   "kind": "sfx",
+   "files": [
+    "s2-sack/s2-sack-01.wav",
+    "s2-sack/s2-sack-02.wav",
+    "s2-sack/s2-sack-03.wav",
+    "s2-sack/s2-sack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sack",
+    "cloth"
+   ],
+   "durationSec": 0.378,
+   "prompt": [
+    "a heavy coarse linen sack grabbed and shaken once, thick cloth rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "hands moving slowly over a rough burlap sack, dry coarse fabric rubbing, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3221,
+    3221,
+    3221,
+    3221
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-sack/s2-sack-01.wav",
+     "take": "p0-s3221",
+     "prompt": "a heavy coarse linen sack grabbed and shaken once, thick cloth rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3221,
+     "startSec": 7.526,
+     "durationSec": 0.392,
+     "clap": -0.182,
+     "snrDb": 37.4,
+     "loudnessLUFS": -25.8
+    },
+    {
+     "file": "s2-sack/s2-sack-02.wav",
+     "take": "p0-s3221",
+     "prompt": "a heavy coarse linen sack grabbed and shaken once, thick cloth rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3221,
+     "startSec": 5.111,
+     "durationSec": 0.363,
+     "clap": -0.181,
+     "snrDb": 32.2,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "s2-sack/s2-sack-03.wav",
+     "take": "p0-s3221",
+     "prompt": "a heavy coarse linen sack grabbed and shaken once, thick cloth rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3221,
+     "startSec": 1.949,
+     "durationSec": 1.017,
+     "clap": -0.197,
+     "snrDb": 48.7,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "s2-sack/s2-sack-04.wav",
+     "take": "p1-s3221",
+     "prompt": "hands moving slowly over a rough burlap sack, dry coarse fabric rubbing, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3221,
+     "startSec": 7.068,
+     "durationSec": 0.342,
+     "clap": -0.252,
+     "snrDb": 46.5,
+     "loudnessLUFS": -13.9
+    }
+   ]
+  },
+  {
+   "id": "s2-tear",
+   "kind": "sfx",
+   "files": [
+    "s2-tear/s2-tear-01.wav",
+    "s2-tear/s2-tear-02.wav",
+    "s2-tear/s2-tear-03.wav",
+    "s2-tear/s2-tear-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cloth",
+    "tear"
+   ],
+   "durationSec": 1.2,
+   "prompt": [
+    "thick old linen cloth ripped apart with one violent pull, short harsh tearing sound, close microphone, quiet room, realistic, no music, no voice",
+    "a burlap sack tears open, one strong rip of coarse fabric, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3231,
+    3231,
+    3231,
+    3231
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-tear/s2-tear-01.wav",
+     "take": "p1-s3231",
+     "prompt": "a burlap sack tears open, one strong rip of coarse fabric, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3231,
+     "startSec": 0.94,
+     "durationSec": 1.2,
+     "clap": 0.119,
+     "snrDb": 68.0,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "s2-tear/s2-tear-02.wav",
+     "take": "p0-s3231",
+     "prompt": "thick old linen cloth ripped apart with one violent pull, short harsh tearing sound, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3231,
+     "startSec": 3.964,
+     "durationSec": 1.2,
+     "clap": 0.081,
+     "snrDb": 67.5,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "s2-tear/s2-tear-03.wav",
+     "take": "p1-s3231",
+     "prompt": "a burlap sack tears open, one strong rip of coarse fabric, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3231,
+     "startSec": 5.821,
+     "durationSec": 1.2,
+     "clap": 0.076,
+     "snrDb": 69.3,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "s2-tear/s2-tear-04.wav",
+     "take": "p0-s3231",
+     "prompt": "thick old linen cloth ripped apart with one violent pull, short harsh tearing sound, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3231,
+     "startSec": 7.042,
+     "durationSec": 1.1,
+     "clap": 0.045,
+     "snrDb": 63.6,
+     "loudnessLUFS": -21.3
+    }
+   ]
+  },
+  {
+   "id": "s2-sheet",
+   "kind": "sfx",
+   "files": [
+    "s2-sheet/s2-sheet-01.wav",
+    "s2-sheet/s2-sheet-02.wav",
+    "s2-sheet/s2-sheet-03.wav",
+    "s2-sheet/s2-sheet-04.wav",
+    "s2-sheet/s2-sheet-05.wav",
+    "s2-sheet/s2-sheet-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bed",
+    "sheet",
+    "cloth"
+   ],
+   "durationSec": 0.49,
+   "prompt": [
+    "a small hand sliding slowly over a linen bed sheet, soft fabric rub, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a thick feather quilt moved a little by a sleeping child, soft cotton rustle, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3241,
+    3241,
+    3241,
+    3241,
+    3241,
+    3241
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-sheet/s2-sheet-01.wav",
+     "take": "p1-s3241",
+     "prompt": "a thick feather quilt moved a little by a sleeping child, soft cotton rustle, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 7.149,
+     "durationSec": 0.679,
+     "clap": 0.012,
+     "snrDb": 37.0,
+     "loudnessLUFS": -18.0
+    },
+    {
+     "file": "s2-sheet/s2-sheet-02.wav",
+     "take": "p0-s3241",
+     "prompt": "a small hand sliding slowly over a linen bed sheet, soft fabric rub, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 6.272,
+     "durationSec": 0.363,
+     "clap": 0.016,
+     "snrDb": 28.6,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "s2-sheet/s2-sheet-03.wav",
+     "take": "p0-s3241",
+     "prompt": "a small hand sliding slowly over a linen bed sheet, soft fabric rub, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 2.662,
+     "durationSec": 0.308,
+     "clap": 0.012,
+     "snrDb": 24.6,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "s2-sheet/s2-sheet-04.wav",
+     "take": "p0-s3241",
+     "prompt": "a small hand sliding slowly over a linen bed sheet, soft fabric rub, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 1.91,
+     "durationSec": 0.499,
+     "clap": -0.005,
+     "snrDb": 26.6,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "s2-sheet/s2-sheet-05.wav",
+     "take": "p1-s3241",
+     "prompt": "a thick feather quilt moved a little by a sleeping child, soft cotton rustle, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 4.084,
+     "durationSec": 0.482,
+     "clap": -0.012,
+     "snrDb": 30.7,
+     "loudnessLUFS": -15.4
+    },
+    {
+     "file": "s2-sheet/s2-sheet-06.wav",
+     "take": "p1-s3241",
+     "prompt": "a thick feather quilt moved a little by a sleeping child, soft cotton rustle, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3241,
+     "startSec": 4.699,
+     "durationSec": 1.399,
+     "clap": -0.058,
+     "snrDb": 25.7,
+     "loudnessLUFS": -14.8
+    }
+   ]
+  },
+  {
+   "id": "s2-scared",
+   "kind": "sfx",
+   "files": [
+    "s2-scared/s2-scared-01.wav",
+    "s2-scared/s2-scared-02.wav",
+    "s2-scared/s2-scared-03.wav",
+    "s2-scared/s2-scared-04.wav",
+    "s2-scared/s2-scared-05.wav",
+    "s2-scared/s2-scared-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "fear"
+   ],
+   "durationSec": 0.752,
+   "prompt": [
+    "a frightened girl breathing as quietly as she can, one trembling inhale, then she holds her breath, close microphone, quiet room, realistic, no music, no voice",
+    "a small shaky breath in through the nose of a scared child who must not be heard, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3261,
+    3261,
+    3261,
+    3261,
+    3261,
+    3261
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-scared/s2-scared-01.wav",
+     "take": "p0-s3261",
+     "prompt": "a frightened girl breathing as quietly as she can, one trembling inhale, then she holds her breath, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 6.331,
+     "durationSec": 0.554,
+     "clap": 0.069,
+     "snrDb": 44.4,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "s2-scared/s2-scared-02.wav",
+     "take": "p1-s3261",
+     "prompt": "a small shaky breath in through the nose of a scared child who must not be heard, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 2.458,
+     "durationSec": 0.325,
+     "clap": 0.055,
+     "snrDb": 40.2,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "s2-scared/s2-scared-03.wav",
+     "take": "p0-s3261",
+     "prompt": "a frightened girl breathing as quietly as she can, one trembling inhale, then she holds her breath, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 3.47,
+     "durationSec": 1.026,
+     "clap": 0.007,
+     "snrDb": 47.7,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "s2-scared/s2-scared-04.wav",
+     "take": "p1-s3261",
+     "prompt": "a small shaky breath in through the nose of a scared child who must not be heard, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 5.46,
+     "durationSec": 0.795,
+     "clap": 0.001,
+     "snrDb": 35.6,
+     "loudnessLUFS": -12.4
+    },
+    {
+     "file": "s2-scared/s2-scared-05.wav",
+     "take": "p0-s3261",
+     "prompt": "a frightened girl breathing as quietly as she can, one trembling inhale, then she holds her breath, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 5.461,
+     "durationSec": 0.71,
+     "clap": -0.063,
+     "snrDb": 43.6,
+     "loudnessLUFS": -14.8
+    },
+    {
+     "file": "s2-scared/s2-scared-06.wav",
+     "take": "p1-s3261",
+     "prompt": "a small shaky breath in through the nose of a scared child who must not be heard, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3261,
+     "startSec": 0.111,
+     "durationSec": 0.96,
+     "clap": -0.074,
+     "snrDb": 40.9,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "s2-happy",
+   "kind": "sfx",
+   "files": [
+    "s2-happy/s2-happy-01.wav",
+    "s2-happy/s2-happy-02.wav",
+    "s2-happy/s2-happy-03.wav",
+    "s2-happy/s2-happy-04.wav",
+    "s2-happy/s2-happy-05.wav",
+    "s2-happy/s2-happy-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gasp",
+    "joy",
+    "child"
+   ],
+   "durationSec": 0.454,
+   "prompt": [
+    "a little boy gasps with delight, one short happy surprised inhale, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a small child draws in a quick joyful breath in surprise, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3271,
+    3271,
+    3271,
+    3271,
+    3271,
+    3271
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-happy/s2-happy-01.wav",
+     "take": "p0-s3271",
+     "prompt": "a little boy gasps with delight, one short happy surprised inhale, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 4.109,
+     "durationSec": 0.495,
+     "clap": -0.034,
+     "snrDb": 69.7,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "s2-happy/s2-happy-02.wav",
+     "take": "p1-s3271",
+     "prompt": "a small child draws in a quick joyful breath in surprise, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 0.932,
+     "durationSec": 0.8,
+     "clap": -0.035,
+     "snrDb": 57.5,
+     "loudnessLUFS": -16.9
+    },
+    {
+     "file": "s2-happy/s2-happy-03.wav",
+     "take": "p1-s3271",
+     "prompt": "a small child draws in a quick joyful breath in surprise, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 7.14,
+     "durationSec": 0.546,
+     "clap": -0.055,
+     "snrDb": 61.5,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "s2-happy/s2-happy-04.wav",
+     "take": "p1-s3271",
+     "prompt": "a small child draws in a quick joyful breath in surprise, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 7.978,
+     "durationSec": 0.366,
+     "clap": -0.06,
+     "snrDb": 64.0,
+     "loudnessLUFS": -12.2
+    },
+    {
+     "file": "s2-happy/s2-happy-05.wav",
+     "take": "p0-s3271",
+     "prompt": "a little boy gasps with delight, one short happy surprised inhale, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 0.684,
+     "durationSec": 0.379,
+     "clap": -0.065,
+     "snrDb": 68.4,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "s2-happy/s2-happy-06.wav",
+     "take": "p0-s3271",
+     "prompt": "a little boy gasps with delight, one short happy surprised inhale, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3271,
+     "startSec": 5.192,
+     "durationSec": 0.412,
+     "clap": -0.079,
+     "snrDb": 66.3,
+     "loudnessLUFS": -14.8
+    }
+   ]
+  },
+  {
+   "id": "s2-neck",
+   "kind": "sfx",
+   "files": [
+    "s2-neck/s2-neck-01.wav",
+    "s2-neck/s2-neck-02.wav",
+    "s2-neck/s2-neck-03.wav",
+    "s2-neck/s2-neck-04.wav",
+    "s2-neck/s2-neck-05.wav",
+    "s2-neck/s2-neck-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bones",
+    "crack",
+    "neck"
+   ],
+   "durationSec": 0.465,
+   "prompt": [
+    "old dry joints and neck bones cracking slowly one after another, brittle clicks, eerie, close microphone, quiet room, realistic, no music, no voice",
+    "a long dry neck turning, stiff vertebrae creak and crack slowly, horrible, very close, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3281,
+    3281,
+    3281,
+    3281,
+    3281,
+    3281
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-neck/s2-neck-01.wav",
+     "take": "p1-s3281",
+     "prompt": "a long dry neck turning, stiff vertebrae creak and crack slowly, horrible, very close, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 1.168,
+     "durationSec": 0.24,
+     "clap": -0.066,
+     "snrDb": 65.5,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "s2-neck/s2-neck-02.wav",
+     "take": "p0-s3281",
+     "prompt": "old dry joints and neck bones cracking slowly one after another, brittle clicks, eerie, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 8.052,
+     "durationSec": 0.514,
+     "clap": -0.069,
+     "snrDb": 31.4,
+     "loudnessLUFS": -29.3
+    },
+    {
+     "file": "s2-neck/s2-neck-03.wav",
+     "take": "p1-s3281",
+     "prompt": "a long dry neck turning, stiff vertebrae creak and crack slowly, horrible, very close, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 5.084,
+     "durationSec": 0.613,
+     "clap": -0.097,
+     "snrDb": 58.4,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "s2-neck/s2-neck-04.wav",
+     "take": "p1-s3281",
+     "prompt": "a long dry neck turning, stiff vertebrae creak and crack slowly, horrible, very close, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 5.819,
+     "durationSec": 0.415,
+     "clap": -0.103,
+     "snrDb": 67.1,
+     "loudnessLUFS": -21.5
+    },
+    {
+     "file": "s2-neck/s2-neck-05.wav",
+     "take": "p0-s3281",
+     "prompt": "old dry joints and neck bones cracking slowly one after another, brittle clicks, eerie, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 3.257,
+     "durationSec": 1.03,
+     "clap": -0.144,
+     "snrDb": 48.4,
+     "loudnessLUFS": -24.3
+    },
+    {
+     "file": "s2-neck/s2-neck-06.wav",
+     "take": "p0-s3281",
+     "prompt": "old dry joints and neck bones cracking slowly one after another, brittle clicks, eerie, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3281,
+     "startSec": 5.909,
+     "durationSec": 0.221,
+     "clap": -0.175,
+     "snrDb": 37.8,
+     "loudnessLUFS": -23.8
+    }
+   ]
+  },
+  {
+   "id": "s2-floor",
+   "kind": "sfx",
+   "files": [
+    "s2-floor/s2-floor-01.wav",
+    "s2-floor/s2-floor-02.wav",
+    "s2-floor/s2-floor-03.wav",
+    "s2-floor/s2-floor-04.wav",
+    "s2-floor/s2-floor-05.wav",
+    "s2-floor/s2-floor-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "floor",
+    "creak",
+    "step"
+   ],
+   "durationSec": 0.393,
+   "prompt": [
+    "an old wooden floorboard creaks under one very slow careful tiptoe step in a silent house, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "a long quiet creak of a dry pine floorboard under a heavy person sneaking, one step at a time, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3291,
+    3291,
+    3291,
+    3291,
+    3291,
+    3291
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-floor/s2-floor-01.wav",
+     "take": "p0-s3291",
+     "prompt": "an old wooden floorboard creaks under one very slow careful tiptoe step in a silent house, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 1.929,
+     "durationSec": 0.355,
+     "clap": -0.008,
+     "snrDb": 60.8,
+     "loudnessLUFS": -20.8
+    },
+    {
+     "file": "s2-floor/s2-floor-02.wav",
+     "take": "p0-s3291",
+     "prompt": "an old wooden floorboard creaks under one very slow careful tiptoe step in a silent house, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 6.955,
+     "durationSec": 0.391,
+     "clap": -0.035,
+     "snrDb": 60.7,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "s2-floor/s2-floor-03.wav",
+     "take": "p0-s3291",
+     "prompt": "an old wooden floorboard creaks under one very slow careful tiptoe step in a silent house, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 4.203,
+     "durationSec": 0.441,
+     "clap": -0.098,
+     "snrDb": 56.2,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "s2-floor/s2-floor-04.wav",
+     "take": "p1-s3291",
+     "prompt": "a long quiet creak of a dry pine floorboard under a heavy person sneaking, one step at a time, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 2.767,
+     "durationSec": 0.394,
+     "clap": -0.134,
+     "snrDb": 40.6,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "s2-floor/s2-floor-05.wav",
+     "take": "p1-s3291",
+     "prompt": "a long quiet creak of a dry pine floorboard under a heavy person sneaking, one step at a time, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 0.395,
+     "durationSec": 0.409,
+     "clap": -0.164,
+     "snrDb": 43.3,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "s2-floor/s2-floor-06.wav",
+     "take": "p1-s3291",
+     "prompt": "a long quiet creak of a dry pine floorboard under a heavy person sneaking, one step at a time, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3291,
+     "startSec": 1.818,
+     "durationSec": 0.362,
+     "clap": -0.175,
+     "snrDb": 48.6,
+     "loudnessLUFS": -18.1
+    }
+   ]
+  },
+  {
+   "id": "s2-skirt",
+   "kind": "sfx",
+   "files": [
+    "s2-skirt/s2-skirt-01.wav",
+    "s2-skirt/s2-skirt-02.wav",
+    "s2-skirt/s2-skirt-03.wav",
+    "s2-skirt/s2-skirt-04.wav",
+    "s2-skirt/s2-skirt-05.wav",
+    "s2-skirt/s2-skirt-06.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "skirt",
+    "cloth",
+    "mother"
+   ],
+   "durationSec": 0.657,
+   "prompt": [
+    "a woman in a long cotton skirt sits down softly on the edge of a bed, gentle fabric rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+    "the rustle of a long linen skirt and apron, one soft movement, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3321,
+    3321,
+    3321,
+    3321,
+    3321,
+    3321
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-skirt/s2-skirt-01.wav",
+     "take": "p0-s3321",
+     "prompt": "a woman in a long cotton skirt sits down softly on the edge of a bed, gentle fabric rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 7.523,
+     "durationSec": 0.319,
+     "clap": -0.119,
+     "snrDb": 28.6,
+     "loudnessLUFS": -17.5
+    },
+    {
+     "file": "s2-skirt/s2-skirt-02.wav",
+     "take": "p1-s3321",
+     "prompt": "the rustle of a long linen skirt and apron, one soft movement, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 1.797,
+     "durationSec": 0.334,
+     "clap": -0.137,
+     "snrDb": 21.1,
+     "loudnessLUFS": -13.5
+    },
+    {
+     "file": "s2-skirt/s2-skirt-03.wav",
+     "take": "p1-s3321",
+     "prompt": "the rustle of a long linen skirt and apron, one soft movement, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 2.902,
+     "durationSec": 0.546,
+     "clap": -0.164,
+     "snrDb": 24.7,
+     "loudnessLUFS": -14.5
+    },
+    {
+     "file": "s2-skirt/s2-skirt-04.wav",
+     "take": "p0-s3321",
+     "prompt": "a woman in a long cotton skirt sits down softly on the edge of a bed, gentle fabric rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 5.863,
+     "durationSec": 0.769,
+     "clap": -0.173,
+     "snrDb": 27.1,
+     "loudnessLUFS": -14.9
+    },
+    {
+     "file": "s2-skirt/s2-skirt-05.wav",
+     "take": "p1-s3321",
+     "prompt": "the rustle of a long linen skirt and apron, one soft movement, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 3.495,
+     "durationSec": 0.923,
+     "clap": -0.181,
+     "snrDb": 32.8,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "s2-skirt/s2-skirt-06.wav",
+     "take": "p0-s3321",
+     "prompt": "a woman in a long cotton skirt sits down softly on the edge of a bed, gentle fabric rustle, silence between, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3321,
+     "startSec": 3.991,
+     "durationSec": 0.784,
+     "clap": -0.193,
+     "snrDb": 36.9,
+     "loudnessLUFS": -19.4
+    }
+   ]
+  },
+  {
+   "id": "s2-roll",
+   "kind": "sfx",
+   "files": [
+    "s2-roll/s2-roll-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "marble",
+    "roll"
+   ],
+   "durationSec": 1.731,
+   "prompt": [
+    "one single glass marble rolling slowly over a wooden surface and stopping, small smooth glassy rumble, close microphone, quiet room, realistic, no music, no voice",
+    "a glass marble rolls a short way inside a cloth fold and clicks against another marble, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3331
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-roll/s2-roll-01.wav",
+     "take": "p0-s3331",
+     "prompt": "one single glass marble rolling slowly over a wooden surface and stopping, small smooth glassy rumble, close microphone, quiet room, realistic, no music, no voice",
+     "seed": 3331,
+     "startSec": 2.205,
+     "durationSec": 1.731,
+     "clap": 0.158,
+     "snrDb": 55.9,
+     "loudnessLUFS": -25.1
+    }
+   ]
+  },
+  {
+   "id": "s2-sand",
+   "kind": "sfx",
+   "files": [
+    "s2-sand/s2-sand-01.wav",
+    "s2-sand/s2-sand-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "sand",
+    "hiss",
+    "bed"
+   ],
+   "durationSec": 9.5,
+   "prompt": [
+    "a steady thin stream of fine dry sand running down onto linen cloth like in an hourglass, continuous soft hiss, close microphone, quiet room, realistic, no music, no voice",
+    "fine dry sand trickling without a break onto a feather quilt, continuous delicate granular hiss, very close, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-sand/s2-sand-01.wav",
+     "take": "p0-s3101+p0-s3102",
+     "durationSec": 9.5
+    },
+    {
+     "file": "s2-sand/s2-sand-02.wav",
+     "take": "p0-s3102+p0-s3101",
+     "durationSec": 9.1
+    }
+   ]
+  },
+  {
+   "id": "s2-larks",
+   "kind": "sfx",
+   "files": [
+    "s2-larks/s2-larks-01.wav",
+    "s2-larks/s2-larks-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "birds",
+    "lark"
+   ],
+   "durationSec": 7.69,
+   "prompt": [
+    "two skylarks singing high and bright, fast clear trills without pause, early morning, no wind, close microphone, quiet room, realistic, no music, no voice",
+    "a skylark sings continuously, bright liquid trilling birdsong, clear and close, countryside dawn, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3171
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-larks/s2-larks-01.wav",
+     "take": "p1-s3171",
+     "durationSec": 7.69
+    },
+    {
+     "file": "s2-larks/s2-larks-02.wav",
+     "take": "p0-s3171+p0-s3171",
+     "durationSec": 4.93
+    }
+   ]
+  },
+  {
+   "id": "s2-sleep",
+   "kind": "sfx",
+   "files": [
+    "s2-sleep/s2-sleep-01.wav",
+    "s2-sleep/s2-sleep-02.wav",
+    "s2-sleep/s2-sleep-03.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "breath",
+    "sleep"
+   ],
+   "durationSec": 2.1,
+   "prompt": [
+    "a sleeping little girl breathing slowly and calmly through her nose, soft inhale and exhale, close microphone, quiet room, realistic, no music, no voice",
+    "slow quiet sleep breathing of a child, one breath at a time, soft air, close microphone, quiet room, realistic, no music, no voice"
+   ],
+   "seed": [
+    3251
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "replaces": null,
+   "takes": [
+    {
+     "file": "s2-sleep/s2-sleep-01.wav",
+     "take": "p0-s3251",
+     "durationSec": 2.1
+    },
+    {
+     "file": "s2-sleep/s2-sleep-02.wav",
+     "take": "p1-s3251",
+     "durationSec": 2.2
+    },
+    {
+     "file": "s2-sleep/s2-sleep-03.wav",
+     "take": "p1-s3251",
+     "durationSec": 2.1
     }
    ]
   }

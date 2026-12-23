@@ -1,0 +1,19 @@
+intended S16 ARM_RATIO mina.R only the forearm is out of the quilt, the rest lies under it
+intended S16 ARM_SHORT mina.R only the forearm is out of the quilt, the rest lies under it
+intended S16 ELBOW_UP mina.R she lies down, the arm goes up over the bed's edge and falls to the sack
+intended S16 HAND_SIZE mina.R tug pose: curled fingers round the string
+intended S22 ARM_RATIO * hers comes out of the quilt; his is a bony folded arm by design
+intended S22 ARM_SHORT mina.R comes out of the quilt
+intended S22 ELBOW_UP * hers goes over the bed's edge, his elbow stands up by design
+intended S22 ARM_POP * the yank: one pull of 5 frames, the fist comes free
+intended S22 HAND_POP * the yank: one pull of 5 frames, the fist comes free
+intended S22 HAND_SIZE mina.R a fist round the marble
+intended S23 HAND_SIZE mina.L fingers pinched on the marble
+intended S24 ARM_RATIO * his long arms: one leaves the frame at the left, one holds the sack
+intended S24 FOOT_UP sandman.leg one step, shoe drawn from the side
+intended S26 ARM_RATIO * forearms rise out of the quilt, upper arms hidden
+intended S26 HAND_SIZE * folded hands
+intended S27 ARM_RATIO * forearms rise out of the quilt, upper arms hidden
+intended S27 HAND_SIZE * folded hands
+intended S28 HAND_EDGE mina.L her hand on his cheek, the sleeve leaves at the right edge
+intended S29 ARM_SHORT * arms under the quilt
