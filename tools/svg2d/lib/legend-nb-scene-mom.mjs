@@ -56,10 +56,11 @@ const poly = (P) => "M" + P.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L") + "Z
 const T10 = { turn: 1.02, tap: 3.18 };
 function s10(x) {
   const s = x.s, t = x.t, go = x.word("L10", 9) - x.t0, S = LN.lane("EVE", t, { strokes: lerp(.4, 1, clamp(s / T10.turn)), marks: 2, wind: .15, dust: 0 });
-  const mAt = [548, 960, 205], W1 = LN.pen(S, .9999);
+  const mAt = [578, 960, 205], W1 = LN.pen(S, .9999);
   const mvm = (o) => N.chalkTeach({ a: MOM, b: ASHA, turn: T10.turn, tap: T10.tap, bx: 1.5, bz: 1.35, ...o });
   const c = cam(mvm({}).at(2.3).people[0], mAt, 8), to = onScreen(c, W1, 0), from = onScreen(c, LN.pen(S, .4), 0), f = mvm({ from, to }).at(s), [A, B] = f.people;
   if (s < T10.turn) { const p = onScreen(c, LN.pen(S, lerp(.4, 1, clamp(s / T10.turn))), 0), d = mv(Ry(-c.yaw), [-.5, .42, -.75]), l = Math.hypot(...d), w = within(A, "R", { p: p.map((v, i) => v - d[i] / l * .1), aim: d, palm: mv(Ry(-c.yaw), [-.5, -.6, -.4]), pose: "button", pole: [.7, -1, 0], tip: p }); reach(A, "R", w.p, w); f.at.chalk = p; }
+  if (A.swing?.skirt) A.swing = { ...A.swing, skirt: { ...A.swing.skirt, tw: A.swing.skirt.tw * .4 } };   // a turn on the spot, no dance
   const tp = f.at.chalk, h = solved(A).J.wristR;
   A.face = { ...A.face, expr: ex(s, [[0, "loving"], [T10.turn, "serious", .3], [2.75, "playful", .3], [3.6, "loving", .5]]), talk: x.talk("L10", t), light: -1 };
   B.face = { ...B.face, expr: ex(s, [[0, "calm"], [1.5, "nod", .4], [T10.tap, { name: "happyShut", ms: .4 }, .08], [T10.tap + .3, "nod", .3], [T10.tap + .9, "proud", .5]]), look: [tk(s, [[0, -.85], [T10.turn + .1, -.85], [T10.turn + .5, -.5]]), tk(s, [[0, -.05], [T10.turn + .1, -.05], [T10.turn + .5, -.45]])], nose: { chalk: s > T10.tap ? 1 : 0 }, light: -1 };
@@ -148,7 +149,7 @@ const lampOn = (svg) => { const id = NB.uid("y"); return `<filter id="${id}" col
 function s26(x) {
   const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: 0 });
   const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.08 * wk, wy + .82 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58) - .6 * seg(s, .95, 1.5), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
-  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 118, ang: -14, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
+  const U = NX.umbrella({ x: grip[0], y: grip[1], k: 112, ang: -27, view: "front", wet: 1, wind: .25, t }), id = NB.uid("d");
   const mt = clamp(s - .12, 0, 9), f = HG.run.at(mt), st = f.people[0], g = clamp(mt / .95), c = cam(HG.run.at(2).people[0], [lerp(330, 752, g), lerp(1120, 1046, g), lerp(300, 212, g)], 172);
   st.face = { ...st.face, talk: x.talk("L24", t) };
   const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
@@ -160,8 +161,11 @@ function s27(x) {
   const rv = HG.fear.at(s); rv.people[0].face = { ...rv.people[0].face, expr: ex(s, [[0, "serious"], [1.15, { name: "startled", mo: .02 }, .3], [2.36, "horror", .15]]), look: [tk(s, [[0, .8], [1.1, .8], [1.3, .9]]), tk(s, [[0, -.1], [1.1, -.1], [1.3, .15]])], light: -1 };
   const f = HG.hug.at(s + .5), st = f.people[0], c = cam(HG.hug.at(3).people[0], [ax, ay, ak], 172); c.y += dn * .8; st.face = { ...st.face, light: -1 };
   const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 10, bk[1] + 96], tip = [sp[5][0] - 2, sp[5][1] - 84];
-  const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.72, 1, .5]]), talk: x.talk("L25", t), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
-  return wrap({ z: lerp(1, 1.06, ease(x.u)), at: [600, 1080] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
+  const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, fing: { size: 1.42, drops: 1 }, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.62, 1, .46]]), talk: x.talk("L25", t), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
+  // chalk water runs from the finger and the palm down the green dress
+  let run = ""; for (let i = 0; i < 7; i++) { const x0 = on[0] - 92 + 30 * i + 8 * hash(i), y0 = on[1] + 44 + 10 * hash(i * 3), l = (70 + 250 * hash(i * 5 + 1)) * clamp((s - .95 - .16 * hash(i * 9)) / 1.9) ** .7, wd = 7 + 7 * hash(i * 2); if (l > 4) run += `<path d="M${r1(x0 - wd / 2)},${r1(y0)}Q${r1(x0 - wd / 3)},${r1(y0 + l * .6)} ${r1(x0 - wd * .55)},${r1(y0 + l)}a${r1(wd * .6)},${r1(wd * .75)} 0 0 0 ${r1(wd * 1.2)},0Q${r1(x0 + wd / 3)},${r1(y0 + l * .6)} ${r1(x0 + wd / 2)},${r1(y0)}Z"/>`; }
+  run = `<g fill="${M.chalkW}" opacity=".8">${run}</g>`;
+  return wrap({ z: lerp(1, 1.1, seg(s, .3, 1.5)) + .035 * ease(s / x.d), at: [175, 1230] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + run + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
 }
 
 const DRAW = { 10: s10, "12A": s12A, 18: s18, 19: s19, 20: s20, 26: s26, 27: s27, 28: s28 };
