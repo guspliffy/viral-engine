@@ -43,7 +43,32 @@ const SHEETS = {
     await sheet("props", W, y, s, 2400);
   },
 };
+// the dogs in their views' own numbers (a floor line where the set has one)
+const V = PL.VIEWS, D = (v, w = "calico") => V[v].dogs[w], fl = (hz, sky = "wallD") => `<rect x="-200" y="-200" width="1500" height="2400" fill="${M[sky]}"/><rect x="-200" y="${hz}" width="1500" height="1600" fill="${M.floor}"/>`;
+const ACTS = [
+  ["1 growl", "fire", () => fl(750, "night") + DG.calico({ act: "growl", t: 0.6, ...D("BED"), k: 6 }).svg, [0, 380, 430, 480]],
+  ["2 growl far", "fire", () => fl(560, "night") + DG.calico({ act: "growl", t: 0.32, bark: [0.25], ...D("ADA") }).svg, [0, 330, 270, 320]],
+  ["9b noses", "fire", () => fl(1500) + DG.noses({ x: 420, y: 900, w: 190, h: 900, k: 9, t: 0.4 }), [120, 600, 600, 700]],
+  ["9b Calico scared", "fire", () => fl(1100) + DG.calico({ act: "nose", scared: 1, t: 0.5, x: 420, y: 1300, k: 9, yaw: 30 }).svg, [60, 640, 760, 760]],
+  ["15c won't", "grey", () => fl(700) + DG.calico({ act: "wont", t: 0.5, ...D("WONT") }).svg, [140, 480, 860, 900]],
+  ["16b look up", "blue", () => fl(1500) + DG.calico({ act: "lookUp", t: 0.8, ...D("DOWN") }).svg, [0, 960, 860, 860]],
+  ["17 hug", "blue", () => fl(700) + DG.calico({ act: "hug", t: 0.7, ...D("HUGDOG") }).svg, [140, 760, 860, 900]],
+  ["18a pulled", "blue", () => fl(760) + DG.calico({ act: "pulled", t: 0.35, ...D("PULL") }).svg, [140, 960, 860, 760]],
+  ["18b look back", "blue", () => fl(840, "night2") + DG.calico({ act: "lookBack", t: 1.4, ...D("LOOKBACK") }).svg, [140, 860, 760, 760]],
+  ["25a joy", "gold", () => { const g = V.MORNING.dogs, L = { from: 1, col: M.cold }; return fl(860, "night") + DG.hound(1, { act: "jump", t: 0.4, collar: false, light: L, ...g.h1 }).svg + DG.hound(2, { act: "lick", t: 0.12, collar: false, light: L, ...g.h2 }).svg + DG.calico({ act: "wag", t: 0.3, collar: false, light: L, ...g.calico }).svg; }, [0, 640, 1080, 1020]],
+  ["25b sill", "gold", () => fl(700, "night") + DG.calico({ act: "stop", t: 1.5, collar: false, ...D("SILL") }).svg, [60, 380, 960, 1100]],
+  ["27 Pa's hand", "gold", () => { const d = DG.calico({ act: "pa", t: 2.6, collar: false, ...D("PADOOR") }); return fl(820, "night") + d.svg + `<circle cx="${d.at.crown[0]}" cy="${d.at.crown[1]}" r="9" fill="#0f0"/>`; }, [0, 900, 860, 860]],
+];
+SHEETS.dogs = async () => { let s = "", x = 0, y = 0; for (const [name, mood, f, vb] of ACTS) { TP.mood(mood); const h = 520, w = Math.round(h * vb[2] / vb[3]); if (x + w > 2150) { x = 0; y += h; } s += cell(x, y, w, h, f(), name, vb); x += w; } await sheet("dogs", 2150, y + 520, s, 1600); };
+SHEETS["dogs-heads"] = async () => { let s = ""; const L = [["fire", "calico", { act: "growl", t: 0.5, yaw: 40 }], ["grey", "calico", { act: "wont", t: 0.4, yaw: 0 }], ["blue", "calico", { act: "hug", t: 0.7, yaw: 30 }], ["gold", "calico", { act: "stop", t: 1.6, yaw: 10, collar: false }], ["blue", "calico", { act: "lookBack", t: 1.5, yaw: 160 }], ["gold", "h1", { act: "wag", t: 0.3, yaw: 45 }], ["fire", "h2", { act: "stand", t: 0.3, yaw: -20 }], ["blue", "calico", { act: "stand", t: 0.6, yaw: 90 }]];
+  L.forEach(([mood, who, o], i) => { TP.mood(mood); const f = (q) => (who === "calico" ? DG.calico(q) : DG.hound(+who[1], q)), h = f({ ...o, k: 15, x: 0, y: 0 }).at.head; TP.resetIds; s += cell((i % 4) * 520, Math.floor(i / 4) * 520, 520, 520, f({ ...o, k: 15, x: 258 - h[0], y: 270 - h[1] }).svg, `${who} ${o.act} ${mood}`, null, M.wallD); }); await sheet("dogs-heads", 2080, 1040, s, 1600); };
+SHEETS["dogs-motion"] = async () => { let s = "", y = 0; const row = (name, mood, t0, N, f, vb, w, h) => { TP.mood(mood); for (let i = 0; i < N; i++) { const t = t0 + i / 12; s += cell(i * w, y, w, h, fl(vb[4] ?? 900, mood === "gold" ? "night" : "wallD") + f(t), `${i ? "" : name + " "}${t.toFixed(2)}`, vb.slice(0, 4)); } y += h; };
+  row("15c step back", "grey", 0.85, 12, (t) => DG.calico({ act: "wont", t, ...D("WONT") }).svg, [230, 480, 660, 900, 700], 170, 232);
+  row("18a pulled", "blue", 0.08, 12, (t) => DG.calico({ act: "pulled", t, ...D("PULL") }).svg, [200, 1000, 860, 700, 760], 170, 138); row("18a pulled, on", "blue", 1.08, 12, (t) => DG.calico({ act: "pulled", t, ...D("PULL") }).svg, [200, 1000, 860, 700, 760], 170, 138);
+  row("18b look back", "blue", 0.42, 12, (t) => DG.calico({ act: "lookBack", t, ...D("LOOKBACK") }).svg, [240, 880, 600, 740, 840], 170, 210);
+  row("25b run in, stop", "gold", 0, 12, (t) => DG.calico({ act: "stop", t, collar: false, ...D("SILL") }).svg, [140, 380, 800, 1080, 700], 170, 230); row("25b on", "gold", 1, 9, (t) => DG.calico({ act: "stop", t, collar: false, ...D("SILL") }).svg, [140, 380, 800, 1080, 700], 170, 230);
+  row("25a jump", "gold", 0, 12, (t) => DG.hound(1, { act: "jump", t, collar: false, ...V.MORNING.dogs.h1 }).svg, [-80, 620, 760, 900, 860], 170, 202); await sheet("dogs-motion", 2040, y, s, 1600); };
 // a few things big: node props.mjs close
 SHEETS.close = async () => { TP.mood("fire"); const S = Object.fromEntries(SET().map((q) => [q[0], q])), pick = ["collars 19a", "axe 6b stuck", "feathers 22b", "spoon 8", "scrape 21a", "sack + dust 6a"]; let s = "", x = 0, y = 0; for (const n of pick) { const [a, f, vb] = S[n], h = 440, w = Math.round(h * vb[2] / vb[3]); if (x + w > 1700) { x = 0; y += h; } s += cell(x, y, w, h, f(), a, vb, M.wallD); x += w; } await sheet("props-close", 1700, y + 440, s, 1200); };
 export { SHEETS, cell, sheet, lab };
-for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
+if (process.argv[1]?.endsWith("props.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
