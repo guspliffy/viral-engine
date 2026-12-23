@@ -3,7 +3,7 @@
 //   import * as T from "./toyol.mjs";   colours from TY.M: TY.resetIds(); TY.mood(...) FIRST. Screen px. k = its head's WIDTH in px (without ears). x, y = the point between its eyes at yaw 0 (the axis it turns on).
 //   toyolHead(o) -> { back, front, at }     back = what hangs behind the head (ears; over the body), front = everything else; draw front right after back.
 //        o = { x, y, k, yaw (+ faces screen right; -88..88, every value is drawn, snap over 4 f), pitch 0..25 (down), look: [lx, ly] -1..1 (the red point),
-//              jaw 0..1 (0 = a straight slit, 1 = crop-head: chin 1.26 k under the eyes; TWO FINGERS open = .12), chinY (instead of jaw: the chin at this screen y; BED frame 0 end: 1130),
+//              jaw 0..1 (0 = a straight slit, 1 = crop-head: chin 1.26 k under the eyes; TWO FINGERS open = .2, the coins show best at .2-.3; BED frame 0 .3 -> .37), chinY (instead of jaw: the chin at this screen y; BED frame 0 end: 1130),
 //              coins 0 | 1 | 2 (they stand between the lower needles), coinUp 0..1 (comes up from behind them), coinTip 0..1 (tips over the lip; from 1 on you draw it: at.coins), glint 0..1 (light on the coin eye and the coins),
 //              cheek -1..1 (the coin bags swing), spit 0..1 (length of the thread), spitSway px, dark 0..1 (1 = ONLY the red point and the silver glint; .5 the moon finds needles and brow), t (ears hang by chain()),
 //              ears 0..1 + ceil: y (stand up and bend along a roof at y), ear: false (none), yawAt: (t) => yaw (lets the ears swing after a snap), rim, lamp (kit), seed, flat: "#hex" (bare silhouette) }
@@ -16,6 +16,12 @@
 //        armL / armR = SCREEN left / right.   at = { ...head.at, shoulderL, shoulderR, handL, handR (claw().at), kneeL, kneeR, humpTop }
 //   toyolFace(st) -> { back, head, svg, at }     FACE, PILLOW: head + bags + shoulders + hump, no arms, no legs; same st.
 //   toyolHand(st) -> { svg, at }     HAND: st = { x, y (wrist), h (px, wrist to the tips), count 0..4 (2.4 = the third finger is .4 open), ang -90, black 0..1 (1 = against the flame), gold: { side, a } , arm: [x, y] (where the forearm leaves the frame) }
+//   READY POSES (toyol-proof.mjs draws them; copy the numbers):
+//     BED 0    { x: 536, y: 800, k: 430, coat: .55, chinY: 1040 -> 1130, armL: { to: [footMom0.x - 5, footMom0.y + 95], hand: "hold", turn: 8, elbow: 1 }, armR: { to: [footMom0.x + 175, footMom0.y + 125], hand: "hold", turn: 172, elbow: 1 } }
+//     counts   armR: { to: [905, 715], hand: "count3", u: 0..1 (the last finger), turn: -80, elbowAt: [995, 1225], side: -1, size: 1.25 }      count1 -> count2 -> count3 = change the name when u is 1, then u from 0 again
+//     LAST     { ...TP.VIEWS.BED.toyLast, coat: 1, ears: 1, ceil: TP.VIEWS.BED.beamY, jaw: .3, coins: 2, glint: .9, armL: { to: [footAdiLast.x - 12, .y + 40], hand: "hold", turn: 8, elbow: .55 }, armR: { to: [footMomLast.x + 20, .y + 55], hand: "hold", turn: 172, elbow: .55 } }
+//     TENT     armL: { to: a toe, hand: "poke", turn: 55, elbow: .6 }, armR: { to: the seam, hand: "lift", turn: -125, elbow: .9 }, legs: false if the blanket hides them
+//   The feet hang in the air: the set's beds / floor cover them (ankles at footL / footR). dark on toyolFront sinks all of it; bodyDark only hump, legs, chest (default .3: they recede behind the face).
 // Pure functions of their arguments; hash seeds only.
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
@@ -112,7 +118,7 @@ export function toyolHead(o = {}) {
   const holeS = op > .02 || jaw > .005 ? `<clipPath id="${hid}"><path d="${path(hole)}"/></clipPath><path d="${path(hole)}" fill="${nt(M.mouthIn, .5)}" stroke="${E.ink}" stroke-width="${f1(lw * .8)}"/><g clip-path="url(#${hid})">${wall}${deep ? `<g opacity=".34">${deep}</g>` : ""}</g>` : "";
   const loT = row(LO, low, -1), upT = row(UP, upp, 1), spT = clamp(o.spit ?? 1), sx = P(upp(.36 * sg)[0], .312 + .1, upp(.36 * sg)[2]), sl = Math.min(.5, Math.max(0, (rimV - .44) * .8)) * spT * k, s2 = P(upp(-.7 * sg)[0], .34 + .14, upp(-.7 * sg)[2]);
   let teeth = jaw > .004 ? gum(upp, 1) + upT.map((q) => q.s).join("") + gum(low, -1) + loT.filter((q) => q.d < .55).map((q) => q.s).join("") + (ct < .5 ? coinS : "") + loT.filter((q) => q.d >= .55).map((q) => q.s).join("") : "";
-  if (sl > 4 && dk < .8) teeth += TK.spit(sx[0], sx[1], sl, k * .0085, { sway: o.spitSway ?? 0 }) + (jaw > .25 ? TK.spit(s2[0], s2[1], sl * .45, k * .005, { sway: (o.spitSway ?? 0) * .6, drop: .7 }) : "");
+  if (sl > .05 * k && dk < .8) teeth += TK.spit(sx[0], sx[1], sl, k * .0085, { sway: o.spitSway ?? 0 }) + (jaw > .25 ? TK.spit(s2[0], s2[1], sl * .45, k * .005, { sway: (o.spitSway ?? 0) * .6, drop: .7 }) : "");
   const q3 = (x, z, d) => P(x, by(d), z), lipIn = fill([q3(-.12, .27, .012), q3(-.06, .31, .03), q3(0, .322, .036), q3(.06, .315, .03), q3(.12, .325, .012), q3(.115, .33, .042), q3(.05, .325, .062), q3(-.05, .29, .062), q3(-.115, .2, .044)], nt(M.lip)) + ln([q3(-.13, .17, .05), q3(-.06, .28, .068), q3(.05, .315, .068), q3(.13, .33, .046)], .75) +
     fill([q3(-.07, .235, .088), q3(0, .28, .082), q3(.07, .3, .088), q3(.055, .29, .125), q3(-.05, .24, .128)], T.l, .7) + ln([q3(-.09, .2, .125), q3(-.075, .22, .1), q3(-.085, .19, .075)], .45) + ln([q3(.09, .3, .125), q3(.075, .3, .1), q3(.085, .315, .078)], .45) + ln([q3(-.03, .29, .118), q3(0, .3, .124), q3(.035, .33, .116)], .4) +
     [-.1, -.062, -.025, .018, .055, .092].map((x, i) => ln([q3(x, .318 - Math.abs(x) * .8, .02 + .004 * (i % 2)), q3(x * 1.04, .318 - Math.abs(x) * .8, .044 + .008 * (i % 3))], .36)).join("");

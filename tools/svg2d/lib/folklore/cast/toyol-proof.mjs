@@ -49,10 +49,10 @@ const SHEETS = {
     const pic = (f, mid = "") => f.back + f.armsBehind + f.head + f.armsFront + f.under + mid + f.over;
     const bed0 = { x: 536, y: 800, k: 430, t: 1, chinY: 1125, glint: .7, coins: 0, armL: { to: [F0.x - 5, F0.y + 95], hand: "hold", turn: 8, elbow: 1 }, armR: { to: [F0.x + 175, F0.y + 125], hand: "hold", turn: 172, elbow: 1 } };
     const L = [["key", img("key-i1-v2.jpg", 0, 0, 1080)], ["BED frame 0", pic(T.toyolFront({ ...bed0, coat: .55 }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
-      ["night 3, k 455, three", pic(T.toyolFront({ ...bed0, k: 455, coat: .65, jaw: .1, chinY: undefined, armR: { to: [905, 715], hand: "count3", turn: -80, elbowAt: [990, 1185], side: -1, size: 1.25 } }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
+      ["night 3, k 455, three", pic(T.toyolFront({ ...bed0, k: 455, coat: .65, jaw: .1, chinY: undefined, armR: { to: [905, 715], hand: "count3", turn: -80, elbowAt: [995, 1225], side: -1, size: 1.25 } }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
       ["night 5, k 470, coat .9", pic(T.toyolFront({ ...bed0, k: 470, coat: .9, jaw: 0, chinY: undefined, cheek: .5, armR: { to: [820, 1340], hand: "flat", turn: 100, elbow: .7 } }), foot(F0.x, F0.y, F0.len, 1, F0.from))],
       ["key", img("key-i7-mirrored.jpg", 0, 0, 1080)], ["LAST PICTURE k 500", pic(T.toyolFront({ ...VB.toyLast, t: 1, coat: 1, ears: 1, ceil: VB.beamY, jaw: .3, coins: 2, glint: .9, armL: { to: [FA.x - 12, FA.y + 40], hand: "hold", turn: 8, elbow: .55 }, armR: { to: [FM.x + 20, FM.y + 55], hand: "hold", turn: 172, elbow: .55 } }), foot(FA.x, FA.y, FA.len, -1, FA.from) + foot(FM.x, FM.y, FM.len, 1, FM.from))],
-      ["key", img("key-I4-v1.jpg", 0, 0, 1080)], ["TENT", pic(T.toyolFront({ x: 540, y: 800, k: 430, t: 1, coat: .8, jaw: .5, glint: .6, legs: true, armL: { to: [430, 1360], hand: "poke", turn: 55, elbow: 1 }, armR: { to: [775, 330], hand: "lift", turn: -125, elbow: .9, side: 1 }, lamp: { side: 0, a: .4 } }))]];
+      ["key", img("key-I4-v1.jpg", 0, 0, 1080)], ["TENT", pic(T.toyolFront({ x: 540, y: 800, k: 430, t: 1, coat: .8, jaw: .5, glint: .6, legs: true, armL: { to: [430, 1360], hand: "poke", turn: 55, elbow: .6 }, armR: { to: [775, 330], hand: "lift", turn: -125, elbow: .9, side: 1 }, lamp: { side: 0, a: .4 } }))]];
     L.forEach(([n, g], i) => { const b = n === "key" ? "#000" : undefined; s += cell((i % 4) * w, Math.floor(i / 4) * h, w, h, g, n, V, b); if (process.env.KB) console.log(n, Math.round(g.length / 1024) + " KB"); });
     await sheet("toy-front", 1600, 2 * h, s);
   },
@@ -81,7 +81,7 @@ const MO = [
   ["TENT", full, TENT],
 ];
 // ---- the gate board: node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/toyol-proof.mjs   (headcheck.mjs the same)
-const G = [["BED1", 1, MO[0][2]], ["SNAP", 1, MO[1][2]], ["THREE", 1, (t) => bed({ t, k: 455, coat: .65, jaw: .1, armR: { to: [905, 715], hand: "count3", u: lin(t, .2, .5), turn: -80, elbowAt: [990, 1185], side: -1, size: 1.25 } })], ["FIVE", 1, (t) => bed({ t, k: 470, coat: .9, armR: { to: [820 + 60 * t, 1340], hand: "flat", turn: 100, elbow: .7 } })], ["LAST", 1, (t) => LAST({ t, jaw: .3 - .1 * t })], ["TENT", 1, TENT], ["HAND", 1, (t) => T.toyolHand({ count: 4 * t })], ["FACE", 1, (t) => T.toyolFace({ x: 540, y: 700, k: 860, t, jaw: .2 * t })]];
+const G = [["BED1", 1, MO[0][2]], ["SNAP", 1, MO[1][2]], ["THREE", 1, (t) => bed({ t, k: 455, coat: .65, jaw: .1, armR: { to: [905, 715], hand: "count3", u: lin(t, .2, .5), turn: -80, elbowAt: [995, 1225], side: -1, size: 1.25 } })], ["FIVE", 1, (t) => bed({ t, k: 470, coat: .9, armR: { to: [820 + 60 * t, 1340], hand: "flat", turn: 100, elbow: .7 } })], ["LAST", 1, (t) => LAST({ t, jaw: .3 - .1 * t })], ["TENT", 1, TENT], ["HAND", 1, (t) => T.toyolHand({ count: 4 * t })], ["FACE", 1, (t) => T.toyolFace({ x: 540, y: 700, k: 860, t, jaw: .2 * t })]];
 let gt = 0; export const TIMELINE = G.map(([id, l]) => ({ id, at: gt, end: (gt += l) })), DUR = gt;
 export function draw(t) { TY.resetIds(); TY.mood("lamp"); const i = Math.max(0, TIMELINE.findIndex((q) => t >= q.at && t < q.end)), f = G[i][2](t - TIMELINE[i].at); return `<svg viewBox="0 0 1080 1920">${TY.defs()}${typeof f === "string" ? f : f.svg}</svg>`; }
 if (process.argv[1]?.endsWith("toyol-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
