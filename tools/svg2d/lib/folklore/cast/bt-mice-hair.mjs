@@ -10,7 +10,7 @@ const hull = (P) => { const Q = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]
 const thin = (P, d) => P.filter((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > d; });
 export function bob(S, o, k, detail) {
   const sw = clamp(o.sway ?? 0, -1, 1), W = lw(k), sd = o.seed ?? 1, hair = mix(M.hair, "#17152a", 0.55), dark = mix(M.hairS, "#0c0b1a", 0.5), sheen = mix(M.sheen, M.iceD, 0.25), V = [-0.5, -0.42, -0.3, -0.12, 0.08, 0.26];
-  const L = LOCKS.map((c) => {
+  const only = o.hair === "mask", L = LOCKS.filter((c) => !only || c.fr || c.i === 10 || c.i === 11).map((c) => {
     const v0 = -0.505, len = c.tip - v0, a = c.s * D, flare = c.fr ? 0 : 0.05, zz = S.shell(a, lerp(v0, c.tip, 0.7))[2];
     const pt = (u, e) => { const v = v0 + len * u, w = c.hw * D * (1.06 - 0.3 * ss(0.68, 1, u)), q = S.shell(a + e * w + c.lean * D * 0.35 * u * u, v + (u > 0.9 ? 0.012 * e * Math.sign(c.lean) : 0), 1 + flare * ss(0.4, 1, u) * (0.6 + 0.7 * hash(c.i * 1.7)) + (c.fr ? 0.012 : 0)); return [q[0] + sw * k * 0.055 * u * u * (c.fr ? 0.5 : 1), q[1], q[2]]; };
     const us = c.fr ? [0, 0.16, 0.36, 0.6, 0.82] : [0, 0.1, 0.24, 0.45, 0.68, 0.86], x2 = (p) => [p[0], p[1]], P = [...us.map((u) => x2(pt(u, -1))), [...x2(pt(1, -0.9)), 1], [...x2(pt(1.012, 0.75)), 1], ...us.slice().reverse().map((u) => x2(pt(u, 1)))];
@@ -20,8 +20,9 @@ export function bob(S, o, k, detail) {
   const ring = []; for (let i = 0; i < 40; i++) for (const v of [...V, 0.35]) { const q = S.shell(i / 40 * 2 * PI, v); ring.push([q[0] + sw * k * 0.055 * ss(-0.4, 0.4, v) ** 2, q[1]]); }
   const sil = thin(hull(ring), 0.03 * k), md = path(sil), far = L.filter((l) => l.Z <= -0.04), near = L.filter((l) => l.Z > -0.04).sort((a, b) => (a.c.fr ? 1 : 0) - (b.c.fr ? 1 : 0) || a.Z - b.Z), fd = far.map((l) => l.d).join("");
   const back = `<path d="${md}${fd}" fill="${dark}" stroke="${E.ink}" stroke-width="${R1(W * 2)}" stroke-linejoin="round"/>` + fillP(md, dark) + fillP(fd, dark);
+  void 0;
   // the cap over the forehead, then the locks
-  const cap = []; for (let i = 0; i < 36; i++) for (const v of [-0.505, -0.46, -0.38, -0.28, -0.2]) { const q = S.shell(i / 36 * 2 * PI, v); if (q[2] > -0.02) cap.push([q[0], q[1]]); } const cd = path(thin(hull(cap), 0.03 * k));
+  const cap = []; for (let i = 0; i < 36; i++) for (const v of [-0.505, -0.46, -0.38, -0.28, -0.2]) { const a = i / 36 * 2 * PI, q = S.shell(a, v); if (q[2] > -0.02 && (!only || Math.cos(a) > 0.2)) cap.push([q[0], q[1]]); } const cd = path(thin(hull(cap), 0.03 * k));
   const nd = near.map((l) => l.d).join(""); let f = `<path d="${cd}${nd}" fill="${hair}" stroke="${E.ink}" stroke-width="${R1(W * 1.7)}" stroke-linejoin="round"/>` + fillP(cd, hair), sleeve = "", iceE = "", iceW = "", ic = "", icL = "", sh = "", sh2 = "", fro = "", dots = "";
   for (const l of near) {
     const { pt, c, i } = l, on = ss(-0.04, 0.1, l.Z); f += `<path d="${l.d}" fill="${hair}" stroke="${dark}" stroke-width="${R1(W * 0.62)}" stroke-linejoin="round"/>`; const q = (u, e) => { const p = pt(u, e); return [p[0], p[1]]; };
@@ -38,7 +39,7 @@ export function bob(S, o, k, detail) {
   f = (ic ? `<path d="${ic}" fill="${M.iceL}" stroke="${E.ink}" stroke-width="${R1(W * 1.1)}" stroke-linejoin="round"/>` + fillP(ic, M.iceL) + line(icL, Math.max(1, W * 0.3), "#ffffff") : "") + f + fillP(sh, sheen, 0.95) + line(sh2, Math.max(1, k * 0.008), sheen, 0.75) + line(fro, Math.max(1.2, k * 0.007), M.ice, 0.8) + fillP(sleeve, mix(M.iceD, M.ice, 0.35), 0.9) + line(iceE, Math.max(1.2, k * 0.011), M.iceDD, 0.6) + line(iceW, Math.max(1.4, k * 0.012), M.iceLL) + fillP(dots, M.iceLL, 0.85);
   f += snowCrown(S, k, clamp(o.snow ?? 1), sd, W);
   if (o.rim && (o.rim.a ?? 1) > 0.02) { const s = o.rim.side ?? 1, c = sil.reduce((a, p) => a + p[0], 0) / sil.length, R = sil.filter((p) => (p[0] - c) * s > 0.3 * k).sort((a, b) => a[1] - b[1]); if (R.length > 2) f += brush(R.map((p) => [p[0] - s * 0.008 * k, p[1]]), Math.max(4, k * 0.014), o.rim.col ?? E.moonRim, o.rim.a ?? 1); }
-  return { back, front: f, sil };
+  return { back: only ? "" : back, front: f, sil };
 }
 // heavy snow on the crown: soft lobes hang down between the locks
 function snowCrown(S, k, amt, sd, W) {

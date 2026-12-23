@@ -70,7 +70,7 @@ export function snowFace(o) {
   const k = o.k, e = exprOf(o.expr), t = o.t ?? 0, sd = o.seed ?? 1, S = space(o), W = lw(k), detail = k > 330 ? 1 : k > 170 ? 0.7 : 0.35; S.cr0 = Math.cos((o.roll ?? 0) * D); S.sr0 = Math.sin((o.roll ?? 0) * D); S.yawR = (o.yaw ?? 0) * D;
   const F = (x, y, dz) => { const q = S.face(x, y, dz); return [q[0], q[1]]; }, FL = (L, dz) => L.map((p) => p[2] ? [...F(p[0], p[1], dz), 1] : F(p[0], p[1], dz)), eyesOn = clamp(o.eyes ?? 1), warm = clamp(o.warm ?? 0), yawA = Math.abs(((((o.yaw ?? 0) + 180) % 360) + 360) % 360 - 180), hasHair = o.hair !== false, shd = o.shade ?? 1;
   const at = { crown: S.P(0, -0.5, 0).slice(0, 2), chin: S.P(0, 0.5, 0.2).slice(0, 2), mouth: F(0, 0.36), eyeL: F(-0.165, 0.065), eyeR: F(0.165, 0.065), cheekL: F(-0.24, 0.2), cheekR: F(0.24, 0.2), neckTop: S.P(0, 0.42, -0.06).slice(0, 2) };
-  logHead?.({ owner: o.owner ?? "mio", x: o.x, y: o.y, r: k / 2, headH: k, yaw: o.yaw ?? 0 });
+  { const nt = at.neckTop, bs = o.neckBase ?? S.P(0, 0.74, -0.08).slice(0, 2); if (o.log !== false) logHead({ owner: o.owner ?? "mio", head: [o.x, o.y], rot: o.roll ?? 0, headH: k, headW: 0.8 * k, jaw: nt, neckTop: nt, neckBase: bs, k: 1, view: Math.abs(o.yaw ?? 0) < 60 ? "front" : Math.abs(o.yaw ?? 0) < 115 ? "side" : "back", hidden: true }); }
   let back = "", front = "";
   const HB = hasHair ? bob(S, o, k, detail) : null; if (HB) back += HB.back;
   if (yawA < 118) {
