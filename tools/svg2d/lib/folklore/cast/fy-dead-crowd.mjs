@@ -19,23 +19,23 @@ export const fogBand = (t, y, h, a, seed = 1, x0 = -80, x1 = 1160) => { const n 
 // ================= the ring (view ABOVE) =================
 // head centres measured from key-I1 (x 1080 / 756); hands = indices of FP.RING
 const FIRST = [
-  { x: 112, y: 552, k: 167, yaw: 26, pitch: -20, roll: 6, v: 0, tilt: -14, arms: [[0, 1, 0.8]] },
-  { x: 86, y: 846, k: 168, yaw: 34, pitch: -24, roll: 10, v: 2, tilt: -20, arms: [[1, 1, 0.82], [2, -1, 0.86]] },
-  { x: 116, y: 1210, k: 174, yaw: 74, pitch: -36, roll: 12, v: 1, view: "back", tilt: 16, net: -1, float: false, base: [96, 1335], arms: [[3, 1, 0.92]] },
-  { x: 188, y: 1562, k: 214, yaw: 8, pitch: -14, roll: 214, v: 3, view: "back", tilt: 30, net: -1, base: [196, 1556], arms: [[4, -1, 0.8], [5, 1, 0.8]] },
-  { x: 962, y: 536, k: 167, yaw: -26, pitch: -20, roll: -6, v: 4, tilt: 14, arms: [[6, -1, 0.8]] },
-  { x: 1008, y: 834, k: 168, yaw: -34, pitch: -24, roll: -10, v: 5, tilt: 20, arms: [[7, -1, 0.82], [8, 1, 0.86]] },
-  { x: 978, y: 1214, k: 174, yaw: -72, pitch: -36, roll: -12, v: 2, view: "back", tilt: -16, net: 1, float: false, base: [996, 1338], arms: [[9, -1, 0.92]] },
-  { x: 886, y: 1566, k: 214, yaw: -8, pitch: -14, roll: -214, v: 1, view: "back", tilt: -30, net: 1, base: [880, 1560], arms: [[10, 1, 0.8], [11, -1, 0.8]] },
-  { x: 540, y: 1792, k: 214, yaw: 0, pitch: -12, roll: 180, v: 4, view: "back", tilt: 0, base: [540, 1800], arms: [] },
+  { x: 108, y: 556, k: 170, yaw: 27, pitch: -20, roll: 7, v: 0, tilt: -14, arms: [[0, 1]] },
+  { x: 90, y: 852, k: 170, yaw: 32, pitch: -22, roll: 10, v: 2, tilt: -20, arms: [[1, 1], [2, -1]] },
+  { x: 118, y: 1222, k: 180, yaw: 60, pitch: -34, roll: 20, v: 4, view: "back", tilt: 16, net: -1, float: false, base: [84, 1345], turn: 20, arms: [[3, 1], [4, -1]], grav: [-0.5, 0.86] },
+  { x: 188, y: 1562, k: 218, yaw: 8, pitch: -12, roll: 214, v: 3, view: "back", tilt: 30, net: -1, base: [186, 1576], arms: [[5, 1]], grav: [-0.45, 0.9] },
+  { x: 968, y: 540, k: 170, yaw: -27, pitch: -20, roll: -7, v: 4, tilt: 14, arms: [[6, -1]] },
+  { x: 1002, y: 838, k: 170, yaw: -32, pitch: -22, roll: -10, v: 5, tilt: 20, arms: [[7, -1], [8, 1]] },
+  { x: 968, y: 1226, k: 180, yaw: -60, pitch: -34, roll: -20, v: 2, view: "back", tilt: -16, net: 1, float: false, base: [1000, 1348], turn: -20, arms: [[9, -1], [10, 1]], grav: [0.5, 0.86] },
+  { x: 886, y: 1566, k: 218, yaw: -8, pitch: -12, roll: -214, v: 5, view: "back", tilt: -30, net: 1, base: [890, 1580], arms: [[11, -1]], grav: [0.45, 0.9] },
+  { x: 540, y: 1788, k: 214, yaw: 0, pitch: -10, roll: 180, v: 0, view: "back", tilt: 0, base: [540, 1810], arms: [] },
 ];
-const SECOND = [{ x: 556, y: 232, k: 132, yaw: 0, v: 0 }, { x: 262, y: 372, k: 132, yaw: 18, v: 3 }, { x: 408, y: 298, k: 132, yaw: 10, v: 5 }, { x: 700, y: 300, k: 130, yaw: -12, v: 1 }, { x: 908, y: 338, k: 134, yaw: -20, v: 2 }];
+const SECOND = [{ x: 556, y: 232, k: 134, yaw: 0, v: 0 }, { x: 262, y: 372, k: 134, yaw: 19, v: 3 }, { x: 408, y: 298, k: 132, yaw: 11, v: 5 }], ROW2 = [[0, 556, 232, false], [1, 262, 372, false], [2, 408, 298, false], [2, 698, 296, true], [1, 906, 340, true]];
 const FAR1 = [[82, 266, 105, 14, 0], [288, 222, 106, 10, 1], [818, 226, 108, -12, 1], [1040, 264, 108, -14, 0]];
 const FAR2 = [[176, 132, 84, 8, 0], [326, 80, 70, 4, 1], [440, 126, 86, 4, 1], [650, 168, 66, -3, 0], [756, 118, 80, -6, 1], [958, 136, 84, -9, 0]];
 const boatHalf = (y) => { const a = y < 1000 ? (1000 - y) / 520 : (y - 1000) / 545; return 259 * Math.pow(Math.max(0, 1 - Math.pow(clamp(a), 2.1)), 0.72); };
 export function ringHand(i, st = {}) {   // wrist + pose of hand i for a state
   const R = FP.RING[i], a = R.ang * D, dir = [Math.cos(a), Math.sin(a)], reach = st.reach ?? 0.4, near = ease(st.near ?? 0), c = [538, 985], to = [c[0] - R.x, c[1] - R.y], l = Math.hypot(...to), step = (reach - 0.4) * 138;
-  let p = [R.x + dir[0] * step, R.y + dir[1] * step]; const gap = Math.max(0, Math.min(l - 215 - Math.max(0, step), 95)) * near; p = [p[0] + to[0] / l * gap, p[1] + to[1] / l * gap];
+  let p = [R.x + dir[0] * step, R.y + dir[1] * step]; const gap = Math.max(0, Math.min(l - 215 - Math.max(0, step), i % 6 === 5 ? 46 : 66)) * near; p = [p[0] + to[0] / l * gap, p[1] + to[1] / l * gap];
   const k = (st.k ?? 168) * R.s, g = ease(st.grab ?? 0); if (g > 0) { const sx = R.x < 538 ? -1 : 1, y0 = R.y + (i % 6 === 5 ? 26 : 0), rim = [538 + sx * boatHalf(y0) * 0.94, y0], ga = R.ang, h = hand("rim", { x: 0, y: 0, k, ang: ga, side: sx < 0 ? 1 : -1 }).at.grip; p = l2(p, [rim[0] - h[0], rim[1] - h[1] + (st.press ?? 10) * g], g); }
   return { p, k, ang: R.ang, cord: !!R.cord };
 }
@@ -47,13 +47,15 @@ export function ring(t = 0, st = {}) {
   behind += `<defs>${[...Z2, ...Z1].map((q) => q.def).join("")}</defs>` + FAR2.map(([x, y, k, yaw, v]) => useAt(Z2[v], x + sw * 0.5, y, k / 84, yaw < 0)).join("") + fogBand(t, 330, 60, 0.3, 3) + FAR1.map(([x, y, k, yaw, v]) => useAt(Z1[v], x + sw * 0.7, y, k / 106, yaw < 0)).join("") + fogBand(t, 420, 46, 0.24, 8);
   const cL = [538, 900];
   const man = (m, i, row2) => { if (wo.has(i)) return; const h = { ...m, x: m.x + sw, y: m.y + 2 * breathe, roll: (m.roll ?? 0) + 1.2 * breathe }, lv = [cL[0] - m.x, cL[1] - m.y], ll = Math.hypot(...lv); at.heads[i] = [h.x, h.y];
-    const arms = (m.arms ?? []).map(([n, side, len], j) => { const q = ringHand(n, st), p = [q.p[0] + sw * 0.35 * (1 - g), q.p[1]], tu = st.turnUp, isC = FP.RING[n].cord, cd = isC && cord !== "none" ? (cord === "half" ? { half: true } : { half: false }) : undefined; at.hands[n] = p;
+    const arms = (m.arms ?? []).map(([n, side]) => { const q = ringHand(n, st), p = [q.p[0] + sw * 0.35 * (1 - g), q.p[1]], tu = st.turnUp, isC = FP.RING[n].cord, cd = isC && cord !== "none" ? (cord === "half" ? { half: true } : { half: false }) : undefined; at.hands[n] = p;
       const pose = g > 0 ? { pose: tu === undefined ? "askTop" : "turn", turn: tu, to2: "rim", u: g } : tu !== undefined ? { pose: "turn", turn: turn10(tu) } : { pose: "askTop" };
       const lx = [Math.cos(q.ang * D), Math.sin(q.ang * D)]; shadow += `<path d="${pathS(tubePts([-0.7, -0.35, 0, 0.3, 0.62].map((d) => [p[0] + lx[0] * d * q.k + 10 * (1 - g), p[1] + lx[1] * d * q.k + 34 * (1 - g * 0.7)]), (u) => q.k * (0.11 + 0.1 * u), { tip: true }))}"/>`;
-      return { side, to: p, len, hk: q.k, ang: q.ang, thumb: p[0] < 538 ? 1 : -1, cord: cd, name: `h${n}`, cut: 0.22, patch: n % 4 === 1 ? 2 : undefined, ...pose }; });
+      return { side, to: p, rest: ringHand(n, { reach: 0.4 }).p, hk: q.k, ang: q.ang, thumb: p[0] < 538 ? 1 : -1, cord: cd, name: `h${n}`, slack: n % 6 === 5 ? 0.2 : 0.36, cut: 0.22, patch: n % 4 === 1 ? 2 : undefined, ...pose }; });
     const b = deadBust({ ...h, k: m.k, base: m.base ? [m.base[0] + sw * 0.8, m.base[1]] : undefined, t, jaw: jaw * (0.9 + 0.2 * hash(i + 3)), look: lookAt(h, look), light: [lv[0] / ll, lv[1] / ll], shells: sy, arms, rim: !row2 && i % 9 !== 8 && (i % 4 < 2) ? { side: m.x < 538 ? 1 : -1, col: E.rimLamp, a: 0.85 } : undefined, owner: row2 ? undefined : `dead${i}`, wl: row2 ? 1.5 : m.view === "back" ? 1.9 : 1.62, rings: row2 ? false : true });
     behind += b.back; front += b.front; };
-  SECOND.forEach((m, i) => man({ ...m, pitch: -14, tilt: m.x < 538 ? -4 : 4, neck: 0.5 }, 9 + i, true)); FIRST.forEach((m, i) => man(m, i, false));
+  { // second row: three drawings, two of them mirrored on the other side (all alike)
+    const two = SECOND.map((m) => ({ ...m, id: FY.uid("z"), svg: deadBust({ ...m, x: 0, y: 0, t, jaw: jaw * 1.02, pitch: -14, tilt: m.yaw ? -4 : 0, neck: 0.5, roll: 1.2 * breathe, look: lookAt({ ...m, roll: 0 }, look), light: [m.yaw ? 0.5 : -0.4, 0.8], shells: sy, wl: 1.5, rings: false, patches: [[0.5, 0.9, 1]] }).back }));
+    behind += `<defs>${two.map((q) => `<g id="${q.id}">${q.svg}</g>`).join("")}</defs>`; ROW2.forEach(([n, x, y, f], i) => { if (wo.has(9 + i)) return; at.heads[9 + i] = [x + sw, y]; behind += useAt(two[n], x + sw * 0.9, y + 2 * breathe, 1, f); }); } FIRST.forEach((m, i) => man(m, i, false));
   const cid = FY.uid("c"), hull = [0.02, 0.12, 0.3, 0.5, 0.7, 0.88, 0.98].map((u) => 480 + 1062 * u); front = `<clipPath id="${cid}"><path d="${path([[538, 474], ...hull.map((y) => [538 + boatHalf(y), y]), [538, 1546], ...hull.reverse().map((y) => [538 - boatHalf(y), y])])}"/></clipPath><g clip-path="url(#${cid})" fill="${M.hole}" opacity=".3">${shadow}</g>` + front;
   return { behind, front, at };
 }

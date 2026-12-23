@@ -20,7 +20,7 @@ export const MEN = [
 const JD = 0.24;
 export const NOSE = [[-0.022, -0.21, 0.01], [0.022, -0.21, 0.01], [-0.024, -0.12, 0.04], [0.024, -0.12, 0.04], [-0.032, -0.045, 0.1], [0.032, -0.045, 0.1], [0, -0.024, 0.128], [-0.056, -0.02, 0.022], [0.056, -0.02, 0.022], [-0.048, 0.008, 0.02], [0.048, 0.008, 0.02], [0, 0.018, 0.05]];
 export function solid(o = {}) {
-  const man = MEN[(o.v ?? 0) % MEN.length], yaw = (o.yaw ?? 0) * D, pit = (o.pitch ?? 0) * D, rol = (o.roll ?? 0) * D, k = o.k ?? 300, X0 = o.x ?? 540, Y0 = o.y ?? 960, jaw = clamp(o.jaw ?? 0.75, 0, 1.1), W = man.w;
+  const man = MEN[(o.v ?? 0) % MEN.length], yaw = (o.yaw ?? 0) * D, pit = (o.pitch ?? 0) * D, rol = (o.roll ?? 0) * D, k = o.k ?? 300, X0 = o.x ?? 540, Y0 = o.y ?? 960, jaw = clamp(o.jaw ?? 0.75, 0, 1.1), W = man.w * (o.wide ?? 1);
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), cr = Math.cos(rol), sr = Math.sin(rol);
   const drop = (y) => (jaw - 1) * JD * sm(-0.03, 0.5, y), matY = (Y) => { let a = -0.1, b = 0.5; for (let i = 0; i < 12; i++) { const c = (a + b) / 2; if (c + drop(c) < Y) a = c; else b = c; } return (a + b) / 2; }, jx = (y) => man.jx * jaw * sm(0.08, 0.4, y);
   const ring = (y) => { y = clamp(y, -0.5, 0.5); let i = 0; while (i < RINGS.length - 2 && RINGS[i + 1][0] < y) i++; const a = RINGS[i], b = RINGS[i + 1], u = (y - a[0]) / (b[0] - a[0]), r = a.map((v, j) => lerp(v, b[j], u)); r[1] = (r[1] - man.cheek * Math.exp(-(((y - 0.13) / 0.075) ** 2))) * W; return r; };
@@ -50,9 +50,10 @@ export function hull(P) { const Q = [...P].sort((a, b) => a[0] - b[0] || a[1] - 
 // ---------- pens: every colour is one path
 // a light closed curve for small figures (through the middles of the edges): a third of the bytes
 const g1 = (v) => { const q = f1(v); return q[0] === "-" ? q : " " + q; };
-export function pathS(P) {
-  const N = P.length, r = (v) => Math.round(v * 10) / 10, mid = (i) => { const a = P[(i + N) % N], b = P[(i + 1) % N]; return [r((a[0] + b[0]) / 2), r((a[1] + b[1]) / 2)]; };
-  let c = mid(-1), d = `M${f1(c[0])}${g1(c[1])}`; for (let i = 0; i < N; i++) { const m = mid(i), p = P[i]; d += "q" + (g1(p[0] - c[0]) + g1(p[1] - c[1]) + g1(m[0] - c[0]) + g1(m[1] - c[1])).trimStart(); c = m; } return d + "Z";
+export function pathS(P) {   // every middle is chosen so that the next corner is the mirror of the last one: "t" needs only two numbers and nothing drifts
+  const N = P.length, r = (v) => Math.round(v * 10) / 10; let c = [r(P[0][0]), r(P[0][1])]; const c0 = c, z = P[N - 1], m0 = [r((z[0] + c[0]) / 2), r((z[1] + c[1]) / 2)]; let m = m0, d = `M${f1(m[0])}${g1(m[1])}`;
+  for (let i = 0; i < N; i++) { const p = i < N - 1 ? P[i + 1] : c0, q = i === N - 1 ? m0 : [r((c[0] + p[0]) / 2), r((c[1] + p[1]) / 2)]; d += i === 0 || i === N - 1 ? "q" + (g1(c[0] - m[0]) + g1(c[1] - m[1]) + g1(q[0] - m[0]) + g1(q[1] - m[1])).trimStart() : (i === 1 ? "t" : "") + (i === 1 ? (g1(q[0] - m[0]) + g1(q[1] - m[1])).trimStart() : g1(q[0] - m[0]) + g1(q[1] - m[1])); if (i < N - 1) c = i === N - 2 ? [p[0], p[1]].map(r) : [2 * q[0] - c[0], 2 * q[1] - c[1]]; m = q; }
+  return d + "Z";
 }
 // lite = small figures: light curves, a line = a lens of few points
 export function pens(lite = false) {
@@ -94,7 +95,7 @@ export function deadHead(o = {}) {
   const G = solid(o), { man, k, F, S, P3, jaw } = G, far = o.far ?? 0, big = !far && (o.close ?? k > 330), t = o.t ?? 0, seed = o.seed ?? 1, w = o.lw ?? (far ? Math.max(2, k * 0.014) : lineW(k)), c = skinOf(man, far), v = (o.v ?? 0) % MEN.length;
   const own = !o.shells && !far, sy = o.shells ?? (far ? null : shells()), light = o.light ?? (o.rim ? [o.rim.side, -0.5] : [-0.5, -0.8]), sh = o.shade ?? (light[0] * G.dir[0] + light[1] * G.dir[1] > 0 ? -1 : 1);
   const FF = (A, s = 1, l = 0) => A.map((p) => F(p[0] * s, p[1], l)), yw = G.yaw, near = yw === 0 ? 0 : yw > 0 ? -1 : 1, iw = w * (big ? 0.55 : 0.6), g = o.grav ?? [0, 1];
-  const N = far === 2 ? 26 : far ? 32 : big ? 72 : 46, OUT = G.outline(N), od = (big ? path : pathS)(OUT), id = FY.uid("h");
+  const N = far === 2 ? 26 : far ? 32 : big ? 72 : 40, OUT = G.outline(N), od = (big ? path : pathS)(OUT), id = FY.uid("h");
   const eyeC = 0.134, eyeY = -0.168;
   let back = "", front = own ? sy.defs : "";
   const lite = !big, B = pens(lite), Q = pens(lite);
@@ -106,10 +107,12 @@ export function deadHead(o = {}) {
     pen.line(q, ww * k, col, { a: a0, b: 0.75, st: 1 }); return q; };
   if (hang) { const nL = far ? 3 : big ? 9 : 5; for (const s of [-1, 1]) { const qs = []; for (let i = 0; i < nL; i++) { const u = i / (nL - 1), h = hash(seed + i * 3 + s + v), a = [s * lerp(80, 150, u), lerp(-0.34, -0.1, u) + 0.05 * h, hang * (0.55 + 0.6 * h), (long ? 0.13 : 0.085) * (1 - 0.35 * u) * (far ? 1.5 : 1), seed * 3 + i * 5 + s + v * 11]; if (!far) qs.push(a); lock(...a, B, c.hair, 0.06 - 0.03 * u); }
       qs.forEach((a, i) => { if (big || i < 3) lock(a[0], a[1], a[2] * 0.85, big ? 0.011 : 0.016, a[4], B, c.hairL, 0.068 - 0.03 * i / nL, 0.3); }); if (big) for (let i = 0; i < 5; i++) lock(s * (76 + i * 9), -0.36 + i * 0.05, hang * (0.5 + 0.5 * hash(i + s + 4)), 0.016, seed + i * 7 + s, B, c.hair, 0.1, 0.2); } }
+  if (man.hair !== "bald" && G.down[0] * g[0] + G.down[1] * g[1] < -0.1 && !far) { // head over: the hair falls away from the crown in wet points
+    const n = big ? 13 : 8; for (const pass of [0, 1]) for (let i = 0; i < n; i++) { if (pass && i % 2) continue; const h = hash(seed + i * 3 + v), a = S(lerp(-86, 86, i / (n - 1)), -0.36 - 0.07 * h, -0.01), l = (0.24 + 0.2 * h) * k * (pass ? 0.8 : 1), x = (i / (n - 1) - 0.5) * 0.5 * G.dir[0], sw = 0.03 * Math.sin(t * 1.5 + i); B.line([a, [a[0] + (g[0] * 0.5 + x * 0.5) * l, a[1] + g[1] * 0.5 * l + 0], [a[0] + (g[0] + x + sw) * l, a[1] + g[1] * l]], (pass ? 0.012 : 0.12) * k, pass ? c.hairL : c.hair, { a: pass ? 0.3 : 0, b: 0.8 }); } }
   if (man.hair === "knot") { const a = P3(0.02, -0.47, -0.16), b = P3(0.1, -0.56, -0.2), e = P3(0.2, -0.5, -0.18), q = [e[0] + g[0] * 0.12 * k, e[1] + g[1] * 0.12 * k]; B.line([a, b, e, q], 0.1 * k + w * 2, E.ink, { a: 0, b: 0.3, st: 2 }); B.line([a, b, e, q], 0.1 * k, c.hair, { a: 0, b: 0.3, st: 2 }); if (!far) B.line([a, b, e], 0.016 * k, c.hairL); const z = P3(0.05, -0.515, -0.17); B.fill(oval(z[0], z[1], 0.055 * k, 0.03 * k, 7), far ? c.d : M.dropeD); }
   const nearS = near || -sh;
   // ---- ears
-  const ear = (s) => { const nr = s === nearS, e = (u, y) => P3(s * ((0.236 + 0.066 * u) * man.w), -0.035 + y, -0.06 - 0.085 * u), O = [e(0.0, -0.06), e(0.35, -0.1), e(0.85, -0.092), e(1.08, -0.045), e(0.98, 0.02), e(0.68, 0.065), e(0.52, 0.12), e(0.2, 0.135), e(0, 0.09)], col = s === sh ? c.s : c.f; let r = `<path d="${path(O, false)}" fill="${col}" stroke="${c.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>`;
+  const ear = (s) => { const nr = s === nearS, e = (u, y) => P3(s * ((0.236 + 0.066 * u) * man.w * (o.wide ?? 1)), -0.035 + y, -0.06 - 0.085 * u), O = [e(0.0, -0.06), e(0.35, -0.1), e(0.85, -0.092), e(1.08, -0.045), e(0.98, 0.02), e(0.68, 0.065), e(0.52, 0.12), e(0.2, 0.135), e(0, 0.09)], col = s === sh ? c.s : c.f; let r = `<path d="${path(O, false)}" fill="${col}" stroke="${c.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/>`;
     if (!far) { const q = pens(lite); q.fill([e(0.3, -0.058), e(0.74, -0.06), e(0.8, -0.01), e(0.52, 0.045), e(0.34, 0.05), e(0.22, 0.01)], s === sh ? c.d : mix(c.s, c.d, 0.6)); q.line([e(0.12, -0.02), e(0.24, 0.015), e(0.18, 0.05)], iw * 0.8, c.ink); if (big) { q.line([e(0.2, -0.075), e(0.66, -0.082), e(0.93, -0.045), e(0.84, 0.015)], iw * 0.6, c.ink); q.line([e(0.4, 0.1), e(0.6, 0.05), e(0.88, 0.0)], 0.01 * k, s === sh ? c.f : c.l); } r += q.svg(); } return r; };
   const farE = ear(-nearS), nearE = ear(nearS);
   back = B.svg() + farE;
@@ -184,7 +187,7 @@ export function deadHead(o = {}) {
   front += Q.svg() + `</g>`;
   if (nearS) front += nearE;
   // ---- barnacles, weed, rope: they stand on the skull and break its outline
-  if (!far) { const it = []; for (const [bx, by, n, sp] of man.barn) for (let i = 0; i < Math.round(n * (big ? 1.5 : 0.8)); i++) { const h1 = hash(v * 31 + i * 3.7 + bx * 9), h2 = hash(v * 17 + i * 5.1 + by * 7), r1 = Math.sqrt((i + 0.5) / (n * (big ? 1.5 : 0.8))) * sp * 1.25, a = i * 2.4 + h1, x = bx + Math.cos(a) * r1, y = by + Math.sin(a) * r1 * 1.2, th = G.thOf(x, y) + (Math.abs(x) * man.w > G.ring(y)[1] ? Math.sign(x) * (Math.abs(x) * man.w - G.ring(y)[1]) * 200 : 0); if (y < G.yT - 0.01) continue; const vis = Math.abs(th + yw); if (vis > 96) continue; const p = S(th, y, 0.01), rr = (big ? 0.028 : 0.031) * (0.5 + 0.8 * h2) * (1 - 0.45 * Math.sqrt((i + 0.5) / n / 1.5)) * k * (vis > 60 ? 0.86 : 1); it.push([rr, shell(sy, p[0], p[1], rr, i + v, h1 * 360)]); }
+  if (!far) { const it = []; for (const [bx, by, n, sp] of man.barn) for (let i = 0; i < Math.round(n * (big ? 1.5 : 0.8)); i++) { const h1 = hash(v * 31 + i * 3.7 + bx * 9), h2 = hash(v * 17 + i * 5.1 + by * 7), r1 = Math.sqrt((i + 0.5) / (n * (big ? 1.5 : 0.8))) * sp * 1.25, a = i * 2.4 + h1, x = bx + Math.cos(a) * r1, y = by + Math.sin(a) * r1 * 1.2, th = G.thOf(x, y) + (Math.abs(x) * man.w * (o.wide ?? 1) > G.ring(y)[1] ? Math.sign(x) * (Math.abs(x) * man.w * (o.wide ?? 1) - G.ring(y)[1]) * 200 : 0); if (y < G.yT - 0.01) continue; const vis = Math.abs(th + yw); if (vis > 96) continue; const p = S(th, y, 0.01), rr = (big ? 0.028 : 0.031) * (0.5 + 0.8 * h2) * (1 - 0.45 * Math.sqrt((i + 0.5) / n / 1.5)) * k * (vis > 60 ? 0.86 : 1); it.push([rr, shell(sy, p[0], p[1], rr, i + v, h1 * 360)]); }
     front += it.sort((a, b) => a[0] - b[0]).map((q) => q[1]).join(""); }
   const R = pens(lite); if (man.rope) { const rp = [[-88, -0.1], [-66, -0.22], [-42, -0.32], [-14, -0.385], [16, -0.42], [44, -0.43], [80, -0.4]].map(([a, y]) => S(a, y, 0.012)); R.line(rp, 0.05 * k + w * 1.6, c.ink, { a: 0, b: 0 }); R.line(rp, 0.05 * k, far ? c.s : M.drope, { a: 0, b: 0 }); if (!far) { const C = sample(rp, big ? 5 : 3); for (let i = 1; i < C.length - 1; i++) { const a = C[i - 1], b = C[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], h = 0.024 * k; R.line([[C[i][0] - u[1] * h - u[0] * h * 0.6, C[i][1] + u[0] * h - u[1] * h * 0.6], [C[i][0] + u[1] * h + u[0] * h * 0.6, C[i][1] - u[0] * h + u[1] * h * 0.6]], iw * 0.9, M.dropeD, { st: 1 }); } } }
   if (man.weed && !far) for (const [a, y, l] of [[38, -0.4, 0.42], [46, -0.36, 0.3]]) { const q = [S(a, y, 0.01), S(a + 14, y + 0.12, 0.012), S(a + 30, y + 0.24, 0.014)], e = q[2]; for (let i = 1; i <= 3; i++) q.push([e[0] + g[0] * l * k * i / 3 + Math.sin(t * 1.3 + i + a) * 0.02 * k, e[1] + g[1] * l * k * i / 3]); R.line(q, 0.034 * k + w, c.ink, { a: 0.1, b: 0.4 }); R.line(q, 0.034 * k, mix(M.floatD, M.netD, 0.4), { a: 0.1, b: 0.4 }); if (big) R.line(q, 0.007 * k, mix(M.float, M.net, 0.4)); }

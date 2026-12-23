@@ -17,8 +17,9 @@ async function shot(name, W, H, body, scale = 0.5) {
 }
 const oval = () => { const B = FP.BOAT; return `<path d="M538 480C700 640 800 800 800 1000C800 1240 700 1440 538 1540C376 1440 288 1240 288 1000C288 800 376 640 538 480Z" fill="${M.woodD}" stroke="${E.ink}" stroke-width="8"/><path d="M538 540C670 680 762 820 762 1000C762 1220 670 1390 538 1480C406 1390 326 1220 326 1000C326 820 406 680 538 540Z" fill="${M.board}"/><circle cx="700" cy="607" r="60" fill="${E.lamp}"/><ellipse cx="536" cy="1000" rx="110" ry="170" fill="${M.jacket}"/><circle cx="536" cy="806" r="86" fill="${M.hair}"/><circle cx="534" cy="826" r="60" fill="${M.skin}"/>`; };
 const T = {
+  async frame(name) { FY.resetIds(); FY.mood("lamp"); const r = FD.ring(0.4, { reach: 0.4 }); await shot(name, 1080, 1920, `<rect width="1080" height="1920" fill="${M.sea}"/>` + r.behind + oval() + r.front, 1); },
   async ring(name, sc = "0.6") { FY.resetIds(); FY.mood("lamp"); const st = { reach: 0.4 }, r = FD.ring(0.4, st); console.log("ring", kb(r.behind + r.front)); let s = `<rect width="1080" height="1920" fill="${M.sea}"/>` + r.behind + oval() + r.front;
-    await shot(name, 2240, 1920, s + `<image href="${img("key-I1.jpg")}" x="1120" width="1080" height="1920"/>`, 0.62); },
+    await shot(name, 2200, 1920, `<svg width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>` + `<image href="${img("key-I1.jpg")}" x="1120" width="1080" height="1920"/>`, 0.62); },
   async heads(name) { FY.resetIds(); FY.mood("lamp"); const W = 1800, H = 1900; let s = `<rect width="${W}" height="${H}" fill="#101c26"/><image href="${img("crop-face.jpg")}" x="0" y="0" width="630" height="770"/>`;
     const put = (o) => { const h = FD.deadHead(o); s += h.back + h.front; return h; };
     const a = put({ x: 950, y: 330, k: 555, v: 0, jaw: 1, t: 1 }); console.log("close head", kb(a.back + a.front)); put({ x: 1480, y: 330, k: 500, v: 4, jaw: 0.8, yaw: -18, t: 1, rim: { side: -1, col: E.rimLamp, a: 0.9 } });

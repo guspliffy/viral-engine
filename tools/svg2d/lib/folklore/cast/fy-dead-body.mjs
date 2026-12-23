@@ -27,7 +27,7 @@ export function arm(o) {
   const wd = (u) => (u < 0.42 ? lerp(0.12, 0.128, u / 0.42) : u < 0.7 ? lerp(0.128, 0.112, (u - 0.42) / 0.28) : lerp(0.112, hw, (u - 0.7) / 0.3)) * k, cl = sample(C, lite ? 2 : 3), tp = tubePts(cl, wd, { tip: false }), nr = [-Math.sin(fd), Math.cos(fd)], side = nr[0] * light[0] + nr[1] * light[1] > 0 ? 1 : -1;
   const Q = pens(lite); let s = inkP(pp(tp), c.f, w, c.ink); const n = cl.length, off = (i, h) => { const p = cl[Math.max(0, i - 1)], q = cl[Math.min(n - 1, i + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [cl[i][0] - (q[1] - p[1]) / l * h, cl[i][1] + (q[0] - p[0]) / l * h]; };
   Q.fill([...cl.map((_, i) => off(i, -side * wd(i / (n - 1)) * 0.99)), ...cl.map((_, i) => off(i, -side * wd(i / (n - 1)) * (0.25 + 0.16 * Math.sin(i * 1.7 + seed)))).reverse()], c.s);
-  if (!far) { const lo = Math.floor(n * 0.45); Q.line([lo, lo + 1, lo + 2, n - 2].map((i) => off(Math.min(n - 1, i), side * wd(0.7) * 0.5)), k * 0.02, c.l, { st: 1 }); Q.line([lo, lo + 2, n - 2].map((i) => off(Math.min(n - 1, i), -side * wd(0.7) * 0.05)), w * 0.45, c.ink, { st: 1 }); Q.line([lo + 1, lo + 3, n - 1].map((i) => off(Math.min(n - 1, i), side * wd(0.7) * 0.22)), w * 0.4, mix(c.s, M.seaL, 0.4), { st: 1 }); }
+  if (!far) { const lo = Math.floor(n * 0.45); Q.line([lo, lo + 1, lo + 2, n - 3].map((i) => off(Math.min(n - 1, i), side * wd(0.7) * 0.5)), k * 0.02, c.l, { st: 1 }); Q.line([lo, lo + 1, n - 3].map((i) => off(Math.min(n - 1, i), -side * wd(0.7) * 0.05)), w * 0.45, c.ink, { st: 1 }); Q.line([lo + 1, lo + 2, n - 3].map((i) => off(Math.min(n - 1, i), side * wd(0.7) * 0.22)), w * 0.4, mix(c.s, M.seaL, 0.4), { st: 1 }); }
   s += Q.svg();
   // the sleeve: from the shoulder over the elbow, torn off along the forearm, heavy with water
   const cut = o.cut ?? 0.3, e2 = l2(El, W, cut), u1 = [Math.cos(an), Math.sin(an)], n1 = [-u1[1], u1[0]], u2 = [Math.cos(fd), Math.sin(fd)], n2 = [-u2[1], u2[0]], hang = (nn) => 0.5 + 0.5 * (nn[0] * g[0] + nn[1] * g[1]), sw = 0.03 * Math.sin(t * 1.5 + seed), q = (p, nn, h) => [p[0] + nn[0] * h * k, p[1] + nn[1] * h * k];
@@ -67,9 +67,9 @@ export function floatBall(x, y, r, w, t = 0) { return `<g data-k="1" transform="
 export function deadBust(o = {}) {
   const k = o.k ?? 200, t = o.t ?? 0, v = (o.v ?? 0) % 6, seed = o.seed ?? v + 1, far = o.far ?? 0, big = !far && (o.close ?? k > 330), w = o.lw ?? (far ? Math.max(2, k * 0.014) : lineW(k)), c = skinOf(MEN[v], far), lite = !big, bk = o.view === "back", tilt = o.tilt ?? 0, turn = o.turn ?? (o.yaw ?? 0) * 0.6, own = !o.shells && !far, sy = o.shells ?? (far ? null : shells());
   const wave = Math.sin(t * Math.PI * 2 / 4.2), light = o.light ?? (o.rim ? [o.rim.side, -0.5] : [-0.5, -0.8]);
-  const H = deadHead({ ...o, shells: sy, owner: undefined, seed, light, grav: o.grav }), a = tilt * D, nl = (o.neck ?? 0.56) * k, nt = H.at.neckTop, ox = (o.off ?? 0) * k, base = o.base ?? [nt[0] + Math.cos(a) * ox - Math.sin(a) * nl, nt[1] + Math.sin(a) * ox + Math.cos(a) * nl];
+  const hs = o.hs ?? (big ? 1 : 1.14), H = deadHead({ ...o, k: k * hs, wide: o.wide ?? (big ? 1 : 1.08), lw: w, close: big, shells: sy, owner: undefined, seed, light, grav: o.grav }), a = tilt * D, nl = (o.neck ?? 0.56) * k, nt = H.at.neckTop, ox = (o.off ?? 0) * k, base = o.base ?? [nt[0] + Math.cos(a) * ox - Math.sin(a) * nl, nt[1] + Math.sin(a) * ox + Math.cos(a) * nl];
   const G = torso({ yaw: turn, tilt, k, base, bow: o.bow ?? 0, w: o.width ?? 1 }), { S, F } = G, wl = o.wl ?? 1.62, sh = o.shade ?? (light[0] * G.dir[0] + light[1] * G.dir[1] > 0 ? -1 : 1), g = o.grav ?? [0, 1];
-  const r = far ? { f: mix(M[`far${far}D`], M["far" + far], 0.22), d: M[`far${far}D`], l: mix(M[`far${far}D`], M["far" + far], 0.45) } : { f: v === 2 ? mix(M.robe, M.robeP, 0.3) : v === 5 ? mix(M.robe, M.robeD, 0.25) : M.robe, d: M.robeD, l: M.robeL }, ik = far ? c.ink : E.ink, iw = w * 0.6;
+  const r = far ? { f: mix(M[`far${far}D`], M["far" + far], 0.22), d: M[`far${far}D`], l: mix(M[`far${far}D`], M["far" + far], 0.45) } : { f: v === 2 ? mix(M.robe, M.robeP, 0.3) : v === 5 ? mix(M.robe, M.robeD, 0.42) : mix(M.robe, M.robeD, 0.2), d: M.robeD, l: mix(M.robeL, M.robe, 0.25) }, ik = far ? c.ink : E.ink, iw = w * 0.6;
   let s = own ? sy.defs : "";
   // ---- waterline rings, moving outward
   if (o.rings !== false && !far) { let d = ""; const n = 3; for (let i = 0; i < n; i++) { const u = ((t / 4.2 * 2 + i / n) % 1), R = 1 + 0.42 * u, op = Math.sin(Math.PI * u); if (op < 0.06) continue; const L = [-1, -0.8, -0.45, 0, 0.45, 0.8, 1].map((x) => G.out(x * 0.74 * R, wl + 0.02 + Math.sqrt(1 - x * x * 0.96) * 0.2 * R - 0.04)); const z = pens(true); z.line(L, k * 0.022 * op + 1, i % 2 ? M.seaL : mix(M.glint, M.seaL, 0.45), { a: 0.3, b: 0.3 }); d += z.svg(); } s += d; }
@@ -128,29 +128,32 @@ export function deadBust(o = {}) {
   s += H.front;
   // ---- arms
   let front = ""; const at = { ...H.at, base, shL: S(-62, 0.225), shR: S(62, 0.225), hole: bk ? null : F(0, 1.12), G, arms: [] };
-  for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: m.len, bend: m.bend, out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
+  for (const [i, m] of (o.arms ?? []).entries()) { const from = m.from ?? ((m.root ?? m.side) === -1 ? at.shL : at.shR), rl = m.rest ? (Math.hypot(m.rest[0] - from[0], m.rest[1] - from[1]) + (m.slack ?? 0.36) * k) / (2.55 * k) : m.len, A = arm({ from, to: m.to, k: k * (m.scale ?? 1), t, v, seed: seed * 7 + i, len: rl, bend: m.bend, out: [G.dir[0] * (m.side === -1 ? -0.7 : 0.7), G.dir[1] * (m.side === -1 ? -0.7 : 0.7)], robe: { r: r.f, rd: r.d, rl: r.l }, cut: m.cut, tight: m.tight, grav: g, light, shade: m.shade, far, lw: w, patch: m.patch, owner: o.owner ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, midX: undefined, log: m.log });
     const h = hand(m.pose ?? "ask", { x: A.wrist[0], y: A.wrist[1], k: (m.hk ?? k), ang: m.ang ?? A.dir, side: m.thumb ?? 1, who: "dead", u: m.u, to: m.to2, turn: m.turn, cord: m.cord, fdir: A.dir, t, light, far, seed: seed + i, lw: m.lw, rim: m.rim, plain: m.plain, water: m.water, owner: o.owner && !far ? `${o.owner}.${m.name ?? (m.side === -1 ? "L" : "R")}` : undefined, holds: m.holds, touch: m.touch });
-    const sv = (lite && o.tight !== false ? tight(A.svg) : A.svg) + h.svg; at.hands = (at.hands ?? "") + h.svg; if (m.behind) s = sv + s; else front += sv; at.arms.push({ ...A, svg: undefined, hand: h.at }); }
+    const sv = lite && o.tight !== false ? tight(A.svg + h.svg) : A.svg + h.svg; at.hands = (at.hands ?? "") + h.svg; if (m.behind) s = sv + s; else front += sv; at.arms.push({ ...A, svg: undefined, hand: h.at }); }
   if (lite && o.tight !== false) s = tight(s);
   return { back: s, front, at };
 }
 
-// ---------- weight: whole figures in fifths of a pixel (no dots, no picture change); only <path> of commands M L c q C Q a Z, <use> and marked groups
-export function tight(svg, z = 5) {
-  const num = /-?(?:\d+\.?\d*|\.\d+)/g, big = (v) => Math.round(v * z), dpath = (d) => {
-    let x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, out = "", last = ""; const re = /([MLcqCQaZ])([^MLcqCQaZ]*)/g; let m;
-    const pr = (a) => { let r = ""; for (const v of a) r += v < 0 || r === "" ? v : " " + v; return r; };
+// ---------- weight: whole figures in quarters of a pixel (no dots, no picture change); only <path> of commands M L c q C Q a Z, <use> and marked groups
+export function tight(svg, z = 4) {
+  const num = /-?(?:\d+\.?\d*|\.\d+)/g, big = (v) => Math.round(v * z), pr = (a) => { let r = ""; for (const v of a) r += v < 0 || r === "" ? v : " " + v; return r; };
+  const dpath = (d) => {
+    let x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, out = "", last = "", cx = 0, cy = 0, CX = 0, CY = 0; const re = /([MLcqtCQaZ])([^MLcqtCQaZ]*)/g; let m;
     while ((m = re.exec(d))) { const c = m[1], a = c === "Z" ? [] : (m[2].match(num) ?? []).map(Number);
       if (c === "Z") { out += "Z"; x = sx; y = sy; X = big(x); Y = big(y); last = ""; continue; }
-      const n = { M: 2, L: 2, c: 6, C: 6, q: 4, Q: 4, a: 7 }[c];
-      for (let i = 0; i + n <= a.length; i += n) { const rel = c === "c" || c === "q" || c === "a"; let q;
+      const n = { M: 2, L: 2, t: 2, c: 6, C: 6, q: 4, Q: 4, a: 7 }[c];
+      for (let i = 0; i + n <= a.length; i += n) { const rel = c === "c" || c === "q" || c === "a" || c === "t"; let q;
         if (c === "a") { x += a[i + 5]; y += a[i + 6]; const nx = big(x), ny = big(y); q = [big(a[i]), big(a[i + 1]), a[i + 2], a[i + 3], a[i + 4], nx - X, ny - Y]; X = nx; Y = ny; }
-        else { q = []; for (let j = 0; j < n; j += 2) q.push(big(a[i + j] + (rel ? x : 0)) - X, big(a[i + j + 1] + (rel ? y : 0)) - Y); const ex = a[i + n - 2] + (rel ? x : 0), ey = a[i + n - 1] + (rel ? y : 0); x = ex; y = ey; if (c === "M") { sx = x; sy = y; q = [big(x), big(y)]; } X = big(x); Y = big(y); }
+        else if (c === "t") { cx = 2 * x - cx; cy = 2 * y - cy; const px = 2 * X - CX, py = 2 * Y - CY; x += a[i]; y += a[i + 1]; CX = px; CY = py; const ncx = 2 * x - cx, ncy = 2 * y - cy, nx = Math.round((CX + ncx * z) / 2), ny = Math.round((CY + ncy * z) / 2); q = [nx - X, ny - Y]; X = nx; Y = ny; }
+        else { q = []; for (let j = 0; j < n; j += 2) q.push(big(a[i + j] + (rel ? x : 0)) - X, big(a[i + j + 1] + (rel ? y : 0)) - Y); if (n === 4) { cx = a[i] + (rel ? x : 0); cy = a[i + 1] + (rel ? y : 0); CX = X + q[0]; CY = Y + q[1]; } x = a[i + n - 2] + (rel ? x : 0); y = a[i + n - 1] + (rel ? y : 0); if (c === "M") { sx = x; sy = y; q = [big(x), big(y)]; } X = big(x); Y = big(y);
+          if (n === 4) { const ncx = 2 * x - cx, ncy = 2 * y - cy, nx = Math.round((CX + ncx * z) / 2), ny = Math.round((CY + ncy * z) / 2); if (d[re.lastIndex] === "t") { q[2] += nx - X; q[3] += ny - Y; X = nx; Y = ny; } } }
         const cmd = c === "M" ? "M" : c.toLowerCase(), r = pr(q); out += cmd === last && cmd !== "M" ? (r[0] === "-" ? r : " " + r) : cmd + r; last = cmd; } }
     return out; };
-  const body = svg.replace(/<defs>.*?<\/defs>|<g data-k.*?<\/g>|<path [^>]*>|<use [^>]*>/gs, (e) => {
+  const body = svg.replace(/<defs>.*?<\/defs>|<g data-k.*?<\/g>|<path [^>]*>|<use [^>]*>|<circle [^>]*>|<g [^>]*>/gs, (e) => {
     if (e.startsWith("<defs")) return e;
-    if (e.startsWith("<use") || e.startsWith("<g")) return e.replace(/translate\(([-\d.]+) ([-\d.]+)\)/, (_, a, b) => `translate(${big(+a)} ${big(+b)})`).replace(/scale\(([\d.]+)\)/, (_, a) => `scale(${Math.round(+a * z * 100) / 100})`);
+    if (e.startsWith("<use") || e.startsWith("<g data-k")) return e.replace(/translate\(([-\d.]+) ([-\d.]+)\)/, (_, a, b) => `translate(${big(+a)} ${big(+b)})`).replace(/scale\(([\d.]+)\)/, (_, a) => `scale(${Math.round(+a * z * 100) / 100})`).replace(/ (x|y)="([^"]*)"/g, (_, a, b) => ` ${a}="${big(+b)}"`);
+    if (e.startsWith("<circle")) return e.replace(/ (cx|cy|r)="([^"]*)"/g, (_, a, b) => ` ${a}="${big(+b)}"`);
     return e.replace(/ d="([^"]*)"/, (_, d) => ` d="${dpath(d)}"`).replace(/stroke-(width|dasharray)="([^"]*)"/g, (_, a, b) => `stroke-${a}="${b.replace(num, (v) => big(+v))}"`); });
   return `<g transform="scale(${1 / z})">${body}</g>`;
 }
