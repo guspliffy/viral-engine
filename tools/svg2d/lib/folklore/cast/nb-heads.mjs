@@ -7,7 +7,7 @@
 //   expr: name | { from, to, u } (a blend; from / to names or objects) | { name, ...fields }   fields: see B0
 //     all three     calm talk asleep
 //     ASHA_EXPR     hushFear listening proud shout doubt thinking tearfulHope happyShut | worried grin nod
-//     RAVI_EXPR     joy hope giggle proud startled horror | serious sad
+//     RAVI_EXPR     joy hope giggle proud startled horror | listening serious sad
 //     MOM_EXPR      loving serious playful hurry smileBack (the smile that turns round once) | kiss
 //   look [-1..1, -1..1] SCREEN directions; talk 0..1 opens the mouth; blink 0..1 (blinkAt(t, seed): uneven seeded blinks)
 //   tear 0..1: 0..0.3 it wells up on the lower lid, 0.3..1 it runs down the cheek and is gone at 1.  tearSide "near" | "far" | "both" (default near = the eye closer to us)
@@ -127,7 +127,7 @@ export const ASHA_EXPR = { ...COMMON,
   shout: { open: .5, low: .34, bi: -.018, bo: -.006, kn: .016, mo: .15, mw: 1.1, mr: .3, ms: -.3, bl: .8, shut: .92 }, doubt: { open: .98, low: .1, bi: .036, bo: -.014, skew: .6, mo: .012, ms: -.26, mw: .56, iris: .95 }, thinking: { open: .9, low: .1, bi: -.004, bo: -.004, kn: .01, skew: .35, ms: -.08, mw: .5, press: .5 },
   tearfulHope: { open: 1.04, low: .14, bi: .056, bo: -.022, mo: .022, mw: .74, mr: .2, ms: .34, tear: .28, iris: 1.02, bl: .8 }, happyShut: { shut: 1, hap: .25, bi: .036, bo: -.004, ms: .82, mw: .98, bl: .95 },
 };
-export const RAVI_EXPR = { ...COMMON,
+export const RAVI_EXPR = { ...COMMON, listening: { open: 1.02, low: .04, bi: .03, bo: .01, ms: .05, mw: .72, mo: .02 },
   joy: { open: 1.14, low: .06, bi: .034, bo: .026, ba: .016, mo: .11, mw: 1.24, ms: .5, lau: 1, bl: 1 }, hope: { open: 1.1, low: .02, bi: .044, bo: .004, ba: .006, mo: .03, mw: .66, mr: .4, ms: .3, bl: .8 }, giggle: { open: .9, low: .2, bi: .024, bo: .014, ba: .02, mo: .1, mw: 1.1, ms: .4, hap: 1, shut: 1, lau: 1, bl: 1.1 },
   proud: { open: .82, low: .18, bi: .018, bo: .014, ms: .95, mw: 1.1, bl: .9 }, startled: { open: 1.26, low: -.1, bi: .036, bo: .022, ba: .012, mo: .05, mw: .5, mr: 1, ms: 0, iris: .84, bl: .4 }, horror: { open: 1.36, low: -.18, bi: .056, bo: .004, ba: .006, mo: .07, mw: .56, mr: .9, ms: -.2, iris: .7, bl: 0 },
   serious: { open: .96, bi: -.002, bo: -.004, ms: -.08, mw: .62, press: .4 }, sad: { open: .92, low: .14, bi: .054, bo: -.026, ms: -.44, mw: .6, bl: .5 },
