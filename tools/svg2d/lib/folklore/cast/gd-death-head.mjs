@@ -38,14 +38,14 @@ const radii = (a, m, b, N = 5) => Array.from({ length: N }, (_, i) => { const u 
 // the broken rim: height and thickness round the head (angle 0 = front, + = his left = screen right)
 const RIMN = 256, RIMY = new Float64Array(RIMN + 1), RIMT = new Float64Array(RIMN + 1);
 for (let i = 0; i <= RIMN; i++) { const a = i / RIMN * Math.PI * 2; const g = (c, w) => { let d = Math.abs(a - c); d = Math.min(d, 2 * Math.PI - d); return Math.exp(-((d / w) ** 2)); };
-  RIMY[i] = -.478 + .009 * Math.sin(2 * a + .8) + .007 * Math.sin(5 * a + 2) + .062 * g(.62, .13) + .022 * g(.85, .1) + .03 * g(4.9, .16) + .02 * g(2.6, .3); RIMT[i] = .024 + .005 * Math.sin(3 * a + 1) + .003 * Math.sin(7 * a) - .008 * g(.62, .16); }
+  RIMY[i] = -.478 + .009 * Math.sin(2 * a + .8) + .007 * Math.sin(5 * a + 2) + .034 * g(.62, .1) + .012 * g(.85, .1) + .02 * g(4.9, .16); RIMT[i] = .03 + .005 * Math.sin(3 * a + 1) + .003 * Math.sin(7 * a) - .01 * g(.62, .12); }
 const rimAt = (T, x, z) => { let a = Math.atan2(x, z) / (2 * Math.PI); if (a < 0) a += 1; a *= RIMN; const i = a | 0; return T[i] + (T[i + 1 > RIMN ? 0 : i + 1] - T[i]) * (a - i); };
 const colR = (y) => y < -.3 ? lerp(.196, .186, ss(-.48, -.3, y)) : y < -.08 ? lerp(.186, .182, ss(-.3, -.08, y)) : lerp(.182, .105, ss(-.08, .1, y));
 const smin = (a, b, k) => { const h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h * .25 / k : a < b ? a : b; };
 const smax = (a, b, k) => -smin(-a, -b, k);
 function column(x, y, z) { const q = Math.sqrt(x * x + z * z * 1.04), top = rimAt(RIMY, x, z), th = rimAt(RIMT, x, z);
   let d = smax(q - colR(y), top - y, .02); d = smax(d, y - .075, .09);
-  const e = Math.hypot(q - .192, y - top - .004) - th; d = smin(d, e, .025);
+  const e = Math.hypot(q - .19, y - top - .004) - th; d = smin(d, e, .025);
   const bx = x / .166, by = (y + .505) / .075, bz = z / .166, k0 = Math.sqrt(bx * bx + by * by + bz * bz), k1 = Math.sqrt((bx / .166) ** 2 + (by / .075) ** 2 + (bz / .166) ** 2);
   return smax(d, -(k1 > 1e-9 ? k0 * (k0 - 1) / k1 : -.07), .02) * .92; }
 const S = { uncut: 0, wax: 0, black: 0 };
@@ -60,14 +60,14 @@ function dist(L, n, x, y, z) { let d = 9, g = 0, gd = 9, gk = 0, gp = 0, bl = 9,
   S.uncut = un > 8 ? d : un; S.wax = d; S.black = bl; return d < bl ? d : bl; }
 
 // ---------------------------------------------------------------- the grandfather's face (his sculpt)
-const EYE = { R: { c: [-.092, -.088, .15], r: [.06, .07, .085] }, L: { c: [.094, -.182, .15], r: [.055, .062, .085] } };   // R = his right = screen left: a hand's width lower
+const EYE = { R: { c: [-.096, -.088, .155], r: [.07, .078, .095] }, L: { c: [.097, -.18, .155], r: [.063, .069, .095] } };   // R = his right = screen left: a hand's width lower
 const NOSE = { pts: [[0, -.19, .172], [.002, -.13, .2], [.008, -.07, .226], [.015, -.015, .25], [.02, .03, .252], [.021, .062, .25], [.022, .098, .249]], r: [.02, .021, .024, .033, .037, .018, .009] };
 const BODY = (() => { const o = [P(2, 0, ++GID, .03, [0, 0, 0], [0, 0, 0], 0, 0)];
   const add = (...a) => o.push(...a.flat());
   for (const [s, e] of [[-1, EYE.R], [1, EYE.L]]) { const [ex, ey] = e.c;
-    add(chain(0, .035, bend([s * .028, ey - .098, .178], [ex, ey - .088, .172], [s * .176, ey - .012, .075]), radii(.024, .034, .024)));   // the sad brow: high inside, sinks outward
-    add(chain(0, .03, bend([s * .03, ey - .15, .172], [ex, ey - .148, .162], [s * .168, ey - .085, .08]), radii(.008, .016, .01)));         // the fold above it
-    add(ell(0, .035, [ex * 1.02, ey + .088, .148], [.052, .026, .03]));                                                                  // the bag under the eye
+    add(chain(0, .035, bend([s * .026, ey - .108, .176], [ex, ey - .104, .164], [s * .182, ey - .03, .07]), radii(.022, .03, .022)));   // the sad brow: high inside, sinks outward
+    add(chain(0, .03, bend([s * .03, ey - .158, .17], [ex, ey - .16, .156], [s * .168, ey - .1, .08]), radii(.006, .013, .008)));         // the fold above it
+    add(ell(0, .035, [ex * 1.02, ey + .098, .146], [.054, .024, .028]));                                                                  // the bag under the eye
     add(ell(0, .05, [s * .138, ey + .125 - (s > 0 ? 0 : .012), .098], [.05, .046, .062])); }                                              // cheekbone
   add(chain(0, .028, NOSE.pts.slice(0, 5), NOSE.r.slice(0, 5)));
   add(ell(0, .02, [-.026, .018, .216], [.024, .023, .03]), ell(0, .02, [.056, .014, .214], [.022, .022, .03]));
@@ -79,16 +79,16 @@ const BODY = (() => { const o = [P(2, 0, ++GID, .03, [0, 0, 0], [0, 0, 0], 0, 0)
 const cast0 = (L, y, a) => { const sx = Math.sin(a), sz = Math.cos(a); let r = .48; for (let i = 0; i < 60; i++) { const d = dist(L, L.length, sx * r, y, sz * r); if (d < .0008) break; r -= d * .8; if (r < .02) break; } return [sx * r, y, sz * r]; };
 const onSkin = (a, y, up = 0) => { const p = cast0(BODY, y, a), l = Math.hypot(p[0], p[2]) || 1; return [p[0] + p[0] / l * up, y, p[2] + p[2] / l * up]; };
 // strands: [side, top, middle, bottom, r top, mid, bottom, blend]; the bottoms ride on the jaw
-const STR = [[-1, [-.074, .062, .15], [-.079, .23, .158], [-.05, .405, .14], .026, .0115, .02], [1, [.076, .05, .15], [.076, .22, .16], [.05, .405, .14], .024, .014, .022],
-  [-1, [-.128, .04, .105], [-.112, .24, .1], [-.064, .43, .1], .036, .019, .03], [1, [.128, -.01, .11], [.115, .21, .105], [.064, .43, .1], .036, .016, .03],
-  [-1, [-.158, .0, .015], [-.13, .22, .012], [-.066, .44, .045], .042, .027, .034], [1, [.16, -.05, .015], [.134, .2, .012], [.066, .44, .045], .042, .029, .034],
+const STR = [[-1, [-.082, .06, .15], [-.088, .23, .158], [-.052, .41, .14], .022, .0095, .017], [1, [.084, .045, .15], [.084, .22, .16], [.052, .41, .14], .021, .012, .018],
+  [-1, [-.132, .03, .1], [-.122, .24, .092], [-.066, .43, .1], .03, .0125, .022], [1, [.132, -.01, .105], [.123, .21, .1], [.066, .43, .1], .03, .0105, .022],
+  [-1, [-.158, .0, .0], [-.136, .22, -.012], [-.066, .44, .035], .04, .02, .03], [1, [.16, -.05, .0], [.14, .2, -.012], [.066, .44, .035], .04, .022, .03],
   [-1, [-.146, .05, .06], [-.128, .17, .055], [-.108, .3, .03], .016, .006, .008], [1, [.106, .04, .135], [.1, .16, .13], [.084, .3, .118], .014, .006, .009]];
 // wax that ran down and set: [angle, y top, length, r]; H = hangs free from there (cheek, brow end)
-const SET = [[-1.02, -.46, .115, .0135], [-.62, -.46, .07, .012], [-.27, -.46, .125, .0145], [.1, -.46, .055, .011], [.34, -.45, .1, .013], [.98, -.45, .16, .0145], [1.42, -.46, .08, .012], [-1.5, -.46, .17, .015], [-2.05, -.46, .1, .012], [1.95, -.46, .13, .013], [2.6, -.46, .1, .013], [-2.7, -.46, .16, .013]];
+const SET = [[-1.0, -.45, .13, .018], [-.5, -.45, .075, .016], [-.2, -.45, .125, .0195], [.36, -.44, .07, .016], [.92, -.44, .17, .019], [1.5, -.45, .09, .017], [-1.62, -.45, .19, .02], [-2.3, -.45, .11, .017], [2.1, -.45, .16, .018], [2.9, -.45, .1, .017]];
 const setDrip = (a, y0, len, r, up = .2) => { const N = 4, pts = Array.from({ length: N }, (_, i) => onSkin(a + .02 * Math.sin(i * 2 + a * 9), y0 + len * i / (N - 1), r * up)); return { pts, rs: [r * .95, r * .7, r * .78, r * 1.18] }; };
 const SETD = SET.map((s) => setDrip(...s));
 // living wax: [angle, y0, run, r, period, phase]
-const RUN = [[-.44, -.455, .15, .012, 7.3, .1], [.62, -.4, .13, .012, 9.1, .45], [-1.24, -.455, .22, .013, 8.2, .72], [1.18, -.455, .2, .012, 6.7, .3], [.22, -.46, .1, .01, 11, .62], [-.1, -.46, .13, .011, 9.7, .9]];
+const RUN = [[-.74, -.45, .2, .013, 7.3, .1], [.62, -.39, .13, .013, 9.1, .45], [-1.3, -.45, .24, .014, 8.2, .72], [1.2, -.45, .22, .013, 6.7, .3], [.1, -.45, .1, .012, 11, .62]];
 const runDrip = ([a, y0, len, r, T, ph], t, seed) => { const u = ((t / T + ph + h1(seed * 31 + Math.round(a * 100))) % 1 + 1) % 1, grow = ss(0, .2, u), go = Math.pow(ss(.12, .7, u), 1.4), sink = 1 - ss(.72, 1, u), rr = r * grow * sink; if (rr < .0016) return null;
   const y1 = y0 + .012 + len * go, N = 4, pts = Array.from({ length: N }, (_, i) => onSkin(a, lerp(y0, y1, i / (N - 1)), rr * .25)); return { pts, rs: [rr * .8, rr * .62, rr * .72, rr * 1.2] }; };
 
@@ -106,7 +106,7 @@ function sculpt(o, g) { const j = clamp(o.jaw), tk = clamp(o.talk), t = o.t, sd 
     const pts = [0, .4, .8, 1].map((v) => [a[0] + g[0] * ln * v, a[1] + g[1] * ln * v, a[2] + g[2] * ln * v]); L.push(...chain(2, .02, pts, [r * 1.25, r * .5, r * .62, r * .9 * bul])); drips.push({ a, end: pts[3], r, u, T, ln }); });
   const run = []; for (const s of SETD) { L.push(...chain(2, .009, s.pts, s.rs)); run.push(s); }
   for (const s of RUN) { const d = runDrip(s, t, sd); if (d) { L.push(...chain(2, .009, d.pts, d.rs)); run.push(d); } }
-  L.push(...chain(3, .02, [J([0, .06, .055]), J([0, .16, .05]), J([0, .28, .05]), J([0, .415, .075])], [.098, .094 * wide, .076 * wide, .042]));
+  L.push(...chain(3, .02, [J([0, .06, .055]), J([0, .16, .05]), J([0, .28, .05]), J([0, .415, .075])], [.09, .092 * wide, .078 * wide, .042]));
   return { L, J, chin, drips, run, strands }; }
 
 // ---------------------------------------------------------------- sampling and tracing
@@ -126,8 +126,8 @@ function sample(L, R, box, c, wall) { // box in hh (unrolled screen), c = cell i
     for (let q = 0; q < 70; q++) { const d = full(l, px, py, pz); if (d < .0011) { H.z = Z0 - s; H.x = px; H.y = py; H.hz = pz;
         if (wn && S.wallHead > wall.k * wall.edge(px, py, pz)) return H.cls = 0;
         return H.cls = S.black < S.wax ? 2 : 1; } const e = Math.max(d * .88, .0008); s += e; if (s > Z0 - Z1) return 0; px += d3[0] * e; py += d3[1] * e; pz += d3[2] * e; } H.z = Z0 - s; H.x = px; H.y = py; H.hz = pz; return H.cls = 0; };
-  const N = nx * ny, cls = new Uint8Array(N), z = new Float64Array(N).fill(-9), nxs = new Float64Array(N), nys = new Float64Array(N), nzs = new Float64Array(N), ao = new Float64Array(N), dep = new Float64Array(N), hp = new Float64Array(N * 3), e = .004;
-  for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const q = j * nx + i, cl = cast(box[0] + i * c, box[1] + j * c); if (!cl) continue; cls[q] = cl; z[q] = H.z; const l = H.l, x = H.x, y = H.y, w = H.hz; hp[q * 3] = x; hp[q * 3 + 1] = y; hp[q * 3 + 2] = w; if (cl === 2) continue; dep[q] = -S.uncut;
+  const N = nx * ny, cls = new Uint8Array(N), z = new Float64Array(N).fill(-9), nxs = new Float64Array(N), nys = new Float64Array(N), nzs = new Float64Array(N), ao = new Float64Array(N), dep = new Float64Array(N), hp = new Float64Array(N * 3), e = .007;
+  for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const q = j * nx + i, cl = cast(box[0] + i * c, box[1] + j * c); if (!cl) continue; cls[q] = cl; z[q] = H.z; const l = H.l, x = H.x, y = H.y, w = H.hz; hp[q * 3] = x; hp[q * 3 + 1] = y; hp[q * 3 + 2] = w; if (cl === 2) continue; dep[q] = Math.max(0, -S.uncut);
     const a = full(l, x + e, y - e, w - e), b = full(l, x - e, y - e, w + e), d = full(l, x - e, y + e, w - e), f = full(l, x + e, y + e, w + e); let u = a - b - d + f, v = -a - b + d + f, s = -a + b - d + f; const m = Math.hypot(u, v, s) || 1; u /= m; v /= m; s /= m;
     const n = R.f([u, v, s]); nxs[q] = n[0]; nys[q] = n[1]; nzs[q] = n[2]; ao[q] = clamp(full(l, x + u * .045, y + v * .045, w + s * .045) / .045); }
   return { nx, ny, c, box, cls, z, nxs, nys, nzs, ao, dep, hp, cast, H }; }
@@ -151,13 +151,14 @@ const brush = (p, w, a = .15, b = .15) => { if (p.length < 2) return ""; const N
 
 // ---------------------------------------------------------------- drawing on his skin (head-space lines; only what the eye sees is drawn)
 const skinLine = (pts, up = .002, N = 3) => { const o = []; for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < N; j++) { const u = j / N; o.push(onSkin(lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u), up)); } o.push(onSkin(...pts[pts.length - 1], up)); return o; };
+const curve = (P0, m) => { const o = [], n = P0.length; for (let a = 0; a < n - 1; a++) for (let i = 0; i < m; i++) { const f = i / m, p0 = P0[Math.max(0, a - 1)], p1 = P0[a], p2 = P0[a + 1], p3 = P0[Math.min(n - 1, a + 2)]; o.push(p1.map((_, c) => .5 * (2 * p1[c] + (p2[c] - p0[c]) * f + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * f * f + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * f * f * f))); } o.push(P0[n - 1]); return o; };
 const rad = (x, y) => Math.asin(clamp(x / .19, -1, 1));
-const FACE = (() => { const o = []; const L = (w, pts, c = "ink", d = 0, a = .15, b = .15) => o.push({ w, p: skinLine(pts), c, d, a, b });
+const FACE = (() => { const o = []; const L = (w, pts, c = "ink", d = 0, a = .15, b = .15) => o.push({ w, p: skinLine(a === .9 || pts.length < 3 ? pts : curve(pts, 4)), c, d, a, b });
   // cracks: jagged, branching; d = detail level that shows them (0 always, 1 from k 260, 2 from k 420, 3 from k 800)
   const cr = (w, pts, d = 0) => L(w, pts, "ink", d, .9, .1);
-  cr(.011, [[.4, -.44], [.36, -.405], [.42, -.375], [.33, -.345], [.37, -.31], [.3, -.29]]); cr(.007, [[.36, -.405], [.24, -.41], [.19, -.385], [.08, -.39]]); cr(.007, [[.33, -.345], [.48, -.34], [.55, -.315], [.66, -.32]]); cr(.005, [[.42, -.375], [.55, -.39], [.62, -.38]], 1); cr(.005, [[.24, -.41], [.2, -.43]], 1); cr(.005, [[.48, -.34], [.52, -.3]], 1);
-  cr(.009, [[-.62, -.37], [-.55, -.335], [-.6, -.3], [-.5, -.265], [-.53, -.235]]); cr(.006, [[-.55, -.335], [-.42, -.33], [-.36, -.305]]); cr(.006, [[-.6, -.3], [-.74, -.29], [-.8, -.265]], 1); cr(.004, [[-.5, -.265], [-.4, -.255]], 1);
-  cr(.008, [[1.5, -.36], [1.42, -.32], [1.5, -.28], [1.4, -.24]]); cr(.005, [[1.42, -.32], [1.26, -.31]], 1); cr(.008, [[-1.5, -.24], [-1.58, -.2], [-1.48, -.16], [-1.55, -.12]]); cr(.005, [[-1.58, -.2], [-1.75, -.19]], 1); cr(.008, [[2.3, -.35], [2.2, -.27], [2.32, -.2], [2.22, -.1]]); cr(.008, [[-2.3, -.38], [-2.4, -.3], [-2.28, -.22], [-2.36, -.14]]);
+  cr(0.0075, [[.4, -.44], [.36, -.405], [.42, -.375], [.33, -.345], [.37, -.31], [.3, -.29]]); cr(0.0048, [[.36, -.405], [.24, -.41], [.19, -.385], [.08, -.39]]); cr(0.0048, [[.33, -.345], [.48, -.34], [.55, -.315], [.66, -.32]]); cr(0.0034, [[.42, -.375], [.55, -.39], [.62, -.38]], 1); cr(0.0034, [[.24, -.41], [.2, -.43]], 1); cr(0.0034, [[.48, -.34], [.52, -.3]], 1);
+  cr(0.0061, [[-.62, -.37], [-.55, -.335], [-.6, -.3], [-.5, -.265], [-.53, -.235]]); cr(0.0041, [[-.55, -.335], [-.42, -.33], [-.36, -.305]]); cr(0.0041, [[-.6, -.3], [-.74, -.29], [-.8, -.265]], 1); cr(0.0027, [[-.5, -.265], [-.4, -.255]], 1);
+  cr(0.0054, [[1.5, -.36], [1.42, -.32], [1.5, -.28], [1.4, -.24]]); cr(0.0034, [[1.42, -.32], [1.26, -.31]], 1); cr(0.0054, [[-1.5, -.24], [-1.58, -.2], [-1.48, -.16], [-1.55, -.12]]); cr(0.0034, [[-1.58, -.2], [-1.75, -.19]], 1); cr(0.0054, [[2.3, -.35], [2.2, -.27], [2.32, -.2], [2.22, -.1]]); cr(0.0054, [[-2.3, -.38], [-2.4, -.3], [-2.28, -.22], [-2.36, -.14]]);
   for (const s of [-1, 1]) { const e = s < 0 ? EYE.R : EYE.L, cx = rad(e.c[0]) * 1.02, cy = e.c[1];
     L(.009, [[s * .1, cy - .118], [cx * .7, cy - .128], [cx * 1.3, cy - .105], [cx * 1.95, cy - .052]], "ink", 0);            // brow fold
     L(.006, [[s * .12, cy - .165], [cx * .75, cy - .178], [cx * 1.35, cy - .155], [cx * 1.8, cy - .115]], "ink", 1);
@@ -165,8 +166,8 @@ const FACE = (() => { const o = []; const L = (w, pts, c = "ink", d = 0, a = .15
     L(.009, [[cx * .5, cy + .078], [cx * .9, cy + .097], [cx * 1.35, cy + .088], [cx * 1.75, cy + .05]], "ink", 0);           // bags
     L(.007, [[cx * .55, cy + .1], [cx * .95, cy + .124], [cx * 1.4, cy + .112], [cx * 1.8, cy + .075]], "ink", 0);
     L(.005, [[cx * .8, cy + .15], [cx * 1.15, cy + .153], [cx * 1.45, cy + .138]], "ink", 2);
-    for (let i = 0; i < 4; i++) L(.005, [[cx * 1.85, cy + .02 + i * .018], [cx * 2.15, cy + .022 + i * .027], [cx * 2.45, cy + .035 + i * .035]], "ink", i % 2 ? 2 : 1);   // crow's feet
-    L(.011, [[s * .2, -.005], [s * .36, .03], [s * .5, .075]], "ink", 0, .1, .4); L(.006, [[s * .52, -.015], [s * .64, .03], [s * .66, .075]], "ink", 1); }                     // cheek folds
+    for (let i = 0; i < 3; i++) L(.0036, [[cx * 2.0, cy - .008 + i * .02], [cx * 2.25, cy - .008 + i * .028], [cx * 2.5, cy + .004 + i * .038]], "ink", i % 2 ? 2 : 1);   // crow's feet
+    L(.01, [[s * .24, .012], [s * .36, .034], [s * .43, .075]], "ink", 0, .1, .4); L(.0055, [[s * .8, cy + .15], [s * .86, cy + .19], [s * .84, cy + .23]], "ink", 1); }                     // cheek folds
   for (let i = 0; i < 3; i++) L(.005, [[-.3 + i * .03, -.375 + i * .022], [-.12, -.366 + i * .022], [.06 - i * .05, -.352 + i * .02]], "ink", 2);
   // hand hatching: short strokes down the wax
   for (let i = 0; i < 150; i++) { const a = (h1(i * 7 + 3) * 2 - 1) * 2.7, y = -.43 + .47 * h1(i * 7 + 4), l = .018 + .04 * h1(i * 7 + 5); L(.0032 + .002 * h1(i), [[a, y], [a + .02 * (h1(i + 9) - .5), Math.min(.06, y + l)]], i % 3 ? "S" : "D", i < 60 ? 1 : 2); }
@@ -195,14 +196,20 @@ function render(o, wall) {
   const G = sample(L, R, b, cell, wall ? wall(R) : null), { nx, ny, cls, z } = G, X = (q) => b[0] + (q % nx) * cell, Y = (q) => b[1] + Math.floor(q / nx) * cell;
   const bis = (pred) => (a, c) => { let u0 = 0, u1 = 1; const xa = X(a), ya = Y(a), xb = X(c), yb = Y(c); for (let i = 0; i < 5; i++) { const u = (u0 + u1) / 2; if (pred(G.cast(lerp(xa, xb, u), lerp(ya, yb, u)))) u0 = u; else u1 = u; } return (u0 + u1) / 2; };
   const minA = 5, toPath = (lp, sm = 1, tol = .32, mA = minA) => lp.map((p) => smooth(p, true, sm).map(scr)).filter((p) => area(p) > mA).map((p) => { let m = 0; for (let i = 1; i < p.length; i++) if (p[i][1] < p[m][1]) m = i; p = p.slice(m).concat(p.slice(0, m)); p.push(p[0]); return relPath(rdp(p, tol), true); }).join("");
-  const dSil = toPath(loops(G, (q) => cls[q] > 0, bis((c) => c > 0))), dWax = toPath(loops(G, (q) => cls[q] === 1, bis((c) => c === 1)));
+  const dSil = toPath(loops(G, (q) => cls[q] > 0, bis((c) => c > 0))), waxL = loops(G, (q) => cls[q] === 1, bis((c) => c === 1)), dWax = toPath(waxL);
   // light: a hard key from the open side, the other half black
-  const sh = o.shade, kl = [-sh * .8, -.42, .4], ln = Math.hypot(...kl), Lx0 = kl[0] / ln, Ly0 = kl[1] / ln, Lz = kl[2] / ln, Lx = Lx0 * cr + Ly0 * sr, Ly = -Lx0 * sr + Ly0 * cr, rx0 = sh * .96, ry0 = -.18, Rx = rx0 * cr + ry0 * sr, Ry = -rx0 * sr + ry0 * cr;
-  const N = nx * ny, V = new Float64Array(N).fill(NaN), Q = new Float64Array(N).fill(NaN), D = new Float64Array(N).fill(-1), Rm = new Float64Array(N).fill(NaN), dim = (1 - clamp(o.lit)) * 1.1;
-  for (let q = 0; q < N; q++) if (cls[q] === 1) { const x = G.hp[q * 3], y = G.hp[q * 3 + 1], w = G.hp[q * 3 + 2], a = Math.atan2(x, w), nl = G.nxs[q] * Lx + G.nys[q] * Ly + G.nzs[q] * Lz, st = noise(a * 17, y * 7, 3) * .085 + noise(a * 46, y * 11, 7) * .05 + noise(x * 9, y * 9, w * 9) * .05;
-    V[q] = nl - (1 - G.ao[q]) * .55 - clamp(G.dep[q] * 14, 0, 1.6) + st - dim; Q[q] = nl * .75 + G.nzs[q] * .3 + st * .5 - (1 - G.ao[q]) * .7 - G.dep[q] * 20 - dim; D[q] = G.dep[q]; Rm[q] = G.nxs[q] * Rx + G.nys[q] * Ry - G.nzs[q] * .18 - G.dep[q] * 30 + st * .35; }
-  const spread = (F) => { for (let r = 0; r < 2; r++) { const o2 = []; for (let q = nx; q < N - nx; q++) if (Number.isNaN(F[q])) { let s = 0, m = 0; for (const e of [q - 1, q + 1, q - nx, q + nx]) if (!Number.isNaN(F[e])) { s += F[e]; m++; } if (m) o2.push([q, s / m]); } for (const [q, v] of o2) F[q] = v; } }; spread(V); spread(Q); spread(Rm);
-  const band = (F, lv, sgn, sm = 1, mA = 9) => toPath(loops(G, (q) => (F[q] - lv) * sgn > 0, (a, c) => Number.isNaN(F[c]) ? .5 : (F[a] - lv) / (F[a] - F[c])), sm, .4, mA);
+  const waxBig = waxL.reduce((a, c) => area(c) > area(a) ? c : a, waxL[0] ?? []), sh = o.shade, kl = [-sh * .86, -.4, .36], ln = Math.hypot(...kl), Lx0 = kl[0] / ln, Ly0 = kl[1] / ln, Lz = kl[2] / ln, Lx = Lx0 * cr + Ly0 * sr, Ly = -Lx0 * sr + Ly0 * cr, rx0 = sh * .96, ry0 = -.18;
+  const N = nx * ny, V = new Float64Array(N).fill(NaN), Q = new Float64Array(N).fill(NaN), D = new Float64Array(N).fill(-1), dim = (1 - clamp(o.lit)) * 1.1;
+  for (let q = 0; q < N; q++) if (cls[q] === 1) { const x = G.hp[q * 3], y = G.hp[q * 3 + 1], w = G.hp[q * 3 + 2], a = Math.atan2(x, w), nl = G.nxs[q] * Lx + G.nys[q] * Ly + G.nzs[q] * Lz, st = noise(a * 15, y * 5, 3) * .07 + noise(x * 7, y * 7, w * 7) * .05;
+    V[q] = nl - (1 - G.ao[q]) * .45 - clamp(G.dep[q] * 14, 0, 1.6) + st - dim; Q[q] = nl * .75 + G.nzs[q] * .3 + st * .5 - (1 - G.ao[q]) * .7 - G.dep[q] * 20 - dim; D[q] = G.dep[q]; if (y < -.415 && x * x + w * w < .034) V[q] += .3; }
+  const spread = (F) => { for (let r = 0; r < 2; r++) { const o2 = []; for (let q = nx; q < N - nx; q++) if (Number.isNaN(F[q])) { let s = 0, m = 0; for (const e of [q - 1, q + 1, q - nx, q + nx]) if (!Number.isNaN(F[e])) { s += F[e]; m++; } if (m) o2.push([q, s / m]); } for (const [q, v] of o2) F[q] = v; } }; const blur = (F, n) => { for (let r = 0; r < n; r++) { const c0 = F.slice(); for (let q = nx + 1; q < N - nx - 1; q++) if (!Number.isNaN(c0[q])) { let a = c0[q] * 2, m = 2; for (const e of [q - 1, q + 1, q - nx, q + nx]) if (!Number.isNaN(c0[e]) && Math.abs(z[e] - z[q]) < .03) { a += c0[e]; m++; } F[q] = a / m; } } };
+  blur(V, 2); blur(Q, 2); spread(V); spread(Q);
+  const band = (F, lv, sgn, sm = 2, mA = 24) => toPath(loops(G, (q) => (F[q] - lv) * sgn > 0, (a, c) => Number.isNaN(F[c]) ? .5 : (F[a] - lv) / (F[a] - F[c])), sm, .4, mA);
+  // the thin edge of light on the black side: along every outline that turns to it
+  const edge = (() => { let d = ""; const rw = clamp(.0058 * k, 1.5, 7) * 2; for (const lp0 of waxL) { const lp = smooth(lp0, true, 2).map(scr); if (area(lp) < 60) continue; let sg = 0; for (let i = 0; i < lp.length; i++) { const a = lp[i], c = lp[(i + 1) % lp.length]; sg += a[0] * c[1] - c[0] * a[1]; } const n = lp.length, hole = waxL.length > 1 && lp0 !== waxBig, dr = (sg > 0 ? 1 : -1) * (hole ? -1 : 1);
+      const w = lp.map((_, _i) => { const i = _i, a = lp[(i + n - 3) % n], c = lp[(i + 3) % n], dx = c[0] - a[0], dy = c[1] - a[1], m = Math.hypot(dx, dy) || 1; return ss(.12, .8, (dy * rx0 - dx * ry0) / m * dr) * rw * (hole ? .45 : 1) * (.72 + .4 * Math.sin(lp[_i][1] / k * 17 + lp[_i][0] / k * 9)); });
+      const s0 = w.findIndex((v) => v <= .3); if (s0 < 0) continue; let run = []; const flush = () => { if (run.length > 3) { const l = [], r = []; run.forEach(([p, ww], i) => { const a = run[Math.max(0, i - 1)][0], c = run[Math.min(run.length - 1, i + 1)][0], dx = c[0] - a[0], dy = c[1] - a[1], m = Math.hypot(dx, dy) || 1; l.push([p[0] - dy / m * ww, p[1] + dx / m * ww]); r.push([p[0] + dy / m * ww, p[1] - dx / m * ww]); }); d += relPath(rdp(l, .4).concat(rdp(r.reverse(), .4)), true); } run = []; };
+      for (let i = 1; i <= n; i++) { const q = (s0 + i) % n; if (w[q] > .3) run.push([lp[q], w[q]]); else flush(); } flush(); } return d; })();
   // where one form stands in front of another: an ink line
   const occ = () => { const pos = new Map(), nb = new Map(), thr = .02, E1 = (a, c) => { if (cls[a] !== 1 || cls[c] !== 1 || Math.abs(z[a] - z[c]) < thr) return null; const id = a * 2 + (c === a + 1 ? 0 : 1); if (pos.has(id)) return pos.get(id) && id; let u0 = 0, u1 = 1, z0 = z[a], z1 = z[c]; const xa = X(a), ya = Y(a), xb = X(c), yb = Y(c); for (let i = 0; i < 5; i++) { const u = (u0 + u1) / 2; if (!G.cast(lerp(xa, xb, u), lerp(ya, yb, u))) break; const zz = G.H.z; if (Math.abs(zz - z0) > Math.abs(zz - z1)) { u1 = u; z1 = zz; } else { u0 = u; z0 = zz; } if (Math.abs(z0 - z1) < thr * .7) { pos.set(id, null); return null; } } const u = (u0 + u1) / 2; pos.set(id, [lerp(xa, xb, u), lerp(ya, yb, u)]); return id; };
     const add = (a, c) => { (nb.get(a) ?? nb.set(a, []).get(a)).push(c); (nb.get(c) ?? nb.set(c, []).get(c)).push(a); };
@@ -212,7 +219,7 @@ function render(o, wall) {
   // visible pieces of a line on his skin
   const zAt = (x, y) => { const i = Math.round((x - b[0]) / cell), j = Math.round((y - b[1]) / cell); if (i < 0 || j < 0 || i >= nx || j >= ny) return -9; const q = j * nx + i; return cls[q] ? z[q] : -9; };
   const seenPieces = (pts, tol = .012, off = 9) => { const o2 = []; let cur = []; for (const p of pts) { const s = R.f(p), zz = zAt(s[0], s[1]); if (zz > -8 && s[2] > zz - tol && s[2] < zz + off) cur.push(s); else { if (cur.length > 1) o2.push(cur); cur = []; } } if (cur.length > 1) o2.push(cur); return o2; };
-  const wpx = (w) => Math.max(1.1, w * k), INKW = clamp(.013 * k, 3.5, 9), acc = { ink: "", S: "", D: "", soot: "" };
+  const wpx = (w) => Math.max(1.1, w * k), INKW = clamp(.0115 * k, 3.2, 9), acc = { ink: "", S: "", D: "", soot: "" };
   for (const l of FACE) if (l.d <= det) for (const s of seenPieces(l.p)) acc[l.c] += brush(s.map(scr), wpx(l.w) * (det === 0 ? 1.25 : 1), l.a, l.b);
   // the outline of a drip or strand as the eye sees it: a long U
   const vd = R.inv([0, 0, 1]), cross = (a, c) => [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
@@ -229,23 +236,23 @@ function render(o, wall) {
   // throat: rings going down, small flames
   const J = Sc.J, ring = (y, w, z2, d) => brush(Array.from({ length: 9 }, (_, i) => { const a = lerp(-1.25, 1.25, i / 8); return pj(J([Math.sin(a) * w, y + .03 * Math.cos(a), z2])); }), wpx(.007), .1, .1);
   s += F([[.15, .062], [.2, .07], [.255, .068], [.31, .06], [.355, .048], [.39, .036]].map(([y, w]) => ring(y, w * (1 + .25 * o.jaw), .1)).join(""), mix(M.throat, E.emberHalo, .26));
-  const rise = 1 + .9 * o.talk + .3 * o.jaw, TF = [[-.045, .175, .024], [-.018, .15, .026], [.012, .146, .022], [.042, .168, .027], [.02, .215, .019], [-.03, .245, .018], [-.042, .315, .026], [.038, .3, .024], [-.026, .365, .021], [.03, .355, .024], [.004, .33, .017]].map(([x, y, h], i) => fl(J([x * (1 + .3 * o.jaw), y, .09]), .0125 * (1 + .1 * o.talk), h * rise * (det ? 1 : 1.15), i * 1.7 + 3));
+  const rise = 1 + .9 * o.talk + .3 * o.jaw, TF = [[-.045, .175, .024], [-.018, .15, .026], [.012, .146, .022], [.042, .168, .027], [.02, .215, .019], [-.03, .245, .018], [-.042, .315, .026], [.038, .3, .024], [-.026, .365, .021], [.03, .355, .024], [.004, .33, .017]].map(([x, y, h], i) => fl(J([x * (1 + .3 * o.jaw), y, .09]), .0088 * (1 + .1 * o.talk), h * .92 * rise * (det ? 1 : 1.25), i * 1.7 + 3));
   s += F(TF.map((f) => f.h).join(""), E.emberHalo, .34) + F(TF.map((f) => f.d).join(""), E.ember) + F(TF.map((f) => f.c).join(""), E.emberCore);
   // wax
-  const dHole = toPath(loops(G, (q) => D[q] > .034, (a, c) => (D[a] - .034) / (D[a] - Math.max(-.02, D[c]))), 1);
+  const dHole = toPath(loops(G, (q) => D[q] > .022, (a, c) => (D[a] - .022) / (D[a] - Math.max(-.02, D[c]))), 1);
   s += `<path d="${dWax}" fill="${wax}" stroke="${E.ink}" stroke-width="${r1(INKW * 1.25)}" stroke-linejoin="round" fill-rule="evenodd"/><clipPath id="${ca}"><path d="${dWax}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${ca})">`;
-  s += F(band(V, .44, -1), mix(wax, M.waxS, .55)) + F(band(V, .2, -1), M.waxS) + F(band(V, -.06, -1), M.waxD) + F(acc.S, M.waxS, .8) + F(band(Q, .8, 1), M.waxL) + F(acc.D, M.waxD, .75) + F(acc.soot, mix(M.waxD, E.ink, .45), .6) + F(band(V, -.24, -1), black) + F(band(Rm, .7, 1), rimC) + `</g>`;
+  s += F(band(V, .27, -1), mix(wax, M.waxS, .75)) + F(band(V, .05, -1), mix(M.waxS, M.waxD, .6)) + F(acc.S, M.waxS, .8) + F(band(Q, .74, 1), M.waxL) + F(acc.D, M.waxD, .75) + F(acc.soot, mix(M.waxD, E.ink, .45), .6) + F(band(V, -.12, -1), black) + F(edge, rimC) + `</g>`;
   if (det > 1) { let a = "", c = ""; for (const p of PORES) { const u = R.f(p.p), zz = zAt(u[0], u[1]); if (Math.abs(u[2] - zz) > .012) continue; const q = scr(u), r = p.r * k; a += `M${r1(q[0] - r)},${r1(q[1])}q${r1(r)},${r1(-r * .9)} ${r1(r * 2)},0q${r1(-r)},${r1(r * .8)} ${r1(-r * 2)},0Z`; } s += F(a, M.waxD, .55); }
   // the black holes and the cold flame deep inside
-  if (dHole) { s += F(dHole, M.throat); const fade = wall ? o.eyes : [1, 1]; let hal = "", bod = "", cor = "", wk = ""; [EYE.L, EYE.R].forEach((e, i) => { if (fade[i] <= .01) return; const w = clamp(o.want), hh = lerp(.05, .115, w) * fade[i], ww = lerp(.021, .03, w) * Math.sqrt(fade[i]), p = [e.c[0] * .96 + o.look[0] * .026, e.c[1] + .022 + .02 * w + o.look[1] * .024, .085], f = fl(p, ww, hh, i * 5 + 1, -o.look[0] * .5); hal += f.h; bod += f.d; cor += f.c; if (det > 1) wk += brush([[f.p[0] + .002 * k, f.p[1] + .03 * k], [f.p[0] - .003 * k, f.p[1] + .012 * k], [f.p[0], f.p[1] - .004 * k]], .008 * k, 1, .6); });
+  if (dHole) { s += F(dHole, M.throat); const sp0 = Math.max(0, Math.sin(o.pitch * D2R)), fade = wall ? o.eyes : [1, 1]; let hal = "", bod = "", cor = "", wk = ""; [EYE.L, EYE.R].forEach((e, i) => { if (fade[i] <= .01) return; const w = clamp(o.want), hh = lerp(.05, .115, w) * fade[i], ww = lerp(.021, .03, w) * Math.sqrt(fade[i]), p = [e.c[0] * .96 + o.look[0] * .026, e.c[1] + .022 + .02 * w + o.look[1] * .024 + .035 * sp0, .085 + .1 * sp0], f = fl(p, ww, hh, i * 5 + 1, -o.look[0] * .5); hal += f.h; bod += f.d; cor += f.c; if (det > 2) wk += brush([[f.p[0] + .003 * k, f.p[1] + .03 * k], [f.p[0] - .002 * k, f.p[1] + .014 * k], [f.p[0], f.p[1] - .006 * k]], .007 * k, 1, .6); });
     s += `<clipPath id="${cb}"><path d="${dHole}"/></clipPath><g clip-path="url(#${cb})">` + F(hal, E.emberHalo, .42) + F(wk, mix(E.emberHalo, E.ink, .6)) + F(bod, E.ember) + F(cor, E.emberCore) + `</g>`; }
   s += F(occD + acc.ink, E.ink);
   // threads of wax across the mouth
   const st = Sc.strands, on = (i, u) => { const a = u * 5, q = Math.min(4, a | 0); return st[i].pts[q].map((v, c) => lerp(v, st[i].pts[q + 1][c], a - q)); };
-  let thA = "", thB = ""; [[0, .16, 1, .42, .02, .0055], [0, .5, 1, .28, .035, .004], [0, .62, 1, .7, .03, .005], [1, .55, 0, .82, .012, .0035]].forEach(([a, u, c, v, sag, w], i) => { const A = on(a, u), B = on(c, v), pts = Array.from({ length: 9 }, (_, m) => { const q = m / 8, tr = Math.sin(o.t * (19 + i * 3) + m * 1.3 + i) * .0035 * (o.talk + .08) * Math.sin(q * Math.PI); return [0, 1, 2].map((d) => lerp(A[d], B[d], q) + (g[d] * sag * (1 - .5 * o.jaw)) * 4 * q * (1 - q) + (d === 1 ? tr : 0) + (d === 2 ? .012 : 0)); }).map((p) => R.f(p)).filter((p) => { const zz = zAt(p[0], p[1]); return zz > -8 && p[2] > zz - .03; }).map(scr); if (pts.length < 3) return; thA += brush(pts, wpx(w) + INKW * .7, .8, .8); thB += brush(pts, Math.max(1.4, wpx(w)), 1, 1); });
+  let thA = "", thB = ""; [[0, .1, 1, .62, .012, .004], [1, .3, 0, .86, .01, .0032], [0, .42, 1, .5, .05, .0032]].forEach(([a, u, c, v, sag, w], i) => { const A = on(a, u), B = on(c, v), pts = Array.from({ length: 9 }, (_, m) => { const q = m / 8, tr = Math.sin(o.t * (19 + i * 3) + m * 1.3 + i) * .0035 * (o.talk + .08) * Math.sin(q * Math.PI); return [0, 1, 2].map((d) => lerp(A[d], B[d], q) + (g[d] * sag * (1 - .5 * o.jaw)) * 4 * q * (1 - q) + (d === 1 ? tr : 0) + (d === 2 ? .012 : 0)); }).map((p) => R.f(p)).filter((p) => { const zz = zAt(p[0], p[1]); return zz > -8 && p[2] > zz - .03; }).map(scr); if (pts.length < 3) return; thA += brush(pts, wpx(w) + INKW * .45, .8, .8); thB += brush(pts, Math.max(1.4, wpx(w)), 1, 1); });
   s += F(thA, E.ink) + F(thB, mix(M.wax, M.waxS, .4));
   // burnt wicks, blue embers; smoke
-  let wi = "", wl = "", em = "", smoke = "", light = ""; if (!wall) { WICKS.forEach((wk, i) => { const cv = []; for (let a = 0; a < 4; a++) for (let u = 0; u < 4; u++) { const p0 = wk.p[Math.max(0, a - 1)], p1 = wk.p[a], p2 = wk.p[a + 1], p3 = wk.p[Math.min(4, a + 2)], f = u / 4; cv.push([0, 1, 2].map((c) => .5 * (2 * p1[c] + (p2[c] - p0[c]) * f + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * f * f + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * f * f * f))); } cv.push(wk.p[4]);
+  let wi = "", wl = "", em = "", smoke = "", light = ""; if (!wall) { WICKS.forEach((wk0, i) => { const f0 = wk0.p[0], wk = { w: wk0.w, p: wk0.p.map((p, q) => { const h = f0[1] - p[1], v = .14 * q; return [lerp(p[0], p[0] - g[0] * h, v * 1.2), f0[1] - h * lerp(1, g[1], v), lerp(p[2], p[2] - g[2] * h, v * 1.6)]; }) }, cv = []; for (let a = 0; a < 4; a++) for (let u = 0; u < 4; u++) { const p0 = wk.p[Math.max(0, a - 1)], p1 = wk.p[a], p2 = wk.p[a + 1], p3 = wk.p[Math.min(4, a + 2)], f = u / 4; cv.push([0, 1, 2].map((c) => .5 * (2 * p1[c] + (p2[c] - p0[c]) * f + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * f * f + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * f * f * f))); } cv.push(wk.p[4]);
       const vis = cv.map((p) => R.f(p)).filter((p) => { const zz = zAt(p[0], p[1]); return p[2] > zz - .012; }).map(scr); if (vis.length < 3) return; wi += brush(vis, wk.w * k + INKW * .5, 1, .55); const li = vis.map((p) => [p[0] - .22 * wk.w * k, p[1]]); wl += brush(li, wk.w * k * .28, 1, .3);
       const tip = vis[vis.length - 1], f = flick(o.t, i * 3.3 + 20), big = i === 2 ? 1.9 : 1; em += flameShape(tip[0], tip[1] + .006 * k, .011 * k * (big > 1 ? 1.3 : 1), .034 * k * big * (.7 + .5 * f), up, o.wind + f - .5); smoke += plume(tip, k, o.t, i + o.seed * 7, o.wind, i === 2 ? 1.25 : .85); });
     s = F(wi, E.ink) .replace("<path", "<path") && s + F(wi, mix(M.wick, E.ink, .55)) + F(wl, M.wickL, .8) + F(em, E.ember); }
@@ -254,9 +261,12 @@ function render(o, wall) {
   if (!o.quiet) logHead({ owner: "death", head: [o.x, o.y], rot: o.roll, headH: k, headW: .42 * k, jaw: at.chin, neckTop: at.neckTop, neckBase: at.neckTop, k: 1, view: Math.abs(o.yaw) > 60 ? "side" : "front", hidden: true, creature: true });
   return { back: "", front: `<g>${s}</g>`, smoke, light, at };
 }
-// smoke: always up, bends with the wind, a ribbon that widens and curls
-function plume([x, y], k, t, sd, wind, big) { const N = 16, H = .62 * k * big, l = [], r = [], ph = h1(sd * 13) * 6.28; for (let i = 0; i <= N; i++) { const u = i / N, v = u * H, a = (.012 + .085 * u) * k, cx = x + wind * .5 * k * u * u + a * Math.sin(u * 7.5 - t * 2.1 + ph) + a * .5 * Math.sin(u * 13 - t * 3.3 + ph * 2), w = (.006 + .05 * big * Math.sin(Math.min(1, u * 1.1) * Math.PI * .86) * (1 + .35 * Math.sin(u * 9 - t * 2.6 + ph))) * k * .55; l.push([cx - w, y - v]); r.push([cx + w, y - v]); }
-  return `<path d="${relPath(l.concat(r.reverse()), true)}" fill="${E.smoke}" opacity=".5"/>`; }
+// smoke: always up, bends with the wind. Ribbons leave the wicks, curl, widen and lie over each other in three greys (hand-cut, no blur)
+function plume([x, y], k, t, sd, wind, big) { const N = 26, H = .95 * k * big, ph = h1(sd * 13) * 6.28, out = [];
+  const mid = (u, j) => { const a = (.006 + .1 * Math.pow(u, 1.15)) * k; return [x + wind * .55 * k * Math.pow(u, 1.6) + a * Math.sin(u * 8.2 - t * 1.7 + ph) + a * .42 * Math.sin(u * 15 - t * 2.9 + ph * 1.7 + j), y - u * H]; };
+  [[1, .032, .34, 0], [.94, .02, .4, .5], [.84, .007, .5, .9]].forEach(([len, w0, op, j], q) => { const l = [], r = []; for (let i = 0; i <= N; i++) { const u = i / N * len, p = mid(u, j), n = mid(u + .01, j), dx = n[0] - p[0], dy = n[1] - p[1], m = Math.hypot(dx, dy) || 1, f = i / N, w = k * big * w0 * (.12 + 1.25 * Math.sin(Math.pow(f, .8) * Math.PI) ** .8) * (1 + .38 * Math.sin(u * 11 - t * 2.1 + ph * 2 + q)), sx = q ? w0 * .25 * k * Math.sin(u * 9 + ph) : 0; l.push([p[0] - dy / m * w + sx, p[1] + dx / m * w]); r.push([p[0] + dy / m * w + sx, p[1] - dx / m * w]); }
+    out.push(`<path d="${relPath(smooth(l.concat(r.reverse()), true, 1), true)}" fill="${[mix(E.smoke, E.ink, .45), mix(E.smoke, E.ink, .2), E.smoke][q]}" opacity="${op}"/>`); });
+  return out.join(""); }
 
 const DEF = { x: 540, y: 900, k: 520, yaw: 0, pitch: 0, roll: 0, jaw: 0, want: 0, look: [0, 0], talk: 0, shade: 1, rim: "gold", lit: 1, wind: 0, t: 0, seed: 1 };
 export const deathHead = (o) => render({ ...DEF, ...o });
