@@ -97,3 +97,7 @@ intended S34 FOOT_UP nami.L from behind and a little above: heels first, the sol
 intended S34 FOOT_UP nami.R from behind and a little above: heels first, the soles stand flat
 intended S35 FOOT_UP nami.L from behind and a little above: heels first, the soles stand flat
 intended S35 FOOT_UP nami.R from behind and a little above: heels first, the soles stand flat
+# fix pass, 23 Dec 2026: every line of this file was looked at again on limbgate's --look sheets; 9a, 5 and 12 had a loose elbow ball on the sleeve: fixed (noCap in fy-moves), not waved through
+intended S02a HAND_ALONE nami.R H's fist round the handle, wrist with the cord runs on into her forearm at the frame's left edge
+intended S02a HAND_ALONE nami.L H's fist round the handle, forearm runs into the rolled sleeve that the scene draws (near, wrap)
+# headcheck: HEAD_TILT S01 S03a S03b S22b S24 = the upside-down dead at the stern; NECK_POP S02a she shoots up, S09a the throw, S10a the blow, S27 Nami runs in from the left

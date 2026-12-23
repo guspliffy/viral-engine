@@ -10,7 +10,7 @@ import * as BO from "./legend-fy-boat.mjs";
 import * as SEA from "./legend-fy-sea.mjs";
 import * as FD from "./folklore/cast/fy-dead.mjs";
 import { tower } from "./folklore/cast/fy-tower.mjs";
-import { FM, aimCam, spot, ladleIn } from "./folklore/cast/fy-moves.mjs";
+import { FM, aimCam, spot, ladleIn, noCap } from "./folklore/cast/fy-moves.mjs";
 import { hand, handAt, cord, knockMove, sleeveEnd, path, tubePts, taperLine, lineW, drop } from "./folklore/cast/fy-hands.mjs";
 import { ladle, ladleAt, pour } from "./folklore/cast/fy-ladle.mjs";
 import * as IN from "./folklore/cast/fy-inserts.mjs";
@@ -59,7 +59,7 @@ const HUG = () => once("hug", () => { const m0 = FM.hugBoat({ a: gran, b: nami, 
 export function hug(t, st = {}) {   // the good ladle hangs from her right hand, behind his back
   const s = SEA.sea("RAIL", t, { lanterns: 1 }), b = BO.boat("RAIL", t, { open: true, water: st.water ?? 0, crack: 1 }), q = HUG(), c = FD.crowd(t, { y: 1180, rows: 2, k: 150, turn: 1, at: [1400, 1100] }), p = people(q.m, q.cam, st.h), J = solved(p.f.people[1]).J, w = spot(q.cam, J.wristR), e = spot(q.cam, J.elbowR), u = [w[0] - e[0], w[1] - e[1]], l = Math.hypot(...u) || 1, g = [w[0] + u[0] / l * 0.16 * 290, w[1] + u[1] / l * 0.16 * 290];
   const la = ladle("good", { x: g[0], y: g[1], k: 290, ang: -44 + 4 * Math.sin(t * 2.2), tilt: 24, side: 1, t, len: 0.62, rim: { side: 1, col: E.rimLamp, a: 0.9 } });
-  return G(st.cam, s.back + c.back + s.mid + G(b.bob, b.back + b.mid + la.svg + rimAll(p.svg, { side: 1 }) + b.front) + s.front + scr(s.light + b.light));
+  return G(st.cam, s.back + c.back + s.mid + G(b.bob, b.back + b.mid + la.svg + rimAll(noCap(p.svg), { side: 1 }) + b.front) + s.front + scr(s.light + b.light));
 }
 // ================================================================ 13 FLOOR
 const FEET = () => once("feet", () => { const m0 = FM.waistDeep({ a: nami }), m = { ...m0, at(t) { const f = m0.at(t), st = f.people[0], c = X.curl ?? 0, l = X.step ?? 0; st.pose = { ...st.pose, feet: { L: { ball: [0.27 + 0.05 * l, 0.17 * l, -0.02 * c - 0.1 * l], planted: l < 0.02, yaw: 12 - 26 * c, pitch: 26 * l }, R: { ball: [-0.27, 0, -0.02 * c], planted: true, yaw: -12 + 26 * c } } }; return f; } }; return { m, cam: camera({ x: 590, y: 1235, k: 700, yaw: 0, tilt: 0.45 }) }; });

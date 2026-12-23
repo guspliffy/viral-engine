@@ -9,7 +9,7 @@ import * as FP from "./legend-fy-plan.mjs";
 import * as SEA from "./legend-fy-sea.mjs";
 import * as BO from "./legend-fy-boat.mjs";
 import * as FD from "./folklore/cast/fy-dead.mjs";
-import { FM, aimCam, spot, kf, ladleIn } from "./folklore/cast/fy-moves.mjs";
+import { FM, aimCam, spot, kf, ladleIn, noCap } from "./folklore/cast/fy-moves.mjs";
 import { makeNami } from "./folklore/base/people/fy-nami.mjs";
 import { makeGran } from "./folklore/base/people/fy-gran.mjs";
 import { scene, solved, resetIds } from "./folklore/base/figure.mjs";
@@ -155,7 +155,7 @@ const HOLDS = {}, near = (v, h, st) => { const c = (HOLDS[v] ??= (() => { const 
     const slv = `<path d="${jk}" fill="${M.jacket}" stroke="${E.ink}" stroke-width="${n1(lw * 2)}" stroke-linejoin="round" paint-order="stroke"/>` + P2([q(186, 326), q(232, 344), q(290, 366), q(340, 408), q(392, 440), q(386, 470), q(348, 485), q(306, 470), q(318, 402), q(286, 396), q(230, 378)], M.jacketD, 0.75) + P2([q(190, 190), q(218, 202), q(256, 254), q(306, 332), q(352, 384), q(330, 372), q(270, 296), q(222, 226)], M.jacketL, 0.65) + taperLine([q(300, 352), q(330, 392), q(372, 420)], lw, { st: 1 }) + taperLine([q(344, 398), q(338, 430), q(352, 456)], lw * 0.8, { st: 1 }) + patch([q(214, 236), q(250, 224), q(278, 280), q(242, 300)], M.patchB);
     const wl = hL.at.wrist, da = hL.at.dir * Math.PI / 180, cu = sleeveEnd({ x: wl[0] - Math.cos(da) * 0.26 * k, y: wl[1] - Math.sin(da) * 0.26 * k, k, ang: hL.at.dir, who: "nami", t: st.q, len: 0.06, w: 0.15, flare: 1.2 });
     return { svg: scene(f.people, [], c.cam).svg + slv + f.solids[0].svg(c.cam) + cu.back + hL.svg + cu.front + hR.svg, at: f.at, cam: c.cam }; }
-  return { svg: scene(f.people, st.ladle === false ? [] : f.solids, c.cam).svg, at: f.at, cam: c.cam }; };
+  return { svg: noCap(scene(f.people, st.ladle === false ? [] : f.solids, c.cam).svg), at: f.at, cam: c.cam }; };
 // ================================================================== FACE_D (2a)
 export function faceD(t, st = {}) {
   const s = SEA.sea("FACE_D", t), b = BO.boat("FACE_D", t), d = FD.faceUp(st.dt ?? t, st.u, { rim: { side: -1, col: E.rimLamp, a: 0.8 } }), c = FD.crowd(t, { y: 1400, rows: 3, k: 150, turn: 1, at: [300, 1100], seed: 4 });
@@ -175,8 +175,6 @@ const rail6b = once(() => { const mv = FM.knockRail({ a: NAMI(), railY: 0.92, fa
 const rail9 = once(() => { const mv = FM.overRail({ a: GRAN(), wet: 1 }); return { mv, cam: aimCam(mv, 1.0, { ...V.RAIL.heads.gran, x: 735, y: 760 }) }; });
 // the good ladle in the crook of her left arm while the hand holds the edge
 const crook = (p, t) => { const J0 = solved(p).J, a = J0.elbowL, b = J0.shoulderL, c = J0.chest, g = [0, 1, 2].map((i) => lerp(a[i], lerp(b[i], c[i], 0.55), 0.42)); return ladleIn({ kind: "good", grip: [g[0], g[1] - 0.1, g[2] + 0.12], axis: [0.42, 0.9, 0.12], up: [-0.4, 0.3, 0.85], len: 0.5, t, lift: -0.05 }); };
-// a folded arm: the base lays the round end of the bare elbow over the short straw sleeve, a loose ball of skin on the cape. Here the straw lies on top: that one clipped piece (circle clip, its group, its arc) is left out
-function noCap(svg) { let i; const re = /<clipPath id="([^"]+)"><circle [^>]*\/><\/clipPath><g clip-path="url\(#\1\)">/; for (let n = 0; n < 6 && (i = svg.search(re)) >= 0; n++) { const m = svg.slice(i).match(re)[0]; let j = i + m.length, d = 1; while (d > 0) { const o = svg.indexOf("<g", j), c = svg.indexOf("</g>", j); if (c < 0) return svg; if (o >= 0 && o < c) { d++; j = o + 2; } else { d--; j = c + 4; } } const arc = svg.slice(j).match(/^<path [^>]*\/>/); svg = svg.slice(0, i) + svg.slice(j + (arc ? arc[0].length : 0)); } return svg; }
 // st { nami: seconds of knockRail (undefined = not there), face, turn, gran: seconds of overRail, granBack, crowd, hand: { close 0..1, rise } | undefined, knock: [seconds since each knock], cam, boat, over (svg over the people) }
 export function rail(t, st = {}) {
   const s = SEA.sea("RAIL", t, st.sea ?? {}), b = BO.boat("RAIL", t, { cloth: false, ...(st.boat ?? {}) }), c = FD.crowd(t, { y: 1190, rows: 3, k: 190, turn: 0, at: [470, 860], palms: 1, up: 1.3, seed: 1, ...(st.crowd ?? {}) }); let p = "", hd = "", w = "";
