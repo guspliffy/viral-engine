@@ -56,13 +56,14 @@ function smallWindow(x0, y0, x1, y1, t) {
   return cel(o, M.graniteLit, { sh: M.graniteD, dx: 0, dy: 0, l: 0, w: 5.5 }) + fill(poly([[x0 - g, y0 - g], [x1 + g, y0 - g], [x1, y0], [x0, y0]]), M.graniteD) + fill(poly([[x1 + g, y0 - g], [x1 + g, y1 + g], [x1, y1], [x1, y0]]), mix(M.granite, M.graniteD, 0.4)) + line(`M${x0 - g},${y0 - g}L${x0},${y0}M${x1 + g},${y0 - g}L${x1},${y0}M${x0 - g},${y1 + g}L${x0},${y1}M${x1 + g},${y1 + g}L${x1},${y1}`, E.ink, 3)
     + clipTo(poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), outside(x0, y0, x1, y1, t) + fill(poly([[x0 + 10, y1], [x0 + 60, y0], [x0 + 88, y0], [x0 + 38, y1]]), M.glassLit, 0.4)) + wd(x0 - 4, y0 - 6, x1 + 4, y0 + 8, 1) + wd(x0 - 6, y0 - 2, x0 + 8, y1 + 2, 2) + wd(x1 - 8, y0 - 2, x1 + 6, y1 + 2, 3) + wd(cx - 6, y0, cx + 6, y1, 5) + wd(x0, cy - 6, x1, cy + 6, 6) + wd(x0 - 8, y1 - 8, x1 + 8, y1 + 9, 7);
 }
+const ownIds = (s) => { const m = {}; for (const [, i] of s.matchAll(/ id="([^"]+)"/g)) m[i] = SC.uid("f"); return s.replace(/( id="|url\(#|href="#)([^")]+)/g, (a, p, i) => (m[i] ? p + m[i] : a)); };   // the fire's own counter never resets: rename
 // the open hearth: platform, black back, lintel, hood, chain, pot, fire. x0..x1 = the opening, y0 = under the lintel, y1 = the hearth stone
 function hearth(x0, y0, x1, y1, t, p, o = {}) {
-  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, F = fire(t, { x: cx, y: y1 - 10, w: w * 0.62, h: h * (0.3 + 0.36 * p), power: p, halo: 0, seed: 3 }), k = F.light.k, top = o.top ?? y0 - 260, g = 28;
+  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, F = fire(t, { x: cx, y: y1 - 10, w: w * 0.62, h: h * (0.3 + 0.36 * p), power: p, halo: 0, seed: 3 }), k = F.light.k, FS = ownIds(F.svg), top = o.top ?? y0 - 260, g = 28;
   const op = rc(x0, y0, x1, y1, 7, 4, 90), pr = w * 0.21, px = cx, py = y1 - h * 0.4, soot = mix(M.soot, E.ink, 0.35);
   let back = ""; for (let r = 0; r < 5; r++) for (let i = 0; i < 5; i++) back += rc(x0 + w * (i / 4 - 0.12 * (r % 2)) + 5, y0 + h * r / 5 + 4, x0 + w * ((i + 1) / 4 - 0.12 * (r % 2)) - 4, y0 + h * (r + 1) / 5 - 3, r * 7 + i, 3, 60);
   let s = cel(sm([[x0 - g * 1.2, y0 - 40], [x0 - g + 4, y0 - 150], [x0 + w * 0.06, top], [x1 - w * 0.2, top], [x1 - w * 0.02, y0 - 150], [x1 + g * 0.9, y0 - 40]], true, 0.12), M.plaster, { sh: M.plasterD, dx: 22, dy: 0, l: 4, w: 6, seed: 5, inner: fill(blob(cx - 10, y0 - 60, w * 0.42, 70, 9), M.soot, 0.3) + fill(blob(cx - 30, y0 - 150, w * 0.2, 80, 12), M.soot, 0.2) + line(`M${f0(x0 + 40)},${f0(top + 30)}l12,40l-9,36l16,50M${f0(x1 - 60)},${f0(y0 - 150)}l-14,34l10,30`, mix(M.plasterD, E.ink, 0.3), 3) });
-  s += fill(op, soot) + clipTo(op, fill(back, mix(M.hearth, M.soot, 0.72 - 0.25 * k)) + glow(cx, y1 - 20, w * 0.75, E.cFlameEdge, 0.75 * k, 1) + F.svg
+  s += fill(op, soot) + clipTo(op, fill(back, mix(M.hearth, M.soot, 0.72 - 0.25 * k)) + glow(cx, y1 - 20, w * 0.75, E.cFlameEdge, 0.75 * k, 1) + FS
     + line(`M${f0(px)},${f0(y0 - 10)}V${f0(py - pr * 1.05)}`, E.ink, 11) + line(`M${f0(px)},${f0(y0 - 10)}V${f0(py - pr * 1.05)}`, M.iron, 5, 1).replace("/>", ' stroke-dasharray="10 9"/>')
     + line(`M${f0(px - pr * 0.9)},${f0(py - pr * 0.42)}Q${f0(px)},${f0(py - pr * 1.75)} ${f0(px + pr * 0.9)},${f0(py - pr * 0.42)}`, E.ink, 8)
     + cel(sm([[px - pr * 0.92, py - pr * 0.5], [px + pr * 0.92, py - pr * 0.5], [px + pr * 0.86, py - pr * 0.3], [px + pr * 1.08, py + pr * 0.25], [px + pr * 0.7, py + pr * 0.86], [px, py + pr * 0.98], [px - pr * 0.7, py + pr * 0.86], [px - pr * 1.08, py + pr * 0.25], [px - pr * 0.86, py - pr * 0.3]], true, 0.5), mix(M.iron, M.soot, 0.35), { sh: mix(M.soot, E.cFlameEdge, 0.35 * k), lit: mix(M.iron, M.graniteLit, 0.35), dx: 0, dy: -12, l: 0, w: 5, inner: line(`M${f0(px - pr * 0.62)},${f0(py - pr * 0.1)}q${f0(-pr * 0.16)},${f0(pr * 0.3)} ${f0(pr * 0.02)},${f0(pr * 0.6)}`, mix(M.iron, M.graniteLit, 0.6), 6) }) + fill(ell(px, py - pr * 0.5, pr * 0.92, pr * 0.16), mix(M.soot, E.ink, 0.4)) + line(ell(px, py - pr * 0.5, pr * 0.92, pr * 0.16), M.iron, 5));
@@ -112,7 +113,7 @@ const KV = {
     b += clipTo(poly([[1040, 380], [1170, 380], [1170, 1345], [1040, 1345]]), outside(1040, 460, 1170, 1345, t)) + K.plank([[1046, 950], [1170, 940], [1170, 1345], [1046, 1345]], 14, { c: mix(M.wood, M.woodD, 0.2), n: 9 }) + inkd("M1046,1030H1170M1108,950V1345", 4);
     b += K.plank([[956, 392], [956, 1345], [1048, 1345], [1048, 392]], 21, { c: mix(M.wood, M.woodLit, 0.14), dx: 14, dy: 0, w: 7, n: 14, knot: false });
     at.post = (i) => [cx - 30, lerp(V.post.y0, V.post.y1, i / 10)]; for (let i = 0; i < Math.min(11, Math.ceil(lines + (o.drawing ?? 0))); i++) { const p = at.post(i); b += tally(p[0], p[1] + (i < 5 ? -5 : 5), 58, i < lines ? 1 : o.drawing, i * 5 + 2, 9); }
-    if (o.cross ?? gold < 0.01) b += fill(ell(918, 1196, 60, 16), E.ink, 0.4) + K.crossLean(900, 1200, 600, 5);
+    if (o.cross ?? gold < 0.01) b += fill(poly([[930, 830], [958, 840], [950, 1330], [900, 1330]]), E.ink, 0.3) + K.crossLean(896, 1332, 520, 5, 3, 0.19);
     b += hp.svg;
     // under the table: floor, bench
     b += K.slabs(1330, 2010, 540, 4, { rows: 5 }) + ramp([[-90, 1330], [1170, 1330], [1170, 2010], [-90, 2010]], mix(E.ink, M.woodD, 0.3), 0.75, 0.25, [540, 1560], [540, 1960], "normal") + K.plank([[150, 1606], [930, 1606], [930, 1660], [150, 1660]], 31, { c: M.woodD, dy: 14 }) + [210, 850].map((x) => K.plank([[x - 26, 1655], [x - 34, 1850], [x + 24, 1850], [x + 26, 1655]], x, { c: M.woodD, dx: 14, dy: 0, n: 5, knot: false })).join("");
@@ -128,10 +129,10 @@ const KV = {
     if (S.day > 0.01) T += glow(600, 1370, 420, M.skyLow, 0.26 * S.day, 0.22);
     const put = (x, y, w, s) => fill(ell(x + w * 0.12, y + w * 0.47, w * 0.52, w * 0.1), E.ink, 0.4) + s;
     if (o.bread ?? true) { T += put(600, 1330, 110, K.loaf(600, 1362, 142)) + crumbs(620, 1412, 60, 10, 4); }
-    if (o.tower) { const n = o.tower, x = 176; let y = 1404 - 50; T += put(x, 1356, 130, ""); for (let i = 0; i < n; i++) { T += K.bowl(x + jt(i * 3 + 2, 7), y, 132, { who: i % 3 === 0 ? "boy" : i % 3 === 1 ? "girl" : "", soup: 0, seed: i }); y -= 40; } at.tower = [x, y + 20]; T += crumbs(300, 1440, 90, 12, 9); }
+    if (o.tower) { const n = o.tower, x = 176, ids = []; let y = 1404 - 50; T += put(x, 1356, 130, ""); for (let i = 0; i < n; i++) { if (i < 3) { ids.push(SC.uid("b")); T += `<g id="${ids[i]}">${K.bowl(x + jt(i * 3 + 2, 7), y, 132, { who: ["boy", "girl", ""][i], soup: 0, seed: i })}</g>`; } else T += `<use href="#${ids[i % 3]}" transform="translate(${f0(jt(i * 3 + 2, 7) - jt((i % 3) * 3 + 2, 7))} ${-40 * (i - (i % 3))})"/>`; y -= 40; } at.tower = [x, y + 20]; T += crumbs(300, 1440, 90, 12, 9); }
     if (bowls) { const [bx, by, bw] = V.bowl; T += put(bx, by, bw, K.bowl(bx, by, bw, { who: "boy", soup: soup[0] })) + K.steam(bx, by - 8, 150, t, 0.28 * soup[0], 1); if (!o.flour) T += put(764, 1386, 146, K.bowl(764, 1386, 146, { who: "girl", soup: soup[1], seed: 4 })) + K.steam(764, 1378, 150, t, 0.28 * soup[1], 5); }
     if (o.flour) T += flourBoard(790, 1416, 330, 1) + K.loaf(560, 1470, 0.1);
-    Object.assign(at, { fire: hp.at, window: [619, 603], coats: [396, 620], bowlHer: [764, 1386, 146], flour: [790, 1416, 330], feet: [400, 1840], feetHer: [780, 1850], edge: [540, 1498], corner: [900, 1200, 600] });
+    Object.assign(at, { fire: hp.at, window: [619, 603], coats: [396, 620], bowlHer: [764, 1386, 146], flour: [790, 1416, 330], feet: [400, 1840], feetHer: [780, 1850], edge: [540, 1498], corner: [896, 1332, 520] });
     return { back: b, table: T };
   },
   CUFF(t, o, S, V, at) {
