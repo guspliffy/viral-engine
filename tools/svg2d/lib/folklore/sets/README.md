@@ -89,11 +89,25 @@ Options in bank/red-envelope.mjs and the two lib headers.
 
 - Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
 - Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
+- **selkie-cottage** | Orkney cottage about 1890: stone walls, thatch with the gap over the bed, patchwork bed, door + deep window (the sea goes behind it), hearth, wooden tub from the side, from above and under water. Views BED, PILLOWFACE, MOM, EYES, LULL, DOORWIN, WINDOW, DADBED, CHEEK, TUB, UNDER, RIM, ROOM, NAIL .. (numbers in `legend-sk-plan.mjs`). Moods lamp / hearth / moon / blue. Lib `legend-sk-room.mjs` + `legend-sk-tub.mjs`
+- **selkie-bay** | night bay: moon, cliffs, moving water, ring of seal heads, surf, two in deep water, the moon from below. Lib `legend-sk-sea.mjs`, seals `cast/sk-seals.mjs`
 - **izanami-under** | the Japanese land of the dead: a low cave with hanging roots and a stone slab door ajar, a hall with three towering veiled gods, a flagstone floor from above, an endless tunnel, a long stair up to a crack of daylight. Moods blue (= pitch dark: we see, they can't) / flame. Views KISS, PALM, SNIFF.wide, GAP, HALL, HANDS.B, TURN, TALL, HUNT, SLOPE, DOWN ..., lib `legend-iz-under.mjs`; the flame's pool of light with `dying` in `legend-iz-light.mjs`
 - **izanami-mouth** / **izanami-valley** / **izanami-home** | a cave mouth under a blossoming peach tree with a rock that grinds shut (`closed(t)`), a valley at night whose 1000+ lights go out or come on in a wave, an old plank house with a row of burnt comb teeth. Views OUT, ROCK, FACEGAP, OPENHAND, SHUT.A ...; VALLEY, SHOUT.B, HILL; TEETH.A, OFFER, COMES, KISS. Libs `legend-iz-mouth.mjs`, `legend-iz-valley.mjs`, `legend-iz-home.mjs`
+- **lechuza-house** / **lechuza-yard** / **lechuza-lane** | a small adobe house in northern Mexico: the children's room with turquoise shutters that shut and bolt, a night kitchen with a back door, a warm home view; the moonlit yard between hanging sheets, the roof edge, the sky she flies through; the lane with the neighbour's shutter (light behind it, shadows on it, `latch`, `crack`). Moods candle / night / lane / home. Views WIN, GAP, BOLT, CRADLE, DEEP, HOME; SHEETS, JUMP, ROOF, FRONT, LEFTW, RIGHTW, WALL, WALLTOP ...; NEIGH, ACROSS, OURS. Libs `legend-lz-house.mjs`, `legend-lz-yard.mjs`, `legend-lz-lane.mjs`; cord with knots, cradle, baby sock, blanket in `legend-lz-props.mjs`; numbers in `legend-lz-plan.mjs`
 - **sandman-attic** | a German attic bedroom at night: painted teal bed with a checked quilt, a long-case clock with movable hands and a bell, a half moon in the window, sack, lantern, toys; night / fake gold morning / cold / real sun with a creeping edge of light. Views SIDE, EAR, EDGE, TOP, CLOCK, WINDOW, RISE ... (17), libs `legend-sm-room.mjs`, `legend-sm-room2.mjs`, `legend-sm-props.mjs`, plan `legend-sm-plan.mjs`
 
 ## Teke Teke places (22 Dec 2026, called straight from the lib, moods in `legend-tt-look.mjs`)
 
 - `../../legend-tt-out.mjs`: small snowy station at night (platform, iron steps, empty rails), a passing train with passengers who turn away, wooden school in snow (outside, the wall cut open, run along the windows).
 - `../../legend-tt-home.mjs`: Japanese hall with a milky glass door (shapes behind it, bolt, gap under the door), warm room with a heated table (quilt that lifts and bulges, shadow on the paper door, bare wall for two), the space under the table with the heater.
+
+## jiangshi (give-back 22 Dec 2026)
+
+- **jiangshi-hall** | poor Chinese farmhouse room, winter night: round post in the middle, plank door (snow behind it), window with frost, table with candle, dish lamp, bed with quilt, bench, coffin boards. Moods night / hush / awake / dead / last; `door`, `candle`, `jump` (the lamp jumps), `grips` (finger holes in the post). 25 views, lib `legend-js-hall.mjs`, bank `bank/jiangshi.mjs`.
+
+
+
+La Tunda (22 Dec 2026), each with several framings in `legend-tunda-world.mjs` VIEWS: `legend-tunda-mangrove.mjs` `mangrove(view, ...)`
+(clearing at noon, two paths from above, tree of hanging sandals, stilt roots), `legend-tunda-landing.mjs` `landing(...)` (house on stilts,
+river bank), `legend-tunda-kitchen.mjs` `kitchen(...)` (turquoise kitchen, river window, cups, broken whisk). Sounds: `ai/lt-*` (mud,
+roots, wood, water, comb), `ai/marimba-iowa` (17 real notes, C2-C5), horror beds `ltm-*`.

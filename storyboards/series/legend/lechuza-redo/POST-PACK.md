@@ -1,0 +1,12 @@
+# La Lechuza (new version): post pack
+- Title: Why is the owl smiling?
+- Caption line 1: Why is the owl smiling? 🦉 La Lechuza has a woman's face, and she comes for babies. A legend from Mexico and South Texas.
+- Caption line 2: You hear a baby crying outside at night. Which one are you, open the shutter or keep it shut?
+- Hashtags: #folklore #animation #lalechuza
+- Poll: Which one are you? / I open it / I keep it shut
+- Other titles: She cries like a baby / Don't open the shutter
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- TikTok's "AI-generated" switch: on (the voices are synthetic).
+- Not next to La Tunda (both copy a family voice): two other videos between them.
+- YouTube Shorts and Instagram Reels: the same subtitled file.
+- Cover: cover/lechuza-redo-cover-9x16.jpg (painted whole by Google's tool, the title is the knotted rope).

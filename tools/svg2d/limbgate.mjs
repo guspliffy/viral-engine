@@ -1,6 +1,8 @@
 // Limb gate (4 Dec 2026, Jonny on the Tokoloshe final: "arms, hands, legs and feet dont look weird or glitched"). Tokoloshe went
 // out with 157 arm WARNs waved through as "0 FAIL". From now on a full render waits until every limb finding is a decision:
-//   node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]
+//   node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]
+// --look draws every "intended" finding at its own moment (one cell per shot + limb, straight from the board) on contact sheets. READ them
+// before the farm: Teke Teke (22 Dec 2026) shipped arms and boots that an "intended" line had waved through, La Lechuza had one too.
 // Runs armcheck, handcheck, legcheck and contactcheck's foot kinds (FOOT_FLOAT / SINK / SLIDE / GLIDE) on the board (no render),
 // then reads the triage file (default: the board path with .mjs -> .limb-warns.txt). One line per decision:
 //   intended <shot|*> <KIND|*> <owner|*>  <why, in words>      the pose is meant (a strip around the time was looked at)
@@ -10,8 +12,9 @@
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.
 // Result: PASS when every finding has an "intended" line and no "real" line matches; otherwise FAIL with the untriaged list and
 // the strips command to look at them. render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
-import { resolve } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { armcheck } from "./armcheck.mjs";
 import { handcheck } from "./handcheck.mjs";
@@ -48,6 +51,27 @@ export function triage(rows, rules) {
   return { untriaged, real, intended, stale: rules.filter((x) => !x.used) };
 }
 
+// what --look draws: one cell per shot + limb, at the middle of its first finding; the label carries every kind it was let through for
+export function lookCells(intended) {
+  const M = new Map();
+  for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind] }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); }
+  return [...M.values()].sort((a, b) => a.t - b.t);
+}
+export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = {}) {
+  const B = await import(pathToFileURL(resolve(board)).href), h = Math.round(w * (B.H ?? 1920) / (B.W ?? 1080)), n = cols * rows, files = [];
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch();
+  const pg = await b.newPage({ viewport: { width: w, height: h } }), sh = await b.newPage({ viewport: { width: cols * (w + 2), height: rows * (h + 2) } });
+  for (let i = 0; i < cells.length; i += n) {
+    const im = [];
+    for (const c of cells.slice(i, i + n)) { await pg.setContent(`<body style="margin:0"><style>svg{display:block}body>svg{width:${w}px;height:${h}px}</style>${B.HEAD ?? ""}${B.draw(c.t)}</body>`); im.push([(await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64"), c]); }
+    await sh.setContent(`<body style="margin:0;background:#111;display:flex;flex-wrap:wrap;align-content:flex-start;font:11px sans-serif;color:#fff">${im.map(([u, c]) => `<div style="position:relative;margin:1px;width:${w}px;height:${h}px"><img src="data:image/jpeg;base64,${u}" width=${w} height=${h}><b style="position:absolute;left:0;bottom:0;background:#000c;padding:1px 3px">${c.t} s ${c.label}<br>${c.kinds.join(" ")}</b></div>`).join("")}</body>`);
+    await sh.evaluate(() => Promise.all([...document.images].map((x) => x.decode())));
+    files.push(`${out}-${String(i / n).padStart(2, "0")}.jpg`); await sh.screenshot({ path: files.at(-1), type: "jpeg", quality: 80 });
+  }
+  await b.close(); return files;
+}
+
 export async function gate(board, { libs = [], warns = null } = {}) {
   const [A, H, L, C] = [await armcheck(board, { libs }), await handcheck(board, { libs }), await legcheck(board, { libs }), await contactcheck(board, { libs })];
   const rows = [
@@ -66,6 +90,7 @@ export async function gate(board, { libs = [], warns = null } = {}) {
     ...bad.map((b) => `limbgate: BAD ${b}`),
     ...T.real.map((r) => "REAL       " + line(r)), ...T.untriaged.map((r) => "UNTRIAGED  " + line(r)),
     ...T.stale.map((x) => `limbgate: NOTE line ${x.line} of the triage file matches nothing now (fixed? delete it)`),
+    ...(T.intended.length ? [`limbgate: READ the intended ones once before the farm: node tools/svg2d/limbgate.mjs ${board} --look out/limbs`] : []),
     ...(shots ? [`look at them in motion: node tools/svg2d/strips.mjs ${board} <draft.mp4> <outdir> --fps 12 --shots ${shots}`,
       `then add a line per finding to ${file}: "intended <shot> <KIND> <owner> <why>" or fix it in the lib ("real" lines block until it is gone)`] : []),
   ].join("\n");
@@ -73,10 +98,11 @@ export async function gate(board, { libs = [], warns = null } = {}) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const a = process.argv.slice(2), o = { lib: [], warns: null }, pos = [];
-  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else pos.push(a[i]); }
-  if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]"); process.exit(2); }
+  const a = process.argv.slice(2), o = { lib: [], warns: null, look: null }, pos = [];
+  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else pos.push(a[i]); }
+  if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]"); process.exit(2); }
   const r = await gate(pos[0], { libs: o.lib, warns: o.warns });
   console.log(r.text);
+  if (o.look) { const f = await look(pos[0], lookCells(r.intended), o.look); console.log(f.length ? `limbgate: ${f.length} sheet(s) to read: ${f.join(" ")}` : "limbgate: no intended finding to look at"); }
   process.exit(r.pass ? 0 : 1);
 }
