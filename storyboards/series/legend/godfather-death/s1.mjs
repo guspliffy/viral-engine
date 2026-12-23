@@ -147,10 +147,11 @@ function s10(t, x) {
   return cam(R.back + R.mid + bf(J) + bf(A) + R.front + quiltFrost(R, 0.3, t, { size: 60 }) + A.hands + J.hands + R.over, 1.06 + 0.03 * eio(x.fs / 2), [540, 1300], 12 + kick(s, hit, 16, 0.4, 10), kick(s, hit + 0.03, 7, 0.35, 12));
 }
 function s10B(t, s) {
-  const a = V.KNOCK.at, R = GR.room("KNOCK", t, { lamp: 0.45 }), knock = clamp((s - 0.85) / 1.05);
-  const D = death("behindBed", { x: a.coat.x, y: a.coat.y, k: 520, t, seed: 1, creep: mv(s, -0.1, 0.6), feel: mv(s, 0.45, 0.4) * (1 - mv(s, 1.95, 0.3)), knock, leave: mv(s, 2.05, 0.95) });
+  const a = V.KNOCK.at, R = GR.room("KNOCK", t, { lamp: 0.45 }), knock = clamp((s - 0.641) / 1.05);
+  const lift = [0.9, 1.25, 1.6].reduce((q, at) => q + (s < at ? mv(s, at - 0.3, 0.2) * (1 - clamp((s - at + 0.07) / 0.07) ** 2) : 0) * (s > at - 0.35 ? 1 : 0), 0);   // he raises the hand before every knock
+  const D = death("behindBed", { x: a.coat.x, y: a.coat.y, k: 520, t, seed: 1, creep: mv(s, -0.1, 0.6), feel: mv(s, 0.32, 0.34) * (1 - mv(s, 1.75, 0.3)), knock, dy: -46 * lift, leave: mv(s, 2.05, 0.95) });
   const rel = mv(s, 2.2, 0.45), J = jakob("crouch", { ...a.j, t, streak: 1, relief: rel, expr: { from: "strain", to: "relief", u: rel }, look: [lerp(0.4, 0, rel), lerp(-0.7, 0, rel)], breath: 1.8 });
-  const k = [0.98, 1.32, 1.66].reduce((q, at) => q + kick(s, at, 4, 0.16, 12), 0);
+  const k = [0.9, 1.25, 1.6].reduce((q, at) => q + kick(s, at, 4, 0.16, 12), 0);
   return cam(R.back + bf(D) + R.mid + R.front + D.hands + fume(D) + all(J) + R.over, 1 + 0.05 * eio(s / 2.9), [560, 1050], 0, k);
 }
 
@@ -174,7 +175,7 @@ function s13(t, x) { const s = x.fs;
   return wall(t, { u: 1, out: keys(s, [[0, 0.9], [0.5, 1], [1.3, 1], [1.7, 0.8]]), want: 1, jaw: keys(s, [[0, 0.45], [0.8, 0.8], [1.35, 1], [1.7, 0.7]]), look: [0, 0.6], frost: 0.64, size: 130, bed, stretch: keys(s, [[0.1, 0], [0.85, 0.75], [1.3, 1, "lin"]]), snap: clamp((s - 1.3) / 0.42),
     jak: keys(s, [[0, 0], [0.3, 0.5, "out"], [0.44, 0.45], [0.85, 1, "out"]]), lamp: 0.35, z: wz(4.8 + s), dx: kick(s, 0.1, 9) + kick(s, 0.48, 9) + kick(s, 1.3, 12), dy: kick(s, 1.3, 9, 0.35, 11) }); }
 // ================================================================= 13B / 15B FLOOR
-function s13B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.4 }); return cam(R.back + R.mid + WX.waxHands({ fall: clamp((s + 0.05) / 0.75), melt: 0, t }) + R.front + R.over, 1 + 0.03 * s, [540, 1150], 0, kick(s, 0.27, 8, 0.25, 10) + kick(s, 0.42, 5, 0.2, 12)); }
+function s13B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.4 }); return cam(R.back + R.mid + WX.waxHands({ fall: clamp((s + 0.05) / 0.75), melt: 0, t }) + R.front + R.over, 1 + 0.03 * s, [540, 1150], 0, kick(s, 0.22, 8, 0.25, 10) + kick(s, 0.33, 6, 0.2, 12)); }
 const CRAWL = [[560, 1190], [470, 1080], [440, 960], [520, 860], [640, 800], [770, 775]];   // past the bed leg, then straight for the cradle
 function s15B(t, s) { GD.mood("cold"); const R = GR.room("FLOOR", t, { lamp: 0.5 }), melt = clamp(s / 1.05); return cam(R.back + R.mid + (melt < 1 ? WX.waxHands({ fall: 1, melt, t }) : WX.puddle({ path: CRAWL, u: keys(s, [[1.05, 0], [1.4, 0.24], [1.55, 0.28], [1.85, 0.55], [2.0, 0.6], [2.4, 0.95]]), t })) + R.front + R.over, 1 + 0.05 * eio(s / 2.4), [760, 800]); }
 
