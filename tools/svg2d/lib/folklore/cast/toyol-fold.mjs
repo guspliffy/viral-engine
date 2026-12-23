@@ -1,9 +1,20 @@
 // The Toyol OUT OF THE JAR AND BACK (A2, 23 Dec 2026): joint by joint, like a broken umbrella. Hide, coins, limbs, claws, ears = toyol-kit.mjs, head = toyol.mjs.
+// ============================== USAGE ==============================
+//   import { toyolFold } from "./toyol-fold.mjs";    TY.resetIds(); TY.mood(...) FIRST. Screen px.
+//   toyolFold(st) -> { behind, inside, front, svg }     order: room, z.behind, [the WHOLE open jar, black mouth and all], z.inside (comes out of the mouth, cut at its front lip), z.front (hangs over the rim, stands on the boards).
+//        st = { dir: "out" | "in", u, mouth: [x, y (middle of the opening), w (its inner width)], k, floor: y (where hands / feet stand), t, coat, rim, lamp, dark, flat, head: {...} | false }
+//        u: 1 = all out, 0 = all in, for BOTH directions.
+//   "out"  JAR 6b, slow: u = 0 -> 1 LINEAR over 2.8 s (the snaps are inside). mouth TP.VIEWS.JAR.mouth + w 230, k 430. two wet ears (0-.26), a knee much too high (.2), a second (.38), an elbow and a hand on the boards (.54-.78), the other arm (.72), then its black shape rises between them,
+//          the red point opens at .9; knees leave the frame at the top. No mama hands near the mouth after u .2.
+//   "in"   JARW 15, 24, fast: u = 1 -> 0 LINEAR over 1.1 s. mouth TP.VIEWS.JARW.mouth + w 190, k 330, x, y = its HEAD (default straight over the jar; TP toy), floor ~1530, hands on the rim. HOLD at u 1 first (it crouches over the jar), sun falls on its back: burn 0 -> 1 in 4 frames, then fold.
+//          a jerk, hands and elbows dive in, the hump closes over the level head like a hood, feet step in, the sack runs into the hole, the ears last. burn 0..1 (gold edge, ash, smoke); pitch; coins: n = how many jump off and are swallowed (6).
+//   The sound: clicks("foldOut") / clicks("foldIn") in toyol-moves.mjs, in the time of the move (0..1 from its start).
+// Weight: 30-150 KB out, 200 -> 30 KB in. Pure functions of their arguments; hash seeds only.
 import * as TY from "../../legend-toy-look.mjs";
 import * as TK from "./toyol-kit.mjs";
-import { headOf, foot, joint, mixP, add } from "./toyol-moves.mjs";
+import { headOf, foot, joint, mixP, smoke } from "./toyol-moves.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";
-const { M, E, lerp, clamp, hash, mix } = TY, { path, sample, tubePts, taperLine, f1, D, sm } = TK;
+const { E, lerp, clamp, hash, mix } = TY, { path, taperLine, f1, D, sm } = TK;
 const win = (v, a, b) => sm((v - a) / (b - a)), snap = (v, a, b) => { const u = clamp((v - a) / (b - a)); return 1 - (1 - u) ** 3; };   // win: soft; snap: at once, dead stop
 const keys = (v, K) => { let i = 0; while (i < K.length - 2 && v > K[i + 1][0]) i++; const [a, p, e] = K[i], [b, q] = K[i + 1]; return mixP(p, q, (e === "snap" ? snap : win)(v, a, b)); };
 // the mouth: what may be seen of a thing that goes through it. inside = above the rim + down to the front lip; over = above the rim or beside the mouth
@@ -66,7 +77,6 @@ function out(st) {
   ins += e(-1, .01, .2) + e(1, .07, .26);
   return { behind: "", inside: C.defs + C.inside(ins), front: C.over(front) };
 }
-export const CLICKS_OUT = [.03, .11, .17, .24, .33, .41, .45, .53, .6, .7, .77, .86, .94];
 
 // ================================================================ IN (shots 15, 24, view JARW): fast, 1.1 s. v = 1 - u
 function into(st) {
@@ -100,22 +110,13 @@ function into(st) {
   front += AL[1] + AR[1];
   return { behind: "", inside: C.defs + ins + C.inside(loose(st, v, X, Y)), front: front + (burn > 0 && !st.flat ? smoke(st, S.at, burn, v) : "") };
 }
-export const CLICKS_IN = [.04, .14, .2, .28, .36, .44, .52, .6, .7, .82, .93];
 // small coins jump off and are swallowed too
 function loose(st, v, X, Y) {
   if (st.flat || st.coins === 0) return ""; const [mx, my] = st.mouth, k = st.k; let s = "";
   for (let i = 0; i < (st.coins ?? 6); i++) { const a = .06 + .1 * i, u = (v - a) / .34; if (u <= 0 || u >= 1) continue; const h = (n) => hash(i + 5, n), x0 = X + (h(1) - .5) * 1.5 * k, y0 = Y - (.1 + .6 * h(2)) * k, x = lerp(x0, mx + (h(3) - .5) * 40, u), y = lerp(y0, my + .2 * k, u) - Math.sin(Math.PI * Math.min(1, u * 1.15)) * k * (.5 + .4 * h(4)) * (1 - u * .4); s += TK.grown(x, y, k * .05, { ang: u * 500 * (h(5) - .5), sx: Math.abs(Math.cos(u * 9 + i)) * .8 + .2, v: i % 2 }); }
   return s;
 }
-// the first sun on its back: ash and smoke-thin dust, a light edge
-export function smoke(st, at, a, v) {
-  const k = st.k, t = st.t ?? 0; let s = "";
-  for (let i = 0; i < 7; i++) { const h = (n) => hash(i + 11, n), p = at(.02 + .3 * h(1), .95 - 1.1 * h(1)), q = (t * (.5 + .3 * h(2)) + h(3)) % 1, L = k * (.35 + .4 * h(4)), y = p[1] - q * k * .35, w = (z) => Math.sin(z * 4 + i * 2 + t * 3) * k * .07; s += taperLine([[p[0], y], [p[0] + w(.3) + k * .05, y - L * .33], [p[0] + w(.7) + k * .1, y - L * .66], [p[0] + w(1) + k * .18, y - L]], k * .028 * (1 - q * .5), { col: mix(E.sunRim, "#cfc8bc", .45), op: a * .55 * Math.sin(Math.PI * Math.min(1, q + .15)) }); }
-  for (let i = 0; i < 16; i++) { const h = (n) => hash(i + 41, n), p = at(.05 + .4 * h(1), 1 - 1.4 * h(5)), q = (t * (.7 + .5 * h(2)) + h(3)) % 1, x = p[0] + k * .3 * q + Math.sin(q * 7 + i) * k * .05, y = p[1] - q * k * .6, r = k * (.008 + .012 * h(4)); s += `<path d="M${f1(x - r)} ${f1(y)}L${f1(x)} ${f1(y - r * 1.4)}L${f1(x + r * 1.2)} ${f1(y - r * .2)}L${f1(x + r * .2)} ${f1(y + r)}Z" fill="${i % 3 ? E.sunRim : "#6a625a"}" opacity="${f1(a * (1 - q))}"/>`; }
-  return s;
-}
 export function toyolFold(st) {
   const z = { ...st, mouth: st.mouth ?? [540, 1245, 250], k: st.k ?? (st.dir === "in" ? 330 : 430) }, r = z.dir === "in" ? into(z) : out(z);
   return { ...r, svg: r.behind + r.inside + r.front };
 }
-void sample; void tubePts; void add; void M; void E;
