@@ -1,6 +1,6 @@
 // Hoichi: what the boy, the old priest and the villager share (A3, 23 Dec 2026): the head painter, the way from screen numbers to the movement base, the small things they hold.
 // ============================== USAGE ==============================  (scene writers use ho-boy.mjs, ho-priest.mjs, ho-together.mjs; this file only for the props)
-//   brushArt([gx, gy], [tx, ty], k, { drip 0..1, wet })                 the ink brush: g = where the fist holds it, t = the tip of the hair; total length about 1 hh of k
+//   brushArt([gx, gy], [tx, ty], k, { drip 0..1, h })                   the ink brush: g = where the fist holds it, t = the tip of the hair, h = how far apart they are in hh (0.42); total length about 1 hh of k
 //   lanternArt([x, y], k, { a deg, lit 0..1, t }) -> { svg, at: { light } }  the paper lantern, hanging from [x, y] at the angle a      lanternStick / brush(...) = the same as things in a hand (solids of the base)
 //   inkBowl({ x, y, k })   bag({ x, y, k, tie 0..1 })   cloth: part of wristWipe (ho-together)   -> svg string, x, y = middle of the bottom
 //   paintHead(cfg, o)  o = { x, y, k, yaw, pitch, roll, expr, look, talk, blink, t, seed, light, tears, wet, stain } -> { back, front, at }
@@ -106,6 +106,16 @@ export const X = (st, v) => mv(Ry(st.yaw ?? 0), v);
 export const Hh = (st, v) => { const s = solved(st); return add(s.J.head, mv(s.Rh, mul(v, st.P.headSize ?? 1))); };   // a point on the head: x his left, y up, z front, 1 = his own head height
 export const HD = (st, v) => mv(solved(st).Rh, v);
 export function gripWorld(st, S) { const s = solved(st), h = st.hands[S], g = gripOf(h.pose, h), hl = st.P.handLen, th = h.thumb ?? mv(s.Ru, [S === "L" ? -0.35 : 0.35, 0, 1]); return add(add(s.J["wrist" + S], mul(h.aim, g[0] * hl)), mul(th, -g[1] * hl)); }
+// the same picture in fewer letters: a form that is written twice (clip and fill) is written once; long straight-sided outlines become short steps
+export function slim(svg) {
+  const seen = new Map(), step = (d) => { if (/[^MLZ\d.\- ]/.test(d) || d.length < 60) return d; let x = 0, y = 0, o = ""; for (const m of d.matchAll(/([MLZ])([^MLZ]*)/g)) { if (m[1] === "Z") { o += "Z"; continue; } const v = m[2].match(/-?[\d.]+/g)?.map(Number); if (!v || v.length !== 2) return d; const q = (z) => Math.round(z * 5) / 5, w = (z) => { const a = f1(z); return a[0] === "-" ? a : " " + a; }; if (m[1] === "M") { [x, y] = v; o += `M${f1(x)}${w(y)}`; } else { const dx = q(v[0] - x), dy = q(v[1] - y); if (!dx && !dy) continue; x += dx; y += dy; o += `l${f1(dx)}${w(dy)}`; } } return o; };
+  return svg.replace(/<path d="([^"]+)"([^>]*)\/>/g, (all, d, rest) => { if (d.length < 60) return all; const id = seen.get(d); if (id) return `<use href="#${id}"${rest}/>`; if (!rest) { const i = uid("d"); seen.set(d, i); return `<path id="${i}" d="${step(d)}"/>`; } return `<path d="${step(d)}"${rest}/>`; });
+}
+// base arms draw their cuff line across a bare wrist: a piece of skin lies over it. For arm.over = { hem: wristSkin(w) }; w = half width of the wrist, hh. Needs st._cam (stage() sets it)
+export const wristSkin = (half, skin) => ({ S, st, k }) => {
+  const cam = st._cam; if (!cam) return ""; const J = solved(st).J, a = cam.px(J["elbow" + S]), b = cam.px(J["wrist" + S]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.22 * k) return ""; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-u[1], u[0]], w = lineW(k), h = half * k - w * 0.52, P = (x, y) => [b[0] + u[0] * x + n[0] * y, b[1] + u[1] * x + n[1] * y], x0 = -0.05 * k - w * 0.9, x1 = 0.03 * k + w * 0.5, sk = skin(), up = n[0] * (cam.lt ?? 1) - n[1] * 0.9 > 0 ? 1 : -1;
+  return `<path d="${path([[...P(x0, -h), 1], [...P(x1, -h), 1], [...P(x1, h), 1], [...P(x0, h), 1]])}" fill="${sk.f}"/><path d="${path([[...P(x0, -up * h), 1], [...P(x1, -up * h), 1], [...P(x1, -up * h * 0.5), 1], [...P(x0, -up * h * 0.5), 1]])}" fill="${mixc(sk.f, sk.s, 0.62)}"/>`;
+};
 const CACHE = new Map();
 export const cached = (key, fn) => { const q = `${key}|${M.skin}|${M.plum}|${M.ochre}|${M.boyR}|${M.beam}`; if (!CACHE.has(q)) { if (CACHE.size > 400) CACHE.clear(); CACHE.set(q, fn()); } return CACHE.get(q); };
 // what every wrapper gives back: joints and head points of one person in screen px
@@ -113,9 +123,9 @@ export function pointsOf(st, cam) { const { J } = solved(st), p = (w) => cam.px(
 //   build(ctx) -> { people, solids, front (svg on top) }; ctx = o + { cam | null, ref }. The first pass (ref: true, t 0, u 0) says where the head is at rest: that point lies on x, y, and the figure moves from there
 export function stage(o, build, main = 0) {
   const r = build({ ...o, ref: true, t: 0, u: 0, cam: null, talk: 0 }), p0 = r.people[main], hs = p0.P.headSize ?? 1, tilt = o.tilt ?? 0.08, base = { x: 0, y: 0, k: o.k / hs, yaw: 0, tilt, lt: ltOf(o.light, o.x) }, c0 = camera(base), hp = o.at === "floor" ? [0, 0] : c0.px(solved(p0).J.head), cam = camera({ ...base, x: o.x - hp[0], y: o.y - hp[1] }); cam.lt = base.lt;
-  const f = build({ ...o, ref: false, t: o.t ?? 0, cam }); for (const st of f.people) { st.light = o.light; for (const S of ["L", "R"]) { const A = st._arms?.[S]; if (A) { const sh = solved(st).J["shoulder" + S], q = { p: toWorld(cam, A.to, A.z ?? cam.z(sh) + 0.75), aim: X(st, A.aim ?? [0, 0.5, 0.85]), palm: X(st, A.palm ?? [S === "L" ? -1 : 1, 0, 0]), pose: A.hand ?? "relax", pole: A.pole ?? [0.6, -0.8, -0.1] }, w = within(st, S, q); reach(st, S, w.p, w); } } }
+  const f = build({ ...o, ref: false, t: o.t ?? 0, cam }); for (const st of f.people) { st.light = o.light; st._cam = cam; for (const S of ["L", "R"]) { const A = st._arms?.[S]; if (A) { const sh = solved(st).J["shoulder" + S], q = { p: toWorld(cam, A.to, A.z ?? cam.z(sh) + 0.75), aim: X(st, A.aim ?? [0, 0.5, 0.85]), palm: X(st, A.palm ?? [S === "L" ? -1 : 1, 0, 0]), pose: A.hand ?? "relax", pole: A.pole ?? [0.6, -0.8, -0.1] }, w = within(st, S, q); reach(st, S, w.p, w); } } }
   const more = f.things?.(cam) ?? [], q = scene(f.people, [...(f.solids ?? []), ...more], cam), at = {}; for (const st of f.people) at[st.P.id] = pointsOf(st, cam);
-  const svg = q.svg + (f.front?.(cam, at) ?? ""); return { svg, back: "", front: svg, hands: "", at: { ...at[f.people[main].P.id], ...at, ...(f.at?.(cam) ?? {}) }, cam, notes: q.notes, people: f.people };
+  const svg = slim(q.svg + (f.front?.(cam, at) ?? "")); return { svg, back: "", front: svg, hands: "", at: { ...at[f.people[main].P.id], ...at, ...(f.at?.(cam) ?? {}) }, cam, notes: q.notes, people: f.people };
 }
 // head of a person of the base, from its own painter: keeps the points, logs the head
 export const headFor = (fn, id) => (st, a) => { const s = solved(st), f = st.face ?? {}, h = fn({ ...a, ...f, t: st.t ?? 0, light: st.light, owner: id, neckBase: null }); st._head = h.at; void s; return h; };
@@ -125,7 +135,7 @@ export const headTurn = (o, yaw, own = {}) => { const h = o.head ?? {}, dy = h.y
 
 // ---------- things
 export function brushArt(g, t, k, o = {}) {
-  const dx = t[0] - g[0], dy = t[1] - g[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [-u[1], u[0]], L = 0.42 * k, P = (v, w) => [t[0] - u[0] * v * k * (l / L) + n[0] * w * k, t[1] - u[1] * v * k * (l / L) + n[1] * w * k], w = lineW(k) * 0.8;
+  const dx = t[0] - g[0], dy = t[1] - g[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [-u[1], u[0]], L = (o.h ?? 0.42) * k, P = (v, w) => [t[0] - u[0] * v * k * (l / L) + n[0] * w * k, t[1] - u[1] * v * k * (l / L) + n[1] * w * k], w = lineW(k) * 0.8;
   const stick = [P(0.95, -0.03), P(0.95, 0.03), P(0.24, 0.04), P(0.24, -0.04)], fer = [P(0.29, -0.05), P(0.29, 0.05), P(0.19, 0.055), P(0.19, -0.055)], hair = path([P(0.2, -0.05), P(0.13, -0.075), P(0.05, -0.04), [...P(0, 0), 1], P(0.05, 0.045), P(0.13, 0.078), P(0.2, 0.05)]);
   let s = `<path d="${poly(stick)}" fill="${M.rope}" stroke="${INK}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round"/><path d="${poly([P(0.93, 0.0), P(0.93, 0.026), P(0.3, 0.034), P(0.3, 0.0)])}" fill="${M.ropeD}"/><path d="${hair}" fill="${E.mark}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/><path d="${poly(fer)}" fill="${M.woodD}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/>${taperLine([P(0.17, -0.035), P(0.11, -0.045), P(0.06, -0.022)], w * 0.55, { col: mixc(E.mark, "#8fb0c8", 0.65) })}`;
   const d = o.drip ?? 0; if (d > 0.01) { const z = d < 0.45 ? 0 : ((d - 0.45) / 0.55) ** 2 * (o.fall ?? 1.6), r = 0.03 * k * Math.min(1, d * 2.4), q = [t[0], t[1] + z * k + r * 0.6]; s += `<path d="${path([[q[0], q[1] - r * 2.1, 1], [q[0] + r, q[1]], [q[0], q[1] + r], [q[0] - r, q[1]]])}" fill="${E.mark}"/>`; }
@@ -133,7 +143,7 @@ export function brushArt(g, t, k, o = {}) {
 }
 const held = (id, by, svg, a, b) => ({ id, by, svg, ends: [[a, b]] });
 // the brush in a hand of the base: dir = the way the hair points (world)
-export function brush(st, S, dir, o = {}) { const g = gripWorld(st, S), t = add(g, mul(unit(dir), 0.42)), hd = (st.P.headSize ?? 1); return { ...held("brush", `${st.P.id}.${S}`, (cam) => brushArt(cam.px(g), cam.px(t), cam.k * hd, o), add(g, mul(unit(dir), -0.5)), t), tip: t }; }
+export function brush(st, S, dir, o = {}) { const g = gripWorld(st, S), t = add(g, mul(unit(dir), o.h ?? 0.42)), hd = (st.P.headSize ?? 1); return { ...held("brush", `${st.P.id}.${S}`, (cam) => brushArt(cam.px(g), cam.px(t), cam.k * hd, o), add(g, mul(unit(dir), -0.5)), t), tip: t }; }
 export function lanternArt(p, k, o = {}) {
   const A = (o.a ?? 0) * D, t = o.t ?? 0, w = lineW(k) * 0.85, lit = o.lit ?? 1, T = (x, y) => [p[0] + (x * Math.cos(A) - y * Math.sin(A)) * k, p[1] + (x * Math.sin(A) + y * Math.cos(A)) * k], id = uid("l"), fl = 1 + 0.05 * Math.sin(t * 9.1) + 0.04 * Math.sin(t * 14.3 + 1);
   const body = path([T(-0.17, 0.27), T(-0.29, 0.42), T(-0.325, 0.62), T(-0.28, 0.84), T(-0.16, 0.99), T(0.16, 0.99), T(0.28, 0.84), T(0.325, 0.62), T(0.29, 0.42), T(0.17, 0.27)]), c = T(0, 0.64), rib = [0.38, 0.5, 0.62, 0.74, 0.86].map((y) => { const q = 0.33 * Math.sqrt(1 - ((y - 0.63) / 0.47) ** 2); return taperLine([T(-q, y - 0.01), T(-q * 0.5, y + 0.025), T(q * 0.5, y + 0.025), T(q, y - 0.01)], w * 0.42, { a: 0, b: 0, col: M.ropeD }); }).join("");
