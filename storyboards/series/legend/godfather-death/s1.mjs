@@ -142,7 +142,7 @@ function s10(t, x) {
   GD.mood("cold"); const s = x.fs;
   if (x.framing === "B") return s10B(t, s);
   const hit = x.word("L09", 5) - x.t0 + 0.05, a = V.FOOT.at, gap = keys(s, [[0.08, 1], [0.42, 0.72, "out"], [0.55, 0.7], [0.95, 0.4, "out"], [1.08, 0.38], [hit, 0, "in"]]), bang = clamp((s - hit) / 0.9), R = GR.room("FOOT", t, { lamp: 0.45, gap, bang }), dx = R.at.dx ?? 0;
-  const u = keys(s, [[0, 0.3], [0.4, 0.8], [0.6, 0.55], [0.95, 0.9], [1.1, 0.65], [hit, 1]]), J = jakob("shove", { ...a.j, x: a.j.x + dx * 0.9, t, u, bang, streak: 1, expr: "strain", board: [317 + dx, 1030] });
+  const u = keys(s, [[0, 0.5], [0.4, 0.8], [0.6, 0.55], [0.95, 0.9], [1.1, 0.65], [hit, 1]]), J = jakob("shove", { ...a.j, x: a.j.x + dx * 0.9, t, u, bang, streak: 1, expr: "strain", board: [317 + dx, 1030] });
   const A = anna("propped", { ...a.a, x: a.a.x + dx, t, jolt: Math.max(bump(s, 0.1, 0.3) * 0.4, bump(s, 0.6, 0.3) * 0.4, s > hit ? 1 - mv(s, hit + 0.05, 0.4) : 0), grab: 1, expr: { from: "wary", to: "afraid", u: mv(s, hit, 0.1) } });
   return cam(R.back + R.mid + bf(J) + bf(A) + R.front + quiltFrost(R, 0.3, t, { size: 60 }) + A.hands + J.hands + R.over, 1.06 + 0.03 * eio(x.fs / 2), [540, 1300], 12 + kick(s, hit, 16, 0.4, 10), kick(s, hit + 0.03, 7, 0.35, 12));
 }
@@ -192,7 +192,7 @@ function s15(t, x) {
   if (x.framing === "B") return s15B(t, x.fs);
   GD.mood("cold"); const s = x.s, a = V.BEDSIDE.at, R = GR.room("BEDSIDE", t, { lamp: 0.5 }), tug = 0.35 + 0.35 * back(s, 0.42, 0.3, 0.2), up = mv(s, 0.34, 0.16), hd = mv(s, 0.42, 0.3);
   const J = jakob("edge", { ...a.j, t, streak: 1, expr: "noAnswer", tug, look: keys(s, [[0, [0.6, 0.1]], [0.95, [0.6, 0.1]], [1.15, [0.1, 0.9]]]), pitch: (a.j.pitch ?? 0) + 9 * mv(s, 1.1, 0.4), yaw: a.j.yaw - 8 * mv(s, 1.1, 0.4) });
-  const A = anna("sit", { ...a.a, t, expr: { from: "wary", to: "afraid", u: up * 0.6 }, tug, sleeve: J.at.sleeve, sleeveDir: J.at.sleeveDir, look: [lerp(-0.3, -0.7, up), lerp(0.95, -0.35, up)], pitch: lerp(10, -3, hd), talk: x.talk("L12", t) });
+  const A = anna("sit", { ...a.a, t, blink: bump(s, 0.3, 0.22), expr: { from: "wary", to: "afraid", u: up * 0.6 }, tug, sleeve: J.at.sleeve, sleeveDir: J.at.sleeveDir, look: [lerp(-0.3, -0.7, up), lerp(0.95, -0.35, up)], pitch: lerp(10, -3, hd), talk: x.talk("L12", t) });
   return cam(R.back + R.mid + bf(A) + R.front + quiltFrost(R, 0.7, t) + all(J) + A.hands + R.over, 1 + 0.04 * eio(s / 1.6), [480, 900]);
 }
 
