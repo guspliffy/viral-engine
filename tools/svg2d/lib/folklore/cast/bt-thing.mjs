@@ -222,7 +222,7 @@ function frontBody(L, G, st, o = {}) {
   const lr = (A) => A[0][0] < A[A.length - 1][0] ? A : A.reverse(); L.both(snowCap(lr(P([[-0.68, -2.5], [-0.56, -2.7], [-0.32, -2.88]])), { k, h: 0.13 * k, over: 0.08 * k, seed: 16 }) + snowCap(lr(P([[0.32, -2.88], [0.56, -2.7], [0.68, -2.5]])), { k, h: 0.13 * k, over: 0.08 * k, seed: 17 }));
 }
 function rise(o) {
-  const st0 = start(o, "RISE"), k = st0.k, u = ease(st0.lift ?? 1), gy = st0.ground ?? V.RISE.ground, L = layer(), C = layer(), fist = [lerp(770, 700, u) + 16 * Math.sin(u * 5), lerp(1560, V.RISE.lantern.y - V.RISE.lantern.r - 74, u)], lamp = [fist[0], fist[1] + 160], st = wob({ lit: 1, ...st0, lamp: st0.lamp ?? lamp, low: 0.5 });
+  const st0 = start(o, "RISE"), k = st0.k, u = ease(st0.lift ?? 1), gy = st0.ground ?? V.RISE.ground, L = layer(), C = layer(), fist = [lerp(800, 700, u) + 235 * Math.sin(Math.PI * u) ** 0.8, lerp(1560, V.RISE.lantern.y - V.RISE.lantern.r - 74, u)], lamp = [fist[0], fist[1] + 160], st = wob({ lit: 1, ...st0, lamp: st0.lamp ?? lamp, low: 0.5 });
   const G = body(585, gy, k, { low: 0.5, tall: (gy - 850) / (2.8 * k) }), P = placer(st), tip = P(0.2, -0.38, -0.05), bk = { ...st, reach: 1.9 };
   const nk = neck(L, [G(0.02, -2.5), [612, 720], [640, 560], [606, 400], [510, 322], [tip[0] + 34, tip[1] - 0.42 * k], tip], (s) => k * lerp(0.19, 0.115, s), { k, lit: st.lit, lamp: st.lamp, len: 2.6, reach: 1.7, icicles: 7 });
   const aL = arm({ from: G(-0.52, -2.55), to: G(-0.82, -1.0), bend: 1, k, w: 0.13, gap: 0.3, seed: 43, claw: { open: 0.55, k: k * 0.95 }, warm: st.lit, from2: st.lamp, owner: "thing.L", fine: 0, snow: 0 }); L.f += aL.svg;

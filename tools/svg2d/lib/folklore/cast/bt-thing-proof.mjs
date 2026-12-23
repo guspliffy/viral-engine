@@ -58,6 +58,7 @@ const SHEETS = {
     { const S = stepClaw({ t: 0 }); put(7, "step", all(S, "step") + '<path d="M300 1150q130 -30 260 20l-10 100h-250z" fill="#8a8794"/>'); }
     await sheet("thing-poses-2", W * 4, H * 2, s, 1200);
   },
+  async rise() { BT.mood("lantern"); let s = ""; for (let i = 0; i < 8; i++) { const T = thing("rise", { t: i / 12, lift: i / 7 }); s += cell(i * 200, 0, 200, 356, T.back + `<circle cx="${T.at.lamp[0]}" cy="${T.at.lamp[1] + 147}" r="105" fill="${BT.M.lit}" stroke="#111" stroke-width="5"/>` + T.claws, `lift ${(i / 7).toFixed(2)}`); } await sheet("thing-rise", 1600, 356, s, 1200); },
   async zoom() {
     BT.mood("lantern"); const S = stickClaw({ u: 1, frost: .7, lit: .5 });
     const s = cell(0, 0, 900, 900, (() => { const T = thing("hook", { t: .4, open: .5 }); return T.back + T.claws; })(), "", [0, 380, 1080, 1080]) + cell(900, 0, 900, 900, S.under + '<path d="M120 900H960" stroke="#6a3c30" stroke-width="30"/>' + S.frost + S.claws, "", [300, 500, 780, 780]);
