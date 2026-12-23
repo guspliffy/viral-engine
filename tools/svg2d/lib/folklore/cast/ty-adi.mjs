@@ -49,7 +49,7 @@ export function limb({ from, to, k, pose = "relax", poseTo, u = 0, aim, bent = 0
 }
 // a small fist over an edge, seen from its back: mitten with three soft lobes that hang over the edge, thumb beside them. ang 0 = the edge runs level, the lobes hang down
 export function clutch(x, y, k, { ang = 0, side = 1, squeeze = 0, rim, thumb = true } = {}) {
-  const s = k * HS * 1.0, c = Math.cos(ang * D), n = Math.sin(ang * D), q = squeeze * .03, P = ([a, b, z]) => { const u = a * side * s, v = b * s; return [x + u * c - v * n, y + u * n + v * c, ...(z ? [z] : [])]; };
+  const s = k * HS * .86, c = Math.cos(ang * D), n = Math.sin(ang * D), q = squeeze * .03, P = ([a, b, z]) => { const u = a * side * s, v = b * s; return [x + u * c - v * n, y + u * n + v * c, ...(z ? [z] : [])]; };
   const L = [[-.2, -.1], [-.12, -.2], [.02, -.235], [.16, -.2], [.225, -.1], [.235, .06], [.215, .155 - q], [.165, .175 - q], [.112, .15 - q], [.09, .172 - q], [.03, .2 - q], [-.035, .165 - q], [-.06, .172 - q], [-.12, .175 - q], [-.17, .12 - q], [-.205, .02]].map(P), d = path(L), w = LW(k);
   let i = fillP(path([[-.24, -.1], [-.14, -.05], [-.15, .06], [-.1, .1], [-.02, .1], [.06, .12], [.16, .09], [.2, .02], [.3, .02], [.3, .3], [-.3, .3]].map(P)), M.skinS, .75) + stroke([[-.1, -.17], [.03, -.2], [.14, -.165]].map(P), .03 * k, M.skinL, .8) + rimIn(L, rim, Math.max(4, .017 * k));
   i += [[.1, .06], [-.045, .07]].map(([a, b]) => stroke([[a, b], [a + .002, b + .05], [a, b + .1]].map(P), w * .75, mix(M.skinS, E.ink, .6))).join("");
@@ -86,6 +86,7 @@ function patch(R, Q) {
   for (let e = 0; e < 4; e++) { const a = P[e], b = P[(e + 1) % 4]; for (let j = 0; j < 4; j++) { const m = mid(a, b, (j + .5) / 4 + (hash(e * 5 + j) - .5) * .06), v = [m[0] - c[0], m[1] - c[1]], l = Math.hypot(...v), r = .034 * R.k; st += `M${R1(m[0] - v[0] / l * r)} ${R1(m[1] - v[1] / l * r)}L${R1(m[0] + v[0] / l * r)} ${R1(m[1] + v[1] / l * r)}`; } }
   return fillP(d, M.patch) + clipped(d, fillP(path([P[3], mid(P[3], P[0], .3), mid(P[2], P[1], .22), P[2]]), M.bagD, .5)) + line(d, w, mix(M.vestD, E.ink, .7)) + line(st, w, mix(M.vestD, E.ink, .8));
 }
+const neckInk = (R, b = 0) => [-1, 1].map((g) => line(path(R.P([[g * .1, .34], [g * .1, .44], [g * .107, .53 - b * .2]]), false), R.lw)).join("");
 const cord = (P, k) => { const C = sample(P, 5), w = Math.max(3, .022 * k); return brush(C, C.map(() => w + LW(k) * .8)) + brush(C, C.map(() => w), M.cord) + brush(C.map((p) => [p[0] - w * .15, p[1] - w * .2]), C.map(() => w * .3), M.bag, .7); };
 
 // ---------- the marble bag, hh from its knot
@@ -139,7 +140,7 @@ const POSES = {
   },
   face(st, head) {
     const R = rig(st), b = R.br, h = headOf(R, st, head, [0, 0], { yaw: 0, roll: -5, expr: "calm", lying: true }), ED = [[-.92, .98], [-.55, .9], [-.2, .945], [.15, .93], [.5, .885], [.92, .96]].map(([x, y]) => [x, y - b * 1.4]);
-    return out(h, { back: h.back + trunk(R, { b }) + cord(R.P([[-.115, .55], [-.13, .66], [-.07, .84], [-.02, 1.1]]), R.k) + cord(R.P([[.115, .55], [.13, .66], [.09, .84], [.02, 1.1]]), R.k), front: h.front, at: { edge: R.P(ED), neck: R.T([0, .5]), shoulderL: R.T([-.38, .8]), shoulderR: R.T([.38, .8]) } }, R, [0, 0]);
+    return out(h, { back: h.back + trunk(R, { b }) + cord(R.P([[-.098, .5], [-.137, .62], [-.08, .84], [-.02, 1.1]]), R.k) + cord(R.P([[.098, .5], [.137, .62], [.09, .84], [.02, 1.1]]), R.k) + neckInk(R, b), front: h.front, at: { edge: R.P(ED), neck: R.T([0, .5]), shoulderL: R.T([-.38, .8]), shoulderR: R.T([.38, .8]) } }, R, [0, 0]);
   },
   chest(st, head) {
     const R = rig(st), b = R.br, u = ease(st.u ?? 1), tr = clamp(st.tear ?? 0), snap = sm(0, .22, tr), tip = sm(.12, .6, tr), h = headOf(R, st, head, [0, 0], { yaw: 0, pitch: 8, expr: "frightened" }), k = R.k;
@@ -147,9 +148,9 @@ const POSES = {
     const down = limb({ from: R.T([-.385, .83]), to: R.T([-.46, 2.2]), elbow: R.T([-.5, 1.56]), k, pose: "relax", aim: 92, side: -1, owner: "adi.R" });
     const el = [lerp(.52, .62, u), lerp(1.55, 1.5, u)], a = limb({ from: R.T([.385, .83]), to: R.T([lerp(.46, K[0] + .03 - .1 * tip, u), lerp(2.1, K[1] + .2, u)]), elbow: R.T(el), k, pose: "open", poseTo: "fist", u: sm(.75, 1, u), aim: lerp(92, 196, u), side: -1, owner: "adi.L", holds: u > .95, hs: .82 });
     // the string: whole, or snapped on his right side: the short end whips up to the neck, the long one hangs from the bag
-    const N1 = [-.115, .55], N2 = [.115, .55], wh = Math.sin(tr * 16) * (1 - tr), left = tr < .02 ? cord(R.P([N1, [-.13, .66], [-.09, .84], K]), k) : cord(R.P([N1, [-.135, .65], [-.17 - .1 * wh, lerp(.8, .74, snap)], [-.21 - .16 * snap - .05 * wh, lerp(.9, .8, snap) - .06 * wh]]), k) + cord(R.P([K, [K[0] - .1, K[1] - .12 + .04 * wh], [K[0] - .22 - .05 * snap, K[1] - .06 + .1 * snap], [K[0] - .3 - .06 * snap, K[1] + .1 * snap + .05 * wh]]), k);
-    const right = cord(R.P([N2, [.13, .66], [.11 + .02 * tip, .84], K]), k);
-    return out(h, { back: h.back + down.svg + trunk(R, { b }) + right + left, front: h.front + a.arm, hands: B.svg + a.hand, at: { mouth: B.at.mouth, bag: B.at.mid, neck: R.T([0, .5]), shoulderL: R.T([-.385, .83]), shoulderR: R.T([.385, .83]), handL: down.at.grip, handR: a.at.grip } }, R, [0, 0]);
+    const N1 = [-.098, .5], N2 = [.098, .5], wh = Math.sin(tr * 16) * (1 - tr), left = tr < .02 ? cord(R.P([N1, [-.137, .62], [-.09, .84], K]), k) : cord(R.P([N1, [-.137, .62], [-.17 - .1 * wh, lerp(.8, .74, snap)], [-.21 - .16 * snap - .05 * wh, lerp(.9, .8, snap) - .06 * wh]]), k) + cord(R.P([K, [K[0] - .1, K[1] - .12 + .04 * wh], [K[0] - .22 - .05 * snap, K[1] - .06 + .1 * snap], [K[0] - .3 - .06 * snap, K[1] + .1 * snap + .05 * wh]]), k);
+    const right = cord(R.P([N2, [.137, .62], [.11 + .02 * tip, .84], K]), k);
+    return out(h, { back: h.back + down.svg + trunk(R, { b }) + right + left + neckInk(R, b), front: h.front + a.arm, hands: B.svg + a.hand, at: { mouth: B.at.mouth, bag: B.at.mid, neck: R.T([0, .5]), shoulderL: R.T([-.385, .83]), shoulderR: R.T([.385, .83]), handL: down.at.grip, handR: a.at.grip } }, R, [0, 0]);
   },
   kneelPlay(st, head) {
     const v = ease(st.back ?? 0), R = rig({ ...st, shake: (st.shake ?? .6) * (1 - v) }), F = ((st.floor ?? st.y + 2.28 * st.k) - st.y) / st.k - 2.28, k = R.k, b = R.br, H = L2([.02, 0], [-.7, .02], v), lo = (L) => L.map(([x, y, z]) => [x, y + F * sm(.9, 1.7, y), ...(z ? [z] : [])]), Q = (A, B) => lo(L2(A, B, v));

@@ -69,16 +69,18 @@ const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 
 // ---------- the hair: locks on the skull in 3-D (x to HIS screen right at yaw 0, y down, z to us). [root, middle, tip, half width, how loose, sheen]
 // fringe (five uneven teeth), temples, over the ears, crown flicks, the tuft, the nape
 const LOCKS = [
-  ["f", [-.28, -.33, .2], [-.31, -.21, .25], [-.285, -.06, .27], .062, .5, 1], ["f", [-.18, -.37, .24], [-.225, -.23, .31], [-.268, -.105, .32], .08, .55, 0], ["f", [-.05, -.38, .27], [-.075, -.25, .345], [-.035, -.125, .372], .08, .6, 1], ["f", [.08, -.38, .27], [.08, -.23, .345], [.045, -.05, .378], .088, .7, 1],
-  ["f", [.19, -.36, .23], [.215, -.23, .31], [.27, -.108, .32], .085, .6, 0], ["f", [.29, -.33, .18], [.31, -.2, .24], [.305, -.035, .26], .062, .5, 1],
+  ["f", [-.28, -.34, .2], [-.315, -.25, .25], [-.315, -.13, .27], .06, .5, 1], ["f", [-.18, -.38, .24], [-.22, -.27, .31], [-.255, -.165, .325], .078, .55, 0], ["f", [-.05, -.39, .27], [-.085, -.28, .345], [-.075, -.18, .372], .078, .6, 1], ["f", [.07, -.39, .27], [.075, -.25, .345], [.03, -.085, .378], .082, .7, 0],
+  ["f", [.18, -.37, .23], [.19, -.26, .31], [.205, -.165, .335], .08, .6, 1], ["f", [.28, -.34, .18], [.305, -.24, .24], [.33, -.125, .25], .064, .5, 0],
   ["s", [-.32, -.3, .06], [-.4, -.22, .06], [-.475, -.135, .04], .08, .35, 0], ["s", [.32, -.3, .06], [.4, -.22, .06], [.478, -.145, .04], .08, .35, 0],
-  ["s", [-.36, -.18, .1], [-.372, -.03, .11], [-.345, .12, .1], .055, .2, 0], ["s", [.36, -.18, .1], [.372, -.03, .11], [.345, .12, .1], .055, .2, 0],
+  ["s", [-.36, -.18, .1], [-.372, -.06, .11], [-.35, .055, .1], .052, .2, 0], ["s", [.36, -.18, .1], [.372, -.06, .11], [.35, .055, .1], .052, .2, 0],
   ["s", [-.35, -.15, -.15], [-.415, -.02, -.17], [-.425, .08, -.21], .07, .2, 1], ["s", [.35, -.15, -.15], [.415, -.02, -.17], [.425, .08, -.21], .07, .2, 1],
   // the tuft and what sticks up beside it
-  ["t", [-.13, -.39, -.13], [-.18, -.545, -.17], [-.09, -.665, -.2], .09, 1, 1], ["t", [-.19, -.36, -.18], [-.29, -.45, -.24], [-.4, -.435, -.28], .062, .9, 0], ["t", [-.02, -.43, -.2], [.0, -.54, -.27], [.075, -.585, -.31], .066, .9, 0], ["t", [.17, -.4, -.05], [.3, -.465, -.08], [.42, -.505, -.1], .072, .6, 1], ["t", [-.12, -.34, -.32], [-.16, -.44, -.42], [-.13, -.555, -.47], .066, .9, 0],
+  ["t", [-.12, -.4, -.12], [-.2, -.55, -.16], [-.085, -.69, -.2], .06, 1, 1], ["t", [-.18, -.37, -.18], [-.28, -.47, -.24], [-.4, -.44, -.28], .05, .9, 0], ["t", [-.05, -.43, -.18], [-.085, -.555, -.24], [.01, -.625, -.3], .046, 1, 0], ["t", [.17, -.4, -.05], [.3, -.465, -.08], [.425, -.505, -.1], .064, .6, 1], ["t", [-.12, -.36, -.3], [-.17, -.46, -.4], [-.15, -.57, -.45], .05, .9, 0], ["t", [.05, -.42, -.25], [.12, -.52, -.34], [.22, -.535, -.38], .046, .9, 0],
   // the back and the nape
-  ["s", [-.22, -.02, -.34], [-.28, .16, -.36], [-.3, .3, -.31], .085, .15, 1], ["s", [.22, -.02, -.34], [.28, .16, -.36], [.3, .3, -.31], .085, .15, 1], ["s", [-.1, .02, -.4], [-.13, .24, -.41], [-.15, .39, -.36], .085, .15, 0], ["s", [.06, .02, -.4], [.07, .24, -.41], [.03, .4, -.36], .085, .15, 1], ["s", [.16, .0, -.38], [.19, .22, -.4], [.2, .365, -.35], .07, .15, 0],
+  ["s", [-.22, -.02, -.34], [-.29, .18, -.36], [-.33, .35, -.29], .085, .15, 1], ["s", [.22, -.02, -.34], [.29, .18, -.36], [.33, .35, -.29], .085, .15, 1], ["s", [-.1, .02, -.4], [-.13, .26, -.41], [-.17, .44, -.35], .085, .15, 0], ["s", [.06, .02, -.4], [.06, .26, -.41], [.0, .45, -.35], .085, .15, 1], ["s", [.16, .0, -.38], [.18, .24, -.4], [.16, .42, -.34], .07, .15, 0],
 ];
+// single hairs that never lie down: [root, middle, tip]
+const WISPS = [[[-.1, -.44, -.12], [-.2, -.6, -.16], [-.235, -.7, -.17]], [[-.02, -.46, -.15], [.02, -.6, -.22], [.09, -.655, -.26]], [[.2, -.42, -.12], [.33, -.53, -.16], [.4, -.575, -.18]]];
 // what lies round the head on a pillow (hh, flat, only with lying)
 const SPREAD = [[-122, .1, .15], [-88, .13, .16], [-52, .11, .15], [-158, .08, .13], [-20, .07, .12]];
 
@@ -129,15 +131,16 @@ export function adiHead(o = {}) {
   });
   const cap = g("cap").map((p, i) => P(p, i > 3 && i < 9 ? -.16 : -.04)), capD = path(cap), spread = lie ? SPREAD.map(([an, l, w], i) => { const q = (an + (i % 2 ? 4 : -3)) * D, b = [Math.cos(q) * .4, Math.sin(q) * .42 - .06], e = [Math.cos(q + .16) * (.44 + l), Math.sin(q + .16) * (.44 + l) - .05], n = [-Math.sin(q) * w, Math.cos(q) * w]; return path([P([b[0] - n[0], b[1] - n[1], 1]), P([(b[0] + e[0]) / 2 - n[0] * .6, (b[1] + e[1]) / 2 - n[1] * .6]), P([e[0], e[1], 1]), P([(b[0] + e[0]) / 2 + n[0] * .7, (b[1] + e[1]) / 2 + n[1] * .7]), P([b[0] + n[0], b[1] + n[1], 1])]); }) : [];
   // one union of forms: ink under all, then all the black, then sheen; the rim only along the outer edge of the whole head of hair
-  const mass = (ds, inside = "", rm = null) => { if (!ds.length) return ""; const id = uid("h"), use = ds.map((_, i) => `<use href="#${id}_${i}"/>`).join(""); return `<defs>${ds.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs><g fill="${E.ink}" stroke="${E.ink}" stroke-width="${R1(lw * 1.5)}" stroke-linejoin="round">${use}</g><g fill="${HC}">${use}</g>` + (inside || rm ? `<clipPath id="${id}c">${use}</clipPath><g clip-path="url(#${id}c)">${inside}${rm ? `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${R1(ox - k)}" y="${R1(oy - k)}" width="${R1(2 * k)}" height="${R1(2 * k)}"><rect x="${R1(ox - k)}" y="${R1(oy - k)}" width="${R1(2 * k)}" height="${R1(2 * k)}" fill="#fff"/><g fill="#000" transform="translate(${R1(-(rm.side ?? 1) * rw * 1.1)} ${R1(rw * .8)})">${use}</g></mask><g mask="url(#${id}m)" fill="${rm.col ?? E.moonRim}" opacity="${rm.a ?? .9}">${use}</g>` : ""}</g>` : ""); };
-  const shine = (q) => q.sheen ? stroke([[lerp(q.R[0], q.m[0], .35), lerp(q.R[1], q.m[1], .35)], q.m, [lerp(q.m[0], q.T[0], .55), lerp(q.m[1], q.T[1], .55)]], q.W * .2, M.sheen, .8) : "";
+  const mass = (ds, inside = "", rm = null, bare = false) => { if (!ds.length) return ""; const id = uid("h"), use = ds.map((_, i) => `<use href="#${id}_${i}"/>`).join(""); return `<defs>${ds.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs>${bare ? "" : `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${R1(lw * 1.5)}" stroke-linejoin="round">${use}</g>`}<g fill="${HC}">${use}</g>` + (inside || rm ? `<clipPath id="${id}c">${use}</clipPath><g clip-path="url(#${id}c)">${inside}${rm ? `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${R1(ox - k)}" y="${R1(oy - k)}" width="${R1(2 * k)}" height="${R1(2 * k)}"><rect x="${R1(ox - k)}" y="${R1(oy - k)}" width="${R1(2 * k)}" height="${R1(2 * k)}" fill="#fff"/><g fill="#000" transform="translate(${R1(-(rm.side ?? 1) * rw * 1.1)} ${R1(rw * .8)})">${use}</g></mask><g mask="url(#${id}m)" fill="${rm.col ?? E.moonRim}" opacity="${rm.a ?? .9}">${use}</g>` : ""}</g>` : ""); };
+  const shine = (q) => q.sheen ? stroke([[lerp(q.R[0], q.m[0], .35), lerp(q.R[1], q.m[1], .35)], q.m, [lerp(q.m[0], q.T[0], .55), lerp(q.m[1], q.T[1], .55)]], q.W * .16, M.sheen, .55) : "";
   // light over the crown: bands that lie on the skull (3-D), broken by hand
-  let bands = ""; for (const [th, y0, y1, w, op] of [[-46, -.42, -.12, .026, .8], [-30, -.46, -.2, .012, .7], [24, -.45, -.18, .03, .85], [40, -.4, -.08, .012, .7], [100, -.42, -.02, .032, .7], [-100, -.42, -.04, .032, .7], [140, -.43, .02, .022, .7], [-150, -.42, .04, .03, .7], [178, -.44, .06, .016, .6]]) {
+  let bands = ""; for (const [th, y0, y1, w, op] of [[-48, -.42, -.2, .022, .55], [-34, -.46, -.28, .011, .5], [22, -.46, -.27, .026, .6], [38, -.42, -.2, .011, .5], [100, -.42, -.02, .032, .7], [-100, -.42, -.04, .032, .7], [140, -.43, .02, .022, .7], [-150, -.42, .04, .03, .7], [178, -.44, .06, .016, .6]]) {
     const L = [], W = []; for (let j = 0; j <= 6; j++) { const y = lerp(y0, y1, j / 6), r = Math.sqrt(Math.max(.02, 1 - ((y + .06) / .47) ** 2)), q = V([Math.sin(th * D) * r * .42, y, Math.cos(th * D) * r * .45 - .03]); L.push(q.p); W.push(w * k * clamp(q.d * 6 + .1) * Math.sin(Math.PI * clamp((j + .7) / 7.4))); }
     if (Math.max(...W) > .004 * k) bands += brush(L, W, M.sheen, op);
   }
   const isF = (q) => q.kind === "f" ? a < 118 : q.kind === "s" ? q.d > .02 : false, backL = locks.filter((q) => !isF(q)), frontL = a > 104 ? [] : locks.filter(isF), sideOver = a > 104 ? locks.filter((q) => q.d > .02 && q.kind !== "f") : [];
-  const capArt = mass([...spread, ...backL.map((q) => q.path), capD], bands + backL.filter((q) => q.d > 0 || q.kind === "t").map(shine).join(""), rim);
+  const wisps = WISPS.map((L) => { const q = L.map((p, i) => { const v = V(p).p; return [v[0] + (lagX * i * .55 + idle * i) * k, v[1] + lagY * i * .5 * k]; }); return brush(sample(q, 4), [1, 1, 1, .9, .8, .65, .5, .35, .2].map((v) => v * Math.max(2, .013 * k)), HC); }).join("");
+  const capArt = wisps + mass([...spread, ...backL.map((q) => q.path), capD], bands + backL.filter((q) => q.d > 0 || q.kind === "t").map(shine).join(""), rim);
   // the hairline is closed: a band on the skull from temple to temple, so no skin shows over the roots
   const arc = (y, y1) => Array.from({ length: 9 }, (_, j) => { const th = (-78 + j * 19.5) * D, yy = y + (y1 - y) * Math.abs(Math.sin(th)) ** 3; return V([Math.sin(th) * .345, yy, Math.cos(th) * (yy < -.35 ? .26 : .315)]); }), A0 = arc(-.435, -.34), A1 = arc(-.262, -.2), vis = (q) => q.d > -.12, bandD = a > 104 ? "" : path([...A0.filter(vis).map((q) => q.p), ...A1.filter(vis).reverse().map((q) => q.p)]);
   // ---- skin ----
@@ -149,7 +152,7 @@ export function adiHead(o = {}) {
   const hid = uid("k"), box = `M${R1(ox - k)} ${R1(oy - k)}h${R1(2 * k)}v${R1(2 * k)}h${R1(-2 * k)}Z`, fringe = frontL.length ? mass([...frontL.map((q) => q.path), bandD]) + `<clipPath id="${hid}"><path d="${capD}"/></clipPath><path clip-path="url(#${hid})" fill-rule="evenodd" fill="${HC}" d="${box}${skD}"/><path d="${bandD}" fill="${HC}"/><g clip-path="url(#${hid})">${bands}</g>` + frontL.map(shine).join("") : "";
   // ---- ears: round leaves that stand out from the skull ----
   const ear = (sd) => {   // sd -1 near (while s > 0), 1 far
-    const near = sd < 0, wx = sd * .9 * ca - .43 * sa, fx = near ? Math.min(wx, -lerp(.9, .62, sm(50, 90, a)) * (1 - sm(95, 150, a) * .0)) : Math.max(wx, .12 * (1 - sm(28, 48, a))); if (!near && a > 50 && a < 128) return null;
+    const near = sd < 0, wx = sd * .9 * ca - .5 * sa, fx = near ? Math.min(wx, -lerp(.9, .62, sm(50, 90, a)) * (1 - sm(95, 150, a) * .0)) : Math.max(wx, .12 * (1 - sm(28, 48, a))); if (!near && a > 50 && a < 128) return null;
     const rx = sd * .318 * ca - (-.02) * sa - (near ? sm(40, 85, a) * .035 : 0) + (a > 90 ? 0 : 0), r0 = [rx, .145], n0 = near ? .82 * ca + .57 * sa : .82 * ca - .57 * sa, inner = sm(-.1, .25, n0), Q = (u, v) => P([r0[0] + (near ? fx : wx === fx ? wx : fx) * u * .192 + (near ? sm(40, 85, a) * .05 * (1 - u) : 0), r0[1] + v * .142 - u * .022], -.02 - u * .06);
     const ru = near ? lerp(.02, -.18, sm(38, 62, a)) : -.18, L = [Q(ru, -.62 - .1 * (.18 + ru)), Q(.12, -.88), Q(.5, -1.04), Q(.86, -.78), Q(1.02, -.2), Q(.92, .36), Q(.6, .82), Q(.18, 1.0), Q(ru + .02, .82 + .3 * (.18 + ru))], d = path(L), open = path([[...L[0], 1], ...L.slice(1, 8), [...L[8], 1]], false); if (near) at.ear = Q(.5, 0);
     const shell = [Q(.12, -.4), Q(.42, -.68), Q(.74, -.5), Q(.82, -.05), Q(.66, .4), Q(.36, .66), Q(.26, .3), Q(.1, .1)];
@@ -179,7 +182,7 @@ export function adiHead(o = {}) {
   at.eyeL = (s > 0 ? eyeAt.eyeN : eyeAt.eyeF) ?? at.crown; at.eyeR = (s > 0 ? eyeAt.eyeF : eyeAt.eyeN) ?? at.crown;
   logHead({ owner: o.owner ?? "adi", head: [o.x, o.y], rot: roll, headH: k, headW: .84 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([g("neck")[0], g("neck")[1] + .3], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
   const face = f + contour + fe;
-  const art = a <= 104 ? capArt + earF + (a < 38 ? earN + face : face + earN) + fringe + brows : a < 146 ? earF + face + brows + capArt + mass(sideOver.map((q) => q.path), sideOver.map(shine).join("")) + earN : earF + earN + face + brows + capArt + mass(sideOver.map((q) => q.path), sideOver.map(shine).join(""));
+  const art = a <= 104 ? capArt + earF + (a < 38 ? earN + face : face) + brows + fringe + (a < 38 ? "" : earN) : a < 146 ? earF + face + brows + capArt + mass(sideOver.map((q) => q.path), sideOver.map(shine).join(""), null, true) + earN : earF + earN + face + brows + capArt + mass(sideOver.map((q) => q.path), sideOver.map(shine).join(""), null, true);
   return { back: "", front: art, at };
 }
 

@@ -56,6 +56,19 @@ const SHEETS = {
     put(14, "slip .8", bx(560, 1400, 1080), "moon", () => adi("slip", { u: .8 }).svg);
     await sheet("adi-bodies", 1800, 1560, s, +(process.env.MAX ?? 1200));
   },
+  async zoom() {
+    let s = ""; const N = { side: 1, col: TY.E.moonRim, a: .9 };
+    TY.mood("moon"); s += cell(0, 0, 640, 760, adi("face", { x: 540, y: 960, k: 620, t: 1, rim: N }, { expr: "calm" }).svg, "", [130, 560, 820, 980], "#a4bcdc"); TY.mood("rain"); s += cell(640, 0, 520, 760, adi("crackEye", { x: 130, y: 900, k: 560, t: 1 }).svg, "", [0, 480, 700, 1023], "#33373f"); TY.mood("lamp"); s += cell(1160, 0, 640, 760, adi("inBed", { x: 160, y: 1190, k: 185, t: 1, rim: N }, { look: [.6, -.1] }).svg, "", [20, 1040, 290, 344]);
+    [32, 58, 72, 100, 135, 180].forEach((y, i) => { s += cell(i * 300, 760, 300, 340, bust({ x: 145, y: 165, k: 240, yaw: y }), "yaw " + y); });
+    await sheet("adi-zoom", 1800, 1100, s);
+  },
+  async zoom2() {
+    let s = ""; const N = { side: 1, col: TY.E.moonRim, a: .9 }, J = { x: 540, y: 1318, w: 250, h: 298 }, he = (v) => TP.VIEWS[v].heads.adi, C = (i, b, m, f) => { TY.mood(m); const v = f(); s += cell((i % 4) * 450, Math.floor(i / 4) * 560, 450, 560, v, "", b, TY.M.wall); };
+    C(0, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: .55, rim: N }).svg); C(1, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: 1, tear: .1, rim: N }).svg); C(2, [240, 640, 600, 750], "moon", () => adi("chest", { ...he("NECK"), t: 1, u: 1, tear: .9, rim: N }).svg);
+    C(3, [60, 880, 540, 675], "moon", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, flick: .1, rim: N }).svg); C(4, [-40, 880, 540, 675], "sun", () => adi("kneelPlay", { ...he("FLICK"), floor: 1500, t: 1, back: 1, bag: .2 }).svg);
+    C(5, [40, 1000, 640, 800], "sun", () => adi("jarThrow", { ...he("JARW"), t: 1, u: 1, jar: J }).svg); C(6, [200, 1060, 760, 950], "moon", () => adi("slip", { u: .42 }).svg); C(7, [200, 1060, 760, 950], "moon", () => adi("slip", { u: .82 }).svg);
+    await sheet("adi-zoom2", 1800, 1120, s);
+  },
   async base() {
     TY.mood("soft"); const kid = makeAdi(), mom = makeMama(), w = 225, h = 400; let s = "", i = 0;
     const put = (name, mv, t, yaw, k = 66, y = 380, x = 0) => { const f = mv.at(t); s += cell((i % 8) * w, Math.floor(i / 8) * h, w, h, scene(f.people, f.solids, camera({ x: w / 2 + x, y, k, yaw, tilt: .08 })).svg, name, null, "#6a7a72"); i++; };
