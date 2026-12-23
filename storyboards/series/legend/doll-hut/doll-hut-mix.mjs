@@ -25,6 +25,7 @@ const lin = (d) => Math.pow(10, d / 20), lv = new Map(), silent = new Set();
 const level = (file, pre, a = 0, len = 0) => {
   const key = [file, pre, a, len].join("|"); if (lv.has(key)) return lv.get(key);
   const t = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...(a ? ["-ss", String(a)] : []), "-i", file, ...(len ? ["-t", String(len)] : []), "-af", `${pre}volumedetect`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+  if (!/max_volume/.test(t)) throw new Error(`level: ${file} ${pre}\n${t.slice(-600)}`);
   const g = (k) => parseFloat((t.match(new RegExp(`${k}_volume: (-?[\\d.]+) dB`)) || [])[1] ?? "-91"), o = { peak: g("max"), mean: g("mean") }; lv.set(key, o);
   if (o.peak < -60) silent.add(`${file}@${a}`); return o;
 };
@@ -40,7 +41,7 @@ const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`;
 // ---- voices
 const MOUTH = "equalizer=f=220:t=q:w=1:g=3,equalizer=f=3000:t=q:w=1:g=1.5,";                        // a little body: her mouth is full
 const VOX = { N: [0.8, ""], B: [1.6, "equalizer=f=3000:t=q:w=1:g=2,"], M: [1.2, ""], F: [1.6, ""], D: [1.4, ""],
-  L02: [1.6, MOUTH], L08: [1.6, MOUTH], L11: [1.6, "aphaser=in_gain=0.9:out_gain=0.95:delay=1.6:decay=0.3:speed=6,"],   // a trace of water
+  L02: [1.6, MOUTH], L08: [1.6, MOUTH], L11: [1.6, "aphaser=in_gain=0.9:out_gain=0.95:delay=1.6:decay=0.3:speed=2,"],   // a trace of water
   L24: [1.0, "lowpass=f=1700,lowpass=f=2600,equalizer=f=1100:t=q:w=1:g=4,aecho=0.9:0.75:23|41:0.22|0.13,"] };     // behind the door
 for (const id of ORDER) {
   const p = `out/legend-doll-hut/vo/${id}.wav`, [db, ex] = VOX[id] ?? VOX[LINE[id].spk] ?? [0, ""];
@@ -246,7 +247,9 @@ straw(S(32, 0.5), -18); straw(S(32, 1.05), -20, 0.8); cut("spoon-cup", 0, 0.1, S
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, full = `${TMP}/full.f32.wav`;
 const bus = (a, b, o) => Array.from({ length: b - a }, (_, i) => `[a${i + a}]`).join("") + `amix=inputs=${b - a}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)}${o}`;
 // the true silence of 18 and no tail after the end
-const GATE = `volume='1-between(t,${SIL0.toFixed(3)},${SIL1.toFixed(3)})':eval=frame`;
+// and under four lines that the measurement found too close (the fix pass): everything but the voices steps back further
+const EXTRA = [["L01", 6], ["L08", 5], ["L15", 5], ["L22", 3]].map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
+const GATE = `volume='(1-between(t,${SIL0.toFixed(3)},${SIL1.toFixed(3)}))*${EXTRA.join("*")}':eval=frame`;
 const graph = f.join(";") + ";" + bus(0, NV, ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + bus(NV, k, "[r0]") +
   `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=240:makeup=1,asetnsamples=64,${GATE},asplit=2[r][ro];[v][r]amix=inputs=2:normalize=0,highpass=f=55,atrim=0:${DUR.toFixed(3)},afade=t=out:st=${(DUR - 0.012).toFixed(3)}:d=0.012[out];[ro]highpass=f=55,atrim=0:${DUR.toFixed(3)}[rest]`;
 ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", rest);
