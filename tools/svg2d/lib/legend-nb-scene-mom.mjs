@@ -41,7 +41,7 @@ function lit(svg, o = {}) {
     (o.cast ? `<feOffset in="SourceAlpha" dx="${o.cast[0]}" dy="${o.cast[1]}" result="co"/><feFlood flood-color="${o.dark ?? "#2a1a5c"}" flood-opacity="${o.castA ?? .3}"/><feComposite in2="co" operator="in" result="cs"/>` : "") + `<feMerge>${o.cast ? '<feMergeNode in="cs"/>' : ""}<feMergeNode in="SourceGraphic"/><feMergeNode in="s"/><feMergeNode in="rr"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`;
 }
 const cam = (st, at, yaw, o = {}) => camAt(st, at, { yaw, lt: 1, ...o });
-const paint = (people, c, o) => lit(scene(Array.isArray(people) ? people : [people], o?.solids ?? [], c).svg, { sh: 0.05 * c.k, ink: Math.max(3, 0.02 * c.k), w: Math.max(2.4, 0.012 * c.k), ...o });
+const paint = (people, c, o) => lit((o?.under ?? "") + scene(Array.isArray(people) ? people : [people], o?.solids ?? [], c).svg, { sh: 0.05 * c.k, ink: Math.max(3, 0.02 * c.k), w: Math.max(2.4, 0.012 * c.k), ...o });
 const onScreen = (c, [sx, sy], z = 0) => { const x = (sx - c.x) / c.k, y = (c.y + z * c.k * c.tilt - sy) / c.k; return mv(Ry(-c.yaw), [x, y, z]); };
 const pose = (st, o) => { st.pose = { ...st.pose, ...o, head: { ...st.pose.head, ...o.head } }; st._s = null; return st; };
 const wrap = (s, body) => `<g transform="${NP.push(s.z ?? 1, s.at ?? [540, 960], s.dx ?? 0, s.dy ?? 0)}">${body}</g>`;
@@ -150,6 +150,8 @@ function sheet(t, a, seed = 1) { let d = "", e = ""; for (let i = 0; i < 54; i++
 const HG = { run: N.runIn({ a: ASHA, from: 3, time: .95 }), hug: N.hugBack({ a: ASHA }), fear: N.horror({ a: RAVI, at: 2.45 }) };
 const warmLit = (svg, k, o) => lit(svg, { dir: -1, sh: .05 * k, ink: Math.max(3, .02 * k), w: Math.max(2.4, .012 * k), ...o });
 function ravi27(f) { const [x, y, k] = V.HUG.people.ravi, st = f.people[0], c = cam(HG.fear.at(0).people[0], [x, y, k], 24); return contact(st, c) + paint(st, c, { dir: -1, sh: 9 }); }
+// pinholes between braid, collar and arm would catch the rim light as little squares: closed from behind
+const plug = (st, c) => { const J = solved(st).J, n = c.px(J.neck), q = c.px(J.chest), e = ["L", "R"].map((S) => l2(c.px(J["elbow" + S]), q, .4)); return `<circle cx="${r1(n[0])}" cy="${r1(n[1])}" r="${r1(.12 * c.k)}" fill="${M.hairS}"/>` + e.map((p) => `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(.13 * c.k)}" fill="${M.dressD}"/>`).join(""); }, l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 function s26(x) {
   const s = x.s, t = x.t, op = tk(s, [[0, .12], [.2, 1]]) - .05 * bump((s - .2) / .3), sway = Math.sin(s * 2.4), R = NR.room("HUG", t, { open: op, bar: null, lamp: .7, rain: 1, flash: 0 });
   const wx = 800 + 3 * sway, wy = 706, wk = 188, grip = [wx + 1.04 * wk, wy + .8 * wk + 3 * Math.sin(s * 3)], w = witch("asMom", { x: wx, y: wy, k: wk, t, open: seg(s, .16, .58), grip, talk: 0, trail: [10 * bump(s / .7), 0] });
@@ -159,7 +161,7 @@ function s26(x) {
   const hg = clamp((mt - .74) / .3); if (hg > 0) { const H = HG.hug.at(0).people[0]; for (const S of ["L", "R"]) { const h = st.hands[S], z = H.hands[S], B = { p: z.target, aim: z.aim, palm: z.palm ?? [0, 0, 1], pose: z.pose, pole: [1, -.45, 0] }; if (hg >= 1) { const w = within(st, S, B); reach(st, S, w.p, w); } else blendReach(st, S, { p: h.target, aim: h.aim, palm: h.palm ?? [0, 0, 1], pose: h.pose, pole: [1, -.5, 0] }, B, ease(hg), { arc: 0, via: mv(Ry(st.yaw ?? 0), [S === "L" ? .12 : -.12, .05, .15]) }); } }   // her arms go round Mom: never a stump
   st.face = { ...st.face, talk: x.talk("L24", t) };
   const rv = HG.fear.at(0).people[0]; rv.face = { expr: "serious", look: [.8, -.1], blink: blinkAt(t, 4), light: -1 }; const [rx, ry, rk] = V.HUG.people.ravi, rc = cam(HG.fear.at(0).people[0], [rx, ry, rk], 40);
-  return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><g clip-path="url(#${id}b)">${U.back}${NX.shadowUnder(wx, 1545, 360)}${warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk)}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1 }) + R.front + R.light);
+  return wrap({ z: lerp(1, 1.05, ease(s / .9)) + .09 * seg(s, .8, 2.1), at: [760, 930] }, R.back + R.mid + contact(rv, rc) + paint(rv, rc, { dir: -1, sh: 9 }) + `<clipPath id="${id}b"><rect x="-200" y="-100" width="${r1((op < .97 ? R.at("crack").x : 1300) + 200)}" height="2200"/></clipPath><g clip-path="url(#${id}b)">${U.back}${NX.shadowUnder(wx, 1545, 360)}${warmLit(w.back + w.front + w.handsUnder + U.svg + w.hands, wk)}${U.front}</g>` + contact(st, c) + paint(st, c, { dir: -1, under: hg >= 1 ? plug(st, c) : "" }) + R.front + R.light);
 }
 function s27(x) {
   const s = x.s, t = x.t, dn = -46 * (1 - seg(s, 0, .34)) + 3 * Math.sin(s * 1.9), [wx, wy, wk] = V.HUG.people.witch, [ax, ay, ak] = V.HUG.people.asha;
@@ -169,9 +171,9 @@ function s27(x) {
   const bk = c.px(f.at.back), sp = f.at.spine.map((p) => c.px(p)), on = [bk[0] + 12, bk[1] + 62], tip = [sp[5][0] - 2, sp[5][1] - 84];
   const w = witch("kneelHug", { x: wx, y: wy + dn, k: wk, t, on, tip, fing: { size: 1.42, drops: 1 }, hand: dragged(s, [[0, 0], [.12, 1, .46]]), unroll: dragged(s, [[0, 0], [.62, 1, .46]]), talk: Math.min(.36, .5 * x.talk("L25", t)), smile: lerp(.75, 1, seg(s, 2.1, 2.7)) });
   // two or three thin chalk runs start at THE FINGER and wander down the green dress, slowly, under the hand
-  let run = ""; for (const [u0, dx, L, a, wd, sd] of [[.86, -13, 500, 1.0, 9, 1], [.52, 17, 330, 1.45, 7, 5], [.3, -22, 235, 2.0, 10, 9]]) { const l = L * clamp((s - a) / 3.4) ** .75, p0 = [lerp(on[0], tip[0], u0) + dx, lerp(on[1], tip[1], u0)]; if (l < 5) continue; const n = Math.ceil(l / 22), P = Array.from({ length: n + 1 }, (_, i) => { const y = l * i / n; return [p0[0] + 11 * Math.sin(y * .021 + sd) - 11 * Math.sin(sd) + 5 * Math.sin(y * .057 + sd * 2), p0[1] + y]; }), z = P[n]; run += `<path d="M${P.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L")}" fill="none" stroke="${M.chalkW}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${r1(z[0])}" cy="${r1(z[1])}" r="${r1(wd * .85)}" fill="${M.chalkW}"/>`; }
+  let run = ""; for (const [u0, dx, L, a, wd, sd] of [[.6, -17, 440, 1.0, 6.5, 1], [.42, 19, 330, 1.45, 6, 5], [.25, -30, 250, 2.0, 8, 9]]) { const l = L * clamp((s - a) / 3.4) ** .75, p0 = [lerp(on[0], tip[0], u0) + 24, lerp(on[1], tip[1], u0)]; if (l < 5) continue; const n = Math.ceil(l / 22), P = Array.from({ length: n + 1 }, (_, i) => { const y = l * i / n; return [p0[0] + (dx - 24) * ease(y / 90) + 11 * Math.sin(y * .021 + sd) - 11 * Math.sin(sd) + 5 * Math.sin(y * .057 + sd * 2), p0[1] + y]; }), z = P[n]; run += `<path d="M${P.map((p) => `${r1(p[0])},${r1(p[1])}`).join("L")}" fill="none" stroke="${M.chalkW}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${r1(z[0])}" cy="${r1(z[1])}" r="${r1(wd * .85)}" fill="${M.chalkW}"/>`; }
   run = `<g opacity=".88">${run}</g>`;
-  return wrap({ z: lerp(1, 1.1, seg(s, .3, 1.5)) + .035 * ease(s / x.d), at: [175, 1230] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1 }) + run + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
+  return wrap({ z: lerp(1, 1.1, seg(s, .3, 1.5)) + .035 * ease(s / x.d), at: [175, 1230] }, R.back + R.mid + ravi27(rv) + warmLit(w.back, wk, { sh: 14 }) + paint(st, c, { dir: -1, under: plug(st, c) }) + run + warmLit(w.front, wk, { sh: 12 }) + warmLit(w.handsUnder, wk, { sh: 7 }) + w.hands + R.front + R.light);
 }
 
 const DRAW = { 10: s10, "12A": s12A, 18: s18, 19: s19, 20: s20, 26: s26, 27: s27, 28: s28 };
