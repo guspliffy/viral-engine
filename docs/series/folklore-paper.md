@@ -135,6 +135,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   warm chord on the payoff. Library first (`tools/sound/find.mjs`).
 - Realistic sounds only; ambience ~0.06 under a voice; -14 LUFS, peak at or below -1 dBTP, lines 6 dB+ over the rest
   in the phone band.
+- Voices come from the voice base by name (`"cast": "girl"`, `engine/voice/cast.json`); no new voice when one fits the age.
 - Voices: the usual narrator (role N) in every film, also when a character carries the story, on nearly every scene,
   read 15 % faster, clean (denoised), one tone per character; never two at once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,

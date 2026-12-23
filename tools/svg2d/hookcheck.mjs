@@ -29,7 +29,7 @@ import { POSTED_SPEED } from "./posted-speed.mjs";
 
 // Voice refs (Jonny, 2 Dec 2026: legend-kid-ref came back in Bloody Mary after he had rejected it twice): every "ref" a
 // lines.json names (any depth: "voices": {"K": {"ref": "engine/voice/targets/x.wav"}}, "targets/x.wav", absolute paths)
-// is looked up by file name in engine/voice/refs.json. rejected = FAIL VOICE (exit 1), trial or not listed = NOTE VOICE.
+// is looked up by file name in engine/voice/refs.json. "cast": "<name>" = a voice of engine/voice/cast.json. rejected = FAIL VOICE (exit 1), trial or not listed = NOTE VOICE.
 export function voiceRefs(d, out = new Set()) {
   if (Array.isArray(d)) for (const x of d) voiceRefs(x, out);
   else if (d && typeof d === "object") for (const [k, v] of Object.entries(d)) { if (k === "ref" && typeof v === "string" && /\.wav$/i.test(v)) out.add(basename(v)); else voiceRefs(v, out); }
@@ -37,7 +37,9 @@ export function voiceRefs(d, out = new Set()) {
 }
 export function checkVoices(d, refsPath = join(dirname(fileURLToPath(import.meta.url)), "../../engine/voice/refs.json")) {
   const reg = existsSync(refsPath) ? JSON.parse(readFileSync(refsPath, "utf8")) : {}, out = [];
-  for (const f of [...voiceRefs(d)].sort()) {
+  const castPath = join(dirname(refsPath), "cast.json"), cast = existsSync(castPath) ? JSON.parse(readFileSync(castPath, "utf8")) : {}, refs = voiceRefs(d);
+  for (const v of Object.values(d?.voices ?? {})) if (v?.cast) { if (cast[v.cast]?.ref) refs.add(basename(cast[v.cast].ref)); else out.push({ fail: true, msg: `FAIL VOICE no voice "${v.cast}" in engine/voice/cast.json` }); }
+  for (const f of [...refs].sort()) {
     const e = reg[f];
     if (!e || f === "_about") out.push({ fail: false, msg: `NOTE VOICE ${f} not in engine/voice/refs.json: add it with Jonny's verdict` });
     else if (e.status === "rejected") out.push({ fail: true, msg: `FAIL VOICE ${f}: ${e.note}` });
@@ -55,6 +57,7 @@ export function checkVoices(d, refsPath = join(dirname(fileURLToPath(import.meta
 //   SPELLING  two spellings of one name, one letter apart, in lines and _about  = WARN
 //   NAMES     every name with its spoken spelling from the "say" map            = the list to read aloud
 const NARRATOR_REF = "reaper-ref.wav";
+const castRef = (name) => { try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../engine/voice/cast.json"), "utf8"))[name]?.ref; } catch { return ""; } };
 const PLAIN = new Set("a an the i you he she it we they his her my your their and but so then".split(" "));
 const wordsOf = (s) => s.match(/[\p{L}][\p{L}'’-]*/gu) || [];
 const bare = (w) => w.replace(/['’]s?$/u, "");
@@ -74,7 +77,7 @@ function namesIn(text, known = new Set()) {
 export function readThrough(d, { folklore = false } = {}) {
   const lines = (Array.isArray(d) ? d : d.lines).filter(Array.isArray), say = d.say || {}, out = [];
   if (folklore) {
-    const n = lines.filter((l) => l[1] === "N").length, ref = basename(d.voices?.N?.ref || "");
+    const n = lines.filter((l) => l[1] === "N").length, v = d.voices?.N, ref = basename(v?.ref || castRef(v?.cast) || "");
     if (!n) out.push({ fail: true, msg: `FAIL NARRATOR no line of role N: the usual narrator (${NARRATOR_REF}) tells every folklore story, also from a character's side` });
     else if (ref !== NARRATOR_REF) out.push({ fail: true, msg: `FAIL NARRATOR role N reads with ${ref || "no ref"}, not the usual ${NARRATOR_REF}` });
     else out.push({ fail: false, msg: `narrator: ${n} of ${lines.length} lines` });

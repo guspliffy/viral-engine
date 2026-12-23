@@ -20,6 +20,8 @@ const reads = [
   [{ _about: "The Sandman (Germany)", voices: N, lines: [["L04", "N", "The German Sandman feeds eyes to his children."]] }, ""],
   [{ voices: { G: { ref: "engine/voice/targets/zoe-girl-C.wav" } }, lines: [["L02", "G", "If he smells one breath, he drinks them all."]] }, "NARRATOR"],
   [{ voices: { N: { ref: "engine/voice/targets/zoe-girl-C.wav" } }, lines: [n] }, "NARRATOR"],
+  [{ voices: { N: { cast: "narrator" } }, lines: [n] }, ""],
+  [{ voices: { N: { cast: "girl" } }, lines: [n] }, "NARRATOR"],
 ];
 for (const [d, want] of reads) { const got = readThrough(d, { folklore: true }).map((r) => r.msg.match(/^(?:WARN|FAIL) (\w+)/)?.[1]).filter(Boolean).join(" "); if (got !== want) { bad++; console.error(`FAIL: read-through got "${got}", want "${want}"`); } }
 if (readThrough({ lines: [["L01", "T", "It waits."]] }).some((r) => r.fail)) { bad++; console.error("FAIL: a crime script needs no role N"); }
