@@ -1,0 +1,93 @@
+{
+ "_about": "One drop, one coin (Toyol, Malaysia), folklore recipe A, v2 (after swipe review + stranger check), 23 Dec 2026. N = the usual storyteller, M = the mother, B = the boy Adi (8). The Toyol never speaks: coins click in its throat. DRAFT, not locked.",
+ "say": {
+  "L103": "In Malaysia, they call it the Toh-yol.",
+  "L104": "Close your eyes, Ah-dee.",
+  "L118": "A Toh-yol can't help it. It has to play."
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "boy"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "It only wants one drop.",
+   "calm, almost friendly, dark underneath"
+  ],
+  [
+   "L103",
+   "N",
+   "In Malaysia, they call it the Toyol.",
+   "dark, clear on the name"
+  ],
+  [
+   "L104",
+   "M",
+   "Close your eyes, Adi.",
+   "quiet but full voice, calm, she has done this before"
+  ],
+  [
+   "L111",
+   "B",
+   "Grandma's hands got cold too. Before she died.",
+   "worried, plain"
+  ],
+  [
+   "L114",
+   "M",
+   "No more.",
+   "firm, out of breath"
+  ],
+  [
+   "L117",
+   "B",
+   "Mama?",
+   "frightened, a full voice"
+  ],
+  [
+   "L118",
+   "N",
+   "A Toyol can't help it. It has to play.",
+   "surprised, a little lighter"
+  ],
+  [
+   "L121",
+   "M",
+   "I already ate.",
+   "smiling, a kind lie"
+  ],
+  [
+   "L124",
+   "B",
+   "One drop. For Mama.",
+   "small and brave"
+  ],
+  [
+   "L126",
+   "N",
+   "In the morning, there was one in his, too.",
+   "slow, let them think"
+  ],
+  [
+   "L127",
+   "N",
+   "Neither of them asked.",
+   "quiet"
+  ],
+  [
+   "L129",
+   "N",
+   "From each of them.",
+   "quiet, final"
+  ]
+ ]
+}
