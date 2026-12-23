@@ -19,5 +19,7 @@ intended S22 HAND_IN_FACE death.L hangs behind her in the door
 intended S24 HAND_EDGE death.R the arm comes in from the frame edge
 intended S26 HAND_EDGE death.R the arm comes in from the frame edge
 intended S27 HAND_EDGE * arms enter and leave the frame
-intended S27 ARM_POP jakob.L quick withdrawal
-intended S27 HAND_POP jakob.L quick withdrawal
+intended S27 ARM_POP jakob.L he pulls the upper hand back quickly out of the frame
+intended S27 HAND_POP jakob.L he pulls the upper hand back quickly out of the frame
+intended S02 ELBOW_UP jakob.L elbow stays high for two frames while he leans into the pull
+intended S25 WRIST_BEND death.R the empty hand stays open while Jakob walks away
