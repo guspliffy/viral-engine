@@ -36,7 +36,8 @@ Slice builders only: `triage.mjs` writes one items file per slice, one fresh bui
 slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
 
 **5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck +
-`framematch.mjs` clean; `node tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the named departures, the taste items.
+`framematch.mjs` clean; `tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: video, named departures,
+taste items.
 
 **6. Delivery** (the `clerk` does the chores from a checklist): the Codex cover with the title painted into the scene,
 no lettering after, `covers/INDEX.md`; post pack (`docs/rules/posting.md`); gate report (at most 200 words, the rest
