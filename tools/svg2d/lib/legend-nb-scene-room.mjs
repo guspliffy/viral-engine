@@ -66,8 +66,11 @@ function braceCam(q) {
   const R = NR.room("BRACE", q.t, q.room), A = q.asha, st = MV.brace.at(A.mt ?? q.t).people[0]; st.face = A.face;
   pose(st, { pitch: 5 + (A.lean ?? 0), breath: A.breath ?? 0, breathAmp: 0.03, breathSh: 0.05 * (A.breath ?? 0), twist: A.twist ?? 0, head: { yaw: A.hy ?? 0, nod: A.nod ?? 0, tilt: A.tilt ?? 0 } });
   const [x, y, k] = V.BRACE.people.asha, c = cam(st, [x + (A.dx ?? 0), y + (A.dy ?? 0), k], A.yaw ?? BR.yaw), bar = R.at("bar"), tr = A.tr ?? 0;
-  if (A.hands) A.hands(st, c, R); else { hold(st, "L", c, [850 + tr, bar.y - 8], { aim: [0.25, 0.95, 0], palm: [0, 0, -1], dz: 0.1, pole: [0.8, -1, 0] }); hold(st, "R", c, [690 + tr, bar.y + 6], { aim: [0.3, 0.95, 0], palm: [0, 0, -1], dz: 0.1, pole: [0.8, -1, 0] }); }
-  return wrap(q, R.back + R.mid + (q.behind?.(R) ?? "") + R.front + paint(st, c) + (q.over?.(R, st, c) ?? "") + R.light);
+  // both palms lie on top of the bar, side by side, three lobes over its front edge, thumbs toward each other; the forearms come up from below
+  const top = (sx) => { const a = R.at("barL"), b = R.at("barR"), h = R.at("bar").s * .075; return lerp(a.y, b.y, (sx - a.x) / (b.x - a.x)) - h * .5; }, H = [["R", 668 + tr, "onBar"], ["L", 868 + tr, "onBarT"]];
+  for (const [S, sx, ps] of H) hold(st, S, c, [sx, top(sx)], { aim: [1, .02, 0], palm: [0, -1, 0], pose: ps, side: 1, soft: false, dz: .12, pole: [.3, -1, 0] });
+  const under = H.map(([, sx]) => `<ellipse cx="${r1(sx + 6)}" cy="${r1(top(sx) + .26 * k * .44)}" rx="${r1(.62 * k * .44)}" ry="${r1(.24 * k * .44)}" fill="#20102c" opacity=".42"/>`).join("");
+  return wrap(q, R.back + R.mid + (q.behind?.(R) ?? "") + R.front + under + paint(st, c) + (q.over?.(R, st, c) ?? "") + R.light);
 }
 function s22(x) {
   const s = x.s, t = x.t, v = x.voEnd("L21") - x.t0, e = tk(s, [[v, .55], [v + .5, .35], [v + .75, -.1], [v + 1.0, .1], [v + 1.7, .45], [v + 2.4, .95], [x.d, .95]]), hd = tk(s - .13, [[v, 0], [v + .75, -4], [v + 1.7, 3], [v + 2.4, 13], [x.d, 13]]);
