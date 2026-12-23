@@ -149,7 +149,7 @@ function s10(t, x) {
 function s10B(t, s) {
   const a = V.KNOCK.at, R = GR.room("KNOCK", t, { lamp: 0.45 }), knock = clamp((s - 0.641) / 1.05);
   const lift = [0.9, 1.25, 1.6].reduce((q, at) => q + (s < at ? mv(s, at - 0.3, 0.2) * (1 - clamp((s - at + 0.07) / 0.07) ** 2) : 0) * (s > at - 0.35 ? 1 : 0), 0);   // he raises the hand before every knock
-  const D = death("behindBed", { x: a.coat.x, y: a.coat.y, k: 520, t, seed: 1, creep: mv(s, -0.1, 0.6), feel: mv(s, 0.32, 0.34) * (1 - mv(s, 1.75, 0.3)), knock, dy: -46 * lift, leave: mv(s, 2.05, 0.95) });
+  const D = death("behindBed", { x: a.coat.x, y: a.coat.y, k: 520, t, seed: 1, creep: mv(s, -0.1, 0.6), feel: mv(s, 0.24, 0.44) * (1 - mv(s, 1.75, 0.3)), knock, dy: -46 * lift, leave: mv(s, 2.05, 0.95) });
   const rel = mv(s, 2.2, 0.45), J = jakob("crouch", { ...a.j, t, streak: 1, relief: rel, expr: { from: "strain", to: "relief", u: rel }, look: [lerp(0.4, 0, rel), lerp(-0.7, 0, rel)], breath: 1.8 });
   const k = [0.9, 1.25, 1.6].reduce((q, at) => q + kick(s, at, 4, 0.16, 12), 0);
   return cam(R.back + bf(D) + R.mid + R.front + D.hands + fume(D) + all(J) + R.over, 1 + 0.05 * eio(s / 2.9), [560, 1050], 0, k);
