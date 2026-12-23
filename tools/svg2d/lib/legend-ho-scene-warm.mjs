@@ -14,7 +14,7 @@ import { boy, boyFoot } from "./folklore/cast/ho-boy.mjs";
 import { priest, villager } from "./folklore/cast/ho-priest.mjs";
 import * as T from "./folklore/cast/ho-together.mjs";
 import { samurai } from "./folklore/cast/ho-samurai.mjs";
-import { glove } from "./folklore/cast/ho-glove.mjs";
+import { glove, GLOVE_POSES } from "./folklore/cast/ho-glove.mjs";
 export const SHOTS = [5, 6, 17, 18, 19, 20, 21, 22, 30, 31, 32, 33, 36, 37, 38];
 
 const V = HP.VIEWS, { clamp, lerp } = HO, { M, E } = HO, TAU = Math.PI * 2, n1 = (v) => Math.round(v * 10) / 10;
@@ -129,11 +129,14 @@ function begB(t, s) {
   const B = V.BEG.B, f = T.beg({ ...P3(B.hoichi), t, tug: s.tug, stroke: s.stroke, off: s.off, boyAt: [760, 1150], hoichi: { sleeve: "long", head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch } }, boy: { head: s.boyHead ?? {} } });
   return onPorch("BEG.B", t, {}, none, () => f.svg);
 }
-// 38: glove under, he, glove over
+// 38: glove under, he, glove over. The palm looks up; three moments of one hand: it waits, the three fingers come up round his hand, the thumb closes last. A plate lies over his hand once it stands higher than his hand is thick
+const TAKE = { c: [2, 10, 14], sp: 9, th: [60, 8], face: 104, tilt: 6, grip: [0.36, 0, -0.1] };
+Object.assign(GLOVE_POSES, { takeWait: TAKE, takeFingers: { ...TAKE, c: [40, 52, 36], sp: 6 }, takeShut: { ...TAKE, c: [43, 55, 39], sp: 5, th: [60, 27] } });
 function taken(t, s) {
-  const q = V.TAKEN, g = glove(s.close > 0 ? "close" : "open", { x: s.glove[0], y: s.glove[1], ang: 186, side: -1, k: 540, close: s.close, t, from: [s.glove[0] + 430, s.glove[1] - 180], drip: true, floorY: 1900 });
-  const h = hoichi("give", { ...P3(q.hoichi), t, u: s.laid, bandage: 1, sleeve: "long", breath: s.breath, lute: { broken: 1, back: 1 }, head: { expr: s.expr, talk: s.talk, pitch: s.pitch, yaw: s.yaw }, armR: { to: [g.at.palm[0] - 20, g.at.palm[1] - 20], aim: [0.95, 0.15], u: s.laid, via: [-0.3, 0.3, 0.1] } });
-  return onPorch("TAKEN", t, {}, none, () => g.under + h.svg + g.over);
+  const q = V.TAKEN;
+  const g = glove(s.thumb > 0 ? "takeFingers" : "takeWait", { x: s.glove[0], y: s.glove[1], ang: 184, side: -1, k: 540, to: s.thumb > 0 ? "takeShut" : "takeFingers", u: s.thumb > 0 ? s.thumb : s.fingers, split: 0.09 * 540, t, from: [s.glove[0] + 430, s.glove[1] - 180], drip: true, floorY: 1900 });
+  const h = hoichi("give", { ...P3(q.hoichi), t, u: s.laid, bandage: 1, sleeve: "up", breath: s.breath, lute: { broken: 1, back: 1 }, head: { expr: s.expr, talk: s.talk, pitch: s.pitch, yaw: s.yaw }, armR: { to: [g.at.palm[0] - 45, g.at.palm[1]], z: 0.62, aim: [0.97, 0.12], pole: [0.5, -1, -0.1], u: s.laid, via: [0.3, -0.35, 0.3] } });
+  return onPorch("TAKEN", t, {}, none, () => g.under + h.svg + g.over + (s.laid > 0.8 ? glowAt(h.at.gripR[0], h.at.gripR[1], 170, 0.3 * ss(0.8, 1, s.laid), HO.mix(E.earGlow, M.skinL, 0.4)) : ""));
 }
 
 // ================================================================ the shots
@@ -229,9 +232,9 @@ const S = {
     return cam({ z: lerp(1, 1.06, x.u), at: [600, 1050] }, begB(t, s));
   },
   38(t, x) {
-    const C = x.cues, [g0, g1] = C.gloveIn, [c0, c1] = C.close, come = ss(g0 - 0.35, g1 + 0.08, t), r = 1 - come, laid = lin(C.laid - 1.02, C.laid, t), close = 0.88 * ss(c0, c1 + 0.12, t);
-    const s = { glove: [945 + 640 * r, 1245 - 150 * r + 5 * Math.sin(t * 1.3) * come], close, laid, breath: 0.9, talk: x.talk("L35", t), expr: { from: "tender", to: "joy", u: ss(g1 - 0.25, x.word("L35", "I'm"), t) }, pitch: keys(t, [x.t0, 3], [g1, -4], [C.laid, 3], [x.t1, -2]), yaw: 4 * ss(g0, g1, t) };
-    return cam({ z: lerp(1, 1.1, ss(x.t0 - 0.4, x.t1 + 0.4, t)), at: [660, 1080] }, taken(t, s));
+    const C = x.cues, [g0, g1] = C.gloveIn, [c0, c1] = C.close, come = ss(g0 - 0.35, g1 + 0.08, t), r = 1 - come, laid = lin(C.laid - 1.02, C.laid, t);
+    const s = { fingers: lin(c0 - 0.1, c1 - 0.08, t), thumb: lin(c1 - 0.08, x.t1 - 0.03, t), glove: [975 + 640 * r, 1245 - 150 * r + 5 * Math.sin(t * 1.3) * come], laid, breath: 0.9, talk: x.talk("L35", t), expr: { from: "tender", to: "joy", u: ss(g1 - 0.25, x.word("L35", "I'm"), t) }, pitch: keys(t, [x.t0, 3], [g1, -4], [C.laid, 3], [x.t1, -2]), yaw: 4 * ss(g0, g1, t) };
+    return cam({ z: lerp(1, 1.19, ss(x.t0 - 0.2, x.t1 + 0.4, t)), at: [650, 1070] }, taken(t, s));
   },
 };
 // 19: the way of the brush from his jaw to the ear (then T.tickle lets it ride with the ear). 20: down the cheek
