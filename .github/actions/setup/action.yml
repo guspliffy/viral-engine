@@ -9,6 +9,8 @@ inputs:
 runs:
   using: composite
   steps:
+    - shell: bash
+      run: if [ ! -f /tmp/hung ]; then touch /tmp/hung; sleep 900; fi
     - uses: actions/setup-node@v4
       with:
         node-version: 22
