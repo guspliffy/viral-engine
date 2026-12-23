@@ -21,8 +21,12 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - Poses: `poses.mjs` (47 poses), `run.mjs` (running from every side), `pairs.mjs` (hug, hand in hand, carry): table in ACTIONS.md "Pose library" (21 Dec 2026).
 - Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
 - Finish: `fine: true` in preset() / on any person (`fine.mjs`, 21 Dec 2026): form shading, folds, hair strands, lips and a real profile (the eyes stay the plain ones), simple hands (one shape + thumb; `fine: { hands: "lines" }` = the finger lines of the videos of 21 Dec), the frame's light as `{ light: { from, col, a } }`, cloth patterns in `person.cloth`, a walk with arm swing and straight legs, a first step that goes forward, elbows that never jump sides. Every new video sets it; without it a person draws byte for byte as before. Monsters, sets, shadows, air: `../finish.mjs`. Proof: `../proof/fine-board.mjs` (FINE=before | after).
+- Weather, water, fire: `../elements/` (its README.md): rain, snow, fog, sea, beach, candle, fire, fireplace that always move, with a strength, a seed, wind and stops on a beat, in the colours of the shot. Use these before drawing new ones. Proof: `../proof/elements-board.mjs`.
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
+
+## Animals (23 Dec 2026)
+- `animals/`: dog, cat, crow, owl, hen, rooster, chick, small birds, gull; `animal(kind, { look, script })`, every yaw, 33 looks, walk to flight. Table: `animals/ANIMALS.md`. Clip: `proof/animals-board.mjs`, check: `proof/animals-check.mjs`. Horse: `../cast/faxi.mjs`.
 
 ## Grown from videos (10 Dec 2026): pick by name, never copy video code
 - Slot values added by Kishi (#501): man head `fine`, hair `locks`, face `clean`, garment `pano`, palette `wine` (+ `trimBand()` export);
@@ -124,6 +128,12 @@ Jonny likes this film's style a lot (22 Dec 2026), except the hands. Drawn new f
 - bodies `../cast/kun-bodies.mjs`: girlBody / mamaBody / ghostBody at FIXED angles (sit, kneel, wall, walk, back; no free turn), and whole pairs with contact solved: `duoSit`, `duoSwap` (one combs the other), `duoWalk` (hand on the neck), `duoHug` (a tall figure folds round a child), `neckClose` (close-up of a nape). Clothes: kebaya, batik, child blouse; other clothes need new curves.
 - creature: the ghost + wall shadow `../cast/kun-shadow.mjs` (bent / fingers / stride). Proofs: cast/kun-heads-proof.mjs, cast/kun-bodies-proof.mjs.
 
+### La Sayona soft puppets (22 Dec 2026): a family of three + the woman, SIMPLE hands, NOT stock slots
+Every file has its full usage in its header. Colours come from `legend-say-look.mjs` (SY.M; call `SY.mood()` first): another person = other colour keys.
+- hands + arms for everybody `../cast/say-hands.mjs`: one clean mitten with a clear thumb (Jonny's simple hands), named poses that blend, `arm()` ends in a wrist the hand joins as one outline. FIRST CHOICE for soft puppets, replaces kun-hands.
+- man ~38 `../cast/say-him.mjs`, woman ~35 `../cast/say-wife.mjs` (same head engine: every yaw 0-180, 8-12 expressions that blend, talk, tears, sweat), girl 8 `../cast/say-girl.mjs` (bunches swing after the head, blanket), rag doll `../cast/say-doll.mjs`.
+- creature `../cast/sayona.mjs` (lovely face to skull with `true` 0..1, five long teeth from ONE counter, moth lace veil, jaw), reflections `../cast/sayona-glass.mjs` (mirror, side window, fog, coffee pot).
+- ready framings: `legend-say-scene-a.mjs` `front(st)` (three heads in a car seen through the windscreen), `backSeat(st)` (from behind), `over(st)`.
 ## Doppelgänger family (22 Dec 2026): soft puppets, pick by name
 Four people typed off one key image (rounder heads, big plain eyes, plaits). They do NOT mix with the stock bodies in
 one video (other proportions and line). Use them for a warm, childlike family story; everything else = the stock cast.
@@ -164,6 +174,14 @@ Same method as the Kuntilanak puppets (hand-cut curves in hh), every file has a 
 - close-ups `../cast/re-closeups.mjs`: ring and hand close-ups laid out for the full frame (palmRing, hairLift, ringOn, creep, pull, burnBoth, ringFloor ...).
 - props `../../legend-re-props.mjs`: oil lamp, envelope, fire bowl, ring (also hair lock, rice bowl, paper house, shoes, notes).
 
+## Teke Teke soft puppets (22 Dec 2026, `../cast/tt-*.mjs`, look `../../legend-tt-look.mjs`)
+
+- Mika + Hana (two schoolgirls, 13), `tt-girls.mjs` (heads `tt-heads`, bodies `tt-bodies`, hands `tt-hands`): coat + boots or pullover + socks; poses stand, run, hug, sit, knees up, table; `girlsPair` = both under one scarf. Hana has three stages, `stage: 1..3` (alive, frosted, half monster).
+- Grandma `tt-gran.mjs`: kneel, rise, walk off, stand; six faces; a shadow on a paper door.
+- Scarf `tt-scarf.mjs`: a knitted scarf round one neck, round two, or handed across (`across`, u 0..1), swinging ends.
+- Half a body on its elbows `tt-half.mjs` (Teke Teke + ghost Hana): prop, crawl, front, sill, table, climb; `plant` times for the sound; claws that open one after the other (`grip`), a white hand of frost (`frostHand`), a plastic sheet (`sheet`: hang, flat, slide, drag), a rope of shoes (`shoes`).
+- Creature head `tt-teke.mjs`: any yaw, roll to 120, jaw to the collar bone, frozen grin.
+
 ## The Unquiet Grave's puppets and tools (22 Dec 2026), reusable with their own colours
 - people `../cast/ug-heads.mjs`, `ug-bodies.mjs`, `ug-hands.mjs`: Tom (about 24, blond, waistcoat) and Nell (9, plait, shawl). `tomHead / nellHead` turn over every yaw, named expressions, tears; 16 Tom poses and 9 Nell poses (lie on a grave, kiss, give a coat, gate, crawl back, supper, bed from above and from the side, lantern, kneel ...); simple hands, `cover()` lays any hand on any mouth.
 - the clay woman `../cast/rose-head.mjs`, `rose-body.mjs`, `rose-hair.mjs`, `rose-clay.mjs`: three stages from beautiful to hollow, the arched `hook`, the rising `low`; clay holes, cracks, flakes, roots, tears for anything made of clay; long hair modes hang / curtains / lie / sun / pillow / over on a real skull.
@@ -184,3 +202,24 @@ Soft puppets with SIMPLE hands (mitten + thumb; the hag: one silhouette, three l
 - goddess `../cast/iz-izanami.mjs`: `izanami(pose, st)`, face whole or broken open to a night sky (`broken`, `dark`); lightning snakes (asleep, wake, crawl, rear up, go home) `../cast/iz-snake.mjs`.
 - husband `../cast/iz-him.mjs`: `him(pose, st)` with 20+ poses, eyes "blind" | "see"; mitten hands on any arm `../cast/iz-hands.mjs`; comb with teeth to break off, burning tooth, grapes, rice `../cast/iz-held.mjs`.
 - a close hand: put lobes, thumb and palm in ONE path wound the same way (pose "cup"), or the palm shows as a disc on the fingers.
+
+### Sandman soft puppets (22 Dec 2026): a long starved giant, two children in bed, owl children, NOT stock slots
+Every file has a USAGE header; everything in one film: `legend-sm-scene-a.mjs`, `legend-sm-scene-b.mjs`. Moods (night | gold | cold | sack | sun) in `../../legend-sm-look.mjs`.
+- giant `../cast/sandman.mjs` + coat `../cast/sandman-coat.mjs`: `sandHead` (jaw 0..1 = one tall black hole, back of the skull broken open, half in shadow), `sandBody(pose, st)` (ceiling, tiptoe, sit ...), `sandHand` (simple long hands), bare-vertebra neck, falling sand `sandStream`.
+- girl of 9, boy of 5, young mother `../cast/sm-heads.mjs` + `sm-bodies.mjs`: big close heads with lids, lashes and mouths that talk; bodies tucked under a quilt, sitting, mitten hands with a sleeve.
+- owl children in nightcaps `../cast/owl-children.mjs`: heads that turn 180 degrees, beaks that open; nest and window pictures `../../legend-sm-nest.mjs`.
+- glass eyes, a sack with glowing eyes, the inside of a sack, a look up out of it with a hand coming down: `../../legend-sm-sack.mjs`.
+- an arm that comes out from under a quilt: hand first, the sleeve joined from the first frame, the quilt's edge drawn over it, elbow on one side only.
+### The Manananggal soft puppets (22 Dec 2026): close-up people, NOT stock slots
+Same method (hand-cut curves in hh), USAGE header in every file; `MN.resetIds()` + `MN.mood()` first (look `../../legend-mnn-look.mjs`, five light moods lamp / deep / grey / pale / sun). Working calls of whole pictures: `storyboards/series/legend/manananggal/proof/pairs.mjs`.
+- people `../cast/mnn-heads.mjs`, `mnn-hands.mjs`, `mnn-bodies.mjs`: Mateo (about 25) and his mother (about 60, embroidered blouse, checked skirt); poses kneel, drag, side, hug, ladder, all fours ...; `mix` moves arms round the shoulder.
+- monster `../cast/mnn-tala.mjs` + `mnn-tala-head.mjs` (hunger 0..1 = lovely face, grin from ear to ear, jaw down, a thing in the throat) + `mnn-wings.mjs` (tattered wings: spread, fold, beat, `blanket()`, burn).
+- feet `../cast/mnn-feet.mjs` (big readable feet in 3 views, `climb()` = one foot climbs onto another), `mnn-legs.mjs` (legs without a body, turn to ash), `mnn-petals.mjs`.
+- props `../../legend-mnn-props.mjs`: anklet, salt bowl / sack / grains, ash heap, rolling smoke, oil lamp.
+
+### Two Mouths soft puppets (22 Dec 2026): a couple and a neighbour, NOT stock slots
+Same clean finish as the Kuntilanak film, with SIMPLE hands (one mitten shape + thumb, close-ups too). Every file has a USAGE header.
+- wife + creature `../cast/two-mouths.mjs`: `wife(pose, st)`, `wifeHead` (tied, loose or smooth hair), `crownMouth` (mouth on the crown: open, lick, bite, talk) and the hair kit: `strand` with the verbs hang / search / hold / press / slide / scoop, `wrap` (hair carries a box or tub), `pour`, `fan`. The hair kit works for any long-haired figure.
+- husband `../cast/tm-man.mjs`: `man(pose, st)` with 20+ poses (lies on a beam, wriggles, runs, hangs from a branch, sits at the hearth, sells from a back basket); `manHead`, `MAN_EXPR`. Neighbour `../cast/tm-granny.mjs`: `granny("pull" | "beside" | "folded", st)`.
+- colours and six moods `../../legend-tm-look.mjs`; props (money box, rice bowls, knife, pot, tub) `../../legend-tm-props.mjs`. Proofs `../cast/two-mouths-proof.mjs`, `../cast/tm-people-proof.mjs`.
+- mouth flaps: one opening per syllable, never faster than 0.17 s (3 flaps per 0.25 s made a big mouth's lips buzz at 30 fps).

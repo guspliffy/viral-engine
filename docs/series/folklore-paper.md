@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v6, 21 Dec 2026)
+# Building paper: folklore channel (v7, 23 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -40,7 +40,7 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - Image ladder: 8-10 signature images (hooking or touching) with one moment worth sending; the strongest 2-3 in the
   first 10 s, one just before every point viewers could get bored. A title line a stranger can picture.
 - Ending: fast, on the payoff, inside the same story, a bit unexpected; no turn to another time or place, no "you"
-  moment, no epilogue.
+  moment, no epilogue. Someone who doesn't know the story can say what it means (`docs/templates/STRANGER-CHECK.md`).
 - Lock: a fresh reviewer (not the writer) runs the swipe-risk pass on this section (`docs/templates/SWIPE-REVIEW.md`);
   Jonny locks the story; a logic fix after the lock goes to him as a question with a default.
   The reviewer also lists the 3-5 questions the opening makes a viewer ask and the second each is answered; seconds
@@ -79,6 +79,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   gradients, perfect symmetry or generic glow.
 - Colour by the beat: one MOODS table (relief / calm / threat values), `mood(threat)` along the tension curve,
   `grade()` and vignette over the whole picture. Warm relief drains to cold threat.
+  The room and the light turn cold, people and monster keep their own colours: `node tools/svg2d/moodcheck.mjs <look>` before the designers start.
 - Painted light: warm windows and lamp pools with a soft falloff (`dressSet` melts the hard-edged `lightBlobs` discs of older sets), a big moon with
   halo. Night: mean luminance 22 %+ (25-40 % in the first 8 s), near-black at most 30 %; a dark threat on a pale
   patch with a 3-4 px rim; light follows its cause.
@@ -134,8 +135,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   warm chord on the payoff. Library first (`tools/sound/find.mjs`).
 - Realistic sounds only; ambience ~0.06 under a voice; -14 LUFS, peak at or below -1 dBTP, lines 6 dB+ over the rest
   in the phone band.
-- Voices: narrator on nearly every scene, read 15 % faster, clean (denoised), one tone per character; never two at
-  once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
+- Voices: the usual narrator (role N) in every film, also when a character carries the story, on nearly every scene,
+  read 15 % faster, clean (denoised), one tone per character; never two at once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
   timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
   Line breaks: `capGroups(text)` from `lib/captions.mjs`, never a copied splitter (it cut one word before a sentence end).

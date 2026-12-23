@@ -1,0 +1,11 @@
+# Teke Teke, the half bodies (A1, 22 Dec 2026)
+intended * ARM_RATIO teke.near  the monster's design: upper arms far too long, elbows are her feet; in front views the forearm points at the camera
+intended * ARM_RATIO teke.far  the monster's design: upper arms far too long, elbows are her feet; in front views the forearm points at the camera
+intended * ARM_RATIO hana.near  Hana's half body walks on her elbows (stage 3), or leans with the forearm foreshortened toward us
+intended * ARM_RATIO hana.far  Hana's half body walks on her elbows (stage 3), or leans with the forearm foreshortened toward us
+intended hana-table HAND_SIZE *  loose fists under the chin
+intended * NO_LEGS *  nobody has legs in this rig: that is the film
+intended *crawl ARM_POP *  the free elbow swings two steps forward between two plants, on an arc with ease; the standing elbow does not move a pixel
+intended teke-hunt ARM_POP *  hunting speed, 7 plants a second (only for silhouettes)
+intended teke-hunt HAND_POP *  hunting speed, 7 plants a second (only for silhouettes)
+intended *crawl HAND_EDGE *  she enters the proof picture from outside, hand first

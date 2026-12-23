@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -17572,6 +17572,650 @@
      "loudnessLUFS": -16.0
     }
    ]
+  },
+  {
+   "id": "s2-m-open",
+   "kind": "music",
+   "files": [
+    "s2-m-open/s2-m-open-01.ogg",
+    "s2-m-open/s2-m-open-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Terrifying low strings with a scraped violin cluster, starts at full force at once, double basses and cellos bowed hard, violins scraped behind the bridge, something hangs over the bed Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Terrifying low strings with a scraped violin cluster, immediate sforzando orchestra hit, then grinding low cellos and a shivering dissonant violin cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3501,
+    3501
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-open/s2-m-open-01.ogg",
+     "seed": 3501,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.052,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "s2-m-open/s2-m-open-02.ogg",
+     "seed": 3501,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.095,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-tug",
+   "kind": "music",
+   "files": [
+    "s2-m-tug/s2-m-tug-01.ogg",
+    "s2-m-tug/s2-m-tug-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "Violent orchestral horror attack, pounding timpani and bass drum, snarling low trombones, col legno strings struck hard, fast, brutal, a fight Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Violent orchestral horror attack, furious low brass stabs, hammering drums, strings struck with the wood of the bow, chaos, 150 BPM Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3561,
+    3561
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-tug/s2-m-tug-01.ogg",
+     "seed": 3561,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.095,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "s2-m-tug/s2-m-tug-02.ogg",
+     "seed": 3561,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.143,
+     "loudnessLUFS": -16.3
+    }
+   ]
+  },
+  {
+   "id": "s2-m-rise",
+   "kind": "music",
+   "files": [
+    "s2-m-rise/s2-m-rise-01.ogg",
+    "s2-m-rise/s2-m-rise-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "Orchestral horror crescendo, string cluster rising, violins and violas glissando upwards in tremolo from nothing to unbearable, basses growl underneath Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Orchestral horror crescendo, string cluster rising, tremolo strings sul ponticello climb and climb in half steps, louder and louder, low brass swells in at the end Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3521,
+    3521
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-rise/s2-m-rise-01.ogg",
+     "seed": 3521,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.042,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "s2-m-rise/s2-m-rise-02.ogg",
+     "seed": 3521,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.015,
+     "loudnessLUFS": -16.9
+    }
+   ]
+  },
+  {
+   "id": "s2-m-beak",
+   "kind": "music",
+   "files": [
+    "s2-m-beak/s2-m-beak-01.ogg",
+    "s2-m-beak/s2-m-beak-02.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "Dissonant string cluster swelling with low growling double basses, starts with one wrong low cello note, cluster grows and grows, horrible, until it is cut off Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals.",
+    "Dissonant string cluster swelling with low growling double basses, a sick low cello semitone, then violins, violas and brass pile up into a huge screaming cluster Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3591,
+    3591
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-beak/s2-m-beak-01.ogg",
+     "seed": 3591,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.06,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "s2-m-beak/s2-m-beak-02.ogg",
+     "seed": 3591,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.019,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-scrape",
+   "kind": "music",
+   "files": [
+    "s2-m-scrape/s2-m-scrape-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Low scraped double bass strings, single slow grinding bow strokes with overpressure, dark wooden creaking tone, long gaps of silence between the strokes Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3531
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-scrape/s2-m-scrape-01.ogg",
+     "seed": 3531,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.236,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-glass",
+   "kind": "music",
+   "files": [
+    "s2-m-glass/s2-m-glass-01.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 18.0,
+   "prompt": [
+    "Bowed crotales and glass harmonica, a high shimmering glassy chord, cold and beautiful, a single scraped low cello string far underneath, wonder and dread Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3541
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-glass/s2-m-glass-01.ogg",
+     "seed": 3541,
+     "durationSec": 18.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.168,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-held",
+   "kind": "music",
+   "files": [
+    "s2-m-held/s2-m-held-01.ogg"
+   ],
+   "tags": [
+    "tension"
+   ],
+   "mood": "tension",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "One single high violin note held very softly, a trembling thin violin harmonic, exposed, almost unbearable, nothing else, silence around it Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3571
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-held/s2-m-held-01.ogg",
+     "seed": 3571,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.307,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-sink",
+   "kind": "music",
+   "files": [
+    "s2-m-sink/s2-m-sink-01.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A solo cello sinks slowly down to its lowest string, one long descending glissando with double bass, sad and dark, something is carried away Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3581
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-sink/s2-m-sink-01.ogg",
+     "seed": 3581,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.057,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-creep",
+   "kind": "music",
+   "files": [
+    "s2-m-creep/s2-m-creep-01.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "Slow low cellos sliding between notes, pianissimo double basses under it, long uneasy glissandi, a spider like creature bends over sleeping children, F minor Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3511
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-creep/s2-m-creep-01.ogg",
+     "seed": 3511,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.1,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-m-lash",
+   "kind": "music",
+   "files": [
+    "s2-m-lash/s2-m-lash-01.ogg"
+   ],
+   "tags": [
+    "tension"
+   ],
+   "mood": "tension",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 16.0,
+   "prompt": [
+    "High violins whisper tremolo close to the bridge, icy and very quiet, insects like flutter, a cello slides underneath, fingertips on closed eyelids, suspense Recorded live orchestra, real acoustic instruments, close microphones, horror film score. No synth, no electronic hum, no drone pad, no vocals."
+   ],
+   "seed": [
+    3601
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "s2-m-lash/s2-m-lash-01.ogg",
+     "seed": 3601,
+     "durationSec": 16.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.091,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "s2-l-pluck",
+   "kind": "music",
+   "files": [
+    "s2-l-pluck/s2-l-pluck-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 16.4,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", harp and dulcimer, the tune alone, one string slipping flat"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-strings",
+   "kind": "music",
+   "files": [
+    "s2-l-strings/s2-l-strings-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 14.08,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", warm strings under and with the tune"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-flute",
+   "kind": "music",
+   "files": [
+    "s2-l-flute/s2-l-flute-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 12.613,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", flute with the tune, clarinet and horn below"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-bells",
+   "kind": "music",
+   "files": [
+    "s2-l-bells/s2-l-bells-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 7.53,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", celesta and glockenspiel like a little clockwork"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-tutti",
+   "kind": "music",
+   "files": [
+    "s2-l-tutti/s2-l-tutti-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 3.81,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the whole orchestra: strings, winds, horn, harp, bells, timpani"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-wrong",
+   "kind": "music",
+   "files": [
+    "s2-l-wrong/s2-l-wrong-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "dread",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 19.55,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", cello and double bass a semitone too high under everything"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-chord",
+   "kind": "music",
+   "files": [
+    "s2-l-chord/s2-l-chord-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 2.32,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", one bright F major chord with a harp run"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-real",
+   "kind": "music",
+   "files": [
+    "s2-l-real/s2-l-real-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "warm",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 12.136,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the same tune in tune: harp, then flute and strings, thinning to one violin note"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
+  },
+  {
+   "id": "s2-l-coda",
+   "kind": "music",
+   "files": [
+    "s2-l-coda/s2-l-coda-01.ogg"
+   ],
+   "tags": [
+    "lullaby",
+    "sandman"
+   ],
+   "mood": "dread",
+   "bpm": 92.3,
+   "bars": 0,
+   "key": "F major",
+   "loopable": false,
+   "durationSec": 3.68,
+   "prompt": [
+    "\"Die Bluemelein, sie schlafen\", the wrong low string again, three plucked notes of the tune, the last one wrong"
+   ],
+   "model": "fluidsynth + FluidR3_GM.sf2, storyboards/series/legend/sandman-v2/sound/lullaby.py",
+   "license": "Own arrangement and performance (code) of a public-domain melody (1638 / 1840); instruments: FluidR3 GM soundfont (MIT licence, Frank Wen)"
   },
   {
    "id": "ltm-body",

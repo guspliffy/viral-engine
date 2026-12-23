@@ -1,0 +1,10 @@
+# F1, 22 Dec 2026. Every frame looked at. S01 1, S02 11, S03 21, S04 23, S05 24, S06 4A, S07 5B, S08 6B, S09 7A, S10 10A, S11 14B, S12 15B, S13 22A, S14 22B, S15 25B, S16 26B, S17 27A, S18 crack, S19 28A, S20 28B, S21 30A, S22 31A
+intended * ARM_RATIO *  drawn elbows, foreshortened toward or away from us (same as the two cast proofs)
+intended S01 LEG_RATIO *  she sits: the thighs point at us under the table
+intended S06 ELBOW_UP dad.*  his too long arm goes up over his own back and down onto her head: that is the picture
+intended S06 HAND_IN_FACE dad.*  the knife hand lies on her crown (4A)
+intended S21 HAND_IN_FACE dad.*  the knife hand lies on her crown (30A, key-I7)
+intended S21 ARM_SHORT dad.*  the arm goes away from us behind her head
+intended S21 WRIST_BEND dad.*  the hand lies flat on her crown over a steep arm (key-I7)
+intended S20 ARM_SHORT dad.*  bent toward us, the wick at his lip
+intended S08 HAND_EDGE dad.*  the far hand is behind his body, never seen

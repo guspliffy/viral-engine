@@ -1,0 +1,7 @@
+# the proof board's findings, looked at in w1-poses / w1-key / w1-motion (22 Dec 2026). Her proportions are typed from wife-sheet + keys (5.8 heads tall, small hands, arms inside wide sleeves).
+intended * ARM_SHORT * arm lengths measured on the keys and the sheet, about 1.6 heads; wide sleeves hide the joints
+intended * HAND_SIZE * small mitten hands as the sheet and the keys, .38 heads; fists and hands half in the sleeve measure less
+intended doorway ARM_RATIO * deepest bow, forearms lie on the lap toward us
+intended carry ARM_RATIO wife.L far arm bent double behind her chest, fist at the strap, key-I4
+intended stand ARM_RATIO * hands folded low in front, forearms foreshortened, sheet top right
+intended carry LEG_SHORT * legs under the skirt, length from key-I4 (1.9 of 2.0)
