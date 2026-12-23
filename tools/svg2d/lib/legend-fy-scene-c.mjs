@@ -88,7 +88,7 @@ export function above(t, s) { // s { water, press, grab, n, dips, face, granFace
   const nami = wetRow(b, scene(fN.people, fN.solids, cN).svg, { x: A6.nami.x, hw: 118, y: 872 }, 392, -1), gran = b.wet((scene(fG.people, fG.solids, cG).svg), { x: A6.gran.x, hw: 165, y: 1285 });
   const a = arm(t, { ...ARM24(t, s.dips), n: s.n, pull: s.pull ?? 0.6 });
   let back = "", front = ""; for (const d of s.dips) { const u = (t - d - 0.33) / 0.9; if (u <= 0 || u >= 1.25) continue; const f = arm(d + 0.36, ARM24(d + 0.36, s.dips)).at.cup, q = SEA.arc(t, { from: [f[0] - 30, f[1] + 10], via: [560, 335], to: [212, 640], u, w: 150, seed: 1 + Math.round(d * 10) }); back += q.back; front += q.front; }
-  if (globalThis.KB) KB({ sea: sea.back + sea.mid + sea.front, behind: r.behind, rf: r.front, bb: b.back, bm: b.mid, arc: back + front, nami, gran, arm: a.svg });
+
   const body = sea.back + r.behind + sea.mid + G(b.bob, b.back + b.mid) + back + front + G(b.bob, nami + gran + b.front) + r.front + a.svg + sea.front + scr(sea.light + b.light);
   return { svg: G(FP.cam(s.z, s.at, s.drift, s.rock), body), at: a.at };
 }
