@@ -30,7 +30,7 @@ const shade = (x, y, r, a, ry = 1.25, col = M.beamD) => { const id = HO.uid("sh"
 const glowAt = (x, y, r, a, col = E.earGlow) => { const id = HO.uid("gw"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n1(x)}" cy="${n1(y)}" r="${r}"><stop offset="0" stop-color="${col}" stop-opacity="${n1(a * 100) / 100}"/><stop offset=".45" stop-color="${col}" stop-opacity="${n1(a * 34) / 100}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><rect x="-90" y="-90" width="1260" height="2100" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 // the still place in whole px and the almost still samurai: keeps 5 and 6 under 700 KB
 const whole = (svg) => svg.replace(/ d="[^"]+"/g, (d) => d.replace(/\d{2,}\.\d+/g, (v) => Math.round(+v)));
-const onPorch = (view, t, o, outside, people, dark = "") => { const P = PO.porch(view, t, o ?? {}); if (/^EVE/.test(view)) { P.back = whole(P.back); P.mid = whole(P.mid ?? ""); } return P.back + dark + outside(P) + (P.mid ?? "") + people(P) + (P.front ?? "") + (P.air ?? ""); };
+const onPorch = (view, t, o, outside, people, dark = "") => { const P = PO.porch(view, t, o ?? {}); if (/^EVE/.test(view)) { P.back = whole(P.back); P.mid = whole(P.mid ?? ""); P.front = whole(P.front ?? ""); } return P.back + dark + outside(P) + (P.mid ?? "") + people(P) + (P.front ?? "") + (P.air ?? ""); };
 const none = () => "";
 // the stroke clock: strokes of ho-hoichi.mjs come every .78 s of ITS time (the strings are crossed at .08); keyed so that stroke i lands on hits[i]. Smooth speed (monotone Hermite).
 const curve = (t, K) => { if (t <= K[0][0]) return K[0][1]; if (t >= K.at(-1)[0]) return K.at(-1)[1]; const s = K.slice(1).map((q, i) => (q[1] - K[i][1]) / (q[0] - K[i][0])), m = K.map((_, i) => (i === 0 ? s[0] : i === K.length - 1 ? 0 : (2 * s[i - 1] * s[i]) / Math.max(1e-6, s[i - 1] + s[i]))); let i = 0; while (t > K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h; return (2 * u ** 3 - 3 * u * u + 1) * K[i][1] + (u ** 3 - 2 * u * u + u) * h * m[i] + (-2 * u ** 3 + 3 * u * u) * K[i + 1][1] + (u ** 3 - u * u) * h * m[i + 1]; };
@@ -43,7 +43,7 @@ const dusk = () => { const id = HO.uid("dk"); return `<radialGradient id="${id}"
 const coldFace = (q) => { const id = HO.uid("cf"), r = q.k; return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${n1(q.x)} ${n1(q.y + 0.08 * r)}) scale(${n1(0.34 * r)} ${n1(0.56 * r)})"><stop offset="0" stop-color="#5f7f8a"/><stop offset=".55" stop-color="#55737e"/><stop offset="1" stop-color="#000"/></radialGradient><ellipse cx="${n1(q.x)}" cy="${n1(q.y + 0.08 * r)}" rx="${n1(0.34 * r)}" ry="${n1(0.56 * r)}" fill="url(#${id})" style="mix-blend-mode:color-dodge"/>`; };
 function eveA(t, s) {
   const A = V.EVE.A, m = samurai("STAND", { ...P3(A.sam), t, bubbles: false, crabs: { off: [0, 1, 2, 3, 4, 5, 7] }, head: { pitch: s.nod, roll: s.roll, dy: s.dy, jaw: 0.86 } }), h = hoichi("play", { ...P3(A.hoichi), t: s.clock, strength: s.strength, head: { expr: "play", yaw: s.turn, roll: s.tilt } });
-  return onPorch("EVE.A", t, { drips: [[700, 1010], [905, 1060], [800, 1330]], floor: 1500 }, () => whole(both(m)) + dusk() + coldFace(m.at.head), () => h.svg);
+  return onPorch("EVE.A", t, { drips: [[700, 1010], [905, 1060]], floor: 1500 }, () => whole(both(m)) + dusk() + coldFace(m.at.head), () => h.svg);
 }
 // 6: in a bow the knees stay and the head goes down (a figure is held by its head): how far, measured on the skeleton
 const BOW = { P: null }, bowDip = (o, s, rest = "collar") => { BOW.P ??= makeHoichi({ wear: "robe", sleeve: "long" }); const at = (pose, lean, head) => { const q = hoichiState(BOW.P, pose, { ...o, lean, head }), J = solved(q.st).J, a = q.cam.px(J.head), b = q.cam.px(J.pelvis); return [a[0] - b[0], a[1] - b[1]]; }, a = at(rest, 0, rest === "collar" ? { ...s.head, yaw: 0 } : s.head), b = at(s.pose, s.lean, s.head); return [b[0] - a[0], b[1] - a[1]]; };
@@ -95,7 +95,7 @@ function backFoot(t, s) { const G = HW.path("BACK.foot", t, { ink: s.ink }), f =
 function backB(t, s) { const G = HW.path("BACK.B", t, { run: s.run, lantern: s.lantern }), b = boy("run", { x: s.x, y: s.y, k: s.k, yaw: s.yaw, t: s.clock, speed: 1.05, brush: false, breath: 2, head: { expr: "horror", pitch: -3 } }); return G.back + veil(0.06) + G.mid + b.svg + G.front + G.light; }
 // 30
 function mornA(t, s) {
-  const A = V.MORN[s.near ? "A2" : "A"], f = T.hugMorning({ ...P3(A.hoichi), x: A.hoichi[0] + (s.near ? 45 : 0), t, u: s.u, v: s.v, boyAt: A.boy, priestAt: A.priest, hoichi: { head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch ?? 0 } }, boy: { head: { talk: s.boyTalk } } });
+  const A = V.MORN[s.near ? "A2" : "A"], f = T.hugMorning({ ...P3(A.hoichi), x: A.hoichi[0] + (s.near ? 62 : 0), t, u: s.u, v: s.v, boyAt: A.boy, priestAt: A.priest, hoichi: { head: { expr: s.expr, yaw: s.yaw, pitch: s.pitch ?? 0 } }, boy: { head: { talk: s.boyTalk } } });
   return onPorch(s.near ? "MORN.A2" : "MORN.A", t, {}, none, () => f.svg);
 }
 // 31: hand 0..1 comes up to the bandage and stops before it
@@ -181,7 +181,7 @@ const S = {
   },
   21(t, x) {
     const C = x.cues, W = (q) => x.word("L21", q), talk = x.talk("L21", t);
-    if (x.framing === "A") { const u = lin(C.jumpUp - 0.05, x.f1 + 0.5, t), K = 1 / lerp(1 / 430, 1 / 250, u ** 0.85), k = 0.92 * K; return cam({ z: lerp(1, 1.05, lin(x.f0, x.f1, t)), at: [600, 860] }, calledA(t, { priest: [350, 760, 230, 25], man: [870, 750, 200, -24], call: lin(x.f0 - 0.45, x.f0 + 0.3, t), point: lin(W("Somebody") - 0.1, W("died,"), t), talk, manTalk: 0, boy: t > C.jumpUp - 0.05 ? { x: lerp(330, 610, u), y: 900 + 4.09 * K - 3.65 * k + 760 * (1 - ss(-0.04, 0.36, u)), k, yaw: 160, t: t - x.f0 } : null })); }
+    if (x.framing === "A") { const u = lin(C.jumpUp - 0.05, x.f1 + 0.5, t), K = 1 / lerp(1 / 430, 1 / 250, u ** 0.85), k = 0.92 * K; return cam({ z: lerp(1, 1.05, lin(x.f0, x.f1, t)), at: [600, 860] }, calledA(t, { priest: [350, 760, 230, 25], man: [870, 750, 200, -24], call: lin(x.f0 - 0.7, x.f0 + 0.45, t), point: lin(W("Somebody") - 0.1, W("died,"), t), talk, manTalk: 0, boy: t > C.jumpUp - 0.05 ? { x: lerp(330, 610, u), y: 900 + 4.09 * K - 3.65 * k + 760 * (1 - ss(-0.04, 0.36, u)), k, yaw: 160, t: t - x.f0 } : null })); }
     if (x.framing === "A2") { const u = lin(x.f0 - 0.3, x.f1 + 0.4, t); return cam({ z: lerp(1, 1.06, lin(x.f0, x.f1, t)), at: [620, 800] }, calledA(t, { near: true, priest: [560, 720, 340, 20], man: [900, 800, 280, -35], call: 1, point: 1, talk, manTalk: 0, boy: { x: lerp(20, 270, u), y: lerp(1560, 1230, u), k: lerp(400, 290, u), yaw: 152, t: t - x.t0 } })); }
     const d = ss(C.dusk[0], C.dusk[1], t), end = W("sound.");
     return cam({ z: lerp(1.16, 1.0, ss(x.f0 - 0.3, x.t1 + 0.4, t)), at: [540, 1080] }, calledB(t, { dusk: d, gate: 1 - lin(C.gateShut - 0.42, C.gateShut, t) ** 2, glow: 0.45 + 0.55 * d, twitch: ss(C.gateShut, C.gateShut + 0.08, t) * (1 - ss(C.gateShut + 0.15, C.gateShut + 0.5, t)), breath: 0.8, expr: { from: "smile", to: "held", u: lin(C.gateShut, end, t) }, yaw: keys(t, [x.f0, 16], [C.gateShut + 0.15, 20], [end, 0]), pitch: keys(t, [W("not"), 0], [W("sound.") + 0.1, 7], [x.t1, 0]), outAt: [C.gateShut + 0.1, x.t1 - 0.25] }));
@@ -229,12 +229,12 @@ const S = {
     return cam({ z: lerp(1, 1.055, x.u), at: [560, 900] }, begA(t, s));
   },
   37(t, x) {
-    const C = x.cues, a = C.feelHand - 0.14, m = C.stroke[0] - 0.02, e = lerp(m, C.stroke[1], 0.52);   // his hand rises, goes once over the small head, comes down and takes the small hand off (it needs the time: the way down starts early)
-    const s = { tug: 0.8 * (1 - ss(x.t0, a + 0.1, t)), stroke: t < m ? 0.42 * lin(a, m, t) : 0.42 + 0.58 * lin(m, e, t), off: t < C.handOff[0] ? 0.3 * lin(e, C.handOff[0], t) : 0.3 + 0.5 * lin(C.handOff[0], x.t1 + 0.02, t), expr: { from: "listen", to: "tender", u: ss(x.t0 + 0.1, m, t) }, yaw: -6 * ss(a, a + 0.5, t), pitch: 5 * ss(a, a + 0.45, t) };
+    const C = x.cues, a = C.feelHand - 0.14, m = C.stroke[0] - 0.02, e = lerp(m, C.stroke[1], 0.44);   // his hand rises, goes once over the small head, comes down and takes the small hand off (it needs the time: the way down starts early)
+    const s = { tug: 0.8 * (1 - ss(x.t0, a + 0.1, t)), stroke: t < m ? 0.42 * lin(a, m, t) : 0.42 + 0.58 * lin(m, e, t), off: t < C.handOff[0] + 0.06 ? 0.3 * lin(e, C.handOff[0] + 0.06, t) : 0.3 + 0.5 * lin(C.handOff[0] + 0.06, x.t1 + 0.02, t), expr: { from: "listen", to: "tender", u: ss(x.t0 + 0.1, m, t) }, yaw: -6 * ss(a, a + 0.5, t), pitch: 5 * ss(a, a + 0.45, t) };
     return cam({ z: lerp(1, 1.06, x.u), at: [600, 1050] }, begB(t, s));
   },
   38(t, x) {
-    const C = x.cues, [g0, g1] = C.gloveIn, [c0, c1] = C.close, come = ss(g0 - 0.35, g1 + 0.08, t), r = 1 - come, laid = lin(C.laid - 1.02, C.laid, t);
+    const C = x.cues, [g0, g1] = C.gloveIn, [c0, c1] = C.close, come = ss(g0 - 0.55, g1 + 0.08, t), r = 1 - come, laid = lin(C.laid - 1.26, C.laid, t);
     const s = { fingers: lin(c0 - 0.1, c1 - 0.08, t), thumb: lin(c1 - 0.08, x.t1 - 0.03, t), glove: [975 + 640 * r, 1245 - 150 * r + 5 * Math.sin(t * 1.3) * come], laid, breath: 0.9, talk: x.talk("L35", t), expr: { from: "tender", to: "joy", u: ss(g1 - 0.25, x.word("L35", "I'm"), t) }, pitch: keys(t, [x.t0, 3], [g1, -4], [C.laid, 3], [x.t1, -2]), yaw: 4 * ss(g0, g1, t) };
     return cam({ z: lerp(1, 1.19, ss(x.t0 - 0.2, x.t1 + 0.4, t)), at: [650, 1070] }, taken(t, s));
   },
