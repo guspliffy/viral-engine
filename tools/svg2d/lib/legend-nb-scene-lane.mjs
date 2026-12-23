@@ -140,7 +140,7 @@ function s7(x) {
 function s8(x) {
   const s = x.s, t = x.t, S = LN.lane("SPLIT", t, {}), sw = x.word("L09", 5) - x.t0, f = MV.ear.at(s + .8), ref = MV.ear.at(.7), st = f.people[0], [wx, , k] = V.SPLIT.people.witch;
   st.face = { ...st.face, expr: ex(s, [[0, "listening"], [.1, "startled", .1], [.42, "hope", .35], [sw, "joy", .4]]), look: tk(s, [[0, [-.3, -.1]], [.1, [-.8, 0]], [.6, [-.5, -.3]], [sw, [-.75, .05]]]), blink: s < .4 ? 0 : blinkAt(t, 4) };
-  const w = witch("side", { x: wx, y: 850, k, t, talk: x.talk("L09", t), smile: .5 + .4 * seg(s, 1.2, 1.7), points: { look: [seg(s, sw - .1, sw + .5), .1], size: lerp(1, 1.35, seg(s, sw, sw + .5)) }, breath: Math.sin(t * 1.4) }), c = pinCam(ref.people[0], ref.at.ear, [606, 990], V.SPLIT.people.ravi[2], MV.ear.view);
+  const w = witch("side", { x: wx, y: 805, k, t, talk: x.talk("L09", t), smile: .5 + .4 * seg(s, 1.2, 1.7), points: { look: [seg(s, sw - .1, sw + .5), .1], size: lerp(1, 1.35, seg(s, sw, sw + .5)) }, breath: Math.sin(t * 1.4) }), c = pinCam(ref.people[0], ref.at.ear, [606, 1025], V.SPLIT.people.ravi[2], MV.ear.view);
   return wrap({ z: lerp(1, 1.05, s / x.d), at: [560, 990] }, S.back + body(w) + paint([st], c) + S.mid + S.front + S.light);
 }
 
