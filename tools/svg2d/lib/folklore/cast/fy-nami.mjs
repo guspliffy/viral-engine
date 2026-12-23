@@ -40,11 +40,13 @@ export function stand(o) {
 // the outline of a surface as we see it: for every direction from the middle the furthest point
 export function outline(S, V, o = {}) {
   const NB = o.n ?? 72, c = V.P(o.mid ?? [0, 0, 0]), r = new Float64Array(NB), i0 = o.i0 ?? 0, i1 = o.i1 ?? S.NR, lift = o.lift ?? 0;
-  const kp = o.keep ?? (() => true), G = []; for (let i = i0; i <= i1; i++) G.push((lift ? S.grid[i].map((_, j) => S.at(i / S.NR, j * 360 / S.NC, lift)) : S.grid[i]).map((p) => { const q = V.P(p), x = q[0] - c[0], y = q[1] - c[1]; return o.front && q[2] < -0.02 ? null : [x, y, Math.atan2(y, x)]; }).map((q, j) => (kp(i, ((j * 360 / S.NC + 180) % 360) - 180) && q ? q : null)));
+  const kp = o.keep ?? (() => true), G = []; for (let i = i0; i <= i1; i++) G.push((lift ? S.grid[i].map((_, j) => S.at(i / S.NR, j * 360 / S.NC, lift)) : S.grid[i]) .map((p) => { const q = V.P(o.map ? o.map(p) : p), x = q[0] - c[0], y = q[1] - c[1]; return o.front && q[2] < -0.02 ? null : [x, y, Math.atan2(y, x)]; }).map((q, j) => (kp(i, ((j * 360 / S.NC + 180) % 360) - 180) && q ? q : null)));
   const edge = (a, b) => { if (!a || !b) return; let d = b[2] - a[2]; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; if (Math.abs(d) > 2.6) return; const s0 = a[2] / TAU * NB, s1 = s0 + d / TAU * NB, lo = Math.ceil(Math.min(s0, s1)), hi = Math.floor(Math.max(s0, s1)), cx = a[0] * b[1] - a[1] * b[0]; for (let i = lo; i <= hi; i++) { const t = i / NB * TAU, ux = Math.cos(t), uy = Math.sin(t), den = ux * (b[1] - a[1]) - uy * (b[0] - a[0]); if (Math.abs(den) < 1e-9) continue; const q = cx / den, j = ((i % NB) + NB) % NB; if (q > r[j] && q <= Math.max(Math.hypot(a[0], a[1]), Math.hypot(b[0], b[1])) * 1.001) r[j] = q; } };
   G.forEach((L, i) => L.forEach((a, j) => { edge(a, L[(j + 1) % L.length]); if (i) edge(G[i - 1][j], a); }));
   return Array.from({ length: NB }, (_, i) => { const t = i / NB * TAU, q = r[i] || (r[(i + 1) % NB] + r[(i + NB - 1) % NB]) / 2; return [c[0] + Math.cos(t) * q, c[1] + Math.sin(t) * q]; });
 }
+// from behind the chin is hidden by the neck: the outline ends at the nape
+export const nape = (V) => { const z = V.rot([0, 0, 1])[2], y = lerp(0.6, 0.31, ss(0.05, -0.55, z)); return z > 0.04 ? undefined : (p) => (p[1] > y - 0.06 ? [p[0], y - 0.06 + (p[1] - y + 0.06) * 0.12, p[2]] : p); };
 export const P0 = (d, fill, x = "") => (d ? `<path d="${d}" fill="${fill}"${x}/>` : "");
 export const poly = (P) => "M" + P.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z";
 // several shapes as ONE form: ink first, then the fill
@@ -170,7 +172,7 @@ export function namiHead(o) {
   // ears
   const ears = [1, -1].map((s) => ({ ...ear(S, V, { side: s, y: 0.125, phi: 93, off: 36, s: 0.92, skin: sk.f, skinS: sk.s }), side: s })), earB = ears.filter((q) => q.z < 0).map((q) => q.svg).join(""), earF = ears.filter((q) => q.z >= 0).map((q) => q.svg).join("");
   // the face
-  const face = path(outline(S, V, { mid: [0, 0.02, 0] })), eo = { w: 0.094, h: 0.088, x: 0.18, y: 0.115, e, blink: bk, look: o.look, iris: 0.056, light, wet: Math.max(e.wet, (o.tears ?? 0)), line: mix(sk.s, E.ink, 0.35) };
+  const face = path(outline(S, V, { mid: [0, 0.02, 0], map: nape(V) })), eo = { w: 0.094, h: 0.088, x: 0.18, y: 0.115, e, blink: bk, look: o.look, iris: 0.056, light, wet: Math.max(e.wet, (o.tears ?? 0)), line: mix(sk.s, E.ink, 0.35) };
   const frId = FY.uid("h"), frD = [...frF.map((q) => q.d)].join(""); let f = "";
   if (zf > -0.35) {
     f += `<use href="#${frId}" x="${f1(-0.012 * k * light)}" y="${f1(0.03 * k)}" fill="${sk.s}" opacity=".62"/>`;
