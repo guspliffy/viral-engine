@@ -70,6 +70,6 @@ A.propped = (st) => {
   const neck = neckOf(R, [[-24, 12], [10, 24], [16, 44], [28, 56], [10, 72], [-24, 66], [-30, 44]], [[-20, 32], [10, 34], [18, 48], [-4, 56]]);
   const body = gown(R, [[-26, 40], [-44, 48], [-60, 62], [-68, 78], [-40, 84], [20, 86], [80, 92], [150, 100], [150, 62], [96, 56], [58, 52], [30, 46], [12, 56], [-8, 58]], G(R, [S([[-44, 60], [-10, 72], [30, 70]], 0.05), S([[36, 56], [70, 64], [110, 70]], 0.045)]), { out: oi }) + gown(R, [[-28, 38], [-12, 48], [8, 54], [24, 48, 1], [30, 58, 1], [10, 68], [-16, 64], [-34, 52]], stitchery(R, [[-26, 50], [-8, 60], [10, 63]], 5), { sh: 0.03 });
   const n = armOf(R, "R", { S: [-20, 68], to: [st.reachX ?? 88, 70], pose: "rest", to2: "fist", u: clamp(st.grab ?? 0), by: "palm", ang: 8, side: 1, bend: 1, elbow: [32, 88], l: [0.8, 0.8], fore: 0.8, w: 0.8, seam: oi.id, seamR: 0.16, touch: { id: "quilt", at: [0, 0] } }, st.R);
-  return { back: neck, body, arms: "", hands: n.arm + n.under + n.over, at: { headAt: headAt(R, st, { yaw: 60 }), handR: n.at, neck: R.T([0, 50]), chest: R.T([20, 72]) }, miss: [n.miss] };
+  return { headHands: true, body: neck + body, handsFirst: "", hands: n.arm + n.under + n.over, at: { headAt: headAt(R, st, { yaw: 60 }), handR: n.at, neck: R.T([0, 50]), chest: R.T([20, 72]) }, miss: [n.miss] };
 };
 void [GD, mix, ss, over, l2, swing, path];

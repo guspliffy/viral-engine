@@ -62,7 +62,7 @@ J.pullHead = (st) => {
   const lap = (m) => form(R, sg([[37, 47], [48, 50], [48, 78, 1], [40, 82, 1], [42, 92, 1], [20, 134], [-1, 172, 1], [14, 126], [29, 84]], m), mix(M.vest, M.vestL, 0.45), M.vestD, "", { sh: 0.03, w: 0.8 });
   const col = (m) => collar(R, sg([[24, 38], [35, 40], [42, 54], [36, 84, 1], [9, 104, 1], [10, 88], [20, 66]], m), sg([[33, 52], [28, 74], [15, 92]], m));
   const at = (m) => [st.x + (m * 62) * st.k / 100 + (st.board?.[0] ?? 0), st.y + 88 * st.k / 100 + (st.board?.[1] ?? 0)];
-  const arm = (m, nm, o) => armOf(R, nm, { S: [76 * m, 68], px: at(m), pose: "rest", by: "palm", ang: 90 + m * 12, side: -m, bend: -m, elbow: [m * lerp(120, m > 0 ? 108 : 128, p), lerp(68, m > 0 ? 74 : 62, p)], touch: { id: "headboard", at: [0, 0] }, holds: "headboard", w: 1.02 }, o);
+  const arm = (m, nm, o) => armOf(R, nm, { S: [76 * m, 68], px: at(m), pose: "rest", by: "palm", ang: 90 + m * 12, side: -m, bend: -m, elbow: [m * lerp(126, m > 0 ? 124 : 128, p), lerp(68, m > 0 ? 74 : 62, p)], touch: { id: "headboard", at: [0, 0] }, holds: "headboard", w: 1.02 }, o);
   const r = arm(-1, "R", st.R), l = arm(1, "L", st.L);
   return { body: neck + sh + half(-1) + half(1) + lap(-1) + lap(1) + col(-1) + col(1), arms: r.arm + l.arm, hands: r.under + r.over + l.under + l.over, at: { headAt: headAt(R, st, { yaw: 4, pitch: 6, dr: -5 * p }), handR: r.at, handL: l.at, neck: R.T([0, 50]), chest: R.T([0, 110]) }, miss: [r.miss, l.miss] };
 };
@@ -76,7 +76,7 @@ J.bedsideStare = (st) => {
 J.bust = (st) => {
   if (st.lie) return lieBust(st); if (st.over) return overBust(st);
   const R = rig(st, [chestW(0, 120, 80, st), rotW(0, 260, 200, st.lean ?? 0)]), f = front(R), c = clamp(st.chest ?? 0);
-  const arm = (m, nm, o) => armOf(R, nm, { S: [86 * m, 124], to: [98 * m, 356], ang: 90, by: "tip", side: -m, bend: -m, edge: true, seam: night(R) ? f.id.id : undefined }, o);
+  const arm = (m, nm, o) => armOf(R, nm, { S: [(night(R) ? 76 : 86) * m, night(R) ? 111 : 124], to: [98 * m, 356], ang: 90, by: "tip", side: -m, bend: -m, edge: true, seam: night(R) ? f.id.id : undefined }, o);
   const l = arm(1, "L", st.L), r = c > 0 ? armOf(R, "R", { S: [-86, 124], to: l2([-98, 330], [-8, 176], ease(c)), pose: "rest", to2: "push", u: c, by: "palm", ang: lerp(90, -14, ease(c)), side: lerp(1, 1, c), bend: 1, taut: lerp(1.05, 1.3, c), elbow: l2([-104, 236], [-108, 222], c) }, st.R) : arm(-1, "R", st.R);
   return { body: f.svg, arms: l.arm + l.under + l.over + r.arm, hands: r.under + r.over, at: { headAt: headAt(R, st, { yaw: 0 }), handR: r.at, handL: l.at, neck: R.T([0, 60]), chest: R.T([0, 150]), shoulderR: R.T([-82, 96]), shoulderL: R.T([82, 96]) }, miss: [0, 0] };
 };
@@ -127,7 +127,7 @@ J.crouch = (st) => {
 };
 // 13A: at the left rail; u 0 grips, bent over it .. 1 thrown back with straight arms
 J.rip = (st) => {
-  const u = over(st.u ?? 0), R = rig(st, [chestW(-6, 130, 80, { ...st, breath: 2 }), rotW(10, 300, 230, (st.lean ?? 0) + lerp(4, -5, u)), shiftW(lerp(8, 4, u), lerp(-8, 16, u), 260, 80)]);
+  const u = over(st.u ?? 0), R = rig(st, [chestW(-6, 130, 80, { ...st, breath: 2 }), rotW(10, 300, 230, (st.lean ?? 0) + lerp(-1, -6, u)), shiftW(lerp(8, 4, u), lerp(-8, 16, u), 260, 80)]);
   const g = st.rail ?? [[396, 1172], [492, 1166]];
   const near = armOf(R, "R", { S: [-50, 114], px: g[0], pose: "grip", by: "grip", ang: 34, side: 1, bend: 1, taut: lerp(1.08, 1.02, u), l: [1.2, 1.05], holds: "rail" }, st.R), far = armOf(R, "L", { S: [42, 108], px: g[1], pose: "grip", by: "grip", ang: 26, side: 1, bend: 1, taut: lerp(1.1, 1.02, u), l: [1.2, 1.05], holds: "rail" }, st.L);
   return { back: hips34(R) + far.arm, body: half34(R, st), arms: near.arm, hands: far.under + far.over + near.under + near.over, at: { headAt: headAt(R, st, { yaw: 40, dp: lerp(10, -10, u), dr: lerp(0, -8, u) }), handR: near.at, handL: far.at, neck: R.T([0, 70]), chest: R.T([15, 150]) }, miss: [near.miss, far.miss] };
@@ -166,6 +166,14 @@ J.lieDown = (st0) => {
   const p = R.T(hd);
   return { body, headHands: true, handsFirst: far.arm + neck + far.under + far.over, hands: col + near.arm + near.under + near.over, at: { headAt: { x: p[0], y: p[1], k, yaw: lerp(st.yaw ?? 84, J1.yaw ?? 30, c), pitch: (st.pitch ?? 0) + 10 * Math.sin(Math.PI * b), roll }, handR: near.at, handL: far.at, neck: R.T(N), chest: R.T(bz(0.35)) }, miss: [near.miss, far.miss] };
 };
+// 23: tiny, from behind, three quarters: yaw 140 = away from us to the right (the plan's 40 = towards us is read as 140), nod < 0 looks up, headTurn
+J.tiny = (st0) => {
+  const st = { frost: 1, ...st0, wear: "night" }, t = st.t ?? 0, R = rig(st, [chestW(0, 130, 90, { ...st, breath: 1.6 }), rotW(0, 590, 590, 0.7 * Math.sin(t * 0.9))]), sk = skinOf(R), sw = (y) => 5 * Math.sin(TAU * t / 3.3 - 0.6) * ss(240, 470, y), F = (L) => L.map(([x, y, c]) => [x + sw(y), y, ...(c ? [1] : [])]);
+  const leg = (x, d) => { const a = R.T([x, 440]), b = R.T([x + d, 572]); return form(R, [[x + d - 15, 566], [x + d + 12, 562], [x + d + 34, 580], [x + d + 46, 594], [x + d + 38, 604], [x + d - 12, 604], [x + d - 20, 590]], sk[0], sk[1], "", { sh: 0.04 }) + limbShape(R, [path(tubeOf(a, b, [0.2, 0.19, 0.14, 0.125], R.k, 0, 0.1))], sk[0], sk[1], "", { sh: 0.06 }); };
+  const oi = {}, body = nshirt(R, F([[-24, 50], [-48, 64], [-64, 92], [-66, 140], [-60, 236], [-70, 350], [-82, 470, 1], [0, 480], [72, 472, 1], [62, 350], [52, 236], [56, 140], [54, 92], [42, 64], [22, 50]]), folds(R, [[F([[-40, 110], [-30, 170], [-38, 230]]), 0.06], [F([[-46, 250], [-50, 350], [-62, 462]]), 0.08], [F([[6, 240], [2, 350], [10, 468]]), 0.07], [F([[40, 260], [40, 360], [54, 460]]), 0.07], [F([[18, 100], [22, 150], [14, 200]]), 0.045]], NF()), { out: oi });
+  const col = nshirt(R, [[-26, 42], [0, 48], [26, 42], [36, 58], [30, 74], [0, 80], [-32, 72], [-36, 56]], "", { sh: 0.04 }), arm = (m, nm, o) => armOf(R, nm, { S: [m > 0 ? 44 : -54, 96], to: [(m > 0 ? 66 : -76) + 2 * Math.sin(t * 0.9 + m), 308], pose: "rest", by: "palm", ang: 90 - 6 * m, side: -m, bend: -m, taut: 1.02, seam: oi.id }, o), r = arm(1, "R", st.R), l = arm(-1, "L", st.L);
+  return { back: l.under + leg(-26, 2) + leg(22, 4), body: neckOf(R, [[-20, 20], [22, 20], [24, 56], [0, 66], [-24, 56]]) + body + col, arms: l.arm + l.over + r.arm + r.under + r.over, hands: "", headUnder: false, at: { headAt: { ...headAt(R, st, { pitch: st.nod ?? -24, roll: 3 * Math.sin(t * 0.9) }), yaw: (st.yaw === undefined || st.yaw === 40 ? 140 : st.yaw) + (st.headTurn ?? 0) }, handR: r.at, handL: l.at, neck: R.T([0, 60]), chest: R.T([0, 150]), feet: R.T([0, 600]) }, miss: [r.miss, l.miss] };
+};
 // 25: reaches for the tall candle, takes it with both hands, turns away with it. One nightshirt torso, typed 3/4 right, morphs through the front to 3/4 left (tn 0..1).
 //     neck side points mirror each other: [left 7][hem 4][right 7][opening 5]
 const TL = [[-28, 62], [-50, 76], [-68, 98], [-76, 134], [-76, 190], [-82, 262], [-92, 520], [-30, 526], [30, 524], [84, 516], [72, 262], [61, 190], [59, 138], [51, 102], [41, 82], [27, 66], [23, 96], [18, 126, 1], [13, 124, 1], [2, 104], [-12, 80]];
@@ -180,10 +188,10 @@ J.takes = (st0) => {
   const cA = [[-29, 54], [-20, 58], [-8, 78], [6, 102], [17, 128, 1], [6, 130, 1], [-12, 100], [-30, 72]], cB = [[-20, 60], [-26, 64], [-31, 84], [-27, 112, 1], [-19, 128, 1], [-14, 122, 1], [-18, 100], [-22, 84]], col = nshirt(R, mo(cA, cB, v), "", { sh: 0.03 }) + nshirt(R, mo(cB, cA, v).map(([a, b, c]) => [a, b, ...(c ? [1] : [])]).map((p, i) => [lerp(-cB[i][0], -cA[i][0], v), lerp(cB[i][1], cA[i][1], v), ...(p[2] ? [1] : [])]), "", { sh: 0.03 });
   const lace = [[104, 9], [114, 6]].map(([yy, w]) => R.line([[cx - w, yy], [cx, yy + 4], [cx + w * 0.8, yy - 2]], 0.5, M.nshirtS)).join("") + R.line([[cx + 1, 129], [cx - 7, 148], [cx - 5, 164]], 0.5, M.nshirtS) + R.line([[cx + 1, 129], [cx + 9, 143], [cx + 13, 160]], 0.5, M.nshirtS);
   // the candle: where Death holds it -> at his own chest
-  const ca = st.candle ?? [V.candle.x, V.candle.y - 0.1 * st0.k], own = R.T([lerp(74, -14, v), 178]), g = l2(ca, own, tn > 0 ? ss(0, 0.6, tn) : 0), hi = [g[0], g[1] - 0.17 * k], lo = [g[0], g[1] + 0.2 * k], hd = { pose: "stroke", to2: "hold", u: ss(0.55, 0.95, st.take ?? 0), by: "grip", side: 1, holds: tk > 0.9 ? "candle" : undefined };
-  const rA = armOf(R, "R", { ...hd, seam: oi.id, S: [lerp(-56, -50, v), 118], px: l2(R.T([-64, 330]), lo, tk), ang: lerp(lerp(92, -4, clamp(tk)), 6, v), bend: 1, taut: lerp(1.03, 1.2, clamp(tk)), l: [1.15, 1.02] }, st.R), lA = armOf(R, "L", { ...hd, seam: oi.id, S: [lerp(47, 56, v), lerp(114, 118, v)], px: l2(R.T([86, 322]), hi, tk), ang: lerp(lerp(88, -12, clamp(tk)), 188, ss(0.25, 0.75, tn)), side: tn > 0.5 ? -1 : 1, bend: lerp(1, -1, v) > 0 ? 1 : -1, elbow: tn > 0 ? [lerp(66, 96, v), 214] : undefined, elMix: ss(0, 0.5, tn), taut: lerp(1.03, 1.22, clamp(tk)), l: [1.15, 1.02] }, st.L);
+  const ca = st.candle ?? [V.candle.x, V.candle.y - 0.1 * st0.k], own = R.T([lerp(74, -14, v), 178]), g = l2(ca, own, tn > 0 ? ss(0, 0.6, tn) : 0), hi = [g[0], g[1] - 0.16 * k], lo = [g[0], g[1] + 0.24 * k], hd = { pose: "stroke", to2: "hold", u: ss(0.25, 0.7, st.take ?? 0), by: "grip", side: 1, holds: tk > 0.9 ? "candle" : undefined };
+  const rA = armOf(R, "R", { ...hd, seam: oi.id, S: [lerp(-56, -50, v), 118], px: l2(R.T([-64, 330]), lo, tk), ang: lerp(lerp(92, -4, clamp(tk)), 6, v), bend: 1, taut: lerp(1.03, 1.2, clamp(tk)), l: [1.15, 1.02] }, st.R), lA = armOf(R, "L", { ...hd, seam: oi.id, S: [lerp(47, 56, v), lerp(114, 118, v)], px: (([a, b]) => [a + 0.1 * k * Math.sin(Math.PI * clamp(tk)), b + 0.3 * k * Math.sin(Math.PI * clamp(tk)) ** 2])(l2(R.T([86, 322]), hi, tk)), ang: lerp(lerp(88, -122, clamp(tk)), -172, ss(0.2, 0.8, tn)), side: -1, bend: lerp(1, -1, v) > 0 ? 1 : -1, elbow: tn > 0 ? [lerp(66, 96, v), 214] : undefined, elMix: ss(0, 0.5, tn), taut: lerp(1.03, 1.22, clamp(tk)), l: [1.15, 1.02] }, st.L);
   const farL = tn < 0.5, fr = farL ? lA : rA, ne = farL ? rA : lA;
-  return { back: "", body: neck + body + col + lace, arms: fr.arm + ne.arm + fr.under + ne.under, hands: fr.over + ne.over, at: { headAt: { x, y, k, yaw: lerp(st0.yaw ?? 46, J1.yaw ?? -30, hv), pitch: lerp(st0.pitch ?? -8, 10, tn), roll: (st0.roll ?? 0) + R.rot([0, 30]) - 4 * Math.sin(Math.PI * tn) }, handL: lA.at, handR: rA.at, candle: g, neck: R.T([0, 60]), chest: R.T([0, 150]) }, miss: [rA.miss, lA.miss] };
+  return { back: "", body: neck + body + col + lace, arms: fr.arm + ne.arm + fr.under + ne.under, hands: fr.over + ne.over, at: { headAt: { x: R.T([0, 0])[0], y: R.T([0, 0])[1], k, yaw: lerp(st0.yaw ?? 46, J1.yaw ?? -30, hv), pitch: lerp(st0.pitch ?? -8, 10, tn), roll: (st0.roll ?? 0) + R.rot([0, 30]) - 4 * Math.sin(Math.PI * tn) }, handL: lA.at, handR: rA.at, candle: g, neck: R.T([0, 60]), chest: R.T([0, 150]) }, miss: [rA.miss, lA.miss] };
 };
 // 27: only his two forearms from the left edge. st.x, y = the point of the candle between his hands; u 0..1 comes in and sets it down (the candle moves with at.candle); hold false: rest 0..1 = the right hand lies beside the little flame, frost 0..1, away 0..1 leaves
 J.puts = (st) => {

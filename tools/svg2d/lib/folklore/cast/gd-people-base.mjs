@@ -45,16 +45,10 @@ export const Z = {};
 // 10A, whole figure from the side. u 0 = arms bent, low .. 1 = the legs have pushed him long. board = px of the headboard's top edge where the hands press (default 0.47 k right, 1.7 k under his head); floor y px
 Z.shove = (st) => {
   const u = clamp(st.u ?? 0.5), e = ease(u), P = jakobP(false), jolt = Math.sin(Math.PI * clamp(st.bang ?? 0)), floor = ((st.floor ?? 1500) - st.y) / st.k, br = Math.sin(st.t * 4) * 0.5;
-  const pitch = lerp(20, 27, e) - 4 * jolt, bend = lerp(10, 16, e) + 4 * jolt, hy = floor - 2.72 * Math.cos((pitch + bend * 0.6) * D) + 0.06, z = 0;
-  const p = base(st, P, { root: [0, hy, z], pitch, bend, twist: 4 * Math.sin(st.t * 3), feet: { L: foot(0.3, lerp(0.95, 0.7, e), {}), R: foot(-0.3, lerp(-0.75, -1.1, e), { pitch: 34 }) }, legPole: [0.12, 0.3, 1], head: { nod: -26 + 8 * jolt, yaw: -6 }, breath: br, breathAmp: 0.02 }, 0);
+  const pitch = lerp(18, 33, e) - 4 * jolt, bend = lerp(6, 18, e) + 4 * jolt, hy = floor - 2.72 * Math.cos((pitch + bend * 0.6) * D) + 0.06, z = 0;
+  const p = base(st, P, { root: [0, hy, z], pitch, bend, twist: 4 * Math.sin(st.t * 3), feet: { L: foot(0.3, lerp(0.5, 0.62, e), {}), R: foot(-0.3, lerp(-0.7, -1.25, e), { pitch: 34 }) }, legPole: [0.12, 0.3, 1], head: { nod: -26 + 8 * jolt, yaw: -6 }, breath: br, breathAmp: 0.02 }, 0);
   const cam = shoot(p, { ...st, cam: 82 }), bd = st.board ?? [st.x + 0.62 * st.k, st.y + 1.5 * st.k], sh = solved(p).J;
   for (const S of ["R", "L"]) { const sd = S === "L" ? 1 : -1, d = cam.z(sh["shoulder" + S]) * 0.8, q = within(p, S, { p: unpx(cam, [bd[0], bd[1] - (S === "L" ? 10 : 0)], d), aim: [0, 0.45, 1], palm: [0, -0.2, 1], pose: "palm" }); reach(p, S, q.p, { ...q, aim: mv(Ry(0), [sd * -0.1, 0.8, 0.6]), palm: [0, -0.5, 0.86], pose: "palm", swing: 40, touching: true }); }
   const r = scene([p], [], cam); return out({ body: "", arms: r.svg, notes: r.notes }, p, cam, { board: bd });
-};
-// 23: tiny, from behind, three quarters. yaw = where he faces (140 = away from us to the right; the plan's 40 = towards us), pitch: looks up
-Z.tiny = (st) => {
-  const P = jakobP(true, st.frost ?? 1), t = st.t, sw = Math.sin(t * 0.9), p = base(st, P, { root: [0.02 * sw, P.prop.hip - 0.02, 0], feet: { L: foot(0.28, 0.4, { yaw: 9 }), R: foot(-0.28, 0.25, { yaw: -9 }) }, legPole: [0.1, -0.3, 1], pitch: -3, bend: -4, head: { nod: st.nod ?? -24, yaw: st.headTurn ?? 0, tilt: 3 * sw }, breath: Math.sin(t * 1.8), breathAmp: 0.022 }, 0);
-  hang(p, "L", { fwd: 0.22, bend: 0.5, out: 0.08 }); hang(p, "R", { fwd: 0.12, bend: 0.3, out: 0.08 });
-  const cam = shoot(p, { ...st, cam: st.yaw === undefined || st.yaw === 40 ? 140 : st.yaw }), r = scene([p], [], cam); return out({ body: "", arms: r.svg, notes: r.notes }, p, cam);
 };
 void [GD, TAU, sub, standing, vNeck, throat]; export { resetBase };

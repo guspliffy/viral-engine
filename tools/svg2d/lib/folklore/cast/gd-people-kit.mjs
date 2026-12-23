@@ -63,10 +63,11 @@ export function armOf(R, name, d, o = {}) {
   let ang = o.ang ?? (d.ang !== undefined ? (F > 0 ? d.ang : 180 - d.ang) + R.turn : 0), W = tg, r, hd, fd = 0;
   const hf = o.frost ?? d.frost ?? (who === "jakob" ? clamp(R.st.frost ?? 0) * 0.8 : 0);
   const ho = () => ({ x: W[0], y: W[1], k, ang, side, u: o.u ?? d.u, to: o.to ?? d.to2, frost: hf, skin: { f: sk[0], s: sk[1], l: mix(sk[0], "#fff4e2", 0.45) }, light: R.lt, size: d.size, fdir: fd, stub: { len: 0.1 * k }, owner: null });
-  for (let i = 0; i < 6; i++) {
+  let an1 = 0; const soft = (v) => Math.abs(v) < 0.7 ? v : Math.sign(v) * (0.7 + 0.3 * Math.tanh((Math.abs(v) - 0.7) / 0.3));      // a wrist never bends more than 68 deg from its forearm
+  for (let i = 0; i < 8; i++) {
     if (by !== "wrist") { const p = hand(who, pose, ho()).at, q = by === "lobes" ? l2(p.palm, p.tip, 0.5) : p[by] ?? p.palm; W = [tg[0] - (q[0] - p.wrist[0]), tg[1] - (q[1] - p.wrist[1])]; } else W = tg;
     const d0 = dist(S, W) / k, tq = d.taut ? clamp(d.taut * d0 / (LL[0] + LL[1]), 0.42, 1) : 1, a = LL[0] * tq * (d.fix || d.taut ? 1 : lerp(0.76, 1, ss(0.45, 1.55, d0))); r = ik(S, W, a * k, LL[1] * tq * k, bend); r.a = a; if (d.elbow && (d.elMix ?? 1) > 0) { const m = d.elMix ?? 1; r.E = l2(r.E, R.T(d.elbow), m); r.W = l2(r.W, W, m); r.a = Math.min(a, dist(S, r.E) / k); r.miss *= 1 - m; }
-    fd = Math.atan2(r.W[1] - r.E[1], r.W[0] - r.E[0]) / D; if (nat) ang = i ? lerpA(ang, fd + (d.bent ?? 0) * F, 0.8) : fd + (d.bent ?? 0) * F;
+    fd = Math.atan2(r.W[1] - r.E[1], r.W[0] - r.E[0]) / D; const an0 = i ? an1 : an1 = ang; if (!nat) ang = fd + 68 * soft(lerpA(0, an0 - fd, 1) / 68); if (nat) ang = i ? lerpA(ang, fd + (d.bent ?? 0) * F, 0.8) : fd + (d.bent ?? 0) * F;
   }
   W = r.W; const El = r.E; hd = hand(who, pose, { ...ho(), x: W[0], y: W[1], owner: `${who}.${name}`, touch: o.touch ?? d.touch, holds: o.holds ?? d.holds, cover: o.cover ?? d.cover, big: true });
   const g = d.w ?? { jakob: night(R) ? 1.08 : 1, anna: 0.88, boy: 0.86, baby: 0.62 }[who], crossE = (r.W[0] - S[0]) * (El[1] - S[1]) - (r.W[1] - S[1]) * (El[0] - S[0]), out = (d.elbow ? crossE : bend) > 0 ? 1 : -1;
@@ -88,7 +89,7 @@ export function armOf(R, name, d, o = {}) {
     let ins = fold([up2(0.12, -0.06), up2(0.45, -0.1), up2(0.86, -0.02)], 0.035) + fold([fo2(0.98, 0.05), fo2(0.72, 0.09), fo2(0.4, 0.05)], 0.035) + fold([fo2(0.98, -0.05), fo2(0.8, -0.06), fo2(0.6, -0.02)], 0.026);
     if (cr > 0.05) ins += fold([up2(0.93, -0.2), up2(0.9, -0.04), up2(0.78, 0.09)], 0.055 * cr) + fold([fo2(0.1, -0.2), fo2(0.12, -0.03), fo2(0.24, 0.1)], 0.05 * cr) + crease();
     if (d.ins) ins += d.ins({ up2, fo2, fold, k, g });
-    arm = limbShape(R, [d1, d2], c[0], c[1], ins, { sh: 0.045, out: lid });
+    const jr = 0.19 * g * k; arm = limbShape(R, d.flat ? [d1, d2, `M${f1(El[0] - jr)} ${f1(El[1])}a${f1(jr)} ${f1(jr)} 0 1 0 ${f1(2 * jr)} 0a${f1(jr)} ${f1(jr)} 0 1 0 ${f1(-2 * jr)} 0Z`] : [d1, d2], c[0], c[1], ins, { sh: 0.045, out: lid });
     const cw = 0.135 * g, cl = 0.15 * g, big = who === "boy" ? 0.1 : 0, cu = [[-cl, cw + 0.012], [-cl - 0.012, 0], [-cl, -cw - 0.012], [0.03 + big, -cw - big * 0.3], [0.045 + big, 0], [0.03 + big, cw + big * 0.3]].map(([s, v], i) => [W[0] + ux * s * k - uy * v * k, W[1] + uy * s * k + ux * v * k, ...(i % 3 === 1 ? [] : [1])]);
     cuff = form(R, cu, c[0], c[1], sliver([l2(cu[0], cu[3 + 2], 0.45), l2(cu[1], cu[4], 0.5), l2(cu[2], cu[3], 0.45)], 0.014 * k, mix(c[1], E.ink, 0.2), 0.5), { raw: true, sh: 0.03, w: 0.9, rim: 0 });
   }
