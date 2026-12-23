@@ -1,0 +1,189 @@
+{
+ "_about": "One drop, one coin (Toyol, Malaysia), folklore recipe A, v2 (after swipe review + stranger check), 23 Dec 2026. N = the usual storyteller, M = the mother, B = the boy Adi (8). The Toyol never speaks: coins click in its throat. DRAFT, not locked.",
+ "say": {
+  "L03": "In Malaysia, they call it the Toh-yol.",
+  "L04": "Close your eyes, Ah-dee.",
+  "L18": "A Toh-yol can't help it. It has to play."
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "boy"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "It only wants one drop.",
+   "calm, almost friendly, dark underneath"
+  ],
+  [
+   "L02",
+   "N",
+   "And for every drop, it leaves one coin.",
+   "plain, clear, this is the rule"
+  ],
+  [
+   "L03",
+   "N",
+   "In Malaysia, they call it the Toyol.",
+   "dark, clear on the name"
+  ],
+  [
+   "L04",
+   "M",
+   "Close your eyes, Adi.",
+   "quiet but full voice, calm, she has done this before"
+  ],
+  [
+   "L05",
+   "N",
+   "His mother had woken it.",
+   "a small shock"
+  ],
+  [
+   "L06",
+   "N",
+   "They couldn't pay the rent. So she opened Grandma's jar.",
+   "tense, matter of fact"
+  ],
+  [
+   "L07",
+   "N",
+   "The second night, it held up two fingers.",
+   "a warning"
+  ],
+  [
+   "L08",
+   "N",
+   "The third night, three.",
+   "shorter, darker"
+  ],
+  [
+   "L09",
+   "N",
+   "The rent was paid.",
+   "warm, relieved"
+  ],
+  [
+   "L10",
+   "N",
+   "She wanted to stop. It didn't.",
+   "a stop between the sentences, then hard"
+  ],
+  [
+   "L11",
+   "B",
+   "Grandma's hands got cold too. Before she died.",
+   "worried, plain"
+  ],
+  [
+   "L12",
+   "N",
+   "And with every coin, it grew.",
+   "dark"
+  ],
+  [
+   "L13",
+   "N",
+   "On the fifth night, every toe had a red dot.",
+   "slow, heavy"
+  ],
+  [
+   "L14",
+   "M",
+   "No more.",
+   "firm, out of breath"
+  ],
+  [
+   "L15",
+   "N",
+   "But it was still hungry.",
+   "very plain"
+  ],
+  [
+   "L16",
+   "N",
+   "Mama said no more. So it counted his.",
+   "quiet horror"
+  ],
+  [
+   "L17",
+   "B",
+   "Mama?",
+   "frightened, a full voice"
+  ],
+  [
+   "L18",
+   "N",
+   "A Toyol can't help it. It has to play.",
+   "surprised, a little lighter"
+  ],
+  [
+   "L19",
+   "N",
+   "So he played for his life, until the rooster crowed.",
+   "tense, then relieved"
+  ],
+  [
+   "L20",
+   "N",
+   "They sank it in the sea.",
+   "calm, final"
+  ],
+  [
+   "L21",
+   "M",
+   "I already ate.",
+   "smiling, a kind lie"
+  ],
+  [
+   "L22",
+   "N",
+   "She hadn't.",
+   "sad, very plain"
+  ],
+  [
+   "L23",
+   "N",
+   "But once you feed it, it always comes back.",
+   "dark"
+  ],
+  [
+   "L24",
+   "B",
+   "One drop. For Mama.",
+   "small and brave"
+  ],
+  [
+   "L25",
+   "N",
+   "He hid the coin in her bowl.",
+   "warm, secret"
+  ],
+  [
+   "L26",
+   "N",
+   "In the morning, there was one in his, too.",
+   "slow, let them think"
+  ],
+  [
+   "L27",
+   "N",
+   "Neither of them asked.",
+   "quiet"
+  ],
+  [
+   "L29",
+   "N",
+   "From each of them.",
+   "quiet, final"
+  ]
+ ]
+}
