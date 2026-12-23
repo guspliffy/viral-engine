@@ -3,7 +3,8 @@ import { createRequire } from "node:module";
 import { writeFileSync, mkdirSync, readFileSync, copyFileSync } from "node:fs";
 import * as HO from "../../legend-ho-look.mjs";
 import { crab, crabWalk } from "./ho-crab.mjs";
-import { samurai, SAM_SEEN } from "./ho-samurai.mjs";
+import * as HP from "../../legend-ho-plan.mjs";
+import { samurai, SAM_SEEN, samStep } from "./ho-samurai.mjs";
 import { samHead } from "./ho-samurai-head.mjs";
 import { glove, print, carry } from "./ho-glove.mjs";
 const OUT = process.env.HO_OUT ?? "/tmp/ho-A1"; mkdirSync(OUT, { recursive: true });
@@ -17,7 +18,7 @@ const mitt = (x, y, k) => `<path d="M${x - k * .5} ${y - k * .1}C${x - k * .2} $
 export const SHEETS = {
   async gloves() {
     const M = start(); let s = bg(2000, 2000, M, "skyLow"), i = 0; const cell = (f) => { const x = (i % 4) * 500, y = Math.floor(i / 4) * 500; i++; const [g, l] = f(x, y); s += g + label(x + 14, y + 490, l); };
-    const G = (p, o, l, thing) => cell((x, y) => { const g = glove(p, { k: 300, t: 1.3, x: x + 200, y: y + 190, ang: 60, ...o, ...(o.gripAt ? { gripAt: [x + o.gripAt[0], y + o.gripAt[1]] } : {}), cuff: o.cuff ?? .5, log: false }); return [g.under + (thing ? thing(g.at) : "") + g.over, `${p} ${l ?? ""} ${KB(g.svg)}`]; });
+    const G = (p, o, l, thing) => cell((x, y) => { const g = glove(p, { k: 300, t: 1.3, x: x + 200, y: y + 190, ang: 60, ...o, ...(o.x !== undefined ? { x: x + o.x, y: y + o.y } : {}), ...(o.gripAt ? { gripAt: [x + o.gripAt[0], y + o.gripAt[1]] } : {}), cuff: o.cuff ?? .5, log: false }); return [g.under + (thing ? thing(g.at) : "") + g.over, `${p} ${l ?? ""} ${KB(g.svg)}`]; });
     G("feel", { side: 1, ang: 52 }); G("feel", { side: 1, ang: 52, t: 1.9 }, "t 1.9"); G("slideBehind", { x: 400, y: 250, ang: 180, side: 1 }); G("rest", { ang: 90 });
     G("cup", { gripAt: [230, 260], ang: 205, side: -1, close: 0 }, "close 0", (a) => ear(a.grip[0], a.grip[1], 170)); G("cup", { gripAt: [230, 260], ang: 205, side: -1, close: .5, glow: .5 }, "close .5", (a) => ear(a.grip[0], a.grip[1], 170)); G("cup", { gripAt: [230, 260], ang: 205, side: -1, close: 1, glow: 1 }, "close 1", (a) => ear(a.grip[0], a.grip[1], 170)); G("curl", { gripAt: [250, 260], ang: -70, side: -1, close: .5, glow: .7 }, "35", (a) => ear(a.grip[0], a.grip[1], 330));
     G("lead", { ang: 100, x: 250, y: 130, close: .6 }, ".6", (a) => mitt(a.grip[0], a.grip[1], 220)); G("open", { x: 400, y: 200, ang: 190, side: -1 }); G("close", { x: 400, y: 200, ang: 190, side: -1, close: .5 }, ".5", (a) => mitt(a.palm[0] - 30, a.palm[1], 240)); G("close", { x: 400, y: 200, ang: 190, side: -1, close: 1 }, "1", (a) => mitt(a.palm[0] - 30, a.palm[1], 240));
@@ -69,11 +70,30 @@ Object.assign(SHEETS, {
   },
   async poses() {
     const M = start("grave"); let s = bg(3240, 3000, M, "skyLow"); const P = (i, j, p, st, l) => { const id = HO.uid("cl"), g = samurai(p, { t: 1.4, log: false, ...st }); s += `<clipPath id="${id}"><rect x="${i * 648}" y="${j * 1000}" width="640" height="990"/></clipPath><g clip-path="url(#${id})"><rect x="${i * 648}" y="${j * 1000}" width="640" height="990" fill="${M.sea}"/>${scene(g, i * 648, j * 1000, .58, st.around ? ear(st.around[0], st.around[1], 440) : "")}</g>` + label(i * 648 + 10, j * 1000 + 975, `${p} ${l ?? ""} ${KB(g.svg)}`); return g; };
-    P(0, 0, "STAND", { x: 540, y: 330, k: 190, yaw: 0 }, "front"); P(1, 0, "STAND", { x: 780, y: 560, k: 250, yaw: -28 }, "5"); P(2, 0, "STAND", { x: 640, y: 480, k: 300, yaw: -14, low: 1, head: { pitch: 30 } }, "24A"); P(3, 0, "WALK", { x: 690, y: 400, k: 153, floorY: 1490, armL: { to: [505, 1030] } }, "7"); P(4, 0, "AWAY", { x: 540, y: 400, k: 170 }, "29");
+    P(0, 0, "STAND", { x: 540, y: 330, k: 190, yaw: 0 }, "front"); P(1, 0, "STAND", { x: 780, y: 560, k: 250, yaw: -28 }, "5"); P(2, 0, "STAND", { x: 640, y: 480, k: 300, yaw: -14, low: 1, head: { pitch: 30 } }, "24A"); P(3, 0, "WALK", { x: 690, y: 400, k: 153, floorY: 1490, armL: { to: [505, 1030] } }, "7"); P(4, 0, "AWAY", { x: 480, y: 440, k: 210 }, "29");
     P(0, 1, "BEND", { x: 500, y: 800, k: 135, floorY: 1230 }, "25A"); P(1, 1, "BEND", { x: 650, y: 740, k: 400, floorY: 1900 }, "26"); P(2, 1, "BUST_SIDE", { x: 700, y: 760, k: 420, lower: 0 }, "11"); P(3, 1, "BUST_SIDE", { x: 700, y: 760, k: 420, lower: 1 }, "11 lower"); P(4, 1, "KNEEL", { x: 420, y: 760, k: 540, around: [760, 1130, 220] }, "35");
     P(0, 2, "STAND", { x: 540, y: 760, k: 62, yaw: -5 }, "23"); P(1, 2, "STAND", { x: 960, y: 520, k: 380, yaw: -28 }, "6"); P(2, 2, "BEND", { x: 500, y: 800, k: 135, floorY: 1230, deep: 0 }, "deep 0"); P(3, 2, "WALK", { x: 690, y: 400, k: 153, floorY: 1490, phase: .3 }, ".3"); P(4, 2, "STAND", { x: 540, y: 620, k: 440, yaw: 30, head: { expr: "speak", talk: 1 } }, "bust 30");
     await shoot(s, 3240, 3000, "poses", .4);
   },
 });
-const [, , which, dest] = process.argv; if (which && process.argv[1].endsWith("ho-samurai-proof.mjs")) { await SHEETS[which](); if (dest) copyFileSync(`${OUT}/${which}.jpg`, dest); }
+// ---------- as a board for the gates: node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/ho-samurai-proof.mjs
+const cl = HO.clamp, V = HP.VIEWS, S0 = (a) => ({ x: a[0], y: a[1], k: a[2] }), sg = (x, y, k) => ({ x: x[0] ?? x, y, k });
+const SHOTS = [
+  ["S01", 2.5, (u) => samurai("SEEN", { ...SAM_SEEN, t: u, reach: cl((u - .4) / 1.6), turn: cl(u / 2.4), floorY: 1521 })],
+  ["S05", 2, (u) => samurai("STAND", { ...S0(V.EVE.A.sam), yaw: -28, t: u, head: { pitch: 14 + 6 * cl(u - 1) } })],
+  ["S07", 3, (u) => samurai("WALK", { x: 300 + samStep(153) * u, y: 560, k: 153, t: u, floorY: 1650, armL: { to: [115 + samStep(153) * u, 1190] } })],
+  ["S11", 2, (u) => samurai("BUST_SIDE", { ...S0(V.DROWN.sam), t: u, lower: cl(u - .5) })],
+  ["S23", 1.5, (u) => samurai("STAND", { ...S0(V.FAR.sam), yaw: -5, t: u })],
+  ["S24", 1.5, (u) => samurai("STAND", { ...S0(V.LOOM.A.sam), yaw: -14, low: 1, t: u, head: { pitch: 30, expr: "speak", talk: 1 } })],
+  ["S25", 1.5, (u) => samurai("BEND", { ...S0(V.SIDE.A.sam), t: u, floorY: 1235, deep: .8 })],
+  ["S26", 2, (u) => samurai("BEND", { ...S0(V.SIDE.B.sam), t: u, deep: cl(.6 + .4 * u), floorY: 2080 })],
+  ["S27", 2, (u) => glove("cup", { gripAt: [780, 1000], ang: 205, side: -1, k: 520, close: cl(u / .5 - .6), t: u, from: [1250, 1220] })],
+  ["S29", 3, (u) => samurai("AWAY", { ...S0(V.BOY.B.sam), t: u })],
+  ["S35", 2, (u) => samurai("KNEEL", { ...S0(V.EAR.sam), t: u, sink: cl(u / 1.7), around: [735, 1160, 220] })],
+  ["S38", 2, (u) => glove("close", { x: 830, y: 1230, ang: 190, side: -1, k: 400, close: cl(u - .8), t: u, from: [1150, 1100] })],
+];
+let acc = 0; export const TIMELINE = SHOTS.map(([id, d]) => ({ id, at: acc, end: (acc += d) })), DUR = acc, FPS = 30;
+export function draw(t) { HO.resetIds(); HO.mood("night"); const i = Math.max(0, TIMELINE.findIndex((v) => t < v.end)), g = SHOTS[i][2](t - TIMELINE[i].at); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${HO.defs()}${g.svg}</svg>`; }
+void sg;
+const [, , which, dest] = process.argv; if (which && process.argv[1]?.endsWith("ho-samurai-proof.mjs")) { await SHEETS[which](); if (dest) copyFileSync(`${OUT}/${which}.jpg`, dest); }
 void img;

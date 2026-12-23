@@ -11,7 +11,7 @@
 //   recipes 1:  glove("feel", { gripAt: [lerp(330, 405, u), lerp(940, 1010, u)], ang: 52, k: 340, side: 1, from: elbow, t })
 //           27: glove("cup", { gripAt: earR, ang: 205, k: 520, side: -1, close: u, t, glow: u }): draw g.under, the head with its ear, g.over; lift: move gripAt and draw the ear yourself at at.grip between under and over
 //           27 other ear: gripAt: earL, ang: -25, side: 1        38: glove("open", { x: 720.., y: 1230, ang: 190, side: -1, k: 400, from: [1110, 1010] }) then "close" with close 0..1, his hand between under and over at at.palm
-//   carry({ x, y, k, t, glow: 0..1, ang: 0 }) -> { under, over, svg, at: { grip } }     29: two gloves cupped together, warm light between the fingers; x, y = the middle of the light
+//   carry({ x, y, k, t, glow: 0..1, ang: 0, reach: 0 = one glove from each side | 1 / -1 = both come from the left / right (seen from the side) }) -> { under, over, svg, at: { grip } }     29: two gloves cupped together, warm light between the fingers; x, y = the middle of the light
 //   print({ x, y, k, ang, u: 0..1, wet: 0..1, t, seed, wrap: 0..1 }) -> svg     17, 32: the wet black print of this glove: a thumb and three thick bars. x, y = its middle, k = its whole width in px, ang 0 = the three bars lie level, one above the other, the thumb comes from below left. u = comes up from inside. wrap = bars bend round a wrist. It runs down the SCREEN.
 //   Cost: 20-30 KB with cuff. Logs its hand (creature, big).
 // ===================================================================
@@ -99,8 +99,8 @@ export function glove(pose, o = {}) {
 }
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const rivet = (p, r, w) => r < 1.1 ? "" : `<path d="${crv(ell(p[0], p[1], r, r, 0, 6))}" fill="${M.rustL}" stroke="${E.ink}" stroke-width="${f1(Math.max(1, Math.min(w * .5, r * .7)))}"/>`;
-export function carry({ x, y, k, t = 0, glow = 1, ang = 0, seed = 1, from = [null, null], floorY, cuff }) {
-  const c = rot2([-.0 * k, 0], ang), pu = .88 + .12 * Math.sin(t * 2.2), g = (r, a) => F(ell(x, y, r * k, r * k * .86, 0, 12, .05, 3), E.earGlow, a), mk = (d, i) => glove("cup", { gripAt: [x + c[0] + d * .1 * k, y + c[1] + .02 * k], ang: d > 0 ? 180 + 24 + ang : -24 + ang, side: d > 0 ? -1 : 1, k, face: 150, close: .7, t, seed: seed + i * 7, glow, from: from[i] ?? undefined, floorY, cuff, owner: i ? "samurai.R" : "samurai.L" }), a = mk(-1, 0), b = mk(1, 1);
+export function carry({ x, y, k, t = 0, glow = 1, ang = 0, seed = 1, from = [null, null], floorY, cuff, log, reach = 0 }) {
+  const c = rot2([-.0 * k, 0], ang), pu = .88 + .12 * Math.sin(t * 2.2), g = (r, a) => F(ell(x, y, r * k, r * k * .86, 0, 12, .05, 3), E.earGlow, a), mk = (d, i) => glove("cup", { gripAt: [x + c[0] + d * .1 * k, y + c[1] + .02 * k], ang: d > 0 ? 180 + 24 + ang : -24 + ang, side: d > 0 ? -1 : 1, k, face: 150, close: .7, t, seed: seed + i * 7, glow, from: from[i] ?? undefined, floorY, cuff, log, owner: i ? "samurai.R" : "samurai.L" }), one = (i) => glove("cup", { gripAt: [x - reach * .04 * k, y + (i ? -.03 : .08) * k], ang: reach > 0 ? (i ? 30 : -22) : (i ? 150 : 202), side: (i ? -1 : 1) * reach, k: k * (i ? .94 : 1), face: 150, close: .62, t, seed: seed + i * 7, glow, from: from[i] ?? undefined, floorY, cuff, log, owner: i ? "samurai.R" : "samurai.L" }), a = reach ? one(0) : mk(-1, 0), b = reach ? one(1) : mk(1, 1);
   const light = `<g style="mix-blend-mode:screen">${g(.62 * pu, .16 * glow)}${g(.42 * pu, .3 * glow)}${g(.24, .75 * glow)}${F(ell(x, y, .13 * k, .11 * k, 0, 9, .08, 5), E.earL, glow)}</g>`;
   return { under: a.under + b.under + light, over: a.over + b.over, svg: a.under + b.under + light + a.over + b.over, at: { grip: [x, y], wristL: a.at.wrist, wristR: b.at.wrist } };
 }
