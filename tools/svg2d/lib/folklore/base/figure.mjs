@@ -170,7 +170,7 @@ function armArt(st, S, cam) {
 function ringSolid(id, st, R, cam, o = {}) {
   const Q = R.map((r) => ({ ...r, s: cam.px(r.c), z: cam.z(r.c), ha: cam.dir(r.a), hb: cam.dir(r.b), wl: len(r.a), dl: len(r.b) }));
   const near = (p2) => { let b = null, bd = 1e9; for (const q of Q) { const dx = (p2[0] - q.s[0]) / cam.k, dy = (p2[1] - q.s[1]) / cam.k, d = Math.hypot(dx, dy); if (d < bd) { bd = d; b = q; } } return b; };
-  const sign = (p, bias = 0, pad = 0.12) => { const s = cam.px(p); let best = null, bd = 1e9, veil = false; for (const q of Q) { const dy = Math.abs(s[1] - q.s[1]) / cam.k, dx = Math.abs(s[0] - q.s[0]) / cam.k, w = Math.hypot(q.ha[0], q.hb[0]) + pad, h = Math.max(o.gap ?? 0.14, Math.hypot(q.ha[1], q.hb[1])) ; const d = Math.max(dx / w, dy / h); if (o.veil && d < 0.8 && q.z - cam.z(p) > (bias ? o.veil : o.veil * 0.5)) veil = true; if (d < bd) { bd = d; best = q; } } if (bd > 1) return 0; return !veil && cam.z(p) >= (o.veil && !bias ? Math.max(zAt(p), best.z) : zAt(p)) - bias ? 1 : -1; };   // veil: a bent leg may hide a point with another part than the one beside it (the seat hides what is in front of the shins)
+  const sign = (p, bias = 0, pad = 0.12, far = false) => { const s = cam.px(p); let best = null, bd = 1e9, veil = false; for (const q of Q) { const dy = Math.abs(s[1] - q.s[1]) / cam.k, dx = Math.abs(s[0] - q.s[0]) / cam.k, w = Math.hypot(q.ha[0], q.hb[0]) + pad, h = Math.max(o.gap ?? 0.14, Math.hypot(q.ha[1], q.hb[1])) ; const d = Math.max(dx / w, dy / h); if (o.veil && d < 0.8 && q.z - cam.z(p) > (far ? o.veil * 0.5 : o.veil)) veil = true; if (d < bd) { bd = d; best = q; } } if (bd > 1) return 0; return !veil && cam.z(p) >= (o.veil && far ? Math.max(zAt(p), best.z) : zAt(p)) - bias ? 1 : -1; };   // veil: a bent leg may hide a point with another part than the one beside it (the seat hides what is in front of the shins)
   // depth of the body's middle at that height of the real body, not of the picture
   const ringBy = (p) => { let b = Q[0], bd = 1e9; for (const q of Q) { const n = unit(cross(q.b, q.a)), d = Math.abs(dot(sub(p, q.c), n)); if (d < bd) { bd = d; b = q; } } return b; };
   const zAt = (p) => ringBy(p).z;
@@ -222,7 +222,7 @@ export function scene(people, solids = [], cam) {
   const groups = [...people.flatMap(on), ...solids.map((q) => ({ z: Math.max(q.z(cam), ...solids.filter((o) => o.id === q.above).map((o) => o.z(cam) + 1e-3)), L: () => [{ id: q.id, svg: q.svg(cam), solid: q.rings ? ringSolid(q.id, null, q.rings, cam, { gap: q.gap ?? 0.1 }) : { id: q.id, sign: (p) => q.sign(p, cam), inside: q.inside } }] }))].sort((a, b) => a.z - b.z);
   for (const g of groups) items.push(...g.L().map((q) => ({ ...q, gz: g.z })));
   const slots = items.map(() => []); slots.push([]);
-  const signOf = (it, p, bias) => { if (it.multi) { let s = 0; for (const m of it.multi) { const v = m.sign(p, bias); if (v) s = s === 1 || v === 1 ? 1 : v; } return s; } return it.solid ? it.solid.sign(p, bias) : 0; }, insOf = (it, p) => (it.multi ? Math.max(...it.multi.map((m) => m.inside(p))) : it.solid?.inside(p) ?? 0);
+  const signOf = (it, p, bias, far) => { if (it.multi) { let s = 0; for (const m of it.multi) { const v = m.sign(p, bias, undefined, far); if (v) s = s === 1 || v === 1 ? 1 : v; } return s; } return it.solid ? it.solid.sign(p, bias, undefined, far) : 0; }, insOf = (it, p) => (it.multi ? Math.max(...it.multi.map((m) => m.inside(p))) : it.solid?.inside(p) ?? 0);
   const arms = []; for (const st of people) for (const S of ["L", "R"]) {
     if (st.hide?.[S]) continue;
     const A = armArt(st, S, cam), own = items.findIndex((it) => it.id === `${st.P.id}.torso`), n = A.line.length, slot = Array(n).fill(null), hold = st.hands?.[S]?.ignore ?? [];
@@ -231,22 +231,23 @@ export function scene(people, solids = [], cam) {
     const pass = new Map(); items.forEach((it, j) => {
       const L = it.multi ?? (it.solid ? [it.solid] : []); if (it.own === st || !L.length || !L[0].depth) return;
       const F = A.line.map((q) => signOf(it, q.p, 0)); let a = 0;
-      while (a < n) { if (!F[a]) { a++; continue; } let b = a; while (b < n && F[b]) b++;
+      while (a < n) { if (!F[a] || F[a] === 2) { a++; continue; } let b = a; while (b < n && F[b]) b++;
         const dz = (i) => L.reduce((m, o) => { const d = o.depth(A.line[i].p); return Math.abs(d) < Math.abs(m) ? d : m; }, 9), one = (x, y) => { let sum = 0; for (let i = x; i < y; i++) sum += dz(i); for (let i = x; i < y; i++) F[i] = Math.sign(sum) || 1; };
         let cut = -1, far = 0.8; for (let i = a + 2; i < b - 1; i++) { const v = Math.min(...L.map((o) => o.rim(A.line[i].p))); if (v > far) { far = v; cut = i; } }   // round the edge of the body: there it may change sides
-        if (cut > 0) { one(a, cut); one(cut, b); } else one(a, b);
-        for (let i = a; i < b; i++) if (Math.min(...L.map((o) => o.rim(A.line[i].p))) > 0.86) F[i] = 0;   // on the very edge both are right: the neighbours decide
+        if (cut > 0) { one(a, cut); one(cut, b); if (F[a] === F[b - 1]) cut = -1; } else one(a, b);
+        if (cut > 0 || F[a] < 0) for (let i = a; i < b; i++) if (Math.min(...L.map((o) => o.rim(A.line[i].p))) > 0.86) F[i] = 0;   // on the very edge both are right: the neighbours decide
+        if (cut < 0 && F[a] > 0 && it.own) for (const d of [-1, 1]) for (let i = d < 0 ? a - 1 : b, c = 0; c < 4 && F[i] === 0 && A.line[i].v > 0.6 && L.some((o) => o.sign(A.line[i].p, 0, 0.32)); i += d, c++) F[i] = 2;   // an arm in front of somebody stays in front until its whole width has left the body
         a = b; }
-      pass.set(j, F);
+      pass.set(j, F.map((q) => Math.min(q, 1)));
     });
     A.line.forEach((q, i) => {
       let lo = -1, hi = items.length, any = false, braid = 1e9;
       items.forEach((it, j) => {
         if (!it.solid && !it.multi) return; const mine = it.own === st;
         if (mine && (it.id.endsWith(".torso")) && q.v < 0.45) { const f = farSide ? -1 : 1; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j); return; }
-        if (mine && it.id.endsWith(".head") && q.v < 0.8) { braid = j; return; }   // her braid and collar lie over her own sleeve
+        if (mine && it.id.endsWith(".head") && q.v < (st.P.braid ? 0.8 : 0.45)) { braid = j; return; }   // her braid and collar lie over her own sleeve
         const deep = mine && q.v < 0.6 ? 0 : insOf(it, q.p), tol = q.hand ? (it.own ? 0.12 : 0.16) : mine ? 0.12 : 0.07; if (deep > tol && !hold.includes(it.id)) notes.push({ kind: "THROUGH", who: `${st.P.id}.${S}`, text: `${q.hand ? "hand" : q.v > 1 ? "forearm" : "upper arm"} ${deep.toFixed(2)} hh inside ${it.id}`, v: deep });
-        const f = pass.get(j)?.[i] ?? signOf(it, q.p, mine && !farSide ? 0.24 : 0); if (f < 0 && mine && !farSide && !it.multi && it.solid && it.solid.sign(q.p, 0.24, -0.1) === 0) return; if (!f) return; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j);
+        const f = pass.get(j)?.[i] ?? signOf(it, q.p, mine && !farSide ? 0.24 : 0, mine && farSide); if (f < 0 && mine && !farSide && !it.multi && it.solid && it.solid.sign(q.p, 0.24, -0.1) === 0) return; if (!f) return; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j);
       });
       if (braid > lo && braid < hi) { hi = braid; any = true; } if (!any) return;
       if (lo >= hi && items[lo].own && items[lo].own === items[hi].own && /\.(lower|torso)$/.test(items[hi].id) && /\.(lower|torso)$/.test(items[lo].id)) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the part that lies on top decides
@@ -279,15 +280,16 @@ export function scene(people, solids = [], cam) {
     else if (A.U && runs.length === 2 && A.line[runs[1].a].v > 0.55 && A.line[runs[1].a].v < 1.5) {   // a folded arm changes sides at the elbow: upper arm and forearm are laid down whole
       [A.U, A.F].forEach((svg, i) => { const L = A.line.filter((q) => (i ? q.v >= 1 : q.v <= 1)); slots[runs[i].v].push({ L: L.map((q) => cam.px(q.p)), who: `${st.P.id}.${S}`, P: L, z: cam.z(L[L.length >> 1].p), svg }); });
     } else {
-      const id = uid("a"), W = 0.26 * cam.k, px = A.line.map((q) => cam.px(q.p)); slots[Math.min(...runs.map((r) => r.v))].unshift({ z: -99, svg: `<defs><g id="${id}">${A.svg}</g></defs>` });
+      const id = uid("a"), W = 0.26 * cam.k, px = A.line.map((q) => cam.px(q.p)); slots[Math.min(...runs.map((r) => r.v))].unshift({ z: -99, svg: `<defs><g id="${id}">${A.svg}</g>${A.U ? `<g id="${id}u">${A.U}</g><g id="${id}f">${A.F}</g>` : ""}</defs>` }); const part = (r) => (!A.U ? "" : A.line[r.a].v >= 1 ? "f" : A.line[r.b].v <= 1 ? "u" : "");   // a bent arm: the hand's piece must not show the upper arm that lies under it
       for (const [ri, r] of runs.entries()) { const e0 = r.a === 0, e1 = r.b === n - 1, top = (q) => q && q.v < r.v && r.b - r.a > 2, i0 = Math.max(0, r.a - (top(runs[ri - 1]) ? 0 : 1)), pts = px.slice(i0, Math.min(n, r.b + (top(runs[ri + 1]) ? 1 : 2))), sh = []; for (let i = 1; i < pts.length; i++) { const w = r.a + i > 22 ? W * 1.5 : W; const u = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]], l = Math.hypot(...u) || 1, nx = -u[1] / l * w, ny = u[0] / l * w; sh.push(poly([[pts[i - 1][0] + nx, pts[i - 1][1] + ny], [pts[i][0] + nx, pts[i][1] + ny], [pts[i][0] - nx, pts[i][1] - ny], [pts[i - 1][0] - nx, pts[i - 1][1] - ny]])); const dE = (p) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), rr = Math.min(w, e1 || runs[ri + 1]?.v > r.v ? 1e9 : dE(pts[pts.length - 1]), e0 || runs[ri - 1]?.v > r.v ? 1e9 : dE(pts[0])); if (i < pts.length - 1 || e1 || runs[ri + 1]?.v > r.v) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[i][0] + Math.cos(TAU * q / 14) * rr, pts[i][1] + Math.sin(TAU * q / 14) * rr]))); }
         if (e1) { const a = A.at.wrist, b = A.at.tip; for (let i = 0; i <= 4; i++) sh.push(poly(Array.from({ length: 14 }, (_, q) => [lerp(a[0], b[0], i / 4) + Math.cos(TAU * q / 14) * W, lerp(a[1], b[1], i / 4) + Math.sin(TAU * q / 14) * W]))); }
         if (runs[ri - 1]?.v > r.v) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[0][0] + Math.cos(TAU * q / 14) * W, pts[0][1] + Math.sin(TAU * q / 14) * W])));   // the lower piece reaches under the upper one: no gap on the outside of a bend
         if (e0) sh.push(poly(Array.from({ length: 14 }, (_, q) => [pts[0][0] + Math.cos(TAU * q / 14) * W * 1.3, pts[0][1] + Math.sin(TAU * q / 14) * W * 1.3])));
-        const c = uid("a"); slots[r.v].push({ L: px.slice(r.a, r.b + 1), who: `${st.P.id}.${S}`, P: A.line.slice(r.a, r.b + 1), z: cam.z(A.line[Math.round((r.a + r.b) / 2)].p), svg: `<clipPath id="${c}">${sh.map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>` }); }
+        const c = uid("a"); slots[r.v].push({ L: px.slice(r.a, r.b + 1), who: `${st.P.id}.${S}`, P: A.line.slice(r.a, r.b + 1), z: cam.z(A.line[Math.round((r.a + r.b) / 2)].p), svg: `<clipPath id="${c}">${sh.map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${c})"><use href="#${id}${part(r)}"/></g>` }); }
     }
   }
-  const all = slots.flat().filter((q) => q.L); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.who === b.who) continue; let m = 9, t = 0; for (const p of a.P) for (const q of b.P) { if ((p.hand && q.v > 1.6) || (q.hand && p.v > 1.6)) continue; const d = len(sub(p.p, q.p)); if (d < m) { m = d; t = p.v; } } if (m < 0.17) notes.push({ kind: "THROUGH", who: a.who, text: `arm at ${t.toFixed(1)} runs into ${b.who}`, v: 0.3 - m }); }
+  const all = slots.flat().filter((q) => q.L); for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.who === b.who) continue; let m = 9, t = 0; for (const p of a.P) for (const q of b.P) { if ((p.hand && q.v > 1.3) || (q.hand && p.v > 1.3) || (p.v > 1.6 && q.v > 1.6)) continue;   // hands and wrists may touch
+      const d = len(sub(p.p, q.p)); if (d < m) { m = d; t = p.v; } } if (m < 0.17) notes.push({ kind: "THROUGH", who: a.who, text: `arm at ${t.toFixed(1)} runs into ${b.who}`, v: 0.3 - m }); }
   let svg = ""; // two arms that cross: the one that is nearer AT THE CROSSING lies on top
   const over = (a, b) => { if (!a.L || !b.L) return a.z - b.z; let m = 0.34 * cam.k, d = a.z - b.z; for (const p of a.L) for (const q of b.L) { const v = Math.hypot(p[0] - q[0], p[1] - q[1]); if (v < m) { m = v; d = p[2] - q[2]; } } return d; };
   const put = (L) => { const R = L.slice().sort((a, b) => a.z - b.z), o = []; while (R.length) { let i = R.findIndex((a) => R.every((b) => b === a || over(a, b) <= 0)); if (i < 0) i = 0; o.push(R.splice(i, 1)[0]); } return o.map((q) => q.svg).join(""); };

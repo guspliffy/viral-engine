@@ -14,7 +14,7 @@ export const KATE_PROP = { H: 5, hip: 2.12, knee: 1.16, ankle: 0.2, shoulder: 3.
 export function makeKate(o = {}) {
   const c = { ...COL, ...(o.colours ?? {}) }, dress = { f: c.dress, d: c.dressD, l: c.dressL }, apron = { f: c.apron, d: c.apronD, l: c.apron }, skin = { f: c.skin, s: c.skinS, l: c.skinL };
   return {
-    id: o.id ?? "kate", kind: "child", hangOut: 0.24, prop: propOf({ ...KATE_PROP }), handLen: 0.47, headSize: 0.98, waist: 2.66, skirtLen: 2.1, colours: c, skin: () => skin,
+    id: o.id ?? "kate", kind: "child", braid: true, hangOut: 0.24, prop: propOf({ ...KATE_PROP }), handLen: 0.47, headSize: 0.98, waist: 2.66, skirtLen: 2.1, colours: c, skin: () => skin,
     rings: smoothRings([{ h: 2.62, w: 0.352, d: 0.285 }, { h: 2.76, w: 0.36, d: 0.285 }, { h: 3.0, w: 0.4, d: 0.3, off: 0.01 }, { h: 3.28, w: 0.45, d: 0.31, off: 0.01 }, { h: 3.5, w: 0.455, d: 0.28 }, { h: 3.66, w: 0.4, d: 0.22, off: -0.01 }, { h: 3.77, w: 0.27, d: 0.18, off: -0.01 }, { h: 3.84, w: 0.18, d: 0.16 }], 15),
     arm: { widths: [0.168, 0.158, 0.13, 0.11], cloth: () => dress, cuff: 0.075 },
     foot: { w: 0.125, h: 0.17, ankle: 0.1, shaft: 0.1, up: 0.42, toes: true, col: () => ({ f: skin.f, d: skin.s }) },
@@ -25,7 +25,7 @@ export function makeKate(o = {}) {
       const s = solved(st), { J } = s, k = cam.k, w = lineW(k), T = torsoRings(st), S = skinOfRings(T, cam), n = S.n, K = skirtRings(st, this.skirt), Q = skinOfRings(K, cam), m = Q.n;
       // skirt, apron, band, bow
       const folds = [-150, -115, 115, 150, 78, -78].map((f) => Q.patch((v) => f + 1 - 5 * v, (v) => f + 2 + 7 * v, m * 0.2, m, 6)).join("");
-      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = !lap && Q.seen(0, m * 0.4) < -0.56 ? "" : Q.patch(-62, 62, lap ? m * 0.16 : 0, m * 0.8, 8, lap ? 18.6 : 4);
+      const lap = K.mound < 0.5 && unit(sub(L3(J.kneeL, J.kneeR, 0.5), J.pelvis))[1] > -0.6, ap = !lap && Q.seen(0, m * 0.4) < -0.56 ? "" : Q.patch(-62, 62, lap ? m * 0.16 : 0, m * 0.8, 8, lap ? 18.6 : 30);
       let sprig = "", dots = ""; for (let i = 0; ap && i < 10; i++) { const f = -56 + i * 112 / 9, y = m * 0.755; if (Q.seen(f, y) < 0.2) continue; const p = Q.pt(f, y), q = Q.pt(f + 4.2, y - 0.26), r = Q.pt(f - 4.2, y - 0.26), u = Q.pt(f, y - 0.42), e = Q.pt(f + 5.6, m * 0.7); for (const z of [q, r, u]) sprig += `M${f1(p[0])} ${f1(p[1])}L${f1(z[0])} ${f1(z[1])}`; dots += `M${f1(u[0])} ${f1(u[1] - 0.045 * k)}h.1M${f1(e[0])} ${f1(e[1] - 0.02 * k)}h.1`; }
       const inner = `<path d="${folds}" fill="${c.dressD}" opacity=".6"/>` + (ap ? `<path d="${ap}" fill="${c.apron}" stroke="${INK}" stroke-width="${f1(w * 0.9)}" stroke-linejoin="round"/><path d="${Q.patch((v) => 26 + 4 * v, (v) => 32 + 14 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".5"/><path d="${Q.patch((v) => -24 - 4 * v, (v) => -19 + 2 * v, m * 0.05, m * 0.8, 6)}" fill="${c.apronD}" opacity=".4"/>` : "") + `<path d="${sprig}" stroke="${c.sprig}" stroke-width="${f1(0.034 * k)}" stroke-linecap="round" fill="none"/><path d="${dots}" stroke="${c.sprig}" stroke-width="${f1(0.032 * k)}" stroke-linecap="round"/>`
         ;
