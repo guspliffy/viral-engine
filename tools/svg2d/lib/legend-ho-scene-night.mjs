@@ -85,10 +85,11 @@ function boyFace(t, s) {
   return shot(s.cam, stage("BOY.A", t, {}, null, () => b.svg));
 }
 // 25C. his see-through lips and one warm ear. s = { part 0..1, cam }
-const LIPS = [262, 640, 1700, 26], PART = { lid: 0, mc: 0.02, o: 0.36, mw: 0.8, bi: 0.6, by: 0.2 };
+const LIPS = [262, 640, 1700, 26], PART = { lid: 0, mc: -0.3, o: 0.36, mw: 0.8, bi: 0.6, by: 0.2 };
 function lips(t, s) {
-  const h = hoichi("kneel", { ...P3(LIPS), t, breathAt: s.breath, ...GLASS, ears: { glow: 1, twitch: s.twitch }, head: { expr: { from: "held", to: PART, u: s.part }, blink: 0 } });
-  return shot(s.cam, stage("LIPS", t, {}, null, () => h.svg));
+  const h = hoichi("kneel", { ...P3(LIPS), t, breathAt: s.breath, ...GLASS, ears: { glow: 1, twitch: s.twitch }, head: { expr: { from: "held", to: PART, u: s.part }, blink: 0, bareChin: true } }), [mx, m0] = h.at.mouth, my = m0 + 26 * ease(s.part), u = ease(s.part), w = 122 * (0.7 + 0.3 * u), d = 92 * u;
+  const dark = u > 0.03 ? `<path d="M${f1(mx - w)},${f1(my - d * 0.42)}Q${f1(mx)},${f1(my - d * 0.72)} ${f1(mx + w)},${f1(my - d * 0.42)}Q${f1(mx + w * 0.72)},${f1(my + d * 0.62)} ${f1(mx)},${f1(my + d * 0.72)}Q${f1(mx - w * 0.72)},${f1(my + d * 0.62)} ${f1(mx - w)},${f1(my - d * 0.42)}Z" fill="${E.deep}" opacity=".95"/>` : "";
+  return shot(s.cam, stage("LIPS", t, {}, null, () => veil(0.34) + dark + h.svg));
 }
 // 26. at(t) -> [x, y] of his head. s = { deep, yaw, pitch, roll, expr, talk, jaw, look, run 0..1 (water out of the mouth), glow, hisExpr, cam }
 function sideNear(t, s, at) {
@@ -155,7 +156,7 @@ const SHOT = {
     if (x.framing === "lips") return lips(t, { part: R(t, c.lipsPart[0] - 0.02, c.lipsPart[1]), breath: K(t, [[x.f0 - 0.05, 0.2], [c.lipsPart[1], 1]]), twitch: Math.max(0, bump(t, x.f0 + 0.06, 0.1) - 0.02), cam: { z: K(t, [[x.f0 - 0.2, 1], [x.f1 + 0.1, 1.06]]), at: [580, 1100] } });
     if (x.framing === "A") {   // he sees it, sucks in air, the mouth opens for the shout
       const see = c.seesIt, [a, b] = c.mouthOpens, eu = ease(R(t, a, b - 0.08));
-      return boyFace(t, { u: 0, breath: K(t, [[a, 2.4], [b, 1]]), lean: K(t, [[x.f0 - 0.2, 7], [see + 0.2, -2], [a, -7], [b, 5]]), hop: K(t, [[x.f0 - 0.15, 60], [see + 0.15, 0], [a + 0.05, -16], [b, 6]]) + 7 * Math.sin(t * 11) * (1 - R(t, see, a)), expr: { from: PANT, to: "seeShout", uTo: eu, u: ease(R(t, see - 0.02, see + 0.2)) }, look: [K(t, [[x.f0, 0.35], [see + 0.05, -0.1]]), K(t, [[x.f0, 0.4], [see + 0.05, 0]])], pitch: K(t, [[x.f0, 7], [see + 0.15, 0], [a, -3], [b, 1]]), blink: 0, tears: 0, cam: { z: K(t, [[x.f0 - 0.2, 0.99], [x.f1 + 0.2, 1.08]]), at: [520, 950] } });
+      return boyFace(t, { u: 0, breath: K(t, [[a, 2.4], [b, 1]]), lean: K(t, [[x.f0 - 0.2, 7], [see + 0.2, -2], [a, -7], [b, 5]]), hop: K(t, [[x.f0 - 0.15, 60], [see + 0.15, 0], [a + 0.05, -16], [b, 6]]) + 7 * Math.sin(t * 11) * (1 - R(t, see, a)), expr: { from: PANT, to: "seeShout", uTo: eu, u: ease(R(t, see - 0.02, see + 0.2)) }, look: [K(t, [[x.f0, 0.35], [see + 0.05, -0.1]]), K(t, [[x.f0, 0.4], [see + 0.05, 0]])], pitch: K(t, [[x.f0, 7], [see + 0.15, 0], [a, -3], [b, 1]]), blink: 0, tears: 0, cam: { z: K(t, [[x.f0 - 0.2, 1.05], [x.f1 + 0.2, 1.17]]), at: [520, 950] } });
     }
     const hit = c.handsOver[1] + 0.05, u = R(t, x.f0 - 0.14, hit);   // his hands are already on the way when we come back to him: contact on the end of the sound
     return boyFace(t, { u, shake: 0.6 + 0.4 * R(t, hit, x.f1), breath: 1, lean: K(t, [[x.f0, 4], [hit, -4], [hit + 0.3, -1]]), expr: { from: "seeShout", uFrom: 1, to: "holdIn", uTo: ease(R(t, hit, hit + 0.35)), u: ease(R(t, hit - 0.12, hit + 0.05)) }, look: [0.1 * Math.sin(t * 7), 0], blink: t > hit + 0.2 && t < hit + 0.36 ? Math.sin(Math.PI * R(t, hit + 0.2, hit + 0.36)) : 0, tears: 0.75 * ease(R(t, hit + 0.12, x.t1 + 0.1)), cam: { z: K(t, [[x.f0 - 0.2, 1.13], [x.t1 + 0.2, 1.2]]), at: [520, 1000], d: [0, 10] } });
