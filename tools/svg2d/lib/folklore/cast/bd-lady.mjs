@@ -15,7 +15,7 @@
 //     behind  right behind his headrest: three root fingers of each hand over its top edge: st.rest = { x0, x1, y }
 //     beside  shot 31: next to him; `arm` = the root arm round his shoulders, an own layer to lie OVER him: st.him = { x, y (his head centre), k }
 //   rootHand(kind, o) -> { svg, at }
-//     reveal  { x, y, k, light, u 0..1 (comes out of the black), hand: [x, y], t }      creepIn { x: 0, y, k, u, t } from the picture's edge      give { from: [x, y], elbow, to: [x, y] (his wrist), k, u 0..1 (closes round it), t }
+//     reveal  { x, y, k, light, u 0..1 (comes out of the black), hand: [x, y], t }      creepIn { x: 0, y, k, u, t } from the picture's edge      give { from: [x, y], elbow, to: [x, y] (his wrist), k, u 0..1 (closes round it), t } -> also `arm` (draw it BEHIND the young woman, her sleeve covers its start) and `hand` (over his hand)
 //   flicker(t, t0) -> light 0..1: 0 before t0, three stutters, steady 1 after .5 s;  flicker(t, t0, { off: true }) = the same backwards (shot 31)
 // ===================================================================
 import * as BD from "../../legend-bd-look.mjs";

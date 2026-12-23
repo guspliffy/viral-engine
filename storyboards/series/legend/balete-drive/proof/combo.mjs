@@ -130,10 +130,10 @@ export function pov(s) {
 // HAND (28).  u 0..1 she lifts her root hand, give 0..1 he lays his hand in it, close 0..1 the root fingers close round it, step 0..1
 export function hand(s) {
   open(s.mood ?? OUT.MOOD.HAND); const W = OUT.outside("HAND", s.t, { ...s.world }), H = V.HAND, r = H.reach;
-  const w = womanBody("stand", { x: 750, y: 575, k: 210, yaw: -8, t: s.t, u: s.u ?? 1, expr: "pleads", ...s.woman }), a = w.at.sleeve;
-  const d = DR.driver("behind", { ...H.heads.driver, t: s.t, give: s.give ?? 1, step: s.step ?? 1, wet: 0.7, reach: [r.x, r.y], ...s.him });
+  const w = womanBody("stand", { ...H.heads.woman, t: s.t, u: s.u ?? 1, expr: "pleads", ...s.woman }), a = w.at.sleeve;
+  const d = DR.driver("behind", { ...H.heads.driver, t: s.t, expr: "sorry", give: s.give ?? 1, step: s.step ?? 1, wet: 0.7, reach: [r.x, r.y], ...s.him });
   const g = LD.rootHand("give", { from: a.p, to: [r.x, r.y], k: 210, u: s.close ?? 1, t: s.t });
-  return shot(s, W.back + w.svg + W.mid + man(d) + d.hands + g.svg + W.front + W.light);
+  return shot(s, W.back + g.arm + w.svg + W.mid + man(d) + d.hands + g.hand + W.front + W.light);
 }
 
 // ================================================================= THE SHEETS
@@ -143,6 +143,7 @@ export const FRAMES = {
   F12: ["12 FRONT_IN towel", () => frontIn({ t: 1, mirror: "towel", pressed: 1, him: { expr: "relief" } })], F14: ["14 PHONE", () => phone({ t: 2.1, mood: "wrong", phone: { girl: { pose: "bed", expr: "curious" }, small: { womanOpts: { expr: "sad" } } } })],
   F15: ["15 SMALL mask", () => small({ t: 1, true: 1 })], F19: ["19 REAR", () => rear({ t: 1, door: 0.8, press: 0.5 })], F22: ["22 SHOE", () => shoe({ t: 1.3 })], F25: ["25 REVEAL", () => reveal({ t: 1 })], F28: ["28 HAND", () => hand({ t: 1.1 })],
   F31: ["31 FRONT_IN", () => frontIn({ t: 1, drive: 0, driver: false, who: "both" })],
+  H0: ["28 give 0", () => hand({ t: 1, give: 0, close: 0, step: 0 })], H5: ["28 give .55", () => hand({ t: 1, give: 0.55, close: 0, step: 0.5 })], H8: ["28 give .8", () => hand({ t: 1, give: 0.8, close: 0, step: 1 })],
   F09a: ["9 MIRROR seat", () => mirror({ t: 0.6, what: "seat" })], F14b: ["14b SMALL", () => small({ t: 1, woman: { expr: "sad" } })], F15b: ["15b wave", () => small({ t: 1.2, woman: { u: 1, expr: "waveKind" } })], F16: ["16 PROFILE", () => profile({ t: 1, press: 1, headYaw: -14, look: [-1, 0] })],
   F18: ["18 OUT_TREE", () => out({ t: 1, street: "OUT_TREE", world: { near: 0.9, flash: 0.6 }, mirror: "towel" })], F21: ["21 NOSE dent", () => nose({ t: 3, mirror: "empty", him: { expr: "puzzled", towel: "none" }, world: { way: 0, rain: 0.32, car: { right: "dead", lightR: 0, dent: 1 } } })],
   F24: ["24 PAST", () => mirror({ t: 1, what: "past", away: 0.12 })], F26: ["26 POV", () => pov({ t: 1 })],
