@@ -64,7 +64,7 @@ Mouths take x.talk(id, t) of the shot's own speaker only. No blood, no wound. Cl
 **27** (3.1) PADOOR. L26. He laughs, hand on Calico's head, says "Ada", looks up to the bed; looks at the dog under his hand; at the bed. The smile goes, the rest very quietly. Calico growls. MUST: then what is it?
 **28a** (1.7) PINCH. Two fingers take the furry tip; the strip runs away up under the blanket; he pulls: it goes tight and the bulge under the quilt moves, beside her. MUST: it is fixed to something.
 **28b** (1.5) OW. L27. Wide awake, it hurt HER; one hand under the blanket to her back. Her eyes go down to the strip, to us. HOLD. MUST: it's HERS.
-**29** (3.9) UNDER = key I8. Above, gold: she lifts the quilt a little and looks. Below in the black two eyes open... no: they were there all the time, they catch light (0.2 s). From x.cues.under + 0.5 the claw comes up beside her out of the dark and closes round the tail, tenderly, finger by finger. L28. One thump of the tail in its hand. Cut to black (the board does it). MUST: it lies under her bed and holds its tail, which grows on her.
+**29** (3.9) UNDER = key I8. Above, gold: she lifts the quilt a little and looks. Below in the black two eyes: they were there all the time, now they catch light (0.2 s; it never blinks). From x.cues.under + 0.5 the claw comes up beside her out of the dark and closes round the tail, tenderly, finger by finger. L28. One thump of the tail in its hand. Cut to black (the board does it). MUST: it lies under her bed and holds its tail, which grows on her.
 
 ## Hero frames beside their keys
 1 at t 0 = I1 · 5b at t0 + 1.6 = I9 · 26 at t0 + 1 = I1 without it, gold · 29 at LINE.L28.at = I8.
