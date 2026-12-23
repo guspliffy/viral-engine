@@ -23,6 +23,7 @@ export const HOICHI_HEAD = {
   m: [[-0.5, 0], [0, 0], [0.2, 0.03], [0.35, 0.09], [0.45, 0.16], [0.5, 0.22]],
   nose: [[-0.06, 0.366], [0.02, 0.378], [0.09, 0.41], [0.15, 0.448], [0.192, 0.474], [0.212, 0.474], [0.23, 0.45], [0.242, 0.4], [0.25, 0.37]], noseW: 0.055,
 };
+HOICHI_HEAD.w = HOICHI_HEAD.w.map(([v, w]) => [v, +(w * 0.945).toFixed(4)]);   // a long oval, narrower than it is deep
 const table = (T) => { const n = T.length, m = T.map((_, i) => { const a = T[Math.max(0, i - 1)], b = T[Math.min(n - 1, i + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); }); return (v) => { if (v <= T[0][0]) return T[0][1]; if (v >= T[n - 1][0]) return T[n - 1][1]; let i = 0; while (T[i + 1][0] < v) i++; const h = T[i + 1][0] - T[i][0], u = (v - T[i][0]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * T[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (3 * u2 - 2 * u3) * T[i + 1][1] + (u3 - u2) * h * m[i + 1]; }; };
 const VS = [-0.5, -0.495, -0.48, -0.455, -0.42, -0.375, -0.32, -0.26, -0.2, -0.14, -0.08, -0.03, 0.02, 0.08, 0.14, 0.2, 0.25, 0.28, 0.3, 0.325, 0.35, 0.37, 0.39, 0.42, 0.45, 0.475, 0.49, 0.5], RAYS = 150;
 export function solid(P) {
@@ -98,7 +99,7 @@ function points(g, o) {
 
 // ---------- the ears: a shell on a hinge at the side of the head. e 0 (root) .. 1 (rim), v as on the head
 const farOut = (sd, yaw) => 24 * ss(8, 38, -Math.abs(yaw) > -90 ? sd * yaw : 0);   // the far ear stands out a little more, so it never vanishes in the three-quarter view
-export const earPt = (sd, e, v, o = {}) => { const tw = o.ears?.twitch ? 7 * o.ears.twitch * Math.sin((o.t ?? 0) * 26) : 0, A = (54 + farOut(sd, o.yaw ?? 0) + tw) * D2R, l = 0.17 * e; return [sd * (0.336 + l * Math.sin(A)), -v, -0.015 - l * Math.cos(A) - 0.03 * (1 - e)]; };
+export const earPt = (sd, e, v, o = {}) => { const tw = o.ears?.twitch ? 7 * o.ears.twitch * Math.sin((o.t ?? 0) * 26) : 0, A = (54 + farOut(sd, o.yaw ?? 0) + tw) * D2R, l = 0.17 * e; return [sd * (0.318 + l * Math.sin(A)), -v, -0.015 - l * Math.cos(A) - 0.03 * (1 - e)]; };
 const EAR = [[-0.05, -0.015], [0.18, -0.062], [0.52, -0.088], [0.84, -0.066], [1.02, 0.0], [1.0, 0.07], [0.86, 0.13], [0.66, 0.178], [0.5, 0.228], [0.28, 0.246], [0.06, 0.216], [-0.05, 0.16]];
 const RIM = [[0.1, 0.03], [0.2, -0.018], [0.5, -0.046], [0.76, -0.028], [0.86, 0.02], [0.82, 0.076], [0.7, 0.122]], FOLD = [[0.3, -0.004], [0.52, 0.004], [0.62, 0.048], [0.52, 0.104], [0.36, 0.142], [0.3, 0.176]], SHELL = [[0.16, 0.044], [0.34, 0.026], [0.5, 0.052], [0.46, 0.098], [0.3, 0.13], [0.14, 0.128]], LOBE = [[0.22, 0.196], [0.4, 0.206], [0.5, 0.19]];
 function earOne(g, sd, o) {   // -> { svg, near (0..1: lies on top of the head), z }
@@ -173,7 +174,7 @@ function faceArt(g, q, gl) {
     } else s += T([...UP, X(0.106, up.at(-1)[1] + (arch > 0 ? -0.01 : 0.002))], w * (gl ? 0.75 : 1.05), { a: 0.35, b: 0.35 }) + (arch > 0 ? T([[0.1, 0.012], [0.128, 0.022]].map(([a, b]) => X(a, b)), w * 0.42, { col: C.line }) + T([[-0.05, -0.036], [0.0, -0.042], [0.05, -0.034]].map(([a, b]) => X(a, b)), w * 0.4, { col: C.line, a: 0.5, b: 0.5 }) : "");
     if (e.low > 0.05) s += T([[-0.06, -0.058], [0.0, -0.07], [0.06, -0.054]].map(([a, b]) => X(a, b)), w * 0.42, { col: C.line, op: e.low, a: 0.5, b: 0.5 });
     // brow
-    const as = sd > 0 ? e.asym : 0, B = [[-0.098, 0.082 + 0.05 * e.bi], [-0.045, 0.118 + 0.022 * e.bi], [0.012, 0.133 + 0.004 * e.bi], [0.07, 0.116 + 0.018 * e.bo], [0.108, 0.088 + 0.03 * e.bo]].map(([a, b]) => X(a, b + 0.034 * e.by + 0.022 * as)); s += T(B, (gl ? 0.026 : 0.043) * k, { col: C.brow, a: 0.25, b: 0.7 }); void ed;
+    const as = sd > 0 ? e.asym : 0, B = [[-0.098, 0.082 + 0.05 * e.bi], [-0.045, 0.118 + 0.022 * e.bi], [0.012, 0.133 + 0.004 * e.bi], [0.07, 0.116 + 0.018 * e.bo], [0.108, 0.088 + 0.03 * e.bo]].map(([a, b]) => X(a, b + 0.034 * e.by + 0.022 * as)); s += T(B, (gl ? 0.028 : 0.053) * k, { col: C.brow, a: 0.25, b: 0.7 }); void ed;
   }
   if (e.wr > 0.15) for (const x of [-0.028, 0.028]) if (ay < 60) s += T([P(x, -0.12), P(x * 0.8, -0.085), P(x * 1.1, -0.055)], w * 0.42 * e.wr + 0.5, { col: C.line, a: 0.5, b: 0.5 });
   // nose: its ridge shows as the head turns, the wing and the shadow under the tip always
