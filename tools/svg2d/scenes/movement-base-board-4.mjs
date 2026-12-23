@@ -17,7 +17,7 @@ export const SHOTS = [
   s("nico", "Baby Nico", "baby", { a: nico, does: "clap" }, [0.3, 4.2], [-25, 60], 360, [0, 1.4, 0]),
   s("crawl", "Crawling", "babyCrawl", { a: nico }, [0.3, 3.3], [70, 25], 340, [0, 1.3, 0]),
   s("held", "On her arm", "babyHeld", { a: mama, b: nico }, [0.2, 4.4], [5, 75], 250, [0, 4.0, 0]),
-  s("hug", "A hug on the knees", "hugKneel", { a: tom, b: nell }, [0.8, 5.3], [-20, 15], 205, [0, 2.6, 0]),
+  s("hug", "A hug on the knees", "hugKneel", { a: tom, b: nell }, [1.2, 5.4], [-20, 15], 205, [0, 2.6, 0]),
   s("give", "Giving and taking", "give", { a: gran, b: little }, [0.4, 4.8], [100, 70], 200, [0, 3.0, 0]),
   s("run", "Running", "run", { a: girl, dist: 26 }, [0.2, 2.6], [88, 60], 220, small),
   s("lantern", "With a lantern", "lantern", { a: man, walk: true }, [0.3, 3.4], [55, 25], 200, big),

@@ -32,6 +32,12 @@ export function skirtRings(st, T) {
   const sw = st.swing?.skirt; if (sw) for (const r of out) {   // what swing.mjs counted: the hem trails, twists after a turn, billows when she drops
     const u = r.s ** 1.7 * (1 - mound * 0.85), q = Ry(sw.tw * u), l = Math.hypot(sw.o[0], sw.o[2]) * u; r.c = add(r.c, add(mul(sw.o, u), [0, 0.3 * sw.fl * u, 0])); r.a = mul(mv(q, r.a), 1 + 0.16 * sw.fl * u + 0.3 * l); r.b = mul(mv(q, r.b), 1 + 0.2 * sw.fl * u + 0.45 * l);
   }
+  // a leg that steps out in front (running) takes the cloth along: at the height of every ring the leg is inside it, so no foot ever stands apart from the hem
+  if (hangs > 0.02) for (const S of ["L", "R"]) for (const r of out) {
+    const H = J["hip" + S], K = J["knee" + S], N = J["ankle" + S], y = r.c[1], [p0, p1] = y > K[1] ? [H, K] : [K, N]; if (y > H[1] || Math.abs(p0[1] - p1[1]) < 0.05) continue;
+    const p = L3(p0, p1, clamp((p0[1] - y) / (p0[1] - p1[1]))), f = unit(r.b), d = len(r.b), z = dot(sub(p, r.c), f), need = (Math.abs(z) + 0.15 - d) * hangs * smooth(r.s * 2 - 0.4); if (need <= 0) continue;
+    r.c = add(r.c, mul(f, Math.sign(z) * need / 2)); r.b = mul(f, d + need / 2);
+  }
   // a foot that is lifted above the hem lies under the cloth, not through it: the rings round it reach out to its tip
   if (hangs > 0.02) { const hemC = out[out.length - 1].c; for (const S of ["L", "R"]) for (const n of ["heel", "toe"]) {
     const p = J[n + S], lift = smooth((p[1] - hemC[1] + 0.05) / 0.3) * hangs; if (lift < 0.01) continue;

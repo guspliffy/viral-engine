@@ -31,7 +31,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `people/` | one file per film; colours and small parts are options (see below) |
 | `cases.mjs` | the list `basecheck.mjs` runs: every new move and person gets a line here |
 
-**Check:** `node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]` looks at a move from 12 sides: THROUGH (arm inside a body), LAYER (no right place in the pile), MISS (hand does not reach), SLIDE (planted foot moves), FLOOR, POP (joint jumps). It must be clean. It does not see drawing faults (a cut sleeve, a notch), so also look at strips at full size, at 15 pictures a second where arms cross.
+**Check:** `node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]` looks at a move from 12 sides: THROUGH (arm inside a body), LAYER (no right place in the pile), MISS (hand does not reach), SLIDE (planted foot moves), FLOOR, POP (joint jumps). It must be clean. It works on the files as they are: while a long run goes on, edit a copy, not these files. `scene()` also returns `pieces`, into how many parts each arm was cut. It does not see drawing faults (a cut sleeve, a notch), so also look at strips at full size, at 15 pictures a second where arms cross.
 
 **Boards with all moves:** `tools/svg2d/scenes/movement-base-board.mjs` (first five) `movement-base-board-2.mjs` (the rest), `-3` (feelings), `-4` (the eight people of 23 Dec); `showreel.mjs` turns a list of shots into such a board.
 
@@ -64,4 +64,5 @@ For another film change colours, clothes and head: the same person must not walk
 - `reach(st, "L" | "R", point, { aim, palm, pose, swing })`: `swing` turns the elbow out. Where the arm hangs nearly straight, name the way of the elbow with `pole: [out, up, front]`, or it snaps. `within(st, S, reach)` stops a hand softly where the arm ends.
 - `blendReach(st, S, from, to, u, { via, arc, aimVia })` moves a hand; `aimVia` is needed when the fingers turn right round on the way.
 - A thing in one hand: `{ ...thing, by: "dad.R" }`. It is drawn directly under that hand and can never slip out. Big things (cup, pot, bowl) stay normal solids and are sorted by depth.
+- An arm that hangs beside its own body is never cut (`scene()` keeps it whole, in front or behind). A leg that steps out takes the skirt along. Under a blanket only the hand comes out again.
 - `st.on = bed.seat` for who sits on a bed, `bed.flat` for who lies in it; `st.covered = true` leaves out the legs under a blanket.

@@ -5,15 +5,16 @@
 // SLIDE a standing foot moves | FLOOR a foot is under the ground | POP a joint jumps between two frames. Exit code 1 when anything is found.
 import { camera, scene, solved, resetIds } from "./lib/folklore/base/figure.mjs";
 import { CASES } from "./lib/folklore/base/cases.mjs";
+import { dry } from "./lib/folklore/base/limbs.mjs";
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf("--" + n); return i < 0 ? d : Number(args.splice(i, 2)[1]); };
-const step = opt("step", 0.1), views = opt("views", 12), only = args, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const art = opt("art", 0), step = opt("step", 0.1), views = opt("views", 12), only = args, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const LIMIT = { MISS: 0.05, SLIDE: 0.02, FLOOR: 0.03, SPEED: 0.13, JERK: 0.16 };   // hh; SPEED = furthest way of a hand in one frame (1/30 s) in a quiet move; JERK = how much that way may change from one frame to the next, the only limit for moves marked fast: true (walk, run, fall); an ankle may stop from the speed of the body, as a landing foot does
-let bad = 0;
+let bad = 0; if (!art) dry();   // --art 1 = draw everything in full, same findings
 for (const c of CASES()) {
   if (only.length && !only.some((o) => c.id.startsWith(o))) continue;
   const seen = new Map(), note = (kind, who, text, v, at) => { const k = `${kind} ${who} ${text.replace(/[\d.]+ hh /, "").replace(/at [\d.]+ /, "")}`, o = seen.get(k) ?? { v: 0, n: 0, at }; o.n++; if (v > o.v) { o.v = v; o.at = at; } seen.set(k, o); };
-  // the drawing of a face says nothing about contact, so every head is drawn once per case and then reused: about 15 % faster, same findings (--art 1 draws all of them)
-  if (!opt("art", 0)) for (const { P } of c.move.at(0).people) if (P.head && !P.head.once) { const draw = P.head; let kept; P.head = function (st, a) { return (kept ??= draw.call(this, st, a)); }; P.head.once = true; }
+  // every head is drawn once per case and then reused: a face says nothing about contact
+  if (!art) for (const { P } of c.move.at(0).people) if (P.head && !P.head.once) { const draw = P.head; let kept; P.head = function (st, a) { return (kept ??= draw.call(this, st, a)); }; P.head.once = true; }
   let last = null, prev = null;
   for (let f = 0; f <= c.move.dur * 30; f++) {
     const t = f / 30, w = c.move.at(t), now = {};

@@ -11,7 +11,9 @@ export const uid = (p = "") => `mb${p}${UID++}`;
 export const INK = "#1a1226";
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
 export const mixc = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
-export const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : q.toString().replace(/^(-?)0\./, "$1."); };
+let DRY = false;
+export const dry = (on = true) => { DRY = on; };   // for basecheck: no numbers are written into the picture, which halves the time of a check; places and depths are the same
+export const f1 = (v) => { if (DRY) return "1"; const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : q.toString().replace(/^(-?)0\./, "$1."); };
 const D = Math.PI / 180;
 
 // ---------- drawing tools (screen px)

@@ -57,8 +57,9 @@ export function babyHeld(o) {
     // he sits upright on the forearm, his side against the chest, turned half out into the room
     const turnB = q * (o.turn ?? -62), seatP = add(s.J.chest, U([q * 0.36, 0, ch + 0.3])), bpos = [seatP[0], seatP[1] - pb.hip - 0.52, seatP[2]], bob = 0.03 * Math.sin(TAU * (o.walk ? 2 * ph : t * 0.5));
     const b = standing(B, { t, yaw: yaw + turnB, pos: bpos, face: { ...f, ...o.faceB }, pose: { ...sitPose(pb, t), root: [0, pb.hip, 0], feet: Object.fromEntries(["L", "R"].map((S) => [S, { ball: [sdOf(S) * (pb.hw + 0.1), pb.hip - 0.5 + bob * sdOf(S), 0.5], planted: false, pitch: 20 }])), legPole: [0.35, 0.6, 1], pitch: 2, bend: 2 + 3 * (f.beat ?? 0), side: q * 5, head: { nod: 0, tilt: q * 5, yaw: q * 6 } } });
+    a.braidSide ??= "back";   // long hair lies on her back, out of the way of baby and hands
     const N = q > 0 ? "L" : "R", V = q > 0 ? "R" : "L", J = solved(b).J, under = add(J.pelvis, [0, -0.52, 0]);
-    reach(a, N, add(under, X([-q * 0.12, 0, 0.12])), { aim: X([-q * 0.9, 0.05, 0.45]), palm: [0, 1, 0], pose: "chest", pole: [1, -0.5, -0.25] });
+    reach(a, N, add(under, X([q * 0.02, 0.02, -0.08])), { aim: X([-q * 0.95, 0.05, 0.2]), palm: [0, 1, 0], pose: "chest", pole: [1, -0.5, -0.25] });
     { const c = surf(b, pb.hip + 0.44, q * 6, 0.07), r = within(a, V, { p: c.p, aim: mv(Ry(yaw + turnB), [q, 0.25, 0.1]), palm: mul(c.n, -1), pose: "chest", pole: [0.9, -0.7, 0.3] }); reach(a, V, r.p, r); }
     // his inner hand holds on to the clothes, the outer one rests or shakes
     for (const S of ["L", "R"]) { const sd = sdOf(S), Ub = (v) => mv(solved(b).Ru, v); const r = within(b, S, { p: add(J["shoulder" + S], Ub([sd * 0.1, o.cry ? -0.05 + 0.06 * (f.beat ?? 0) : -0.3, 0.44])), aim: Ub([-sd * 0.15, o.cry ? 0.8 : 0.1, 0.8]), palm: Ub([-sd * 0.6, -0.6, 0]), pose: o.cry ? "fist" : "relax", pole: [0.8, -0.8, 0] }); reach(b, S, r.p, r); }

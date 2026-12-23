@@ -257,20 +257,26 @@ export function scene(people, all0 = [], cam) {
         a = b; }
       pass.set(j, F.map((q) => Math.min(q, 1)));
     });
+    const mineAt = Array(n).fill(null), foreign = Array(n).fill(false);   // what the own body asks for, and where somebody else has a say
     A.line.forEach((q, i) => {
       let lo = -1, hi = items.length, any = false, braid = 1e9;
       items.forEach((it, j) => {
         if (!it.solid && !it.multi) return; const mine = it.own === st; if (mine && q.v > 1.7 && st.hands?.[S]?.top) return;   // top: this hand lies on top of its own body
-        if (mine && (it.id.endsWith(".torso")) && q.v < 0.45) { const f = farSide ? -1 : 1; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j); return; }
+        if (mine && (it.id.endsWith(".torso")) && q.v < 0.45) { const f = farSide ? -1 : 1; any = true; (mineAt[i] ??= []).push([f, 0.1]); if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j); return; }
         if (mine && it.id.endsWith(".head") && q.v < (st.P.braid ? 0.8 : 0.45)) { braid = j; return; }   // her braid and collar lie over her own sleeve
         const deep = mine && q.v < 0.6 ? 0 : insOf(it, q.p), tol = q.hand ? (it.own ? 0.12 : 0.16) : mine ? 0.12 : 0.07; if (deep > tol && !hold.includes(it.id)) notes.push({ kind: "THROUGH", who: `${st.P.id}.${S}`, text: `${q.hand ? "hand" : q.v > 1 ? "forearm" : "upper arm"} ${deep.toFixed(2)} hh inside ${it.id}`, v: deep });
         const f = pass.get(j)?.[i] ?? signOf(it, q.p, mine && !farSide ? 0.24 : 0, mine && farSide); if (f < 0 && mine && !farSide && !it.multi && it.solid && it.solid.sign(q.p, 0.24, q.hand ? 0.12 : -0.1) === 0) return; if (!f) return; any = true; if (f > 0) lo = Math.max(lo, j); else hi = Math.min(hi, j);
+        if (!mine || /\.head$/.test(it.id)) foreign[i] = true; else (mineAt[i] ??= []).push([f, Math.min(...(it.multi ?? [it.solid]).map((o) => (1.02 - Math.min(1, o.rim(q.p))) * Math.min(1, Math.abs(o.depth(q.p)) / 0.3)))]);
       });
       if (braid > lo && braid < hi) { hi = braid; any = true; } if (!any) return;
       if (lo >= hi && items[lo].own && items[lo].own === items[hi].own && /\.(lower|torso)$/.test(items[hi].id) && /\.(lower|torso)$/.test(items[lo].id)) hi = Math.min(items.length, ...[...items.keys()].filter((j) => j > lo && (pass.get(j)?.[i] ?? 0) < 0));   // at the belt the part that lies on top decides
       if (lo >= hi) { notes.push({ kind: "LAYER", who: `${st.P.id}.${S}`, text: `at ${q.v.toFixed(2)} in front of ${items[lo].id} but behind ${items[hi].id}`, v: 1 }); slot[i] = [lo + 1, lo + 1]; } else slot[i] = [lo + 1, hi];
     });
     // as few pieces as possible: neighbours share one place in the pile as long as all of them allow it; inside the allowed range the depth decides
+    // an arm that hangs beside its own body stays whole: at the edge of the body both sides look right, a cut in the middle of the arm never does
+    if (!foreign.some(Boolean)) { const J = [...items.keys()].filter((j) => items[j].own === st && /\.(lower|torso)$/.test(items[j].id)), cost = (s) => mineAt.reduce((m, L) => m + (L ?? []).reduce((a, [f, c]) => a + (f === s ? 0 : c), 0), 0), F = cost(1), B = cost(-1);
+        const e = A.line.findIndex((q) => q.v >= 1), w = A.line.findIndex((q) => q.hand), hangs = w > 0 && A.line[e].p[1] - A.line[w - 1].p[1] > 0.6 * len(sub(A.line[e].p, A.line[w - 1].p));
+        const most = hangs ? 1.2 : 0.15, front = farSide ? B >= most : F < most || F <= B, v = front ? Math.max(...J) + 1 : Math.min(...J); if (Math.min(F, B) < most) for (let i = 0; i < n; i++) slot[i] = [v, v]; }
     const range = slot.slice(); for (let a = 0; a < n;) {
       let lo = 0, hi = items.length, b = a; while (b < n) { const q = slot[b]; if (q) { const x = Math.max(lo, q[0]), y = Math.min(hi, q[1]); if (x > y) break; lo = x; hi = y; } b++; }
       if (A.U && b < n) { let g = b; while (g > a + 1 && !slot[g - 1]) g--; const e = A.line.findIndex((q) => q.v >= 1); b = clamp(e, g, b); }   // free room between the two places: a folded arm changes at the elbow
@@ -289,13 +295,14 @@ export function scene(people, all0 = [], cam) {
     for (let c = 2; c < n - 1; c++) { const [c0, v0] = best(0, c), [c1, v1] = best(c, n), t = c0 + c1 + (A.U ? 0.15 * Math.abs(c - e) : 0.01 * Math.abs(c - (cuts[0] ?? e))); if (t < win[0]) win = [t, c, v0, v1]; }
     slot.fill(win[2], 0, win[1]); slot.fill(win[3], win[1]);
   }
-  const cloth = solids.find((q) => q.lies);   // a blanket: what lies under it is not drawn at all
+  const pieces = [], cloth = solids.find((q) => q.lies);   // a blanket: what lies under it is not drawn at all
   for (const { st, S, A, n, slot } of arms) {
-    if (cloth) A.line.forEach((q, i) => { if (cloth.sign(q.p, cam) < 0) slot[i] = -1; });
+    if (cloth) { let dip = false; A.line.forEach((q, i) => { if (cloth.sign(q.p, cam) < 0) { slot[i] = -1; dip = true; } else if (dip && !q.hand) slot[i] = -1; else if (i && !q.hand && st.hands?.[S]?.top) slot[i] = slot[i - 1]; }); }   // an arm that has gone under it comes out again only as a hand that holds the edge, never as a piece of sleeve
     // short flickers join their neighbours
     const runs = []; slot.forEach((v, i) => { const r = runs[runs.length - 1]; if (r && r.v === v) r.b = i; else runs.push({ v, a: i, b: i }); });
     for (let r = 0; r < runs.length; r++) if (runs.length > 1 && runs[r].b - runs[r].a < 2) { const p = runs[r - 1] ?? runs[r + 1]; if (runs[r - 1]) runs[r - 1].b = runs[r].b; else runs[r + 1].a = runs[r].a; runs.splice(r--, 1); void p; }
     for (let r = 1; r < runs.length; r++) if (runs[r].v === runs[r - 1].v) { runs[r - 1].b = runs[r].b; runs.splice(r--, 1); }
+    pieces.push({ who: `${st.P.id}.${S}`, runs: runs.map((r) => ({ in: items[r.v - 1]?.id ?? null, under: items[r.v]?.id ?? null, from: A.line[r.a].v, to: A.line[r.b].v })) });
     if (runs.length === 1 && runs[0].v < 0) continue;
     if (runs.length === 1) slots[runs[0].v].push({ z: A.z, svg: A.svg, L: A.line.map((q) => cam.px(q.p)), who: `${st.P.id}.${S}`, P: A.line });
     else if (A.U && runs.length === 2 && runs.every((r) => r.v >= 0) && A.line[runs[1].a].v > 0.55 && A.line[runs[1].a].v < 1.5) {   // a folded arm changes sides at the elbow: upper arm and forearm are laid down whole
@@ -317,5 +324,5 @@ export function scene(people, all0 = [], cam) {
   const over = (a, b) => { if (a.under === b) return -1; if (b.under === a) return 1; if (!a.L || !b.L) return a.z - b.z; let m = 0.34 * cam.k, d = a.z - b.z; for (const p of a.L) for (const q of b.L) { const v = Math.hypot(p[0] - q[0], p[1] - q[1]); if (v < m) { m = v; d = p[2] - q[2]; } } return d; };
   const put = (L) => { const R = L.slice().sort((a, b) => a.z - b.z), o = []; while (R.length) { let i = R.findIndex((a) => R.every((b) => b === a || over(a, b) <= 0)); if (i < 0) i = 0; o.push(R.splice(i, 1)[0]); } return o.map((q) => q.svg).join(""); };
   items.forEach((it, j) => { svg += put(slots[j]) + it.svg; }); svg += put(slots[items.length]) + items.map((it) => it.over ?? "").join("");
-  void zP; return { svg, notes };
+  void zP; return { svg, notes, pieces };   // pieces: into how many parts each arm was cut and between which layers they lie
 }
