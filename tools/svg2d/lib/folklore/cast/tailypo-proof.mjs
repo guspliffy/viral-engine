@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as TP from "../../legend-tp-look.mjs";
 import * as PL from "../../legend-tp-plan.mjs";
 import * as F from "./tailypo-fur.mjs";
+import * as IT from "./tailypo.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/tailypo/design/ref/";
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/tailypo/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
@@ -28,6 +29,14 @@ const SHEETS = {
     s += cell(1100, 720, 500, 390, F.spine([[60, 330], [140, 200], [300, 130], [430, 210], [460, 380]], { k: 330, n: 8, side: -1 }) + F.form(e, { k: 330, rimW: 1, inner: F.ribs({ top: [[120, 260], [260, 170], [420, 260]], bot: [[130, 480], [280, 500], [430, 440]], n: 7, k: 330 }) }), "ribs, spine", [0, 0, 500, 600]);
     s += cell(1100, 1110, 500, 390, F.hand({ x: 100, y: 180, ang: 0, k: 460, pose: "flat", view: "palm", rimW: 1 }).svg, "palm");
     await sheet("it-kit", 1600, 1500, s, 1400);
+  },
+  async heads() {
+    TP.mood("fire"); let s = ""; const W = 1800, r = (o) => IT.itHead({ x: 150, y: 185, k: 200, ...o }).svg;
+    s += cell(0, 0, 560, 620, img("creature-ref.jpg", 0, 0, 728), "ref", [280, 590, 450, 500]) + cell(560, 0, 560, 620, IT.itHead({ x: 476, y: 973, k: 324, yaw: 16, pitch: 4, roll: 7 }).svg, "ours", [280, 590, 450, 500]) + cell(1120, 0, 330, 400, img("key-I1.jpg", 0, 0, 756), "I1", [300, 210, 252, 306]) + cell(1450, 0, 330, 400, IT.itHead({ x: 426, y: 440, k: 245 }).svg, "ours", [300, 210, 252, 306]);
+    [[1120, { gape: 1, y: 130, k: 120, x: 105 }, "gape"], [1340, { talk: 1, x: 105, y: 130, k: 130 }, "talk 1"], [1560, { smile: 1, x: 105, y: 130, k: 130 }, "smile"]].forEach(([x, o, n]) => { s += cell(x, 400, 220, 220, r(o), n); });
+    const L = [-80, -60, -40, -20, 20, 40, 60, 80, 100, 120, 150, 180].map((y) => [{ yaw: y }, "yaw " + y]).concat([[{ pitch: -20 }, "pitch -20"], [{ pitch: 30 }, "pitch 30"], [{ yaw: -62, pitch: 10, talk: 0.6 }, "-62 p10 talk"], [{ yaw: -30, roll: 78, sniff: 1 }, "-30 roll 78 sniff"], [{ yaw: -70, gape: 1, k: 160, y: 150 }, "-70 gape"], [{ yaw: 30, gape: 0.5, k: 170, y: 165 }, "30 gape .5"], [{ yaw: 0, smile: 0.5, look: [0.9, 0.5] }, "smile .5 look"], [{ ears: -1, tongue: 0.8, talk: 1, yaw: 12, pitch: 20 }, "ears -1, tongue"], [{ ears: 1, look: [-1, 0] }, "ears 1"], [{ roll: 90 }, "roll 90"], [{ yaw: -110, pitch: 10 }, "-110"], [{ yaw: 8, dark: 1 }, "dark"]]);
+    L.forEach(([o, n], i) => { s += cell((i % 6) * 300, 625 + Math.floor(i / 6) * 330, 300, 330, r(o), n); });
+    await sheet("it-heads", W, 625 + 4 * 330, s, 1500);
   },
 };
 export { SHEETS, cell, img, sheet, lab };
