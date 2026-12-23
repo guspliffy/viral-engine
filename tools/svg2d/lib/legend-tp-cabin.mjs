@@ -432,7 +432,7 @@ const MORE = {
   HUGDOG: () => ({ ...BW(340, 50, 1010, { cornerR: 1050, cold: [760, 600] }) }),
   PULL: () => ({ ...BW(360, 640, 1080, { cornerL: 575, cold: [810, 700], fire: [-250, 900] }) }),
   LOOKBACK: () => ({ ...BW(737, 190, 1560, { win: 0, door: [190, 330, 890, 1560], post: 330, leafMid: 1, cold: [540, 900], lw: 6 }) }),
-  NAILS: () => ({ ...BW(1500, -1400, 2700, { hz: 900, door: 0, win: 0, collars: 0, nails: PL.VIEWS.NAILS.nails, fire: [1040, 1300], cold: [-150, 500], lw: 7, grain: 3, only: [["drawing", 210, 1480, 1300]] }) }),
+  NAILS: () => ({ ...BW(1500, -1400, 2700, { hz: 900, door: 0, win: 0, collars: 0, nails: 0, fire: [120, 1700], cold: [-150, 500], lw: 7, grain: 3, only: [] }) }),   // bare wood: the collars bring their nails, 19a draws Ada's drawing itself
   FOOTEND: () => ({ ...FW(330, 50, 1010, { roof: 160, beams: [220, 560, 900], fire: [-120, 1000] }), mid: (st, at) => { at.footboard = { y: 1130 }; const q = cloth([[140, 1350], [540, 1340], [940, 1350]], [[-240, 2010], [540, 2015], [1320, 2010]], 6, 4, st); at.quilt = q.at; return boardRaw({ x0: 90, x1: 990, yTop: 1130, yPost: 1085, yBase: 1420, pw: 76, seed: 9 }) + q.svg; } }),
   TAKE: () => ({ ...HW(400, 930, 1230, {}), after: (st, at) => { at.bed = { y: 1330 }; return bedSideRaw({ xa: -90, xb: 640, ya: 1390, s: 470, post: 1, top: 0.4 }); } }),
   SMELL: () => ({ ...HW(620, 570, 1560, { soft: 0.4, hz: 1000, lw: 6 }) }),
