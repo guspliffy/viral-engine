@@ -10,7 +10,7 @@ import { person, ringsFor, skirtOf, vNeck, throat, mixc, INK, f1, taperLine, onA
 import { shade, shadeLow, vline, hline, folds, feelings, strap, wrap } from "../garments.mjs";
 import { solved } from "../figure.mjs";
 const D = Math.PI / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
-export const HOICHI_PROP = { H: 5.32, hip: 2.55, knee: 1.4, ankle: 0.2, shoulder: 3.95, neck: 4.1, head: 4.82, sw: 0.53, hw: 0.28, ua: 0.84, fa: 0.76, hand: 0.47, foot: 0.72, hunch: 0 };
+export const HOICHI_PROP = { H: 5.32, hip: 2.55, knee: 1.4, ankle: 0.2, shoulder: 3.95, neck: 4.1, head: 4.82, sw: 0.53, hw: 0.28, ua: 0.9, fa: 0.82, hand: 0.47, foot: 0.72, hunch: 0 };
 const BODY = [[0.1, 0.37, 0.29], [0.26, 0.365, 0.28], [0.48, 0.375, 0.275], [0.72, 0.445, 0.295, 0.01], [0.9, 0.49, 0.28, 0.01], [1.0, 0.48, 0.235, 0], [1.08, 0.37, 0.19, -0.01], [1.14, 0.235, 0.16, -0.01], [1.18, 0.17, 0.14, -0.01]];
 const ROBE = [[0.1, 0.44, 0.35], [0.26, 0.44, 0.35], [0.48, 0.46, 0.35], [0.72, 0.5, 0.36, 0.01], [0.9, 0.515, 0.33, 0.01], [1.0, 0.47, 0.27, 0], [1.08, 0.32, 0.215, -0.01], [1.14, 0.2, 0.18, -0.01]];
 const lazy = (f) => Object.defineProperties({}, Object.fromEntries(Object.entries(f).map(([k, g]) => [k, { get: g, enumerable: true }])));
@@ -29,12 +29,13 @@ const disc = (o, p, r, g) => { if (o.discs && g > 0) o.discs.push([p[0], p[1], r
 const inkOf = (o, gl) => (gl ? CODE.mark : HO.E.mark);
 function bodyMarks(q, X, L, o, gl, legSide) {
   let d = ""; const k = q.k; L.forEach((m, j) => { const g = grown(o, m.u); if (g <= 0) return; const i = legSide ? m.v * X.n : q.iOf(q.P.prop.hip + m.h), f = legSide ? (legSide === "L" ? m.f : -m.f) : m.f, v = X.seen(f, i); if (v < 0.14 || X.folded(f, i, 0.8)) return;
-    const c = X.pt(f, i); if (!seenOn(o, c)) return; disc(o, c, 0.21 * k, g); const R = X.at(i), rad = lerp(Math.hypot(...R.a), Math.hypot(...R.b), 0.5), df = m.s / rad / D, lo = X.at(Math.max(0, i - 0.5)).c, hi = X.at(Math.min(X.n, i + 0.5)).c, step = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 0.1, di = legSide ? m.s / (2.35 / X.n) : -m.s / step;
+    const c = X.pt(f, i); if (!seenOn(o, c)) return; disc(o, c, (m.h > 1.3 ? 0.33 : legSide ? 0.25 : 0.23) * k, g); const R = X.at(i), rad = lerp(Math.hypot(...R.a), Math.hypot(...R.b), 0.5), df = m.s / rad / D, lo = X.at(Math.max(0, i - 0.5)).c, hi = X.at(Math.min(X.n, i + 0.5)).c, step = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 0.1, di = legSide ? m.s / (2.35 / X.n) : -m.s / step;
     d += markPath((j * 7 + (legSide === "R" ? 5 : 0) + 3) % 16, (a, b) => X.pt(f + a * df, clamp(i + b * di, 0, X.n)), m.s * k, { grow: g, seed: j + 1.3 }); });
+  if (gl && o.discs) { const u = legSide ? 0.72 : 0.68, g = grown(o, u); if (g > 0) for (const [f, i] of legSide ? [[0, 0.16 * X.n], [0, 0.3 * X.n], [0, 0.46 * X.n]] : [[-50, 1], [0, 1], [50, 1], [-60, q.iOf(q.P.prop.hip + 0.42)], [60, q.iOf(q.P.prop.hip + 0.42)]]) disc(o, X.pt(f, i), 0.36 * k, g); }   // no skin is left between the marks
   return d ? `<path d="${d}" fill="${inkOf(o, gl)}"/>` : "";
 }
 function armMarks(A, q, o, gl, amount) {   // amount(a) 0..1 instead of the order (rest of the marks)
-  let d = ""; const k = q.k; for (const m of ARM) { const g = amount ? amount(m) : grown(o, armOrder(q.S, m.a)); if (g <= 0) continue; const e = A(m.a, m.v * 0.8); if (!e || !seenOn(o, e.p)) continue; if (!amount) disc(o, e.p, 0.19 * k, g); const s = m.s * k; if (m.v && e.r < 0.1 * k) { if (m.v > 0) continue; } const la = 0.8, vv = e.r < 0.1 * k ? 0 : m.v * 0.8;
+  let d = ""; const k = q.k; for (const m of ARM) { const g = amount ? amount(m) : grown(o, armOrder(q.S, m.a)); if (g <= 0) continue; const e = A(m.a, m.v * 0.8); if (!e || !seenOn(o, e.p)) continue; if (!amount) disc(o, e.p, (m.a < 0.2 ? 0.3 : 0.2) * k, g); const s = m.s * k; if (m.v && e.r < 0.1 * k) { if (m.v > 0) continue; } const la = 0.8, vv = e.r < 0.1 * k ? 0 : m.v * 0.8;
     const T = (a, b) => { const z = A(clamp(m.a + b * m.s / la, m.a < 1 ? 0 : 1, m.a < 1 ? 1 : 2), 0) ?? A(m.a, 0), w = (vv * e.r + a * s) ; return [z.p[0] - Math.sin(z.dir) * w, z.p[1] + Math.cos(z.dir) * w]; };
     d += markPath((m.i * 5 + (q.S === "R" ? 1 : 9)) % 16, T, s, { grow: g, seed: m.i + (q.S === "R" ? 0 : 20) }); }
   return d;
@@ -78,10 +79,10 @@ export function makeHoichi(o = {}) {
     top: bare ? { c: SK, marks: (q) => bones(q) + loin(q) + bodyMarks(q, q.S, mk, opt, gl) } : { c: CL, marks: robeTop },
     collar: (q) => ({ front: throat(q, { w: bare ? 50 : 36, up: 0.13, skin: SK }) + neckArt(q, opt, gl, line()) }),
     arm: bare ? { widths: [0.15, 0.135, 0.12, 0.09], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, ...skinArm } : up ? { widths: [0.15, 0.135, 0.12, 0.09], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, over: armCloth, ...skinArm } : robeArm,
-    ...(bare ? { leg: { top: { h: prop.hip + 0.06, w: 0.38, d: 0.28 }, r: [0.255, 0.235, 0.13], hem: 0.96 }, legC: { get f() { return SK.f; }, get d() { return SK.s; } }, bareLegs: true, shorts: { c: CL, from: 0, to: 0.36, skin: 0.26, wide: 1.1 }, legMarks: ({ G, a, ...q }) => bodyMarks(q, G, LEG, opt, gl, a) + kneeArt(G, a, q, line()) }
+    ...(bare ? { leg: { top: { h: prop.hip + 0.06, w: 0.38, d: 0.28 }, r: [0.255, 0.235, 0.13], hem: 0.96 }, legC: { get f() { return SK.f; }, get d() { return SK.s; } }, bareLegs: true, shorts: { c: CL, from: 0, to: 0.36, skin: 0.26, wide: 1.04 }, legMarks: ({ G, a, ...q }) => bodyMarks(q, G, LEG, opt, gl, a) + kneeArt(G, a, q, line()) }
       : { onePiece: true, belt: { c: gl ? CL : lazy({ f: () => mixc(CL.f, CL.d, 0.45), d: () => mixc(CL.d, INK, 0.2) }), low: -0.03, high: 0.1, wide: 1.04 }, skirt }),
     foot: { w: 0.125, h: 0.17, ankle: 0.095, shaft: 0.1, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
-    head: (st, a) => { const by = (a.bodyYaw ?? a.yaw) + (st.pose.head?.yaw ?? 0), w0 = ((by + 540) % 360) - 180, yaw = Math.abs(a.yaw) >= 95 && Math.abs(a.yaw) <= 121 ? w0 : a.yaw, F = st.face ?? {}, h = hoichiHead({ expr: "calm", seed: 1, ...F, x: a.x, y: a.y, k: a.k, yaw, pitch: a.pitch, roll: a.roll, t: st.t ?? 0, wet: opt.wet, write: opt.write, writeCheek: opt.writeCheek, rest: 0, part: gl ? "glass" : "skin", ears: { ...(F.ears ?? {}), apart: gl || opt.apart }, owner: o.id ?? "hoichi" }); if (gl && opt.discs) opt.discs.push(...h.discs); opt.head = h; return h; },
+    head: (st, a) => { const by = (a.bodyYaw ?? a.yaw) + (st.pose.head?.yaw ?? 0), w0 = ((by + 540) % 360) - 180, yaw = Math.abs(a.yaw) >= 95 && Math.abs(a.yaw) <= 121 ? w0 : a.yaw, F = st.face ?? {}, h = hoichiHead({ expr: "calm", seed: 1, ...F, x: a.x, y: a.y, k: a.k, yaw, pitch: a.pitch, roll: a.roll, t: st.t ?? 0, wet: opt.wet, write: opt.write, writeCheek: opt.writeCheek, rest: 0, part: gl ? "glass" : "skin", log: !gl || opt.write >= 0.999, ears: { ...(F.ears ?? {}), apart: gl || opt.apart }, owner: o.id ?? "hoichi" }); if (gl && opt.discs) opt.discs.push(...h.discs); opt.head = h; return h; },
   });
   P.opt = opt; P.wear = wear; P.gl = gl; P.up = up; return P;
 }

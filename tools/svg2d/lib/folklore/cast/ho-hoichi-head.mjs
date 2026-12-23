@@ -77,14 +77,17 @@ const HEAD_MARKS = (() => { const L = [], row = (v, F, sz, u0) => F.forEach((f, 
 
 export function hoichiHead(o = {}) {
   const { M, E } = HO, k = o.k ?? 200, t = o.t ?? 0, seed = o.seed ?? 1, write = o.write ?? 0, wc = o.writeCheek ?? (write >= 0.999 ? 1 : 0), g = geo(SOLID, { ...o, x: o.x ?? 540, y: o.y ?? 900, k }), at = { ...points(g, o), k, yaw: o.yaw ?? 0, pitch: o.pitch ?? 0, roll: o.roll ?? 0 };
-  if (o.log !== false && !o.part) logHead({ owner: o.owner ?? "hoichi", head: g.c.slice(0, 2), rot: o.roll ?? 0, headH: k, headW: 0.7 * k, jaw: at.nape, neckTop: at.nape, neckBase: at.nape, k: 1, view: Math.abs(o.yaw ?? 0) < 60 ? "front" : Math.abs(o.yaw ?? 0) > 125 ? "back" : "side", hidden: true });
+  if (o.log !== false) logHead({ owner: o.owner ?? "hoichi", head: g.c.slice(0, 2), rot: o.roll ?? 0, headH: k, headW: 0.7 * k, jaw: at.nape, neckTop: at.nape, neckBase: at.nape, k: 1, view: Math.abs(o.yaw ?? 0) < 60 ? "front" : Math.abs(o.yaw ?? 0) > 125 ? "back" : "side", hidden: true });
   const parts = (gl) => draw(g, { ...o, k, t, seed, write, wc }, gl);
-  if (o.part) return { ...parts(o.part === "glass"), at, geo: g, discs: discsOf(g, write, wc) };   // for ho-hoichi.mjs
+  if (o.part) return { ...parts(o.part === "glass"), at, geo: g, discs: discsOf(g, write, wc), keep: keepOf(g, write, wc) };   // for ho-hoichi.mjs
   const nk = (gl) => (o.neck ? neckArt(g, gl) : ""), ears = write > 0.02 || o.ears?.apart ? earsArt(g, { ...o, t, warm: o.ears?.warm ?? 1 }) : "";
   if (write <= 0.001) { const p = parts(false); return { back: p.back, front: nk(false) + p.front, ears: "", at }; }
   if (write >= 0.999 && wc >= 0.999) { const p = parts(true); return { back: "", front: glass(nk(true) + p.back + p.front, { k }) + ears, ears, at }; }
-  const G = growing(discsOf(g, write, wc), k), a = parts(false), b = parts(true); return { back: "", front: `${G.defs}<g${G.skin}>${nk(false)}${a.back}${a.front}</g>` + glass(nk(true) + b.back + b.front, { k, region: G.glass }) + ears, ears, at };
+  const G = growing(discsOf(g, write, wc), k, keepOf(g, write, wc)), a = parts(false), b = parts(true); return { back: "", front: `${G.defs}<g${G.skin}>${nk(false)}${a.back}${a.front}</g>` + glass(nk(true) + b.back + b.front, { k, region: G.glass }) + ears, ears, at };
 }
+// his left cheek stays skin until the brush comes down it (19, 20)
+const KEEP = [[40, 0.03, 0.2, 0], [62, 0.06, 0.2, 0.1], [30, 0.17, 0.17, 0.3], [56, 0.18, 0.21, 0.35], [40, 0.27, 0.19, 0.5], [60, 0.31, 0.2, 0.55], [34, 0.38, 0.15, 0.7]];
+export const keepOf = (g, write, wc) => (write < 0.8 ? [] : KEEP.flatMap(([f, v, r, u]) => { const q = clamp(1 - (wc * 1.3 - u) / 0.3), p = g.ph(f, v); return q > 0.02 && g.see(f, v) > -0.1 ? [[p[0], p[1], r * 1.25 * g.k * q]] : []; }));
 const discsOf = (g, write, wc) => HEAD_MARKS.flatMap((q) => { const v = q.cheek ? clamp(wc * 1.15 - q.cu, 0, 0.15) / 0.15 : clamp((write - q.u) / 0.012); if (v <= 0 || g.see(q.f, q.v) < -0.1) return []; const p = g.ph(q.f, q.v); return [[p[0], p[1], (q.cheek ? 0.17 : 0.24) * g.k * (0.4 + 0.6 * v)]]; });
 const neckArt = (g, gl) => { const { M, E } = HO, k = g.k, a = g.px([0, -0.2, -0.08]), b = [lerp(a[0], g.c[0], 0.3), g.c[1] + 0.82 * k], ink = gl ? CODE.ink : E.ink, d = path([[a[0] - 0.17 * k, a[1], 1], [b[0] - 0.165 * k, lerp(a[1], b[1], 0.6)], [b[0] - 0.27 * k, b[1], 1], [b[0] + 0.27 * k, b[1], 1], [b[0] + 0.165 * k, lerp(a[1], b[1], 0.6)], [a[0] + 0.17 * k, a[1], 1]]); return `<path d="${d}" fill="${gl ? CODE.fill : mix(M.skin, M.skinS, 0.32)}" stroke="${ink}" stroke-width="${f1(lw(k, gl))}"/>`; };
 const lw = (k, gl) => (gl ? Math.max(2.6, 0.0145 * k) : Math.max(3.5, 0.0215 * k));

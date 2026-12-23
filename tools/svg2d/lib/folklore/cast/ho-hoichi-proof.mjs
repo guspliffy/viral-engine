@@ -1,4 +1,4 @@
-// Hoichi proof sheets (A2): node tools/svg2d/lib/folklore/cast/ho-hoichi-proof.mjs <sheet> [out.jpg]      sheets: heads glass poses lute motion      (HO_OUT = folder, default /tmp/ho-A2)
+// Hoichi proof sheets (A2): node tools/svg2d/lib/folklore/cast/ho-hoichi-proof.mjs <sheet> [out.jpg]      sheets: heads glass (+ growth) poses lute motion close; gate = the base's findings as text      (HO_OUT = folder, default /tmp/ho-A2)
 import { createRequire } from "node:module";
 import { writeFileSync, mkdirSync, readFileSync, copyFileSync } from "node:fs";
 import * as HO from "../../legend-ho-look.mjs";
@@ -33,6 +33,17 @@ export const SHEETS = {
     console.log("lute 1350", KB(L({ x: 560, y: 700, len: 1150, ang: -28 }).svg)); [[0.02, 1], [0.12, 0], [0.25, 0], [0.45, 0], [1, 0]].forEach(([u, tr], i) => L({ x: 1330 + (i % 3) * 400, y: 330 + Math.floor(i / 3) * 420, len: 480, ang: -60, strings: { snap: u, tremble: tr }, t: 0.3 + u }));
     L({ x: 2130, y: 760, len: 480, ang: -60, print: 1, strings: { broken: 1 } }); L({ x: 1400, y: 1240, len: 440, ang: -42, squash: 0.8 }); s += img("key-I1-google-v4.jpg", 1700, 1000, 560, 480, "420 1060 336 288"); await shoot(s, 2400, 1500, "lute", 0.5);
   },
+  async close() {
+    start("rain"); let s = `<rect width="3240" height="1920" fill="${HO.M.wall}"/>`; const V = (i, m, h) => { s += `<g transform="translate(${i * 1080} 0)"><svg width="1076" height="1920" viewBox="0 0 1080 1920">${h}</svg></g>`; void m; }, bg = () => `<rect width="1080" height="1920" fill="${HO.M.wall}"/>`;
+    const c = hoichi("cheek", { x: 430, y: 960, k: 520, yaw: 40, bandage: 1, t: 1, lute: { broken: 1, print: 1 } }); console.log("cheek", KB(c.svg), c.notes.length); V(0, 0, bg() + c.svg);
+    HO.mood("eve"); const t = hoichi("kneel", { x: 420, y: 900, k: 400, yaw: 16, t: 0.6, wear: "loin", write: 0.9, jump: 0.6, head: { roll: -8, expr: "laugh" } }); console.log("tickle", KB(t.svg)); V(1, 0, bg() + t.svg); const a = hoichi("play", { x: 440, y: 1060, k: 225, yaw: 22, t: 0.12, strength: 0.7 }), b = hoichi("collar", { x: 430, y: 960, k: 380, yaw: 24, t: 1, u: 0.8 }); console.log("play", KB(a.svg), "collar", KB(b.svg)); V(2, 0, bg() + b.svg);
+    await shoot(s, 3240, 1920, "close", 0.37);
+  },
+  async gate() {   // the base's own findings for every pose, from -60 to 60 deg, and how far a hand moves between two frames
+    start("eve"); const { POSES, makeHoichi, hoichiState } = await import("./ho-hoichi.mjs"), { scene, solved } = await import("../base/figure.mjs"), bad = {}; for (const wear of ["robe", "loin"]) { const P = makeHoichi({ wear }); P.head = () => ({ back: "", front: "", at: {} }); for (const pose of POSES) { if (wear === "loin" && !["kneel", "handsUp", "sit"].includes(pose)) continue; let last = null; for (let i = 0; i < 60; i++) { const t = i / 30 * (["play", "tune", "walk", "run"].includes(pose) ? 1 : 0.8), u = ["kneel", "sit", "play", "stand", "walk", "run", "lie"].includes(pose) ? 1 : Math.min(1, i / 24); const q0 = hoichiState(P, pose, { x: 540, y: 900, k: 180, t, u, strength: 1, yaw: 0 }), J = solved(q0.st).J; for (const S of ["L", "R"]) { if ((q0.st.miss?.[S] ?? 0) > 0.05) (bad[`${wear} ${pose} MISS ${S}`] ??= []).push(+q0.st.miss[S].toFixed(2)); if (last) { const d = Math.hypot(...J["wrist" + S].map((v, j) => v - last[S][j])); if (d > 0.2 && !["walk", "run"].includes(pose)) (bad[`${wear} ${pose} POP ${S}`] ??= []).push(+d.toFixed(2)); } } last = { L: J.wristL, R: J.wristR };
+        if (i % 6 === 0) for (let y = -60; y <= 60; y += 15) { const q = hoichiState(P, pose, { x: 540, y: 900, k: 180, t, u, strength: 1, yaw: y > 180 ? y - 360 : y }); for (const n of scene([q.st], q.solids, q.cam).notes) (bad[`${wear} ${pose} ${n.kind} ${n.who} ${n.text.replace(/[\d.]+ hh |at [\d.]+ /, "")}`] ??= []).push(+n.v.toFixed(2)); } } } }
+    for (const [k, v] of Object.entries(bad)) console.log(k, v.length + "x", "worst", Math.max(...v)); if (!Object.keys(bad).length) console.log("clean");
+  },
   async motion() {
     start("night"); let s = `<rect width="2640" height="2400" fill="${HO.M.wall}"/>`; const row = (r, n, f, lab) => { for (let i = 0; i < n; i++) { const x = i * 220, id = `cl${r}_${i}`; s += `<svg x="${x + 3}" y="${r * 400 + 3}" width="214" height="394" viewBox="0 0 214 394"><rect width="214" height="394" fill="${HO.M.paperD}"/>${f(i)}</svg>`; void id; } s += label(8, r * 400 + 390, lab, "#fff"); }, g = { wear: "loin", write: 1 };
     row(0, 12, (i) => hoichi("play", { x: 100, y: 95, k: 90, yaw: 14, t: i / 12, strength: 0.9 }).svg, "play, 12 fps");
@@ -53,4 +64,3 @@ export const SHEETS = {
   },
 };
 const [, , which, dest] = process.argv; if (which && process.argv[1].endsWith("ho-hoichi-proof.mjs")) { await SHEETS[which](); if (dest) copyFileSync(`${OUT}/${which}.jpg`, dest); }
-void KB; void hoichiHead;
