@@ -1,6 +1,6 @@
 // After you (Betobeto-san): MIO'S HOUSE FROM OUTSIDE (17-27, 39). E (Opus 5.6), 23 Dec 2026. Numbers = legend-bt-plan.mjs (door, hook, window, ground of every view), colours = legend-bt-look.mjs.
 // ============================== USAGE ==============================
-//   import * as HS from "./legend-bt-house.mjs";   per frame: BT.resetIds(); BT.mood("door") FIRST; const S = HS.house("FRONTH", t, { shadow, lamp: { x, y, a: 1 } });
+//   import * as HS from "./legend-bt-house.mjs";   per frame: BT.resetIds() (+ resetIds() of folklore/stock/draw.mjs: the fire takes its ids there); BT.mood("door") FIRST; const S = HS.house("FRONTH", t, { shadow, lamp: { x, y, a: 1 } });
 //   ORDER:  S.back -> who stands INSIDE the open door (Taro in 23, 25a) -> S.mid -> F's snow "back" -> everybody outside -> S.front -> F's snow "front" -> S.light -> BT.grade() BT.vignette() BT.grain(seed).   Camera: ONE <g transform="${BP.cam(...)}"> round all of it. Painted 90 px past the frame.
 //   back = night sky, the warm room behind the opening | mid = the wall with its hole, door leaf, roof, wood stack, snow man, the snow on the ground | front = falling roof snow, snow edge at the bottom | light = a warm breath (screen) near lamp and open door, never a glow ball
 //   VIEWS   FRONTH 17 | GRAB 18 | BREAK 19 | MANF 20 | HOOKL 21 | HANDS 22 | OPEN 23, 25a | SNOWF 24 | SHOUT 26 | THROUGH 27 | GOES 39.   MANF, GRAB, SNOWF are soft and dark (close people in front).
