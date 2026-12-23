@@ -1,7 +1,7 @@
 # HANDOFF: legend-santa-compana (Don't take the cross; Santa Compaña, Galicia, Spain; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: story LOCKED 13:38, look OK 13:55 (23 Dec 2026, Berlin). Voices DONE 14:13 (`vo/`, notes in `vo/VOICES.md`). HANDOFF FINAL.**
+**STATUS: DELIVERED 24 Dec 2026 ~00:20 Berlin (cover still to paint, prompt in the project files). See DELIVERY.md.**
 
 ## Where
 - Thread: T1 "Write the Don't take the cross story", 23 Dec 2026. Build branch: none yet; start `santa-compana-video` from the latest `origin/main`. `voices/santa-compana-a` + `-b` are throwaway branches, never merge them.
