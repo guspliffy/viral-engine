@@ -6,7 +6,10 @@ import { execFileSync } from "node:child_process";
 import * as TY from "../../legend-toy-look.mjs";
 import * as TP from "../../legend-toy-plan.mjs";
 import { adiHead, ADI_EXPR } from "./ty-adi-head.mjs";
-import { adi } from "./ty-adi.mjs";
+import { adi, adiAt } from "./ty-adi.mjs";
+import { makeAdi, makeMama } from "../base/people/toyol.mjs";
+import { MOVES } from "../base/moves.mjs";
+import { camera, scene } from "../base/figure.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/toyol/design/ref/";
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/toyol/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
@@ -52,6 +55,14 @@ const SHEETS = {
     put(13, "crackEye", bx(400, 960, 1080), "rain", () => { const a = adi("crackEye", { ...he("CRACK"), t: 1 }); return a.back + a.front + `<path d="M330 0H420V2300H330Z" fill="#292c34"/>` + a.hands; });
     put(14, "slip .8", bx(560, 1400, 1080), "moon", () => adi("slip", { u: .8 }).svg);
     await sheet("adi-bodies", 1800, 1560, s, +(process.env.MAX ?? 1200));
+  },
+  async base() {
+    TY.mood("soft"); const kid = makeAdi(), mom = makeMama(), w = 225, h = 400; let s = "", i = 0;
+    const put = (name, mv, t, yaw, k = 66, y = 380, x = 0) => { const f = mv.at(t); s += cell((i % 8) * w, Math.floor(i / 8) * h, w, h, scene(f.people, f.solids, camera({ x: w / 2 + x, y, k, yaw, tilt: .08 })).svg, name, null, "#6a7a72"); i++; };
+    const st = MOVES.stand({ a: kid }); for (const y of [0, 30, -45, 85, -120, 150, 180]) put("stand " + y, st, 1, y);
+    put("eat (10)", MOVES.eat({ a: kid }), 2, 25, 84, 400); put("table (32)", MOVES.table({ a: kid }), 3, 25, 84, 400); const kn = MOVES.kneel({ a: kid }); put("kneel 30", kn, 2.5, 30); put("kneel 85", kn, 2.5, 85); put("pick up (16)", MOVES.pickUp({ a: kid }), 1.6, 40); put("sit floor", MOVES.sitFloor({ a: kid }), 2.5, 35);
+    put("both hands (12)", MOVES.bothHands({ a: mom, b: kid }), 3.4, 80, 56); put("bench (12)", MOVES.bench({ a: mom, b: kid }), 3, 10, 56); put("carry (7)", MOVES.carry({ a: mom, b: kid }), 2.5, 20, 56); const hk = MOVES.hugKneel({ a: mom, b: kid }); for (const y of [90, 40, -60]) put("hugKneel " + y, hk, 3, y, 66);
+    await sheet("adi-base", 8 * w, Math.ceil(i / 8) * h, s, +(process.env.MAX ?? 1200));
   },
 };
 export { SHEETS, cell, img, lab, bust };

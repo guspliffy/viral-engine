@@ -37,3 +37,52 @@ export function makeMama(o = {}) {
   P.state = o.state ?? 0; return P;
 }
 void scallops; void lerp; void mixc; void f1;
+
+// ================================================================ ADI (B2)
+// Adi of the same film: eight, thin; big round ears, tuft, white undershirt with one patch, green and dark red checked sarong knotted at the hip, bare arms and feet, a bag of marbles on a string.
+//   makeAdi({ id = "adi", bag = true })     colours follow TY.mood(); adi.bag = true | false | 0..1 (how full) may be set at any time.   st.face = the options of adiHead (cast/ty-adi-head.mjs): { expr, look, talk, blink }; st.rim on the head.
+import * as AW from "../wardrobe.mjs";
+import { adiHead, ADI_EXPR, expression as adiExpr } from "../../cast/ty-adi-head.mjs";
+import { bag as marbleBag } from "../../cast/ty-adi.mjs";
+import { KATE_PROP as KID } from "./kate.mjs";
+const { clamp } = AW, D2R = Math.PI / 180;
+export const ADI_PROP = { ...AW.grow(KID, 0.9), head: 4.1 };
+export function makeAdi(o = {}) {
+  let P; const { M: C } = TY, prop = { ...ADI_PROP }, w1 = 0.86, SK = live({ f: () => C.skin, s: () => C.skinS, d: () => C.skinS, l: () => C.skinL }), ve = live({ f: () => C.vest, d: () => C.vestD, l: () => C.vestL }), sr = live({ f: () => C.check, d: () => C.checkD, l: () => C.check });
+  // the undershirt lies on his skin: a wide scoop in front, a flatter one at the back, armholes, two straps that run over the shoulders (edges are measured in hh from the middle line)
+  const vest = (q) => {
+    const { S, n, w, iOf } = q, i = (h) => iOf(prop.shoulder + h), wd = (z) => Math.hypot(...S.at(z).a), at = (x, z) => Math.asin(clamp(x / wd(z), 0, 1)) / D2R, fill = (a, b, i0, i1) => { const d = S.patch(a, b, i0, i1, 12, 1); return d ? `<path d="${d}" fill="${C.skin}"/>` : ""; };
+    const iA = i(-0.4), iF = i(-0.33), iB = i(-0.15), z = (i0) => (v) => lerp(i0, n, v), inn = (i0) => (v) => at(0.165 * Math.min(1, (v * 3.2) ** 0.5), z(i0)(v)), arm = (v) => at(lerp(wd(iA) * 0.97, 0.262, clamp(v * 2.1) ** 0.55), z(iA)(v)), ln = (f, i0) => vline(S, f, i0, n, INK, w * 0.8, { a: 0.05, b: 0, min: 0.02 });
+    let s = shade(S, n, C.vestD, 0.45) + folds(S, n * 0.45, C.vestD, [40, -52, 150, -140], 0.45, 0) + [1, -1].map((g) => fill(...(g > 0 ? [(v) => arm(v), (v) => 180 - arm(v)] : [(v) => arm(v) - 180, (v) => -arm(v)]), iA, n)).join("") + fill((v) => -inn(iF)(v), inn(iF), iF, n) + fill((v) => 180 - inn(iB)(v), 180, iB, n) + fill(-180, (v) => inn(iB)(v) - 180, iB, n);
+    for (const g of [-1, 1]) s += ln((v) => g * arm(v), iA) + ln((v) => g * (180 - arm(v)), iA) + ln((v) => g * inn(iF)(v), iF) + ln((v) => g * (180 - inn(iB)(v)), iB);
+    // the patch, sewn on with big stitches (his left side, low)
+    const p0 = n * 0.14, p1 = n * 0.36, d = S.patch(14, 48, p0, p1, 4, 8); if (d) { let st = ""; for (const [f, y, df, dy] of [[14, .2, 5, 0], [14, .5, 5, 0], [14, .8, 5, 0], [48, .2, 5, 0], [48, .5, 5, 0], [48, .8, 5, 0], [22, 0, 0, .1], [31, 0, 0, .1], [40, 0, 0, .1], [22, 1, 0, .1], [31, 1, 0, .1], [40, 1, 0, .1]]) { const y0 = lerp(p0, p1, y), a = S.seen(f, y0) > 0.12 && S.pt(f - df, y0 - dy * n * .35), b = a && S.pt(f + df, y0 + dy * n * .35); if (b) st += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`; } s += `<path d="${d}" fill="${C.patch}" stroke="${mixc(C.vestD, INK, 0.7)}" stroke-width="${f1(w * 0.55)}" stroke-linejoin="round"/><path d="${st}" stroke="${mixc(C.vestD, INK, 0.8)}" stroke-width="${f1(w * 0.55)}" stroke-linecap="round" fill="none"/>`; }
+    return s + hline(S, n * 0.05, mixc(C.vestD, INK, 0.3), w * 0.45);
+  };
+  const cloth = (q) => {
+    const { Q, m, w, k } = q, nc = 9, nr = 4; let a = "", b = "", r = "", l = "";
+    for (let j = 0; j < nc; j++) { const f = -180 + 360 * j / nc; a += Q.strip(f, f + 15, 0, m, 8, true); for (const e of [23, 28]) r += vline(Q, f + e, 0, m, C.checkR, w * 0.62); l += vline(Q, f + 7.5, 0, m, mixc(C.check, C.vest, 0.45), w * 0.32); }
+    for (let i = 0; i < nr; i++) { const y = m * (i + 0.12) / nr, h = m / nr; b += Q.strip(-180, 180, y, y + h * 0.36, 2, true); for (const e of [0.62, 0.76]) if (y + e * h < m) r += hline(Q, y + e * h, C.checkR, w * 0.62); l += hline(Q, y + 0.18 * h, mixc(C.check, C.vest, 0.45), w * 0.32); }
+    return `<path d="${a}" fill="${C.checkD}" opacity=".7"/><path d="${b}" fill="${C.checkD}" opacity=".7"/>` + l + r + shadeLow(Q, m, mixc(C.checkD, INK, 0.35), 0.45) + folds(Q, m, mixc(C.checkD, INK, 0.35), [-24, 60, 140, -120], 0.5) + vline(Q, (v) => -34 + 12 * v, m * 0.05, m, INK, w * 0.85) + knot(q, k);
+  };
+  // the knot at his hip: a roll and two short ends
+  const knot = ({ Q, m, w }, k) => { const f = -36, y = m * 0.12, v = Q.seen(f, y); if (v < 0.2) return ""; const p = Q.pt(f, y), X = (x, z) => `${f1(p[0] + x * k * Math.max(0.5, v))} ${f1(p[1] + z * k)}`, S = `stroke="${INK}" stroke-width="${f1(w * 0.8)}" stroke-linejoin="round"`; return `<path d="M${X(-.02, .03)}Q${X(-.1, .14)} ${X(-.13, .3)}L${X(-.03, .27)}Q${X(.0, .14)} ${X(.03, .05)}Z" fill="${C.checkD}" ${S}/><path d="M${X(.0, .03)}Q${X(.04, .16)} ${X(.02, .33)}L${X(.11, .27)}Q${X(.1, .12)} ${X(.05, .02)}Z" fill="${C.check}" ${S}/><path d="M${X(-.08, -.02)}Q${X(-.05, -.09)} ${X(.03, -.07)}Q${X(.1, -.05)} ${X(.09, .03)}Q${X(.04, .09)} ${X(-.03, .07)}Q${X(-.09, .05)} ${X(-.08, -.02)}Z" fill="${C.check}" ${S}/>`; };
+  // the bag on its string: lies on the chest, sways a little after him
+  const hung = (q) => {
+    const b = P.bag === true ? 1 : P.bag; if (!b) return {}; const { S, cam, k, w, iOf, st, n } = q, yB = iOf(prop.shoulder - 0.5), at3 = S.p3(0, yB), c = S.at(yB).c, out = AW.sub(at3, c), l = Math.hypot(...out) || 1, face = cam.z(out) / l, p = cam.px(AW.add(at3, AW.mul(out, 0.05 / l))), sw = 5 * Math.sin((st.t ?? 0) * 1.7 + 1), B = marbleBag({ x: p[0], y: p[1], k: k * 0.82, ang: sw, fill: b });
+    const side = (g) => S.line(Array.from({ length: 8 }, (_, j) => [g * lerp(24, 1, (j / 7) ** 0.8), lerp(n - 0.05, yB, j / 7)]), -0.05), rope = (L) => (L ? AW.taperLine(L, 0.026 * k + w * 0.9, { a: 0, b: 0 }) + AW.taperLine(L, 0.026 * k, { a: 0, b: 0, col: C.cord }) : ""), s = rope(side(-1)) + rope(side(1)) + B.svg;
+    return face > -0.12 ? { front: s } : { back: B.svg };
+  };
+  P = AW.person({
+    id: o.id ?? "adi", kind: "child", prop, handLen: 0.44, headSize: 0.95, skin: SK, colours: live({ vest: () => C.vest, check: () => C.check }), hangOut: 0.22, neckR: 0.108,
+    rings: AW.ringsFor(prop, [[0.1, 0.43, 0.345], [0.26, 0.425, 0.335], [0.46, 0.42, 0.32], [0.66, 0.43, 0.315, 0.01], [0.86, 0.46, 0.305, 0.01], [1, 0.45, 0.27], [1.116, 0.38, 0.21, -0.01], [1.196, 0.25, 0.17, -0.01], [1.246, 0.165, 0.15]], { w: w1, n: 16 }), waist: prop.hip + 0.3, skirtLen: 1.32,
+    faces: feelings(adiExpr("calm"), ADI_EXPR, "calm", {}, 1),
+    top: { c: ve, marks: vest },
+    skirt: { rings: AW.skirtOf([[0, 0.34, 0.28], [0.18, 0.4, 0.34], [0.5, 0.43, 0.38], [1, 0.46, 0.42]]), c: sr, marks: cloth },
+    collar: hung,
+    arm: { widths: [0.112, 0.102, 0.09, 0.072], cloth: () => SK, cuff: 0 },
+    leg: { top: { h: prop.hip + 0.12, w: 0.32, d: 0.25 }, r: [0.155, 0.112, 0.085], hem: 1 }, legC: SK, bareLegs: true, foot: { w: 0.112, h: 0.155, ankle: 0.086, shaft: 0.086, up: 0.3, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
+    head: (st, a) => adiHead({ ...a, rim: st.rim, ...(st.face ?? {}), t: st.t ?? 0, seed: 8, blink: st.face?.blink ?? 0, owner: P.id }),
+  });
+  P.bag = o.bag ?? true; return P;
+}
