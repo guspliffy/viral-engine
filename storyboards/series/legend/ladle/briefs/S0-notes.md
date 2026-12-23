@@ -9,7 +9,7 @@ Verdict: the drowned, the well, the tower, boat, sea, beach, inserts and faces a
 7. The hug (12): Grandpa kneels, her crying face shows over his shoulder; `aimCam` with yaw -130 for HIS head is P's tested value.
 8. Water always moves, also in stills of a face: at least glints or drops. Faces on a phone in daylight: lamp light on the face, eyes the brightest thing.
 9. FP.KNOCKS / FP.SCOOPS are the contract with the mix: touch the wood / dip the cup in exactly that frame. A move that needs another time: change the number THERE and say so.
-10. Voices L04, L08, L18, L22, L28 will be replaced by better takes with other lengths: hang every move on x.t0, x.t1, x.cues, x.word(), LINE.Lxx.voEnd, never on a film time, and let shot ends breathe (idle life goes on).
+10. The voices are final (23 Dec), but still hang every move on x.t0, x.t1, x.cues, x.word(), LINE.Lxx.voEnd, never on a film time, and let shot ends breathe (idle life goes on).
 
 ## STATE (true in every frame of the shot)
 | shots | water in the boat (FP.WATER) | who | good ladle | old ladle | the dead | father's hand | light |
