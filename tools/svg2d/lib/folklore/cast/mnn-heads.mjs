@@ -85,7 +85,7 @@ const NANAY = { ...COMMON, who: "nanay", skin: NSKIN, cap: NCAP, line: NLINE, sh
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, arc = where shut lids meet (+1 a happy bow, -1 a resting one), bi / bo / ba = brow inner / outer / arch lift (+ up), kn = brows drawn together,
 //   mo = mouth open, ms = corners (+ smile, - down), mw = width, mr = roundness, mx = one-sided corner, tk = how far talk opens the mouth, jw = jaw forward, sq = square crying mouth, te = upper teeth, bl = blush, iris = size, lx / ly = its own look, wet, wr = brow wrinkles, bag = hollows under the eyes ----------
-const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .25, mw: 1, mr: 0, mx: 0, sq: 0, te: 0, bl: .3, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, jw: 0, wr: 0, bag: 0, skew: 0 };
+export const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .25, mw: 1, mr: 0, mx: 0, sq: 0, te: 0, bl: .3, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, jw: 0, wr: 0, bag: 0, skew: 0 };
 export const MATEO_EXPR = {
   calm: {}, tender: { open: .66, low: .1, bi: .036, bo: -.012, ms: .72, mw: .95, ly: .55, bl: .55 }, crying: { open: .76, low: .22, bi: .074, bo: -.036, ms: .62, mw: .98, ly: .6, wet: 1, bl: .8 },
   shock: { open: 1.36, bi: .046, bo: .03, ba: .014, mo: .075, mw: .66, mr: .85, ms: -.1, iris: .74, bl: 0 }, afraid: { open: 1.26, bi: .062, bo: -.014, mo: .026, ms: -.6, mw: .8, mr: .1, iris: .8, bl: 0 },

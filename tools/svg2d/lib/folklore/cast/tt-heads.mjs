@@ -100,7 +100,7 @@ const GRAN = { ...COMMON, who: "gran", skin: GSKIN, cap: GCAP, line: GLINE, shee
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, arc = where shut lids meet (+1 a happy bow, -1 a resting one), bi / bo / ba = brow inner / outer / arch lift (+ up), kn = brows drawn together,
 //   mo = mouth open, ms = corners (+ smile, - down), mw = width, mr = roundness, mx = one-sided corner, tk = how far talk opens the mouth, sq = square crying mouth, te = teeth, bl = blush, iris = size, lx / ly = its own look, skew = one brow higher
-const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, mx: 0, sq: 0, te: 0, bl: .5, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, skew: 0 };
+export const B0 = { open: 1, low: 0, arc: -.35, bi: 0, bo: 0, ba: 0, kn: 0, mo: 0, ms: .3, mw: 1, mr: 0, mx: 0, sq: 0, te: 0, bl: .5, iris: 1, lx: 0, ly: 0, wet: 0, tk: 1, skew: 0 };
 export const MIKA_EXPR = {
   calm: {}, laugh: { open: 0, arc: 1, mo: .062, ms: 1.5, mw: 1.35, te: 1, bi: .014, bl: 1 }, listen: { open: 1.02, bi: .012, ms: .05, mw: .8, ly: .5, bl: .4 },
   terror: { open: 1.42, low: -.35, bi: .066, bo: .004, ba: .014, mo: .022, ms: -.4, mw: .56, mr: .5, iris: .66, bl: 0 }, idea: { open: 1.06, bi: .022, bo: -.006, mo: .016, ms: -.12, mw: .66, mr: .4, iris: .94, bl: .15 },

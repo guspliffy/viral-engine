@@ -6,7 +6,7 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { judge, pairJudge, popJudge } from "./legcheck.mjs";
-import { gate, parseWarns, triage } from "./limbgate.mjs";
+import { gate, parseWarns, triage, lookCells } from "./limbgate.mjs";
 import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
@@ -81,5 +81,9 @@ t("a bare shot id S5 matches the gates' S05 (and S05 still matches)", () => {
   const { rules } = parseWarns("intended S5 ARM_POP devil* burst by design here\nintended S12 LEG_POP * a framing cut here");
   const T = triage([{ id: "S05", kind: "ARM_POP", owner: "devil.R#0" }, { id: "S12", kind: "LEG_POP", owner: "girl.L#0" }, { id: "S15", kind: "ARM_POP", owner: "devil.R#0" }], rules);
   assert.equal(T.intended.length, 2); assert.equal(T.untriaged.length, 1); assert.equal(T.untriaged[0].id, "S15");
+});
+t("--look: one cell per shot + limb, at the finding's middle, all kinds in the label, in film order", () => {
+  const C = lookCells([{ id: "S2", kind: "ARM_POP", owner: "girl.R#0", t0: 4, t1: 5 }, { id: "S2", kind: "HAND_POP", owner: "girl.R#1", t0: 4.6, t1: 5 }, { id: "S1", kind: "LEG_POP", owner: "m.L", t0: 1, t1: 1 }, { id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0 }]);
+  assert.deepEqual(C, [{ t: 1, label: "S1 m.L", kinds: ["LEG_POP"] }, { t: 4.5, label: "S2 girl.R", kinds: ["ARM_POP", "HAND_POP"] }]);
 });
 console.log(`limbgate-selftest: ${ok} ok`);

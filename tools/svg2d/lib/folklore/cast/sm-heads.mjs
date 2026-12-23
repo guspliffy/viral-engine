@@ -98,7 +98,7 @@ const MOTHER = { who: "mother", skin: MOSKIN, cap: MOCAP, line: MOLINE, str: MIS
 
 // ---------- expressions. open 0..1 (0 = shut), wide = eyes torn open, bi / bo / ba = brow inner / outer / arch lift (+ up), kn = drawn together, squ = lids squeezed (creases), sm = cheeks push the lower lid up,
 //   mo = mouth open, ms = corners (+ smile), mw width, mr round, mx one-sided, pr = lips pressed in, wob = the line shivers, teeth, bl blush, iris size, lx ly = its own look, tk = how far talk opens, hang = how far a shut lid's curve hangs ----------
-const B0 = { open: 0, wide: 0, bi: 0, bo: 0, ba: 0, kn: 0, squ: 0, sm: 0, mo: 0, ms: .1, mw: 1, mr: 0, mx: 0, pr: 0, wob: 0, teeth: 0, bl: 1, iris: 1, lx: 0, ly: 0, tk: 1, hang: 1, skew: 0 };
+export const B0 = { open: 0, wide: 0, bi: 0, bo: 0, ba: 0, kn: 0, squ: 0, sm: 0, mo: 0, ms: .1, mw: 1, mr: 0, mx: 0, pr: 0, wob: 0, teeth: 0, bl: 1, iris: 1, lx: 0, ly: 0, tk: 1, hang: 1, skew: 0 };
 export const MINA_EXPR = {
   asleep: { bi: .006, bo: -.008, mo: .022, mw: .42, mr: 1, ms: -.2 }, calm: { ms: .15, mw: .8 }, listen: { bi: .03, bo: -.004, kn: .012, ms: -.3, mw: .62, skew: .5, squ: .15 },
   afraid: { bi: .062, bo: -.022, kn: .02, ms: -.75, mw: .72, mo: .012, squ: .45, wob: .5, bl: .4 }, firm: { bi: -.034, bo: .01, kn: .022, ms: -.35, mw: .78, pr: .45, squ: .35 },

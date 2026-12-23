@@ -1,0 +1,18 @@
+# Part A, shots 1-16, looked at in film sheets (2-3 fps) and in 12 fps strips of 0-1, 7-7.9, 41-45 s (CA, 22 Dec 2026)
+intended * ARM_SHORT * soft puppets with big heads (the keys' proportions): arms are 1.0-1.9 of these heads long on purpose, or cut by quilt, water, rim
+intended * LEG_SHORT inga* she kneels at the tub, seen from above: the legs fold under her gown
+intended S01 ARM_RATIO dad* the far arm goes up behind the hide, foreshortened, only the hand shows
+intended S04 ARM_RATIO mom* her forearm comes straight at us over the bed edge to the child's hair
+intended S06 ARM_RATIO mom* the hand lies on the quilt, the forearm points at us
+intended S07 ARM_RATIO mom* the same arm; it bends to her mouth and back
+intended S10 ARM_RATIO dad* the first frame of the hand coming to the cheek
+intended S12a ARM_RATIO mom* floating arm seen from above, the elbow of the bow drifts a little
+intended S12b ARM_RATIO mom* the same move as the line above
+intended S13a ARM_RATIO mom* the forearm lies over the child's head toward us (key pose of the film, again in 29)
+intended S13b ARM_RATIO * forearms on the rim / over the head, the upper arms are under water
+intended S15 ARM_RATIO mom* floating arm from above
+intended S04 HAND_IN_FACE mom* her hand strokes the hair of the head that lies at the lower edge
+intended S11 HAND_IN_FACE mom* her hand strokes the cheek
+intended S08 WRIST_BEND mom* the hand lies down over the child, soft wrist
+intended S13b ARM_POP inga* she bursts out of the water in 0.3 s, the hands are still behind the rim
+intended S13b HAND_POP inga* the same move as the line above

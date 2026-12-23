@@ -115,7 +115,7 @@ const RIBS = [
   { w: .035, k: [[[.02, -.4], [.12, -.33], [.25, -.225], [.34, -.07], [.36, .12]], [[.16, -.35], [.22, -.28], [.28, -.2], [.325, -.08], [.335, .04]], [[.26, -.4], [.29, -.36], [.32, -.31], [.34, -.27], [.35, -.24]], [[.04, -.42], [.11, -.3], [.18, -.12], [.2, .06], [.16, .3]], [[.02, -.4], [.09, -.3], [.18, -.12], [.22, .06], [.21, .3]]] }];
 
 // ---------- expressions. open = upper lid, low = lower lid pushed up, bi / bo / ba = brow inner / outer / arch lift (+ up), mo = mouth open, ms = smile, mw = width, mr = round, my = down, bl = blush, tear, lidc = lid crease, iris = iris size, lx / ly = look added ----------
-const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, mo: 0, ms: 0.35, mw: 1, mr: 0, my: 0, press: 0, bl: .5, tear: 0, iris: 1, lx: 0, ly: 0, sweat: 0 };
+export const B0 = { open: 1, low: 0, bi: 0, bo: 0, ba: 0, mo: 0, ms: 0.35, mw: 1, mr: 0, my: 0, press: 0, bl: .5, tear: 0, iris: 1, lx: 0, ly: 0, sweat: 0 };
 export const GIRL_EXPR = {
   calm: {}, wonder: { open: 1.04, bi: .01, bo: .005, mo: .062, mw: .46, mr: 1, ms: 0, bl: .8 }, puzzled: { open: 1.02, bi: .03, bo: -.016, ba: -.004, ms: -.04, mw: .46, skew: .5, bl: .7 },
   uneasy: { open: 1.04, bi: .048, bo: -.028, ba: -.008, ms: -.16, mw: .5, iris: .95 }, fear: { open: 1.22, low: -.12, bi: .06, bo: -.022, ba: -.004, mo: .05, mw: .56, mr: .85, ms: -.2, iris: .78, bl: .25 },
@@ -327,7 +327,7 @@ function mouth(m, X, talk, smile, Pf, k, girl, grey, lw, a) {
   return s;
 }
 export function girlHead(o) {
-  const h = head(o, GIRL, "girl"), H = o.hair ?? {}, r = (H.mode ?? "plaits") === "loose" ? looseHair(h.ctx, { bodyYaw: o.bodyYaw, ...H }) : plaits(h.ctx, { bodyYaw: o.bodyYaw, ...H });
+  const h = head(o, GIRL, "girl"), H = o.hair ?? {}, r = H.mode === "none" ? { back: "", under: "", front: "" } : (H.mode ?? "plaits") === "loose" ? looseHair(h.ctx, { bodyYaw: o.bodyYaw, ...H }) : plaits(h.ctx, { bodyYaw: o.bodyYaw, ...H });
   return { back: r.back, front: h.twist + r.under + h.hairCap + (r.mid ?? "") + h.ears + h.face + r.front, at: h.at };
 }
 export function kunHead(o) {

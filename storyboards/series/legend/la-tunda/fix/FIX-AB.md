@@ -1,0 +1,17 @@
+stage: fix
+# Fix pass A+B (one pass): legend-tunda-scene-a.mjs (shots 1-9, 13-16) + legend-tunda-scene-b.mjs (17-26)
+You own these two files. The film is very good; change ONLY the items below, keep everything else pixel-equal. Times = board seconds.
+Read: the two files, headers of tools/svg2d/lib/legend-tunda-scene.mjs and folklore/cast/tunda.mjs + tunda-hands.mjs + tunda-kids.mjs (arm/hand parameters), briefs/COMMON.md. Nothing else.
+1. S03 (5.4-7.7): she glides on a fixed pose: give body bob + skirt sway in time with the TOCK steps, the whisk leg lifts and lands on each step (cue), and make the star prints darker (they are hardly seen).
+2. S04 (7.7-10): Nilo blinks (eyes shut) at 8.7-8.9, in the middle of "why do you": no blink between 8.2 and 9.9.
+3. S09 (23.2-28): the filled footprints (from ~24.7) look like pale blue pills/pebbles. Make each a foot-shaped print with FLAT brown-olive water in it (dark rim kept, one small sky glint line, not a blue top half), a little larger; rings when one fills.
+4. S14 + S15 (41.4-49.4): the hand on Nilo's shoulder (screen left) = white cuff on his sleeve + brown fingers beside his own arm: reads as a bandaged extra arm. Make it read at once: her sleeve comes from behind his neck/back over the shoulder, cuff BEHIND the shoulder line, only a clear mitten hand (fingers down the front of the shirt, thumb apart) on the yellow shoulder. His own arm stays clean below. Same drawing in both shots. All three hands stay countable: comb, shoulder, the one on his other side.
+5. S14 at 41.9-42.0: Luz jumps from run to stand in one frame: 5-6 in-between frames (settle) .
+6. S17 (51.7-54.5): (a) 52.15-52.65: her tapping hand is gone / hidden behind Luz's hair while the empty cuff hangs in the air: the pointing hand must stay whole and visible, tap Luz's nose/forehead on "Uno" and lift off. (b) 52.75-54.5: the arm is a white bulge folded up over Nilo with the hand lying on his brow till the end: new path: smooth arc from Luz over to Nilo, elbow out to the side (below shoulder height), index finger taps his forehead once on "tres", then the hand draws back to hang beside his head, relaxed. (c) Nilo's screen-left sleeve sticks out sideways without a forearm: he holds Luz's hand, so draw the forearm down to her hand.
+7. S18 (56.6-56.9): Luz's pointing arm pops out of the puff sleeve bent the wrong way for 2-3 frames: raise it from below in one clean arc (upper arm, then forearm, then finger).
+8. S23 end (72-74.5): Luz is cut by the left edge: keep her whole head in frame (move the pair or the push centre), a small shrink-back when the last hands rise.
+9. S24 (74.5-77.1): lower quarter is only mud: push 1.25-1.3 on the pair + La Tunda in one frame (all nine hands still in), slow creep in. Their feet stay in frame.
+10. S26 (82-83.8): Luz's head is cut by the left edge while she laughs: shift the framing so that her whole face is in.
+11. S16/S04/S07 HAND_EDGE: a hand entering from the frame edge shows too little arm: at least half a hand length of sleeve in frame.
+CHECK ONCE: node tools/svg2d/film.mjs storyboards/series/legend/la-tunda/board.mjs /tmp/lt-fab/x --from a --to b --fps 12 --w 165 (cap images at 1190 px) for each changed spot, run several ranges at the same time; correct what fails in one go. No limbgate run (the director does it). No frame over 700 KB. No Math.random, no clock.
+Commit by path (branch la-tunda-video, git pull --rebase then push). REPORT <= 120 words: per item done / not done + why, caption y wishes.
