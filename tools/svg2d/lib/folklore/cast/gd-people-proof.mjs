@@ -19,10 +19,24 @@ export const CELLS = {
   J24: ["jakob", "bust", V.JCAVE.at.j, () => ({ wear: "night", frost: 1, expr: "happyTears", streak: 1 }), { mood: "cave" }],
   J26: ["jakob", "bust", V.JCAVE.at.j, () => ({ wear: "night", over: true, expr: "tender", pitch: 10 }), { mood: "cave" }],
   J27: ["jakob", "puts", { x: 560, y: 1050, k: 340 }, (t) => ({ u: c1(t / 0.7), rest: c1((t - 1) / 0.5) }), { mood: "cave", candle: 1 }],
+  A1: ["anna", "pillowLow", V.DOORLOW.at.a, () => ({ expr: "still" }), { mood: "lamp", mid: () => `<path d="M300 1330Q600 1240 830 1330L1160 1560V900H100Z" fill="${M.qblue}" opacity=".5"/>` }],
+  A2: ["anna", "pillowFront", V.HEADJ.at.a, () => ({ expr: "afraid" }), { mood: "lamp", back: () => box(160, 1100, 760, 500, M.linen), front: () => quilt(1790) }],
+  A3: ["anna", "top", { ...V.TOPCARD.at.a, k: 162 }, () => ({ rot: 180, expr: "smile" }), { mood: "hope", mid: () => box(270, 700, 540, 560, M.qblue) }],
+  A10: ["anna", "propped", V.FOOT.at.a, () => ({ expr: "wary" }), { mood: "cold", mid: () => quilt(1390, 1380) }],
+  A15: ["anna", "sit", V.BEDSIDE.at.a, (t) => ({ tug: 0.5 - 0.5 * Math.cos(t * 3), expr: "wary" }), { mood: "cold", mid: () => quilt(1430) }],
+  A17: ["anna", "sit", V.BEDSIDE.at.a, () => ({ baby: true, expr: "pressed" }), { mood: "cold", mid: () => quilt(1530), held: 1 }],
+  A18: ["anna", "propped", V.SIDEBED.at.a, () => ({ expr: "puzzled" }), { mood: "hope", mid: () => quilt(1390, 1380) }],
+  A29: ["anna", "pillowFront", V.FEET.at.a, () => ({ out: 1, rosy: 1, expr: "wake" }), { mood: "dawn", back: () => box(60, 960, 960, 400, M.linen), mid: () => quilt(1560) + `<ellipse cx="775" cy="1090" rx="100" ry="165" fill="${M.white}" stroke="${E.ink}" stroke-width="7"/>` }],
+  B8: ["boy", "bag", V.EAR.at.boy, (t) => ({ weigh: c1(t / 0.4), nod: c1((t - 1) / 0.6), expr: "brave" }), { mood: "past" }],
+  C5: ["baby", "fistRim", { ...V.CRADLECLOSE.at.fist, k: 480 }, () => ({}), { mood: "lamp", mid: () => "" }],
+  C7: ["baby", "cradle", V.CRADLE.at.b, (t) => ({ grab: c1((t - 0.8) / 0.4), expr: "calm" }), { mood: "past" }],
+  C16: ["baby", "cradle", V.CRADLE.at.b, () => ({ laugh: 1, wave: 1, expr: "laugh" }), { mood: "cold" }],
+  C17: ["baby", "held", V.BEDSIDE.at.b, (t) => ({ reach: c1(t / 0.6), expr: "delight" }), { mood: "cold" }],
 };
 export function cell(id, t, more = {}) {
   const [who, pose, a, f, x] = CELLS[id]; GD.mood(x.mood ?? "lamp"); const st = { ...a, t, ...f(t), ...more }, b = P[who](pose, st);
   const cd = x.candle ? `<rect x="${b.at.candle[0] - 65}" y="${b.at.candle[1] - 340}" width="130" height="660" fill="${E.flameCore}" stroke="${E.ink}" stroke-width="7"/>` : "";
+  if (x.held) { const c = P.baby("held", { ...V.BEDSIDE.at.b, t, expr: "delight" }), b2 = P.anna("sit", { ...st, seat: c.at.seat, back: c.at.back }); return { b: b2, kb: (b2.back + b2.front + b2.hands).length / 1024, svg: b2.back + b2.front + x.mid() + c.back + c.front + c.hands + b2.hands }; }
   return { b, kb: (b.back + b.front + b.hands).length / 1024, svg: (x.back?.() ?? "") + b.back + (cd ? cd + b.front : b.front) + (x.mid?.() ?? "") + b.hands + (x.front?.() ?? "") };
 }
 const BG = { lamp: "#8a6878", cold: "#565a80", hope: "#94687a", blue: "#48709a", cave: "#5a3850", dawn: "#a890a0", past: "#8a6a44" };

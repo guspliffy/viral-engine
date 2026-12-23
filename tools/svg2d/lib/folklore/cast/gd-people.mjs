@@ -3,6 +3,8 @@
 //   st = { x, y (HEAD CENTRE = the plan's anchor), k, yaw, pitch, roll, t, seed, expr, look, talk, blink, frost, rosy, streak, wear: "day" | "night", + the pose's numbers }
 import * as GD from "../../legend-gd-look.mjs";
 import { J } from "./gd-people-jakob.mjs";
+import { A } from "./gd-people-anna.mjs";
+import { B, C } from "./gd-people-small.mjs";
 import { M, E, clamp } from "./gd-people-kit.mjs";
 const HD = await import("./gd-heads.mjs").catch(() => null);
 const egg = (c, hc) => (o) => { const s = (o.yaw ?? 0) >= 0 ? 1 : -1, p = Math.abs(o.yaw ?? 0) / 90, k = o.k, b = Math.abs(o.yaw) > 100; return { back: "", front: `<g transform="translate(${o.x} ${o.y}) rotate(${o.roll ?? 0})" stroke="${E.ink}" stroke-width="${GD.n(0.016 * k)}"><ellipse rx="${0.38 * k}" ry="${0.5 * k}" fill="${hc}"/>${b ? "" : `<path d="M${-0.2 * k * s} ${-0.2 * k}L${0.34 * k * s} ${-0.25 * k}L${0.42 * k * s} ${0.1 * k}L${0.2 * k * s} ${0.5 * k}L${-0.15 * k * s} ${0.35 * k}Z" fill="${c}"/><circle cx="${(0.06 + 0.2 * p) * k * s}" cy="0" r="${0.03 * k}" fill="${E.ink}"/>`}</g>`, at: { mouth: [o.x, o.y + 0.3 * k] } }; };
@@ -17,5 +19,5 @@ function build(who, P, pose, st0) {
   return { back: h.back + (b.back ?? ""), front: (b.body ?? "") + (b.headUnder ? "" : h.front) + (b.arms ?? "") + (b.headUnder ? h.front : ""), hands: b.hands ?? "", at: { ...b.at, head: h.at }, miss: b.miss };
 }
 export const jakob = (pose, st) => build("jakob", J, pose, st);
-export const JAKOB = J;
+export const anna = (pose, st) => build("anna", A, pose, st), boy = (pose, st) => build("boy", B, pose, st), baby = (pose, st) => build("baby", C, pose, st);
 void clamp;
