@@ -79,11 +79,11 @@ S["24"] = (t, x) => {
   return K.past({ t, away, u: up * (1 - 0.35 * er(t, a0 + 1.2, a0 + 2.4)), big: lerp(1.5, 1.2, ez(away * 2)), lift: 62 * (1 - away) ** 3, drive: 0.16 + 0.84 * go, steer: 0, world: { way }, taxi: { track: way }, him: { grip: 0.15 + 0.55 * er(t, c.away - 0.15, c.away + 0.05) + 0.3 * tn, breath: 1.6 } });
 };
 
-// 25: right behind him the roots part, her lamp comes on and falls over his shoulder and cheek. He does not turn; only his eyes go to the side
+// 25: right behind him the roots part, SHE STANDS THERE, big: her lamp comes on and falls over his shoulder and cheek, the other half stays in the dark, a hand of roots feels round the curtain's edge. He does not turn; only his eyes go to the side
 S["25"] = (t, x) => {
   const c = x.cues, li = LD.flicker(t, c.light2), a = x.word("L25", "Look"), feel = er(t, c.light2 + 0.15, c.light2 + 0.45), sd = er(t, a - 0.12, a + 0.1);
-  return K.reveal({ t, part: ramp(t, c.part, c.part + 1.4), light: li, creep: 20 + (t - x.t0), talk: x.talk("L25", t), cam: push(t, x, 1.0, 1.05, [600, 760]),
-    him: { expr: expr(t, [[0, "guilt"], [c.light2 + 0.12, "torn", 0.35]]), headPitch: -7 * feel, headYaw: 2 * sd, look: [0.85 * sd, lerp(0.35, -0.1, feel) ], shrug: 0.15 + 0.5 * feel, breath: 1.2 - 0.9 * feel, sweat: 0.6, tear: 0.35 * er(t, a, x.t1) } });
+  return K.reveal({ t, grip: ramp(t, c.part + 0.55, c.part + 2.1), her: { look: [lerp(0.1, -0.35, sd), lerp(0.2, 0.75, sd)] }, part: ramp(t, c.part, c.part + 1.4), light: li, creep: 20 + (t - x.t0), talk: x.talk("L25", t), cam: push(t, x, 1.0, 1.05, [600, 760]),
+    him: { yaw: 5, expr: expr(t, [[0, "guilt"], [c.light2 + 0.12, "torn", 0.35]]), headPitch: -7 * feel, headYaw: 6 + 2 * sd, look: [0.85 * sd, lerp(0.35, -0.1, feel) ], shrug: 0.15 + 0.5 * feel, breath: 1.2 - 0.9 * feel, sweat: 0.6, tear: 0.35 * er(t, a, x.t1) } });
 };
 
 // 26: the open warm door, the cake, his girl. The engine shakes the car. From "done" on three root fingers feel in from the left
@@ -98,11 +98,11 @@ S["27"] = (t, x) => {
 
 // 28: no monster. Her arm of roots, his hand in it, the fingers close
 S["28"] = (t, x) => {
-  const c = x.cues, h = c.hold, give = keyed(t, [[x.t0, 0.42], [x.t0 + 0.1, 0.44], [h + 0.42, 1]]), close = er(t, h + 0.42, h + 1.0), so = x.word("L28", "sorry."), bl = blinkAt(t, 4);
+  const c = x.cues, h = c.hold, give = keyed(t, [[x.t0, 0.42], [x.t0 + 0.1, 0.44], [h + 0.42, 1]]), close = er(t, h + 0.42, h + 1.0), so = x.word("L28", "sorry.");
   const co = er(t, x.t0 + 0.02, x.t0 + 0.75); return K.hand({ t, u: lerp(0.3, 1, co), to: [lerp(742, 632, co), lerp(1300, 1392, co)], give, close, step: er(t, x.t0 + 0.05, h + 0.2), cam: push(t, x, 1.0, 1.1, [650, 1040]),
     woman: { expr: expr(t, [[0, "pleads"], [h + 0.45, "forgives", 0.6]]), look: [-0.35, 0.05 + 0.25 * er(t, h, h + 0.4) - 0.3 * er(t, h + 0.8, h + 1.1)], blink: blinkAt(t, 7), roll: -2 - 3 * er(t, h + 0.5, h + 1.2), pitch: 3 * er(t, h, h + 0.4) - 3 * er(t, h + 0.8, h + 1.2) },
     // HE LOOKS AT HER, from the first frame: full profile, the eye open and wet on her face; it never leaves her, only the head bows a little on "sorry"
-    him: { talk: x.talk("L28", t), headYaw: -50, expr: { name: "sorry", open: 0.98, low: 0.1, ms: -0.8 }, look: [0.7, -0.35], headPitch: -7 + 5 * er(t, so - 0.1, so + 0.3), tear: 0.3 + 0.5 * er(t, x.t0, x.t1), lit: "right", rim: E.rimWarm, warm: 0.8, wet: 0.4, blink: t < x.t0 + 0.7 || t > so ? 0 : bl } });
+    him: { talk: x.talk("L28", t), headYaw: -50, expr: { name: "sorry", open: 0.98, low: 0.1, ms: -0.8 }, look: [0.7, -0.35], headPitch: -7 + 5 * er(t, so - 0.1, so + 0.3), tear: 0.3 + 0.5 * er(t, x.t0, x.t1), lit: "right", rim: E.rimWarm, warm: 0.8, wet: 0.4, blink: 0 } });
 };
 
 // 29: the taxi alone. Its back door falls shut by itself. HOLD

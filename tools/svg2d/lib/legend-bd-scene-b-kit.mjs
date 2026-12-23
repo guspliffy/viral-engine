@@ -94,12 +94,12 @@ export function shoe(s) {
   const d = DR.driver("stand", { x: h.x, y: h.y, k: h.k, dent: [c.x, c.y], yaw: -30, headPitch: 14, t: s.t, expr: "knows", wet: 0.6, rim: E.rimWarm, blink: blinkAt(s.t, 3), ...s.him });
   return shot(s, W.back + man(d) + d.hands + W.mid + (s.grow ? s.grow() : "") + W.front + W.light);
 }
-// REVEAL (25).  part 0..1, light 0..1 her eye, talk (her roots), him
+// REVEAL (25).  part 0..1, light 0..1 her eye, grip 0..1 her hand on the curtain, talk (her roots), him
 export function reveal(s) {
-  open(s.mood ?? OUT.MOOD.REVEAL); const li = s.light ?? 1, W = OUT.outside("REVEAL", s.t, { part: s.part ?? 1, glow: li, ...s.world }), e = V.REVEAL.eye;
-  const h = LD.rootHand("reveal", { x: e.x, y: e.y, k: V.REVEAL.heads.lady.k, light: li, u: s.part ?? 1, t: s.t, creep: s.creep, talk: s.talk, beam: { to: [430, 1080], w: 330, a: 0.34 }, ...s.her });
-  const d = DR.driver("bust", { ...V.REVEAL.heads.driver, t: s.t, expr: "guilt", wet: 1, towel: "none", ride: 0, lit: "right", rim: mix(E.rimIce, E.rimWarm, li), blink: blinkAt(s.t, 3), ...s.him });
-  return shot(s, W.back + h.svg + W.mid + man(d) + d.hands + W.front + (h.light ?? "") + W.light + (s.over ?? ""));
+  open(s.mood ?? OUT.MOOD.REVEAL); const li = s.light ?? 1, H = V.REVEAL.heads, W = OUT.outside("REVEAL", s.t, { part: s.part ?? 1, glow: li, ...s.world }), e = V.REVEAL.eye;
+  const h = LD.rootHand("reveal", { x: e.x, y: e.y, k: H.lady.k, yaw: H.lady.yaw, light: li, u: s.part ?? 1, t: s.t, creep: s.creep, talk: s.talk, grip: s.grip ?? 1, hold: [560, 1130], beam: { to: [330, 1180], w: 380, a: 0.3 }, ...s.her });
+  const d = DR.driver("bust", { ...H.driver, t: s.t, expr: "guilt", wet: 1, towel: "none", ride: 0, lit: "right", rim: mix(E.rimIce, E.rimWarm, li), blink: blinkAt(s.t, 3), ...s.him });
+  return shot(s, W.back + h.svg + W.mid + h.hand + man(d) + d.hands + W.front + (h.light ?? "") + W.light + (s.over ?? ""));
 }
 // POV (26).  u 0..1 = root fingers creep in; shake [dx, dy] = what the engine does to the loose things in the car
 export function pov(s) {
