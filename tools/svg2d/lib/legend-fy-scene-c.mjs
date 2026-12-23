@@ -61,7 +61,7 @@ export function rowAcross(t, o = {}) { // o { T, look, turn, expr, m: 1 = the bl
 // she stands in the water, but the shaft leaves the boat over the rail: beyond x0 the oar is dry
 function wetRow(b, svg, w, x0, side) { const id = FY.uid("o"), c = FY.uid("k"), u = `<use href="#${id}"/>`; return `<defs><g id="${id}">${svg}</g></defs>${b.wet(u, w)}<clipPath id="${c}"><path d="${side > 0 ? `M${x0} -100H1300V2000H${x0}Z` : `M-200 -100H${x0}V2000H-200Z`}"/></clipPath><g clip-path="url(#${c})">${u}</g>`; }
 // ================================================================ ABOVE, the climax (24)
-const SCOOP24 = [[0, 0.44, 0.34, 194, 122, 26, 0], [0.12, 0.44, 0.42, 192, 130, 36, 0.6], [0.27, 0.68, 0.24, 199, 188, 34, 1], [0.41, 0.46, 0.06, 210, 252, 12, 0.95], [0.52, 0.06, 0.02, 212, 294, -30, 0.1], [0.66, 0.4, 0.06, 204, 266, -12, 0], [0.84, 0.68, 0.24, 204, 184, 15, 0]];
+const SCOOP24 = [[0, 0.44, 0.34, 194, 122, 26, 0], [0.12, 0.44, 0.42, 192, 130, 36, 0.6], [0.27, 0.55, 0.26, 199, 188, 34, 1], [0.41, 0.46, 0.06, 210, 252, 12, 0.95], [0.52, 0.06, 0.02, 212, 294, -30, 0.1], [0.66, 0.4, 0.06, 204, 266, -12, 0], [0.84, 0.55, 0.26, 204, 184, 15, 0]];
 const ARM24 = (t, dips) => ({ hand: [772, 738], from: [1165, 1290], k: 300, u: bailPhase(t, dips), keys: SCOOP24 });
 export function above(t, s) { // s { water, press, grab, n, dips, face, granFace, rock, z, at, drift, lanterns, rowT }
   const A6 = V.ABOVE.i6, sea = SEA.sea("ABOVE", t, { lanterns: s.lanterns, press: s.press }), b = BO.boat("ABOVE", t, { water: s.water, press: s.press, crack: 1, leak: 0.6, oar: false }), r = FD.ring(t, { grab: s.grab, press: 16, cord: "none", without: [5], look: [790, 700], near: 0 });
