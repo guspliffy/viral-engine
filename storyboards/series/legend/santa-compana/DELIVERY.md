@@ -2,7 +2,7 @@
 
 ## Files (project files, videos/folklore-legend/santa-compana/)
 - final/santa-compana-1.08x.mp4 (the one to post: 1080x1920, subtitles in, 90.2 s), POST-PACK.md, sound/mix-final-1x.mp3
-- cover/cover-prompt.md: ready to paint with Google's tool. The cover is NOT painted yet: Jonny's PC was off.
+- cover/santa-compana-cover.png (1080x1920, painted whole with Google's tool, second picture; both paintings and the prompt beside it).
 
 ## Left-overs, seen and judged small
 - Shot 17 (43 s): the sleeve of her spoon arm starts a little loose in front of the shawl.
