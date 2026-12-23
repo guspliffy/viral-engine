@@ -32,15 +32,13 @@ New: the strangler-fig woman (own monster), the taxi driver, his daughter, the y
 | Phase | Actual | Target |
 |---|---|---|
 | Story thread up to the lock | $6.0 | - |
-| Design wave, check, shot plan | $44.2 measured (counter's last reading) | $25 |
-| Shots (two composers), music + mix | not yet in the counter, about $15 (guess) | $35 |
-| Frame check + fix pass | about $8 (guess) | $23 |
-| Render, delivery | about $3 (guess) | $5 |
-| **Total** | **about $76** | |
+| Design wave, check, shot plan | $44.2 measured | $25 |
+| Shots, music + mix, frame check + fix pass, render, delivery | $29.7 measured | $63 |
+| **Total** | **about $80** ($73.9 build measured + $6.0 story) | |
 Design is over target: seven new things to draw, and the usage limit stopped all five designers in the middle, so they had to read everything a second time.
 Time: build go 13:59, delivery about 00:15 Berlin; about 4 h 15 of it worked, the rest was two usage-limit pauses.
 
 ## Improvement loop
 - Clip PR: #578. Ledger row: docs/LEDGER.md, 2026-12-24 legend-balete-drive.
 - On test: one check + fix run, only the director calls a limb finding meant (#546/#556). Verdict: works. The coder had passed a loose forearm in two shots, the enlarged look caught it before the render.
-- Next fix offered: a farm machine that hangs in its set-up is stopped after 6 minutes and tries again (PR #579, waits for "add them").
+- Next fix offered: a farm machine that hangs in its set-up is stopped after 5 minutes and tries again (PR #579, waits for "add them").
