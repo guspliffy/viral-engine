@@ -1,4 +1,4 @@
-// After you: F's PROOF of props, prints, storm, dog. node tools/svg2d/lib/legend-bt-props-proof.mjs props | prints | storm | dog | motion | one '<js expr>' [--out dir]
+// After you: F's PROOF of props, prints, storm, dog. node tools/svg2d/lib/legend-bt-props-proof.mjs props | belt | prints | burst | storm | dog | motion | all | one '<js expr>' [--out dir]
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import * as BT from "./legend-bt-look.mjs";
