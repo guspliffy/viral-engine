@@ -37,3 +37,6 @@ if (what === "keys") {   // the two key pictures: the same moments at the size o
   const S = await SHOTS(), T = +(arg[0] ?? 1.2); let s = ""; const put = (n, t, who, [x, y, k], mood, id) => { NB.mood(mood); resetIds(); const f = S[n].at(t), st = f.people[who], cam = P.camAt(st, [x, y, k], { yaw: S[n].view }); s += scene(f.people, f.solids, cam).svg.replaceAll('"mb', `"${id}`).replaceAll("#mb", `#${id}`); };
   put("holdMouth", T, 0, [250, 330, 250], "warm", "k1"); put("horror", 1.6, 0, [640, 310, 190], "warm", "k2"); put("hugBack", T, 0, [980, 320, 330], "warm", "k3"); save("keys", 1300, 1500, s);
 }
+if (what === "one") {   // one <move> <t> [view] : a single moment, env K, X0 Y0 = where the floor point stands
+  const S = await SHOTS(), [n, t, v] = arg, k = +(process.env.K ?? 300), W = +(process.env.W ?? 900), Hh = +(process.env.H ?? 1100); resetIds(); const f = S[n].at(+t), st = f.people[+(process.env.WHO ?? 0)], cam = P.camAt(st, [+(process.env.X0 ?? W * 0.45), +(process.env.Y0 ?? 1.1 * k), k], { yaw: v == null ? S[n].view : +v }), R = scene(f.people, f.solids, cam); console.log(R.notes.map((z) => `${z.kind} ${z.who} ${z.text}`).slice(0, 12).join(" | ")); save(arg.out ?? `one-${n}`, W, Hh, R.svg);
+}

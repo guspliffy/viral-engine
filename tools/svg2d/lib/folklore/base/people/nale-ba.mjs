@@ -191,7 +191,7 @@ function bagArt(q) {   // the cloth bag at her right hip
 const bangles = (q) => { const A = onArm(q, q.fore), w = lineW(q.k); let s = ""; for (const a of [1.7, 1.77, 1.84, 1.91]) { const L = [-1.15, -0.5, 0, 0.5, 1.15].map((v) => { const e = A(a + 0.02 * (1 - v * v), v); return e?.p; }); if (!L.every(Boolean)) continue; s += taperLine(L, 0.062 * q.k, { a: 0, b: 0 }) + taperLine(L, 0.04 * q.k, { a: 0, b: 0, col: M.mbang }) + taperLine(L.slice(1, 3), 0.013 * q.k, { col: M.mbangL }); } void w; return s; };
 export function makeMom(o = {}) {
   const prop = { ...grow(MAMA_PROP, 0.965) }, id = o.id ?? "mom", L = prop.shoulder - prop.hip;
-  const shape = [[0.0, 0.47, 0.39], [0.12, 0.44, 0.365], [0.3, 0.375, 0.3], [0.54, 0.41, 0.33, 0.02], [0.76, 0.475, 0.37, 0.04], [0.94, 0.5, 0.325, 0.01], [1.05, 0.43, 0.262, -0.01], [1.13, 0.285, 0.205, -0.02], [1.19, 0.19, 0.172, -0.01]];
+  const shape = [[0.1, 0.44, 0.365], [0.18, 0.415, 0.34], [0.3, 0.375, 0.3], [0.54, 0.41, 0.33, 0.02], [0.76, 0.475, 0.37, 0.04], [0.94, 0.5, 0.325, 0.01], [1.05, 0.43, 0.262, -0.01], [1.13, 0.285, 0.205, -0.02], [1.19, 0.19, 0.172, -0.01]];
   return lean(person({
     id, kind: "woman", prop, handLen: 0.5, headSize: 1, skin: SK, hangOut: 0.17, neckR: 0.128, rings: ringsFor(prop, shape), waist: prop.hip + 0.38, skirtLen: 3.16, nb: "mom",
     faces: feelings(B0, MOM_EXPR, "calm", {}),
