@@ -81,7 +81,7 @@ export const VIEW = {
   },
   sweep({ t = 0, turn = -1, go = 0, wall = 1, fan = null, lift = 9, spread = 0, girl = {}, dy = 0, cam }) {
     const S = WI.place("SWEEP", { t, wall, fan }), g = PG.girl("sweepOut", { t, turn, sweep: go, ...girl }), b = TL.broom(g.at.broom, { t, spread });
-    const birds = V.SWEEP.birds.map(([x, y, k], i) => grouse({ x, y, k, yaw: YAW[i], act: t > lift - 0.05 ? "liftHead" : i === 1 || i === 4 ? "look" : i === 5 && t > 0.7 ? "cluck" : "sit", at: t > lift - 0.05 ? lift + 0.02 * i : 0.8, t, seed: i + 1 }).svg).join("");
+    const birds = V.SWEEP.birds.map(([x, y, k], i) => grouse0({ x, y, k, yaw: YAW[i], act: t > lift - 0.05 ? "liftHead" : i === 1 || i === 4 ? "look" : i === 5 && t > 0.7 ? "cluck" : "sit", at: t > lift - 0.05 ? lift + 0.02 * i : 0.8, t, seed: i + 1 }).svg).map((q) => rel(q, fan == null ? 10 : 1)).join("");   // whole pixels while the snow flies over them
     void dy; return shot({ cam }, rel(S.back + g.back + S.mid + b.svg + g.hands) + birds + rel(S.front) + S.glow + S.light);
   },
   still({ t = 0, settle = 1, u = 1, cluck = 0, wind = 0.5, blow = null, girl = {}, cam }) {
@@ -97,10 +97,10 @@ export const VIEW = {
 const YAW = [30, -40, 60, -20, 45, -65, 10], KIND = ["side", "breast", "side", "breast", "wing", "side", "breast"];
 
 // the same path data written relative and short (a bird 50 KB -> about half); M C L Q Z only, everything else is left alone
-const rel = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => {
-  if (/[^MCLQZ\d\s,.\-e]/.test(d)) return m; let px = 0, py = 0, sx = 0, sy = 0, o = ""; const T = d.match(/[MCLQZ]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [], f = (v) => (v / 10).toString().replace(/^(-?)0\./, "$1."); let i = 0, c = "", last = "";
+const rel = (svg, z = 10) => svg.replace(/ d="([^"]*)"/g, (m, d) => {
+  if (/[^MCLQZ\d\s,.\-e]/.test(d)) return m; let px = 0, py = 0, sx = 0, sy = 0, o = ""; const T = d.match(/[MCLQZ]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [], f = (v) => (v / z).toString().replace(/^(-?)0\./, "$1."); let i = 0, c = "", last = "";
   const num = (a) => { let q = ""; for (const v of a) { const w = f(v); q += (q && w[0] !== "-" ? " " : "") + w; } return q; };
-  while (i < T.length) { if (/[A-Z]/.test(T[i])) { c = T[i++]; if (c === "Z") { o += "z"; last = "z"; px = sx; py = sy; continue; } } const n = c === "C" ? 6 : c === "Q" ? 4 : 2, A = []; for (let q = 0; q < n; q++) A.push(Math.round(+T[i++] * 10)); if (c === "M") { o += "M" + num(A); sx = A[0]; sy = A[1]; last = "M"; } else { const B = num(A.map((v, q) => v - (q % 2 ? py : px))), l = c.toLowerCase(); o += last === l ? (B[0] === "-" ? "" : " ") + B : l + B; last = l; } px = A[n - 2]; py = A[n - 1]; if (c === "M") c = "L"; }
+  while (i < T.length) { if (/[A-Z]/.test(T[i])) { c = T[i++]; if (c === "Z") { o += "z"; last = "z"; px = sx; py = sy; continue; } } const n = c === "C" ? 6 : c === "Q" ? 4 : 2, A = []; for (let q = 0; q < n; q++) A.push(Math.round(+T[i++] * z)); if (c === "M") { o += "M" + num(A); sx = A[0]; sy = A[1]; last = "M"; } else { const B = num(A.map((v, q) => v - (q % 2 ? py : px))), l = c.toLowerCase(); o += last === l ? (B[0] === "-" ? "" : " ") + B : l + B; last = l; } px = A[n - 2]; py = A[n - 1]; if (c === "M") c = "L"; }
   return ` d="${o}"`;
 });
 // sparks that jump when the broom lands (v = seconds since) and grey steam while the fire dies (k 0..1)

@@ -217,6 +217,7 @@ function skirtWall(st) {
   return { back: w.svg, front: "", tools: r.svg, hands: "", svg: w.svg + r.svg, at: { hook: hk, teeth: r.at.teeth } };
 }
 export function body(pose, st = {}, head = {}) {
+  HF.setLod(true);
   if (pose === "door") return door(st, head); if (pose === "stand3") return stand3(st, head); if (pose === "walk3") return walk(st, head, false); if (pose === "walk4") return walk(st, head, true);
   if (pose === "skirtWall") return skirtWall(st); if (pose === "skirtAbove") return skirtAbove(st);
   if (pose === "hemBack") { const s = CL.hemBack({ x: 640, y: 760, w: 1000, ...st }).svg; return { back: s, front: "", tools: "", hands: "", svg: s, at: {} }; }

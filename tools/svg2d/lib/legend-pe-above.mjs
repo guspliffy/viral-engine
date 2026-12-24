@@ -19,7 +19,7 @@ import * as K from "./legend-pe-house2.mjs";
 import * as HER from "./folklore/cast/pesta.mjs";
 import * as CL from "./folklore/cast/pesta-cloth.mjs";
 import { girl, FLAT } from "./folklore/cast/pe-girl.mjs";
-import { path, taper } from "./folklore/cast/pesta-face.mjs";
+import { path, taper, setLod } from "./folklore/cast/pesta-face.mjs";
 const { M, E, clamp, lerp, mix, hash, uid } = PE, R1 = (v) => Math.round(v * 10) / 10, RAD = Math.PI / 180, sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 const F = (d, c, a = 1) => (a < 0.01 ? "" : `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>`), INKED = (d, w, c) => `<path d="${d}" fill="${c}" stroke="${E.ink}" stroke-width="${w}" stroke-linejoin="round"/>`, clip = (d, s) => { const id = uid("ab"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 const h2 = (a, b = 0) => hash(a * 3.17 + b * 17.31 + 0.7), jj = (a, b, z = 1) => (h2(a, b) * 2 - 1) * z;
@@ -123,6 +123,7 @@ const GLOW = (t) => { const a = uid("gl"), b = uid("gd"), f = 1 + 0.05 * Math.si
   over: `<radialGradient id="${b}" gradientUnits="userSpaceOnUse" cx="520" cy="860" r="1240"><stop offset=".3" stop-color="${E.vig}" stop-opacity="0"/><stop offset=".66" stop-color="${E.vig}" stop-opacity=".24"/><stop offset="1" stop-color="${E.vig}" stop-opacity=".66"/></radialGradient><rect x="-60" y="-60" width="1200" height="2040" fill="url(#${b})"/>` }; };
 
 export function above(o = {}) {
+  setLod(true);
   const { t = 0, dust = 1, handle = 0.8 } = o, u = o.u ?? 0, R = rakeAt(u, t), k = FLAT.k, [hx3, hy3] = R.T[3], v = (hy3 - FLAT.y) / k;
   const S = o.strand ?? (v < FLAT.v0 - 0.05 ? 0 : v < FLAT.v1 ? 0.7 * clamp((v - FLAT.v0 + 0.05) / (FLAT.v1 - FLAT.v0 + 0.05)) : 0.7 + 0.3 * clamp((v - FLAT.v1) / 0.55)), look = o.look ?? [lerp(-0.05, 0.3, sm(-1.6, -0.2, v)) * (1 - 0.8 * sm(0.4, 1.2, v)), lerp(-0.5, 0.05, sm(-1.6, 0.6, v))];
   const g = girl("flatAbove", { t, u: o.breath ?? 1, look, strand: S, hook: S > 0 && S < 0.7 ? [hx3, hy3] : undefined, handle, dust: 1, ...(o.expr ? { expr: o.expr } : {}), rim: { side: -1, col: M.rimW, a: 0.7 } });

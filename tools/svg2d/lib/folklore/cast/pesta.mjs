@@ -20,7 +20,7 @@
 import * as PE from "../../legend-pe-look.mjs";
 import * as PL from "../../legend-pe-plan.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
-import { herHead, roll, breath, nod, dustIn, pourOut, K, inkW, path, poly, taper, fill, line, band, f1, D } from "./pesta-face.mjs";
+import { setLod, herHead, roll, breath, nod, dustIn, pourOut, K, inkW, path, poly, taper, fill, line, band, f1, D } from "./pesta-face.mjs";
 import { book, bookShut } from "./pesta-book.mjs";
 export { herHead, roll, breath, nod, dustIn, pourOut, book, bookShut, K };
 const { M, E, clamp, lerp, mix } = PE, { ease, ramp, h2, jj, sample, inked } = K;
@@ -173,5 +173,5 @@ const POSES = {
   },
 };
 export const HER_POSES = Object.keys(POSES);
-export function her(pose, st = {}, head = {}) { const hv = { faceIn: "FACE_IN", read: "BOOK", eyeRoll: "EYE_ROLL", bag: "BAG", eye: "EYE" }[pose]; if (hv && !head.neckBase) head = { ...head, owner: "her", neckAbove: 0.28 };
+export function her(pose, st = {}, head = {}) { setLod(false); const hv = { faceIn: "FACE_IN", read: "BOOK", eyeRoll: "EYE_ROLL", bag: "BAG", eye: "EYE" }[pose]; if (hv && !head.neckBase) head = { ...head, owner: "her", neckAbove: 0.28 };
   const f = POSES[pose]; if (!f) throw new Error(`her: no pose "${pose}" (have ${HER_POSES.join(", ")})`); let r = f({ t: 0, ...st }, head); const z = (q) => K.slim(q, 1); r = { ...r, back: z(r.back), front: z(r.front), hands: z(r.hands), dust: z(r.dust) }; return { ...r, svg: r.back + r.front + r.hands + r.dust }; }

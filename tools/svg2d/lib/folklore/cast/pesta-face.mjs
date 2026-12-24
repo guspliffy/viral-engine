@@ -39,6 +39,7 @@ export const line = (d, w, c, op = 1, x = "") => `<path d="${d}" fill="none" str
 // a band along a curve: half widths by w(s) (s 0..1) -> closed point list
 export function band(P, w, m = 3) { const S = P.length > 2 ? sample(P, m) : P, n = S.length, A = [], B = []; for (let i = 0; i < n; i++) { const a = S[Math.max(0, i - 1)], b = S[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, q = w(i / (n - 1)); A.push([S[i][0] - dy / l * q, S[i][1] + dx / l * q]); B.push([S[i][0] + dy / l * q, S[i][1] - dx / l * q]); } return { A, B, all: [...A, ...B.reverse()] }; }
 // an ink stroke that swells and thins: a, b = share of the width at the two ends
+export const setLod = (small) => { LOD = small; };   // every entry (body, her, above) sets it first: a frame must not depend on the frame before
 let LOD = false;   // small heads (under k 420): short thin strokes with fewer corners
 export function taper(P, w, c, op = 1, { a = 0.15, b = 0.1, mid = 0.45 } = {}) { const z = band(P, (s) => w / 2 * (s < mid ? lerp(a, 1, Math.sin(s / mid * Math.PI / 2)) : lerp(b, 1, Math.sin((1 - s) / (1 - mid) * Math.PI / 2))), LOD && w < 5 && P.length < 6 && P.length > 2 ? (P.length > 3 ? 1 : 2) : w > 9 ? 4 : P.length > 3 ? 2 : 3); return fill(poly(z.all), c, op); }
 // the same picture with relative path steps: about half the size
