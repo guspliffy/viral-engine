@@ -3,7 +3,7 @@
 //   import { whiteHand } from "./nb-ghost-hands.mjs"      (also re-exported by nb-ghost.mjs)
 //   whiteHand({ x, y (the middle of the palm; pose "hold" / "pour": the GRIP point), ang (where the fingers point: 0 = up, 90 = right, 180 = down), size (px, wrist to fingertip) or k (px per hh: size = .8 k),
 //               pose: "wipe" (back of a flat hand, fingers together) | "open" (the palm, fingers apart, `open` 0..1: 0 = closed on nothing) | "hold" (closed round a string, a handle) | "lap" (lies, relaxed) | "push" (flat, fingers a little apart) | "shoulder" (hangs over an edge) | "pour" (round a pot handle),
-//               side: 1 | -1 (thumb: 1 = at the right when the fingers point up), ink 0..1 (black smear on the palm / fingertips), rim (false = no ice rim), under 0..1 (coal light from below), press 0..1 (fingertips flatten), t })
+//               side: 1 | -1 (thumb: 1 = at the right when the fingers point up), ink 0..1 (black smear on the palm / fingertips; inkY moves it along the hand), rim (false = no ice rim), under 0..1 (coal light from below), press 0..1 (fingertips flatten), t })
 //     -> { svg, grip, wrist, tip, w } (screen px; w = width of the wrist: put an arm or a sleeve there). String(result) = svg.
 import * as NB from "../../legend-nb-look.mjs";
 import { leaf, P, S, softly, frame, inside } from "./nb-skin.mjs";
@@ -38,7 +38,7 @@ export function whiteHand(o) {
   if (grip) sep += S(th, line, lw * 0.62);
   else sep = P(sep + lf([0.17, 0.27], [0.1, 0.12], [0.2, 0.02], 0.012), line, 0.85), sep = sep;
   let ik = ""; const ia = o.ink ?? 0; if (ia > 0) {   // a wet black smear that was dragged towards the fingers: one ragged blot, a lighter one beside it, tails, a wet edge
-    const cy = palmSide ? 0.07 : -0.34, h = palmSide ? 1 : 0.6, blot = (cx, y0, rx, ry, sd2) => smoothPath(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283, r = 0.78 + 0.42 * hash(i * 2.3 + sd2) + (i % 2 ? 0.12 : -0.08); return f(cx + Math.cos(a) * rx * r, y0 + Math.sin(a) * ry * r * h); }), true, 0.7);
+    const cy = o.inkY ?? (palmSide ? 0.07 : -0.34), h = palmSide ? 1 : 0.6, blot = (cx, y0, rx, ry, sd2) => smoothPath(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283, r = 0.78 + 0.42 * hash(i * 2.3 + sd2) + (i % 2 ? 0.12 : -0.08); return f(cx + Math.cos(a) * rx * r, y0 + Math.sin(a) * ry * r * h); }), true, 0.7);
     let tail = "", wet = ""; for (let i = 0; i < 7; i++) { const x = -0.13 + i * 0.045, l = (0.1 + 0.13 * hash(i * 3.7)) * h; tail += lf([x, cy + 0.02], [x * 1.12, cy - 0.06 * h - l * 0.4], [x * 1.3 - 0.01, cy - 0.06 * h - l], 0.022 + 0.018 * hash(i * 1.9)); } for (const [x, y, l] of [[-0.09, -0.03, 0.05], [0.0, 0.05, 0.07], [0.08, 0.0, 0.045]]) wet += lf([x, cy + y], [x + l * 0.5, cy + y - 0.018], [x + l, cy + y - 0.004], 0.008);
     ik = softly({ k: z, ang: o.ang ?? 0 }, f, 0, cy, 0.24, 0.22 * h, M.inkS, 0.4 * ia) + P(blot(0.09, cy + 0.07 * h, 0.075, 0.06, 5), M.inkS, 0.55 * ia) + P(blot(-0.03, cy, 0.13, 0.095, 1) + tail, M.inkS, 0.86 * ia) + P(blot(-0.02, cy + 0.02, 0.05, 0.03, 9), D, 0.22 * ia) + P(wet, "#ffffff", 0.5 * ia);
   }
