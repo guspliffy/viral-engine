@@ -105,7 +105,7 @@ function s4(t, x) {
   const g = PP.person("guest", { x: 905, y: 640, k: 250, n: 4, yaw: -30, t: T * 0.5, legs: false, expr: "stare" }).svg, g2 = PP.person("guest", { x: 1080, y: 720, k: 235, n: 1, yaw: -44, t: T * 0.5, legs: false, expr: "sad" }).svg;
   const hu = person("FACE", "husband", { x: 520, y: 812, t: T, legs: false, light: { from: [-200, 1500], col: E.candlePool, a: 0.5 }, yaw: 10, headYaw: lerp(22, 6, so), pitch: lerp(6, 2, so), roll: lerp(0, -5, so), look: [lerp(0.9, 0.05, sm(0.1, 0.36, t)), lerp(0.1, 0, so)], expr: { from: "hard", to: "warmLie", u: so }, tear: 0.25 * so, talk: x.talk("L04", T), hands: { L: false, R: false } });
   const b = SC.bow({ x: 540, y: 1600, k: 820, wrap: false, tight: 0.55 + 0.45 * clamp(pr), col: "yellow" }), th = PP.thumb({ press: clamp(pr), t: T, x: 540, y: 1600 });
-  return cam(1.0 + 0.05 * sm(0, x.d, t), [540, 1000], R.back + g + g2 + GT.fill(GT.quad(-140, 300, 1220, 2060), INK, 0.4) + R.mid + hu.svg + R.light + b.back + th.back + b.front + th.front);
+  return cam(1.0 + 0.05 * sm(0, x.d, t), [540, 1000], R.back + g + g2 + GT.fill(GT.quad(-140, 300, 1220, 2060), INK, 0.14) + R.mid + hu.svg + R.light + b.back + th.back + b.front + th.front);
 }
 function s5(t, x) {
   const h = (n) => hit(5, x, n), T = x.t0 + t, R = RO.room("FACE", { t: T, who: "mother" }), sn = (a) => sm(a, a + 0.09, t), f = flick(T);
@@ -115,7 +115,7 @@ function s5(t, x) {
   return cam(1.0 + 0.08 * sm(0, x.d, t), [540, 880], R.back + mo.svg + R.mid + R.light + b.back + th.back + b.front + th.front);
 }
 
-const shade = (y0, y1, a, c = mix(INK, M.dark, 0.5)) => { if (a < 0.01) return ""; const [d, q] = GT.grad("l", [0, y0, 0, y1], [[0, c, 0], [1, c, a]]); return d + `<rect x="-140" y="${y0}" width="1360" height="${2100 - y0}" fill="${q}"/>`; };   // darkness from below
+const shade = (y0, y1, a, c = mix(INK, M.wallD, 0.6)) => { if (a < 0.01) return ""; const [d, q] = GT.grad("l", [0, y0, 0, y1], [[0, c, 0], [1, c, a]]); return d + `<rect x="-140" y="${y0}" width="1360" height="${2100 - y0}" fill="${q}"/>`; };   // darkness from below
 // ---------------------------------------------------------------- 6: FROM INSIDE THE COFFIN
 function s6(t, x) {
   const h = (n) => hit(6, x, n), T = x.t0 + t, B = x.framing === "B", K = V.INSIDE.people, F = [h("finger1"), h("finger2"), h("finger3")], n = B ? [1, 2, 3].reduce((q, i) => q + clamp((t - h("nail" + i)) / 0.07), 0) : 0;
@@ -129,9 +129,9 @@ function s6(t, x) {
       + PP.person("husband", { ...at(K.husband), x: 312, y: 868, k: 290, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: false, R: false } }).svg;
     if (t > h("lid") + 0.2) { const inn = 1 - sm(h("lid") + 0.2, h("stop") - 0.12, t), L = PP.liftOff({ u: t < h("stop") ? 0 : lu, hisIn: sm(h("stop"), F[0] - 0.04, t), t: T, x: Math.max(ex - 20, 112 + 900 * 0.42 - 20) + 420 * inn + 300 * gone, y: 1240 }); hands = L.front; }
   }
-  const bw = { x: 540, y: 1640, k: 640, tight: 1, wrap: false, col: "yellow" }, bow = SC.bow(bw), id = GB.uid("sl"), dk = B ? 0.6 + 0.1 * n : 0.6 * (1 - sm(0, 0.75, open)), edge = B ? 0 : lerp(150, 1010, clamp(open * 1.12)), lit = !B && dk > 0.04 ? SC.bow(bw) : null;
+  const bw = { x: 540, y: 1640, k: 640, tight: 1, wrap: false, col: "yellow" }, bow = SC.bow(bw), id = GB.uid("sl"), dk = B ? 0.5 + 0.09 * n : 0.6 * (1 - sm(0, 0.75, open)), edge = B ? 0 : lerp(150, 1010, clamp(open * 1.12)), lit = !B && dk > 0.04 ? SC.bow(bw) : null;
   const bows = `<g>${bow.back}${bow.front}</g>` + shade(1340, 1560, dk) + (lit ? `<clipPath id="${id}"><path d="M150 1300L${edge.toFixed(1)} 1300L${(edge * 1.04 - 10).toFixed(1)} 2060L${120} 2060Z"/></clipPath><g clip-path="url(#${id})">${lit.back}${lit.front}</g>` : "");
-  return cam(1.02 + 0.03 * sm(0, x.d, t), [540, 1000], R.back + ppl + hands + R.mid + R.front + bows + R.light, 0, kick);
+  return cam(1.02 + 0.03 * sm(0, x.d, t), [540, 1000], R.back + ppl + hands + R.mid + R.front + bows + (B ? GT.fill(GT.quad(-140, -140, 1220, 2060), E.candlePool, 0.022) : "") + R.light, 0, kick);
 }
 
 // ---------------------------------------------------------------- 7: THE HILL. He walks past the mother like a man who has somewhere nice to go
@@ -146,11 +146,12 @@ function s7(t, x) {
   return cam(1.04, [540, 1200], R.back + gi.svg + mo.svg + R.mid + hu.svg + R.front + R.light, -46 * pan);
 }
 
+const moonlight = (x, y, r, a) => { const [d, q] = GT.grad("r", [x, y, r, r * 1.25], [[0, E.moonRay, a], [0.6, E.moonRay, a * 0.55], [1, E.moonRay, 0]]); return d + `<rect x="-140" y="-140" width="1360" height="2200" fill="${q}" style="mix-blend-mode:screen"/>`; };   // the moon in the room: lifts the walls and floor behind her, never her
 // ---------------------------------------------------------------- 8, 9: IT STANDS IN THE ROOM. S = { t, C: claraBack options, z, mo: the mother's fists }
 const FAR = { x: 560, feet: 1330, k: 165 }, NEAR = { x: 600, feet: 1560, k: 255 };
 export function bedroom(S) {
   const R = RO.room("BED", { t: S.clock ?? 0, shadow: { x: S.C.x, feet: S.C.feet, k: S.C.k } }), c = claraBack({ pose: "stand", scarf: "yellow", ...S.C }), f = PP.fists({ open: 0, t: S.t });
-  return cam(S.z ?? 1, S.zp ?? [540, 1000], R.back + R.mid + c.svg + R.front + R.light + f.back + f.front, 0, S.dy ?? 0);
+  return cam(S.z ?? 1, S.zp ?? [540, 1000], R.back + moonlight(720, 960, 900, 0.1) + R.mid + c.svg + R.front + R.light + f.back + f.front, 0, S.dy ?? 0);
 }
 function s8(t, x) {
   const h = (n) => hit(8, x, n), T = x.t0 + t;
@@ -158,7 +159,7 @@ function s8(t, x) {
     const R = RO.room("EYE", { t: T }), op = sm(h("open") - 0.03, h("open") + 0.09, t), mo = PP.person("mother", { x: 540, y: 960, k: 900, t: T, idle: 0.4, blink: 0, wear: "night", legs: false, yaw: 0, headYaw: 4, roll: 5, expr: { from: "sleeping", to: "scared", u: op }, look: [lerp(0, -0.35, sm(0.36, 0.44, t)), lerp(0, -0.1, op)], light: { from: [1300, 500], col: E.moonRim, a: 0.4 } });
     return cam(1.0 + 0.05 * sm(0, 0.7, t), [540, 960], R.back + mo.svg + R.front + R.light);
   }
-  const v = t - h("see"), sk = sm(h("sink"), h("sink") + 0.4, t), arm = sm(h("hand"), h("catch"), t);
+  const v = t - h("see"), sk = sm(h("sink"), h("sink") + 0.4, t), ha = h("hand"), hc = h("catch"), arm = keys(t, [[ha - 0.1, 0], [ha + 0.06, 0.28], [ha + 0.36, 0.66], [hc, 1]], (a, b, q) => clamp((q - a) / (b - a)));   // slow through the wide part of the way
   return bedroom({ t: T, clock: x.t0 + h("see"), z: 1 + 0.09 * sm(0, x.d - h("see"), v), zp: [520, 900], C: { ...FAR, head: { tilt: 58 + 30 * sk + jolt(t, h("sink") + 0.36, 5, 3, 8) - 5 * sm(h("catch") - 0.05, h("catch") + 0.12, t) }, armOver: arm } });
 }
 
@@ -174,32 +175,32 @@ function s9(t, x) {
 function s10(t, x) {
   const h = (n) => hit(10, x, n), T = x.t0 + t, sink = sm(h("sink"), h("down"), t) + jolt(t, h("down"), 0.07, 3, 6), sit = sm(h("sink") - 0.12, h("down"), t), br = ["breath1", "breath2", "breath3"].reduce((q, n) => q + Math.exp(-(((t - h(n) - 0.16) / 0.15) ** 2)), 0), R = RO.room("UNDER", { t: T, sink, sit });
   const m = PP.underQuilt({ t: T, y: 1080 + 9 * br, look: [keys(t, [[0, 0], [0.5, 0], [0.58, 0.45], [h("sink"), 0.45], [h("sink") + 0.08, -0.5], [h("down"), -0.35], [h("down") + 0.1, 0]]), keys(t, [[0, -0.6], [h("down") + 0.05, -0.75], [h("down") + 0.2, -0.95]])], shut: Math.max(0, 1 - Math.abs(t - 2.42) / 0.09) });
-  return cam(1.02 + 0.012 * br + 0.04 * sm(0, x.d, t), [540, 1080], R.back + R.mid + `<g transform="${R.at.tip}">${m.back}${m.front}</g>` + R.front + R.light);
+  return cam(1.02 + 0.012 * br + 0.04 * sm(0, x.d, t), [540, 1080], R.back + R.mid + moonlight(560, 560, 900, 0.1) + `<g transform="${R.at.tip}">${m.back}${m.front}</g>` + R.front + R.light);
 }
 
 // ---------------------------------------------------------------- 11: THE STREET
 function s11(t, x) {
-  const h = (n) => hit(11, x, n), T = x.t0 + t, R = GO.outside("STREET", { t: T }), [hw, gw] = V.STREET.inWindow, la = sm(h("laugh") - 0.1, h("laugh") + 0.12, t), W = { t: T, legs: false }, go = clamp((t - h("go")) / 0.62), gx = 760 * go * go * (1.6 - 0.6 * go);
+  const h = (n) => hit(11, x, n), T = x.t0 + t, R = GO.outside("STREET", { t: T }), [hw, gw] = V.STREET.inWindow, la = sm(h("laugh") - 0.1, h("laugh") + 0.12, t), W = { t: T, legs: false }, go = clamp((t - h("go")) / 0.66), gx = 600 * go ** 1.35;
   const inside = PP.person("husband", { x: hw[0] - 6, y: hw[1] - 6, k: 122, ...W, wear: "shirt", yaw: 34, headYaw: 44, expr: { from: "smile", to: "laugh", u: la }, roll: -4 * la, shake: 0.4 * la }).svg + PP.person("girl", { x: gw[0] + 8, y: gw[1], k: 114, ...W, yaw: -34, headYaw: -44, roll: 6 * la, expr: { from: "calm", to: "laugh", u: la }, shake: 0.5 * la }).svg;
   const pat = Math.exp(-(((t - h("pat1")) / 0.09) ** 2)) + Math.exp(-(((t - h("pat2")) / 0.09) ** 2)), off = sm(h("go") - 0.22, h("go") + 0.05, t), see = sm(h("view") - 0.2, h("view") + 0.1, t);
   const mo = { who: "mother", ...at(V.STREET.people.mother), x: 300, y: 905 + 5 * pat, t: T, z: 0, yaw: 26, headYaw: lerp(42, 62, see), pitch: lerp(-8, 2, see), expr: { from: "hope", to: "startled", u: see }, look: [0.8, lerp(-0.5, 0, see)] };
-  const sh = { who: "sheriff", x: 760 + gx, y: 715, k: 300, t: T, z: 0.1, yaw: lerp(-26, 62, off), headYaw: lerp(-42, 66, off), pitch: lerp(9, 2, off), expr: "tired", look: [lerp(-0.6, 0.6, off), 0.4], talk: x.talk("L09", T), pose: go > 0 ? "walk" : "stand", step: 0.05 + go * 0.95, stride: 1.05, hands: { L: { at: [lerp(424, 700 + gx, off), lerp(1100 - 58 * (1 - clamp(pat)), 1420, off)], z: 0.8, pose: "flat", aim: [lerp(-0.8, 0.2, off), lerp(0.25, 1, off), 0.2], palm: "down", pole: [0.4, 1, 0] } } };
-  return cam(1.0 + 0.2 * sm(h("go") + 0.1, x.d, t), [620, 860], R.back + inside + R.mid + PP.group([mo]).svg + (gx < 700 ? PP.person("sheriff", { ...sh, z: undefined }).svg : "") + R.front + R.light);
+  const sh = { who: "sheriff", x: 760 + gx, y: 715, k: 300, t: T, z: 0.1, yaw: lerp(-26, 62, off), headYaw: lerp(-42, 66, off), pitch: lerp(9, 2, off), expr: "tired", look: [lerp(-0.6, 0.6, off), 0.4], talk: x.talk("L09", T), pose: go > 0 ? "walk" : "stand", step: 0.05 + go * 0.8, stride: 1.05, hands: { L: { at: [lerp(424, 700 + gx, off), lerp(1100 - 58 * (1 - clamp(pat)), 1420, off)], z: 0.8, pose: "flat", aim: [lerp(-0.8, 0.2, off), lerp(0.25, 1, off), 0.2], palm: "down", pole: [0.4, 1, 0] } } };
+  return cam(1.0 + 0.2 * sm(h("go") + 0.1, x.d, t), [620, 860], R.back + inside + R.mid + PP.group([mo]).svg + (gx < 599 ? PP.person("sheriff", { ...sh, z: undefined }).svg : "") + R.front + R.light);
 }
 
 // ---------------------------------------------------------------- 12: THE SECOND NIGHT. She sits on the bed
 function s12(t, x) {
   const h = (n) => hit(12, x, n), T = x.t0 + t, R = RO.room("BED", { t: T }), op = sm(h("open"), h("open") + 0.55, t), tu = 11 * sm(h("listen"), h("listen") + 0.3, t) + jolt(t, h("listen") + 0.28, 1.6, 3, 9);
   const c = claraBack({ ...at(V.BED.people?.sit ?? V.BED.sit), seat: V.BED.seat, scarf: "yellow", head: { turn: tu, tilt: 9 + 3 * sm(h("listen"), h("listen") + 0.4, t) } }), f = PP.fists({ open: op, t: T });
-  return cam(1.0 + 0.07 * sm(0, x.d, t), [540, 1000], R.back + R.mid + R.front + c.svg + R.light + f.back + f.front);
+  return cam(1.0 + 0.07 * sm(0, x.d, t), [540, 1000], R.back + R.mid + R.front + moonlight(720, 960, 900, 0.1) + c.svg + R.light + f.back + f.front);
 }
 
 // ---------------------------------------------------------------- 13, 14: FROM THE FRONT. Only we see it. S = { t, C: claraFront options, m: the mother behind her, grip [x, y] of the mother's hand on the shoulder }
 const MOON = { from: [-200, 500], col: E.moonRim, a: 0.4 };
 export function front(S) {
   const R = RO.room("FRONT", { t: S.t }), K = V.FRONT, c = claraFront({ ...at(K.people.clara), t: S.t, ...S.C, bow: { x: K.bow[0] + (S.dx ?? 0), y: K.bow[1], k: K.bow[2], tight: 0.7, ...(S.C?.bow ?? {}) }, x: K.people.clara[0] + (S.dx ?? 0) });
-  const m = PP.person("mother", { x: 836, y: 738, k: 262, t: S.t, wear: "night", legs: false, yaw: -22, headYaw: -34, light: MOON, expr: "laughCry", ...S.m, hands: { L: { at: S.grip, z: 1.25, pose: "grip", aim: [-0.75, 0.6, 0.2], palm: "down", pole: [0.9, 0.8, 0.2] }, R: false } });
-  return cam(S.z ?? 1, S.zp ?? [500, 1050], R.back + R.mid + m.front + c.back + c.front + (S.reach ? "" : m.hands) + (S.reach ? m.hands + S.reach(c) : "") + R.front + R.light);
+  const m = PP.person("mother", { x: 862, y: 752, k: 270, armLong: 1.1, t: S.t, wear: "night", legs: false, yaw: -22, headYaw: -34, light: MOON, expr: "laughCry", ...S.m, hands: { L: { at: S.grip, z: 1.25, pose: "grip", aim: [-0.75, 0.6, 0.2], palm: "down", pole: [0.9, 0.8, 0.2] }, R: false } });
+  return cam(S.z ?? 1, S.zp ?? [500, 1050], R.back + R.mid + m.front + c.back + c.front + m.hands + R.front + R.light);
 }
 function s13(t, x) {
   const h = (n) => hit(13, x, n), T = x.t0 + t;
@@ -211,12 +212,12 @@ function s13(t, x) {
   }
   const pu = sm(h("pull"), h("pull") + 0.12, t) - 0.6 * sm(h("pull") + 0.16, h("pull") + 0.6, t), dx = 34 * pu, fall = clamp((t - h("slip")) / 0.3), sl = fall * fall, got = sm(h("catch") - 0.02, h("catch") + 0.14, t);
   const tilt = 44 * sl - 9 * got + jolt(t, h("catch"), 5, 3, 7), ca = sm(h("slip") + 0.12, h("catch") + 0.02, t);
-  return front({ t: T, z: 1.0 + 0.05 * sm(h("catch"), x.d, t), dx, C: { head: { tilt: tilt - 5 * pu * (1 - fall), slip: [-66 * sl + 10 * got, 8 * sl] }, catch: ca, catchSide: "L", bow: { sway: 14 * jolt(t, h("pull"), 1, 1.6, 3) } }, m: { talk: x.talk("L11", T), tear: 0.8, shake: 0.4, roll: -4 }, grip: [742 + dx, 1290] });
+  return front({ t: T, z: 1.0 + 0.05 * sm(h("catch"), x.d, t), dx, C: { head: { tilt: tilt - 5 * pu * (1 - fall), slip: [-66 * sl + 10 * got, 8 * sl] }, catch: ca, catchSide: "L", bow: { sway: 14 * jolt(t, h("pull"), 1, 1.6, 3) } }, m: { talk: x.talk("L11", T), tear: 0.8, shake: 0.4, roll: -4 }, grip: [792 + dx, 1312] });
 }
 function s14(t, x) {
   const h = (n) => hit(14, x, n), T = x.t0 + t, re = sm(h("reach"), h("find"), t), cl = sm(h("close") - 0.1, h("close") + 0.2, t), tk = x.talk("L12", T), tr = 0.35 * sm(0, 0.4, t) + 0.65 * (sm(h("forget") - 0.15, h("forget") + 0.1, t));
-  const G = [742, 1290];
-  return front({ t: T, z: 1.05 + 0.13 * sm(0, x.d, t), zp: [500, 1000], C: { head: { tilt: 35 - 27 * sm(0.05, 0.75, t) + 3 * sm(h("forget") - 0.1, h("forget") + 0.4, t), slip: [-56 + 46 * sm(0.05, 0.75, t), 8 - 8 * sm(0.05, 0.75, t)], nod: 5 * sm(h("forget"), h("forget") + 0.5, t) }, catch: 1, catchSide: "L", talk: tk, tremble: tr, reachBack: re, reachSide: "R", at: { hand: [G[0] + 22, G[1] - 30 - 6 * (1 - cl)] } },
+  const G = [792, 1312];
+  return front({ t: T, z: 1.05 + 0.13 * sm(0, x.d, t), zp: [500, 1000], C: { head: { tilt: 35 - 27 * sm(0.05, 0.75, t) + 3 * sm(h("forget") - 0.1, h("forget") + 0.4, t), slip: [-56 + 46 * sm(0.05, 0.75, t), 8 - 8 * sm(0.05, 0.75, t)], nod: 5 * sm(h("forget"), h("forget") + 0.5, t) }, catch: 1, catchSide: "L", talk: tk, tremble: tr, reachBack: re, reachSide: "R", at: { hand: [G[0] + 4, G[1] + 62 + 30 * (1 - cl)] } },
     m: { headYaw: -34 + 6 * cl, roll: lerp(-4, -10, cl), pitch: 6 * cl, tear: 0.8, look: [-0.6, lerp(0, 0.6, sm(h("find"), h("find") + 0.2, t))], expr: { from: "laughCry", to: "hope", u: sm(h("find") - 0.2, h("find") + 0.4, t) } }, grip: G });
 }
 
@@ -224,9 +225,9 @@ function s14(t, x) {
 export function shop(S) {
   const t = S.t, R = GO.outside("SHOP", { t, bright: S.bright ?? 0 }), K = V.SHOP, [tx, ty] = K.throat, p = S.pull ?? 0, sw = S.sway ?? 0;
   const bow = (q) => { const b = SC.bow({ x: q.throat[0], y: q.throat[1] + 0.1 * q.k, k: 1.12 * q.k, neck: 0.19, col: "blue", tight: S.tight ?? 1, open: S.open ?? 0 }); return b.back + b.front; };
-  const mo = S.mother ? PP.person("mother", { ...at(K.people.mother), x: 292, y: 806, k: 158, t, yaw: 12, headYaw: 20, legs: false, expr: "startled", hands: { R: { at: S.fist, z: 0.9, pose: "fist", aim: [0.1, -1, 0.3], palm: "us" } }, ...S.mo }).svg : "";
-  const hx = 78 + 34 * p, g = PP.group([{ who: "girl", ...at(K.people.girl), t, z: 0, yaw: -6 + 10 * sw, headYaw: -14 + 16 * sw, roll: -4 + 4 * sw, expr: "vain", look: [-0.3, 0.2], legs: false, scarf: bow, ...S.girl, hands: { L: { at: [476 + 6 * sw, 1500], z: 0.72, pose: "cover", aim: [1, 0.35, 0.1], palm: "down", pole: [-1, 0.8, 0] }, R: { at: [540 + 6 * sw, 1488], z: 0.8, pose: "cover", aim: [-1, 0.35, 0.1], palm: "down", pole: [1, 0.8, 0] } } },
-    { who: "husband", ...at(K.people.husband), t, z: -0.62, wear: "shirt", yaw: -10, headYaw: -30, legs: false, expr: "smile", ...S.hu, hands: { L: { at: [tx - hx, ty + 52 + 6 * p], z: 0.72, pose: "grip", aim: [0.85, -0.2, 0.1], palm: "away", pole: [-1, 0.5, 0] }, R: { at: [tx + hx, ty + 52 + 6 * p], z: 0.72, pose: "grip", aim: [-0.85, -0.2, 0.1], palm: "away", pole: [1, 0.5, 0] } } }]);
+  const mo = S.mother ? PP.person("mother", { ...at(K.people.mother), x: 236, y: 742, k: 140, t, yaw: 12, headYaw: 20, legs: false, expr: "startled", hands: { R: { at: S.fist, z: 0.9, pose: "fist", aim: [0.1, -1, 0.3], palm: "us" } }, ...S.mo }).svg : "";
+  const hx = 78 + 34 * p, g = PP.group([{ who: "girl", ...at(K.people.girl), t, z: 0, yaw: -6 + 10 * sw, headYaw: -14 + 16 * sw, roll: -4 + 4 * sw, expr: "vain", look: [-0.3, 0.2], scarf: bow, ...S.girl, hands: { L: { at: [476 + 6 * sw, 1500], z: 0.72, pose: "cover", aim: [1, 0.35, 0.1], palm: "down", pole: [-1, 0.8, 0] }, R: { at: [540 + 6 * sw, 1488], z: 0.8, pose: "cover", aim: [-1, 0.35, 0.1], palm: "down", pole: [1, 0.8, 0] } } },
+    { who: "husband", ...at(K.people.husband), t, z: -0.62, wear: "shirt", yaw: -10, headYaw: -30, expr: "smile", ...S.hu, hands: Object.fromEntries([["L", -1], ["R", 1]].map(([q, g]) => [q, { at: [tx + g * hx, ty + 38 + 6 * p], z: 1.4, pose: "hold", aim: [-g * 0.9, 0.35, 0.1], palm: [0, -1, -0.3], pole: [g, 0.5, 0] }])) }]);
   return cam(S.z ?? 1, S.zp ?? [540, 1100], R.back + mo + R.mid + g.svg + R.front + R.light);
 }
 function s15(t, x) {
@@ -235,7 +236,7 @@ function s15(t, x) {
 }
 function s16(t, x) {
   const h = (n) => hit(16, x, n), T = x.t0 + t, kn = [1, 2, 3].reduce((q, i) => Math.max(q, Math.exp(-(((t - h("knock" + i)) / 0.06) ** 2))), 0), up = sm(h("knock1") - 0.5, h("knock1") - 0.15, t), lo = sm(h("look"), h("look") + 0.22, t), sm2 = sm(h("smile") - 0.1, h("smile") + 0.25, t);
-  return shop({ t: T, z: 1.0 + 0.14 * sm(0.4, x.d, t), zp: [380, 900], bright: sm(h("bright") - 0.25, h("bright") + 0.4, t), tight: 1, sway: Math.sin(t * 1.9), mother: true, fist: [lerp(330, 348, up) + 9 * kn, lerp(1010, 836, up) + 3 * kn], mo: { x: 292 + 3 * kn, expr: { from: "seeing", to: "startled", u: up }, look: [0.8, 0.2] },
+  return shop({ t: T, z: 1.0 + 0.14 * sm(0.4, x.d, t), zp: [380, 900], bright: sm(h("bright") - 0.25, h("bright") + 0.4, t), tight: 1, sway: Math.sin(t * 1.9), mother: true, fist: [lerp(318, 342, up) + 8 * kn, lerp(930, 772, up) + 3 * kn], mo: { x: 236 + 3 * kn, expr: { from: "seeing", to: "startled", u: up }, look: [0.8, 0.2] },
     girl: { expr: "vain" }, hu: { headYaw: lerp(-26, -62, lo), pitch: lerp(14, 0, lo), look: [lerp(-0.5, -0.9, sm(h("look") - 0.1, h("look"), t)), lerp(0.8, 0.1, lo)], expr: { from: "calm", to: "smile", u: sm2 } } });
 }
 

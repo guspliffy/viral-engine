@@ -15,7 +15,7 @@
 //   HAIR   one wet mass, strands and loose hairs. late: headFn(t - .15) values { turn, tilt } (ends drag behind; lag() gives it)      veil 0..1 locks across the face (default: while turning, gone at 180)      sway px      tuck 0..1
 //   light: [{ from: [x, y], col, a }] unit vector to the lamp; default from the mood ("love": candle left below, moon right)      dir 1 | -1 which way round (1 = the face comes from SCREEN LEFT, same turn as in shot 1)
 //   at { head, handL, handR, hand, wristL.., shoulderL, shoulderR, neck, back, side, base, hem, footL, footR, crown, chin, cheekL, cheekR }
-// claraFront({ x, y, k, head, bow, ... }) -> { back, front, svg, at }      13B, 14, 17A, 18, 22, 23 and the coffin (1, 2). ORDER: mother's body, C.back, C.front, mother's hands.
+// claraFront({ x, y, k, head, bow, ... }) -> { back, front, svg, at }      13B, 14, 17A, 18, 22, 23 and the coffin (1, 2). ORDER: mother's body, C.back, C.front, mother's hands. (C.front = C.under + C.over: over = only the raised hands, so the mother's hand can lie between, 14)
 //   mask 0..1 (default 1: black shadow + hair down to below the nose: HER EYES ARE NEVER SEEN; coffin: 0)      veil (default = mask)      lie 0..1 (coffin: hair on the pillow)      talk, tremble 0..1 + t (lips)
 //   bow: { x, y, k, tight, open, col, pull } like SC.bow (GP bow); null = bare      wring 0..1 (default .15 with bow, .75 bare)      marks 0..1 (default: hidden under the scarf until it opens)
 //   HANDS  catch 0..1 (hand flies up, palm under the jaw on the falling side, mouth stays free, half of the hair leaves the face, 13B)      chinUp 0..1 (two fingers push the chin, 17A)      grab 0..1 (both hands, 18)      reachBack 0..1 (hand over her own shoulder to at.hand, 14)      hands: "lap" | "none" (coffin)
@@ -85,6 +85,6 @@ export function claraFront(o = {}) {
   void clip; void poly;
   const headS = o.onlyNeck ? "" : H.front, back = (o.onlyNeck ? "" : H.back) + bo.back, front = body + hands.low + n1 + (o.onlyNeck ? "" : dk) + laps + (h.nod < -25 ? headS + bo.front : bo.front.length && (bw.over ?? false) ? headS + bo.front : headS + bo.front) + hands.front;
   Object.assign(at, H.at, bo.at, { head: N.head, mouth: H.px(0, .3), neck: N.at(.45, 0), shoulderL: B(-.55, 1.2), shoulderR: B(.55, 1.2) }); at.hand = at["hand" + (J.reachBack > 0 ? sideOf.reachBack : J.catch > 0 ? sideOf.catch : "R")];
-  return { back: wrap(back), front: wrap(front), svg: wrap(back + front), at, head: H, neck: N, bow: bo };
+  return { back: wrap(back), front: wrap(front), svg: wrap(back + front), get under() { return wrap(front.slice(0, front.length - hands.front.length)); }, get over() { return wrap(hands.front); }, at, head: H, neck: N, bow: bo };
 }
 export const neckBare = (o = {}) => { const k = o.k ?? 640, r = claraFront({ ...o, x: o.x ?? 540, y: (o.y ?? 1010) - .74 * k, k, bow: null, wring: o.wring ?? .75, hands: "none" }); return { svg: r.svg, at: r.at }; };
