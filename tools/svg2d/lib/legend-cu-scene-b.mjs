@@ -191,7 +191,7 @@ function shot21(t, x) {
 function shadows21(t, x, q) {
   const door = lin(q, -0.05, 1.15), glow = 1, R = room("SHADOWS", { t, candle: 0, rain: 0, door, glow }), v = V.SHADOWS, up = seg(q, 2.0, 2.42), meet = [548, 1000];
   const big = it("shadow", { t, x: v.tall[0] + 40, y: v.tall[1] + 8, k: 0.98, reach: lin(q, 1.65, 2.3), to: [meet[0] + 26, meet[1] - 6] }), small = PP.childShadow({ x: v.small[0] - 26, y: v.small[1] + 8, h: 470, hand: meet, t, u: up, col: mix(E.hole, E.emberD, 0.14), a: 0.88 });
-  const h = PP.person("hunter", { ...P3("SHADOWS", "hunter"), t, pose: "sitSleep", hat: false, wet: 0.3, drips: false, expr: "asleep", light: { from: [700, 900], col: "#ff9440", a: 0.2 * door } });
+  const at = P3("SHADOWS", "hunter"), h = PP.person("hunter", { ...at, y: at.y + 22, t, pose: "sitSleep", hat: false, wet: 0.3, drips: false, expr: "asleep", light: { from: [700, 900], col: "#ff9440", a: 0.2 * door } });
   return push(1 + 0.05 * lin(q, 0, 3), [560, 960], R.back + (R.at.lightD ? clip(R.at.lightD, small.svg + big.svg) : "") + h.svg + R.bed + R.front + R.light);
 }
 // ================================================================ 22 the empty bed

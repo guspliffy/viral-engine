@@ -244,7 +244,7 @@ function s14(t, x) {
 // ================================================================ SEARCH 15A, near 15B
 const K15 = (x) => { const q = w8(x); return { left: q.w("L16", 0), right: q.w("L16", 1), nobody: q.at("L17"), missed: q.w("L17", 9) }; };
 function s15a(t, x) {
-  const s = x.s, k = K15(x), L = x.f1 - x.f0, sweep = tk(s, [[0, -0.3], [k.left + 0.06, -1], [k.right - 0.14, -0.9], [k.right + 0.24, 0.78], [k.nobody - 0.05, 0.66], [k.nobody + 0.62, -1], [Math.max(k.nobody + 0.9, L), 0.2]]), crawl = seg(s, k.nobody + 0.1, k.nobody + 0.85), rock = Math.sin(Math.PI * crawl);
+  const s = x.s, k = K15(x), L = x.f1 - x.f0, sweep = tk(s, [[0, -0.3], [k.left + 0.06, -1], [k.right - 0.14, -0.9], [k.right + 0.24, 0.5], [k.nobody - 0.05, 0.4], [k.nobody + 0.62, -1], [Math.max(k.nobody + 0.9, L), 0.2]]), crawl = seg(s, k.nobody + 0.1, k.nobody + 0.85), rock = Math.sin(Math.PI * crawl);
   const [hx, hy, kk] = V.SEARCH.people.hunter, lampAt = [hx - 208 + 172 * sweep - 40 * crawl, 1236 - 74 * sweep * sweep + 26 * Math.max(0, sweep)], zoom = 1.12 + 0.05 * ease(s / L);   // the lantern swings in a wide low bow over the mud
   const m = man({ x: hx + 34 * sweep - 52 * crawl, y: hy + 12 * crawl - 8 * rock, k: kk, pose: "allFours", step: 0.5 * crawl, t, hat: false, yaw: -52, bow: -16 + 3 * rock, lean: 3 * sweep, gun: "back", belt: true, headYaw: -22 + 62 * sweep, pitch: 10, look: [sweep, 0.6], expr: "search", talk: x.talk("L16", t), lantern: { lit: 1, tilt: 7 * Math.cos(s * 5.5) }, hands: { L: { at: lampAt, z: 1.1, pose: "grip", aim: [-0.4, 0.4, 0.6], palm: "down", pole: [0.2, 1, -0.2] } }, light: { from: [200, 1200], col: LAMP, a: 0.42 } });
   const R = F.forest("SEARCH", { t, lamp: { at: m.at.flame, r: 900, a: 1 }, lampY: 1500 });
@@ -265,9 +265,9 @@ function s16(t, x) {
   const p = print("it", { cam, pos: [-0.15, 0], toes: 122, foot: "R", glow: 1, t, deep: true }), bl = [lerp(p.at.ball[0], p.at.heel[0], 0.25), lerp(p.at.ball[1], p.at.heel[1], 0.25)];
   const m = man({ x: hx, y: hy - 26 * up, k: kk, pose: "allFours", yaw: -8, headYaw: lerp(-14, -34, Math.max(0.35 * along, up)), pitch: lerp(20, -8, up), roll: -4 * up, hat: false, t, gun: "back", belt: true, step: 0, expr: ex(s, [[0, "search"], [k.toes, "listen", 0.3], [k.came, "dread", 0.35]]), look: tk(s, [[0, [-0.15, 1]], [k.toes, [-0.15, 1]], [k.came - 0.1, [-0.75, 0.55]], [x.d - 0.15, [-0.85, -0.7]]]), blink: Math.max(0, 1 - Math.abs(s - 0.5) / 0.09), light: { from: [900, 1500], col: LAMP, a: 0.3 }, rim: E.flameO,
     hands: { R: { at: [806, 1640], z: 1.35, pose: "flat", aim: [-0.15, 0.5, 0.8], palm: "down", swing: 12, over: false } } });
-  const lan = CO.lantern({ x: 968, y: 1330, k: 232, lit: 1, t });   // it stands on the mud beside his planted hand
+  const lan = CO.lantern({ x: 990, y: 1424, k: 232, lit: 1, t });   // it stands on the mud beside his planted hand
   const R = F.forest("TOES", { t, lamp: { at: [950, 1520], r: 760, a: 0.9 }, fire: { at: [430, 1300], r: 560, a: 0.4 } });
-  return push(1 + 0.07 * ease(x.u), [hx - 40, hy], R.back + R.ground + shade(hx, 1240, 420, 70, 0.5) + m.svg + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 74, ang: 122, glow: 1, t }).svg + p.smoke + shade(968, 1642, 124, 24, 0.5) + lan.svg + halo(lan.at.flame, 300, 0.45) + R.front + R.light);
+  return push(1 + 0.07 * ease(x.u), [hx - 40, hy], R.back + R.ground + shade(hx, 1240, 420, 70, 0.5) + m.svg + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 74, ang: 122, glow: 1, t }).svg + p.smoke + shade(990, 1736, 124, 24, 0.5) + lan.svg + halo(lan.at.flame, 300, 0.45) + R.front + R.light);
 }
 
 // ================================================================ the film
