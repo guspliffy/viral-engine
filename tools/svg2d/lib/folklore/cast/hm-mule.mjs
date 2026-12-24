@@ -18,7 +18,7 @@
 // ===================================================================
 import * as HM from "../../legend-hm-look.mjs";
 import * as HP from "../../legend-hm-plan.mjs";
-import { sm, add, sub, unit, breathAt, sobAt, f1 } from "./hm-mule-kit.mjs";
+import { precision, sm, add, sub, unit, breathAt, sobAt, f1 } from "./hm-mule-kit.mjs";
 import { drawFront, O0, K0 } from "./hm-mule-front.mjs";
 import { drawFar, gaitFeet } from "./hm-mule-far.mjs";
 import { drawSide } from "./hm-mule-side.mjs";
@@ -34,7 +34,7 @@ export function state(o) {
 }
 const wrap = (s, T) => (s ? `<g transform="${T}">${s}</g>` : "");
 export function mule(o = {}) {
-  const S = state(o), { x = 540, y = 1500, k = 170, view = "front" } = o; S.det = o.detail ?? (k < 70 ? 0.2 : k < 100 ? 0.45 : view === "side" ? 0.62 : 1);
+  const S = state(o), { x = 540, y = 1500, k = 170, view = "front" } = o; S.det = o.detail ?? (k < 70 ? 0.2 : k < 100 ? 0.45 : view === "side" ? 0.5 : 1);
   if (view === "side") {
     const sc = k / K0, d = (o.dir ?? 1) > 0 ? -1 : 1, T = `matrix(${Math.round(sc * d * 1e4) / 1e4} 0 0 ${Math.round(sc * 1e4) / 1e4} ${f1(x)} ${f1(y)})`, L = (p) => [(p[0] - x) / (sc * d), (p[1] - y) / sc], U = (p) => [p[0] * sc * d + x, p[1] * sc + y], hk = o.hooves ? Object.fromEntries(Object.entries(o.hooves).map(([q, h]) => { const p = h.x !== undefined || h.y !== undefined ? L([h.x ?? x, h.y ?? y]) : null; return [q, { ...h, x: p?.[0], y: p?.[1] }]; })) : null;
     return pack(drawSide(S, { ...o, sc, hole: o.hole ? L(o.hole) : null, aim: o.aim ? [o.aim[0] * d, o.aim[1]] : null, bend: o.bend ? L(o.bend) : null, bar: o.bar ? L(o.bar) : null, bAng: o.bAng !== undefined ? o.bAng * d : undefined, hooves: hk }), S, T, U);
@@ -62,8 +62,8 @@ const lightOf = (S, at) => ({ at, a: clamp(S.g * 0.8), col: mix(E.glow, E.cream,
 export function holeNear(o = {}) { const S = state(o); S.det = 1; const r = nearHole(S, { x: 540, y: 640, k: 460, ...o }); return { ...r, light: lightOf(S, r.at.mid) }; }
 export function hoofNear(o = {}) { const S = state({ breath: 0.2, ...o }); return nearHoof(S, { x: 540, y: 1400, k: 330, ...o }); }
 export function flankPass(o = {}) {
-  const u = o.u ?? 0.5, t = o.t ?? u * 0.9, k = o.k ?? 235, sc = k / K0, y = o.y ?? 1700, x = lerp(-1180 * sc, 1080 + 1060 * sc, u), S = state({ breath: 0.5, seen: 0.15, ...o, t }); S.det = o.detail ?? 0.55;
-  const T = `matrix(${Math.round(-sc * 1e4) / 1e4} 0 0 ${Math.round(sc * 1e4) / 1e4} ${f1(x)} ${f1(y)})`, U = (p) => [x - p[0] * sc, p[1] * sc + y], r = pack(drawSide(S, { gait: "gallop", phase: o.phase ?? u * 0.9 * 2.2, sc, view0: [(x - 1080) / sc - 20, x / sc + 20], sparks: true }), S, T, U);
+  const u = o.u ?? 0.5, t = o.t ?? u * 0.9, k = o.k ?? 235, sc = k / K0, y = o.y ?? 1700, x = lerp(-1180 * sc, 1080 + 1060 * sc, u), S = state({ breath: 0.5, seen: 0.15, ...o, t }); S.det = o.detail ?? 0.5;
+  const T = `matrix(${Math.round(-sc * 1e4) / 1e4} 0 0 ${Math.round(sc * 1e4) / 1e4} ${f1(x)} ${f1(y)})`, U = (p) => [x - p[0] * sc, p[1] * sc + y], p0 = precision(1), r = pack(drawSide(S, { gait: "gallop", phase: o.phase ?? u * 0.9 * 2.2, sc, view0: [(x - 1080) / sc - 20, x / sc + 20], sparks: true }), S, T, U); precision(p0);
   return { ...r, x, gust: sm(0.2, 0.5, u) * (1 - sm(0.75, 1.3, u)) };
 }
 export function muleShot(name, st = {}) {

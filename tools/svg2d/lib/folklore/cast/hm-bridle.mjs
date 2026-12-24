@@ -42,11 +42,11 @@ export function bridle(o = {}) {
   return { svg: st + b, bar: b, strapsSvg: st, at };
 }
 export function scar({ x = 540, y = 1000, k = 300, ang = 0, fresh = 0, ring = "R", skin = null } = {}) {
-  const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), sd = ring === "L" ? -1 : 1, L = (u, v) => [x + (u * sd * c - v * s) * k, y + (u * sd * s + v * c) * k], f = clamp(fresh), base = mix(mix(E.scar, skin ?? E.scarL, 0.22), E.flameR, 0.4 * f), hi = mix(E.scarL, E.emberL, 0.55 * f), dk = mix(mix(E.scar, E.burnD, 0.35), E.flameD, 0.5 * f), hal = mix(skin ?? E.scarL, E.scar, 0.4 + 0.2 * f), cc = L(0.5 + RO, 0), r = RR * k, w = k * 0.062;
+  const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), sd = ring === "L" ? -1 : 1, L = (u, v) => [x + (u * sd * c - v * s) * k, y + (u * sd * s + v * c) * k], f = clamp(fresh), base = mix(mix(E.scar, skin ?? E.scarL, 0.12), E.flameR, 0.35 * f), hi = mix(E.scarL, E.emberL, 0.55 * f), dk = mix(mix(E.scar, E.burnD, 0.35), E.flameD, 0.5 * f), hal = mix(skin ?? E.scarL, E.scar, 0.4 + 0.2 * f), cc = L(0.5 + RO, 0), r = RR * k, w = k * 0.062;
   const jag = (i, a) => a * (rnd(i, 3) - 0.5), up = [], lo = []; for (let i = 0; i <= 12; i++) { const u = -0.5 + 0.99 * i / 12, h = u > 0.41 ? FER * 1.08 : BAR * 1.25; up.push(L(u, -h + jag(i, 0.016))); lo.push(L(u, h + jag(i + 20, 0.016))); }
   const dB = path([...up, ...lo.reverse()]), rr = (R0, j) => path(Array.from({ length: 16 }, (_, i) => { const a = TAU * i / 16, q = R0 + jag(i + j, k * 0.012); return [cc[0] + Math.cos(a) * q, cc[1] + Math.sin(a) * q]; })), dR = rr(r, 1);
   let out = line(dB + dR, k * 0.075, hal, 0.55) + line(dR, w, dk) + fill(dB, dk) + line(dR, w * 0.62, base) + fill(path([...up.map((p, i) => lerp2(p, lo[12 - i], 0.16)), ...lo.map((p, i) => lerp2(p, up[12 - i], 0.16))]), base);
-  let g = ""; for (let i = 0; i < 9; i++) { const u = -0.44 + 0.095 * i; g += tapeD([L(u, -0.02 + jag(i, 0.02)), L(u + 0.03, 0.0), L(u + 0.055, 0.022 + jag(i + 4, 0.02))], k * 0.012); }
+  let g = ""; for (let i = 0; i < 5; i++) { const u = -0.42 + 0.17 * i + 0.05 * rnd(i, 6); g += tapeD([L(u, -0.02 + jag(i, 0.02)), L(u + 0.05, 0.006), L(u + 0.1, 0.018 + jag(i + 4, 0.02))], k * 0.012); }
   out += fill(g, hi, 0.75) + tape([L(-0.46, -0.03), L(-0.1, -0.036), L(0.36, -0.03)], k * 0.013, hi, 0.2, 0.2) + tape(Array.from({ length: 7 }, (_, i) => { const a = 3.4 + 1.9 * i / 6; return [cc[0] + Math.cos(a) * r, cc[1] + Math.sin(a) * r]; }), k * 0.016, hi, 0.2, 0.1) + tape(Array.from({ length: 5 }, (_, i) => { const a = 0.4 + 1.2 * i / 4; return [cc[0] + Math.cos(a) * r, cc[1] + Math.sin(a) * r]; }), k * 0.012, hi, 0.2, 0.1);
   return out;
 }

@@ -53,7 +53,7 @@ export function ik(A, B, l1, l2, side) {
   return [A[0] + e[0] * x - e[1] * h * side, A[1] + e[1] * x + e[0] * h * side];
 }
 // hide colours (from the picture): base, dark plane, light plane
-export const HIDE = { b: mix(E.hide, E.hideL, 0.5), s: mix(E.hideD, E.hide, 0.4), l: E.hideL, ll: mix(E.hideL, E.bone, 0.6), far: mix(E.hideD, E.hide, 0.6), farL: mix(E.hide, E.hideL, 0.15) };
+export const HIDE = { b: mix(mix(E.hide, E.hideL, 0.62), E.bone, 0.12), s: mix(E.hideD, E.hide, 0.5), l: mix(E.hideL, E.bone, 0.25), ll: mix(E.hideL, E.bone, 0.85), far: mix(E.hideD, E.hide, 0.6), farL: mix(E.hide, E.hideL, 0.15) };
 // one painted part. st: { lw ink width, g fire light 0..1.3, mo moon 0..1, det 0..1, tone: HIDE-like, seed }
 export function piece(P, m, st) {
   const lw = st.lw, T = st.tone ?? HIDE, det = st.det ?? 1, M = (a) => a.map(m), d = path(M(P.o)), id = uid("p"); let s = "";
@@ -85,25 +85,25 @@ const lick = (p, e, l, w, c = 0.25) => { const n = [-e[1], e[0]]; return path([[
 export function jet(o) {
   const { at, w, t = 0, seen = 0, seed = 1, det = 1, rise = 0, dim = 0 } = o, L = o.len, A = unit(o.aim), N = [-A[1], A[0]], amp = (o.amp ?? 1) * (1 - 0.75 * seen); if (L < w * 0.12) return { svg: "", tip: at, mid: at };
   let B = [0, 0]; if (o.bend) { const q = sub(o.bend, at), l = len(q) || 1; B = [(q[0] / l - A[0]) * L * 0.75, (q[1] / l - A[1]) * L * 0.75]; }
-  const v1 = 1.15 + 0.9 * seen, sp = (s, dw = 0) => { const lat = L * 0.05 * amp * s * Math.sin(TAU * (1.05 * s - t * v1) + seed) + L * 0.028 * amp * s * Math.sin(TAU * (2.3 * s - t * v1 * 1.7) + seed * 2); return [at[0] + A[0] * L * s + B[0] * s * s + N[0] * (lat + dw), at[1] + A[1] * L * s + B[1] * s * s + N[1] * (lat + dw) - rise * s * s]; };
-  const prof = (s, tip) => { const q = clamp(s / tip); return (q < 0.12 ? 0.94 + 0.5 * q : 1 - 0.1 * (q - 0.12)) * Math.pow(1 - Math.pow(q, 2.6 + 1.6 * seen), 0.9) * lerp(1, 0.72 + 0.28 * (1 - q), 1 - seen * 0.5); };
+  const v1 = 1.15 + 0.9 * seen, sp = (s, dw = 0) => { const lat = L * 0.06 * amp * s * Math.sin(TAU * (1.05 * s - t * v1) + seed) + L * 0.028 * amp * s * Math.sin(TAU * (2.3 * s - t * v1 * 1.7) + seed * 2); return [at[0] + A[0] * L * s + B[0] * s * s + N[0] * (lat + dw), at[1] + A[1] * L * s + B[1] * s * s + N[1] * (lat + dw) - rise * s * s]; };
+  const prof = (s, tip) => { const q = clamp(s / tip); return (q < 0.12 ? 0.94 + 0.5 * q : 1 - 0.1 * (q - 0.12)) * Math.pow(1 - Math.pow(q, 2.6 + 1.6 * seen), 0.9) * lerp(1, 0.72 + 0.28 * (1 - q), 1 - seen * 0.5) * (1 + 0.6 * (1 - seen) * Math.pow(1 - clamp(s / 0.22), 2)); };
   const layer = (wk, tip, nT, hk, ph, wob0) => {
-    const W = (s) => w * wk * prof(s, tip) * (1 + 0.1 * amp * Math.sin(TAU * (s * 3.1 - t * 1.6) + ph * 5)), shapes = [], K = 11, l = [], r = [];
+    const W = (s) => w * wk * prof(s, tip) * (1 + 0.1 * amp * Math.sin(TAU * (s * 3.1 - t * 1.6) + ph * 5)), shapes = [], K = 13, l = [], r = [];
     for (let i = 0; i <= K; i++) { const s = tip * i / K, h = W(s); if (i < K) { l.push(sp(s, h)); r.push(sp(s, -h * (1 + wob0 * Math.sin(s * 9 + ph)))); } } l[0][2] = r[0][2] = 0; const st0 = sp(0), up0 = w * wk * 0.5;
     shapes.push(path([[st0[0] - A[0] * up0, st0[1] - A[1] * up0], ...l, [...sp(tip), 1], ...r.reverse()]));
     for (const sd of [1, -1]) for (let i = 0; i < nT; i++) {
-      const u = frac(i / nT + t * (0.72 + 0.5 * seen) + (sd > 0 ? 0 : 0.5 / nT) + ph + seed * 0.13), e = Math.pow(Math.sin(Math.PI * u), 0.7), s = tip * (0.1 + 0.8 * u), lt = tip * (0.2 + 0.05 * Math.sin(i * 7 + ph)) * e, b = W(s), b2 = W(Math.min(tip, s + lt * 0.4)), h = w * hk * e * (0.8 + 0.35 * rnd(i, sd + ph)) * (1 - 0.65 * seen) * (0.7 + 0.3 * amp) * (1 - 0.35 * u); if (e < 0.08) continue;
+      const u = frac(i / nT + t * (0.72 + 0.5 * seen) + (sd > 0 ? 0 : 0.5 / nT) + ph + seed * 0.13), e = Math.pow(Math.sin(Math.PI * u), 0.7), s = tip * (0.1 + 0.8 * u), lt = tip * (0.185 + 0.035 * Math.sin(i * 7 + ph)) * e, b = W(s), b2 = W(Math.min(tip, s + lt * 0.4)), h = w * hk * e * (0.8 + 0.35 * rnd(i, sd + ph)) * (1 - 0.65 * seen) * (0.7 + 0.3 * amp) * (1 - 0.35 * u); if (e < 0.08) continue;
       const q = (ds, v) => sp(Math.max(0, s + ds * lt), sd * v), b3 = W(Math.min(tip, s + lt * 0.75));
-      const tp = [q(-1.3, b * 0.3), q(-0.8, b * 0.98), q(-0.3, b + h * 0.42), q(0.15, b + h * 0.86), q(0.52, b + h * 1.0), [...q(1.0, b + h * 1.0), 1], q(0.66, b + h * 0.6), q(0.44, b + h * 0.24), q(0.46, b2 * 0.94), q(0.7, b2 * 0.8), q(1.1, b3 * 0.5), q(0.2, b2 * 0.1)]; shapes.push(path(sd > 0 ? tp : tp.reverse()));
+      const tp = [q(-1.5, b * 0.4), q(-1.0, b * 0.97), q(-0.5, b + h * 0.2), q(-0.1, b + h * 0.66), q(0.25, b + h * 0.95), q(0.62, b + h * 1.02), [...q(1.05, b + h * 1.12), 1], q(0.84, b + h * 0.8), q(0.6, b + h * 0.68), q(0.44, b + h * 0.44), q(0.47, b + h * 0.14), q(0.68, b2 * 0.97), q(1.0, b3 * 0.7), q(0.4, b2 * 0.1)]; shapes.push(path(sd > 0 ? tp : tp.reverse()));
     }
     return shapes.join("");
   };
   const D = clamp(dim), cR = mix(mix(E.flameR, E.flame, 0.75 * seen), E.flameD, D), cO = mix(mix(E.flame, E.cream, 0.75 * seen), E.flameR, D), cC = mix(mix(E.cream, E.core, 0.4 + 0.6 * seen), E.flame, D), cL = mix(E.emberL, E.flameR, D);
-  const dR = layer(0.68, 1, 5, 0.58, 0, 0.05), dO = layer(0.54, 0.88, 4, 0.32, 0.37, 0.12), dC = layer(0.27 + 0.33 * seen, 0.68 + 0.2 * seen, 4, 0.27, 0.71, 0.2);
+  const dR = layer(0.52 + 0.14 * seen, 1, 4, 0.66, 0, 0.05), dO = layer(0.45 + 0.13 * seen, 0.9, 4, 0.42, 0.06, 0.12), dC = layer(0.24 + 0.36 * seen, 0.72 + 0.2 * seen, 4, 0.36, 0.58, 0.2);
   let s = line(dR, Math.max(3, w * 0.085), cL) + fill(dR, cR) + fill(dO, cO) + fill(dC, cC);
   // flecks that travel with the flow: red in the orange, orange in the cream, cream in the orange
   const fleck = (n0, s0, s1, off, l, wd, ph, sp1) => { let d = ""; for (let i = 0; i < n0; i++) { const u = frac(i / n0 + t * sp1 + ph + rnd(i, ph * 9) * 0.3), e = Math.sin(Math.PI * u), q = lerp(s0, s1, u), sd = i % 2 ? 1 : -1, v = sd * w * off * (0.35 + 0.65 * rnd(i, 4 + ph)) * prof(q, 1); if (e < 0.06) continue; const a = sp(q - 0.02, v), b = sp(q + 0.02, v * 0.97); d += lick(a, unit(sub(b, a)), l * L * e, w * wd * e * sd); } return d; };
-  if (det > 0.3) s += fill(fleck(8, 0.2, 0.84, 0.6, 0.2, 0.1, 0.2, 0.8), cR) + fill(fleck(8, 0.08, 0.66, 0.34, 0.17, 0.075, 0.55, 0.95), cO) + fill(fleck(8, 0.1, 0.82, 0.56, 0.15, 0.06, 0.83, 0.9), cC);
+  if (det > 0.3) s += fill(fleck(10, 0.16, 0.86, 0.62, 0.19, 0.1, 0.2, 0.8), cR) + fill(fleck(8, 0.08, 0.66, 0.34, 0.17, 0.075, 0.55, 0.95), cO) + fill(fleck(12, 0.08, 0.84, 0.58, 0.14, 0.055, 0.83, 0.9), cC);
   // torn-off bits below the tip
   let o1 = ""; for (let i = 0; i < (det > 0.3 ? 6 : 3); i++) { const u = frac(i / 6 + t * 0.55 + rnd(i, seed) * 0.4), e = Math.sin(Math.PI * Math.min(1, u * 1.05)), q = 0.55 + 0.68 * u, a = sp(q, (i % 2 ? 1 : -1) * w * (0.35 + 0.85 * rnd(i, 3)) * (1.35 - 0.6 * u)); if (e > 0.1) o1 += lick(a, unit(add(A, N, Math.sin(i * 5 + t * 3) * 0.3)), 0.12 * L * e, w * 0.075 * e); }
   s += line(o1, Math.max(2.4, w * 0.055), cL) + fill(o1, cR);
@@ -126,8 +126,8 @@ export function ribFire(box, t, heat, seed = 1, n0 = 7) {
   const c1 = mix(E.hideD, mix(E.flame, E.cream, hot * 0.6), low), cR = mix(mix(E.hideD, E.flameD, low), mix(E.flameR, E.flame, hot), low), cC = mix(E.flameR, mix(E.cream, E.core, hot), low), cO = mix(E.flameD, mix(E.flameR, E.flame, 0.35 + 0.4 * hot), low);
   let s = fill(`M${f1(x0)} ${f1(y0)}H${f1(x1)}V${f1(y1)}H${f1(x0)}Z`, c1);
   const tongues = (base, dir, hk, wk, ph, k, sp) => { let d = ""; for (let i = 0; i < k; i++) { const x = x0 + w * (i + 0.5 + 0.3 * (rnd(i, ph) - 0.5)) / k, hh = h * hk * (0.65 + 0.35 * Math.sin(t * sp + i * 2.3 + ph) + 0.15 * Math.sin(t * sp * 1.9 + i)), ww = w / k * wk, tx = x + ww * 0.6 * Math.sin(t * sp * 0.8 + i * 1.3 + ph); d += path([[x - ww, base, 1], [x - ww * 0.8, base - dir * hh * 0.35], [lerp(x, tx, 0.5) - ww * 0.1, base - dir * hh * 0.7], [tx, base - dir * hh, 1], [lerp(x, tx, 0.6) + ww * 0.45, base - dir * hh * 0.6], [x + ww * 0.95, base - dir * hh * 0.25], [x + ww, base, 1]]); } return d; };
-  s += fill(tongues(y0 - 2, -1, 0.42 * (1.15 - 0.6 * hot), 0.62, 1.7, n0, 3.1), cR) + fill(tongues(y0 - 2, -1, 0.22 * (1.1 - 0.7 * hot), 0.5, 4.2, n0 + 1, 4.3), cO) + fill(tongues(y1 + 2, 1, 0.34 + 0.45 * H, 0.6, 2.9, n0, 3.7), cC);
-  let d = "", d2 = ""; for (let i = 0; i < n0 * 3; i++) { const u = frac(i * 0.381 + t * (0.5 + 0.25 * rnd(i, 3))), e = Math.sin(Math.PI * u), x = lerp(x0, x1, rnd(i, seed + 3)) + w * 0.03 * Math.sin(t * 4 + i), y = lerp(y1, y0, u), q = lick([x, y], unit([0.25 * Math.sin(i + t * 2), -1]), h * 0.2 * e, w * 0.02 * e + 0.5); if (i % 2) d += q; else d2 += q; }
+  s += fill(tongues(y0 - 2, -1, 0.46 * (1.15 - 0.6 * hot), 0.4, 1.7, n0 + 5, 3.1), cR) + fill(tongues(y0 - 2, -1, 0.26 * (1.1 - 0.7 * hot), 0.36, 4.2, n0 + 6, 4.3), cO) + fill(tongues(y1 + 2, 1, 0.4 + 0.42 * H, 0.42, 2.9, n0 + 5, 3.7), cC);
+  let d = "", d2 = ""; for (let i = 0; i < n0 * 4; i++) { const u = frac(i * 0.381 + t * (0.5 + 0.25 * rnd(i, 3))), e = Math.sin(Math.PI * u), x = lerp(x0, x1, rnd(i, seed + 3)) + w * 0.03 * Math.sin(t * 4 + i), y = lerp(y1, y0, u), q = lick([x, y], unit([0.25 * Math.sin(i + t * 2), -1]), h * 0.24 * e, w * 0.017 * e + 0.5); if (i % 2) d += q; else d2 += q; }
   return s + fill(d, cR) + fill(d2, cC);
 }
 
@@ -138,7 +138,7 @@ const PET = [[-124, 0.5, 0.62, 1, 1], [-56, 0.52, 0.62, 2, 1, -1], [196, 0.66, 0
 const LEAF = [[[-0.1, -0.5], [0.3, -0.5], [0.72, -0.62], [0.98, -0.86, 1], [0.86, -0.5], [0.78, -0.3], [1.22, -0.12, 1], [1.02, 0.1], [0.72, 0.26], [0.66, 0.5, 1], [0.44, 0.34], [0.2, 0.44], [-0.1, 0.5]], [[-0.1, -0.5], [0.16, -0.46], [0.36, -0.5, 1], [0.42, -0.24], [1.1, 0.06, 1], [0.6, 0.18], [0.36, 0.3], [0.3, 0.56, 1], [0.1, 0.44], [-0.1, 0.5]], [[-0.1, -0.5], [0.28, -0.44], [0.52, -0.42], [0.8, -0.66, 1], [0.78, -0.36], [0.74, -0.16], [1.02, -0.04], [1.26, 0.2, 1], [0.9, 0.2], [0.66, 0.26], [0.78, 0.6, 1], [0.44, 0.44], [0.2, 0.46], [-0.1, 0.5]]];
 export function mouth(o) {
   const { at, w, t = 0, heat = 1, breath = 0, lw = 4, det = 1, seed = 1 } = o, A = unit(o.aim), ry = (o.open ?? 0.85), X = [A[1], -A[0]], loc = (x, y) => [at[0] + X[0] * x * w + A[0] * y * w, at[1] + X[1] * x * w + A[1] * y * w], el = (a, r = 1) => [Math.cos(a) * r, Math.sin(a) * r * ry];
-  const g = clamp(heat, 0, 1.2), tin = mix(E.char, E.hideL, 0.35), tinD = mix(E.hideD, E.char, 0.5), edge = mix(tin, E.moonRim, 0.18); let s = "";
+  const g = clamp(heat, 0, 1.2), tin = mix(E.char, E.hideL, 0.5), tinD = mix(E.hideD, E.char, 0.5), edge = mix(mix(E.char, E.hideL, 0.35), E.moonRim, 0.13); let s = "";
   for (const [an, l0, wd, sd, kd = sd % 3, fl = 1] of o.petals ?? PET) {
     const a = an * Math.PI / 180, stir = 0.05 * Math.sin(t * TAU / 2.4 + sd * 1.7) + 0.07 * breath, l = l0 * (1 + stir), b = el(a, 0.84), dir = unit([Math.cos(a), Math.sin(a) * lerp(0.75, 1, ry) - 0.28 * (1 - ry)]), n = [-dir[1] * fl, dir[0] * fl], j = (i) => rnd(sd * 3 + i, seed), q = (u, v, c) => { const d = add(add(b, dir, u * l), n, v * wd); return [...loc(d[0] + 0.05 * Math.sin(u * 3) * l, d[1] - 0.1 * u * u * l), c]; };
     const lf = LEAF[kd], d = path(lf.map(([u, v, c]) => q(u, v, c)));
@@ -155,8 +155,8 @@ export function mouth(o) {
   if (o.rich) { const J = Array.from({ length: 22 }, (_, i) => { const a = TAU * i / 22, p = el(a, (i % 2 ? 0.66 : 0.8) + 0.04 * Math.sin(i * 2.3)); return [...loc(p[0], p[1] + 0.05), 1]; }); let fl = ""; for (let i = 0; i < 18; i++) { const a = TAU * rnd(i, 14), r = 0.72 + 0.2 * rnd(i, 15), p = el(a, r), c = loc(p[0], p[1]), e = w * (0.02 + 0.03 * rnd(i, 16)); fl += path([add(c, [-e, 0]), add(c, [0, -e * 0.7]), add(c, [e, 0.2 * e]), add(c, [0.1 * e, e * 0.8])]); } s += clipTo(dI, inked(path(J), mix(thr, E.emberL, 0.5 * clamp(g)), lw * 0.45, mix(E.flameD, INK, 0.45)) + fill(fl, mix(E.flameD, INK, 0.6))); }
   if (det > 0.35 && g > 0.05) { let r = ""; for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.08 + 0.84 * (i + 0.3 * rnd(i, 4)) / 8.5); r += tapeD([el(a - 0.09, 0.965), el(a, 0.95), el(a + 0.1, 0.965)].map((p) => loc(p[0], p[1])), w * 0.04, 0.1, 0.1); } s += fill(r, mix(rim, E.fireRim, g)); }
   // the lip: the torn upper edge hangs over the fire
-  const lp = [], lq = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI * (0.06 + 0.88 * i / 12), e = Math.sin((i / 12) * Math.PI), p = el(a, 0.985), r = el(a, 0.95 - e * (i % 2 ? 0.2 + 0.1 * rnd(i, seed + 2) : 0.05)); lp.push(loc(p[0], p[1])); lq.push([...loc(r[0], r[1]), i % 2]); }
-  const dL = path([...lp, ...lq.reverse()]); return { svg: s, lip: inked(dL, rim, lw * 0.75) + clipTo(dL, tape(lp.map((p) => add(p, A, w * 0.03)), w * 0.045, mix(rim, E.fireRim, g), 0.1, 0.1)) };
+  const lp = [], lq = []; for (let i = 0; i <= 26; i++) { const a = -Math.PI * (0.03 + 0.94 * i / 26), e = Math.sin((i / 26) * Math.PI), p = el(a, 0.985), r = el(a, 0.955 - (0.3 + 0.7 * e) * (i % 2 ? 0.07 + 0.17 * rnd(i, seed + 2) : 0.03 + 0.03 * rnd(i, 5))); if (i % 2 === 0) lp.push(loc(p[0], p[1])); lq.push([...loc(r[0], r[1]), i % 2]); }
+  const dL = path([...lp, ...lq.reverse()]); return { svg: s, lip: inked(dL, rim, lw * 0.75) + clipTo(dL, tape(lp.map((p) => add(p, A, w * 0.025)), w * 0.034, mix(rim, E.fireRim, g), 0.1, 0.1)) };
 }
 
 // ---------------------------------------------------------------- HOOF: one solid round hoof with a worn silver shoe
