@@ -11,6 +11,7 @@
 //   hands: { L: {..}, R: {..} } by SCREEN side:  at [x, y] px, z = how far in front of the chest in heads (0.3 near .. 1.3 far), pose relax | grip | flat | pointUp | chin | chest | fist | rest, aim [x, y, toward us] where the fingers point,
 //        palm down | up | us | away | [x, y, z], pole [x, y, z] where the elbow points ([0, 1, 0] = down), u01 0..1 = the way from rest to the grip (ease is inside), over: false = the arm belongs to the body, not to `hands`.
 //        No wrist turns more than 64 deg; miss.L / R = px the hand stays short of the target: keep it under 12.
+//   lite: true = half px and fewer points (people under k 165 in a frame over 650 KB; in a group on the first person).
 //   light: { from: [x, y], col, a } = lamp on the lit tones;  rim: colour = a hard light edge.   at = head points + handL/R, elbowL/R, wristL/R, hipL/R, footL/R, chest in px.
 // group([o, o, ..]) with who in each o: people who TOUCH go through one group (arms sort in depth; z per person, + = nearer).      shadowMan(who, o + { col, a }) = the same man as a flat shadow.
 // READY SCENES   all take t, light, rim and { dad: {..}, mother: {..}, astrid: {..}, nils: {..} } to change one person
@@ -54,9 +55,10 @@ function lit(L, fn) {   // the lit tones take the colour of the lamp, the shadow
 const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"\/>(?=(?:<clipPath id="\1c"><use href="#\1"\/><\/clipPath>)?<g clip-path="url\(#\1c\)">)/g, (m, id, tone) => `<use href="#${id}" fill="${col}"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${R1(d)}" y="${R1(-Math.abs(d) * 0.3)}" fill="${tone}"/></g>`).replace(/(<g clip-path="url\(#(mbh[^"]+)c\)">)(?=<use href="#\2")/g, "$1");
 
 // the base writes every body twice (clip + form) and every hull in absolute numbers: written once and in short steps the same picture weighs a third
-const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
+let LITE = false;       // o.lite: small people in a heavy frame: half px, fewer points
+const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => (LITE ? Math.round(+v * 2) * 5 : Math.round(+v * 10))))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
 // points that lie on the line between their neighbours (less than .5 px off) are left out
-const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 5) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
+const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > (LITE ? 9 : 5)) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
 const slim = (svg) => svg.replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
 
 // a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
@@ -116,7 +118,7 @@ function points(u, cam, head) {
 const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); return { ...r, lower: "", torso: "", headBack: "", hairMid: "", headFront: "" }; } });
 const caught = (st, h) => { const d = st.P.head; st.P.head = (a, b) => { const r = d(a, b); Object.assign(h, r.at ?? {}); return r; }; };
 export function person(who, o = {}) {
-  return lit(o.light, () => {
+  LITE = !!o.lite; return lit(o.light, () => {
     const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }), head = {}; caught(st, head);
     const fin = (s) => slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s); st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
@@ -124,7 +126,7 @@ export function person(who, o = {}) {
   });
 }
 export function group(L) {
-  const K = L[0].k; return lit(L[0].light, () => {
+  const K = L[0].k; LITE = !!L[0].lite; return lit(L[0].light, () => {
     const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { caught(u.st, heads[i]); u.st.zBias = L[i].zBias; });
     const pts = us.map((u, i) => points(u, cam, heads[i])); let svg = scene(us.map((u) => u.st), [], cam).svg; svg = once(slim(svg)); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); return { back: "", front: svg, hands: "", svg, people: us.map((u, i) => ({ at: { ...heads[i], ...pts[i].at }, miss: pts[i].miss })) };
   });

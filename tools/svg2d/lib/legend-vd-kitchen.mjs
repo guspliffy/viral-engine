@@ -10,7 +10,7 @@
 //     open 0..1     DOORWAY: the leaf swings into the room to the left; behind it the lantern-bright landing. FROMDOOR: only its light over floor and rug
 //     key "hook" (default) | "gone" | "lock" (it sticks in the lock)     turn 0..1 (the key in the lock)     handle 0..1 (the latch jerks down: 0 -> 1 -> 0 in 0.15 s)     knock 0..1 (door, bowls, herbs, key jump: sharp pulse 1 -> 0 in 0.2 s)
 //     nail 0 firm .. 1 about to fall     nailLeft false = no nail     wax 0..1 left     lean = the candle leans     candleArt false = draw your own (VR.candle / VR.nailFall) at R.at.candle, k = R.at.candleK
-//     chair "empty" (default: Dad's chair stands there, he sits in front of it) | "none"     astridChair false (ROOM)     bowls false | things false (bare white cloth)     Dad's bowl is always full
+//     chair "empty" (default: Dad's chair stands there, he sits in front of it) | "none"     astridChair false, herbs false (ROOM REVEAL)     bowls false | things false (bare white cloth)     Dad's bowl is always full
 //     snow 0..1 (outside the window)     armShadow 0..1 (GUARD LOCK: the shadow of his arms on the planks)     sway 0..1 (key on its hook)     rug 0 (off; FROMDOOR LEGS)     cupboard false (WALL)
 //     DOORWAY  oldBoots false = gone (the pair with red laces on the landing, screen right)     CLOTH  lift 0..1 (1; the hem goes up, her hand at R.at.grip), boots false = without his legs
 //   FLOORFACE  order: R.back (slot, light, floor) -> Dad's lying face in the slot -> R.door (leaf + posts) -> the two boots of the man at R.at.boots -> Astrid -> R.light.
@@ -60,7 +60,7 @@ VIEWS.ROOM = (X) => {
   // cupboard, stove
   b += KF.cupboard(66, 428, 0.98) + KF.stove(318, 1112, 0.82, { t: X.t, a: X.stoveA, pipe: 330, elbow: 1 });
   b += windowBox([[466, 512], [606, 470], [606, 848], [466, 832]], { t: X.t, snow: X.snow, w: 5, fw: 0.17, fh: 0.09, tie: 1 });
-  b += KF.herbs(560, 292, 0.8, 1.2 * Math.sin(X.t * 0.7) + X.kn * 6) + KF.herbs(624, 268, 0.66, 1.5 * Math.sin(X.t * 0.8 + 1) + X.kn * 6, 1);
+  if (X.o.herbs !== false) b += KF.herbs(560, 292, 0.8, 1.2 * Math.sin(X.t * 0.7) + X.kn * 6) + KF.herbs(624, 268, 0.66, 1.5 * Math.sin(X.t * 0.8 + 1) + X.kn * 6, 1);
   const fq = ROOMQ(); b += boards(fq, { dir: "h", n: 17, seed: 9, joints: 1.5, w: 5, gr: 8, gl: 0.6, knots: 0.6, kr: 0.004, over: warm(X, 220, 1560, 620, 0.55, 420) }) + line(seg([383, 1246], [1240, 1580]), INK, 9) + line(seg([383, 1240], [1240, 1572]), M.beamL, 5, 0.5);
   // the door in the right-hand wall
   const G = { top: [[742, 1262], [1008, 1350]], bot: [[738, 1382], [1008, 1490]], depth: 640, run: [-0.72, 0.9], boots: V.boots, k: V.bootK, look: 25 }, jl = X.kn * 3; b += gapArt(X, G);
