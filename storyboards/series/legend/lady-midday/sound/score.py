@@ -104,7 +104,7 @@ def walk(a, b, st, i0=None):
 STYLE = {"breath": dict(q=.105, lo=4, hi=14, dbl=4, fix=-3, loud=True, leap=[1, 1, -1, 2, -2, 1, -1, 3, -3, 1]),
          "thin": dict(q=.15, lo=10, hi=16, dbl=0, fix=-9, loud=False, leap=[1, -1, 1, 2, -1, -2, 1]),
          "wet": dict(q=.17, lo=0, hi=7, dbl=3, fix=-5, loud=False, leap=[-1, 1, -1, -2, 1, -1, 2, -1], bend=-.5, lp=1800, inst="spa"),
-         "dry": dict(q=.088, lo=3, hi=12, dbl=0, fix=-1, loud=True, leap=[0, 0, 1, 0, -1, 2, 0, -2], hp=1500),
+         "dry": dict(q=.088, lo=3, hi=12, dbl=0, fix=-4, loud=True, leap=[0, 0, 1, 0, -1, 2, 0, -2], hp=1500),
          "leap": dict(q=.1, lo=2, hi=16, dbl=2, fix=-1, loud=True, leap=[5, -4, 6, -5, 3, -6, 4, -3]),
          "stutter": dict(q=.12, lo=7, hi=13, dbl=0, fix=-5, loud=False, leap=[1, -1, 2, -2, 1])}
 def fiddle(name, a, b, style, state=None):
