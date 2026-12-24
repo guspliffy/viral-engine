@@ -12,9 +12,9 @@ S = [
  (4, "TREEDAY", "day", 4.2, .5, [("L04", .15), ("L05", .6)], [("A", 0), ("B", ("line", "L05", -.4))]), (5, "CLEAR", "day", 2.4, .8, [("L06", .1)]),
  (6, "YARD", "eve", 5.0, .5, [("L07", .45), ("L08", 1.35)], [("A", 0), ("B", ("line", "L08", -.45))]),
  (7, "CLEAR", "day", 3.8, 1.25, [("L09", .1)], [("A", 0), ("B", ("word", "L09", 3, -.1)), ("C", ("word", "L09", 6, -.05))]), (8, "FENCE", "eve", 3.7, 1.15, [("L10", .7)]),
- (9, "GIANT", "night", 4.3, 1.5, [("L11", .3)]), (10, "ABOVE", "night", 5.2, .5, [("L12", .15)]), (11, "ROOTS", "night", 3.8, .45, [("L13", .15)]),
+ (9, "GIANT", "night", 4.3, 2.25, [("L11", .3)]), (10, "ABOVE", "night", 5.2, .5, [("L12", .15)]), (11, "ROOTS", "night", 3.8, .45, [("L13", .15)]),
  (12, "FACE", "night", 2.4, 0, [], [("A", 0), ("B", .45), ("C", 1.25)]), (13, "FALL", "night", 3.7, 1.45, [("L14", .1)], [("A", 0), ("B", ("after", "L14", .4))]),
- (14, "EYES", "night", 3.6, 1.25, [("L15", .8)]), (15, "SEARCH", "night", 5.6, .7, [("L16", .2), ("L17", .4)], [("A", 0), ("B", ("word", "L17", 7, -.15))]),
+ (14, "EYES", "night", 3.6, 1.25, [("L15", .8)]), (15, "SEARCH", "night", 5.6, .7, [("L16", .2), ("L17", .4)], [("A", 0), ("B", ("word", "L17", 3, -.1))]),
  (16, "TOES", "night", 2.8, .4, [("L18", .15)]), (17, "YARD", "rain", 3.6, 1.2, [("L19", .9)]), (18, "BED", "room", 3.6, 1.1, [("L20", 1.0)]),
  (19, "TREES", "rain", 4.6, .6, [("L21", .1)], [("A", 0), ("B", ("word", "L21", 8, -.1))]), (20, "SLEEP", "room", 4.2, 1.0, [("L22", 1.4)]),
  (21, "SHADOWS", "ember", 4.8, 0, [], [("A", 0), ("B", 1.9)]), (22, "MORNING", "morn", 2.8, .5, [("L23", .3)]), (23, "YARDTOP", "morn", 5.8, 1.4, [("L24", .3)]),
@@ -68,7 +68,7 @@ END = t0
 # THE BEATS the picture and the sound share (board time): shots of the gun, the whistle
 V = lambda i: L[i]["voEnd"]; s0 = lambda n: sh[n-1]["t0"]; fr = lambda n, k: next(f[1] for f in sh[n-1]["framings"] if f[0] == k)
 beats = {"5": [("bang", s0(5) + .55)], "7": [("bang", s0(7) + .12), ("bang", fr(7, "B") + .08), ("bang", fr(7, "B") + .33), ("bang", fr(7, "C") + .3), ("bang", fr(7, "C") + .62), ("bang", fr(7, "C") + .94)],
-  "9": [("whistle", V("L11") + .45)], "13": [("bang", V("L14") + .28)]}
+  "9": [("whistle", V("L11") + 1.2)], "13": [("bang", V("L14") + .28)]}
 beats = {k: [[n, F(t)] for n, t in v] for k, v in beats.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-curupira/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, beats=beats, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}" for q in sh))
