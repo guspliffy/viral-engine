@@ -35826,6 +35826,1485 @@
    "license": "free for any use (theremin.music.uiowa.edu)",
    "replaces": null,
    "note": "17 exact notes C2-C5: write a tune instead of generating one"
+  },
+  {
+   "id": "ho-armor",
+   "kind": "sfx",
+   "files": [
+    "ho-armor/ho-armor-01.wav",
+    "ho-armor/ho-armor-02.wav",
+    "ho-armor/ho-armor-03.wav",
+    "ho-armor/ho-armor-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "armour",
+    "iron",
+    "plates",
+    "samurai"
+   ],
+   "durationSec": 0.881,
+   "prompt": [
+    "old samurai armour shifting, small iron plates laced with cord knocking dully together as a heavy man moves, close, dry, no music, no speech",
+    "lamellar iron armour clinking and rattling softly, dull metal plates moving once, silence between, close microphone, no music, no speech"
+   ],
+   "seed": [
+    901,
+    901,
+    901,
+    900
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-armor/ho-armor-01.wav",
+     "take": "p1-s901",
+     "prompt": "lamellar iron armour clinking and rattling softly, dull metal plates moving once, silence between, close microphone, no music, no speech",
+     "seed": 901,
+     "startSec": 3.805,
+     "durationSec": 0.85,
+     "clap": -0.117,
+     "snrDb": 39.2,
+     "loudnessLUFS": -20.6
+    },
+    {
+     "file": "ho-armor/ho-armor-02.wav",
+     "take": "p0-s901",
+     "prompt": "old samurai armour shifting, small iron plates laced with cord knocking dully together as a heavy man moves, close, dry, no music, no speech",
+     "seed": 901,
+     "startSec": 3.846,
+     "durationSec": 0.913,
+     "clap": -0.134,
+     "snrDb": 78.6,
+     "loudnessLUFS": -24.4
+    },
+    {
+     "file": "ho-armor/ho-armor-03.wav",
+     "take": "p0-s901",
+     "prompt": "old samurai armour shifting, small iron plates laced with cord knocking dully together as a heavy man moves, close, dry, no music, no speech",
+     "seed": 901,
+     "startSec": 1.126,
+     "durationSec": 0.534,
+     "clap": -0.141,
+     "snrDb": 72.2,
+     "loudnessLUFS": -25.5
+    },
+    {
+     "file": "ho-armor/ho-armor-04.wav",
+     "take": "p0-s900",
+     "prompt": "old samurai armour shifting, small iron plates laced with cord knocking dully together as a heavy man moves, close, dry, no music, no speech",
+     "seed": 900,
+     "startSec": 0.029,
+     "durationSec": 1.651,
+     "clap": -0.215,
+     "snrDb": 68.6,
+     "loudnessLUFS": -23.6
+    }
+   ]
+  },
+  {
+   "id": "ho-glove",
+   "kind": "sfx",
+   "files": [
+    "ho-glove/ho-glove-01.wav",
+    "ho-glove/ho-glove-02.wav",
+    "ho-glove/ho-glove-03.wav",
+    "ho-glove/ho-glove-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "gauntlet",
+    "iron",
+    "leather",
+    "hand"
+   ],
+   "durationSec": 1.042,
+   "prompt": [
+    "an iron gauntlet slowly opening and closing its fingers, small metal joints clicking, wet leather creaking, very close, no music, no speech",
+    "fingers of a metal glove closing gently, tiny iron plates ticking one after another, leather squeak, close microphone, no music, no speech"
+   ],
+   "seed": [
+    903,
+    903,
+    903,
+    902
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-glove/ho-glove-01.wav",
+     "take": "p0-s903",
+     "prompt": "an iron gauntlet slowly opening and closing its fingers, small metal joints clicking, wet leather creaking, very close, no music, no speech",
+     "seed": 903,
+     "startSec": 1.662,
+     "durationSec": 0.875,
+     "clap": 0.05,
+     "snrDb": 66.4,
+     "loudnessLUFS": -25.2
+    },
+    {
+     "file": "ho-glove/ho-glove-02.wav",
+     "take": "p1-s903",
+     "prompt": "fingers of a metal glove closing gently, tiny iron plates ticking one after another, leather squeak, close microphone, no music, no speech",
+     "seed": 903,
+     "startSec": 0.918,
+     "durationSec": 1.8,
+     "clap": 0.004,
+     "snrDb": 66.1,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "ho-glove/ho-glove-03.wav",
+     "take": "p0-s903",
+     "prompt": "an iron gauntlet slowly opening and closing its fingers, small metal joints clicking, wet leather creaking, very close, no music, no speech",
+     "seed": 903,
+     "startSec": 0.197,
+     "durationSec": 0.502,
+     "clap": -0.014,
+     "snrDb": 57.7,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "ho-glove/ho-glove-04.wav",
+     "take": "p1-s902",
+     "prompt": "fingers of a metal glove closing gently, tiny iron plates ticking one after another, leather squeak, close microphone, no music, no speech",
+     "seed": 902,
+     "startSec": 1.867,
+     "durationSec": 1.209,
+     "clap": -0.037,
+     "snrDb": 70.0,
+     "loudnessLUFS": -21.6
+    }
+   ]
+  },
+  {
+   "id": "ho-crab",
+   "kind": "sfx",
+   "files": [
+    "ho-crab/ho-crab-01.wav",
+    "ho-crab/ho-crab-02.wav",
+    "ho-crab/ho-crab-03.wav",
+    "ho-crab/ho-crab-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crab",
+    "claws",
+    "wood",
+    "legs"
+   ],
+   "durationSec": 1.715,
+   "prompt": [
+    "a small crab running over wooden boards, many tiny hard claws ticking quickly, then stopping, very close, dry, no music, no speech",
+    "tiny hard pointed crab legs tapping on wet wood in quick little runs, close microphone, no music, no speech"
+   ],
+   "seed": [
+    905,
+    904,
+    904,
+    905
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -28.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-crab/ho-crab-01.wav",
+     "take": "p1-s905",
+     "prompt": "tiny hard pointed crab legs tapping on wet wood in quick little runs, close microphone, no music, no speech",
+     "seed": 905,
+     "startSec": 2.111,
+     "durationSec": 2.0,
+     "clap": -0.103,
+     "snrDb": 53.1,
+     "loudnessLUFS": -28.5
+    },
+    {
+     "file": "ho-crab/ho-crab-02.wav",
+     "take": "p0-s904",
+     "prompt": "a small crab running over wooden boards, many tiny hard claws ticking quickly, then stopping, very close, dry, no music, no speech",
+     "seed": 904,
+     "startSec": 2.841,
+     "durationSec": 0.555,
+     "clap": -0.134,
+     "snrDb": 61.2,
+     "loudnessLUFS": -25.4
+    },
+    {
+     "file": "ho-crab/ho-crab-03.wav",
+     "take": "p1-s904",
+     "prompt": "tiny hard pointed crab legs tapping on wet wood in quick little runs, close microphone, no music, no speech",
+     "seed": 904,
+     "startSec": 3.434,
+     "durationSec": 2.0,
+     "clap": -0.143,
+     "snrDb": 53.8,
+     "loudnessLUFS": -29.2
+    },
+    {
+     "file": "ho-crab/ho-crab-04.wav",
+     "take": "p1-s905",
+     "prompt": "tiny hard pointed crab legs tapping on wet wood in quick little runs, close microphone, no music, no speech",
+     "seed": 905,
+     "startSec": 0.387,
+     "durationSec": 1.429,
+     "clap": -0.145,
+     "snrDb": 56.5,
+     "loudnessLUFS": -29.4
+    }
+   ]
+  },
+  {
+   "id": "ho-drownbreath",
+   "kind": "sfx",
+   "files": [
+    "ho-drownbreath/ho-drownbreath-01.wav",
+    "ho-drownbreath/ho-drownbreath-02.wav",
+    "ho-drownbreath/ho-drownbreath-03.wav",
+    "ho-drownbreath/ho-drownbreath-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "water",
+    "drowned",
+    "monster"
+   ],
+   "durationSec": 2.897,
+   "prompt": [
+    "a huge drowned man breathing out slowly through water in his throat, low wet gurgling exhale, very close, no music, no speech",
+    "slow deep rattling breath bubbling through water, monster breathing in and out, close microphone, no music, no speech"
+   ],
+   "seed": [
+    906,
+    906,
+    907,
+    907
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-drownbreath/ho-drownbreath-01.wav",
+     "take": "p1-s906",
+     "prompt": "slow deep rattling breath bubbling through water, monster breathing in and out, close microphone, no music, no speech",
+     "seed": 906,
+     "startSec": 0.252,
+     "durationSec": 2.891,
+     "clap": 0.187,
+     "snrDb": 50.6,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "ho-drownbreath/ho-drownbreath-02.wav",
+     "take": "p1-s906",
+     "prompt": "slow deep rattling breath bubbling through water, monster breathing in and out, close microphone, no music, no speech",
+     "seed": 906,
+     "startSec": 3.605,
+     "durationSec": 3.858,
+     "clap": 0.139,
+     "snrDb": 46.9,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "ho-drownbreath/ho-drownbreath-03.wav",
+     "take": "p1-s907",
+     "prompt": "slow deep rattling breath bubbling through water, monster breathing in and out, close microphone, no music, no speech",
+     "seed": 907,
+     "startSec": 0.956,
+     "durationSec": 2.904,
+     "clap": 0.1,
+     "snrDb": 62.6,
+     "loudnessLUFS": -15.8
+    },
+    {
+     "file": "ho-drownbreath/ho-drownbreath-04.wav",
+     "take": "p0-s907",
+     "prompt": "a huge drowned man breathing out slowly through water in his throat, low wet gurgling exhale, very close, no music, no speech",
+     "seed": 907,
+     "startSec": 0.492,
+     "durationSec": 2.198,
+     "clap": 0.098,
+     "snrDb": 64.2,
+     "loudnessLUFS": -14.6
+    }
+   ]
+  },
+  {
+   "id": "ho-ironstep",
+   "kind": "sfx",
+   "files": [
+    "ho-ironstep/ho-ironstep-01.wav",
+    "ho-ironstep/ho-ironstep-02.wav",
+    "ho-ironstep/ho-ironstep-03.wav",
+    "ho-ironstep/ho-ironstep-04.wav",
+    "ho-ironstep/ho-ironstep-05.wav",
+    "ho-ironstep/ho-ironstep-06.wav",
+    "ho-ironstep/ho-ironstep-07.wav",
+    "ho-ironstep/ho-ironstep-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "footstep",
+    "iron",
+    "wet",
+    "heavy"
+   ],
+   "durationSec": 0.353,
+   "prompt": [
+    "slow heavy footsteps of an armoured man on wet earth, each step a deep thud with a dull rattle of iron plates, long gaps between steps, no music, no speech",
+    "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech"
+   ],
+   "seed": [
+    909,
+    908,
+    909,
+    908,
+    908,
+    909,
+    909,
+    909
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-ironstep/ho-ironstep-01.wav",
+     "take": "p1-s909",
+     "prompt": "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech",
+     "seed": 909,
+     "startSec": 0.113,
+     "durationSec": 0.549,
+     "clap": -0.13,
+     "snrDb": 73.4,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-02.wav",
+     "take": "p1-s908",
+     "prompt": "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech",
+     "seed": 908,
+     "startSec": 0.114,
+     "durationSec": 0.734,
+     "clap": -0.135,
+     "snrDb": 83.2,
+     "loudnessLUFS": -17.2
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-03.wav",
+     "take": "p0-s909",
+     "prompt": "slow heavy footsteps of an armoured man on wet earth, each step a deep thud with a dull rattle of iron plates, long gaps between steps, no music, no speech",
+     "seed": 909,
+     "startSec": 0.188,
+     "durationSec": 0.425,
+     "clap": -0.171,
+     "snrDb": 75.3,
+     "loudnessLUFS": -18.5
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-04.wav",
+     "take": "p0-s908",
+     "prompt": "slow heavy footsteps of an armoured man on wet earth, each step a deep thud with a dull rattle of iron plates, long gaps between steps, no music, no speech",
+     "seed": 908,
+     "startSec": 5.107,
+     "durationSec": 0.303,
+     "clap": -0.192,
+     "snrDb": 88.8,
+     "loudnessLUFS": -20.1
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-05.wav",
+     "take": "p1-s908",
+     "prompt": "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech",
+     "seed": 908,
+     "startSec": 2.179,
+     "durationSec": 0.335,
+     "clap": -0.195,
+     "snrDb": 81.1,
+     "loudnessLUFS": -20.9
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-06.wav",
+     "take": "p1-s909",
+     "prompt": "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech",
+     "seed": 909,
+     "startSec": 2.269,
+     "durationSec": 0.326,
+     "clap": -0.198,
+     "snrDb": 73.7,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-07.wav",
+     "take": "p0-s909",
+     "prompt": "slow heavy footsteps of an armoured man on wet earth, each step a deep thud with a dull rattle of iron plates, long gaps between steps, no music, no speech",
+     "seed": 909,
+     "startSec": 1.617,
+     "durationSec": 0.336,
+     "clap": -0.2,
+     "snrDb": 71.4,
+     "loudnessLUFS": -20.3
+    },
+    {
+     "file": "ho-ironstep/ho-ironstep-08.wav",
+     "take": "p1-s909",
+     "prompt": "one heavy armoured footstep after another in wet grass, iron plates clank, water squelch, slow, no music, no speech",
+     "seed": 909,
+     "startSec": 6.572,
+     "durationSec": 0.37,
+     "clap": -0.21,
+     "snrDb": 70.2,
+     "loudnessLUFS": -22.4
+    }
+   ]
+  },
+  {
+   "id": "ho-arrow",
+   "kind": "sfx",
+   "files": [
+    "ho-arrow/ho-arrow-01.wav",
+    "ho-arrow/ho-arrow-02.wav",
+    "ho-arrow/ho-arrow-03.wav",
+    "ho-arrow/ho-arrow-04.wav",
+    "ho-arrow/ho-arrow-05.wav",
+    "ho-arrow/ho-arrow-06.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "arrow",
+    "ship",
+    "wood",
+    "battle"
+   ],
+   "durationSec": 0.748,
+   "prompt": [
+    "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+    "single wooden arrows striking a wooden board and quivering, sharp thunk, gaps between, close, no music, no speech"
+   ],
+   "seed": [
+    911,
+    911,
+    911,
+    910,
+    910,
+    910
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-arrow/ho-arrow-01.wav",
+     "take": "p0-s911",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 911,
+     "startSec": 1.608,
+     "durationSec": 0.697,
+     "clap": -0.105,
+     "snrDb": 46.7,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "ho-arrow/ho-arrow-02.wav",
+     "take": "p0-s911",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 911,
+     "startSec": 2.315,
+     "durationSec": 0.764,
+     "clap": -0.114,
+     "snrDb": 47.8,
+     "loudnessLUFS": -27.4
+    },
+    {
+     "file": "ho-arrow/ho-arrow-03.wav",
+     "take": "p0-s911",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 911,
+     "startSec": 0.499,
+     "durationSec": 0.731,
+     "clap": -0.112,
+     "snrDb": 37.7,
+     "loudnessLUFS": -21.3
+    },
+    {
+     "file": "ho-arrow/ho-arrow-04.wav",
+     "take": "p0-s910",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 910,
+     "startSec": 4.049,
+     "durationSec": 0.8,
+     "clap": -0.122,
+     "snrDb": 40.1,
+     "loudnessLUFS": -24.9
+    },
+    {
+     "file": "ho-arrow/ho-arrow-05.wav",
+     "take": "p0-s910",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 910,
+     "startSec": 1.608,
+     "durationSec": 0.604,
+     "clap": -0.153,
+     "snrDb": 44.4,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "ho-arrow/ho-arrow-06.wav",
+     "take": "p0-s910",
+     "prompt": "arrows hitting the thick wooden hull of a ship one after another, hard dry thunk and the shaft trembling, no music, no speech",
+     "seed": 910,
+     "startSec": 0.276,
+     "durationSec": 0.8,
+     "clap": -0.164,
+     "snrDb": 36.6,
+     "loudnessLUFS": -21.7
+    }
+   ]
+  },
+  {
+   "id": "ho-brush",
+   "kind": "sfx",
+   "files": [
+    "ho-brush/ho-brush-01.wav",
+    "ho-brush/ho-brush-02.wav",
+    "ho-brush/ho-brush-03.wav",
+    "ho-brush/ho-brush-04.wav",
+    "ho-brush/ho-brush-05.wav",
+    "ho-brush/ho-brush-06.wav",
+    "ho-brush/ho-brush-07.wav",
+    "ho-brush/ho-brush-08.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "brush",
+    "ink",
+    "skin",
+    "stroke"
+   ],
+   "durationSec": 0.456,
+   "prompt": [
+    "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+    "calligraphy brush painting small quick strokes, soft wet bristles whisper, close microphone, dry room, no music, no speech"
+   ],
+   "seed": [
+    913,
+    912,
+    912,
+    913,
+    912,
+    913,
+    913,
+    912
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -14.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-brush/ho-brush-01.wav",
+     "take": "p0-s913",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 913,
+     "startSec": 2.006,
+     "durationSec": 0.76,
+     "clap": 0.163,
+     "snrDb": 39.4,
+     "loudnessLUFS": -13.0
+    },
+    {
+     "file": "ho-brush/ho-brush-02.wav",
+     "take": "p0-s912",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 912,
+     "startSec": 1.631,
+     "durationSec": 0.688,
+     "clap": 0.13,
+     "snrDb": 36.8,
+     "loudnessLUFS": -19.0
+    },
+    {
+     "file": "ho-brush/ho-brush-03.wav",
+     "take": "p0-s912",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 912,
+     "startSec": 7.121,
+     "durationSec": 0.51,
+     "clap": 0.081,
+     "snrDb": 37.2,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "ho-brush/ho-brush-04.wav",
+     "take": "p0-s913",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 913,
+     "startSec": 3.313,
+     "durationSec": 0.309,
+     "clap": 0.066,
+     "snrDb": 50.8,
+     "loudnessLUFS": -19.5
+    },
+    {
+     "file": "ho-brush/ho-brush-05.wav",
+     "take": "p0-s912",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 912,
+     "startSec": 4.917,
+     "durationSec": 0.311,
+     "clap": 0.073,
+     "snrDb": 31.7,
+     "loudnessLUFS": -14.0
+    },
+    {
+     "file": "ho-brush/ho-brush-06.wav",
+     "take": "p0-s913",
+     "prompt": "short soft strokes of a wet ink brush on bare skin, one stroke at a time with gaps, very close, quiet, no music, no speech",
+     "seed": 913,
+     "startSec": 5.972,
+     "durationSec": 0.509,
+     "clap": 0.056,
+     "snrDb": 41.1,
+     "loudnessLUFS": -14.1
+    },
+    {
+     "file": "ho-brush/ho-brush-07.wav",
+     "take": "p1-s913",
+     "prompt": "calligraphy brush painting small quick strokes, soft wet bristles whisper, close microphone, dry room, no music, no speech",
+     "seed": 913,
+     "startSec": 1.599,
+     "durationSec": 0.36,
+     "clap": -0.041,
+     "snrDb": 35.8,
+     "loudnessLUFS": -13.2
+    },
+    {
+     "file": "ho-brush/ho-brush-08.wav",
+     "take": "p1-s912",
+     "prompt": "calligraphy brush painting small quick strokes, soft wet bristles whisper, close microphone, dry room, no music, no speech",
+     "seed": 912,
+     "startSec": 3.741,
+     "durationSec": 0.403,
+     "clap": -0.056,
+     "snrDb": 42.1,
+     "loudnessLUFS": -14.6
+    }
+   ]
+  },
+  {
+   "id": "ho-laugh",
+   "kind": "sfx",
+   "files": [
+    "ho-laugh/ho-laugh-01.wav",
+    "ho-laugh/ho-laugh-02.wav",
+    "ho-laugh/ho-laugh-03.wav",
+    "ho-laugh/ho-laugh-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "young",
+    "man",
+    "tickle"
+   ],
+   "durationSec": 2.6,
+   "prompt": [
+    "a young man being tickled bursts out laughing, warm helpless happy laughter, close, natural, no music, no speech",
+    "happy young man giggling and laughing out loud, bright, breathless, friendly, close microphone, no music, no speech"
+   ],
+   "seed": [
+    915,
+    916,
+    916,
+    914
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-laugh/ho-laugh-01.wav",
+     "take": "p1-s915",
+     "prompt": "happy young man giggling and laughing out loud, bright, breathless, friendly, close microphone, no music, no speech",
+     "seed": 915,
+     "startSec": 1.941,
+     "durationSec": 2.103,
+     "clap": -0.01,
+     "snrDb": 90.6,
+     "loudnessLUFS": -17.8
+    },
+    {
+     "file": "ho-laugh/ho-laugh-02.wav",
+     "take": "p0-s916",
+     "prompt": "a young man being tickled bursts out laughing, warm helpless happy laughter, close, natural, no music, no speech",
+     "seed": 916,
+     "startSec": 0.208,
+     "durationSec": 2.6,
+     "clap": -0.033,
+     "snrDb": 87.9,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "ho-laugh/ho-laugh-03.wav",
+     "take": "p1-s916",
+     "prompt": "happy young man giggling and laughing out loud, bright, breathless, friendly, close microphone, no music, no speech",
+     "seed": 916,
+     "startSec": 0.207,
+     "durationSec": 2.6,
+     "clap": -0.034,
+     "snrDb": 90.9,
+     "loudnessLUFS": -16.1
+    },
+    {
+     "file": "ho-laugh/ho-laugh-04.wav",
+     "take": "p0-s914",
+     "prompt": "a young man being tickled bursts out laughing, warm helpless happy laughter, close, natural, no music, no speech",
+     "seed": 914,
+     "startSec": 0.111,
+     "durationSec": 2.6,
+     "clap": -0.046,
+     "snrDb": 78.4,
+     "loudnessLUFS": -18.8
+    }
+   ]
+  },
+  {
+   "id": "ho-boylaugh",
+   "kind": "sfx",
+   "files": [
+    "ho-boylaugh/ho-boylaugh-01.wav",
+    "ho-boylaugh/ho-boylaugh-02.wav",
+    "ho-boylaugh/ho-boylaugh-03.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "boy",
+    "child",
+    "happy"
+   ],
+   "durationSec": 2.2,
+   "prompt": [
+    "a seven year old boy laughing happily, bright cheeky giggle, close, natural, no music, no speech"
+   ],
+   "seed": [
+    919,
+    918,
+    917
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-boylaugh/ho-boylaugh-01.wav",
+     "take": "p0-s919",
+     "prompt": "a seven year old boy laughing happily, bright cheeky giggle, close, natural, no music, no speech",
+     "seed": 919,
+     "startSec": 0.195,
+     "durationSec": 2.2,
+     "clap": 0.012,
+     "snrDb": 81.4,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "ho-boylaugh/ho-boylaugh-02.wav",
+     "take": "p0-s918",
+     "prompt": "a seven year old boy laughing happily, bright cheeky giggle, close, natural, no music, no speech",
+     "seed": 918,
+     "startSec": 0.143,
+     "durationSec": 2.2,
+     "clap": -0.007,
+     "snrDb": 79.7,
+     "loudnessLUFS": -15.3
+    },
+    {
+     "file": "ho-boylaugh/ho-boylaugh-03.wav",
+     "take": "p0-s917",
+     "prompt": "a seven year old boy laughing happily, bright cheeky giggle, close, natural, no music, no speech",
+     "seed": 917,
+     "startSec": 0.169,
+     "durationSec": 2.2,
+     "clap": -0.049,
+     "snrDb": 81.3,
+     "loudnessLUFS": -16.8
+    }
+   ]
+  },
+  {
+   "id": "ho-peg",
+   "kind": "sfx",
+   "files": [
+    "ho-peg/ho-peg-01.wav",
+    "ho-peg/ho-peg-02.wav",
+    "ho-peg/ho-peg-03.wav",
+    "ho-peg/ho-peg-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "string",
+    "peg",
+    "wood",
+    "tension"
+   ],
+   "durationSec": 2.4,
+   "prompt": [
+    "a wooden tuning peg turned slowly under great tension, dry wood creaking and groaning, a thick gut string stretching, very close, no music, no speech",
+    "rope and wood creaking tighter and tighter under strain, small dry cracks, close microphone, no music, no speech"
+   ],
+   "seed": [
+    921,
+    920,
+    921,
+    920
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-peg/ho-peg-01.wav",
+     "take": "p1-s921",
+     "prompt": "rope and wood creaking tighter and tighter under strain, small dry cracks, close microphone, no music, no speech",
+     "seed": 921,
+     "startSec": 1.435,
+     "durationSec": 2.4,
+     "clap": 0.086,
+     "snrDb": 73.8,
+     "loudnessLUFS": -23.2
+    },
+    {
+     "file": "ho-peg/ho-peg-02.wav",
+     "take": "p1-s920",
+     "prompt": "rope and wood creaking tighter and tighter under strain, small dry cracks, close microphone, no music, no speech",
+     "seed": 920,
+     "startSec": 1.406,
+     "durationSec": 2.4,
+     "clap": 0.048,
+     "snrDb": 49.6,
+     "loudnessLUFS": -26.7
+    },
+    {
+     "file": "ho-peg/ho-peg-03.wav",
+     "take": "p0-s921",
+     "prompt": "a wooden tuning peg turned slowly under great tension, dry wood creaking and groaning, a thick gut string stretching, very close, no music, no speech",
+     "seed": 921,
+     "startSec": 0.387,
+     "durationSec": 2.4,
+     "clap": 0.014,
+     "snrDb": 66.7,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "ho-peg/ho-peg-04.wav",
+     "take": "p0-s920",
+     "prompt": "a wooden tuning peg turned slowly under great tension, dry wood creaking and groaning, a thick gut string stretching, very close, no music, no speech",
+     "seed": 920,
+     "startSec": 0.371,
+     "durationSec": 2.4,
+     "clap": -0.044,
+     "snrDb": 65.0,
+     "loudnessLUFS": -14.1
+    }
+   ]
+  },
+  {
+   "id": "ho-snap",
+   "kind": "sfx",
+   "files": [
+    "ho-snap/ho-snap-01.wav",
+    "ho-snap/ho-snap-02.wav",
+    "ho-snap/ho-snap-03.wav",
+    "ho-snap/ho-snap-04.wav"
+   ],
+   "gain": 1.0,
+   "tags": [
+    "string",
+    "snap",
+    "lute",
+    "break"
+   ],
+   "durationSec": 0.431,
+   "prompt": [
+    "a thick gut string of a lute snaps under tension, one loud sharp crack and a short wooden twang, dry, close, no music, no speech",
+    "a very tight thick string breaks with a violent snap and whips against a wooden body, close microphone, dry, no music, no speech"
+   ],
+   "seed": [
+    923,
+    924,
+    923,
+    923
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -23.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-snap/ho-snap-01.wav",
+     "take": "p0-s923",
+     "prompt": "a thick gut string of a lute snaps under tension, one loud sharp crack and a short wooden twang, dry, close, no music, no speech",
+     "seed": 923,
+     "startSec": 4.405,
+     "durationSec": 0.898,
+     "clap": -0.162,
+     "snrDb": 59.2,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "ho-snap/ho-snap-02.wav",
+     "take": "p0-s924",
+     "prompt": "a thick gut string of a lute snaps under tension, one loud sharp crack and a short wooden twang, dry, close, no music, no speech",
+     "seed": 924,
+     "startSec": 0.474,
+     "durationSec": 0.376,
+     "clap": -0.17,
+     "snrDb": 49.2,
+     "loudnessLUFS": -23.0
+    },
+    {
+     "file": "ho-snap/ho-snap-03.wav",
+     "take": "p0-s923",
+     "prompt": "a thick gut string of a lute snaps under tension, one loud sharp crack and a short wooden twang, dry, close, no music, no speech",
+     "seed": 923,
+     "startSec": 3.226,
+     "durationSec": 0.3,
+     "clap": -0.17,
+     "snrDb": 58.7,
+     "loudnessLUFS": -24.6
+    },
+    {
+     "file": "ho-snap/ho-snap-04.wav",
+     "take": "p1-s923",
+     "prompt": "a very tight thick string breaks with a violent snap and whips against a wooden body, close microphone, dry, no music, no speech",
+     "seed": 923,
+     "startSec": 5.031,
+     "durationSec": 0.486,
+     "clap": -0.204,
+     "snrDb": 99.2,
+     "loudnessLUFS": -22.8
+    }
+   ]
+  },
+  {
+   "id": "ho-sitgrass",
+   "kind": "sfx",
+   "files": [
+    "ho-sitgrass/ho-sitgrass-02.wav",
+    "ho-sitgrass/ho-sitgrass-03.wav",
+    "ho-sitgrass/ho-sitgrass-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "crowd",
+    "sit",
+    "grass",
+    "wet"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a large silent crowd in heavy wet clothes sits down together in wet grass, soft mass of thuds and squelching cloth, no music, no speech",
+    "many people kneeling down at once on soaked ground, wet cloth and mud, no voices, no music, no speech"
+   ],
+   "seed": [
+    926,
+    925,
+    926,
+    925
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ho-sitgrass/ho-sitgrass-02.wav",
+     "take": "p1-s925",
+     "prompt": "many people kneeling down at once on soaked ground, wet cloth and mud, no voices, no music, no speech",
+     "seed": 925,
+     "startSec": 0.14,
+     "durationSec": 3.0,
+     "clap": -0.307,
+     "snrDb": 40.2,
+     "loudnessLUFS": -27.3
+    },
+    {
+     "file": "ho-sitgrass/ho-sitgrass-03.wav",
+     "take": "p1-s926",
+     "prompt": "many people kneeling down at once on soaked ground, wet cloth and mud, no voices, no music, no speech",
+     "seed": 926,
+     "startSec": 1.628,
+     "durationSec": 1.234,
+     "clap": -0.303,
+     "snrDb": 32.7,
+     "loudnessLUFS": -26.8
+    },
+    {
+     "file": "ho-sitgrass/ho-sitgrass-04.wav",
+     "take": "p0-s925",
+     "prompt": "a large silent crowd in heavy wet clothes sits down together in wet grass, soft mass of thuds and squelching cloth, no music, no speech",
+     "seed": 925,
+     "startSec": 0.0,
+     "durationSec": 3.0,
+     "clap": -0.31,
+     "snrDb": 75.3,
+     "loudnessLUFS": -29.4
+    }
+   ]
+  },
+  {
+   "id": "sc-bell",
+   "kind": "sfx",
+   "files": [
+    "sc-bell/sc-bell-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "bell",
+    "church",
+    "toll"
+   ],
+   "durationSec": 12.0,
+   "prompt": [
+    "one single stroke of a small old church bell, close, long clean ring, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-bell/sc-bell-01.ogg",
+     "sec": 12.0,
+     "source": "https://freesound.org/s/57070/",
+     "by": "dADDoiT",
+     "title": "sorana bells_uno_casa.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-scream",
+   "kind": "sfx",
+   "files": [
+    "sc-scream/sc-scream-01.ogg",
+    "sc-scream/sc-scream-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "scream",
+    "girl",
+    "horror"
+   ],
+   "durationSec": 5.44,
+   "prompt": [
+    "a young girl screaming in terror, several screams one after the other, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-scream/sc-scream-01.ogg",
+     "sec": 6.09,
+     "source": "https://freesound.org/s/139087/",
+     "by": "arjanvanhoorn0181",
+     "title": "Young Girl Screaming (2)"
+    },
+    {
+     "file": "sc-scream/sc-scream-02.ogg",
+     "sec": 4.8,
+     "source": "https://freesound.org/s/139086/",
+     "by": "arjanvanhoorn0181",
+     "title": "Young Girl Screaming (1) .MP3"
+    }
+   ]
+  },
+  {
+   "id": "sc-laugh",
+   "kind": "sfx",
+   "files": [
+    "sc-laugh/sc-laugh-01.ogg",
+    "sc-laugh/sc-laugh-02.ogg",
+    "sc-laugh/sc-laugh-03.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "child",
+    "warm"
+   ],
+   "durationSec": 4.82,
+   "prompt": [
+    "a child laughing for real"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-laugh/sc-laugh-01.ogg",
+     "sec": 5.0,
+     "source": "https://freesound.org/s/428504/",
+     "by": "Santiaro99",
+     "title": "25-Risa niño.wav"
+    },
+    {
+     "file": "sc-laugh/sc-laugh-02.ogg",
+     "sec": 8.58,
+     "source": "https://freesound.org/s/434108/",
+     "by": "thenudo",
+     "title": "8 year old boy laughing mix"
+    },
+    {
+     "file": "sc-laugh/sc-laugh-03.ogg",
+     "sec": 0.88,
+     "source": "https://freesound.org/s/427718/",
+     "by": "lemigoga",
+     "title": "01. Risita niña.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-glass-squeak",
+   "kind": "sfx",
+   "files": [
+    "sc-glass-squeak/sc-glass-squeak-01.ogg",
+    "sc-glass-squeak/sc-glass-squeak-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "squeak",
+    "skin"
+   ],
+   "durationSec": 3.25,
+   "prompt": [
+    "wet skin squeaking slowly down a pane of glass, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-glass-squeak/sc-glass-squeak-01.ogg",
+     "sec": 3.2,
+     "source": "https://freesound.org/s/148949/",
+     "by": "Adam_N",
+     "title": "Squeak_window_1.wav"
+    },
+    {
+     "file": "sc-glass-squeak/sc-glass-squeak-02.ogg",
+     "sec": 3.3,
+     "source": "https://freesound.org/s/148948/",
+     "by": "Adam_N",
+     "title": "Squeak_window_2.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-window-break",
+   "kind": "sfx",
+   "files": [
+    "sc-window-break/sc-window-break-01.ogg",
+    "sc-window-break/sc-window-break-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "break",
+    "window"
+   ],
+   "durationSec": 4.48,
+   "prompt": [
+    "a window pane broken in, big, falling glass, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-window-break/sc-window-break-01.ogg",
+     "sec": 3.96,
+     "source": "https://freesound.org/s/173601/",
+     "by": "gevaroy",
+     "title": "021.wav"
+    },
+    {
+     "file": "sc-window-break/sc-window-break-02.ogg",
+     "sec": 5.0,
+     "source": "https://freesound.org/s/173608/",
+     "by": "gevaroy",
+     "title": "015.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-shovel",
+   "kind": "sfx",
+   "files": [
+    "sc-shovel/sc-shovel-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shovel",
+    "earth"
+   ],
+   "durationSec": 0.75,
+   "prompt": [
+    "a shovel pushed into loose gritty stuff and tipped out, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-shovel/sc-shovel-01.ogg",
+     "sec": 0.75,
+     "source": "https://freesound.org/s/386145/",
+     "by": "ldezem",
+     "title": "Forge - Adding coal shortest"
+    }
+   ]
+  },
+  {
+   "id": "sc-snow-step",
+   "kind": "sfx",
+   "files": [
+    "sc-snow-step/sc-snow-step-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "snow",
+    "steps"
+   ],
+   "durationSec": 6.6,
+   "prompt": [
+    "slow steps in dry crunchy snow, foley"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-snow-step/sc-snow-step-01.ogg",
+     "sec": 6.6,
+     "source": "https://freesound.org/s/187381/",
+     "by": "jamesrodavidson",
+     "title": "Foley Snow Footsteps .wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-scared",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-scared/sc-breath-scared-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "scared"
+   ],
+   "durationSec": 9.0,
+   "prompt": [
+    "frightened shaky breathing, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-scared/sc-breath-scared-01.ogg",
+     "sec": 9.0,
+     "source": "https://freesound.org/s/434548/",
+     "by": "TheCurlyOne",
+     "title": "Scared Breathing 2.flac"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-in",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-in/sc-breath-in-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "inhale"
+   ],
+   "durationSec": 2.0,
+   "prompt": [
+    "one long breath in, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-in/sc-breath-in-01.ogg",
+     "sec": 2.0,
+     "source": "https://freesound.org/s/394732/",
+     "by": "inseedee",
+     "title": "inhale"
+    }
+   ]
+  },
+  {
+   "id": "sc-breath-out",
+   "kind": "sfx",
+   "files": [
+    "sc-breath-out/sc-breath-out-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "exhale"
+   ],
+   "durationSec": 1.4,
+   "prompt": [
+    "one soft breath out, close, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-breath-out/sc-breath-out-01.ogg",
+     "sec": 1.4,
+     "source": "https://freesound.org/s/398944/",
+     "by": "carroll27",
+     "title": "151920_carroll27_exhale_mono.aif"
+    }
+   ]
+  },
+  {
+   "id": "sc-barefeet",
+   "kind": "sfx",
+   "files": [
+    "sc-barefeet/sc-barefeet-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "steps",
+    "barefoot"
+   ],
+   "durationSec": 12.0,
+   "prompt": [
+    "dirty bare feet slapping on a hard floor, quick steps, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-barefeet/sc-barefeet-01.ogg",
+     "sec": 12.0,
+     "source": "https://freesound.org/s/272541/",
+     "by": "sturmankin",
+     "title": "lino_00c_dirtybarefeet_run.wav"
+    }
+   ]
+  },
+  {
+   "id": "sc-thump-soil",
+   "kind": "sfx",
+   "files": [
+    "sc-thump-soil/sc-thump-soil-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thump",
+    "earth",
+    "stamp"
+   ],
+   "durationSec": 6.0,
+   "prompt": [
+    "a dull thump on bare soil, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-thump-soil/sc-thump-soil-01.ogg",
+     "sec": 6.0,
+     "source": "https://freesound.org/s/386007/",
+     "by": "kessir",
+     "title": "Rabbit Thump on Soil"
+    }
+   ]
+  },
+  {
+   "id": "sc-fizz",
+   "kind": "sfx",
+   "files": [
+    "sc-fizz/sc-fizz-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "fizz",
+    "chalk",
+    "hiss"
+   ],
+   "durationSec": 8.0,
+   "prompt": [
+    "fizzing carbonated water, small dense bubbles, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-fizz/sc-fizz-01.ogg",
+     "sec": 8.0,
+     "source": "https://freesound.org/s/386438/",
+     "by": "giddster",
+     "title": "Water, carbonated, pouring into glass"
+    }
+   ]
+  },
+  {
+   "id": "sc-metal-screech",
+   "kind": "sfx",
+   "files": [
+    "sc-metal-screech/sc-metal-screech-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "metal",
+    "screech"
+   ],
+   "durationSec": 9.0,
+   "prompt": [
+    "long thin screeching metal on stone, real recording"
+   ],
+   "seed": [],
+   "model": "real recording (FSD50K, only its CC0 clips), cut by hand",
+   "license": "CC0 1.0 (public domain): commercial use, no credit needed",
+   "takes": [
+    {
+     "file": "sc-metal-screech/sc-metal-screech-01.ogg",
+     "sec": 9.0,
+     "source": "https://freesound.org/s/392055/",
+     "by": "Alexbuk",
+     "title": "METAL SFX & FOLEY, Long light Screeching metal scrapes on stone.wav"
+    }
+   ]
   }
  ]
 }

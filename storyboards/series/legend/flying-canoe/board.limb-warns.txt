@@ -1,0 +1,25 @@
+# Triage 24 Dec 2026 (director): every shot looked at on contact sheets (2 per framing at 270 px, 8 frames at 460 px, strips of 9 and 21).
+intended * ARM_RATIO * arms bend toward or away from the camera (paddling, gripping the rail, holding): the shorter part is foreshortened, sleeves and cuffs flow
+intended * WRIST_BEND * mittens grip a shaft or a rail, or lie flat on something; the fur cuff covers the wrist
+intended S03 *_POP * 6.19 s is the cut from A (the front) to B (over their shoulders)
+intended S03 ARM_POP * cut A to B
+intended S03 HAND_POP * cut A to B
+intended S03 LEG_POP * cut A to B
+intended S09 ARM_POP * the whole canoe shoots up through the tree tops, men sit still in it
+intended S09 HAND_POP * the whole canoe shoots up through the tree tops, men sit still in it
+intended S09 LEG_POP * the whole canoe shoots up through the tree tops, men sit still in it
+intended S21 ARM_POP * the whole canoe drops, men sit still in it
+intended S21 HAND_POP * the whole canoe drops, men sit still in it
+intended S21 LEG_POP * the whole canoe drops, men sit still in it
+intended S07 ARM_POP * his hand comes back from the branch
+intended S07 HAND_POP * his hands come back from the branch
+intended S14 HAND_POP * the second jerk on the knot
+intended S17 HAND_POP * a big wave
+intended * FOOT_UP * feet hidden (in the canoe, behind snow or dress), or falling through the air (27)
+intended S34 HAND_IN_FACE * the hand over the mouth is the picture
+intended S08 HAND_IN_FACE * the scarf goes over his mouth
+intended S23 HAND_IN_FACE * he wipes his face
+intended S03 HAND_SNAP * the cut from A to B, another picture
+intended * ARM_SHORT tom.* he sits far back and paddles toward the camera, foreshortened
+intended S18 CROSS leon.* both hands up in front of his chest: "not me"
+intended S18 HAND_EDGE louis.* Louis sits at the picture's edge, cropped on purpose
