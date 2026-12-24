@@ -93,7 +93,7 @@ const headNote = (x) => [...new Set(heads.filter((h) => h.shot === x.shot && h.a
 if (snaps.length) {
   const dir = join(dirname(out), "look-first"), list = join(dir, "snaps.md");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${(x.a * speed).toFixed(2)}-${(x.b * speed).toFixed(2)} s pose jump, diff ${x.d}`).join("\n") + "\n");
+  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${x.a.toFixed(2)}-${x.b.toFixed(2)} s pose jump, diff ${Math.round(x.d)}`).join("\n") + "\n");   // times of the FILE (solcheck cuts its frames out of o.video); the diff without decimals, or solcheck reads it as a time
   const r = spawnSync("node", [join(here, "solcheck.mjs"), list, o.video, dir], { encoding: "utf8" });
   md.splice(4, 0, "## LOOK FIRST: the 10 biggest pose jumps inside shots", "", `Burst sheets: ${dir}/item-FIX<n>.jpg${r.status ? " (solcheck failed: " + (r.stderr || "").trim().split("\n").pop() + ")" : ""}. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.`, "", ...snaps.map((x, i) => `${i + 1}. ${x.a.toFixed(2)}-${x.b.toFixed(2)} s  shot ${x.shot}  diff ${x.d}${headNote(x)}`), "");
 }
