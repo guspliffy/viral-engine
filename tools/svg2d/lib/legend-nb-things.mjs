@@ -13,6 +13,7 @@
 //   TH.lampHeld({ x, y, r, lit, hold, swing, t })   the old man's small square paper lamp with a carrying bow; at.hold = where his fist closes (r 80: 150 px above the centre).
 //   TH.flick(t, seed)   0.9 .. 1.05, one breath of a flame (use it for everything a lamp lights).
 //   Rule: lanterns, lamps and chimes are NEVER drawn inside a set. The set gives at.lantern / at.lamp / at.chime, the shot draws them.
+//   TH.halo(x, y, rx, ry, colour, a)   a light that melts to nothing (screen).
 // SET PAINTER: P(pts, closed, ten, f) smooth integer path | L(pts, closed) straight | tap(pts, w0, w1, swell) tapered stroke outline | cut(d, fill, w, { in, seed, col }) shape + clipped inside + uneven ink | plank(x0, y0, x1, y1, w, o) | boards(x0, y0, x1, y1, n, cols, seed) | hat(...) hatching d | line(d, col, w, a) | fill(d, col, a) | tuft(...) | noise(x, s)
 import * as NB from "./legend-nb-look.mjs";
 const { M, E, hash, lerp, clamp, mix } = NB;

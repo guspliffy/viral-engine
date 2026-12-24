@@ -12,6 +12,7 @@
 //     BENCH     back: water, bank (they sit at y 1330, feet in the water at at.feet), their broken reflections (o.refl: false = none). front: rings round hem and feet, reeds, low fog. The lantern (NP.BENCH.lantern) is yours: TH.lantern({ float: true, lit: 0, ... }) after s.front.
 //     CLAPPERS  seen from the water to the bank: grass, path, fog, willow at the right. lamp: his lantern (250, 900). front: dark reeds at both lower corners.
 //   at = { horizon, lantern: { x, y, r } (NP), window: [x, y], post: [x, y] (its top), feet: [[x, y], ...], bankY }
+//   Also: WA.fogBank(t, y, h, seed, col, a, speed, lump), WA.billows(t, [[x, y, w, h, seed]], a) = heaps of ground fog, WA.marks(t, {...}) = strokes of light on water or wet ground, WA.rings(t, list).
 //   The lantern itself is NOT drawn (legend-nb-things.mjs).
 import * as NB from "./legend-nb-look.mjs";
 import * as NP from "./legend-nb-plan.mjs";
@@ -42,7 +43,7 @@ export function fogBank(t, y, h, seed, col, a, sp = 10, big = 150) {
 }
 // heaps of ground fog, each its own hand-cut cloud: scalloped back, lighter crescents where the moon catches the lumps. list [x, y (foot), w, h, seed]
 export function billows(t, list, a = 1, c0 = null, c1 = null) {
-  if (a < 0.02) return ""; const col = c0 ?? mix(M.fog, M.teal, 0.35), top = c1 ?? M.fogL; let d = "", e = ""; for (const [x0, y, w, h, sd] of list) { const x = x0 + Math.sin(t * 0.17 + sd) * 26 + t * (3 + 3 * hash(sd)), N = 6, p = Array.from({ length: N + 1 }, (_, i) => { const an = Math.PI * (1 - i / N), q = 0.78 + 0.34 * hash(sd * 3 + i) + 0.03 * Math.sin(t * 0.6 + i * 1.7 + sd); return [r0(x + Math.cos(an) * w * 0.5 * (0.9 + 0.2 * hash(sd + i))), r0(y - Math.sin(an) * h * q)]; });
+  if (a < 0.02) return ""; const col = c0 ?? mix(M.fog, M.teal, 0.35), top = c1 ?? M.fogL; let d = "", e = ""; for (const [x0, y, w, h, sd] of list) { const x = x0 + Math.sin(t * 0.11 + sd * 2) * 64, N = 6, p = Array.from({ length: N + 1 }, (_, i) => { const an = Math.PI * (1 - i / N), q = 0.78 + 0.34 * hash(sd * 3 + i) + 0.03 * Math.sin(t * 0.6 + i * 1.7 + sd); return [r0(x + Math.cos(an) * w * 0.5 * (0.9 + 0.2 * hash(sd + i))), r0(y - Math.sin(an) * h * q)]; });
     d += `M${p[0][0]} ${r0(y + h * 0.5)}V${p[0][1]}`; for (let i = 1; i <= N; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy); d += `a${r0(l * 0.56)} ${r0(l * 0.5)} ${r0(jit(sd + i, 24))} 0 1 ${dx} ${dy}`;
       if (i > 1 && i < N && hash(sd * 2 + i * 1.9) > 0.42) { const nx = dy / l, ny = -dx / l, m = (u, v) => [p[i - 1][0] + dx * u + nx * l * v, p[i - 1][1] + dy * u + ny * l * v]; e += P([m(0.02, 0.16), m(0.22, 0.42), m(0.55, 0.52), m(0.86, 0.34), m(0.97, 0.12), m(0.8, 0.2), m(0.52, 0.32), m(0.24, 0.24)]); if (hash(sd + i * 4) > 0.8) e += P([m(0.3, -0.5), m(0.52, -0.32), m(0.86, -0.4), m(0.98, -0.6), m(0.8, -0.52), m(0.54, -0.44)]); } } d += `V${r0(y + h * 0.5)}z`; }
   const ys = list.map((q) => q[1] - q[3] * 1.2), y0 = Math.min(...ys), y1 = Math.max(...list.map((q) => q[1] + q[3] * 0.5)), id = NB.uid("b"), z = (q) => q.replace(/ -/g, "-");
@@ -56,7 +57,7 @@ function wisps(t, y0, y1, nn, seed, col, a, sp = 14) {
 // ---------------------------------------------------------------- water marks: lens-shaped strokes that are born, slide and thin out (no loop, no pop)
 export function marks(t, o) {
   let d = ""; const { y0, y1, x0 = -120, x1 = 1200, seed = 1, pow = 1.5, len = [26, 120], th = [2.4, 11], keep = null } = o;
-  for (let i = 0; i < o.n; i++) { const s = seed * 31 + i * 1.7, q = t / (3.2 + 3 * hash(s + 1)) + hash(s + 2), cy = Math.floor(q), f = q - cy, a = Math.pow(Math.sin(Math.PI * f), 0.6), g = Math.pow(hash(s + 3 + cy * 0.37), pow), y = lerp(y0, y1, g), x = lerp(x0, x1, hash(s + 4 + cy * 0.53)) + (f - 0.5) * 44 * (0.3 + g); if (keep && !keep(x, y)) continue;
+  for (let i = 0; i < o.n; i++) { const s = seed * 31 + i * 1.7, q = t / (3.2 + 3 * hash(s + 1)) + hash(s + 2), cy = Math.floor(q), f = q - cy, a = Math.pow(Math.sin(Math.PI * f), 0.6), g = Math.pow(hash(s + 3 + cy * 0.37), pow), y = lerp(y0, y1, g), xb = lerp(x0, x1, hash(s + 4 + cy * 0.53)), x = xb + (f - 0.5) * 44 * (0.3 + g); if (keep && !keep(xb, y)) continue;
     const w = lerp(len[0], len[1], g) * (0.5 + 0.9 * hash(s + 5)) * a, h = lerp(th[0], th[1], g) * (0.6 + 0.7 * hash(s + 6)) * a; if (w < 5 || h < 0.8) continue; const b = w * (0.3 + 0.4 * hash(s + 7));
     d += `M${r0(x - w)} ${r0(y)}q${r0(b * 0.8)} ${r0(-h * 1.5)} ${r0(b * 1.4)} ${r0(-h * 0.5)}t${r0(2 * w - b * 1.4)} ${r0(h * 0.5)}q${r0(-w * 0.7)} ${r0(h * 1.9)} ${r0(-2 * w)} 0z`; }
   return d.replace(/ -/g, "-");
