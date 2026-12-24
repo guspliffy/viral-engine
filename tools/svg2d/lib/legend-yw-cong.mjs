@@ -1,5 +1,32 @@
 // The empty seat: THE CONGREGATION on its benches, dead at night and alive in the morning, Grandma whole, and the near pictures (hand, ear). D2, 24 Dec 2026.
 // ============================== USAGE ==============================
+//   import * as YC from "./legend-yw-cong.mjs";      per frame first: YW.resetIds(); YW.mood("church" night | "gold" morning | "home" | "morning")
+//   const p = YC.sitter(who, o) -> { back, front, hands, svg, at }      who = "baker" "teacher" "grandma" "ringer" ("plain0" .. "plain7")
+//     DRAW BENCH: all p.back (legs, skirts under the bench), the plank (church mid), all p.front, (Axel), all p.hands.      CUT: planks, YC.row 3, 2, 1, then the last bench from BAKER to RINGER, p.svg.      FACE: p.svg.
+//     o.x, o.y, o.k   head centre and px per head: const [x, y, k] = YP.seat("BENCH", YP.SEATS.night[who], who).  FACE: YP.VIEWS.FACE.people.who
+//     o.view   "BENCH" from behind (default) | "CUT" from the side, facing the altar at the right | "FACE" = BENCH very near, without legs
+//     o.seatY  the plank's top edge: BENCH 1450 (YP.VIEWS.BENCH.seatY), CUT YC.cutSeat(u)[1]; always pass it.   o.floorY only if the feet must stand somewhere else
+//     o.dead   1 = night: frozen, never breathes, blinks or speaks.  0 = morning: breath, blinks and small smiles come by themselves
+//     o.turn   0 looks to the altar .. 1 = dead: head RIGHT ROUND to us (CUT: to the door), body still, neck wrung.   Alive: .55 = over the shoulder, .7+ nearly to us; the body follows a little. Never pass 1 for the living in CUT
+//     o.crank  true = o.turn goes through turnAll(): five jerks. Shot 1, 15: turn: clamp((s - .3) / .55), crank: true.   Ringer in 18: a slower u of his own
+//     o.listen 0..1 the head tips, ear to the keyhole     o.slide -1..1 stiff lean while he is pushed (0 again when he has arrived; x itself comes from YP.slide)     o.pitch o.roll o.swing (tassel) o.seed o.light (-1 = lit from screen left)
+//     o.look   [x, y] -1..1 on the screen, or YC.lookTo([x, y] head, [tx, ty] target): shot 21 = the breath cloud, everybody the same target
+//     o.expr o.talk o.blink (alive): smile kind talk asleep whisper stern calm laugh, or { from, to, u }: cast/yw-heads.mjs     o.breath 0..1 one white cloud at the mouth, u of its life (alive only)
+//     o.hand   { at: [x, y] the WRIST on the screen, pose: "flat" | "hold", aim (deg, way of the fingers, default = the forearm), side -1 | 1 (which arm, default the side of at), bend }: one arm reaches out, drawn in `hands`. Reach 1.8 k. The arm comes from under the shawl.
+//        30A Grandma's pat: { at: [565, 1430 - 40 * YC.patLift(u)] } at SEATS.day      3B the hand on the wood: { at: [540 + 40 * sin, 1435] }      31 round Axel: { at: his far shoulder, pose: "flat" }
+//     at = crown chin mouth eyeL eyeR nose ear neckTop | head neck seat shoulderL shoulderR (hand elbow)
+//   YC.row(view, i 1..3, o) -> { back, front, svg, people }      the plain people of row i (1 = right in front of the last bench); o as sitter (dead, turn, crank, listen, look, lookAt: [x, y] = everybody to one point, t).   YC.rowSeats(view, i) = where they sit
+//        BENCH order: row 3, 2, 1 (back, the set's bench, front), then the last bench.  CUT leaves out who is beyond the right edge (o.pad 50 px: more for a big push)
+//   YC.turnAll(u) 0..1 -> 0..1 the screw: five jerks, each .5 move and .5 rest, dead stop at the end
+//   YC.granny(o) -> { front, hands, svg, at }   GRANDMA whole, alive, from the front: x, y, k (head), pose "sit" | "stand" | "walk" (o.step, 1 = one step), yaw (-60..60 for the body), headYaw, pitch, roll, sink (px the head sinks: asleep 20), lean, expr, talk, look, light, glint 0..1 (star on the clasp), floorY
+//        hands { L, R: { at (wrist), pose: "flat" | "hold" | "hush", aim, bend } } L / R = SCREEN sides; without at they lie in the lap / on the apron.   "hush" = the finger on her lips, finds the mouth by itself: hands: { L: { pose: "hush" } }
+//        27 closing the clasp: c = a granny()'s at.clasp; L { at: [c.x - .32 k, c.y + .23 k], aim: -32 }, R { at: [c.x + .32 k, c.y + .25 k], aim: 212 }.   Asleep (5): expr "asleep", pitch 14, roll -6, sink 20 (ease them in)
+//   YC.greyHand({ x, y (middle of the hand on the wood), k 430 (its length), u, pose: "stroke" | "wipe" | "pat", alive, t }) -> { svg, at: { hand, wrist, tip }, wiped 0..1 (give it to the set), lift }      the same hand cold (24) and warm (30: alive: true, mood gold)
+//        stroke: left, then back to the right.  wipe: two strokes, u .02-.46 and .52-.98.  pat: u = YC.patU(s, p1, p2): the hand lands exactly at the seconds p1 and p2 (24: 1.6, 2.05)
+//   YC.greyEar({ x 800, y 940, k 1000, u, t }) -> { svg, at: { ear, edge } }      2: u 0 = outside at the right .. 1 = stands before the hole (its edge about x 535); ease u yourself
+//   YC.clasp([x, y], r)      YC.INTENDED = owners whose heads are turned right round on purpose
+//   Weight (KB): plain 12-19, last bench 45-65 each at night, CUT 39-50, FACE 75-100, granny 60-68, hand 13, ear 21
+// ===================================================================
 import * as YW from "./legend-yw-look.mjs";
 import * as YP from "./legend-yw-plan.mjs";
 import { headOf, neckOf, curve, fillP, brush, stroke, swell, line, oval, clip, tri, needle, fern, sm, blinkAt } from "./folklore/cast/yw-heads.mjs";
@@ -179,6 +206,7 @@ export function granny(o = {}) {
 
 // ---------- CLOSE-UPS
 export const patLift = (u) => { const h = (a, b) => { const v = clamp((u - a) / (b - a)); return v <= 0 || v >= 1 ? 0 : Math.sin(Math.PI * v ** 0.8); }; return Math.max(h(0, 0.35), h(0.5, 0.85)); };   // two pats: the hand lands at u .35 and .85
+export const patU = (s, p1, p2) => clamp(0.35 + (s - p1) / (p2 - p1) * 0.5);   // seconds -> u so that the hand lands at p1 and at p2
 export function greyHand(o = {}) {
   const k = o.k ?? 430, t = o.t ?? 0, u = clamp(o.u ?? 0), dead = o.alive ? 0 : 1, lt = o.light ?? -1, pose = o.pose ?? "stroke"; let dx = 0, dy = 0, lift = 0, tilt = 0, wiped = 0;
   if (pose === "stroke") { const s = sm(0.02, 0.42, u) - sm(0.5, 0.88, u) * 0.72; dx = -0.78 * s; dy = 0.05 * Math.sin(u * 6.3); tilt = 9 * (s - 0.4); }
