@@ -113,7 +113,8 @@ S[3] = (s, x, t) => {
     return push({ z: lerp(1.03, 1.09, a / d), at: [470, 930] }, all(R, "", p.svg + eyePatch(p.at, 400, 0.9)));
   }
   const at = tk(a, [[0, [655, 1255]], [0.12, [650, 1275]], [0.5, [572, 1420]], [0.62, [566, 1428]], [0.98, [470, 1432]], [1.08, [470, 1432]], [1.5, [588, 1430]], [1.58, [588, 1430]]]);
-  return benchFrame({ t: s, turn: 1, ...cam(1.42, [540, 1130], [540, 1010]), who: { grandma: { hand: { at, pose: "flat", side: -1, aim: tk(a, [[0, 120], [0.5, 150], [1.08, 172], [1.5, 142]]) } } } });
+  const p = ease(a / (0.8 * d));   // a push down to the hand and the wood, the faces stay above it
+  return benchFrame({ t: s, turn: 1, ...cam(lerp(1.4, 1.62, p), [lerp(545, 525, p), 1400], [540, lerp(1330, 1268, p)]), light: () => drops([at[0] - 90, 1448, at[0] + 60, 1452], a - 0.52, 12, 6, M.frostL, 700) + drops([410, 1448, 520, 1452], a - 1.0, 10, 11, M.frostL, 700), who: { grandma: { hand: { at, pose: "flat", side: -1, size: 0.6, bright: 1, aim: tk(a, [[0, 120], [0.5, 150], [1.08, 172], [1.5, 142]]) } } } });
 };
 // ---------------------------------------------------------------- 4: he puts her mitten on
 S[4] = (s, x) => {   // m = how far the mitten is on her hand (0 only its rim .. 1 on); his hands hold it by the cuff
