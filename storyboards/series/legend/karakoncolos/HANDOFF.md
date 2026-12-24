@@ -1,6 +1,6 @@
 # HANDOFF: legend-karakoncolos (Say "black"; the Karakoncolos, Turkey; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: STORY + LOOK LOCKED, BUILD ORDERED by Jonny 24 Dec 2026 15:38 Berlin (card "Lock it and build it", cmsg_01YCKTvBCTSRKePBnonvhTQZ8NFiSud6vs29Ba7ty2bgi2).** Creature = kara-big-v3, frame 0 = key-i1-v2, end = key-i6-v2. He was told: last builds $50 to $120, posted by mid January; in the film simpler hands, one row of iron teeth, it looks down at her. Voices: being recorded by the story thread, they arrive in vo/.
+**STATUS: DELIVERED 24 Dec 2026 19:55 Berlin (final/karakoncolos-1.08x.mp4, 92.3 s; DELIVERY.md in the project folder). Before: STORY + LOOK LOCKED, BUILD ORDERED by Jonny 24 Dec 2026 15:38 Berlin (card "Lock it and build it", cmsg_01YCKTvBCTSRKePBnonvhTQZ8NFiSud6vs29Ba7ty2bgi2).** Creature = kara-big-v3, frame 0 = key-i1-v2, end = key-i6-v2. He was told: last builds $50 to $120, posted by mid January; in the film simpler hands, one row of iron teeth, it looks down at her. Voices: being recorded by the story thread, they arrive in vo/.
 ## Decisions (Berlin time)
 - 24 Dec 13:38 Jonny picked the concept. 14:06 "feel free to chose the stiries", 14:07 "choose what you think is best the stories need to be really good" (project chat): the thread settled all story choices, table in OPTIONS.md.
 - Seasonal: post by mid January at the latest (the legend's weeks: 24 Dec to 20 Jan).
