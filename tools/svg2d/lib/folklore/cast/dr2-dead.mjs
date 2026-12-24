@@ -28,7 +28,7 @@
 import * as DR from "../../legend-dr2-look.mjs";
 import * as DP from "../../legend-dr2-plan.mjs";
 import { logArm, logHand, logLeg, logHead } from "../../limbs.mjs";
-import { basis, curve, poly, lens, band, blob, chip, pens, fill, line, inked, clipG, inkW, sm, mid, dist, jit, D2R, TAU, lid, lidOnGrave, lid13, hammer, lidWall, shadowLid, puff, hexHalf, slim } from "./dr2-lids.mjs";
+import { basis, curve, poly, lens, band, blob, chip, pens, fill, line, inked, clipG, inkW, sm, mid, dist, jit, D2R, TAU, lid, lidOnGrave, lid13, hammer, lidWall, shadowLid, puff, hexHalf, slim, setDec } from "./dr2-lids.mjs";
 import { deadHead, PEOPLE } from "./dr2-dead-head.mjs";
 export { deadHead, lid, lidOnGrave, lid13, hammer, lidWall, shadowLid, puff };
 const { M, E, hash, clamp, lerp, mix } = DR;
@@ -205,8 +205,12 @@ export function dead(who = "carpenter", pose = "lidUp", st = {}) {
   const shd = st.shadow === false || (pose === "up" && u < 0.5) ? "" : `<ellipse cx="${X0.toFixed(1)}" cy="${(Y0 + 0.02 * m).toFixed(1)}" rx="${(0.48 * m).toFixed(1)}" ry="${(0.07 * m).toFixed(1)}" fill="${M.snowD}" opacity=".7"/>`;
   const feet = st.feetSnow === false ? "" : fill(curve(Array.from({ length: 9 }, (_, i) => { const q = (i / 8 - 0.5) * 2; return [X0 + q * 0.34 * m, Y0 - (0.02 + 0.045 * hash(sd + i * 3)) * m * (1 - q * q * 0.6)]; }).concat([[X0 + 0.36 * m, Y0 + 0.05 * m], [X0, Y0 + 0.075 * m], [X0 - 0.36 * m, Y0 + 0.05 * m]])), M.snow, pose === "up" && u < 0.5 ? 0 : 1);
   back = shd + back; if (hands || held) hands = hands + (pose === "up" && u < 0.5 ? "" : feet) + extra; else front = front + feet + extra;
-  back = slim(back); front = slim(front); hands = slim(hands); return { back, front, hands, all: back + front + hands, at };
+  back = tidy(back); front = tidy(front); hands = tidy(hands); return { back, front, hands, all: back + front + hands, at };
 }
+// the id stands BEHIND the outline: P.slim (thin() of the scenes) reads such a path, it skips one that starts with an id
+const tidy = (s) => slim(s).replace(/<path id="([^"]*)" d="([^"]*)"/g, '<path d="$2" id="$1"');
+// a far figure is written on a half-pixel grid (less than what thin() takes away): a quarter lighter, nothing to see
+const coarse = (on, f) => { if (!on) return f(); setDec(2); try { return f(); } finally { setDec(10); } };
 // the logs of the gates: from the figure's own frame to the screen
 function toScreen(L, f) { for (const e of L) if (e) for (const q of ["shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "toe", "tip", "grip"]) if (Array.isArray(e[q])) { const p = f(e[q]); e[q] = [p[0], p[1]]; } for (const e of L) if (e && e.midX !== undefined) e.midX = f([e.midX, 0])[0]; }
 function shoulderSnow(f, a) { let d = ""; for (const s of [-1, 1]) { const h = f.top + 0.035, A = [0.35, 0.6, 0.85, 1.05].map((x) => f.P(s * f.sx * x, h + 0.05 - x * x * 0.09, f.sz)); d += curve([...A.map((p) => [p[0], p[1] + 0.02 * f.m]), ...A.slice().reverse().map((p, i) => [p[0], p[1] - (0.03 + 0.03 * hash(i + f.sd)) * f.m * a])]); } return fill(d, M.snow); }
@@ -281,14 +285,14 @@ function brokenGrave(cam, i, u) {   // the crust of snow over grave i, thrown op
 export function row(t, o = {}) {
   const cam = o.cam ?? DP.CAM.LONGROW, U = Array.isArray(o.u) ? o.u : rowU(o.u ?? 1), H = o.face ?? 128, mids = [], ats = []; let back = "";
   for (let i = 12; i >= 1; i--) { if (o.only && !o.only.includes(i)) continue; const x = (o.stand ?? STAND)[i - 1], z = DP.YARD.graveZ(i), p = DP.at(cam, x, 0, z), u = U[i - 1]; if (p.Z < 0.5) continue; if (o.holes !== false) back += brokenGrave(cam, i, u); if (u <= 0.001) continue; const C = Math.atan2(cam.x - x, cam.z - z) / D2R; let yaw = C - H; yaw = ((yaw + 180) % 360 + 360) % 360 - 180; if (p.x < -1.2 * p.m || p.x > 1080 + 1.2 * p.m) continue; const el = Math.atan2(cam.h - 1.2, p.Z) / D2R;
-    const d = dead(ORDER[i - 1], u < 0.999 ? "up" : (o.lids ?? true) ? "lidUp" : "turn", { x: p.x, y: p.y, m: p.m, t, yaw, from: yaw, u: u < 0.999 ? u : 1, i, eyes: o.eyes ?? 0, look: o.look, elev: clamp(el, 2, 30), holdLid: o.lids ?? true, lidSide: Math.sign(BODY[ORDER[i - 1]].ox), snow: u < 0.999 ? undefined : 0.3, ...(o.st ?? {}) }); mids.push({ i, z, svg: d.all, back: d.back, front: d.front, hands: d.hands, x: p.x, y: p.y, m: p.m }); ats[i - 1] = d.at; }
+    const far = i > 3 && p.m < 215, d = coarse(far, () => dead(ORDER[i - 1], u < 0.999 ? "up" : (o.lids ?? true) ? "lidUp" : "turn", { x: p.x, y: p.y, m: p.m, t, yaw, from: yaw, u: u < 0.999 ? u : 1, i, eyes: o.eyes ?? 0, look: o.look, elev: clamp(el, 2, 30), holdLid: o.lids ?? true, lidSide: Math.sign(BODY[ORDER[i - 1]].ox), snow: u < 0.999 ? undefined : 0.3, lod: far ? 2 : undefined, ...(o.st ?? {}) })); mids.push({ i, z, svg: d.all, back: d.back, front: d.front, hands: d.hands, x: p.x, y: p.y, m: p.m }); ats[i - 1] = d.at; }
   const F = DP.at(cam, 0.15, 0, DP.YARD.free.z); return { back, mid: mids, front: "", all: back + mids.map((q) => q.svg).join(""), at: { dead: ats, free: [F.x, F.y] } };
 }
 // shoulder to shoulder in front of the wall of lids. The carpenter stands in the middle
 const WALLORDER = [7, 5, 9, 3, "plaits", "carpenter", "oldman", 6, 1, 4, 2, 8];
 export function wallRow(t, o = {}) {
   const cam = o.cam ?? DP.CAM.WALL, T = clamp(o.turn ?? 1), pitch = o.pitch ?? 0.74, z0 = o.z ?? 18.75, step = o.step ?? 0, L = [], ats = []; WALLORDER.forEach((w, j) => { const z = z0 - (w === "oldman" ? 0.34 : w === "carpenter" ? 0.26 : (j % 2) * 0.2) - 0.45 * sm(0, 0.7, step), x = (o.x ?? 0.6) + (j - 5) * pitch, p = DP.at(cam, x, 0, z); if (p.Z < 0.5 || p.x < -0.6 * p.m || p.x > 1080 + 0.6 * p.m) return; const face = clamp((540 - p.x) / p.m * 5, -22, 22), late = 0.05 * hash(j * 3), tu = clamp((T - late) / 0.95);
-    const pose = step > 0 && step < 1 ? "step" : (o.brace ?? 0) > 0 && T <= 0 ? "brace" : "turn", d = dead(w, pose, { x: p.x, y: p.y, m: p.m, t, u: pose === "step" ? step : pose === "brace" ? o.brace : tu, from: 180 - face * 0.3, yaw: pose === "brace" ? 180 - face * 0.3 : pose === "step" ? face : lerp(180 - face * 0.3, face, 1), eyes: o.eyes ?? 0, look: o.look, holdLid: false, elev: 4, reach: w === "oldman" ? 1 : undefined, ...(o.st ?? {}) }); L.push([z, d.all]); ats[j] = d.at; });
+    const pose = step > 0 && step < 1 ? "step" : (o.brace ?? 0) > 0 && T <= 0 ? "brace" : "turn", out = j < 4 || j > 6, d = coarse(out, () => dead(w, pose, { x: p.x, y: p.y, m: p.m, t, u: pose === "step" ? step : pose === "brace" ? o.brace : tu, from: 180 - face * 0.3, yaw: pose === "brace" ? 180 - face * 0.3 : pose === "step" ? face : lerp(180 - face * 0.3, face, 1), eyes: o.eyes ?? 0, look: o.look, holdLid: false, elev: 4, reach: w === "oldman" ? 1 : undefined, lod: out ? 2 : undefined, ...(o.st ?? {}) })); L.push([z, d.all]); ats[j] = d.at; });
   const back = L.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join(""); return { back, front: "", all: back, at: { dead: ats, order: WALLORDER } };
 }
 // ---------- shadows on the church wall ----------
