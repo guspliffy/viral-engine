@@ -86,7 +86,7 @@ export function between(t, o = {}) {
 const rear = (h, k, t, o = {}) => { const x0 = h.at.neck[0], y0 = lerp(h.at.neck[1], h.at.chin[1], 0.55), Y = o.to ?? 2050, dx = o.dx ?? 0; const br = 1 + 0.008 * Math.sin(t * 1.7); return body({ pts: [[x0, y0], [x0 + dx * 0.15, y0 + k * 0.9], [x0 + dx * 0.6, lerp(y0 + k * 0.9, Y, 0.5)], [x0 + dx, Y]], k, w: (o.w ?? [1.95, 2.15, 2.45, 2.7]).map((v, i) => i ? v * br : v), belly: o.belly ?? 6, t, term: 0.62, light: [-0.8, -0.3, 0.5], seed: o.seed ?? 2, flow: o.flow ?? 0, shade: o.shade ?? 1, rim: o.rim ?? R_ICE(1), speak: o.speak ?? 0, dim: o.dim ?? 0, shadow: 0, drip: o.drip ?? 0.4, weed: 0, cut: o.cut }); };
 // ORDERS (5): over the children, front, reared up; the pale throat trembles
 export function orders(t, o = {}) {
-  const H = V.ORDERS.heads.snake, sp = o.speak ?? 0, k = o.k ?? H.k, y = H.y, rm = o.rim ?? R_ICE(1);
+  const H = V.ORDERS.heads.snake, sp = o.speak ?? 0, k = o.k ?? H.k, y = H.y + (o.dy ?? 0), rm = o.rim ?? R_ICE(1);
   const h = head({ x: H.x, y, k, yaw: o.yaw ?? H.yaw, pitch: o.pitch ?? H.pitch, t, speak: sp, close: true, shade: 1, rim: rm, look: o.look ?? [0, 0.7] }), n = rear(h, k, t, { speak: sp, dx: 40, rim: rm, flow: o.flow ?? 0 });
   const c1 = body({ pts: [[-180, 1500], [200, 1330], [620, 1370], [1000, 1250], [1270, 1330]], k: 190, w: [2.6, 2.8], belly: 120, t, seed: 9, flow: 0.1 * t, dim: 0.3, rim: R_AMB(0.6) }), c2 = body({ pts: [[1270, 1720], [900, 1610], [500, 1700], [120, 1640], [-180, 1780]], k: 210, w: [2.7, 2.9], belly: 235, t, seed: 12, flow: 0.1 * t, dim: 0.12, rim: R_AMB(0.6) });
   const s = c1.svg + n.svg + c2.svg + h.back + h.front; return { back: s, front: "", at: h.at, svg: s };

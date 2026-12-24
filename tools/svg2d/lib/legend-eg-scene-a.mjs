@@ -1,0 +1,181 @@
+// White foam, red foam (Egle): THE SCENES of part A, shots 1-9c, 12a, 12b, 25b, 26 (composer SA, 24 Dec 2026). One function per framing takes a plain state and returns the frame's body; draw(shot, t, x) types the motion of each shot.
+// Used by storyboards/series/legend/egle/s1.mjs only. SHOT-SPEC.md part A, briefs/S0-notes.md. Pure in the board's time: s = seconds since the cut, words from x.word / x.LINE; no film time is written here.
+import * as EG from "./legend-eg-look.mjs";
+import * as EP from "./legend-eg-plan.mjs";
+import * as HA from "./legend-eg-hall.mjs";
+import * as SH from "./legend-eg-shore.mjs";
+import * as F from "./legend-eg-foam.mjs";
+import * as K from "./folklore/cast/eg-snake.mjs";
+import * as SC from "./folklore/cast/eg-scythe.mjs";
+import { taperLine } from "./folklore/cast/eg-snake-head.mjs";
+import { kidHead, manHead } from "./folklore/cast/eg-heads.mjs";
+import { flatHand } from "./folklore/cast/eg-hands.mjs";
+import { EMV, draw as figs, aimCam, spot, moods, mix2, kf, soft, resetBase } from "./folklore/cast/eg-moves.mjs";
+import { camera, reach, within, solved } from "./folklore/base/figure.mjs";
+import { standing, hang } from "./folklore/base/stand.mjs";
+import { swinging } from "./folklore/base/swing.mjs";
+import { walkPose } from "./folklore/base/moves-ground.mjs";
+import { makeEgle } from "./folklore/base/people/eg-egle.mjs";
+import { makeKid } from "./folklore/base/people/eg-kids.mjs";
+import { makeYoung } from "./folklore/base/people/eg-brothers.mjs";
+const { M, E, lerp, clamp, mix, hash } = EG, V = EP.VIEWS, TAU = Math.PI * 2, R1 = (v) => Math.round(v * 10) / 10;
+const G = (tr, s) => (tr && s ? `<g transform="${tr}">${s}</g>` : s), op = (a, s) => (a >= 0.995 ? s : a <= 0.005 ? "" : `<g opacity="${a.toFixed(3)}">${s}</g>`);
+const once = {}, make = (id, f) => (once[id] ??= f());
+let X = null;                                                                    // the kit of the frame that is being drawn
+const egle = makeEgle(), girlN = makeKid(3, { night: true }), kids = [0, 1, 2, 3].map((i) => makeKid(i)), young = makeYoung({ hat: true });
+const AMB = (side, a = 0.9) => ({ side, col: E.rimAmber, a }), ICE = (side, a = 0.9) => ({ side, col: E.rimIce, a }), GOLD = (side, a = 0.95) => ({ side, col: E.rimGold, a });
+const drift = (u, z0, z1, p = [540, 960], d = [0, 0]) => { const e = u * u * (3 - 2 * u) * 0.35 + u * 0.65; return EP.cam(lerp(z0, z1, e), p, [d[0] * e, d[1] * e]); };
+const sp = (P, closed = false) => EG.smoothPath(P, closed);
+const inked = (d, fill, w) => `<path d="${d}" fill="${fill}" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
+const fill = (d, c, a = 1) => `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${a}"` : ""}/>`;
+const says = (id, t) => { const L = X.LINE[id]; if (!L) return 0; const on = soft(L.at - 0.06, L.at + 0.08, t) * (1 - soft(L.voEnd - 0.02, L.voEnd + 0.16, t)); return on * (0.3 + 0.7 * clamp(X.talk(id, t) * 1.6)); };   // his throat: 0..1
+const clipBox = (d, s) => { const id = EG.uid("sa"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+
+// ================================================================ 1  NEST: four children asleep in his coils
+// the sleepers: [child, x, y (head centre), k, yaw, pitch, roll]
+const SLEEP = [[1, 338, 1212, 176, 28, 8, 17], [0, 462, 1128, 172, 12, 10, -9], [2, 742, 1196, 172, -30, 10, -16], [3, 566, 1296, 204, -16, 10, 10]];
+function sleepers(t, tight, gust) {
+  const cx = 545, sq = lerp(1, 0.93, tight), br = (i) => Math.sin(t * 1.9 + i * 1.7), w = 6.5;
+  const H = SLEEP.map(([i, x, y, k, yaw, pitch, roll], j) => { const X0 = cx + (x - cx) * sq, Y0 = y - 6 * tight + 2.2 * br(j); return { i, x: X0, y: Y0, k, r: roll + 1.2 * br(j) - 2 * tight * Math.sign(roll), yaw, pitch }; });
+  const head = (h) => { const g = h.i === 3 ? gust : gust * 0.3, q = kidHead({ i: h.i, hairDown: true, x: h.x, y: h.y, k: h.k, yaw: h.yaw, pitch: h.pitch, roll: h.r, t, expr: "sleep", blink: 0, sway: [0.16 * g, 0.06 * g, 0], rim: AMB(-1, 0.95) }); return q; };
+  // night shirt: a soft shoulder line with a gathered collar under the chin
+  const shirt = (h, d = 1) => { const k = h.k, a = (h.r * Math.PI) / 180, P = (u, v) => [h.x + (u * Math.cos(a) - v * Math.sin(a)) * k, h.y + (u * Math.sin(a) + v * Math.cos(a)) * k], o = sp([P(-0.16, 0.36), P(-0.5, 0.56), P(-0.72, 0.86), P(-0.7, 1.4), P(0.7, 1.4), P(0.72, 0.86), P(0.5, 0.56), P(0.16, 0.36)], true); return inked(o, M.linen, w) + fill(sp([P(0.2, 0.46), P(0.52, 0.6), P(0.72, 0.9), P(0.7, 1.4), P(0.3, 1.4), P(0.34, 0.8)], true), M.linenD, 0.85) + inked(sp([P(-0.24, 0.42), P(0, 0.62), P(0.24, 0.42), P(0.3, 0.52), P(0, 0.74), P(-0.3, 0.52)], true), M.linenL, w * 0.7) + [-0.12, 0, 0.12].map((u) => taperLine([P(u, 0.7), P(u * 1.3, 0.84), P(u * 1.5, 0.98)], w * 0.7, { a: 0.2, b: 0.9 })).join("") + (d ? "" : ""); };
+  // the bed: a big old fleece on the sand, lit
+  const N = 30, fl = Array.from({ length: N }, (_, i) => { const a = (i / N) * TAU, r = 1 + 0.045 * (i % 2 ? 1 : -1) + 0.03 * Math.sin(i * 2.1); return [cx + Math.cos(a) * 338 * sq * r, 1262 + Math.sin(a) * 205 * r]; });
+  let s = inked(sp(fl, true), mix(M.linenD, M.sandL, 0.35), w) + fill(sp(fl.map(([a, b], i) => [cx + (a - cx) * 0.9 - 14, 1250 + (b - 1262) * 0.84 + 4 * Math.sin(i * 1.9)]), true), mix(M.linen, M.dressL, 0.35));
+  let curl = ""; for (let i = 0; i < 26; i++) { const a = hash(i * 3.1) * TAU, r = 0.62 + 0.3 * hash(i * 5.7), x = cx + Math.cos(a) * 330 * sq * r, y = 1255 + Math.sin(a) * 190 * r; curl += `M${R1(x - 11)} ${R1(y)}q8 -13 18 -3q4 9 -6 9`; } s += `<path d="${curl}" fill="none" stroke="${M.linenD}" stroke-width="4" stroke-linecap="round"/>`;
+  // one yellow blanket, two layers: over the three big ones, then over her
+  const hem = (P, dy) => P.map(([a, b]) => [a, b + dy]), blanket = (top, seed, x0, x1) => { const yB = 1640, d = sp(top) + `L${R1(top[top.length - 1][0])} ${yB}L${R1(top[0][0])} ${yB}Z`, back = (P) => sp(P.slice().reverse()).replace(/^M/, "L"), band = (a, b) => sp(hem(top, a)) + back(hem(top, b)) + "Z"; let f = "";
+    for (let i = 0; i < 6; i++) { const x = lerp(x0 + 40, x1 - 40, (i + 0.5) / 6), y = top.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m))[1] + 62; f += taperLine([[x, y], [x + 10 * Math.sin(i * 2 + seed), y + 60], [x + 26 * Math.sin(i * 1.3 + seed), y + 150]], 7, { a: 0.1, b: 0.95 }); }
+    let zig = ""; for (const dy of [38]) { const P = hem(top, dy); for (let i = 0; i < P.length - 1; i++) for (let q = 0; q < 2; q++) { const a = [lerp(P[i][0], P[i + 1][0], q / 2), lerp(P[i][1], P[i + 1][1], q / 2)], b = [lerp(P[i][0], P[i + 1][0], (q + 1) / 2), lerp(P[i][1], P[i + 1][1], (q + 1) / 2)], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zig += `M${R1(a[0])} ${R1(a[1])}L${R1(m[0])} ${R1(m[1] - 11)}L${R1(b[0])} ${R1(b[1])}L${R1(m[0])} ${R1(m[1] + 11)}Z`; } }
+    return `<path d="${d}" fill="${M.dress}" stroke="${E.ink}" stroke-width="${w * 1.25}" stroke-linejoin="round"/>` + clipBox(d, fill(band(74, 400), M.dress) + fill(sp([[x1 - 190, 1180], [x1 - 60, 1240], [x1 + 60, 1240], [x1 + 60, 1700], [x1 - 260, 1700], [x1 - 150, 1420]], true), M.dressD, 0.8) + fill(band(0, 20), M.linenL) + fill(band(20, 26), M.sash) + fill(band(52, 58), M.sash) + fill(zig, M.sash) + f + fill(band(100, 108), M.linenL, 0.55)); };
+  const [a, b, c, g] = H, y3 = (h, d) => h.y + h.k * d, y0 = 3 * br(2);
+  s += [b, a, c].map((h) => { const q = head(h); return shirt(h) + q.back + q.front; }).join("");
+  s += blanket([[a.x - 120, a.y + 118 + y0], [a.x - 40, y3(a, 0.62) + y0], [a.x + 70, y3(a, 0.62) + y0], [b.x + 40, y3(a, 0.6)], [g.x, y3(a, 0.6)], [c.x - 80, y3(c, 0.62) - y0], [c.x + 40, y3(c, 0.63) - y0], [c.x + 128, c.y + 122 - y0]], 1, a.x - 120, c.x + 128);
+  const q = head(g), yy = 3 * br(3); s += shirt(g) + q.back + q.front;
+  const top = [[g.x - 176, y3(g, 0.78)], [g.x - 120, y3(g, 0.68) + yy], [g.x - 20, y3(g, 0.66) + yy], [g.x + 90, y3(g, 0.62) + yy], [g.x + 170, y3(g, 0.74)]]; s += blanket(top, 4, g.x - 176, g.x + 170);
+  // her hand holds the edge
+  const hx = g.x - 92, hy = y3(g, 0.7) + yy, S = (P) => sp(P.map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), true);
+  s += inked(S([[-34, 6], [-30, -20], [-10, -30], [14, -28], [34, -16], [38, 6], [34, 26], [22, 34], [14, 26], [8, 38], [-6, 40], [-12, 28], [-22, 34], [-33, 24]]), M.skin, w * 0.85) + fill(S([[4, 24], [34, 14], [32, 26], [22, 32], [14, 24], [7, 35], [-5, 37], [-11, 26], [-22, 31], [-31, 22], [-14, 18]]), M.skinS, 0.6) + inked(S([[-36, -4], [-44, -22], [-36, -36], [-22, -30], [-16, -12], [-24, 0]]), M.skin, w * 0.7) + taperLine([[13, 28], [12, 16], [9, 6]].map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), 5, { a: 0.1, b: 0.9 }) + taperLine([[-13, 30], [-13, 18], [-11, 8]].map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), 5, { a: 0.1, b: 0.9 });
+  return s;
+}
+export function nestF({ t, s, tight, down, gust = 0, u = 0 }) {
+  const h = HA.hall("NEST", t), p = K.nest(t, { tight, down, rim: AMB(-1, 1) });
+  return G(drift(u, 1.0, 1.045, [540, 1180]), h.back + p.back + SC.glow(545, 1235, 520, E.lampL, 0.42, 0.62) + sleepers(t, tight, gust) + p.front + p.head + SC.glow(90, 640, 620, E.rimAmber, 0.34, 1.1) + h.light);
+}
+
+// ================================================================ 2  HUG
+export function hugF({ t, s, lay, u, glint }) {
+  const H = V.HUG.heads, m = make("hug", () => EMV.sitHug({ a: girlN, yaw: 82, start: "up", up: 0.01, hug: 0.0, r: 0.8, rim: AMB(1, 0.9) })), cam = make("hugC", () => aimCam(m, 1.6, { ...H.girl }, { tilt: 0.06 }));
+  const h = HA.hall("HUG", t), f = m.at(s), g = figs(f, cam), p = K.snout(t, { lay, x: H.snake.x, k: H.snake.k });
+  return G(drift(u, 1.0, 1.05, [520, 900]), h.back + g.under + p.back + g.over + h.light);
+}
+
+// ================================================================ 3, 26  EYE
+export function eyeF({ t, mirror, flinch = 0, dark = 0, hand = "", u = 0 }) {
+  const p = K.eye(t, { mirror, flinch, dark });
+  return G(drift(u, 1.0, 1.06, [V.EYE.eye.x, V.EYE.eye.y]), p.svg + (dark >= 1 ? "" : hand));
+}
+const comes = make("comes", () => swinging({ id: "comes", dur: 9, fast: true, at(t) {      // Egle walks towards us in the mirror, slows down, stands
+  const T = 0.92, P = egle.prop, w = 1 - soft(1.9, 2.5, t), ph = t / T, q = walkPose(egle, ph, { stride: 1.1 * w + 0.001, w });
+  const st = standing(egle, { t, yaw: 0, pos: [0, 0, 0], pose: { root: q.root, feet: q.feet, roll: q.roll, twist: q.twist * 0.6, pitch: 3, bend: 3, legPole: [0.1, -0.3, 1], breath: Math.sin(t * 2.4), breathAmp: 0.03, head: { nod: -4 + 3 * Math.sin(t * 5.1) * soft(2.2, 2.6, t) * (1 - soft(3.3, 3.9, t)), tilt: 5 * Math.sin(t * 1.5), yaw: 6 * Math.sin(t * 0.9) } }, face: { expr: "laughs", look: [0, 0], blink: 0, talk: 0.15 + 0.15 * Math.sin(t * 9) } });
+  for (const S of ["L", "R"]) hang(st, S, { fwd: 0.1 + (S === "L" ? 1 : -1) * 0.4 * w * Math.cos(TAU * ph), bend: 0.4, out: 0.06 }); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
+} }));
+function mirrorHall(t, s, near) {      // near 0..1: she comes out of the depth of the hall
+  const h = HA.hall("EYE", t), k = lerp(30, 250, near ** 1.8), y = lerp(960, 1010, near), hy = y - k * 0.0, cam = camera({ x: 530 + 30 * (1 - near), y: hy + 5.8 * k, k, yaw: 0, tilt: 0.1 });
+  return `<g transform="translate(540 1010) scale(.92) translate(-540 -960)">${h.back}</g>` + (near > 0.001 ? SC.glow(530, y + k, k * 3 + 60, E.lampL, 0.4) + op(clamp(near * 12), figs(comes.at(s), cam).svg) : "");
+}
+
+// ================================================================ 4  ROOF
+const roofMoves = make("roofM", () => [[egle, -2.55, 0, 172, 0], [kids[0], -4.15, 0.25, 166, 1], [kids[1], -1.0, 0.5, 176, 2], [kids[2], 2.1, 0.35, 190, 3], [kids[3], -1.75, 0.95, 172, 4]].map(([a, x, z, yaw, i]) => EMV.standKid({ a, x, z, yaw, small: (t) => (i === 4 ? 1.6 * X.duck(t) : 0), head: (t) => ({ nod: -30 * X.lookUp(t) + (i === 4 ? 24 * X.duck(t) : 0), yaw: clamp((X.keelX(t) - (540 + x * 88)) / 700, -1, 1) * -26 * X.lookUp(t) }), rim: ICE(-1, 0.8) })));
+export function roofF({ t, s, keelX, up, lookUp, duck, u }) {
+  Object.assign(X, { keelX, lookUp, duck }); const h = HA.hall("ROOF", t), k = HA.keel(t, { x: keelX(s) }), p = K.between(t, { u: up }), cam = camera({ x: 540, y: 1846, k: 88, yaw: 0, tilt: 0.05 });
+  return G(drift(u, 1.04, 1.0, [540, 1100]), h.back + k.svg + k.shadow + k.harpoon + p.back + roofMoves.map((m) => figs(m.at(s), cam).svg).join("") + k.veil + h.light);
+}
+
+// ================================================================ 5  ORDERS
+const ordM = make("ordM", () => [[0, -2.15, 0, 20, 0], [1, -1.05, 0.3, 12, 0.02], [2, 1.75, 0.5, -16, 0.35], [3, 1.02, 0.9, -66, 0.03]].map(([i, x, z, yaw, d]) => EMV.fingerLips({ a: kids[i], x, z, y: i === 3 ? 0.72 : 0, yaw, get t0() { return X.lips + d; }, side: i === 3 ? "R" : "R", ...(i === 3 ? { then: { get t() { return X.his; }, to: [0.1, 3.7, 1.1] } } : {}), face: (t) => ({ look: i === 3 ? [0.6 * (1 - soft(X.his - 0.2, X.his, t)), 0] : [0.35 * Math.sign(-x) * (1 - soft(X.lips - 0.3, X.lips, t)), -0.5 * (1 - soft(X.lips - 0.3, X.lips, t))] }), head: (t) => ({ yaw: i === 3 ? 50 * (1 - soft(X.his - 0.12, X.his + 0.2, t)) : 0, nod: i === 3 ? 0 : -8 * (1 - soft(X.lips - 0.2, X.lips + 0.2, t)) }), rim: ICE(1, 0.7) })));
+export function ordersF({ t, s, speak, dip, lips, his, u }) {
+  Object.assign(X, { lips, his }); const h = HA.hall("ORDERS", t, { shiver: speak }), p = K.orders(t, { speak, dy: 70 * dip }), cam = camera({ x: 540, y: 2036, k: 183, yaw: 0, tilt: 0.08 }), g = ordM.map((m) => figs(m.at(s), cam).svg);
+  return G(drift(u, 1.0, 1.04, [560, 1050]), h.back + p.back + K.shiver(t, { speak, n: 16, seed: 3 }) + g[0] + g[1] + g[2] + g[3] + h.light);
+}
+
+// ================================================================ 6  LONGING
+const longM = make("longM", () => swinging({ id: "long", dur: 6, at(t) {
+  const P = egle.prop, a = soft(0, 1.6, t), sm = X.miss(t), st = standing(egle, { t, yaw: 24, pos: [0, 0, 0], pose: { root: [0.03 * Math.sin(t * 0.8), P.hip - 0.014, 0], twist: 6, bend: 1, breath: Math.sin(t * 1.7), breathAmp: 0.03, head: { yaw: 8 - 6 * a, nod: lerp(-20, -10, sm), tilt: lerp(-2, -7, sm) } }, face: { expr: mix2("smile", "longing", sm), look: [0.35 * (1 - a), -0.75 + 0.25 * sm], blink: 0 } });
+  const y = 4.15 - 0.55 * soft(0.5, 2.6, t) + 0.05 * Math.sin(t * 1.3), w = within(st, "L", { p: [1.12, y, 0.62], aim: [0.18, 0.92, 0.25], palm: [0.55, 0, -0.8], pose: "palm", pole: [0.6, -0.9, 0.1] }); reach(st, "L", w.p, w); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
+} }));
+export function longingF({ t, s, miss, sink, u }) {
+  X.miss = miss; const cam = make("longC", () => { const h = V.LONGING.heads.egle; return aimCam(longM, 0.9, { ...h, yaw: 0 }, { tilt: 0.1, fixed: true }); }), h = HA.hall("LONGING", t), p = K.sinks(t, { u: sink });
+  return G(drift(u, 1.0, 1.05, [420, 900]), h.back + p.back + h.mid + figs(longM.at(s), cam).svg + h.light);
+}
+
+// ================================================================ 7  RISE
+const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.7, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.7, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
+export function riseF({ t, s, rise, u }) {
+  const N = [-96, 0], S = SH.shore("RISE", t, { hill: { u: clamp(rise / 0.42) * 0.8, x: 470, k: 100 }, neck: rise > 0.34 ? [lerp(520, 800, 1), 200, 1440] : null, spray: { t0: X.t0 + 0.55, x: 420, y: 1420, k: 430 } }), p = K.rise(t, { u: rise });
+  const seat = p.at.riders, men = ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
+  return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + S.mid + F.churn(t, 520, 420, 1450, { k: 60 }) + S.front + S.light);
+}
+
+// ================================================================ 8, 25b  CHIN
+const chinE = make("chinE", () => EMV.forehead({ a: egle, yaw: 80, wet: 0.5, rim: GOLD(-1), snout: false, sink: 0.4 })), chinG = make("chinG", () => EMV.count({ a: kids[3], yaw: 34, wet: 0.4, rim: GOLD(-1), get beats() { return X.beats; } }));
+export function chinF({ t, s, down, speak = 0, people = true, thin = 0, eyeGhost = 0, u, look }) {
+  const gold = X.mood === "gold", S = SH.shore("CHIN", t, thin ? { foam: F.wave("CHIN", t, { w0: thin }) } : {}), p = K.chinDown(t, { u: down, speak, look, ...(gold ? {} : { rim: ICE(-1, 0.9) }) }); let g = "";
+  if (people) { const c1 = make("chinC1", () => aimCam(chinE, 2, { ...V.CHIN.heads.egle, yaw: 0 }, { tilt: 0.1, fixed: true })), c2 = make("chinC2", () => aimCam(chinG, 0, { ...V.CHIN.heads.girl, yaw: 0 }, { tilt: 0.1, fixed: true })); g = figs(chinE.at(s + 2), c1).svg + figs(chinG.at(s), c2).svg; }
+  return G(drift(u, 1.0, 1.05, [480, 1200]), S.back + S.mid + p.back + p.front + g + S.front + S.light);
+}
+
+// ================================================================ 9a  FEET
+const feetE = make("feetE", () => EMV.standKid({ a: egle, yaw: 8, wet: 0.9, wind: (t) => [0.12 * Math.sin(t * 1.7), 0] })), feetG = make("feetG", () => EMV.standKid({ a: kids[3], x: 1.5, z: 0.25, yaw: -12, wet: 0.9 }));
+export function feetF({ t, s, w0, u }) {
+  const c = F.call("FEET", t, { w0 }), S = SH.shore("FEET", t, { foam: c }), cam = camera({ x: 400, y: 1290, k: 400, yaw: 0, tilt: 0.42 });
+  return G(drift(u, 1.0, 1.05, [540, 1250]), S.back + S.mid + figs(feetE.at(s), cam).svg + figs(feetG.at(s), cam).svg + S.front + S.light);
+}
+// ================================================================ 9b  SAYS
+export function saysF({ t, speak, u }) {
+  const S = SH.shore("SAYS", t, { word: speak, neck: [540, 330, 1440] }), p = K.says(t, { speak });
+  return G(drift(u, 1.0, 1.05, [540, 860]), S.back + p.back + K.rings(t, { x: 560, y: 1450, rx: 620, squash: 0.17, speak, n: 6, w: 8 }) + S.mid + S.front + S.light);
+}
+
+// ================================================================ 9c, 12  DUNE
+const far = make("far", () => ({ e: EMV.standKid({ a: egle, yaw: 60 }), k: [0, 1, 2].map((i) => EMV.jump({ a: kids[i], yaw: [30, -20, 60][i], t0: 0.2 * i })), kc: [0, 1, 2].map((i) => EMV.standKid({ a: kids[i], yaw: [80, 95, 70][i] })), g: EMV.standKid({ a: kids[3], yaw: 80 }) }));
+function farGroup(t, s, play) {      // tiny below: his head on the sand, his neck back into the sea, the family
+  const k = 30, at = (x, y) => camera({ x, y, k, yaw: 0, tilt: 0.3 }), h = K.head({ x: 716, y: 884, k: 34, yaw: -78, pitch: 6, t, rim: GOLD(-1, 0.9), drip: 0 }), b = K.body({ pts: [h.at.neck, [830, 900], [930, 860], [1010, 790], [1120, 770]], k: 34, w: [2, 2.3, 2.2, 1.8], belly: 200, t, flow: 0.1 * t, rim: GOLD(-1, 0.8), seed: 2 });
+  const ppl = play ? [[far.k[0], 470, 960], [far.g, 560, 985], [far.k[1], 420, 1010], [far.k[2], 640, 1020], [far.e, 590, 935]] : [[far.kc[0], 470, 950], [far.kc[1], 440, 972], [far.kc[2], 505, 985], [far.e, 566, 940], [far.g, 548, 975]];
+  return b.svg + h.svg + ppl.sort((a, c) => a[2] - c[2]).map(([m, x, y]) => figs(m.at(s), at(x, y), { tol: 0.9 }).svg).join("");
+}
+const lieA = make("lieA", () => EMV.lieDune({ a: young, yaw: 170, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1), wind: (t) => [0.12 * Math.sin(t * 2.3), 0] }));
+export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, play = false, crawl = null, up = 99, u, scythe = 1 }) {
+  Object.assign(X, { nod: () => 0, turn: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.45, fixed: true })); Object.assign(X, { nod, turn });
+  const m = crawl === null ? lieA : make(`lieB ${crawl.toFixed(2)} ${up.toFixed(2)}`, () => EMV.lieDune({ a: young, yaw: 170, crawl, up, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1) }));
+  const S = SH.shore("DUNE", t), w = V.DUNE.scythe, sc = scythe ? SC.scythe({ x: w.x, y: w.y, k: 210, ang: 76, side: -1, t, i: 1 }).svg : "";
+  return G(drift(u, z, z * 1.04, [560, 1100]), S.back + farGroup(t, s + 1, play) + S.mid + sc + figs(m.at(s), cam).svg + S.front + S.light);
+}
+
+// ================================================================ the shots
+export function draw(shot, t, x) {
+  X = x; resetBase(); const s = t - x.t0, u = x.u, D = x.t1 - x.t0, L = x.LINE;
+  switch (shot) {
+    case "1": return nestF({ t, s, u, tight: u * u * (3 - 2 * u) * 0.6 + u * 0.4, down: 0.25 + 0.75 * clamp(s / 1.25), gust: soft(1.3, 1.6, s) * (1 - soft(1.8, 2.4, s)) });
+    case "2": return hugF({ t, s, u, lay: clamp((t - L.L02.voEnd) / Math.min(0.5, Math.max(0.3, x.t1 - L.L02.voEnd - 0.1))) });
+    case "3": { const e = x.word("L03", 7), near = clamp((t - e + 0.05) / Math.max(1.2, L.L03.voEnd + 0.2 - e)), h = x.word("L03", 8), hu = soft(h, h + 0.7, t); return eyeF({ t, u, mirror: mirrorHall(t, t - e + 0.2, near), hand: hu > 0.001 ? flatHand({ x: lerp(-420, 210, hu), y: lerp(1560, 1400, hu), k: 560, ang: -28, who: "egle", t, sash: false, press: soft(h + 0.6, h + 0.9, t) }).svg : "" }); }
+    case "4": return roofF({ t, s, u, keelX: (q) => lerp(1420, -300, clamp(q / D)), up: clamp((s - 0.7) / 1.3), lookUp: (q) => soft(0.25, 0.75, q), duck: (q) => soft(0.9, 1.3, q) * (1 - 0.6 * soft(D - 0.8, D, q)) });
+    case "5": { const v = L.L05.voEnd - x.t0; return ordersF({ t, s, u, speak: says("L05", t), lips: v - 0.35, his: v + 0.35, dip: K.stopDead((s - v - 0.2) / 0.5) }); }
+    case "6": return longingF({ t, s, u, miss: (q) => soft(0.5, 1.7, q), sink: clamp((s - 0.5) / (D - 0.5)) });
+    case "7": return riseF({ t, s, u, rise: clamp((s + 0.35) / 2.3) });
+    case "8": { const b1 = x.word("L07", 8) - x.t0, b2 = x.word("L07", 9) - x.t0; x.beats = [b1, b2]; return chinF({ t, s, u, down: clamp(0.35 + s / 0.8), speak: says("L07", t) }); }
+    case "9a": return feetF({ t, s, u, w0: x.t0 - 0.1 });
+    case "9b": return saysF({ t, s, u, speak: says("L08", t) });
+    case "9c": return duneF({ t, s, u, nod: (q) => 5 * soft(L.L08.voEnd + 0.3, L.L08.voEnd + 0.7, q + x.t0) });
+    case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q) });
+    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.9, up: Math.max(1.4, D - 1.4), turn: (q) => 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
+    case "25b": return chinF({ t, s, u, people: false, down: clamp(0.35 + s / 2.4), thin: x.t0 + 0.6 });
+    case "26": return eyeF({ t, u, mirror: mirrorMan(t, s), flinch: soft(1.4, 1.5, s) * (1 - 0.5 * soft(1.6, 1.8, s)), dark: soft(1.45, 1.65, s) });
+  }
+  return "";
+}
+function mirrorMan(t, s) {
+  const id = [`<rect x="80" y="560" width="920" height="1000" fill="${M.sky2}"/>`, `<rect x="80" y="900" width="920" height="600" fill="${M.sea}"/>`].join(""), h = manHead({ i: 0, x: 520, y: 1040, k: 330, yaw: -6, pitch: 6, t, expr: "gentle", blink: 0, look: [0, 0.1], rim: ICE(1, 0.8) });
+  return id + `<g transform="translate(520 1040)">${SC.bladesUp(t, soft(0.55, 1.15, s), { k: 250 })}</g>` + h.back + h.front;
+}
