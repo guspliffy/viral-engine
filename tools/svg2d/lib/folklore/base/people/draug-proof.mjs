@@ -50,3 +50,5 @@ if (what === "moves") {
   for (const [m, o, T, yw] of cells) { const M1 = N[m](o), cx = (r % cols) * W * N2, cy = (Math.floor(r / cols) + 1) * H1 - 0.45 * k, shift = { watch: 0, pushLid: 1 }[m] ?? 0; (env.T ? env.T.split(",").map(Number) : T).forEach((t, i) => { const f = M1.at(t), y0 = shift ? 0.9 * Math.sin(yw * Math.PI / 180) * k : 0; s += cell(f, cx + W * (i + 0.5) - y0, cy, k, yw, `${m}${r}_${t}`, 0, 0.08); }); s += label(cx + 60, cy - H1 + 0.7 * k, m, 18); r++; }
   save("moves", Math.round(W * N2 * cols), Math.round(H1 * Math.ceil(r / cols) + 10), s);
 }
+// big <move> <t> <yaw> [json options] : one moment large (env K 260)
+if (what === "big") { const [m, t = 0.5, yw = 20, js = "{}"] = arg, k = +(env.K ?? 260), c = CAST(), T = TESTS(c).find((q) => q[0] === m), o = { ...(m === "piggyback" ? { a: env.VEST ? c.olaV : c.ola, b: c.sock } : T[1]), ...JSON.parse(js) }, f = N[m](o).at(+t); save("big", k * 4.6, k * 6.9, cell(f, k * 2.3, k * 6.4, k, +yw, "big_0")); }
