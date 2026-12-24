@@ -1,7 +1,7 @@
 // Count the brothers (Lobizón): ANIMALS (24 Dec 2026, Opus 5.6). Truth: wolf-sheet.jpg bottom panel (sheep), cast-sheet.jpg straw scene (donkey). Dogs = the stock dogs.
 // ============================== USAGE ==============================
 //   import * as AN from "./legend-lb-animals.mjs";    LB.resetIds(); LB.mood(...) first. Screen px, seconds, pure functions.
-//   flock(view, t, o) -> { back, mid, front, defs-free }      draw: set back -> back -> FIGURES -> mid -> front   (mid = the sheep on the figures' own line, beside them, their wool overlaps the figures' feet)
+//   flock(view, t, o) -> { back, mid, front, at }      draw: set back -> back -> FIGURES -> mid -> front   (mid = the sheep on the figures' own line, beside them, their wool overlaps the figures' feet)
 //        "HILL"   o.heads 0..1 (grazing / lying -> every head up, looks to the middle: run it 0 -> 1 over 3 frames), o.lookX = 455 (where they look), t moves the grazing a little; heads 1 = frozen, not one ear
 //        "DEAD"   the same forty in the same places, flat on their sides, legs out, eyes shut; nothing moves (t is ignored)
 //        "PATHIN" o.phase (trot cycles, default t * 2.1), o.go (metres they have come nearer, default t * 0.9), o.jump 0..1 (the lamb's leap, default by itself at t 0.9..1.5), o.men = [[x, footY]..] who stands in their way (default Papa + brothers of BP)
@@ -10,7 +10,7 @@
 //   donkey({ view: "STRAW" | "DOORN", x, y (head centre), k (px poll to muzzle), side 1 (looks right) | -1, chew (cycles; default t * 1.1), chewing 0..1, earL, earR (deg, + = turns outward / down), over 0..1, snort 0..1, blink 0..1, dark 0..1, look [-1..1, -1..1], t, body: true, rim: { side, col, a } }) -> { back, front, at: { muzzle, nostril, eye, crown, earL, earR } }
 //        draw back behind Nico, front OVER him (front is empty while over = 0). over 1 = the long head hangs over his shoulder at the left of his face, muzzle at at.muzzle. snort: lips and nostrils open, head jerks up a hair; feed Nico's hair from the same curve
 //   hoof({ x, y (ground), k (hoof width px), shift (px), lift 0..1, dark }) -> svg      one hoof + fetlock for GAP, clip it with the gap (y 1330..1440)
-//   earShadow({ x, y, k, ears 0..1, tilt, tiltL, tiltR, sway, col, a }) -> svg      Nico's shadow on the planks (BP MOONF.shadow), two ears grow out of its head; tilt deg = both, tiltL / tiltR = one alone. THE SAME call in 16 and 17
+//   earShadow({ x, y, k, ears 0..1, tilt, tiltL, tiltR, sway, col, a }) -> svg      Nico's shadow on the planks (BP MOONF.shadow), two ears grow out of its head; tilt deg = both, tiltL / tiltR = one alone. THE SAME call in 16 and 17: up to ears 0.6 they read as a WOLF's (16: 0 -> 0.6), at 1 as the donkey's (17)
 //   dogs(t, { at: BP.VIEWS.DOGS.dogs, seed, only }) -> { back, front, svg, at: [{ mouth, head }] }      two farm dogs, ropes, stakes, dust; bark times: DOG_BARKS (s, from the start of the shot) for the sound
 //   moth({ x, y, k (wing span px), t, ang }) -> svg ; mothPath(t, { x, y, r }) -> { x, y, ang } round a flame ; fly({ x, y, k, t }) -> svg
 import * as LB from "./legend-lb-look.mjs";
@@ -146,9 +146,9 @@ export function flock(view, t = 0, o = {}) {
 
 // ------------------------------------------------------------ THE DONKEY. Typed off cast-sheet's straw scene; q(): head centre 1035, 380; 350 = poll to muzzle
 export function donkey(o = {}) {
-  const view = o.view ?? "STRAW", D0 = { STRAW: { x: 190, y: 800, k: 390, side: 1, dark: 0 }, DOORN: { x: 800, y: 760, k: 420, side: -1, dark: 0.62, body: false } }[view] ?? {}, { x, y, k, side, dark, body = true, t = 0, over = 0, snort = 0, blink = 0, look = [0, 0], rim = null, chewing = 1 } = { ...D0, ...o };
+  const view = o.view ?? "STRAW", D0 = { STRAW: { x: 190, y: 800, k: 365, side: 1, dark: 0 }, DOORN: { x: 800, y: 760, k: 420, side: -1, dark: 0.62, body: false } }[view] ?? {}, { x, y, k, side, dark, body = true, t = 0, over = 0, snort = 0, blink = 0, look = [0, 0], rim = null, chewing = 1 } = { ...D0, ...o };
   const U = (P) => q(1035, 380, 350, k)(...P), c = (h) => dark ? mix(h, M.gap, dark) : h, C = { f: c(M.donk), l: c(M.donkL), d: c(M.donkD), m: c(M.muzzle), dd: c(mix(M.donkD, E.ink, 0.45)) }, w = clamp(k * 0.0165, 2.6, 8.5), ov = ss(over), sn = clamp(snort), ch = (o.chew ?? t * 1.1) * 6.283, ca = chewing * (1 - sn) * (over > 0.6 ? 0.4 : 1);
-  const to = o.overTo ?? [x - side * k * 0.13, y + k * 0.84], hx = lerp(0, (to[0] - x) * side, ov) + Math.sin(ov * Math.PI) * k * 0.1, hy = lerp(0, to[1] - y, ov) - sn * k * 0.035, ha = -9 * ov + 1.1 * Math.sin(t * 1.7) + sn * -5 + (o.ang ?? 0), poll = U([[1025, 210]])[0], mv = (p, wt = 1) => { const r = rot(p, ha * wt, poll); return [r[0] + hx * wt, r[1] + hy * wt, ...p.slice(2)]; }, H = (P) => U(P).map((p) => mv(p));
+  const to = o.overTo ?? [x - side * k * 0.22, y + k * 0.95], hx = lerp(0, (to[0] - x) * side, ov) + Math.sin(ov * Math.PI) * k * 0.1, hy = lerp(0, to[1] - y, ov) - sn * k * 0.035, ha = -9 * ov + 1.1 * Math.sin(t * 1.7) + sn * -5 + (o.ang ?? 0), poll = U([[1025, 210]])[0], mv = (p, wt = 1) => { const r = rot([p[0] - poll[0], p[1] - poll[1]], ha * wt, poll); return [r[0] + hx * wt, r[1] + hy * wt, ...p.slice(2)]; }, H = (P) => U(P).map((p) => mv(p));
   const F = (P, col, op) => fil(H(P), col, op), LN = (P, z, col = E.ink) => line(H(P), z, col);
   const lift = Math.sin(t * 1.55) * k * 0.006;
   // body, chest, neck in one skin: the last number = how far a point follows the head
@@ -198,11 +198,10 @@ export function earShadow(o = {}) {
   const S0 = BP.VIEWS.MOONF.shadow, { x = S0.x, y = S0.y, k = S0.k, ears = 0, tilt = 0, tiltL = 0, tiltR = 0, sway = 0, col = M.woodDD, a = 0.62 } = o, S = (L) => L.map(([p, r, z]) => [x + (p + sway * (r < 0.4 ? 1 : 0.4)) * k, y + r * k, ...(z ? [z] : [])]);
   const head = S([[-0.1, -0.53], [0.02, -0.57, 1], [0.05, -0.52], [0.24, -0.47], [0.4, -0.3], [0.45, -0.05], [0.42, 0.14], [0.36, 0.3], [0.24, 0.43], [0.2, 0.5], [0.22, 0.6], [0.44, 0.68], [0.72, 0.86], [0.92, 1.2], [1.02, 1.7], [1.06, 2.3, 1], [-1.02, 2.3, 1], [-1.0, 1.7], [-0.88, 1.18], [-0.68, 0.84], [-0.42, 0.67], [-0.22, 0.59], [-0.2, 0.5], [-0.26, 0.42], [-0.38, 0.28], [-0.44, 0.1], [-0.46, -0.08], [-0.41, -0.3], [-0.26, -0.47]]);
   const ear = (m, T) => { const u = clamp(ears), out = u * u * (3 - 2 * u), b = [m * 0.2, -0.36], P = [[-0.12, 0.1], [-0.135, -0.2], [-0.15, -0.5], [-0.1, -0.78], [0.02, -1.0, 1], [0.1, -0.78], [0.13, -0.48], [0.115, -0.2], [0.11, 0.1]], bend = 0.06 * Math.sin(u * Math.PI);
-    return S(P.map(([p, r, z]) => { const v = [p * m + bend * r * m, r * 0.98 + (1 - out) * 0.98], g = rot(v, m * (13 + 3 * out) + T); return [b[0] + g[0], b[1] + g[1], ...(z ? [z] : [])]; })); };
-  // while an ear is still inside the head only the part above the skull shows: what hangs below the chin is cut by drawing it no lower than the head
-  const id = LB.uid("e"), d = path(head) + [ears > 0 ? path(ear(-1, tilt + tiltL)) : "", ears > 0 ? path(ear(1, tilt + tiltR)) : ""].join(""), cut = `<clipPath id="${id}"><path d="M${r1(x - k * 3)} ${r1(y - k * 3)}H${r1(x + k * 3)}V${r1(y - k * 0.2)}H${r1(x - k * 3)}Z${path(head)}"/></clipPath>`;
-  const did = LB.uid("ed");
-  return `${cut}<defs><path id="${did}" d="${d}"/></defs><g opacity="${r1(a * 45) / 100}" clip-path="url(#${id})"><use href="#${did}" fill="${col}" stroke="${col}" stroke-width="${r1(k * 0.075)}" stroke-linejoin="round"/></g><g opacity="${r1(a * 100) / 100}" clip-path="url(#${id})"><use href="#${did}" fill="${col}"/></g>`;
+    return S(P.map(([p, r, z]) => { const v = [p * m + bend * r * m, r * 0.9 + (1 - out) * 0.9], g = rot(v, m * (13 + 3 * out) + T); return [b[0] + g[0], b[1] + g[1], ...(z ? [z] : [])]; })); };
+  // an ear slides up out of the skull: only its part above the eyes is drawn, the rest is inside the head
+  const id = LB.uid("e"), did = LB.uid("ed"), sw = r1(k * 0.075), es = ears > 0 ? `<g clip-path="url(#${id})"><path d="${path(ear(-1, tilt + tiltL))}"/><path d="${path(ear(1, tilt + tiltR))}"/></g>` : "";
+  return (es ? `<clipPath id="${id}"><path d="M${r1(x - k * 3)} ${r1(y - k * 3)}H${r1(x + k * 3)}V${r1(y - k * 0.3)}H${r1(x - k * 3)}Z"/></clipPath>` : "") + `<defs><g id="${did}"><path d="${path(head)}"/>${es}</g></defs><g opacity="${r1(a * 45) / 100}"><use href="#${did}" fill="${col}" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/></g><g opacity="${r1(a * 100) / 100}"><use href="#${did}" fill="${col}" stroke="${col}" stroke-width="1"/></g>`;
 }
 
 // ------------------------------------------------------------ THE TWO DOGS on their ropes (stock dogs), bark at the house on the right
@@ -210,16 +209,17 @@ export const DOG_BARKS = [[0.3, 0.72, 1.16, 1.5, 1.94, 2.3], [0.12, 0.5, 0.95, 1
 const LOOK = [{ look: "guard", seed: 3, size: 1 }, { look: "village", seed: 8, size: 1 }];
 export function dogs(t = 0, { at = BP.VIEWS.DOGS.dogs, seed = 1, only = null } = {}) {
   let back = "", front = ""; const res = [];
-  at.forEach((d, i) => { if (only !== null && only !== i) return; const k = 5.6 * d.k, L = LOOK[i % 2], bk = DOG_BARKS[i % 2], x0 = d.x - 52 * k;
-    const A = animal("dog", { look: L.look, seed: L.seed + seed, x: x0, y: d.y, k, yaw: 80, mood: "angry", light: { from: 1, col: M.moonDisc, a: 0.5 }, script: [{ at: -0.75, do: "trot", dist: 52 }, { at: -0.1, do: "growl" }, ...bk.map((b) => ({ at: b, do: "bark", n: 1 }))] });
+  at.forEach((d, i) => { if (only !== null && only !== i) return; const k = 4.9 * d.k, L = LOOK[i % 2], bk = DOG_BARKS[i % 2], x0 = d.x - 40 * k;
+    const A = animal("dog", { look: L.look, seed: L.seed + seed, x: x0, y: d.y, k, yaw: 80, script: [{ at: -0.75, do: "trot", dist: 40 }, { at: 0, do: "stand" }, ...bk.map((b) => ({ at: b, do: "bark", n: 1 }))] });
     // each bark throws him forward into the rope, which holds him: the whole dog jerks 3 cm and is pulled back
-    const hit = bk.reduce((m, b) => { const u = (t - b) / 0.26; return u > 0 && u < 1 ? Math.max(m, Math.sin(Math.sqrt(u) * Math.PI)) : m; }, 0), svg = A.svg(t), P = A.at(t), nk = P.neck ?? P.head, st = [d.x - 74 * k, d.y - 4 * k + (i ? 10 : -6)];
-    const piv = [d.x - 22 * k, d.y], an = -5.5 * hit, tn = (p) => rot([p[0] - piv[0], p[1] - piv[1]], an, piv), n1 = tn(Array.isArray(nk) ? nk : [nk.x, nk.y]), m = [(n1[0] + st[0]) / 2 + 0, (n1[1] + st[1]) / 2 + k * (3.2 * (1 - hit)) + Math.sin(t * 60) * hit * k * 0.35], rw = k * 0.62, w = clamp(k * 0.5, 2, 4.5);
+    const hit = bk.reduce((m, b) => { const u = (t - b) / 0.26; return u > 0 && u < 1 ? Math.max(m, Math.sin(Math.sqrt(u) * Math.PI)) : m; }, 0), svg = A.svg(t, { shadow: false }), P = A.at(t), nk = P.neck ?? P.head, st = [d.x - 50 * k, d.y - 5 * k];
+    const piv = [d.x - 22 * k, d.y], an = (t > 0 ? -3 : 0) * ss(t * 5) - 13 * hit, tn = (p) => rot([p[0] - piv[0], p[1] - piv[1]], an, piv), n1 = tn(Array.isArray(nk) ? nk : [nk.x, nk.y]), m = [(n1[0] + st[0]) / 2 + 0, (n1[1] + st[1]) / 2 + k * (3.2 * (1 - hit)) + Math.sin(t * 60) * hit * k * 0.35], rw = k * 0.62, w = clamp(k * 0.5, 2, 4.5);
     const rope = fil(tube([st, m, n1], rw + w * 0.6, 6), E.ink) + fil(tube([st, m, n1], rw, 6), M.rope) + `<path d="${path([st, m, n1], false)}" fill="none" stroke="${M.pBrown}" stroke-width="${r1(rw * 0.9)}" stroke-dasharray="${r1(k * 0.7)} ${r1(k * 1.5)}"/>`;
     const S = (L2) => L2.map(([a, b]) => [st[0] + a * k, st[1] + b * k]), stake = fil(S([[-9, 4], [4, 1], [16, 4], [6, 8], [-6, 8]]), M.earthDD, 0.6) + form(S([[-2.4, -13], [0.4, -15], [3, -12.6], [3.4, 4], [2, 6], [-2.6, 5.6], [-3, 3]]), M.post, fil(S([[0.8, -16], [4, -16], [4, 7], [0.6, 7]]), M.postD) + fil(S([[-2, -12], [-1, -12.6], [-1.4, 2], [-2.4, 2]]), M.woodL), w, i) + form(S([[-3.2, -3], [3.6, -3.6], [4, 0], [-3, 1]]), M.rope, line(S([[-3, -1.2], [3.6, -1.8]]), w * 0.6, M.pBrown), w * 0.8, 3);
     const band = form([[n1[0] - 2.2 * k, n1[1] - 1.4 * k], [n1[0], n1[1] - 2 * k], [n1[0] + 1.2 * k, n1[1] + 0.4 * k], [n1[0] - 1.2 * k, n1[1] + 1.4 * k]], M.rope, "", w * 0.8);
     const du = bk.map((b, j) => dust(t - b, { x: d.x + (j % 2 ? 14 : -26) * k, y: d.y + 2 * k, w: 34 * k, h: 13 * k, dir: -0.6, dur: 0.6, count: 6, seed: i * 20 + j, col: M.earthL })).join("");
-    const s = stake + `<g transform="rotate(${r1(an)} ${r1(piv[0])} ${r1(piv[1])})">${svg}</g>` + band + rope + du;
+    const sh = fil([[d.x - 40 * k, d.y], [d.x - 20 * k, d.y - 3 * k], [d.x + 26 * k, d.y - 2.4 * k], [d.x + 40 * k, d.y + 0.6 * k], [d.x + 20 * k, d.y + 3.4 * k], [d.x - 24 * k, d.y + 3 * k]], M.earthDD, 0.6);
+    const s = stake + sh + `<g transform="rotate(${r1(an)} ${r1(piv[0])} ${r1(piv[1])})">${svg}</g>` + band + rope + du;
     res[i] = { head: tn(P.head), mouth: tn(P.mouth ?? P.nose ?? P.head), hit }; if (d.y > 1500) front += s; else back += s; });
   return { back, front, svg: back + front, at: res };
 }
