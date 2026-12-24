@@ -400,6 +400,78 @@
    "T",
    "Can I stop now?",
    "quiet, serious"
+  ],
+  [
+   "L401",
+   "J",
+   "Can I cover up your clown statue?",
+   "natural"
+  ],
+  [
+   "L501",
+   "J",
+   "Can I cover up your clown statue?",
+   "natural"
+  ],
+  [
+   "L601",
+   "J",
+   "Can I cover up your clown statue?",
+   "natural"
+  ],
+  [
+   "L404",
+   "N",
+   "He only moves when nobody looks at him.",
+   "low, close"
+  ],
+  [
+   "L504",
+   "N",
+   "He only moves when nobody looks at him.",
+   "low, close"
+  ],
+  [
+   "L604",
+   "N",
+   "He only moves when nobody looks at him.",
+   "low, close"
+  ],
+  [
+   "L412",
+   "N",
+   "And there was room for one more.",
+   "low, close"
+  ],
+  [
+   "L512",
+   "N",
+   "And there was room for one more.",
+   "low, close"
+  ],
+  [
+   "L612",
+   "N",
+   "And there was room for one more.",
+   "low, close"
+  ],
+  [
+   "L413",
+   "J",
+   "If he can't see us...",
+   "natural"
+  ],
+  [
+   "L513",
+   "J",
+   "If he can't see us...",
+   "natural"
+  ],
+  [
+   "L613",
+   "J",
+   "If he can't see us...",
+   "natural"
   ]
  ]
 }
