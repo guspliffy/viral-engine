@@ -1,0 +1,20 @@
+# K1 proof board. Every pose was looked at as a picture and every move as a strip (24 Dec 2026).
+# The bones are 3-D with fixed lengths and the gate measures their projection. The true angle hand to forearm is at most 64 deg in every pose and move (people(..).at.wristBendL / R).
+intended * ARM_RATIO *  arm points toward or away from us: fixed 3-D bone lengths, only the projection is short
+intended * WRIST_BEND *  measured flat; the true 3-D wrist angle is at most 64 deg everywhere
+intended 7_buttons ARM_SHORT mother.R  her far arm goes away from us to the button
+intended M7_buttoning ARM_SHORT mother.R  her far arm goes away from us to the button
+intended 27_back ARM_SHORT astrid.*  Astrid is smaller than the scene unit and her arms go round his back
+intended M27_back ARM_SHORT astrid.*  Astrid is smaller than the scene unit and her arms go round his back
+intended M27_back HAND_POP astrid.L  her hand comes round his back at u .43; shots start this view at u .45 (header)
+intended M8_nail ARM_POP nils.R  the hand comes into the picture fast, from the edge, on purpose
+intended M8_nail HAND_EDGE nils.R  a close-up of one hand that comes in from the edge of the picture
+intended nail_u0 HAND_EDGE nils.R  a close-up of one hand that comes in from the edge of the picture
+intended 3_pair HAND_EDGE dad.R  he sits half out of the picture at the left, the plan's place for him
+intended M33_run * nils.*  he runs at full speed toward us, arms and legs swing wide
+intended 20_glide FOOT_UP dad.L  the heel lifts at the end of his gliding step
+intended M20_glide FOOT_UP dad.L  the heel lifts at the end of his gliding step
+intended 26_back FOOT_UP astrid.L  seen from behind, the foot points away from us
+intended 27_front FOOT_UP astrid.L  seen from behind, the foot points away from us
+intended M27_front FOOT_UP astrid.L  seen from behind, the foot points away from us
+intended M34_mother FOOT_UP mother.*  a normal walking step, the heel lifts under the skirt

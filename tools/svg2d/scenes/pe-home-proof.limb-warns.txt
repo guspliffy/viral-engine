@@ -1,0 +1,19 @@
+# proof board of pe-home.mjs; wrist, elbow and shoulder are solved in 3D with true lengths, the gate measures the flat picture (home-poses.jpg, home-motion.jpg)
+intended mum-combBehind ARM_RATIO mum.* her forearms come toward us round the girl's head (foreshortened)
+intended mum-untie ARM_RATIO mum.* she bends over the bed: the upper arms point at us (foreshortened)
+intended mum-takeBack ARM_RATIO mum.* the forearm goes forward to the small fingers (foreshortened)
+intended mum-stand ARM_RATIO mum.* hands folded before the apron, forearms toward us
+intended mum-twoHands ARM_POP mum.* the gesture itself: the broom swings half round in 0.75 s (TL.TURN), the hands go with it
+intended mum-twoHands HAND_POP mum.* the gesture itself: the broom swings half round in 0.75 s (TL.TURN), the hands go with it
+intended dad-giveBundle ARM_RATIO dad.* he holds the bundle before his chest, forearms toward us
+intended dad-giveBundle HAND_POP dad.* the soft stroke down the bundle squeezed into 0.9 s on this board
+intended dad-tableSit ARM_RATIO dad.* spoon hand and bowl hand reach over the table toward us
+intended dad-tableSit HAND_EDGE dad.* he sits at the frame's edge (PL.VIEWS.FULL), the elbow is outside on purpose
+intended gramps-tableLaugh ARM_RATIO gramps.* the slapping hand reaches over the table toward us
+intended boy-reachTwig ARM_RATIO boy.* the far arm starts behind his body and goes up, foreshortened on its way
+intended boy-reachTwig ARM_POP boy.* a quick grab for the twig, 0.6 s
+intended boy-reachTwig HAND_POP boy.* a quick grab for the twig, 0.6 s
+intended boy-reachTwig WRIST_BEND boy.* first frame only: the hand hangs behind his body, not seen
+intended boy-clap ARM_RATIO boy.* he claps before his chest, forearms toward us
+intended tot-clap ARM_RATIO tot.* she claps before her chest, forearms toward us
+intended tot-tableEat ARM_RATIO tot.* hands over the table edge toward us
