@@ -125,7 +125,7 @@ const F = {
     return cam(S.z, S.p, R.back + Z.svg + R.mid + B + R.front + man + hand + R.light);
   },
   bed2(S) {
-    const R = HH.house("BED2", { t: S.t }), g = { ...at("BED2", "girl"), x: 290 }, O = PP.person("old", { ...at("BED2", "old"), t: S.t, pose: "halfOut", ...S.he, hands: { R: { at: [g.x + 84, g.y + 62], pose: "flat", aim: [-.99, -.05, .15], z: .8, swing: 24 } } }), G = PP.person("girl", { ...g, t: S.t, pose: "sit", ...S.girl, hands: { R: { at: [lerp(O.at.wristR[0], O.at.elbowR[0], .3), lerp(O.at.wristR[1], O.at.elbowR[1], .3) + 8], pose: "grip", aim: [.5, -.8, .2], z: .9 } } }), Z = PP.person("rosaOld", { ...at("BED2", "rosaOld"), t: S.t, pose: "chairSleep", ...S.rosa });
+    const R = HH.house("BED2", { t: S.t }), g = { ...at("BED2", "girl"), x: 290 }, O = PP.person("old", { ...at("BED2", "old"), t: S.t, pose: "halfOut", ...S.he, hands: { R: { at: [g.x + 84, g.y + 62], pose: "flat", aim: [-.99, -.05, .15], z: 1.5, pole: [.7, 1, .1] } } }), G = PP.person("girl", { ...g, t: S.t, pose: "sit", ...S.girl, hands: { R: { at: [lerp(O.at.wristR[0], O.at.elbowR[0], .3), lerp(O.at.wristR[1], O.at.elbowR[1], .3) + 8], pose: "grip", aim: [.5, -.8, .2], z: .9 } } }), Z = PP.person("rosaOld", { ...at("BED2", "rosaOld"), t: S.t, pose: "chairSleep", ...S.rosa, roll: 23, pitch: 15 });
     return cam(S.z, S.p, R.back + O.back + O.front + (R.lap ?? "") + G.back + G.front + O.hands + G.hands + (R.mid ?? "") + Z.svg + (R.front ?? "") + (R.light ?? ""));
   },
   kitchen(S) {
