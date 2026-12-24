@@ -15,7 +15,7 @@ export const KS = 1080 / 756;
 export const key = (x, y) => [KS * x, KS * y];
 const V = (set, shots, what, people = {}, more = {}) => ({ set, shots, what, people, ...more });
 export const VIEWS = {
-  ROOTS: V("forest", "1 11 12A", "key-i1-v3, SAME camera in 1 and 11: giant roots like walls left and right, a deep opening of blue-green night between them, free wet mud floor in front with the row of prints", { hunter: [385, 985, 165], it: [610, 700, 440] }, { ground: 1500, prints: [1520, 1640], itFeet: [[800, 1450], [930, 1500]] }),
+  ROOTS: V("forest", "1 11 12A", "key-i1-v3, SAME camera in 1 and 11: giant roots like walls left and right, a deep opening of blue-green night between them, free wet mud floor in front with the row of prints", { hunter: [385, 985, 165], it: [600, 715, 500] }, { ground: 1500, prints: [1520, 1640], itFeet: [[800, 1450], [930, 1500]] }),
   PRINTLOW: V("forest", "2 15B", "the mud from very low and near: horizon of roots at y 640, wet ground in front; a foot 560 px long comes down in it", {}, { ground: 640 }),
   TREEDAY: V("forest", "3 4A", "strong green day, sun spots: the biggest tree at the right (trunk x 700-1080), its crown closes the top; he stands left and looks up", { hunter: [330, 960, 215] }, { armFrom: [860, 330], gunAt: [560, 760], ground: 1760 }),
   LEAVES: V("forest", "4B 6B", "up in the crown, near: big leaves frame a black hole; in it only its mouth, its two points, throat light", { it: [540, 900, 760] }, { hole: [540, 900, 330, 470] }),
@@ -31,7 +31,7 @@ export const VIEWS = {
   YARD: V("house", "6A 17", "from the edge of the trees across the mud yard to the small clay house: blue door in the middle, Nina's window LEFT of it on the screen, palm roof, black trees behind; 6A evening, 17 first rain", { hunter6: [330, 820, 200], nina6: [610, 1010, 165], hunter17: [760, 980, 250] }, {}),
   FENCE: V("house", "8", "low fence at the side of the yard, evening; the heap beside the path as high as he is; the first big tree hangs over it", { hunter: [300, 720, 215], nina: [790, 1090, 170] }, { heap: [560, 1560, 520, 760], fenceY: 1300, ground: 1600 }),
   TREES: V("house", "19A 24", "from the yard into the black wall of trees: one dark way in, in the middle; 19A rain, 24 pale morning", { hunter19: [420, 760, 220] }, { mouth: [540, 700] }),
-  YARDTOP: V("house", "19B 23", "key-i7: high over the door, looking out over the yard to the trees; SAME camera in both; door + step at the bottom, one bean-shaped puddle", { hunter: [540, 1555, 105] }, {}),
+  YARDTOP: V("house", "19B 23", "key-i7: high over the door, looking out over the yard to the trees; SAME camera in both; door + step at the bottom, one bean-shaped puddle", { hunter: [450, 1640, 84] }, {}),
   BED: V("house", "18", "inside, near: Nina's low bed under the window, candle light, rain on the pane", { nina: [600, 960, 300], hunter: [400, 760, 300] }, { bedTop: 1290 }),
   SLEEP: V("house", "20", "on the floor beside the bed, his back against the wall under the window sill: his sleeping face, very big, mouth shut", { hunter: [540, 960, 560] }, {}),
   FEET: V("house", "21A", "floor height: the bed's edge and its legs in front, boards; under the bed we see him sitting asleep on the other side; two small bare feet come down in front", { hunter: [760, 1250, 150] }, { bedUnder: 900, floor: 1500, feet: [400, 1490] }),
