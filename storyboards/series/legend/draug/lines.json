@@ -15,144 +15,57 @@
   }
  },
  "say": {
-  "L710": "Oh-la ran. And behind him, the whole beach stood up.",
-  "L712": "Oh-la... he's got my foot.",
-  "L810": "Oh-la ran. And behind him, the whole beach stood up.",
-  "L812": "Oh-la... he's got my foot.",
-  "L910": "Oh-la ran. And behind him, the whole beach stood up."
+  "L310": "Oh-la ran. And behind him, the whole beach stood up.",
+  "L410": "Oh-la ran. And behind him, the whole beach stood up."
  },
  "lines": [
   [
-   "L702",
-   "N",
-   "Because the drowned wanted his little sister.",
-   "dark, clear"
-  ],
-  [
-   "L706",
+   "L306",
    "L",
    "Merry Christmas. Are you cold?",
    "friendly, polite, small"
   ],
   [
-   "L710",
+   "L310",
    "N",
    "Ola ran. And behind him, the whole beach stood up.",
    ""
   ],
   [
-   "L714",
-   "N",
-   "He knew there was a price. He didn't ask who would pay it.",
-   ""
-  ],
-  [
-   "L718",
-   "N",
-   "Then the dead opened their eyes.",
-   ""
-  ],
-  [
-   "L722",
+   "L322",
    "N",
    "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
    ""
   ],
   [
-   "L724",
+   "L324",
    "L",
    "That one's your size!",
    "laughing, innocent"
   ],
   [
-   "L712",
-   "L",
-   "Ola... he's got my foot.",
-   "quiet, frightened"
-  ],
-  [
-   "L802",
-   "N",
-   "Because the drowned wanted his little sister.",
-   "dark, clear"
-  ],
-  [
-   "L806",
-   "L",
-   "Merry Christmas. Are you cold?",
-   "friendly, polite, small"
-  ],
-  [
-   "L810",
+   "L410",
    "N",
    "Ola ran. And behind him, the whole beach stood up.",
    ""
   ],
   [
-   "L814",
-   "N",
-   "He knew there was a price. He didn't ask who would pay it.",
-   ""
-  ],
-  [
-   "L818",
-   "N",
-   "Then the dead opened their eyes.",
-   ""
-  ],
-  [
-   "L822",
+   "L422",
    "N",
    "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
    ""
   ],
   [
-   "L824",
+   "L424",
    "L",
    "That one's your size!",
    "laughing, innocent"
   ],
   [
-   "L812",
-   "L",
-   "Ola... he's got my foot.",
-   "quiet, frightened"
-  ],
-  [
-   "L902",
-   "N",
-   "Because the drowned wanted his little sister.",
-   "dark, clear"
-  ],
-  [
-   "L906",
+   "L406",
    "L",
    "Merry Christmas. Are you cold?",
    "friendly, polite, small"
-  ],
-  [
-   "L910",
-   "N",
-   "Ola ran. And behind him, the whole beach stood up.",
-   ""
-  ],
-  [
-   "L914",
-   "N",
-   "He knew there was a price. He didn't ask who would pay it.",
-   ""
-  ],
-  [
-   "L918",
-   "N",
-   "Then the dead opened their eyes.",
-   ""
-  ],
-  [
-   "L922",
-   "N",
-   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
-   ""
   ]
  ]
 }
