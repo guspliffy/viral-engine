@@ -54,7 +54,7 @@ function s2(s, t, x) {
 function s3a(s, t, x) {
   const dn = on(s, .15, .85), up = on(s, .95, 1.3), face = dn < .75 ? "afraid" : "relief";
   return hero({ t: s + 2.6, z: lerp(1.1, 1.15, s / 1.7), eyes: (e) => (e.big ? .5 : 0), look: [470, 720], paddle: { phase: s * .8, who: BEHIND },
-    men: { all: { expr: "calm" }, leon: { expr: "calm", look: [-.6, 0] }, louis: { mouthHand: "L", mouthU: 1 - dn, expr: { from: "afraid", to: "smile", u: on(s, .5, 1.1) }, look: [lerp(0, -.1, up), lerp(.6, -.8, up)], pitch: lerp(4, -8, on(s, 1, 1.45)) } },
+    men: { all: { expr: "calm" }, leon: { expr: "calm", look: [-.6, 0] }, louis: { mouthHand: "L", mouthU: 1 - .7 * dn, expr: { from: "afraid", to: "smile", u: on(s, .5, 1.1) }, look: [lerp(0, -.1, up), lerp(.6, -.8, up)], pitch: lerp(4, -8, on(s, 1, 1.45)) } },
     after: (c) => breath(s - .75, ...c.men[0].at.mouth, 300, -.7, 4) }) + flakes(s + 5, 7, { skip: [[230, 430, 760, 860]] });
 }
 function s3b(s, t, x) {
@@ -177,7 +177,7 @@ function s23(s, t, x) {
   const bob = 0;
   return hero({ t: s + 9, z: lerp(1.02, 1.07, s / x.d), speed: .55, wind: [.25, -.1], breath: .7, paddle: { phase: ph, who: BEHIND, a: on(s, 1.4, 1.9), up: .15 * (1 - on(s, 1.4, 1.9)) },
     men: { all: { dy: .05 * sink, expr: { from: "afraid", to: "relief", u: on(s, .1, .6) } }, leon: { dy: .05 * sink, expr: { from: "afraid", to: "laugh", u: on(s, .4, .8) }, shake: .9 * on(s, .6, .9), headYaw: -14, pitch: -6 * on(s, .6, 1) }, tom: { dy: .05 * sink - .22, dx: .12, expr: { from: "afraid", to: "cryLaugh", u: on(s, .4, .9) }, tear: on(s, .8, 1.3) }, pierre: { dy: .05 * sink, blink: on(s, .7, 1), pitch: 8 * on(s, .7, 1), expr: "relief" },
-      louis: { dy: .04 * sink, expr: { from: "relief", to: "smile", u: on(s, .6, 1.1) }, look: [-.1, lerp(.2, .5, on(s, 1.6, 2.2))], pitch: lerp(-4, 5, on(s, .5, 1.2)), mouthU: 0, hands: { ...(wipe > .01 ? { L: { at: [lerp(230, 380 + 130 * sl, wipe), lerp(1080, 520, wipe)], pose: "flat", aim: [.9, -.35 * wipe - .1, 0], palm: "away", z: 1.0, swing: 60 } } : {}), R: { at: [712, 1262], pose: "grip", aim: [-.6, .8, .2] } } } },
+      louis: { dy: .04 * sink, expr: { from: "relief", to: "smile", u: on(s, .6, 1.1) }, look: [-.1, lerp(.2, .5, on(s, 1.6, 2.2))], pitch: lerp(-4, 5, on(s, .5, 1.2)), mouthU: 0, hands: { L: { at: [lerp(365, 380 + 130 * sl, wipe), lerp(1165, 520, wipe)], pose: "flat", aim: [.9, lerp(.45, -.4, wipe), 0], palm: "away", z: 1.0, swing: 60 }, R: { at: [712, 1262], pose: "grip", aim: [-.6, .8, .2] } } } },
     after: (c) => breath(s - .3, ...c.men[0].at.mouth, 300, -.7, 4) + breath(s - .45, c.men[3].at.mouth[0], c.men[3].at.mouth[1], 120, 1, 9) });
 }
 // ================================================================ 24: he says it.  25: nobody breathes
@@ -221,7 +221,7 @@ function s27b(s, t, x) {
   const S = FS.sky("JAWS", { t: 86 }), come = on(s, 0, .6, out), grab = on(s, .8, 1.35), shut = on(s, 1.22, 1.55, inn), jx = s > 1.55 ? 20 * Math.exp(-(s - 1.55) * 13) * Math.cos((s - 1.55) * 62) : 0;
   const c = shut >= 1 ? { back: "", front: "" } : CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: lerp(1500, 1130, come), k: lerp(42, 62, come) }, yaw: 180, pitch: 58, D: 30, open: 1, gape: 1, lift: 1, grab: (i) => clamp(grab * 1.35 - .03 * i), fingers: "front", eyes: 1, look: [540, 960] });
   let men = ""; if (shut < 1) for (const [w, [X, Y, k, a]] of Object.entries(DROP).reverse()) { const f = s / 1.55, q = FALLERS[w]; men += faller(w, lerp(X, 540, .3 * inn(f)), lerp(Y - 300, Y + 70, out(f * 1.1) * .7 + f * .3), k * lerp(1.25, .85, f), a * (.4 + f), q, s + 1); }
-  return stage(S, G(FP.push(1, [540, 960], jx, 0), c.back + men + c.front + (shut > 0 ? jaw(1, shut, s) + jaw(-1, shut, s) : "")), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
+  return stage(S, FR.glow(540, 620, 1250, M.halo, .42) + G(FP.push(1, [540, 960], jx, 0), c.back + men + c.front + (shut > 0 ? jaw(1, shut, s) + jaw(-1, shut, s) : "")), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
 }
 function s27c(s, t, x) {
   const hit = .25, S = FL.field("SNOWFEET", { t: 87, feet: false, warm: .2, hole: .55 * on(s, hit, hit + .06), snow: 0 }), y = lerp(-240, 1066, inn(s / hit)), fl = [[330, 300, 0], [780, 60, 1]].map(([X, Y, i]) => FR.oval(X + 26 * wave(s, .5, i / 2), Y + 520 * s, 9, 8)).join("");
@@ -231,7 +231,7 @@ function s27c(s, t, x) {
 const T29 = 4.6;      // a stretch of its clock in which neither of the big eyes blinks
 function s29(s, t, x) {
   const S = FS.sky("ATUS", { t: t, speed: 1, clouds: false }), dr = 9 * s, z = lerp(1, 1.07, s / x.d), us = on(s, 1.2, 1.34), gp = keys(s, [[.5, 0], [1.1, .18], [1.9, .08]]);
-  const c = CR.crew({ ...V.grown, t: s + T29, canoe: { ...V.grown.canoe, look: [540, 1100], gape: gp, wind: [.4, -.3] }, paddle: { phase: s * .62 }, men: { all: { grown: 1, expr: "stern", idle: 0, look: [0, 0] }, louis: { mouthHand: "L", mouthU: 1, expr: "terror", idle: .4, look: [lerp(-.9, 0, us), lerp(-.3, .05, us)], tear: .6 * on(s, 1.5, 2) } } });
+  const c = CR.crew({ ...V.grown, t: s + T29, canoe: { ...V.grown.canoe, look: [540, 1100], gape: gp, wind: [.05, .1] }, paddle: { phase: s * .62 }, men: { all: { grown: 1, expr: "stern", idle: 0, look: [0, 0] }, louis: { mouthHand: "L", mouthU: 1, expr: "terror", idle: .4, look: [lerp(-.9, 0, us), lerp(-.3, .05, us)], tear: .6 * on(s, 1.5, 2) } } });
   const bk = (X, Y, w, h, sd) => FS.bank(X, Y, w, h, { seed: sd });      // three banks instead of the nine of the set: a frame stays under 700 KB
   return S.back + bk(60 - dr, 520 - dr, 460, 120, 31) + bk(1010 + dr, 640 - dr * .8, 420, 120, 44) + bk(1000 + dr, 1210, 380, 100, 52) + G(FP.push(z, [540, 1000], 0, 8 * wave(s, .62)), c.svg) + S.front + S.light;
 }
