@@ -88,7 +88,8 @@ function shot6(t, x) {
   return yard6({ t, scatter: s - K.out - 0.22, prints: s > K.out ? pr.svg : "", people, z: 1 + 0.035 * lin(s, 0, 2.9) });
 }
 function leaves6(st) {
-  CU.mood("eve", "day", 0.72);   // the last sun still lies on the crown: lighter than the yard
+  CU.mood("eve"); const pink = mix(M.sky, M.cloudL, 0.35); CU.mood("eve", "day", 0.86);   // the last sun still lies on the crown: lighter than the yard
+  Object.assign(M, { leafL: mix(M.leafL, pink, 0.92), leaf: mix(mix(M.leaf, M.leafL, 0.12), pink, 0.2), leafD: mix(M.leafD, pink, 0.12), leafF: mix(M.leafF, pink, 0.2) });   // pink evening light on what looks at the sky, green in the shade; mood("eve") below puts them back
   const R = forest("LEAVES", { t: -st.t, wind: 0.35, smoke: 0.5 }), [ix, iy, k] = V.LEAVES.people.it;
   const mouth = inLeaves({ x: ix, y: iy, k, open: st.open, throat: st.throat, t: st.t, look: [-0.1, 0.55] }); CU.mood("eve");
   return push(st.z, [540, 900], R.back + R.ground + mouth + R.front + R.light);
