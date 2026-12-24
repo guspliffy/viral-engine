@@ -18,13 +18,16 @@ export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// line breaks by sense: a new sentence never hangs on the end of the last one
+const CAPS = { L01: "Say the word black,|or it combs your hair.", L04: "It asks three questions.|One answer without black,|and it combs you|down to the bone.", L07: "In Turkey, they call it|the Karakoncolos.|When it walks, everyone|hides their combs from it.|Her mother, too.", L10: "Gül means rose.|No black.", L11: "Black Rose!|My name is Black Rose!", L12: "Three answers.|It had to let her go.|This time.", L15: "It copies the people you love.|If they call you in the storm,|don't answer.|Not even with black.", L16: "Gül, sweetheart!|You forgot your mittens!",
+  L18: "Mama!|Mama, help me!", L20: "Her mother's voice.|So she hid,|and didn't make a sound.", L21: "Gül...|answer me.", L22: "Mama! I knew it!|That wasn't you out there!", L23: "Sit down.|Your hair is full of snow.", L27: "And her mother|had hidden the comb.", L28: "Gül!|Where are you?", L29: "With Gül's voice,|it had called her real mother|out into the storm." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
-for (const [id, who, text] of rows) {
+for (const [id, who, text0] of rows) { const text = TIM.lines[id]?.text ?? text0;
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, CAPS[id] ?? capText(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
