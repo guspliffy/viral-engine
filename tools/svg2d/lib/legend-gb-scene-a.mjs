@@ -28,7 +28,7 @@ import * as SC from "./legend-gb-scarf.mjs";
 import * as GR from "./legend-gb-grip.mjs";
 import * as PP from "./legend-gb-people.mjs";
 import { claraBack, claraFront, lag, breathAt } from "./folklore/cast/clara.mjs";
-export const HAS = [1, 2, 3, 4, 5, 6, 7, 8];
+export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const TIM = JSON.parse(readFileSync("storyboards/series/legend/greenbrier/timing.json", "utf8"));
 // second in the shot at which a framing starts
 function f0(x, shot, name) { const s = TIM.shots.find((q) => q.shot === shot), f = s?.framings?.find((q) => q[0] === name); return f ? f[1] - s.t0 : 0; }
@@ -124,9 +124,9 @@ function s6(t, x) {
   let ppl = "", hands = "";
   if (!B && open > 0.02) {
     const gone = sm(h("finger3") + 0.1, h("finger3") + 0.3, t), lu = keys(t, [[0, 0], [h("stop") + 0.02, 0], [F[0], 0.3], [F[1], 0.6], [F[2], 0.9], [F[2] + 0.2, 1]], (a, b, q) => clamp((q - a) / (b - a)));
-    if (open > 0.05) ppl = PP.person("sheriff", { ...at(K.sheriff), y: 700, k: 215, t: T, legs: false, light: lt, yaw: 4, pitch: 4, expr: "tired", look: [0.3, 0.8], hat: true, hands: { L: { at: [505, 1130], z: 0.8, pose: "grip", aim: [0.3, -0.9, 0.2], held: (q) => GT.hammer({ x: q.x, y: q.y, k: 1.05, ang: 14 }).svg }, R: false } }).svg
-      + PP.person("mother", { ...at(K.mother), x: 800, y: 830, t: T, legs: false, light: lt, yaw: -14, pitch: 16, expr: { from: "seeing", to: "scared", u: sm(0.1, 0.4, t) }, look: [-0.4, 0.8], hands: { L: false, R: false } }).svg
-      + PP.person("husband", { ...at(K.husband), x: 306, y: 800, k: 275, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: false, R: false } }).svg;
+    if (open > 0.05) ppl = PP.person("sheriff", { ...at(K.sheriff), x: 552, y: 760, k: 235, t: T, legs: false, light: lt, yaw: 4, pitch: 4, expr: "tired", look: [0.3, 0.8], hat: true, hands: { L: { at: [512, 1226], z: 0.8, pose: "grip", aim: [0.3, -0.9, 0.2], held: (q) => GT.hammer({ x: q.x, y: q.y, k: 1.05, ang: 14 }).svg }, R: false } }).svg
+      + PP.person("mother", { ...at(K.mother), x: 798, y: 900, k: 262, t: T, legs: false, light: lt, yaw: -14, pitch: 16, expr: { from: "seeing", to: "scared", u: sm(0.1, 0.4, t) }, look: [-0.4, 0.8], hands: { L: false, R: false } }).svg
+      + PP.person("husband", { ...at(K.husband), x: 312, y: 868, k: 290, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: false, R: false } }).svg;
     if (t > h("lid") + 0.2) { const inn = 1 - sm(h("lid") + 0.2, h("stop") - 0.12, t), L = PP.liftOff({ u: t < h("stop") ? 0 : lu, hisIn: sm(h("stop"), F[0] - 0.04, t), t: T, x: Math.max(ex - 20, 112 + 900 * 0.42 - 20) + 420 * inn + 300 * gone, y: 1240 }); hands = L.front; }
   }
   const bw = { x: 540, y: 1640, k: 640, tight: 1, wrap: false, col: "yellow" }, bow = SC.bow(bw), id = GB.uid("sl"), dk = B ? 0.6 + 0.1 * n : 0.6 * (1 - sm(0, 0.75, open)), edge = B ? 0 : lerp(150, 1010, clamp(open * 1.12)), lit = !B && dk > 0.04 ? SC.bow(bw) : null;
@@ -137,7 +137,7 @@ function s6(t, x) {
 // ---------------------------------------------------------------- 7: THE HILL. He walks past the mother like a man who has somewhere nice to go
 function s7(t, x) {
   const h = (n) => hit(7, x, n), T = x.t0 + t, pan = sm(0.35, 2.75, t), R = GO.outside("HILL", { t: T, pan }), sx = R.at.shift?.[0] ?? R.at.shift, k = 168, st = 0.8, step = (h("step2") - h("step1")) * 2;
-  const pStop = 2.54, raw = (t - h("step1")) / step, ph = raw < 2.3 ? raw : 2.3 + (pStop - 2.3) * (1 - Math.exp(-(raw - 2.3) / (pStop - 2.3))), adv = 2.49 * st * k * Math.sin(80 * Math.PI / 180), hx = 1118 - (pStop - ph) * adv + sx, hy = 828;
+  const pStop = 2.54, raw = (t - h("step1")) / step, ph = raw < 2.3 ? raw : 2.3 + (pStop - 2.3) * (1 - Math.exp(-(raw - 2.3) / (pStop - 2.3))), adv = 2.49 * st * k * Math.sin(80 * Math.PI / 180), hx = 1062 - (pStop - ph) * adv + sx, hy = 828;
   const on = sm(h("hat") - 0.16, h("hat"), t), li = sm(h("lift") - 0.16, h("lift") + 0.14, t), lift = Math.max(0.55 * (1 - on), 0.62 * li), up = Math.max(1 - sm(h("hat") + 0.05, h("hat") + 0.42, t), sm(h("lift") - 0.5, h("lift") - 0.14, t)), sw = Math.cos(ph * 2 * Math.PI);
   const base = { x: hx, y: hy, k, t: T, yaw: 80, headYaw: lerp(70, 62, li), pose: "walk", step: ph, stride: st, hat: true, hatLift: lift, expr: { from: "calm", to: "smile", u: 0.55 + 0.45 * li }, look: [0.7, 0.1], roll: 3 * sw * (1 - li) + 7 * li, lean: 2 * li };
   const br = PP.person("husband", base).at, bp = br.brimR ?? [hx + 0.42 * k, hy - (0.36 + 0.3 * lift) * k], sp = [hx + (0.3 - 0.42 * sw) * k, hy + (2.42 - 0.12 * Math.abs(sw)) * k], hu = PP.person("husband", { ...base, hands: { R: { at: [lerp(sp[0], bp[0], up) + 0.75 * k * Math.sin(Math.PI * up) , lerp(sp[1], bp[1], up)], z: 0.34, pose: up > 0.5 ? "hold" : "relax", aim: [lerp(0.1, -0.6, up), lerp(1, -0.6, up), 0.1] } } });
@@ -162,5 +162,37 @@ function s8(t, x) {
   return bedroom({ t: T, clock: x.t0 + h("see"), z: 1 + 0.09 * sm(0, x.d - h("see"), v), zp: [520, 900], C: { ...FAR, head: { tilt: 58 + 30 * sk + jolt(t, h("sink") + 0.36, 5, 3, 8) - 5 * sm(h("catch") - 0.05, h("catch") + 0.12, t) }, armOver: arm } });
 }
 
-const SHOT = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8 };
+function s9(t, x) {
+  const h = (n) => hit(9, x, n), T = x.t0 + t, two = t > h("land1") + 0.14, s0 = h("step1") - 0.34, s1 = h("step2") - 0.42;
+  const u = two ? keys(t, [[s1, 0], [h("step2"), 0.62], [h("land2"), 1]]) : keys(t, [[s0, 0], [h("step1"), 0.62], [h("land1"), 1]]), p = 0.44 * sm(s0 + 0.12, h("land1"), t) + 0.56 * sm(s1 + 0.14, h("land2"), t), P = (a) => lerp(FAR[a], NEAR[a], p);
+  // the head is a weight on a rope: it stays behind, comes a quarter of a second late, goes past the point and stops with a jerk
+  const H = lag((q) => ({ tilt: 83 - 17 * (sm(s0 + 0.1, h("land1") - 0.1, q) - sm(h("land1") - 0.12, h("land1") + 0.06, q)) - 21 * (sm(s1 + 0.1, h("land2") - 0.12, q) - sm(h("land2") - 0.14, h("land2") + 0.04, q)) }), t, { delay: 0.12 }), j = jolt(t, h("jerk"), 6, 3, 7);
+  return bedroom({ t: T, clock: x.t0, z: 1.09 - 0.09 * sm(s0, h("land2"), t), zp: [520, 900], dy: jolt(t, h("land1"), 3, 6, 14) + jolt(t, h("land2"), 6, 6, 12) + 10 * p, C: { x: P("x"), feet: P("feet"), k: P("k"), head: { tilt: H.tilt + j }, late: H.late, armOver: 1, step: { u, leg: two ? "R" : "L", stride: two ? 1.15 : 0.9 }, swing: 9 * Math.sin((t - s0) * 5.2) * (sm(s0, s0 + 0.2, t) - sm(h("rail"), h("rail") + 0.5, t)) } });
+}
+
+// ---------------------------------------------------------------- 10: UNDER THE BLANKET
+function s10(t, x) {
+  const h = (n) => hit(10, x, n), T = x.t0 + t, sink = sm(h("sink"), h("down"), t) + jolt(t, h("down"), 0.07, 3, 6), sit = sm(h("sink") - 0.12, h("down"), t), br = ["breath1", "breath2", "breath3"].reduce((q, n) => q + Math.exp(-(((t - h(n) - 0.16) / 0.15) ** 2)), 0), R = RO.room("UNDER", { t: T, sink, sit });
+  const m = PP.underQuilt({ t: T, y: 1080 + 9 * br, look: [keys(t, [[0, 0], [0.5, 0], [0.58, 0.45], [h("sink"), 0.45], [h("sink") + 0.08, -0.5], [h("down"), -0.35], [h("down") + 0.1, 0]]), keys(t, [[0, -0.6], [h("down") + 0.05, -0.75], [h("down") + 0.2, -0.95]])], shut: Math.max(0, 1 - Math.abs(t - 2.42) / 0.09) });
+  return cam(1.02 + 0.012 * br + 0.04 * sm(0, x.d, t), [540, 1080], R.back + R.mid + `<g transform="${R.at.tip}">${m.back}${m.front}</g>` + R.front + R.light);
+}
+
+// ---------------------------------------------------------------- 11: THE STREET
+function s11(t, x) {
+  const h = (n) => hit(11, x, n), T = x.t0 + t, R = GO.outside("STREET", { t: T }), [hw, gw] = V.STREET.inWindow, la = sm(h("laugh") - 0.1, h("laugh") + 0.12, t), W = { t: T, legs: false }, go = clamp((t - h("go")) / 0.62), gx = 760 * go * go * (1.6 - 0.6 * go);
+  const inside = PP.person("husband", { x: hw[0] - 6, y: hw[1] - 6, k: 122, ...W, wear: "shirt", yaw: 34, headYaw: 44, expr: { from: "smile", to: "laugh", u: la }, roll: -4 * la, shake: 0.4 * la }).svg + PP.person("girl", { x: gw[0] + 8, y: gw[1], k: 114, ...W, yaw: -34, headYaw: -44, roll: 6 * la, expr: { from: "calm", to: "laugh", u: la }, shake: 0.5 * la }).svg;
+  const pat = Math.exp(-(((t - h("pat1")) / 0.09) ** 2)) + Math.exp(-(((t - h("pat2")) / 0.09) ** 2)), off = sm(h("go") - 0.22, h("go") + 0.05, t), see = sm(h("view") - 0.2, h("view") + 0.1, t);
+  const mo = { who: "mother", ...at(V.STREET.people.mother), x: 300, y: 905 + 5 * pat, t: T, z: 0, yaw: 26, headYaw: lerp(42, 62, see), pitch: lerp(-8, 2, see), expr: { from: "hope", to: "startled", u: see }, look: [0.8, lerp(-0.5, 0, see)] };
+  const sh = { who: "sheriff", x: 760 + gx, y: 715, k: 300, t: T, z: 0.1, yaw: lerp(-26, 62, off), headYaw: lerp(-42, 66, off), pitch: lerp(9, 2, off), expr: "tired", look: [lerp(-0.6, 0.6, off), 0.4], talk: x.talk("L09", T), pose: go > 0 ? "walk" : "stand", step: 0.05 + go * 0.95, stride: 1.05, hands: { L: { at: [lerp(424, 700 + gx, off), lerp(1100 - 58 * (1 - clamp(pat)), 1420, off)], z: 0.8, pose: "flat", aim: [lerp(-0.8, 0.2, off), lerp(0.25, 1, off), 0.2], palm: "down", pole: [0.4, 1, 0] } } };
+  return cam(1.0 + 0.2 * sm(h("go") + 0.1, x.d, t), [620, 860], R.back + inside + R.mid + PP.group([mo]).svg + (gx < 700 ? PP.person("sheriff", { ...sh, z: undefined }).svg : "") + R.front + R.light);
+}
+
+// ---------------------------------------------------------------- 12: THE SECOND NIGHT. She sits on the bed
+function s12(t, x) {
+  const h = (n) => hit(12, x, n), T = x.t0 + t, R = RO.room("BED", { t: T }), op = sm(h("open"), h("open") + 0.55, t), tu = 11 * sm(h("listen"), h("listen") + 0.3, t) + jolt(t, h("listen") + 0.28, 1.6, 3, 9);
+  const c = claraBack({ ...at(V.BED.people?.sit ?? V.BED.sit), seat: V.BED.seat, scarf: "yellow", head: { turn: tu, tilt: 9 + 3 * sm(h("listen"), h("listen") + 0.4, t) } }), f = PP.fists({ open: op, t: T });
+  return cam(1.0 + 0.07 * sm(0, x.d, t), [540, 1000], R.back + R.mid + R.front + c.svg + R.light + f.back + f.front);
+}
+
+const SHOT = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12 };
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot]?.(x.s, x) ?? ""; }
