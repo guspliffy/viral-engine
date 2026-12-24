@@ -50,7 +50,7 @@ function table(s) {
     const b = WHO[i], left = x < 540, m = make(`${s.key}:${i}`, () => EMV.sit({ a: FAR(b), covered: true, handZ: 0.1, seed: 3 + b * 1.7, lean: (t) => s.lean?.(t, i) ?? 0.12, ...(s.up !== undefined ? { up: s.up + 0.05 * hash(b * 3.1), upFor: 0.36 + 0.06 * hash(b) } : {}), rim: rim(i === 0 ? 1 : left ? 1 : -1, s.day ? E.rimGold : E.rimLamp, i === 0 ? 0.5 : 0.85) }));
     const cam = make(`${s.key}c:${i}`, () => aimCam(m, 0, { x, y, k, yaw }, { tilt: 0.24 })), g0 = m.at(s.lt), st = g0.people[0]; st.face = { ...st.face, expr: s.expr?.(i, s.lt) ?? KIND[i], look: s.look?.(i, s.lt) ?? [0, 0.12], talk: i === 0 ? s.talk ?? 0 : 0 };
     if (i > 6 && s.up === undefined) { onBoards(st, cam, [x, y, k], left, s.lt + i); g0.solids = g0.solids.map((q) => cutTop(2.2, 0.62, q, 3.18)); }
-    const g = people(g0, cam); un += g.under; if (i === 0 || i > 6) ov += g.over; // the ones in the middle keep their hands in their laps
+    const g = people(g0, cam), lite = s.up === undefined ? (q) => q : (q) => slim(q, 1); un += lite(g.under); if (i === 0 || i > 6) ov += lite(g.over); // the ones in the middle keep their hands in their laps
   });
   const body = f.back + f.benchBack + un + f.table + G(s.top ? `translate(0 ${s.top.toFixed(1)})` : "", f.top) + ov + (s.front ?? "");
   const dr = s.door > 0.001 ? FA.farm("TABLE", s.t, { lamp: s.lamp ?? {}, door: s.door }) : f;

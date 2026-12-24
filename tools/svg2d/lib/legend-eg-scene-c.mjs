@@ -11,6 +11,7 @@ import { makeEgle } from "./folklore/base/people/eg-egle.mjs";
 import { makeKid } from "./folklore/base/people/eg-kids.mjs";
 import { makeEldest, makeYoung, makeHeavy, makeBrother } from "./folklore/base/people/eg-brothers.mjs";
 import { flatHand, held } from "./folklore/cast/eg-hands.mjs";
+import { slim } from "./legend-eg-slim.mjs";
 import { scythe } from "./folklore/cast/eg-scythe.mjs";
 import { solved } from "./folklore/base/figure.mjs";
 const { M, E, lerp, clamp, hash } = EG, V = EP.VIEWS, r1 = (v) => Math.round(v * 10) / 10, G = (tr, s) => (s ? `<g transform="${tr}">${s}</g>` : ""), once = (f) => { let v; return () => (v ??= f()); };
@@ -164,7 +165,7 @@ Q["10"] = (t, x) => {
 };
 Q["11a"] = (t, x) => G(EP.cam(CAMA(t), CAMP), callPic(t, { key: "a", foam: callA(t, x) }));
 Q["11b"] = (t, x) => G(EP.cam(1.75, [340, 935], [200, 40]), callPic(t, { key: "a", foam: callA(t, x) }));
-Q["11c"] = (t, x) => { const s = t - x.cues.leap, p = K.rise(t, { u: 0.1 + 0.9 * cut(s, 0, 0.8), near: 1 }), z = lerp(0.66, 0.78, clamp(s / 1.6)); return callPic(t, { key: "a", foam: callA(t, x), spray: { t0: x.cues.leap, x: 700, y: 1150, k: 320, near: 0.35, clear: [[545, 1000, 105], [208, 790, 95], [338, 600, 70], [236, 700, 70], [50, 640, 70]] }, boys: "leap", leapBack: s > 0 ? G(`translate(${r1(692 - 600 * z)} ${r1(640 - 846 * z)}) scale(${r1(z * 1000) / 1000})`, whole(p.back + p.water)) : "" }); };
+Q["11c"] = (t, x) => { const s = t - x.cues.leap, p = K.rise(t, { u: 0.1 + 0.9 * cut(s, 0, 0.8), near: 1 }), z = lerp(0.66, 0.78, clamp(s / 1.6)); return slim(callPic(t, { key: "a", foam: callA(t, x), spray: { t0: x.cues.leap, x: 700, y: 1150, k: 320, near: 0.35, clear: [[545, 1000, 105], [208, 790, 95], [338, 600, 70], [236, 700, 70], [50, 640, 70]] }, boys: "leap", leapBack: s > 0 ? G(`translate(${r1(692 - 600 * z)} ${r1(640 - 846 * z)}) scale(${r1(z * 1000) / 1000})`, whole(p.back + p.water)) : "" })); };
 Q["22"] = (t, x) => { const s = t - x.t0; return G(EP.cam(lerp(1.03, 1.09, s / (x.t1 - x.t0)), [300, 1050], [10 * s, 0]), walkPic(t, { steps: s + 1.1, dx: 150 - 150 * s })); };
 const BLADE = (t) => -86 + 56 * seg(t, X.T["23"] + 0.28, X.T["23"] + 0.75) - 7 * seg(t, X.cues.hill + 0.35, X.cues.hill + 0.6) + 0.5 * Math.sin(t * 1.7);
 Q["23"] = (t, x) => G(drift(x, t, 1, 1.02), callPic(t, { key: "b", foam: callB("CALL", t, x), blade: BLADE(t), bladeIn: -420 * (1 - seg(t, x.t0 + 0.24, x.t0 + 0.62)), glint: cut(t, x.t0 + 0.6, x.t0 + 1.2) }));
