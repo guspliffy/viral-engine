@@ -6,7 +6,8 @@ import json, os, re, subprocess, sys, time, html
 import numpy as np
 SR = 44100; OUT = os.path.dirname(os.path.abspath(__file__)); CA = sys.argv[1]; os.makedirs(CA, exist_ok=True)
 S = {
- "klack-1": (661642, 9.283, .355, 45, .001, .06, "a cell door's big lock turns: first turn"), "klack-2": (661642, 9.643, .62, 45, .001, .40, "the same lock: second turn"),
+ "klack-1": (450359, 19.47, .45, 45, .002, .12, "an antique lock with its key, first turn"), "klack-2": (450359, 20.53, .45, 45, .002, .12, "the same lock, second turn"),
+ "clay-1": (38542, .235, .40, 200, .001, .2, "a spoon touches a bowl"),
  "boy-cry": (697453, 2.50, 1.25, 150, .03, .08, "a boy cries out in pain (acted)"), "boy-laugh": (506937, 10.17, 1.62, 180, .01, .10, "a boy of five laughs"),
  "howl-one": (53256, .16, 3.72, 120, .02, .15, "a single coyote howl"), "donkey-snort": (856327, .20, .75, 70, .03, .25, "a donkey snorts"), "donkey-chew": (641483, 60.05, 5.6, 260, .2, .4, "a donkey chews, near"),
  "sheep-calm": (725351, 100.0, 7.5, 260, .1, .3, "a flock with bells, grazing"), "sheep-walk": (430590, 60.0, 9.0, 220, .3, .5, "a flock with bells comes past (Pyrenees)"),
@@ -14,7 +15,7 @@ S = {
  "bed-groan": (444389, 0.0, 1.78, 60, .01, .12, "an old bed gives under weight"), "lock-tug": (164649, .10, .5, 90, .002, .12, "an old lock on wood, pulled at"),
  "joint-1": (389709, .930, .09, 120, .0005, .05, "a knuckle"), "joint-2": (325316, 13.008, .10, 120, .0005, .05, "a knuckle"), "joint-3": (475965, .570, .09, 120, .0005, .05, "a knuckle"),
  "joint-4": (389709, 1.592, .085, 90, .0005, .04, "a knuckle"), "joint-5": (389709, 1.702, .09, 90, .0005, .04, "a knuckle, the loudest"), "joint-6": (489071, .372, .09, 90, .0005, .05, "a knuckle"),
- "spoon-1": (481837, .80, .20, 90, .002, .05, "wooden spoon, wooden bowl"), "spoon-2": (481837, 6.00, .22, 90, .002, .05, "spoon"), "spoon-3": (481837, 9.02, .20, 90, .002, .05, "spoon"), "spoon-4": (481837, 17.22, .20, 90, .002, .05, "spoon"), "spoon-5": (481837, 7.92, .30, 90, .002, .06, "spoon scrapes"),
+ "spoon-1": (481837, .80, .20, 90, .002, .05, "wooden spoon in a wooden bowl"), "spoon-2": (481837, 6.00, .22, 90, .002, .05, "spoon"), "spoon-3": (481837, 9.02, .20, 90, .002, .05, "spoon"), "spoon-4": (481837, 17.22, .20, 90, .002, .05, "spoon"), "spoon-5": (481837, 7.92, .30, 90, .002, .06, "spoon scrapes"),
  "lantern": (516739, 2.45, .95, 200, .01, .2, "an oil lantern swings"), "lantern-2": (516739, 7.25, .75, 200, .01, .2, "an oil lantern swings"),
  "birds-plata": (832682, 22.0, 9.0, 1500, .4, .6, "morning birds, among them the hornero, Parque Pereyra Iraola, Buenos Aires Province, Argentina"),
 }

@@ -3,8 +3,9 @@ Real recordings from freesound.org, cut by `cut-sfx.py` (here); every page was r
 Music: `score.py` (here); instruments in its header, all CC0.
 | file | what | recording | source |
 |---|---|---|---|
-| `klack-1` | a cell door's big lock turns: first turn | locking cell's door2.wav by bruno.auzet | https://freesound.org/s/661642/ |
-| `klack-2` | the same lock: second turn | locking cell's door2.wav by bruno.auzet | https://freesound.org/s/661642/ |
+| `klack-1` | an antique lock with its key, first turn | key in antique lock unlock with handle in wood shutter door turn twists squeaks clicks latch slide unlock mechanism various on offmic.flac by kyles | https://freesound.org/s/450359/ |
+| `klack-2` | the same lock, second turn | key in antique lock unlock with handle in wood shutter door turn twists squeaks clicks latch slide unlock mechanism various on offmic.flac by kyles | https://freesound.org/s/450359/ |
+| `clay-1` | a spoon touches a bowl | cereal bowl.wav by cognito%20perceptu | https://freesound.org/s/38542/ |
 | `boy-cry` | a boy cries out in pain (acted) | Boy Screaming in Pain by BlocksworldAnimate | https://freesound.org/s/697453/ |
 | `boy-laugh` | a boy of five laughs | Boy Laughing (5 y.o.) by Nakhas | https://freesound.org/s/506937/ |
 | `howl-one` | a single coyote howl | coyote.wav by stomachache | https://freesound.org/s/53256/ |
@@ -23,7 +24,7 @@ Music: `score.py` (here); instruments in its header, all CC0.
 | `joint-4` | a knuckle | Knuckle Cracking.wav by suspensiondigital | https://freesound.org/s/389709/ |
 | `joint-5` | a knuckle, the loudest | Knuckle Cracking.wav by suspensiondigital | https://freesound.org/s/389709/ |
 | `joint-6` | a knuckle | Knuckle cracking by HeyHeyHHere | https://freesound.org/s/489071/ |
-| `spoon-1` | wooden spoon, wooden bowl | R16-12-Wooden Spoon and Bowl.wav by craigsmith | https://freesound.org/s/481837/ |
+| `spoon-1` | wooden spoon in a wooden bowl | R16-12-Wooden Spoon and Bowl.wav by craigsmith | https://freesound.org/s/481837/ |
 | `spoon-2` | spoon | R16-12-Wooden Spoon and Bowl.wav by craigsmith | https://freesound.org/s/481837/ |
 | `spoon-3` | spoon | R16-12-Wooden Spoon and Bowl.wav by craigsmith | https://freesound.org/s/481837/ |
 | `spoon-4` | spoon | R16-12-Wooden Spoon and Bowl.wav by craigsmith | https://freesound.org/s/481837/ |

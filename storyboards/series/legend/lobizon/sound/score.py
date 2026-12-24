@@ -27,6 +27,12 @@ tune,folk,orch=(hc.Cue(B,END) for _ in range(3)); m_=hc.midi
 def g_(n,t,g=.5,dur=2.6,c=folk,pan=-.12,rel=.25): c.note("gtr",n,t-.008,dur,g=g,att=.0005,rel=min(rel,dur*.6),pan=pan)
 def arp(t,ns,step,g=.42,n=None,c=folk):                                        # 6/8: the thumb a little louder
     for k in range(n or len(ns)): g_(ns[k%len(ns)],t+k*step+.006*(k%3),g*(1.15 if k%6==0 else .82 if k%2 else .95),c=c,pan=-.18+.05*(k%5))
+RN=np.random.RandomState(7)                                                    # a hand, not a machine: every pluck a little early, late, soft
+def play(t,bass,chord,beat,n=2,g=.44,c=folk):                                  # chamame: the thumb, then the fingers brush the chord, down and up; long holes
+    g_(bass,t+RN.uniform(-.006,.010),g*1.15,1.9,c=c,pan=-.2)
+    for k in range(1,n+1):
+        q=t+k*beat+RN.uniform(-.010,.016); ns=chord if k%2 else chord[::-1][:2]
+        for j,x in enumerate(ns): g_(x,q+j*(.017 if k%2 else .011)+RN.uniform(0,.004),g*(.62 if k%2 else .40)*RN.uniform(.82,1.08),1.5,c=c,pan=-.18+.04*j)
 def acc(ns,t,dur,g=.2,sw=(.35,1.),c=folk,rel=.16):
     for j,n in enumerate(ns): c.note("acc",n,t+.012*j,dur,g=g,swell=sw,att=.09,rel=rel,pan=.28+.05*j)
 FD=hc.FRAME; hc_d=lambda t,g,p="Hit_v2_rr1",r=.82,c=folk: c.drum(FD%p,t-.004,g,1.3,rate=r,fade=.4)
@@ -43,18 +49,18 @@ for k,d in enumerate((0,.42,.84,1.26)): orch.drum(hc.BD%"f_1",S["5"]+d,.42+.05*k
 orch.chord("cb",["E1","F1"],C["howlFar"],S["7a"]-C["howlFar"],g=.62,swell=(.12,1.2),att=.3,rel=.006); orch.note("vla","B4",C["howlFar"]+.35,S["7a"]-C["howlFar"]-.35,g=.32,swell=(.08,1),glide=1.,att=.3,rel=.006,pan=-.4); orch.note("vla","C5",C["howlFar"]+.55,S["7a"]-C["howlFar"]-.55,g=.30,swell=(.08,1),glide=-.6,att=.3,rel=.006,pan=.4)
 # ==== 8-11 his hands; seven bowls; the foot; the cross
 g_("E4",e("L06")+.10,.34,1.5); g_("B3",e("L06")+.42,.30,1.5)
-arp(S["9a"]+.02,["C3","G3","C4","E4","C4","G3"],.19,.40,9); acc(["C4","E4","G4"],S["9a"]+.05,C["spoonsStop"]-S["9a"]-.05,.17)
+play(S["9a"]+.02,"C3",["G3","C4","E4"],.33,2); play(S["9a"]+1.0,"G2",["G3","B3","D4"],.33,1); acc(["C4","E4","G4"],S["9a"]+.05,C["spoonsStop"]-S["9a"]-.05,.17)
 acc(["A3"],S["9b"]+.42,1.75,.20,(.25,1)); acc(["E4"],S["9b"]+1.0,1.2,.15,(.25,1)); g_("A2",e("L07")+.05,.42,1.4)
-arp(S["10a"]+.03,["A2","E3","A3","C4","A3","E3"],.24,.40,6); arp(S["10a"]+1.50,["F2","C3","F3","A3","C4","A3"],.24,.40,8); acc(["A3","C4"],S["10a"]+1.5,1.9,.13)
+play(S["10a"]+.03,"A2",["E3","A3","C4"],.42,2); play(S["10a"]+1.58,"F2",["C3","A3","C4"],.42,2); g_("C3",S["10a"]+2.95,.34,.5); acc(["A3","C4"],S["10a"]+1.5,1.9,.13)
 g_("Bb2",C["slip"]+.10,.66,1.6,rel=.5); orch.note("vcs","Bb1",C["slip"]+.12,S["10c"]-C["slip"]-.12,g=.42,swell=(.2,1),att=.12,rel=.1); orch.note("vcs","B1",C["slip"]+.45,S["10c"]-C["slip"]-.45,g=.3,swell=(.1,1),att=.2,rel=.1)
 arp(S["10c"]+.02,["C3","G3","C4"],.22,.36); g_("E4",C["ribTie"],.40); g_("A4",C["ribTie"]+.11,.34); arp(e("L09")+.05,["A2","E3","A3"],.2,.34)
 g_("A3",a("L10")+.53,.46,2.4)                                                  # the cross: one note, the first of the seven
 # ==== 12-15 the drum
 t=S["12a"]+.05; k=0
 while t<S["15a"]+.1: heart(t,.30 if t<S["13a"] else .36 if t<S["14b"] else .42); t+=.98 if t<S["14a"] else 1.02
-arp(S["12a"]+.05,["A2","E3","A3","C4","E4","C4"],.245,.32,6); arp(S["12a"]+2.0,["E3","A3","C4"],.245,.28); acc(["A3","E4"],S["12a"]+1.4,1.6,.13); acc(["F3","A3","C4"],S["12b"]+.02,1.55,.15); g_("F2",S["12b"]+.02,.40)
+play(S["12a"]+.05,"A2",["E3","A3","C4"],.49,1,.36); play(S["12a"]+2.01,"E2",["B2","E3","G3"],.49,1,.36); acc(["A3","E4"],S["12a"]+1.4,1.6,.13); acc(["F3","A3","C4"],S["12b"]+.02,1.55,.15); g_("F2",S["12b"]+.02,.40)
 arp(e("L13")+.03,["A2","E3","A3"],.16,.36)
-arp(e("L14")+.03,["F2","C3","F3"],.15,.30); arp(S["14a"]+.02,["A2","E3"],.24,.30)
+arp(e("L14")+.03,["F2","C3","F3"],.15,.30); play(S["14a"]+.02,"A2",["E3","A3"],.51,1,.34)
 arp(C["handIn"]+.02,["G2","D3","G3"],.2,.34); arp(wd("L15",2)+.02,["C3","G3","C4","E4"],.055,.40); acc(["C4","E4"],C["handIn"]+.05,1.5,.14); acc(["G3"],wd("L15",2),.75,.13)
 for q,g in ((S["15a"]+.62,.40),(S["15b"]+.06,.46),(S["15b"]+.78,.50),(S["15c"]+.42,.54),(S["15c"]+1.06,.58),(S["16"]+.10,.62)): heart(q,g,gap=.2)
 # ==== 16 strings climb, stop
@@ -66,9 +72,10 @@ while q<E1-.03: orch.drum(hc.BD%"f_1",q,.35+.5*(q-E0)/D,.4,fade=.1); q+=st; st*=
 for d in (C["earsMove"],C["earsMove"]+.20): orch.chord("spc",["E3","F3"],d,.25,g=.8,loud=True,att=.002)
 g_("C3",C["snort"]+.62,.42,1.); g_("G2",C["snort"]+.80,.42,1.)
 # ==== 18-19 laughing; the tune, cut off where the seventh belongs
-arp(S["18"]+.02,["C3","G3","C4","E4","C4","G3"],.165,.40,7); arp(S["18"]+1.18,["G2","D3","G3","B3","G3","D3"],.165,.40,7); acc(["C4","E4"],S["18"]+.02,1.1,.15); acc(["B3","D4"],S["18"]+1.18,1.1,.15)
-arp(S["19"]+.02,["A2","E3","A3","C4","A3"],.2,.40); acc(["A3","C4"],S["19"]+.02,.95,.14)
-for k,n in enumerate(TUNE): q=C["stop"]-(6-k)*.2; g_(n,q,.60,.8,tune,0); acc([n],q,.19,.24,(1,.8),tune,.03); k%3==0 and hc_d(q,.5)
+play(S["18"]+.02,"C3",["G3","C4","E4"],.30,2); play(S["18"]+1.02,"G2",["G3","B3","D4"],.30,2); acc(["C4","E4"],S["18"]+.02,1.1,.15); acc(["B3","D4"],S["18"]+1.18,1.1,.15)
+play(S["19"]+.02,"A2",["E3","A3","C4"],.30,2); acc(["A3","C4"],S["19"]+.02,.95,.14)
+for k,n in enumerate(TUNE): q=C["stop"]-(6-k)*.2; g_(n,q+(0,.008,-.005,.004,.010,-.004)[k],(.70,.56,.60,.68,.54,.60)[k],1.4,tune,0); k%3==0 and (hc_d(q,.5),g_(("A2","E2")[k//3],q+.004,.44,1.2,folk))
+acc(["A3","E4"],C["stop"]-1.2,1.2,.15,(.4,1.2),rel=.01)
 # ==== 20-25 THE ORCHESTRA. It is silent for the cry; it grows with the back, the hand, the run and the face; it breaks off at doorShut
 ch=orch.chord; nt=orch.note; dr=orch.drum; BD,TI,RO,GI=hc.BD,hc.TIMP,hc.ROLL,hc.GIANT
 c0=C["cry"]+.95; ch("cb",["A1","Bb1"],c0,S["21"]-c0,g=.7,swell=(.1,1.),loud=True,att=.25,rel=.12)

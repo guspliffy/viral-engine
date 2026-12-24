@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Count the brothers (Lobizon): the sound mix (24 Dec 2026), after betobeto-mix.py. python3 CLIP/lobizon-mix.py [out.wav] [--stems]; numpy + ffmpeg only; repo root, after make-timing.py.
 THE COUNT: seven notes, one a bed (sound/score.py, bus "tune"). 4: six and a damped string. 19: six, cut off where the seventh belongs. 22c: low strings while she counts. 28: all seven, the last half a step wrong, over one joint.
-JOINTS (bus "wolf") = real knuckles + a dry snapping stick, crack(size): the wolf's sound and nobody else's. KLACK (bus "iron") = two recordings of one cell lock, always the same two waves at the same level: 3, 13, 25b.
+JOINTS (bus "wolf") = real joints and knuckles, crack(size): the wolf's sound and nobody else's. KLACK (bus "iron") = one antique lock, two turns: always the same two waves at the same level: 3, 13, 25b.
 THE CRY = one real boy's cry whose pitch breaks down into a throat growl. THE HOWL = one real howl, lowered: full once (23), far (6: another animal, real wolves), behind the door and cut off (29).
 Music: sound/tune.ogg folk.ogg orch.ogg, as long as the film; rebuild them with sound/score.py when timing.json changes."""
 import sys, json, subprocess, os
@@ -70,21 +70,22 @@ def wood(x,hi=1300,air_=.14): return band(x,120,hi,2)+air_*band(x,1500,4200)+.5*
 def lay(b,x,at,g,p,name,note): put(b,x*.16/peakrms(x),at,g,p); LOG.append((round(at,2),name,round(20*np.log10(g)),b,note))
 def lb(i,r=1.): return load(f"{D}/sound/{i}.ogg",r=r)
 # ---- THE JOINTS: six knuckles, six sizes. size 0 = a finger, 1 = the spine
-STICK=load(src("stick-snap",1)[0],r=.62); STICK=STICK[int(.36/.62*SR)-int(.004*SR):][:int(.16*SR)]
+BONE=[(0,.12),(1,.15),(2,.05),(2,.28),(0,.19),(2,1.74)]                                              # six places in three recordings of cracking joints
 def crack(at,size,n,g=None,p=0,note="JOINT"):
-    r=1.05-.55*size; x=lb(f"joint-{1+n%6}",r=round(r,3)); x=x[max(0,int(np.argmax(np.abs(x)>.3*np.abs(x).max()))-48):]; x=x/np.abs(x).max()
-    s=fade(band(STICK,70,3800),.0005,.08); s=s/np.abs(s).max(); k=max(len(x),len(s)); y=np.pad(x,(0,k-len(x)))*(1-.35*size)+np.pad(s,(0,k-len(s)))*(.10+.95*size)
-    if size>.45: b=fade(load(src("thump-wood",0)[0],r=.55)[:int(.14*SR)],.001,.09); b=b/np.abs(b).max()*size*.55; k=max(k,len(b)); y=np.pad(y,(0,k-len(y)))+np.pad(b,(0,k-len(b)))
-    y=fade(y,0,.02); y=echo(y/np.abs(y).max(),.22,.10); g=g or .42+.52*size; put("wolf",y*g,at,1.,p); LOG.append((round(at,2),f"joint-{1+n%6} + stick-snap-02, size {size:.2f}",round(20*np.log10(g)),"wolf",note))
+    k,s0=BONE[n%6]; r=1.02-.36*size; y=load(src("bone-crack",k)[0],r=round(r,3))[int((s0-.012)/r*SR):][:int(.20*SR)]; y=y[max(0,int(np.argmax(np.abs(y[:int(.09*SR)])))-int(.004*SR)):][:int((.07+.09*size)*SR)]; y=fade(band(y,110+90*(1-size),0),.001,.05); y=y/np.abs(y).max()
+    x=lb(f"joint-{1+n%6}",r=round(r,3)); x=x/np.abs(x).max(); i,j=(int(np.argmax(np.abs(q)>.4)) for q in (x,y)); x=x[max(0,i-j):]; m_=max(len(x),len(y)); y=np.pad(y,(0,m_-len(y)))+.6*np.pad(x,(0,m_-len(x)))
+    if size>.6: b=lb("joint-3",r=.42)[:int(.12*SR)]; b=b/np.abs(b).max()*size*.65; m_=max(m_,len(b)); y=np.pad(y,(0,m_-len(y)))+np.pad(b,(0,m_-len(b)))
+    y=echo(y/np.abs(y).max(),.28,.22); g=g or .46+.50*size; put("wolf",y*g,at-j/SR,1.,p); LOG.append((round(at,2),f"bone-crack-0{k+1} + joint-{1+n%6}, size {size:.2f}",round(20*np.log10(g)),"wolf",note))
 # ---- KLACK: one lock, two turns. Fixed: nothing but the time may change
 def klack(t1,t2,shot):
+    T=load(src("lock-turn",1)[0],r=.85)[int(2.62/.85*SR):][:int(.45*SR)]; T=T/np.abs(T).max()
     for k,t in ((1,t1),(2,t2)):
-        x=lb(f"klack-{k}",r=.88); x=x/np.abs(x).max(); w=fade(load(src("thump-wood",1)[0],r=.7)[:int(.2*SR)],.001,.12); w=w/np.abs(w).max()*.5; q=max(len(x),len(w)); y=np.pad(x,(0,q-len(x)))+np.pad(w,(0,q-len(w))); y=y[:int(.32*SR)]; y=fade(y,0,.20)
-        i=int(np.argmax(np.abs(y)>.5*np.abs(y).max())); put("iron",y/np.abs(y).max()*.86,t-i/SR,1.); LOG.append((round(t,2),f"lb/klack-{k} + thump-wood-02",-1,"iron",f"KLACK, shot {shot}: the same waves every time"))
+        x=lb(f"klack-{k}"); x=x/np.abs(x).max()*.4; q=max(len(x),len(T)); y=(np.pad(x,(0,q-len(x)))+np.pad(T,(0,q-len(T))))[:int(.42*SR)]; y=fade(y,.001,.22)
+        i=int(np.argmax(np.abs(y)>.5*np.abs(y).max())); put("iron",y/np.abs(y).max()*.9,t-i/SR,1.); LOG.append((round(t,2),f"lb/klack-{k} + lock-turn-02",-1,"iron",f"KLACK, shot {shot}: the same waves every time"))
 # ---- THE HOWL
-def howl(sec,r=.60,skip=.0):
-    x=lb("howl-one",r=r)[int(skip*SR):int((skip+sec)*SR)]; y=load(src("howl",1)[0],r=.70)[int(.55/.70*SR):][:len(x)]; g_=load(src("lion-growl",0)[0],r=.75)[int(.45/.75*SR):][:len(x)]; u=lambda q,g: np.pad(q/peakrms(q)*g,(0,len(x)-len(q)))
-    return u(x,1.)+u(band(y,200,0),.42)+u(band(g_,60,900),.50)
+def howl(sec,r=.78,skip=.0):
+    x=lb("howl-one",r=r)[int(skip*SR):int((skip+sec)*SR)]; y=load(src("howl",1)[0],r=round(r*1.09,3))[int((5.62/(r*1.09)+skip)*SR):][:len(x)]; g_=load(src("lion-growl",0)[0],r=.75)[int(.45/.75*SR):][:len(x)]; u=lambda q,g: np.pad(q/peakrms(q)*g,(0,len(x)-len(q)))
+    return u(x,1.)+u(band(y,200,0),.75)+u(band(g_,60,600),.14)
 # ==== AIR: night grass; a barn; nothing. Where it stops, it stops on purpose
 Q=S["2"]
 air("wind-grass",0,Q+.05,.085,0,i_=.01,o=.12,note="wind in dry grass"); air("crickets-one",0,Q+.02,.018,0,i_=.01,o=.1,pn=.4,note="one cricket")
@@ -107,7 +108,7 @@ B0=C["bark"]
 for d,tk,sl,r,g,p in ((0,1,(.0,.17),1.,.62,-.35),(.23,1,(.22,.17),1.,.60,-.35),(.36,0,(.0,.2),.80,.60,.2),(.47,1,(.45,.2),1.,.62,-.35),(.63,0,(.22,.2),.80,.62,.2),(.80,1,(2.9,.2),1.,.64,-.35),(.98,0,(1.83,.25),.80,.66,.2),(1.15,1,(3.28,.2),1.,.64,-.35),(1.33,1,(3.51,.2),1.,.62,-.35),(1.45,0,(.0,.2),.80,.60,.2)): fx("dog-bark-close",B0+d,g*.85,take=tk,sl=sl,r=r,on=False,o=.05,p=p,note="they bark at the HOUSE")
 fx("dog-tug",B0+.05,.26,sl=(1.5,1.4),r=.9,on=False,i_=.02,o=.1,p=.1,note="growl, pull")
 for k,d in enumerate((.10,.52,1.02)): fx(f"lb/rope-{1+k}",B0+d,.24,r=.85,o=.05,p=.3*(-1)**k,note="ropes creak, taut")
-fx("sheep",S["6"]+.10,.20,take=1,sl=(.1,.44),r=1.,on=False,i_=.04,o=.03,p=.35,note="one bleats and stops in the middle")
+fx("sheep",S["6"]+.03,.26,take=2,sl=(.66,.52),r=1.,on=False,i_=.04,o=.03,p=.35,note="one bleats and stops in the middle")
 x=load(src("howl",0)[0],r=.70)[int(1.0/.70*SR):][:int((S["7a"]-C["howlFar"]+.02)*SR)]; x=echo(band(fade(x,.12,.18),150,2200),.9,.55,2000); x=x[:int((S["7a"]-C["howlFar"])*SR)]; lay("wolf",fade(x,0,.05),C["howlFar"],.40,-.1,"howl-01","THE FAR HOWL: real wolves, a fifth lower")
 # ==== 7-8 real silence, one fly
 fx("lb/lock-tug",C["lockTug"],.30,note="he tugs: it holds"); fx("lb/lock-tug",C["lockTug"]+.42,.17,sl=(.0,.3),r=.94,note="again")
@@ -115,8 +116,8 @@ fx("flies",S["7a"]+1.55,.09,take=2,sl=(3.95,2.45),on=False,i_=.3,o=.02,p=.2,note
 fx("selkie/straw-1",S["8"]+.10,.05,sl=(.4,.6),on=False,i_=.1,o=.2,note="straw falls off him")
 # ==== 9 seven bowls, all spoons stop
 SP=C["spoonsStop"]
-for k,d in enumerate((.04,.17,.29,.36,.52,.61,.74,.83,.97,1.05,1.18,1.27,1.33,1.45,1.52,1.60,1.66)): fx(f"lb/spoon-{1+(k*3+k//4)%5}",S["9a"]+d,(.20,.13,.16,.11)[k%4],r=(1.,1.08,.93,1.14,.97)[k%5],p=(-.5,.3,-.2,.5,0)[k%5],o=.05,note="six spoons in six wooden bowls: they stop at once")
-fx("selkie/tub-scrape",C["push"]+.02,.17,sl=(.15,.42),r=1.35,on=False,i_=.03,o=.05,note="he pushes his bowl away"); fx("lb/spoon-4",C["push"]+.40,.12,r=.95,note="it stands")
+for k,d in enumerate((.04,.17,.29,.36,.52,.61,.74,.83,.97,1.05,1.18,1.27,1.33,1.45,1.52,1.60,1.66)): (fx(f"lb/spoon-{1+(k*3+k//4)%5}",S["9a"]+d+(.0,.03,-.02)[k%3],.07,r=1.2,p=(-.5,.3,-.2,.5,0)[k%5],o=.05,note="wooden spoons"),fx("lb/clay-1",S["9a"]+d,(.17,.10,.14,.08)[k%4],r=(.80,.92,.71,1.02,.86,.76)[k%6],p=(-.5,.3,-.2,.5,0)[k%5],o=.16,note="six clay bowls: all spoons stop at once"))
+fx("selkie/tub-scrape",C["push"]+.02,.17,sl=(.15,.42),r=1.35,on=False,i_=.03,o=.05,note="he pushes his bowl away"); fx("lb/clay-1",C["push"]+.42,.10,r=.74,o=.2,note="it stands")
 # ==== 10-11 the foot, the ribbon, the cross
 fx("hand-pat",S["10a"]+.10,.08,take=1,r=.8,note="her hand on his forehead"); fx("breath-scared",wd("L08",3)-.44,.10,take=1,sl=(1.5,.36),r=1.1,on=False,i_=.05,o=.12,note="he shivers")
 fx("vl-sheet-slide",C["slip"]-.03,.17,take=0,sl=(.6,.9),on=False,i_=.05,o=.25,note="the blanket slides off by itself"); fx("selkie/salt-2",C["slip"]+.42,.09,on=False,i_=.02,o=.3,note="dry earth falls on the sheet")
@@ -174,13 +175,13 @@ X=C["doorShut"]; fx("door-creak-real",X-.42,.24,take=3,sl=(.44,.35),r=.75,on=Fal
 fx("door-slam-hall",X,1.15,sl=(0,.9),r=.9,o=.12,note="SHUT"); fx("door-slam-real",X,1.15,take=0,sl=(0,.5),r=.72,o=.25,note="SHUT"); klack(C["klack3"],C["klack4"],"25b")
 # ==== 26-29 outside
 FB=[("knock-again",1,(0,.30)),("knock-again",1,(.34,.30)),("knock-again",2,(0,.18)),("knock-again",1,(2.33,.30)),("knock-again",1,(2.77,.30))]
-for k,t in enumerate(C["fists"]): i,tk,sl=FB[(k*2+k//5)%5]; fx(i,t,(.62,.50)[k%2]*(1+.03*k),take=tk,sl=sl,r=(.86,.92,.80)[k%3],o=.10,p=.12*(-1)**k,note="fists on wood")
+for k,t in enumerate(C["fists"]): i,tk,sl=FB[(k*2+k//5)%5]; fx(i,t,(.62,.50)[k%2]*(1+.03*k),take=tk,sl=sl,r=(.74,.80,.70)[k%3],o=.10,p=.12*(-1)**k,note="fists on wood")
 X=C["shoulder"]; fx("body-fall",X,.85,take=1,sl=(0,.5),r=.85,o=.25,note="Bruno's shoulder"); fx("selkie/planks-2",X,.55,sl=(0,.4),r=.62,o=.2,note="the door takes it"); fx("selkie/latch",X+.04,.26,r=.8,note="the bolts jump in their irons")
 for k,d in enumerate((1.42,1.95)): fx("golem-attic-thud",S["26"]+d,.22,r=.8,hi=420,note="inside: two big feet, slowly")
 fx("bb-cloth",S["27"]+.05,.06,take=1,note="his ear on the wood"); fx("bb-breath",S["27"]+.10,.13,take=0,sl=(0,.28),on=False,o=.03,note="he stops breathing")
 fx("bb-cloth",C["turnHead"],.05,take=2,sl=(0,.4),note="he turns his head")
 crack(C["beds"][5]-.01,.72,5,g=.34,note="JOINT, dry, under the seventh note"); fx("breath-dark",C["eyes"]-.02,.10,sl=(.05,.9),r=.8,on=False,i_=.2,o=.3,b="wolf",note="his eyes open")
-CUT=C["lightOut"]-.055; h=howl(CUT-C["howlLast"]+.02,r=.56,skip=.05); h=wood(echo(fade(h,.06,.004),.6,.35,1500),900,.05)[:int((CUT-C["howlLast"]+.02)*SR)]; lay("wolf",fade(h,.0,.006),C["howlLast"]-.02,.95,0,"lb/howl-one, lower, behind the door","THE LAST HOWL, cut off dead")
+CUT=C["lightOut"]-.055; h=howl(CUT-C["howlLast"]+.02,r=.68,skip=.05); h=wood(echo(fade(h,.06,.004),.6,.35,2600),1500,.22)[:int((CUT-C["howlLast"]+.02)*SR)]; lay("wolf",fade(h,.0,.006),C["howlLast"]-.02,.95,0,"lb/howl-one, lower, behind the door","THE LAST HOWL, cut off dead")
 fx("blow-out",C["lightOut"],.09,take=1,sl=(0,.2),r=1.3,on=False,i_=.01,o=.12,lo=300,note="the light goes out: a tiny breath"); fx("selkie/tap-1",C["lightOut"]+.02,.05,r=1.6,note="the wick")
 # ==== 30-31 morning; nobody answers
 fx("sheep",S["30a"]+.12,.17,take=1,r=1.05,on=False,i_=.05,o=.2,p=-.4,note="alive"); fx("sheep",a("L25")+1.02,.15,take=2,sl=(.62,1.0),r=1.35,on=False,i_=.03,o=.2,p=.35,note="a lamb jumps") ; fx("sheep",S["30b"]-.55,.10,take=0,sl=(1.25,.8),on=False,i_=.1,o=.3,p=-.2,note="far")
@@ -224,7 +225,7 @@ PC=[]                                                                           
 for k,q in L.items():
     w=q["words"]; p0=q["at"]
     for u,v in zip(w,w[1:]):
-        if v[1]-u[2]>.6: PC.append((k,p0,u[2]+.06)); p0=v[1]-.03
+        if v[1]-u[2]>.45: PC.append((k,p0,u[2]+.06)); p0=v[1]-.03
     PC.append((k,p0,q["voEnd"]))
 trim=np.ones(N); vk=kw(B["vox"].mean(0)); rk=kw(rest.mean(0)); WANT=8.; LESS=dict(L03=6.8,L22=6.8,L24=6.6); r4=lambda x: band(band(x,1000),0,4000); v4=r4(B["vox"].mean(0)); q4=r4(rest.mean(0))
 for k,p,q in PC:                                                                               # every line >= 6 dB over the rest: a line that hasn't got it pulls the rest down
