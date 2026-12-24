@@ -1,0 +1,475 @@
+{
+ "_about": "take list for Until one o'clock: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "J": {
+   "cast": "boy"
+  },
+  "W": {
+   "cast": "dark-woman"
+  },
+  "F": {
+   "cast": "father"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Keep talking. If you stop, she cuts.",
+   "low, close, plain"
+  ],
+  [
+   "L201",
+   "N",
+   "Keep talking. If you stop, she cuts.",
+   "low, close, plain"
+  ],
+  [
+   "L301",
+   "N",
+   "Keep talking. If you stop, she cuts.",
+   "low, close, plain"
+  ],
+  [
+   "L102",
+   "J",
+   "And then... and then you pull it out, with the roots...",
+   ""
+  ],
+  [
+   "L202",
+   "J",
+   "And then, and then you pull it out! With the roots!",
+   ""
+  ],
+  [
+   "L302",
+   "J",
+   "And then... and then you pull it out, with the roots...",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "She is Lady Midday. And she stays until one o'clock.",
+   "the usual storyteller, dark"
+  ],
+  [
+   "L203",
+   "N",
+   "She is Lady Midday. And she stays until one o'clock.",
+   "the usual storyteller, dark"
+  ],
+  [
+   "L104",
+   "N",
+   "Every summer, she takes one child. The one who runs out of words.",
+   "quiet, dark"
+  ],
+  [
+   "L204",
+   "N",
+   "Every summer, she takes one child. The one who runs out of words.",
+   "quiet, dark"
+  ],
+  [
+   "L105",
+   "N",
+   "At half past eleven, the bell struck once. And the farmer gave him a shirt.",
+   "light, warm"
+  ],
+  [
+   "L205",
+   "N",
+   "At half past eleven, the bell struck once. And the farmer gave him a shirt.",
+   "light, warm"
+  ],
+  [
+   "L106",
+   "N",
+   "Nobody had ever given him anything.",
+   "warm, quiet"
+  ],
+  [
+   "L206",
+   "N",
+   "Nobody had ever given him anything.",
+   "warm, quiet"
+  ],
+  [
+   "L107",
+   "N",
+   "At twelve, everyone ran home.",
+   "quick"
+  ],
+  [
+   "L207",
+   "N",
+   "At twelve, everyone ran home.",
+   "quick"
+  ],
+  [
+   "L108",
+   "F",
+   "Finish your row! Then you eat with us.",
+   ""
+  ],
+  [
+   "L208",
+   "F",
+   "Finish your row. Then you eat with us.",
+   ""
+  ],
+  [
+   "L109",
+   "W",
+   "Tell me about flax. Only flax... Until one o'clock.",
+   ""
+  ],
+  [
+   "L209",
+   "W",
+   "Tell me... about flax. Only flax. Until one o'clock.",
+   ""
+  ],
+  [
+   "L309",
+   "W",
+   "Tell me about flax. Only flax... Until one o'clock.",
+   ""
+  ],
+  [
+   "L110",
+   "J",
+   "You sow it. And then... and then you pull it out. With the roots.",
+   ""
+  ],
+  [
+   "L210",
+   "J",
+   "You sow it. And then... and then you pull it out. With the roots.",
+   ""
+  ],
+  [
+   "L310",
+   "J",
+   "You... you sow it. And then... and then you pull it out, with the roots.",
+   ""
+  ],
+  [
+   "L111",
+   "J",
+   "Then you drown it, until it goes soft.",
+   ""
+  ],
+  [
+   "L211",
+   "J",
+   "Then you drown it... until it goes soft.",
+   ""
+  ],
+  [
+   "L112",
+   "W",
+   "I didn't know that. ... And then? ... What do you do after that?",
+   ""
+  ],
+  [
+   "L212",
+   "W",
+   "So you drown it in the pond. ... And then? ... Tell me more.",
+   ""
+  ],
+  [
+   "L312",
+   "W",
+   "How interesting. ... And then? ... What happens next?",
+   ""
+  ],
+  [
+   "L113",
+   "J",
+   "Then you break it. And comb it, through nails.",
+   ""
+  ],
+  [
+   "L213",
+   "J",
+   "Then you break it! And then you comb it, through nails.",
+   ""
+  ],
+  [
+   "L114",
+   "J",
+   "And then... ... you spin it...",
+   ""
+  ],
+  [
+   "L214",
+   "J",
+   "And theeen... you spiiin it...",
+   ""
+  ],
+  [
+   "L314",
+   "J",
+   "And then... you... spin... it...",
+   ""
+  ],
+  [
+   "L414",
+   "J",
+   "And thennn, you spinnn it.",
+   ""
+  ],
+  [
+   "L115",
+   "J",
+   "And then... And...",
+   ""
+  ],
+  [
+   "L215",
+   "J",
+   "And then... And... And I don't know what comes next.",
+   ""
+  ],
+  [
+   "L315",
+   "J",
+   "And then... And... I don't know.",
+   ""
+  ],
+  [
+   "L116",
+   "J",
+   "A shirt! You sew a shirt! This shirt!",
+   ""
+  ],
+  [
+   "L216",
+   "J",
+   "A shirt! You sew a shirt! This shirt!",
+   ""
+  ],
+  [
+   "L316",
+   "J",
+   "A shirt! You sew a shirt! This shirt!",
+   ""
+  ],
+  [
+   "L117",
+   "W",
+   "That is a lovely shirt. ... Who gave it to you? ... Tell me.",
+   ""
+  ],
+  [
+   "L217",
+   "W",
+   "Such white linen. ... Who gave it to you? ... Was it your mother?",
+   ""
+  ],
+  [
+   "L118",
+   "J",
+   "The farmer. But... he couldn't look at me.",
+   ""
+  ],
+  [
+   "L218",
+   "J",
+   "The farmer! But he couldn't look at me.",
+   ""
+  ],
+  [
+   "L318",
+   "J",
+   "The farmer. But he couldn't look at me.",
+   ""
+  ],
+  [
+   "L119",
+   "W",
+   "He couldn't look at you. ... And then? ... What did he say?",
+   ""
+  ],
+  [
+   "L219",
+   "W",
+   "Poor boy. ... And then? ... You can tell me.",
+   ""
+  ],
+  [
+   "L319",
+   "W",
+   "I see. ... And then? ... I'm listening.",
+   ""
+  ],
+  [
+   "L120",
+   "J",
+   "Then he told me... to stay.",
+   ""
+  ],
+  [
+   "L220",
+   "J",
+   "Then he told me... to stay.",
+   ""
+  ],
+  [
+   "L320",
+   "J",
+   "Then... he told me... to stay.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "The farmer knew she takes one child. So he brought one that wasn't his.",
+   "quiet, hard"
+  ],
+  [
+   "L221",
+   "N",
+   "The farmer knew she takes one child. So he brought one that wasn't his.",
+   "quiet, hard"
+  ],
+  [
+   "L321",
+   "N",
+   "The farmer knew she takes one child. So he brought one that wasn't his.",
+   "quiet, hard"
+  ],
+  [
+   "L122",
+   "J",
+   "One! It's one o'clock!",
+   ""
+  ],
+  [
+   "L222",
+   "J",
+   "One! It's one o'clock! It's one o'clock!",
+   ""
+  ],
+  [
+   "L322",
+   "J",
+   "One! It's one o'clock!",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "The bell also strikes once... at half past twelve.",
+   "plain, slow"
+  ],
+  [
+   "L223",
+   "N",
+   "The bell also strikes once at half past twelve.",
+   "plain, slow"
+  ],
+  [
+   "L124",
+   "W",
+   "There you are again. ... And then? ... We have so much time.",
+   ""
+  ],
+  [
+   "L224",
+   "W",
+   "That was only half past twelve. ... And then? ... Tell me more.",
+   ""
+  ],
+  [
+   "L324",
+   "W",
+   "Don't cry. ... And then? ... What do you do after that?",
+   ""
+  ],
+  [
+   "L125",
+   "J",
+   "The shirt... the farmer...",
+   ""
+  ],
+  [
+   "L225",
+   "J",
+   "The shirt... the farmer... I already told you about the farmer.",
+   ""
+  ],
+  [
+   "L325",
+   "J",
+   "The... the shirt... the farmer... he gave me the shirt.",
+   ""
+  ],
+  [
+   "L126",
+   "W",
+   "No, no. ... You told me that. ... You told me all of that already.",
+   ""
+  ],
+  [
+   "L226",
+   "W",
+   "I'm sorry. ... You told me that. ... Is there nothing else?",
+   ""
+  ],
+  [
+   "L326",
+   "W",
+   "You told me that.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "Then the little one came back. He only wanted to bring him water.",
+   "quiet, warm"
+  ],
+  [
+   "L227",
+   "N",
+   "Then the little one came back. He only wanted to bring him water.",
+   "quiet, warm"
+  ],
+  [
+   "L128",
+   "J",
+   "The farmer has a son... Behind you.",
+   ""
+  ],
+  [
+   "L228",
+   "J",
+   "The farmer... has a son. He's standing right behind you.",
+   ""
+  ],
+  [
+   "L328",
+   "J",
+   "The farmer has a son. ... Behind you. ... He's behind you.",
+   ""
+  ],
+  [
+   "L428",
+   "J",
+   "The farmer has a son... ... Behind you.",
+   ""
+  ],
+  [
+   "L528",
+   "J",
+   "The farmer has a son. Behind you.",
+   ""
+  ]
+ ]
+}
