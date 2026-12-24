@@ -16,7 +16,7 @@ All in /mnt/project-files/videos/folklore-legend/hoichi/. Times below are of the
 
 ## Checks
 - Design check of all parts together (15 findings; 9 blocking, all fixed). Frame check of the whole film at 4 pictures a second (19 findings, all worked on in one pass).
-- limbgate PASS: 134 findings, all looked at enlarged, each with a reason; 49 of them were one false alarm (see next fix). framecheck 0 FAIL. Every spoken line at least 6.8 dB over the rest. -14.9 LUFS, peak -1.4 dBFS.
+- limbgate PASS: 134 findings, all looked at enlarged, each with a reason; 49 of them were one false alarm (see next fix). framecheck 0 FAIL. Every spoken line at least 6.8 dB over the rest. -14.9 LUFS, peak -1.9 dBFS. 24 Dec evening: sound encoded again with the settings of the improved speed.mjs (half the encoding error, no tick), picture unchanged.
 - All 3,351 finished frames compared with fresh small drawings: 0 half painted.
 
 ## Left over (named, not hidden)
