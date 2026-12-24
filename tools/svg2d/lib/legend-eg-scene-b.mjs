@@ -171,7 +171,7 @@ function breakfast(t, s) { // s { egle, girl, eldest, young: { m, lt }, drop, br
   return G(fit(s.z ?? 1, s.c ?? [540, 960], s.d ?? s.c), f.back + f.benchBack + un + f.table + ov + f.top + top2 + f.front + f.light);
 }
 const bare = (m) => after(m, (f) => { f.people[0].bareHead = true; });
-const girlB = (rt = 0.25) => ({ key: "girl", onTop: true, ty: 2.82, zt: 0.5, fix: (g0) => { const st = g0.people[0]; arm(st, "L", { p: add(st.pos, [0.12, 2.2, 0.62]), aim: unit([-0.7, -0.2, 0.7]), palm: [0, -1, 0], pose: "relax", pole: [0.7, -0.6, -0.5] }); }, // the other hand lies in her lap m: make("27g" + rt, () => EMV.eatSit({ a: KID(3), yaw: 0, tableY: 2.82, hold: 0, quiet: true, rattle: rt, tremble: 1, rim: DAY(), face: () => ({ expr: "guilty", look: [0, 0.6] }) })) });
+const girlB = (rt = 0.25) => ({ key: "girl", onTop: true, ty: 2.82, zt: 0.5, fix: (g0) => { const st = g0.people[0]; arm(st, "L", { p: add(st.pos, [0.12, 2.2, 0.62]), aim: unit([-0.7, -0.2, 0.7]), palm: [0, -1, 0], pose: "relax", pole: [0.7, -0.6, -0.5] }); }, /* the other hand lies in her lap */ m: make("27g" + rt, () => EMV.eatSit({ a: KID(3), yaw: 0, tableY: 2.82, hold: 0, quiet: true, rattle: rt, tremble: 1, rim: DAY(), face: () => ({ expr: "guilty", look: [0, 0.6] }) })) });
 const youngB = () => ({ key: "young", m: make("27y", () => EMV.eatSit({ a: YOUNG(), yaw: 0, T: 0.95, wetSleeves: 1, lean: 0.5, rim: DAY(), face: () => ({ expr: "eyesDown", look: [0.1, 0.8] }) })) });
 const eldestB = (key, o) => ({ key: "eldest", m: make("27e" + key, () => EMV.sit({ a: ELDESTB(), yaw: 0, handZ: 0.62, band: 1, wetSleeves: 1, rim: DAY(), ...o })) });
 function s27(t, x) {
