@@ -1,0 +1,47 @@
+{
+ "_about": "White foam, red foam (Egle, Lithuania), folklore recipe A, 24 Dec 2026. N the usual storyteller, S the snake king Zhilvinas (speaks with a closed mouth), E Egle, B her eldest brother, K the boys counting. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster"
+  },
+  "E": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "boy"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L401",
+   "N",
+   "One of these four will betray him.",
+   "low, close, plain"
+  ],
+  [
+   "L501",
+   "N",
+   "One of these four will betray him.",
+   "low, close, plain"
+  ],
+  [
+   "L601",
+   "N",
+   "One of these four... will betray him.",
+   "low, close, plain"
+  ],
+  [
+   "L426",
+   "N",
+   "One hook was still empty.",
+   "low, almost hopeful"
+  ]
+ ]
+}
