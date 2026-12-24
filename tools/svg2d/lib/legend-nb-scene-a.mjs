@@ -108,8 +108,8 @@ export function clappers(s) {
   const G = act("guard", "CLAPPERS", s.t, { hold: { R: q.hold }, under: 0.35, rim, ...s.guard }), H = act("haru", "CLAPPERS", s.t, { rim, ...s.haru }), A = act("shiro", "CLAPPERS", s.t, { rim, ...s.shiro });
   const w = WA.water("CLAPPERS", s.w, { lamp: { x: q.c[0], y: q.c[1], r: R, a: 1 } }), hand = G.at.handL, f = s.fall ?? -1, u = clamp(f / 0.45), b = f > 0.45 ? Math.abs(Math.sin((f - 0.45) * 13)) * Math.exp(-(f - 0.45) * 7) : 0;
   const c = f <= 0 ? clappersOf(hand[0] - 2, hand[1] + 18, 96 + 6 * Math.sin(s.t * 5), 5 + 5 * Math.abs(Math.sin(s.t * 4)), 0.95) : clappersOf(lerp(s.from[0], 512, u), lerp(s.from[1], 1700, u * u) - 50 * b, 96 + 64 * u - 12 * b, 6 + 22 * hump(0, 0.45, f) + (f > 0.45 ? 9 + 6 * b : 0), 0.95);
-  const back = [[run(0, 1960, 0, 1350, C), 0.65], [run(1100, 0, 420, 0, C), 0.55], ...honeyOn(q.c, 0.6, 0.6)];
-  return { hand, svg: world(NP.cam(s.z ?? 1, [600, 830], s.d ?? [0, 0]), w.back + lit(G.back, [[run(1120, 0, 640, 0, C), 0.62], [run(0, 1700, 0, 1100, C), 0.5], ...warmOn(q.c, 1.1, 1, 0.8)]) + again(q.id, q.c, R) + cool(q.c, R) + (f <= 0 ? c : "") + w.mid + G.front + lit(H.back, back) + lit(A.back, back) + H.front + A.front + (f > 0 ? c : "") + w.front + q.L.light + w.light) };
+  const back = () => [[run(0, 1960, 0, 1350, C), 0.65], [run(1100, 0, 420, 0, C), 0.55], ...honeyOn(q.c, 0.6, 0.6)];
+  return { hand, svg: world(NP.cam(s.z ?? 1, [600, 830], s.d ?? [0, 0]), w.back + lit(G.back, [[run(1120, 0, 640, 0, C), 0.62], [run(0, 1700, 0, 1100, C), 0.5], ...warmOn(q.c, 1.1, 1, 0.8)]) + again(q.id, q.c, R) + cool(q.c, R) + (f <= 0 ? c : "") + w.mid + G.front + lit(H.back, back()) + lit(A.back, back()) + H.front + A.front + (f > 0 ? c : "") + w.front + q.L.light + w.light) };
 }
 
 // ================================================================== the shots
