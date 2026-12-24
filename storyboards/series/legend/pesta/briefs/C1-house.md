@@ -1,6 +1,6 @@
 # C1: THE TWO HOUSES (one structure, two worlds)
 stage: design
-You design AND code it yourself. Read whole: COMMON.md, STORY.md, DESIGN.md "Sets", header + VIEWS + STATE of LIB/legend-pe-plan.mjs.
+You design AND code it yourself. Read whole: COMMON.md, STORY.md, DESIGN.md "Sets", header + VIEWS + STATE of LIB/legend-pe-plan.mjs. Look at ref/pesta-big-v2.jpg for logs, beams, planked door, light (the floor of house A is trodden earth, not boards).
 WHY: the last picture is the first picture again in a loved house. Same camera, same door, same table: that is the shock. And the first room must be beautiful AND the last safe place in a dead valley.
 OWN: LIB/legend-pe-house.mjs, LIB/legend-pe-house2.mjs (second half if one file gets too big), LIB/legend-pe-things.mjs, CLIP/proof/house.mjs.
 BUILD

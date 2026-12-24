@@ -3,7 +3,7 @@ Our folklore look (paper 4). No blood, no sick or dead people shown. SIMPLE HAND
 
 ## Pesta (the one creature; designed and coded by Opus): SHE WALKS ON HER RAKE AND HER BROOM
 What you fear: she is a tidy old woman doing her work, and she has all the time in the world.
-- **Body:** bent so far that her back is flat like a table. Rake (right hand) and broom (left hand) are planted far in front like two thin forelegs; arms long and straight like sticks. Four thin legs, two of them wood. Upright she would be twice as tall as a door.
+- **Body:** bent so far that her back is flat like a table. Rake (right hand) and broom (left hand) are planted far in front like two thin forelegs; arms long and thin, elbows higher than the back (pictures v2). Four thin legs, two of them wood. Upright she would be twice as tall as a door.
 - **Three legs after the theft:** without the broom she limps on rake + two feet, the left arm hangs and feels along walls. Her silhouette tells the story: 4 legs before, 3 legs from the theft on. In the last picture she leans on the rake alone.
 - **Face:** very old human skin, wax yellow and ash (#b9a878 / #6f6348 / folds #2a2320), GATHERED LIKE A LEATHER BAG PULLED SHUT: all folds run into one small dark puckered mouth that sucks in air and dust. It opens like a bag when the string is let loose: folds pull apart, big round black hole, dust pours out. Never a grin, no teeth, no hanging jaw (Death, the bride and the drowned have those). No hooked nose.
 - **Eyes:** small, wet, yellow-green like a cat's, far apart, they roll independently of each other (from Kittelsen's poem). No black sockets with white dots (too many of our monsters have them). One eye can read while the other looks at the girl.
