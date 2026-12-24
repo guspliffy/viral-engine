@@ -81,11 +81,11 @@ STATE[10] = STATE["9B"]; PIC[10] = PIC["9B"];
 STATE["11A"] = (t, x) => ({ t, s: x.s, L: x.f1 - x.f0 });
 const H11 = { v: {} }, hold11 = () => mk("h11", () => N.holdBowl({ a: liv(), lift: 0.35, bowl: bowlArt(), face: () => H11.v }));
 PIC["11A"] = ({ t, s, L }) => {
-  const cam = DP.cam("FACE", { zoom: 1.2 + 0.05 * s / L }), S = SH.boat(cam, t, { wetFloor: 1, glow: 1, barrel: false }), tug = in2((s - (L - 0.28)) / 0.28);
+  const cam = DP.cam("FACE", { zoom: 1.2 + 0.05 * s / L }), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.5, barrel: false }), tug = in2((s - (L - 0.28)) / 0.28);
   H11.v = { expr: "fright", sea: 0.45, seaFrom: 1, look: s < 0.75 ? [0.6, -0.5] : [0.5, 0.5] }; const V = P.putAt(hold11().at(s), { cam: camOf(hold11(), 0, [300 + 60 * tug, 900 + 14 * tug, 350], 62) }), b = V.at.bowl, m = 350 / 0.21;
   const r = soft(0.1, 0.85, s), h = [lerp(1210, b.x + 70, r), lerp(b.y + 330, b.y - 10, r)];
   const d = B.draug("take", { x: 1010 + 40 * tug, y: 2300, m: 780, t, u: soft(0.7, 1.2, s), hand: h, aim: lerp(200, 172, r), part: 1, open: 1, look: [330, 900], lean: 0.2 + 0.03 * Math.sin(t * 1.3), glow: 0.2 });
-  return S.back + d.back + V.svg + d.front + d.hands + steamAt(V.at.steam, m, t, { col: E.sea }) + S.front + S.light + scr(d.light);
+  return S.back + S.light + d.back + scr(d.light) + V.svg + d.front + d.hands + steamAt(V.at.steam, m, t, { col: E.sea, a: 0.55 }) + S.front;
 };
 // ================================================================ 11B: to the sea; Ola in the side door
 STATE["11B"] = (t, x) => { const s = t - x.f0, al = x.word("L08", "alone.") ?? x.f1 - 0.9; return { t, s, L: x.f1 - x.f0, ola: t - al }; };
@@ -108,11 +108,14 @@ PIC["12A"] = ({ t, s, L, talk }) => {
 };
 // ================================================================ 12B: the hit; all shut from the hit outward; the dark
 STATE["12B"] = (t, x) => { const s = t - x.f0 - 0.1; return { t, s, L: x.f1 - x.f0 }; };   // s = seconds since the hit
-PIC["12B"] = ({ t, s }) => {
-  const cam = DP.cam("FACE"), fl = soft(0, 0.5, s), sn = clamp(s / 0.28), J = jolt(s, 30), dk = soft(0.12, 0.4, s), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.8 * (1 - dk), barrel: false });
-  const d = B.draug("flinch", { x: 700, y: 1750, m: 595, u: fl, face: [600, 700], k: 800, part: 1, open: 1, snap: sn, hit: [540, 760], hand: [300, 1480], t, look: [330, 1250], glow: 0.3 * (1 - dk) });
-  const p = DX.porridge({ from: [60, 1500], to: [d.at.face[0] - 30, d.at.face[1] + 20], u: s < 0 ? 0.5 + s * 1.2 : 0.5 + s * 0.42, m: 1300, t });
-  return g(`translate(${f1(J[0] - 22)} ${f1(J[1] - 38)}) scale(1.04)`, S.back + d.back + d.front + d.hands + p.svg + p.steam + S.mid + S.front + S.light + scr(d.light));
+const free12 = () => mk("f12", () => N.dragged({ a: liv(), bowl: false, slide: () => D11.sl, hold: [-0.12, 2.35, 1.5], face: () => F12.face }));
+PIC["12B"] = ({ t, s, L }) => {
+  const cam = DP.cam("FACE", { zoom: 1 + 0.04 * soft(0.3, L, s) }), fl = soft(0, 0.42, s), late = soft(0.45, L, s), sn = clamp(s / 0.28), J = jolt(s, 32), dk = soft(0.12, 0.4, s), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.5 * (1 - dk), barrel: false }), sh = 7 * Math.sin(s * 34) * soft(0.1, 0.3, s) * (1 - 0.8 * late);   // he shakes with it
+  F12.face = { expr: "fright", blink: 0, sea: 0.7 * (1 - dk), seaFrom: 1, look: [s < 0.3 ? 0.6 : -0.5, s < 0.3 ? -0.6 : 0] }; D11.sl = 0.2;
+  const go = in2((s - 0.3) / 0.6), V = P.putAt(free12().at(1 + Math.max(0, s)), { cam: camOf(free12(), 1, [205 - 540 * go, 1420 + 20 * fl, 235], 66) }), G0 = [505, 1500], hx = keys([[0, G0[0]], [0.4, 470], [L, 455]], s), hy = keys([[0, G0[1]], [0.36, 1390], [0.6, 1415], [L, 1470]], s);
+  const d = B.draug("flinch", { x: 700 + 40 * late, y: 1750, m: 595, u: fl, face: [600 - 125 * fl + 30 * late + sh, 715 + 175 * fl - 24 * late], k: 860 - 50 * late, part: 1, open: 1, snap: sn, hit: [560, 760], hand: [hx + sh * 0.6, hy], t, look: [330, 1250], glow: 0.3 * (1 - dk), dark: 0 });
+  const p = DX.porridge({ from: [60, 1500], to: [d.at.face[0] - 30, d.at.face[1] + 20], u: s < 0 ? 0.5 + s * 1.2 : 0.5 + s * 0.36, m: 1300, t });
+  return g(`translate(${f1(J[0] - 22)} ${f1(J[1] - 38)}) scale(1.04)`, S.back + S.light + d.back + d.front + p.svg + (go < 1 ? V.svg : "") + d.hands + p.steam + S.mid + S.front + scr(d.light));
 };
 
 export function stateOf(shot, t, x) { const k = shot === 10 ? 10 : x.framing ? shot + x.framing : shot; return [k, STATE[k](t, x)]; }
