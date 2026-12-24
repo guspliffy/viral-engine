@@ -66,7 +66,7 @@ VIEWS.ROOM = (X) => {
   const G = { top: [[742, 1262], [1008, 1350]], bot: [[738, 1382], [1008, 1490]], depth: 640, run: [-0.72, 0.9], boots: V.boots, k: V.bootK, look: 25 }, jl = X.kn * 3; b += gapArt(X, G);
   const D = doorLeaf([[742 + jl, 380], [1008 + jl, 334], [1008 + jl, 1352], [742 + jl, 1264]], { seed: 21, w: 5.5, asp: 0.42, latch: [0.8, 0.375], latchK: 0.062, jerk: X.o.handle, straps: [0.13, 0.86], over: fill(P([[742, 380], [768, 380], [768, 1290], [742, 1290]]), INK, 0.25) }); b += D.svg;
   b += doorFrame([[742, 380], [1010, 334], [1010, 1492], [742, 1386]], { th: 40, thR: 48, head: 62, w: 5.5 });
-  const lk = lockAt(X, 0, 0, 104, { t: X.t }); b += `<g transform="matrix(.86 .11 0 1 ${952 + jl} 872)">${lk.svg}</g>`; b += keyOnHook(X, V.hook[0] - 10, V.hook[1] - 14, 134);
+  const lk = lockAt(X, 0, 0, X.o.key === "lock" ? 128 : 112); b += `<g transform="matrix(.86 .11 0 1 ${952 + jl} 872)">${lk.svg}</g>`; b += keyOnHook(X, V.hook[0] - 10, V.hook[1] - 14, 134);
   if (X.chair !== "none") b += KF.chair(440, 1246, 0.95, {}); b += X.o.astridChair === false ? "" : contact({ x: 660, y: 1600, w: 260, h: 46, a: 0.4 }) + KF.chairSide(632, 1400, 1.12);
   if (X.bk > 0.01) b += gloom(330, 1180, 1050, 0.45 * X.bk);
   // the table
@@ -74,7 +74,7 @@ VIEWS.ROOM = (X) => {
   const T = KF.cloth(Q, { drop: [156, 138], folds: 7, seed: 5, over: warm(X, cx, cy, 420, 1, 170) + fill(oval(cx, cy + 4, 210, 74), E.flameCore, 0.22 * X.ca * X.fl, "soft-light") }), tbl = under + legs + T.svg;
   const B = [bowlAt(X, 1, 206, 1262, 50), bowlAt(X, 2, 372, 1240, 50, { fill: X.dadFill, spoon: false }), bowlAt(X, 0, 74, 1322, 50), bowlAt(X, 3, 498, 1318, 52)], K = candleAt(X, cx, cy + 34, 150);
   const th = X.things ? (X.bowls ? B.slice(0, 2).map((q) => q.svg).join("") : "") + spoonsAt([[430, 1282, 74, -32], [150, 1306, 74, 26]]) + K.svg + (X.bowls ? B[2].svg + B[3].svg : "") + spoonsAt([[404, 1366, 78, 6]]) + KF.bread(150, 1424, 0.68) : "";
-  return { back: b, table: tbl, things: th, light: light(X, [cx + 90, cy - 60, 800], { flame: K.at.flame, hr: 330, stove: [318, 1012, 250], cold: [840, lerp(1470, 1260, X.bk), 640, lerp(1.25, 1.7, X.bk), lerp(500, 860, X.bk)], dy: 0, ry: 1.5, more: X.bk > 0.01 ? halo(430, 1000, 1000, 0.3 * X.bk * X.ca * X.fl) : "" }), at: { candle: [cx, cy + 34], flame: K.at.flame, nail: K.at.nail, bowls: B.map((q) => [q.x, q.y]), dadBowl: [B[1].x, B[1].y], chair: V.chair, lock: V.lock, latch: D.at.latch, hook: V.hook, gap: [...G.top, ...G.bot], doorEdge: D.edge, window: [536, 660], stove: [318, 1012], hem: [[-160, 1640], [612, 1512]], tableEdge: [280, 1420] } };
+  return { back: b, table: tbl, things: th, light: light(X, [cx + 90, cy - 60, 800], { flame: K.at.flame, hr: 330, stove: [318, 1012, 250], cold: [840, lerp(1470, 1260, X.bk), 640, lerp(1.25, 0.75, X.bk), lerp(500, 800, X.bk)], dy: 0, ry: 1.5, more: X.bk > 0.01 ? halo(430, 1000, 900, 0.1 * X.bk * X.ca * X.fl) : "" }), at: { candle: [cx, cy + 34], flame: K.at.flame, nail: K.at.nail, bowls: B.map((q) => [q.x, q.y]), dadBowl: [B[1].x, B[1].y], chair: V.chair, lock: V.lock, latch: D.at.latch, hook: V.hook, gap: [...G.top, ...G.bot], doorEdge: D.edge, window: [536, 660], stove: [318, 1012], hem: [[-160, 1640], [612, 1512]], tableEdge: [280, 1420] } };
 };
 VIEWS.REVEAL = (X) => VIEWS.ROOM(X);
 // ================================================================ the door, low
