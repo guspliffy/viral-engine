@@ -192,7 +192,7 @@ SHOTS["17A"] = (t, x, h) => {
 SHOTS[18] = (t, x, h) => {
   const s = x.s, a = h("stick"), p = h("pull"), c = h("catch"), d = h("brush"), tug = sm(p, c - .04, s), nod = -58 * tug ** 1.5 + 6 * jerk(s, c, 1, 3, 6), jig = s > a && s < p + .1 ? 8 * Math.sin((s - a) * 38) * sm(a, a + .06, s) : 0, hx = 690 + 46 * tug, hy = lerp(800, 960, sm(-.4, a, s)) + jig + 50 * tug, f = s - d, ld = h("land") - d, fall = f > 0 ? 1000 * (f / ld) ** 2 : 0, op = 1 - sm(d - .06, d + .06, s), bk = 34 * sm(d, d + .35, s);
   const br = f > 0 ? PR.hairbrush({ x: hx + 12 - 30 * f, y: hy - 6 + fall, k: 1.5, ang: -84 + 380 * f }).svg : "";
-  return frontView(t, { z: lerp(1.07, 1.0, sm(p, c, s)), clara: { head: { nod }, chinUp: 1 - sm(p, p + .22, s), grab: sm(p + .24, c + .02, s) }, over: br,
+  return frontView(t, { z: lerp(1.07, 1.0, sm(p, c, s)), clara: { head: { nod }, chinUp: 1, grab: sm(p + .14, c + .02, s) }, over: br,
     mother: { ...KNEEL, expr: { from: "love", to: "startled", u: sm(p + .1, c + .1, s) }, talk: x.talk("L16", t), pitch: lerp(10, 2, sm(d, d + .3, s)), headYaw: -40, look: [-.7, .4] }, arm: (m) => brushArm(m, [hx + bk, hy - bk], -92 + 12 * tug, f > 0 ? Math.min(op, .5) : Math.max(op, .51)) });
 };
 SHOTS[22] = (t, x, h) => {
