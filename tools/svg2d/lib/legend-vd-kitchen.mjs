@@ -17,7 +17,7 @@
 //   CLOTH  R.front = the cloth: her hand after it.     LOCK  her hand and the key: R.at.lock.     REVEAL  the thing goes between R.back and R.table; its light is its own.
 //   returns { back, table, things, front, light, door?, at }; at (screen px, what the view shows): candle (foot) candleK flame nail | bowls dadBowl spoon | chair tableEdge hem grip | lock latch hook doorEdge [top, bottom] door gap [TL TR BL BR] floor | oldBoots boots window stove
 //   landing([x0, y0, x1, y1], X, o)  the small painted landing seen through the open door.
-//   Test: node legend-vd-kitchen-proof.mjs check      stills: node legend-vd-kitchen-proof.mjs ROOM:door GUARD:door:e     Size (no boots): near views 50-110 KB, whole views 120-180, ROOM ~245.
+//   Test: node legend-vd-kitchen-proof.mjs check      stills: node legend-vd-kitchen-proof.mjs ROOM:door GUARD:door:e     Size (no boots): near views 50-110 KB, whole views 120-180, ROOM ~260.
 import * as VD from "./legend-vd-look.mjs";
 import * as VP from "./legend-vd-plan.mjs";
 import * as VR from "./legend-vd-props.mjs";
