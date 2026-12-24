@@ -6,7 +6,8 @@
 //   o.yaw           body, deg: 0 faces us, + = faces screen right, 90 profile, 180 from behind.      o.headYaw: the HEAD's own screen yaw (not added), default = yaw; within 75 of the body
 //   o.pitch (+ looks down)  o.roll (+ clockwise)      o.lean deg sideways, + = toward screen right      o.bow deg forward      o.shake 0..1 trembles / sobs (dying, 18, 29)      o.laughing 0..1 shoulders
 //   o.expr o.shut o.smile o.spark o.look o.talk o.blink o.tear o.sweat o.beads o.burn o.ember o.soot o.dust o.wind o.dark: see folklore/cast/hm-heads.mjs
-//   o.pose          "stand" | "walk" | "run" (o.step = phase, 1 = two steps) | "sit" | "chairSleep" | "halfOut" | "kneel" | "kneelSit" | "hang" (20B) | "monsterPlay" (8, o.step = stamps)      o.legs: false = none
+//   o.pose          "stand" | "walk" | "run" (o.step = phase, 1 = two steps) | "sit" | "chairSleep" | "halfOut" | "kneel" | "kneelSit" | "hang" (20B) | "monsterPlay" (8, o.step = stamps)      o.legs: false = none      LOOKING BACK = yaw 135, headYaw 62 (o.yaw 110 to 170)
+//                   kneelSit in a skirt: the skirt lies round her, a foot shows on the side she turns away from; at.ground = [x, y] of the ground line (2.3 k under the girl's head, 2.75 k under Rosa's): put the set's ground THERE
 //                   "lieDown" (3, 28: face down, body to the right, head on its cheek; o.fist 0..1, o.cover "both") | "liftHead" (7, 30: from behind-side; o.lift 0..1) | "liftFront" (31A: from the front, on the elbows)
 //   o.wear          old "night" | "day"      rosaOld "shawl" | "black"      girl "night" | "check"      o.jacket: young default true, rosa default false (true = HIS jacket, 22)
 //   o.gesture 0..1  ROSA'S GESTURE, always her left hand, the back of the fingers first: 0 down, .5 half way, 1 covers the mouth. Young and old the same.      o.cover: "both" = both hands on the mouth (girl, 28 upright)
@@ -19,7 +20,7 @@
 //   PP.coverMouth({ from: "old", on: "girl", a: {.. from's o}, b: {.. on's o}, close 0..1, hold 0..1 (the other hand comes to the wrist), t }) -> { svg, back, front, at }      frame 0 and 13: defaults = HP.VIEWS.BED (old, girl) | HUSH (rosa, young)
 //   PP.shadowOf(who, o + { col, a }) -> svg   the same call as a flat dark silhouette
 //   PP.bigHand(...), PP.sleeveBig(...)   the big simple hand and its sleeve, for legend-hm-people-near.mjs
-//   Weight a person 45 to 90 KB. Good starting poses: legend-hm-people-proof.mjs.
+//   Weight a person 45 to 90 KB; old Rosa sitting with gesture and ember 100. Skin beside her fire at night: HM.mood("night", "fire", .45). Good starting poses: legend-hm-people-proof.mjs.
 // ===================================================================
 import * as HM from "./legend-hm-look.mjs";
 import * as HP from "./legend-hm-plan.mjs";
@@ -30,7 +31,7 @@ import { walkPose } from "./folklore/base/moves-ground.mjs";
 import { gripOf, arm as sleeveArm } from "./folklore/base/limbs.mjs";
 import { logArm, logHand, logLeg } from "./limbs.mjs";
 import { MAKE } from "./folklore/base/people/hide-teeth.mjs";
-import { blinkAt, curve, cv, brush, brushD, fillP, form, HEADS, faceAt } from "./folklore/cast/hm-heads.mjs";
+import { blinkAt, curve, cv, brush, brushD, fillP, form, line, oval, HEADS, faceAt } from "./folklore/cast/hm-heads.mjs";
 import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
 const { M, E, INK, lerp, clamp, mix, uid } = HM, D2R = Math.PI / 180, TAU = Math.PI * 2, R1 = (v) => Math.round(v * 10) / 10;
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -110,7 +111,8 @@ export function person(who, o = {}) {
   if (GROUND[o.pose]) return lit(o.light, () => darkened(o.dark, () => GROUND[o.pose](who, { t: 0, ...o })));
   return lit(o.light, () => darkened(o.dark, () => {
     const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
-    const rs = o.rimSide ?? -u.lx, fin = (s) => slim(o.rim ? rimmed(s, o.rim, -0.02 * o.k * rs, o.x + rs * .3 * o.k) : s); st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
+    const rs = o.rimSide ?? -u.lx, fin = (s) => slim(o.rim ? rimmed(s, o.rim, -0.02 * o.k * rs, o.x + rs * .3 * o.k) : s); if (o.pose === "kneelSit" && SKIRT[who]) { u.over.L = u.over.R = true; st.noLegs = true; } st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
+    if (o.pose === "kneelSit" && SKIRT[who]) { const m = lap(who, o, at); front = m.under + `<clipPath id="${m.id}"><rect x="-2000" y="-2000" width="6000" height="${R1(2000 + m.gy - .09 * o.k)}"/></clipPath><g clip-path="url(#${m.id})">${front}</g>` + m.over; at.ground = [o.x, m.gy]; }
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
     if ((o.ember ?? 0) > .02 && (o.gesture ?? 0) > .8 && at.mouth) hands += slits(o, at, sm(.8, 1, o.gesture) * o.ember);
     if (o.pose === "monsterPlay") front += hood(o, u, at);
@@ -119,6 +121,15 @@ export function person(who, o = {}) {
 }
 // 26: the embers shine out between her fingers: two thin hard slits of light on the edge of the hand
 function slits(o, at, a) { const k = o.k, [x, y] = at.mouth, s = Math.cos((o.headYaw ?? o.yaw ?? 0) * D2R) >= 0 ? 1 : -1, P = [[[-.19, -.075], [-.08, -.05], [.03, -.045]], [[-.2, .02], [-.09, .035], [.0, .03]]]; return P.map((L, i) => { const Q = L.map(([u, v]) => [x + u * s * k, y + (v + .06) * k]), g = a * (.88 + .12 * Math.sin((o.t ?? 0) * 11 + i * 2)); return brush(Q, [.012, .05, .01].map((w) => w * k), E.ember, .45 * g) + brush(Q, [.004, .026, .004].map((w) => w * k), E.emberL, g) + brush(Q, [.002, .011, .002].map((w) => w * k), E.core, g); }).join(""); }
+// she sits back on her heels: the skirt lies round her on the ground, one bare foot looks out behind (22, 32)
+const SKIRT = { girl: [.4, .92], rosa: [.42, 1.0], rosaOld: [.42, .95] };
+function lap(who, o, at) {
+  const k = o.k, [w0, w1] = SKIRT[who], hy = (at.hipL[1] + at.hipR[1]) / 2, hx = (at.hipL[0] + at.hipR[0]) / 2, f = clamp(Math.sin((o.yaw ?? 0) * D2R) * 1.6, -1, 1), b = f > 0 ? -1 : 1, gy = hy + .47 * k, br = .008 * Math.sin((o.t ?? 0) * 1.85), T = ([x, y]) => [hx + x * k, hy + y * k], c = who === "girl" ? { f: M.yel, d: M.yelS, l: M.yelL } : who === "rosa" ? { f: M.dress, d: M.dressS, l: M.dressL } : { f: M.black, d: M.blackS, l: M.blackL }, sk = skinOf(who), dk = mix(c.d, INK, .3), lt = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1, lw = Math.max(2.6, .0225 * k), L = w1 - .1 * f, R = w1 + .1 * f;
+  const side = [[-w0, -.2 + br], [-w0 * 1.12, .0], [-L * .8, .2], [-L, .37], [-L * .93, .465], [-L * .6, .475], [-L * .3, .5], [0, .485], [R * .32, .505], [R * .62, .475], [R * .92, .465], [R, .36], [R * .8, .19], [w0 * 1.12, .0], [w0, -.2 + br]], D = curve(side.map(T), [0, 14]), st = (P, w, col, op) => brush(P.map(T), P.map((_, i) => (i === 0 || i === P.length - 1 ? .1 : 1) * w * k), col, op);
+  const ins = st([[-w0 * .7, -.02], [-L * .5, .2], [-L * .7, .42]], .035, dk, .5) + st([[w0 * .7, .0], [R * .5, .2], [R * .66, .43]], .035, dk, .5) + st([[-.1, .16], [-.16, .32], [-.12, .47]], .024, dk, .45) + st([[.16, .14], [.24, .3], [.2, .47]], .022, dk, .45) + st([[-.34 + .1 * f, .06], [-.05 + .1 * f, .12], [.3 + .1 * f, .05]], .03, dk, .35) + st([[-L * .55, .14], [-L * .8, .3], [-L * .88, .4]], .03, c.l, .8) + st([[.0, .2], [.05, .32], [.03, .42]], .03, c.l, .6) + (who === "rosa" ? [[-.72, .34], [-.46, .2], [-.38, .4], [-.12, .26], [.1, .4], [.3, .22], [.5, .38], [.76, .33], [-.22, .06], [.12, .07]].map((p) => [[-.025, -.025], [.025, -.025], [-.025, .025], [.025, .025]].map(([x, y]) => { const q = T([p[0] + x, p[1] + y]); return oval(q[0], q[1], .017 * k, .015 * k, M.dotw); }).join("")).join("") : "") + (o.dust > .05 ? [[-.5, .36], [.42, .4], [-.05, .4]].map(([x, y]) => st([[x - .15, y + .02], [x, y - .01], [x + .06, y + .01], [x + .17, y - .02]], .05, mix(M.earthD, M.yelS, .35), .5 * o.dust)).join("") : "");
+  const foot = form(cv([[b * (w1 - .1), .33], [b * (w1 + .1), .32], [b * (w1 + .2), .38], [b * (w1 + .19), .455], [b * (w1 - .02), .475], [b * (w1 - .2), .46]].map(T)), sk.f, sk.s, { k, w: lw, off: .03, lt });
+  return { id: uid("k"), gy, under: "", over: foot + form(D, c.f, c.d, { k, w: 0, off: .055, lt, ins }) + line(curve(side.map(T), [0, 14], false), lw) };
+}
 export function group(L) {
   const K = L[0].k; return lit(L[0].light, () => {
     const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });

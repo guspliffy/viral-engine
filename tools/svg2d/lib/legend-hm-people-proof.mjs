@@ -14,7 +14,7 @@ const key = (f) => ({ svg: `<image href="data:image/jpeg;base64,${readFileSync(n
 const bg = (c, g, c2 = "earth") => `<rect width="1080" height="1920" fill="${HM.M[c]}"/>` + (g ? `<rect y="${g}" width="1080" height="1920" fill="${HM.M[c2]}"/>` : "");
 const MISS = [], say = (n, p) => { for (const [s, v] of Object.entries(p.miss ?? {})) if (v > 12) MISS.push(`${n} ${s} ${Math.round(v)} px`); return p; };
 const P = (n, w, o) => say(n, PP.person(w, o)).svg;
-const WARM = ["night", "fire", 0.45];   // 18: night, but her fire is on his skin
+const WARM = ["night", "fire", 0.45];   // 18, 32: night, but her fire is on his skin
 
 export const POSES = {
   "1 cover": (t = .4, o = {}) => (start("lamp"), bg("wallD") + say("1", PP.coverMouth({ t, ...o })).svg),
@@ -34,8 +34,8 @@ export const POSES = {
   "26 kitchen": (t = .6, o = {}) => (start("dusk"), bg("wallD") + P("26", "rosaOld", { ...at("KITCHEN", "rosaOld"), t, pose: "sit", wear: "black", gesture: 1, ember: 1, expr: "sad", ...o })),
   "27 walk": (t = .6, o = {}) => (start("dusk"), bg("wallD", 1390) + P("27", "girl", { ...at("STEP", "girl"), t, pose: "walk", step: t * .9, expr: "fear", yaw: 20, ...o })),
   "2 chair": (t = .6, o = {}) => (start("lamp"), bg("wallD") + P("chair", "rosaOld", { x: 540, y: 600, k: 260, t, pose: "chairSleep", yaw: -15, ...o })),
-  "2 half out": (t = .6, o = {}) => (start("lamp"), bg("wallD") + P("halfOut", "old", { x: 420, y: 760, k: 300, t, pose: "halfOut", yaw: 30, expr: "terror", hands: { L: { at: [250, 1300], pose: "rest", palm: "down", aim: [.1, .8, .5], z: .1, swing: 12 } }, ...o })),
-  "32 kneel": (t = .6, o = {}) => (start("night"), bg("hillD", 1640) + P("32", "girl", { ...at("KNEEL", "girl"), t, pose: "kneelSit", expr: "cry", smile: 1, tear: 1, spark: 1, dust: 1, ...o })),
+  "2 half out": (t = .6, o = {}) => (start("lamp"), bg("wallD") + P("halfOut", "old", { x: 420, y: 760, k: 300, t, pose: "halfOut", yaw: 30, expr: "terror", hands: { L: { at: [215, 1450], pose: "rest", palm: "down", aim: [-.1, .95, .3], z: .1, swing: 12 } }, ...o })),
+  "32 kneel": (t = .6, o = {}) => (start(WARM), bg("hillD", 1640) + P("32", "girl", { ...at("KNEEL", "girl"), t, pose: "kneelSit", yaw: -14, headYaw: -6, expr: "cry", smile: 1, tear: 1, spark: 1, dust: 1, hands: { L: { at: [250, 1690], pose: "rest", palm: "down", aim: [-.4, .8, .4], z: .3, swing: 24 }, R: { at: [735, 1700], pose: "rest", palm: "down", aim: [.2, .9, .3], z: .3, swing: 24 } }, ...o })),
   "shadow": (t = .6, o = {}) => (start("lamp"), bg("wall") + PP.shadowOf("young", { x: 540, y: 700, k: 210, t, gesture: 1, ...o })),
   "group": (t = .6, o = {}) => (start("morning"), bg("wall", 1560) + PP.group([{ who: "young", x: 400, y: 620, k: 200, t, yaw: 40, expr: "laugh", z: 0 }, { who: "rosa", x: 690, y: 690, k: 200, t, yaw: -35, expr: "smileClosed", z: .2, ...o }]).svg),
 };

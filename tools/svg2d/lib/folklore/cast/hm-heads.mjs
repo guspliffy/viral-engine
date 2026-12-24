@@ -13,7 +13,7 @@
 //   o.light 1 | -1    the light stands screen right / left      o.rim: a colour = hard light edge, o.rimSide 1 | -1 (default: away from the light)      o.wind -1..1 hair blows to screen right / left      o.t seconds, o.seed
 //   o.tail false      Rosa without the gathered hair in front (a very near face)      o.dark 0..1 = the whole head sinks to a silhouette (backOver)
 //   at = { crown, chin, mouth, mouthL, mouthR, eyeL, eyeR (screen left / right), nose, ear, neckTop, spark, sweat, ribbon }      screen px
-//   Teeth are drawn only while the mouth is open. Weight 14 to 34 KB.      Proof: legend-hm-people-proof.mjs heads
+//   Teeth are drawn only while the mouth is open. Weight 12 to 46 KB.      Proof: legend-hm-people-proof.mjs heads
 // ===================================================================
 import * as HM from "../../legend-hm-look.mjs";
 import { logHead } from "../../limbs.mjs";
