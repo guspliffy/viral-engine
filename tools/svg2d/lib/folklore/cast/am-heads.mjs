@@ -16,6 +16,8 @@ import { path, sample } from "../base/limbs.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = AM, D = Math.PI / 180, TAU = Math.PI * 2;
 const R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
+// Kiyo's own skin: paler and cooler than the lamp makes it (key-i1-v2). Head, hands and the close-ups take it from here
+export const kiyoSkin = (pale = 0) => { const q = (a, b, u, p) => mix(mix(a, b, u), p, pale); return { f: q(M.skin, M.white, 0.3, M.porc), s: q(M.skinS, mix(M.white, M.blush, 0.5), 0.2, M.porcS), l: q(M.skinL, M.white, 0.45, M.porcL) }; };
 export const LW = (k) => Math.max(k < 140 ? 2.6 : 3.5, 0.022 * k);
 export function blinkAt(t, seed = 1) { const S = 3.3, i = Math.floor(t / S); let v = 0; for (const j of [i - 1, i]) { const u = (t - (j + 0.1 + 0.75 * hash(seed * 3.1 + j * 7.7)) * S) * 30; if (u > 0 && u < 8) v = Math.max(v, u < 3 ? sm(0, 3, u) : 1 - sm(3.6, 8, u)); } return v; }
 
@@ -71,6 +73,10 @@ const KF = {   // eyes cx cy w h profile; nose 4 points; mouth cx cy half widths
   blN: [[-0.225, 0.2], [-0.15, 0.206], [0.045, 0.2], [0.22, 0.195], [0.29, 0.18], [0.36, 0.14], [0.4, 0.1]], blF: [[0.225, 0.2], [0.262, 0.2], [0.335, 0.19], [0.42, 0.18], [0.42, 0.18], [0.42, 0.18], [0.42, 0.1]],
   neck: [[0, 0.4], [-0.04, 0.4], [-0.07, 0.39], [-0.1, 0.38], [-0.03, 0.38], [0.03, 0.37], [0, 0.36]],
 };
+// a girl of twelve, not a doll: eyes, nose and mouth sit higher, the eyes are smaller, the cheeks run down to a slim chin
+KIYO_FACE.slice(0, 5).forEach((L, y) => { const cx = L[12][0]; L.forEach((p, i) => { if (y > 0 && i >= 3 && i <= 9) p[1] -= [0.02, 0.045, 0.045, 0.045, 0.04, 0.038, 0.03][i - 3]; const u = clamp((p[1] - 0.02) / 0.42), w = 0.15 * Math.sin(Math.PI * 0.5 * u) * (y < 2 ? 1 : i >= 12 ? 0.7 : 0); if (i !== 12 && p[1] > 0.02) p[0] = cx + (p[0] - cx) * (1 - w); if (y === 0) p[0] *= 0.985; }); });
+for (const n of ["eyeN", "eyeF"]) KF[n].forEach((e) => { e[1] -= 0.052; e[2] *= 0.9; e[3] *= 0.93; });
+KF.nose.forEach((L) => L.forEach((p) => { p[1] -= 0.047; })); KF.mouth.forEach((m) => { m[1] -= 0.038; m[2] *= 0.95; m[3] *= 0.95; }); for (const n of ["ear", "earF"]) KF[n].forEach((e) => { e[1] -= 0.045; e[0] *= 0.97; e[2] *= 0.92; }); for (const n of ["blN", "blF"]) KF[n].forEach((e) => { e[1] -= 0.035; });
 // the caretaker = the mask: a long smooth oval, no cheeks, a straight thin nose
 const MAN_FACE = [
   [[0, -0.42], [0.18, -0.36], [0.272, -0.22], [0.302, -0.07], [0.308, 0.03], [0.304, 0.12], [0.294, 0.19], [0.276, 0.26], [0.25, 0.325], [0.213, 0.385], [0.162, 0.44], [0.086, 0.488], [0, 0.502], [-0.086, 0.488], [-0.213, 0.385], [-0.294, 0.19], [-0.308, 0.03], [-0.272, -0.22], [-0.18, -0.36]],
@@ -94,7 +100,7 @@ const MF = {
 export const B0 = { open: 1, low: 0, shut: 0, arc: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: 0.08, mo: 0, mr: 0, mw: 0.78, my: 0, press: 0, bl: 1, iris: 1, lx: 0, ly: 0, wet: 0, sk: 0, teeth: 0, sq: 0, tr: 0 };
 export const KIYO_EXPR = {
   calm: {},
-  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.16, mo: 0.016, mr: 0.25, mw: 0.6, iris: 0.94, ly: -0.62, wet: 0.35, tr: 0.4 },
+  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.14, mo: 0.04, mr: 0, mw: 0.74, teeth: 0.6, iris: 0.96, ly: -0.62, wet: 0.35, tr: 0.4 },
   pressed: { open: 1.28, low: -0.1, bi: 0.054, bo: -0.004, kn: 0.012, ms: -0.16, mw: 0.6, press: 1, iris: 0.84, wet: 0.3, bl: 1.15, tr: 0.5 },
   brave: { open: 0.96, low: 0.12, bi: -0.032, bo: 0.022, kn: 0.018, ms: 0.02, mw: 0.74, press: 0.35, bl: 1.2 },
   smirk: { open: 0.84, low: 0.18, bi: -0.012, bo: 0.022, ba: 0.008, ms: 0.5, mw: 0.92, sk: 1, bl: 1.25 },
@@ -152,7 +158,7 @@ function faceArt(F, o, C) {
   const id = uid("s"), skin = (c, warm) => {
     let q = `<use href="#${id}" fill="${F.rim ?? mix(c.f, c.s, 0.8)}"/>` + (F.rim ? `<use href="#${id}" x="${R1(0.018 * k * lt)}" y="0" fill="${mix(c.f, c.s, 0.8)}"/>` : "") + `<use href="#${id}" x="${R1(0.058 * k * lt)}" y="${R1(-0.03 * k)}" fill="${c.f}"/>`;
     q += C.shade(F, c, sk);
-    for (const n of ["blN", "blF"]) { const p = g(n), z = Pf(p), rx = 0.078 * k * (n === "blF" ? lerp(1, 0.35, sm(0, 60, a)) : lerp(1, 0.75, sm(60, 100, a))), op = C.bl * Math.min(1.5, X.bl) * warm; if (a > 130 || op < 0.02) continue; q += fillP(path(lump(z[0], z[1], rx, 0.05 * k, seed + 4, 0.06, 9)), M.blush, op); if (big) q += [-0.45, 0, 0.45].map((u) => stroke([[z[0] + (u - 0.12) * rx, z[1] + 0.02 * k], [z[0] + (u + 0.12) * rx, z[1] - 0.02 * k]], 0.0075 * k, mix(M.blush, M.lip, 0.5), 0.55 * op / C.bl)).join(""); }
+    for (const n of ["blN", "blF"]) { const p = g(n), z = Pf(p), rx = (C.child ? 0.092 : 0.078) * k * (n === "blF" ? lerp(1, 0.35, sm(0, 60, a)) : lerp(1, 0.75, sm(60, 100, a))), op = C.bl * Math.min(1.5, X.bl) * warm; if (a > 130 || op < 0.02) continue; q += fillP(path(lump(z[0], z[1], rx, 0.05 * k, seed + 4, 0.06, 9)), M.blush, op); if (C.child) q += fillP(path(lump(z[0], z[1], rx * 0.62, 0.032 * k, seed + 9, 0.08, 9)), M.blush, op * 0.7); else if (big) q += [-0.45, 0, 0.45].map((u) => stroke([[z[0] + (u - 0.12) * rx, z[1] + 0.02 * k], [z[0] + (u + 0.12) * rx, z[1] - 0.02 * k]], 0.0075 * k, mix(M.blush, M.lip, 0.5), 0.55 * op / C.bl)).join(""); }
     if (a < 112 && fine) { const m = g(lt * s > 0 ? "blF" : "blN"), z = 1 - (lt * s > 0 ? sm(25, 55, a) : 0); q += brush([[-0.055, -0.052], [0, -0.066], [0.06, -0.058]].map(([x, y]) => Pf([m[0] + x, m[1] + y])), [0.004, 0.018, 0.003].map((v) => v * k), c.l, 0.85 * z); }   // the lamp on the cheekbone
     const n = g("nose"); if (a < 104) q += C.child ? fillP(path(lump(...Pf([(n[2][0] + n[3][0]) / 2, n[3][1] - 0.014]), 0.05 * k * (1 - 0.3 * sm(50, 90, a)), 0.034 * k, 6, 0.08, 9)), M.blush, 0.4 * warm) : fillP(path([n[0], [n[1][0] + 0.004, n[1][1]], n[2], n[3], [n[3][0] - 0.022, n[3][1] - 0.02], [n[1][0] - 0.034, n[1][1] - 0.01]].map(Pf)), c.s, 0.6);
     return q; };
@@ -221,7 +227,7 @@ function nose(p, F, C) {
   return s;
 }
 function mouth(m, X, talk, F, C) {
-  const { Pf, k, lw } = F, [cx, cy, wn, wf] = m, h = C.hole, rd = clamp(X.mr + sm(0.55, 0.95, talk) * 0.5 * (1 - sm(0, 0.12, X.mo))), mo = X.mo * (1 - 0.35 * talk) + talk * lerp(0.062, 0.03, h) + 0.4 * X.mo * talk, wide = X.mw * (1 - talk * 0.2 * (1 - Math.min(1, X.mo * 3))), N = 9, up = [], lo = [], bow = X.ms * 0.036 * (1 + 0.4 * sm(0.06, 0.2, mo)), smile = clamp(X.ms - 0.4), share = lerp(0.36 + 0.14 * rd, 0.08, smile), dark = mix(INK, M.lip, 0.22), pw = lerp(lerp(0.62, 0.5, rd), 0.36, X.sq), skS = mix(C.col.s, M.porcS, h);
+  const { Pf, k, lw } = F, [cx, cy, wn, wf] = m, h = C.hole, rd = clamp(X.mr + sm(0.55, 0.95, talk) * 0.5 * (1 - sm(0, 0.12, X.mo))), mo = X.mo * (1 - 0.35 * talk) + talk * lerp(0.062, 0.03, h) + 0.4 * X.mo * talk, wide = X.mw * (1 - talk * 0.2 * (1 - Math.min(1, X.mo * 3))), N = 9, up = [], lo = [], bow = X.ms * 0.036 * (1 + 0.4 * sm(0.06, 0.2, mo)), smile = clamp(X.ms - 0.4), share = lerp(0.36 + 0.14 * rd, 0.08, smile), dark = mix(INK, M.lip, C.child ? 0.38 : 0.22), pw = lerp(lerp(0.62, 0.5, rd), 0.36, X.sq), skS = mix(C.col.s, M.porcS, h);
   for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, ac = 1 - u * u, y = cy + X.my + bow * (ac * 2 - 1) - X.sk * (u > 0 ? 0.036 * u * u : -0.008 * u) * (F.s > 0 ? 1 : 1); up.push([x, y - Math.pow(Math.max(0, ac), pw) * mo * share - (mo > 0.01 && smile < 0.1 ? 0.005 * Math.exp(-((Math.abs(u) - 0.28) ** 2) * 30) : 0)]); lo.push([x, y + Math.pow(Math.max(0, ac), lerp(pw, 0.42, smile * 0.6)) * mo * (1 - share)]); }
   let s = ""; const lipC = mix(mix(M.lip, C.col.f, C.child ? 0.45 * (1 - h) : 0.25), M.porc, 0.18 * h), lips = Math.max(h, C.child ? 0 : 1);
   if (lips > 0.05) { // the mask's mouth: two soft closed lips
@@ -229,7 +235,7 @@ function mouth(m, X, talk, F, C) {
   if (mo > 0.008) {
     const L = [...up, ...lo.slice(1, -1).reverse()].map(Pf); if (rd < 0.6) { L[0][2] = 1; L[N - 1][2] = 1; } const d = path(L); let i = "";
     if (mo > 0.035) { const c = Pf([cx + (wf - wn) * 0.3 * wide, cy + X.my - bow * 0.2 + mo * (1 - share) * 1.02]), tw = (wn + wf) * 0.37 * wide * k; i += fillP(path(lump(c[0], c[1], tw, mo * 0.36 * k, 4, 0.05)), M.lip) + (mo > 0.12 && k > 180 ? stroke([[c[0], c[1] - mo * 0.24 * k], [c[0] + 0.002 * k, c[1] - mo * 0.02 * k]], 0.01 * k, dark, 0.5) : ""); }
-    if (mo > 0.055) { const th = Math.min(0.034, mo * 0.24) * (0.45 + 0.55 * X.teeth), q = up.slice(1, N - 1), low = q.map(([x, y], j) => [x, y + th * Math.sin(Math.PI * clamp((j + 0.9) / (q.length + 0.8))) ** 0.45]); i += fillP(path([...up.map(Pf), ...low.reverse().map(Pf)]), M.white); }
+    if (mo > (C.child ? 0.03 : 0.055)) { const th = Math.min(0.034, mo * 0.24) * (0.45 + 0.55 * X.teeth), q = up.slice(1, N - 1), low = q.map(([x, y], j) => [x, y + th * Math.sin(Math.PI * clamp((j + 0.9) / (q.length + 0.8))) ** 0.45]); i += fillP(path([...up.map(Pf), ...low.reverse().map(Pf)]), M.white); }
     s += fillP(d, mix(dark, E.hole, h)) + clipped(d, i) + lineP(d, lw * 0.6);
     if (k > 150 && lips < 0.5) s += stroke([[-0.42, 0.024], [0, 0.034], [0.42, 0.024]].map(([u, v]) => Pf([cx + u * (u < 0 ? wn : wf) * wide, lo[4][1] + v])), 0.012 * k, C.col.s, 0.75);
   } else {
@@ -287,20 +293,20 @@ function lockArt(F, R, L, sway, twist) {
 function locksSvg(F, list, seed = 1) {   // one inked mass, then each lock with its own thin edge, strands and shine
   if (!list.length) return ""; const { k, lw } = F, id = uid("h"), fine = k > 150; list.sort((a, b) => a.depth - b.depth);
   let s = `<g fill="${M.hairKS}" stroke="${M.hairKS}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round">${list.map((l, i) => `<path id="${id}${i}" d="${l.d}"/>`).join("")}</g>`;
-  list.forEach((l, i) => { s += `<use href="#${id}${i}" fill="${M.hairK}" stroke="${M.hairKS}" stroke-width="${R1(lw * 0.42)}"/>`; if (!fine || l.depth < -0.12) return; const h = hash(i * 3.1 + seed + l.L.phi), n = l.C.length, a = l.C.slice(Math.round(n * (l.L.g === "fringe" ? 0.45 : 0.3)), Math.round(n * (0.72 + 0.24 * h))); if (a.length > 2) s += stroke(a.map((p) => [p[0] + 0.012 * (h - 0.5) * k, p[1]]), (0.008 + 0.013 * h) * k * clamp(l.depth * 5 + 0.4, 0.2, 1), M.hairKL, 0.55 + 0.4 * h); });
+  list.forEach((l, i) => { s += `<use href="#${id}${i}" fill="${mix(M.hairK, M.hairKS, 0.55)}" stroke="${mix(M.hairKS, INK, 0.5)}" stroke-width="${R1(lw * 0.42)}"/>`; if (!fine || l.depth < -0.12) return; const h = hash(i * 3.1 + seed + l.L.phi), n = l.C.length, a = l.C.slice(Math.round(n * (l.L.g === "fringe" ? 0.45 : 0.3)), Math.round(n * (0.72 + 0.24 * h))); if (a.length > 2) s += stroke(a.map((p) => [p[0] + 0.012 * (h - 0.5) * k, p[1]]), (0.008 + 0.013 * h) * k * clamp(l.depth * 5 + 0.4, 0.2, 1), M.hairKL, 0.55 + 0.4 * h); });
   return s;
 }
 const table = (T, f) => { const x = Math.abs(((f + 540) % 360) - 180); let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; return lerp(T[i][1], T[i + 1][1], sm(0, 1, (x - T[i][0]) / (T[i + 1][0] - T[i][0]))); };
 
 // ================================================================== KIYO
 const LOCKS = (() => { const L = [], lock = (g, phi, w, hem, o) => L.push({ g, phi, w, hem, cut: 0, ...o });
-  for (const [phi, w, hem, c] of [[-60, 15, 0.03, -4], [-48, 16, -0.09, 9], [-34, 17, -0.14, -9], [-20, 16, -0.1, 10], [-7, 16, -0.03, -10], [7, 15, -0.12, 10], [20, 16, -0.05, 14], [34, 17, -0.13, -8], [48, 16, -0.07, 9], [60, 15, 0.04, 4]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.5, n: 8, flare: 0, curl: c });
-  for (const [phi, w, hem, c] of [[-66, 6, 0.24, 4], [-74, 7, 0.37, 7], [-83, 8, 0.33, -4], [65, 6, 0.27, -4], [73, 7, 0.36, -7], [82, 8, 0.34, 4]]) lock("side", phi, w, hem, { tip: 0.03, tp: 0.42, flare: 0.05, curl: c * 1.5, n: 9 });
-  for (let i = 0; i < 12; i++) { const phi = 90 + i * 16.4, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 17, 0.34 + 0.13 * h, { tip: 0.02, tp: 0.4, flare: 0.03 + 0.09 * e * e, curl: 34 * (hash(i * 5.3) - 0.5), n: 8 }); }
+  for (const [phi, w, hem, c] of [[-58, 17, 0.0, -5], [-46, 18, -0.14, 5], [-34, 19, -0.2, -9], [-20, 19, -0.17, -9], [-7, 18, -0.21, -10], [5, 17, -0.11, 9], [18, 19, -0.2, 10], [32, 19, -0.17, 8], [46, 18, -0.17, -5], [58, 17, 0.02, 5]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.5, n: 8, flare: 0, curl: c });
+  for (const [phi, w, hem, c] of [[-63, 6, 0.2, 3], [-69, 6, 0.33, 5], [62, 6, 0.24, -3], [69, 6, 0.31, -5]]) lock("side", phi, w, hem, { tip: 0.03, tp: 0.42, flare: 0.03, curl: c * 1.5, n: 9 });
+  for (let i = 0; i < 13; i++) { const phi = 87 + i * 15.5, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 17, 0.27 + 0.13 * h, { tip: 0.02, tp: 0.45, flare: 0.05 + 0.12 * e * e, curl: 30 * (hash(i * 5.3) - 0.5) - 14 * Math.sign(180 - phi) * e, n: 8 }); }
   return L; })();
 // the headscarf: a triangle of cotton over the crown. Its front edge lies over the forehead, runs down before the ears, stands off in a corner there and goes round to the knot at the nape
-const SR = { rx: 0.462, ry: 0.49, rz: 0.495, cy: -0.055, cz: -0.05 };
-const HEM = [[0, -0.375], [24, -0.345], [42, -0.24], [58, -0.1], [72, 0.005], [86, 0.065], [104, 0.12], [135, 0.24], [180, 0.34]], OFF = [[0, 0.01], [50, 0.03], [70, 0.1], [88, 0.24], [102, 0.18], [125, 0.06], [180, 0.0]];
+const SR = { rx: 0.445, ry: 0.482, rz: 0.487, cy: -0.055, cz: -0.052 };
+const HEM = [[0, -0.405], [22, -0.385], [40, -0.315], [56, -0.205], [70, -0.09], [84, 0.0], [102, 0.09], [135, 0.23], [180, 0.34]], OFF = [[0, 0.012], [50, 0.01], [75, 0.02], [100, 0.035], [180, 0.0]];
 const cloth = (phi, v) => { const hem = table(HEM, phi) + 0.006 * Math.sin(phi * 0.21), e = sm(0.62, 1, v) ** 1.4; return hairPt(SR, phi, v, hem, 0, table(OFF, phi) * e + 0.012 * Math.sin(phi * 0.13 + 1) * e); };
 function scarfArt(F, o, g, hc) {
   const { k, P3, lt, lw, a } = F, y0 = F.yaw, c = { f: M.scarf, s: M.scarfS, l: M.scarfL }, t = o.t ?? 0, lim = 91, N = 26, hem = Array.from({ length: N + 1 }, (_, i) => P3(cloth(-y0 - lim + 2 * lim * i / N, 1)).slice(0, 2)), side = (p, up) => { const L = [0.9, 0.78, 0.64, 0.5, 0.36].map((v) => P3(cloth(p, v)).slice(0, 2)); return up ? L : L.reverse(); };
@@ -316,17 +322,21 @@ function scarfArt(F, o, g, hc) {
   const shell = form([poly(dome), path(patch)], c, k, { lt, sh: 0.05, lw: lw * 0.8, rim: F.rim, inside: ins });
   // knot, two ends, the third corner: at the nape, in front of or behind the head by their own depth
   const kn = [0, 0.32, -0.525], sw = (u, i) => [(g.sway[0] * 1.5 * u * u + 0.018 * Math.sin(t * 2.1 + i * 1.7) * u) * k, (g.sway[1] * 1.6 * u * u + 0.012 * Math.sin(t * 2.7 + i) * u) * k], tail = (sd, i) => {
-    const C0 = [[0, 0, 0], [0.14, 0.01, 0.0], [0.31, 0.04, 0.06], [0.46, 0.13, 0.15]].map(([x, y, z]) => [kn[0] + sd * x, kn[1] + y, kn[2] + z]), q = (j, dy, dx = 0) => P3([C0[j][0] + sd * dx, C0[j][1] + dy, C0[j][2]], g.twist * j / 3, sw(j / 3, i)), T = [q(0, -0.03), q(1, -0.055), q(2, -0.085), q(3, -0.12, 0.03), q(3, 0.12, -0.05), q(2, 0.075), q(1, 0.045), q(0, 0.03)], d = path(T.map((p, j) => (j === 3 || j === 4 ? [p[0], p[1], 1] : p.slice(0, 2)))), m = [q(1, 0), q(2, 0.0), q(3, 0.02, -0.03)].map((p) => p.slice(0, 2));
+    const C0 = [[0, 0, 0], [0.15, 0.015, 0.0], [0.3, 0.05, 0.05], [0.41, 0.17, 0.1]].map(([x, y, z]) => [kn[0] + sd * x, kn[1] + y, kn[2] + z]), q = (j, dy, dx = 0) => P3([C0[j][0] + sd * dx, C0[j][1] + dy, C0[j][2]], g.twist * j / 3, sw(j / 3, i)), T = [q(0, -0.03), q(1, -0.055), q(2, -0.085), q(3, -0.12, 0.03), q(3, 0.12, -0.05), q(2, 0.075), q(1, 0.045), q(0, 0.03)], d = path(T.map((p, j) => (j === 3 || j === 4 ? [p[0], p[1], 1] : p.slice(0, 2)))), m = [q(1, 0), q(2, 0.0), q(3, 0.02, -0.03)].map((p) => p.slice(0, 2));
     return { d: q(2, 0).d, svg: form([d], c, k, { lt, sh: 0.022, lw: lw * 0.7, rim: F.rim, inside: stroke(m, 0.014 * k, dk, 0.8) + stroke([q(2, 0.045), q(3, 0.07, -0.04)].map((p) => p.slice(0, 2)), 0.01 * k, dk, 0.6) }) }; };
+  // the corners of the triangle: they come out from under the shell behind the ear and stand off a little, soft
+  const flap = (sd) => { const q = (x, y, z, u = 0) => P3([sd * x, y, z], g.twist * 0.4 * u, sw(0.55 * u, 4 + sd)), T = [q(0.33, -0.36, -0.06), q(0.44, -0.2, -0.07), q(0.52, -0.07, -0.1, 0.5), q(0.615, 0.075, -0.15, 1), q(0.52, 0.12, -0.2, 0.9), q(0.36, 0.17, -0.3, 0.6), q(0.16, 0.26, -0.42), q(0.2, -0.1, -0.4)], m = [q(0.4, -0.16, -0.12), q(0.47, 0.02, -0.14, 0.5), q(0.555, 0.06, -0.165, 0.9)], m2 = [q(0.3, -0.04, -0.28), q(0.4, 0.02, -0.24, 0.4), q(0.49, 0.07, -0.2, 0.7)];
+    return { d: T[3].d, svg: form([path(T.map((p, j) => (j === 3 ? [p[0], p[1], 1] : p.slice(0, 2))))], c, k, { lt, sh: 0.045, lw: lw * 0.8, rim: F.rim, inside: stroke(m.map((p) => p.slice(0, 2)), 0.016 * k, dk, 0.8) + stroke(m2.map((p) => p.slice(0, 2)), 0.013 * k, dk, 0.7) + stroke([T[1], T[2], T[3]].map((p, j) => [p[0] - sd * F.s * 0 - (p[0] - T[5][0]) * 0.06, p[1] + 0.012 * k * j]), 0.012 * k, c.l, 0.9) }) }; };
+  const FL = [flap(-1), flap(1)], flB = FL.filter((q) => q.d < 0.02), flF = FL.filter((q) => q.d >= 0.02);
   const T = [tail(-1, 0), tail(1, 1)], K = P3(kn), kr = 0.062 * k, knot = form([path(lump(K[0], K[1], kr * lerp(0.75, 1, Math.abs(Math.cos(y0 * D))), kr * 0.92, 3, 0.09, 8))], c, k, { lt, sh: 0.02, lw: lw * 0.7, inside: stroke([[K[0] - kr * 0.5, K[1] - kr * 0.5], [K[0] + kr * 0.05, K[1]], [K[0] - kr * 0.2, K[1] + kr * 0.6]], 0.012 * k, dk, 0.8) });
   const third = (() => { const q = (x, y, z, u) => P3([x, y, z], 0, sw(u, 2)).slice(0, 2), L = [q(-0.2, 0.28, -0.46, 0), q(0.2, 0.28, -0.46, 0), q(0.13, 0.46, -0.5, 0.5), q(0.02, 0.64, -0.47, 1), q(-0.12, 0.46, -0.5, 0.5)]; return form([path(L.map((p, i) => (i < 2 || i === 3 ? [...p, 1] : p)))], c, k, { lt, sh: 0.03, lw: lw * 0.7, inside: stroke([L[2], [lerp(L[2][0], L[4][0], 0.5), lerp(L[2][1], L[4][1], 0.5) + 0.02 * k], L[4]], 0.011 * k, dk, 0.6) }); })();
   const behind = K.d > 0.02, far = T.filter((q) => q.d < 0), near = T.filter((q) => q.d >= 0);
-  void hc; void a; return { back: (behind ? "" : third) + far.map((q) => q.svg).join("") + (behind ? "" : knot), front: shell + (behind ? third : "") + near.map((q) => q.svg).join("") + (behind ? knot : ""), pts: ring.concat(hem), top: P3(cloth(0, 0)).slice(0, 2), knot: K.slice(0, 2) };
+  void hc; void a; return { back: (behind ? "" : third) + far.map((q) => q.svg).join("") + (behind ? "" : knot) + flB.map((q) => q.svg).join(""), front: flF.map((q) => q.svg).join("") + shell + (behind ? third : "") + near.map((q) => q.svg).join("") + (behind ? knot : ""), pts: ring.concat(hem), top: P3(cloth(0, 0)).slice(0, 2), knot: K.slice(0, 2) };
 }
 export function kiyoHead(o = {}) {
   const pc = clamp(o.porcelain ?? 0), t = o.t ?? 0, seed = o.seed ?? 3, X0 = expression(KIYO_EXPR, o.expr, "kiyo"), m = sm(0.5, 0.95, pc), X = blendE(X0, { ...expression(KIYO_EXPR, "mask"), mo: 0 }, m), tr = X.tr * (o.still ? 0 : 1);
-  const F = frameOf({ ...o, roll: (o.roll ?? 0) + 0.35 * tr * Math.sin(t * 41 + seed) }), { k, a } = F, pale = 0.55 * pc, col = { f: mix(M.skin, M.porc, pale), s: mix(M.skinS, M.porcS, pale), l: mix(M.skinL, M.porcL, pale) };
-  const C = { id: "kiyo", X, face: KIYO_FACE, feat: KF, col: { f: M.skin, s: M.skinS, l: M.skinL }, child: true, lash: 0.32, lid: 0.95, lower: 0.9, by: 0.004, browW: 1.0, bl: 0.4, warm: 1 - sm(0, 0.5, pc), iris: 0.074, irisC: mix(M.hairK, M.patch, 0.4), glint: 1, porc: pc, hole: sm(0.55, 0.95, pc), crack: sm(0.62, 1, pc),
+  const F = frameOf({ ...o, roll: (o.roll ?? 0) + 0.35 * tr * Math.sin(t * 41 + seed) }), { k, a } = F, col = kiyoSkin(0.55 * pc);
+  const C = { id: "kiyo", X, face: KIYO_FACE, feat: KF, col: kiyoSkin(), child: true, lash: 0.3, lid: 0.95, lower: 0.85, by: 0.012, browW: 0.92, bl: 0.2, warm: 1 - sm(0, 0.5, pc), iris: 0.063, irisC: mix(M.hairK, M.patch, 0.3), glint: 1, porc: pc, hole: sm(0.55, 0.95, pc), crack: sm(0.62, 1, pc),
     shade: (F2, c) => { const q = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.06], [0.33, -0.05], [0.2, -0.075], [0.09, -0.115], [-0.03, -0.075], [-0.14, -0.125], [-0.26, -0.07], [-0.35, -0.02], [-0.5, 0.08]].map((p) => F2.P([p[0] + 0.12 * Math.sin(F2.a * D), p[1] + 0.012], 0.35)); return fillP(path(q), c.s, 0.7); } };
   const A = faceArt(F, o, C), g = lagOf(F, o), bits = LOCKS.map((L) => lockArt(F, HR, L, [g.sway[0] * (L.g === "fringe" ? 0.45 : 1) + 0.004 * Math.sin(t * 1.7 + L.phi), g.sway[1]], g.twist * (L.g === "fringe" ? 0.35 : 1))), y0 = F.yaw * D, facing = (l) => Math.cos(l.L.phi * D + y0);
   if (pc > 0) A.ears = faceArt(F, { ...o, owner: "none" }, { ...C, col, porc: 0 }).ears;
@@ -334,7 +344,7 @@ export function kiyoHead(o = {}) {
   const ring = []; for (let p = -180; p < 180; p += 20) for (const v of [0.3, 0.55, 0.8]) { if (Math.abs(p) < 84 && v > 0.4) continue; const q = F.P3(hairPt(HR, p, v, 0.36, 0.1), 0, [g.sway[0] * k * v * v, 0]); if (q.d < 0.06 || a > 120) ring.push([q[0], q[1]]); }
   const massD = path(thin(hull(ring), 0.06 * k)), sc = scarfArt(F, o, g), ears = a < 122;
   const back1 = sc.back + inkP(massD, F.lw * 1.1, M.hairKS) + fillP(massD, M.hairKS) + (a < 120 ? locksSvg(F, back, seed) : "");
-  const front = (a < 150 ? (a < 40 ? A.ears.f : "") + A.skin + A.fe : a < 168 ? A.skin : "") + locksSvg(F, near, seed) + locksSvg(F, fr, seed + 2) + (ears ? A.ears.n : "") + sc.front;
+  const front = (a < 150 ? A.skin + A.fe : a < 168 ? A.skin : "") + locksSvg(F, near, seed) + (a < 40 ? A.ears.f : "") + (ears ? A.ears.n : "") + locksSvg(F, fr, seed + 2) + sc.front;
   return { back: back1, front, at: { ...A.at, top: sc.top, knot: sc.knot } };
 }
 
