@@ -31,9 +31,11 @@ export const fill = (d, c, a = 1) => (d && a > 0.01 ? `<path d="${d}" fill="${c}
 export const line = (d, w, c, a = 1) => (d && a > 0.01 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : "");
 export const inked = (d, c, w, i = INK) => `<path d="${d}" fill="${c}" stroke="${i}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`;
 export const group = (s, a = 1) => (a >= 0.995 ? s : a < 0.01 ? "" : `<g opacity="${f1(a * 100) / 100}">${s}</g>`);
+// a small mark: two bows between a and b (light in the file)
+export function lens(a, c, b, w) { const n = unit([-(b[1] - a[1]), b[0] - a[0]]), x = f1(a[0]), y = f1(a[1]), ex = f1(b[0]) - x, ey = f1(b[1]) - y, h = Math.max(0.8, w); return `M${x} ${y}q${cat([c[0] + n[0] * h - x, c[1] + n[1] * h - y, ex, ey])}${" " + cat([c[0] - n[0] * h - x - ex, c[1] - n[1] * h - y - ey, -ex, -ey])}`; }
 // a swelling stroke: the outline of a line with widths a*w .. w .. b*w
 export function tapeD(p, w, a = 0.15, b = 0.1, at = 0.5) {
-  const N = p.length, L = [], R = [];
+  const N = p.length, L = [], R = []; if (N === 3 && w <= 8 && a <= 0.6 && b <= 0.6) return lens(p[0], [2 * p[1][0] - (p[0][0] + p[2][0]) / 2, 2 * p[1][1] - (p[0][1] + p[2][1]) / 2], p[2], w);
   for (let i = 0; i < N; i++) { const q = unit(sub(p[Math.min(N - 1, i + 1)], p[Math.max(0, i - 1)])), s = i / (N - 1), u = s < at ? s / at : (1 - s) / (1 - at), h = (w / 2) * lerp(s < at ? a : b, 1, Math.sin(u * Math.PI / 2)); L.push([p[i][0] - q[1] * h, p[i][1] + q[0] * h, i === 0 || i === N - 1 ? 1 : 0]); R.push([p[i][0] + q[1] * h, p[i][1] - q[0] * h, i === 0 || i === N - 1 ? 1 : 0]); }
   return path(L.concat(R.reverse()));
 }
@@ -56,16 +58,21 @@ export function piece(P, m, st) {
   for (const a of P.sh ?? []) s += fill(path(M(a)), T.s);
   for (const a of P.li ?? []) s += fill(path(M(a)), T.l);
   if (det > 0.5) for (const a of P.ll ?? []) s += fill(path(M(a)), T.ll);
+  if (det > 0.5 && P.tx !== 0) { // burnt leather: warm stains, pores, short scratches
+    const xs = P.o.map((a) => a[0]), ys = P.o.map((a) => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.round(clamp((x1 - x0) * (y1 - y0) / 1100, 5, 20)), sd = st.seed ?? 1; let a = "", b = "", c = "";
+    for (let i = 0; i < k; i++) { const x = lerp(x0, x1, rnd(i, sd)), y = lerp(y0, y1, rnd(i, sd + 9)), l = 4 + 9 * rnd(i, 3), an = 1.2 + 1.2 * rnd(i, sd + 4), e = [Math.cos(an) * l, Math.sin(an) * l], q = tapeD([[x, y], [x + e[0] * 0.5 + 1, y + e[1] * 0.5], [x + e[0], y + e[1]]].map(m), 1.4 + 2.2 * rnd(i, 5), 0.2, 0.2); if (i % 3 === 0) a += q; else b += q; if (i % 6 === 0) c += path([[x - l, y - l * 0.6], [x + l * 0.8, y - l], [x + l * 1.3, y + l * 0.9], [x - l * 0.4, y + l * 1.2]].map(m)); }
+    s += fill(c, mix(T.b, E.boneD, 0.55)) + fill(a, T.ll) + fill(b, mix(T.s, INK, 0.4));
+  }
   const g = clamp(st.g ?? 1, 0, 1.3), fc = mix(mix(T.b, E.flameD, 0.6), g > 1 ? E.flame : E.fireRim, clamp(g)), fr = mix(T.b, E.flameR, 0.5 * clamp(g));
   if (g > 0.03) for (const [a, w, soft] of P.fi ?? []) { s += tape(M(a), w * 2.3 * (0.7 + 0.3 * g), fr); if (!soft) s += tape(M(a), w * (0.55 + 0.45 * g), fc); }
   if ((st.mo ?? 1) > 0.03) for (const [a, w, aa = 0.3, bb = 0.15] of P.mo ?? []) s += tape(M(a), w * 1.7 * (0.4 + 0.6 * (st.mo ?? 1)), mix(T.b, E.moonRim, st.mo ?? 1), aa, bb);
   for (const [a, w, aa, bb] of P.ln ?? []) s += tape(M(a), Math.max(w, lw * 0.5), INK, aa, bb);
   if (det > 0.35) for (const h of P.ha ?? []) s += hatch(h, m, st.seed ?? 1);
-  return `<clipPath id="${id}c"><path id="${id}" d="${d}"/></clipPath><use href="#${id}" fill="${T.b}"/><g clip-path="url(#${id}c)">${s}</g><use href="#${id}" fill="none" stroke="${INK}" stroke-width="${f1(lw)}" stroke-linejoin="round"/>${det > 0.35 ? `<use href="#${id}" fill="none" stroke="${INK}" stroke-width="${f1(lw * 1.75)}" stroke-linecap="round" stroke-dasharray="${[40, 60, 90, 45, 20, 80].map((v, i) => f1(v * (0.6 + rnd(st.seed ?? 1, i)))).join(" ")}"/>` : ""}`;
+  return `<clipPath id="${id}c"><path id="${id}" d="${d}"/></clipPath><use href="#${id}" fill="${T.b}"/><g clip-path="url(#${id}c)">${s}</g><use href="#${id}" fill="none" stroke="${INK}" stroke-width="${f1(lw)}" stroke-linejoin="round"/>${det > 0.35 ? `<use href="#${id}" transform="translate(${f1(lw * 0.32)} ${f1(lw * 0.4)})" fill="none" stroke="${INK}" stroke-width="${f1(lw * 0.9)}" stroke-linejoin="round"/>` : ""}`;
 }
 // a row of short strokes from a to b, each going (dx, dy): [a, b, [dx, dy], n, w, col]
 export function hatch([a, b, v, k, w = 2, col = INK], m, seed = 1) {
-  let d = ""; for (let i = 0; i < k; i++) { const u = (i + 0.2 + 0.6 * rnd(seed + i, a[0])) / k, p = lerp2(a, b, u), q = 0.55 + 0.6 * rnd(seed + i * 3, b[1]), e = [p[0] + v[0] * q, p[1] + v[1] * q], c = [(p[0] + e[0]) / 2 + v[1] * 0.1, (p[1] + e[1]) / 2 - v[0] * 0.1]; const A = m(p), C = m(c), B = m(e), n = unit([-(B[1] - A[1]), B[0] - A[0]]), h = w / 2 * (0.7 + 0.6 * rnd(seed, i)); d += `M${P2(A)}Q${P2(add(C, n, h))} ${P2(B)}Q${P2(add(C, n, -h))} ${P2(A)}Z`; }
+  let d = ""; for (let i = 0; i < k; i++) { const u = (i + 0.2 + 0.6 * rnd(seed + i, a[0])) / k, p = lerp2(a, b, u), q = 0.55 + 0.6 * rnd(seed + i * 3, b[1]), e = [p[0] + v[0] * q, p[1] + v[1] * q], c = [(p[0] + e[0]) / 2 + v[1] * 0.1, (p[1] + e[1]) / 2 - v[0] * 0.1]; const A = m(p), C = m(c), B = m(e), n = unit([-(B[1] - A[1]), B[0] - A[0]]), h = w / 2 * (0.7 + 0.6 * rnd(seed, i)); d += lens(A, C, B, h); }
   return fill(d, col);
 }
 
@@ -85,16 +92,16 @@ export function jet(o) {
     for (const sd of [1, -1]) for (let i = 0; i < nT; i++) {
       const u = frac(i / nT + t * (0.72 + 0.5 * seen) + (sd > 0 ? 0 : 0.5 / nT) + ph + seed * 0.13), e = Math.pow(Math.sin(Math.PI * u), 0.7), s = tip * (0.1 + 0.8 * u), lt = tip * (0.2 + 0.05 * Math.sin(i * 7 + ph)) * e, b = W(s), b2 = W(Math.min(tip, s + lt * 0.4)), h = w * hk * e * (0.8 + 0.35 * rnd(i, sd + ph)) * (1 - 0.65 * seen) * (0.7 + 0.3 * amp) * (1 - 0.35 * u); if (e < 0.08) continue;
       const q = (ds, v) => sp(Math.max(0, s + ds * lt), sd * v), b3 = W(Math.min(tip, s + lt * 0.75));
-      shapes.push(path([q(-1.3, b * 0.3), q(-0.8, b * 0.98), q(-0.3, b + h * 0.42), q(0.15, b + h * 0.86), q(0.52, b + h * 0.96), [...q(1.0, b + h * 0.86), 1], q(0.66, b + h * 0.6), q(0.44, b + h * 0.24), q(0.46, b2 * 0.94), q(0.7, b2 * 0.8), q(1.1, b3 * 0.5), q(0.2, b2 * 0.1)]));
+      const tp = [q(-1.3, b * 0.3), q(-0.8, b * 0.98), q(-0.3, b + h * 0.42), q(0.15, b + h * 0.86), q(0.52, b + h * 1.0), [...q(1.0, b + h * 1.0), 1], q(0.66, b + h * 0.6), q(0.44, b + h * 0.24), q(0.46, b2 * 0.94), q(0.7, b2 * 0.8), q(1.1, b3 * 0.5), q(0.2, b2 * 0.1)]; shapes.push(path(sd > 0 ? tp : tp.reverse()));
     }
     return shapes.join("");
   };
   const D = clamp(dim), cR = mix(mix(E.flameR, E.flame, 0.75 * seen), E.flameD, D), cO = mix(mix(E.flame, E.cream, 0.75 * seen), E.flameR, D), cC = mix(mix(E.cream, E.core, 0.4 + 0.6 * seen), E.flame, D), cL = mix(E.emberL, E.flameR, D);
-  const dR = layer(0.7, 1, 4, 0.52, 0, 0.05), dO = layer(0.56, 0.86, 3, 0.3, 0.37, 0.12), dC = layer(0.3 + 0.3 * seen, 0.66 + 0.2 * seen, 3, 0.26, 0.71, 0.2);
+  const dR = layer(0.68, 1, 5, 0.58, 0, 0.05), dO = layer(0.54, 0.88, 4, 0.32, 0.37, 0.12), dC = layer(0.27 + 0.33 * seen, 0.68 + 0.2 * seen, 4, 0.27, 0.71, 0.2);
   let s = line(dR, Math.max(3, w * 0.085), cL) + fill(dR, cR) + fill(dO, cO) + fill(dC, cC);
   // flecks that travel with the flow: red in the orange, orange in the cream, cream in the orange
   const fleck = (n0, s0, s1, off, l, wd, ph, sp1) => { let d = ""; for (let i = 0; i < n0; i++) { const u = frac(i / n0 + t * sp1 + ph + rnd(i, ph * 9) * 0.3), e = Math.sin(Math.PI * u), q = lerp(s0, s1, u), sd = i % 2 ? 1 : -1, v = sd * w * off * (0.35 + 0.65 * rnd(i, 4 + ph)) * prof(q, 1); if (e < 0.06) continue; const a = sp(q - 0.02, v), b = sp(q + 0.02, v * 0.97); d += lick(a, unit(sub(b, a)), l * L * e, w * wd * e * sd); } return d; };
-  if (det > 0.3) s += fill(fleck(6, 0.22, 0.8, 0.56, 0.17, 0.085, 0.2, 0.8), cR) + fill(fleck(6, 0.1, 0.62, 0.36, 0.15, 0.06, 0.55, 0.95), cO) + fill(fleck(6, 0.18, 0.8, 0.5, 0.12, 0.05, 0.83, 0.9), cC);
+  if (det > 0.3) s += fill(fleck(8, 0.2, 0.84, 0.6, 0.2, 0.1, 0.2, 0.8), cR) + fill(fleck(8, 0.08, 0.66, 0.34, 0.17, 0.075, 0.55, 0.95), cO) + fill(fleck(8, 0.1, 0.82, 0.56, 0.15, 0.06, 0.83, 0.9), cC);
   // torn-off bits below the tip
   let o1 = ""; for (let i = 0; i < (det > 0.3 ? 6 : 3); i++) { const u = frac(i / 6 + t * 0.55 + rnd(i, seed) * 0.4), e = Math.sin(Math.PI * Math.min(1, u * 1.05)), q = 0.55 + 0.68 * u, a = sp(q, (i % 2 ? 1 : -1) * w * (0.35 + 0.85 * rnd(i, 3)) * (1.35 - 0.6 * u)); if (e > 0.1) o1 += lick(a, unit(add(A, N, Math.sin(i * 5 + t * 3) * 0.3)), 0.12 * L * e, w * 0.075 * e); }
   s += line(o1, Math.max(2.4, w * 0.055), cL) + fill(o1, cR);
@@ -124,16 +131,18 @@ export function ribFire(box, t, heat, seed = 1, n0 = 7) {
 
 // ---------------------------------------------------------------- THE HOLE: a neck torn open like burnt tin
 // mouth({ at, aim, w (half width), open 0.2..1 (how far we look into it), t, heat 0..1.3, breath, lw, det, seed, petals: [[angle deg (0 = right of the aim, 90 = along it), length, width, seed]] }) -> svg (the jet goes on top)
-const PET = [[-118, 0.66, 0.78, 1], [-60, 0.7, 0.8, 2], [-90, 0.4, 0.5, 3], [194, 0.86, 0.86, 4], [-14, 0.88, 0.86, 5], [150, 0.98, 0.9, 6], [32, 1.0, 0.88, 7]];
+const PET = [[-124, 0.5, 0.62, 1, 1], [-56, 0.52, 0.62, 2, 1, -1], [196, 0.66, 0.74, 3, 0], [-16, 0.68, 0.74, 4, 0, -1], [152, 0.78, 0.74, 5, 2], [28, 0.8, 0.74, 6, 2, -1], [-91, 0.3, 0.44, 7, 1]];
+// torn leaves of burnt tin, [out, across, corner]: 0 a wide one with a hooked tip, 1 a short horn, 2 a long one with two teeth
+const LEAF = [[[-0.1, -0.5], [0.3, -0.5], [0.72, -0.62], [0.98, -0.86, 1], [0.86, -0.5], [0.78, -0.3], [1.22, -0.12, 1], [1.02, 0.1], [0.72, 0.26], [0.66, 0.5, 1], [0.44, 0.34], [0.2, 0.44], [-0.1, 0.5]], [[-0.1, -0.5], [0.16, -0.46], [0.36, -0.5, 1], [0.42, -0.24], [1.1, 0.06, 1], [0.6, 0.18], [0.36, 0.3], [0.3, 0.56, 1], [0.1, 0.44], [-0.1, 0.5]], [[-0.1, -0.5], [0.28, -0.44], [0.52, -0.42], [0.8, -0.66, 1], [0.78, -0.36], [0.74, -0.16], [1.02, -0.04], [1.26, 0.2, 1], [0.9, 0.2], [0.66, 0.26], [0.78, 0.6, 1], [0.44, 0.44], [0.2, 0.46], [-0.1, 0.5]]];
 export function mouth(o) {
   const { at, w, t = 0, heat = 1, breath = 0, lw = 4, det = 1, seed = 1 } = o, A = unit(o.aim), ry = (o.open ?? 0.85), X = [A[1], -A[0]], loc = (x, y) => [at[0] + X[0] * x * w + A[0] * y * w, at[1] + X[1] * x * w + A[1] * y * w], el = (a, r = 1) => [Math.cos(a) * r, Math.sin(a) * r * ry];
   const g = clamp(heat, 0, 1.2), tin = mix(E.char, E.hideL, 0.35), tinD = mix(E.hideD, E.char, 0.5), edge = mix(tin, E.moonRim, 0.18); let s = "";
-  for (const [an, l0, wd, sd] of o.petals ?? PET) {
-    const a = an * Math.PI / 180, stir = 0.05 * Math.sin(t * TAU / 2.4 + sd * 1.7) + 0.07 * breath, l = l0 * (1 + stir), b = el(a, 0.93), dir = unit([Math.cos(a), Math.sin(a) * lerp(0.75, 1, ry) - 0.28 * (1 - ry)]), n = [-dir[1], dir[0]], j = (i) => rnd(sd * 3 + i, seed), q = (u, v, c) => { const d = add(add(b, dir, u * l), n, v * wd); return [...loc(d[0] + 0.05 * Math.sin(u * 3) * l, d[1] - 0.1 * u * u * l), c]; };
-    const pts = [q(-0.1, -0.5), q(0.26, -0.44), q(0.5, -0.5), [...q(0.72 + 0.1 * j(2), -0.72 - 0.14 * j(3), 1)], q(0.62, -0.36), q(0.78, -0.14), [...q(1.12, 0.1 * j(4), 1)], q(0.72, 0.14), q(0.6, 0.34), [...q(0.66 + 0.1 * j(5), 0.68 + 0.1 * j(6), 1)], q(0.36, 0.46), q(0.14, 0.5), q(-0.1, 0.5)], d = path(pts);
-    let h = ""; if (det > 0.35) for (let i = 0; i < 5; i++) { const v = -0.36 + 0.18 * i; h += tapeD([q(0.02, v), q(0.26, v * 1.05 + 0.02), q(0.36 + 0.3 * j(i + 7), v * 1.15)], w * 0.045, 0.6, 0.05, 0.2); }
-    s += inked(d, tin, lw) + clipTo(d, fill(path([q(0.5, -0.8), q(0.42, -0.2), q(0.6, 0.1), q(0.36, 0.7), q(1.3, 0.8), q(1.3, -0.8)]), edge) + (g > 0.05 ? fill(path([q(-0.2, -0.7), q(0.24, -0.6), q(0.14, -0.35), q(0.36, -0.2), q(0.2, 0), q(0.42, 0.16), q(0.2, 0.3), q(0.28, 0.62), q(-0.2, 0.7)]), mix(tin, E.fireRim, 0.75 * g)) + fill(path([q(-0.2, -0.7), q(0.08, -0.5), q(0.04, -0.2), q(0.16, 0), q(0.06, 0.3), q(0.1, 0.6), q(-0.2, 0.7)]), mix(tin, E.emberL, 0.8 * g)) : "") + fill(h, tinD));
-    if (det > 0.6 && sd % 3 === 0) { const c = q(0.34, 0.12), e = q(0.5, 0.1); s += inked(path([c, add(lerp2(c, e, 0.5), n, w * 0.05), e, add(lerp2(c, e, 0.5), n, -w * 0.05)]), INK, lw * 0.4); }
+  for (const [an, l0, wd, sd, kd = sd % 3, fl = 1] of o.petals ?? PET) {
+    const a = an * Math.PI / 180, stir = 0.05 * Math.sin(t * TAU / 2.4 + sd * 1.7) + 0.07 * breath, l = l0 * (1 + stir), b = el(a, 0.84), dir = unit([Math.cos(a), Math.sin(a) * lerp(0.75, 1, ry) - 0.28 * (1 - ry)]), n = [-dir[1] * fl, dir[0] * fl], j = (i) => rnd(sd * 3 + i, seed), q = (u, v, c) => { const d = add(add(b, dir, u * l), n, v * wd); return [...loc(d[0] + 0.05 * Math.sin(u * 3) * l, d[1] - 0.1 * u * u * l), c]; };
+    const lf = LEAF[kd], d = path(lf.map(([u, v, c]) => q(u, v, c)));
+    let h = "", h2 = "", h3 = ""; if (det > 0.35) for (let i = 0; i < 7; i++) { const v = -0.42 + 0.84 * rnd(sd * 11 + i, 2), r = j(i + 9), a = [q(-0.05, v * 0.9), q(0.24 + 0.12 * r, v), q(0.36 + 0.5 * r * r, v * 1.12 + 0.04)]; if (i % 3 === 0) h += tapeD(a, w * 0.03, 0.6, 0.05, 0.2); else if (i % 3 === 1) h2 += tapeD(a, w * (0.07 + 0.08 * r), 1, 0.05, 0.2); else h3 += tapeD([a[0], a[1], q(0.3 + 0.2 * r, v)], w * 0.05, 1, 0.05, 0.2); }
+    s += inked(d, tin, lw) + clipTo(d, fill(path([q(0.62, -1), q(0.56, -0.5), q(0.7, -0.2), q(0.6, 0.1), q(0.44, 0.7), q(1.5, 0.9), q(1.5, -0.9)]), edge) + (g > 0.05 ? fill(path([q(-0.2, -0.6), q(0.16, -0.5), q(0.12, 0), q(0.18, 0.5), q(-0.2, 0.6)]), mix(tin, E.flameR, 0.55 * g)) + fill(h2, mix(tin, E.fireRim, 0.8 * g)) + fill(h3, mix(tin, E.emberL, 0.75 * g)) : "") + fill(h, tinD) + (det > 0.5 ? tape([q(0.5, -0.5), q(0.78, -0.62), q(0.95, -0.82)], w * 0.03, mix(edge, E.moonRim, 0.4), 0.1, 0.1) : ""));
+    if (det > 0.6 && kd === 2) { const c = q(0.42, 0.1), e = q(0.58, 0.06); s += inked(path([c, add(lerp2(c, e, 0.5), n, w * 0.045), e, add(lerp2(c, e, 0.5), n, -w * 0.045)]), INK, lw * 0.4); }
   }
   // the hot rim (outer, uneven) and the throat behind a torn inner edge
   const K = 26, out = [], inn = []; for (let i = 0; i < K; i++) { const a = TAU * i / K, r = 1 + 0.035 * Math.sin(i * 2.7 + seed), p = el(a, r); out.push(loc(p[0], p[1])); const top = clamp(-Math.sin(a) * 1.2 + 0.25), r2 = 0.92 - 0.07 * top - (i % 2 ? 0.05 + 0.07 * rnd(i, seed) * (0.4 + top) : 0), q = el(a, r2); inn.push([...loc(q[0], q[1]), 1]);  }

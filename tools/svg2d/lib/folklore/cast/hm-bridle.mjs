@@ -14,7 +14,7 @@ const BAR = 0.042, FER = 0.066, RR = 0.165, RO = 0.115;
 const ringD = (c, r, w) => { const o = r + w / 2, i = r - w / 2; return `M${P2([c[0] - o, c[1]])}a${f1(o)} ${f1(o)} 0 1 0 ${f1(2 * o)} 0a${f1(o)} ${f1(o)} 0 1 0 ${f1(-2 * o)} 0ZM${P2([c[0] - i, c[1]])}a${f1(i)} ${f1(i)} 0 1 1 ${f1(2 * i)} 0a${f1(i)} ${f1(i)} 0 1 1 ${f1(-2 * i)} 0Z`; };
 export function bridle(o = {}) {
   const { x = 540, y = 960, k = 300, ang = 0, swing = 0, hot = 0, ringL = true, ringR = true, straps = 1, side = "front", lie = 0, t = 0, light = 1 } = o, c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), fx = side === "cheek" ? 0.55 : 1, lw = Math.max(2.2, k * 0.021);
-  const L = (u, v) => [x + (u * fx * c - v * s) * k, y + (u * fx * s + v * c) * k], glow = clamp(hot), base = mix(E.bridle, E.bridleHot, sm(glow)), hi = mix(mix(E.bridleL, E.bridle, 1 - light), E.cream, sm(glow)), dk = mix(mix(E.bridle, INK, 0.6), E.flameR, sm(glow)), coo = mix(mix(E.bridle, E.moonRim, 0.35), E.flame, sm(glow));
+  const L = (u, v) => [x + (u * fx * c - v * s) * k, y + (u * fx * s + v * c) * k], glow = clamp(hot), base = mix(E.bridle, E.bridleHot, sm(glow)), hi = mix(mix(E.bridle, mix(E.bridleL, E.fireRim, 0.55), light), E.cream, sm(glow)), dk = mix(mix(E.bridle, INK, 0.6), E.flameR, sm(glow)), coo = mix(mix(E.bridle, E.moonRim, 0.35), E.flame, sm(glow));
   function sm(u) { return u * u * (3 - 2 * u); }
   const sw = swing * D2R, rc = (sd) => { const e = L(sd * 0.5, 0), a = Math.atan2(s * sd, c * sd) + 0; return add(e, [Math.cos(a) * RO * k * fx + Math.sin(sw) * RO * k * 0.5, Math.sin(a) * RO * k + 0.02 * k * (1 - lie)]); };
   const cL = rc(-1), cR = rc(1); let st = "", b = "";
