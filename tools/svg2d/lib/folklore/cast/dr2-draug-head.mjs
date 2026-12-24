@@ -113,7 +113,7 @@ export function mussel(c, A, B, q, o = {}) {
 const EX = .455, EY = .53, EZ = .43, CZ = -.07;
 const LEAVES = (() => {
   const L = [], h = (i, s) => hash(i * 7.31 + s * 13.7);
-  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .15 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .16 + .3 * h(i, 30), mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
+  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .15 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .04 + .22 * h(i, 30) ** 2, mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
   for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .16 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1, bl: i === 4, dr: (h(i, 15) - .5) * .4 }); }
   for (const [lon, th, len, w, sd, fan, mus] of [[172, 14, 1.5, .24, 150, 0, 1], [191, 6, 1.08, .2, 151, .05, 0], [204, 17, 1.72, .17, 152, .1, 0], [158, 10, .96, .19, 153, .12, 1]]) L.push({ lon, th, len, w, seed: sd, lod: sd % 2 ? 1 : 2, dr: (h(sd, 14) - .5) * .5, fan, mus });
   for (const [lon, th, len, w, sd, dr, mus] of [[-5, 16, 1.2, .25, 160, .5, 1], [9, 10, 1.52, .19, 161, -.4, 0], [-22, 20, 1.02, .2, 163, .2, 1]]) L.push({ lon, th, len, w, seed: sd, cur: true, lod: sd % 2 ? 1 : 2, dr, fan: 0, mus });
@@ -162,7 +162,7 @@ export function kelpLeaf(S, w, o) {
       s += line(r, dk === base ? E.ink : mix(dk, E.ink, .3), lw * .42, .85) + line(g, mix(C("rimDL"), C("kelpL"), .5), lw * .85, .7);
       const hN = Math.floor(5 + hash(seed * 3) * (N - 8)), hp = l2(mid[hN], (side > 0 ? L : R)[hN], .5); if (hash(seed * 17) > .45) s += `<ellipse cx="${f1(hp[0])}" cy="${f1(hp[1])}" rx="${f1(w * k * .07)}" ry="${f1(w * k * .13)}" fill="${E.ink}"/>`; } }
   if (o.bl) for (const i of N > 14 ? [6, 9, 12, 15] : [4, 7, 10]) if (i < N) for (const q of [L, R]) { const c = l2(mid[i], q[i], .62), r = w * k * (.13 + .05 * hash(seed + i)); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * .8)}" ry="${f1(r)}" fill="${C("stalk")}" stroke="${E.ink}" stroke-width="${f1(lw * .6)}"/>` + (lod < 2 ? `<path d="M${f1(c[0] - r * .35)},${f1(c[1] - r * .3)}l${f1(r * .1)},${f1(-r * .25)}" stroke="${C("rimDL")}" stroke-width="${f1(lw * .7)}"/>` : ""); }
-  if (!o.rim && lod < 2 && !o.stalk) s += line(soft((side > 0 ? L : R).slice(2, N - 1).map((p, i) => l2(p, mid[i + 2], .07)), false), hi, lw * .55, .8);
+  if (!o.rim && lod < 2 && !o.stalk && lift > .62) s += line(soft((side > 0 ? L : R).slice(2, N - 1).map((p, i) => l2(p, mid[i + 2], .07)), false), hi, lw * .55, .8);
   if (o.rim) s += line(soft((o.rim > 0 ? L : R).slice(1, N - 1), false), C("rimD"), lw * .7, .9);
   return s;
 }
