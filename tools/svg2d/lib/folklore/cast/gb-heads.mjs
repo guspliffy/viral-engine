@@ -111,7 +111,7 @@ const X0 = {
 };
 export const GB_EXPR = X0;
 // what a face adds to the shared words: her mouth hangs a little at rest, his brows are straight, the sheriff's lids are heavy
-const OWN = { mother: { ms: -.16, bi: .004 }, husband: { ms: .06 }, sheriff: { open: -.1, low: .06 }, girl: { ms: .18, bl: .25, mw: -.04 } };
+const OWN = { mother: { ms: -.16, bi: .004 }, husband: { ms: .06 }, sheriff: { open: -.08, low: .06, bi: .012, bo: -.008 }, girl: { ms: .18, bl: .25, mw: -.04 } };
 function expression(e, who, out) {
   const own = (o) => { const r = { ...o }; for (const [q, v] of Object.entries(OWN[who] ?? {})) r[q] += v * (o.shut && q === "open" ? 0 : 1); return r; }, blend = (a, b, u) => { const o = {}; for (const q in B0) o[q] = lerp(a[q], b[q], clamp(u)); return o; };
   const named = (n) => { if (n === "smileGoes") return blend(named("smile"), named("gone"), out ?? 1); if (!X0[n]) throw new Error(`gb-heads: no expr "${n}" (have smileGoes, ${Object.keys(X0).join(", ")})`); return own({ ...B0, ...X0[n] }); };
@@ -152,7 +152,7 @@ function head(o, G) {
   const at3 = (th, y, out = 0) => sph(th, latOf(y), out), side = (th) => { const l0 = latOf(hem(th)); return Array.from({ length: 8 }, (_, i) => sph(th, lerp(l0, 90, i / 8))); }, R = side(tR), Lf = side(tR - 180).reverse(), top = sph(0, 90);
   const seen = (L) => { const o2 = [[]]; for (const p of L) if (p[2] > .02) o2.at(-1).push(p); else if (o2.at(-1).length) o2.push([]); return o2.sort((p, q) => q.length - p.length)[0]; };   // the longest run that looks at us
   const flowLine = (Q3, n = 9) => seen(Array.from({ length: n }, (_, i) => { const [x, y] = along(Q3, i / (n - 1)); return sph(x, y, .002); }));
-  const pen = (L, w, col, op = 1) => (L.length < 3 ? "" : brush(L, L.map((_, i) => w * k * Math.max(.08, Math.sin(Math.PI * clamp(.04 + .92 * i / (L.length - 1))) ** .7)), col, op));
+  const pen = (L0, w, col, op = 1) => { if (L0.length < 3) return ""; const L = L0.length > 5 ? [0, .28, .52, .76, 1].map((u) => along(L0, u)) : L0; return brush(L, L.map((_, i) => w * k * Math.max(.08, Math.sin(Math.PI * clamp(.04 + .92 * i / (L.length - 1))) ** .7)), col, op); };
   const flows = (j, n) => {   // how the hair lies: a path [[lon, lat] ..] for strand j of n
     const u = (j + .5) / n, g = j % 2 ? 1 : -1, v = Math.floor(j / 2) / (n / 2), pt = h.part ?? 0, z = hash(j * 3.7 + 1);
     if (h.flow === "knot") return v < .72 ? [[pt + g * 3, 44 + 40 * v], [pt + g * (36 + 14 * v), 38 + 28 * v], [g * (78 + 12 * z), 24 + 34 * v], [g * (128 + 10 * z), 44 + 22 * v], [g * 165, 62]] : [[g * (100 + 200 * (v - .72)), -30 + 6 * z], [g * (120 + 170 * (v - .72)), 5], [g * (140 + 110 * (v - .72)), 40], [g * 172, 62]];
@@ -165,9 +165,9 @@ function head(o, G) {
   const headless = o.noHair, bon = o.bonnet && !headless, hatOn = !!o.hat && !headless, HT = hatOn ? hatGeo(HATS[G.hat ?? who] ?? HATS.husband, { P3, scr, sp, k, lw, lt, rim, shaded, edge, small }, o.hatLift ?? 0) : null;
   let hairB = "", hairF = "", frD = "";
   if (!headless) {
-    const n = 24, fr = shell(tR - 180, tR, n, h.tip), bh = shell(tR, tR + 180, 14, h.tip * .8), capD = curve([...fr, ...R, top, ...Lf], (h.long ? [] : [0, n]).concat(h.tip > .03 ? Array.from({ length: n / 2 }, (_, i) => 2 * i + 1) : [])); frD = capD;
-    let ins = ""; const N = small ? 12 : 34; for (let j = 0; j < N; j++) { const F = flows(j, N), L = flowLine(F), z = hash(j * 5.1 + 2); if (L.length < 3) continue; ins += pen(L, z > .66 ? .02 : .009, z > .66 ? C.hairS : C.hairD, z > .66 ? .75 : .8); }
-    if (!small) for (let j = 0; j < 14; j++) { const F = flows(j * 2 + (j % 2), 28).map(([x, y], i) => [x + 4, y + 2 * (i % 2)]), a0 = hash(j * 2.3) * .25, L = seen(Array.from({ length: 7 }, (_, i) => { const [x, y] = along(F, lerp(.12 + a0, .5 + a0, i / 6)); return sph(x, y, .002); })); ins += pen(L, G.wet && !o.prison ? .034 : .03, C.hairL, G.wet ? .75 : .85); }   // broad lights, the wet hair shines
+    const n = h.tip > .03 ? 22 : 14, fr = shell(tR - 180, tR, n, h.tip), bh = shell(tR, tR + 180, 14, h.tip * .8), capD = curve([...fr, ...R, top, ...Lf], (h.long ? [] : [0, n]).concat(h.tip > .03 ? Array.from({ length: n / 2 }, (_, i) => 2 * i + 1) : [])); frD = capD;
+    let ins = "", thin = ""; const N = small ? 10 : 28; for (let j = 0; j < N; j++) { const F = flows(j, N), L = flowLine(F), z = hash(j * 5.1 + 2); if (L.length < 3) continue; if (z <= .66 && k < 330) { const [p0, p1, p2] = [0, .5, 1].map((u) => along(L, u)); thin += `M${R1(p0[0])} ${R1(p0[1])}q${R1(2 * p1[0] - (p0[0] + p2[0]) / 2 - p0[0])} ${R1(2 * p1[1] - (p0[1] + p2[1]) / 2 - p0[1])} ${R1(p2[0] - p0[0])} ${R1(p2[1] - p0[1])}`; } else ins += pen(L, z > .66 ? .02 : .009, z > .66 ? C.hairS : C.hairD, z > .66 ? .75 : .8); } if (thin) ins += line(thin, .0065 * k, C.hairD, .75);
+    if (!small) for (let j = 0; j < 11; j++) { const F = flows(j * 2 + (j % 2), 22).map(([x, y], i) => [x + 4, y + 2 * (i % 2)]), a0 = hash(j * 2.3) * .25, L = seen(Array.from({ length: 7 }, (_, i) => { const [x, y] = along(F, lerp(.12 + a0, .5 + a0, i / 6)); return sph(x, y, .002); })); ins += pen(L, G.wet && !o.prison ? .034 : .03, C.hairL, G.wet ? .75 : .85); }   // broad lights, the wet hair shines
     const partL = h.flow === "back" ? "" : (() => { const L = seen(Array.from({ length: 7 }, (_, i) => sph(h.part ?? 0, lerp(latOf(hem(h.part ?? 0)) - 2, h.flow === "side" ? 86 : 100, i / 6), .003))); return pen(L, .014, h.flow === "side" ? mix(C.f, C.s, .5) : C.hairD, .95); })();
     const under = `<g transform="translate(0 ${R1(-.05 * k)})">${line(curve(fr, [], false), .05 * k, C.hairS, .6)}</g>`;   // the edge turns under
     hairF = shaded(capD, C.hair, mix(C.hair, C.hairS, .85), .05, (small ? "" : under) + ins + partL) + edge(lw);
@@ -176,7 +176,7 @@ function head(o, G) {
     if (h.at && !bon) {
       const c = P3(...h.at), [rx, ry] = h.r, w = lerp(rx, Math.min(rx, .16), Math.abs(sy)), mess = who === "girl" || G.hairName === "knot", T = (x, y) => { const q = [c[0] + (x * w * cr - y * ry * sr) * k, c[1] + (x * w * sr + y * ry * cr) * k]; return q; };
       const D = curve(Array.from({ length: 14 }, (_, i) => { const q = i / 14 * Math.PI * 2, r = 1 + (mess ? .07 * Math.sin(q * 3 + 1) + .04 * Math.sin(q * 5 + seed) : 0); return T(Math.cos(q) * r, Math.sin(q) * r); }));
-      let g = ""; for (const [r, q0, q1, ww, col, op] of [[.78, 150, 20, .012, C.hairD, .9], [.55, -20, -170, .012, C.hairD, .9], [.32, 190, -30, .01, C.hairD, .85], [.86, -40, -160, .026, C.hairL, .8], [.62, 160, 60, .03, C.hairS, .8], [.44, -60, -150, .02, C.hairL, .7], [.9, 100, 20, .03, C.hairS, .7]]) g += brush(Array.from({ length: 7 }, (_, i) => { const q = lerp(q0, q1, i / 6) * D2R; return T(Math.cos(q) * r, Math.sin(q) * r); }), [.1, .7, 1, 1, .9, .6, .1].map((v) => v * ww * k), col, op);
+      let g = ""; for (const [r, q0, q1, ww, col, op] of [[.78, 150, 20, .012, C.hairD, .9], [.55, -20, -170, .012, C.hairD, .9], [.32, 190, -30, .01, C.hairD, .85], [.86, -40, -160, .026, C.hairL, .8], [.62, 160, 60, .03, C.hairS, .8], [.44, -60, -150, .02, C.hairL, .7], [.9, 100, 20, .03, C.hairS, .7]]) g += brush(Array.from({ length: 5 }, (_, i) => { const q = lerp(q0, q1, i / 4) * D2R; return T(Math.cos(q) * r, Math.sin(q) * r); }), [.1, .8, 1, .7, .1].map((v) => v * ww * k), col, op);
       const ball = shaded(D, C.hair, C.hairS, .035, small ? "" : g) + edge(lw * .95); if (c[2] > -.02) hairF += ball; else hairB = ball + hairB; at.top = T(0, -1);
     }
     // loose hair: thin ends that stand off, and one lock before each ear
@@ -279,7 +279,7 @@ function noseArt(p, q, G) {
   const i0 = sh > 0 ? 8 : 0, i1 = sh > 0 ? 7 : 1, i2 = sh > 0 ? 6 : 2; g += yg ? "" : fillP(curve([Q[i0], Q[i1], Q[i2], L2(Q[i2], Q[4], .5), L2(Q[i1], Q[sh > 0 ? 1 : 7], .35)], [0]), C.s, .55 * (sh > 0 ? 1 : fr));
   let o = `<clipPath id="${id}"><path d="${D}"/></clipPath><g clip-path="url(#${id})">${g}</g>` + oval(tx + lt * r * .22, ty - r * .22, r * .2, r * (yg ? .2 : .3), C.l, yg ? .6 : .85); if (!yg && !q.small) o += brush([along(Q, .5), [0, 0]].length ? [L2(Q[1], Q[7], .5 + .2 * lt * s), L2(L2(Q[1], Q[7], .5 + .2 * lt * s), [tx + lt * r * .2, ty - r * .5], .55), [tx + lt * r * .22, ty - r * .5]] : [], [.002, .012, .003].map((v) => v * k), C.l, .8 * fr + .3);
   const N = 32, one = [0, 0, .55, 1, .85, 1, .55, 0, 0], ridge = Array(9).fill(0); if (!yg) { ridge[i0] = .35; ridge[i1] = .85; ridge[i2] = .9; } const far = [0, 0, .5, 1, .9, 1, 1, 1, .85], wd = one.map((v, i) => Math.max(v * (1 - turn), ridge[i] * fr, far[i] * turn)), base = lerp(yg ? .52 : .58, 1, sm(34, 80, a));
-  const L = Array.from({ length: N + 1 }, (_, i) => along(Q, i / N)), W = L.map((_, i) => { const x = i / N * 8, j = Math.min(7, Math.floor(x)); return lerp(wd[j], wd[j + 1], x - j) * lw * base; }), col = mix(C.line, INK, yg ? .35 : .7); let run = []; for (let i = 0; i <= N; i++) { if (W[i] > .28) run.push(i); if ((W[i] <= .28 || i === N) && run.length) { if (run.length > 1) o += brush(run.map((j) => L[j]), run.map((j) => W[j]), col); run = []; } }
+  const L = Array.from({ length: N + 1 }, (_, i) => along(Q, i / N)), W = L.map((_, i) => { const x = i / N * 8, j = Math.min(7, Math.floor(x)); return lerp(wd[j], wd[j + 1], x - j) * lw * base; }), col = mix(C.line, INK, yg ? .35 : .7); let run = []; for (let i = 0; i <= N; i++) { if (W[i] > .28) run.push(i); if ((W[i] <= .28 || i === N) && run.length) { if (run.length > 1) { const m = Math.min(run.length, Math.max(4, Math.round(run.length * .42))), J = Array.from({ length: m }, (_, i) => run[Math.round(i * (run.length - 1) / (m - 1))]); o += brush(J.map((j) => L[j]), J.map((j) => W[j]), col); } run = []; } }
   void li; return o;
 }
 function mouth([cx, cy, wn, wf], X, talk, q, G) {
