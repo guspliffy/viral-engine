@@ -16,3 +16,5 @@ MOVEMENT is her own: nothing, then everything; listening = head tilts in two sto
 LOG head and legs for the gates only if they are limbs of the base type (else say why not).
 PROOFS: sow-beside-key.jpg (BURST and SNOUT next to the painted pictures, same size), sow-states.jpg (rise 0/.3/.6/1, open 0/.5/1, ear, embers wave 4 steps, saw in PATH and CIRCLE size, SIDE).
 BUDGET: a view <= 260 KB. OUT OF SCOPE: girl, wood, shots.
+
+DIRECTOR: you may tune the SOW line (only that line) in LIB/legend-yw-look.mjs so that after the "sow" mood the hide reads as pale and warm as in gloson-v1.jpg.
