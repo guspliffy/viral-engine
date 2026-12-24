@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   HAS = shots done;  draw(shot, t, x) -> svg body (set, people, Lady, light). x = the board's kit (board.mjs header). The board does mood, grade, vignette, grain, captions.
 //   One function per framing takes a plain state object; draw() types the motion of SHOT-SPEC into it. Pure functions of (t, x): no random, no clock.
-//   Own art here: mirrorBlade(st) (17B: the blade as a bent mirror, the farmer warped in it by bend()), herShadow(st) (30, 23: hood, shoulders, arm, sickle, hard and flat; .on = the same shadow standing up on him).
+//   Own art here: mirrorBlade(st) (17B: the blade as a bent mirror, the farmer warped in it by bend()), herShadow(st) (30: hood, shoulders, arm, sickle, hard and flat; .on = the part that lies on him), herPath (23).
 //   bend(svg, fn) maps every point of a finished drawing (paths, circles, clip paths) through fn: a true curved mirror, no slices.
 // ===================================================================
 import * as LL from "./legend-lm-look.mjs";
@@ -122,13 +122,23 @@ const herPath = (map, low = 0) => {   // low = units by which the arm with the s
   const bl = []; for (let i = 0; i <= 10; i++) { const a = lerp(-62, 172, i / 10) * D2R; bl.push([2.42 + 1.3 * Math.cos(a), 3.2 + 1.22 * Math.sin(a)]); } const blade = rib([[3.04, 1.8], ...bl], [0.24, 0.32, 0.46, 0.6, 0.7, 0.74, 0.72, 0.66, 0.56, 0.42, 0.24, 0.01], 30);
   return P(SHD.body.map(pt0)) + rib(SHD.armL, SHD.armLw) + rib(SHD.armR, SHD.armRw) + fist + handle + blade;
 };
-// ground: (x, y) -> screen on the earth;  o = { cx, base (screen y of the shoulders), k (px per unit), feet, rise (how much steeper it climbs on him), a }
-function herShadow(o) {
-  const { cx = 540, base = 1240, k = 88, feet = 1370, rise = 1.3, a = 0.78, sway = 0, low = 0 } = o, wide = (y) => 1 + Math.max(0, y - 1100) / 2600, flat = (x, y) => { const Y = base - y * k; return [cx + x * k * wide(Y) + sway * y * 4, Y]; }, up = (x, y) => { const [X, Y] = flat(x, y); return [X - 7, Y < feet ? feet - (feet - Y) * rise : Y]; };
-  const g = (m) => `<path d="${herPath(m, low)}" fill="${E.shadow}" fill-rule="nonzero" opacity="${a}"/>`; return { svg: g(flat), on: g(up), tip: up(0.16, 4.12) };
+// 30, after key-s30: one hard near-black shape. down = px it still lies below its last place (hood tip on his shorts, bow of the sickle round him at the height of the jug).
+// svg = on the earth (the sickle passes behind him, like in the key), on = hood, shoulders and arm again, to be masked onto him
+const LSH = {
+  body: [[-90, 2960], [-90, 1846], [-46, 1800], [10, 1738], [48, 1690], [30, 1668], [82, 1640], [66, 1606], [128, 1598], [176, 1566], [250, 1546], [318, 1530], [356, 1512], [342, 1470], [334, 1424], [344, 1372], [378, 1320], [424, 1276], [466, 1234], [506, 1188], [524, 1184], [554, 1206], [614, 1246], [662, 1300], [692, 1370], [712, 1428], [704, 1476], [690, 1512], [736, 1530], [806, 1546], [862, 1562], [918, 1586], [902, 1608], [944, 1640], [912, 1662], [930, 1706], [902, 1716], [912, 1790], [934, 1880], [990, 2010], [1180, 2120], [1180, 2960]],
+  arm: [[1230, 2060], [1130, 1830], [1040, 1640], [946, 1450], [866, 1320]], armW: [170, 140, 118, 92, 78],
+  fist: [[792, 1330], [776, 1284], [790, 1246], [830, 1226], [876, 1234], [904, 1268], [906, 1312], [880, 1344], [832, 1354]], thumb: [[790, 1262], [770, 1240], [790, 1218], [832, 1214], [872, 1226], [860, 1256]],
+  haft: [[872, 1408], [838, 1290], [806, 1172]], haftW: [38, 42, 34],
+  blade: [[804, 1186], [846, 1158], [886, 1108], [894, 1050], [862, 996], [790, 952], [680, 926], [556, 920], [430, 936], [330, 972], [268, 1030]], bladeW: [26, 44, 62, 72, 74, 70, 62, 52, 38, 22, 1],
+};
+function herShadow({ down = 0, sway = 0, a = 0.8 } = {}) {
+  const pt = ([x, y]) => [x + sway * (1 - clamp((y - 900) / 900)), y + down], rib = (pts, w, n) => { const Q = fine(pts, n), W = fine(w.map((v, i) => [i, v]), n).map((q) => q[1]), L = [], R = []; Q.forEach((p, i) => { const A = Q[Math.max(0, i - 1)], B = Q[Math.min(n, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, ny = (B[0] - A[0]) / l, h = Math.max(0, W[i]) / 2; L.push(pt([p[0] + nx * h, p[1] + ny * h])); R.push(pt([p[0] - nx * h, p[1] - ny * h])); }); return C([...L, ...R.reverse()], true, 0.4); };
+  const hairs = [0.18, 0.32, 0.46, 0.6, 0.74, 0.86].map((u, i) => { const e = i % 2 ? 1 : -1, p = onCurve(LSH.arm, u), q = onCurve(LSH.arm, u + 0.05), w = onCurve(LSH.armW.map((v, j) => [j, v]), u)[1] / 2, l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [-(q[1] - p[1]) / l * e, (q[0] - p[0]) / l * e]; return P([[p[0] + n[0] * w * 0.8, p[1] + n[1] * w * 0.8], [p[0] + n[0] * (w + 16) - 10, p[1] + n[1] * (w + 16) + 26], [q[0] + n[0] * w * 0.7, q[1] + n[1] * w * 0.7]].map(pt)); });
+  const g = (L) => `<g fill="${mix(INK, E.shadow, 0.12)}" opacity="${a}">${L.map((d) => `<path d="${d}"/>`).join("")}</g>`, her = [C(LSH.body.map(pt), true, 0.12), rib(LSH.arm, LSH.armW, 14), ...hairs, C(LSH.fist.map(pt), true, 0.5), C(LSH.thumb.map(pt), true, 0.5), rib(LSH.haft, LSH.haftW, 6)];
+  return { svg: g([...her, rib(LSH.blade, LSH.bladeW, 40)]), on: g(her) };
 }
 function last(st) {
-  const { t } = st, s = LF.lane("LAST", { t, wind: st.wind ?? 1 }), p = LK.person("little", { x: 540, y: st.y ?? 640, k: st.k ?? 252, t, pose: "holdOut", out: st.out, expr: "smile", look: st.look, blink: st.blink, idle: 0.7, tuck: 0.6, hug: 0.86, jugK: lerp(1, 1.2, st.out) }), w = herShadow({ low: st.low, base: st.base, sway: LL.wind(t, 540) * 0.3, feet: st.feet ?? 1420, k: st.sk ?? 108 }), id = uid("li"), m = uid("ma");
+  const { t } = st, s = LF.lane("LAST", { t, wind: st.wind ?? 1 }), p = LK.person("little", { x: 540, y: st.y ?? 640, k: st.k ?? 252, t, pose: "holdOut", out: st.out, expr: "smile", look: st.look, blink: st.blink, idle: 0.7, tuck: 0.6, hug: lerp(0.86, 1.02, st.out), jugK: lerp(1, 1.38, st.out), holdY: -0.14 }), w = herShadow({ down: st.down, sway: LL.wind(t, 540) * 7 }), id = uid("li"), m = uid("ma");
   return s.back + s.mid + PR.dot({ x: 545, y: (st.feet ?? 1420) + 8, w: 260, h: 44 }) + w.svg + `<g id="${id}">${p.svg}</g><mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><use href="#${id}"/></mask><g mask="url(#${m})">${w.on}</g>` + s.front + s.light;
 }
 
@@ -263,7 +273,7 @@ const SHOT = {
       return push(1.03, [540, 1200], s.back + fill(oval(hx + 6, hy + 66, hk * (0.5 + 0.38 * a), hk * (0.09 + 0.08 * a)), E.shadow, 0.6 * a) + lap() + puff(hx, hy + 70, 660, q / 0.55, 0.85, 12, 7) + `<g transform="translate(${r1(hx)} ${r1(y + 70 * sq)}) scale(${(1 + sq * 0.6).toFixed(3)} ${(1 - sq).toFixed(3)})">${h}</g>`, 0, q > 0 ? 7 * Math.exp(-q * 10) * Math.sin(q * 60) : 0); }
     const [a, b] = x.ev.turn29, v = lin(t, a, b), u = v - 0.055 * Math.sin(2 * Math.PI * v), en = seg(u, 0.55, 1), s = LF.low("TURN", { t, wind: 0.35 + 0.65 * en, gust: 0.8 * en }), l = LD.turn({ u, t, look: [0, 0.35], mouth: rest }); return push(1 + 0.06 * ease(x.f / (x.f1 - x.f0)), [540, 850], s.back + l.back + l.front + l.top + s.mid + s.front + (s.light ?? ""));
   },
-  30: (t, x) => { const e = x.ev.shadow30, u = seg(t, e[0], e[1]), h = seg(x.s, 0, 0.42); return last({ t, out: go(x.s, 0.05, 0.5), k: lerp(240, 252, h), feet: lerp(1412, 1420, h), base: lerp(2430, 1372, u), low: 1.9 * (1 - seg(u, 0.1, 0.62)), look: [0, lerp(0, -0.42, seg(t, e[1] - 0.25, e[1] + 0.12))], blink: 0 }); },
+  30: (t, x) => { const e = x.ev.shadow30, u = seg(t, e[0], e[1]), h = seg(x.s, 0, 0.42); return last({ t, out: go(x.s, 0.05, 0.5), k: lerp(240, 252, h), feet: lerp(1412, 1420, h), down: 1030 * (1 - u), look: [0, lerp(0, -0.42, seg(t, e[1] - 0.25, e[1] + 0.12))], blink: 0 }); },
 };
 const invEase = (v) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (ease(m) < v) a = m; else b = m; } return (a + b) / 2; };   // LD.down eases come itself: this undoes it
 // a figure drawn only to be measured leaves no trace in the limb checkers' logs
