@@ -30,7 +30,14 @@
   "L308": "Sick again, Mah-tay-oh? Every Saturday.",
   "L124": "One. Two. Three, four, five, six... seven. Mah-tay-oh.",
   "L224": "One. Two. Three, four, five, six... seven. Mah-tay-oh.",
-  "L324": "One. Two. Three, four, five, six... seven. Mah-tay-oh."
+  "L324": "One. Two. Three, four, five, six... seven. Mah-tay-oh.",
+  "L409": "I'm... I'm cold, Mama.",
+  "L509": "I'm... I'm cold, Mama.",
+  "L609": "I'm... I'm cold, Mama.",
+  "L709": "I'm... I'm cold, Mama.",
+  "L416": "Eleven... Half past... Midnight.",
+  "L516": "Eleven... Half past... Midnight.",
+  "L616": "Eleven... Half past... Midnight."
  },
  "lines": [
   [
@@ -536,6 +543,72 @@
    "T",
    "Mama? Why is the door locked?",
    ""
+  ],
+  [
+   "L406",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L506",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L606",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L706",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L409",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L509",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L609",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L709",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L416",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L516",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L616",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
   ]
  ]
 }
