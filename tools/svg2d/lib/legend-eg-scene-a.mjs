@@ -29,11 +29,12 @@ const sp = (P, closed = false) => EG.smoothPath(P, closed);
 const inked = (d, fill, w) => `<path d="${d}" fill="${fill}" stroke="${E.ink}" stroke-width="${R1(w)}" stroke-linejoin="round"/>`;
 const fill = (d, c, a = 1) => `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${a}"` : ""}/>`;
 const says = (id, t) => { const L = X.LINE[id]; if (!L) return 0; const on = soft(L.at - 0.06, L.at + 0.08, t) * (1 - soft(L.voEnd - 0.02, L.voEnd + 0.16, t)); return on * (0.3 + 0.7 * clamp(X.talk(id, t) * 1.6)); };   // his throat: 0..1
+const warmly = (u, f) => { EG.mood("hall", "warm", u); M.skin = mix(M.skin, M.skinL, 0.42); const r = f(); EG.mood(X.mood); return r; };   // the children are the only warm thing under the sea
 const clipBox = (d, s) => { const id = EG.uid("sa"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 
 // ================================================================ 1  NEST: four children asleep in his coils
 // the sleepers: [child, x, y (head centre), k, yaw, pitch, roll]
-const SLEEP = [[1, 338, 1212, 176, 28, 8, 17], [0, 462, 1128, 172, 12, 10, -9], [2, 742, 1196, 172, -30, 10, -16], [3, 566, 1296, 204, -16, 10, 10]];
+const SLEEP = [[1, 322, 1196, 204, 26, 6, 15], [0, 490, 1112, 200, 10, 8, -8], [2, 764, 1180, 200, -28, 8, -15], [3, 572, 1282, 240, -14, 8, 9]];
 function sleepers(t, tight, gust) {
   const cx = 545, sq = lerp(1, 0.93, tight), br = (i) => Math.sin(t * 1.9 + i * 1.7), w = 6.5;
   const H = SLEEP.map(([i, x, y, k, yaw, pitch, roll], j) => { const X0 = cx + (x - cx) * sq, Y0 = y - 6 * tight + 2.2 * br(j); return { i, x: X0, y: Y0, k, r: roll + 1.2 * br(j) - 2 * tight * Math.sign(roll), yaw, pitch }; });
@@ -41,9 +42,9 @@ function sleepers(t, tight, gust) {
   // night shirt: a soft shoulder line with a gathered collar under the chin
   const shirt = (h, d = 1) => { const k = h.k, a = (h.r * Math.PI) / 180, P = (u, v) => [h.x + (u * Math.cos(a) - v * Math.sin(a)) * k, h.y + (u * Math.sin(a) + v * Math.cos(a)) * k], o = sp([P(-0.16, 0.36), P(-0.5, 0.56), P(-0.72, 0.86), P(-0.7, 1.4), P(0.7, 1.4), P(0.72, 0.86), P(0.5, 0.56), P(0.16, 0.36)], true); return inked(o, M.linen, w) + fill(sp([P(0.2, 0.46), P(0.52, 0.6), P(0.72, 0.9), P(0.7, 1.4), P(0.3, 1.4), P(0.34, 0.8)], true), M.linenD, 0.85) + inked(sp([P(-0.24, 0.42), P(0, 0.62), P(0.24, 0.42), P(0.3, 0.52), P(0, 0.74), P(-0.3, 0.52)], true), M.linenL, w * 0.7) + [-0.12, 0, 0.12].map((u) => taperLine([P(u, 0.7), P(u * 1.3, 0.84), P(u * 1.5, 0.98)], w * 0.7, { a: 0.2, b: 0.9 })).join("") + (d ? "" : ""); };
   // the bed: a big old fleece on the sand, lit
-  const N = 30, fl = Array.from({ length: N }, (_, i) => { const a = (i / N) * TAU, r = 1 + 0.045 * (i % 2 ? 1 : -1) + 0.03 * Math.sin(i * 2.1); return [cx + Math.cos(a) * 338 * sq * r, 1262 + Math.sin(a) * 205 * r]; });
+  const N = 34, fl = Array.from({ length: N }, (_, i) => { const a = (i / N) * TAU, r = 1 + 0.05 * (i % 2 ? 1 : -1) + 0.025 * Math.sin(i * 2.1); return [cx + Math.cos(a) * 392 * sq * r, 1262 + Math.sin(a) * 238 * r]; });
   let s = inked(sp(fl, true), mix(M.linenD, M.sandL, 0.35), w) + fill(sp(fl.map(([a, b], i) => [cx + (a - cx) * 0.9 - 14, 1250 + (b - 1262) * 0.84 + 4 * Math.sin(i * 1.9)]), true), mix(M.linen, M.dressL, 0.35));
-  let curl = ""; for (let i = 0; i < 26; i++) { const a = hash(i * 3.1) * TAU, r = 0.62 + 0.3 * hash(i * 5.7), x = cx + Math.cos(a) * 330 * sq * r, y = 1255 + Math.sin(a) * 190 * r; curl += `M${R1(x - 11)} ${R1(y)}q8 -13 18 -3q4 9 -6 9`; } s += `<path d="${curl}" fill="none" stroke="${M.linenD}" stroke-width="4" stroke-linecap="round"/>`;
+  let curl = ""; for (let i = 0; i < 44; i++) { const a = hash(i * 3.1) * TAU, r = 0.6 + 0.36 * hash(i * 5.7), x = cx + Math.cos(a) * 380 * sq * r, y = 1255 + Math.sin(a) * 226 * r; curl += `M${R1(x - 11)} ${R1(y)}q8 -13 18 -3q4 9 -6 9`; } s += `<path d="${curl}" fill="none" stroke="${M.linenD}" stroke-width="4" stroke-linecap="round"/>`;
   // one yellow blanket, two layers: over the three big ones, then over her
   const hem = (P, dy) => P.map(([a, b]) => [a, b + dy]), blanket = (top, seed, x0, x1) => { const yB = 1640, d = sp(top) + `L${R1(top[top.length - 1][0])} ${yB}L${R1(top[0][0])} ${yB}Z`, back = (P) => sp(P.slice().reverse()).replace(/^M/, "L"), band = (a, b) => sp(hem(top, a)) + back(hem(top, b)) + "Z"; let f = "";
     for (let i = 0; i < 6; i++) { const x = lerp(x0 + 40, x1 - 40, (i + 0.5) / 6), y = top.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m))[1] + 62; f += taperLine([[x, y], [x + 10 * Math.sin(i * 2 + seed), y + 60], [x + 26 * Math.sin(i * 1.3 + seed), y + 150]], 7, { a: 0.1, b: 0.95 }); }
@@ -51,17 +52,17 @@ function sleepers(t, tight, gust) {
     return `<path d="${d}" fill="${M.dress}" stroke="${E.ink}" stroke-width="${w * 1.25}" stroke-linejoin="round"/>` + clipBox(d, fill(band(74, 400), M.dress) + fill(sp([[x1 - 190, 1180], [x1 - 60, 1240], [x1 + 60, 1240], [x1 + 60, 1700], [x1 - 260, 1700], [x1 - 150, 1420]], true), M.dressD, 0.8) + fill(band(0, 20), M.linenL) + fill(band(20, 26), M.sash) + fill(band(52, 58), M.sash) + fill(zig, M.sash) + f + fill(band(100, 108), M.linenL, 0.55)); };
   const [a, b, c, g] = H, y3 = (h, d) => h.y + h.k * d, y0 = 3 * br(2);
   s += [b, a, c].map((h) => { const q = head(h); return shirt(h) + q.back + q.front; }).join("");
-  s += blanket([[a.x - 120, a.y + 118 + y0], [a.x - 40, y3(a, 0.62) + y0], [a.x + 70, y3(a, 0.62) + y0], [b.x + 40, y3(a, 0.6)], [g.x, y3(a, 0.6)], [c.x - 80, y3(c, 0.62) - y0], [c.x + 40, y3(c, 0.63) - y0], [c.x + 128, c.y + 122 - y0]], 1, a.x - 120, c.x + 128);
+  s += blanket([[a.x - 196, a.y + 330], [a.x - 172, a.y + 196 + y0], [a.x - 104, y3(a, 0.68) + y0], [a.x - 20, y3(a, 0.6) + y0], [a.x + 70, y3(a, 0.62) + y0], [b.x + 40, y3(a, 0.6)], [g.x, y3(a, 0.6)], [c.x - 80, y3(c, 0.6) - y0], [c.x + 20, y3(c, 0.61) - y0], [c.x + 100, y3(c, 0.7) - y0], [c.x + 160, c.y + 206], [c.x + 180, c.y + 330]], 1, a.x - 190, c.x + 176);
   const q = head(g), yy = 3 * br(3); s += shirt(g) + q.back + q.front;
-  const top = [[g.x - 176, y3(g, 0.78)], [g.x - 120, y3(g, 0.68) + yy], [g.x - 20, y3(g, 0.66) + yy], [g.x + 90, y3(g, 0.62) + yy], [g.x + 170, y3(g, 0.74)]]; s += blanket(top, 4, g.x - 176, g.x + 170);
+  const top = [[g.x - 236, g.y + 330], [g.x - 216, y3(g, 0.94)], [g.x - 140, y3(g, 0.68) + yy], [g.x - 30, y3(g, 0.6) + yy], [g.x + 80, y3(g, 0.58) + yy], [g.x + 170, y3(g, 0.72)], [g.x + 222, y3(g, 1.02)], [g.x + 236, g.y + 330]]; s += blanket(top, 4, g.x - 220, g.x + 220);
   // her hand holds the edge
-  const hx = g.x - 92, hy = y3(g, 0.7) + yy, S = (P) => sp(P.map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), true);
+  const hx = g.x - 104, hy = y3(g, 0.64) + yy, S = (P) => sp(P.map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), true);
   s += inked(S([[-34, 6], [-30, -20], [-10, -30], [14, -28], [34, -16], [38, 6], [34, 26], [22, 34], [14, 26], [8, 38], [-6, 40], [-12, 28], [-22, 34], [-33, 24]]), M.skin, w * 0.85) + fill(S([[4, 24], [34, 14], [32, 26], [22, 32], [14, 24], [7, 35], [-5, 37], [-11, 26], [-22, 31], [-31, 22], [-14, 18]]), M.skinS, 0.6) + inked(S([[-36, -4], [-44, -22], [-36, -36], [-22, -30], [-16, -12], [-24, 0]]), M.skin, w * 0.7) + taperLine([[13, 28], [12, 16], [9, 6]].map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), 5, { a: 0.1, b: 0.9 }) + taperLine([[-13, 30], [-13, 18], [-11, 8]].map(([u, v]) => [hx + u * 1.15, hy + v * 1.15]), 5, { a: 0.1, b: 0.9 });
   return s;
 }
 export function nestF({ t, s, tight, down, gust = 0, u = 0 }) {
   const h = HA.hall("NEST", t), p = K.nest(t, { tight, down, rim: AMB(-1, 1) });
-  return G(drift(u, 1.0, 1.045, [540, 1180]), h.back + p.back + SC.glow(545, 1235, 520, E.lampL, 0.42, 0.62) + sleepers(t, tight, gust) + p.front + p.head + SC.glow(90, 640, 620, E.rimAmber, 0.34, 1.1) + h.light);
+  return G(drift(u, 1.0, 1.045, [540, 1180]), h.back + p.back + SC.glow(545, 1235, 540, E.lampL, 0.42, 0.62) + warmly(0.6, () => sleepers(t, tight, gust)) + SC.glow(500, 1160, 430, E.lampL, 0.2, 0.7) + p.front + p.head + SC.glow(90, 640, 620, E.rimAmber, 0.34, 1.1) + h.light);
 }
 
 // ================================================================ 2  HUG
