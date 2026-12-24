@@ -125,7 +125,7 @@ export function ordersF({ t, s, speak, dip, lips, his, u }) {
 // ================================================================ 6  LONGING
 const longM = make("longM", () => swinging({ id: "long", dur: 6, at(t) {
   const P = egle.prop, a = soft(0, 1.6, t), sm = X.miss(t), st = standing(egle, { t, yaw: 24, pos: [0, 0, 0], pose: { root: [0.03 * Math.sin(t * 0.8), P.hip - 0.014, 0], twist: 6, bend: 1, breath: Math.sin(t * 1.7), breathAmp: 0.03, head: { yaw: 8 - 6 * a, nod: lerp(-20, -10, sm), tilt: lerp(-2, -7, sm) } }, face: { expr: mix2("smile", "longing", sm), look: [0.35 * (1 - a), -0.75 + 0.25 * sm], blink: 0 } });
-  const y = 5.02 - 0.42 * soft(0.4, 2.6, t) + 0.04 * Math.sin(t * 1.3), w = within(st, "L", { p: [1.0, y, 0.5], aim: [0.3, 0.92, 0.05], palm: [0.45, -0.1, -0.88], pose: "palm", pole: [0.5, -0.95, 0.1] }); reach(st, "L", w.p, w); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
+  const y = 5.02 - 0.42 * soft(0.4, 2.6, t) + 0.04 * Math.sin(t * 1.3), w = within(st, "L", { p: [0.84, y, 0.5], aim: [0.3, 0.92, 0.05], palm: [0.45, -0.1, -0.88], pose: "palm", pole: [0.5, -0.95, 0.1] }); reach(st, "L", w.p, w); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
 } }));
 export function longingF({ t, s, miss, sink, u }) {
   X.miss = miss; const cam = make("longC", () => { const h = V.LONGING.heads.egle; return aimCam(longM, 0.9, { ...h, yaw: 0 }, { tilt: 0.1, fixed: true }); }), h = HA.hall("LONGING", t), p = K.sinks(t, { u: sink });
@@ -135,10 +135,10 @@ export function longingF({ t, s, miss, sink, u }) {
 // ================================================================ 7  RISE
 const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.12, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.12, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
 export function riseF({ t, s, rise, u }) {
-  const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [890, lerp(120, 205, out), 1440] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430, near: 0.25 } }), p = K.rise(t, { u: rise });
+  const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [892, lerp(120, 225, out), 1392] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430, near: 0.25 } }), p = K.rise(t, { u: rise });
   const seat = p.at.riders, late = 330 * (1 - soft(0.52, 0.8, rise)), men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k + late, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
-  const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = (0.55 + 0.45 * soft(0.02, 0.4, rise)) * (1 - 0.4 * soft(0.75, 1, rise));
-  return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + S.mid + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + hump + F.churn(t, 600, 590, 1440, { k: 62, sq: 0.07, on }) + S.front + S.light);
+  const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = 0.75 + 0.25 * soft(0.02, 0.4, rise), thin = 1 - soft(0.86, 1, rise);
+  return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + S.mid + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + hump + op(thin, thin > 0.005 ? F.churn(t, 600, 590, 1440, { k: 62, sq: 0.07, on }) : "") + S.front + S.light);
 }
 
 // ================================================================ 8, 25b  CHIN
@@ -184,7 +184,7 @@ export function draw(shot, t, x) {
     case "2": { const f = x.word("L02", 4); return hugF({ t, s, u, hug: soft(f, f + 0.16, t) * (1 - soft(f + 0.3, f + 0.7, t)), lay: (q) => K.stopDead(clamp((q + x.t0 - L.L02.voEnd) / Math.min(0.5, Math.max(0.3, x.t1 - L.L02.voEnd - 0.1)))) }); }
     case "3": { const e = x.word("L03", 7), near = clamp((t - e + 0.05) / Math.max(1.2, L.L03.voEnd + 0.2 - e)), h = x.word("L03", 8), hu = soft(h, h + 0.7, t); return eyeF({ t, u, mirror: mirrorHall(t, t - e + 0.2, near), beat: beat(s), hand: hu > 0.001 ? flatHand({ x: lerp(-460, 212, hu), y: lerp(1700, 1500, hu), k: 480, ang: -24, who: "egle", t, sash: false, press: 0 }).svg : "" }); }
     case "4": return roofF({ t, s, u, keelX: (q) => lerp(1420, -300, clamp(q / D)), up: clamp((s - 0.7) / 1.3), lookUp: (q) => soft(0.25, 0.75, q), duck: (q) => soft(0.9, 1.3, q) * (1 - 0.6 * soft(D - 0.8, D, q)) });
-    case "5": { const v = L.L05.voEnd - x.t0; return ordersF({ t, s, u, speak: says("L05", t), lips: v - 0.35, his: v + 0.35, dip: K.stopDead((s - v - 0.1) / 0.55) }); }
+    case "5": { const v = L.L05.voEnd - x.t0; return ordersF({ t, s, u, speak: says("L05", t), lips: v - 0.35, his: v + 0.2, dip: K.stopDead((s - v) / 0.5) }); }
     case "6": return longingF({ t, s, u, miss: (q) => soft(0.5, 1.7, q), sink: clamp((s - 0.5) / (D - 0.5)) });
     case "7": x.burst = x.t0 + 0.75; return riseF({ t, s, u, rise: clamp((s + 0.35) / 2.3) });
     case "8": { const b1 = x.word("L07", 8) - x.t0, b2 = x.word("L07", 9) - x.t0; x.beats = [b1, b2]; return chinF({ t, s, u, down: clamp(0.35 + s / 0.8), speak: says("L07", t) }); }
