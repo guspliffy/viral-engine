@@ -15,7 +15,7 @@
 // LIFE    by itself: breath, weight, blinks (idle 0..1, seed). hold 0..1 = held breath, shake 0..1 = shiver or laughter, shrug, wind [x, y] -1..1 (plaits, scarf, tassel, cape)
 // LIGHT   light 1 | -1 (from the right / left) or { from: [x, y], col, a } ; rim = colour (green light behind), rimLit: true = rim on the lit side
 //   fair 0..1: takes back part of the blue of the dark moods on her skin and scarf, as painted (default 1 at night; 0 = the plain mood colours)
-// HANDS   hands: { L: {..}, R: {..} }, L / R = SCREEN sides. { at: [x, y], pose, aim: [x, y] where the fingers point, z depth in hh (.75 in front of the chest), palm "us" | "away", swing / pole = elbow }
+// HANDS   hands: { L: {..}, R: {..} }, L / R = SCREEN sides. { at: [x, y], pose, aim: [x, y] where the fingers point (a wrist bends 58 deg at most; wrist: "free" = as you say), z depth in hh (.75 in front of the chest), palm "us" | "away", swing / pole = elbow }
 //   poses relax grip hold fist flat rest reach pull wave mouth. "mouth" without at finds her own mouth, u 0..1 = the way there; both hands = pressed on the lips. No hands = they hang, or do what the pose needs
 //   miss.L / miss.R = px between `at` and the hand: keep it under 12, else the thing is out of reach (bring it nearer, lean, or turn). Thing in a hand: draw it at at.handL / at.handR between front and hands
 //   at: crown chin mouth eyeL eyeR nose ear knot chest, shoulder- elbow- wrist- hand- hip- knee- foot- + L | R, aimL aimR (deg)
@@ -81,6 +81,10 @@ function kitOf(o, p, P, z, wt) {   // root, feet, knees: from the pose name
   return { root: [.03 * wt * z, p.hip - .02 * z, 0], feet: { L: footAt(p, p.hw * 1.25), R: footAt(p, -p.hw * 1.25) }, dips: true };
 }
 const mittsOf = (who, o) => { if (who !== "elin") return {}; const s = o.mitts ?? (o.wear === "home" ? "" : o.bareR ? "L" : "LR"); return { L: s.includes("L") ? {} : null, R: s.includes("R") ? { wet: o.wetR, frost: o.frostR } : null }; };
+// a wrist gives at most `max` degrees: past that the hand turns toward the line of its forearm (the grip point stays)
+function easeWrist(st, Q, r, max = 58) {
+  const want = r.aim; for (let i = 0; i < 4; i++) { st._s = null; const J = solved(st).J, f = unit(sub(J["wrist" + Q], J["elbow" + Q])), c = clamp(dot(f, unit(want)), -1, 1), an = Math.acos(c) / D2R; if (an <= max) break; const side = unit(sub(unit(want), mul(f, c))), aim = unit(add(mul(f, Math.cos(max * D2R)), mul(side, Math.sin(max * D2R)))); r = { ...r, aim: i ? unit(add(mul(r.aim, .4), mul(aim, .6))) : aim }; reach(st, Q, r.p, r); }
+}
 function setUp(who, o, K, id, camY) {
   const z = o.k / K, P = MAKE[who]({ id: id ?? who, size: z, wear: o.wear, boots: o.boots ?? !!o.blanket, hitch: o.pose === "climb" ? sm(0, .25, clamp(o.step ?? 0)) : 0 }), p = P.prop, t = o.t ?? 0, seed = o.seed ?? SEED[who], idle = o.idle ?? 1, yaw = o.yaw ?? 0, hy = o.headYaw ?? yaw, sh = clamp(o.shake ?? 0), lean = o.lean ?? 0, cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), pose = o.pose ?? "stand";
   const jig = Math.sin(t * TAU * 4.6 + seed), wt = Math.sin(t * .83 + seed * 2.1) * idle, kit = kitOf(o, p, P, z, wt), bow = o.bow ?? kit.bow ?? 0, side = lean * cy + wt * .7, fw = lean * sy + bow, hold = o.hold ?? 0, br = (1 - hold) * idle * .028 * Math.sin(t * 1.85 + seed) + sh * .055 * jig + .03 * hold;
@@ -101,16 +105,16 @@ function setUp(who, o, K, id, camY) {
     const Q = mine(S), sd = Q === "L" ? 1 : -1, J = solved(st).J, shd = J["shoulder" + Q]; let H = o.hands?.[S];
     if (H?.pose === "mouth" && !H.at) {   // to her own mouth: one mitten between the teeth, or both pressed on the lips
       const Hd = mv(Ry(hy), [0, 0, 1]), Sx = mv(Ry(hy), [1, 0, 0]), pt = Math.sin((o.pitch ?? 0) * D2R), m = add(add(J.head, mul([0, 1, 0], (-.315 - .3 * pt) * z)), add(mul(Hd, (both ? .5 : .47) * z), mul(Sx, sd * (both ? .1 : .02) * z))), hu = sm(0, 1, H.u ?? 1), m0 = add(J.chest, F([sd * .3 * z, -.55 * z, .5 * z])), aim = unit(L3(F([-sd * .5, .75, .3]), add(add([0, both ? .95 : .62, 0], mul(Sx, -sd * (both ? .5 : .45))), mul(Hd, both ? -.12 : -.42)), hu)), r = within(st, Q, { p: L3(m0, m, hu), aim, palm: mul(Hd, -1), pose: both ? "cover" : "rest", swing: H.swing ?? (both ? 38 : 26), pole: both ? [.75, -1, .3] : [.35, -1, .15], ...(H.over === false ? {} : {}) }); if (H.pole) r.pole = H.pole; reach(st, Q, r.p, r); if (hu > .99) st.wanted = { ...(st.wanted ?? {}), [Q]: m }; over[Q] = true; continue; }
-    if (!H?.at && kit.climb) { const { u, h: sH, z: sz } = kit.climb; { const v = sm(.55, .95, u), w = L3(add(st.pos, F([sd * .34 * z, sH + .06 * z, sz + .32 * z])), add(shd, F([sd * .2 * z, -.9 * (p.ua + p.fa), .16 * z])), v), r = within(st, Q, { p: w, aim: unit(L3(F([-sd * .15, -.12, 1]), F([sd * .05, -1, .15]), v)), palm: [0, -1, 0], pose: "rest", swing: 30 }); reach(st, Q, r.p, r); continue; } }
+    if (!H?.at && kit.climb) { const { u, h: sH, z: sz } = kit.climb; { const v = sm(.55, .95, u), w = L3(add(st.pos, F([sd * .34 * z, sH + .06 * z, sz + .32 * z])), add(shd, F([sd * .2 * z, -.9 * (p.ua + p.fa), .16 * z])), v), r = within(st, Q, { p: w, aim: unit(L3(F([-sd * .15, -.12, 1]), F([sd * .05, -1, .15]), v)), palm: [0, -1, 0], pose: "rest", swing: 30 }); r.pole = [1, -.35, -.5]; reach(st, Q, r.p, r); continue; } }
     if (!H?.at) {
-      const c = (kit.c ?? 0) * sd; if (kit.run) { const w = add(shd, F([sd * .14 * z, -(.98 - .34 * Math.max(0, -c)) * (p.ua + p.fa) * .72, (-.62 * c + .1) * z])), r = within(st, Q, { p: w, aim: F([-sd * .1, .45 * -c, 1]), palm: F([-sd, 0, 0]), pose: "fist", swing: 18 }); reach(st, Q, r.p, r); }
+      const c = (kit.c ?? 0) * sd; if (kit.run) { const w = add(shd, F([sd * .14 * z, -(.98 - .34 * Math.max(0, -c)) * (p.ua + p.fa) * .72, (-.62 * c + .1) * z])), r = within(st, Q, { p: w, aim: F([-sd * .1, .45 * -c, 1]), palm: F([-sd, 0, 0]), pose: "fist", swing: 18 }); r.pole = [.3, -.45, -1]; reach(st, Q, r.p, r);  easeWrist(st, Q, r, 30); }
       else if (pose === "stoop") { const kn = J["knee" + Q], w = add(kn, F([sd * .06 * z, .12 * z, .16 * z])), r = within(st, Q, { p: w, aim: F([-sd * .25, -.75, .5]), palm: F([0, -.4, -1]), pose: "rest", swing: 40 }); reach(st, Q, r.p, r); }
       else if (pose === "sit" && H?.lap !== false) { const w = add(L3(J["hip" + Q], J["knee" + Q], .62), [0, .24 * z, 0]), r = within(st, Q, { p: w, aim: F([-sd * .35, -.12, 1]), palm: [0, -1, .1], pose: "rest", swing: 26 }); reach(st, Q, r.p, r); }
       else hang(st, Q, { fwd: (.08 + .46 * -c * (pose === "walk" ? 1 : -1)) * z + (pose === "tiptoe" ? .16 * z : 0), bend: pose === "tiptoe" ? 1.6 : .5 + Math.abs(c) * .4, out: pose === "tiptoe" ? .12 * z : 0 }); continue;
     }
     const zh = zz + (H.z ?? .75) * z, pp = [H.at[0] / K, -((H.at[1] - Y) / K) + zh * TILT, zh], ps = POSE[H.pose ?? "relax"] ?? H.pose, v = sub(pp, shd), a = H.aim ? unit([H.aim[0], -H.aim[1], H.aim[2] ?? .12]) : unit(add(unit(v), [0, H.pose === "wave" ? 1.2 : -.05, .1])), r0 = { p: pp, aim: a, pose: ps, to: H.to, u: H.u, swing: H.swing ?? 32, ...(H.palm || H.pose === "wave" ? { palm: unit(Array.isArray(H.palm) ? H.palm : PALM[H.palm ?? "us"]) } : {}), ...(H.side ? { side: H.side } : {}) };
     if (H.pole) { const w = mv(Ry(-yaw), [H.pole[0], -H.pole[1], H.pole[2] ?? 0]); r0.pole = [w[0] * sd, w[1], w[2]]; }
-    const r = within(st, Q, r0); reach(st, Q, r.p, r); st.wanted = { ...(st.wanted ?? {}), [Q]: pp }; over[Q] = H.over !== false;
+    const r = within(st, Q, r0); reach(st, Q, r.p, r); if (H.wrist !== "free") easeWrist(st, Q, r); st.wanted = { ...(st.wanted ?? {}), [Q]: pp }; over[Q] = H.over !== false;
   }
   dressHands(st); return { who, o, st, mine, over, z, lx, Y };
 }
