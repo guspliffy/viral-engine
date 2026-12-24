@@ -1,4 +1,4 @@
-// Proof sheets of the driver and his car.   node tools/svg2d/lib/folklore/cast/bv-driver-proof.mjs <painting | window | arm | hands | car | motion | all> [--out dir]
+// Proof sheets of the driver and his car.   node tools/svg2d/lib/folklore/cast/bv-driver-proof.mjs <painting | zoom | window | arm | hands | car | motion | all> [--out dir]
 // Also a board for limbgate / headcheck / motioncheck: TIMELINE + draw(t).
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
@@ -47,6 +47,9 @@ const SHEETS = {
     const cl = CK.watch(21, 10, 14, { x: 540, y: 1080, r: 300, rot: 24 }); C(18, "lay press 1", w + cl + DR.hand({ pose: "lay", x: 470, y: 1010, press: 1 }).front, [0, 540, 1080, 1080]); C(19, "lay press 0", w + cl + DR.hand({ pose: "lay", x: 470, y: 1010, press: 0 }).front, [0, 540, 1080, 1080]);
     await sheet("driver-hands", W * 5, H * 4, s, 1500);
   },
+  async zoom() { BV.resetIds(); let s = ""; const put = (i, m, f, vb) => { BV.mood(m); s += cell(i * 440, 0, 440, 700, f(), "", vb); };
+    put(0, "dusk", () => bgOut() + hook({ t: 2 }).svg, [130, 1220, 240, 384]); put(1, "eve", () => windowShot(0.35), [240, 660, 420, 672]); put(2, "eve", () => { const c = CAR.inCar({ win: V.INCAR.win, open: 0.42, t: 1, dials: 0.5 }), h = DR.hand({ pose: "over", x: 560, y: c.at.edge, w: 330, L: 560, tap: [0, 1, 0, 0], black: false }); return bgOut() + c.glass + c.body + h.front; }, [200, 640, 760, 1216]); put(3, "eve", () => wallR(BV.M.block) + DR.hand({ pose: "still", x: 60, y: 420, ang: 8, L: 560 }).front, [0, 0, 640, 1024]); put(4, "stair", () => wallR(BV.M.wood) + DR.shoes({ view: "back", L: 250, R: 830, y: 1560, w: 330, top: 760 }), [0, 760, 1080, 940]);
+    await sheet("zoom", 2200, 700, s, 1600); },
   async arm() {
     BV.resetIds(); BV.mood("morning"); let s = ""; const wall = (c) => `<rect x="-999" y="-999" width="4000" height="4000" fill="${c}"/>`, W = 440, H = 782;
     const armShot = (out, slip) => { const c = CAR.car({ win: V.ARM.win, open: 0.5, t: 0.3 }), a = DR.arm({ ...V.ARM.arm, w: 62, out, slip, t: 2, hand: { pose: "hang", to: "still", u: 0.4, L: 300 } }); return bgOut() + c.inside + a.back + c.glass + c.body + a.front; };
@@ -61,5 +64,38 @@ const SHEETS = {
     await sheet("driver-vs-painting", 1350, 1200, img("driver-big-v2-dark.jpg", 0, 0, 675) + `<svg x="675" y="0" width="675" height="1200" viewBox="0 0 1080 1920">${bgOut()}<g transform="${BP.cam(1.28, [360, 1010], [150, -120])}">${h.svg}</g></svg>`, 1350);
   },
 };
+const wallR = (c) => `<rect x="-999" y="-999" width="4000" height="4000" fill="${c}"/>`;
+// one shot of the window: his four fingers over the glass, the face behind it, how far it is open
+const windowShot = (open, t = 1, talk = open > 0.9 ? 0.75 : 0) => { const c = CAR.car({ win: V.HOOK.win, open, t, roof: V.HOOK.roof, dials: 0.7 }), f = DR.face({ x: 388, top: 690, bottom: c.at.edge, open, full: 545, talk, t }), h = open > 0.02 ? DR.hand({ pose: "over", x: 520, y: c.at.edge, w: 150, L: 260, side: 1, black: false }) : { back: "", front: "" }; return bgOut() + c.inside + f + h.back + c.glass + c.body + h.front; };
+const unrollShot = (u, t) => { const c = CAR.car({ win: V.HOOK.win, open: 0.16, t, roof: V.HOOK.roof, dials: 0.5 }), h = DR.hand({ pose: "over", x: 420, y: c.at.edge, w: 175, L: 300, ang: BV.lerp(90, 62, DR.step(u, 6)), curl: [0, 1, 2, 3].map((i) => 0.95 * (1 - DR.step(DR.each(u, 3 - i), 5))) }); return bgOut() + c.inside + h.back + c.glass + c.body + h.front; };
+const ringShot = (cl) => { const h = DR.hand({ pose: "ring", x: 560, y: 1080, rot: 12, R: 95, close: [0, 1, 2, 3].map((i) => DR.step(DR.each(cl, i), 6)), thumb: DR.step(cl, 6) }); return wallR(BV.M.carD) + h.back + `<g transform="translate(560 1080) rotate(12)"><path d="M-900 -80Q0 -100 900 -96L900 96Q0 100 -900 80Z" fill="${BV.M.skin}" stroke="${BV.INK}" stroke-width="6"/></g>` + CK.watch(21, 10, 16, { x: 560, y: 1080, r: 105, rot: 12 }) + h.front; };
+const armShot = (u, t) => { const c = CAR.car({ win: V.ARM.win, open: 0.5, t }), a = DR.arm({ ...V.ARM.arm, w: 62, out: DR.step(u, 12), slip: DR.step(u * 1.6 - 0.6, 6), t, hand: { pose: "hang", to: "still", u: DR.step(u * 2 - 1, 5) * 0.4, L: 300 } }); return bgOut() + c.inside + a.back + c.glass + c.body + a.front; };
+Object.assign(SHEETS, {
+  async window() { BV.resetIds(); BV.mood("eve"); let s = ""; [0, 0.16, 0.35, 0.5, 0.75, 1].forEach((o, i) => { s += cell((i % 3) * 520, Math.floor(i / 3) * 620, 520, 620, windowShot(o), `open ${o}`, [85, 640, 590, 703]); }); await sheet("driver-window", 1560, 1240, s, 1250); },
+  async motion() {
+    BV.resetIds(); BV.mood("eve"); let s = ""; const N = 9, W = 200, H = 236, row = (r, f, vb, name) => { for (let i = 0; i < N; i++) s += cell(i * W, r * H, W, H, f(i / (N - 1), i / 12), i ? "" : name, vb); };
+    row(0, (u, t) => unrollShot(u, t), [130, 640, 560, 660], "unroll"); row(1, (u) => ringShot(u < 0.5 ? u * 2 : 2 - 2 * u), [210, 560, 720, 850], "ring closes, opens"); row(2, (u, t) => windowShot(0.1 + 0.9 * u, t, 0), [85, 640, 590, 697], "window goes down"); row(3, (u, t) => armShot(u, t), [0, 400, 1080, 1274], "arm comes out");
+    await sheet("driver-motion", N * W, 4 * H, s, 1500);
+  },
+  async car() {
+    let s = ""; BV.resetIds(); const g = (y) => bgOut() + `<rect x="-999" y="${y}" width="4000" height="2000" fill="${BV.M.snow}"/>`; BV.mood("eve");
+    s += cell(0, 0, 900, 460, g(900) + CAR.carSide({ x: 540, y: 1000, w: 1000, t: 1, snow: 0.6, lights: 1 }).svg, "carSide, lights", [0, 560, 1080, 552]); BV.mood("day"); s += cell(900, 0, 900, 460, g(900) + CAR.carSnowed({ x: 540, y: 1000, w: 980, gap: { x: 490, y: 770, w: 190 }, t: 1 }), "carSnowed", [0, 560, 1080, 552]);
+    BV.mood("eve"); s += cell(0, 460, 450, 340, g(900) + CAR.carSide({ x: 540, y: 1000, w: 460, flip: -1, t: 1, open: 0.5 }).svg, "carSide 460, flip", [240, 700, 600, 453]);
+    { const c = CAR.inCar({ win: V.INCAR.win, open: 0.42, t: 1, dials: 0.5 }), h = DR.hand({ pose: "over", x: 560, y: c.at.edge, w: 330, L: 560, tap: [0, 1, 0, 0], black: false }); s += cell(450, 460, 450, 800, bgOut() + c.glass + c.body + h.front, "inCar, tap 1", [0, 0, 1080, 1920]); }
+    BV.mood("day"); { const S = CAR.snowSlit({ x0: 120, x1: 900, y0: 760, y1: 930, t: 1 }), h = DR.hand({ pose: "over", x: 500, y: 930, w: 330, L: 440 }); s += cell(900, 460, 450, 800, bgOut() + S.back + h.back + S.front + h.front, "snowSlit (MITTEN)"); }
+    BV.mood("eve"); { const c = CAR.car({ win: V.SQUEEZE.win, open: 0.6, t: 1 }); s += cell(1350, 460, 450, 400, bgOut() + c.inside + c.glass + c.body, "car, SQUEEZE", [0, 700, 1080, 960]); const d = CAR.car({ win: V.SLEEVE.win, open: 0.75, t: 1, roof: null }); s += cell(1350, 860, 450, 400, bgOut() + d.inside + DR.chin({ ...V.SLEEVE.chin, y: 640, talk: 0.15, t: 1 }) + d.glass + d.body, "SLEEVE: chin", [0, 300, 1080, 960]); }
+    const c = CAR.car({ win: V.GAP.win, open: 0.4, t: 1 }), h = DR.hand({ pose: "over", x: 110, y: c.at.edge, w: 230, L: 420 }); s += cell(0, 800, 450, 460, bgOut() + c.inside + h.back + c.glass + c.body + h.front, "car, GAP + over", [-60, 500, 1000, 1022]);
+    await sheet("car", 1800, 1260, s, 1500);
+  },
+});
+// ---------------------------------------------------------------- the board for limbgate / headcheck
+export const TIMELINE = [[0, 2], [2, 4], [4, 7], [7, 10], [10, 12]].map(([a, b], i) => ({ id: `S0${i + 1}`, name: `S0${i + 1}`, at: a, t0: a, t1: b, start: a, end: b }));
+export const DUR = 12;
+export function draw(t) {
+  BV.resetIds(); BV.mood("eve");
+  if (t < 2) return unrollShot(t / 2, t); if (t < 4) return ringShot(t < 3 ? t - 2 : 4 - t); if (t < 7) return windowShot((t - 4) / 3, t, 0); if (t < 10) return armShot((t - 7) / 3, t);
+  return bgOut() + hook({ t }).svg;
+}
+export default { TIMELINE, DUR, draw };
 const arg = process.argv.slice(2);
 if (process.argv[1] === fileURLToPath(import.meta.url)) { const oi = arg.indexOf("--out"); if (oi >= 0) OUT = arg.splice(oi, 2)[1]; for (const k of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[k](); }

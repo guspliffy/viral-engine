@@ -1,0 +1,2 @@
+intended S04 HAND_EDGE driver.R the arm is just leaving the car window here, the car itself covers the rest of it, not the frame edge
+intended * NO_LEGS * the board shows only his arm, hands and face; his legs are never seen in the car

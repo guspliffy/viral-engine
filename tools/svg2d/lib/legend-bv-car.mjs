@@ -6,7 +6,7 @@
 //     roof [[x, y], ...] the upper line of the roof from the left to where the windscreen pillar begins (BP.VIEWS.HOOK.roof; default: level, 0.27 window heights over the window; null = the roof is off the picture);
 //     right = x where the car ends at the right (default from the window)
 //     DRAW ORDER: car.inside, DR.face().. / arm().back / hand().back, car.glass, car.body, arm().front / hand().front, falling snow.
-//   inCar(o) -> { glass, body, at: { edge } }        from INSIDE (INCAR): win, glassY | open, t, curtains, dials. Order: school set, glass, body (black frame + curtains), his fingers `front`.
+//   inCar(o) -> { glass, body, at: { edge } }        from INSIDE (INCAR): win, glassY | open, t, curtains, dials. Order: school set, glass, body (black frame + curtains), his fingers `front` (hand pose over, black: false, w 330, L 560).
 //   carSide({ x (middle), y (ground), w = 460..1500, flip = 1 (1 = its nose points to the right, -1 left), t, lights 0..1, curtains 0..1, snow 0..1, roll (px it has rolled: turns the wheels), open 0..1 (his window), beam = true }) -> { svg, at: { win: {x0, y0, x1, y1}, lamp: [x, y], h } }
 //   carSnowed({ x, y, w, gap: { x, y, w }, t }) -> svg        a long hill of snow with the car in it, only the slit free (YARDDAY)
 //   snowSlit({ x0, x1, y0, y1, t }) -> { back, front }        the slit close (MITTEN): back = black + chrome, then his fingers' back, front = the heavy cushion of snow over it + the snowed door under it, then the fingers' front

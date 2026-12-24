@@ -39,7 +39,7 @@ export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w =
   // ---- the watches, from the elbow down to the wrist, each a little askew
   if (watches) {
     const list = WATCHES.map((v, i) => ({ ...v, i, d: v.at * full + push * 0.55 * w * (1 - v.at * 0.9) })).filter((v) => v.kind !== "free");
-    if (wear === "hers") list.unshift({ at: 0, i: 0, d: fr, kind: "hers", strap: "B", size: 1.16, time: TIME[31].hers, phase: 0 });
+    if (wear === "hers") list.unshift({ at: 0, i: 0, d: 0.62 * w, kind: "hers", strap: "B", size: 0.86, time: TIME[31].hers, phase: 0 });
     for (const v of list.reverse()) {
       const r = w * (big ? 0.4 : 0.41) * v.size; if (v.d > trav - (big ? -w : 0.3 * w) || v.d > cuff + (sleeve ? 0.35 * w : 1e9)) continue;
       const p = pos(v.d), h = H(v.d); if (p[0] < -r * 2.4 || p[0] > 1080 + r * 2.4 || p[1] < -r * 2.4 || p[1] > 1920 + r * 2.4) continue;
@@ -47,7 +47,7 @@ export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w =
       const S = v.time[2] + v.phase + T0, mm = v.time[1] + Math.floor(S / 60), sw = r * (v.kind === "tiny" ? 0.42 : 0.62);
       // the strap goes right round: its shadow on the skin, its edge behind the arm
       front += brush(across(v.d - sw * 1.25, -0.98, 0.98, 0.05), w * 0.05, w * 0.05, BV.INK, 0.42, w * 0.07);
-      front += watch(v.time[0], mm, S % 60, { x: q[0], y: q[1], r, kind: v.kind, strap: v.strap, len: Math.max(r * 0.22, h * 1.09 + Math.abs(off) * 0.6 - r * 0.8), curl: 0.3, rot: a + j, seed: v.i + 3 });
+      front += watch(v.time[0], mm, S % 60, { x: q[0], y: q[1], r, kind: v.kind, strap: v.strap, len: v.kind === "hers" ? h * 1.3 - r * 0.8 + 0.06 * w : Math.max(r * 0.22, h * 1.09 + Math.abs(off) * 0.6 - r * 0.8), curl: v.kind === "hers" ? 0.12 : 0.3, rot: a + j, seed: v.i + 3 });
     }
   }
   // ---- the sleeve
