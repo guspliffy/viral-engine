@@ -143,10 +143,12 @@ export function riseF({ t, s, rise, u }) {
 
 // ================================================================ 8, 25b  CHIN
 const chinE = make("chinE", () => EMV.forehead({ a: egle, yaw: 80, wet: 0.5, rim: GOLD(-1), snout: false, sink: 0.4 })), chinG = make("chinG", () => EMV.count({ a: kids[3], yaw: 34, wet: 0.4, rim: GOLD(-1), get beats() { return X.beats; } }));
+// a small pale somebody moves on the black ball of his eye
+const ghostIn = ([x, y], k, a, t) => (a < 0.01 ? "" : op(0.85 * a, G(`translate(${R1(x + 0.1 * k + 0.05 * k * a)} ${R1(y + 0.05 * k)}) scale(${(k / 100).toFixed(3)})`, `<path d="M-6 13C-8 4 -5 -1 -1 -2C-4 -6 -3 -12 2 -12C7 -12 8 -6 5 -2C10 1 12 6 11 13Z" fill="${mix(M.sky2, E.white, 0.4)}"/><path d="M4 1C8 3 ${R1(13 + 2 * Math.sin(t * 5))} 5 15 9L11 11C9 8 6 6 3 6Z" fill="${mix(M.sky2, E.white, 0.4)}"/>`)));
 export function chinF({ t, s, down, speak = 0, people = true, thin = 0, eyeGhost = 0, u, look }) {
   const gold = X.mood === "gold", S = SH.shore("CHIN", t, thin ? { foam: F.wave("CHIN", t, { w0: thin }) } : {}), p = K.chinDown(t, { u: down, speak, look, ...(gold ? {} : { rim: ICE(-1, 0.9) }) }); let g = "";
   if (people) { const c1 = make("chinC1", () => aimCam(chinE, 2, { ...V.CHIN.heads.egle, x: 436, yaw: 0 }, { tilt: 0.1, fixed: true })), c2 = make("chinC2", () => aimCam(chinG, 0, { x: 138, y: 1196, k: 192, yaw: 0 }, { tilt: 0.1, fixed: true })); g = figs(chinE.at(s + 2), c1).svg + figs(chinG.at(s), c2).svg; }
-  return G(drift(u, 1.05, 1.11, [420, 1130]), S.back + S.mid + p.back + p.front + g + S.front + S.light);
+  return G(drift(u, 1.05, 1.11, [420, 1130]), S.back + S.mid + p.back + p.front + ghostIn(p.at.eyeL, V.CHIN.heads.snake.k, eyeGhost, t) + g + S.front + S.light);
 }
 
 // ================================================================ 9a  FEET
@@ -172,8 +174,8 @@ const lieA = make("lieA", () => EMV.lieDune({ a: young, yaw: 170, head: (t) => (
 export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, ear = () => 0, play = false, crawl = null, up = 99, u }) {
   Object.assign(X, { nod: () => 0, turn: () => 0, ear: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.62, fixed: true })); Object.assign(X, { nod, turn, ear });
   const m = crawl === null ? lieA : make(`lieB ${crawl.toFixed(2)} ${up.toFixed(2)}`, () => EMV.lieDune({ a: young, yaw: 170, crawl, up, ear: (t) => X.ear(t), head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1) }));
-  const S = SH.shore("DUNE", t), w = V.DUNE.scythe, back = crawl === null ? 0 : soft(crawl, up + 0.3, s), sc = SC.scythe({ x: w.x + 60 * back, y: w.y + 900 * back, k: 128, ang: 16, side: -1, t, i: 1, len: 6 }).svg;
-  return G(drift(u, z, z * 1.04, [560, 1100]), S.back + farGroup(t, s + 1, play) + S.mid + sc + figs(m.at(s), cam).svg + S.front + S.light);
+  const near = clamp((s - up - 0.92) / 0.6), S = SH.shore("DUNE", t), w = V.DUNE.scythe, back = crawl === null ? 0 : soft(crawl, up + 0.3, s), sc = SC.scythe({ x: w.x + 60 * back, y: w.y + 900 * back, k: 128, ang: 16, side: -1, t, i: 1, len: 6 }).svg;
+  return G(drift(u, z, z * 1.04, [560, 1100]), S.back + farGroup(t, s + 1, play) + S.mid + sc + G(crawl === null ? "" : `translate(${R1(360 * soft(up - 0.05, up + 0.6, s))} ${R1(-300 * soft(up + 0.15, up + 0.7, s) + 1500 * near * near)}) ${EP.cam(1 + 0.45 * near, [520, 1500])}`, figs(m.at(s), cam).svg) + S.front + S.light);
 }
 
 // ================================================================ the shots
@@ -192,8 +194,8 @@ export function draw(shot, t, x) {
     case "9b": return saysF({ t, s, u, speak: says("L08", t) });
     case "9c": return duneF({ t, s, u, nod: (q) => 5 * soft(L.L08.voEnd + 0.3, L.L08.voEnd + 0.7, q + x.t0) });
     case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q), ear: (q) => soft(0.7, 1.35, q), turn: (q) => -16 * soft(0.75, 1.3, q) });
-    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.9, up: Math.max(1.35, D - 1.2), ear: (q) => 1 - soft(0.1, 0.6, q), nod: (q) => -8 * (1 - soft(0.1, 0.5, q)), turn: (q) => -16 * (1 - soft(0, 0.25, q)) + 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
-    case "25b": return chinF({ t, s, u, people: false, down: clamp(0.35 + s / 2.4), thin: x.t0 + 0.6 });
+    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.75, up: Math.max(1.2, D - 1.55), ear: (q) => 1 - soft(0.1, 0.6, q), nod: (q) => -8 * (1 - soft(0.1, 0.5, q)), turn: (q) => -16 * (1 - soft(0, 0.25, q)) + 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
+    case "25b": return chinF({ t, s, u, people: false, down: clamp(0.35 + s / 2.4), thin: x.t0 + 0.6, eyeGhost: soft(D - 0.6, D - 0.25, s) });
     case "26": return eyeF({ t, u, mirror: mirrorMan(t, s), flinch: soft(1.4, 1.5, s) * (1 - 0.5 * soft(1.6, 1.8, s)), dark: soft(1.45, 1.65, s) });
   }
   return "";
