@@ -22,6 +22,7 @@ import { flakes } from "./legend-kk-storm.mjs";
 import { room } from "./legend-kk-room.mjs";
 import { kara, copy, comb, combNear, combArm, karaHead, lookThrough } from "./folklore/cast/kara.mjs";
 import { bell } from "./folklore/cast/kara-body.mjs";
+import { tube, curve as PC } from "./folklore/cast/kara-ink.mjs";
 const { M, E, INK, clamp, lerp, mix, hash } = KK, V = KP.VIEWS, f1 = (v) => Math.round(v * 10) / 10, f2 = (v) => Math.round(v * 100) / 100, pt = (p) => `${f1(p[0])} ${f1(p[1])}`;
 
 // ---------------------------------------------------------------- time
@@ -61,6 +62,14 @@ export function frontFrame(st = {}) {
 // the time of the dead stop in 9: everything of the night stands .35 s, then it goes on (9 and 10 are one picture)
 const STOP = 0.35, held = (x, t) => { const s0 = x.word("L11", 0) + 0.16; return t < s0 ? t : Math.max(s0, t - STOP); };
 
+// her locks lie over the teeth: soft round folds of hair that the iron has lifted, each runs from its arch down with the hair and ends thin; lock 0 = they lie flat again. tips = comb.at.tips
+const arcs = (tips, b, k, lock, t, ids = [0, 7, 1, 6, 3, 5]) => {
+  const [cx, cy] = b.at.crown, lw = Math.max(3.5, k * 0.009), top = (x) => { const q = clamp((x - cx) / (0.52 * k), -0.96, 0.96); return cy + 0.52 * k * (1 - Math.sqrt(1 - q * q)); }, o = f2(clamp(lock * 5)); if (o <= 0) return ""; let out = "";
+  ids.forEach((id, i) => { const p = tips[id]; if (!p || Math.abs(p[0] - cx) > 0.42 * k) return; const h = hash(id * 3.7 + 1), h2 = hash(id * 5.1), s = clamp((p[0] - cx) / (0.45 * k), -1, 1), W = (0.078 + 0.024 * h) * k, x = p[0], yt = top(x) + lerp(0.05, -0.035 - 0.035 * h2, lock) * k + 0.003 * k * Math.sin(t * 1.9 + i * 2), yb = top(x) + (0.15 + 0.05 * h) * k, fl = s * 0.3 * (1 - 0.75 * s * s) * k, at = (u, v) => { const w = W * (u < 0.3 ? Math.sqrt(1 - (1 - u / 0.3) ** 2) : 1 - ((u - 0.3) / 0.7) ** 1.7), y = lerp(yt, yb, u); return [x + fl * u * u + v * w + s * 0.03 * k * Math.sin(u * 3), y + Math.abs(v) * 0.01 * k]; };
+    const U = [0.03, 0.12, 0.3, 0.55, 0.8, 0.95], d = PC([[x, yt], ...U.map((u) => at(u, 1)), at(1, 0), ...U.slice().reverse().map((u) => at(u, -1))], [7]), ln = (v, w, u0 = 0.14, u1 = 0.86) => tube([0, 0.33, 0.66, 1].map((q) => at(lerp(u0, u1, q), v * (1 - 0.3 * q))), [0.0006, w, w * 0.8, 0.0006].map((q) => q * k)), id0 = KK.uid("lk");
+    out += `<path d="${d}" fill="${i % 2 ? mix(M.hair, M.hairS, 0.2) : M.hair}" /><path d="${PC([...U.slice(0, 4).reverse().map((u) => at(u, -1)), [x, yt], ...U.slice(0, 4).map((u) => at(u, 1))], [], false)}" fill="none" stroke="${INK}" stroke-width="${f1(lw * 0.9)}" stroke-linecap="round"/><path d="${ln(0.62, 0.014)}${ln(0.15, 0.007, 0.25, 0.95)}" fill="${M.hairS}"/><path d="${ln(-0.5, 0.012, 0.1, 0.6)}${ln(-0.18, 0.006, 0.05, 0.7)}" fill="${M.hairL}" opacity=".85"/>`; });
+  return `<g opacity="${o}" stroke-linejoin="round">${out}</g>`;
+};
 const SHOT = {};
 SHOT[1] = (t, x) => {
   const s = x.s, B = x.framing === "B", kp = (q) => ({ x: 470, y: 540 + 20 * seg(q, 0.05, 1.3), roll: -31 - 2 * seg(q, 0.1, 1.4) }), a = kp(s), pull = B ? seg(t, x.f0 - 0.1, x.f1 + 0.1) : 0;
@@ -68,7 +77,7 @@ SHOT[1] = (t, x) => {
   if (!B) return frontFrame({ ...base, z: 1 + 0.05 * seg(s, -0.6, 2.2), at: [560, 900] });
   // near: the iron goes through her hair, two hairs jump up behind it
   const jump = (a0, x0, y0, l, bend) => { const u = lin(t, a0, a0 + 0.22), w = Math.exp(-3 * Math.max(0, t - a0 - 0.1)) * Math.sin((t - a0) * 38) * 9; if (u <= 0) return ""; const h = l * ease(u); return `<path d="M${pt([x0, y0])}C${pt([x0 - bend * 0.2, y0 - h * 0.5])} ${pt([x0 + bend * 0.4 + w * 0.5, y0 - h])} ${pt([x0 + bend + w, y0 - h * 0.86])}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M${pt([x0, y0])}C${pt([x0 - bend * 0.2, y0 - h * 0.5])} ${pt([x0 + bend * 0.4 + w * 0.5, y0 - h])} ${pt([x0 + bend + w, y0 - h * 0.86])}" fill="none" stroke="${M.hairL}" stroke-width="2.2" stroke-linecap="round"/>`; };
-  return frontFrame({ ...base, z: 1.85 + 0.06 * lin(t, x.f0, x.f1), at: [600, 960], dy: -275, comb: [-34 * pull, 40 * pull], over: () => jump(x.f0 + 0.5, 560, 962, 62, 34) + jump(x.f0 + 0.8, 520, 972, 50, -30) });
+  return frontFrame({ ...base, z: 1.85 + 0.06 * lin(t, x.f0, x.f1), at: [600, 960], dy: -275, comb: [-34 * pull, 40 * pull], kara: { ...base.kara, sink: 0 }, over: ({ C, G: b }) => arcs(C.at.tips.map(([p, q]) => [p - 34 * pull, q + 40 * pull - (a.y - 540)]), b, 540, 1, t) + jump(x.f0 + 0.5, 560, 962, 62, 34) + jump(x.f0 + 0.8, 520, 972, 50, -30) });
 };
 SHOT[8] = (t, x) => {
   const s = x.s, w = x.word("L10", 3) - x.t0, f = clamp((s - w) / (x.d - w)) ** 2.2, kp = (q) => ({ x: 470, y: 540, roll: -31 + 3 * seg(q, 0.2, 1.0) - 3 * seg(q, w, x.d) });
@@ -111,20 +120,20 @@ export function facesFrame(st) {
 }
 SHOT[2] = (t, x) => {
   const s = x.s, kp = (q) => ({ x: 690, y: 770 - 10 * seg(q, 0, 0.7), roll: 6 + 5 * seg(q, 0.45, 1.0), yaw: -22 - 4 * seg(q, 0.45, 1.0) }), a = kp(s);
-  return facesFrame({ t, z: 1.13 + 0.09 * seg(s, 0, x.d + 0.4), at: [760, 860], kara: { dy: a.y - 760, roll: a.roll, yaw: a.yaw, through: seg(s, 0.05, 0.6), throat: soft3(x, "L02", t), open: 0.1, look: tk(s, [[0, [0, 0.2]], [0.62, [0, 0.2]], [0.8, [-0.8, 0.6]]]), past: (q) => kp(q - x.t0) },
+  return facesFrame({ t, z: 1.13 + 0.09 * seg(s, 0, x.d + 0.4), at: [760, 860], kara: { dy: a.y - 760, roll: a.roll, yaw: a.yaw, through: seg(s, 0.05, 0.6), slim: true, throat: soft3(x, "L02", t), open: 0.1, look: tk(s, [[0, [0, 0.2]], [0.62, [0, 0.2]], [0.8, [-0.8, 0.6]]]), past: (q) => kp(q - x.t0) },
     gul: { expr: "stiff", look: tk(s, [[0, [0.2, 0.1]], [0.12, [0.2, 0.1]], [0.3, [0.9, -0.55]]]), frost: 0.2, blink: s > 0.02 && s < 0.18 ? Math.sin((s - 0.02) / 0.16 * Math.PI) : 0, dy: 3 * Math.sin(s * 34) * 0.3 }, breath: 0 });
 };
 // 5A: it has gone round her; whatever she does with her head it does too, later and wider
 SHOT[5] = (t, x) => (x.framing === "B" ? point5(t, x) : faces5(t, x));
 const faces5 = (t, x) => {
   const s = x.s, g = (q) => 15 * seg(q, 0.3, 0.7) + 0.8 * Math.sin(q * 2), kr = (q) => ({ x: 390, y: 760, roll: -6 + 1.3 * g(q - 0.5) + 9 * 0, yaw: 22 }), a = kr(s);
-  return facesFrame({ t, side: -1, z: 1 + 0.03 * seg(s, 0, 1.8), kara: { roll: a.roll + 6, yaw: 20, throat: soft3(x, "L05", t), open: 0.1, listen: seg(s, 1.25, 1.35), look: tk(s, [[0, [0.5, 0.6]], [0.6, [0.85, 0.6]]]), past: (q) => { const p = kr(q - x.t0); return { ...p, roll: p.roll + 6 }; } },
+  return facesFrame({ t, side: -1, z: 1 + 0.03 * seg(s, 0, 1.8), kara: { roll: a.roll + 6, yaw: 20, slim: true, throat: soft3(x, "L05", t), open: 0.1, listen: seg(s, 1.25, 1.35), look: tk(s, [[0, [0.5, 0.6]], [0.6, [0.85, 0.6]]]), past: (q) => { const p = kr(q - x.t0); return { ...p, roll: p.roll + 6 }; } },
     gul: { roll: g(s), yaw: -10, frost: 0.3, expr: ex(s, [[0, "stiff"], [0.35, "afraid", 0.4]]), look: tk(s, [[0, [-0.8, -0.5]], [0.3, [-0.8, -0.5]], [0.5, [0.1, 0.1]], [1.0, [0.1, 0.1]], [1.15, [-0.85, -0.5]]]), dx: 26 * seg(s, 0.3, 0.7) }, breath: 1, bph: x.t0 + 0.75 });
 };
 SHOT[7] = (t, x) => (x.framing === "B" ? eyes7(t, x) : faces7(t, x));
 const faces7 = (t, x) => {
   const s = x.s, kp = (q) => { const u = seg(q, -0.3, 0.75); return { x: 690 - 62 * u, y: 760 + 70 * u, roll: 6 + 5 * u, yaw: -24 }; }, a = kp(s);
-  return facesFrame({ t, dark: 1, z: 1.02 + 0.03 * lin(s, 0, 1.1), at: [560, 950], kara: { dx: a.x - 690, dy: a.y - 760, roll: a.roll, yaw: a.yaw, throat: soft3(x, "L08", t), open: 0.05, look: [-0.7, 0.75], past: (q) => kp(q - x.t0) },
+  return facesFrame({ t, dark: 1, z: 1.02 + 0.03 * lin(s, 0, 1.1), at: [560, 950], kara: { dx: a.x - 690, dy: a.y - 760, roll: a.roll, yaw: a.yaw, slim: true, throat: soft3(x, "L08", t), open: 0.05, look: [-0.7, 0.75], past: (q) => kp(q - x.t0) },
     gul: { dx: -12, expr: "stiff", frost: 0.4, look: [0.9, -0.4], roll: -4 * seg(s, 0.1, 0.8), yaw: 10 }, breath: 1, bph: x.t0 - 0.2 });
 };
 
@@ -144,7 +153,7 @@ function eyesFrame(st) {
   return wrap(st.z ?? 1, st.at ?? [540, 1050], st.dx ?? 0, st.dy ?? 0, R.back + airLight(1300, st.air ?? 0.3) + (st.flakes ? flakes(t, { power: st.flakes, wind: st.wind ?? 0.25, layer: "back" }) : "") + (st.behind?.(q) ?? "") + B.svg + (st.breath ? breath({ at: B.at.mouth, k, t, per: st.bper ?? 2.4, ph: st.bph ?? 0, a: 0.55 * st.breath }) : "") + (st.over?.(q) ?? "") + R.front + (st.flakes ? flakes(t, { power: st.flakes, wind: st.wind ?? 0.25, layer: "front", skip: [{ x: g0.x, y: g0.y, rx: 330, ry: 420 }] }) : ""));
 }
 // 3: the iron over her crown, very big, lying across the top of the picture; it lifts, her hair falls back
-const comb3 = (t, s, up, b) => { const y = 560 - 250 * up, c = comb({ x: 985, y: y + 10, ang: 186 - 4 * up, k: 1180, side: -1, sink: 0.7 * (1 - lin(up, 0, 0.5)), frost: 0.4, t }); return c.svg; };
+const comb3 = (t, s, up, b) => { const y = 515 - 215 * up, c = comb({ x: 985, y: y + 10, ang: 186 - 4 * up, k: 1180, side: -1, sink: 0, frost: 0.4, t }); return c.svg + arcs(c.at.tips, b, 760, 1 - seg(up, 0, 0.55), t); };
 SHOT[3] = (t, x) => {
   const s = x.s, w = x.word("L03", 2) + 0.3 - x.t0, up = seg(s, w, w + 0.75), lock = 1 - seg(s, w + 0.02, w + 0.3), cx = 600 + 24 * up, cy = 700 - 190 * up;
   return eyesFrame({ t, air: 0.4, z: 1 + 0.04 * lin(s, 0, x.d), gul: { dy: 40, expr: ex(s, [[0, "stiff"], [w + 0.1, "afraid", 0.4]]), talk: x.talk("L03", t), look: tk(s, [[0, [-0.85, 0]], [0.12, [-0.85, 0]], [0.2, [0.8, 0.1]], [0.32, [0.8, 0.1]], [0.45, [-0.2, 0.3]], [w, [-0.1, 0.25]], [w + 0.35, [0.5, 0.35]]]), combAt: [cx + 40, cy + 60], combPull: 0.7 * lock, frost: 0.2, tear: 0.2 }, breath: 1, bper: 1.5, bph: x.word("L03", 0) + 0.2, over: ({ G: b }) => comb3(t, s, up, b) });
@@ -188,10 +197,18 @@ const strand4 = (t, x) => {
   const jolt = brk && a < 0.1 ? [7, -6, 3][Math.floor(a * 30)] ?? 0 : 0;
   return wrap(1.02 + 0.04 * lin(q, 0, d), [540, 985], jolt, jolt * 0.7, nightWall(t, 0.2) + lock + combNear({ x: 540 + trem, y: 960, t, pitch: 236, frost: 0.5 + 0.5 * clamp(fr / 1900), bar: 20 }).svg);
 };
+// 6A: it comes down the lane, slowly, heavy; a step every .62 s. Snow smoke round its feet
+const walk6 = (t, q, d) => {
+  const u = lin(q, 0, d), k = lerp(90, 150, u ** 1.2), st = q / 0.62 + 0.3, at = (z) => { const v = clamp(z / d), kk = lerp(90, 150, v ** 1.2), a = z / 0.62 + 0.3; return { x: lerp(640, 500, v) + 0.16 * kk * Math.sin(Math.PI * a), y: lerp(735, 640, v ** 1.2) + 0.13 * kk * Math.abs(Math.cos(Math.PI * a)), roll: 5 * Math.sin(Math.PI * a) }; }, a = at(q), fy = a.y + 5.9 * k;
+  const C = kara({ pose: "beside", comb: false, t, ...a, k, step: st, yaw: 0, pitch: 10, look: [0, 0.5], open: 0.5, dark: 0.1, swing: 15 * Math.sin(Math.PI * st - 0.9), past: (z) => at(q + z - t), light: { from: -1, col: M.snowL, a: 0.35 } });
+  let sm0 = ""; for (let i = 0; i < 9; i++) { const v = i / 8, w = k * (0.55 + 0.4 * hash(i * 3.3)), px = a.x + lerp(-1.3, 2.0, v) * k, py = fy + (0.14 * Math.sin(i * 2.3) + 0.1 * Math.sin(t * 1.4 + i)) * k; sm0 += `<ellipse cx="${f1(px)}" cy="${f1(py)}" rx="${f1(w)}" ry="${f1(w * 0.3)}" fill="${i % 3 ? M.snow : M.snowL}" opacity="${i % 3 ? 0.5 : 0.34}"/>`; }
+  const id = KK.uid("hz"), back = `<radialGradient id="${id}"><stop offset="0" stop-color="${M.snow}" stop-opacity=".5"/><stop offset="1" stop-color="${M.snow}" stop-opacity="0"/></radialGradient><ellipse cx="${f1(a.x)}" cy="${f1(a.y + 1.5 * k)}" rx="${f1(3.6 * k)}" ry="${f1(4.6 * k)}" fill="url(#${id})"/>`;
+  return back + C.svg + sm0;
+};
 // 6: through the sliding iron: the lane goes dark; this morning; the last two windows
 SHOT[6] = (t, x) => {
-  const q = t - x.f0, d = x.f1 - x.f0, iron = (gx, a = 0) => { const c = inMood(x, "snow", () => combNear({ x: gx, y: 960, t, frost: 0.6, bar: 40 })); return c.svg; };
-  if (x.framing === "A") return wrap(1.02 + 0.04 * lin(q, 0, d), [540, 1000], 0, 0, (() => { const R = lane("LANE6", { t, dark: 0.55 * seg(q, 0.5, d) }); return R.back + R.front; })() + iron(980 - 310 * lin(q, 0, d)));
+  const q = t - x.f0, d = x.f1 - x.f0, iron = (gx) => { const c = inMood(x, "snow", () => combNear({ x: gx, y: 960, t, frost: 0.6, bar: 128, pitch: 178, tip: 1660, ang: -3 })); return c.svg; };
+  if (x.framing === "A") return wrap(1.02 + 0.04 * lin(q, 0, d), [540, 1000], 0, 0, (() => { const R = lane("LANE6", { t, dark: 0.03 + 0.55 * lin(q, 0.5, d) }); return R.back + walk6(t, q, d) + R.front; })() + iron(720 - 170 * lin(q, 0, d)));
   if (x.framing === "C") return wrap(1.06 + 0.02 * lin(q, 0, d), [540, 1000], 0, 0, (() => { const R = lane("LANE6", { t, dark: lerp(0.6, 1, lin(q, 0.08, 0.6)) }); return R.back + R.front; })() + (q < 0.5 ? iron(300 - 900 * lin(q, 0, 0.5) ** 1.3) : ""));
   const [mx, my, mk] = V.DAY.people.mother, w = (n) => x.word("L07", n) - x.f0, u = tk(q, [[0, 0.03], [0.25, 0.03], [w("from") + 0.05, 0.55]]) + 0.45 * seg(q, w("it."), w("Her") + 0.12), look = seg(q, w("Her"), w("Her") + 0.3), c = V.DAY.chest;
   const P = PP.chestPush({ x: mx, y: my, k: mk, t, u, chest: [c[0], c[1] - 160], expr: ex(q, [[0, "calm"], [w("Her"), "afraid", 0.3]]), headYaw: lerp(40, -38, look), pitch: lerp(14, 0, look), look: look > 0.02 ? [lerp(0.5, -0.7, look), lerp(0.7, -0.1, look)] : [0.5, 0.7], apart: 1 }), drop = seg(u, 0.5, 0.6), cid = KK.uid("cb"), cb = drop < 1 ? `<clipPath id="${cid}"><rect width="1080" height="${c[1]}"/></clipPath><g clip-path="url(#${cid})">${comb({ x: P.comb[0], y: P.comb[1] - 6 + 290 * drop, ang: 90, k: 270, side: -1, frost: 0 }).svg}</g>` : "", R = room("DAY", { t, dayIn: 1, chestOpen: P.lid });
@@ -204,7 +221,7 @@ SHOT[6] = (t, x) => {
 // =====================================================================================================================================
 SHOT[11] = (t, x) => (x.framing === "B" ? hers11(t, x) : through11(t, x));
 const through11 = (t, x) => {
-  const q = t - x.f0, d = x.f1 - x.f0, H = lookThrough({ x: 540, y: 800, k: 640, yaw: 0, pitch: 2, open: 0.62, throat: soft3(x, "L13", t), listen: 1, dark: 0.15, look: tk(q, [[0, [0, 0.1]], [0.35, [0, 0.1]], [0.6, [-0.35, 0.55]]]), t, light: { from: 1, col: E.iceRim, a: 0.2 }, hand: { side: "R", k: 800, ang: 254 } });
+  const q = t - x.f0, d = x.f1 - x.f0, H = lookThrough({ x: 540, y: 800, k: 640, yaw: 0, pitch: 2, open: 0.62, slim: true, throat: soft3(x, "L13", t), listen: 1, dark: 0.15, look: tk(q, [[0, [0, 0.1]], [0.35, [0, 0.1]], [0.6, [-0.35, 0.55]]]), t, light: { from: 1, col: E.iceRim, a: 0.2 }, hand: { side: "R", k: 800, ang: 250, thumb: 1, from: [1190, 1760], bend: 1, len: [420, 420] } });
   const sw = 9 * Math.sin(t * 2.1) * Math.exp(-0.5 * q), C = combArm({ x: 215, y: 1500, ang: 262, hand: 262 + 36, side: 1, k: 360, from: [-60, 2130], len: [400, 330], bend: -1, hairIn: 1, t, owner: "kara.L" });
   return wrap(1 + 0.07 * seg(q, 0, d + 0.3), [708, 800], 0, 0, nightWall(t, 0.55) + flakes(t, { power: 0.2, wind: 0.3, layer: "back" }) + H.back + H.face + C.svg + H.front + bell(905, 1500, 210, sw, { ice: 0.7 }) + bell(1010, 1530, 190, sw * 0.8 + 4, { ice: 0.6 }) + flakes(t, { power: 0.25, wind: 0.3, layer: "front", skip: [{ x: 540, y: 800, rx: 330, ry: 230 }] }));
 };
@@ -234,7 +251,7 @@ const cross12 = (t, x) => {
 const eave12 = (t, x) => {
   const q = t - x.f0, d = x.f1 - x.f0, go = d - 0.62, R = lane("RUN", { t, snowfall: 0 }), [rx, ry] = V.RUN.roofs[2], land = 0.42, on = q < go, k = 190;
   const o = on ? { from: [1430, 520], to: [rx, ry], u: lerp(0.45, 1, lin(q, 0, land)), T: 1.0 } : { from: [rx, ry], to: [330, 560], u: lerp(0, 0.46, lin(q, go, d)), T: 1.0 }, bend = seg(q, 0.45, 1.0) * (1 - seg(q, go - 0.12, go + 0.1));
-  const C = kara({ pose: "leap", t, k, height: 150, open: 0.3 + 0.3 * bend, ...o, look: [-0.25, 0.8], yaw: -30 + 18 * bend, pitch: 12 + 12 * bend, throat: 0.5 + 0.5 * Math.sin(t * 9), swing: q > land ? 16 * Math.exp(-2.4 * (q - land)) * Math.sin((q - land) * 9) : 0, dark: 0.4 });
+  const C = kara({ pose: "leap", t, k, height: 150, open: 0.3 + 0.3 * bend, ...o, look: [-0.25, 0.8], yaw: -30 + 18 * bend, pitch: 12 + 12 * bend, slim: true, throat: 0.5 + 0.5 * Math.sin(t * 9), swing: q > land ? 16 * Math.exp(-2.4 * (q - land)) * Math.sin((q - land) * 9) : 0, dark: 0.4 });
   const E0 = R.at.drips?.[2], sn = (a0, sd, h = 260) => { const u = (q - a0) / 1.2; if (u <= 0 || u >= 1) return ""; const a = [Math.max(720, (E0?.[0]?.[0] ?? 760)), E0?.[0]?.[1] ?? 800], b = [Math.min(1180, E0?.[1]?.[0] ?? 1180), E0?.[1]?.[1] ?? 800]; return roofSnow({ a, b, u, h, k: 34, sd, veil: 0.2 }); };
   return wrap(2.05 + 0.08 * lin(q, 0, d), [850, 700], -240, 300, lift12(R, null, { t, p: 0.6, w: 0.6 }, C.svg + sn(land, 3) + sn(go + 0.05, 9)));
 };

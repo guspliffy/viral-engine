@@ -13,6 +13,7 @@
 //   combNear({ x, y, w, h, ang, t, frost, pitch, bar, seed }) -> { svg, at: { gap, stump }, gaps: [[x0, x1, y0, y1], ...] (9 - 1 = 8 slots, screen px, before ang), holes: "path d", gapD: "path d" (only the wide gap) }
 //     the comb right in front of us (4, 6), teeth stand from top to bottom. x, y = the MIDDLE OF THE WIDE GAP on the screen: slide the comb by moving x
 //     pitch  px from tooth to tooth (default 200: gap about 335 px wide)      w, h  the frame it must fill (1080 x 1920)      bar  y of the wood's lower edge (default 60; -200 = no wood seen)
+//     tip    y where the teeth END, pointed (default: they run out of the picture). With pitch 178, bar 128 and x near the middle the free end of the wood is seen at the right: it reads as a comb
 //     room seen through the teeth (6): <clipPath><path d={holes}/></clipPath>, set inside it, then svg on top. Outside the comb's two ends holes is empty: only between the teeth
 //   Weight: comb 14 KB, combNear 22 KB
 // ===================================================================
@@ -71,16 +72,16 @@ export function comb(o) {
 }
 
 export function combNear(o = {}) {
-  const w = o.w ?? 1080, h = o.h ?? 1920, p = o.pitch ?? 200, x = o.x ?? w / 2, y = o.y ?? h / 2, bar = o.bar ?? 60, frost = o.frost ?? 0.6, ang = o.ang ?? 0, seed = o.seed ?? 1, y1 = h + 420, tw = p * 0.4, lw = 9;
+  const w = o.w ?? 1080, h = o.h ?? 1920, p = o.pitch ?? 200, x = o.x ?? w / 2, y = o.y ?? h / 2, bar = o.bar ?? 60, frost = o.frost ?? 0.6, ang = o.ang ?? 0, seed = o.seed ?? 1, y1 = o.tip ?? h + 420, tw = p * 0.4, lw = 9;
   const a = ang * D2R, ca = Math.cos(a), sa = Math.sin(a), Q = ([X, Y]) => [x + (X - x) * ca - (Y - y) * sa, y + (X - x) * sa + (Y - y) * ca], S = (l) => l.map(Q), rust = mix(mix(M.copperD, E.glow, 0.3), M.steelD, 0.22), lit = mix(M.steelL, E.iceRim, 0.3);
-  const cx = (i) => x + (C.MISS - i) * p, half = (Y) => lerp(tw / 2, tw * 0.27, clamp((Y - bar) / (y1 - bar)));   // the free end is on the RIGHT, as when it hangs over her
+  const cx = (i) => x + (C.MISS - i) * p, half = (Y) => { const v = clamp((Y - bar) / (y1 - bar)); return o.tip ? lerp(tw * 0.5, tw * 0.34, v) * (v > 0.72 ? 1 - 0.94 * ((v - 0.72) / 0.28) ** 1.3 : 1) : lerp(tw / 2, tw * 0.27, v); };   // the free end is on the RIGHT, as when it hangs over her
   let body = "", s = "", gaps = [], holes = "", gapD = "", stump = "";
   const slab = [];
   for (let i = 0; i < C.N; i++) {
     const X = cx(i), rn = (q) => rnd(i + 3, q); slab.push(X);
     if (i === C.MISS) { const d = poly(S([[X - tw / 2, bar - 20], [X - tw / 2, bar + 66], [X - tw * 0.3, bar + 92], [X - tw * 0.08, bar + 74], [X + tw * 0.16, bar + 104], [X + tw * 0.34, bar + 84], [X + tw / 2, bar + 70], [X + tw / 2, bar - 20]])); stump = fill(d, rust) + clipTo(d, fill(poly(S([[X + tw * 0.12, bar - 20], [X + tw * 0.2, bar + 140], [X + tw, bar + 140], [X + tw, bar - 20]])), M.steelD) + pen(open(S([[X - tw * 0.3, bar], [X - tw * 0.27, bar + 70]])), 6, M.copperL, 0.7)) + pen(d, lw); continue; }
     if (X < -p || X > w + p) { if (Math.abs(ang) < 0.01) continue; }
-    const E0 = (sd) => [bar - 20, 300, 700, 1100, 1500, y1].map((Y, j) => [X + sd * half(Y) + (j ? (rn(j + (sd > 0 ? 7 : 0)) - 0.5) * 11 : 0), Y]), L = E0(-1), Rr = E0(1), d = curve(S([...L, ...Rr.reverse()]), [0, 5, 6, 11]);
+    const E0 = (sd) => (o.tip ? [bar - 20, lerp(bar, y1, 0.3), lerp(bar, y1, 0.6), lerp(bar, y1, 0.74), lerp(bar, y1, 0.88), y1 + (rn(5) - 0.5) * 50] : [bar - 20, 300, 700, 1100, 1500, y1]).map((Y, j) => [X + sd * half(Y) + (j && !(o.tip && j > 3) ? (rn(j + (sd > 0 ? 7 : 0)) - 0.5) * 11 : 0), Y]), L = E0(-1), Rr = E0(1), d = curve(S([...L, ...Rr.reverse()]), [0, 5, 6, 11]);
     const face = curve(S([[X + tw * 0.08, bar - 20], [X + tw * 0.1, 500], [X + tw * 0.05, 1100], [X + tw * 0.07, y1], [X + tw, y1], [X + tw, bar - 20]]), [0, 3, 4, 5]), dkE = curve(S([[X + tw * 0.33, bar], [X + tw * 0.34, 900], [X + tw * 0.25, y1], [X + tw, y1], [X + tw, bar]]), [0, 2, 3, 4]);
     let hm = "", hd = "", fc = "";for (let j = 0; j < 9; j++) { const Y = lerp(bar + 40, h, (j + rn(j + 170) * 0.8) / 9), l = 70 + 120 * rn(j + 180), z = tw * (0.12 + 0.2 * rn(j + 190)); fc += curve(S([[X - tw * 0.3, Y], [X - tw * 0.3 + z, Y + l * 0.3], [X - tw * 0.34 + z, Y + l * 0.8], [X - tw * 0.3, Y + l]]), [0, 3]); } let rs = "", fr = "", dr = "", ic = "";
     for (let j = 0; j < 15; j++) { const Y = lerp(bar + 60, h + 40, (j + rn(j + 20)) / 15), X0 = X + (rn(j + 40) - 0.62) * tw * 0.62, l = 24 + 90 * rn(j + 60); (j % 3 ? (v) => (hd += v) : (v) => (hm += v))(dab(Q([X0, Y]), Math.PI / 2 + a, l, 2 + 3 * rn(j + 80), 2)); }
