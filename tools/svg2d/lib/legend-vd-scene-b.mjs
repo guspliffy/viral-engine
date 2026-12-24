@@ -109,12 +109,12 @@ STATE["27B"] = (s, t) => ({ t, push: 1 + .06 * seg(s, 0, 1.7), open: .6, sway: 5
 // ================================================================ 19 LISTEN: three knocks at her ear
 FRAME.LISTEN = (s) => {
   const t = s.t, R = VN.kitchen("LISTEN", { t, knock: s.knock }), k = 480, X = s.x, Y = 880 + s.y;
-  const a = P("astrid", { x: X, y: Y, k, t, yaw: 58, light: cold(700, 1900, .3), ...s.astrid, hands: { R: { at: [X + 330, 1130], z: .3, pose: "flat", palm: "away", aim: [.35, -1, 0], pole: [.4, 1, .1] } } });
-  return pushed(s.push, [640, 900], R.back + fill(oval(X + 46, Y + 20, 236, 262) + oval(X + 356, 1110, 74, 100), INK, .3) + a.svg + R.table + R.things + R.front + R.light);
+  const a = P("astrid", { x: X, y: Y, k, t, yaw: 58, light: cold(700, 1900, .3), ...s.astrid, hands: { L: { at: s.hand, z: .75, pose: "flat", palm: "away", aim: [.45, -1, 0], pole: [-.1, 1, .2] } } });
+  return pushed(s.push, [640, 900], R.back + fill(oval(X + 46, Y + 20, 236, 262) + (s.touch > .9 ? oval(s.hand[0] + 24, s.hand[1] - 20, 74, 100) : ""), INK, .3) + a.svg + R.table + R.things + R.front + R.light);
 };
 STATE[19] = (s, t, x) => {
   const K = x.EV.knocks.map((v) => v - x.t0), w = (n) => x.word("L15", n) - x.t0, st = Math.max(...K.map((k) => hit(s, k + .02, .3))), back = seg(s, K[0], K[0] + .1) * (1 - seg(s, w(0) + .05, w(0) + .55));
-  return { t, knock: x.knock, push: 1 + .05 * seg(s, .8, 4), x: 566 - 34 * back - 10 * st + 12 * seg(s, w(1), w(1) + .5), y: 8 * hz(s, .3) * .5 - 6 * st, astrid: { headYaw: 84 - 18 * back, roll: tk(s, [[w(0), 0], [w(0) + .5, 9], [w(3), 9], [w(6), 12]]), pitch: tk(s, [[w(3), 0], [w(6) + .2, 5]]), shake: .3 * st, blink: Math.max(hit(s, 1.45, .16), hit(s, 2.7, .16)) > .3 ? 1 : 0, look: tk(s, [[.5, [.8, 0]], [w(0) + .4, [.3, .1]], [w(1), [.4, .3]], [w(3), [.2, .5]], [w(6), [.6, .5]]]), expr: ex(s, [[0, "afraid"], [w(0) + .2, "listen"], [w(1) + .15, "relief"], [w(4), "doubt"], [w(6) - .05, "plead"]], .22) } };
+  const go = seg(s, w(0) + .1, w(0) + .55), X = 566 - 34 * back; return { t, touch: go, hand: L_([X + 215 - 16 * st, 1210], [902, 1120], go), knock: x.knock, push: 1 + .05 * seg(s, .8, 4), x: 566 - 34 * back - 10 * st + 12 * seg(s, w(1), w(1) + .5), y: 8 * hz(s, .3) * .5 - 6 * st, astrid: { headYaw: 84 - 18 * back, roll: tk(s, [[w(0), 0], [w(0) + .5, 9], [w(3), 9], [w(6), 12]]), pitch: tk(s, [[w(3), 0], [w(6) + .2, 5]]), shake: .3 * st, blink: Math.max(hit(s, 1.45, .16), hit(s, 2.7, .16)) > .3 ? 1 : 0, look: tk(s, [[.5, [.8, 0]], [w(0) + .4, [.3, .1]], [w(1), [.4, .3]], [w(3), [.2, .5]], [w(6), [.6, .5]]]), expr: ex(s, [[0, "afraid"], [w(0) + .2, "listen"], [w(1) + .15, "relief"], [w(4), "doubt"], [w(6) - .05, "plead"]], .22) } };
 };
 // ================================================================ 20 ROOM: he stands up and goes to the door without a sound
 FRAME.ROOM = (s) => {
@@ -174,13 +174,13 @@ FRAME.CORNER = (s) => {
 STATE["24A"] = (s, t, x) => { const n = x.word("L18", "comes.") - x.t0, nod = Math.sin(Math.PI * clamp((s - n) / .42)); return { t, push: 1.05 + .05 * (s / 2.2), mother: { legs: true, headYaw: tk(s, [[.55, 38], [1.0, -20]]), look: tk(s, [[.45, [.8, 0]], [.75, [-.6, .3]], [2, [-.55, .4]]]), pitch: 15 * nod, blink: nod > .5 && nod < .8 && s < n + .2 ? 1 : 0, expr: ex(s, [[0, "stare"], [.85, "plead"], [n, "brave"]], .25) }, nils: { headYaw: tk(s, [[0, 24], [1.2, 24], [1.6, -20]]), look: [.6, 0], shake: .15, roll: -6 + 2 * hz(s, .4) } }; };
 // ================================================================ 25 he cannot speak
 FRAME.NEAR = (s) => {
-  const t = s.t, R = VN.kitchen("LISTEN", { t, key: "gone" }), d = P("dad", { ...at("DADSEAT", "dad"), t, legs: false, still: false, light: cold(540, 1900, .35), ...s.dad }), S = 470, H = PP.bigHand(s.wrist, s.ang, -1, S, s.close, { lt: 1 }), arm = H.svg + PP.bigSleeve(s.wrist, s.from, S * .86, "knit", { lt: 1, t }).svg;
+  const t = s.t, R = VN.kitchen("LISTEN", { t, key: "gone" }), d = P("dad", { ...at("DADSEAT", "dad"), t, legs: false, still: false, light: cold(540, 1900, .35), ...s.dad }), S = 510, H = PP.bigHand(s.wrist, s.ang, -1, S, s.close, { lt: 1 }), arm = H.svg + PP.bigSleeve(s.wrist, s.from, S * .86, "knit", { lt: 1, t }).svg;
   return pushed(s.push, [540, 800], `<g transform="${VP.push(1.75, [1130, 700])}">${R.back}</g>` + d.front + arm + R.light);
 };
 STATE[25] = (s, t, x) => {
   const tl = x.talk("L19", t), a = x.word("L19", 0) - x.t0, b = x.word("L19", 1) - x.t0, mute = Math.max(Math.sin(Math.PI * clamp(s / .15)) * .7, .75 * Math.sin(Math.PI * clamp((s - a - .5) / .32)), .5 * Math.sin(Math.PI * clamp((s - 1.65) / .4))), r = seg(s, .75, 1.7), tr = 5 * hz(s, 6.3) * seg(s, 1.3, 1.7);
   return { t, push: 1 + .05 * seg(s, 0, 2.2), dad: { y: 800 + 4 * hz(s, .5) + 14 * r, roll: -4 * r, headYaw: -10 * r, yaw: -14 * r, look: tk(s, [[.3, [-.1, .1]], [.9, [-.35, .5]], [1.7, [-.2, .25]]]), expr: ex(s, [[0, "cannotSpeak"], [1.0, { name: "cannotSpeak", kn: 1 }]]), talk: Math.max(tl, mute), blink: hit(s, .62, .14) > .2 ? 1 : 0, tear: .3 * seg(s, 1, 2),
-    hands: { R: { at: [900, 1900], z: .4, pose: "relax", aim: [0, 1, .1] } } }, wrist: [lerp(1150, 570, r) + tr, lerp(1800, 1440, r) + tr * .6], from: [1440, lerp(1700, 1190, r)], ang: lerp(172, 157, r), close: lerp(.5, .1, r) + .1 * Math.abs(hz(s, 1.6)) * r };
+    hands: { R: { at: [900, 1900], z: .4, pose: "relax", aim: [0, 1, .1] } } }, wrist: [lerp(1150, 545, r) + tr, lerp(1840, 1490, r) + tr * .6], from: [1440, lerp(1700, 1190, r)], ang: lerp(172, 157, r), close: lerp(.5, .1, r) + .1 * Math.abs(hz(s, 1.6)) * r };
 };
 // ================================================================ 26 A LOCK: her hand, the key; his shadow goes out
 FRAME.LOCK = (s) => {
