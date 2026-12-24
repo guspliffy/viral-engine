@@ -54,14 +54,14 @@ function low(q) {
 }
 function shot3(s, x) {
   const c = CUE[3], land = c.hoof, fl = K(s, [[0, 1], [0.95, 1], [land - 0.12, 0.45], [land, 0]]), z = s >= c.cut, near = z ? 1.95 + 0.07 * (s - c.cut) : 1 + 0.045 * (s / c.cut), br = K(s, [[0, 0], [0.5, -1], [0.62, -1], [0.95, 0.5], [1.7, -0.45], [2.4, -0.75], [3.0, -0.35], [3.5, -0.6]]), j = shake(s, 9 * hit(s, land, 0.09) + 5 * hit(s, c.roar, 0.12));
-  const hx = K(s, [[0, 520], [0.9, 525], [1.8, 540], [2.7, 505], [3.4, 520]]), press = Math.max(P(s, land - 0.02, land + 0.12), 0);
+  const hx = K(s, [[0, 520], [0.9, 525], [1.8, 540], [2.7, 545], [3.4, 560]]), press = Math.max(P(s, land - 0.02, land + 0.12), 0);
   return G(low({ who: "young", t: x.t, breath: br, fl, hole: [hx, K(s, [[0, 900], [0.5, 870], [1.1, 900], [2.4, 985], [3.4, 1010]])], bend: [lerp(560, 470, P(s, 1.4, 2.6)), 1420], swing: 9 * Math.sin(s * 3.1) * P(s, 0.6, 1.4), tip: 5 * Math.sin(s * 5), mule: { hooves: { fl: { x: 92, y: 1640 - 40 * fl, lift: 0.55 * fl, show: 0.9 * P(fl, 0.1, 0.8) }, fr: { x: 940, y: 1615 }, hl: { x: 310, y: 1215 }, hr: { x: 800, y: 1210 } } }, spark: s > land ? { fl: life(s, land, 0.25) } : undefined,
     person: { expr: "pressed", shut: 0.6 + 0.4 * press, fist: 1, shake: 0.35 }, over: RD.dustPuff({ x: 110, y: 1640, k: 1.7, u: life(s, land, 0.85), seed: 4 }) }), near, z ? [250, 1500] : [500, 1250], j[0] + (z ? 110 : 0), j[1] + (z ? -210 : 0));
 }
 function shot28(s, x) {
   const c = CUE[28], z = s >= c.cut, near = z ? 1.95 + 0.06 * (s - c.cut) : 1, u = IN(s, 0, c.drum), g = P(s, 0, c.hoof2), k = lerp(100, 170, g), my = lerp(1300, 1500, g), hk = (h, a, b, x0, y0, x1, y1) => ({ x: K(s, [[a, x0], [b, x1]]), y: K(s, [[a, y0], [b, y1]]), lift: s > a && s < b ? h * Math.sin(Math.PI * (s - a) / (b - a)) : 0, show: 0 });
   const hl = [K(s, [[0, 560], [c.hoof2, 545], [1.7, 540], [3.2, 525]]), K(s, [[0, 900], [c.hoof2, 925], [1.8, 1020], [3.2, 1030]])], j = shake(s, 8 * hit(s, c.drum, 0.08) + 8 * hit(s, c.hoof1, 0.08) + 9 * hit(s, c.hoof2, 0.1)), ring = 15 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2) * P(s, 0.9, 1.5);
-  return G(low({ who: "girl", t: x.t, breath: K(s, [[0, 0.3], [1.0, -0.9], [1.6, -0.45], [2.4, -0.8], [3.2, -0.45]]), hole: hl, bend: [600, 1450], bar: s > 0.9 ? [hl[0] - 14 + 2.6 * ring, hl[1] + 176 + 0.5 * Math.abs(ring)] : null, swing: ring, tip: 6 * Math.sin(s * 4.4),
+  return G(low({ who: "girl", t: x.t, breath: K(s, [[0, 0.3], [1.0, -0.9], [1.6, -0.45], [2.4, -0.8], [3.2, -0.45]]), hole: hl, bend: [600, 1450], bar: s > 0.9 ? [hl[0] + 34 + 2.6 * ring, hl[1] + 176 + 0.5 * Math.abs(ring)] : null, swing: ring, tip: 6 * Math.sin(s * 4.4),
     mule: { k, y: my, hooves: { fl: hk(1, 0.12, c.hoof1, 300, 1330, 92, 1640), fr: hk(1.1, 0.5, c.hoof2, 790, 1320, 935, 1600), hl: { x: lerp(400, 310, g), y: lerp(1130, 1215, g) }, hr: { x: lerp(700, 800, g), y: lerp(1130, 1210, g) } }, spark: { fl: life(s, c.hoof1, 0.25), fr: life(s, c.hoof2, 0.25) } },
     person: { shake: 0.6, shut: 0, look: z ? [0.3 + 0.35 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2), -0.8] : [0.2, -0.8], blink: 0 }, first: s < 0.62, throwT: u < 1 ? `translate(${R1(-60 * (1 - u))} ${R1(-150 * (1 - u))}) rotate(${R1(62 * (1 - u))} 880 1560)` : null,
     over: RD.dustPuff({ x: 420, y: 1600, k: 2.6, u: life(s, c.drum, 0.9), seed: 7 }) + RD.dustPuff({ x: 100, y: 1640, k: 1.5, u: life(s, c.hoof1, 0.8), seed: 4 }) + RD.dustPuff({ x: 935, y: 1608, k: 1.3, u: life(s, c.hoof2, 0.8), seed: 5 }) }), near, z ? [290, 1490] : [500, 1250], j[0] + (z ? 170 : 0), j[1] + (z ? -210 : 0));
@@ -107,7 +107,7 @@ function shot5(s, x) {
   const c = CUE[5], f = x.framing ?? "A", a = f === "A" ? c.eyes + 0.12 : f === "B" ? c.nails + 0.02 : c.teeth + 0.02, u = OUT(s, a, a + 0.15), t = x.t, q = s - (x.f0 - x.t0), j = shake(s, 5 * hit(s, a + 0.12, 0.07)), fa = 0.72 + 0.22 * Math.sin(t * 7) * Math.sin(t * 3.1);
   const view = { A: "EYES", B: "FIST", C: "LIPS" }[f], r = RD.road(view, { t, fire: { at: { A: [540, 1500], B: [640, 900], C: [560, 1420] }[f], a: fa } }), lt = { light: 1, rim: E.fireRim, rimSide: 1, dust: 0.8 };
   const p = f === "A" ? NP.eyesNear({ shut: u, t, look: [0.5, -0.5], ...lt }) : f === "B" ? NP.fistNear({ close: u, t }) : NP.lipsNear({ press: u, t, ...lt });
-  return f === "B" ? r.back + r.ground + G(p.svg, 1.38 + 0.06 * q, [600, 1010], j[0] - 20, j[1]) + r.front + r.light : G(r.back + r.ground + p.svg + r.front + r.light, 1.02 + 0.05 * q, [540, 960], j[0], j[1]);
+  return f === "B" ? r.back + r.ground + G(p.svg, 1.38 + 0.06 * q, [600, 1010], j[0] + 40, j[1]) + r.front + r.light : G(r.back + r.ground + p.svg + r.front + r.light, 1.02 + 0.05 * q, [540, 960], j[0], j[1]);
 }
 
 // ---------------------------------------------------------------- 6 = 29: the bridle at a cheek
@@ -117,7 +117,7 @@ function cheek(q) {
   const r = RD.road("CHEEK", { t: q.t, fire: { at: [600 + o[0], 1500], a }, window: q.window ?? 0 }), p = NP.cheekNear({ who: q.who, t: q.t, light: 1, rim: a > 0.15 ? E.fireRim : null, rimSide: 1, ...q.person });
   // the dust her cheek lies in: a soft bank over the lower edge
   const dy = p.at.dust[1], bank = cur([[-140, dy + 26], [60, dy + 4], [240, dy - 8], [430, dy + 6], [600, dy - 4], [820, dy + 14], [1220, dy + 4]], 1) + "V2070H-140Z", e = mix(M.earth, M.earthL, 0.25 + 0.4 * a);
-  return r.back + r.ground + (q.behind ? n?.svg ?? "" : "") + p.svg + fill(bank, mix(e, M.earthD, 0.15)) + fill(brush(560, dy + 60, 420, 34, 4, 0.5), mix(M.earthL, E.ember, 0.5 * a), 0.75 * (0.3 + a)) + fill(brush(260, dy + 150, 380, 30, 8, 0.5), M.earthD, 0.4) + fill(brush(840, dy + 210, 300, 26, 12, 0.5), M.earthD, 0.4) + [[90, 90, 20], [905, 60, 15], [760, 170, 24], [330, 215, 17]].map(([a1, b1, c1], i) => RD.pebble(a1, dy + b1, c1, i, a, 1)).join("") + (q.dust ?? "") + (q.behind ? "" : n?.svg ?? "") + (q.over ?? "") + r.front + r.light;
+  return r.back + r.ground + (q.behind ? n?.svg ?? "" : "") + p.svg + fill(bank, mix(e, M.earthD, 0.15)) + fill(brush(560, dy + 60, 420, 34, 4, 0.5), mix(M.earthL, E.ember, 0.5 * a), 0.75 * (0.3 + a)) + fill(brush(260, dy + 150, 380, 30, 8, 0.5), M.earthD, 0.4) + fill(brush(840, dy + 210, 300, 26, 12, 0.5), M.earthD, 0.4) + [[90, 90, 20], [905, 60, 15], [760, 170, 24], [330, 215, 17]].map(([a1, b1, c1], i) => RD.pebble(a1, dy + b1, c1, i, a, 1)).join("") + (q.dust ?? "") + (q.behind ? "" : n?.svg ?? "") + (q.window > 0.02 ? star(r.at.window[0], r.at.window[1], 120 * q.window) : "") + (q.over ?? "") + r.front + r.light;
 }
 function shot6(s, x) {
   const c = CUE[6], t = x.t, dn = OUT(s, 0, 0.85), sw = 16 * Math.sin((s - c.ring1) * Math.PI / 0.5) * hit(Math.max(s, c.ring1), c.ring1, 0.9), seeDrop = P(s, c.spark + 0.03, c.ring3 + 0.12), wh = P(s, c.whip, c.whip + 0.16), up = IN(s, c.off, c.off + 0.28);
@@ -128,7 +128,7 @@ function shot6(s, x) {
 }
 function shot29(s, x) {
   const c = CUE[29], t = x.t, tr = P(s, c.tear - 0.55, c.tear), lit = P(s, c.tear, c.tear + 0.12) * (1 - P(s, c.shut, c.shut + 0.08)), sn = P(s, c.ring - 0.02, c.ring + 0.16) * (1 - P(s, c.shut + 0.25, c.shut + 0.9)), cr = P(s, c.shut + 0.35, c.sob), cT = cryOn(s, c.sob), jk = cr * sobAt(cT), J = shake(s, 3 * jk);
-  return G(cheek({ who: "girl", t, off: [-30 + 40 * sn, -70 + 40 * sn - 50 * cr + 46 * jk], lag: [-22 * Math.sin((s - c.ring) * 5.2) * hit(Math.max(s, c.ring), c.ring, 0.7), 14 * jk], turn: K(s, [[0, -3], [c.ring - 0.02, -4], [c.ring + 0.14, 19], [c.shut + 0.2, 15], [c.sob, -3]]) + 5 * jk, breath: K(s, [[0, -0.5], [0.8, -0.85], [1.15, -0.9], [1.45, -0.3], [2, 0]]), seen: 0.12 * sn, cry: cr, cryT: cT, bend: sn > 0.02 ? L2([600, 1300], [520, 1180], sn) : null, swing: 13 * Math.sin((s - c.ring) * 5.2) * hit(Math.max(s, c.ring), c.ring, 0.8) + 8 * jk, tip: 5 * Math.sin(s * 5),
+  return G(cheek({ who: "girl", t, off: [-30 + 40 * sn, -70 + 40 * sn - 50 * cr + 46 * jk], lag: [-22 * Math.sin((s - c.ring) * 5.2) * hit(Math.max(s, c.ring), c.ring, 0.7), 14 * jk], turn: K(s, [[0, -3], [c.ring - 0.02, -4], [c.ring + 0.14, 19], [c.shut + 0.2, 15], [c.sob, -3]]) + 5 * jk, breath: K(s, [[0, -0.5], [0.8, -0.85], [1.15, -0.9], [1.45, -0.72], [2, -0.35], [2.8, -0.55], [3.6, -0.3]]), seen: 0.05 * sn, cry: cr, cryT: cT, bend: sn > 0.02 ? L2([600, 1300], [520, 1180], sn) : null, swing: 13 * Math.sin((s - c.ring) * 5.2) * hit(Math.max(s, c.ring), c.ring, 0.8) + 8 * jk, tip: 5 * Math.sin(s * 5),
     person: { shut: OUT(s, c.shut - 0.08, c.shut + 0.04), tear: Math.max(0.35 * tr, P(s, c.shut, c.shut + 0.8)), tearSpark: lit, look: L2([0.3, -0.7], [0.5, -0.9], sn), shake: 0.5 } }), 1 + 0.035 * s / 3.6, [500, 1200], J[0], J[1]);
 }
 
@@ -202,14 +202,14 @@ function shot19(s, x) {
   const m = walk ? muleShot("SHOULDER", { k: 26 - 2 * P(s, 0, c.stop), view: "back", gait: "walk", phase: s * 0.9, t, breath: 0.2 }) : s < c.go ? muleShot("SHOULDER", { k: 26 - 2 * (1 - P(s, c.go - 0.2, c.go)), turn: s < c.turned ? u : 1, t, breath: K(s, [[c.stop, 0], [c.turn, -1], [c.turned, 0.4], [c.go, -1]]), seen: 0.6 * P(s, c.turned, c.go) }) : muleShot("SHOULDER", { k, gait: "gallop", phase: 2.4 * (s - c.go), t, seen: 0.55, breath: 0.8 }); void back;
   const at0 = m.light.at ?? [680, 760], a = clamp(0.4 + 0.6 * m.light.a), gy = lerp(790, 1750, clamp((1 / 26 - 1 / k) / (1 / 26 - 1 / 260))), r = RD.road("SHOULDER", { t, fire: { at: [at0[0], Math.min(gy, 1800)], a, r: 60 + 7 * Math.min(k, 120) }, bars: 0.9 * go }), J = shake(s, 26 * go * go + 3 * hit(s, c.stop, 0.08)), pull = P(s, c.go + 0.1, d);
   const b = NP.backOver({ t, turn: 4 * Math.sin(s * 2), rim: E.fireRim, rimSide: 1, dark: 0.7, shake: 0.2 + 0.6 * go, x: V.SHOULDER.people.young[0] - 20 * pull, wind: -0.3 * pull });
-  return G(r.back + r.ground + m.svg + r.front + RD.dustPuff({ x: lerp(680, 620, go), y: gy + 10, k: k / 42, u: go > 0 ? (go * 3) % 1 : 0, seed: 4 }) + b.svg + r.light, 1.03, [600, 800], J[0], J[1]);
+  return G(r.back + r.ground + RD.dustPuff({ x: lerp(680, 620, go), y: gy + 10, k: k / 42, u: go > 0 ? (go * 3) % 1 : 0, seed: 4 }) + m.svg + r.front + b.svg + r.light, 1.03, [600, 800], J[0], J[1]);
 }
 
 // ---------------------------------------------------------------- 20: the grip
 function shot20(s, x) {
   const c = CUE[20], t = x.t;
   if (s < c.cut) {
-    const cl = c.hand, sg = s < cl - 0.12 ? ["reach", P(s, 0.05, cl - 0.12)] : ["close", clamp((s - cl + 0.12) / 0.2)], bar = [560 + 14 * Math.sin(s * 9) * (1 - P(s, 0.6, 0.8)), 1000 + 10 * Math.sin(s * 7)], J = shake(s, 6 + 18 * hit(s, cl, 0.12)), gl = P(s, 0.35, cl), n = muleShot("GRIPA", { bar, bAng: 0, t, breath: K(s, [[0, 0.7], [cl, 1]]), seen: 0.25 + 0.5 * hit(s, cl, 0.3), hot: 1, swing: 6 * Math.sin(s * 8) }), r = RD.road("GRIPA", { t, fire: { at: [820, 1100], a: 0.9 } });
+    const cl = c.hand, sg = s < cl - 0.12 ? ["reach", 0.3 + 0.7 * P(s, 0, cl - 0.12)] : ["close", clamp((s - cl + 0.12) / 0.2)], bar = [560 + 14 * Math.sin(s * 9) * (1 - P(s, 0.6, 0.8)), 1000 + 10 * Math.sin(s * 7)], J = shake(s, 6 + 18 * hit(s, cl, 0.12)), gl = P(s, 0.35, cl), n = muleShot("GRIPA", { bar, bAng: 0, t, breath: K(s, [[0, 0.7], [cl, 1]]), seen: 0.25 + 0.5 * hit(s, cl, 0.3), hot: 1, swing: 6 * Math.sin(s * 8) }), r = RD.road("GRIPA", { t, fire: { at: [820, 1100], a: 0.9 } });
     const h = NP.gripHand({ stage: sg[0], u: sg[1], x: bar[0], y: bar[1], glow: 0.25 + 0.75 * gl, t }), tongues = s > cl ? licks([bar[0] - 10, bar[1] - 40], 300, t, OUT(s, cl, cl + 0.1)) : "";
     return G(r.back + r.ground + n.svg + h.svg + tongues + RD.sparks({ x: bar[0], y: bar[1], k: 3, u: life(s, cl, 0.35), seed: 4 }) + r.front + r.light, 1.02 + 0.05 * s / c.cut, [560, 1000], J[0], J[1]);
   }
