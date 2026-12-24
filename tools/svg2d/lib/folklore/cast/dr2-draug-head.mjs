@@ -81,17 +81,17 @@ export function mussel(c, A, B, q, o = {}) {
     s += fill(cat([...lu, ...[...ll].reverse().slice(1, -1)], true, .45), mix(C("shellDD"), E.seaD, .22 * q));
     if (lod < 2) {
       s += fill("M" + [...lu.map(P), ...LIP.map(([a, b], i) => P(T(a, b + q * .76 * GAPE[i]))).reverse()].join("L") + "Z", mix(C("lipS"), C("shellV"), .5), .75);   // the pearly inside of the upper valve
-      const fr = [], n = lod ? 7 : 13, mid = (a) => -.5 * (1 - a * a) - .08 * (1 - Math.abs(a)) + .3 * q * (1 - Math.abs(a)); for (let i = 0; i <= n; i++) { const u = i / n, a = lerp(-.74, .86, u), e = Math.sin(Math.PI * clamp(u * .9 + .07)); fr.push(T(a, mid(a) + (i % 2 ? .36 : .25) * e * q)); } for (let i = n; i >= 0; i--) { const u = i / n, a = lerp(-.74, .86, u), e = Math.sin(Math.PI * clamp(u * .9 + .07)); fr.push(T(a, mid(a) - (i % 2 ? .4 : .3) * e * q)); }
-      const fl = mix(C("flesh"), C("dskinS"), .18 + .4 * (1 - (o.tone ?? .5)) * .6 + .3 * (o.deep ?? 0));
+      const fr = [], n = lod ? 7 : 13, mid = (a) => -.5 * (1 - a * a) - .08 * (1 - Math.abs(a)) + .3 * q * (1 - Math.abs(a)); for (let i = 0; i <= n; i++) { const u = i / n, a = lerp(-.74, .86, u), e = Math.sin(Math.PI * clamp(u * .9 + .07)); fr.push(T(a, mid(a) + (i % 2 ? .5 : .4) * e * q)); } for (let i = n; i >= 0; i--) { const u = i / n, a = lerp(-.74, .86, u), e = Math.sin(Math.PI * clamp(u * .9 + .07)); fr.push(T(a, mid(a) - (i % 2 ? .56 : .46) * e * q)); }
+      const fl = mix(C("flesh"), C("dskinS"), .04 + .14 * (1 - (o.tone ?? .5)) + .2 * (o.deep ?? 0));
       s += both(soft(fr), mix(fl, C("shellDD"), .35 * (o.deep ?? 0)), w * .9, C("fleshD"));
-      s += fill(soft([T(-.6, mid(-.6)), T(-.15, mid(-.15) - .12 * q), T(.4, mid(.4) - .12 * q), T(.78, mid(.78)), T(.45, mid(.45) - .34 * q), T(-.1, mid(-.1) - .33 * q)]), C("fleshD"), .7);
+      s += fill(soft([T(-.6, mid(-.6)), T(-.15, mid(-.15) - .12 * q), T(.4, mid(.4) - .12 * q), T(.78, mid(.78)), T(.45, mid(.45) - .5 * q), T(-.1, mid(-.1) - .5 * q)]), C("fleshD"), .7);
       s += line(cat([T(-.56, mid(-.56) + .1 * q), T(-.1, mid(-.1) + .2 * q), T(.5, mid(.5) + .19 * q)], false), mix(C("fleshL"), C("rimDL"), .25), Math.max(1, w * .95), 1 - .5 * (o.deep ?? 0));
     } else s += fill(cat([T(-.6, -.36 + .2 * q), T(0, -.5 + .75 * q), T(.6, -.4 + .7 * q), T(.85, -.1 + .1 * q), T(.5, -.52), T(-.1, -.55)]), C("flesh"));
     // ONE spark, deep in the flesh, turned to whoever made the sound: a splinter of light, never a round pupil
-    const lk = o.look ?? [0, 0], r = Math.min(Math.hypot(...B) * .25, sz * .15) * sm(.3, .9, q), c0 = T(.2, -.24 + .04 * q), b2 = [c0[0] + lk[0] * sz * .2, c0[1] + lk[1] * sz * .1];
+    const lk = o.look ?? [0, 0], r = Math.min(Math.hypot(...B) * .2, sz * .115) * sm(.3, .9, q), c0 = T(.3, -.2 + .06 * q), b2 = [c0[0] + lk[0] * sz * .2, c0[1] + lk[1] * sz * .1];
     if (r > .4) { const ux = A[0] / sz, uy = A[1] / sz, st = (f, g) => { const v = []; [[1.7, .1], [.5, .62], [-.5, .5], [-1.5, -.1], [-.4, -.6], [.6, -.5]].forEach(([x, y]) => v.push([b2[0] + (ux * x - uy * y) * r * f + g, b2[1] + (uy * x + ux * y) * r * f])); return poly(v); };
       s += `<path d="${st(1.75, 0)}" fill="${E.seaD}"/><path d="${st(.95, 0)}" fill="${E.seaCore}" stroke="${E.sea}" stroke-width="${f1(r * .75)}"/>`;
-      if (o.gid) light += `<circle cx="${f1(b2[0])}" cy="${f1(b2[1])}" r="${f1(r * 5)}" fill="url(#${o.gid})"${q < .98 ? ` opacity="${f1(q * 10) / 10}"` : ""}/>`; }
+      if (o.gid) light += `<circle cx="${f1(b2[0])}" cy="${f1(b2[1])}" r="${f1(r * 4.4)}" fill="url(#${o.gid})"${q < .98 ? ` opacity="${f1(q * 10) / 10}"` : ""}/>`; }
     o.spark?.push([b2[0], b2[1], q]);
   }
   // the upper valve over it: growth rings from the hinge, violet sheen, wet highlight, pale lip
@@ -103,9 +103,9 @@ export function mussel(c, A, B, q, o = {}) {
     s += fill(soft([sc(upO[2], .62), sc(upO[3], .78), sc(upO[4], .82), sc(upO[4], .66), sc(l2(upO[3], lu[2], .22), .62), sc(l2(upO[2], lu[1], .2), .55)]), hi, .75);   // wet light
     if (lod < 1 && sz > 40 && q < .5) s += line(cat([sc(upO[2], .84), sc(upO[3], .9)], false), C("lipS"), w * 1.1, .95);
   } else s += line(cat([sc(upO[2], .7), sc(upO[3], .8), sc(upO[4], .74)], false), hi, w * 1.4, .9);
-  const lip = mix(C("lipS"), E.sea, .5 * g);
+  const lip = mix(C("lipS"), E.sea, .22 * g);
   s += line(cat(lu, false) + (q > .02 ? cat(ll, false) : ""), q > .02 ? lip : mix(lip, base, .3), w * 1.05);
-  if (g > .05 && sz > 44) s += line(soft(rim.slice(0, 5), false), E.seaM, w * 1.1, .8 * g);
+  if (g > .05 && sz > 44) s += line(soft(rim.slice(0, 5), false), E.seaM, w * .9, .4 * g);
   return { svg: s, light };
 }
 
@@ -113,8 +113,10 @@ export function mussel(c, A, B, q, o = {}) {
 const EX = .455, EY = .53, EZ = .43, CZ = -.07;
 const LEAVES = (() => {
   const L = [], h = (i, s) => hash(i * 7.31 + s * 13.7);
-  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: 1.05 + .72 * h(i, 3) ** 1.4, w: .17 + .12 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, bl: i % 5 === 2, dr: (h(i, 14) - .5) * .5 }); }
-  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: 1.0 + .56 * h(i, 7) + (i % 4 === 0 ? .2 : 0), w: .17 + .11 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, bl: i % 3 === 1, dr: (h(i, 15) - .5) * .4 }); }
+  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .15 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .16 + .3 * h(i, 30), mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
+  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .16 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1, bl: i === 4, dr: (h(i, 15) - .5) * .4 }); }
+  for (const [lon, th, len, w, sd, fan, mus] of [[172, 14, 1.5, .24, 150, 0, 1], [191, 6, 1.08, .2, 151, .05, 0], [204, 17, 1.72, .17, 152, .1, 0], [158, 10, .96, .19, 153, .12, 1]]) L.push({ lon, th, len, w, seed: sd, lod: sd % 2 ? 1 : 2, dr: (h(sd, 14) - .5) * .5, fan, mus });
+  for (const [lon, th, len, w, sd, dr, mus] of [[-5, 16, 1.2, .25, 160, .5, 1], [9, 10, 1.52, .19, 161, -.4, 0], [-22, 20, 1.02, .2, 163, .2, 1]]) L.push({ lon, th, len, w, seed: sd, cur: true, lod: sd % 2 ? 1 : 2, dr, fan: 0, mus });
   for (let i = 0; i < 7; i++) { const lon = i * 51.4 + 11; L.push({ lon, th: 3 + 10 * h(i, 9), len: 1.25 + .6 * h(i, 10), w: .022 + .014 * h(i, 11), seed: 70 + i, cur: lon < 54 || lon > 306, lod: 1, str: true, dr: (h(i, 16) - .5) * .8 }); }
   for (let i = 0; i < 6; i++) { const lon = -70 + 27 * i + 10 * h(i, 12); L.push({ lon, th: 2, len: .7 + .34 * h(i, 13), w: .056, seed: 90 + i, cur: Math.abs(lon) < 54, lod: 1, stalk: true, dr: (h(i, 17) - .5) * .9 }); }
   for (let i = 0; i < 9; i++) L.push({ lon: -52 + 13 * i, p: 1, len: .34 + .3 * h(i, 18) + (i === 3 ? .2 : 0), w: .11 + .06 * h(i, 19), seed: 110 + i, lod: i % 2 ? 1 : 2, beard: true, dr: (h(i, 20) - .5) * .5 });
@@ -128,11 +130,11 @@ const N3 = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l,
 // a leaf lies on the bundle, leaves it where the bundle turns under, then hangs by its own weight; everything below follows later (chain)
 function drape(l, R, o, N) {
   const lo = l.lon2 * D, th = l.th * D, g = R.inv([0, 1, 0]), pts = [], ds = l.len * (o.len ?? 1) / N; let p = l.beard ? [.3 * Math.sin(lo) * 1.1, .4 + .06 * Math.cos(lo * 2), .3 * Math.cos(lo) + .02] : [EX * Math.sin(th) * Math.sin(lo), -EY * Math.cos(th), EZ * Math.sin(th) * Math.cos(lo)], on = !l.beard, h = 0;
-  const m0 = [Math.sin(lo), 0, Math.cos(lo)], gap = 1 + .05 * (hash(l.seed) - .3);
+  const m0 = [Math.sin(lo), 0, Math.cos(lo)], gap0 = .2 * (hash(l.seed * 1.7) - .22);
   for (let i = 0; i <= N; i++) {
-    const n = N3([p[0] / EX ** 2, p[1] / EY ** 2, p[2] / EZ ** 2]), q = R.f([p[0] * gap, p[1] * gap, p[2] * gap + CZ]), nz = R.f(n)[2];
+    const gap = 1 + gap0 * clamp(.35 - p[1] * 1.6, 0, 1), n = N3([p[0] / EX ** 2, p[1] / EY ** 2, p[2] / EZ ** 2]), q = R.f([p[0] * gap, p[1] * gap, p[2] * gap + CZ]), nz = R.f(n)[2];
     const sw = (typeof o.sway === "function" ? o.sway(h * .28) : o.sway ?? 0) * .3 * h ** 1.2 + .022 * h * Math.sin((o.t ?? 0) * 1.25 - h * 2.4 + l.seed * 1.7) + (l.dr ?? 0) * h * .42 + .02 * Math.sin(h * 9 + l.seed) * Math.min(1, h * 4);
-    pts.push([q[0] + sw + (o.fan ?? 0) * h * Math.sign(q[0]) * Math.min(1, Math.abs(q[0]) * 3), q[1], q[2], on ? nz : lerp(nz, 1, Math.min(1, h * 3)), h]);
+    pts.push([q[0] + sw + ((o.fan ?? 0) + (l.fan ?? 0)) * h * Math.sign(q[0]) * Math.min(1, Math.abs(q[0]) * 2.4), q[1], q[2], on ? nz : lerp(nz, 1, Math.min(1, h * 3)), h]);
     if (on && dot(g, n) > .1 && i > 2) on = false;
     if (on) { let me = [m0[0], 0, m0[2]]; const k = dot(me, n); me = N3([me[0] - n[0] * k, me[1] - n[1] * k, me[2] - n[2] * k]); if (p[1] > 0) me = N3([-n[0] * n[1] * .01, 1, 0].map((v, j) => v - n[j] * dot([0, 1, 0], n)));
       const gt = [g[0] - n[0] * dot(g, n), g[1] - n[1] * dot(g, n), g[2] - n[2] * dot(g, n)], gl = Math.hypot(...gt), gu = N3(gt), w = sm(0, .55, i / N) * clamp(gl * 1.6) * clamp(.55 + dot(me, gu)), d = N3([lerp(me[0], gu[0], w), lerp(me[1], gu[1], w), lerp(me[2], gu[2], w)]);
@@ -155,19 +157,19 @@ export function kelpLeaf(S, w, o) {
   const side = o.side ?? 1, X = side > 0 ? R : L; s += fill(soft([...mid.slice(1), ...X.slice(1).reverse()]), dk, .92);
   if (o.stalk) { s += line(soft((side > 0 ? L : R).map((p, i) => l2(p, mid[i], .4)).slice(1), false), hi, lw * .8, .9); let r = ""; for (let i = 3; i < N - 1; i += 3) r += "M" + P(L[i]) + "Q" + P(add(mid[i], [ex * .5, ey * .5])) + " " + P(R[i]); return s + line(r, E.ink, lw * .4, .7); }
   if (lod < 2) { s += line(soft(mid.slice(0, N), false), mix(hi, base, .2), lw * .62);
-    if (lod < 1) { let r = "", g = ""; for (let i = 2; i < N; i++) { const j = hash(seed * 11 + i); if (j > .3) r += "M" + P(l2(mid[i], L[i], .18)) + "Q" + P(l2(mid[Math.min(N, i + 1)], L[i], .5)) + " " + P(l2(mid[i], L[i], .85)); if (j < .62) r += "M" + P(l2(mid[i], R[i], .2)) + "Q" + P(l2(mid[Math.min(N, i + 1)], R[i], .5)) + " " + P(l2(mid[i], R[i], .8));
-        if (hash(seed * 5 + i * 3) > .84 && i < N - 3 && i > 3) { const q = side > 0 ? L : R; g += soft([0, 1, 2, 3].map((j) => l2(q[i + j], mid[i + j], .3 + .1 * Math.sin(j))), false); i += 2; } }
-      s += line(r, dk === base ? E.ink : mix(dk, E.ink, .3), lw * .42, .85) + line(g, mix(C("rimDL"), C("kelpL"), .35), lw * .9, .75);
+    if (lod < 1) { let r = "", g = ""; for (let i = 2; i < N; i++) { const j = hash(seed * 11 + i); if (j > .62) r += "M" + P(l2(mid[i], L[i], .18)) + "Q" + P(l2(mid[Math.min(N, i + 1)], L[i], .5)) + " " + P(l2(mid[i], L[i], .85)); if (j < .4) r += "M" + P(l2(mid[i], R[i], .2)) + "Q" + P(l2(mid[Math.min(N, i + 1)], R[i], .5)) + " " + P(l2(mid[i], R[i], .8));
+        if (hash(seed * 5 + i * 3) > .9 && i < N - 3 && i > 3) { const q = side > 0 ? L : R; g += soft([0, 1, 2, 3].map((j) => l2(q[i + j], mid[i + j], .3 + .1 * Math.sin(j))), false); i += 2; } }
+      s += line(r, dk === base ? E.ink : mix(dk, E.ink, .3), lw * .42, .85) + line(g, mix(C("rimDL"), C("kelpL"), .5), lw * .85, .7);
       const hN = Math.floor(5 + hash(seed * 3) * (N - 8)), hp = l2(mid[hN], (side > 0 ? L : R)[hN], .5); if (hash(seed * 17) > .45) s += `<ellipse cx="${f1(hp[0])}" cy="${f1(hp[1])}" rx="${f1(w * k * .07)}" ry="${f1(w * k * .13)}" fill="${E.ink}"/>`; } }
-  if (o.bl) for (const i of N > 14 ? [6, 9, 12, 15] : [4, 7, 10]) if (i < N) for (const q of [L, R]) { const c = l2(mid[i], q[i], .62), r = w * k * (.2 + .06 * hash(seed + i)); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * .8)}" ry="${f1(r)}" fill="${C("stalk")}" stroke="${E.ink}" stroke-width="${f1(lw * .6)}"/>` + (lod < 2 ? `<path d="M${f1(c[0] - r * .35)},${f1(c[1] - r * .3)}l${f1(r * .1)},${f1(-r * .25)}" stroke="${C("rimDL")}" stroke-width="${f1(lw * .7)}"/>` : ""); }
+  if (o.bl) for (const i of N > 14 ? [6, 9, 12, 15] : [4, 7, 10]) if (i < N) for (const q of [L, R]) { const c = l2(mid[i], q[i], .62), r = w * k * (.13 + .05 * hash(seed + i)); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * .8)}" ry="${f1(r)}" fill="${C("stalk")}" stroke="${E.ink}" stroke-width="${f1(lw * .6)}"/>` + (lod < 2 ? `<path d="M${f1(c[0] - r * .35)},${f1(c[1] - r * .3)}l${f1(r * .1)},${f1(-r * .25)}" stroke="${C("rimDL")}" stroke-width="${f1(lw * .7)}"/>` : ""); }
   if (!o.rim && lod < 2 && !o.stalk) s += line(soft((side > 0 ? L : R).slice(2, N - 1).map((p, i) => l2(p, mid[i + 2], .07)), false), hi, lw * .55, .8);
   if (o.rim) s += line(soft((o.rim > 0 ? L : R).slice(1, N - 1), false), C("rimD"), lw * .7, .9);
   return s;
 }
 // the root knot on the crown: a gripping hold of thick crooked roots
 function rootKnot(R, X, k, C, lw, lod) {
-  const T = (th, lo, g) => { const a = th * D, q = R.f([EX * g * Math.sin(a) * Math.sin(lo * D), -EY * g * Math.cos(a), EZ * g * Math.sin(a) * Math.cos(lo * D) + CZ]); return [X[0] + q[0] * k, X[1] + q[1] * k, q[2]]; }; let s = ""; const items = [], n = lod === 2 ? 5 : lod ? 9 : 17;
-  for (let i = 0; i < n; i++) { const lo = i * 137.5 + 20 * hash(i), L = 24 + 26 * hash(i + 4), b = (hash(i * 3 + 2) - .5) * 46, pts = []; for (let j = 0; j <= 6; j++) { const u = j / 6; pts.push(T(2 + L * u, lo + b * u * u + 13 * Math.sin(u * 6 + i * 2) * u, 1.09 + .035 * Math.sin(u * 5 + i) - .06 * u)); } items.push({ z: pts[4][2], pts, i }); }
+  const T = (th, lo, g) => { const a = th * D, u = Math.sin(a) * Math.sin(lo * D), v = Math.cos(a), w = Math.sin(a) * Math.cos(lo * D), q = R.f([EX * g * (u * .94 + v * .34), -EY * g * (v * .94 - u * .34), EZ * g * w + CZ]); return [X[0] + q[0] * k, X[1] + q[1] * k, q[2]]; }; let s = ""; const items = [], n = lod === 2 ? 5 : lod ? 9 : 17;
+  for (let i = 0; i < n; i++) { const lo = i * 137.5 + 20 * hash(i), L = 16 + 40 * hash(i + 4) ** 1.6, b = (hash(i * 3 + 2) - .5) * 46, pts = []; for (let j = 0; j <= 6; j++) { const u = j / 6; pts.push(T(2 + L * u, lo + b * u * u + 13 * Math.sin(u * 6 + i * 2) * u, 1.09 + .035 * Math.sin(u * 5 + i) - .06 * u)); } items.push({ z: pts[4][2], pts, i }); }
   items.sort((a, b) => a.z - b.z); const c = T(0, 0, 1.08), one = ({ pts, i }) => { const w0 = (.05 + .03 * hash(i + 8)) * k * (lod ? 1.25 : 1), t = tube(pts, (u) => w0 * .5 * (1.25 - .8 * u + .2 * Math.sin(u * 11 + i))), d = soft([...t.L, [pts[6][0] * 1.4 - pts[5][0] * .4, pts[6][1] * 1.4 - pts[5][1] * .4], ...t.R.reverse()]); sil(d); return both(d, i % 3 ? mix(C("stalkD"), C("kelpD"), .35) : C("stalk"), lw) + (lod < 2 ? line(soft(t.L.map((p, j) => l2(p, pts[j], .5)).slice(0, 6), false), i % 3 ? C("stalk") : C("stalkL"), lw * .7, .85) : ""); };
   const lump = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI, r = k * (.07 + .025 * hash(i + 60)); lump.push([c[0] + Math.cos(a) * r * 1.2, c[1] + Math.sin(a) * r * .8]); } const ld = soft(lump); sil(ld);
   const bk = items.filter((q) => q.z < 0), fr = items.filter((q) => q.z >= 0);
@@ -187,7 +189,9 @@ export function draugHead(o = {}) {
     const pts = drape(l, R, { ...o, t, len: (o.hang ?? 1) }, N).map((p) => [x + p[0] * k, y + p[1] * k, p[2], p[3], p[4]]), z = (pts[Math.floor(N * .45)][2] + pts[Math.floor(N * .7)][2]) / 2 + (l.str ? .03 : 0) + (l.stalk ? .05 : 0) + (l.brow ? .12 : 0); all.push({ l, pts, z }); }
   all.sort((a, b) => a.z - b.z);
   let xl = 0, xr = 0; all.forEach((a, i) => { if (a.l.stalk || a.l.str || a.l.beard || a.l.brow || a.z < -.25) return; const q = a.pts[Math.floor(N * .6)][0]; if (!xl || q < xl[0]) xl = [q, i]; if (!xr || q > xr[0]) xr = [q, i]; }); if (xl) all[xl[1]].rim = -1; if (xr) all[xr[1]].rim = 1;
-  const one = ({ l, pts, z, rim }) => { const ex = (pts[N][0] - x) / k; return kelpLeaf(pts, l.w * (lod === 2 ? 1.6 : lod === 1 && !l.str && !l.stalk ? 1.3 : 1), { C, seed: l.seed + seed * 100, k, lw, lod: z < -.12 && lod < 2 ? (Math.abs(ex) < .3 && part > .5 && facing > .6 ? 2 : 1) : lod, lift: clamp(.42 + z * .9 + .62 * (hash(l.seed * 9) - .5)), side: ex > 0 ? 1 : -1, str: l.str, stalk: l.stalk, bl: l.bl && lod < 2, rim: rim ?? 0 }); };
+  const one = ({ l, pts, z, rim }) => { const ex = (pts[N][0] - x) / k; return ((q) => l.mus && lod < 2 && z > -.2 ? q + tuft(l, pts) : q)(kelpLeaf(pts, l.w * (lod === 2 ? 1.6 : lod === 1 && !l.str && !l.stalk ? 1.3 : 1), { C, seed: l.seed + seed * 100, k, lw, lod: z < -.12 && lod < 2 ? (Math.abs(ex) < .3 && part > .5 && facing > .6 ? 2 : 1) : lod, lift: clamp(.42 + z * .9 + .62 * (hash(l.seed * 9) - .5)), side: ex > 0 ? 1 : -1, str: l.str, stalk: l.stalk, bl: l.bl && lod < 2, rim: rim ?? 0 })); };
+  // small shut mussels that have grown on the leaves
+  const tuft = (l, pts) => { let q = ""; for (const [u, n] of [[.34, 2], [.62, 3]]) { const i = Math.round(u * N), p = pts[i], g = dirOf(pts[i - 1], pts[Math.min(N, i + 1)]); for (let j = 0; j < n; j++) { const r = k * (.034 + .02 * hash(l.seed + j)), a = g + (hash(l.seed * 3 + j + i) - .5) * 100, c = [p[0] + (j - (n - 1) / 2) * k * .042, p[1] + (hash(l.seed + j * 5) - .5) * k * .06], A = pol([0, 0], a, r), B = pol([0, 0], a + 90, r * .56); q += mussel(c, A, B, 0, { C, tone: hash(j + l.seed), w: lw * .6, lod: 1 }).svg; } } return q; };
   const knot = rootKnot(R, X, k, C, lw, lod);
   // ---- the dark inside
   const core = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a); core.push([x + c * k * .44 + R.f([0, 0, CZ])[0] * k, y + (s > 0 ? s * .47 : s * .5) * k + R.f([0, 0, CZ])[1] * k]); }
