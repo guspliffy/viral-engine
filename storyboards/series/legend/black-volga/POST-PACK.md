@@ -1,6 +1,6 @@
 # What time is it?: post pack
-- Title: Never tell him what time it is
-- Caption line 1: Never tell him what time it is. ⌚ In Eastern Europe, they still talk about the black car with the curtains.
+- Title: Never tell him the time
+- Caption line 1: Never tell him the time. ⌚ In Eastern Europe, they still talk about the black car with the curtains.
 - Caption line 2: What should the boy say?
 - Hashtags: #folklore #animation #blackvolga
 - Poll: The window rolls down. "What time is it?" / I look at my watch / I say: God's time

@@ -4,7 +4,7 @@ WATCH: `/mnt/project-files/videos/folklore-legend/black-volga/final/what-time-is
 Cover: `cover/what-time-is-it-cover-9x16.jpg` in the same project folder, painted whole by Google's tool, third picture: his arm fills the picture, three watch dials say WHAT / TIME / IS IT?. Small flaws: faint nails and finger lines on his hand.
 
 ## Gates
-- limbgate PASS (36 findings, all looked at and meant), framecheck PASS (942 samples, 0 warnings), purecheck PASS (189 frames), contact, sound and opening check without a finding.
+- limbgate PASS (38 findings, all looked at and meant), framecheck PASS (942 samples, 0 warnings), purecheck PASS (189 frames), contact, sound and opening check without a finding.
 - precheck on the finished film: 89 notes, no fault; the biggest pose jumps looked at, all meant (minute hand, wheel, fast camera moves, his hand letting go).
 - Render: 2826 of 2826 frames (one part drawn again: in 26 her hand jumped from the lid to the key); every second frame compared with a new drawing, none broken.
 - Mix: -14 LUFS, posted file -14.3 LUFS, peak -1.7 dBFS; every line 7.5 dB or more over the rest; 24 main effects within 25 ms of their picture. Real silence in 13, 24, 25 and before the ending question.

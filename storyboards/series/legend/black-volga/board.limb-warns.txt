@@ -25,3 +25,5 @@ intended S25 HAND_EDGE driver.R  his hand goes back into the dark, out of the pi
 intended S28b HAND_EDGE lena.big  close-up: the boy's palm carries the watch
 intended S29 ARM_SHORT old.R  1.89 against 1.9, the arm hangs straight down in the sleeve
 intended S08a ARM_POP * she comes round the corner running, close to the camera
+intended S26 ARM_POP lena.twoR a quick reach from the lid to the key, 0.4 s
+intended S26 HAND_POP lena.big the same quick reach from the lid to the key
