@@ -50,7 +50,7 @@ PIC["21A"] = ({ t, turn, push, eyes }) => {
 // ================================================================ 21B: "opened": the faces, shut for a breath, then all eyes at once
 STATE["21B"] = (t, x) => { const b = t - x.f0; return { t, b, eyes: clamp((b - 0.17) * 30 / 2.5), push: b / (x.f1 - x.f0) }; };
 PIC["21B"] = ({ t, eyes, push }) => {
-  const cam = { ...DP.CAM.WALL, x: 0.6, z: lerp(16.55, 16.75, push), h: 1.55, hy: 1400, f: 1400 }, S = Y.yard(cam, t, { snow: 0.3 }), L = D.lidWall(cam, t, { u: 1 }), R = D.wallRow(t, { cam, turn: 1, eyes, look: [0, 0.8], pitch: 0.6, st: { elev: -8 } });
+  const cam = { ...DP.CAM.WALL, x: 0.6, z: lerp(16.55, 16.75, push), h: 1.55, hy: 1400, f: 1400 }, S = Y.yard(cam, t, { snow: 0.3 }), L = D.lidWall(cam, t, { u: 1 }), R = D.wallRow(t, { cam, turn: 1, eyes, look: [0, 0.8], pitch: 0.52, st: { elev: -8 } });
   return thin(S.back + S.mid + L.all, 0.9) + thin(R.all, 0.6) + S.front + S.light;
 };
 // ================================================================ 21C: three heads right over us, looking down at the child; one step
@@ -89,12 +89,13 @@ PIC["23B"] = ({ t, to, nod, push }) => {
   return S.back + S.mid + S.light + g(DP.push(1 + 0.05 * push, [420, 800]), C.all + W.svg + K.svg) + S.front;
 };
 // ================================================================ 27: the last lid; a spoon of porridge
-STATE[27] = (t, x) => { const a = say(x, "L22", "so", 1.8), e = say(x, "L22", "lids", 5) + 0.1; return { t, s: x.s, u: keys([[a - 0.2, 0], [e, 1, (u) => u]], x.s), spoon: x.s - (e - 1.5), see: soft(0.25, 0.5, x.s) * (1 - soft(a - 0.6, a - 0.3, x.s)), back: soft(0.8, x.d, x.s) }; };
+STATE[27] = (t, x) => { const a = say(x, "L22", "so", 1.8), e = say(x, "L22", "lids", 5) + 0.1; return { t, s: x.s, u: keys([[a - 0.2, 0], [e, 1, (u) => u]], x.s), spoon: x.s - (e - 0.95), drop: x.s - e - 0.06, see: soft(0.25, 0.5, x.s) * (1 - soft(a - 0.6, a - 0.3, x.s)), back: soft(0.8, x.d, x.s) }; };
 const CAM27 = { world: "yard", x: 2.5, z: 19.75, h: 1.55, head: -150, f: 1300, hy: 760 };
-PIC[27] = ({ t, s, u, see, spoon, back }) => {
-  const e = smooth(u), cam = mixCam({ ...CAM27, f: 1560, hy: 740 }, CAM27, back), S = Y.yard(cam, t, { lids: (i) => i < 12, bare: (i) => i === 12, graves: (i) => (i === 12 ? 0.6 * (1 - e) : 0), skipFree: true, kelpOn: 0.5 }), sl = DX.sledge({ cam, x: 2.3, z: 16.0, yaw: 80 }), L = D.lidOnGrave(cam, 12, { slide: 0.8 * (1 - e) });
-  V.u = u; V.fa = see > 0 ? { look: [see, 0.1], expr: { from: "decided", to: "relief", u: see } } : {}; const O = put(mk("push27", () => N.pushLid({ a: olaV(), u: () => V.u, way: 0.8 / HH, steps: 4, lid: [0, 1.35, 1.35], face: fa })), s, cam, 2.35, 17.6, 120), W = put(mk("spoon27", () => N.spoonGrave({ a: livShoe(), lay: 1.4 })), Math.max(0, spoon), cam, 0.25, 16.75, 30);
-  return S.back + S.mid + sl.back + sl.front + Y.shadowUnder(cam, 0.25, 16.75, 0.5) + W.svg + L.all + Y.shadowUnder(cam, 2.35 - 0.8 * e, 17.6, 0.6) + O.svg + S.front + S.light;
+PIC[27] = ({ t, s, u, see, spoon, back, drop }) => {
+  const e = smooth(u), cam = mixCam({ ...CAM27, x: 2.75, z: 19.85, head: -155, f: 1270, hy: 780 }, CAM27, back), S = Y.yard(cam, t, { lids: (i) => i < 12, bare: (i) => i === 12, graves: (i) => (i === 12 ? 0.6 * (1 - e) : 0), skipFree: true, kelpOn: 0.5 }), sl = DX.sledge({ cam, x: 2.3, z: 16.0, yaw: 80 }), lift = 0.27 * (1 - clamp(drop / 0.12) ** 2), foot = 1.32 + 0.8 * (1 - e), L = D.lid({ cam, i: 12, snow: 0.4, wx: foot, wz: 17.6, wy: 0.16 + lift, heading: 90, tilt: 90 + Math.asin(lift / 2.25) * 180 / Math.PI });
+  V.u = u; V.fa = see > 0 ? { look: [see, 0.1], expr: { from: "decided", to: "relief", u: see } } : {}; const O = put(mk("push27", () => N.pushLid({ a: olaV(), u: () => V.u, way: 0.8 / HH, steps: 4, lid: [0, 1.5, 1.5], face: fa })), s, cam, 2.27, 17.6, 120), W = put(mk("spoon27", () => N.spoonGrave({ a: livShoe(), lay: 1.4 })), Math.max(0, spoon), cam, 0.25, 16.75, 30);
+  const b = DP.at(cam, 0.35, 0.2, 17.42), dab = DX.blob({ x: b.x, y: b.y, m: b.m, t, steam: 0.8, squash: 1 }), laid = clamp((spoon - 1.35) / 0.1);
+  return S.back + S.mid + sl.back + sl.front + Y.shadowUnder(cam, 0.25, 16.75, 0.5) + W.svg + L.all + D.puff(L.at.foot[0], L.at.foot[1] + 14, 420, clamp((drop - 0.1) / 0.6), 4, 0.9) + (laid > 0 ? dab.svg + dab.steam : "") + Y.shadowUnder(cam, 2.27 - 0.8 * e, 17.6, 0.6) + O.svg + S.front + S.light;
 };
 // ================================================================ 28A: she counts along the row
 STATE["28A"] = (t, x) => ({ t, s: x.s, B: [say(x, "L23", "ten", 0.15), say(x, "L23", "eleven", 1.2), say(x, "L23", "twelve", 2.0)], talk: x.talk("L23", t) });
@@ -108,12 +109,12 @@ PIC["28A"] = ({ t, s, B, talk }) => {
 const CAM28 = { world: "yard", x: 1.2, z: 13.4, h: 1.35, head: 8, f: 1500, hy: 860 };
 STATE["28B"] = (t, x) => ({ t, s: t - x.f0, push: soft(0, x.f1 - x.f0, t - x.f0), talk: x.talk("L23", t) });
 PIC["28B"] = ({ t, s, push, talk }) => {
-  const cam = { ...CAM28, x: lerp(1.55, 1.75, push), z: lerp(16.6, 17.1, push), head: 6, hy: 800 }, S = Y.yard(cam, t, { lids: true, pit: 1 }), p = S.at("lean13"), L = D.lid13({ x: p.x, y: p.y, m: p.m, yaw: -10, roll: 4 });
-  V.fb = { talk, expr: "awe" }; const W = put(mk("pt28", () => N.pointUp({ a: livShoe(), go: 0.2, jump: false, hand: "L", target: [0.5, 3.6, 4], face: fb })), s, cam, 2.35, 18.75, -160), O = put(mk("st28", () => MOVES.stand({ a: olaV() })), t, cam, 0.98, 18.55, 40);
+  const cam = { ...CAM28, x: 1.6, z: lerp(16.35, 16.85, push), head: 0, hy: 830 }, S = Y.yard(cam, t, { lids: true, pit: 1 }), p = S.at("lean13"), L = D.lid13({ x: p.x, y: p.y, m: p.m, yaw: -10, roll: 4 });
+  V.fb = { talk, expr: "awe" }; const W = put(mk("pt28", () => N.pointUp({ a: livShoe(), go: 0.2, jump: false, hand: "L", target: [0.5, 3.6, 4], face: fb })), s, cam, 1.66, 18.75, 160), O = put(mk("st28", () => MOVES.stand({ a: olaV() })), t, cam, 1.12, 18.6, 48);
   return S.back + S.mid + L.all + O.svg + W.svg + S.front + S.light;
 };
 // ================================================================ 29 + 30: he stands it up beside himself; "That one's your size!"; his smile dies
-const CAM30 = { world: "yard", x: 4.0, z: 19.45, h: 2.0, head: -110, f: 1650, hy: 480, cx: 585 };
+const CAM30 = { world: "yard", x: 4.12, z: 19.4, h: 2.0, head: -102, f: 1620, hy: 480, cx: 625 };
 STATE[29] = (t, x) => ({ t, s: x.s, u: keys([[0.15, 0.12], [1.05, 1]], x.s), smile: 1, liv: null, face: { expr: { from: "surprised", to: "proud", u: soft(0.95, 1.3, x.s) }, look: [-0.7 * (1 - soft(0.9, 1.2, x.s)), 0.1], blink: 0 } });
 STATE[30] = (t, x) => { const e = (x.voEnd("L24") ?? x.t0 + 1.5) - x.t0, z = say(x, "L24", "size", 1.2); return { t, s: x.s, u: 1, liv: x.s, talk: x.talk("L24", t), sweep: soft(z - 0.25, z + 0.1, x.s), smile: keys([[e + 0.1, 1], [e + 0.2, 0.66], [e + 0.4, 0.66], [e + 0.5, 0.33], [e + 0.72, 0.33], [e + 0.84, 0]], x.s) }; };
 PIC[30] = ({ t, s, u, smile, liv, talk = 0, sweep = 0, face }) => {
@@ -126,8 +127,8 @@ PIC[29] = PIC[30];
 // ================================================================ 31: over his shoulder: his grave
 STATE[31] = (t, x) => ({ t, s: x.s, u: keys([[0.05, 0], [0.55, 1]], x.s), go: soft(0.15, 1.5, x.s), tock: x.d - 0.6 });
 PIC[31] = ({ t, s, u, go, tock }) => {
-  const cam = DP.cam("PIT", { dhead: lerp(-11, -9, go), zoom: lerp(1.05, 1.42, go), px: 760, py: 1180 }), S = Y.yard(cam, t, { lids: true, pit: 1 }), fl = soft(0, 0.05, s - tock) * (1 - soft(0.08, 0.4, s - tock));
-  const mv = mk("turn31", () => N.headTurn({ a: olaV(), u: () => V.u, side: "R" })); V.u = 1; const c = P.camAt(mv.at(0).people[0], [lerp(210, 95, go), lerp(740, 690, go) - 7 * fl, lerp(400, 470, go)], { yaw: lerp(103, 165, u), tilt: 0.08 }); V.u = u; const O = P.putAt(mv.at(t), { cam: c });
+  const cam = DP.cam("PIT", { dhead: lerp(-11, -9, go), dh: 0.2 * go, zoom: lerp(1.05, 1.2, go), px: 900, py: 1300 }), S = (cam.hy -= 190 * go, Y.yard(cam, t, { lids: true, pit: 1 })), fl = soft(0, 0.05, s - tock) * (1 - soft(0.08, 0.4, s - tock));
+  const mv = mk("turn31", () => N.headTurn({ a: olaV(), u: () => V.u, side: "R" })); V.u = 1; const c = P.camAt(mv.at(0).people[0], [lerp(190, 40, go), lerp(740, 700, go) - 7 * fl, lerp(400, 430, go)], { yaw: lerp(103, 165, u), tilt: 0.08 }); V.u = u; const O = P.putAt(mv.at(t), { cam: c });
   return S.back + S.mid + S.front + O.svg + S.light;
 };
 
