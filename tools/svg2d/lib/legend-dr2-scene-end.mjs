@@ -65,11 +65,11 @@ PIC["21C"] = ({ t, b, step, hit, push }) => {
 const CAM22 = { world: "yard", x: 2.6, z: 18.5, h: 1.25, head: -128, f: 1500, hy: 900 };
 STATE[22] = (t, x) => ({ t, s: x.s, talk: x.talk("L19", t), push: x.u, plead: soft(1.2, 1.9, x.s) });
 PIC[22] = ({ t, s, talk, push, plead }) => {
-  const cam = DP.cam("WALL"); Object.assign(cam, CAM22, { f: lerp(2450, 2650, push), hy: 1010, cx: 650 }); const S = Y.yard(cam, t, { snow: 0.3, near: 2.2 });
+  const cam = DP.cam("WALL"); Object.assign(cam, CAM22, { f: lerp(2450, 2650, push), hy: 1010, cx: 705 }); const S = Y.yard(cam, t, { snow: 0.3, near: 2.2 });
   V.fa = { talk, look: [0.1, -0.55], tear: 0.6 * plead, expr: { from: "runFear", to: "beg", u: soft(0.2, 0.7, s) } }; V.fb = { look: [0.2, -0.6], expr: "awe" };
   const K = put(mk("behind22", () => N.behindMe({ a: ola(), b: livSock(), face: fa, faceB: fb })), s, cam, 0.45, 16.3, 10), h = K.heads[0];
   const dk = (who, x, y, yaw) => D.dead(who, "turn", { x, y, m: 900, t, yaw, u: 1, eyes: 1 }).all;
-  return S.back + S.mid + Y.shadowUnder(cam, 0.45, 16.3, 0.8) + K.svg + breath(h.x, h.y + h.k * 0.2, h.k, s, { a: 0.55, T: 1.1 }) + S.front + dk("plaits", 10 - 25 * push, 2650, 160) + dk(4, 1100 + 25 * push, 2650, -160) + S.light;
+  return S.back + S.mid + Y.shadowUnder(cam, 0.45, 16.3, 0.8) + K.svg + breath(h.x, h.y + h.k * 0.2, h.k, s, { a: 0.55, T: 1.1 }) + S.front + dk("plaits", -45 - 25 * push, 2650, 160) + dk(4, 1125 + 25 * push, 2650, -160) + S.light;
 };
 // ================================================================ 23A: the tall one comes down like a hinge
 STATE["23A"] = (t, x) => ({ t, s: x.s, bend: keys([[0, 0.44], [x.f1 - x.f0 + 0.12, 1]], x.s) });
@@ -128,8 +128,10 @@ PIC[29] = PIC[30];
 STATE[31] = (t, x) => ({ t, s: x.s, u: keys([[0.05, 0], [0.55, 1]], x.s), go: soft(0.15, 1.5, x.s), tock: x.d - 0.6 });
 PIC[31] = ({ t, s, u, go, tock }) => {
   const cam = DP.cam("PIT", { dhead: lerp(-11, -9, go), dh: 0.2 * go, zoom: lerp(1.05, 1.2, go), px: 900, py: 1300 }), S = (cam.hy -= 190 * go, Y.yard(cam, t, { lids: true, pit: 1 })), fl = soft(0, 0.05, s - tock) * (1 - soft(0.08, 0.4, s - tock));
-  const mv = mk("turn31", () => N.headTurn({ a: olaV(), u: () => V.u, side: "R" })); V.u = 1; const c = P.camAt(mv.at(0).people[0], [lerp(190, 40, go), lerp(740, 700, go) - 7 * fl, lerp(400, 430, go)], { yaw: lerp(103, 165, u), tilt: 0.08 }); V.u = u; const O = P.putAt(mv.at(t), { cam: c });
-  return S.back + S.mid + S.front + O.svg + S.light;
+  const mv = mk("turn31", () => N.headTurn({ a: olaV(), u: () => V.u, side: "R" })); V.u = 1; const c = P.camAt(mv.at(0).people[0], [lerp(190, 40, go), lerp(740, 700, go) - 11 * fl, lerp(400, 430, go)], { yaw: lerp(103, 165, u), tilt: 0.08 }); V.u = u; const O = P.putAt(mv.at(t), { cam: c });
+  // the blow is so near that earth breaks from the edge of the pit
+  const q = S.at("pit").q ?? [], w = s - tock; let cr = ""; if (w > 0 && q.length > 3) { const [a, b] = [q[0], q[3]].map((p) => (Array.isArray(p) ? p : [p.x, p.y])); for (let i = 0; i < 9; i++) { const u = 0.12 + 0.76 * hash(i * 3.1), d = 0.05 * hash(i * 5.3), v = w - d; if (v <= 0) continue; const x = lerp(a[0], b[0], u) + 40 * (hash(i * 7.7) - 0.5) * v, y = lerp(a[1], b[1], u) + 24 + 900 * v * v; cr += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(4 + 7 * hash(i * 2.9))}"/>`; } cr = `<g fill="${M.earthL}" stroke="${E.ink}" stroke-width="2">${cr}</g>`; }
+  return S.back + S.mid + cr + S.front + O.svg + S.light;
 };
 
 export function draw(shot, t, x) { resetIds(); const k = PIC[`${shot}${x.framing ?? ""}`] ? `${shot}${x.framing ?? ""}` : shot; return PIC[k](STATE[k](t, x)); }
