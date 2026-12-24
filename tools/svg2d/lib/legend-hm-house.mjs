@@ -1,5 +1,28 @@
 // Hide your teeth (the Headless Mule): THE OLD COUPLE'S HOUSE, inside and out, every view, its light. R1 (Opus 5.6), 24 Dec 2026. BED typed from key-i1. Framings = legend-hm-plan.mjs, colours = legend-hm-look.mjs, things = legend-hm-props.mjs, kit + second half = legend-hm-house2.mjs (import only this file).
 // ============================== USAGE ==============================
+//   import * as HH from "./legend-hm-house.mjs";   per frame: HM.resetIds(); HM.mood("lamp") FIRST; const R = HH.house("BED", { t }); draw R's layers and your people in the order below, then R.light, then HM.grade() + HM.vignette() + HM.grain(1).
+//   A push = one <g transform="${HP.push(...)}"> round everything. Sets draw 120 px past every edge. Pure function of (view, o, mood); moods may blend.
+//   DRAW ORDER per view (also as data: HH.ORDER[view]; a layer a view has not got is ""):
+//     BED  1       back, ROSA (asleep in the rocker), mid (chair arm, headboard, pillow, bed), HE, lap (blanket over his legs + the sheet), GIRL, front (foot post)
+//     PALM 2A      back, his forearm and hand (at.palm; scar at.scar)
+//     CEIL 2B      back, GIRL, front (sheet edge + quilt)                                     mood "night"
+//     CHEST 24B    back, ROSA (head on the pillow), mid (her blanket, open chest, lamp), BRIDLE at R.at.bridle (330 wide), front (chest front; the lid while nearly shut), HE (sits at R.at.lidTop when it is shut)
+//     BED2 25      back (headboard, pillow, lamp), HE, lap (blanket), GIRL from behind, mid (foot board, back of Rosa's chair), ROSA big, front (chair arm)
+//     KITCHEN 26   back (clock, door with the chest in the dark bedroom, his empty chair with his hat), ROSA, mid (table, dry peel, his cup upside down), her hands on the table if any        mood "dusk"
+//     PORCH 23     back, ROSA and HE (sit on the edge, y 1552), GIRL (one step lower, 1695), front (hibiscus corner)       mood "gold"
+//     STEP 27A     back, GIRL in the door (feet R.at.stand)      PRINTS 27B  back, her feet at R.at.feet      CANEWALL 27C  back, GIRL (hand on the wall at R.at.hand)      mood "dusk"
+//   o (all optional)
+//     t seconds     lamp 0..1 (default 1 in mood lamp, else 0; it flickers by itself)     moon 0..1 (window patches)     shake 0..1 a knock: things hop; give a pulse 1 -> 0 in .2 s     wind 0..1 (.4)
+//     BED      slide 0..1  the sheet slides off his legs down to the floor (.4-1.2 s: slide = (s - .4) / .8)     lock 1
+//     CEIL     sweep 0..1  the firelight with the bars of the window runs LEFT to RIGHT over ceiling, wall, bed, quilt; its bars drift the other way. 0 and 1 = nothing to see. .7 s, linear.
+//              R.at.sweep = [x, y, a 0..1]: a = how much of it lies on her face now (light her with it), x = where it is: her head follows it
+//     CHEST    open 0..1 (default 0 = shut; start at 1, shut it to 0; his hand on R.at.lidEdge), lock 0..1 (1 shut, 0 hangs open; default follows open), glow 0..1 red from inside.  R.at: bridle lidEdge lidTop lock keyhole lamp pillow
+//     KITCHEN  stop = second at which the clock dies (.8)     ember 0..1 + emberAt [x, y] (glow between her fingers)     burst 0..1 (chest bursts; linear in .9 s; then red light on table, chair, room)
+//              glow 0..1 red cracks of light before it     inside = svg of the bridle, k about 113 px wide at R.at.bridle (you must know the place before you call: [853, 1133]): it lies in the chest behind the door
+//     STEP PRINTS CANEWALL     fire 0..1: orange light grows out of the cane (27: 0 -> .8)     STEP lampIn 0..1 (.8)
+//   R.at (screen px): BED lamp bedTop chest lock seat armL armR window hat | CEIL sweep pillow window | BED2 lamp door arm bedFoot | KITCHEN clock chest bridle door peel hat hisCup tableBack tableEdge | PORCH step step2 seatOld seatRosa seatGirl | STEP door ground stand path | PRINTS prints feet | CANEWALL hand glow
+//   Size of the set alone: 20-145 KB, STEP and CANEWALL up to 190.   Sheets and tests: node legend-hm-house-proof.mjs sheets | check | VIEW:mood:open=.5:dum=1
+//   LOVE: his hat hangs by the bed and, after his death, on the empty chair. Rosa's blue dress and his red jacket are patches in the girl's quilt. Her darn in the brown blanket. His cup stands upside down.
 import * as HM from "./legend-hm-look.mjs";
 import * as HR from "./legend-hm-props.mjs";
 import { flicker } from "./folklore/elements/fire.mjs";
@@ -28,7 +51,7 @@ V1.BED = (X) => { const { t } = X, j = X.hop, sl = X.slide;
   const [wx0, wy0, wx1, wy1] = [812, 306, 1092, 664]; s += nightPane(X, wx0, wy0, 1230, wy1 + 4) + fill(P([[771, 296], [wx0, 312], [wx0, wy1], [771, 676]]), mix(SH.c, M.wallD, 0.2)) + fill(P([[771, 296], [785, 301], [785, 672], [771, 676]]), SH.l, 0.7) + pen(`M${wx0} 312V${wy1}M771 296V676`, 5) + form(P([[771, 290], [1230, 280], [1230, 312], [wx0, 316]]), SH.d, 4.5);
   s += planks([[wx1, 316], [1240, 300], [1240, 690], [wx1, 664]], { n: 3, bars: [0.1, 0.78], seed: 9, w: 5 }) + fill(P([[wx0, 640], [1230, 640], [1230, 664], [wx0, 664]]), INK, 0.4) + beam(752, 262, 1240, 236, 44, 46, { seed: 41, lit: 1, under: 0 }) + beam(778, 680, 1240, 684, 40, 42, { seed: 43, lit: 1 }) + fill(P([[790, 702], [1240, 706], [1240, 734], [810, 728]]), INK, 0.3);
   // his hat on a nail by the bed (after his death it hangs on the empty chair in the kitchen)
-  s += fill(C([[36, 486], [104, 470], [176, 500], [170, 560], [60, 560]]), INK, 0.25) + HR.hat({ x: 88, y: 520 + j(1), k: 0.62, ang: -9 }).svg + form(oval(86, 446, 7), M.iron, 3.6);
+  s += fill(C([[36, 486], [104, 470], [176, 500], [170, 560], [60, 560]]), INK, 0.25) + form(oval(80, 458, 8), M.iron, 3.6) + HR.hat({ x: 88, y: 520 + j(1), k: 0.62, ang: -9 }).svg;
   // the chair's shadow on the wall
   s += fill(C(K([[440, 400], [482, 384], [520, 402], [548, 440], [552, 700], [540, 760], [470, 742]]), true, 0.6), mix(INK, M.wallD, 0.15), 0.42 * X.lamp);
   let back = s + cool(230, 850, 900, 0.86, 760, 0.3) + gloom(230, 850, 1080, 0.8, mix(M.sky2, M.shutD, 0.5), 900, 0.2) + warm(200, 800, 640, 0.95 * X.lampA, 620);
@@ -77,7 +100,7 @@ V1.CEIL = (X) => { const { t } = X, wT = 430, wB = 1090, sw = X.sweep, on = sw >
   s += fill(quad(78, 470, 400, 866), INK, 0.25) + nightPane(X, 90, 470, 380, 840, { tall: 0.7 }) + [150, 235, 320].map((x, i) => beam(x, 466, x, 846, 19, 19, { seed: 60 + i, w: 4.4, n: 3, knots: 0 })).join("") + beam(74, 850, 74, 462, 34, 34, { c: SH.c, d: SH.d, l: SH.l, seed: 3, n: 4 }) + beam(396, 850, 396, 462, 34, 34, { c: SH.c, d: SH.d, l: SH.l, seed: 4, n: 4 }) + beam(44, 458, 426, 458, 36, 36, { c: SH.c, d: SH.d, l: SH.l, seed: 5, lit: 1, n: 5 }) + beam(36, 858, 434, 858, 34, 34, { seed: 6, lit: 1, n: 5 });
   // a shelf: a husk doll Grandma made, a tin
   s += fill(quad(800, 742, 1060, 768), INK, 0.3) + beam(790, 730, 1066, 730, 24, 24, { seed: 22, lit: 1, n: 4 }) + g(form("M-34 0C-30-40-16-62-12-84H12C16-62 30-40 34 0C16 8-16 8-34 0Z", mix(M.rope, M.sheet, 0.4), 4.4, line("M-18-4L-6-70M0 0V-70M18-4L6-70", M.ropeD, 3) + fill("M10-90H40V8H16Z", M.ropeD, 0.5)) + line("M-10-72L-34-44M10-72L34-46", INK, 12) + line("M-10-72L-34-44M10-72L34-46", M.rope, 6) + form(oval(0, -102, 19, 21), mix(M.rope, M.sheet, 0.5), 4.4) + form("M-22-104C-22-132 22-132 22-104C10-114-10-114-22-104Z", M.jack, 4) + line("M-13-84H13", M.jackS, 6), 868, 716, 1.05) + tin(990, 716, 0.95);
-  s += clip(quad(-140, wB, 1220, 2060), boards([[180, wB], [900, wB], [1900, 2060], [-800, 2060]], { n: 13, seed: 9, gr: 3, c: mix(M.floor, M.floorL, 0.6), d: M.floor })) + fill(quad(-140, wB, 1220, wB + 26), INK, 0.35) + line(`M-140 ${wB}H1220`, INK, 5);
+  s += clip(quad(-140, wB, 1220, 2060), boards([[-180, wB], [1260, wB], [3250, 2060], [-2150, 2060]], { n: 23, seed: 9, gr: 3, c: mix(M.floor, M.floorL, 0.6), d: M.floor })) + fill(quad(-140, wB, 1220, wB + 26), INK, 0.35) + line(`M-140 ${wB}H1220`, INK, 5);
   // moon on the wall when it is night
   s += X.moon > 0.02 ? fill([[430, 520], [512, 536], [430, 676], [512, 692]].map(([x, y]) => P([[x, y], [x + 66, y + 13], [x + 70, y + 143], [x + 4, y + 130]])).join(""), E.moonRim, 0.2 * X.moon, "screen") : "";
   // bed: headboard, pillow
@@ -100,7 +123,7 @@ const rug = () => { const cs = [M.cloth, M.shawlL, M.sheetS, M.blank, M.shawl, M
 V1.CHEST = (X) => { const { t } = X, wT = 440, wf = face([[-140, wT], [1220, wT], [1220, 1160], [-140, 1160]]);
   let s = boards([[-500, -200], [1620, -200], [1220, wT + 4], [-140, wT + 4]], { n: 13, seed: 5, c: mix(M.wood, M.woodD, 0.25), d: M.woodD, l: M.woodL, gr: 4 }) + plaster(wf.d, [-140, wT, 1220, 1160], { seed: 91, n: 70, cracks: [[[600, 460], [614, 520], [592, 570], [616, 630], [604, 690]]] }) + bricks(wf, 0.36, 0.1, 4, 5, 0.052, 0.055, 5) + bricks(wf, 0.8, 0.12, 3, 5, 0.052, 0.055, 8) + fill(quad(-140, wT, 1220, wT + 40), INK, 0.3) + beam(-150, wT - 2, 1230, wT - 6, 44, 44, { seed: 12, lit: 1, n: 12 }) + [[230, -120], [700, 40], [1120, 160]].map(([x, d], i) => beam(x + d, -170, x, wT - 8, 122, 66, { seed: 70 + i, under: 16 })).join("");
   s += fill(quad(8, 476, 330, 850), INK, 0.22) + nightPane(X, 24, 476, 300, 810, { tall: 0.7 }) + beam(162, 474, 162, 814, 20, 20, { seed: 60, w: 4.6 }) + beam(26, 640, 300, 640, 18, 18, { seed: 61, w: 4.6 }) + beam(8, 822, 8, 468, 34, 34, { c: SH.c, d: SH.d, l: SH.l, seed: 3 }) + beam(316, 822, 316, 468, 34, 34, { c: SH.c, d: SH.d, l: SH.l, seed: 4 }) + beam(-30, 464, 346, 464, 36, 36, { c: SH.c, d: SH.d, l: SH.l, seed: 5, lit: 1 }) + beam(-30, 830, 356, 830, 34, 34, { seed: 6, lit: 1 });
-  s += clip(quad(-140, 1120, 1220, 2060), boards([[260, 1100], [820, 1100], [2000, 2060], [-920, 2060]], { n: 15, seed: 9, gr: 5, joints: true, c: mix(M.floor, M.floorL, 0.55), d: mix(M.floorD, M.floor, 0.35) }));
+  s += clip(quad(-140, 1120, 1220, 2060), boards([[-188, 1100], [1268, 1100], [4336, 2060], [-3256, 2060]], { n: 30, seed: 9, gr: 4, joints: true, c: mix(M.floor, M.floorL, 0.55), d: mix(M.floorD, M.floor, 0.35) }));
   // the bed behind: headboard right, pillow
   s += fill(quad(-140, 1190, 1080, 1290), INK, 0.55) + boards([[976, 716], [1090, 690], [1090, 1240], [976, 1210]], { n: 3, seed: 14, c: M.bed, d: M.bedS, l: M.woodL }) + pen(P([[976, 716], [1090, 690], [1090, 1240], [976, 1210]]), 6) + beam(968, 1262, 968, 676, 48, 48, { seed: 46, c: M.bed, d: M.bedS, lit: 1 }) + form(oval(968, 668, 29, 19), M.woodL, 5) + form(C([[650, 900], [720, 842], [850, 822], [940, 850], [962, 930], [940, 1010], [800, 1030], [680, 1010]], true, 0.6), M.sheet, 6.5, fill(C([[640, 960], [760, 990], [960, 960], [980, 1050], [640, 1050]]), M.sheetS, 0.85) + line("M716 846C740 866 750 880 752 900M940 850C916 866 906 884 906 904", mix(M.sheetS, INK, 0.5), 4, 0.9), 6);
   const back = s + (X.moon > 0.02 ? fill([[620, 1190], [742, 1200], [640, 1290], [776, 1302]].map(([x, y]) => P([[x, y], [x + 100, y + 8], [x + 122, y + 84], [x + 14, y + 74]])).join(""), E.moonRim, 0.24 * X.moon, "screen") : "") + rug(X) + cool(900, 1130, 950, 0.86 * lerp(1, 1.1, 1 - X.lamp), 900, 0.3) + gloom(900, 1130, 1150, lerp(0.3, 0.55, X.lamp), mix(M.sky2, M.shutD, 0.5), 1100, 0.3) + warm(930, 1130, 620, 0.95 * X.lampA, 560);
@@ -116,7 +139,7 @@ V1.BED2 = (X) => { const { t } = X, wT = 330, wf = face([[-140, wT], [1220, wT],
   let s = boards([[-500, -240], [1620, -240], [1220, wT + 4], [-140, wT + 4]], { n: 13, seed: 15, c: mix(M.wood, M.woodD, 0.65), d: M.woodD, l: M.wood, gr: 3 }) + plaster(wf.d, [-140, wT, 1220, 1180], { seed: 101, n: 80, cracks: [[[640, 380], [652, 440], [630, 490], [656, 560]]] }) + bricks(wf, 0.12, 0.08, 4, 6, 0.052, 0.045, 5) + bricks(wf, 0.47, 0.36, 3, 4, 0.052, 0.045, 8) + fill(quad(-140, wT, 1220, wT + 40), INK, 0.3) + beam(-150, wT - 2, 1230, wT - 6, 44, 44, { seed: 12, lit: 1, n: 12 }) + [[120, -140], [560, 0], [980, 140]].map(([x, d], i) => beam(x + d, -170, x, wT - 8, 122, 66, { seed: 75 + i, under: 16 })).join("");
   // the blue door to the kitchen, shut
   s += fill(quad(760, 520, 1030, 1200), INK, 0.2) + V2doorway(X);
-  s += clip(quad(-140, 1160, 1220, 2060), boards([[260, 1140], [820, 1140], [2000, 2060], [-920, 2060]], { n: 15, seed: 19, gr: 4 }));
+  s += clip(quad(-140, 1160, 1220, 2060), boards([[-188, 1140], [1268, 1140], [4336, 2060], [-3256, 2060]], { n: 30, seed: 19, gr: 3 }));
   // night table + lamp, left
   let nt = form(quad(66, 760, 262, 1010), M.wood, 6, fill(quad(190, 750, 270, 1020), M.woodD, 0.5) + line(quad(86, 792, 242, 868), INK, 4) + fill(oval(164, 830, 9), M.brass) + line(oval(164, 830, 9), INK, 3.6)) + form(P([[52, 744], [92, 724], [252, 724], [280, 744], [280, 764], [52, 764]]), M.woodL, 6, fill(quad(40, 748, 290, 770), M.woodD, 0.7)) + contact({ x: 182, y: 740, w: 120, h: 24, a: 0.45 }) + HR.lamp({ x: 170, y: 738 + X.hop(2), k: 0.92, lit: X.lamp, t }).svg;
   // the bed: headboard behind him, pillow
@@ -140,6 +163,6 @@ export const ORDER = { BED: ["back", "rosaOld", "mid", "old", "lap", "girl", "fr
 export function house(view, o = {}) {
   const f = VIEWS[view]; if (!f) throw new Error(`house: no view "${view}" (have ${VIEW_NAMES().join(", ")})`);
   const md = HM.moodNow(), of = (T) => lerp(T[md.a] ?? 0, T[md.b] ?? 0, md.u), t = o.t ?? 0, lamp = clamp(o.lamp ?? of({ lamp: 1, dusk: 0 })), fl = flicker(t, 1), shake = clamp(o.shake ?? 0);
-  const X = { t, lamp, fl, lampA: lamp * lerp(1, fl, 0.6), moon: clamp(o.moon ?? of({ lamp: 0.35, night: 1, fire: 0.6 })), dusk: of({ lamp: 0.9, night: 1, fire: 1, dusk: 1, sunset: 0.4, dawn: 0.5 }), fire: clamp(o.fire ?? 0), sweep: clamp(o.sweep ?? 0), slide: clamp(o.slide ?? 0), shake, open: clamp(o.open ?? 0), burst: clamp(o.burst ?? 0), lock: o.lock ?? ((o.open ?? 0) > 0 ? 0 : 1), glow: clamp(o.glow ?? 0), ember: clamp(o.ember ?? 0), emberAt: o.emberAt, stop: o.stop ?? 1e9, wind: o.wind ?? 0.4, lampIn: clamp(o.lampIn ?? 0.8), hop: (i) => -shake * (3 + 5 * hash(i * 3 + 1)) };
+  const X = { t, lamp, fl, lampA: lamp * lerp(1, fl, 0.6), moon: clamp(o.moon ?? of({ lamp: 0.35, night: 1, fire: 0.6 })), dusk: of({ lamp: 0.9, night: 1, fire: 1, dusk: 1, sunset: 0.4, dawn: 0.5 }), fire: clamp(o.fire ?? 0), sweep: clamp(o.sweep ?? 0), slide: clamp(o.slide ?? 0), shake, open: clamp(o.open ?? 0), burst: clamp(o.burst ?? 0), lock: o.lock ?? ((o.open ?? 0) > 0 ? 0 : 1), glow: clamp(o.glow ?? 0), inside: o.inside ?? "", ember: clamp(o.ember ?? 0), emberAt: o.emberAt, stop: o.stop ?? 1e9, wind: o.wind ?? 0.4, lampIn: clamp(o.lampIn ?? 0.8), hop: (i) => -shake * (3 + 5 * hash(i * 3 + 1)) };
   const r = f(X); return { back: "", mid: "", lap: "", front: "", light: "", ...r, at: r.at ?? {} };
 }
