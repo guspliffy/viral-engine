@@ -7,6 +7,7 @@
 // then reads the triage file (default: the board path with .mjs -> .limb-warns.txt). One line per decision:
 //   intended <shot|*> <KIND|*> <owner|*>  <why, in words>      the pose is meant (a strip around the time was looked at)
 //   real     <shot|*> <KIND|*> <owner|*>  <note>               a glitch: blocks until the finding is gone (fix it in the lib)
+// Cuts inside one shot (framings A / B): export const CUTS = [seconds] in the board, then no pop is measured over them.
 // Owners match exactly, or by prefix up to "#" ("girl.R" matches "girl.R#0"), "*" anywhere is a wildcard. "#" starts a comment.
 // A board that logs no arm or no leg at all gets a NO_ARMS / NO_LEGS finding: a line says why (e.g. "intended * NO_LEGS * only
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.

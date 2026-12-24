@@ -35,11 +35,12 @@ if (!o.dry) {
   if (!lg.pass) console.log(`farm: --force "${o.force}" over the limb gate`);
 }
 const S = await import(pathToFileURL(resolve(board)).href), FPS = S.FPS, D = S.DUR, starts = S.TIMELINE.map((s) => s.at);
-// opening holds (23 Dec 2026, Toyol): openingcheck.py finds them only in the finished film, after the 17 min render
-const holds = longHolds(starts, D);
+// opening holds (23 Dec 2026, Toyol): openingcheck.py finds them only in the finished film, after the 17 min render. A cut inside
+// a shot (export CUTS, see limbgate.mjs) is a new picture too
+const holds = longHolds([...starts, ...(S.CUTS ?? [])], D);
 if (holds.length) {
   console.log(holds.map((h) => `farm: opening HOLD ${h.s.toFixed(2)} s > 2.5 (shot at ${h.at.toFixed(2)} s, posted speed)`).join("\n"));
-  if (!o.dry && !o.force) { console.error("farm: STOP, a picture in the first 10 s stands too long. Cut inside it, or add --force \"<why>\"."); process.exit(1); }
+  if (!o.dry && !o.force) { console.error("farm: STOP, a picture in the first 10 s stands too long. Cut inside it (a cut that is already there: export CUTS = [seconds] in the board), or add --force \"<why>\"."); process.exit(1); }
 }
 const snap = (t) => Math.round(t * FPS) / FPS, chunks = [];
 let lo = 0;
