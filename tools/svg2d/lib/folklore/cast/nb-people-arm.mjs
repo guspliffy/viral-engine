@@ -3,7 +3,7 @@
 //   frontArms({ O: [x, y] (head centre, px), k, t, sway, dry, dye { f, s, l }, R: arm, L: arm }) -> { under, over, at: { R, L: { E, W, tip, palm } } }
 //        arm = { W: [x, y] wrist px, ang (deg, where the fingers point), grip 0..1 (open lobes on the cheek .. closed round cloth), dE: [dx, dy] (elbow moved, px) }      R = HER right = screen left
 //        under = shoulders + sleeves: lies over the body, UNDER her hair.   over = forearms + hands: on top of the face
-//   dyedArm({ E, W, k, ang, th (thumb side: 1 = clockwise of the fingers, -1), grip, dye, seed, t, dry, edge (0 elbow .. 1 wrist: where the dye ends) }) -> svg: forearm + hand, ONE outline, no cuff
+//   dyedArm({ E, W, k, ang, th (thumb side: 1 = clockwise of the fingers, -1), grip, dye, seed, t, dry, edge (0 elbow .. 1 wrist: where the dye ends), skin { f, s, l } (left out = Haru's; give his + dye = the same for a clean bare arm of his) }) -> svg: forearm + hand, ONE outline, no cuff
 //   handPts({ W, ang, th, k, grip, s }) -> outline points of the long simple hand (four lobes, a thumb), from the wrist round to the wrist      wetRun(p, k, lw, skin) -> svg one drop
 // ===================================================================
 import * as NB from "../../legend-nb-look.mjs";
@@ -35,7 +35,7 @@ const nrm = (a, b) => { const v = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...
 export function dyedArm(o) {
   const { E: E0, W, k, ang, dye, t = 0, dry } = o, th = o.th ?? 1, lw = Math.max(3.2, 0.0175 * k), sd = o.seed ?? 1, { f, n, l } = nrm(E0, W), z = k / l, A = (a, b) => [E0[0] + f[0] * a * l + n[0] * b * th * k, E0[1] + f[1] * a * l + n[1] * b * th * k], w = o.w ?? 1;
   const y = (i) => 1 + 0.05 * Math.sin(t * 3.1 + i * 2.1 + sd), H = handPts({ ...o, th, z: { 1: y(1), 2: y(2), 3: y(3), 4: y(4) } }), hf = handF({ ...o, th }), P = [A(-0.17 * z, 0.02), A(-0.12 * z, -0.085), A(0.06, -0.135 * w), A(0.3, -0.132 * w), A(0.56, -0.112 * w), A(0.8, -0.093), ...H, A(0.8, 0.09), A(0.56, 0.108 * w), A(0.3, 0.128 * w), A(0.06, 0.122 * w), A(-0.12 * z, 0.09)];
-  const sk = { f: M.wskin, s: M.wskinS, l: M.wskinL }, ed = o.edge ?? 0.72, rag = (a0, amp, q) => [-0.2, -0.13, -0.09, -0.045, 0, 0.045, 0.09, 0.13, 0.2].map((b, i) => A(a0 + amp * (hash(q + i * 2.3 + sd) - 0.5), b)), hi = mix(dye.f, dye.l, 0.55), dk = mix(dye.f, INK, 0.45), far = [hf(0.8, 0.5), hf(0.8, -0.5)];
+  const sk = o.skin ?? { f: M.wskin, s: M.wskinS, l: M.wskinL }, ed = o.edge ?? 0.72, rag = (a0, amp, q) => [-0.2, -0.13, -0.09, -0.045, 0, 0.045, 0.09, 0.13, 0.2].map((b, i) => A(a0 + amp * (hash(q + i * 2.3 + sd) - 0.5), b)), hi = mix(dye.f, dye.l, 0.55), dk = mix(dye.f, INK, 0.45), far = [hf(0.8, 0.5), hf(0.8, -0.5)];
   // the dye: a grey run, the dark edge, brush tongues of uneven length
   let inn = fillP(soft([A(-0.3, 0.2), A(-0.3, 0.05), A(0.1, 0.07), A(0.45, 0.045), A(0.9, 0.03), A(0.9, 0.2)]), sk.s, 0.62) + fillP(soft([A(0.0, -0.1), A(0.2, -0.108), A(0.42, -0.085), A(0.24, -0.05), A(0.06, -0.055)]), sk.l, 0.9)
     + fillP(soft([...rag(ed - 0.2, 0.14, 9), ...far]), mix(dye.f, sk.s, 0.62), 0.8) + fillP(soft([...rag(ed - 0.08, 0.12, 5), ...far]), mix(dye.f, sk.s, 0.32), 0.85) + fillP(soft([...rag(ed + 0.04, 0.1, 4), ...far]), dye.f);

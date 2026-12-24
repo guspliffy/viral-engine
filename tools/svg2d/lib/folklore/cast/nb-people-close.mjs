@@ -8,6 +8,7 @@
 //   handFind({ t, T: { come .1, there .8, slide 1.5, held 2.0 } }) -> { svg, at: { hand, strip } }      HANDFIND 29a: blue hand, strip against the tear, then down his arm into his hand
 //   handPrint({ x, y, k (length of the print), ang (0 = fingers up), side, a 0..1, col, wet 0..1, t }) -> svg: a hand printed on cloth      stripOf(P (its middle line, px), w, o { t, lw }) -> svg: a torn strip of his sleeve
 // ===================================================================
+import { dyedArm } from "./nb-people-arm.mjs";
 import * as NB from "../../legend-nb-look.mjs";
 import { path, fillP, lineP, shapeP, stroke, taper, clipped, sm } from "./nb-heads-kit.mjs";
 import { simpleHands, handSvg } from "./nb-hands.mjs";
@@ -71,7 +72,7 @@ export function fistStrip(o = {}) {
   const x = o.x ?? 400, w = o.w ?? 380, t = o.t ?? 0, y = (o.y ?? 1080) + (o.sink ?? 0), tight = clamp(o.tight ?? 0), sw = o.swing ?? 9 * Math.sin(t * 3.2) * Math.exp(-t * 0.5), k = w / 0.42 * (1 - 0.03 * tight), dye = dyed(o.lamp), lw = 11, L = k * 0.56, ang = -18 + sw * 0.3, W = [x - 0.4 * L * Math.cos(ang * D), y - 0.4 * L * Math.sin(ang * D)], E1 = [W[0] - k * 0.6, W[1] + k * 0.62];
   // the strip hangs out below the fist and swings late, a short end sticks out above
   const lag = (v) => (13 * Math.sin((t - 0.12 - v * 0.22) * 3.2) * Math.exp(-t * 0.4) + 3 * Math.sin(t * 1.9 + v * 2)) * v * v, P = Array.from({ length: 7 }, (_, i) => { const v = i / 6; return [x + 0.05 * w + (0.1 * Math.sin(v * 5 + 0.6) * w) + lag(v) * w * 0.022, y + 0.12 * w + v * 1.3 * w]; }), top = [[x + 0.1 * w, y - 0.1 * w], [x + 0.13 * w, y - 0.5 * w], [x + 0.26 * w + lag(0.6) * 2, y - 0.72 * w], [x + 0.44 * w + lag(0.8) * 3, y - 0.7 * w]];
-  return simpleHands(() => ({ svg: foreArm(E1, W, k, dye, lw, 0.18) + stripOf(top, 0.26 * w, { t, lw: 9 }) + stripOf(P, 0.44 * w, { t, lw: 10 }) + handSvg({ pose: "grip", to: "fist", u: 0.6 + 0.4 * tight, x: W[0], y: W[1], ang, side: 1, k, len: 0.56, skin: dye, fdir: Math.atan2(W[1] - E1[1], W[0] - E1[0]) / D, noStub: true }).svg, at: { fist: [x, y], end: P[6] } }));
+  return simpleHands(() => ({ svg: stripOf(top, 0.26 * w, { t, lw: 9 }) + stripOf(P, 0.44 * w, { t, lw: 10 }) + dyedArm({ E: E1, W, k, ang, th: -1, grip: 0.72 + 0.28 * tight, dye, seed: 3, t, edge: 0.76 }), at: { fist: [x, y], end: P[6] } }));
 }
 export function handFind(o = {}) {
   const t = o.t ?? 0, T = { come: 0.1, there: 0.8, slide: 1.5, held: 2.0, ...(o.T ?? {}) }, a = sm(T.come, T.there, t), sl = sm(T.slide, T.held, t), k = 430, lw = 7.5, br = 3 * Math.sin(t * 1.9), tr = (1 - 0.6 * sl) * 2.4 * Math.sin(t * 27) * a, sk = his(), dye = dyed(true);
@@ -84,7 +85,7 @@ export function handFind(o = {}) {
   const G = [lerp(lerp(-160, 470, a), 500, sl) + tr, lerp(lerp(1330, 1120, a), 1418, sl) + 30 * Math.sin(Math.PI * a) + tr * 0.6 + br * a], ang = lerp(lerp(-22, -14, a), 18, sl), W = [G[0] - 0.3 * k * Math.cos(ang * D), G[1] - 0.3 * k * Math.sin(ang * D)], E1 = [W[0] - 0.92 * k, W[1] + lerp(0.5, 0.2, sl) * k];
   const fit = sm(T.there - 0.1, T.there + 0.2, t), tip = [lerp(G[0] + 30, S(-0.02, 1.0)[0], fit * (1 - sl)), lerp(G[1] - 90, S(-0.02, 1.0)[1], fit * (1 - sl))], q = [G[0] + 26, G[1] + 6], end = [G[0] + 12 + 16 * Math.sin(t * 2.2), G[1] + 235 + 12 * sl], sway = 10 * Math.sin(t * 2.2 - 0.6);
   const top = sl > 0.4 ? [q, [q[0] + 24, q[1] - 40], [q[0] + 60, q[1] - 56], [q[0] + 88, q[1] - 30]] : [q, [lerp(q[0], tip[0], 0.4), lerp(q[1], tip[1], 0.42)], [lerp(q[0], tip[0], 0.75), lerp(q[1], tip[1], 0.75)], tip];
-  return simpleHands(() => { const hisH = handSvg({ pose: "relax", to: "hold", u: sl, x: Wr[0], y: Wr[1], ang: lerp(108, 128, sl), side: -1, k, len: 0.57, skin: sk, fdir: 113, noStub: true }), hers = stripOf([q, [q[0] - 4, q[1] + 90], [q[0] + sway * 0.5, q[1] + 165], end], 92, { t, lw: 6.5 }) + stripOf(top, 118, { t, lw: 6.5 }) + foreArm(E1, W, k, dye, lw, 0.42) + handSvg({ pose: "relax", to: "hold", u: 0.75, x: W[0], y: W[1], ang, side: 1, k, len: 0.53, skin: dye, fdir: Math.atan2(W[1] - E1[1], W[0] - E1[0]) / D, noStub: true }).svg;
-    return { svg: sl > 0.5 ? sleeve.replace(/^/, arm) + hers + hisH.svg : arm + hisH.svg + sleeve + hers, at: { hand: G, strip: tip } }; });
+  return simpleHands(() => { const hisH = { svg: dyedArm({ E: El, W: Wr, k, ang: lerp(106, 132, sl), th: 1, grip: lerp(0.12, 0.8, sl), dye: sk, skin: sk, seed: 6, t, edge: 0.3 }) }, hers = stripOf([q, [q[0] - 4, q[1] + 90], [q[0] + sway * 0.5, q[1] + 165], end], 92, { t, lw: 6.5 }) + stripOf(top, 118, { t, lw: 6.5 }) + dyedArm({ E: E1, W, k, ang, th: -1, grip: 0.8, dye, seed: 4, t, edge: 0.45 });
+    void arm; return { svg: sl > 0.5 ? hers + hisH.svg + sleeve : hisH.svg + sleeve + hers, at: { hand: G, strip: tip } }; });
 }
 void over; void taper; void clipped;
