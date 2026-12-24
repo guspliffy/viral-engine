@@ -15,7 +15,7 @@ S = [
  (7, "RUN", "warm", 4.4, .3, [("L07", .1), ("L08", .3)], [("A", 0), ("B", ("after", "L07", .15))]), (8, "CART", "warm", 2.4, 0, []), (9, "ALONE", "noon", 3.8, 0, [], [("A", 0), ("B", 2.0)]),
  (10, "GROUND", "noon", 6.0, .45, [("L09", 1.35)], [("A", 0), ("B", ("word", "L09", 6, -.2))]), (11, "HANDS", "noon", 3.6, .3, [("L10", .15)], [("A", 0), ("B", ("word", "L10", 5, .55))]),
  (12, "POND", "noon", 3.6, .55, [("L11", .15), ("L12", .4)], [("A", 0), ("B", ("after", "L11", .2))]), (13, "NAILS", "noon", 3.2, .3, [("L13", .15)]),
- (14, "SHOULDER", "noon", 4.4, .8, [("L14", .15)], [("A", 0), ("B", ("word", "L14", 4, .1))]), (15, "CHIN", "hard", 3.2, 1.0, [("L15", .1)]), (16, "ROUND", "hard", 3.0, .8, [("L16", .05)]),
+ (14, "SHOULDER", "noon", 4.4, .8, [("L14", .15)], [("A", 0), ("B", ("word", "L14", 4, .1))]), (15, "CHIN", "hard", 3.2, 1.45, [("L15", .1)]), (16, "ROUND", "hard", 3.0, .8, [("L16", .05)]),
  (17, "BLADE", "hard", 4.9, 1.9, [("L17", .2), ("L18", .8)], [("A", 0), ("B", ("after", "L17", .05))]), (18, "FACE", "hard", 3.4, .5, [("L19", .15), ("L20", .45)]),
  (19, "FACE", "hard", 4.6, 1.15, [("L21", .3)], [("A", 0), ("B", ("after", "L21", .1))]), (20, "ROPE", "shade", 1.7, 0, [], [("A", 0), ("B", .95)]), (21, "BELL", "hard", 2.3, 0, [], [("A", 0), ("B", 1.25)]),
  (22, "FREE", "free", 2.9, 1.1, [("L22", .15)]), (23, "HANDS", "hard", 2.4, 0, []), (24, "TOWER", "hard", 3.8, .45, [("L23", .3)]),
@@ -71,7 +71,7 @@ END = t0
 # THINGS THE PICTURE AND THE SOUND SHARE (board seconds): the bell hits, the blade's steps, the threads, the gusts, the crickets' stop
 f0 = lambda n, name: next(q[1] for q in sh[n-1]["framings"] if q[0] == name); T0 = lambda n: sh[n-1]["t0"]; r = lambda v: round(v, 3)
 ev = dict(bell5=r(T0(5) + .15), bell7=[r(T0(7) + .1), r(T0(7) + .75)], blade1=r(f0(1, "B") + .16), blade2=r(f0(2, "B") + .1), cricketsStop=r(f0(9, "B") - .45), shadow9=[r(f0(9, "B") + .15), r(f0(9, "B") + .75)], hoof9=r(f0(9, "B") + 1.2),
-          hit10=r(T0(10) + .12), uproot11=r(L["L10"]["words"][8][1]), stone12=r(T0(12) + .7), blade12=r(L["L12"]["at"] + .15), knot14=r(f0(14, "B") + .55), chin15=r(L["L15"]["voEnd"] + .12), gape15=[r(L["L15"]["voEnd"] + .2), r(sh[14]["t1"])],
+          hit10=r(T0(10) + .12), uproot11=r(L["L10"]["words"][8][1]), stone12=r(T0(12) + .7), blade12=r(L["L12"]["at"] + .15), knot14=r(f0(14, "B") + .55), chin15=r(L["L15"]["voEnd"] + .12), gape15=[r(L["L15"]["voEnd"] + .15), r(sh[14]["t1"] - .5)],
           snap19=r(f0(19, "B") + .4), rope20=r(T0(20) + .12), eyes20=r(f0(20, "B") + .2), bell21=r(T0(21) + .55), laughEnd23=r(T0(23) + .75), shake25=r(L["L26"]["at"]), beam27=r(f0(27, "B") + .45), snap27=r(f0(27, "C") + .3), tear28=r(L["L28"]["voEnd"] - .5), lids28=r(L["L28"]["voEnd"] + .15),
           blade29=r(T0(29) + .05), loop29=r(T0(29) + .4), hat29=r(f0(29, "B") + .42), turn29=[r(f0(29, "C") + .1), r(sh[28]["t1"] - .1)], shadow30=[r(T0(30) + .55), r(T0(30) + 2.3)], silence15=r(L["L15"]["voEnd"] + .05))
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-lady-midday/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, events=ev, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
