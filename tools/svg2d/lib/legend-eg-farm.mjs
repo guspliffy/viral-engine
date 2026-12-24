@@ -1,4 +1,24 @@
-//@@HEADER@@
+// White foam, red foam: THE FARM: kitchen, passage, bed. Designer R (Opus 5.6), 24 Dec 2026. The scene writers use ONLY this header (scythes in hands: folklore/cast/eg-scythe.mjs).
+// ============================== USAGE ==============================
+//   import * as FA from "./legend-eg-farm.mjs";      EG.resetIds(); EG.mood(...) first: the mood turns the room from evening to night to morning.      const f = FA.farm(view, t, o)  -> { back, benchBack, table, top, door, front, light, at }  (every layer always there, "" when unused)
+//   GENERAL ORDER: back · benchBack · people behind the table · table · top · (their hands on the table) · people in front · door · front · light · EG.grade()
+//   TABLE (13 warm, 17 + 18 night)   back · benchBack · the twelve, in the order of at.seats (far first) · table · top · their arms · the boy or the guests · front (the door) · light
+//        at.seats = 12 x [x, y, k, yaw] sitting, the eldest is [0], then alternating left / right from far to near;  at.stand = the same twelve on their feet (13);  at.eldest;  at.boy { x, y, k, yaw } (18: smaller each time, he may stand up to 120 px higher);  at.guests { egle, oldest, second, third, girl } from behind (13)
+//        o.lamp { flame 0..1, low 0..1 }: 17 low 0;  18 low .25 / .6 / 1 (flame shrinks, the corners close in).   o.door 0..1: the plank door shuts across the picture from the left (about 0.35 s; 1 = whole picture, lamplight leaks between the planks).   o.gone [i ...] hooks without a scythe
+//   EMBRACE (14, 15 warm)   back · people · light.   Soft on purpose.   o.cool 0..1: his smile dies = the light goes and four blades come out of the wall behind them.
+//   PASSAGE (16 night)   back · children · light.   o.open 0..1 (a hand's width = .3): the door turns into the room, at.gap [x0, x1] the bright gap, at.wedge its light on the boards (the oldest stands in it: rim from at.rim); the strip under the door is always there.
+//   THRESHOLD (19 night)   back · the men (at.seats: [x, y, k, yaw], eldest first) · table · top · THE GIRL (at.girl) · door · front · light.   o.door 0..1: closes from the right.   at.strip [x0, x1] = what is still open: light her face only inside it; it leaves her face last at about .8, 1 = shut and dark.
+//   BED (20 moon)   back · third, second, oldest, Egle, girl (at.order, at.heads) · front (the striped blanket lies over their bodies, breathes, folds follow them) · hands that lie on the blanket · light.   at.hem(x) = y of its edge.   o.shake 0..1: the oldest's shoulders shake under it.
+//        o.part "insert": under the blanket, sheet and striped roof: back · the two hands (at.hands) · front · light
+//   HOOKS (21 night, 28a sun)   back · front (the smoking lamp) · light.   o.travel px along the wall (hook i stands at 540 + 330 i - travel; the open door is in the middle at at.travelEnd = 4220; 21: start at 2600, end 4100).
+//        o.state "empty" (nothing on the hooks, only pale shapes in the soot) | "wet" (eleven scythes, drops, puddles, sandy boots; o.gone [11] = the empty hook; o.end false = no door).   28a: travel 2100 -> 3500, ends on the empty hook.
+//   BREAKFAST (27, 28b, 29 sun)   back · benchBack · young, Egle, eldest, girl · table · top · their hands · front (near bench, cat) · light.   at.bowls { egle, girl, eldest, young: [x, y rim, k, sq] }, at.milk [x, y], at.bread.
+//        o.drop = second t0: a drop falls 0.5 s before it and hits her milk at t0 (ring, crown).   o.bread 0..1: he pushes the bread over to her.   at.edge = the table's near edge: hands and wrists rest at y 1330-1390.
+//   PROPS alone (to hold or to move):  bowl({ x, y (rim), k, sq, t, drop: t0, milk 0..1 })  spoon({ x, y, k, ang })  bread({ x, y, k, cut })  jug({ x, y, k })  lamp(t, { x, y (flame), k, flame, smoke }) -> { svg, light }  boots  cat(t, { x, y, k })  herbs  onions  towel  logs / boards (a wall, a floor on any f(u, v))
+//   Night: the dark is baked into back, never laid over a face; f.light only adds the lamp's glow. Rims from E.rimLamp, side = where the lamp stands.
+//   Out of love: twelve house marks over twelve hooks, the same notches on each man's scythe; the eldest's chair with a carved sun; a mill game scratched into the table when they were boys; two small mittens in the oven's niche; twelve pairs of big boots and four tiny ones by the door;
+//        a cat that knows nothing (warm, sun; never at night); a small amber bird on the sill over the bed; the brothers' own heights cut into the kitchen's door post; the sun lies on the empty hook at breakfast; footprints that go into the mist.
+//   Cost KB: TABLE 175-200, HOOKS 85-135, BREAKFAST 135, THRESHOLD 100, PASSAGE 80-95, BED 80, EMBRACE 12.
 import * as EG from "./legend-eg-look.mjs";
 import * as EP from "./legend-eg-plan.mjs";
 import * as SC from "./folklore/cast/eg-scythe.mjs";
@@ -122,7 +142,7 @@ V.TABLE = (t, o) => {
   const nt = night(), see = (p) => inX(p[0]) && p[1] > -60 && p[1] < 1960, lp = { ...(typeof o.lamp === "object" ? o.lamp : {}) }, lit = o.lamp === false ? 0 : nt || o.lamp ? lp.flame ?? 1 : 0, low = lp.low ?? 0, wx = [255, 878], hy = 450, r = row12(wx[0], wx[1], hy, 75, t, { gone: o.gone ?? [] });
   let b = `<rect width="1080" height="1920" fill="${F.gap}"/>`;
   b += boards((u, v) => p3(-WX + v * 0.89, TOPY, ZW - u), { U: 17, rows: 11, seed: 5, tone: [F.ceil, F.beamD, F.beam, F.gap], den: 0.28, knots: 0.03, see, joints: false });
-  b += logs((u, v) => p3(-WX + u, TOPY - v * LG, ZW), { U: 2 * WX, rows: 11, seed: 3 });
+  b += logs((u, v) => p3(-WX + u, TOPY - v * LG, ZW), { U: 2 * WX, rows: 11, seed: 3, den: 1.2 });
   for (const sg of [-1, 1]) b += logs((u, v) => p3(sg * WX, TOPY - v * LG, ZW - u), { U: 11, rows: 11, seed: 4 + sg, see, den: 0.6, knots: 0.08 }) + P(poly([p3(sg * WX, TOPY, ZW), p3(sg * WX, TOPY, 11.6), p3(sg * WX, 0, 11.6), p3(sg * WX, 0, ZW)]), F.shade, sg > 0 ? 0.14 : 0.3) + S(poly([p3(sg * WX, TOPY, ZW), p3(sg * WX, 0, ZW)], false), M.ink, 4.5);
   b += boards((u, v) => p3(-6 + v * 1.09, 0, ZW - u), { U: 17, rows: 11, seed: 9, see, den: 0.5, knots: 0.05 });
   // the board with the hooks, the towel by the window, the scythes and their shadows

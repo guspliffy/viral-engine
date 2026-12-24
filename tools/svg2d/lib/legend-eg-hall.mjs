@@ -1,4 +1,18 @@
-//@@HEADER@@
+// White foam, red foam: THE HALL UNDER THE SEA and the boat that glides over it. Designer R (Opus 5.6), 24 Dec 2026. The scene writers use ONLY this header.
+// ============================== USAGE ==============================
+//   import * as HA from "./legend-eg-hall.mjs";      EG.resetIds(); EG.mood("hall") first.      const h = HA.hall(view, t, o)  -> { back, mid, front, light, at }
+//   views: NEST (1) | HUG (2: close, soft, the amber stands between the two profiles) | ROOF (4) | ORDERS (5) | LONGING (6) | EYE (3: the hall in the mirror; whole 1080x1920, put it in a <g> with your own scale and clip)
+//   ORDER: h.back · snake, children · h.front ("" for now) · h.light · EG.grade().   LONGING: h.back · the snake's sinking head · h.mid (the near whale rib) · Egle, her hand on the rib · h.light.
+//          h.light = slow nets of light + five near drops that pass in FRONT of the people: weak enough for faces; leave it out in a close-up of a face.
+//   o { shiver 0..1 = his words: every drop shivers and sends out rings (ORDERS 5, HUG). Give it the envelope of his voice: 1 on a syllable, 0 between }
+//   at { trunks [[x, y, k] ...] (where amber light comes from), roofY, rim { side, col } ; LONGING: rib [[x, y] ...] its middle line from the bottom up: her hand goes on x 720 at y 1000-1250, on the notches' side ; HUG: trunk }
+//   keel(t, { x, y 470, w 620, dir -1 (to the left) | 1, floorY 1700, shadowX, harpoon true }) -> { svg, harpoon, shadow, veil, at: { tip, x } }      shot 4: x runs 1500 -> -300, slow and even (about 380 px a second)
+//          ORDER (4): h.back · k.svg · k.shadow · k.harpoon · people, snake · k.veil (the boat's shadow passes over all of them, a soft dark band) · h.light.      at.tip = the harpoon's point: his head slides under it.
+//   nets(t, { a, y0, cell, seed, g }) the net of light alone (over the snake's coils: a 0.12, clip it to him).      dropsUp(t, { n, roofY: (x, near) => y, shiver, k, box }) the drops alone.      HC = the hall's own colours (bone, amber, sheet).
+//   What moves: the roof's cells wander, nets run over sand and ribs, drops rise and ring the roof, amber breathes (7 s), bubbles in it climb, cradle rocks, wheel turns by itself, fish pass. All from t, no jumps.
+//   Out of love: every trunk has its own gnat, beetle, ant and fern; the four children's heights are cut into the near rib (NEST left, LONGING) with a drop of amber at each; the cradle rocks with the girl's yellow blanket in it;
+//          a carved toy boat, a shell, one lost shoe and a starfish on the sand; the wheel spins with nobody there; the wreck's planks keep their green copper nails.
+//   Cost: 130-175 KB a view, HUG 28, EYE 82, keel 20.      Mean light 27-34 % before the snake covers it.
 import * as EG from "./legend-eg-look.mjs";
 import * as SC from "./folklore/cast/eg-scythe.mjs";
 const { M, E, hash, clamp, lerp, mix } = EG, { TAU, r1, r2, sm, jit, fr, noise, P, S, ink, curve, poly, disc, lens, hair, span, ribbon, brush, clipG, glow, lin, rad, cut, at, INKW, dropD } = SC;
@@ -113,7 +127,7 @@ export function hall(view, t = 0, o = {}) {
   b += things(C, t, view);
   out.back = b + depth(view === "NEST" ? 0.3 : 0.55) + nets(t, { a: 0.07, y0: C.p(0, C.roof, 26)[1], cell: 190, g: 0.9 }) + dropsUp(t, { ...s.drops, roofY: roofAt, shiver: sh, box: [0, 1080, 1760] });
   if (view === "LONGING") { const X = 720, pts = [[X - 60, 1990], [X + 26, 1560], [X + 34, 1080], [X - 24, 560], [X - 150, 60], [X - 210, -60]], w = (u) => 168 - 46 * u, body = brush(pts, w), S1 = (e, a) => brush(pts.map(([x, y]) => [x + e, y]), a); let cr = "", no = ""; for (let i = 0; i < 18; i++) { const y = 60 + 1800 * hash(i * 3.3), x = X + 10 + jit(i * 7, 60) - (y < 500 ? (500 - y) * 0.3 : 0); cr += lens([x, y], [x + jit(i, 14), y + 40 + 70 * hash(i)], 4); } [1180, 1300, 1424, 1566].forEach((y, i) => (no += `M${X - 40} ${y}l74-6`));
-    out.mid = ink(body, 11) + P(body, HC.bone) + clipG(body, P(S1(52, (u) => 96 - 30 * u), HC.boneD, 0.85) + P(S1(-56, (u) => 30 * Math.sin(Math.PI * clamp(u * 0.9 + 0.08))), HC.boneL) + P(cr, HC.boneD) + S(no, HC.boneDD, 9) + P([1180, 1300, 1424, 1566].map((y) => disc(X + 58, y - 8, 10)).join(""), HC.hot2) + nets(t, { a: 0.4, cell: 130, seed: 4, g: 0.84 })) + weed(t, [X - 96, 430], 92, 3); out.at.rib = pts.map((q) => q.slice()); }
+    out.mid = ink(body, 11) + P(body, HC.bone) + clipG(body, P(S1(52, (u) => 96 - 30 * u), HC.boneD, 0.85) + P(S1(-56, (u) => 30 * Math.sin(Math.PI * clamp(u * 0.9 + 0.08))), HC.boneL) + P(cr, HC.boneD) + S(no, HC.boneDD, 9) + P([1180, 1300, 1424, 1566].map((y) => disc(X + 58, y - 8, 10)).join(""), HC.hot2) + nets(t, { a: 0.26, cell: 150, seed: 4, g: 0.92 })) + weed(t, [X - 96, 430], 92, 3); out.at.rib = pts.map((q) => q.slice()); }
   out.light = nets(t, { a: view === "ROOF" ? 0.1 : 0.08, y0: C.p(0, C.roof, 26)[1], cell: 230, seed: 6, g: 0.9 }) + dropsUp(t, { n: 5, roofY: roofAt, seed: 9, k: 1.6, shiver: sh, a: 0.9 });
   out.at = { ...out.at, trunks: s.trunks.map(([X, Z]) => C.p(X, 5, Z)), roofY: C.p(0, C.roof, 20)[1], rim: { side: 1, col: E.rimAmber } }; return out;
 }
