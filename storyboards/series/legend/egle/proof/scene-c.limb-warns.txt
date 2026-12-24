@@ -4,3 +4,10 @@ intended * ARM_SHORT oldest.* a child, arm partly towards the camera
 intended * ARM_SHORT second.* a child, arm partly towards the camera
 intended * ARM_SHORT third.* a child, arm partly towards the camera
 intended * ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S30 ARM_POP * a run at full speed, arms pumping: 6.7 head heights a second, looked at in the 12 fps strip
+intended S30 HAND_POP * a run at full speed, arms pumping
+intended S30 LEG_POP * a run at full speed: the free foot swings forward
+intended S31 HAND_POP egle.* she falls on her knees, the hand drops into the water
+intended S11c ARM_POP * the children jump for joy, arms fly up
+intended S11c LEG_POP * the children jump for joy
+intended S11c HAND_IN_FACE third.* he stands in front of the oldest: his raised hand passes before his brother's chest and chin
