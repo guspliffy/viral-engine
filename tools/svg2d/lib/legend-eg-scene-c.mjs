@@ -6,11 +6,11 @@ import * as EP from "./legend-eg-plan.mjs";
 import * as SH from "./legend-eg-shore.mjs";
 import * as F from "./legend-eg-foam.mjs";
 import * as K from "./folklore/cast/eg-snake.mjs";
-import { EMV, draw as drawP, aimCam, headPx, spot, resetBase, mix2, moods, kf, soft } from "./folklore/cast/eg-moves.mjs";
+import { EMV, draw as drawP, aimCam, headPx, spot, resetBase, moods, kf, soft } from "./folklore/cast/eg-moves.mjs";
 import { makeEgle } from "./folklore/base/people/eg-egle.mjs";
 import { makeKid } from "./folklore/base/people/eg-kids.mjs";
 import { makeEldest, makeYoung, makeHeavy, makeBrother } from "./folklore/base/people/eg-brothers.mjs";
-import { flatHand, held, tremble } from "./folklore/cast/eg-hands.mjs";
+import { flatHand, held } from "./folklore/cast/eg-hands.mjs";
 import { scythe } from "./folklore/cast/eg-scythe.mjs";
 import { solved } from "./folklore/base/figure.mjs";
 const { M, E, lerp, clamp, hash } = EG, V = EP.VIEWS, r1 = (v) => Math.round(v * 10) / 10, G = (tr, s) => (s ? `<g transform="${tr}">${s}</g>` : ""), once = (f) => { let v; return () => (v ??= f()); };
@@ -40,7 +40,7 @@ const SCRIPT = {
     face: (t) => { const n = nameAt(), L = X.cues.leap; return { expr: moods(t, [[0, "smile"], [n - 0.2, "calls"], [n + 1.0, "smile"], [X.cues.w0.a + 2.2, "waits"], [L + 0.12, "afraid"], [L + 0.45, "laughs"]], 0.28), ...hold(t), talk: three(t, n), look: [0.45 - 0.5 * seg(t, L + 0.2, L + 0.4), -0.1] }; },
     head: (t) => { const n = nameAt(), L = X.cues.leap; return { nod: -7 * seg(t, n - 0.3, n) + 5 * seg(t, n + 0.9, n + 1.4) - 9 * seg(t, L + 0.1, L + 0.4), yaw: 0 }; },
     faceB: (t) => ({ expr: moods(t, [[0, "smile"], [X.LINE.L10.voEnd + 0.12, "stopSmile"], [X.cues.leap + 0.3, "joy"]], 0.25), ...hold(t), look: [0.5, 0] }), headB: (t) => ({ nod: -5 * seg(t, X.cues.leap + 0.1, X.cues.leap + 0.45), yaw: 4 * Math.sin(t * 0.9) }),
-    boy: (t, i) => { const L = X.cues.leap, f = (id) => { const at = X.LINE[id].at - 0.12 + 0.05 * i; return 0.44 * (1 - Math.pow(1 - clamp((t - at) / 0.28), 2)) * (1 - seg(t, at + (id === "L10" ? 0.42 : 0.62), at + (id === "L10" ? 0.85 : 1.0))); }, up = Math.max(f("L09"), f("L10") * (t < X.LINE.L10.voEnd + 1.2 ? 1 : 0)); return { jump: t > L + 0.18 ? t - L - 0.18 - 0.07 * i : up, face: { expr: moods(t, [[0, "smile"], [X.LINE.L09.at - 0.1, "shout"], [X.LINE.L09.voEnd + 0.4, "smile"], [X.LINE.L10.at - 0.12, "shout"], [X.LINE.L10.voEnd + 0.15, "stopSmile"], [L + 0.3, "joy"]], 0.2), ...hold(t), talk: Math.max(X.talk("L09", t), X.talk("L10", t)), look: [0.4, 0] }, head: { yaw: 6 * Math.sin(t * 0.8 + i), nod: 0 } }; } },
+    boy: (t, i) => { const L = X.cues.leap, f = (id) => { const at = X.LINE[id].at - 0.12 + 0.05 * i; return 0.45 * seg(t, at - 0.06, at + 0.28) * (1 - seg(t, at + (id === "L10" ? 0.4 : 0.6), at + (id === "L10" ? 0.95 : 1.15))); }, up = Math.max(f("L09"), f("L10") * (t < X.LINE.L10.voEnd + 1.2 ? 1 : 0)); return { jump: t > L + 0.14 ? t - L - 0.14 - 0.07 * i : 0, cheer: t > L ? 0 : up, face: { expr: moods(t, [[0, "smile"], [X.LINE.L09.at - 0.1, "shout"], [X.LINE.L09.voEnd + 0.4, "smile"], [X.LINE.L10.at - 0.12, "shout"], [X.LINE.L10.voEnd + 0.15, "stopSmile"], [L + 0.3, "joy"]], 0.2), ...hold(t), talk: Math.max(X.talk("L09", t), X.talk("L10", t)), look: [0.4, 0] }, head: { yaw: 6 * Math.sin(t * 0.8 + i), nod: 0 } }; } },
   b: { t0: () => st0("23"), wind: (t) => breeze(t, 0.5), face: (t) => ({ expr: "gentle", talk: Math.max(X.talk("L21", t), X.talk("L22", t)), look: [0.5, -0.05] }), head: (t) => ({ nod: -3 * seg(t, X.cues.w0.b - 0.3, X.cues.w0.b + 0.5) - 4 * seg(t, X.cues.hill, X.cues.hill + 0.6) }) },
   c: { t0: () => st0("31"), from: BASE - 0.4, wind: (t) => breeze(t, 1.6), cloth: () => 0.7, tremble: () => 1,
     face: (t) => { const w = X.cues.w0.c; return { expr: moods(t, [[0, "callsBroken"], [w + 0.15, "hope"], [w + 0.8, "relief"], [w + 2.0, "waits"], [X.cues.red - 0.2, "relief"], [X.cues.red + 0.25, "afraid"], [X.cues.wide + 0.55, "sees"]], 0.35), talk: X.talk("L29", t), look: [0.45, -0.05 + 0.5 * seg(t, w + 0.5, w + 0.8) * (1 - seg(t, w + 1.7, w + 2)) + 0.6 * seg(t, X.cues.red, X.cues.red + 0.3)] }; },
@@ -55,14 +55,14 @@ function callOf(key, man) {                                                  // 
   // the camera is taken from the pose alone, without the script: the same place in every call
   const c = man ? EMV.call({ a: ELDEST(), yaw: 0 }) : EMV.call({ a: EGLE(), b: GIRL(), yaw: 0, sit: CP.sit, hand: CP.hand }), cam = aimCam(c, 1, V.CALL.heads[man ? "eldest" : "egle"], { tilt: CTILT });
   const boysAt = (L) => L.map(([x, y], i) => footCam(EMV.standKid({ a: BOYS()[i], yaw: 0 }), x, y, hhAt(y) * BOYS()[i].headSize, BOYAT[i][2]));
-  const boys = S.boy ? BOYS().map((a, i) => { const w = { a, yaw: 0, rim, wind: b("wind"), face: (t) => S.boy(LIVE.t, i).face, head: (t) => S.boy(LIVE.t, i).head }; return { stand: EMV.standKid(w), jump: EMV.jump({ ...w, t0: 0 }), cam: null }; }) : null, sets = { call: boysAt(BOYAT), leap: boysAt([[338, 1292], [36, 1290], [236, 1250]]) };
+  const boys = S.boy ? BOYS().map((a, i) => { const w = { a, yaw: 0, rim, wind: b("wind"), face: (t) => S.boy(LIVE.t, i).face, head: (t) => S.boy(LIVE.t, i).head }; return { stand: EMV.standKid(w), jump: EMV.jump({ ...w, t0: 0, high: 0.55 }), cheer: EMV.jump({ ...w, t0: 0, T: 1.35, high: 0.55 }), cam: null }; }) : null, sets = { call: boysAt(BOYAT), leap: boysAt([[338, 1292], [36, 1290], [236, 1250]]) };
   return (CALLS[key] = { m, cam, boys, sets, S, p0: S.t0() - BASE });
 }
 // the three boys behind, at the edge of the water: foot points on the sand, sizes from the ground (1.13 m eye height, hh = .27 m)
 const BOYAT = V.CALL.boys.map(([x, y], i) => [x, y, [60, 50, 54][i]]);
 const BOD = { E: [[V.CALL.hand.x, 78, V.CALL.hand.y], [345, 215, 1500]], M: [[V.CALL.hand.x, 84, V.CALL.hand.y], [360, 215, 1500]] };   // what stands in the water: the hand, the knees
 const hhAt = (y) => ((y - 690) / 1.13) * 0.262;
-function boysArt(C, t, set = "call") { LIVE.t = t; return [1, 0, 2].map((i) => { const b = C.boys[i], j = C.S.boy(t, i).jump ?? 0; return drawP(j > 0 ? b.jump.at(j) : b.stand.at(t - C.p0 + i * 0.7)  , C.sets[set][i], { tol: 0.8 }).svg; }).join(""); }
+function boysArt(C, t, set = "call") { LIVE.t = t; return [1, 0, 2].map((i) => { const b = C.boys[i], q = C.S.boy(t, i), j = q.jump ?? 0, c = q.cheer ?? 0; return drawP(j > 0 ? b.jump.at(j) : c > 0 ? b.cheer.at(c) : b.stand.at(t - C.p0 + i * 0.7)  , C.sets[set][i], { tol: 0.8 }).svg; }).join(""); }
 // a light that runs along the blade: u 0..1
 const glint = (p, k, an, u) => { const a = an * Math.PI / 180, R = (x, y) => [p[0] + k * (x * Math.cos(a) - y * Math.sin(a)), p[1] + k * (x * Math.sin(a) + y * Math.cos(a))], B = [[0.1, -0.86], [0.8, -0.98], [1.5, -0.78], [2.1, -0.4], [2.5, 0.05]], i = clamp(u, 0, 0.999) * 4, j = Math.floor(i), q = B[j].map((v, n) => lerp(v, B[j + 1][n], i - j)), c = R(...q), r = k * 0.5 * Math.sin(Math.PI * clamp(u)); return r < 2 ? "" : `<path d="M${r1(c[0])} ${r1(c[1] - r)}Q${r1(c[0])} ${r1(c[1])} ${r1(c[0] + r)} ${r1(c[1])}Q${r1(c[0])} ${r1(c[1])} ${r1(c[0])} ${r1(c[1] + r)}Q${r1(c[0])} ${r1(c[1])} ${r1(c[0] - r)} ${r1(c[1])}Q${r1(c[0])} ${r1(c[1])} ${r1(c[0])} ${r1(c[1] - r)}Z" fill="${E.white}"/>`; };
 // the hand lies in thin water, also between the waves: two rings that open round it
@@ -125,7 +125,7 @@ export function runPic(t, o = {}) {
 }
 
 // ================================================================ THE LAST PICTURE
-const LAST0 = () => X.T["34a"] - 1.5, onLast = (f) => (s) => f(s + LAST0(), X.LINE.L31.at, X.word("L31", 2), X.T["34b"]);
+const LAST0 = () => X.T["34a"] - 1.5, onLast = (f) => (s) => f(s + LAST0(), X.LINE.L31.at, X.word("L31", 2), X.T["34b"] + Math.min(0, 0.45 * (X.cues.black - X.T["34b"]) - 0.86));
 const hump = (t, a) => Math.sin(Math.PI * clamp((t - a) / 0.2));   // one blink
 const LAST = {
   face: (t, a, g) => ({ expr: moods(t, [[0, "sees"], [a - 0.02, "listens"], [g, "seesHand"]], 0.3), look: kf(t, [[a - 0.05, [-0.35, 0.7]], [a + 0.1, [0.05, -0.7]], [g - 0.02, [0.05, -0.6]], [g + 0.13, [0.9, 0.7]], [g + 0.6, [0.95, 1]]]), ...(t > g + 0.2 ? { blink: Math.max(0.3 * seg(t, g + 0.2, g + 0.5), hump(t, g + 1.35)) } : {}) }),
@@ -159,7 +159,7 @@ Q["10"] = (t, x) => {
 };
 Q["11a"] = (t, x) => G(EP.cam(CAMA(t), CAMP), callPic(t, { key: "a", foam: callA(t, x) }));
 Q["11b"] = (t, x) => G(EP.cam(1.75, [340, 935], [200, 40]), callPic(t, { key: "a", foam: callA(t, x) }));
-Q["11c"] = (t, x) => { const s = t - x.cues.leap, p = K.rise(t, { u: cut(s, 0, 0.95), near: 1 }), z = lerp(0.66, 0.78, clamp(s / 1.6)); return callPic(t, { key: "a", foam: callA(t, x), spray: { t0: x.cues.leap, x: 770, y: 1150, k: 320, near: 0.35, clear: [[545, 1000, 105], [208, 790, 95], [338, 600, 70], [236, 700, 70], [50, 640, 70]] }, boys: "leap", leapBack: s > 0 ? G(`translate(${r1(775 - 600 * z)} ${r1(640 - 846 * z)}) scale(${r1(z * 1000) / 1000})`, p.back + p.water) : "" }); };
+Q["11c"] = (t, x) => { const s = t - x.cues.leap, p = K.rise(t, { u: 0.1 + 0.9 * cut(s, 0, 0.8), near: 1 }), z = lerp(0.66, 0.78, clamp(s / 1.6)); return callPic(t, { key: "a", foam: callA(t, x), spray: { t0: x.cues.leap, x: 770, y: 1150, k: 320, near: 0.35, clear: [[545, 1000, 105], [208, 790, 95], [338, 600, 70], [236, 700, 70], [50, 640, 70]] }, boys: "leap", leapBack: s > 0 ? G(`translate(${r1(775 - 600 * z)} ${r1(640 - 846 * z)}) scale(${r1(z * 1000) / 1000})`, p.back + p.water) : "" }); };
 Q["22"] = (t, x) => { const s = t - x.t0; return G(EP.cam(lerp(1.03, 1.09, s / (x.t1 - x.t0)), [300, 1050], [10 * s, 0]), walkPic(t, { steps: s + 1.1, dx: 150 - 150 * s })); };
 const BLADE = (t) => -86 + 56 * seg(t, X.T["23"] + 0.28, X.T["23"] + 0.75) - 7 * seg(t, X.cues.hill + 0.35, X.cues.hill + 0.6) + 0.5 * Math.sin(t * 1.7);
 Q["23"] = (t, x) => G(drift(x, t, 1, 1.02), callPic(t, { key: "b", foam: callB("CALL", t, x), blade: BLADE(t), bladeIn: -420 * (1 - seg(t, x.t0 + 0.24, x.t0 + 0.62)), glint: cut(t, x.t0 + 0.6, x.t0 + 1.2) }));
@@ -191,4 +191,3 @@ Q["34a"] = (t, x) => lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) 
 Q["34b"] = (t, x) => { const u = (t - x.t0) / (x.cues.black - x.t0); return G(EP.cam(lerp(1.44, 1.56, seg(u, 0, 1)), [612, 850], [-72, 45]), lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) })); };
 export const SHOTS = ["10", "11a", "11b", "11c", "22", "23", "24a", "24b", "24c", "25a", "30", "31", "32", "33a", "33b", "33c", "34a", "34b"];
 export function draw(shot, t, x) { resetBase(); X = x; const f = Q[shot]; if (!f) throw new Error(`scene c: no shot ${shot}`); const s = f(t, x); weight.kb = Math.round(s.length / 1024); return s; }
-void kf; void moods; void mix2; void held; void tremble; void solved;
