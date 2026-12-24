@@ -19,3 +19,22 @@ const out = (n) => `${dir}/${n}.jpg`, key = () => ({ svg: `<svg viewBox="0 0 108
 if (what === "grey") await snap([key(), L("SHADOWS", "SHADOWS"), L("DOOR 15", "DOOR", 0.4, {}, { who: ["shiro"] }), L("DOOR 16", "DOOR", 0.4, { door: 1 }), L("COUPLE", "COUPLE"), L("DOORFAR 28b", "DOORFAR"), ...(room ? [L("ENTRY", "ENTRY"), L("CLOTH", "CLOTH", 0.4, {}, { mood: "pale" })] : [])], out("hr-grey"), { w: 290, cols: 4 });
 if (what === "shadows") await snap([key(), L("SHADOWS", "SHADOWS", 0.4, {}, { who: ["shiroShadow", "wifeShadow"] })], out("hr-shadows"), { w: 594, cols: 2 });
 if (what.startsWith("one:")) { const [v, w] = what.slice(4).split("#"); await snap(v.split(",").map((q) => { const [a, ...r] = q.split("@"), o = r[0] ? JSON.parse(r[0].replace(/'/g, '"').replace(/;/g, ",")) : {}; return L(a, a, 0.4, o, o); }), `${dir}/one.jpg`, { w: +(w ?? 540), cols: 4 }); }
+const OUTS = () => [L("SHADOWS", "SHADOWS"), L("DOOR 15", "DOOR", 0.4, {}, { who: ["shiro"] }), L("DOOR 16", "DOOR", 0.4, { door: 1 }), L("COUPLE", "COUPLE"), L("DOORFAR", "DOORFAR"), L("PUSHOUT", "PUSHOUT", 0.4, { door: 1 }), L("CLOTHLANE", "CLOTHLANE"), L("LAST", "LAST"), L("PRINTS", "PRINTS")];
+const INS = () => [L("ENTRY", "ENTRY", 0.4, { watch: 0.5 }), L("ENTRY shut", "ENTRY", 0.4, { door: 0, bolt: 1 }, { who: 0 }), L("TEA", "TEA", 0.4, { steam: 1 }), L("HER", "HER", 0.4, {}, { mood: "pale" }), L("CLOTH", "CLOTH", 0.4, { steam: 1 }, { mood: "pale" }), L("YES", "YES", 0.4, {}, { mood: "low" }), L("HANDS", "HANDS", 0.4, {}, { mood: "low" }), L("OVERUS", "OVERUS", 0.4, {}, { mood: "low" })];
+// things on a plain ground, 1080 x 1920 each
+const T = (label, fn, mood = "home", bg = "#5a4030") => { NB.resetIds(); NB.mood(mood); const b = fn(); return { svg: `<svg viewBox="0 0 1080 1920">${NB.defs()}<rect x="-200" y="-200" width="1480" height="2320" fill="${bg}"/>${b}</svg>`, label }; };
+const face = (x, y, k) => oval("shiro", { x, y, k, yaw: 4 });
+const THINGS = () => [
+  T("hang (YES) + patch, hold", () => { const c = CL.wetCloth({ form: "hang", x: 830, y: 1330, w: 420, hold: [860, 1010], drip: 1, t: 0.6, under: 0.5 }), p = c.at.patch; return face(400, 880, 620) + c.svg + `<rect x="${p.x - p.w / 2}" y="${p.y - p.h / 2}" width="${p.w}" height="${p.h}" fill="none" stroke="#c22" stroke-width="4" transform="rotate(${p.ang ?? 0} ${p.x} ${p.y})"/><circle cx="${c.at.hold[0]}" cy="${c.at.hold[1]}" r="14" fill="#c22"/>`; }, "low"),
+  T("lay on the brow", () => face(540, 980, 620) + CL.wetCloth({ form: "lay", x: 540, y: 770, w: 440, ang: -4, t: 0.4, drip: 1 }).svg, "pale", "#6a6250"),
+  T("pad on the mouth", () => face(540, 880, 620) + CL.wetCloth({ form: "pad", x: 540, y: 1080, w: 380, ang: 8, t: 0.4 }).svg, "low"),
+  T("morph .5 (pad > hang)", () => face(400, 880, 620) + CL.wetCloth({ form: ["pad", "hang", 0.5], x: 740, y: 1200, w: 420, hold: [760, 1000], t: 0.4 }).svg, "low"),
+  T("clothOver .5", () => NB.defs() + face(540, 860, 540) + CL.clothOver(0.5, { t: 0.4 }), "low"),
+  T("clothOver 1 + blot", () => face(540, 860, 540) + CL.clothOver(1, { t: 0.4, blot: { x: 540, y: 860, k: 540, a: 1 } }), "low"),
+  T("clothOver 1.5", () => face(540, 860, 540) + CL.clothOver(1.5, { t: 0.6 }), "low"),
+  T("tea things", () => { const p = CL.teapot({ x: 700, y: 640, s: 330, tilt: 28, dir: -1 }), c = CL.cup({ x: 400, y: 1080, s: 190, level: 0.6, steam: 1, t: 0.5 }); return CL.tray(470, 1200, 760) + c.svg + p.svg + CL.pour(p.at.spout, [c.at.rim[0], c.at.rim[1] + 12], 0.95, 0.4) + CL.basin(540, 1600, 620, { t: 0.4, cloth: true }) + CL.steam(540, 1540, 260, 0.4, 1, 3); }),
+  T("clappers, bolt, prints", () => CL.clappers({ x: 300, y: 320, s: 300, u: 0, t: 0.4 }).svg + CL.clappers({ x: 760, y: 320, s: 300, u: 1, t: 1, ground: 860 }).svg + CL.bolt({ x: 540, y: 1080, w: 620, h: 60, u: 1 }) + CL.handprint(250, 1500, 260, { seed: 3, side: 1, run: 0 }) + CL.handprint(560, 1500, 260, { seed: 8, side: -1, run: 150, rot: 10 }) + CL.handprint(850, 1500, 260, { seed: 12, side: 1, dry: 1, rot: -14 })),
+];
+if (what === "things") await snap(THINGS(), out("hr-things"), { w: 236, cols: 5 });
+if (what === "outs") await snap([key(), ...OUTS()], out("w-outs"), { w: 236, cols: 5 });
+if (what === "ins") await snap(INS(), out("w-ins"), { w: 290, cols: 4 });
