@@ -218,7 +218,7 @@ wools([S(17, 0.1), S(17, 0.4)], -25, 1.3); wool(S(17, 0.9), -22, 1.5); cut("sizz
 cut("wa-chain", 0, 0.0, S(19, 0.02), -22, 0.2, "highpass=f=1000,", 0.05); [0.3, 0.75, 1.2].forEach((s, i) => cut("wa-chain", 1 + i % 2, 0.1, S(19, s), -29 - i, 0.16, "highpass=f=1000,", 0.05));
 one("door-creak-real", S(19, 0.1), -21, 2.5, { take: 0, on: true, fo: 0.6 }); one("wind-window", S(19, 0.2), -24, 3.0, { fo: 1.0, on: true });
 wools([S(19, 0.5), S(19, 0.9)], -26, 1.0); one("sigh-man", S(19, 1.0), -27, 2.0, { take: 1, on: true, fo: 0.5 });
-cut("steps-mud", 0, 0.9, S(19, 1.75), -22, 0.35, "", 0.1); cut("steps-mud", 0, 3.1, S(19, 2.15), -22, 0.35, "", 0.1);
+[0.95, 1.33, 1.71, 2.09].forEach((q, i) => sandal(S(19, q), -25 - i));   // her sandals on the boards, away from us
 // 20: she runs along the wall in the rain, wet stones, puddles, a big breath
 [0.1, 0.4, 0.7, 1.0, 1.3, 1.6, 1.9, 2.2].forEach((s, i) => { cut("run-gravel", 0, [0.55, 1.17, 1.79, 3.85, 5.57][i % 5], S(20, s), -18 - (i % 2) * 2, 0.3, "highpass=f=250,", 0.1); if (i % 3 == 1) one("splash-small", S(20, s + 0.02), -27, 0.5, { take: i % 2 }); });
 cut("breath-slow", 1, 0.05, S(20, 0.15), -24, 0.7, "", 0.25); cut("breath-slow", 1, 2.55, S(20, 1.3), -24, 0.8, "", 0.25);
